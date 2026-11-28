@@ -1182,6 +1182,64 @@ HP_GV_TX = {                                                 # the chips of the 
     "gv.kap": ("Kapitel", "Chapter", "Chapitre", "Capitolo", "Chapitel"),
 }
 _HP_LANGS = ("de", "en", "fr", "it", "rm")
+# Fragebogen des Besitzers (28.11.2026): jede Kachel bekommt ein Symbol als kleine Bewegungs-Skizze (Strich-Zeichnung, Inline-SVG,
+# einfarbig mit currentColor, keine Emojis) - pro Kachel-Buchstabe von HP_LINKS ein Eintrag (eine neue Kachel = eine Zeile hier,
+# der Selbsttest verlangt es). Schalter auf der Seite «Text» / «Symbol + Text» (ab Werk) / «Nur Symbol», gemerkt im Browser
+# (localStorage «mw.hp.ansicht», ohne Speicher ab Werk). «Text» = wie bisher (mit Emoji), «Symbol + Text» = Symbol statt Emoji,
+# «Nur Symbol» = Titel als Tooltip und aria-label.
+HP_SYM = {
+    # MoveEye live: der Schwenkkopf mit Kamera, darüber der Schwenk-Bogen
+    "m": '<path d="M9 17h19a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z"/><path d="M31 20l7-3v15l-7-3"/>'
+         '<path d="M18 29v7M11 39h14"/><path d="M10 10q12-7 24 0"/><path d="M30 6.5l4 3.5-4.8 1.6"/><circle cx="12" cy="23" r="1.6" class="f"/>',
+    # Die Karte des Grossvaters: gefaltete Karte, gestrichelter Weg zum Kreuz
+    "g": '<path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z"/><path d="M17 7v29M31 12v29" class="d"/>'
+         '<path d="M9 33q5-10 12-6t13-12" stroke-dasharray="2.6 3.4"/><path d="M33 11l6 6M39 11l-6 6"/>',
+    # Handy-Funkgerät: Gerät mit Antenne, Wellen gehen hinaus
+    "f": '<rect x="13" y="17" width="13" height="25" rx="3"/><path d="M17 17V5"/><path d="M17 23h5M17 27h5"/><circle cx="19.5" cy="35" r="2"/>'
+         '<path d="M31 14q4 5 0 10"/><path d="M36 10q7 9 0 18"/><path d="M41 6q10 13 0 26"/>',
+    # Simulator: eine gehende Figur im Sichtfeld der Kamera
+    "s": '<circle cx="6" cy="24" r="2.2" class="f"/><path d="M8 23L44 8M8 25l36 15" class="d"/><path d="M44 8q5 16 0 32" class="d"/>'
+         '<circle cx="30" cy="15" r="2.7"/><path d="M29.5 18.5l-2 8.5-4 7M27.5 27l3.5 4.5 1 4.5M29 21l-4.5 3M29 21l4 3.5"/>'
+         '<path d="M16 20h4M14 25h5M16 30h4"/>',
+    # Roboter-Labor: kleiner Segment-Roboter mit drei Gliedern, Beine im Schritt
+    "r": '<rect x="3" y="14" width="12" height="12" rx="3.5"/><rect x="18" y="11" width="12" height="12" rx="3.5"/><rect x="33" y="14" width="12" height="12" rx="3.5"/>'
+         '<path d="M15 19.5h3M30 18h3"/><circle cx="40" cy="19" r="1.7" class="f"/>'
+         '<path d="M6 26l-3 8M12 26l2 8M21 23l-3 9M27 23l2 9M36 26l-2 8M42 26l3 7"/><path d="M8 40h32" class="d"/><path d="M36 7q5-4 10 0" class="d"/>',
+    # Besucherseite: ein Besucher winkt (Bewegungsstriche an der Hand)
+    "i": '<circle cx="15" cy="9" r="4"/><path d="M15 14v15M15 29l-6 14M15 29l6 14M15 19l-7 8M15 19l9-9"/>'
+         '<path d="M28 5q2.5 4 0 8"/><path d="M33 2q5 7 0 14"/><path d="M29 25h15M29 31h15M29 37h10" class="d"/>',
+}
+HP_SYM_SVG = '<svg class="sym" viewBox="0 0 48 48" aria-hidden="true" focusable="false">%s</svg>'
+HP_VIEW_TX = {                                               # the switch «Ansicht»: (de, en, fr, it, rm)
+    "btn.v": ("Ansicht", "View", "Affichage", "Vista", "Vista"),
+    "btn.vt": ("Text", "Text", "Texte", "Testo", "Text"),
+    "btn.vst": ("Symbol + Text", "Symbol + text", "Symbole + texte", "Simbolo + testo", "Simbol + text"),
+    "btn.vs": ("Nur Symbol", "Symbol only", "Symbole seul", "Solo simbolo", "Mo simbol"),
+}
+# the switch, last item of <main> (so every variant of 639zzzzf has it, also where a test swaps <main>): the script waits for
+# DOMContentLoaded - the language script of the page has translated the texts by then; without localStorage: «Symbol + Text»
+HP_VIEW_JS = r"""(function(){var K="mw.hp.ansicht",M=document.currentScript&&document.currentScript.closest("main");if(!M)return;
+function rd(){try{return localStorage.getItem(K)}catch(e){return null}}
+function wr(v){try{localStorage.setItem(K,v)}catch(e){}}
+function em(s){var i=s.indexOf(" ");return i>0&&!/[A-Za-zÀ-ɏ0-9]/.test(s.slice(0,i))?s.slice(i+1):s}
+function set(v){if(v!=="t"&&v!=="s")v="st";M.classList.remove("v-t","v-st","v-s");M.classList.add("v-"+v);
+M.querySelectorAll(".tile .tt").forEach(function(e){if(e.getAttribute("data-o")==null)e.setAttribute("data-o",e.textContent);
+var o=e.getAttribute("data-o"),n=em(o),t=e.closest(".tile");e.textContent=v==="t"?o:n;
+if(v==="s"){t.setAttribute("title",n);if(t.tagName==="A")t.setAttribute("aria-label",n);else e.removeAttribute("aria-hidden")}
+else{t.removeAttribute("title");t.removeAttribute("aria-label")}});
+M.querySelectorAll(".vsw button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===v?"true":"false")})}
+function go(){set(rd());M.querySelectorAll(".vsw button").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-v");wr(v);set(v)})})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();"""
+
+
+def hp_view_html(i=0):
+    """the switch «Ansicht: Text / Symbol + Text / Nur Symbol» (in language i of _HP_LANGS) and its script"""
+    import html as _h
+    e = lambda x: _h.escape(x, quote=True)
+    b = "".join('<button type="button" data-v="%s" data-t="btn.v%s" aria-pressed="%s">%s</button>' % (v, v, "true" if v == "st" else "false", e(HP_VIEW_TX["btn.v" + v][i]))
+                for v in ("t", "st", "s"))
+    return ('<div class="vsw" role="group" aria-labelledby="vsw-l"><span id="vsw-l" data-t="btn.v">%s</span>%s</div><script>%s</script>'
+            % (e(HP_VIEW_TX["btn.v"][i]), b, HP_VIEW_JS))
 
 
 def _hp_web_vkey(ver=None):
@@ -1213,6 +1271,7 @@ def hp_tiles_tx():
     for _h, k, t, s in HP_LINKS:
         d["btn." + k], d["btn.%ss" % k] = t, s
     d.update(HP_GV_TX)
+    d.update(HP_VIEW_TX)                                     # 28.11.2026: the switch «Ansicht»
     return d
 
 
@@ -1230,6 +1289,7 @@ def hp_links_html(L="de", kap=None, rob=None):
         if k == "r" and not rob:
             continue
         head = '<span class="tt" id="t-%s" data-t="btn.%s">%s</span><small data-t="btn.%ss">%s</small>' % (k, k, e(t[i]), k, e(s[i]))
+        head = HP_SYM_SVG % HP_SYM.get(k, "") + head            # 28.11.2026: the symbol (a motion sketch) before the texts
         if k != "g":
             out.append('<a class="tile t-%s" href="%s">%s</a>' % (k, e(href), head))
             continue
@@ -1239,7 +1299,7 @@ def hp_links_html(L="de", kap=None, rob=None):
             chips += '<span class="kl" data-t="gv.kap">%s</span>' % kw + "".join(
                 '<a class="chip" href="%s"><span class="kw" data-t="gv.kap">%s</span><b>%d</b></a>' % (e("%s&kapitel=%d" % (href, n)), kw, n) for n in kap)
         out.append('<div class="tile t-g">%s<div class="chips" role="group" aria-labelledby="t-g">%s</div></div>' % (head, chips))
-    return '<main class="tiles n%d">' % len(out) + "".join(out) + '</main>'
+    return '<main class="tiles n%d">' % len(out) + "".join(out) + hp_view_html(i) + '</main>'
 
 
 # the tiles (simple page and every variant of 639zzzzf): one screen high together with the title (.first), clamp() by width AND
@@ -1269,6 +1329,23 @@ a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:foc
 @media (min-width:600px){.tiles{grid-template-columns:1fr 1fr}.n5 .t-i:last-child{grid-column:1/-1}}
 @media (min-width:1000px){.tiles{grid-template-columns:repeat(3,1fr)}.t-g{grid-column:span 2}.n5 .t-i:last-child{grid-column:auto}.n6 .t-g{grid-column:auto}}
 @media (max-height:520px) and (orientation:landscape){.tile small{display:none}}
+.sym{float:left;width:2.35em;height:2.35em;margin:.05em .65em 0 0;fill:none;stroke:var(--sym,#f3c37a);stroke-width:2.6;stroke-linecap:round;
+ stroke-linejoin:round;overflow:visible}.sym .f{fill:var(--sym,#f3c37a);stroke:none}.sym .d{stroke-width:1.8;opacity:.6}
+.tile small{overflow:hidden}.t-g .chips{clear:both}
+@media (max-width:599px){.n6>.t-r .sym,.n6>.t-i .sym{width:1.45em;height:1.45em;margin:-.08em .45em 0 0}}
+@media (max-height:520px) and (orientation:landscape){.sym{width:1.45em;height:1.45em;margin:-.08em .45em 0 0}}
+.v-t .sym{display:none}
+.v-s .tile .tt,.v-s .tile small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v-s .tile{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;text-align:center}
+.v-s .sym,.v-s.n6>.t-r .sym,.v-s.n6>.t-i .sym{float:none;margin:0;width:clamp(36px,calc(6.5*var(--vh)),56px);height:clamp(36px,calc(6.5*var(--vh)),56px)}
+.v-s .t-g .chips{margin-top:0;clear:none}
+.tiles.v-s{grid-template-columns:repeat(3,1fr)}.tiles.v-s.n6{grid-template-columns:repeat(4,1fr)}
+.v-s>.tile,.v-s.n6>.tile,.v-s.n5>.t-i:last-child{grid-column:auto}.v-s>.t-g,.v-s.n5>.t-g{grid-column:span 2}.v-s.n6>.t-g{grid-column:span 3}
+@media (min-width:1000px){.tiles.v-s{grid-template-columns:repeat(6,1fr)}.tiles.v-s.n6{grid-template-columns:repeat(7,1fr)}.v-s.n6>.t-g{grid-column:span 2}}
+.vsw{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:12.5px;color:var(--mut,#9aa3ad)}
+.vsw span{margin-right:4px}
+.vsw button{font:inherit;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line,#2c333c);background:transparent;color:var(--mut,#9aa3ad);cursor:pointer}
+.vsw button[aria-pressed=true]{border-color:#e8a54b;color:#e8a54b}.vsw button:focus-visible{outline:none;box-shadow:0 0 0 3px #e8a54b}
 """
 HP_JS_LANG = r"""(function(){var T=/*T*/,l=(navigator.language||"de").slice(0,2).toLowerCase(),t=T[l];if(!t)return;document.documentElement.lang=l;
 document.querySelectorAll("[data-t]").forEach(function(e){var v=t[e.getAttribute("data-t")];if(v)e.textContent=v;});})();"""
@@ -1593,6 +1670,11 @@ def homepage_selftest():
     assert not hp_roboter("3.79.0") and hp_roboter(HP_ROBOTER_SIM) and hp_roboter("3.95.0") and not hp_roboter(""), "HP_ROBOTER_SIM"
     assert hp_gv_kapitel("3.77.0") == [] and hp_gv_kapitel("3.78.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4] and hp_gv_kapitel("") == []
     assert all(len(v) == 5 and all(v) for v in HP_GV_TX.values()), "chips: 5 languages"
+    assert all(HP_SYM.get(x[1]) for x in HP_LINKS) and ix.count('<svg class="sym"') == 6 and ix5.count('<svg class="sym"') == 5 \
+        and not any(ord(c) > 0x2000 for v in HP_SYM.values() for c in v), "28.11.2026: every tile has its symbol (SVG sketch, no emoji)"
+    assert all(len(v) == 5 and all(v) for v in HP_VIEW_TX.values()) and all(k in hp_tiles_tx() for k in HP_VIEW_TX), "switch «Ansicht»: 5 languages"
+    assert ix.count('class="vsw"') == 1 and ix.index('class="vsw"') < ix.index("</main>") and all('data-v="%s"' % v in ix for v in ("t", "st", "s")) \
+        and "try{localStorage" in ix and ix.count("mw.hp.ansicht") == 1, "28.11.2026: switch inside <main>, localStorage only in try"
     assert DEFAULTS.get("hp_info_on") is True and "hp_info_on" in USER_SETTINGS_DENY and hp_part("Info/index.html") == "info" and _hp_ours("Info/index.html")
     pg = hp_info_page().decode("utf-8")
     assert not INFO_HTML_GZ or ("[data-mw-exit]{display:none!important}" in pg and "/info/ask" not in pg
