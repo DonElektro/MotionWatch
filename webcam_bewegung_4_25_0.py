@@ -336,7 +336,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_25_0.zip"
-ZD_SHA256 = "39166ad7d760dd85f8770d11b4944a8321a8a1b6013e0c11476bd90769b89411"
+ZD_SHA256 = "34e257c65f83a118c1283be2ea4b58e78a868915642b6047d5d22fe4ae9e1240"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -31549,7 +31549,7 @@ def feedback_send(kind, text, contact="", diag=False, stars=0, page="", shot=Non
 	except(TypeError,ValueError):
 		stars=0
 	page=re.sub(r"[^\w ./#:+\-]","",str(page or ""))[:40]
-	src=src if src in("web","window","simulator")else "web"
+	src=src if src in("web","window","simulator","labor")else "web"
 	body_=text
 	if kind=="order":
 		pk=fertig_paket(pkg,"de")
@@ -31557,7 +31557,7 @@ def feedback_send(kind, text, contact="", diag=False, stars=0, page="", shot=Non
 	body_+=("\n\nKontakt: "+str(contact)[:120])if contact else ""
 	if stars:
 		body_+="\n\nZufriedenheit: "+"★"*stars+"☆"*(5-stars)+f" ({stars}/5)"
-	where={"web":"Web","window":"Fenster","simulator":"3D-Simulator"}[src]
+	where={"web":"Web","window":"Fenster","simulator":"3D-Simulator","labor":"Roboter-Labor (Homepage)"}[src]
 	body_+=f"\n\n— MoveEye {APP_VERSION} · {where}"+(f" · Seite: {page}"if page else "")
 	if diag:
 		imp=[e for e in STATE["events"]if e.get("imp")][:8]
@@ -31575,7 +31575,7 @@ def feedback_send(kind, text, contact="", diag=False, stars=0, page="", shot=Non
 	FEEDBACK["sent"].append(now)
 	with FEEDBACK["lock"]:
 		box=_fb_load();box.append(msg);_fb_save(box[-20:]);_fb_shots_tidy(box[-20:])
-	threading.Thread(target=feedback_flush,daemon=True).start()
+	threading.Thread(target=feedback_flush,daemon=True,name="fb-flush").start()
 	log_event("web","Feedback written - it is sent to the developer (also later, when there is internet)")
 	return True,""
 
@@ -105595,6 +105595,37 @@ if HOST_PY:
 	import linecache as _hlc
 	_hlc.cache["639zzzzw_host_demo.py"]=(len(HOST_PY),None,HOST_PY.splitlines(True),"639zzzzw_host_demo.py")
 	exec(compile(HOST_PY,"639zzzzw_host_demo.py","exec"),globals())
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+LABFB_PATH = "/api/labor/feedback"
+LABFB_ORIGINS = ("https://kevlaschef.com", "https://www.kevlaschef.com", "https://moveeye.kevlaschef.com")
+LABFB_MAX_BODY = 600 * 1024
+LABFB_TEXT_MAX = 2000
+LABFB_WINDOW = 3600
+LABFB_PER_VISITOR = ((600, 2), (3600, 3))
+LABFB_KINDS = ("bug", "idea", "praise", "question")
+LABFB = {"hits": {}, "salt": os.urandom(16), "lock": threading.Lock(), "n": 0}
+LABFB_PY = _zd('639zzzzw_labor_feedback/LABFB_PY', "")
+zd_exec(LABFB_PY and "\n" * 30 + LABFB_PY, "639zzzzw_labor_feedback.py")
 
 
 

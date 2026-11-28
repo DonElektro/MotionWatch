@@ -44,7 +44,9 @@ def part_ns():
           "ai_model_download": lambda: (False, "base"), "LoopRecorder": type("LoopRecorder", (), {"_clean": lambda self: None}),
           "_servo_inhibit": lambda code, on, now: None, "SimLink": type("SimLink", (), {"tick": lambda self: None}),
           "simwait_reason": lambda now=None: None, "health_check": lambda lang=None: {"items": [], "count": {}},
-          "security_check": lambda: True, "ai_model_dirs": lambda: ["/prog"]}
+          "security_check": lambda: True, "ai_model_dirs": lambda: ["/prog"],
+          # 29.11.2026: the feedback servers of 370 (the gate for the feedback threads, HOST_FB_THREADS)
+          "_fb_urls": lambda: ["https://fb1.example/t", "https://fb2.example/t"], "_fb_host": lambda u: u.split("/")[2]}
     src = open(PART, encoding="utf-8").read()
     exec(compile(src, PART, "exec"), ns)
     return ns
@@ -349,6 +351,15 @@ r["ai_dl"] = in_thread("ai-model", lambda: gh("203.0.113.9", 443))
 r["ai_to_github_ip"] = in_thread("ai-model", lambda: gh("203.0.113.5", 443))
 r["games_to_ai_ip"] = in_thread("fspiele-dl", lambda: gh("203.0.113.9", 443))
 r["ai_ip_other_thread"] = in_thread("hostmode", lambda: gh("203.0.113.9", 443))
+ns["HOST"].setdefault("fb_ips", set()).add("203.0.113.11")      # 29.11.2026: as if a feedback thread had resolved a feedback server
+r["fb_dl"] = in_thread("fb-flush", lambda: gh("203.0.113.11", 443))
+r["fb_loop"] = in_thread("feedback", lambda: gh("203.0.113.11", 443))
+r["fb_to_github_ip"] = in_thread("fb-flush", lambda: gh("203.0.113.5", 443))
+r["fb_port80"] = in_thread("fb-flush", lambda: gh("203.0.113.11", 80))
+r["fb_ip_other_thread"] = in_thread("x-thread", lambda: gh("203.0.113.11", 443))
+os.environ["MW_HOST_FB_AUS"] = "1"
+r["fb_off"] = in_thread("fb-flush", lambda: gh("203.0.113.11", 443))
+r["fb_hosts"] = list(ns["HOST_DL_HOSTS"]["fb_ips"])
 print(json.dumps(r))
 shutil.rmtree(data)
 """ % os.path.dirname(os.path.abspath(__file__))
@@ -366,7 +377,11 @@ shutil.rmtree(data)
             "nice_ffmpeg": "ok" if shutil.which("nice") else "FileNotFoundError",   # 4.15.0: let through (without ffmpeg nice just ends with 127)
             "nice_sh": "FileNotFoundError", "nice_bare": "FileNotFoundError",
             "gh_other_thread": "PermissionError", "gh_dl_port80": "PermissionError", "dl_other_ip": "PermissionError",
-            "ai_to_github_ip": "PermissionError", "games_to_ai_ip": "PermissionError", "ai_ip_other_thread": "PermissionError"}
+            "ai_to_github_ip": "PermissionError", "games_to_ai_ip": "PermissionError", "ai_ip_other_thread": "PermissionError",
+            "fb_to_github_ip": "PermissionError", "fb_port80": "PermissionError", "fb_ip_other_thread": "PermissionError",
+            "fb_off": "PermissionError", "fb_hosts": ["fb1.example", "fb2.example"]}
+    for k in ("fb_dl", "fb_loop"):
+        ok(res.get(k) not in (None, "PermissionError"), f"Feedback ({k}: 443, Faden der Rückmeldung, Adresse eines Feedback-Servers) durchgelassen: {res.get(k)}")
     ok(res.get("ai_dl") not in (None, "PermissionError"), f"KI-Modell (443, Faden «ai-model», Adresse der festen Quelle) durchgelassen: {res.get('ai_dl')}")
     ok(res.get("gh_dl") not in (None, "PermissionError"), f"Spiele-Download zu GitHub (443, eigener Faden) durchgelassen: {res.get('gh_dl')}")
     for k, v in want.items():
