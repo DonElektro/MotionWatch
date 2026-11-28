@@ -239,18 +239,24 @@ static func _modell(id: String) -> String:
 	"""a model seen from above, head to the right: n segments with a leg on each side, or one body with 4 / 6 legs"""
 	var out := ""
 	if id.is_valid_int():
-		# the chain: n rounded segments with small gaps (the joints), a leg to each side, the camera mast at the head
+		# the chain along a slanted line, so even 8 segments stay apart at small size (not a bar code); foot dots at the sides
 		var n := clampi(int(id), 1, 8)
-		var gap := 1.1
-		var w := minf(5.0, (18.0 - gap * (n - 1)) / n)
-		var x0 := 11.0 - (n * w + (n - 1) * gap) / 2.0
+		var p0 := Vector2(2.5, 18.5)
+		var p1 := Vector2(20.5, 6.0)
+		var dir := (p1 - p0).normalized()
+		var nrm := Vector2(-dir.y, dir.x)
+		var gap := 1.0
+		var seg := ((p1 - p0).length() - gap * (n - 1)) / n
+		var ang := rad_to_deg(dir.angle())
 		for i in n:
-			var x := x0 + i * (w + gap)
-			out += "<rect x=\"%.2f\" y=\"9.5\" width=\"%.2f\" height=\"5\" rx=\"%.2f\" F/>" % [x, w, minf(1.4, w / 3.0)]
-			var lx := x + w / 2.0
-			out += "<path d=\"M%.2f 9.5L%.2f 6L%.2f 4.5M%.2f 14.5L%.2f 18L%.2f 19.5\" stroke-width=\"1.1\"/>" % [lx, lx - 0.9, lx - 0.4, lx, lx - 0.9, lx - 0.4]
-		var hx := x0 + n * (w + gap) - gap
-		out += "<circle cx=\"%.2f\" cy=\"12\" r=\"1.1\" F/>" % (hx + 1.6)
+			var c := p0 + dir * (i * (seg + gap) + seg / 2.0)
+			out += "<rect x=\"%.2f\" y=\"%.2f\" width=\"%.2f\" height=\"5\" rx=\"0.9\" transform=\"rotate(%.2f %.2f %.2f)\" F/>" % [
+					c.x - seg / 2.0, c.y - 2.5, seg, ang, c.x, c.y]
+			for sd in [-1.0, 1.0]:
+				var f: Vector2 = c + nrm * float(sd) * 4.6
+				out += "<circle cx=\"%.2f\" cy=\"%.2f\" r=\"0.95\" F/>" % [f.x, f.y]
+		var h := p1 + dir * 2.0
+		out += "<circle cx=\"%.2f\" cy=\"%.2f\" r=\"1.1\" F/>" % [h.x, h.y]
 		return out
 	var legs := 3 if id in ["k6", "sechs"] else 2
 	out += "<rect x=\"4\" y=\"9\" width=\"13\" height=\"6\" rx=\"2\" F/><rect x=\"17.5\" y=\"9.8\" width=\"4\" height=\"4.4\" rx=\"1.2\"/>"
