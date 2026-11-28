@@ -480,7 +480,8 @@ def browser(datei, bilder, fotos):
                 ok(s0["n"] == 6 and all(s0["sym"]) and "v-st" in s0["cls"] and s0["pressed"] == ["st"] and not any("🤖" in x or "📡" in x for x in s0["tt"]),
                    "Symbole %d × %d: ab Werk «Symbol + Text», jede der 6 Kacheln mit Symbol, Emoji weg %s" % (w, h, s0["tt"]))
                 for v_ in ("s", "t", "st"):
-                    ps.click('.vsw button[data-v="%s"]' % v_); ps.wait_for_timeout(150)
+                    ps.evaluate("() => [...document.body.querySelectorAll('*')].filter(e => !e.closest('main') && getComputedStyle(e).position === 'fixed').forEach(e => e.remove())")   # the «✕ Zurück» of the preview (fixed) lies over the row
+                    ps.locator('.vsw button[data-v="%s"]' % v_).click(timeout=10000); ps.wait_for_timeout(150)
                     ps.reload(wait_until="load"); ps.wait_for_timeout(400)
                     s_ = ps.evaluate(sym_js)
                     base_ok = s_["cls"].endswith("v-" + v_) and s_["pressed"] == [v_] and s_["n"] == 6 and s_["bottom"] <= s_["h"] and s_["sw"] <= s_["w"]
