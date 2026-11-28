@@ -1073,6 +1073,8 @@ static func tx(de: String) -> String:
 
 func sim_version() -> String:
 	"""the number of the simulator (main.gd VERSION) for the head of the lab"""
+	if main != null and main.has_method("sim_version"):     # the lab on its own in the browser (labor_web.gd, without main.gd)
+		return str(main.sim_version())
 	var s: Script = main.get_script() if main != null else null
 	if s == null:
 		s = load("res://scripts/main.gd")

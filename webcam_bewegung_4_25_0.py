@@ -336,7 +336,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_25_0.zip"
-ZD_SHA256 = "57eceaee3ec1f13d364a6fb7b45916a8729b49d29c4f9863584857799f2a8748"
+ZD_SHA256 = "39166ad7d760dd85f8770d11b4944a8321a8a1b6013e0c11476bd90769b89411"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -26299,12 +26299,18 @@ SIM3D["url"] = ""; SIM3D_LINUX["url"] = ""
 SIM3D_ANHANG_BASE = "https://github.com/DonElektro/MotionWatch/releases/download/"
 SIM3D_ANHANG = {"win": ("simulator3d/anhang/MotionWatch3D_Simulator.zip", "MotionWatch3D_Simulator.zip"),
 				"linux": ("simulator3d/anhang/MoveEyeSim3D_Linux.zip", "MoveEyeSim3D_Linux.zip"),
-				"web": ("simulator3d/anhang/sim-web.zip", "sim-web.zip")}
+				"web": ("simulator3d/anhang/sim-web.zip", "sim-web.zip"),
+				"roboter": ("simulator3d/anhang/roboter-web.zip", "roboter-web.zip")}
 
 
 SIM3D_WEB = {"version": "0.0.0", "file": "simulator3d/anhang/sim-web.zip", "size": 0, "sha256": "", "stem": "sim-web",
 			 "label": "MoveEye Sim (Browser)", "url": ""}
 SIM3D_WEB_DL = {"running": False, "got": 0, "msg": ""}
+
+
+SIM3D_ROBOTER = {"version": "0.0.0", "file": "simulator3d/anhang/roboter-web.zip", "size": 0, "sha256": "", "stem": "roboter-web",
+				 "label": "MoveEye Roboter-Labor (Browser)", "url": ""}
+SIM3D_ROBOTER_DL = {"running": False, "got": 0, "msg": ""}
 
 
 def sim_anhang_url(key, ver):
@@ -26375,7 +26381,7 @@ def sim_manifest_take(blk, save=True):
 	""
 	ok=sim_manifest_verify(blk)
 	changed=[]
-	for key,pkg in(("win",SIM3D),("linux",SIM3D_LINUX),("pi",SIM3D_PI),("web",SIM3D_WEB)):
+	for key,pkg in(("win",SIM3D),("linux",SIM3D_LINUX),("pi",SIM3D_PI),("web",SIM3D_WEB),("roboter",SIM3D_ROBOTER)):
 		e=ok.get(key)
 		a=(ok.get("anhang")or{}).get(key)
 		if a and sim_vkey(a["ver"])and(not e or not sim_vkey(e["ver"])or sim_vkey(a["ver"])>sim_vkey(e["ver"])):
@@ -26452,7 +26458,7 @@ def sim3d_fetch(pkg=None, dl=None):
 		try:
 			src=CFG["update_url"].strip()
 			base=src.rsplit("/",1)[0]+"/"if src.startswith("https://")else SIM3D_BASE
-			if any(SIM3D is globals()[k_]for k_ in("SIM3D","SIM3D_LINUX","SIM3D_PI","SIM3D_WEB")):
+			if any(SIM3D is globals()[k_]for k_ in("SIM3D","SIM3D_LINUX","SIM3D_PI","SIM3D_WEB","SIM3D_ROBOTER")):
 				sim_manifest_refresh(base)
 				if sim3d_ready(SIM3D):
 					return
