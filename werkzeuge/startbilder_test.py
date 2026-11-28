@@ -465,6 +465,8 @@ def browser(datei, bilder, fotos):
                       "ttv: T.map(t => t.querySelector('.tt').getBoundingClientRect().width > 4), tip: T.map(t => t.getAttribute('title')), "
                       "aria: T.filter(t => t.tagName === 'A').map(t => t.getAttribute('aria-label')), "
                       "pressed: [...M.querySelectorAll('.vsw button')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.v), "
+                      "rob: (e => e ? [e.getClientRects().length, e.scrollWidth <= e.clientWidth + 1, Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize))] : null)(M.querySelector('.t-r .tt')), "
+                      "rsym: (e => e ? Math.round(e.getBoundingClientRect().width) : 0)(M.querySelector('.t-r svg.sym')), msym: Math.round(M.querySelector('.t-m svg.sym').getBoundingClientRect().width), "
                       "bottom: Math.round(Math.max(...T.map(t => t.getBoundingClientRect().bottom))), h: innerHeight, sw: document.documentElement.scrollWidth, w: innerWidth}; }")
             for w, h, mob in ((390, 844, True), (1366, 768, False)):
                 cs = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob,
@@ -487,7 +489,8 @@ def browser(datei, bilder, fotos):
                     elif v_ == "t":
                         good = base_ok and not any(s_["sym"]) and all(s_["ttv"]) and not any(s_["tip"]) and s_["tt"][0] == "📷 MoveEye"
                     else:
-                        good = base_ok and all(s_["sym"]) and all(s_["ttv"]) and not any(s_["tip"]) and s_["tt"][0] == "MoveEye"
+                        good = base_ok and all(s_["sym"]) and all(s_["ttv"]) and not any(s_["tip"]) and s_["tt"][0] == "MoveEye" \
+                            and s_["rob"][1] and s_["rob"][2] <= 1 and s_["rsym"] == s_["msym"]   # Besitzer 29.11.: «Roboter-Labor» ohne Umbruch, Symbol gleich gross
                     ok(good, "Symbole %d × %d: Schalter «%s» wirkt und bleibt nach dem Neuladen, Kacheln im Bild %s" % (w, h, v_, s_))
                     if bilder:
                         ps.screenshot(path=os.path.join(bilder, "symbole_%s_%dx%d.png" % (v_, w, h)))

@@ -1202,9 +1202,9 @@ HP_SYM = {
          '<circle cx="30" cy="15" r="2.7"/><path d="M29.5 18.5l-2 8.5-4 7M27.5 27l3.5 4.5 1 4.5M29 21l-4.5 3M29 21l4 3.5"/>'
          '<path d="M16 20h4M14 25h5M16 30h4"/>',
     # Roboter-Labor: kleiner Segment-Roboter mit drei Gliedern, Beine im Schritt
-    "r": '<rect x="3" y="14" width="12" height="12" rx="3.5"/><rect x="18" y="11" width="12" height="12" rx="3.5"/><rect x="33" y="14" width="12" height="12" rx="3.5"/>'
-         '<path d="M15 19.5h3M30 18h3"/><circle cx="40" cy="19" r="1.7" class="f"/>'
-         '<path d="M6 26l-3 8M12 26l2 8M21 23l-3 9M27 23l2 9M36 26l-2 8M42 26l3 7"/><path d="M8 40h32" class="d"/><path d="M36 7q5-4 10 0" class="d"/>',
+    "r": '<rect x="2" y="17" width="12" height="11" rx="3"/><rect x="17" y="14" width="12" height="12" rx="3"/><rect x="32" y="10" width="14" height="15" rx="4"/>'
+         '<path d="M14 22.5h3M29 20h3"/><path d="M39 10V5"/><circle cx="39" cy="4" r="1.8" class="f"/><circle cx="41" cy="17" r="2.2" class="f"/>'
+         '<path d="M5 28l-2 7M11 28l2 7M20 26l-2.5 9M26 26l2.5 9M35 25l-2.5 10M43 25l2.5 10"/><path d="M2 42h44" class="d"/><path d="M3 11q5-4 10 0M18 8q5-4 10 0" class="d"/>',
     # Besucherseite: ein Besucher winkt (Bewegungsstriche an der Hand)
     "i": '<circle cx="15" cy="9" r="4"/><path d="M15 14v15M15 29l-6 14M15 29l6 14M15 19l-7 8M15 19l9-9"/>'
          '<path d="M28 5q2.5 4 0 8"/><path d="M33 2q5 7 0 14"/><path d="M29 25h15M29 31h15M29 37h10" class="d"/>',
@@ -1332,9 +1332,9 @@ a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:foc
 .sym{float:left;width:2.35em;height:2.35em;margin:.05em .65em 0 0;fill:none;stroke:var(--sym,#f3c37a);stroke-width:2.6;stroke-linecap:round;
  stroke-linejoin:round;overflow:visible}.sym .f{fill:var(--sym,#f3c37a);stroke:none}.sym .d{stroke-width:1.8;opacity:.6}
 .tile small{overflow:hidden}.t-g .chips{clear:both}
-@media (max-width:599px){.n6>.t-r .sym,.n6>.t-i .sym{width:1.45em;height:1.45em;margin:-.08em .45em 0 0}}
+@media (max-width:599px){.n6>.t-r .sym,.n6>.t-i .sym{float:none;display:block;margin:0 0 5px}.n6>.t-r .tt,.n6>.t-i .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-height:520px) and (orientation:landscape){.sym{width:1.45em;height:1.45em;margin:-.08em .45em 0 0}}
-.v-t .sym{display:none}
+.tiles.v-t .sym{display:none}
 .v-s .tile .tt,.v-s .tile small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .v-s .tile{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;text-align:center}
 .v-s .sym,.v-s.n6>.t-r .sym,.v-s.n6>.t-i .sym{float:none;margin:0;width:clamp(36px,calc(6.5*var(--vh)),56px);height:clamp(36px,calc(6.5*var(--vh)),56px)}
