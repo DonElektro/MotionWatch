@@ -840,6 +840,8 @@ func build(area: Control) -> void:
 	_ui["m_ring"] = _knopf(mh, T.t("Ring"), func(): set_modus("ring"), T.t("Im Ring rollen – links / rechts kippt den Ring (Kurve)"))
 	_ui["m_koerper"] = _knopf(mh, T.t("Körper verschieben"), func(): aktion("koerper"),
 			T.t("Auf der Stelle stehen, die Fahr-Eingaben verschieben den Körper (V / Back)"))
+	for e in [["m_gehen", "gehen"], ["m_ring", "ring"], ["m_koerper", "koerper"]]:     # symbols (roboter_symbole.gd, set by the lab)
+		(_ui[e[0]] as Button).set_meta("sym", e[1])
 	# Gangart
 	var ga := _gruppe(fl, T.t("Gangart"))
 	var ob := OptionButton.new()
@@ -892,6 +894,7 @@ func build(area: Control) -> void:
 	bh.add_theme_constant_override("separation", 4)
 	cv.add_child(bh)
 	_ui["belegung"] = _knopf(bh, T.t("Belegung …"), func(): open_map(), T.t("Tasten und Controller frei belegen, Profile"))
+	(_ui["belegung"] as Button).set_meta("sym", "belegung")
 	var ml := UI.small("", UI.ORG)
 	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ml.custom_minimum_size = Vector2(210, 0)
@@ -902,6 +905,7 @@ func build(area: Control) -> void:
 	if vb != null:
 		var chip := Button.new()
 		chip.text = T.t("Steuerung")
+		chip.set_meta("sym", "steuerung")
 		chip.tooltip_text = T.t("Untere Leiste mit Steuerung ein / aus")
 		chip.focus_mode = Control.FOCUS_NONE
 		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -950,6 +954,20 @@ func lift() -> float:
 	"""how far the lab's own bar (views) and the camera picture move up over the drive bar"""
 	var b: Control = _ui.get("bar")
 	return b.size.y + 6.0 if b != null and b.visible else 0.0
+
+
+func symbole(modus: String, k: int) -> void:
+	"""the list «Gangart» in the bar: a sketch of each gait (the buttons themselves get theirs from the lab)"""
+	var ob: OptionButton = _ui.get("gang")
+	if ob == null:
+		return
+	var S = lab.SYMBOLE
+	ob.add_theme_constant_override("icon_max_width", 18)
+	for i in ob.item_count:
+		var tex: Texture2D = S.textur(BEWEGUNG.GAENGE[i][0], 18 * k, "#" + UI.TXT.to_html(false))
+		ob.set_item_icon(i, tex if modus != "text" else null)
+		if ob.get_popup().has_method("set_item_icon_max_width"):
+			ob.get_popup().set_item_icon_max_width(i, 18)
 
 
 func _gruppe(parent: Control, title: String) -> VBoxContainer:

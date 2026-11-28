@@ -28404,6 +28404,12 @@
   "it": "pulsante «Testa» in basso",
   "rm": "buttun «Chau» giusut"
  },
+ "Knöpfe zeigen": {
+  "en": "Buttons show",
+  "fr": "Boutons : afficher",
+  "it": "Pulsanti: mostra",
+  "rm": "Buttuns: mussar"
+ },
  "Kochab (Kleiner Wagen)": {
   "en": "Kochab (Little Dipper)",
   "fr": "Kochab (Petite Ourse)",
@@ -36313,6 +36319,12 @@
   "fr": "Pousser seulement",
   "it": "Solo spingere",
   "rm": "Mo stuschar"
+ },
+ "Nur Symbol": {
+  "en": "Symbol only",
+  "fr": "Symbole seul",
+  "it": "Solo simbolo",
+  "rm": "Mo simbol"
  },
  "nur Tiere": {
   "en": "animals only",
@@ -44462,6 +44474,12 @@
   "it": "swisstopo swissALTI3D",
   "rm": "swisstopo swissALTI3D"
  },
+ "Symbol + Text": {
+  "en": "Symbol + text",
+  "fr": "Symbole + texte",
+  "it": "Simbolo + testo",
+  "rm": "Simbol + text"
+ },
  "Symbole": {
   "en": "Symbols",
   "fr": "Symboles",
@@ -45487,6 +45505,12 @@
   "it": "Versione di test: %s",
   "rm": "Versiun da test: %s",
   "?": "rm: Testkanal 21.11.2026 (Korrekturlesen)"
+ },
+ "Text": {
+  "en": "Text",
+  "fr": "Texte",
+  "it": "Testo",
+  "rm": "Text"
  },
  "THERMAL": {
   "en": "THERMAL",

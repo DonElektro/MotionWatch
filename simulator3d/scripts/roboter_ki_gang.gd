@@ -888,7 +888,7 @@ func baue_seite(pg: VBoxContainer, lab) -> void:
 	_w = {}
 	pg.add_child(UI.small(T.t("Gang-KI: du gibst nur Richtung und Stil vor. Der Roboter sieht das Gelände vor sich (Höhenraster 1.5 × 1 m), erkennt Hindernisse, wählt eine Strategie und setzt jeden Fuss auf sicheren Boden.")))
 	var st: Button = lab._button(pg, T.t("Mit der KI gehen"), func():
-		lab.start_gang("ki"), true)
+		lab.start_gang("ki"), true, "ki")
 	_w["start"] = st
 	pg.add_child(UI.small(T.t("Stil")))
 	var row := HBoxContainer.new()
@@ -898,7 +898,7 @@ func baue_seite(pg: VBoxContainer, lab) -> void:
 		var sid: String = e[0]
 		var b: Button = lab._button(row, T.t(e[1]), func():
 			setze_stil(sid)
-			_male_stil(lab))
+			_male_stil(lab), false, sid)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["stil_" + sid] = b
 	_male_stil(lab)
@@ -937,7 +937,7 @@ func baue_seite(pg: VBoxContainer, lab) -> void:
 		_w["lernen_an"] = tg
 	var vg: Button = lab._button(pg, T.t("Vergessen"), func():
 		if lernen != null and lernen.has_method("vergessen"):
-			lernen.vergessen())
+			lernen.vergessen(), false, "vergessen")
 	vg.disabled = lernen == null
 	vg.tooltip_text = T.t("Alles Gelernte dieser Variante löschen") if lernen != null else T.t("Lernen (Stufe 3) ist noch nicht eingebaut")
 	_w["vergessen"] = vg
@@ -954,12 +954,12 @@ func baue_seite(pg: VBoxContainer, lab) -> void:
 			var h := _naechstes()
 			if not h.is_empty():
 				pp["hindernis"] = h
-			strategie_ausfuehren(nm, pp))
+			strategie_ausfuehren(nm, pp), false, nm)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["s_" + nm] = b
 	lab._button(pg, T.t("Abbrechen"), func():
 		abbrechen()
-		lab.stop_all())
+		lab.stop_all(), false, "abbrechen")
 
 
 func _male_stil(lab) -> void:

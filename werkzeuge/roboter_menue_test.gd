@@ -8,6 +8,9 @@ extends SceneTree
 ##     mindestens so oft wie vorher, und erreichbar (ihr Reiter gewählt, ihre Gruppe offen → sichtbar)
 ##   · «Alle zuklappen · Nur Gruppen · Alle aufklappen» und das Suchfeld (Treffer aus allen Reitern, «Kein Treffer»)
 ##   · Kein Zeichen im Bedienfeld, das die Schrift nicht kann (leere Kästchen; ▾ ▸ der Simulator-Gruppen ausgenommen)
+##   · Symbole (Besitzer 28.11.2026 23:38): jeder Knopf des Labors (Bedienfeld, Leiste in der Ansicht, Fahr-Leiste) hat eine
+##     gezeichnete Skizze, jede Skizze lässt sich rendern; Schalter «Text» / «Symbol + Text» / «Nur Symbol» wirkt (Text weg,
+##     Text im Tooltip, Suche findet ihn weiter), wird gespeichert und kommt nach dem Neuöffnen wieder
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/roboter_menue_test.gd"   (absoluter Pfad nötig)
 ## Ende: «Roboter-Menü-Test OK» oder «SCRIPT ERROR: Roboter-Menü-Test: …» (Exit-Code 0 / 1).
 
@@ -17,6 +20,7 @@ const GEL = preload("res://scripts/roboter_gelaende.gd")
 const MAIN_GD = preload("res://scripts/main.gd")
 const L = preload("res://scripts/roboter_labor.gd")
 const MODELL = preload("res://scripts/roboter_modell.gd")
+const SYM = preload("res://scripts/roboter_symbole.gd")
 
 # Die Bedienfunktionen VOR dem Umbau (9 Reiter, Stand main 28.11.2026 + sim-ring-oeffnen): [Text, Art, wie oft mindestens]
 #   Art «=»: Text eines Knopfs / Schalters / Regler-Titels genau so; «~»: Text enthält es; «tip»: Tooltip genau so
@@ -247,6 +251,7 @@ func _process(_dt: float) -> bool:
 					if ch > 32 and not t[i] in ["▾", "▸"] and not f.has_char(ch):
 						miss[t[i]] = true
 			check("Keine Zeichen, die die Schrift nicht kann (leere Kästchen)", miss.is_empty(), " ".join(miss.keys()))
+			_symbole()
 			# Variante wechseln über die Liste
 			for i in ob.item_count:
 				if str(ob.get_item_metadata(i)) == "4":
@@ -261,6 +266,9 @@ func _process(_dt: float) -> bool:
 			var ob2: OptionButton = lab._w.get("modell")
 			check("Modell «4 Segmente» aus der Liste gewählt", lab.variante == "4" and lab.model.n() == 4 and str(ob2.get_item_metadata(ob2.selected)) == "4",
 					"%s / %d" % [lab.variante, lab.model.n()])
+			var gw: Button = lab._w["gang_welle"]
+			check("Ansichtsart «Nur Symbol» nach dem Neuaufbau noch da", lab.symbol_modus == "symbol" and gw.text == "" and gw.icon != null)
+			lab.control({"do": "symbole", "value": "beide"})
 			_pick(ob2, "2")
 			t0 = now()
 			step = 3
@@ -288,9 +296,86 @@ func _process(_dt: float) -> bool:
 			lab.suche("")
 			check("Vierbeiner: Gruppen «Rund rollen» und «Im Ring rollen» ausgeblendet (auch nach der Suche)",
 					lab.variante == "k4" and not rund_card.visible and not ring_card.visible, lab.variante)
+			var ohne := knoepfe().filter(func(b): return not (b as Button).has_meta("sym") or (b as Button).icon == null)
+			check("Vierbeiner: jeder Knopf mit Symbol (Posen, Gangarten, Abläufe)", ohne.is_empty(),
+					", ".join(ohne.map(func(b): return (b as Button).text)))
 			main.roboter.control({"do": "close"})
 			return _end()
 	return false
+
+
+func knoepfe() -> Array:
+	"""every plain button of the lab (no switches, lists, tabs, fold buttons or drawn crosses)"""
+	var out := []
+	for c in controls(lab.win, []):
+		if not c is Button or c is CheckButton or c is OptionButton or (c as Button).flat:
+			continue
+		if L.TABS.any(func(tb): return lab._w.get("tab_" + tb[0]) == c):
+			continue
+		if ["fold_close", "fold_groups", "fold_open"].any(func(k): return lab._w.get(k) == c):
+			continue
+		out.append(c)
+	return out
+
+
+func _symbole() -> void:
+	# jede Skizze lässt sich rendern
+	var bad := []
+	var keys: Array = SYM.SYM.keys()
+	for m in L.MODELLE:
+		keys.append("modell_" + m[0])
+	for k in keys:
+		if SYM.textur(k, 40) == null:
+			bad.append(k)
+	check("Jede Skizze lässt sich rendern (%d)" % keys.size(), bad.is_empty(), ", ".join(bad))
+	# ab Werk «Symbol + Text»: jeder Knopf mit Skizze und Text
+	check("Ab Werk «Symbol + Text»", lab.symbol_modus == "beide", lab.symbol_modus)
+	var ks := knoepfe()
+	var ohne := []
+	for b in ks:
+		var bb := b as Button
+		if not bb.has_meta("sym") or not SYM.has(str(bb.get_meta("sym"))) or bb.icon == null or bb.text == "":
+			ohne.append(bb.text if bb.text != "" else bb.tooltip_text)
+	check("Jeder Labor-Knopf hat ein Symbol und Text (%d Knöpfe)" % ks.size(), ohne.is_empty() and ks.size() > 60, ", ".join(ohne))
+	var ob: OptionButton = lab._w["modell"]
+	var pics := true
+	for i in ob.item_count:
+		pics = pics and ob.get_item_icon(i) != null and ob.get_item_icon(i).get_width() >= 48
+	check("Liste «Modell»: gezeichnete Skizze je Modell (scharf, 2× gerendert)", pics)
+	# Nur Symbol: Text im Tooltip, Raster breiter, Suche findet den Knopf weiter
+	var gang: Button = lab._w["gang_welle"]
+	var txt := gang.text
+	lab.control({"do": "symbole", "value": "symbol"})
+	var leer := ks.filter(func(b): return not (b as Button).has_meta("sym_fest") and ((b as Button).text != "" or (b as Button).icon == null
+			or not (b as Button).tooltip_text.contains(str((b as Button).get_meta("sym_txt")))))
+	check("«Nur Symbol»: kein Text, Symbol da, Text im Tooltip", leer.is_empty() and gang.tooltip_text.begins_with(txt),
+			", ".join(leer.map(func(b): return str((b as Button).get_meta("sym_txt")))))
+	check("«Nur Symbol»: Reiter ohne Namen, mehr Knöpfe pro Zeile", not ((lab._w["tab_fahren"] as Button).get_meta("label") as Control).visible
+			and (gang.get_parent() as GridContainer).columns >= 4)
+	lab.set_tab("haltung")
+	lab.suche(txt.to_lower())
+	check("«Nur Symbol»: Suche findet «%s» über den Tooltip" % txt, gang.is_visible_in_tree())
+	lab.suche("")
+	lab.set_tab("fahren")
+	lab._save_store()
+	var d = JSON.parse_string(FileAccess.get_file_as_string("user://roboter_labor.json"))
+	check("Ansichtsart gespeichert", typeof(d) == TYPE_DICTIONARY and str(d.get("symbole", "")) == "symbol")
+	lab.control({"do": "symbole", "value": "text"})
+	var mit := ks.filter(func(b): return (b as Button).icon != null and not (b as Button).has_meta("sym_fest"))
+	check("«Text»: keine Symbole, Text zurück", mit.is_empty() and gang.text == txt and not ((lab._w["tab_fahren"] as Button).get_meta("icon") as Control).visible
+			and (gang.get_parent() as GridContainer).columns == 2)
+	lab.control({"do": "symbole", "value": "beide"})
+	check("«Symbol + Text» wieder: Symbol und Text", gang.icon != null and gang.text == txt and lab.info().get("symbole") == "beide")
+	# Zeichen auch in den Tooltips (nur Symbol zeigt dort den Text)
+	var f: Font = lab._w["panel"].get_theme_default_font()
+	var miss := {}
+	for b in ks:
+		var t := (b as Button).tooltip_text + (b as Button).text
+		for i in t.length():
+			if t.unicode_at(i) > 32 and not f.has_char(t.unicode_at(i)):
+				miss[t[i]] = true
+	check("Keine fehlenden Zeichen in Knopf-Texten und Tooltips", miss.is_empty(), " ".join(miss.keys()))
+	lab.control({"do": "symbole", "value": "symbol"})     # bleibt beim Wechsel der Variante (Neuaufbau) erhalten: Schritt 2
 
 
 func _pick(ob: OptionButton, id: String) -> void:
