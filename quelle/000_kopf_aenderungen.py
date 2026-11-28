@@ -661,6 +661,9 @@ Features
     Vorschaubild über einen 2. WLAN-Stick (das Heim-WLAN bleibt); die Seite zeigt, welcher Stick gefunden wurde; Aufnahme,
     Modus und Piepsen über Bluetooth; das WLAN-Passwort bleibt nur im Speicher; bricht das Bild ab, startet MoveEye es neu.
     Kann nach einem Firmware-Update der GoPro nicht mehr gehen.
+  * 4.26.0: Wärmebild: Meldungen der Thermal-90 in allen Sprachen; neuer Knopf «Treiber installieren» lädt den
+    Waveshare-Treiber pysenxor von der offiziellen Waveshare-Seite und installiert fehlende Systempakete mit apt (mit
+    Rückfrage, rückgängig machbar).
   * 4.25.0: Wärmebild prüfen und reparieren (Mehr → Werkzeuge, nur Administrator): MoveEye prüft config.txt, SPI, I2C, Treiber
     pysenxor, Python-Pakete, Pins, Kopf- und Wärmebild und repariert, was geht (mit Rückfrage und Rückgängig). Die Thermal-90
     nennt beim Start den genauen Grund, wenn sie nicht geht, schliesst danach alle Pins wieder und versucht es neu; das Kopfbild
