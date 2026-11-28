@@ -35,8 +35,9 @@ FEHLER = []
 PW = "Hero8-Geheim-42x"          # the made-up GoPro Wi-Fi password (must never show up anywhere)
 
 FAKE = r'''#!/usr/bin/env python3
-import json, os, sys
+import fcntl, json, os, sys
 P = os.environ["MW_FAKE_NET"]
+_lk = open(P + ".lock", "a"); fcntl.flock(_lk, fcntl.LOCK_EX)     # one fake at a time (background threads call nmcli too)
 st = json.load(open(P))
 me = os.path.basename(sys.argv[0]); a = sys.argv[1:]
 inp = ""
@@ -68,7 +69,10 @@ elif me == "ip":
         out = "default via 192.168.1.1 dev " + st["default_dev"] + " proto dhcp metric 600\n"
     elif a[:4] == ["-4", "-o", "addr", "show"]:
         out = "3: wlan0    inet " + st["home_ip"] + "/24 brd 192.168.1.255 scope global wlan0\n"
-json.dump(st, open(P, "w"))
+with open(P + ".tmp", "w") as _f:
+    json.dump(st, _f)
+os.replace(P + ".tmp", P)
+fcntl.flock(_lk, fcntl.LOCK_UN)
 sys.stdout.write(out)
 sys.exit(code)
 '''
@@ -84,7 +88,7 @@ def fake_bin(tmp, state):
 
 
 TEIL_A = r'''
-import json, os, socket, subprocess, sys, threading, time, urllib.parse
+import fcntl, json, os, socket, subprocess, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import cv2
 ns = {"__name__": "mw_h8_test", "__file__": os.path.abspath(sys.argv[1])}
@@ -102,14 +106,21 @@ CAM = {"ka": 0, "ka_bad": 0, "ka_t": 0.0, "ff": None, "restarts": 0, "http_fail"
 NET.update(ip="127.0.0.1", cam_port=free(), rx_port=free(), http=free(socket.SOCK_STREAM))
 ns["H8_STATUS_S"] = 2.0; H8["up_pause"] = 0.2
 
+FF_LK = threading.RLock()                 # the fake GoPro and the test both start / stop the stream (no ffmpeg left behind)
+
+
 def ff_start():
+  with FF_LK:
     ff_stop()
+    if CAM.get("zu"):
+        return
     CAM["ff"] = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-re", "-f", "lavfi", "-i", "testsrc=size=320x240:rate=10",
                                   "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-g", "10", "-f", "mpegts",
                                   "udp://127.0.0.1:%d?pkt_size=1316" % NET["rx_port"]], stdin=subprocess.DEVNULL,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 def ff_stop():
+  with FF_LK:
     p = CAM.get("ff")
     if p is not None and p.poll() is None:
         p.terminate()
@@ -177,7 +188,22 @@ ns["WIFI"]["iface"] = "wlan0"
 ns["CFG"]["gopro_h8"] = {"g1": {"addr": "AA:BB:CC:DD:EE:01", "name": "GoPro 1234"}}
 tr = ns["tr"]
 
-def net(): return json.load(open(P))
+def net():
+    with open(P + ".lock", "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        with open(P) as f:
+            return json.load(f)
+
+
+def net_set(**kw):                                  # change the fake state under the same lock as the fakes
+    with open(P + ".lock", "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        with open(P) as f:
+            st = json.load(f)
+        st.update(kw)
+        with open(P + ".tmp", "w") as f:
+            json.dump(st, f)
+        os.replace(P + ".tmp", P)
 
 # 1) no second stick
 ns["wifi_adapters"] = lambda: [dict(AD[0])]
@@ -270,10 +296,10 @@ except RuntimeError as e:
     out["no_ble_no_pw"] = str(e)
 FakeBle.fail = False
 # 9) the default route never moves to the stick
-st_ = net(); st_["default_dev"] = "wlan1"; json.dump(st_, open(P, "w"))
+net_set(default_dev="wlan1")
 out["route_guard"] = ns["h8_route_ok"]("wlan1")
 # 10) through the core (639zzzzzze): way only for HERO8, gopro_add -> gopro_quelle -> start, gopro_open -> picture
-st_ = net(); st_["default_dev"] = "wlan0"; json.dump(st_, open(P, "w"))
+net_set(default_dev="wlan0")
 ns["H8_SECRET"].clear(); FakeBle.log.clear()
 ns["_rx_manage"] = lambda *a, **k: None          # the RTMP receiver of the core is not part of this test
 out["weg_ok"] = [ns["_gp_weg_ok"]("hero8_ble", "hero8"), ns["_gp_weg_ok"]("hero8_ble", "hero9"),
@@ -315,7 +341,7 @@ out["logs"] = logs[-12:]
 out["logs_all"] = list(logs)
 ns["h8_selftest"]()
 out["selftest"] = True
-ff_stop(); time.sleep(0.5); ff_stop()
+ff_stop(); time.sleep(0.5); CAM["zu"] = True; ff_stop()
 print("ERG " + json.dumps(out, ensure_ascii=False, default=str))
 sys.stdout.flush()
 os._exit(0)
