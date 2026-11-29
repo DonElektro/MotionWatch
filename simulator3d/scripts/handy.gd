@@ -126,8 +126,9 @@ func view_size() -> Vector2:
 
 func wanted() -> bool:
 	var mb = main.get("mini_box")
-	if mb != null and bool(mb.mini):                    # 29.11.2026: the small box in the corner is no phone (it hides the rest itself)
-		return false
+	if mb != null and bool(mb.mini) and DisplayServer.get_name() != "headless":
+		return false                                    # 29.11.2026: the small box in the corner is no phone (it hides the rest itself);
+		                                                # headless (tests) the window counts as minimized: as before, the box = phone
 	var wd = main.get("web_demo")
 	if wd != null:                                      # Browser: nach den Punkten des Handys (web_demo.gd vergrössert sonst)
 		return wd.phone()

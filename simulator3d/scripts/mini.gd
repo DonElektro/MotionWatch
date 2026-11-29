@@ -41,6 +41,7 @@ var _normal := {}                          # 29.11.2026: the window as it was la
 var _weg := []                             # the other layers hidden in the mini mode: [WeakRef, visible before]
 var _wache_t := 0.0
 var auto := true                           # minimized -> the box by itself (tests switch it off: headless counts as minimized)
+var wache := DisplayServer.get_name() != "headless"   # hide the rest + the watcher of the box (headless: off, the tests use the window)
 
 
 func _ready() -> void:
@@ -160,8 +161,6 @@ func _ready() -> void:
 	iv.add_child(icon_dot)
 	icon_box.visible = false
 	add_child(icon_box)
-	if DisplayServer.get_name() == "headless" and OS.get_environment("MWSIM_MINI_TEST") == "":
-		auto = false                                  # 29.11.2026: without a screen the window counts as minimized - no box there
 	if OS.get_environment("MWSIM_MINI_TEST") in ["1", "2"]:   # only for tests: mini mode by itself after 12 s (2: then the icon)
 		get_tree().create_timer(12.0).timeout.connect(enter)
 		if OS.get_environment("MWSIM_MINI_TEST") == "2":
@@ -180,7 +179,7 @@ func _process(dt: float) -> void:
 		enter()
 	elif not mini and (w.mode == Window.MODE_WINDOWED or w.mode == Window.MODE_MAXIMIZED) and w.size.x >= 400 and w.size.y >= 300:
 		_normal = {"size": w.size, "pos": w.position, "max": w.mode == Window.MODE_MAXIMIZED}   # what «Vergrössern» brings back
-	if mini:
+	if mini and wache:
 		_wache_t -= dt
 		if _wache_t <= 0.0:
 			_wache_t = 0.5
@@ -283,7 +282,8 @@ func enter() -> void:
 	tiny = false
 	panel.visible = true
 	icon_box.visible = false
-	_verstecken()
+	if wache:
+		_verstecken()                                 # (headless tests keep working with the rest of the window)
 	t_upd = 0.0
 	_wache_t = 0.5
 	_cpu_start()
