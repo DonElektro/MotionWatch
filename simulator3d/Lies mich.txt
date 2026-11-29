@@ -1,4 +1,4 @@
-MoveEye Sim · 3D – 3.83.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
+MoveEye Sim · 3D – 3.84.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
 =============================================================
 
 STARTEN
@@ -493,6 +493,20 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.84.0
+3.84.0: Kapitel 4 «Nebel im Couloir»: mehr Hilfe im Nebel – Steinmannli, weiss-rot-weisse Markierungen und Lias Trittspuren
+zeigen den Weg, der Nebel lichtet sich ab und zu kurz. Wer nicht weiterkommt, hört von Blinki den Kurs, Maggie bellt von oben
+oder läuft schnüffelnd voraus, später leuchtet ein kleines Licht den Weg (im Kindermodus früher); wer aus dem Couloir läuft,
+wird zurückgeholt. Am Stahlseil glänzt das Seil, der nächste Anker blinkt.
+Frei erkunden: Tasten und Controller frei belegbar («Belegung …»: Profile, Taste drücken, Achsen umkehren, Totzone,
+Doppelbelegung, Standard wiederherstellen; Bedienfeld F2, TV-Modus F3; Vorlage «Kamera links»). Der Hund beisst sich jetzt
+auch an Ästen, Stöcken, Wanderstöcken, am Rucksack (am Boden und getragen) und am Jackenärmel fest. In den Kapiteln jederzeit
+Maggie steuern (H / L3 / Knopf «Maggie»), die Figur folgt; in Filmszenen und Rätseln gesperrt.
+So testest du: Kapitel 4 starten und im Nebel eine Weile stehen bleiben – zuerst nennt Blinki den Kurs, dann bellt Maggie
+oder läuft voraus, später leuchtet ein Licht; am Stahlseil blinkt der nächste Anker. Beim freien Erkunden «Belegung …»
+öffnen, eine Taste neu belegen und «Standard wiederherstellen» drücken. In einem Kapitel H drücken und Maggie laufen lassen,
+die Figur folgt.
 
 NEU IN 3.83.0
 3.83.0: Roboter-Labor: Jeder Knopf zeigt eine kleine Bewegungs-Skizze (Gangarten, Posen, Abläufe, Modelle, Gelände,

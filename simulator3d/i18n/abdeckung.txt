@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8940 (Stellen: 12453)
-Übersetzt: en 8940, fr 8940, it 8940, rm 8940
+Texte gesamt: 9000 (Stellen: 12536)
+Übersetzt: en 9000, fr 9000, it 9000, rm 9000
 Unsicher markiert: 533
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 561 Stellen
-Nicht mehr im Code (noch in texte.json): 428
+Nicht mehr im Code (noch in texte.json): 433
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33320, schlüssel 25986, keine Wörter 16620, index 12085, technisch 4243, doc 2998, einheit 381, log 218, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33617, schlüssel 26151, keine Wörter 16712, index 12128, technisch 4278, doc 3044, einheit 383, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -28,7 +28,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bib_objekte.gd           108     0
   kit_k2_daten.gd          107     0
   main_menues.gd           106     2
-  roboter_steuerung.gd     104     0
+  roboter_steuerung.gd     106     0
   einbruch.gd              102     0
   spieltest.gd              99    20
   kit_k3_daten.gd           96     0
@@ -51,8 +51,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   werkstatt.gd              77     1
   diagnose.gd               76    10
   kids.gd                   74     1
+  explore.gd                72     4
   pruefstand.gd             72     8
-  explore.gd                70     4
   feedback.gd               69    18
   geschichten.gd            68     0
   abenteuer_zweit.gd        66     0
@@ -66,6 +66,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   abenteuer_figuren.gd      58     5
   abenteuer_zwei_team.gd    57     0
   entdecken.gd              57     0
+  kit_abenteuer.gd          56     2
   handy.gd                  56     2
   quick.gd                  55     2
   bergtal_erleben_b.gd      55     0
@@ -73,6 +74,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_gestalten.gd     50     3
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
+  erkunden_tasten.gd        47     0
   draco.gd                  47     0
   scenes.gd                 47     0
   maggie_zwei_team.gd       46     0
@@ -81,7 +83,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   horror_raetsel.gd         44     0
   symbole.gd                44     1
   ferienpark_leben.gd       43     2
-  kit_abenteuer.gd          43     2
   geo.gd                    43     9
   testkanal.gd              43     0
   protokoll.gd              42    16
@@ -93,6 +94,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   simint.gd                 41     6
   localplay.gd              41    13
   inventar.gd               41     4
+  kit_hud.gd                40     0
   gamecompare.gd            40     6
   maggie_welt.gd            40     0
   erkunden_camp_daten.gd    39     8
@@ -103,13 +105,13 @@ Pro Datei (Texte / davon dynamische Stellen):
   fotomodus.gd              38     0
   mikrofon.gd               37     0
   simreal.gd                37     0
-  kit_hud.gd                37     0
   gamemore.gd               36     1
   maggie_vorfuehrung.gd     35     7
   fenster.gd                34     0
   gameziele.gd              34     0
   devtool_notizen.gd        34     1
   gametools.gd              33     2
+  erkunden_hund.gd          32     2
   tour.gd                   31     1
   bergtal_wegweiser.gd      30     0
   b3d.gd                    29     5
@@ -119,7 +121,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   news.gd                   29     1
   padmap.gd                 28    19
   power.gd                  28    10
-  erkunden_hund.gd          27     2
   main_status.gd            27    12
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
@@ -139,6 +140,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   mini.gd                   21     1
   devtool.gd                21     0
   roboter_feedback.gd       21     0
+  kit_k3.gd                 21     0
   phone.gd                  20     4
   klang.gd                  20     0
   patrol.gd                 20     0
@@ -151,7 +153,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_vorfuehrung.gd    18     0
   kompakt_pfadi.gd          18     0
   planner.gd                18     0
-  kit_k3.gd                 18     0
   thermsensor.gd            18     0
   gamelearn.gd              18     0
   grafik_hoch.gd            18     1
@@ -160,11 +161,11 @@ Pro Datei (Texte / davon dynamische Stellen):
   szenenplus.gd             17     1
   gameturnier.gd            17     0
   kit_figur.gd              17     0
+  kit_k4.gd                 16     3
   devtool_kapitel.gd        16     0
   weitwinkel.gd             16     0
   main_start.gd             16     2
   menschen.gd               16     0
-  kit_k4.gd                 15     3
   gamesneak.gd              15     0
   roboter_gelaende.gd       15     0
   abenteuer_blinki.gd       14     0
@@ -175,10 +176,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   life.gd                   13     0
   fahrzeuge.gd              13     1
   roboter_klassisch_bewegung.gd    13     0
+  tasten.gd                 13     0
   explore_person.gd         13     0
   gamekihilfe.gd            13     4
   gameturm.gd               13     0
-  tasten.gd                 13     0
   devtool_kontakt.gd        12     0
   maggie_modell.gd          12     3
   geschichten_faden.gd      12     0
@@ -232,6 +233,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gelaende.gd                3     0
   wind_fx.gd                 3     0
   bergtal_ei.gd              3     0
+  hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
   padtest.gd                 3     1
   roboter_start.gd           3     0
@@ -320,8 +322,8 @@ Unsicher:
   'Wähle': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
   'Hier ist nichts zu sehen … im normalen Licht.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Abzeichen: %s': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
-  'Hopp!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Du steuerst jetzt Maggie': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Hopp!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Drüben! Maggie läuft zum Riegel.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Hoppla! Nochmal, Maggie – rauf auf den Sims.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'MoveEye: IR-Licht an.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -901,8 +903,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal_horror.gd:50  'offen'
   bergtal_horror.gd:69  'offen'
   bergtal_horror.gd:1275  'Fertig'
-  erkunden_hund.gd:816  'offen'
-  erkunden_hund.gd:842  'offen'
+  erkunden_hund.gd:1056  'offen'
+  erkunden_hund.gd:1088  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
   abenteuer_raetsel.gd:889  'Gegenstände: '
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
@@ -1018,9 +1020,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   hp_kiosk.gd:69  'aus'
   hp_kiosk.gd:157  'aus'
   hp_kiosk.gd:197  'aus'
-  kit_k4.gd:401  'aus'
-  kit_k4.gd:402  'aus'
-  kit_k4.gd:403  'aus'
+  kit_k4.gd:411  'aus'
+  kit_k4.gd:412  'aus'
+  kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
   main.gd:798  ' (Port %d)'
   main.gd:1707  '  %.0f Mbit/s'
@@ -1047,23 +1049,23 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mini.gd:195  'aus'
   padmap.gd:64  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:86  'Browser'
-  padmap.gd:421  'Licht '
-  padmap.gd:421  'aus'
-  padmap.gd:421  'ein'
-  padmap.gd:425  'IR-Licht '
-  padmap.gd:425  'aus'
-  padmap.gd:425  'ein'
-  padmap.gd:431  'Folgen '
-  padmap.gd:431  'aus'
-  padmap.gd:431  'ein'
-  padmap.gd:448  'Ansicht: '
+  padmap.gd:424  'Licht '
+  padmap.gd:424  'aus'
+  padmap.gd:424  'ein'
+  padmap.gd:428  'IR-Licht '
+  padmap.gd:428  'aus'
+  padmap.gd:428  'ein'
+  padmap.gd:434  'Folgen '
+  padmap.gd:434  'aus'
+  padmap.gd:434  'ein'
   padmap.gd:451  'Ansicht: '
-  padmap.gd:455  'Livebild '
-  padmap.gd:455  'aus'
-  padmap.gd:455  'ein'
-  padmap.gd:458  'Ansicht: '
-  padmap.gd:472  'Foto gespeichert: '
-  padmap.gd:524  'Zu'
+  padmap.gd:454  'Ansicht: '
+  padmap.gd:458  'Livebild '
+  padmap.gd:458  'aus'
+  padmap.gd:458  'ein'
+  padmap.gd:461  'Ansicht: '
+  padmap.gd:475  'Foto gespeichert: '
+  padmap.gd:527  'Zu'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'
@@ -1114,10 +1116,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_sachen.gd:640  'Zu'
   erkunden_figur.gd:18  'Ohne'
-  explore.gd:947  ' (automatisch von oben)'
-  explore.gd:954  ' (automatisch von oben)'
-  explore.gd:954  ' · schnell'
-  explore.gd:1042  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
+  explore.gd:948  ' (automatisch von oben)'
+  explore.gd:955  ' (automatisch von oben)'
+  explore.gd:955  ' · schnell'
+  explore.gd:1045  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
   roboter_labor.gd:1461  'nie'
@@ -1233,8 +1235,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2291  'kein Knopf '
-  kit_abenteuer.gd:2326  'keine Szene '
+  kit_abenteuer.gd:2447  'kein Knopf '
+  kit_abenteuer.gd:2482  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'

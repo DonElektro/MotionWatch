@@ -463,6 +463,8 @@ func _maggie_hilfe_tick(dt: float, sid: String, W: Array, me: Vector2) -> void:
 	var hd = kit.hund
 	if hd == null or hd.hund == null or not is_instance_valid(hd.hund):
 		return
+	if kit.get("maggie_gesteuert") == true:      # the player steers Maggie (sim-erkunden-tasten): the help does not move her
+		return
 	hilfe["bell_t"] = float(hilfe["bell_t"]) + dt
 	var hw: Vector3 = hd.W(hd.ppos(hd.hund))
 	var hs: Vector2 = par.sq_von(hw)
