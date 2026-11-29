@@ -62,15 +62,20 @@ func _process(dt: float) -> void:
 		var l := _decke.get_node_or_null("titel") as Label
 		if l != null and _decke.visible:
 			l.text = T.t("Die Karte des Grossvaters")          # (the language comes after _ready: web.gd, ?sprache / the browser)
-	var z := ""                                             # the line in the console (tests: werkzeuge/grossvater_web_browser_test.py)
+	var z := ""                                             # a line in the console (tests: werkzeuge/grossvater_web_browser_test.py)
 	if k.running and str(k.phase) in ["spiel", "film"]:
-		z = "Grossvater: Kapitel %d läuft (eigene Web-Seite)" % int(k.kapitel)
+		z = "k%d" % int(k.kapitel)
 	elif k.waehler_offen():
-		z = "Grossvater: Kapitelwähler offen (eigene Web-Seite)"
+		z = "w"
 	elif bool(k.get("_start_karte_offen")):
-		z = "Grossvater: Heldenwahl offen (eigene Web-Seite)"
+		z = "h"
 	if z != "" and z != _zeile:
-		print(z)
+		if z == "w":
+			print("Grossvater: Kapitelwähler offen (eigene Web-Seite)")
+		elif z == "h":
+			print("Grossvater: Heldenwahl offen (eigene Web-Seite)")
+		else:
+			print("Grossvater: Kapitel %d läuft (eigene Web-Seite)" % int(k.kapitel))
 	_zeile = z
 	if k.running or k.waehler_offen() or bool(k.get("_start_karte_offen")):
 		_t = -1.0
