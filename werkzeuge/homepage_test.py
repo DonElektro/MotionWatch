@@ -498,6 +498,32 @@ def lauf(datei, tmp):
     rs = ns["HP_ROBOTER_SIM"]
     ok(not ns["hp_roboter"]("3.79.0") and ns["hp_roboter"](rs) and not ns["hp_roboter"]("") and "roboter=1" not in ns["hp_index_html"]([], ns["hp_roboter"]("3.79.0")),
        f"Kachel «Roboter-Labor» erst ab Sim {rs} (3.79.0 kennt ?roboter=1 nicht)")
+    print("4b) Roboter-Labor als eigene Seite (Roboter/, roboter-web.zip, «anhang.roboter»)", flush=True)
+    ex = os.path.join(tmp, "export")
+    with open(os.path.join(ex, "index.html"), encoding="utf-8") as f:
+        h_ = f.read()
+    with open(os.path.join(ex, "index.html"), "w", encoding="utf-8") as f:
+        f.write(h_.replace("<head>", "<head><title>MoveEye Sim 3D</title>", 1))
+    zr = os.path.join(tmp, "roboter-web.zip")
+    sim_web_paket.packen(ex, zr, "3.95.0")
+    ok(not sim_web_paket.pruefen_labor(zr) and sim_web_paket.pruefen_labor(zp), "pruefen-labor: Labor-Paket gut, sim-web.zip nicht")
+    shr, szr = hashlib.sha256(open(zr, "rb").read()).hexdigest(), os.path.getsize(zr)
+    gr = {"ver": "3.95.0", "file": "simulator3d/anhang/roboter-web.zip", "size": szr, "sha256": shr, "url": ns["sim_anhang_url"]("roboter", "3.95.0"),
+          "sig": "gut-" + shr[:8]}
+    ok("roboter" not in (ns["sim_manifest_verify"]({"anhang": {"ver": "3.95.0", "roboter": dict(gr, url=url)}}).get("anhang") or {}),
+       "«anhang.roboter» mit der Adresse von sim-web.zip abgewiesen")
+    ok(ns["sim_manifest_take"]({"anhang": {"ver": "3.95.0", "roboter": gr}}, save=False) == ["roboter"], "«anhang.roboter» übernommen")
+    shutil.copy(zr, os.path.join(srv_dir, "roboter-web.zip"))
+    ns["SIM3D_ROBOTER"]["url"] = "http://127.0.0.1:%d/roboter-web.zip" % rel.server_address[1]
+    n0 = len(W.uploads())
+    code, j = api("admin", {"action": "publish"})
+    with zipfile.ZipFile(zr) as z:
+        ok(all(W.files.get("Roboter/" + n) == z.read(n) for n in z.namelist()) and len(z.namelist()) == 10, "Roboter/ = die Dateien aus roboter-web.zip")
+    neu = sorted(x[2] for x in W.uploads()[n0:])
+    ok(all(p.startswith("Roboter/") or p == "index.html" for p in neu) and "index.html" in neu, f"nur Roboter/ und die Startseite neu: {neu}")
+    ix = W.files["index.html"].decode("utf-8")
+    ok('<a class="tile t-r" href="Roboter/">' in ix and "roboter=1" not in ix, "Kachel «🤖 Roboter-Labor» → Roboter/ (eigene Seite, gleicher Bereich)")
+    ok(b"MoveEye Roboter-Labor" in W.files["Roboter/index.html"] and b"--sim-version=3.95.0" in W.files["Roboter/index.html"], "Labor-Seite: Titel, Sim-Nummer")
     ok(all(re.fullmatch(r"[^.]+\.[a-z0-9]+", p.rsplit("/", 1)[-1]) for p in W.files), "jede Datei auf dem Webspace hat genau einen Punkt")
 
     print("5) nur Geändertes", flush=True)

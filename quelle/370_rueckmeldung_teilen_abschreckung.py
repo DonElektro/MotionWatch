@@ -36,7 +36,7 @@ def feedback_send(kind, text, contact="", diag=False, stars=0, page="", shot=Non
     except (TypeError, ValueError):
         stars = 0
     page = re.sub(r"[^\w ./#:+\-]", "", str(page or ""))[:40]
-    src = src if src in ("web", "window", "simulator") else "web"
+    src = src if src in ("web", "window", "simulator", "labor") else "web"     # «labor»: the robot lab on the homepage (639zzzzw_labor_feedback)
     body_ = text
     if kind == "order":
         pk = fertig_paket(pkg, "de")
@@ -44,7 +44,7 @@ def feedback_send(kind, text, contact="", diag=False, stars=0, page="", shot=Non
     body_ += ("\n\nKontakt: " + str(contact)[:120]) if contact else ""
     if stars:
         body_ += "\n\nZufriedenheit: " + "★" * stars + "☆" * (5 - stars) + f" ({stars}/5)"
-    where = {"web": "Web", "window": "Fenster", "simulator": "3D-Simulator"}[src]
+    where = {"web": "Web", "window": "Fenster", "simulator": "3D-Simulator", "labor": "Roboter-Labor (Homepage)"}[src]
     body_ += f"\n\n— MoveEye {APP_VERSION} · {where}" + (f" · Seite: {page}" if page else "")
     if diag:
         imp = [e for e in STATE["events"] if e.get("imp")][:8]
@@ -62,7 +62,7 @@ def feedback_send(kind, text, contact="", diag=False, stars=0, page="", shot=Non
     FEEDBACK["sent"].append(now)
     with FEEDBACK["lock"]:
         box = _fb_load(); box.append(msg); _fb_save(box[-20:]); _fb_shots_tidy(box[-20:])
-    threading.Thread(target=feedback_flush, daemon=True).start()
+    threading.Thread(target=feedback_flush, daemon=True, name="fb-flush").start()    # (name: the gate of host mode, 639zzzzw)
     log_event("web", "Feedback written - it is sent to the developer (also later, when there is internet)")
     return True, ""
 
