@@ -88,6 +88,13 @@ func _run() -> void:
 			and Steu.pad_text(Steu._ax(JOY_AXIS_TRIGGER_LEFT, 1), true) == "L2" and Steu.pad_text(Steu._bt(0), false) == "A"
 			and Steu.pad_text(Steu._ax(JOY_AXIS_TRIGGER_LEFT, 1), false) == "LT" and Steu.pad_text(Steu._bt(JOY_BUTTON_TOUCHPAD), true) == "Touchpad")
 	ok("DualSense im Browser erkannt", Steu.ps_erkannt(main))
+	var fbs: Array = ThemeDB.fallback_font.fallbacks
+	var sym_ok := false
+	for f in fbs:
+		if f != null and str(f.resource_path).ends_with("symbole.ttf") and f.has_char("✕".unicode_at(0)) and f.has_char("○".unicode_at(0)) \
+				and f.has_char("□".unicode_at(0)) and f.has_char("△".unicode_at(0)):
+			sym_ok = true
+	ok("Schrift: ✕ ○ □ △ über die Rückfallschrift schrift/symbole.ttf", sym_ok)
 	ok("Hilfe als Figur mit PS-Symbolen (%s)" % TB.pad_hilfe().left(60), "✕" in TB.pad_hilfe() and "△" in TB.pad_hilfe())
 	# als Figur
 	var p0: Vector3 = p.figur.pos()

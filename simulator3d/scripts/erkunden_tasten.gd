@@ -78,6 +78,7 @@ var _l2 := {}                         # L2 (PS5): {t0, stick} - tippen = Feldste
 
 
 func _ready() -> void:
+	preload("res://scripts/web.gd")._symbols()          # ✕ ○ □ △ ✚ auch ohne Systemschrift (Handy, Web, Linux): schrift/symbole.ttf
 	_layer = CanvasLayer.new()
 	_layer.layer = 25                   # (über dem grünen Stick und den Leisten)
 	add_child(_layer)

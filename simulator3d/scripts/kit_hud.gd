@@ -278,6 +278,7 @@ func _bau_menu() -> void:
 			T.t("Maggie steuern (die Figur folgt): %s / Controller %s / Knopf «Maggie» – wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt") % kit.maggie_tasten() + "\n" + \
 			T.t("Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen") + "\n" + \
 			T.t("Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen")
+	preload("res://scripts/web.gd")._symbols()          # (PS-Symbole ✕ ○ □ △ in der Hilfe: Rückfallschrift schrift/symbole.ttf)
 	hilfe_panel = PanelContainer.new()
 	hilfe_panel.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.06, 0.09, 0.94), Color(1, 1, 1, 0.16), 12, 12, 1))
 	hilfe_panel.visible = false
