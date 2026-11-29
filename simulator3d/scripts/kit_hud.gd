@@ -412,7 +412,7 @@ func tick(real_dt: float) -> void:
 	if spiel:
 		_kompass.queue_redraw()
 	_pause_btn.visible = not film and not _menu.visible
-	_foto_btn.visible = spiel and kit.szene_i >= 10
+	_foto_btn.visible = spiel and (kit.szene_i >= 10 or (kit.k3 != null and kit.k3.has_method("foto")))   # (Kapitel 6: always)
 	_foto_btn.size = Vector2(0, _pause_btn.size.y)
 	_foto_btn.position = _pause_btn.position - Vector2(_foto_btn.get_combined_minimum_size().x + 10.0, 0)
 	_skip_btn.visible = film

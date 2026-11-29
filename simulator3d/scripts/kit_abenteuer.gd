@@ -85,7 +85,7 @@ var fotos := 0
 
 
 # the released chapters (22.11.2026): the chooser, the chain from chapter to chapter and the homepage tile offer these
-const KAPITEL_FERTIG := [1, 2, 3, 4]
+const KAPITEL_FERTIG := [1, 2, 3, 4, 6]       # (Kapitel 5 «Das Versprechen» kommt mit sim-k5)
 const KETTE_SEK := 5.0                  # the end card counts down, then the next chapter starts
 const SS = preload("res://scripts/spielstand.gd")
 const PROBE_DATEI := "res://inhalte/grossvater_probe.json"   # only in the probe package of the owner (delete before merging)
@@ -177,7 +177,7 @@ signal start_gewaehlt
 func start(o := {}) -> void:
 	if running:
 		stop()
-	kapitel = clampi(int(o.get("kapitel", 2)), 1, 4)           # Phase 2 (21.11.2026): the chapter's data file
+	kapitel = clampi(int(o.get("kapitel", 2)), 1, int(KAPITEL_FERTIG.max()))   # Phase 2 (21.11.2026): the chapter's data file
 	daten = load("res://scripts/kit_k%d_daten.gd" % kapitel)
 	if not o.has("name") and not bool(o.get("figur_test", false)):
 		var w: Dictionary = await _start_karte(str(o.get("rolle", "tochter")), "Nina")   # the owner: «Nina» as the default name
@@ -987,9 +987,10 @@ func _process(dt: float) -> void:
 				_maggie_ziel_pruefen(true)
 		else:
 			var mv: Vector2 = ein.get("mv", Vector2.ZERO)
-			hund.steuern(mv, dt)
+			if hund.modus != "getragen" and hund.zustand_hund != "aktion":   # (Kapitel 6: a jump, a fetch of her own)
+				hund.steuern(mv, dt)
 			_maggie_ziel_pruefen(bool(ein.get("aktion", false)))
-		ein = {}
+		ein = k3.figur_beim_hund(dt) if k3 != null and k3.has_method("figur_beim_hund") else {}   # Kapitel 6: the figure follows
 	_personen_tick(dt)
 	if not qte.is_empty():
 		if bool(ein.get("sprung", false)) or bool(ein.get("aktion", false)) or bool(get_meta("_roh_sprung", false)):
@@ -1905,6 +1906,8 @@ func _sperrt(id: String) -> bool:
 
 func maggie_frei(a: Vector2, b: Vector2) -> bool:
 	"""can Maggie walk straight from a to b (valley)? Walls and closed gates stop her"""
+	if k3 != null and k3.has_method("maggie_frei"):
+		return k3.maggie_frei(a, b)                        # Kapitel 6: the gap, the high step
 	for id in par.dinge:
 		if not _sperrt(str(id)):
 			continue
@@ -1926,6 +1929,8 @@ func maggie_hoehe(v: Vector2):
 func maggie_boden(von: Vector2, nach: Vector2, y_jetzt := -1.0e9):
 	"""steering Maggie: false = blocked; else the height to keep (null = the ground). The window of a wall lets her
 	through at the height of the ledge; down from a ledge she jumps; up only onto low things"""
+	if k3 != null and k3.has_method("maggie_boden"):
+		return k3.maggie_boden(von, nach, y_jetzt)          # Kapitel 6: anywhere in the valley
 	var sqn: Vector2 = par.sq(nach)
 	var ak: Dictionary = par.aktion("maggie_spalt")
 	var ziel: Array = ak["d"]["ziel"] if not ak.is_empty() else [0, 0]
@@ -2181,6 +2186,9 @@ func foto() -> void:
 		img.resize(maxi(1, img.get_width() / 2), maxi(1, img.get_height() / 2))
 		img.save_jpg("user://grossvater/fotos/k2_%d_%d.jpg" % [int(Time.get_unix_time_from_system()), fotos], 0.85)
 	aktion_fertig("foto")
+	if k3 != null and k3.has_method("foto"):
+		k3.foto()                                            # Kapitel 6: what is in the picture (the animal album, the finds)
+		return
 	hud.toast(tx("Foto im Rucksack (Tagebuch)"), 2.5)
 
 
