@@ -66,6 +66,11 @@ var _schirm: ColorRect
 var _glut_mat: ShaderMaterial
 
 
+
+func maggie_sperre() -> String:
+	"""kit_abenteuer.maggie_sperre (29.11.2026): im Rucksack der Figur kann Maggie nicht laufen"""
+	return "Maggie sitzt im Rucksack" if rucksack else ""
+
 func _init(k) -> void:
 	kit = k
 	process_priority = 1000                                # after bergtal.gd: its fog tick would undo the fog of the couloir

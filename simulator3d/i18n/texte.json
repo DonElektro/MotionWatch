@@ -5964,6 +5964,12 @@
   "it": "Dalla pietra piatta sulla cresta nelle notti limpide si vedono molte più stelle cadenti che giù in valle.",
   "rm": "Dal crap plat sin la cresta vesa ins en notgs claras bler dapli stailas currentas che giu en la val."
  },
+ "Auf dem Floss bleibst du bei der Figur": {
+  "en": "On the raft you stay with the figure",
+  "fr": "Sur le radeau, tu restes avec le personnage",
+  "it": "Sulla zattera resti con il personaggio",
+  "rm": "Sin la zattra restas ti tar la figura"
+ },
  "Auf dem Furggapass (beim Hospiz)": {
   "en": "On the Furggapass (at the hospice)",
   "fr": "Au col de la Furgga (près de l'hospice)",
@@ -10217,6 +10223,12 @@
   "it": "L'ultimo pezzo: un laghetto dietro la cresta, un sentiero stretto e un sole esattamente in un varco nella roccia. Accanto una croce - ma non una croce di vetta. Un segno: qui.",
   "rm": "L'ultim toc: in pitschen lai davos la creesta, in senda stretga ed in sulegl che stat exact en ina sfessa dal crap. Sperasvi ina crusch - ma betg ina crusch da piz. In segn: qua."
  },
+ "Das löst du selbst": {
+  "en": "You solve this yourself",
+  "fr": "Ça, tu le résous toi-même",
+  "it": "Questo lo risolvi tu",
+  "rm": "Quai schliais ti sez"
+ },
  "Das Mikrofon hört eine Glocke, ganz nah am Lager. Kamera: Nebel. Wärmebild: niemand.": {
   "en": "The microphone hears a bell, very close to the camp. Camera: fog. Thermal: nobody.",
   "fr": "Le micro entend une cloche, tout près du campement. Caméra : brouillard. Image thermique : personne.",
@@ -10324,6 +10336,12 @@
   "fr": "L'énigme de la bouteille à la mer est juste : dans une crevasse du Wyssgletscher, une vieille lanterne brûle la nuit. Qui l'allume chaque soir ?",
   "it": "L'enigma del messaggio nella bottiglia è giusto: in un crepaccio del Wyssgletscher di notte arde una vecchia lanterna. Chi la accende ogni sera?",
   "rm": "L'enigma da la posta en butiglia è gist: en ina sfessa dal Wyssgletscher arda la notg ina veglia lanterna. Tgi la pizza mintga saira?"
+ },
+ "Das Schloss knackst du selbst": {
+  "en": "You crack the lock yourself",
+  "fr": "Le cadenas, tu l'ouvres toi-même",
+  "it": "Il lucchetto lo apri tu",
+  "rm": "La serratura avras ti sez"
  },
  "Das Schmugglerversteck": {
   "en": "The smugglers’ hiding place",
@@ -12404,6 +12422,12 @@
   "fr": "Imprimer les pièces v5.3 en PETG sans supports : plateau A (partie inférieure v5.3, plancher, bouchons, pieds, conduit d'air 27), plateau B (couvercle v5.3, plateau tournant, fourche, bras 2, tête 06 v5.2, couvercle latéral, supports de lampe, diffuseur 14, anneau 15) et plateau C (support 25, trappe 26). Tête, fourche et couvercle latéral avec une bordure de 5 mm. Chaque appareil a besoin des bouchons 10, 16 et 17 ; 12 et 18–24 seulement pour les pièces absentes de ton kit.",
   "it": "Stampare i pezzi v5.3 in PETG senza supporti: piatto A (parte inferiore v5.3, ripiano, tappi, piedini, condotto d'aria 27), piatto B (coperchio v5.3, piatto girevole, forcella, braccio 2, testa 06 v5.2, coperchio laterale, portalampade, diffusore 14, anello 15) e piatto C (supporto 25, sportello 26). Testa, forcella e coperchio laterale con brim di 5 mm. Ogni apparecchio ha bisogno dei tappi 10, 16 e 17; 12 e 18–24 solo per i pezzi che il tuo pacchetto non ha.",
   "rm": "Stampar las parts v5.3 en PETG senza sustegns: platta A (part sut v5.3, palantschieu, zaffers, peis, canal d'aria 27), platta B (viertgel v5.3, platta rotanta, furtga, bratsch 2, chau 06 v5.2, viertgel lateral, tegnalampas, diffusur 14, anel 15) e platta C (tegnider 25, portina 26). Chau, furtga e viertgel lateral cun in ur da 5 mm. Mintga apparat dovra ils zaffers 10, 16 e 17; 12 e 18–24 mo per parts che tes pachet n'ha betg."
+ },
+ "Die Duftspur gehst du selbst": {
+  "en": "You follow the scent trail yourself",
+  "fr": "La piste d'odeur, tu la suis toi-même",
+  "it": "La traccia d'odore la segui tu",
+  "rm": "La fastizza d'odur suondas ti sez"
  },
  "Die dunkle Felsnische daneben ansehen": {
   "en": "Look at the dark rock niche next to it",
@@ -14745,6 +14769,12 @@
   "it": "Ora guidi Maggie",
   "rm": "Ussa manegias ti Maggie",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Du steuerst wieder die Figur": {
+  "en": "You are steering the figure again",
+  "fr": "Tu diriges de nouveau le personnage",
+  "it": "Guidi di nuovo il personaggio",
+  "rm": "Ti manizzas puspè la figura"
  },
  "Du steuerst wieder die Person": {
   "en": "You are steering the person again",
@@ -17317,6 +17347,18 @@
   "it": "Esausto",
   "rm": "Stanchentà"
  },
+ "Erst die Karte fertig lesen": {
+  "en": "Finish reading the map first",
+  "fr": "Finis d'abord de lire la carte",
+  "it": "Prima finisci di leggere la mappa",
+  "rm": "L'emprim legia la charta fin la fin"
+ },
+ "Erst festen Boden unter den Füssen": {
+  "en": "First get firm ground under your feet",
+  "fr": "D'abord un sol ferme sous les pieds",
+  "it": "Prima un terreno solido sotto i piedi",
+  "rm": "L'emprim terren fermi sut ils pes"
+ },
  "Erst umhängen! Aktion am Anker.": {
   "en": "Clip over first! Action at the anchor.",
   "fr": "D'abord changer de mousqueton ! Action à l'ancrage.",
@@ -18690,6 +18732,12 @@
   "fr": "Filename: moveeye_rueckmeldung.jpg",
   "it": "Filename: moveeye_rueckmeldung.jpg",
   "rm": "Filename: moveeye_rueckmeldung.jpg"
+ },
+ "Filmszene": {
+  "en": "Film scene",
+  "fr": "Scène de film",
+  "it": "Scena del film",
+  "rm": "Scena da film"
  },
  "Finale am Gipfel": {
   "en": "Finale at the summit",
@@ -20804,6 +20852,12 @@
   "fr": "En cours : %s – termine-le d’abord.",
   "it": "In corso: %s – prima terminalo.",
   "rm": "Actualmain en funcziun: %s – l’emprim terminar."
+ },
+ "Gerade nicht": {
+  "en": "Not right now",
+  "fr": "Pas maintenant",
+  "it": "Non adesso",
+  "rm": "Betg ussa"
  },
  "Gerettet! Zusammen seid ihr stärker – die Tiere laufen weg.": {
   "en": "Rescued! Together you are stronger – the animals run away.",
@@ -23406,6 +23460,12 @@
   "fr": "Il n'y a pas de vélo ici.",
   "it": "Qui non c'è nessuna bici.",
   "rm": "Qua na stat nagin velo."
+ },
+ "Hier steuerst du Maggie schon für die Aufgabe": {
+  "en": "Here you are already steering Maggie for the task",
+  "fr": "Ici, tu diriges déjà Maggie pour la tâche",
+  "it": "Qui guidi già Maggie per il compito",
+  "rm": "Qua manizzas ti gia Maggie per l'incumbensa"
  },
  "Hier wartet ein Teamrätsel – aber zuerst kommt etwas anderes. Folgt dem Pfeil!": {
   "en": "A team puzzle waits here – but something else comes first. Follow the arrow!",
@@ -31298,6 +31358,12 @@
   "rm": "Tschiffà Maggie, cura che la punt è crudada.",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Maggie gehört gerade zur Geschichte": {
+  "en": "Maggie is part of the story right now",
+  "fr": "Maggie fait partie de l'histoire en ce moment",
+  "it": "Maggie fa parte della storia in questo momento",
+  "rm": "Maggie fa ussa part da l'istorgia"
+ },
  "Maggie gräbt den Wegweiser frei. Daran hängt ein Kartenstück!": {
   "en": "Maggie digs out the signpost. A map piece is hanging on it!",
   "fr": "Maggie dégage le panneau. Un morceau de carte y est accroché !",
@@ -31391,6 +31457,12 @@
   "it": "Maggie è il cane di famiglia: un piccolo terrier chiaro con macchie marrone chiaro. Ha un ottimo naso.",
   "rm": "Maggie è voss chaun da famiglia: in pitschen terrier cler cun flatgs brin clers. Ella ha in fitg bun nas."
  },
+ "Maggie ist gerade beschäftigt": {
+  "en": "Maggie is busy right now",
+  "fr": "Maggie est occupée en ce moment",
+  "it": "Maggie è occupata in questo momento",
+  "rm": "Maggie è ussa occupada"
+ },
  "Maggie ist leicht. Sie kann es holen.": {
   "en": "Maggie is light. She can fetch it.",
   "fr": "Maggie est légère. Elle peut aller le chercher.",
@@ -31402,6 +31474,12 @@
   "fr": "Maggie n'est pas là (do: start)",
   "it": "Maggie non c'è (do: start)",
   "rm": "Maggie n'è betg qua (do: start)"
+ },
+ "Maggie ist nicht dabei": {
+  "en": "Maggie is not here",
+  "fr": "Maggie n'est pas là",
+  "it": "Maggie non c'è",
+  "rm": "Maggie n'è betg cun"
  },
  "Maggie ist noch beschäftigt.": {
   "en": "Maggie is still busy.",
@@ -31531,11 +31609,29 @@
   "rm": "Maggie snuffla vi dal grip. Ella ha chattà insatge!",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Maggie sitzt im Rucksack": {
+  "en": "Maggie is sitting in the backpack",
+  "fr": "Maggie est assise dans le sac à dos",
+  "it": "Maggie è seduta nello zaino",
+  "rm": "Maggie sesa en il satgados"
+ },
  "Maggie stellt sich dir in den Weg und bellt. Lieber den anderen Weg!": {
   "en": "Maggie blocks your way and barks. Better take the other path!",
   "fr": "Maggie se met en travers de ton chemin et aboie. Prends plutôt l'autre chemin !",
   "it": "Maggie ti sbarra la strada e abbaia. Meglio l'altra strada!",
   "rm": "Maggie sa metta en via e bagliaffa. Pli bain l'autra via!"
+ },
+ "Maggie steuern (die Figur folgt): H / Controller L3 / Knopf «Maggie» – Taste wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt": {
+  "en": "Steer Maggie (the figure follows): H / controller L3 / button «Maggie» – key as in free exploring (Bindings …); locked in film scenes and puzzles",
+  "fr": "Diriger Maggie (le personnage suit) : H / manette L3 / bouton «Maggie» – touche comme en exploration libre (Affectation …) ; bloqué pendant les scènes de film et les énigmes",
+  "it": "Guidare Maggie (il personaggio segue): H / controller L3 / pulsante «Maggie» – tasto come nell'esplorazione libera (Assegnazione …); bloccato nelle scene del film e negli enigmi",
+  "rm": "Manizzar Maggie (la figura suonda): H / controller L3 / buttun «Maggie» – tasta sco cun explorar liber (Occupaziun …); bloccà en scenas da film ed enigmas"
+ },
+ "Maggie steuern geht gerade nicht": {
+  "en": "Steering Maggie is not possible right now",
+  "fr": "Diriger Maggie n'est pas possible pour l'instant",
+  "it": "Guidare Maggie ora non è possibile",
+  "rm": "Manizzar Maggie na va ussa betg"
  },
  "Maggie sucht Spuren und versteckte Wege": {
   "en": "Maggie looks for tracks and hidden paths",
@@ -52731,6 +52827,18 @@
   "fr": "Retour au choix",
   "it": "Torna alla scelta",
   "rm": "Enavos a la tscherna"
+ },
+ "Zurück zur Figur": {
+  "en": "Back to the figure",
+  "fr": "Retour au personnage",
+  "it": "Ritorno al personaggio",
+  "rm": "Enavos tar la figura"
+ },
+ "zurück zur Figur": {
+  "en": "back to the figure",
+  "fr": "retour au personnage",
+  "it": "ritorno al personaggio",
+  "rm": "enavos tar la figura"
  },
  "zurück zur Person": {
   "en": "back to the person",

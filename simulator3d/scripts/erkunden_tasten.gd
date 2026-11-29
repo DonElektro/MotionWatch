@@ -67,16 +67,23 @@ func _ready() -> void:
 	win.set_anchors_preset(Control.PRESET_FULL_RECT)
 	win.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(win)
-	steu = Steu.new()
+	steu = steu_neu()
 	steu.lab = self
-	steu.akt_liste = AKTIONEN
-	steu.datei = DATEI
-	steu.std_cb = standard
-	steu.paar_ok_cb = paar_ok
 	steu.gruppen = GRUPPEN
 	steu.map_titel = "Belegung beim Erkunden: Tastatur und Controller"
 	steu.map_fuss = "Trick-Rad: halten = das Rad, kurz tippen = die Aktion mit derselben Taste (Standard: T kurz = Hund-Leiste, L3 kurz = Person ⇄ Hund, als Hund ✚ → kurz = Festbeissen). Gehen mit dem Controller: der Stick. Fest: Esc, J, Pos1, Bild ↑ / ↓, F1, Tab; F = Klettern und Ziffernblock + / − = Zoom, solange frei. Controller A / B / X / Y, Start, Select, R1, R2 haben schon Aufgaben für MoveEye."
-	steu.laden()
+
+
+
+static func steu_neu():
+	"""die Profile dieser Belegung (geladen) - auch für die Kapitel des Abenteuers (kit_abenteuer.gd: Person ⇄ Maggie)"""
+	var s = Steu.new()
+	s.akt_liste = AKTIONEN
+	s.datei = DATEI
+	s.std_cb = standard
+	s.paar_ok_cb = paar_ok
+	s.laden()
+	return s
 
 
 static func standard() -> Dictionary:
