@@ -351,7 +351,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_28_0.zip"
-ZD_SHA256 = "604d5713c84fa561a815037fd679ed1920b5574038112201e4375ea520b2dd22"
+ZD_SHA256 = "208597b7b160d4dc1a7bb8cde6d416f020a1aebc4d9a63fc5dec67e57eec7db4"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -21758,7 +21758,7 @@ class SoundEvents:
 		threading.Thread(target=self._model_loop,daemon=True,name="sneeze").start()
 
 	def feed(self,a,now):
-		if not(CFG.get("clap_on")or CFG.get("sneeze_on")or wake_clap_listens()or blinki_clap_listens()):
+		if not(CFG.get("clap_on")or CFG.get("sneeze_on")or wake_clap_listens()or blinki_clap_listens()or wandern_clap_listens()):
 			self.pending.clear();SOUNDEV["claps"]=[];return
 		muted=(AUDIO is not None and now<AUDIO.mute_until)or SOUND["playing"]or now-SERVO_MOVE["t"]<1.0
 		x=a/32768.0
@@ -21787,7 +21787,7 @@ class SoundEvents:
 		if CFG.get("sneeze_on")and db>max(self.bg+14.0,-45.0)and t-self.loud_t>0.7 and not muted:
 			self.loud_t=t
 			threading.Timer(0.6,self._ask_model,args=(t,)).start()
-		if(CFG.get("clap_on")or wake_clap_listens()or blinki_clap_listens())and not muted and loud and before<db-12.0 and not any(abs(t-p[0])<0.12 for p in self.pending):
+		if(CFG.get("clap_on")or wake_clap_listens()or blinki_clap_listens()or wandern_clap_listens())and not muted and loud and before<db-12.0 and not any(abs(t-p[0])<0.12 for p in self.pending):
 			self.pending.append((t,db))
 		for p in list(self.pending):
 			if t-p[0]>=0.16:
@@ -21869,7 +21869,7 @@ def sim_sound_events(evs, last, fresh=False):
 		kind,n,db=str(e.get("kind")or ""),int(e.get("n")or 1),float(e.get("db")or-90.0)
 		if kind in("clap","sneeze")and own_sound_now():
 			own_sound_ignored(kind);continue
-		if kind=="clap"and(CFG.get("clap_on")or wake_clap_listens()or blinki_clap_listens()):
+		if kind=="clap"and(CFG.get("clap_on")or wake_clap_listens()or blinki_clap_listens()or wandern_clap_listens()):
 			rise=26.0-1.6*float(CFG.get("clap_sens",5))
 			if db<max(bg+rise,-42.0):
 				SOUNDEV.update(last_n=n,last_n_t=time.time(),last_act=tr("too quiet"));continue
@@ -52613,12 +52613,15 @@ class App:
 			ttk.Label(sbody,text=tr(protect_status().get("device","")),foreground="#8a96a6",wraplength=380).pack(anchor="w",pady=(4,0))
 			ttk.Label(sbody,text=tr("Mode")+" ("+tr("one switch for the whole device")+")").pack(anchor="w",pady=(8,2))
 			mg=ttk.Frame(sbody);mg.pack(fill="x")
-			for i_,(mid,mic,mname)in enumerate([(x_["id"],x_["icon"],x_["name"])for x_ in mode_state()["list"]]+[("","⚙","Own settings")]):
+			for i_,(mid,mic,mname)in enumerate([(x_["id"],x_["icon"],x_["name"])for x_ in mode_state()["list"]if not x_.get("after")]+[("","⚙","Own settings")]
+												   +[(x_["id"],x_["icon"],x_["name"])for x_ in mode_state()["list"]if x_.get("after")]):
 				def _pick(m_=mid):
 					ok_,err_=mode_set(m_,"window")
 					self._status("Mode",("✓ "if ok_ else "⚠ ")+(tr(err_)if err_ else tr(dict((x[0],x[2])for x in MODES).get(m_,"Own settings"))))
 				ttk.Button(mg,text=mic+" "+tr(mname),command=_pick).grid(row=i_//2,column=i_%2,sticky="ew",padx=(0,4),pady=2)
 			mg.columnconfigure(0,weight=1);mg.columnconfigure(1,weight=1)
+			if "wandern_tk_dialog"in globals():
+				ttk.Button(sbody,text="🥾 "+tr("Tour …"),command=lambda:wandern_tk_dialog(self)).pack(fill="x",pady=(8,0))
 			ttk.Button(sbody,text="☾ "+tr("Guard tonight"),command=self._night).pack(fill="x",pady=(8,0))
 			ttk.Button(sbody,text="📍 "+tr("Set up the place"),command=self._place).pack(fill="x",pady=(6,0))
 			ttk.Button(sbody,text="🚶 "+tr("Walk test"),command=self._walktest).pack(fill="x",pady=(6,0))
@@ -108525,6 +108528,216 @@ if "zd_exec" not in globals():
 
 H8_PY = _zd('639zzzzzzg_gopro_hero8/H8_PY', "")
 zd_exec(H8_PY and "\n" * 58 + H8_PY, "639zzzzzzg_gopro_hero8.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+WD_DEF = {"wandern_kams": [], "wandern_zr_s": 5.0, "wandern_clip_vor": 8.0, "wandern_clip_nach": 12.0, "wandern_warn_mb": 2000,
+		  "wandern_stop_mb": 500, "wandern_klatschen": 2, "wandern_knopf": True, "wandern_aktiv": ""}
+for _k, _v in WD_DEF.items():
+	CFG.setdefault(_k,json.loads(json.dumps(_v)));DEFAULTS.setdefault(_k,json.loads(json.dumps(_v)))
+USER_SETTINGS_DENY.add("wandern_aktiv")
+WANDERN_BEI_ENDE = []
+WANDERN_BEI_EREIGNIS = []
+WANDERN_BEI_BILD = []
+WD_HOOK = {"on": False, "specs": set(), "dt": 0.18}
+
+
+if not any(x[0] == "hike" for x in MODES):
+	MODES.append(("hike","🥾","Hiking / tour"))
+MODE_INFO["hike"] = ("On the way: no alarms, no deterrence. Start a tour: time-lapse and clips of the chosen cameras, the GoPro "
+					 "records on its card, the track and your marks.")
+MODE_SETS["hike"] = {"detection_on": False, "record": False, "timelapse_on": False, "patrol": False, "track_person": False,
+					 "track_motion": False, "eco_on": False, "notify_prealarm": False}
+for _uc in ("camping", "wild", "holiday", "home"):
+	if _uc in USE_MODES and "hike"not in USE_MODES[_uc]:
+		USE_MODES[_uc]=tuple(USE_MODES[_uc])+("hike",)
+PERM_POST["arm"].add("/api/wandern")
+PERM_GET["arm"] = tuple(PERM_GET["arm"]) + ("/wandern", "/api/wandern")
+PERM_GET["rec"] = tuple(PERM_GET["rec"]) + ("/wandern/datei/",)
+DE.update({"Hiking / tour": "Wandern / Tour", "Tour mark": "Tour-Marke",
+		   "On the way: no alarms, no deterrence. Start a tour: time-lapse and clips of the chosen cameras, the GoPro records on its card, the track and your marks.":
+		   "Unterwegs: keine Alarme, keine Abschreckung. Tour starten: Zeitraffer und Clips der gewählten Kameras, die GoPro nimmt auf ihrer Karte auf, dazu die Spur und deine Marken."})
+for _L, _h, _m, _i in (("fr", "Randonnée / tour", "Repère de tour", "En route : pas d'alarmes, pas de dissuasion. Démarrer un tour : accéléré et clips des caméras choisies, la GoPro enregistre sur sa carte, avec la trace et tes repères."),
+					   ("it", "Escursione / tour", "Segno del tour", "In cammino: niente allarmi, niente dissuasione. Avvia un tour: timelapse e clip delle telecamere scelte, la GoPro registra sulla sua scheda, con la traccia e i tuoi segni."),
+					   ("rm", "Viandar / tura", "Marca da la tura", "Sin via: nagins alarms, nagina deterrenza. Cumenzar ina tura: accelerà e clips da las cameras tschernidas, la GoPro registrescha sin sia carta, cun il fastizi e tias marcas.")):
+	TRX[_L].setdefault("Hiking / tour",_h);TRX[_L].setdefault("Tour mark",_m);TRX[_L].setdefault(MODE_INFO["hike"],_i)
+
+
+def wandern_on():
+	""
+	return bool(WD_HOOK["on"])
+
+
+def wandern_clap_listens():
+	return bool(WD_HOOK["on"])and int(CFG.get("wandern_klatschen")or 0)in(2,3)
+
+
+_mode_set_wd = mode_set
+
+
+
+def mode_set(m, who="web"):
+	old=CFG.get("mode")or ""
+	new=str(m or "")
+	if old=="hike"and new!="hike"and WD_HOOK["on"]:
+		try:
+			wandern_ende("mode "+str(who))
+		except Exception as e:
+			log_event("sys",f"Tour: end with the mode failed ({type(e).__name__})"[:160])
+	ok,err=_mode_set_wd(m,who)
+	if ok and new=="hike"and old!="hike":
+		disarm()
+	return ok,err
+
+
+_mode_disarms_wd = mode_disarms
+
+
+
+def mode_disarms(m, gamer_watch=None):
+	if str(m or "")=="hike"and(CFG.get("mode")or "")!="hike"and CFG.get("armed"):
+		return True
+	return _mode_disarms_wd(m,gamer_watch)
+
+
+_mode_state_wd = mode_state
+
+
+
+def mode_state():
+	d=_mode_state_wd()
+	for x in d.get("list")or[]:
+		if x.get("id")=="hike":
+			x["after"]=True
+	try:
+		t=wandern_tour()
+		d["wandern"]={"zip":True,"laeuft":bool(t and t.get("laeuft")),"id":(t or{}).get("id","")}
+	except NameError:
+		d["wandern"]={"zip":False,"laeuft":False,"id":""}
+	return d
+
+
+
+_led_button_event_wd = led_button_event
+
+
+
+def led_button_event(name, ev, src="GPIO"):
+	idle=name=="ack"and ev=="short"and not LED.get("alarm")and not(SOUND.get("playing")if "SOUND"in globals()else False)
+	r=_led_button_event_wd(name,ev,src)
+	if idle and WD_HOOK["on"]and CFG.get("wandern_knopf",True):
+		try:
+			wandern_marke("knopf","")
+		except Exception as e:
+			log_event("sys",f"Tour mark (button): {type(e).__name__}"[:120])
+	return r
+
+
+_clap_action_wd = clap_action
+
+
+
+def clap_action(n):
+	_clap_action_wd(n)
+	if not WD_HOOK["on"]or n!=int(CFG.get("wandern_klatschen")or 0):
+		return
+	act=str(CFG.get(f"clap_{n}")or "none")
+	if CFG.get("clap_on")and act!="none":
+		return
+	if n==2 and blinki_clap_listens():
+		return
+	try:
+		wandern_marke("klatschen","")
+		SOUNDEV.update(last_act="🥾 "+tr("Tour mark"),last_act_t=time.time())
+	except Exception as e:
+		log_event("sys",f"Tour mark (clap): {type(e).__name__}"[:120])
+
+
+
+QRK_CMDS["W"] = ("hike_mark", "🥾", "Tour mark")
+if "W" not in QRK_CMD_ORDER:
+	QRK_CMD_ORDER=QRK_CMD_ORDER+"W"
+_qrk_make_param_wd = qrk_make_param
+_qrk_what_wd = qrk_what
+_qrk_exec_wd = qrk_exec
+
+
+
+def qrk_make_param(cmd, d):
+	return("","")if cmd=="W"else _qrk_make_param_wd(cmd,d)
+
+
+
+def qrk_what(card, lang=None, icon=True):
+	if card.get("cmd")=="W":
+		return("🥾 "if icon else "")+tr("Tour mark",norm_lang(lang))
+	return _qrk_what_wd(card,lang,icon)
+
+
+
+def qrk_exec(card, img, who="QR card"):
+	if card.get("cmd")!="W":
+		return _qrk_exec_wd(card,img,who)
+	if not WD_HOOK["on"]:
+		return False,"no tour running"
+	try:
+		ok,err,_nr=wandern_marke("qr",str(card.get("name")or ""))
+		return ok,err
+	except NameError:
+		return False,"unknown command"
+
+
+
+_wd_extracam_process = ExtraCam._process
+
+
+def _wd_extracam_process_hook(self, frame, bg):
+	if WD_HOOK["on"]and self.spec in WD_HOOK["specs"]:
+		t=time.time()
+		if t-getattr(self,"wd_t",0.0)>=WD_HOOK["dt"]:
+			try:
+				self.wd_bild=(t,frame.copy());self.wd_t=t
+			except Exception:
+				pass
+	return _wd_extracam_process(self,frame,bg)
+
+
+
+ExtraCam._process = _wd_extracam_process_hook
+
+
+
+WANDERN_PAGE = _zd('639zzzzzzw_wandern_aufnahme/WANDERN_PAGE', ZD_PAGE)
+
+
+WANDERN_PY = _zd('639zzzzzzw_wandern_aufnahme/WANDERN_PY', "")
+zd_exec(WANDERN_PY and "\n" * 334 + WANDERN_PY, "639zzzzzzw_wandern_aufnahme.py")
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
