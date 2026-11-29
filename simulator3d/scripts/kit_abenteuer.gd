@@ -85,7 +85,7 @@ var fotos := 0
 
 
 # the released chapters (22.11.2026): the chooser, the chain from chapter to chapter and the homepage tile offer these
-const KAPITEL_FERTIG := [1, 2, 3, 4]
+const KAPITEL_FERTIG := [1, 2, 3, 4, 5]
 const KETTE_SEK := 5.0                  # the end card counts down, then the next chapter starts
 const SS = preload("res://scripts/spielstand.gd")
 const PROBE_DATEI := "res://inhalte/grossvater_probe.json"   # only in the probe package of the owner (delete before merging)
@@ -177,7 +177,7 @@ signal start_gewaehlt
 func start(o := {}) -> void:
 	if running:
 		stop()
-	kapitel = clampi(int(o.get("kapitel", 2)), 1, 4)           # Phase 2 (21.11.2026): the chapter's data file
+	kapitel = clampi(int(o.get("kapitel", 2)), 1, 5)           # Phase 2 (21.11.2026): the chapter's data file
 	daten = load("res://scripts/kit_k%d_daten.gd" % kapitel)
 	if not o.has("name") and not bool(o.get("figur_test", false)):
 		var w: Dictionary = await _start_karte(str(o.get("rolle", "tochter")), "Nina")   # the owner: «Nina» as the default name
@@ -824,6 +824,8 @@ func ziel_welt():
 
 func maggie_ziel():
 	"""while steering Maggie: first the window in the wall, then the bolt (the compass and the marker follow)"""
+	if k3 != null and k3.has_method("maggie_ziel"):
+		return k3.maggie_ziel()                             # Kapitel 5: the chapter steers her itself
 	var ak: Dictionary = par.aktion("maggie_spalt")
 	if ak.is_empty() or hund == null:
 		return _ziel_p
@@ -1355,6 +1357,8 @@ func abschnitt_springen() -> void:
 		figur.geh_zu("boden")
 	elif b.begins_with("aktion:"):
 		var id := b.substr(7)
+		if steuer_maggie and id != "maggie_spalt":
+			_maggie_steuern(false)
 		if id == "maggie_spalt":
 			_maggie_auto = false
 			_maggie_steuern(false)
@@ -1926,6 +1930,8 @@ func maggie_hoehe(v: Vector2):
 func maggie_boden(von: Vector2, nach: Vector2, y_jetzt := -1.0e9):
 	"""steering Maggie: false = blocked; else the height to keep (null = the ground). The window of a wall lets her
 	through at the height of the ledge; down from a ledge she jumps; up only onto low things"""
+	if k3 != null and k3.has_method("maggie_boden"):
+		return k3.maggie_boden(von, nach, y_jetzt)          # Kapitel 5: the hole in the wall of the cleft
 	var sqn: Vector2 = par.sq(nach)
 	var ak: Dictionary = par.aktion("maggie_spalt")
 	var ziel: Array = ak["d"]["ziel"] if not ak.is_empty() else [0, 0]
@@ -1996,6 +2002,9 @@ func _maggie_steuern(on: bool) -> void:
 func _maggie_ziel_pruefen(fertig_machen := false) -> void:
 	"""within 1.3 m of the bolt: done (no button needed); once she is through the window and down on the far side she walks
 	the last metres by herself (the owner got stuck here, 21.11.)"""
+	if k3 != null and k3.has_method("maggie_ziel_pruefen"):
+		k3.maggie_ziel_pruefen(fertig_machen)
+		return
 	var ak: Dictionary = par.aktion("maggie_spalt")
 	if ak.is_empty() or hund == null:
 		return
