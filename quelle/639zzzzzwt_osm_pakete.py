@@ -685,8 +685,11 @@ OP_JS = r"""
   function attach(m) {
     map = m; OP.map = m;
     const go = () => { try { lineLayers(); Object.keys(DEF).forEach(pk => { if (usable(pk)) { addLayers(pk); vis(pk); } }); OP.ready = true; } catch (e) { OP.err = String(e); } };
-    if (m.isStyleLoaded()) go(); else m.once("load", go);
-    m.on("styledata", () => { if (m.isStyleLoaded() && !m.getSource("op-line")) go(); });
+    // the map may have fired «load» already while another layer (Wildcamp) still loads its data: try again on every event
+    const tryGo = () => { if (!m.getSource("op-line") && (m.isStyleLoaded() || m.loaded())) go(); };
+    tryGo(); ["load", "styledata", "idle"].forEach(n => m.on(n, tryGo));
+    m.on("styleimagemissing", e => { const q = String(e.id || "").split("-"); if (q[0] !== "op" || q[1] !== "k" || !DEF[q[2]] || !KIND[q[4]] || m.hasImage(e.id)) return;
+      try { m.addImage(e.id, icon(KIND[q[4]][0], col(q[2], q[3])), {pixelRatio: 2}); } catch (x) {} });   // after a new style (Standard / Topo)
     m.on("click", e => { if (busy() || OP.hit(e)) return; origin = [e.lngLat.lat, e.lngLat.lng]; });
   }
   function start() {
