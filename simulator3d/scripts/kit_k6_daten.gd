@@ -104,7 +104,7 @@ const AKTIONEN := [
 	{"id": "arve2", "art": "umarmen", "s": -1132.0, "q": 438.0, "r": 3.0, "prompt": "Baum umarmen"},
 	{"id": "arve3", "art": "umarmen", "s": -1166.0, "q": 440.0, "r": 3.0, "prompt": "Baum umarmen"},
 	{"id": "arve4", "art": "umarmen", "s": -1146.0, "q": 470.0, "r": 3.0, "prompt": "Baum umarmen"},
-	{"id": "arve5", "art": "umarmen", "s": -1174.0, "q": 470.0, "r": 3.0, "prompt": "Baum umarmen"},
+	{"id": "arve5", "art": "umarmen", "s": -1174.0, "q": 470.0, "r": 3.0, "prompt": "Baum umarmen", "einmal": true},
 	{"id": "maggie_grab", "art": "maggie_such", "s": -1173.0, "q": 471.0, "r": 2.6, "ding": "seite3", "ziel": [-1172.6, 471.2],
 		"prompt": "Maggie, such!", "bedingung": "arve5"},
 	{"id": "beobachten", "art": "beobachten", "s": -1186.0, "q": 452.0, "r": 2.4, "prompt": "Still sein und schauen", "einmal": true},
