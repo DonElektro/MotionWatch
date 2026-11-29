@@ -2434,7 +2434,7 @@ func _move_text() -> String:
 	for a in _ablaeufe():
 		names[a[0]] = T.t(a[1])
 	names["oeffnen"] = T.t("Ring öffnen")
-	var t := T.t("steht")
+	var t := T.t("Stillstand")       # not «steht»: a single small word is not collected for the translations
 	if bew.mode == "gang":
 		t = str(names.get(bew.gang_now, bew.gang_now)) + (" (" + T.t("automatisch") + ")" if bew.gang == "auto" else "")
 		if bew.goal != null:

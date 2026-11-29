@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8887 (Stellen: 12363)
-Übersetzt: en 8887, fr 8887, it 8887, rm 8887
-Unsicher markiert: 526
+Texte gesamt: 8888 (Stellen: 12364)
+Übersetzt: en 8888, fr 8888, it 8888, rm 8888
+Unsicher markiert: 527
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 556 Stellen
 Nicht mehr im Code (noch in texte.json): 425
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 213 Stellen in roboter_symbole.gd 144, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 32720, schlüssel 25456, keine Wörter 16294, index 11728, technisch 4210, doc 2939, einheit 379, html 213, log 206, englisch 151, pfad 130, stringname 107, klasse 48, shader 6
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 32721, schlüssel 25456, keine Wörter 16294, index 11728, technisch 4210, doc 2939, einheit 379, html 214, log 206, englisch 151, pfad 130, stringname 107, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -18,7 +18,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   game.gd                  211    32
   bergtal_abenteuer_daten.gd   197     0
   bergtal.gd               190     5
-  roboter_labor.gd         179     1
+  roboter_labor.gd         180     1
   bergtal_horror.gd        160     3
   abenteuer_raetsel.gd     145     2
   maggie_story.gd          114     2
@@ -726,6 +726,7 @@ Unsicher:
   'Bestes: %s · %.1f s · %.2f Wh · Kipp-Reserve %d %%': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Zu schwer: nach %d Versuchen wird es umgangen': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Letzter Versuch: %s': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Stillstand': rm: «fermà» (Korrekturlesen)
   '%s: «%s» wird gesendet, steht aber nicht in schnittstelle.json': Entwickler-Meldung (Log) – nicht umhüllen
   '%s: «%s» steht in schnittstelle.json, wird aber nicht gesendet': Entwickler-Meldung (Log) – nicht umhüllen
   'control: MoveEye braucht «%s», main.gd _control kennt es nicht': Entwickler-Meldung (Log) – nicht umhüllen

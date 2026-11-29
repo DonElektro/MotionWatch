@@ -7139,7 +7139,7 @@
   "rm": "BB 6 mm 0,20 g"
  },
  "Bedienfeld": {
-  "en": "Controls",
+  "en": "Panel",
   "fr": "Panneau",
   "it": "Pannello",
   "rm": "Panel"
@@ -10224,7 +10224,7 @@
   "rm": "L’auto da posta va si per la via dal pass e tuna cun ses tritun avant la storta stretga – quai auda ins en l’entira val."
  },
  "Das Roboter-Labor ist für Maus, Tastatur und einen grossen Bildschirm gebaut. Auf dem Handy geht es trotzdem – das Bedienfeld öffnest du mit «Bedienfeld».": {
-  "en": "The robot lab is made for a mouse, a keyboard and a large screen. It works on a phone anyway – open the controls with «Controls».",
+  "en": "The robot lab is made for a mouse, a keyboard and a large screen. It works on a phone anyway – open the panel with «Panel».",
   "fr": "Le labo du robot est fait pour une souris, un clavier et un grand écran. Il fonctionne quand même sur le téléphone – ouvre le panneau avec «Panneau».",
   "it": "Il laboratorio robot è fatto per mouse, tastiera e uno schermo grande. Funziona comunque sul telefono – apri il pannello con «Pannello».",
   "rm": "Il labor dal robot è fatg per mieur, tastatura ed in grond visur. Sin il telefonin funcziuna el tuttina – il panel avras ti cun «Panel»."
@@ -43938,6 +43938,13 @@
   "fr": "Silencieux, sans alarme - mais plus d'animaux passent devant la caméra. Mieux vaut mettre les provisions à l'abri !",
   "it": "Silenziosa, senza allarme - ma passano più animali davanti alla camera. Meglio mettere al sicuro le provviste!",
   "rm": "Quiet, senza alarm - percunter passan dapli animals davant la camera. Meglier segirar la provianda!"
+ },
+ "Stillstand": {
+  "en": "stopped",
+  "fr": "à l'arrêt",
+  "it": "fermo",
+  "rm": "fermà",
+  "?": "rm: «fermà» (Korrekturlesen)"
  },
  "Stimme": {
   "en": "Voice",
