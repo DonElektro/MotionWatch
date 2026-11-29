@@ -1,11 +1,12 @@
 extends RefCounted
 ## Kapitel 6 «Das versteckte Tal» (H6W, 29.11.2026): das Gelände westlich vom Bergtal-Rand – ohne Randproblem.
-## Ein eigenes Höhenraster (4 m) für x −1792 … −896, z 64 … 1024 (Tal-Koordinaten wie bergtal.gd: x = Osten, z = Süden,
+## Ein eigenes Höhenraster (4 m) für x −2048 … −896, z 64 … 1280 (Tal-Koordinaten wie bergtal.gd: x = Osten, z = Süden,
 ## Höhe = m ü. M. − 1500). Es ist nur da, solange die Welt von Kapitel 6 gebaut ist (kit_k6_welt.gd): dann schaut
 ## bergtal.H() in diesem Rechteck hier nach (bergtal.aussen_fn), sonst bleibt der Kartenrand wie bisher.
 ## Nahtlos: am Ostrand (x −896) und im Streifen bis x −944 sind die Höhen genau die des Bergtals (gleiche Rasterpunkte), am
-## Nord-, Süd- und Westrand die des groben Vorlands von bergtal.gd (_apron, gleiche Dreiecke) – dort wird das Vorland
-## ausgeschnitten, im Streifen x −1024 … −896 das Bergtal-Gelände.
+## Nord-, Süd- und Westrand die des groben Vorlands von bergtal.gd (_apron, gleiche Dreiecke); zu diesen Rändern fällt das
+## Gelände hinter den Graten mit höchstens 1.6 ab (keine Wand am Rand). Im Rechteck wird das Vorland ausgeschnitten, im
+## Streifen x −1024 … −896 das Bergtal-Gelände.
 ## Form (Kapitel6_Entwurf.md, kapitel6_karte.png): ein Hängetal entlang einer Achse (der Talbach, von Süden nach Norden):
 ## Talende mit Seeli und Felskessel (Kerbe nach Südwesten zum Riedspitz) → Alpwiese → Talstufe (darin die Schlucht,
 ## kit_k6_schlucht.gd) → Urwald am Hangfuss → Klamm im Norden. Ostflanke bis zum Bergtal, im Süden ein Grat davor.
@@ -15,13 +16,13 @@ extends RefCounted
 
 const Bt = preload("res://scripts/bergtal.gd")
 
-const X0 := -1792.0
+const X0 := -2048.0
 const X1 := -896.0
 const Z0 := 64.0
-const Z1 := 1024.0
+const Z1 := 1280.0
 const STEP := 4.0
-const NX := 225                      # (X1 − X0) / 4 + 1
-const NZ := 241                      # (Z1 − Z0) / 4 + 1
+const NX := 289                      # (X1 − X0) / 4 + 1
+const NZ := 305                      # (Z1 − Z0) / 4 + 1
 const XB := -1024.0                  # the edge of the Bergtal height map
 const MISCH := [-896.0, -944.0]      # pure Bergtal east of the first, pure valley west of the second
 const RAND := 48.0                   # band at the outer edges (to the apron)
@@ -58,7 +59,7 @@ const SCHLUCHT := {"mitte": Vector2(-1190.0, 505.0), "achse": Vector2(-0.41722, 
 		"vorhang": [124.4, -2.0, 2.0]}                                         # fall 2: the curtain stands at s, from q to q
 
 # the way of the figure (valley x, z), from the cleft to the end of the valley; in the gorge: the gorge floor
-const WEG := [Vector2(-884, 495), Vector2(-905, 488), Vector2(-935, 474), Vector2(-962, 460), Vector2(-994, 444),
+const WEG := [Vector2(-862.2, 489.7), Vector2(-873.1, 492.35), Vector2(-884, 495), Vector2(-905, 488), Vector2(-935, 474), Vector2(-962, 460), Vector2(-994, 444),
 		Vector2(-1024, 430), Vector2(-1052, 414), Vector2(-1075, 400), Vector2(-1095, 392), Vector2(-1118, 396),
 		Vector2(-1138, 410), Vector2(-1155, 432), Vector2(-1168, 458), Vector2(-1180, 482), Vector2(-1188.3, 501.3),
 		Vector2(-1194.2, 514.1), Vector2(-1202.5, 532.3), Vector2(-1210.8, 550.5), Vector2(-1219.2, 568.6),
@@ -74,7 +75,7 @@ const WEG_BREITE := 3.0              # half width of the bench along the way (th
 
 # the six sections: id, name, from, to (valley), time of day in the game (hours) - Kapitel6_Entwurf.md
 const ABSCHNITTE := [
-	{"id": "spalt", "name": "Der Spalt", "von": Vector2(-884, 495), "bis": Vector2(-905, 488), "zeit": [7.5, 8.3]},
+	{"id": "spalt", "name": "Der Spalt", "von": Vector2(-862.2, 489.7), "bis": Vector2(-905, 488), "zeit": [7.5, 8.3]},
 	{"id": "felsband", "name": "Das Felsband", "von": Vector2(-905, 488), "bis": Vector2(-1095, 392), "zeit": [8.5, 9.5]},
 	{"id": "urwald", "name": "Die alten Arven", "von": Vector2(-1095, 392), "bis": Vector2(-1190, 505), "zeit": [10.0, 11.5]},
 	{"id": "schlucht", "name": "Wo das Wasser singt", "von": Vector2(-1190, 505), "bis": Vector2(-1252, 640), "zeit": [12.0, 13.5]},
@@ -89,7 +90,12 @@ const RIED_AZ := 250.0                                      # the Riedspitz seen
 # anchors for the game (H6S): id -> [x, z, yaw (degrees, 0 = north / looking to −z), note]. The height: hoehe() or, with the
 # gorge, kit_k6_welt.punkt(id). Yaw = where the thing faces / where one looks from there.
 const ANKER := {
-	# section 1
+	# section 1 (the passage: from the chamber of Kapitel 5 to the cleft)
+	"gang_anfang": [-862.2, 489.7, 270.0, "Gang: hier endet das Stück von Kapitel 5 (H5), weiter nach Westen"],
+	"gang_eng_1": [-868.9, 491.3, 270.0, "Gang: kriechen (0.55 m hoch, t 0.30–0.38)"],
+	"gang_nische": [-873.6, 492.7, 0.0, "Gang: Nische mit der Rauchquarz-Druse (nur im Lampenlicht)"],
+	"gang_eng_2": [-877.0, 493.3, 270.0, "Gang: kriechen (0.55 m hoch, t 0.66–0.74)"],
+	"gang_ritze": [-880.6, 494.6, 180.0, "Tagebuchseite 1: Dose in einer Ritze am Ende des Gangs (Maggie holt sie)"],
 	"spalt": [-884.0, 495.0, 270.0, "Ausgang des Gangs: der senkrechte Spalt (Felsplatten links und rechts, 1 m breit)"],
 	"spalt_absatz": [-893.0, 492.0, 250.0, "Felsabsatz draussen (Nebel, Stille)"],
 	"hufspuren": [-889.0, 493.0, 0.0, "Hufspuren im Staub am Ausgang"],
@@ -141,12 +147,30 @@ const ANKER := {
 	"wand_band": [-1418.0, 874.0, 200.0, "das Band in der Wand, über das der Steinbock verschwindet"],
 	"abspann": [-1392.0, 842.0, 200.0, "Abspann-Bild: Figur und Maggie am Seeli, MoveEye auf einem Stein"]}
 
+# the passage from the chamber (H5, Kapitel 5 builds its first 5 m to x −862.2) to the cleft: inside a rock rib on the plateau.
+# Floor from 745.0 (the chamber) down to the ground at the cleft; width and height along it [t 0 … 1, width, height]; two
+# places where one has to crawl (0.55 m) - H6S: posture «Kriechen» there (gang_eng_1 / gang_eng_2).
+const GANG_A := Vector2(-862.2, 489.7)
+const GANG_Y0 := 745.0
+const GANG_B := Vector2(-884.0, 495.0)
+const GANG_FORM := [[0.0, 0.9, 1.4], [0.12, 1.0, 1.6], [0.26, 0.9, 1.5], [0.3, 0.8, 0.55], [0.38, 0.8, 0.55], [0.42, 1.1, 1.8],
+		[0.55, 1.2, 2.0], [0.62, 0.9, 1.5], [0.66, 0.8, 0.55], [0.74, 0.8, 0.55], [0.78, 0.9, 1.7], [0.9, 1.0, 2.2], [1.0, 1.0, 3.0]]
+
+# the chamber of Kapitel 5 (H5, kit_kammer.gd): its floor is flat at 745.0 round (−852, 490) - flat to 6.6 m, out to 11 m. In
+# Kapitel 6 there is no gorge set of K5 that does it, so this world flattens the ground there (gy and the picture).
+const KAMMER_PLATZ := [Vector2(-852.0, 490.0), 6.6, 11.0, 745.0]
+
+# names H6S proposed (29.11. 10:15) -> the anchors here
+const ALIAS := {"gang_ausgang": "spalt", "gemsband": "band_bruch", "wald_rand": "waldrand_fels", "gumpe1": "trittsteine",
+		"fall1": "erster_fall", "fall2": "zweiter_fall", "leiter": "astleiter", "skizzen_platz": "skizze_ort",
+		"talende_wand": "zeichen_wand", "seeli_ende": "zeichen_stand"}
+
 # the 12 cairns (Steinmannli) of the grandfather: 1 exit, 3 Felsband, 2 forest, 2 gorge, 3 meadow, 1 end
 const STEINMANNLI := [Vector2(-893, 489), Vector2(-962, 456), Vector2(-1024, 437), Vector2(-1082, 398),
 		Vector2(-1140, 416), Vector2(-1180, 478), Vector2(-1201.0, 530.0), Vector2(-1241.9, 620.3),
 		Vector2(-1268, 668), Vector2(-1306, 700), Vector2(-1336, 760), Vector2(-1386, 828)]
-const TAGEBUCH := {"1": "spalt", "2": "kanzel", "3": "wurzelloch", "4": "nische", "5": "rastplatz"}
-const KRISTALLE := {"rauchquarz": Vector2(-881, 497), "bergkristall": Vector2(-1229, 590), "fluorit": Vector2(-1374, 838)}
+const TAGEBUCH := {"1": "gang_ritze", "2": "kanzel", "3": "wurzelloch", "4": "nische", "5": "rastplatz"}
+const KRISTALLE := {"rauchquarz": Vector2(-873.6, 492.7), "bergkristall": Vector2(-1229, 590), "fluorit": Vector2(-1374, 838)}
 const FOSSILIEN := {"ammonit": Vector2(-1345, 700), "seelilien": Vector2(-1290, 712)}
 const AUSSICHT := {"gemsband_kanzel": Vector2(-1060, 380), "moosblock": Vector2(-1186, 452), "talschluss": Vector2(-1420, 760)}
 # where to watch animals: id -> [x, z, animals]
@@ -175,7 +199,7 @@ static func drin(x: float, z: float) -> bool:
 
 static func im_tal(x: float, z: float) -> bool:
 	"""true = in the hidden valley (west of the Bergtal map) - the map, minimap and «visited» never show it"""
-	return x < XB and x >= X0 and z >= Z0 and z <= Z1
+	return (x < XB or z > -Bt.LO) and x >= X0 and x <= X1 and z >= Z0 and z <= Z1
 
 
 static func bereit() -> bool:
@@ -215,6 +239,8 @@ static func abschnitt_bei(x: float, z: float) -> String:
 
 
 static func anker_xz(id: String) -> Vector2:
+	if ALIAS.has(id):
+		id = ALIAS[id]
 	if ANKER.has(id):
 		return Vector2(float(ANKER[id][0]), float(ANKER[id][1]))
 	if STEINBOCK.has(id):
@@ -240,6 +266,56 @@ static func weg_genau() -> PackedVector2Array:
 			continue
 		out.append(p)
 	return out
+
+
+static func gang_tq(p: Vector2) -> Vector2:
+	"""(t 0 … 1 along the passage, q across in m, + = to the right going west)"""
+	var ab := GANG_B - GANG_A
+	var l := ab.length()
+	var o := p - GANG_A
+	var d := ab / l
+	return Vector2(o.dot(d) / l, o.dot(Vector2(-d.y, d.x)))
+
+
+static func gang_form(t: float) -> Vector2:
+	"""(width, height) of the passage at t"""
+	var f: Array = GANG_FORM
+	t = clampf(t, 0.0, 1.0)
+	for i in range(f.size() - 1):
+		if t <= float(f[i + 1][0]):
+			var u := (t - float(f[i][0])) / maxf(float(f[i + 1][0]) - float(f[i][0]), 0.001)
+			return Vector2(lerpf(float(f[i][1]), float(f[i + 1][1]), u), lerpf(float(f[i][2]), float(f[i + 1][2]), u))
+	return Vector2(float(f[-1][1]), float(f[-1][2]))
+
+
+static func gang_boden_y(t: float) -> float:
+	"""the floor of the passage (valley y): from the chamber down to the ground at the cleft"""
+	var y1 := Bt.H_tal(GANG_B.x, GANG_B.y) + 0.05
+	return lerpf(GANG_Y0, y1, smoothstep(0.0, 1.0, clampf(t, 0.0, 1.0)))
+
+
+static func gang_boden(x: float, z: float):
+	"""floor of the passage at x, z (valley y), null outside"""
+	var tq := gang_tq(Vector2(x, z))
+	if tq.x < 0.0 or tq.x > 1.0:
+		return null
+	if absf(tq.y) > gang_form(tq.x).x * 0.5 + 0.35:
+		return null
+	return gang_boden_y(tq.x)
+
+
+static func kammer_k(x: float, z: float) -> float:
+	"""0 … 1: how much the flat floor of the chamber counts here"""
+	var d := Vector2(x, z).distance_to(KAMMER_PLATZ[0])
+	return 1.0 - smoothstep(float(KAMMER_PLATZ[1]), float(KAMMER_PLATZ[2]), d)
+
+
+static func gang_decke(x: float, z: float) -> float:
+	"""the ceiling of the passage over x, z (valley y), INF outside (the kit camera: kit_abenteuer.decke_bei)"""
+	var tq := gang_tq(Vector2(x, z))
+	if tq.x < 0.0 or tq.x > 1.0 or absf(tq.y) > gang_form(tq.x).x * 0.5 + 0.35:
+		return INF
+	return gang_boden_y(tq.x) + gang_form(tq.x).y
 
 
 static func schlucht_tal(sv: float, qv: float) -> Vector2:
@@ -356,6 +432,8 @@ static func _entwurf(x: float, z: float) -> float:
 	if kd > 70.0:
 		var kerbe := 690.0 + tan(deg_to_rad(5.0)) * (kd - 70.0)
 		h = lerpf(h, minf(h, kerbe), smoothstep(16.0, 8.0, da) * smoothstep(70.0, 110.0, kd))
+	# towards the outer edges (the apron): behind the ridges the ground falls with at most 1.6 (no wall at the edge)
+	h = _smin(h, _apron(x, z) + 1.6 * _rand_abstand(x, z), 25.0)
 	return h
 
 
@@ -373,6 +451,18 @@ static func _weg_sd(p: Vector2) -> Vector3:
 	return best
 
 
+static func _im_bergtal(x: float, z: float) -> bool:
+	return x >= XB and z <= -Bt.LO
+
+
+static func _rand_abstand(x: float, z: float) -> float:
+	"""distance to the edges where the apron is the neighbour"""
+	var e := minf(x - X0, minf(Z1 - z, z - Z0 + 400.0 * smoothstep(XB - 120.0, XB, x)))   # (north of the Bergtal: its own edge)
+	if z > -Bt.LO:
+		e = minf(e, X1 - x)
+	return maxf(e, 0.0)
+
+
 static func _mischung(x: float, z: float) -> float:
 	"""0 = exactly the neighbour (Bergtal / apron), 1 = the designed valley"""
 	var w := 1.0
@@ -380,16 +470,14 @@ static func _mischung(x: float, z: float) -> float:
 		w = smoothstep(MISCH[0], MISCH[1], x)
 	var lk: Array = Bt.LAKE4                                  # the secret lake behind the west ridge stays as it is
 	w *= smoothstep(48.0, 80.0, Vector2(x, z).distance_to(lk[0]))
-	var e := minf(z - Z0, Z1 - z)
-	if x < XB:
-		e = minf(e, x - X0)
+	var e := minf(minf(z - Z0, Z1 - z), minf(x - X0, X1 - x))
 	w *= smoothstep(0.0, RAND, e)
 	return w
 
 
 static func _rand_wert(x: float, z: float) -> float:
 	"""the value at the edge: Bergtal inside its map, else the apron"""
-	if x >= XB:
+	if _im_bergtal(x, z):
 		return Bt.H_tal(x, z)
 	return _apron(x, z)
 
@@ -639,8 +727,8 @@ static func col_at(i: int, j: int) -> Color:
 # meshes: chunks of 128 m, near (4 m) and far (16 m), with a curtain at the edges (no cracks to the other detail)
 # =======================================================================================================================
 static var _chunks := {}
-const NCX := 7                      # 896 / 128
-const NCZ := 8                      # 960 / 128 → 7.5
+const NCX := 9                      # 1152 / 128
+const NCZ := 10                     # 1216 / 128 → 9.5
 
 
 static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:

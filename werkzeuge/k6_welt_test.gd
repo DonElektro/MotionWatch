@@ -98,6 +98,14 @@ func _lauf() -> void:
 		if is_instance_valid(mi) and (mi as MeshInstance3D).mesh != chunk_vorher[mi]:
 			ganz = false
 	pruef(ganz, "Aufräumen: die Bergtal-Felder wieder ganz")
+	# 4b: the same world in Lite (as on the Pi)
+	w = load("res://scripts/kit_k6_welt.gd").new()
+	t0 = Time.get_ticks_msec()
+	w.bauen(bt, true)
+	var lite_ms := Time.get_ticks_msec() - t0
+	await _warte(1.0)
+	_leistung(lite_ms)
+	w.aufraeumen()
 	_ende()
 
 
@@ -108,10 +116,16 @@ func _gelaende(bt) -> void:
 		md = maxf(md, absf(G.hoehe(-896.0, z) - Bt.H_tal(-896.0, z)))
 	pruef(md < 0.05, "Naht Ost (x −896): gleiche Höhen wie das Bergtal (max %.3f m)" % md)
 	md = 0.0
-	for z in range(64, 1025, 4):
-		md = maxf(md, absf(G.hoehe(-1792.0, z) - G._apron(-1792.0, z)))
-	for x in range(-1792, -1023, 4):
-		md = maxf(md, maxf(absf(G.hoehe(x, 64.0) - G._apron(x, 64.0)), absf(G.hoehe(x, 1024.0) - G._apron(x, 1024.0))))
+	for z in range(64, 1281, 4):
+		md = maxf(md, absf(G.hoehe(G.X0, z) - G._apron(G.X0, z)))
+		if z > 1024:
+			md = maxf(md, absf(G.hoehe(G.X1, z) - G._apron(G.X1, z)))
+	for x in range(int(G.X0), int(G.X1) + 1, 4):
+		md = maxf(md, absf(G.hoehe(x, G.Z1) - G._apron(x, G.Z1)))
+		if x < -1024:
+			md = maxf(md, absf(G.hoehe(x, G.Z0) - G._apron(x, G.Z0)))
+		else:
+			md = maxf(md, absf(G.hoehe(x, G.Z0) - Bt.H_tal(x, G.Z0)))
 	pruef(md < 0.05, "Naht zum Vorland (Nord, Süd, West): gleiche Höhen (max %.3f m)" % md)
 	# no jumps: 1 m apart along x and z over the whole area (the gorge floor with its falls excluded) - and across the edges
 	var sprung := 0.0
@@ -131,11 +145,16 @@ func _gelaende(bt) -> void:
 	pruef(sprung < 3.5, "Gelände ohne Sprünge (grösster Unterschied auf 1 m: %.2f m bei %s)" % [sprung, str(wo)])
 	var aussen := absf(Bt.H(-1100.0, 500.0) - G.hoehe(-1100.0, 500.0)) < 0.001 and absf(Bt.H(-500.0, 200.0) - Bt.H_tal(-500.0, 200.0)) < 0.001
 	pruef(aussen, "bergtal.H: im Tal das eigene Raster, im Bergtal unverändert")
+	var tiefer := 0
+	for zz in range(int(G.Z0) + 64, int(G.Z1) - 63, 16):
+		for xx in range(int(G.X0) + 64, int(G.X1) - 63, 16):
+			if not G._im_bergtal(xx, zz) and G.hoehe(xx, zz) < G._apron(xx, zz) - 0.5:
+				tiefer += 1
+	print("Punkte unter dem (ausgeschnittenen) Vorland: %d" % tiefer)
 	# holes: the near meshes of the valley + the gorge set cover the rectangle
 	var flaeche := 0.0
-	for mi in w.holder.get_children():
-		if mi is MeshInstance3D and (mi as MeshInstance3D).layers == 1 and (mi as MeshInstance3D).visibility_range_end > 0.0 \
-				and (mi as MeshInstance3D).visibility_range_begin == 0.0 and (mi as MeshInstance3D).mesh is ArrayMesh and str(mi.name) != "kit_schlucht":
+	for mi in w.boden_mis:
+		if (mi as MeshInstance3D).visibility_range_end > 0.0:
 			flaeche += _flaeche_oben(mi.mesh, Rect2(G.X0, G.Z0, G.X1 - G.X0, G.Z1 - G.Z0))
 	var sch: ArrayMesh = w.schlucht.mesh_mi.mesh
 	var f_sch := _flaeche_oben(sch, Rect2(G.X0, G.Z0, G.X1 - G.X0, G.Z1 - G.Z0))
@@ -149,6 +168,11 @@ func _gelaende(bt) -> void:
 			if (mi as MeshInstance3D).visibility_range_end > 0.0 and (mi as MeshInstance3D).layers == 1:
 				weg_fl += _flaeche_oben(mi.mesh, Rect2(-1024.0, G.Z0, G.X1 + 1024.0, G.Z1 - G.Z0))
 	pruef(weg_fl < 1.0, "Bergtal-Streifen x −1024 … −896 ausgeschnitten (übrig %.1f m²)" % weg_fl)
+	var ap := 0.0
+	for c0 in bt.tal.get_children():
+		if c0 is MeshInstance3D and (c0 as MeshInstance3D).layers == 1 and w._bt_mesh_alt.get(c0) == Bt._apron_mesh and Bt._apron_mesh != null:
+			ap += _flaeche_oben(c0.mesh, Rect2(G.X0 + 1.0, G.Z0 + 1.0, G.X1 - G.X0 - 2.0, G.Z1 - G.Z0 - 2.0))
+	pruef(ap < 1.0, "Vorland im Rechteck des Tals ausgeschnitten (übrig %.1f m²)" % ap)
 
 
 func _flaeche_oben(mesh: ArrayMesh, r: Rect2) -> float:
