@@ -1,8 +1,8 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
 Texte gesamt: 9359 (Stellen: 12959)
-Übersetzt: en 9348, fr 9348, it 9348, rm 9348
-Unsicher markiert: 927
+Übersetzt: en 9359, fr 9359, it 9359, rm 9359
+Unsicher markiert: 938
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 560 Stellen
 Nicht mehr im Code (noch in texte.json): 483
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
@@ -885,6 +885,7 @@ Unsicher:
   'Drei Steine und oben ein Zeiger. Das ist seins.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Rund und unordentlich. Einfach Schutt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Hopp – runter mit dir.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie, such die Spur!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   '%s Armlängen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Ducken, Maggie bei Fuss, und ganz still sein. Zwanzig Sekunden.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Komm, Maggie. Ich trag dich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
@@ -898,9 +899,14 @@ Unsicher:
   'Nur Fels. Schöner Fels. Aber nur Fels.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Foto: %s': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Das versteckte Tal': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ende von Kapitel 6 – Fortsetzung folgt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Wärmebild ein / aus': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Diesen Riss nehmen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Stirnlampe ein / aus': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Seitwärts durchzwängen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinmannli ansehen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Maggie hinunterheben': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Baum umarmen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Still sein und schauen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Maggie, hol das Seil!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Maggie auf den Arm nehmen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
@@ -919,10 +925,15 @@ Unsicher:
   'In der Schlucht kein Fuss und keine Pfote im Wasser.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Talhüter': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Alles fotografiert, nichts mitgenommen. Das Tal bleibt, wie es ist.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 1': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'In einer Blechdose in der Ritze. Maggie hat sie geholt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 2': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Unter dem Steinmannli auf der Kanzel.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 3': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Unter den Wurzeln der dicksten Arve.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 4': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Hinter dem Wasserfall, in der trockenen Nische.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die letzte Tagebuchseite': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Am Rastplatz, unter dem überhängenden Block.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   '«{jahr}. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo. Ich bin dem Zug nachgekrochen. Was ich gefunden habe, schreibe ich nicht auf. Ich zeichne nur mein Zeichen – und Steinmannli, wie nur ich sie baue: drei Steine, und oben ein kleiner Zeiger.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   '«Ein Jahr nach {jahr}. Ich bin wieder hier. Ich habe niemandem davon erzählt, nicht einmal Toni hätte ich es erzählt, glaube ich. Ein Ort, den keiner kennt, gehört den Tieren. Wenn ich ihn verrate, kommen Wege. Dann Bänke. Dann Leute. Dann gehen die Tiere. Also schweige ich – und schaue.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)

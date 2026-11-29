@@ -7328,10 +7328,11 @@
   "rm": "Planta cun ina fora"
  },
  "Baum umarmen": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Hug the tree",
+  "fr": "Enlacer l'arbre",
+  "it": "Abbracciare l'albero",
+  "rm": "Embratschar la planta",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Baumhütte hinter dem Sanitärgebäude": {
   "en": "Tree house behind the toilet block",
@@ -13652,10 +13653,11 @@
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
  "Die letzte Tagebuchseite": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "The last diary page",
+  "fr": "La dernière page du journal",
+  "it": "L'ultima pagina del diario",
+  "rm": "L'ultima pagina dal diari",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "die letzten Ereignisse und Fehler – Filter, Kopieren": {
   "en": "the latest events and errors – filter, copy",
@@ -14607,10 +14609,11 @@
   "?": "rm: Formulierung prüfen"
  },
  "Diesen Riss nehmen": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Take this crack",
+  "fr": "Prendre cette fissure",
+  "it": "Prendere questa fessura",
+  "rm": "Prender questa sfessa",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Dieser Fall ist schon auf GitHub.": {
   "en": "This case is already on GitHub.",
@@ -17941,10 +17944,11 @@
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
  },
  "Ende von Kapitel 6 – Fortsetzung folgt.": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "End of chapter 6 – to be continued.",
+  "fr": "Fin du chapitre 6 – à suivre.",
+  "it": "Fine del capitolo 6 – continua.",
+  "rm": "Fin dal chapitel 6 – cuntinuaziun suonda.",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Ende: Die Erklärung": {
   "en": "Ending: The explanation",
@@ -33530,10 +33534,11 @@
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
  },
  "Maggie, such die Spur!": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Maggie, find the trail!",
+  "fr": "Maggie, cherche la piste !",
+  "it": "Maggie, cerca la traccia!",
+  "rm": "Maggie, tschertga il fastiz!",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Maggie, such unter den Wurzeln! (Aktion an der Arve)": {
   "en": "Maggie, search under the roots! (action at the stone pine)",
@@ -46436,10 +46441,11 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Steinmannli ansehen": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Look at the cairn",
+  "fr": "Regarder le cairn",
+  "it": "Guardare l'ometto",
+  "rm": "Guardar l'um da crap",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Steinmannli des Grossvaters": {
   "en": "Grandfather's cairn",
@@ -47580,10 +47586,11 @@
   "rm": "Pagina dal diari %d"
  },
  "Tagebuchseite 1": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Diary page 1",
+  "fr": "Page de journal 1",
+  "it": "Pagina del diario 1",
+  "rm": "Pagina dal diari 1",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Tagebuchseite 1: Dose in einer Ritze am Ende des Gangs (Maggie holt sie)": {
   "en": "",
@@ -47599,16 +47606,18 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Tagebuchseite 2": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Diary page 2",
+  "fr": "Page de journal 2",
+  "it": "Pagina del diario 2",
+  "rm": "Pagina dal diari 2",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Tagebuchseite 3": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Diary page 3",
+  "fr": "Page de journal 3",
+  "it": "Pagina del diario 3",
+  "rm": "Pagina dal diari 3",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Tagebuchseite 3: Dose im Wurzelloch der dicksten Arve": {
   "en": "",
@@ -47617,10 +47626,11 @@
   "rm": ""
  },
  "Tagebuchseite 4": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Diary page 4",
+  "fr": "Page de journal 4",
+  "it": "Pagina del diario 4",
+  "rm": "Pagina dal diari 4",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Tagebuchseite 4: Nische hinter dem Wasser (s 125.7, q −1)": {
   "en": "",
@@ -54368,10 +54378,11 @@
   "rm": "Drizzar il maletg termic"
  },
  "Wärmebild ein / aus": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Thermal image on / off",
+  "fr": "Image thermique on / off",
+  "it": "Immagine termica on / off",
+  "rm": "Maletg termic en / ora",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Wärmebild wie echt: Kleider isolieren (Jacke kühl, Gesicht und Hände warm), Steine, Autos und Asphalt speichern die Sonnenwärme bis in die Nacht, Regen kühlt, Fenster spiegeln den kalten Himmel": {
   "en": "Thermal image like real: clothes insulate (jacket cool, face and hands warm), stones, cars and asphalt store the sun’s heat into the night, rain cools, windows reflect the cold sky",
