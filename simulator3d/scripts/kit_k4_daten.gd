@@ -60,6 +60,36 @@ const PEILUNG := {"von": [11.0, 0.0], "nach": [21.5, 0.4]}
 const DECKEN := [{"s": 54.0, "q": 2.4, "ls": 1.7, "lq": 2.1, "unten": 2.3, "oben": 2.3, "trenn": 9.0}]
 const WAERME := {"lia": [15.5, 1.2], "maggie": [14.6, -0.8]}
 
+# help in the fog (owner 29.11.2026: «nicht ganz klar, wo es im Nebel durchgeht»), staged - kit_k4.gd:
+#   1 in the terrain, always: cairns (Steinmannli), white-red-white marks on boulders, Lia's footprints; the fog thins now
+#     and then for a moment, so they show up one after the other
+#   2 after a while without progress (seconds in which the figure got no closer to the goal): «hinweis» of Blinki, then
+#     «maggie» (s02: she barks from up at Lia; s03: she sniffs, runs ahead on the path, waits and barks)
+#   3 «licht»: a small light of Blinki floats ahead on the path (the way, not the goal); s05: the cable gleams, the next
+#     anchor blinks. Kindermodus: all after half the time
+# The run analysis (29.11.): the lower couloir (s 0..9) is a wide open slope, the walls start at s ~11 - from the start one
+# walks out sideways or down to the lake without noticing; «aus» = the figure is out of the couloir (Blinki says so).
+const NEBEL_HILFE := {
+	"steinmannli": [[4.6, 1.5], [8.2, -1.5], [11.6, 1.4], [15.0, -2.0], [18.4, 1.6], [21.0, -1.6]],
+	"marken": [[6.4, -2.4], [9.8, 2.3], [13.2, 2.6], [16.8, -2.5], [19.8, 2.4]],
+	"spur": [[2.0, 0.0], [8.0, 0.1], [15.0, 0.6], [21.5, 0.4]],
+	"szenen": {
+		"s02_waerme": {"weg": [[2.0, 0.0], [8.0, 0.1], [14.4, 0.4]], "hinweis": 18.0, "maggie": 30.0, "licht": 46.0,
+			"texte": {"hinweis": ["Zwei warme Flecken, weiter oben im Couloir. Geh darauf zu.", "blinki"],
+				"hinweis_kalt": ["Ohne Wärmebild siehst du sie nicht. Aktion: Wärmebild an.", "blinki"],
+				"maggie": ["Das war Maggie – weiter oben im Couloir. Geh dem Bellen nach.", "blinki"]}},
+		"s03_peilung": {"weg": [[11.0, 0.0], [16.0, 0.3], [21.5, 0.4]], "hinweis": 18.0, "maggie": 30.0, "licht": 46.0,
+			"texte": {"hinweis": ["Kompass: Kurs {kurs}°. Halte die gelbe Marke in der Mitte – das Couloir hinauf.", "blinki"],
+				"maggie": ["Maggie hat die Spur! Geh ihr nach – sie wartet auf dich.", "lia"]}},
+		"s05_querung": {"weg": [[33.6, -2.4], [34.4, -3.6], [40.6, -3.6], [41.6, -2.0]], "licht": 30.0},
+	},
+	"texte": {"licht": ["Ich leuchte dir den Weg. Folge meinem kleinen Licht.", "blinki"],
+		"aus": ["Hier bist du aus dem Couloir hinaus. Zurück – die Steinmannli zeigen den Weg.", "blinki"],
+		"wuff": ["Wuff! Wuff!", "maggie"]},
+	"kinder": 0.5,
+	"aus": {"s": 0.6, "q": 6.5, "t": 4.0},
+}
+
 const AKTIONEN := [
 	{"id": "waerme", "art": "waerme", "s": 4.0, "q": 0.0, "r": 9.0},
 	{"id": "haken1", "art": "haken", "s": 23.25, "q": 0.0, "r": 1.4},
@@ -118,7 +148,7 @@ const SZENEN := [
 		{"sag": "Im Wärmebild leuchtet, was warm ist: Menschen, Hunde – nicht der Nebel.", "wer": "blinki"}]},
 	{"id": "s02_waerme", "titel": "Wärmebild", "start": [2.0, 0.0], "schritte": [
 		{"ziel": "Finde Lia und Maggie im Nebel (Wärmebild)", "bis": "ort:15.0,0.4,2.4",
-			"hinweise": [[20.0, "Zwei warme Flecken, weiter oben im Couloir. Geh darauf zu.", "blinki"]]},
+			"hinweise": []},                                    # (the staged help in the fog: NEBEL_HILFE, kit_k4.gd)
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "waerme", "an": false},
@@ -131,7 +161,7 @@ const SZENEN := [
 		{"checkpoint": "peilung"},
 		{"sag": "Die Karte zeigt eine Linie durchs Couloir. Mit dem Kompass finden wir sie – auch ohne Sicht.", "wer": "figur"},
 		{"ziel": "Geh auf Kurs durch den Nebel – nur nach dem Kompass", "bis": "ort:21.5,0.4,1.8", "peilung": true,
-			"hinweise": [[25.0, "Die gelbe Marke auf dem Kompass ist der Kurs. Halte sie in der Mitte.", "blinki"]]},
+			"hinweise": []},                                    # (NEBEL_HILFE)
 		{"sag": "Hier wird es steil. Felsstufen – und alte Bohrhaken!", "wer": "figur"}]},
 	{"id": "s04_seil", "titel": "Seilschaft", "start": [21.6, 0.4], "schritte": [
 		{"film": [
