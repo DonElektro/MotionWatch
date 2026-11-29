@@ -191,7 +191,9 @@ func _lauf() -> void:
 	var hz := tal(rz.x, rz.y)
 	var t := 0.0
 	var gw: PackedVector2Array = k.k3.gang_weg()
-	for gi in range(gw.size() - 1):
+	gw.resize(gw.size() - 1)
+	gw.append(rz)
+	for gi in range(gw.size()):
 		var z3 := tal(gw[gi].x, gw[gi].y)
 		var t1 := 0.0
 		while t1 < 20.0 and Vector2(k.hund.welt().x, k.hund.welt().z).distance_to(Vector2(z3.x, z3.z)) > 0.5:
@@ -200,7 +202,7 @@ func _lauf() -> void:
 			k.hund.steuern(Vector2(d.x, d.z), 0.05)            # (the kit gives the stick like this every frame)
 			await _warte(0.03)
 			t1 += 0.03
-	pruef(k.hund.welt().distance_to(hz) <= 1.2, "Maggie durch den engen Riss bis zur Dose gesteuert")
+	pruef(k.hund.welt().distance_to(hz) <= 1.2, "Maggie durch den engen Riss bis zur Dose gesteuert (%.1f m)" % k.hund.welt().distance_to(hz))
 	k3({"was": "hund_aktion", "art": "aktion"})
 	ok = await _bis(func(): return k.funde.has("seite1"), 8.0)
 	pruef(ok, "Maggie holt die Dose: Tagebuchseite 1")
