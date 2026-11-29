@@ -30,6 +30,9 @@ Features
   * 4.28.0: «Die Karte des Grossvaters» gibt es als eigene Seite im Browser (Grossvater/ auf der Homepage): «▶ Ganzes Spiel»
     und die Kapitel 1–4 auf der Startseite öffnen das Spiel direkt, ohne zuerst den ganzen Simulator zu laden; der Spielstand
     bleibt im Browser.
+  * 4.28.0: Klicks ins Leere behoben: Links auf eine Einstellung (z. B. aus «Neu in …», Radio → Weckton, Speicher-Anzeige im
+    Verlauf), der «Tipp des Tages», alte Sprünge auf Schutz und Simulator sowie das «?» auf Bauen, Rucksack und anderen
+    Seiten öffnen wieder die richtige Unterseite; ein neuer Test prüft alle internen Links.
   * 4.27.0: Die Kacheln der Homepage-Startseite zeigen kleine Bewegungs-Skizzen als Symbole; ein Schalter wählt «Text», «Symbol
     + Text» (ab Werk) oder «Nur Symbol».
   * 4.27.0: Das Roboter-Labor hat eine eigene Seite auf der Homepage (Ordner Roboter/). Die Kachel «🤖 Roboter-Labor» öffnet
@@ -348,7 +351,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_28_0.zip"
-ZD_SHA256 = "380de57b93eebf4efd84ceb13ca5cc04a3ab5397d0468565d6245880a17dcdc0"
+ZD_SHA256 = "604d5713c84fa561a815037fd679ed1920b5574038112201e4375ea520b2dd22"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -59981,15 +59984,15 @@ G2_FEATURES = [
 	("zones", "✏", "Zones", "Draw areas into the picture: ignore the road, privacy, the sleeping place for the wake-up alarm.", "/zones", lambda: bool(ZONES)),
 	("diary", "📔", "Animal diary", "The best picture of every animal visit, collected by itself - every day on one page.", "/diary", lambda: _g2_seen("page:diary")),
 	("party", "🎲", "Game corner", "Quiz, werewolf and connect four for the phones in the same Wi-Fi - for the campfire.", "/party", lambda: _g2_seen("page:party")),
-	("schedule", "🕘", "Schedules", "Switch features on and off by themselves, e.g. the protection every night from 22:00.", "/settings#sec:Schedule", lambda: bool(SCHEDULES)),
-	("timelapse", "🎞", "Timelapse", "A photo every few minutes - a film of the whole day.", "/settings#sec:Timelapse", lambda: bool(CFG.get("timelapse_on"))),
-	("guest", "👀", "Guest access", "A link for others: only watching, for a limited time.", "/settings#sec:Guest access", lambda: bool(CFG.get("guest_token"))),
-	("backup", "☁", "Backup", "Copy the recordings away from the device (cloud, USB stick) - a thief cannot delete them then.", "/settings#sec:Backup", lambda: CFG.get("backup_type", "off") != "off"),
-	("wake", "⏰", "Wake-up alarm", "Wakes you with a melody and light; wave = snooze, sit up = off.", "/settings#sec:Wake-up alarm", lambda: bool(CFG.get("wake_on"))),
+	("schedule", "🕘", "Schedules", "Switch features on and off by themselves, e.g. the protection every night from 22:00.", "/settings?open=sec:Schedule", lambda: bool(SCHEDULES)),
+	("timelapse", "🎞", "Timelapse", "A photo every few minutes - a film of the whole day.", "/settings?open=sec:Timelapse", lambda: bool(CFG.get("timelapse_on"))),
+	("guest", "👀", "Guest access", "A link for others: only watching, for a limited time.", "/settings?open=sec:Guest access", lambda: bool(CFG.get("guest_token"))),
+	("backup", "☁", "Backup", "Copy the recordings away from the device (cloud, USB stick) - a thief cannot delete them then.", "/settings?open=sec:Backup", lambda: CFG.get("backup_type", "off") != "off"),
+	("wake", "⏰", "Wake-up alarm", "Wakes you with a melody and light; wave = snooze, sit up = off.", "/settings?open=sec:Wake-up alarm", lambda: bool(CFG.get("wake_on"))),
 	("refscan", "🔎", "Reference scan", "The head photographs the place and later sees what is missing or new.", "/protect", _g2_refscan),
 	("sim", "🎮", "3D simulator", "Test MoveEye on the PC without the real place: day, night, weather, animals, people.", "/sim", lambda: bool(CFG.get("sim_on") or CFG.get("sim_url"))),
 	("pin", "🔢", "PIN for disarming", "A thief cannot simply switch MoveEye off - and three wrong PINs give an alarm.", "/protect", lambda: bool(CFG.get("protect_pin"))),
-	("webpush", "🌐", "Messages in the browser", "Alarm messages directly in this browser, without the app.", "/settings#sec:Notifications", lambda: bool(CFG.get("webpush_on"))),
+	("webpush", "🌐", "Messages in the browser", "Alarm messages directly in this browser, without the app.", "/settings?open=sec:Notifications", lambda: bool(CFG.get("webpush_on"))),
 	("quick", "📄", "Quick guide to print", "One page with the QR codes - for the camper or the neighbours.", "/quick", lambda: _g2_seen("page:help")),
 ]
 
@@ -93739,7 +93742,7 @@ def more_grouped(html):
 		if mine:
 			parts.append('<section class="mg mg-%s"><h2 class="mgh" data-i18n="%s">%s</h2><div class="mgl">\n%s</div></section>\n'
 						 %(gid,title,title,"".join(mine)))
-	hint=('<p class="mg-hint"><a href="/settings?open=grp:sys" data-i18n="Setup, tours and factory settings: Settings › System">'
+	hint=('<p class="mg-hint"><a href="/settings?open=g2:setup" data-i18n="Setup, tours and factory settings: Settings › System">'
 			'Setup, tours and factory settings: Settings › System</a></p>\n')
 	out=html[:i+6]+rest.rstrip()+"\n"+"".join(parts)+hint+"".join(scripts)+MORE_GROUP_JS+html[j:]
 	return out.replace("</head>",MORE_GROUP_CSS+"</head>",1)
@@ -98162,7 +98165,7 @@ def tp_push(on):
 			return False
 		p={"event":"info","persons":0,"time":datetime.now().isoformat(timespec="seconds"),"text":txt,
 			 "info_title":"{name}: 🧳 "+tr("Transport mode on"if on else "Transport mode off"),"snapshot":None,"rain":False,
-			 "wind":"","source":STATE.get("source_label",""),"link":"/#settings","tz_admin":True}
+			 "wind":"","source":STATE.get("source_label",""),"link":"/settings?open=sec%3ACamera%20%2F%20Servos","tz_admin":True}
 		threading.Thread(target=n._dispatch,args=(p,None,""),daemon=True,name="tp-push").start()
 		return True
 	except Exception as e:

@@ -657,6 +657,9 @@ Features
   * 4.28.0: «Die Karte des Grossvaters» gibt es als eigene Seite im Browser (Grossvater/ auf der Homepage): «▶ Ganzes Spiel»
     und die Kapitel 1–4 auf der Startseite öffnen das Spiel direkt, ohne zuerst den ganzen Simulator zu laden; der Spielstand
     bleibt im Browser.
+  * 4.28.0: Klicks ins Leere behoben: Links auf eine Einstellung (z. B. aus «Neu in …», Radio → Weckton, Speicher-Anzeige im
+    Verlauf), der «Tipp des Tages», alte Sprünge auf Schutz und Simulator sowie das «?» auf Bauen, Rucksack und anderen
+    Seiten öffnen wieder die richtige Unterseite; ein neuer Test prüft alle internen Links.
   * 4.27.0: Die Kacheln der Homepage-Startseite zeigen kleine Bewegungs-Skizzen als Symbole; ein Schalter wählt «Text», «Symbol
     + Text» (ab Werk) oder «Nur Symbol».
   * 4.27.0: Das Roboter-Labor hat eine eigene Seite auf der Homepage (Ordner Roboter/). Die Kachel «🤖 Roboter-Labor» öffnet
