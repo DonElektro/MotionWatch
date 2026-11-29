@@ -155,6 +155,8 @@ func _ready() -> void:
 	iv.add_child(icon_dot)
 	icon_box.visible = false
 	add_child(icon_box)
+	if DisplayServer.get_name() == "headless" and OS.get_environment("MWSIM_MINI_TEST") == "":
+		auto = false                                  # 29.11.2026: without a screen the window counts as minimized - no box there
 	if OS.get_environment("MWSIM_MINI_TEST") in ["1", "2"]:   # only for tests: mini mode by itself after 12 s (2: then the icon)
 		get_tree().create_timer(12.0).timeout.connect(enter)
 		if OS.get_environment("MWSIM_MINI_TEST") == "2":
