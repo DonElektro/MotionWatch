@@ -87,7 +87,10 @@ func _ready() -> void:
 	_knopf("spielzeug", "", func(): spielzeug_wechseln())
 	_rad = load("res://scripts/hund_rad.gd").new()
 	_rad.visible = false
-	_layer.add_child(_rad)
+	var rl := CanvasLayer.new()                           # das Rad über allem anderen (Kompass, Uhr)
+	rl.layer = 9
+	add_child(rl)
+	rl.add_child(_rad)
 	_bar.visible = false
 
 
@@ -897,6 +900,7 @@ func _layout() -> void:
 		var bg = person.begleiter
 		if bg != null and bg.auge != null:
 			oben = bg.auge.position.y + bg.auge.size.y + 52.0
+		oben = maxf(oben, 262.0)                              # unter «Menü» und «Camp» (rechts oben)
 		_bar.position = Vector2(12.0, oben)
 
 

@@ -24,6 +24,8 @@ extends Node
 ##   * Die Kameras von MoveEye sehen die Figur wie einen Besucher (heute immer; Etappe 2: Schalter).
 ##   * Nie während einer Messung, nicht beim Spiel am PC, nicht in einer Spielrunde ausser «Zonen-Check», nicht zu zweit im
 ##     Abenteuer, nicht in «Maggie» (why_not): dann ist der Knopf weg und eine laufende Figur wird wieder zum Mover.
+##   * Person ODER Hund (Besitzer 29.11.2026, erkunden_hund.gd): H / L3 / Knopf «Hund steuern» - dieselben Tasten und Sticks
+##     bewegen dann den Hund (hund_gang.gd), die Kamera folgt ihm tiefer (kit_regie.gd «maggie»), die Person steht oder folgt.
 ## In der Geschichte (bergtal_abenteuer.gd, Schritte «Unterwegs» und «Nachtlager»): wie bisher - die Figur zählt wie ein
 ##   Wanderer zu zweit (abenteuer_geheim.gd walkers()), main.walker_pos() ist ihr Standort, sie geht mit der Gruppe mit und darf
 ##   sich höchstens LEASH = 110 m entfernen.

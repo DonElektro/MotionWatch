@@ -29,7 +29,7 @@ func _gui_input(ev: InputEvent) -> void:
 		if p.length() > size.x * 0.12:
 			waehle_richtung(p)
 	if (ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventScreenTouch and not ev.pressed):
-		var h = get_parent().get_parent()
+		var h = get_parent().get_parent()                     # (CanvasLayer → erkunden_hund.gd)
 		if h != null and h.has_method("rad_klick"):
 			h.rad_klick(wahl if p.length() > size.x * 0.12 else "")
 		accept_event()

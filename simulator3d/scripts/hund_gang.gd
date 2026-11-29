@@ -33,9 +33,11 @@ const GRAV := 9.81
 const GAITS := {
 	"schritt": {"off": [0.75, 0.25, 0.5, 0.0], "duty": 0.64, "hub": 0.03, "dv": 0.022, "dh": 0.012},
 	"trab": {"off": [0.5, 0.0, 0.0, 0.5], "duty": 0.42, "hub": 0.045, "dv": 0.036, "dh": 0.022},
-	"galopp": {"off": [0.38, 0.48, 0.1, 0.0], "duty": 0.27, "hub": 0.06, "dv": 0.045, "dh": 0.03},
+	"galopp": {"off": [0.38, 0.48, 0.1, 0.0], "duty": 0.27, "hub": 0.11, "dv": 0.045, "dh": 0.03},
 	"paddeln": {"off": [0.5, 0.0, 0.25, 0.75], "duty": 0.0, "hub": 0.0, "dv": 0.0, "dh": 0.0},
 }
+const SCHULTER := 0.05               # m: so weit gleitet die Schulter mit dem Schulterblatt vor / zurück
+const BECKEN := 0.025                # m: das Becken hinten
 const V_TRAB := 1.1
 const V_TRAB_ZURUECK := 0.9
 const V_GALOPP := 2.8
@@ -584,12 +586,12 @@ func _gangart() -> String:
 func _frequenz(v: float) -> float:
 	var fq := 0.0
 	match gang:
-		"schritt":
-			fq = 1.6 + 1.0 * v
-		"trab":
-			fq = 2.4 + 0.6 * v
-		"galopp":
-			fq = 3.6 + 0.1 * v
+		"schritt":                                           # Referenz kleine Hunde: ≈ 1.5–1.9 Hz, Schritt ≈ 1.6–1.8 × Widerrist
+			fq = 1.0 + 0.8 * v
+		"trab":                                              # ≈ 2.5–3 Hz, Schritt ≈ 2.3–2.5 × Widerrist (0.7–0.8 m)
+			fq = 1.9 + 0.4 * v
+		"galopp":                                            # ≈ 3.5–4 Hz, Sprung ≈ 4–5 × Widerrist (1.3–1.6 m)
+			fq = 3.0 + 0.15 * v
 		"paddeln":
 			fq = 2.2
 	var reich := _reichweite()
@@ -606,7 +608,7 @@ func _reichweite() -> float:
 		var hb: float = float(b["hp"].y) - (_dv if b["vorn"] else _dh) - PF_H
 		if gang == "galopp" and b["vorn"]:
 			hb -= 0.02                                       # (in der Stützphase vorne zusätzlich tief, siehe _schreiben)
-		r = minf(r, sqrt(maxf(0.0, pow(float(b["dmax"]) * 0.98, 2.0) - hb * hb)))
+		r = minf(r, sqrt(maxf(0.0, pow(float(b["dmax"]) * 0.98, 2.0) - hb * hb)) + (SCHULTER if b["vorn"] else BECKEN) * 0.85)
 	return maxf(0.03, r * 0.95)
 
 
@@ -709,6 +711,7 @@ func _schwung(b: Dictionary, dt: float) -> void:
 	var p := von.lerp(nach, e)
 	var hub := float(s["hub"]) * (0.6 + 0.4 * clampf(tempo / 2.0, 0.0, 1.0)) if bool(s["gang"]) else float(s["hub"])
 	p.y += hub * sin(PI * pow(u, 0.75))
+	p.y = maxf(p.y, _boden(p.x, p.z) + PF_H + 0.01 * sin(PI * u))   # über Stufen und Kanten hinweg (nie hindurch)
 	b["fuss"] = p
 	if u >= 1.0:
 		b["st"] = "stand"
@@ -769,8 +772,8 @@ func _schreiben() -> void:
 			y_osc = -0.01 * cos(2.0 * (tau - TAU * 0.21))
 			roll = 0.012 * sin(tau) * gk
 		"galopp":
-			var yr := -0.028 * cos(tau - TAU * 0.19)
-			var yf := -0.034 * cos(tau - TAU * 0.57)
+			var yr := -0.045 * cos(tau - TAU * 0.19)          # in der Schwebe (nach den Vorderbeinen) am höchsten
+			var yf := -0.05 * cos(tau - TAU * 0.57)
 			y_osc = (yr + yf) * 0.5
 			p_osc = (yf - yr) / maxf(0.1, _lfb) * 0.6
 			ruecken = -0.22 * cos(tau - TAU * 0.95)          # gebeugt vor dem Aufsetzen hinten, gestreckt nach dem Abstossen
@@ -904,7 +907,13 @@ func _pose_ziel(b: Dictionary, spec: Dictionary) -> Vector3:
 func _ik(b: Dictionary, t: Vector3) -> void:
 	var hp: Node3D = b["h"]
 	var kn: Node3D = b["kn"]
-	var d: Vector3 = t - (b["hp"] as Vector3)
+	# Schulterblatt (vorne) / Becken (hinten): greift die Pfote weit vor oder zurück, gleitet der Ansatz des Beins mit
+	# (Drehung um einen Punkt oben am Rumpf: vor / zurück und dabei etwas hoch) - so werden die Schritte lang wie beim echten Hund
+	var amp: float = SCHULTER if b["vorn"] else BECKEN
+	var ga := clampf(((b["n"] as Vector3).z - t.z) / 0.14, -1.0, 1.0)
+	var off := Vector3(0, amp * 0.35 * ga * ga, -amp * ga)
+	hp.position = (b["hp"] as Vector3) + off
+	var d: Vector3 = t - hp.position
 	var az := clampf(atan2(d.x - float(b["dx0"]), maxf(0.05, -d.y)), -0.4, 0.4)
 	var rz := Basis(Vector3.BACK, az)
 	var dl: Vector3 = rz.inverse() * d

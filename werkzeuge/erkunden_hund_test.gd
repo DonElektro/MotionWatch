@@ -12,6 +12,7 @@ extends SceneTree
 ##   5. Spielen: die Person wirft den Ball, der Hund holt ihn (im Maul) und bringt ihn (liegt vor der Person); Stock und Seil.
 ##   6. Mit der Person: «Komm!» (kommt her, sitzt), «Bei Fuss» (links neben der Person), «Folgen»; Wechsel Hund → Person:
 ##      die Kamera wieder hinter der Person, die Person geht.
+##   7. Lite / «einfach» (Grundformen statt Modell): Galopp und Sitz mit denselben Prüfungen der Pfoten.
 ## Ende: «Erkunden-Hund-Test OK» oder «SCRIPT ERROR: Erkunden-Hund-Test: …» (Exit-Code 0 / 1).
 
 const Tricks = preload("res://scripts/hund_tricks.gd")
@@ -205,7 +206,23 @@ func _run() -> void:
 	await wait(5.0)
 	print("    Person folgt: ", p.figur.pos(), " von ", pp1, " Hund ", g.pos, " ", H.info())
 	ok("Person folgt dem Hund", Vector2(p.figur.pos().x - pp1.x, p.figur.pos().z - pp1.z).length() > 2.5)
+	# ---- 7. Lite / «einfach»: dieselben Bewegungen mit den Grundformen (maggie_einfach.gd) ----
 	_hund({"steuern": false, "person_folgt": false})
+	p.begleiter.hund_weg()
+	p.begleiter._mh._nur_einfach = true
+	_hund({"steuern": true})
+	await wait(0.5)
+	g = H.gang
+	ok("Grundformen: Hund mit Gang da", H.bereit() and g.a.body_root.get_node("maggie_koerper").get_node_or_null("modell") == null)
+	_pf_min = 0.0
+	_pf_gl = 0.0
+	_hund({"lauf": [1.0, 0.0, 2.5, true]})
+	var s4 := await _beobachten(g, 2.6)
+	H.trick("sitz")
+	await wait(1.0)
+	ok("Grundformen: Galopp, Sitz, Pfoten nicht im Boden (%.3f), rutschen nicht (%.3f)" % [_pf_min, _pf_gl],
+			s4.has("galopp") and g.trick == "sitz" and _pf_min > -0.03 and _pf_gl < 0.02)
+	_hund({"steuern": false})
 	ex.set_on(false)
 	await wait(0.4)
 	ok("Erkunden aus: Hund weg", not p.begleiter._hund_da())
