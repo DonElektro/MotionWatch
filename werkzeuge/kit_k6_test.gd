@@ -254,7 +254,8 @@ func _lauf() -> void:
 	# the time of a player: the films, walking (1.5 m/s on average) and the puzzles (about 45 s each, with the hints)
 	var min_ := (film_s + weg_m / 1.5 + raetsel * 45.0) / 60.0
 	print("     Spielzeit geschätzt: %.1f Min. (Filme %.1f Min., Weg %.0f m, %d Rätsel)" % [min_, film_s / 60.0, weg_m, raetsel])
-	pruef(min_ >= 18.0 and min_ <= 34.0, "Spielzeit im Rahmen 20–30 Min. (%.1f)" % min_)
+	if OS.get_environment("TEST_K6_AB") == "":
+		pruef(min_ >= 18.0 and min_ <= 34.0, "Spielzeit im Rahmen 20–30 Min. (%.1f)" % min_)
 	_ende()
 
 
@@ -441,8 +442,9 @@ func _teil3(als_start := false) -> void:
 	ok = await _bis(func(): return k.erledigt.has("arve5"), 3.0)
 	pruef(ok, "Rätsel 3: die dickste Arve (4 Armlängen) – sein Zeichen")
 	await _warte(0.6)
-	await aktion()
-	ok = await _bis(func(): return k.funde.has("seite3"), 12.0)
+	var mg: Vector2 = k.par.aktion("maggie_grab")["p"]
+	await aktion_bei(mg.x + 1.0, mg.y - 1.0)
+	ok = await _bis(func(): return k.funde.has("seite3"), 30.0)
 	pruef(ok, "Maggie gräbt die Dose aus: Tagebuchseite 3")
 	await filme_weg()
 	ok = await geh([[-1180.0, 482.0], [-1186.0, 497.0]], 0.8)

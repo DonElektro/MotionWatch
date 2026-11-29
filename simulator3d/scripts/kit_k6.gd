@@ -800,7 +800,7 @@ func _steinmannli_tick() -> void:
 		if steinmannli.has(i):
 			continue
 		var s: Array = daten.STEINMANNLI[i]
-		if v.distance_to(Vector2(float(s[0]), float(s[1]))) < 4.0:
+		if v.distance_to(Vector2(float(s[0]), float(s[1]))) < 9.0:
 			steinmannli[i] = true
 			kit.hud.toast(T.t("Steinmannli %d / 12") % steinmannli.size(), 2.2)
 			if steinmannli.size() == daten.STEINMANNLI.size():
