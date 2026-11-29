@@ -351,7 +351,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_28_0.zip"
-ZD_SHA256 = "604d5713c84fa561a815037fd679ed1920b5574038112201e4375ea520b2dd22"
+ZD_SHA256 = "988b8f7c6e6f7401c5acd7ab7380935803687fd29d7c2a7e699aeadbe895f41b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -105715,6 +105715,49 @@ if HOST_PY:
 	import linecache as _hlc
 	_hlc.cache["639zzzzw_host_demo.py"]=(len(HOST_PY),None,HOST_PY.splitlines(True),"639zzzzw_host_demo.py")
 	exec(compile(HOST_PY,"639zzzzw_host_demo.py","exec"),globals())
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+APPKEY_DENY_PATHS.update({"/api/hp_selbst", "/hp-selbst"})
+LOCK_DENY_PATHS.add("/api/hp_selbst")
+
+HS_PY = _zd('639zzzzw_hp_selbst/HS_PY', "")
+zd_exec(HS_PY and "\n" * 42 + HS_PY, "639zzzzw_hp_selbst.py")
 
 
 
