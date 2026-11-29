@@ -203,7 +203,7 @@ func _schnittstelle(bt) -> void:
 	for id in G.ANKER:
 		var p = w.punkt(id)
 		var q := G.anker_xz(id)
-		if p == null or (not G.drin(q.x, q.y) and q.distance_to(G.WEG[0]) > 30.0):
+		if p == null or (not G.drin(q.x, q.y) and not (q.x < -840.0 and q.x > -900.0 and q.y > 470.0 and q.y < 510.0)):
 			fehlt.append(id)
 	pruef(fehlt.is_empty(), "Anker: %d, alle im Tal (%s)" % [G.ANKER.size(), str(fehlt)])
 	pruef(G.STEINMANNLI.size() == 12 and G.TAGEBUCH.size() == 5 and G.ABSCHNITTE.size() == 6 and G.KRISTALLE.size() == 3 and G.FOSSILIEN.size() == 2,
@@ -237,11 +237,15 @@ func _schnittstelle(bt) -> void:
 # ---- 2 -------------------------------------------------------------------------------------------------------------------
 func _gehen(bt) -> void:
 	var weg := G.weg_genau()
-	var st: Vector2 = weg[0]
-	c({"do": "setzen", "tal": [st.x - 2.0, st.y]})
-	k.figur.setzen(w.welt_von(st.x - 2.0, st.y, 0.05))
+	k.weg = weg                                          # the soft guide of the figure (kit_figur._fuehrung) along this way
+	var dg := (G.GANG_B - G.GANG_A).normalized()
+	var st: Vector2 = G.GANG_A + dg * 1.0
+	c({"do": "setzen", "tal": [st.x, st.y]})
+	k.figur.setzen(w.welt_von(st.x, st.y, 0.05))
 	if k.hund != null:
-		k.hund.setzen_welt(w.welt_von(st.x - 1.0, st.y + 1.0, 0.05))
+		var hs: Vector2 = G.GANG_A + dg * 0.2
+		k.hund.setzen_welt(w.welt_von(hs.x, hs.y, 0.05))
+	print("Start bei %s, Figur %s" % [str(st), str(bt.V(k.figur.pos()))])
 	await _warte(0.5)
 	Engine.time_scale = 4.0
 	var zurueck0: int = int(k.get_meta("k6_zurueck", 0))
@@ -255,7 +259,7 @@ func _gehen(bt) -> void:
 		var dist_vorher := INF
 		var ok := false
 		var t := 0.0
-		while t < 60.0:
+		while t < 30.0:
 			c({"do": "eingabe", "ziel": [zw.x, zw.z], "run": true, "s": 0.4})
 			await _warte(0.1)
 			t += 0.1 * Engine.time_scale
@@ -269,6 +273,8 @@ func _gehen(bt) -> void:
 				ok = true
 				break
 			dist_vorher = d
+		if i <= 3 or not ok:
+			print("  Punkt %d %s: %s, Figur bei %s" % [i, str(ziel), "ok" if ok else "STECKT", str(bt.V(k.figur.pos()))])
 		if not ok:
 			stecken.append("%d %s (noch %.1f m, Figur bei %s)" % [i, str(ziel), dist_vorher, str(bt.V(k.figur.pos()))])
 			k.figur.setzen(w.welt_von(ziel.x, ziel.y, 0.05))
@@ -279,7 +285,7 @@ func _gehen(bt) -> void:
 	pruef(G.abschnitt_bei(ende.x, ende.z) == "talende", "am Ende im Abschnitt Talende (%s)" % G.abschnitt_bei(ende.x, ende.z))
 	pruef(tiefe < 1.0, "die Figur war nie unter dem Boden (tiefstens %.2f m)" % tiefe)
 	if k.hund != null:
-		await _warte(3.0)
+		await _bis(func(): return (k.hund_pos() as Vector3).distance_to(k.figur.pos()) < 10.0, 20.0)
 		var hd: float = (k.hund_pos() as Vector3).distance_to(k.figur.pos())
 		var hq: Vector3 = bt.V(k.hund_pos())
 		pruef(hd < 12.0 and absf(hq.y - w.boden(hq.x, hq.z)) < 1.5, "Maggie ist mitgekommen (%.1f m bei der Figur, unterwegs höchstens %.0f m weg)" % [hd, hund_max])

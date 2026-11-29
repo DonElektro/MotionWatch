@@ -977,7 +977,7 @@ func _tiere_weg(id: String) -> void:
 func _vogel(art: String, c: Vector2, id: String) -> void:
 	"""birds as own nodes (like bergtal: body and two wings): circling (Adler, Bartgeier), a flock (Alpendohlen), small
 	birds that sit and hop (Tannenhäher, Specht, Wasseramsel, Mauerläufer), a bat at dusk"""
-	var spec: Dictionary = {"adler": [2.1, Color(0.3, 0.22, 0.14), 70.0, 90.0], "geier": [2.8, Color(0.55, 0.42, 0.3), 45.0, 60.0],
+	var spec: Array = {"adler": [2.1, Color(0.3, 0.22, 0.14), 70.0, 90.0], "geier": [2.8, Color(0.55, 0.42, 0.3), 45.0, 60.0],
 			"dohlen": [0.8, Color(0.06, 0.06, 0.07), 25.0, 30.0], "haeher": [0.55, Color(0.35, 0.25, 0.18), 0.0, 4.0],
 			"specht": [0.4, Color(0.2, 0.2, 0.2), 0.0, 6.0], "wasseramsel": [0.3, Color(0.25, 0.18, 0.12), 0.0, 0.4],
 			"mauerlaeufer": [0.3, Color(0.55, 0.55, 0.58), 0.0, 8.0], "fledermaus": [0.3, Color(0.12, 0.1, 0.09), 6.0, 5.0]}[art]
