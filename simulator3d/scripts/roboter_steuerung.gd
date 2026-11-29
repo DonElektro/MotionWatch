@@ -78,6 +78,7 @@ var datei := SPEICHER
 var std_cb := Callable()               # -> Dictionary: das Standard-Profil (leer = standard())
 var paar_ok_cb := Callable()           # (a, b) -> bool: gleiche Belegung gewollt (z. B. kurz / halten), nicht als doppelt zeigen
 var gruppen := {}                      # Gruppe -> Überschrift im Fenster
+var vorlagen := {}                     # Name -> Callable: Knöpfe «Vorlage …» im Fenster (Erkunden: «Kamera links»)
 var map_titel := "Belegung: Tastatur und Controller"
 var map_fuss := "Im Ring wirken «Seitwärts links / rechts» als Kurve (Ring kippen). Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken."
 # ---- Körper verschieben ----
@@ -1336,6 +1337,9 @@ func _map_fill() -> void:
 	db.disabled = std
 	var sb := _knopf(pr, T.t("Standard wiederherstellen"), func(): standard_wiederherstellen.call_deferred())
 	sb.disabled = std
+	for vn in vorlagen:
+		var cb_v: Callable = vorlagen[vn]
+		_knopf(pr, T.t("Vorlage «%s»") % T.t(str(vn)), func(): cb_v.call_deferred(), T.t("Neues eigenes Profil nach dieser Vorlage"))
 	if std:
 		body.add_child(UI.small(T.t("«Standard» bleibt fest – eine Änderung legt zuerst ein eigenes Profil an.")))
 	# Totzone + Achsen umkehren

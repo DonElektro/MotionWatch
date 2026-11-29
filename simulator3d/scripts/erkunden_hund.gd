@@ -644,9 +644,9 @@ func greifbar() -> Dictionary:
 		var pa: Node3D = person.actor
 		if _traegt_rucksack() and _riemen != null and _riemen.visible:   # der Riemen unten am Rucksack (hinter der Person)
 			var re := riemen_ende()
-			var hinten: float = (pa.global_transform.basis.inverse() * (s - pp)).z
-			var d4 := _abstand(s, re) * (0.35 if hinten > 0.05 else 1.4)   # (hinter der Person: der Riemen vor dem Hosenbein)
-			if d4 < bd:
+			var hinten: float = (pa.global_transform.basis.inverse() * (gang.pos - pp)).z   # (der Körper des Hundes, nicht die Schnauze)
+			var d4 := _abstand(s, re) * (0.35 if hinten > 0.05 else 1.4)
+			if d4 < bd or (hinten > 0.05 and d4 < GREIF_R):          # hinter der Person: der Riemen geht dem Hosenbein vor
 				bd = d4
 				best = {"punkt": re, "art": "rucksack", "was": "Rucksack-Riemen", "dyn": "rucksack"}
 		if str(person.haltung) in ["sitzen", "geduckt", "kriechen"]:   # der Ärmel: nur wenn die Person sitzt, kniet, sich bückt

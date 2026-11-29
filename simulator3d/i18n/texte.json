@@ -26837,6 +26837,36 @@
   "it": "Allineare la fotocamera",
   "rm": "Drizzar la camera"
  },
+ "Kamera links": {
+  "en": "Camera left",
+  "fr": "Caméra à gauche",
+  "it": "Telecamera a sinistra",
+  "rm": "Camera sanestra"
+ },
+ "Kamera nach links drehen": {
+  "en": "Turn camera left",
+  "fr": "Tourner la caméra à gauche",
+  "it": "Ruotare la telecamera a sinistra",
+  "rm": "Volver la camera a sanestra"
+ },
+ "Kamera nach oben neigen": {
+  "en": "Tilt camera up",
+  "fr": "Incliner la caméra vers le haut",
+  "it": "Inclinare la telecamera verso l'alto",
+  "rm": "Pender la camera ensi"
+ },
+ "Kamera nach rechts drehen": {
+  "en": "Turn camera right",
+  "fr": "Tourner la caméra à droite",
+  "it": "Ruotare la telecamera a destra",
+  "rm": "Volver la camera a dretga"
+ },
+ "Kamera nach unten neigen": {
+  "en": "Tilt camera down",
+  "fr": "Incliner la caméra vers le bas",
+  "it": "Inclinare la telecamera verso il basso",
+  "rm": "Pender la camera engiu"
+ },
  "Kamera schwenken": {
   "en": "Pan the camera",
   "fr": "Tourner la caméra",
@@ -35759,6 +35789,12 @@
   "fr": "Nouveau badge : Les deux histoires réussies",
   "it": "Nuovo distintivo: Entrambe le storie completate",
   "rm": "Nov distintiv: Omaduas istorgias fatgas"
+ },
+ "Neues eigenes Profil nach dieser Vorlage": {
+  "en": "New own profile from this template",
+  "fr": "Nouveau profil personnel d'après ce modèle",
+  "it": "Nuovo profilo proprio da questo modello",
+  "rm": "Nov agen profil tenor quest model"
  },
  "Neues Passwort": {
   "en": "New password",
@@ -48857,6 +48893,12 @@
   "fr": "Modèle pour les visites (règle «Spontanément» en conséquence)",
   "it": "Modello per le visite (imposta «Da soli» di conseguenza)",
   "rm": "Model per la visita (drizza «Da sasez» adequatamain)"
+ },
+ "Vorlage «%s»": {
+  "en": "Template «%s»",
+  "fr": "Modèle «%s»",
+  "it": "Modello «%s»",
+  "rm": "Model «%s»"
  },
  "Vorlagen": {
   "en": "Templates",
