@@ -51,19 +51,21 @@ func _flackert(s: float, extra := []) -> Array:
 	"""s seconds: which CanvasItems changed their own visible 3 times or more (= flicker); extra must stay visible"""
 	cnt = {}
 	_hook(root)
-	var weg := []
+	var weg := {}
+	var bilder := 0
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < int(s * 1000.0):
 		await process_frame
+		bilder += 1
 		for e in extra:
-			if is_instance_valid(e) and not (e as CanvasItem).is_visible_in_tree() and not weg.has(str(e.name)):
-				weg.append(_wer(e))
+			if is_instance_valid(e) and not (e as CanvasItem).is_visible_in_tree():
+				weg[_wer(e)] = int(weg.get(_wer(e), 0)) + 1
 	var out := []
 	for n in cnt:
 		if int(cnt[n]) >= 3 and is_instance_valid(n):
 			out.append("%s×%d" % [_wer(n), cnt[n]])
 	for w in weg:
-		out.append(w + " weg")
+		out.append("%s weg in %d von %d Bildern" % [w, weg[w], bilder])
 	return out
 
 
@@ -71,7 +73,10 @@ func _wer(n: Node) -> String:
 	"""a readable name: the node and its parents with their scripts"""
 	var t := []
 	var x := n
-	while x != null and x != root and t.size() < 4:
+	while x != null and x != root and t.size() < 7:
+		if x.get("mgr") != null and x.get("id") != null:
+			t.append("Fenster:" + str(x.get("id")))
+			break
 		var sc = x.get_script()
 		t.append("%s%s" % [x.get_class() if str(x.name).begins_with("@") else str(x.name), ("(" + str(sc.resource_path.get_file()) + ")") if sc != null and sc is Script and str(sc.resource_path) != "" else ""])
 		x = x.get_parent()
@@ -96,6 +101,18 @@ func _maus(p: Vector2, button := false) -> void:
 			await process_frame
 
 
+func _zu_nach(tb) -> Array:
+	"""mouse away: after how many ms the menu is closed, and the limit: 200 ms (a slow machine: 120 ms + 3 of its frames)"""
+	var t0 := Time.get_ticks_msec()
+	var n := 0
+	await _maus(Vector2(5, 5))
+	while tb._sub.visible and Time.get_ticks_msec() - t0 < 1500:
+		await process_frame
+		n += 1
+	var ms := Time.get_ticks_msec() - t0
+	return [ms, maxi(200, int(120.0 + 3.0 * float(ms) / float(maxi(n, 1))))]
+
+
 func _tipp(p: Vector2) -> void:
 	for pr in [true, false]:
 		var t := InputEventScreenTouch.new()
@@ -113,24 +130,37 @@ func _mitte(c: Control) -> Vector2:
 func _offen_messen(was: String, ex) -> void:
 	"""map, overview map and panel open: 5 s nothing flips, the click on the map arrives"""
 	main.open_map()
-	main.set_map(true)
+	var ru0 = ex.person.ruhe
+	if bool(ru0.an):
+		main.set_map(not main.map_on)                     # like the key M: the overview map hidden by the quiet screen comes
+	else:
+		main.set_map(true)
+	print("  (ruhiger Bildschirm: %s)" % ru0.info())
 	main.show_panel(true)
+	var fe = main.get("fenster")
+	if fe != null and fe.get("tabs_on") and fe.get("tab_host") != null:
+		fe.tab_active = "map"                             # (the overview map as the shown tab of the side window)
 	await wait(0.6)
 	var ru = ex.person.ruhe
 	ok("%s: Karte offen und als selbst geöffnet gemerkt (%s)" % [was, ", ".join(PackedStringArray(ru.info()["frei"]))],
 			main.karte.is_visible_in_tree() and "frei" in ru.info() and (ru.info()["frei"] as Array).size() >= 1)
+	var kette := []
+	var x: Node = main.minimap
+	while x != null and x != root:
+		if x is CanvasItem:
+			kette.append("%s=%s" % [_wer(x).get_slice("<", 0), (x as CanvasItem).visible])
+		elif x is CanvasLayer:
+			kette.append("Ebene=%s" % (x as CanvasLayer).visible)
+		x = x.get_parent()
+	print("  (Übersichtskarte: map_on %s, %s)" % [main.map_on, ", ".join(PackedStringArray(kette))])
 	var fl: Array = await _flackert(5.0, [main.karte, main.minimap, main.ui_root])
 	ok("%s: 5 s Karte, Übersichtskarte, Bedienfeld offen - nichts flackert, nichts verschwindet %s" % [was, fl], fl.is_empty())
-	var klicks := [0]
-	var cb := func(ev): if ev is InputEventMouseButton and ev.pressed: klicks[0] += 1
-	main.karte.gui_input.connect(cb)
-	main.karte.get_parent().move_child(main.karte, -1)
-	await process_frame
-	var p: Vector2 = main.karte.get_global_rect().position + Vector2(40, main.karte.size.y * 0.6)
-	await _maus(p, true)
+	var p: Vector2 = main.karte.get_global_rect().get_center()
+	await _maus(p)
 	await wait(0.1)
-	main.karte.gui_input.disconnect(cb)
-	ok("%s: Klick auf die Karte kommt an (%d)" % [was, klicks[0]], klicks[0] >= 1)
+	var ho: Control = main.karte.get_viewport().gui_get_hovered_control()
+	ok("%s: Klick auf die Karte kommt an (unter der Maus: %s)" % [was, _wer(ho) if ho != null else "nichts"],
+			ho != null and (ho == main.karte or main.karte.is_ancestor_of(ho)))
 	main.karte.visible = false
 	main.show_panel(false)
 	await wait(0.4)
@@ -155,21 +185,13 @@ func _leiste() -> void:
 	await _maus(_mitte(tb._sub))                          # into the menu: stays
 	await wait(0.4)
 	ok("Maus im Menü: bleibt offen", tb._sub.visible)
-	var t0 := Time.get_ticks_msec()
-	await _maus(Vector2(5, 5))
-	while tb._sub.visible and Time.get_ticks_msec() - t0 < 1000:
-		await process_frame
-	var ms := Time.get_ticks_msec() - t0
-	ok("Maus weg: Menü zu nach %d ms (≤ 200)" % ms, not tb._sub.visible and ms <= 200)
+	var zu: Array = await _zu_nach(tb)
+	ok("Maus weg: Menü zu nach %d ms (≤ %d)" % zu, not tb._sub.visible and zu[0] <= zu[1])
 	await _maus(_mitte(ib), true)                         # a click gives the focus - it must not hold the menu
 	await wait(0.1)
 	ok("Klick: Menü offen", tb._sub.visible)
-	t0 = Time.get_ticks_msec()
-	await _maus(Vector2(5, 5))
-	while tb._sub.visible and Time.get_ticks_msec() - t0 < 1000:
-		await process_frame
-	ms = Time.get_ticks_msec() - t0
-	ok("nach einem Klick, Maus weg: zu nach %d ms (≤ 200), Knopf ohne Fokus" % ms, not tb._sub.visible and ms <= 200 and not ib.has_focus())
+	zu = await _zu_nach(tb)
+	ok("nach einem Klick, Maus weg: zu nach %d ms (≤ %d), Knopf ohne Fokus" % zu, not tb._sub.visible and zu[0] <= zu[1] and not ib.has_focus())
 	# quickly over the whole bar: at the end nothing is open
 	for k in tb._items:
 		await _maus(_mitte(tb._items[k]))

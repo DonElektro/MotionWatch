@@ -102,6 +102,9 @@ func _freigeben(n) -> void:
 	if _ist_frei(n):
 		return
 	_frei.append(weakref(n))
+	var g = n.get("group")                                            # a window shown as a tab: its frame with the tabs stays too
+	if g is Node and is_instance_valid(g) and g != n:
+		_freigeben(g)
 	for id in _weg.keys():
 		var x = (_weg[id][0] as WeakRef).get_ref()
 		if x != null and is_instance_valid(x) and (_ist_frei(x) or _haelt_frei(x)):
@@ -115,10 +118,17 @@ func _benutzer() -> void:
 	if k is CanvasItem and (k as CanvasItem).visible:
 		_freigeben(k)
 	var mo := bool(main.get("map_on"))
-	if mo != _map_last:
+	if mo != _map_last:                                               # M (or the dock): the player wants the overview map
+		var mm = main.get("minimap")
+		if not mo and mm is Node and not _ist_frei(mm) and main.has_method("set_map"):
+			main.set_map(true)                                        # it was hidden by the quiet screen: M shows it (not off)
+			mo = true
 		_map_last = mo
 		if mo:
-			_freigeben(main.get("minimap"))
+			var fe = main.get("fenster")
+			if fe != null and is_instance_valid(fe) and fe.get("tab_host") != null:
+				fe.tab_active = "map"                                 # (the side window with tabs shows the map, not the compass)
+			_freigeben(mm)
 	var ui = main.get("ui_root")
 	if ui is CanvasItem and (ui as CanvasItem).visible:
 		_freigeben(ui)
@@ -157,6 +167,9 @@ func kandidaten() -> Array:
 		if _erlaubt(n) and n != main:
 			continue
 		if n != main and _haelt_erlaubtes(n):
+			if n.get("mgr") != null and n.get("content") != null:
+				continue                                              # a window of fenster.gd round the stick: stays whole (29.11.2026:
+				                                                      # its title bar was hidden and shown again every frame)
 			if tief < 6:                                              # (e.g. the window frame round the green stick): look inside
 				for k in n.get_children():
 					stapel.append([k, tief + 1])

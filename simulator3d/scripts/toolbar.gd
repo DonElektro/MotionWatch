@@ -27,8 +27,11 @@ var _help: PanelContainer
 var _st := {}
 var _sub_dev := ""                     # 29.11.2026: how the menu was opened: "mouse" (closes 150 ms after leaving), "touch", "pad"
 var _dev := "mouse"                    # the last input: "mouse" | "touch" | "pad" (keyboard or controller)
+var _tap_offen := ""
+var _tap_down := false
+var _sub_frame := -10                  # the frame in which the menu was opened (a tap moves the hover first: that one does not count)                   # touch: which menu was open when the finger came down (tap = open / close)
 var _maus_p := Vector2(-1, -1)          # where the mouse is (from the events: the same on every platform)
-const SUB_LEAVE := 0.15                # mouse: the way from the symbol into the menu
+const SUB_LEAVE := 0.12                # mouse: the way from the symbol into the menu (closed within 200 ms)
 
 const UI = preload("res://scripts/ui_style.gd")
 const Ruhe = preload("res://scripts/erkunden_ruhe.gd")
@@ -170,7 +173,7 @@ func _hover(id: String, on: bool, mouse: bool) -> void:
 	tw.tween_property(l, "custom_minimum_size:x", w, 0.16).set_trans(Tween.TRANS_SINE)
 	if not on:
 		tw.tween_callback(func(): if l.custom_minimum_size.x < 1.0: l.visible = false)
-	if on and b.group and mouse and _dev == "mouse":   # (a tap is opened by _press_item: tap = open / close)
+	if on and b.group and mouse and _dev != "touch":   # (a tap: _press_item, tap = open / close)
 		_open_sub(id, false)
 	if id == "help" and (mouse or not on) and not (main.mehr != null and main.mehr.menu_open()):
 		_help.visible = on
@@ -192,7 +195,9 @@ func _press_item(id: String) -> void:
 		if _dev == "mouse" and not (_items[id] as Control).get_global_rect().has_point(_maus_p):
 			_dev = "pad"                               # pressed without the mouse over it: controller / keyboard (padmap.gd)
 		if _dev != "pad":                              # 29.11.2026: mouse / touch: tap = open / close, no focus games
-			if _sub.visible and _sub_for == id and (_dev == "touch" or _sub_dev != "mouse"):
+			var war: bool = (_tap_offen == id) if _dev == "touch" else (_sub.visible and _sub_for == id and _sub_dev != "mouse")
+			_tap_offen = ""
+			if war:
 				_close_sub(false)
 			else:
 				_open_sub(id, false)
@@ -235,6 +240,7 @@ func _open_sub(id: String, focus: bool) -> void:
 	_sub_dev = _dev
 	_sub_out_t = SUB_LEAVE if _dev == "mouse" else 0.35
 	if not (_sub.visible and _sub_for == id):
+		_sub_frame = Engine.get_process_frames()
 		_sub_for = id
 		for c in _sub_box.get_children():
 			c.queue_free()
@@ -533,6 +539,12 @@ func _input(ev: InputEvent) -> void:
 	"""which kind of input came last; a tap beside the open menu closes it (touch)"""
 	if ev is InputEventMouse:
 		_maus_p = (ev as InputEventMouse).position
+	if (ev is InputEventScreenTouch or (ev is InputEventMouseButton and ev.device == InputEvent.DEVICE_ID_EMULATION)) and ev.pressed:
+		if not _tap_down:                              # once per tap (the emulated click and the touch both come)
+			_tap_offen = _sub_for if _sub.visible and Engine.get_process_frames() - _sub_frame > 2 else ""   # (just opened by the hover of this tap: was closed)
+		_tap_down = true
+	elif ev is InputEventScreenTouch and not ev.pressed:
+		_tap_down = false
 	if ev is InputEventScreenTouch or ((ev is InputEventMouseButton or ev is InputEventMouseMotion) and ev.device == InputEvent.DEVICE_ID_EMULATION):
 		_dev = "touch"
 	elif ev is InputEventMouseButton or (ev is InputEventMouseMotion and (ev as InputEventMouseMotion).relative.length() > 0.5):
