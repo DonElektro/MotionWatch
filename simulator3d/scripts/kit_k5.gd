@@ -82,9 +82,60 @@ func bauen() -> void:
 	kammer = preload("res://scripts/kit_kammer.gd").new()
 	kammer.bauen(par, main, {"gang_ende": true, "sperre": true, "mauer": true})
 	_gipfelbox_bauen()
+	_schilder_weg()
 	var mauer_d: Dictionary = par.dinge.get("windmauer", {})
 	if not mauer_d.is_empty() and mauer_d["node"] != null:
 		(mauer_d["node"] as Node3D).visible = true
+
+
+var _schilder: Array = []
+
+
+func _schilder_weg() -> void:
+	"""the panorama labels of the valley on the summit (names of far peaks) - not in the films of the chapter"""
+	if kit.bt == null or kit.bt.tal == null:
+		return
+	var g: Vector3 = par.welt(133.0, 0.0)
+	for l in kit.bt.tal.find_children("*", "Label3D", true, false):
+		if (l as Label3D).visible and (l as Node3D).global_position.distance_to(g) < 60.0 and not par.holder.is_ancestor_of(l):
+			(l as Label3D).visible = false
+			_schilder.append(l)
+
+
+var _sz_alt := -1
+
+
+func _szene_zustand() -> void:
+	"""at the start of a scene (also after a jump): night / storm / wind as that part of the story needs them"""
+	if kit.szene_i == _sz_alt or kit.szene_i < 0:
+		return
+	_sz_alt = kit.szene_i
+	_karte_zeigen([])                                     # (a card of a scene before never stays)
+	var sid := str(kit.daten.SZENEN[kit.szene_i]["id"])
+	var i := ["s01_aufbruch", "s02_wind", "s03_sturm", "s04_hand", "s05_steinmann", "s06_kartenstueck", "s07_gipfel"].find(sid)
+	if i >= 0:
+		if not nacht:
+			nacht_setzen(true)
+			if main.hour() > 4.5 or main.hour() < 1.0:
+				main.set_hour(3.2 + 0.25 * i)
+		if sturm != (sid in ["s03_sturm", "s04_hand", "s05_steinmann"]):
+			sturm_setzen(not sturm)
+		if not sid in ["s01_aufbruch", "s06_kartenstueck", "s07_gipfel"] and not wind_an:
+			wind_setzen(true)
+		elif sid in ["s01_aufbruch", "s06_kartenstueck", "s07_gipfel"] and wind_an:
+			wind_setzen(false)
+	else:
+		if nacht:
+			nacht_setzen(false)
+			_lia_lampe(kit.personen.get("lia", null), false)
+			if kit.lampe_an:
+				kit.lampe_schalten(false)
+		if sturm:
+			sturm_setzen(false)
+		if wind_an:
+			wind_setzen(false)
+		if main.hour() < aufgang_stunde() - 1.0 and sid != "s08_licht":
+			main.set_hour(aufgang_stunde() + 0.45)
 
 
 func _flanken() -> void:
@@ -262,6 +313,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	if not kit.running or kit.phase in ["pause", "laden"]:
 		return ein
 	_ziel = null
+	_szene_zustand()
 	var akt := bool(ein.get("aktion", false))
 	var sid := str(kit.daten.SZENEN[kit.szene_i]["id"]) if kit.szene_i >= 0 else ""
 	if kit.phase == "spiel" and not kit.schritt.is_empty() and kit.schritt.has("ziel"):
@@ -953,4 +1005,8 @@ func aufraeumen() -> void:
 	_wind_pt = null
 	if _layer != null and is_instance_valid(_layer):
 		_layer.queue_free()
+	for l in _schilder:
+		if is_instance_valid(l):
+			(l as Label3D).visible = true
+	_schilder.clear()
 	main.weather = "clear"

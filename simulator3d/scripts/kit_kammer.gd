@@ -92,6 +92,8 @@ func bauen(par_, main_, opts := {}) -> void:
 	_box(n, es + eb, s1, q1, q1 + d, y0 - 0.4, top)
 	_box(n, es - eb, es + eb, q1, q1 + d, y0 + float(e["hoehe"]), top)                    # (over the entrance)
 	_box(n, s0 - d, s1 + d, q0 - d, q1 + d, y0 + ht, top, Color(0.5, 0.48, 0.46))        # the roof
+	_box(n, s0, s1, q0, q1, y0 - 0.3, y0 + 0.02, Color(0.46, 0.44, 0.41))                # the rock floor (over the meadow of the place)
+	_box(n, gs - gb, gs + gb, q0 - d - gl, q0, y0 - 0.3, y0 + 0.02, Color(0.46, 0.44, 0.41))   # the floor of the passage
 	# the passage: 0.9 m wide, low, about 5 m long to the west - at its end a bend with light behind it
 	var qe := q0 - d - gl
 	_box(n, gs - gb - 0.6, gs - gb, qe, q0 - d, y0 - 0.4, y0 + gh + 0.6)
