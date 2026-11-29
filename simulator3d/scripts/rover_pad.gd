@@ -114,7 +114,7 @@ func _process(dt: float) -> void:
 	if ex != null and ex.person_on():                     # 13.11.2026: als Person - the same keys and sticks walk the person
 		var pd: Vector2 = main.padmap.drive_cmd() if main.padmap != null else Vector2.ZERO
 		ex.person.cmd = c
-		ex.person.run = Input.is_key_pressed(KEY_SHIFT) or (dragging and knob.length() > ex.person.FULL) or pd.length() > ex.person.FULL
+		ex.person.run = (ex.person.tasten.halten("rennen") > 0.5 if ex.person.tasten != null else Input.is_key_pressed(KEY_SHIFT)) or (dragging and knob.length() > ex.person.FULL) or pd.length() > ex.person.FULL
 		main.pad_on = false                               # the mover stands (MoveEye may still drive it itself)
 	else:
 		main.pad_on = c != Vector2.ZERO or dragging

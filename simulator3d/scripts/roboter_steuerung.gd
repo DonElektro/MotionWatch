@@ -63,6 +63,15 @@ var _latch_back_t := -1.0              # Rückfall ohne ring_oeffnen(): Riegel s
 var _ui := {}
 var _ui_t := 0.0
 var _map: Control = null               # Fenster «Belegung»
+# ---- wiederverwendbar (29.11.2026, «Frei erkunden», erkunden_tasten.gd): dieselben Profile und dasselbe Fenster «Belegung»
+# mit anderen Aktionen. Ohne Änderung gelten die Werte des Labors.
+var akt_liste: Array = AKTIONEN        # [id, Name, Art (, Gruppe)]
+var datei := SPEICHER
+var std_cb := Callable()               # -> Dictionary: das Standard-Profil (leer = standard())
+var paar_ok_cb := Callable()           # (a, b) -> bool: gleiche Belegung gewollt (z. B. kurz / halten), nicht als doppelt zeigen
+var gruppen := {}                      # Gruppe -> Überschrift im Fenster
+var map_titel := "Belegung: Tastatur und Controller"
+var map_fuss := "Im Ring wirken «Seitwärts links / rechts» als Kurve (Ring kippen). Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken."
 # ---- Körper verschieben ----
 var koerper := false
 var k_phase := ""                      # warten (Füsse setzen sich) | aktiv | zurueck
@@ -106,9 +115,13 @@ static func _bt(i: int) -> Dictionary:
 	return {"t": "knopf", "i": i}
 
 
+func std_prof() -> Dictionary:
+	return (std_cb.call() as Dictionary) if std_cb.is_valid() else standard()
+
+
 func prof() -> Dictionary:
 	"""the active profile (Standard comes from the code and never changes)"""
-	return profile[aktiv] if profile.has(aktiv) else standard()
+	return profile[aktiv] if profile.has(aktiv) else std_prof()
 
 
 func namen() -> Array:
@@ -134,7 +147,7 @@ func neues_profil(name := "") -> String:
 	while nm == STANDARD or profile.has(nm):
 		nm = "%s %d" % [base, k]
 		k += 1
-	profile[nm] = _sauber(prof().duplicate(true))
+	profile[nm] = _sauber(prof().duplicate(true), std_prof())
 	aktiv = nm
 	speichern()
 	_map_fill()
@@ -166,7 +179,7 @@ func loeschen() -> bool:
 func standard_wiederherstellen() -> void:
 	"""the active own profile gets the standard values again (Standard itself stays as it is)"""
 	if profile.has(aktiv):
-		profile[aktiv] = standard()
+		profile[aktiv] = std_prof()
 		speichern()
 	capture = {}
 	_map_fill()
@@ -214,9 +227,9 @@ func set_totzone(z: float) -> void:
 	speichern()
 
 
-static func _sauber(p: Dictionary) -> Dictionary:
+static func _sauber(p: Dictionary, std := {}) -> Dictionary:
 	"""after JSON (numbers come back as float): the right types; missing parts from the standard"""
-	var s := standard()
+	var s: Dictionary = std if not std.is_empty() else standard()
 	var out_ := {"tasten": {}, "pad": {}, "umkehren": [], "totzone": float(p.get("totzone", s["totzone"]))}
 	var ta = p.get("tasten", s["tasten"])
 	if typeof(ta) == TYPE_DICTIONARY:
@@ -242,23 +255,23 @@ static func _sauber(p: Dictionary) -> Dictionary:
 func laden() -> void:
 	profile = {}
 	aktiv = STANDARD
-	if not FileAccess.file_exists(SPEICHER):
+	if not FileAccess.file_exists(datei):
 		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(SPEICHER))
+	var d = JSON.parse_string(FileAccess.get_file_as_string(datei))
 	if typeof(d) != TYPE_DICTIONARY:
 		return
 	var pr = d.get("profile", {})
 	if typeof(pr) == TYPE_DICTIONARY:
 		for k in pr:
 			if str(k) != STANDARD and typeof(pr[k]) == TYPE_DICTIONARY:
-				profile[str(k)] = _sauber(pr[k])
+				profile[str(k)] = _sauber(pr[k], std_prof())
 	aktiv = str(d.get("aktiv", STANDARD)) if profile.has(str(d.get("aktiv", ""))) else STANDARD
 	leiste = bool(d.get("leiste", true))
 	zur_mitte = bool(d.get("zur_mitte", true))
 
 
 func speichern() -> void:
-	var f := FileAccess.open(SPEICHER, FileAccess.WRITE)
+	var f := FileAccess.open(datei, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"aktiv": aktiv, "profile": profile, "leiste": leiste, "zur_mitte": zur_mitte}, " "))
 
@@ -272,7 +285,7 @@ func doppelt() -> Dictionary:
 	"""action -> [other actions with the same key / button / axis direction] (allowed, but shown)"""
 	var by := {}
 	var p := prof()
-	for a in AKTIONEN:
+	for a in akt_liste:
 		var bs := []
 		if (p["tasten"] as Dictionary).has(a[0]):
 			bs.append({"t": "taste", "i": p["tasten"][a[0]]})
@@ -291,13 +304,24 @@ func doppelt() -> Dictionary:
 				if not out_.has(a):
 					out_[a] = []
 				for o in by[k]:
-					if o != a and not (out_[a] as Array).has(o):
+					if o != a and not (out_[a] as Array).has(o) and not (paar_ok_cb.is_valid() and bool(paar_ok_cb.call(a, o))):
 						out_[a].append(o)
+	for a in out_.keys():
+		if (out_[a] as Array).is_empty():
+			out_.erase(a)
 	return out_
 
 
 static func akt_name(id: String) -> String:
 	for a in AKTIONEN:
+		if a[0] == id:
+			return T.t(a[1])
+	return id
+
+
+func name_von(id: String) -> String:
+	"""the name of an action of this list (akt_liste)"""
+	for a in akt_liste:
 		if a[0] == id:
 			return T.t(a[1])
 	return id
@@ -1212,7 +1236,9 @@ func open_map() -> void:
 	var hd := HBoxContainer.new()
 	v.add_child(hd)
 	var tl := Label.new()
-	tl.text = T.t("Belegung: Tastatur und Controller")
+	tl.text = T.t(map_titel)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART       # (Handy: der Titel bricht um)
+	tl.custom_minimum_size = Vector2(120, 0)
 	tl.add_theme_font_override("font", UI.heading_font())
 	tl.add_theme_font_size_override("font_size", 16)
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1272,6 +1298,9 @@ func _map_fill() -> void:
 		body.remove_child(c)
 		c.queue_free()
 	var std := aktiv == STANDARD
+	var schmal: bool = lab.get_viewport().get_visible_rect().size.x < 520.0   # Handy hoch: schmalere Felder (passt in 390 px)
+	var bk := 60.0 if schmal else 92.0
+	var bp := 82.0 if schmal else 120.0
 	# Profile
 	body.add_child(UI.small(T.t("Profil")))
 	var pr := HFlowContainer.new()
@@ -1289,7 +1318,7 @@ func _map_fill() -> void:
 	pr.add_child(ob)
 	var le := LineEdit.new()
 	le.placeholder_text = T.t("Name")
-	le.custom_minimum_size = Vector2(130, 0)
+	le.custom_minimum_size = Vector2(90 if schmal else 130, 0)
 	le.text = "" if std else aktiv
 	pr.add_child(le)
 	_knopf(pr, T.t("Neu"), func(): neues_profil.call_deferred(le.text if le.text != aktiv else ""), T.t("Kopie des Profils unter neuem Namen"))
@@ -1306,7 +1335,7 @@ func _map_fill() -> void:
 	var tz := HBoxContainer.new()
 	body.add_child(tz)
 	var tzl := UI.small(T.t("Totzone der Sticks: %d %%") % int(round(float(p["totzone"]) * 100.0)), UI.TXT)
-	tzl.custom_minimum_size = Vector2(190, 0)
+	tzl.custom_minimum_size = Vector2(130 if schmal else 190, 0)
 	tz.add_child(tzl)
 	var tzs := HSlider.new()
 	tzs.min_value = 0.0
@@ -1329,6 +1358,7 @@ func _map_fill() -> void:
 		var cb := CheckButton.new()
 		cb.text = T.t(a[1])
 		cb.focus_mode = Control.FOCUS_NONE
+		cb.clip_text = schmal
 		cb.add_theme_font_size_override("font_size", 12)
 		cb.button_pressed = (p["umkehren"] as Array).has(ai)
 		cb.toggled.connect(func(on: bool): umkehren.call_deferred(ai, on))
@@ -1338,7 +1368,7 @@ func _map_fill() -> void:
 		pb.min_value = -1.0
 		pb.max_value = 1.0
 		pb.show_percentage = false
-		pb.custom_minimum_size = Vector2(90, 10)
+		pb.custom_minimum_size = Vector2(40 if schmal else 90, 10)
 		pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		ag.add_child(pb)
 		_ui["map_axes"].append([ai, pb])
@@ -1346,7 +1376,7 @@ func _map_fill() -> void:
 	var hint := T.t("Feld anklicken, dann Taste drücken oder Knopf / Stick bewegen · Esc abbrechen · Entf leert")
 	if not capture.is_empty():
 		hint = (T.t("Taste drücken …") if capture["art"] == "taste" else T.t("Knopf drücken oder Stick / Trigger bewegen …")) \
-				+ "  " + akt_name(capture["akt"]) + " · " + T.t("Esc abbrechen · Entf leert")
+				+ "  " + name_von(capture["akt"]) + " · " + T.t("Esc abbrechen · Entf leert")
 	var hl := UI.small(hint, UI.ACC if not capture.is_empty() else UI.MUT)
 	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(hl)
@@ -1365,15 +1395,23 @@ func _map_fill() -> void:
 	var dp := doppelt()
 	var gh := HBoxContainer.new()
 	body.add_child(gh)
-	for t in [[T.t("Aktion"), 0.0], [T.t("Tastatur"), 96.0], [T.t("Controller"), 124.0]]:
+	for t in [[T.t("Aktion"), 0.0], [T.t("Tastatur"), bk + 4.0], [T.t("Controller"), bp + 4.0]]:
 		var l := UI.small(t[0])
 		if float(t[1]) > 0.0:
 			l.custom_minimum_size = Vector2(t[1], 0)
 		else:
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gh.add_child(l)
-	for a in AKTIONEN:
+	var grp := ""
+	for a in akt_liste:
 		var aid: String = a[0]
+		if a.size() > 3 and str(a[3]) != grp:
+			grp = str(a[3])
+			var gl := Label.new()
+			gl.text = T.t(str(gruppen.get(grp, grp)))
+			gl.add_theme_font_override("font", UI.heading_font())
+			gl.add_theme_font_size_override("font_size", 14)
+			body.add_child(gl)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 4)
 		body.add_child(row)
@@ -1382,27 +1420,29 @@ func _map_fill() -> void:
 		nl.add_theme_font_size_override("font_size", 13)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		nl.custom_minimum_size = Vector2(120, 0)
+		nl.custom_minimum_size = Vector2(90 if schmal else 120, 0)
 		if dp.has(aid):
 			nl.add_theme_color_override("font_color", UI.ORG)
 		row.add_child(nl)
 		var kb := _knopf(row, taste_text(int((p["tasten"] as Dictionary).get(aid, 0))), func(): start_capture.call_deferred(aid, "taste"),
 				T.t("Taste zuweisen"))
-		kb.custom_minimum_size = Vector2(92, 0)
+		kb.custom_minimum_size = Vector2(bk, 0)
 		kb.clip_text = true
 		var pb := _knopf(row, pad_text((p["pad"] as Dictionary).get(aid, {})), func(): start_capture.call_deferred(aid, "pad"),
 				T.t("Controller-Knopf oder Achse zuweisen"))
-		pb.custom_minimum_size = Vector2(120, 0)
+		pb.custom_minimum_size = Vector2(bp, 0)
 		pb.clip_text = true
 		lab._paint_btn(kb, capture.get("akt", "") == aid and capture.get("art", "") == "taste")
 		lab._paint_btn(pb, capture.get("akt", "") == aid and capture.get("art", "") == "pad")
 		if capture.get("akt", "") == aid:
 			(kb if capture["art"] == "taste" else pb).text = "…"
 		if dp.has(aid):
-			var dl := UI.small(T.t("doppelt belegt mit: %s") % ", ".join((dp[aid] as Array).map(func(o): return akt_name(o))), UI.ORG)
+			var dl := UI.small(T.t("doppelt belegt mit: %s") % ", ".join((dp[aid] as Array).map(func(o): return name_von(o))), UI.ORG)
 			dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			body.add_child(dl)
-	body.add_child(UI.small(T.t("Im Ring wirken «Seitwärts links / rechts» als Kurve (Ring kippen). Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken.")))
+	var fl := UI.small(T.t(map_fuss))
+	fl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(fl)
 
 
 func _map_live() -> void:

@@ -13,6 +13,14 @@ extends SceneTree
 ##   6. Mit der Person: «Komm!» (kommt her, sitzt), «Bei Fuss» (links neben der Person), «Folgen»; Wechsel Hund → Person:
 ##      die Kamera wieder hinter der Person, die Person geht.
 ##   7. Lite / «einfach» (Grundformen statt Modell): Galopp und Sitz mit denselben Prüfungen der Pfoten.
+##   8. Belegung (erkunden_tasten.gd, 29.11.2026): Standard ohne Doppelbelegung; echte Tastendrücke: F2 = Bedienfeld,
+##      F3 = TV-Modus (die früheren H / T), H = Person ⇄ Hund, T kurz = Hund-Leiste, T halten = Trick-Rad; neu belegen legt
+##      ein eigenes Profil an (H frei, Y wirkt), gespeichert und neu geladen gleich; doppelt belegt wird angezeigt;
+##      «Standard wiederherstellen», Profil löschen; das Fenster «Belegung» geht auf und zu.
+##   9. Neue Beissziele (hund_beissziele.gd): Äste / Stöcke / Wanderstöcke liegen in der Welt; kurzer Stock = getragen (über
+##      dem Boden, an der Schnauze), Ast / Wanderstock = geschleift (kommt mit, ein Ende am Boden); getragener Rucksack: am
+##      Riemen, die Person lehnt sich und wird ein wenig gezogen; Ärmel nur, wenn die Person sitzt; Rucksack im Camp
+##      geschleift, das Camp merkt sich den neuen Platz.
 ## Ende: «Erkunden-Hund-Test OK» oder «SCRIPT ERROR: Erkunden-Hund-Test: …» (Exit-Code 0 / 1).
 
 const Tricks = preload("res://scripts/hund_tricks.gd")
@@ -68,6 +76,239 @@ func _beobachten(g, s: float) -> Dictionary:
 	_pf_min = minf(_pf_min, float(g.min_boden))
 	_pf_gl = maxf(_pf_gl, float(g.max_gleiten))
 	return seen
+
+
+func _taste(code: int, druck: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = druck
+	root.push_input(ev)
+
+
+func _tippen(code: int, halten := 0.05) -> void:
+	_taste(code, true)
+	await wait(halten)
+	_taste(code, false)
+	await wait(0.15)
+
+
+func _belegung(ex, p, H) -> void:
+	var TB = p.tasten
+	var Steu = load("res://scripts/roboter_steuerung.gd")
+	TB.control({"profil": "Standard"})
+	var i0: Dictionary = TB.info()
+	ok("Belegung: Profil Standard, H / T / F2 / F3", str(i0["profil"]) == "Standard" and int(i0["tasten"]["wechsel"]) == KEY_H
+			and int(i0["tasten"]["rad"]) == KEY_T and int(i0["tasten"]["panel"]) == KEY_F2 and int(i0["tasten"]["tv"]) == KEY_F3)
+	ok("Belegung: Standard ohne Doppelbelegung (%s)" % str(i0["doppelt"]), (i0["doppelt"] as Array).is_empty())
+	var pan0: bool = main.ui_root.visible
+	await _tippen(KEY_F2)
+	ok("F2 = Bedienfeld ein / aus (früher H)", main.ui_root.visible != pan0)
+	await _tippen(KEY_F2)
+	ok("F2 nochmals = wie vorher", main.ui_root.visible == pan0)
+	var tv0: bool = main.tv.on
+	await _tippen(KEY_F3)
+	ok("F3 = TV-Modus (früher T)", main.tv.on != tv0)
+	await _tippen(KEY_F3)
+	ok("F3 nochmals = TV-Modus wie vorher", main.tv.on == tv0)
+	var st0: bool = H.steuert
+	await _tippen(KEY_H)
+	await wait(0.4)
+	ok("H = Person ⇄ Hund (echte Taste)", H.steuert != st0)
+	var zu0 := bool(H._bar.get_meta("zu", false))
+	await _tippen(KEY_T)
+	ok("T kurz = Hund-Leiste ein / aus", bool(H._bar.get_meta("zu", false)) != zu0 and not H._rad.visible)
+	await _tippen(KEY_T)
+	_taste(KEY_T, true)
+	await wait(0.5)
+	ok("T halten = Trick-Rad offen", H._rad.visible)
+	_taste(KEY_T, false)
+	await wait(0.15)
+	ok("T loslassen = Rad zu", not H._rad.visible)
+	await _tippen(KEY_G)
+	await wait(0.1)
+	ok("G = Festbeissen (echte Taste, %s)" % TB.letzte, TB.letzte in ["p_beissen", "h_beissen"] and str(H.info()["beissen"]) != "")
+	H.loslassen()
+	await wait(0.5)
+	# neu belegen: Person ⇄ Hund auf Y
+	var st1: bool = H.steuert
+	TB.control({"belege": ["wechsel", "taste", KEY_Y]})
+	var i1: Dictionary = TB.info()
+	ok("neu belegen: eigenes Profil angelegt (%s)" % str(i1["profil"]), str(i1["profil"]) != "Standard" and int(i1["tasten"]["wechsel"]) == KEY_Y)
+	await _tippen(KEY_H)
+	await wait(0.3)
+	ok("H ist jetzt frei (kein Wechsel)", H.steuert == st1)
+	await _tippen(KEY_Y)
+	await wait(0.3)
+	ok("Y = Person ⇄ Hund", H.steuert != st1)
+	ok("gespeichert: user://erkunden_tasten.json", FileAccess.file_exists("user://erkunden_tasten.json"))
+	var s2 = Steu.new()
+	s2.akt_liste = TB.AKTIONEN
+	s2.datei = TB.DATEI
+	s2.std_cb = TB.standard
+	s2.laden()
+	ok("neu geladen: gleiches Profil, Y (%s)" % s2.aktiv, s2.aktiv == str(i1["profil"]) and int(s2.prof()["tasten"]["wechsel"]) == KEY_Y)
+	TB.control({"belege": ["panel", "taste", KEY_Y]})
+	var dp: Array = TB.info()["doppelt"]
+	ok("doppelt belegt wird angezeigt (%s)" % str(dp), "panel" in dp and "wechsel" in dp)
+	TB.control({"fenster": true})
+	await wait(0.2)
+	ok("Fenster «Belegung» offen", bool(TB.info()["fenster"]) and TB.steu._map != null and TB.steu._map.is_visible_in_tree())
+	TB.steu.start_capture("lampe", "taste")
+	await _tippen(KEY_K)
+	ok("«Taste drücken …»: K für die Stirnlampe", TB.taste_von("lampe") == KEY_K and TB.steu.capture.is_empty())
+	TB.steu.start_capture("lampe", "pad")
+	var jb := InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_Y
+	jb.pressed = true
+	root.push_input(jb)
+	await wait(0.15)
+	var pb: Dictionary = TB.prof()["pad"].get("lampe", {})
+	ok("«Knopf drücken …»: Controller Y für die Stirnlampe (%s)" % str(pb), str(pb.get("t", "")) == "knopf" and int(pb.get("i", -1)) == JOY_BUTTON_Y and TB.steu.capture.is_empty())
+	_taste(KEY_ESCAPE, true)
+	await wait(0.1)
+	_taste(KEY_ESCAPE, false)
+	await wait(0.1)
+	ok("Esc schliesst das Fenster (Erkunden bleibt an)", not bool(TB.info()["fenster"]) and ex.on and ex.person_on())
+	TB.control({"standard": true})
+	var i2: Dictionary = TB.info()
+	ok("Standard wiederherstellen: H, keine Doppelbelegung", int(i2["tasten"]["wechsel"]) == KEY_H and (i2["doppelt"] as Array).is_empty())
+	TB.control({"loeschen": true})
+	ok("Profil löschen: zurück auf Standard", str(TB.info()["profil"]) == "Standard")
+	if H.steuert:
+		_hund({"steuern": false})
+	await wait(0.3)
+
+
+func _hund_vor(H, g, p_ziel: Vector3, abst := 0.45) -> void:
+	"""den Hund so hinstellen, dass die Schnauze nah am Ziel ist (er schaut hin)"""
+	var w := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
+	var hp := p_ziel + w * abst
+	g.setzen(Vector3(hp.x, 0, hp.z), atan2(w.x, w.z))
+	await wait(0.4)
+
+
+func _beissziele(ex, p, H) -> void:
+	_hund({"steuern": true})
+	await wait(0.6)
+	var g = H.gang
+	var zs: Array = H.ziele()
+	ok("Beissziele in der Welt: %d Äste / Stöcke / Wanderstöcke" % zs.size(), zs.size() >= 7)
+	var arten := {}
+	for z in zs:
+		arten[str(z.get_meta("beiss_was", ""))] = z
+	ok("dabei Stock, Ast und Wanderstock (%s)" % str(arten.keys()), arten.has("Stock") and arten.has("Ast") and arten.has("Wanderstock"))
+	for was in ["Stock", "Ast", "Wanderstock"]:
+		if not arten.has(was):
+			continue
+		var nd: Node3D = arten[was]
+		var pp: Vector3 = p.figur.pos()                      # (nahe zur Person legen: die Welt ist dort frei)
+		var q: Vector3 = pp + Vector3(2.5, 0, 2.5)
+		nd.global_position = Vector3(q.x, main.ground_y(q.x, q.z), q.z)
+		nd.rotation = Vector3(0, 0.3, 0)
+		var gp: Vector3 = nd.global_transform * (nd.get_meta("beiss_griff") as Vector3)
+		await _hund_vor(H, g, gp)
+		_hund({"beissen": true})
+		await wait(2.6)
+		var ib: Dictionary = H.info()
+		var art := "tragen" if was == "Stock" else "ziehen"
+		ok("%s: gepackt (%s / %s)" % [was, ib["beissen"], ib["beissen_art"]], str(ib["beissen"]) == "fest" and str(ib["beissen_art"]) == art)
+		var p0 := nd.global_position
+		H.test_lauf(Vector2(0.6, 0.0), 2.5, false)
+		await wait(2.8)
+		var gp2: Vector3 = nd.global_transform * (nd.get_meta("beiss_griff") as Vector3)
+		var weg := Vector2(nd.global_position.x - p0.x, nd.global_position.z - p0.z).length()
+		ok("%s: kommt mit (%.2f m), Griff an der Schnauze (%.2f m)" % [was, weg, gp2.distance_to(g.schnauze())], weg > 0.6 and gp2.distance_to(g.schnauze()) < 0.12)
+		if art == "tragen":
+			ok("Stock: getragen, über dem Boden (%.2f m)" % (gp2.y - main.ground_y(gp2.x, gp2.z)), gp2.y - main.ground_y(gp2.x, gp2.z) > 0.15)
+		else:
+			var l := float(nd.get_meta("beiss_laenge"))
+			var e2: Vector3 = nd.global_transform * Vector3(l * 0.5, 0, 0)
+			ok("%s: geschleift, das andere Ende am Boden (%.2f m)" % [was, e2.y - main.ground_y(e2.x, e2.z)], absf(e2.y - main.ground_y(e2.x, e2.z)) < 0.08)
+		_hund({"beissen": true})
+		await wait(0.4)
+		ok("%s: losgelassen, liegt am Boden" % was, str(H.info()["beissen"]) == "" and absf(nd.global_position.y - main.ground_y(nd.global_position.x, nd.global_position.z)) < 0.02)
+	# ---- der getragene Rucksack ----
+	_ctl({"action": "explore", "figur": {"rucksack": true}})
+	await wait(0.8)
+	await wait(0.3)
+	ok("Rucksack getragen: der Riemen hängt", bool(H.info()["riemen"]))
+	var pa: Node3D = p.actor
+	var hinten: Vector3 = pa.global_transform.basis * Vector3(0, 0, 1)
+	var pp2: Vector3 = p.figur.pos()
+	var hp: Vector3 = pp2 + Vector3(hinten.x, 0, hinten.z).normalized() * 0.5
+	g.setzen(hp, atan2(-(pp2.x - hp.x), -(pp2.z - hp.z)))
+	await wait(0.4)
+	_hund({"beissen": true})
+	await wait(1.0)
+	var lehnt := 0.0
+	for i in range(12):
+		await wait(0.2)
+		lehnt = maxf(lehnt, absf(pa.rotation.x) + absf(pa.rotation.z))
+	var ir: Dictionary = H.info()
+	ok("Rucksack-Riemen: gepackt (%s / %s), hängt dran (%s)" % [ir["beissen"], ir["beissen_art"], g.trick], str(ir["beissen"]) == "fest" and str(ir["beissen_art"]) == "rucksack" and g.trick == "beissen_hoch")
+	var zug: float = H._zug.length()
+	ok("Rucksack: die Person lehnt sich (%.3f) und wird gezogen (%.2f m)" % [lehnt, zug], lehnt > 0.02 and zug > 0.03 and zug <= 0.51)
+	ok("der Riemen geht zur Schnauze (%.2f m)" % H.riemen_ende().distance_to(g.schnauze()), H.riemen_ende().distance_to(g.schnauze()) < 0.05)
+	_hund({"beissen": true})
+	await wait(0.4)
+	ok("losgelassen: die Person steht wieder gerade", absf(pa.rotation.x) < 0.001 and absf(pa.rotation.z) < 0.001)
+	_ctl({"action": "explore", "figur": {"rucksack": false}})
+	await wait(0.6)
+	pa = p.actor                                          # (die Figur ist neu gebaut)
+	# ---- der Ärmel: nur sitzend / geduckt ----
+	var pp3: Vector3 = p.figur.pos()
+	var rechts: Vector3 = pa.global_transform.basis * Vector3(1, 0, 0)
+	var hp3: Vector3 = pp3 + Vector3(rechts.x, 0, rechts.z).normalized() * 0.45
+	g.setzen(hp3, atan2(-(pp3.x - hp3.x), -(pp3.z - hp3.z)))
+	await wait(0.4)
+	var z0: Dictionary = H.greifbar()
+	ok("Person steht: kein Ärmel (%s)" % str(z0.get("was", "")), str(z0.get("art", "")) != "aermel")
+	_ctl({"action": "explore", "haltung": "geduckt"})
+	await wait(1.2)
+	g.setzen(hp3, atan2(-(pp3.x - hp3.x), -(pp3.z - hp3.z)))
+	await wait(0.3)
+	var ap: Vector3 = load("res://scripts/hund_beissziele.gd").aermel_punkt(pa, g.schnauze())
+	var w3 := Vector3(ap.x - pp3.x, 0, ap.z - pp3.z).normalized()
+	var hp4: Vector3 = ap + w3 * 0.42
+	g.setzen(Vector3(hp4.x, 0, hp4.z), atan2(w3.x, w3.z))
+	await wait(0.4)
+	_hund({"beissen": true})
+	await wait(2.6)
+	var ia: Dictionary = H.info()
+	ok("Person geduckt: Ärmel gepackt (%s / %s)" % [ia["beissen"], ia["beissen_art"]], str(ia["beissen"]) == "fest" and str(ia["beissen_art"]) == "aermel")
+	_hund({"beissen": true})
+	await wait(0.3)
+	_ctl({"action": "explore", "haltung": "stehen"})
+	await wait(1.0)
+	# ---- der Rucksack am Boden (Camp) ----
+	var c = p.camp
+	var pp5: Vector3 = p.figur.pos() + Vector3(-2.0, 0, 1.5)
+	var gesetzt: bool = c.setzen("rucksack", pp5, 0.0)
+	await wait(0.3)
+	var rn: Node3D = null
+	for e in c.stehen:
+		if str(e["id"]) == "rucksack":
+			rn = e["node"]
+	ok("Camp: Rucksack steht (%s), ist ein Beissziel" % gesetzt, rn != null and rn.is_in_group("hund_greifbar"))
+	if rn != null:
+		var gp5: Vector3 = rn.global_transform * (rn.get_meta("beiss_griff") as Vector3)
+		await _hund_vor(H, g, gp5, 0.5)
+		_hund({"beissen": true})
+		await wait(2.6)
+		ok("Rucksack am Boden: gepackt (%s)" % H.info()["beissen_art"], str(H.info()["beissen_art"]) == "rucksack_boden" and str(H.info()["beissen"]) == "fest")
+		var r0 := rn.global_position
+		H.test_lauf(Vector2(0.6, 0.0), 2.5, false)
+		await wait(2.8)
+		var rw := Vector2(rn.global_position.x - r0.x, rn.global_position.z - r0.z).length()
+		ok("Rucksack geschleift (%.2f m)" % rw, rw > 0.6)
+		_hund({"beissen": true})
+		await wait(0.4)
+		var e5 := {}
+		for e in c.stehen:
+			if str(e["id"]) == "rucksack":
+				e5 = e
+		ok("das Camp merkt sich den neuen Platz", not e5.is_empty() and Vector2(float(e5["x"]) - rn.global_position.x, float(e5["z"]) - rn.global_position.z).length() < 0.05)
 
 
 func _run() -> void:
@@ -222,6 +463,11 @@ func _run() -> void:
 	await wait(1.0)
 	ok("Grundformen: Galopp, Sitz, Pfoten nicht im Boden (%.3f), rutschen nicht (%.3f)" % [_pf_min, _pf_gl],
 			s4.has("galopp") and g.trick == "sitz" and _pf_min > -0.03 and _pf_gl < 0.02)
+	_hund({"steuern": false})
+	p.begleiter.hund_weg()
+	p.begleiter._mh._nur_einfach = false
+	await _belegung(ex, p, H)
+	await _beissziele(ex, p, H)
 	_hund({"steuern": false})
 	ex.set_on(false)
 	await wait(0.4)

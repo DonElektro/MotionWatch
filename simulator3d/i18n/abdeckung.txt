@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8934 (Stellen: 12444)
-Übersetzt: en 8934, fr 8934, it 8934, rm 8934
+Texte gesamt: 8969 (Stellen: 12497)
+Übersetzt: en 8929, fr 8929, it 8929, rm 8929
 Unsicher markiert: 527
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
-Nicht mehr im Code (noch in texte.json): 427
+Nicht mehr im Code (noch in texte.json): 432
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33255, schlüssel 25931, keine Wörter 16588, index 12048, technisch 4242, doc 2992, einheit 381, log 218, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33514, schlüssel 26071, keine Wörter 16651, index 12074, technisch 4263, doc 3024, einheit 382, log 218, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -51,8 +51,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   werkstatt.gd              77     1
   diagnose.gd               76    10
   kids.gd                   74     1
+  explore.gd                72     4
   pruefstand.gd             72     8
-  explore.gd                70     4
   feedback.gd               69    18
   geschichten.gd            68     0
   abenteuer_zweit.gd        66     0
@@ -86,6 +86,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   testkanal.gd              43     0
   protokoll.gd              42    16
   update.gd                 42     4
+  erkunden_tasten.gd        42     0
   sicherung.gd              42     1
   pir.gd                    41     0
   statisten.gd              41     7
@@ -110,6 +111,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gameziele.gd              34     0
   devtool_notizen.gd        34     1
   gametools.gd              33     2
+  erkunden_hund.gd          32     2
   tour.gd                   31     1
   bergtal_wegweiser.gd      30     0
   b3d.gd                    29     5
@@ -119,7 +121,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   news.gd                   29     1
   padmap.gd                 28    19
   power.gd                  28    10
-  erkunden_hund.gd          27     2
   main_status.gd            27    12
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
@@ -175,10 +176,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   life.gd                   13     0
   fahrzeuge.gd              13     1
   roboter_klassisch_bewegung.gd    13     0
+  tasten.gd                 13     0
   explore_person.gd         13     0
   gamekihilfe.gd            13     4
   gameturm.gd               13     0
-  tasten.gd                 13     0
   devtool_kontakt.gd        12     0
   maggie_modell.gd          12     3
   geschichten_faden.gd      12     0
@@ -232,6 +233,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gelaende.gd                3     0
   wind_fx.gd                 3     0
   bergtal_ei.gd              3     0
+  hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
   padtest.gd                 3     1
   roboter_start.gd           3     0
@@ -895,8 +897,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal_horror.gd:50  'offen'
   bergtal_horror.gd:69  'offen'
   bergtal_horror.gd:1275  'Fertig'
-  erkunden_hund.gd:816  'offen'
-  erkunden_hund.gd:842  'offen'
+  erkunden_hund.gd:1056  'offen'
+  erkunden_hund.gd:1088  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
   abenteuer_raetsel.gd:889  'Gegenstände: '
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
@@ -1105,10 +1107,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_sachen.gd:640  'Zu'
   erkunden_figur.gd:18  'Ohne'
-  explore.gd:947  ' (automatisch von oben)'
-  explore.gd:954  ' (automatisch von oben)'
-  explore.gd:954  ' · schnell'
-  explore.gd:1042  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
+  explore.gd:938  ' (automatisch von oben)'
+  explore.gd:945  ' (automatisch von oben)'
+  explore.gd:945  ' · schnell'
+  explore.gd:1034  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
   roboter_labor.gd:1461  'nie'
