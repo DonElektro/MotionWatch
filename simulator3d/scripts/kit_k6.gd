@@ -187,7 +187,7 @@ func _risse_bauen() -> void:
 	only), the sign above it (IR only), a cobweb in the narrow one"""
 	var dunkel := Color(0.04, 0.04, 0.05)
 	for r in [[491.4, 1.3, 0.4], [488.1, 1.2, 0.16]]:
-		var g: Vector3 = _g(-855.85, float(r[0]))
+		var g: Vector3 = _g(-856.0, float(r[0]))         # (in the face of the west wall of the chamber)
 		var mi := _box(Vector3(g.x, 745.0 + float(r[1]) * 0.5, g.z), Vector3(0.12, float(r[1]), float(r[2])), dunkel)
 		mi.material_override = par.m.mat(dunkel)
 	var kalt := MeshInstance3D.new()                       # the cold air out of the passage: black in the thermal picture
@@ -200,7 +200,7 @@ func _risse_bauen() -> void:
 	kalt.position = Vector3(-855.0, 745.7, 489.7)
 	kalt.visible = false
 	_nur_waerme.append(kalt)
-	var zn: Node3D = par.node(par.holder, Vector3(-855.8, 745.0 + 1.75, 489.7), 0.0)   # the sign of Kapitel 2, IR only
+	var zn: Node3D = par.node(par.holder, Vector3(-855.96, 745.0 + 1.75, 489.7), 0.0)   # the sign of Kapitel 2, IR only
 	var ir_col: Material = par.glow_mat(Color(0.95, 0.95, 1.0), 1.4)
 	for dz in [-0.08, 0.08]:
 		par.light_part(zn, par.boxm(0.02, 0.32, 0.025), Vector3(0, 0, dz), ir_col)
@@ -652,9 +652,20 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	return ein
 
 
+var _gipfel_namen: Array = []
+
+
 func _process(dt: float) -> void:
 	if not kit.running or main.env == null:
 		return
+	if _gipfel_namen.is_empty() and par.bt != null:            # the peak names of the Bergtal view points show through the
+		for l in par.bt.tal.find_children("*", "Label3D", true, false):   # rock of the chamber: never in Kapitel 6
+			if (l as Label3D).no_depth_test:
+				_gipfel_namen.append(l)
+		_gipfel_namen.append(null)
+	for l in _gipfel_namen:
+		if l != null and is_instance_valid(l) and (l as Label3D).visible:
+			(l as Label3D).visible = false
 	if kit.phase == "spiel" and kit.szene_i >= 0:
 		_zeit_tick(dt)
 	_zeichen_k = clampf(_zeichen_k + _zeichen_v * dt, 0.0, 1.0)
