@@ -15,8 +15,16 @@ extends RefCounted
 
 const UI = preload("res://scripts/ui_style.gd")
 const T = preload("res://scripts/i18n.gd")
-const BEWEGUNG = preload("res://scripts/roboter_bewegung.gd")
-const ANZEIGE = preload("res://scripts/roboter_anzeige.gd")
+# roboter_bewegung.gd / roboter_anzeige.gd erst beim Gebrauch (nur das Labor): die Belegung von «Frei erkunden» und den Kapiteln
+# (erkunden_tasten.gd) braucht nur diese Datei und roboter_stick.gd - die Web-Ausgabe «Grossvater» lässt das Labor weg
+static func _bew():
+	return load("res://scripts/roboter_bewegung.gd")
+
+
+static func _anz():
+	return load("res://scripts/roboter_anzeige.gd")
+
+
 const STICK = preload("res://scripts/roboter_stick.gd")        # virtueller Stick (Leiste und Seite «Bewegen»)
 const SPEICHER := "user://roboter_steuerung.json"
 const STANDARD := "Standard"
@@ -571,7 +579,7 @@ func aktion(akt: String) -> void:
 
 func gang_wechseln(dirn: int) -> void:
 	var bew = lab.bew
-	var ids: Array = BEWEGUNG.GAENGE.map(func(x): return x[0])
+	var ids: Array = _bew().GAENGE.map(func(x): return x[0])
 	var i := ids.find(bew.gang)
 	var g: String = ids[posmod(i + dirn, ids.size())]
 	set_gang(g)
@@ -582,7 +590,7 @@ func set_gang(g: String) -> void:
 	bew.gang = g
 	if bew.mode == "gang":
 		bew.start_gang(g)
-	_melde(T.t("Gangart: %s") % T.t(str(BEWEGUNG.GAENGE.filter(func(x): return x[0] == g)[0][1])))
+	_melde(T.t("Gangart: %s") % T.t(str(_bew().GAENGE.filter(func(x): return x[0] == g)[0][1])))
 	lab._paint_gang()
 	refresh()
 
@@ -693,8 +701,8 @@ func _k_capture() -> void:
 		hd.y = 0.0
 	_k_fw = hd.normalized() if hd.length() > 0.01 else Vector3.RIGHT
 	_k_left = Vector3(_k_fw.z, 0.0, -_k_fw.x)
-	_k_hull = ANZEIGE.hull(pts)
-	var m0 := ANZEIGE.signed_margin(Vector2(_k_com0.x, _k_com0.z), _k_hull)
+	_k_hull = _anz().hull(pts)
+	var m0 := _anz().signed_margin(Vector2(_k_com0.x, _k_com0.z), _k_hull)
 	_k_reserve = clampf(m0 * 0.6, 0.0, 0.03)
 	k_phase = "aktiv"
 
@@ -733,7 +741,7 @@ func k_ziele(off: Vector3, rot: Vector2) -> Dictionary:
 					return {}
 				d[ids[j]] = a[j]
 	var c := tf * _k_com0
-	if ANZEIGE.signed_margin(Vector2(c.x, c.z), _k_hull) < _k_reserve:
+	if _anz().signed_margin(Vector2(c.x, c.z), _k_hull) < _k_reserve:
 		return {}
 	return d
 
@@ -870,9 +878,9 @@ func build(area: Control) -> void:
 	var ga := _gruppe(fl, T.t("Gangart"))
 	var ob := OptionButton.new()
 	ob.focus_mode = Control.FOCUS_NONE
-	for g in BEWEGUNG.GAENGE:
+	for g in _bew().GAENGE:
 		ob.add_item(T.t(g[1]))
-	ob.item_selected.connect(func(i: int): set_gang(BEWEGUNG.GAENGE[i][0]))
+	ob.item_selected.connect(func(i: int): set_gang(_bew().GAENGE[i][0]))
 	ob.tooltip_text = T.t("Gangart wechseln (N, Schultertasten LB / RB)")
 	ga.add_child(ob)
 	_ui["gang"] = ob
@@ -988,7 +996,7 @@ func symbole(modus: String, k: int) -> void:
 	var S = lab.SYMBOLE
 	ob.add_theme_constant_override("icon_max_width", 18)
 	for i in ob.item_count:
-		var tex: Texture2D = S.textur(BEWEGUNG.GAENGE[i][0], 18 * k, "#" + UI.TXT.to_html(false))
+		var tex: Texture2D = S.textur(_bew().GAENGE[i][0], 18 * k, "#" + UI.TXT.to_html(false))
 		ob.set_item_icon(i, tex if modus != "text" else null)
 		if ob.get_popup().has_method("set_item_icon_max_width"):
 			ob.get_popup().set_item_icon_max_width(i, 18)
@@ -1085,7 +1093,7 @@ func refresh() -> void:
 	if chip != null:
 		lab._paint_btn(chip, leiste)
 	var ob: OptionButton = _ui["gang"]
-	var gi: int = BEWEGUNG.GAENGE.map(func(x): return x[0]).find(bew.gang)
+	var gi: int = _bew().GAENGE.map(func(x): return x[0]).find(bew.gang)
 	if ob.selected != gi:
 		ob.select(gi)
 	(_ui["s_tempo"]["sl"] as HSlider).set_value_no_signal(bew.tempo)
