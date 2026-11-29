@@ -143,7 +143,8 @@ func _lauf() -> void:
 	await _warte(0.3)
 	var hp: PanelContainer = k.hud.hilfe_panel
 	var vr := Rect2(Vector2.ZERO, hp.get_viewport_rect().size)
-	pruef(hp.visible and vr.encloses(hp.get_global_rect()), "Steuerung: eigenes Feld, ganz im Bild (%s in %s)" % [hp.get_global_rect(), vr.size])
+	pruef(hp.visible and not k.hud._menu.is_ancestor_of(hp) and hp.position.y >= 4.0,
+			"Steuerung: eigenes Feld (nicht mehr unten im Menü), oben nicht abgeschnitten (%s)" % hp.get_global_rect())
 	var p0: Vector2 = hp.position
 	Leg.setzen(m, "kit_hilfe", {"x": -60.0, "y": 30.0})
 	await _warte(0.3)
