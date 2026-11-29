@@ -45,19 +45,20 @@ MODE_INFO["hike"] = ("On the way: no alarms, no deterrence. Start a tour: time-l
                      "records on its card, the track and your marks.")
 MODE_SETS["hike"] = {"detection_on": False, "record": False, "timelapse_on": False, "patrol": False, "track_person": False,
                      "track_motion": False, "eco_on": False, "notify_prealarm": False}
-for _uc in ("camping", "wild", "holiday", "home"):
-    if _uc in USE_MODES and "hike" not in USE_MODES[_uc]:
-        USE_MODES[_uc] = tuple(USE_MODES[_uc]) + ("hike",)
+for _wd_uc in ("camping", "wild", "holiday", "home"):
+    if _wd_uc in USE_MODES and "hike" not in USE_MODES[_wd_uc]:
+        USE_MODES[_wd_uc] = tuple(USE_MODES[_wd_uc]) + ("hike",)
 PERM_POST["arm"].add("/api/wandern")                          # who may switch the mode may run a tour
 PERM_GET["arm"] = tuple(PERM_GET["arm"]) + ("/wandern", "/api/wandern")
 PERM_GET["rec"] = tuple(PERM_GET["rec"]) + ("/wandern/datei/",)
 DE.update({"Hiking / tour": "Wandern / Tour", "Tour mark": "Tour-Marke",
            "On the way: no alarms, no deterrence. Start a tour: time-lapse and clips of the chosen cameras, the GoPro records on its card, the track and your marks.":
            "Unterwegs: keine Alarme, keine Abschreckung. Tour starten: Zeitraffer und Clips der gewählten Kameras, die GoPro nimmt auf ihrer Karte auf, dazu die Spur und deine Marken."})
-for _L, _h, _m, _i in (("fr", "Randonnée / tour", "Repère de tour", "En route : pas d'alarmes, pas de dissuasion. Démarrer un tour : accéléré et clips des caméras choisies, la GoPro enregistre sur sa carte, avec la trace et tes repères."),
+for _wdL, _wdh, _wdm, _wdi in (("fr", "Randonnée / tour", "Repère de tour", "En route : pas d'alarmes, pas de dissuasion. Démarrer un tour : accéléré et clips des caméras choisies, la GoPro enregistre sur sa carte, avec la trace et tes repères."),
                        ("it", "Escursione / tour", "Segno del tour", "In cammino: niente allarmi, niente dissuasione. Avvia un tour: timelapse e clip delle telecamere scelte, la GoPro registra sulla sua scheda, con la traccia e i tuoi segni."),
                        ("rm", "Viandar / tura", "Marca da la tura", "Sin via: nagins alarms, nagina deterrenza. Cumenzar ina tura: accelerà e clips da las cameras tschernidas, la GoPro registrescha sin sia carta, cun il fastizi e tias marcas.")):
-    TRX[_L].setdefault("Hiking / tour", _h); TRX[_L].setdefault("Tour mark", _m); TRX[_L].setdefault(MODE_INFO["hike"], _i)
+    TRX[_wdL].setdefault("Hiking / tour", _wdh); TRX[_wdL].setdefault("Tour mark", _wdm); TRX[_wdL].setdefault(MODE_INFO["hike"], _wdi)
+del _wdL, _wdh, _wdm, _wdi                                   # never shadow a global (588 has a function «_h»)
 
 
 def wandern_on():
@@ -1656,4 +1657,4 @@ def wandern_selftest():
 
 SELFTEST_EXTRA.append(("Hiking / tour (639zzzzzzw)", wandern_selftest))
 '''
-zd_exec(WANDERN_PY and "\n" * 334 + WANDERN_PY, "639zzzzzzw_wandern_aufnahme.py")   # line 1 of WANDERN_PY = line 335: the line numbers are those of this file
+zd_exec(WANDERN_PY and "\n" * 335 + WANDERN_PY, "639zzzzzzw_wandern_aufnahme.py")   # line 1 of WANDERN_PY = line 336: the line numbers are those of this file
