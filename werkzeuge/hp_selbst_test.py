@@ -13,7 +13,7 @@ Geprüft:
   D) falsche Adresse (Anhang-URL zeigt anderswohin) / falsche Signatur / unsignierter Eintrag -> nie benutzt, nie angefragt
   E) fehlende Schreibrechte (Ordner ist eine Datei; ohne root auch chmod 0500) -> nichts geschrieben, klare Meldung, kein Absturz
   F) Pi-Weg dazwischen: gleiche Bytes = keine Änderung; ältere Bytes in Sim/ -> die neuste signierte Version wieder hergestellt,
-     höchstens einmal in 24 h
+     höchstens einmal in 24 h; Löschen ab Werk aus, mit dem Schalter nur eigene ältere MoveEye-Dateien
   G) Host-Sperren: nur der Faden «hp-selbst» darf im Homepage-Ordner schreiben und zu GitHub
   H) Seite + API: nur der Admin, «Jetzt prüfen» höchstens einmal pro Minute, Texte in 5 Sprachen, JS der Seite (node --check)
 
@@ -259,7 +259,8 @@ def lauf(datei, tmp):
     gh.tamper.clear()
     st = ns["hs_run"]()
     ok(st["notes"]["mw"][0] == "updated" and os.path.isfile(os.path.join(pk, "webcam_bewegung_9_2_0.py"))
-       and not os.path.exists(os.path.join(pk, "webcam_bewegung_9_1_0.py")), "danach richtig: 9.2.0, die eigene 9.1.0 weg")
+       and os.path.isfile(os.path.join(pk, "webcam_bewegung_9_1_0.py")) and os.path.isfile(os.path.join(pk, "moveeye_daten_9_1_0.zip")),
+       "danach richtig: 9.2.0; Schalter «löschen» ab Werk aus: die eigene 9.1.0 bleibt")
 
     print("C) alte Nummer", flush=True)
     sim_alt = json.loads(json.dumps(sim))
@@ -345,6 +346,19 @@ def lauf(datei, tmp):
     st = ns["hs_run"](now=time.time() + 25 * 3600)
     ok(st["notes"]["web"][0].startswith("restored") and open(p, "rb").read() == data, "nach 24 h wieder")
 
+    ok(ns["CFG"].get("hs_old_del") is False and ns["DEFAULTS"].get("hs_old_del") is False, "Schalter «löschen»: ab Werk aus")
+    fremd = os.path.join(pk, "webcam_bewegung_1_0_0.py")       # nicht von hier geschrieben (z. B. von Hand): bleibt immer
+    with open(fremd, "w") as f:
+        f.write("fremd")
+    mw6 = w.programm("9.6.0", osm)
+    w.liste([mw6], sim)
+    ns["CFG"]["hs_old_del"] = True
+    st = ns["hs_run"]()
+    ns["CFG"]["hs_old_del"] = False
+    left = sorted(x for x in os.listdir(pk) if x.startswith(("webcam_bewegung", "moveeye_daten")))
+    ok(st["notes"]["mw"][0] == "updated" and left == ["moveeye_daten_9_6_0.zip", "webcam_bewegung_1_0_0.py", "webcam_bewegung_9_6_0.py"],
+       f"Schalter an: nur eigene ältere MoveEye-Dateien gelöscht, fremde bleiben ({left})")
+
     print("G) Host-Sperren", flush=True)
     ns["HOST"]["roots"] = (os.path.realpath(home),)
     res = {}
@@ -379,6 +393,11 @@ def lauf(datei, tmp):
     r2 = c.post("/api/hp_selbst", json={"action": "check", "lang": "fr"}, headers=H)
     ok(r1.status_code == 200 and r2.status_code == 400 and "minute" in (r2.get_json() or {}).get("error", "").lower()
        and ns["HS"]["wake"].is_set(), f"«Jetzt prüfen»: weckt den Faden, dann eine Minute warten ({r2.get_json().get('error')})")
+    r3 = c.post("/api/hp_selbst", json={"action": "old_del", "on": True}, headers=H)
+    r4 = c.post("/api/hp_selbst", json={"action": "old_del", "on": True}, headers=HA)
+    ok(r3.status_code == 200 and r3.get_json()["old_del"] is True and r4.status_code == 403, "Schalter über die API: nur der Admin")
+    c.post("/api/hp_selbst", json={"action": "old_del", "on": False}, headers=H)
+    ok(ns["CFG"]["hs_old_del"] is False, "Schalter wieder aus")
     pg = c.get("/hp-selbst", headers=H)
     html = pg.get_data(as_text=True)
     ok(pg.status_code == 200 and "Hält die Homepage selbst aktuell" in html and "hsRow" in html, "Seite /hp-selbst")

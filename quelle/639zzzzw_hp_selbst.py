@@ -25,8 +25,9 @@
 #   * Schreibrechte: vor jeder Arbeit eine Probe in jedem Ordner (Datei mit O_EXCL anlegen, umbenennen, löschen) – die
 #     Ordner, die die Upload-Schnittstelle angelegt hat, können einem anderen Benutzer gehören. Fehlt ein Recht: nichts wird
 #     geschrieben, klare Meldung auf der Seite (welcher Ordner, welcher Fehler) und eine Zeile im Protokoll, kein Absturz.
-#   * Platz: nie mehr als 500 MB im Homepage-Ordner (die Grenze des Webspace, HP_MAX_TOTAL) und mindestens 150 MB frei.
-#     Gelöscht wird nur eine eigene ältere MoveEye-Datei in Pakete/ (die hier selbst geschrieben wurde, wie 639zzzh).
+#   * Platz: nie mehr als 500 MB im Homepage-Ordner (die Grenze des Webspace, HP_MAX_TOTAL) und mindestens 150 MB frei; voll =
+#     nur melden, nichts schreiben. Gelöscht wird ab Werk NICHTS; eigene ältere MoveEye-Dateien in Pakete/ nur mit dem Schalter
+#     «Eigene ältere MoveEye-Dateien in Pakete/ löschen» (hs_old_del, ab Werk aus, Entscheid des Besitzers offen).
 #   * Host-Sperren (639zzzzw) bleiben: nur der Faden «hp-selbst» darf zu GitHub (HOST_DL_THREADS) und nur er darf im
 #     Homepage-Ordner schreiben (_host_path_ok umhüllt, Faden + Ordner); kein Schlüssel, kein Passwort, nichts gesendet.
 #   * Seite /hp-selbst (Mehr → «🔄 Homepage (Host)», nur Administrator): zuletzt geprüft / zuletzt aktualisiert / Fehler,
@@ -37,6 +38,14 @@
 # Test: werkzeuge/hp_selbst_test.py (lokale Server: gute Signatur, falsche SHA, alte Nummer, falsche Adresse, fehlende
 #   Schreibrechte, Pi-Weg dazwischen, Host-Sperren).
 # ----------------------------------------------------------------------------
+# Besitzer 29.11.2026 (bis zu seinem Entscheid): in Pakete/ wird nichts gelöscht - eine eigene ältere MoveEye-Datei nur mit dem
+# Schalter «hs_old_del» (ab Werk AUS, nur Administrator; Seite /hp-selbst). Ausserhalb des Literals: gilt auch ohne ZIP.
+_HS_CFG = {"hs_old_del": False}
+for _k, _v in _HS_CFG.items():
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
+USER_SETTINGS_DENY.update(_HS_CFG)
+APPKEY_DENY_KEYS.update(_HS_CFG)
+LOCK_DENY_KEYS.update(_HS_CFG)
 APPKEY_DENY_PATHS.update({"/api/hp_selbst", "/hp-selbst"})
 LOCK_DENY_PATHS.add("/api/hp_selbst")
 
@@ -466,9 +475,13 @@ def _hs_put_mw(root, c, rec):
         _hs_rm(tmp)
         if tmpz:
             _hs_rm(tmpz)
-    for rel in (rec.get("files") or {}):                     # only an own older MoveEye file in Pakete/ (written here)
-        if rel not in files and re.match(r"^Pakete/(webcam_bewegung|moveeye_daten)_\d{1,3}_\d{1,3}_\d{1,3}\.(py|zip)$", rel):
+    own = [r for r in list(rec.get("own") or []) + list(rec.get("files") or {}) if r not in files
+           and re.match(r"^Pakete/(webcam_bewegung|moveeye_daten)_\d{1,3}_\d{1,3}_\d{1,3}\.(py|zip)$", r)]
+    rec["own_next"] = sorted(set(own))
+    if CFG.get("hs_old_del"):                                # switch (off by default): only own older MoveEye files written here
+        for rel in rec["own_next"]:
             _hs_rm(os.path.join(root, rel))
+        rec["own_next"] = []
     return files
 
 
@@ -537,6 +550,8 @@ def _hs_slot(root, slot, c, st, now):
     else:
         files = _hs_put_file(root, "Pakete", c)
     new = {"ver": c["ver"], "sha256": c["sha256"], "files": files, "t": int(now)}
+    if slot == "mw":
+        new["own"] = rec.pop("own_next", [])                 # own older MoveEye files still in Pakete/ (kept unless the switch)
     if same:
         new["repair_t"] = int(now)
     slots[slot] = new
@@ -676,12 +691,18 @@ def hs_status():
             "dir_name": os.path.basename(raw.rstrip("/")) if raw else "", "busy": HS["busy"],
             "prog": {k: HS["prog"].get(k) for k in ("slot", "got", "total")} if HS["prog"] else None,
             "t_check": st.get("t_check") or 0, "t_update": st.get("t_update") or 0, "err": st.get("err"),
-            "probs": st.get("probs") or [], "rows": rows, "next": int(HS["next"]) if HS["run"] else 0}
+            "probs": st.get("probs") or [], "rows": rows, "next": int(HS["next"]) if HS["run"] else 0,
+            "old_del": bool(CFG.get("hs_old_del")), "old_n": len(((st.get("slots") or {}).get("mw") or {}).get("own") or [])}
 
 
 def hs_action(d, now=None):
     """POST /api/hp_selbst -> (ok, english error)"""
     now = now or time.time()
+    if str(d.get("action") or "") == "old_del":
+        CFG["hs_old_del"] = bool(d.get("on"))
+        save_settings()
+        log_event("sys", "Homepage (host): delete own older MoveEye files " + ("on" if CFG["hs_old_del"] else "off"))
+        return True, ""
     if str(d.get("action") or "") != "check":
         return False, "unknown action"
     if not hs_on():
@@ -812,6 +833,15 @@ HS_TEXTS = {
         "une entrée plus récente a une signature ou une adresse fausse – pas utilisée",
         "una voce più recente ha una firma o un indirizzo errati – non usata",
         "ina endataziun pli nova ha ina signatura u ina adressa fallida – betg duvrada"),
+    "Delete my own older MoveEye files in Pakete/": ("Eigene ältere MoveEye-Dateien in Pakete/ löschen",
+                                                     "Supprimer mes propres anciens fichiers MoveEye dans Pakete/",
+                                                     "Cancellare i miei vecchi file MoveEye in Pakete/",
+                                                     "Stizzar mias atgnas datotecas MoveEye pli veglias en Pakete/"),
+    "Off: nothing is deleted in Pakete/. On: only older MoveEye files that MoveEye wrote there itself, at the next update.": (
+        "Aus: In Pakete/ wird nichts gelöscht. An: nur ältere MoveEye-Dateien, die MoveEye dort selbst geschrieben hat, beim nächsten Update.",
+        "Désactivé : rien n’est supprimé dans Pakete/. Activé : seulement les anciens fichiers MoveEye que MoveEye y a écrits lui-même, à la prochaine mise à jour.",
+        "Spento: in Pakete/ non si cancella nulla. Acceso: solo i vecchi file MoveEye che MoveEye vi ha scritto da sé, al prossimo aggiornamento.",
+        "Deactivà: en Pakete/ na vegn nagut stizzà. Activà: mo datotecas MoveEye pli veglias che MoveEye ha scrit sez là, tar la proxima actualisaziun."),
     "not in the list yet": ("noch nicht in der Liste", "pas encore dans la liste", "non ancora nella lista", "anc betg en la glista"),
     "not enough free space": ("zu wenig freier Platz – nicht benutzt", "pas assez d’espace libre – pas utilisé", "spazio libero insufficiente – non usato",
                               "memma pauc spazi liber – betg duvrà"),
@@ -892,7 +922,9 @@ section.card h3{margin:0 0 10px}
   <div class="hs-hint" id="hs-intro" style="margin:0 0 12px"></div>
   <div class="hs-st" id="hs-st">…</div>
   <section class="card"><div class="hs-row"><button type="button" id="hs-go"></button></div>
-    <div class="hs-hint" id="hs-msg" style="margin-top:6px"></div></section>
+    <div class="hs-hint" id="hs-msg" style="margin-top:6px"></div>
+    <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="hs-old"><span id="hs-old-l"></span></label>
+    <div class="hs-hint" id="hs-old-h"></div></section>
   <section class="card"><h3 id="hs-pk-t"></h3><ul class="hs-res" id="hs-res"></ul></section>
 </main>
 <script>
@@ -910,6 +942,9 @@ section.card h3{margin:0 0 10px}
   document.title = "MoveEye – " + t("Homepage (host)");
   $("hs-back").textContent = "‹ " + t("More"); $("hs-title").textContent = "🔄 " + t("Homepage (host)");
   $("hs-intro").textContent = t("Every hour MoveEye on the host looks at the signed list versions.json and writes new packages straight into the homepage folder – only with the right signature and checksum. The way over the Pi stays: the newer valid version wins.");
+  $("hs-old-l").textContent = t("Delete my own older MoveEye files in Pakete/");
+  $("hs-old-h").textContent = t("Off: nothing is deleted in Pakete/. On: only older MoveEye files that MoveEye wrote there itself, at the next update.");
+  $("hs-old").onchange = async () => { const j = await api({action: "old_del", on: $("hs-old").checked}); if (j && j.rows) paint(j); };
   $("hs-go").textContent = "🔍 " + t("Check now"); $("hs-pk-t").textContent = t("Homepage (host)");
   function paint(j) {
     if (!j) return;
@@ -926,7 +961,7 @@ section.card h3{margin:0 0 10px}
     const ul = $("hs-res"); ul.textContent = "";
     (j.rows || []).forEach(r => { const x = hsRow(r, t), li = E("li", x.bad ? "bad" : "");
       li.appendChild(E("b", "", x.line)); if (x.note) li.appendChild(E("div", x.bad ? "hs-bad" : "hs-hint", x.note)); ul.appendChild(li); });
-    $("hs-go").disabled = !!j.busy || !j.host;
+    $("hs-go").disabled = !!j.busy || !j.host; $("hs-old").checked = !!j.old_del;
     clearTimeout(TM); TM = setTimeout(async () => paint(await api()), j.busy ? 1500 : 15000);
   }
   $("hs-go").onclick = async () => { $("hs-go").disabled = true; $("hs-msg").textContent = ""; const j = await api({action: "check"});
@@ -970,6 +1005,7 @@ def hp_selbst_selftest():
     for k in HS_TEXTS:
         assert DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")), "639zzzzw_hp_selbst: text " + k
     assert all(v in HS_TEXTS for v in HS_LABEL.values()), "every package label has its texts"
+    assert DEFAULTS.get("hs_old_del") is False and "hs_old_del" in USER_SETTINGS_DENY, "deleting: off by default, admin only"
     assert "/api/hp_selbst" in APPKEY_DENY_PATHS and "/api/hp_selbst" in LOCK_DENY_PATHS
     assert not any(host_path_in("/api/hp_selbst", (x,)) for x in tuple(DEMO_BLOCK) + tuple(globals().get("HOST_BLOCK") or ())), \
         "the route is not in a host / demo block (the guard would refuse the button)"
@@ -987,4 +1023,4 @@ def hp_selbst_selftest():
 
 SELFTEST_EXTRA.append(("Homepage (host): signed packages straight into the homepage folder, write check, texts (639zzzzw_hp_selbst)", hp_selbst_selftest))
 '''
-zd_exec(HS_PY and "\n" * 42 + HS_PY, "639zzzzw_hp_selbst.py")   # line 1 of HS_PY = line 43 of this file
+zd_exec(HS_PY and "\n" * 51 + HS_PY, "639zzzzw_hp_selbst.py")   # line 1 of HS_PY = line 52 of this file
