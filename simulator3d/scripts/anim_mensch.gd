@@ -22,7 +22,11 @@ const Spuren = preload("res://scripts/anim_spuren.gd")
 
 const ARTEN := ["aufheben", "klettern", "kurbeln", "hebel", "highfive", "winken", "freude", "schreck",
 		"balance", "haengen", "heben", "schwingen", "sprung", "zeigen",   # Abenteuer-Kit (kit_figur.gd, 20.11.2026)
-		"hochziehen", "stufe"]   # 21.11.: über eine Kante ziehen (ziel = Höhe der Kante, Welt-y) · eine kleine Stufe hoch
+		"hochziehen", "stufe",   # 21.11.: über eine Kante ziehen (ziel = Höhe der Kante, Welt-y) · eine kleine Stufe hoch
+		"ansatz", "landung"]     # 28.11.: vor dem Sprung in die Knie (ziel = Tiefe 0..1) · Landung abfedern (ziel = {s, klein})
+const SCHNELL := ["ansatz", "sprung", "landung", "hochziehen", "stufe", "klettern", "haengen", "balance"]   # Spielfigur: rasch
+const LAUFEND := ["balance", "sprung", "schwingen", "haengen", "klettern"]   # jedes Bild neu verlangt: die Uhr läuft weiter
+const UEBERGANG := 0.12            # s: eine Handlung geht so in die nächste über
 const LEER := ["", "verschr", "taschen", "umschau", "gewicht"]
 const BLICK_YAW := 1.1
 const BLICK_PITCH := 0.35
@@ -68,6 +72,7 @@ var _akt_t0 := 0.0
 var _akt_bis := 0.0
 var _akt_ziel = null
 var _w_akt := 0.0
+var _alt: Array = []               # the action before: [art, t0, bis, ziel, since] - fades out over UEBERGANG
 # 6 Wetter
 var _zitter_bis := 0.0
 var _zitter_next := 0.0
@@ -92,6 +97,17 @@ var _kind_art := ""
 var _kind_v0 := 0.0
 # Spuren
 var _tritt_n := 0
+# 9 Ziele für Hände und Füsse (Klettern und Hüpfen echt, 28.11.2026): kit_figur.gd setzt sie jedes Bild NACH dem Bewegen
+# der Figur, dann ik_spaet(). Schlüssel h0 / h1 (Hand links / rechts: Griffpunkt Welt), f0 / f1 (Fuss: Punkt der Sohle
+# unter dem Knöchel, Welt), k0 / k1 (Knie auf eine Kante: [Knie, Fuss-Richtung]) - Wert [Vector3, Gewicht 0..1, (Vector3)].
+# «boden»: kein Fuss unter den Boden (Sprung, Landung, Klettern). kit: was die Bewegung gerade macht (Sprung-Phase, Leiter …).
+var ik := {}
+var kit := {}
+const ARM_O := 0.30                # actor.gd: shoulder -> elbow
+const ARM_U := 0.30                # elbow -> the middle of the palm (grip)
+const BEIN_O := 0.46               # hip -> knee
+const BEIN_U := 0.40               # knee -> ankle
+const KNOECHEL := 0.06             # ankle above the sole
 
 
 func _init(actor) -> void:
@@ -139,9 +155,16 @@ func aktion(art: String, secs := -1.0, ziel = null) -> bool:
 		return false
 	var dauer: float = {"aufheben": 1.6, "klettern": 2.4, "kurbeln": 2.0, "hebel": 1.4, "highfive": 1.3, "winken": 2.2,
 			"freude": 1.6, "schreck": 1.1, "balance": 1.0, "haengen": 1.0, "heben": 1.6, "schwingen": 1.0, "sprung": 0.7,
-			"zeigen": 1.6, "hochziehen": 1.6, "stufe": 0.55}[art]
+			"zeigen": 1.6, "hochziehen": 1.6, "stufe": 0.55, "ansatz": 0.2, "landung": 0.4}[art]
+	var now: float = a.now_s()
+	if art == akt and now < _akt_bis and art in LAUFEND:
+		_akt_bis = maxf(_akt_bis, now + (secs if secs > 0.0 else dauer))   # still going: the clock of the action runs on
+		_akt_ziel = ziel
+		return true
+	if akt != "" and now < _akt_bis and _w_akt > 0.0:
+		_alt = [akt, _akt_t0, _akt_bis, _akt_ziel, now]        # fades into the new one (_handlung)
 	akt = art
-	_akt_t0 = a.now_s()
+	_akt_t0 = now
 	_akt_bis = _akt_t0 + (secs if secs > 0.0 else dauer)
 	_akt_ziel = ziel
 	if art == "schreck":
@@ -202,6 +225,9 @@ func post(dt: float, spd: float, now: float, idle: String) -> void:
 			_gesicht(dt, now, idle)
 			_spuren(dt, spd)
 	_handlung(dt, now, k)
+	if not ik.is_empty() and ik_aktiv():
+		a.anim_voll = true                                     # 9: hands / feet on points (kit_figur.gd), solved again in ik_spaet
+		_ik_fk()
 
 
 # ---- 1 Leerlauf --------------------------------------------------------------------------------------------------------
@@ -426,23 +452,43 @@ func _blick_suchen():
 # ---- 5 Handlungen ------------------------------------------------------------------------------------------------------
 func _handlung(dt: float, now: float, k: float) -> void:
 	var aktiv: bool = now < _akt_bis
-	_w_akt = move_toward(_w_akt, 1.0 if aktiv else 0.0, dt * 4.0)
+	var rate := 12.0 if akt in SCHNELL else 4.0                  # the moves of the player figure: no slow fade
+	_w_akt = move_toward(_w_akt, 1.0 if aktiv else 0.0, dt * rate)
 	if _w_akt <= 0.0:
 		if not aktiv:
 			akt = ""
+		_alt = []
 		return
 	a.anim_voll = true
 	var w := smoothstep(0.0, 1.0, _w_akt)
-	var dur := maxf(0.1, _akt_bis - _akt_t0)
-	var f := clampf((now - _akt_t0) / dur, 0.0, 1.0)
-	var e := now - _akt_t0
 	var sc: float = a.body_root.scale.y
 	if _akt_ziel is Vector3 and akt in ["highfive", "winken", "hebel", "kurbeln"]:
 		var d: Vector3 = (_akt_ziel as Vector3) - a.global_position
 		if Vector2(d.x, d.z).length() > 0.2:
 			a.heading = lerp_angle(a.heading, atan2(-d.x, -d.z), clampf(dt * 6.0, 0.0, 1.0))
 			a.rotation.y = a.heading
-	match akt:
+	var x := 1.0
+	if not _alt.is_empty():                                       # the last action fades into this one (no jump in the pose)
+		x = clampf((now - float(_alt[4])) / UEBERGANG, 0.0, 1.0)
+		if x >= 1.0:
+			_alt = []
+		else:
+			var d0 := maxf(0.1, float(_alt[2]) - float(_alt[1]))
+			_pose(str(_alt[0]), clampf((now - float(_alt[1])) / d0, 0.0, 1.0), now - float(_alt[1]), _alt[3], w, sc)
+			x = smoothstep(0.0, 1.0, x)
+	var dur := maxf(0.1, _akt_bis - _akt_t0)
+	_pose(akt, clampf((now - _akt_t0) / dur, 0.0, 1.0), now - _akt_t0, _akt_ziel, w * x, sc)
+	if kit.has("blick") and kit["blick"] is Vector3:              # kit_figur.gd: the eyes on the next stone / the edge
+		var hp: Vector3 = a.head.global_position
+		var dv: Vector3 = (kit["blick"] as Vector3) - hp
+		var yaw := clampf(wrapf(atan2(-dv.x, -dv.z) - float(a.heading), -PI, PI), -0.9, 0.9)
+		var pit := clampf(atan2(dv.y, maxf(Vector2(dv.x, dv.z).length(), 0.1)), -0.7, 0.45)
+		_put(a.head, ^"rotation:y", lerpf(a.head.rotation.y, yaw, w))
+		_put(a.head, ^"rotation:x", lerpf(a.head.rotation.x, pit - a.torso.rotation.x * 0.5, w))
+
+
+func _pose(art: String, f: float, e: float, ziel, w: float, sc: float) -> void:
+	match art:
 		"aufheben":                                          # bend down (knees and back), the right hand to the ground, up
 			var b := sin(f * PI)
 			_lean(-1.0 * b, w)
@@ -453,6 +499,16 @@ func _handlung(dt: float, now: float, k: float) -> void:
 			_add(a.body_root, ^"position:y", -(0.22 * b * sc * w))
 			_put(a.head, ^"rotation:x", lerpf(a.head.rotation.x, -0.4 * b, w))
 		"klettern":                                          # hand over hand, knee up in turn (ladder / rock)
+			if kit.has("leiter"):                            # kit_figur.gd: on the rungs - hands and feet by IK, the body here
+				var lp: float = float(kit["leiter"])
+				_lean(-0.08 + 0.03 * sin(lp * PI), w)          # upright, the chest close to the ladder; a little rock with each step
+				_add(a.torso, ^"rotation:z", 0.035 * sin(lp * PI * 0.5) * w)
+				_add(a.hips, ^"rotation:z", -0.03 * sin(lp * PI * 0.5) * w)
+				_put(a.head, ^"rotation:x", lerpf(a.head.rotation.x, 0.28, w))
+				for i in range(2):
+					_leg(i, 0.6, -1.1, w)                         # (without IK: bent, the feet on a rung)
+					_arm(i, 2.3, 0.1 * a.arms[i][1], 0.9, w)
+				return
 			var c := e * TAU * 0.9
 			for i in range(2):
 				var s := 0.0 if i == 0 else PI
@@ -510,38 +566,118 @@ func _handlung(dt: float, now: float, k: float) -> void:
 			for i in range(2):
 				_arm(i, 2.9, 0.05 * a.arms[i][1], 0.15, w)
 				_leg(i, 0.7, -0.9, w)
-		"sprung":                                            # in the air: knees up, arms forward / up
-			var k2 := sin(f * PI)
+		"sprung":                                            # in the air (28.11.: like a real jump, kit_figur.gd tells the phase)
+			# take-off: the legs still stretched behind, the arms swing forward and up · flight: knees a little up, arms
+			# forward · before landing: the legs reach forward, the arms come down in front. A run: one leg leads.
+			var ts: float = float(kit.get("ts", e))               # s since take-off
+			var tl: float = float(kit.get("tl", maxf(0.0, 0.7 - e)))   # s to the landing
+			var lauf: float = clampf(float(kit.get("lauf", 0.0)) / 4.0, 0.0, 1.0)
+			var auf := smoothstep(0.0, 0.16, ts)                 # 0 = just pushed off, 1 = in the flight
+			var ab := 1.0 - smoothstep(0.06, 0.3, tl)            # 1 = about to land
+			if bool(kit.get("stein", false)) and int(kit.get("bein", -1)) >= 0:
+				# stepping stones (a leap, like over a brook): off the forefoot of one leg, the other swings ahead and lands;
+				# the take-off leg stays behind and folds; the arms against the legs, a little out (balance)
+				var vb: int = int(kit["bein"])
+				var auf2 := smoothstep(0.0, 0.12, ts)
+				var ab2 := 1.0 - smoothstep(0.04, 0.2, tl)
+				_leg(vb, lerpf(lerpf(0.75, 0.8, auf2), 0.42, ab2), lerpf(lerpf(-1.5, -1.0, auf2), -0.18, ab2), w)   # lead: knee up, then reaching
+				_leg(1 - vb, lerpf(lerpf(-0.3, -0.2, auf2), 0.15, ab2), lerpf(lerpf(-0.15, -1.1, auf2), -1.6, ab2), w)   # trail: folds up
+				for i in range(2):
+					var gegen := 1.0 if i != vb else -1.0          # the arm opposite the leading leg goes forward
+					_arm(i, lerpf(0.0, 0.75 * gegen, auf2) * (1.0 - 0.4 * ab2), (0.35 + 0.25 * ab2) * a.arms[i][1], 0.45, w)
+				_lean(-0.18 - 0.08 * ab2, w)
+				_add(a.hips, ^"rotation:y", 0.12 * (1.0 if vb == 1 else -1.0) * w)   # the hips turn with the leading leg
+				_add(a.torso, ^"rotation:y", -0.1 * (1.0 if vb == 1 else -1.0) * w)  # the shoulders against them
+				return
 			for i in range(2):
-				_leg(i, 0.9 * k2, -1.3 * k2, w)
-				_arm(i, 1.4 + 0.6 * k2, 0.2 * a.arms[i][1], 0.4, w)
-		"hochziehen":                                        # a mantle: hands on the edge, pull up, one knee up, stand
-			# phases like kit_figur._klettern: 0-0.2 reach, 0.2-0.55 pull, 0.55-0.8 knee up, 0.8-1 stand. The hands stay at the
-			# height of the edge (ziel = its world y): the shoulder angle follows from where the edge is now relative to the body
-			var kante_y: float = float(_akt_ziel) if _akt_ziel is float else a.global_position.y + 1.5
-			var rel: float = kante_y - a.global_position.y            # the edge above the feet
-			var sh_h: float = 1.42 * sc
-			var arm_l: float = 0.62 * sc
-			var c3: float = clampf((sh_h - rel) / arm_l, -1.0, 1.0)
-			var sx: float = acos(c3)                                   # 0 = hanging down, PI = straight up
-			var knie := smoothstep(0.5, 0.68, f) * (1.0 - smoothstep(0.82, 1.0, f))
-			var zug := smoothstep(0.2, 0.55, f)
-			var steh := smoothstep(0.8, 1.0, f)
+				var vorn := 1.0 if i == 1 else -1.0              # running: the right leg leads
+				var hx := lerpf(-0.2, 0.5 + 0.25 * lauf * vorn, auf)
+				var kx := lerpf(-0.15, -0.85 - 0.25 * lauf * (1.0 - vorn) * 0.5, auf)
+				hx = lerpf(hx, 0.45, ab)
+				kx = lerpf(kx, -0.5, ab)
+				_leg(i, hx, kx, w)
+				var sx := lerpf(lerpf(-0.5, 1.95, smoothstep(0.0, 0.12, ts)), 1.3, smoothstep(0.12, 0.35, ts))
+				sx = lerpf(sx, 0.75, ab)
+				_arm(i, sx, (0.22 + 0.2 * ab) * a.arms[i][1], lerpf(0.25, 0.5, auf), w)
+			_lean(lerpf(-0.3, -0.08, auf) - 0.16 * ab, w)
+			_put(a.head, ^"rotation:x", lerpf(a.head.rotation.x, -0.22 - 0.12 * ab, w))
+		"ansatz":                                            # before a jump: knees and hips bend, the arms swing back
+			var tief: float = float(ziel) if ziel is float else 1.0
+			var k6 := smoothstep(0.0, 0.85, f)
+			var sb: int = int(kit.get("einbein", -1))
+			if sb >= 0:                                      # off one leg (stepping stones): small dip, arms back a little
+				_add(a.body_root, ^"position:y", -(0.07 * tief * k6 * sc * w))
+				_add(a.body_root, ^"position:x", 0.04 * (1.0 if sb == 1 else -1.0) * k6 * w)   # the weight over the take-off foot
+				_lean(-0.3 * tief * k6, w)
+				_leg(1 - sb, lerpf(0.2, 0.75, k6), -1.75 + 0.35 * k6, w)   # the free leg swings through, the foot well up
+				for i in range(2):
+					_arm(i, lerpf(0.0, -0.45 if i == sb else 0.3, k6), 0.25 * a.arms[i][1], 0.4, w)
+				return
+			_add(a.body_root, ^"position:y", -(0.14 * tief * k6 * sc * w))
+			_lean(-0.5 * tief * k6, w)
 			for i in range(2):
-				var ell := lerpf(0.15, 1.1, zug) * (1.0 - steh)  # elbows bend while pulling, push at the end
-				_arm(i, lerpf(sx, 0.25, steh), 0.12 * a.arms[i][1], ell, w)
-			_leg(0, lerpf(0.1, 1.55, knie), lerpf(-0.1, -1.9, knie), w)
-			_leg(1, 0.15 * zug * (1.0 - steh), -0.25 * zug * (1.0 - steh), w)
-			_lean(lerpf(0.0, 0.4, zug) * (1.0 - steh), w)
-			_put(a.head, ^"rotation:x", lerpf(a.head.rotation.x, lerpf(0.35, -0.1, zug), w))
-		"stufe":                                             # a small step up: one knee up, the other leg follows
+				_leg(i, 0.55 * tief * k6, -1.0 * tief * k6, w)
+				_arm(i, lerpf(0.0, -0.7, k6), 0.14 * a.arms[i][1], 0.3, w)
+			_put(a.head, ^"rotation:x", lerpf(a.head.rotation.x, 0.15 * k6, w))   # (the torso bends: the eyes stay ahead)
+		"landung":                                           # landing on the balls of the feet, knees and hips give way
+			var st: float = float((ziel as Dictionary).get("s", 0.5)) if ziel is Dictionary else 0.5
+			var klein: bool = bool((ziel as Dictionary).get("klein", false)) if ziel is Dictionary else false
+			var eb: int = int((ziel as Dictionary).get("einbein", -1)) if ziel is Dictionary else -1
+			if eb >= 0:
+				# on ONE foot (stepping stone): the knee gives, the hips over the foot, the free leg held behind, arms out;
+				# on a small stone a short wobble that is caught (hips, trunk, arms), calm after ~0.5 s
+				var sgn := 1.0 if eb == 1 else -1.0
+				var kd := sin(minf(1.0, e / 0.08) * PI * 0.5) * (1.0 - smoothstep(0.08, 0.36, e))
+				var frei: float = float(kit.get("frei", 0.0))
+				var wb := (sin(e * 11.0) * 0.5 + sin(e * 5.3 + 1.0) * 0.5) * (1.0 - smoothstep(0.1, 0.6, e)) * (1.0 if klein else 0.4)
+				_add(a.body_root, ^"position:y", -((0.05 + 0.1 * st) * kd * sc * w))
+				_add(a.body_root, ^"position:x", (0.05 * sgn + 0.015 * wb) * (1.0 - frei) * w)
+				_lean(-(0.12 + 0.25 * st) * kd - 0.05, w)
+				_add(a.torso, ^"rotation:z", (-0.05 * sgn + 0.06 * wb) * (1.0 - frei) * w)
+				_add(a.hips, ^"rotation:z", (0.04 * sgn - 0.03 * wb) * (1.0 - frei) * w)
+				_leg(1 - eb, lerpf(0.2, 0.0, frei), lerpf(-1.75, -0.1, frei), w)   # the free leg: lifted behind, then down
+				var ausb := 1.0 - smoothstep(0.35, 0.8, e) * 0.6 - 0.4 * frei
+				_arm(0, 0.3 * ausb, -(0.75 + 0.35 * wb) * ausb, 0.35, w)
+				_arm(1, 0.3 * ausb, (0.75 - 0.35 * wb) * ausb, 0.35, w)
+				return
+			var k7 := sin(minf(1.0, e / 0.09) * PI * 0.5) * (1.0 - smoothstep(0.09, 0.34 + 0.25 * st, e))   # down fast, up again
+			_add(a.body_root, ^"position:y", -((0.05 + 0.15 * st) * k7 * sc * w))
+			_lean(-(0.15 + 0.35 * st) * k7, w)
+			for i in range(2):
+				_leg(i, 0.7 * k7, -1.2 * k7, w)
+			if klein:                                        # a small stone: the arms out to the side, swaying, then calm
+				var wob := sin(e * 8.5) * 0.3 * (1.0 - f) + sin(e * 3.7) * 0.12
+				var ausb := 1.0 - smoothstep(0.55, 1.0, f)
+				_arm(0, 0.35 * ausb, -(1.05 + wob) * ausb, 0.3, w)
+				_arm(1, 0.35 * ausb, (1.05 - wob) * ausb, 0.3, w)
+				_add(a.torso, ^"rotation:z", wob * 0.18 * ausb * w)
+			else:
+				for i in range(2):
+					_arm(i, 0.85 * k7, 0.2 * a.arms[i][1], 0.55 * k7, w)
+		"hochziehen":                                        # a mantle: hands on the edge, foot on the wall, press, knee, stand
+			# kit_figur.gd tells the phase (kit «mantle»: 0 reach · 1 pull · 2 press · 3 knee · 4 stand, u = 0..1 in it); the hands
+			# and feet are on their points by IK (kit_figur._glieder), here the trunk, the head and the free leg
+			var ph: float = float(kit.get("mantle", f * 4.0))
+			var zug := smoothstep(0.6, 1.4, ph) * (1.0 - smoothstep(1.6, 2.2, ph))
+			var press := smoothstep(1.5, 2.2, ph) * (1.0 - smoothstep(3.3, 4.3, ph))
+			var steh := smoothstep(3.6, 4.6, ph)
+			_lean(-0.18 * zug - 0.62 * press, w)
+			_put(a.head, ^"rotation:x", lerpf(a.head.rotation.x, 0.4 * zug - 0.25 * press + 0.15 * (1.0 - zug - press - steh), w))
+			var nach_oben := smoothstep(3.35, 3.85, ph) * (1.0 - smoothstep(3.9, 4.4, ph))   # the left knee comes up under the body
+			_leg(0, lerpf(lerpf(0.1, 0.05, press), 1.5, nach_oben), lerpf(lerpf(-0.3, -0.55, press), -2.1, nach_oben), w)
+			_leg(1, 0.2 + 1.1 * press, -0.5 - 1.5 * press, w)                          # the right foot pushes, the knee comes up
+			var reich := 1.0 - smoothstep(1.5, 2.2, ph)             # (without IK: the arms to the edge, then pressing, then down)
+			for i in range(2):
+				_arm(i, lerpf(lerpf(0.4, 0.2, steh), 1.9, reich), 0.12 * a.arms[i][1], lerpf(0.15, 0.7, reich), w)
+		"stufe":                                             # a small step up: the right foot up, push, the left follows (IK)
 			var k4 := sin(minf(1.0, f * 1.6) * PI)
 			var k5 := sin(clampf((f - 0.35) * 1.6, 0.0, 1.0) * PI)
-			_leg(0, 1.0 * k4, -1.2 * k4, w)
-			_leg(1, 0.6 * k5, -0.9 * k5, w)
-			_lean(0.15 * k4, w)
-			for i in range(2):
-				_arm(i, 0.35 * (k4 if i == 1 else k5), 0.08 * a.arms[i][1], 0.4, w)
+			_leg(1, 1.0 * k4, -1.2 * k4, w)
+			_leg(0, 0.6 * k5, -0.9 * k5, w)
+			_lean(-0.22 * sin(f * PI), w)                   # the trunk forward over the front foot
+			for i in range(2):                               # the arms swing against the legs
+				_arm(i, (0.4 * k4 if i == 0 else -0.25 * k4) + (0.3 * k5 if i == 1 else -0.2 * k5), 0.08 * a.arms[i][1], 0.35, w)
+			_put(a.head, ^"rotation:x", lerpf(a.head.rotation.x, -0.3 * (1.0 - f), w))
 		"zeigen":                                            # the right arm points ahead
 			_arm(1, 1.55, 0.05, 0.05, w)
 		"schreck":                                           # back a step, hands up in front, the head away
@@ -756,6 +892,7 @@ var _off := {}                     # "id|path" -> [node, path, delta]
 
 func vorher() -> void:
 	"""start of actor._animate: undo the changes of the last frame"""
+	_ik_base.clear()
 	if _off.is_empty():
 		return
 	for k in _off:
@@ -804,6 +941,113 @@ func _leg(i: int, hx: float, kx: float, w: float) -> void:
 
 func _lean(x: float, w: float) -> void:
 	_put(a.torso, ^"rotation:x", lerpf(a.torso.rotation.x, x, w))
+
+
+# ---- 9 Hände und Füsse an Zielpunkten (zwei Knochen, rechnerisch; Gelenke von actor.gd) --------------------------------
+# Every joint keeps its value from before the IK of this frame (_ik_base), so solving twice in a frame (post with the
+# targets of the last frame, ik_spaet with the final place of the figure) never piles up. figur_paket.gd then puts the
+# bones exactly on the points (ik_nach); the figures from rings / shapes show this solution.
+var _ik_base := {}
+
+
+func _ik_put(n: Node3D, path: NodePath, v: float, w: float) -> void:
+	var key: int = n.get_instance_id() * 8 + int(PIDX[path])
+	if not _ik_base.has(key):
+		_ik_base[key] = float(n.get_indexed(path))
+	_put(n, path, lerpf(float(_ik_base[key]), v, w))
+
+
+func ik_aktiv() -> bool:
+	for k in ik:
+		if str(k).length() == 2:
+			return true
+	return false
+
+
+func ik_spaet() -> void:
+	"""kit_figur.gd, after it moved the figure: the limbs onto the points (joints), then the bones of the figure"""
+	if a.hips == null or a.arms.size() < 2 or a.legs.size() < 2:
+		return
+	if ik_aktiv():
+		a.anim_voll = true
+		_ik_fk()
+	if a.fig != null and a.fig.has_method("ik_nach"):
+		a.fig.ik_nach()
+
+
+func _ik_fk() -> void:
+	for i in range(2):
+		var hk := "h%d" % i
+		if ik.has(hk):
+			_arm_ik(i, ik[hk][0], float(ik[hk][1]))
+		var kk := "k%d" % i
+		var fk := "f%d" % i
+		if ik.has(kk):
+			_knie_ik(i, ik[kk][0], ik[kk][2], float(ik[kk][1]))
+		elif ik.has(fk):
+			_bein_ik(i, ik[fk][0], float(ik[fk][1]))
+
+
+func _arm_ik(i: int, ziel: Vector3, w: float) -> void:
+	"""the middle of the palm onto ziel (world): elbow down and a little out, in the plane of the arm"""
+	if w <= 0.001:
+		return
+	var A: Array = a.arms[i]
+	var sh: Node3D = A[0]
+	var v: Vector3 = a.torso.global_transform.basis.inverse() * (ziel - sh.global_position)
+	var d := clampf(v.length(), 0.1, ARM_O + ARM_U - 0.004)
+	v = v.normalized() * d if v.length() > 0.0001 else Vector3(0, -d, 0)
+	var ex := PI - acos(clampf((ARM_O * ARM_O + ARM_U * ARM_U - d * d) / (2.0 * ARM_O * ARM_U), -1.0, 1.0))
+	var cy := -ARM_O - ARM_U * cos(ex)
+	var cz := -ARM_U * sin(ex)
+	var sz := asin(clampf(v.x / maxf(-cy, 0.05), -1.0, 1.0))
+	var sx := wrapf(atan2(v.z, v.y) - atan2(cz, cy * cos(sz)), -PI * 0.75, PI * 1.25)
+	_ik_put(sh, ^"rotation:x", sx, w)
+	_ik_put(sh, ^"rotation:z", sz, w)
+	if sh.rotation.y != 0.0:
+		_ik_put(sh, ^"rotation:y", 0.0, w)
+	if A.size() > 2 and A[2] != null:
+		_ik_put(A[2], ^"rotation:x", ex, w)
+
+
+func _bein_ik(i: int, sohle: Vector3, w: float) -> void:
+	"""the sole under the ankle onto sohle (world), the knee forward"""
+	if w <= 0.001:
+		return
+	var L: Array = a.legs[i]
+	var hip: Node3D = L[0]
+	var t := sohle + Vector3(0, KNOECHEL * a.body_root.scale.y, 0)
+	var v: Vector3 = a.hips.global_transform.basis.inverse() * (t - hip.global_position)
+	var d := clampf(v.length(), 0.14, BEIN_O + BEIN_U - 0.004)
+	v = v.normalized() * d if v.length() > 0.0001 else Vector3(0, -d, 0)
+	var kx := -(PI - acos(clampf((BEIN_O * BEIN_O + BEIN_U * BEIN_U - d * d) / (2.0 * BEIN_O * BEIN_U), -1.0, 1.0)))
+	var cy := -BEIN_O - BEIN_U * cos(kx)
+	var cz := -BEIN_U * sin(kx)
+	var hz := asin(clampf(v.x / maxf(-cy, 0.05), -1.0, 1.0))
+	var hx := wrapf(atan2(v.z, v.y) - atan2(cz, cy * cos(hz)), -PI, PI)
+	_ik_put(hip, ^"rotation:x", hx, w)
+	_ik_put(hip, ^"rotation:z", hz, w)
+	if L.size() > 2 and L[2] != null:
+		_ik_put(L[2], ^"rotation:x", kx, w)
+
+
+func _knie_ik(i: int, knie: Vector3, fuss: Vector3, w: float) -> void:
+	"""the knee onto a ledge (world), the shin towards fuss"""
+	if w <= 0.001:
+		return
+	var L: Array = a.legs[i]
+	var hip: Node3D = L[0]
+	var hb: Basis = a.hips.global_transform.basis.inverse()
+	var v: Vector3 = hb * (knie - hip.global_position)
+	var u: Vector3 = hb * (fuss - knie)
+	var hz := asin(clampf(v.x / maxf(v.length(), 0.05), -0.6, 0.6))
+	var at := atan2(v.z, v.y)
+	var hx := wrapf(at - PI, -PI, PI)
+	var kx := clampf(wrapf(atan2(u.z, u.y) - at, -PI, PI), -2.6, 0.0)
+	_ik_put(hip, ^"rotation:x", hx, w)
+	_ik_put(hip, ^"rotation:z", hz, w)
+	if L.size() > 2 and L[2] != null:
+		_ik_put(L[2], ^"rotation:x", kx, w)
 
 
 static func _wahl(w: Dictionary) -> String:
