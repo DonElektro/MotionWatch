@@ -26,8 +26,9 @@
 #     Ordner, die die Upload-Schnittstelle angelegt hat, können einem anderen Benutzer gehören. Fehlt ein Recht: nichts wird
 #     geschrieben, klare Meldung auf der Seite (welcher Ordner, welcher Fehler) und eine Zeile im Protokoll, kein Absturz.
 #   * Platz: nie mehr als 500 MB im Homepage-Ordner (die Grenze des Webspace, HP_MAX_TOTAL) und mindestens 150 MB frei; voll =
-#     nur melden, nichts schreiben. Gelöscht wird ab Werk NICHTS; eigene ältere MoveEye-Dateien in Pakete/ nur mit dem Schalter
-#     «Eigene ältere MoveEye-Dateien in Pakete/ löschen» (hs_old_del, ab Werk aus, Entscheid des Besitzers offen).
+#     melden, nichts schreiben und eine Push-Nachricht an den Besitzer über den bestehenden Weg der Host-MoveEye (feedback_send,
+#     Teil 370 - die einzige Nachricht, die der Host hinaus darf; kein neues Thema), höchstens 1 in 24 h. Gelöscht wird nur
+#     die eigene ältere MoveEye-Datei in Pakete/, nach dem Schreiben der neuen (Schalter hs_old_del, ab Werk an).
 #   * Host-Sperren (639zzzzw) bleiben: nur der Faden «hp-selbst» darf zu GitHub (HOST_DL_THREADS) und nur er darf im
 #     Homepage-Ordner schreiben (_host_path_ok umhüllt, Faden + Ordner); kein Schlüssel, kein Passwort, nichts gesendet.
 #   * Seite /hp-selbst (Mehr → «🔄 Homepage (Host)», nur Administrator): zuletzt geprüft / zuletzt aktualisiert / Fehler,
@@ -38,9 +39,9 @@
 # Test: werkzeuge/hp_selbst_test.py (lokale Server: gute Signatur, falsche SHA, alte Nummer, falsche Adresse, fehlende
 #   Schreibrechte, Pi-Weg dazwischen, Host-Sperren).
 # ----------------------------------------------------------------------------
-# Besitzer 29.11.2026 (bis zu seinem Entscheid): in Pakete/ wird nichts gelöscht - eine eigene ältere MoveEye-Datei nur mit dem
-# Schalter «hs_old_del» (ab Werk AUS, nur Administrator; Seite /hp-selbst). Ausserhalb des Literals: gilt auch ohne ZIP.
-_HS_CFG = {"hs_old_del": False}
+# Entscheid des Besitzers (29.11.2026): gelöscht wird nur die eigene ältere MoveEye-Datei in Pakete/ (von hier geschrieben),
+# Schalter «hs_old_del» ab Werk AN (nur Administrator; Seite /hp-selbst); es bleibt immer die neuste Fassung jedes Pakets.
+_HS_CFG = {"hs_old_del": True}
 for _k, _v in _HS_CFG.items():
     CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
 USER_SETTINGS_DENY.update(_HS_CFG)
@@ -560,6 +561,28 @@ def _hs_slot(root, slot, c, st, now):
     return ["restored – it had been changed by another way", c["ver"]] if same else ["updated", c["ver"]]
 
 
+HS_PUSH_GAP = 24 * 3600                                    # s: at most one push «web space full» per day
+HS_FULL = ("the web space is full (500 MB)", "not enough free space")
+
+
+def hs_push_full(st, notes, now):
+    """the web space is full: one message to the owner over the existing way of the host MoveEye (feedback_send, 370) - at most
+    one in 24 h; never a path, a key or a password in it. -> True when sent"""
+    full = [k for k, n in notes.items() if n and n[0] in HS_FULL]
+    if not full or now - float(st.get("push_t") or 0) < HS_PUSH_GAP or "feedback_send" not in globals():
+        return False
+    text = ("Homepage (Host): der Webspace ist voll - nichts geschrieben. Betroffen: " + ", ".join(full) +
+            ". Bitte Platz schaffen (alte Dateien auf dem Webspace löschen); MoveEye versucht es stündlich wieder.")
+    try:
+        ok_, _err = feedback_send("other", text, "", False, 0, "Homepage-Host")
+    except Exception:
+        ok_ = False
+    if ok_:
+        st["push_t"] = int(now)
+        log_event("sys", "Homepage (host): web space full - message sent to the owner")
+    return bool(ok_)
+
+
 def _hs_stand(root, st, raw):
     """Pakete/stand.json (what is here: number, size, SHA-256 - nothing else) and Pakete/versions.json (the signed list)"""
     items = []
@@ -633,6 +656,7 @@ def hs_run(force=False, now=None):
             notes["mw"] = notes.get("mw") or ["could not write", e.__class__.__name__]
         if bad:
             st["err"] = ["{n} packages with problems – see below.", str(bad)]
+        hs_push_full(st, notes, now)
     except HsErr as e:
         st["err"] = [e.kind, e.detail]
         if st.get("err_last") != st["err"]:
@@ -837,11 +861,11 @@ HS_TEXTS = {
                                                      "Supprimer mes propres anciens fichiers MoveEye dans Pakete/",
                                                      "Cancellare i miei vecchi file MoveEye in Pakete/",
                                                      "Stizzar mias atgnas datotecas MoveEye pli veglias en Pakete/"),
-    "Off: nothing is deleted in Pakete/. On: only older MoveEye files that MoveEye wrote there itself, at the next update.": (
-        "Aus: In Pakete/ wird nichts gelöscht. An: nur ältere MoveEye-Dateien, die MoveEye dort selbst geschrieben hat, beim nächsten Update.",
-        "Désactivé : rien n’est supprimé dans Pakete/. Activé : seulement les anciens fichiers MoveEye que MoveEye y a écrits lui-même, à la prochaine mise à jour.",
-        "Spento: in Pakete/ non si cancella nulla. Acceso: solo i vecchi file MoveEye che MoveEye vi ha scritto da sé, al prossimo aggiornamento.",
-        "Deactivà: en Pakete/ na vegn nagut stizzà. Activà: mo datotecas MoveEye pli veglias che MoveEye ha scrit sez là, tar la proxima actualisaziun."),
+    "On (default): only older MoveEye files that MoveEye wrote there itself, after the new one is written – the newest always stays. Off: nothing is deleted in Pakete/.": (
+        "An (ab Werk): nur ältere MoveEye-Dateien, die MoveEye dort selbst geschrieben hat, nachdem die neue geschrieben ist – die neuste bleibt immer. Aus: In Pakete/ wird nichts gelöscht.",
+        "Activé (par défaut) : seulement les anciens fichiers MoveEye que MoveEye y a écrits lui-même, après l’écriture du nouveau – le plus récent reste toujours. Désactivé : rien n’est supprimé dans Pakete/.",
+        "Acceso (di fabbrica): solo i vecchi file MoveEye che MoveEye vi ha scritto da sé, dopo aver scritto il nuovo – il più recente resta sempre. Spento: in Pakete/ non si cancella nulla.",
+        "Activà (da fabrica): mo datotecas MoveEye pli veglias che MoveEye ha scrit sez là, suenter che la nova è scritta – la pli nova resta adina. Deactivà: en Pakete/ na vegn nagut stizzà."),
     "not in the list yet": ("noch nicht in der Liste", "pas encore dans la liste", "non ancora nella lista", "anc betg en la glista"),
     "not enough free space": ("zu wenig freier Platz – nicht benutzt", "pas assez d’espace libre – pas utilisé", "spazio libero insufficiente – non usato",
                               "memma pauc spazi liber – betg duvrà"),
@@ -943,7 +967,7 @@ section.card h3{margin:0 0 10px}
   $("hs-back").textContent = "‹ " + t("More"); $("hs-title").textContent = "🔄 " + t("Homepage (host)");
   $("hs-intro").textContent = t("Every hour MoveEye on the host looks at the signed list versions.json and writes new packages straight into the homepage folder – only with the right signature and checksum. The way over the Pi stays: the newer valid version wins.");
   $("hs-old-l").textContent = t("Delete my own older MoveEye files in Pakete/");
-  $("hs-old-h").textContent = t("Off: nothing is deleted in Pakete/. On: only older MoveEye files that MoveEye wrote there itself, at the next update.");
+  $("hs-old-h").textContent = t("On (default): only older MoveEye files that MoveEye wrote there itself, after the new one is written – the newest always stays. Off: nothing is deleted in Pakete/.");
   $("hs-old").onchange = async () => { const j = await api({action: "old_del", on: $("hs-old").checked}); if (j && j.rows) paint(j); };
   $("hs-go").textContent = "🔍 " + t("Check now"); $("hs-pk-t").textContent = t("Homepage (host)");
   function paint(j) {
@@ -1005,7 +1029,7 @@ def hp_selbst_selftest():
     for k in HS_TEXTS:
         assert DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")), "639zzzzw_hp_selbst: text " + k
     assert all(v in HS_TEXTS for v in HS_LABEL.values()), "every package label has its texts"
-    assert DEFAULTS.get("hs_old_del") is False and "hs_old_del" in USER_SETTINGS_DENY, "deleting: off by default, admin only"
+    assert DEFAULTS.get("hs_old_del") is True and "hs_old_del" in USER_SETTINGS_DENY, "deleting own older files: on by default, admin only"
     assert "/api/hp_selbst" in APPKEY_DENY_PATHS and "/api/hp_selbst" in LOCK_DENY_PATHS
     assert not any(host_path_in("/api/hp_selbst", (x,)) for x in tuple(DEMO_BLOCK) + tuple(globals().get("HOST_BLOCK") or ())), \
         "the route is not in a host / demo block (the guard would refuse the button)"
@@ -1023,4 +1047,4 @@ def hp_selbst_selftest():
 
 SELFTEST_EXTRA.append(("Homepage (host): signed packages straight into the homepage folder, write check, texts (639zzzzw_hp_selbst)", hp_selbst_selftest))
 '''
-zd_exec(HS_PY and "\n" * 51 + HS_PY, "639zzzzw_hp_selbst.py")   # line 1 of HS_PY = line 52 of this file
+zd_exec(HS_PY and "\n" * 52 + HS_PY, "639zzzzw_hp_selbst.py")   # line 1 of HS_PY = line 53 of this file

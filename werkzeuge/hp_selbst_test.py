@@ -13,7 +13,8 @@ Geprüft:
   D) falsche Adresse (Anhang-URL zeigt anderswohin) / falsche Signatur / unsignierter Eintrag -> nie benutzt, nie angefragt
   E) fehlende Schreibrechte (Ordner ist eine Datei; ohne root auch chmod 0500) -> nichts geschrieben, klare Meldung, kein Absturz
   F) Pi-Weg dazwischen: gleiche Bytes = keine Änderung; ältere Bytes in Sim/ -> die neuste signierte Version wieder hergestellt,
-     höchstens einmal in 24 h; Löschen ab Werk aus, mit dem Schalter nur eigene ältere MoveEye-Dateien
+     höchstens einmal in 24 h; Löschen (ab Werk an) nur eigene ältere MoveEye-Dateien, aus = nichts gelöscht;
+     Webspace voll = Meldung, nichts geschrieben, 1 Push (bestehender Weg feedback_send) höchstens in 24 h
   G) Host-Sperren: nur der Faden «hp-selbst» darf im Homepage-Ordner schreiben und zu GitHub
   H) Seite + API: nur der Admin, «Jetzt prüfen» höchstens einmal pro Minute, Texte in 5 Sprachen, JS der Seite (node --check)
 
@@ -259,8 +260,8 @@ def lauf(datei, tmp):
     gh.tamper.clear()
     st = ns["hs_run"]()
     ok(st["notes"]["mw"][0] == "updated" and os.path.isfile(os.path.join(pk, "webcam_bewegung_9_2_0.py"))
-       and os.path.isfile(os.path.join(pk, "webcam_bewegung_9_1_0.py")) and os.path.isfile(os.path.join(pk, "moveeye_daten_9_1_0.zip")),
-       "danach richtig: 9.2.0; Schalter «löschen» ab Werk aus: die eigene 9.1.0 bleibt")
+       and not os.path.exists(os.path.join(pk, "webcam_bewegung_9_1_0.py")) and not os.path.exists(os.path.join(pk, "moveeye_daten_9_1_0.zip")),
+       "danach richtig: 9.2.0; Schalter «löschen» ab Werk an: die eigene 9.1.0 weg, eine Fassung bleibt")
 
     print("C) alte Nummer", flush=True)
     sim_alt = json.loads(json.dumps(sim))
@@ -346,18 +347,40 @@ def lauf(datei, tmp):
     st = ns["hs_run"](now=time.time() + 25 * 3600)
     ok(st["notes"]["web"][0].startswith("restored") and open(p, "rb").read() == data, "nach 24 h wieder")
 
-    ok(ns["CFG"].get("hs_old_del") is False and ns["DEFAULTS"].get("hs_old_del") is False, "Schalter «löschen»: ab Werk aus")
+    ok(ns["DEFAULTS"].get("hs_old_del") is True and ns["CFG"].get("hs_old_del") is True, "Schalter «löschen»: ab Werk an")
     fremd = os.path.join(pk, "webcam_bewegung_1_0_0.py")       # nicht von hier geschrieben (z. B. von Hand): bleibt immer
     with open(fremd, "w") as f:
         f.write("fremd")
-    mw6 = w.programm("9.6.0", osm)
-    w.liste([mw6], sim)
-    ns["CFG"]["hs_old_del"] = True
-    st = ns["hs_run"]()
+    mwf = lambda: sorted(x for x in os.listdir(pk) if x.startswith(("webcam_bewegung", "moveeye_daten")))
     ns["CFG"]["hs_old_del"] = False
-    left = sorted(x for x in os.listdir(pk) if x.startswith(("webcam_bewegung", "moveeye_daten")))
-    ok(st["notes"]["mw"][0] == "updated" and left == ["moveeye_daten_9_6_0.zip", "webcam_bewegung_1_0_0.py", "webcam_bewegung_9_6_0.py"],
-       f"Schalter an: nur eigene ältere MoveEye-Dateien gelöscht, fremde bleiben ({left})")
+    w.liste([w.programm("9.6.0", osm)], sim)
+    st = ns["hs_run"]()
+    ok(st["notes"]["mw"][0] == "updated" and "webcam_bewegung_9_2_0.py" in mwf() and "webcam_bewegung_9_6_0.py" in mwf(),
+       f"Schalter aus: nichts gelöscht ({mwf()})")
+    ns["CFG"]["hs_old_del"] = True
+    w.liste([w.programm("9.7.0", osm)], sim)
+    st = ns["hs_run"]()
+    ok(st["notes"]["mw"][0] == "updated" and mwf() == ["moveeye_daten_9_7_0.zip", "webcam_bewegung_1_0_0.py", "webcam_bewegung_9_7_0.py"],
+       f"Schalter an: alle eigenen älteren MoveEye-Dateien weg, fremde bleiben, die neuste bleibt ({mwf()})")
+
+    print("F2) Webspace voll: Meldung + 1 Push in 24 h", flush=True)
+    pushes = []
+    ns["feedback_send"] = lambda kind, text, *a, **k: (pushes.append((kind, text, a)), (True, ""))[1]
+    ns["HS_TOTAL_MAX"] = ns["_hs_used"](hp) + 1000            # nur noch 1 KB Platz
+    w.liste([w.programm("9.8.0", osm)], sim)
+    st = ns["hs_run"]()
+    ok(st["notes"]["mw"][0] == "the web space is full (500 MB)" and "webcam_bewegung_9_8_0.py" not in mwf()
+       and "webcam_bewegung_9_7_0.py" in mwf() and st["err"], f"voll: gemeldet, nichts geschrieben, 9.7.0 bleibt ({st['notes']['mw']})")
+    ok(len(pushes) == 1 and "voll" in pushes[0][1] and "mw" in pushes[0][1] and hp not in pushes[0][1] and pushes[0][2][3] == "Homepage-Host",
+       f"eine Push-Nachricht über den bestehenden Weg (feedback_send), ohne Pfad ({pushes})")
+    ns["hs_run"]()
+    ns["hs_run"](now=time.time() + 3600)
+    ok(len(pushes) == 1, "höchstens 1 Push in 24 h")
+    ns["hs_run"](now=time.time() + 25 * 3600)
+    ok(len(pushes) == 2, "nach 24 h wieder eine")
+    ns["HS_TOTAL_MAX"] = 500 * 1024 * 1024
+    st = ns["hs_run"](now=time.time() + 26 * 3600)
+    ok(st["notes"]["mw"][0] == "updated" and len(pushes) == 2, "wieder Platz: geschrieben, kein Push")
 
     print("G) Host-Sperren", flush=True)
     ns["HOST"]["roots"] = (os.path.realpath(home),)
@@ -397,7 +420,8 @@ def lauf(datei, tmp):
     r4 = c.post("/api/hp_selbst", json={"action": "old_del", "on": True}, headers=HA)
     ok(r3.status_code == 200 and r3.get_json()["old_del"] is True and r4.status_code == 403, "Schalter über die API: nur der Admin")
     c.post("/api/hp_selbst", json={"action": "old_del", "on": False}, headers=H)
-    ok(ns["CFG"]["hs_old_del"] is False, "Schalter wieder aus")
+    c.post("/api/hp_selbst", json={"action": "old_del", "on": True}, headers=H)
+    ok(ns["CFG"]["hs_old_del"] is True, "Schalter aus / wieder an")
     pg = c.get("/hp-selbst", headers=H)
     html = pg.get_data(as_text=True)
     ok(pg.status_code == 200 and "Hält die Homepage selbst aktuell" in html and "hsRow" in html, "Seite /hp-selbst")
