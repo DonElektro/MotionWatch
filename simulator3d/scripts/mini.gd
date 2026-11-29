@@ -78,13 +78,16 @@ func _ready() -> void:
 	line1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line1.clip_text = true
 	h.add_child(line1)
+	var h2 := HBoxContainer.new()                    # 29.11.2026: the state at the start of the second line (the title has room)
+	h2.add_theme_constant_override("separation", 5)
+	h2.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dot = Label.new()
 	dot.text = "●"
-	dot.add_theme_font_size_override("font_size", 13)
-	h.add_child(dot)
+	dot.add_theme_font_size_override("font_size", 12)
+	h2.add_child(dot)
 	line3 = Label.new()                               # the state in a word
 	line3.add_theme_font_size_override("font_size", 12)
-	h.add_child(line3)
+	h2.add_child(line3)
 	var fold := Button.new()
 	fold.text = "▁"
 	fold.flat = true
@@ -109,7 +112,9 @@ func _ready() -> void:
 	line2.add_theme_font_size_override("font_size", 12)
 	line2.add_theme_color_override("font_color", Color(0.82, 0.86, 0.9))
 	line2.clip_text = true
-	v.add_child(line2)
+	line2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h2.add_child(line2)
+	v.add_child(h2)
 	line_cpu = Label.new()                            # MoveEye: device, version, its CPU
 	line_cpu.add_theme_font_size_override("font_size", 12)
 	line_cpu.add_theme_color_override("font_color", Color(0.65, 0.7, 0.77))
@@ -206,7 +211,7 @@ func _paint() -> void:
 	dot.add_theme_color_override("font_color", col)
 	line3.add_theme_color_override("font_color", col)
 	line3.text = "verbunden" if connected else ("wartet" if sending else "aus")
-	line1.text = "MoveEye Sim  %s" % main.VERSION
+	line1.text = "MoveEye Sim %s" % main.VERSION
 	var parts := PackedStringArray()
 	parts.append(("%.0f Bilder/s" % fps) if sending else "sendet nicht")
 	if own["pc"] >= 0:
@@ -215,7 +220,7 @@ func _paint() -> void:
 		parts.append("Sim %d %%" % roundi(own["sim"]))
 	if sending and main.net != null and main.net.port != main.stream_port:
 		parts.append("Port %d" % main.net.port)
-	line2.text = "  ·  ".join(parts)
+	line2.text = "·  " + "  ·  ".join(parts)
 	if connected:
 		var c: Dictionary = main.cpu_info
 		var mwp := PackedStringArray([(str(main.mw.get("device", "MoveEye")) + " " + str(main.mw.get("mw_version", ""))).strip_edges()])
