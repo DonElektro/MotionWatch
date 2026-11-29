@@ -54,6 +54,9 @@ func set_menu(v: bool) -> void:
 
 func _erlaubt(n: Node) -> bool:
 	"""what stays: the figure's own controls (explore with the figure, its children), the green stick, this button"""
+	for g in n.get_tree().get_nodes_in_group("ruhe_bleibt"):         # 29.11.2026: e.g. the HUD of «Das Hospiz» (horror_spiel.gd)
+		if g == n or (g as Node).is_ancestor_of(n):
+			return true
 	for a in [main.get("rover_pad"), _layer, person, person.get("camp")]:
 		if a != null and is_instance_valid(a) and (a == n or (a as Node).is_ancestor_of(n)):
 			return true

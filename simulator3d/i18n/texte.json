@@ -3749,6 +3749,12 @@
   "it": "Distintivo",
   "rm": "Insigna"
  },
+ "Abzeichen ({n} von {m})": {
+  "en": "Badges ({n} of {m})",
+  "fr": "Badges ({n} sur {m})",
+  "it": "Distintivi ({n} di {m})",
+  "rm": "Insignas ({n} da {m})"
+ },
  "Abzeichen und Aussichtspunkte im Bergtal zeigen": {
   "en": "Show badges and viewpoints of the mountain valley",
   "fr": "Afficher les badges et les points de vue de la vallée",
@@ -3821,6 +3827,12 @@
   "fr": "Insigne : bâtisseur de chemins",
   "it": "Distintivo: costruttore di sentieri",
   "rm": "Insigna: constructur da sendas"
+ },
+ "Abzeichen: {a}": {
+  "en": "Badge: {a}",
+  "fr": "Badge : {a}",
+  "it": "Distintivo: {a}",
+  "rm": "Insigna: {a}"
  },
  "Abzweigung Wyssgletscher": {
   "en": "Junction Wyssgletscher",
@@ -4189,6 +4201,12 @@
   "fr": "Tous les visiteurs partis",
   "it": "Tutti i visitatori via",
   "rm": "Tut ils visitaders davent"
+ },
+ "Alle drei Nächte überstanden": {
+  "en": "Survived all three nights",
+  "fr": "Les trois nuits surmontées",
+  "it": "Superate tutte e tre le notti",
+  "rm": "Surviv tut las trais notgs"
  },
  "Alle eingebauten Szenen. Klick = Szene laden (Besucher kommen von selbst). Grün = neu.": {
   "en": "All built-in scenes. Click = load scene (visitors come by themselves). Green = new.",
@@ -11216,6 +11234,12 @@
   "it": "Conosco quel cappello - la guida alpina! Allora sei suo nipote. Piacere.",
   "rm": "Quest chapè enconusch jau - il guid da muntogna! Lura es ti ses biadi. Ma legra."
  },
+ "Den Hüttenschlüssel gefunden": {
+  "en": "Found the hut key",
+  "fr": "Clé de la cabane trouvée",
+  "it": "Trovata la chiave della baita",
+  "rm": "Chattà la clav da la chamona"
+ },
  "Den Kopf steuert gerade: %s – deine Befehle wirken erst danach.": {
   "en": "The head is currently steered by: %s – your commands only work afterwards.",
   "fr": "La tête est dirigée en ce moment par : %s – tes commandes n’agissent qu’après.",
@@ -12252,6 +12276,12 @@
   "fr": "La tache chaude est juste hors de l'image thermique – à quelques pas de l'entrée de la tente. Vas-y – avec «Explorer» ou avec la vue – et cherche-la.",
   "it": "La macchia calda è appena fuori dalla termocamera – a pochi passi dall'ingresso della tenda. Vai lì – con «Esplorare» o con la vista – e cercala.",
   "rm": "Il fleck chaud è just ordaifer il maletg termic – paucs pass davant l'entrada da la tenda. Va là – cun «Explorar» u cun la vista – e tschertga."
+ },
+ "Der warme Fleck war im Wärmebild vor dem Zelteingang. Geh mit «Erkunden» ein paar Schritte hin.": {
+  "en": "In the thermal image the warm spot was in front of the tent entrance. Use «Explore» and walk a few steps there.",
+  "fr": "Dans l’image thermique, la tache chaude était devant l’entrée de la tente. Avec «Explorer», fais quelques pas jusque-là.",
+  "it": "Nell’immagine termica la macchia calda era davanti all’ingresso della tenda. Con «Esplorare» fai qualche passo fin lì.",
+  "rm": "En il maletg termic era il fló chaud davant l’entrada da la tenda. Va cun «Explorar» in pèr pass fin là."
  },
  "Der Wasserfall ist der erste Fall, die Schlucht der zweite. Danach kommt der See.": {
   "en": "The waterfall is the first fall, the gorge the second. Then comes the lake.",
@@ -13721,6 +13751,12 @@
   "it": "La porta si apre",
   "rm": "L'esch s'avra"
  },
+ "Die Uhrzeit steht oben links auf der Aufnahme «Die Glocke, ganz nah» aus der zweiten Nacht.": {
+  "en": "The time is at the top left of the recording «The bell, very close» from the second night.",
+  "fr": "L’heure figure en haut à gauche de l’enregistrement «La cloche, tout près» de la deuxième nuit.",
+  "it": "L’ora è in alto a sinistra nella registrazione «La campana, vicinissima» della seconda notte.",
+  "rm": "L’ura stat sisum a sanestra da la registraziun «La stgella, fitg datiers» da la segunda notg."
+ },
  "Die Umgebung bestimmt, welche Dinge zusätzlich in die Szene kommen. Gebäude, Strassen, Wald und Wasser kommen immer vom echten Ort.": {
   "en": "The surroundings decide which extra things come into the scene. Buildings, roads, forest and water always come from the real place.",
   "fr": "L’environnement détermine quels objets supplémentaires viennent dans la scène. Bâtiments, routes, forêt et eau viennent toujours du vrai lieu.",
@@ -14769,6 +14805,18 @@
   "fr": "Appuie sur K pour regarder dans le cristal – il te montre un danger ou un chemin.",
   "it": "Premi K per guardare nel cristallo – ti mostra un pericolo o una strada.",
   "rm": "Smatga K per guardar en il cristal – el ta mussa lura in privel u ina via."
+ },
+ "Drück nochmals «Hinweis», dann findest du ihn sicher.": {
+  "en": "Press «Hint» once more and you will surely find it.",
+  "fr": "Appuie encore une fois sur «Indice», et tu la trouveras à coup sûr.",
+  "it": "Premi ancora «Indizio» e la troverai di sicuro.",
+  "rm": "Smatga anc ina giada «Indizi», lura la chattas segir."
+ },
+ "Drück «Suchen gehen» – dann mit «Erkunden» zu Fuss zum warmen Fleck.": {
+  "en": "Press «Go and search» – then walk to the warm spot with «Explore».",
+  "fr": "Appuie sur «Aller chercher» – puis va à pied jusqu’à la tache chaude avec «Explorer».",
+  "it": "Premi «Vai a cercare» – poi con «Esplorare» vai a piedi fino alla macchia calda.",
+  "rm": "Smatga «Ir a tschertgar» – lura va cun «Explorar» a pe fin tar il fló chaud."
  },
  "DS18B20": {
   "en": "DS18B20",
@@ -16080,6 +16128,12 @@
   "fr": "Un soir d’automne tranquille sur l’alpage. Tu te promènes avec Maggie, votre petit chien. MoveEye est de la partie, lui aussi.",
   "it": "Una tranquilla sera d’autunno sull’alpe. Vai a passeggio con Maggie, il vostro cagnolino. Anche MoveEye è con te.",
   "rm": "Ina saira d’atun quieta sin l’alp. Ti vas a spass cun Maggie, voss pitschen chaun. Er MoveEye è cun tai."
+ },
+ "Ein Rätsel ohne Hinweis gelöst": {
+  "en": "Solved a riddle without a hint",
+  "fr": "Une énigme résolue sans indice",
+  "it": "Risolto un enigma senza suggerimento",
+  "rm": "Schlià in enigma senza indicaziun"
  },
  "Ein Schaf hat sich von der Herde getrennt - ein schwarzes, gut zu erkennen. Zuletzt war es beim Riedmoos. Hältst du die Augen offen?": {
   "en": "A sheep has left the flock - a black one, easy to spot. It was last at the Riedmoos. Will you keep your eyes open?",
@@ -18757,6 +18811,12 @@
   "it": "Finestre",
   "rm": "Fanestras"
  },
+ "Fenster ausblenden": {
+  "en": "Hide windows",
+  "fr": "Masquer les fenêtres",
+  "it": "Nascondi le finestre",
+  "rm": "Zuppentar las fanestras"
+ },
  "Fenster ausblenden (zurück über «Fenster» in der Leiste unten)": {
   "en": "Hide window (back via «Windows» in the bar at the bottom)",
   "fr": "Masquer la fenêtre (retour via «Fenêtres» dans la barre en bas)",
@@ -18774,6 +18834,12 @@
   "fr": "Fenêtre avec rideau (la TV scintille)",
   "it": "Finestra con tenda (la TV tremola)",
   "rm": "Fanestra cun cortina (la televisiun sbrigliescha)"
+ },
+ "Fenster zeigen": {
+  "en": "Show windows",
+  "fr": "Afficher les fenêtres",
+  "it": "Mostra le finestre",
+  "rm": "Mussar las fanestras"
  },
  "Fenster zeigen / ausblenden": {
   "en": "Show / hide window",
@@ -25247,6 +25313,12 @@
   "it": "Io (PC)",
   "rm": "Jau (PC)"
  },
+ "Ich bin Blinki. Wenn du in einem Rätsel feststeckst, sage ich dir Bescheid. «Erkunden» = zu Fuss, «Pause» oder Esc = Pause.": {
+  "en": "I am Blinki. If you get stuck in a riddle, I will let you know. «Explore» = on foot, «Pause» or Esc = pause.",
+  "fr": "Je suis Blinki. Si tu bloques sur une énigme, je te le dirai. «Explorer» = à pied, «Pause» ou Échap = pause.",
+  "it": "Sono Blinki. Se resti bloccata in un enigma, te lo dico io. «Esplorare» = a piedi, «Pausa» o Esc = pausa.",
+  "rm": "Jau sun Blinki. Sche ti stas airi tar in enigma, ta di jau quai. «Explorar» = a pe, «Pausa» u Esc = pausa."
+ },
  "Ich bin das Auge von MoveEye. Ich zeige dir das Bedienfeld des Simulators Schritt für Schritt – und wenn ich blinzle, ist alles gut.": {
   "en": "I am the eye of MoveEye. I show you the control panel of the simulator step by step – and when I blink, all is well.",
   "fr": "Je suis l’œil de MoveEye. Je te montre le panneau du simulateur pas à pas – et quand je cligne, tout va bien.",
@@ -25960,6 +26032,12 @@
   "fr": "toujours en hiver",
   "it": "sempre d'inverno",
   "rm": "adina d'enviern"
+ },
+ "Immer noch nichts? «Hinweis» zeigt einen schwachen Lichtpunkt an der Stelle.": {
+  "en": "Still nothing? «Hint» shows a faint point of light at the spot.",
+  "fr": "Toujours rien ? «Indice» montre un faible point lumineux à cet endroit.",
+  "it": "Ancora niente? «Indizio» mostra un debole punto luminoso nel posto.",
+  "rm": "Anc adina nagut? «Indizi» mussa in flaivel punct da glisch al lieu."
  },
  "Immer wenn der Camper aufs Handy schaut, holt das Eichhörnchen eine Nuss vom Tisch und versteckt sie im Astloch. Der Haufen dort wächst.": {
   "en": "Whenever the camper looks at his phone, the squirrel takes a nut from the table and hides it in the knothole. The pile there grows.",
@@ -28908,6 +28986,12 @@
   "it": "Modalità bambini: chiedere un calcolo per uscire (spento = basta un clic su «Adulti»)",
   "rm": "Modus d’uffants: dar in quint per bandunar (deactivà = in clic sin «Creschids» basta)"
  },
+ "Kinder-Modus: «Das Hospiz» ist beendet.": {
+  "en": "Children’s mode: «The Hospice» has ended.",
+  "fr": "Mode enfants : «L'Hospice» est terminé.",
+  "it": "Modalità bambini: «L'Ospizio» è terminato.",
+  "rm": "Modus d’uffants: «L'Ospizi» è terminà."
+ },
  "Kindermodus an": {
   "en": "Children’s mode on",
   "fr": "Mode enfants activé",
@@ -29347,6 +29431,12 @@
   "fr": "Viens !",
   "it": "Vieni!",
   "rm": "Vegni!"
+ },
+ "Kommst du nicht weiter? «Hinweis» gibt zuerst einen Tipp, dann die Lösung.": {
+  "en": "Stuck? «Hint» first gives a tip, then the solution.",
+  "fr": "Tu bloques ? «Indice» donne d’abord une astuce, puis la solution.",
+  "it": "Non vai avanti? «Indizio» dà prima un consiglio, poi la soluzione.",
+  "rm": "Na vegns ti betg vinavant? «Indizi» dat l’emprim in cussegl, lura la soluziun."
  },
  "Kommt bald": {
   "en": "Coming soon",
@@ -32009,6 +32099,12 @@
   "it": "Maggie fa parte della storia in questo momento",
   "rm": "Maggie fa ussa part da l'istorgia"
  },
+ "Maggie gesteuert": {
+  "en": "Steered Maggie",
+  "fr": "Maggie dirigée",
+  "it": "Hai guidato Maggie",
+  "rm": "Manà Maggie"
+ },
  "Maggie gräbt den Wegweiser frei. Daran hängt ein Kartenstück!": {
   "en": "Maggie digs out the signpost. A map piece is hanging on it!",
   "fr": "Maggie dégage le panneau. Un morceau de carte y est accroché !",
@@ -32187,6 +32283,24 @@
   "fr": "Maggie t’accompagne",
   "it": "Maggie viene con te",
   "rm": "Maggie vegn cun tai"
+ },
+ "Maggie kommt mit (zu Fuss: H = Maggie steuern, die Figur folgt)": {
+  "en": "Maggie comes along (on foot: H = steer Maggie, the figure follows)",
+  "fr": "Maggie vient aussi (à pied : H = diriger Maggie, le personnage suit)",
+  "it": "Maggie viene con te (a piedi: H = guida Maggie, il personaggio segue)",
+  "rm": "Maggie vegn cun (a pe: H = manar Maggie, la figura suonda)"
+ },
+ "Maggie kommt nicht durch – geh näher zu ihr": {
+  "en": "Maggie can’t get through – go closer to her",
+  "fr": "Maggie ne passe pas – rapproche-toi d’elle",
+  "it": "Maggie non riesce a passare – avvicinati a lei",
+  "rm": "Maggie na po betg passar – va pli datiers dad ella"
+ },
+ "Maggie kommt … ({m} m) – dann steuerst du sie": {
+  "en": "Maggie is coming … ({m} m) – then you steer her",
+  "fr": "Maggie arrive … ({m} m) – ensuite tu la diriges",
+  "it": "Maggie arriva … ({m} m) – poi la guidi tu",
+  "rm": "Maggie vegn … ({m} m) – lura la manas ti"
  },
  "Maggie kriecht durch enge Stellen und öffnet den Weg": {
   "en": "Maggie crawls through narrow spots and opens the way",
@@ -35576,6 +35690,12 @@
   "it": "Avvia la notte (time-lapse)",
   "rm": "Cumenzar la notg (accelerà)"
  },
+ "Nacht wählen:": {
+  "en": "Choose night:",
+  "fr": "Choisir la nuit :",
+  "it": "Scegli la notte:",
+  "rm": "Tscherner la notg:"
+ },
  "Nacht {n}": {
   "en": "Night {n}",
   "fr": "Nuit {n}",
@@ -35804,6 +35924,12 @@
   "fr": "La nuit, de petits points verts brillent dans la petite grotte. Lumière froide : l’image thermique ne les voit pas.",
   "it": "Di notte nella piccola grotta brillano puntini verdi. Luce fredda: l’immagine termica non li vede.",
   "rm": "La notg glischan en la pitschna cuvel puncts verds. Glisch fraida: il maletg termic na las vesa betg."
+ },
+ "Nachts mit der Stirnlampe unterwegs": {
+  "en": "Out at night with the headlamp",
+  "fr": "Dehors la nuit avec la lampe frontale",
+  "it": "Fuori di notte con la lampada frontale",
+  "rm": "Da notg en viadi cun la lampa da frunt"
  },
  "Nachts mit Stirnlampe oder Handylicht": {
   "en": "At night with head torch or phone light",
@@ -40698,6 +40824,12 @@
   "fr": "Crier",
   "it": "Gridare",
   "rm": "Clamar"
+ },
+ "Rufen abgebrochen": {
+  "en": "Calling cancelled",
+  "fr": "Appel annulé",
+  "it": "Richiamo annullato",
+  "rm": "Clamar interrut"
  },
  "Ruhe": {
   "en": "Quiet",
@@ -53338,6 +53470,18 @@
   "rm": "Memia baud! Spetga fin che la trav è bunamain plaina.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
+ "Zu Fuss mit der Stirnlampe. Esc = zurück zum Lager.": {
+  "en": "On foot with the headlamp. Esc = back to the camp.",
+  "fr": "À pied avec la lampe frontale. Échap = retour au campement.",
+  "it": "A piedi con la lampada frontale. Esc = ritorno al campo.",
+  "rm": "A pe cun la lampa da frunt. Esc = enavos al champ."
+ },
+ "Zu Fuss mit der Stirnlampe. Maggie ist bei dir – {k} = Maggie steuern, die Figur folgt. Esc = zurück zum Lager.": {
+  "en": "On foot with the headlamp. Maggie is with you – {k} = steer Maggie, the figure follows. Esc = back to the camp.",
+  "fr": "À pied avec la lampe frontale. Maggie est avec toi – {k} = diriger Maggie, le personnage suit. Échap = retour au campement.",
+  "it": "A piedi con la lampada frontale. Maggie è con te – {k} = guida Maggie, il personaggio segue. Esc = ritorno al campo.",
+  "rm": "A pe cun la lampa da frunt. Maggie è tar tai – {k} = manar Maggie, la figura suonda. Esc = enavos al champ."
+ },
  "Zu gross für MoveEye (höchstens 100 MB) – bitte auf dem PC oder einem USB-Stick sichern.": {
   "en": "Too big for MoveEye (at most 100 MB) – please back up on the PC or a USB stick.",
   "fr": "Trop grand pour MoveEye (100 Mo au maximum) – veuillez sauvegarder sur le PC ou une clé USB.",
@@ -53705,6 +53849,12 @@
   "it": "Alla testa",
   "rm": "Tar il chau"
  },
+ "Zum Lager": {
+  "en": "To the camp",
+  "fr": "Au campement",
+  "it": "Al campo",
+  "rm": "Al champ"
+ },
  "Zum letzten Checkpoint": {
   "en": "To the last checkpoint",
   "fr": "Au dernier point de contrôle",
@@ -53867,6 +54017,12 @@
   "fr": "Retour au modèle complet",
   "it": "Torna al modello completo",
   "rm": "Enavos al model entir"
+ },
+ "Zurück zum Lager": {
+  "en": "Back to the camp",
+  "fr": "Retour au campement",
+  "it": "Ritorno al campo",
+  "rm": "Enavos al champ"
  },
  "Zurück zum Menü": {
   "en": "Back to the menu",
@@ -54738,6 +54894,12 @@
   "it": "Apri la cassetta con i tre segni (azione)",
   "rm": "Avra la chascha cun ils trais segns (acziun)",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Öffne «Aufnahmen»: die Ziffern stehen warm an der Hüttenwand – nur im Wärmebild zu sehen.": {
+  "en": "Open «Recordings»: the digits are written warm on the hut wall – visible only in the thermal image.",
+  "fr": "Ouvre «Enregistrements» : les chiffres sont écrits en chaud sur le mur de la cabane – visibles seulement dans l’image thermique.",
+  "it": "Apri «Registrazioni»: le cifre sono scritte calde sulla parete della baita – visibili solo nell’immagine termica.",
+  "rm": "Avra «Registraziuns»: las cifras stattan chaudas sin la paraid da la chamona – visiblas mo en il maletg termic."
  },
  "Öffnen": {
   "en": "Open",

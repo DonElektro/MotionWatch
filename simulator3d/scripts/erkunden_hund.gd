@@ -17,6 +17,9 @@ extends Node
 ##     Ab 29.11.2026 09:07 (hund_beissziele.gd): Äste / Stöcke am Boden (kurze trägt er, lange schleift er), Wanderstöcke,
 ##     der Rucksack am Boden (Camp: am Griff geschleift), der getragene Rucksack (er hängt sich an den Riemen, die Person
 ##     wird leicht gezogen) und der Jackenärmel (nur wenn die Person sitzt, sich duckt oder kriecht).
+##   * Wechsel zum Hund nur bis 25 m (Besitzer 29.11.2026, 17:39): weiter weg ruft der Wechsel ihn zuerst («Maggie kommt …»,
+##     Befehl «Komm!») und schaltet um, sobald er höchstens 25 m entfernt ist (nochmals = Rufen abbrechen, nach 30 s aufgeben).
+##     Gilt auch in den Kapiteln des ersten Spiels (kit_abenteuer.maggie_wechsel, MAGGIE_NAH).
 ##   * Tasten frei belegbar: erkunden_tasten.gd (Hinweise und Knöpfe zeigen die eigene Belegung).
 ## Lite: dasselbe (ein Hund), keine Erd-Krümel beim Graben, keine Pfotenspuren.
 ## Steuerbefehl {"action": "explore", "hund": {"steuern": bool, "trick": id, "befehl": komm | fuss | folgen,
@@ -40,6 +43,11 @@ const SPIELZEUGE := ["ball", "stock", "seil"]
 var person
 var main
 var steuert := false                 # true = man steuert den Hund
+const NAH := 25.0                    # m: weiter weg wird der Hund zuerst gerufen (Besitzer 29.11.2026, 17:39)
+const RUF_MAX := 30.0                # s: so lange wartet der Wechsel auf ihn, dann aufgeben
+var fuer_mw_still := false           # «Das Hospiz» (horror_spiel.gd): MoveEye hört das Bellen nicht (kein Alarm durch Maggie)
+var ruf_wechsel := false             # gerufen: sobald er höchstens NAH entfernt ist, wird umgeschaltet
+var _ruf_t := 0.0
 var benutzt := false                 # einmal gesteuert / gerufen: der Hund bleibt auch mit «Maggie» aus
 var person_folgt := false            # beim Steuern des Hundes: die Person geht mit
 var modus := "folgen"                # folgen | fuss | komm | holen | bringen | steht
@@ -141,10 +149,31 @@ func bereit() -> bool:
 	return gang != null and is_instance_valid(gang) and gang.ok_
 
 
+func abstand() -> float:
+	"""m (flach) zwischen Person und Hund; -1 = es gibt den Hund (noch) nicht"""
+	var h := hund()
+	if h == null or not person.ok():
+		return -1.0
+	var a: Vector3 = person.actor.global_position
+	return Vector2(h.global_position.x - a.x, h.global_position.z - a.z).length()
+
+
 func umschalten(v: bool) -> void:
-	"""Person (false) oder Hund (true) steuern"""
+	"""Person (false) oder Hund (true) steuern. Zum Hund nur, wenn er höchstens NAH entfernt ist - sonst wird er zuerst
+	gerufen («Maggie kommt …») und es schaltet um, sobald er nah ist (nochmals drücken = Rufen abbrechen)"""
 	if v == steuert:
 		return
+	if v and abstand() > NAH:
+		if ruf_wechsel:
+			ruf_wechsel = false
+			main.start_info = T.t("Rufen abgebrochen")
+			return
+		befehl("komm")
+		ruf_wechsel = true
+		_ruf_t = 0.0
+		main.start_info = T.t("Maggie kommt … ({m} m) – dann steuerst du sie", {"m": int(abstand())})
+		return
+	ruf_wechsel = false
 	steuert = v
 	if v:
 		benutzt = true
@@ -261,6 +290,15 @@ func _process(dt: float) -> void:
 	_spielzeug_tick(dt)
 	if not bereit():
 		return
+	if ruf_wechsel:                                          # gerufen (umschalten): umschalten, sobald er nah ist
+		_ruf_t += dt
+		var d := abstand()
+		if d >= 0.0 and d <= NAH:
+			umschalten(true)
+		elif _ruf_t > RUF_MAX or modus != "komm":
+			ruf_wechsel = false
+			if _ruf_t > RUF_MAX:
+				main.start_info = T.t("Maggie kommt nicht durch – geh näher zu ihr")
 	_beissen_tick(dt)
 	if steuert:
 		return                                             # die Eingabe kommt aus explore_person.gd (eingabe())
@@ -951,7 +989,8 @@ func _bellen() -> void:
 	if not bereit():
 		return
 	var p: Vector3 = gang.schnauze()
-	main.add_sound(-8.0, p, 0.6)                            # MoveEye hört es (Mikrofon)
+	if not fuer_mw_still:
+		main.add_sound(-8.0, p, 0.6)                        # MoveEye hört es (Mikrofon)
 	if not bool(main.sound_on) or DisplayServer.get_name() == "headless":
 		return
 	if _bellen_wav == null:
@@ -972,7 +1011,8 @@ func _bellen() -> void:
 
 func _bellen_kurz() -> void:
 	if bereit():
-		main.add_sound(-14.0, gang.schnauze(), 0.3)
+		if not fuer_mw_still:
+			main.add_sound(-14.0, gang.schnauze(), 0.3)
 
 
 func _graben_fx() -> void:
@@ -1169,7 +1209,7 @@ func _layout() -> void:
 
 
 func info() -> Dictionary:
-	var o := {"steuert": steuert, "da": bereit(), "modus": modus, "person_folgt": person_folgt, "leiste": _bar.visible,
+	var o := {"steuert": steuert, "ruf_wechsel": ruf_wechsel, "abstand": snappedf(abstand(), 0.1), "da": bereit(), "modus": modus, "person_folgt": person_folgt, "leiste": _bar.visible,
 			"rad": _rad.visible, "spielzeug": str(spielzeug.get("zustand", "")), "spielzeug_art": spielzeug_art(),
 			"beissen": str(beissen.get("phase", "")), "beissen_art": str(beissen.get("art", "")), "beissen_was": str(beissen.get("was", "")),
 			"ziele": get_tree().get_nodes_in_group(Ziele.GRUPPE).size(), "riemen": _riemen != null and _riemen.visible, "meldung": meldung,

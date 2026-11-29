@@ -36,6 +36,9 @@ extends Node
 ##   main.horror.mood_slot() -> {"id": "horror", "name": "Horror", "locked": bool, "has_password": bool, "kids": bool}
 ##   main.horror.open_from_mood(on_close: Callable)   # Passwort (oder beim ersten Mal festlegen) -> Warnung -> Startbild;
 ##                                                    # on_close.call(started: bool) wenn der Modus wieder zu ist
+## Spielweise wie im ersten Spiel (Besitzer 29.11.2026, horror_spiel.gd, Haken «spiel»): schlanker Bildschirm (einmal beim Start,
+##   beim Ende zurück), «🥾 Erkunden» zu Fuss mit Maggie (H = Person ⇄ Maggie wie «Frei erkunden»), Blinki mit gestaffelter
+##   Hilfe in den Rätseln, Abzeichen, Nacht wählen, Pause-Knopf; der Kinder-Modus beendet das Hospiz sofort.
 ## Lite: _lite() (Bergtal._lite() = Bib.lite() = Engine-Meta «lite»): keine Schatten der Lampen, weniger Geräusche gleichzeitig.
 ## Test / Fernsteuerung: /control {"action": "horror", "do": "info" | "set_password" | "unlock" | "start" | "skip" | "pause" |
 ##   "resume" | "choose" | "stop" | "clip", …} (Passwort nur über "pw", wird nie ausgegeben oder geloggt).
@@ -136,6 +139,7 @@ var _pw2: LineEdit
 var _msg: Label
 var test_mode := false                 # Kapitel-Sprung (devtool_kapitel.gd): progress and riddles under «…_test» (_pk, raetsel_key)
 var raetsel = null                     # horror_raetsel.gd: the riddles of the 3 chapters (key, code on the wall, time)
+var spiel = null                       # horror_spiel.gd: Spielweise wie im ersten Spiel (schlank, zu Fuss mit Maggie, Blinki, Abzeichen)
 
 
 static func _lite() -> bool:
@@ -143,8 +147,15 @@ static func _lite() -> bool:
 	return Bergtal._lite()
 
 
+func _init() -> void:
+	spiel = preload("res://scripts/horror_spiel.gd").new()        # spiel (already here: tests call the cards before _ready)
+	spiel.h = self
+	add_child(spiel)
+
+
 func _ready() -> void:
 	_load()
+	spiel.laden()
 	raetsel = preload("res://scripts/horror_raetsel.gd").new()     # raetsel
 	raetsel.h = self
 	add_child(raetsel)
@@ -402,6 +413,7 @@ func _ensure_ui() -> void:
 	_scare.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(_scare)
 	_build_hud()
+	spiel.bauen(_ui)                                           # spiel: the bar (Erkunden, Pause, Fenster) and Blinki's line
 	_ui_snd = AudioStreamPlayer.new()
 	add_child(_ui_snd)
 
@@ -697,8 +709,9 @@ func _show_start() -> void:
 		b.pressed.connect(func(): end_kind = k)
 		grid.add_child(b)
 	_strength_row(v)
-	var r := _row(v)
 	var done := int(pr.get("done", 0)) if pr is Dictionary else 0
+	spiel.start_zeilen(v, done)                                 # spiel: «Maggie kommt mit», Nacht wählen
+	var r := _row(v)
 	if done > 0 and done < 3:
 		_button(r, T.t("Weiter mit Nacht {n}", {"n": done + 1}), func(): _continue(done + 1), true)
 		_button(r, T.t("Von vorne"), func(): begin(1))
@@ -764,6 +777,8 @@ func _input(ev: InputEvent) -> void:
 	if not (ev is InputEventKey and ev.pressed and not ev.echo and (ev as InputEventKey).keycode == KEY_ESCAPE):
 		return
 	if running:
+		if (main.explore != null and bool(main.explore.on)) or spiel.esc_gehoert_erkunden():
+			return                                              # spiel: walking - Esc ends it first (explore.gd), back at the camp
 		_set_pause(not paused)
 		get_viewport().set_input_as_handled()
 	elif phase in ["setpw", "lock", "warn", "start", "clips"]:
@@ -812,6 +827,7 @@ func begin(n: int) -> void:
 	paused = false
 	_hud.visible = false
 	_hide_residents()
+	spiel.beginn()                                              # spiel: slim screen (once), Blinki
 	_door_to = 0.25 if n == 2 and str(choices.get("d1", "")) == "follow" else 0.0
 	if _hut_door != null:
 		_hut_door.rotation.y = _door_to
@@ -894,6 +910,7 @@ func stop() -> void:
 		_bright.visible = false
 	if _drone != null:
 		_drone.stop()
+	spiel.ende()                                                # spiel: walking off, everything back as before
 	_close_all(_started_once)
 
 
@@ -925,6 +942,7 @@ func _set_pause(on: bool) -> void:
 				_morning())
 		if not clips.is_empty():
 			_button(r, T.t("Aufnahmen"), func(): _show_clips(func(): _set_pause(true)))
+		spiel.pause_knoepfe(r)                                  # spiel
 		_button(r, T.t("Beenden"), stop)
 	else:
 		_clear_card()
@@ -1270,6 +1288,7 @@ func _ending_card() -> void:
 			_text(v, T.t("In MoveEyes Verlauf ist eine Aufnahme mehr, als in der Nacht passiert ist. Sie trägt das Datum von morgen Nacht."))
 			_text(v, T.t("Was im Hospiz geschah, bleibt ungeklärt."), 15, Color(0.95, 0.8, 0.55), true)
 	_text(v, T.t("Für die Mutigste – du hast alle drei Nächte überstanden."), 14, UI.MUT, true)
+	spiel.abzeichen_zeile(v)                                    # spiel: the badges of this Spielstand
 	var r := _row(v)
 	_button(r, T.t("Aufnahmen"), func(): _show_clips(_ending_card))
 	_button(r, T.t("Fertig"), stop, true)
@@ -2089,6 +2108,8 @@ func command(d: Dictionary) -> Dictionary:
 	var what := str(d.get("do", "info"))
 	if what.begins_with("r_"):                                  # raetsel
 		return raetsel.command(d)
+	if what == "spiel":                                         # spiel
+		return spiel.command(d)
 	match what:
 		"info":
 			return {"ok": true, "unlocked": unlocked, "via": unlock_via, "may_play": may_play(), "has_password": has_password(), "phase": phase, "running": running,
@@ -2096,7 +2117,8 @@ func command(d: Dictionary) -> Dictionary:
 					"t": snappedf(_t, 0.1), "beat": _bi, "beats": _beats.size(), "clips": clips.size(), "jumps": _jumps,
 					"fig": [snappedf(_fig.global_position.x, 0.1), snappedf(_fig.global_position.z, 0.1)] if _fig != null and _fig.visible else null,
 					"hut": [snappedf(_hut.global_position.x, 0.1), snappedf(_hut.global_position.z, 0.1)] if _hut != null else null,
-					"clock": _hhmm(), "fog": snappedf(main.env.fog_density, 0.001), "lite": _lite(), "slot": mood_slot()}
+					"clock": _hhmm(), "fog": snappedf(main.env.fog_density, 0.001), "lite": _lite(), "slot": mood_slot(),
+					"spiel": spiel.info()}
 		"open":
 			_after_unlock = Callable()
 			open()
