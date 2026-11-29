@@ -111,14 +111,7 @@ static func start(main: Node) -> void:
 	if not on():
 		return
 	var q := _query()
-	var sp := str(q.get("sprache", "")).to_lower()
-	if sp in T.codes():
-		T.set_lang(sp)
-	elif T.choice() in ["", "auto"]:
-		var nav = JavaScriptBridge.eval("(navigator.language || 'de').slice(0, 2).toLowerCase()", true)
-		if typeof(nav) == TYPE_STRING and str(nav) in T.codes():
-			T.set_moveeye_lang(str(nav))             # wie die Sprache, die MoveEye meldet: eine eigene Wahl gilt vor
-	_symbols()
+	sprache_und_schrift()
 	var spm := spar()
 	if spm != "":                                    # schon vor dem Aufbau der Welt: kein MSAA, 3D-Ansicht im Rahmen von SPAR_PX
 		var vp := main.get_viewport()
@@ -127,17 +120,18 @@ static func start(main: Node) -> void:
 		vp.scaling_3d_scale = spar_scale(main.get_tree().root.size, vp.scaling_3d_scale)
 		print("web: Spar-Modus «%s» (Fenster %d × %d, 3D-Schärfe %.2f)" % [spm, main.get_tree().root.size.x,
 			main.get_tree().root.size.y, vp.scaling_3d_scale])
-	var demo = preload("res://scripts/web_demo.gd").new()
+	# load statt preload (28.11.2026): die kleine Web-Ausgabe «Roboter-Labor Web» (labor_web.gd) braucht web.gd ohne diese Teile
+	var demo = load("res://scripts/web_demo.gd").new()
 	demo.name = "WebDemo"
 	demo.main = main
 	main.web_demo = demo
 	main.add_child(demo)
-	var wm = preload("res://scripts/web_moveeye.gd").new()     # Demo beim Host: mit dem Demo-MoveEye der Homepage (Schalter «Mehr»)
+	var wm = load("res://scripts/web_moveeye.gd").new()     # Demo beim Host: mit dem Demo-MoveEye der Homepage (Schalter «Mehr»)
 	wm.name = "WebMoveEye"
 	wm.main = main
 	main.add_child(wm)
 	if q.has("test"):                               # Tests in Chromium: window.mwControl (web_bruecke.gd)
-		var wt = preload("res://scripts/web_bruecke.gd").new()
+		var wt = load("res://scripts/web_bruecke.gd").new()
 		wt.name = "WebTest"
 		wt.main = main
 		main.add_child(wt)
@@ -148,6 +142,21 @@ static func start(main: Node) -> void:
 		print("web: %d fps, %d MB statisch, %d MB Grafik" % [Engine.get_frames_per_second(), OS.get_static_memory_usage() / 1048576,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576]))
 	main.add_child(t)
+
+
+static func sprache_und_schrift() -> void:
+	"""die Sprache aus ?sprache=… oder der des Browsers und die Rückfall-Schrift für Symbole (auch das Roboter-Labor im
+	Browser, labor_web.gd)"""
+	if not on():
+		return
+	var sp := str(_query().get("sprache", "")).to_lower()
+	if sp in T.codes():
+		T.set_lang(sp)
+	elif T.choice() in ["", "auto"]:
+		var nav = JavaScriptBridge.eval("(navigator.language || 'de').slice(0, 2).toLowerCase()", true)
+		if typeof(nav) == TYPE_STRING and str(nav) in T.codes():
+			T.set_moveeye_lang(str(nav))             # wie die Sprache, die MoveEye meldet: eine eigene Wahl gilt vor
+	_symbols()
 
 
 static func _symbols() -> void:

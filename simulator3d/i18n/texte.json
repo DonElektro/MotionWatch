@@ -8228,6 +8228,12 @@
   "it": "Allegare uno screenshot – l’immagine della finestra del simulatore (ridotta)",
   "rm": "Agiuntar in maletg dal visur – il maletg da la fanestra dal simulatur (reducì)"
  },
+ "Bildschirmfoto mitschicken – die Labor-Ansicht (klein)": {
+  "en": "Send a screenshot – the lab view (small)",
+  "fr": "Joindre une capture d’écran – la vue du labo (petite)",
+  "it": "Allega uno screenshot – la vista del laboratorio (piccola)",
+  "rm": "Trametter in maletg dal visur – la vista dal labor (pitschna)"
+ },
  "Bildschirmfoto zur Rückmeldung von ": {
   "en": "Screenshot for the feedback of ",
   "fr": "Capture pour le retour du ",
@@ -8305,6 +8311,12 @@
   "fr": "Merci de choisir au moins un test.",
   "it": "Per favore scegliere almeno un test.",
   "rm": "Per plaschair tscherner almain in test."
+ },
+ "Bitte schreib ein paar Wörter.": {
+  "en": "Please write a few words.",
+  "fr": "Écris quelques mots, s’il te plaît.",
+  "it": "Scrivi qualche parola, per favore.",
+  "rm": "Scriva p.pl. in pèr pleds."
  },
  "Bitte zuerst die Datei wählen (webcam_bewegung_X.py).": {
   "en": "Please choose the file first (webcam_bewegung_X.py).",
@@ -9864,6 +9876,12 @@
   "fr": "L’image de ce simulateur est envoyée au MoveEye de démo de ce site.",
   "it": "L’immagine di questo simulatore va al MoveEye demo su questa homepage.",
   "rm": "Il maletg da quest simulatur va al MoveEye da demo sin questa pagina d’internet."
+ },
+ "Das Bildschirmfoto ging nicht mit – bitte ohne Bild senden.": {
+  "en": "The screenshot could not be sent – please send without a picture.",
+  "fr": "La capture n’a pas pu être envoyée – envoie sans image, s’il te plaît.",
+  "it": "Lo screenshot non è stato inviato – invia senza immagine, per favore.",
+  "rm": "Il maletg dal visur n’è betg ì – trametta p.pl. senza maletg."
  },
  "Das Biwak": {
   "en": "The bivouac",
@@ -12959,6 +12977,12 @@
   "fr": "La mère devant, les canetons derrière – et le dernier traîne, court pour rattraper et culbute.",
   "it": "La mamma davanti, gli anatroccoli dietro – e l’ultimo si attarda, corre dietro e fa un capitombolo.",
   "rm": "La mamma davant, ils giuvens davos – ed il davos sa perda il temp, cuorra suenter e fa ina chapitumbla."
+ },
+ "Die Nachricht ist zu lang.": {
+  "en": "The message is too long.",
+  "fr": "Le message est trop long.",
+  "it": "Il messaggio è troppo lungo.",
+  "rm": "Il messadi è memia lung."
  },
  "Die Nacht": {
   "en": "The night",
@@ -17916,6 +17940,12 @@
   "it": "Feedback",
   "rm": "Resposta"
  },
+ "Feedback zum Roboter-Labor": {
+  "en": "Feedback on the robot lab",
+  "fr": "Retour sur le labo du robot",
+  "it": "Feedback sul laboratorio robot",
+  "rm": "Resposta davart il labor dal robot"
+ },
  "Fegen gegen den Wind": {
   "en": "Sweeping against the wind",
   "fr": "Balayer contre le vent",
@@ -18077,6 +18107,12 @@
   "fr": "Erreurs, souhaits, compliments, questions – tout aide. Le message part de façon anonyme : ni nom ni adresse, sauf si tu les écris.",
   "it": "Errori, desideri, lodi, domande – tutto aiuta. Il messaggio parte in modo anonimo: nessun nome, nessun indirizzo, a meno che tu non li scriva.",
   "rm": "Sbagls, giavischs, laud, dumondas – tut gida. Il messadi va anonim: nagin num, nagina adressa, nun che ti las scrivias."
+ },
+ "Fehler, Wünsche, Lob, Fragen – alles hilft. Die Nachricht geht über MoveEye anonym an den Entwickler: kein Name, keine Adresse, ausser du schreibst sie hinein.": {
+  "en": "Errors, wishes, praise, questions – everything helps. The message goes anonymously via MoveEye to the developer: no name, no address, unless you write them in.",
+  "fr": "Erreurs, souhaits, compliments, questions – tout aide. Le message part anonymement via MoveEye au développeur : pas de nom, pas d’adresse, sauf si tu les écris.",
+  "it": "Errori, desideri, complimenti, domande – tutto aiuta. Il messaggio arriva in forma anonima tramite MoveEye allo sviluppatore: nessun nome, nessun indirizzo, a meno che non li scrivi tu.",
+  "rm": "Sbagls, giavischs, laud, dumondas – tut gida. Il messadi va anonim sur MoveEye al sviluppader: nagin num, nagina adressa, ch’il ti las scrivas."
  },
  "Fehler, Wünsche, Lob, Fragen – alles hilft. MoveEye schickt die Nachricht anonym weiter: kein Name, keine Adresse, ausser du schreibst sie hinein.": {
   "en": "Bugs, wishes, praise, questions – everything helps. MoveEye passes the message on anonymously: no name, no address, unless you write them in.",
@@ -33354,6 +33390,12 @@
   "fr": "Faire transpirer MoveEye",
   "it": "Fai sudare MoveEye",
   "rm": "Fa suar MoveEye"
+ },
+ "MoveEye ist gerade nicht erreichbar – bitte später nochmals versuchen.": {
+  "en": "MoveEye cannot be reached right now – please try again later.",
+  "fr": "MoveEye n’est pas joignable pour l’instant – réessaie plus tard, s’il te plaît.",
+  "it": "MoveEye non è raggiungibile al momento – riprova più tardi, per favore.",
+  "rm": "MoveEye n’è ussa betg cuntanschibel – emprova p.pl. pli tard anc ina giada."
  },
  "MoveEye ist nicht aufgestellt – niemand wacht.": {
   "en": "MoveEye is not set up – nobody keeps watch.",
@@ -50762,6 +50804,12 @@
   "it": "Viene rubato",
   "rm": "Vegn engulà"
  },
+ "Wird gesendet …": {
+  "en": "Sending …",
+  "fr": "Envoi …",
+  "it": "Invio …",
+  "rm": "Vegn tramess …"
+ },
  "Wird knapp: nicht benötigte Programme schliessen.": {
   "en": "Getting tight: close programs you do not need.",
   "fr": "Ça devient juste : fermer les programmes inutiles.",
@@ -52000,6 +52048,12 @@
   "fr": "Trop raide – avec une corde tu peux descendre en rappel ici",
   "it": "Troppo ripido – con una corda puoi calarti qui",
   "rm": "Memia stip – cun ina corda pos ti ta laschar giu qua"
+ },
+ "Zu viele Nachrichten – bitte später nochmals versuchen.": {
+  "en": "Too many messages – please try again later.",
+  "fr": "Trop de messages – réessaie plus tard, s’il te plaît.",
+  "it": "Troppi messaggi – riprova più tardi, per favore.",
+  "rm": "Memia blers messadis – emprova p.pl. pli tard anc ina giada."
  },
  "zu viele Umleitungen": {
   "en": "too many redirects",

@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8920 (Stellen: 12414)
-Übersetzt: en 8920, fr 8920, it 8920, rm 8920
+Texte gesamt: 8929 (Stellen: 12437)
+Übersetzt: en 8929, fr 8929, it 8929, rm 8929
 Unsicher markiert: 526
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
 Nicht mehr im Code (noch in texte.json): 427
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 69 Stellen in wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 32967, schlüssel 25758, keine Wörter 16476, index 11933, technisch 4194, doc 2951, einheit 379, log 206, englisch 151, pfad 130, stringname 107, html 69, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33141, schlüssel 25845, keine Wörter 16557, index 12045, technisch 4216, doc 2980, einheit 380, log 215, englisch 151, stringname 136, pfad 130, html 69, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -18,7 +18,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   game.gd                  211    32
   bergtal_abenteuer_daten.gd   197     0
   bergtal.gd               190     5
-  roboter_labor.gd         178     1
+  roboter_labor.gd         180     1
   bergtal_horror.gd        160     3
   abenteuer_raetsel.gd     145     2
   maggie_story.gd          114     2
@@ -138,6 +138,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   statusled.gd              22     0
   mini.gd                   21     1
   devtool.gd                21     0
+  roboter_feedback.gd       21     0
   phone.gd                  20     4
   klang.gd                  20     0
   patrol.gd                 20     0
@@ -891,8 +892,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal_horror.gd:50  'offen'
   bergtal_horror.gd:69  'offen'
   bergtal_horror.gd:1275  'Fertig'
-  erkunden_hund.gd:808  'offen'
-  erkunden_hund.gd:834  'offen'
+  erkunden_hund.gd:816  'offen'
+  erkunden_hund.gd:842  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
   abenteuer_raetsel.gd:889  'Gegenstände: '
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
@@ -1107,7 +1108,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1042  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1408  'nie'
+  roboter_labor.gd:1450  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'
@@ -1133,9 +1134,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   figur_paket.gd:123  'Paket lässt sich nicht öffnen: '
   figur_paket.gd:141  'Datei im Paket kaputt: '
   figur_paket.gd:207  'Skeleton3D:'
-  figur_paket.gd:918  ' – Fehler: '
-  figur_paket.gd:922  ' – Fehler: '
-  figur_paket.gd:948  '%s ist schon da: '
+  figur_paket.gd:1098  ' – Fehler: '
+  figur_paket.gd:1102  ' – Fehler: '
+  figur_paket.gd:1128  '%s ist schon da: '
   game.gd:1462  ' · 🏆 alle gefunden'
   game.gd:1466  'Wächter · '
   game.gd:1492  ' · 🦆 %d s beobachtet'
@@ -1252,9 +1253,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   tv.gd:305  ' · %d Punkte'
   tv.gd:305  ' · %d×'
   tv.gd:319  'Mehr über MoveEye:\nQR-Code scannen\n'
-  maggie_modell.gd:48  'Modell fehlt: '
-  maggie_modell.gd:165  'BackUpperLeg.'
-  maggie_modell.gd:166  'BackLowerLeg.'
+  maggie_modell.gd:50  'Modell fehlt: '
+  maggie_modell.gd:168  'BackUpperLeg.'
+  maggie_modell.gd:169  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
   main_menues.gd:324  'Blinde Flecken: '
   main_menues.gd:863  ': in die Welt ziehen, oder anklicken und in die Welt klicken'

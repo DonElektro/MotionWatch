@@ -31,6 +31,7 @@ const KI = preload("res://scripts/roboter_ki_gang.gd")
 const KI_LERNEN := "res://scripts/roboter_ki_lernen.gd"   # Stufe 3 (Helfer B), nur wenn vorhanden
 const KL_MODELL = preload("res://scripts/roboter_klassisch_modell.gd")        # Vierbeiner / Sechsbeiner (28.11.2026)
 const KL_BEWEGUNG = preload("res://scripts/roboter_klassisch_bewegung.gd")
+const FB_ICONS = preload("res://scripts/mehr_icons.gd")    # the speech bubble of «Feedback» (29.11.2026)
 const TICKS := 120
 # Zwei Varianten (Besitzer 22.11.2026 21:33): «8 Segmente» (Ring 8 × 45°) und «4 Segmente» (Ring 4 × 90°, die 45°-Schrägen
 # liegen flach aneinander). Jede Variante hat ihre eigenen Regler, Pose und Gang-Werte (user://roboter_labor.json).
@@ -125,6 +126,8 @@ var paused := false
 var pip := true
 var info_on := true                    # the info field top left (status lines)
 var touch := false                     # touch screen (or --touch for tests / pictures): touch hints, two-finger gestures
+var feedback_on := false               # the button «Feedback» in the head: only on the lab page of its own (labor_web.gd, 29.11.2026)
+var feedback_dlg = null                # roboter_feedback.gd (made at the first use)
 var _touches := {}                     # finger index -> position
 var _pinch := 0.0
 var follow := true
@@ -583,7 +586,21 @@ func _notification(what: int) -> void:
 		steu.loslassen()                                 # nothing stays held when the window loses the focus
 
 
+func feedback_oeffnen() -> void:
+	"""the form «Feedback» (roboter_feedback.gd) over the lab; the keys belong to it while it is open"""
+	if feedback_dlg == null:
+		feedback_dlg = load("res://scripts/roboter_feedback.gd").new()
+		feedback_dlg.labor = self
+		feedback_dlg.theme = win.theme if win != null else UI.theme()
+		layer.add_child(feedback_dlg)
+	if steu != null:
+		steu.loslassen()
+	feedback_dlg.open()
+
+
 func _input(ev: InputEvent) -> void:
+	if feedback_dlg != null and feedback_dlg.visible:   # the form has the keyboard (text, contact; Esc closes it)
+		return
 	if is_open() and steu != null and steu.input(ev):    # bindings of the profile (roboter_steuerung.gd) first
 		get_viewport().set_input_as_handled()
 		return
@@ -809,6 +826,29 @@ func _build_ui() -> void:
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hd.add_child(tl)
 	_w["titel"] = tl
+	if feedback_on:                                   # Besitzer 29.11.2026: «Feedback» over MoveEye at the host (roboter_feedback.gd)
+		var fbb := Button.new()
+		fbb.focus_mode = Control.FOCUS_NONE
+		fbb.tooltip_text = T.t("Feedback zum Roboter-Labor")
+		fbb.custom_minimum_size = Vector2(0, 32)
+		var fh := HBoxContainer.new()
+		fh.set_anchors_preset(Control.PRESET_FULL_RECT)
+		fh.alignment = BoxContainer.ALIGNMENT_CENTER
+		fh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fh.add_theme_constant_override("separation", 4)
+		var fi := FB_ICONS.icon("chat", UI.TXT, 16.0)
+		fi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		fh.add_child(fi)
+		var fl := Label.new()
+		fl.text = T.t("Feedback")
+		fl.add_theme_font_size_override("font_size", 12)
+		fh.add_child(fl)
+		fbb.add_child(fh)
+		fbb.custom_minimum_size.x = fh.get_combined_minimum_size().x + 14
+		fbb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		fbb.pressed.connect(feedback_oeffnen)
+		hd.add_child(fbb)
+		_w["feedback"] = fbb
 	var ver := UI.small(T.t("Sim %s") % sim_version())
 	ver.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1073,6 +1113,8 @@ static func tx(de: String) -> String:
 
 func sim_version() -> String:
 	"""the number of the simulator (main.gd VERSION) for the head of the lab"""
+	if main != null and main.has_method("sim_version"):     # the lab on its own in the browser (labor_web.gd, without main.gd)
+		return str(main.sim_version())
 	var s: Script = main.get_script() if main != null else null
 	if s == null:
 		s = load("res://scripts/main.gd")

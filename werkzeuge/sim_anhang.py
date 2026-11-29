@@ -34,8 +34,8 @@ sys.path.insert(0, HIER)
 import versionen  # noqa: E402
 
 REPO_GH = "DonElektro/MotionWatch"
-PAKETE = {"win": "MotionWatch3D_Simulator.zip", "linux": "MoveEyeSim3D_Linux.zip", "web": "sim-web.zip"}
-FREI = ("web",)                     # Simulator im Browser (MoveEye «Homepage»): fehlt das Asset, wird es übersprungen
+PAKETE = {"win": "MotionWatch3D_Simulator.zip", "linux": "MoveEyeSim3D_Linux.zip", "web": "sim-web.zip", "roboter": "roboter-web.zip"}
+FREI = ("web", "roboter")                    # Simulator im Browser (MoveEye «Homepage»): fehlt das Asset, wird es übersprungen
 MAX = 300 * 1024 * 1024
 
 
@@ -191,7 +191,7 @@ def main():
     h.add_argument("ver")
     h.add_argument("--tag", default="", help="Standard sim-X.Y.Z; simprobe-… = Probelauf (Vorabversion)")
     h.add_argument("--ordner", default="", help="Ziel-Ordner (Standard simulator3d/anhang)")
-    h.add_argument("--pakete", default="win,linux,web")
+    h.add_argument("--pakete", default="win,linux,web,roboter")
     p = sub.add_parser("pfad")
     p.add_argument("paket", choices=sorted(PAKETE))
     p.add_argument("--ziel", default="")
