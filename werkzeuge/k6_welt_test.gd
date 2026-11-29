@@ -237,6 +237,7 @@ func _schnittstelle(bt) -> void:
 # ---- 2 -------------------------------------------------------------------------------------------------------------------
 func _gehen(bt) -> void:
 	var weg := G.weg_genau()
+	k.weg = weg                                          # the soft guide of the figure (kit_figur._fuehrung) along this way
 	var dg := (G.GANG_B - G.GANG_A).normalized()
 	var st: Vector2 = G.GANG_A + dg * 1.0
 	c({"do": "setzen", "tal": [st.x, st.y]})

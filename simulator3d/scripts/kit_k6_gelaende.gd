@@ -432,9 +432,10 @@ static func _entwurf(x: float, z: float) -> float:
 		h = maxf(h, kessel + nz * (3.0 + hinter * 0.06))
 	var az := fposmod(rad_to_deg(atan2(x - KESSEL.x, -(z - KESSEL.y))), 360.0)
 	var da := absf(wrapf(az - RIED_AZ, -180.0, 180.0))
-	if kd > 70.0:
-		var kerbe := 690.0 + tan(deg_to_rad(5.0)) * (kd - 70.0)
-		h = lerpf(h, minf(h, kerbe), smoothstep(16.0, 8.0, da) * smoothstep(70.0, 110.0, kd))
+	if kd > 70.0 and da < 90.0:                              # a V-shaped notch: sides at most 1.1 steep
+		var quer := kd * sin(deg_to_rad(da))
+		var kerbe := 690.0 + tan(deg_to_rad(5.0)) * (kd - 70.0) + 1.1 * maxf(0.0, quer - 25.0)
+		h = lerpf(h, minf(h, kerbe), smoothstep(70.0, 110.0, kd))
 	# towards the outer edges (the apron): behind the ridges the ground falls with at most 1.6 (no wall at the edge)
 	h = _smin(h, _apron(x, z) + 1.6 * _rand_abstand(x, z), 25.0)
 	return h
