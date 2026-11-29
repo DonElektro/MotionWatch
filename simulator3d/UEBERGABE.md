@@ -32,9 +32,10 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Seon ohne OSM (Overpass war aus): 117 Häuser, 44 Wohnblöcke, 24 Bauernhäuser, 3 Scheunen, 2 Chalets, 2 Garagen;
   Dachfarbe aus dem Luftbild 130, Palette 62 (Häuser ausserhalb des nahen Luftbilds).
 
-## NEU in 3.85.0 (MoveEye 4.28.0): Grossvater Kapitel 5 «Das Versprechen» und Finale «Sonnenaufgang»
+## NEU in 3.85.0 (MoveEye 4.28.0): Grossvater Kapitel 5 «Das Versprechen» und Finale «Sonnenaufgang», kein Flackern beim Erkunden
 
 - sim-k5 @ 37523551: Kapitel 5 und Finale, Abzeichen «Sturmfest» und «Das Versprechen». Kapitel-Chip «5» auf der Homepage kommt mit dem nächsten MoveEye-Release (HP_GV_KAPITEL, Teil 639zzzh).
+- sim-flackern @ da9b0753 (CI 46281653510 grün): kein Flackern beim Frei erkunden, Menüs der Leiste schliessen beim Verlassen, Mini-Fenster mit «Vergrössern», Grösse und Ort kommen zurück.
 
 ## NEU in 3.84.0 (MoveEye 4.28.0): Kapitel 4 mehr Hilfe im Nebel, Erkunden frei belegbar, Maggie in den Kapiteln steuern
 

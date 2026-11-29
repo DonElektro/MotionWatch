@@ -500,7 +500,12 @@ Tschingelspitz, Böen (ducken oder festhalten), Felszähne und Messerschneide, d
 Steinmann, das dritte Kartenstück, der Brief in der Gipfelbox und Tonis Antwort, Sonnenaufgang mit eigenem Eintrag und
 Gipfelfoto, Maggies Medaille und die Kristallkluft, die beide Familien zusammen öffnen – mit einem Gang nach Westen;
 Abzeichen «Sturmfest» und «Das Versprechen».
-So testest du: Abenteuer öffnen → Kapitel 5 wählen; im Browser Grossvater/?kapitel=5.
+Beim Frei erkunden flackern Karte, Übersichtskarte und Leiste nicht mehr – was man selbst öffnet, bleibt offen. Die Menüs der
+unteren Leiste schliessen sofort, wenn die Maus sie verlässt (Tippen = auf/zu). Das verkleinerte Fenster zeigt immer sauber
+nur das Kästchen (auch im Roboter-Labor), mit Knopf «Vergrössern» und Doppelklick; Grösse und Ort von vorher kommen zurück.
+So testest du: Abenteuer öffnen → Kapitel 5 wählen; im Browser Grossvater/?kapitel=5. Beim Frei erkunden die Karte öffnen
+und herumlaufen – sie bleibt ruhig offen. Das Fenster verkleinern, dann «Vergrössern» drücken – es kommt in der alten Grösse
+an den alten Ort zurück.
 
 NEU IN 3.84.0
 3.84.0: Kapitel 4 «Nebel im Couloir»: mehr Hilfe im Nebel – Steinmannli, weiss-rot-weisse Markierungen und Lias Trittspuren
