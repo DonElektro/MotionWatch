@@ -313,7 +313,11 @@ def hs_candidates(data):
     """slot -> what the signed list offers: {"ver", "url", "size", "sha256", "name", ...}; slots without a valid entry are left out"""
     out = {}
     mw = _hs_mw_entries(data)
-    if mw:
+    raw = [str(e.get("version") or "") for e in (data.get("versions") or [])[:300] if isinstance(e, dict) and not e.get("bridge")]
+    top = max((v for v in raw if VER_RE.match(v)), key=_vkey, default="")
+    if top and (not mw or _vkey(top) > _vkey(mw[0]["version"])):
+        out["mw"] = {"refused": top}                       # a newer entry whose signature or address is wrong: never used
+    if mw and "mw" not in out:
         e = mw[0]
         out["mw"] = {"ver": e["version"], "name": e["file"], "url": HS_QUELLE + e["file"], "sha256": e["sha256"],
                      "size": min(int(e.get("size") or UPD_MAX_BYTES), UPD_MAX_BYTES), "entry": e}
@@ -327,7 +331,12 @@ def hs_candidates(data):
         a = ah.get(key)
         if a and (not e or sim_vkey(a["ver"]) > sim_vkey(e["ver"])):
             e = a                                          # the newer one wins, the repository one at a tie (like 300)
-        if e and sim_vkey(e["ver"]):
+        cand = [x.get("ver") for x in (blk.get(key), (blk.get("anhang") or {}).get(key) if isinstance(blk.get("anhang"), dict) else None)
+                if isinstance(x, dict) and sim_vkey(x.get("ver"))]
+        top = max(cand, key=sim_vkey, default="")
+        if top and (not e or sim_vkey(top) > sim_vkey(e["ver"])):
+            out[key] = {"refused": str(top)[:20]}          # a newer entry whose signature or address is wrong: never used
+        elif e and sim_vkey(e["ver"]):
             out[key] = {"ver": e["ver"], "url": e["url"], "size": e["size"], "sha256": e["sha256"],
                         "name": HS_SIM_FILE.get(key) or SIM3D_ANHANG[key][1]}
     return out
@@ -509,6 +518,8 @@ def _hs_slot(root, slot, c, st, now):
     rec = slots.get(slot) if isinstance(slots.get(slot), dict) else {}
     if not c:
         return None if rec.get("ver") else ["not in the list yet", ""]
+    if c.get("refused"):
+        return ["a newer entry has a wrong signature or address – not used", c["refused"]]
     if rec.get("ver") and _hs_vk(slot, c["ver"]) < _hs_vk(slot, rec["ver"]):
         return ["older than the version on the homepage – not used", c["ver"]]
     same = rec.get("ver") == c["ver"] and rec.get("sha256") == c["sha256"]
@@ -796,6 +807,11 @@ HS_TEXTS = {
                                                           "plus ancien que la version sur la page d’accueil – pas utilisé",
                                                           "più vecchio della versione sulla homepage – non usato",
                                                           "pli vegl che la versiun sin la pagina d’entrada – betg duvrà"),
+    "a newer entry has a wrong signature or address – not used": (
+        "ein neuerer Eintrag hat eine falsche Signatur oder Adresse – nicht benutzt",
+        "une entrée plus récente a une signature ou une adresse fausse – pas utilisée",
+        "una voce più recente ha una firma o un indirizzo errati – non usata",
+        "ina endataziun pli nova ha ina signatura u ina adressa fallida – betg duvrada"),
     "not in the list yet": ("noch nicht in der Liste", "pas encore dans la liste", "non ancora nella lista", "anc betg en la glista"),
     "not enough free space": ("zu wenig freier Platz – nicht benutzt", "pas assez d’espace libre – pas utilisé", "spazio libero insufficiente – non usato",
                               "memma pauc spazi liber – betg duvrà"),
@@ -963,8 +979,8 @@ def hp_selbst_selftest():
     assert _hs_vk("trinkwasser", "2") > _hs_vk("trinkwasser", "1") and _hs_vk("web", "3.84.0") > _hs_vk("web", "3.9.0")
     assert _hs_osm_pins('OP_TAGS = {"trinkwasser": "trinkwasser-1"}\nOP_FILES = {\n\t"trinkwasser": {"name": "trinkwasser-ch-1.zip"},\n}\n') == (
         {"trinkwasser": "trinkwasser-1"}, {"trinkwasser": {"name": "trinkwasser-ch-1.zip"}})
-    assert not hs_candidates({"versions": [{"version": "9.9.9", "file": "webcam_bewegung_9_9_9.py", "sha256": "0" * 64, "sig": "00"}]}), \
-        "an unsigned entry is never a candidate"
+    assert hs_candidates({"versions": [{"version": "9.9.9", "file": "webcam_bewegung_9_9_9.py", "sha256": "0" * 64, "sig": "00"}]}) == \
+        {"mw": {"refused": "9.9.9"}}, "an unsigned entry is never a candidate (only reported)"
     assert "/*HSDE*/" in HS_PAGE and "hsRow" in HS_PAGE and "/*HSFMT*/" not in HS_PAGE
     return True
 

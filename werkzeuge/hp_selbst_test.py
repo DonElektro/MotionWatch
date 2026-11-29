@@ -287,8 +287,12 @@ def lauf(datei, tmp):
     n0 = len(gh.hits)
     st = ns["hs_run"](force=True)
     ok(not any("/evil/" in h or "9_3_0" in h or "9_4_0" in h or "9_5_0" in h for h in gh.hits[n0:]), f"nie angefragt: {gh.hits[n0:]}")
-    ok(st["notes"]["linux"][0] == "up to date" and st["notes"]["roboter"][0] == "up to date" and st["notes"]["mw"][0] == "up to date"
-       and rd("Pakete", "MoveEyeSim3D_Linux.zip") == lin, f"falsche Adresse / Signatur / unsigniert: nie benutzt ({st['notes']})")
+    nt = st["notes"]
+    ok(all((nt.get(k) or [""])[0].startswith("a newer entry has a wrong signature") for k in ("linux", "roboter", "mw"))
+       and (nt["mw"][1], nt["linux"][1], nt["roboter"][1]) == ("9.5.0", "3.91.0", "3.91.0") and nt["web"][0] == "up to date"
+       and rd("Pakete", "MoveEyeSim3D_Linux.zip") == lin and os.path.isfile(os.path.join(pk, "webcam_bewegung_9_2_0.py")),
+       f"falsche Adresse / Signatur / unsigniert: nie benutzt, gemeldet ({nt})")
+    ok(st["err"] and st["err"][1] == "3", "drei Pakete mit Problemen")
 
     print("E) fehlende Schreibrechte", flush=True)
     w.liste([mw2], sim)
