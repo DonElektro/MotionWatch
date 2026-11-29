@@ -511,6 +511,36 @@ func _vorhang(at: Vector2, unten: float, oben: float, breite: float, extra_rot :
 		gis.position = Vector3(at.x, unten + 0.3, at.y)
 		gis.visibility_range_end = 120.0
 		holder.add_child(gis)
+	if not lite:                                             # ENTWURF: spray and mist that move (CPU particles, few)
+		var gp := CPUParticles3D.new()
+		gp.amount = 90
+		gp.lifetime = 2.2
+		gp.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		gp.emission_box_extents = Vector3(breite * 0.5, 0.3, 0.6)
+		gp.direction = Vector3(0, 1, 0)
+		gp.spread = 70.0
+		gp.initial_velocity_min = 1.0
+		gp.initial_velocity_max = 3.0
+		gp.gravity = Vector3(0, -1.2, 0)
+		gp.scale_amount_min = 0.6
+		gp.scale_amount_max = 1.6
+		var qd := QuadMesh.new()
+		qd.size = Vector2(0.9, 0.9)
+		gp.mesh = qd
+		var pm := StandardMaterial3D.new()
+		pm.albedo_color = Color(0.95, 0.97, 1.0, 0.25)
+		pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		gp.material_override = pm
+		gp.position = Vector3(at.x, unten + 0.2, at.y)
+		gp.visibility_range_end = 150.0
+		holder.add_child(gp)
+		var qm2 := QuadMesh.new()                             # a second, wider, fainter layer: the curtain is not a plate
+		qm2.size = Vector2(breite * 1.5, oben - unten)
+		var l2: MeshInstance3D = m.add_mesh(holder, qm2, Vector3(at.x, (oben + unten) * 0.5, at.y) + Vector3(0, 0, 0), _fall_mat, "pond", rot + Vector3(0, 0.05, 0))
+		l2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		l2.transparency = 0.5
 	m.add_sound(-8.0, bt.W(Vector3(at.x, unten, at.y)), 1.0e7)
 
 
@@ -542,10 +572,10 @@ func _pflanzen() -> void:
 			var p := Vector2(x + rng.randf_range(-2.5, 2.5), z + rng.randf_range(-2.5, 2.5))
 			x += schritt
 			var wk := G.wald_k(p.x, p.y)
-			if wk < 0.3 or rng.randf() > wk or not _frei_vom_weg(p, 4.5) or _bach_nah(p, 3.0) or G.steil(p.x, p.y) > 36.0 or _im_loch(p):
+			if wk < 0.3 or rng.randf() > wk or not _frei_vom_weg(p, 4.5) or _bach_nah(p, 3.0) or G.steil(p.x, p.y) > 36.0 or _im_loch(p) or _bei_arve(p, 7.0):
 				continue
 			var y := G.hoehe(p.x, p.y)
-			var e := [Vector3(p.x, y - 0.2, p.y), rng.randf() * TAU, rng.randf_range(1.2, 1.9)]
+			var e := [Vector3(p.x, y - 0.2, p.y), rng.randf() * TAU, rng.randf_range(1.6, 2.4)]
 			var r := rng.randf()
 			if r < 0.45:
 				arven.append(e)
@@ -562,7 +592,7 @@ func _pflanzen() -> void:
 				moos.append([Vector3(mp.x, G.hoehe(mp.x, mp.y), mp.y), rng.randf() * TAU, rng.randf_range(0.8, 1.6)])
 			if rng.randf() < 0.35:
 				var sp := p + Vector2(rng.randf_range(-4, 4), rng.randf_range(-4, 4))
-				if _frei_vom_weg(sp, 2.5):
+				if _frei_vom_weg(sp, 2.5) and not _bei_arve(sp, 4.0):
 					straeucher.append([Vector3(sp.x, G.hoehe(sp.x, sp.y), sp.y), rng.randf() * TAU, rng.randf_range(0.8, 1.3)])
 		z += schritt
 	bib.many("arve", arven, {"col": "2c4a2a"})
@@ -577,10 +607,10 @@ func _pflanzen() -> void:
 	for k in range(5):
 		var q := G.anker_xz("arve_%d" % (k + 1))
 		var umfang := (2.0 + k * 0.5) * armspanne
-		bib.add("riesenarve", Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, {"r": umfang / TAU, "v": k % 3})
+		bib.add("riesenarve", Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, {"r": umfang / TAU, "v": k % 3, "scale": 1.35})
 	var gross := 0
 	var versuche := 0
-	while gross < (8 if lite else 14) and versuche < 400:
+	while gross < (10 if lite else 28) and versuche < 800:
 		versuche += 1
 		var p := Vector2(rng.randf_range(-1240, -1090), rng.randf_range(380, 520))
 		if G.wald_k(p.x, p.y) < 0.4 or not _frei_vom_weg(p, 7.0) or _im_loch(p) or G.steil(p.x, p.y) > 30.0:
@@ -591,7 +621,7 @@ func _pflanzen() -> void:
 				nah = true
 		if nah:
 			continue
-		bib.add("riesenarve", Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), rng.randf() * TAU, {"r": rng.randf_range(0.45, 0.8), "v": rng.randi() % 3})
+		bib.add("riesenarve", Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), rng.randf() * TAU, {"r": rng.randf_range(0.5, 0.9), "v": rng.randi() % 3, "scale": rng.randf_range(1.2, 1.6)})
 		gross += 1
 	var hl := G.anker_xz("hohle_laerche")
 	bib.add("laerche_alt", Vector3(hl.x, G.hoehe(hl.x, hl.y) - 0.2, hl.y), deg_to_rad(90.0), {"season": season, "hohl": true, "scale": 1.2})
@@ -607,7 +637,7 @@ func _pflanzen() -> void:
 		var l := rng.randf_range(6.0, 13.0)
 		var ende := p + Vector2(cos(rot), -sin(rot)) * l * 0.5
 		var anfang := p - Vector2(cos(rot), -sin(rot)) * l * 0.5
-		if not _frei_vom_weg(ende, 4.0) or not _frei_vom_weg(anfang, 4.0):
+		if not _frei_vom_weg(ende, 4.0) or not _frei_vom_weg(anfang, 4.0) or _bei_arve(p, l * 0.5 + 6.0):
 			continue
 		var y := (G.hoehe(ende.x, ende.y) + G.hoehe(anfang.x, anfang.y)) * 0.5
 		bib.add("stamm", Vector3(p.x, y, p.y), rot, {"l": l, "r": rng.randf_range(0.25, 0.45)})
@@ -621,20 +651,20 @@ func _pflanzen() -> void:
 		while x2 < -900.0:
 			var p := Vector2(x2 + rng.randf_range(-3, 3), z + rng.randf_range(-3, 3))
 			x2 += 11.0 if lite else 7.0
-			if not _frei_vom_weg(p, 2.5) or G.steil(p.x, p.y) > 38.0 or rng.randf() < 0.55:
+			if not _frei_vom_weg(p, 2.5) or G.steil(p.x, p.y) > 38.0 or rng.randf() < 0.55 or _bei_arve(p, 4.0):
 				continue
 			straeucher.append([Vector3(p.x, G.hoehe(p.x, p.y), p.y), rng.randf() * TAU, rng.randf_range(0.7, 1.2)])
 		z += 11.0 if lite else 7.0
 	bib.many("dwarf_shrub", straeucher, {"season": season})
 	# the meadow: flowers (Enzian, Arnika, Männertreu …), cotton grass at the pond, edelweiss at the edge
 	var blumen := []
-	var n_bl := 260 if lite else 900
+	var n_bl := 360 if lite else 2400
 	var tries := 0
 	while blumen.size() < n_bl and tries < n_bl * 4:
 		tries += 1
-		var p := Vector2(rng.randf_range(-1360, -1240), rng.randf_range(640, 800))
+		var p := Vector2(rng.randf_range(-1400, -1200), rng.randf_range(640, 800))
 		var h := G.hoehe(p.x, p.y)
-		if h > 668.0 or G.steil(p.x, p.y) > 22.0 or _bach_nah(p, 1.5) or Bt._ell(p, G.TUEMPEL) < 1.2 or not _frei_vom_weg(p, 1.2):
+		if h > 672.0 or G.steil(p.x, p.y) > 22.0 or _bach_nah(p, 1.5) or Bt._ell(p, G.TUEMPEL) < 1.2 or not _frei_vom_weg(p, 1.2):
 			continue
 		blumen.append([Vector3(p.x, h, p.y), rng.randf() * TAU, rng.randf_range(0.7, 1.3)])
 	if season != "winter":
@@ -648,6 +678,14 @@ func _pflanzen() -> void:
 		bib.many("cottongrass", wg)
 	info_d["baeume"] = arven.size() + laerchen.size() + laerchen_jung.size() + fichten.size() + duerr.size() + 5 + gross
 	info_d["blumen"] = blumen.size()
+
+
+func _bei_arve(p: Vector2, r: float) -> bool:
+	"""near one of the five arolla pines of Rätsel 3 (there one must walk round the trunk: nothing else stands there)"""
+	for k in range(5):
+		if p.distance_to(G.anker_xz("arve_%d" % (k + 1))) < r:
+			return true
+	return false
 
 
 func _bach_nah(p: Vector2, r: float) -> bool:
@@ -813,6 +851,13 @@ func _gang() -> void:
 		var c := G.GANG_A + ab * t + n * rng.randf_range(-3.0, 3.0)
 		bl.append([Vector3(c.x, G.gang_boden_y(t) + rng.randf_range(2.6, 3.6), c.y), rng.randf() * TAU, rng.randf_range(1.0, 1.8)])
 	bib.many("boulder", bl, {"rock": "gneis", "v": 2, "noob": true})
+	var tz := []                                              # ENTWURF: rough rock teeth and blocks round the cleft
+	for i in range(10):
+		var t := rng.randf_range(G.GANG_K5 + 0.1, 1.0)
+		var sd := -1.0 if i % 2 == 0 else 1.0
+		var c := G.GANG_A + ab * t + n * sd * rng.randf_range(3.0, 5.5)
+		tz.append([Vector3(c.x, G.gang_boden_y(t) - 1.0, c.y), rng.randf() * TAU, rng.randf_range(0.35, 0.6)])
+	bib.many("rock_tooth", tz, {"noob": true})
 	var sp := G.GANG_B
 	var hy := G.gang_boden_y(1.0)
 	for sd in [-1.0, 1.0]:

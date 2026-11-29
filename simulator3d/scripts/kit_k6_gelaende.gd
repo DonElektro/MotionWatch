@@ -31,16 +31,16 @@ const CHUNK := 128.0
 # ---- the axis of the valley (the stream, downstream = to the north): [point, floor height, half width of the floor,
 # east slope, west slope factor]. In the gorge reach the height is the rim of the Talstufe (the gorge cuts into it).
 const ACHSE := [[Vector2(-1400, 862), 679.0, 14.0, 0.8, 1.0], [Vector2(-1384, 826), 676.0, 20.0, 0.8, 1.0],
-		[Vector2(-1362, 796), 668.0, 30.0, 0.75, 1.0], [Vector2(-1345, 772), 657.0, 45.0, 0.7, 1.0],
-		[Vector2(-1318, 747), 652.0, 60.0, 0.65, 1.0], [Vector2(-1302, 718), 650.0, 65.0, 0.6, 1.0],
-		[Vector2(-1280, 690), 648.0, 60.0, 0.6, 1.0], [Vector2(-1264, 662), 645.0, 45.0, 0.6, 1.0],
+		[Vector2(-1362, 796), 668.0, 30.0, 0.75, 1.0], [Vector2(-1345, 772), 657.0, 70.0, 0.55, 0.8],
+		[Vector2(-1318, 747), 652.0, 90.0, 0.5, 0.75], [Vector2(-1302, 718), 650.0, 95.0, 0.45, 0.75],
+		[Vector2(-1280, 690), 648.0, 90.0, 0.45, 0.75], [Vector2(-1264, 662), 645.0, 65.0, 0.45, 0.8],
 		[Vector2(-1252.0, 640.0), 641.0, 30.0, 0.6, 1.0],
 		[Vector2(-1248.4, 632.0), 642.0, 30.0, 0.6, 1.0], [Vector2(-1242.6, 619.5), 650.0, 30.0, 0.6, 1.0],
 		[Vector2(-1231.7, 595.9), 632.0, 30.0, 0.6, 1.0], [Vector2(-1215.0, 559.5), 615.0, 30.0, 0.58, 1.0],
 		[Vector2(-1202.5, 532.3), 598.0, 30.0, 0.56, 1.0], [Vector2(-1194.2, 514.1), 575.0, 30.0, 0.55, 1.0],
 		[Vector2(-1190.0, 505.0), 563.0, 30.0, 0.55, 1.0],
-		[Vector2(-1203, 470), 552.0, 28.0, 0.55, 1.0], [Vector2(-1222, 420), 540.0, 25.0, 0.55, 1.0],
-		[Vector2(-1240, 360), 515.0, 20.0, 0.6, 1.0], [Vector2(-1252, 290), 485.0, 14.0, 0.7, 1.1],
+		[Vector2(-1203, 470), 552.0, 45.0, 0.42, 0.8], [Vector2(-1222, 420), 540.0, 45.0, 0.42, 0.8],
+		[Vector2(-1240, 360), 515.0, 35.0, 0.5, 0.85], [Vector2(-1252, 290), 485.0, 14.0, 0.7, 1.1],
 		[Vector2(-1258, 220), 450.0, 8.0, 0.9, 1.3], [Vector2(-1260, 165), 412.0, 3.0, 1.5, 1.8],
 		[Vector2(-1263, 100), 370.0, 3.0, 1.5, 1.8], [Vector2(-1265, 30), 340.0, 3.0, 1.2, 1.5]]
 
@@ -107,12 +107,12 @@ const ANKER := {
 	"gemsband_kanzel": [-1060.0, 380.0, 0.0],  # Aussichtspunkt «Gemsband-Kanzel» (Blick nach Norden zur Klamm)
 	"stufe_hoch": [-1040.0, 422.0, 240.0],  # hohe Felsstufe (Maggie heben)
 	# section 3
-	"arve_1": [-1112.0, 418.0, 0.0],  # Rätsel 3: Arve, 2 Armlängen
-	"arve_2": [-1132.0, 438.0, 0.0],  # Rätsel 3: Arve, 2½ Armlängen
-	"arve_3": [-1166.0, 440.0, 0.0],  # Rätsel 3: Arve, 3 Armlängen
-	"arve_4": [-1146.0, 470.0, 0.0],  # Rätsel 3: Arve, 3½ Armlängen
-	"arve_5": [-1174.0, 470.0, 0.0],  # Rätsel 3: die dickste Arve, 4 Armlängen (Zeichen auf 1.7 m, Wurzelloch mit Dose)
-	"wurzelloch": [-1172.6, 471.2, 120.0],  # Tagebuchseite 3: Dose im Wurzelloch der dicksten Arve
+	"arve_1": [-1131.0, 398.0, 0.0],  # Rätsel 3: Arve, 2 Armlängen
+	"arve_2": [-1151.0, 417.0, 0.0],  # Rätsel 3: Arve, 2½ Armlängen
+	"arve_3": [-1167.0, 442.0, 0.0],  # Rätsel 3: Arve, 3 Armlängen
+	"arve_4": [-1179.0, 467.0, 0.0],  # Rätsel 3: Arve, 3½ Armlängen
+	"arve_5": [-1179.0, 498.0, 0.0],  # Rätsel 3: die dickste Arve, 4 Armlängen (Zeichen auf 1.7 m, Wurzelloch mit Dose)
+	"wurzelloch": [-1177.6, 499.2, 120.0],  # Tagebuchseite 3: Dose im Wurzelloch der dicksten Arve
 	"moosblock": [-1186.0, 452.0, 300.0],  # Tierbeobachtung + Aussicht: Felsblock mit Moospolster über der Lichtung
 	"lichtung": [-1206.0, 440.0, 0.0],  # die Lichtung (Rothirsch-Kuh mit Kalb, Fuchs)
 	"hohle_laerche": [-1128.0, 458.0, 90.0],  # hohle Lärche (Vorratskammer einer Maus)
@@ -446,7 +446,7 @@ static func _entwurf(x: float, z: float) -> float:
 	else:
 		var u := maxf(0.0, -d - fw)
 		var r := absf(_noise.get_noise_2d(x * 1.7 + 300.0, z * 1.7))
-		h = F + 0.3 * u * kw + 430.0 * kw * pow(smoothstep(25.0, 320.0, u), 1.5) + nz * (2.0 + u * 0.08) + r * r * u * 0.25
+		h = F + 0.3 * u * kw + 430.0 * kw * pow(smoothstep(60.0, 380.0, u), 1.5) + nz * (2.0 + u * 0.08) + r * r * u * 0.25
 	if absf(d) < fw:                                     # the floor: a little hollow to the stream
 		h += 1.2 * pow(absf(d) / maxf(fw, 1.0), 2.0) - 1.2
 	# the cirque at the end (south): steep walls, a notch to the south-west (the Riedspitz behind it)

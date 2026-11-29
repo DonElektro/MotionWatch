@@ -84,6 +84,7 @@ func _lauf() -> void:
 	_gelaende(bt)
 	_schnittstelle(bt)
 	await _gehen(bt)
+	await _arven(bt)
 	await _tiere()
 	_leistung(bau_ms)
 	# 5: clean up
@@ -309,6 +310,41 @@ func _gehen(bt) -> void:
 		var hd: float = (k.hund_pos() as Vector3).distance_to(k.figur.pos())
 		var hq: Vector3 = bt.V(k.hund_pos())
 		pruef(hd < 12.0 and absf(hq.y - w.boden(hq.x, hq.z)) < 1.5, "Maggie ist mitgekommen (%.1f m bei der Figur, unterwegs höchstens %.0f m weg)" % [hd, hund_max])
+
+
+func _arven(bt) -> void:
+	"""Rätsel 3: from the way to each of the five arolla pines, up to the trunk (radius + 0.7 m)"""
+	var weg := G.weg_genau()
+	var fehlt := []
+	var weg_vorher = k.weg
+	k.weg = PackedVector2Array()                         # off the way (the guide of kit_figur would pull back to it)
+	Engine.time_scale = 4.0
+	for n in range(5):
+		var a := G.anker_xz("arve_%d" % (n + 1))
+		var r := (2.0 + n * 0.5) * 1.6 / TAU
+		var best: Vector2 = weg[0]
+		for p in weg:
+			if (p as Vector2).distance_to(a) < best.distance_to(a):
+				best = p
+		k.figur.setzen(w.welt_von(best.x, best.y, 0.05))
+		await _warte(0.3)
+		var zw: Vector3 = w.welt_von(a.x, a.y)
+		var d := INF
+		var t := 0.0
+		while t < 25.0:
+			c({"do": "eingabe", "ziel": [zw.x, zw.z], "s": 0.4})
+			await _warte(0.1)
+			t += 0.1 * Engine.time_scale
+			var fp: Vector3 = k.figur.pos()
+			d = Vector2(fp.x, fp.z).distance_to(Vector2(zw.x, zw.z))
+			if d < r + 0.6:
+				break
+		print("  Arve %d: Radius %.2f m, Figur %.2f m von der Mitte" % [n + 1, r, d])
+		if d >= r + 0.7:
+			fehlt.append("arve_%d (%.1f m)" % [n + 1, d])
+	Engine.time_scale = 1.0
+	k.weg = weg_vorher
+	pruef(fehlt.is_empty(), "Rätsel 3: die Figur kommt vom Weg an alle fünf Arven (bis Stammradius + 0.7 m) %s" % str(fehlt))
 
 
 # ---- 4 -------------------------------------------------------------------------------------------------------------------

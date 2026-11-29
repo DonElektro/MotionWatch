@@ -34,13 +34,43 @@ const G = preload("res://scripts/kit_k6_gelaende.gd")
 
 func _farbe(sv: float, qv: float, h: float, F: float, R: float, steil: float) -> Color:
 	"""up on the rim: the colours of the valley ground round it (no coloured carpet seen from above)"""
-	var c := super._farbe(sv, qv, h, F, R, steil)
+	var c := _farbe_grau(super._farbe(sv, qv, h, F, R, steil)) if steil >= 0.55 else super._farbe(sv, qv, h, F, R, steil)
 	var oben := smoothstep(R - 3.0, R - 0.5, h) * smoothstep(0.7, 0.4, steil)
 	if oben <= 0.0 or not G.bereit():
 		return c
 	var t := tal(sv, qv)
 	var gc: Color = G.col_at(int(round((t.x - G.X0) / G.STEP)), int(round((t.y - G.Z0) / G.STEP)))
 	return c.lerp(Color(gc.r, gc.g, gc.b), oben)
+
+
+const GRAU := ["vec3 a = vec3(0.74, 0.57, 0.38); vec3 b = vec3(0.6, 0.52, 0.46); vec3 c = vec3(0.69, 0.45, 0.31); vec3 d = vec3(0.8, 0.69, 0.52);",
+		"vec3 a = vec3(0.62, 0.61, 0.58); vec3 b = vec3(0.52, 0.51, 0.49); vec3 c = vec3(0.58, 0.55, 0.5); vec3 d = vec3(0.68, 0.67, 0.63);"]
+static var _grau_sh: Shader = null
+
+
+func bauen(holder: Node3D, m, lite: bool) -> void:
+	"""ENTWURF (sim-k6-welt-schoen): grey limestone and gneiss with moss instead of the warm bands of Kapitel 2"""
+	super.bauen(holder, m, lite)
+	if _grau_sh == null:
+		_grau_sh = Shader.new()
+		_grau_sh.code = FELS_SHADER.replace(GRAU[0], GRAU[1])
+	var mt := ShaderMaterial.new()
+	mt.shader = _grau_sh
+	mt.set_shader_parameter("moos_oben", 0.0)
+	if mesh_mi != null:
+		mesh_mi.material_override = mt
+	for mi in holder.find_children("*", "GeometryInstance3D", true, false):
+		if mi is GeometryInstance3D and (mi as GeometryInstance3D).material_override is ShaderMaterial \
+				and ((mi as GeometryInstance3D).material_override as ShaderMaterial).shader != null \
+				and ((mi as GeometryInstance3D).material_override as ShaderMaterial).shader.code.find(GRAU[0]) >= 0:
+			var m2: ShaderMaterial = ((mi as GeometryInstance3D).material_override as ShaderMaterial).duplicate()
+			m2.shader = _grau_sh
+			(mi as GeometryInstance3D).material_override = m2
+
+
+func _farbe_grau(c: Color) -> Color:
+	var l := (c.r + c.g + c.b) / 3.0
+	return Color(l, l, l * 0.97).lerp(c, 0.25)
 
 
 func _ausschneiden() -> void:

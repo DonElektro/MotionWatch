@@ -46,10 +46,15 @@ func _k6_riesenarve(q: Dictionary) -> Dictionary:
 		var c := cc(col).lightened(0.05 * (i % 2)).darkened(0.04 * (i % 3))
 		p.append(S(float(t[3]), float(t[3]) * 1.1, float(t[0]), float(t[1]), float(t[2]), c, "tree"))
 		p.append(B(abs(float(t[0])) + 0.6, 0.22, 0.22, float(t[0]) * 0.5, float(t[1]) - 0.8, float(t[2]) * 0.5, RINDE_D, 0, rad_to_deg(atan2(float(t[2]), float(t[0]))), 12, "tree"))
+	for k in range(6):                                        # ENTWURF: a fuller, layered crown (old arolla pines are wide)
+		var a := k * 1.05 + v
+		var rr := 2.4 + 0.5 * sin(k * 2.1)
+		var hh := 8.0 + k * 1.3
+		p.append(S(1.9 - k * 0.12, 1.5, cos(a) * rr, hh, sin(a) * rr, cc(col).darkened(0.08 * (k % 2)), "tree"))
 	if v == 2:
 		p.append(C(r * 0.4, 7.0, 0.5, 11.0, 0.3, "8e887c", r * 0.5, 0, 0, 14, "tree"))      # the dead grey part
 		p.append(B(2.4, 0.14, 0.14, 1.2, 13.0, 0.2, "8e887c", 0, 30, 28, "tree"))
-	return {"p": p, "t": "tree", "lod": "tree", "low": true, "ob": [["circ", 0, 0, r * 1.05, 16.0]]}
+	return {"p": p, "t": "tree", "lod": "tree", "low": true, "ob": [["circ", 0, 0, r, 16.0]]}   # the trunk (Rätsel 3: walk up to it)
 
 
 func _k6_laerche_alt(q: Dictionary) -> Dictionary:
