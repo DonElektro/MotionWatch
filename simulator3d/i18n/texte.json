@@ -55101,6 +55101,13 @@
   "it": "troppo corto",
   "rm": "memia curt"
  },
+ "Zu kurz gesprungen! … zurück.": {
+  "en": "Jumped too short! … back you go.",
+  "fr": "Saut trop court ! … on recule.",
+  "it": "Salto troppo corto! … si torna indietro.",
+  "rm": "Siglì memia curt! … enavos.",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
  "zu langsam": {
   "en": "too slow",
   "fr": "trop lent",

@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9359 (Stellen: 12959)
-Übersetzt: en 9359, fr 9359, it 9359, rm 9359
-Unsicher markiert: 938
+Texte gesamt: 9360 (Stellen: 12960)
+Übersetzt: en 9360, fr 9360, it 9360, rm 9360
+Unsicher markiert: 939
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 560 Stellen
 Nicht mehr im Code (noch in texte.json): 483
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 34722, schlüssel 27817, keine Wörter 17978, index 12258, technisch 4478, doc 3102, einheit 384, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 52, shader 6
+Übersprungen (Grund: Anzahl): kennung 34724, schlüssel 27817, keine Wörter 17978, index 12257, technisch 4479, doc 3103, einheit 384, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 52, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -75,9 +75,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_gestalten.gd     50     3
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
+  kit_k6.gd                 48     0
   draco.gd                  47     0
   scenes.gd                 47     0
-  kit_k6.gd                 47     0
   maggie_zwei_team.gd       46     0
   mwpc.gd                   46    12
   gamerules.gd              45     4
@@ -864,6 +864,7 @@ Unsicher:
   'Maggie zuerst – sie passt besser durch.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Zu niedrig. Kriechen! (C – zweimal; Handy: Ducken)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Zu eng. Seitwärts durchzwängen (Aktion).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu kurz gesprungen! … zurück.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Eine Lücke! Nur mit einem Sprung (Leertaste).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Zu breit zum Springen. Das Brett liegt drüben.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Hier ist der Vorhang dünn. Ducken (C) – dann an der Wand entlang.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)

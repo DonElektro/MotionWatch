@@ -121,6 +121,18 @@ func springen_nach(x: float, z: float) -> void:
 		print("     sprung → ", k.par.tal_von(k.figur.pos()), " ", k.figur.zustand, " ", k.figur.log_.slice(-5))
 
 
+func anlauf_sprung(x: float, z: float, nach_s: float) -> void:
+	"""a run-up towards a valley point, the jump after nach_s seconds (like a player at an edge)"""
+	var w: Vector3 = tal(x, z)
+	c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "s": nach_s})
+	await _warte(nach_s)
+	c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "sprung": true, "s": 0.5})
+	await _warte(1.0)
+	await _bis(func(): return k.figur.zustand == "boden", 3.0)
+	if OS.get_environment("TEST_K6_LOG") != "":
+		print("     anlauf → ", k.par.tal_von(k.figur.pos()), " ", k.figur.zustand, " ", k.figur.log_.slice(-4))
+
+
 func balancieren() -> bool:
 	var t := 0.0
 	while t < 25.0 and k.figur.zustand == "balance":
@@ -163,6 +175,50 @@ func _lauf() -> void:
 	pruef(k.kapitel == 6 and str(k.daten.TITEL) == "Das versteckte Tal" and k.k3 != null and k.k3.name == "kit_k6", "Kapitel 6: Daten, Modul kit_k6 geladen")
 	pruef(k.k3.welt != null, "die Welt des Tals (kit_k6_welt.gd, H6W) steht")
 	pruef(6 in k.kapitel_liste(), "Kapitel 6 im Kapitelwähler")
+	var ab := OS.get_environment("TEST_K6_AB")            # (tests: from a section on - 2 … 6)
+	if ab == "" or int(ab) <= 1:
+		await _teil1(int(ab) == 1)
+	if ab == "" or int(ab) <= 2:
+		await _teil2(int(ab) == 2)
+	if ab == "" or int(ab) <= 3:
+		await _teil3(int(ab) == 3)
+	if ab == "" or int(ab) <= 4:
+		await _teil4(int(ab) == 4)
+	if ab == "" or int(ab) <= 5:
+		await _teil5(int(ab) == 5)
+	if ab == "" or int(ab) <= 6:
+		await _teil6(int(ab) == 6)
+	# the time of a player: the films, walking (1.5 m/s on average) and the puzzles (about 45 s each, with the hints)
+	var min_ := (film_s + weg_m / 1.5 + raetsel * 45.0) / 60.0
+	print("     Spielzeit geschätzt: %.1f Min. (Filme %.1f Min., Weg %.0f m, %d Rätsel)" % [min_, film_s / 60.0, weg_m, raetsel])
+	pruef(min_ >= 18.0 and min_ <= 34.0, "Spielzeit im Rahmen 20–30 Min. (%.1f)" % min_)
+	_ende()
+
+
+func _sq() -> Vector2:
+	return G.schlucht_sq(k.par.tal_von(k.figur.pos()))
+
+
+func _ende() -> void:
+	if m != null and m.kit != null:
+		m.kit.stop()
+	if errs.is_empty():
+		print("K6-Test OK")
+		quit(0)
+	else:
+		for e in errs:
+			push_error("K6-Test: " + str(e))
+		print("SCRIPT ERROR: K6-Test: %d Fehler" % errs.size())
+		quit(1)
+
+
+
+func _teil1(als_start := false) -> void:
+	var ok := true
+	var t := 0.0
+	if als_start and 1 > 1:
+		c({"do": "szene", "value": "s01_kluft"})
+		await _warte(1.0)
 	# ---- 1 the chamber -------------------------------------------------------------------------------------------------
 	await filme_weg()
 	ok = await _bis(func(): return szene() == "s02_risse", 6.0)
@@ -189,7 +245,7 @@ func _lauf() -> void:
 	pruef(k.k3.hund_an and k.steuer_maggie, "Wechsel: jetzt steuert man Maggie (die Figur folgt)")
 	var rz: Vector2 = G.anker_xz("gang_ritze")
 	var hz := tal(rz.x, rz.y)
-	var t := 0.0
+	t = 0.0
 	var gw: PackedVector2Array = k.k3.gang_weg()
 	gw.resize(gw.size() - 1)
 	gw.append(rz)
@@ -232,6 +288,14 @@ func _lauf() -> void:
 	await filme_weg()
 	pruef(k.k3.nebel_an, "draussen: Nebel")
 	k.lampe_schalten(false)
+
+
+func _teil2(als_start := false) -> void:
+	var ok := true
+	var t := 0.0
+	if als_start and 2 > 1:
+		c({"do": "szene", "value": "s05_nebel"})
+		await _warte(1.0)
 	# ---- 2 the band ---------------------------------------------------------------------------------------------------------
 	ok = await geh([[-905.0, 488.0], [-935.0, 474.0], [-955.0, 463.6]], 0.7)
 	await filme_weg()
@@ -280,13 +344,24 @@ func _lauf() -> void:
 	var nv: Vector2 = k.par.tal_von(k.figur.pos())
 	pruef((nv - (B["c"] as Vector2)).dot(B["richtung"]) < 0.0, "zu Fuss nicht über die Lücke")
 	for i in range(3):
-		await springen_nach(nach.x, nach.y)
+		var weit: Vector2 = (B["c"] as Vector2) - (B["richtung"] as Vector2) * 3.5
+		await geh([[weit.x, weit.y]], 0.4, false)
+		await anlauf_sprung(nach.x, nach.y, 0.55)
 		if (k.par.tal_von(k.figur.pos()) - (B["c"] as Vector2)).dot(B["richtung"]) > 0.4:
 			break
+		await _bis(func(): return k.figur.zustand == "boden", 4.0)
 	pruef((k.par.tal_von(k.figur.pos()) - (B["c"] as Vector2)).dot(B["richtung"]) > 0.4, "über die Lücke gesprungen")
 	ok = await geh([[-1078.0, 400.0], [-1095.0, 392.0], [-1098.0, 393.0]], 0.8)
 	await filme_weg()
 	pruef(ok and szene() == "s10_urwald", "hinunter in den Urwald")
+
+
+func _teil3(als_start := false) -> void:
+	var ok := true
+	var t := 0.0
+	if als_start and 3 > 1:
+		c({"do": "szene", "value": "s10_urwald"})
+		await _warte(1.0)
 	# ---- 3 the forest ---------------------------------------------------------------------------------------------------------
 	await aktion_bei(-1124.6, 403.0)
 	pruef(k.figur.zustand == "balance", "über den liegenden Stamm: balancieren")
@@ -312,6 +387,14 @@ func _lauf() -> void:
 	ok = await geh([[-1180.0, 482.0], [-1186.0, 497.0]], 0.8)
 	await filme_weg()
 	pruef(ok and szene() == "s12_spalt", "am Waldrand, in die Schlucht")
+
+
+func _teil4(als_start := false) -> void:
+	var ok := true
+	var t := 0.0
+	if als_start and 4 > 1:
+		c({"do": "szene", "value": "s12_spalt"})
+		await _warte(1.0)
 	# ---- 4 the gorge -------------------------------------------------------------------------------------------------------
 	await geh([gs(2.0, 0.0), gs(3.0, 0.4)], 0.4, false)
 	await geh([gs(6.4, 0.4)], 0.4, false)
@@ -376,6 +459,15 @@ func _lauf() -> void:
 	await _bis(func(): return szene() == "s17_wiese", 6.0)
 	await filme_weg()
 	pruef(ok and szene() == "s17_wiese", "die Rinne hinauf: die Alpwiese")
+
+
+func _teil5(als_start := false) -> void:
+	var ok := true
+	var t := 0.0
+	if als_start and 5 > 1:
+		c({"do": "szene", "value": "s17_wiese"})
+		await _warte(1.0)
+		k.funde["seite4"] = true
 	# ---- 5 the meadow --------------------------------------------------------------------------------------------------------
 	ok = await geh([[-1262.0, 660.0], [-1276.0, 683.0], [-1302.0, 690.0]], 0.8)
 	pruef(ok, "zum Platz der Skizze")
@@ -403,6 +495,14 @@ func _lauf() -> void:
 	await aktion_bei(bk.x, bk.y)
 	ok = await _bis(func(): return szene() == "s19_talende", 6.0)
 	pruef(ok, "auf der Steinbank: Zeitsprung zum Abend")
+
+
+func _teil6(als_start := false) -> void:
+	var ok := true
+	var t := 0.0
+	if als_start and 6 > 1:
+		c({"do": "szene", "value": "s19_talende"})
+		await _warte(1.0)
 	# ---- 6 the valley head -----------------------------------------------------------------------------------------------------
 	ok = await geh([[-1350.0, 776.0], [-1370.0, 796.0], [-1388.0, 818.0], [-1398.0, 838.0]], 0.8)
 	pruef(ok, "über den Blockschutt zum letzten Steinmannli")
@@ -421,25 +521,3 @@ func _lauf() -> void:
 	pruef(bool(SS.setting("k6_tal_frei", false)), "das Tal ist im «Frei erkunden» freigeschaltet (nur über die Kammer)")
 	pruef(k.abzeichen.has("talhueter"), "Abzeichen «Talhüter»")
 	print("     Abzeichen: ", k.abzeichen.keys(), " · Steinmannli: ", k.k3.steinmannli.size(), " / 12 · Album: ", k.k3.album.keys())
-	# the time of a player: the films, walking (1.5 m/s on average) and the puzzles (about 45 s each, with the hints)
-	var min_ := (film_s + weg_m / 1.5 + raetsel * 45.0) / 60.0
-	print("     Spielzeit geschätzt: %.1f Min. (Filme %.1f Min., Weg %.0f m, %d Rätsel)" % [min_, film_s / 60.0, weg_m, raetsel])
-	pruef(min_ >= 18.0 and min_ <= 34.0, "Spielzeit im Rahmen 20–30 Min. (%.1f)" % min_)
-	_ende()
-
-
-func _sq() -> Vector2:
-	return G.schlucht_sq(k.par.tal_von(k.figur.pos()))
-
-
-func _ende() -> void:
-	if m != null and m.kit != null:
-		m.kit.stop()
-	if errs.is_empty():
-		print("K6-Test OK")
-		quit(0)
-	else:
-		for e in errs:
-			push_error("K6-Test: " + str(e))
-		print("SCRIPT ERROR: K6-Test: %d Fehler" % errs.size())
-		quit(1)

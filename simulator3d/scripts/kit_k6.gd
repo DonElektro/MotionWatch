@@ -700,7 +700,8 @@ func _sperren(ein: Dictionary) -> Dictionary:
 	"""places the figure may not (yet) go: the passage before Maggie found the page, its low parts upright, the gap of the
 	band and of the gorge on foot (jump / the board), the pools on the floor (wet: back), into the curtain only ducked"""
 	if kit.figur.zustand != "boden" or hund_an:
-		_ok_pos = kit.figur.pos()
+		if hund_an:
+			_ok_pos = kit.figur.pos()
 		return ein
 	var p: Vector3 = kit.figur.pos()
 	var v: Vector2 = par.tal_von(p)
@@ -715,6 +716,10 @@ func _sperren(ein: Dictionary) -> Dictionary:
 	if v.x < -882.5 and v.x > -886.5 and absf(v.y - 494.9) < 2.0 and not kit.erledigt.has("zwaengen"):
 		stop = "Zu eng. Seitwärts durchzwängen (Aktion)."
 	if _im_bruch(v):
+		if p.distance_to(_ok_pos) > 0.6:                    # landed in the gap (a jump too short): slipped - back
+			kit.sag(kit.tx("Zu kurz gesprungen! … zurück."), "blinki")
+			kit.figur.zurueck()
+			return ein
 		stop = "Eine Lücke! Nur mit einem Sprung (Leertaste)."
 	var g := _sq(v)
 	var S: Dictionary = daten.GORGE
