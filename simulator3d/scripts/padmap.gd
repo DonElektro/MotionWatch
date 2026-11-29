@@ -335,6 +335,9 @@ func _sim_tick(dt: float, devs: Array) -> void:
 	# left stick / D-pad: the head of MoveEye in steps (MoveEye turns it - «look» through mw_cmd)
 	var hd := _devs_ok(devs, "head")
 	var hv := look(hd)
+	if ex != null and ex.person_on() and ex.person != null and ex.person.get("tasten") != null \
+			and ex.person.tasten.kamera_auf_stick(1 if main.pad_swap else 0):
+		hv = Vector2.ZERO                                    # 29.11.2026: dieser Stick führt beim Erkunden die Kamera (Belegung)
 	var pole := btn("l2", _devs_ok(devs, "pole"))
 	var figur_pad: bool = ex != null and ex.person_on()           # «Frei erkunden»: ✚ = jump / posture / sit / lie (explore_person.gd)
 	if not pole and not figur_pad:

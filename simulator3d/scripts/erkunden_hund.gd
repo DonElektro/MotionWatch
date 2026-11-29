@@ -14,6 +14,10 @@ extends Node
 ##     Tisch - die Hindernisse der Welt), der Hund geht nah heran, packt, zerrt mit Kopfschütteln und stemmt die Beine;
 ##     leichtes (Spielzeug) hebt er hoch und trägt es, Festes bleibt und er zieht daran. Nochmals = loslassen. Nichts in
 ##     Reichweite = kurzes Schnappen ins Leere. (Das Modell hat keinen Unterkiefer: das Maul selbst bewegt sich nicht.)
+##     Ab 29.11.2026 09:07 (hund_beissziele.gd): Äste / Stöcke am Boden (kurze trägt er, lange schleift er), Wanderstöcke,
+##     der Rucksack am Boden (Camp: am Griff geschleift), der getragene Rucksack (er hängt sich an den Riemen, die Person
+##     wird leicht gezogen) und der Jackenärmel (nur wenn die Person sitzt, sich duckt oder kriecht).
+##   * Tasten frei belegbar: erkunden_tasten.gd (Hinweise und Knöpfe zeigen die eigene Belegung).
 ## Lite: dasselbe (ein Hund), keine Erd-Krümel beim Graben, keine Pfotenspuren.
 ## Steuerbefehl {"action": "explore", "hund": {"steuern": bool, "trick": id, "befehl": komm | fuss | folgen,
 ##   "werfen": ball | stock | seil, "beissen": true, "sprung": auto | hoch | weit, "lauf": [vor, quer, Sekunden, galopp],
@@ -24,6 +28,8 @@ const Gang = preload("res://scripts/hund_gang.gd")
 const Tricks = preload("res://scripts/hund_tricks.gd")
 const Quality = preload("res://scripts/quality.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const Ziele = preload("res://scripts/hund_beissziele.gd")
+const EFigur = preload("res://scripts/erkunden_figur.gd")
 
 const V_TRAB := 1.9                  # m/s: Stick ganz (ohne Rennen) = Trab
 const V_GALOPP := 6.5                # m/s: Rennen = Galopp
@@ -40,7 +46,8 @@ var modus := "folgen"                # folgen | fuss | komm | holen | bringen | 
 var gang = null                      # hund_gang.gd am Hund
 var _hund: Node3D = null
 var spielzeug := {}                  # {art, node, v, zustand: hand | fliegt | liegt | maul, t}
-var beissen := {}                    # {phase: hin | fest | schnapp, punkt, art: leicht | fest | person, ziel_node, t}
+var beissen := {}                    # {phase: hin | fest | schnapp, punkt, art, was, node, dyn, t} - art: leicht | fest | person |
+                                     # tragen | ziehen | rucksack_boden (ein Ding der Welt) | rucksack | aermel (an der Person)
 var _komm_t := 0.0
 var _test := {}
 var _rad: Control = null
@@ -55,6 +62,11 @@ var _erde: CPUParticles3D = null
 var _loch: MeshInstance3D = null
 var meldung := ""
 var _sig := ""
+var _ziele: Node3D = null            # hund_beissziele.gd: Äste, Stöcke, Wanderstöcke um den Startplatz
+var _ziele_szene := ""
+var _riemen: MeshInstance3D = null   # der Riemen am getragenen Rucksack
+var _zug := Vector3.ZERO             # so weit hat der Hund die Person schon gezogen (m, höchstens 0.5)
+var _spaet: Node = null              # nach den Figuren und dem Gang: Riemen, Person lehnt sich (92)
 
 
 func _ready() -> void:
@@ -93,6 +105,9 @@ func _ready() -> void:
 	add_child(rl)
 	rl.add_child(_rad)
 	_bar.visible = false
+	_spaet = load("res://scripts/hund_spaet.gd").new()
+	_spaet.hund = self
+	add_child(_spaet)
 
 
 func _knopf(id: String, text: String, cb: Callable) -> void:
@@ -137,11 +152,11 @@ func umschalten(v: bool) -> void:
 		person.begleiter._hund_tick()
 		_anbinden()
 		person.regie.zu_maggie(true)
-		main.start_info = T.t("Du steuerst jetzt den Hund · H = zurück zur Person")
+		main.start_info = T.t("Du steuerst jetzt den Hund") + _mit_taste_info(T.t("zurück zur Person"))
 	else:
 		modus = "folgen"
 		person.regie.zur_folge(0.6)
-		main.start_info = T.t("Du steuerst wieder die Person · H = Hund")
+		main.start_info = T.t("Du steuerst wieder die Person") + _mit_taste_info(T.t("Hund"))
 	_beschriften()
 
 
@@ -227,8 +242,14 @@ func _process(dt: float) -> void:
 		_rad.visible = false
 		if steuert and not (person.ok() and bool(person.active)):
 			steuert = false
+		if not beissen.is_empty():
+			loslassen()
+		_ziele_weg()
+		if _riemen != null:
+			_riemen.visible = false
 		return
 	_anbinden()
+	_ziele_tick()
 	_bar.visible = not person.ruhig() and not (person.gestalten != null and person.gestalten.offen)
 	var sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [steuert, person_folgt, spielzeug_art(), gang.trick if bereit() else "", beissen.is_empty(),
 			hund_gewuenscht(), bool(_bar.get_meta("zu", false)), get_viewport().get_visible_rect().size, T.version]
@@ -267,6 +288,8 @@ func eingabe(ein: Dictionary, wunsch: Dictionary, dt: float) -> void:
 	var v := V_GALOPP if bool(ein.get("run", false)) else V_TRAB
 	if bool(ein.get("run", false)) and person.schnell_an(main):
 		v = clampf(person.renn_tempo(main), V_GALOPP, Gang.V_MAX)
+	if str(beissen.get("phase", "")) == "fest" and str(beissen.get("art", "")) in ["ziehen", "rucksack_boden"]:
+		v = 0.9                                            # schleifen: langsam (und nie Galopp)
 	gang.bewegen(Vector3(mv.x, 0, mv.y) * v)
 	if bool(ein.get("sprung", false)) or bool(wunsch.get("sprung", false)) or bool(wunsch.get("klettern", false)):
 		gang.springen("auto")
@@ -592,7 +615,7 @@ func festbeissen() -> void:
 		gang.trick_start("beissen_schnapp")
 		meldung = T.t("Schnapp! (nichts in Reichweite)")
 		return
-	beissen = {"phase": "hin", "t": 0.0, "punkt": z["punkt"], "art": z["art"], "was": z["was"]}
+	beissen = {"phase": "hin", "t": 0.0, "punkt": z["punkt"], "art": z["art"], "was": z["was"], "dyn": z.get("dyn", ""), "node": z.get("node", null)}
 	if not steuert:
 		modus = "steht"
 		_komm_t = 1.0e9
@@ -617,7 +640,31 @@ func greifbar() -> Dictionary:
 		var d2 := s.distance_to(hb)
 		if d2 < bd:
 			bd = d2
-			best = {"punkt": hb, "art": "person", "was": "Hosenbein"}
+			best = {"punkt": hb, "art": "person", "was": "Hosenbein", "dyn": "hosenbein"}
+		var pa: Node3D = person.actor
+		if _traegt_rucksack() and _riemen != null and _riemen.visible:   # der Riemen unten am Rucksack (hinter der Person)
+			var re := riemen_ende()
+			var hinten: float = (pa.global_transform.basis.inverse() * (gang.pos - pp)).z   # (der Körper des Hundes, nicht die Schnauze)
+			var d4 := _abstand(s, re) * (0.35 if hinten > 0.05 else 1.4)
+			if d4 < bd or (hinten > 0.05 and d4 < GREIF_R):          # hinter der Person: der Riemen geht dem Hosenbein vor
+				bd = d4
+				best = {"punkt": re, "art": "rucksack", "was": "Rucksack-Riemen", "dyn": "rucksack"}
+		if str(person.haltung) in ["sitzen", "geduckt", "kriechen"]:   # der Ärmel: nur wenn die Person sitzt, kniet, sich bückt
+			var ap: Vector3 = Ziele.aermel_punkt(pa, s)
+			if ap != Vector3.INF:
+				var d5 := _abstand(s, ap) * 0.8
+				if d5 < bd:
+					bd = d5
+					best = {"punkt": ap, "art": "aermel", "was": "Jackenärmel", "dyn": "aermel"}
+	for n in get_tree().get_nodes_in_group(Ziele.GRUPPE):     # Äste, Stöcke, Wanderstöcke, der Rucksack am Boden
+		var nd := n as Node3D
+		if nd == null or not nd.is_visible_in_tree():
+			continue
+		var gp: Vector3 = nd.global_transform * (nd.get_meta("beiss_griff", Vector3.ZERO) as Vector3)
+		var d6 := _abstand(s, gp)
+		if d6 < bd:
+			bd = d6
+			best = {"punkt": gp, "art": str(nd.get_meta("beiss_art", "tragen")), "was": str(nd.get_meta("beiss_was", "Stock")), "node": nd}
 	if main.has_method("_ob_near"):                         # Äste, Pfosten, Tische, Zelte: die Hindernisse der Welt (fest)
 		var q := Vector2(s.x, s.z)
 		for o in main._ob_near(q):
@@ -632,6 +679,48 @@ func greifbar() -> Dictionary:
 	return best
 
 
+func _abstand(s: Vector3, p: Vector3) -> float:
+	"""wie weit ein Punkt von der Schnauze ist; was höher liegt, erreicht der Hund mit einem Sprung (zählt weniger)"""
+	var h := Vector2(p.x - s.x, p.z - s.z).length()
+	var dy := p.y - s.y
+	var v := maxf(0.0, dy - 0.3) * 0.4 if dy > 0.0 else dy
+	return sqrt(h * h + v * v)
+
+
+func _traegt_rucksack() -> bool:
+	if person == null or not person.ok():
+		return false
+	var fd = main.get("ex_figur")
+	return bool(EFigur.norm(fd if fd is Dictionary else {}).get("rucksack", false))
+
+
+func riemen_ende() -> Vector3:
+	"""wo das Ende des Riemens jetzt hängt (Welt)"""
+	if _riemen == null or not person.ok():
+		return Vector3.ZERO
+	return _riemen.global_transform * Vector3(0, 0.5, 0)
+
+
+func _dyn_punkt():
+	"""der Punkt eines Ziels an der Person - jedes Bild neu (sie bewegt sich)"""
+	var s: Vector3 = gang.schnauze()
+	match str(beissen.get("dyn", "")):
+		"rucksack":
+			var an_: Vector3 = Ziele.riemen_anker(person.actor)
+			return an_ + Vector3(0, -Ziele.RIEMEN_L, 0) if str(beissen.get("phase", "")) != "fest" else riemen_ende()
+		"aermel":
+			var ap: Vector3 = Ziele.aermel_punkt(person.actor, s)
+			return ap if ap != Vector3.INF else null
+		"hosenbein":
+			var pp: Vector3 = person.figur.pos()
+			var to := Vector3(s.x - pp.x, 0, s.z - pp.z)
+			return pp + (to.normalized() * 0.12 if to.length() > 0.01 else Vector3.ZERO) + Vector3(0, 0.24, 0)
+	var nd = beissen.get("node", null)
+	if nd != null and is_instance_valid(nd) and str(beissen.get("phase", "")) == "hin":
+		return (nd as Node3D).global_transform * ((nd as Node3D).get_meta("beiss_griff", Vector3.ZERO) as Vector3)
+	return null
+
+
 func _packen_leicht(p: Vector3, was: String) -> void:
 	beissen = {"phase": "fest", "t": 0.0, "punkt": p, "art": "leicht", "was": was}
 	spielzeug["zustand"] = "maul"
@@ -643,11 +732,22 @@ func _packen_leicht(p: Vector3, was: String) -> void:
 func loslassen() -> void:
 	if beissen.is_empty():
 		return
+	var alt := beissen
 	beissen = {}
+	var nd = alt.get("node", null)
+	if nd != null and is_instance_valid(nd) and str(alt.get("phase", "")) == "fest":
+		Ziele.boden_legen(main, nd)                       # liegt dort, wo er es fallen lässt
+		if str(alt.get("art", "")) == "rucksack_boden":
+			_camp_nachfuehren(nd)
+	if person != null and person.ok() and str(alt.get("art", "")) in ["person", "rucksack", "aermel"]:
+		var pa: Node3D = person.actor
+		pa.rotation.x = 0.0
+		pa.rotation.z = 0.0
+	_zug = Vector3.ZERO
 	if bereit():
 		gang.kopf_ziel = null
 		gang.kopf_extra = Vector3.ZERO
-		if gang.trick in ["beissen_zerren", "beissen_schnapp"]:
+		if gang.trick in ["beissen_zerren", "beissen_schnapp", "beissen_hoch"]:
 			gang.trick_ende()
 	if not spielzeug.is_empty() and str(spielzeug["zustand"]) == "maul":
 		spielzeug["zustand"] = "fliegt"
@@ -668,22 +768,29 @@ func _beissen_tick(dt: float) -> void:
 				beissen = {}
 				gang.kopf_extra = Vector3.ZERO
 		"hin":                                                 # nah heran, der Kopf richtet sich auf den Punkt
+			var dp = _dyn_punkt()
+			if dp != null:
+				beissen["punkt"] = dp
 			var p: Vector3 = beissen["punkt"]
 			gang.kopf_ziel = p
 			var s: Vector3 = gang.schnauze()
 			var d := Vector3(p.x - s.x, 0, p.z - s.z)
-			if d.length() > 0.05 and t < 2.5:
+			var hoch: bool = p.y - gang.pos.y > 0.55            # (Riemen, Ärmel einer sitzenden Person: mit einem Satz hoch)
+			var nah := 0.2 if hoch else 0.05
+			if d.length() > nah and t < 2.5:
 				gang.bewegen(d.normalized() * clampf(d.length() * 3.0, 0.25, 0.8))
 			else:
 				gang.bewegen(Vector3.ZERO)
-			if s.distance_to(p) < 0.1 or t > 2.0:
+			if (s.distance_to(p) < 0.1 or (hoch and d.length() < 0.25)) or t > 2.0:
 				if str(beissen["art"]) == "leicht":
 					_packen_leicht(p, str(beissen["was"]))
 					gang.trick_start("beissen_zerren")
 				else:
 					beissen["phase"] = "fest"
 					beissen["t"] = 0.0
-					gang.trick_start("beissen_zerren")
+					beissen["hoch"] = hoch
+					gang.trick_start("beissen_hoch" if hoch else "beissen_zerren")
+					beissen["seite"] = 1.0 if randf() < 0.5 else -1.0
 				_bellen_kurz()
 		"fest":
 			if str(beissen["art"]) == "leicht":                # hoch, tragen; im Stand zerren und schütteln
@@ -692,21 +799,151 @@ func _beissen_tick(dt: float) -> void:
 				gang.kopf_extra = Vector3(0.1 + 0.05 * sin(t * 3.0), 0.35 * sin(t * 11.0), 0.25 * sin(t * 11.0 - 0.5)) * (1.0 if zerr else 0.25)
 				if gang.trick == "beissen_zerren" and gang.tempo > 0.3:
 					gang.trick_ende()
+			elif str(beissen["art"]) in ["tragen", "ziehen", "rucksack_boden"]:   # ein Ding der Welt: tragen oder schleifen
+				var nd = beissen.get("node", null)
+				if nd == null or not is_instance_valid(nd):
+					beissen = {}
+					return
+				gang.kopf_ziel = null
+				var zerr2: bool = gang.tempo < 0.2
+				gang.kopf_extra = Vector3(0.06 + 0.04 * sin(t * 3.0), 0.3 * sin(t * 10.0), 0.22 * sin(t * 10.0 - 0.5)) * (1.0 if zerr2 else 0.2)
+				if not steuert:
+					gang.bewegen(Vector3.ZERO)
+				if zerr2 and gang.trick == "":
+					gang.trick_start("beissen_zerren")
+				elif not zerr2 and gang.trick == "beissen_zerren":
+					gang.trick_ende()
+				if not beissen.has("hoehe"):
+					beissen["hoehe"] = Ziele.hoehe(nd)
 			else:                                              # fest: dranbleiben, zurück ziehen, Kopf schütteln
+				var dp2 = _dyn_punkt()
+				if dp2 != null and str(beissen.get("dyn", "")) != "rucksack":
+					beissen["punkt"] = dp2
 				var p2: Vector3 = beissen["punkt"]
-				gang.kopf_ziel = p2
+				gang.kopf_ziel = p2 if str(beissen.get("dyn", "")) != "rucksack" else Ziele.riemen_anker(person.actor) + Vector3(0, -Ziele.RIEMEN_L, 0)
 				var zug := 0.5 + 0.5 * sin(t * 4.5)
 				gang.kopf_extra = Vector3(0.0, 0.18 * sin(t * 12.0), 0.3 * sin(t * 12.0 - 0.4)) * (0.5 + 0.5 * zug)
 				gang.bewegen(Vector3.ZERO)
-				if gang.pose != null:
+				var tr := "beissen_hoch" if bool(beissen.get("hoch", false)) else "beissen_zerren"
+				if gang.pose != null and tr == "beissen_zerren":
 					gang.pose["z"] = 0.02 + 0.03 * zug              # das Gewicht nach hinten, im Takt des Ziehens
-				if gang.trick != "beissen_zerren":
-					gang.trick_start("beissen_zerren")
-				if str(beissen["art"]) == "person" and person.ok():
-					var pa: Node3D = person.actor
-					pa.rotation.z = 0.025 * sin(t * 4.5)              # (spielerisch: die Person schwankt ein wenig)
+				if gang.trick != tr:
+					gang.trick_start(tr)
+				if str(beissen["art"]) in ["person", "rucksack", "aermel"] and person.ok():
+					beissen["zug"] = zug                           # (die Person schwankt / lehnt sich: spaet(), nach den Figuren)
 				if steuert and gang.want.length() > 0.5 and t > 0.5:
 					loslassen()
+
+
+# ---- Beiss-Ziele in der Welt, Riemen, die Person wird gezogen -----------------------------------------------------------------
+func _ziele_tick() -> void:
+	"""Äste, Stöcke und Wanderstöcke um den Platz, wo der Hund dazukommt (einmal pro Welt)"""
+	if not hund_gewuenscht() or not person.ok():
+		return
+	if _ziele != null and is_instance_valid(_ziele) and _ziele_szene == str(main.scene):
+		return
+	_ziele_weg()
+	_ziele = Node3D.new()
+	_ziele.name = "hund_beissziele"
+	main.add_child(_ziele)
+	_ziele_szene = str(main.scene)
+	Ziele.streuen(main, person.figur.pos(), _ziele, hash(_ziele_szene) & 0x7fffffff)
+
+
+func _ziele_weg() -> void:
+	if _ziele != null and is_instance_valid(_ziele):
+		for c in _ziele.get_children():
+			c.remove_from_group(Ziele.GRUPPE)
+		_ziele.queue_free()
+	_ziele = null
+	_ziele_szene = ""
+
+
+func ziele() -> Array:
+	return get_tree().get_nodes_in_group(Ziele.GRUPPE)
+
+
+func _camp_rucksack() -> void:
+	"""der Rucksack, der im Camp steht (erkunden_camp.gd), wird ein Ziel: am Griff oben packen und schleifen"""
+	var c = person.get("camp")
+	if c == null:
+		return
+	for e in c.stehen:
+		var n = e.get("node", null)
+		if str(e.get("id", "")) == "rucksack" and n != null and is_instance_valid(n) and not (n as Node).is_in_group(Ziele.GRUPPE):
+			var h := Ziele.hoehe(n)
+			n.set_meta("beiss_art", "rucksack_boden")
+			n.set_meta("beiss_was", "Rucksack")
+			n.set_meta("beiss_griff", Vector3(0, h, 0))
+			(n as Node).add_to_group(Ziele.GRUPPE)
+
+
+func _camp_nachfuehren(n: Node3D) -> void:
+	"""der Hund hat den Rucksack verschleppt: das Camp merkt sich den neuen Platz"""
+	var c = person.get("camp")
+	if c == null:
+		return
+	for i in range(c.stehen.size()):
+		var e: Dictionary = c.stehen[i]
+		if e.get("node", null) == n:
+			c.stehen[i] = c._eintrag(str(e["id"]), n.global_position, n.global_rotation.y, n)
+			if c.has_method("speichern"):
+				c.speichern()
+
+
+func spaet(dt: float) -> void:
+	"""nach den Figuren (hund_spaet.gd, process_priority 92: nach hund_gang.gd): das getragene / geschleifte Ding an der Schnauze, der Riemen
+	am Rucksack, die Person lehnt sich / wird gezogen"""
+	if person == null or not an() or not person.ok():
+		return
+	_camp_rucksack()
+	if bereit() and str(beissen.get("phase", "")) == "fest":
+		var nd = beissen.get("node", null)
+		if nd != null and is_instance_valid(nd):
+			var hd2 := (_hund.get("head") as Node3D)
+			var yaw2: float = float(gang.heading) + (hd2.rotation.y if hd2 != null else 0.0)
+			var sn: Vector3 = gang.schnauze()
+			match str(beissen["art"]):
+				"tragen":
+					Ziele.tragen(nd, sn, yaw2, hd2.rotation.z if hd2 != null else 0.0)
+				"ziehen":
+					Ziele.schleifen(main, nd, sn, yaw2, float(beissen.get("seite", 1.0)))
+				"rucksack_boden":
+					Ziele.rucksack_schleifen(main, nd, sn, yaw2, float(beissen.get("hoehe", 0.5)))
+	var pack := _traegt_rucksack() and hund_gewuenscht()
+	if pack and _riemen == null:
+		_riemen = Ziele.riemen_bauen(main)
+	if _riemen != null:
+		_riemen.visible = pack and not person.ruhig()
+		if pack:
+			var an_: Vector3 = Ziele.riemen_anker(person.actor)
+			var tn: float = main.now()
+			var e := an_ + Vector3(0.015 * sin(tn * 2.1), -Ziele.RIEMEN_L, 0.012 * sin(tn * 1.7))
+			if str(beissen.get("art", "")) == "rucksack" and str(beissen.get("phase", "")) == "fest" and bereit():
+				e = gang.schnauze()
+			Ziele.riemen_setzen(_riemen, an_, e)
+	if str(beissen.get("phase", "")) != "fest" or not str(beissen.get("art", "")) in ["person", "rucksack", "aermel"] or not bereit():
+		return
+	var pa: Node3D = person.actor
+	var zug := float(beissen.get("zug", 0.5))
+	var t2 := float(beissen.get("t", 0.0))
+	var zu_hund: Vector3 = pa.global_transform.basis.inverse() * (gang.pos - pa.global_position)
+	var lz := Vector2(zu_hund.x, zu_hund.z).normalized() if Vector2(zu_hund.x, zu_hund.z).length() > 0.01 else Vector2.ZERO
+	match str(beissen["art"]):
+		"person":
+			pa.rotation.z = 0.025 * sin(t2 * 4.5)              # (spielerisch: die Person schwankt ein wenig)
+		"aermel":
+			pa.rotation.z = -lz.x * (0.03 + 0.03 * zug)        # zum Hund hin gezogen, im Takt
+			pa.rotation.x = lz.y * 0.02 * zug
+		"rucksack":                                          # der Hund hängt hinten am Riemen: die Person lehnt sich zurück,
+			pa.rotation.x = lz.y * (0.05 + 0.05 * zug)         # ein kleiner Schritt nach hinten (höchstens 0.5 m)
+			pa.rotation.z = -lz.x * 0.04 * zug
+			if float(pa.get("cur_speed")) < 0.3 and _zug.length() < 0.5:
+				var w := Vector3(gang.pos.x - pa.global_position.x, 0, gang.pos.z - pa.global_position.z)
+				if w.length() > 0.35:
+					var dz := w.normalized() * 0.12 * zug * dt
+					_zug += dz
+					pa.global_position += dz
 
 
 # ---- Bellen, Graben ------------------------------------------------------------------------------------------------------
@@ -786,15 +1023,16 @@ func _graben_fx() -> void:
 
 
 # ---- Trick-Rad ----------------------------------------------------------------------------------------------------------
-func rad_halten(an_: bool, quelle: String) -> void:
-	"""T / ✚ → / L3 / Knopf «Tricks …» gedrückt (an_) oder losgelassen"""
+func rad_halten(an_: bool, quelle: String) -> bool:
+	"""T / ✚ → / L3 / Knopf «Tricks …» gedrückt (an_) oder losgelassen. Quelle «belegung» (erkunden_tasten.gd): kurz
+	getippt (das Rad ging nicht auf) = true, die Belegung führt dann die Aktion mit derselben Taste aus"""
 	if an_:
 		if _t_druck < 0.0:
 			_t_druck = main.now()
 			_t_quelle = quelle
-		return
+		return false
 	if _t_druck < 0.0:
-		return
+		return false
 	var kurz: bool = main.now() - _t_druck < 0.3
 	_t_druck = -1.0
 	if _rad.visible:
@@ -804,6 +1042,8 @@ func rad_halten(an_: bool, quelle: String) -> void:
 			trick(id)
 	elif kurz:
 		match _t_quelle:
+			"belegung":
+				return true
 			"taste":
 				_bar.set_meta("zu", not bool(_bar.get_meta("zu", false)))   # T kurz: die Leiste ein / aus
 			"pad_rechts":
@@ -814,6 +1054,12 @@ func rad_halten(an_: bool, quelle: String) -> void:
 				_rad_oeffnen()                                     # (auf dem Handy: tippen öffnet das Rad)
 				_t_druck = main.now() - 1.0
 				_t_quelle = "offen"
+	return false
+
+
+func leiste_umschalten() -> void:
+	"""die Hund-Leiste ein / aus (Standard: T kurz)"""
+	_bar.set_meta("zu", not bool(_bar.get_meta("zu", false)))
 
 
 func _rad_oeffnen() -> void:
@@ -860,8 +1106,8 @@ func _beschriften() -> void:
 	if _knoepfe.is_empty():
 		return
 	(_knoepfe["wechsel"] as Button).text = T.t("Person steuern") if steuert else T.t("Hund steuern")
-	(_knoepfe["wechsel"] as Button).tooltip_text = T.t("H · Person oder Hund steuern (Controller L3)")
-	(_knoepfe["rad"] as Button).tooltip_text = T.t("T halten · Trick-Rad (Controller: ✚ → halten)")
+	(_knoepfe["wechsel"] as Button).tooltip_text = _mit_taste("wechsel", T.t("Person oder Hund steuern"))
+	(_knoepfe["rad"] as Button).tooltip_text = _mit_taste("rad", T.t("Trick-Rad (halten)"))
 	(_knoepfe["pfolgt"] as Button).text = T.t("Person folgt") if person_folgt else T.t("Person steht")
 	for b0 in _knoepfe.values():
 		(b0 as Button).visible = true
@@ -871,7 +1117,7 @@ func _beschriften() -> void:
 	var art := spielzeug_art()
 	var nm: String = {"ball": T.t("Ball"), "stock": T.t("Stock"), "seil": T.t("Zerrseil")}[art]
 	(_knoepfe["werfen"] as Button).text = T.t("Werfen: %s") % nm
-	(_knoepfe["werfen"] as Button).tooltip_text = T.t("Q · die Person wirft, der Hund holt")
+	(_knoepfe["werfen"] as Button).tooltip_text = _mit_taste("werfen", T.t("die Person wirft, der Hund holt"))
 	(_knoepfe["spielzeug"] as Button).text = "⇄"
 	(_knoepfe["spielzeug"] as Button).tooltip_text = T.t("Spielzeug wechseln: Ball, Stock, Zerrseil")
 	var akt: String = gang.trick if bereit() else ""
@@ -881,6 +1127,19 @@ func _beschriften() -> void:
 		b.modulate = Color(0.55, 0.8, 1.0) if on else Color(1, 1, 1)
 		var tk := str(e.get("taste", ""))
 		b.tooltip_text = (tk + " · " if tk != "" and steuert else "") + T.t(str(e["name"]))
+
+
+func _mit_taste_info(was: String) -> String:
+	var tb = person.get("tasten") if person != null else null
+	var k: String = tb.text_von("wechsel") if tb != null else "H"
+	return " · %s = %s" % [k, was] if k != "" else ""
+
+
+func _mit_taste(id: String, text: String) -> String:
+	"""«H · …» mit der Taste der eigenen Belegung (erkunden_tasten.gd)"""
+	var tb = person.get("tasten") if person != null else null
+	var k: String = tb.text_von(id) if tb != null else ""
+	return (k + " · " if k != "" else "") + text
 
 
 func _layout() -> void:
@@ -912,7 +1171,8 @@ func _layout() -> void:
 func info() -> Dictionary:
 	var o := {"steuert": steuert, "da": bereit(), "modus": modus, "person_folgt": person_folgt, "leiste": _bar.visible,
 			"rad": _rad.visible, "spielzeug": str(spielzeug.get("zustand", "")), "spielzeug_art": spielzeug_art(),
-			"beissen": str(beissen.get("phase", "")), "beissen_art": str(beissen.get("art", "")), "meldung": meldung,
+			"beissen": str(beissen.get("phase", "")), "beissen_art": str(beissen.get("art", "")), "beissen_was": str(beissen.get("was", "")),
+			"ziele": get_tree().get_nodes_in_group(Ziele.GRUPPE).size(), "riemen": _riemen != null and _riemen.visible, "meldung": meldung,
 			"tricks": Tricks.liste().map(func(e): return str(e["id"]))}
 	if bereit():
 		o["gang"] = gang.info()
