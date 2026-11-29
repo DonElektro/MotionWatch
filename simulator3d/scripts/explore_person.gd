@@ -50,6 +50,7 @@ const Haltung = preload("res://scripts/figur_haltung.gd")      # posture and wat
 const Camp = preload("res://scripts/erkunden_camp.gd")
 const Ruhe = preload("res://scripts/erkunden_ruhe.gd")
 const EHund = preload("res://scripts/erkunden_hund.gd")       # Person ODER Hund steuern (Besitzer 29.11.2026)
+const ETasten = preload("res://scripts/erkunden_tasten.gd")   # Tastenbelegung frei wählbar (Besitzer 29.11.2026)
 
 const TURN := 2.4                    # rad/s: A / D drehen in der Ich-Sicht (und im Testgang pwalk)
 const LEASH := 110.0                 # m: so weit von der Gruppe weg in der Geschichte (wie abenteuer_zweit.gd)
@@ -88,6 +89,7 @@ var extras: Node = null              # erkunden_extras.gd: Fotomodus, Ort merken
 var camp: Node = null                # erkunden_camp.gd: Camp aufstellen, Feuer, Nacht, einpacken (Besitzer 22.11.2026)
 var ruhe: Node = null                # erkunden_ruhe.gd: ruhiger Bildschirm beim Frei erkunden (Besitzer 22.11.2026)
 var hund: Node = null                # erkunden_hund.gd: den Hund steuern, Tricks, Spielen (Besitzer 29.11.2026)
+var tasten: Node = null              # erkunden_tasten.gd: die eigene Belegung (Tastatur, Controller) beim Erkunden
 var _hang := 1.0                     # the slope factor, smoothed (_hang_k)
 var _abseil := {}                    # rappelling: {von, kante, nach, t, dauer}
 var _y_hoch := -INF                  # the highest point of the last flight (a hard landing, «Echt»)
@@ -216,6 +218,10 @@ func _ready() -> void:
 	hund.person = self
 	hund.main = main
 	add_child(hund)
+	tasten = ETasten.new()
+	tasten.person = self
+	tasten.main = main
+	add_child(tasten)
 
 
 func _now() -> float:
@@ -1056,4 +1062,5 @@ func state() -> Dictionary:
 	o["ruhe"] = ruhe.info() if ruhe != null else {}
 	o["gestalten"] = gestalten.info() if gestalten != null else {}
 	o["hund"] = hund.info() if hund != null else {}
+	o["tasten"] = tasten.info() if tasten != null else {}
 	return o
