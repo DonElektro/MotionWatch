@@ -33,6 +33,8 @@ var _root: Control
 var lite := false
 
 var welt = null                        # kit_k6_welt.gd (H6W), built by k6_boden.gd
+var kammer = null                      # kit_kammer.gd (H5)
+const KAMMER := "res://scripts/kit_kammer.gd"
 var nebel_an := false
 var waerme_an := false
 var _waerme_lab: Label
@@ -109,9 +111,14 @@ func bauen() -> void:
 	_pfote.pressed.connect(func(): hund_schalten(not hund_an))
 	_root.add_child(_pfote)
 	par._bedingung = func(a): return _bedingung(a)
-	if par.boden == null or par.boden.echt == null:
+	if ResourceLoader.exists(KAMMER):
+		kammer = load(KAMMER).new()                     # the chamber of Kapitel 5 (H5) - in K6 without the end of the passage,
+		kammer.bauen(par, main, {"gang_ende": false, "sperre": false, "mauer": false})   # the bar and the wall
+		if kammer.has_method("gang_licht"):
+			kammer.gang_licht(true)
+	elif par.boden == null or par.boden.echt == null:
 		_kammer_bauen()
-		_risse_bauen()
+	_risse_bauen()
 	_steinmannli_bauen()
 	_wald_bauen()
 	_felsband_bauen()
@@ -175,27 +182,24 @@ func _kammer_bauen() -> void:
 
 
 func _risse_bauen() -> void:
-	"""three dark cracks at the back of the chamber; the cold air of the left one (thermal only), the sign above it (IR only),
-	a cobweb in the right one"""
+	"""the west wall of the chamber: the passage (H5) and two more dark cracks beside it; the cold air of the passage (thermal
+	only), the sign above it (IR only), a cobweb in the narrow one"""
 	var dunkel := Color(0.04, 0.04, 0.05)
-	for r in [["riss_links", 491.5, 1.6], ["riss_mitte", 490.0, 1.3], ["riss_rechts", 488.5, 1.2]]:
-		var g: Vector3 = _g(-853.6, float(r[1]))
-		var mi := _box(Vector3(g.x, g.y + float(r[2]) * 0.5, g.z), Vector3(0.12, float(r[2]), 0.42 if str(r[0]) != "riss_rechts" else 0.16), dunkel)
+	for r in [[491.4, 1.3, 0.4], [488.1, 1.2, 0.16]]:
+		var g: Vector3 = _g(-855.85, float(r[0]))
+		var mi := _box(Vector3(g.x, 745.0 + float(r[1]) * 0.5, g.z), Vector3(0.12, float(r[1]), float(r[2])), dunkel)
 		mi.material_override = par.m.mat(dunkel)
-	# the cold air flowing out of the left crack: black in the thermal picture (cold), invisible otherwise
-	var gl: Vector3 = _g(-853.0, 491.5)
-	var kalt := MeshInstance3D.new()
-	kalt.mesh = par.boxm(1.6, 0.9, 0.5)
+	var kalt := MeshInstance3D.new()                       # the cold air out of the passage: black in the thermal picture
+	kalt.mesh = par.boxm(1.8, 0.9, 0.6)
 	var km := StandardMaterial3D.new()
 	km.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	km.albedo_color = Color(0, 0, 0)
 	kalt.material_override = km
 	par.holder.add_child(kalt)
-	kalt.position = Vector3(gl.x + 0.6, gl.y + 0.6, gl.z)
+	kalt.position = Vector3(-855.0, 745.7, 489.7)
 	kalt.visible = false
 	_nur_waerme.append(kalt)
-	# the sign of Kapitel 2 above the left crack: two lines and a cross, only in the IR light
-	var zn: Node3D = par.node(par.holder, Vector3(gl.x - 0.55, gl.y + 1.85, gl.z), 0.0)
+	var zn: Node3D = par.node(par.holder, Vector3(-855.8, 745.0 + 1.75, 489.7), 0.0)   # the sign of Kapitel 2, IR only
 	var ir_col: Material = par.glow_mat(Color(0.95, 0.95, 1.0), 1.4)
 	for dz in [-0.08, 0.08]:
 		par.light_part(zn, par.boxm(0.02, 0.32, 0.025), Vector3(0, 0, dz), ir_col)
@@ -205,15 +209,14 @@ func _risse_bauen() -> void:
 	kr2.rotation.x = -0.785
 	zn.visible = false
 	par._nur_ir.append(zn)
-	var gr: Vector3 = _g(-853.4, 488.5)                    # the cobweb of the right one
-	var netz := MeshInstance3D.new()
+	var netz := MeshInstance3D.new()                       # the cobweb of the narrow one
 	netz.mesh = par.boxm(0.02, 0.5, 0.3)
 	var nm := StandardMaterial3D.new()
 	nm.albedo_color = Color(0.9, 0.9, 0.9, 0.35)
 	nm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	netz.material_override = nm
 	par.holder.add_child(netz)
-	netz.position = Vector3(gr.x, gr.y + 0.6, gr.z)
+	netz.position = Vector3(-855.75, 745.6, 488.1)
 
 
 func _steinmann(p: Vector3, zu: Vector2, echt: bool) -> Node3D:
@@ -554,7 +557,7 @@ func _bedingung(a: Dictionary) -> bool:
 		"ir":
 			return _szene() == "s02_risse"
 		"riss":
-			return kit.erledigt.has("riss_links")
+			return kit.erledigt.has("riss_gang")
 		"seite1":
 			return kit.funde.has("seite1")
 		"tragen":
@@ -670,14 +673,14 @@ func _sperren(ein: Dictionary) -> Dictionary:
 	var p: Vector3 = kit.figur.pos()
 	var v: Vector2 = par.tal_von(p)
 	var stop := ""
-	if v.x < -854.4 and v.x > -886.0 and absf(v.y - 493.0) < 3.5:
+	if v.x < -856.2 and v.x > -886.0 and absf(v.y - 492.4) < 4.0:
 		if not kit.funde.has("seite1"):
 			stop = "Maggie zuerst – sie passt besser durch."
 		else:
-			for kr in daten.KRIECHEN:
-				if v.x <= float(kr[0]) + 0.3 and v.x >= float(kr[1]) - 0.3 and kit.halt.haltung != "kriechen":
-					stop = "Zu niedrig. Kriechen! (C – zweimal; Handy: Ducken)"
-	if v.x < -882.8 and v.x > -886.5 and absf(v.y - 494.8) < 2.0 and not kit.erledigt.has("zwaengen"):
+			var gb = G.gang_boden(v.x, v.y)
+			if gb != null and G.gang_decke(v.x, v.y) - float(gb) < float(daten.KRIECH_HOEHE) and kit.halt.haltung != "kriechen":
+				stop = "Zu niedrig. Kriechen! (C – zweimal; Handy: Ducken)"
+	if v.x < -883.2 and v.x > -886.5 and absf(v.y - 494.9) < 2.0 and not kit.erledigt.has("zwaengen"):
 		stop = "Zu eng. Seitwärts durchzwängen (Aktion)."
 	if _im_bruch(v):
 		stop = "Eine Lücke! Nur mit einem Sprung (Leertaste)."
@@ -875,7 +878,7 @@ func _hund_ein(ein: Dictionary) -> void:
 			kit.aktion_fertig("spur")
 	if bool(ein.get("aktion", false)):
 		var se := _gs(float(S["seil"][0]), float(S["seil"][1]))
-		if not kit.funde.has("seite1") and hv.distance_to(Vector2(-863.0, 492.6)) < 1.8:
+		if not kit.funde.has("seite1") and hv.distance_to(Vector2(-880.6, 494.6)) < 1.8:
 			_maggie_bringt("seite1")
 		elif not kit.funde.has("seite3") and kit.erledigt.has("arve5") and hv.distance_to(Vector2(-1172.6, 471.2)) < 2.2:
 			_maggie_bringt("seite3")
@@ -883,6 +886,26 @@ func _hund_ein(ein: Dictionary) -> void:
 			_maggie_zieht(true)
 		else:
 			h.bellen(hp, 1)
+
+
+func _maggie_holt_weg(id: String, weg_: Array) -> void:
+	"""«Maggie, such!» through the passage: along its way, digs out the tin, back to the figure - then the page counts"""
+	if kit.hund == null:
+		kit.fund(id)
+		return
+	var h = kit.hund
+	var q: Array = []
+	for p in weg_:
+		q.append({"t": "walk", "p": Vector3(float(p[0]), 0, float(p[1])), "spd": 2.4})
+	q.append({"t": "idle", "k": "sniff", "s": 1.0})
+	q.append({"t": "idle", "k": "dig", "s": 1.4})
+	q.append({"t": "bark", "n": 1})
+	for i in range(weg_.size() - 2, -1, -1):
+		q.append({"t": "walk", "p": Vector3(float(weg_[i][0]), 0, float(weg_[i][1])), "spd": 2.6})
+	q.append({"t": "call", "fn": func(): kit.fund(id)})
+	h.modus = "folgen"
+	h._aktion(q)
+	kit.sag(kit.tx("Maggie, such!"), "figur")
 
 
 func _maggie_bringt(id: String) -> void:
@@ -1137,9 +1160,9 @@ func aktion(art: String, ak: Dictionary) -> void:
 			waerme_schalten(not waerme_an)
 		"riss":
 			match id:
-				"riss_links":
+				"riss_gang":
 					kit.sag(kit.tx("Kalte Luft. Und darüber – sein Zeichen."), "figur")
-				"riss_mitte":
+				"riss_sack":
 					_nicht_erledigt(id)
 					kit.sag(kit.tx("Eine Sackgasse. Nach einem Meter ist Schluss."), "figur")
 				_:
@@ -1148,7 +1171,7 @@ func aktion(art: String, ak: Dictionary) -> void:
 					if kit.hund != null:
 						kit.hund.bellen(kit.hund.welt(), 1)
 		"zwaengen":
-			var z: Vector3 = par.welt(-888.6, 493.4)
+			var z: Vector3 = par.welt(-886.6, 494.4)
 			kit.figur.a.aktion("heben", 0.8)
 			kit.hud.blende(0.7)
 			get_tree().create_timer(0.35).timeout.connect(func():
@@ -1170,6 +1193,8 @@ func aktion(art: String, ak: Dictionary) -> void:
 			get_tree().create_timer(2.2).timeout.connect(func():
 				if kit.running and kit.hund != null and kit.hund.modus == "oben":
 					kit.hund.modus = "folgen")
+		"maggie_hol":
+			_maggie_holt_weg(str(d["ding"]), d["weg"])
 		"spur":
 			if kit.hund != null:
 				var nx: Array = d["nach"]
@@ -1322,6 +1347,12 @@ func film(e: Dictionary, sprung: bool) -> void:
 			d["q"] = e["q"]
 			d["blick"] = e.get("blick", [float(e["s"]) - 1.0, float(e["q"])])
 			kit._person(str(e["id"]), d)
+			var la = kit.personen.get(str(e["id"]), null)
+			if bool(e.get("sitzt", false)) and la != null and is_instance_valid(la):
+				la.ctl_sit = true                              # Lia stays sitting in the chamber (she waits)
+				la.sit_seat = 0.0
+				la.idle_kind = "sit"
+				la.idle_until = la.now_s() + 1.0e6
 		"tagebuch":
 			_tagebuch_zeigen(str(e["id"]))
 		"tagebuch_weg":

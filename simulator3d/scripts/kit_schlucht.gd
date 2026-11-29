@@ -11,6 +11,10 @@ extends RefCounted
 ##     wird dort ausgeschnitten (bergtal.clip_ground, die Räume von bergtal_orte.gd bleiben), Steine / Gras des Tals
 ##     innerhalb werden versteckt – beim Aufräumen alles zurück.
 ## Lite: Gitter 1 m statt 0,75 m, keine Schatten.
+## Grat (Kapitel 5, 29.11.2026): mit «grat» in den Daten das Gegenteil - ein schmaler Grat ÜBER dem Gelände: «boden» = Höhe
+## des Grats über dem Tal-Gelände auf der Achse (m, negativ = Scharte), «breite» = halbe Breite der Gratschneide, «grat» =
+## {tief: [[s, m]] wie tief die Flanken unter das Gelände fallen, dicke: m Flanke, plaetze: [[s, q, r_eben, r_rand, Höhe]]
+## ebene Plätze (Tal-Höhe), innen: m Feingitter quer}. Ausserhalb der Flanken steigt der Boden bis zum Rand wieder aufs Gelände.
 
 const Bt = preload("res://scripts/bergtal.gd")
 
@@ -102,6 +106,7 @@ static func fels_material(oben_moos: bool, tint := Color(1, 1, 1)) -> ShaderMate
 	sm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 	return sm
 var _breite_tab: Array = []
+var grat: Dictionary = {}             # Kapitel 5: the set is a ridge over the valley (see the head)
 
 
 func _init(bt_, daten_schlucht: Dictionary) -> void:
@@ -115,6 +120,7 @@ func _init(bt_, daten_schlucht: Dictionary) -> void:
 	qmax = float(S["q"])
 	_boden_tab = S["boden"]
 	_breite_tab = S["breite"]
+	grat = S.get("grat", {})
 
 
 func sq(v: Vector2) -> Vector2:
@@ -138,8 +144,56 @@ static func _tab(t: Array, x: float) -> float:
 	return float(t[-1][1])
 
 
+func grat_hoehe(sv: float) -> float:
+	"""the ridge: the height of its crest at s (valley y)"""
+	var t := tal(sv, 0.0)
+	return float(Bt.H(t.x, t.y)) + _tab(_boden_tab, sv)
+
+
+func grat_breite(sv: float) -> float:
+	"""the ridge: the half width of the walkable crest at s (without the small wobble)"""
+	return _tab(_breite_tab, sv)
+
+
+func _grat_sq(sv: float, qv: float) -> float:
+	var t := tal(sv, qv)
+	var R: float = Bt.H(t.x, t.y)
+	var F := grat_hoehe(sv)
+	var w := _tab(_breite_tab, sv) + 0.12 * sin(sv * 0.53) + 0.08 * sin(sv * 1.31 + 0.4)
+	var T := _tab(grat.get("tief", [[0.0, 0.0]]), sv)
+	var D := float(grat.get("dicke", 3.2))
+	var G := minf(R - T, F - 0.5)
+	var aq := absf(qv)
+	var h: float
+	if aq <= w:
+		var u := aq / maxf(w, 0.05)
+		h = F - 0.22 * u * u + 0.04 * sin(sv * 2.3 + qv * 3.1)       # a rounded crest, a little rough
+	elif aq <= w + D:
+		var u := (aq - w) / D
+		var fb := u * 3.0
+		var stair: float = (floor(fb) + smoothstep(0.3, 0.95, fb - floor(fb))) / 3.0   # rock ledges down the flank
+		var f := lerpf(stair, u, 0.35)
+		h = lerpf(F - 0.22, G, f)
+	else:
+		var rand_ := w + D
+		var aussen := maxf(rand_ + 1.0, qmax - 4.0)
+		var u2 := clampf((aq - rand_) / maxf(aussen - rand_, 0.5), 0.0, 1.0)
+		h = lerpf(G, R, smoothstep(0.1, 1.0, u2))
+	var ends := smoothstep(s0 + 6.0, s0, sv) + smoothstep(s1 - 6.0, s1, sv)
+	h = lerpf(h, R, clampf(ends, 0.0, 1.0))
+	h = lerpf(h, R, smoothstep(qmax - 2.0, qmax, aq))
+	for p in grat.get("plaetze", []):                      # flat places (the summit, the chamber of the cleft)
+		var dd := Vector2(sv, qv).distance_to(Vector2(float(p[0]), float(p[1])))
+		var k := 1.0 - smoothstep(float(p[2]), float(p[3]), dd)
+		if k > 0.0:
+			h = lerpf(h, float(p[4]), k)
+	return h
+
+
 func boden_sq(sv: float, qv: float) -> float:
 	"""the height (valley y) at [s, q] of the set"""
+	if not grat.is_empty():
+		return _grat_sq(sv, qv)
 	var t := tal(sv, qv)
 	var R: float = Bt.H(t.x, t.y)
 	var F := _tab(_boden_tab, sv)
@@ -185,6 +239,8 @@ func boden(x: float, z: float):
 # the picture
 # =======================================================================================================================
 func _farbe(sv: float, qv: float, h: float, F: float, R: float, steil: float) -> Color:
+	if not grat.is_empty():
+		return _farbe_grat(sv, qv, h, steil)
 	var depth := maxf(R - F, 0.01)
 	var rel := clampf((h - F) / depth, 0.0, 1.0)
 	var gras := Color(0.47, 0.55, 0.26)
@@ -202,6 +258,22 @@ func _farbe(sv: float, qv: float, h: float, F: float, R: float, steil: float) ->
 	col = col.darkened(0.12 * (1.0 - rel))                 # darker and cooler deeper down
 	col = col.lerp(moos, 0.35 * smoothstep(0.25, 0.0, rel))
 	return col
+
+
+func _farbe_grat(sv: float, qv: float, h: float, steil: float) -> Color:
+	"""the ridge: grey rock and scree on the crest, rock bands down the flanks, alpine turf and scree in the hollows"""
+	var w := _tab(_breite_tab, sv)
+	var kies := Color(0.6, 0.58, 0.54)
+	var fels := Color(0.55, 0.53, 0.5)
+	var rasen := Color(0.44, 0.5, 0.3)
+	var n := 0.5 + 0.5 * sin(sv * 1.7 + qv * 2.3) * sin(sv * 0.41 - qv * 0.9)
+	if absf(qv) <= w + 0.2 and steil < 0.8:
+		return kies.lerp(fels, 0.5 * n).lerp(rasen, 0.18 * smoothstep(0.6, 1.0, n))
+	if steil >= 0.55:
+		var baender := [Color(0.6, 0.57, 0.52), Color(0.52, 0.5, 0.47), Color(0.64, 0.6, 0.54), Color(0.5, 0.47, 0.44)]
+		var bi := int(floor(h / 1.4 + sin(sv * 0.2) * 0.7)) % baender.size()
+		return (baender[absi(bi)] as Color).darkened(0.08 * n)
+	return rasen.lerp(kies, 0.45 * n + 0.3 * smoothstep(0.2, 0.45, steil))
 
 
 var bau_ms := 0
@@ -225,9 +297,10 @@ func bauen(holder: Node3D, m, lite: bool) -> void:
 	var ns := int(ceil((s1 - s0) / step)) + 1
 	var qs: Array = []
 	var qv := -qmax
+	var innen := float(grat.get("innen", 22.0))
 	while qv < qmax:
 		qs.append(qv)
-		var inner := absf(qv) < 22.0
+		var inner := absf(qv) < innen
 		qv += step if inner else step * 2.5
 	qs.append(qmax)
 	var nq := qs.size()
@@ -286,7 +359,10 @@ func bauen(holder: Node3D, m, lite: bool) -> void:
 		holder.add_child(tw)
 	_ausschneiden()
 	_steine_weg()                                          # (before the details: they are multimeshes in the valley too)
-	_details(holder, lite)
+	if grat.is_empty():
+		_details(holder, lite)
+	else:
+		_details_grat(holder, lite)
 	ecken = ns * nq
 	bau_ms = Time.get_ticks_msec() - t0
 
@@ -500,6 +576,69 @@ func _details(holder: Node3D, lite: bool) -> void:
 	cmat.albedo_color = Color(0.42, 0.52, 0.22)
 	cmat.roughness = 0.9
 	_mm(holder, cm, cmat, krone)
+
+
+func _details_grat(holder: Node3D, lite: bool) -> void:
+	"""the ridge: scree in the hollows, half-buried blocks on the flanks, small rock teeth at the edges of the crest (not on
+	the way) - MultiMesh, the rock shader, a fixed seed"""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5252
+	var fels_m := fels_material(true, Color(0.9, 0.92, 0.95))
+	var geroell: Array = []
+	var brocken: Array = []
+	var zaehne: Array = []
+	var ende := float(grat.get("ende", s1))
+	for i in range(80 if lite else 200):
+		var sv := rng.randf_range(s0 + 6.0, ende)
+		var sd := -1.0 if rng.randf() < 0.5 else 1.0
+		var w := _tab(_breite_tab, sv)
+		var qv := sd * (w + float(grat.get("dicke", 3.2)) + rng.randf_range(0.5, 12.0))
+		var t := tal(sv, qv)
+		var sc := rng.randf_range(0.1, 0.4)
+		geroell.append(Transform3D(Basis(Vector3(rng.randf(), 1, rng.randf()).normalized(), rng.randf() * TAU).scaled(Vector3(sc * 1.3, sc * 0.7, sc)),
+				Vector3(t.x, boden_sq(sv, qv) + sc * 0.15, t.y)))
+	for i in range(14 if lite else 30):
+		var sv2 := rng.randf_range(s0 + 8.0, ende)
+		var sd2 := -1.0 if rng.randf() < 0.5 else 1.0
+		var qv2 := sd2 * (_tab(_breite_tab, sv2) + rng.randf_range(1.2, 2.8))
+		var t2 := tal(sv2, qv2)
+		var sc2 := rng.randf_range(0.7, 1.5)
+		brocken.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).rotated(Vector3.RIGHT, rng.randf_range(-0.3, 0.3)).scaled(Vector3(sc2, sc2 * 0.75, sc2 * 1.2)),
+				Vector3(t2.x, boden_sq(sv2, qv2) + sc2 * 0.1, t2.y)))
+		kugeln.append([Vector3(t2.x, boden_sq(sv2, qv2) + sc2 * 0.3, t2.y), sc2 * 1.1])
+	var frei: Array = grat.get("frei", [])                 # [[s0, s1]]: no teeth here (steps, stones, the cairn)
+	for i in range(16 if lite else 40):
+		var sv3 := rng.randf_range(s0 + 8.0, ende - 4.0)
+		var ok := true
+		for f in frei:
+			ok = ok and (sv3 < float(f[0]) or sv3 > float(f[1]))
+		var w3 := _tab(_breite_tab, sv3)
+		if not ok or w3 < 0.9:
+			continue
+		var sd3 := -1.0 if rng.randf() < 0.5 else 1.0
+		var qv3 := sd3 * (w3 + 0.15)
+		var t3 := tal(sv3, qv3)
+		var sc3 := rng.randf_range(0.25, 0.55)
+		zaehne.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc3, sc3 * rng.randf_range(1.2, 2.0), sc3 * 0.8)),
+				Vector3(t3.x, boden_sq(sv3, qv3) - 0.05, t3.y)))
+	var kl := SphereMesh.new()
+	kl.radius = 1.0
+	kl.height = 1.5
+	kl.radial_segments = 6
+	kl.rings = 3
+	_mm(holder, kl, fels_m, geroell)
+	var gr := SphereMesh.new()
+	gr.radius = 1.0
+	gr.height = 1.7
+	gr.radial_segments = 9 if lite else 14
+	gr.rings = 5 if lite else 8
+	_mm(holder, gr, fels_m, brocken)
+	var za := CylinderMesh.new()                       # a rock tooth: a blunt cone
+	za.top_radius = 0.25
+	za.bottom_radius = 1.0
+	za.height = 1.0
+	za.radial_segments = 6
+	_mm(holder, za, fels_m, zaehne)
 
 
 func _rect() -> Array:

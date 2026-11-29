@@ -588,6 +588,12 @@ func _kb_draw() -> void:
 	var bach := PackedVector2Array([Vector2(w * 0.1, h * 0.2), Vector2(w * 0.3, h * 0.45), Vector2(w * 0.5, h * 0.55), Vector2(w * 0.72, h * 0.8), Vector2(w * 0.95, h * 0.95)])
 	_kb.draw_polyline(bach, Color(0.25, 0.45, 0.7, 0.8), 2.5)
 	var linie := PackedVector2Array([Vector2(w * 0.18, h * 0.16), Vector2(w * 0.35, h * 0.4), Vector2(w * 0.55, h * 0.5)])
+	if _kb_teil == "drei":                                  # Kapitel 5: the third piece - the line goes on to the summit box
+		linie.append(Vector2(w * 0.8, h * 0.82))
+		linie.append(Vector2(w * 0.9, h * 0.3))
+		_kb.draw_line(Vector2(w * 0.9, h * 0.18), Vector2(w * 0.9, h * 0.32), Color(0.6, 0.1, 0.08), 2.0)   # the summit cross
+		_kb.draw_line(Vector2(w * 0.875, h * 0.22), Vector2(w * 0.925, h * 0.22), Color(0.6, 0.1, 0.08), 2.0)
+		_kb.draw_string(ThemeDB.fallback_font, Vector2(w * 0.8, h * 0.42), "G+T", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ink)
 	if _kb_teil == "ganz":
 		linie.append(Vector2(w * 0.8, h * 0.82))
 		_kb.draw_string(ThemeDB.fallback_font, Vector2(w * 0.74, h * 0.94), "×", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.6, 0.1, 0.08))

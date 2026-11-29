@@ -188,3 +188,21 @@ Zweig `sim-grossvater-k2` (von origin/main 9f14de1), Worktree /tmp/claude-0/wt_g
   wie es ist: zurück zum letzten Punkt - schwimmend wird kein Rätsel übersprungen. Die Folgekamera schaut bei tiefer
   Haltung tiefer (kit_regie.gd ziel_figur über kit.kopf_hoehe()).
 - Test werkzeuge/kit_haltung_test.gd.
+
+## Phase 2 – Kapitel 5 «Das Versprechen» + Finale «Sonnenaufgang» (Zweig sim-k5, 29.11.)
+- Daten: scripts/kit_k5_daten.gd (11 Szenen). Ort: der Südgrat zum Tschingelspitz (Gipfel West), Achse vom Fuss des Grats
+  (Tal −830 / 640) nach Norden: s = 640 − z, q = x + 830. Der Grat ist ein eigenes Gelände: kit_schlucht.gd mit «grat»
+  (Schneide über dem Gelände, Flanken fallen bis 12 m unter das Gelände, ebene Plätze «plaetze» – die Kammer).
+- Neu in scripts/kit_k5.gd (gleiche Haken wie K3 / K4; kit_figur.gd unverändert): Nacht mit Sternen und Stirnlampen (auch
+  Lia), Böen mit Warnung (ducken C / ✚ ↓ oder festhalten Aktion; sonst hängt man an der Kante und zieht sich hoch, Abzeichen
+  «Sturmfest»), die Flanken und Scharten als «Spalt» (abrutschen = festhalten), Trittsteine (Felszähne) im Rhythmus, die
+  Messerschneide (Balancieren), der Sturm wie am Anfang von Kapitel 2 (allein kommt man nicht hoch – festhalten, bis Lia
+  zupackt), Lia geht mit, IR-Licht am Steinmann, Maggie holt das dritte Kartenstück (Karte «drei» in kit_hud.gd), Gipfelbox
+  mit Brief und Tonis Antwort (Karten), sitzen und warten, Sonnenaufgang im Zeitraffer, Eintrag, Gipfelfoto, Maggies Medaille,
+  Maggie durch das Loch in der Mauer steuern (Haken maggie_boden / maggie_ziel / maggie_ziel_pruefen in kit_abenteuer.gd),
+  die Mauer zusammen öffnen (Aktion beim «Jetzt!»), Abspann; Startpunkt «Grat beim Sonnenaufgang» für Frei erkunden.
+- scripts/kit_kammer.gd: die Kammer der Kristallkluft mit eigener Lage (K5-Achse), auch für Kapitel 6:
+  bauen(par, main, {gang_ende, sperre, mauer}). Schnittstelle zu K6 (Ganganfang x −856.0, z 489.7, Boden 745.0, Richtung
+  Westen): /home/claude/helfer/kapitel6/AUFTEILUNG_K5_K6.md bzw. kit_k5_daten.gd KAMMER.
+- Test werkzeuge/kit_k5_test.gd (das ganze Kapitel wie ein Spieler, alle Filmeinstellungen, Kamera an allen Szenenstarts,
+  auf dem Grat und in der Kammer, Rollen); kit_kette_test.gd kennt Kapitel 5. 41 neue Stimmen (Erzähler, {bezug}, Lia).

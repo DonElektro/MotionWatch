@@ -69,7 +69,7 @@ const STEINMANNLI := [
 # the course (s = x, q = z)
 # =======================================================================================================================
 const DINGE := [
-	{"id": "seite1", "art": "fund", "s": -863.0, "q": 492.6, "top": 0.15, "form": "dose", "versteckt": true},
+	{"id": "seite1", "art": "fund", "s": -880.6, "q": 494.6, "top": 0.15, "form": "dose", "versteckt": true},
 	{"id": "seite2", "art": "fund", "s": -1023.4, "q": 435.6, "top": 0.1, "form": "dose"},
 	{"id": "stufe", "art": "block", "s": -1041.0, "q": 420.6, "ls": 1.0, "lq": 3.0, "top": 0.1, "boden_bei": [-1039.8, 420.6]},
 	{"id": "stamm1", "art": "balken", "s": -1128.0, "q": 403.0, "ls": 3.0, "lq": 0.22, "top": 0.5},
@@ -80,15 +80,16 @@ const DINGE := [
 
 const AKTIONEN := [
 	# 1 the chamber
-	{"id": "waerme", "art": "waerme", "s": -850.0, "q": 490.0, "r": 4.5, "prompt": "Wärmebild ein / aus"},
-	{"id": "ir", "art": "ir", "s": -850.0, "q": 490.0, "r": 4.5, "bedingung": "ir"},
-	{"id": "riss_links", "art": "riss", "s": -852.4, "q": 491.5, "r": 0.9, "prompt": "Diesen Riss nehmen"},
-	{"id": "riss_mitte", "art": "riss", "s": -852.4, "q": 490.0, "r": 0.8, "prompt": "Diesen Riss nehmen"},
-	{"id": "riss_rechts", "art": "riss", "s": -852.4, "q": 488.5, "r": 0.9, "prompt": "Diesen Riss nehmen"},
-	{"id": "maggie_vor", "art": "maggie_such", "s": -853.0, "q": 491.5, "r": 1.6, "ding": "seite1", "ziel": [-863.0, 492.6],
-		"prompt": "Maggie, such!", "bedingung": "riss"},
-	{"id": "lampe", "art": "lampe", "s": -854.0, "q": 491.5, "r": 1.5, "prompt": "Stirnlampe ein / aus", "bedingung": "seite1"},
-	{"id": "zwaengen", "art": "zwaengen", "s": -883.6, "q": 494.9, "r": 1.1, "prompt": "Seitwärts durchzwängen", "einmal": true},
+	{"id": "waerme", "art": "waerme", "s": -851.0, "q": 489.0, "r": 3.2, "prompt": "Wärmebild ein / aus"},
+	{"id": "ir", "art": "ir", "s": -851.0, "q": 491.0, "r": 3.2, "bedingung": "ir"},
+	{"id": "riss_gang", "art": "riss", "s": -855.4, "q": 489.7, "r": 0.7, "prompt": "Diesen Riss nehmen"},
+	{"id": "riss_sack", "art": "riss", "s": -855.4, "q": 491.4, "r": 0.7, "prompt": "Diesen Riss nehmen"},
+	{"id": "riss_eng", "art": "riss", "s": -855.4, "q": 488.1, "r": 0.7, "prompt": "Diesen Riss nehmen"},
+	{"id": "maggie_vor", "art": "maggie_hol", "s": -855.0, "q": 489.7, "r": 1.6, "ding": "seite1",
+		"weg": [[-857.0, 489.7], [-862.2, 489.7], [-868.9, 491.3], [-873.6, 492.7], [-877.0, 493.3], [-880.4, 494.4]],
+		"prompt": "Maggie, such!", "bedingung": "riss", "einmal": true},
+	{"id": "lampe", "art": "lampe", "s": -856.4, "q": 489.7, "r": 1.4, "prompt": "Stirnlampe ein / aus", "bedingung": "seite1"},
+	{"id": "zwaengen", "art": "zwaengen", "s": -883.0, "q": 494.8, "r": 1.1, "prompt": "Seitwärts durchzwängen", "einmal": true},
 	# 2 the band
 	{"id": "sm_a", "art": "steinmann", "s": -962.0, "q": 456.0, "r": 1.8, "prompt": "Steinmannli ansehen"},
 	{"id": "sm_b", "art": "steinmann", "s": -959.0, "q": 463.0, "r": 1.6, "prompt": "Steinmannli ansehen"},
@@ -126,17 +127,20 @@ const WEG := [[-850.0, 490.0], [-884.0, 495.0], [-1024.0, 430.0], [-1095.0, 392.
 const WEG_BREITE := 3.0
 const WEGE := {}
 
-const CHECKPOINTS := {"start": [-848.0, 490.0], "gang": [-856.0, 491.6], "absatz": [-893.0, 492.0], "gabelung": [-955.0, 463.6],
+const CHECKPOINTS := {"start": [-850.0, 489.6], "gang": [-854.6, 489.7], "absatz": [-893.0, 492.0], "gabelung": [-955.0, 463.6],
 		"kanzel": [-1020.0, 432.0], "stufen": [-1036.0, 424.6], "gemsband": [-1058.0, 410.4], "wald": [-1098.0, 393.0],
 		"waldrand": [-1186.0, 497.0], "spalt": [-1190.8, 506.8], "steg": [-1194.5, 511.2], "gumpe": [-1195.8, 517.7],
 		"fall1": [-1196.6, 526.2], "fall2": [-1232.2, 595.7], "wiese": [-1252.2, 640.4], "rastplatz": [-1314.0, 708.0],
 		"talende": [-1350.0, 776.0]}
 
 # the camera stays inside the chamber and under the roof of the passage (placeholder, like the hut of Kapitel 1)
-const DECKEN := [{"s": -848.0, "q": 490.0, "ls": 5.4, "lq": 2.9, "unten": 2.9, "oben": 2.9, "trenn": 9.0},
-		{"s": -870.0, "q": 493.0, "ls": 15.5, "lq": 1.4, "unten": 1.25, "oben": 1.25, "trenn": 9.0}]
-# the passage: where it is low (crawl), [x from, x to]
-const KRIECHEN := [[-861.0, -865.0], [-873.0, -877.0]]
+# (the chamber of Kapitel 5: x −856 … −848, z 487.5 … 492.5, floor 745; the passage of H6W from x −856 to the cleft)
+const DECKEN := [{"s": -852.0, "q": 490.0, "ls": 4.0, "lq": 2.5, "unten": 2.85, "oben": 2.85, "trenn": 9.0},
+		{"s": -870.0, "q": 492.4, "ls": 14.0, "lq": 3.4, "unten": 1.3, "oben": 1.3, "trenn": 9.0}]
+# the passage: crawl where its roof is lower than this over its floor (kit_k6_gelaende.gang_decke)
+const KRIECH_HOEHE := 1.0
+# the passage for walking (tests, Maggie): the chamber, the opening, the two low places, the crevice, the cleft
+const GANG_WEG := [[-855.0, 489.7], [-862.2, 489.7], [-868.9, 491.3], [-873.6, 492.7], [-877.0, 493.3], [-880.6, 494.4], [-883.0, 494.8]]
 
 # =======================================================================================================================
 # who speaks, badges, finds, photos
@@ -173,7 +177,7 @@ const TAGEBUCH := {
 
 # photographed, never taken: [id, x, z, kind, name, what Blinki says, condition («lampe» | «sonne» | ""), radius]
 const FOTOS := [
-	["rauchquarz", -881.0, 496.4, "kristall", "Rauchquarz", "Eine Druse mit Rauchquarz. Sie bleibt, wo sie ist. Wir nehmen nur das Bild mit.", "lampe", 1.4],
+	["rauchquarz", -873.6, 492.9, "kristall", "Rauchquarz", "Eine Druse mit Rauchquarz. Sie bleibt, wo sie ist. Wir nehmen nur das Bild mit.", "lampe", 1.4],
 	["kanzel_klamm", -1060.0, 380.0, "aussicht", "Gemsband-Kanzel", "Da unten die Klamm. Da kommt niemand herein. Darum ist das Tal leer.", "", 2.6],
 	["arvenzapfen", -1150.0, 452.0, "gegenstand", "Arvenzapfen mit Tannenhäher-Loch", "Der Tannenhäher war schneller.", "", 1.6],
 	["maus_vorrat", -1128.0, 458.0, "gegenstand", "Vorratskammer einer Maus", "Arvennüsschen, ordentlich gestapelt. Ordentlicher als mein Speicher.", "", 1.8],
@@ -211,13 +215,13 @@ const LIA := {"jacke": [0.86, 0.35, 0.3], "look": {"kopf": "zopf", "pack": true,
 # =======================================================================================================================
 const SZENEN := [
 	# ---- 1 the chamber and the passage «Der Spalt» ------------------------------------------------------------------------
-	{"id": "s01_kluft", "titel": "Die Kluft", "start": [-848.0, 490.0], "blick": [-853.0, 490.0], "schritte": [
+	{"id": "s01_kluft", "titel": "Die Kluft", "start": [-850.0, 489.6], "blick": [-856.0, 489.7], "schritte": [
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "musik", "z": "entdeckung"},
 			{"t": 0.0, "k": "zeit", "h": 7.25},
-			{"t": 0.0, "k": "person_k6", "id": "lia", "s": -845.2, "q": 491.4, "blick": [-848.0, 490.0]},
-			{"t": 0.0, "k": "shot", "art": "fix", "s": -843.2, "q": 488.6, "h": 1.6, "blick": [-848.0, 490.6, 1.0], "d": 8.0, "ziel": [-846.0, 490.6, 0.0], "groesse": 1.7},
+			{"t": 0.0, "k": "person_k6", "id": "lia", "s": -850.4, "q": 491.0, "blick": [-852.0, 489.6], "sitzt": true},
+			{"t": 0.0, "k": "shot", "art": "fix", "s": -848.6, "q": 488.2, "h": 1.5, "blick": [-851.2, 490.6, 0.8], "d": 8.0, "ziel": [-850.6, 490.4, 0.0], "groesse": 1.7},
 			{"t": 0.3, "k": "sag", "wer": "erzaehler", "text": "Der Morgen nach dem Sonnenaufgang. Die Kristallkluft. Das Versprechen ist eingelöst."},
 			{"t": 4.2, "k": "sag", "wer": "lia", "text": "Da hinten zieht es. Spürst du das?"},
 			{"t": 7.0, "k": "sag", "wer": "blinki", "text": "Luftzug, 3 Grad kälter. Hinter dieser Wand ist kein Berg. Da ist … draussen."},
@@ -226,31 +230,31 @@ const SZENEN := [
 			{"t": 19.0, "k": "sag", "wer": "lia", "text": "Dann komme ich dich holen. Zu langsam bist du ja."},
 			{"t": 22.0, "k": "musik", "z": "explore"}]},
 		{"checkpoint": "start"}]},
-	{"id": "s02_risse", "titel": "Der Luftzug", "start": [-848.0, 490.0], "schritte": [
+	{"id": "s02_risse", "titel": "Der Luftzug", "start": [-850.0, 489.6], "schritte": [
 		{"sag": "Drei Risse, alle gleich dunkel. Aber nur einer führt irgendwohin.", "wer": "figur"},
-		{"ziel": "Welcher Riss ist der Gang? Wärmebild und IR-Licht von MoveEye helfen (Aktion)", "bis": "aktion:riss_links",
+		{"ziel": "Welcher Riss ist der Gang? Wärmebild und IR-Licht von MoveEye helfen (Aktion)", "bis": "aktion:riss_gang",
 			"hinweise": [[20.0, "Kalte Luft ist im Wärmebild dunkel. Und der {bezug} hat immer ein Zeichen hinterlassen – im IR-Licht.", "blinki"],
-				[45.0, "Der linke Riss. Dunkel im Wärmebild, und darüber zwei Linien und ein Kreuz.", "blinki"]]},
+				[45.0, "Der mittlere Riss. Dunkel im Wärmebild, und darüber zwei Linien und ein Kreuz.", "blinki"]]},
 		{"film": [
 			{"t": 0.0, "k": "waerme6", "an": false},
-			{"t": 0.0, "k": "shot", "art": "fix", "s": -849.4, "q": 492.2, "h": 1.4, "blick": [-852.8, 491.5, 1.2], "d": 5.0},
+			{"t": 0.0, "k": "shot", "art": "fix", "s": -852.0, "q": 491.6, "h": 1.4, "blick": [-856.0, 489.7, 1.2], "d": 5.0},
 			{"t": 0.2, "k": "sag", "wer": "figur", "text": "Der hier. Kalte Luft – und sein Zeichen."},
 			{"t": 3.0, "k": "sag", "wer": "blinki", "text": "Breite: vierzig Zentimeter. Für dich knapp. Für Maggie: eine Autobahn."}]}]},
-	{"id": "s03_maggie", "titel": "Maggie zuerst", "start": [-851.0, 491.0], "schritte": [
+	{"id": "s03_maggie", "titel": "Maggie zuerst", "start": [-853.6, 489.8], "schritte": [
 		{"checkpoint": "gang"},
 		{"ziel": "Maggie zuerst: schick sie in den Riss (Aktion) – oder steuere sie selbst (H / Pfote)", "bis": "fund:seite1",
 			"hinweise": [[20.0, "Am Riss: Aktion = «Maggie, such!». Oder Taste H (Handy: Pfote) – dann steuerst du Maggie selbst.", "blinki"]]},
 		{"film": [
-			{"t": 0.0, "k": "shot", "art": "fix", "s": -850.0, "q": 489.2, "h": 1.2, "blick": [-852.6, 491.2, 0.4], "d": 4.0},
+			{"t": 0.0, "k": "shot", "art": "fix", "s": -852.4, "q": 488.6, "h": 1.2, "blick": [-855.8, 489.7, 0.5], "d": 4.0},
 			{"t": 0.2, "k": "sag", "wer": "maggie", "text": "Wuff!"},
 			{"t": 1.4, "k": "sag", "wer": "figur", "text": "Eine Blechdose! Gut gemacht, Maggie."},
 			{"t": 3.6, "k": "tagebuch", "id": "seite1"},
 			{"t": 4.0, "k": "sag", "wer": "grossvater", "text": "{jahr}. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo."},
 			{"t": 11.0, "k": "sag", "wer": "grossvater", "text": "Was ich gefunden habe, schreibe ich nicht auf. Ich zeichne nur mein Zeichen – und Steinmannli, wie nur ich sie baue: drei Steine, und oben ein kleiner Zeiger."},
 			{"t": 20.0, "k": "tagebuch_weg"}]}]},
-	{"id": "s04_gang", "titel": "Der Gang", "start": [-854.0, 491.5], "blick": [-866.0, 492.5], "schritte": [
+	{"id": "s04_gang", "titel": "Der Gang", "start": [-854.6, 489.7], "blick": [-862.2, 489.7], "schritte": [
 		{"sag": "Stirnlampe an. Und wo es niedrig wird: kriechen (C, Handy: Ducken).", "wer": "blinki"},
-		{"ziel": "Kriech durch den Gang nach Westen – zur hellen Stelle", "bis": "ort:-882.6,494.8,1.4",
+		{"ziel": "Kriech durch den Gang nach Westen – zur hellen Stelle", "bis": "ort:-882.4,494.7,1.2",
 			"hinweise": [[25.0, "Zu niedrig zum Gehen: zweimal C (Handy: Ducken, dann Kriechen).", "blinki"]]},
 		{"ziel": "Seitwärts durch den Spalt hinaus (Aktion)", "bis": "aktion:zwaengen",
 			"hinweise": [[15.0, "Am Ende: Aktion = seitwärts durchzwängen.", "blinki"]]}]},

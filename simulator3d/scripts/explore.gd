@@ -157,6 +157,10 @@ func _ready() -> void:
 	_btn_figur.pressed.connect(func(): figur_gestalten(not person.gestalten.offen))
 	add_child(_btn_figur)
 	_paint_btns()
+	var k6 = preload("res://scripts/k6_frei.gd").new()      # Kapitel 6: the hidden valley, only through the crystal cleft
+	k6.name = "k6_frei"
+	k6.main = main
+	add_child(k6)
 
 
 func _add_invite() -> void:

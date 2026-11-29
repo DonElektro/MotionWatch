@@ -9,7 +9,7 @@ extends RefCounted
 const Bt = preload("res://scripts/bergtal.gd")
 const Schlucht = preload("res://scripts/kit_schlucht.gd")
 const WELT := "res://scripts/kit_k6_welt.gd"            # H6W (sim-k6-welt): the world of the valley
-const KAMMER_SKRIPT := "res://scripts/kit_k5_kluft.gd"   # H5 (sim-k5): the chamber with the passage - when there, no placeholder
+const KAMMER_SKRIPT := "res://scripts/kit_kammer.gd"     # H5 (sim-k5): the chamber - when there (and the passage of H6W): no placeholder
 
 var bt
 var D                                  # kit_k6_daten.gd
@@ -74,10 +74,8 @@ func naechst(v: Vector2) -> Array:
 
 func hoehe(x: float, z: float):
 	"""the valley height at (x, z): the placeholder passage, the gorge of the world - null elsewhere (bergtal.H = the valley)"""
-	if welt != null and welt.schlucht != null and x < -1150.0:
-		var hs = welt.schlucht.boden(x, z)
-		if hs != null:
-			return hs
+	if welt != null and (echt != null or x < -886.5 or x > -838.0):
+		return welt._boden_fn(x, z)                          # the gorge, the passage, the floor of the chamber (H6W)
 	if echt != null or x > -838.0 or x < -886.5 or z < 480.0 or z > 502.0:
 		return null
 	var v := Vector2(x, z)
