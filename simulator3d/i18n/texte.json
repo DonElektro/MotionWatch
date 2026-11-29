@@ -7139,7 +7139,7 @@
   "rm": "BB 6 mm 0,20 g"
  },
  "Bedienfeld": {
-  "en": "Controls",
+  "en": "Panel",
   "fr": "Panneau",
   "it": "Pannello",
   "rm": "Panel"
@@ -10242,7 +10242,7 @@
   "rm": "L’auto da posta va si per la via dal pass e tuna cun ses tritun avant la storta stretga – quai auda ins en l’entira val."
  },
  "Das Roboter-Labor ist für Maus, Tastatur und einen grossen Bildschirm gebaut. Auf dem Handy geht es trotzdem – das Bedienfeld öffnest du mit «Bedienfeld».": {
-  "en": "The robot lab is made for a mouse, a keyboard and a large screen. It works on a phone anyway – open the controls with «Controls».",
+  "en": "The robot lab is made for a mouse, a keyboard and a large screen. It works on a phone anyway – open the panel with «Panel».",
   "fr": "Le labo du robot est fait pour une souris, un clavier et un grand écran. Il fonctionne quand même sur le téléphone – ouvre le panneau avec «Panneau».",
   "it": "Il laboratorio robot è fatto per mouse, tastiera e uno schermo grande. Funziona comunque sul telefono – apri il pannello con «Pannello».",
   "rm": "Il labor dal robot è fatg per mieur, tastatura ed in grond visur. Sin il telefonin funcziuna el tuttina – il panel avras ti cun «Panel»."
@@ -28440,6 +28440,12 @@
   "it": "pulsante «Testa» in basso",
   "rm": "buttun «Chau» giusut"
  },
+ "Knöpfe zeigen": {
+  "en": "Buttons show",
+  "fr": "Boutons : afficher",
+  "it": "Pulsanti: mostra",
+  "rm": "Buttuns: mussar"
+ },
  "Kochab (Kleiner Wagen)": {
   "en": "Kochab (Little Dipper)",
   "fr": "Kochab (Petite Ourse)",
@@ -36356,6 +36362,12 @@
   "it": "Solo spingere",
   "rm": "Mo stuschar"
  },
+ "Nur Symbol": {
+  "en": "Symbol only",
+  "fr": "Symbole seul",
+  "it": "Solo simbolo",
+  "rm": "Mo simbol"
+ },
  "nur Tiere": {
   "en": "animals only",
   "fr": "animaux seulement",
@@ -43969,6 +43981,13 @@
   "it": "Silenziosa, senza allarme - ma passano più animali davanti alla camera. Meglio mettere al sicuro le provviste!",
   "rm": "Quiet, senza alarm - percunter passan dapli animals davant la camera. Meglier segirar la provianda!"
  },
+ "Stillstand": {
+  "en": "stopped",
+  "fr": "à l'arrêt",
+  "it": "fermo",
+  "rm": "fermà",
+  "?": "rm: «fermà» (Korrekturlesen)"
+ },
  "Stimme": {
   "en": "Voice",
   "fr": "Voix",
@@ -44503,6 +44522,12 @@
   "fr": "swisstopo swissALTI3D",
   "it": "swisstopo swissALTI3D",
   "rm": "swisstopo swissALTI3D"
+ },
+ "Symbol + Text": {
+  "en": "Symbol + text",
+  "fr": "Symbole + texte",
+  "it": "Simbolo + testo",
+  "rm": "Simbol + text"
  },
  "Symbole": {
   "en": "Symbols",
@@ -45529,6 +45554,12 @@
   "it": "Versione di test: %s",
   "rm": "Versiun da test: %s",
   "?": "rm: Testkanal 21.11.2026 (Korrekturlesen)"
+ },
+ "Text": {
+  "en": "Text",
+  "fr": "Texte",
+  "it": "Testo",
+  "rm": "Text"
  },
  "THERMAL": {
   "en": "THERMAL",

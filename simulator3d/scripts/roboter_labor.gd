@@ -32,6 +32,7 @@ const KI_LERNEN := "res://scripts/roboter_ki_lernen.gd"   # Stufe 3 (Helfer B), 
 const KL_MODELL = preload("res://scripts/roboter_klassisch_modell.gd")        # Vierbeiner / Sechsbeiner (28.11.2026)
 const KL_BEWEGUNG = preload("res://scripts/roboter_klassisch_bewegung.gd")
 const FB_ICONS = preload("res://scripts/mehr_icons.gd")    # the speech bubble of «Feedback» (29.11.2026)
+const SYMBOLE = preload("res://scripts/roboter_symbole.gd")   # Knopf-Symbole als Bewegungs-Skizzen (28.11.2026)
 const TICKS := 120
 # Zwei Varianten (Besitzer 22.11.2026 21:33): «8 Segmente» (Ring 8 × 45°) und «4 Segmente» (Ring 4 × 90°, die 45°-Schrägen
 # liegen flach aneinander). Jede Variante hat ihre eigenen Regler, Pose und Gang-Werte (user://roboter_labor.json).
@@ -153,6 +154,7 @@ var _gruppen := {}                     # group id -> body (UI.fold_card)
 var _panel_w := PANEL_W                # the widest tab (set in _build_ui)
 var _ki_t := 0.0                       # Gang-KI picture: next refresh (s)
 var _such := ""                        # the text in the search field (lower case)
+var symbol_modus := SYMBOLE.STANDARD   # Knöpfe: «text» · «beide» (Symbol + Text) · «symbol» (nur Symbol); für alle Varianten
 
 
 func is_open() -> bool:
@@ -220,6 +222,7 @@ func open() -> void:
 	steu.laden()
 	_build_ui()
 	steu.build(_w["area"])
+	symbole_anwenden()
 	_start_physics()
 	set_view(view)
 	set_tab(tab)
@@ -327,6 +330,8 @@ func _load_store() -> void:
 		if typeof(d) == TYPE_DICTIONARY:
 			_store = d
 	variante = variante_aus(_store.get("aktiv", "8"))
+	var sm := str(_store.get("symbole", SYMBOLE.STANDARD))
+	symbol_modus = sm if sm in SYMBOLE.MODI.map(func(x): return x[0]) else SYMBOLE.STANDARD
 
 
 func _save_store() -> void:
@@ -339,6 +344,7 @@ func _save_store() -> void:
 	_store[variante] = {"p": model.p.duplicate(), "pose": last_pose, "bew": b, "ansicht": {"pip": pip, "info": info_on}, "rund": rund_summary() if not rund_rows.is_empty() else old.get("rund", []),
 			"rund_best": rund_best if rund_best != "" else str(old.get("rund_best", ""))}
 	_store["aktiv"] = variante
+	_store["symbole"] = symbol_modus
 	var f := FileAccess.open(SPEICHER, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify(_store, " "))
@@ -1021,16 +1027,18 @@ func _overlay(area: Control) -> void:
 	for v in VIEWS:
 		var b := Button.new()
 		b.text = T.t(v[1])
+		b.set_meta("sym", v[0])
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(set_view.bind(v[0]))
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		vb.add_child(b)
 		_w["view_" + v[0]] = b
-	for c in [["chip_pip", "Kamera", "Kamerabild ein / aus (K)", func(): set_pip(not pip)],
-			["chip_info", "Info", "Info-Feld ein / aus (I)", func(): set_info(not info_on)],
-			["chip_panel", "Bedienfeld", "Bedienfeld ein / aus (H)", func(): set_panel(not _panel_on)]]:
+	for c in [["chip_pip", "Kamera", "Kamerabild ein / aus (K)", func(): set_pip(not pip), "bild_klein"],
+			["chip_info", "Info", "Info-Feld ein / aus (I)", func(): set_info(not info_on), "info"],
+			["chip_panel", "Bedienfeld", "Bedienfeld ein / aus (H)", func(): set_panel(not _panel_on), "bedienfeld"]]:
 		var b := Button.new()
 		b.text = T.t(c[1])
+		b.set_meta("sym", c[4])
 		b.tooltip_text = T.t(c[2])
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(c[3])
@@ -1429,8 +1437,8 @@ func _paint_ring() -> void:
 		elif c is Range:
 			(c as Range).editable = ok
 		if not (c as Control).has_meta("tip0"):
-			(c as Control).set_meta("tip0", (c as Control).tooltip_text)     # keep an own tooltip (e.g. «Ring öffnen»)
-		(c as Control).tooltip_text = str((c as Control).get_meta("tip0")) if ok else T.t("Ring braucht mindestens 4 Segmente")
+			(c as Control).set_meta("tip0", str((c as Control).get_meta("sym_tip", (c as Control).tooltip_text)))     # keep an own tooltip (e.g. «Ring öffnen»)
+		set_tip(c as Control, str((c as Control).get_meta("tip0")) if ok else T.t("Ring braucht mindestens 4 Segmente"))
 	for l in _w.get("ring_hints", []):
 		if is_instance_valid(l):
 			(l as Control).visible = not ok and not klassisch()
@@ -1440,7 +1448,10 @@ func _paint_ring() -> void:
 	for g in _gaenge():
 		var b: Button = _w.get("gang_" + g[0])
 		if b != null:
-			b.text = gang_name(g[0])
+			set_text(b, gang_name(g[0]))
+			if b.has_meta("sym") and b.get_meta("sym") != gang_sym(g[0]):
+				b.set_meta("sym", gang_sym(g[0]))
+				_sym_btn(b)
 	for gid in ["ring", "rund"]:                     # Vierbeiner / Sechsbeiner: no ring at all - these groups are not shown
 		if _gruppen.has(gid):
 			var card: Control = (_gruppen[gid] as Control).get_meta("card")
@@ -1461,10 +1472,150 @@ func gang_name(g: String) -> String:
 	return g
 
 
+# ---- Symbole der Knöpfe (Besitzer, Fragebogen 28.11.2026 23:38) ----------------------------------------------------------------
+# Jeder Knopf des Labors trägt in meta «sym» den Schlüssel seiner Skizze (roboter_symbole.gd). symbole_anwenden() setzt Symbol,
+# Text und Tooltip nach der Ansichtsart: «text» · «beide» (ab Werk) · «symbol» (nur Symbol, der Text steht im Tooltip).
+func gang_sym(g: String) -> String:
+	"""the symbol of a gait: with 4 legs (2 segments) the «Dreifuss» is a trot"""
+	if g == "dreifuss" and model != null and model.n() == 2 and not klassisch():
+		return "trab"
+	return g
+
+
+func set_symbol_modus(m: String) -> void:
+	if not m in SYMBOLE.MODI.map(func(x): return x[0]):
+		m = SYMBOLE.STANDARD
+	symbol_modus = m
+	_store["symbole"] = m
+	if is_open():
+		symbole_anwenden()
+		_save_store()
+
+
+func set_text(b: Button, t: String) -> void:
+	"""change the text of a button (also in «nur Symbol», where it lives in the tooltip)"""
+	if b.has_meta("sym_txt"):
+		b.set_meta("sym_txt", t)
+		_sym_btn(b)
+	else:
+		b.text = t
+
+
+func set_tip(c: Control, t: String) -> void:
+	if c.has_meta("sym_txt"):
+		c.set_meta("sym_tip", t)
+		_sym_btn(c as Button)
+	else:
+		c.tooltip_text = t
+
+
+func _sym_scale() -> int:
+	"""render the drawings at 2 × (or more on a scaled / high-dpi screen): sharp on the PC and on the phone"""
+	var k := 1.0
+	if win != null and win.is_inside_tree():
+		k = win.get_window().content_scale_factor
+	k *= maxf(1.0, DisplayServer.screen_get_scale())
+	return clampi(int(ceil(k * 2.0)), 2, 6)
+
+
+func _sym_farbe(b: Button, col: Color) -> void:
+	"""the symbol has the colour of the text (white on blue when active)"""
+	for st in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
+		b.add_theme_color_override(st, col)
+	b.add_theme_color_override("icon_disabled_color", Color(col, 0.35))
+
+
+func sym_knoepfe(n: Node = null, out: Array = []) -> Array:
+	"""every button of the lab with a symbol (panel, bar in the view, drive bar)"""
+	if n == null:
+		n = win
+		out = []
+	if n == null:
+		return out
+	if n is Button and (n as Button).has_meta("sym"):
+		out.append(n)
+	for c in n.get_children():
+		sym_knoepfe(c, out)
+	return out
+
+
+func _sym_btn(b: Button) -> void:
+	if not b.has_meta("sym_txt"):
+		b.set_meta("sym_txt", b.text)
+		b.set_meta("sym_tip", b.tooltip_text)
+		b.set_meta("sym_minw", b.custom_minimum_size.x)
+		b.set_meta("sym_al", b.alignment)
+	var txt := str(b.get_meta("sym_txt"))
+	var tip := str(b.get_meta("sym_tip"))
+	var m := "beide" if b.has_meta("sym_fest") else symbol_modus
+	var px := 22 if m == "symbol" else 18
+	b.expand_icon = false
+	b.add_theme_constant_override("icon_max_width", px)
+	b.add_theme_constant_override("h_separation", 6)
+	b.icon = null if m == "text" else SYMBOLE.textur(str(b.get_meta("sym")), px * _sym_scale())
+	if not b.has_theme_color_override("icon_normal_color"):
+		_sym_farbe(b, b.get_theme_color("font_color"))
+	if m == "symbol":
+		b.text = ""
+		b.tooltip_text = txt if tip == "" or tip == txt else txt + "\n" + tip
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.custom_minimum_size.x = 44.0
+	else:
+		b.text = txt
+		b.tooltip_text = tip
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size.x = float(b.get_meta("sym_minw"))
+		# in the panel symbol and text from the left, like a list (the columns line up); the bars in the view stay as they are
+		var pn: Control = _w.get("panel")
+		var im_feld := pn != null and pn.is_ancestor_of(b) and not b.has_meta("sym_fest")
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT if m == "beide" and im_feld else int(b.get_meta("sym_al"))
+
+
+func symbole_anwenden() -> void:
+	"""symbols, texts and tooltips of all buttons after the switch «Knöpfe zeigen»"""
+	if not is_open():
+		return
+	var grids := {}
+	for b in sym_knoepfe():
+		_sym_btn(b)
+		var p: Node = (b as Button).get_parent()
+		if p is GridContainer:
+			grids[p] = true
+	for g in grids:                                   # nur Symbol: more buttons in a row
+		var gc := g as GridContainer
+		if not gc.has_meta("sym_cols"):
+			gc.set_meta("sym_cols", gc.columns)
+		var c0 := int(gc.get_meta("sym_cols"))
+		gc.columns = maxi(c0, 4) if symbol_modus == "symbol" else c0
+	for tb in TABS:                                    # the tabs: drawn symbol and / or name
+		var b: Button = _w.get("tab_" + tb[0])
+		if b == null:
+			continue
+		(b.get_meta("icon") as Control).visible = symbol_modus != "text"
+		(b.get_meta("label") as Control).visible = symbol_modus != "symbol"
+		b.custom_minimum_size.y = 40.0 if symbol_modus != "beide" else 50.0
+	var ob: OptionButton = _w.get("modell")
+	if ob != null:                                    # the list «Modell»: a sketch of each model (drawn, sharp)
+		var k := _sym_scale()
+		ob.add_theme_constant_override("icon_max_width", 24)
+		for i in ob.item_count:
+			var tex: Texture2D = SYMBOLE.textur("modell_" + str(ob.get_item_metadata(i)), 24 * k, "#" + UI.TXT.to_html(false))
+			ob.set_item_icon(i, tex if symbol_modus != "text" else null)
+			if ob.get_popup().has_method("set_item_icon_max_width"):
+				ob.get_popup().set_item_icon_max_width(i, 24)
+	if steu != null and steu.has_method("symbole"):
+		steu.symbole(symbol_modus, _sym_scale())
+	for e in SYMBOLE.MODI:
+		var b: Button = _w.get("sym_" + e[0])
+		if b != null:
+			_paint_btn(b, e[0] == symbol_modus)
+
+
 func _paint_btn(b: Button, on: bool) -> void:
 	for st in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(st, UI.box(UI.ACC if on else UI.FIELD, UI.ACC if on else UI.LINE, 8, 6, 1))
 	b.add_theme_color_override("font_color", Color.WHITE if on else UI.TXT)
+	_sym_farbe(b, Color.WHITE if on else UI.TXT)
 
 
 func _slider(parent: Control, title: String, lo: float, hi: float, stp: float, val: float, unit: String, cb: Callable) -> Dictionary:
@@ -1511,9 +1662,11 @@ func _toggle(parent: Control, title: String, on: bool, cb: Callable) -> CheckBut
 	return c
 
 
-func _button(parent: Control, title: String, cb: Callable, primary := false) -> Button:
+func _button(parent: Control, title: String, cb: Callable, primary := false, sym := "") -> Button:
 	var b := Button.new()
 	b.text = title
+	if sym != "":
+		b.set_meta("sym", sym)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
 	if primary:
@@ -1547,7 +1700,7 @@ func _page_form(pg: VBoxContainer) -> void:
 			(_w["form_" + f[0]]["sl"] as HSlider).set_value_no_signal(float(model.p[f[0]]))
 			(_w["form_" + f[0]]["val"] as Label).text = (_w["form_" + f[0]]["fmt"] as Callable).call(float(model.p[f[0]])).strip_edges()
 		_rebuild(true)
-		_refresh_form_info())
+		_refresh_form_info(), false, "startwerte")
 	_refresh_form_info()
 
 
@@ -1642,7 +1795,7 @@ func _page_posen(pg: VBoxContainer) -> void:
 	pg.add_child(gr)
 	for ps in _posen():
 		var pname: String = ps[0]
-		var b := _button(gr, T.t(ps[1]), func(): apply_pose(pname, snap.button_pressed))
+		var b := _button(gr, T.t(ps[1]), func(): apply_pose(pname, snap.button_pressed), false, pname)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["pose_" + pname] = b
 		if pname == "ring":
@@ -1650,7 +1803,7 @@ func _page_posen(pg: VBoxContainer) -> void:
 	_ring_hint(pg)
 	pg.add_child(snap)
 	_w["snap"] = snap
-	var ob := _button(pg, T.t("Ring öffnen (gerade)"), func(): ring_oeffnen("gerade"))
+	var ob := _button(pg, T.t("Ring öffnen (gerade)"), func(): ring_oeffnen("gerade"), false, "oeffnen")
 	ob.tooltip_text = T.t("Der Ring rollt den Riegel nach oben, öffnet ihn und streckt sich weich in die Haltung «Gerade». Bei geschlossenem Ring nehmen alle Haltungen ausser «Ring» diesen Weg.")
 	_w["oeffnen_btn_posen"] = ob
 	_ring_need(ob)
@@ -1662,7 +1815,7 @@ func _page_posen(pg: VBoxContainer) -> void:
 		bew.spreiz = x
 		if last_pose in ["gerade", "kurve_links", "kurve_rechts", "bogen", "stehen", "sitzen"]:
 			apply_pose(last_pose))
-	_button(pg, T.t("Neu aufstellen (R)"), reset)
+	_button(pg, T.t("Neu aufstellen (R)"), reset, false, "neu_aufstellen")
 
 
 func _page_bewegen(pg: VBoxContainer) -> void:
@@ -1676,7 +1829,7 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 	gab.add_child(ga)
 	for a in _ablaeufe():
 		var an: String = a[0]
-		var b := _button(ga, T.t(a[1]), func(): start_ablauf(an))
+		var b := _button(ga, T.t(a[1]), func(): start_ablauf(an), false, an)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["ab_" + an] = b
 		if an == "einrollen":
@@ -1689,7 +1842,7 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 	pg.add_child(gg)
 	for g in _gaenge():
 		var gn: String = g[0]
-		var b := _button(gg, gang_name(gn), func(): start_gang(gn))
+		var b := _button(gg, gang_name(gn), func(): start_gang(gn), false, gang_sym(gn))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["gang_" + gn] = b
 	_toggle(pg, T.t("Körper passt sich dem Untergrund an"), bew.anpassen, func(on: bool): bew.anpassen = on)
@@ -1705,10 +1858,10 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 		if model.latch["state"] != "locked":
 			apply_pose("ring", true)
 		bew.start_ring()
-		_paint_gang())
+		_paint_gang(), false, "ring_rollen")
 	_w["ring_btn"] = rb
 	_ring_need(rb)
-	var ob := _button(gring, T.t("Ring öffnen (gerade)"), func(): ring_oeffnen("gerade"))
+	var ob := _button(gring, T.t("Ring öffnen (gerade)"), func(): ring_oeffnen("gerade"), false, "oeffnen")
 	ob.tooltip_text = T.t("Der Ring rollt den Riegel nach oben, öffnet ihn und streckt sich weich in die Haltung «Gerade». Bei geschlossenem Ring nehmen alle Haltungen ausser «Ring» diesen Weg.")
 	_w["oeffnen_btn"] = ob
 	_ring_need(ob)
@@ -1743,11 +1896,11 @@ func _page_steuerung() -> void:
 		return
 	var gs := gruppe("steuerung")
 	_w["t_leiste"] = _toggle(gs, T.t("Untere Leiste mit Steuerung ein / aus"), steu.leiste, func(on: bool): steu.set_leiste(on))
-	var bl := _button(gs, T.t("Belegung …"), func(): steu.open_map())
+	var bl := _button(gs, T.t("Belegung …"), func(): steu.open_map(), false, "belegung")
 	bl.tooltip_text = T.t("Tasten und Controller frei belegen, Profile")
 	var gk := gruppe("koerper")
 	gk.add_child(UI.small(T.t("Auf der Stelle stehen, die Fahr-Eingaben verschieben den Körper (V / Back)")))
-	var kb := _button(gk, T.t("Körper verschieben"), func(): steu.aktion("koerper"))
+	var kb := _button(gk, T.t("Körper verschieben"), func(): steu.aktion("koerper"), false, "koerper")
 	_w["koerper_btn"] = kb
 	_w["t_zur_mitte"] = _toggle(gk, T.t("Loslassen = zur Mitte"), steu.zur_mitte, func(on: bool):
 		steu.zur_mitte = on
@@ -1836,7 +1989,7 @@ func _page_rund(pg: VBoxContainer) -> void:
 		var b := _button(gm, T.t(rm[1]), func():
 			bew.ring_methode = mn
 			mark_dirty()
-			_paint_rund())
+			_paint_rund(), false, mn)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["rm_" + mn] = b
 		_ring_need(b)
@@ -1862,13 +2015,13 @@ func _page_rund(pg: VBoxContainer) -> void:
 			apply_pose("ring", true)
 		bew.start_ring()
 		manual = Vector3(0.0, 1.0, 0.0)
-		_paint_gang())
+		_paint_gang(), false, "ring_rollen")
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ring_need(go)
 	var st := _button(row, T.t("Stopp"), func():
 		rund_jobs = []
 		rund_job = {}
-		stop_all())
+		stop_all(), false, "stopp")
 	st.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var live := UI.small("", UI.TXT)
 	pg.add_child(live)
@@ -1878,9 +2031,10 @@ func _page_rund(pg: VBoxContainer) -> void:
 	gb.add_theme_constant_override("h_separation", 6)
 	gb.add_theme_constant_override("v_separation", 6)
 	pg.add_child(gb)
-	for e in [["Messen (diese Methode)", "eine"], ["Alle Methoden vergleichen", "alle"], ["Reihe Höhe (C)", "hoehe"], ["Reihe Spurbreite (C)", "spur"]]:
+	for e in [["Messen (diese Methode)", "eine", "messen"], ["Alle Methoden vergleichen", "alle", "vergleichen"], ["Reihe Höhe (C)", "hoehe", "reihe_hoehe"],
+			["Reihe Spurbreite (C)", "spur", "reihe_spur"]]:
 		var what: String = e[1]
-		var b := _button(gb, T.t(e[0]), func(): rund_start(what))
+		var b := _button(gb, T.t(e[0]), func(): rund_start(what), false, e[2])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_ring_need(b)
 	var ab := _toggle(pg, T.t("Beste Methode als Standard übernehmen"), auto_best, func(on: bool): auto_best = on)
@@ -2094,16 +2248,16 @@ func _page_gelaende(pg: VBoxContainer) -> void:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
 		pg.add_child(h)
-		var b := _button(h, T.t(t[1]), func(): terrain_start([tn], ring.button_pressed))
+		var b := _button(h, T.t(t[1]), func(): terrain_start([tn], ring.button_pressed), false, tn)
 		b.custom_minimum_size = Vector2(130, 0)
 		var l := UI.small("–", UI.MUT)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(l)
 		_w["terrain_" + tn] = l
-	_button(pg, T.t("Alle nacheinander"), func(): terrain_start(GELAENDE.NAMEN.map(func(x): return x[0]), ring.button_pressed), true)
+	_button(pg, T.t("Alle nacheinander"), func(): terrain_start(GELAENDE.NAMEN.map(func(x): return x[0]), ring.button_pressed), true, "alle")
 	_button(pg, T.t("Abbrechen"), func():
 		terrain = {}
-		stop_all())
+		stop_all(), false, "abbrechen")
 
 
 func terrain_start(names: Array, ring := false, mit_ki := false) -> void:
@@ -2212,13 +2366,24 @@ func _page_ansicht(pg: VBoxContainer) -> void:
 	gr.add_theme_constant_override("v_separation", 6)
 	pg.add_child(gr)
 	for v in VIEWS:
-		var b := _button(gr, T.t(v[1]), set_view.bind(v[0]))
+		var b := _button(gr, T.t(v[1]), set_view.bind(v[0]), false, v[0])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_w["t_pip"] = _toggle(pg, T.t("Kamerabild klein einblenden (K)"), pip, set_pip)
 	_w["t_info"] = _toggle(pg, T.t("Info-Feld oben links einblenden (I)"), info_on, set_info)
 	_w["t_follow"] = _toggle(pg, T.t("Ansicht folgt dem Roboter"), follow, func(on: bool):
 		follow = on)
 	pg.add_child(UI.small(T.t("Rot = Teile des Roboters, die sich berühren oder durchdringen (z. B. Knie am Körper).")))
+	# Knöpfe als Text, Symbol + Text oder nur Symbol (Besitzer 28.11.2026 23:38); gilt für das ganze Labor, gespeichert
+	pg.add_child(UI.small(T.t("Knöpfe zeigen")))
+	var mr := HBoxContainer.new()
+	mr.add_theme_constant_override("separation", 4)
+	pg.add_child(mr)
+	for e in SYMBOLE.MODI:
+		var mk: String = e[0]
+		var b := _button(mr, T.t(e[1]), func(): set_symbol_modus(mk), false, "modus_" + mk)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.set_meta("sym_fest", true)                   # these three always show symbol and text: the switch stays readable
+		_w["sym_" + mk] = b
 
 
 func _paint_toggles() -> void:
@@ -2311,7 +2476,7 @@ func _move_text() -> String:
 	for a in _ablaeufe():
 		names[a[0]] = T.t(a[1])
 	names["oeffnen"] = T.t("Ring öffnen")
-	var t := T.t("steht")
+	var t := T.t("Stillstand")       # not «steht»: a single small word is not collected for the translations
 	if bew.mode == "gang":
 		t = str(names.get(bew.gang_now, bew.gang_now)) + (" (" + T.t("automatisch") + ")" if bew.gang == "auto" else "")
 		if bew.goal != null:
@@ -2356,7 +2521,7 @@ func info() -> Dictionary:
 				"mode": bew.mode, "gait": bew.gang_now, "sequence": bew.seq_name, "speed": speed, "tip_margin": anz.margin,
 				"tipping": anz.tipping, "goal_reached": bew.goal_reached, "ring_lean": bew.ring_lean,
 				"terrain": terrain.get("name", ""), "terrain_results": terrain_results, "adapted": bew.angepasst,
-				"plan": bew.plan, "anpassen": bew.anpassen, "variante": variante, "pip": pip, "info_on": info_on, "panel": _panel_on, "compact": compact() if is_open() else false, "touch": touch, "ring_methode": bew.ring_methode,
+				"plan": bew.plan, "anpassen": bew.anpassen, "variante": variante, "symbole": symbol_modus, "pip": pip, "info_on": info_on, "panel": _panel_on, "compact": compact() if is_open() else false, "touch": touch, "ring_methode": bew.ring_methode,
 				"rund": rund_summary(), "rund_best": rund_best, "ki": ki.info(), "rund_laeuft": not rund_jobs.is_empty() or not rund_job.is_empty()})
 		if steu != null:
 			d["steuerung"] = steu.info()
@@ -2448,4 +2613,6 @@ func control(d: Dictionary) -> Dictionary:
 			terrain_start(names if names is Array else [str(names)], bool(d.get("ring", false)), bool(d.get("ki", false)))
 		"ki":
 			ki.steuern(d)
+		"symbole":
+			set_symbol_modus(str(d.get("value", SYMBOLE.STANDARD)))
 	return info()
