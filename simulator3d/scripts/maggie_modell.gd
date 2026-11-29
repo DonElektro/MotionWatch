@@ -244,7 +244,7 @@ func _sync(dt: float) -> void:
 		if _knick.has(i):
 			# Sitzen / Liegen: der Oberschenkel geht weit nach vorne, Unterschenkel und Pfote klappen unter dem Knie zurück
 			var w: float = (_knick[i] as Node3D).rotation.x
-			var zu := signf(w) * maxf(0.0, absf(w) - 0.55) * 1.35
+			var zu := signf(w) * maxf(0.0, absf(w) - 0.55) * 1.35 * float(a.get_meta("hund_knick", 1.0))   # hund_gang.gd: IK, kein Knick
 			if zu != 0.0:
 				g = Basis(Vector3.RIGHT, zu) * g           # um die Querachse; das Modell ist gedreht (x gespiegelt): + = nach hinten
 		gl[i] = g
