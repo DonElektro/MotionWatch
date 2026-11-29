@@ -83,6 +83,16 @@ func geh(punkte: Array, r := 0.45, duck := false) -> bool:
 	return true
 
 
+func _ducken() -> void:
+	"""C until crouched (the gusts of the storm)"""
+	for i in range(4):
+		if k.halt.haltung == "geduckt":
+			return
+		c({"do": "eingabe", "mv": [0, 0], "s": 0.1})
+		k._hw["haltung"] = true
+		await _warte(0.3)
+
+
 func aktion() -> void:
 	c({"do": "eingabe", "mv": [0, 0], "aktion": true, "s": 0.15})
 	await _warte(0.5)
@@ -177,7 +187,8 @@ func _lauf() -> void:
 	await hochziehen()
 	pruef(zustand() == "boden" and absf(sq().y) < 1.6, "hochgezogen, wieder auf dem Grat (q %.2f)" % sq().y)
 	k.merker.erase("weggeweht")                       # (for the badge test further on)
-	ok = await geh([[25.0, 0.0], [38.2, 0.0]], 0.5)
+	await _ducken()
+	ok = await geh([[25.0, 0.0], [38.2, 0.0]], 0.5, true)
 	pruef(ok and absf(sq().y) < 1.5, "über den Grat im Wind bis zur Scharte")
 	ok = await _bis(func(): return k.schritt.has("ziel") and str(k.schritt.get("bis", "")).begins_with("ort:48.4"), 6.0)
 	pruef(ok, "Schritt: Felszähne")
@@ -196,7 +207,8 @@ func _lauf() -> void:
 	pruef(sq().x > 47.3 and sq().y > -1.5, "über die vier Felszähne gesprungen (s %.1f, %.0f s)" % [sq().x, t])
 	ok = await geh([[48.4, 0.0]], 0.6)
 	ok = await _bis(func(): return str(k.schritt.get("bis", "")).begins_with("ort:60.8"), 6.0)
-	ok = await geh([[55.0, 0.0], [60.8, 0.0]], 0.5)
+	await _ducken()
+	ok = await geh([[55.0, 0.0], [60.8, 0.0]], 0.5, true)
 	pruef(ok, "weiter im Wind bis zur Messerschneide")
 	ok = await _bis(func(): return str(k.schritt.get("bis", "")).begins_with("ort:69.0"), 6.0)
 	ok = await geh([[61.6, 0.0]], 0.35)
@@ -209,13 +221,14 @@ func _lauf() -> void:
 			c({"do": "eingabe", "sprung": true, "s": 0.08})
 		else:
 			var bal: float = float(k.figur.balance)
-			c({"do": "eingabe", "mv": [1.0, clampf(bal * 2.0, -1.0, 1.0)], "s": 0.12})
-		await _warte(0.12)
-		t += 0.12
+			c({"do": "eingabe", "mv": [0.6 if absf(bal) < 0.4 else 0.15, clampf(bal * 4.0, -1.0, 1.0)], "s": 0.1})
+		await _warte(0.08)
+		t += 0.08
 	pruef(zustand() == "boden" and sq().x > 67.6, "über die Messerschneide (s %.1f)" % sq().x)
 	ok = await _bis(func(): return k.abzeichen.has("sturmfest"), 6.0)
 	pruef(ok, "Abzeichen «Sturmfest»")
-	ok = await geh([[69.2, 0.0], [71.4, 0.0]], 0.6)
+	await _ducken()
+	ok = await geh([[69.2, 0.0], [71.4, 0.0]], 0.6, true)
 	ok = await _bis(func(): return szene() == "s03_sturm", 6.0)
 	pruef(ok, "Szene 3: der Sturm")
 	await filme_weg()
@@ -236,6 +249,7 @@ func _lauf() -> void:
 	await filme_weg()
 	pruef(zustand() == "boden" and absf(sq().y) < 1.2 and k.merker.has("lia_packt_zu"), "Lia hat die Figur hochgezogen")
 	ok = await _bis(func(): return szene() == "s05_steinmann", 6.0)
+	await _ducken()
 	ok = await geh([[75.0, 0.0], [79.6, 0.0]], 0.6, true)
 	pruef(ok, "geduckt zum Steinmann")
 	await filme_weg()
@@ -342,7 +356,7 @@ func _lauf() -> void:
 	ok = await _bis(func(): return str(k.k3.mauer["phase"]) == "", 8.0)
 	pruef(ok and not k.erledigt.has("mauer"), "zu spät gedrückt: nochmal")
 	await aktion()
-	ok = await _bis(func(): return str(k.k3.mauer["phase"]) == "jetzt", 6.0)
+	ok = await _bis(func(): return str(k.k3.mauer["phase"]) == "fenster", 6.0)
 	c({"do": "eingabe", "mv": [0, 0], "aktion": true, "s": 0.1})
 	ok = await _bis(func(): return k.erledigt.has("mauer"), 2.0)
 	pruef(ok, "beim «Jetzt!»: die Mauer geht auf")
@@ -407,10 +421,10 @@ func _rollen() -> void:
 	for r in [["tochter", "2000", "1974", "Vater"], ["enkel", "1974", "2000", "Grossvater"]]:
 		k.rolle = str(r[0])
 		c({"do": "eintrag", "e": {"k": "brief_zeigen", "was": "brief"}})
-		var tx := _karte_text()
+		var tx: String = _karte_text()
 		pruef(tx.contains("Gipfelbox · " + str(r[1])) and not tx.contains(str(r[2])), "Rolle %s: Brief-Karte nennt %s" % [r[0], r[1]])
 		c({"do": "eintrag", "e": {"k": "brief_zeigen", "was": ""}})
-		var zeile := k.tx("{jahr}. Am Morgen nach dem Sturm.")
+		var zeile: String = k.tx("{jahr}. Am Morgen nach dem Sturm.")
 		pruef(zeile.begins_with(str(r[1])), "Rolle %s: Rückblende «%s»" % [r[0], zeile])
 		pruef(karte.has(zeile) and karte.has(k.tx("Hier sind sie hinauf, dein {bezug} und Toni. Im Sturm.")), "Rolle %s: Stimmen für %s / %s da" % [r[0], r[1], r[3]])
 		pruef(k.tx("{bezug}") == str(r[3]), "Rolle %s: Bezug «%s»" % [r[0], k.tx("{bezug}")])

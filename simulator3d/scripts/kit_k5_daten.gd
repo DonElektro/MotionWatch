@@ -95,7 +95,7 @@ const WEGE := {
 }
 
 const CHECKPOINTS := {"start": [2.0, 0.0], "stufe1": [12.0, 0.0], "wind": [16.0, 0.0], "scharte": [38.4, 0.0], "scharte_oben": [48.4, 0.0],
-		"schneide": [60.8, 0.0], "schneide_oben": [69.0, 0.0], "sturm": [71.4, 0.0], "steinmann": [79.4, 0.2], "aufschwung": [88.0, 0.0],
+		"schneide": [60.8, 0.0], "schneide_oben": [69.0, 0.0], "sturm": [71.4, 0.0], "sturm_oben": [72.4, 0.0], "steinmann": [79.4, 0.2], "aufschwung": [88.0, 0.0],
 		"stufe2": [101.4, 0.0], "gipfel": [131.0, 1.0], "kluft": [148.0, -13.6], "kammer": [150.0, -19.0]}
 
 # the cairn: shelter while the storm passes
@@ -220,6 +220,7 @@ const SZENEN := [
 			{"t": 10.0, "k": "sag", "wer": "blinki", "text": "Puls: hoch. Seilschaft: bestätigt."},
 			{"t": 12.2, "k": "sag", "wer": "maggie", "text": "Wuff!"}]}]},
 	{"id": "s05_steinmann", "titel": "Schutz beim Steinmann", "start": [72.2, 0.0], "schritte": [
+		{"checkpoint": "sturm_oben"},
 		{"sag": "Da vorne – der Steinmann! Dahinter ist Schutz!", "wer": "lia"},
 		{"ziel": "Duck dich zum Steinmann – dort ist Schutz vor dem Sturm", "bis": "ort:79.6,0.0,1.6", "wind": true, "sturm": true},
 		{"checkpoint": "steinmann"},
@@ -249,6 +250,7 @@ const SZENEN := [
 			{"t": 12.4, "k": "person_k5", "id": "lia", "s": 80.0, "q": 0.9, "blick": [81.4, -1.3]},
 			{"t": 12.4, "k": "setzen", "s": 79.6, "q": 0.0}]}]},
 	{"id": "s06_kartenstueck", "titel": "Das dritte Kartenstück", "start": [79.6, 0.0], "schritte": [
+		{"checkpoint": "steinmann"},
 		{"sag": "Zwei Linien und ein Kreuz. Sein Zeichen sieht man nur im Infrarot.", "wer": "figur"},
 		{"ziel": "Schalte das IR-Licht von MoveEye ein (Aktion beim Steinmann)", "bis": "aktion:ir5"},
 		{"ziel": "Untersuche das Zeichen am Fuss des Steinmanns", "bis": "fund:zeichen5"},
@@ -298,6 +300,7 @@ const SZENEN := [
 			{"t": 13.8, "k": "sag", "wer": "lia", "text": "Er hat es nie jemandem erzählt. Nicht einmal mir."},
 			{"t": 17.0, "k": "sag", "wer": "blinki", "text": "Ich sage jetzt nichts. Das ist mein Beitrag."}]}]},
 	{"id": "s08_licht", "titel": "Warten aufs Licht", "start": [131.0, 1.0], "schritte": [
+		{"checkpoint": "gipfel"},
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "daemmerung5", "h": 5.0},
@@ -315,6 +318,7 @@ const SZENEN := [
 			{"t": 6.6, "k": "sag", "wer": "lia", "text": "Vielleicht haben sie es voneinander."},
 			{"t": 9.6, "k": "sag", "wer": "maggie", "text": "(Maggie legt den Kopf auf deine Knie.)"}]}]},
 	{"id": "s09_sonnenaufgang", "titel": "Sonnenaufgang", "start": [131.0, 1.0], "schritte": [
+		{"checkpoint": "gipfel"},
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "musik", "z": "entdeckung"},
@@ -344,6 +348,7 @@ const SZENEN := [
 			{"t": 7.0, "k": "sag", "wer": "maggie", "text": "Wuff! (Sehr stolz.)"},
 			{"t": 9.0, "k": "sag", "wer": "lia", "text": "Und jetzt: die Kluft. Zusammen."}]}]},
 	{"id": "s10_kluft", "titel": "Die Kristallkluft", "start": [131.0, 1.0], "schritte": [
+		{"checkpoint": "gipfel"},
 		{"ziel": "Geht hinunter in die Westflanke – dorthin zeigt die Karte", "bis": "ort:148.0,-13.6,2.0"},
 		{"checkpoint": "kluft"},
 		{"film": [

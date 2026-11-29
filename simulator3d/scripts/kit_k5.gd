@@ -669,14 +669,33 @@ func _lia(sv := 0.0, qv := 0.0):
 		d["blick"] = [sv + 1.0, qv]
 		kit._person("lia", d)
 		a = kit.personen.get("lia", null)
+		if a != null:
+			_lia_lampe(a, nacht)
 	return a
 
 
+func _lia_lampe(a, on: bool) -> void:
+	"""her headlamp (par.actor takes the lamps of the puppets away - Lia gets hers back)"""
+	if a == null or not is_instance_valid(a):
+		return
+	if on and a.lamp == null:
+		a.add_lamp("head")
+	if a.lamp != null:
+		(a.lamp as SpotLight3D).light_energy = 1.6 if on else 0.0
+		(a.lamp as SpotLight3D).visible = on
+		if a.lamp_mat != null:
+			a.lamp_mat.emission_energy_multiplier = 16.0 if on else 0.0
+
+
 func _lia_folgen() -> void:
-	var a = kit.personen.get("lia", null)
-	if a == null or not is_instance_valid(a) or kit.figur == null:
+	if kit.figur == null or not kit.figur.ok():
 		return
 	var fs: Vector2 = par.sq_von(kit.figur.pos())
+	var a = kit.personen.get("lia", null)
+	if a == null or not is_instance_valid(a):
+		a = _lia(fs.x - 2.8, 0.0)
+	if a == null:
+		return
 	var ls: Vector2 = par.sq_von((a as Node3D).global_position)
 	var zs := fs.x - 2.8
 	var zq := 0.0 if fs.x < 124.0 else fs.y + 1.6
@@ -744,12 +763,12 @@ func _mauer_tick(dt: float, ein: Dictionary) -> Dictionary:
 				mauer["n"] = n + 1
 				kit.sag(kit.tx(["Eins …", "Zwei …", "Drei …"][n]), "lia")
 			if t > 3.2:
-				mauer["phase"] = "jetzt"
+				mauer["phase"] = "fenster"
 				mauer["t"] = 0.0
 				kit.sag(kit.tx("Jetzt!"), "lia")
 				if kit.kinder:
 					_mauer_geschafft()
-		"jetzt":
+		"fenster":
 			if bool(ein.get("aktion", false)):
 				_mauer_geschafft()
 				ein = ein.duplicate()
@@ -924,6 +943,7 @@ func film(e: Dictionary, sprung: bool) -> void:
 				_karte_zeigen([])
 		"daemmerung5":
 			nacht_setzen(false)
+			_lia_lampe(kit.personen.get("lia", null), false)
 			sturm_setzen(false)
 			wind_setzen(false)
 			if kit.lampe_an:
