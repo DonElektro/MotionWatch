@@ -53,7 +53,7 @@ const BRUCH := {"c": Vector2(-1068.0, 404.3), "richtung": Vector2(-0.854, -0.52)
 # of the stepping stones (light ones dry, dark ones slippery), the curtain of the second fall (in only on the right, ducked)
 const GORGE := {"spalt": [4.2, 5.8], "brett_hier": [3.2, 0.5], "brett_drueben": [6.9, 0.5], "seil": [7.4, 1.2],
 	"gumpe1": [8.4, 13.4], "steg": [[8.4, 3.0], [13.2, 3.0]], "gumpe2": [14.4, 20.4],
-	"hell": [[15.0, 0.6], [16.5, -0.3], [18.0, 0.5], [19.5, -0.5]], "dunkel": [[15.8, 1.5], [17.2, -1.2], [18.9, 1.5]],
+	"hell": [[15.1, 0.4], [16.3, -0.2], [17.5, 0.4], [18.7, -0.2], [19.8, 0.3]], "dunkel": [[15.7, 1.5], [16.9, -1.4], [18.1, 1.6], [19.3, -1.4]],
 	"vorhang": [124.4, 1.6], "nische": [125.7, -1.0]}
 
 const ANKER_K6 := {"rastplatz": Vector2(-1318.0, 706.0), "skizzen_platz": Vector2(-1302.0, 690.0)}

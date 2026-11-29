@@ -78,12 +78,26 @@ func geh(punkte: Array, r := 0.5, rennen := true) -> bool:
 		var w: Vector3 = tal(float(p[0]), float(p[1]))
 		var t := 0.0
 		var alt: Vector3 = k.figur.pos()
+		var prog_p: Vector3 = alt
+		var prog_t := 0.0
+		var seite := 1.0
 		while t < 60.0:
 			var fp: Vector3 = k.figur.pos()
 			if Vector2(fp.x, fp.z).distance_to(Vector2(w.x, w.z)) < r:
 				break
 			if k.phase == "film":
 				await filme_weg()
+			if fp.distance_to(prog_p) > 0.5:
+				prog_p = fp
+				prog_t = t
+			elif t - prog_t > 3.0 and t < 40.0:              # stuck at something: a step to the side, like a player (round a tree)
+				var to := Vector3(w.x - fp.x, 0, w.z - fp.z).normalized()
+				var sw: Vector3 = fp + to.cross(Vector3.UP) * 2.0 * seite - to * 0.5
+				c({"do": "eingabe", "ziel": [sw.x, sw.z], "run": false, "s": 1.0})
+				await _warte(1.0)
+				seite = -seite
+				prog_t = t
+				prog_p = k.figur.pos()
 			c({"do": "eingabe", "ziel": [w.x, w.z], "run": rennen, "s": 0.3})
 			await _warte(0.25)
 			t += 0.25
@@ -420,7 +434,7 @@ func _teil4(als_start := false) -> void:
 	ok = await balancieren()
 	await _bis(func(): return szene() == "s14_gumpe", 6.0)
 	await filme_weg()
-	pruef(ok and szene() == "s14_gumpe" and not k.k3.tragen, "drüben, Maggie wieder auf den eigenen Pfoten")
+	pruef(ok and szene() == "s14_gumpe" and not k.k3.tragen, "drüben, Maggie wieder auf den eigenen Pfoten (%s, %s, %s)" % [ok, szene(), k.k3.tragen])
 	var S: Dictionary = k.daten.GORGE
 	await geh([gs(14.1, 0.4)], 0.35, false)
 	var nass0: int = k.figur.nass

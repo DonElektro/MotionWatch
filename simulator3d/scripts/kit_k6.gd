@@ -330,16 +330,22 @@ func _schlucht_bauen() -> void:
 	var gm: MeshInstance3D = par.part(gn, par.boxm(12.0, 0.06, float(sp[1]) - float(sp[0])), Vector3.ZERO, Color(0.02, 0.02, 0.03), "stone")
 	gm.material_override = par.m.mat(Color(0.02, 0.02, 0.03))
 	var i := 0
+	var kette: Array = []
 	for st in S["hell"] + S["dunkel"]:                      # the stepping stones (decks of the course)
 		var hell: bool = i < (S["hell"] as Array).size()
 		var v := _gs(float(st[0]), float(st[1]))
 		var id := ("hell%d" if hell else "dunkel%d") % (i + 1 if hell else i - (S["hell"] as Array).size() + 1)
-		par._ding({"id": id, "art": "stein", "s": v.x, "q": v.y, "ls": 0.34, "lq": 0.34, "top": 0.22})
+		par._ding({"id": id, "art": "stein", "s": v.x, "q": v.y, "ls": 0.42, "lq": 0.42, "top": 0.22})
+		kette.append(id)
 		var nd = par.dinge[id].get("node", null)
 		if nd != null:
 			for mi in (nd as Node).find_children("*", "MeshInstance3D", true, false):
 				(mi as MeshInstance3D).material_override = par.m.mat(Color(0.8, 0.78, 0.72) if hell else Color(0.14, 0.26, 0.13))
 		i += 1
+	var g2: Array = S["gumpe2"]                             # the jumps from stone to stone (kit_figur: «steine», the bank after them)
+	var ufer := _gs(float(g2[1]) + 0.9, 0.0)
+	par.aktionen.append({"id": "steine", "art": "steine", "p": _gs((float(g2[0]) + float(g2[1])) * 0.5, 0.0), "r": 3.6,
+		"d": {"id": "steine", "kette": kette, "nach": [ufer.x, ufer.y]}})
 	var a0 := _gs(float(S["steg"][0][0]), float(S["steg"][0][1]))   # the plank along the right wall (balance with Maggie)
 	var a1 := _gs(float(S["steg"][1][0]), float(S["steg"][1][1]))
 	var mid := (a0 + a1) * 0.5
