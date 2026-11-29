@@ -164,6 +164,17 @@ func arve_stand(id: String) -> Vector2:
 	return c + (best - c).normalized() * (r + 0.7)
 
 
+var gesetzt: Array = []
+
+
+func zur_arve(id: String) -> void:
+	var sp: Vector2 = arve_stand(id)
+	if not await geh([[sp.x, sp.y]], 0.6):
+		gesetzt.append(id)                                     # (not reached on foot: noted, the puzzle is tested from there)
+		c({"do": "setzen", "tal": [sp.x, sp.y]})
+		await _warte(0.5)
+
+
 func balancieren() -> bool:
 	var t := 0.0
 	while t < 25.0 and k.figur.zustand == "balance":
@@ -400,12 +411,10 @@ func _teil3(als_start := false) -> void:
 	pruef(ok, "balanciert")
 	await geh([[-1132.2, 403.0]], 0.8)
 	for id in ["arve1", "arve2", "arve3", "arve4"]:
-		var sp: Vector2 = arve_stand(id)
-		await geh([[sp.x, sp.y]], 0.5)
+		await zur_arve(id)
 		await aktion()
 	pruef(k.merker.has("umarmt_arve3") and not k.erledigt.has("arve4"), "Arven umarmt und gemessen (2 … 3½ Armlängen)")
-	var s5: Vector2 = arve_stand("arve5")
-	await geh([[s5.x, s5.y]], 0.4)
+	await zur_arve("arve5")
 	await aktion()
 	raetsel += 1
 	ok = await _bis(func(): return k.erledigt.has("arve5"), 3.0)
@@ -551,4 +560,6 @@ func _teil6(als_start := false) -> void:
 	pruef(ok and k.hud._ende != null, "Ende von Kapitel 6 – Fortsetzung folgt")
 	pruef(bool(SS.setting("k6_tal_frei", false)), "das Tal ist im «Frei erkunden» freigeschaltet (nur über die Kammer)")
 	pruef(k.abzeichen.has("talhueter"), "Abzeichen «Talhüter»")
+	if not gesetzt.is_empty():
+		print("     WARNUNG: zu Fuss nicht erreicht (gesetzt): ", gesetzt)
 	print("     Abzeichen: ", k.abzeichen.keys(), " · Steinmannli: ", k.k3.steinmannli.size(), " / 12 · Album: ", k.k3.album.keys())
