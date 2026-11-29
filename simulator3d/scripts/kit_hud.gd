@@ -62,6 +62,8 @@ var _btn_akt: Button
 var _btn_sprung: Button
 var _btn_haltung: Button
 var tap_haltung := false
+var tap_maggie := false              # 29.11.2026: Knopf «Maggie» / «Figur» - jederzeit Maggie steuern (kit_abenteuer.maggie_wechsel)
+var _btn_maggie: Button
 var _swipe: Control
 var _fade_tw: Tween
 var _sepia_k := 0.0
@@ -187,6 +189,8 @@ func _ready() -> void:
 	_btn_sprung.button_up.connect(func(): halt_sprung = false)
 	_btn_haltung = _rund(T.t("Ducken"), Color(0.6, 0.85, 0.55))         # like «Frei erkunden»: stand → crouch → crawl
 	_btn_haltung.button_down.connect(func(): tap_haltung = true)
+	_btn_maggie = _rund(T.t("Maggie"), Color(0.95, 0.55, 0.75))
+	_btn_maggie.button_down.connect(func(): tap_maggie = true)
 	# fade (above everything but the menu)
 	_fade = ColorRect.new()
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -269,6 +273,7 @@ func _bau_menu() -> void:
 			T.t("Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen") + "\n" + \
 			T.t("Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause") + "\n" + \
 			T.t("Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht") + "\n" + \
+			T.t("Maggie steuern (die Figur folgt): H / Controller L3 / Knopf «Maggie» – Taste wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt") + "\n" + \
 			T.t("Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen") + "\n" + \
 			T.t("Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen")
 	_hilfe.visible = false
@@ -332,7 +337,9 @@ func _layout() -> void:
 	var b3 := r * 0.8
 	_btn_haltung.size = Vector2(b3, b3)
 	_btn_haltung.position = _btn_sprung.position + Vector2(b1 - b3, -b3 - pad * 0.8)
-	for b in [_btn_akt, _btn_sprung, _btn_haltung]:
+	_btn_maggie.size = Vector2(b3, b3)
+	_btn_maggie.position = _btn_akt.position + Vector2(b2 - b3, -b3 - pad * 0.8)
+	for b in [_btn_akt, _btn_sprung, _btn_haltung, _btn_maggie]:
 		b.add_theme_font_size_override("font_size", int(15.0 * maxf(k, 0.9)))
 		for st in ["normal", "hover", "pressed", "focus"]:
 			var sb = b.get_theme_stylebox(st)
@@ -443,6 +450,9 @@ func tick(real_dt: float) -> void:
 	_btn_akt.visible = tv
 	_btn_sprung.visible = tv
 	_btn_haltung.visible = tv and kit.haltung_frei()
+	_btn_maggie.visible = tv and kit.hund != null and (kit.maggie_gesteuert or not kit.steuer_maggie)
+	if _btn_maggie.visible:
+		_setz("maggie_btn", T.t("Figur") if kit.maggie_gesteuert else T.t("Maggie"), func(v): _btn_maggie.text = v)
 	if tv:
 		_setz("haltung_btn", T.t({"stehen": "Ducken", "geduckt": "Kriechen", "kriechen": "Aufstehen", "sitzen": "Aufstehen", "liegen": "Aufstehen"}.get(kit.halt.haltung, "Ducken")),
 				func(v): _btn_haltung.text = v)
@@ -842,7 +852,9 @@ func _swipe_input(ev: InputEvent) -> void:
 
 func nimm_touch() -> Dictionary:
 	"""what the touch controls did since the last frame (then cleared)"""
-	var o := {"mv": stick_v, "look": look_d, "aktion": tap_akt, "sprung": tap_sprung, "sprung_h": halt_sprung, "haltung": tap_haltung}
+	var o := {"mv": stick_v, "look": look_d, "aktion": tap_akt, "sprung": tap_sprung, "sprung_h": halt_sprung, "haltung": tap_haltung,
+			"maggie": tap_maggie}
+	tap_maggie = false
 	look_d = Vector2.ZERO
 	tap_haltung = false
 	tap_akt = false
