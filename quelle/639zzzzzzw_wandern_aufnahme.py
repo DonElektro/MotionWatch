@@ -287,7 +287,7 @@ function build(box, T, run) {
     const g = E("div", "wd-cams");
     S.kams.forEach(k => { const lb = E("label", "wd-cam" + (k.ok ? "" : " off")); const cb = document.createElement("input"); cb.type = "checkbox";
       cb.value = k.id; cb.disabled = !k.ok; cb.checked = k.ok && (!(S.cfg.kams || []).length || S.cfg.kams.includes(k.id));
-      const tx = E("span", "", k.icon + " " + t(k.titel)); tx.appendChild(E("small", "", k.label + (k.ok ? "" : " · " + t("not connected"))));
+      const tx = E("span", "", k.icon + " " + t(k.titel)); tx.appendChild(E("small", "", [k.label === t(k.titel) || k.label === k.titel ? "" : k.label, k.ok ? "" : t("not connected")].filter(Boolean).join(" · ")));
       lb.append(cb, tx); g.appendChild(lb); });
     box.appendChild(g);
     const nm = document.createElement("input"); nm.type = "text"; nm.maxLength = 40; nm.placeholder = t("Name of the tour (optional)"); nm.id = "wd-name";

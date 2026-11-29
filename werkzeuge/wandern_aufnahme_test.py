@@ -284,6 +284,16 @@ def innen(datei):
     pruef(not ok, "Zeit vor der Aufnahme: klare Meldung (%s)" % err)
     pruef(ende_haken == [tid] and bilder_haken, "Haken für W2: am Ende und pro Bild")
     pruef(G["wandern_touren"]()[0]["id"] == tid, "Liste der Touren")
+    # ---- «GoPro hinzufügen» (Besitzer 29.11.2026): WLAN-Name vorausgefüllt, Hinweise in 5 Sprachen ---------------------------------
+    STATE["wifi"] = {"connected": True, "ssid": "Heimnetz-Test", "iface": "wlan0"}
+    G["_GP_SSID"]["t"] = 0.0
+    G["wifi_ip"] = lambda *a: "192.168.1.75"
+    n0 = (G["gopro_netze"]() or [{}])[0]
+    pruef(G["gopro_lan_ssid"]() == "Heimnetz-Test" and n0.get("ssid") == "Heimnetz-Test" and n0.get("ip") == "192.168.1.75",
+          "GoPro: WLAN-Name des eigenen Netzes vorausgefüllt (%s)" % n0)
+    for k in ("Requirement: GoPro Labs firmware on the GoPro",
+              "Your Wi-Fi that MoveEye is in too (home network or MoveEye hotspot). If the GoPro does not connect: choose a 2.4 GHz network."):
+        pruef(G["DE"].get(k) and all(G["TRX"][L].get(k) for L in ("fr", "it", "rm")) and k in G["GOPRO_PAGE"], "GoPro-Hinweis in 5 Sprachen auf der Seite: %s" % k[:40])
     # ---- Fenster (Xvfb) --------------------------------------------------------------------------------------------------------
     try:
         import tkinter as tk
@@ -356,8 +366,12 @@ def web(datei, bilder):
     try:
         pruef(warte(lambda: req("/api/wandern")[0] == 200, 240, 1.0), "MoveEye (Demo) läuft, /api/wandern antwortet")
         pruef(warte(lambda: any(k["id"] == "kopf" and k["ok"] for k in req("/api/wandern")[1].get("kams") or []), 60, 1.0), "Kopfkamera (Demo) verbunden")
+        time.sleep(6.0)                                  # the demo arms itself 3 s after the start (640) - only then switch
         c, j = req("/api/mode", {"mode": "hike", "lang": "de"})
         pruef(c == 200 and j["mode"]["id"] == "hike", "Modus «hike» über /api/mode")
+        time.sleep(3.0)
+        c, j2 = req("/api/state?lang=de")
+        pruef((j2.get("state") or {}).get("arm_state") == "disarmed", "Modus «hike»: Schutz aus, kein Alarm (%s)" % (j2.get("state") or {}).get("arm_state"))
         ids = [x["id"] for x in j["mode"]["list"]]
         pruef("hike" in ids and next(x for x in j["mode"]["list"] if x["id"] == "hike").get("after"), "Kachel «Wandern / Tour» hinter «Eigene Einstellungen»")
         from playwright.sync_api import sync_playwright
@@ -376,6 +390,10 @@ def web(datei, bilder):
                 order = pg.evaluate("() => [...document.querySelectorAll('#mode-grid button')].map(b => b.dataset.m)")
                 pruef(ok and order[-2:] == ["", "hike"], "%s: Kacheln %s – «Wandern» nach «Eigene Einstellungen»" % (nm, order))
                 pruef(warte(lambda: pg.evaluate("() => !!document.querySelector('#mode-wandern')"), 10, 0.3), "%s: Knopf «Tour starten» beim Modus" % nm)
+                lab = pg.evaluate("() => (document.querySelector('#mode-grid button[data-m=hike]') || {}).textContent || ''")
+                pruef("Wandern / Tour" in lab, "%s: Kachel auf Deutsch («%s»)" % (nm, lab))
+                c, j2 = req("/api/state?lang=de")
+                pruef((j2.get("state") or {}).get("arm_state") == "disarmed", "%s: nach dem Laden der Seite weiter Schutz aus (%s)" % (nm, (j2.get("state") or {}).get("arm_state")))
                 if bilder:
                     try:
                         pg.locator("#mode-grid").scroll_into_view_if_needed(timeout=5000)
