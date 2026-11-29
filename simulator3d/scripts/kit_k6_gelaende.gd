@@ -48,13 +48,13 @@ const ACHSE := [[Vector2(-1400, 862), 679.0, 14.0, 0.8, 1.0], [Vector2(-1384, 82
 const SCHLUCHT := {"mitte": Vector2(-1190.0, 505.0), "achse": Vector2(-0.41722, 0.90881), "s": [-4.0, 150.0], "q": 30.0,
 		"boden": [[-4.0, 562.6], [0.0, 563.0], [8.0, 564.0], [20.0, 567.0], [30.0, 569.0], [47.0, 574.0], [49.4, 575.4],
 			[49.6, 587.5], [60.0, 589.0], [80.0, 594.0], [100.0, 600.0], [115.0, 604.5], [124.0, 609.5], [126.4, 610.0],
-			[126.6, 630.0], [135.0, 633.0], [146.0, 639.0], [150.0, 641.0]],
+			[126.6, 630.0], [135.0, 632.0], [146.0, 637.0], [150.0, 641.0]],
 		"breite": [[-4.0, 6.0], [0.0, 5.5], [12.0, 4.5], [30.0, 3.5], [45.0, 4.0], [55.0, 3.6], [80.0, 3.0], [100.0, 3.4],
 			[118.0, 3.8], [130.0, 3.8], [140.0, 4.5], [150.0, 7.0]],
 		# ramps (ledges along a wall): [s0, s1, q0, q1, h0, h1] - fall 1: the rib on the left; fall 2: up on the right,
 		# behind the curtain over the shelf, up the gully on the left
-		"rampen": [[20.0, 49.8, -3.6, -2.0, 567.0, 587.6], [104.0, 125.2, 2.0, 3.9, 603.0, 620.0],
-			[124.8, 126.45, -3.9, 3.9, 620.0, 620.0], [126.4, 140.0, -3.9, -2.2, 620.0, 634.0]],
+		"rampen": [[20.0, 49.8, -3.6, -2.0, 567.0, 587.6], [104.0, 125.8, 2.0, 3.9, 601.2, 620.0],
+			[124.6, 126.45, -3.9, 3.9, 620.0, 620.0], [126.4, 144.0, -3.9, -2.2, 620.0, 636.2]],
 		"faelle": [[49.5, 575.4, 587.5, 2.2], [126.5, 610.0, 630.0, 2.0]],     # [s, below, above, half width of the water]
 		"vorhang": [124.4, -2.0, 2.0]}                                         # fall 2: the curtain stands at s, from q to q
 
@@ -69,8 +69,8 @@ const WEG := [Vector2(-862.2, 489.7), Vector2(-873.1, 492.35), Vector2(-884, 495
 # in the gorge the way goes [s, q] over the ramps: the rib beside the first fall (left), up on the right, behind the curtain
 # of the second fall over the shelf, up the gully on the left
 const WEG_SCHLUCHT := [[0.0, 0.0], [12.0, 0.0], [19.0, -1.6], [21.0, -2.8], [49.0, -2.8], [52.0, -1.0], [70.0, 0.0],
-		[100.0, 0.5], [104.5, 2.9], [124.6, 2.9], [125.6, 1.5], [125.6, -1.5], [125.9, -3.0], [127.5, -3.0], [139.5, -3.0],
-		[143.0, -1.0], [149.0, 0.0]]
+		[100.0, 0.5], [103.0, 2.9], [125.4, 2.9], [125.6, 1.5], [125.6, -1.5], [125.9, -3.0], [127.5, -3.0], [143.6, -3.0],
+		[146.0, -1.0], [149.0, 0.0]]
 const WEG_BREITE := 3.0              # half width of the bench along the way (the felsband: 2.5)
 
 # the six sections: id, name, from, to (valley), time of day in the game (hours) - Kapitel6_Entwurf.md
@@ -339,28 +339,53 @@ static func _smin(a: float, b: float, k: float) -> float:
 
 
 static func _achse(p: Vector2) -> Array:
-	"""[s along the axis, signed distance (+ = east of the stream), node index, t, distance behind the start]"""
-	var best_d := INF
-	var res := [0.0, 0.0, 0, 0.0, 0.0]
-	for i in range(ACHSE.size() - 1):
+	"""[s along the axis, signed distance across it (+ = east of the stream), floor height, floor half width, east slope,
+	west factor, distance behind the start] - every value blended over the near segments (no jumps where the nearest
+	segment changes: far from the stream two segments are almost equally near)"""
+	var n := ACHSE.size() - 1
+	var ds := PackedFloat32Array()
+	ds.resize(n)
+	var tcs := PackedFloat32Array()
+	tcs.resize(n)
+	var dmin := INF
+	for i in range(n):
+		var a: Vector2 = ACHSE[i][0]
+		var ab: Vector2 = (ACHSE[i + 1][0] as Vector2) - a
+		var tc := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var dd := p.distance_to(a + ab * tc)
+		ds[i] = dd
+		tcs[i] = tc
+		dmin = minf(dmin, dd)
+	var res := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+	var wsum := 0.0
+	var band := 6.0 + dmin * 0.25
+	for i in range(n):
+		var w := exp(-(ds[i] - dmin) / band)
+		if w < 0.002:
+			continue
 		var a: Vector2 = ACHSE[i][0]
 		var b: Vector2 = ACHSE[i + 1][0]
-		var ab := b - a
-		var l2 := ab.length_squared()
-		var t := (p - a).dot(ab) / l2
-		var tc := clampf(t, 0.0, 1.0)
-		var q := a + ab * tc
-		var dd := p.distance_squared_to(q)
-		if dd < best_d:
-			best_d = dd
-			var dir := ab / sqrt(l2)
-			var side := (p - q).dot(Vector2(-dir.y, dir.x))      # downstream to the north: + = east
-			res = [_ax_len[i] + tc * sqrt(l2), side if absf(side) > 0.001 else 0.0, i, tc, 0.0]
-			if tc <= 0.0 or tc >= 1.0:                        # beyond a corner: the distance is radial, keep the side
-				res[1] = signf(side) * sqrt(dd) if absf(side) > 0.001 else sqrt(dd)
+		var l := a.distance_to(b)
+		var dir := (b - a) / l
+		var tc := tcs[i]
+		var q := a + (b - a) * tc
+		var side := (p - q).dot(Vector2(-dir.y, dir.x))
+		if tc <= 0.0 or tc >= 1.0:                            # beyond a corner: the distance, on the side it lies
+			side = signf(side) * ds[i] if absf(side) > 0.5 else side * ds[i] / 0.5
+		var n0: Array = ACHSE[i]
+		var n1: Array = ACHSE[i + 1]
+		wsum += w
+		res[0] += (_ax_len[i] + tc * l) * w
+		res[1] += side * w
+		res[2] += lerpf(float(n0[1]), float(n1[1]), tc) * w
+		res[3] += lerpf(float(n0[2]), float(n1[2]), tc) * w
+		res[4] += lerpf(float(n0[3]), float(n1[3]), tc) * w
+		res[5] += lerpf(float(n0[4]), float(n1[4]), tc) * w
+	for k in range(6):
+		res[k] /= wsum
 	var a0: Vector2 = ACHSE[0][0]                              # behind the start (the cirque): from the first segment only
 	var ab0: Vector2 = (ACHSE[1][0] as Vector2) - a0
-	res[4] = maxf(0.0, -(p - a0).dot(ab0.normalized()))
+	res[6] = maxf(0.0, -(p - a0).dot(ab0.normalized()))
 	return res
 
 
@@ -400,14 +425,10 @@ static func _entwurf(x: float, z: float) -> float:
 	"""the designed valley (without the edges)"""
 	var p := Vector2(x, z)
 	var a := _achse(p)
-	var i: int = a[2]
-	var t: float = a[3]
-	var n0: Array = ACHSE[i]
-	var n1: Array = ACHSE[i + 1]
-	var F := lerpf(float(n0[1]), float(n1[1]), t)
-	var fw := lerpf(float(n0[2]), float(n1[2]), t)
-	var ko := lerpf(float(n0[3]), float(n1[3]), t)
-	var kw := lerpf(float(n0[4]), float(n1[4]), t)
+	var F: float = a[2]
+	var fw: float = a[3]
+	var ko: float = a[4]
+	var kw: float = a[5]
 	var d: float = a[1]
 	var nz: float = _noise.get_noise_2d(x, z)
 	var h: float
@@ -426,7 +447,7 @@ static func _entwurf(x: float, z: float) -> float:
 		h += 1.2 * pow(absf(d) / maxf(fw, 1.0), 2.0) - 1.2
 	# the cirque at the end (south): steep walls, a notch to the south-west (the Riedspitz behind it)
 	var kd := p.distance_to(KESSEL)
-	var hinter: float = a[4]
+	var hinter: float = a[6]
 	var kessel := 679.0 + 0.6 * hinter + 470.0 * pow(smoothstep(25.0, 260.0, hinter), 1.3)
 	if hinter > 0.0:
 		h = maxf(h, kessel + nz * (3.0 + hinter * 0.06))

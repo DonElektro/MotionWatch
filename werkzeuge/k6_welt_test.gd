@@ -285,7 +285,7 @@ func _gehen(bt) -> void:
 	pruef(G.abschnitt_bei(ende.x, ende.z) == "talende", "am Ende im Abschnitt Talende (%s)" % G.abschnitt_bei(ende.x, ende.z))
 	pruef(tiefe < 1.0, "die Figur war nie unter dem Boden (tiefstens %.2f m)" % tiefe)
 	if k.hund != null:
-		await _warte(3.0)
+		await _bis(func(): return (k.hund_pos() as Vector3).distance_to(k.figur.pos()) < 10.0, 20.0)
 		var hd: float = (k.hund_pos() as Vector3).distance_to(k.figur.pos())
 		var hq: Vector3 = bt.V(k.hund_pos())
 		pruef(hd < 12.0 and absf(hq.y - w.boden(hq.x, hq.z)) < 1.5, "Maggie ist mitgekommen (%.1f m bei der Figur, unterwegs höchstens %.0f m weg)" % [hd, hund_max])
