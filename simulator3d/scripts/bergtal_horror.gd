@@ -36,6 +36,9 @@ extends Node
 ##   main.horror.mood_slot() -> {"id": "horror", "name": "Horror", "locked": bool, "has_password": bool, "kids": bool}
 ##   main.horror.open_from_mood(on_close: Callable)   # Passwort (oder beim ersten Mal festlegen) -> Warnung -> Startbild;
 ##                                                    # on_close.call(started: bool) wenn der Modus wieder zu ist
+## Spielweise wie im ersten Spiel (Besitzer 29.11.2026, horror_spiel.gd, Haken «spiel»): schlanker Bildschirm (einmal beim Start,
+##   beim Ende zurück), «🥾 Erkunden» zu Fuss mit Maggie (H = Person ⇄ Maggie wie «Frei erkunden»), Blinki mit gestaffelter
+##   Hilfe in den Rätseln, Abzeichen, Nacht wählen, Pause-Knopf; der Kinder-Modus beendet das Hospiz sofort.
 ## Lite: _lite() (Bergtal._lite() = Bib.lite() = Engine-Meta «lite»): keine Schatten der Lampen, weniger Geräusche gleichzeitig.
 ## Test / Fernsteuerung: /control {"action": "horror", "do": "info" | "set_password" | "unlock" | "start" | "skip" | "pause" |
 ##   "resume" | "choose" | "stop" | "clip", …} (Passwort nur über "pw", wird nie ausgegeben oder geloggt).
@@ -144,15 +147,18 @@ static func _lite() -> bool:
 	return Bergtal._lite()
 
 
+func _init() -> void:
+	spiel = preload("res://scripts/horror_spiel.gd").new()        # spiel (already here: tests call the cards before _ready)
+	spiel.h = self
+	add_child(spiel)
+
+
 func _ready() -> void:
 	_load()
+	spiel.laden()
 	raetsel = preload("res://scripts/horror_raetsel.gd").new()     # raetsel
 	raetsel.h = self
 	add_child(raetsel)
-	spiel = preload("res://scripts/horror_spiel.gd").new()        # spiel
-	spiel.h = self
-	spiel.main = main
-	add_child(spiel)
 	strength = clampf(float(_store.get("strength", 0.6)), 0.0, 1.0)
 	var rs = _store.get("restore", null)
 	if rs is Dictionary and not (rs as Dictionary).is_empty():      # the simulator was closed in the middle of a night
@@ -771,7 +777,7 @@ func _input(ev: InputEvent) -> void:
 	if not (ev is InputEventKey and ev.pressed and not ev.echo and (ev as InputEventKey).keycode == KEY_ESCAPE):
 		return
 	if running:
-		if main.explore != null and bool(main.explore.on):
+		if (main.explore != null and bool(main.explore.on)) or spiel.esc_gehoert_erkunden():
 			return                                              # spiel: walking - Esc ends it first (explore.gd), back at the camp
 		_set_pause(not paused)
 		get_viewport().set_input_as_handled()

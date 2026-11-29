@@ -44,13 +44,16 @@ const ABZEICHEN := {
 	"drei_naechte": "Alle drei Nächte überstanden"}
 
 var h                                 # bergtal_horror.gd
-var main
+var main:                             # = bergtal_horror.main (set after this node exists)
+	get:
+		return h.main if h != null else null
 var maggie_mit := true                # «Maggie kommt mit» (Startkarte), gemerkt in user://bergtal_horror.json «spiel_maggie»
 var schlank := false                  # der Bildschirm ist schlank (was ausgeblendet ist: _weg)
 var fenster_zeigen := false           # «☰ Fenster»: alles wieder da (bis nochmals gedrückt)
 var _weg := {}                        # instance id -> [WeakRef, sichtbar vorher]
 var _panel_vorher := true
 var _zu_fuss := false                 # «🥾 Erkunden» von hier aus gestartet
+var _fuss_t := -100.0                 # zuletzt zu Fuss gesehen (Esc beendet erst das Gehen, nicht gleich auch die Pause)
 var _ex_maggie_vorher = null
 var _ex_blinki_vorher = null
 # Hilfe
@@ -73,7 +76,8 @@ var _sag_bis := 0.0
 var _info_vorher := ""                # main.start_info: beim Gehen zu Fuss unten zeigen (das Bedienfeld ist weg)
 
 
-func _ready() -> void:
+func laden() -> void:
+	"""bergtal_horror._ready, after its _load()"""
 	maggie_mit = bool(h._store.get("spiel_maggie", true))
 
 
@@ -166,12 +170,14 @@ func ausblenden() -> void:
 	var uil = main.get("ui_layer")
 	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		var cl := n as CanvasLayer
-		if not cl.visible or _bleibt(cl):
+		if not cl.visible:
 			continue
 		if cl == uil:
 			for k in cl.get_children():                 # the layer of the panel: its parts, not «Erkunden» and the stick
 				if k is CanvasItem and (k as CanvasItem).visible and not _bleibt(k):
 					_weg_damit(k)
+			continue
+		if _bleibt(cl):
 			continue
 		var id := cl.get_instance_id()
 		if not _weg.has(id):
@@ -284,6 +290,11 @@ func _fuss_ende() -> void:
 		main.ex_blinki = bool(_ex_blinki_vorher)
 		_ex_blinki_vorher = null
 	_farben()
+
+
+func esc_gehoert_erkunden() -> bool:
+	"""bergtal_horror._input: Esc beim Gehen (oder im selben Augenblick beendet) = zurück zum Lager, keine Pause"""
+	return _geht() or _now() - _fuss_t < 0.3
 
 
 func maggie_gesteuert() -> bool:
@@ -470,6 +481,8 @@ func _process(_dt: float) -> void:
 		main.start_info = T.t("Kinder-Modus: «Das Hospiz» ist beendet.")
 		h.stop()
 		return
+	if _geht():
+		_fuss_t = _now()
 	if _zu_fuss and not _geht():
 		_fuss_ende()                                # Esc / «Zurück in den Mover» beim Erkunden
 	if maggie_gesteuert():
