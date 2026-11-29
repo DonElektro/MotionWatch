@@ -43374,11 +43374,11 @@
   "rm": "Levada dal sulegl",
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
  },
- "Sonnenaufgang 05:58. Ich habe ihn aufgezeichnet. Für alle Fälle.": {
-  "en": "Sunrise 05:58. I recorded it. Just in case.",
-  "fr": "Lever du soleil 05:58. Je l'ai enregistré. Au cas où.",
-  "it": "Alba alle 05:58. L'ho registrata. Non si sa mai.",
-  "rm": "Levada dal sulegl 05:58. Jau l'hai registrada. Per tut ils cas.",
+ "Sonnenaufgang. Ich habe ihn aufgezeichnet. Für alle Fälle.": {
+  "en": "Sunrise. I recorded it. Just in case.",
+  "fr": "Lever du soleil. Je l'ai enregistré. Au cas où.",
+  "it": "Alba. L'ho registrata. Non si sa mai.",
+  "rm": "Levada dal sulegl. Jau l'hai registrada. Per tut ils cas.",
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
  },
  "Sonnenbrille": {

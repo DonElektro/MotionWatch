@@ -384,6 +384,9 @@ func _p(sh: Dictionary, key_s := "s", key_q := "q", key_h := "h") -> Vector3:
 		return kit.par.welt_abs(float(sh.get(key_s, 0.0)), float(sh.get(key_q, 0.0)), kit.par.see_y() + float(sh["h_see"]))
 	if sh.has("tal"):
 		return kit.par.W(kit.par.G(float(sh["tal"][0]), float(sh["tal"][1]), float(sh.get(key_h, 0.0))))
+	if bool(sh.get("grat", false)) and kit.par.schlucht != null and kit.par.schlucht.has_method("grat_hoehe"):
+		var gs := float(sh.get(key_s, 0.0))                 # Kapitel 5: heights over the crest of the ridge (the flanks fall away)
+		return kit.par.welt_abs(gs, float(sh.get(key_q, 0.0)), kit.par.schlucht.grat_hoehe(gs) + float(sh.get(key_h, 0.0)))
 	return kit.par.welt(float(sh.get(key_s, 0.0)), float(sh.get(key_q, 0.0)), float(sh.get(key_h, 0.0)))
 
 
@@ -395,6 +398,8 @@ func _blick(sh: Dictionary) -> Vector3:
 	if bt_ is Array:
 		return kit.par.W(kit.par.G(float(bt_[0]), float(bt_[1]), float(bt_[2])))
 	var b = sh.get("blick", null)
+	if b is Array and bool(sh.get("grat", false)) and kit.par.schlucht != null and kit.par.schlucht.has_method("grat_hoehe"):
+		return kit.par.welt_abs(float(b[0]), float(b[1]), kit.par.schlucht.grat_hoehe(float(b[0])) + float(b[2]))
 	if b is Array:
 		return kit.par.welt(float(b[0]), float(b[1]), float(b[2]))
 	return ziel_figur()
@@ -688,6 +693,8 @@ func pruef_shot(sh: Dictionary, aspect := 16.0 / 9.0) -> Dictionary:
 	elif sh.get("ziel", null) is Array:
 		var z: Array = sh["ziel"]
 		ziel = kit.par.welt(float(z[0]), float(z[1]), float(z[2]))
+		if bool(sh.get("grat", false)) and kit.par.schlucht != null and kit.par.schlucht.has_method("grat_hoehe"):
+			ziel = kit.par.welt_abs(float(z[0]), float(z[1]), kit.par.schlucht.grat_hoehe(float(z[0])) + float(z[2]))
 	else:
 		ziel = _blick(sh)
 	var gr := float(sh.get("groesse", 1.7))
