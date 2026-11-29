@@ -198,12 +198,17 @@ function card(d) {
   if (d.weg === "rtmp") {
     // step 1: Wi-Fi (password only for the code, never saved)
     const s1 = E("div", "gp-step"); s1.appendChild(E("b", "n", "1")); s1.appendChild(E("b", "", t("Wi-Fi for the GoPro")));
+    const pre = E("p", "gp-warn", "ℹ " + t("Requirement: GoPro Labs firmware on the GoPro") + " – "); const la = E("a", "", "gopro.com/labs"); la.href = "https://gopro.com/labs";   // owner 29.11.2026
+    la.target = "_blank"; la.rel = "noopener noreferrer"; pre.appendChild(la); pre.id = "gp-labs-need"; s1.appendChild(pre);
+    s1.appendChild(E("p", "", t("Your Wi-Fi that MoveEye is in too (home network or MoveEye hotspot). If the GoPro does not connect: choose a 2.4 GHz network."))); s1.lastChild.id = "gp-ssid-hint";
     s1.appendChild(E("p", "", t("The GoPro remembers the Wi-Fi. The password is used only for this code - MoveEye does not save it.")));
     const net = E("select"); net.setAttribute("aria-label", t("Network"));
     S.netze.forEach(n => { const o = E("option", "", t(n.titel) + (n.ip ? " · " + n.ip : "")); o.value = n.id; net.appendChild(o); });
     const ssid = E("input"); ssid.type = "text"; ssid.maxLength = 32; ssid.placeholder = t("Wi-Fi name (SSID)"); ssid.autocomplete = "off";
     const pw = E("input"); pw.type = "password"; pw.maxLength = 63; pw.placeholder = t("Wi-Fi password"); pw.autocomplete = "new-password";
-    const fillSsid = () => { const n = S.netze.find(x => x.id === net.value); if (n && n.ssid && !ssid.value) ssid.value = n.ssid; };
+    const fillSsid = () => { const n = S.netze.find(x => x.id === net.value);   // the name of the network MoveEye is in (never a password)
+      if (n && n.ssid && (!ssid.value || ssid.dataset.auto === "1")) { ssid.value = n.ssid; ssid.dataset.auto = "1"; } };
+    ssid.oninput = () => { ssid.dataset.auto = ""; };
     net.onchange = fillSsid; fillSsid();
     const r1 = E("div", "gp-row"); r1.append(net); const r1b = E("div", "gp-row"); r1b.append(ssid, pw);
     const b1 = E("button", "sec", "▦ " + t("Show Wi-Fi code")); b1.type = "button";
@@ -296,6 +301,12 @@ _GP_PRIV = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "
 
 _HX_GP = {
     "Add GoPro": ("GoPro hinzufügen", "Ajouter une GoPro", "Aggiungi GoPro", "Agiuntar ina GoPro"),
+    "Your Wi-Fi that MoveEye is in too (home network or MoveEye hotspot). If the GoPro does not connect: choose a 2.4 GHz network.": ("Dein WLAN, in dem auch MoveEye ist (Heimnetz oder MoveEye-Hotspot). Falls die GoPro nicht verbindet: 2,4-GHz-Netz wählen.",
+        "Ton Wi-Fi, dans lequel se trouve aussi MoveEye (réseau de la maison ou point d'accès MoveEye). Si la GoPro ne se connecte pas : choisis un réseau 2,4 GHz.",
+        "Il tuo Wi-Fi, in cui c'è anche MoveEye (rete di casa o hotspot MoveEye). Se la GoPro non si collega: scegli una rete a 2,4 GHz.",
+        "Tes WLAN, en il qual è er MoveEye (rait da chasa u hotspot MoveEye). Sche la GoPro na sa collia betg: tscherner ina rait da 2,4 GHz."),
+    "Requirement: GoPro Labs firmware on the GoPro": ("Voraussetzung: GoPro-Labs-Firmware auf der GoPro", "Condition : firmware GoPro Labs sur la GoPro", "Requisito: firmware GoPro Labs sulla GoPro",
+        "Premissa: firmware GoPro Labs sin la GoPro"),
     "Once before: prepare the GoPro": ("Einmal vorher: GoPro vorbereiten", "Une fois avant : préparer la GoPro", "Una volta prima: preparare la GoPro",
                                        "Ina giada avant: preparar la GoPro"),
     "Pair the GoPro once with the GoPro app (Quik) - without that the GoPro does not send a live stream.":
@@ -698,6 +709,31 @@ def _gp_hinweis(dev):
 
 
 # ---- QR codes (GoPro Labs) -------------------------------------------------------------------------------------------------
+_GP_SSID = {"t": 0.0, "v": ""}
+
+
+def gopro_lan_ssid():
+    """the NAME of the Wi-Fi MoveEye is in (Wi-Fi monitor 110, else iwgetid / nmcli; never a password), cached 30 s - '' if unknown"""
+    now = time.time()
+    if now - _GP_SSID["t"] < 30.0:
+        return _GP_SSID["v"]
+    v = str(((STATE.get("wifi") or {}).get("ssid") if (STATE.get("wifi") or {}).get("connected") else "") or "")
+    for cmd in (["iwgetid", "-r"], ["nmcli", "-t", "-f", "active,ssid", "dev", "wifi"]):
+        if v or not shutil.which(cmd[0]):
+            continue
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=4).stdout
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if cmd[0] == "iwgetid":
+            v = out.strip()
+        else:
+            v = next((ln.split(":", 1)[1] for ln in out.splitlines() if ln.startswith("yes:")), "")
+    v = re.sub(r"[\x00-\x1f\x7f]", "", v).strip()[:32]
+    _GP_SSID.update(t=now, v=v)
+    return v
+
+
 def gopro_netze():
     """where the GoPro can be: the home network (or phone hotspot) and the own Wi-Fi of the device - with the address of MoveEye"""
     out = []
@@ -706,7 +742,7 @@ def gopro_netze():
     except Exception:
         ip = ""
     if ip and not ip.startswith("127.") and ip != "10.42.0.1":
-        out.append({"id": "lan", "titel": "Home network", "ip": ip, "ssid": ""})
+        out.append({"id": "lan", "titel": "Home network", "ip": ip, "ssid": gopro_lan_ssid()})   # owner 29.11.2026: prefilled
     if CFG.get("hotspot_on"):
         out.append({"id": "hotspot", "titel": "Wi-Fi of the device", "ip": "10.42.0.1", "ssid": str(CFG.get("hotspot_ssid") or "")})
     if not out:
@@ -1247,6 +1283,8 @@ def gopro_tk_dialog(app):
             sl = tk.Label(f, text="", bg=C["panel"], fg=C["mut"], wraplength=420, justify="left"); sl.pack(anchor="w", padx=8)
             if d["weg"] == "rtmp":
                 tk.Label(f, text="1 · " + tr("Wi-Fi for the GoPro"), bg=C["panel"], fg=C["txt"]).pack(anchor="w", padx=8, pady=(6, 0))
+                tk.Label(f, text="ℹ " + tr("Requirement: GoPro Labs firmware on the GoPro") + " – gopro.com/labs\n" + tr("Your Wi-Fi that MoveEye is in too (home network or MoveEye hotspot). If the GoPro does not connect: choose a 2.4 GHz network."), bg=C["panel"], fg=C["mut"],
+                         wraplength=420, justify="left").pack(anchor="w", padx=8)
                 v_s = tk.StringVar(f, next((n["ssid"] for n in st["netze"] if n.get("ssid")), ""))
                 v_p = tk.StringVar(f, "")
                 tk.Entry(f, textvariable=v_s, **ent_kw).pack(fill="x", padx=8, pady=(2, 2))

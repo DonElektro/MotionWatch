@@ -777,7 +777,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 4.28.0")
+        self.root.title("MoveEye 4.29.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1164,7 +1164,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 4.28.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 4.29.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -2212,12 +2212,15 @@ class App:
             ttk.Label(sbody, text=tr(protect_status().get("device", "")), foreground="#8a96a6", wraplength=380).pack(anchor="w", pady=(4, 0))
             ttk.Label(sbody, text=tr("Mode") + " (" + tr("one switch for the whole device") + ")").pack(anchor="w", pady=(8, 2))
             mg = ttk.Frame(sbody); mg.pack(fill="x")
-            for i_, (mid, mic, mname) in enumerate([(x_["id"], x_["icon"], x_["name"]) for x_ in mode_state()["list"]] + [("", "⚙", "Own settings")]):
+            for i_, (mid, mic, mname) in enumerate([(x_["id"], x_["icon"], x_["name"]) for x_ in mode_state()["list"] if not x_.get("after")] + [("", "⚙", "Own settings")]
+                                                   + [(x_["id"], x_["icon"], x_["name"]) for x_ in mode_state()["list"] if x_.get("after")]):   # 639zzzzzzw
                 def _pick(m_=mid):
                     ok_, err_ = mode_set(m_, "window")
                     self._status("Mode", ("✓ " if ok_ else "⚠ ") + (tr(err_) if err_ else tr(dict((x[0], x[2]) for x in MODES).get(m_, "Own settings"))))
                 ttk.Button(mg, text=mic + " " + tr(mname), command=_pick).grid(row=i_ // 2, column=i_ % 2, sticky="ew", padx=(0, 4), pady=2)
             mg.columnconfigure(0, weight=1); mg.columnconfigure(1, weight=1)
+            if "wandern_tk_dialog" in globals():                                    # 639zzzzzzw: start / end a tour, marks
+                ttk.Button(sbody, text="🥾 " + tr("Tour …"), command=lambda: wandern_tk_dialog(self)).pack(fill="x", pady=(8, 0))
             ttk.Button(sbody, text="☾ " + tr("Guard tonight"), command=self._night).pack(fill="x", pady=(8, 0))
             ttk.Button(sbody, text="📍 " + tr("Set up the place"), command=self._place).pack(fill="x", pady=(6, 0))     # 2.98.30 (317, 582)
             ttk.Button(sbody, text="🚶 " + tr("Walk test"), command=self._walktest).pack(fill="x", pady=(6, 0))     # 2.98.13 (415, 575)

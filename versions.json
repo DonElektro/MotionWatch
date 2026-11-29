@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-11-29 18:14",
+ "generated": "2026-11-29 21:49",
  "versions": [
+  {
+   "version": "4.29.0",
+   "file": "webcam_bewegung_4_29_0.py",
+   "url": "",
+   "sha256": "8e8ea71e063da00e17516f5bb3663a37b050d9168e92252e604e0256bdfe5240",
+   "date": "2026-11-29 21:48",
+   "notes": "🥾 Neuer Modus «Wandern / Tour» (neben «Eigene Einstellungen»): ruhig wie «Transport / Ruhe» – kein Alarm, keine Abschreckung. Beim Start der Tour die Kameras wählen (GoPro, Kopfkamera, Weitwinkel, Wärmebild); MoveEye nimmt einen Zeitraffer der ganzen Tour und Clips bei Ereignissen auf, die GoPro filmt auf ihrer eigenen Karte und MoveEye holt nur die Highlight-Abschnitte; dazu eine Standort- und Höhenspur.",
+   "size": 3707246,
+   "sig": "be60609340cfe7a4a5772f1a3a7fa9c7810bb32c99ee1de85dd6e6be7cf4db840526142d3fcd45c78ec31c53a316b14ae983a908fa7b2cee87f38eb6d94cc50d",
+   "data": {
+    "file": "moveeye_daten_4_29_0.zip",
+    "url": "",
+    "sha256": "6b72a983b29ab24478fcc6741a409de4810efaa26f527c9a9ac4d226e89ed9c9",
+    "size": 18986457,
+    "sig": "1db5c7a50c1af9537c11f319a293cb73cd6909f7a0f42b125ea0406cd55de6db4f405f13d799be772291c371d475778e691678dd2eb39434ac6fbc313f22a40e"
+   }
+  },
   {
    "version": "4.28.0",
    "file": "webcam_bewegung_4_28_0.py",
    "url": "",
    "sha256": "88031af08bd410f8fabaf170299ac957e710ba8d6a538e3e8ff97f9042ee8f8c",
-   "date": "2026-11-29 09:34",
+   "date": "2026-11-29 19:52",
    "notes": "«💧 Trinkwasser» und «🏕 Draussen» auf der Karte – zwei Offline-Pakete aus OpenStreetMap für die Schweiz und Liechtenstein: Trinkwasser (Trinkwasser / kein Trinkwasser / unklar) und Draussen (Übernachten, Rast, Versorgung, Sicherheit, Unterwegs), Gruppen schaltbar, Antippen zeigt Name, Saisonal, Zugang, Höhe und Bemerkung, «Nächstes Trinkwasser» und «Nächste Übernachtung» mit Distanz, Richtung und Linie; Angaben ohne Gewähr – im Zweifel abkochen.",
    "size": 3699672,
    "sig": "5aa77891f5fb7b6b08db0b323e54a9a72d13823380025dfbbe77fb51928a867c92cb7bb6e009445f45a7adf6b30e0baece0fe8a07ebb1e9c99b558c3d61a3501",
@@ -136,23 +153,6 @@
     "sha256": "c18db018c730fca3f6c757c8693e53e81b5e8a221ac9021cb859ec3526a28a1d",
     "size": 17810608,
     "sig": "a739e6fcc56d3373162b054e2c2a2d596a38c1f8ee4999245ba3e2206147aeb46eb438d2bf4db14e25918e65c038dd1d466051c5fabf095f8d099f6024945404"
-   }
-  },
-  {
-   "version": "4.20.1",
-   "file": "webcam_bewegung_4_20_1.py",
-   "url": "",
-   "sha256": "5b199294deae1c0b7eaac8c574269df95a16fd4db974a612436bfb6b63653b4a",
-   "date": "2026-11-28 00:41",
-   "notes": "«systemctl stop» endet sauber mit Exit-Code 0 – auch während MoveEye noch lädt (systemd zeigte sonst «failed»); Selbsttest der Servo-Bewegung: der letzte Schritt bremst nie stärker als erlaubt, Zufallsschritte mit festem Startwert. CI: Integration prüft nach Regeln statt immer alles (vollständig mit «[voll]» oder bei CI-Änderungen), main bei jedem Push und jede Nacht alles; Gruppe «kern» geteilt (rund 20 statt 31 Minuten); wackelnde Tests behoben; der HP installiert ffmpeg, Node.js und Chromium-Bibliotheken selbst.",
-   "size": 4037045,
-   "sig": "62b2f62995c439e23bed8a4c8ea2a09a8cf1835f620e33c7a6fd42519b24d06ec88f9e8501260ac356c71074702340aeb30352f046c589c01a359d118e6f7105",
-   "data": {
-    "file": "moveeye_daten_4_20_1.zip",
-    "url": "",
-    "sha256": "fba97d7f353423d6b0444d646c11584d2696b181b57464992b8bc53cb0b498f8",
-    "size": 17704001,
-    "sig": "1d6dc0ea8b552e07d20c48ba46e17528652b05ddd29b5d5bcaebcfffc6a9f4176858a2f60df5a63f49dd9a403fb724734e3ec6ce3f1599aaa369b3b62640ef03"
    }
   },
   {
