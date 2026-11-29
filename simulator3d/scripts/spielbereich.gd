@@ -650,7 +650,7 @@ func control(d: Dictionary) -> Dictionary:
 				"unlock":
 					regal.unlock(str(d.get("id", "")))
 					return {"ok": true}
-				"kapitel", "kapitel1", "kapitel2", "kapitel3", "kapitel4", "ganz":   # the chapter chooser of the card (22.11.2026)
+				"kapitel", "kapitel1", "kapitel2", "kapitel3", "kapitel4", "kapitel5", "ganz":   # the chapter chooser of the card (22.11.2026)
 					var w := str(d.get("what", ""))
 					var n := 1 if w == "ganz" else (int(w.substr(7)) if w.length() > 7 else int(d.get("n", 1)))
 					regal._close_play()

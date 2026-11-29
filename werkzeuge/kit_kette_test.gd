@@ -3,7 +3,7 @@ extends SceneTree
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/kit_kette_test.gd" -- --no-update --no-tour
 ## * die Adresse der Startseiten-Kachel: ?grossvater=1 (Kapitelwähler), ?grossvater=1&kapitel=N (gleich Kapitel N)
 ## * ohne gespeicherten Helden zuerst die Heldenwahl, dann der Wähler: «Ganzes Spiel ab Kapitel 1» + nur die fertigen Kapitel
-## * die Kette: Ende Kapitel 1 → (5 s) Kapitel 2 → («Weiter») Kapitel 3 → (5 s) Kapitel 4 → «Fortsetzung folgt»; Held,
+## * die Kette: Ende Kapitel 1 → (5 s) Kapitel 2 → («Weiter») Kapitel 3 → (5 s) Kapitel 4 → («Weiter») Kapitel 5 → «Fortsetzung folgt»; Held,
 ##   Name und Rucksack bleiben; «Zurück zum Menü»; der Steuerbefehl {"action":"kit","do":"grossvater","kapitel":N}
 ## Ende: «Kette-Test OK» oder «SCRIPT ERROR: Kette-Test: …».
 
@@ -81,7 +81,7 @@ func _lauf() -> void:
 	pruef(int(KA.autostart_ziel(WEB.grossvater_args({"grossvater": "1", "kapitel": "9"}))["kapitel"]) == 0, "?kapitel=9 (noch nicht da): der Wähler")
 	pruef(int(KA.autostart_ziel(PackedStringArray(["--grossvater-kapitel=3"]))["kapitel"]) == 3, "Startoption --grossvater-kapitel=3")
 	pruef(int(KA.autostart_ziel(WEB.grossvater_args({"grossvater": "k2"}))["kapitel"]) == 2, "die alte Adresse ?grossvater=k2: Kapitel 2")
-	pruef(KA.kapitel_liste() == [1, 2, 3, 4] and KA.naechstes_kapitel(1) == 2 and KA.naechstes_kapitel(4) == -1, "fertige Kapitel 1–4, nach 4 «Fortsetzung folgt»")
+	pruef(KA.kapitel_liste() == [1, 2, 3, 4, 5] and KA.naechstes_kapitel(1) == 2 and KA.naechstes_kapitel(4) == 5 and KA.naechstes_kapitel(5) == -1, "fertige Kapitel 1–5, nach 5 «Fortsetzung folgt»")
 
 	m = load("res://main.tscn").instantiate()
 	root.add_child(m)
@@ -100,7 +100,7 @@ func _lauf() -> void:
 	ok = await _bis(func(): return k.waehler_offen(), 3.0)
 	pruef(ok and str(KA.held().get("name", "")) == "Nina", "dann der Kapitelwähler, der Held ist gespeichert (%s)" % str(KA.held()))
 	var kn: Array = c({"do": "waehler"}).get("knoepfe", [])
-	pruef(kn == ["ganz", "kapitel1", "kapitel2", "kapitel3", "kapitel4", "held", "zu"], "Wähler: «Ganzes Spiel» + Kapitel 1–4, kein unfertiges (%s)" % str(kn))
+	pruef(kn == ["ganz", "kapitel1", "kapitel2", "kapitel3", "kapitel4", "kapitel5", "held", "zu"], "Wähler: «Ganzes Spiel» + Kapitel 1–5, kein unfertiges (%s)" % str(kn))
 	c({"do": "waehler", "wahl": "zu"})
 	await _warte(0.3)
 	pruef(not k.waehler_offen() and not k.running, "«Schliessen»")
@@ -113,8 +113,8 @@ func _lauf() -> void:
 		if kw != null:
 			for b in kw.get_children():
 				namen.append(str(b.name))
-		pruef(kw != null and namen == ["kapitel1", "kapitel2", "kapitel3", "kapitel4"] and m.find_child("kapitelwahl_ganz", true, false) != null,
-				"Geschichten-Karte: «Ganzes Spiel ab Kapitel 1» + Kapitel 1–4 (%s)" % str(namen))
+		pruef(kw != null and namen == ["kapitel1", "kapitel2", "kapitel3", "kapitel4", "kapitel5"] and m.find_child("kapitelwahl_ganz", true, false) != null,
+				"Geschichten-Karte: «Ganzes Spiel ab Kapitel 1» + Kapitel 1–5 (%s)" % str(namen))
 		if m.mehr != null and m.mehr.has_method("close_menu"):
 			m.mehr.close_menu()
 
@@ -150,12 +150,15 @@ func _lauf() -> void:
 	ok = await _bis(func(): return _laeuft(4), KA.KETTE_SEK + 40.0)
 	pruef(ok and k.name_ == "Mia" and k.rolle == "tochter", "Kapitel 3 → Kapitel 4")
 	await _zum_ende()
+	ok = await _bis(func(): return _laeuft(5), KA.KETTE_SEK + 40.0)
+	pruef(ok and k.name_ == "Mia" and k.rolle == "tochter", "Kapitel 4 → Kapitel 5")
+	await _zum_ende()
 	await _warte(KA.KETTE_SEK + 1.0)
 	var texte: Array = []
 	if k.hud._ende != null:
 		for l in k.hud._ende.find_children("*", "Label", true, false):
 			texte.append((l as Label).text)
-	pruef(k.kapitel == 4 and k.phase == "ende" and _knopf("weiter") == null and _knopf("beenden") != null and str(texte[0]).contains("Fortsetzung folgt"),
+	pruef(k.kapitel == 5 and k.phase == "ende" and _knopf("weiter") == null and _knopf("beenden") != null and str(texte[0]).contains("Fortsetzung folgt"),
 			"nach dem letzten Kapitel: «%s», keine Kette" % str(texte[0] if texte.size() > 0 else ""))
 	pruef(SS.setting("k_rucksack", []) == ["seil", "lampe", "karte"], "der Rucksack (k_rucksack) bleibt über die Kapitel")
 

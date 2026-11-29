@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9000 (Stellen: 12536)
-Übersetzt: en 9000, fr 9000, it 9000, rm 9000
-Unsicher markiert: 533
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 561 Stellen
-Nicht mehr im Code (noch in texte.json): 433
+Texte gesamt: 9144 (Stellen: 12710)
+Übersetzt: en 9144, fr 9144, it 9144, rm 9144
+Unsicher markiert: 677
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 563 Stellen
+Nicht mehr im Code (noch in texte.json): 434
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33617, schlüssel 26151, keine Wörter 16712, index 12128, technisch 4278, doc 3044, einheit 383, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 34181, schlüssel 26912, keine Wörter 17370, index 12208, technisch 4367, doc 3069, einheit 385, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 49, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -20,6 +20,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal.gd               190     5
   roboter_labor.gd         182     1
   bergtal_horror.gd        160     3
+  kit_k5_daten.gd          148     0
   abenteuer_raetsel.gd     145     2
   maggie_story.gd          114     2
   zwei_bausteine.gd        113     2
@@ -141,6 +142,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool.gd                21     0
   roboter_feedback.gd       21     0
   kit_k3.gd                 21     0
+  kit_k5.gd                 20     2
   phone.gd                  20     4
   klang.gd                  20     0
   patrol.gd                 20     0
@@ -714,6 +716,150 @@ Unsicher:
   'Die Nacht kommt. Über dem Biwak die Sterne.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Die Karte endet oben am Grat. Beim Sonnenaufgang.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Dann gehen wir in der Nacht. Mit Stirnlampen. Zusammen.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Böe hat dich erwischt! Zieh dich hoch (Springen tippen)!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ducken (C) oder festhalten (Aktion)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Böe!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Tippen! Immer wieder Springen / Greifen – nicht loslassen!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eins …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zwei …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Drei …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Jetzt!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zu spät – nochmal. Aktion, und dann genau beim «Jetzt!».': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Gipfelbox · {jahr}': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Für G.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  '«Sturm. Allein. Ich warte auf Toni.» – G., {jahr}': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Gipfelbuch Tschingelspitz': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Blechdose zwischen den Kristallen': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Grat beim Sonnenaufgang': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das Versprechen': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ende von Kapitel 5 – Fortsetzung folgt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Sturmfest': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Über den Grat im Wind, ohne dass dich eine Böe vom Fels gerissen hat.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Kristallkluft zusammen mit Lia geöffnet – wie es versprochen war.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zeichen am Steinmann': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zwei Linien und ein Kreuz, nur im Infrarot zu sehen – wie in der Schlucht.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Drittes Kartenstück': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das letzte Stück der Karte. Die Linie endet an der Gipfelbox.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Brief an Toni': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ein Brief des {bezug}s an Toni, {jahr} in die Gipfelbox gelegt. Darunter: Tonis Antwort.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Toni,': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'ich habe dich nicht zurückgelassen. Ich bin hinunter, um Hilfe zu holen – und als wir kamen, warst du fort.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Kluft habe ich verschlossen. Ich öffne sie nur mit dir. Das habe ich versprochen, und ich halte es.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wenn du das liest: Komm hinauf. Ich warte beim Steinmann. – G.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'ich habe deinen Brief gefunden, viele Jahre zu spät. Ich war zu stolz, und dann zu alt für den Grat.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Allein mache ich sie nicht auf. Das war unser Versprechen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Vielleicht schaffen es unsere Kinder. – Toni': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Für Toni und mich – und für die, die nach uns kommen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Nehmt nichts mit ausser dem Blick.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Geschichte für MoveEye Sim': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Mit {name}, Lia Arnold, Maggie und Blinki': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Und mit dem {bezug} – und Toni': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Musik: freie Stücke (Mehr › Über den Simulator › Musik und Stimmen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Stimmen: Piper (Thorsten, Kerstin)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Danke fürs Spielen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Nachtaufstieg': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Drei Uhr in der Nacht. Der Südgrat zum Tschingelspitz.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Hier sind sie hinauf, dein {bezug} und Toni. Im Sturm.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wetter: klar. Noch. Wind: zunehmend. Mein Vertrauen in «noch»: gering.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Steig über den Grat hinauf – die Stirnlampe zeigt den Weg': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Felsstufe. Da muss ich hoch.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Vor der Stufe: Aktion = hochklettern.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Grat im Wind': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Spürst du den Wind? Wenn eine Böe kommt: runter in die Hocke – oder halt dich am Fels fest.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ducken: C oder ✚ ↓. Festhalten: Aktion. Fliegen: nicht empfohlen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Geh über den Grat – bei jeder Böe ducken (C) oder festhalten (Aktion)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Kommt die Warnung, duck dich (C) oder halt dich fest (Aktion), bis die Böe vorbei ist.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Scharte. Nur ein paar Felszähne ragen heraus.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Spring über die Felszähne (Springen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Im Rhythmus: Springen, landen, gleich wieder springen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Weiter über den Grat – der Wind wird stärker': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Messerschneide. Einer nach dem anderen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Balanciere über die Messerschneide (Aktion)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Am Anfang der Schneide: Aktion. Dann vorwärts und mit links / rechts das Gleichgewicht halten.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Weiter zum Steinmann': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Halt dich fest! (Springen/Greifen immer wieder tippen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Lia packt zu': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ich hab dich! Ich lass nicht los!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Du … hast mich gehalten.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Diesmal lässt niemand jemanden zurück.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Puls: hoch. Seilschaft: bestätigt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Schutz beim Steinmann': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Da vorne – der Steinmann! Dahinter ist Schutz!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Duck dich zum Steinmann – dort ist Schutz vor dem Sturm': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Hinter dem Steinmann. Der Sturm tobt über den Grat.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Gewitterzelle zieht nach Osten ab. Noch zwanzig Minuten. Dann: Sterne.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Hier hat er gewartet, oder? Nach dem Sturm. Auf Toni.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  '{jahr}. Am Morgen nach dem Sturm.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Toni ist fort. Aber das Versprechen bleibt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das letzte Stück der Karte lege ich hierher. Wer es findet, findet auch den Weg.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das dritte Kartenstück': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zwei Linien und ein Kreuz. Sein Zeichen sieht man nur im Infrarot.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Schalte das IR-Licht von MoveEye ein (Aktion beim Steinmann)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Untersuche das Zeichen am Fuss des Steinmanns': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Da – hinter dem Stein ist ein Spalt. Zu eng für meine Hand.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Lass Maggie suchen (Aktion beim Zeichen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Maggie hat die bessere Nase – und die kleineren Pfoten.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das dritte Stück! Jetzt ist die Karte ganz.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Linie endet nicht am Gipfel … sie führt zur Gipfelbox.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ziel gespeichert. Gipfel: 55 Höhenmeter. Licht: in einer Stunde.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Gipfelbox': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Steig hinauf zum Gipfel': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zwei Felsstufen noch – Aktion an der Kante.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Der Tschingelspitz. Zweitausendzweihundertzweiundfünfzig Meter. Noch ist es dunkel.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Gipfelbox. Mach du sie auf.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Öffne die Gipfelbox beim Kreuz': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Toni, ich habe dich nicht zurückgelassen. Ich bin hinunter, um Hilfe zu holen – und als wir kamen, warst du fort.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Kluft habe ich verschlossen. Ich öffne sie nur mit dir. Das habe ich versprochen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wenn du das liest: Komm hinauf. Ich warte beim Steinmann.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Da ist noch ein Umschlag. «Für G.» – andere Schrift.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das ist Tonis Schrift. Er war hier. Viele Jahre später.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  '«Allein mache ich sie nicht auf. Das war unser Versprechen. Vielleicht schaffen es unsere Kinder.»': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Er hat es nie jemandem erzählt. Nicht einmal mir.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ich sage jetzt nichts. Das ist mein Beitrag.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Warten aufs Licht': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Im Osten wird der Himmel blau. Noch eine halbe Stunde.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Setz dich zu Lia und warte aufs Licht (X oder ✚ ←: sitzen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Neben Lia, mit Blick nach Osten. Sitzen: X (Controller ✚ ←).': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Toni hat immer gesagt, auf einem Gipfel redet man nicht. Man wartet.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Mein {bezug} hat genau das Gleiche gesagt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Vielleicht haben sie es voneinander.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  '(Maggie legt den Kopf auf deine Knie.)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Sonnenaufgang': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Und dann kommt das Licht.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Siehst du? Genau dafür sind sie hier hinauf.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Sonnenaufgang. Ich habe ihn aufgezeichnet. Für alle Fälle.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Schreibt euren Eintrag ins Gipfelbuch (Aktion bei der Gipfelbox)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Unter seinen Eintrag schreiben wir unseren.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'G plus T. Und darunter: L plus {name}.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Mach ein Gipfelfoto mit MoveEye (Foto-Knopf oder P)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Maggie, komm her. Das hier hat Toni als junger Bergführer bekommen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Für die tapferste Bergführerin vom ganzen Grat.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wuff! (Sehr stolz.)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Und jetzt: die Kluft. Zusammen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Kristallkluft': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Geht hinunter in die Westflanke – dorthin zeigt die Karte': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Felsrippe – und ein Spalt, zugemauert. Mit Steinen, ganz genau gesetzt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das hat er gemacht. Damit es keiner allein öffnet.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Unten in der Mauer ist ein Loch. Zu klein für euch. Genau richtig für einen Terrier.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Steuere Maggie durch das Loch in der Mauer': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Unten in der Mauer, in der Mitte – das kleine Loch!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Drinnen bellt Maggie. Es hallt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Echo: acht Meter mal fünf. Ein Hohlraum. Und Maggie bringt … einen Kristall.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Dann machen wir sie jetzt auf. Zusammen. Auf drei.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Öffnet die Mauer zusammen: Aktion, wenn Lia «Jetzt!» ruft': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Vor der Mauer: Aktion – und dann genau beim «Jetzt!» noch einmal.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Steine fallen. Und das erste Licht des Tages fällt in die Kluft.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Oh …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Der Schatz': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Geh in die Kristallkluft': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Kristalle. Hunderte. Klar wie Eis, und im Morgenlicht golden.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Für Toni und mich – und für die, die nach uns kommen. Nehmt nichts mit ausser dem Blick.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das ist der Schatz. Nicht die Kristalle. Dass sie es beide gehalten haben.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das Versprechen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Maggie schnüffelt an der hinteren Wand. Ihr Fell bewegt sich.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Luftzug aus der Wand. Drei Grad kälter. Dahinter ist kein Berg.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ein Gang. Ganz hinten … ist Licht.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ich bleibe hier. Mit dem Schatz. Und diesmal warte ich wirklich.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   '<%d Bytes %s>': technisch (Log)
   'request %d': technisch (Log)
   'KI-Trainingsdaten': GitHub-Release-Titel – nicht umhüllen
@@ -800,6 +946,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_figuren.gd:808  'nein'
   ferienpark_leben.gd:925  'fertig'
   ferienpark_leben.gd:992  'fertig'
+  kit_k5.gd:615  'fertig'
+  kit_k5.gd:666  'fertig'
   maggie_story.gd:410  'fertig'
   maggie_story.gd:1277  'Mit'
   maggie_vorfuehrung.gd:594  'fertig'
@@ -1235,8 +1383,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2447  'kein Knopf '
-  kit_abenteuer.gd:2482  'keine Szene '
+  kit_abenteuer.gd:2456  'kein Knopf '
+  kit_abenteuer.gd:2491  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'
