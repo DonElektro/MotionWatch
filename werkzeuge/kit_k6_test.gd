@@ -108,6 +108,27 @@ func geh(punkte: Array, r := 0.5, rennen := true) -> bool:
 	return true
 
 
+func geh_weg(x: float, z: float, r := 0.6) -> bool:
+	"""like a player who keeps to the way: along kit_k6_gelaende.weg_genau to the point nearest the goal, then straight there"""
+	var W: PackedVector2Array = G.weg_genau()
+	var me: Vector2 = k.par.tal_von(k.figur.pos())
+	var i0 := 0
+	var i1 := 0
+	for i in range(W.size()):
+		if W[i].distance_to(me) < W[i0].distance_to(me):
+			i0 = i
+		if W[i].distance_to(Vector2(x, z)) < W[i1].distance_to(Vector2(x, z)):
+			i1 = i
+	var pts: Array = []
+	var st := 1 if i1 >= i0 else -1
+	var i := i0
+	while i != i1 + st:
+		pts.append([W[i].x, W[i].y])
+		i += st
+	pts.append([x, z])
+	return await geh(pts, r)
+
+
 func gs(sv: float, qv: float) -> Array:
 	var v: Vector2 = G.schlucht_tal(sv, qv)
 	return [v.x, v.y]
@@ -169,7 +190,7 @@ var gesetzt: Array = []
 
 func zur_arve(id: String) -> void:
 	var sp: Vector2 = arve_stand(id)
-	if not await geh([[sp.x, sp.y]], 0.6):
+	if not await geh_weg(sp.x, sp.y):
 		gesetzt.append(id)                                     # (not reached on foot: noted, the puzzle is tested from there)
 		c({"do": "setzen", "tal": [sp.x, sp.y]})
 		await _warte(0.5)
@@ -509,7 +530,7 @@ func _teil5(als_start := false) -> void:
 		await _warte(1.0)
 		k.funde["seite4"] = true
 	# ---- 5 the meadow --------------------------------------------------------------------------------------------------------
-	ok = await geh([[-1262.0, 660.0], [-1276.0, 683.0], [-1302.0, 690.0]], 0.8)
+	ok = await geh_weg(-1302.0, 690.0, 0.8)
 	pruef(ok, "zum Platz der Skizze")
 	await aktion()
 	pruef(k.k3.skizze_an, "die Skizze über der Landschaft")
@@ -523,10 +544,11 @@ func _teil5(als_start := false) -> void:
 			break
 	raetsel += 1
 	pruef(gut, "Rätsel 5: die Skizze passt (Blick nach 205°)")
-	ok = await geh([[-1314.0, 708.0]], 0.8)
+	ok = await geh_weg(-1314.0, 708.0, 0.8)
 	await filme_weg()
 	pruef(ok and szene() == "s18_rastplatz", "der Rastplatz")
-	await aktion_bei(-1318.0, 705.6)
+	await geh([[-1318.0, 705.6]], 0.35, false)
+	await aktion()
 	ok = await _bis(func(): return k.funde.has("seite5"), 4.0)
 	pruef(ok, "die letzte Tagebuchseite")
 	await filme_weg()
