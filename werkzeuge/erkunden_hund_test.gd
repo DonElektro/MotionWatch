@@ -175,6 +175,12 @@ func _belegung(ex, p, H) -> void:
 	ok("Standard wiederherstellen: H, keine Doppelbelegung", int(i2["tasten"]["wechsel"]) == KEY_H and (i2["doppelt"] as Array).is_empty())
 	TB.control({"loeschen": true})
 	ok("Profil löschen: zurück auf Standard", str(TB.info()["profil"]) == "Standard")
+	ok("Standard: linker Stick dreht den Kopf von MoveEye (keine Kamera darauf)", not TB.kamera_auf_stick(0))
+	TB.kamera_links()
+	ok("Vorlage «Kamera links»: eigenes Profil, linker Stick = Kamera (%s)" % TB.steu.aktiv, TB.steu.aktiv != "Standard" and TB.kamera_auf_stick(0)
+			and str(TB.prof()["pad"]["kam_hoch"]["t"]) == "achse")
+	var o0: float = ex.orbit
+	TB.steu.loeschen()
 	if H.steuert:
 		_hund({"steuern": false})
 	await wait(0.3)
@@ -238,7 +244,9 @@ func _beissziele(ex, p, H) -> void:
 	var pp2: Vector3 = p.figur.pos()
 	var hp: Vector3 = pp2 + Vector3(hinten.x, 0, hinten.z).normalized() * 0.5
 	g.setzen(hp, atan2(-(pp2.x - hp.x), -(pp2.z - hp.z)))
-	await wait(0.4)
+	await wait(0.1)
+	var z_r: Dictionary = H.greifbar()
+	print("    Riemen-Ziel: ", z_r.get("was", ""), " hinten ", (pa.global_transform.basis.inverse() * (g.pos - p.figur.pos())).z)
 	_hund({"beissen": true})
 	await wait(1.0)
 	var lehnt := 0.0
