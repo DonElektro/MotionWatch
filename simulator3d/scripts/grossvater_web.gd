@@ -59,6 +59,9 @@ func _process(dt: float) -> void:
 		return                                              # (bis der Autostart von kit_abenteuer.gd das Spiel geöffnet hat)
 	if _decke != null:
 		_decke.visible = not (k.running and str(k.phase) in ["spiel", "film", "pause", "ende"])
+		var l := _decke.get_node_or_null("titel") as Label
+		if l != null and _decke.visible:
+			l.text = T.t("Die Karte des Grossvaters")          # (the language comes after _ready: web.gd, ?sprache / the browser)
 	var z := ""                                             # the line in the console (tests: werkzeuge/grossvater_web_browser_test.py)
 	if k.running and str(k.phase) in ["spiel", "film"]:
 		z = "Grossvater: Kapitel %d läuft (eigene Web-Seite)" % int(k.kapitel)
