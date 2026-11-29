@@ -49073,6 +49073,12 @@
   "rm": "Cumpara la sfessa cun il segn da la foppa (acziun)",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
+ "Vergrössern": {
+  "en": "Enlarge",
+  "fr": "Agrandir",
+  "it": "Ingrandisci",
+  "rm": "Engrondir"
+ },
  "Verhalten": {
   "en": "Behaviour",
   "fr": "Comportement",
@@ -51767,6 +51773,12 @@
   "it": "Di nuovo grande",
   "rm": "Puspè grond"
  },
+ "Wieder gross (oder Doppelklick auf das Kästchen)": {
+  "en": "Large again (or double-click the box)",
+  "fr": "De nouveau grand (ou double-clic sur la boîte)",
+  "it": "Di nuovo grande (o doppio clic sul riquadro)",
+  "rm": "Puspè grond (u clic dubel sin la stgatletta)"
+ },
  "Wieder in die Mitte, Originalgrösse": {
   "en": "Back to the centre, original size",
   "fr": "Retour au centre, taille d’origine",
@@ -53107,6 +53119,12 @@
   "fr": "Glisser : changer la taille",
   "it": "Trascina: cambia dimensione",
   "rm": "Trair: midar la grondezza"
+ },
+ "Ziehen: verschieben · Doppelklick oder «Vergrössern»: wieder gross · ▁: nur ein Symbol": {
+  "en": "Drag: move · double-click or «Enlarge»: large again · ▁: just an icon",
+  "fr": "Glisser : déplacer · double-clic ou «Agrandir» : de nouveau grand · ▁ : seulement un symbole",
+  "it": "Trascina: sposta · doppio clic o «Ingrandisci»: di nuovo grande · ▁: solo un simbolo",
+  "rm": "Trair: spustar · clic dubel u «Engrondir»: puspè grond · ▁: mo in simbol"
  },
  "Ziehen: verschieben · ▢: wieder gross · ▁: nur ein Symbol": {
   "en": "Drag: move · ▢: large again · ▁: only an icon",

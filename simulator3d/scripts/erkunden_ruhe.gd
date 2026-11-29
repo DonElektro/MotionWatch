@@ -14,6 +14,8 @@ var main
 var an := false                      # the screen is quiet now
 var menu_zeigen := false             # «☰ Menü»: everything back for a moment (until tapped again or exploring ends)
 var _weg := {}                       # instance id -> [WeakRef, visible before]
+var _frei := []                      # 29.11.2026: what the player opened himself while it is quiet (map, overview map, panel) - stays
+var _map_last := false
 var _scan_t := -100.0
 var _layer: CanvasLayer
 var knopf: Button
@@ -58,7 +60,78 @@ func _erlaubt(n: Node) -> bool:
 	var ex = main.get("explore")
 	if ex != null and is_instance_valid(ex) and n == ex:
 		return true
+	return _ist_frei(n)
+
+
+func _ist_frei(n: Node) -> bool:
+	for w in _frei:
+		var f = (w as WeakRef).get_ref()
+		if f != null and is_instance_valid(f) and (f == n or (f as Node).is_ancestor_of(n)):
+			return true
 	return false
+
+
+func _haelt_frei(n: Node) -> bool:
+	for w in _frei:
+		var f = (w as WeakRef).get_ref()
+		if f != null and is_instance_valid(f) and n.is_ancestor_of(f):
+			return true
+	return false
+
+
+static func versteckt(m, n: Node) -> bool:
+	"""29.11.2026 (Flackern): does the quiet screen hide n just now? Panels that show themselves every frame (toolbar.gd,
+	the frames of fenster.gd) ask this instead of fighting it - one place decides, nothing flips on and off"""
+	var ex = m.get("explore") if m != null else null
+	var p = ex.get("person") if ex != null and is_instance_valid(ex) else null
+	var r = p.get("ruhe") if p != null and is_instance_valid(p) else null
+	if r == null or not is_instance_valid(r) or not bool(r.an) or bool(r.menu_zeigen):
+		return false
+	return (r._weg as Dictionary).has(n.get_instance_id())
+
+
+func _freigeben(n) -> void:
+	"""the player opened n himself: it stays (and what holds it); not hidden again until exploring ends"""
+	if n == null or not is_instance_valid(n):
+		return
+	var p: Node = (n as Node).get_parent()
+	while p != null and p != main:                                    # inside a window of fenster.gd: the whole window stays
+		if p.get("mgr") != null and p.get("content") != null:
+			n = p
+		p = p.get_parent()
+	if _ist_frei(n):
+		return
+	_frei.append(weakref(n))
+	var g = n.get("group")                                            # a window shown as a tab: its frame with the tabs stays too
+	if g is Node and is_instance_valid(g) and g != n:
+		_freigeben(g)
+	for id in _weg.keys():
+		var x = (_weg[id][0] as WeakRef).get_ref()
+		if x != null and is_instance_valid(x) and (_ist_frei(x) or _haelt_frei(x)):
+			_weg.erase(id)
+			x.visible = true
+
+
+func _benutzer() -> void:
+	"""what the player opens himself while it is quiet (K map, M overview map, H panel): shown, not hidden every 0.25 s"""
+	var k = main.get("karte")
+	if k is CanvasItem and (k as CanvasItem).visible:
+		_freigeben(k)
+	var mo := bool(main.get("map_on"))
+	if mo != _map_last:                                               # M (or the dock): the player wants the overview map
+		var mm = main.get("minimap")
+		if not mo and mm is Node and not _ist_frei(mm) and main.has_method("set_map"):
+			main.set_map(true)                                        # it was hidden by the quiet screen: M shows it (not off)
+			mo = true
+		_map_last = mo
+		if mo:
+			var fe = main.get("fenster")
+			if fe != null and is_instance_valid(fe) and fe.get("tab_host") != null:
+				fe.tab_active = "map"                                 # (the side window with tabs shows the map, not the compass)
+			_freigeben(mm)
+	var ui = main.get("ui_root")
+	if ui is CanvasItem and (ui as CanvasItem).visible:
+		_freigeben(ui)
 
 
 func _haelt_erlaubtes(n: Node) -> bool:
@@ -66,7 +139,7 @@ func _haelt_erlaubtes(n: Node) -> bool:
 	for a in [main.get("rover_pad"), main.get("explore"), _layer, person]:
 		if a != null and is_instance_valid(a) and n.is_ancestor_of(a):
 			return true
-	return false
+	return _haelt_frei(n)
 
 
 func _ist_bild(c: Control) -> bool:
@@ -94,6 +167,9 @@ func kandidaten() -> Array:
 		if _erlaubt(n) and n != main:
 			continue
 		if n != main and _haelt_erlaubtes(n):
+			if n.get("mgr") != null and n.get("content") != null:
+				continue                                              # a window of fenster.gd round the stick: stays whole (29.11.2026:
+				                                                      # its title bar was hidden and shown again every frame)
 			if tief < 6:                                              # (e.g. the window frame round the green stick): look inside
 				for k in n.get_children():
 					stapel.append([k, tief + 1])
@@ -126,10 +202,13 @@ func kandidaten() -> Array:
 
 func ein() -> void:
 	an = true
+	_frei = []
+	_map_last = bool(main.get("map_on"))
 	_verstecken()
 
 
 func _verstecken() -> void:
+	_benutzer()
 	for c in kandidaten():
 		var id: int = (c as Object).get_instance_id()
 		if not _weg.has(id):
@@ -137,7 +216,7 @@ func _verstecken() -> void:
 		c.visible = false
 	for id in _weg:                                                   # wanted to show meanwhile: hidden again, shown afterwards
 		var n = (_weg[id][0] as WeakRef).get_ref()
-		if n != null and n.visible:
+		if n != null and n.visible and not _ist_frei(n) and not _haelt_frei(n):
 			_weg[id][1] = true
 			n.visible = false
 
@@ -149,6 +228,7 @@ func aus() -> void:
 		if n != null and is_instance_valid(n):
 			n.visible = bool(_weg[id][1])
 	_weg = {}
+	_frei = []
 	an = false
 
 
@@ -205,7 +285,12 @@ func info() -> Dictionary:
 		var n = (_weg[id][0] as WeakRef).get_ref()
 		if n != null:
 			namen.append(str(n.name))
-	return {"an": an, "menu": menu_zeigen, "versteckt": namen.size(), "namen": namen, "knopf": knopf.visible}
+	var frei := []
+	for w in _frei:
+		var f = (w as WeakRef).get_ref()
+		if f != null:
+			frei.append(str(f.name))
+	return {"an": an, "menu": menu_zeigen, "versteckt": namen.size(), "namen": namen, "knopf": knopf.visible, "frei": frei}
 
 
 static func pille(b: Button) -> void:

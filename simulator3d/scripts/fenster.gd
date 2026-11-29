@@ -52,6 +52,7 @@ extends Node
 
 const UI = preload("res://scripts/ui_style.gd")
 const T = preload("res://scripts/i18n.gd")
+const Ruhe = preload("res://scripts/erkunden_ruhe.gd")
 const FILE := "user://fenster.json"
 const SNAP := 12.0                     # Fang beim Schnappen (px)
 const EDGE := 14.0                     # Abstand zum Bildschirmrand (wie die alten Plätze)
@@ -1566,7 +1567,7 @@ class Win extends Control:
 		var vis: bool = wants()
 		if grp:                                           # als Reiter: nur der gezeigte, und nur mit dem Seitenfenster
 			vis = vis and group.visible and mgr.tab_active == id
-		if mgr.handy_hide:
+		if mgr.handy_hide or Ruhe.versteckt(mgr.main, self):   # 29.11.2026: the quiet screen of «Frei erkunden» decides (no flicker)
 			vis = false
 		if strip.visible == grp:
 			strip.visible = not grp

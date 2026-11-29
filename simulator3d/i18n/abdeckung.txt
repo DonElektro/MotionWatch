@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9144 (Stellen: 12710)
+Texte gesamt: 9144 (Stellen: 12711)
 Übersetzt: en 9144, fr 9144, it 9144, rm 9144
 Unsicher markiert: 677
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 563 Stellen
-Nicht mehr im Code (noch in texte.json): 434
+Nicht mehr im Code (noch in texte.json): 437
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 34181, schlüssel 26912, keine Wörter 17370, index 12208, technisch 4367, doc 3069, einheit 385, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 49, shader 6
+Übersprungen (Grund: Anzahl): kennung 34217, schlüssel 26931, keine Wörter 17375, index 12214, technisch 4367, doc 3079, einheit 385, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 49, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -136,9 +136,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_ebenen.gd         23     0
   kompakt_festival.gd       23     0
   erkunden_rucksack.gd      22     0
+  mini.gd                   22     1
   dataset.gd                22     3
   statusled.gd              22     0
-  mini.gd                   21     1
   devtool.gd                21     0
   roboter_feedback.gd       21     0
   kit_k3.gd                 21     0
@@ -1194,7 +1194,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_status.gd:63  ' · schaut nur zu: '
   main_status.gd:66  ' · Treffer %d von %d Schüssen, %d Punkte'
   main_status.gd:67  ' · Update: '
-  mini.gd:195  'aus'
+  mini.gd:212  'aus'
   padmap.gd:64  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:86  'Browser'
   padmap.gd:424  'Licht '
@@ -1368,13 +1368,13 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   geo.gd:1585  ' (Fluss)'
   geo.gd:1681  'Ort: %s (%.5f, %.5f)\n%s\n'
   grafik_hoch.gd:310  'Hoch gewählt, aber aus: '
-  handy.gd:537  '● MoveEye (Demo) · '
-  handy.gd:541  '● MoveEye · '
+  handy.gd:541  '● MoveEye (Demo) · '
+  handy.gd:545  '● MoveEye · '
   headpad.gd:117  '\nAuslöser: Bildmitte (Kreis) auf einen Spieler, dann der runde Knopf im Bild oder R2 am Controller.'
   headpad.gd:119  '\nController: '
-  toolbar.gd:180  '\nController: '
-  toolbar.gd:435  'Ansicht: '
-  toolbar.gd:437  'Patrouille: '
+  toolbar.gd:188  '\nController: '
+  toolbar.gd:458  'Ansicht: '
+  toolbar.gd:460  'Patrouille: '
   home_editor.gd:103  ' – Anfang'
   home_editor.gd:103  ' – Ende'
   home_editor.gd:103  '. Rechtsklick auf ein Ding = weg. Nochmals drücken = nichts setzen.'
