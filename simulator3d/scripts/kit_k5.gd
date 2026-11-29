@@ -631,8 +631,13 @@ func aktion(art: String, ak: Dictionary) -> void:
 		var v: Vector2 = par.tal_von(kit.figur.pos())
 		for a2 in par.aktionen:
 			var art2 := str(a2["art"])
-			if art2 != art and str(AKT_SCHRITT.get(art2, "")) == bis and v.distance_to(a2["p"]) < float(a2["r"]):
+			if v.distance_to(a2["p"]) >= float(a2["r"]):
+				continue
+			if art2 != art and str(AKT_SCHRITT.get(art2, "")) == bis:
 				aktion(art2, a2)
+				return
+			if art2 == "fund" and bis == "fund:" + str(a2["d"].get("ding", "")):
+				kit.fund(str(a2["d"]["ding"]))             # (a find of the step close by - the kit's own action)
 				return
 		return
 	match art:
