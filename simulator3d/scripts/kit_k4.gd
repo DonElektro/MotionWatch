@@ -262,6 +262,7 @@ func kugeln_welt() -> Array:
 var _seil_glanz: StandardMaterial3D
 var _anker_augen := {}                       # anchor id -> material of its eye (blinks: the next one)
 var _zeichen: Array = []                     # the nodes of the cairns, marks and footprints (tests count them)
+var _marken_mats: Array = []                 # the paint: as cold as the rock in the thermal picture
 var hilfe := {}                              # the staged help of the current step: id, best, t, done stages
 var _licht: Node3D = null                    # the small light of Blinki (stage 3)
 var _licht_p := Vector3.ZERO
@@ -294,7 +295,8 @@ func _wegzeichen_bauen() -> void:
 			mt.albedo_color = weiss if j != 1 else rot
 			mt.emission_enabled = true                         # (paint in the fog: a little brighter than the rock)
 			mt.emission = mt.albedo_color
-			mt.emission_energy_multiplier = 0.35
+			mt.emission_energy_multiplier = 0.15
+			_marken_mats.append(mt)
 			var mi := MeshInstance3D.new()
 			mi.mesh = par.boxm(0.34, 0.075, 0.03)
 			mi.material_override = mt
@@ -306,9 +308,9 @@ func _wegzeichen_bauen() -> void:
 		_zeichen.append(n)
 	var spur: Array = H["spur"]                           # Lia's footprints: dark, pressed into the gravel, every 0.75 m
 	var fuss := StandardMaterial3D.new()
-	fuss.albedo_color = Color(0.2, 0.18, 0.16)
+	fuss.albedo_color = Color(0.3, 0.28, 0.25)
 	fuss.roughness = 1.0
-	var mesh: Mesh = par.boxm(0.11, 0.014, 0.25)
+	var mesh: Mesh = par.cylm(0.055, 0.06, 0.008, 10)                # an oval print (scaled along the step)
 	var weit := 0.0
 	for i in range(spur.size() - 1):
 		var a := Vector2(float(spur[i][0]), float(spur[i][1]))
@@ -325,6 +327,7 @@ func _wegzeichen_bauen() -> void:
 			mi.mesh = mesh
 			mi.material_override = fuss
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.scale = Vector3(1.0, 1.0, 2.1)
 			n.add_child(mi)
 			n.set_meta("k4_zeichen", "spur")
 			_zeichen.append(n)
@@ -493,9 +496,13 @@ func _maggie_oben(me: Vector2) -> void:
 	var mw: Array = daten.WAERME["maggie"]
 	var mp := Vector2(float(mw[0]), float(mw[1]))
 	var hs: Vector2 = par.sq_von(hd.W(hd.ppos(hd.hund)))
-	if hs.distance_to(mp) > 3.0 and me.distance_to(mp) > 6.0 and me.distance_to(hs) > 4.0:
-		hd.setzen_welt(par.welt(mp.x, mp.y))
-	if hs.distance_to(mp) > 3.0 or hd.modus == "folgen":
+	if hs.distance_to(mp) > 3.0:
+		if me.distance_to(mp) > 6.0 and me.distance_to(hs) > 4.0:
+			hd.setzen_welt(par.welt(mp.x, mp.y))
+		else:                                                # next to the figure: she runs ahead, up to Lia
+			var nach: Vector3 = hd.VL(par.welt(mp.x, mp.y))
+			hd._aktion([{"t": "walk", "p": Vector3(nach.x, 0, nach.z), "spd": 3.0}])
+	if hd.modus != "warten":
 		hd.modus = "warten"
 
 
@@ -535,7 +542,7 @@ func licht_ziel(W: Array, me: Vector2) -> Vector2:
 	var auf := _weg_punkt(W, u)
 	if me.distance_to(auf) > 3.0:
 		return me + (auf - me).normalized() * 2.6
-	return _weg_punkt(W, u + 3.0)
+	return _weg_punkt(W, u + 3.5)
 
 
 func _licht_tick(dt: float, W: Array, me: Vector2) -> void:
@@ -561,7 +568,7 @@ func _licht_tick(dt: float, W: Array, me: Vector2) -> void:
 		_licht_p = kit.figur.pos() + Vector3(0, 1.2, 0)
 	var z: Vector2 = licht_ziel(W, me)
 	var w: Vector3 = par.welt(z.x, z.y)
-	var ziel := Vector3(w.x, float(main.ground_y(w.x, w.z)) + 1.1 + 0.08 * sin(kit.uhr * 2.2), w.z)
+	var ziel := Vector3(w.x, float(main.ground_y(w.x, w.z)) + 1.5 + 0.08 * sin(kit.uhr * 2.2), w.z)
 	_licht_p = _licht_p.lerp(ziel, clampf(dt * 2.0, 0.0, 1.0))
 	_licht.global_position = _licht_p
 	_licht.visible = true
@@ -708,6 +715,7 @@ func _nacht_licht(himmel: bool) -> void:
 # =======================================================================================================================
 func schritt_start(st: Dictionary) -> void:
 	var sid := _szene_id()
+	_hilfe_ende()                                          # (a new step - also the same one again after a jump: help from the start)
 	if kit.hund != null and kit.hund.hund != null and is_instance_valid(kit.hund.hund):
 		if sid == "s02_waerme":                            # Maggie went ahead with Lia (s01): she waits up there - warm in the
 			var mw: Array = daten.WAERME["maggie"]           # thermal picture, and she barks from there (help stage 2)
@@ -827,7 +835,7 @@ func _peilung_tick() -> void:
 	_kurs_lab.text = T.t("Kurs %d° · du gehst %d°") % [int(peilung["grad"]), mein] + ("  ◀" if ab > 20 else ("  ▶" if ab < -20 else "  ✓"))
 	_kurs_lab.add_theme_color_override("font_color", Color(0.6, 1.0, 0.65) if absi(ab) <= 20 else Color(1.0, 0.9, 0.55))
 	var vs: Vector2 = _layer.get_viewport().get_visible_rect().size
-	_kurs_lab.position = Vector2((vs.x - _kurs_lab.size.x) * 0.5, vs.y - 150)
+	_kurs_lab.position = Vector2((vs.x - _kurs_lab.size.x) * 0.5, 60)       # (under the compass - the subtitles stay free)
 
 
 func aktion(art: String, ak: Dictionary) -> void:
@@ -869,6 +877,11 @@ func waerme_schalten(on: bool) -> void:
 		_glut_mat.shader = gs
 	_schirm.visible = on
 	_glut_setzen(on)
+	for i in range(_marken_mats.size()):                  # (the red paint would look warm on the thermal screen)
+		var mt: StandardMaterial3D = _marken_mats[i]
+		var farbe := Color(0.82, 0.1, 0.08) if i % 3 == 1 else Color(0.95, 0.94, 0.9)
+		mt.albedo_color = Color(0.5, 0.48, 0.45) if on else farbe
+		mt.emission_energy_multiplier = 0.0 if on else 0.15
 	_waerme_lab.visible = on
 	if on:
 		kit.erledigt["waerme"] = true

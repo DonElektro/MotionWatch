@@ -160,7 +160,10 @@ func _lauf() -> void:
 	var dt_m: float = gesagt_seit(t0, "Maggie hat die Spur")
 	pruef(ok and dt_m > 27.0 and dt_m < 34.0, "B: Maggie hat die Spur (Lia) nach %.1f s" % dt_m)
 	await _warte(1.5)
-	pruef(int(hilfe()["fuehr"]) >= 0 and (k.hund._pfoten as Array).size() > 0, "B: Maggie legt eine Spur und läuft voraus (%d Pfoten)" % (k.hund._pfoten as Array).size())
+	pruef(int(hilfe()["fuehr"]) >= 0 and (k.hund._pfoten as Array).size() > 0, "B: Maggie legt eine Spur (%d Pfoten)" % (k.hund._pfoten as Array).size())
+	var vorn := func(): return k.par.sq_von(k.hund.W(k.hund.ppos(k.hund.hund))).x - k.par.sq_von(k.figur.pos()).x
+	ok = await _bis(func(): return float(vorn.call()) > 3.0, 6.0)
+	pruef(ok, "B: Maggie läuft voraus und wartet (%.1f m weiter oben)" % float(vorn.call()))
 	var fuehr := [0]
 	var ziel_m := func():
 		fuehr[0] = maxi(int(fuehr[0]), int(k.k3.hilfe.get("fuehr_i", -1)) + 1)
