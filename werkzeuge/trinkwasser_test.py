@@ -404,7 +404,7 @@ def teil_b(datei, pk_data, web, bilder):
                 try:
                     pg.wait_for_function("() => window.KQMAP && KQMAP.loaded() && window.OP && OP.ready && KQMAP.getLayer('op-trinkwasser-j-p') && KQMAP.getLayer('op-draussen-schlafen-p')", timeout=90000)
                 except Exception:
-                    print("  Zustand:", pg.evaluate("() => JSON.stringify({map: !!window.KQMAP, loaded: window.KQMAP && KQMAP.loaded(), op: !!window.OP, ready: window.OP && OP.ready, err: window.OP && OP.err, "
+                    print("  Zustand:", pg.evaluate("() => JSON.stringify({map: !!window.KQMAP, loaded: window.KQMAP && KQMAP.loaded(), op: !!window.OP, ready: window.OP && OP.ready, stage: window.OP && OP.stage, err: window.OP && OP.err, "
                                                     "pk: window.OP && OP.pk, layers: window.KQMAP ? KQMAP.getStyle().layers.filter(l => l.id.startsWith('op-')).map(l => l.id) : []})"), errs)
                     raise
                 pg.wait_for_function("() => KQMAP.querySourceFeatures('op-trinkwasser-j-s').length > 0 && KQMAP.querySourceFeatures('op-draussen-rast-s').length > 0", timeout=30000)

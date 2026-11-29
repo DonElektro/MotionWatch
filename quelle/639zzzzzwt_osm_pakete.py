@@ -683,7 +683,7 @@ OP_JS = r"""
   }
   // ---- start: wait for the map of the page (639zzq)
   function attach(m) {
-    map = m; OP.map = m;
+    map = m; OP.map = m; OP.stage = "attach";
     const go = () => { try { lineLayers(); Object.keys(DEF).forEach(pk => { if (usable(pk)) { addLayers(pk); vis(pk); } }); OP.ready = true; } catch (e) { OP.err = String(e); } };
     // the map may have fired «load» already while another layer (Wildcamp) still loads its data: try again on every event
     const tryGo = () => { if (!m.getSource("op-line") && (m.isStyleLoaded() || m.loaded())) go(); };
@@ -693,10 +693,11 @@ OP_JS = r"""
     m.on("click", e => { if (busy() || OP.hit(e)) return; origin = [e.lngLat.lat, e.lngLat.lng]; });
   }
   function start() {
-    Object.keys(DEF).forEach(panel);
+    Object.keys(DEF).forEach(panel); OP.stage = "start";
     if (world() !== "ch" || !Object.keys(DEF).some(usable)) return;
     fetch(PRE + "/api/gps", {cache: "no-store"}).then(r => r.json()).then(G => { me = G.gps ? [G.gps.lat, G.gps.lon] : (G.lat != null && !G.factory ? [G.lat, G.lon] : null); }).catch(() => {});
-    let n = 0; const iv = setInterval(() => { const m = window.KQMAP; if (m && m.on) { clearInterval(iv); attach(m); } else if (++n > 200) clearInterval(iv); }, 150);
+    // the map comes after MapLibre, the style and the fonts are loaded - on a slow phone or Pi that can take a while
+    let n = 0; const iv = setInterval(() => { const m = window.KQMAP; if (m && m.on) { clearInterval(iv); attach(m); } else if (++n > 3000) clearInterval(iv); }, 200);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start, 0)); else setTimeout(start, 0);
 })();
