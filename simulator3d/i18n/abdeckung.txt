@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8929 (Stellen: 12437)
-Übersetzt: en 8929, fr 8929, it 8929, rm 8929
-Unsicher markiert: 526
+Texte gesamt: 8934 (Stellen: 12444)
+Übersetzt: en 8934, fr 8934, it 8934, rm 8934
+Unsicher markiert: 527
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
 Nicht mehr im Code (noch in texte.json): 427
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 69 Stellen in wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33141, schlüssel 25845, keine Wörter 16557, index 12045, technisch 4216, doc 2980, einheit 380, log 215, englisch 151, stringname 136, pfad 130, html 69, klasse 48, shader 6
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 33255, schlüssel 25931, keine Wörter 16588, index 12048, technisch 4242, doc 2992, einheit 381, log 218, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -18,7 +18,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   game.gd                  211    32
   bergtal_abenteuer_daten.gd   197     0
   bergtal.gd               190     5
-  roboter_labor.gd         180     1
+  roboter_labor.gd         182     1
   bergtal_horror.gd        160     3
   abenteuer_raetsel.gd     145     2
   maggie_story.gd          114     2
@@ -235,6 +235,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_ruhe.gd           3     0
   padtest.gd                 3     1
   roboter_start.gd           3     0
+  roboter_symbole.gd         3     0
   ui_style.gd                3     0
   abenteuer_bestenliste.gd     2     0
   web.gd                     2     2
@@ -242,6 +243,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   figur_haltung.gd           2     0
   kidaten.gd                 2     0
   versionen.gd               2     0
+  grossvater_web.gd          1     0
   spielstand.gd              1     0
   blindmap.gd                1     0
   devtool_kamera.gd          1     0
@@ -729,6 +731,7 @@ Unsicher:
   'Bestes: %s · %.1f s · %.2f Wh · Kipp-Reserve %d %%': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Zu schwer: nach %d Versuchen wird es umgangen': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Letzter Versuch: %s': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Stillstand': rm: «fermà» (Korrekturlesen)
   '%s: «%s» wird gesendet, steht aber nicht in schnittstelle.json': Entwickler-Meldung (Log) – nicht umhüllen
   '%s: «%s» steht in schnittstelle.json, wird aber nicht gesendet': Entwickler-Meldung (Log) – nicht umhüllen
   'control: MoveEye braucht «%s», main.gd _control kennt es nicht': Entwickler-Meldung (Log) – nicht umhüllen
@@ -1108,7 +1111,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1042  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1450  'nie'
+  roboter_labor.gd:1461  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'

@@ -1,4 +1,4 @@
-MoveEye Sim · 3D – 3.82.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
+MoveEye Sim · 3D – 3.83.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
 =============================================================
 
 STARTEN
@@ -493,6 +493,20 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.83.0
+3.83.0: Roboter-Labor: Jeder Knopf zeigt eine kleine Bewegungs-Skizze (Gangarten, Posen, Abläufe, Modelle, Gelände,
+Ansichten, Gang-KI). Unter Welt → Ansicht wählst du «Text», «Symbol + Text» oder «Nur Symbol»; die Wahl bleibt gespeichert.
+«Die Karte des Grossvaters» gibt es als eigene Seite im Browser (Grossvater/): «▶ Ganzes Spiel» und die Kapitel 1–4 auf
+der Startseite öffnen das Spiel direkt, ohne zuerst den ganzen Simulator zu laden; der Spielstand bleibt im Browser.
+Frei erkunden: Neu lässt sich auch der Hund steuern (Taste H wechselt Person / Hund, die andere Figur folgt). Er geht, trabt
+und galoppiert mit natürlichen Schritten, springt über Hindernisse und Trittsteine, kann Sitz, Platz, Pfote, Männchen,
+Rolle und Schütteln, holt Ball und Stock, schnüffelt und buddelt, kommt auf Ruf und geht bei Fuss – und beisst sich mit G an
+Rucksack, Stock oder Seil fest (nochmals G = loslassen). Tricks über Leiste oder Trick-Rad.
+So testest du: im Roboter-Labor unter Welt → Ansicht «Nur Symbol» wählen – die Knöpfe zeigen Skizzen, nach einem Neustart
+noch immer. Auf der Homepage «▶ Ganzes Spiel» oder ein Kapitel antippen – das Spiel öffnet sich unter Grossvater/ ohne den
+ganzen Simulator. Beim freien Erkunden H drücken und den Hund laufen lassen, einen Trick wählen, mit G den Rucksack packen
+und mit G wieder loslassen.
 
 NEU IN 3.82.0
 3.82.0: Die Spielfigur klettert und springt wie ein Mensch – Hände und Füsse greifen echte Sprossen und Kanten, beim
