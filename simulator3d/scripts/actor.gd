@@ -743,7 +743,7 @@ func add_backpack(col: Color) -> void:
 	- the same place and size as the box before (training pictures, thermal picture)"""
 	var bp: Color = col.darkened(0.5).lerp(Color(0.2, 0.3, 0.2), 0.5)
 	var t: float = main.ambient + 3.0
-	if Quality.lite():
+	if Quality.lite() and not _schoen_ok:                                   # figur_pflicht.gd: die Spielfigur mit dem runden Rucksack
 		_part(torso, _box(0.3, 0.4, 0.15), Vector3(0, 0.3, 0.19), bp, t)
 		_part(torso, _box(0.26, 0.12, 0.05), Vector3(0, 0.18, 0.28), bp.darkened(0.2), t)
 		return
