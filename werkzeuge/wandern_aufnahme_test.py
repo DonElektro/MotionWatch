@@ -222,6 +222,7 @@ def innen(datei):
     r = G["qrk_exec"]({"cmd": "W", "p": "", "name": "Gipfelkarte", "id": "ABCDE"}, None)
     pruef(r[0], "QR-Karte «W» setzt eine Marke (%s)" % (r,))
     G["GPSMOD"].update(lat=46.81, lon=9.51, t=time.time(), status="fix")
+    pruef(warte(lambda: (G["wandern_tour"]().get("letzter_punkt") or {}).get("quelle") == "gps", 5), "Spurpunkt vom GPS-Modul (ohne Handy)")
     pruef(G["wandern_spur"](46.812, 9.512, 2150.5, 5.0, "handy")[0], "Spurpunkt vom Handy")
     time.sleep(1.5)
     t = G["wandern_tour"]()
@@ -260,8 +261,9 @@ def innen(datei):
         pruef(zi["bilder"] >= 5 and len(jp) == zi["bilder"] and os.path.isfile(vid) and dauer(vid) > 0,
               "Zeitraffer %s: %d Bilder, Video %.2f s" % (cid, zi["bilder"], dauer(vid) if os.path.isfile(vid) else -1))
         cl = [c for c in t["clips"] if c["cam"] == cid]
-        okc = [c for c in cl if os.path.isfile(os.path.join(d, c["datei"])) and dauer(os.path.join(d, c["datei"])) >= 2.0]
-        pruef(len(cl) == 4 and len(okc) == 4, "Clips %s: %d von %d mit ≥ 2 s (vor + nach)" % (cid, len(okc), len(cl)))
+        ds = [round(dauer(os.path.join(d, c["datei"])), 1) for c in cl]
+        pruef(len(cl) == 4 and all(2.5 <= x <= 5.5 for x in ds) and all(os.path.isfile(os.path.join(d, c["datei"][:-4] + ".jpg")) for c in cl),
+              "Clips %s: 4 × ~4 s (2 s vor + 2 s nach) mit Vorschaubild: %s" % (cid, ds))
     pruef(len(t["ereignisse"]) == 5 and t["ereignisse"][-1]["art"] == "aussicht", "Index: 5 Ereignisse (3 Marken, 1 bei vollem Speicher, 1 von W2)")
     sp = [json.loads(x) for x in open(os.path.join(d, "spur.jsonl"))]
     qn = {p["quelle"] for p in sp}
@@ -283,8 +285,11 @@ def innen(datei):
     pruef(ende_haken == [tid] and bilder_haken, "Haken für W2: am Ende und pro Bild")
     pruef(G["wandern_touren"]()[0]["id"] == tid, "Liste der Touren")
     # ---- Fenster (Xvfb) --------------------------------------------------------------------------------------------------------
-    if os.environ.get("DISPLAY"):
+    try:
         import tkinter as tk
+    except ImportError:
+        tk = None
+    if os.environ.get("DISPLAY") and tk is not None:
         root = tk.Tk(); root.withdraw()
         app = SimpleNamespace(root=root, _status=lambda *a: None)
         top = G["wandern_tk_dialog"](app)
@@ -293,8 +298,9 @@ def innen(datei):
         pruef(any("Kameras" in x or "Kamera" in x for x in txt), "Fenster: Dialog «Wandern / Tour» (%s)" % txt[:1])
         root.destroy()
     else:
-        print("  (Fenster übersprungen: kein DISPLAY)")
+        print("  (Fenster übersprungen: kein DISPLAY oder kein tkinter)")
     stop["on"] = True
+    time.sleep(0.2); G["CAMS"][:] = []
     print("Innen-Test " + ("OK" if not FEHLER else "FEHLGESCHLAGEN (%d)" % len(FEHLER)), flush=True)
     return 1 if FEHLER else 0
 
@@ -315,6 +321,10 @@ def stoppe(p):
     except subprocess.TimeoutExpired:
         p.kill()
     p.logf.close()
+
+
+WEG = """() => { ['g2-ov', 'g2-spot', 'g2-bub', 'gd-card'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); });
+  document.querySelectorAll('.g2m, #fx-card, #news-ov').forEach(e => e.remove()); }"""
 
 
 def web(datei, bilder):
@@ -371,20 +381,20 @@ def web(datei, bilder):
                         pg.locator("#mode-grid").scroll_into_view_if_needed(timeout=5000)
                     except Exception:
                         pass
-                    pg.screenshot(path=os.path.join(bilder, "wandern_kachel_%s.png" % nm))
+                    pg.evaluate(WEG); pg.screenshot(path=os.path.join(bilder, "wandern_kachel_%s.png" % nm))
                 pg.goto(base + "/wandern", wait_until="domcontentloaded")
                 pruef(warte(lambda: pg.locator("#wd-start").count() == 1, 20, 0.3), "%s: Seite /wandern mit «Tour starten»" % nm)
                 if bilder:
-                    pg.screenshot(path=os.path.join(bilder, "wandern_start_%s.png" % nm), full_page=True)
-                pg.click("#wd-start")
+                    pg.evaluate(WEG); pg.screenshot(path=os.path.join(bilder, "wandern_start_%s.png" % nm), full_page=True)
+                pg.evaluate(WEG); pg.click("#wd-start")
                 pruef(warte(lambda: pg.locator("#wd-mark").count() == 1, 20, 0.3), "%s: Tour läuft (Knopf «Marke setzen»)" % nm)
                 pruef(warte(lambda: (req("/api/wandern")[1].get("tour") or {}).get("spur_quelle") == "phone", 25, 0.5), "%s: Spur vom Handy-GPS" % nm)
-                pg.click("#wd-mark")
+                pg.evaluate(WEG); pg.click("#wd-mark")
                 pruef(warte(lambda: (req("/api/wandern")[1].get("tour") or {}).get("marken") == 1, 10, 0.3), "%s: Marke vom Handy" % nm)
                 time.sleep(2.5)
                 if bilder:
-                    pg.screenshot(path=os.path.join(bilder, "wandern_laeuft_%s.png" % nm), full_page=True)
-                pg.click("#wd-end")
+                    pg.evaluate(WEG); pg.screenshot(path=os.path.join(bilder, "wandern_laeuft_%s.png" % nm), full_page=True)
+                pg.evaluate(WEG); pg.click("#wd-end")
                 pruef(warte(lambda: (req("/api/wandern")[1].get("tour") or {}).get("abschluss") == "done", 60, 0.5), "%s: Tour beendet und fertig" % nm)
                 t = req("/api/wandern")[1]
                 pruef(t["touren"] and t["touren"][0]["videos"], "%s: Zeitraffer-Video in der Liste" % nm)

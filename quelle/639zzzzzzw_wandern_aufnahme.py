@@ -1287,6 +1287,14 @@ def _wd_clip_close(tour, wr):
     WD["dirty"] = True
 
 
+def _wd_clip_put(wr, im, ts):
+    """write the picture as often as the time asks (a slow camera / a busy Pi: the clip keeps its real length)"""
+    want = int((ts - wr["t_a"]) * WD_CLIP_FPS) + 1
+    k = max(1, min(int(WD_CLIP_FPS * 5), want - wr["n"]))
+    for _i in range(k):
+        wr["w"].write(im); wr["n"] += 1
+
+
 def _wd_feed(tour, cid, r, ts, img):
     """one new picture of a camera: ring buffer, time-lapse, running clips"""
     voll = (tour.get("speicher") or {}).get("voll")
@@ -1318,18 +1326,19 @@ def _wd_feed(tour, cid, r, ts, img):
             size = (small.shape[1], small.shape[0])
             if voll or _wd_clip_open(tour, r, wr, size) is None:
                 _wd_clip_close(tour, wr); continue
-            for t_, b_ in list(r["ring"])[:-1]:
-                if t_ >= c["t0"]:
-                    im = cv2.imdecode(np.frombuffer(b_, np.uint8), cv2.IMREAD_COLOR)
-                    if im is not None:
-                        if (im.shape[1], im.shape[0]) != size:
-                            im = cv2.resize(im, size)
-                        wr["w"].write(im); wr["n"] += 1
+            pre = [x for x in list(r["ring"])[:-1] if x[0] >= c["t0"]]
+            wr["t_a"] = pre[0][0] if pre else ts               # the clip starts with its first picture
+            for t_, b_ in pre:
+                im = cv2.imdecode(np.frombuffer(b_, np.uint8), cv2.IMREAD_COLOR)
+                if im is not None:
+                    if (im.shape[1], im.shape[0]) != size:
+                        im = cv2.resize(im, size)
+                    _wd_clip_put(wr, im, t_)
         if ts > c["t1"]:
             _wd_clip_close(tour, wr); continue
         if wr["w"] is not None:
             im = small if (small.shape[1], small.shape[0]) == wr["size"] else cv2.resize(small, wr["size"])
-            wr["w"].write(im); wr["n"] += 1
+            _wd_clip_put(wr, im, ts)
             if wr.get("thumb") is None and ts >= c["t0"] + float(tour["ereignisse"][c["ereignis"]]["vor_s"]):
                 wr["thumb"] = im.copy()
         keep.append(wr)
