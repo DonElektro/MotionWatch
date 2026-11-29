@@ -10506,6 +10506,13 @@
   "it": "Il quarto pezzo mostra tanti piccoli ometti, uno con due punti. Una freccia porta da lì a una scatoletta sotto i massi.",
   "rm": "Il quart toc mussa blers pitschens umens da crap, in da quels cun dus puncts. Ina frizza maina da là ensi ad ina stgatletta sut crappuns."
  },
+ "Das war Maggie – weiter oben im Couloir. Geh dem Bellen nach.": {
+  "en": "That was Maggie – further up the couloir. Follow the barking.",
+  "fr": "C'était Maggie – plus haut dans le couloir. Suis les aboiements.",
+  "it": "Era Maggie – più su nel canalone. Segui l'abbaiare.",
+  "rm": "Quai era Maggie – pli si en il couloir. Va suenter il latrar.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
+ },
  "Das Weidegatter ist zu. Der Haken ist auf der anderen Seite.": {
   "en": "The pasture gate is shut. The hook is on the other side.",
   "fr": "La barrière du pâturage est fermée. Le crochet est de l'autre côté.",
@@ -23285,6 +23292,13 @@
   "it": "Sei qui",
   "rm": "Ti es qua"
  },
+ "Hier bist du aus dem Couloir hinaus. Zurück – die Steinmannli zeigen den Weg.": {
+  "en": "You have left the couloir here. Go back – the cairns show the way.",
+  "fr": "Ici, tu es sorti du couloir. Reviens – les cairns montrent le chemin.",
+  "it": "Qui sei uscito dal canalone. Torna indietro – gli ometti di pietra indicano la via.",
+  "rm": "Qua es ti ord il couloir. Turna – ils um da crap mussan la via.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
+ },
  "Hier endet die Materialseilbahn. Bank, Zaun und Wegweiser – 20 Minuten bis zum Gipfel.": {
   "en": "The goods cable car ends here. Bench, fence and signpost – 20 minutes to the summit.",
   "fr": "Ici s'arrête le téléphérique de service. Banc, clôture et panneau – 20 minutes jusqu'au sommet.",
@@ -24841,6 +24855,13 @@
   "fr": "J'aimerais quelque chose - et je te donne quelque chose en échange :",
   "it": "Vorrei qualcosa - e ti do qualcosa in cambio:",
   "rm": "Jau avess gugent insatge - e ta dun insatge per quai:"
+ },
+ "Ich leuchte dir den Weg. Folge meinem kleinen Licht.": {
+  "en": "I'll light the way for you. Follow my little light.",
+  "fr": "Je t'éclaire le chemin. Suis ma petite lumière.",
+  "it": "Ti illumino la via. Segui la mia piccola luce.",
+  "rm": "Jau ta glisch la via. Va suenter mia pitschna glisch.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
  },
  "Ich war fünf Meter vor dir. In Nebel-Metern sind das viele.": {
   "en": "I was five metres ahead of you. In fog metres that's a lot.",
@@ -28854,6 +28875,13 @@
   "it": "Bussola: direzione del robot (N = −Z del mondo)",
   "rm": "Cumpass: direcziun dal robot (N = −Z dal mund)"
  },
+ "Kompass: Kurs {kurs}°. Halte die gelbe Marke in der Mitte – das Couloir hinauf.": {
+  "en": "Compass: course {kurs}°. Keep the yellow mark in the middle – up the couloir.",
+  "fr": "Boussole : cap {kurs}°. Garde la marque jaune au milieu – en remontant le couloir.",
+  "it": "Bussola: rotta {kurs}°. Tieni il segno giallo al centro – su per il canalone.",
+  "rm": "Cumpass: curs {kurs}°. Tegna la marca melna en il mez – si per il couloir.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
+ },
  "Konnte die Firewall-Freigabe nicht starten.": {
   "en": "Could not start the firewall rule.",
   "fr": "Impossible de lancer l’autorisation du pare-feu.",
@@ -31495,6 +31523,13 @@
   "fr": "Maggie a trouvé la piste ! Les empreintes brillent jusqu'aux pierres du ruisseau.",
   "it": "Maggie ha la traccia! Le impronte brillano fino ai sassi nel ruscello.",
   "rm": "Maggie ha la fastiz! Las tschattas glischan fin tar ils crappa en il dutg."
+ },
+ "Maggie hat die Spur! Geh ihr nach – sie wartet auf dich.": {
+  "en": "Maggie has the scent! Follow her – she's waiting for you.",
+  "fr": "Maggie a trouvé la piste ! Suis-la – elle t'attend.",
+  "it": "Maggie ha trovato la traccia! Seguila – ti aspetta.",
+  "rm": "Maggie ha la fastiz! Va suenter ella – ella spetga sin tai.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
  },
  "Maggie hat die Spur! Leuchtende Pfotenspuren führen bis zu den Steinen im Bach.": {
   "en": "Maggie has the scent! Glowing paw prints lead to the stones in the stream.",
@@ -37268,6 +37303,13 @@
   "fr": "sans USB PD le Pi 5 signale une «alimentation faible» (USB 600 mA) – vérifier usb_max_current_enable=1",
   "it": "senza USB PD il Pi 5 segnala «alimentatore debole» (USB 600 mA) – verificare usb_max_current_enable=1",
   "rm": "senza USB PD annunzia il Pi 5 «alimentaziun flaivla» (USB 600 mA) – controllar usb_max_current_enable=1"
+ },
+ "Ohne Wärmebild siehst du sie nicht. Aktion: Wärmebild an.": {
+  "en": "Without the thermal picture you won't see them. Action: thermal picture on.",
+  "fr": "Sans l'image thermique, tu ne les vois pas. Action : image thermique.",
+  "it": "Senza l'immagine termica non li vedi. Azione: immagine termica.",
+  "rm": "Senza il maletg termic na las vesas ti betg. Acziun: maletg termic.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
  },
  "Ohne Zelt oder Tarp hat der Regen alles nass gemacht.": {
   "en": "Without a tent or tarp the rain made everything wet.",
@@ -51569,6 +51611,13 @@
   "fr": "Ouaf ! Maggie veille.",
   "it": "Bau! Maggie fa la guardia.",
   "rm": "Vuf! Maggie fa attenziun."
+ },
+ "Wuff! Wuff!": {
+  "en": "Woof! Woof!",
+  "fr": "Ouaf ! Ouaf !",
+  "it": "Bau! Bau!",
+  "rm": "Vau! Vau!",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
  },
  "Wuff.": {
   "en": "Woof.",
