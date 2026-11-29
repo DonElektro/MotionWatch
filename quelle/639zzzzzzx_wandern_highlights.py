@@ -161,6 +161,18 @@ def wh_tour(tid):
             continue
         if p and bis > von:
             vids.append({"typ": "clip", "cam": str(c.get("cam") or ""), "path": p, "rel": os.path.relpath(p, d), "von": von, "bis": bis})
+    seen = {v["path"] for v in vids}
+    for e in info.get("ereignisse") or []:                 # the sections W1 fetched from the card of the GoPro (full quality)
+        for rel in (e or {}).get("gopro") or [] if isinstance(e, dict) else []:
+            p = _wh_in(d, rel)
+            m_ = re.match(r"(\d{10,})_(.+)\.mp4$", os.path.basename(str(rel)))
+            if not p or not m_ or p in seen:
+                continue
+            seen.add(p)
+            pr = wh_probe(p)
+            von = int(m_.group(1)) / 1000.0
+            if pr["dur"] > 0:
+                vids.append({"typ": "clip", "cam": m_.group(2), "path": p, "rel": os.path.relpath(p, d), "von": von, "bis": von + pr["dur"]})
     marks = []
     for m in info.get("marken") or []:
         try:
@@ -599,7 +611,7 @@ def wh_signals(tour, progress=None):
         if v["typ"] == "clip":
             fps = 1.0
         else:
-            fps = max(0.2, min(4.0, v["dur"] / max(span / 10.0, 1.0)))   # one picture every ~10 s of the tour
+            fps = max(0.2, min(4.0, (span / 10.0) / max(v["dur"], 0.1)))   # one picture every ~10 s of the tour (at most 4 / s of the file)
         prev, last_t, rows = None, None, []
         for ft, img in wh_frames(v["path"], fps):
             t_ = v["von"] + ft / v["dur"] * span
@@ -983,11 +995,13 @@ def wh_render(tid, fmt=None, progress=None):
         for i, s in enumerate(plan["segs"]):
             if WH_JOB["cancel"]:
                 raise RuntimeError("cancelled")
-            if s["kind"] == "hl" and callable(gp) and s["src"]["cam"].startswith("gopro"):
+            if s["kind"] == "hl" and callable(gp) and s["src"]["cam"].startswith("gopro") and os.sep + "gopro" + os.sep not in s["src"]["path"]:
                 try:                                       # W1: the full quality piece from the card of the GoPro
                     t0 = s["src"]["von"] + s["ss"] / max(s["src"]["dur"], 1e-6) * (s["src"]["bis"] - s["src"]["von"])
                     r_ = gp(tid, s["src"]["cam"], t0, t0 + s["dur"])
                     p_ = r_[1] if isinstance(r_, tuple) and r_ and r_[0] else (r_ if isinstance(r_, str) else None)
+                    if p_ and not os.path.isabs(p_):
+                        p_ = os.path.join(tour["dir"], p_)
                     if p_ and os.path.isfile(p_):
                         pr = wh_probe(p_)
                         s = dict(s, src=dict(s["src"], path=p_, von=t0, bis=t0 + pr["dur"], dur=pr["dur"], w=pr["w"], h=pr["h"], audio=pr["audio"]), ss=0.0)
@@ -1656,6 +1670,18 @@ MORE_GROUPS = tuple((g_, t_, m_ + ('href="/wandern/video"',)) if g_ == "travel" 
                     for g_, t_, m_ in MORE_GROUPS)
 
 
+# the page of W1 (/wandern): «🎬 Tour-Video» at every finished tour
+WH_WD_HOOKS = [("    ul.appendChild(li); });\n",
+                '    { const a = E("a", "", " 🎬 " + t("Tour video")); a.href = "/wandern/video?tour=" + encodeURIComponent(x.id); li.appendChild(a); }\n'
+                "    ul.appendChild(li); });\n"),
+               ('const L = () => LANG || "en";\n', 'Object.assign(I18N.de, {"Tour video": "Tour-Video"});\nconst L = () => LANG || "en";\n')]
+WH_WD_HOOKED = False
+if "WANDERN_PAGE" in globals() and all(WANDERN_PAGE.count(_a) == 1 for _a, _b in WH_WD_HOOKS) and "/wandern/video?tour=" not in WANDERN_PAGE:
+    for _a, _b in WH_WD_HOOKS:
+        WANDERN_PAGE = WANDERN_PAGE.replace(_a, _b, 1)
+    WH_WD_HOOKED = True
+
+
 # ---- Pi window: «🎬 Tour video» under «Mehr» ----------------------------------------------------------------------------------------
 def _wh_tk_win(self):
     """the same choice as /wandern/video in the window: tour, format, length, overlay, highlights (on / off, order, length), cut"""
@@ -1936,6 +1962,8 @@ def wandern_highlights_selftest():
     assert role_allows("family", "/wandern/video", "GET", {}) or "rec" not in ROLE_PERMS.get("family", ())
     assert not role_allows("kid", "/api/wandern/video", "POST", {"action": "render"}) or "rec" in ROLE_PERMS.get("kid", ())
     assert WH_MORE_OK and 'id="m-tourvideo"' in MORE_PAGE
+    assert "WANDERN_PAGE" not in globals() or "/wandern/video?tour=" in WANDERN_PAGE, "link on the page of W1"
+    assert "WANDERN_BEI_ENDE" not in globals() or (_wh_on_end in WANDERN_BEI_ENDE and wh_live_bild in WANDERN_BEI_BILD), "hooks of W1"
     assert WH_MEDIA.fullmatch("vorschau/h0123456789.jpg") and WH_MEDIA.fullmatch("video_kurz.mp4")
     for bad in ("../x.mp4", "highlights.json", "vorschau/../schnitt.json", "video_x.mp4", "plan_kurz.json"):
         assert not WH_MEDIA.fullmatch(bad), bad

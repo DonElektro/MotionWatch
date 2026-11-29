@@ -351,7 +351,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_28_0.zip"
-ZD_SHA256 = "208597b7b160d4dc1a7bb8cde6d416f020a1aebc4d9a63fc5dec67e57eec7db4"
+ZD_SHA256 = "1394f951de8b935b14f23dd2809b89f39807c4f145f118b492ccee7e543666a7"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -108738,6 +108738,34 @@ WANDERN_PAGE = _zd('639zzzzzzw_wandern_aufnahme/WANDERN_PAGE', ZD_PAGE)
 
 WANDERN_PY = _zd('639zzzzzzw_wandern_aufnahme/WANDERN_PY', "")
 zd_exec(WANDERN_PY and "\n" * 334 + WANDERN_PY, "639zzzzzzw_wandern_aufnahme.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+WH_PY = _zd('639zzzzzzx_wandern_highlights/WH_PY', "")
+zd_exec(WH_PY, "639zzzzzzx_wandern_highlights.py")
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
