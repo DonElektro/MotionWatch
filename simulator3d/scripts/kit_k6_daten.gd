@@ -127,7 +127,7 @@ const AKTIONEN := [
 ]
 
 const WEG := [[-850.0, 490.0], [-884.0, 495.0], [-1024.0, 430.0], [-1095.0, 392.0], [-1190.0, 505.0], [-1252.0, 640.0], [-1330.0, 755.0], [-1388.0, 818.0]]
-const WEG_BREITE := 3.0
+const WEG_BREITE := 30.0                # (a wide valley: the soft guide only pulls back far from the way - Abseits is wanted)
 const WEGE := {}
 
 const CHECKPOINTS := {"start": [-850.0, 489.6], "gang": [-854.6, 489.7], "absatz": [-893.0, 492.0], "gabelung": [-955.0, 463.6],
