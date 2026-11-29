@@ -1,5 +1,0 @@
-{
- "version": "4.28.0",
- "grund": "Trinkwasser + Draussen und Sim 3.83.0: die Workflows «OSM-Pakete» (trinkwasser-1, draussen-1) und «Sim-Pakete» (sim-3.83.0 mit grossvater-web.zip) müssen von main laufen; deren Prüfsummen kommen danach in die signierte Fassung 4.28.0.",
- "bis": "2026-11-30"
-}

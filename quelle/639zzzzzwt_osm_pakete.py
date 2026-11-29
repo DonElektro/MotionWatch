@@ -20,8 +20,8 @@ OP_TAGS = {"trinkwasser": "trinkwasser-1", "draussen": "draussen-1"}
 OP_BASE = {"url": "https://github.com/DonElektro/MotionWatch/releases/download/"}   # + <tag>/<name>; Tests: lokaler Server
 # Werte aus werkzeuge/osm_pakete/paket.py (pins_osm.txt des Workflows «OSM-Pakete»); size 0 = noch nicht freigegeben
 OP_FILES = {
-    "trinkwasser": {"name": "trinkwasser-ch-1.zip", "size": 0, "sha256": "", "unpacked": 0, "datum": ""},
-    "draussen": {"name": "draussen-ch-1.zip", "size": 0, "sha256": "", "unpacked": 0, "datum": ""},
+    "trinkwasser": {"name": "trinkwasser-ch-1.zip", "size": 464330, "sha256": "b8cc0dfd0e0cd4064fd054ae2d338a92385ed9aea737a669937bc34aeda2ef44", "unpacked": 3642806, "datum": "2026-11-27"},
+    "draussen": {"name": "draussen-ch-1.zip", "size": 2241513, "sha256": "c5bc53b363b2c0ec3845e446c63e6e5d77f52fc89b288d96bbb42156a4c76ded", "unpacked": 14871707, "datum": "2026-11-27"},
 }
 OP_PY = r'''OP_FORMAT = 1
 OP_MAX = 40 * 1000 * 1000                                  # hard limit of a package (also unpacked)

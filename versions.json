@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-11-29 04:01",
+ "generated": "2026-11-29 08:37",
  "versions": [
+  {
+   "version": "4.28.0",
+   "file": "webcam_bewegung_4_28_0.py",
+   "url": "",
+   "sha256": "88031af08bd410f8fabaf170299ac957e710ba8d6a538e3e8ff97f9042ee8f8c",
+   "date": "2026-11-29 08:37",
+   "notes": "«💧 Trinkwasser» und «🏕 Draussen» auf der Karte – zwei Offline-Pakete aus OpenStreetMap für die Schweiz und Liechtenstein: Trinkwasser (Trinkwasser / kein Trinkwasser / unklar) und Draussen (Übernachten, Rast, Versorgung, Sicherheit, Unterwegs), Gruppen schaltbar, Antippen zeigt Name, Saisonal, Zugang, Höhe und Bemerkung, «Nächstes Trinkwasser» und «Nächste Übernachtung» mit Distanz, Richtung und Linie; Angaben ohne Gewähr – im Zweifel abkochen.",
+   "size": 3699672,
+   "sig": "5aa77891f5fb7b6b08db0b323e54a9a72d13823380025dfbbe77fb51928a867c92cb7bb6e009445f45a7adf6b30e0baece0fe8a07ebb1e9c99b558c3d61a3501",
+   "data": {
+    "file": "moveeye_daten_4_28_0.zip",
+    "url": "",
+    "sha256": "604d5713c84fa561a815037fd679ed1920b5574038112201e4375ea520b2dd22",
+    "size": 18767054,
+    "sig": "11f9c1f1af3ece3045221bb05de896000f072fa68983cbfbf9e324927267eef1ea890d273dfd035b48f8a245dda964d3e1d532ef61374fc2b22cc09240491c02"
+   }
+  },
   {
    "version": "4.27.0",
    "file": "webcam_bewegung_4_27_0.py",
    "url": "",
    "sha256": "e301bbf5ce66d2f5b5eb8c50a43f73f7d329beb36dea9480ffcae015728f2d06",
-   "date": "2026-11-29 03:54",
+   "date": "2026-11-29 07:09",
    "notes": "Die Kacheln der Homepage-Startseite zeigen kleine Bewegungs-Skizzen als Symbole; ein Schalter wählt «Text», «Symbol + Text» (ab Werk) oder «Nur Symbol».",
    "size": 3697863,
    "sig": "8b039d440f368306fe1d43dcb62e85d317d41a04737c73ec0b3c161226b9b0f70516e0998a36b78bed05d1c0af4978581eafa931d0d66608d940b395f57f240a",
@@ -139,23 +156,6 @@
    }
   },
   {
-   "version": "4.18.1",
-   "file": "webcam_bewegung_4_18_1.py",
-   "url": "",
-   "sha256": "d04f879664e0b21f2cd537b8ef1324b85dc3a55cb9efdaeb2d5f22e5d49df3dd",
-   "date": "2026-11-28 00:41",
-   "notes": "Aufnahmen dürfen bis 8 GB brauchen (vorher 2 GB, höchstens die Hälfte des Laufwerks; beim Update 2 → 8 GB ab 16 GB mit Hinweis); Verlauf: Chip «⏪ bis …» (älteste Aufnahme, Tippen = älteste zuerst), Chip «… MB / … GB» führt zur Einstellung; Suche in den Einstellungen findet «Aufnahmeordner», «Zeitraffer-Ordner» und «Tagen löschen» (auch in «Einfach»)",
-   "size": 4025336,
-   "sig": "2cb3ddb4a2fc5f6f946d4efa40188cd8ec13cca539cd8eb499f1cdba081662705138c61890cbbb4a24ee2f836bb91389794a75786f44fff01faa3148f3cf4b0f",
-   "data": {
-    "file": "moveeye_daten_4_18_1.zip",
-    "url": "",
-    "sha256": "d43005a7bc11445cd157d589d54aea6a948d4aac08b262e5bf029623166b7ce4",
-    "size": 14449814,
-    "sig": "33ed98415f25f240c83efced915c871bd8f31b2f629111636da2567ac94370819bb9de57bf0c77a2ac1d5fb722e302e3ce9d1c05022cc4f3ae95a8c787ec9e08"
-   }
-  },
-  {
    "version": "3.80.0",
    "file": "webcam_bewegung_3_80_0.py",
    "url": "",
@@ -204,49 +204,57 @@
    "sig": "3c0d6ad76326d81ce324c8914ca35b61596ef189eb0e83e04238c5088ad5e2954914805461e7194f7648bb37117d49454eb7d207ff54d89893e10667b26ea80a"
   },
   "pi": {
-   "ver": "3.82.0",
+   "ver": "3.83.0",
    "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-   "size": 44720059,
-   "sha256": "a6f33baa7000da91480503c8e4aee3b3b36f0bf6f06df67db36ee684c2f455e0",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.82.0/MoveEyeSim3D_Pi.zip",
-   "sig": "514c2fbc896007875deae8dde577d9471233415718f71fb6ed19f7684a2568ff6bed10ded3b2cf0cd8bcac68cbff5c312f576571da93e444b069949a2189060c"
+   "size": 44832335,
+   "sha256": "f859baa68f4b940c29f2e9ab10dd6e498b23f0eb3e2045eec1f2a783f0056ad3",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/MoveEyeSim3D_Pi.zip",
+   "sig": "fad86cfd8c2f85bee827edc5249917110441cd1eea5f4c3d7ad34901abf7ed42a9f6b5b6b114f156d124f921614c9e545fc949d77a2da3ad4f29bafc95ad8107"
   },
   "anhang": {
-   "ver": "3.82.0",
-   "version": "3D-5.82.0",
-   "notes": "Klettern und Hüpfen, Roboter-Labor als eigene Seite (roboter-web.zip), Feedback aus dem Labor",
+   "ver": "3.83.0",
+   "version": "3D-5.83.0",
+   "notes": "Knopf-Symbole im Roboter-Labor, Grossvater als eigene Seite (grossvater-web.zip), Hund steuern",
    "mw_min": "3.55.0",
    "win": {
-    "ver": "3.82.0",
+    "ver": "3.83.0",
     "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-    "size": 61182682,
-    "sha256": "4a39b359ab14e501244d79a21479650f2ca11b697dfd20f4a408885cfe4442bc",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.82.0/MotionWatch3D_Simulator.zip",
-    "sig": "09c48792f4a86d7ff0f8272273023e989f3d843b04fe3ae4ed6ed35f798eb397565f196fc976830cf245abeb29ff3c9f8a2fba3a12bf965eac60d6c38888a20b"
+    "size": 61298016,
+    "sha256": "b53b4a374eaac2973241904d3fe54942d96ab58ce603f88b0afa31407b317dfb",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/MotionWatch3D_Simulator.zip",
+    "sig": "ed6f6b04e785cf78cb55158fc9918d14c03550cbf41ad091a635dff7c6017b4ab1ddeda2e15d51951f6de49153d1e19880c5463b8e816c0b138ed7a844019a0d"
    },
    "linux": {
-    "ver": "3.82.0",
+    "ver": "3.83.0",
     "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-    "size": 55239503,
-    "sha256": "7cfc820dacd3d0b92ac09107698f6906d5c26c37a07a5af9ebfeeb84188eaae7",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.82.0/MoveEyeSim3D_Linux.zip",
-    "sig": "b278c1c85b69e5f6cfa2df3a52932a27d24e0ffeec33fe0519f5d80cd920f2fe1f23809e931578afba34c2eff9f46b0bcaac8419c45fde7d1bc388d623aaf40a"
+    "size": 55353951,
+    "sha256": "e943318289b18c8f58f9874f539cc64924ecfeba0a6ef4e061d045ab76decd6d",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/MoveEyeSim3D_Linux.zip",
+    "sig": "f7758a4345d754999dfe727779b72ffb68467912398fece8a86d1387ebf03815aff43dc67267f7ac5d3186e3a1b460730ce03cf5049b9e66e2005a0e5c9faf0c"
    },
    "web": {
-    "ver": "3.82.0",
+    "ver": "3.83.0",
     "file": "simulator3d/anhang/sim-web.zip",
-    "size": 81535023,
-    "sha256": "1a98730303ba04002a7fcbae2770149d3e67f9f98fa6a48901b34d194d8889bc",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.82.0/sim-web.zip",
-    "sig": "c4f0d9bac6a800d763ae7cc80bd492599ac71fb740d07957b284de45e62b19dc9f7200331d81b7e94e3d451d918c1b068c9facf7868c0d1e533a5cf75985b206"
+    "size": 81761004,
+    "sha256": "48a2be2144960e5fb004834a6e67b92f71a63e814f13d17454dc488c2b6d189a",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/sim-web.zip",
+    "sig": "ed612c0c7691e2d3ac20dd294b1f6746de4bef360260010058b593cecba02b356d4485f9a7c50eda95c515079c1227955470ff3e23be1daf75e65291a9018208"
    },
    "roboter": {
-    "ver": "3.82.0",
+    "ver": "3.83.0",
     "file": "simulator3d/anhang/roboter-web.zip",
-    "size": 10934612,
-    "sha256": "1d6f10442dd8cea7ef57882f66c540aad7c287a2ba4706b6715f235bd2ab9c2f",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.82.0/roboter-web.zip",
-    "sig": "589af919602e2e8f18b79868d2e61d8f40a79766f1b7c79fbc21ba75e21bad06a05775caf8bcc37ec2cb81c80370148c6ac63c8f3a376c559203fc20ee5db10e"
+    "size": 10998410,
+    "sha256": "20e75b3934247ec6b49c39cd181501067346f581151a8d40aa63c9f0d36d557d",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/roboter-web.zip",
+    "sig": "349e2694fc00b6970837239bd6c39ef5806ad99e965285d88fb26e0e31d832e2a1216c0968b62a2667e9db0e70b811d5d480800937e9b786da4c60cb48593202"
+   },
+   "grossvater": {
+    "ver": "3.83.0",
+    "file": "simulator3d/anhang/grossvater-web.zip",
+    "size": 77759285,
+    "sha256": "61a93204b1bb98f855120f086737458630d5419257d829417c563a5af7d5da41",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/grossvater-web.zip",
+    "sig": "e178997a5835d7b69c9a8caed37692302456504659718d1e9548eaf04244480af0a05c8780a941b692d96758d0740be8782c6daeb7690209bc635b0c7a7dcd04"
    }
   }
  }
