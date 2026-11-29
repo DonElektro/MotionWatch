@@ -376,7 +376,7 @@ func _lauf() -> void:
 			break
 	ok = await _bis(func(): return k.phase == "ende", 30.0)
 	pruef(ok and k.hud._ende != null, "Ende von Kapitel 5")
-	pruef((k.k3._gang_licht[1] as OmniLight3D).light_energy > 1.0 and k.k3._zug_pt.emitting, "der Gang: Lichtschein und Zugluft")
+	pruef((k.k3.kammer._gang_licht[1] as OmniLight3D).light_energy > 1.0 and k.k3.kammer._zug_pt.emitting, "der Gang: Lichtschein und Zugluft")
 	# the passage: the figure stops a little way in
 	k.phase = "spiel"
 	c({"do": "setzen", "s": 150.3, "q": -24.6})
@@ -385,6 +385,14 @@ func _lauf() -> void:
 		c({"do": "eingabe", "ziel": [wg.x, wg.z], "s": 0.3})
 		await _warte(0.25)
 	pruef(sq().y > -27.2, "der Gang bleibt für Kapitel 6 (q %.2f)" % sq().y)
+	# Kapitel 6 builds the chamber too - without the end of the passage, the stop and the wall (kit_kammer.gd)
+	var vorher: int = k.par.holder.get_child_count()
+	var k6 = load("res://scripts/kit_kammer.gd").new()
+	k6.bauen(k.par, m, {"gang_ende": false, "sperre": false, "mauer": false})
+	var neu = k.par.holder.get_child(k.par.holder.get_child_count() - 1)
+	pruef(k.par.holder.get_child_count() == vorher + 1 and (neu.get_node("kit_mauer") as Node3D).get_child_count() == 0 and k6._sonne_licht != null,
+			"kit_kammer.gd für Kapitel 6: ohne Mauer, ohne Gangende")
+	neu.queue_free()
 	await _film_shots()
 	await _kameras()
 	await _rollen()

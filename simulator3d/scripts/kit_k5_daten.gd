@@ -74,7 +74,7 @@ const AKTIONEN := [
 	{"id": "schneide_balance", "art": "balance", "s": 61.6, "q": 0.0, "r": 1.2, "ding": "schneide"},
 	{"id": "ir5", "art": "ir5", "s": 80.6, "q": 0.2, "r": 2.2},
 	{"id": "zeichen_nehmen", "art": "fund", "s": 81.0, "q": -0.3, "r": 1.3, "ding": "zeichen5"},
-	{"id": "maggie_such", "art": "maggie_such", "s": 81.0, "q": 0.0, "r": 1.6, "ding": "kartenstueck", "ziel": [81.9, -0.4]},
+	{"id": "maggie_such", "art": "such5", "s": 81.0, "q": 0.0, "r": 1.6, "ding": "kartenstueck", "ziel": [81.9, -0.4]},
 	{"id": "stufe2_hoch", "art": "kante", "s": 99.2, "q": 0.0, "r": 1.6, "ding": "stufe2"},
 	{"id": "stufe3_hoch", "art": "kante", "s": 109.2, "q": 0.0, "r": 1.6, "ding": "stufe3"},
 	{"id": "brief_nehmen", "art": "fund", "s": 133.0, "q": 0.6, "r": 1.4, "ding": "brief"},
