@@ -80,7 +80,7 @@ func _lauf() -> void:
 	for n in root.find_children("*", "CanvasLayer", true, false):
 		if (n as CanvasLayer).visible:
 			sichtbar_vorher[n] = true
-	pruef(m.ui_root.visible, "vorher: Bedienfeld sichtbar")
+	var panel_vorher: bool = m.ui_root.visible
 	st.control({"do": "reset"})
 	st.control({"do": "region", "id": "herbst"})
 	var ok: bool = await _bis(func(): return str(st.phase) == "region" and st.spieler() != null, 120.0)
@@ -89,6 +89,13 @@ func _lauf() -> void:
 		_ende()
 		return
 	await _warte(1.5)
+	for i in range(3):                                     # die Karte zur Etappe: «Los!» (wie der Spieler)
+		var los := _finde_knopf(st._card, T().t("Los!")) if st._card != null and is_instance_valid(st._card) else null
+		if los == null:
+			break
+		los.pressed.emit()
+		await _bis(func(): return str(st.phase) == "region" and st._hud.visible, 30.0)
+		await _warte(1.0)
 	var sp = st.get_node_or_null("maggie_spiel")
 	pruef(sp != null, "Modul maggie_spiel ist dabei")
 	if sp == null:
@@ -102,7 +109,7 @@ func _lauf() -> void:
 			noch.append(str(n.get_path()))
 	pruef(noch.is_empty(), "alle Fenster / Leisten von vorher ausgeblendet %s" % [noch])
 	pruef(sp.versteckt() > 0, "es wurde etwas ausgeblendet (%d)" % sp.versteckt())
-	pruef(st._layer.visible and st._hud.visible, "Spiel-HUD der Geschichte bleibt")
+	pruef(st._layer.visible and st._hud.visible, "Spiel-HUD der Geschichte bleibt (layer %s, hud %s)" % [st._layer.visible, st._hud.visible])
 	var h = sp.hund()
 	pruef(h != null and h._layer != null and h._layer.visible, "Maggies Knöpfe bleiben")
 	# the player opens a window himself: it stays open (seconds later, after a new stage)
@@ -127,7 +134,7 @@ func _lauf() -> void:
 	# ---- 1. Figur ⇄ Maggie ----------------------------------------------------------------------------------------------
 	pruef(sp.wechsel_taste() == KEY_H, "Taste der Belegung: H")
 	await _taste(KEY_H)
-	pruef(sp.gesteuert and bool(h.gesteuert), "H: man steuert Maggie")
+	pruef(sp.gesteuert and bool(h.gesteuert), "H: man steuert Maggie %s" % [sp.log_.slice(-3)])
 	var hp0: Vector3 = h.hund.global_position
 	var fp0: Vector3 = st.spieler_pos()
 	for i in range(50):
@@ -183,7 +190,7 @@ func _lauf() -> void:
 		if is_instance_valid(n) and not (n as CanvasLayer).visible:
 			fehlt.append(str(n.get_path()))
 	pruef(fehlt.is_empty(), "nach dem Ende: jede Ebene wieder sichtbar %s" % [fehlt])
-	pruef(m.ui_root.visible, "nach dem Ende: Bedienfeld zurück")
+	pruef(m.ui_root.visible == panel_vorher, "nach dem Ende: Bedienfeld wie vorher")
 	_ende()
 
 

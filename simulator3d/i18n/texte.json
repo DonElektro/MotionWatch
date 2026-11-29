@@ -1820,12 +1820,11 @@
   "it": "%s armeggia con il lucchetto",
   "rm": "%s sa fa da chaffar vi da la serra"
  },
- "%s Maggie steuern": {
-  "en": "%s steer Maggie",
-  "fr": "%s diriger Maggie",
-  "it": "%s guidare Maggie",
-  "rm": "%s manizzar Maggie",
-  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
+ "%s Maggie": {
+  "en": "%s Maggie",
+  "fr": "%s Maggie",
+  "it": "%s Maggie",
+  "rm": "%s Maggie"
  },
  "%s MoveEye hat bemerkt: %s fehlt ✓": {
   "en": "%s MoveEye noticed: %s is missing ✓",

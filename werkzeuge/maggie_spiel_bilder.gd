@@ -31,6 +31,16 @@ func _bild(name: String) -> void:
 	print("BILD ", out + name + ".png ", img.get_size())
 
 
+func _knopf(n: Node, text: String) -> Button:
+	if n is Button and (n as Button).text == text:
+		return n
+	for c in n.get_children():
+		var b := _knopf(c, text)
+		if b != null:
+			return b
+	return null
+
+
 func _lauf() -> void:
 	if handy:
 		DisplayServer.window_set_size(Vector2i(780, 1688))
@@ -51,13 +61,23 @@ func _lauf() -> void:
 	var t0 := Time.get_ticks_msec()
 	while str(st.phase) != "region" and Time.get_ticks_msec() - t0 < 120000:
 		await _warte(0.25)
-	await _warte(4.0)
+	await _warte(2.0)
+	for i in range(3):                                     # die Karte zur Etappe: «Los!»
+		var los := _knopf(st._card, load("res://scripts/i18n.gd").t("Los!")) if st._card != null and is_instance_valid(st._card) else null
+		if los == null:
+			break
+		los.pressed.emit()
+		await _warte(12.0)
+	await _warte(2.0)
 	st.control({"do": "kamera", "yaw": 200.0, "pitch": 0.35, "dist": 6.5})
 	await _warte(1.0)
 	await _bild("region")
 	var sp = st.get_node_or_null("maggie_spiel")
 	if sp != null:
-		sp.wechsel(true)
+		var t1 := Time.get_ticks_msec()
+		while not (str(st.phase) == "region" and st._hud.visible) and Time.get_ticks_msec() - t1 < 60000:
+			await _warte(0.25)
+		print("WECHSEL ", sp.wechsel(true), " ", sp.log_.slice(-2))
 		for k in range(40):
 			sp.test_mv = Vector2(1, 0)
 			await _warte(0.05)

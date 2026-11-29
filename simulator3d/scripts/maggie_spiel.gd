@@ -30,6 +30,9 @@ const NAEHER := 8.0                   # m näher am Ziel als je zuvor = Fortschr
 var main
 var story                             # maggie_story.gd
 var gesteuert := false                # man steuert Maggie, die Figur folgt
+var maggie_gesteuert: bool:           # derselbe Name wie im Kit (kit_abenteuer.maggie_gesteuert)
+	get:
+		return gesteuert
 var test_mv := Vector2.ZERO           # Tests / Bilder: Stick (vor, rechts), solange ≠ 0
 var hilfe_stufe := 0                  # 0 = keine, 1..3 = schon gegeben
 var angebot := false                  # «Zum nächsten Ziel springen» im Pausenmenü
@@ -223,6 +226,11 @@ func wechsel(on: bool, still := false) -> bool:
 	return true
 
 
+func maggie_wechsel(on: bool, still := false) -> bool:
+	"""derselbe Name wie im Kit (kit_abenteuer.maggie_wechsel)"""
+	return wechsel(on, still)
+
+
 func kamera_pos():
 	"""maggie_story._follow_xform: während man Maggie steuert, folgt die Kamera ihr (null = der Figur)"""
 	var h = hund()
@@ -257,9 +265,9 @@ func steuern(a, mv: Vector2, run: bool, dt: float) -> void:
 			else:
 				var tq: Vector3 = b.V(nw)
 				h.idle(h.hund, "")
-				h.walk(h.hund, Vector3(tq.x, 0, tq.z), (5.5 if run else 3.0) * clampf(mv.length(), 0.0, 1.0), dt)
+				h.walk(h.hund, Vector3(tq.x, 0, tq.z), (4.5 if run else 2.0) * clampf(mv.length(), 0.0, 1.0), dt)
 	var d := Vector2(hw.x - fp.x, hw.z - fp.z)
-	a.ctl_run = d.length() > 5.0
+	a.ctl_run = run or d.length() > 3.5                     # (Maggie trabt: die Figur rennt, sonst bleibt sie zurück)
 	if d.length() > 2.0:
 		a.ctl_move = d.normalized() * clampf((d.length() - 1.6) / 1.0, 0.35, 1.0)
 	else:
@@ -417,7 +425,7 @@ func pause_knoepfe(row: Control, button: Callable) -> void:
 
 func hilfe_text() -> String:
 	var k := OS.get_keycode_string(wechsel_taste()) if wechsel_taste() != 0 else ""
-	return (" · " + T.t("%s Maggie steuern", [k])) if k != "" else ""
+	return (" · " + T.t("%s Maggie", [k])) if k != "" else ""
 
 
 func _log(s: String) -> void:
