@@ -1,0 +1,567 @@
+{
+ "_info": "Erzähler und {bezug}: vorgesprochen mit Piper (werkzeuge/stimmen/stimmen.py), nur Deutsch.",
+ "stimmen": {
+  "erzaehler": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/high/de_DE-thorsten-high",
+  "grossvater": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/high/de_DE-thorsten-high",
+  "lia": "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/kerstin/low/de_DE-kerstin-low"
+ },
+ "lizenz": "Piper (MIT); die Lizenz jeder Stimme steht in ihrer MODEL_CARD (hier als MODEL_CARD_<rolle>.txt dabei)",
+ "zeilen": {
+  "Die Alp Tschuggen. Regen seit Mittag.": {
+   "datei": "724a4aa0e100.ogg",
+   "wer": "erzaehler"
+  },
+  "1974. Am selben Tisch.": {
+   "datei": "2c70d8e0d7dd.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Am selben Tisch.": {
+   "datei": "8eba755fe93c.ogg",
+   "wer": "erzaehler"
+  },
+  "Wir kommen beide zurück, Toni. Versprochen.": {
+   "datei": "19988c9b3b80.ogg",
+   "wer": "grossvater"
+  },
+  "Der Regen hört auf. Es wird Nacht.": {
+   "datei": "7ff5c77a27f5.ogg",
+   "wer": "erzaehler"
+  },
+  "Später. Der Himmel ist klar. Unten rauscht der Bach.": {
+   "datei": "0955153153b9.ogg",
+   "wer": "erzaehler"
+  },
+  "Am Morgen.": {
+   "datei": "9fe2a394e9f8.ogg",
+   "wer": "erzaehler"
+  },
+  "Der Grat. Sturm. Und nur noch eine Hand am Fels.": {
+   "datei": "ddfbdbd48c0e.ogg",
+   "wer": "erzaehler"
+  },
+  "Drei Tage vorher.": {
+   "datei": "25f827cb2246.ogg",
+   "wer": "erzaehler"
+  },
+  "Die Karte des Grossvaters führt in die Bachschlucht unter der Alp.": {
+   "datei": "a25cc564c518.ogg",
+   "wer": "erzaehler"
+  },
+  "Die Karte des Vaters führt in die Bachschlucht unter der Alp.": {
+   "datei": "0fd96dc8f6a8.ogg",
+   "wer": "erzaehler"
+  },
+  "Wo der Bach zum ersten Mal fällt.": {
+   "datei": "a4a2d0aa6832.ogg",
+   "wer": "erzaehler"
+  },
+  "1974. Genau hier.": {
+   "datei": "258736a5d93f.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Genau hier.": {
+   "datei": "52bd3b273068.ogg",
+   "wer": "erzaehler"
+  },
+  "Dann such schon mal dein Portemonnaie, Toni.": {
+   "datei": "ada4c5be402a.ogg",
+   "wer": "grossvater"
+  },
+  "Na? Auch auf der Suche nach dem Schatz von deinem Grossvater?": {
+   "datei": "f6021244e451.ogg",
+   "wer": "lia"
+  },
+  "Na? Auch auf der Suche nach dem Schatz von deinem Vater?": {
+   "datei": "09cf70380e70.ogg",
+   "wer": "lia"
+  },
+  "Lia. Lia Arnold. Toni war mein Grossvater. Und du: zu langsam. ;-)": {
+   "datei": "92862bd83767.ogg",
+   "wer": "lia"
+  },
+  "Lia. Lia Arnold. Toni war mein Vater. Und du: zu langsam. ;-)": {
+   "datei": "e93d84229bf6.ogg",
+   "wer": "lia"
+  },
+  "Am Abend. Oben am Rand der Schlucht.": {
+   "datei": "819d2ba10c8e.ogg",
+   "wer": "erzaehler"
+  },
+  "Tonis Notizbuch. Aufgeschlagen.": {
+   "datei": "4dc5aa50650e.ogg",
+   "wer": "erzaehler"
+  },
+  "Maggie schnüffelt am Fels. Sie hat etwas!": {
+   "datei": "d50deb2ff619.ogg",
+   "wer": "erzaehler"
+  },
+  "Am Morgen. Lias Zelt steht noch da – leer.": {
+   "datei": "91f73ab713c8.ogg",
+   "wer": "erzaehler"
+  },
+  "Eine Stunde später. Am Ufer des Gumpisees.": {
+   "datei": "6cf690ec3114.ogg",
+   "wer": "erzaehler"
+  },
+  "«Treffpunkt Biwak. Wer zuerst da ist, macht Tee.»": {
+   "datei": "eb6c24ab4a9f.ogg",
+   "wer": "grossvater"
+  },
+  "Ich war schneller. Schon wieder.": {
+   "datei": "f7b085d17054.ogg",
+   "wer": "lia"
+  },
+  "Die Zeichen waren unter dem Moos. Ich hatte keine Zeit.": {
+   "datei": "c79823a1f26d.ogg",
+   "wer": "lia"
+  },
+  "Dein Grossvater hat meinen im Sturm zurückgelassen. Das weisst du, oder?": {
+   "datei": "b5dc9bd2d8d5.ogg",
+   "wer": "lia"
+  },
+  "Dein Vater hat meinen im Sturm zurückgelassen. Das weisst du, oder?": {
+   "datei": "a05beadfe323.ogg",
+   "wer": "lia"
+  },
+  "Na gut. Bis zum Biwak. Dann sehen wir weiter.": {
+   "datei": "c14f5a6ccb5d.ogg",
+   "wer": "lia"
+  },
+  "1974. Am selben Ufer.": {
+   "datei": "b6c784352223.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Am selben Ufer.": {
+   "datei": "ec168b2e2dff.ogg",
+   "wer": "erzaehler"
+  },
+  "… bringt der andere die Karte zu Ende. Versprochen. Bis zum Sonnenaufgang auf dem Grat.": {
+   "datei": "6c98f20895fc.ogg",
+   "wer": "grossvater"
+  },
+  "– zahlt den Kaffee. Ich weiss, Toni.": {
+   "datei": "b218b6a65981.ogg",
+   "wer": "grossvater"
+  },
+  "Am Abend. Ein Feuer am Ufer.": {
+   "datei": "23f6f5200ccd.ogg",
+   "wer": "erzaehler"
+  },
+  "Das hier hat Toni geschrieben. Lies.": {
+   "datei": "cd0ac0b2827e.ogg",
+   "wer": "lia"
+  },
+  "Toni lebt noch, weisst du. Er redet nur nicht darüber. Nie.": {
+   "datei": "159ce5e7cfb4.ogg",
+   "wer": "lia"
+  },
+  "Dann finden wir es raus. Am Biwak.": {
+   "datei": "6c8de945c250.ogg",
+   "wer": "lia"
+  },
+  "Unter dem Riss: eine alte Kiste in einer Nische. Mit drei Rädchen statt einem Schlüssel.": {
+   "datei": "e92ccc446349.ogg",
+   "wer": "erzaehler"
+  },
+  "Am Morgen. Das Couloir über dem Gumpisee. Nebel.": {
+   "datei": "f0b455210849.ogg",
+   "wer": "erzaehler"
+  },
+  "Ich geh schon mal vor. Maggie kommt mit, die kennt den Weg.": {
+   "datei": "4920b14a2d15.ogg",
+   "wer": "lia"
+  },
+  "Na endlich. Ich dachte schon, du gehst im Nebel verloren.": {
+   "datei": "57d149f59c5b.ogg",
+   "wer": "lia"
+  },
+  "Ich war fünf Meter vor dir. In Nebel-Metern sind das viele.": {
+   "datei": "6f9ef554af82.ogg",
+   "wer": "lia"
+  },
+  "Ab hier seilen wir uns an. Ich sichere dich.": {
+   "datei": "4ab7327e7b65.ogg",
+   "wer": "lia"
+  },
+  "An jedem Haken: erst einhängen, dann klettern. Sonst bleibst du am Seil hängen.": {
+   "datei": "4abb3b7e6a40.ogg",
+   "wer": "lia"
+  },
+  "Das alte Biwak. Seit 1974 hat sich hier wenig verändert.": {
+   "datei": "da2de57ba072.ogg",
+   "wer": "erzaehler"
+  },
+  "Das alte Biwak. Seit 2000 hat sich hier wenig verändert.": {
+   "datei": "28f14b7a9da3.ogg",
+   "wer": "erzaehler"
+  },
+  "Hier haben sie übernachtet. Toni und dein Grossvater.": {
+   "datei": "b60ece358c43.ogg",
+   "wer": "lia"
+  },
+  "Hier haben sie übernachtet. Toni und dein Vater.": {
+   "datei": "5bdf4b442394.ogg",
+   "wer": "lia"
+  },
+  "1974. Der Sturm kam schneller als gedacht.": {
+   "datei": "fcf211b0adf6.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Der Sturm kam schneller als gedacht.": {
+   "datei": "c32801c9c29a.ogg",
+   "wer": "erzaehler"
+  },
+  "Bleib im Biwak, Toni. Ich steige ab und hole Hilfe. Ich komme zurück. Versprochen.": {
+   "datei": "1cd2d7f93fa6.ogg",
+   "wer": "grossvater"
+  },
+  "«Zwei Tage nach dem Sturm. Biwak leer. Toni nicht mehr da. Keine Spur.»": {
+   "datei": "108456e70a9b.ogg",
+   "wer": "erzaehler"
+  },
+  "Und Toni dachte die ganze Zeit, er hätte ihn zurückgelassen.": {
+   "datei": "9593c53df01c.ogg",
+   "wer": "lia"
+  },
+  "Lia sagt lange nichts.": {
+   "datei": "20409fab365a.ogg",
+   "wer": "erzaehler"
+  },
+  "So lange hat er geglaubt, er sei allein gelassen worden.": {
+   "datei": "f7cb3e382190.ogg",
+   "wer": "lia"
+  },
+  "Die Nacht kommt. Über dem Biwak die Sterne.": {
+   "datei": "994591b874ed.ogg",
+   "wer": "erzaehler"
+  },
+  "Dann gehen wir in der Nacht. Mit Stirnlampen. Zusammen.": {
+   "datei": "d86c03290172.ogg",
+   "wer": "lia"
+  },
+  "Gut gemacht. Jetzt kommt der Spalt – da hilft nur das Stahlseil an der Wand.": {
+   "datei": "3a4e88a0f8b1.ogg",
+   "wer": "lia"
+  },
+  "Drei Uhr in der Nacht. Der Südgrat zum Tschingelspitz.": {
+   "datei": "f1a4f59923ba.ogg",
+   "wer": "erzaehler"
+  },
+  "Hier sind sie hinauf, dein Grossvater und Toni. Im Sturm.": {
+   "datei": "c11521e8da10.ogg",
+   "wer": "lia"
+  },
+  "Hier sind sie hinauf, dein Vater und Toni. Im Sturm.": {
+   "datei": "f6dfbff080b4.ogg",
+   "wer": "lia"
+  },
+  "Spürst du den Wind? Wenn eine Böe kommt: runter in die Hocke – oder halt dich am Fels fest.": {
+   "datei": "9fdc6119f35a.ogg",
+   "wer": "lia"
+  },
+  "Ich hab dich! Ich lass nicht los!": {
+   "datei": "3664f6019dcc.ogg",
+   "wer": "lia"
+  },
+  "Diesmal lässt niemand jemanden zurück.": {
+   "datei": "84e8de94b2b4.ogg",
+   "wer": "lia"
+  },
+  "Hinter dem Steinmann. Der Sturm tobt über den Grat.": {
+   "datei": "da47394f7615.ogg",
+   "wer": "erzaehler"
+  },
+  "Hier hat er gewartet, oder? Nach dem Sturm. Auf Toni.": {
+   "datei": "4b5eb93eba3a.ogg",
+   "wer": "lia"
+  },
+  "1974. Am Morgen nach dem Sturm.": {
+   "datei": "c3d273894a52.ogg",
+   "wer": "erzaehler"
+  },
+  "2000. Am Morgen nach dem Sturm.": {
+   "datei": "d8791a36f717.ogg",
+   "wer": "erzaehler"
+  },
+  "Toni ist fort. Aber das Versprechen bleibt.": {
+   "datei": "3087e050b67f.ogg",
+   "wer": "grossvater"
+  },
+  "Das letzte Stück der Karte lege ich hierher. Wer es findet, findet auch den Weg.": {
+   "datei": "257b6818ef60.ogg",
+   "wer": "grossvater"
+  },
+  "Die Linie endet nicht am Gipfel … sie führt zur Gipfelbox.": {
+   "datei": "0788c7abeb50.ogg",
+   "wer": "lia"
+  },
+  "Der Tschingelspitz. Zweitausendzweihundertzweiundfünfzig Meter. Noch ist es dunkel.": {
+   "datei": "b1feed40616b.ogg",
+   "wer": "erzaehler"
+  },
+  "Die Gipfelbox. Mach du sie auf.": {
+   "datei": "4d8932341d71.ogg",
+   "wer": "lia"
+  },
+  "Toni, ich habe dich nicht zurückgelassen. Ich bin hinunter, um Hilfe zu holen – und als wir kamen, warst du fort.": {
+   "datei": "23f6ec45e503.ogg",
+   "wer": "grossvater"
+  },
+  "Die Kluft habe ich verschlossen. Ich öffne sie nur mit dir. Das habe ich versprochen.": {
+   "datei": "41458596d90f.ogg",
+   "wer": "grossvater"
+  },
+  "Wenn du das liest: Komm hinauf. Ich warte beim Steinmann.": {
+   "datei": "5686edb1bfe7.ogg",
+   "wer": "grossvater"
+  },
+  "Das ist Tonis Schrift. Er war hier. Viele Jahre später.": {
+   "datei": "8e57325f4a25.ogg",
+   "wer": "lia"
+  },
+  "«Allein mache ich sie nicht auf. Das war unser Versprechen. Vielleicht schaffen es unsere Kinder.»": {
+   "datei": "6505715bf7d1.ogg",
+   "wer": "lia"
+  },
+  "Er hat es nie jemandem erzählt. Nicht einmal mir.": {
+   "datei": "9c72b4851333.ogg",
+   "wer": "lia"
+  },
+  "Im Osten wird der Himmel blau. Noch eine halbe Stunde.": {
+   "datei": "2de7ee9f9078.ogg",
+   "wer": "erzaehler"
+  },
+  "Toni hat immer gesagt, auf einem Gipfel redet man nicht. Man wartet.": {
+   "datei": "3a9bb7c202e9.ogg",
+   "wer": "lia"
+  },
+  "Vielleicht haben sie es voneinander.": {
+   "datei": "2fae05d42389.ogg",
+   "wer": "lia"
+  },
+  "Und dann kommt das Licht.": {
+   "datei": "7a1dafa9628a.ogg",
+   "wer": "erzaehler"
+  },
+  "Siehst du? Genau dafür sind sie hier hinauf.": {
+   "datei": "d9d91a2151ff.ogg",
+   "wer": "lia"
+  },
+  "Maggie, komm her. Das hier hat Toni als junger Bergführer bekommen.": {
+   "datei": "f09d2c5e7f72.ogg",
+   "wer": "lia"
+  },
+  "Für die tapferste Bergführerin vom ganzen Grat.": {
+   "datei": "83f66fb4e3de.ogg",
+   "wer": "lia"
+  },
+  "Und jetzt: die Kluft. Zusammen.": {
+   "datei": "a1a7ac841fda.ogg",
+   "wer": "lia"
+  },
+  "Das hat er gemacht. Damit es keiner allein öffnet.": {
+   "datei": "4499505b6373.ogg",
+   "wer": "lia"
+  },
+  "Drinnen bellt Maggie. Es hallt.": {
+   "datei": "f7a30c497221.ogg",
+   "wer": "erzaehler"
+  },
+  "Dann machen wir sie jetzt auf. Zusammen. Auf drei.": {
+   "datei": "15f8b28bcb12.ogg",
+   "wer": "lia"
+  },
+  "Die Steine fallen. Und das erste Licht des Tages fällt in die Kluft.": {
+   "datei": "63440ca81543.ogg",
+   "wer": "erzaehler"
+  },
+  "Oh …": {
+   "datei": "9f0ff5cc7d1f.ogg",
+   "wer": "lia"
+  },
+  "Kristalle. Hunderte. Klar wie Eis, und im Morgenlicht golden.": {
+   "datei": "2074f1dcbdfd.ogg",
+   "wer": "erzaehler"
+  },
+  "Für Toni und mich – und für die, die nach uns kommen. Nehmt nichts mit ausser dem Blick.": {
+   "datei": "8695854a9f64.ogg",
+   "wer": "grossvater"
+  },
+  "Das ist der Schatz. Nicht die Kristalle. Dass sie es beide gehalten haben.": {
+   "datei": "085c666ae71b.ogg",
+   "wer": "lia"
+  },
+  "Maggie schnüffelt an der hinteren Wand. Ihr Fell bewegt sich.": {
+   "datei": "f98600af852e.ogg",
+   "wer": "erzaehler"
+  },
+  "Ich bleibe hier. Mit dem Schatz. Und diesmal warte ich wirklich.": {
+   "datei": "a6e31d8f7506.ogg",
+   "wer": "lia"
+  },
+  "Die Messerschneide. Einer nach dem anderen.": {
+   "datei": "22d0354e1475.ogg",
+   "wer": "lia"
+  },
+  "Da vorne – der Steinmann! Dahinter ist Schutz!": {
+   "datei": "58b1d91189b7.ogg",
+   "wer": "lia"
+  },
+  "Der Morgen nach dem Sonnenaufgang. Die Kristallkluft. Das Versprechen ist eingelöst.": {
+   "datei": "c01cabbedb78.ogg",
+   "wer": "erzaehler"
+  },
+  "Da hinten zieht es. Spürst du das?": {
+   "datei": "4ae512f5ab8d.ogg",
+   "wer": "lia"
+  },
+  "Geh du. Es ist die Karte von deinem Grossvater. Ich bleibe hier – und diesmal warte ich wirklich.": {
+   "datei": "dbc349b641aa.ogg",
+   "wer": "lia"
+  },
+  "Geh du. Es ist die Karte von deinem Vater. Ich bleibe hier – und diesmal warte ich wirklich.": {
+   "datei": "6632c779b8f3.ogg",
+   "wer": "lia"
+  },
+  "Dann komme ich dich holen. Zu langsam bist du ja.": {
+   "datei": "46b57abca3f7.ogg",
+   "wer": "lia"
+  },
+  "1974. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo.": {
+   "datei": "b2f15cebf2a0.ogg",
+   "wer": "grossvater"
+  },
+  "2000. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo.": {
+   "datei": "0abe26d0fbce.ogg",
+   "wer": "grossvater"
+  },
+  "Was ich gefunden habe, schreibe ich nicht auf. Ich zeichne nur mein Zeichen – und Steinmannli, wie nur ich sie baue: drei Steine, und oben ein kleiner Zeiger.": {
+   "datei": "d3b0790c00a1.ogg",
+   "wer": "grossvater"
+  },
+  "Dann reisst der Nebel auf.": {
+   "datei": "e28b25202d9c.ogg",
+   "wer": "erzaehler"
+  },
+  "Unten ein grünes Tal. Dunkler Arvenwald, ein silberner Bach, Wasserfälle, eine Wiese voller Blumen. Kein Weg, kein Dach, kein Zaun.": {
+   "datei": "85af654eeedb.ogg",
+   "wer": "erzaehler"
+  },
+  "Und da steht er. Weiss wie Schnee. Er rennt nicht weg.": {
+   "datei": "570bf63f15bc.ogg",
+   "wer": "erzaehler"
+  },
+  "Ein Jahr nach 1974. Ich bin wieder hier. Ich habe niemandem davon erzählt, nicht einmal Toni hätte ich es erzählt, glaube ich.": {
+   "datei": "dbf418fd8332.ogg",
+   "wer": "grossvater"
+  },
+  "Ein Jahr nach 2000. Ich bin wieder hier. Ich habe niemandem davon erzählt, nicht einmal Toni hätte ich es erzählt, glaube ich.": {
+   "datei": "acad796ec96b.ogg",
+   "wer": "grossvater"
+  },
+  "Ein Ort, den keiner kennt, gehört den Tieren. Wenn ich ihn verrate, kommen Wege. Dann Bänke. Dann Leute. Dann gehen die Tiere. Also schweige ich – und schaue.": {
+   "datei": "c2452860c2db.ogg",
+   "wer": "grossvater"
+  },
+  "Das Band ist abgebrochen. Der Steinbock wartet, bis man ihm folgt – dann geht er voraus, über ein schmales Gemsband.": {
+   "datei": "fbdac3bb4853.ogg",
+   "wer": "erzaehler"
+  },
+  "Moos wie ein Teppich. Stämme wie Brücken. Arven, älter als jede Karte.": {
+   "datei": "084c58897061.ogg",
+   "wer": "erzaehler"
+  },
+  "Diese Arve war schon alt, als mein Grossvater geboren wurde. Der Tannenhäher pflanzt sie, ohne es zu wissen: er versteckt die Nüsschen und vergisst ein paar.": {
+   "datei": "9404e36c8ee4.ogg",
+   "wer": "grossvater"
+  },
+  "Hundert Jahre später steht ein Baum. Ich habe gelernt: die besten Dinge hier hat niemand geplant. Darum plane ich hier nichts.": {
+   "datei": "09fb2d4a9a6e.ogg",
+   "wer": "grossvater"
+  },
+  "Am Fels steht er wieder und schaut zurück. Als wollte er sagen: hier entlang.": {
+   "datei": "8e1790449eec.ogg",
+   "wer": "erzaehler"
+  },
+  "Die Schlucht. Türkise Gumpen, Gischt, Moos. Um Mittag scheint die Sonne bis auf den Grund.": {
+   "datei": "8252d2a9f4bd.ogg",
+   "wer": "erzaehler"
+  },
+  "Da kommt der Steinbock über die nassen Felsen herunter – und verschwindet im Wasserfall.": {
+   "datei": "56dc655639d1.ogg",
+   "wer": "erzaehler"
+  },
+  "Drei Sekunden später steht er oben am Rand, tropfnass, und schaut herunter.": {
+   "datei": "16e2d6072920.ogg",
+   "wer": "erzaehler"
+  },
+  "Hinter dem Wasser: eine trockene Nische. Ein Steinmannli, das seit Jahren kein Mensch gesehen hat.": {
+   "datei": "207ea24bf8a0.ogg",
+   "wer": "erzaehler"
+  },
+  "Hinter dem Wasser ist es so laut, dass man nichts mehr denkt. Hier sitze ich manchmal eine Stunde. Ich habe an Toni gedacht.": {
+   "datei": "c68423c60bc6.ogg",
+   "wer": "grossvater"
+  },
+  "Ich hätte ihm dieses Tal so gern gezeigt. Aber ein Versprechen ist ein Versprechen – und ein Geheimnis ist ein Geheimnis. Ich glaube, er hätte es verstanden. Ich hoffe es.": {
+   "datei": "924b6209d4fb.ogg",
+   "wer": "grossvater"
+  },
+  "Eine Wiese, die noch nie gemäht wurde. Murmeltiere. Gämsen ganz nah. Hinten der Talschluss, ein dünner Wasserfall aus grosser Höhe.": {
+   "datei": "addc3da0aa44.ogg",
+   "wer": "erzaehler"
+  },
+  "Ein Feuerring, lange kalt. Ein Blechbecher an einem Haken. Eine Steinbank. Kerben im Fels – ein Strich für jedes Jahr.": {
+   "datei": "248fbbac985f.ogg",
+   "wer": "erzaehler"
+  },
+  "Ich habe dieses Tal nie jemandem gezeigt. Nicht, weil ich es für mich wollte – sondern weil es niemandem gehört.": {
+   "datei": "2e7b16000b93.ogg",
+   "wer": "grossvater"
+  },
+  "Ich habe hier nie etwas mitgenommen: keinen Kristall, keine Blume, keinen Stein. Nur Bilder im Kopf. Mach es auch so. Schau, so lange du willst. Und dann geh leise wieder.": {
+   "datei": "ed1a596b0e05.ogg",
+   "wer": "grossvater"
+  },
+  "Am Ende des Tals habe ich etwas gefunden, das ich nicht verstehe. Vielleicht verstehst du es. Geh hin, wenn die Sonne den Riedspitz berührt.": {
+   "datei": "e0e9d4ff0629.ogg",
+   "wer": "grossvater"
+  },
+  "Vor vielen Jahren. Der Grossvater als junger Mann, ein Stück Käse, die Bank.": {
+   "datei": "60ce44219c92.ogg",
+   "wer": "erzaehler"
+  },
+  "Vor vielen Jahren. Der Vater als junger Mann, ein Stück Käse, die Bank.": {
+   "datei": "77ef56358c41.ogg",
+   "wer": "erzaehler"
+  },
+  "Zwanzig Meter weiter steht ein junger weisser Steinbock. Er macht kein Foto. Er schaut nur.": {
+   "datei": "4eaf4c274907.ogg",
+   "wer": "erzaehler"
+  },
+  "Das letzte Licht streift flach über die Wand.": {
+   "datei": "d3362a9e82de.ogg",
+   "wer": "erzaehler"
+  },
+  "Und Linien erscheinen, die vorher niemand gesehen hat. Ein Kreis, drei Punkte, ein Strich nach oben.": {
+   "datei": "7f442b31f0b4.ogg",
+   "wer": "erzaehler"
+  },
+  "Daneben, klein, eine Kerbe: «G». Er war hier. Aber das Zeichen ist nicht von seiner Hand.": {
+   "datei": "eb5afbfa866d.ogg",
+   "wer": "erzaehler"
+  },
+  "Der Steinbock steigt über ein Band in der Wand hinauf. Auf halber Höhe bleibt er stehen, schaut zurück – und ist weg.": {
+   "datei": "2ed8979502df.ogg",
+   "wer": "erzaehler"
+  },
+  "Der Grossvater hatte recht. Manche Dinge versteht man nicht an einem Tag.": {
+   "datei": "d54dcdd680a7.ogg",
+   "wer": "erzaehler"
+  },
+  "Der Vater hatte recht. Manche Dinge versteht man nicht an einem Tag.": {
+   "datei": "978503a2fcaf.ogg",
+   "wer": "erzaehler"
+  }
+ }
+}
