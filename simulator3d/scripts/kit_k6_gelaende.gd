@@ -355,9 +355,12 @@ static func _achse(p: Vector2) -> Array:
 			best_d = dd
 			var dir := ab / sqrt(l2)
 			var side := (p - q).dot(Vector2(-dir.y, dir.x))      # downstream to the north: + = east
-			res = [_ax_len[i] + tc * sqrt(l2), side if absf(side) > 0.001 else 0.0, i, tc, maxf(0.0, -t * sqrt(l2)) if i == 0 else 0.0]
+			res = [_ax_len[i] + tc * sqrt(l2), side if absf(side) > 0.001 else 0.0, i, tc, 0.0]
 			if tc <= 0.0 or tc >= 1.0:                        # beyond a corner: the distance is radial, keep the side
 				res[1] = signf(side) * sqrt(dd) if absf(side) > 0.001 else sqrt(dd)
+	var a0: Vector2 = ACHSE[0][0]                              # behind the start (the cirque): from the first segment only
+	var ab0: Vector2 = (ACHSE[1][0] as Vector2) - a0
+	res[4] = maxf(0.0, -(p - a0).dot(ab0.normalized()))
 	return res
 
 
