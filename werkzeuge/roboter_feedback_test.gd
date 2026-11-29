@@ -104,6 +104,8 @@ func _run() -> void:
 		return _fail("das Labor ist nach dem Start nicht offen")
 	if not r.feedback_on or not r._w.has("feedback"):
 		return _fail("Knopf «Feedback» fehlt im Kopf der Labor-Seite")
+	for i in range(10):                                  # the lab has drawn a few pictures (as when someone clicks)
+		await process_frame
 	(r._w["feedback"] as Button).pressed.emit()
 	await process_frame
 	var dlg = r.feedback_dlg
@@ -119,13 +121,23 @@ func _run() -> void:
 	r._input(ev)
 	if r.paused != was:
 		return _fail("Taste P ging ans Labor, obwohl das Formular offen ist")
+	# the check box «Bildschirmfoto» is clearly visible (own drawn box with a frame, Besitzer 29.11.2026)
+	var cb: CheckBox = dlg._shot
+	var ti := cb.get_theme_icon("unchecked")
+	if ti == null or ti.get_width() < 20 or ti.get_image().get_pixel(1, 10).get_luminance() < 0.6 or not cb.has_theme_stylebox_override("normal"):
+		return _fail("Checkbox «Bildschirmfoto» nicht deutlich sichtbar (Symbol / Rahmen)")
+	if cb.get_theme_icon("checked").get_image().get_pixel(11, 11).is_equal_approx(ti.get_image().get_pixel(11, 11)):
+		return _fail("Checkbox: an und aus sehen gleich aus")
 	# without a browser and without a test address: no address
 	if dlg.test_url == "" and dlg.adresse() != "":
 		return _fail("ausserhalb des Browsers eine Adresse: " + dlg.adresse())
 	if bild != "":                                       # picture of the form (filled), then end
-		dlg.fill({"kind": "bug", "stars": 4, "text": "Beim Drehen an Ort kippt der 4er nach links.", "contact": "", "shot": false})
+		dlg.fill({"kind": "bug", "stars": 4, "text": "Beim Drehen an Ort kippt der 4er nach links.", "contact": "",
+				"shot": _arg("--foto", "") == "an"})
 		for i in range(30):
 			await process_frame
+		if dlg._img != null:
+			print("Labor-Ansicht: ", dlg._img.get_size(), " Mitte ", dlg._img.get_pixel(dlg._img.get_width() / 2, dlg._img.get_height() / 2))
 		var im := root.get_texture().get_image()
 		im.save_png(bild)
 		print("Bild: ", bild, " ", im.get_size())

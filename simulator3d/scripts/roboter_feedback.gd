@@ -148,6 +148,7 @@ func _ready() -> void:
 	_shot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_shot.focus_mode = Control.FOCUS_NONE
 	_shot.toggled.connect(func(_on): _paint_prev())
+	_check_look(_shot)                                   # Besitzer 29.11.2026: clearly visible (frame, contrast)
 	box.add_child(_shot)
 	_prev = TextureRect.new()
 	_prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -179,6 +180,52 @@ func _ready() -> void:
 	add_child(_http)
 	set_kind("idea")
 	set_stars(0)
+
+
+static func check_tex(on: bool, alpha := 1.0) -> ImageTexture:
+	"""a drawn check box 22 × 22: light frame on a dark field, checked = blue with a white tick (the theme draws none)"""
+	var n := 22
+	var im := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0, 0, 0, 0))
+	var frame := (UI.ACC if on else Color("#c8d3e0"))
+	var fill := (UI.ACC if on else UI.FIELD)
+	for y in range(1, n - 1):
+		for x in range(1, n - 1):
+			var edge := x < 3 or y < 3 or x > n - 4 or y > n - 4
+			var corner := (x < 3 or x > n - 4) and (y < 3 or y > n - 4)
+			if corner and (x == 1 or x == n - 2) and (y == 1 or y == n - 2):
+				continue                                 # slightly round corners
+			var c: Color = frame if edge else fill
+			c.a *= alpha
+			im.set_pixel(x, y, c)
+	if on:
+		var pts := [Vector2(5.5, 11.5), Vector2(9.5, 15.5), Vector2(16.5, 6.5)]
+		for i in range(2):
+			var a: Vector2 = pts[i]
+			var b: Vector2 = pts[i + 1]
+			for k in range(40):
+				var p := a.lerp(b, k / 39.0)
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						var q := Vector2i(int(round(p.x)) + dx, int(round(p.y)) + dy)
+						if q.x >= 0 and q.y >= 0 and q.x < n and q.y < n and absi(dx) + absi(dy) < 2:
+							im.set_pixel(q.x, q.y, Color(1, 1, 1, alpha))
+	return ImageTexture.create_from_image(im)
+
+
+func _check_look(cb: CheckBox) -> void:
+	"""the check box of «Bildschirmfoto» with a framed row and a box that stands out on the dark panel"""
+	cb.add_theme_icon_override("checked", check_tex(true))
+	cb.add_theme_icon_override("unchecked", check_tex(false))
+	cb.add_theme_icon_override("checked_disabled", check_tex(true, 0.45))
+	cb.add_theme_icon_override("unchecked_disabled", check_tex(false, 0.45))
+	cb.add_theme_constant_override("h_separation", 10)
+	var st := UI.box(UI.FIELD, UI.MUT.darkened(0.25), 8, 8, 1)
+	for s_ in ["normal", "pressed", "focus", "disabled"]:
+		cb.add_theme_stylebox_override(s_, st)
+	var hv := UI.box(UI.FIELD, UI.ACC, 8, 8, 1)
+	for s_ in ["hover", "hover_pressed"]:
+		cb.add_theme_stylebox_override(s_, hv)
 
 
 func _wrap(l: Label) -> Label:
@@ -218,13 +265,29 @@ func adresse() -> String:
 	return str(o) + PATH
 
 
+func ansicht() -> Image:
+	"""the lab view as it is now (without the panel): the picture of its SubViewport, else the window cut to the 3D area"""
+	if labor == null:
+		return null
+	var im: Image = labor.vp.get_texture().get_image() if labor.vp != null and labor.vp.get_texture() != null else null
+	if im != null and im.get_width() >= 64 and im.get_height() >= 64:
+		return im
+	var whole := get_viewport().get_texture().get_image()
+	if whole == null or whole.is_empty():
+		return null
+	var area = labor._w.get("area")
+	if area is Control and (area as Control).is_visible_in_tree():
+		var r := Rect2i((area as Control).get_global_rect()).intersection(Rect2i(Vector2i.ZERO, whole.get_size()))
+		if r.size.x >= 64 and r.size.y >= 64:
+			return whole.get_region(r)
+	return whole
+
+
 func open() -> void:
 	if visible:
 		get_parent().move_child(self, -1)
 		return
-	_img = null
-	if labor != null and labor.vp != null:               # the lab view as it is now (without the panel)
-		_img = labor.vp.get_texture().get_image()
+	_img = ansicht()
 	_prev.texture = null
 	_status.visible = false
 	_send_b.disabled = false
