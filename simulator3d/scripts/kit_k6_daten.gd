@@ -75,6 +75,8 @@ const DINGE := [
 	{"id": "stamm1", "art": "balken", "s": -1128.0, "q": 403.0, "ls": 3.0, "lq": 0.22, "top": 0.5},
 	{"id": "seite3", "art": "fund", "s": -1172.2, "q": 471.8, "top": 0.1, "form": "dose", "versteckt": true},
 	{"id": "seite4", "art": "fund", "s": -1241.6, "q": 619.7, "top": 0.25, "form": "dose"},
+	# 5 the look-out block of the meadow (the world's, H6W «aussicht_block»): a boulder in front, then up its edge (climbing)
+	{"id": "klotz", "art": "block", "s": -1268.7, "q": 708.0, "ls": 0.7, "lq": 1.0, "top": 1.4, "kante": true, "boden_bei": [-1267.6, 708.0]},
 	{"id": "seite5", "art": "fund", "s": -1318.2, "q": 704.8, "top": 0.35, "form": "dose", "versteckt": true},
 ]
 
@@ -118,6 +120,8 @@ const AKTIONEN := [
 	{"id": "skizze", "art": "skizze", "s": -1290.0, "q": 690.0, "r": 45.0, "prompt": "Skizze hochhalten", "bedingung": "skizze"},
 	{"id": "seite5_nehmen", "art": "fund", "s": -1318.2, "q": 704.8, "r": 1.6, "ding": "seite5"},
 	{"id": "bank", "art": "bank", "s": -1319.5, "q": 706.6, "r": 1.5, "prompt": "Auf die Steinbank sitzen", "einmal": true, "bedingung": "seite5"},
+	{"id": "klotz_hoch", "art": "kante", "s": -1267.6, "q": 708.0, "r": 1.1, "ding": "klotz"},
+	{"id": "block_hoch", "art": "kante", "s": -1269.2, "q": 708.0, "r": 0.9, "ding": "aussicht_block"},
 	# 6 the valley head
 	{"id": "warten", "art": "warten", "s": -1398.0, "q": 838.0, "r": 2.0, "prompt": "Warten, bis die Sonne den Riedspitz berührt", "bedingung": "warten"},
 	{"id": "wand", "art": "wand", "s": -1402.0, "q": 874.0, "r": 4.0, "prompt": "Die Wand untersuchen", "bedingung": "warten"},
@@ -184,6 +188,7 @@ const FOTOS := [
 	["moosblock", -1186.0, 452.0, "aussicht", "Moosblock", "Die Lichtung unter dem Moosblock. Ein guter Platz zum Schauen.", "", 2.6],
 	["steg_brett", -1193.3, 511.1, "gegenstand", "Steg-Brett mit Seil", "Das Brett des {bezug}s. Das Seil hat er selbst geknüpft.", "brett", 2.0],
 	["bergkristall", -1229.0, 590.0, "kristall", "Bergkristall", "Eine Kristallader. Sie glitzert nur, wenn die Sonne in die Schlucht scheint.", "sonne", 1.8],
+	["wiese_block", -1271.4, 708.0, "aussicht", "Aussicht über die Wiese", "Von hier oben: Murmeltiere überall. Und keiner von ihnen hat uns bemerkt. Glaube ich.", "", 1.4],
 	["ammonit", -1345.0, 700.0, "fossil", "Ammonit", "Ein Ammonit im Kalk. Hier war einmal Meer.", "", 2.0],
 	["seelilien", -1290.0, 712.0, "fossil", "Seelilien-Stielglieder", "Kleine Steinscheiben im Bachkies: Seelilien. Noch mehr Meer.", "", 1.6],
 	["becher", -1317.6, 704.4, "gegenstand", "Blechbecher", "Sein Becher. Am Haken, wo er ihn hingehängt hat.", "", 1.6],

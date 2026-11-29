@@ -421,7 +421,13 @@ var _rast: Node3D = null
 
 
 func _wiese_bauen() -> void:
-	"""the resting place is the world's (block, overhang, bench, fire ring): here his cup on its hook and the 23 notches"""
+	"""the resting place is the world's (block, overhang, bench, fire ring): here his cup on its hook and the 23 notches; the
+	top of the world's look-out block as a thing of the course (one climbs it over the boulder in front)"""
+	var ab: Vector2 = G.anker_xz("aussicht_block")
+	var top: float = G.hoehe(ab.x, ab.y) + 2.8
+	var dk: Array = par._deck(ab, 1.8, 2.0, top)
+	par.dinge["aussicht_block"] = {"d": {"id": "aussicht_block", "art": "block", "s": ab.x, "q": ab.y, "ls": 2.0, "lq": 1.8},
+		"c": ab, "top": top, "decks": [dk], "node": null}
 	var rp: Vector2 = daten.ORTE["rastplatz"]
 	var yaw := deg_to_rad(float(G.ANKER["rastplatz"][2]))
 	var vorne := Vector2(sin(yaw), -cos(yaw))
@@ -533,7 +539,22 @@ func kugeln_welt() -> Array:
 # =======================================================================================================================
 # hooks from kit_abenteuer.gd
 # =======================================================================================================================
+var _weg := PackedVector2Array()
+
+
+func _weg_setzen() -> void:
+	"""the soft guide of the figure (kit_figur._fuehrung): the whole way, the chamber and the passage, then the way of the world
+	(kit_k6_gelaende.weg_genau: over the ramps of the gorge) - [s, q] = valley x, z here"""
+	if _weg.is_empty():
+		for p in daten.GANG_WEG:
+			_weg.append(Vector2(float(p[0]), float(p[1])))
+		_weg.append_array(G.weg_genau())
+	if kit.weg.size() != _weg.size():
+		kit.weg = _weg
+
+
 func schritt_start(st: Dictionary) -> void:
+	_weg_setzen()
 	_riss_meldung = {}
 	if str(st.get("bis", "")) == "aktion:skizze":
 		_skizze_hilfe = false
