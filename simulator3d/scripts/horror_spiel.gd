@@ -5,11 +5,11 @@ extends Node
 ##   * Schlanker Bildschirm wie kit_abenteuer.gd (_layers_aus): beim Start der ersten Nacht EINMAL alles ausblenden, was man
 ##     zum Spielen nicht braucht (Bedienfeld, Fenster, Kamerabilder, Leisten …), beim Beenden genau so wieder zeigen.
 ##     Es bleiben: das Spiel-HUD des Hospizes (Titel, die zwei Bilder von MoveEye, Untertitel, Karten), «Erkunden» mit dem
-##     grünen Stick und die Leiste dieses Skripts. Was man während der Nacht SELBST öffnet (F2, «☰ Fenster»), bleibt offen –
+##     grünen Stick und die Leiste dieses Skripts. Was man während der Nacht SELBST öffnet (F2, «Fenster»), bleibt offen –
 ##     nichts wird laufend wieder versteckt (nicht die Falle von erkunden_ruhe.gd vor dem Fix «Flackern»).
-##     «☰ Fenster» = alles zurück / wieder schlank. Beim Gehen zu Fuss übernimmt der ruhige Bildschirm von «Frei erkunden»
+##     «Fenster» = alles zurück / wieder schlank. Beim Gehen zu Fuss übernimmt der ruhige Bildschirm von «Frei erkunden»
 ##     (erkunden_ruhe.gd); das Hospiz-HUD steht dort in der Gruppe «ruhe_bleibt».
-##   * Zu Fuss mit Maggie: «🥾 Erkunden» = «Frei erkunden» (explore.frei_erkunden) vor dem Zelt, mit Stirnlampe. Maggie kommt
+##   * Zu Fuss mit Maggie: «Erkunden» = «Frei erkunden» (explore.frei_erkunden) vor dem Zelt, mit Stirnlampe. Maggie kommt
 ##     mit (Schalter auf der Startkarte, ab Werk an; nur solange das Hospiz läuft, main.ex_maggie danach wie vorher).
 ##     Person ⇄ Maggie: dieselbe Lösung wie «Frei erkunden» und die Kapitel des ersten Spiels (erkunden_hund.gd mit der Belegung
 ##     von erkunden_tasten.gd: Standard H, Controller L3, Knopf in der Hund-Leiste); der andere folgt. Keine zweite Umsetzung.
@@ -28,8 +28,8 @@ const UI = preload("res://scripts/ui_style.gd")
 const BLINKI_FARBE := Color(0.55, 0.9, 1.0)           # wie «blinki» in kit_k*_daten.gd SPRECHER
 # gestaffelte Hilfe pro Lage: [[Sekunden ohne Fortschritt, Text], …]
 const HILFE := {
-	"k1": [[35.0, "Drück «Suchen gehen» – dann mit «🥾 Erkunden» zu Fuss zum warmen Fleck."]],
-	"k1_suche": [[40.0, "Der warme Fleck war im Wärmebild vor dem Zelteingang. Geh mit «🥾 Erkunden» ein paar Schritte hin."],
+	"k1": [[35.0, "Drück «Suchen gehen» – dann mit «Erkunden» zu Fuss zum warmen Fleck."]],
+	"k1_suche": [[40.0, "Der warme Fleck war im Wärmebild vor dem Zelteingang. Geh mit «Erkunden» ein paar Schritte hin."],
 			[85.0, "Immer noch nichts? «Hinweis» zeigt einen schwachen Lichtpunkt an der Stelle."],
 			[150.0, "Drück nochmals «Hinweis», dann findest du ihn sicher."]],
 	"k2": [[45.0, "Öffne «Aufnahmen»: die Ziffern stehen warm an der Hüttenwand – nur im Wärmebild zu sehen."],
@@ -49,10 +49,10 @@ var main:                             # = bergtal_horror.main (set after this no
 		return h.main if h != null else null
 var maggie_mit := true                # «Maggie kommt mit» (Startkarte), gemerkt in user://bergtal_horror.json «spiel_maggie»
 var schlank := false                  # der Bildschirm ist schlank (was ausgeblendet ist: _weg)
-var fenster_zeigen := false           # «☰ Fenster»: alles wieder da (bis nochmals gedrückt)
+var fenster_zeigen := false           # «Fenster»: alles wieder da (bis nochmals gedrückt)
 var _weg := {}                        # instance id -> [WeakRef, sichtbar vorher]
 var _panel_vorher := true
-var _zu_fuss := false                 # «🥾 Erkunden» von hier aus gestartet
+var _zu_fuss := false                 # «Erkunden» von hier aus gestartet
 var _fuss_t := -100.0                 # zuletzt zu Fuss gesehen (Esc beendet erst das Gehen, nicht gleich auch die Pause)
 var _ex_maggie_vorher = null
 var _ex_blinki_vorher = null
@@ -96,9 +96,9 @@ func bauen(ui: Control) -> void:
 	_bar.add_theme_constant_override("separation", 6)
 	_bar.visible = false
 	ui.add_child(_bar)
-	_b_fuss = _knopf(T.t("🥾 Erkunden"), func(): zu_fuss(not _geht()))
-	_b_pause = _knopf(T.t("⏸ Pause"), func(): h._set_pause(not h.paused))
-	_b_fenster = _knopf(T.t("☰ Fenster"), func(): fenster(not fenster_zeigen))
+	_b_fuss = _knopf(T.t("Erkunden"), func(): zu_fuss(not _geht()))
+	_b_pause = _knopf(T.t("Pause"), func(): h._set_pause(not h.paused))
+	_b_fenster = _knopf(T.t("Fenster"), func(): fenster(not fenster_zeigen))
 	_sag = PanelContainer.new()
 	_sag.name = "blinki_sagt"
 	_sag.add_theme_stylebox_override("panel", UI.box(Color(0.03, 0.05, 0.08, 0.82), BLINKI_FARBE, 10, 10, 1))
@@ -145,8 +145,9 @@ func zeige(text: String, secs := 0.0) -> void:
 # 2. schlanker Bildschirm (einmal ausblenden, beim Ende genau so zurück)
 # =======================================================================================================================
 func _bleibt(n: Node) -> bool:
-	for a in [h, main.get("explore"), main.get("rover_pad")]:
-		if a != null and is_instance_valid(a) and (a == n or (a as Node).is_ancestor_of(n) or n.is_ancestor_of(a)):
+	"""a layer of the Hospiz itself or of «Erkunden» (the figure, Maggie, the edge buttons): never hidden here"""
+	for a in [h, main.get("explore")]:
+		if a != null and is_instance_valid(a) and (a == n or (a as Node).is_ancestor_of(n)):
 			return true
 	return false
 
@@ -167,17 +168,9 @@ func ausblenden() -> void:
 	_panel_vorher = main.ui_root == null or main.ui_root.visible
 	if main.has_method("show_panel"):
 		main.show_panel(false)
-	var uil = main.get("ui_layer")
 	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
-		var cl := n as CanvasLayer
-		if not cl.visible:
-			continue
-		if cl == uil:
-			for k in cl.get_children():                 # the layer of the panel: its parts, not «Erkunden» and the stick
-				if k is CanvasItem and (k as CanvasItem).visible and not _bleibt(k):
-					_weg_damit(k)
-			continue
-		if _bleibt(cl):
+		var cl := n as CanvasLayer                      # whole layers like the first game (their own managers may keep
+		if not cl.visible or _bleibt(cl):               # showing their parts every frame - a hidden layer stays hidden)
 			continue
 		var id := cl.get_instance_id()
 		if not _weg.has(id):
@@ -204,14 +197,15 @@ func zurueck() -> void:
 
 
 func fenster(zeigen: bool) -> void:
-	"""«☰ Fenster»: alles zurück (das Bedienfeld auch) – nochmals = wieder schlank (was dann offen ist)"""
+	"""«Fenster»: alles zurück (das Bedienfeld auch) – nochmals = wieder schlank (was dann offen ist)"""
 	if not h.running:
 		return
 	if zeigen:
 		var pv := _panel_vorher
-		_panel_vorher = true
 		zurueck()
 		_panel_vorher = pv
+		if main.has_method("show_panel"):
+			main.show_panel(true)                       # «alles zurück» = the panel too
 		fenster_zeigen = true
 	else:
 		var pv2 := _panel_vorher
@@ -249,6 +243,7 @@ func zu_fuss(an: bool) -> bool:
 	if _ex_blinki_vorher == null:
 		_ex_blinki_vorher = bool(main.get("ex_blinki"))
 		main.ex_blinki = false                      # (Blinki spricht hier selbst, unten - nicht zweimal in der Ecke)
+	_ui_layer(true)                                 # «Erkunden» lives in the layer of the panel: erkunden_ruhe.gd takes over
 	if not bool(ex.frei_erkunden()):
 		_fuss_ende()
 		_meldung(str(main.start_info))
@@ -281,8 +276,17 @@ func _wechsel_text() -> String:
 	return OS.get_keycode_string(code) if code != 0 else "H"
 
 
+func _ui_layer(zeigen: bool) -> void:
+	"""while walking the layer of the panel is visible (erkunden_ruhe.gd keeps it quiet), afterwards slim again"""
+	var uil = main.get("ui_layer")
+	if uil == null or not is_instance_valid(uil) or not _weg.has((uil as Object).get_instance_id()):
+		return
+	(uil as CanvasLayer).visible = zeigen or fenster_zeigen or not schlank
+
+
 func _fuss_ende() -> void:
 	_zu_fuss = false
+	_ui_layer(false)
 	if _ex_maggie_vorher != null:
 		main.ex_maggie = bool(_ex_maggie_vorher)
 		_ex_maggie_vorher = null
@@ -446,7 +450,7 @@ func beginn() -> void:
 		_bar.visible = true
 	if not _begruesst:
 		_begruesst = true
-		sag(T.t("Ich bin Blinki. Wenn du in einem Rätsel feststeckst, sage ich dir Bescheid. «🥾 Erkunden» = zu Fuss, «⏸ Pause» oder Esc = Pause."), 8.0)
+		sag(T.t("Ich bin Blinki. Wenn du in einem Rätsel feststeckst, sage ich dir Bescheid. «Erkunden» = zu Fuss, «Pause» oder Esc = Pause."), 8.0)
 	_farben()
 
 
@@ -470,8 +474,8 @@ func ende() -> void:
 func _farben() -> void:
 	if _b_fuss == null:
 		return
-	_b_fuss.text = T.t("⛺ Zum Lager") if _geht() else T.t("🥾 Erkunden")
-	_b_fenster.text = T.t("☰ Schlank") if fenster_zeigen else T.t("☰ Fenster")
+	_b_fuss.text = T.t("Zum Lager") if _geht() else T.t("Erkunden")
+	_b_fenster.text = T.t("Schlank") if fenster_zeigen else T.t("Fenster")
 
 
 func _process(_dt: float) -> void:
@@ -481,6 +485,8 @@ func _process(_dt: float) -> void:
 		main.start_info = T.t("Kinder-Modus: «Das Hospiz» ist beendet.")
 		h.stop()
 		return
+	if schlank and not fenster_zeigen and not _geht() and main.ui_root != null and main.ui_root.visible:
+		fenster(true)                               # opened by hand (F2): everything back, nothing hidden again
 	if _geht():
 		_fuss_t = _now()
 	if _zu_fuss and not _geht():
@@ -497,9 +503,10 @@ func _process(_dt: float) -> void:
 		_sag.visible = false
 	if _bar != null:
 		_bar.visible = not h.paused
+		_bar.position = Vector2(16, 40) if not _geht() else Vector2(16, floorf(_bar.get_viewport_rect().size.y * 0.42))
 		_b_fenster.visible = not _geht()            # zu Fuss: «☰ Menü» des ruhigen Bildschirms (erkunden_ruhe.gd)
 		_b_fuss.disabled = h._card != null and is_instance_valid(h._card) and not _geht() and str(h.phase) != "raetsel"
-	if _b_fuss != null and _geht() != (_b_fuss.text == T.t("⛺ Zum Lager")):
+	if _b_fuss != null and _geht() != (_b_fuss.text == T.t("Zum Lager")):
 		_farben()
 
 

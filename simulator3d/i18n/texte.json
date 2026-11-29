@@ -12123,11 +12123,11 @@
   "it": "La macchia calda è appena fuori dalla termocamera – a pochi passi dall'ingresso della tenda. Vai lì – con «Esplorare» o con la vista – e cercala.",
   "rm": "Il fleck chaud è just ordaifer il maletg termic – paucs pass davant l'entrada da la tenda. Va là – cun «Explorar» u cun la vista – e tschertga."
  },
- "Der warme Fleck war im Wärmebild vor dem Zelteingang. Geh mit «🥾 Erkunden» ein paar Schritte hin.": {
-  "en": "In the thermal image the warm spot was in front of the tent entrance. Use «🥾 Explore» and walk a few steps there.",
-  "fr": "Dans l’image thermique, la tache chaude était devant l’entrée de la tente. Avec «🥾 Explorer», fais quelques pas jusque-là.",
-  "it": "Nell’immagine termica la macchia calda era davanti all’ingresso della tenda. Con «🥾 Esplora» fai qualche passo fin lì.",
-  "rm": "En il maletg termic era il fló chaud davant l’entrada da la tenda. Va cun «🥾 Explorar» in pèr pass fin là."
+ "Der warme Fleck war im Wärmebild vor dem Zelteingang. Geh mit «Erkunden» ein paar Schritte hin.": {
+  "en": "In the thermal image the warm spot was in front of the tent entrance. Use «Explore» and walk a few steps there.",
+  "fr": "Dans l’image thermique, la tache chaude était devant l’entrée de la tente. Avec «Explorer», fais quelques pas jusque-là.",
+  "it": "Nell’immagine termica la macchia calda era davanti all’ingresso della tenda. Con «Esplorare» fai qualche passo fin lì.",
+  "rm": "En il maletg termic era il fló chaud davant l’entrada da la tenda. Va cun «Explorar» in pèr pass fin là."
  },
  "Der Wasserfall ist der erste Fall, die Schlucht der zweite. Danach kommt der See.": {
   "en": "The waterfall is the first fall, the gorge the second. Then comes the lake.",
@@ -14539,11 +14539,11 @@
   "it": "Premi ancora «Indizio» e la troverai di sicuro.",
   "rm": "Smatga anc ina giada «Indizi», lura la chattas segir."
  },
- "Drück «Suchen gehen» – dann mit «🥾 Erkunden» zu Fuss zum warmen Fleck.": {
-  "en": "Press «Go and search» – then walk to the warm spot with «🥾 Explore».",
-  "fr": "Appuie sur «Aller chercher» – puis va à pied jusqu’à la tache chaude avec «🥾 Explorer».",
-  "it": "Premi «Vai a cercare» – poi con «🥾 Esplora» vai a piedi fino alla macchia calda.",
-  "rm": "Smatga «Ir a tschertgar» – lura va cun «🥾 Explorar» a pe fin tar il fló chaud."
+ "Drück «Suchen gehen» – dann mit «Erkunden» zu Fuss zum warmen Fleck.": {
+  "en": "Press «Go and search» – then walk to the warm spot with «Explore».",
+  "fr": "Appuie sur «Aller chercher» – puis va à pied jusqu’à la tache chaude avec «Explorer».",
+  "it": "Premi «Vai a cercare» – poi con «Esplorare» vai a piedi fino alla macchia calda.",
+  "rm": "Smatga «Ir a tschertgar» – lura va cun «Explorar» a pe fin tar il fló chaud."
  },
  "DS18B20": {
   "en": "DS18B20",
@@ -24816,11 +24816,11 @@
   "it": "Io (PC)",
   "rm": "Jau (PC)"
  },
- "Ich bin Blinki. Wenn du in einem Rätsel feststeckst, sage ich dir Bescheid. «🥾 Erkunden» = zu Fuss, «⏸ Pause» oder Esc = Pause.": {
-  "en": "I am Blinki. If you get stuck in a riddle, I will let you know. «🥾 Explore» = on foot, «⏸ Pause» or Esc = pause.",
-  "fr": "Je suis Blinki. Si tu bloques sur une énigme, je te le dirai. «🥾 Explorer» = à pied, «⏸ Pause» ou Échap = pause.",
-  "it": "Sono Blinki. Se resti bloccata in un enigma, te lo dico io. «🥾 Esplora» = a piedi, «⏸ Pausa» o Esc = pausa.",
-  "rm": "Jau sun Blinki. Sche ti stas airi tar in enigma, ta di jau quai. «🥾 Explorar» = a pe, «⏸ Pausa» u Esc = pausa."
+ "Ich bin Blinki. Wenn du in einem Rätsel feststeckst, sage ich dir Bescheid. «Erkunden» = zu Fuss, «Pause» oder Esc = Pause.": {
+  "en": "I am Blinki. If you get stuck in a riddle, I will let you know. «Explore» = on foot, «Pause» or Esc = pause.",
+  "fr": "Je suis Blinki. Si tu bloques sur une énigme, je te le dirai. «Explorer» = à pied, «Pause» ou Échap = pause.",
+  "it": "Sono Blinki. Se resti bloccata in un enigma, te lo dico io. «Esplorare» = a piedi, «Pausa» o Esc = pausa.",
+  "rm": "Jau sun Blinki. Sche ti stas airi tar in enigma, ta di jau quai. «Explorar» = a pe, «Pausa» u Esc = pausa."
  },
  "Ich bin das Auge von MoveEye. Ich zeige dir das Bedienfeld des Simulators Schritt für Schritt – und wenn ich blinzle, ist alles gut.": {
   "en": "I am the eye of MoveEye. I show you the control panel of the simulator step by step – and when I blink, all is well.",
@@ -52778,6 +52778,12 @@
   "it": "Alla testa",
   "rm": "Tar il chau"
  },
+ "Zum Lager": {
+  "en": "To the camp",
+  "fr": "Au campement",
+  "it": "Al campo",
+  "rm": "Al champ"
+ },
  "Zum letzten Checkpoint": {
   "en": "To the last checkpoint",
   "fr": "Au dernier point de contrôle",
@@ -54299,12 +54305,6 @@
   "it": "⏳ Aspetta %s",
   "rm": "⏳ Spetga sin %s"
  },
- "⏸ Pause": {
-  "en": "⏸ Pause",
-  "fr": "⏸ Pause",
-  "it": "⏸ Pausa",
-  "rm": "⏸ Pausa"
- },
  "⏹ Ablauf abbrechen": {
   "en": "⏹ Stop the run",
   "fr": "⏹ Interrompre le scénario",
@@ -54525,18 +54525,6 @@
   "fr": "☀ Panneau solaire (watts en plein soleil)",
   "it": "☀ Pannello solare (watt in pieno sole)",
   "rm": "☀ Panel solar (watt cun plain sulegl)"
- },
- "☰ Fenster": {
-  "en": "☰ Windows",
-  "fr": "☰ Fenêtres",
-  "it": "☰ Finestre",
-  "rm": "☰ Fanestras"
- },
- "☰ Schlank": {
-  "en": "☰ Slim",
-  "fr": "☰ Épuré",
-  "it": "☰ Essenziale",
-  "rm": "☰ Simpel"
  },
  "♪ Lautsprecher von MoveEye am PC (Sirene, Wecker, Stimme)": {
   "en": "♪ MoveEye’s speaker on the PC (siren, alarm clock, voice)",
@@ -54831,12 +54819,6 @@
   "fr": "⛺ Mission : surveiller la tente la nuit (4 min, avec MoveEye)",
   "it": "⛺ Compito: sorvegliare la tenda di notte (4 min, con MoveEye)",
   "rm": "⛺ Incumbensa: survegliar la tenda la notg (4 min., cun MoveEye)"
- },
- "⛺ Zum Lager": {
-  "en": "⛺ To the camp",
-  "fr": "⛺ Au campement",
-  "it": "⛺ Al campo",
-  "rm": "⛺ Al champ"
  },
  "✅ Eine Aufgabe für jede Runde (Bonus)": {
   "en": "✅ A task for every round (bonus)",
@@ -56967,12 +56949,6 @@
   "fr": "🥵 Points de sueur",
   "it": "🥵 Punti sudore",
   "rm": "🥵 Puncts da suar"
- },
- "🥾 Erkunden": {
-  "en": "🥾 Explore",
-  "fr": "🥾 Explorer",
-  "it": "🥾 Esplora",
-  "rm": "🥾 Explorar"
  },
  "🦆 Lockvogel erlaubt": {
   "en": "🦆 Decoy allowed",

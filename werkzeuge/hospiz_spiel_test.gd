@@ -87,7 +87,7 @@ func _lauf() -> void:
 	pruef(int(sp.info()["versteckt"]) > 0, "schlank: %d Dinge ausgeblendet" % int(sp.info()["versteckt"]))
 	pruef(h._layer.visible and h._card != null and h._card.is_visible_in_tree(), "Hospiz-Karte sichtbar")
 	pruef(sp._bar.is_visible_in_tree(), "Leiste (Erkunden, Pause, Fenster) sichtbar")
-	pruef(m.explore.is_inside_tree() and not _versteckt_von_sp(m.explore), "«Erkunden» ist nicht ausgeblendet")
+	pruef(not m.ui_layer.visible, "schlank wie im ersten Spiel: die Ebene des Bedienfelds ist aus")
 	# selbst geöffnet bleibt offen (die Falle von erkunden_ruhe.gd vor dem Fix)
 	m.show_panel(true)
 	await _warte(1.2)
@@ -111,6 +111,7 @@ func _lauf() -> void:
 	var bp: Vector3 = h._bed_pos()
 	var pp: Vector3 = m.walker_pos()
 	pruef(Vector2(pp.x - bp.x, pp.z - bp.z).length() < 8.0, "vor dem Zelt (%.1f m)" % Vector2(pp.x - bp.x, pp.z - bp.z).length())
+	pruef(m.ui_layer.visible and m.explore.is_visible_in_tree(), "zu Fuss: «Erkunden» sichtbar (die Ebene ist wieder an)")
 	ok = await _bis(func(): return m.explore.person.hund != null and m.explore.person.hund.hund() != null, 8.0)
 	pruef(ok, "Maggie ist dabei")
 	await _warte(1.5)                                              # erkunden_ruhe.gd scans every 0.25 s
@@ -136,7 +137,7 @@ func _lauf() -> void:
 	pruef(ok and not h.paused, "Esc: zurück zum Lager (keine Pause)")
 	await _warte(0.3)
 	pruef(bool(m.ex_maggie) == maggie0, "main.ex_maggie wie vorher")
-	pruef(h.running and not m.ui_root.visible, "Hospiz läuft weiter, schlank")
+	pruef(h.running and not m.ui_root.visible and not m.ui_layer.visible, "Hospiz läuft weiter, wieder schlank")
 
 	# ---- 3. Blinki: gestaffelte Hilfe im Rätsel 1 ----
 	h._morning()
