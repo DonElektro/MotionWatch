@@ -81,7 +81,7 @@ static func roboter_args(q: Dictionary) -> PackedStringArray:
 	Roboter-Labor (Startoption --roboter=<Wert>, roboter_start.gd); zusammen mit ?grossvater=… gilt das Spiel. Der Wert geht
 	unverändert als «variante» an das Labor (control {"do": "open", "variante": …}; z. B. 4 = der 4er-Roboter), 0 / false = aus"""
 	var v := str(q.get("roboter", "")).to_lower().strip_edges()
-	if q.has("grossvater") or v in ["", "0", "false"] or not v.is_valid_identifier() and not v.is_valid_int():
+	if grossvater_web() or q.has("grossvater") or v in ["", "0", "false"] or not v.is_valid_identifier() and not v.is_valid_int():
 		return PackedStringArray()
 	return PackedStringArray(["--roboter=" + v.left(12)])
 
@@ -90,11 +90,12 @@ static func grossvater_args(q: Dictionary) -> PackedStringArray:
 	"""die Kachel auf der Startseite (22.11.2026): ?grossvater=1 = der Kapitelwähler (vorher die Heldenwahl, wenn keiner
 	gespeichert ist), ?grossvater=1&kapitel=N = gleich Kapitel N; danach geht es Kapitel um Kapitel weiter (kit_abenteuer.gd)"""
 	var a := PackedStringArray()
-	if str(q.get("grossvater", "")) in ["1", "neu", "k2"]:
+	var gv := str(q.get("grossvater", ""))
+	if gv in ["1", "neu", "k2"] or grossvater_web():       # die eigene Web-Ausgabe des Spiels: immer (Grossvater/?kapitel=N)
 		a.append("--grossvater-neu")
 		if str(q.get("kapitel", "")).is_valid_int():
 			a.append("--grossvater-kapitel=" + str(int(str(q["kapitel"]))))
-		elif str(q["grossvater"]) == "k2":                  # (the old address of chapter 2)
+		elif gv == "k2":                                    # (the old address of chapter 2)
 			a.append("--grossvater-kapitel=2")
 		if q.has("name"):                               # tests on the phone: without the start card (…&name=Nina&k2szene=s06_bruecke)
 			a.append("--kit-name=" + str(q["name"]).uri_decode().left(20))
@@ -121,6 +122,10 @@ static func start(main: Node) -> void:
 		print("web: Spar-Modus «%s» (Fenster %d × %d, 3D-Schärfe %.2f)" % [spm, main.get_tree().root.size.x,
 			main.get_tree().root.size.y, vp.scaling_3d_scale])
 	# load statt preload (28.11.2026): die kleine Web-Ausgabe «Roboter-Labor Web» (labor_web.gd) braucht web.gd ohne diese Teile
+	if grossvater_web():                               # «Grossvater Web» (29.11.2026): ohne Demo-MoveEye und ohne Verbindung
+		_web_test(main, q)
+		_fps_takt(main)
+		return
 	var demo = load("res://scripts/web_demo.gd").new()
 	demo.name = "WebDemo"
 	demo.main = main
@@ -130,11 +135,25 @@ static func start(main: Node) -> void:
 	wm.name = "WebMoveEye"
 	wm.main = main
 	main.add_child(wm)
+	_web_test(main, q)
+	_fps_takt(main)
+
+
+static func grossvater_web() -> bool:
+	"""die eigene Web-Ausgabe «Die Karte des Grossvaters» (Vorlage «Grossvater Web», Merkmal «grossvater», 29.11.2026):
+	gleich das Spiel (grossvater_web.gd), ohne das Demo-MoveEye, ohne Verbindung und ohne Roboter-Labor"""
+	return OS.has_feature("grossvater")
+
+
+static func _web_test(main: Node, q: Dictionary) -> void:
 	if q.has("test"):                               # Tests in Chromium: window.mwControl (web_bruecke.gd)
 		var wt = load("res://scripts/web_bruecke.gd").new()
 		wt.name = "WebTest"
 		wt.main = main
 		main.add_child(wt)
+
+
+static func _fps_takt(main: Node) -> void:
 	var t := Timer.new()
 	t.wait_time = 10.0
 	t.autostart = true

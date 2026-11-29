@@ -241,6 +241,17 @@ def lauf(datei):
     hr = ns["hp_fixed_items"]()[0]["get"]().read().decode()
     ok('href="Sim/?roboter=1"' in hr and hr.count('class="tile t-') == 6,
        "SIM3D_WEB %s: Kachel «🤖 Roboter-Labor» → Sim/?roboter=1 auf der Startseite (6 Kacheln)" % ns["HP_ROBOTER_SIM"])
+    sg = dict(ns["SIM3D_GROSSVATER"])                     # 29.11.2026: das Spiel als eigene Seite (grossvater-web.zip) veröffentlicht
+    ns["SIM3D_GROSSVATER"].update(version="3.95.0", size=1, sha256="0" * 64)
+    hg = ns["hp_fixed_items"]()[0]["get"]().read().decode()
+    ok('href="Grossvater/" data-t="gv.all"' in hg and all('href="Grossvater/?kapitel=%d"' % n in hg for n in (1, 2, 3, 4)) and "grossvater=1" not in hg,
+       "grossvater-web.zip veröffentlicht: «▶ Ganzes Spiel» → Grossvater/, Kapitel 1–4 → Grossvater/?kapitel=N (Startseite mit Bildern)")
+    for v_ in ("A", "B"):
+        hk = ns["sb_page_html"](v_, lambda s_, k_: "x.webp", m_, [1, 2, 3, 4])
+        ok('href="Grossvater/" data-t="gv.all"' in hk and 'href="Grossvater/?kapitel=4"' in hk and "grossvater=1" not in hk,
+           "%s: Spiel-Kachel → Grossvater/ (eigene Seite)" % v_)
+    ns["SIM3D_GROSSVATER"].clear(); ns["SIM3D_GROSSVATER"].update(sg)
+    ok("Grossvater/" not in ns["hp_fixed_items"]()[0]["get"]().read().decode(), "ohne grossvater-web.zip: Kachel wie bisher (Sim/?grossvater=1)")
     ns["SIM3D_WEB"].clear(); ns["SIM3D_WEB"].update(sv)
     ok(not re.search(r'(?:src|href|srcset)="(?:https?:)?//', idx) and "http://" not in idx and "https://" not in idx, "keine fremden Adressen in der Seite")
     def lokal(p):

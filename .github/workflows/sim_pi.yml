@@ -7,8 +7,10 @@
 #   roboter roboter-web.zip             Roboter-Labor im Browser (Vorlage «Roboter-Labor Web», Hauptszene labor.tscn, Besitzer
 #          28.11.2026): nur das Labor, ohne die Welt des Simulators; MoveEye lädt es nach Homepage → Roboter/ (sim_web_paket.py
 #          packen-labor, dieselben Regeln wie «web»)
+#   grossvater grossvater-web.zip    «Die Karte des Grossvaters» im Browser (Vorlage «Grossvater Web», Hauptszene grossvater.tscn,
+#          Besitzer 29.11.2026): gleich das Spiel, ohne Demo-MoveEye / Labor; MoveEye lädt es nach Homepage → Grossvater/
 # pakete=auto (Standard): steht die Nummer als «ver» in simulator3d/version.json (Pakete im Repository, z. B. 3.67.2), nur pi;
-# sonst win, linux, pi und - wenn der Stand die Vorlage «Web» hat - web (mit der Vorlage «Roboter-Labor Web» auch roboter). Nur von Hand (Actions -> Sim-Pakete -> Run workflow, oder: gh workflow run sim_pi.yml -f ver=X.Y.Z -f probe=false).
+# sonst win, linux, pi und - wenn der Stand die Vorlage «Web» hat - web (mit der Vorlage «Roboter-Labor Web» auch roboter, mit «Grossvater Web» auch grossvater). Nur von Hand (Actions -> Sim-Pakete -> Run workflow, oder: gh workflow run sim_pi.yml -f ver=X.Y.Z -f probe=false).
 #
 # Ablauf beim echten Sim-Release (ab der Version nach 3.67.2):
 #   1. rel_sim.sh X.Y.Z … (Nummer in main.gd, «Lies mich», UEBERGABE; KEIN Export, keine ZIP), committen, main pushen
@@ -50,7 +52,7 @@ on:
         type: boolean
         default: true
       pakete:
-        description: "auto (Nummer = Pakete im Repository: nur pi; sonst win,linux,pi[,web][,roboter]) oder eine Liste, z. B. pi,web"
+        description: "auto (Nummer = Pakete im Repository: nur pi; sonst win,linux,pi[,web][,roboter][,grossvater]) oder eine Liste, z. B. pi,web"
         default: auto
       abruf:
         description: "Abruf-Probe statt bauen: kleines Ersatz-Asset hochladen und wie die Geräte zurückholen (Umleitung)"
@@ -125,8 +127,9 @@ jobs:
             if [ "$VER" = "$im_repo" ]; then PAKETE=pi; else PAKETE=win,linux,pi; fi
             if [ "$PAKETE" != pi ] && grep -q '^name="Web"' simulator3d/export_presets.cfg && [ -f werkzeuge/sim_web_paket.py ]; then PAKETE="$PAKETE,web"; fi
             if [ "$PAKETE" != pi ] && grep -q '^name="Roboter-Labor Web"' simulator3d/export_presets.cfg && grep -q 'packen-labor' werkzeuge/sim_web_paket.py; then PAKETE="$PAKETE,roboter"; fi
+            if [ "$PAKETE" != pi ] && grep -q '^name="Grossvater Web"' simulator3d/export_presets.cfg && grep -q 'packen-grossvater' werkzeuge/sim_web_paket.py; then PAKETE="$PAKETE,grossvater"; fi
           fi
-          echo "$PAKETE" | grep -Eq '^(win|linux|pi|web|roboter)(,(win|linux|pi|web|roboter))*$' || { echo "::error::pakete «$PAKETE»: auto oder eine Liste aus win, linux, pi, web, roboter"; exit 1; }
+          echo "$PAKETE" | grep -Eq '^(win|linux|pi|web|roboter|grossvater)(,(win|linux|pi|web|roboter|grossvater))*$' || { echo "::error::pakete «$PAKETE»: auto oder eine Liste aus win, linux, pi, web, roboter, grossvater"; exit 1; }
           if echo ",$PAKETE," | grep -q ',web,'; then
             grep -q '^name="Web"' simulator3d/export_presets.cfg || { echo "::error::Preset «Web» fehlt (kommt mit sim-web)"; exit 1; }
             [ -f werkzeuge/sim_web_paket.py ] || { echo "::error::werkzeuge/sim_web_paket.py fehlt"; exit 1; }
@@ -134,6 +137,10 @@ jobs:
           if echo ",$PAKETE," | grep -q ',roboter,'; then
             grep -q '^name="Roboter-Labor Web"' simulator3d/export_presets.cfg || { echo "::error::Preset «Roboter-Labor Web» fehlt"; exit 1; }
             grep -q 'packen-labor' werkzeuge/sim_web_paket.py || { echo "::error::sim_web_paket.py kennt packen-labor nicht"; exit 1; }
+          fi
+          if echo ",$PAKETE," | grep -q ',grossvater,'; then
+            grep -q '^name="Grossvater Web"' simulator3d/export_presets.cfg || { echo "::error::Preset «Grossvater Web» fehlt"; exit 1; }
+            grep -q 'packen-grossvater' werkzeuge/sim_web_paket.py || { echo "::error::sim_web_paket.py kennt packen-grossvater nicht"; exit 1; }
           fi
           if [ "$PROBE" != "true" ] && echo ",$PAKETE," | grep -Eq ',(win|linux),'; then
             python3 - "$VER" "$im_repo" <<'PY' || { echo "::error::Windows- / Linux-Paket als Asset nur für eine Nummer NACH den Paketen im Repository ($im_repo)"; exit 1; }
@@ -180,13 +187,13 @@ jobs:
       # gleich); die .tpz wird gegen SHA512-SUMS.txt desselben Releases geprüft.
       - name: Export-Vorlagen 4.3 Web (Cache)
         id: wcache
-        if: (contains(format(',{0},', steps.v.outputs.pakete), ',web,') || contains(format(',{0},', steps.v.outputs.pakete), ',roboter,'))
+        if: (contains(format(',{0},', steps.v.outputs.pakete), ',web,') || contains(format(',{0},', steps.v.outputs.pakete), ',roboter,') || contains(format(',{0},', steps.v.outputs.pakete), ',grossvater,'))
         uses: actions/cache@v4
         with:
           path: ~/godot_web_tpl
           key: godot-templates-4.3-stable-web-nothreads
       - name: Export-Vorlagen Web herunterladen
-        if: (contains(format(',{0},', steps.v.outputs.pakete), ',web,') || contains(format(',{0},', steps.v.outputs.pakete), ',roboter,')) && steps.wcache.outputs.cache-hit != 'true'
+        if: (contains(format(',{0},', steps.v.outputs.pakete), ',web,') || contains(format(',{0},', steps.v.outputs.pakete), ',roboter,') || contains(format(',{0},', steps.v.outputs.pakete), ',grossvater,')) && steps.wcache.outputs.cache-hit != 'true'
         run: |
           set -e
           mkdir -p ~/godot_web_tpl "$RUNNER_TEMP/tw" && cd "$RUNNER_TEMP/tw"
@@ -197,7 +204,7 @@ jobs:
           unzip -q Godot_v4.3-stable_export_templates.tpz templates/web_nothreads_release.zip templates/web_nothreads_debug.zip
           mv templates/web_nothreads_*.zip ~/godot_web_tpl/ && cd / && rm -rf "$RUNNER_TEMP/tw" && ls -la ~/godot_web_tpl
       - name: Export-Vorlagen Web einsetzen
-        if: (contains(format(',{0},', steps.v.outputs.pakete), ',web,') || contains(format(',{0},', steps.v.outputs.pakete), ',roboter,'))
+        if: (contains(format(',{0},', steps.v.outputs.pakete), ',web,') || contains(format(',{0},', steps.v.outputs.pakete), ',roboter,') || contains(format(',{0},', steps.v.outputs.pakete), ',grossvater,'))
         run: |
           d=~/.local/share/godot/export_templates/4.3.stable; mkdir -p "$d"
           cp ~/godot_web_tpl/web_nothreads_release.zip ~/godot_web_tpl/web_nothreads_debug.zip "$d"/
@@ -281,6 +288,18 @@ jobs:
           rm -rf "$out/roboter_web"
           python3 -c 'import sys; sys.path.insert(0, "werkzeuge"); import versionen; f = versionen.paket_inhalt(sys.argv[1], "roboter", sys.argv[2]); print("Roboter-Paket:", f or "ok"); sys.exit(1 if f else 0)' \
             "$out/roboter-web.zip" "${{ inputs.ver }}"
+      - name: Exportieren «Grossvater Web» (nur das Spiel) und packen (grossvater-web.zip)
+        if: contains(format(',{0},', steps.v.outputs.pakete), ',grossvater,')
+        run: |
+          set -e
+          out="$RUNNER_TEMP/build"; mkdir -p "$out/grossvater_web"
+          timeout 900 "$GODOT_BIN" --headless --path simulator3d --export-release "Grossvater Web" "$out/grossvater_web/index.html" 2>&1 | tail -30
+          test -s "$out/grossvater_web/index.wasm" && test -s "$out/grossvater_web/index.pck" || { echo "::error::Export «Grossvater Web» fehlgeschlagen"; exit 1; }
+          ls -la "$out/grossvater_web"
+          python3 werkzeuge/sim_web_paket.py packen-grossvater "$out/grossvater_web" "$out/grossvater-web.zip" "${{ inputs.ver }}"
+          rm -rf "$out/grossvater_web"
+          python3 -c 'import sys; sys.path.insert(0, "werkzeuge"); import versionen; f = versionen.paket_inhalt(sys.argv[1], "grossvater", sys.argv[2]); print("Grossvater-Paket:", f or "ok"); sys.exit(1 if f else 0)' \
+            "$out/grossvater-web.zip" "${{ inputs.ver }}"
       - name: Release anlegen, Assets hochladen, zurücklesen (API und öffentliche Adresse)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -301,9 +320,9 @@ jobs:
             echo "(«sim.anhang», «sim.pi») bzw. simulator3d/version.json angenommen."
             echo
             echo "sim-ver: $VER"
-            for k in win linux pi web roboter; do
+            for k in win linux pi web roboter grossvater; do
               echo ",$PAKETE," | grep -q ",$k," || continue
-              case $k in win) f=MotionWatch3D_Simulator.zip ;; linux) f=MoveEyeSim3D_Linux.zip ;; pi) f=MoveEyeSim3D_Pi.zip ;; web) f=sim-web.zip ;; roboter) f=roboter-web.zip ;; esac
+              case $k in win) f=MotionWatch3D_Simulator.zip ;; linux) f=MoveEyeSim3D_Linux.zip ;; pi) f=MoveEyeSim3D_Pi.zip ;; web) f=sim-web.zip ;; roboter) f=roboter-web.zip ;; grossvater) f=grossvater-web.zip ;; esac
               [ "$k" = pi ] && echo "pi-ver: $VER"
               echo "$k-size: $(stat -c %s "$O/$f")"
               echo "$k-sha256: $(sha256sum "$O/$f" | cut -d' ' -f1)"
@@ -312,9 +331,9 @@ jobs:
             echo "lauf: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > notes.md
           cat notes.md
-          for k in win linux pi web roboter; do
+          for k in win linux pi web roboter grossvater; do
             echo ",$PAKETE," | grep -q ",$k," || continue
-            case $k in win) A="$A $O/MotionWatch3D_Simulator.zip" ;; linux) A="$A $O/MoveEyeSim3D_Linux.zip" ;; pi) A="$A $O/MoveEyeSim3D_Pi.zip" ;; web) A="$A $O/sim-web.zip" ;; roboter) A="$A $O/roboter-web.zip" ;; esac
+            case $k in win) A="$A $O/MotionWatch3D_Simulator.zip" ;; linux) A="$A $O/MoveEyeSim3D_Linux.zip" ;; pi) A="$A $O/MoveEyeSim3D_Pi.zip" ;; web) A="$A $O/sim-web.zip" ;; roboter) A="$A $O/roboter-web.zip" ;; grossvater) A="$A $O/grossvater-web.zip" ;; esac
           done
           if [ "$PROBE" = "true" ]; then
             gh release create "$TAG" $A -R "$GITHUB_REPOSITORY" --target "$SHA" --title "Probe · Sim-Pakete $VER" \

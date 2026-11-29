@@ -29,6 +29,12 @@ labor.tscn) wird nach denselben Regeln gepackt - roboter-web.zip, auf dem Webspa
 639zzzh). Dazu: Titel «MoveEye Roboter-Labor» und die Startoption --sim-version=<main.gd VERSION> (Kopf des Labors).
   python3 werkzeuge/sim_web_paket.py packen-labor EXPORTORDNER ZIEL.zip [X.Y.Z]   # ohne Nummer: aus simulator3d/scripts/main.gd
   python3 werkzeuge/sim_web_paket.py pruefen-labor PAKET.zip     # auch für versionen.paket_inhalt «roboter»
+
+«Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die eigene Web-Ausgabe des Spiels (Vorlage «Grossvater Web»,
+Hauptszene grossvater.tscn) - grossvater-web.zip, auf dem Webspace im Ordner Grossvater/ (MoveEye Teil 639zzzh). Dieselben
+Regeln, Titel «Die Karte des Grossvaters · MoveEye» und dieselbe Startoption --sim-version=X.Y.Z (Nachweis der Sim-Nummer).
+  python3 werkzeuge/sim_web_paket.py packen-grossvater EXPORTORDNER ZIEL.zip [X.Y.Z]
+  python3 werkzeuge/sim_web_paket.py pruefen-grossvater PAKET.zip   # auch für versionen.paket_inhalt «grossvater»
 """
 import hashlib
 import os
@@ -92,7 +98,10 @@ def neuer_name(n):
 
 
 LABOR_TITEL = "MoveEye Roboter-Labor"
+GV_TITEL = "Die Karte des Grossvaters · MoveEye"
 LABOR_ARG = "--sim-version="
+TITEL = {"labor": LABOR_TITEL, "grossvater": GV_TITEL}
+PAKET_NAME = {None: "sim-web.zip", "labor": "roboter-web.zip", "grossvater": "grossvater-web.zip"}
 VER_RE = re.compile(r"^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$")
 
 
@@ -103,7 +112,10 @@ def sim_nummer():
         return re.search(r'^const VERSION := "([^"]+)"', f.read(), re.M).group(1)
 
 
-def packen(ordner, ziel, labor_ver=None):
+def packen(ordner, ziel, labor_ver=None, art=None):
+    """art: None (sim-web.zip), "labor" (roboter-web.zip) oder "grossvater" (grossvater-web.zip); labor_ver = die Sim-Nummer
+    für --sim-version (bei «labor» / «grossvater»)"""
+    art = art or ("labor" if labor_ver else None)
     namen = sorted(n for n in os.listdir(ordner) if os.path.isfile(os.path.join(ordner, n)))
     umben = {n: neuer_name(n) for n in namen}
     daten = {}
@@ -138,7 +150,7 @@ def packen(ordner, ziel, labor_ver=None):
     if labor_ver:
         if not VER_RE.match(labor_ver):
             raise SystemExit("Sim-Nummer %r ist nicht X.Y.Z" % labor_ver)
-        html, n = re.subn(r"<title>[^<]*</title>", "<title>%s</title>" % LABOR_TITEL, html, count=1)
+        html, n = re.subn(r"<title>[^<]*</title>", "<title>%s</title>" % TITEL[art], html, count=1)
         if n != 1:
             raise SystemExit("index.html: <title> fehlt")
     daten["index.html"] = html.encode("utf-8")
@@ -149,8 +161,8 @@ def packen(ordner, ziel, labor_ver=None):
             zi.compress_type = zipfile.ZIP_DEFLATED
             zi.external_attr = 0o644 << 16
             z.writestr(zi, daten[n])
-    fehler = pruefen_labor(tmp) if labor_ver else pruefen(tmp)
-    name = "roboter-web.zip" if labor_ver else "sim-web.zip"
+    fehler = pruefen_eigen(tmp, art) if art else pruefen(tmp)
+    name = PAKET_NAME[art]
     if fehler:
         os.remove(tmp)
         raise SystemExit(name + ": " + "; ".join(fehler))
@@ -209,13 +221,23 @@ def pruefen(pfad):
 
 def pruefen_labor(pfad):
     """[] = gut: die Regeln von pruefen() und dazu Titel + --sim-version (roboter-web.zip)"""
+    return pruefen_eigen(pfad, "labor")
+
+
+def pruefen_grossvater(pfad):
+    """[] = gut: die Regeln von pruefen() und dazu Titel + --sim-version (grossvater-web.zip)"""
+    return pruefen_eigen(pfad, "grossvater")
+
+
+def pruefen_eigen(pfad, art):
+    """[] = gut: eine eigene kleine Web-Ausgabe («labor» / «grossvater») - pruefen() und dazu Titel + --sim-version"""
     f = pruefen(pfad)
     if f:
         return f
     with zipfile.ZipFile(pfad) as z:
         html = z.read("index.html").decode("utf-8", "replace")
-    if "<title>%s</title>" % LABOR_TITEL not in html:
-        f.append("index.html ohne Titel «%s» (nicht das Labor?)" % LABOR_TITEL)
+    if "<title>%s</title>" % TITEL[art] not in html:
+        f.append("index.html ohne Titel «%s» (nicht %s?)" % (TITEL[art], "das Labor" if art == "labor" else "das Spiel"))
     if not re.search(r"'%s[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'" % re.escape(LABOR_ARG), html):
         f.append("index.html ohne %sX.Y.Z" % LABOR_ARG)
     return f
@@ -226,6 +248,12 @@ def main(a):
         return packen(a[1], a[2])
     if len(a) in (3, 4) and a[0] == "packen-labor":
         return packen(a[1], a[2], a[3] if len(a) == 4 else sim_nummer())
+    if len(a) in (3, 4) and a[0] == "packen-grossvater":
+        return packen(a[1], a[2], a[3] if len(a) == 4 else sim_nummer(), "grossvater")
+    if len(a) == 2 and a[0] == "pruefen-grossvater":
+        f = pruefen_grossvater(a[1])
+        print("grossvater-web.zip:", "; ".join(f) if f else "ok")
+        return 1 if f else 0
     if len(a) == 2 and a[0] == "pruefen-labor":
         f = pruefen_labor(a[1])
         print("roboter-web.zip:", "; ".join(f) if f else "ok")

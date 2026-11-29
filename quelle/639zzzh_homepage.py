@@ -349,7 +349,7 @@ def hp_start_on():
 
 def hp_part(p):
     """the part a path on the web space belongs to: "start", "funk", "sim", "info" or None"""
-    return "start" if p == HP_START else "funk" if p.startswith("Funk/") else "sim" if p.startswith(("Sim/", HP_ROBOTER_DIR)) \
+    return "start" if p == HP_START else "funk" if p.startswith("Funk/") else "sim" if p.startswith(("Sim/", HP_ROBOTER_DIR, HP_GV_DIR)) \
         else "info" if p.startswith("Info/") else None
 
 
@@ -415,6 +415,27 @@ def hp_robo_items(fetch=True):
     return _hp_pkg_items(SIM3D_ROBOTER, SIM3D_ROBOTER_DL, HP_ROBOTER_DIR, "robosha", fetch)
 
 
+# Besitzer 29.11.2026: the game «Die Karte des Grossvaters» as a page of its own - the web export «Grossvater Web»
+# (grossvater-web.zip, signed as «sim.anhang.grossvater», Teil 300) in the folder Grossvater/, the same way as Roboter/: same
+# rules as Sim/, part of the switch «Simulator», in the same protected area (ONE login), only files of its own folder. The game
+# tile (▶ Ganzes Spiel + the chapter chips) points to Grossvater/ (Grossvater/?kapitel=N) as soon as the package is released,
+# before to Sim/?grossvater=1 as until now. The game state stays in the browser (the same project as Sim/: the same storage).
+HP_GV_DIR = "Grossvater/"
+
+
+def hp_grossvater_web():
+    """the game of its own (grossvater-web.zip) is released (signed) - Grossvater/ gets it and the tile points there"""
+    sim_manifest_load()
+    return bool(SIM3D_GROSSVATER["size"] and SIM3D_GROSSVATER["sha256"])
+
+
+def hp_gv_items(fetch=True):
+    """the files of Grossvater/ from the signed «grossvater-web.zip» -> (items, None or a note); nothing before it is released"""
+    if not hp_grossvater_web():
+        return [], None
+    return _hp_pkg_items(SIM3D_GROSSVATER, SIM3D_GROSSVATER_DL, HP_GV_DIR, "gvsha", fetch)
+
+
 def _hp_pkg_items(pk, dl, prefix, ckey, fetch):
     """the files of a signed browser package (sim-web.zip / roboter-web.zip) below prefix -> (items, None or a note)"""
     import hashlib
@@ -469,6 +490,8 @@ def hp_content_id():
     t += "|sim:" + (str(SIM3D_WEB.get("sha256") or "") if hp_part_on("sim") else "")
     if hp_part_on("sim") and SIM3D_ROBOTER.get("sha256"):  # the robot lab of its own (Roboter/, 28.11.2026)
         t += "|rob:" + str(SIM3D_ROBOTER["sha256"])
+    if hp_part_on("sim") and SIM3D_GROSSVATER.get("sha256"):   # the game of its own (Grossvater/, 29.11.2026)
+        t += "|gv:" + str(SIM3D_GROSSVATER["sha256"])
     t += "|on:" + "".join("1" if hp_part_on(x) else "0" for x in HP_PARTS)
     return hashlib.sha256((t + "|" + str(CFG.get("hp_base"))).encode("utf-8")).hexdigest()
 
@@ -550,7 +573,7 @@ def _hp_put(it):
 
 
 def _hp_ours(p):
-    return p == "index.html" or p.startswith(("Funk/", "Sim/", "Info/", HP_ROBOTER_DIR))
+    return p == "index.html" or p.startswith(("Funk/", "Sim/", "Info/", HP_ROBOTER_DIR, HP_GV_DIR))
 
 
 def hp_publish(auto=False):
@@ -562,7 +585,9 @@ def hp_publish(auto=False):
     items += sim
     rob, note_r = hp_robo_items(True) if hp_part_on("sim") else ([], None)
     items += rob
-    note = note or note_r
+    gv, note_g = hp_gv_items(True) if hp_part_on("sim") else ([], None)
+    items += gv
+    note = note or note_r or note_g
     if HP["cancel"]:
         raise HpErr("cancel")
     remote, used = hp_list()
@@ -784,6 +809,8 @@ def hp_check(items=None):
                                     if hp_part_on("sim") else [])
         if hp_part_on("sim") and hp_roboter_web():      # Roboter/ (28.11.2026): only once it is released
             items += hp_robo_items(False)[0] or [{"path": HP_ROBOTER_DIR + n, "size": None, "sha": None} for n in HP_SIM_NAMES]
+        if hp_part_on("sim") and hp_grossvater_web():   # Grossvater/ (29.11.2026): only once it is released
+            items += hp_gv_items(False)[0] or [{"path": HP_GV_DIR + n, "size": None, "sha": None} for n in HP_SIM_NAMES]
     from urllib.parse import quote
     rows = []
     for x in HP_PARTS:                                      # a part that is switched off is not checked (its address and files)
@@ -1229,7 +1256,14 @@ def _hp_web_vkey(ver=None):
 
 
 def hp_gv_kapitel(ver=None):
-    """the chapters of HP_GV_KAPITEL the released browser simulator already has (ver: its number, default SIM3D_WEB)"""
+    """the chapters of HP_GV_KAPITEL the released browser simulator already has (ver: its number, default SIM3D_WEB - or the
+    game of its own, SIM3D_GROSSVATER, once it is released: Grossvater/?kapitel=N, 29.11.2026)"""
+    if ver is None:
+        try:
+            if hp_grossvater_web():
+                ver = SIM3D_GROSSVATER["version"]
+        except Exception:
+            ver = None
     v = _hp_web_vkey(ver)
     return [n for n, ab in HP_GV_KAPITEL if v and v >= sim_vkey(ab)]
 
@@ -1249,16 +1283,18 @@ def hp_tiles_tx():
     return d
 
 
-def hp_links_html(L="de", kap=None, rob=None, rob_eigen=None):
+def hp_links_html(L="de", kap=None, rob=None, rob_eigen=None, gv_eigen=None):
     """the tiles of the start page (HP_LINKS) in one language, texts with data-t (the script of the page translates them);
     the game «g»: no link of its own but «▶ Ganzes Spiel» and one chip per chapter (kap, default hp_gv_kapitel());
     the robot lab «r» only with rob (default hp_roboter()); rob_eigen (default hp_roboter_web()): the tile opens the lab of
-    its own in Roboter/ (28.11.2026) - straight into the lab, without loading the whole simulator first"""
+    its own in Roboter/ (28.11.2026) - straight into the lab, without loading the whole simulator first; gv_eigen (default
+    hp_grossvater_web()): «▶ Ganzes Spiel» and the chapters open the game of its own in Grossvater/ (29.11.2026)"""
     import html as _h
     i = _HP_LANGS.index(L) if L in _HP_LANGS else 0
     kap = hp_gv_kapitel() if kap is None else kap
     rob_eigen = hp_roboter_web() if rob_eigen is None else rob_eigen
     rob = (hp_roboter() or rob_eigen) if rob is None else rob
+    gv_eigen = hp_grossvater_web() if gv_eigen is None else gv_eigen
     e = lambda x: _h.escape(x, quote=True)
     out = []
     for href, k, t, s in HP_LINKS:
@@ -1270,11 +1306,14 @@ def hp_links_html(L="de", kap=None, rob=None, rob_eigen=None):
         if k != "g":
             out.append('<a class="tile t-%s" href="%s">%s</a>' % (k, e(href), head))
             continue
+        kap_href = (HP_GV_DIR + "?kapitel=%d") if gv_eigen else (href + "&kapitel=%d")
+        if gv_eigen:
+            href = HP_GV_DIR
         chips = '<a class="chip go" href="%s" data-t="gv.all">%s</a>' % (e(href), e(HP_GV_TX["gv.all"][i]))
         if kap:
             kw = e(HP_GV_TX["gv.kap"][i])
             chips += '<span class="kl" data-t="gv.kap">%s</span>' % kw + "".join(
-                '<a class="chip" href="%s"><span class="kw" data-t="gv.kap">%s</span><b>%d</b></a>' % (e("%s&kapitel=%d" % (href, n)), kw, n) for n in kap)
+                '<a class="chip" href="%s"><span class="kw" data-t="gv.kap">%s</span><b>%d</b></a>' % (e(kap_href % n), kw, n) for n in kap)
         out.append('<div class="tile t-g">%s<div class="chips" role="group" aria-labelledby="t-g">%s</div></div>' % (head, chips))
     return '<main class="tiles n%d">' % len(out) + "".join(out) + '</main>'
 
@@ -1311,7 +1350,7 @@ HP_JS_LANG = r"""(function(){var T=/*T*/,l=(navigator.language||"de").slice(0,2)
 document.querySelectorAll("[data-t]").forEach(function(e){var v=t[e.getAttribute("data-t")];if(v)e.textContent=v;});})();"""
 
 
-def hp_index_html(kap=None, rob=None):
+def hp_index_html(kap=None, rob=None, gv_eigen=None):
     """the simple start page (without own pictures): title with the animated eye, the tiles of HP_LINKS, 5 languages"""
     tx = hp_tiles_tx()
     T = {L: {k: v[i] for k, v in tx.items()} for i, L in enumerate(_HP_LANGS) if L != "de"}
@@ -1319,7 +1358,7 @@ def hp_index_html(kap=None, rob=None):
             '<title>MoveEye</title><style>body{margin:0;font:17px system-ui,sans-serif;background:#111418;color:#e8eaed}\n'
             '.first{display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100svh;box-sizing:border-box;padding:16px 0}'
             'h1{margin:0 auto;padding:0 16px;width:100%;max-width:1100px;box-sizing:border-box;font-size:clamp(30px,calc(6*var(--vh)),44px)}\n'
-            + HP_TILES_CSS + HP_EYE_CSS + '</style></head><body><div class="first"><h1>' + HP_EYE_SVG + 'MoveEye</h1>\n' + hp_links_html("de", kap, rob)
+            + HP_TILES_CSS + HP_EYE_CSS + '</style></head><body><div class="first"><h1>' + HP_EYE_SVG + 'MoveEye</h1>\n' + hp_links_html("de", kap, rob, None, gv_eigen)
             + '\n</div><script>' + HP_JS_LANG.replace("/*T*/", json.dumps(T, ensure_ascii=False, sort_keys=True).replace("</", "<\\/"), 1)
             + '</script></body></html>\n')
 
@@ -1572,11 +1611,11 @@ section.card h3{margin:0 0 10px}
 
 # ---- the manual: one point in the section «Morse-Modus» (the phone radio lives there) --------------------------------------------
 HP_HELP_HTML = r"""
-de|<li><b>🌐 Homepage</b> (Mehr → Homepage, nur der Administrator): lädt deine öffentlichen Seiten auf deinen Webspace – Startseite, Handy-Funkgerät (<code>Funk/</code>), Simulator im Browser (<code>Sim/</code>, nur das signierte Paket «sim-web.zip») und <code>Sim/test.html</code>, das Roboter-Labor als eigene Seite (<code>Roboter/</code>, nur das signierte Paket «roboter-web.zip»; die Kachel öffnet es direkt), Besucherseite (<code>Info/</code>, die Produktseite ohne Senden: «Text kopieren»). Adresse ab Werk <code>https://kevlaschef.com</code> (nur https), dazu der Upload-Schlüssel: setzen, ersetzen oder löschen, er wird nie mehr angezeigt und steht nie im Protokoll; eine neue Adresse löscht ihn. Freiwillig eine eigene «Öffentliche Adresse» (z. B. <code>https://moveeye.kevlaschef.com/</code>, nur https) für «Homepage öffnen» und die Prüfung – hochgeladen wird weiter über die Adresse des Webspace, der Schlüssel bleibt. Schützt der Host die Seiten mit einem Passwort, zeigt die Prüfung «🔒 geschützt (Passwort)»; das Passwort setzt du beim Host, MoveEye kennt und speichert es nie. Hochgeladen wird nur, was sich geändert hat, im Hintergrund, nie während eines Alarms; «nach jedem Update automatisch» ist ab Werk an. Drei Schalter wählen, was öffentlich ist: «Startseite» (ab Werk aus), «📻 Funkgerät» (<code>Funk/</code>) und «🎮 Simulator» (<code>Sim/</code> + Test-Seite), beide ab Werk an. Ein ausgeschalteter Teil wird nicht hochgeladen, was davon schon auf dem Webspace liegt, bleibt unberührt (nie gelöscht); sind alle drei aus, gibt es nichts zu veröffentlichen. Danach prüft MoveEye jede öffentliche Adresse (Status, Grösse, Typ, Umleitungen, Content-Security-Policy) – z. B. «connect-src sperrt fetch()» erklärt «Load failed» am iPhone.</li>
-en|<li><b>🌐 Homepage</b> (More → Homepage, administrator only): puts your public pages on your web space – start page, phone radio (<code>Funk/</code>), simulator in the browser (<code>Sim/</code>, only the signed package «sim-web.zip») and <code>Sim/test.html</code>, the robot lab as a page of its own (<code>Roboter/</code>, only the signed package «roboter-web.zip»; the tile opens it directly), visitor page (<code>Info/</code>, the product page without sending: «Copy the text»). Address by default <code>https://kevlaschef.com</code> (https only), plus the upload key: set, replace or delete it; it is never shown again and never in the log; a new address deletes it. Optionally an own «Public address» (e.g. <code>https://moveeye.kevlaschef.com/</code>, https only) for «Open the homepage» and the check – uploading still goes to the web space address, the key stays. If the host protects the pages with a password, the check shows «🔒 protected (password)»; you set the password at the host, MoveEye never knows or stores it. Only changed files are uploaded, in the background, never during an alarm; «automatically after every update» is on by default. Three switches choose what is public: «Start page» (off by default), «📻 Phone radio» (<code>Funk/</code>) and «🎮 Simulator» (<code>Sim/</code> + test page), both on by default. A part that is off is not uploaded; what of it is already on the web space stays untouched (never deleted); with all three off there is nothing to publish. Then MoveEye checks every public address (status, size, type, redirects, Content-Security-Policy) – e.g. «connect-src blocks fetch()» explains «Load failed» on the iPhone.</li>
-fr|<li><b>🌐 Page d’accueil</b> (Plus → Page d’accueil, administrateur seulement) : met tes pages publiques sur ton espace web – page d’accueil, radio du téléphone (<code>Funk/</code>), simulateur dans le navigateur (<code>Sim/</code>, seulement le paquet signé «sim-web.zip») et <code>Sim/test.html</code>, le labo du robot comme page à part (<code>Roboter/</code>, seulement le paquet signé «roboter-web.zip» ; la tuile l’ouvre directement), page visiteurs (<code>Info/</code>, la page produit sans envoi : «Copier le texte»). Adresse par défaut <code>https://kevlaschef.com</code> (https seulement) et la clé d’envoi : jamais réaffichée, jamais dans le journal ; une nouvelle adresse la supprime. En option une «Adresse publique» propre (p. ex. <code>https://moveeye.kevlaschef.com/</code>, https seulement) pour «Ouvrir la page d’accueil» et la vérification – l’envoi passe toujours par l’adresse de l’espace web, la clé reste. Si l’hébergeur protège les pages par un mot de passe, la vérification affiche «🔒 protégé (mot de passe)» ; tu le définis chez l’hébergeur, MoveEye ne le connaît ni ne l’enregistre jamais. Seuls les fichiers modifiés sont envoyés, jamais pendant une alarme. Trois interrupteurs choisissent ce qui est public : «Page d’accueil» (désactivée par défaut), «📻 Radio du téléphone» (<code>Funk/</code>) et «🎮 Simulateur» (<code>Sim/</code> + page de test), activés par défaut. Une partie désactivée n’est pas envoyée ; ce qui est déjà sur l’espace web reste intact (jamais supprimé) ; tout désactivé = rien à publier. Ensuite MoveEye vérifie chaque adresse publique (statut, taille, type, redirections, Content-Security-Policy).</li>
-it|<li><b>🌐 Homepage</b> (Altro → Homepage, solo l’amministratore): carica le tue pagine pubbliche sul tuo spazio web – pagina iniziale, radio del telefono (<code>Funk/</code>), simulatore nel browser (<code>Sim/</code>, solo il pacchetto firmato «sim-web.zip») e <code>Sim/test.html</code>, il laboratorio robot come pagina propria (<code>Roboter/</code>, solo il pacchetto firmato «roboter-web.zip»; il riquadro lo apre direttamente), pagina visitatori (<code>Info/</code>, la pagina del prodotto senza invio: «Copia il testo»). Indirizzo di fabbrica <code>https://kevlaschef.com</code> (solo https) e la chiave di caricamento: mai più mostrata, mai nel registro; un nuovo indirizzo la cancella. Facoltativo un proprio «Indirizzo pubblico» (p. es. <code>https://moveeye.kevlaschef.com/</code>, solo https) per «Aprire la homepage» e la verifica – il caricamento passa sempre dall’indirizzo dello spazio web, la chiave resta. Se l’host protegge le pagine con una password, la verifica mostra «🔒 protetto (password)»; la imposti presso l’host, MoveEye non la conosce né la salva mai. Vengono caricati solo i file modificati, mai durante un allarme. Tre interruttori scelgono cosa è pubblico: «Pagina iniziale» (spenta di fabbrica), «📻 Radio del telefono» (<code>Funk/</code>) e «🎮 Simulatore» (<code>Sim/</code> + pagina di test), accesi di fabbrica. Una parte spenta non viene caricata; ciò che è già sullo spazio web resta intatto (mai cancellato); tutti spenti = niente da pubblicare. Poi MoveEye verifica ogni indirizzo pubblico (stato, dimensione, tipo, reindirizzamenti, Content-Security-Policy).</li>
-rm|<li><b>🌐 Pagina d’entrada</b> (Dapli → Pagina d’entrada, mo l’administratur): chargia tias paginas publicas sin tes spazi web – pagina d’entrada, radio dal telefonin (<code>Funk/</code>), simulatur en il browser (<code>Sim/</code>, mo il pachet signà «sim-web.zip») e <code>Sim/test.html</code>, il labor dal robot sco atgna pagina (<code>Roboter/</code>, mo il pachet signà «roboter-web.zip»; la plattina al avra directamain), pagina per visitaders (<code>Info/</code>, la pagina dal product senza trametter: «Copiar il text»). Adressa da fabrica <code>https://kevlaschef.com</code> (mo https) e la clav da chargiar: mai pli mussada, mai en il protocol; ina nova adressa la stizza. Facultativ in’atgna «Adressa publica» (p. ex. <code>https://moveeye.kevlaschef.com/</code>, mo https) per «Avrir la pagina d’entrada» e la controlla – chargià vegn vinavant sur l’adressa dal spazi web, la clav resta. Sch’il host protegia las paginas cun in pled-clav, mussa la controlla «🔒 protegì (pled-clav)»; il pled-clav defineschas tar il host, MoveEye n’al enconuscha e memorisescha mai. Chargià vegn mo quai ch’è midà, mai durant in alarm. Trais interruptuders tschernan tge ch’è public: «Pagina d’entrada» (deactivada da fabrica), «📻 Radio dal telefonin» (<code>Funk/</code>) e «🎮 Simulatur» (<code>Sim/</code> + pagina da test), activads da fabrica. Ina part deactivada na vegn betg chargiada; quai ch’è gia sin il spazi web resta intact (mai stizzà); tut deactivà = nagut da publitgar. Suenter controllescha MoveEye mintga adressa publica (status, grondezza, tip, deviaziuns, Content-Security-Policy).</li>
+de|<li><b>🌐 Homepage</b> (Mehr → Homepage, nur der Administrator): lädt deine öffentlichen Seiten auf deinen Webspace – Startseite, Handy-Funkgerät (<code>Funk/</code>), Simulator im Browser (<code>Sim/</code>, nur das signierte Paket «sim-web.zip») und <code>Sim/test.html</code>, das Roboter-Labor als eigene Seite (<code>Roboter/</code>, nur das signierte Paket «roboter-web.zip»; die Kachel öffnet es direkt), das Spiel «Die Karte des Grossvaters» als eigene Seite (<code>Grossvater/</code>, nur das signierte Paket «grossvater-web.zip»; «▶ Ganzes Spiel» und die Kapitel öffnen es direkt, der Spielstand bleibt im Browser), Besucherseite (<code>Info/</code>, die Produktseite ohne Senden: «Text kopieren»). Adresse ab Werk <code>https://kevlaschef.com</code> (nur https), dazu der Upload-Schlüssel: setzen, ersetzen oder löschen, er wird nie mehr angezeigt und steht nie im Protokoll; eine neue Adresse löscht ihn. Freiwillig eine eigene «Öffentliche Adresse» (z. B. <code>https://moveeye.kevlaschef.com/</code>, nur https) für «Homepage öffnen» und die Prüfung – hochgeladen wird weiter über die Adresse des Webspace, der Schlüssel bleibt. Schützt der Host die Seiten mit einem Passwort, zeigt die Prüfung «🔒 geschützt (Passwort)»; das Passwort setzt du beim Host, MoveEye kennt und speichert es nie. Hochgeladen wird nur, was sich geändert hat, im Hintergrund, nie während eines Alarms; «nach jedem Update automatisch» ist ab Werk an. Drei Schalter wählen, was öffentlich ist: «Startseite» (ab Werk aus), «📻 Funkgerät» (<code>Funk/</code>) und «🎮 Simulator» (<code>Sim/</code> + Test-Seite), beide ab Werk an. Ein ausgeschalteter Teil wird nicht hochgeladen, was davon schon auf dem Webspace liegt, bleibt unberührt (nie gelöscht); sind alle drei aus, gibt es nichts zu veröffentlichen. Danach prüft MoveEye jede öffentliche Adresse (Status, Grösse, Typ, Umleitungen, Content-Security-Policy) – z. B. «connect-src sperrt fetch()» erklärt «Load failed» am iPhone.</li>
+en|<li><b>🌐 Homepage</b> (More → Homepage, administrator only): puts your public pages on your web space – start page, phone radio (<code>Funk/</code>), simulator in the browser (<code>Sim/</code>, only the signed package «sim-web.zip») and <code>Sim/test.html</code>, the robot lab as a page of its own (<code>Roboter/</code>, only the signed package «roboter-web.zip»; the tile opens it directly), the game «Grandfather’s map» as a page of its own (<code>Grossvater/</code>, only the signed package «grossvater-web.zip»; «▶ Whole game» and the chapters open it directly, the game state stays in the browser), visitor page (<code>Info/</code>, the product page without sending: «Copy the text»). Address by default <code>https://kevlaschef.com</code> (https only), plus the upload key: set, replace or delete it; it is never shown again and never in the log; a new address deletes it. Optionally an own «Public address» (e.g. <code>https://moveeye.kevlaschef.com/</code>, https only) for «Open the homepage» and the check – uploading still goes to the web space address, the key stays. If the host protects the pages with a password, the check shows «🔒 protected (password)»; you set the password at the host, MoveEye never knows or stores it. Only changed files are uploaded, in the background, never during an alarm; «automatically after every update» is on by default. Three switches choose what is public: «Start page» (off by default), «📻 Phone radio» (<code>Funk/</code>) and «🎮 Simulator» (<code>Sim/</code> + test page), both on by default. A part that is off is not uploaded; what of it is already on the web space stays untouched (never deleted); with all three off there is nothing to publish. Then MoveEye checks every public address (status, size, type, redirects, Content-Security-Policy) – e.g. «connect-src blocks fetch()» explains «Load failed» on the iPhone.</li>
+fr|<li><b>🌐 Page d’accueil</b> (Plus → Page d’accueil, administrateur seulement) : met tes pages publiques sur ton espace web – page d’accueil, radio du téléphone (<code>Funk/</code>), simulateur dans le navigateur (<code>Sim/</code>, seulement le paquet signé «sim-web.zip») et <code>Sim/test.html</code>, le labo du robot comme page à part (<code>Roboter/</code>, seulement le paquet signé «roboter-web.zip» ; la tuile l’ouvre directement), le jeu «La carte du grand-père» comme page à part (<code>Grossvater/</code>, seulement le paquet signé «grossvater-web.zip» ; «▶ Jeu complet» et les chapitres l’ouvrent directement, la partie reste dans le navigateur), page visiteurs (<code>Info/</code>, la page produit sans envoi : «Copier le texte»). Adresse par défaut <code>https://kevlaschef.com</code> (https seulement) et la clé d’envoi : jamais réaffichée, jamais dans le journal ; une nouvelle adresse la supprime. En option une «Adresse publique» propre (p. ex. <code>https://moveeye.kevlaschef.com/</code>, https seulement) pour «Ouvrir la page d’accueil» et la vérification – l’envoi passe toujours par l’adresse de l’espace web, la clé reste. Si l’hébergeur protège les pages par un mot de passe, la vérification affiche «🔒 protégé (mot de passe)» ; tu le définis chez l’hébergeur, MoveEye ne le connaît ni ne l’enregistre jamais. Seuls les fichiers modifiés sont envoyés, jamais pendant une alarme. Trois interrupteurs choisissent ce qui est public : «Page d’accueil» (désactivée par défaut), «📻 Radio du téléphone» (<code>Funk/</code>) et «🎮 Simulateur» (<code>Sim/</code> + page de test), activés par défaut. Une partie désactivée n’est pas envoyée ; ce qui est déjà sur l’espace web reste intact (jamais supprimé) ; tout désactivé = rien à publier. Ensuite MoveEye vérifie chaque adresse publique (statut, taille, type, redirections, Content-Security-Policy).</li>
+it|<li><b>🌐 Homepage</b> (Altro → Homepage, solo l’amministratore): carica le tue pagine pubbliche sul tuo spazio web – pagina iniziale, radio del telefono (<code>Funk/</code>), simulatore nel browser (<code>Sim/</code>, solo il pacchetto firmato «sim-web.zip») e <code>Sim/test.html</code>, il laboratorio robot come pagina propria (<code>Roboter/</code>, solo il pacchetto firmato «roboter-web.zip»; il riquadro lo apre direttamente), il gioco «La mappa del nonno» come pagina propria (<code>Grossvater/</code>, solo il pacchetto firmato «grossvater-web.zip»; «▶ Gioco completo» e i capitoli lo aprono direttamente, la partita resta nel browser), pagina visitatori (<code>Info/</code>, la pagina del prodotto senza invio: «Copia il testo»). Indirizzo di fabbrica <code>https://kevlaschef.com</code> (solo https) e la chiave di caricamento: mai più mostrata, mai nel registro; un nuovo indirizzo la cancella. Facoltativo un proprio «Indirizzo pubblico» (p. es. <code>https://moveeye.kevlaschef.com/</code>, solo https) per «Aprire la homepage» e la verifica – il caricamento passa sempre dall’indirizzo dello spazio web, la chiave resta. Se l’host protegge le pagine con una password, la verifica mostra «🔒 protetto (password)»; la imposti presso l’host, MoveEye non la conosce né la salva mai. Vengono caricati solo i file modificati, mai durante un allarme. Tre interruttori scelgono cosa è pubblico: «Pagina iniziale» (spenta di fabbrica), «📻 Radio del telefono» (<code>Funk/</code>) e «🎮 Simulatore» (<code>Sim/</code> + pagina di test), accesi di fabbrica. Una parte spenta non viene caricata; ciò che è già sullo spazio web resta intatto (mai cancellato); tutti spenti = niente da pubblicare. Poi MoveEye verifica ogni indirizzo pubblico (stato, dimensione, tipo, reindirizzamenti, Content-Security-Policy).</li>
+rm|<li><b>🌐 Pagina d’entrada</b> (Dapli → Pagina d’entrada, mo l’administratur): chargia tias paginas publicas sin tes spazi web – pagina d’entrada, radio dal telefonin (<code>Funk/</code>), simulatur en il browser (<code>Sim/</code>, mo il pachet signà «sim-web.zip») e <code>Sim/test.html</code>, il labor dal robot sco atgna pagina (<code>Roboter/</code>, mo il pachet signà «roboter-web.zip»; la plattina al avra directamain), il gieu «La charta dal tat» sco atgna pagina (<code>Grossvater/</code>, mo il pachet signà «grossvater-web.zip»; «▶ Gieu cumplet» ed ils chapitels al avran directamain, il stadi dal gieu resta en il browser), pagina per visitaders (<code>Info/</code>, la pagina dal product senza trametter: «Copiar il text»). Adressa da fabrica <code>https://kevlaschef.com</code> (mo https) e la clav da chargiar: mai pli mussada, mai en il protocol; ina nova adressa la stizza. Facultativ in’atgna «Adressa publica» (p. ex. <code>https://moveeye.kevlaschef.com/</code>, mo https) per «Avrir la pagina d’entrada» e la controlla – chargià vegn vinavant sur l’adressa dal spazi web, la clav resta. Sch’il host protegia las paginas cun in pled-clav, mussa la controlla «🔒 protegì (pled-clav)»; il pled-clav defineschas tar il host, MoveEye n’al enconuscha e memorisescha mai. Chargià vegn mo quai ch’è midà, mai durant in alarm. Trais interruptuders tschernan tge ch’è public: «Pagina d’entrada» (deactivada da fabrica), «📻 Radio dal telefonin» (<code>Funk/</code>) e «🎮 Simulatur» (<code>Sim/</code> + pagina da test), activads da fabrica. Ina part deactivada na vegn betg chargiada; quai ch’è gia sin il spazi web resta intact (mai stizzà); tut deactivà = nagut da publitgar. Suenter controllescha MoveEye mintga adressa publica (status, grondezza, tip, deviaziuns, Content-Security-Policy).</li>
 """
 
 
@@ -1613,7 +1652,7 @@ def homepage_selftest():
     assert set(f) == {"index.html", "manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "stego.js"}, sorted(f)
     assert b'"stego.js"' in f["sw.js"] and b'<script src="stego.js"></script>' in f["index.html"] and b"MWStego" in f["stego.js"]
     assert all(_HP_NAME_RE.match(n) for n in f) and all(_HP_NAME_RE.match(n) for n in HP_SIM_NAMES)
-    ix = hp_index_html([1, 2, 3], True)
+    ix = hp_index_html([1, 2, 3], True, False)              # (29.11.2026: the game tile as before Grossvater/ is released)
     assert "Funk/" in ix and "Sim/" in ix and "index_audio_worklet.js" in HP_TEST_HTML
     assert 'href="demo/"' in ix and 'href="Sim/?grossvater=1"' in ix, "4.17.0: links to MoveEye and the game"
     hr = [HP_ROBOTER_DIR if x[1] == "r" and hp_roboter_web() else x[0] for x in HP_LINKS]   # (28.11.2026: Roboter/ once released)
@@ -1625,7 +1664,7 @@ def homepage_selftest():
         "22.11.2026: the shared symbol (144) with the walking red person"
     assert all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in (1, 2, 3)) and "kapitel=4" not in ix, "22.11.2026: chapter chips"
     assert "kapitel=" not in hp_index_html([]) and "gv.all" in hp_index_html([]), "without chapters: only «Ganzes Spiel»"
-    ix5 = hp_index_html([], False)
+    ix5 = hp_index_html([], False, False)
     assert ix.count('class="tile t-') == 6 and 'class="tiles n6"' in ix and ix5.count('class="tile t-') == 5 and "roboter=1" not in ix5 \
         and 'class="tiles n5"' in ix5, "22.11.2026: «🤖 Roboter-Labor» only with a Sim that knows ?roboter=1"
     assert not hp_roboter("3.79.0") and hp_roboter(HP_ROBOTER_SIM) and hp_roboter("3.95.0") and not hp_roboter(""), "HP_ROBOTER_SIM"
@@ -1633,6 +1672,12 @@ def homepage_selftest():
     assert 'href="Roboter/"' in lr and "roboter=1" not in lr and 'href="Sim/?roboter=1"' in ls and 'href="Roboter/"' not in ls, \
         "28.11.2026: the tile opens the lab of its own (Roboter/) once roboter-web.zip is released, before Sim/?roboter=1"
     assert hp_part("Roboter/index.html") == "sim" and _hp_ours("Roboter/index_pck1.wasm") and hp_part("Roboterx/a.b") is None, "Roboter/"
+    lg, lo = hp_links_html("de", [1, 2, 3, 4], True, False, True), hp_links_html("de", [1, 2, 3, 4], True, False, False)
+    assert 'href="Grossvater/" data-t="gv.all"' in lg and all('href="Grossvater/?kapitel=%d"' % n in lg for n in (1, 2, 3, 4)) \
+        and "grossvater=1" not in lg and 'href="Sim/?grossvater=1&amp;kapitel=4"' in lo and "Grossvater/" not in lo, \
+        "29.11.2026: the game tile opens the game of its own (Grossvater/) once grossvater-web.zip is released"
+    assert hp_part("Grossvater/index.html") == "sim" and _hp_ours("Grossvater/index_pck1.wasm") and hp_part("Grossvaterx/a.b") is None
+    assert SIM3D_GROSSVATER["stem"] == "grossvater-web" and SIM3D_ANHANG["grossvater"] == ("simulator3d/anhang/grossvater-web.zip", "grossvater-web.zip")
     assert SIM3D_ROBOTER["stem"] == "roboter-web" and SIM3D_ANHANG["roboter"] == ("simulator3d/anhang/roboter-web.zip", "roboter-web.zip")
     assert hp_gv_kapitel("3.77.0") == [] and hp_gv_kapitel("3.78.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4] and hp_gv_kapitel("") == []
     assert all(len(v) == 5 and all(v) for v in HP_GV_TX.values()), "chips: 5 languages"
