@@ -150,6 +150,14 @@ func _lauf() -> void:
 	var cam: Camera3D = m.view_cam
 	var hin := Vector2(hp1.x - cam.global_position.x, hp1.z - cam.global_position.z).length()
 	pruef(hin < 14.0, "die Kamera folgt Maggie (%.1f m)" % hin)
+	# the figure must not hide Maggie: off the line camera -> Maggie (sideways) or behind her
+	var c2 := Vector2(cam.global_position.x, cam.global_position.z)
+	var u := (Vector2(hp1.x, hp1.z) - c2).normalized()
+	var f2 := Vector2(fp1.x, fp1.z) - c2
+	var quer := absf(u.cross(f2))
+	var entlang := u.dot(f2)
+	print("     Figur %.1f m seitlich der Sichtlinie, %.1f m entlang (Maggie bei %.1f m)" % [quer, entlang, hin])
+	pruef(quer > 0.9 or entlang > hin, "die Figur verdeckt Maggie nicht (seitlich versetzt)")
 	await _taste(KEY_H)
 	pruef(not sp.gesteuert and not bool(h.gesteuert), "H: wieder die Figur")
 	st.control({"do": "pause"})
