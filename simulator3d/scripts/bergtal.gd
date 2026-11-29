@@ -482,8 +482,20 @@ static func _h_vor(x: float, z: float) -> float:
 	return lerpf(lerpf(_hm0[k], _hm0[k + 1], u), lerpf(_hm0[k + N], _hm0[k + N + 1], u), v)
 
 
+static var aussen_fn := Callable()           # Kapitel 6 (kit_k6_welt.gd): the hidden valley west of the edge - its own height map
+static var aussen_rect := Rect2()             # (only while the world of chapter 6 is built; empty = the edge as always)
+
+
 static func H(x: float, z: float) -> float:
-	"""height of the ground (valley coordinates, bilinear in the height map; outside: the edge rises)"""
+	"""height of the ground (valley coordinates, bilinear in the height map; outside: the edge rises; in the area of chapter 6
+	while its world is built: its own height map, kit_k6_gelaende.gd)"""
+	if aussen_rect.has_point(Vector2(x, z)) and aussen_fn.is_valid():
+		return aussen_fn.call(x, z)
+	return H_tal(x, z)
+
+
+static func H_tal(x: float, z: float) -> float:
+	"""the own height map of the valley (without chapter 6)"""
 	var fx := (x - LO) / STEP
 	var fz := (z - LO) / STEP
 	var out := 0.0
