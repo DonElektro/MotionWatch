@@ -1,21 +1,22 @@
 extends RefCounted
-## «Die Karte des Grossvaters», Kapitel 6 «Das versteckte Tal»: der Boden des Tals westlich vom Bergtal (x < −840).
-## Gibt es das Gelände von H6W (res://scripts/k6_tal.gd: static hoehe(x, z), bauen(holder, main, lite), aufraeumen(),
-## ANKER), nimmt dieses Skript es; sonst baut es einen PLATZHALTER: einen Schlauch entlang der Weg-Linie des Entwurfs
-## (kit_k6_daten.gd TAL_WEG: [x, z, Boden-y, halbe Breite, Wandhöhe]) mit Wänden links und rechts, Kerben (Spalt, Gumpen,
-## Stufen). Tal-Koordinaten wie bergtal.gd (x Osten, z Süden, y = Tal-Höhe). Nur in Kapitel 6 (und im «Frei erkunden»,
-## wenn das Tal freigeschaltet ist und man durch die Kammer geht) - sonst bleibt der Kartenrand wie er ist.
-## Lite: gröberes Raster, keine Schatten.
+## «Die Karte des Grossvaters», Kapitel 6 «Das versteckte Tal»: der Boden für das Spiel. Baut die WELT des Tals von H6W
+## (kit_k6_welt.gd: Gelände, Schlucht, Pflanzen, Tiere, Licht – bergtal.H kennt dann das Tal) VOR dem Parcours (dessen
+## Oberkanten brauchen die Höhen) und dazu, bis Kapitel 5 (H5) die Kristallkluft mit dem Gang baut, einen PLATZHALTER für
+## Kammer und Gang (kit_k6_daten.gd TAL_WEG: [x, z, Boden-y, halbe Breite, Wandhöhe], x −842 … −886).
+## Tal-Koordinaten wie bergtal.gd (x Osten, z Süden, y = Tal-Höhe). Nur in Kapitel 6 (und im «Frei erkunden», wenn das Tal
+## freigeschaltet ist und man durch die Kammer geht) – sonst bleibt der Kartenrand wie er ist.
 
 const Bt = preload("res://scripts/bergtal.gd")
 const Schlucht = preload("res://scripts/kit_schlucht.gd")
-const TAL_SKRIPT := "res://scripts/k6_tal.gd"           # H6W (sim-k6-welt): the real ground - wins when it is there
+const WELT := "res://scripts/kit_k6_welt.gd"            # H6W (sim-k6-welt): the world of the valley
+const KAMMER_SKRIPT := "res://scripts/kit_k5_kluft.gd"   # H5 (sim-k5): the chamber with the passage - when there, no placeholder
 
 var bt
 var D                                  # kit_k6_daten.gd
 var weg: Array = []                    # [Vector2 p, y, w, wand] per node
 var _laenge: Array = []                # distance along the path at each node
-var echt = null                        # k6_tal.gd (H6W) or null = placeholder
+var echt = null                        # the chamber of H5 (kit_k5_kluft.gd) or null = the placeholder of the passage
+var welt = null                        # kit_k6_welt.gd (H6W)
 var mesh_mi: MeshInstance3D = null
 var _twin: MeshInstance3D = null
 var _mat_alt := {}
@@ -36,10 +37,8 @@ func _init(bt_, daten) -> void:
 			L += p.distance_to(weg[i - 1][0])
 		weg.append([p, float(n[2]), float(n[3]), float(n[4])])
 		_laenge.append(L)
-	if ResourceLoader.exists(TAL_SKRIPT):
-		var S = load(TAL_SKRIPT)
-		if S != null and S.has_method("new"):
-			echt = S.new()
+	if ResourceLoader.exists(KAMMER_SKRIPT):
+		echt = true
 
 
 func laenge() -> float:
@@ -74,10 +73,12 @@ func naechst(v: Vector2) -> Array:
 
 
 func hoehe(x: float, z: float):
-	"""the valley height at (x, z) inside the valley of Kapitel 6, null outside (bergtal.H then)"""
-	if echt != null:
-		return echt.hoehe(x, z)
-	if x > -838.0 or x < -1460.0 or z < 330.0 or z > 900.0:
+	"""the valley height at (x, z): the placeholder passage, the gorge of the world - null elsewhere (bergtal.H = the valley)"""
+	if welt != null and welt.schlucht != null and x < -1150.0:
+		var hs = welt.schlucht.boden(x, z)
+		if hs != null:
+			return hs
+	if echt != null or x > -838.0 or x < -886.5 or z < 480.0 or z > 502.0:
 		return null
 	var v := Vector2(x, z)
 	var n := naechst(v)
@@ -113,12 +114,14 @@ func drin(v: Vector2) -> bool:
 # =======================================================================================================================
 func bauen(holder: Node3D, m, lite: bool) -> void:
 	var t0 := Time.get_ticks_msec()
+	if ResourceLoader.exists(WELT):
+		welt = load(WELT).new()
+		welt.bauen(bt)
 	if echt != null:
-		echt.bauen(holder, m, lite)
 		bau_ms = Time.get_ticks_msec() - t0
 		return
-	var step := 2.0 if lite else 1.25
-	var nq := 25 if lite else 37
+	var step := 1.0 if lite else 0.6
+	var nq := 17 if lite else 25
 	var L := laenge()
 	var ns := int(ceil(L / step)) + 1
 	var st := SurfaceTool.new()
@@ -215,14 +218,15 @@ func _steine_weg() -> void:
 		for i in range(n):
 			var it := mm.get_instance_transform(i)
 			var p := xf * it.origin
-			if p.x < -836.0 and p.x > -1100.0 and p.z > 330.0 and p.z < 560.0 and drin(Vector2(p.x, p.z)):
+			if p.x < -836.0 and p.x > -887.0 and p.z > 480.0 and p.z < 502.0 and drin(Vector2(p.x, p.z)):
 				_mm_alt.append([mm, i, it])
 				mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), it.origin))
 
 
 func aufraeumen() -> void:
-	if echt != null and echt.has_method("aufraeumen"):
-		echt.aufraeumen()
+	if welt != null and is_instance_valid(welt):
+		welt.aufraeumen()
+	welt = null
 	for mi in _mat_alt:
 		if is_instance_valid(mi):
 			(mi as MeshInstance3D).material_override = _mat_alt[mi]
@@ -239,4 +243,4 @@ func aufraeumen() -> void:
 
 
 func info() -> Dictionary:
-	return {"echt": echt != null, "laenge": snappedf(laenge(), 0.1), "ecken": ecken, "bau_ms": bau_ms, "versteckt": _mm_alt.size()}
+	return {"echt": echt != null, "welt": welt.info() if welt != null and is_instance_valid(welt) else {}, "laenge": snappedf(laenge(), 0.1), "ecken": ecken, "bau_ms": bau_ms, "versteckt": _mm_alt.size()}

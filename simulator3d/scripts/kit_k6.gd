@@ -22,6 +22,7 @@ const K4 = preload("res://scripts/kit_k4.gd")            # the thermal picture: 
 const Haltung = preload("res://scripts/figur_haltung.gd")
 const SS = preload("res://scripts/spielstand.gd")
 const Quality = preload("res://scripts/quality.gd")
+const G = preload("res://scripts/kit_k6_gelaende.gd")   # H6W: anchors, the gorge axis, the way
 
 var kit
 var par
@@ -31,9 +32,8 @@ var _layer: CanvasLayer
 var _root: Control
 var lite := false
 
+var welt = null                        # kit_k6_welt.gd (H6W), built by k6_boden.gd
 var nebel_an := false
-var _nebel_k := 0.0                    # 0..1 how thick (the fog lifts slowly at the pulpit)
-var _nebel_v := 0.0
 var waerme_an := false
 var _waerme_lab: Label
 var _schirm: ColorRect
@@ -52,10 +52,6 @@ var _h_alt := false
 var tragen := false                    # Maggie in the arms (the footbridge)
 var brett := false                     # the board lies across the gap
 var warten_an := false
-var steinbock: Node3D = null
-var _sb := {}                          # the ibex moving: {von, nach (valley), t, d, h0, h1, weg}
-var tiere := {}                        # album id -> node
-var _tier_info := {}                   # album id -> {kind, node, base, art}
 var album := {}                        # album id -> true (photographed)
 var fotos_fund := {}                   # photo finds -> true
 var steinmannli := {}                  # index -> true (seen)
@@ -65,7 +61,6 @@ var _zeichen_k := 0.0
 var _zeichen_v := 0.0
 var _ok_pos := Vector3.ZERO            # the last allowed position of the figure (the passage, the curtain)
 var _beob := {}                        # the watching place: {t}
-var _flucht := {}                      # album id -> time until it comes back
 var _nass_alt := 0
 var _skizze_hilfe := false
 var _uhr_ziel := -1.0
@@ -87,6 +82,10 @@ func _init(k) -> void:
 # =======================================================================================================================
 func bauen() -> void:
 	lite = Quality.lite() or str(main.quality) == "simple"
+	welt = par.boden.welt if par.boden != null else null
+	if welt != null:
+		welt.nebel_auto = false                          # the fog: the films set it (morning fog outside, it lifts at the pulpit)
+		welt.nebel_setzen(0.0, 0.1)
 	_layer = CanvasLayer.new()
 	_layer.layer = 118
 	add_child(_layer)
@@ -110,17 +109,16 @@ func bauen() -> void:
 	_pfote.pressed.connect(func(): hund_schalten(not hund_an))
 	_root.add_child(_pfote)
 	par._bedingung = func(a): return _bedingung(a)
-	var echt: bool = par.boden != null and par.boden.echt != null
-	if not echt:
+	if par.boden == null or par.boden.echt == null:
 		_kammer_bauen()
-	_risse_bauen()
+		_risse_bauen()
 	_steinmannli_bauen()
 	_wald_bauen()
+	_felsband_bauen()
 	_schlucht_bauen()
 	_wiese_bauen()
 	_talende_bauen()
 	_fotos_bauen()
-	_tiere_bauen()
 
 
 func _label(sz: int, col: Color) -> Label:
@@ -137,6 +135,15 @@ func _label(sz: int, col: Color) -> Label:
 func _g(x: float, z: float, dy := 0.0) -> Vector3:
 	"""a valley point on the ground (valley space: the holder of the course)"""
 	return par.G(x, z, dy)
+
+
+func _gs(sv: float, qv: float) -> Vector2:
+	"""[s, q] of the gorge (kit_k6_gelaende.SCHLUCHT) -> valley x, z"""
+	return G.schlucht_tal(sv, qv)
+
+
+func _sq(v: Vector2) -> Vector2:
+	return G.schlucht_sq(v)
 
 
 func _box(p: Vector3, size: Vector3, col: Color, ry := 0.0, tk = "stone") -> MeshInstance3D:
@@ -189,7 +196,7 @@ func _risse_bauen() -> void:
 	_nur_waerme.append(kalt)
 	# the sign of Kapitel 2 above the left crack: two lines and a cross, only in the IR light
 	var zn: Node3D = par.node(par.holder, Vector3(gl.x - 0.55, gl.y + 1.85, gl.z), 0.0)
-	var ir_col := par.glow_mat(Color(0.95, 0.95, 1.0), 1.4)
+	var ir_col: Material = par.glow_mat(Color(0.95, 0.95, 1.0), 1.4)
 	for dz in [-0.08, 0.08]:
 		par.light_part(zn, par.boxm(0.02, 0.32, 0.025), Vector3(0, 0, dz), ir_col)
 	var kr1: MeshInstance3D = par.light_part(zn, par.boxm(0.02, 0.22, 0.025), Vector3(0, -0.3, 0), ir_col)
@@ -232,74 +239,59 @@ func _steinmann(p: Vector3, zu: Vector2, echt: bool) -> Node3D:
 
 func _steinmannli_bauen() -> void:
 	_sm_nodes.clear()
-	for s in daten.STEINMANNLI:
-		_sm_nodes.append(_steinmann(_g(float(s[0]), float(s[1])), Vector2(float(s[2]), float(s[3])), true))
-	_steinmann(_g(-948.0, 473.5), Vector2(-948.0, 480.0), false)   # the two heaps of rubble at the fork
-	_steinmann(_g(-953.0, 472.5), Vector2(-953.0, 480.0), false)
+	for sm in daten.STEINMANNLI:
+		_sm_nodes.append(_steinmann(_g(float(sm[0]), float(sm[1])), Vector2(float(sm[2]), float(sm[3])), true))
+	_steinmann(_g(-959.0, 463.0), Vector2(-959.0, 470.0), false)   # the two heaps of rubble at the fork
+	_steinmann(_g(-965.5, 463.0), Vector2(-965.5, 470.0), false)
 
 
-const ARVEN := {"arve1": [-1132.0, 432.0, 2.0], "arve2": [-1146.0, 448.0, 2.5], "arve3": [-1141.0, 470.0, 3.0], "arve4": [-1158.0, 472.0, 3.5],
-		"arve5": [-1166.0, 484.0, 4.0]}
+const ARVEN := {"arve1": [-1112.0, 418.0, 2.0], "arve2": [-1132.0, 438.0, 2.5], "arve3": [-1166.0, 440.0, 3.0], "arve4": [-1146.0, 470.0, 3.5],
+		"arve5": [-1174.0, 470.0, 4.0]}                  # the anchors arve_1 … arve_5 of kit_k6_gelaende.gd (arm spans)
 var _arve_zeichen: Node3D = null
 
 
 func _wald_bauen() -> void:
-	"""the old stone pines (five big ones to measure, one with a split from the lightning), larches, logs, moss"""
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 6611
-	for id in ARVEN:
-		var a: Array = ARVEN[id]
-		var r := float(a[2]) * 1.6 / TAU                     # arm spans (1.6 m) -> the radius of the trunk
-		_baum(_g(float(a[0]), float(a[1])), r, 16.0 + r * 4.0, true)
+	"""the stone pines are the world's (kit_k6_welt.gd «riesenarve»): here only his sign in the thickest, under the moss"""
 	var a5: Array = ARVEN["arve5"]
 	var g5: Vector3 = _g(float(a5[0]), float(a5[1]))
-	_arve_zeichen = par.node(par.holder, g5 + Vector3(0, 1.7, 0), 0.0)   # his sign at the height of his eyes, under the moss
 	var r5 := float(a5[2]) * 1.6 / TAU
+	var zu: Vector3 = _g(-1172.6, 471.2) - g5
+	_arve_zeichen = par.node(par.holder, g5 + Vector3(0, 1.7, 0), atan2(zu.x, zu.z))   # on the side of the root hole, eye height
 	for dz in [-0.07, 0.07]:
-		par.part(_arve_zeichen, par.boxm(0.03, 0.3, 0.03), Vector3(r5 + 0.01, 0, dz), Color(0.2, 0.14, 0.08), "tree")
-	var moos: MeshInstance3D = par.part(_arve_zeichen, par.sphm(0.32, 0.2, 8), Vector3(r5 + 0.02, 0, 0), Color(0.3, 0.42, 0.18), "tree")
+		par.part(_arve_zeichen, par.boxm(0.03, 0.3, 0.03), Vector3(dz, 0, r5 + 0.03), Color(0.2, 0.14, 0.08), "tree")
+	var moos: MeshInstance3D = par.part(_arve_zeichen, par.sphm(0.32, 0.2, 8), Vector3(0, 0, r5 + 0.05), Color(0.3, 0.42, 0.18), "tree")
 	moos.name = "moos"
-	var n := 0 if lite else 34
-	for i in range(n):
-		var t := rng.randf_range(0.0, 1.0)
-		var x := lerpf(-1105.0, -1185.0, t) + rng.randf_range(-6.0, 6.0)
-		var z := lerpf(400.0, 500.0, t) + rng.randf_range(-22.0, 22.0)
-		var nn: Array = par.boden.naechst(Vector2(x, z))
-		if float(nn[0]) > float(nn[3]) - 2.0 or Vector2(x, z).distance_to(Vector2(-1112.0, 408.0)) < 5.0:
-			continue
-		var nah := false
-		for id in ARVEN:
-			nah = nah or Vector2(x, z).distance_to(Vector2(float(ARVEN[id][0]), float(ARVEN[id][1]))) < 4.0
-		if nah:
-			continue
-		_baum(_g(x, z), rng.randf_range(0.25, 0.55), rng.randf_range(10.0, 17.0), rng.randf() < 0.6)
-	for i in range(6 if not lite else 2):                  # fallen logs lying across
-		var x2 := lerpf(-1120.0, -1175.0, i / 5.0)
-		var z2 := lerpf(415.0, 495.0, i / 5.0) + (8.0 if i % 2 == 0 else -9.0)
-		var nd: Node3D = par.node(par.holder, _g(x2, z2, 0.25), i * 0.9)
-		par.part(nd, par.cylm(0.28, 0.32, 6.0, 9), Vector3.ZERO, Color(0.35, 0.27, 0.19), "tree", Vector3(PI * 0.5, 0, 0))
 
 
-func _baum(p: Vector3, r: float, h: float, arve: bool) -> void:
-	var n: Node3D = par.node(par.holder, p, 0.0)
-	par.part(n, par.cylm(r * 0.55, r, h * 0.55, 10), Vector3(0, h * 0.275, 0), Color(0.36, 0.26, 0.18), "tree")
-	var krone := Color(0.18, 0.32, 0.16) if arve else Color(0.42, 0.55, 0.22)
-	par.part(n, par.cylm(0.1, maxf(2.2, r * 3.4), h * 0.6, 9), Vector3(0, h * 0.62, 0), krone, "tree")
-	if arve and r > 0.5:
-		par.part(n, par.sphm(r * 2.6, r * 2.0, 8), Vector3(0, h * 0.92, 0), krone.darkened(0.1), "tree")
-	main.add_obstacle(par.W(p), r + 0.15, false)
-	main.set_obstacle_height(h)
+func _felsband_bauen() -> void:
+	"""the broken band: a gap of 0.9 m across it (dark), jump it; the chamois band along the wall beside it"""
+	var B: Dictionary = daten.BRUCH
+	var c: Vector2 = B["c"]
+	var d: Vector2 = B["richtung"]
+	var n: Node3D = par.node(par.holder, _g(c.x, c.y, 0.02), atan2(d.x, d.y))
+	var mi: MeshInstance3D = par.part(n, par.boxm(float(B["breite"]) * 2.0, 0.06, float(B["halb"]) * 2.0), Vector3.ZERO, Color(0.02, 0.02, 0.03), "stone")
+	mi.material_override = par.m.mat(Color(0.02, 0.02, 0.03))
+	for k in range(5):                                      # loose stones at the broken edges
+		par.fels(par.part(n, par.sphm(0.14, 0.1, 6), Vector3(-1.2 + k * 0.6, 0.06, (0.55 if k % 2 == 0 else -0.55)), Color(0.5, 0.47, 0.42), "stone"))
+
+
+func _im_bruch(v: Vector2) -> bool:
+	var B: Dictionary = daten.BRUCH
+	var o: Vector2 = v - (B["c"] as Vector2)
+	var d: Vector2 = B["richtung"]
+	return absf(o.dot(d)) < float(B["halb"]) and absf(o.dot(Vector2(-d.y, d.x))) < float(B["breite"])
 
 
 var _wasser_mi: Array = []
 
 
-func _wasser(c: Vector2, r: float, tief: float) -> void:
-	var g: Vector3 = par.boden.naechst(c)
-	var y := float(g[2]) - tief * 0.25
+func _wasser(s0: float, s1: float, tief: float) -> void:
+	"""a pool across the gorge floor from s0 to s1 (a water plane, turned with the gorge)"""
+	var c := _gs((s0 + s1) * 0.5, 0.0)
+	var y: float = par._H(c.x, c.y) - tief * 0.25
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(r * 2.0, r * 2.0)
+	pm.size = Vector2(9.0, s1 - s0)
 	mi.mesh = pm
 	var wm := StandardMaterial3D.new()
 	wm.albedo_color = Color(0.1, 0.45, 0.48, 0.78)
@@ -309,7 +301,9 @@ func _wasser(c: Vector2, r: float, tief: float) -> void:
 	mi.material_override = wm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	par.holder.add_child(mi)
-	mi.position = Vector3(c.x, y, c.y)
+	var ax: Vector2 = (G.SCHLUCHT["achse"] as Vector2).normalized()
+	mi.position = Vector3(c.x, y + tief * 0.25 + 0.04, c.y)
+	mi.rotation.y = atan2(ax.x, ax.y)
 	_wasser_mi.append(mi)
 
 
@@ -318,64 +312,77 @@ var _seil_n: MeshInstance3D = null
 
 
 func _schlucht_bauen() -> void:
-	"""the pools (water planes), the light and the dark stones, the plank on the wall, the board with its rope beyond the gap"""
-	if par.boden.echt == null:
-		_wasser(Vector2(-1199.0, 526.0), 5.2, 0.7)
-		_wasser(Vector2(-1207.0, 541.0), 4.8, 0.9)
-		_wasser(Vector2(-1386.0, 814.0), 3.8, 0.8)
-	for id in par.dinge:
-		var e: Dictionary = par.dinge[id]
-		if str(id).begins_with("hell") or str(id).begins_with("dunkel"):
-			var col := Color(0.78, 0.76, 0.7) if str(id).begins_with("hell") else Color(0.16, 0.26, 0.15)
-			var nd = e.get("node", null)
-			if nd != null:
-				for mi in (nd as Node).find_children("*", "MeshInstance3D", true, false):
-					(mi as MeshInstance3D).material_override = par.m.mat(col)
-	var sg = par.dinge.get("steg", {}).get("node", null)
-	if sg != null:
-		(sg as Node3D).visible = false                      # (a log along the axis) - the plank: across, a board on two hooks
-		var e2: Dictionary = par.dinge["steg"]
-		var c2: Vector2 = e2["c"]
-		var bn: Node3D = par.node(par.holder, Vector3(c2.x, float(e2["top"]) - 0.04, c2.y), 0.0)
-		par.part(bn, par.boxm(0.42, 0.06, 6.2), Vector3.ZERO, Color(0.55, 0.4, 0.24), "tree")
-		for dz in [-2.4, 0.0, 2.4]:
-			par.part(bn, par.boxm(0.5, 0.05, 0.05), Vector3(-0.1, -0.06, dz), Color(0.35, 0.35, 0.37), 10.0)
-	var S: Dictionary = daten.SPALT
-	var dr: Vector2 = S["drueben"]
-	_brett_n = par.node(par.holder, _g(dr.x, dr.y, 0.05), 0.0)
-	par.part(_brett_n, par.boxm(0.5, 0.06, 3.0), Vector3(0, 0, 1.0), Color(0.55, 0.4, 0.24), "tree")
+	"""the gorge of the world: here its course - the gap at the mouth with the board beyond (and its rope), the pool with the
+	plank along the right wall, the pool with the light and the dark stones, the cool strip in the curtain (thermal only), the
+	ladder of branches"""
+	var S: Dictionary = daten.GORGE
+	_wasser(float(S["gumpe1"][0]), float(S["gumpe1"][1]), 0.5)
+	_wasser(float(S["gumpe2"][0]), float(S["gumpe2"][1]), 0.5)
+	var ax: Vector2 = (G.SCHLUCHT["achse"] as Vector2).normalized()
+	var ry := atan2(ax.x, ax.y)
+	var sp: Array = S["spalt"]                              # the gap: dark across the floor
+	var cs := _gs((float(sp[0]) + float(sp[1])) * 0.5, 0.0)
+	var gn: Node3D = par.node(par.holder, _g(cs.x, cs.y, 0.03), ry)
+	var gm: MeshInstance3D = par.part(gn, par.boxm(12.0, 0.06, float(sp[1]) - float(sp[0])), Vector3.ZERO, Color(0.02, 0.02, 0.03), "stone")
+	gm.material_override = par.m.mat(Color(0.02, 0.02, 0.03))
+	var i := 0
+	for st in S["hell"] + S["dunkel"]:                      # the stepping stones (decks of the course)
+		var hell: bool = i < (S["hell"] as Array).size()
+		var v := _gs(float(st[0]), float(st[1]))
+		var id := ("hell%d" if hell else "dunkel%d") % (i + 1 if hell else i - (S["hell"] as Array).size() + 1)
+		par._ding({"id": id, "art": "stein", "s": v.x, "q": v.y, "ls": 0.34, "lq": 0.34, "top": 0.22})
+		var nd = par.dinge[id].get("node", null)
+		if nd != null:
+			for mi in (nd as Node).find_children("*", "MeshInstance3D", true, false):
+				(mi as MeshInstance3D).material_override = par.m.mat(Color(0.8, 0.78, 0.72) if hell else Color(0.14, 0.26, 0.13))
+		i += 1
+	var a0 := _gs(float(S["steg"][0][0]), float(S["steg"][0][1]))   # the plank along the right wall (balance with Maggie)
+	var a1 := _gs(float(S["steg"][1][0]), float(S["steg"][1][1]))
+	var mid := (a0 + a1) * 0.5
+	var y0: float = par._H(a0.x, a0.y)
+	var y1: float = par._H(a1.x, a1.y)
+	var bn: Node3D = par.node(par.holder, Vector3(mid.x, (y0 + y1) * 0.5 + 0.12, mid.y), ry)
+	var brett_m: MeshInstance3D = par.part(bn, par.boxm(0.42, 0.06, a0.distance_to(a1) + 0.4), Vector3.ZERO, Color(0.55, 0.4, 0.24), "tree")
+	brett_m.rotation.x = -atan2(y1 - y0, a0.distance_to(a1))
+	for k in [-1.6, 0.0, 1.6]:
+		par.part(bn, par.boxm(0.5, 0.05, 0.05), Vector3(0.12, -0.08, k), Color(0.35, 0.35, 0.37), 10.0)
+	par.dinge["steg"] = {"d": {"id": "steg", "art": "balken", "ls": a0.distance_to(a1) * 0.5, "von_tal": [a0.x, a0.y], "bis_tal": [a1.x, a1.y], "ueber": 0.15},
+		"c": mid, "top": (y0 + y1) * 0.5 + 0.15, "decks": [], "node": bn}
+	var dr := _gs(float(S["brett_drueben"][0]), float(S["brett_drueben"][1]))   # the board beyond the gap, with its rope
+	_brett_n = par.node(par.holder, _g(dr.x, dr.y, 0.05), ry)
+	par.part(_brett_n, par.boxm(0.5, 0.06, 2.6), Vector3(0, 0, 1.2), Color(0.55, 0.4, 0.24), "tree")
 	_seil_n = MeshInstance3D.new()
 	_seil_n.mesh = par.cylm(0.02, 0.02, 1.0, 6)
 	_seil_n.material_override = par.m.mat(Color(0.8, 0.68, 0.42))
 	par.holder.add_child(_seil_n)
-	var sp: Vector2 = S["seil"]
-	var a3: Vector3 = _g(dr.x, dr.y, 0.08)
-	var b3: Vector3 = _g(sp.x, sp.y, 0.08) + Vector3(0, 0, -1.6)
-	_seil_n.position = (a3 + b3) * 0.5
-	_seil_n.scale = Vector3(1, a3.distance_to(b3), 1)
-	_seil_n.look_at_from_position(_seil_n.position, b3, Vector3.UP)
-	_seil_n.rotate_object_local(Vector3.RIGHT, PI * 0.5)
-	# the cool strip in the second fall: where the curtain is thin (thermal only)
-	var f2: Vector2 = daten.ANKER["fall2"]
+	var se := _gs(float(S["seil"][0]), float(S["seil"][1]))
+	var p3: Vector3 = _g(dr.x, dr.y, 0.08)
+	var q3: Vector3 = _g(se.x, se.y, 0.04)
+	_seil_n.position = (p3 + q3) * 0.5
+	_seil_n.scale = Vector3(1, maxf(0.2, p3.distance_to(q3)), 1)
+	if p3.distance_to(q3) > 0.05:
+		_seil_n.look_at_from_position(_seil_n.position, q3, Vector3.UP)
+		_seil_n.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	var vh: Array = S["vorhang"]                             # the cool strip where the curtain is thin (its right end)
+	var kv := _gs(float(vh[0]), float(vh[1]) + 0.2)
 	var kalt := MeshInstance3D.new()
-	kalt.mesh = par.boxm(0.7, 2.4, 0.2)
+	kalt.mesh = par.boxm(0.6, 3.0, 0.2)
 	var km := StandardMaterial3D.new()
 	km.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	km.albedo_color = Color(0, 0, 0)
 	kalt.material_override = km
 	par.holder.add_child(kalt)
-	var gk: Vector3 = _g(-1235.0, f2.y)
-	kalt.position = gk + Vector3(0, 1.2, -0.1)
+	kalt.position = Vector3(kv.x, par._H(kv.x, kv.y) + 1.5, kv.y)
+	kalt.rotation.y = ry
 	kalt.visible = false
 	_nur_waerme.append(kalt)
-	# the ladder of branches (the {bezug} built it): two poles, rungs of branches
-	var gl: Vector3 = _g(-1235.0, 615.75)
-	var ln: Node3D = par.node(par.holder, gl, 0.0)
+	var al: Vector2 = G.anker_xz("astleiter")              # the ladder of branches (the {bezug} built it), beside the gully
+	var ln: Node3D = par.node(par.holder, _g(al.x, al.y), ry)
 	for dx in [-0.25, 0.25]:
-		par.part(ln, par.cylm(0.05, 0.06, 7.6, 7), Vector3(dx, 3.8, 0.1), Color(0.4, 0.3, 0.2), "tree")
+		par.part(ln, par.cylm(0.05, 0.06, 6.0, 7), Vector3(dx, 3.0, 0.0), Color(0.4, 0.3, 0.2), "tree")
 	var k := 0.35
-	while k < 7.3:
-		par.part(ln, par.cylm(0.03, 0.03, 0.58, 6), Vector3(0, k, 0.06), Color(0.45, 0.33, 0.21), "tree", Vector3(0, 0, PI * 0.5))
+	while k < 5.8:
+		par.part(ln, par.cylm(0.03, 0.03, 0.58, 6), Vector3(0, k, 0.0), Color(0.45, 0.33, 0.21), "tree", Vector3(0, 0, PI * 0.5))
 		k += 0.34
 
 
@@ -384,12 +391,19 @@ func _brett_legen(sofort: bool) -> void:
 	if brett:
 		return
 	brett = true
-	var S: Dictionary = daten.SPALT
-	var c: Vector2 = S["brett"]
-	var top: float = par._H(c.x, c.y - 1.6) + 0.05
-	var dk: Array = par._deck(c, 1.6, 0.25, top)          # (half along q = z, across the gap; half along s = x)
+	var S: Dictionary = daten.GORGE
+	var sp: Array = S["spalt"]
+	var c := _gs((float(sp[0]) + float(sp[1])) * 0.5, 0.5)
+	var a: Vector2 = _gs(float(sp[0]) - 0.6, 0.5)
+	var b: Vector2 = _gs(float(sp[1]) + 0.6, 0.5)
+	var top: float = maxf(par._H(a.x, a.y), par._H(b.x, b.y)) + 0.05
+	var ax: Vector2 = (G.SCHLUCHT["achse"] as Vector2).normalized()
+	var rot := atan2(ax.y, ax.x) - PI * 0.5                # (the deck: its half x across the gorge, half y along it)
+	var dk := [c, Vector2(0.3, 1.6), rot + PI * 0.5, top]
+	par.bt.decks.append(dk)
+	par._decks.append(dk)
 	par.dinge["brett"] = {"d": {"id": "brett", "art": "block"}, "c": c, "top": top, "decks": [dk], "node": _brett_n}
-	var ziel := Vector3(c.x, top, c.y - 1.0)
+	var ziel := Vector3(c.x, top - 0.03, c.y) - Vector3(ax.x, 0, ax.y) * 1.2
 	if _seil_n != null:
 		_seil_n.visible = false
 	if sofort or _brett_n == null:
@@ -404,64 +418,19 @@ var _rast: Node3D = null
 
 
 func _wiese_bauen() -> void:
-	"""the resting place: the overhanging block, the fire ring, the stone bench, the cup on its hook, the notches; the big block
-	of the sketch; flowers"""
-	var rp: Vector2 = daten.ANKER["rastplatz"]
-	var g: Vector3 = _g(rp.x, rp.y)
-	_rast = par.node(par.holder, g, 0.4)
-	var fels := Color(0.62, 0.6, 0.55)
-	par.fels(par.part(_rast, par.boxm(4.0, 2.0, 3.0), Vector3(-1.2, 2.6, 0.8), fels, "stone"))
-	par.fels(par.part(_rast, par.boxm(1.4, 2.6, 3.0), Vector3(-2.6, 1.3, 0.8), fels, "stone"))
-	for i in range(9):
-		var a := i * TAU / 9.0
-		par.fels(par.part(_rast, par.sphm(0.16, 0.12, 6), Vector3(1.2 + cos(a) * 0.5, 0.05, -0.6 + sin(a) * 0.5), Color(0.4, 0.38, 0.35), "stone"))
-	par.part(_rast, par.boxm(1.6, 0.42, 0.45), Vector3(0.8, 0.21, 0.9), fels.darkened(0.1), "stone")
-	par.part(_rast, par.cylm(0.05, 0.04, 0.1, 10), Vector3(-1.6, 1.25, 0.2), Color(0.7, 0.7, 0.72), 10.0)
+	"""the resting place is the world's (block, overhang, bench, fire ring): here his cup on its hook and the 23 notches"""
+	var rp: Vector2 = daten.ORTE["rastplatz"]
+	var yaw := deg_to_rad(float(G.ANKER["rastplatz"][2]))
+	var vorne := Vector2(sin(yaw), -cos(yaw))
+	var w: Vector2 = rp - vorne * 2.0
+	_rast = par.node(par.holder, _g(w.x, w.y), -yaw)
+	par.part(_rast, par.cylm(0.05, 0.04, 0.1, 10), Vector3(0.6, 1.25, 0.0), Color(0.7, 0.7, 0.72), 10.0)
 	for i in range(23):
-		par.part(_rast, par.boxm(0.015, 0.12, 0.01), Vector3(-1.9 + i * 0.035, 1.6, -0.71), Color(0.25, 0.23, 0.2), "stone")
-	main.add_obstacle(par.W(g + Vector3(-1.2, 0, 0.8)), 1.4, false)
-	main.set_obstacle_height(3.6)
-	var bl: Vector3 = _g(-1292.0, 711.0)                   # the big block in the front left of the sketch
-	var bn: Node3D = par.node(par.holder, bl, 0.3)
-	par.fels(par.part(bn, par.sphm(1.0, -1.0, 9), Vector3(0, 1.2, 0), fels, "stone", Vector3.ZERO, Vector3(2.4, 1.8, 2.0)))
-	main.add_obstacle(par.W(bl), 2.2, false)
-	main.set_obstacle_height(3.0)
-	if lite:
-		return
-	var rng := RandomNumberGenerator.new()               # flowers: gentian, arnica, alpenrose (one multimesh each)
-	rng.seed = 2150
-	for fc in [Color(0.2, 0.3, 0.9), Color(1.0, 0.75, 0.15), Color(0.9, 0.3, 0.45), Color(0.95, 0.95, 0.9)]:
-		var xs: Array = []
-		for i in range(140):
-			var t := rng.randf()
-			var p := (daten.ANKER["skizzen_platz"] as Vector2).lerp(Vector2(-1262.0, 655.0), t * 0.9) + Vector2(rng.randf_range(-40.0, 40.0), rng.randf_range(-30.0, 30.0))
-			var nn: Array = par.boden.naechst(p)
-			if float(nn[0]) > float(nn[3]) - 1.0:
-				continue
-			xs.append(Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(0.6, 1.2)), _g(p.x, p.y, 0.12)))
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = par.sphm(0.06, 0.08, 5)
-		mm.instance_count = xs.size()
-		for i in range(xs.size()):
-			mm.set_instance_transform(i, xs[i])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		var mt := StandardMaterial3D.new()
-		mt.albedo_color = fc
-		mmi.material_override = mt
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		par.holder.add_child(mmi)
+		par.part(_rast, par.boxm(0.015, 0.12, 0.01), Vector3(-0.8 + i * 0.035, 1.6, -0.02), Color(0.25, 0.23, 0.2), "stone")
 
 
 func _talende_bauen() -> void:
-	"""the bright limestone wall at the head of the valley, the strange sign (a picture of its own, invisible in full light),
-	the notch «G» beside it"""
-	var w: Vector2 = daten.ANKER["talende_wand"]
-	var g: Vector3 = _g(w.x, w.y)
-	var ry := atan2(1.0, 1.0)                              # the wall faces north-east (to the valley)
-	var n: Node3D = par.node(par.holder, g, ry)
-	par.fels(par.part(n, par.boxm(20.0, 30.0, 2.0), Vector3(0, 15.0, -0.6), Color(0.86, 0.84, 0.78), "stone"))
+	"""the strange sign on the limestone wall of the world (welt.kalkwand) - invisible in full light; the notch «G» beside it"""
 	var img := _zeichen_bild(256)
 	var tex := ImageTexture.create_from_image(img)
 	_zeichen_mat = StandardMaterial3D.new()
@@ -474,19 +443,30 @@ func _talende_bauen() -> void:
 	_zeichen_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if lite else BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	var q := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(4.0, 4.0)
+	qm.size = Vector2(5.0, 5.0)
 	q.mesh = qm
 	q.material_override = _zeichen_mat
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	n.add_child(q)
-	q.position = Vector3(0, 6.0, 0.42)
 	var gl := Label3D.new()
 	gl.text = "G"
-	gl.font_size = 48
-	gl.pixel_size = 0.004
+	gl.font_size = 64
+	gl.pixel_size = 0.005
 	gl.modulate = Color(0.35, 0.3, 0.25)
-	n.add_child(gl)
-	gl.position = Vector3(2.8, 1.6, 0.42)
+	var wand = welt.kalkwand if welt != null else null
+	if wand != null and is_instance_valid(wand):
+		wand.add_child(q)                                   # (the wall box: 20 x 30 x 3 m, its front is local -z)
+		q.position = Vector3(0, -6.0, -1.53)
+		q.rotation.y = PI
+		wand.add_child(gl)
+		gl.position = Vector3(3.6, -11.6, -1.53)
+		gl.rotation.y = PI
+	else:
+		var zw: Vector2 = G.anker_xz("zeichen_wand")
+		var n: Node3D = par.node(par.holder, _g(zw.x, zw.y), 0.0)
+		n.add_child(q)
+		q.position = Vector3(0, 7.0, 0)
+		n.add_child(gl)
+		gl.position = Vector3(3.6, 1.4, 0)
 
 
 static func _zeichen_bild(sz: int) -> Image:
@@ -526,7 +506,7 @@ func _fotos_bauen() -> void:
 		var n: Node3D = par.node(par.holder, p, 0.0)
 		match str(f[3]):
 			"kristall":
-				var col := {"rauchquarz": Color(0.45, 0.38, 0.32), "bergkristall": Color(0.85, 0.92, 1.0), "fluorit": Color(0.35, 0.85, 0.5)}.get(id, Color.WHITE)
+				var col: Color = {"rauchquarz": Color(0.45, 0.38, 0.32), "bergkristall": Color(0.85, 0.92, 1.0), "fluorit": Color(0.35, 0.85, 0.5)}.get(id, Color.WHITE)
 				for i in range(5):
 					var mi: MeshInstance3D = par.light_part(n, par.cylm(0.0, 0.05, 0.28, 6), Vector3(0.06 * (i - 2), 0.4 + 0.05 * (i % 2), 0.0),
 							par.glow_mat(col, 0.5 if id != "bergkristall" else 0.2, 0.9))
@@ -543,52 +523,6 @@ func _fotos_bauen() -> void:
 
 
 # ---- the animals ----------------------------------------------------------------------------------------------------------
-func _tiere_bauen() -> void:
-	for t in daten.TIERE:
-		var id := str(t[0])
-		if id == "steinbock":
-			continue
-		var p: Vector3 = _g(float(t[3]), float(t[4]))
-		var look: Vector3 = p + Vector3(1, 0, 0.4)
-		var n: Node3D = null
-		match str(t[1]):
-			"adler", "geier", "haeher", "amsel":
-				var span: float = {"adler": 2.1, "geier": 2.8, "haeher": 0.55, "amsel": 0.3}[str(t[1])]
-				var col: Color = {"adler": Color(0.3, 0.22, 0.14), "geier": Color(0.55, 0.42, 0.3), "haeher": Color(0.35, 0.25, 0.2), "amsel": Color(0.2, 0.15, 0.12)}[str(t[1])]
-				n = par.bt._bird_node(span, col, 38.0)
-				par.holder.add_child(n)
-				n.position = p + Vector3(0, 30.0 if str(t[1]) in ["adler", "geier"] else 0.25, 0)
-			"marmot":
-				n = par.marmot(p, look)
-			_:
-				n = par.actor(str(t[1]), p, look, 1.0)
-				if str(t[0]) == "luchs":
-					par.place(n, p + Vector3(0, 7.5, 0), true)   # asleep on a sunny ledge high in the wall
-					par.idle(n, "lie")
-				elif str(t[6]) != "":
-					par.idle(n, "graze" if str(t[1]) in ["chamois", "deer"] else "sit")
-		if n == null:
-			continue
-		n.name = "k6_" + id
-		tiere[id] = n
-		_tier_info[id] = {"art": str(t[5]), "base": (n as Node3D).position, "szene": str(t[6]), "kind": str(t[1])}
-		if str(t[5]) == "beobachten":
-			n.visible = false                                  # the watching place shows them (deer, fox)
-
-
-func _steinbock_sicher() -> Node3D:
-	if steinbock != null and is_instance_valid(steinbock):
-		return steinbock
-	var p: Vector3 = _g(-1030.0, 440.0)
-	steinbock = par.actor("ibex", p, p + Vector3(1, 0, 0), 1.0)
-	steinbock.name = "k6_steinbock"
-	var f: Array = daten.STEINBOCK["farbe"]
-	par.bt._recolor(steinbock, Color(float(f[0]), float(f[1]), float(f[2])), 37.0)
-	tiere["steinbock"] = steinbock
-	_tier_info["steinbock"] = {"art": "steinbock", "base": p, "szene": "", "kind": "ibex"}
-	return steinbock
-
-
 func kugeln_welt() -> Array:
 	return []
 
@@ -624,7 +558,7 @@ func _bedingung(a: Dictionary) -> bool:
 		"seite1":
 			return kit.funde.has("seite1")
 		"tragen":
-			return not tragen and not kit.erledigt.has("tragen")
+			return not tragen and not kit.erledigt.has("tragen") and brett
 		"steg":
 			return tragen
 		"arve5":
@@ -634,7 +568,7 @@ func _bedingung(a: Dictionary) -> bool:
 		"seite5":
 			return kit.funde.has("seite5")
 		"warten":
-			return _szene() == "s19_talende" and kit.schritt_i >= 2
+			return _szene() == "s19_talende" and kit.schritt_i >= 3
 	if b.begins_with("foto:"):
 		var id := b.substr(5)
 		var n = _foto_nodes.get(id, null)
@@ -642,6 +576,8 @@ func _bedingung(a: Dictionary) -> bool:
 			return false                                     # the smoky quartz: only in the headlamp
 		if id == "bergkristall" and absf(main.hour() - 12.6) > 1.6:
 			return false                                     # only with the sun in the gorge
+		if id == "steg_brett" and not brett:
+			return false
 		return true
 	return true
 
@@ -660,7 +596,6 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 		_beob_tick(dt)
 		if hund_an:
 			_hund_ein(ein)
-	_steinbock_tick(dt)
 	if tragen and kit.hund != null and kit.hund.hund != null:
 		var fp: Vector3 = kit.figur.pos()
 		var vorn: Vector3 = fp + kit.figur.vorne() * 0.32 + Vector3(0, 0.95, 0)
@@ -678,16 +613,6 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 func _process(dt: float) -> void:
 	if not kit.running or main.env == null:
 		return
-	if _nebel_v != 0.0:
-		_nebel_k = clampf(_nebel_k + _nebel_v * dt, 0.0, 1.0)
-		if _nebel_k <= 0.0 or _nebel_k >= 1.0:
-			_nebel_v = 0.0
-			nebel_an = _nebel_k > 0.0
-	if nebel_an or _nebel_k > 0.0:
-		var d := lerpf(0.0035, 0.07, _nebel_k)
-		main.env.fog_density = d * (0.3 if waerme_an else 1.0)
-		if kit.bt != null and kit.bt.get("_fog_k") != null:
-			kit.bt._fog_k = 0.0
 	if kit.phase == "spiel" and kit.szene_i >= 0:
 		_zeit_tick(dt)
 	_zeichen_k = clampf(_zeichen_k + _zeichen_v * dt, 0.0, 1.0)
@@ -737,23 +662,42 @@ func _ui_tick() -> void:
 
 # ---- the passage: Maggie first, crawling, the curtain ---------------------------------------------------------------------
 func _sperren(ein: Dictionary) -> Dictionary:
-	"""places the figure may not (yet) go: the passage before Maggie found the page, its low parts upright, the thick parts
-	of the curtain (wet: back to the checkpoint)"""
+	"""places the figure may not (yet) go: the passage before Maggie found the page, its low parts upright, the gap of the
+	band and of the gorge on foot (jump / the board), the pools on the floor (wet: back), into the curtain only ducked"""
 	if kit.figur.zustand != "boden" or hund_an:
 		_ok_pos = kit.figur.pos()
 		return ein
 	var p: Vector3 = kit.figur.pos()
 	var v: Vector2 = par.tal_von(p)
 	var stop := ""
-	if v.x < -854.4 and v.x > -888.0 and absf(v.y - 493.0) < 3.0:
+	if v.x < -854.4 and v.x > -886.0 and absf(v.y - 493.0) < 3.5:
 		if not kit.funde.has("seite1"):
 			stop = "Maggie zuerst – sie passt besser durch."
 		else:
 			for kr in daten.KRIECHEN:
 				if v.x <= float(kr[0]) + 0.3 and v.x >= float(kr[1]) - 0.3 and kit.halt.haltung != "kriechen":
 					stop = "Zu niedrig. Kriechen! (C – zweimal; Handy: Ducken)"
-	if v.x < -885.6 and v.x > -888.0 and not kit.erledigt.has("zwaengen"):
+	if v.x < -882.8 and v.x > -886.5 and absf(v.y - 494.8) < 2.0 and not kit.erledigt.has("zwaengen"):
 		stop = "Zu eng. Seitwärts durchzwängen (Aktion)."
+	if _im_bruch(v):
+		stop = "Eine Lücke! Nur mit einem Sprung (Leertaste)."
+	var g := _sq(v)
+	var S: Dictionary = daten.GORGE
+	if absf(g.y) < 6.0 and g.x > -2.0 and g.x < 30.0:
+		var sp: Array = S["spalt"]
+		if not brett and g.x > float(sp[0]) - 0.1 and g.x < float(sp[1]) + 0.1:
+			stop = "Zu breit zum Springen. Das Brett liegt drüben."
+		elif _im_wasser(g):
+			_nass("Platsch! Nasse Füsse … zurück zum letzten Punkt.")
+			return ein
+	var vh: Array = S["vorhang"]
+	if absf(g.x - float(vh[0])) < 0.5 and g.y > -2.5 and g.y < 4.5:
+		if g.y > float(vh[1]) - 0.4 and not kit.halt.haltung in ["geduckt", "kriechen"]:
+			stop = "Hier ist der Vorhang dünn. Ducken (C) – dann an der Wand entlang."
+		elif g.y <= float(vh[1]) - 0.4:
+			kit.merke("nass_vorhang")
+			_nass("Brrr! Da ist der Vorhang dick. Klatschnass – zurück.")
+			return ein
 	if stop != "":
 		if not bool(_riss_meldung.get(stop, false)):
 			_riss_meldung[stop] = true
@@ -767,10 +711,30 @@ func _sperren(ein: Dictionary) -> Dictionary:
 	return ein
 
 
+func _im_wasser(g: Vector2) -> bool:
+	"""on the floor of a pool of the gorge (not on a stone, not on the plank)"""
+	var S: Dictionary = daten.GORGE
+	var drin := false
+	for k in ["gumpe1", "gumpe2"]:
+		drin = drin or (g.x > float(S[k][0]) and g.x < float(S[k][1]))
+	if not drin or absf(g.y) > 5.0:
+		return false
+	return par.ding_bei(kit.figur.pos()) == ""
+
+
+func _nass(text: String) -> void:
+	kit.ton("platsch")
+	kit.merke("nass_schlucht")
+	kit.sag(kit.tx(text), "blinki")
+	kit.figur.nass += 1
+	_nass_alt = int(kit.figur.nass)
+	kit.figur.zurueck()
+
+
 func _schlucht_tick() -> void:
-	"""the dark stones are slippery; the curtain is thin only at one place; the gorge counts every wet foot"""
+	"""the dark stones are slippery; the gorge counts every wet foot"""
 	var sz := _szene()
-	if not sz in ["s12_gumpe", "s13_steg", "s14_spalt", "s15_fall1", "s16_vorhang"]:
+	if not sz in ["s12_spalt", "s13_steg", "s14_gumpe", "s15_fall1", "s16_vorhang"]:
 		_nass_alt = int(kit.figur.nass)
 		return
 	if int(kit.figur.nass) > _nass_alt:
@@ -778,24 +742,7 @@ func _schlucht_tick() -> void:
 	_nass_alt = int(kit.figur.nass)
 	var id: String = par.ding_bei(kit.figur.pos())
 	if id.begins_with("dunkel") and kit.figur.zustand == "boden":
-		kit.ton("platsch")
-		kit.merke("nass_schlucht")
-		kit.sag(kit.tx("Grün und glatt! … zurück. Nur die hellen Steine."), "blinki")
-		kit.figur.nass += 1
-		_nass_alt = int(kit.figur.nass)
-		kit.figur.zurueck()
-		return
-	var v: Vector2 = par.tal_von(kit.figur.pos())
-	var f2: Vector2 = daten.ANKER["fall2"]
-	if absf(v.y - f2.y) < 0.45 and v.x > -1236.5 and v.x < -1231.0 and kit.figur.zustand == "boden":
-		if absf(v.x + 1235.0) > 0.55:
-			kit.ton("platsch")
-			kit.merke("nass_vorhang")
-			kit.merke("nass_schlucht")
-			kit.sag(kit.tx("Brrr! Da ist der Vorhang dick. Klatschnass – zurück."), "blinki")
-			kit.figur.nass += 1
-			_nass_alt = int(kit.figur.nass)
-			kit.figur.zurueck()
+		_nass("Grün und glatt! … zurück. Nur die hellen Steine.")
 
 
 func _steinmannli_tick() -> void:
@@ -869,21 +816,28 @@ func _kreuzt(a: Vector2, b: Vector2, p: Vector2, q: Vector2) -> bool:
 
 
 func maggie_frei(a: Vector2, b: Vector2) -> bool:
-	"""the gap (until the board lies), the high step (until the figure lifted her down)"""
-	var S: Dictionary = daten.SPALT
-	if not brett and _kreuzt(a, b, S["von"], S["bis"]):
-		return false
-	if not kit.erledigt.has("maggie_runter") and _kreuzt(a, b, Vector2(-1046.4, 412.0), Vector2(-1046.4, 426.0)):
+	"""the gap of the gorge (until the board lies), the high step (until the figure lifted her down), the pool under the plank
+	(only in the arms)"""
+	var ga := _sq(a)
+	var gb := _sq(b)
+	var S: Dictionary = daten.GORGE
+	if absf(ga.y) < 7.0 and absf(gb.y) < 7.0:
+		var sp: Array = S["spalt"]
+		var mitte := (float(sp[0]) + float(sp[1])) * 0.5
+		if not brett and (ga.x - mitte) * (gb.x - mitte) < 0.0:
+			return false
+		var g1: Array = S["gumpe1"]
+		if not tragen and (ga.x - float(g1[0])) * (gb.x - float(g1[0])) < 0.0 and not kit.erledigt.has("steg_bal"):
+			return false
+	var L: Array = daten.STUFE["linie"]
+	if not kit.erledigt.has("maggie_runter") and _kreuzt(a, b, L[0], L[1]):
 		return false
 	return true
 
 
 func maggie_boden(von: Vector2, nach: Vector2, y_jetzt: float):
-	"""steering Maggie: anywhere in the valley; up only small steps, never into the gap (she jumps it), on stones their top"""
-	if par.boden.hoehe(nach.x, nach.y) == null and nach.x < -840.0:
-		return false
-	var S: Dictionary = daten.SPALT
-	if not brett and _kreuzt(von, nach, S["von"], S["bis"]):
+	"""steering Maggie: anywhere in the valley; up only small steps, never across the gap (she jumps it), on stones their top"""
+	if not maggie_frei(von, nach):
 		return false
 	var id: String = par.ding_bei(par.welt_abs(nach.x, nach.y, 0.0))
 	var cur: float = y_jetzt if y_jetzt > -1.0e8 else par._H(von.x, von.y)
@@ -895,8 +849,6 @@ func maggie_boden(von: Vector2, nach: Vector2, y_jetzt: float):
 	var g: float = par._H(nach.x, nach.y)
 	if g - cur > 0.6:
 		return false
-	if not kit.erledigt.has("maggie_runter") and _kreuzt(von, nach, Vector2(-1046.4, 412.0), Vector2(-1046.4, 426.0)):
-		return false
 	return null
 
 
@@ -907,25 +859,27 @@ func _hund_ein(ein: Dictionary) -> void:
 		return
 	var hp: Vector3 = h.welt()
 	var hv: Vector2 = par.tal_von(hp)
-	var S: Dictionary = daten.SPALT
+	var g := _sq(hv)
+	var S: Dictionary = daten.GORGE
+	var sp: Array = S["spalt"]
 	if bool(ein.get("sprung", false)):
-		var hier: Vector2 = S["hier"]
-		if not brett and hv.distance_to(hier) < 2.6 and hv.y < 556.6:
+		if not brett and absf(g.y) < 5.0 and g.x > float(sp[0]) - 2.6 and g.x < float(sp[0]):
 			_maggie_springt(false)
 			return
 		h.bellen(hp, 1)
 	if bool(kit._hw.get("haltung", false)):
 		kit._hw.erase("haltung")
 		h.idle(h.hund, "sniff", 1.6)
-		var sp: Dictionary = par.aktion("spur")
-		if not sp.is_empty() and hv.distance_to(sp["p"]) < 6.0 and not kit.erledigt.has("spur"):
+		var spur: Dictionary = par.aktion("spur")
+		if not spur.is_empty() and hv.distance_to(spur["p"]) < 7.0 and not kit.erledigt.has("spur"):
 			kit.aktion_fertig("spur")
 	if bool(ein.get("aktion", false)):
-		if not kit.funde.has("seite1") and hv.distance_to(Vector2(-863.0, 493.0)) < 1.6:
+		var se := _gs(float(S["seil"][0]), float(S["seil"][1]))
+		if not kit.funde.has("seite1") and hv.distance_to(Vector2(-863.0, 492.6)) < 1.8:
 			_maggie_bringt("seite1")
-		elif not kit.funde.has("seite3") and kit.erledigt.has("arve5") and hv.distance_to(Vector2(-1166.0, 486.4)) < 2.0:
+		elif not kit.funde.has("seite3") and kit.erledigt.has("arve5") and hv.distance_to(Vector2(-1172.6, 471.2)) < 2.2:
 			_maggie_bringt("seite3")
-		elif not brett and hv.y > 557.0 and hv.distance_to(S["seil"]) < 2.4:
+		elif not brett and g.x > float(sp[1]) and hv.distance_to(se) < 2.6:
 			_maggie_zieht(true)
 		else:
 			h.bellen(hp, 1)
@@ -941,9 +895,9 @@ func _maggie_bringt(id: String) -> void:
 func _maggie_springt(dann_ziehen: bool) -> void:
 	"""Maggie over the gap: a jump (an arc), then on the far side"""
 	var h = kit.hund
-	var S: Dictionary = daten.SPALT
-	var hier: Vector2 = S["hier"]
-	var dr: Vector2 = S["seil"]
+	var S: Dictionary = daten.GORGE
+	var hier := _gs(float(S["brett_hier"][0]), float(S["brett_hier"][1]))
+	var dr := _gs(float(S["brett_drueben"][0]), float(S["brett_drueben"][1]))
 	var a: Vector3 = h.ppos(h.hund)
 	var b := Vector3(dr.x, par._H(dr.x, dr.y), dr.y)
 	var von := Vector3(hier.x, par._H(hier.x, hier.y), hier.y)
@@ -974,9 +928,10 @@ func _bogen(a: Vector3, b: Vector3, d: float) -> void:
 
 
 func _zieh_schritte() -> Array:
-	var S: Dictionary = daten.SPALT
-	var sp: Vector2 = S["seil"]
-	return [{"t": "walk", "p": Vector3(sp.x, 0, sp.y), "spd": 1.8}, {"t": "face", "p": Vector3(sp.x, 0, sp.y + 2.0)},
+	var S: Dictionary = daten.GORGE
+	var se := _gs(float(S["seil"][0]), float(S["seil"][1]))
+	var dr := _gs(float(S["brett_drueben"][0]), float(S["brett_drueben"][1]))
+	return [{"t": "walk", "p": Vector3(se.x, 0, se.y), "spd": 1.8}, {"t": "face", "p": Vector3(dr.x, 0, dr.y)},
 		{"t": "idle", "k": "knurren", "s": 0.8}, {"t": "call", "fn": func():
 			_brett_legen(false)
 			kit.merke("festgebissen")},
@@ -992,115 +947,109 @@ func _maggie_zieht(selbst: bool) -> void:
 
 # ---- photos -------------------------------------------------------------------------------------------------------------------
 func foto() -> void:
-	"""a photo with MoveEye: the animals of the album in the picture (and near enough) count"""
+	"""a photo with MoveEye: the animals of the album in the picture (and near enough) count - the animals and birds of the
+	world (kit_k6_welt.gd) and the white ibex"""
 	var cam: Camera3D = main.view_cam
 	var neu: Array = []
-	for id in tiere:
-		if album.has(id):
+	for e in _tiere_jetzt():
+		var id := str(e[0])
+		if album.has(id) or neu.has(id):
 			continue
-		var n = tiere[id]
-		if n == null or not is_instance_valid(n) or not (n as Node3D).is_visible_in_tree():
-			continue
-		var p: Vector3 = (n as Node3D).global_position + Vector3(0, 0.4, 0)
-		var weit := 140.0 if str(_tier_info[id]["kind"]) in ["adler", "geier", "wolf"] else 45.0
+		var n: Node3D = e[1]
+		var p: Vector3 = n.global_position + Vector3(0, 0.4, 0)
+		var weit := 160.0 if id in ["steinadler", "bartgeier", "wolf"] else 50.0
 		if cam.global_position.distance_to(p) < weit and cam.is_position_in_frustum(p) and not cam.is_position_behind(p):
-			album[id] = true
 			neu.append(id)
 	if neu.is_empty():
 		kit.hud.toast(kit.tx("Foto im Rucksack (Tagebuch)"), 2.5)
 		return
 	var namen: Array = []
 	for id in neu:
+		album[id] = true
 		namen.append(T.t(_tier_name(id)))
 	kit.hud.toast(T.t("Tier-Album: %s (%d / 12)") % [", ".join(namen), album.size()], 3.5)
 	kit.ton("fund")
 
 
+func _album_id(kind: String) -> String:
+	for t in daten.TIERE:
+		if kind in (t[2] as Array):
+			return str(t[0])
+	return ""
+
+
+func _tiere_jetzt() -> Array:
+	"""[album id, node] of the animals there now (visible)"""
+	var out: Array = []
+	if welt == null or not is_instance_valid(welt):
+		return out
+	for t in welt.tiere:
+		var v = t["node"]
+		if v != null and is_instance_valid(v) and (v as Node3D).is_visible_in_tree():
+			var id := _album_id(str(t["kind"]))
+			if id != "":
+				out.append([id, v])
+	for b in welt._voegel:
+		var n = b["n"]
+		if n != null and is_instance_valid(n) and (n as Node3D).is_visible_in_tree():
+			var id2 := _album_id(str(b["art"]))
+			if id2 != "":
+				out.append([id2, n])
+	if welt.steinbock != null and is_instance_valid(welt.steinbock) and welt.steinbock.visible:
+		out.append(["steinbock", welt.steinbock])
+	return out
+
+
 func _tier_name(id: String) -> String:
 	for t in daten.TIERE:
 		if str(t[0]) == id:
-			return str(t[2])
+			return str(t[1])
 	return id
 
 
 # ---- the animals: idle, flee from a running figure, the ibex ---------------------------------------------------------------
-func _tiere_tick(dt: float, ein: Dictionary) -> void:
-	var fp: Vector3 = kit.figur.pos()
+func _tiere_tick(_dt: float, ein: Dictionary) -> void:
+	"""no fear while one walks; running close by scares them (actor.scare) - the badge «Leise Pfoten» is gone then"""
 	var renn: bool = bool(ein.get("run", false)) and Vector2(ein.get("mv", Vector2.ZERO)).length() > 0.3
-	var zeit := kit.uhr
-	for id in tiere:
-		var n = tiere[id]
-		if n == null or not is_instance_valid(n):
+	if not renn or welt == null:
+		return
+	var fp: Vector3 = kit.figur.pos()
+	for t in welt.tiere:
+		var v = t["node"]
+		if v == null or not is_instance_valid(v) or not (v as Node3D).is_visible_in_tree():
 			continue
-		var inf: Dictionary = _tier_info[id]
-		match str(inf["art"]):
-			"kreisen":
-				var b: Vector3 = inf["base"]
-				var a := zeit * 0.1 + float(hash(id) % 7)
-				(n as Node3D).position = b + Vector3(cos(a) * 35.0, 4.0 * sin(zeit * 0.3), sin(a) * 35.0)
-				(n as Node3D).rotation = Vector3(0, -a, 0.35)
-			"huepfen":
-				var b2: Vector3 = inf["base"]
-				(n as Node3D).position = b2 + Vector3(0, absf(sin(zeit * 3.0 + float(hash(id) % 5))) * 0.15, 0)
-		if id in ["adler", "steinadler", "bartgeier", "steinbock", "luchs"]:
-			continue
-		if renn and (n as Node3D).is_visible_in_tree() and fp.distance_to((n as Node3D).global_position) < 14.0 and not _flucht.has(id):
-			_flucht[id] = 20.0                               # it runs off a little and comes back after 20 s
-			(n as Node3D).visible = false
+		if fp.distance_to((v as Node3D).global_position) < 14.0 and not v.has_meta("k6_scheu"):
+			v.set_meta("k6_scheu", true)
+			if v.has_method("scare"):
+				v.scare()
 			kit.merke("aufgescheucht")
 			kit.hud.toast(T.t("Zu schnell – das Tier ist weg. Es kommt wieder, wenn du leise bist."), 2.5)
-	for id in _flucht.keys():
-		_flucht[id] = float(_flucht[id]) - dt
-		if float(_flucht[id]) <= 0.0:
-			_flucht.erase(id)
-			var n2 = tiere.get(id, null)
-			if n2 != null and is_instance_valid(n2) and (str(_tier_info[id]["art"]) != "beobachten" or bool(_beob.get("fertig", false))):
-				(n2 as Node3D).visible = true
-
-
-func _steinbock_tick(dt: float) -> void:
-	if _sb.is_empty() or steinbock == null or not is_instance_valid(steinbock):
-		return
-	_sb["t"] = float(_sb["t"]) + dt
-	var f := clampf(float(_sb["t"]) / float(_sb["d"]), 0.0, 1.0)
-	var a: Vector2 = _sb["von"]
-	var b: Vector2 = _sb["nach"]
-	var p := a.lerp(b, f)
-	var y: float = par._H(p.x, p.y) + lerpf(0.0, float(_sb.get("steigen", 0.0)), f)
-	par.place(steinbock, Vector3(p.x, y, p.y), true)
-	steinbock.cur_speed = 1.4 if f < 1.0 else 0.0
-	if b.distance_to(a) > 0.1:
-		par.face(steinbock, Vector3(b.x - a.x, 0, b.y - a.y))
-	if f >= 1.0:
-		if bool(_sb.get("weg", false)):
-			steinbock.visible = false
-		_sb = {}
 
 
 func _steinbock_setzen(e: Dictionary, sprung: bool) -> void:
-	var sb := _steinbock_sicher()
-	sb.visible = true
-	var t: Array = e["tal"]
-	var p := Vector2(float(t[0]), float(t[1]))
-	sb.body_root.scale = Vector3.ONE * (0.7 if bool(e.get("jung", false)) else 1.0)
-	par.idle(sb, "lie" if bool(e.get("liegt", false)) else "look")
-	if e.has("nach_tal") and not sprung:
-		var nt: Array = e["nach_tal"]
-		_sb = {"von": p, "nach": Vector2(float(nt[0]), float(nt[1])), "t": 0.0, "d": maxf(2.0, p.distance_to(Vector2(float(nt[0]), float(nt[1]))) / 1.6),
-			"steigen": float(e.get("steigen", 0.0))}
-		par.idle(sb, "")
+	"""the white ibex of the world: at an anchor, or walking over anchors (kit_k6_gelaende.STEINBOCK)"""
+	if welt == null or welt.steinbock == null or not is_instance_valid(welt.steinbock):
 		return
-	var ziel := p
-	if e.has("nach_tal"):
-		ziel = Vector2(float(e["nach_tal"][0]), float(e["nach_tal"][1]))
-	par.place(sb, Vector3(ziel.x, par._H(ziel.x, ziel.y) + (float(e.get("steigen", 0.0)) if e.has("nach_tal") else 0.0), ziel.y), true)
-	if e.has("blick_tal"):
-		var bl: Array = e["blick_tal"]
-		par.face(sb, Vector3(float(bl[0]) - ziel.x, 0, float(bl[1]) - ziel.y))
+	var sb = welt.steinbock
+	if e.has("gehen"):
+		var ids: Array = e["gehen"]
+		if sprung:
+			welt.steinbock_zeigen(str(ids[-1]))
+		else:
+			if e.has("von"):
+				welt.steinbock_zeigen(str(e["von"]))
+			welt.steinbock_gehen(ids, float(e.get("tempo", 1.1)))
+	elif e.has("anker"):
+		welt.steinbock_zeigen(str(e["anker"]))
+	if sb.get("body_root") != null:
+		sb.body_root.scale = Vector3.ONE * (0.7 if bool(e.get("jung", false)) else 1.0)
+	if bool(e.get("liegt", false)):
+		sb.idle_kind = "lie"
+		sb.idle_until = sb.now_s() + 1.0e5
 
 
 # ---- the sketch over the landscape (puzzle 5) ------------------------------------------------------------------------------
-const SKIZZE_BLICK := Vector2(-1395.0, 829.0)              # the thin waterfall of the valley head (between two peaks)
+const SKIZZE_GRAD := 205.0                                  # from the place of the sketch: the thin waterfall between two peaks
 
 
 func _skizze_zeigen(on: bool) -> void:
@@ -1139,15 +1088,14 @@ func _skizze_tick(dt: float) -> void:
 	var t0 := float(kit.schritt.get("_t0", kit.uhr))
 	if not _skizze_hilfe and (kit.uhr - t0 > 60.0 or kit.kinder) and kit.hund != null:
 		_skizze_hilfe = true                                # Maggie smells the old smoke at the fire ring
-		kit.hund.riechen(par.welt(float(daten.ANKER["skizzen_platz"].x), float(daten.ANKER["skizzen_platz"].y)), 40.0)
+		kit.hund.riechen(par.welt(float(daten.ANKER_K6["skizzen_platz"].x), float(daten.ANKER_K6["skizzen_platz"].y)), 40.0)
 	if not skizze_an:
 		return
 	var cam: Camera3D = main.view_cam
 	var fw: Vector3 = par.bt.tal.global_transform.basis.inverse() * (-cam.global_transform.basis.z)
 	var me: Vector2 = par.tal_von(kit.figur.pos())
-	var to: Vector2 = SKIZZE_BLICK - me
-	var diff := absf(wrapf(atan2(to.x, -to.y) - atan2(fw.x, -fw.z), -PI, PI))
-	var nah: bool = me.distance_to(daten.ANKER["skizzen_platz"]) < 2.5
+	var diff := absf(wrapf(deg_to_rad(SKIZZE_GRAD) - atan2(fw.x, -fw.z), -PI, PI))
+	var nah: bool = me.distance_to(daten.ANKER_K6["skizzen_platz"]) < 3.0
 	var ziel := 1.0 if nah and diff < deg_to_rad(9.0) else (0.4 if diff < deg_to_rad(9.0) else 0.0)
 	_skizze_gut = move_toward(_skizze_gut, ziel, dt * 1.5)
 	_skizze.queue_redraw()
@@ -1173,9 +1121,7 @@ func _beob_tick(dt: float) -> void:
 	_beob["t"] = float(_beob["t"]) + dt
 	if float(_beob["t"]) >= 20.0:
 		_beob["fertig"] = true
-		for id in ["rothirsch", "fuchs"]:
-			if tiere.has(id):
-				(tiere[id] as Node3D).visible = true
+		kit.merke("beobachtet")
 		kit.sag(kit.tx("Da – eine Hirschkuh mit Kalb. Und ein Fuchs, der Mäuse springt. Foto!"), "blinki")
 
 
@@ -1202,7 +1148,7 @@ func aktion(art: String, ak: Dictionary) -> void:
 					if kit.hund != null:
 						kit.hund.bellen(kit.hund.welt(), 1)
 		"zwaengen":
-			var z: Vector3 = par.welt(-889.0, 493.6)
+			var z: Vector3 = par.welt(-888.6, 493.4)
 			kit.figur.a.aktion("heben", 0.8)
 			kit.hud.blende(0.7)
 			get_tree().create_timer(0.35).timeout.connect(func():
@@ -1345,9 +1291,8 @@ func _glut_setzen(on: bool) -> void:
 		koerper.append(kit.figur.a)
 	if kit.hund != null and kit.hund.hund != null and is_instance_valid(kit.hund.hund):
 		koerper.append(kit.hund.hund)
-	for id in tiere:
-		if tiere[id] != null and is_instance_valid(tiere[id]):
-			koerper.append(tiere[id])
+	for e in _tiere_jetzt():
+		koerper.append(e[1])
 	for n in koerper:
 		for mi in (n as Node).find_children("*", "MeshInstance3D", true, false):
 			if (mi as MeshInstance3D).layers & 1:
@@ -1359,21 +1304,13 @@ func _glut_setzen(on: bool) -> void:
 # =======================================================================================================================
 func film(e: Dictionary, sprung: bool) -> void:
 	match str(e.get("k", "")):
-		"nebel6":
+		"nebel6":                                           # the morning fog of the world (kit_k6_welt.gd nebel_setzen)
 			var an := bool(e.get("an", true))
-			var s := float(e.get("s", 0.0))
-			if sprung or s <= 0.0:
-				_nebel_k = 1.0 if an else 0.0
-				_nebel_v = 0.0
-				nebel_an = an
-				main.weather = "fog" if an else "clear"
-				if not an and main.env != null:
-					main.env.fog_density = 0.0035
-			else:
-				_nebel_v = (1.0 if an else -1.0) / s
-				nebel_an = true
-				if not an:
-					main.weather = "clear"
+			var sek := float(e.get("s", 0.0))
+			nebel_an = an
+			if welt != null:
+				welt.nebel_setzen(1.0 if an else 0.0, 0.05 if sprung or sek <= 0.0 else sek)
+			main.weather = "fog" if an else "clear"
 		"waerme6":
 			waerme_schalten(bool(e.get("an", false)))
 		"lampe6":
@@ -1397,20 +1334,11 @@ func film(e: Dictionary, sprung: bool) -> void:
 					mi.scale = Vector3(1.0, 1.0, 1.4)
 		"steinbock":
 			_steinbock_setzen(e, sprung)
-			if e.has("tal") and _szene() == "s07_kanzel":
+			if _szene() == "s07_kanzel":
 				album["steinbock"] = true                    # Blinki takes the photo
 		"steinbock_weg":
-			if steinbock != null and is_instance_valid(steinbock):
-				var nt: Array = e["nach_tal"]
-				var von: Vector2 = par.tal_von(steinbock.global_position)
-				if sprung:
-					steinbock.visible = false
-					_sb = {}
-				else:
-					_sb = {"von": von, "nach": Vector2(float(nt[0]), float(nt[1])), "t": 0.0, "d": 3.0, "weg": true}
-		"bartgeier":
-			if tiere.has("bartgeier") and not sprung:
-				_tier_info["bartgeier"]["base"] = _g(-1040.0, 420.0, 6.0)
+			if welt != null and welt.steinbock != null and is_instance_valid(welt.steinbock):
+				welt.steinbock.visible = false
 		"absetzen":
 			if tragen:
 				tragen = false
@@ -1491,11 +1419,12 @@ func control(d: Dictionary) -> Dictionary:
 
 
 func info() -> Dictionary:
-	return {"nebel": nebel_an, "nebel_k": snappedf(_nebel_k, 0.01), "waerme": waerme_an, "hund": hund_an, "tragen": tragen,
+	return {"nebel": nebel_an, "nebel_k": snappedf(float(welt.nebel), 0.01) if welt != null else 0.0, "waerme": waerme_an, "hund": hund_an, "tragen": tragen,
 		"brett": brett, "warten": warten_an, "album": album.keys(), "fotos": fotos_fund.keys(), "steinmannli": steinmannli.size(),
 		"skizze": skizze_an, "skizze_gut": snappedf(_skizze_gut, 0.01), "zeichen": snappedf(_zeichen_k, 0.01), "stunde": snappedf(main.hour(), 0.01),
 		"boden": par.boden.info() if par.boden != null else {}, "tagebuch": _karte_buch != null,
-		"steinbock": steinbock != null and is_instance_valid(steinbock) and steinbock.visible}
+		"steinbock": welt != null and welt.steinbock != null and is_instance_valid(welt.steinbock) and welt.steinbock.visible,
+		"welt": welt != null}
 
 
 func aufraeumen() -> void:

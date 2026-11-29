@@ -726,15 +726,8 @@ func _leiter_start(d: Dictionary) -> void:
 	var c: Vector2 = e["c"]
 	var sqc: Vector2 = par.sq(c)
 	var base: Vector3 = par.welt_abs(sqc.x - 0.38, sqc.y, 0.0)
-	a.heading = par.yaw_achse()
-	var wr = (e["d"] as Dictionary).get("wand_richtung", null)
-	if wr is Array:                                       # Kapitel 6: the wall of the ladder in its own direction (valley x, z)
-		var dv := Vector2(float(wr[0]), float(wr[1])).normalized()
-		var b2: Vector2 = c - dv * 0.38
-		base = par.welt_abs(par.sq(b2).x, par.sq(b2).y, 0.0)
-		var wz: Vector3 = par.welt_abs(par.sq(c).x, par.sq(c).y, 0.0) - base
-		a.heading = atan2(-wz.x, -wz.z)
 	a.position = Vector3(base.x, y, base.z)
+	a.heading = par.yaw_achse()
 	a.rotation.y = a.heading
 	var dir := vorne()
 	akt = {"d": d, "e": e, "p": 0.0, "base": Vector3(base.x, y, base.z), "dir": dir, "side": dir.cross(Vector3.UP).normalized(),
@@ -857,11 +850,17 @@ func _balance_start(d: Dictionary) -> void:
 	var sgn := 1.0 if me.x < sqc.x else -1.0
 	var a0: Vector3 = par.welt_abs(sqc.x - sgn * ls, sqc.y, float(e["top"]))
 	var a1: Vector3 = par.welt_abs(sqc.x + sgn * ls, sqc.y, float(e["top"]))
-	var lq := float(e["d"].get("lq", 0.0))
-	if lq > ls:                                           # Kapitel 6: a plank across the axis (the footbridge of the gorge)
-		var sgq := 1.0 if me.y < sqc.y else -1.0
-		a0 = par.welt_abs(sqc.x, sqc.y - sgq * lq, float(e["top"]))
-		a1 = par.welt_abs(sqc.x, sqc.y + sgq * lq, float(e["top"]))
+	if (e["d"] as Dictionary).has("von_tal"):              # Kapitel 6: a plank in its own direction, its ends on the ground there
+		var v0 := Vector2(float(e["d"]["von_tal"][0]), float(e["d"]["von_tal"][1]))
+		var v1 := Vector2(float(e["d"]["bis_tal"][0]), float(e["d"]["bis_tal"][1]))
+		var mt: Vector2 = par.tal_von(pos())
+		if mt.distance_to(v1) < mt.distance_to(v0):
+			var vt := v0
+			v0 = v1
+			v1 = vt
+		var hb := float(e["d"].get("ueber", 0.15))
+		a0 = par.W(Vector3(v0.x, par._H(v0.x, v0.y) + hb, v0.y))
+		a1 = par.W(Vector3(v1.x, par._H(v1.x, v1.y) + hb, v1.y))
 	akt = {"d": d, "a0": a0, "a1": a1, "u": 0.0, "ding": str(d["ding"])}
 	balance = 0.0
 	var dd: Vector3 = a1 - a0
