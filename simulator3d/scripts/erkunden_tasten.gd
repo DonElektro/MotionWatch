@@ -8,6 +8,9 @@ extends Node
 ##   * Trick-Rad (Art «rad»): halten (≥ 0.3 s) = das Rad, kurz tippen = die Aktion mit derselben Taste (Standard: T kurz =
 ##     Hund-Leiste ein / aus, Controller L3 kurz = Person ⇄ Hund, als Hund ✚ → kurz = Festbeissen). Gewollt, nicht «doppelt».
 ##   * Bedienfeld (F2) und TV-Modus (F3): die früheren H / T des Simulators, die beim Erkunden H / T des Hundes verdrängt haben.
+##   * Kamera (29.11.2026, 14:13): «Kamera drehen / neigen» ist ab Werk leer (Maus, R1 + rechter Stick wie bisher; der linke
+##     Stick dreht den Kopf von MoveEye). Vorlage «Kamera links» im Fenster: ein eigenes Profil, der linke Stick führt die
+##     Kamera (dann dreht er den Kopf von MoveEye beim Erkunden als Figur nicht mehr - padmap.gd fragt kamera_auf_stick()).
 ##   * Gehen: W A S D / Shift (die Pfeiltasten fahren wie bisher dazu); der Controller-Stick bleibt der eine Stick von padmap.gd.
 ##   * Feste Tasten (nicht belegbar): Esc (schliessen / Erkunden beenden), Pos1, Bild ↑ / ↓, J (Mitspieler), F1 (Hilfe), Tab (Camp);
 ##     Zweittasten F (= Klettern) und Ziffernblock + / − (= Zoom), solange sie in der Belegung frei sind.
@@ -27,6 +30,8 @@ const AKTIONEN := [
 	["panel", "Bedienfeld ein / aus", "druck", "allgemein"], ["tv", "TV-Modus ein / aus", "druck", "allgemein"],
 	["ansicht", "Ansicht wechseln", "druck", "allgemein"], ["fotomodus", "Fotomodus", "druck", "allgemein"],
 	["gestalten", "Figur gestalten", "druck", "allgemein"], ["umsteigen", "Zurück in den Mover", "druck", "allgemein"],
+	["kam_links", "Kamera nach links drehen", "halten", "allgemein"], ["kam_rechts", "Kamera nach rechts drehen", "halten", "allgemein"],
+	["kam_hoch", "Kamera nach oben neigen", "halten", "allgemein"], ["kam_runter", "Kamera nach unten neigen", "halten", "allgemein"],
 	["vor", "Vorwärts", "halten", "gehen"], ["zurueck", "Rückwärts", "halten", "gehen"], ["links", "Links", "halten", "gehen"],
 	["rechts", "Rechts", "halten", "gehen"], ["rennen", "Rennen (halten)", "halten", "gehen"],
 	["sprung", "Springen", "druck", "gehen"], ["klettern", "Klettern / abseilen", "druck", "gehen"],
@@ -71,6 +76,7 @@ func _ready() -> void:
 	steu.lab = self
 	steu.gruppen = GRUPPEN
 	steu.map_titel = "Belegung beim Erkunden: Tastatur und Controller"
+	steu.vorlagen = {"Kamera links": kamera_links}
 	steu.map_fuss = "Trick-Rad: halten = das Rad, kurz tippen = die Aktion mit derselben Taste (Standard: T kurz = Hund-Leiste, L3 kurz = Person ⇄ Hund, als Hund ✚ → kurz = Festbeissen). Gehen mit dem Controller: der Stick. Fest: Esc, J, Pos1, Bild ↑ / ↓, F1, Tab; F = Klettern und Ziffernblock + / − = Zoom, solange frei. Controller A / B / X / Y, Start, Select, R1, R2 haben schon Aufgaben für MoveEye."
 
 
@@ -170,6 +176,33 @@ func _treffer(bk: String) -> Array:
 
 
 # ---- Eingaben ---------------------------------------------------------------------------------------------------------------
+func kamera_links() -> void:
+	"""Vorlage «Kamera links»: ein eigenes Profil (Kopie des aktiven), der linke Stick dreht / neigt die Kamera"""
+	steu.neues_profil(T.t("Kamera links"))
+	var p: Dictionary = steu.profile[steu.aktiv]
+	p["pad"]["kam_links"] = Steu._ax(JOY_AXIS_LEFT_X, -1)
+	p["pad"]["kam_rechts"] = Steu._ax(JOY_AXIS_LEFT_X, 1)
+	p["pad"]["kam_hoch"] = Steu._ax(JOY_AXIS_LEFT_Y, -1)
+	p["pad"]["kam_runter"] = Steu._ax(JOY_AXIS_LEFT_Y, 1)
+	steu.speichern()
+	steu._map_fill()
+
+
+func kamera_auf_stick(stick: int) -> bool:
+	"""liegt eine Kamera-Aktion auf diesem Stick (0 = links, 1 = rechts)? Dann dreht er nicht den Kopf von MoveEye"""
+	var ax := [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y] if stick == 0 else [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]
+	for id in ["kam_links", "kam_rechts", "kam_hoch", "kam_runter"]:
+		var b: Dictionary = (prof()["pad"] as Dictionary).get(id, {})
+		if str(b.get("t", "")) == "achse" and int(b.get("i", -1)) in ax:
+			return true
+	return false
+
+
+func kamera() -> Vector2:
+	"""(drehen + rechts, neigen + runter) aus der Belegung - explore.gd dreht damit die Ansicht"""
+	return Vector2(halten("kam_rechts") - halten("kam_links"), halten("kam_runter") - halten("kam_hoch"))
+
+
 func fenster_offen() -> bool:
 	return steu != null and steu.map_open()
 

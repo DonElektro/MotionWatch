@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9011 (Stellen: 12553)
-Übersetzt: en 9011, fr 9011, it 9011, rm 9011
+Texte gesamt: 9018 (Stellen: 12561)
+Übersetzt: en 9018, fr 9018, it 9018, rm 9018
 Unsicher markiert: 527
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
 Nicht mehr im Code (noch in texte.json): 432
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33582, schlüssel 26115, keine Wörter 16703, index 12088, technisch 4270, doc 3052, einheit 383, log 221, html 214, englisch 151, stringname 137, pfad 130, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33593, schlüssel 26115, keine Wörter 16706, index 12097, technisch 4282, doc 3055, einheit 383, log 221, html 214, englisch 151, stringname 137, pfad 130, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -28,7 +28,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bib_objekte.gd           108     0
   kit_k2_daten.gd          107     0
   main_menues.gd           106     2
-  roboter_steuerung.gd     104     0
+  roboter_steuerung.gd     106     0
   einbruch.gd              102     0
   spieltest.gd              99    20
   kit_k3_daten.gd           96     0
@@ -74,6 +74,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_gestalten.gd     50     3
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
+  erkunden_tasten.gd        47     0
   draco.gd                  47     0
   scenes.gd                 47     0
   maggie_zwei_team.gd       46     0
@@ -86,7 +87,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   testkanal.gd              43     0
   protokoll.gd              42    16
   update.gd                 42     4
-  erkunden_tasten.gd        42     0
   sicherung.gd              42     1
   pir.gd                    41     0
   statisten.gd              41     7
@@ -1041,23 +1041,23 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mini.gd:195  'aus'
   padmap.gd:64  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:86  'Browser'
-  padmap.gd:421  'Licht '
-  padmap.gd:421  'aus'
-  padmap.gd:421  'ein'
-  padmap.gd:425  'IR-Licht '
-  padmap.gd:425  'aus'
-  padmap.gd:425  'ein'
-  padmap.gd:431  'Folgen '
-  padmap.gd:431  'aus'
-  padmap.gd:431  'ein'
-  padmap.gd:448  'Ansicht: '
+  padmap.gd:424  'Licht '
+  padmap.gd:424  'aus'
+  padmap.gd:424  'ein'
+  padmap.gd:428  'IR-Licht '
+  padmap.gd:428  'aus'
+  padmap.gd:428  'ein'
+  padmap.gd:434  'Folgen '
+  padmap.gd:434  'aus'
+  padmap.gd:434  'ein'
   padmap.gd:451  'Ansicht: '
-  padmap.gd:455  'Livebild '
-  padmap.gd:455  'aus'
-  padmap.gd:455  'ein'
-  padmap.gd:458  'Ansicht: '
-  padmap.gd:472  'Foto gespeichert: '
-  padmap.gd:524  'Zu'
+  padmap.gd:454  'Ansicht: '
+  padmap.gd:458  'Livebild '
+  padmap.gd:458  'aus'
+  padmap.gd:458  'ein'
+  padmap.gd:461  'Ansicht: '
+  padmap.gd:475  'Foto gespeichert: '
+  padmap.gd:527  'Zu'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'
@@ -1108,10 +1108,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_sachen.gd:640  'Zu'
   erkunden_figur.gd:18  'Ohne'
-  explore.gd:938  ' (automatisch von oben)'
-  explore.gd:945  ' (automatisch von oben)'
-  explore.gd:945  ' · schnell'
-  explore.gd:1034  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
+  explore.gd:948  ' (automatisch von oben)'
+  explore.gd:955  ' (automatisch von oben)'
+  explore.gd:955  ' · schnell'
+  explore.gd:1045  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
   roboter_labor.gd:1461  'nie'

@@ -88,6 +88,8 @@ func _ready() -> void:
 	_info.add_theme_font_size_override("font_size", 13)
 	_info.add_theme_color_override("font_color", Color(1, 1, 1))
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.clip_text = true                               # 29.11.2026: nie über die Knöpfe darunter (lange Controller-Hilfe)
+	_info.max_lines_visible = 2
 	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_info)
 	visible = false
@@ -165,6 +167,9 @@ func _ready() -> void:
 	_btn_tasten.clip_text = true
 	_btn_tasten.pressed.connect(func(): if person_on(): person.tasten.belegung(not person.tasten.fenster_offen()))
 	add_child(_btn_tasten)
+	for b in [_btn_person, _btn_speed, _btn_figur, _btn_tasten]:
+		b.clip_text = true                               # 29.11.2026: ein langer Text («Rennen: 10 m/s ›») macht den Knopf nicht breiter
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_paint_btns()
 
 
@@ -839,6 +844,11 @@ func _process(dt: float) -> void:
 		person.tick(dt)
 	if person_on() and pm != null and not _game_pad() and not pm.btn("l2"):   # 21.11.2026: ✚ = jump / posture / sit / lie
 		person.tasten.pad_tick()                          # 29.11.2026: nach der eigenen Belegung (erkunden_tasten.gd); Standard wie bisher:
+		var kam: Vector2 = person.tasten.kamera()           # Kamera drehen / neigen (Standard leer; Vorlage «Kamera links»)
+		if kam != Vector2.ZERO:
+			_set_device("pad")
+			orbit -= kam.x * dt * 2.2
+			pitch = clampf(pitch + kam.y * dt * 1.1, 0.05, 1.3)
 		# ✚ ↑ springen, ↓ Haltung (Hund: Platz), ← sitzen, → hinlegen (Hund: kurz Festbeissen, halten Trick-Rad), L3 kurz Person ⇄ Hund / halten Rad
 	_paint_btns()
 	if pm != null and pm.btn("r1") and pm.move() != Vector2.ZERO:
@@ -966,6 +976,7 @@ func _box_hoch(gross: bool) -> void:
 	size = Vector2(640, h)
 	offset_bottom = offset_top + h
 	_info.size = Vector2(570, h - 46.0)
+	_info.max_lines_visible = 3 if gross else 2
 	_btn_person.position.y = h - 38.0
 	_btn_speed.position.y = h - 38.0
 	_btn_figur.position.y = h - 38.0
