@@ -9,6 +9,8 @@ config/description="3D simulation for MoveEye: cameras on a pan/tilt head, therm
 run/main_scene="res://main.tscn"
 ; die kleine Web-Ausgabe «Roboter-Labor Web» (Merkmal «labor», export_presets.cfg): gleich das Labor (labor.tscn, labor_web.gd)
 run/main_scene.labor="res://labor.tscn"
+; die eigene Web-Ausgabe «Grossvater Web» (Merkmal «grossvater»): gleich das Spiel «Die Karte des Grossvaters» (grossvater.tscn)
+run/main_scene.grossvater="res://grossvater.tscn"
 config/features=PackedStringArray("4.3")
 run/low_processor_mode=false
 boot_splash/bg_color=Color(0.043, 0.071, 0.125, 1)

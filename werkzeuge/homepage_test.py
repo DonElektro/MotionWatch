@@ -524,6 +524,36 @@ def lauf(datei, tmp):
     ix = W.files["index.html"].decode("utf-8")
     ok('<a class="tile t-r" href="Roboter/">' in ix and "roboter=1" not in ix, "Kachel «🤖 Roboter-Labor» → Roboter/ (eigene Seite, gleicher Bereich)")
     ok(b"MoveEye Roboter-Labor" in W.files["Roboter/index.html"] and b"--sim-version=3.95.0" in W.files["Roboter/index.html"], "Labor-Seite: Titel, Sim-Nummer")
+    print("4c) Die Karte des Grossvaters als eigene Seite (Grossvater/, grossvater-web.zip, «anhang.grossvater»)", flush=True)
+    zg = os.path.join(tmp, "grossvater-web.zip")
+    sim_web_paket.packen(ex, zg, "3.95.0", "grossvater")
+    ok(not sim_web_paket.pruefen_grossvater(zg) and sim_web_paket.pruefen_grossvater(zr) and sim_web_paket.pruefen_grossvater(zp)
+       and sim_web_paket.pruefen_labor(zg), "pruefen-grossvater: Spiel-Paket gut, Labor- und Sim-Paket nicht (und umgekehrt)")
+    shg, szg = hashlib.sha256(open(zg, "rb").read()).hexdigest(), os.path.getsize(zg)
+    gg = {"ver": "3.95.0", "file": "simulator3d/anhang/grossvater-web.zip", "size": szg, "sha256": shg,
+          "url": ns["sim_anhang_url"]("grossvater", "3.95.0"), "sig": "gut-" + shg[:8]}
+    ok("grossvater" not in (ns["sim_manifest_verify"]({"anhang": {"ver": "3.95.0", "grossvater": dict(gg, url=gr["url"])}}).get("anhang") or {}),
+       "«anhang.grossvater» mit der Adresse von roboter-web.zip abgewiesen")
+    ix0 = W.files["index.html"].decode("utf-8")
+    ok('href="Sim/?grossvater=1" data-t="gv.all"' in ix0 and "Grossvater/" not in ix0, "vor dem Paket: Kachel → Sim/?grossvater=1 wie bisher")
+    ok(ns["sim_manifest_take"]({"anhang": {"ver": "3.95.0", "grossvater": gg}}, save=False) == ["grossvater"], "«anhang.grossvater» übernommen")
+    shutil.copy(zg, os.path.join(srv_dir, "grossvater-web.zip"))
+    ns["SIM3D_GROSSVATER"]["url"] = "http://127.0.0.1:%d/grossvater-web.zip" % rel.server_address[1]
+    n0 = len(W.uploads())
+    code, j = api("admin", {"action": "publish"})
+    with zipfile.ZipFile(zg) as z:
+        ok(all(W.files.get("Grossvater/" + n) == z.read(n) for n in z.namelist()) and len(z.namelist()) == 10,
+           "Grossvater/ = die Dateien aus grossvater-web.zip")
+    neu = sorted(x[2] for x in W.uploads()[n0:])
+    ok(all(p.startswith("Grossvater/") or p == "index.html" for p in neu) and "index.html" in neu, f"nur Grossvater/ und die Startseite neu: {neu}")
+    ix = W.files["index.html"].decode("utf-8")
+    wg = ns["hp_gv_kapitel"]()
+    ok('href="Grossvater/" data-t="gv.all"' in ix and wg == [1, 2, 3, 4] and all('href="Grossvater/?kapitel=%d"' % n in ix for n in wg)
+       and "grossvater=1" not in ix and '<a class="tile t-r" href="Roboter/">' in ix,
+       "Kachel «Die Karte des Grossvaters»: «▶ Ganzes Spiel» → Grossvater/, Kapitel 1–4 → Grossvater/?kapitel=N (eigene Seite, gleicher Bereich)")
+    hg = W.files["Grossvater/index.html"]
+    ok("Die Karte des Grossvaters · MoveEye".encode() in hg and b"--sim-version=3.95.0" in hg, "Spiel-Seite: Titel, Sim-Nummer")
+    ok(ns["hp_part"]("Grossvater/index_pck1.wasm") == "sim" and ns["_hp_ours"]("Grossvater/index.html"), "Grossvater/ gehört zum Schalter «Simulator»")
     ok(all(re.fullmatch(r"[^.]+\.[a-z0-9]+", p.rsplit("/", 1)[-1]) for p in W.files), "jede Datei auf dem Webspace hat genau einen Punkt")
 
     print("5) nur Geändertes", flush=True)

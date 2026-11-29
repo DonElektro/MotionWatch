@@ -59,8 +59,9 @@ PI_URL = "https://github.com/DonElektro/MotionWatch/releases/download/sim-%s/Mov
 # win: {file, ver, size, sha256, url}, linux: {…}} und signiert in versions.json «sim.anhang» (Teil 300 / 390).
 # Lokal liegen die geholten Assets unter simulator3d/anhang/ (.gitignore), nur zum Nachrechnen vor dem Signieren.
 ANHANG_REL = {"win": "simulator3d/anhang/MotionWatch3D_Simulator.zip", "linux": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-              "web": "simulator3d/anhang/sim-web.zip", "roboter": "simulator3d/anhang/roboter-web.zip"}
-ANHANG_FREI = ("web", "roboter")    # Simulator / Roboter-Labor im Browser (MoveEye «Homepage», Teil 639zzzh): dürfen fehlen
+              "web": "simulator3d/anhang/sim-web.zip", "roboter": "simulator3d/anhang/roboter-web.zip",
+              "grossvater": "simulator3d/anhang/grossvater-web.zip"}
+ANHANG_FREI = ("web", "roboter", "grossvater")    # Simulator / Labor / Spiel im Browser (MoveEye «Homepage», 639zzzh): dürfen fehlen
 ANHANG_URL = "https://github.com/DonElektro/MotionWatch/releases/download/sim-%s/%s"
 ANHANG_HINWEIS = (" · Neuere Versionen holt sich der Simulator nach dem Start selbst (zweites Update). "
                   "Für den Download der neusten Version direkt aus MoveEye: bitte zuerst MoveEye aktualisieren.")
@@ -540,13 +541,13 @@ def pi_pruefen(vj, man):
 
 
 def paket_inhalt(pfad, key, v):
-    """Fehlerliste (leer = ok): ist die ZIP das Paket <key> («win» / «linux» / «web» / «roboter») der Sim-Nummer v?"""
+    """Fehlerliste (leer = ok): ist die ZIP das Paket <key> («win» / «linux» / «web» / «roboter» / «grossvater») der Sim-Nummer v?"""
     import zipfile
-    if key == "roboter":                                   # Roboter-Labor im Browser (eigene kleine Web-Ausgabe, 28.11.2026)
+    if key in ("roboter", "grossvater"):                   # Roboter-Labor / Spiel im Browser (eigene Web-Ausgaben, 28./29.11.2026)
         if HIER not in sys.path:
             sys.path.insert(0, HIER)
         import sim_web_paket
-        f = sim_web_paket.pruefen_labor(pfad)
+        f = sim_web_paket.pruefen_eigen(pfad, "labor" if key == "roboter" else "grossvater")
         with zipfile.ZipFile(pfad) as z:
             if not f and ("'%s%s'" % (sim_web_paket.LABOR_ARG, v)) not in z.read("index.html").decode("utf-8", "replace"):
                 f.append("index.html nennt nicht Sim %s" % v)
