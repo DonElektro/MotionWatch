@@ -82,9 +82,62 @@ func bauen() -> void:
 	kammer = preload("res://scripts/kit_kammer.gd").new()
 	kammer.bauen(par, main, {"gang_ende": true, "sperre": true, "mauer": true})
 	_gipfelbox_bauen()
+	_schilder_weg()
 	var mauer_d: Dictionary = par.dinge.get("windmauer", {})
 	if not mauer_d.is_empty() and mauer_d["node"] != null:
 		(mauer_d["node"] as Node3D).visible = true
+
+
+var _schilder: Array = []
+
+
+func _schilder_weg() -> void:
+	"""the panorama labels of the valley on the summit (names of far peaks) - not in the films of the chapter"""
+	if kit.bt == null or kit.bt.tal == null:
+		return
+	var g: Vector3 = par.welt(133.0, 0.0)
+	for l in kit.bt.tal.find_children("*", "Label3D", true, false):
+		if (l as Label3D).visible and (l as Node3D).global_position.distance_to(g) < 60.0 and not par.holder.is_ancestor_of(l):
+			(l as Label3D).visible = false
+			_schilder.append(l)
+
+
+var _sz_alt := -1
+
+
+func _szene_zustand() -> void:
+	"""at the start of a scene (also after a jump): night / storm / wind as that part of the story needs them"""
+	if kit.szene_i == _sz_alt or kit.szene_i < 0:
+		return
+	_sz_alt = kit.szene_i
+	_karte_zeigen([])                                     # (a card of a scene before never stays)
+	var sid := str(kit.daten.SZENEN[kit.szene_i]["id"])
+	if sid == "s11_schatz" and not mauer_offen:
+		_mauer_auf(true)                                  # (a jump into the last scene: the cleft is open)
+	var i := ["s01_aufbruch", "s02_wind", "s03_sturm", "s04_hand", "s05_steinmann", "s06_kartenstueck", "s07_gipfel"].find(sid)
+	if i >= 0:
+		if not nacht:
+			nacht_setzen(true)
+			if main.hour() > 4.5 or main.hour() < 1.0:
+				main.set_hour(3.2 + 0.25 * i)
+		if sturm != (sid in ["s03_sturm", "s04_hand", "s05_steinmann"]):
+			sturm_setzen(not sturm)
+		if not sid in ["s01_aufbruch", "s06_kartenstueck", "s07_gipfel"] and not wind_an:
+			wind_setzen(true)
+		elif sid in ["s01_aufbruch", "s06_kartenstueck", "s07_gipfel"] and wind_an:
+			wind_setzen(false)
+	else:
+		if nacht:
+			nacht_setzen(false)
+			_lia_lampe(kit.personen.get("lia", null), false)
+			if kit.lampe_an:
+				kit.lampe_schalten(false)
+		if sturm:
+			sturm_setzen(false)
+		if wind_an:
+			wind_setzen(false)
+		if main.hour() < aufgang_stunde() - 1.0 and sid != "s08_licht":
+			main.set_hour(aufgang_stunde() + 0.45)
 
 
 func _flanken() -> void:
@@ -262,6 +315,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	if not kit.running or kit.phase in ["pause", "laden"]:
 		return ein
 	_ziel = null
+	_szene_zustand()
 	var akt := bool(ein.get("aktion", false))
 	var sid := str(kit.daten.SZENEN[kit.szene_i]["id"]) if kit.szene_i >= 0 else ""
 	if kit.phase == "spiel" and not kit.schritt.is_empty() and kit.schritt.has("ziel"):
@@ -283,6 +337,9 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 		_lia_folgen()
 	if _karte != null and kit.phase != "film":
 		_karte_zeigen([])
+	if not _sa.is_empty() and kit.phase != "film":     # (the film was skipped: the sun is up at once)
+		main.set_hour(float(_sa["bis"]))
+		_sa = {}
 	return ein
 
 
@@ -498,10 +555,10 @@ func maggie_boden(von: Vector2, nach: Vector2, _y_jetzt := -1.0e9):
 	var sqn: Vector2 = par.sq(nach)
 	var es := float(e["s"])
 	var q1 := float(K["c"][1]) + float(K["lq"])
-	if sqn.x < es - 5.0 or sqn.x > es + 5.0 or sqn.y > q1 + 7.0 or sqn.y < float(K["c"][1]) - float(K["lq"]) + 0.3:
+	if sqn.x < es - 5.0 or sqn.x > es + 5.0 or sqn.y > q1 + 12.0 or sqn.y < float(K["c"][1]) - float(K["lq"]) + 0.3:
 		return false
 	if sqn.y < q1 + float(K["wand"]) + 0.15:              # the east wall and inside
-		if sqn.y > q1 - 0.2 and absf(sqn.x - es) > 0.18:
+		if sqn.y > q1 - 0.2 and absf(sqn.x - es) > 0.3:
 			return false                                  # only through the hole
 		if sqn.y <= q1 - 0.2 and absf(sqn.x - float(K["c"][0])) > float(K["ls"]) - 0.2:
 			return false
@@ -564,9 +621,27 @@ func _mauer_geschafft() -> void:
 	par.erledigt["mauer"] = true
 
 
+const AKT_SCHRITT := {"ir5": "aktion:ir5", "eintrag": "aktion:eintrag", "such5": "fund:kartenstueck", "mauer": "aktion:mauer"}
+
+
 func aktion(art: String, ak: Dictionary) -> void:
 	var id := str(ak.get("id", ""))
 	var bis := str(kit.schritt.get("bis", ""))
+	if AKT_SCHRITT.has(art) and str(AKT_SCHRITT[art]) != bis:
+		kit.erledigt.erase(id)                            # not this one now: an action of the chapter in reach that fits the step
+		par.erledigt.erase(id)
+		var v: Vector2 = par.tal_von(kit.figur.pos())
+		for a2 in par.aktionen:
+			var art2 := str(a2["art"])
+			if v.distance_to(a2["p"]) >= float(a2["r"]):
+				continue
+			if art2 != art and str(AKT_SCHRITT.get(art2, "")) == bis:
+				aktion(art2, a2)
+				return
+			if art2 == "fund" and bis == "fund:" + str(a2["d"].get("ding", "")):
+				kit.fund(str(a2["d"]["ding"]))             # (a find of the step close by - the kit's own action)
+				return
+		return
 	match art:
 		"ir5":
 			if bis != "aktion:ir5":
@@ -724,7 +799,7 @@ func film(e: Dictionary, sprung: bool) -> void:
 			wind_setzen(false)
 			if kit.lampe_an:
 				kit.lampe_schalten(false)
-			main.set_hour(float(e.get("h", 5.0)))
+			main.set_hour(aufgang_stunde() + float(e.get("vor", -0.7)))
 			_himmel()
 		"lia_sitzt":
 			var a5 = kit.personen.get("lia", null)
@@ -736,11 +811,12 @@ func film(e: Dictionary, sprung: bool) -> void:
 		"figur_sitzt":
 			_figur_sitzen(bool(e.get("an", true)))
 		"sonnenaufgang5":
+			var h0 := aufgang_stunde()
 			if sprung:
-				main.set_hour(float(e["bis"]))
+				main.set_hour(h0 + float(e["bis"]))
 				_sa = {}
 			else:
-				_sa = {"von": float(e["von"]), "bis": float(e["bis"]), "s": float(e.get("s", 10.0)), "t": 0.0}
+				_sa = {"von": h0 + float(e["von"]), "bis": h0 + float(e["bis"]), "s": float(e.get("s", 10.0)), "t": 0.0}
 			nacht_setzen(false)
 		"startpunkt5":
 			_startpunkt()
@@ -767,6 +843,34 @@ func film(e: Dictionary, sprung: bool) -> void:
 		"abspann5":
 			if not sprung:
 				_abspann_zeigen()
+
+
+func aufgang_stunde() -> float:
+	"""the hour of the sunrise on the clock of main for its date (main.sun_pos: NOAA) - the sun 2° over the horizon;
+	the date is the real one, so the hour moves with the seasons (05:40 in June, 07:50 in December)"""
+	var h := 3.0
+	while h < 10.0:
+		if _el_bei(h) > 2.0:
+			return h
+		h += 0.05
+	return 6.0
+
+
+func _el_bei(h: float) -> float:
+	"""the sun's elevation at the hour h (the formula of main.sun_pos for main's date and place)"""
+	var la: float = main.ort_lat if float(main.ort_lat) != 0.0 else 46.8
+	var lo: float = main.ort_lon if float(main.ort_lon) != 0.0 else 8.2
+	var doy: int = main.day_of_year()
+	var tz := 2.0 if doy >= 88 and doy < 300 else 1.0
+	var hu := h - tz
+	var g := TAU / 365.0 * (doy - 1 + (hu - 12.0) / 24.0)
+	var eqt := 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2 * g) - 0.040849 * sin(2 * g))
+	var decl := 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2 * g) + 0.000907 * sin(2 * g) - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g)
+	var tst := hu * 60.0 + eqt + 4.0 * lo
+	var ha := deg_to_rad(tst / 4.0 - 180.0)
+	var phi := deg_to_rad(la)
+	var cz := sin(phi) * sin(decl) + cos(phi) * cos(decl) * cos(ha)
+	return 90.0 - rad_to_deg(acos(clampf(cz, -1.0, 1.0)))
 
 
 func _startpunkt() -> void:
@@ -908,4 +1012,8 @@ func aufraeumen() -> void:
 	_wind_pt = null
 	if _layer != null and is_instance_valid(_layer):
 		_layer.queue_free()
+	for l in _schilder:
+		if is_instance_valid(l):
+			(l as Label3D).visible = true
+	_schilder.clear()
 	main.weather = "clear"

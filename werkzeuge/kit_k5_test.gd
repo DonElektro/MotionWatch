@@ -305,7 +305,8 @@ func _lauf() -> void:
 	await _warte(4.0)
 	var h_mitte: float = m.hour()
 	await filme_weg()
-	pruef(m.hour() > 6.0 and h_mitte > 5.2, "Sonnenaufgang: die Zeit läuft (%.2f → %.2f)" % [h_mitte, m.hour()])
+	var h_auf: float = k.k3.aufgang_stunde()
+	pruef(m.hour() > h_auf + 0.3 and h_mitte > h_auf - 0.4, "Sonnenaufgang (%.2f): die Zeit läuft (%.2f → %.2f)" % [h_auf, h_mitte, m.hour()])
 	pruef(float(m.sun.light_energy) > 0.05, "die Sonne ist da (%.2f)" % float(m.sun.light_energy))
 	var sp: Dictionary = m.get("ex_startpunkte") if m.get("ex_startpunkte") is Dictionary else {}
 	pruef(sp.has("grossvater_grat"), "Frei erkunden: Startpunkt «Grat beim Sonnenaufgang»")
@@ -327,14 +328,6 @@ func _lauf() -> void:
 	ok = await geh([[138.0, -4.0], [146.0, -12.0], [148.0, -13.6]], 0.7)
 	pruef(ok, "in die Westflanke zur Felsrippe")
 	await filme_weg()
-	# the figure cannot pass the wall
-	var vor := sq()
-	var w_in: Vector3 = k.par.welt(150.0, -20.0)
-	ok = await geh([[150.0, -16.0]], 0.4)
-	for i in range(8):
-		c({"do": "eingabe", "ziel": [w_in.x, w_in.z], "s": 0.3})
-		await _warte(0.25)
-	pruef(sq().y > -17.0, "die Mauer hält die Figur auf (q %.2f)" % sq().y)
 	ok = await _bis(func(): return k.steuer_maggie, 3.0)
 	pruef(ok, "Maggie steuern")
 	t = 0.0
@@ -350,6 +343,13 @@ func _lauf() -> void:
 	pruef(k.erledigt.has("maggie_k5") and k.k3.maggie_drin, "Maggie durch das Loch in die Kluft (%.0f s)" % t)
 	await filme_weg()
 	ok = await _bis(func(): return k.k3.schritt5.get("mauer", false), 4.0)
+	# the figure cannot pass the wall
+	var w_in: Vector3 = k.par.welt(150.0, -20.0)
+	ok = await geh([[150.0, -16.0]], 0.4)
+	for i in range(8):
+		c({"do": "eingabe", "ziel": [w_in.x, w_in.z], "s": 0.3})
+		await _warte(0.25)
+	pruef(sq().y > -17.0, "die Mauer hält die Figur auf (q %.2f)" % sq().y)
 	ok = await geh([[150.0, -16.2]], 0.5)
 	await aktion()
 	pruef(str(k.k3.mauer["phase"]) == "zaehlen", "Lia zählt: eins, zwei, drei")
@@ -479,7 +479,8 @@ func _kameras() -> void:
 			var kopf_p: Vector3 = k.figur.pos() + Vector3(0, 1.45, 0)
 			var bauch: Vector3 = k.figur.pos() + Vector3(0, 0.9, 0)
 			var ueber_boden: bool = cp.y > float(m.ground_y(cp.x, cp.z)) + 0.25
-			var unter_decke: bool = cp.y < k.decke_bei(cp, k.figur.pos().y) - 0.1
+			var drin: bool = k.decke_bei(k.figur.pos(), k.figur.pos().y) < INF      # (only with the figure inside the chamber)
+			var unter_decke: bool = not drin or cp.y < k.decke_bei(cp, k.figur.pos().y) - 0.1
 			var im_bild: bool = cam.is_position_in_frustum(kopf_p) and cam.is_position_in_frustum(bauch)
 			var bl: float = k.regie._blocker(cp, kopf_p, 24)
 			var l1: Dictionary = m.line_blocker(cp, kopf_p)

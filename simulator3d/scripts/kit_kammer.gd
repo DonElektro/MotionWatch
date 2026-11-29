@@ -37,12 +37,13 @@ func _tal(sv: float, qv: float) -> Vector2:
 	return tal_k5(sv, qv)
 
 
-func _box(n_par: Node3D, s0: float, s1: float, q0: float, q1: float, y0: float, y1: float, col := Color(0.55, 0.53, 0.5)) -> MeshInstance3D:
-	"""a rock box in the frame of the axis (valley height y0 … y1)"""
+func _box(n_par: Node3D, s0: float, s1: float, q0: float, q1: float, y0: float, y1: float, col := Color(0.55, 0.53, 0.5), moos := true) -> MeshInstance3D:
+	"""a rock box in the frame of the axis (valley height y0 … y1); moos: the rock shader (moss on flat tops), else plain rock"""
 	var c: Vector2 = _tal((s0 + s1) * 0.5, (q0 + q1) * 0.5)
 	var n: Node3D = par.node(n_par, Vector3(c.x, (y0 + y1) * 0.5, c.y), 0.0)
 	var mi: MeshInstance3D = par.part(n, par.boxm(absf(q1 - q0), absf(y1 - y0), absf(s1 - s0)), Vector3.ZERO, col, "stone")
-	par.fels(mi)
+	if moos:
+		par.fels(mi)                                      # (else: the plain stone of the parcours - no moss on the floor)
 	return mi
 
 
@@ -92,6 +93,8 @@ func bauen(par_, main_, opts := {}) -> void:
 	_box(n, es + eb, s1, q1, q1 + d, y0 - 0.4, top)
 	_box(n, es - eb, es + eb, q1, q1 + d, y0 + float(e["hoehe"]), top)                    # (over the entrance)
 	_box(n, s0 - d, s1 + d, q0 - d, q1 + d, y0 + ht, top, Color(0.5, 0.48, 0.46))        # the roof
+	_box(n, s0, s1, q0, q1, y0 - 0.3, y0 + 0.02, Color(0.46, 0.44, 0.41), false)         # the rock floor (over the meadow of the place)
+	_box(n, gs - gb, gs + gb, q0 - d - gl, q0, y0 - 0.3, y0 + 0.02, Color(0.46, 0.44, 0.41), false)   # the floor of the passage
 	# the passage: 0.9 m wide, low, about 5 m long to the west - at its end a bend with light behind it
 	var qe := q0 - d - gl
 	_box(n, gs - gb - 0.6, gs - gb, qe, q0 - d, y0 - 0.4, y0 + gh + 0.6)
