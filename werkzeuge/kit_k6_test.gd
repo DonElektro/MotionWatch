@@ -176,9 +176,9 @@ func _lauf() -> void:
 	await _warte(0.2)
 	pruef(k.ir_an, "IR-Licht: das Zeichen über dem Riss")
 	k.ir_umschalten()
-	await aktion_bei(-852.0, 488.6)
-	pruef(not k.erledigt.has("riss_rechts") and szene() == "s02_risse", "der rechte Riss: zu eng (noch nicht gelöst)")
-	await aktion_bei(-852.0, 491.4)
+	await aktion_bei(-855.0, 488.2)
+	pruef(not k.erledigt.has("riss_eng") and szene() == "s02_risse", "der rechte Riss: zu eng (noch nicht gelöst)")
+	await aktion_bei(-855.0, 489.7)
 	raetsel += 1
 	await filme_weg()
 	ok = await _bis(func(): return szene() == "s03_maggie", 6.0)
@@ -187,14 +187,17 @@ func _lauf() -> void:
 	k3({"was": "hund", "an": true})
 	await _warte(0.4)
 	pruef(k.k3.hund_an and k.steuer_maggie, "Wechsel: jetzt steuert man Maggie (die Figur folgt)")
-	var hz := tal(-863.0, 492.6)
+	var hz := tal(-880.6, 494.6)
 	var t := 0.0
-	while t < 40.0 and k.hund.welt().distance_to(hz) > 1.2:
-		var hp: Vector3 = k.hund.welt()
-		var d := Vector3(hz.x - hp.x, 0, hz.z - hp.z).normalized()
-		k.hund.steuern(Vector2(d.x, d.z), 0.1)                # (the kit gives the stick like this every frame)
-		await _warte(0.05)
-		t += 0.05
+	for gp in k.daten.GANG_WEG.slice(0, 6):
+		var z3 := tal(float(gp[0]), float(gp[1]))
+		var t1 := 0.0
+		while t1 < 20.0 and Vector2(k.hund.welt().x, k.hund.welt().z).distance_to(Vector2(z3.x, z3.z)) > 0.5:
+			var hp: Vector3 = k.hund.welt()
+			var d := Vector3(z3.x - hp.x, 0, z3.z - hp.z).normalized()
+			k.hund.steuern(Vector2(d.x, d.z), 0.05)            # (the kit gives the stick like this every frame)
+			await _warte(0.03)
+			t1 += 0.03
 	pruef(k.hund.welt().distance_to(hz) <= 1.2, "Maggie durch den engen Riss bis zur Dose gesteuert")
 	k3({"was": "hund_aktion", "art": "aktion"})
 	ok = await _bis(func(): return k.funde.has("seite1"), 8.0)
@@ -206,16 +209,16 @@ func _lauf() -> void:
 	ok = await _bis(func(): return szene() == "s04_gang", 6.0)
 	pruef(ok, "Szene 4: der Gang")
 	k.lampe_schalten(true)
-	await geh([[-858.0, 491.8]], 0.4, false)
-	await geh([[-866.0, 492.5]], 0.4, false)
+	await geh([[-855.0, 489.7], [-862.2, 489.7]], 0.4, false)
+	await geh([[-868.9, 491.3]], 0.4, false)
 	var vx: float = k.par.tal_von(k.figur.pos()).x
-	pruef(vx > -861.5, "aufrecht: an der niedrigen Stelle ist Schluss (%.1f)" % vx)
+	pruef(vx > -868.4, "aufrecht: an der niedrigen Stelle ist Schluss (%.1f)" % vx)
 	await haltung("geduckt")
 	await haltung("kriechen")
-	ok = await geh([[-869.0, 492.9], [-879.0, 494.1], [-882.4, 494.8]], 0.45, false)
+	ok = await geh([[-868.9, 491.3], [-873.6, 492.7], [-877.0, 493.3], [-880.6, 494.4], [-882.4, 494.7]], 0.45, false)
 	pruef(ok, "gekrochen durch den Gang (Haltung %s)" % k.halt.haltung)
 	await haltung("stehen")
-	await aktion_bei(-883.4, 494.9)
+	await aktion_bei(-883.0, 494.8)
 	raetsel += 1
 	ok = await _bis(func(): return szene() == "s05_nebel" or k.phase == "film", 5.0)
 	pruef(ok, "seitwärts durchgezwängt: draussen")

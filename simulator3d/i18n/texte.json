@@ -6781,6 +6781,13 @@
   "it": "Belvedere 25 min",
   "rm": "Vista 25 min"
  },
+ "Aussicht über die Wiese": {
+  "en": "View over the meadow",
+  "fr": "Vue sur la prairie",
+  "it": "Vista sul prato",
+  "rm": "Vista sur il prà",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
  "Aussicht: ": {
   "en": "View: ",
   "fr": "Vue : ",
@@ -51222,6 +51229,13 @@
   "it": "Da quassù si vede tutto il lago. E laggiù – legno portato dall'acqua!",
   "rm": "Da qua si vesan ins l'entir lai. E là sur – lain sbattì a riva!",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Von hier oben: Murmeltiere überall. Und keiner von ihnen hat uns bemerkt. Glaube ich.": {
+  "en": "From up here: marmots everywhere. And none of them has noticed us. I think.",
+  "fr": "D'ici en haut : des marmottes partout. Et aucune ne nous a remarqués. Je crois.",
+  "it": "Da quassù: marmotte dappertutto. E nessuna ci ha notati. Credo.",
+  "rm": "Da qua si: muntanellas dapertut. E nagina n'ha remartgà nus. Crai jau.",
+  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Von hier siehst du gerade niemanden – warte etwas oder schau später nochmals.": {
   "en": "You cannot see anyone from here right now – wait a little or look again later.",

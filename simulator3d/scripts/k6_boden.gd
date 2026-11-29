@@ -74,6 +74,8 @@ func naechst(v: Vector2) -> Array:
 
 func hoehe(x: float, z: float):
 	"""the valley height at (x, z): the placeholder passage, the gorge of the world - null elsewhere (bergtal.H = the valley)"""
+	if welt != null and x <= -855.6 and x >= -862.4 and absf(z - 489.7) < 1.0:
+		return 745.0                                         # the first 5 m of the passage (Kapitel 5): its floor also in K6 (H6W gang from −862.2)
 	if welt != null and (echt != null or x < -886.5 or x > -838.0):
 		return welt._boden_fn(x, z)                          # the gorge, the passage, the floor of the chamber (H6W)
 	if echt != null or x > -838.0 or x < -886.5 or z < 480.0 or z > 502.0:

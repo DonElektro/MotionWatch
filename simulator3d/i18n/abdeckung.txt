@@ -1,19 +1,19 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9412 (Stellen: 13013)
-Übersetzt: en 9331, fr 9331, it 9331, rm 9331
-Unsicher markiert: 924
+Texte gesamt: 9414 (Stellen: 13015)
+Übersetzt: en 9333, fr 9333, it 9333, rm 9333
+Unsicher markiert: 926
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 560 Stellen
 Nicht mehr im Code (noch in texte.json): 428
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 34714, schlüssel 27797, keine Wörter 17964, index 12257, technisch 4472, doc 3101, einheit 384, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 52, shader 6
+Übersprungen (Grund: Anzahl): kennung 34721, schlüssel 27817, keine Wörter 17977, index 12258, technisch 4478, doc 3102, einheit 384, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 52, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
   main_einstellungen.gd    404    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
-  kit_k6_daten.gd          251     0
+  kit_k6_daten.gd          253     0
   abenteuer_figuren_daten.gd   238     0
   main.gd                  214    10
   game.gd                  211    32
@@ -945,6 +945,8 @@ Unsicher:
   'Steg-Brett mit Seil': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Das Brett des {bezug}s. Das Seil hat er selbst geknüpft.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Eine Kristallader. Sie glitzert nur, wenn die Sonne in die Schlucht scheint.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Aussicht über die Wiese': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Von hier oben: Murmeltiere überall. Und keiner von ihnen hat uns bemerkt. Glaube ich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Ammonit': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Ein Ammonit im Kalk. Hier war einmal Meer.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Seelilien-Stielglieder': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
