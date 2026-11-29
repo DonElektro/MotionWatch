@@ -57,7 +57,7 @@ WH_JOB = {"busy": False, "tour": "", "phase": "", "pct": 0, "msg": "", "wait_ala
 WH_LOCK = threading.Lock()
 WH_TEST = {"alarm": False}                                 # tests: an alarm without the whole protection
 WH_WATCH = {"on": False, "tries": {}}
-for _k, _v in {"wh_auto": True, "wh_format": "kurz"}.items():
+for _k, _v in {"wh_auto": True, "wh_format": "kurz", "wh_live": True}.items():
     CFG.setdefault(_k, _v)
     DEFAULTS.setdefault(_k, _v)
 
@@ -1193,7 +1193,7 @@ def wh_live_bild(cam, t, img):
     """WANDERN_BEI_BILD (every ~1 s per camera): small picture every 2 s, features; 3 checks in a row above the threshold ->
     an event of W1 (in its own thread: this hook must stay fast)"""
     try:
-        if t - WH_LIVE["last"].get(cam, 0) < 2.0 or img is None:
+        if not CFG.get("wh_live", True) or t - WH_LIVE["last"].get(cam, 0) < 2.0 or img is None:
             return
         WH_LIVE["last"][cam] = t
         small = cv2.resize(img, (160, 90), interpolation=cv2.INTER_AREA)
