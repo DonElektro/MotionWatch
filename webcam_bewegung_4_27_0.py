@@ -345,7 +345,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_27_0.zip"
-ZD_SHA256 = "52f73fc8d9371e3ab60f791294072ca162aae62ce99611b58d6c8a2843dd1413"
+ZD_SHA256 = "3ae8999bf020561bb0547677682f9755781805c797ca514c403f21b2437bc9b1"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -106714,6 +106714,32 @@ WC_BASE = {"url": "https://github.com/DonElektro/MotionWatch/releases/download/"
 WC_FILE = {"name": "wildcamp-ch-1.zip", "size": 2425742, "sha256": "3cf1b73ea72ebdefe342ff0a1b9bd54b97b555a0a084fc3bfe5522dd6f2ecd1e", "unpacked": 10886755, "datum": "2026-11-22"}
 WC_PY = _zd('639zzzzzw_wildcamp/WC_PY', "")
 zd_exec(WC_PY, "639zzzzzw_wildcamp.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+OP_TAGS = {"trinkwasser": "trinkwasser-1", "draussen": "draussen-1"}
+OP_BASE = {"url": "https://github.com/DonElektro/MotionWatch/releases/download/"}
+
+OP_FILES = {
+	"trinkwasser": {"name": "trinkwasser-ch-1.zip", "size": 0, "sha256": "", "unpacked": 0, "datum": ""},
+	"draussen": {"name": "draussen-ch-1.zip", "size": 0, "sha256": "", "unpacked": 0, "datum": ""},
+}
+OP_PY = _zd('639zzzzzwt_osm_pakete/OP_PY', "")
+zd_exec(OP_PY, "639zzzzzwt_osm_pakete.py")
 
 
 
