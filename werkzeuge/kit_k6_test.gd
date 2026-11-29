@@ -259,7 +259,11 @@ func _lauf() -> void:
 	raetsel += 1
 	ok = await _bis(func(): return k.erledigt.has("maggie_runter"), 3.0)
 	pruef(ok, "Maggie hinuntergehoben")
-	await springen_nach(-1045.0, 418.6)
+	await geh([[-1041.7, 420.4]], 0.3, false)              # to the edge, then jump down
+	for i in range(3):
+		await springen_nach(-1045.0, 418.6)
+		if k.par.tal_von(k.figur.pos()).x < -1042.4:
+			break
 	ok = await geh([[-1046.0, 418.0]], 0.8)
 	await _bis(func(): return szene() == "s09_gemsband", 6.0)
 	await filme_weg()
