@@ -59,7 +59,7 @@ const SCHLUCHT := {"mitte": Vector2(-1190.0, 505.0), "achse": Vector2(-0.41722, 
 		"vorhang": [124.4, -2.0, 2.0]}                                         # fall 2: the curtain stands at s, from q to q
 
 # the way of the figure (valley x, z), from the cleft to the end of the valley; in the gorge: the gorge floor
-const WEG := [Vector2(-862.2, 489.7), Vector2(-873.1, 492.35), Vector2(-884, 495), Vector2(-905, 488), Vector2(-935, 474), Vector2(-962, 460), Vector2(-994, 444),
+const WEG := [Vector2(-856.0, 489.7), Vector2(-862.2, 490.9), Vector2(-873.1, 492.95), Vector2(-884, 495), Vector2(-905, 488), Vector2(-935, 474), Vector2(-962, 460), Vector2(-994, 444),
 		Vector2(-1024, 430), Vector2(-1052, 414), Vector2(-1075, 400), Vector2(-1095, 392), Vector2(-1118, 396),
 		Vector2(-1138, 410), Vector2(-1155, 432), Vector2(-1168, 458), Vector2(-1180, 482), Vector2(-1188.3, 501.3),
 		Vector2(-1194.2, 514.1), Vector2(-1202.5, 532.3), Vector2(-1210.8, 550.5), Vector2(-1219.2, 568.6),
@@ -75,7 +75,7 @@ const WEG_BREITE := 3.0              # half width of the bench along the way (th
 
 # the six sections: id, name, from, to (valley), time of day in the game (hours) - Kapitel6_Entwurf.md
 const ABSCHNITTE := [
-	{"id": "spalt", "name": "Der Spalt", "von": Vector2(-862.2, 489.7), "bis": Vector2(-905, 488), "zeit": [7.5, 8.3]},
+	{"id": "spalt", "name": "Der Spalt", "von": Vector2(-856.0, 489.7), "bis": Vector2(-905, 488), "zeit": [7.5, 8.3]},
 	{"id": "felsband", "name": "Das Felsband", "von": Vector2(-905, 488), "bis": Vector2(-1095, 392), "zeit": [8.5, 9.5]},
 	{"id": "urwald", "name": "Die alten Arven", "von": Vector2(-1095, 392), "bis": Vector2(-1190, 505), "zeit": [10.0, 11.5]},
 	{"id": "schlucht", "name": "Wo das Wasser singt", "von": Vector2(-1190, 505), "bis": Vector2(-1252, 640), "zeit": [12.0, 13.5]},
@@ -87,74 +87,77 @@ const TUEMPEL := [Vector2(-1296, 728), 9.0, 6.0, -0.3]      # the pond in the me
 const KESSEL := Vector2(-1400, 862)                         # the centre of the cirque
 const RIED_AZ := 250.0                                      # the Riedspitz seen from the end (degrees, 0 = north)
 
-# anchors for the game (H6S): id -> [x, z, yaw (degrees, 0 = north / looking to −z), note]. The height: hoehe() or, with the
+# anchors for the game (H6S): id -> [x, z, yaw (degrees, 0 = north / looking to −z)] (what it is: the comment). The height: hoehe() or, with the
 # gorge, kit_k6_welt.punkt(id). Yaw = where the thing faces / where one looks from there.
 const ANKER := {
 	# section 1 (the passage: from the chamber of Kapitel 5 to the cleft)
-	"gang_anfang": [-862.2, 489.7, 270.0, "Gang: hier endet das Stück von Kapitel 5 (H5), weiter nach Westen"],
-	"gang_eng_1": [-868.9, 491.3, 270.0, "Gang: kriechen (0.55 m hoch, t 0.30–0.38)"],
-	"gang_nische": [-873.6, 492.7, 0.0, "Gang: Nische mit der Rauchquarz-Druse (nur im Lampenlicht)"],
-	"gang_eng_2": [-877.0, 493.3, 270.0, "Gang: kriechen (0.55 m hoch, t 0.66–0.74)"],
-	"gang_ritze": [-880.6, 494.6, 180.0, "Tagebuchseite 1: Dose in einer Ritze am Ende des Gangs (Maggie holt sie)"],
-	"spalt": [-884.0, 495.0, 270.0, "Ausgang des Gangs: der senkrechte Spalt (Felsplatten links und rechts, 1 m breit)"],
-	"spalt_absatz": [-893.0, 492.0, 250.0, "Felsabsatz draussen (Nebel, Stille)"],
-	"hufspuren": [-889.0, 493.0, 0.0, "Hufspuren im Staub am Ausgang"],
+	"gang_anfang": [-862.2, 489.7, 270.0],  # Gang: hier endet das Stück von Kapitel 5 (H5), weiter nach Westen
+	"gang_eng_1": [-868.2, 492.0, 270.0],  # Gang: kriechen (0.55 m hoch, t 0.40–0.47)
+	"gang_nische": [-872.2, 492.8, 0.0],  # Gang: Nische mit der Rauchquarz-Druse (nur im Lampenlicht)
+	"gang_eng_2": [-877.1, 493.7, 270.0],  # Gang: kriechen (0.55 m hoch, t 0.72–0.79)
+	"gang_ritze": [-881.2, 494.5, 180.0],  # Tagebuchseite 1: Dose in einer Ritze am Ende des Gangs (Maggie holt sie)
+	"spalt": [-884.0, 495.0, 270.0],  # Ausgang des Gangs: der senkrechte Spalt (Felsplatten links und rechts, 1 m breit)
+	"spalt_absatz": [-893.0, 492.0, 250.0],  # Felsabsatz draussen (Nebel, Stille)
+	"hufspuren": [-889.0, 493.0, 0.0],  # Hufspuren im Staub am Ausgang
 	# section 2
-	"gabelung": [-962.0, 460.0, 250.0, "Rätsel 2: drei Steinhaufen an der Gabelung"],
-	"gabelung_falsch": [-972.0, 476.0, 200.0, "der falsche Abzweig: nach 20 m eine Kante"],
-	"kanzel": [-1024.0, 434.0, 235.0, "der erste Blick (Kanzel, Tagebuchseite 2 unter dem Steinmannli)"],
-	"band_bruch": [-1068.0, 405.0, 250.0, "das Band ist abgebrochen: Lücke 0.8 m, Gemsband an der Wand"],
-	"gemsband_kanzel": [-1060.0, 380.0, 0.0, "Aussichtspunkt «Gemsband-Kanzel» (Blick nach Norden zur Klamm)"],
-	"stufe_hoch": [-1040.0, 422.0, 240.0, "hohe Felsstufe (Maggie heben)"],
+	"gabelung": [-962.0, 460.0, 250.0],  # Rätsel 2: drei Steinhaufen an der Gabelung
+	"gabelung_falsch": [-972.0, 476.0, 200.0],  # der falsche Abzweig: nach 20 m eine Kante
+	"kanzel": [-1024.0, 434.0, 235.0],  # der erste Blick (Kanzel, Tagebuchseite 2 unter dem Steinmannli)
+	"band_bruch": [-1068.0, 405.0, 250.0],  # das Band ist abgebrochen: Lücke 0.8 m, Gemsband an der Wand
+	"gemsband_kanzel": [-1060.0, 380.0, 0.0],  # Aussichtspunkt «Gemsband-Kanzel» (Blick nach Norden zur Klamm)
+	"stufe_hoch": [-1040.0, 422.0, 240.0],  # hohe Felsstufe (Maggie heben)
 	# section 3
-	"arve_1": [-1112.0, 418.0, 0.0, "Rätsel 3: Arve, 2 Armlängen"],
-	"arve_2": [-1132.0, 438.0, 0.0, "Rätsel 3: Arve, 2½ Armlängen"],
-	"arve_3": [-1166.0, 440.0, 0.0, "Rätsel 3: Arve, 3 Armlängen"],
-	"arve_4": [-1146.0, 470.0, 0.0, "Rätsel 3: Arve, 3½ Armlängen"],
-	"arve_5": [-1174.0, 470.0, 0.0, "Rätsel 3: die dickste Arve, 4 Armlängen (Zeichen auf 1.7 m, Wurzelloch mit Dose)"],
-	"wurzelloch": [-1172.6, 471.2, 120.0, "Tagebuchseite 3: Dose im Wurzelloch der dicksten Arve"],
-	"moosblock": [-1186.0, 452.0, 300.0, "Tierbeobachtung + Aussicht: Felsblock mit Moospolster über der Lichtung"],
-	"lichtung": [-1206.0, 440.0, 0.0, "die Lichtung (Rothirsch-Kuh mit Kalb, Fuchs)"],
-	"hohle_laerche": [-1128.0, 458.0, 90.0, "hohle Lärche (Vorratskammer einer Maus)"],
-	"waldrand_fels": [-1196.0, 492.0, 200.0, "Steinbock am Waldrand (schaut zurück zur Schlucht)"],
+	"arve_1": [-1112.0, 418.0, 0.0],  # Rätsel 3: Arve, 2 Armlängen
+	"arve_2": [-1132.0, 438.0, 0.0],  # Rätsel 3: Arve, 2½ Armlängen
+	"arve_3": [-1166.0, 440.0, 0.0],  # Rätsel 3: Arve, 3 Armlängen
+	"arve_4": [-1146.0, 470.0, 0.0],  # Rätsel 3: Arve, 3½ Armlängen
+	"arve_5": [-1174.0, 470.0, 0.0],  # Rätsel 3: die dickste Arve, 4 Armlängen (Zeichen auf 1.7 m, Wurzelloch mit Dose)
+	"wurzelloch": [-1172.6, 471.2, 120.0],  # Tagebuchseite 3: Dose im Wurzelloch der dicksten Arve
+	"moosblock": [-1186.0, 452.0, 300.0],  # Tierbeobachtung + Aussicht: Felsblock mit Moospolster über der Lichtung
+	"lichtung": [-1206.0, 440.0, 0.0],  # die Lichtung (Rothirsch-Kuh mit Kalb, Fuchs)
+	"hohle_laerche": [-1128.0, 458.0, 90.0],  # hohle Lärche (Vorratskammer einer Maus)
+	"waldrand_fels": [-1196.0, 492.0, 200.0],  # Steinbock am Waldrand (schaut zurück zur Schlucht)
 	# section 4 (in the gorge: [s, q] of SCHLUCHT in the note; x / z from them)
-	"trittsteine": [-1196.9, 519.9, 204.0, "Rätsel 4a: Trittsteine über die erste Gumpe (s 15–22)"],
-	"steg": [-1205.3, 538.0, 204.0, "Steg an der Wand (s 33–39, q 2.5)"],
-	"spalt_brett": [-1208.9, 547.0, 204.0, "Spalt im Boden 1.5 m, Brett mit Seil drüben (s 45)"],
-	"erster_fall": [-1210.6, 550.0, 24.0, "Erster Fall, 12 m (s 49.5); Rippe links hinauf (s 20–50)"],
-	"echo": [-1220.0, 570.0, 24.0, "Echo-Stelle (s 72)"],
-	"wasseramsel": [-1224.0, 579.0, 24.0, "Wasseramsel-Platz an der Gumpe (s 81)"],
-	"kristallader": [-1229.0, 590.0, 294.0, "Bergkristall in der Seitennische links (s 93, q −4.6)"],
-	"luchs": [-1230.4, 602.0, 114.0, "der Luchs schläft auf einem Absatz hoch in der rechten Wand (s 104, q 8, 14 m über dem Boden)"],
-	"zweiter_fall": [-1242.8, 620.0, 24.0, "Zweiter Fall, 20 m (s 126.5); Rätsel 4b: Vorhang s 124.4, Hohlraum dahinter"],
-	"nische": [-1241.6, 619.8, 294.0, "Tagebuchseite 4: Nische hinter dem Wasser (s 125.7, q −1)"],
-	"astleiter": [-1246.0, 629.0, 24.0, "Astleiter auf die Talstufe (s 136, q −3)"],
+	"trittsteine": [-1196.9, 519.9, 204.0],  # Rätsel 4a: Trittsteine über die erste Gumpe (s 15–22)
+	"steg": [-1194.8, 509.4, 204.0],  # Steg an der Wand: an der Schluchtmündung (s 4–9, q 2.5; wie das Spiel H6S)
+	"spalt_brett": [-1194.6, 515.0, 204.0],  # Spalt im Boden mit Brett und Seil (s 9–13; wie das Spiel H6S)
+	"erster_fall": [-1210.6, 550.0, 24.0],  # Erster Fall, 12 m (s 49.5); Rippe links hinauf (s 20–50)
+	"echo": [-1220.0, 570.0, 24.0],  # Echo-Stelle (s 72)
+	"wasseramsel": [-1224.0, 579.0, 24.0],  # Wasseramsel-Platz an der Gumpe (s 81)
+	"kristallader": [-1229.0, 590.0, 294.0],  # Bergkristall in der Seitennische links (s 93, q −4.6)
+	"luchs": [-1230.4, 602.0, 114.0],  # der Luchs schläft auf einem Absatz hoch in der rechten Wand (s 104, q 8, 14 m über dem Boden)
+	"zweiter_fall": [-1242.8, 620.0, 24.0],  # Zweiter Fall, 20 m (s 126.5); Rätsel 4b: Vorhang s 124.4, Hohlraum dahinter
+	"nische": [-1241.6, 619.8, 294.0],  # Tagebuchseite 4: Nische hinter dem Wasser (s 125.7, q −1)
+	"astleiter": [-1246.0, 629.0, 24.0],  # Astleiter auf die Talstufe (s 136, q −3)
 	# section 5
-	"rastplatz": [-1318.0, 706.0, 160.0, "der geheime Rastplatz unter dem überhängenden Block (Feuerring, Bank, Kerben)"],
-	"skizze_ort": [-1302.0, 690.0, 205.0, "Rätsel 5: hier passen Skizze und Talschluss (dünner Wasserfall zwischen zwei Zacken)"],
-	"ammonit": [-1345.0, 700.0, 0.0, "Fossil: Ammonit im Kalkblock"],
-	"seelilien": [-1290.0, 712.0, 0.0, "Fossil: Seelilien-Stielglieder im Bachkies"],
-	"murmeltierbau": [-1282.0, 742.0, 0.0, "Murmeltierbau (das Murmeltier, das zu spät kommt)"],
-	"knochenplatte": [-1250.0, 736.0, 0.0, "Felsplatte, auf die der Bartgeier den Knochen fallen lässt"],
-	"wolf_halde": [-1452.0, 690.0, 90.0, "Geröllhalde gegenüber: der Wolf zieht vorbei (200 m)"],
-	"aussicht_block": [-1272.0, 708.0, 210.0, "Block zum Hinaufklettern (Aussicht über die Wiese)"],
+	"rastplatz": [-1318.0, 706.0, 160.0],  # der geheime Rastplatz unter dem überhängenden Block (Feuerring, Bank, Kerben)
+	"skizze_ort": [-1302.0, 690.0, 205.0],  # Rätsel 5: hier passen Skizze und Talschluss (dünner Wasserfall zwischen zwei Zacken)
+	"ammonit": [-1345.0, 700.0, 0.0],  # Fossil: Ammonit im Kalkblock
+	"seelilien": [-1290.0, 712.0, 0.0],  # Fossil: Seelilien-Stielglieder im Bachkies
+	"murmeltierbau": [-1282.0, 742.0, 0.0],  # Murmeltierbau (das Murmeltier, das zu spät kommt)
+	"knochenplatte": [-1250.0, 736.0, 0.0],  # Felsplatte, auf die der Bartgeier den Knochen fallen lässt
+	"wolf_halde": [-1452.0, 690.0, 90.0],  # Geröllhalde gegenüber: der Wolf zieht vorbei (200 m)
+	"aussicht_block": [-1272.0, 708.0, 210.0],  # Block zum Hinaufklettern (Aussicht über die Wiese)
 	# section 6
-	"steinmannli_12": [-1386.0, 828.0, 220.0, "das letzte Steinmannli vor der Wand"],
-	"zeichen_wand": [-1404.0, 880.0, 340.0, "die Kalkwand (20 × 30 m) mit dem neuen Zeichen; Blick von hier nach Norden"],
-	"zeichen_stand": [-1398.0, 838.0, 160.0, "Standort vor dem Seeli: hier wartet man auf das Streiflicht"],
-	"talschluss": [-1420.0, 760.0, 160.0, "Aussichtspunkt «Talschluss» (auf einem Block, Panorama im Abendlicht)"],
-	"fluorit": [-1374.0, 838.0, 0.0, "Fluorit im Blockschutt"],
-	"wand_band": [-1418.0, 874.0, 200.0, "das Band in der Wand, über das der Steinbock verschwindet"],
-	"abspann": [-1392.0, 842.0, 200.0, "Abspann-Bild: Figur und Maggie am Seeli, MoveEye auf einem Stein"]}
+	"steinmannli_12": [-1386.0, 828.0, 220.0],  # das letzte Steinmannli vor der Wand
+	"zeichen_wand": [-1404.0, 880.0, 340.0],  # die Kalkwand (20 × 30 m) mit dem neuen Zeichen; Blick von hier nach Norden
+	"zeichen_stand": [-1398.0, 838.0, 160.0],  # Standort vor dem Seeli: hier wartet man auf das Streiflicht
+	"talschluss": [-1420.0, 760.0, 160.0],  # Aussichtspunkt «Talschluss» (auf einem Block, Panorama im Abendlicht)
+	"fluorit": [-1374.0, 838.0, 0.0],  # Fluorit im Blockschutt
+	"wand_band": [-1418.0, 874.0, 200.0],  # das Band in der Wand, über das der Steinbock verschwindet
+	"abspann": [-1392.0, 842.0, 200.0],  # Abspann-Bild: Figur und Maggie am Seeli, MoveEye auf einem Stein
+}
 
 # the passage from the chamber (H5, Kapitel 5 builds its first 5 m to x −862.2) to the cleft: inside a rock rib on the plateau.
 # Floor from 745.0 (the chamber) down to the ground at the cleft; width and height along it [t 0 … 1, width, height]; two
 # places where one has to crawl (0.55 m) - H6S: posture «Kriechen» there (gang_eng_1 / gang_eng_2).
-const GANG_A := Vector2(-862.2, 489.7)
+const GANG_A := Vector2(-856.0, 489.7)                    # (the opening in the chamber; its first 6.2 m = the piece of K5)
+const GANG_K5 := 0.218                                     # t where the piece of Kapitel 5 ends (x −862.2): walls and roof from here
 const GANG_Y0 := 745.0
 const GANG_B := Vector2(-884.0, 495.0)
-const GANG_FORM := [[0.0, 0.9, 1.4], [0.12, 1.0, 1.6], [0.26, 0.9, 1.5], [0.3, 0.8, 0.55], [0.38, 0.8, 0.55], [0.42, 1.1, 1.8],
-		[0.55, 1.2, 2.0], [0.62, 0.9, 1.5], [0.66, 0.8, 0.55], [0.74, 0.8, 0.55], [0.78, 0.9, 1.7], [0.9, 1.0, 2.2], [1.0, 1.0, 3.0]]
+const GANG_FORM := [[0.0, 0.9, 1.4], [0.22, 0.9, 1.4], [0.3, 1.0, 1.6], [0.37, 0.9, 1.5], [0.4, 0.8, 0.55], [0.47, 0.8, 0.55],
+		[0.5, 1.1, 1.8], [0.6, 1.2, 2.0], [0.68, 0.9, 1.5], [0.72, 0.8, 0.55], [0.79, 0.8, 0.55], [0.82, 0.9, 1.7], [0.92, 1.0, 2.2],
+		[1.0, 1.0, 3.0]]
 
 # the chamber of Kapitel 5 (H5, kit_kammer.gd): its floor is flat at 745.0 round (−852, 490) - flat to 6.6 m, out to 11 m. In
 # Kapitel 6 there is no gorge set of K5 that does it, so this world flattens the ground there (gy and the picture).
@@ -170,14 +173,15 @@ const STEINMANNLI := [Vector2(-893, 489), Vector2(-962, 456), Vector2(-1024, 437
 		Vector2(-1140, 416), Vector2(-1180, 478), Vector2(-1201.0, 530.0), Vector2(-1241.9, 620.3),
 		Vector2(-1268, 668), Vector2(-1306, 700), Vector2(-1336, 760), Vector2(-1386, 828)]
 const TAGEBUCH := {"1": "gang_ritze", "2": "kanzel", "3": "wurzelloch", "4": "nische", "5": "rastplatz"}
-const KRISTALLE := {"rauchquarz": Vector2(-873.6, 492.7), "bergkristall": Vector2(-1229, 590), "fluorit": Vector2(-1374, 838)}
+const KRISTALLE := {"rauchquarz": Vector2(-872.2, 492.8), "bergkristall": Vector2(-1229, 590), "fluorit": Vector2(-1374, 838)}
 const FOSSILIEN := {"ammonit": Vector2(-1345, 700), "seelilien": Vector2(-1290, 712)}
 const AUSSICHT := {"gemsband_kanzel": Vector2(-1060, 380), "moosblock": Vector2(-1186, 452), "talschluss": Vector2(-1420, 760)}
 # where to watch animals: id -> [x, z, animals]
-const BEOBACHTUNG := {"felsband": [-1030.0, 440.0, "Gämsen, Murmeltier, Steinadler, Bartgeier"],
-		"lichtung": [-1186.0, 452.0, "Rothirsch-Kuh mit Kalb, Fuchs"], "gumpe": [-1224.0, 579.0, "Wasseramsel"],
-		"luchs": [-1222.0, 592.0, "Luchs (im Wärmebild)"], "wiese": [-1300.0, 715.0, "Murmeltiere, Gämsen mit Kitzen, Bartgeier, Wolf"],
-		"talende": [-1392.0, 830.0, "Schneehase, Hermelin, Alpendohlen, Fledermaus"]}
+# felsband: chamois, marmot, golden eagle, bearded vulture · lichtung: red deer hind with calf, fox · gumpe: dipper ·
+# luchs: lynx (thermal picture only) · wiese: marmots, chamois with kids, bearded vulture, wolf · talende: mountain hare, stoat,
+# alpine choughs, bat
+const BEOBACHTUNG := {"felsband": Vector2(-1030.0, 440.0), "lichtung": Vector2(-1186.0, 452.0), "gumpe": Vector2(-1224.0, 579.0),
+		"luchs": Vector2(-1222.0, 592.0), "wiese": Vector2(-1300.0, 715.0), "talende": Vector2(-1392.0, 830.0)}
 # the white ibex: where it stands / walks (H6S moves it with kit_k6_welt.steinbock_*): id -> [x, z, yaw]
 const STEINBOCK := {"felsband_vorsprung": [-1030.0, 446.0, 30.0], "gemsband_a": [-1060.0, 410.0, 250.0],
 		"gemsband_b": [-1080.0, 402.0, 250.0], "waldrand": [-1196.0, 492.0, 20.0], "schlucht_oben": [-1236.0, 600.0, 200.0],
@@ -370,8 +374,8 @@ static func _achse(p: Vector2) -> Array:
 		var tc := tcs[i]
 		var q := a + (b - a) * tc
 		var side := (p - q).dot(Vector2(-dir.y, dir.x))
-		if tc <= 0.0 or tc >= 1.0:                            # beyond a corner: the distance, on the side it lies
-			side = signf(side) * ds[i] if absf(side) > 0.5 else side * ds[i] / 0.5
+		if tc <= 0.0 or tc >= 1.0:                            # beyond a corner: across it, smoothly towards the distance
+			side = clampf(side / (0.35 * ds[i] + 1.0), -1.0, 1.0) * ds[i]
 		var n0: Array = ACHSE[i]
 		var n1: Array = ACHSE[i + 1]
 		wsum += w
@@ -436,8 +440,8 @@ static func _entwurf(x: float, z: float) -> float:
 		var u := maxf(0.0, d - fw)
 		h = F + ko * u + 0.0009 * u * u + nz * (2.0 + u * 0.05)
 		# the cap to the east: the Bergtal plateau; south of the entrance a ridge in front of it (the valley stays hidden)
-		var rid := 300.0 * smoothstep(560.0, 680.0, z) * smoothstep(XB + 10.0, XB - 70.0, x)
-		rid += 120.0 * smoothstep(380.0, 240.0, z) * smoothstep(XB + 10.0, XB - 70.0, x)   # north: a low ridge as well
+		var rid := 300.0 * smoothstep(560.0, 680.0, z) * smoothstep(XB + 10.0, XB - 160.0, x)
+		rid += 120.0 * smoothstep(380.0, 240.0, z) * smoothstep(XB + 10.0, XB - 160.0, x)   # north: a low ridge as well
 		h = _smin(h, _bt(x, z) + rid, 18.0)
 	else:
 		var u := maxf(0.0, -d - fw)
@@ -482,7 +486,7 @@ static func _im_bergtal(x: float, z: float) -> bool:
 
 static func _rand_abstand(x: float, z: float) -> float:
 	"""distance to the edges where the apron is the neighbour"""
-	var e := minf(x - X0, minf(Z1 - z, z - Z0 + 400.0 * smoothstep(XB - 600.0, XB, x)))   # (north of the Bergtal: its own edge)
+	var e := minf(x - X0, minf(Z1 - z, z - Z0))      # (north of the strip the apron is H − 4 as well: the same rule)
 	if z > -Bt.LO:
 		e = minf(e, X1 - x)
 	return maxf(e, 0.0)

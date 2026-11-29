@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8934 (Stellen: 12444)
-Übersetzt: en 8934, fr 8934, it 8934, rm 8934
+Texte gesamt: 8948 (Stellen: 12466)
+Übersetzt: en 8948, fr 8948, it 8948, rm 8948
 Unsicher markiert: 527
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
 Nicht mehr im Code (noch in texte.json): 427
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33255, schlüssel 25931, keine Wörter 16588, index 12048, technisch 4242, doc 2992, einheit 381, log 218, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33469, schlüssel 26144, keine Wörter 16678, index 12097, technisch 4279, doc 3040, einheit 382, log 220, html 214, englisch 151, stringname 136, pfad 130, klasse 49, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -192,6 +192,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   schnittstelle.gd          10     7
   hund_tricks.gd            10     0
   headpad.gd                10     2
+  kit_k6_bib.gd              9     0
   fassaden.gd                9     0
   tier_modell.gd             9     1
   gameschwitzen.gd           9     0
@@ -214,6 +215,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_schalter.gd        6     0
   erkunden_touch.gd          6     0
   gamewatch.gd               6     0
+  kit_k6_gelaende.gd         6     0
   autostart.gd               5     0
   visitlog.gd                5     0
   figur.gd                   5     0
@@ -1074,8 +1076,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal.gd:265  'Aussicht: '
   bergtal.gd:274  'Schlafplatz: '
   bergtal.gd:276  'Aussicht: '
-  bergtal.gd:2580  'Schlafplatz: '
-  bergtal.gd:2582  'Aussicht: '
+  bergtal.gd:2592  'Schlafplatz: '
+  bergtal.gd:2594  'Aussicht: '
   diagnose.gd:32  ' · virtuelle Maschine'
   diagnose.gd:34  ' · Fenster klein / versteckt'
   diagnose.gd:72  ' · Ersatz-Port, 8765 war besetzt'

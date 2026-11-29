@@ -4707,6 +4707,12 @@
   "it": "Vecchia lanterna",
   "rm": "Veglia lanterna"
  },
+ "Alte Lärche": {
+  "en": "Old larch",
+  "fr": "Vieux mélèze",
+  "it": "Vecchio larice",
+  "rm": "Larsch vegl"
+ },
  "Alte Seilbahn über den Tüfelsschlund (Kapitel 2)": {
   "en": "Old cable way over the Tüfelsschlund (chapter 2)",
   "fr": "Vieux téléphérique au-dessus du Tüfelsschlund (chapitre 2)",
@@ -9939,6 +9945,12 @@
   "it": "La meta della tappa è a %d m.",
   "rm": "La finamira da la etappa è a %d m."
  },
+ "Das Felsband": {
+  "en": "The rock ledge",
+  "fr": "La vire rocheuse",
+  "it": "La cengia",
+  "rm": "La lingia da grip"
+ },
  "Das Feuer brennt noch!": {
   "en": "The fire is still burning!",
   "fr": "Le feu brûle encore !",
@@ -10216,6 +10228,12 @@
   "fr": "La nouvelle planche est en place, les clous tiennent. Par la passerelle, on traverse maintenant le Riedmoos au sec.",
   "it": "L'asse nuova è al suo posto, i chiodi tengono. Sulla passerella ora si attraversa il Riedmoos all'asciutto.",
   "rm": "L'assa nova è al lieu, ils guttas tegnan. Sur la punt da lain vegn ins ussa sitg tras il Riedmoos."
+ },
+ "Das neue Zeichen": {
+  "en": "The new sign",
+  "fr": "Le nouveau signe",
+  "it": "Il nuovo segno",
+  "rm": "Il nov segn"
  },
  "Das nächste Kartenstück liegt von hier aus im %s.": {
   "en": "From here the next map piece lies to the %s.",
@@ -11716,6 +11734,12 @@
   "it": "La stella polare",
   "rm": "La staila polara"
  },
+ "Der Rastplatz": {
+  "en": "The resting place",
+  "fr": "L'aire de repos",
+  "it": "Il luogo di sosta",
+  "rm": "Il plaz da posa"
+ },
  "Der Rechner ist langsam (%d Bilder/s) – «Grafik-Modus: Automatisch» hat Lite eingeschaltet (System → Grafik).": {
   "en": "The computer is slow (%d fps) – «Graphics mode: Automatic» switched on Lite (System → Graphics).",
   "fr": "L’ordinateur est lent (%d images/s) – «Mode graphique : Automatique» a activé Lite (Système → Graphisme).",
@@ -11923,6 +11947,12 @@
   "fr": "Le sac de couchage d'été était trop fin pour l'hiver.",
   "it": "Il sacco a pelo estivo era troppo sottile per l'inverno.",
   "rm": "Il sac da durmir da stad era memia satigl per l'enviern."
+ },
+ "Der Spalt": {
+  "en": "The cleft",
+  "fr": "La fente",
+  "it": "La fessura",
+  "rm": "La sfessa"
  },
  "Der Spiel-Assistent führt durch ein Spiel: «Team gegen MoveEye», «Entkomme der Kamera» … – mit Handys als Controller (QR-Code).": {
   "en": "The game wizard guides through a game: «Team against MoveEye», «Escape the camera» … – with phones as controllers (QR code).",
@@ -12214,6 +12244,12 @@
   "fr": "L'ancienne prise d'eau",
   "it": "La vecchia presa d'acqua",
   "rm": "La veglia tschaffa d'aua"
+ },
+ "Die alten Arven": {
+  "en": "The old arolla pines",
+  "fr": "Les vieux arolles",
+  "it": "I vecchi cembri",
+  "rm": "Ils vegls schembers"
  },
  "Die Anfrage liess sich nicht starten.": {
   "en": "The request could not be started.",
@@ -18516,6 +18552,12 @@
   "fr": "Feu : %s",
   "it": "Fuoco: %s",
   "rm": "Fieu: %s"
+ },
+ "Feuerring (alt)": {
+  "en": "Fire ring (old)",
+  "fr": "Foyer en pierres (ancien)",
+  "it": "Cerchio del fuoco (vecchio)",
+  "rm": "Rintg da fieu (vegl)"
  },
  "Feuerstelle": {
   "en": "Fire pit",
@@ -30389,6 +30431,12 @@
   "it": "Disteso come stampato (piatto 256 × 256 mm)",
   "rm": "Giaschend sco stampà (platta 256 × 256 mm)"
  },
+ "Liegender Stamm mit Moos": {
+  "en": "Fallen trunk with moss",
+  "fr": "Tronc couché avec de la mousse",
+  "it": "Tronco caduto con muschio",
+  "rm": "Bist pers cun mistgel"
+ },
  "Liegestuhl": {
   "en": "Sun lounger",
   "fr": "Transat",
@@ -32921,6 +32969,12 @@
   "fr": "Moosmatt Strasse %d m",
   "it": "Moosmatt Strasse %d m",
   "rm": "Moosmatt Strasse %d m"
+ },
+ "Moospolster": {
+  "en": "Moss cushion",
+  "fr": "Coussin de mousse",
+  "it": "Cuscino di muschio",
+  "rm": "Plimatsch da mistgel"
  },
  "Morgen": {
   "en": "Morning",
@@ -39260,6 +39314,12 @@
   "it": "Il chiavistello può chiudersi (anello)",
   "rm": "Il clavitschel dastga serrar (rintg)"
  },
+ "Riesenarve": {
+  "en": "Giant arolla pine",
+  "fr": "Arolle géant",
+  "it": "Cembro gigante",
+  "rm": "Schember gigantic"
+ },
  "riesig, rostroter Bauch, keilförmiger Schwanz": {
   "en": "huge, rust-red belly, wedge-shaped tail",
   "fr": "immense, ventre roux, queue en losange",
@@ -43837,6 +43897,12 @@
   "it": "Aquila reale",
   "rm": "Evla"
  },
+ "Steinbank": {
+  "en": "Stone bench",
+  "fr": "Banc de pierre",
+  "it": "Panca di pietra",
+  "rm": "Banc da crappa"
+ },
  "Steinbock": {
   "en": "Ibex",
   "fr": "Bouquetin",
@@ -43903,6 +43969,12 @@
   "fr": "Forêt de cairns, l'un a des yeux",
   "it": "Bosco di ometti, uno ha gli occhi",
   "rm": "God d'umens da crap, in ha egls"
+ },
+ "Steinmannli des Grossvaters": {
+  "en": "Grandfather's cairn",
+  "fr": "Cairn du grand-père",
+  "it": "Ometto di pietra del nonno",
+  "rm": "Um da crappa dal tat"
  },
  "Steinmännchen": {
   "en": "Cairn",
@@ -50887,6 +50959,12 @@
   "it": "Wi-Fi assente",
   "rm": "WLAN davent"
  },
+ "Wo das Wasser singt": {
+  "en": "Where the water sings",
+  "fr": "Là où l'eau chante",
+  "it": "Dove l'acqua canta",
+  "rm": "Nua che l'aua chanta"
+ },
  "Wo der Bach zum ersten Mal fällt.": {
   "en": "Where the stream falls for the first time.",
   "fr": "Là où le ruisseau tombe pour la première fois.",
@@ -51157,6 +51235,12 @@
   "fr": "Souhait",
   "it": "Desiderio",
   "rm": "Giavisch"
+ },
+ "Wurzelteller": {
+  "en": "Root plate",
+  "fr": "Galette racinaire",
+  "it": "Zolla radicale",
+  "rm": "Plat da ragischs"
  },
  "Wussten Sie das?": {
   "en": "Did you know that?",

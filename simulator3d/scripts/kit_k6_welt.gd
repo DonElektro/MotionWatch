@@ -787,6 +787,8 @@ func _gang() -> void:
 	var ob_n := 0
 	for i in range(seg):
 		var t := (i + 0.5) / seg
+		if t < G.GANG_K5:
+			continue                                         # the piece of Kapitel 5: its walls are kit_kammer.gd
 		var f := G.gang_form(t)
 		var c := G.GANG_A + ab * t
 		var y := G.gang_boden_y(t)
@@ -804,7 +806,7 @@ func _gang() -> void:
 	rng.seed = 884
 	var bl := []
 	for i in range(14):
-		var t := rng.randf()
+		var t := rng.randf_range(G.GANG_K5, 1.0)
 		var c := G.GANG_A + ab * t + n * rng.randf_range(-3.0, 3.0)
 		bl.append([Vector3(c.x, G.gang_boden_y(t) + rng.randf_range(2.6, 3.6), c.y), rng.randf() * TAU, rng.randf_range(1.0, 1.8)])
 	bib.many("boulder", bl, {"rock": "gneis", "v": 2, "noob": true})
