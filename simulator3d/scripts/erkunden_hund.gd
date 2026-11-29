@@ -54,6 +54,7 @@ var _bellen_wav: AudioStream = null
 var _erde: CPUParticles3D = null
 var _loch: MeshInstance3D = null
 var meldung := ""
+var _sig := ""
 
 
 func _ready() -> void:
@@ -228,9 +229,13 @@ func _process(dt: float) -> void:
 			steuert = false
 		return
 	_anbinden()
-	_bar.visible = hund_gewuenscht() and not person.ruhig() and not (person.gestalten != null and person.gestalten.offen)
-	_beschriften()
-	_layout()
+	_bar.visible = not person.ruhig() and not (person.gestalten != null and person.gestalten.offen)
+	var sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [steuert, person_folgt, spielzeug_art(), gang.trick if bereit() else "", beissen.is_empty(),
+			hund_gewuenscht(), bool(_bar.get_meta("zu", false)), get_viewport().get_visible_rect().size, T.version]
+	if sig != _sig:                                         # (nur wenn sich etwas geändert hat: Leistung auf dem Pi)
+		_sig = sig
+		_beschriften()
+		_layout()
 	_rad_tick()
 	_spielzeug_tick(dt)
 	if not bereit():
@@ -858,6 +863,8 @@ func _beschriften() -> void:
 	(_knoepfe["wechsel"] as Button).tooltip_text = T.t("H · Person oder Hund steuern (Controller L3)")
 	(_knoepfe["rad"] as Button).tooltip_text = T.t("T halten · Trick-Rad (Controller: ✚ → halten)")
 	(_knoepfe["pfolgt"] as Button).text = T.t("Person folgt") if person_folgt else T.t("Person steht")
+	for b0 in _knoepfe.values():
+		(b0 as Button).visible = true
 	(_knoepfe["pfolgt"] as Button).visible = steuert
 	for id in ["komm", "fuss", "folgen"]:
 		(_knoepfe[id] as Button).visible = not steuert
@@ -878,21 +885,19 @@ func _beschriften() -> void:
 
 func _layout() -> void:
 	var s: Vector2 = get_viewport().get_visible_rect().size
-	var zu := bool(_bar.get_meta("zu", false))
-	for id in _knoepfe:
-		(_knoepfe[id] as Button).visible = (_knoepfe[id] as Button).visible if not zu or id in ["wechsel", "rad"] else false
+	var zu := bool(_bar.get_meta("zu", false)) or not hund_gewuenscht()   # ohne Hund: nur «Hund steuern» (und das Rad)
 	if zu:
 		for id2 in _knoepfe:
 			if not id2 in ["wechsel", "rad"]:
 				(_knoepfe[id2] as Button).visible = false
 	if s.x >= 768.0:
-		var w := minf(640.0, s.x - 420.0)
+		var w := minf(640.0, s.x - 420.0) if not zu else 220.0
 		_bar.custom_minimum_size = Vector2(w, 0)
 		_bar.size = Vector2(w, 0)
 		_bar.reset_size()
 		_bar.position = Vector2(s.x * 0.5 - w * 0.5, s.y - _bar.size.y - 10.0)
 	else:
-		var w2 := s.x - 24.0
+		var w2 := s.x - 24.0 if not zu else 220.0
 		_bar.custom_minimum_size = Vector2(w2, 0)
 		_bar.size = Vector2(w2, 0)
 		_bar.reset_size()
