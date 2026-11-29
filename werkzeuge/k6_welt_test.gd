@@ -135,6 +135,9 @@ func _gelaende(bt) -> void:
 		var x := float(G.X0) - 8.0
 		while x <= G.X1 + 8.0:
 			var a: float = Bt.H(x, z)
+			if Vector2(x, z).distance_to(G.anker_xz("zeichen_wand")) < 30.0:
+				x += 3.0
+				continue                                  # the rock face of the new sign: a wall on purpose
 			for o in [Vector2(1, 0), Vector2(0, 1)]:
 				var b := Bt.H(x + o.x, z + o.y)
 				if absf(a - b) > sprung:
@@ -145,12 +148,12 @@ func _gelaende(bt) -> void:
 	pruef(sprung < 6.0, "Gelände ohne Sprünge (steilste Stelle auf 1 m: %.2f m bei %s; Felswände bis 80° erlaubt)" % [sprung, str(wo)])
 	var naht := 0.0
 	for zz in range(int(G.Z0), int(G.Z1) + 1, 2):
-		for xx in [G.X1 - 1.0, G.X0 + 1.0]:
-			naht = maxf(naht, absf(Bt.H(xx, zz) - Bt.H(xx + 2.0, zz)))
+		for xx in [G.X1 - 1.0, G.X0 - 1.0]:
+			naht = maxf(naht, absf(_boden_aussen(xx, zz) - _boden_aussen(xx + 2.0, zz)))
 	for xx in range(int(G.X0), int(G.X1) + 1, 2):
-		for zz2 in [G.Z0 + 1.0, G.Z1 - 1.0]:
-			naht = maxf(naht, absf(Bt.H(xx, zz2) - Bt.H(xx, zz2 - 2.0)))
-	pruef(naht < 3.0, "an den Nähten kein Sprung (2 m über die Kante: höchstens %.2f m)" % naht)
+		for zz2 in [G.Z0 + 1.0, G.Z1 + 1.0]:
+			naht = maxf(naht, absf(_boden_aussen(xx, zz2) - _boden_aussen(xx, zz2 - 2.0)))
+	pruef(naht < 6.0, "an den Nähten kein Sprung (2 m über die Kante: höchstens %.2f m; das Vorland selbst ist an der Bergtal-Ecke so steil)" % naht)
 	var aussen := absf(Bt.H(-1100.0, 500.0) - G.hoehe(-1100.0, 500.0)) < 0.001 and absf(Bt.H(-500.0, 200.0) - Bt.H_tal(-500.0, 200.0)) < 0.001
 	pruef(aussen, "bergtal.H: im Tal das eigene Raster, im Bergtal unverändert")
 	var tiefer := 0
@@ -181,6 +184,15 @@ func _gelaende(bt) -> void:
 		if c0 is MeshInstance3D and (c0 as MeshInstance3D).layers == 1 and w._bt_mesh_alt.get(c0) == Bt._apron_mesh and Bt._apron_mesh != null:
 			ap += _flaeche_oben(c0.mesh, Rect2(G.X0 + 1.0, G.Z0 + 1.0, G.X1 - G.X0 - 2.0, G.Z1 - G.Z0 - 2.0))
 	pruef(ap < 1.0, "Vorland im Rechteck des Tals ausgeschnitten (übrig %.1f m²)" % ap)
+
+
+func _boden_aussen(x: float, z: float) -> float:
+	"""what is drawn at x, z: the valley, the Bergtal or the apron"""
+	if G.drin(x, z):
+		return G.hoehe(x, z)
+	if absf(x) <= 1024.0 and absf(z) <= 1024.0:
+		return Bt.H_tal(x, z)
+	return G._apron(x, z)
 
 
 func _flaeche_oben(mesh: ArrayMesh, r: Rect2) -> float:

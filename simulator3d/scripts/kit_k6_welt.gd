@@ -718,12 +718,13 @@ func _felsen_und_orte() -> void:
 		var p := G.KESSEL + Vector2(cos(a) * r, sin(a) * r * 0.6 + 5.0) + Vector2(rng.randf_range(-20, 20), -15.0)
 		if not _frei_vom_weg(p, 2.5) or Bt._ell(p, G.SEELI) < 1.3 or p.distance_to(G.anker_xz("zeichen_stand")) < 5.0:
 			continue
-		bs.append([Vector3(p.x, G.hoehe(p.x, p.y) - 0.25, p.y), rng.randf() * TAU, rng.randf_range(0.4, 2.2)])
-	bib.many("boulder", bs, {"rock": "kalk", "v": 2})
+		var rs := rng.randf_range(0.4, 2.0)
+		bs.append([Vector3(p.x, G.hoehe(p.x, p.y) - 0.35 * rs, p.y), rng.randf() * TAU, rs])
+	bib.many("karst", bs, {"c": 0, "v": 0})
 	var zw := G.anker_xz("zeichen_wand")
 	var zyaw := deg_to_rad(float(G.ANKER["zeichen_wand"][2]))
 	var zn := Vector2(sin(zyaw), -cos(zyaw))                                # the wall faces this way
-	var zfuss := G.hoehe(zw.x, zw.y)
+	var zfuss: float = G.wand_rahmen()[3]
 	var wall := MeshInstance3D.new()
 	wall.name = "k6_kalkwand"
 	wall.mesh = m.box(20.0, 30.0, 3.0)
@@ -731,9 +732,9 @@ func _felsen_und_orte() -> void:
 	wmt.albedo_color = Color(0.82, 0.8, 0.74)
 	wmt.roughness = 0.92
 	wall.material_override = wmt
-	var c3 := Vector3(zw.x - zn.x * 1.6, zfuss + 13.0, zw.y - zn.y * 1.6)
-	wall.position = c3
-	wall.rotation = Vector3(deg_to_rad(-4.0), -zyaw, 0)
+	# set into the rock face of kit_k6_gelaende._kalkwand_fels (the ground rises behind the wall line)
+	wall.position = Vector3(zw.x - zn.x * 1.2, zfuss + 13.0, zw.y - zn.y * 1.2)
+	wall.rotation = Vector3(deg_to_rad(3.0), -zyaw, 0)
 	holder.add_child(wall)
 	var wth := MeshInstance3D.new()
 	wth.mesh = wall.mesh
