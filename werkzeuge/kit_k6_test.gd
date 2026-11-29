@@ -539,6 +539,9 @@ func _teil5(als_start := false) -> void:
 		k.regie.yaw = i * TAU / 72.0
 		k.regie.drag_t = k.uhr + 100.0
 		await _warte(0.15)
+		if OS.get_environment("TEST_K6_LOG") != "" and i % 6 == 0:
+			var fw: Vector3 = k.bt.tal.global_transform.basis.inverse() * (-m.view_cam.global_transform.basis.z)
+			print("     skizze yaw %.2f → blick %.0f°, gut %.2f, an %s, art %s" % [k.regie.yaw, rad_to_deg(atan2(fw.x, -fw.z)), float(k.k3._skizze_gut), k.k3.skizze_an, k.regie.art])
 		if float(k.k3._skizze_gut) > 0.05:
 			await _warte(1.6)                                   # (it fits: hold still a moment)
 		if k.erledigt.has("skizze"):
