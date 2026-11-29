@@ -1174,7 +1174,8 @@ func _skizze_tick(dt: float) -> void:
 		var s5 = par.dinge.get("seite5", {}).get("node", null)
 		if s5 != null:
 			(s5 as Node3D).visible = true
-		kit.aktion_fertig("skizze")
+		kit.erledigt["skizze"] = true                      # (not aktion_fertig: that would hold the sketch up again)
+		par.erledigt["skizze"] = true
 
 
 # ---- the watching place in the forest ----------------------------------------------------------------------------------------
