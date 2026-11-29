@@ -135,6 +135,25 @@ func _lauf() -> void:
 	await _warte(0.3)
 	pruef(not k.maggie_gesteuert, "Film beginnt: zurück zur Figur")
 	k.phase = "spiel"
+	# «Steuerung» im Pausenmenü (29.11.2026): eigenes Feld, ganz im Bild, verschiebbar, ✕ = zu
+	const Leg = preload("res://scripts/legende.gd")
+	k.pause(true)
+	await _warte(0.3)
+	k.hud.hilfe_zeigen(true)
+	await _warte(0.3)
+	var hp: PanelContainer = k.hud.hilfe_panel
+	var vr := Rect2(Vector2.ZERO, hp.get_viewport_rect().size)
+	pruef(hp.visible and vr.encloses(hp.get_global_rect()), "Steuerung: eigenes Feld, ganz im Bild (%s in %s)" % [hp.get_global_rect(), vr.size])
+	var p0: Vector2 = hp.position
+	Leg.setzen(m, "kit_hilfe", {"x": -60.0, "y": 30.0})
+	await _warte(0.3)
+	pruef(hp.position.distance_to(p0 + Vector2(-60, 30)) < 2.0 or not vr.encloses(Rect2(p0 + Vector2(-60, 30), hp.size)), "Steuerung: verschoben (%s → %s)" % [p0, hp.position])
+	k.hud.hilfe_griff._x.pressed.emit()
+	await _warte(0.3)
+	pruef(not hp.visible, "Steuerung: ✕ = zu")
+	k.hud.hilfe_zeigen(true)
+	pruef(hp.visible, "Steuerung: Knopf «Steuerung» = wieder da")
+	k.pause(false)
 	_ende()
 
 

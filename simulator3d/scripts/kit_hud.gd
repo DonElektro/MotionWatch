@@ -57,6 +57,8 @@ var _toast: Label
 var _toast_bis := 0.0
 var _menu: PanelContainer
 var _hilfe: Label
+var hilfe_panel: PanelContainer = null  # 29.11.2026: «Steuerung» als eigenes Feld neben dem Menü (wuchs vorher unten aus dem Bild)
+var hilfe_griff = null                  # legende.gd: verschieben / ✕ (gemerkt «kit_hilfe:kapitel»)
 var stick: Control
 var _btn_akt: Button
 var _btn_sprung: Button
@@ -251,7 +253,7 @@ func _bau_menu() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	for e in [["Weiterspielen", func(): kit.pause(false)], ["Zum letzten Checkpoint", func(): kit.pause(false); kit.figur.zurueck()],
-			["Steuerung", func(): _hilfe.visible = not _hilfe.visible], ["Kindermodus an / aus", func(): kit.kinder_umschalten()],
+			["Steuerung", func(): hilfe_zeigen(not hilfe_panel.visible)], ["Kindermodus an / aus", func(): kit.kinder_umschalten()],
 			["Abenteuer beenden", func(): kit.stop()]]:
 		var b := Button.new()
 		b.text = T.t(str(e[0]))
@@ -273,11 +275,48 @@ func _bau_menu() -> void:
 			T.t("Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen") + "\n" + \
 			kit.pad_hilfe() + "\n" + \
 			T.t("Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht") + "\n" + \
-			T.t("Maggie steuern (die Figur folgt): H / Controller L3 / Knopf «Maggie» – Taste wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt") + "\n" + \
+			T.t("Maggie steuern (die Figur folgt): %s / Controller %s / Knopf «Maggie» – wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt") % kit.maggie_tasten() + "\n" + \
 			T.t("Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen") + "\n" + \
 			T.t("Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen")
-	_hilfe.visible = false
-	v.add_child(_hilfe)
+	hilfe_panel = PanelContainer.new()
+	hilfe_panel.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.06, 0.09, 0.94), Color(1, 1, 1, 0.16), 12, 12, 1))
+	hilfe_panel.visible = false
+	root.add_child(hilfe_panel)                               # (nach dem Menü: liegt darüber, nie davon verdeckt)
+	var hv := VBoxContainer.new()
+	hilfe_panel.add_child(hv)
+	hilfe_griff = preload("res://scripts/legende.gd").new()
+	hilfe_griff.main = kit.main
+	hilfe_griff.art = "kit_hilfe"
+	hv.add_child(hilfe_griff)
+	hv.add_child(_hilfe)
+	_hilfe.visible = true
+
+
+func hilfe_zeigen(on: bool) -> void:
+	"""«Steuerung»: das Feld mit allen Tasten und Knöpfen - rechts neben dem Pausenmenü (verschoben: wo man es hingezogen hat)"""
+	const Leg = preload("res://scripts/legende.gd")
+	if on:
+		Leg.setzen(kit.main, "kit_hilfe", {"aus": false})
+	hilfe_panel.visible = on
+	_hilfe_ort()
+
+
+func _hilfe_ort() -> void:
+	if hilfe_panel == null or not hilfe_panel.visible:
+		return
+	const Leg = preload("res://scripts/legende.gd")
+	var vs := _vs()
+	_hilfe.custom_minimum_size = Vector2(minf(420.0, vs.x - 40.0), 0)
+	hilfe_panel.size = Vector2.ZERO
+	var ms: Vector2 = hilfe_panel.get_combined_minimum_size()
+	var p := Vector2(_menu.position.x + _menu.size.x + 16.0, (vs.y - ms.y) * 0.5)
+	if p.x + ms.x > vs.x - 8.0:
+		p = Vector2((vs.x - ms.x) * 0.5, (vs.y - ms.y) * 0.5)   # schmal (Handy): mitten über dem Menü
+	p += Leg.versatz(kit.main, "kit_hilfe")
+	p.x = clampf(p.x, 4.0 - ms.x * 0.7, vs.x - ms.x * 0.3)
+	p.y = clampf(p.y, 4.0, maxf(4.0, vs.y - 60.0))
+	hilfe_panel.position = p
+	hilfe_griff.zustand(true)
 
 
 # ---- layout (phone 390×844, iPad 820×1180 / 1180×820, PC 1280×720) ----------------------------------------------------
@@ -398,6 +437,11 @@ func _kette_los() -> void:
 
 
 func tick(real_dt: float) -> void:
+	if hilfe_panel != null and hilfe_panel.visible:          # 29.11.2026: ✕ am Griff = zu; gezogen = mitgehen
+		if bool(preload("res://scripts/legende.gd").eintrag(kit.main, "kit_hilfe").get("aus", false)):
+			hilfe_panel.visible = false
+		else:
+			_hilfe_ort()
 	if _kette_t >= 0.0 and _ende != null and is_instance_valid(_ende):
 		_kette_t = maxf(_kette_t - real_dt, 0.0)
 		_kette_text()
@@ -496,7 +540,7 @@ func menu(on: bool) -> void:
 	_menu.visible = on
 	if _abschnitt_btn != null:
 		_abschnitt_btn.visible = on and bool(kit.abschnitt_angebot)
-	_hilfe.visible = false
+	hilfe_panel.visible = false
 	_menu.size = Vector2.ZERO
 	_menu.position = (_vs() - _menu.get_combined_minimum_size()) * 0.5
 

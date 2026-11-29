@@ -158,6 +158,7 @@ var _me_box: PanelContainer = null
 var _me_lbl: Label = null
 var _me_until := 0.0
 var _help: Label = null
+var _help_griff = null               # 29.11.2026: legende.gd - die Hilfezeile unten rechts verschieben / ✕ / «Legende»
 var _kbtn: Button = null
 var _fade: ColorRect = null
 var _fade_lbl: Label = null
@@ -1597,7 +1598,7 @@ func _hud_tick() -> void:
 			_beam.position = gp + Vector3(0, 35, 0)
 	var left := maxf(0.0, _zk_ready_at - t)
 	_kbtn.visible = has_crystal and phase in WALK and (not demo or (vf != null and is_instance_valid(vf) and bool(vf.knoepfe)))
-	_help.visible = not demo
+	_help_ort(demo)
 	_kbtn.text = (T.t("K · Kristall") if left <= 0.0 else T.t("Kristall %d s", [int(ceil(left))]))
 	_kbtn.disabled = left > 0.0
 
@@ -1888,6 +1889,10 @@ func _build_hud() -> void:
 	_help.add_theme_color_override("font_color", Color(0.75, 0.8, 0.88))
 	_help.text = T.t("W A S D gehen · Shift rennen · Maus ziehen umschauen · K Kristall · Esc Pause")
 	_hud.add_child(_help)
+	_help_griff = preload("res://scripts/legende.gd").new()
+	_help_griff.main = main
+	_help_griff.art = "maggie_hilfe"
+	_hud.add_child(_help_griff)
 	_kbtn = Button.new()
 	_anchor(_kbtn, 1.0, 0.0, 1.0, 0.0, -170, 16, -70, 56)
 	_kbtn.tooltip_text = T.t("In den Kristall schauen: ein Bild der Zukunft (eine Gefahr oder ein Weg)")
@@ -1904,6 +1909,17 @@ func _out_label(size: int) -> Label:
 	l.add_theme_constant_override("outline_size", 5)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
+
+
+func _help_ort(demo: bool) -> void:
+	"""die Hilfezeile unten rechts: verschoben / ausgeblendet wie gemerkt (legende.gd, «maggie_hilfe:…»)"""
+	const Leg = preload("res://scripts/legende.gd")
+	var o: Vector2 = Leg.versatz(main, "maggie_hilfe")
+	_anchor(_help, 1.0, 1.0, 1.0, 1.0, -520 + o.x, -30 + o.y, -16 + o.x, -10 + o.y)
+	_help.visible = not demo and Leg.an(main, "maggie_hilfe")
+	if _help_griff != null:
+		_help_griff.zustand(not demo)
+		_anchor(_help_griff, 1.0, 1.0, 1.0, 1.0, -16 + o.x - 48.0, -54 + o.y, -16 + o.x - 26.0, -34 + o.y)
 
 
 func _anchor(c: Control, al: float, at: float, ar: float, ab: float, ol: float, ot: float, orr: float, ob: float) -> void:

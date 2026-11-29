@@ -31746,6 +31746,12 @@
   "it": "Maggie ti sbarra la strada e abbaia. Meglio l'altra strada!",
   "rm": "Maggie sa metta en via e bagliaffa. Pli bain l'autra via!"
  },
+ "Maggie steuern (die Figur folgt): %s / Controller %s / Knopf «Maggie» – wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt": {
+  "en": "Steer Maggie (the figure follows): %s / controller %s / button «Maggie» – as in free exploring (Bindings …); locked in film scenes and puzzles",
+  "fr": "Diriger Maggie (le personnage suit) : %s / manette %s / bouton «Maggie» – comme en exploration libre (Affectation …) ; bloqué pendant les scènes de film et les énigmes",
+  "it": "Guidare Maggie (il personaggio segue): %s / controller %s / pulsante «Maggie» – come nell'esplorazione libera (Assegnazione …); bloccato nelle scene del film e negli enigmi",
+  "rm": "Manizzar Maggie (la figura suonda): %s / controller %s / buttun «Maggie» – sco cun explorar liber (Occupaziun …); bloccà en scenas da film ed enigmas"
+ },
  "Maggie steuern (die Figur folgt): H / Controller L3 / Knopf «Maggie» – Taste wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt": {
   "en": "Steer Maggie (the figure follows): H / controller L3 / button «Maggie» – key as in free exploring (Bindings …); locked in film scenes and puzzles",
   "fr": "Diriger Maggie (le personnage suit) : H / manette L3 / bouton «Maggie» – touche comme en exploration libre (Affectation …) ; bloqué pendant les scènes de film et les énigmes",

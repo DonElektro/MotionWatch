@@ -2021,6 +2021,14 @@ func belegung():
 var _sprint := false
 
 
+func maggie_tasten() -> Array:
+	"""[Taste, Controller-Knopf] für «Person ⇄ Maggie» aus der Belegung (Hilfe im Pausenmenü)"""
+	var p: Dictionary = belegung().prof()
+	var k := int((p["tasten"] as Dictionary).get("wechsel", 0))
+	var b: Dictionary = (p["pad"] as Dictionary).get("wechsel", {})
+	return [OS.get_keycode_string(k) if k != 0 else "–", ETasten.Steu.pad_text(b, ETasten.Steu.ps_erkannt(main))]
+
+
 func pad_hilfe() -> String:
 	"""die Controller-Zeile der Hilfe: PS5-Standard oder klassisch, mit PS-Symbolen bei einem PlayStation-Controller"""
 	var ps: bool = ETasten.Steu.ps_erkannt(main)
