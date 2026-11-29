@@ -463,6 +463,8 @@ def browser(datei, home, bilder):
 
 
 def main():
+    os.environ["TZ"] = "Europe/Zurich"                      # the tour happens in Switzerland (sunset at 21:18 local time) - also on CI (UTC)
+    time.tzset()
     ap = argparse.ArgumentParser(description="Tour-Video: Highlights und Schnitt")
     ap.add_argument("--datei", default="")
     ap.add_argument("--bilder", default="")
