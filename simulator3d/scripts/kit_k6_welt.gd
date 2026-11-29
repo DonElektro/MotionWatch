@@ -147,6 +147,9 @@ func _boden_fn(x: float, z: float):
 	hb = G.gang_boden(x, z)
 	if hb != null:
 		return hb
+	var kk := G.kammer_k(x, z)
+	if kk > 0.0:                                             # the flat floor of the chamber (Kapitel 5, kit_kammer.gd)
+		return lerpf(Bt.H(x, z), float(G.KAMMER_PLATZ[3]), kk)
 	if _boden_vorher.is_valid():
 		return _boden_vorher.call(x, z)
 	return null
@@ -160,6 +163,8 @@ func boden(x: float, z: float) -> float:
 	var hb = schlucht.boden(x, z) if schlucht != null else null
 	if hb == null:
 		hb = G.gang_boden(x, z)
+	if hb == null and G.kammer_k(x, z) > 0.0:
+		hb = lerpf(Bt.H(x, z), float(G.KAMMER_PLATZ[3]), G.kammer_k(x, z))
 	return float(hb) if hb != null else Bt.H(x, z)
 
 
@@ -262,10 +267,17 @@ func _mit_loch(mesh: ArrayMesh) -> ArrayMesh:
 	return _ohne(mesh, func(p: Vector2): return _im_loch(p))
 
 
-func _ohne(mesh: ArrayMesh, weg: Callable) -> ArrayMesh:
-	"""a copy of the mesh without the triangles whose corners all lie where weg(Vector2) is true"""
+func _ohne(mesh: ArrayMesh, weg: Callable, flach := false) -> ArrayMesh:
+	"""a copy of the mesh without the triangles whose corners all lie where weg(Vector2) is true; flach: the floor of the
+	chamber of Kapitel 5 flattened in it"""
 	var arr := mesh.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	if flach:
+		for i in range(v.size()):
+			var kk := G.kammer_k(v[i].x, v[i].z)
+			if kk > 0.0:
+				v[i].y = lerpf(v[i].y, float(G.KAMMER_PLATZ[3]), kk)
+		arr[Mesh.ARRAY_VERTEX] = v
 	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 	var neu := PackedInt32Array()
 	for t in range(0, idx.size(), 3):
@@ -295,7 +307,7 @@ func _bergtal_streifen() -> void:
 			if not is_instance_valid(mi):
 				continue
 			var step := 1 if (mi as MeshInstance3D).visibility_range_end > 0.0 else 4
-			var neu := _ohne(Bt.chunk_mesh(cell.x, cell.y, step), func(p: Vector2): return (p.x <= G.X1 + 0.01 and p.y >= G.Z0 - 0.01 and p.y <= G.Z1 + 0.01) or _unter_gang(p))
+			var neu := _ohne(Bt.chunk_mesh(cell.x, cell.y, step), func(p: Vector2): return (p.x <= G.X1 + 0.01 and p.y >= G.Z0 - 0.01 and p.y <= G.Z1 + 0.01) or _unter_gang(p), true)
 			for g in _mit_zwilling(mi):
 				_bt_mesh_alt[g] = (g as MeshInstance3D).mesh
 				(g as MeshInstance3D).mesh = neu
@@ -320,7 +332,9 @@ func _bergtal_streifen() -> void:
 		for i in range(cnt):
 			var it := mm.get_instance_transform(i)
 			var p := xf * it.origin
-			if p.x < G.X1 and p.x >= Bt.LO and p.z >= G.Z0 and p.z <= G.Z1 and absf(G.hoehe(p.x, p.z) - Bt.H_tal(p.x, p.z)) > 0.4:
+			var weg := p.x < G.X1 and p.x >= Bt.LO and p.z >= G.Z0 and p.z <= G.Z1 and absf(G.hoehe(p.x, p.z) - Bt.H_tal(p.x, p.z)) > 0.4
+			weg = weg or _unter_gang(Vector2(p.x, p.z)) or G.kammer_k(p.x, p.z) > 0.0
+			if weg:
 				_mm_alt.append([mm, i, it])
 				mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), it.origin))
 	info_d["bergtal_versteckt"] = _mm_alt.size()

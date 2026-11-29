@@ -156,6 +156,10 @@ const GANG_B := Vector2(-884.0, 495.0)
 const GANG_FORM := [[0.0, 0.9, 1.4], [0.12, 1.0, 1.6], [0.26, 0.9, 1.5], [0.3, 0.8, 0.55], [0.38, 0.8, 0.55], [0.42, 1.1, 1.8],
 		[0.55, 1.2, 2.0], [0.62, 0.9, 1.5], [0.66, 0.8, 0.55], [0.74, 0.8, 0.55], [0.78, 0.9, 1.7], [0.9, 1.0, 2.2], [1.0, 1.0, 3.0]]
 
+# the chamber of Kapitel 5 (H5, kit_kammer.gd): its floor is flat at 745.0 round (−852, 490) - flat to 6.6 m, out to 11 m. In
+# Kapitel 6 there is no gorge set of K5 that does it, so this world flattens the ground there (gy and the picture).
+const KAMMER_PLATZ := [Vector2(-852.0, 490.0), 6.6, 11.0, 745.0]
+
 # names H6S proposed (29.11. 10:15) -> the anchors here
 const ALIAS := {"gang_ausgang": "spalt", "gemsband": "band_bruch", "wald_rand": "waldrand_fels", "gumpe1": "trittsteine",
 		"fall1": "erster_fall", "fall2": "zweiter_fall", "leiter": "astleiter", "skizzen_platz": "skizze_ort",
@@ -298,6 +302,12 @@ static func gang_boden(x: float, z: float):
 	if absf(tq.y) > gang_form(tq.x).x * 0.5 + 0.35:
 		return null
 	return gang_boden_y(tq.x)
+
+
+static func kammer_k(x: float, z: float) -> float:
+	"""0 … 1: how much the flat floor of the chamber counts here"""
+	var d := Vector2(x, z).distance_to(KAMMER_PLATZ[0])
+	return 1.0 - smoothstep(float(KAMMER_PLATZ[1]), float(KAMMER_PLATZ[2]), d)
 
 
 static func gang_decke(x: float, z: float) -> float:
