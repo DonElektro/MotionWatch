@@ -29,6 +29,20 @@ func boden_sq(sv: float, qv: float) -> float:
 	return h
 
 
+const G = preload("res://scripts/kit_k6_gelaende.gd")
+
+
+func _farbe(sv: float, qv: float, h: float, F: float, R: float, steil: float) -> Color:
+	"""up on the rim: the colours of the valley ground round it (no coloured carpet seen from above)"""
+	var c := super._farbe(sv, qv, h, F, R, steil)
+	var oben := smoothstep(R - 3.0, R - 0.5, h) * smoothstep(0.7, 0.4, steil)
+	if oben <= 0.0 or not G.bereit():
+		return c
+	var t := tal(sv, qv)
+	var gc: Color = G.col_at(int(round((t.x - G.X0) / G.STEP)), int(round((t.y - G.Z0) / G.STEP)))
+	return c.lerp(Color(gc.r, gc.g, gc.b), oben)
+
+
 func _ausschneiden() -> void:
 	pass                                                   # kit_k6_welt.gd cuts its own ground
 

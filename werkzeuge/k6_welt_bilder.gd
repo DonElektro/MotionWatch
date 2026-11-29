@@ -78,7 +78,10 @@ func _lauf() -> void:
 			m.set_hour(float(z))
 			w.nebel_auto = true
 			w.nebel = 1.0 - smoothstep(8.33, 9.67, float(z))
-			c({"do": "kamera", "art": "fix", "tal": [s[0], s[1]], "h": s[2], "blick_tal": [s[3], s[4], s[5]], "d": 0.1})
+			# heights over the floor of the gorge / passage (the course of the kit only knows bergtal.H)
+			var hc: float = w.boden(float(s[0]), float(s[1])) - k.par.G(float(s[0]), float(s[1])).y + float(s[2])
+			var hb: float = w.boden(float(s[3]), float(s[4])) - k.par.G(float(s[3]), float(s[4])).y + float(s[5])
+			c({"do": "kamera", "art": "fix", "tal": [s[0], s[1]], "h": hc, "blick_tal": [s[3], s[4], hb], "d": 0.1})
 			await _warte(2.5)
 			for i in range(4):
 				await process_frame

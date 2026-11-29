@@ -561,6 +561,7 @@ static func generate() -> void:
 	_see(SEELI, 2.2)
 	_see(TUEMPEL, 0.8)
 	_bachbett()
+	_kalkwand_fels()
 	for id in ["kanzel", "gemsband_kanzel", "rastplatz", "zeichen_stand", "moosblock", "skizze_ort"]:
 		_flach(anker_xz(id), 4.0 if id != "rastplatz" else 6.0)
 	# 3) the edges: exactly the neighbours
@@ -616,6 +617,39 @@ static func _weg_bank() -> void:
 		if wsum[kk] > 0.0:
 			neu[kk] = lerpf(_hm[kk], hsum[kk], wsum[kk])
 	_hm = neu
+
+
+const WAND_HOCH := 32.0                                  # the rock face of the new sign (the Kalkwand is set into it)
+static var _wand_fuss := NAN
+
+
+static func wand_rahmen() -> Array:
+	"""[foot point (valley x, z), facing (unit Vector2), along the wall (unit), foot height]"""
+	var zw := anker_xz("zeichen_wand")
+	var yaw := deg_to_rad(float(ANKER["zeichen_wand"][2]))
+	var n := Vector2(sin(yaw), -cos(yaw))
+	return [zw, n, Vector2(-n.y, n.x), _wand_fuss if not is_nan(_wand_fuss) else hoehe(zw.x, zw.y)]
+
+
+static func _kalkwand_fels() -> void:
+	"""a real rock face at the end of the valley: behind the wall line the ground rises by WAND_HOCH within 3 m"""
+	var r := wand_rahmen()
+	var c: Vector2 = r[0]
+	var n: Vector2 = r[1]
+	var la: Vector2 = r[2]
+	var fuss: float = r[3]
+	_wand_fuss = fuss
+	for j in range(maxi(0, int((c.y - 50.0 - Z0) / STEP)), mini(NZ, int((c.y + 50.0 - Z0) / STEP) + 2)):
+		for i in range(maxi(0, int((c.x - 50.0 - X0) / STEP)), mini(NX, int((c.x + 50.0 - X0) / STEP) + 2)):
+			var p := Vector2(X0 + i * STEP, Z0 + j * STEP) - c
+			var beh := -p.dot(n)
+			var lat := absf(p.dot(la))
+			if beh < -3.0 or beh > 45.0 or lat > 22.0:
+				continue
+			var ziel := fuss + WAND_HOCH * smoothstep(-1.0, 3.0, beh) + 0.4 * maxf(beh - 3.0, 0.0)
+			var w := 1.0 - smoothstep(13.0, 22.0, lat)
+			var k := j * NX + i
+			_hm[k] = maxf(_hm[k], lerpf(_hm[k], ziel, w))
 
 
 static func _see(lk: Array, tiefe: float) -> void:
