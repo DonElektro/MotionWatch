@@ -1,4 +1,4 @@
-MoveEye Sim · 3D – 3.84.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
+MoveEye Sim · 3D – 3.85.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
 =============================================================
 
 STARTEN
@@ -493,6 +493,14 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.85.0
+3.85.0: Die Karte des Grossvaters: Kapitel 5 «Das Versprechen» und das Finale «Sonnenaufgang» – nachts über den Südgrat zum
+Tschingelspitz, Böen (ducken oder festhalten), Felszähne und Messerschneide, der Sturm, in dem Lia zupackt, Schutz beim
+Steinmann, das dritte Kartenstück, der Brief in der Gipfelbox und Tonis Antwort, Sonnenaufgang mit eigenem Eintrag und
+Gipfelfoto, Maggies Medaille und die Kristallkluft, die beide Familien zusammen öffnen – mit einem Gang nach Westen;
+Abzeichen «Sturmfest» und «Das Versprechen».
+So testest du: Abenteuer öffnen → Kapitel 5 wählen; im Browser Grossvater/?kapitel=5.
 
 NEU IN 3.84.0
 3.84.0: Kapitel 4 «Nebel im Couloir»: mehr Hilfe im Nebel – Steinmannli, weiss-rot-weisse Markierungen und Lias Trittspuren
