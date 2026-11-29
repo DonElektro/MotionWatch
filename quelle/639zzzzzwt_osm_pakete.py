@@ -546,6 +546,7 @@ OP_JS = r"""
     x.fillText(sym, s / 2, s / 2 + 1); return x.getImageData(0, 0, s, s);
   }
   function font() { const ls = (map.getStyle() || {}).layers || []; const l = ls.find(l => l.layout && Array.isArray(l.layout["text-font"])); return l ? l.layout["text-font"] : null; }
+  const TWK = new Set(["j", "n", "u", "dw", "df", "tap", "fountain", "well", "spring"]);      // the symbols of Trinkwasser (one per class)
   const lid = (pk, g, s) => "op-" + pk + "-" + g + "-" + s;
   OP.layers = () => { const out = []; Object.keys(DEF).forEach(pk => DEF[pk].gruppen.forEach(([g]) => ["p", "c"].forEach(s => { if (map && map.getLayer(lid(pk, g, s))) out.push(lid(pk, g, s)); }))); return out; };
   OP.hit = e => { if (!map) return false; const ls = OP.layers(); if (!ls.length) return false;
@@ -554,7 +555,7 @@ OP_JS = r"""
     if (!map || map.getSource(lid(pk, DEF[pk].gruppen[0][0], "s"))) return;
     const ft = font();
     DEF[pk].gruppen.forEach(([g, n, c]) => {
-      Object.keys(KIND).forEach(k => { const id = "op-k-" + pk + "-" + g + "-" + k; if (!map.hasImage(id)) map.addImage(id, icon(KIND[k][0], c), {pixelRatio: 2}); });
+      (pk === "trinkwasser" ? [g] : Object.keys(KIND).filter(k => !TWK.has(k))).forEach(k => { const id = "op-k-" + pk + "-" + g + "-" + k; if (!map.hasImage(id)) map.addImage(id, icon(KIND[k][0], c), {pixelRatio: 2}); });
       map.addSource(lid(pk, g, "s"), {type: "geojson", data: EMPTY, cluster: true, clusterMaxZoom: 12, clusterRadius: 42, attribution: ATTR()});
       map.addLayer({id: lid(pk, g, "c"), type: "circle", source: lid(pk, g, "s"), filter: ["has", "point_count"],
         paint: {"circle-color": c, "circle-opacity": 0.85, "circle-stroke-color": "#fff", "circle-stroke-width": 2,

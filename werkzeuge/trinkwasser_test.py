@@ -401,7 +401,12 @@ def teil_b(datei, pk_data, web, bilder):
                 pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
                 tap = (lambda sel: pg.tap(sel)) if mob else (lambda sel: pg.click(sel))
                 pg.goto(base + "/karte?welt=ch&lat=%s&lon=%s&z=14" % ORT)
-                pg.wait_for_function("() => window.KQMAP && KQMAP.loaded() && window.OP && OP.ready && KQMAP.getLayer('op-trinkwasser-j-p') && KQMAP.getLayer('op-draussen-schlafen-p')", timeout=90000)
+                try:
+                    pg.wait_for_function("() => window.KQMAP && KQMAP.loaded() && window.OP && OP.ready && KQMAP.getLayer('op-trinkwasser-j-p') && KQMAP.getLayer('op-draussen-schlafen-p')", timeout=90000)
+                except Exception:
+                    print("  Zustand:", pg.evaluate("() => JSON.stringify({map: !!window.KQMAP, loaded: window.KQMAP && KQMAP.loaded(), op: !!window.OP, ready: window.OP && OP.ready, err: window.OP && OP.err, "
+                                                    "pk: window.OP && OP.pk, layers: window.KQMAP ? KQMAP.getStyle().layers.filter(l => l.id.startsWith('op-')).map(l => l.id) : []})"), errs)
+                    raise
                 pg.wait_for_function("() => KQMAP.querySourceFeatures('op-trinkwasser-j-s').length > 0 && KQMAP.querySourceFeatures('op-draussen-rast-s').length > 0", timeout=30000)
                 ok(pg.locator("#op-g-trinkwasser .op-chip").count() == 3 and pg.locator("#op-g-draussen .op-chip").count() == 5, f"[{name}] Schalter: 3 Klassen Trinkwasser, 5 Gruppen Draussen")
                 t = pg.inner_text("#op-trinkwasser")
@@ -442,11 +447,11 @@ def teil_b(datei, pk_data, web, bilder):
                 pg.screenshot(path=os.path.join(bilder, f"osm_antippen_{name}.png"))
                 pg.evaluate("() => document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove())")
                 # tap on an empty spot, then «nearest» from there
-                xy = pg.evaluate("([lo, la]) => { const p = KQMAP.project([lo, la]), r = document.getElementById('kq-c').getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }", [8.2040, 47.3612])
+                xy = pg.evaluate("([lo, la]) => { const p = KQMAP.project([lo, la]), r = document.getElementById('kq-c').getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }", [8.2015, 47.3608])
                 (pg.touchscreen.tap if mob else pg.mouse.click)(xy[0], xy[1]); pg.wait_for_timeout(300)
                 pg.locator("#op-near-trinkwasser-water").scroll_into_view_if_needed(); tap("#op-near-trinkwasser-water"); pg.wait_for_timeout(1200)
                 t = pg.inner_text("#op-res-trinkwasser")
-                ok("«Schulhausbrunnen»" in t and "ab dem angetippten Punkt" in t, f"[{name}] vom angetippten Punkt: " + t.replace("\n", " · ")[:110])
+                ok("«Dorfbrunnen Test»" in t and "ab dem angetippten Punkt" in t, f"[{name}] vom angetippten Punkt: " + t.replace("\n", " · ")[:110])
                 # nearest place to sleep (Draussen)
                 pg.locator("#op-near-draussen-sleep").scroll_into_view_if_needed(); tap("#op-near-draussen-sleep")
                 pg.wait_for_selector("#op-dist-draussen", timeout=15000); pg.wait_for_timeout(500)
