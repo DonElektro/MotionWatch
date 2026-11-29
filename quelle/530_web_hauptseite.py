@@ -1984,7 +1984,9 @@ function tabOpen(v) {
 (function () { const v = new URLSearchParams(location.search).get("open"); if (!v) return; let n = 0;
   const has = () => { try { return document.querySelector('#settings [data-view="' + CSS.escape(v) + '"], #settings [data-secview="' + CSS.escape(v) + '"], #ms-page [data-view="' + CSS.escape(v) + '"]'); } catch (e) { return null; } };
   const go = () => { if (has()) { tabOpen(v); return; } ++n;
-    if (n === 4 && v !== "grp:dev" && window.MWB && document.querySelector("#settings [data-key]")) MWB.setSimple(false);
+    const sec = /^sec:/.test(v) ? v.slice(4) : (/^th:/.test(v) ? "Thermal camera" : "");      // only a topic «Experte» really shows to this user
+    if (n === 4 && sec && window.MWB && document.querySelector("#settings [data-key]"))
+      fetch("/api/schema?simple=0&lang=en", {cache: "no-store"}).then(r => r.json()).then(j => { if ((j || []).some(x => x && x.id === sec) && !has()) MWB.setSimple(false); }).catch(() => {});
     if (n < 20) setTimeout(go, 400); };
   setTimeout(go, 1500); })();
 // the alarm chain: person -> push -> light -> recording -> siren (after the wait); tap = its settings
