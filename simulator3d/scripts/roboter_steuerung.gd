@@ -702,7 +702,7 @@ func _k_capture() -> void:
 	_k_fw = hd.normalized() if hd.length() > 0.01 else Vector3.RIGHT
 	_k_left = Vector3(_k_fw.z, 0.0, -_k_fw.x)
 	_k_hull = _anz().hull(pts)
-	var m0 := _anz().signed_margin(Vector2(_k_com0.x, _k_com0.z), _k_hull)
+	var m0: float = _anz().signed_margin(Vector2(_k_com0.x, _k_com0.z), _k_hull)
 	_k_reserve = clampf(m0 * 0.6, 0.0, 0.03)
 	k_phase = "aktiv"
 
