@@ -520,7 +520,10 @@ function buildHelp() {
     toc.appendChild(a);
     SECS.push({d: d, html: d.innerHTML});
   });
-  const h = location.hash.slice(1); if (h) { const d = $("#h-" + h); if (d) { d.open = true; setTimeout(() => d.scrollIntoView(), 100); } }
+  const h = location.hash.slice(1); if (h) { const d = $("#h-" + h); if (d) { d.open = true; [100, 700, 1600].forEach(ms => setTimeout(() => d.scrollIntoView(), ms)); }   // again: the page grows while loading
+    else { let x = null; try { x = box.querySelector("#" + CSS.escape(decodeURIComponent(h))); } catch (e) {}   // 4.x (tote Links): a paragraph inside a section (/help#ruhebild)
+      if (x) { for (let p = x.parentElement; p && p !== box; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+        [150, 700, 1600].forEach(ms => setTimeout(() => x.scrollIntoView({block: "start"}), ms)); } } }
   $("#q").placeholder = t("Search …");
 }
 function search() {

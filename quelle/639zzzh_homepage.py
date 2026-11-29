@@ -1678,7 +1678,7 @@ section.card h3{margin:0 0 10px}
   $("hp-info-own").onchange = () => act({action: "info_own", on: $("hp-info-own").checked});
   $("hp-base-b").onclick = () => act({action: "base", base: $("hp-base").value.trim()}, $("hp-base-b"));
   $("hp-pub-b").onclick = () => act({action: "public", public: $("hp-pub").value.trim()}, $("hp-pub-b"));
-  $("hp-key-b").onclick = async () => { const k = $("hp-key").value.trim(); if (!k) return; const j = await act({action: "key", key: k}, $("hp-key-b"));
+  $("hp-key-b").onclick = async () => { const k = $("hp-key").value.trim(); if (!k) { $("hp-key").focus(); return; }   // empty: to the field (no click into the void) const j = await act({action: "key", key: k}, $("hp-key-b"));
     if (j && j.ok !== false) $("hp-key").value = ""; };
   $("hp-key-d").onclick = () => { if (confirm(t("Delete the upload key?"))) act({action: "key_del"}); };
   paint(await api());

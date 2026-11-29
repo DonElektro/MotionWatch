@@ -85,7 +85,7 @@ def tp_push(on):
             return False
         p = {"event": "info", "persons": 0, "time": datetime.now().isoformat(timespec="seconds"), "text": txt,
              "info_title": "{name}: 🧳 " + tr("Transport mode on" if on else "Transport mode off"), "snapshot": None, "rain": False,
-             "wind": "", "source": STATE.get("source_label", ""), "link": "/#settings", "tz_admin": True}
+             "wind": "", "source": STATE.get("source_label", ""), "link": "/settings?open=sec%3ACamera%20%2F%20Servos", "tz_admin": True}
         threading.Thread(target=n._dispatch, args=(p, None, ""), daemon=True, name="tp-push").start()
         return True
     except Exception as e:
