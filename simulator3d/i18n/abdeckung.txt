@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8987 (Stellen: 12519)
-Übersetzt: en 8987, fr 8987, it 8987, rm 8987
+Texte gesamt: 9015 (Stellen: 12553)
+Übersetzt: en 9015, fr 9015, it 9015, rm 9015
 Unsicher markiert: 527
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
 Nicht mehr im Code (noch in texte.json): 432
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33538, schlüssel 26092, keine Wörter 16675, index 12081, technisch 4265, doc 3034, einheit 383, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33582, schlüssel 26115, keine Wörter 16703, index 12088, technisch 4270, doc 3048, einheit 383, log 221, html 214, englisch 151, stringname 137, pfad 130, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -113,6 +113,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gametools.gd              33     2
   erkunden_hund.gd          32     2
   tour.gd                   31     1
+  horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
   b3d.gd                    29     5
   zwilling.gd               29     3
@@ -896,7 +897,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_moveeye.gd:1308  'offen'
   bergtal_horror.gd:50  'offen'
   bergtal_horror.gd:69  'offen'
-  bergtal_horror.gd:1275  'Fertig'
+  bergtal_horror.gd:1288  'Fertig'
   erkunden_hund.gd:1056  'offen'
   erkunden_hund.gd:1088  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
