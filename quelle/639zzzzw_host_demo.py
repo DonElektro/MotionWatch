@@ -193,14 +193,21 @@ HOST_DL_THREADS = ("games-dl", "fspiele-dl", "fotaq-dl")
 # with fixed checksums (host_ai_download) - the same gate as the games: host names, https, thread, then the addresses it resolved
 HOST_AI_THREAD = "ai-model"
 HOST_DL_HOSTS = {"gh_ips": HOST_GH, "ai_ips": ("storage.googleapis.com", "raw.githubusercontent.com")}
+# Besitzer 29.11.2026 (feedback from the robot lab, 639zzzzw_labor_feedback): the feedback threads of 370 («fb-flush» after
+# writing, «feedback» every 10 minutes) may reach the two feedback servers of 370 (_fb_urls) - only those host names, only
+# https, then the addresses they resolved; no other push. MW_HOST_FB_AUS=1 (tests): not even that, the outbox keeps it.
+HOST_FB_THREADS = ("fb-flush", "feedback")
+HOST_DL_HOSTS["fb_ips"] = tuple(_fb_host(u) for u in _fb_urls())
 _HOST_TL = threading.local()
 
 
 def _host_dl_kind():
-    """which download may go out of this thread: "gh_ips" (games), "ai_ips" (AI model) or "" (none)"""
+    """which download may go out of this thread: "gh_ips" (games), "ai_ips" (AI model), "fb_ips" (feedback) or "" (none)"""
     n = threading.current_thread().name
     if getattr(_HOST_TL, "dl", False) or n in HOST_DL_THREADS:
         return "gh_ips"
+    if n in HOST_FB_THREADS and not os.environ.get("MW_HOST_FB_AUS"):
+        return "fb_ips"
     return "ai_ips" if n == HOST_AI_THREAD else ""
 
 

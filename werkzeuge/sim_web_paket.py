@@ -23,6 +23,12 @@ Prüfsumme aus versions.json «sim.anhang.web» an (Teil 300).
 
   python3 werkzeuge/sim_web_paket.py packen EXPORTORDNER ZIEL.zip
   python3 werkzeuge/sim_web_paket.py pruefen PAKET.zip            # Exit 0 = gut (auch für versionen.paket_inhalt «web»)
+
+Roboter-Labor im Browser (Besitzer 28.11.2026): die eigene kleine Web-Ausgabe (Vorlage «Roboter-Labor Web», Hauptszene
+labor.tscn) wird nach denselben Regeln gepackt - roboter-web.zip, auf dem Webspace im eigenen Ordner Roboter/ (MoveEye Teil
+639zzzh). Dazu: Titel «MoveEye Roboter-Labor» und die Startoption --sim-version=<main.gd VERSION> (Kopf des Labors).
+  python3 werkzeuge/sim_web_paket.py packen-labor EXPORTORDNER ZIEL.zip [X.Y.Z]   # ohne Nummer: aus simulator3d/scripts/main.gd
+  python3 werkzeuge/sim_web_paket.py pruefen-labor PAKET.zip     # auch für versionen.paket_inhalt «roboter»
 """
 import hashlib
 import os
@@ -73,7 +79,7 @@ LADER_NEU = r"""		setStatusMode('progress');
 			return buf;
 		});
 		engine.config.update({ 'onProgress': function (current, total) { if (current > 0) { statusProgress.value = done + current; statusProgress.max = TOTAL; } } });
-		engine.config.args = ['--main-pack', 'index.pck'].concat(engine.config.args);
+		engine.config.args = ['--main-pack', 'index.pck'%(extra)s].concat(engine.config.args);
 		Promise.all([engine.init('index'), packP.then((buf) => engine.preloadFile(buf, 'index.pck'))])
 			.then(() => { packP = null; return engine.start(); })
 			.then(() => { setStatusMode('hidden'); }, displayFailureNotice);
@@ -85,7 +91,19 @@ def neuer_name(n):
     return a.replace(".", "_") + "." + e if a else n
 
 
-def packen(ordner, ziel):
+LABOR_TITEL = "MoveEye Roboter-Labor"
+LABOR_ARG = "--sim-version="
+VER_RE = re.compile(r"^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$")
+
+
+def sim_nummer():
+    """die Sim-Nummer des Stands (simulator3d/scripts/main.gd VERSION)"""
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "simulator3d", "scripts", "main.gd")
+    with open(p, encoding="utf-8") as f:
+        return re.search(r'^const VERSION := "([^"]+)"', f.read(), re.M).group(1)
+
+
+def packen(ordner, ziel, labor_ver=None):
     namen = sorted(n for n in os.listdir(ordner) if os.path.isfile(os.path.join(ordner, n)))
     umben = {n: neuer_name(n) for n in namen}
     daten = {}
@@ -114,8 +132,15 @@ def packen(ordner, ziel):
     if len(LADER_ALT_RE.findall(html)) != 1:
         raise SystemExit("index.html: engine.startGame nicht genau einmal (andere Godot-Fassung?)")
     lader = LADER_NEU % {"parts": "[" + ", ".join("'%s'" % n for n in teile) + "]",
-                         "total": len(pck) + len(daten.get("index.wasm", b"")), "pck": len(pck)}
+                         "total": len(pck) + len(daten.get("index.wasm", b"")), "pck": len(pck),
+                         "extra": (", '%s%s'" % (LABOR_ARG, labor_ver)) if labor_ver else ""}
     html = LADER_ALT_RE.sub(lambda m: lader, html)
+    if labor_ver:
+        if not VER_RE.match(labor_ver):
+            raise SystemExit("Sim-Nummer %r ist nicht X.Y.Z" % labor_ver)
+        html, n = re.subn(r"<title>[^<]*</title>", "<title>%s</title>" % LABOR_TITEL, html, count=1)
+        if n != 1:
+            raise SystemExit("index.html: <title> fehlt")
     daten["index.html"] = html.encode("utf-8")
     tmp = ziel + ".neu"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
@@ -124,12 +149,13 @@ def packen(ordner, ziel):
             zi.compress_type = zipfile.ZIP_DEFLATED
             zi.external_attr = 0o644 << 16
             z.writestr(zi, daten[n])
-    fehler = pruefen(tmp)
+    fehler = pruefen_labor(tmp) if labor_ver else pruefen(tmp)
+    name = "roboter-web.zip" if labor_ver else "sim-web.zip"
     if fehler:
         os.remove(tmp)
-        raise SystemExit("sim-web.zip: " + "; ".join(fehler))
+        raise SystemExit(name + ": " + "; ".join(fehler))
     os.replace(tmp, ziel)
-    print("sim-web.zip: %d Dateien, %d Bytes -> %s" % (len(daten), os.path.getsize(ziel), ziel))
+    print("%s: %d Dateien, %d Bytes -> %s" % (name, len(daten), os.path.getsize(ziel), ziel))
     return 0
 
 
@@ -181,9 +207,29 @@ def pruefen(pfad):
     return f
 
 
+def pruefen_labor(pfad):
+    """[] = gut: die Regeln von pruefen() und dazu Titel + --sim-version (roboter-web.zip)"""
+    f = pruefen(pfad)
+    if f:
+        return f
+    with zipfile.ZipFile(pfad) as z:
+        html = z.read("index.html").decode("utf-8", "replace")
+    if "<title>%s</title>" % LABOR_TITEL not in html:
+        f.append("index.html ohne Titel «%s» (nicht das Labor?)" % LABOR_TITEL)
+    if not re.search(r"'%s[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}'" % re.escape(LABOR_ARG), html):
+        f.append("index.html ohne %sX.Y.Z" % LABOR_ARG)
+    return f
+
+
 def main(a):
     if len(a) == 3 and a[0] == "packen":
         return packen(a[1], a[2])
+    if len(a) in (3, 4) and a[0] == "packen-labor":
+        return packen(a[1], a[2], a[3] if len(a) == 4 else sim_nummer())
+    if len(a) == 2 and a[0] == "pruefen-labor":
+        f = pruefen_labor(a[1])
+        print("roboter-web.zip:", "; ".join(f) if f else "ok")
+        return 1 if f else 0
     if len(a) == 2 and a[0] == "pruefen":
         f = pruefen(a[1])
         print("sim-web.zip:", "; ".join(f) if f else "ok")

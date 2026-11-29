@@ -1,4 +1,4 @@
-MoveEye Sim · 3D – 3.81.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
+MoveEye Sim · 3D – 3.82.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
 =============================================================
 
 STARTEN
@@ -493,6 +493,18 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.82.0
+3.82.0: Die Spielfigur klettert und springt wie ein Mensch – Hände und Füsse greifen echte Sprossen und Kanten, beim
+Hochziehen bleiben die Hände an der Kante, über Trittsteine hüpft sie im Rhythmus von Fuss zu Fuss und hält kurz das
+Gleichgewicht; keine grünen Flecken und keine nackten Füsse mehr.
+Das Roboter-Labor hat eine eigene Seite auf der Homepage (Ordner Roboter/). Die Kachel «🤖 Roboter-Labor» öffnet es direkt,
+ohne zuerst den ganzen Simulator zu laden (rund 39 statt 87 MB), und die eine Anmeldung der Startseite genügt.
+Roboter-Labor im Browser: neuer Knopf «Feedback» – Fehler, Wünsche, Lob und Fragen mit Sternen, freiwilligem Kontakt und
+Bildschirmfoto gehen über die MoveEye beim Host anonym an den Entwickler.
+So testest du: im Abenteuer bzw. beim freien Erkunden mit der eigenen Figur eine Leiter hochklettern, sich an einer Kante
+hochziehen und über Trittsteine hüpfen. Auf der Homepage die Kachel «🤖 Roboter-Labor» antippen – das Labor lädt ohne den
+ganzen Simulator und ohne zweite Anmeldung. Dort «Feedback» öffnen, Art und Sterne wählen, einen kurzen Text senden.
 
 NEU IN 3.81.0
 3.81.0: Roboter-Labor aufgeräumt: fünf Reiter (Fahren, Haltung, Bauen, Welt, Messen) mit aufklappbaren Gruppen und Suche wie

@@ -31,7 +31,7 @@ static func autostart_ziel(args: PackedStringArray) -> String:
 
 static func autostart_pruefen(m, args = null) -> void:
 	"""called once after the start (main.gd); args: tests, instead of the real start options"""
-	var alle: PackedStringArray = PackedStringArray(args) if args != null else OS.get_cmdline_args() + OS.get_cmdline_user_args() + preload("res://scripts/web.gd").args()
+	var alle: PackedStringArray = PackedStringArray(args) if args != null else OS.get_cmdline_args() + OS.get_cmdline_user_args() + load("res://scripts/web.gd").args()
 	var v := autostart_ziel(alle)
 	if v == "":
 		return

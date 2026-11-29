@@ -317,7 +317,7 @@ func _run() -> void:
 	p.figur.setzen(Vector3(0, 0, 0), 0.0)
 	await wait(0.3)
 	await _key(KEY_SPACE)
-	await wait(0.15)
+	await wait(0.3)                                       # (28.11.2026: first the knees bend - kit_figur.ANSATZ_S - then the jump)
 	ok("Leertaste: springt (luft)", str(p.figur.zustand) == "luft" and p.figur.y > 0.05)
 	await wait(1.2)
 	ok("landet wieder (boden)", str(p.figur.zustand) == "boden")
