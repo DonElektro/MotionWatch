@@ -80,6 +80,8 @@ var maggie_gesteuert := false             # 29.11.2026 (Besitzer 11:51): jederze
 var _wechsel_wunsch := false
 var _belegung = null                 # roboter_steuerung.gd mit den Aktionen von erkunden_tasten.gd (user://erkunden_tasten.json)
 var _sperre_meldung_t := -100.0
+const MAGGIE_NAH := 25.0             # m: weiter weg wird Maggie zuerst gerufen, dann umgeschaltet (Besitzer 29.11.2026, 17:39)
+var _ruf_bis := 0.0                  # > 0: Maggie ist gerufen, der Wechsel wartet bis zu dieser Uhrzeit (uhr)
 var _marker: Node3D = null
 var _marker_t := 0.0
 var _hinweis_i := 0
@@ -993,6 +995,15 @@ func _process(dt: float) -> void:
 	if _wechsel_wunsch:
 		_wechsel_wunsch = false
 		maggie_wechsel(not maggie_gesteuert)
+	if _ruf_bis > 0.0 and not maggie_gesteuert:            # Maggie gerufen: umschalten, sobald sie nah ist
+		if uhr > _ruf_bis or maggie_sperre() != "":
+			var zu_lang := uhr > _ruf_bis
+			_ruf_bis = 0.0
+			if zu_lang:
+				hud.toast(T.t("Maggie kommt nicht durch – geh näher zu ihr"), 3.0)
+		elif maggie_abstand() <= MAGGIE_NAH:
+			_ruf_bis = 0.0
+			maggie_wechsel(true)
 	if maggie_gesteuert:
 		var gr := maggie_sperre()
 		if gr != "" or not steuer_maggie:
@@ -2060,6 +2071,17 @@ func maggie_wechsel(on: bool, still := false) -> bool:
 				hud.toast(T.t("Maggie steuern geht gerade nicht") + " · " + T.t(gr), 3.0)
 			_log("maggie_frei_gesperrt:" + gr)
 			return false
+		if maggie_abstand() > MAGGIE_NAH:                  # zu weit weg: zuerst rufen, dann umschalten (_process)
+			if _ruf_bis > 0.0:
+				_ruf_bis = 0.0
+				hud.toast(T.t("Rufen abgebrochen"), 2.0)
+				return false
+			_ruf_bis = uhr + 30.0
+			hund.modus = "folgen"
+			hud.toast(T.t("Maggie kommt … ({m} m) – dann steuerst du sie", {"m": int(maggie_abstand())}), 3.0)
+			_log("maggie_gerufen")
+			return false
+		_ruf_bis = 0.0
 		maggie_gesteuert = true
 		steuer_maggie = true
 		_maggie_auto = false
@@ -2078,6 +2100,15 @@ func maggie_wechsel(on: bool, still := false) -> bool:
 		hud.toast(T.t("Du steuerst wieder die Figur"), 2.0)
 	_log("maggie_gesteuert:aus")
 	return true
+
+
+func maggie_abstand() -> float:
+	"""m (flach) zwischen Figur und Maggie (-1 = nicht dabei)"""
+	if hund == null or hund.hund == null or not is_instance_valid(hund.hund) or figur == null or not figur.ok():
+		return -1.0
+	var hw: Vector3 = hund.welt()
+	var fp: Vector3 = figur.pos()
+	return Vector2(hw.x - fp.x, hw.z - fp.z).length()
 
 
 static func Steu_text(code: int) -> String:
@@ -2407,7 +2438,7 @@ func info() -> Dictionary:
 		"szene": str(daten.SZENEN[szene_i]["id"]) if running and szene_i >= 0 else "", "schritt": schritt_i, "ziel": ziel_text,
 		"checkpoint": checkpoint_id, "erledigt": erledigt.keys(), "funde": funde.keys(), "abzeichen": abzeichen.keys(),
 		"merker": merker.keys(), "musik": musik_z, "touch": touch_an(), "log": log_.slice(-12), "lite": Quality.lite(),
-		"steuer_maggie": steuer_maggie, "maggie_gesteuert": maggie_gesteuert, "maggie_sperre": maggie_sperre() if figur != null else "", "fps": fps_log.slice(-10), "time_scale": Engine.time_scale, "k3": k3.info() if k3 != null else {},
+		"steuer_maggie": steuer_maggie, "maggie_gesteuert": maggie_gesteuert, "maggie_gerufen": _ruf_bis > 0.0, "maggie_sperre": maggie_sperre() if figur != null else "", "fps": fps_log.slice(-10), "time_scale": Engine.time_scale, "k3": k3.info() if k3 != null else {},
 		"abschnitt_angebot": abschnitt_angebot, "ueber_i": int(schritt.get("_ueber_i", 0)), "weg": weg.size(),
 		"haltung": halt.haltung, "wasser": halt.wasser, "ansicht": ansicht, "haltung_frei": haltung_frei() if running else false}
 	if running and figur != null and figur.ok():

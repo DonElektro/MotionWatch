@@ -135,6 +135,16 @@ func _lauf() -> void:
 	await _warte(0.3)
 	pruef(not k.maggie_gesteuert, "Film beginnt: zurück zur Figur")
 	k.phase = "spiel"
+	# weiter als 25 m: zuerst rufen, umschalten sobald sie nah ist (Besitzer 29.11.2026, 17:39)
+	await _warte(0.5)
+	var fp: Vector3 = k.figur.pos()
+	k.hund.setzen_welt(fp + Vector3(fw.x, 0, fw.z) * 32.0)
+	var ab2: float = k.maggie_abstand()
+	pruef(ab2 > 25.0, "Maggie weit weg (%.1f m)" % ab2)
+	pruef(not k.maggie_wechsel(true) and not k.maggie_gesteuert and k._ruf_bis > 0.0, "weit weg: zuerst gerufen, noch nicht umgeschaltet")
+	var ok2: bool = await _bis(func(): return k.maggie_gesteuert, 25.0)
+	pruef(ok2 and k.maggie_abstand() <= 25.5, "sobald sie nah ist: umgeschaltet (%.1f m)" % k.maggie_abstand())
+	k.maggie_wechsel(false)
 	_ende()
 
 

@@ -115,6 +115,8 @@ func _lauf() -> void:
 	ok = await _bis(func(): return m.explore.person.hund != null and m.explore.person.hund.hund() != null, 8.0)
 	pruef(ok, "Maggie ist dabei")
 	await _warte(1.5)                                              # erkunden_ruhe.gd scans every 0.25 s
+	pruef(sp.maggie_fuer_mw_unsichtbar(), "Maggie: für Kamera und Wärmebild von MoveEye unsichtbar (nur das Fenster)")
+	pruef(bool(m.explore.person.hund.fuer_mw_still), "Maggie: MoveEye hört ihr Bellen nicht")
 	pruef(h._hud.is_visible_in_tree(), "Hospiz-HUD bleibt beim ruhigen Bildschirm von «Frei erkunden»")
 	pruef(not m.explore.person.ruhe._weg.has(h._ui.get_instance_id()) and not m.explore.person.ruhe._weg.has(h._hud.get_instance_id()),
 			"erkunden_ruhe versteckt das Hospiz nicht")
@@ -127,6 +129,19 @@ func _lauf() -> void:
 		await _taste(KEY_H)
 		ok = await _bis(func(): return not sp.maggie_gesteuert(), 3.0)
 		pruef(ok, "Taste H nochmals: wieder die Person")
+		# weiter als 25 m: zuerst rufen («Maggie kommt …»), umschalten sobald sie nah ist (allgemein, erkunden_hund.gd)
+		var eh = m.explore.person.hund
+		var hn: Node3D = eh.hund()
+		var pa: Vector3 = m.explore.person.actor.global_position
+		var fern := Vector2(pa.x + 30.0, pa.z)
+		eh.gang.setzen(Vector3(fern.x, 0, fern.y), 0.0)
+		hn.global_position = Vector3(fern.x, m.ground_y(fern.x, fern.y), fern.y)
+		eh.umschalten(true)
+		pruef(not eh.steuert and eh.ruf_wechsel and str(eh.modus) == "komm", "weit weg (%.1f m): zuerst gerufen" % eh.abstand())
+		ok = await _bis(func(): return eh.steuert, 25.0)
+		pruef(ok and eh.abstand() <= 25.5, "sobald sie nah ist: umgeschaltet (%.1f m)" % eh.abstand())
+		eh.umschalten(false)
+		await _warte(0.3)
 	pruef(bool(m.ex_maggie), "zu Fuss: Maggie an (nur solange)")
 	h._set_pause(true)
 	await _warte(0.2)
@@ -137,6 +152,7 @@ func _lauf() -> void:
 	pruef(ok and not h.paused, "Esc: zurück zum Lager (keine Pause)")
 	await _warte(0.3)
 	pruef(bool(m.ex_maggie) == maggie0, "main.ex_maggie wie vorher")
+	pruef(not bool(m.explore.person.hund.fuer_mw_still), "nach dem Gehen: das Bellen hört MoveEye wieder")
 	pruef(h.running and not m.ui_root.visible and not m.ui_layer.visible, "Hospiz läuft weiter, wieder schlank")
 
 	# ---- 3. Blinki: gestaffelte Hilfe im Rätsel 1 ----

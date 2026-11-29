@@ -31661,6 +31661,18 @@
   "it": "Maggie viene con te (a piedi: H = guida Maggie, il personaggio segue)",
   "rm": "Maggie vegn cun (a pe: H = manar Maggie, la figura suonda)"
  },
+ "Maggie kommt nicht durch – geh näher zu ihr": {
+  "en": "Maggie can’t get through – go closer to her",
+  "fr": "Maggie ne passe pas – rapproche-toi d’elle",
+  "it": "Maggie non riesce a passare – avvicinati a lei",
+  "rm": "Maggie na po betg passar – va pli datiers dad ella"
+ },
+ "Maggie kommt … ({m} m) – dann steuerst du sie": {
+  "en": "Maggie is coming … ({m} m) – then you steer her",
+  "fr": "Maggie arrive … ({m} m) – ensuite tu la diriges",
+  "it": "Maggie arriva … ({m} m) – poi la guidi tu",
+  "rm": "Maggie vegn … ({m} m) – lura la manas ti"
+ },
  "Maggie kriecht durch enge Stellen und öffnet den Weg": {
   "en": "Maggie crawls through narrow spots and opens the way",
   "fr": "Maggie se faufile dans les passages étroits et ouvre le chemin",
@@ -40106,6 +40118,12 @@
   "fr": "Crier",
   "it": "Gridare",
   "rm": "Clamar"
+ },
+ "Rufen abgebrochen": {
+  "en": "Calling cancelled",
+  "fr": "Appel annulé",
+  "it": "Richiamo annullato",
+  "rm": "Clamar interrut"
  },
  "Ruhe": {
   "en": "Quiet",

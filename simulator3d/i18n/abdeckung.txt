@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9018 (Stellen: 12561)
-Übersetzt: en 9018, fr 9018, it 9018, rm 9018
+Texte gesamt: 9021 (Stellen: 12567)
+Übersetzt: en 9021, fr 9021, it 9021, rm 9021
 Unsicher markiert: 527
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
 Nicht mehr im Code (noch in texte.json): 432
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33593, schlüssel 26115, keine Wörter 16706, index 12097, technisch 4282, doc 3055, einheit 383, log 221, html 214, englisch 151, stringname 137, pfad 130, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33604, schlüssel 26119, keine Wörter 16712, index 12097, technisch 4284, doc 3059, einheit 383, log 222, html 214, englisch 151, stringname 137, pfad 130, klasse 51, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -63,10 +63,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   erlebniswelt.gd           62     0
   erkunden_sachen.gd        61     1
   abenteuer_geheim.gd       60     0
+  kit_abenteuer.gd          59     2
   abenteuer_figuren.gd      58     5
   abenteuer_zwei_team.gd    57     0
   entdecken.gd              57     0
-  kit_abenteuer.gd          56     2
   handy.gd                  56     2
   quick.gd                  55     2
   bergtal_erleben_b.gd      55     0
@@ -107,11 +107,11 @@ Pro Datei (Texte / davon dynamische Stellen):
   simreal.gd                37     0
   gamemore.gd               36     1
   maggie_vorfuehrung.gd     35     7
+  erkunden_hund.gd          35     2
   fenster.gd                34     0
   gameziele.gd              34     0
   devtool_notizen.gd        34     1
   gametools.gd              33     2
-  erkunden_hund.gd          32     2
   tour.gd                   31     1
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
@@ -898,8 +898,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal_horror.gd:53  'offen'
   bergtal_horror.gd:72  'offen'
   bergtal_horror.gd:1294  'Fertig'
-  erkunden_hund.gd:1056  'offen'
-  erkunden_hund.gd:1088  'offen'
+  erkunden_hund.gd:1093  'offen'
+  erkunden_hund.gd:1125  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
   abenteuer_raetsel.gd:889  'Gegenstände: '
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
@@ -1227,8 +1227,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2447  'kein Knopf '
-  kit_abenteuer.gd:2482  'keine Szene '
+  kit_abenteuer.gd:2478  'kein Knopf '
+  kit_abenteuer.gd:2513  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'

@@ -13,6 +13,8 @@ extends Node
 ##     mit (Schalter auf der Startkarte, ab Werk an; nur solange das Hospiz läuft, main.ex_maggie danach wie vorher).
 ##     Person ⇄ Maggie: dieselbe Lösung wie «Frei erkunden» und die Kapitel des ersten Spiels (erkunden_hund.gd mit der Belegung
 ##     von erkunden_tasten.gd: Standard H, Controller L3, Knopf in der Hund-Leiste); der andere folgt. Keine zweite Umsetzung.
+##     Maggie löst im Hospiz keinen Alarm aus (Besitzer 29.11.2026, 17:39): für die Kamera und das Wärmebild von MoveEye
+##     unsichtbar (nur die Ebene der Hilfsmarken, wie «MoveEye sieht die Figur: aus»), kein Schatten, MoveEye hört ihr Bellen nicht.
 ##   * Der Helfer Blinki wie im ersten Spiel: gestaffelte Hilfe, wenn man in einem Rätsel nicht weiterkommt (nach einer Weile
 ##     ein Tipp, später der Hinweis auf «Hinweis» = Lösung), einmal zu Beginn, was man tun kann. Ruhig, ohne Schreck.
 ##   * Wie im ersten Spiel: Nacht wählen (schon erreichte Nächte), Abzeichen (pro Spielstand, auf der Schlusskarte), Pause-Knopf
@@ -73,6 +75,8 @@ var _b_fenster: Button
 var _sag: PanelContainer
 var _sag_lbl: Label
 var _sag_bis := 0.0
+var _maggie_weg = null               # WeakRef: Maggie, die für MoveEye ausgeblendet ist
+var _mw_t := 0.0
 var _info_vorher := ""                # main.start_info: beim Gehen zu Fuss unten zeigen (das Bedienfeld ist weg)
 
 
@@ -286,6 +290,7 @@ func _ui_layer(zeigen: bool) -> void:
 
 func _fuss_ende() -> void:
 	_zu_fuss = false
+	maggie_fuer_mw_zurueck()
 	_ui_layer(false)
 	if _ex_maggie_vorher != null:
 		main.ex_maggie = bool(_ex_maggie_vorher)
@@ -313,6 +318,67 @@ func maggie(an: bool) -> bool:
 		return false
 	ex.person.hund.umschalten(an)
 	return maggie_gesteuert() == an
+
+
+# ---- Maggie löst im Hospiz keinen Alarm aus (Besitzer 29.11.2026, 17:39) ---------------------------------------------------
+# wie «MoveEye sieht die Figur: aus» (erkunden_begleiter.mw_anwenden): Maggie nur auf der Ebene der Hilfsmarken (das Fenster
+# sieht sie, die Kamera und das Wärmebild von MoveEye nicht), kein Schatten; ihr Bellen hört MoveEye nicht.
+const HELPER := 128                   # main.HELPER_LAYER
+
+
+func _maggie_knoten() -> Node3D:
+	var ex = _ex()
+	if ex == null or ex.person == null or ex.person.get("begleiter") == null:
+		return null
+	var b = ex.person.begleiter
+	return b.hund if b._hund_da() else null
+
+
+func maggie_fuer_mw_weg() -> void:
+	"""jedes halbe Sekunde, solange das Hospiz läuft: auch Teile, die später dazukommen"""
+	var ex = _ex()
+	if ex != null and ex.person != null and ex.person.get("hund") != null:
+		ex.person.hund.fuer_mw_still = true
+	var d := _maggie_knoten()
+	if d == null:
+		return
+	_maggie_weg = weakref(d)
+	for n in d.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if g.has_meta("hs_layers"):
+			continue
+		g.set_meta("hs_layers", g.layers)
+		g.set_meta("hs_shadow", g.cast_shadow)
+		g.layers = HELPER if (g.layers & 1) != 0 else 0          # thermal-only parts (layer 2): gone
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func maggie_fuer_mw_zurueck() -> void:
+	var ex = _ex()
+	if ex != null and ex.person != null and ex.person.get("hund") != null:
+		ex.person.hund.fuer_mw_still = false
+	var d = _maggie_weg.get_ref() if _maggie_weg != null else null
+	_maggie_weg = null
+	if d == null or not is_instance_valid(d):
+		return
+	for n in (d as Node).find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if g.has_meta("hs_layers"):
+			g.layers = int(g.get_meta("hs_layers"))
+			g.cast_shadow = int(g.get_meta("hs_shadow"))
+			g.remove_meta("hs_layers")
+			g.remove_meta("hs_shadow")
+
+
+func maggie_fuer_mw_unsichtbar() -> bool:
+	"""Tests: alle Teile von Maggie nur noch für das Fenster"""
+	var d := _maggie_knoten()
+	if d == null:
+		return false
+	for n in d.find_children("*", "GeometryInstance3D", true, false):
+		if ((n as GeometryInstance3D).layers & 3) != 0:
+			return false
+	return true
 
 
 func set_maggie_mit(v: bool) -> void:
@@ -489,6 +555,9 @@ func _process(_dt: float) -> void:
 		fenster(true)                               # opened by hand (F2): everything back, nothing hidden again
 	if _geht():
 		_fuss_t = _now()
+		if _now() - _mw_t > 0.2:
+			_mw_t = _now()
+			maggie_fuer_mw_weg()
 	if _zu_fuss and not _geht():
 		_fuss_ende()                                # Esc / «Zurück in den Mover» beim Erkunden
 	if maggie_gesteuert():
