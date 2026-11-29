@@ -1,6 +1,6 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 28.11.2026 · Version **3.81.0** · MoveEye **4.25.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 29.11.2026 · Version **3.82.0** · MoveEye **4.27.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
@@ -31,6 +31,12 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   (Ziegelreihen / Kies). Wärmezwillinge und Hindernisse unverändert. Luftbild wird jetzt vor den 3D-Gebäuden gesetzt.
 - Seon ohne OSM (Overpass war aus): 117 Häuser, 44 Wohnblöcke, 24 Bauernhäuser, 3 Scheunen, 2 Chalets, 2 Garagen;
   Dachfarbe aus dem Luftbild 130, Palette 62 (Häuser ausserhalb des nahen Luftbilds).
+
+## NEU in 3.82.0 (MoveEye 4.27.0): Klettern und Hüpfen, Roboter-Labor als eigene Web-Seite, Feedback aus dem Labor
+
+- sim-klettern-huepfen @ 19f209d2: Hand-/Fuss-IK (anim_mensch.gd, figur_paket.gd), Leiter, Hochziehen, Trittsteine (kit_figur.gd); Test figur_ik_test.gd.
+- sim-labor-web @ 1384f7ae: Vorlage «Roboter-Labor Web» (labor.tscn / labor_web.gd), Paket roboter-web.zip (sim_web_paket.py, Workflow «Sim-Pakete»), MoveEye Teil 300 / 639zzzh: Roboter/ auf dem Webspace.
+- sim-labor-feedback @ 21762b3d: Knopf «Feedback» (roboter_feedback.gd), MoveEye Teil 639zzzzw_labor_feedback (nur Host, nur eigene Herkunft, Bremse pro Besucher, Netzsperre nur für die Feedback-Threads).
 
 ## NEU in 3.81.0 (MoveEye 4.25.0): Roboter-Labor neu – Menü, Steuerung, Gang-KI mit Lernen, neue Modelle, matte Figuren
 
