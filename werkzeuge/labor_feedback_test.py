@@ -265,7 +265,7 @@ def req(url, data=None, headers=None, method=None):
 
 def run(a):
     print("3. Lauf: MoveEye im Host-Modus hinter einem Proxy, der «/demo» abschneidet")
-    mw = a.datei or sorted(glob.glob(os.path.join(ROOT, "webcam_bewegung_*_*_*.py")),
+    mw = os.path.abspath(a.datei) if a.datei else sorted(glob.glob(os.path.join(ROOT, "webcam_bewegung_*_*_*.py")),
                            key=lambda f: [int(x) for x in re.findall(r"\d+", os.path.basename(f))])[-1]
     txt = open(mw, encoding="utf-8", errors="replace").read()
     if '"--host-modus"' not in txt:

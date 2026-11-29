@@ -336,7 +336,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_25_0.zip"
-ZD_SHA256 = "34e257c65f83a118c1283be2ea4b58e78a868915642b6047d5d22fe4ae9e1240"
+ZD_SHA256 = "57eceaee3ec1f13d364a6fb7b45916a8729b49d29c4f9863584857799f2a8748"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -26299,18 +26299,12 @@ SIM3D["url"] = ""; SIM3D_LINUX["url"] = ""
 SIM3D_ANHANG_BASE = "https://github.com/DonElektro/MotionWatch/releases/download/"
 SIM3D_ANHANG = {"win": ("simulator3d/anhang/MotionWatch3D_Simulator.zip", "MotionWatch3D_Simulator.zip"),
 				"linux": ("simulator3d/anhang/MoveEyeSim3D_Linux.zip", "MoveEyeSim3D_Linux.zip"),
-				"web": ("simulator3d/anhang/sim-web.zip", "sim-web.zip"),
-				"roboter": ("simulator3d/anhang/roboter-web.zip", "roboter-web.zip")}
+				"web": ("simulator3d/anhang/sim-web.zip", "sim-web.zip")}
 
 
 SIM3D_WEB = {"version": "0.0.0", "file": "simulator3d/anhang/sim-web.zip", "size": 0, "sha256": "", "stem": "sim-web",
 			 "label": "MoveEye Sim (Browser)", "url": ""}
 SIM3D_WEB_DL = {"running": False, "got": 0, "msg": ""}
-
-
-SIM3D_ROBOTER = {"version": "0.0.0", "file": "simulator3d/anhang/roboter-web.zip", "size": 0, "sha256": "", "stem": "roboter-web",
-				 "label": "MoveEye Roboter-Labor (Browser)", "url": ""}
-SIM3D_ROBOTER_DL = {"running": False, "got": 0, "msg": ""}
 
 
 def sim_anhang_url(key, ver):
@@ -26381,7 +26375,7 @@ def sim_manifest_take(blk, save=True):
 	""
 	ok=sim_manifest_verify(blk)
 	changed=[]
-	for key,pkg in(("win",SIM3D),("linux",SIM3D_LINUX),("pi",SIM3D_PI),("web",SIM3D_WEB),("roboter",SIM3D_ROBOTER)):
+	for key,pkg in(("win",SIM3D),("linux",SIM3D_LINUX),("pi",SIM3D_PI),("web",SIM3D_WEB)):
 		e=ok.get(key)
 		a=(ok.get("anhang")or{}).get(key)
 		if a and sim_vkey(a["ver"])and(not e or not sim_vkey(e["ver"])or sim_vkey(a["ver"])>sim_vkey(e["ver"])):
@@ -26458,7 +26452,7 @@ def sim3d_fetch(pkg=None, dl=None):
 		try:
 			src=CFG["update_url"].strip()
 			base=src.rsplit("/",1)[0]+"/"if src.startswith("https://")else SIM3D_BASE
-			if any(SIM3D is globals()[k_]for k_ in("SIM3D","SIM3D_LINUX","SIM3D_PI","SIM3D_WEB","SIM3D_ROBOTER")):
+			if any(SIM3D is globals()[k_]for k_ in("SIM3D","SIM3D_LINUX","SIM3D_PI","SIM3D_WEB")):
 				sim_manifest_refresh(base)
 				if sim3d_ready(SIM3D):
 					return
@@ -31549,7 +31543,7 @@ def feedback_send(kind, text, contact="", diag=False, stars=0, page="", shot=Non
 	except(TypeError,ValueError):
 		stars=0
 	page=re.sub(r"[^\w ./#:+\-]","",str(page or ""))[:40]
-	src=src if src in("web","window","simulator","labor")else "web"
+	src=src if src in("web","window","simulator")else "web"
 	body_=text
 	if kind=="order":
 		pk=fertig_paket(pkg,"de")
@@ -31557,7 +31551,7 @@ def feedback_send(kind, text, contact="", diag=False, stars=0, page="", shot=Non
 	body_+=("\n\nKontakt: "+str(contact)[:120])if contact else ""
 	if stars:
 		body_+="\n\nZufriedenheit: "+"★"*stars+"☆"*(5-stars)+f" ({stars}/5)"
-	where={"web":"Web","window":"Fenster","simulator":"3D-Simulator","labor":"Roboter-Labor (Homepage)"}[src]
+	where={"web":"Web","window":"Fenster","simulator":"3D-Simulator"}[src]
 	body_+=f"\n\n— MoveEye {APP_VERSION} · {where}"+(f" · Seite: {page}"if page else "")
 	if diag:
 		imp=[e for e in STATE["events"]if e.get("imp")][:8]
@@ -31575,7 +31569,7 @@ def feedback_send(kind, text, contact="", diag=False, stars=0, page="", shot=Non
 	FEEDBACK["sent"].append(now)
 	with FEEDBACK["lock"]:
 		box=_fb_load();box.append(msg);_fb_save(box[-20:]);_fb_shots_tidy(box[-20:])
-	threading.Thread(target=feedback_flush,daemon=True,name="fb-flush").start()
+	threading.Thread(target=feedback_flush,daemon=True).start()
 	log_event("web","Feedback written - it is sent to the developer (also later, when there is internet)")
 	return True,""
 
@@ -105595,37 +105589,6 @@ if HOST_PY:
 	import linecache as _hlc
 	_hlc.cache["639zzzzw_host_demo.py"]=(len(HOST_PY),None,HOST_PY.splitlines(True),"639zzzzw_host_demo.py")
 	exec(compile(HOST_PY,"639zzzzw_host_demo.py","exec"),globals())
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-LABFB_PATH = "/api/labor/feedback"
-LABFB_ORIGINS = ("https://kevlaschef.com", "https://www.kevlaschef.com", "https://moveeye.kevlaschef.com")
-LABFB_MAX_BODY = 600 * 1024
-LABFB_TEXT_MAX = 2000
-LABFB_WINDOW = 3600
-LABFB_PER_VISITOR = ((600, 2), (3600, 3))
-LABFB_KINDS = ("bug", "idea", "praise", "question")
-LABFB = {"hits": {}, "salt": os.urandom(16), "lock": threading.Lock(), "n": 0}
-LABFB_PY = _zd('639zzzzw_labor_feedback/LABFB_PY', "")
-zd_exec(LABFB_PY and "\n" * 30 + LABFB_PY, "639zzzzw_labor_feedback.py")
 
 
 
