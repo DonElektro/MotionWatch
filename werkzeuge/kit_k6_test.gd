@@ -121,11 +121,14 @@ func springen_nach(x: float, z: float) -> void:
 		print("     sprung → ", k.par.tal_von(k.figur.pos()), " ", k.figur.zustand, " ", k.figur.log_.slice(-5))
 
 
-func anlauf_sprung(x: float, z: float, nach_s: float) -> void:
-	"""a run-up towards a valley point, the jump after nach_s seconds (like a player at an edge)"""
+func anlauf_sprung(x: float, z: float, ab_m: float) -> void:
+	"""a run-up towards a valley point, the jump when it is ab_m metres away (like a player at an edge)"""
 	var w: Vector3 = tal(x, z)
-	c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "s": nach_s})
-	await _warte(nach_s)
+	var t := 0.0
+	while t < 6.0 and Vector2(k.figur.pos().x, k.figur.pos().z).distance_to(Vector2(w.x, w.z)) > ab_m:
+		c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "s": 0.1})
+		await _warte(0.04)
+		t += 0.04
 	c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "sprung": true, "s": 0.5})
 	await _warte(1.0)
 	await _bis(func(): return k.figur.zustand == "boden", 3.0)
@@ -346,7 +349,7 @@ func _teil2(als_start := false) -> void:
 	for i in range(3):
 		var weit: Vector2 = (B["c"] as Vector2) - (B["richtung"] as Vector2) * 3.5
 		await geh([[weit.x, weit.y]], 0.4, false)
-		await anlauf_sprung(nach.x, nach.y, 0.55)
+		await anlauf_sprung(nach.x, nach.y, 2.1)
 		if (k.par.tal_von(k.figur.pos()) - (B["c"] as Vector2)).dot(B["richtung"]) > 0.4:
 			break
 		await _bis(func(): return k.figur.zustand == "boden", 4.0)

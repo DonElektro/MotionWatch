@@ -44,11 +44,11 @@ const TAL_SCHNITT := [[-840.0, 490.0, -886.0, 495.0, 6.0]]
 # what the game puts into the world (valley x, z; in the gorge [s, q] of kit_k6_gelaende.SCHLUCHT)
 const ORTE := {"kammer": Vector2(-847.0, 490.0), "spalt": Vector2(-884.0, 495.0), "absatz": Vector2(-893.0, 492.0),
 	"gabelung": Vector2(-962.0, 460.0), "kanzel": Vector2(-1024.0, 434.0), "stufe": Vector2(-1041.0, 420.6),
-	"band_bruch": Vector2(-1068.0, 405.0), "wurzelloch": Vector2(-1172.6, 471.2), "moosblock": Vector2(-1186.0, 452.0),
+	"band_bruch": Vector2(-1068.0, 404.3), "wurzelloch": Vector2(-1172.6, 471.2), "moosblock": Vector2(-1186.0, 452.0),
 	"skizze_ort": Vector2(-1302.0, 690.0), "rastplatz": Vector2(-1318.0, 706.0), "zeichen_stand": Vector2(-1398.0, 838.0)}
 # the felsband: the high step (a block; Maggie is lifted down) and the broken band (a gap of 0.9 m across it)
 const STUFE := {"c": Vector2(-1041.0, 420.6), "ls": 1.0, "lq": 3.0, "linie": [Vector2(-1042.1, 416.0), Vector2(-1042.1, 425.4)]}
-const BRUCH := {"c": Vector2(-1068.0, 405.0), "richtung": Vector2(-0.878, 0.479), "halb": 0.48, "breite": 3.2}
+const BRUCH := {"c": Vector2(-1068.0, 404.3), "richtung": Vector2(-0.854, -0.52), "halb": 0.48, "breite": 3.2}
 # the gorge in [s, q]: the gap at its mouth (Maggie jumps, the board), the pool under the plank along the right wall, the pool
 # of the stepping stones (light ones dry, dark ones slippery), the curtain of the second fall (in only on the right, ducked)
 const GORGE := {"spalt": [4.2, 5.8], "brett_hier": [3.2, 0.5], "brett_drueben": [6.9, 0.5], "seil": [7.4, 1.2],
