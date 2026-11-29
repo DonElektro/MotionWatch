@@ -1820,6 +1820,13 @@
   "it": "%s armeggia con il lucchetto",
   "rm": "%s sa fa da chaffar vi da la serra"
  },
+ "%s Maggie steuern": {
+  "en": "%s steer Maggie",
+  "fr": "%s diriger Maggie",
+  "it": "%s guidare Maggie",
+  "rm": "%s manizzar Maggie",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
+ },
  "%s MoveEye hat bemerkt: %s fehlt ✓": {
   "en": "%s MoveEye noticed: %s is missing ✓",
   "fr": "%s MoveEye a remarqué : %s manque ✓",
@@ -18379,6 +18386,13 @@
   "it": "Finestre",
   "rm": "Fanestras"
  },
+ "Fenster ausblenden": {
+  "en": "Hide windows",
+  "fr": "Masquer les fenêtres",
+  "it": "Nascondi le finestre",
+  "rm": "Zuppentar las fanestras",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
+ },
  "Fenster ausblenden (zurück über «Fenster» in der Leiste unten)": {
   "en": "Hide window (back via «Windows» in the bar at the bottom)",
   "fr": "Masquer la fenêtre (retour via «Fenêtres» dans la barre en bas)",
@@ -18396,6 +18410,13 @@
   "fr": "Fenêtre avec rideau (la TV scintille)",
   "it": "Finestra con tenda (la TV tremola)",
   "rm": "Fanestra cun cortina (la televisiun sbrigliescha)"
+ },
+ "Fenster zeigen": {
+  "en": "Show windows",
+  "fr": "Afficher les fenêtres",
+  "it": "Mostra le finestre",
+  "rm": "Mussar las fanestras",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
  },
  "Fenster zeigen / ausblenden": {
   "en": "Show / hide window",
@@ -24503,6 +24524,13 @@
   "it": "Sei bloccato? Il punto luminoso indica la strada – oppure nel menu di pausa: «Salta alla sezione successiva».",
   "rm": "Es ti bloccà? Il punct glischant mussa la via – u en il menu da pausa: «Siglir al proxim tschancun».",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Hängst du fest? Im Pausenmenü (Esc) kannst du zum nächsten Ziel springen.": {
+  "en": "Stuck? In the pause menu (Esc) you can jump to the next goal.",
+  "fr": "Tu es bloqué ? Dans le menu pause (Échap), tu peux sauter au prochain objectif.",
+  "it": "Sei bloccato? Nel menu di pausa (Esc) puoi saltare alla prossima meta.",
+  "rm": "Es ti blocà? En il menu da pausa (Esc) pos ti siglir a la proxima finamira.",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
  },
  "Häufig: in der Dämmerung und nachts rund ums Lager.": {
   "en": "Common: at dusk and at night around the camp.",
@@ -40634,6 +40662,13 @@
   "rm": "Guarda sin il cumpass: il segn mellen mussa la finamira.",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Schau auf den Pfeil oben: er zeigt dir, wohin es weitergeht.": {
+  "en": "Look at the arrow at the top: it shows you where to go next.",
+  "fr": "Regarde la flèche en haut : elle te montre où aller ensuite.",
+  "it": "Guarda la freccia in alto: ti mostra dove andare.",
+  "rm": "Guarda la frizza sura: ella ta mussa, nua ch'i va vinavant.",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
+ },
  "Schau auf die Schatten: sie zeigen von der Sonne weg. Am Nachmittag steht die Sonne im Südwesten bis Westen.": {
   "en": "Look at the shadows: they point away from the sun. In the afternoon the sun is in the south-west to west.",
   "fr": "Regarde les ombres : elles s'éloignent du soleil. L'après-midi, le soleil est au sud-ouest ou à l'ouest.",
@@ -52664,6 +52699,13 @@
   "fr": "Passer au matin",
   "it": "Salta al mattino",
   "rm": "Siglir a la damaun"
+ },
+ "Zum nächsten Ziel springen": {
+  "en": "Jump to the next goal",
+  "fr": "Sauter au prochain objectif",
+  "it": "Salta alla prossima meta",
+  "rm": "Siglir a la proxima finamira",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
  },
  "zum Ziel": {
   "en": "to the goal",

@@ -93,6 +93,7 @@ var _gesagt := {}                    # station id -> true (Hinweis schon gesagt)
 
 
 var main                             # gesetzt von maggie_story.gd (S1) vor dem Anlegen
+var gesteuert := false               # maggie_spiel.gd (29.11.2026): man steuert Maggie selbst, sie folgt nicht von selbst
 var zwei = null                      # maggie_zwei.gd (zwei Spieler): führt Maggie selbst, ersetzt eine Station durch ein Teamrätsel
 var _bt_alt = null
 
@@ -1167,6 +1168,8 @@ func _process(dt: float) -> void:
 	if zustand_hund == "aktion":
 		if _q_tick(_q, dt):
 			zustand_hund = "folgen"
+	elif gesteuert:
+		pass                                          # maggie_spiel.gd bewegt sie (maggie_story._steer)
 	elif zwei == null or not is_instance_valid(zwei) or not zwei.fuehrt_hund():
 		_folgen(dt)
 	if _graben_frei and randf() < dt * 6.0:
