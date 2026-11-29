@@ -34,6 +34,7 @@ func _ready() -> void:
 	roboter = LABOR.new()
 	roboter.name = "RoboterLabor"
 	roboter.main = self
+	roboter.feedback_on = true             # «Feedback» over MoveEye at the host (roboter_feedback.gd, 29.11.2026)
 	add_child(roboter)
 	var v := variante(WEB._query())
 	if v != "":

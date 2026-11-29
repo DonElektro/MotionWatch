@@ -468,6 +468,53 @@ def browser(datei, bilder, fotos):
                     if bilder:
                         pf.screenshot(path=os.path.join(bilder, "passt_schlicht%s_%dx%d.png" % ("_6" if n == 6 else "", w, h)))
                 cf.close()
+            # 28.11.2026 (Fragebogen des Besitzers): jede Kachel hat ein Symbol (Bewegungs-Skizze), Schalter «Text / Symbol + Text /
+            # Nur Symbol» wirkt, bleibt nach dem Neuladen (localStorage), ohne Speicher (set_content) ab Werk «Symbol + Text», keine JS-Fehler
+            sym_js = ("() => { const M = document.querySelector('main.tiles'), T = [...M.querySelectorAll('.tile')], vis = e => { const r = e.getBoundingClientRect(); "
+                      "return r.width > 4 && r.height > 4 && getComputedStyle(e).display !== 'none'; }; return {cls: M.className, n: T.length, "
+                      "sym: T.map(t => !!t.querySelector('svg.sym') && vis(t.querySelector('svg.sym'))), tt: T.map(t => t.querySelector('.tt').textContent), "
+                      "ttv: T.map(t => t.querySelector('.tt').getBoundingClientRect().width > 4), tip: T.map(t => t.getAttribute('title')), "
+                      "aria: T.filter(t => t.tagName === 'A').map(t => t.getAttribute('aria-label')), "
+                      "pressed: [...M.querySelectorAll('.vsw button')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.v), "
+                      "rob: (e => e ? [e.getClientRects().length, e.scrollWidth <= e.clientWidth + 1, Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize))] : null)(M.querySelector('.t-r .tt')), "
+                      "rsym: (e => e ? Math.round(e.getBoundingClientRect().width) : 0)(M.querySelector('.t-r svg.sym')), msym: Math.round(M.querySelector('.t-m svg.sym').getBoundingClientRect().width), "
+                      "bottom: Math.round(Math.max(...T.map(t => t.getBoundingClientRect().bottom))), h: innerHeight, sw: document.documentElement.scrollWidth, w: innerWidth}; }")
+            for w, h, mob in ((390, 844, True), (1366, 768, False)):
+                cs = br.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob,
+                                    http_credentials={"username": "admin", "password": ADMIN_PW}, locale="de-CH")
+                ps = cs.new_page(); es = []
+                ps.on("pageerror", lambda e: es.append(str(e)))
+                ps.route("**/startbilder/vorschau*", voll)
+                VOLL["jetzt"] = "main"
+                ps.goto(base + "/startbilder/vorschau?v=A", wait_until="load"); ps.wait_for_timeout(500)
+                s0 = ps.evaluate(sym_js)
+                ok(s0["n"] == 6 and all(s0["sym"]) and "v-st" in s0["cls"] and s0["pressed"] == ["st"] and not any("🤖" in x or "📡" in x for x in s0["tt"]),
+                   "Symbole %d × %d: ab Werk «Symbol + Text», jede der 6 Kacheln mit Symbol, Emoji weg %s" % (w, h, s0["tt"]))
+                for v_ in ("s", "t", "st"):
+                    ps.evaluate("() => [...document.body.querySelectorAll('*')].filter(e => !e.closest('main') && getComputedStyle(e).position === 'fixed').forEach(e => e.remove())")   # the «✕ Zurück» of the preview (fixed) lies over the row
+                    ps.locator('.vsw button[data-v="%s"]' % v_).click(timeout=10000); ps.wait_for_timeout(150)
+                    ps.reload(wait_until="load"); ps.wait_for_timeout(400)
+                    s_ = ps.evaluate(sym_js)
+                    base_ok = s_["cls"].endswith("v-" + v_) and s_["pressed"] == [v_] and s_["n"] == 6 and s_["bottom"] <= s_["h"] and s_["sw"] <= s_["w"]
+                    if v_ == "s":
+                        good = base_ok and all(s_["sym"]) and not any(s_["ttv"]) and s_["tip"] == s_["tt"] and all(s_["tip"]) and len(s_["aria"]) == 5 and all(s_["aria"])
+                    elif v_ == "t":
+                        good = base_ok and not any(s_["sym"]) and all(s_["ttv"]) and not any(s_["tip"]) and s_["tt"][0] == "📷 MoveEye"
+                    else:
+                        good = base_ok and all(s_["sym"]) and all(s_["ttv"]) and not any(s_["tip"]) and s_["tt"][0] == "MoveEye" \
+                            and s_["rob"][1] and s_["rob"][2] <= 1 and s_["rsym"] == s_["msym"]   # Besitzer 29.11.: «Roboter-Labor» ohne Umbruch, Symbol gleich gross
+                    ok(good, "Symbole %d × %d: Schalter «%s» wirkt und bleibt nach dem Neuladen, Kacheln im Bild %s" % (w, h, v_, s_))
+                    if bilder:
+                        ps.screenshot(path=os.path.join(bilder, "symbole_%s_%dx%d.png" % (v_, w, h)))
+                ps.unroute("**/startbilder/vorschau*")
+                ps.set_content(VOLL["plain6"]); ps.wait_for_timeout(300)  # about:blank: localStorage throws -> default, no error
+                s_ = ps.evaluate(sym_js)
+                ok("v-st" in s_["cls"] and all(s_["sym"]) and s_["n"] == 6, "Symbole schlichte Seite ohne Speicher: «Symbol + Text» %s" % s_["cls"])
+                ps.click('.vsw button[data-v="s"]'); ps.wait_for_timeout(150)
+                ok("v-s" in ps.evaluate("() => document.querySelector('main').className.split(' ')"), "ohne Speicher: Schalter wirkt trotzdem")
+                ok(not es, "Symbole %d × %d: keine JS-Fehler %s" % (w, h, es[:2]))
+                cs.close()
+            VOLL["jetzt"] = ""
             ctx3 = br.new_context(viewport={"width": 1024, "height": 1366}, device_scale_factor=2, reduced_motion="reduce",   # iPad, still
                                   http_credentials={"username": "admin", "password": ADMIN_PW}, locale="de-CH")
             p3 = ctx3.new_page(); e3 = []
