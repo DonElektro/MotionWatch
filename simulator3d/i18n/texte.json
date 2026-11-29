@@ -2245,11 +2245,10 @@
   "rm": "(ivb"
  },
  "(Maggie legt den Kopf auf deine Knie.)": {
-  "en": "(Maggie rests her head on your knees.)",
-  "fr": "(Maggie pose sa tête sur tes genoux.)",
-  "it": "(Maggie appoggia la testa sulle tue ginocchia.)",
-  "rm": "(Maggie metta il chau sin tes schanuglias.)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "(MoveEye hat etwas aufgenommen: «{t}»)": {
   "en": "(MoveEye recorded something: «{t}»)",
@@ -3720,12 +3719,6 @@
   "it": "Titoli di coda",
   "rm": "Generic"
  },
- "Abspann-Bild: Figur und Maggie am Seeli, MoveEye auf einem Stein": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Absperrgitter": {
   "en": "Crowd barrier",
   "fr": "Barrière de sécurité",
@@ -4489,11 +4482,10 @@
   "rm": "Sulet"
  },
  "Allein mache ich sie nicht auf. Das war unser Versprechen.": {
-  "en": "I won't open it alone. That was our promise.",
-  "fr": "Je ne l'ouvrirai pas seul. C'était notre promesse.",
-  "it": "Da solo non la apro. Era la nostra promessa.",
-  "rm": "Sulet na l'avr jau betg. Quai era nossa empermischun.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Alles": {
   "en": "Everything",
@@ -4756,10 +4748,10 @@
   "rm": "Veglia lanterna"
  },
  "Alte Lärche": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Old larch",
+  "fr": "Vieux mélèze",
+  "it": "Vecchio larice",
+  "rm": "Larsch vegl"
  },
  "Alte Seilbahn über den Tüfelsschlund (Kapitel 2)": {
   "en": "Old cable way over the Tüfelsschlund (chapter 2)",
@@ -4922,11 +4914,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Am Anfang der Schneide: Aktion. Dann vorwärts und mit links / rechts das Gleichgewicht halten.": {
-  "en": "At the start of the edge: action. Then forward, and keep your balance with left / right.",
-  "fr": "Au début de l'arête : action. Puis avance et garde l'équilibre avec gauche / droite.",
-  "it": "All'inizio della cresta: azione. Poi avanti, e tieni l'equilibrio con sinistra / destra.",
-  "rm": "Al cumenzament da la creta: acziun. Lura enavant e tegnair l'equiliber cun sanester / dretg.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Am Anfang des alten Holzstegs steckt die nächste Seite zwischen zwei Brettern.": {
   "en": "At the start of the old wooden footbridge the next page is stuck between two boards.",
@@ -6038,12 +6029,6 @@
   "it": "Ramo nel vento",
   "rm": "Rom en il vent"
  },
- "Astleiter auf die Talstufe (s 136, q −3)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Astronomische Dämmerung": {
   "en": "Astronomical twilight",
   "fr": "Crépuscule astronomique",
@@ -6624,12 +6609,6 @@
   "it": "USCITA",
   "rm": "SORTIDA"
  },
- "Ausgang des Gangs: der senkrechte Spalt (Felsplatten links und rechts, 1 m breit)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Ausgang L+ / L− → Lautsprecher 4 Ω": {
   "en": "output L+ / L− → loudspeaker 4 Ω",
   "fr": "sortie L+ / L− → haut-parleur 4 Ω",
@@ -6823,18 +6802,6 @@
   "fr": "Point de vue découvert :",
   "it": "Belvedere scoperto:",
   "rm": "Punct da vista scuvert:"
- },
- "Aussichtspunkt «Gemsband-Kanzel» (Blick nach Norden zur Klamm)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Aussichtspunkt «Talschluss» (auf einem Block, Panorama im Abendlicht)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Aussichtspunkt: %s": {
   "en": "Viewpoint: %s",
@@ -7097,11 +7064,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Balanciere über die Messerschneide (Aktion)": {
-  "en": "Balance across the knife edge (action)",
-  "fr": "Traverse l'arête en lame de couteau en équilibre (action)",
-  "it": "Attraversa in equilibrio la cresta affilata (azione)",
-  "rm": "Balantscha sur la creta gizza (acziun)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Balancieren": {
   "en": "Balance",
@@ -8005,12 +7971,6 @@
   "it": "Cristallo di rocca",
   "rm": "Cristal da muntogna"
  },
- "Bergkristall in der Seitennische links (s 93, q −4.6)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Bergstation Obri Stafel": {
   "en": "Top station Obri Stafel",
   "fr": "Station supérieure Obri Stafel",
@@ -8825,12 +8785,6 @@
   "it": "Fulmini visibili nel cielo (temporale)",
   "rm": "Chametgs visibels al tschiel (cun urizi)"
  },
- "Block zum Hinaufklettern (Aussicht über die Wiese)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Blockfeld-Labyrinth": {
   "en": "Boulder field labyrinth",
   "fr": "Labyrinthe de blocs",
@@ -9105,11 +9059,10 @@
   "rm": "Brev"
  },
  "Brief an Toni": {
-  "en": "Letter to Toni",
-  "fr": "Lettre à Toni",
-  "it": "Lettera a Toni",
-  "rm": "Brev a Toni",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Brief von Anna zur Sennerin Vreni bringen": {
   "en": "Bring Anna's letter to Vreni the cheesemaker",
@@ -9888,11 +9841,10 @@
   "rm": "Qua è mes fabricant da sendas! Las novas marcaziuns vesa ins da lunsch."
  },
  "Da ist noch ein Umschlag. «Für G.» – andere Schrift.": {
-  "en": "There's another envelope. «For G.» – different handwriting.",
-  "fr": "Il y a encore une enveloppe. « Pour G. » – une autre écriture.",
-  "it": "C'è ancora una busta. «Per G.» – un'altra calligrafia.",
-  "rm": "Qua è anc ina cuverta. «Per G.» – in'autra scrittira.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Da kommt der Steinbock über die nassen Felsen herunter – und verschwindet im Wasserfall.": {
   "en": "Then the ibex comes down over the wet rocks – and disappears into the waterfall.",
@@ -9928,11 +9880,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Da vorne – der Steinmann! Dahinter ist Schutz!": {
-  "en": "Up ahead – the cairn! There's shelter behind it!",
-  "fr": "Là devant – le cairn ! Derrière, on est à l'abri !",
-  "it": "Lì davanti – l'ometto di pietra! Dietro c'è riparo!",
-  "rm": "Là davant – il crap da tschaiver! Davos è protecziun!",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Da – am Felsen leuchtet etwas im IR-Licht!": {
   "en": "There – something glows on the rock in the IR light!",
@@ -9949,11 +9900,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Da – hinter dem Stein ist ein Spalt. Zu eng für meine Hand.": {
-  "en": "There – behind the stone is a crack. Too narrow for my hand.",
-  "fr": "Là – derrière la pierre, il y a une fente. Trop étroite pour ma main.",
-  "it": "Lì – dietro la pietra c'è una fessura. Troppo stretta per la mia mano.",
-  "rm": "Là – davos il crap è ina sfessa. Memia stretga per mazzà maun.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Da? Das ist ja kaum breiter als mein Fuss.": {
   "en": "There? That's barely wider than my foot.",
@@ -10079,11 +10029,10 @@
   "rm": "Grazia per giugar!"
  },
  "Danke fürs Spielen.": {
-  "en": "Thank you for playing.",
-  "fr": "Merci d'avoir joué.",
-  "it": "Grazie per aver giocato.",
-  "rm": "Grazia per giugar.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Danke! Das ist lieb von dir.": {
   "en": "Thanks! That's kind of you.",
@@ -10156,17 +10105,16 @@
  },
  "Dann komme ich dich holen. Zu langsam bist du ja.": {
   "en": "Then I'll come and get you. You're slow enough, after all.",
-  "fr": "Alors je viendrai te chercher. De toute façon, tu traînes toujours.",
+  "fr": "Alors je viendrai te chercher. Tu es bien assez lent·e.",
   "it": "Allora verrò a prenderti. Tanto sei lento.",
   "rm": "Lura vegn jau a tai prender. Plaun es ti gea.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Dann machen wir sie jetzt auf. Zusammen. Auf drei.": {
-  "en": "Then let's open it now. Together. On three.",
-  "fr": "Alors on l'ouvre maintenant. Ensemble. À trois.",
-  "it": "Allora la apriamo adesso. Insieme. Al tre.",
-  "rm": "Lura l'avrin nus ussa. Ensemen. Sin trais.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Dann reisst der Nebel auf.": {
   "en": "Then the fog tears open.",
@@ -10221,24 +10169,12 @@
   "rm": "Il vegl cudesch dal bivac. L'ultima pagina da {jahr} è plaina flatgs da plievgia.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
- "das Band in der Wand, über das der Steinbock verschwindet": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Das Band ist abgebrochen. Der Steinbock wartet, bis man ihm folgt – dann geht er voraus, über ein schmales Gemsband.": {
   "en": "The ledge has broken off. The ibex waits until you follow – then he goes ahead, over a narrow chamois ledge.",
   "fr": "La vire est cassée. Le bouquetin attend qu'on le suive – puis il ouvre la voie sur une étroite vire à chamois.",
   "it": "La cengia è crollata. Lo stambecco aspetta che lo si segua – poi va avanti, su una stretta cengia da camosci.",
   "rm": "La cengia è rutta. Il capricorn spetga fin ch'ins al suonda – lura va el ordavant, sur ina stretga cengia da chamutschs.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
- },
- "das Band ist abgebrochen: Lücke 0.8 m, Gemsband an der Wand": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Das Band rechts hinauf, ganz am Ende ducken und an der Wand entlang hinter das Wasser.": {
   "en": "Up the ledge on the right, duck at the very end and go along the wall behind the water.",
@@ -10313,11 +10249,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Das dritte Kartenstück": {
-  "en": "The third map piece",
-  "fr": "Le troisième morceau de carte",
-  "it": "Il terzo pezzo di mappa",
-  "rm": "Il terz toc da la charta",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Das dritte Stück zeigt eine Sonne, die über zwei Zacken aufgeht, und einen Stein mit einem langen Schatten. Darunter steht: «Wo die Sonne am Morgen den Stein trifft.»": {
   "en": "The third piece shows a sun rising over two peaks, and a stone with a long shadow. Below it says: «Where the morning sun hits the stone.»",
@@ -10326,11 +10261,10 @@
   "rm": "Il terz toc mussa in sulegl che leva sur dus pizs ed in crap cun ina lunga sumbriva. Sutvart stat: «Nua ch'il sulegl da la damaun tutga il crap.»"
  },
  "Das dritte Stück! Jetzt ist die Karte ganz.": {
-  "en": "The third piece! Now the map is complete.",
-  "fr": "Le troisième morceau ! Maintenant la carte est complète.",
-  "it": "Il terzo pezzo! Ora la mappa è completa.",
-  "rm": "Il terz toc! Ussa è la charta cumpletta.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Das Echo im Tüfelsschlund": {
   "en": "The echo in the Tüfelsschlund",
@@ -10363,10 +10297,10 @@
   "rm": "La finamira da la etappa è a %d m."
  },
  "Das Felsband": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "The rock ledge",
+  "fr": "La vire rocheuse",
+  "it": "La cengia",
+  "rm": "La lingia da grip"
  },
  "Das Feuer brennt noch!": {
   "en": "The fire is still burning!",
@@ -10497,11 +10431,10 @@
   "rm": "il telefonin"
  },
  "Das hat er gemacht. Damit es keiner allein öffnet.": {
-  "en": "He did this. So that no one would open it alone.",
-  "fr": "C'est lui qui l'a fait. Pour que personne ne l'ouvre seul.",
-  "it": "L'ha fatto lui. Perché nessuno la aprisse da solo.",
-  "rm": "Quai ha el fatg. Per che nagin na l'avra sulet.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Das Hermelin in der Mauer": {
   "en": "The stoat in the wall",
@@ -10571,11 +10504,10 @@
   "rm": "Quai è il pli bel vid viandar."
  },
  "Das ist der Schatz. Nicht die Kristalle. Dass sie es beide gehalten haben.": {
-  "en": "That's the treasure. Not the crystals. That they both kept it.",
-  "fr": "C'est ça, le trésor. Pas les cristaux. Qu'ils l'aient tenue tous les deux.",
-  "it": "Questo è il tesoro. Non i cristalli. Che l'abbiano mantenuta entrambi.",
-  "rm": "Quai è il stgazi. Betg ils cristals. Ch'els l'han tegnida omadus.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Das ist keine Sicherung des Simulators (manifest.json fehlt) – nichts geändert.": {
   "en": "This is not a backup of the simulator (manifest.json missing) – nothing changed.",
@@ -10591,11 +10523,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Das ist Tonis Schrift. Er war hier. Viele Jahre später.": {
-  "en": "That's Toni's handwriting. He was here. Many years later.",
-  "fr": "C'est l'écriture de Toni. Il est venu ici. Bien des années plus tard.",
-  "it": "È la calligrafia di Toni. È stato qui. Molti anni dopo.",
-  "rm": "Quai è la scrittira da Toni. El è stà qua. Blers onns pli tard.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Das Jahreszeiten-Tor leuchtet! Geh hindurch.": {
   "en": "The season gate is glowing! Walk through it.",
@@ -10647,25 +10578,17 @@
   "rm": "L'ultima glisch strischa plat sur la paraid.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
- "das letzte Steinmannli vor der Wand": {
+ "Das letzte Stück der Karte lege ich hierher. Wer es findet, findet auch den Weg.": {
   "en": "",
   "fr": "",
   "it": "",
   "rm": ""
  },
- "Das letzte Stück der Karte lege ich hierher. Wer es findet, findet auch den Weg.": {
-  "en": "I'll put the last piece of the map here. Whoever finds it will find the way too.",
-  "fr": "Je dépose ici le dernier morceau de la carte. Qui le trouve trouvera aussi le chemin.",
-  "it": "Metto qui l'ultimo pezzo della mappa. Chi lo trova, troverà anche la via.",
-  "rm": "L'ultim toc da la charta met jau qua. Tgi ch'al chatta, chatta er la via.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
- },
  "Das letzte Stück der Karte. Die Linie endet an der Gipfelbox.": {
-  "en": "The last piece of the map. The line ends at the summit box.",
-  "fr": "Le dernier morceau de la carte. La ligne s'arrête à la boîte du sommet.",
-  "it": "L'ultimo pezzo della mappa. La linea finisce alla cassetta di vetta.",
-  "rm": "L'ultim toc da la charta. La lingia finescha tar la stgatla dal piz.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Das letzte Stück: ein kleiner See hinter dem Grat, ein schmaler Pfad, und eine Sonne, die genau in einer Lücke im Fels steht. Daneben ein Kreuz - aber kein Gipfelkreuz. Ein Zeichen: hier.": {
   "en": "The last piece: a small lake behind the ridge, a narrow path, and a sun standing exactly in a gap in the rock. Next to it a cross - but not a summit cross. A sign: here.",
@@ -10716,10 +10639,10 @@
   "rm": "L'assa nova è al lieu, ils guttas tegnan. Sur la punt da lain vegn ins ussa sitg tras il Riedmoos."
  },
  "Das neue Zeichen": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "The new sign",
+  "fr": "Le nouveau signe",
+  "it": "Il nuovo segno",
+  "rm": "Il nov segn"
  },
  "Das nächste Kartenstück liegt von hier aus im %s.": {
   "en": "From here the next map piece lies to the %s.",
@@ -10935,18 +10858,16 @@
   "rm": "purtar il velo a l’sortida senza vegnir remartgà"
  },
  "Das Versprechen": {
-  "en": "The Promise",
-  "fr": "La promesse",
-  "it": "La promessa",
-  "rm": "L'empermischun",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Das Versprechen.": {
-  "en": "The promise.",
-  "fr": "La promesse.",
-  "it": "La promessa.",
-  "rm": "L'empermischun.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Das versteckte Tal": {
   "en": "The hidden valley",
@@ -11864,12 +11785,6 @@
   "rm": "L'emprim sguard",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
- "der erste Blick (Kanzel, Tagebuchseite 2 unter dem Steinmannli)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Der Erste Fall": {
   "en": "The First Fall",
   "fr": "La Première Chute",
@@ -11883,12 +11798,6 @@
   "it": "La Prima Cascata. Nessuna via di lato – solo la cengia sulla costola di roccia.",
   "rm": "L'Emprima Cascada. Nagina via sper quai – mo la cengia a la costa da grip.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
- },
- "der falsche Abzweig: nach 20 m eine Kante": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Der Fondue-Fuchs": {
   "en": "The fondue fox",
@@ -11950,12 +11859,6 @@
   "fr": "Le Geekworm X1206 (comme l'UPS HAT (E)) et le convertisseur 5 V n'ont pas d'USB PD. Sans cette ligne, le Pi 5 limite l'USB à 600 mA et signale une «alimentation faible». Ajouter la ligne PSU_MAX_CURRENT=5000 dans l'éditeur, enregistrer, redémarrer (active aussi usb_max_current_enable).",
   "it": "Il Geekworm X1206 (come l'UPS HAT (E)) e il convertitore 5 V non offrono USB PD. Senza questa riga il Pi 5 limita l'USB a 600 mA e segnala «alimentatore debole». Aggiungere la riga PSU_MAX_CURRENT=5000 nell'editor, salvare, riavviare (attiva anche usb_max_current_enable).",
   "rm": "Il Geekworm X1206 (sco l'UPS HAT (E)) ed il convertider 5 V n'han nagin USB PD. Senza questa lingia limitescha il Pi 5 l'USB sin 600 mA ed annunzia «alimentaziun flaivla». Agiuntar la lingia PSU_MAX_CURRENT=5000 en l'editur, memorisar, reaviar (activescha er usb_max_current_enable)."
- },
- "der geheime Rastplatz unter dem überhängenden Block (Feuerring, Bank, Kerben)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Der geheime See": {
   "en": "The secret lake",
@@ -12178,12 +12081,6 @@
   "it": "La lince se la prende comoda, vero?",
   "rm": "Il luf tscherver sa prenda temp, u?"
  },
- "der Luchs schläft auf einem Absatz hoch in der rechten Wand (s 104, q 8, 14 m über dem Boden)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Der Luchs! Das ist die beste Aufnahme des Sommers. Danke!": {
   "en": "The lynx! That's the best recording of the summer. Thanks!",
   "fr": "Le lynx ! C'est la meilleure image de l'été. Merci !",
@@ -12343,10 +12240,10 @@
   "rm": "La staila polara"
  },
  "Der Rastplatz": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "The resting place",
+  "fr": "L'aire de repos",
+  "it": "Il luogo di sosta",
+  "rm": "Il plaz da posa"
  },
  "Der Rechner ist langsam (%d Bilder/s) – «Grafik-Modus: Automatisch» hat Lite eingeschaltet (System → Grafik).": {
   "en": "The computer is slow (%d fps) – «Graphics mode: Automatic» switched on Lite (System → Graphics).",
@@ -12428,11 +12325,10 @@
   "rm": "Il cumutatur «Messadis dal test da gieu» da MoveEye (Parameters → Sviluppader): suenter mintga runda in curt push sur il parameter push da MoveEye."
  },
  "Der Schatz": {
-  "en": "The treasure",
-  "fr": "Le trésor",
-  "it": "Il tesoro",
-  "rm": "Il stgazi",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Der Schieber hält noch %d s": {
   "en": "The gate still holds for %d s",
@@ -12564,10 +12460,10 @@
   "rm": "Il sac da durmir da stad era memia satigl per l'enviern."
  },
  "Der Spalt": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "The cleft",
+  "fr": "La fente",
+  "it": "La fessura",
+  "rm": "La sfessa"
  },
  "Der Spiel-Assistent führt durch ein Spiel: «Team gegen MoveEye», «Entkomme der Kamera» … – mit Handys als Controller (QR-Code).": {
   "en": "The game wizard guides through a game: «Team against MoveEye», «Escape the camera» … – with phones as controllers (QR code).",
@@ -12658,11 +12554,10 @@
   "rm": "Il Tschingelspitz porta ina crusch."
  },
  "Der Tschingelspitz. Zweitausendzweihundertzweiundfünfzig Meter. Noch ist es dunkel.": {
-  "en": "The Tschingelspitz. Two thousand two hundred and fifty-two metres. It is still dark.",
-  "fr": "Le Tschingelspitz. Deux mille deux cent cinquante-deux mètres. Il fait encore nuit.",
-  "it": "Il Tschingelspitz. Duemiladuecentocinquantadue metri. È ancora buio.",
-  "rm": "Il Tschingelspitz. Duamilliduatschientschuncantadus meters. Igl è anc stgir.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Der Tuffwasserfall": {
   "en": "The tufa waterfall",
@@ -12917,10 +12812,10 @@
   "rm": "La veglia tschaffa d'aua"
  },
  "Die alten Arven": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "The old arolla pines",
+  "fr": "Les vieux arolles",
+  "it": "I vecchi cembri",
+  "rm": "Ils vegls schembers"
  },
  "Die Anfrage liess sich nicht starten.": {
   "en": "The request could not be started.",
@@ -13021,11 +12916,10 @@
   "rm": "La Bless! Ti es in stgazi. L'alp ta è debitada insatge."
  },
  "Die Böe hat dich erwischt! Zieh dich hoch (Springen tippen)!": {
-  "en": "The gust caught you! Pull yourself up (tap jump)!",
-  "fr": "La rafale t'a eu ! Hisse-toi (appuie sur sauter) !",
-  "it": "La raffica ti ha preso! Tirati su (tocca salta)!",
-  "rm": "Il buf t'ha tschiffà! Tira tai ensi (tutga sigliar)!",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Böe schiebt das Floss!": {
   "en": "The gust pushes the raft!",
@@ -13035,11 +12929,10 @@
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
  "Die Böe!": {
-  "en": "The gust!",
-  "fr": "La rafale !",
-  "it": "La raffica!",
-  "rm": "Il buf!",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die bösen Tiere (die am Ende leer ausgingen)": {
   "en": "The bad animals (who got nothing in the end)",
@@ -13257,11 +13150,10 @@
   "rm": "La figura è enavos, {d} m davent. En il maletg da la camera mo tschajera."
  },
  "Die Gewitterzelle zieht nach Osten ab. Noch zwanzig Minuten. Dann: Sterne.": {
-  "en": "The storm cell is moving off to the east. Twenty more minutes. Then: stars.",
-  "fr": "La cellule orageuse s'éloigne vers l'est. Encore vingt minutes. Ensuite : des étoiles.",
-  "it": "La cella temporalesca si sposta verso est. Ancora venti minuti. Poi: stelle.",
-  "rm": "La cella da l'urizi va vers ost. Anc ventg minutas. Lura: stailas.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Gipfel leuchten rosa, bevor die Sonne ins Tal kommt.": {
   "en": "The peaks glow pink before the sun reaches the valley.",
@@ -13270,18 +13162,16 @@
   "rm": "Ils pizs glischan rosa, avant ch’il sulegl arriva en la val."
  },
  "Die Gipfelbox": {
-  "en": "The summit box",
-  "fr": "La boîte du sommet",
-  "it": "La cassetta di vetta",
-  "rm": "La stgatla dal piz",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Gipfelbox. Mach du sie auf.": {
-  "en": "The summit box. You open it.",
-  "fr": "La boîte du sommet. Ouvre-la, toi.",
-  "it": "La cassetta di vetta. Aprila tu.",
-  "rm": "La stgatla dal piz. Avra ti ella.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Glocke, ganz nah": {
   "en": "The bell, very close",
@@ -13375,12 +13265,6 @@
   "fr": "Les tuiles en haut : scène, heure du jour, météo, visite, objets, vrai lieu et installer – un clic, ou un petit menu directement sur la tuile.",
   "it": "I riquadri in alto: scena, ora del giorno, meteo, visita, oggetti, luogo reale e installare – un clic, o un piccolo menu direttamente sul riquadro.",
   "rm": "Las plattas sisum: scena, temp dal di, aura, visita, objects, lieu vair e montar – in clic, u in pitschen menu directamain tar la platta."
- },
- "die Kalkwand (20 × 30 m) mit dem neuen Zeichen; Blick von hier nach Norden": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "die Kamera": {
   "en": "the camera",
@@ -13519,18 +13403,16 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Die Kluft habe ich verschlossen. Ich öffne sie nur mit dir. Das habe ich versprochen, und ich halte es.": {
-  "en": "I have sealed the cleft. I will only open it with you. I promised that, and I'll keep it.",
-  "fr": "J'ai fermé la faille. Je ne l'ouvrirai qu'avec toi. Je l'ai promis, et je tiendrai parole.",
-  "it": "Ho chiuso la fenditura. La aprirò solo con te. L'ho promesso, e lo manterrò.",
-  "rm": "La sfessa hai jau serrà. Jau l'avr mo cun tai. Quai hai jau empermess, e jau tegn quai.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Kluft habe ich verschlossen. Ich öffne sie nur mit dir. Das habe ich versprochen.": {
-  "en": "I have sealed the cleft. I will only open it with you. I promised that.",
-  "fr": "J'ai fermé la faille. Je ne l'ouvrirai qu'avec toi. Je l'ai promis.",
-  "it": "Ho chiuso la fenditura. La aprirò solo con te. L'ho promesso.",
-  "rm": "La sfessa hai jau serrà. Jau l'avr mo cun tai. Quai hai jau empermess.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Kopie konnte nicht ganz geschrieben werden (%d Dateien fehlen).": {
   "en": "The copy could not be written completely (%d files missing).",
@@ -13551,18 +13433,16 @@
   "rm": "La fora da cristals"
  },
  "Die Kristallkluft": {
-  "en": "The crystal cleft",
-  "fr": "La faille aux cristaux",
-  "it": "La fenditura dei cristalli",
-  "rm": "La sfessa da cristals",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Kristallkluft zusammen mit Lia geöffnet – wie es versprochen war.": {
-  "en": "Opened the crystal cleft together with Lia – as it was promised.",
-  "fr": "Ouvert la faille aux cristaux avec Lia – comme promis.",
-  "it": "Aperta la fenditura dei cristalli insieme a Lia – come promesso.",
-  "rm": "Avert la sfessa da cristals ensemen cun Lia – sco empermess.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Krähen": {
   "en": "The crows",
@@ -13663,12 +13543,6 @@
   "it": "gli ultimi eventi ed errori – filtro, copia",
   "rm": "ils ultims eveniments ed errurs – filter, copiar"
  },
- "die Lichtung (Rothirsch-Kuh mit Kalb, Fuchs)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Die Lichtung unter dem Moosblock. Ein guter Platz zum Schauen.": {
   "en": "The clearing below the mossy block. A good place for watching.",
   "fr": "La clairière sous le bloc moussu. Un bon endroit pour observer.",
@@ -13691,11 +13565,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Die Linie endet nicht am Gipfel … sie führt zur Gipfelbox.": {
-  "en": "The line doesn't end at the summit … it leads to the summit box.",
-  "fr": "La ligne ne s'arrête pas au sommet … elle mène à la boîte du sommet.",
-  "it": "La linea non finisce in vetta … porta alla cassetta di vetta.",
-  "rm": "La lingia na finescha betg sin il piz … ella maina a la stgatla dal piz.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Linie führt hinunter in die Schlucht. Zum Bach. Und weiter.": {
   "en": "The line leads down into the gorge. To the stream. And on.",
@@ -13760,11 +13633,10 @@
   "rm": "ha scuvert ils pli blers animals"
  },
  "Die Messerschneide. Einer nach dem anderen.": {
-  "en": "The knife edge. One at a time.",
-  "fr": "L'arête en lame de couteau. L'un après l'autre.",
-  "it": "La cresta affilata. Uno alla volta.",
-  "rm": "La creta gizza. In suenter l'auter.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die microSD-Karte steckt nicht im Pi, sondern im Einbau-Kartenhalter der Verlängerung (15 cm) hinter dem SD-Schlitz der Stirnwand: Karte wechseln ohne das Gehäuse zu öffnen. Stopfen 16 abziehen, Karte herausnehmen bzw. einschieben, Stopfen wieder eindrücken. Vorher MoveEye herunterfahren.": {
   "en": "The microSD card is not in the Pi but in the panel card holder of the extension (15 cm) behind the SD slot in the front wall: change the card without opening the case. Pull out plug 16, take out or push in the card, press the plug back in. Shut down MoveEye first.",
@@ -14159,11 +14031,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Die Steine fallen. Und das erste Licht des Tages fällt in die Kluft.": {
-  "en": "The stones fall. And the first light of the day falls into the cleft.",
-  "fr": "Les pierres tombent. Et la première lumière du jour entre dans la faille.",
-  "it": "Le pietre cadono. E la prima luce del giorno entra nella fenditura.",
-  "rm": "Ils craps crodan. E l'emprima glisch dal di croda en la sfessa.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Die Sterne über dem Tal - man könnte stundenlang schauen.": {
   "en": "The stars over the valley - you could watch for hours.",
@@ -14643,11 +14514,10 @@
   "rm": "Questa aventura vegn cun ina proxima versiun."
  },
  "Diesmal lässt niemand jemanden zurück.": {
-  "en": "This time nobody leaves anybody behind.",
-  "fr": "Cette fois, personne n'abandonne personne.",
-  "it": "Questa volta nessuno lascia indietro nessuno.",
-  "rm": "Questa giada na lascha nagin enavos insatgi.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ding": {
   "en": "Thing",
@@ -15250,18 +15120,16 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Drei Uhr in der Nacht. Der Südgrat zum Tschingelspitz.": {
-  "en": "Three o'clock at night. The south ridge to the Tschingelspitz.",
-  "fr": "Trois heures du matin. L'arête sud vers le Tschingelspitz.",
-  "it": "Le tre di notte. La cresta sud verso il Tschingelspitz.",
-  "rm": "Las trais la notg. La creta dal sid vers il Tschingelspitz.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Drei …": {
-  "en": "Three …",
-  "fr": "Trois …",
-  "it": "Tre …",
-  "rm": "Trais …",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Dreifuss": {
   "en": "Tripod",
@@ -15283,11 +15151,10 @@
   "rm": "Deriva (il modul vegn chaud cun il Pi, sbagl da l’apparat, variaziun plaun)"
  },
  "Drinnen bellt Maggie. Es hallt.": {
-  "en": "Inside, Maggie barks. It echoes.",
-  "fr": "À l'intérieur, Maggie aboie. Ça résonne.",
-  "it": "Dentro Maggie abbaia. Rimbomba.",
-  "rm": "Endadens latra Maggie. Igl resuna.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Drinnen ist es kalt und still. Neben der Tür ein leerer Haken – hier hing die Glocke der Hospizwartin.": {
   "en": "Inside it is cold and still. Next to the door an empty hook – this is where the hospice keeper's bell hung.",
@@ -15309,11 +15176,10 @@
   "rm": "Terza notg – L'Ospizi"
  },
  "Drittes Kartenstück": {
-  "en": "Third map piece",
-  "fr": "Troisième morceau de carte",
-  "it": "Terzo pezzo di mappa",
-  "rm": "Terz toc da la charta",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Drohne": {
   "en": "Drone",
@@ -15718,11 +15584,10 @@
   "rm": "Ti es stà en il bivac? Grazia - ussa è la reserva puspè plaina."
  },
  "Du … hast mich gehalten.": {
-  "en": "You … held on to me.",
-  "fr": "Tu … m'as retenu.",
-  "it": "Tu … mi hai tenuto.",
-  "rm": "Ti … m'has tegnì.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Du! Dank dir ist mein Fuss wieder gut. Danke nochmals!": {
   "en": "You! Thanks to you my foot is fine again. Thanks again!",
@@ -15737,11 +15602,10 @@
   "rm": "Dubhe (Char grond)"
  },
  "Duck dich zum Steinmann – dort ist Schutz vor dem Sturm": {
-  "en": "Crouch your way to the cairn – there's shelter from the storm",
-  "fr": "Accroupi, rejoins le cairn – il protège de la tempête",
-  "it": "Accucciati e raggiungi l'ometto di pietra – lì sei al riparo dalla tempesta",
-  "rm": "Va bassa vers il crap da tschaiver – là è protecziun da la tempesta",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ducken": {
   "en": "Crouch",
@@ -15751,11 +15615,10 @@
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
  "Ducken (C) oder festhalten (Aktion)": {
-  "en": "Crouch (C) or hold on (action)",
-  "fr": "Accroupis-toi (C) ou accroche-toi (action)",
-  "it": "Accucciati (C) o tieniti (azione)",
-  "rm": "Ta bassa (C) u ta tegna (acziun)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ducken und still sein …": {
   "en": "Duck and keep still …",
@@ -15772,11 +15635,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Ducken: C oder ✚ ↓. Festhalten: Aktion. Fliegen: nicht empfohlen.": {
-  "en": "Crouch: C or ✚ ↓. Hold on: action. Flying: not recommended.",
-  "fr": "S'accroupir : C ou ✚ ↓. S'accrocher : action. Voler : déconseillé.",
-  "it": "Accucciarsi: C o ✚ ↓. Tenersi: azione. Volare: sconsigliato.",
-  "rm": "Sa bassar: C u ✚ ↓. Sa tegnair: acziun. Sgular: betg recumandà.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Duell: MoveEye %d : %d %s": {
   "en": "Duel: MoveEye %d : %d %s",
@@ -16002,18 +15864,11 @@
   "it": "Punto dell'eco nella gola",
   "rm": "Lieu da l'eco en la stretga"
  },
- "Echo-Stelle (s 72)": {
+ "Echo: acht Meter mal fünf. Ein Hohlraum. Und Maggie bringt … einen Kristall.": {
   "en": "",
   "fr": "",
   "it": "",
   "rm": ""
- },
- "Echo: acht Meter mal fünf. Ein Hohlraum. Und Maggie bringt … einen Kristall.": {
-  "en": "Echo: eight metres by five. A hollow. And Maggie brings … a crystal.",
-  "fr": "Écho : huit mètres sur cinq. Une cavité. Et Maggie rapporte … un cristal.",
-  "it": "Eco: otto metri per cinque. Una cavità. E Maggie porta … un cristallo.",
-  "rm": "Resun: otg meters giada tschintg. Ina cavitad. E Maggie porta … in cristal.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
  },
  "Echt-Abgleich zurücksetzen": {
   "en": "Reset real match",
@@ -16289,11 +16144,10 @@
   "rm": "Ina aissa sa rumpa - cun ina chomma en il vit ta tegnas ti vi da la stanga. Nagin è blessà, ti es puspè al cumenzament dal punt. Sur la fora na vai betg: pia la deviaziun ensi l'aual."
  },
  "Ein Brief des {bezug}s an Toni, {jahr} in die Gipfelbox gelegt. Darunter: Tonis Antwort.": {
-  "en": "A letter from {bezug} to Toni, left in the summit box in {jahr}. Under it: Toni's answer.",
-  "fr": "Une lettre de {bezug} à Toni, déposée dans la boîte du sommet en {jahr}. Dessous : la réponse de Toni.",
-  "it": "Una lettera di {bezug} a Toni, lasciata nella cassetta di vetta nel {jahr}. Sotto: la risposta di Toni.",
-  "rm": "Ina brev dal {bezug} a Toni, messa {jahr} en la stgatla dal piz. Sutvart: la resposta da Toni.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ein Brief vom Grossvater, mit Wachs verschlossen. Darin nur ein Satz: «Die Karte gehört jetzt dir - lies sie mit der Sonne.» Dazu ein Stück einer alten, vergilbten Karte des Bergtals - das erste von fünf. Es zeigt eine Glocke über einem Brunnen.": {
   "en": "A letter from grandfather, sealed with wax. Inside only one sentence: «The map is yours now - read it with the sun.» With it, a piece of an old, yellowed map of the valley - the first of five. It shows a bell above a fountain.",
@@ -16445,11 +16299,10 @@
   "rm": "Ina vulp era datiers - la provianda è anc qua."
  },
  "Ein Gang. Ganz hinten … ist Licht.": {
-  "en": "A passage. Right at the back … there's light.",
-  "fr": "Un passage. Tout au fond … il y a de la lumière.",
-  "it": "Un cunicolo. In fondo … c'è luce.",
-  "rm": "In passadi. Dal tut davos … è glisch.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ein ganzer Käselaib": {
   "en": "A whole cheese wheel",
@@ -17167,11 +17020,10 @@
   "rm": "Ina registraziun memia"
  },
  "Eine Blechdose zwischen den Kristallen": {
-  "en": "A tin box among the crystals",
-  "fr": "Une boîte en fer parmi les cristaux",
-  "it": "Una scatola di latta tra i cristalli",
-  "rm": "Ina stgatla da latta tranter ils cristals",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Eine Blechdose! Gut gemacht, Maggie.": {
   "en": "A tin box! Well done, Maggie.",
@@ -17230,18 +17082,16 @@
   "rm": "Ina chanzla da crap aut sur la val."
  },
  "Eine Felsrippe – und ein Spalt, zugemauert. Mit Steinen, ganz genau gesetzt.": {
-  "en": "A rock rib – and a crack, walled up. With stones, set very carefully.",
-  "fr": "Une côte rocheuse – et une fente murée. Avec des pierres posées avec soin.",
-  "it": "Una costola di roccia – e una fessura murata. Con pietre messe con cura.",
-  "rm": "Ina costa da grip – ed ina sfessa, serrada cun mir. Cun craps, mess fitg exactamain.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Eine Felsstufe. Da muss ich hoch.": {
-  "en": "A rock step. I have to get up there.",
-  "fr": "Un ressaut rocheux. Je dois monter là.",
-  "it": "Un gradino di roccia. Devo salire lì.",
-  "rm": "In stgalim da grip. Là stoss jau ensi.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "eine Fuchsspur": {
   "en": "a fox track",
@@ -17256,11 +17106,10 @@
   "rm": "Ina chaura cun usöl - fitg bain! Grazia."
  },
  "Eine Geschichte für MoveEye Sim": {
-  "en": "A story for MoveEye Sim",
-  "fr": "Une histoire pour MoveEye Sim",
-  "it": "Una storia per MoveEye Sim",
-  "rm": "Ina istorgia per MoveEye Sim",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Eine Geschichte im Bergtal des MoveEye-Simulators": {
   "en": "A story in the mountain valley of the MoveEye simulator",
@@ -17425,11 +17274,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Eine Scharte. Nur ein paar Felszähne ragen heraus.": {
-  "en": "A notch. Only a few rock teeth stick out.",
-  "fr": "Une brèche. Seules quelques dents de roche dépassent.",
-  "it": "Un intaglio. Spuntano solo alcuni denti di roccia.",
-  "rm": "Ina fuorcla. Mo in pèr dents da grip guardan ora.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Eine Schlange! Bleib stehen und stampf mit dem Wanderstock (B).": {
   "en": "A snake! Stand still and stamp with the walking stick (B).",
@@ -17773,11 +17621,10 @@
   "rm": "Rullar en ed avrir"
  },
  "Eins …": {
-  "en": "One …",
-  "fr": "Un …",
-  "it": "Uno …",
-  "rm": "In …",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Einsames Bergtal 2 × 2 km: Alp, Bergsee, Pass, Gletscher – Schlafplatz frei wählbar, 7 Orte": {
   "en": "Lonely mountain valley 2 × 2 km: alp, mountain lake, pass, glacier – choose your sleeping spot, 7 places",
@@ -17934,11 +17781,10 @@
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
  "Ende von Kapitel 5 – Fortsetzung folgt.": {
-  "en": "End of chapter 5 – to be continued.",
-  "fr": "Fin du chapitre 5 – à suivre.",
-  "it": "Fine del capitolo 5 – continua.",
-  "rm": "Fin dal chapitel 5 – cuntinuaziun suonda.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ende von Kapitel 6 – Fortsetzung folgt.": {
   "en": "",
@@ -18196,11 +18042,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Er hat es nie jemandem erzählt. Nicht einmal mir.": {
-  "en": "He never told anyone. Not even me.",
-  "fr": "Il ne l'a jamais raconté à personne. Pas même à moi.",
-  "it": "Non l'ha mai raccontato a nessuno. Nemmeno a me.",
-  "rm": "El n'ha mai raquintà quai a nagin. Gnanc a mai.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Er hat es uns vorgemacht. Ich mache es nicht nach. Ich bin nicht wasserdicht. Ich bin im Rucksack.": {
   "en": "He showed us how. I won't copy him. I'm not waterproof. I'm in the backpack.",
@@ -18559,12 +18404,6 @@
   "fr": "Créé %s · simulateur %s%s · %d parties · observé depuis %s\n\n",
   "it": "Creato %s · simulatore %s%s · %d partite · osservato da %s\n\n",
   "rm": "Creà %s · simulatur %s%s · %d rundas · observà dapi %s\n\n"
- },
- "Erster Fall, 12 m (s 49.5); Rippe links hinauf (s 20–50)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Erster Push": {
   "en": "First push",
@@ -19483,12 +19322,6 @@
   "it": "Roccia",
   "rm": "Crap"
  },
- "Felsabsatz draussen (Nebel, Stille)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Felsblock": {
   "en": "Boulder",
   "fr": "Bloc de rocher",
@@ -19524,12 +19357,6 @@
   "fr": "Niche dans la roche avec un signe (chapitre 5)",
   "it": "Nicchia nella roccia con un segno (capitolo 5)",
   "rm": "Nischa en il grip cun in segn (chapitel 5)"
- },
- "Felsplatte, auf die der Bartgeier den Knochen fallen lässt": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Felsstufe": {
   "en": "Rock step",
@@ -19797,10 +19624,10 @@
   "rm": "Fieu: %s"
  },
  "Feuerring (alt)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Fire ring (old)",
+  "fr": "Foyer en pierres (ancien)",
+  "it": "Cerchio del fuoco (vecchio)",
+  "rm": "Rintg da fieu (vegl)"
  },
  "Feuerstelle": {
   "en": "Fire pit",
@@ -20160,12 +19987,6 @@
   "rm": "Fluorit",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
- "Fluorit im Blockschutt": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "FOH": {
   "en": "FOH",
   "fr": "FOH",
@@ -20336,18 +20157,6 @@
   "fr": "Forward+ / Mobile (Vulkan%s)",
   "it": "Forward+ / Mobile (Vulkan%s)",
   "rm": "Forward+ / Mobile (Vulkan%s)"
- },
- "Fossil: Ammonit im Kalkblock": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Fossil: Seelilien-Stielglieder im Bachkies": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Foto": {
   "en": "Photo",
@@ -21100,11 +20909,10 @@
   "rm": "Per la pli curaschusa."
  },
  "Für die tapferste Bergführerin vom ganzen Grat.": {
-  "en": "For the bravest mountain guide on the whole ridge.",
-  "fr": "Pour la guide la plus courageuse de toute l'arête.",
-  "it": "Per la guida più coraggiosa di tutta la cresta.",
-  "rm": "Per la guida da muntogna la pli curaschusa da tut la creta.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Für die Thermal-90: im Waveshare-Wiki «Thermal_Camera_Hat.zip» laden, im Ordner pysenxor-master installieren.": {
   "en": "For the Thermal-90: load «Thermal_Camera_Hat.zip» from the Waveshare wiki, install it in the folder pysenxor-master.",
@@ -21120,11 +20928,10 @@
   "?": "rm: Testkanal 21.11.2026 (Korrekturlesen)"
  },
  "Für G.": {
-  "en": "For G.",
-  "fr": "Pour G.",
-  "it": "Per G.",
-  "rm": "Per G.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Für Kinder und kurze Runden: immer derselbe Parcours mit 3 Toren. Durch die Tore, dann ins Ziel – je schneller, desto mehr Punkte.": {
   "en": "For children and short rounds: always the same course with 3 gates. Through the gates, then to the goal – the faster, the more points.",
@@ -21181,18 +20988,16 @@
   "rm": "per novs giugaders (avant lur emprima runda)"
  },
  "Für Toni und mich – und für die, die nach uns kommen.": {
-  "en": "For Toni and me – and for those who come after us.",
-  "fr": "Pour Toni et moi – et pour ceux qui viendront après nous.",
-  "it": "Per Toni e per me – e per chi verrà dopo di noi.",
-  "rm": "Per Toni e mai – e per quels che vegnan suenter nus.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Für Toni und mich – und für die, die nach uns kommen. Nehmt nichts mit ausser dem Blick.": {
-  "en": "For Toni and me – and for those who come after us. Take nothing but the view.",
-  "fr": "Pour Toni et moi – et pour ceux qui viendront après nous. N'emportez rien d'autre que le regard.",
-  "it": "Per Toni e per me – e per chi verrà dopo di noi. Non portate via niente, tranne lo sguardo.",
-  "rm": "Per Toni e mai – e per quels che vegnan suenter nus. Na prendai nagut cun vus auter che la vista.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Für Trainingspakete und Aufnahmen bald Platz schaffen (Karte Testen → «Alte KI-Daten löschen»).": {
   "en": "Make room soon for training packages and recordings (card Testing → «Delete old AI data»).",
@@ -21243,11 +21048,10 @@
   "rm": "Peis v5.3 en ils chantuns: l'apparat stat stabil, las fossas dal tegnider tutgan (FEET53)"
  },
  "G plus T. Und darunter: L plus {name}.": {
-  "en": "G plus T. And under it: L plus {name}.",
-  "fr": "G plus T. Et dessous : L plus {name}.",
-  "it": "G più T. E sotto: L più {name}.",
-  "rm": "G plus T. E sutvart: L plus {name}.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "G wie {bezug}. T wie … unbekannt. Ich lege eine Akte an.": {
   "en": "G as in {bezug}. T as in … unknown. Opening a file.",
@@ -21303,30 +21107,6 @@
   "fr": "IA de marche : tu donnes seulement la direction et le style. Le robot voit le terrain devant lui (grille de hauteur 1,5 × 1 m), reconnaît les obstacles, choisit une stratégie et pose chaque pied sur un sol sûr.",
   "it": "IA di camminata: indichi solo direzione e stile. Il robot vede il terreno davanti a sé (griglia di altezze 1,5 × 1 m), riconosce gli ostacoli, sceglie una strategia e appoggia ogni piede su un terreno sicuro.",
   "rm": "IA da chaminar: ti das mo la direcziun ed il stil. Il robot vesa il terren davant el (rasters d'autezza 1,5 × 1 m), renconuscha impediments, tscherna ina strategia e metta mintga pe sin terren segir."
- },
- "Gang: hier endet das Stück von Kapitel 5 (H5), weiter nach Westen": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Gang: kriechen (0.55 m hoch, t 0.30–0.38)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Gang: kriechen (0.55 m hoch, t 0.66–0.74)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Gang: Nische mit der Rauchquarz-Druse (nur im Lampenlicht)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Gangart": {
   "en": "Gait",
@@ -21783,11 +21563,10 @@
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
  },
  "Geh in die Kristallkluft": {
-  "en": "Go into the crystal cleft",
-  "fr": "Entre dans la faille aux cristaux",
-  "it": "Entra nella fenditura dei cristalli",
-  "rm": "Va en la sfessa da cristals",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Geh lieber langsam. Maggie warnt dich, wenn eine Schlange nah ist.": {
   "en": "Better walk slowly. Maggie warns you when a snake is near.",
@@ -21841,11 +21620,10 @@
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
  },
  "Geh über den Grat – bei jeder Böe ducken (C) oder festhalten (Aktion)": {
-  "en": "Cross the ridge – crouch (C) or hold on (action) at every gust",
-  "fr": "Traverse l'arête – à chaque rafale, accroupis-toi (C) ou accroche-toi (action)",
-  "it": "Attraversa la cresta – a ogni raffica accucciati (C) o tieniti (azione)",
-  "rm": "Va sur la creta – tar mintga buf ta bassa (C) u ta tegna (acziun)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Geh über den Viperweg bis zum Steinmann – wenn gestampft wird.": {
   "en": "Walk over the viper path to the cairn – while someone stamps.",
@@ -21934,11 +21712,10 @@
   "rm": "Ir sbassà"
  },
  "Geht hinunter in die Westflanke – dorthin zeigt die Karte": {
-  "en": "Go down into the west flank – that's where the map points",
-  "fr": "Descendez dans le flanc ouest – c'est là que montre la carte",
-  "it": "Scendete sul versante ovest – è lì che indica la mappa",
-  "rm": "I giu en la spunda vest – là mussa la charta",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "geht normal vorbei, nimmt den Rucksack, geht ruhig weiter": {
   "en": "walks past normally, takes the backpack, walks calmly on",
@@ -22325,12 +22102,6 @@
   "fr": "Des cailloux bloquent une petite niche. Quelque chose dépasse.",
   "it": "Dei sassi bloccano una piccola nicchia. Qualcosa spunta fuori.",
   "rm": "Grava bloccà ina pitschna nischa. Insatge guarda ora."
- },
- "Geröllhalde gegenüber: der Wolf zieht vorbei (200 m)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Gesamt (Schätzung)": {
   "en": "Total (estimate)",
@@ -22761,11 +22532,10 @@
   "rm": "Plaz da durmir sin il piz: bella vista, ma bler vent –"
  },
  "Gipfelbox · {jahr}": {
-  "en": "Summit box · {jahr}",
-  "fr": "Boîte du sommet · {jahr}",
-  "it": "Cassetta di vetta · {jahr}",
-  "rm": "Stgatla dal piz · {jahr}",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Gipfelbuch beim Kreuz (Tschingelspitz)": {
   "en": "Summit book at the cross (Tschingelspitz)",
@@ -22774,11 +22544,10 @@
   "rm": "Cudesch da piz tar la crusch (Tschingelspitz)"
  },
  "Gipfelbuch Tschingelspitz": {
-  "en": "Summit book Tschingelspitz",
-  "fr": "Livre du sommet Tschingelspitz",
-  "it": "Libro di vetta Tschingelspitz",
-  "rm": "Cudesch dal piz Tschingelspitz",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Gipfelbuch-Kasten": {
   "en": "Summit book box",
@@ -23312,18 +23081,16 @@
   "rm": "Erva e flurs sin il prà"
  },
  "Grat beim Sonnenaufgang": {
-  "en": "Ridge at sunrise",
-  "fr": "Arête au lever du soleil",
-  "it": "Cresta all'alba",
-  "rm": "Creta tar la levada dal sulegl",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Grat im Wind": {
-  "en": "Ridge in the wind",
-  "fr": "Arête dans le vent",
-  "it": "Cresta nel vento",
-  "rm": "Creta en il vent",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Gratspitz": {
   "en": "Gratspitz",
@@ -24010,12 +23777,6 @@
   "it": "Camosci",
   "rm": "Chamutschs"
  },
- "Gämsen, Murmeltier, Steinadler, Bartgeier": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Gäste besuchen das Zelt (ohne Lampe – für «Gäste erwartet» von MoveEye)": {
   "en": "Guests visit the tent (without a torch – for MoveEye’s «Guests expected»)",
   "fr": "Des invités viennent à la tente (sans lampe – pour « Invités attendus » de MoveEye)",
@@ -24174,11 +23935,10 @@
   "rm": "Tegna la corda - %s rampigna"
  },
  "Halt dich fest! (Springen/Greifen immer wieder tippen)": {
-  "en": "Hold on! (tap jump/grab again and again)",
-  "fr": "Accroche-toi ! (appuie encore et encore sur sauter/saisir)",
-  "it": "Tieniti forte! (tocca salta/afferra più volte)",
-  "rm": "Ta tegna! (tutga adina puspè sigliar/tschiffar)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Halt dich fest! – Lia hält das Seil.": {
   "en": "Hold on! – Lia is holding the rope.",
@@ -24742,11 +24502,10 @@
   "rm": "Qua has ti gia cuschinà."
  },
  "Hier hat er gewartet, oder? Nach dem Sturm. Auf Toni.": {
-  "en": "This is where he waited, isn't it? After the storm. For Toni.",
-  "fr": "C'est ici qu'il a attendu, non ? Après la tempête. Toni.",
-  "it": "È qui che ha aspettato, vero? Dopo la tempesta. Toni.",
-  "rm": "Qua ha el spetgà, u? Suenter la tempesta. Sin Toni.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Hier hängt irgendwo eine Kuhglocke. Such sie, bevor die Krähen kommen.": {
   "en": "There’s a cowbell hanging somewhere here. Find it before the crows come.",
@@ -24896,11 +24655,10 @@
   "rm": "Qua tramet il simulatur ses maletgs a MoveEye. Il simbol daventa verd, uschespert che MoveEye è collià; en in’autra rait gida il tunnel."
  },
  "Hier sind sie hinauf, dein {bezug} und Toni. Im Sturm.": {
-  "en": "This is where they went up, your {bezug} and Toni. In the storm.",
-  "fr": "C'est par ici qu'ils sont montés, ton {bezug} et Toni. Dans la tempête.",
-  "it": "È da qui che sono saliti, tuo {bezug} e Toni. Nella tempesta.",
-  "rm": "Qua èn els ids ensi, tes {bezug} e Toni. En la tempesta.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Hier spielst du die Abenteuer der Reihe nach. Entdecke alles, sammle Abzeichen – so steigt deine Stufe.": {
   "en": "Here you play the adventures one after another. Discover everything, collect badges – that is how your level rises.",
@@ -25162,11 +24920,10 @@
   "rm": "davos il rover"
  },
  "Hinter dem Steinmann. Der Sturm tobt über den Grat.": {
-  "en": "Behind the cairn. The storm rages over the ridge.",
-  "fr": "Derrière le cairn. La tempête fait rage sur l'arête.",
-  "it": "Dietro l'ometto di pietra. La tempesta infuria sulla cresta.",
-  "rm": "Davos il crap da tschaiver. La tempesta furiescha sur la creta.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Hinter dem Vorhang": {
   "en": "Behind the curtain",
@@ -25481,18 +25238,6 @@
   "fr": "Magasin de la ferme · caisse de confiance",
   "it": "Spaccio · cassa di fiducia",
   "rm": "Butia dal bain · cassa da fidanza"
- },
- "hohe Felsstufe (Maggie heben)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "hohle Lärche (Vorratskammer einer Maus)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Hoi": {
   "en": "Hi",
@@ -25847,12 +25592,6 @@
   "fr": "Oh, du brouillard ! MoveEye voit-il encore quelque chose ?",
   "it": "Oh, nebbia! MoveEye vede ancora qualcosa?",
   "rm": "Hoppla, tschajera! Vesa MoveEye anc insatge?"
- },
- "Hufspuren im Staub am Ausgang": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Huhn": {
   "en": "Chicken",
@@ -26272,11 +26011,10 @@
   "rm": "Jau sun vegnì mo pervia dal cudesch dal piz. – Beat"
  },
  "Ich bleibe hier. Mit dem Schatz. Und diesmal warte ich wirklich.": {
-  "en": "I'll stay here. With the treasure. And this time I'll really wait.",
-  "fr": "Je reste ici. Avec le trésor. Et cette fois, j'attends vraiment.",
-  "it": "Io resto qui. Con il tesoro. E questa volta aspetto davvero.",
-  "rm": "Jau rest qua. Cun il stgazi. E questa giada spetg jau propi.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ich bringe dir den Käse von Vreni.": {
   "en": "I'm bringing you the cheese from Vreni.",
@@ -26304,18 +26042,16 @@
   "rm": "Jau crai che gea - mo fitg curt!"
  },
  "Ich hab dich! Ich lass nicht los!": {
-  "en": "I've got you! I won't let go!",
-  "fr": "Je te tiens ! Je ne lâche pas !",
-  "it": "Ti tengo! Non mollo!",
-  "rm": "Jau ta tegn! Jau na laschel betg ir!",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "ich habe deinen Brief gefunden, viele Jahre zu spät. Ich war zu stolz, und dann zu alt für den Grat.": {
-  "en": "I found your letter, many years too late. I was too proud, and then too old for the ridge.",
-  "fr": "j'ai trouvé ta lettre, bien des années trop tard. J'étais trop fier, puis trop vieux pour l'arête.",
-  "it": "ho trovato la tua lettera, molti anni troppo tardi. Ero troppo orgoglioso, e poi troppo vecchio per la cresta.",
-  "rm": "jau hai chattà tia brev, blers onns memia tard. Jau era memia loschs, e lura memia vegl per la creta.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ich habe den Luchs aufgenommen!": {
   "en": "I recorded the lynx!",
@@ -26324,11 +26060,10 @@
   "rm": "Jau hai registrà il luf tscherver!"
  },
  "ich habe dich nicht zurückgelassen. Ich bin hinunter, um Hilfe zu holen – und als wir kamen, warst du fort.": {
-  "en": "I didn't leave you behind. I went down to get help – and when we came, you were gone.",
-  "fr": "je ne t'ai pas abandonné. Je suis descendu chercher de l'aide – et quand nous sommes arrivés, tu étais parti.",
-  "it": "non ti ho abbandonato. Sono sceso a cercare aiuto – e quando siamo arrivati, te n'eri andato.",
-  "rm": "jau n'hai betg laschà enavos tai. Jau sun ì giu per prender agid – e cura che nus essan vegnids, eras ti davent.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ich habe dieses Tal nie jemandem gezeigt. Nicht, weil ich es für mich wollte – sondern weil es niemandem gehört.": {
   "en": "I never showed this valley to anyone. Not because I wanted it for myself – but because it belongs to no one.",
@@ -26377,11 +26112,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Ich sage jetzt nichts. Das ist mein Beitrag.": {
-  "en": "I'm not saying anything now. That's my contribution.",
-  "fr": "Je ne dis rien. C'est ma contribution.",
-  "it": "Adesso non dico niente. È il mio contributo.",
-  "rm": "Jau na di ussa nagut. Quai è mia contribuziun.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ich schlage eine Pause vor. Und dann die Skizze von Seite 4.": {
   "en": "I suggest a break. And then the sketch from page 4.",
@@ -26735,18 +26469,16 @@
   "rm": "La laina scrocla en la pigna, la suppa fima. La buttiglia è puspè plaina."
  },
  "Im Osten wird der Himmel blau. Noch eine halbe Stunde.": {
-  "en": "In the east, the sky turns blue. Half an hour to go.",
-  "fr": "À l'est, le ciel devient bleu. Encore une demi-heure.",
-  "it": "A est il cielo diventa blu. Ancora mezz'ora.",
-  "rm": "En l'ost daventa il tschiel blau. Anc ina mesa ura.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Im Rhythmus: Springen, landen, gleich wieder springen.": {
-  "en": "In rhythm: jump, land, jump again right away.",
-  "fr": "En rythme : saute, atterris, ressaute aussitôt.",
-  "it": "A ritmo: salta, atterra, salta subito di nuovo.",
-  "rm": "En il ritem: sigliar, atterrar, dalunga puspè sigliar.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Im Ring rollen": {
   "en": "Rolling in the ring",
@@ -28007,12 +27739,6 @@
   "rm": "Insatgi è stà qua. Insatgi cun quatter chommas e senza glisch da frunt.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
- "jetzt": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Jetzt aktualisieren": {
   "en": "Update now",
   "fr": "Mettre à jour maintenant",
@@ -28117,11 +27843,10 @@
   "rm": "Restaurar ussa"
  },
  "Jetzt!": {
-  "en": "Now!",
-  "fr": "Maintenant !",
-  "it": "Adesso!",
-  "rm": "Ussa!",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Jogger": {
   "en": "Jogger",
@@ -30450,11 +30175,10 @@
   "rm": "Vegn il stol giu? Fa tunar la talacla – smatga B."
  },
  "Kommt die Warnung, duck dich (C) oder halt dich fest (Aktion), bis die Böe vorbei ist.": {
-  "en": "When the warning comes, crouch (C) or hold on (action) until the gust is over.",
-  "fr": "Quand l'alerte arrive, accroupis-toi (C) ou accroche-toi (action) jusqu'à la fin de la rafale.",
-  "it": "Quando arriva l'avviso, accucciati (C) o tieniti (azione) finché la raffica è passata.",
-  "rm": "Cura che l'avertiment vegn, ta bassa (C) u ta tegna (acziun), fin ch'il buf è passà.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Kommt ein Wolf zu nah? Schwenk die Fackel – drück nochmals B.": {
   "en": "Is a wolf coming too close? Swing the torch – press B again.",
@@ -30771,11 +30495,10 @@
   "rm": "Cristals da rimnar"
  },
  "Kristalle. Hunderte. Klar wie Eis, und im Morgenlicht golden.": {
-  "en": "Crystals. Hundreds. Clear as ice, and golden in the morning light.",
-  "fr": "Des cristaux. Des centaines. Clairs comme la glace, et dorés dans la lumière du matin.",
-  "it": "Cristalli. Centinaia. Limpidi come il ghiaccio, e dorati nella luce del mattino.",
-  "rm": "Cristals. Tschientanas. Clers sco glatsch, ed en la glisch da la damaun d'aur.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Kristalle: Wer welche einsammelt, bekommt Extrapunkte.": {
   "en": "Crystals: whoever collects some gets extra points.",
@@ -31628,11 +31351,10 @@
   "rm": "Lascha sniffar Maggie nua che la muntanella era!"
  },
  "Lass Maggie suchen (Aktion beim Zeichen)": {
-  "en": "Let Maggie search (action at the mark)",
-  "fr": "Laisse Maggie chercher (action près du signe)",
-  "it": "Lascia cercare Maggie (azione vicino al segno)",
-  "rm": "Lascha tschertgar Maggie (acziun tar il segn)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Lassen und weitergehen": {
   "en": "Leave it and walk on",
@@ -32115,11 +31837,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Lia packt zu": {
-  "en": "Lia grabs hold",
-  "fr": "Lia attrape",
-  "it": "Lia afferra",
-  "rm": "Lia tschiffa",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Lia sagt lange nichts.": {
   "en": "Lia says nothing for a long time.",
@@ -32313,10 +32034,10 @@
   "rm": "Giaschend sco stampà (platta 256 × 256 mm)"
  },
  "Liegender Stamm mit Moos": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Fallen trunk with moss",
+  "fr": "Tronc couché avec de la mousse",
+  "it": "Tronco caduto con muschio",
+  "rm": "Bist pers cun mistgel"
  },
  "Liegestuhl": {
   "en": "Sun lounger",
@@ -32714,12 +32435,6 @@
   "it": "Lince",
   "rm": "Luf tscherver"
  },
- "Luchs (im Wärmebild)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Luftbild": {
   "en": "Aerial picture",
   "fr": "Photo aérienne",
@@ -32777,11 +32492,10 @@
   "rm": "Canal d'aria, cabels, serrar il viertgel"
  },
  "Luftzug aus der Wand. Drei Grad kälter. Dahinter ist kein Berg.": {
-  "en": "A draught from the wall. Three degrees colder. There's no mountain behind it.",
-  "fr": "Un courant d'air sort de la paroi. Trois degrés plus froid. Derrière, il n'y a pas de montagne.",
-  "it": "Uno spiffero dalla parete. Tre gradi più freddo. Dietro non c'è montagna.",
-  "rm": "Ina sfundraglia or da la paraid. Trais grads pli fraid. Davos n'è nagina muntogna.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Luftzug, 3 Grad kälter. Hinter dieser Wand ist kein Berg. Da ist … draussen.": {
   "en": "A draught, 3 degrees colder. Behind this wall there's no mountain. There's … outside.",
@@ -33069,11 +32783,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Mach ein Gipfelfoto mit MoveEye (Foto-Knopf oder P)": {
-  "en": "Take a summit photo with MoveEye (photo button or P)",
-  "fr": "Prends une photo au sommet avec MoveEye (bouton photo ou P)",
-  "it": "Scatta una foto di vetta con MoveEye (pulsante foto o P)",
-  "rm": "Fa ina foto dal piz cun MoveEye (buttun foto u P)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Mach Feuer im Ofen (Aktion)": {
   "en": "Light a fire in the stove (action)",
@@ -33212,11 +32925,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Maggie hat die bessere Nase – und die kleineren Pfoten.": {
-  "en": "Maggie has the better nose – and the smaller paws.",
-  "fr": "Maggie a le meilleur nez – et les plus petites pattes.",
-  "it": "Maggie ha il naso migliore – e le zampe più piccole.",
-  "rm": "Maggie ha il meglier nas – e las pli pitschnas toppas.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Maggie hat die Spur! Die Pfoten leuchten bis zu den Steinen im Bach.": {
   "en": "Maggie has the trail! The paw prints glow all the way to the stones in the stream.",
@@ -33430,11 +33142,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Maggie schnüffelt an der hinteren Wand. Ihr Fell bewegt sich.": {
-  "en": "Maggie sniffs at the back wall. Her fur moves.",
-  "fr": "Maggie renifle la paroi du fond. Son poil bouge.",
-  "it": "Maggie annusa la parete di fondo. Il suo pelo si muove.",
-  "rm": "Maggie sniffa vi da la paraid davos. Ses pail sa mova.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Maggie springt hinüber und holt das Brett am Seil (Aktion – oder als Maggie: springen, dann Aktion)": {
   "en": "Maggie jumps across and fetches the board by its rope (action – or as Maggie: jump, then action)",
@@ -33523,11 +33234,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Maggie, komm her. Das hier hat Toni als junger Bergführer bekommen.": {
-  "en": "Maggie, come here. Toni got this as a young mountain guide.",
-  "fr": "Maggie, viens ici. Toni l'a reçue quand il était jeune guide.",
-  "it": "Maggie, vieni qui. Toni l'ha ricevuta da giovane guida alpina.",
-  "rm": "Maggie, ven nà. Quai ha Toni survegnì sco giuven guida da muntogna.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Maggie, such die Spur!": {
   "en": "",
@@ -33935,11 +33645,10 @@
   "rm": "Construir mia chasa (chaschetta da construcziun cun la mieur)"
  },
  "Mein {bezug} hat genau das Gleiche gesagt.": {
-  "en": "My {bezug} said exactly the same.",
-  "fr": "Mon {bezug} disait exactement la même chose.",
-  "it": "Mio {bezug} diceva esattamente la stessa cosa.",
-  "rm": "Mes {bezug} ha ditg exact il medem.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Meine Ansicht": {
   "en": "My view",
@@ -34676,11 +34385,10 @@
   "rm": "Cun clav va omaduas da sez (dretgs: Contents ed Actions leger e scriver, mo quest repository)."
  },
  "Mit {name}, Lia Arnold, Maggie und Blinki": {
-  "en": "With {name}, Lia Arnold, Maggie and Blinki",
-  "fr": "Avec {name}, Lia Arnold, Maggie et Blinki",
-  "it": "Con {name}, Lia Arnold, Maggie e Blinki",
-  "rm": "Cun {name}, Lia Arnold, Maggie e Blinki",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "mit «Geräusche zählen» ohne ein Geräusch ins Ziel": {
   "en": "with «Count noises» to the goal without a single noise",
@@ -35039,10 +34747,10 @@
   "rm": "Moosmatt Strasse %d m"
  },
  "Moospolster": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Moss cushion",
+  "fr": "Coussin de mousse",
+  "it": "Cuscino di muschio",
+  "rm": "Plimatsch da mistgel"
  },
  "Morgen": {
   "en": "Morning",
@@ -36459,23 +36167,11 @@
   "it": "Segreto della marmotta",
   "rm": "Secret da la muntanella"
  },
- "Murmeltierbau (das Murmeltier, das zu spät kommt)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Murmeltiere überall, am Fels Gämsen und manchmal Steinböcke. Der Ruedi - der Wildhüter - weiss viel mehr. Er sucht immer Leute, die mit MoveEye Tiere aufnehmen.": {
   "en": "Marmots everywhere, chamois on the rocks and sometimes ibex. Ruedi - the gamekeeper - knows much more. He's always looking for people who record animals with MoveEye.",
   "fr": "Des marmottes partout, des chamois sur les rochers et parfois des bouquetins. Ruedi - le garde-faune - en sait bien plus. Il cherche toujours des gens qui filment les animaux avec MoveEye.",
   "it": "Marmotte ovunque, camosci sulle rocce e a volte stambecchi. Ruedi - il guardiacaccia - ne sa molto di più. Cerca sempre persone che riprendono animali con MoveEye.",
   "rm": "Muntanellas dapertut, al grip chamutschs e mintgatant capricorns. Il Ruedi - il guardiaselvaschina - sa bler dapli. El tschertga adina glieud che registrescha bestgas cun MoveEye."
- },
- "Murmeltiere, Gämsen mit Kitzen, Bartgeier, Wolf": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Musik": {
   "en": "Music",
@@ -36491,11 +36187,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Musik: freie Stücke (Mehr › Über den Simulator › Musik und Stimmen)": {
-  "en": "Music: free pieces (More › About the simulator › Music and voices)",
-  "fr": "Musique : morceaux libres (Plus › À propos du simulateur › Musique et voix)",
-  "it": "Musica: brani liberi (Altro › Informazioni sul simulatore › Musica e voci)",
-  "rm": "Musica: tocs libers (Dapli › Davart il simulatur › Musica e vuschs)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Muuuh! Eine Kuh.": {
   "en": "Mooo! A cow.",
@@ -36964,11 +36659,10 @@
   "rm": "Maletg da notg da MoveEye, %s"
  },
  "Nachtaufstieg": {
-  "en": "Night climb",
-  "fr": "Montée de nuit",
-  "it": "Salita notturna",
-  "rm": "Ascensiun da notg",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Nachtfalter": {
   "en": "Night moth",
@@ -37377,11 +37071,10 @@
   "rm": "Sper l'isch è in cudesch dals viandants. Ina inscripziun: «Cun la veglia charta tras l'entira val. Grazia, Bergtal!»"
  },
  "Neben Lia, mit Blick nach Osten. Sitzen: X (Controller ✚ ←).": {
-  "en": "Next to Lia, facing east. Sit: X (controller ✚ ←).",
-  "fr": "À côté de Lia, face à l'est. S'asseoir : X (manette ✚ ←).",
-  "it": "Accanto a Lia, guardando a est. Sedersi: X (controller ✚ ←).",
-  "rm": "Sper Lia, cun vista vers ost. Seser: X (controller ✚ ←).",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Nebenaufgabe erledigt": {
   "en": "Side task done",
@@ -37414,11 +37107,10 @@
   "rm": "Neck3"
  },
  "Nehmt nichts mit ausser dem Blick.": {
-  "en": "Take nothing but the view.",
-  "fr": "N'emportez rien d'autre que le regard.",
-  "it": "Non portate via niente, tranne lo sguardo.",
-  "rm": "Na prendai nagut cun vus auter che la vista.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Neige": {
   "en": "Tilt",
@@ -38969,11 +38661,10 @@
   "rm": "Oh dieu - la proxima giada pachettain nus quai."
  },
  "Oh …": {
-  "en": "Oh …",
-  "fr": "Oh …",
-  "it": "Oh …",
-  "rm": "Oh …",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ohne": {
   "en": "None",
@@ -40621,11 +40312,10 @@
   "rm": "Uff, quai era stretg!"
  },
  "Puls: hoch. Seilschaft: bestätigt.": {
-  "en": "Pulse: high. Roped team: confirmed.",
-  "fr": "Pouls : élevé. Cordée : confirmée.",
-  "it": "Battito: alto. Cordata: confermata.",
-  "rm": "Puls: aut. Cordada: confermada.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Punkte": {
   "en": "Points",
@@ -41479,10 +41169,10 @@
   "rm": "Il clavitschel dastga serrar (rintg)"
  },
  "Riesenarve": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Giant arolla pine",
+  "fr": "Arolle géant",
+  "it": "Cembro gigante",
+  "rm": "Schember gigantic"
  },
  "riesig, rostroter Bauch, keilförmiger Schwanz": {
   "en": "huge, rust-red belly, wedge-shaped tail",
@@ -41694,12 +41384,6 @@
   "it": "Cervo",
   "rm": "Tschierv",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
- },
- "Rothirsch-Kuh mit Kalb, Fuchs": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Rotlicht": {
   "en": "Red light",
@@ -42147,54 +41831,6 @@
   "it": "consiglia:",
   "rm": "cussegla:"
  },
- "Rätsel 2: drei Steinhaufen an der Gabelung": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Rätsel 3: Arve, 2 Armlängen": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Rätsel 3: Arve, 2½ Armlängen": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Rätsel 3: Arve, 3 Armlängen": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Rätsel 3: Arve, 3½ Armlängen": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Rätsel 3: die dickste Arve, 4 Armlängen (Zeichen auf 1.7 m, Wurzelloch mit Dose)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Rätsel 4a: Trittsteine über die erste Gumpe (s 15–22)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Rätsel 5: hier passen Skizze und Talschluss (dünner Wasserfall zwischen zwei Zacken)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Rätsel und Grossvaters Spuren": {
   "en": "Puzzles and grandfather's traces",
   "fr": "Énigmes et traces du grand-père",
@@ -42602,11 +42238,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Schalte das IR-Licht von MoveEye ein (Aktion beim Steinmann)": {
-  "en": "Switch on MoveEye's IR light (action at the cairn)",
-  "fr": "Allume la lumière IR de MoveEye (action près du cairn)",
-  "it": "Accendi la luce IR di MoveEye (azione vicino all'ometto)",
-  "rm": "Envida la glisch IR da MoveEye (acziun tar il crap da tschaiver)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Schalte das Wärmebild von MoveEye ein (Aktion)": {
   "en": "Switch on the thermal image of MoveEye (action)",
@@ -43116,12 +42751,6 @@
   "it": "Lepre bianca",
   "rm": "Lieur alv"
  },
- "Schneehase, Hermelin, Alpendohlen, Fledermaus": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Schneehöhe jetzt": {
   "en": "Snow depth now",
   "fr": "Hauteur de neige actuelle",
@@ -43335,11 +42964,10 @@
   "rm": "Fermezza da la tschuffergna"
  },
  "Schreibt euren Eintrag ins Gipfelbuch (Aktion bei der Gipfelbox)": {
-  "en": "Write your entry in the summit book (action at the summit box)",
-  "fr": "Écrivez votre mot dans le livre du sommet (action près de la boîte)",
-  "it": "Scrivete la vostra frase nel libro di vetta (azione alla cassetta)",
-  "rm": "Scrivai vossa inscripziun en il cudesch dal piz (acziun tar la stgatla)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Schritt": {
   "en": "Walk",
@@ -43444,11 +43072,10 @@
   "rm": "Protecziun deactivada"
  },
  "Schutz beim Steinmann": {
-  "en": "Shelter at the cairn",
-  "fr": "À l'abri du cairn",
-  "it": "Riparo all'ometto di pietra",
-  "rm": "Protecziun tar il crap da tschaiver",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Schutz kurz": {
   "en": "Protection short",
@@ -44406,11 +44033,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Setz dich zu Lia und warte aufs Licht (X oder ✚ ←: sitzen)": {
-  "en": "Sit down with Lia and wait for the light (X or ✚ ←: sit)",
-  "fr": "Assieds-toi près de Lia et attends la lumière (X ou ✚ ← : s'asseoir)",
-  "it": "Siediti accanto a Lia e aspetta la luce (X o ✚ ←: sedersi)",
-  "rm": "Sesa sper Lia e spetga la glisch (X u ✚ ←: seser)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Setzen: %s – in die Welt klicken (mehrmals), Esc = fertig": {
   "en": "Place: %s – click into the world (several times), Esc = done",
@@ -44630,11 +44256,10 @@
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
  "Siehst du? Genau dafür sind sie hier hinauf.": {
-  "en": "You see? That's exactly why they came up here.",
-  "fr": "Tu vois ? C'est exactement pour ça qu'ils sont montés ici.",
-  "it": "Vedi? È proprio per questo che sono saliti quassù.",
-  "rm": "Vesas? Gist perquai èn els vegnids ensi qua.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Sieht gut aus.": {
   "en": "Looks good.",
@@ -45079,18 +44704,16 @@
   "rm": "sulegl en il %s"
  },
  "Sonnenaufgang": {
-  "en": "Sunrise",
-  "fr": "Lever du soleil",
-  "it": "Alba",
-  "rm": "Levada dal sulegl",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Sonnenaufgang 05:58. Ich habe ihn aufgezeichnet. Für alle Fälle.": {
-  "en": "Sunrise 05:58. I recorded it. Just in case.",
-  "fr": "Lever du soleil 05:58. Je l'ai enregistré. Au cas où.",
-  "it": "Alba alle 05:58. L'ho registrata. Non si sa mai.",
-  "rm": "Levada dal sulegl 05:58. Jau l'hai registrada. Per tut ils cas.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Sonnenbrille": {
   "en": "Sunglasses",
@@ -45109,12 +44732,6 @@
   "fr": "Coucher du soleil aujourd'hui dans la vallée : %s · lever : %s",
   "it": "Tramonto oggi nella valle: %s · alba: %s",
   "rm": "Rendiu dal sulegl oz en la val: %s · levada: %s"
- },
- "Spalt im Boden 1.5 m, Brett mit Seil drüben (s 45)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Spanngurt 25 mm, ca. 1,5 m (Baum; Klemmschloss)": {
   "en": "Lashing strap 25 mm, approx. 1.5 m (tree; cam buckle)",
@@ -45659,11 +45276,10 @@
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
  "Spring über die Felszähne (Springen)": {
-  "en": "Jump across the rock teeth (jump)",
-  "fr": "Saute sur les dents de roche (sauter)",
-  "it": "Salta sui denti di roccia (salta)",
-  "rm": "Siglia sur ils dents da grip (sigliar)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Spring über die Steine (Springen)": {
   "en": "Jump across the stones (jump)",
@@ -45870,11 +45486,10 @@
   "rm": "Nas fin"
  },
  "Spürst du den Wind? Wenn eine Böe kommt: runter in die Hocke – oder halt dich am Fels fest.": {
-  "en": "Feel the wind? When a gust comes: crouch down – or hold on to the rock.",
-  "fr": "Tu sens le vent ? Quand une rafale arrive : accroupis-toi – ou accroche-toi au rocher.",
-  "it": "Senti il vento? Quando arriva una raffica: giù accucciato – o tieniti alla roccia.",
-  "rm": "Sentas il vent? Cura ch'in buf vegn: giu en la cuc – u ta tegna vi dal grip.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "St. Jodern %d m": {
   "en": "St. Jodern %d m",
@@ -45972,12 +45587,6 @@
   "fr": "Emplacement dans le parc de vacances au bord du lac",
   "it": "Posizione nel parco vacanze sul lago",
   "rm": "Lieu en il parc da vacanzas al lai"
- },
- "Standort vor dem Seeli: hier wartet man auf das Streiflicht": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Stange": {
   "en": "Pole",
@@ -46225,12 +45834,6 @@
   "it": "Pontile",
   "rm": "Punt"
  },
- "Steg an der Wand (s 33–39, q 2.5)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Steg geflickt": {
   "en": "Footbridge repaired",
   "fr": "Passerelle réparée",
@@ -46284,11 +45887,10 @@
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
  },
  "Steig hinauf zum Gipfel": {
-  "en": "Climb up to the summit",
-  "fr": "Monte jusqu'au sommet",
-  "it": "Sali fino in vetta",
-  "rm": "Va ensi sin il piz",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Steig mit Maggie im Rucksack hinauf zur Schulter": {
   "en": "Climb up to the shoulder with Maggie in the backpack",
@@ -46298,11 +45900,10 @@
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
  "Steig über den Grat hinauf – die Stirnlampe zeigt den Weg": {
-  "en": "Climb up the ridge – the headlamp shows the way",
-  "fr": "Monte par l'arête – la lampe frontale montre le chemin",
-  "it": "Sali lungo la cresta – la lampada frontale mostra la via",
-  "rm": "Va ensi sur la creta – la lampa da frunt mussa la via",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Steigen": {
   "en": "Rise",
@@ -46336,10 +45937,10 @@
   "rm": "Evla"
  },
  "Steinbank": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Stone bench",
+  "fr": "Banc de pierre",
+  "it": "Panca di pietra",
+  "rm": "Banc da crappa"
  },
  "Steinbock": {
   "en": "Ibex",
@@ -46353,12 +45954,6 @@
   "it": "Stambecco (bianco)",
   "rm": "Capricorn (alv)",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
- },
- "Steinbock am Waldrand (schaut zurück zur Schlucht)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Steinbock auf dem Felsturm": {
   "en": "Ibex on the rock tower",
@@ -46442,10 +46037,10 @@
   "rm": ""
  },
  "Steinmannli des Grossvaters": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Grandfather's cairn",
+  "fr": "Cairn du grand-père",
+  "it": "Ometto di pietra del nonno",
+  "rm": "Um da crappa dal tat"
  },
  "Steinmannli-Leser": {
   "en": "Cairn reader",
@@ -46649,11 +46244,10 @@
   "rm": "Maniescha ina figura cun il stick ed emprova da vegnir or dal maletg da MoveEye – 60 secundas, puncts per la rangaziun."
  },
  "Steuere Maggie durch das Loch in der Mauer": {
-  "en": "Steer Maggie through the hole in the wall",
-  "fr": "Dirige Maggie à travers le trou dans le mur",
-  "it": "Guida Maggie attraverso il buco nel muro",
-  "rm": "Maina Maggie tras la fora en il mir",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Steuere Maggie durch den Spalt zum Riegel": {
   "en": "Steer Maggie through the gap to the bolt",
@@ -46776,11 +46370,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Stimmen: Piper (Thorsten, Kerstin)": {
-  "en": "Voices: Piper (Thorsten, Kerstin)",
-  "fr": "Voix : Piper (Thorsten, Kerstin)",
-  "it": "Voci: Piper (Thorsten, Kerstin)",
-  "rm": "Vuschs: Piper (Thorsten, Kerstin)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Stimmung": {
   "en": "Mood",
@@ -47075,11 +46668,10 @@
   "rm": "Buffada da vent"
  },
  "Sturmfest": {
-  "en": "Storm-proof",
-  "fr": "Résistant à la tempête",
-  "it": "A prova di tempesta",
-  "rm": "Franc da tempesta",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Stöberer": {
   "en": "Rummager",
@@ -47585,12 +47177,6 @@
   "it": "",
   "rm": ""
  },
- "Tagebuchseite 1: Dose in einer Ritze am Ende des Gangs (Maggie holt sie)": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Tagebuchseite 1: drei Steine, und oben ein kleiner Zeiger.": {
   "en": "Diary page 1: three stones, and a small pointer on top.",
   "fr": "Page de journal 1 : trois pierres, et en haut un petit index.",
@@ -47610,19 +47196,7 @@
   "it": "",
   "rm": ""
  },
- "Tagebuchseite 3: Dose im Wurzelloch der dicksten Arve": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Tagebuchseite 4": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Tagebuchseite 4: Nische hinter dem Wasser (s 125.7, q −1)": {
   "en": "",
   "fr": "",
   "it": "",
@@ -48543,12 +48117,6 @@
   "it": "Animale: volpe / capriolo, veloce e irregolare",
   "rm": "Animal: vulp / chaura, svelt e irregular"
  },
- "Tierbeobachtung + Aussicht: Felsblock mit Moospolster über der Lichtung": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
  "Tiere": {
   "en": "Animals",
   "fr": "Animaux",
@@ -48713,11 +48281,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Tippen! Immer wieder Springen / Greifen – nicht loslassen!": {
-  "en": "Tap! Jump / grab again and again – don't let go!",
-  "fr": "Appuie ! Encore et encore sauter / saisir – ne lâche pas !",
-  "it": "Tocca! Salta / afferra più volte – non mollare!",
-  "rm": "Tutgar! Adina puspè sigliar / tschiffar – betg laschar ir!",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Tipps und Wildkamera-Aufgaben": {
   "en": "Tips and camera-trap tasks",
@@ -48818,18 +48385,16 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Toni hat immer gesagt, auf einem Gipfel redet man nicht. Man wartet.": {
-  "en": "Toni always said you don't talk on a summit. You wait.",
-  "fr": "Toni disait toujours qu'au sommet, on ne parle pas. On attend.",
-  "it": "Toni diceva sempre che in vetta non si parla. Si aspetta.",
-  "rm": "Toni ha adina ditg, sin in piz na discurra ins betg. Ins spetga.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Toni ist fort. Aber das Versprechen bleibt.": {
-  "en": "Toni is gone. But the promise stays.",
-  "fr": "Toni est parti. Mais la promesse demeure.",
-  "it": "Toni se n'è andato. Ma la promessa resta.",
-  "rm": "Toni è davent. Ma l'empermischun resta.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Toni lebt noch, weisst du. Er redet nur nicht darüber. Nie.": {
   "en": "Toni is still alive, you know. He just doesn't talk about it. Ever.",
@@ -48846,11 +48411,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Toni,": {
-  "en": "Toni,",
-  "fr": "Toni,",
-  "it": "Toni,",
-  "rm": "Toni,",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Toni, Bergsteiger": {
   "en": "Toni, mountaineer",
@@ -48859,11 +48423,10 @@
   "rm": "Toni, alpinist"
  },
  "Toni, ich habe dich nicht zurückgelassen. Ich bin hinunter, um Hilfe zu holen – und als wir kamen, warst du fort.": {
-  "en": "Toni, I didn't leave you behind. I went down to get help – and when we came, you were gone.",
-  "fr": "Toni, je ne t'ai pas abandonné. Je suis descendu chercher de l'aide – et quand nous sommes arrivés, tu étais parti.",
-  "it": "Toni, non ti ho abbandonato. Sono sceso a cercare aiuto – e quando siamo arrivati, te n'eri andato.",
-  "rm": "Toni, jau n'hai betg laschà enavos tai. Jau sun ì giu per prender agid – e cura che nus essan vegnids, eras ti davent.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Tonis Notizbuch. Aufgeschlagen.": {
   "en": "Toni’s notebook. Lying open.",
@@ -49643,11 +49206,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Und dann kommt das Licht.": {
-  "en": "And then the light comes.",
-  "fr": "Et puis la lumière arrive.",
-  "it": "E poi arriva la luce.",
-  "rm": "E lura vegn la glisch.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Und die Gämsen an der Rüfi?": {
   "en": "And the chamois at the Rüfi?",
@@ -49674,11 +49236,10 @@
   "rm": "E ti, nua?"
  },
  "Und jetzt: die Kluft. Zusammen.": {
-  "en": "And now: the cleft. Together.",
-  "fr": "Et maintenant : la faille. Ensemble.",
-  "it": "E adesso: la fenditura. Insieme.",
-  "rm": "Ed ussa: la sfessa. Ensemen.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Und Linien erscheinen, die vorher niemand gesehen hat. Ein Kreis, drei Punkte, ein Strich nach oben.": {
   "en": "And lines appear that nobody has seen before. A circle, three dots, a stroke pointing up.",
@@ -49688,11 +49249,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Und mit dem {bezug} – und Toni": {
-  "en": "And with {bezug} – and Toni",
-  "fr": "Et avec {bezug} – et Toni",
-  "it": "E con {bezug} – e Toni",
-  "rm": "E cun il {bezug} – e Toni",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Und sie hat keine Angst.": {
   "en": "And she is not afraid.",
@@ -49820,18 +49380,16 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Unten in der Mauer ist ein Loch. Zu klein für euch. Genau richtig für einen Terrier.": {
-  "en": "There's a hole low in the wall. Too small for you. Just right for a terrier.",
-  "fr": "En bas du mur, il y a un trou. Trop petit pour vous. Parfait pour un terrier.",
-  "it": "In basso nel muro c'è un buco. Troppo piccolo per voi. Perfetto per un terrier.",
-  "rm": "Giudim en il mir è ina fora. Memia pitschna per vus. Gist endretg per in terrier.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Unten in der Mauer, in der Mitte – das kleine Loch!": {
-  "en": "Low in the wall, in the middle – the little hole!",
-  "fr": "En bas du mur, au milieu – le petit trou !",
-  "it": "In basso nel muro, al centro – il piccolo buco!",
-  "rm": "Giudim en il mir, en il mez – la pitschna fora!",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Unten!": {
   "en": "Down!",
@@ -49954,11 +49512,10 @@
   "rm": "Sut ina platta da crap sbiechia stat ina veglia chista da lain, sin quella smarvida: CAFFÈ. Vida – gia daditg."
  },
  "Unter seinen Eintrag schreiben wir unseren.": {
-  "en": "Under his entry we write ours.",
-  "fr": "Sous son mot, nous écrivons le nôtre.",
-  "it": "Sotto la sua frase scriviamo la nostra.",
-  "rm": "Sut sia inscripziun scrivain nus la nossa.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Untere Leiste mit Steuerung ein / aus": {
   "en": "Bottom bar with controls on / off",
@@ -49992,11 +49549,10 @@
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
  "Untersuche das Zeichen am Fuss des Steinmanns": {
-  "en": "Examine the mark at the foot of the cairn",
-  "fr": "Examine le signe au pied du cairn",
-  "it": "Esamina il segno ai piedi dell'ometto",
-  "rm": "Examinescha il segn al pe dal crap da tschaiver",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Untersuche den Steinmann": {
   "en": "Look at the cairn",
@@ -51033,18 +50589,16 @@
   "rm": "Varietad: normala"
  },
  "Vielleicht haben sie es voneinander.": {
-  "en": "Maybe they got it from each other.",
-  "fr": "Peut-être qu'ils le tenaient l'un de l'autre.",
-  "it": "Forse l'hanno preso l'uno dall'altro.",
-  "rm": "Forsa han els quai in da l'auter.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Vielleicht schaffen es unsere Kinder. – Toni": {
-  "en": "Maybe our children will manage it. – Toni",
-  "fr": "Peut-être que nos enfants y arriveront. – Toni",
-  "it": "Forse ci riusciranno i nostri figli. – Toni",
-  "rm": "Forsa reussan noss uffants. – Toni",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Vielleicht von einer Glocke? Jemand hat Kerben hineingeschnitzt.": {
   "en": "Maybe from a bell? Someone has carved notches into it.",
@@ -51304,11 +50858,10 @@
   "rm": "Davant la chamona da l’Alp Tschuggen vegn nettegià. Gida il vent?"
  },
  "Vor der Mauer: Aktion – und dann genau beim «Jetzt!» noch einmal.": {
-  "en": "In front of the wall: action – and then once more exactly at «Now!».",
-  "fr": "Devant le mur : action – puis encore une fois pile au « Maintenant ! ».",
-  "it": "Davanti al muro: azione – e poi ancora una volta proprio al «Adesso!».",
-  "rm": "Davant il mir: acziun – e lura exact tar «Ussa!» anc ina giada.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "vor der Sonne auf dem Gipfel": {
   "en": "on the summit before the sun",
@@ -51317,11 +50870,10 @@
   "rm": "sin il piz avant il sulegl"
  },
  "Vor der Stufe: Aktion = hochklettern.": {
-  "en": "In front of the step: action = climb up.",
-  "fr": "Devant le ressaut : action = grimper.",
-  "it": "Davanti al gradino: azione = arrampicati.",
-  "rm": "Davant il stgalim: acziun = rampignar ensi.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Vor der verlassenen Sennerei liegt ein uralter Käselaib, auf der Rinde «1897». Er ist bewohnt: aus einem Loch schaut eine Maus, oben ab und zu eine junge.": {
   "en": "In front of the abandoned dairy lies an ancient cheese wheel, on the rind «1897». It is inhabited: a mouse looks out of a hole, now and then a young one at the top.",
@@ -51839,11 +51391,10 @@
   "rm": "Spetgar (10 min.)"
  },
  "Warten aufs Licht": {
-  "en": "Waiting for the light",
-  "fr": "En attendant la lumière",
-  "it": "Aspettando la luce",
-  "rm": "Spetgar la glisch",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Warten, bis die Sonne den Riedspitz berührt": {
   "en": "Wait until the sun touches the Riedspitz",
@@ -52193,12 +51744,6 @@
   "rm": "Aua: ual, riva dal lai, raunas"
  },
  "Wasseramsel": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
- },
- "Wasseramsel-Platz an der Gumpe (s 81)": {
   "en": "",
   "fr": "",
   "it": "",
@@ -52611,11 +52156,10 @@
   "rm": "Giugar vinavant"
  },
  "Weiter zum Steinmann": {
-  "en": "On to the cairn",
-  "fr": "Continue jusqu'au cairn",
-  "it": "Avanti fino all'ometto di pietra",
-  "rm": "Vinavant al crap da tschaiver",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Weiter zum Waldrand": {
   "en": "On to the edge of the forest",
@@ -52625,11 +52169,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "Weiter über den Grat – der Wind wird stärker": {
-  "en": "On along the ridge – the wind is getting stronger",
-  "fr": "Continue sur l'arête – le vent se renforce",
-  "it": "Avanti sulla cresta – il vento si rinforza",
-  "rm": "Vinavant sur la creta – il vent daventa pli ferm",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Weiter ›": {
   "en": "Next ›",
@@ -52919,18 +52462,16 @@
   "rm": "cura che la panela è serrada (H)"
  },
  "Wenn du das liest: Komm hinauf. Ich warte beim Steinmann.": {
-  "en": "If you read this: come up. I'll wait at the cairn.",
-  "fr": "Si tu lis ceci : monte. J'attends près du cairn.",
-  "it": "Se leggi questo: sali. Aspetto all'ometto di pietra.",
-  "rm": "Sche ti legias quai: ven ensi. Jau spetg tar il crap da tschaiver.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Wenn du das liest: Komm hinauf. Ich warte beim Steinmann. – G.": {
-  "en": "If you read this: come up. I'll wait at the cairn. – G.",
-  "fr": "Si tu lis ceci : monte. J'attends près du cairn. – G.",
-  "it": "Se leggi questo: sali. Aspetto all'ometto di pietra. – G.",
-  "rm": "Sche ti legias quai: ven ensi. Jau spetg tar il crap da tschaiver. – G.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Wenn einer von uns nicht zurückkommt, holt der andere die Dose.": {
   "en": "If one of us does not come back, the other fetches the box.",
@@ -53226,11 +52767,10 @@
   "rm": "Aura: nagina connexiun cun open-meteo.com"
  },
  "Wetter: klar. Noch. Wind: zunehmend. Mein Vertrauen in «noch»: gering.": {
-  "en": "Weather: clear. For now. Wind: increasing. My trust in «for now»: low.",
-  "fr": "Météo : dégagée. Pour l'instant. Vent : en hausse. Ma confiance dans « pour l'instant » : faible.",
-  "it": "Meteo: sereno. Per ora. Vento: in aumento. La mia fiducia in «per ora»: scarsa.",
-  "rm": "Aura: cler. Anc. Vent: creschent. Mia fidanza en «anc»: pitschna.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Wetter: unerwartete Antwort": {
   "en": "Weather: unexpected answer",
@@ -53918,10 +53458,10 @@
   "rm": "WLAN davent"
  },
  "Wo das Wasser singt": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Where the water sings",
+  "fr": "Là où l'eau chante",
+  "it": "Dove l'acqua canta",
+  "rm": "Nua che l'aua chanta"
  },
  "Wo der Bach zum ersten Mal fällt.": {
   "en": "Where the stream falls for the first time.",
@@ -54164,11 +53704,10 @@
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
  },
  "Wuff! (Sehr stolz.)": {
-  "en": "Woof! (Very proud.)",
-  "fr": "Ouaf ! (Très fière.)",
-  "it": "Bau! (Molto fiera.)",
-  "rm": "Uf! (Fitg loscha.)",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Wuff! Ein Hund kommt.": {
   "en": "Woof! A dog is coming.",
@@ -54209,10 +53748,10 @@
   "rm": "Giavisch"
  },
  "Wurzelteller": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "Root plate",
+  "fr": "Galette racinaire",
+  "it": "Zolla radicale",
+  "rm": "Plat da ragischs"
  },
  "Wussten Sie das?": {
   "en": "Did you know that?",
@@ -54566,11 +54105,10 @@
   "rm": "Segns %s"
  },
  "Zeichen am Steinmann": {
-  "en": "Mark at the cairn",
-  "fr": "Signe sur le cairn",
-  "it": "Segno sull'ometto di pietra",
-  "rm": "Segn vi dal crap da tschaiver",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Zeichen im Fels": {
   "en": "Sign in the rock",
@@ -54869,11 +54407,10 @@
   "rm": "finamira cuntanschida"
  },
  "Ziel gespeichert. Gipfel: 55 Höhenmeter. Licht: in einer Stunde.": {
-  "en": "Target saved. Summit: 55 metres of ascent. Light: in an hour.",
-  "fr": "Objectif enregistré. Sommet : 55 m de dénivelé. Lumière : dans une heure.",
-  "it": "Meta salvata. Vetta: 55 metri di dislivello. Luce: tra un'ora.",
-  "rm": "Finamira memorisada. Piz: 55 meters autezza. Glisch: en in'ura.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Ziel nicht erreicht": {
   "en": "goal not reached",
@@ -55174,11 +54711,10 @@
   "rm": "avertì memia tard (pir suenter il tschiffar)"
  },
  "Zu spät – nochmal. Aktion, und dann genau beim «Jetzt!».": {
-  "en": "Too late – again. Action, and then exactly at «Now!».",
-  "fr": "Trop tard – encore. Action, puis pile au « Maintenant ! ».",
-  "it": "Troppo tardi – di nuovo. Azione, e poi proprio al «Adesso!».",
-  "rm": "Memia tard – anc ina giada. Acziun, e lura exact tar «Ussa!».",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Zu spät – nochmals!": {
   "en": "Too late – again!",
@@ -55760,11 +55296,10 @@
   "rm": "Dus alpinists cun suga"
  },
  "Zwei Felsstufen noch – Aktion an der Kante.": {
-  "en": "Two more rock steps – action at the edge.",
-  "fr": "Encore deux ressauts – action au bord.",
-  "it": "Ancora due gradini di roccia – azione sul bordo.",
-  "rm": "Anc dus stgalims da grip – acziun vi da l'ur.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Zwei grosse Felsen. Der Spalt dazwischen ist viel zu eng für dich.": {
   "en": "Two big rocks. The gap between them is far too narrow for you.",
@@ -55793,18 +55328,16 @@
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
  "Zwei Linien und ein Kreuz, nur im Infrarot zu sehen – wie in der Schlucht.": {
-  "en": "Two lines and a cross, only visible in infrared – like in the gorge.",
-  "fr": "Deux lignes et une croix, visibles seulement en infrarouge – comme dans la gorge.",
-  "it": "Due linee e una croce, visibili solo all'infrarosso – come nella gola.",
-  "rm": "Duas lingias ed ina crusch, mo visiblas en l'infracotschen – sco en la chavorgia.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Zwei Linien und ein Kreuz. Sein Zeichen sieht man nur im Infrarot.": {
-  "en": "Two lines and a cross. His mark can only be seen in infrared.",
-  "fr": "Deux lignes et une croix. Son signe ne se voit qu'en infrarouge.",
-  "it": "Due linee e una croce. Il suo segno si vede solo all'infrarosso.",
-  "rm": "Duas lingias ed ina crusch. Ses segn vesa ins mo en l'infracotschen.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Zwei Personen dicht beieinander": {
   "en": "Two people close together",
@@ -55850,23 +55383,16 @@
   "rm": "Duas vias en la naiv. Maggie auza las ureglias."
  },
  "Zwei …": {
-  "en": "Two …",
-  "fr": "Deux …",
-  "it": "Due …",
-  "rm": "Dus …",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Zweite Nacht – Das Licht im Fenster": {
   "en": "Second night – The light in the window",
   "fr": "Deuxième nuit – La lumière à la fenêtre",
   "it": "Seconda notte – La luce alla finestra",
   "rm": "Segunda notg – La glisch en la fanestra"
- },
- "Zweiter Fall, 20 m (s 126.5); Rätsel 4b: Vorhang s 124.4, Hohlraum dahinter": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
  },
  "Zweites Kartenstück": {
   "en": "Second piece of the map",
@@ -55975,11 +55501,10 @@
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
  "{jahr}. Am Morgen nach dem Sturm.": {
-  "en": "{jahr}. The morning after the storm.",
-  "fr": "{jahr}. Le matin après la tempête.",
-  "it": "{jahr}. Il mattino dopo la tempesta.",
-  "rm": "{jahr}. La damaun suenter la tempesta.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "{jahr}. Am selben Tisch.": {
   "en": "{jahr}. At the same table.",
@@ -56137,11 +55662,10 @@
   "rm": "«19 da schaner 1936. Tschajera. Mess ina glisch en la fanestra, laschà la porta averta – per quels che vegnan anc. – B.»"
  },
  "«Allein mache ich sie nicht auf. Das war unser Versprechen. Vielleicht schaffen es unsere Kinder.»": {
-  "en": "«I won't open it alone. That was our promise. Maybe our children will manage it.»",
-  "fr": "« Je ne l'ouvrirai pas seul. C'était notre promesse. Peut-être que nos enfants y arriveront. »",
-  "it": "«Da solo non la apro. Era la nostra promessa. Forse ci riusciranno i nostri figli.»",
-  "rm": "«Sulet na l'avr jau betg. Quai era nossa empermischun. Forsa reussan noss uffants.»",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "«An MoveEye senden» ist aus": {
   "en": "«Send to MoveEye» is off",
@@ -56348,11 +55872,10 @@
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
  "«Sturm. Allein. Ich warte auf Toni.» – G., {jahr}": {
-  "en": "«Storm. Alone. I'm waiting for Toni.» – G., {jahr}",
-  "fr": "« Tempête. Seul. J'attends Toni. » – G., {jahr}",
-  "it": "«Tempesta. Solo. Aspetto Toni.» – G., {jahr}",
-  "rm": "«Tempesta. Sulet. Jau spetg sin Toni.» – G., {jahr}",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "«Treffpunkt Biwak. Wer zuerst da ist, macht Tee. – G.» ({jahr})": {
   "en": "«Meeting point bivouac. Whoever gets there first makes tea. – G.» ({jahr})",
@@ -56519,11 +56042,10 @@
   "rm": "Midar"
  },
  "Öffne die Gipfelbox beim Kreuz": {
-  "en": "Open the summit box by the cross",
-  "fr": "Ouvre la boîte du sommet près de la croix",
-  "it": "Apri la cassetta di vetta vicino alla croce",
-  "rm": "Avra la stgatla dal piz tar la crusch",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Öffne die Kiste mit den drei Zeichen (Aktion)": {
   "en": "Open the box with the three signs (action)",
@@ -56558,11 +56080,10 @@
   "rm": "Avra las instrucziuns en il navigatur (MoveEye sto esser collià)"
  },
  "Öffnet die Mauer zusammen: Aktion, wenn Lia «Jetzt!» ruft": {
-  "en": "Open the wall together: action when Lia calls «Now!»",
-  "fr": "Ouvrez le mur ensemble : action quand Lia crie « Maintenant ! »",
-  "it": "Aprite il muro insieme: azione quando Lia grida «Adesso!»",
-  "rm": "Avri il mir ensemen: acziun cura che Lia clama «Ussa!»",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Öffnet in MoveEye die Einstellungen «Status-LED & Tasten» im Browser": {
   "en": "Opens the MoveEye settings «Status LED & buttons» in the browser",
@@ -56633,11 +56154,10 @@
   "rm": "Ils portgs selvadis na ta suondan betg sur il flum."
  },
  "Über den Grat im Wind, ohne dass dich eine Böe vom Fels gerissen hat.": {
-  "en": "Across the ridge in the wind without a gust tearing you off the rock.",
-  "fr": "Traversé l'arête dans le vent sans qu'une rafale ne t'arrache du rocher.",
-  "it": "Attraversata la cresta nel vento senza che una raffica ti strappasse dalla roccia.",
-  "rm": "Sur la creta en il vent, senza ch'in buf t'ha tratg giu dal grip.",
-  "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Über den Lawinenkegel": {
   "en": "Over the avalanche cone",

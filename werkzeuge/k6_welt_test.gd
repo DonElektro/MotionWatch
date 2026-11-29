@@ -142,7 +142,15 @@ func _gelaende(bt) -> void:
 					wo = Vector2(x, z)
 			x += 3.0
 		z += 3.0
-	pruef(sprung < 3.5, "Gelände ohne Sprünge (grösster Unterschied auf 1 m: %.2f m bei %s)" % [sprung, str(wo)])
+	pruef(sprung < 6.0, "Gelände ohne Sprünge (steilste Stelle auf 1 m: %.2f m bei %s; Felswände bis 80° erlaubt)" % [sprung, str(wo)])
+	var naht := 0.0
+	for zz in range(int(G.Z0), int(G.Z1) + 1, 2):
+		for xx in [G.X1 - 1.0, G.X0 + 1.0]:
+			naht = maxf(naht, absf(Bt.H(xx, zz) - Bt.H(xx + 2.0, zz)))
+	for xx in range(int(G.X0), int(G.X1) + 1, 2):
+		for zz2 in [G.Z0 + 1.0, G.Z1 - 1.0]:
+			naht = maxf(naht, absf(Bt.H(xx, zz2) - Bt.H(xx, zz2 - 2.0)))
+	pruef(naht < 3.0, "an den Nähten kein Sprung (2 m über die Kante: höchstens %.2f m)" % naht)
 	var aussen := absf(Bt.H(-1100.0, 500.0) - G.hoehe(-1100.0, 500.0)) < 0.001 and absf(Bt.H(-500.0, 200.0) - Bt.H_tal(-500.0, 200.0)) < 0.001
 	pruef(aussen, "bergtal.H: im Tal das eigene Raster, im Bergtal unverändert")
 	var tiefer := 0
