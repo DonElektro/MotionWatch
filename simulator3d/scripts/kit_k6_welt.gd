@@ -33,6 +33,7 @@ var _bt_mesh_alt := {}               # Bergtal chunk mesh instance -> its mesh b
 var _mm_alt: Array = []              # hidden instances of the Bergtal in the strip: [multimesh, index, transform]
 var _boden_vorher := Callable()
 var _fertig := false
+var boden_mis: Array = []            # the ground meshes of the valley (visible, near and far)
 
 # light and fog
 var nebel_auto := true               # true = the fog follows the hour (morning fog lifts 8:20 … 9:40)
@@ -57,11 +58,12 @@ func _h(x: float, z: float) -> float:
 # =======================================================================================================================
 # build / clean up
 # =======================================================================================================================
-func bauen(bt_) -> void:
+func bauen(bt_, lite_erzwingen := false) -> void:
+	"""lite_erzwingen: tests - build as on the Pi (Lite) whatever the quality is"""
 	var t0 := Time.get_ticks_msec()
 	bt = bt_
 	m = bt.m
-	lite = bool(bt.lite) or Quality.lite()
+	lite = lite_erzwingen or bool(bt.lite) or Quality.lite()
 	G.generate()
 	var t1 := Time.get_ticks_msec()
 	Bt.aussen_fn = Callable(self, "_h")
@@ -142,6 +144,9 @@ func _boden_fn(x: float, z: float):
 	var hb = schlucht.boden(x, z) if schlucht != null else null
 	if hb != null:
 		return hb
+	hb = G.gang_boden(x, z)
+	if hb != null:
+		return hb
 	if _boden_vorher.is_valid():
 		return _boden_vorher.call(x, z)
 	return null
@@ -153,6 +158,8 @@ func _boden_fn(x: float, z: float):
 func boden(x: float, z: float) -> float:
 	"""valley y of the ground at valley x, z - in the gorge its floor"""
 	var hb = schlucht.boden(x, z) if schlucht != null else null
+	if hb == null:
+		hb = G.gang_boden(x, z)
 	return float(hb) if hb != null else Bt.H(x, z)
 
 
@@ -230,6 +237,7 @@ func _gelaende() -> void:
 				var mi: MeshInstance3D = m.add_mesh(holder, mesh, Vector3.ZERO, bt._gm, "x")
 				var th: MeshInstance3D = holder.get_child(holder.get_child_count() - 1)
 				th.material_override = m.tmats["ground"]
+				boden_mis.append(mi)
 				for g in [mi, th]:
 					if lod == 1:
 						g.visibility_range_end = near_end
@@ -287,12 +295,19 @@ func _bergtal_streifen() -> void:
 			if not is_instance_valid(mi):
 				continue
 			var step := 1 if (mi as MeshInstance3D).visibility_range_end > 0.0 else 4
-			var neu := _ohne(Bt.chunk_mesh(cell.x, cell.y, step), func(p: Vector2): return p.x <= G.X1 + 0.01 and p.y >= G.Z0 - 0.01 and p.y <= G.Z1 + 0.01)
+			var neu := _ohne(Bt.chunk_mesh(cell.x, cell.y, step), func(p: Vector2): return (p.x <= G.X1 + 0.01 and p.y >= G.Z0 - 0.01 and p.y <= G.Z1 + 0.01) or _unter_gang(p))
 			for g in _mit_zwilling(mi):
 				_bt_mesh_alt[g] = (g as MeshInstance3D).mesh
 				(g as MeshInstance3D).mesh = neu
 				n += 1
 	info_d["bergtal_felder"] = n
+	# the apron (the coarse land round the Bergtal): without the cells of this map (they lie partly above the valley)
+	for c in bt.tal.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh == Bt._apron_mesh and Bt._apron_mesh != null:
+			if not has_meta("apron_neu"):
+				set_meta("apron_neu", _ohne(Bt._apron_mesh, func(p: Vector2): return p.x >= G.X0 - 0.01 and p.x <= G.X1 + 0.01 and p.y >= G.Z0 - 0.01 and p.y <= G.Z1 + 0.01))
+			_bt_mesh_alt[c] = (c as MeshInstance3D).mesh
+			(c as MeshInstance3D).mesh = get_meta("apron_neu")
 	var inv: Transform3D = bt.tal.global_transform.affine_inverse()
 	for mmi in bt.tal.find_children("*", "MultiMeshInstance3D", true, false):
 		if holder.is_ancestor_of(mmi):
@@ -309,6 +324,12 @@ func _bergtal_streifen() -> void:
 				_mm_alt.append([mm, i, it])
 				mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), it.origin))
 	info_d["bergtal_versteckt"] = _mm_alt.size()
+
+
+func _unter_gang(p: Vector2) -> bool:
+	"""the ground under the passage (and its walls) is taken out: the passage has its own floor"""
+	var tq := G.gang_tq(p)
+	return tq.x >= -0.01 and tq.x <= 1.0 and absf(tq.y) <= 3.4
 
 
 func _mit_zwilling(mi: MeshInstance3D) -> Array:
@@ -624,19 +645,13 @@ func _fels_box(c: Vector3, groesse: Vector3, rot_y: float, kipp := Vector3.ZERO)
 func _felsen_und_orte() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6616
-	# section 1: the cleft - two rock slabs, 1 m apart (the way goes through to the west), boulders round it
-	var sp := G.anker_xz("spalt")
-	var hy := G.hoehe(sp.x, sp.y)
-	for sd in [-1.0, 1.0]:
-		_fels_box(Vector3(sp.x + 1.0, hy + 2.6, sp.y + sd * (0.5 + 1.1)), Vector3(5.0, 7.0, 2.2), deg_to_rad(4.0 * sd), Vector3(0, 0, deg_to_rad(3.0 * sd)))
-		_fels_box(Vector3(sp.x + 4.5, hy + 3.4, sp.y + sd * 3.4), Vector3(4.0, 8.0, 3.2), deg_to_rad(-10.0 * sd))
-	_fels_box(Vector3(sp.x + 1.2, hy + 7.2, sp.y), Vector3(4.0, 1.6, 5.6), 0.1)          # the lintel over the cleft
+	_gang()
 	# section 2: the Felsband - rock teeth above the way (north side), boulders, the pulpit
 	var felsband := []
 	for k in range(0, 9):
 		var t := k / 8.0
-		var p: Vector2 = (G.WEG[1] as Vector2).lerp(G.WEG[8], t)
-		var d := ((G.WEG[8] as Vector2) - (G.WEG[1] as Vector2)).normalized()
+		var p: Vector2 = (G.WEG[3] as Vector2).lerp(G.WEG[10], t)
+		var d := ((G.WEG[10] as Vector2) - (G.WEG[3] as Vector2)).normalized()
 		var n := Vector2(-d.y, d.x)                                        # (to the north-east: uphill side)
 		var q := p - n * rng.randf_range(7.0, 11.0)
 		if not _frei_vom_weg(q, 5.0):
@@ -716,6 +731,68 @@ func _felsen_und_orte() -> void:
 		zaehne.append([Vector3(p.x, G.hoehe(p.x, p.y) - 3.0, p.y), rng.randf() * TAU, rng.randf_range(1.0, 2.2)])
 	bib.many("rock_tooth", zaehne, {"noob": true})
 	info_d["felsen"] = bl.size() + bs.size() + wb.size()
+
+
+func _gang() -> void:
+	"""the passage from the chamber (Kapitel 5) to the cleft: a rock rib on the plateau with the passage inside - own floor
+	(the ground below is taken out), walls, roof (two places to crawl), at the end the cleft between two slabs"""
+	var ab := G.GANG_B - G.GANG_A
+	var l := ab.length()
+	var d := ab / l
+	var n := Vector2(-d.y, d.x)
+	var rot := atan2(-d.y, d.x)                              # box local x along the passage
+	var fmt := Schlucht.fels_material(true)
+	# the floor: a strip 6.8 m wide (under the walls too), every 0.5 m
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := int(ceil(l / 0.5))
+	for i in range(steps):
+		var t0 := float(i) / steps
+		var t1 := float(i + 1) / steps
+		var a := G.GANG_A + ab * t0
+		var b := G.GANG_A + ab * t1
+		var ya := G.gang_boden_y(t0)
+		var yb := G.gang_boden_y(t1)
+		var q := [Vector3(a.x - n.x * 3.4, ya, a.y - n.y * 3.4), Vector3(a.x + n.x * 3.4, ya, a.y + n.y * 3.4),
+				Vector3(b.x + n.x * 3.4, yb, b.y + n.y * 3.4), Vector3(b.x - n.x * 3.4, yb, b.y - n.y * 3.4)]
+		st.set_color(Color(0.5, 0.47, 0.42))
+		for k in [0, 2, 1, 0, 3, 2]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(q[k])
+	var boden: MeshInstance3D = m.add_mesh(holder, st.commit(), Vector3.ZERO, fmt, 12.0)
+	boden.name = "k6_gang_boden"
+	# walls and roof in pieces of 1 m (the width and height change along the passage)
+	var seg := int(ceil(l / 1.0))
+	var ob_n := 0
+	for i in range(seg):
+		var t := (i + 0.5) / seg
+		var f := G.gang_form(t)
+		var c := G.GANG_A + ab * t
+		var y := G.gang_boden_y(t)
+		var len := l / seg + 0.08
+		for sd in [-1.0, 1.0]:
+			var wc: Vector2 = c + n * sd * (f.x * 0.5 + 1.5)
+			var wh := f.y + 2.4 + 0.4 * sin(i * 1.7 + sd)
+			_fels_box(Vector3(wc.x, y + wh * 0.5 - 0.3, wc.y), Vector3(len, wh + 0.6, 3.0), rot, Vector3(0, 0, deg_to_rad(2.0 * sd)))
+			m.add_obstacle_box(bt.W(Vector3(wc.x, y, wc.y)), len, 3.0, rot + bt.tal.rotation.y)
+			m.set_obstacle_height(4.0)
+			ob_n += 1
+		_fels_box(Vector3(c.x, y + f.y + 0.9, c.y), Vector3(len, 1.8, f.x + 0.6), rot)              # the roof
+	# outside: a rough rock rib over it (boulders), the slabs of the cleft at the end
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 884
+	var bl := []
+	for i in range(14):
+		var t := rng.randf()
+		var c := G.GANG_A + ab * t + n * rng.randf_range(-3.0, 3.0)
+		bl.append([Vector3(c.x, G.gang_boden_y(t) + rng.randf_range(2.6, 3.6), c.y), rng.randf() * TAU, rng.randf_range(1.0, 1.8)])
+	bib.many("boulder", bl, {"rock": "gneis", "v": 2, "noob": true})
+	var sp := G.GANG_B
+	var hy := G.gang_boden_y(1.0)
+	for sd in [-1.0, 1.0]:
+		var pc: Vector2 = sp - d * 0.8 + n * sd * 1.6
+		_fels_box(Vector3(pc.x, hy + 2.6, pc.y), Vector3(3.0, 7.0, 2.2), rot + deg_to_rad(4.0 * sd), Vector3(0, 0, deg_to_rad(3.0 * sd)))
+	info_d["gang"] = {"laenge": snappedf(l, 0.1), "hindernisse": ob_n, "boden": [G.GANG_Y0, snappedf(hy, 0.01)]}
 
 
 var kalkwand: MeshInstance3D = null                          # H6S: the wall of the new sign (a box 20 × 30 × 3 m)
