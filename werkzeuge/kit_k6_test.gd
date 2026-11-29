@@ -187,10 +187,12 @@ func _lauf() -> void:
 	k3({"was": "hund", "an": true})
 	await _warte(0.4)
 	pruef(k.k3.hund_an and k.steuer_maggie, "Wechsel: jetzt steuert man Maggie (die Figur folgt)")
-	var hz := tal(-880.6, 494.6)
+	var rz: Vector2 = G.anker_xz("gang_ritze")
+	var hz := tal(rz.x, rz.y)
 	var t := 0.0
-	for gp in k.daten.GANG_WEG.slice(0, 6):
-		var z3 := tal(float(gp[0]), float(gp[1]))
+	var gw: PackedVector2Array = k.k3.gang_weg()
+	for gi in range(gw.size() - 1):
+		var z3 := tal(gw[gi].x, gw[gi].y)
 		var t1 := 0.0
 		while t1 < 20.0 and Vector2(k.hund.welt().x, k.hund.welt().z).distance_to(Vector2(z3.x, z3.z)) > 0.5:
 			var hp: Vector3 = k.hund.welt()
@@ -209,16 +211,19 @@ func _lauf() -> void:
 	ok = await _bis(func(): return szene() == "s04_gang", 6.0)
 	pruef(ok, "Szene 4: der Gang")
 	k.lampe_schalten(true)
-	await geh([[-855.0, 489.7], [-862.2, 489.7]], 0.4, false)
-	await geh([[-868.9, 491.3]], 0.4, false)
+	var gp: Array = []
+	for p in k.k3.gang_weg():
+		gp.append([p.x, p.y])
+	await geh(gp.slice(0, 4), 0.4, false)
+	await geh([gp[4]], 0.4, false)
 	var vx: float = k.par.tal_von(k.figur.pos()).x
-	pruef(vx > -868.4, "aufrecht: an der niedrigen Stelle ist Schluss (%.1f)" % vx)
+	pruef(vx > float(gp[4][0]) + 0.5, "aufrecht: an der niedrigen Stelle ist Schluss (%.1f)" % vx)
 	await haltung("geduckt")
 	await haltung("kriechen")
-	ok = await geh([[-868.9, 491.3], [-873.6, 492.7], [-877.0, 493.3], [-880.6, 494.4], [-882.4, 494.7]], 0.45, false)
+	ok = await geh(gp.slice(4, 9), 0.45, false)
 	pruef(ok, "gekrochen durch den Gang (Haltung %s)" % k.halt.haltung)
 	await haltung("stehen")
-	await aktion_bei(-883.0, 494.8)
+	await aktion_bei(-882.0, 494.6)
 	raetsel += 1
 	ok = await _bis(func(): return szene() == "s05_nebel" or k.phase == "film", 5.0)
 	pruef(ok, "seitwärts durchgezwängt: draussen")

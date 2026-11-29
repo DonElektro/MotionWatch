@@ -69,7 +69,7 @@ const STEINMANNLI := [
 # the course (s = x, q = z)
 # =======================================================================================================================
 const DINGE := [
-	{"id": "seite1", "art": "fund", "s": -880.6, "q": 494.6, "top": 0.15, "form": "dose", "versteckt": true},
+	{"id": "seite1", "art": "fund", "s": -881.2, "q": 494.5, "top": 0.15, "form": "dose", "versteckt": true},
 	{"id": "seite2", "art": "fund", "s": -1023.4, "q": 435.6, "top": 0.1, "form": "dose"},
 	{"id": "stufe", "art": "block", "s": -1041.0, "q": 420.6, "ls": 1.0, "lq": 3.0, "top": 0.1, "boden_bei": [-1039.8, 420.6]},
 	{"id": "stamm1", "art": "balken", "s": -1128.0, "q": 403.0, "ls": 3.0, "lq": 0.22, "top": 0.5},
@@ -87,11 +87,10 @@ const AKTIONEN := [
 	{"id": "riss_gang", "art": "riss", "s": -855.4, "q": 489.7, "r": 0.7, "prompt": "Diesen Riss nehmen"},
 	{"id": "riss_sack", "art": "riss", "s": -855.4, "q": 491.4, "r": 0.7, "prompt": "Diesen Riss nehmen"},
 	{"id": "riss_eng", "art": "riss", "s": -855.4, "q": 488.1, "r": 0.7, "prompt": "Diesen Riss nehmen"},
-	{"id": "maggie_vor", "art": "maggie_hol", "s": -855.0, "q": 489.7, "r": 1.6, "ding": "seite1",
-		"weg": [[-857.0, 489.7], [-862.2, 489.7], [-868.9, 491.3], [-873.6, 492.7], [-877.0, 493.3], [-880.4, 494.4]],
+	{"id": "maggie_vor", "art": "maggie_hol", "s": -855.0, "q": 489.7, "r": 1.6, "ding": "seite1", "weg": "gang",
 		"prompt": "Maggie, such!", "bedingung": "riss", "einmal": true},
 	{"id": "lampe", "art": "lampe", "s": -856.4, "q": 489.7, "r": 1.4, "prompt": "Stirnlampe ein / aus", "bedingung": "seite1"},
-	{"id": "zwaengen", "art": "zwaengen", "s": -883.0, "q": 494.8, "r": 1.1, "prompt": "Seitwärts durchzwängen", "einmal": true},
+	{"id": "zwaengen", "art": "zwaengen", "s": -882.0, "q": 494.6, "r": 1.1, "prompt": "Seitwärts durchzwängen", "einmal": true},
 	# 2 the band
 	{"id": "sm_a", "art": "steinmann", "s": -962.0, "q": 456.0, "r": 1.8, "prompt": "Steinmannli ansehen"},
 	{"id": "sm_b", "art": "steinmann", "s": -959.0, "q": 463.0, "r": 1.6, "prompt": "Steinmannli ansehen"},
@@ -143,8 +142,8 @@ const DECKEN := [{"s": -852.0, "q": 490.0, "ls": 4.0, "lq": 2.5, "unten": 2.85, 
 		{"s": -870.0, "q": 492.4, "ls": 14.0, "lq": 3.4, "unten": 1.3, "oben": 1.3, "trenn": 9.0}]
 # the passage: crawl where its roof is lower than this over its floor (kit_k6_gelaende.gang_decke)
 const KRIECH_HOEHE := 1.0
-# the passage for walking (tests, Maggie): the chamber, the opening, the two low places, the crevice, the cleft
-const GANG_WEG := [[-855.0, 489.7], [-862.2, 489.7], [-868.9, 491.3], [-873.6, 492.7], [-877.0, 493.3], [-880.6, 494.4], [-883.0, 494.8]]
+# the passage for walking (Maggie, the guide, tests): its line from the opening to the cleft (kit_k6_gelaende GANG_A … GANG_B), t
+const GANG_T := [0.0, 0.1, 0.218, 0.34, 0.5, 0.62, 0.7, 0.85, 0.93]
 
 # =======================================================================================================================
 # who speaks, badges, finds, photos
@@ -181,7 +180,7 @@ const TAGEBUCH := {
 
 # photographed, never taken: [id, x, z, kind, name, what Blinki says, condition («lampe» | «sonne» | ""), radius]
 const FOTOS := [
-	["rauchquarz", -873.6, 492.9, "kristall", "Rauchquarz", "Eine Druse mit Rauchquarz. Sie bleibt, wo sie ist. Wir nehmen nur das Bild mit.", "lampe", 1.4],
+	["rauchquarz", -872.2, 492.8, "kristall", "Rauchquarz", "Eine Druse mit Rauchquarz. Sie bleibt, wo sie ist. Wir nehmen nur das Bild mit.", "lampe", 1.4],
 	["kanzel_klamm", -1060.0, 380.0, "aussicht", "Gemsband-Kanzel", "Da unten die Klamm. Da kommt niemand herein. Darum ist das Tal leer.", "", 2.6],
 	["arvenzapfen", -1150.0, 452.0, "gegenstand", "Arvenzapfen mit Tannenhäher-Loch", "Der Tannenhäher war schneller.", "", 1.6],
 	["maus_vorrat", -1128.0, 458.0, "gegenstand", "Vorratskammer einer Maus", "Arvennüsschen, ordentlich gestapelt. Ordentlicher als mein Speicher.", "", 1.8],
@@ -259,7 +258,7 @@ const SZENEN := [
 			{"t": 20.0, "k": "tagebuch_weg"}]}]},
 	{"id": "s04_gang", "titel": "Der Gang", "start": [-854.6, 489.7], "blick": [-862.2, 489.7], "schritte": [
 		{"sag": "Stirnlampe an. Und wo es niedrig wird: kriechen (C, Handy: Ducken).", "wer": "blinki"},
-		{"ziel": "Kriech durch den Gang nach Westen – zur hellen Stelle", "bis": "ort:-882.4,494.7,1.2",
+		{"ziel": "Kriech durch den Gang nach Westen – zur hellen Stelle", "bis": "ort:-881.6,494.6,1.2",
 			"hinweise": [[25.0, "Zu niedrig zum Gehen: zweimal C (Handy: Ducken, dann Kriechen).", "blinki"]]},
 		{"ziel": "Seitwärts durch den Spalt hinaus (Aktion)", "bis": "aktion:zwaengen",
 			"hinweise": [[15.0, "Am Ende: Aktion = seitwärts durchzwängen.", "blinki"]]}]},

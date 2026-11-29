@@ -546,11 +546,22 @@ func _weg_setzen() -> void:
 	"""the soft guide of the figure (kit_figur._fuehrung): the whole way, the chamber and the passage, then the way of the world
 	(kit_k6_gelaende.weg_genau: over the ramps of the gorge) - [s, q] = valley x, z here"""
 	if _weg.is_empty():
-		for p in daten.GANG_WEG:
-			_weg.append(Vector2(float(p[0]), float(p[1])))
-		_weg.append_array(G.weg_genau())
+		var gw := G.weg_genau()
+		if gw.size() > 0 and gw[0].x > -880.0:
+			_weg.append(Vector2(-850.0, 489.7))                 # (the way of the world starts in the passage already)
+		else:
+			_weg.append_array(gang_weg())
+		_weg.append_array(gw)
 	if kit.weg.size() != _weg.size():
 		kit.weg = _weg
+
+
+func gang_weg() -> PackedVector2Array:
+	"""the passage from the opening of the chamber to the cleft (its middle line)"""
+	var out := PackedVector2Array()
+	for t in daten.GANG_T:
+		out.append(G.GANG_A.lerp(G.GANG_B, float(t)))
+	return out
 
 
 func schritt_start(st: Dictionary) -> void:
@@ -701,7 +712,7 @@ func _sperren(ein: Dictionary) -> Dictionary:
 			var gb = G.gang_boden(v.x, v.y)
 			if gb != null and G.gang_decke(v.x, v.y) - float(gb) < float(daten.KRIECH_HOEHE) and kit.halt.haltung != "kriechen":
 				stop = "Zu niedrig. Kriechen! (C – zweimal; Handy: Ducken)"
-	if v.x < -883.2 and v.x > -886.5 and absf(v.y - 494.9) < 2.0 and not kit.erledigt.has("zwaengen"):
+	if v.x < -882.5 and v.x > -886.5 and absf(v.y - 494.9) < 2.0 and not kit.erledigt.has("zwaengen"):
 		stop = "Zu eng. Seitwärts durchzwängen (Aktion)."
 	if _im_bruch(v):
 		stop = "Eine Lücke! Nur mit einem Sprung (Leertaste)."
@@ -899,7 +910,7 @@ func _hund_ein(ein: Dictionary) -> void:
 			kit.aktion_fertig("spur")
 	if bool(ein.get("aktion", false)):
 		var se := _gs(float(S["seil"][0]), float(S["seil"][1]))
-		if not kit.funde.has("seite1") and hv.distance_to(Vector2(-880.6, 494.6)) < 1.8:
+		if not kit.funde.has("seite1") and hv.distance_to(G.anker_xz("gang_ritze")) < 1.8:
 			_maggie_bringt("seite1")
 		elif not kit.funde.has("seite3") and kit.erledigt.has("arve5") and hv.distance_to(Vector2(-1172.6, 471.2)) < 2.2:
 			_maggie_bringt("seite3")
@@ -1215,7 +1226,10 @@ func aktion(art: String, ak: Dictionary) -> void:
 				if kit.running and kit.hund != null and kit.hund.modus == "oben":
 					kit.hund.modus = "folgen")
 		"maggie_hol":
-			_maggie_holt_weg(str(d["ding"]), d["weg"])
+			var wp: Array = []
+			for p in gang_weg():
+				wp.append([p.x, p.y])
+			_maggie_holt_weg(str(d["ding"]), wp.slice(0, wp.size() - 1))
 		"spur":
 			if kit.hund != null:
 				var nx: Array = d["nach"]
