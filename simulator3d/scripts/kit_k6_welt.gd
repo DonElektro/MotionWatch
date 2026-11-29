@@ -133,6 +133,8 @@ func aufraeumen() -> void:
 		holder.queue_free()
 	if m != null and m.env != null:
 		m.env.fog_density = 0.0035
+		m.env.fog_sky_affect = 0.35                          # (main's values)
+		m.env.fog_aerial_perspective = 0.35
 	if m != null and _season_alt != null:
 		m.season = _season_alt
 		_season_alt = null
@@ -855,7 +857,10 @@ func _licht(dt: float) -> void:
 	m.env.fog_density = lerpf(0.0011, 0.06 if not lite else 0.05, nebel)
 	if nebel > 0.01:
 		m.env.fog_light_color = Color(0.82, 0.84, 0.86).lerp(Color(0.92, 0.92, 0.9), nebel)
-		m.env.fog_sky_affect = lerpf(0.3, 1.0, nebel)
+		m.env.fog_sky_affect = lerpf(0.35, 1.0, nebel)
+	# in the morning fog «nur Weiss» (Entwurf): without the aerial perspective the fog takes the blue of the sky and the far
+	# ridges stand as grey shapes against a blue sky (felsband_8.png, 29.11.); like Kapitel 4 in its fog
+	m.env.fog_aerial_perspective = lerpf(0.35, 0.0, smoothstep(0.05, 0.6, nebel))
 	if m.sun == null:
 		return
 	var abend := smoothstep(17.3, 19.8, std)
