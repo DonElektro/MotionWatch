@@ -150,6 +150,20 @@ func anlauf_sprung(x: float, z: float, ab_m: float) -> void:
 		print("     anlauf → ", k.par.tal_von(k.figur.pos()), " ", k.figur.zustand, " ", k.figur.log_.slice(-4))
 
 
+func arve_stand(id: String) -> Vector2:
+	"""where one stands to hug a stone pine: beside its trunk, on the side of the way"""
+	var a: Array = k.k3.ARVEN[id]
+	var c := Vector2(float(a[0]), float(a[1]))
+	var r := float(a[2]) * 1.6 / TAU
+	var best := c
+	var bd := 1.0e9
+	for p in G.weg_genau():
+		if p.distance_to(c) < bd:
+			bd = p.distance_to(c)
+			best = p
+	return c + (best - c).normalized() * (r + 0.7)
+
+
 func balancieren() -> bool:
 	var t := 0.0
 	while t < 25.0 and k.figur.zustand == "balance":
@@ -157,7 +171,7 @@ func balancieren() -> bool:
 		k.figur.balance = 0.0                               # (the test keeps the balance: we test the way, not the thumbs)
 		await _warte(0.2)
 		t += 0.2
-	return k.figur.zustand == "boden"
+	return await _bis(func(): return k.figur.zustand == "boden", 3.0)
 
 
 func k3(d: Dictionary) -> Dictionary:
@@ -386,12 +400,12 @@ func _teil3(als_start := false) -> void:
 	pruef(ok, "balanciert")
 	await geh([[-1132.2, 403.0]], 0.8)
 	for id in ["arve1", "arve2", "arve3", "arve4"]:
-		var ak: Dictionary = k.par.aktion(id)
-		var p: Vector2 = ak["p"]
-		await geh([[p.x + 1.4, p.y + 1.0]], 0.5)
+		var sp: Vector2 = arve_stand(id)
+		await geh([[sp.x, sp.y]], 0.5)
 		await aktion()
 	pruef(k.merker.has("umarmt_arve3") and not k.erledigt.has("arve4"), "Arven umarmt und gemessen (2 … 3½ Armlängen)")
-	await geh([[-1172.4, 472.6]], 0.4)
+	var s5: Vector2 = arve_stand("arve5")
+	await geh([[s5.x, s5.y]], 0.4)
 	await aktion()
 	raetsel += 1
 	ok = await _bis(func(): return k.erledigt.has("arve5"), 3.0)
@@ -441,7 +455,7 @@ func _teil4(als_start := false) -> void:
 	for st in S["hell"]:
 		var sv: Vector2 = G.schlucht_tal(float(st[0]), float(st[1]))
 		await springen_nach(sv.x, sv.y)
-	await springen_nach(G.schlucht_tal(21.0, -2.6).x, G.schlucht_tal(21.0, -2.6).y)
+	await springen_nach(G.schlucht_tal(21.3, 0.0).x, G.schlucht_tal(21.3, 0.0).y)
 	raetsel += 1
 	ok = await geh([gs(21.0, -2.8)], 0.6)
 	await _bis(func(): return szene() == "s15_fall1", 6.0)
