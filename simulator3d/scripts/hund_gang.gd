@@ -473,9 +473,18 @@ func _bewegen(dt: float) -> void:
 	if tempo > 0.2:
 		var vq := pos + fwd() * 0.32
 		var dh := _boden(vq.x, vq.z) - pos.y
+		var vq2 := pos + fwd() * 0.3
+		var ab := _boden(vq2.x, vq2.z) - pos.y
 		if dh > STUFE_SELBST:
 			tempo = 0.0
 			p = pos
+		elif ab < -0.3 and not _nass(vq2):                    # eine Kante hinunter: im Lauf springen, langsam an der Kante stehen
+			if tempo > 1.5:
+				var m3 := pos + fwd() * clampf(tempo * 0.35, 0.6, 1.6)
+				luft = {"stufe": "ausholen", "t": 0.0, "aus": 0.06, "ziel": Vector3(m3.x, _boden(m3.x, m3.z), m3.z), "hoch": 0.0, "v0": tempo}
+			else:
+				tempo = 0.0
+				p = pos
 		elif dh > 0.12:
 			var m := pos + fwd() * 0.5
 			luft = {"stufe": "ausholen", "t": 0.0, "aus": 0.06, "ziel": Vector3(m.x, _boden(m.x, m.z), m.z), "hoch": 0.0, "v0": tempo}
@@ -694,6 +703,10 @@ func _ziel(b: Dictionary, t_rest: float, gang_: bool) -> Vector3:
 	var fw := Vector3(-sin(hd), 0, -cos(hd))
 	var z := w + fw * halb
 	z.y = _boden(z.x, z.z) + PF_H
+	if z.y < pos.y - 0.15:                                   # dahinter geht es hinunter (Kante, Bach): nicht ins Leere treten
+		z = _neutral_welt(b)
+		if z.y < pos.y - 0.15:
+			z = (b["fuss"] as Vector3)
 	return z
 
 
@@ -792,7 +805,7 @@ func _schreiben() -> void:
 			"ausholen":
 				var u := clampf(float(luft["t"]) / float(luft["aus"]), 0.0, 1.0)
 				y_spr = -0.06 * sin(u * PI * 0.5)
-				p_spr = 0.12 * u
+				p_spr = 0.06 * u
 				ruecken = -0.25 * u
 			"flug":
 				var v: Vector3 = luft["v"]
@@ -994,6 +1007,8 @@ func _messen() -> void:
 		var pw: Vector3 = (b["pf"] as Node3D).global_position
 		var g := _boden(pw.x, pw.z)
 		if wasser == "" and luft.is_empty():
+			if pw.y - PF_H - g < min_boden - 0.02 and OS.has_environment("HUND_DEBUG"):
+				print("HUND_DEBUG bein ", b["i"], " paw ", pw, " boden ", g, " st ", b["st"], " fuss ", b["fuss"], " pos ", pos)
 			min_boden = minf(min_boden, pw.y - PF_H - g)
 		var i: int = b["i"]
 		if str(b["st"]) == "stand" and pose == null and luft.is_empty():
