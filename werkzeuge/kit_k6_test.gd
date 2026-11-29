@@ -107,6 +107,8 @@ func aktion() -> void:
 func aktion_bei(x: float, z: float) -> void:
 	await geh([[x, z]], 0.35, false)
 	await aktion()
+	if OS.get_environment("K6_LOG") != "":
+		print("     aktion bei ", k.par.tal_von(k.figur.pos()), " → ", k.par.aktion_bei(k.figur.pos(), false).get("id", "-"), " erledigt ", k.erledigt.keys().slice(-3))
 
 
 func springen_nach(x: float, z: float) -> void:
@@ -115,6 +117,8 @@ func springen_nach(x: float, z: float) -> void:
 	c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "sprung": true, "s": 0.6})
 	await _warte(1.2)
 	await _bis(func(): return k.figur.zustand == "boden", 3.0)
+	if OS.get_environment("K6_LOG") != "":
+		print("     sprung → ", k.par.tal_von(k.figur.pos()), " ", k.figur.zustand, " ", k.figur.log_.slice(-5))
 
 
 func balancieren() -> bool:

@@ -95,7 +95,7 @@ const AKTIONEN := [
 	{"id": "sm_b", "art": "steinmann", "s": -959.0, "q": 463.0, "r": 1.6, "prompt": "Steinmannli ansehen"},
 	{"id": "sm_c", "art": "steinmann", "s": -965.5, "q": 463.0, "r": 1.6, "prompt": "Steinmannli ansehen"},
 	{"id": "seite2_nehmen", "art": "fund", "s": -1023.4, "q": 435.6, "r": 1.5, "ding": "seite2"},
-	{"id": "maggie_runter", "art": "maggie_reichen", "s": -1041.6, "q": 420.6, "r": 1.4, "nach": [-1043.6, 421.4], "prompt": "Maggie hinunterheben", "einmal": true},
+	{"id": "maggie_runter", "art": "maggie_reichen", "s": -1041.2, "q": 420.6, "r": 2.2, "nach": [-1043.6, 421.4], "prompt": "Maggie hinunterheben", "einmal": true},
 	{"id": "spur", "art": "spur", "s": -1063.0, "q": 407.8, "r": 2.6, "nach": [-1078.0, 400.0], "prompt": "Maggie, such die Spur!", "einmal": true},
 	# 3 the forest
 	{"id": "stamm1_bal", "art": "balance", "s": -1124.6, "q": 403.0, "r": 1.3, "ding": "stamm1"},
