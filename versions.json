@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-11-28 22:06",
+ "generated": "2026-11-29 00:49",
  "versions": [
+  {
+   "version": "4.26.0",
+   "file": "webcam_bewegung_4_26_0.py",
+   "url": "",
+   "sha256": "daeccafa7b8869756fbc4f85882997247915a1d5e3ebaf7b711c64c81ff25df4",
+   "date": "2026-11-29 00:49",
+   "notes": "GoPro als Zusatzkamera: HERO8 und neuer über GoPro Labs – drei QR-Codes (WLAN, Adresse, Start mit 480p / 720p / 1080p), Live-Bild mit Bewegungserkennung, Aufnahme und Drehen wie jede Zusatzkamera; Empfänger mediamtx (Installation nach Rückfrage, feste Prüfsumme) oder einfach mit ffmpeg; bricht der Strom ab, kommt eine stille Meldung und der Start-Code erscheint wieder (Kameras → GoPro hinzufügen, auch im Pi-Fenster).",
+   "size": 3697094,
+   "sig": "f9dbf057b80079e153ba00d62e955890d8cf32b5025340d9fb7e809037b936ad7964f13ea525b4cfaac5674eaaa3e2784929e52287e1ba7810ac064fd07a590e",
+   "data": {
+    "file": "moveeye_daten_4_26_0.zip",
+    "url": "",
+    "sha256": "a52a7717aab101fb9cbd09381b06ffc49bb418dea6fea7d9e4173960eb163890",
+    "size": 18663540,
+    "sig": "dd11b4643d8d68d97c93da43738b9b9c9ec7395929489494f33a5051052a407b707b86f5dc14b1421570e8b5584c4fa3940a08583ca2ffb0766473d31af48002"
+   }
+  },
   {
    "version": "4.25.0",
    "file": "webcam_bewegung_4_25_0.py",
    "url": "",
    "sha256": "e7a0a58a65a2e5d2e473a55346042db1f13d1d960839cd5aa36d72cf3f19f300",
-   "date": "2026-11-28 19:58",
+   "date": "2026-11-28 22:51",
    "notes": "Wärmebild prüfen und reparieren (Mehr → Werkzeuge, nur Administrator): MoveEye prüft config.txt, SPI, I2C, Treiber pysenxor, Python-Pakete, Pins, Kopf- und Wärmebild und repariert, was geht (mit Rückfrage und Rückgängig). Die Thermal-90 nennt beim Start den genauen Grund, wenn sie nicht geht, schliesst danach alle Pins wieder und versucht es neu; das Kopfbild läuft immer weiter. Pins CS, nRESET und D_READY sind einstellbar.",
    "size": 3673857,
    "sig": "9a178ff9054cd7bf794f3ce062efb7dfa96bf5824d4db145d93e9b1091b9ddd052dde9125220257cb4ec5a89c2dacbc8c88c8ed7dfb287b53ad04f32cd474707",
@@ -136,23 +153,6 @@
     "sha256": "dd1945f0811f2eaa7c6ae393752a06d64d1e25d91892650695895b985c6a98a5",
     "size": 14319680,
     "sig": "bc604df0841bede2ba35f416b556887e98a6e760abcb744c69207456d14edd93ef7cf67de338a48691ec53d1054f4cdc151efc57446a50be6e53e56cd6659205"
-   }
-  },
-  {
-   "version": "4.16.1",
-   "file": "webcam_bewegung_4_16_1.py",
-   "url": "",
-   "sha256": "53e8719a9845a2b57372efdeb831d3cac766a3d3ed0efded6a154226860124be",
-   "date": "2026-11-28 00:41",
-   "notes": "OpenCV bleibt bei 4.x (opencv-python-headless>=4.8,<5 in requirements.txt, CI, Prüfsatz, HP und Einrichtung): OpenCV 5 kann das KI-Modell nicht lesen – klare Meldung «OpenCV 5.x cannot read this model» mit Hinweis pip install \"opencv-python-headless<5\" in der Fehlerhilfe",
-   "size": 4037653,
-   "sig": "6e3922696dfac9124b5d0087b927485751cc6fa5f741c9b573cfd240ca01a8a75d1782e470dbb1dad9635baeadfc7e0c94419bfa08ec9f6d184cf37b5764a500",
-   "data": {
-    "file": "moveeye_daten_4_16_1.zip",
-    "url": "",
-    "sha256": "1b94d5e5de4bd5ce503e9cfe484bb32534ae75e4cdf5db192a2303a4084799c6",
-    "size": 14308616,
-    "sig": "7a7f527964eaf8d1e5468f75ed439eee3d5a568eb2942ba02b16d0e60b876db5617df51e2f0722eb668d0a5db7c222d52a8474986a8403b808ce1a585a7fa803"
    }
   },
   {
