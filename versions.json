@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-11-29 00:49",
+ "generated": "2026-11-29 03:54",
  "versions": [
+  {
+   "version": "4.27.0",
+   "file": "webcam_bewegung_4_27_0.py",
+   "url": "",
+   "sha256": "e301bbf5ce66d2f5b5eb8c50a43f73f7d329beb36dea9480ffcae015728f2d06",
+   "date": "2026-11-29 03:54",
+   "notes": "Die Kacheln der Homepage-Startseite zeigen kleine Bewegungs-Skizzen als Symbole; ein Schalter wählt «Text», «Symbol + Text» (ab Werk) oder «Nur Symbol».",
+   "size": 3697863,
+   "sig": "8b039d440f368306fe1d43dcb62e85d317d41a04737c73ec0b3c161226b9b0f70516e0998a36b78bed05d1c0af4978581eafa931d0d66608d940b395f57f240a",
+   "data": {
+    "file": "moveeye_daten_4_27_0.zip",
+    "url": "",
+    "sha256": "52f73fc8d9371e3ab60f791294072ca162aae62ce99611b58d6c8a2843dd1413",
+    "size": 18688035,
+    "sig": "fbbbda7265b5396d8b6946221dbe8a520386c8e08243d1a39ac3ff0af3ce1026609837679e8756f1adfb2c81dc54e96a752051807c55514a76539d7275dbe209"
+   }
+  },
   {
    "version": "4.26.0",
    "file": "webcam_bewegung_4_26_0.py",
    "url": "",
    "sha256": "daeccafa7b8869756fbc4f85882997247915a1d5e3ebaf7b711c64c81ff25df4",
-   "date": "2026-11-29 00:49",
+   "date": "2026-11-29 03:07",
    "notes": "GoPro als Zusatzkamera: HERO8 und neuer über GoPro Labs – drei QR-Codes (WLAN, Adresse, Start mit 480p / 720p / 1080p), Live-Bild mit Bewegungserkennung, Aufnahme und Drehen wie jede Zusatzkamera; Empfänger mediamtx (Installation nach Rückfrage, feste Prüfsumme) oder einfach mit ffmpeg; bricht der Strom ab, kommt eine stille Meldung und der Start-Code erscheint wieder (Kameras → GoPro hinzufügen, auch im Pi-Fenster).",
    "size": 3697094,
    "sig": "f9dbf057b80079e153ba00d62e955890d8cf32b5025340d9fb7e809037b936ad7964f13ea525b4cfaac5674eaaa3e2784929e52287e1ba7810ac064fd07a590e",
@@ -136,23 +153,6 @@
     "sha256": "d43005a7bc11445cd157d589d54aea6a948d4aac08b262e5bf029623166b7ce4",
     "size": 14449814,
     "sig": "33ed98415f25f240c83efced915c871bd8f31b2f629111636da2567ac94370819bb9de57bf0c77a2ac1d5fb722e302e3ce9d1c05022cc4f3ae95a8c787ec9e08"
-   }
-  },
-  {
-   "version": "4.17.1",
-   "file": "webcam_bewegung_4_17_1.py",
-   "url": "",
-   "sha256": "022c5a07ffa40c837a269b4d8aa6080cf4cb6da2ed34020ce4e870f819ab77d5",
-   "date": "2026-11-28 00:41",
-   "notes": "Verlauf: «Zeitraffer» mit «Videos / Fotos», Hinweis ohne Video · Simulator verbinden / trennen ist kein Stromausfall (keine Push, kein Sabotage-Alarm), Schalter «keine Push, solange der Simulator verbunden ist»",
-   "size": 4040696,
-   "sig": "52c8cbdd682d56f0463910b6485b855768fe5ed71b5a9d7973b95c10e0ee2a14a50f9f79086912fa67ed5d715591437fa2724271f67c817a25da0e825ed97f0b",
-   "data": {
-    "file": "moveeye_daten_4_17_1.zip",
-    "url": "",
-    "sha256": "dd1945f0811f2eaa7c6ae393752a06d64d1e25d91892650695895b985c6a98a5",
-    "size": 14319680,
-    "sig": "bc604df0841bede2ba35f416b556887e98a6e760abcb744c69207456d14edd93ef7cf67de338a48691ec53d1054f4cdc151efc57446a50be6e53e56cd6659205"
    }
   },
   {
