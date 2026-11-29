@@ -552,9 +552,12 @@ OP_JS = r"""
   OP.hit = e => { if (!map) return false; const ls = OP.layers(); if (!ls.length) return false;
     try { return map.queryRenderedFeatures(e.point, {layers: ls}).length > 0; } catch (x) { return false; } };
   function addLayers(pk) {
-    if (!map || map.getSource(lid(pk, DEF[pk].gruppen[0][0], "s"))) return;
+    if (!map) return;
     const ft = font();
     DEF[pk].gruppen.forEach(([g, n, c]) => {
+      if (map.getLayer(lid(pk, g, "p"))) return;                 // this group is there (a try before may have stopped half-way)
+      ["c", "n"].forEach(s => { if (map.getLayer(lid(pk, g, s))) map.removeLayer(lid(pk, g, s)); });
+      if (map.getSource(lid(pk, g, "s"))) map.removeSource(lid(pk, g, "s"));
       (pk === "trinkwasser" ? [g] : Object.keys(KIND).filter(k => !TWK.has(k))).forEach(k => { const id = "op-k-" + pk + "-" + g + "-" + k; if (!map.hasImage(id)) map.addImage(id, icon(KIND[k][0], c), {pixelRatio: 2}); });
       map.addSource(lid(pk, g, "s"), {type: "geojson", data: EMPTY, cluster: true, clusterMaxZoom: 12, clusterRadius: 42, attribution: ATTR()});
       map.addLayer({id: lid(pk, g, "c"), type: "circle", source: lid(pk, g, "s"), filter: ["has", "point_count"],
@@ -684,10 +687,13 @@ OP_JS = r"""
   // ---- start: wait for the map of the page (639zzq)
   function attach(m) {
     map = m; OP.map = m; OP.stage = "attach";
-    const go = () => { try { lineLayers(); Object.keys(DEF).forEach(pk => { if (usable(pk)) { addLayers(pk); vis(pk); } }); OP.ready = true; } catch (e) { OP.err = String(e); } };
+    const go = () => { try { OP.ready = false; lineLayers(); Object.keys(DEF).forEach(pk => { if (usable(pk)) { addLayers(pk); vis(pk); } }); OP.ready = true; OP.err = ""; } catch (e) { OP.err = String(e); } };
     // the map may have fired «load» already while another layer (Wildcamp) still loads its data: try again on every event
-    const tryGo = () => { if (!m.getSource("op-line") && (m.isStyleLoaded() || m.loaded())) go(); };
+    // and a few times a second until it worked (a try while the style still loads fails and is simply repeated)
+    let tries = 0;
+    const tryGo = () => { if (OP.ready && m.getSource("op-line")) return; if (m.isStyleLoaded() || m.loaded() || tries > 10) go(); };
     tryGo(); ["load", "styledata", "idle"].forEach(n => m.on(n, tryGo));
+    const iv = setInterval(() => { tries++; if (OP.ready && m.getSource("op-line")) { if (tries > 20) clearInterval(iv); return; } tryGo(); if (tries > 600) clearInterval(iv); }, 300);
     m.on("styleimagemissing", e => { const q = String(e.id || "").split("-"); if (q[0] !== "op" || q[1] !== "k" || !DEF[q[2]] || !KIND[q[4]] || m.hasImage(e.id)) return;
       try { m.addImage(e.id, icon(KIND[q[4]][0], col(q[2], q[3])), {pixelRatio: 2}); } catch (x) {} });   // after a new style (Standard / Topo)
     m.on("click", e => { if (busy() || OP.hit(e)) return; origin = [e.lngLat.lat, e.lngLat.lng]; });
