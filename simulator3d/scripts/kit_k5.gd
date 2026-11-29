@@ -112,6 +112,8 @@ func _szene_zustand() -> void:
 	_sz_alt = kit.szene_i
 	_karte_zeigen([])                                     # (a card of a scene before never stays)
 	var sid := str(kit.daten.SZENEN[kit.szene_i]["id"])
+	if sid == "s11_schatz" and not mauer_offen:
+		_mauer_auf(true)                                  # (a jump into the last scene: the cleft is open)
 	var i := ["s01_aufbruch", "s02_wind", "s03_sturm", "s04_hand", "s05_steinmann", "s06_kartenstueck", "s07_gipfel"].find(sid)
 	if i >= 0:
 		if not nacht:
