@@ -144,7 +144,7 @@ def innen(datei):
     home = os.environ["HOME"]
     rec = os.path.join(home, "rec"); os.makedirs(rec, exist_ok=True)
     CFG.update(record_dir=rec, sim_on=False, armed=True, lang="de", clap_on=False, wandern_zr_s=1.0, wandern_clip_vor=2.0, wandern_clip_nach=2.0,
-               kopf_ov="sim:1", gpsmod_on=True, latitude=46.8, longitude=9.5, thermal_on=True, qrk_on=True, blinki_clap=False)
+               kopf_ov="sim:1", gpsmod_on=True, wh_live=False, latitude=46.8, longitude=9.5, thermal_on=True, qrk_on=True, blinki_clap=False)
     G["save_settings"] = lambda *a, **k: None
     G["save_settings_flush"] = lambda *a, **k: None
     G["WD_FREI_S"] = 0.5; G["WD_SAVE_S"] = 0.5; G["WD_SPUR_S"] = 0.5
@@ -344,7 +344,7 @@ def web(datei, bilder):
     cfg = os.path.join(tmp, "mw"); os.makedirs(cfg)
     st = {"source": "demo", "sim_on": False, "sim_url": "http://127.0.0.1:9", "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False,
           "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False, "arm_delay": 0,
-          "record_dir": os.path.join(tmp, "rec"), "wandern_zr_s": 1.0, "ui_simple": False}
+          "record_dir": os.path.join(tmp, "rec"), "wandern_zr_s": 1.0, "ui_simple": False, "wh_live": False}
     with open(os.path.join(cfg, "motionwatch_settings.json"), "w") as f:
         json.dump({"cfg": st}, f)
     base = "http://127.0.0.1:%d" % port
