@@ -680,6 +680,8 @@ func sync(dt: float) -> void:
 	var keep_x: float = br.position.x if a.variant == "drunk" else 0.0
 	br.position = Vector3(lerpf(keep_x, br.position.x, wf), br.position.y * wf, br.position.z * wf)
 	br.rotation = Vector3(br.rotation.x * wf, 0.0, br.rotation.z if a.variant == "drunk" else br.rotation.z * wf)
+	if a.controlled:                                             # the player: ik_nach() may retarget once more this frame
+		_clip_pose()
 	_retarget(wf)
 	_n += 1
 	if dt == 0.0 or _n % 2 == 0:
@@ -693,6 +695,184 @@ func sync(dt: float) -> void:
 func _nach_clip() -> void:
 	"""figur_mensch.gd: after the clip (pelvis height of the body, bent back of the older ones)"""
 	pass
+
+
+# ---- Hände und Füsse an Zielpunkten (Klettern und Hüpfen echt, 28.11.2026) --------------------------------------------
+# anim_mensch.gd (ik) knows the points: kit_figur.gd sets them after it moved the figure and calls anim.ik_spaet(), which
+# solves the joints of actor.gd and then calls ik_nach() here: the joints once more onto the bones (from the pose of the
+# clip of this frame), then two bones each exactly onto the points (in the space of the skeleton: the build may be wide),
+# the feet flat, and no foot under the ground. Only the player figure, only while kit_figur.gd asks for it.
+var _clip_q := {}                         # bone -> local rotation after the clip (this frame), before _retarget
+var _clip_pel := Vector3.ZERO
+var _ank_h := -1.0                        # ankle above the sole (body_root space, reference pose)
+const IK_HAND := {"h0": ["upperarm_l", "lowerarm_l", "hand_l"], "h1": ["upperarm_r", "lowerarm_r", "hand_r"]}
+const IK_FUSS := {"f0": ["thigh_l", "calf_l", "foot_l"], "f1": ["thigh_r", "calf_r", "foot_r"]}
+var ik_fehler := {}                       # tests: key -> distance of the bone to its point after the pass (m)
+
+
+func _clip_pose() -> void:
+	for b in CHAINS:
+		if _bi.has(b):
+			_clip_q[b] = skel.get_bone_pose_rotation(_bi[b])
+	if _bi.has("pelvis"):
+		_clip_pel = skel.get_bone_pose_position(_bi["pelvis"])
+
+
+func ik_nach() -> void:
+	if skel == null or a.anim == null or _clip_q.is_empty():
+		return
+	for b in _clip_q:
+		skel.set_bone_pose_rotation(_bi[b], _clip_q[b])
+	if _bi.has("pelvis"):
+		skel.set_bone_pose_position(_bi["pelvis"], _clip_pel)
+	_retarget(_w_full)
+	_ik_pass()
+
+
+func fuss_welt(i: int):
+	"""kit_figur.gd: where the sole of foot i (0 left, 1 right) is now (world), null without a skeleton"""
+	var b: String = "foot_l" if i == 0 else "foot_r"
+	if skel == null or not _bi.has(b):
+		return null
+	var up_w: float = a.body_root.global_transform.basis.get_scale().y
+	return skel.global_transform * skel.get_bone_global_pose(_bi[b]).origin - Vector3(0, _ankle_h() * up_w, 0)
+
+
+func _ankle_h() -> float:
+	if _ank_h < 0.0:
+		_ank_h = 0.08
+		if _bi.has("foot_l"):
+			_ank_h = clampf(_bone_rest_body("foot_l").y, 0.03, 0.16)
+	return _ank_h
+
+
+func _ik_pass() -> void:
+	var A = a.anim
+	var ziele: Dictionary = A.ik
+	ik_fehler = {}
+	if ziele.is_empty():
+		return
+	var sx: Transform3D = skel.global_transform
+	var inv := sx.affine_inverse()
+	var up_w: float = a.body_root.global_transform.basis.get_scale().y
+	var ank: Vector3 = Vector3(0, _ankle_h() * up_w, 0)
+	var bi := inv.basis                                       # directions world -> skeleton
+	var vor: Vector3 = -a.global_transform.basis.z.normalized()
+	var rechts: Vector3 = a.global_transform.basis.x.normalized()
+	for hk in IK_HAND:
+		if not ziele.has(hk) or not _bi.has(IK_HAND[hk][2]):
+			continue
+		var e: Array = ziele[hk]
+		var T: Vector3 = e[0]
+		var sh_w: Vector3 = sx * skel.get_bone_global_pose(_bi[IK_HAND[hk][0]]).origin
+		var hand_l: float = 0.075 * up_w                        # wrist -> middle of the palm
+		var wrist: Vector3 = T - (T - sh_w).normalized() * hand_l
+		var aus := rechts * (1.0 if hk == "h1" else -1.0)
+		_zwei(IK_HAND[hk], inv * wrist, float(e[1]), bi * (Vector3(0, -0.8, 0) + aus * 0.55 - vor * 0.2))
+		if float(e[1]) > 0.99:
+			ik_fehler[hk] = (sx * skel.get_bone_global_pose(_bi[IK_HAND[hk][2]]).origin).distance_to(wrist)
+	for fk in IK_FUSS:
+		var bones: Array = IK_FUSS[fk]
+		if not _bi.has(bones[2]):
+			continue
+		var kk: String = "k" + str(fk).substr(1)
+		if ziele.has(kk):                                       # a knee onto a ledge: the thigh to the knee, the shin along
+			var e2: Array = ziele[kk]
+			_zielen(bones[0], bones[1], inv * (e2[0] as Vector3), float(e2[1]))
+			_zielen(bones[1], bones[2], inv * (e2[2] as Vector3), float(e2[1]))
+			if float(e2[1]) > 0.99:
+				ik_fehler[kk] = (sx * skel.get_bone_global_pose(_bi[bones[1]]).origin).distance_to(e2[0])
+			continue
+		var aus2 := rechts * (1.0 if fk == "f1" else -1.0)
+		var pol2: Vector3 = bi * (vor + aus2 * 0.12)
+		if ziele.has(fk):
+			var e3: Array = ziele[fk]
+			var tgt: Vector3 = (e3[0] as Vector3) + ank
+			var w := float(e3[1])
+			var ferse: float = float(e3[2]) if e3.size() > 2 else 0.0      # heel up (push-off from the forefoot)
+			if ferse > 0.0:
+				tgt += Vector3(0, 0.13 * up_w * sin(ferse), 0) - vor * 0.13 * up_w * (1.0 - cos(ferse))
+			_zwei(bones, inv * tgt, w, pol2)
+			_flach(bones[2], w, ferse)
+			if w > 0.99:
+				ik_fehler[fk] = (sx * skel.get_bone_global_pose(_bi[bones[2]]).origin).distance_to(tgt)
+		if bool(ziele.get("boden", false)):                     # never a sole under the ground
+			var fw: Vector3 = sx * skel.get_bone_global_pose(_bi[bones[2]]).origin
+			var g: float = A.boden(fw.x, fw.z, a.main.ground_y(fw.x, fw.z))
+			if fw.y - ank.y < g - 0.004:
+				_zwei(bones, inv * (Vector3(fw.x, g, fw.z) + ank), 1.0, pol2)
+				_flach(bones[2], 1.0)
+
+
+func _glob_q(i: int) -> Quaternion:
+	return skel.get_bone_global_pose(i).basis.get_rotation_quaternion()
+
+
+func _setz_glob(i: int, gq: Quaternion, w: float) -> void:
+	var pi_ := skel.get_bone_parent(i)
+	var pq: Quaternion = _glob_q(pi_) if pi_ >= 0 else Quaternion.IDENTITY
+	var loc: Quaternion = (pq.inverse() * gq).normalized()
+	if w < 0.999:
+		loc = skel.get_bone_pose_rotation(i).slerp(loc, w)
+	skel.set_bone_pose_rotation(i, loc)
+
+
+func _zielen(b0: String, b1: String, t: Vector3, w: float) -> void:
+	"""turn bone b0 so that the origin of b1 lies on the line to t (skeleton space)"""
+	var i0: int = _bi[b0]
+	var i1: int = _bi[b1]
+	var r: Vector3 = skel.get_bone_global_pose(i0).origin
+	var m: Vector3 = skel.get_bone_global_pose(i1).origin
+	if (m - r).length() < 0.0001 or (t - r).length() < 0.0001:
+		return
+	_setz_glob(i0, Quaternion((m - r).normalized(), (t - r).normalized()) * _glob_q(i0), w)
+
+
+func _zwei(bones: Array, t: Vector3, w: float, pol = null) -> void:
+	"""two-bone IK (skeleton space): the joint bends towards pol (skeleton space: knees forward, elbows down and out),
+	without pol to the side where it is now (actor.gd solved it already)"""
+	var i0: int = _bi[bones[0]]
+	var i1: int = _bi[bones[1]]
+	var i2: int = _bi[bones[2]]
+	var r: Vector3 = skel.get_bone_global_pose(i0).origin
+	var m: Vector3 = skel.get_bone_global_pose(i1).origin
+	var e: Vector3 = skel.get_bone_global_pose(i2).origin
+	var la := (m - r).length()
+	var lb := (e - m).length()
+	var dv := t - r
+	if la < 0.001 or lb < 0.001 or dv.length() < 0.001:
+		return
+	var u := dv.normalized()
+	var d := clampf(dv.length(), absf(la - lb) + 0.002, la + lb - 0.002)
+	var perp := (m - r) - u * (m - r).dot(u)
+	if pol is Vector3:
+		var pp: Vector3 = (pol as Vector3) - u * (pol as Vector3).dot(u)
+		if pp.length() > 0.05:
+			perp = pp
+	if perp.length() < 0.0005:
+		perp = (e - m) - u * (e - m).dot(u)
+	if perp.length() < 0.0005:
+		perp = u.cross(Vector3(1, 0, 0))
+	var pn := perp.normalized()
+	var x := (la * la - lb * lb + d * d) / (2.0 * d)
+	var h := sqrt(maxf(0.0, la * la - x * x))
+	var m2 := r + u * x + pn * h
+	_setz_glob(i0, Quaternion((m - r).normalized(), (m2 - r).normalized()) * _glob_q(i0), w)
+	var m3: Vector3 = skel.get_bone_global_pose(i1).origin
+	var e3: Vector3 = skel.get_bone_global_pose(i2).origin
+	var e2 := r + u * d
+	if (e3 - m3).length() > 0.0001 and (e2 - m3).length() > 0.0001:
+		_setz_glob(i1, Quaternion((e3 - m3).normalized(), (e2 - m3).normalized()) * _glob_q(i1), w)
+
+
+func _flach(b: String, w: float, ferse := 0.0) -> void:
+	"""the foot flat as when standing (the yaw of the figure), whatever the body does; ferse: the heel up (radians)"""
+	if not _ref_body.has(b):
+		return
+	var rb := Quaternion(a.body_root.global_transform.basis.orthonormalized())
+	var ra := Quaternion(a.global_transform.basis.orthonormalized())
+	var kipp := Quaternion(Vector3.RIGHT, -ferse)          # body space: toes stay, the heel comes up
+	_setz_glob(_bi[b], ((rb * Quaternion(_K)).inverse() * ra * kipp * (_ref_body[b] as Quaternion)).normalized(), w)
 
 
 func _joint_q(b: String) -> Variant:

@@ -228,7 +228,13 @@ func _compose() -> Mesh:
 			if pn == "haar":
 				full = "haar_" + hair_key
 			if parts.has(full) and bool(use.get(full, false)):
-				arrs.append(parts[full])
+				arrs.append(_schuh(parts[full]) if pn == "schuh" else parts[full])
+		# 28.11.2026 (grüne Flecken an Knien, Handgelenken, nackter Fuss): the parts of the clothes do not meet (gaps of
+		# 1-3 cm at the hem of the short trousers / sleeves, the wrist and the boot) - the background or the thermal twin
+		# showed through. Under long clothes the bare limb is there as a lining: same surface, colour of the cloth, 2 mm in.
+		var futter := {"hose": "bare_leg", "jacke": "bare_arm"}
+		if futter.has(g[0]) and not arrs.is_empty() and parts.has(futter[g[0]]) and not bool(use.get(futter[g[0]], false)):
+			arrs.append(_futter(parts[futter[g[0]]], arrs[0]))
 		if arrs.is_empty():
 			continue
 		var arr: Array = arrs[0] if arrs.size() == 1 else _merge(arrs)
@@ -241,6 +247,113 @@ func _compose() -> Mesh:
 	var m := im.get_mesh()
 	_meshes[key] = m
 	return m
+
+
+static func _schuh(arr: Array) -> Array:
+	"""28.11.2026 «nackter Fuss»: the shoes of the pack have the shape of a bare foot (toes). Front and low part smoothed
+	(Taubin: no shrinking) into a closed toe cap, 2 mm bigger, the sole darker - made once per body (cached in _meshes)"""
+	var V: PackedVector3Array = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var n := V.size()
+	if n == 0 or I.size() < 3:
+		return arr
+	var rep := PackedInt32Array()                        # the same place = one point (seams of normals / uvs)
+	rep.resize(n)
+	var seen := {}
+	for i in range(n):
+		var k := V[i].snapped(Vector3.ONE * 0.0004)
+		if not seen.has(k):
+			seen[k] = i
+		rep[i] = seen[k]
+	var nb := {}
+	for t in range(0, I.size() - 2, 3):
+		for e in [[I[t], I[t + 1]], [I[t + 1], I[t + 2]], [I[t + 2], I[t]]]:
+			var a0: int = rep[e[0]]
+			var b0: int = rep[e[1]]
+			if not nb.has(a0):
+				nb[a0] = {}
+			if not nb.has(b0):
+				nb[b0] = {}
+			nb[a0][b0] = true
+			nb[b0][a0] = true
+	var lo := 1.0e9
+	var hi := -1.0e9
+	for v in V:
+		lo = minf(lo, v.y)
+		hi = maxf(hi, v.y)
+	var hh := maxf(hi - lo, 0.05)
+	var P := {}
+	for r in nb:
+		P[r] = V[r]
+	for it in range(24):                                 # Taubin: +0.6 then -0.63 (smooth without shrinking)
+		var lam := 0.6 if it % 2 == 0 else -0.63
+		var Q := {}
+		for r in nb:
+			var wy: float = 1.0 - smoothstep(0.45, 0.75, ((V[r] as Vector3).y - lo) / hh)   # the low part: toes, sole edge
+			if wy <= 0.0:
+				continue
+			var acc := Vector3.ZERO
+			for o in nb[r]:
+				acc += P[o]
+			acc /= float((nb[r] as Dictionary).size())
+			Q[r] = (P[r] as Vector3) + (acc - (P[r] as Vector3)) * lam * wy
+		for r in Q:
+			P[r] = Q[r]
+	var N := PackedVector3Array()                        # new normals from the smoothed faces
+	N.resize(n)
+	var acc_n := {}
+	for t in range(0, I.size() - 2, 3):
+		var pa: Vector3 = P.get(rep[I[t]], V[I[t]])
+		var pb: Vector3 = P.get(rep[I[t + 1]], V[I[t + 1]])
+		var pc: Vector3 = P.get(rep[I[t + 2]], V[I[t + 2]])
+		var fn := (pb - pa).cross(pc - pa)
+		for j in range(3):
+			var r2: int = rep[I[t + j]]
+			acc_n[r2] = (acc_n.get(r2, Vector3.ZERO) as Vector3) + fn
+	var N0: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var sgn := 1.0
+	if N0.size() == n and acc_n.has(rep[0]) and (acc_n[rep[0]] as Vector3).dot(N0[0]) < 0.0:
+		sgn = -1.0                                       # (winding the other way round)
+	var C := PackedColorArray()
+	var C0 = arr[Mesh.ARRAY_COLOR]
+	C.resize(n)
+	for i in range(n):
+		var r3: int = rep[i]
+		var nn: Vector3 = (acc_n.get(r3, Vector3.UP) as Vector3) * sgn
+		nn = nn.normalized() if nn.length() > 0.000001 else (N0[i] if N0.size() == n else Vector3.UP)
+		N[i] = nn
+		V[i] = (P.get(r3, V[i]) as Vector3) + nn * 0.004
+		var c: Color = (C0 as PackedColorArray)[i] if C0 is PackedColorArray and (C0 as PackedColorArray).size() == n else Color(1, 1, 1)
+		C[i] = c.darkened(0.6) if V[i].y - lo < 0.014 else c   # the sole
+	var out := arr.duplicate()
+	out[Mesh.ARRAY_VERTEX] = V
+	out[Mesh.ARRAY_NORMAL] = N
+	out[Mesh.ARRAY_COLOR] = C
+	out[Mesh.ARRAY_TANGENT] = null
+	return out
+
+
+static func _futter(skin_arr: Array, stoff: Array) -> Array:
+	"""the bare limb as a lining under the cloth: the vertex colour of the cloth, pushed 2 mm inwards"""
+	var out := skin_arr.duplicate()
+	var V: PackedVector3Array = (skin_arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var N: PackedVector3Array = skin_arr[Mesh.ARRAY_NORMAL]
+	for i in range(mini(V.size(), N.size())):
+		V[i] -= N[i] * 0.002
+	out[Mesh.ARRAY_VERTEX] = V
+	var col := Color(1, 1, 1)
+	var sc = stoff[Mesh.ARRAY_COLOR]
+	if sc is PackedColorArray and (sc as PackedColorArray).size() > 0:
+		var acc := Color(0, 0, 0, 0)
+		var n := mini(200, (sc as PackedColorArray).size())
+		for i in range(n):
+			acc += (sc as PackedColorArray)[i * (sc as PackedColorArray).size() / n]
+		col = acc / float(n)
+	var C := PackedColorArray()
+	C.resize(V.size())
+	C.fill(col)
+	out[Mesh.ARRAY_COLOR] = C
+	return out
 
 
 static func _merge(list: Array) -> Array:

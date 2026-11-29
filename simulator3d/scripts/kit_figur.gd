@@ -44,6 +44,18 @@ var _absprung := {}                  # where the last jump started: {p, top, din
 var _coyote := 0.0
 var log_: Array = []                 # the last states (tests)
 var kinder := false                  # Kindermodus: helps automatically
+# 28.11.2026 «Klettern und Hüpfen echt»: Ansatz vor dem Sprung, Landung abfedern, Hände und Füsse an Kante, Sprossen, Steinen
+var _ansatz := {}                    # before a jump: {"bis", "mv", "tief", "f": [left sole, right sole]}
+var _flug := {}                      # in the air: {"t0", "ziel" (stone or null)}
+var _land := {}                      # after landing: {"t0", "bis", "f": [..], "s", "klein", "blick"}
+var _ik_bis := 0.0
+var _flug_T := 0.0
+var _stein_bein := 1                 # stepping stones: the leg that lands next (they take turns, like running over a brook)
+var _puffer := -1.0                  # jump pressed in the air / while landing: the next stone follows by itself
+var _puffer_mv := Vector2.ZERO
+const STEIN_HALT := 0.12             # s on one foot before the next take-off (balance, the eyes on the next stones)
+const LEITER_V := 0.8                # m/s up the rungs (real: 0.4-0.9)
+const ANSATZ_S := 0.15               # s: knees bend before a jump from the stand (running: shorter)
 
 
 func _init(k) -> void:
@@ -129,15 +141,29 @@ func vor(dt: float, ein: Dictionary) -> void:
 		mv = _fuehrung(mv)
 		a.ctl_move = mv
 		a.ctl_run = bool(ein.get("run", false))
-		if bool(ein.get("aktion", false)):
+		if bool(_land.get("einbein", false)) and bool(_land.get("klein", false)) and kit.uhr < float(_land["bis"]):
+			a.ctl_move = Vector2.ZERO                             # on a stone: the stick only aims the next jump
+		if not _ansatz.is_empty():
+			if float(a.cur_speed) < 1.0 or int(_ansatz.get("stand", -1)) >= 0:
+				a.ctl_move = Vector2.ZERO                         # from the stand: the feet stay while the knees bend
+		elif bool(ein.get("aktion", false)):
 			_aktion_start()
-		elif bool(ein.get("sprung", false)):
-			_springen(mv)
+		elif bool(ein.get("sprung", false)) or (_puffer > 0.0 and kit.uhr - _puffer < 0.5):
+			var mv2: Vector2 = mv if bool(ein.get("sprung", false)) else _puffer_mv
+			if bool(_land.get("einbein", false)) and kit.uhr - float(_land["t0"]) < STEIN_HALT:
+				_puffer = kit.uhr                                  # first the foot must hold: then on in the rhythm
+				_puffer_mv = mv2
+			else:
+				_puffer = -1.0
+				_ansatz_start(mv2)
 	elif zustand == "film":
 		a.ctl_move = kit.film_move
 		a.ctl_run = kit.film_run
 	else:
 		a.ctl_move = Vector2.ZERO
+		if zustand == "luft" and bool(ein.get("sprung", false)) and bool(_flug.get("stein", false)):
+			_puffer = kit.uhr                                      # pressed before landing: the next stone in the rhythm
+			_puffer_mv = ein.get("mv", Vector2.ZERO)
 
 
 func _fuehrung(mv: Vector2) -> Vector2:
@@ -178,6 +204,11 @@ func _fuehrung(mv: Vector2) -> Vector2:
 func nach(dt: float, ein: Dictionary) -> void:
 	if not ok():
 		return
+	_nach_zustand(dt, ein)
+	_glieder(dt)
+
+
+func _nach_zustand(dt: float, ein: Dictionary) -> void:
 	match zustand:
 		"boden":
 			_boden(dt)
@@ -210,6 +241,9 @@ func nach(dt: float, ein: Dictionary) -> void:
 func _boden(dt: float) -> void:
 	"""on the ground: the move of this frame, checked in steps of at most BODEN_SCHRITT (fast run up to 40 m/s: a frame is
 	0.7 m - checked at once a slope looked like a step / an edge: blocked, a mantle, flying off downhill). Slow: one step, as ever."""
+	if not _ansatz.is_empty() and kit.uhr >= float(_ansatz["bis"]):
+		_springen(_ansatz["mv"])                          # (_springen reads the take-off leg, then clears _ansatz)
+		return
 	var ende: Vector3 = a.position
 	var start: Vector3 = _p0
 	var Lg := Vector2(ende.x - start.x, ende.z - start.z).length()
@@ -288,9 +322,13 @@ func _springen(mv: Vector2) -> void:
 	var p := pos()
 	var ziel = _stein_ziel(mv)
 	_absprung = {"p": p, "top": y, "ding": par.ding_bei(p)}
+	var stein := false
 	if ziel is Vector3:                                   # stepping stones: the jump lands on the next stone
-		var T := 0.55
 		var d: Vector3 = ziel - p
+		var hd := Vector2(d.x, d.z).length()
+		var T := clampf(0.27 + 0.065 * hd + 0.15 * maxf(0.0, d.y), 0.3, 0.45)   # a real flight: short hops are quick
+		stein = true
+		_flug_T = T
 		vh = Vector3(d.x, 0, d.z) / T
 		vy = (d.y + 0.5 * GRAV * T * T) / T
 		a.heading = atan2(-d.x, -d.z)
@@ -299,15 +337,73 @@ func _springen(mv: Vector2) -> void:
 		var spd: float = float(a.cur_speed)
 		vh = vorne() * spd if spd > 0.2 else Vector3(mv.x, 0, mv.y) * 1.5
 		vy = SPRUNG_V
+	var stand: int = int(_ansatz.get("stand", 1 - _stein_bein)) if stein else -1
+	var fuss_ab = (_ansatz["f"] as Array)[stand] if stein and _ansatz.has("f") and stand >= 0 else null
+	_flug = {"t0": kit.uhr, "ziel": ziel, "lauf": Vector2(vh.x, vh.z).length(), "stein": stein, "bein": (1 - stand) if stein else -1}
+	if stein:
+		_flug["weiter"] = _stein_ziel(Vector2(vorne().x, vorne().z), ziel)      # the eyes: two steps ahead
+		_flug["fuss"] = fuss_ab
+	_ansatz = {}
+	_land = {}
 	geh_zu("luft")
-	a.aktion("sprung", 0.7)
+	a.aktion("sprung", 0.3)
 	kit.ton("sprung")
 
 
-func _stein_ziel(mv: Vector2):
-	"""the next stone in front (or the bank after the last one) - null = a normal jump"""
+func _ansatz_start(mv: Vector2) -> void:
+	"""a real jump starts in the knees: from the stand ANSATZ_S (arms back, hips and knees bend), walking shorter,
+	running only a dip of the take-off leg"""
+	var spd: float = float(a.cur_speed)
+	var stein: bool = _stein_ziel(mv) is Vector3
+	var dauer := ANSATZ_S if spd < 1.0 else (0.12 if spd < 2.5 else 0.06)
+	var tief := 1.0 if spd < 1.0 else (0.6 if spd < 2.5 else 0.3)
+	var stand := -1
+	var f := _fuesse_jetzt()
+	var kette := false
+	if stein:
+		if bool(_land.get("einbein", false)):             # in the rhythm: off the forefoot of the leg it stands on
+			stand = int(_land["bein"])
+			dauer = 0.09
+			tief = 0.45
+			f = _land["f"]
+			kette = true
+		else:                                             # from both feet: the weight onto the take-off leg first
+			stand = 1 - _stein_bein
+			dauer = 0.15
+			tief = 0.6
+	_land = {}
+	_ansatz = {"bis": kit.uhr + dauer, "mv": mv, "tief": tief, "f": f, "stand": stand, "kette": kette, "dauer": dauer}
+	a.aktion("ansatz", dauer + 0.05, tief)
+
+
+func _fuesse_jetzt() -> Array:
+	"""where the soles are now (on the ground under them)"""
+	var out := []
+	var side := vorne().cross(Vector3.UP).normalized()
+	for i in range(2):
+		var fp = a.fig.fuss_welt(i) if a.fig != null and a.fig.has_method("fuss_welt") else null
+		var w: Vector3 = fp if fp is Vector3 else pos() + side * (0.1 if i == 1 else -0.1)
+		w.y = _grund(w)
+		if w.y < y - 0.1:                                 # (a foot over the edge of a stone: onto it)
+			w = pos() + side * (0.07 if i == 1 else -0.07)
+			w.y = _grund(w)
+			if w.y < y - 0.1:
+				w = pos()
+		out.append(w)
+	return out
+
+
+func _grund(w: Vector3) -> float:
+	var g: float = main.ground_y(w.x, w.z)
+	if a.anim != null:
+		g = a.anim.boden(w.x, w.z, g)
+	return g
+
+
+func _stein_ziel(mv: Vector2, von = null):
+	"""the next stone in front (or the bank after the last one) - null = a normal jump. von: from another point (the eyes)"""
 	var st := {}
-	var p := pos()
+	var p: Vector3 = von if von is Vector3 else pos()
 	for ak in par.aktionen:
 		if str(ak["art"]) == "steine":
 			var d: Dictionary = ak["d"]
@@ -352,6 +448,10 @@ func _luft(dt: float) -> void:
 	vy -= GRAV * dt
 	var np: Vector3 = Vector3(a.position.x, 0, a.position.z) + vh * dt
 	var ny := y + vy * dt
+	if bool(_flug.get("stein", false)) and _flug.get("ziel") is Vector3 and kit.uhr - float(_flug["t0"]) >= _flug_T:
+		var zz: Vector3 = _flug["ziel"]                   # (a slow frame: the flight ends where it was aimed, not past it)
+		np = Vector3(zz.x, 0, zz.z)
+		ny = minf(ny, zz.y)
 	var g: float = main.ground_y(np.x, np.z)
 	if g > ny + 0.05 and g - y > 0.5:                     # hit a wall in the air: down along it
 		np = Vector3(_p0.x, 0, _p0.z)
@@ -366,13 +466,81 @@ func _luft(dt: float) -> void:
 		_greifen_am_absprung()
 		return
 	if y <= g:
+		var vy_auf := vy
 		y = g
 		vy = 0.0
 		a.cur_speed = minf(Vector2(vh.x, vh.z).length(), 2.0)
 		geh_zu("boden")
+		_landen(vy_auf)
 		kit.ton("landen")
 		if not gf.is_empty() and str(gf["art"]) == "wasser":
 			_ins_wasser()
+
+
+func _landen(vy_auf: float) -> void:
+	"""on the balls of the feet, knees and hips give way (more after a deeper fall); on a small stone the arms go out"""
+	var lauf: float = Vector2(vh.x, vh.z).length()
+	var st := clampf((-vy_auf - 2.5) / 5.0, 0.15, 1.0)
+	var p := pos()
+	var ding: String = par.ding_bei(p)
+	var klein := ding != "" and _ist_stein(ding)
+	var side := vorne().cross(Vector3.UP).normalized()
+	var fw := vorne()
+	var dauer := 0.22 + 0.3 * st + (0.45 if klein else 0.0)
+	if lauf > 2.6 and not klein:
+		dauer = 0.16                                      # running on: only a short dip
+	var f := []
+	for i in range(2):                                    # the feet side by side, the leading one a little ahead
+		var w := p + side * (0.11 if i == 1 else -0.11) + fw * (0.04 if i == 1 else -0.03)
+		w.y = _grund(w)
+		if w.y < y - 0.1:                                 # beside a stone / at an edge: the foot comes in onto it
+			w = p + side * (0.08 if i == 1 else -0.08)
+			w.y = _grund(w)
+			if w.y < y - 0.1:
+				w = Vector3(p.x, y, p.z) + side * (0.03 if i == 1 else -0.03)
+		f.append(w)
+	var einbein := bool(_flug.get("stein", false))
+	var bein: int = int(_flug.get("bein", 1))
+	if einbein and _flug.get("ziel") is Vector3:          # (the last frame of the flight: exactly where the jump was aimed)
+		var zz: Vector3 = _flug["ziel"]
+		if Vector2(zz.x - p.x, zz.z - p.z).length() < 0.16 and absf(_grund(zz) - y) < 0.05:
+			a.position.x = zz.x
+			a.position.z = zz.z
+			p = Vector3(zz.x, y, zz.z)
+	if einbein:                                           # stepping stones: onto ONE foot (the leading leg), the weight over it
+		a.cur_speed = 0.0                                 # (the leg takes the momentum: no sliding off the stone)
+		var sg := 1.0 if bein == 1 else -1.0
+		var fl := p + side * 0.05 * sg + fw * 0.02
+		fl.y = _grund(fl)
+		if fl.y < y - 0.1:
+			fl = Vector3(p.x, y, p.z)
+		var fr := p - side * 0.12 * sg - fw * 0.02          # where the free foot goes down if it stays
+		fr.y = _grund(fr)
+		if fr.y < y - 0.1:
+			fr = p - side * 0.06 * sg
+			fr.y = _grund(fr)
+			if fr.y < y - 0.1:
+				fr = Vector3(p.x, y, p.z) - side * 0.03 * sg
+		f = [fl, fr] if bein == 0 else [fr, fl]           # [left, right]
+		st = clampf(st, 0.15, 0.5)
+		dauer = 0.85 if klein else 0.6
+		_stein_bein = 1 - bein                            # next time the other leg lands
+	_land = {"t0": kit.uhr, "bis": kit.uhr + dauer, "f": f, "s": st, "klein": klein, "lauf": lauf, "einbein": einbein, "bein": bein}
+	var nxt = _stein_ziel(Vector2(fw.x, fw.z)) if klein or einbein else null
+	if nxt is Vector3:
+		_land["blick"] = nxt
+		var n2 = _stein_ziel(Vector2(fw.x, fw.z), nxt)
+		if n2 is Vector3:
+			_land["blick"] = (nxt as Vector3).lerp(n2, 0.35)  # 1-2 stones ahead
+	_flug = {}
+	a.aktion("landung", dauer, {"s": st, "klein": klein, "einbein": bein if einbein else -1})
+
+
+func _ist_stein(id: String) -> bool:
+	for ak in par.aktionen:
+		if str(ak["art"]) == "steine" and id in ak["d"]["kette"]:
+			return true
+	return false
 
 
 func _ins_wasser() -> void:
@@ -397,15 +565,7 @@ func _aktion_start() -> void:
 		"kante":
 			_kante_start(str(d["ding"]))
 		"leiter":
-			akt = {"d": d, "e": par.dinge[str(d["ding"])]}
-			var e: Dictionary = akt["e"]
-			var c: Vector2 = e["c"]
-			var sqc: Vector2 = par.sq(c)
-			var base: Vector3 = par.welt_abs(sqc.x - 0.38, sqc.y, 0.0)
-			a.position = Vector3(base.x, y, base.z)
-			a.heading = par.yaw_achse()
-			a.rotation.y = a.heading
-			geh_zu("leiter")
+			_leiter_start(d)
 		"balance":
 			_balance_start(d)
 		"seil":
@@ -465,8 +625,9 @@ func _kante_start(id: String) -> void:
 
 
 func _hochziehen(ziel: Vector3, kante: Vector3) -> void:
-	"""over an edge (owner 21.11.: «stieg komisch hoch»): below 0.6 m a simple step up; else a mantle - walk to the wall,
-	the hands on the edge, pull up, one knee on the edge, stand up and step on. The time follows the height."""
+	"""over an edge (owner 21.11.: «stieg komisch hoch»; 28.11.: «so echt wie möglich»): below 0.6 m a step up (the right
+	foot up, push, the left follows); else a mantle - to the wall, both hands on the edge (they stay there), the right foot
+	on the wall, pull, press over the edge, the right knee onto it, the left foot up, stand. The time follows the height."""
 	var von := pos()
 	var h := ziel.y - von.y
 	var dir := Vector3(kante.x - von.x, 0, kante.z - von.z)
@@ -475,21 +636,53 @@ func _hochziehen(ziel: Vector3, kante: Vector3) -> void:
 	dir = dir.normalized() if dir.length() > 0.01 else vorne()
 	a.heading = atan2(-dir.x, -dir.z)
 	a.rotation.y = a.heading
+	_ansatz = {}
+	_land = {}
+	var side := dir.cross(Vector3.UP).normalized()
 	if h < 0.6:
-		akt = {"art": "stufe", "von": von, "nach": ziel, "dauer": 0.55}
+		var d0 := 0.5 + 0.6 * maxf(h, 0.0)
+		akt = {"art": "stufe", "von": von, "nach": ziel, "dauer": d0, "dir": dir, "side": side, "f0": _fuesse_jetzt()}
 		geh_zu("klettern")
-		a.aktion("stufe", 0.55)
+		a.aktion("stufe", d0)
 		return
-	var w0 := Vector3(kante.x, von.y, kante.z)
-	var p1 := w0 - dir * 0.38                           # standing at the wall, hands on the edge
-	if (p1 - von).dot(dir) < 0.0:
-		p1 = von
-	var dauer := clampf(0.8 + 0.45 * h, 1.1, 2.0)
-	akt = {"art": "mantle", "von": von, "p1": p1, "p2": w0 - dir * 0.18, "p3": Vector3(kante.x, 0, kante.z) + dir * 0.28,
-			"nach": ziel, "kante_y": ziel.y, "dauer": dauer}
+	var dauer := clampf(1.1 + 0.6 * h, 1.5, 2.6)
+	var wand := Vector3(kante.x, 0, kante.z)                 # the edge (front face, at the top) on the ground plan
+	var e0 := maxf(0.36, (wand - Vector3(von.x, 0, von.z)).dot(dir))
+	akt = {"art": "mantle", "von": von, "wand": wand, "dir": dir, "side": side, "top": ziel.y, "y0": von.y, "e0": e0,
+			"nach": Vector3(wand.x, ziel.y, wand.z) + dir * 0.3, "dauer": dauer, "f0": _fuesse_jetzt()}
 	geh_zu("klettern")
 	a.aktion("hochziehen", dauer, ziel.y)
 	kit.ton("klettern")
+
+
+const MANTLE_F := [0.0, 0.16, 0.46, 0.64, 0.82, 1.0]   # reach · pull (foot on the wall) · press over · knee on the edge · stand
+
+
+func _mantle_k(f: float) -> Vector2:
+	"""phase number + progress in it"""
+	for i in range(5):
+		if f < MANTLE_F[i + 1] or i == 4:
+			return Vector2(i, clampf((f - MANTLE_F[i]) / (MANTLE_F[i + 1] - MANTLE_F[i]), 0.0, 1.0))
+	return Vector2(4, 1)
+
+
+func _mantle_koerper(f: float) -> Vector3:
+	"""the feet-point of the figure during the mantle: [distance before the wall, height] at the end of each phase"""
+	var top: float = akt["top"]
+	var y0: float = akt["y0"]
+	var sc: float = float(a.body_root.scale.y) if a.body_root != null else 0.95
+	var reach_y := maxf(y0, top - 1.95 * sc)                 # a higher edge: a little jump to the hands
+	var ks := [[float(akt["e0"]), y0], [0.31, reach_y], [0.25, maxf(y0, top - 1.0 * sc)], [0.12, maxf(y0, top - 0.64 * sc)],
+			[-0.1, top - 0.42 * sc], [-0.3, top]]
+	var k := _mantle_k(f)
+	var i := int(k.x)
+	var u := smoothstep(0.0, 1.0, k.y)
+	var e := lerpf(float(ks[i][0]), float(ks[i + 1][0]), u)
+	var yy := lerpf(float(ks[i][1]), float(ks[i + 1][1]), u if i != 0 else smoothstep(0.3, 1.0, k.y))
+	var w: Vector3 = akt["wand"]
+	var d: Vector3 = akt["dir"]
+	var p := w - d * e
+	return Vector3(p.x, yy, p.z)
 
 
 func _klettern(dt: float) -> void:
@@ -499,29 +692,18 @@ func _klettern(dt: float) -> void:
 	a.cur_speed = 0.0
 	var p: Vector3
 	match str(akt.get("art", "")):
-		"stufe":                                           # up first, then forward (the foot on the step)
-			p = von.lerp(nach, smoothstep(0.15, 1.0, f))
-			y = lerpf(von.y, nach.y, smoothstep(0.0, 0.6, f))
+		"stufe":                                           # the right foot up, the body over it, the left follows
+			p = von.lerp(nach, smoothstep(0.12, 0.8, f))
+			y = lerpf(von.y, nach.y, smoothstep(0.22, 0.78, f))
 		"mantle":
-			var p1: Vector3 = akt["p1"]
-			var p2: Vector3 = akt["p2"]
-			var p3: Vector3 = akt["p3"]
-			var top: float = akt["kante_y"]
-			if f < 0.2:                                     # reach: to the wall
-				p = von.lerp(p1, smoothstep(0.0, 1.0, f / 0.2))
-				y = von.y
-			elif f < 0.55:                                  # pull: the hips up to the edge
-				var u := smoothstep(0.0, 1.0, (f - 0.2) / 0.35)
-				p = p1.lerp(p2, u)
-				y = lerpf(von.y, maxf(von.y, top - 0.45), u)
-			elif f < 0.8:                                   # knee up: on the edge
-				var u2 := smoothstep(0.0, 1.0, (f - 0.55) / 0.25)
-				p = p2.lerp(p3, u2)
-				y = lerpf(maxf(von.y, top - 0.45), top, u2)
-			else:                                           # stand up, step on
-				p = p3.lerp(nach, smoothstep(0.0, 1.0, (f - 0.8) / 0.2))
-				y = top
-		_:                                                  # (from the ladder: up, then forward)
+			var m := _mantle_koerper(f)
+			p = m
+			y = m.y
+		"leiter_oben":
+			var m2 := _ueberstieg_koerper(f)
+			p = m2
+			y = m2.y
+		_:                                                  # (pulled up from hanging: up, then forward)
 			p = von.lerp(nach, smoothstep(0.5, 1.0, f))
 			y = lerpf(von.y, nach.y, smoothstep(0.0, 0.65, f))
 	a.position.x = p.x
@@ -531,33 +713,130 @@ func _klettern(dt: float) -> void:
 		geh_zu("boden")
 
 
+# ---- the ladder: hand over hand on real rungs ------------------------------------------------------------------------
+# Four-beat diagonal (vertical ladders, Holland & Jensen 2020): right foot, left hand, left foot, right hand - one limb at
+# a time, three always hold. The feet leapfrog (two rungs each), the body rises one rung per step of a foot.
+# The rungs (par.dinge of the ladder): «sprosse0» height of the first above the foot of the ladder, «sprosse_d» spacing,
+# «sprosse_ab» rungs before the feet-point of the figure, «wand_ab» the wall / edge before it - defaults like the
+# Klettersteig of kit_parcours.gd (first 0.35 m, every 0.34 m, 0.14 m out of the rock).
+func _leiter_start(d: Dictionary) -> void:
+	var e: Dictionary = par.dinge[str(d["ding"])]
+	var c: Vector2 = e["c"]
+	var sqc: Vector2 = par.sq(c)
+	var base: Vector3 = par.welt_abs(sqc.x - 0.38, sqc.y, 0.0)
+	a.position = Vector3(base.x, y, base.z)
+	a.heading = par.yaw_achse()
+	a.rotation.y = a.heading
+	var dir := vorne()
+	akt = {"d": d, "e": e, "p": 0.0, "base": Vector3(base.x, y, base.z), "dir": dir, "side": dir.cross(Vector3.UP).normalized(),
+			"r0": float(e.get("sprosse0", 0.35)), "dd": float(e.get("sprosse_d", 0.34)), "ab": float(e.get("sprosse_ab", 0.24)),
+			"wand": float(e.get("wand_ab", 0.38))}
+	_ansatz = {}
+	_land = {}
+	geh_zu("leiter")
+
+
+func _leiter_y(p: float) -> float:
+	var b: Vector3 = akt["base"]
+	return b.y + maxf(0.0, float(akt["r0"]) + (p - 2.0) * float(akt["dd"]))
+
+
+func _leiter_glied(j: int, p: float) -> Vector2:
+	"""limb j (0 left foot, 1 right foot, 2 left hand, 3 right hand): [rung index (continuous), lift 0..1]"""
+	var s: float = [1.0, 0.0, 0.5, 1.5][j]
+	var o: float = [-1.0, -2.0, 2.0, 3.0][j]
+	var q := p - s
+	var k := floorf(q / 2.0)
+	var u := clampf((q - 2.0 * k) / 0.5, 0.0, 1.0)
+	var ez := u * u * (3.0 - 2.0 * u)
+	return Vector2(o + 2.0 * k + 2.0 * ez, sin(u * PI))
+
+
+func _leiter_punkt(j: int, idx: float, lift: float) -> Vector3:
+	"""the point of limb j on rung idx (feet: the sole under the ankle - the ball of the foot on the rung; hands: the grip)"""
+	var b: Vector3 = akt["base"]
+	var dir: Vector3 = akt["dir"]
+	var side: Vector3 = akt["side"]
+	var r0: float = akt["r0"]
+	var dd: float = akt["dd"]
+	var ab: float = akt["ab"]
+	var links := j % 2 == 0
+	var rung := b + dir * ab
+	if j >= 2:
+		var hp := rung + side * (-0.17 if links else 0.17) + Vector3(0, r0 + idx * dd + 0.02, 0) - dir * 0.02
+		return hp - dir * 0.1 * lift + Vector3(0, 0.03 * lift, 0)
+	var hh := maxf(0.0, r0 + idx * dd)
+	var auf := clampf(hh / 0.1, 0.0, 1.0)                     # 0 on the ground, 1 on a rung
+	var boden := b + side * (-0.1 if links else 0.1)
+	var stufe := rung + side * (-0.1 if links else 0.1) - dir * 0.09
+	var fp := boden.lerp(stufe, auf)
+	fp.y = b.y + hh + 0.02 * auf
+	return fp - dir * 0.08 * lift + Vector3(0, 0.05 * lift, 0)
+
+
 func _leiter(dt: float, ein: Dictionary) -> void:
-	var e: Dictionary = akt["e"]
 	var top: float = par.top_welt(str(akt["d"]["ding"]))
 	var v := float(ein.get("vor", 0.0))
+	var p: float = akt["p"]
 	if absf(v) > 0.15:
-		y += v * 1.2 * dt
-		if akt.get("_k", 0.0) <= kit.uhr:
-			akt["_k"] = kit.uhr + 0.9
-			a.aktion("klettern", 1.0)
-	var lo: float = main.ground_y(a.position.x, a.position.z)
-	y = maxf(y, lo)
-	if y >= top - 0.05:
-		var o: Array = akt["d"]["oben"]
-		_kante_von_leiter(par.welt_abs(float(o[0]), float(o[1]), float(e["top"])))
-	elif v < -0.15 and y <= lo + 0.01:
+		p = maxf(0.0, p + v * LEITER_V / float(akt["dd"]) * dt)
+		akt["p"] = p
+	y = _leiter_y(p)
+	a.aktion("klettern", 0.3)
+	if v > 0.15 and y >= top - 2.0 * float(akt["dd"]) - 0.03:
+		_leiter_oben(top)
+	elif v < -0.15 and p <= 0.0:
 		geh_zu("boden")
 
 
-func _kante_von_leiter(ziel: Vector3) -> void:
-	"""off the top of the ladder: the hands on the edge, the knee up, stand (a short mantle)"""
-	var von := pos()
-	var dir := Vector3(ziel.x - von.x, 0, ziel.z - von.z)
-	dir = dir.normalized() if dir.length() > 0.01 else vorne()
-	akt = {"art": "mantle", "von": von, "p1": von, "p2": von + dir * 0.1, "p3": von + dir * 0.45, "nach": ziel,
-			"kante_y": ziel.y, "dauer": 1.0}
+func _leiter_oben(top: float) -> void:
+	"""off the top of the ladder: both hands onto the top, the right foot one rung higher, the left foot onto the top,
+	the body over the edge, stand (a short mantle from the ladder)"""
+	var p: float = akt["p"]
+	var dir: Vector3 = akt["dir"]
+	var base: Vector3 = akt["base"]
+	var wand: Vector3 = Vector3(base.x, 0, base.z) + dir * float(akt["wand"])
+	var lg := []
+	for j in range(4):
+		lg.append(_leiter_punkt(j, round(_leiter_glied(j, p).x), 0.0))
+	var r_top := floorf((top - base.y - float(akt["r0"])) / float(akt["dd"]) + 0.001)
+	if base.y + float(akt["r0"]) + r_top * float(akt["dd"]) > top - 0.12:
+		r_top -= 1.0
+	var rr := _leiter_punkt(1, r_top, 0.0)
+	var o: Array = akt["d"]["oben"]
+	var oben: Vector3 = par.welt_abs(float(o[0]), float(o[1]), float(akt["e"]["top"]))   # where the figure stands afterwards
+	oben.y = top                                          # (welt_abs takes the height of the valley, top is the world)
+	var weg := Vector3(oben.x - wand.x, 0, oben.z - wand.z)
+	if weg.length() > 0.05 and weg.normalized().dot(dir) < 0.7:
+		# the way on goes off to the side (the attic of the hut, K1): the short mantle of before, towards that point
+		var von := pos()
+		akt = {"von": von, "nach": oben, "dauer": 1.0, "d": akt["d"]}
+		geh_zu("klettern")
+		a.aktion("hochziehen", 1.0, top)
+		return
+	var e_end := -clampf(weg.dot(dir), 0.2, 1.2)
+	akt = {"art": "leiter_oben", "d": akt["d"], "von": pos(), "wand": wand, "dir": dir, "side": akt["side"], "top": top, "y0": y,
+			"e0": float(akt["wand"]), "e_end": e_end, "nach": wand - dir * e_end + Vector3(0, top, 0), "dauer": 1.6, "glied": lg, "rr": rr}
 	geh_zu("klettern")
-	a.aktion("hochziehen", 1.0, ziel.y)
+	a.aktion("hochziehen", 1.6, top)
+
+
+const UEBER_F := [0.0, 0.3, 0.5, 0.72, 1.0]
+
+
+func _ueberstieg_koerper(f: float) -> Vector3:
+	var top: float = akt["top"]
+	var y0: float = akt["y0"]
+	var sc: float = float(a.body_root.scale.y) if a.body_root != null else 0.95
+	var ks := [[float(akt["e0"]), y0], [float(akt["e0"]), y0], [0.3, maxf(y0, top - 0.8 * sc)], [0.02, top - 0.45 * sc], [float(akt.get("e_end", -0.3)), top]]
+	var i := 0
+	while i < 3 and f >= float(UEBER_F[i + 1]):
+		i += 1
+	var u := smoothstep(0.0, 1.0, clampf((f - float(UEBER_F[i])) / (float(UEBER_F[i + 1]) - float(UEBER_F[i])), 0.0, 1.0))
+	var w: Vector3 = akt["wand"]
+	var d: Vector3 = akt["dir"]
+	var pp := w - d * lerpf(float(ks[i][0]), float(ks[i + 1][0]), u)
+	return Vector3(pp.x, lerpf(float(ks[i][1]), float(ks[i + 1][1]), u), pp.z)
 
 
 func _balance_start(d: Dictionary) -> void:
@@ -736,6 +1015,227 @@ func _heben(dt: float) -> void:
 	if t > 1.8:
 		kit.aktion_fertig("maggie_heben")
 		geh_zu("boden")
+
+
+# ---- 28.11.2026: hands and feet on their points (anim_mensch.gd ik / kit, figur_paket.gd ik_nach) ----------------------
+func _glieder(dt: float) -> void:
+	"""after the figure moved: where the hands and feet must be in this frame, and what the body is doing (anim.kit)"""
+	var A = a.anim if ok() else null
+	if A == null:
+		return
+	var ik := {}
+	var info := {}
+	var side := vorne().cross(Vector3.UP).normalized()
+	match zustand:
+		"boden":
+			if not _ansatz.is_empty():                        # the knees bend: the feet stay where they are
+				var fa: Array = _ansatz["f"]
+				var sb: int = int(_ansatz.get("stand", -1))
+				var u_a := 1.0 - clampf((float(_ansatz["bis"]) - kit.uhr) / maxf(float(_ansatz.get("dauer", 0.15)), 0.01), 0.0, 1.0)
+				if float(a.cur_speed) < 1.0 or sb >= 0:
+					for i in range(2):
+						if sb >= 0 and i == sb:
+							ik["f%d" % i] = [fa[i], 1.0, 0.55 * smoothstep(0.35, 1.0, u_a)]   # onto the forefoot, the heel up
+						elif sb < 0:
+							ik["f%d" % i] = [fa[i], 1.0]
+						elif not bool(_ansatz.get("kette", false)):
+							ik["f%d" % i] = [fa[i], 1.0 - smoothstep(0.3, 1.0, u_a)]   # the leading foot leaves the ground first
+						else:                                         # in the rhythm: the free foot swings through, well above the stone
+							var fwd := vorne()
+							ik["f%d" % i] = [(fa[sb] as Vector3) + fwd * lerpf(-0.26, 0.12, u_a) + Vector3(0, 0.24, 0), 1.0]
+				ik["boden"] = true
+				info["einbein"] = sb
+				var z = _stein_ziel(_ansatz["mv"])
+				if z is Vector3:
+					info["blick"] = z
+					var z2 = _stein_ziel(_ansatz["mv"], z)
+					if z2 is Vector3:
+						info["blick"] = (z as Vector3).lerp(z2, 0.3)
+			elif not _land.is_empty():
+				if kit.uhr >= float(_land["bis"]):
+					_land = {}
+				else:
+					var fl: Array = _land["f"]
+					var los := 1.0 - smoothstep(0.15, 0.6, a.ctl_move.length())   # walking on: the feet go their way
+					if bool(_land.get("einbein", false)):       # one foot holds; the free one comes down if no jump follows
+						var lb: int = int(_land["bein"])
+						var tl2: float = kit.uhr - float(_land["t0"])
+						var ab := smoothstep(0.32, 0.52, tl2) if _puffer < 0.0 else 0.0
+						ik["f%d" % lb] = [fl[lb], 1.0]
+						var hoch_hinten: Vector3 = (fl[lb] as Vector3) - vorne() * 0.26 + Vector3(0, 0.24, 0)   # the free foot held up behind
+						var fb: Vector3 = fl[1 - lb]
+						ik["f%d" % (1 - lb)] = [hoch_hinten.lerp(fb, smoothstep(0.0, 1.0, ab)) + Vector3(0, 0.05 * sin(ab * PI), 0), 1.0]
+						info["einbein"] = lb
+						info["frei"] = ab
+					elif float(_land.get("lauf", 0.0)) < 2.6 and los > 0.01:
+						ik["f0"] = [fl[0], los]
+						ik["f1"] = [fl[1], los]
+					ik["boden"] = true
+					if _land.has("blick"):
+						info["blick"] = _land["blick"]
+		"luft":
+			a.aktion("sprung", 0.3)
+			var ts: float = kit.uhr - float(_flug.get("t0", kit.uhr))
+			var g: float = _grund(pos() + vh * 0.1)
+			var disc := vy * vy + 2.0 * GRAV * maxf(0.0, y - g)
+			info = {"ts": ts, "tl": maxf(0.0, (vy + sqrt(disc)) / GRAV), "lauf": float(_flug.get("lauf", 0.0)),
+					"stein": bool(_flug.get("stein", false)), "bein": int(_flug.get("bein", -1))}
+			if _flug.get("fuss") is Vector3 and ts < 0.16:      # the swinging foot goes on forward and up (never into the stone)
+				var lb2: int = int(_flug.get("bein", 0))
+				var ff: Vector3 = (_flug["fuss"] as Vector3) + vorne() * (0.12 + Vector2(vh.x, vh.z).length() * ts) + Vector3(0, 0.24 + 0.6 * ts, 0)
+				ik["f%d" % lb2] = [ff, 1.0 - smoothstep(0.08, 0.16, ts)]
+			if _flug.get("ziel") is Vector3:
+				info["blick"] = _flug["ziel"]
+				if _flug.get("weiter") is Vector3 and float(info["tl"]) < 0.25:
+					info["blick"] = (_flug["ziel"] as Vector3).lerp(_flug["weiter"], 0.4)   # landing: the eyes go on
+			ik["boden"] = true
+		"klettern":
+			match str(akt.get("art", "")):
+				"mantle":
+					_glieder_mantle(ik, info)
+				"leiter_oben":
+					_glieder_ueberstieg(ik, info)
+				"stufe":
+					_glieder_stufe(ik)
+			ik["boden"] = true
+		"leiter":
+			var p: float = akt["p"]
+			var an := smoothstep(0.0, 0.3, t)                 # the hands and feet go to the rungs
+			for j in range(4):
+				var gl := _leiter_glied(j, p)
+				var key: String = ["f0", "f1", "h0", "h1"][j]
+				ik[key] = [_leiter_punkt(j, gl.x, gl.y), an]
+			info["leiter"] = p
+			ik["boden"] = true
+		"haengen":
+			var gr: Vector3 = akt.get("griff", pos())
+			for i in range(2):
+				ik["h%d" % i] = [gr + side * (0.21 if i == 1 else -0.21) + Vector3(0, 0.015, 0), 1.0]
+		"film":
+			if kit.film_hang:
+				var gr2: Vector3 = kit.film_hang_p
+				for i in range(2):
+					ik["h%d" % i] = [gr2 + side * (0.21 if i == 1 else -0.21) + Vector3(0, 0.015, 0), 1.0]
+	var arm_l: float = 0.62 * float(a.body_root.scale.y) if a.body_root != null else 0.6
+	for i in range(2):                                    # out of reach (the body is past the edge): the hand lets go
+		var hk := "h%d" % i
+		if ik.has(hk) and a.arms.size() > i:
+			var dd: float = (a.arms[i][0] as Node3D).global_position.distance_to(ik[hk][0])
+			ik[hk][1] = float(ik[hk][1]) * (1.0 - smoothstep(arm_l * 0.98, arm_l * 1.25, dd))
+	var bein_l: float = 0.85 * float(a.body_root.scale.y) if a.body_root != null else 0.8
+	for i in range(2):                                    # a foot that cannot stay: it comes along (heel up, toes drag)
+		var fk := "f%d" % i
+		if ik.has(fk) and a.legs.size() > i:
+			var hp: Vector3 = (a.legs[i][0] as Node3D).global_position
+			var fz: Vector3 = ik[fk][0] + Vector3(0, 0.06, 0)
+			if hp.distance_to(fz) > bein_l:
+				ik[fk][0] = hp + (fz - hp).normalized() * bein_l - Vector3(0, 0.06, 0)
+	if not ik.is_empty():
+		_ik_bis = kit.uhr + 0.5                           # the end of an action fades out: still no foot in the ground
+	elif kit.uhr < _ik_bis and zustand == "boden":
+		ik["boden"] = true
+	A.ik = ik
+	A.kit = info
+	if not ik.is_empty():
+		A.ik_spaet()
+
+
+static func _bogen(von: Vector3, nach: Vector3, u: float, hoch: float, weg := Vector3.ZERO) -> Vector3:
+	"""a foot / hand on its way: up in an arc (and away from a wall), down onto the point"""
+	var e := u * u * (3.0 - 2.0 * u)
+	var lift := sin(clampf(u, 0.0, 1.0) * PI)
+	return von.lerp(nach, e) + Vector3(0, hoch * lift, 0) + weg * lift
+
+
+func _gewicht(f: float, an0: float, an1: float, ab0 := 2.0, ab1 := 3.0) -> float:
+	return smoothstep(an0, an1, f) * (1.0 - smoothstep(ab0, ab1, f))
+
+
+func _glieder_mantle(ik: Dictionary, info: Dictionary) -> void:
+	var f := clampf(t / float(akt["dauer"]), 0.0, 1.0)
+	var k := _mantle_k(f)
+	info["mantle"] = k.x + k.y
+	var w: Vector3 = akt["wand"]
+	var dir: Vector3 = akt["dir"]
+	var side: Vector3 = akt["side"]
+	var top: float = akt["top"]
+	var y0: float = akt["y0"]
+	var kante := Vector3(w.x, top, w.z)
+	info["blick"] = kante + dir * 0.3
+	# hands: right first, then left; on the top just behind the edge - they stay until the figure stands
+	for i in range(2):
+		var g := kante + dir * 0.07 + side * (0.21 if i == 1 else -0.21) + Vector3(0, 0.015, 0)
+		var an := 0.03 if i == 1 else 0.07
+		ik["h%d" % i] = [g, _gewicht(f, an, an + 0.09, 0.84 + 0.03 * i, 0.93 + 0.03 * i)]
+	# feet: a step to the wall, the right foot on the wall, the left hangs; the right knee onto the edge; both up
+	var f0: Array = akt["f0"]
+	var st := [w - dir * 0.31 - side * 0.1, w - dir * 0.31 + side * 0.1]
+	for i in range(2):
+		st[i].y = _grund(st[i])
+	var oben := [kante + dir * 0.3 - side * 0.1, kante + dir * 0.33 + side * 0.1]
+	var wand_r := w - dir * 0.11 + side * 0.1
+	wand_r.y = y0 + clampf(0.42 * (top - y0), 0.25, 0.6)
+	# left foot: step, stand, hang (FK) from the pull on, up onto the top at the end
+	var lf: Vector3 = _bogen(f0[0], st[0], clampf((f - 0.04) / 0.1, 0.0, 1.0), 0.08)
+	var lw := 1.0 - smoothstep(0.24, 0.34, f)
+	if f > 0.78:                                              # (the knee came up by itself: anim «hochziehen»)
+		var u := clampf((f - 0.8) / 0.1, 0.0, 1.0)
+		lf = _bogen(kante + dir * 0.05 - side * 0.1 + Vector3(0, 0.12, 0), oben[0], u, 0.08)
+		lw = smoothstep(0.79, 0.84, f)
+	ik["f0"] = [lf, lw]
+	# right foot: step, onto the wall, off it; the knee on the edge; then the foot on the top
+	if f < 0.62:
+		var rf: Vector3 = _bogen(f0[1], st[1], clampf(f / 0.1, 0.0, 1.0), 0.08)
+		if f > 0.15:
+			rf = _bogen(st[1], wand_r, clampf((f - 0.15) / 0.1, 0.0, 1.0), 0.1, -dir * 0.08)
+		ik["f1"] = [rf, 1.0 - smoothstep(0.56, 0.62, f)]
+	elif f < 0.86:
+		var knie := kante + dir * 0.13 + side * 0.09 + Vector3(0, 0.06, 0)
+		ik["k1"] = [knie, smoothstep(0.62, 0.7, f) * (1.0 - smoothstep(0.82, 0.86, f)), knie - dir * 0.4 + Vector3(0, 0.03, 0)]
+	else:
+		ik["f1"] = [_bogen(kante + dir * 0.0 + side * 0.1 + Vector3(0, 0.05, 0), oben[1], clampf((f - 0.84) / 0.1, 0.0, 1.0), 0.12),
+				smoothstep(0.84, 0.9, f)]
+
+
+func _glieder_ueberstieg(ik: Dictionary, info: Dictionary) -> void:
+	var f := clampf(t / float(akt["dauer"]), 0.0, 1.0)
+	info["mantle"] = lerpf(1.0, 2.6, smoothstep(0.25, 0.72, f)) + 1.8 * smoothstep(0.72, 1.0, f)
+	var w: Vector3 = akt["wand"]
+	var dir: Vector3 = akt["dir"]
+	var side: Vector3 = akt["side"]
+	var top: float = akt["top"]
+	var kante := Vector3(w.x, top, w.z)
+	var lg: Array = akt["glied"]
+	info["blick"] = kante + dir * 0.4
+	for i in range(2):                                        # hands: from the rungs onto the top (left first)
+		var g := kante + dir * 0.1 + side * (0.2 if i == 1 else -0.2) + Vector3(0, 0.015, 0)
+		var u := clampf((f - (0.0 if i == 0 else 0.12)) / 0.18, 0.0, 1.0)
+		var hp := _bogen(lg[2 + i], g, u, 0.06, -dir * 0.02)
+		ik["h%d" % i] = [hp, 1.0 - smoothstep(0.78 + 0.04 * i, 0.9 + 0.04 * i, f)]
+	var nach2: Vector3 = akt["nach"]
+	var oben := [kante + dir * 0.24 - side * 0.1, nach2 + side * 0.1 + dir * 0.03]
+	# right foot: one rung up, then onto the top last; left foot: from its rung onto the top
+	var rf: Vector3 = _bogen(lg[1], akt["rr"], clampf((f - 0.26) / 0.16, 0.0, 1.0), 0.06, -dir * 0.08)
+	if f > 0.76:
+		rf = _bogen(akt["rr"], oben[1], clampf((f - 0.76) / 0.16, 0.0, 1.0), 0.14, -dir * 0.05)
+	ik["f1"] = [rf, 1.0]
+	ik["f0"] = [_bogen(lg[0], oben[0], clampf((f - 0.46) / 0.18, 0.0, 1.0), 0.18, -dir * 0.12), 1.0]
+
+
+func _glieder_stufe(ik: Dictionary) -> void:
+	var f := clampf(t / float(akt["dauer"]), 0.0, 1.0)
+	var von: Vector3 = akt["von"]
+	var nach: Vector3 = akt["nach"]
+	var dir: Vector3 = akt["dir"]
+	var side: Vector3 = akt["side"]
+	var f0: Array = akt["f0"]
+	var h := maxf(0.0, nach.y - von.y)
+	var r1 := nach + side * 0.1 + dir * 0.03
+	var l1 := nach - side * 0.1
+	r1.y = _grund(r1)
+	l1.y = _grund(l1)
+	ik["f1"] = [_bogen(f0[1], r1, clampf(f / 0.42, 0.0, 1.0), 0.1 + 0.25 * h), 1.0]
+	ik["f0"] = [_bogen(f0[0], l1, clampf((f - 0.38) / 0.42, 0.0, 1.0), 0.08 + 0.2 * h), 1.0]
 
 
 func info() -> Dictionary:

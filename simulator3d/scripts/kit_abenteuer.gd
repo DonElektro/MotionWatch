@@ -1756,7 +1756,7 @@ func _ebene_tick() -> void:
 	"""up the ladder of the hut: at the top the attic counts (the floors) and the step «up» is done"""
 	if par == null or not par.ebenen_decks.has("dach"):
 		return
-	if figur.zustand == "leiter" and str(figur.akt.get("d", {}).get("ding", "")) == "dachleiter" and not bool(par.ebene_an.get("dach", false)):
+	if figur.zustand in ["leiter", "klettern"] and str(figur.akt.get("d", {}).get("ding", "")) == "dachleiter" and not bool(par.ebene_an.get("dach", false)):
 		var top: float = par.top_welt("dachleiter")
 		if figur.pos().y > top - 1.0:
 			_ebene("dach", true)
