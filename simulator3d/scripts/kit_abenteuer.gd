@@ -1124,10 +1124,24 @@ func eingabe(dt: float) -> Dictionary:
 			run = run or ls.length() > 0.97
 		if rs.length() > 0.0:
 			look += Vector2(rs.x * 2.4, -rs.y * 1.3 * (-1.0 if main.pad_inv_y else 1.0)) * dt
-		run = run or pm.trig("r2") > 0.5
+		var p5 := pad_ps5()
+		if p5:                                                 # PS5-Standard (29.11.2026, 18:10): L3 sprinten (an bis zum Anhalten),
+			if pm.hit("l3"):                                   # ✕ springen, □ Aktion, ○ ducken, R2 Foto, △ Maggie (Belegung)
+				_sprint = not _sprint
+			if ls.length() < 0.15 and k.length() < 0.15:
+				_sprint = false
+			run = run or _sprint
+			akt = akt or pm.hit("x")
+			if pm.hit("b"):
+				_hw["haltung"] = true
+			if pm.trig("r2") > 0.5 and not bool(_k_alt.get("r2", false)):
+				_foto_wunsch = true
+			_k_alt["r2"] = pm.trig("r2") > 0.5
+		else:
+			run = run or pm.trig("r2") > 0.5
+			akt = akt or pm.hit("x") or pm.hit("b")
 		sp_h = sp_h or pm.btn("a")
 		sp = sp or pm.hit("a")
-		akt = akt or pm.hit("x") or pm.hit("b")
 		for kw in [["down", "haltung"], ["left", "sitzen"], ["right", "liegen"], ["r3", "ansicht"]]:
 			if pm.hit(str(kw[0])):
 				_hw[str(kw[1])] = true                          # ✚ ↓ posture, ✚ ← sit, ✚ → lie, R3 view
@@ -2002,6 +2016,24 @@ func belegung():
 	if _belegung == null:
 		_belegung = ETasten.steu_neu()
 	return _belegung
+
+
+var _sprint := false
+
+
+func pad_hilfe() -> String:
+	"""die Controller-Zeile der Hilfe: PS5-Standard oder klassisch, mit PS-Symbolen bei einem PlayStation-Controller"""
+	var ps: bool = ETasten.Steu.ps_erkannt(main)
+	var g := ["✕", "□", "○", "△"] if ps else ["A", "X", "B", "Y"]
+	if pad_ps5():
+		return T.t("Controller: linker Stick gehen · rechter Stick umschauen · %s springen / greifen · %s Aktion · %s ducken · L3 sprinten · R2 Foto · %s Maggie · Options Pause") % g
+	return T.t("Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause")
+
+
+func pad_ps5() -> bool:
+	"""PS5-Standard der Belegung (erkunden_tasten.gd: Gehen auf dem linken Stick)? Sonst die klassische Art"""
+	var b: Dictionary = (belegung().prof()["pad"] as Dictionary).get("vor", {})
+	return str(b.get("t", "")) == "achse" and int(b.get("i", -1)) in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]
 
 
 func _wechsel_taste() -> int:

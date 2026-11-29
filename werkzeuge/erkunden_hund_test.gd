@@ -175,7 +175,7 @@ func _belegung(ex, p, H) -> void:
 	ok("Standard wiederherstellen: H, keine Doppelbelegung", int(i2["tasten"]["wechsel"]) == KEY_H and (i2["doppelt"] as Array).is_empty())
 	TB.control({"loeschen": true})
 	ok("Profil löschen: zurück auf Standard", str(TB.info()["profil"]) == "Standard")
-	ok("Standard: linker Stick dreht den Kopf von MoveEye (keine Kamera darauf)", not TB.kamera_auf_stick(0))
+	ok("PS5-Standard: Kamera auf dem rechten Stick, Gehen links", TB.kamera_auf_stick(1) and not TB.kamera_auf_stick(0) and TB.ps5())
 	TB.kamera_links()
 	ok("Vorlage «Kamera links»: eigenes Profil, linker Stick = Kamera (%s)" % TB.steu.aktiv, TB.steu.aktiv != "Standard" and TB.kamera_auf_stick(0)
 			and str(TB.prof()["pad"]["kam_hoch"]["t"]) == "achse")

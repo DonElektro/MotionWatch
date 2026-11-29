@@ -1,16 +1,16 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8994 (Stellen: 12527)
-Übersetzt: en 8994, fr 8994, it 8994, rm 8994
+Texte gesamt: 9008 (Stellen: 12550)
+Übersetzt: en 9008, fr 9008, it 9008, rm 9008
 Unsicher markiert: 527
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
 Nicht mehr im Code (noch in texte.json): 432
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33549, schlüssel 26092, keine Wörter 16678, index 12090, technisch 4277, doc 3037, einheit 383, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33634, schlüssel 26168, keine Wörter 16733, index 12105, technisch 4281, doc 3052, einheit 384, log 221, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
-  main_einstellungen.gd    404    25
+  main_einstellungen.gd    405    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   abenteuer_figuren_daten.gd   238     0
@@ -24,11 +24,11 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_story.gd          114     2
   zwei_bausteine.gd        113     2
   abenteuer_moveeye.gd     110    14
+  roboter_steuerung.gd     110     0
   bergtal_orte.gd          108     0
   bib_objekte.gd           108     0
   kit_k2_daten.gd          107     0
   main_menues.gd           106     2
-  roboter_steuerung.gd     106     0
   einbruch.gd              102     0
   spieltest.gd              99    20
   kit_k3_daten.gd           96     0
@@ -51,7 +51,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   werkstatt.gd              77     1
   diagnose.gd               76    10
   kids.gd                   74     1
-  explore.gd                72     4
+  explore.gd                73     4
   pruefstand.gd             72     8
   feedback.gd               69    18
   geschichten.gd            68     0
@@ -64,17 +64,17 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_sachen.gd        61     1
   abenteuer_geheim.gd       60     0
   abenteuer_figuren.gd      58     5
+  kit_abenteuer.gd          58     2
   abenteuer_zwei_team.gd    57     0
   entdecken.gd              57     0
-  kit_abenteuer.gd          56     2
   handy.gd                  56     2
   quick.gd                  55     2
   bergtal_erleben_b.gd      55     0
+  erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   erkunden_gestalten.gd     50     3
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
-  erkunden_tasten.gd        47     0
   draco.gd                  47     0
   scenes.gd                 47     0
   maggie_zwei_team.gd       46     0
@@ -94,10 +94,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   simint.gd                 41     6
   localplay.gd              41    13
   inventar.gd               41     4
-  kit_hud.gd                40     0
   gamecompare.gd            40     6
   maggie_welt.gd            40     0
   erkunden_camp_daten.gd    39     8
+  kit_hud.gd                39     0
   kitrain.gd                39     9
   gamejaeger.gd             38     1
   hp_kiosk.gd               38     3
@@ -226,6 +226,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   main_steuerung.gd          4     1
   rover_pad.gd               4     0
   gamebots.gd                4     0
+  legende.gd                 4     0
   liveview.gd                4     0
   overlay3d.gd               4     0
   waerme_welt.gd             4     0
@@ -322,6 +323,7 @@ Unsicher:
   'Wähle': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
   'Hier ist nichts zu sehen … im normalen Licht.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Abzeichen: %s': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Du steuerst jetzt Maggie': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Hopp!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Drüben! Maggie läuft zum Riegel.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -364,7 +366,6 @@ Unsicher:
   '⏭ Zum nächsten Abschnitt springen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'PC: W A S D gehen · Shift rennen · Leertaste springen / greifen · E Aktion · Maus ziehen umschauen · Rad näher / weiter · Esc Pause': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
-  'Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
@@ -942,31 +943,31 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inhalte.gd:901  'an'
   kopf.gd:120  'an'
   kopf.gd:120  'aus'
-  main_einstellungen.gd:330  'an'
-  main_einstellungen.gd:330  'an'
-  main_einstellungen.gd:330  'aus'
-  main_einstellungen.gd:330  'aus'
-  main_einstellungen.gd:333  'an'
-  main_einstellungen.gd:333  'aus'
+  main_einstellungen.gd:331  'an'
+  main_einstellungen.gd:331  'an'
+  main_einstellungen.gd:331  'aus'
+  main_einstellungen.gd:331  'aus'
   main_einstellungen.gd:334  'an'
   main_einstellungen.gd:334  'aus'
-  main_einstellungen.gd:352  'an'
-  main_einstellungen.gd:352  'aus'
-  main_einstellungen.gd:437  'keine'
-  main_einstellungen.gd:463  'Wächter an MoveEye: '
-  main_einstellungen.gd:526  'immer'
-  main_einstellungen.gd:528  'aus'
-  main_einstellungen.gd:535  'aus'
-  main_einstellungen.gd:535  'aus'
-  main_einstellungen.gd:536  'immer'
-  main_einstellungen.gd:541  'aus'
-  main_einstellungen.gd:545  'aus'
-  main_einstellungen.gd:545  'aus'
-  main_einstellungen.gd:552  'ohne'
-  main_einstellungen.gd:554  'ohne'
-  main_einstellungen.gd:571  'aus'
-  main_einstellungen.gd:575  'aus'
-  main_einstellungen.gd:746  'Karte öffnen: '
+  main_einstellungen.gd:335  'an'
+  main_einstellungen.gd:335  'aus'
+  main_einstellungen.gd:353  'an'
+  main_einstellungen.gd:353  'aus'
+  main_einstellungen.gd:438  'keine'
+  main_einstellungen.gd:464  'Wächter an MoveEye: '
+  main_einstellungen.gd:527  'immer'
+  main_einstellungen.gd:529  'aus'
+  main_einstellungen.gd:536  'aus'
+  main_einstellungen.gd:536  'aus'
+  main_einstellungen.gd:537  'immer'
+  main_einstellungen.gd:542  'aus'
+  main_einstellungen.gd:546  'aus'
+  main_einstellungen.gd:546  'aus'
+  main_einstellungen.gd:553  'ohne'
+  main_einstellungen.gd:555  'ohne'
+  main_einstellungen.gd:572  'aus'
+  main_einstellungen.gd:576  'aus'
+  main_einstellungen.gd:747  'Karte öffnen: '
   mehr.gd:259  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:259  'an'
   mehr.gd:259  'aus'
@@ -1040,23 +1041,23 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mini.gd:195  'aus'
   padmap.gd:64  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:86  'Browser'
-  padmap.gd:424  'Licht '
-  padmap.gd:424  'aus'
-  padmap.gd:424  'ein'
-  padmap.gd:428  'IR-Licht '
-  padmap.gd:428  'aus'
-  padmap.gd:428  'ein'
-  padmap.gd:434  'Folgen '
-  padmap.gd:434  'aus'
-  padmap.gd:434  'ein'
-  padmap.gd:451  'Ansicht: '
-  padmap.gd:454  'Ansicht: '
-  padmap.gd:458  'Livebild '
-  padmap.gd:458  'aus'
-  padmap.gd:458  'ein'
-  padmap.gd:461  'Ansicht: '
-  padmap.gd:475  'Foto gespeichert: '
-  padmap.gd:527  'Zu'
+  padmap.gd:492  'Licht '
+  padmap.gd:492  'aus'
+  padmap.gd:492  'ein'
+  padmap.gd:496  'IR-Licht '
+  padmap.gd:496  'aus'
+  padmap.gd:496  'ein'
+  padmap.gd:502  'Folgen '
+  padmap.gd:502  'aus'
+  padmap.gd:502  'ein'
+  padmap.gd:519  'Ansicht: '
+  padmap.gd:522  'Ansicht: '
+  padmap.gd:526  'Livebild '
+  padmap.gd:526  'aus'
+  padmap.gd:526  'ein'
+  padmap.gd:529  'Ansicht: '
+  padmap.gd:543  'Foto gespeichert: '
+  padmap.gd:595  'Zu'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'
@@ -1107,10 +1108,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_sachen.gd:640  'Zu'
   erkunden_figur.gd:18  'Ohne'
-  explore.gd:948  ' (automatisch von oben)'
-  explore.gd:955  ' (automatisch von oben)'
-  explore.gd:955  ' · schnell'
-  explore.gd:1045  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
+  explore.gd:954  ' (automatisch von oben)'
+  explore.gd:961  ' (automatisch von oben)'
+  explore.gd:961  ' · schnell'
+  explore.gd:1066  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
   roboter_labor.gd:1461  'nie'
@@ -1226,8 +1227,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2447  'kein Knopf '
-  kit_abenteuer.gd:2482  'keine Szene '
+  kit_abenteuer.gd:2479  'kein Knopf '
+  kit_abenteuer.gd:2514  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'

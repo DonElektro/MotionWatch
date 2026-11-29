@@ -271,7 +271,7 @@ func _bau_menu() -> void:
 	_hilfe.custom_minimum_size = Vector2(260, 0)
 	_hilfe.text = T.t("PC: W A S D gehen · Shift rennen · Leertaste springen / greifen · E Aktion · Maus ziehen umschauen · Rad näher / weiter · Esc Pause") + "\n" + \
 			T.t("Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen") + "\n" + \
-			T.t("Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause") + "\n" + \
+			kit.pad_hilfe() + "\n" + \
 			T.t("Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht") + "\n" + \
 			T.t("Maggie steuern (die Figur folgt): H / Controller L3 / Knopf «Maggie» – Taste wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt") + "\n" + \
 			T.t("Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen") + "\n" + \

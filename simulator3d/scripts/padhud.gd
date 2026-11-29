@@ -13,11 +13,19 @@ var local := false
 var _t := 0.0
 
 const UI = preload("res://scripts/ui_style.gd")
+const Legende = preload("res://scripts/legende.gd")
+var griff = null                      # 29.11.2026: legende.gd - verschieben / ausblenden (pro Modus gemerkt)
+var _hat := false                     # im letzten Bild Chips / Karte gezeichnet
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	griff = Legende.new()
+	griff.main = main
+	griff.art = "padhud"
+	griff.visible = false
+	add_child(griff)
 
 
 func _process(dt: float) -> void:
@@ -31,6 +39,8 @@ func _process(dt: float) -> void:
 		visible = false                                       # the game at the PC has its own (local) one
 		return
 	visible = pm.any() or pm.menu
+	if griff != null:
+		griff.zustand(visible and _hat and not pm.menu)
 	if visible and (_t <= 0.0 or pm.menu):
 		_t = 0.1
 		queue_redraw()
@@ -63,13 +73,20 @@ func map_data() -> Dictionary:
 func _draw() -> void:
 	var vs := size
 	var font := get_theme_default_font()
+	var zeigen := Legende.an(main, "padhud")
+	var ov := Legende.versatz(main, "padhud")
 	# the chips of the controllers
 	var ds: Array = pm.devices()
-	var x := 14.0
-	var y := vs.y - (110.0 if local else 96.0)
+	var x := 14.0 + ov.x
+	var y := vs.y - (110.0 if local else 96.0) + ov.y
 	if local:
-		y = 128.0
-		x = vs.x - 14.0
+		y = 128.0 + ov.y
+		x = vs.x - 14.0 + ov.x
+	if griff != null:                                         # the grip above the first chip (left: right of it, game: left of it)
+		griff.position = Vector2((x - 48.0) if local else x, y - 24.0)
+	_hat = not ds.is_empty() or local or main.now() - pm.last_use < 20.0
+	if not zeigen and not pm.menu:
+		ds = []
 	var chips := []
 	for d in ds:
 		var r: String = pm.role_of(d)
@@ -90,12 +107,13 @@ func _draw() -> void:
 		else:
 			x += w + 6.0
 	# the mini-map / direction
-	var show_map: bool = local or main.now() - pm.last_use < 20.0
+	var show_map: bool = (local or main.now() - pm.last_use < 20.0) and zeigen
 	if show_map and not pm.menu:
 		var R := 62.0 if local else 44.0
 		var c := Vector2(vs.x - R - 16.0, vs.y - R - 70.0) if local else Vector2(14.0 + R, vs.y - 112.0 - R)
 		if not local and main.ui_root != null and main.ui_root.visible:
 			c.x = 14.0 + R
+		c += ov
 		draw_map(self, c, R, map_data(), 40.0 if local else 30.0)
 	# the focus ring (menu with the controller)
 	var f := get_viewport().gui_get_focus_owner()
