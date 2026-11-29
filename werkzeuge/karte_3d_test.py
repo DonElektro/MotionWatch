@@ -396,7 +396,9 @@ def teil_b(datei, web, bilder):
                     pg.screenshot(path=os.path.join(bilder, f"karte3d_vollbild_{name}.png"), timeout=90000)
                 ok(vis, f"{name}: im Vollbild «⛶» ist «2D | 3D» da und schaltet")
                 vollbild(False)
-                tap("#kq-2d")
+                # back to 2D only as clean-up: a direct click (Playwright's «stable» check waited 30 s for the 3D map
+                # under CI load right after leaving full screen)
+                pg.evaluate("() => document.getElementById('kq-2d').click()")
                 ok(not errs, f"{name}: keine JS-Fehler" + (" – " + "; ".join(errs[:3]) if errs else ""))
                 ctx.close()
             ok(not aussen, "keine Anfrage nach aussen" + (" – " + ", ".join(aussen[:3]) if aussen else ""))
