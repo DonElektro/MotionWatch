@@ -202,7 +202,8 @@ def innen(datei, home, beispiel):
     exec(compile(src[:i], datei, "exec"), ns)
     CFG = ns["CFG"]
     ns["save_settings"] = lambda *a, **k: None
-    CFG["record_dir"] = os.path.join(home, "aufnahmen")
+    ns["selfheal_restart"] = lambda part, why: print("  (Selbstheilung hätte neu gestartet: %s %s)" % (part, why), flush=True) or False
+    CFG["record_dir"] = os.path.join(home, "recordings")
     root = ns["wh_root"]()
     t_ = time.time()
     exp = make_tour(root, ns["sun_times"])
@@ -237,6 +238,7 @@ def innen(datei, home, beispiel):
     ok(not any("animal" in k for h in hl for k in h["tags"]), "keine Tiere")
     mk = near("mark", exp["mark"])
     ok(bool(mk) and mk[0]["points"] >= max(h["points"] for h in hl), "Hand-Marke hat die meisten Punkte")
+    ok(len(hl) <= 14, "lange Strecken (Sonnenuntergang, Weitblick) nicht mehrfach: %d Highlights" % len(hl))
     ok(all(os.path.isfile(os.path.join(o, "vorschau", h["id"] + ".jpg")) for h in hl if h.get("ok")), "Vorschaubild je Highlight")
     sb = ns["SANDBOX"]["items"]
     ok(any("Video" in (x.get("title") or "") and "Testtour" in (x.get("text") or "") for x in sb),
@@ -320,7 +322,7 @@ def fenster(datei, home):
     ns = {"__name__": "mw_wh_tk", "__file__": os.path.abspath(datei)}
     exec(compile(s[:i], datei, "exec"), ns)
     ns["save_settings"] = lambda *a, **k: None
-    ns["CFG"]["record_dir"] = os.path.join(home, "aufnahmen")
+    ns["CFG"]["record_dir"] = os.path.join(home, "recordings")
     tkm = sys.modules["tkinter"]
     made = tkm.Button.__mro__[1].made
 
@@ -371,7 +373,7 @@ def browser(datei, home, bilder):
     port = freier_port(5187)
     st = {"source": "demo", "sim_on": False, "sim_url": "http://127.0.0.1:9", "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False,
           "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False,
-          "tours_auto": False, "wh_auto": False, "record_dir": os.path.join(home, "aufnahmen")}
+          "tours_auto": False, "wh_auto": False}
     with open(os.path.join(home, "motionwatch_settings.json"), "w") as f:
         json.dump({"cfg": st}, f)
     base = "http://127.0.0.1:%d" % port
@@ -399,7 +401,7 @@ def browser(datei, home, bilder):
                 code = e.code
             ok(code == 404, "nicht erlaubt: %s (%s)" % (bad, code))
         from playwright.sync_api import sync_playwright
-        sc_path = os.path.join(home, "aufnahmen", "wandern", TID, "highlights", "schnitt.json")
+        sc_path = os.path.join(home, "recordings", "wandern", TID, "highlights", "schnitt.json")
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=["--no-proxy-server"])
             for gname, vp, mob in [("handy", {"width": 390, "height": 844}, True), ("pc", {"width": 1280, "height": 900}, False)]:

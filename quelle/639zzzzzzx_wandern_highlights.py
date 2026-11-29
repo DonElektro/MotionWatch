@@ -40,7 +40,7 @@ WH_KINDS = {                                               # kind: (symbol, Engl
     "sunset": ("🌅", "Sunset", 60),
     "sunrise": ("🌄", "Sunrise", 60),
     "laugh": ("😄", "Laughing / cheering", 55),
-    "view": ("🏞", "Wide view", 45),
+    "view": ("🏞", "Far view", 45),
     "water": ("💧", "Water", 40),
     "fast": ("⚡", "Fast movement", 40),
 }
@@ -49,7 +49,7 @@ WH_KIND_ART = {"view": "aussicht", "sunset": "sonne", "sunrise": "sonne", "water
 WH_ART_KIND = {"aussicht": "view", "sonne": "sunset", "wasser": "water", "schnell": "fast", "gipfel": "summit", "pause": "summit_pause", "lachen": "laugh"}
 WH_MIN_S = {"view": 0.45, "sunset": 0.35, "sunrise": 0.35, "water": 0.4, "fast": 0.4, "laugh": 0.3}
 WH_NMS_S = 60.0                                            # two highlights at least this far apart (tour time, s)
-WH_MAX_HL = 40
+WH_MAX_HL = 24
 WH_ID = re.compile(r"[A-Za-z0-9_.-]{1,64}")
 WH_MEDIA = re.compile(r"(?:vorschau/h[0-9a-f]{10}\.jpg|video_(?:kurz|mittel)\.mp4)")
 WH_JOB = {"busy": False, "tour": "", "phase": "", "pct": 0, "msg": "", "wait_alarm": False, "err": "", "fmt": "", "t": 0.0,
@@ -631,14 +631,14 @@ def wh_signals(tour, progress=None):
     for v, rows in per_vid:
         for t_, f in rows:
             if f["view"] >= WH_MIN_S["view"]:
-                sig.append({"t": t_, "kind": "view", "s": f["view"], "cam": v["cam"], "extra": {"sky": f["sky"]}})
+                sig.append({"t": t_, "kind": "view", "s": f["view"], "cam": v["cam"], "extra": {"sky": f["sky"]}, "clip": v["typ"] == "clip"})
             if f["warm"] >= 0.2:
                 k = _wh_sun_kind(t_, tour["spur"]) or "sunset"
                 s = _wh_clip(f["warm"] * (1.15 if _wh_sun_kind(t_, tour["spur"]) else 0.85))
                 if s >= WH_MIN_S[k]:
-                    sig.append({"t": t_, "kind": k, "s": s, "cam": v["cam"], "extra": {}})
+                    sig.append({"t": t_, "kind": k, "s": s, "cam": v["cam"], "extra": {}, "clip": v["typ"] == "clip"})
             if f["water"] >= WH_MIN_S["water"]:
-                sig.append({"t": t_, "kind": "water", "s": f["water"], "cam": v["cam"], "extra": {}})
+                sig.append({"t": t_, "kind": "water", "s": f["water"], "cam": v["cam"], "extra": {}, "clip": v["typ"] == "clip"})
             if v["typ"] == "clip" and f["motion"] > 0.05:
                 rel = f["motion"] / med.get(v["cam"], 0.01)
                 s = _wh_clip((rel - 2.0) / 3.0) * _wh_clip(f["motion"] / 0.12)
@@ -657,9 +657,33 @@ def wh_points(kind, s):
     return int(round(WH_KINDS[kind][2] * (0.6 + 0.4 * _wh_clip(s))))
 
 
+def wh_runs(sig, gap=180.0, chunk=900.0):
+    """a long stretch of the same kind (a sunset over half an hour, a wide view along the ridge) -> its strongest moment,
+    one per 15 min of the stretch; the rest of the stretch joins it later as a tag"""
+    out = []
+    by = {}
+    for x in sig:
+        by.setdefault(x["kind"], []).append(x)
+    for k, xs in by.items():
+        xs.sort(key=lambda x: x["t"])
+        run = []
+        for x in xs + [None]:
+            if run and (x is None or x["t"] - run[-1]["t"] > gap):
+                t0 = run[0]["t"]
+                parts = {}
+                for y in run:
+                    parts.setdefault(int((y["t"] - t0) // chunk), []).append(y)
+                for ys in parts.values():                  # a moment with a real clip first (better picture), then the strongest
+                    out.append(max(ys, key=lambda y: (bool(y.get("clip")), round(y["s"], 1), y["s"])))
+                run = []
+            if x is not None:
+                run.append(x)
+    return out
+
+
 def wh_combine(sig):
     """the signals -> highlights: strongest first, everything within WH_NMS_S of it joins it as a tag"""
-    rest = sorted(sig, key=lambda x: -wh_points(x["kind"], x["s"]))
+    rest = sorted(wh_runs(sig), key=lambda x: -wh_points(x["kind"], x["s"]))
     out = []
     while rest and len(out) < WH_MAX_HL:
         top = rest.pop(0)
@@ -843,7 +867,7 @@ def wh_plan(tour, hl, sc, fmt=None):
     for s in segs:
         s["dur"] = round(s["dur"] * WH_FPS) / WH_FPS
         if s["kind"] == "intro":
-            s["speed"] = max(1.0, s["src"]["dur"] / s["dur"])
+            s["speed"] = max(0.25, s["src"]["dur"] / s["dur"])     # a short time-lapse runs slower instead of ending early
     return {"format": fmt, "w": F["w"], "h": F["h"], "segs": segs, "total": round(sum(s["dur"] for s in segs), 3), "dropped": dropped}
 
 
@@ -897,7 +921,7 @@ def wh_overlay(W, H, spur, t_, ov, tour):
         here = wh_spur_at(spur, t_)
         txt = datetime.fromtimestamp(t_).strftime("%H:%M")
         alt = ("%d m" % round(here[2])) if here and here[2] is not None else ""
-        s = 1.6 * u * (1.2 if H > W else 1.0)
+        s = 2.4 * u * (1.15 if H > W else 1.0)
         (tw, th_), _b = cv2.getTextSize(txt, cv2.FONT_HERSHEY_DUPLEX, s, 2)
         _wh_text(img, txt, (int(W - 0.05 * W - tw), int(0.04 * H + th_)), s, max(2, int(3 * u)))
         if alt:
@@ -964,7 +988,7 @@ def wh_segment(seg, out, W, H, spur, ov, tour, ton, tmpd, track=False, on_progre
         cmd += ["-f", "lavfi", "-t", "%.3f" % dur, "-i", "anullsrc=r=48000:cl=stereo"]
         af = ";[%d:a]atrim=0:%.3f[a]" % (ins, dur)
     cmd += ["-filter_complex", vf + af, "-map", "[v]", "-map", "[a]", "-t", "%.3f" % dur, "-r", str(WH_FPS),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
             "-threads", "2", "-progress", "pipe:1", "-nostats", out]
     return wh_run(cmd, timeout=max(600, int(dur * 60)), on_progress=on_progress)
 
@@ -1129,8 +1153,12 @@ def wh_watch_step():
     if not CFG.get("wh_auto", True) or WH_JOB["busy"]:
         return None
     for t_ in wh_tours():
-        if t_["state"] != "done" or t_["has"] or not t_["end"] or time.time() - float(t_["end"]) > 86400:
-            continue                                       # only tours that ended within the last day (no old backlog)
+        try:
+            fresh = time.time() - os.path.getmtime(os.path.join(wh_root(), t_["id"], "tour.json")) < 86400
+        except OSError:
+            fresh = False
+        if t_["state"] != "done" or t_["has"] or not fresh:
+            continue                                       # only tours written within the last day (no old backlog, any clock)
         n = WH_WATCH["tries"].get(t_["id"], 0)
         if n >= 2:
             continue
@@ -1498,8 +1526,7 @@ function job() {
   let st = "";
   if (busy) st = (j.wait_alarm ? "⏸ " + t("waits: alarm") : (j.phase === "analyse" ? "🔍 " + t("Looking for highlights …") : "🎬 " + t("Cutting …"))) + " " + j.pct + " %" + (mine ? "" : " · " + j.tour);
   else if (j.phase === "error" && mine) st = "⚠ " + j.err;
-  else if (j.phase === "done" && mine) st = "✓ " + t("Ready");
-  else if (S.alarm) st = "⏸ " + t("waits: alarm");
+  else if (j.phase === "done" && mine) st = "✓ " + t("Cut finished");
   $("#wh-st").textContent = st; $("#wh-pb").style.width = (busy ? j.pct : (j.phase === "done" && mine ? 100 : 0)) + "%";
 }
 function fmtBox() {
@@ -1603,7 +1630,7 @@ _HX_WH = {
     "waits: alarm": ("wartet: Alarm", "en attente : alarme", "in attesa: allarme", "spetga: alarm"),
     "Looking for highlights …": ("Suche Highlights …", "Recherche des moments forts …", "Cerco i momenti migliori …", "Tschertg ils highlights …"),
     "Cutting …": ("Schneide …", "Montage …", "Montaggio …", "Taglià …"),
-    "Ready": ("Fertig", "Prêt", "Pronto", "Pront"),
+    "Cut finished": ("Schnitt fertig", "Montage terminé", "Montaggio finito", "Taglià finì"),
     "Short": ("Kurz", "Court", "Corto", "Curt"),
     "Medium": ("Mittel", "Moyen", "Medio", "Mesaun"),
     "phone / TikTok": ("Handy / TikTok", "téléphone / TikTok", "telefono / TikTok", "telefonin / TikTok"),
@@ -1625,7 +1652,7 @@ _HX_WH = {
     "Sunset": ("Sonnenuntergang", "Coucher de soleil", "Tramonto", "Rendida dal sulegl"),
     "Sunrise": ("Sonnenaufgang", "Lever du soleil", "Alba", "Levada dal sulegl"),
     "Laughing / cheering": ("Lachen / Jubeln", "Rires / acclamations", "Risate / esultanza", "Rir / giubilar"),
-    "Wide view": ("Weitblick", "Vue dégagée", "Vista ampia", "Vista lontana"),
+    "Far view": ("Weitblick", "Vue dégagée", "Vista ampia", "Vista lontana"),
     "Water": ("Wasser", "Eau", "Acqua", "Aua"),
     "Fast movement": ("Schnelle Bewegung", "Mouvement rapide", "Movimento veloce", "Moviment svelt"),
     "unknown tour": ("unbekannte Tour", "randonnée inconnue", "escursione sconosciuta", "tura nunenconuschenta"),
@@ -1642,8 +1669,6 @@ _HX_WH = {
     "Open video": ("Video öffnen", "Ouvrir la vidéo", "Apri il video", "Avrir il video"),
     "Close": ("Schliessen", "Fermer", "Chiudi", "Serrar"),
     "In the video": ("Im Video", "Dans la vidéo", "Nel video", "En il video"),
-    "Up": ("Hinauf", "Monter", "Su", "Ensi"),
-    "Down": ("Hinunter", "Descendre", "Giù", "Engiu"),
 }
 for _k, _v in _HX_WH.items():
     DE.setdefault(_k, _v[0])
@@ -1737,7 +1762,7 @@ def _wh_tk_win(self):
             save()
 
     def rows():
-        for w_ in list(lst.winfo_children()):
+        for w_ in list(lst.winfo_children() or []):
             w_.destroy()
         by = {x["id"]: x for x in S_["tiles"]}
         for i, it in enumerate((S_["sc"] or {}).get("items") or []):
@@ -1801,7 +1826,7 @@ def _wh_tk_win(self):
                 st_l.config(text=("⏸ " + tr("waits: alarm") if j["wait_alarm"] else ("🔍 " + tr("Looking for highlights …") if j["phase"] == "analyse" else "🎬 " + tr("Cutting …")))
                             + " %d %%" % j["pct"])
             elif j["phase"] == "done" and j["tour"] == S_["tid"]:
-                st_l.config(text="✓ " + tr("Ready"))
+                st_l.config(text="✓ " + tr("Cut finished"))
             elif j["phase"] == "error" and j["tour"] == S_["tid"]:
                 st_l.config(text="⚠ " + j["err"])
             top.after(1500, tick)
@@ -1935,6 +1960,8 @@ def wandern_highlights_selftest():
     # 4. combine + plan: the strongest first, neighbours become tags; the plan has exactly the chosen length
     sig = [{"t": 100.0, "kind": "view", "s": 0.6, "cam": "pi:0"}, {"t": 120.0, "kind": "sunset", "s": 0.9, "cam": "pi:0"},
            {"t": 500.0, "kind": "mark", "s": 1.0, "cam": ""}, {"t": 900.0, "kind": "water", "s": 0.5, "cam": "pi:0"}]
+    long_ = [{"t": 5000.0 + i * 60, "kind": "sunset", "s": 0.5 + 0.01 * i, "cam": "kopf"} for i in range(35)]
+    assert len(wh_runs(long_)) == 3 and len(wh_combine(long_)) == 3, wh_runs(long_)
     hl = wh_combine(sig)
     assert [h["kind"] for h in hl] == ["sunset", "mark", "water"] and hl[0]["tags"] == ["sunset", "view"], hl
     tour = {"videos": [{"typ": "zeitraffer", "cam": "pi:0", "path": "/x/tl.mp4", "rel": "tl.mp4", "von": 0.0, "bis": 1000.0, "dur": 40.0, "w": 1920, "h": 1080},
