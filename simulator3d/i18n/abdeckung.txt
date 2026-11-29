@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8892 (Stellen: 12382)
-Übersetzt: en 8883, fr 8883, it 8883, rm 8883
+Texte gesamt: 8929 (Stellen: 12437)
+Übersetzt: en 8929, fr 8929, it 8929, rm 8929
 Unsicher markiert: 526
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 556 Stellen
-Nicht mehr im Code (noch in texte.json): 425
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
+Nicht mehr im Code (noch in texte.json): 427
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 69 Stellen in wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 32707, schlüssel 25395, keine Wörter 16288, index 11734, technisch 4187, doc 2936, einheit 378, log 207, englisch 151, pfad 130, stringname 107, html 69, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33141, schlüssel 25845, keine Wörter 16557, index 12045, technisch 4216, doc 2980, einheit 380, log 215, englisch 151, stringname 136, pfad 130, html 69, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -52,12 +52,12 @@ Pro Datei (Texte / davon dynamische Stellen):
   diagnose.gd               76    10
   kids.gd                   74     1
   pruefstand.gd             72     8
+  explore.gd                70     4
   feedback.gd               69    18
   geschichten.gd            68     0
   abenteuer_zweit.gd        66     0
   bib_berg.gd               64     0
   spielbereich.gd           63     0
-  explore.gd                63     4
   parcours.gd               63    10
   bergtal_erleben_a.gd      62     0
   erlebniswelt.gd           62     0
@@ -119,6 +119,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   news.gd                   29     1
   padmap.gd                 28    19
   power.gd                  28    10
+  erkunden_hund.gd          27     2
   main_status.gd            27    12
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
@@ -189,6 +190,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamenacht.gd              11     0
   recorder.gd               11     2
   schnittstelle.gd          10     7
+  hund_tricks.gd            10     0
   headpad.gd                10     2
   fassaden.gd                9     0
   tier_modell.gd             9     1
@@ -245,6 +247,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_kamera.gd          1     0
   devzugang.gd               1     0
   gaeste.gd                  1     0
+  hund_rad.gd                1     0
   markierkarte.gd            1     0
   minimap.gd                 1     0
   net.gd                     1     1
@@ -889,6 +892,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal_horror.gd:50  'offen'
   bergtal_horror.gd:69  'offen'
   bergtal_horror.gd:1275  'Fertig'
+  erkunden_hund.gd:816  'offen'
+  erkunden_hund.gd:842  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
   abenteuer_raetsel.gd:889  'Gegenstände: '
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
@@ -1097,10 +1102,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_sachen.gd:640  'Zu'
   erkunden_figur.gd:18  'Ohne'
-  explore.gd:903  ' (automatisch von oben)'
-  explore.gd:910  ' (automatisch von oben)'
-  explore.gd:910  ' · schnell'
-  explore.gd:991  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
+  explore.gd:947  ' (automatisch von oben)'
+  explore.gd:954  ' (automatisch von oben)'
+  explore.gd:954  ' · schnell'
+  explore.gd:1042  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
   roboter_labor.gd:1450  'nie'
@@ -1129,9 +1134,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   figur_paket.gd:123  'Paket lässt sich nicht öffnen: '
   figur_paket.gd:141  'Datei im Paket kaputt: '
   figur_paket.gd:207  'Skeleton3D:'
-  figur_paket.gd:918  ' – Fehler: '
-  figur_paket.gd:922  ' – Fehler: '
-  figur_paket.gd:948  '%s ist schon da: '
+  figur_paket.gd:1098  ' – Fehler: '
+  figur_paket.gd:1102  ' – Fehler: '
+  figur_paket.gd:1128  '%s ist schon da: '
   game.gd:1462  ' · 🏆 alle gefunden'
   game.gd:1466  'Wächter · '
   game.gd:1492  ' · 🦆 %d s beobachtet'
@@ -1248,9 +1253,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   tv.gd:305  ' · %d Punkte'
   tv.gd:305  ' · %d×'
   tv.gd:319  'Mehr über MoveEye:\nQR-Code scannen\n'
-  maggie_modell.gd:48  'Modell fehlt: '
-  maggie_modell.gd:165  'BackUpperLeg.'
-  maggie_modell.gd:166  'BackLowerLeg.'
+  maggie_modell.gd:50  'Modell fehlt: '
+  maggie_modell.gd:168  'BackUpperLeg.'
+  maggie_modell.gd:169  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
   main_menues.gd:324  'Blinde Flecken: '
   main_menues.gd:863  ': in die Welt ziehen, oder anklicken und in die Welt klicken'

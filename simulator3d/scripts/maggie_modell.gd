@@ -37,6 +37,8 @@ var _hr := Basis()                   # Drehung des Modells im Raum maggie_koerpe
 var _ohren: Array = []               # [Knochen, Seite]
 var _knick := {}                     # Knochen -> Hüft-Steuerknoten: Hinterlauf beim Sitzen / Liegen unter dem Knie zurück
 var _t := 0.0
+var _schieb := {}                    # Knochen -> [Hüft- / Schulter-Steuerknoten, seine Ruhelage]: verschoben = Knochen mit
+var _geschoben := false
 
 
 static func verfuegbar() -> bool:
@@ -159,6 +161,7 @@ func _aufbauen(h, act, k: Node3D, sc: Node3D) -> bool:
 		pfoten.append(pf)
 		a.legs.append([hp, 1 if i in [0, 3] else -1, kn])
 		_map[sk.find_bone(str(b[0]))] = [hp, 1.0]
+		_schieb[sk.find_bone(str(b[0]))] = [hp, hp.position]   # hund_gang.gd: Schulterblatt / Becken verschieben den Ansatz
 		_map[sk.find_bone(str(b[1]))] = [kn, 1.0]
 		if not bool(b[3]):
 			var sx := "R" if i == 2 else "L"
@@ -244,12 +247,19 @@ func _sync(dt: float) -> void:
 		if _knick.has(i):
 			# Sitzen / Liegen: der Oberschenkel geht weit nach vorne, Unterschenkel und Pfote klappen unter dem Knie zurück
 			var w: float = (_knick[i] as Node3D).rotation.x
-			var zu := signf(w) * maxf(0.0, absf(w) - 0.55) * 1.35
+			var zu := signf(w) * maxf(0.0, absf(w) - 0.55) * 1.35 * float(a.get_meta("hund_knick", 1.0))   # hund_gang.gd: IK, kein Knick
 			if zu != 0.0:
 				g = Basis(Vector3.RIGHT, zu) * g           # um die Querachse; das Modell ist gedreht (x gespiegelt): + = nach hinten
 		gl[i] = g
 		var lok: Basis = pg.inverse() * g
 		sk.set_bone_pose_rotation(i, lok.get_rotation_quaternion())
+		if _schieb.has(i):
+			var sv: Array = _schieb[i]
+			var dk: Vector3 = (sv[0] as Node3D).position - (sv[1] as Vector3)
+			if dk.length_squared() > 1.0e-8 or _geschoben:
+				var dm: Vector3 = sk.global_transform.basis.inverse() * (_k.global_transform.basis * dk)
+				sk.set_bone_pose_position(i, sk.get_bone_rest(i).origin + pg.inverse() * dm)
+				_geschoben = true
 	for o in _ohren:
 		var bi: int = o[0]
 		if bi < 0:

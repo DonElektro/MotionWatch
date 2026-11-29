@@ -24,6 +24,8 @@ extends Node
 ##   * Die Kameras von MoveEye sehen die Figur wie einen Besucher (heute immer; Etappe 2: Schalter).
 ##   * Nie während einer Messung, nicht beim Spiel am PC, nicht in einer Spielrunde ausser «Zonen-Check», nicht zu zweit im
 ##     Abenteuer, nicht in «Maggie» (why_not): dann ist der Knopf weg und eine laufende Figur wird wieder zum Mover.
+##   * Person ODER Hund (Besitzer 29.11.2026, erkunden_hund.gd): H / L3 / Knopf «Hund steuern» - dieselben Tasten und Sticks
+##     bewegen dann den Hund (hund_gang.gd), die Kamera folgt ihm tiefer (kit_regie.gd «maggie»), die Person steht oder folgt.
 ## In der Geschichte (bergtal_abenteuer.gd, Schritte «Unterwegs» und «Nachtlager»): wie bisher - die Figur zählt wie ein
 ##   Wanderer zu zweit (abenteuer_geheim.gd walkers()), main.walker_pos() ist ihr Standort, sie geht mit der Gruppe mit und darf
 ##   sich höchstens LEASH = 110 m entfernen.
@@ -47,6 +49,7 @@ const Extras = preload("res://scripts/erkunden_extras.gd")
 const Haltung = preload("res://scripts/figur_haltung.gd")      # posture and water: shared with the Grossvater adventure
 const Camp = preload("res://scripts/erkunden_camp.gd")
 const Ruhe = preload("res://scripts/erkunden_ruhe.gd")
+const EHund = preload("res://scripts/erkunden_hund.gd")       # Person ODER Hund steuern (Besitzer 29.11.2026)
 
 const TURN := 2.4                    # rad/s: A / D drehen in der Ich-Sicht (und im Testgang pwalk)
 const LEASH := 110.0                 # m: so weit von der Gruppe weg in der Geschichte (wie abenteuer_zweit.gd)
@@ -84,6 +87,7 @@ var sachen: Node = null              # erkunden_sachen.gd: Rucksack-Sachen und K
 var extras: Node = null              # erkunden_extras.gd: Fotomodus, Ort merken, Startpunkte (Etappe 4)
 var camp: Node = null                # erkunden_camp.gd: Camp aufstellen, Feuer, Nacht, einpacken (Besitzer 22.11.2026)
 var ruhe: Node = null                # erkunden_ruhe.gd: ruhiger Bildschirm beim Frei erkunden (Besitzer 22.11.2026)
+var hund: Node = null                # erkunden_hund.gd: den Hund steuern, Tricks, Spielen (Besitzer 29.11.2026)
 var _hang := 1.0                     # the slope factor, smoothed (_hang_k)
 var _abseil := {}                    # rappelling: {von, kante, nach, t, dauer}
 var _y_hoch := -INF                  # the highest point of the last flight (a hard landing, «Echt»)
@@ -208,6 +212,10 @@ func _ready() -> void:
 	ruhe.person = self
 	ruhe.main = main
 	add_child(ruhe)
+	hund = EHund.new()
+	hund.person = self
+	hund.main = main
+	add_child(hund)
 
 
 func _now() -> float:
@@ -563,6 +571,10 @@ func _process(dt: float) -> void:
 		actor.ctl_move = Vector2.ZERO
 		return
 	var ein := _eingabe(dt)
+	if hund_steuert():                                       # 29.11.2026: Tasten und Sticks steuern den Hund, die Person steht / folgt
+		hund.eingabe(ein, _wunsch, dt)
+		_wunsch = {}
+		ein = hund.person_ein(dt)
 	if (gestalten != null and gestalten.offen) or (sachen != null and sachen.fernglas) or not _abseil.is_empty() \
 			or (extras != null and extras.foto_an):
 		ein["mv"] = Vector2.ZERO                             # designing / binoculars / rappelling: the figure stands
@@ -830,7 +842,7 @@ func _kamera(dt: float, real_dt: float) -> void:
 			cam.look_at(_eye_p + fw * 10.0 + Vector3(0, -1.2 + (0.38 - float(ex.pitch)) * 4.0, 0), Vector3.UP)
 		"top":
 			_top_yaw = wrapf(_top_yaw + d_or, -PI, PI)
-			var tp: Vector3 = figur.pos() + Vector3(0, 0.8, 0)
+			var tp: Vector3 = (hund_pos() if hund_steuert() else figur.pos()) + Vector3(0, 0.8, 0)
 			var hgt := float(ex.dist) * 2.6 + 6.0
 			var want2: Vector3 = tp + Vector3(0.01, hgt, 0.01)
 			main.view_mode = 0
@@ -840,6 +852,12 @@ func _kamera(dt: float, real_dt: float) -> void:
 			cam.look_at(tp, Vector3.FORWARD.rotated(Vector3.UP, _top_yaw))
 		_:
 			var look := Vector2(-d_or, d_pi)
+			var will := "maggie" if hund_steuert() else "folge"   # 29.11.2026: die Kamera folgt dem Hund (tiefer, näher)
+			if str(regie.art) in ["folge", "maggie"] and str(regie.art) != will:
+				if will == "maggie":
+					regie.zu_maggie(true)
+				else:
+					regie.zur_folge(0.6)
 			regie.tick(dt, real_dt, {"look": look, "zoom": d_di * 0.4})
 
 
@@ -901,6 +919,9 @@ func raum_klemmen(w: Vector3) -> Vector3:
 func augen_punkt() -> Vector3:
 	"""where the eyes of the figure are now (world): the head bone of the visible body (else the head of actor.gd) + a
 	little up - follows the posture (crouching, sitting, crawling, swimming)"""
+	if hund_steuert():                                       # Ich-Sicht als Hund: aus den Augen über der Schnauze
+		var hg = hund.gang
+		return hg.schnauze() + Vector3(0, 0.06, 0) - hg.fwd() * 0.12
 	var sk := _skelett()
 	if sk != null and _sk_kopf >= 0:
 		return sk.global_transform * sk.get_bone_global_pose(_sk_kopf).origin + Vector3(0, 0.1, 0)
@@ -968,16 +989,24 @@ func tal_dir_welt(v: Vector2) -> Vector2:
 	return v
 
 
+func hund_steuert() -> bool:
+	return hund != null and bool(hund.steuert) and hund.bereit()
+
+
 func hund_pos() -> Vector3:
+	if hund != null and hund.bereit():
+		return hund.gang.a.global_position
 	return figur.pos()
 
 
 func hund_heading() -> float:
+	if hund != null and hund.bereit():
+		return float(hund.gang.heading)
 	return float(actor.heading) if ok() else 0.0
 
 
 func hund_tempo() -> float:
-	return 0.0
+	return float(hund.gang.tempo) if hund != null and hund.bereit() else 0.0
 
 
 func ziel_welt():
@@ -1015,4 +1044,5 @@ func state() -> Dictionary:
 	o["camp"] = camp.info() if camp != null else {}
 	o["ruhe"] = ruhe.info() if ruhe != null else {}
 	o["gestalten"] = gestalten.info() if gestalten != null else {}
+	o["hund"] = hund.info() if hund != null else {}
 	return o

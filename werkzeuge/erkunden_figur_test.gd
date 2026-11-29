@@ -156,7 +156,8 @@ func _run() -> void:
 	_ctl({"action": "explore", "maggie": true})
 	await wait(0.5)
 	var b = p.begleiter
-	ok("Maggie kommt mit", bool(b.info()["maggie"]) and b.hund.get("leader") == p.actor)
+	# (ab 29.11.2026 bewegt hund_gang.gd sie selbst - erkunden_hund.gd «folgen» statt «leader» von actor.gd)
+	ok("Maggie kommt mit", bool(b.info()["maggie"]) and (b.hund.has_meta("hund_gang") or b.hund.get("leader") == p.actor))
 	p.test_walk(Vector2(1, 0), 3.0, false)
 	await wait(3.5)
 	var md: float = float(b.info()["maggie_d"])
