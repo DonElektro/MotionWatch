@@ -33,6 +33,7 @@ var _bt_mesh_alt := {}               # Bergtal chunk mesh instance -> its mesh b
 var _mm_alt: Array = []              # hidden instances of the Bergtal in the strip: [multimesh, index, transform]
 var _boden_vorher := Callable()
 var _fertig := false
+var _season_alt = null               # main.season (the date of the sun) before
 var boden_mis: Array = []            # the ground meshes of the valley (visible, near and far)
 
 # light and fog
@@ -65,6 +66,9 @@ func bauen(bt_, lite_erzwingen := false) -> void:
 	m = bt.m
 	lite = lite_erzwingen or bool(bt.lite) or Quality.lite()
 	G.generate()
+	if m.get("season") != null:                              # a summer day (sun from 5:40 to 21:20): the chapter is one day in summer
+		_season_alt = str(m.season)
+		m.season = "7"
 	var t1 := Time.get_ticks_msec()
 	Bt.aussen_fn = Callable(self, "_h")
 	Bt.aussen_rect = Rect2(G.X0, G.Z0, G.X1 - G.X0, G.Z1 - G.Z0)
@@ -127,8 +131,11 @@ func aufraeumen() -> void:
 	steinbock = null
 	if holder != null and is_instance_valid(holder):
 		holder.queue_free()
-	if m != null and m.env != null and nebel > 0.0:
+	if m != null and m.env != null:
 		m.env.fog_density = 0.0035
+	if m != null and _season_alt != null:
+		m.season = _season_alt
+		_season_alt = null
 	if is_inside_tree():
 		queue_free()
 
@@ -841,9 +848,9 @@ func _licht(dt: float) -> void:
 	nebel = move_toward(nebel, _nebel_ziel, _nebel_tempo * dt)
 	if not _im_tal_oder_nah() or m.env == null:
 		return
+	m.env.fog_enabled = true                                 # the valley is wide: less haze than in the sets of the kit
+	m.env.fog_density = lerpf(0.0011, 0.06 if not lite else 0.05, nebel)
 	if nebel > 0.01:
-		m.env.fog_enabled = true
-		m.env.fog_density = maxf(float(m.env.fog_density), lerpf(0.0035, 0.06 if not lite else 0.05, nebel))
 		m.env.fog_light_color = Color(0.82, 0.84, 0.86).lerp(Color(0.92, 0.92, 0.9), nebel)
 		m.env.fog_sky_affect = lerpf(0.3, 1.0, nebel)
 	if m.sun == null:

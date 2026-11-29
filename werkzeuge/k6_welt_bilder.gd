@@ -15,7 +15,7 @@ var zeiten := [8.0, 12.5, 19.3]
 
 # id -> [camera valley x, z, height above ground, look at x, z, height above ground]
 const SICHTEN := {
-	"spalt": [-879.0, 497.0, 1.7, -905.0, 488.0, 1.0],
+	"spalt": [-899.0, 490.0, 1.8, -884.0, 495.0, 1.5],
 	"felsband": [-1022.0, 436.0, 2.2, -1300.0, 700.0, 0.0],
 	"felsband_weg": [-930.0, 470.0, 3.0, -1030.0, 425.0, 0.0],
 	"urwald": [-1146.0, 422.0, 1.8, -1176.0, 470.0, 3.0],

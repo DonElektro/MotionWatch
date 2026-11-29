@@ -21,7 +21,8 @@ func boden_sq(sv: float, qv: float) -> float:
 		var q1 := float(r[3])
 		if sv < a0 - 0.6 or sv > a1 + 0.6 or qv < q0 - 0.6 or qv > q1 + 0.6:
 			continue
-		var f := clampf((sv - a0) / maxf(a1 - a0, 0.01), 0.0, 1.0)
+		var oben := float(r[6]) if r.size() > 6 else a1
+		var f := clampf((sv - a0) / maxf(oben - a0, 0.01), 0.0, 1.0)
 		var hr := lerpf(float(r[4]), float(r[5]), f)
 		var w := smoothstep(q0 - 0.6, q0, qv) * (1.0 - smoothstep(q1, q1 + 0.6, qv)) * smoothstep(a0 - 0.6, a0, sv) * (1.0 - smoothstep(a1, a1 + 0.6, sv))
 		h = lerpf(h, hr, w)

@@ -35,7 +35,7 @@ const ACHSE := [[Vector2(-1400, 862), 679.0, 14.0, 0.8, 1.0], [Vector2(-1384, 82
 		[Vector2(-1318, 747), 652.0, 60.0, 0.65, 1.0], [Vector2(-1302, 718), 650.0, 65.0, 0.6, 1.0],
 		[Vector2(-1280, 690), 648.0, 60.0, 0.6, 1.0], [Vector2(-1264, 662), 645.0, 45.0, 0.6, 1.0],
 		[Vector2(-1252.0, 640.0), 641.0, 30.0, 0.6, 1.0],
-		[Vector2(-1248.4, 632.0), 651.0, 30.0, 0.6, 1.0], [Vector2(-1242.6, 619.5), 651.0, 30.0, 0.6, 1.0],
+		[Vector2(-1248.4, 632.0), 642.0, 30.0, 0.6, 1.0], [Vector2(-1242.6, 619.5), 650.0, 30.0, 0.6, 1.0],
 		[Vector2(-1231.7, 595.9), 632.0, 30.0, 0.6, 1.0], [Vector2(-1215.0, 559.5), 615.0, 30.0, 0.58, 1.0],
 		[Vector2(-1202.5, 532.3), 598.0, 30.0, 0.56, 1.0], [Vector2(-1194.2, 514.1), 575.0, 30.0, 0.55, 1.0],
 		[Vector2(-1190.0, 505.0), 563.0, 30.0, 0.55, 1.0],
@@ -48,13 +48,13 @@ const ACHSE := [[Vector2(-1400, 862), 679.0, 14.0, 0.8, 1.0], [Vector2(-1384, 82
 const SCHLUCHT := {"mitte": Vector2(-1190.0, 505.0), "achse": Vector2(-0.41722, 0.90881), "s": [-4.0, 150.0], "q": 30.0,
 		"boden": [[-4.0, 562.6], [0.0, 563.0], [8.0, 564.0], [20.0, 567.0], [30.0, 569.0], [47.0, 574.0], [49.4, 575.4],
 			[49.6, 587.5], [60.0, 589.0], [80.0, 594.0], [100.0, 600.0], [115.0, 604.5], [124.0, 609.5], [126.4, 610.0],
-			[126.6, 630.0], [135.0, 632.0], [146.0, 637.0], [150.0, 641.0]],
+			[126.6, 630.0], [135.0, 633.0], [146.0, 639.0], [150.0, 641.0]],
 		"breite": [[-4.0, 6.0], [0.0, 5.5], [12.0, 4.5], [30.0, 3.5], [45.0, 4.0], [55.0, 3.6], [80.0, 3.0], [100.0, 3.4],
 			[118.0, 3.8], [130.0, 3.8], [140.0, 4.5], [150.0, 7.0]],
-		# ramps (ledges along a wall): [s0, s1, q0, q1, h0, h1] - fall 1: the rib on the left; fall 2: up on the right,
+		# ramps (ledges along a wall): [s0, s1, q0, q1, h0, h1 (, s where h1 is reached)] - fall 1: the rib on the left; fall 2: up on the right,
 		# behind the curtain over the shelf, up the gully on the left
-		"rampen": [[20.0, 49.8, -3.6, -2.0, 567.0, 587.6], [104.0, 125.8, 2.0, 3.9, 601.2, 620.0],
-			[124.6, 126.45, -3.9, 3.9, 620.0, 620.0], [126.4, 144.0, -3.9, -2.2, 620.0, 636.2]],
+		"rampen": [[20.0, 49.8, -3.6, -2.0, 567.0, 587.6], [104.0, 125.8, 2.0, 3.9, 601.2, 620.0, 123.4],
+			[124.6, 126.45, -3.9, 3.9, 620.0, 620.0], [126.4, 144.0, -3.9, -2.2, 620.0, 638.6]],
 		"faelle": [[49.5, 575.4, 587.5, 2.2], [126.5, 610.0, 630.0, 2.0]],     # [s, below, above, half width of the water]
 		"vorhang": [124.4, -2.0, 2.0]}                                         # fall 2: the curtain stands at s, from q to q
 
@@ -482,7 +482,7 @@ static func _im_bergtal(x: float, z: float) -> bool:
 
 static func _rand_abstand(x: float, z: float) -> float:
 	"""distance to the edges where the apron is the neighbour"""
-	var e := minf(x - X0, minf(Z1 - z, z - Z0 + 400.0 * smoothstep(XB - 120.0, XB, x)))   # (north of the Bergtal: its own edge)
+	var e := minf(x - X0, minf(Z1 - z, z - Z0 + 400.0 * smoothstep(XB - 600.0, XB, x)))   # (north of the Bergtal: its own edge)
 	if z > -Bt.LO:
 		e = minf(e, X1 - x)
 	return maxf(e, 0.0)
@@ -737,7 +737,7 @@ static func _farben() -> void:
 			var e := Bt._ell(Vector2(x, z), SEELI)
 			if e < 1.4:
 				c = c.lerp(C_KIES, smoothstep(1.4, 1.0, e))
-			c.a = smoothstep(28.0, 42.0, sl)                    # steep: rock
+			c.a = smoothstep(34.0, 48.0, sl)                    # steep: rock
 			if x >= MISCH[1]:                                    # towards the Bergtal: its colours
 				var w := _mischung(x, z)
 				c = Bt.col_at(clampi(int(round((x - Bt.LO) / Bt.STEP)), 0, Bt.N - 1), clampi(int(round((z - Bt.LO) / Bt.STEP)), 0, Bt.N - 1)).lerp(c, w)
