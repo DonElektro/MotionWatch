@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9021 (Stellen: 12567)
-Übersetzt: en 9021, fr 9021, it 9021, rm 9021
-Unsicher markiert: 527
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
-Nicht mehr im Code (noch in texte.json): 432
+Texte gesamt: 9027 (Stellen: 12576)
+Übersetzt: en 9027, fr 9027, it 9027, rm 9027
+Unsicher markiert: 533
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 561 Stellen
+Nicht mehr im Code (noch in texte.json): 433
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33604, schlüssel 26119, keine Wörter 16712, index 12097, technisch 4284, doc 3059, einheit 383, log 222, html 214, englisch 151, stringname 137, pfad 130, klasse 51, shader 6
+Übersprungen (Grund: Anzahl): kennung 33672, schlüssel 26178, keine Wörter 16746, index 12135, technisch 4285, doc 3066, einheit 383, log 222, html 214, englisch 151, stringname 137, pfad 130, klasse 51, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -37,6 +37,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   templates.gd              94     6
   toolbar.gd                89     3
   ferienpark.gd             89     0
+  kit_k4_daten.gd           85     0
   maggie_hund.gd            85     0
   mehr.gd                   84    13
   abenteuer_action.gd       83     1
@@ -45,7 +46,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k1_daten.gd           82     0
   objects.gd                81     0
   objekte_neu.gd            80     0
-  kit_k4_daten.gd           79     0
   maggie_gefahr.gd          79     0
   maggie_zwei.gd            78     0
   werkstatt.gd              77     1
@@ -162,12 +162,12 @@ Pro Datei (Texte / davon dynamische Stellen):
   szenenplus.gd             17     1
   gameturnier.gd            17     0
   kit_figur.gd              17     0
+  kit_k4.gd                 16     3
   devtool_kapitel.gd        16     0
   weitwinkel.gd             16     0
   main_start.gd             16     2
   menschen.gd               16     0
   gamesneak.gd              15     0
-  kit_k4.gd                 15     0
   roboter_gelaende.gd       15     0
   abenteuer_blinki.gd       14     0
   home_editor.gd            14     3
@@ -649,6 +649,14 @@ Unsicher:
   '«Zwei Tage nach dem Sturm. Biwak leer. Toni nicht mehr da. Keine Spur. – Bergrettung»': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Nebel im Couloir': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Ende von Kapitel 4 – Fortsetzung folgt.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Zwei warme Flecken, weiter oben im Couloir. Geh darauf zu.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ohne Wärmebild siehst du sie nicht. Aktion: Wärmebild an.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Das war Maggie – weiter oben im Couloir. Geh dem Bellen nach.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Kompass: Kurs {kurs}°. Halte die gelbe Marke in der Mitte – das Couloir hinauf.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Maggie hat die Spur! Geh ihr nach – sie wartet auf dich.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Ich leuchte dir den Weg. Folge meinem kleinen Licht.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Hier bist du aus dem Couloir hinaus. Zurück – die Steinmannli zeigen den Weg.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Wuff! Wuff!': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
   'Seilschaft': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Am Stahlseil über den Spalt ohne Sturz – und Lia vor dem Steinschlag gewarnt.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Biwakbuch {jahr}': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
@@ -660,14 +668,12 @@ Unsicher:
   'Schalte das Wärmebild von MoveEye ein (Aktion)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Im Wärmebild leuchtet, was warm ist: Menschen, Hunde – nicht der Nebel.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Finde Lia und Maggie im Nebel (Wärmebild)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
-  'Zwei warme Flecken, weiter oben im Couloir. Geh darauf zu.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Na endlich. Ich dachte schon, du gehst im Nebel verloren.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Du bist einfach abgehauen!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Ich war fünf Meter vor dir. In Nebel-Metern sind das viele.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Auf Kurs': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Die Karte zeigt eine Linie durchs Couloir. Mit dem Kompass finden wir sie – auch ohne Sicht.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Geh auf Kurs durch den Nebel – nur nach dem Kompass': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
-  'Die gelbe Marke auf dem Kompass ist der Kurs. Halte sie in der Mitte.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Hier wird es steil. Felsstufen – und alte Bohrhaken!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Ab hier seilen wir uns an. Ich sichere dich.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'An jedem Haken: erst einhängen, dann klettern. Sonst bleibst du am Seil hängen.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
@@ -898,8 +904,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal_horror.gd:53  'offen'
   bergtal_horror.gd:72  'offen'
   bergtal_horror.gd:1294  'Fertig'
-  erkunden_hund.gd:1093  'offen'
-  erkunden_hund.gd:1125  'offen'
+  erkunden_hund.gd:1096  'offen'
+  erkunden_hund.gd:1128  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
   abenteuer_raetsel.gd:889  'Gegenstände: '
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
@@ -1015,6 +1021,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   hp_kiosk.gd:69  'aus'
   hp_kiosk.gd:157  'aus'
   hp_kiosk.gd:197  'aus'
+  kit_k4.gd:411  'aus'
+  kit_k4.gd:412  'aus'
+  kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
   main.gd:798  ' (Port %d)'
   main.gd:1707  '  %.0f Mbit/s'
