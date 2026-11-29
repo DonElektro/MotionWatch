@@ -339,6 +339,7 @@ func _bauen(at: Vector3, hd: float) -> void:
 	a.player_color = EFigur.farbe(str(fd["jacke"]))
 	a.name = "erkunden_person"
 	a.water_ok = true
+	a.schoen_neu = func(): _schoen_neu(a)                # figur_pflicht.gd: Menschen-Paket nachgeladen -> schöne Figur
 	main.add_child(a)
 	a.setup(main, EFigur.art(fd), at, at + Vector3(-sin(hd), 0, -cos(hd)), 1.5)
 	actor = a
@@ -349,6 +350,16 @@ func _bauen(at: Vector3, hd: float) -> void:
 	_sk = null
 	if begleiter != null:
 		begleiter.mw_anwenden(true)
+
+
+func _schoen_neu(a) -> void:
+	"""figur_pflicht.gd: das Menschen-Paket ist da - die Figur neu bauen (wie «Figur gestalten»), sobald sie steht / geht"""
+	if not ok() or actor != a:
+		return
+	if haltung != "stehen" or wasser != "" or not figur.zustand in ["boden", "film"]:
+		main.get_tree().create_timer(1.0).timeout.connect(func(): _schoen_neu(a))
+		return
+	figur_setzen(figur_wahl())
 
 
 func figur_setzen(d: Dictionary) -> void:

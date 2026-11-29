@@ -69,7 +69,12 @@ static func mpack_paths() -> Array:
 	return out
 
 
+static var test_ohne := false              # tests (figur_immer_test.gd): so tun, als fehle das Paket
+
+
 static func mpack_path() -> String:
+	if test_ohne:
+		return ""
 	for p in mpack_paths():
 		if FileAccess.file_exists(p):
 			return p
@@ -199,6 +204,8 @@ func build(actor, p: Dictionary) -> void:
 	mi.skin = B["skin"]
 	mi.skeleton = NodePath("..")
 	mi.mesh = _compose()
+	if bool(a.get("_schoen_ok")):                                 # figur_pflicht.gd: die Spielfigur immer in voller Auflösung
+		mi.lod_bias = 100.0
 	mi.set_meta("hair", true)                                     # figur_paket.gd _attach(): the hair from shapes goes
 	meshes = [mi]
 	ap = AnimationPlayer.new()
@@ -484,7 +491,7 @@ func _dress(p: Dictionary) -> void:
 	var skin: Color = p.get("skin", Color(0.85, 0.66, 0.55))
 	_hair_c = p.get("hair", Color(0.3, 0.2, 0.1))
 	var rain: bool = str(p.get("stil", "")) == "regen"
-	var hq: bool = str(a.main.quality) in ["nice", "ultra"]
+	var hq: bool = str(a.main.quality) in ["nice", "ultra"] or bool(a.get("_schoen_ok"))   # die Spielfigur: auch in «einfach»
 	_mats = {}
 	var m: Mesh = mi.mesh
 	for si in range(m.get_surface_count()):
@@ -618,6 +625,8 @@ func _nach_clip() -> void:
 
 func _rate() -> int:
 	"""LOD of the movement: near every frame, beyond LOD_FAR every 2nd, beyond 2 × LOD_FAR every 4th"""
+	if bool(a.get("_schoen_ok")):                                 # figur_pflicht.gd: die Spielfigur bewegt sich jedes Bild
+		return 1
 	var vp: Viewport = a.get_viewport() if a.is_inside_tree() else null
 	var cam: Camera3D = vp.get_camera_3d() if vp != null else null
 	if cam == null:

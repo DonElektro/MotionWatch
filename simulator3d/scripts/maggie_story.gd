@@ -786,12 +786,31 @@ func _ensure_player(at: Vector3) -> void:
 		a.look = lk.duplicate()
 		a.look["pack"] = true
 		a.player_color = Figur.LOOK_COLS.get(str(lk.get("col", "red")), Figur.LOOK_COLS["red"])
+		a.schoen_neu = func(): _schoen_neu(a)            # figur_pflicht.gd: Menschen-Paket nachgeladen -> schöne Figur
 		_proot.add_child(a)
 		a.setup(main, "person", at, at + Vector3(0, 0, -1), 1.5)
 		player = a
 	_place_player(at)
 	if has_crystal:
 		_crystal_to_player()
+
+
+func _schoen_neu(a) -> void:
+	"""figur_pflicht.gd: das Menschen-Paket ist da - die Spielfigur am selben Ort als MakeHuman neu (Richtung, Halt bleiben)"""
+	if spieler() != a or a.get_parent() == null:
+		return
+	var at: Vector3 = a.position
+	var hd := float(a.heading)
+	var fr: bool = a.frozen
+	a.get_parent().remove_child(a)
+	a.queue_free()
+	player = null
+	_ensure_player(at)
+	var b = spieler()
+	if b != null:
+		b.heading = hd
+		b.rotation.y = hd
+		b.frozen = fr
 
 
 func _place_player(at: Vector3) -> void:

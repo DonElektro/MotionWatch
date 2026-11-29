@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 8934 (Stellen: 12444)
-Übersetzt: en 8934, fr 8934, it 8934, rm 8934
+Texte gesamt: 8938 (Stellen: 12451)
+Übersetzt: en 8938, fr 8938, it 8938, rm 8938
 Unsicher markiert: 527
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 558 Stellen
-Nicht mehr im Code (noch in texte.json): 427
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 560 Stellen
+Nicht mehr im Code (noch in texte.json): 428
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 33255, schlüssel 25931, keine Wörter 16588, index 12048, technisch 4242, doc 2992, einheit 381, log 218, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
+Übersprungen (Grund: Anzahl): kennung 33296, schlüssel 25943, keine Wörter 16600, index 12049, technisch 4242, doc 3003, einheit 381, log 219, html 214, englisch 151, stringname 136, pfad 130, klasse 48, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -208,6 +208,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   tiere.gd                   7     0
   gamexp.gd                  7     0
   nachtlauf.gd               7     0
+  figur_pflicht.gd           6     2
   fenster_waechter.gd        6     2
   kopf.gd                    6     2
   devtool_extra.gd           6     0
@@ -792,8 +793,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_figuren.gd:808  'nein'
   ferienpark_leben.gd:925  'fertig'
   ferienpark_leben.gd:992  'fertig'
+  figur_pflicht.gd:76  'fertig'
+  figur_pflicht.gd:195  'fertig'
   maggie_story.gd:410  'fertig'
-  maggie_story.gd:1277  'Mit'
+  maggie_story.gd:1296  'Mit'
   maggie_vorfuehrung.gd:594  'fertig'
   maggie_vorfuehrung.gd:962  'ja'
   maggie_vorfuehrung.gd:962  'nein'
@@ -1139,7 +1142,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   figur_paket.gd:207  'Skeleton3D:'
   figur_paket.gd:1098  ' – Fehler: '
   figur_paket.gd:1102  ' – Fehler: '
-  figur_paket.gd:1128  '%s ist schon da: '
+  figur_paket.gd:1129  '%s ist schon da: '
   game.gd:1462  ' · 🏆 alle gefunden'
   game.gd:1466  'Wächter · '
   game.gd:1492  ' · 🦆 %d s beobachtet'
@@ -1224,8 +1227,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2291  'kein Knopf '
-  kit_abenteuer.gd:2326  'keine Szene '
+  kit_abenteuer.gd:2292  'kein Knopf '
+  kit_abenteuer.gd:2327  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'
