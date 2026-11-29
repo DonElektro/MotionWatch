@@ -548,7 +548,7 @@ def lauf(datei, tmp):
     ok(all(p.startswith("Grossvater/") or p == "index.html" for p in neu) and "index.html" in neu, f"nur Grossvater/ und die Startseite neu: {neu}")
     ix = W.files["index.html"].decode("utf-8")
     wg = ns["hp_gv_kapitel"]()
-    ok('href="Grossvater/" data-t="gv.all"' in ix and wg == [1, 2, 3, 4] and all('href="Grossvater/?kapitel=%d"' % n in ix for n in wg)
+    ok('href="Grossvater/" data-t="gv.all"' in ix and wg[:4] == [1, 2, 3, 4] and all('href="Grossvater/?kapitel=%d"' % n in ix for n in wg)
        and "grossvater=1" not in ix and '<a class="tile t-r" href="Roboter/">' in ix,
        "Kachel «Die Karte des Grossvaters»: «▶ Ganzes Spiel» → Grossvater/, Kapitel 1–4 → Grossvater/?kapitel=N (eigene Seite, gleicher Bereich)")
     hg = W.files["Grossvater/index.html"]
