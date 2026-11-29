@@ -755,6 +755,8 @@ func _explore_person(d: Dictionary) -> void:
 		p.wunsch("klettern")
 	if d.has("pview") and str(d["pview"]) in ex.VIEWS:
 		ex.view = str(d["pview"])
+	if d.has("hund") and d["hund"] is Dictionary and p.get("hund") != null:   # 29.11.2026: den Hund steuern (erkunden_hund.gd)
+		p.hund.control(d["hund"])
 	if d.has("rucksack") and d["rucksack"] is Dictionary:   # Etappe 3: {pack, n: {id: count}}
 		main.ex_rucksack = preload("res://scripts/erkunden_rucksack.gd").norm(d["rucksack"])
 		main._settings_dirty = true

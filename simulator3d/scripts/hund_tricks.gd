@@ -1,6 +1,6 @@
 extends RefCounted
 ## Die Tricks des Hundes (Besitzer 29.11.2026, «Hund steuern»): eine Liste, die hund_gang.gd abspielt. Ein neuer Trick =
-## ein Eintrag in LISTE (id, Name auf Deutsch für T.t(), Zeichen für Knopf und Rad, Taste) und seine Posen in POSEN.
+## ein Eintrag in LISTE (id, Name auf Deutsch für T.t(), Taste) und seine Posen in POSEN.
 ##
 ## Eine Pose (alle Felder frei, fehlende = 0 / Bein normal):
 ##   y, z          Körper hoch / tief (m) und vor / zurück (+z = zurück)
@@ -18,33 +18,33 @@ extends RefCounted
 ## seine Posen («beissen_zerren», «beissen_schnapp»).
 
 const LISTE := [
-	{"id": "sitz", "name": "Sitz", "zeichen": "S", "taste": "X"},
-	{"id": "platz", "name": "Platz", "zeichen": "P", "taste": "Z"},
-	{"id": "pfote", "name": "Pfote geben", "zeichen": "Pf", "taste": ""},
-	{"id": "maennchen", "name": "Männchen", "zeichen": "M", "taste": ""},
-	{"id": "rolle", "name": "Rolle", "zeichen": "R", "taste": ""},
-	{"id": "schuetteln", "name": "Schütteln", "zeichen": "Sch", "taste": ""},
-	{"id": "schnueffeln", "name": "Schnüffeln", "zeichen": "N", "taste": "C"},
-	{"id": "graben", "name": "Graben", "zeichen": "G", "taste": ""},
-	{"id": "bellen", "name": "Bellen", "zeichen": "B", "taste": "B"},
-	{"id": "festbeissen", "name": "Festbeissen", "zeichen": "F", "taste": "G", "spezial": true},
+	{"id": "sitz", "name": "Sitz", "taste": "X"},
+	{"id": "platz", "name": "Platz", "taste": "Z"},
+	{"id": "pfote", "name": "Pfote geben", "taste": ""},
+	{"id": "maennchen", "name": "Männchen", "taste": ""},
+	{"id": "rolle", "name": "Rolle", "taste": ""},
+	{"id": "schuetteln", "name": "Schütteln", "taste": ""},
+	{"id": "schnueffeln", "name": "Schnüffeln", "taste": "C"},
+	{"id": "graben", "name": "Graben", "taste": ""},
+	{"id": "bellen", "name": "Bellen", "taste": "B"},
+	{"id": "festbeissen", "name": "Festbeissen", "taste": "G", "spezial": true},
 ]
 
-const _SITZ := {"pivot": "hinten", "pitch": 0.6, "y": -0.035, "z": -0.085, "kopf": Vector3(0.3, 0, 0), "schwanz": -0.5,
+const _SITZ := {"pivot": "hinten", "pitch": 0.45, "y": -0.03, "z": -0.065, "kopf": Vector3(0.05, 0, 0), "schwanz": -0.5,
 		"beine": [{"art": "boden", "v": Vector3(0, 0, 0.0)}, {"art": "boden", "v": Vector3(0, 0, 0.0)},
 				{"art": "boden", "v": Vector3(0.015, 0, -0.1)}, {"art": "boden", "v": Vector3(-0.015, 0, -0.1)}]}
-const _PLATZ := {"pivot": "mitte", "pitch": 0.02, "y": -0.15, "z": 0.0, "kopf": Vector3(0.25, 0, 0), "schwanz": -0.3,
-		"beine": [{"art": "boden", "v": Vector3(0, 0, -0.13)}, {"art": "boden", "v": Vector3(0, 0, -0.13)},
+const _PLATZ := {"pivot": "mitte", "pitch": 0.02, "y": -0.165, "z": 0.0, "kopf": Vector3(0.25, 0, 0), "schwanz": -0.3,
+		"beine": [{"art": "boden", "v": Vector3(0, 0, -0.16)}, {"art": "boden", "v": Vector3(0, 0, -0.16)},
 				{"art": "boden", "v": Vector3(0.04, 0, -0.1)}, {"art": "boden", "v": Vector3(-0.04, 0, -0.1)}]}
 
 const POSEN := {
 	"sitz": {"keys": [[0.0, {}], [0.45, _SITZ]], "halten": true},
 	"platz": {"keys": [[0.0, {}], [0.3, _SITZ], [0.8, _PLATZ]], "halten": true},
 	"pfote": {"keys": [[0.0, {}], [0.4, _SITZ],
-			[0.8, {"pivot": "hinten", "pitch": 0.64, "y": -0.035, "z": -0.085, "roll": -0.06, "kopf": Vector3(0.35, 0.1, 0.15), "schwanz": -0.3,
+			[0.8, {"pivot": "hinten", "pitch": 0.48, "y": -0.03, "z": -0.065, "roll": -0.06, "kopf": Vector3(0.1, 0.1, 0.15), "schwanz": -0.3,
 				"beine": [{"art": "koerper", "v": Vector3(0, -0.06, -0.12), "wink": 0.025, "wink_f": 6.0}, {"art": "boden", "v": Vector3(0, 0, 0.0)},
 						{"art": "boden", "v": Vector3(0.015, 0, -0.1)}, {"art": "boden", "v": Vector3(-0.015, 0, -0.1)}]}],
-			[2.4, {"pivot": "hinten", "pitch": 0.64, "y": -0.035, "z": -0.085, "roll": -0.06, "kopf": Vector3(0.35, 0.1, 0.15), "schwanz": -0.3,
+			[2.4, {"pivot": "hinten", "pitch": 0.48, "y": -0.03, "z": -0.065, "roll": -0.06, "kopf": Vector3(0.1, 0.1, 0.15), "schwanz": -0.3,
 				"beine": [{"art": "koerper", "v": Vector3(0, -0.06, -0.12), "wink": 0.025, "wink_f": 6.0}, {"art": "boden", "v": Vector3(0, 0, 0.0)},
 						{"art": "boden", "v": Vector3(0.015, 0, -0.1)}, {"art": "boden", "v": Vector3(-0.015, 0, -0.1)}]}],
 			[2.8, _SITZ], [3.3, {}]]},
@@ -54,13 +54,13 @@ const POSEN := {
 						{"art": "boden", "v": Vector3(0.02, 0, -0.12)}, {"art": "boden", "v": Vector3(-0.02, 0, -0.12)}]}]],
 			"halten": true, "kopf_wackel": Vector3(0.0, 0.0, 0.0)},
 	"rolle": {"keys": [[0.0, {}], [0.3, _SITZ], [0.75, _PLATZ],
-			[1.15, {"pivot": "mitte", "y": -0.17, "roll": 1.5, "kopf": Vector3(0.2, 0, -0.6), "schwanz": -0.2,
+			[1.15, {"pivot": "mitte", "y": -0.12, "roll": 1.5, "kopf": Vector3(0.2, 0, -0.6), "schwanz": -0.2,
 				"beine": [{"art": "koerper", "v": Vector3(0, -0.07, -0.03)}, {"art": "koerper", "v": Vector3(0, -0.07, -0.03)},
 						{"art": "koerper", "v": Vector3(0, -0.08, -0.03)}, {"art": "koerper", "v": Vector3(0, -0.08, -0.03)}]}],
-			[1.55, {"pivot": "mitte", "y": -0.16, "roll": 3.14, "kopf": Vector3(0.1, 0, 0), "schwanz": -0.2,
+			[1.55, {"pivot": "mitte", "y": -0.11, "roll": 3.14, "kopf": Vector3(0.1, 0, 0), "schwanz": -0.2,
 				"beine": [{"art": "koerper", "v": Vector3(0, -0.06, -0.02)}, {"art": "koerper", "v": Vector3(0, -0.06, -0.02)},
 						{"art": "koerper", "v": Vector3(0, -0.07, 0.0)}, {"art": "koerper", "v": Vector3(0, -0.07, 0.0)}]}],
-			[1.95, {"pivot": "mitte", "y": -0.17, "roll": 4.75, "kopf": Vector3(0.2, 0, 0.6), "schwanz": -0.2,
+			[1.95, {"pivot": "mitte", "y": -0.12, "roll": 4.75, "kopf": Vector3(0.2, 0, 0.6), "schwanz": -0.2,
 				"beine": [{"art": "koerper", "v": Vector3(0, -0.07, -0.03)}, {"art": "koerper", "v": Vector3(0, -0.07, -0.03)},
 						{"art": "koerper", "v": Vector3(0, -0.08, -0.03)}, {"art": "koerper", "v": Vector3(0, -0.08, -0.03)}]}],
 			[2.35, {"pivot": "mitte", "pitch": 0.02, "y": -0.15, "roll": 6.283, "kopf": Vector3(0.25, 0, 0), "schwanz": -0.3, "beine": _PLATZ["beine"]}],

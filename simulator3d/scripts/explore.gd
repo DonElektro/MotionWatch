@@ -38,6 +38,8 @@ var dist := 6.0                       # distance of the view behind the rover (m
 var speed := 1.8                      # top speed while exploring (m/s) = main.ex_speed (kept between sessions)
 var person                            # explore_person.gd: als Person gehen (Besitzer 13.11.2026)
 var _btn_person: Button
+var _pad_rechts := false               # 29.11.2026: ✚ → / L3 gehalten (Hund: Festbeissen, Trick-Rad, Person ⇄ Hund)
+var _pad_l3 := false
 var _btn_speed: Button
 var _btn_figur: Button                # 21.11.2026 Etappe 2: «🎨 Figur» - the window «Figur gestalten» (erkunden_gestalten.gd)
 var _btn_sig := ""
@@ -520,8 +522,26 @@ func _input(ev: InputEvent) -> void:
 		orbit -= ev.relative.x * 0.006
 		pitch = clampf(pitch + ev.relative.y * 0.004, 0.05, 1.3)
 		get_viewport().set_input_as_handled()
+	elif ev is InputEventKey and ev.keycode == KEY_T and person_on() and not main.typing() and not ev.echo:
+		_set_device("keyboard")                          # 29.11.2026: T halten = Trick-Rad des Hundes, kurz = Hund-Leiste ein / aus
+		person.hund.rad_halten(ev.pressed, "taste")
+		get_viewport().set_input_as_handled()
 	elif ev is InputEventKey and ev.pressed:
 		_set_device("keyboard")
+		if person_on() and not ev.echo and not main.typing() and ev.keycode in [KEY_H, KEY_G, KEY_Q]:
+			match ev.keycode:                            # 29.11.2026: H Person ⇄ Hund, G Festbeissen, Q Spielzeug werfen
+				KEY_H:
+					person.hund.umschalten(not person.hund.steuert)
+				KEY_G:
+					person.hund.festbeissen()
+				KEY_Q:
+					person.hund.werfen()
+			get_viewport().set_input_as_handled()
+			return
+		if person_on() and not ev.echo and not main.typing() and ev.keycode in [KEY_B, KEY_C] and person.hund_steuert():
+			person.hund.trick("bellen" if ev.keycode == KEY_B else "schnueffeln")   # als Hund: B bellen, C schnüffeln
+			get_viewport().set_input_as_handled()
+			return
 		match ev.keycode:
 			KEY_ESCAPE:
 				if person != null and person.gestalten != null and person.gestalten.offen:
@@ -810,10 +830,25 @@ func _process(dt: float) -> void:
 	if person != null:
 		person.tick(dt)
 	if person_on() and pm != null and not _game_pad() and not pm.btn("l2"):   # 21.11.2026: ✚ = jump / posture / sit / lie
+		var als_hund: bool = person.hund_steuert()
 		for k in [["up", "sprung"], ["down", "haltung"], ["left", "sitzen"], ["right", "liegen"]]:
+			if als_hund and str(k[0]) in ["down", "right"]:
+				continue
 			if pm.hit(str(k[0])):
 				_set_device("pad")
 				person.wunsch(str(k[1]))
+		if als_hund and pm.hit("down"):                   # 29.11.2026 als Hund: ✚ ↓ Platz, ✚ → kurz Festbeissen / halten Trick-Rad
+			_set_device("pad")
+			person.hund.trick("platz")
+		var hr = person.hund
+		if als_hund:
+			if pm.btn("right") != _pad_rechts:
+				_pad_rechts = pm.btn("right")
+				hr.rad_halten(_pad_rechts, "pad_rechts")
+		if pm.btn("l3") != _pad_l3:                        # L3 kurz: Person ⇄ Hund, halten: Trick-Rad
+			_pad_l3 = pm.btn("l3")
+			_set_device("pad")
+			hr.rad_halten(_pad_l3, "l3")
 	_paint_btns()
 	if pm != null and pm.btn("r1") and pm.move() != Vector2.ZERO:
 		_set_device("pad")
@@ -851,6 +886,15 @@ func _process(dt: float) -> void:
 			vn = T.t("Ich-Sicht")
 		elif view == "top":
 			vn = T.t("von oben")
+		if person.hund_steuert():                          # 29.11.2026: als Hund
+			var hg = person.hund.gang
+			var gn: String = {"schritt": T.t("Schritt"), "trab": T.t("Trab"), "galopp": T.t("Galopp"), "paddeln": T.t("Schwimmt")}.get(str(hg.gang), "")
+			if float(hg.tempo) < 0.06:
+				gn = T.t("Steht")
+			if hg.trick != "":
+				gn = T.t(str(preload("res://scripts/hund_tricks.gd").eintrag(str(hg.trick)).get("name", hg.trick)))
+			_info.text = "%s · %s · %s · %s · %.1f km/h\n%s" % [T.t("Erkunden als Hund"), T.t(dn0), vn, gn, float(hg.tempo) * 3.6, _help()]
+			return
 		_info.text = "%s · %s · %s · %s · %.1f km/h%s\n%s" % [T.t("Erkunden als Person"), T.t(dn0), vn, hl,
 				person.speed_now() * 3.6, (" · " + T.t("rennt")) if bool(person.actor.ctl_run) and person.speed_now() > 1.6 else "", _help()]
 		return
@@ -971,6 +1015,13 @@ func _blocked(a: Vector3, b: Vector3) -> bool:
 
 
 func _help() -> String:
+	if person_on() and person.hund_steuert():            # 29.11.2026: als Hund
+		match device:
+			"pad":
+				return T.t("rechter Stick laufen · ✚ ↑ springen · ✚ ← Sitz · ✚ ↓ Platz · ✚ → Festbeissen (halten: Trick-Rad) · L3 Person")
+			"touch":
+				return T.t("Grüner Stick laufen (am Rand = Galopp) · Hund-Leiste: Tricks, Werfen, Person")
+		return T.t("W A S D laufen · Shift Galopp · Leertaste springen · X Sitz · Z Platz · C schnüffeln · B bellen · G Festbeissen · T Trick-Rad · Q werfen · H Person")
 	if person_on():                                      # 13.11.2026: als Person - gleiche Tasten wie der Mover
 		match device:
 			"pad":

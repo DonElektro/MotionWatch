@@ -5860,6 +5860,12 @@
   "it": "Assistente",
   "rm": "Assistent"
  },
+ "Ast / Pfosten": {
+  "en": "Branch / post",
+  "fr": "Branche / poteau",
+  "it": "Ramo / palo",
+  "rm": "Rom / pal"
+ },
  "Ast im Wind": {
   "en": "Branch in the wind",
   "fr": "Branche dans le vent",
@@ -6205,6 +6211,12 @@
   "fr": "Tâche : camping la nuit",
   "it": "Compito: campeggio di notte",
   "rm": "Incumbensa: plazza da tenda la notg"
+ },
+ "Aufgenommen": {
+  "en": "Picked up",
+  "fr": "Ramassé",
+  "it": "Raccolto",
+  "rm": "Prendì si"
  },
  "Aufheben": {
   "en": "Pick up",
@@ -7336,6 +7348,12 @@
   "it": "Al prato delle tende c’è odore di salsicce – e sempre più di fumo.",
   "rm": "Sper il prà da tendas savura quai da liongias – e adina dapli da fim."
  },
+ "Bei Fuss": {
+  "en": "Heel",
+  "fr": "Au pied",
+  "it": "Al piede",
+  "rm": "Al pe"
+ },
  "Bei jedem Start zeigen die Einstellungen nur die Gruppen. Aus: Die Menüs sind auf- und zugeklappt, wie du sie verlassen hast.": {
   "en": "On every start the settings show only the groups. Off: the menus open as you left them.",
   "fr": "À chaque démarrage, les réglages n’affichent que les groupes. Désactivé : les menus restent ouverts ou fermés comme vous les avez laissés.",
@@ -7611,6 +7629,12 @@
   "fr": "Affectation : clavier et manette",
   "it": "Assegnazione: tastiera e controller",
   "rm": "Occupaziun: tastatura e controller"
+ },
+ "Bellen": {
+  "en": "Bark",
+  "fr": "Aboyer",
+  "it": "Abbaiare",
+  "rm": "Bragir"
  },
  "Benachrichtigungen testen (Test-Kanal)": {
   "en": "Test notifications (test channel)",
@@ -14631,12 +14655,24 @@
   "it": "Metti MoveEye più in alto e resti sveglio. Verso mezzogiorno il vento spinge una pagina ingiallita contro la tua tenda:",
   "rm": "Ti metas MoveEye pli aut e restas sveglià. Vers mezdi suffla il vent ina pagina melnenta vers tes tschalet:"
  },
+ "Du steuerst jetzt den Hund · H = zurück zur Person": {
+  "en": "You are now steering the dog · H = back to the person",
+  "fr": "Tu diriges maintenant le chien · H = retour à la personne",
+  "it": "Ora guidi il cane · H = torna alla persona",
+  "rm": "Ussa manizzas ti il chaun · H = enavos tar la persuna"
+ },
  "Du steuerst jetzt Maggie": {
   "en": "You are steering Maggie now",
   "fr": "Tu diriges maintenant Maggie",
   "it": "Ora guidi Maggie",
   "rm": "Ussa manegias ti Maggie",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Du steuerst wieder die Person · H = Hund": {
+  "en": "You are steering the person again · H = dog",
+  "fr": "Tu diriges à nouveau la personne · H = chien",
+  "it": "Guidi di nuovo la persona · H = cane",
+  "rm": "Ti manizzas puspè la persuna · H = chaun"
  },
  "Du und Maggie, euer kleiner Hund.": {
   "en": "You and Maggie, your little dog.",
@@ -17089,6 +17125,12 @@
   "it": "Iniziare l’esplorazione con il personaggio (ritorno nel mover: U)",
   "rm": "Cumenzar d’explorar sco figura (enavos en il mover: U)"
  },
+ "Erkunden als Hund": {
+  "en": "Exploring as the dog",
+  "fr": "Explorer en chien",
+  "it": "Esplorare come cane",
+  "rm": "Explorar sco chaun"
+ },
  "Erkunden als Person": {
   "en": "Exploring as a person",
   "fr": "Explorer en personne",
@@ -18372,6 +18414,12 @@
   "fr": "Scènes prêtes, lieux entiers, kits, fichier personnel",
   "it": "Scene pronte, luoghi interi, kit, file proprio",
   "rm": "Scenas prontas, lieus entirs, kits, atgna datoteca"
+ },
+ "Festbeissen": {
+  "en": "Bite and hold",
+  "fr": "Mordre et tenir",
+  "it": "Mordere e tenere",
+  "rm": "Morder e tegnair"
  },
  "feste Punkte (mit der Maus gesetzt)": {
   "en": "fixed points (set with the mouse)",
@@ -19802,6 +19850,12 @@
   "it": "Galaxus / Digitec",
   "rm": "Galaxus / Digitec"
  },
+ "Galopp": {
+  "en": "Gallop",
+  "fr": "Galop",
+  "it": "Galoppo",
+  "rm": "Galop"
+ },
  "Gang zum WC / zur Dusche (nachts mit Taschenlampe)": {
   "en": "Walk to the toilet / shower (at night with a torch)",
   "fr": "Aller aux WC / à la douche (la nuit avec une lampe de poche)",
@@ -20050,6 +20104,12 @@
   "fr": "Salle à manger, cuisine, dortoir et une chapelle – tout est silencieux, l’horloge est arrêtée. Personne n’habite plus ici depuis des années.",
   "it": "Sala da pranzo, cucina, dormitorio e una cappella – tutto tace, l’orologio è fermo. Da anni qui non abita più nessuno.",
   "rm": "Stiva da giasts, cuschina, dormitori ed ina chaplutta – tut quiet, l’ura stat. Dapi onns na stat nagin pli qua."
+ },
+ "Gebracht!": {
+  "en": "Brought it!",
+  "fr": "Rapporté !",
+  "it": "Riportato!",
+  "rm": "Purtà!"
  },
  "Gebt MoveEye so viel Arbeit wie möglich – ohne erwischt zu werden. Nur Simulation, keine echten Alarme.": {
   "en": "Give MoveEye as much work as possible – without being caught. Simulation only, no real alarms.",
@@ -22114,6 +22174,12 @@
   "it": "Trascinare lo stick verde · tasto destro = guardarsi intorno · rotella = distanza · Ctrl+clic = rover qui · C osservatore · Esc",
   "rm": "Trair il stick verd · tasta dretga = guardar enturn · roda = distanza · Ctrl+clic = rover qua · C observatur · Esc"
  },
+ "Grüner Stick laufen (am Rand = Galopp) · Hund-Leiste: Tricks, Werfen, Person": {
+  "en": "Green stick to run (at the edge = gallop) · dog bar: tricks, throw, person",
+  "fr": "Stick vert pour courir (au bord = galop) · barre du chien : tours, lancer, personne",
+  "it": "Stick verde per correre (al bordo = galoppo) · barra del cane: trucchi, lanciare, persona",
+  "rm": "Stick verd per currer (a l’ur = galop) · trav dal chaun: tricks, bittar, persuna"
+ },
  "Grüner Stick unten rechts fahren · Ansicht und Ende oben im Feld": {
   "en": "Drive with the green stick bottom right · view and end at the top",
   "fr": "Conduire avec le stick vert en bas à droite · vue et fin en haut",
@@ -22415,6 +22481,12 @@
   "fr": "H · le panneau à droite marche / arrêt",
   "it": "H · il pannello a destra acceso / spento",
   "rm": "H · la panela a dretga en / or"
+ },
+ "H · Person oder Hund steuern (Controller L3)": {
+  "en": "H · steer the person or the dog (controller L3)",
+  "fr": "H · diriger la personne ou le chien (manette L3)",
+  "it": "H · guidare la persona o il cane (controller L3)",
+  "rm": "H · manizzar la persuna u il chaun (controller L3)"
  },
  "Haare": {
   "en": "Hair",
@@ -23831,6 +23903,12 @@
   "it": "Prendi il portamonete dal tavolo da campeggio vicino alla luce verde e riportalo alla tua partenza.",
   "rm": "Prenda la bursa da la maisa da campadi tar la glisch verda e la porta enavos a tes start."
  },
+ "Hol's!": {
+  "en": "Fetch!",
+  "fr": "Va chercher !",
+  "it": "Riporta!",
+  "rm": "Va a prender!"
+ },
  "Hole die Angaben der Testversion …": {
   "en": "Fetching the test version details …",
   "fr": "Récupération des informations de la version de test …",
@@ -24004,6 +24082,12 @@
   "it": "Pantaloni",
   "rm": "Chautschas"
  },
+ "Hosenbein": {
+  "en": "Trouser leg",
+  "fr": "Jambe de pantalon",
+  "it": "Gamba dei pantaloni",
+  "rm": "Chomma da las chautschas"
+ },
  "Hospiz": {
   "en": "Hospice",
   "fr": "Hospice",
@@ -24129,6 +24213,12 @@
   "fr": "Chien avec une balle sur la plage",
   "it": "Cane con la palla sulla spiaggia",
   "rm": "Chaun cun balla sin la riva"
+ },
+ "Hund steuern": {
+  "en": "Steer the dog",
+  "fr": "Diriger le chien",
+  "it": "Guidare il cane",
+  "rm": "Manizzar il chaun"
  },
  "Hundeführer": {
   "en": "Dog handler",
@@ -28445,6 +28535,12 @@
   "fr": "Valise",
   "it": "Valigia",
   "rm": "Valisch"
+ },
+ "Komm!": {
+  "en": "Come!",
+  "fr": "Viens !",
+  "it": "Vieni!",
+  "rm": "Vegni!"
  },
  "Kommt bald": {
   "en": "Coming soon",
@@ -34236,6 +34332,12 @@
   "it": "Robot tosaerba (nessuna persona)",
   "rm": "Robot da segar (betg ina persuna)"
  },
+ "Männchen": {
+  "en": "Sit up and beg",
+  "fr": "Faire le beau",
+  "it": "Seduto in piedi",
+  "rm": "Far il bel"
+ },
  "März": {
   "en": "March",
   "fr": "Mars",
@@ -35441,6 +35543,12 @@
   "fr": "nicht erreich",
   "it": "nicht erreich",
   "rm": "nicht erreich"
+ },
+ "Nicht erreichbar": {
+  "en": "Out of reach",
+  "fr": "Hors d’atteinte",
+  "it": "Non raggiungibile",
+  "rm": "Betg cuntanschibel"
  },
  "Nicht ganz - schau genau: %s": {
   "en": "Not quite - look closely: %s",
@@ -37442,6 +37550,24 @@
   "it": "Persona",
   "rm": "Persuna"
  },
+ "Person folgt": {
+  "en": "Person follows",
+  "fr": "La personne suit",
+  "it": "La persona segue",
+  "rm": "La persuna suonda"
+ },
+ "Person steht": {
+  "en": "Person stays",
+  "fr": "La personne reste",
+  "it": "La persona resta ferma",
+  "rm": "La persuna stat"
+ },
+ "Person steuern": {
+  "en": "Steer the person",
+  "fr": "Diriger la personne",
+  "it": "Guidare la persona",
+  "rm": "Manizzar la persuna"
+ },
  "PETG-Filament": {
   "en": "PETG filament",
   "fr": "Filament PETG",
@@ -37453,6 +37579,12 @@
   "fr": "Bonne pêche ?",
   "it": "Buona pesca?",
   "rm": "Buna pestga?"
+ },
+ "Pf": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
  },
  "Pfad zum geheimen See": {
   "en": "Path to the secret lake",
@@ -37513,6 +37645,12 @@
   "fr": "Pavé (chemin muletier)",
   "it": "Lastra (mulattiera)",
   "rm": "Crap da salaschada (traject da sumaders)"
+ },
+ "Pfote geben": {
+  "en": "Give paw",
+  "fr": "Donner la patte",
+  "it": "Dare la zampa",
+  "rm": "Dar la toppa"
  },
  "Pfützen nach dem Regen spiegeln Scheinwerfer und Lampen, Spritzer beim Hineintreten": {
   "en": "Puddles after rain reflect headlights and lamps, splashes when stepping in",
@@ -38332,6 +38470,12 @@
   "it": "Download di Python danneggiato (checksum errato).",
   "rm": "Telechargiada da Python donnegiada (summa da controlla fallada)."
  },
+ "Q · die Person wirft, der Hund holt": {
+  "en": "Q · the person throws, the dog fetches",
+  "fr": "Q · la personne lance, le chien rapporte",
+  "it": "Q · la persona lancia, il cane riporta",
+  "rm": "Q · la persuna bitta, il chaun va a prender"
+ },
  "QR-Code zu dieser MoveEye-Seite": {
   "en": "QR code to this MoveEye page",
   "fr": "Code QR vers cette page MoveEye",
@@ -38663,6 +38807,12 @@
   "fr": "Stick droit haut / bas",
   "it": "Stick destro su / giù",
   "rm": "Stick dretg si / giu"
+ },
+ "rechter Stick laufen · ✚ ↑ springen · ✚ ← Sitz · ✚ ↓ Platz · ✚ → Festbeissen (halten: Trick-Rad) · L3 Person": {
+  "en": "right stick to run · ✚ ↑ jump · ✚ ← sit · ✚ ↓ down · ✚ → bite and hold (hold: trick wheel) · L3 person",
+  "fr": "stick droit pour courir · ✚ ↑ sauter · ✚ ← assis · ✚ ↓ couché · ✚ → mordre et tenir (maintenir : roue des tours) · L3 personne",
+  "it": "stick destro per correre · ✚ ↑ saltare · ✚ ← seduto · ✚ ↓ a terra · ✚ → mordere e tenere (tenere premuto: ruota dei trucchi) · L3 persona",
+  "rm": "stick dretg per currer · ✚ ↑ siglir · ✚ ← seser · ✚ ↓ giaschair · ✚ → morder e tegnair (tegnair: roda da tricks) · L3 persuna"
  },
  "Rechter Stick links": {
   "en": "Right stick left",
@@ -39175,6 +39325,12 @@
   "fr": "Tuyau 6 cm",
   "it": "Tubo 6 cm",
   "rm": "Bischen 6 cm"
+ },
+ "Rolle": {
+  "en": "Roll over",
+  "fr": "Rouler",
+  "it": "Rotolare",
+  "rm": "Rular"
  },
  "Rollen": {
   "en": "Roles",
@@ -40036,6 +40192,12 @@
   "it": "Scansione",
   "rm": "Scan"
  },
+ "Sch": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
+ },
  "Schaf": {
   "en": "Sheep",
   "fr": "Mouton",
@@ -40533,6 +40695,12 @@
   "it": "Sporco e polline sull’obiettivo",
   "rm": "Malnettezza e pollen sin la lentilla"
  },
+ "Schnapp! (nichts in Reichweite)": {
+  "en": "Snap! (nothing within reach)",
+  "fr": "Clac ! (rien à portée)",
+  "it": "Snap! (niente a portata)",
+  "rm": "Snap! (nagut a portada)"
+ },
  "Schnecken-Wettrennen": {
   "en": "Snail race",
   "fr": "Course d’escargots",
@@ -40696,6 +40864,12 @@
   "it": "Interfaccia: OK (%d campi di risposta, %d campi info, %d azioni come in schnittstelle.json)",
   "rm": "Interfatscha: OK (%d champs da resposta, %d champs d’infurmaziun, %d acziuns sco en schnittstelle.json)",
   "?": "Log-Zeile, die Tests suchen («Schnittstelle: OK») – nicht umhüllen"
+ },
+ "Schnüffeln": {
+  "en": "Sniff",
+  "fr": "Renifler",
+  "it": "Annusare",
+  "rm": "Snuffar"
  },
  "schon die neuste Version (%s)": {
   "en": "already the newest version (%s)",
@@ -41216,6 +41390,12 @@
   "fr": "Bol",
   "it": "Ciotola",
   "rm": "Scadiola"
+ },
+ "Schütteln": {
+  "en": "Shake",
+  "fr": "S’ébrouer",
+  "it": "Scrollarsi",
+  "rm": "Sa scurlar"
  },
  "Scrollbalken": {
   "en": "Scroll bar",
@@ -42162,6 +42342,12 @@
   "it": "Salva situazione",
   "rm": "Memorisar la situaziun"
  },
+ "Sitz": {
+  "en": "Sit",
+  "fr": "Assis",
+  "it": "Seduto",
+  "rm": "Seser"
+ },
  "Sitzen": {
   "en": "Sit",
   "fr": "Assis",
@@ -42919,6 +43105,12 @@
   "fr": "Pré de jeux à la plage (endroit amusant)",
   "it": "Prato giochi in spiaggia (posto divertente)",
   "rm": "Prà da giugar a la spiaggia (plaz legher)"
+ },
+ "Spielzeug wechseln: Ball, Stock, Zerrseil": {
+  "en": "Change toy: ball, stick, tug rope",
+  "fr": "Changer de jouet : balle, bâton, corde à tirer",
+  "it": "Cambia gioco: palla, bastone, corda da tiro",
+  "rm": "Midar il gieu: balla, bastun, sua da tirar"
  },
  "Spielziel": {
   "en": "Game goal",
@@ -43994,6 +44186,12 @@
   "it": "Lampada frontale spenta",
   "rm": "Lampa da frunt deactivada"
  },
+ "Stock": {
+  "en": "Stick",
+  "fr": "Bâton",
+  "it": "Bastone",
+  "rm": "Bastun"
+ },
  "Stockdunkel hier oben.": {
   "en": "Pitch dark up here.",
   "fr": "Il fait noir comme dans un four ici.",
@@ -44581,6 +44779,12 @@
   "fr": "sud-ouest",
   "it": "sud-ovest",
   "rm": "sidvest"
+ },
+ "T halten · Trick-Rad (Controller: ✚ → halten)": {
+  "en": "Hold T · trick wheel (controller: hold ✚ →)",
+  "fr": "Maintenir T · roue des tours (manette : maintenir ✚ →)",
+  "it": "Tieni premuto T · ruota dei trucchi (controller: tieni ✚ →)",
+  "rm": "Tegnair T · roda da tricks (controller: tegnair ✚ →)"
  },
  "Tablet": {
   "en": "Tablet",
@@ -46150,6 +46354,18 @@
   "fr": "Fidèle compagnon",
   "it": "Compagno fedele",
   "rm": "Accumpagnader fidaivel"
+ },
+ "Tricks": {
+  "en": "Tricks",
+  "fr": "Tours",
+  "it": "Trucchi",
+  "rm": "Tricks"
+ },
+ "Tricks …": {
+  "en": "Tricks …",
+  "fr": "Tours …",
+  "it": "Trucchi …",
+  "rm": "Tricks …"
  },
  "Trink, bevor du Durst hast. Am Bach kannst du auffüllen.": {
   "en": "Drink before you're thirsty. You can refill at the stream.",
@@ -48432,6 +48648,12 @@
   "it": "W A S D camminare · Maiusc correre · trascina il mouse guardare · K cristallo · Esc pausa",
   "rm": "W A S D ir · Shift currer · trair la mieur guardar · K cristal · Esc pausa"
  },
+ "W A S D laufen · Shift Galopp · Leertaste springen · X Sitz · Z Platz · C schnüffeln · B bellen · G Festbeissen · T Trick-Rad · Q werfen · H Person": {
+  "en": "W A S D run · Shift gallop · Space jump · X sit · Z down · C sniff · B bark · G bite and hold · T trick wheel · Q throw · H person",
+  "fr": "W A S D courir · Maj galop · Espace sauter · X assis · Z couché · C renifler · B aboyer · G mordre et tenir · T roue des tours · Q lancer · H personne",
+  "it": "W A S D correre · Maiusc galoppo · Spazio saltare · X seduto · Z a terra · C annusare · B abbaiare · G mordere e tenere · T ruota dei trucchi · Q lanciare · H persona",
+  "rm": "W A S D currer · Shift galop · Spazi siglir · X seser · Z giaschair · C snuffar · B bragir · G morder e tegnair · T roda da tricks · Q bittar · H persuna"
+ },
  "W A S D: gehen · Maus ziehen / Q E: umschauen · Shift: rennen · C: ducken · X: kriechen · F: Stein · L: Lampe · Esc: Menü": {
   "en": "W A S D: walk · drag mouse / Q E: look around · Shift: run · C: duck · X: crawl · F: stone · L: lamp · Esc: menu",
   "fr": "W A S D : marcher · glisser la souris / Q E : regarder autour · Shift : courir · C : se baisser · X : ramper · F : pierre · L : lampe · Esc : menu",
@@ -49774,6 +49996,12 @@
   "it": "Chi arriva prima in cima paga il caffè!",
   "rm": "Tgi ch’è l’emprim sisum paja il café!",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Werfen: %s": {
+  "en": "Throw: %s",
+  "fr": "Lancer : %s",
+  "it": "Lancia: %s",
+  "rm": "Bittar: %s"
  },
  "Werkseinstellungen: %d Dateien gelöscht, Kopie %s": {
   "en": "Factory settings: %d files deleted, copy %s",
@@ -51400,6 +51628,12 @@
   "fr": "Pré des tentes en haute saison (camping plein)",
   "it": "Prato delle tende in alta stagione (pieno)",
   "rm": "Prà da tendas en l’autezza da la stagiun (plaz plain)"
+ },
+ "Zerrseil": {
+  "en": "Tug rope",
+  "fr": "Corde à tirer",
+  "it": "Corda da tiro",
+  "rm": "Sua da tirar"
  },
  "Zickzack und Tempowechsel": {
   "en": "Zigzag and changes of speed",

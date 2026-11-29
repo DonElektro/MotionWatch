@@ -175,12 +175,19 @@ func _hund_bauen() -> void:
 	hund = d
 
 
+func _wunsch_hund() -> bool:
+	"""Maggie an, oder man steuert / ruft den Hund (erkunden_hund.gd, 29.11.2026)"""
+	return bool(main.get("ex_maggie")) or (person.hund != null and person.hund.hund_gewuenscht())
+
+
 func _hund_tick() -> void:
-	var soll: bool = _an() and bool(main.get("ex_maggie"))
+	var soll: bool = _an() and _wunsch_hund()
 	if not soll:
-		if _hund_da() and not (person.ok() and bool(main.get("ex_maggie"))):
+		if _hund_da() and not (person.ok() and _wunsch_hund()):
 			hund_weg()
 		return
+	if _hund_da() and hund.has_meta("hund_gang"):
+		return                                              # hund_gang.gd bewegt ihn (erkunden_hund.gd: folgen, rufen …)
 	if not _hund_da() or hund.get("leader") != person.actor:
 		hund_weg()
 		_hund_bauen()

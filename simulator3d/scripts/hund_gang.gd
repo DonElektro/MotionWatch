@@ -204,6 +204,7 @@ func setzen(p: Vector3, h: float) -> void:
 	tempo = 0.0
 	want = Vector3.ZERO
 	luft = {}
+	_alt_plant = {}
 	for b in beine:
 		var w := _neutral_welt(b)
 		b["fuss"] = w
@@ -229,6 +230,15 @@ func kopf_gelenk() -> Vector3:
 
 
 # ---- Befehle ------------------------------------------------------------------------------------------------------------
+var _dreh = null
+
+
+func drehen_zu(p: Vector3) -> void:
+	"""im Stand zu einem Punkt drehen"""
+	if Vector2(p.x - pos.x, p.z - pos.z).length() > 0.05:
+		_dreh = p
+
+
 func bewegen(v_welt: Vector3) -> void:
 	"""die gewünschte Geschwindigkeit (Welt, m/s, waagrecht)"""
 	want = Vector3(v_welt.x, 0, v_welt.z)
@@ -279,10 +289,22 @@ func _landeplatz(p0: Vector3, dir: Vector3, v: float):
 		var q2 := q + dir * 0.25
 		var flach: bool = absf(_boden(q2.x, q2.z) - g) < 0.12
 		if g - g0 > 0.08 and flach:                         # eine Kante oder ein Stein: hinauf (die Mitte drauf)
-			var m := q + dir * 0.22
+			var e0 := q
+			for k4 in range(1, 8):
+				var q5 := q + dir * (0.08 * k4)
+				if absf(_boden(q5.x, q5.z) - g) > 0.06:
+					break
+				e0 = q5
+			var m := q.lerp(e0, 0.5) if e0.distance_to(q) < 0.5 else q + dir * 0.25
 			return Vector3(m.x, _boden(m.x, m.z), m.z)
-		if tief_davor and flach and not nass:               # nach dem Graben / dem Wasser: trockener Grund
-			var m2 := q + dir * 0.2
+		if tief_davor and flach and not nass:               # nach dem Graben / dem Wasser: trockener Grund - mitten drauf
+			var e := q
+			for k3 in range(1, 8):
+				var q4 := q + dir * (0.08 * k3)
+				if absf(_boden(q4.x, q4.z) - g) > 0.06:
+					break
+				e = q4
+			var m2 := q.lerp(e, 0.5) if e.distance_to(q) < 0.5 else q + dir * 0.25
 			best = Vector3(m2.x, _boden(m2.x, m2.z), m2.z)
 			break
 	return best
@@ -426,7 +448,14 @@ func _bewegen(dt: float) -> void:
 		return
 	# Richtung: dreht zur gewünschten Richtung, schneller wenn langsam (Hunde wenden eng), im Galopp in weitem Bogen
 	var h0 := heading
+	if wl <= 0.05 and _dreh != null and not fixiert:          # auf der Stelle drehen (die Pfoten treten nach)
+		var dz: Vector3 = (_dreh as Vector3) - pos
+		var hz0 := atan2(-dz.x, -dz.z)
+		heading = rotate_toward(heading, hz0, 3.0 * dt)
+		if absf(wrapf(hz0 - heading, -PI, PI)) < 0.03:
+			_dreh = null
 	if wl > 0.05:
+		_dreh = null
 		var hz := atan2(-w.x, -w.z)
 		var rate := lerpf(7.0, 3.2, clampf(tempo / 6.0, 0.0, 1.0))
 		heading = rotate_toward(heading, hz, rate * dt)
@@ -470,7 +499,11 @@ func _sprung(dt: float) -> void:
 					var dh := d.y
 					d.y = 0.0
 					var hor := d.length()
-					var apex := maxf(0.12, dh + 0.12 + hor * 0.12)
+					var hoechst := 0.0                         # was liegt dazwischen (ein Stamm, ein Stein): darüber
+					for k2 in range(1, 12):
+						var q3: Vector3 = pos + d * (float(k2) / 12.0)
+						hoechst = maxf(hoechst, _boden(q3.x, q3.z) - pos.y)
+					var apex := maxf(maxf(0.12, dh + 0.12 + hor * 0.12), hoechst + 0.16)
 					var vy := sqrt(2.0 * GRAV * apex)
 					var t_auf := vy / GRAV
 					var t_ab := sqrt(2.0 * maxf(0.02, apex - dh) / GRAV)
@@ -515,11 +548,11 @@ func _sprung(dt: float) -> void:
 					b["plant"] = w
 					b["fuss"] = w
 					b["sw"] = {}
-				tempo = clampf(tempo, 0.0, max_v) * 0.75
+				tempo = clampf(tempo, 0.0, max_v) * (0.75 if want.length() > 0.5 else 0.3)   # (auf einem Stein: stehen bleiben)
 			elif von.distance_to(pos) < 0.0001 and v.y < -1.0 and y < g + 0.02:
 				pos.y = g
 		"landen":                                            # abfedern
-			tempo = move_toward(tempo, minf(want.length(), max_v), 6.0 * dt)
+			tempo = move_toward(tempo, minf(want.length(), max_v), (6.0 if want.length() > 0.5 else 14.0) * dt)
 			pos += fwd() * tempo * dt
 			var q2: Vector2 = main.keep_out(Vector2(pos.x, pos.z), 0.18, true, true)
 			pos = Vector3(q2.x, _boden(q2.x, q2.y), q2.y)
@@ -810,7 +843,7 @@ func _pivot(n: String) -> Vector3:
 			return Vector3(0, PF_H, beine[0]["hp"].z)
 		"boden":
 			return Vector3(0, 0.0, 0.0)
-	return Vector3(0, _hh * 0.75, (beine[0]["hp"].z + beine[2]["hp"].z) * 0.5)
+	return Vector3(0, _hh, (beine[0]["hp"].z + beine[2]["hp"].z) * 0.5)   # Mitte des Rumpfs (Rollen, Schütteln)
 
 
 func _bein_setzen(b: Dictionary, fl: bool, st: String) -> void:
@@ -841,6 +874,8 @@ func _bein_setzen(b: Dictionary, fl: bool, st: String) -> void:
 		if pose_k > 0.5 and str(b["st"]) != "swing":
 			b["fuss"] = pz
 			b["plant"] = pz if str(spec.get("art", "")) == "boden" else b["plant"]
+	if wasser != "schwimmen":
+		ziel.y = maxf(ziel.y, _boden(ziel.x, ziel.z) + PF_H)   # nie unter den Boden (auch nicht in einer Pose)
 	_ik(b, k.to_local(ziel))
 
 
