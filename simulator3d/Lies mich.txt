@@ -503,9 +503,19 @@ Abzeichen «Sturmfest» und «Das Versprechen».
 Beim Frei erkunden flackern Karte, Übersichtskarte und Leiste nicht mehr – was man selbst öffnet, bleibt offen. Die Menüs der
 unteren Leiste schliessen sofort, wenn die Maus sie verlässt (Tippen = auf/zu). Das verkleinerte Fenster zeigt immer sauber
 nur das Kästchen (auch im Roboter-Labor), mit Knopf «Vergrössern» und Doppelklick; Grösse und Ort von vorher kommen zurück.
+Das Hospiz spielt sich jetzt wie «Die Karte des Grossvaters»: schlanker Bildschirm ohne Zusatzfenster (Knopf «Fenster» bringt
+alles zurück), mit «Erkunden» zu Fuss vor dem Zelt, Maggie kommt mit und lässt sich mit H steuern (die Figur folgt), Blinki
+hilft gestaffelt, wenn man in einem Rätsel nicht weiterkommt, dazu Nacht wählen, Abzeichen und ein Pause-Knopf für Handy und
+iPad.
+Im Hospiz löst Maggie keinen Alarm aus: MoveEye sieht sie weder im Kamerabild noch im Wärmebild und hört ihr Bellen nicht. Ist
+Maggie weiter als 25 m weg, ruft der Wechsel sie zuerst herbei und schaltet um, sobald sie nah ist – beim Frei erkunden und in
+allen Spielen.
+«Maggie und der Bergkristall» spielt sich jetzt wie das erste Spiel: Wechsel Figur ⇄ Maggie, schlanker Bildschirm und Hilfe in
+Stufen; Maggie trabt, die Figur rennt mit.
 So testest du: Abenteuer öffnen → Kapitel 5 wählen; im Browser Grossvater/?kapitel=5. Beim Frei erkunden die Karte öffnen
 und herumlaufen – sie bleibt ruhig offen. Das Fenster verkleinern, dann «Vergrössern» drücken – es kommt in der alten Grösse
-an den alten Ort zurück.
+an den alten Ort zurück. Das Hospiz starten, mit «Erkunden» vor das Zelt gehen und H drücken – steht Maggie weit weg,
+kommt sie zuerst herbei. «Maggie und der Bergkristall» starten und zwischen Figur und Maggie wechseln.
 
 NEU IN 3.84.0
 3.84.0: Kapitel 4 «Nebel im Couloir»: mehr Hilfe im Nebel – Steinmannli, weiss-rot-weisse Markierungen und Lias Trittspuren
