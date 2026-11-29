@@ -1783,7 +1783,7 @@ body[data-tab="protect"] #sk-probs .prt-amp>div:first-child,#ms-page #alarm-chai
   font-size:11.5px!important;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere}
 #sk-mode .mode-grid button .mi{font-size:20px}
 #sk-mode .mode-grid button.on{outline:2px solid var(--acc,#3b8cff);background:rgba(59,140,255,.2)!important;color:var(--txt)}
-@media(min-width:700px){#sk-mode .mode-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important}}
+@media(min-width:700px){#sk-mode .mode-grid{grid-template-columns:repeat(8,minmax(0,1fr))!important}}
 </style>"""
 
 MS_JS = r"""<script>
