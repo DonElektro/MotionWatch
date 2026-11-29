@@ -57,14 +57,25 @@ func _flackert(s: float, extra := []) -> Array:
 		await process_frame
 		for e in extra:
 			if is_instance_valid(e) and not (e as CanvasItem).is_visible_in_tree() and not weg.has(str(e.name)):
-				weg.append(str(e.name))
+				weg.append(_wer(e))
 	var out := []
 	for n in cnt:
 		if int(cnt[n]) >= 3 and is_instance_valid(n):
-			out.append("%s×%d" % [n.name, cnt[n]])
+			out.append("%s×%d" % [_wer(n), cnt[n]])
 	for w in weg:
 		out.append(w + " weg")
 	return out
+
+
+func _wer(n: Node) -> String:
+	"""a readable name: the node and its parents with their scripts"""
+	var t := []
+	var x := n
+	while x != null and x != root and t.size() < 4:
+		var sc = x.get_script()
+		t.append("%s%s" % [x.get_class() if str(x.name).begins_with("@") else str(x.name), ("(" + str(sc.resource_path.get_file()) + ")") if sc != null and sc is Script and str(sc.resource_path) != "" else ""])
+		x = x.get_parent()
+	return "<".join(PackedStringArray(t))
 
 
 func _maus(p: Vector2, button := false) -> void:
@@ -182,6 +193,14 @@ func _leiste() -> void:
 
 func _run() -> void:
 	await wait(2.0)
+	var mb = main.get("mini_box")
+	if mb != null:                                        # (headless the window counts as minimized: mini.gd made it small)
+		mb.auto = false
+		if bool(mb.mini):
+			mb.saved["size"] = Vector2i(1600, 900)
+			mb.leave()
+	root.size = Vector2i(1600, 900)
+	await wait(0.5)
 	main.eco_idle = false
 	main.news_popup = false
 	main.set_scene("camping")

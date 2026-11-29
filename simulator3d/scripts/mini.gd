@@ -37,6 +37,10 @@ var cpu_pipe := {}
 var cpu_thread: Thread
 var cpu_run := false
 var _lin_prev := []
+var _normal := {}                          # 29.11.2026: the window as it was last seen big (size, place, maximized)
+var _weg := []                             # the other layers hidden in the mini mode: [WeakRef, visible before]
+var _wache_t := 0.0
+var auto := true                           # minimized -> the box by itself (tests switch it off: headless counts as minimized)
 
 
 func _ready() -> void:
@@ -56,7 +60,7 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", sb)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.mouse_default_cursor_shape = Control.CURSOR_MOVE
-	panel.tooltip_text = "Ziehen: verschieben · ▢: wieder gross · ▁: nur ein Symbol"
+	panel.tooltip_text = "Ziehen: verschieben · Doppelklick oder «Vergrössern»: wieder gross · ▁: nur ein Symbol"
 	panel.gui_input.connect(_on_input)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 1)
@@ -92,11 +96,11 @@ func _ready() -> void:
 	fold.pressed.connect(func(): set_tiny(true))
 	h.add_child(fold)
 	var big := Button.new()
-	big.text = "▢"
-	big.flat = true
-	big.tooltip_text = "Wieder gross"
-	big.add_theme_font_size_override("font_size", 13)
-	big.custom_minimum_size = Vector2(24, 22)
+	big.name = "vergroessern"
+	big.text = "Vergrössern"                          # 29.11.2026 (owner): a clear button instead of «▢» (double click works too)
+	big.tooltip_text = "Wieder gross (oder Doppelklick auf das Kästchen)"
+	big.add_theme_font_size_override("font_size", 12)
+	big.custom_minimum_size = Vector2(0, 22)
 	big.focus_mode = Control.FOCUS_NONE
 	big.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS      # react at once (some systems lose the release here)
 	big.pressed.connect(leave)
@@ -165,8 +169,15 @@ func _process(dt: float) -> void:
 	elif not want_cpu and cpu_run and not mini:
 		_cpu_stop()
 	var w := get_window()
-	if not mini and w.mode == Window.MODE_MINIMIZED:
+	if not mini and w.mode == Window.MODE_MINIMIZED and auto:
 		enter()
+	elif not mini and (w.mode == Window.MODE_WINDOWED or w.mode == Window.MODE_MAXIMIZED) and w.size.x >= 400 and w.size.y >= 300:
+		_normal = {"size": w.size, "pos": w.position, "max": w.mode == Window.MODE_MAXIMIZED}   # what «Vergrössern» brings back
+	if mini:
+		_wache_t -= dt
+		if _wache_t <= 0.0:
+			_wache_t = 0.5
+			_wache()
 	# while it sends: no sleep of the PC or the screen
 	var want := 1 if main != null and main.stream_on else 0
 	if want != keep_on:
@@ -249,6 +260,10 @@ func enter() -> void:
 	"""minimized -> small box in the lower right corner, on top of the other windows"""
 	var w := get_window()
 	saved = {"size": w.size, "pos": w.position, "borderless": w.borderless, "top": w.always_on_top, "min": w.min_size}
+	if not _normal.is_empty():                            # (minimized the window may report a tiny size: the last big one counts)
+		saved["size"] = _normal["size"]
+		saved["pos"] = _normal["pos"]
+		saved["max"] = _normal["max"]
 	mini = true
 	w.mode = Window.MODE_WINDOWED
 	w.min_size = Vector2i(200, 80)
@@ -261,9 +276,78 @@ func enter() -> void:
 	tiny = false
 	panel.visible = true
 	icon_box.visible = false
+	_verstecken()
 	t_upd = 0.0
+	_wache_t = 0.5
 	_cpu_start()
 	_paint()
+
+
+func _andere() -> Array:
+	"""the other layers and open popups of the window (the lab, the panel, the phone bar …) - in the box they are hidden"""
+	var out := []
+	var st: Array = [get_tree().root]
+	while not st.is_empty():
+		var n: Node = st.pop_back()
+		if n == self or n is SubViewport:                 # (never the pictures of the cameras: MoveEye sees them)
+			continue
+		if n is CanvasLayer or (n is Window and n != get_tree().root):
+			out.append(n)
+			continue
+		for k in n.get_children():
+			st.append(k)
+	return out
+
+
+func _verstecken() -> void:
+	"""29.11.2026 (owner, Roboter-Labor): in the box ALWAYS only the box - nothing of the lab or the panel beside or over it"""
+	for n in _andere():
+		var dabei := false
+		for e in _weg:
+			if (e[0] as WeakRef).get_ref() == n:
+				dabei = true
+		if not dabei and n.visible:
+			_weg.append([weakref(n), true])
+		if n.visible:
+			n.visible = false
+
+
+func _zeigen() -> void:
+	for e in _weg:
+		var n = (e[0] as WeakRef).get_ref()
+		if n != null and is_instance_valid(n) and not (n is Popup):    # (popups and tooltips stay closed)
+			n.visible = bool(e[1])
+	_weg = []
+
+
+func _wache() -> void:
+	"""twice a second in the box: the box is shown, the window has its size, nothing else peeks out (e.g. after the system
+	restored the window by itself, or a new layer appeared) - only hides, never fights a part that shows itself"""
+	var w := get_window()
+	if w.mode == Window.MODE_MINIMIZED or w.mode == Window.MODE_MAXIMIZED or w.mode == Window.MODE_FULLSCREEN:
+		w.mode = Window.MODE_WINDOWED
+	panel.visible = not tiny
+	icon_box.visible = tiny
+	var soll := ICON_SIZE if tiny else MINI_SIZE
+	if not dragging and (absi(w.size.x - soll.x) > 2 or absi(w.size.y - soll.y) > 2):
+		var corner := w.position + w.size
+		w.min_size = Vector2i(48, 48)
+		w.size = soll
+		w.position = corner - soll if corner.x > soll.x and corner.y > soll.y else w.position
+	if not w.borderless:
+		w.borderless = true
+	_verstecken()
+
+
+func info() -> Dictionary:
+	"""for tests"""
+	var andere := 0
+	for n in _andere():
+		if n.visible:
+			andere += 1
+	var w := get_window()
+	return {"mini": mini, "tiny": tiny, "panel": panel.visible, "icon": icon_box.visible, "size": [w.size.x, w.size.y],
+			"pos": [w.position.x, w.position.y], "andere_sichtbar": andere, "versteckt": _weg.size(), "saved": saved.duplicate()}
 
 
 func set_tiny(on: bool) -> void:
@@ -288,11 +372,17 @@ func leave() -> void:
 	panel.visible = false
 	icon_box.visible = false
 	_cpu_stop()
+	_zeigen()
 	w.always_on_top = bool(saved.get("top", false))
 	w.borderless = bool(saved.get("borderless", false))
 	w.min_size = saved.get("min", Vector2i.ZERO)
-	w.size = saved.get("size", Vector2i(1440, 860))
+	var sz: Vector2i = saved.get("size", Vector2i(1440, 860))
+	if sz.x < 400 or sz.y < 300:                          # never back to a tiny window (that showed only the head of the lab)
+		sz = Vector2i(1440, 860)
+	w.size = sz
 	w.position = saved.get("pos", Vector2i(60, 60))
+	if bool(saved.get("max", false)):
+		w.mode = Window.MODE_MAXIMIZED
 	w.grab_focus()
 
 
@@ -300,6 +390,10 @@ func _on_input(ev: InputEvent) -> void:
 	if not mini:
 		return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev.pressed and ev.double_click and not tiny:
+			dragging = false
+			leave()                                       # 29.11.2026: double click on the box = big again
+			return
 		if ev.pressed:
 			dragging = true
 			moved = false
