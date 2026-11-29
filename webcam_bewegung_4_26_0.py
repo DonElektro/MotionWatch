@@ -346,7 +346,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_26_0.zip"
-ZD_SHA256 = "a52a7717aab101fb9cbd09381b06ffc49bb418dea6fea7d9e4173960eb163890"
+ZD_SHA256 = "236a3c8875f4a3977118bf46c68e1a49a58f835f254d6bf5d99c278a0264b6b7"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -59966,15 +59966,15 @@ G2_FEATURES = [
 	("zones", "✏", "Zones", "Draw areas into the picture: ignore the road, privacy, the sleeping place for the wake-up alarm.", "/zones", lambda: bool(ZONES)),
 	("diary", "📔", "Animal diary", "The best picture of every animal visit, collected by itself - every day on one page.", "/diary", lambda: _g2_seen("page:diary")),
 	("party", "🎲", "Game corner", "Quiz, werewolf and connect four for the phones in the same Wi-Fi - for the campfire.", "/party", lambda: _g2_seen("page:party")),
-	("schedule", "🕘", "Schedules", "Switch features on and off by themselves, e.g. the protection every night from 22:00.", "/settings#sec:Schedule", lambda: bool(SCHEDULES)),
-	("timelapse", "🎞", "Timelapse", "A photo every few minutes - a film of the whole day.", "/settings#sec:Timelapse", lambda: bool(CFG.get("timelapse_on"))),
-	("guest", "👀", "Guest access", "A link for others: only watching, for a limited time.", "/settings#sec:Guest access", lambda: bool(CFG.get("guest_token"))),
-	("backup", "☁", "Backup", "Copy the recordings away from the device (cloud, USB stick) - a thief cannot delete them then.", "/settings#sec:Backup", lambda: CFG.get("backup_type", "off") != "off"),
-	("wake", "⏰", "Wake-up alarm", "Wakes you with a melody and light; wave = snooze, sit up = off.", "/settings#sec:Wake-up alarm", lambda: bool(CFG.get("wake_on"))),
+	("schedule", "🕘", "Schedules", "Switch features on and off by themselves, e.g. the protection every night from 22:00.", "/settings?open=sec:Schedule", lambda: bool(SCHEDULES)),
+	("timelapse", "🎞", "Timelapse", "A photo every few minutes - a film of the whole day.", "/settings?open=sec:Timelapse", lambda: bool(CFG.get("timelapse_on"))),
+	("guest", "👀", "Guest access", "A link for others: only watching, for a limited time.", "/settings?open=sec:Guest access", lambda: bool(CFG.get("guest_token"))),
+	("backup", "☁", "Backup", "Copy the recordings away from the device (cloud, USB stick) - a thief cannot delete them then.", "/settings?open=sec:Backup", lambda: CFG.get("backup_type", "off") != "off"),
+	("wake", "⏰", "Wake-up alarm", "Wakes you with a melody and light; wave = snooze, sit up = off.", "/settings?open=sec:Wake-up alarm", lambda: bool(CFG.get("wake_on"))),
 	("refscan", "🔎", "Reference scan", "The head photographs the place and later sees what is missing or new.", "/protect", _g2_refscan),
 	("sim", "🎮", "3D simulator", "Test MoveEye on the PC without the real place: day, night, weather, animals, people.", "/sim", lambda: bool(CFG.get("sim_on") or CFG.get("sim_url"))),
 	("pin", "🔢", "PIN for disarming", "A thief cannot simply switch MoveEye off - and three wrong PINs give an alarm.", "/protect", lambda: bool(CFG.get("protect_pin"))),
-	("webpush", "🌐", "Messages in the browser", "Alarm messages directly in this browser, without the app.", "/settings#sec:Notifications", lambda: bool(CFG.get("webpush_on"))),
+	("webpush", "🌐", "Messages in the browser", "Alarm messages directly in this browser, without the app.", "/settings?open=sec:Notifications", lambda: bool(CFG.get("webpush_on"))),
 	("quick", "📄", "Quick guide to print", "One page with the QR codes - for the camper or the neighbours.", "/quick", lambda: _g2_seen("page:help")),
 ]
 
@@ -93724,7 +93724,7 @@ def more_grouped(html):
 		if mine:
 			parts.append('<section class="mg mg-%s"><h2 class="mgh" data-i18n="%s">%s</h2><div class="mgl">\n%s</div></section>\n'
 						 %(gid,title,title,"".join(mine)))
-	hint=('<p class="mg-hint"><a href="/settings?open=grp:sys" data-i18n="Setup, tours and factory settings: Settings › System">'
+	hint=('<p class="mg-hint"><a href="/settings?open=g2:setup" data-i18n="Setup, tours and factory settings: Settings › System">'
 			'Setup, tours and factory settings: Settings › System</a></p>\n')
 	out=html[:i+6]+rest.rstrip()+"\n"+"".join(parts)+hint+"".join(scripts)+MORE_GROUP_JS+html[j:]
 	return out.replace("</head>",MORE_GROUP_CSS+"</head>",1)
@@ -98147,7 +98147,7 @@ def tp_push(on):
 			return False
 		p={"event":"info","persons":0,"time":datetime.now().isoformat(timespec="seconds"),"text":txt,
 			 "info_title":"{name}: 🧳 "+tr("Transport mode on"if on else "Transport mode off"),"snapshot":None,"rain":False,
-			 "wind":"","source":STATE.get("source_label",""),"link":"/#settings","tz_admin":True}
+			 "wind":"","source":STATE.get("source_label",""),"link":"/settings?open=sec%3ACamera%20%2F%20Servos","tz_admin":True}
 		threading.Thread(target=n._dispatch,args=(p,None,""),daemon=True,name="tp-push").start()
 		return True
 	except Exception as e:

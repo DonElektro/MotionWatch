@@ -1987,17 +1987,57 @@ MS_JS = r"""<script>
   }
   window.addEventListener("popstate", e => { const id = e.state && e.state.ms; if (id) { const r = rows.find(x => x.id === id); if (r) open(r, false); } else close(); });
   // old links: ?open=<view> and #s=<id> open the subpage (also when the view sits inside a row's part)
+  // 4.x (tote Links, 29.11.2026): a jump finds its row also by id (#c-hub, c-<tool>), by the topic name of a card (data-secview)
+  // and by an element inside the row's part (a setting, a sub-topic) - before, ?setting=… and #anchors scrolled to the hidden list
+  const viewEls = v => { try { return [...document.querySelectorAll('[data-view="' + CSS.escape(v) + '"], [data-secview="' + CSS.escape(v) + '"]')]; } catch (e) { return []; } };
+  function rowOf(els) {
+    els = els.filter(Boolean); if (!els.length) return null;
+    return rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && els.some(el => t_ === el || t_.contains(el)); }) || null;
+  }
+  function rowFor(v) {
+    if (!v) return null;
+    return rows.find(x => x.id === v || x.id === "#" + v) || rowOf([document.getElementById(v), document.getElementById("c-" + v)].concat(viewEls(v)));
+  }
+  function reveal(el, mark_) {                             // inside the open subpage: unfold the way to it, scroll there, mark it shortly
+    if (!el) return;
+    for (let p = el.parentElement; p && p.id !== "ms-page"; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) {
+      const sm = p.querySelector(":scope > summary"); if (sm) sm.click(); else p.open = true; }
+    if (el.tagName === "DETAILS" && !el.open) el.open = true;
+    el.hidden = false;
+    if (mark_) { el.classList.remove("mw-hl"); void el.offsetWidth; el.classList.add("mw-hl"); }
+    setTimeout(() => el.scrollIntoView({behavior: "smooth", block: mark_ ? "center" : "start"}), 80);
+  }
   function openId(v, push) {
-    let r = rows.find(x => x.id === v || x.id === "#" + v);
-    if (!r) { const el = document.querySelector('[data-view="' + v + '"]');
-      if (el) r = rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && (t_ === el || t_.contains(el)); }); }
-    if (r) { open(r, push); return true; }
-    return false;
+    let r = rowFor(v); if (r && !r.href && !target(r.id)) r = null;   // the row's part is not on the page («Einfach»)
+    if (!r) {                                              // a whole group (grp:sys …): show its first row in the list and mark it
+      const g = viewEls(v).find(e => e.classList.contains("grp")); if (!g) return false;
+      const fr = rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && g.contains(t_) && !x.r.hidden; }); if (!fr) return false;
+      if (cur) close(); fr.r.classList.remove("mw-hl"); void fr.r.offsetWidth; fr.r.classList.add("mw-hl");
+      setTimeout(() => fr.r.scrollIntoView({behavior: "smooth", block: "center"}), 80); return true;
+    }
+    if (cur !== r) open(r, push);
+    const el = [document.getElementById(v)].concat(viewEls(v)).find(e => e && page.contains(e) && e !== page.lastChild.firstChild);
+    if (el) reveal(el, false);
+    return true;
   }
   window.msOpen = v => openId(v, true);
+  window.msFind = v => !!rowFor(v);
+  const tabOf = d => { if (d && d.closest("#ms-page")) return document.body.dataset.tab;   // already on this page's subpage
+    const g = d && (d.closest(".grp") || d); return g ? (g.dataset.tabOf || "settings") : ""; };
   if (typeof tabOpen === "function") { const o = tabOpen; tabOpen = function (v) {
-    const d = document.querySelector('#settings [data-view="' + v + '"], #ms-page [data-view="' + v + '"]'), g = d && (d.closest(".grp") || d), tab = g && (g.dataset.tabOf || "settings");
-    if (d && tab === document.body.dataset.tab && openId(v, true)) return; return o.apply(this, arguments); }; }
+    const d = viewEls(v).find(e => e.closest("#settings, #ms-page"));
+    if (d && tabOf(d) === document.body.dataset.tab && openId(v, true)) return; return o.apply(this, arguments); }; }
+  // ?setting=<key> (keyOpen, 530): open the subpage with the setting, then mark it there (another tab: go there)
+  if (typeof keyOpen === "function") { const ko = keyOpen; keyOpen = function (k, again) {
+    let r_ = null; try { r_ = document.querySelector('#settings [data-key="' + CSS.escape(k) + '"]:not(select):not(input), #ms-page [data-key="' + CSS.escape(k) + '"]:not(select):not(input)')
+      || document.querySelector('#settings [data-key="' + CSS.escape(k) + '"], #ms-page [data-key="' + CSS.escape(k) + '"]'); } catch (e) {}
+    if (!r_) return ko.apply(this, arguments);
+    const row = r_.closest(".row, .sl, label") || r_, tab = tabOf(row);
+    if (tab && tab !== document.body.dataset.tab) { location.href = "/" + tab + "?setting=" + encodeURIComponent(k); return true; }
+    const rr = rowOf([row]); if (!rr) return ko.apply(this, arguments);
+    if (cur !== rr) open(rr, true);
+    if (!again) reveal(row, true); else setTimeout(() => row.scrollIntoView({behavior: "auto", block: "center"}), 60);
+    return true; }; }
   // ---- Schutz: the big card (Off / Watchful / Full, one status line, the problems), the mode tiles ---------------------------
   let top = null, stl = null, probs = null, mode = null; const virt = {};
   function protectTop() {
@@ -2043,7 +2083,18 @@ MS_JS = r"""<script>
     paint(); }
   let started = false;
   const go = () => { tick(); if (!list || started) return; started = true;
-    const h = decodeURIComponent((location.hash.match(/^#s=(.+)$/) || [])[1] || ""); if (h) openId(h, false); };
+    const h = decodeURIComponent((location.hash.match(/^#s=(.+)$/) || [])[1] || ""); if (h) { openId(h, false); return; }
+    // 4.x (tote Links): old anchors (/sim#c-hub, /protect#sec:Notifications, /protect#sched-list …) open their subpage
+    let a_ = ""; try { a_ = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    if (!a_ || /[=&]/.test(a_)) return;
+    let n = 0; const h0 = location.hash;
+    const tryA = () => {                                   // the page may still build the part (push cards …): try for a few seconds
+      if (cur || location.hash !== h0) return;             // the user went on meanwhile
+      const r = rowFor(a_); paint();
+      if (r && !r.r.hidden && (r.href || target(r.id))) { openId(a_, false); try { history.replaceState({ms: r.id}, "", location.pathname + location.search + "#s=" + encodeURIComponent(r.id)); } catch (e) {} return; }
+      if (++n < 12) { setTimeout(tryA, 400); return; }
+      if (!r && (PAGE === "settings" || PAGE === "protect") && typeof tabOpen === "function" && viewEls(a_).length) tabOpen(a_); };
+    tryA(); };
   setTimeout(go, 700); setInterval(() => { if (!started) go(); else tick(); }, 1000);
   if (PAGE === "sim" || PAGE === "history" || PAGE === "cams") { const f = async () => { try { window.__msJ = await (await fetch("/api/state", {cache: "no-store"})).json(); } catch (e) {} };
     f(); setInterval(f, 3000); }

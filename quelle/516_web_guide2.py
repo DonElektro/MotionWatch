@@ -335,7 +335,9 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
   function helpButton() {
     if (!D.tours[PG] || document.getElementById("g2-help")) return;
     const hc = document.querySelector("header .hdr-ctl") || document.querySelector("header"); if (!hc) return;
-    const b = BT("?", "sec ic", () => tour(PG, true)); b.id = "g2-help";
+    // 4.x (tote Links): on a page without any of the tour's parts (Bauen, Rucksack … share the tour of «Mehr») the «?» opened
+    // nothing - then the manual, like the «?» of the head (639t)
+    const b = BT("?", "sec ic", () => { if (TOUR) return; if (!tour(PG, true)) location.href = "/help"; }); b.id = "g2-help";
     if (document.getElementById("mwi-help")) b.innerHTML = '<svg class="mwi" viewBox="0 0 24 24" aria-hidden="true"><use href="#mwi-help"/></svg>';   // 639zzzc: line symbol b.title = T("Tour of this page"); b.setAttribute("aria-label", T("Tour of this page"));
     hc.insertBefore(b, hc.firstChild);
   }
@@ -350,7 +352,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     c.append(E("small", "", "☀ " + T("Tip of the day")), E("b", "", x.icon + " " + x.title), E("p", "", x.text));
     const gb = E("div", "gb"), close = () => { c.classList.remove("on"); setTimeout(() => c.remove(), 350); };
     const a = E("a", "btn", T("Show me") + " ›"); a.href = x.href;
-    gb.append(a, BT(T("Not now"), "sec", close), (() => { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=grp:sys"; return k; })());   // 3.23: set only in Settings → System
+    gb.append(a, BT(T("Not now"), "sec", close), (() => { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; return k; })());   // 3.23: set only in Settings → System
     c.appendChild(gb); (window.mwInline || (x => document.body.appendChild(x)))(c); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add("on")));
     P("/api/g2", {action: "tip_seen", id: x.id});
   }
@@ -636,7 +638,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
       },
       async tours(ctx) {
         H(ctx, "💡", titleOf("tours").title || "");
-        { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=grp:sys"; k.target = "_blank"; const r0 = E("div", "row2"); r0.appendChild(k); ctx.body.appendChild(r0); }   // 3.23: tour / tip / Blinki only in Settings → System
+        { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; k.target = "_blank"; const r0 = E("div", "row2"); r0.appendChild(k); ctx.body.appendChild(r0); }   // 3.23: tour / tip / Blinki only in Settings → System
         const l = E("label", "tg"), s = E("select"); s.style.width = "auto";
         ["off", "basic", "normal", "all"].forEach(k => { const o = E("option", "", T(k)); o.value = k; s.appendChild(o); });
         try { s.value = ["off", "basic", "normal", "all"][(window.MW_GUIDE || {}).level ?? 2]; } catch (e) {}
@@ -723,7 +725,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     start.href = "/?guide=1"; start.onclick = async e => { e.preventDefault(); if (g.finished || !g.mode) await P("/api/setup", {step: "again"}); else await gpost({action: "resume"}); location.href = "/?guide=1"; };
     const rs = BT(T("↺ Reset all tours"), "sec", async () => { await gpost({action: "tours_reset"}); LSset("mw-tours-seen", "[]"); rs.textContent = "✓ " + T("All tours will show again."); });
     bt.append(start, rs); box.appendChild(bt);
-    { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=grp:sys"; const r0 = E("div", "btns"); r0.appendChild(k); box.appendChild(r0); }   // 3.23: tour / tip / Blinki only in Settings → System
+    { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; const r0 = E("div", "btns"); r0.appendChild(k); box.appendChild(r0); }   // 3.23: tour / tip / Blinki only in Settings → System
     const sysb = document.getElementById("g2-sys"); if (!sysb) return;
     sysb.textContent = ""; sysb.className = "g2-card"; sysb.appendChild(E("h3", "", "⚙ " + T("System")));
     const sb = E("div", "btns"); sb.appendChild(BT(T("⚠ Reset to factory settings …"), "sec", g2Factory)); sysb.appendChild(sb);

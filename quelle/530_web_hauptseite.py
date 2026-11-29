@@ -1884,6 +1884,7 @@ function regroup() {
     if (!card && !sd) return null;
     const title = it.title ? t(it.title) : (card ? card.querySelector("summary").textContent : sd.querySelector("summary").textContent);
     const S = el("details", "sub"); S.dataset.view = card ? card.dataset.view : "sec:" + it.sec;
+    if (card && it.sec) S.dataset.secview = "sec:" + it.sec;   // 4.x (tote Links): «?open=sec:Schedule» finds the card «schedule»
     S.dataset.vgroup = "Panels"; S.dataset.vlabel = title;
     if (card && card.id) { S.id = card.id; card.removeAttribute("id"); }
     const sum = el("summary"); if (it.ic) sum.appendChild(icSpan(it.ic)); sum.appendChild(el("span", "sn", title)); S.appendChild(sum);
@@ -1969,6 +1970,8 @@ function tabsArrange() {
 }
 // open a group / topic of the settings - on its own tab (another tab: go there, ?open= opens it after loading)
 function tabOpen(v) {
+  const al = !document.querySelector('[data-view="' + v + '"]') && document.querySelector('[data-secview="' + v + '"]');   // 4.x: topic shown in a card
+  if (al) v = al.dataset.view;
   const d = document.querySelector('#settings [data-view="' + v + '"]'); if (!d) return;
   const g = d.closest(".grp") || d, tab = g.dataset.tabOf || "settings";
   if (tab !== document.body.dataset.tab) { location.href = "/" + tab + "?open=" + encodeURIComponent(v); return; }
@@ -1977,7 +1980,13 @@ function tabOpen(v) {
   g.open = true;
   setTimeout(() => d.scrollIntoView({behavior: "smooth", block: "start"}), 50);
 }
-setTimeout(() => { const v = new URLSearchParams(location.search).get("open"); if (v) tabOpen(v); }, 1500);
+// ?open=<topic>: like ?setting= - a topic that only «Experte» shows switches there first (before: nothing happened in «Einfach»)
+(function () { const v = new URLSearchParams(location.search).get("open"); if (!v) return; let n = 0;
+  const has = () => { try { return document.querySelector('#settings [data-view="' + CSS.escape(v) + '"], #settings [data-secview="' + CSS.escape(v) + '"], #ms-page [data-view="' + CSS.escape(v) + '"]'); } catch (e) { return null; } };
+  const go = () => { if (has()) { tabOpen(v); return; } ++n;
+    if (n === 4 && v !== "grp:dev" && window.MWB && document.querySelector("#settings [data-key]")) MWB.setSimple(false);
+    if (n < 20) setTimeout(go, 400); };
+  setTimeout(go, 1500); })();
 // the alarm chain: person -> push -> light -> recording -> siren (after the wait); tap = its settings
 function chainPaint(c, s) {
   const box = $("#alarm-chain"); if (!box || document.body.dataset.tab !== "protect") return;
@@ -3988,7 +3997,7 @@ function newsGo(href) {
   const u = new URL(href, location.href), here = u.pathname === location.pathname || (u.pathname === "/settings" && document.body.dataset.tab === "settings");
   const k = u.searchParams.get("setting"), o = u.searchParams.get("open");
   if (here && k && keyOpen(k)) return;
-  if (here && o && document.querySelector('#settings [data-view="' + o + '"]')) { tabOpen(o); return; }
+  if (here && o && document.querySelector('#settings [data-view="' + o + '"], #settings [data-secview="' + o + '"], #ms-page [data-view="' + o + '"]')) { tabOpen(o); return; }
   location.href = href;
 }
 // ?setting=<setting>: open its card (also inside «Feineinstellungen»), scroll there and mark it shortly (another tab: go there)

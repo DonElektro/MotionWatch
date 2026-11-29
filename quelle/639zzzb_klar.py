@@ -107,7 +107,7 @@ def more_grouped(html):
         if mine:
             parts.append('<section class="mg mg-%s"><h2 class="mgh" data-i18n="%s">%s</h2><div class="mgl">\n%s</div></section>\n'
                          % (gid, title, title, "".join(mine)))
-    hint = ('<p class="mg-hint"><a href="/settings?open=grp:sys" data-i18n="Setup, tours and factory settings: Settings › System">'
+    hint = ('<p class="mg-hint"><a href="/settings?open=g2:setup" data-i18n="Setup, tours and factory settings: Settings › System">'
             'Setup, tours and factory settings: Settings › System</a></p>\n')
     out = html[:i + 6] + rest.rstrip() + "\n" + "".join(parts) + hint + "".join(scripts) + MORE_GROUP_JS + html[j:]
     return out.replace("</head>", MORE_GROUP_CSS + "</head>", 1)
