@@ -363,7 +363,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_31_0.zip"
-ZD_SHA256 = "e520466b6b143c223364a15dddb4ff6327dbe7eaad5227c0fb814ee6b1704597"
+ZD_SHA256 = "81ec2f56136cf7003b674758aac5d40369f6320a070e2ebf09f41e7507552e11"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -41292,6 +41292,7 @@ G2_TT = {
 }
 G2_MODE_PAGES = ("history", "zones", "cams", "place", "tools")
 G2_UI = [
+	"Help for this page", "Tips for this page", "Manual",
 	"Tour of this page", "Next", "Skip", "Done", "Back", "Later", "Continue later", "Tips & tricks", "Simple", "Expert", "View of this page:",
 	"Recommended", "Close", "Tip of the day", "Show me", "Not now", "Tip of the day off", "Step", "of",
 	"Quick (about 5 min.) or thorough?", "Quick", "about 5 minutes", "In depth", "about 20 to 30 minutes",
@@ -41430,6 +41431,8 @@ MORE_DE = {"Everything explained, with search": "Alles erklärt, mit Suche", "Qu
 		   "Errors, wishes, praise, questions - anonymous": "Fehler, Wünsche, Lob, Fragen – anonym",
 		   "About MoveEye": "Über MoveEye", "Send a test feedback": "Test-Feedback senden",
 		   "for the developer: does a message reach the servers?": "für den Entwickler: kommt eine Nachricht bei den Servern an?", "history, developer, numbers": "Geschichte, Entwickler, Zahlen",
+		   "Tips & tricks": "Tipps & Tricks", "Short help for the live page": "Kurze Hilfen zur Live-Seite", "Walk test": "Gehtest",
+		   "How far does MoveEye see you?": "Wie weit sieht MoveEye dich?",
 		   "Games": "Spiele", "Open all games": "Spiele freigeben", "Open until": "Offen bis", "players": "Spieler", "Game corner": "Spielecke",
 		   "Game collection": "Spielesammlung", "Simulator game": "Simulator-Spiel", "Scan the QR code with the phone (same Wi-Fi).": "QR-Code mit dem Handy scannen (gleiches WLAN).",
 		   "Players and QR code": "Spieler und QR-Code", "Close": "Schliessen", "Close all games? The players are logged out.": "Alle Spiele schliessen? Die Spieler werden abgemeldet.",
@@ -41474,6 +41477,8 @@ WEB_PAGE = WEB_PAGE.replace("/*KEEPSTREAM*/", KEEP_JS.rstrip("\n"), 1)
 
 PUSH_CARDS_JS = _zd('531a_web_push_karten/PUSH_CARDS_JS', "")
 WEB_PAGE = WEB_PAGE.replace("</body>", PUSH_CARDS_JS + "</body>", 1)
+
+
 
 
 
@@ -52637,6 +52642,8 @@ class App:
 			ttk.Button(sbody,text="☾ "+tr("Guard tonight"),command=self._night).pack(fill="x",pady=(8,0))
 			ttk.Button(sbody,text="📍 "+tr("Set up the place"),command=self._place).pack(fill="x",pady=(6,0))
 			ttk.Button(sbody,text="🚶 "+tr("Walk test"),command=self._walktest).pack(fill="x",pady=(6,0))
+		if sec=="Detection":
+			ttk.Button(sbody,text="🚶 "+tr("Walk test")+" – "+tr("How far does MoveEye see you?"),command=self._walktest).pack(fill="x",pady=(6,0))
 		if sec=="Camera / Servos":
 			self._fov_box(sbody)
 			self.status_labels["Battery saver"]=ttk.Label(sbody,text=batt_save_text(),style="Mut.TLabel",wraplength=380,justify="left")
@@ -66809,6 +66816,10 @@ aufr_selftest = _zd_fn('632_uebersetzungen_aufr/aufr_selftest()')
 SELFTEST_EXTRA.append(("Clean-up round (aufr): one place per thing", aufr_selftest))
 _HX_GUIDE2 = _zd('633_uebersetzungen_guide2/HX_GUIDE2', _zd_hx_en((
 	'Tour of this page',
+	'Help for this page',
+	'Tips for this page',
+	'Short help for the live page',
+	'How far does MoveEye see you?',
 	'Continue later',
 	'Tips & tricks',
 	'View of this page:',
@@ -93714,8 +93725,8 @@ MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & pr
 MORE_GROUPS = (
 	("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
 	("play", "Play area", ('href="/play"', 'href="/party"')),
-	("help", "Help & print", ('href="/help"', 'href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-	("device", "Device", ('href="/tools"', 'href="/build"', 'id="m-fb"', 'id="m-about"')),
+	("help", "Help & print", ('href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
+	("device", "Device", ('href="/tools"', 'id="m-walk"', 'href="/build"', 'id="m-fb"', 'id="m-about"')),
 )
 _MG_ITEM_RE = re.compile(r'[ \t]*<(a|button)\b[^>]*\bclass="mi"[^>]*>.*?</\1>[ \t]*\n?', re.S)
 _MG_SCRIPT_RE = re.compile(r'[ \t]*<script\b[^>]*>.*?</script>[ \t]*\n?', re.S)
@@ -95200,7 +95211,8 @@ def _sk_tv_de():
 												  "Stop the TV mode of the simulator","TV mode in the 3D simulator","tv-auto")}
 
 
-_MS_ACTIVE = {"settings": "settings", "protect": "protect", "sim": "sim", "rec": "history", "cams": "cams", "live": "live"}
+
+_MS_ACTIVE = {"settings": "settings", "protect": "protect", "sim": "sim", "rec": "history", "cams": "cams"}
 _render_page_639zzzg = render_page
 
 

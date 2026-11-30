@@ -244,7 +244,8 @@ body.lv #vcard>:not(.vwrap){zoom:var(--lv-ui,1)}
   const sub = E("div", "btns");
   const zb = E("button", "sec", "✏️ " + T("Draw the zones")); zb.type = "button"; zb.onclick = () => { location.href = "/zones"; };
   const wb = E("button", "sec", "🚶 " + T("Walk test")); wb.type = "button";
-  wb.onclick = () => { const w = document.getElementById("wt-card"); if (w) { w.open = true; w.scrollIntoView({behavior: "smooth", block: "start"}); } };
+  // 30.11.2026 (owner): the walk test is under Einstellungen › Erkennung now (no card on Live) - the button opens it there
+  wb.onclick = () => { location.href = "/settings#s=" + encodeURIComponent("#wt-card"); };
   sub.append(zb, wb); SU.appendChild(sub); S.appendChild(SU);
   // first time in this browser: take over the cards hidden earlier with the ☰ view menu (from now on the live cards are per device)
   let firstRun = false;

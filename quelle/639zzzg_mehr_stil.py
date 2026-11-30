@@ -1211,6 +1211,13 @@ MS_TEXT_JS = r"""{
 "detection"
 ],
 [
+"#wt-card",
+"d:walktest",
+"",
+"🚶",
+"Walk test"
+],
+[
 "sec:AI detection",
 "d:ai",
 "ai"
@@ -1710,26 +1717,6 @@ MS_TEXT_JS = r"""{
 ]
 ]
 ]
-],
-"live": [
-[
-"Gehtest and tips",
-[
-[
-"#wt-card",
-"d:walktest",
-"",
-"🚶"
-],
-[
-"#g2-tt",
-"d:tips",
-"",
-"💡",
-"Tips & tricks"
-]
-]
-]
 ]
 }
 }"""
@@ -1882,7 +1869,8 @@ MS_JS = r"""<script>
     return x.trim().split("\n")[0].trim().slice(0, 60);
   }
   function build() {
-    // Live (owner: nothing else changes there): only «Gehtest» and «Tipps & Tricks» as rows at the bottom of the live part
+    // Live (owner 30.11.2026): no rows any more - «Gehtest» is under Einstellungen › Erkennung (and Mehr), «Tipps & Tricks» under the
+    // «?» on top (and Mehr › Hilfe); render_page does not add this layer to Live (_MS_ACTIVE). The branches for PAGE "live" stay unused.
     const anchor = PAGE === "settings" || PAGE === "protect" ? $("#settings") : (PAGE === "sim" ? $("#c-conn") : (PAGE === "cams" ? $("section.card:has(#btn-scan)")
                    : (PAGE === "live" ? ($("#wt-card") && $("main>section")) : $("#statcard"))));
     if (!anchor || !anchor.parentNode) return false;
@@ -2083,7 +2071,9 @@ MS_JS = r"""<script>
     paint(); }
   let started = false;
   const go = () => { tick(); if (!list || started) return; started = true;
-    const h = decodeURIComponent((location.hash.match(/^#s=(.+)$/) || [])[1] || ""); if (h) { openId(h, false); return; }
+    const h = decodeURIComponent((location.hash.match(/^#s=(.+)$/) || [])[1] || "");
+    // 30.11.2026: a part made late by its script (#wt-card after the first /api/walktest) - try for a few seconds (links from Live / Mehr)
+    if (h) { let n_ = 0; const tryS = () => { if (cur || openId(h, false) || ++n_ >= 12) return; setTimeout(tryS, 400); }; tryS(); return; }
     // 4.x (tote Links): old anchors (/sim#c-hub, /protect#sec:Notifications, /protect#sched-list …) open their subpage
     let a_ = ""; try { a_ = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (!a_ || /[=&]/.test(a_)) return;
@@ -2154,7 +2144,8 @@ def _sk_tv_de():
                                                   "Stop the TV mode of the simulator", "TV mode in the 3D simulator", "tv-auto")}
 
 
-_MS_ACTIVE = {"settings": "settings", "protect": "protect", "sim": "sim", "rec": "history", "cams": "cams", "live": "live"}
+# 30.11.2026 (owner): not on Live any more - the block «Gehtest & Tipps» moved (Gehtest -> Einstellungen › Erkennung, Tipps -> «?»)
+_MS_ACTIVE = {"settings": "settings", "protect": "protect", "sim": "sim", "rec": "history", "cams": "cams"}
 _render_page_639zzzg = render_page
 
 

@@ -10,7 +10,7 @@ Startet MoveEye ohne Fenster mit der Demo (eigener Ordner, freier Port) und prü
      der Zeile muss passen – und zu dem, was der Schalter der Seite zeigt (z. B. Updates «automatisch» / «von Hand» /
      «Entwickler», Kopf «folgt Personen» / «bereit», Push «nicht eingerichtet» statt «an»)
   4. Schutz: oben Aus / Wachsam / Voll mit Statuszeile, Modus-Karte (mit dem Glut-Wächter darin)
-  5. Live: nur «Gehtest» und «Tipps & Tricks» als Zeilen unten, Unterseite und zurück; sonst bleibt Live wie es war
+  5. Live: keine Zeilen mehr (30.11.2026); «Gehtest» als Zeile unter Einstellungen → Erkennung, Unterseite und zurück
   6. Pi-Fenster (Ersatz-tkinter): Gruppen-Titel ohne Zustand, Zeilen mit Zustand, Klick = ein Thema mit «‹ Zurück»
   7. keine JavaScript-Fehler
 
@@ -151,22 +151,20 @@ def teil_web(pg, base, a):
     pruef(s["btns"] == 3 and bool(s["status"]) and s["order"] and s["tiles"] >= 6 and not s["old"],
           "Schutz: oben Aus / Wachsam / Voll mit Statuszeile, dann Modus, dann die Zeilen (%s)" % s)
     pruef(s["glut"], "Schutz: der Glut-Wächter liegt in der Modus-Karte (sichtbar bei Camping / Lagerfeuer)")
-    # 5. Live: two rows at the bottom
-    laden(pg, base + "/", "#ms-list .mi")
-    s = pg.evaluate("""() => { const L = document.getElementById('ms-list'), sec = document.querySelector('main>section');
-        const sib = L ? [...L.parentNode.children].filter(c => c.getClientRects().length && c.id !== 'ms-page' && c.id !== 'ms-hide') : [];
-        return {last: !!(L && sec && sec.contains(L) && sib[sib.length - 1] === L), rows: [...L.querySelectorAll('.mi')].filter(m => !m.hidden).map(m => m.querySelector('b').textContent),
-                video: !!document.getElementById('video') && !!document.getElementById('video').getClientRects().length,
-                wt: !!document.querySelector('#ms-hide #wt-card'), tt: !!document.querySelector('#ms-hide #g2-tt')}; }""")
-    pruef(s["last"] and any("Gehtest" in x for x in s["rows"]) and any("Tipps" in x for x in s["rows"]) and len(s["rows"]) == 2 and s["video"] and s["wt"] and s["tt"],
-          "Live: nur «Gehtest» und «Tipps & Tricks» als Zeilen unten, das Live-Bild bleibt (%s)" % s)
+    # 5. Live (30.11.2026): no rows any more; the walk test is a row of Einstellungen › Erkennung (details: live_tipps_test.py)
+    pg.goto(base + "/", wait_until="domcontentloaded"); warte(pg, "#video"); pg.wait_for_timeout(1800)
+    s = pg.evaluate("""() => ({list: !!document.getElementById('ms-list'), video: !!document.getElementById('video').getClientRects().length,
+        wt: !!document.querySelector('#wt-card') && !document.querySelector('#wt-card').getClientRects().length, tt: !document.getElementById('g2-tt')})""")
+    pruef(not s["list"] and s["video"] and s["wt"] and s["tt"], "Live: keine Zeilen «Gehtest» / «Tipps & Tricks» mehr, das Live-Bild bleibt (%s)" % s)
     if a.bilder:
         pg.screenshot(path=os.path.join(a.bilder, "mehrstil_live.png"), full_page=True)
-    pg.locator('#ms-list .mi[data-ms="#wt-card"]').click(); pg.wait_for_timeout(600)
-    s = pg.evaluate("() => [document.body.classList.contains('ms-sub'), !!document.querySelector('#ms-page #wt-card')]")
-    pruef(s[0] and s[1], "Live: «Gehtest» öffnet seine Unterseite")
+    laden(pg, base + "/settings", '#ms-list .mi[data-ms="#wt-card"]:not([hidden])')
+    g = pg.evaluate("() => { const r = document.querySelector('#ms-list .mi[data-ms=\"#wt-card\"]'); return r ? [r.closest('.mg').querySelector('.mgh').textContent, r.querySelector('b').textContent] : null; }")
+    pruef(g == ["Erkennung", "Gehtest"], "Einstellungen: «Gehtest» als Zeile unter «Erkennung» (%s)" % g)
+    pg.locator('#ms-list .mi[data-ms="#wt-card"]').click(); pg.wait_for_timeout(800)
+    s = pg.evaluate("() => [document.body.classList.contains('ms-sub'), !!document.querySelector('#ms-page #wt-card'), !!document.querySelector('#ms-page #wt-body button')]")
+    pruef(all(s), "Einstellungen: «Gehtest» öffnet seine Unterseite mit dem Start-Knopf (%s)" % s)
     pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
-    pruef(pg.evaluate("() => !document.body.classList.contains('ms-sub') && !!document.getElementById('video').getClientRects().length"), "Live: Zurück = das Live-Bild wieder da")
 
 
 def teil_zustand(pg, base, req):
