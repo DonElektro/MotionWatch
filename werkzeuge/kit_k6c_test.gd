@@ -1,9 +1,9 @@
 extends "kit_k6_test.gd"
-## Kapitel 6 «Das versteckte Tal», Abschnitte 5 und 6 (eigener CI-Job: das ganze Kapitel dauert länger als ein Job darf).
+## Kapitel 6 «Das versteckte Tal», Abschnitt 4 (eigener CI-Job: das ganze Kapitel dauert länger als ein Job darf).
 ## Ablauf, Prüfungen und Aufruf wie werkzeuge/kit_k6_test.gd (dort auch der ganze Lauf: TEST_K6_GANZ=1).
 
 
 func _init() -> void:
 	super()
-	von = 5
-	bis = 6
+	von = 4
+	bis = 4

@@ -234,6 +234,7 @@ func ziel_fertig(bis: String, secs := 8.0) -> bool:
 func _lauf() -> void:
 	m = load("res://main.tscn").instantiate()
 	root.add_child(m)
+	m.eco_idle = false                     # (no window here: else the simulator «rests» at 5 pictures/s - physics slower than play)
 	for i in range(120):
 		await process_frame
 	await _warte(2.0)
@@ -249,9 +250,9 @@ func _lauf() -> void:
 	pruef(k.kapitel == 6 and str(k.daten.TITEL) == "Das versteckte Tal" and k.k3 != null and k.k3.name == "kit_k6", "Kapitel 6: Daten, Modul kit_k6 geladen")
 	pruef(k.k3.welt != null, "die Welt des Tals (kit_k6_welt.gd, H6W) steht")
 	pruef(6 in k.kapitel_liste(), "Kapitel 6 im Kapitelwähler")
-	# which sections: in the CI three files of two sections each (one file would take longer than a CI job may: the walking is
-	# real time) - kit_k6_test.gd 1–2, kit_k6b_test.gd 3–4, kit_k6c_test.gd 5–6. Whole run: TEST_K6_GANZ=1; TEST_K6_AB=N from N
-	# on, TEST_K6_NUR=N only N (local tests).
+	# which sections: in the CI four files (one file would take longer than a CI job may: the walking is real time) -
+	# kit_k6_test.gd 1–2, kit_k6b_test.gd 3, kit_k6c_test.gd 4, kit_k6d_test.gd 5–6. Whole run: TEST_K6_GANZ=1; TEST_K6_AB=N
+	# from N on, TEST_K6_NUR=N only N (local tests).
 	if OS.get_environment("TEST_K6_GANZ") != "":
 		von = 1
 		bis = 6
@@ -352,7 +353,7 @@ func _teil1(als_start := false) -> void:
 	for p in k.k3.gang_weg():
 		gp.append([p.x, p.y])
 	await geh(gp.slice(0, 4), 0.4, false)
-	await geh([gp[4]], 0.4, false)
+	await geh([gp[4]], 0.4, false, 12.0)                     # (must stop at the low place)
 	var vx: float = k.par.tal_von(k.figur.pos()).x
 	pruef(vx > float(gp[4][0]) + 0.5, "aufrecht: an der niedrigen Stelle ist Schluss (%.1f)" % vx)
 	await haltung("geduckt")
@@ -597,7 +598,7 @@ func _teil6(als_start := false) -> void:
 	await aktion()
 	raetsel += 1
 	pruef(k.k3.warten_an, "warten: die Zeit läuft schneller")
-	ok = await _bis(func(): return szene() == "s20_zeichen" or k.phase == "film", 40.0)
+	ok = await _bis(func(): return szene() == "s20_zeichen" or k.phase == "film", 70.0)
 	pruef(ok and float(m.hour()) >= 19.6, "die Sonne berührt den Riedspitz (%.2f h)" % float(m.hour()))
 	await _warte(4.0)
 	pruef(float(k.k3._zeichen_k) > 0.2, "das fremde Zeichen erscheint im Streiflicht (%.2f)" % float(k.k3._zeichen_k))

@@ -674,6 +674,9 @@ func _process(dt: float) -> void:
 		_zeichen_mat.emission_energy_multiplier = _zeichen_k * 0.6
 
 
+var _zeit_szene := ""
+
+
 func _zeit_tick(dt: float) -> void:
 	"""a whole day: the hour runs on towards the hour of the scene (a minute of the game a few minutes of the day); waiting at
 	the last cairn: fast - until the sun touches the Riedspitz"""
@@ -686,6 +689,15 @@ func _zeit_tick(dt: float) -> void:
 			warten_an = false
 		return
 	var z := float(daten.ZEITEN.get(_szene(), -1.0))
+	if _szene() != _zeit_szene:                              # a new scene: after a jump (checkpoint, «next section», tests)
+		_zeit_szene = _szene()                               # the hour would lag far behind - at least halfway from the
+		var ids: Array = daten.ZEITEN.keys()                  # scene before (as in play, where it runs on slowly)
+		var i := ids.find(_zeit_szene)
+		if i > 0 and z >= 0.0:
+			var z0 := float(daten.ZEITEN[ids[i - 1]])
+			if h < z0:
+				h = lerpf(z0, z, 0.5)
+				main.set_hour(h)
 	if z < 0.0 or h >= z:
 		return
 	main.set_hour(minf(z, h + dt * 0.004))
