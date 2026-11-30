@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-11-30 18:07",
+ "generated": "2026-11-30 18:15",
  "versions": [
+  {
+   "version": "4.31.0",
+   "file": "webcam_bewegung_4_31_0.py",
+   "url": "",
+   "sha256": "824bff0f67cf4b17c4484dc9a1eac49c394c0dc4796567328cde90812ac94c19",
+   "date": "2026-11-30 18:15",
+   "notes": "Homepage: «Die Karte des Grossvaters» hat den Knopf «Kapitel 6» («Das versteckte Tal»), sobald der veröffentlichte Simulator Kapitel 6 kennt (Sim 3.87.0).",
+   "size": 3707941,
+   "sig": "01a95655cbf40bbf92e5b3618ed8cd7a28519fa5992fd23bcb0eff5117eba5ba195dd614a5b000b901c4cf35fa944ab7a9f8ca78f4a4705586c13b1001d20e0b",
+   "data": {
+    "file": "moveeye_daten_4_31_0.zip",
+    "url": "",
+    "sha256": "e520466b6b143c223364a15dddb4ff6327dbe7eaad5227c0fb814ee6b1704597",
+    "size": 19056288,
+    "sig": "9406506413ef981056ac38f72bb80cf7da96f875a72cfaf3818dc93195b9f4a17abde511e4ffe8213b033b5c7682796a87905358259a56017a1943195b9b700f"
+   }
+  },
   {
    "version": "4.30.0",
    "file": "webcam_bewegung_4_30_0.py",
@@ -136,23 +153,6 @@
     "sha256": "ad4202776906736dfdf62da53d03d9d5ff9720414b7f116b4486ee78d5b87383",
     "size": 18284276,
     "sig": "15276eca8c9431fdd77cb8a7bc685b9a9051ae814a665c946edca16aea22cbf302ea352f4c1ae4fa6423d09565e341402dd4f7eec1b1399fa8e17d25e5d13103"
-   }
-  },
-  {
-   "version": "4.22.0",
-   "file": "webcam_bewegung_4_22_0.py",
-   "url": "",
-   "sha256": "f71a3a930b213ae970c1731ffc0d51e0bf8d3f836479a87673d11f8e6f442c98",
-   "date": "2026-11-28 00:41",
-   "notes": "Besucherseite /info/ neu gestaltet – feine Radar-Ringe mit langsamem Strahl im Hintergrund, Erkennungs-Ecken, Abschnittsleiste am PC, hell oder dunkel wie das Gerät. «Alle Funktionen» mit Suchfeld (Name und Satz, mit Anzahl) und einer Kachel mit der Anzahl Funktionen. Schwenkbereich ±135°. «Eine Nacht» spielt jeden Zeitpunkt ganz ab. Akku: Geekworm X1206 V2.0 als Standard, Waveshare UPS HAT (E) auch möglich. Die Fussnote nennt die Nummer dieser MoveEye.",
-   "size": 3622208,
-   "sig": "eb7dcd66de0644637a6e07c73ee921b680c1d1ec2085eb0f7c9ceb3d314b581f55d1163eb628197b940119deb10727263075eb69d5f584d01249371de10bbb0f",
-   "data": {
-    "file": "moveeye_daten_4_22_0.zip",
-    "url": "",
-    "sha256": "07e03e8956bb1cb2ed9a13267fb153620569e3f8973b8b97419bae901ec56496",
-    "size": 18208098,
-    "sig": "d7d896ec471a5cdf98945e1e41fd4bf63b9c17a7b0941c196cff9ecc5349bc27983c8f1dc78c58723411e27ce5862add50c0a5d6fc4dc6842ca1c71b9e3bbc0b"
    }
   },
   {
