@@ -1,6 +1,6 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 30.11.2026 · Version **3.87.0** · MoveEye **4.30.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 30.11.2026 · Version **3.87.1** · MoveEye **4.31.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
@@ -31,6 +31,12 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   (Ziegelreihen / Kies). Wärmezwillinge und Hindernisse unverändert. Luftbild wird jetzt vor den 3D-Gebäuden gesetzt.
 - Seon ohne OSM (Overpass war aus): 117 Häuser, 44 Wohnblöcke, 24 Bauernhäuser, 3 Scheunen, 2 Chalets, 2 Garagen;
   Dachfarbe aus dem Luftbild 130, Palette 62 (Häuser ausserhalb des nahen Luftbilds).
+
+## NEU in 3.87.1 (MoveEye 4.31.0): Grünstich IR / Wärmebild nach den Rissen (K6) behoben, «Normale Sicht», Sprung ins Tal
+
+- sim-k6-gruen @ 5114b5e0 (CI 46517686651 grün): kit_abenteuer sicht_normal() bei Szenenstart (ausser «sicht_bleibt»),
+  Szenen-Sprung und Checkpoint, Taste N; kit_hud Knopf «Normale Sicht»; kit_k6 Zeile unter «Wechseln»;
+  devtool_kapitel «Zum versteckten Tal» (/control dev k6_tal); Test werkzeuge/kit_sicht_test.gd.
 
 ## NEU in 3.87.0 (MoveEye 4.30.0): Grossvater Kapitel 6 «Das versteckte Tal», Story-Figuren wieder richtig
 
