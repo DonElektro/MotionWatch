@@ -230,7 +230,7 @@ def lauf(datei):
     for v_ in ("A", "B"):
         for rob, n in ((False, 5), (True, 6)):
             hk = ns["sb_page_html"](v_, lambda s_, k_: "x.webp", m_, [1, 2, 3, 4], rob)
-            ok(hk.count('class="tile t-') == n and ('href="Sim/?roboter=1"' in hk) == rob and 'class="tiles n%d"' % n in hk,
+            ok(hk.count('class="tile t-') == n and ('href="Sim/?roboter=1"' in hk) == rob and 'class="tiles n%d v-t"' % n in hk,
                "%s %s Kachel «🤖 Roboter-Labor»: %d Kacheln" % (v_, "mit" if rob else "ohne", n))
     sv = dict(ns["SIM3D_WEB"])
     ns["SIM3D_WEB"].update(version="3.78.0", size=1, sha256="0" * 64)
@@ -470,6 +470,7 @@ def browser(datei, bilder, fotos):
                 cf.close()
             # 28.11.2026 (Fragebogen des Besitzers): jede Kachel hat ein Symbol (Bewegungs-Skizze), Schalter «Text / Symbol + Text /
             # Nur Symbol» wirkt, bleibt nach dem Neuladen (localStorage), ohne Speicher (set_content) ab Werk «Symbol + Text», keine JS-Fehler
+            # 30.11.2026 (Besitzer): ab Werk «Text», der Schalter nur in der Vorschau des Admins sichtbar (schlichte Seite: ausgeblendet)
             sym_js = ("() => { const M = document.querySelector('main.tiles'), T = [...M.querySelectorAll('.tile')], vis = e => { const r = e.getBoundingClientRect(); "
                       "return r.width > 4 && r.height > 4 && getComputedStyle(e).display !== 'none'; }; return {cls: M.className, n: T.length, "
                       "sym: T.map(t => !!t.querySelector('svg.sym') && vis(t.querySelector('svg.sym'))), tt: T.map(t => t.querySelector('.tt').textContent), "
@@ -488,8 +489,9 @@ def browser(datei, bilder, fotos):
                 VOLL["jetzt"] = "main"
                 ps.goto(base + "/startbilder/vorschau?v=A", wait_until="load"); ps.wait_for_timeout(500)
                 s0 = ps.evaluate(sym_js)
-                ok(s0["n"] == 6 and all(s0["sym"]) and "v-st" in s0["cls"] and s0["pressed"] == ["st"] and not any("🤖" in x or "📡" in x for x in s0["tt"]),
-                   "Symbole %d × %d: ab Werk «Symbol + Text», jede der 6 Kacheln mit Symbol, Emoji weg %s" % (w, h, s0["tt"]))
+                ok(s0["n"] == 6 and not any(s0["sym"]) and "v-t" in s0["cls"].split() and s0["pressed"] == ["t"] and s0["tt"][0] == "📷 MoveEye"
+                   and ps.locator(".vsw").is_visible(),
+                   "Symbole %d × %d: ab Werk «Text» (keine Symbole, Emoji da), Schalter in der Vorschau sichtbar %s" % (w, h, s0["tt"]))
                 for v_ in ("s", "t", "st"):
                     ps.evaluate("() => [...document.body.querySelectorAll('*')].filter(e => !e.closest('main') && getComputedStyle(e).position === 'fixed').forEach(e => e.remove())")   # the «✕ Zurück» of the preview (fixed) lies over the row
                     ps.locator('.vsw button[data-v="%s"]' % v_).click(timeout=10000); ps.wait_for_timeout(150)
@@ -509,8 +511,9 @@ def browser(datei, bilder, fotos):
                 ps.unroute("**/startbilder/vorschau*")
                 ps.set_content(VOLL["plain6"]); ps.wait_for_timeout(300)  # about:blank: localStorage throws -> default, no error
                 s_ = ps.evaluate(sym_js)
-                ok("v-st" in s_["cls"] and all(s_["sym"]) and s_["n"] == 6, "Symbole schlichte Seite ohne Speicher: «Symbol + Text» %s" % s_["cls"])
-                ps.click('.vsw button[data-v="s"]'); ps.wait_for_timeout(150)
+                ok("v-t" in s_["cls"].split() and not any(s_["sym"]) and s_["n"] == 6 and not ps.locator(".vsw").is_visible(),
+                   "Symbole schlichte Seite ohne Speicher: «Text», Schalter ausgeblendet %s" % s_["cls"])
+                ps.evaluate("() => document.querySelector('.vsw button[data-v=\"s\"]').click()"); ps.wait_for_timeout(150)
                 ok("v-s" in ps.evaluate("() => document.querySelector('main').className.split(' ')"), "ohne Speicher: Schalter wirkt trotzdem")
                 ok(not es, "Symbole %d × %d: keine JS-Fehler %s" % (w, h, es[:2]))
                 cs.close()
