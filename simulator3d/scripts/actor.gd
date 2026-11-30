@@ -125,6 +125,10 @@ const Figur = preload("res://scripts/figur.gd")
 const FigurPaket = preload("res://scripts/figur_paket.gd")
 const Kontakt = preload("res://scripts/kontaktschatten.gd")   # «Figuren matt»: weicher Schatten unter den Füssen (Menschen)
 const FigurMensch = preload("res://scripts/figur_mensch.gd")   # «Figuren menschlicher»: MakeHuman-Körper (Menschen-Paket)
+const FigurPflicht = preload("res://scripts/figur_pflicht.gd")  # «Spielfigur immer schön» (29.11.2026)
+var schoen := false           # figur_pflicht.gd: immer die MakeHuman-Figur (Spieler: controlled; Story-Figur: npc_look «schoen»)
+var schoen_neu := Callable()  # ... das Spiel baut die Figur damit neu, sobald das nachgeladene Menschen-Paket da ist
+var _schoen_ok := false       # ... diese Figur ist die MakeHuman-Figur, weil sie es sein muss
 const MenschStil = preload("res://scripts/menschen_stil.gd")   # «Figuren menschlicher»: Vielfalt pro Szene
 const Kleidung = preload("res://scripts/kleidung.gd")   # «Kleidung nach Jahreszeit» (31.10.2026)
 const Quality = preload("res://scripts/quality.gd")
@@ -396,7 +400,10 @@ func _build_person() -> void:
 	var hand_c: Color = Color(0.15, 0.15, 0.16) if cold else skin             # gloves in the cold
 	_jacket_c = jacket
 	_cloth_t = cloth_t
-	if Figur.wanted(main):
+	if bool(nl.get("schoen", false)):
+		schoen = true
+	_schoen_ok = FigurPflicht.pflicht(self) and FigurPflicht.bereit(main, self)   # Spielfigur: immer MakeHuman (auch Lite)
+	if _schoen_ok or Figur.wanted(main):
 		_figure_body(jacket, shirt, trousers, skin, hair, shoe, hand_c, cloth_t, shorts, open_jacket, cold, jog, kid, old_, wide)
 	else:
 		_shape_body(jacket, shirt, trousers, skin, hair, shoe, hand_c, cloth_t, shorts, open_jacket, cold, jog, kid, old_)
@@ -717,8 +724,10 @@ func _figure_body(jacket: Color, shirt: Color, trousers: Color, skin: Color, hai
 		p["hp"] = 1.0
 	p["alter"] = "kind" if kid else ("alt" if old_ else "erw")
 	p["stil"] = str(stil.get("stil", ""))
-	if FigurMensch.wanted(main):                                          # «Figuren menschlicher»: MakeHuman (figur_mensch.gd)
+	if _schoen_ok or FigurMensch.wanted(main):                            # «Figuren menschlicher»: MakeHuman (figur_mensch.gd)
 		fig = FigurMensch.new()
+		if _schoen_ok:
+			add_to_group("figur_schoen")
 	else:
 		fig = FigurPaket.new() if FigurPaket.wanted(main) else Figur.new()   # F5: figure from the pack (Quaternius, figur_paket.gd)
 	body_root.add_child(fig)
@@ -734,7 +743,7 @@ func add_backpack(col: Color) -> void:
 	- the same place and size as the box before (training pictures, thermal picture)"""
 	var bp: Color = col.darkened(0.5).lerp(Color(0.2, 0.3, 0.2), 0.5)
 	var t: float = main.ambient + 3.0
-	if Quality.lite():
+	if Quality.lite() and not _schoen_ok:                                   # figur_pflicht.gd: die Spielfigur mit dem runden Rucksack
 		_part(torso, _box(0.3, 0.4, 0.15), Vector3(0, 0.3, 0.19), bp, t)
 		_part(torso, _box(0.26, 0.12, 0.05), Vector3(0, 0.18, 0.28), bp.darkened(0.2), t)
 		return

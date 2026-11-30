@@ -1106,7 +1106,7 @@ static func add_controls(main) -> void:
 	load_setting()
 	var G := {"sub": "Grafik", "options": [["auto", "echte Menschen (Menschen-Paket, MakeHuman) – sonst Quaternius, sonst eigene"],
 			["quaternius", "aus dem Figuren-Paket (Quaternius, echte Bewegungen) – sonst eigene"], ["eigen", "eigene (aus Ringen, ohne Paket)"]]}
-	main.add_control("select", "fig_pack", "Figuren der Menschen (gilt für neue Besucher; Lite und «einfach»: immer einfache Figuren)",
+	main.add_control("select", "fig_pack", "Figuren der Menschen (gilt für neue Besucher; Lite und «einfach»: einfache Figuren – die Spielfigur ist immer die schöne)",
 			func(): return setting, func(v): set_setting(str(v)); main.start_info = status_text(), "System", G)
 	var FM = load("res://scripts/figur_mensch.gd")
 	main.add_control("button", "fig_mensch_load", "Menschen-Paket laden (%.1f MB, einmalig)" % (FM.MPACK_SIZE / 1048576.0), null,
@@ -1119,8 +1119,9 @@ static func download(main) -> void:
 	fetch(main, PACK, PACK_URL, PACK_SIZE, PACK_SHA, "Figuren-Paket", func(): reset())
 
 
-static func fetch(main, file: String, url: String, size: int, sha: String, what: String, done: Callable) -> void:
-	"""a pack from GitHub into user:// (curl.exe on Windows like update.gd, else HTTPRequest), checked with SHA-256"""
+static func fetch(main, file: String, url: String, size: int, sha: String, what: String, done: Callable, prog := Callable()) -> void:
+	"""a pack from GitHub into user:// (curl.exe on Windows like update.gd, else HTTPRequest), checked with SHA-256;
+	prog(percent) while it loads (figur_pflicht.gd «Schöne Figur wird geladen … 42 %»)"""
 	if _busy:
 		return
 	var have := ProjectSettings.globalize_path("user://" + file)
@@ -1136,6 +1137,7 @@ static func fetch(main, file: String, url: String, size: int, sha: String, what:
 		th.start(func(): return OS.execute("curl.exe", ["-L", "--fail", "-s", "-S", "--retry", "2", "-o", to, url], [], true, false))
 		while th.is_alive():
 			await main.get_tree().create_timer(0.3).timeout
+			_prog(prog, to, -1, size)
 		ok = int(th.wait_to_finish()) == 0
 	if not ok:
 		var http := HTTPRequest.new()
@@ -1143,7 +1145,11 @@ static func fetch(main, file: String, url: String, size: int, sha: String, what:
 		http.download_file = to
 		http.body_size_limit = size + 4096
 		if http.request(url) == OK:
-			var r: Array = await http.request_completed
+			var r: Array = []
+			http.request_completed.connect(func(a0, a1, _a2, _a3): r.append_array([a0, a1]), CONNECT_ONE_SHOT)
+			while r.is_empty():
+				await main.get_tree().create_timer(0.3).timeout
+				_prog(prog, "", http.get_downloaded_bytes(), size)
 			ok = r[0] == HTTPRequest.RESULT_SUCCESS and r[1] == 200
 		http.queue_free()
 	_busy = false
@@ -1156,6 +1162,17 @@ static func fetch(main, file: String, url: String, size: int, sha: String, what:
 	DirAccess.rename_absolute(to, dst)
 	done.call()
 	main.start_info = T.t("%s geladen – neue Besucher kommen mit den neuen Figuren.", [T.t(what)])
+
+
+static func _prog(prog: Callable, part: String, got: int, size: int) -> void:
+	"""the percent so far: the bytes of HTTPRequest, or the size of the .part file (curl.exe)"""
+	if not prog.is_valid():
+		return
+	if got < 0 and part != "" and FileAccess.file_exists(part):
+		var f := FileAccess.open(part, FileAccess.READ)
+		got = f.get_length() if f != null else 0
+	if got >= 0:
+		prog.call(clampi(int(100.0 * got / maxf(1.0, size)), 0, 99))
 
 
 static func _sha_ok(p: String, size := PACK_SIZE, sha := PACK_SHA) -> bool:

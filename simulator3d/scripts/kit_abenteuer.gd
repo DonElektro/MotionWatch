@@ -1598,6 +1598,7 @@ func _person(id: String, e: Dictionary) -> void:
 	if lk.has("hose"):
 		lk["trousers"] = Color(float(lk["hose"][0]), float(lk["hose"][1]), float(lk["hose"][2]))
 		lk.erase("hose")
+	lk["schoen"] = true                                    # figur_pflicht.gd: Story-Figuren (Lia, Grossvater …) immer MakeHuman
 	Act.npc_look = lk
 	var g0: Vector3 = par.G(p.x, p.y)
 	if e.has("y_see"):                                     # Kapitel 3: on the Seeblock (its top over the lake)

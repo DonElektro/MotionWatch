@@ -19107,6 +19107,12 @@
   "it": "Crea il personaggio",
   "rm": "Crear la figura"
  },
+ "Figuren der Menschen (gilt für neue Besucher; Lite und «einfach»: einfache Figuren – die Spielfigur ist immer die schöne)": {
+  "en": "Figures of the people (for new visitors; Lite and «simple»: simple figures – the player figure is always the nice one)",
+  "fr": "Silhouettes des personnes (pour les nouveaux visiteurs ; Lite et «simple» : silhouettes simples – le personnage du joueur est toujours le beau)",
+  "it": "Figure delle persone (per i nuovi visitatori; Lite e «semplice»: figure semplici – il personaggio del giocatore è sempre quello bello)",
+  "rm": "Figuras da las persunas (per novs visitaders; Lite e «simpel»: figuras simplas – la figura dal giugader è adina la bella)"
+ },
  "Figuren der Menschen (gilt für neue Besucher; Lite und «einfach»: immer einfache Figuren)": {
   "en": "Figures of the people (for new visitors; Lite and «simple»: always simple figures)",
   "fr": "Silhouettes des personnes (pour les nouveaux visiteurs ; Lite et «simple» : toujours simples)",
@@ -42602,6 +42608,24 @@
   "it": "Bella vista",
   "rm": "Bella vista"
  },
+ "Schöne Figur geladen.": {
+  "en": "Nice figure loaded.",
+  "fr": "Beau personnage chargé.",
+  "it": "Personaggio bello caricato.",
+  "rm": "Bella figura chargiada."
+ },
+ "Schöne Figur konnte nicht geladen werden – die einfache Figur bleibt. «Menschen-Paket laden» unter System → Grafik versucht es nochmals.": {
+  "en": "The nice figure could not be loaded – the simple figure stays. «Load people pack» under System → Graphics tries again.",
+  "fr": "Impossible de charger le beau personnage – le personnage simple reste. «Charger le paquet de personnes» sous Système → Graphisme réessaie.",
+  "it": "Impossibile caricare il personaggio bello – resta quello semplice. «Carica pacchetto persone» in Sistema → Grafica riprova.",
+  "rm": "La bella figura n’ha betg pudì vegnir chargiada – la figura simpla resta. «Chargiar il pachet da persunas» sut Sistem → Grafica emprova anc ina giada."
+ },
+ "Schöne Figur wird geladen …": {
+  "en": "Loading the nice figure …",
+  "fr": "Chargement du beau personnage …",
+  "it": "Caricamento del personaggio bello …",
+  "rm": "La bella figura vegn chargiada …"
+ },
  "Schöner Platz hier, nicht?": {
   "en": "Nice place here, isn’t it?",
   "fr": "Bel endroit, non ?",
@@ -51342,6 +51366,12 @@
   "fr": "Peu de mauvais temps, des bancs avec vue, du fromage chez le berger, du temps pour regarder.",
   "it": "Poco maltempo, panchine con vista, formaggio dal casaro, tempo per guardare.",
   "rm": "Pauca aura nauscha, bancs cun vista, chaschiel tar il signun, temp per guardar."
+ },
+ "Wenige Bilder pro Sekunde (%d) mit der schönen Spielfigur. Sie bleibt – schneller wird es mit kleinerer «Schärfe der Ansicht» (Grafik).": {
+  "en": "Few frames per second (%d) with the nice player figure. It stays – lower «Sharpness of the view» (Graphics) makes it faster.",
+  "fr": "Peu d’images par seconde (%d) avec le beau personnage. Il reste – une «Netteté de la vue» plus faible (Graphisme) accélère.",
+  "it": "Pochi fotogrammi al secondo (%d) con il personaggio bello. Resta – una «Nitidezza della vista» più bassa (Grafica) accelera.",
+  "rm": "Paucs maletgs per secunda (%d) cun la bella figura dal giugader. Ella resta – ina «Sclerezza da la vista» pli bassa (Grafica) fa pli svelt."
  },
  "Weniger Kraft, mehr Wetter und Tiere, nur Wegweiser und die Sonne.": {
   "en": "Less strength, more weather and animals, only signposts and the sun.",
