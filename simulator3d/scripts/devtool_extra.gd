@@ -133,7 +133,7 @@ func _process(dt: float) -> void:
 # =============================================================================================================================
 const MINE := ["notes", "note_add", "note_done", "note_delete", "note_goto", "notes_export",
 		"contact", "contact_state", "contact_stop", "contact_list",
-		"chapters", "chapter", "test_end", "tab", "spieltest"]
+		"chapters", "chapter", "k6_tal", "test_end", "tab", "spieltest"]
 
 
 func control(d: Dictionary):

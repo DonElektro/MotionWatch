@@ -636,6 +636,8 @@ func szene_starten(n: int) -> void:
 	if karte_an:
 		karte_ende(false)
 	szene_i = clampi(n, 0, daten.SZENEN.size() - 1)
+	if not bool((daten.SZENEN[szene_i] as Dictionary).get("sicht_bleibt", false)):
+		sicht_normal(true)                                 # 30.11.: IR / thermal picture never stay into the next scene
 	if hud != null:
 		hud.karte_bild("")                                 # (a map card of the scene before never stays)
 	var sz: Dictionary = daten.SZENEN[szene_i]
@@ -966,6 +968,7 @@ func zurueck_zum_checkpoint() -> void:
 		film_hang = false
 		figur.setzen(cp, par.yaw_achse())
 		figur.geh_zu("boden")
+		sicht_normal()                                     # (back at the checkpoint: the normal picture)
 		if hund != null and hund.modus in ["folgen", "warten"]:
 			hund.setzen_welt(cp + Vector3(1.0, 0, 1.0))
 		regie.hinter_figur()
@@ -1128,6 +1131,8 @@ func eingabe(dt: float) -> Dictionary:
 			if _neu(str(kw[0]), _taste(int(kw[1]))):
 				_hw[str(kw[2])] = true                          # like «Frei erkunden»: C posture, X sit, Z lie, V view
 		_foto_wunsch = _foto_wunsch or _neu("p", _taste(KEY_P))
+		if _neu("n", _taste(KEY_N)) and sicht_an():
+			sicht_normal(true)                                 # 30.11.: N = normal picture (IR light / thermal picture off), always
 	var k := Vector2(f, r)
 	var pm = main.get("padmap")
 	if pm != null:
@@ -2426,6 +2431,31 @@ func ir_umschalten() -> void:
 		sag(tx("MoveEye: IR-Licht an."), "blinki")
 
 
+func sicht_an() -> bool:
+	"""MoveEye's IR light or thermal picture colours the screen (Kapitel 2, 5, 6: IR; Kapitel 4, 6: thermal picture)"""
+	return ir_an or (k3 != null and is_instance_valid(k3) and k3.get("waerme_an") == true)
+
+
+func sicht_normal(meldung := false) -> void:
+	"""the normal picture again: IR light and thermal picture off (30.11.2026: after the cracks of Kapitel 6 the green IR
+	picture stayed over the whole valley - the IR action is only offered at the cracks). At every scene start (but a scene
+	with «sicht_bleibt»), checkpoint, scene jump; the button «Normale Sicht» / N at any time."""
+	var war := sicht_an()
+	if ir_an:
+		ir_an = false
+		if hud != null:
+			hud.farbe("")
+		if par != null and is_instance_valid(par):
+			par.ir_sichtbar(false)
+		_ir_kegel_setzen(false)
+	if k3 != null and is_instance_valid(k3) and k3.get("waerme_an") == true and k3.has_method("waerme_schalten"):
+		k3.waerme_schalten(false)
+	if war:
+		_log("sicht_normal")
+		if meldung and hud != null:
+			hud.toast(T.t("Normale Sicht"), 1.5)
+
+
 func foto() -> void:
 	"""photo mode: the picture of the view (without the HUD) goes to the backpack (user://grossvater/fotos)"""
 	if hud == null:
@@ -2573,6 +2603,7 @@ static func control(m, d: Dictionary) -> Dictionary:
 						k.regie.film_an = false
 						k.regie.balken_ziel = 0.0
 						k.regie.zeitlupe_aus()
+					k.sicht_normal()                           # (a jump: IR light / thermal picture off, 30.11.)
 					k.hud.farbe("ir" if k.ir_an else "")       # (a jump out of the flashback: the colours back)
 					for pid in k.personen.keys():
 						if is_instance_valid(k.personen[pid]):

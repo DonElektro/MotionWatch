@@ -146,7 +146,7 @@ const SZENEN := [
 		{"checkpoint": "start"},
 		{"ziel": "Schalte das Wärmebild von MoveEye ein (Aktion)", "bis": "aktion:waerme"},
 		{"sag": "Im Wärmebild leuchtet, was warm ist: Menschen, Hunde – nicht der Nebel.", "wer": "blinki"}]},
-	{"id": "s02_waerme", "titel": "Wärmebild", "start": [2.0, 0.0], "schritte": [
+	{"id": "s02_waerme", "titel": "Wärmebild", "start": [2.0, 0.0], "sicht_bleibt": true, "schritte": [
 		{"ziel": "Finde Lia und Maggie im Nebel (Wärmebild)", "bis": "ort:15.0,0.4,2.4",
 			"hinweise": []},                                    # (the staged help in the fog: NEBEL_HILFE, kit_k4.gd)
 		{"film": [

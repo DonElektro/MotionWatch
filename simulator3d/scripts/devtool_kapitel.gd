@@ -12,7 +12,10 @@ extends Node
 ## Der Horror-Modus hat Passwort und Fortschritt in einer Datei: im Test schreibt er Fortschritt und Rätsel unter eigene
 ## Schlüssel («progress_test» / «raetsel_test», bergtal_horror.gd test_mode) - die echten Schlüssel aller Spielstände werden
 ## nie geschrieben; «Test beenden» (und Schliessen) löscht die Test-Schlüssel. Das Passwort wird nie angefasst.
-## /control {"action": "dev", "do": "chapters" | "chapter" (area: abenteuer | spielbereich | horror, n, step) | "test_end"}
+##   * «Zum versteckten Tal» (30.11.2026): das neue Spiel «Die Karte des Grossvaters» (kit_abenteuer.gd) direkt am Anfang von
+##     Kapitel 6 – in der Kammer am Gangende (Szene s01_kluft), die Welt des Tals gebaut, normale Sicht (kein IR / Wärmebild).
+##     Wie die Kachel: der gespeicherte Held, sonst die Startkarte. Kein Test-Spielstand nötig (das Kit merkt erst am Ende).
+## /control {"action": "dev", "do": "chapters" | "chapter" (area: abenteuer | spielbereich | horror, n, step) | "k6_tal" | "test_end"}
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
@@ -187,6 +190,25 @@ func jump(area: String, n: int, s := 0) -> Dictionary:
 	return {"ok": false, "error": "unknown area", "areas": ["abenteuer", "spielbereich", "horror"]}
 
 
+func jump_tal() -> Dictionary:
+	"""Kapitel 6 «Das versteckte Tal» from its start: the chamber at the end of the passage, the valley built, normal picture"""
+	if bool(main.get("kids_on")):
+		return {"ok": false, "error": "kids"}
+	var Kit = load("res://scripts/kit_abenteuer.gd")
+	var k = Kit.ensure(main)
+	if k == null:
+		return {"ok": false, "error": "no kit"}
+	if not 6 in k.KAPITEL_FERTIG:
+		return {"ok": false, "error": "no chapter 6"}
+	if k.running:
+		k.sicht_normal()
+	k.grossvater.call_deferred({"kapitel": 6, "szene": "s01_kluft"})
+	dev._say(T.t("Zum versteckten Tal: Kapitel 6, in der Kammer am Gangende"))
+	if bool(dev.get("shown")):
+		dev.close()                                          # (the game needs the screen)
+	return {"ok": true, "area": "kit", "chapter": 6, "szene": "s01_kluft"}
+
+
 func _jump_ab(n: int, s: int) -> Dictionary:
 	var ab = main.abenteuer
 	if ab == null:
@@ -302,6 +324,18 @@ func build(v: VBoxContainer) -> void:
 	_end.text = T.t("Test beenden (echter Spielstand)")
 	_end.pressed.connect(test_end)
 	r2.add_child(_end)
+	var r3 := HBoxContainer.new()
+	r3.add_theme_constant_override("separation", 6)
+	v.add_child(r3)
+	var tal := Button.new()
+	tal.name = "dev_k6_tal"
+	tal.text = T.t("Zum versteckten Tal")
+	tal.tooltip_text = T.t("Die Karte des Grossvaters: direkt an den Anfang von Kapitel 6 (Kammer am Gangende, normale Sicht)")
+	tal.pressed.connect(func():
+		var r := jump_tal()
+		if not bool(r.get("ok", false)):
+			dev._say(T.t("Ging nicht: %s") % str(r.get("error", "?"))))
+	r3.add_child(tal)
 	_lab = UI.small("", UI.MUT)
 	_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lab.custom_minimum_size = Vector2(598, 0)
@@ -367,4 +401,6 @@ func control(d: Dictionary) -> Dictionary:
 			return jump(str(d.get("area", "abenteuer")), int(d.get("n", d.get("chapter", 1))), int(d.get("step", 0)))
 		"test_end":
 			return test_end()
+		"k6_tal":
+			return jump_tal()
 	return chapters()

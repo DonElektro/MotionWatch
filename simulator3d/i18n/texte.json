@@ -13566,6 +13566,13 @@
   "rm": "La charta dal tat (nov)",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Die Karte des Grossvaters: direkt an den Anfang von Kapitel 6 (Kammer am Gangende, normale Sicht)": {
+  "en": "Grandfather's map: straight to the start of chapter 6 (chamber at the end of the passage, normal view)",
+  "fr": "La carte du grand-père : directement au début du chapitre 6 (salle au bout du passage, vue normale)",
+  "it": "La mappa del nonno: direttamente all'inizio del capitolo 6 (camera in fondo al passaggio, vista normale)",
+  "rm": "La charta dal tat: directamain al cumenzament dal chapitel 6 (chombra a la fin dal passadi, vista normala)",
+  "?": "rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)"
+ },
  "Die Karte des {bezug}s führt in die Bachschlucht unter der Alp.": {
   "en": "The map of {bezug} leads into the gorge below the alp.",
   "fr": "La carte de {bezug} mène dans la gorge sous l’alpage.",
@@ -20049,6 +20056,13 @@
   "fr": "Silhouette",
   "it": "Corporatura",
   "rm": "Statura"
+ },
+ "Figur / Maggie": {
+  "en": "Figure / Maggie",
+  "fr": "Personnage / Maggie",
+  "it": "Personaggio / Maggie",
+  "rm": "Figura / Maggie",
+  "?": "rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)"
  },
  "Figur / Maggie wechseln (H)": {
   "en": "Switch figure / Maggie (H)",
@@ -38882,6 +38896,20 @@
   "it": "Camminare normalmente",
   "rm": "Chaminar normal"
  },
+ "Normale Sicht": {
+  "en": "Normal view",
+  "fr": "Vue normale",
+  "it": "Vista normale",
+  "rm": "Vista normala",
+  "?": "rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)"
+ },
+ "Normale Sicht (N)": {
+  "en": "Normal view (N)",
+  "fr": "Vue normale (N)",
+  "it": "Vista normale (N)",
+  "rm": "Vista normala (N)",
+  "?": "rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)"
+ },
  "Normales Bergwetter, Tiere in der Nacht, nur Kompass.": {
   "en": "Normal mountain weather, animals at night, compass only.",
   "fr": "Météo de montagne normale, animaux la nuit, seulement la boussole.",
@@ -56237,6 +56265,20 @@
   "it": "Salta alla prossima meta",
   "rm": "Siglir a la proxima finamira",
   "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
+ },
+ "Zum versteckten Tal": {
+  "en": "To the hidden valley",
+  "fr": "Vers la vallée cachée",
+  "it": "Alla valle nascosta",
+  "rm": "A la val zuppada",
+  "?": "rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)"
+ },
+ "Zum versteckten Tal: Kapitel 6, in der Kammer am Gangende": {
+  "en": "To the hidden valley: chapter 6, in the chamber at the end of the passage",
+  "fr": "Vers la vallée cachée : chapitre 6, dans la salle au bout du passage",
+  "it": "Alla valle nascosta: capitolo 6, nella camera in fondo al passaggio",
+  "rm": "A la val zuppada: chapitel 6, en la chombra a la fin dal passadi",
+  "?": "rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)"
  },
  "zum Ziel": {
   "en": "to the goal",

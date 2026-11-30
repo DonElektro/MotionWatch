@@ -47,6 +47,7 @@ var _skizze: Control = null
 var skizze_an := false
 var _skizze_gut := 0.0
 var _pfote: Button = null
+var _pfote_lab: Label = null            # the line under «Wechseln»: what it does (and the key)
 var _hund_lab: Label
 
 var hund_an := false                   # the player steers Maggie (the K6 switch; the kit's general one wins when there)
@@ -107,12 +108,18 @@ func bauen() -> void:
 	_pfote = Button.new()
 	_pfote.name = "k6_pfote"
 	_pfote.text = T.t("Wechseln")                          # (30.11.: «🐾» had no glyph in the game font - an empty button)
-	_pfote.tooltip_text = T.t("Figur / Maggie wechseln (H)")
+	# 30.11.: the tooltip «Figur / Maggie wechseln (H)» lay over the button at the right edge (Windows, 1920) - the same text now
+	# stands as a line under the button (_pfote_lab, _ui_tick), no tooltip
 	_pfote.focus_mode = Control.FOCUS_NONE
 	_pfote.custom_minimum_size = Vector2(64, 64)
 	_pfote.add_theme_font_size_override("font_size", 17)
 	_pfote.pressed.connect(func(): hund_schalten(not hund_an))
 	_root.add_child(_pfote)
+	_pfote_lab = _label(14, Color(1.0, 0.95, 0.85))
+	_pfote_lab.name = "k6_pfote_lab"
+	_pfote_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_pfote_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pfote_lab.visible = false
 	par._bedingung = func(a): return _bedingung(a)
 	if ResourceLoader.exists(KAMMER):
 		kammer = load(KAMMER).new()                     # the chamber of Kapitel 5 (H5) - in K6 without the end of the passage,
@@ -718,7 +725,16 @@ func _ui_tick() -> void:
 	_waerme_lab.position = Vector2((vs.x - _waerme_lab.size.x) * 0.5, 64)
 	var touch: bool = kit.hud != null and kit.hud.touch
 	_pfote.visible = kit.phase == "spiel" and not kit.regie.film_an
-	_pfote.position = Vector2(vs.x - _pfote.size.x - 16.0, vs.y * (0.42 if touch else 0.5))
+	var py: float = vs.y * (0.42 if touch else 0.5)
+	if touch and vs.x > vs.y:                              # phone across: above the round touch buttons (30.11.: lay on «Ducken»)
+		py = vs.y * 0.2
+	_pfote.position = Vector2(vs.x - _pfote.size.x - 16.0, py)
+	_pfote_lab.visible = _pfote.visible
+	if _pfote_lab.visible:
+		_pfote_lab.text = T.t("Figur / Maggie") if touch else T.t("Figur / Maggie wechseln (H)")
+		var lw := minf(230.0, vs.x * 0.45)
+		_pfote_lab.size = Vector2(lw, 0.0)
+		_pfote_lab.position = Vector2(_pfote.position.x + _pfote.size.x - lw, _pfote.position.y + _pfote.size.y + 4.0)
 	_hund_lab.visible = hund_an and kit.phase == "spiel"
 	if _hund_lab.visible:
 		if touch:

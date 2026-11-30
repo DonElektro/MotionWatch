@@ -341,7 +341,7 @@ const SZENEN := [
 		{"sag": "Ein eingeritztes Zeichen … nur im Infrarot zu sehen. Wie hat er das gemacht?", "wer": "figur"},
 		{"ziel": "Mach ein Foto mit MoveEye (Foto-Knopf oder P)", "bis": "aktion:foto"},
 		{"musik": "explore"}]},
-	{"id": "s12_cliffhanger", "titel": "Das leere Zelt", "start": [], "schritte": [
+	{"id": "s12_cliffhanger", "titel": "Das leere Zelt", "start": [], "sicht_bleibt": true, "schritte": [
 		{"ziel": "Was ist mit Lias Zelt?", "bis": "ort_tal:-11.0,-15.0,2.6"},
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},

@@ -206,6 +206,12 @@ func _ready() -> void:
 	_foto_btn.pressed.connect(func(): tap_foto = true)
 	_foto_btn.visible = false
 	root.add_child(_foto_btn)
+	_sicht_btn = Button.new()                              # 30.11.: IR light / thermal picture off at any time (the screen
+	_sicht_btn.name = "kit_sicht"                          # stayed green after the cracks of Kapitel 6)
+	_sicht_btn.focus_mode = Control.FOCUS_NONE
+	_sicht_btn.pressed.connect(func(): kit.sicht_normal(true))
+	_sicht_btn.visible = false
+	root.add_child(_sicht_btn)
 	_bau_menu()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -467,6 +473,19 @@ func tick(real_dt: float) -> void:
 	_foto_btn.visible = spiel and (kit.szene_i >= 10 or (kit.k3 != null and kit.k3.has_method("foto")))   # (Kapitel 6: always)
 	_foto_btn.size = Vector2(0, _pause_btn.size.y)
 	_foto_btn.position = _pause_btn.position - Vector2(_foto_btn.get_combined_minimum_size().x + 10.0, 0)
+	_sicht_btn.visible = spiel and kit.sicht_an()
+	if _sicht_btn.visible:
+		_setz("sicht_t", touch, func(v): _sicht_btn.text = T.t("Normale Sicht") if v else T.t("Normale Sicht (N)"))
+		var links: Vector2 = _foto_btn.position if _foto_btn.visible else _pause_btn.position
+		_sicht_btn.size = Vector2(0, _pause_btn.size.y)
+		var sw: float = _sicht_btn.get_combined_minimum_size().x
+		_sicht_btn.position = links - Vector2(sw + 10.0, 0)
+		if _sicht_btn.position.x < _kompass.position.x + _kompass.size.x + 8.0 and _kompass.visible:   # no room beside the compass:
+			var rx: float = _pause_btn.position.x + _pause_btn.size.x - sw                           # at the right edge -
+			if _vs().y > _vs().x:                              # phone upright: the goal line and the label of the thermal picture
+				_sicht_btn.position = Vector2(rx, _vs().y * 0.33)   # are up there - a third down, above «Wechseln» (Kapitel 6)
+			else:
+				_sicht_btn.position = Vector2(rx, _pause_btn.position.y + _pause_btn.size.y + 8.0)   # under Pause
 	_skip_btn.visible = film
 	var pr: String = kit.figur.prompt() if spiel else ""
 	var ist_qte: bool = not kit.qte.is_empty()
@@ -583,6 +602,7 @@ var _karte: Control
 var _karte_diff := 0.0
 var _ende: PanelContainer
 var _foto_btn: Button
+var _sicht_btn: Button
 var tap_foto := false
 
 
