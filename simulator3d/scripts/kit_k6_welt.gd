@@ -843,6 +843,41 @@ func _im_tal_oder_nah() -> bool:
 	return p.x < -870.0 and p.z > G.Z0 and p.z < G.Z1
 
 
+var _nebel_kuppel: MeshInstance3D = null
+
+
+func _kuppel(k: float) -> void:
+	"""the morning fog «nur Weiss»: the fog of the environment does not cover the sky (it stays blue behind grey ridges) -
+	a white dome round the view (radius 220 m, Lite 160 m) hides what is farther; nearer things stay in the normal fog.
+	Only in the picture (layer 1), not in the thermal picture."""
+	if k <= 0.02:
+		if _nebel_kuppel != null:
+			_nebel_kuppel.visible = false
+		return
+	if _nebel_kuppel == null:
+		var sp := SphereMesh.new()
+		sp.radius = 160.0 if lite else 220.0
+		sp.height = sp.radius * 2.0
+		sp.radial_segments = 24
+		sp.rings = 12
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mt.cull_mode = BaseMaterial3D.CULL_FRONT
+		mt.disable_receive_shadows = true
+		_nebel_kuppel = MeshInstance3D.new()
+		_nebel_kuppel.name = "k6_nebel"
+		_nebel_kuppel.mesh = sp
+		_nebel_kuppel.material_override = mt
+		_nebel_kuppel.layers = 1
+		_nebel_kuppel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(_nebel_kuppel)
+	_nebel_kuppel.visible = true
+	(_nebel_kuppel.material_override as StandardMaterial3D).albedo_color = Color(0.86, 0.87, 0.88, clampf(k * 1.1, 0.0, 0.97))
+	if m.view_cam != null:
+		_nebel_kuppel.global_position = m.view_cam.global_position
+
+
 func _licht(dt: float) -> void:
 	var std: float = m.hour()
 	if nebel_auto:
@@ -852,7 +887,10 @@ func _licht(dt: float) -> void:
 		_nebel_tempo = 0.5
 	nebel = move_toward(nebel, _nebel_ziel, _nebel_tempo * dt)
 	if not _im_tal_oder_nah() or m.env == null:
+		if _nebel_kuppel != null:
+			_nebel_kuppel.visible = false
 		return
+	_kuppel(nebel)
 	m.env.fog_enabled = true                                 # the valley is wide: less haze than in the sets of the kit
 	m.env.fog_density = lerpf(0.0011, 0.06 if not lite else 0.05, nebel)
 	if nebel > 0.01:
