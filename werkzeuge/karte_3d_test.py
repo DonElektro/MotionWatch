@@ -282,7 +282,7 @@ def teil_b(datei, web, bilder):
                 pg.on("response", lambda r: dem.append(r.status) if "/karte/dem/" in r.url else None)
                 konsole = []
                 pg.on("console", lambda m: konsole.append(m.text[:200]) if m.type in ("warning", "error") else None)
-                tap = (lambda sel: pg.tap(sel)) if mob else (lambda sel: pg.click(sel))
+                tap = (lambda sel: pg.tap(sel, no_wait_after=True)) if mob else (lambda sel: pg.click(sel, no_wait_after=True))   # the switches do not navigate: never wait for one (CI 30 s)
                 bereit = "() => window.KQMAP && KQMAP.loaded() && window.K3 && document.getElementById('kq-3d')"
 
                 def laden(fake):
@@ -320,7 +320,7 @@ def teil_b(datei, web, bilder):
                     pg.close(); pg = ctx.new_page()
                     pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
                     pg.on("response", lambda r: dem.append(r.status) if "/karte/dem/" in r.url else None)
-                    tap = (lambda sel: pg.tap(sel)) if mob else (lambda sel: pg.click(sel))
+                    tap = (lambda sel: pg.tap(sel, no_wait_after=True)) if mob else (lambda sel: pg.click(sel, no_wait_after=True))   # the switches do not navigate: never wait for one (CI 30 s)
                 # with height data, without the relief of the topo map: the terrain from /karte/dem
                 laden(True)
                 ok(pg.evaluate("() => K3.from()") == "dem", f"{name}: ohne Topo-Relief kommen die Höhen aus /karte/dem")
@@ -351,7 +351,7 @@ def teil_b(datei, web, bilder):
                 pg.wait_for_function("() => K3.d3", timeout=10000)
                 pg.goto("about:blank"); pg.close(); pg = ctx.new_page()
                 pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-                tap = (lambda sel: pg.tap(sel)) if mob else (lambda sel: pg.click(sel))
+                tap = (lambda sel: pg.tap(sel, no_wait_after=True)) if mob else (lambda sel: pg.click(sel, no_wait_after=True))   # the switches do not navigate: never wait for one (CI 30 s)
                 n_dem = len(dem)
                 pg.on("response", lambda r: dem.append(r.status) if "/karte/dem/" in r.url else None)
                 pg.goto(base + lage)
