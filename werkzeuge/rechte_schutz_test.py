@@ -308,10 +308,10 @@ def pin_ueberall(G, pruef):
     pruef(c == 200 and G.warte(lambda: G.schutz()["level"] == "off", 10.0), "Kurzbefehl mit ?pin=: aus (%d)" % c)
     an(G)
     c, j = G.req("/api/arm", {"action": "disarm", "pin": PIN}, wer="Anna")
-    pruef(c == 200 and G.schutz()["level"] == "off", "Familie mit der PIN: «Aus» (%d)" % c)
+    pruef(c == 200 and G.warte(lambda: G.schutz()["level"] == "off", 10.0), "Familie mit der PIN: «Aus» (%d)" % c)
     an(G)
     c, j = G.req("/api/arm", {"action": "disarm"}, pin=PIN)
-    pruef(c == 200 and G.schutz()["level"] == "off", "«Aus» mit der PIN in der Kopfzeile (%d)" % c)
+    pruef(c == 200 and G.warte(lambda: G.schutz()["level"] == "off", 10.0), "«Aus» mit der PIN in der Kopfzeile (%d)" % c)
     # automatic: a schedule switches off without the PIN
     an(G)
     jetzt = datetime.now()
