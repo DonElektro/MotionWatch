@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-11-30 07:41",
+ "generated": "2026-11-30 08:59",
  "versions": [
+  {
+   "version": "4.30.0",
+   "file": "webcam_bewegung_4_30_0.py",
+   "url": "",
+   "sha256": "967b3a3b1c04c72ca5e89b8f64b1fc6bb14d266a972cdc9d425fbb24e4feb741",
+   "date": "2026-11-30 08:59",
+   "notes": "🔄 Homepage (Host): Die MoveEye beim Webhost hält die Homepage ohne Pi aktuell. Sie schaut stündlich in die signierte versions.json und schreibt neue Pakete (MoveEye, Simulator Windows / Linux / Pi, Browser-Simulator, Roboter-Labor, Grossvater, Kartenpakete) nur mit richtiger Signatur, Prüfsumme und Adresse direkt in den Homepage-Ordner. Der Weg über den Pi bleibt, die neuere gültige Version gewinnt.",
+   "size": 3707998,
+   "sig": "354539f6cbdf6e7b2168ec99d17131fa1cfdf99250fb9689b7729d1690702b50bf71ccdfafc8a2e436a571f074576af4ec01c2c83c1d883a6198083ac3827f0e",
+   "data": {
+    "file": "moveeye_daten_4_30_0.zip",
+    "url": "",
+    "sha256": "2124c63def96d5f260d05fb41b911f03a25acb15d5a03ce0f2fc17857571925f",
+    "size": 19055918,
+    "sig": "2a7832cc258910fc7823ce6bdace21f33ed5f5b997a348afd580ef704a9ce0d4d72e8730c73b5f20689337f967a56bc295d5f22351d86322e0e09589fedcdf03"
+   }
+  },
   {
    "version": "4.29.0",
    "file": "webcam_bewegung_4_29_0.py",
@@ -24,7 +41,7 @@
    "file": "webcam_bewegung_4_28_0.py",
    "url": "",
    "sha256": "88031af08bd410f8fabaf170299ac957e710ba8d6a538e3e8ff97f9042ee8f8c",
-   "date": "2026-11-29 19:52",
+   "date": "2026-11-30 07:45",
    "notes": "«💧 Trinkwasser» und «🏕 Draussen» auf der Karte – zwei Offline-Pakete aus OpenStreetMap für die Schweiz und Liechtenstein: Trinkwasser (Trinkwasser / kein Trinkwasser / unklar) und Draussen (Übernachten, Rast, Versorgung, Sicherheit, Unterwegs), Gruppen schaltbar, Antippen zeigt Name, Saisonal, Zugang, Höhe und Bemerkung, «Nächstes Trinkwasser» und «Nächste Übernachtung» mit Distanz, Richtung und Linie; Angaben ohne Gewähr – im Zweifel abkochen.",
    "size": 3699672,
    "sig": "5aa77891f5fb7b6b08db0b323e54a9a72d13823380025dfbbe77fb51928a867c92cb7bb6e009445f45a7adf6b30e0baece0fe8a07ebb1e9c99b558c3d61a3501",
@@ -136,23 +153,6 @@
     "sha256": "07e03e8956bb1cb2ed9a13267fb153620569e3f8973b8b97419bae901ec56496",
     "size": 18208098,
     "sig": "d7d896ec471a5cdf98945e1e41fd4bf63b9c17a7b0941c196cff9ecc5349bc27983c8f1dc78c58723411e27ce5862add50c0a5d6fc4dc6842ca1c71b9e3bbc0b"
-   }
-  },
-  {
-   "version": "4.21.0",
-   "file": "webcam_bewegung_4_21_0.py",
-   "url": "",
-   "sha256": "6334190e9cf076e9fb354e544117d0d99feb21bd9826cc09d5bb787d92bad862",
-   "date": "2026-11-28 00:41",
-   "notes": "Startseite der Homepage: Titel, Auge, Satz und alle Kacheln passen ohne Scrollen auf Laptop, iPad und Handy. ‹Die Karte des Grossvaters› hat jetzt ‹▶ Ganzes Spiel› und je einen Knopf pro Kapitel. Neue Kachel ‹ℹ️ Besucherseite›: MoveEye lädt die Produktseite als Info/ auf den Webspace (Schalter ‹Besucherseite (Info/)›, ab Werk an; dort ohne ‹✕›, ‹Senden› kopiert die Anfrage).",
-   "size": 4040648,
-   "sig": "666ef5a2d50611ece6533e9b58d009cc0f0a4ca256aa4b2b229d3dbaa8df7a6e14080cb3cebe0f3c0e16adf2254126b23161c4e1f70967ed247bf258bb416701",
-   "data": {
-    "file": "moveeye_daten_4_21_0.zip",
-    "url": "",
-    "sha256": "c18db018c730fca3f6c757c8693e53e81b5e8a221ac9021cb859ec3526a28a1d",
-    "size": 17810608,
-    "sig": "a739e6fcc56d3373162b054e2c2a2d596a38c1f8ee4999245ba3e2206147aeb46eb438d2bf4db14e25918e65c038dd1d466051c5fabf095f8d099f6024945404"
    }
   },
   {
