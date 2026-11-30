@@ -509,6 +509,7 @@ def browser(datei, bilder, fotos):
                     if bilder:
                         ps.screenshot(path=os.path.join(bilder, "symbole_%s_%dx%d.png" % (v_, w, h)))
                 ps.unroute("**/startbilder/vorschau*")
+                ps.goto("about:blank")                                    # 30.11.2026: set_content keeps the address - away from the preview
                 ps.set_content(VOLL["plain6"]); ps.wait_for_timeout(300)  # about:blank: localStorage throws -> default, no error
                 s_ = ps.evaluate(sym_js)
                 ok("v-t" in s_["cls"].split() and not any(s_["sym"]) and s_["n"] == 6 and not ps.locator(".vsw").is_visible(),
