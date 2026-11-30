@@ -198,7 +198,7 @@ func kandidaten() -> Array:
 	if ex != null and is_instance_valid(ex):
 		for nm in ["_info", "invite"]:
 			var x = ex.get(nm)
-			if x is Control and is_instance_valid(x) and (x as Control).visible:
+			if x is Control and is_instance_valid(x) and (x as Control).visible and not _ist_frei(x):   # opened by the player: stays
 				out.append(x)
 	return out
 

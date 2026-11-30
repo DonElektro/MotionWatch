@@ -43,6 +43,7 @@ var _pad_l3 := false
 var _btn_speed: Button
 var _btn_figur: Button                # 21.11.2026 Etappe 2: «🎨 Figur» - the window «Figur gestalten» (erkunden_gestalten.gd)
 var _btn_tasten: Button               # 29.11.2026: «Belegung …» - Tasten und Controller frei wählen (erkunden_tasten.gd)
+var _leg_an_vorher = null             # the last state of the legend (only a change shows the help again)
 var _griff = null                     # 29.11.2026: legende.gd - verschieben, die Hilfe ausblenden («Legende» = wieder)
 var _btn_sig := ""
 var turbo := false
@@ -975,7 +976,18 @@ func _box_hoch(gross: bool) -> void:
 	ol += ov.x
 	var ot := 44.0 + ov.y
 	var leg_an: bool = Leg.an(main, "erkunden")
-	_info.visible = leg_an
+	# legend off = the help stays hidden. Legend on = shown, unless the quiet screen hides it just now (erkunden_ruhe.versteckt,
+	# the one place that decides - showing it every frame made the two fight: erkunden_flackern_test, Integrator 30.11.2026).
+	# The player switching the legend on again («Legende» / setting) counts as opening it himself: it stays while it is quiet.
+	var ru = person.get("ruhe") if person != null else null
+	if not leg_an:
+		_info.visible = false
+	else:
+		if _leg_an_vorher == false and ru != null and is_instance_valid(ru) and ru.has_method("_freigeben"):
+			ru._freigeben(_info)
+		if not preload("res://scripts/erkunden_ruhe.gd").versteckt(main, _info):
+			_info.visible = true
+	_leg_an_vorher = leg_an
 	if _griff != null:
 		_griff.zustand(true)
 	if not is_equal_approx(scale.x, k) or not is_equal_approx(offset_left, ol) or not is_equal_approx(offset_top, ot):
