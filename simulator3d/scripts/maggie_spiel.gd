@@ -4,7 +4,8 @@ extends Node
 ## bleiben, wie sie sind – dazu kommt nur das Spielgefühl des Kits:
 ##   * Figur ⇄ Maggie (wie kit_abenteuer.maggie_wechsel): Taste der Belegung «Person ⇄ Hund» von «Frei erkunden»
 ##     (erkunden_tasten.gd, user://erkunden_tasten.json – Standard H, Controller L3), Knopf «Maggie» unten rechts. Man steuert
-##     Maggie mit W A S D / Stick wie die Figur (Shift / R2 = rennen), die Kamera folgt ihr, die Figur geht hinterher (an der
+##     Maggie mit W A S D / Stick wie die Figur (Shift / R2 = rennen), die Kamera folgt ihr, die Figur geht
+##     seitlich versetzt hinterher, damit sie Maggie nicht verdeckt (an der
 ##     Leine der Geschichte: Maggie läuft nicht mehr als 25 m von der Figur weg). Gesperrt mit Hinweis: Filmszene / Karte /
 ##     Pause, zu zweit (dort steuert Spieler 2 Maggie: maggie_zwei.gd), Vorführung, Maggie ist beschäftigt (gräbt, schlüpft …).
 ##     Ihre Knöpfe (Riechen, Graben, Durchschlüpfen) gehen weiter. Beginnt ein Film / eine neue Etappe: wieder die Figur.
@@ -25,6 +26,8 @@ const ETasten = preload("res://scripts/erkunden_tasten.gd")   # dieselbe Belegun
 const LEINE := 25.0                   # m: so weit darf Maggie von der Figur weg (wie kit maggie_boden_frei, maggie_zwei LEINE)
 const HILFE_S := [30.0, 55.0, 90.0]   # s ohne Fortschritt: Hinweis, Maggie riecht, «Zum nächsten Ziel springen»
 const HILFE_KINDER := [20.0, 35.0, 60.0]
+const SEITE := 1.8                    # m: die Figur geht so weit seitlich neben Maggie (vom Bild aus), damit sie sie nicht verdeckt
+const NACH := 0.8                     # m: und so weit hinter ihr
 const NAEHER := 8.0                   # m näher am Ziel als je zuvor = Fortschritt
 
 var main
@@ -247,7 +250,7 @@ func kamera_richtung():
 
 
 func steuern(a, mv: Vector2, run: bool, dt: float) -> void:
-	"""maggie_story._steer, solange gesteuert: mv (Welt x, z) bewegt Maggie, die Figur geht ≈ 1.8 m hinter ihr her"""
+	"""maggie_story._steer, solange gesteuert: mv (Welt x, z) bewegt Maggie, die Figur geht seitlich versetzt neben / hinter ihr"""
 	var h = hund()
 	var b = story._bt()
 	if h == null or h.hund == null or not is_instance_valid(h.hund) or b == null:
@@ -266,10 +269,18 @@ func steuern(a, mv: Vector2, run: bool, dt: float) -> void:
 				var tq: Vector3 = b.V(nw)
 				h.idle(h.hund, "")
 				h.walk(h.hund, Vector3(tq.x, 0, tq.z), (4.5 if run else 2.0) * clampf(mv.length(), 0.0, 1.0), dt)
-	var d := Vector2(hw.x - fp.x, hw.z - fp.z)
-	a.ctl_run = run or d.length() > 3.5                     # (Maggie trabt: die Figur rennt, sonst bleibt sie zurück)
-	if d.length() > 2.0:
-		a.ctl_move = d.normalized() * clampf((d.length() - 1.6) / 1.0, 0.35, 1.0)
+	# the figure walks beside Maggie, offset sideways to the view (not between camera and Maggie, Besitzer 29.11.2026):
+	# a point SEITE m to the side and NACH m behind her, seen from the camera; it keeps the side it is already on
+	var cy: float = float(story.cam_yaw)
+	var fwd := Vector2(-sin(cy), -cos(cy))
+	var rt := Vector2(cos(cy), -sin(cy))
+	var rel := Vector2(fp.x - hw.x, fp.z - hw.z)
+	var seite := -1.0 if rel.dot(rt) < 0.0 else 1.0
+	var ziel := Vector2(hw.x, hw.z) - fwd * NACH + rt * SEITE * seite
+	var dz := ziel - Vector2(fp.x, fp.z)
+	a.ctl_run = run or rel.length() > 3.5                   # (Maggie trabt: die Figur rennt, sonst bleibt sie zurück)
+	if dz.length() > 0.5:
+		a.ctl_move = dz.normalized() * clampf((dz.length() - 0.3) / 1.0, 0.35, 1.0)
 	else:
 		a.ctl_move = Vector2.ZERO
 
