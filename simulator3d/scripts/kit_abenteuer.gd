@@ -1599,6 +1599,16 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 				k3.film(e, sprung)
 
 
+# the story figures as the chapters know them (Integrator 30.11.2026): with the MakeHuman figure in every graphics level
+# (figur_pflicht.gd, Sim 3.86.0) sex, hair style and hair colour came by chance - Lia grey-haired. Jacket, trousers, head
+# and pack still come from the chapter data («jacke», «look»); a chapter can override any of these in «look».
+const STORY_LOOK := {
+	"lia": {"sex": "f", "haarfarbe": [0.42, 0.2, 0.1]},
+	"gv": {"sex": "m"},
+	"toni": {"sex": "m"},
+}
+
+
 func _person(id: String, e: Dictionary) -> void:
 	var old = personen.get(id, null)
 	if old != null and is_instance_valid(old):
@@ -1613,6 +1623,13 @@ func _person(id: String, e: Dictionary) -> void:
 		lk["trousers"] = Color(float(lk["hose"][0]), float(lk["hose"][1]), float(lk["hose"][2]))
 		lk.erase("hose")
 	lk["schoen"] = true                                    # figur_pflicht.gd: Story-Figuren (Lia, Grossvater …) immer MakeHuman
+	for k in (STORY_LOOK.get(id, {}) as Dictionary):        # who the figure is (MakeHuman would choose by chance otherwise)
+		if not lk.has(k):
+			lk[k] = STORY_LOOK[id][k]
+	if not lk.has("haar"):                                 # the hair style of the MakeHuman figure (it has no plait: long)
+		lk["haar"] = {"zopf": "lang", "lang": "lang", "kurz": "kurz"}.get(str(lk.get("kopf", "")), "")
+		if str(lk["haar"]) == "":
+			lk.erase("haar")
 	Act.npc_look = lk
 	var g0: Vector3 = par.G(p.x, p.y)
 	if e.has("y_see"):                                     # Kapitel 3: on the Seeblock (its top over the lake)

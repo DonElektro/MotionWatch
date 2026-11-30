@@ -341,7 +341,10 @@ func _build_person() -> void:
 		jacket = [Color(0.85, 0.15, 0.1), Color(0.95, 0.55, 0.1), Color(0.1, 0.55, 0.3)][randi() % 3]
 	elif variant == "cyclist":
 		jacket = _pick("sport")
-	var styled: bool = not controlled and not camo and variant in ["", "elderly", "child", "stroller", "drunk"]
+	# a story figure (Lia, Grossvater, Toni …: npc_look «schoen», kit_abenteuer.gd _person) keeps the clothes the chapter gives it -
+	# never the random style of a passer-by (Integrator 30.11.2026: Lia was grey-haired in a green jacket instead of her own)
+	var story: bool = not controlled and not preview and bool(npc_look.get("schoen", false))
+	var styled: bool = not controlled and not camo and not story and variant in ["", "elderly", "child", "stroller", "drunk"]
 	if styled:                                                  # «Figuren menschlicher»: Kleidung, Bau, Zubehör pro Szene
 		stil = MenschStil.wahl(main, variant, variant == "child", variant == "elderly")
 		jacket = stil["jacke"]
@@ -395,6 +398,11 @@ func _build_person() -> void:
 			tall = float(nl["height"]) / (BASE_H * (0.62 if kid else 1.0))
 		if nl.has("shorts"):
 			shorts = bool(nl["shorts"])
+		if nl.has("sex"):                                                   # a story figure: who it is, not chance
+			sex = str(nl["sex"])
+		if nl.has("haarfarbe"):
+			var hf: Array = nl["haarfarbe"]
+			hair = Color(float(hf[0]), float(hf[1]), float(hf[2]))
 	body_root.scale = Vector3(wide, tall, wide) * (0.62 if kid else 1.0)
 	var open_jacket := not jog and not cold and variant not in ["police", "burglar"] and randf() < 0.4
 	var hand_c: Color = Color(0.15, 0.15, 0.16) if cold else skin             # gloves in the cold
@@ -722,6 +730,9 @@ func _figure_body(jacket: Color, shirt: Color, trousers: Color, skin: Color, hai
 		p["haar"] = str(fd2["haar"])
 		p["sh"] = 1.0
 		p["hp"] = 1.0
+	var nl2: Dictionary = npc_look if not controlled and not preview else {}
+	if nl2.has("haar"):                                                   # a story figure: its hair style (figur_mensch.gd)
+		p["haar"] = str(nl2["haar"])
 	p["alter"] = "kind" if kid else ("alt" if old_ else "erw")
 	p["stil"] = str(stil.get("stil", ""))
 	if _schoen_ok or FigurMensch.wanted(main):                            # «Figuren menschlicher»: MakeHuman (figur_mensch.gd)
