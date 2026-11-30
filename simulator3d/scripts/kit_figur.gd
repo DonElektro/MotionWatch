@@ -609,6 +609,8 @@ func prompt() -> String:
 	"""what the action button would do here (the HUD shows it)"""
 	if zustand == "boden":
 		var ak: Dictionary = par.aktion_bei(a.global_position)
+		if not ak.is_empty() and (ak["d"] as Dictionary).has("prompt"):
+			return str(ak["d"]["prompt"])                  # Kapitel 6: the chapter's own actions name themselves
 		if not ak.is_empty():
 			return {"kante": "Hochklettern", "leiter": "Leiter", "balance": "Balancieren", "seil": "Seil packen",
 				"maggie_heben": "Maggie hochheben", "fund": "Aufheben", "steine": "Springen!", "karte": "Kartenstück hochhalten",
@@ -864,6 +866,17 @@ func _balance_start(d: Dictionary) -> void:
 	var sgn := 1.0 if me.x < sqc.x else -1.0
 	var a0: Vector3 = par.welt_abs(sqc.x - sgn * ls, sqc.y, float(e["top"]))
 	var a1: Vector3 = par.welt_abs(sqc.x + sgn * ls, sqc.y, float(e["top"]))
+	if (e["d"] as Dictionary).has("von_tal"):              # Kapitel 6: a plank in its own direction, its ends on the ground there
+		var v0 := Vector2(float(e["d"]["von_tal"][0]), float(e["d"]["von_tal"][1]))
+		var v1 := Vector2(float(e["d"]["bis_tal"][0]), float(e["d"]["bis_tal"][1]))
+		var mt: Vector2 = par.tal_von(pos())
+		if mt.distance_to(v1) < mt.distance_to(v0):
+			var vt := v0
+			v0 = v1
+			v1 = vt
+		var hb := float(e["d"].get("ueber", 0.15))
+		a0 = par.W(Vector3(v0.x, par._H(v0.x, v0.y) + hb, v0.y))
+		a1 = par.W(Vector3(v1.x, par._H(v1.x, v1.y) + hb, v1.y))
 	akt = {"d": d, "a0": a0, "a1": a1, "u": 0.0, "ding": str(d["ding"])}
 	balance = 0.0
 	var dd: Vector3 = a1 - a0

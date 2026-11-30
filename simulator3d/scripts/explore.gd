@@ -178,6 +178,10 @@ func _ready() -> void:
 		b.clip_text = true                               # 29.11.2026: ein langer Text («Rennen: 10 m/s ›») macht den Knopf nicht breiter
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_paint_btns()
+	var k6 = preload("res://scripts/k6_frei.gd").new()      # Kapitel 6: the hidden valley, only through the crystal cleft
+	k6.name = "k6_frei"
+	k6.main = main
+	add_child(k6)
 
 
 func _add_invite() -> void:
