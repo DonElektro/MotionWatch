@@ -1,11 +1,177 @@
-# Gehäuse v6 – erster grober Entwurf (30.11.2026)
+# Gehäuse v6 – grober Entwurf, Runde 1 + 2 (30.11.2026)
 
-**Nur ein Entwurf zum Ansehen.** Kein Release, keine Druckdatei, `bau.json` und alle Bau-Infos bleiben bei 5.4.0.
-v5.x ist unverändert. Quelle: [`../Quellcode/v6/v6_entwurf.py`](../Quellcode/v6/v6_entwurf.py) (nutzt v5 / v52 / pantilt nur lesend).
+**Nur ein Entwurf zum Ansehen.** Kein Release, keine Druckdatei, `bau.json` und alle Bau-Infos bleiben unverändert.
+v5.x ist unverändert. Quelle: [`../Quellcode/v6/v6_entwurf.py`](../Quellcode/v6/v6_entwurf.py) (nutzt v5 / v52 / pantilt nur
+lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während eines Aufrufs um, die Datei bleibt gleich).
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Bilder neu: im Ordner `Quellcode/v6/` `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (ca. 3½ Min.).
+Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 2, ca. 6 Min.), `… bilder_r1` (Runde 1),
+`python3 v6_entwurf.py masse` (Schwerpunkt + Haltemoment, ca. 20 s), `… balance` (schlägt die Lage des Lampenhalters vor).
+
+## Runde 2 (Änderungen des Besitzers)
+
+| Bild | Inhalt |
+|---|---|
+| ![](runde2/r2_1_schraeg_vorne.png) | 1 · schräg vorne |
+| ![](runde2/r2_2_Kopf_seitlich_Schwerpunkt.png) | 2 · Kopf seitlich: Kippachse, Schwerpunkt (Runde 2 / Runde 1 / v5), Lichtachsen; von vorne mit Breite |
+| ![](runde2/r2_3_Lampenhalter_nah.png) | 3 · Lampenhalter nah: weiss + IR übereinander, Status-LED ganz oben, Nabe, Rohr, Lager |
+| ![](runde2/r2_4_Rueckseite_Buchse.png) | 4 · Rückseite: Hohlstecker-Buchse mit Kappe unter dem Regendach |
+| ![](runde2/r2_5_Deckel_Durchfuehrung.png) | 5 · Deckel: grosse Kabeldurchführung, offen / Variante A / Variante B |
+| ![](runde2/r2_6_Kopfkameras_Sichtkegel.png) | 6 · Kopfkameras neu: von vorne, Sichtkegel von oben und von der Seite |
+
+### Masse aussen (neu)
+
+| | Runde 2 | Runde 1 | v5.3 / 5.4 |
+|---|---|---|---|
+| Unterteil + Deckel | **187 × 97 × 69 mm** (mit Füssen 75) | 187 × 97 × 69 | 183 × 97 × 71,5 (77,5) |
+| Kabeldurchführung mit Verschluss | bis 12,5 mm über dem Deckel | Kamin 9 mm | Kamin |
+| Kippachse über Boden | 123 mm | 123 | 126 |
+| Kopf oben / höchster Punkt | 152 / **156 mm** (Diffusor der LED) | 152 / 178 (Lampenbrücke) | 155 |
+| Breite Kopf + Halter (quer zur Blickrichtung) | **102 mm** (einseitig: 35,5 + 66,5 ab der Mitte) | 71 | 127 (Lampen an beiden Armen) |
+| Schwenk-Radius des Halters um die Pan-Achse | ca. 70 mm (über dem Deckel) | – | ca. 64 |
+
+### 1 · Lampenhalter: ein Teil für weiss + IR + Status-LED, an der Kippachse
+
+- **Ein Teil** (PETG, ca. 23 g geschätzt), sitzt **aussen an Arm 2 auf der Kippachse** und kippt mit dem Kopf. Becher wie
+  Lampenhalter v5 (Modul Ø18,8 × 14): **weiss oben, IR unten** übereinander (Mitte z +10,1 / −14,5 mm zur Achse),
+  **Status-LED mit dem Diffusor v5.2 ganz oben** (z +24,9). Der Kopf hat kein LED-Loch mehr.
+- **Achse neu:** statt der M3-Schraube in Arm 2 ein **Kugellager 688-2RS (8 × 16 × 5, ANNAHME)** im 5 mm dicken Arm 2 und ein
+  **Alu-Rohr 8 × 1 (ANNAHME)**, im Seitendeckel eingeklebt; der Halter klemmt aussen darauf (M3 + Verdrehschutz).
+  **Die Kabel von Lampen und LED laufen durch das Rohr in den Kopf** und dort mit Kamera und Wärmebild hinten hinaus: an der
+  Kippachse werden sie nur verdreht, nicht gebogen (Runde 1: Frage 7).
+- Geänderte Teile: **Seitendeckel** (Rohr-Dom, Bund am Innenring), **Arm 2** (Lagerbohrung Ø16, Fuss 5 statt 9 mm, Rippen
+  4 statt 8 mm nach aussen, damit die Nabe Ø30 frei dreht), **Gabelboden** (2 Löcher für Arm 2 näher am Arm).
+- **Lichtachsen** zielen auf die Achse der Kopfkamera in 4 m: weiss 0,14° nach unten / 0,81° zur Seite, IR −0,21° / 0,81°.
+  Die Becher sitzen ca. 57 mm neben der Kamera (Runde 1: 44 mm) → in 2 m liegt der Lichtfleck ca. 0,8° neben der Bildmitte,
+  in 8 m ca. 0,4° – weiterhin mitten im Bild, bei jeder Neigung.
+- **Kollisionen** (grob gerechnet, Neigung −70…+70°, Schwenk in 45°-Schritten): Halter frei zu Arm 2, Gabel, Drehteller, Kopf,
+  Deckel; Abstand zur Tüllenplatte (Variante A) mind. 7,8 mm. **Kabelschlaufen nicht geprüft.**
+
+### 2 · Schwerpunkt und Haltemoment (Gewichte geschätzt)
+
+Annahmen: PETG 1,27 g/cm³ × 85 %, Volumen der gedruckten Teile aus dem Modell; Camera Module 3 4 g, Thermal-90 6 g,
+MG90S-Körper 13,4 g (dreht mit dem Kopf), Lampenmodul je 7 g, LED 1 g, Schrauben / Einsätze 4 g, Kabel im Kopf 3 g, Rohr 1,4 g.
+Moment = Gewicht × waagrechter Abstand Schwerpunkt ↔ Kippachse, grösster Wert über ±70° Neigung. MG90S: Stillstandsmoment
+1,8 kg·cm = **177 mNm** bei 4,8 V (2,2 kg·cm bei 6 V, Datenblatt).
+
+| | Gewicht kippend | Schwerpunkt (x vor / z über der Achse) | Haltemoment max. | Anteil MG90S | Trägheit |
+|---|---|---|---|---|---|
+| v5 (Lampen fest an den Armen) | 72 g | +5,5 / −0,7 mm | 3,9 mNm | 2,2 % | 33 kg·mm² |
+| Runde 1 (Lampenbrücke oben) | 104 g | +10,4 / **+11,7 mm** | **15,9 mNm** | 9,0 % | 101 kg·mm² |
+| **Runde 2 (Halter an der Achse)** | 111 g | **0,0 / 0,0 mm** | **≈ 0** (bei ±30 % Fehler in den Gewichten ≤ 2,3 mNm) | ≤ 1,3 % | 45 kg·mm² |
+
+- Der Halter liegt dafür **9,2 mm hinter und 2,2 mm unter** der Achse (er gleicht den Kopf aus, dessen Schwerpunkt 5,5 mm vor
+  der Achse liegt). Stimmen die echten Gewichte nicht, `G_…` oben in `masse()` anpassen und `balance` laufen lassen.
+- **Ehrlich:** Schon Runde 1 wäre für den MG90S unkritisch gewesen (9 %); der Gewinn von Runde 2 ist vor allem: kein
+  Dauer-Moment (Servo zittert weniger, hält ohne Strom besser), halbe Trägheit von Runde 1 (schneller und ruhiger anfahren:
+  24 statt 53 mNm bei 524 rad/s², ANNAHME 60° in 0,1 s), Kabel durch die Achse.
+
+### 3 · Ladebuchse: Hohlstecker 5,5 / 2,1 mm (bestätigt)
+
+- **Einbaubuchse mit Mutter** hinten unter dem Regendach (Regendach neu 13 mm tief, Wangen bis z 11): ANNAHME Gewinde
+  **M12, Loch Ø12,2** mit Nase gegen Verdrehen (gängig sind auch M8 / M11 – Ausführung mit **≥ 3 A**, besser 5 A, wählen).
+- **Kappe aus Gummi am Halteband** (das Band wird unter dem Bund eingeklemmt), alternativ ein Gummistopfen. Kappe ab nur zum Laden.
+- Innen: **Inline-Sicherung 5 A** (wie v5.2) → Kabel mit Hohlstecker in den DC-Eingang des X1206 (**9–18 V**, 12-V-Netzteil
+  oder Auto). **PD-Trigger entfällt.** Mitte = Plus ist üblich, aber nicht überall – vor dem ersten Laden messen.
+- **Tastenfeld neu unter der Buchse** (z 14–35): in Runde 1 lagen USB-C und Tastenfeld an derselben Stelle (Fehler im Entwurf).
+- XT60 / Anderson sind damit nicht gemeint (Besitzer bestätigt 5,5 / 2,1).
+
+### 4 · Grosse Kabeldurchführung im Deckel (statt Kabelkamin)
+
+- Öffnung **26 × 44 mm** (Stecker gehen durch) an der Stelle des alten Kamins (x 94), **Kragen 5 mm** hoch (Wasser auf dem
+  Deckel läuft nicht hinein), 4 Gewindeeinsätze M3, **Flachdichtung TPU 1,5 mm** (X2D). Am Anfang offen mit langen Kabeln.
+- **Variante A «Tüllenplatte»** (PETG, 4 × M3, Tropfkante rundum): 1 grosse Membrantülle (Bündel), 2 Gummitüllen (je ein
+  Kabel Ø3–5), 1 Schlitz fürs Kamera-Flachkabel mit aufgeschraubter TPU-Lippe. **Blindplatte** = dieselbe Platte ohne Löcher
+  (Transport, ohne Kopf). Dichter, aber Kabel müssen durch → Stecker ab oder geschlitzte Tüllen.
+- **Variante B «Kammklemme»** (2 Hälften à 2 × M3, TPU-Streifen mit Kerben Ø4 / Ø4 / Ø6 + Flachkabel-Spalt in der Nut
+  dazwischen): Kabel **mit Steckern** einlegen, nichts lösen. Weniger dicht als A (Spalte an den Kerben).
+- **Flach** (höchstens ca. 12,5 mm über dem Deckel), weil der Lampenhalter ca. 22–28 mm über dem Deckel vorbeischwenkt.
+  Eine M16-Kabelverschraubung (ca. 15–20 mm hoch) ginge nur mit der Öffnung weiter hinten (x ≥ 132, ausserhalb des Halter-Radius).
+
+### 5 · Kopfkameras neu angeordnet + Thermal-90 geprüft (Zusatz des Besitzers)
+
+**Thermal-90 gegen Herstellerangaben:** Das CAD (pantilt.py, v5.2) ist für das **Thermal-90 Camera Module WS-31941**
+gebaut. Hersteller: Platine **45,00 × 22,00 mm**, Stecker **MX1.25 10-Pin**, SPI + I2C, 3,3 / 5 V, Kabel MX1.25 → 2,54 ca.
+200 mm, Sichtfeld **90° (H) × 66° (V)** (143° diagonal)
+([Waveshare WS-31941](https://www.waveshare.com/thermal-44-camera-module.htm?sku=31941),
+[Little Bird](https://littlebirdelectronics.com.au/products/thermal-imaging-camera-module-lwir-80x62-spi-i2c-raspberry-pi-compatible-44-90-fov-ws-31941)).
+Im CAD: 45 × 22 ✔, MX1.25-Stecker ✔, Fenster 14,4 mm eckig vor dem Linsenblock 13,4 ✔ (Strahlen-Prüfung: 90 × 66° frei).
+**Nicht prüfbar** (Mass-Zeichnung nur als Bild, Text ohne Zahlen): Lage der 2 Löcher M2, der Linse (7,4 / 10,5 mm ab
+links / oben), des Linsenblocks und des Steckers → bleiben **ANNAHME, nachmessen**. I2C 0x40 und die Pins (SS GPIO 7,
+nRESET 23, D_READY 24) stehen nur bei der HAT-Fassung im [Waveshare-Wiki](https://waveshare.com/wiki/Thermal_Camera_HAT).
+**Achtung:** Die «Thermal-90 Camera **HAT**» ist **65,0 × 30,5 mm** (40-Pin, FPC-Kabel 15-Pin ~100 mm,
+[Core Electronics](https://core-electronics.com.au/long-wave-ir-thermal-imaging-camera-module-raspberry-pi-ir-camera-8062-pixels-options-for-fov-and-connector.html))
+und passt **nicht** in den Kopf (innen 53 × 53 × 24,5 mm). Falls es die HAT ist: Frage 15.
+
+**Neue Lage (Bild 6):** beide Linsen **auf Höhe der Kippachse (z 0), nebeneinander, Achsen parallel**: Wärmebild-Linse
+y −18,6 (wie bisher), Kamera **y +2,0** (vorher y −13,5 / z +13,5; Wärmebild z −12,5). Abstand **20,6 mm** statt 26,5 mm →
+Parallaxe in 2 m 0,59°, in 8 m 0,15° (ein Wärmebild-Pixel ist ca. 1,1°). Die Kamera-Platine liegt vor der Wärmebild-Platine,
+gleich neben deren Linsenblock (Prüfung: keine Überschneidung mit Wärmebild, Servo, Domen). Die untere Stütze am rechten
+Ende der Wärmebild-Platine wandert 5 mm nach aussen (sie läge sonst hinter der Kamera-Platine).
+- Beide Kameras nahe der Achse: passt zum zentrischen Schwerpunkt (beide liegen 19,5 mm vor der Achse, nicht mehr darüber /
+  darunter) und die Linsen wandern beim Kippen kaum.
+- **Freie Sicht** (Strahlen über das ganze Sichtfeld, Neigung 0 / ±40° / −70°): Halter, LED, Lampen, Arme verdecken nichts;
+  ab ca. 40° nach unten sieht man das eigene Gehäuse, bei 70° die Gabel (wie bei v5).
+- **Kabel kurz:** Kamera-Flachkabel unten aus der Platine, MX1.25 rechts aussen, beide zum Kabelschlitz hinten unten.
+  Das mitgelieferte Wärmebild-Kabel (ca. 200 mm) reicht wohl nicht bis zum Pi (Kopf → Arm → Durchführung → Pi, mit
+  Schwenk-Schlaufe ca. 300 mm, Schätzung) → Verlängerung; Kamera-Kabel Pi 5 mind. 300 mm.
+
+### Vergleich zu Runde 1
+
+| | Runde 1 | Runde 2 |
+|---|---|---|
+| Lampen | Brücke auf dem Kopfdach, 42 mm über der Achse, links / rechts der LED | ein Halter an der Achse aussen an Arm 2, übereinander |
+| Status-LED | Kopfdach Mitte | ganz oben auf dem Halter |
+| Schwerpunkt / Moment | +10,4 / +11,7 mm, 15,9 mNm | 0 / 0 mm, ≈ 0 mNm |
+| Lampenkabel | laufen beim Kippen mit (biegen) | durch das Rohr der Achse (verdrehen) |
+| Höhe / Breite | 178 / 71 mm | 156 / 102 mm |
+| Kopfkameras | Kamera über dem Wärmebild (26,5 mm) | nebeneinander auf Achsenhöhe (20,6 mm) |
+| Ladebuchse | USB-C PD + Trigger | Hohlstecker 5,5 / 2,1 + Sicherung |
+| Kabel durch den Deckel | Kamin | Öffnung 26 × 44 + Verschlussteile |
+| Öffnungen Unterteil | 11 | 11 (USB-C → Hohlstecker) |
+
+### Offene Fragen (Stand Runde 2)
+
+Aus Runde 1:
+
+1. ~~12 V über USB-C PD~~ → **erledigt** (Hohlstecker 5,5 / 2,1). Neu dazu: Sicherung 5 A innen ok?
+2. **offen:** IR-Modul 120° vorne bleibt, oder reicht der IR-Scheinwerfer im Halter?
+3. **offen:** Ein/Aus am X1206 (Beschaltung des Taster-Anschlusses).
+4. **teilweise erledigt:** lange Kabel + grosse Durchführung (Deckel kann daneben liegen). Später Steckverbinder im Deckel?
+5. **offen:** Zellen tauschen = Pi + X1206 als Block heraus.
+6. ~~Höhe +23 mm, Schwerpunkt hoch~~ → **erledigt** (Halter an der Achse, höchster Punkt 156 mm, Moment ≈ 0).
+7. ~~Lampenkabel laufen beim Kippen mit~~ → **erledigt** (durch das Rohr der Achse).
+8. **offen:** Transportsicherung 5.4.0 / Schutzschale 5.5.0 passen zu v6 nicht (Halter einseitig, keine Becher an den Armen).
+9. **offen:** Stativmutter vorne, Akku hinten.
+10. Status-LED → **erledigt** (ganz oben im Halter); **offen:** Dichtung der Trennfuge (Falz / Schnur / TPU).
+
+Neu:
+
+11. Halter **einseitig** an Arm 2 (Breite 102 mm, sieht asymmetrisch aus) – ok? Sonst zwei kleine Halter links / rechts
+    (symmetrisch, 2 Rohre, Breite ca. 133 mm) oder Halter oben hinten (dann wieder Moment).
+12. **Kugellager 688 + Alu-Rohr 8 × 1** statt M3-Achse in Arm 2 (Seitendeckel, Arm 2, Gabelboden neu) – ok?
+13. Buchse: Gewinde M8 / M11 / M12? Mitte Plus? Kappe oder Gummistopfen?
+14. Durchführung: Variante **A oder B** (oder beide drucken)? Reichen 26 × 44 mm für alle Stecker?
+15. Thermal: ist es sicher das **Modul WS-31941 (45 × 22)** und nicht die HAT (65 × 30,5)? Löcher / Linse nachmessen.
+16. Kopfkameras nebeneinander auf Achsenhöhe so ok? (Kopf vorne neu: Fenster und Dome verschoben.)
+17. Kabelschlaufe von der Durchführung zur Gabel: der Halter schwenkt 22–28 mm über dem Deckel – Kabel dürfen dort nicht stehen.
+
+### Was in Runde 2 nur grob ist (ehrlich)
+
+- **Gewichte geschätzt** (Lampen, Servo, Platinen, Füllung); der Schwerpunkt «0 / 0» gilt nur für diese Annahmen. Moment
+  nur aus dem Gewicht: Reibung, Kabelsteifigkeit, Wind und Stösse nicht gerechnet. MG90S-Werte aus dem Datenblatt.
+- Halter: Form, Klemmung auf dem Rohr, Verdrehschutz und Kabelkanal nur skizziert (innen liegende Kanäle wären so nicht
+  stützenfrei druckbar); Lager 688, Rohr 8 × 1 und deren Passung nicht geprüft.
+- Kollisionen nur Halter ↔ Arm 2 / Gabel / Drehteller / Kopf / Deckel / Variante A, grob abgetastet (1-mm-Raster, Neigung
+  in 10–20°-Schritten, Schwenk 45° / 15°); Kabel nicht. Sicht nur mit einem Strahlen-Raster geprüft.
+- Kamera-Lage: echte Masse der Wärmebild-Platine (Löcher, Linse, Stecker) unbekannt; die Abstände Kamera-Platine ↔ Stützen
+  sind knapp (unter 1 mm).
+- Buchse (Gewinde, Länge), Kappe, Tüllen, Dichtungen: typische Werte, keine bestimmten Teile ausgesucht; Dichtheit ungetestet.
+
+---
+
+## Runde 1 (erster Entwurf, Bilder im Ordner hier)
 
 | Bild | Inhalt |
 |---|---|
