@@ -43,6 +43,7 @@ var _pad_l3 := false
 var _btn_speed: Button
 var _btn_figur: Button                # 21.11.2026 Etappe 2: «🎨 Figur» - the window «Figur gestalten» (erkunden_gestalten.gd)
 var _btn_tasten: Button               # 29.11.2026: «Belegung …» - Tasten und Controller frei wählen (erkunden_tasten.gd)
+var _griff = null                     # 29.11.2026: legende.gd - verschieben, die Hilfe ausblenden («Legende» = wieder)
 var _btn_sig := ""
 var turbo := false
 var _saved := {}
@@ -92,6 +93,11 @@ func _ready() -> void:
 	_info.max_lines_visible = 2
 	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_info)
+	_griff = preload("res://scripts/legende.gd").new()     # 29.11.2026: das Feld verschieben / die Hilfe ausblenden (pro Modus)
+	_griff.main = main
+	_griff.art = "erkunden"
+	_griff.position = Vector2(612, 4)
+	add_child(_griff)
 	visible = false
 	invite = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
@@ -842,7 +848,7 @@ func _process(dt: float) -> void:
 		main.start_info = T.t("Zurück im Mover – als Person gehen geht gerade nicht")
 	if person != null:
 		person.tick(dt)
-	if person_on() and pm != null and not _game_pad() and not pm.btn("l2"):   # 21.11.2026: ✚ = jump / posture / sit / lie
+	if person_on() and pm != null and not _game_pad() and (not pm.btn("l2") or person.tasten.ps5()):   # 21.11.2026: ✚ = jump / posture / sit / lie (PS5: L2 gehört der Belegung)
 		person.tasten.pad_tick()                          # 29.11.2026: nach der eigenen Belegung (erkunden_tasten.gd); Standard wie bisher:
 		var kam: Vector2 = person.tasten.kamera()           # Kamera drehen / neigen (Standard leer; Vorlage «Kamera links»)
 		if kam != Vector2.ZERO:
@@ -964,11 +970,21 @@ func _box_hoch(gross: bool) -> void:
 	if vw < 640.0 + 2.0 * LINKS_FREI:
 		k = clampf((vw - LINKS_FREI - 6.0) / 640.0, 0.35, 1.0)
 		ol = LINKS_FREI - vw * 0.5                         # the left edge just right of the buttons
-	if not is_equal_approx(scale.x, k) or not is_equal_approx(offset_left, ol):
+	var Leg = preload("res://scripts/legende.gd")
+	var ov: Vector2 = Leg.versatz(main, "erkunden")         # 29.11.2026: verschoben (legende.gd, pro Modus)
+	ol += ov.x
+	var ot := 44.0 + ov.y
+	var leg_an: bool = Leg.an(main, "erkunden")
+	_info.visible = leg_an
+	if _griff != null:
+		_griff.zustand(true)
+	if not is_equal_approx(scale.x, k) or not is_equal_approx(offset_left, ol) or not is_equal_approx(offset_top, ot):
 		pivot_offset = Vector2.ZERO
 		scale = Vector2(k, k)
 		offset_left = ol
 		offset_right = ol + 640.0
+		offset_top = ot
+		offset_bottom = ot + size.y
 	var h := 114.0 if gross else 98.0
 	if is_equal_approx(size.y, h):
 		return
@@ -1018,6 +1034,11 @@ func _blocked(a: Vector3, b: Vector3) -> bool:
 
 
 func _help() -> String:
+	if device == "pad" and person != null and person.get("tasten") != null and person.tasten.ps5():
+		if person_on():                                  # 29.11.2026 PS5-Standard: die Hilfe aus der Belegung (✕ ○ □ △ bei PS)
+			return person.tasten.pad_hilfe()
+		var g: bool = preload("res://scripts/roboter_steuerung.gd").ps_erkannt(main)
+		return T.t("Linker Stick fahren · rechter Stick Ansicht · L2 + rechter Stick Kopf von MoveEye · ✚ ↑ / ↓ Höhe der Kamera · %s zur Person · L3 Folgen · Options Menü") % ("△" if g else "Y")
 	if person_on() and person.hund_steuert():            # 29.11.2026: als Hund
 		match device:
 			"pad":

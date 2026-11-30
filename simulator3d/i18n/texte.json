@@ -9506,6 +9506,18 @@
   "it": "Assegna un tasto o un asse del controller",
   "rm": "Attribuir in buttun u ina axa dal controller"
  },
+ "Controller-Legende wieder zeigen": {
+  "en": "Show the controller legend again",
+  "fr": "Afficher de nouveau la légende de la manette",
+  "it": "Mostra di nuovo la legenda del controller",
+  "rm": "Mussar puspè la legenda dal controller"
+ },
+ "Controller-Legende zeigen (verschiebbar, ✕ = hier ausblenden)": {
+  "en": "Show controller legend (movable, ✕ = hide here)",
+  "fr": "Afficher la légende de la manette (déplaçable, ✕ = masquer ici)",
+  "it": "Mostra la legenda del controller (spostabile, ✕ = nascondi qui)",
+  "rm": "Mussar la legenda dal controller (spustabla, ✕ = zuppentar qua)"
+ },
  "Controller-Test (Klick = schliessen)": {
   "en": "Controller test (click = close)",
   "fr": "Test de manette (clic = fermer)",
@@ -9541,6 +9553,12 @@
   "fr": "Manette : Stick gauche = tourner la tête · A lumière · X photo (rôle « Gardien »)",
   "it": "Controller: Stick sinistro = girare la testa · A luce · X foto (ruolo «Guardiano»)",
   "rm": "Controller: Stick sanester = vulvar il chau · A glisch · X foto (rolla «Guardian»)"
+ },
+ "Controller: linker Stick gehen · rechter Stick umschauen · %s springen / greifen · %s Aktion · %s ducken · L3 sprinten · R2 Foto · %s Maggie · Options Pause": {
+  "en": "Controller: left stick walk · right stick look around · %s jump / grab · %s action · %s crouch · L3 sprint · R2 photo · %s Maggie · Options pause",
+  "fr": "Manette : stick gauche marcher · stick droit regarder · %s sauter / saisir · %s action · %s s'accroupir · L3 sprinter · R2 photo · %s Maggie · Options pause",
+  "it": "Controller: stick sinistro camminare · stick destro guardarsi intorno · %s saltare / afferrare · %s azione · %s accovacciarsi · L3 scattare · R2 foto · %s Maggie · Options pausa",
+  "rm": "Controller: stick sanester ir · stick dretg guardar enturn · %s siglir / tschiffar · %s acziun · %s sa bassar · L3 sprintar · R2 foto · %s Maggie · Options pausa"
  },
  "Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause": {
   "en": "Controller: left stick walk · right stick look around · A jump / grab · X action · R2 run · Start pause",
@@ -9609,6 +9627,12 @@
   "fr": "CPU : – (mesuré par MoveEye dès la connexion)",
   "it": "CPU: – (misurata da MoveEye appena collegato)",
   "rm": "CPU: – (mesira MoveEye, uschespert ch’el è collià)"
+ },
+ "Create": {
+  "en": "Create",
+  "fr": "Create",
+  "it": "Create",
+  "rm": "Create"
  },
  "Crêpes": {
   "en": "Crêpes",
@@ -29155,6 +29179,12 @@
   "it": "Notte limpida, cielo ampio – la Via Lattea sopra la valle.",
   "rm": "Notg clera, tschiel lad – la Via lattea sur la val."
  },
+ "Klassisch (bisher)": {
+  "en": "Classic (previous)",
+  "fr": "Classique (précédent)",
+  "it": "Classico (precedente)",
+  "rm": "Classic (fin qua)"
+ },
  "Klatschen": {
   "en": "Clapping",
   "fr": "Applaudissement",
@@ -30867,6 +30897,24 @@
   "rm": "Tasta da spazi",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Legende": {
+  "en": "Legend",
+  "fr": "Légende",
+  "it": "Legenda",
+  "rm": "Legenda"
+ },
+ "Legende ausblenden (Knopf «Legende» = wieder zeigen)": {
+  "en": "Hide legend (button «Legend» = show again)",
+  "fr": "Masquer la légende (bouton «Légende» = afficher de nouveau)",
+  "it": "Nascondi la legenda (pulsante «Legenda» = mostra di nuovo)",
+  "rm": "Zuppentar la legenda (buttun «Legenda» = mussar puspè)"
+ },
+ "Legende verschieben (ziehen)": {
+  "en": "Move legend (drag)",
+  "fr": "Déplacer la légende (glisser)",
+  "it": "Sposta la legenda (trascina)",
+  "rm": "Spustar la legenda (trair)"
+ },
  "Legföhre": {
   "en": "Mountain pine",
   "fr": "Pin couché",
@@ -31353,6 +31401,18 @@
   "fr": "Stick gauche",
   "it": "Stick sinistro",
   "rm": "Stick sanester"
+ },
+ "Linker Stick fahren · rechter Stick Ansicht · L2 + rechter Stick Kopf von MoveEye · ✚ ↑ / ↓ Höhe der Kamera · %s zur Person · L3 Folgen · Options Menü": {
+  "en": "Left stick drive · right stick view · L2 + right stick MoveEye head · ✚ ↑ / ↓ camera height · %s to the person · L3 follow · Options menu",
+  "fr": "Stick gauche rouler · stick droit vue · L2 + stick droit tête de MoveEye · ✚ ↑ / ↓ hauteur de la caméra · %s vers la personne · L3 suivre · Options menu",
+  "it": "Stick sinistro guidare · stick destro vista · L2 + stick destro testa di MoveEye · ✚ ↑ / ↓ altezza della telecamera · %s alla persona · L3 seguire · Options menu",
+  "rm": "Stick sanester ir · stick dretg vista · L2 + stick dretg chau da MoveEye · ✚ ↑ / ↓ autezza da la camera · %s tar la persuna · L3 suandar · Options menu"
+ },
+ "Linker Stick gehen · rechter Stick Kamera · L2 + rechter Stick Kopf von MoveEye": {
+  "en": "Left stick walk · right stick camera · L2 + right stick MoveEye head",
+  "fr": "Stick gauche marcher · stick droit caméra · L2 + stick droit tête de MoveEye",
+  "it": "Stick sinistro camminare · stick destro telecamera · L2 + stick destro testa di MoveEye",
+  "rm": "Stick sanester ir · stick dretg camera · L2 + stick dretg chau da MoveEye"
  },
  "Linker Stick hoch": {
   "en": "Left stick up",
@@ -32422,6 +32482,12 @@
   "it": "Maggie ti sbarra la strada e abbaia. Meglio l'altra strada!",
   "rm": "Maggie sa metta en via e bagliaffa. Pli bain l'autra via!"
  },
+ "Maggie steuern (die Figur folgt): %s / Controller %s / Knopf «Maggie» – wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt": {
+  "en": "Steer Maggie (the figure follows): %s / controller %s / button «Maggie» – as in free exploring (Bindings …); locked in film scenes and puzzles",
+  "fr": "Diriger Maggie (le personnage suit) : %s / manette %s / bouton «Maggie» – comme en exploration libre (Affectation …) ; bloqué pendant les scènes de film et les énigmes",
+  "it": "Guidare Maggie (il personaggio segue): %s / controller %s / pulsante «Maggie» – come nell'esplorazione libera (Assegnazione …); bloccato nelle scene del film e negli enigmi",
+  "rm": "Manizzar Maggie (la figura suonda): %s / controller %s / buttun «Maggie» – sco cun explorar liber (Occupaziun …); bloccà en scenas da film ed enigmas"
+ },
  "Maggie steuern (die Figur folgt): H / Controller L3 / Knopf «Maggie» – Taste wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt": {
   "en": "Steer Maggie (the figure follows): H / controller L3 / button «Maggie» – key as in free exploring (Bindings …); locked in film scenes and puzzles",
   "fr": "Diriger Maggie (le personnage suit) : H / manette L3 / bouton «Maggie» – touche comme en exploration libre (Affectation …) ; bloqué pendant les scènes de film et les énigmes",
@@ -33116,6 +33182,12 @@
   "fr": "MIC",
   "it": "MIC",
   "rm": "MIC"
+ },
+ "Mic": {
+  "en": "Mic",
+  "fr": "Mic",
+  "it": "Mic",
+  "rm": "Mic"
  },
  "Micro PIR AS312": {
   "en": "Micro PIR AS312",
@@ -38086,6 +38158,12 @@
   "it": "OpenStreetMap non raggiungibile: mancano strade, bosco, acqua e recinzioni (nuovo tentativo al prossimo caricamento).",
   "rm": "OpenStreetMap betg cuntanschibel: vias, guaud, aua e saivs mancan (nov emprova cun il proxim chargiar)."
  },
+ "Options": {
+  "en": "Options",
+  "fr": "Options",
+  "it": "Options",
+  "rm": "Options"
+ },
  "Orange": {
   "en": "Orange",
   "fr": "Orange",
@@ -39512,6 +39590,12 @@
   "it": "il checksum non corrisponde",
   "rm": "la summa da controlla na correspunda betg",
   "?": "rm: Testkanal 21.11.2026 (Korrekturlesen)"
+ },
+ "PS": {
+  "en": "PS",
+  "fr": "PS",
+  "it": "PS",
+  "rm": "PS"
  },
  "PS5-Controller per Bluetooth koppeln, Liste mit Akku, Trennen, Vergessen": {
   "en": "Pair a PS5 controller via Bluetooth, list with battery, disconnect, forget",
@@ -44386,6 +44470,12 @@
   "fr": "Pré de jeux à la plage (endroit amusant)",
   "it": "Prato giochi in spiaggia (posto divertente)",
   "rm": "Prà da giugar a la spiaggia (plaz legher)"
+ },
+ "Spielzeug wechseln": {
+  "en": "Change toy",
+  "fr": "Changer de jouet",
+  "it": "Cambiare giocattolo",
+  "rm": "Midar il gieu"
  },
  "Spielzeug wechseln: Ball, Stock, Zerrseil": {
   "en": "Change toy: ball, stick, tug rope",

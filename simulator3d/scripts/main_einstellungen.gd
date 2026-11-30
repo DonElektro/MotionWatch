@@ -315,6 +315,7 @@ func _register_controls() -> void:
 	main.add_control("slider", "pad_dead", "Totzone der Sticks (höher = weniger Drift, aber träger)", func(): return main.pad_dead, func(v): main.pad_dead = v; main._settings_dirty = true, "Mover", {"min": 0.02, "max": 0.5, "step": 0.01, "sub": "Controller"})
 	main.add_control("slider", "pad_sens", "Empfindlichkeit von Kopf und Ansicht (Stick)", func(): return main.pad_sens, func(v): main.pad_sens = float(v), "Mover", {"min": 0.3, "max": 2.5, "step": 0.1, "sub": "Controller"})
 	main.add_control("toggle", "pad_inv_y", "Y umkehren (Stick hoch = Kopf / Blick runter)", func(): return main.pad_inv_y, func(v): main.pad_inv_y = bool(v), "Mover", {"sub": "Controller"})
+	main.add_control("toggle", "legende_an", "Controller-Legende zeigen (verschiebbar, ✕ = hier ausblenden)", func(): return main.legende_an, _legende_setzen, "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "pad_swap", "Sticks tauschen (links Mover / gehen, rechts Kopf / schauen)", func(): return main.pad_swap, func(v): main.pad_swap = bool(v), "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "pad_rumble", "Vibration (erwischt, Treffer, Alarm, die Kamera sieht dich)", func(): return main.pad_rumble, func(v): main.pad_rumble = bool(v), "Mover", {"sub": "Controller"})
 	main.add_control("slider", "explore_speed", "Tempo beim Erkunden (Shift / A = schneller)", func(): return main.ex_speed, func(v): if main.explore != null: main.explore.set_speed(v), "Mover", {"min": 0.5, "max": 10.0, "step": 0.1, "unit": "m/s"})   # 13.11.2026: bis 10 m/s, bleibt gespeichert (main.ex_speed)
@@ -796,3 +797,9 @@ func _ui_control(parent: Control, c: Dictionary) -> void:
 			parent.add_child(vb)
 			main.ui_rows[c.id] = hs
 			main.ui_items.append([vb, c.label, c.extra.get("expert", false), parent])
+
+
+func _legende_setzen(v) -> void:
+	"""29.11.2026: Einstellung «Controller-Legende zeigen» (legende.gd)"""
+	main.legende_an = bool(v)
+	main._settings_dirty = true

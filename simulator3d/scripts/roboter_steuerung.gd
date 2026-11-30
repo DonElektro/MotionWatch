@@ -340,12 +340,32 @@ static func taste_text(code: int) -> String:
 	return OS.get_keycode_string(code) if code != 0 else "–"
 
 
-static func pad_text(b: Dictionary) -> String:
+const PS_NAMEN := ["✕", "○", "□", "△", "Create", "PS", "Options", "L3", "R3", "L1", "R1", "D-Up", "D-Down", "D-Left", "D-Right", "Mic",
+		"P1", "P2", "P3", "P4", "Touchpad"]
+
+
+static func ps_erkannt(main = null) -> bool:
+	"""ist ein PlayStation-Controller verbunden (Godot-Name, auch der Controller im Browser)? Dann PS-Symbole statt Xbox-Namen"""
+	var namen := []
+	for d in Input.get_connected_joypads():
+		namen.append(Input.get_joy_name(d))
+	if main != null and main.get("explore") != null and main.explore.get("rp_name") != null and main.padmap != null and main.padmap.rp_on():
+		namen.append(str(main.explore.rp_name))
+	for n in namen:
+		var l := str(n).to_lower()
+		for w in ["playstation", "dualsense", "dualshock", "ps5", "ps4", "ps3", "sony", "054c"]:
+			if w in l:
+				return true
+	return false
+
+
+static func pad_text(b: Dictionary, ps := false) -> String:
 	if b.is_empty():
 		return "–"
 	if b["t"] == "knopf":
 		var i := int(b["i"])
-		return KNOPF_NAMEN[i] if i >= 0 and i < KNOPF_NAMEN.size() else T.t("Knopf %d") % i
+		var nn: Array = PS_NAMEN if ps else KNOPF_NAMEN
+		return nn[i] if i >= 0 and i < nn.size() else T.t("Knopf %d") % i
 	var i := int(b["i"])
 	var d := int(b.get("d", 1))
 	match i:
@@ -358,9 +378,9 @@ static func pad_text(b: Dictionary) -> String:
 		JOY_AXIS_RIGHT_Y:
 			return T.t("Rechter Stick runter") if d > 0 else T.t("Rechter Stick hoch")
 		JOY_AXIS_TRIGGER_LEFT:
-			return "LT"
+			return "L2" if ps else "LT"
 		JOY_AXIS_TRIGGER_RIGHT:
-			return "RT"
+			return "R2" if ps else "RT"
 	return T.t("Achse %d") % i + (" +" if d > 0 else " -")
 
 
@@ -1440,7 +1460,7 @@ func _map_fill() -> void:
 				T.t("Taste zuweisen"))
 		kb.custom_minimum_size = Vector2(bk, 0)
 		kb.clip_text = true
-		var pb := _knopf(row, pad_text((p["pad"] as Dictionary).get(aid, {})), func(): start_capture.call_deferred(aid, "pad"),
+		var pb := _knopf(row, pad_text((p["pad"] as Dictionary).get(aid, {}), ps_erkannt(lab.get("main"))), func(): start_capture.call_deferred(aid, "pad"),
 				T.t("Controller-Knopf oder Achse zuweisen"))
 		pb.custom_minimum_size = Vector2(bp, 0)
 		pb.clip_text = true

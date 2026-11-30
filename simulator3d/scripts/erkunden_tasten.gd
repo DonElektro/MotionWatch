@@ -14,6 +14,14 @@ extends Node
 ##   * Gehen: W A S D / Shift (die Pfeiltasten fahren wie bisher dazu); der Controller-Stick bleibt der eine Stick von padmap.gd.
 ##   * Feste Tasten (nicht belegbar): Esc (schliessen / Erkunden beenden), Pos1, Bild ↑ / ↓, J (Mitspieler), F1 (Hilfe), Tab (Camp);
 ##     Zweittasten F (= Klettern) und Ziffernblock + / − (= Zoom), solange sie in der Belegung frei sind.
+## PS5-Standard (Besitzer 29.11.2026, 18:10): «Standard» folgt den üblichen PS5-Third-Person-Regeln (linker Stick gehen,
+##   rechter Stick Kamera, L3 sprinten (an bis zum Anhalten), R3 Ansicht, ✕ springen, ○ ducken (Hund: Platz), □ Aktion /
+##   klettern, △ Person ⇄ Hund, R2 werfen (Hund: festbeissen), L2 tippen Feldstecher, L2 halten + rechter Stick = Kopf von
+##   MoveEye, L1 halten Trick-Rad, R1 Spielzeug wechseln (Hund: Sitz), Steuerkreuz ↑ Lampe → Rucksack ↓ Nachtsicht ← Ort
+##   merken, Touchpad drücken = Karte, Options = Menü (padmap.gd)). Die frühere Belegung bleibt als Profil «Klassisch
+##   (bisher)». Gilt beim Erkunden als Person / Hund, im Mover (padmap.gd: Sticks, △ = zur Person, ✚ ↑ / ↓ = Höhe der
+##   Kamera) und in den Kapiteln (kit_abenteuer.gd). Eine Aktion «Als Person» / «Als Hund» geht einer allgemeinen mit
+##   derselben Belegung vor (R2: werfen / festbeissen) - das gilt nicht als doppelt.
 ## Steuerbefehl {"action": "explore", "tasten": {"profil": name, "neu": name, "belege": [aktion, "taste" | "pad", wert],
 ##   "standard": true, "loeschen": true, "fenster": bool, "druecken": aktion}} - Zustand unter «person» → «tasten».
 
@@ -32,6 +40,7 @@ const AKTIONEN := [
 	["gestalten", "Figur gestalten", "druck", "allgemein"], ["umsteigen", "Zurück in den Mover", "druck", "allgemein"],
 	["kam_links", "Kamera nach links drehen", "halten", "allgemein"], ["kam_rechts", "Kamera nach rechts drehen", "halten", "allgemein"],
 	["kam_hoch", "Kamera nach oben neigen", "halten", "allgemein"], ["kam_runter", "Kamera nach unten neigen", "halten", "allgemein"],
+	["karte", "Karte", "druck", "allgemein"], ["spielzeug", "Spielzeug wechseln", "druck", "allgemein"],
 	["vor", "Vorwärts", "halten", "gehen"], ["zurueck", "Rückwärts", "halten", "gehen"], ["links", "Links", "halten", "gehen"],
 	["rechts", "Rechts", "halten", "gehen"], ["rennen", "Rennen (halten)", "halten", "gehen"],
 	["sprung", "Springen", "druck", "gehen"], ["klettern", "Klettern / abseilen", "druck", "gehen"],
@@ -40,6 +49,7 @@ const AKTIONEN := [
 	["feldstecher", "Feldstecher", "druck", "person"], ["p_beissen", "Hund: Festbeissen", "druck", "person"],
 	["h_platz", "Platz", "druck", "hund"], ["h_schnueffeln", "Schnüffeln", "druck", "hund"], ["h_bellen", "Bellen", "druck", "hund"],
 	["h_beissen", "Festbeissen", "druck", "hund"], ["h_rad", "Trick-Rad (2. Belegung)", "rad", "hund"],
+	["h_sitz", "Sitz", "druck", "hund"],
 	["lampe", "Stirnlampe", "druck", "ausruestung"], ["rucksack", "Rucksack-Menü", "druck", "ausruestung"],
 	["ort", "Ort merken", "druck", "ausruestung"], ["uhr_zurueck", "Uhr zurück", "druck", "ausruestung"],
 	["uhr_vor", "Uhr vor", "druck", "ausruestung"], ["nacht", "Nachtsicht (Feldstecher)", "druck", "ausruestung"],
@@ -62,9 +72,13 @@ var _pad_vor := {}                    # Belegung (bind_key) -> gedrückt im letz
 var _rad_von := ""                    # die Belegung, die das Trick-Rad gerade hält
 var _rad_kurz := []                   # Aktionen für ein kurzes Tippen dieser Belegung
 var letzte := ""                      # zuletzt ausgelöste Aktion (Tests, Anzeige)
+var sprint := false                   # L3 (PS5): sprinten an, bis man anhält
+var _still_t := 0.0
+var _l2 := {}                         # L2 (PS5): {t0, stick} - tippen = Feldstecher, halten + rechter Stick = Kopf von MoveEye
 
 
 func _ready() -> void:
+	preload("res://scripts/web.gd")._symbols()          # ✕ ○ □ △ ✚ auch ohne Systemschrift (Handy, Web, Linux): schrift/symbole.ttf
 	_layer = CanvasLayer.new()
 	_layer.layer = 25                   # (über dem grünen Stick und den Leisten)
 	add_child(_layer)
@@ -89,10 +103,46 @@ static func steu_neu():
 	s.std_cb = standard
 	s.paar_ok_cb = paar_ok
 	s.laden()
+	if not s.profile.has(KLASSISCH):                 # die alte Belegung bleibt als Profil (aktiv bleibt, was man gewählt hat)
+		s.profile[KLASSISCH] = Steu._sauber(klassisch(), standard())
+		s.speichern()
 	return s
 
 
+const KLASSISCH := "Klassisch (bisher)"
+const L2_ACHSE := JOY_AXIS_TRIGGER_LEFT
+const TOUCHPAD := JOY_BUTTON_TOUCHPAD
+
+
+static func _tasten() -> Dictionary:
+	return {"wechsel": KEY_H, "rad": KEY_T, "leiste": KEY_T, "werfen": KEY_Q, "panel": KEY_F2, "tv": KEY_F3,
+			"ansicht": KEY_V, "fotomodus": KEY_P, "gestalten": KEY_I, "umsteigen": KEY_U,
+			"vor": KEY_W, "zurueck": KEY_S, "links": KEY_A, "rechts": KEY_D, "rennen": KEY_SHIFT, "sprung": KEY_SPACE,
+			"klettern": KEY_E, "sitzen": KEY_X, "haltung": KEY_C, "liegen": KEY_Z, "feldstecher": KEY_B, "p_beissen": KEY_G,
+			"h_platz": KEY_Z, "h_schnueffeln": KEY_C, "h_bellen": KEY_B, "h_beissen": KEY_G,
+			"lampe": KEY_L, "rucksack": KEY_R, "ort": KEY_O, "uhr_zurueck": KEY_COMMA, "uhr_vor": KEY_PERIOD, "nacht": KEY_N,
+			"zoom_rein": KEY_PLUS, "zoom_raus": KEY_MINUS}
+
+
 static func standard() -> Dictionary:
+	"""PS5-Standard (29.11.2026, 18:10): Tastatur wie bisher, der Controller nach den üblichen PS5-Third-Person-Regeln"""
+	return {"tasten": _tasten(),
+		"pad": {"vor": Steu._ax(JOY_AXIS_LEFT_Y, -1), "zurueck": Steu._ax(JOY_AXIS_LEFT_Y, 1), "links": Steu._ax(JOY_AXIS_LEFT_X, -1),
+			"rechts": Steu._ax(JOY_AXIS_LEFT_X, 1), "rennen": Steu._bt(JOY_BUTTON_LEFT_STICK), "ansicht": Steu._bt(JOY_BUTTON_RIGHT_STICK),
+			"kam_links": Steu._ax(JOY_AXIS_RIGHT_X, -1), "kam_rechts": Steu._ax(JOY_AXIS_RIGHT_X, 1),
+			"kam_hoch": Steu._ax(JOY_AXIS_RIGHT_Y, -1), "kam_runter": Steu._ax(JOY_AXIS_RIGHT_Y, 1),
+			"sprung": Steu._bt(JOY_BUTTON_A), "haltung": Steu._bt(JOY_BUTTON_B), "h_platz": Steu._bt(JOY_BUTTON_B),
+			"klettern": Steu._bt(JOY_BUTTON_X), "wechsel": Steu._bt(JOY_BUTTON_Y),
+			"werfen": Steu._ax(JOY_AXIS_TRIGGER_RIGHT, 1), "h_beissen": Steu._ax(JOY_AXIS_TRIGGER_RIGHT, 1),
+			"feldstecher": Steu._ax(L2_ACHSE, 1), "rad": Steu._bt(JOY_BUTTON_LEFT_SHOULDER),
+			"spielzeug": Steu._bt(JOY_BUTTON_RIGHT_SHOULDER), "h_sitz": Steu._bt(JOY_BUTTON_RIGHT_SHOULDER),
+			"lampe": Steu._bt(JOY_BUTTON_DPAD_UP), "rucksack": Steu._bt(JOY_BUTTON_DPAD_RIGHT), "nacht": Steu._bt(JOY_BUTTON_DPAD_DOWN),
+			"ort": Steu._bt(JOY_BUTTON_DPAD_LEFT), "karte": Steu._bt(TOUCHPAD)},
+		"umkehren": [], "totzone": 0.15}
+
+
+static func klassisch() -> Dictionary:
+	"""die Belegung bis 29.11.2026 (Profil «Klassisch (bisher)»): Sticks und Knöpfe des Simulators (padmap.gd), dazu ✚ / L3"""
 	return {"tasten": {"wechsel": KEY_H, "rad": KEY_T, "leiste": KEY_T, "werfen": KEY_Q, "panel": KEY_F2, "tv": KEY_F3,
 			"ansicht": KEY_V, "fotomodus": KEY_P, "gestalten": KEY_I, "umsteigen": KEY_U,
 			"vor": KEY_W, "zurueck": KEY_S, "links": KEY_A, "rechts": KEY_D, "rennen": KEY_SHIFT, "sprung": KEY_SPACE,
@@ -130,8 +180,8 @@ static func paar_ok(a: String, b: String) -> bool:
 	"""dieselbe Belegung für a und b ist gewollt: nie zugleich gültig (Person / Hund) oder Trick-Rad + kurz tippen"""
 	var ka := kontext_von(a)
 	var kb := kontext_von(b)
-	if ka != "alle" and kb != "alle" and ka != kb:
-		return true
+	if ka != kb:
+		return true                                   # Person / Hund für sich, und «Als …» geht «allgemein» vor (gewollt)
 	var ra := art_von(a) == "rad"
 	var rb := art_von(b) == "rad"
 	return ra != rb and (art_von(a) == "druck" or art_von(b) == "druck")
@@ -172,6 +222,9 @@ func _treffer(bk: String) -> Array:
 		var pb: Dictionary = (p["pad"] as Dictionary).get(id, {})
 		if (k != 0 and "k%d" % k == bk) or (not pb.is_empty() and Steu.bind_key(pb) == bk):
 			out.append(id)
+	var eigen := out.filter(func(i): return kontext_von(str(i)) != "alle" and art_von(str(i)) == "druck")
+	if not eigen.is_empty():                          # «Als Person» / «Als Hund» geht vor (PS5: R2 werfen / festbeissen)
+		out = out.filter(func(i): return kontext_von(str(i)) != "alle" or art_von(str(i)) != "druck")
 	return out
 
 
@@ -184,8 +237,63 @@ func kamera_links() -> void:
 	p["pad"]["kam_rechts"] = Steu._ax(JOY_AXIS_LEFT_X, 1)
 	p["pad"]["kam_hoch"] = Steu._ax(JOY_AXIS_LEFT_Y, -1)
 	p["pad"]["kam_runter"] = Steu._ax(JOY_AXIS_LEFT_Y, 1)
+	if str(p["pad"].get("vor", {}).get("t", "")) == "achse":   # (PS5: das Gehen kommt dafür auf den rechten Stick)
+		p["pad"]["vor"] = Steu._ax(JOY_AXIS_RIGHT_Y, -1)
+		p["pad"]["zurueck"] = Steu._ax(JOY_AXIS_RIGHT_Y, 1)
+		p["pad"]["links"] = Steu._ax(JOY_AXIS_RIGHT_X, -1)
+		p["pad"]["rechts"] = Steu._ax(JOY_AXIS_RIGHT_X, 1)
 	steu.speichern()
 	steu._map_fill()
+
+
+func ps5() -> bool:
+	"""gilt die PS5-Art (Gehen auf dem linken Stick)?"""
+	var b: Dictionary = (prof()["pad"] as Dictionary).get("vor", {})
+	return str(b.get("t", "")) == "achse" and int(b.get("i", -1)) in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]
+
+
+func kopf_l2() -> bool:
+	"""PS5: L2 halten + rechter Stick = der Kopf von MoveEye (wenn die Kamera auf dem rechten Stick liegt)"""
+	return ps5() and kamera_auf_stick(1)
+
+
+func halten_l2() -> bool:
+	return _pad_an(Steu._ax(L2_ACHSE, 1)) > 0.5
+
+
+func _rechter_stick() -> float:
+	var pm = main.padmap
+	if pm == null:
+		return 0.0
+	var v := 0.0
+	for d in pm.devices():
+		v = maxf(v, Vector2(pm.raw_axis(JOY_AXIS_RIGHT_X, d), pm.raw_axis(JOY_AXIS_RIGHT_Y, d)).length())
+	return v
+
+
+func ps_controller() -> bool:
+	return Steu.ps_erkannt(main)
+
+
+func pad_hilfe() -> String:
+	"""die Controller-Hilfe aus der eigenen Belegung (PS-Symbole bei einem PlayStation-Controller, sonst Xbox-Namen)"""
+	var out := []
+	var gesehen := {}
+	for a in AKTIONEN:
+		var id := str(a[0])
+		if not gilt(id) or art_von(id) == "halten" and not id in ["rennen"]:
+			continue
+		var b: Dictionary = (prof()["pad"] as Dictionary).get(id, {})
+		if b.is_empty():
+			continue
+		var bk := Steu.bind_key(b)
+		if gesehen.has(bk + id):
+			continue
+		gesehen[bk + id] = true
+		out.append("%s %s" % [Steu.pad_text(b, ps_controller()), T.t(str(a[1]))])
+	if ps5():
+		out.push_front(T.t("Linker Stick gehen · rechter Stick Kamera · L2 + rechter Stick Kopf von MoveEye"))
+	return " · ".join(PackedStringArray(out))
 
 
 func kamera_auf_stick(stick: int) -> bool:
@@ -302,6 +410,12 @@ func _pad_an(b: Dictionary) -> float:
 	var pm = main.padmap
 	if b.is_empty() or pm == null:
 		return 0.0
+	if str(b["t"]) == "knopf" and int(b["i"]) == TOUCHPAD:
+		for d in pm.devices():                        # (der Browser-Controller: Taste 17 der Standard-Belegung)
+			if (d == WEB_PAD and pm.rp_on() and main.explore.rp_bt.size() > 17 and float(main.explore.rp_bt[17]) > 0.5) \
+					or (d != WEB_PAD and Input.is_joy_button_pressed(d, TOUCHPAD)):
+				return 1.0
+		return 0.0
 	if str(b["t"]) == "knopf":
 		var nm: String = GB_NAME.get(int(b["i"]), "")
 		for d in pm.devices():
@@ -339,10 +453,26 @@ func pad_tick() -> void:
 		var on := _pad_an(pb) > Steu.SCHWELLE
 		var war := bool(_pad_vor.get(bk, false))
 		_pad_vor[bk] = on
+		if bk == Steu.bind_key(Steu._ax(L2_ACHSE, 1)) and kopf_l2():
+			if on and not war:                        # L2: tippen = die Aktion (Feldstecher), halten + rechter Stick = Kopf
+				_l2 = {"t0": main.now(), "stick": false}
+			elif on and _rechter_stick() > 0.4:
+				_l2["stick"] = true
+			elif war and not on:
+				if not bool(_l2.get("stick", false)) and main.now() - float(_l2.get("t0", 0.0)) < 0.45:
+					_ausloesen(bk, "pad")
+				_l2 = {}
+			continue
 		if on and not war:
+			if "rennen" in _treffer(bk) and str(pb["t"]) == "knopf":
+				sprint = not sprint                       # L3 (PS5): sprinten an / aus
 			_ausloesen(bk, "pad")
 		elif war and not on and _rad_von == bk:
 			_rad_los()
+	if sprint:                                        # anhalten = sprinten aus
+		_still_t = _still_t + get_process_delta_time() if gehen().length() < 0.15 else 0.0
+		if _still_t > 0.4:
+			sprint = false
 
 
 func halten(id: String) -> float:
@@ -353,6 +483,13 @@ func halten(id: String) -> float:
 	var k := taste_von(id)
 	if k != 0 and Input.is_key_pressed(k):
 		v = 1.0
+	if id == "rennen" and sprint:
+		v = 1.0
+	if id.begins_with("kam_") and kopf_l2() and halten_l2():
+		return v                                      # L2 gehalten: der rechte Stick dreht den Kopf von MoveEye, nicht die Kamera
+	var pbx: Dictionary = (prof()["pad"] as Dictionary).get(id, {})
+	if id == "rennen" and str(pbx.get("t", "")) == "knopf":
+		return v                                      # (L3 schaltet um, siehe pad_tick)
 	return maxf(v, _pad_an((prof()["pad"] as Dictionary).get(id, {})))
 
 
@@ -410,6 +547,15 @@ func aktion(id: String, quelle := "") -> void:
 			h.festbeissen()
 		"h_platz":
 			h.trick("platz")
+		"h_sitz":
+			h.trick("sitz")
+		"spielzeug":
+			h.spielzeug_wechseln()
+		"karte":
+			if main.karte != null and main.karte.visible:
+				main.karte.visible = false
+			else:
+				main.open_map()
 		"h_schnueffeln":
 			h.trick("schnueffeln")
 		"h_bellen":

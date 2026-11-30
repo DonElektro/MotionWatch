@@ -145,6 +145,26 @@ func _lauf() -> void:
 	var ok2: bool = await _bis(func(): return k.maggie_gesteuert, 25.0)
 	pruef(ok2 and k.maggie_abstand() <= 25.5, "sobald sie nah ist: umgeschaltet (%.1f m)" % k.maggie_abstand())
 	k.maggie_wechsel(false)
+	# «Steuerung» im Pausenmenü (29.11.2026): eigenes Feld, ganz im Bild, verschiebbar, ✕ = zu
+	const Leg = preload("res://scripts/legende.gd")
+	k.pause(true)
+	await _warte(0.3)
+	k.hud.hilfe_zeigen(true)
+	await _warte(0.3)
+	var hp: PanelContainer = k.hud.hilfe_panel
+	var vr := Rect2(Vector2.ZERO, hp.get_viewport_rect().size)
+	pruef(hp.visible and not k.hud._menu.is_ancestor_of(hp) and hp.position.y >= 4.0,
+			"Steuerung: eigenes Feld (nicht mehr unten im Menü), oben nicht abgeschnitten (%s)" % hp.get_global_rect())
+	var p0: Vector2 = hp.position
+	Leg.setzen(m, "kit_hilfe", {"x": -60.0, "y": 30.0})
+	await _warte(0.3)
+	pruef(hp.position.distance_to(p0 + Vector2(-60, 30)) < 2.0 or not vr.encloses(Rect2(p0 + Vector2(-60, 30), hp.size)), "Steuerung: verschoben (%s → %s)" % [p0, hp.position])
+	k.hud.hilfe_griff._x.pressed.emit()
+	await _warte(0.3)
+	pruef(not hp.visible, "Steuerung: ✕ = zu")
+	k.hud.hilfe_zeigen(true)
+	pruef(hp.visible, "Steuerung: Knopf «Steuerung» = wieder da")
+	k.pause(false)
 	_ende()
 
 
