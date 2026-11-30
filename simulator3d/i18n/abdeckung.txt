@@ -1,18 +1,19 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9193 (Stellen: 12804)
-Übersetzt: en 9193, fr 9193, it 9193, rm 9193
-Unsicher markiert: 682
+Texte gesamt: 9476 (Stellen: 13148)
+Übersetzt: en 9476, fr 9476, it 9476, rm 9476
+Unsicher markiert: 951
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 565 Stellen
-Nicht mehr im Code (noch in texte.json): 439
+Nicht mehr im Code (noch in texte.json): 495
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 34435, schlüssel 27075, keine Wörter 17505, index 12243, technisch 4387, doc 3141, einheit 388, log 232, html 214, englisch 152, stringname 137, pfad 130, klasse 52, shader 6
+Übersprungen (Grund: Anzahl): kennung 35374, schlüssel 28231, keine Wörter 18251, index 12386, technisch 4552, doc 3235, einheit 389, log 235, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
   main_einstellungen.gd    405    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
+  kit_k6_daten.gd          253     0
   abenteuer_figuren_daten.gd   238     0
   main.gd                  214    10
   game.gd                  211    32
@@ -74,6 +75,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   erkunden_gestalten.gd     50     3
+  kit_k6.gd                 50     0
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
   draco.gd                  47     0
@@ -197,6 +199,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   schnittstelle.gd          10     7
   hund_tricks.gd            10     0
   headpad.gd                10     2
+  kit_k6_bib.gd              9     0
   fassaden.gd                9     0
   tier_modell.gd             9     1
   gameschwitzen.gd           9     0
@@ -220,6 +223,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_schalter.gd        6     0
   erkunden_touch.gd          6     0
   gamewatch.gd               6     0
+  kit_k6_gelaende.gd         6     0
   autostart.gd               5     0
   visitlog.gd                5     0
   figur.gd                   5     0
@@ -258,6 +262,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   devzugang.gd               1     0
   gaeste.gd                  1     0
   hund_rad.gd                1     0
+  k6_frei.gd                 1     0
   markierkarte.gd            1     0
   minimap.gd                 1     0
   net.gd                     1     1
@@ -309,6 +314,7 @@ Unsicher:
   'Der PC fährt herunter …': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
   'Der PC startet neu …': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
   'Der PC startet neu ins BIOS …': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Ein kühler Luftzug kommt aus der Kluft …': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Die Karte des Grossvaters (neu)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Das Bergtal fehlt – das Abenteuer braucht die Szene Bergtal.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Folge dem Bach durch die Schlucht': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -866,6 +872,274 @@ Unsicher:
   'Luftzug aus der Wand. Drei Grad kälter. Dahinter ist kein Berg.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Ein Gang. Ganz hinten … ist Licht.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Ich bleibe hier. Mit dem Schatz. Und diesmal warte ich wirklich.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wechseln': rm: Kapitel 6 30.11.2026 (Korrekturlesen)
+  'Figur / Maggie wechseln (H)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Fotografieren': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Du bist Maggie · «Wechseln» = zurück · Aktion = holen / festbeissen': rm: Kapitel 6 30.11.2026 (Korrekturlesen)
+  'Du bist Maggie · H / «Wechseln» = zurück · Aktion = holen / festbeissen · Leertaste = springen · C = schnüffeln': rm: Kapitel 6 30.11.2026 (Korrekturlesen)
+  'Maggie zuerst – sie passt besser durch.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu niedrig. Kriechen! (C – zweimal; Handy: Ducken)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu eng. Seitwärts durchzwängen (Aktion).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu kurz gesprungen! … zurück.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Lücke! Nur mit einem Sprung (Leertaste).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu breit zum Springen. Das Brett liegt drüben.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hier ist der Vorhang dünn. Ducken (C) – dann an der Wand entlang.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Brrr! Da ist der Vorhang dick. Klatschnass – zurück.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Grün und glatt! … zurück. Nur die hellen Steine.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinmannli %d / 12': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Gefunden! Maggie hat die Dose.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Festbeissen, Maggie – und ziehen!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Grrr – sie hat das Seil! Sie zieht!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tier-Album: %s (%d / 12)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu schnell – das Tier ist weg. Es kommt wieder, wenn du leise bist.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Skizze · Seite 4': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ducken und still sein …': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da – eine Hirschkuh mit Kalb. Und ein Fuchs, der Mäuse springt. Foto!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kalte Luft. Und darüber – sein Zeichen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Sackgasse. Nach einem Meter ist Schluss.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Viel zu eng. Maggie schnuppert – und kommt mit einem Spinnennetz auf der Nase zurück.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Steine und oben ein Zeiger. Das ist seins.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rund und unordentlich. Einfach Schutt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hopp – runter mit dir.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie, such die Spur!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '%s Armlängen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ducken, Maggie bei Fuss, und ganz still sein. Zwanzig Sekunden.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Komm, Maggie. Ich trag dich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie – hol das Seil!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hallo! … hallo … hallo …': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Dreh dich, bis die Skizze passt – und such den Platz': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Einfach sitzen. Und schauen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Warten. Die Sonne wandert zum Riedspitz.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Noch nicht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Mein Infrarot ist ratlos. Das ist neu.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Nur Fels. Schöner Fels. Aber nur Fels.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Foto: %s': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das versteckte Tal': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ende von Kapitel 6 – Fortsetzung folgt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Wärmebild ein / aus': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Diesen Riss nehmen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Stirnlampe ein / aus': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seitwärts durchzwängen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinmannli ansehen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie hinunterheben': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Baum umarmen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Still sein und schauen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie, hol das Seil!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie auf den Arm nehmen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Laut rufen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Skizze hochhalten': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Auf die Steinbank sitzen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Warten, bis die Sonne den Riedspitz berührt': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Wand untersuchen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Leise Pfoten': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kein Tier aufgescheucht – nie gerannt, wenn Tiere nah waren.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinmannli-Leser': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Alle 12 Steinmannli des {bezug}s gefunden.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinter dem Vorhang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Durch den Zweiten Fall, ohne nass zu werden.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Trockene Pfoten': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'In der Schlucht kein Fuss und keine Pfote im Wasser.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Talhüter': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Alles fotografiert, nichts mitgenommen. Das Tal bleibt, wie es ist.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 1': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'In einer Blechdose in der Ritze. Maggie hat sie geholt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 2': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Unter dem Steinmannli auf der Kanzel.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 3': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Unter den Wurzeln der dicksten Arve.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 4': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinter dem Wasserfall, in der trockenen Nische.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die letzte Tagebuchseite': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Rastplatz, unter dem überhängenden Block.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«{jahr}. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo. Ich bin dem Zug nachgekrochen. Was ich gefunden habe, schreibe ich nicht auf. Ich zeichne nur mein Zeichen – und Steinmannli, wie nur ich sie baue: drei Steine, und oben ein kleiner Zeiger.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Ein Jahr nach {jahr}. Ich bin wieder hier. Ich habe niemandem davon erzählt, nicht einmal Toni hätte ich es erzählt, glaube ich. Ein Ort, den keiner kennt, gehört den Tieren. Wenn ich ihn verrate, kommen Wege. Dann Bänke. Dann Leute. Dann gehen die Tiere. Also schweige ich – und schaue.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rückseite: «Mein Zeichen ist in der dicksten Arve, auf meiner Augenhöhe. Sie wird wachsen – mein Zeichen nicht.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Diese Arve war schon alt, als mein Grossvater geboren wurde. Der Tannenhäher pflanzt sie, ohne es zu wissen: er versteckt die Nüsschen und vergisst ein paar. Hundert Jahre später steht ein Baum. Ich habe gelernt: die besten Dinge hier hat niemand geplant. Darum plane ich hier nichts.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Rand: «In der Schlucht: nur auf die hellen Steine. Die dunklen sind grün und glatt.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Hinter dem Wasser ist es so laut, dass man nichts mehr denkt. Hier sitze ich manchmal eine Stunde. Ich habe an Toni gedacht. Ich hätte ihm dieses Tal so gern gezeigt. Aber ein Versprechen ist ein Versprechen – und ein Geheimnis ist ein Geheimnis. Ich glaube, er hätte es verstanden. Ich hoffe es.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rückseite: eine Bleistiftskizze – der Talschluss, der dünne Wasserfall genau zwischen zwei Zacken, links vorne ein grosser Block.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Wer das hier liest, hat meine Karte, meine Steinmannli und meine Dose gefunden. Dann bist es du, {name}. Ich habe dieses Tal nie jemandem gezeigt. Nicht, weil ich es für mich wollte – sondern weil es niemandem gehört. Ich habe hier nie etwas mitgenommen: keinen Kristall, keine Blume, keinen Stein. Nur Bilder im Kopf. Mach es auch so. Schau, so lange du willst. Und dann geh leise wieder. Am Ende des Tals habe ich etwas gefunden, das ich nicht verstehe. Vielleicht verstehst du es. Geh hin, wenn die Sonne den Riedspitz berührt. – Dein {bezug}»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rauchquarz': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Druse mit Rauchquarz. Sie bleibt, wo sie ist. Wir nehmen nur das Bild mit.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Gemsband-Kanzel': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da unten die Klamm. Da kommt niemand herein. Darum ist das Tal leer.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Arvenzapfen mit Tannenhäher-Loch': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Tannenhäher war schneller.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Vorratskammer einer Maus': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Arvennüsschen, ordentlich gestapelt. Ordentlicher als mein Speicher.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Moosblock': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Lichtung unter dem Moosblock. Ein guter Platz zum Schauen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steg-Brett mit Seil': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Brett des {bezug}s. Das Seil hat er selbst geknüpft.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Kristallader. Sie glitzert nur, wenn die Sonne in die Schlucht scheint.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Aussicht über die Wiese': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Von hier oben: Murmeltiere überall. Und keiner von ihnen hat uns bemerkt. Glaube ich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ammonit': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Ammonit im Kalk. Hier war einmal Meer.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seelilien-Stielglieder': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kleine Steinscheiben im Bachkies: Seelilien. Noch mehr Meer.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Blechbecher': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Sein Becher. Am Haken, wo er ihn hingehängt hat.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kerben im Fels': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Dreiundzwanzig Striche. Dreiundzwanzig Sommer.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Talschluss': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das ganze Tal im Abendlicht. Kein Weg, kein Dach, kein Zaun.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Fluorit': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein grüner Fluorit im Blockschutt. Schön. Und er bleibt hier.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinbock (weiss)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tannenhäher': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rothirsch': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Wasseramsel': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Kluft': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Morgen nach dem Sonnenaufgang. Die Kristallkluft. Das Versprechen ist eingelöst.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da hinten zieht es. Spürst du das?': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Luftzug, 3 Grad kälter. Hinter dieser Wand ist kein Berg. Da ist … draussen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Geh du. Es ist die Karte von deinem {bezug}. Ich bleibe hier – und diesmal warte ich wirklich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Und wenn ich nicht zurückkomme?': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Dann komme ich dich holen. Zu langsam bist du ja.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Luftzug': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Risse, alle gleich dunkel. Aber nur einer führt irgendwohin.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Welcher Riss ist der Gang? Wärmebild und IR-Licht von MoveEye helfen (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kalte Luft ist im Wärmebild dunkel. Und der {bezug} hat immer ein Zeichen hinterlassen – im IR-Licht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der mittlere Riss. Dunkel im Wärmebild, und darüber zwei Linien und ein Kreuz.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der hier. Kalte Luft – und sein Zeichen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Breite: vierzig Zentimeter. Für dich knapp. Für Maggie: eine Autobahn.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie zuerst': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie zuerst: schick sie in den Riss (Aktion) – oder steuere sie selbst (H / Pfote)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Riss: Aktion = «Maggie, such!». Oder Taste H (Handy: Pfote) – dann steuerst du Maggie selbst.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Blechdose! Gut gemacht, Maggie.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '{jahr}. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Was ich gefunden habe, schreibe ich nicht auf. Ich zeichne nur mein Zeichen – und Steinmannli, wie nur ich sie baue: drei Steine, und oben ein kleiner Zeiger.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Gang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Stirnlampe an. Und wo es niedrig wird: kriechen (C, Handy: Ducken).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kriech durch den Gang nach Westen – zur hellen Stelle': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu niedrig zum Gehen: zweimal C (Handy: Ducken, dann Kriechen).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seitwärts durch den Spalt hinaus (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Ende: Aktion = seitwärts durchzwängen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ich sehe gar nichts.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Luftfeuchtigkeit 100 Prozent. Prognose: in 20 Minuten Sicht. Bis dahin: ich sehe auch nichts.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Jemand war hier. Jemand mit vier Beinen und keiner Stirnlampe.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Folge den Steinmannli dem Felsband entlang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Steine und ein Zeiger. Der Zeiger zeigt, wohin es geht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Welches Steinmannli?': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Steinhaufen. Nur einer ist von ihm.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Welches Steinmannli ist vom {bezug}? Sieh sie dir an (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 1: drei Steine, und oben ein kleiner Zeiger.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das vorne am Hang. Genau drei Steine, oben der längliche.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Steine und ein Zeiger. Er zeigt das Band hinunter.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Weiter, wohin der Zeiger zeigt': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der erste Blick': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Dann reisst der Nebel auf.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Unten ein grünes Tal. Dunkler Arvenwald, ein silberner Bach, Wasserfälle, eine Wiese voller Blumen. Kein Weg, kein Dach, kein Zaun.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Und da steht er. Weiss wie Schnee. Er rennt nicht weg.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein weisser Steinbock. Wahrscheinlichkeit: sehr klein. Ich mache ein Foto, bevor er es sich anders überlegt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Unter dem Steinmannli auf der Kanzel liegt etwas': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Dose unter dem Steinmannli, ganz vorne auf der Kanzel.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Jahr nach {jahr}. Ich bin wieder hier. Ich habe niemandem davon erzählt, nicht einmal Toni hätte ich es erzählt, glaube ich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Ort, den keiner kennt, gehört den Tieren. Wenn ich ihn verrate, kommen Wege. Dann Bänke. Dann Leute. Dann gehen die Tiere. Also schweige ich – und schaue.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Er hat es geheim gehalten. Nicht für sich. Für die Tiere.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Stufe': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steig das Band hinunter bis zur hohen Felsstufe': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu hoch für Maggie.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Heb Maggie die hohe Stufe hinunter (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ganz vorne an der Kante: Aktion = «Maggie hinunterheben».': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Spring selbst hinunter (Leertaste)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Gemsband': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Band ist abgebrochen. Der Steinbock wartet, bis man ihm folgt – dann geht er voraus, über ein schmales Gemsband.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da? Das ist ja kaum breiter als mein Fuss.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinböcke haben vier Füsse. Du hast zwei und mich. Ich helfe beim Zuschauen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Lass Maggie die Spur des Steinbocks suchen (Aktion – oder als Maggie: C schnüffeln)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Nah am Bruch: Aktion = «Maggie, such die Spur!».': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Folge der Spur – über die Lücke springen (Leertaste)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Langsam an die Kante. Dann ein kleiner Sprung über die Lücke.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Geschafft. Und unten: Wald.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinunter zum Wald': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Moos wie ein Teppich. Stämme wie Brücken. Arven, älter als jede Karte.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Lautstärke: null Komma nichts. Ich flüstere ab jetzt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Balanciere über den liegenden Stamm': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Stamm: Aktion = balancieren. Gegensteuern mit A / D.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Finde die dickste Arve – miss sie mit «Baum umarmen» (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seite 2, Rückseite: in der dicksten Arve. Umarme jede – zähl die Armlängen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Bäume wachsen oben. Unten werden sie nur dicker. Ich habe das nachgeschlagen. Die Bäume nicht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die grosse Arve unten am Waldrand.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Vier Armlängen. Die dickste. Und auf meiner Augenhöhe … unter dem Moos: sein Zeichen!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie, such unter den Wurzeln! (Aktion an der Arve)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie gräbt, wenn du sie lässt – Aktion an der Arve, oder steuere sie selbst.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Diese Arve war schon alt, als mein Grossvater geboren wurde. Der Tannenhäher pflanzt sie, ohne es zu wissen: er versteckt die Nüsschen und vergisst ein paar.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hundert Jahre später steht ein Baum. Ich habe gelernt: die besten Dinge hier hat niemand geplant. Darum plane ich hier nichts.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Waldrand': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Weiter zum Waldrand': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Auf dem Moosblock kann man still sein und schauen – wenn du willst.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Fels steht er wieder und schaut zurück. Als wollte er sagen: hier entlang.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Brett': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Schlucht. Türkise Gumpen, Gischt, Moos. Um Mittag scheint die Sonne bis auf den Grund.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Spalt. Und drüben liegt ein Brett – mit einem Seil dran.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Anderthalb Meter. Für Maggie ein Hüpfer. Für das Brett: ein Problem.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie springt hinüber und holt das Brett am Seil (Aktion – oder als Maggie: springen, dann Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Spalt: Aktion = «Maggie, hol das Seil!». Als Maggie: Leertaste über den Spalt, dann am Seil Aktion.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Über das Brett': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Steg': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Gumpe von Wand zu Wand. Nur ein Brett an der Wand. Maggie traut sich nicht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Nimm Maggie auf den Arm (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Trag Maggie über den Steg – langsam, im Gleichgewicht': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Brett: Aktion = balancieren. Gegensteuern mit A / D.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Helle Steine': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seite 3, am Rand: nur auf die hellen Steine. Die dunklen sind grün und glatt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Über die Gumpe – nur auf die hellen Steine (Leertaste)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hell, hell, hell, hell. Die dunklen sind voller Algen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Erste Fall': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Erste Fall. Kein Weg daneben – nur das Band an der Felsrippe.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steig an der Felsrippe neben dem Fall hinauf': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Links, das schmale Band an der Wand. Immer an der Wand bleiben.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Oben. Und Maggie – natürlich schon da.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Weiter die Schlucht hinauf': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Wer hoch in der Wand einen warmen Fleck sucht: Wärmebild. Nur zum Schauen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Vorhang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kein Weg links. Kein Weg rechts.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da kommt der Steinbock über die nassen Felsen herunter – und verschwindet im Wasserfall.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Sekunden später steht er oben am Rand, tropfnass, und schaut herunter.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Er hat es uns vorgemacht. Ich mache es nicht nach. Ich bin nicht wasserdicht. Ich bin im Rucksack.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Wo ist der Vorhang dünn? Das Wärmebild zeigt den Hohlraum (Aktion) – dann geduckt hindurch': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Im Wärmebild: der dunkle, kühle Streifen. Dort ist hinter dem Wasser Luft.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Band rechts hinauf, ganz am Ende ducken und an der Wand entlang hinter das Wasser.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinter dem Wasser: eine trockene Nische. Ein Steinmannli, das seit Jahren kein Mensch gesehen hat.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'In der Nische liegt eine Dose': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinter dem Wasser ist es so laut, dass man nichts mehr denkt. Hier sitze ich manchmal eine Stunde. Ich habe an Toni gedacht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ich hätte ihm dieses Tal so gern gezeigt. Aber ein Versprechen ist ein Versprechen – und ein Geheimnis ist ein Geheimnis. Ich glaube, er hätte es verstanden. Ich hoffe es.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Durch die Rinne neben der Astleiter hinauf auf die Talstufe': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Links in der Rinne hinauf – die Äste an der Wand hat der {bezug} gebaut.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Alpwiese': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Wiese, die noch nie gemäht wurde. Murmeltiere. Gämsen ganz nah. Hinten der Talschluss, ein dünner Wasserfall aus grosser Höhe.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ich schlage eine Pause vor. Und dann die Skizze von Seite 4.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Such den Platz, an dem die Skizze passt (Aktion: Skizze hochhalten)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Wasserfall genau zwischen zwei Zacken – und links vorne ein grosser Block.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie riecht etwas. Alten Rauch. Folg ihr.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hier passt es! Und der Block da vorne – darunter ist etwas.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zum Block mit dem Überhang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Feuerring, lange kalt. Ein Blechbecher an einem Haken. Eine Steinbank. Kerben im Fels – ein Strich für jedes Jahr.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Fünfzehn Meter. Er liegt im Gras und käut wieder. Bitte jetzt niemand rennen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Unter dem Überhang: die letzte Dose': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Wer das hier liest, hat meine Karte, meine Steinmannli und meine Dose gefunden. Dann bist es du, {name}.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ich habe dieses Tal nie jemandem gezeigt. Nicht, weil ich es für mich wollte – sondern weil es niemandem gehört.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ich habe hier nie etwas mitgenommen: keinen Kristall, keine Blume, keinen Stein. Nur Bilder im Kopf. Mach es auch so. Schau, so lange du willst. Und dann geh leise wieder.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Ende des Tals habe ich etwas gefunden, das ich nicht verstehe. Vielleicht verstehst du es. Geh hin, wenn die Sonne den Riedspitz berührt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Vor vielen Jahren. Der {bezug} als junger Mann, ein Stück Käse, die Bank.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zwanzig Meter weiter steht ein junger weisser Steinbock. Er macht kein Foto. Er schaut nur.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Setz dich auf die Steinbank (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Steinbank am Feuerring: Aktion = sitzen. Maggie legt sich hin.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Talende': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Ende des Tals. Wenn die Sonne den Riedspitz berührt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Über den Blockschutt zum letzten Steinmannli vor der Wand': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Steinmannli vor der hellen Kalkwand, am Seeli.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Warte hier, bis die Sonne den Riedspitz berührt (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Aktion = warten. Die Zeit läuft schneller.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das letzte Licht streift flach über die Wand.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Und Linien erscheinen, die vorher niemand gesehen hat. Ein Kreis, drei Punkte, ein Strich nach oben.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das ist nicht von ihm.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Daneben, klein, eine Kerbe: «G». Er war hier. Aber das Zeichen ist nicht von seiner Hand.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kein Treffer in meinen Daten. Kein Treffer im Internet. Kein Internet.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Steinbock steigt über ein Band in der Wand hinauf. Auf halber Höhe bleibt er stehen, schaut zurück – und ist weg.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der {bezug} hatte recht. Manche Dinge versteht man nicht an einem Tag.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   '<%d Bytes %s>': technisch (Log)
   'request %d': technisch (Log)
   'KI-Trainingsdaten': GitHub-Release-Titel – nicht umhüllen
@@ -1244,8 +1518,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal.gd:265  'Aussicht: '
   bergtal.gd:274  'Schlafplatz: '
   bergtal.gd:276  'Aussicht: '
-  bergtal.gd:2580  'Schlafplatz: '
-  bergtal.gd:2582  'Aussicht: '
+  bergtal.gd:2592  'Schlafplatz: '
+  bergtal.gd:2594  'Aussicht: '
   diagnose.gd:32  ' · virtuelle Maschine'
   diagnose.gd:34  ' · Fenster klein / versteckt'
   diagnose.gd:72  ' · Ersatz-Port, 8765 war besetzt'
@@ -1275,10 +1549,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_sachen.gd:640  'Zu'
   erkunden_figur.gd:18  'Ohne'
-  explore.gd:954  ' (automatisch von oben)'
-  explore.gd:961  ' (automatisch von oben)'
-  explore.gd:961  ' · schnell'
-  explore.gd:1066  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
+  explore.gd:959  ' (automatisch von oben)'
+  explore.gd:966  ' (automatisch von oben)'
+  explore.gd:966  ' · schnell'
+  explore.gd:1082  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
   roboter_labor.gd:1461  'nie'
@@ -1394,8 +1668,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2528  'kein Knopf '
-  kit_abenteuer.gd:2563  'keine Szene '
+  kit_abenteuer.gd:2551  'kein Knopf '
+  kit_abenteuer.gd:2586  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'

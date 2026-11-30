@@ -96,7 +96,7 @@ var fotos := 0
 
 
 # the released chapters (22.11.2026): the chooser, the chain from chapter to chapter and the homepage tile offer these
-const KAPITEL_FERTIG := [1, 2, 3, 4, 5]
+const KAPITEL_FERTIG := [1, 2, 3, 4, 5, 6]
 const KETTE_SEK := 5.0                  # the end card counts down, then the next chapter starts
 const SS = preload("res://scripts/spielstand.gd")
 const PROBE_DATEI := "res://inhalte/grossvater_probe.json"   # only in the probe package of the owner (delete before merging)
@@ -188,7 +188,7 @@ signal start_gewaehlt
 func start(o := {}) -> void:
 	if running:
 		stop()
-	kapitel = clampi(int(o.get("kapitel", 2)), 1, 5)           # Phase 2 (21.11.2026): the chapter's data file
+	kapitel = clampi(int(o.get("kapitel", 2)), 1, int(KAPITEL_FERTIG.max()))   # Phase 2 (21.11.2026): the chapter's data file
 	daten = load("res://scripts/kit_k%d_daten.gd" % kapitel)
 	if not o.has("name") and not bool(o.get("figur_test", false)):
 		var w: Dictionary = await _start_karte(str(o.get("rolle", "tochter")), "Nina")   # the owner: «Nina» as the default name
@@ -762,7 +762,7 @@ func _auf_hoehe(zp) -> bool:
 	at the bottom)"""
 	if not (zp is Vector3):
 		return true
-	return absf(figur.pos().y - float(main.ground_y(zp.x, zp.z))) < 1.0
+	return absf(figur.pos().y - float(main.ground_y(zp.x, zp.z))) < float(schritt.get("hoehe_tol", 1.0))   # (a goal on a steep slope: more, Kapitel 6)
 
 
 func _ueber_ziel() -> void:
@@ -1021,9 +1021,10 @@ func _process(dt: float) -> void:
 				_maggie_ziel_pruefen(true)
 		else:
 			var mv: Vector2 = ein.get("mv", Vector2.ZERO)
-			hund.steuern(mv, dt)
+			if hund.modus != "getragen" and hund.zustand_hund != "aktion":   # (Kapitel 6: a jump, a fetch of her own)
+				hund.steuern(mv, dt)
 			_maggie_ziel_pruefen(bool(ein.get("aktion", false)))
-		ein = {}
+		ein = k3.figur_beim_hund(dt) if k3 != null and k3.has_method("figur_beim_hund") else {}   # Kapitel 6: the figure follows
 	_personen_tick(dt)
 	if not qte.is_empty():
 		if bool(ein.get("sprung", false)) or bool(ein.get("aktion", false)) or bool(get_meta("_roh_sprung", false)):
@@ -1599,6 +1600,16 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 				k3.film(e, sprung)
 
 
+# the story figures as the chapters know them (Integrator 30.11.2026): with the MakeHuman figure in every graphics level
+# (figur_pflicht.gd, Sim 3.86.0) sex, hair style and hair colour came by chance - Lia grey-haired. Jacket, trousers, head
+# and pack still come from the chapter data («jacke», «look»); a chapter can override any of these in «look».
+const STORY_LOOK := {
+	"lia": {"sex": "f", "haarfarbe": [0.42, 0.2, 0.1]},
+	"gv": {"sex": "m"},
+	"toni": {"sex": "m"},
+}
+
+
 func _person(id: String, e: Dictionary) -> void:
 	var old = personen.get(id, null)
 	if old != null and is_instance_valid(old):
@@ -1613,6 +1624,13 @@ func _person(id: String, e: Dictionary) -> void:
 		lk["trousers"] = Color(float(lk["hose"][0]), float(lk["hose"][1]), float(lk["hose"][2]))
 		lk.erase("hose")
 	lk["schoen"] = true                                    # figur_pflicht.gd: Story-Figuren (Lia, Grossvater …) immer MakeHuman
+	for k in (STORY_LOOK.get(id, {}) as Dictionary):        # who the figure is (MakeHuman would choose by chance otherwise)
+		if not lk.has(k):
+			lk[k] = STORY_LOOK[id][k]
+	if not lk.has("haar"):                                 # the hair style of the MakeHuman figure (it has no plait: long)
+		lk["haar"] = {"zopf": "lang", "lang": "lang", "kurz": "kurz"}.get(str(lk.get("kopf", "")), "")
+		if str(lk["haar"]) == "":
+			lk.erase("haar")
 	Act.npc_look = lk
 	var g0: Vector3 = par.G(p.x, p.y)
 	if e.has("y_see"):                                     # Kapitel 3: on the Seeblock (its top over the lake)
@@ -1963,6 +1981,8 @@ func _sperrt(id: String) -> bool:
 
 func maggie_frei(a: Vector2, b: Vector2) -> bool:
 	"""can Maggie walk straight from a to b (valley)? Walls and closed gates stop her"""
+	if k3 != null and k3.has_method("maggie_frei"):
+		return k3.maggie_frei(a, b)                        # Kapitel 6: the gap, the high step
 	for id in par.dinge:
 		if not _sperrt(str(id)):
 			continue
@@ -1985,7 +2005,7 @@ func maggie_boden(von: Vector2, nach: Vector2, y_jetzt := -1.0e9):
 	"""steering Maggie: false = blocked; else the height to keep (null = the ground). The window of a wall lets her
 	through at the height of the ledge; down from a ledge she jumps; up only onto low things"""
 	if k3 != null and k3.has_method("maggie_boden"):
-		return k3.maggie_boden(von, nach, y_jetzt)          # Kapitel 5: the hole in the wall of the cleft
+		return k3.maggie_boden(von, nach, y_jetzt)          # Kapitel 5: the hole in the wall of the cleft; Kapitel 6: the valley
 	var sqn: Vector2 = par.sq(nach)
 	var ak: Dictionary = par.aktion("maggie_spalt")
 	var ziel: Array = ak["d"]["ziel"] if not ak.is_empty() else [0, 0]
@@ -2418,6 +2438,9 @@ func foto() -> void:
 		img.resize(maxi(1, img.get_width() / 2), maxi(1, img.get_height() / 2))
 		img.save_jpg("user://grossvater/fotos/k2_%d_%d.jpg" % [int(Time.get_unix_time_from_system()), fotos], 0.85)
 	aktion_fertig("foto")
+	if k3 != null and k3.has_method("foto"):
+		k3.foto()                                            # Kapitel 6: what is in the picture (the animal album, the finds)
+		return
 	hud.toast(tx("Foto im Rucksack (Tagebuch)"), 2.5)
 
 

@@ -1,6 +1,6 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 30.11.2026 · Version **3.86.0** · MoveEye **4.29.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 30.11.2026 · Version **3.87.0** · MoveEye **4.30.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
@@ -31,6 +31,13 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   (Ziegelreihen / Kies). Wärmezwillinge und Hindernisse unverändert. Luftbild wird jetzt vor den 3D-Gebäuden gesetzt.
 - Seon ohne OSM (Overpass war aus): 117 Häuser, 44 Wohnblöcke, 24 Bauernhäuser, 3 Scheunen, 2 Chalets, 2 Garagen;
   Dachfarbe aus dem Luftbild 130, Palette 62 (Häuser ausserhalb des nahen Luftbilds).
+
+## NEU in 3.87.0 (MoveEye 4.30.0): Grossvater Kapitel 6 «Das versteckte Tal», Story-Figuren wieder richtig
+
+- sim-k6-spiel @ e9eeb7d0 (CI 46412510012 grün; enthält sim-k6-welt @ 786bfebc). Der Entwurf sim-k6-welt-schoen ist NICHT dabei.
+- Integrator: actor.gd – Story-Figuren (npc_look «schoen») bekommen nicht mehr den Zufalls-Stil eines Passanten (menschen_stil.gd);
+  Geschlecht, Frisur («haar», Zopf → lang: das Menschen-Paket hat keinen Zopf) und Haarfarbe aus kit_abenteuer.STORY_LOOK; Test story_figuren_test.gd.
+  Lias Haarfarbe (rotbraun) hat der Integrator gewählt – bitte prüfen. Kapitel-Chip «6» auf der Homepage kommt mit MoveEye 4.31.0.
 
 ## NEU in 3.86.0 (MoveEye 4.29.0): PS5-Belegung, schöne Figur immer, Menschen-Paket im Download, Bergkristall-Seitenversatz
 

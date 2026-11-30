@@ -1,4 +1,4 @@
-MoveEye Sim · 3D – 3.86.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
+MoveEye Sim · 3D – 3.87.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
 =============================================================
 
 STARTEN
@@ -493,6 +493,17 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.87.0
+3.87.0: Neu: Kapitel 6 «Das versteckte Tal» im Spiel «Die Karte des Grossvaters» – hinter der Kristallkluft ein geheimes Tal,
+ein ganzer Tag vom Morgennebel bis zum Abendlicht, fünf Tagebuchseiten, zwölf Steinmannli, der weisse Steinbock, Maggie
+selbst steuern («Wechseln» / H), Funde fotografieren statt mitnehmen; danach im «Frei erkunden» nur über die Kammer
+erreichbar.
+Behoben: Lia, der Grossvater und Toni sehen in allen Kapiteln wieder aus wie sich selbst – Lia mit ihrer roten Jacke und
+langen Haaren statt grauhaarig in einer grünen Jacke. Seit die Story-Figuren immer die schöne Figur sind (3.86.0), bekamen
+sie Kleider, Frisur und Haarfarbe zufällig.
+So testest du: Abenteuer öffnen → Kapitel 6 wählen; im Browser Grossvater/?kapitel=6. In Kapitel 2 oder 6 Lia ansehen –
+rote Jacke, lange Haare.
 
 NEU IN 3.86.0
 3.86.0: PS5-Standardbelegung für den Controller (Erkunden als Person / Hund / Mover, Kapitel): linker Stick gehen, rechter
