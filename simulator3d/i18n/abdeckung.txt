@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9474 (Stellen: 13146)
-Übersetzt: en 9474, fr 9474, it 9474, rm 9474
-Unsicher markiert: 949
+Texte gesamt: 9476 (Stellen: 13148)
+Übersetzt: en 9476, fr 9476, it 9476, rm 9476
+Unsicher markiert: 951
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 565 Stellen
-Nicht mehr im Code (noch in texte.json): 494
+Nicht mehr im Code (noch in texte.json): 495
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35363, schlüssel 28220, keine Wörter 18245, index 12380, technisch 4552, doc 3235, einheit 389, log 235, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35364, schlüssel 28221, keine Wörter 18245, index 12380, technisch 4552, doc 3235, einheit 389, log 235, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -75,9 +75,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   erkunden_gestalten.gd     50     3
+  kit_k6.gd                 50     0
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
-  kit_k6.gd                 48     0
   draco.gd                  47     0
   scenes.gd                 47     0
   maggie_zwei_team.gd       46     0
@@ -872,9 +872,11 @@ Unsicher:
   'Luftzug aus der Wand. Drei Grad kälter. Dahinter ist kein Berg.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Ein Gang. Ganz hinten … ist Licht.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Ich bleibe hier. Mit dem Schatz. Und diesmal warte ich wirklich.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wechseln': rm: Kapitel 6 30.11.2026 (Korrekturlesen)
   'Figur / Maggie wechseln (H)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Fotografieren': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
-  'Du bist Maggie · H / Pfote = zurück · Aktion = holen / festbeissen · Leertaste = springen · C = schnüffeln': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Du bist Maggie · «Wechseln» = zurück · Aktion = holen / festbeissen': rm: Kapitel 6 30.11.2026 (Korrekturlesen)
+  'Du bist Maggie · H / «Wechseln» = zurück · Aktion = holen / festbeissen · Leertaste = springen · C = schnüffeln': rm: Kapitel 6 30.11.2026 (Korrekturlesen)
   'Maggie zuerst – sie passt besser durch.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Zu niedrig. Kriechen! (C – zweimal; Handy: Ducken)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Zu eng. Seitwärts durchzwängen (Aktion).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)

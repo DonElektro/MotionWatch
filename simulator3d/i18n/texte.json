@@ -15634,6 +15634,20 @@
   "rm": "Ti es Maggie · H / tatona = enavos · acziun = purtar / morder e tegnair · spazi = siglir · C = sniffar",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
+ "Du bist Maggie · H / «Wechseln» = zurück · Aktion = holen / festbeissen · Leertaste = springen · C = schnüffeln": {
+  "en": "You are Maggie · H / «Switch» = back · action = fetch / bite and hold · space = jump · C = sniff",
+  "fr": "Tu es Maggie · H / «Changer» = retour · action = rapporter / mordre et tenir · espace = sauter · C = renifler",
+  "it": "Sei Maggie · H / «Cambia» = indietro · azione = riportare / mordere e tenere · spazio = saltare · C = annusare",
+  "rm": "Ti es Maggie · H / «Midar» = enavos · acziun = purtar / morder e tegnair · spazi = siglir · C = sniffar",
+  "?": "rm: Kapitel 6 30.11.2026 (Korrekturlesen)"
+ },
+ "Du bist Maggie · «Wechseln» = zurück · Aktion = holen / festbeissen": {
+  "en": "You are Maggie · «Switch» = back · action = fetch / bite and hold",
+  "fr": "Tu es Maggie · «Changer» = retour · action = rapporter / mordre et tenir",
+  "it": "Sei Maggie · «Cambia» = indietro · azione = riportare / mordere e tenere",
+  "rm": "Ti es Maggie · «Midar» = enavos · acziun = purtar / morder e tegnair",
+  "?": "rm: Kapitel 6 30.11.2026 (Korrekturlesen)"
+ },
  "Du brauchst Sonne.": {
   "en": "You need sun.",
   "fr": "Il te faut du soleil.",
@@ -52997,6 +53011,13 @@
   "fr": "Ouvrir la page web, mot de passe",
   "it": "Aprire la pagina web, password",
   "rm": "Avrir la pagina web, pled-clav"
+ },
+ "Wechseln": {
+  "en": "Switch",
+  "fr": "Changer",
+  "it": "Cambia",
+  "rm": "Midar",
+  "?": "rm: Kapitel 6 30.11.2026 (Korrekturlesen)"
  },
  "Wechselnde Kamera-Einstellungen von Mover und Spielern": {
   "en": "Changing camera shots of mover and players",

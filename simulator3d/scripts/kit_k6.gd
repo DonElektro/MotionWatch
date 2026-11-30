@@ -101,14 +101,16 @@ func bauen() -> void:
 	_waerme_lab.text = T.t("WÄRMEBILD · MoveEye")
 	_waerme_lab.visible = false
 	_hund_lab = _label(17, Color(1.0, 0.85, 0.5))
+	_hund_lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # (the phone: two lines instead of cut off)
+	_hund_lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hund_lab.visible = false
 	_pfote = Button.new()
 	_pfote.name = "k6_pfote"
-	_pfote.text = "🐾"
+	_pfote.text = T.t("Wechseln")                          # (30.11.: «🐾» had no glyph in the game font - an empty button)
 	_pfote.tooltip_text = T.t("Figur / Maggie wechseln (H)")
 	_pfote.focus_mode = Control.FOCUS_NONE
 	_pfote.custom_minimum_size = Vector2(64, 64)
-	_pfote.add_theme_font_size_override("font_size", 28)
+	_pfote.add_theme_font_size_override("font_size", 17)
 	_pfote.pressed.connect(func(): hund_schalten(not hund_an))
 	_root.add_child(_pfote)
 	par._bedingung = func(a): return _bedingung(a)
@@ -716,11 +718,16 @@ func _ui_tick() -> void:
 	_waerme_lab.position = Vector2((vs.x - _waerme_lab.size.x) * 0.5, 64)
 	var touch: bool = kit.hud != null and kit.hud.touch
 	_pfote.visible = kit.phase == "spiel" and not kit.regie.film_an
-	_pfote.position = Vector2(vs.x - 80.0, vs.y * (0.42 if touch else 0.5))
+	_pfote.position = Vector2(vs.x - _pfote.size.x - 16.0, vs.y * (0.42 if touch else 0.5))
 	_hund_lab.visible = hund_an and kit.phase == "spiel"
 	if _hund_lab.visible:
-		_hund_lab.text = T.t("Du bist Maggie · H / Pfote = zurück · Aktion = holen / festbeissen · Leertaste = springen · C = schnüffeln")
-		_hund_lab.position = Vector2((vs.x - _hund_lab.size.x) * 0.5, vs.y - 52.0)
+		if touch:
+			_hund_lab.text = T.t("Du bist Maggie · «Wechseln» = zurück · Aktion = holen / festbeissen")
+		else:
+			_hund_lab.text = T.t("Du bist Maggie · H / «Wechseln» = zurück · Aktion = holen / festbeissen · Leertaste = springen · C = schnüffeln")
+		var bw := minf(vs.x - 32.0, 900.0)
+		_hund_lab.size = Vector2(bw, 0.0)
+		_hund_lab.position = Vector2((vs.x - bw) * 0.5, vs.y - (52.0 if not touch else vs.y * 0.24) - _hund_lab.size.y * 0.5)
 	if _karte_buch != null:
 		_karte_buch.position = Vector2(maxf(8.0, vs.x - _karte_buch.size.x - maxf(16.0, vs.x * 0.03)), vs.y * 0.1)
 

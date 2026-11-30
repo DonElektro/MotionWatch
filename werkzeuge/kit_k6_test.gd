@@ -214,7 +214,7 @@ func balancieren() -> bool:
 		k.figur.balance = 0.0                               # (the test keeps the balance: we test the way, not the thumbs)
 		await _warte(0.2)
 		t += 0.2
-	return await _bis(func(): return k.figur.zustand == "boden", 3.0)
+	return await _bis(func(): return k.figur.zustand in ["boden", "film"], 3.0)   # (across: a film may start at once)
 
 
 func k3(d: Dictionary) -> Dictionary:
@@ -491,8 +491,8 @@ func _teil4(als_start := false) -> void:
 	var tp: Vector2 = k.par.aktion("tragen")["p"]
 	await aktion_bei(tp.x, tp.y)
 	pruef(k.k3.tragen, "Maggie auf dem Arm")
-	var sb: Vector2 = k.par.aktion("steg_bal")["p"]
-	await aktion_bei(sb.x, sb.y)
+	await geh([gs(7.9, 2.9)], 0.35, false)                  # like a player: along the dry edge to the plank (straight = the pool)
+	await aktion()
 	pruef(k.figur.zustand == "balance", "mit Maggie über den Steg")
 	ok = await balancieren()
 	await _bis(func(): return szene() == "s14_gumpe", 6.0)
