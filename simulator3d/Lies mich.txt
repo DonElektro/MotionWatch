@@ -1,4 +1,4 @@
-MoveEye Sim · 3D – 3.85.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
+MoveEye Sim · 3D – 3.86.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
 =============================================================
 
 STARTEN
@@ -493,6 +493,21 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.86.0
+3.86.0: PS5-Standardbelegung für den Controller (Erkunden als Person / Hund / Mover, Kapitel): linker Stick gehen, rechter
+Stick Kamera, ✕ springen, ○ ducken, □ Aktion, △ Person ⇄ Maggie, L2 + rechter Stick Kopf von MoveEye, ✚ ↑ / ↓ Höhe der
+Kamera; die bisherige als Profil «Klassisch (bisher)»; PS-Symbole bei einem PlayStation-Controller. Die Controller-Legende
+lässt sich verschieben und ausblenden (pro Spiel gemerkt).
+Die eigene Spielfigur und die Story-Figuren der Grossvater-Kapitel sind jetzt in jeder Grafikstufe (auch Lite und «einfach»)
+die schöne MakeHuman-Figur; fehlt das Menschen-Paket, lädt der Simulator es selbst nach («Schöne Figur wird geladen … %»).
+Das Menschen-Paket liegt jetzt in den Paketen für Windows und Linux bei (Ordner figuren neben dem Programm) – ein neu
+ausgepackter Simulator braucht dafür keinen Download mehr.
+«Maggie und der Bergkristall»: die folgende Figur geht seitlich versetzt neben Maggie und verdeckt sie nicht.
+So testest du: Frei erkunden starten, PS5-Controller verbinden – linker Stick gehen, rechter Stick umschauen, △ zum Hund;
+in «Belegung …» das Profil «Klassisch (bisher)» wählen = alte Belegung. In Kapitel 2 die Controller-Anzeige am Griff ziehen,
+✕ = weg, «Legende» = wieder. Grafik auf Lite stellen: die Figuren bleiben die schönen. Den Windows- oder Linux-Simulator
+frisch auspacken – im Ordner liegt figuren/menschen_v1.zip, die schöne Figur erscheint ohne Laden.
 
 NEU IN 3.85.0
 3.85.0: Die Karte des Grossvaters: Kapitel 5 «Das Versprechen» und das Finale «Sonnenaufgang» – nachts über den Südgrat zum

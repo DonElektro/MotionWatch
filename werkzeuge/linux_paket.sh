@@ -57,6 +57,7 @@ for f in hp_update.sh job_start.sh job_ende.sh runner_dienst.conf runner_entfern
 done
 cp "$R/simulator3d/icon_sim3d.png" "$W/MoveEyeSim3D/moveeye-sim.png"
 cp "$R/simulator3d/Lies mich.txt" "$W/MoveEyeSim3D/"
+bash "$R/werkzeuge/menschen_ins_paket.sh" "$W/MoveEyeSim3D"     # figuren/menschen_v1.zip (Besitzer 30.11.2026, nicht im Pi-Paket)
 chmod 755 "$W/MoveEyeSim3D/MoveEyeSim3D.x86_64" "$W/MoveEyeSim3D/installieren.sh" "$W/MoveEyeSim3D/kiosk_ein.sh" \
 	"$W/MoveEyeSim3D/kiosk_aus.sh" "$W/MoveEyeSim3D/kiosk_sitzung.sh" "$W/MoveEyeSim3D/controller_koppeln.sh" \
 	"$W/MoveEyeSim3D/hp_knoepfe.sh" "$W/MoveEyeSim3D/hp_aus.sh"

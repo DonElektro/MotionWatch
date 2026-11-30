@@ -1,6 +1,6 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.11.2026 · Version **3.85.0** · MoveEye **4.28.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 30.11.2026 · Version **3.86.0** · MoveEye **4.29.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
@@ -31,6 +31,13 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   (Ziegelreihen / Kies). Wärmezwillinge und Hindernisse unverändert. Luftbild wird jetzt vor den 3D-Gebäuden gesetzt.
 - Seon ohne OSM (Overpass war aus): 117 Häuser, 44 Wohnblöcke, 24 Bauernhäuser, 3 Scheunen, 2 Chalets, 2 Garagen;
   Dachfarbe aus dem Luftbild 130, Palette 62 (Häuser ausserhalb des nahen Luftbilds).
+
+## NEU in 3.86.0 (MoveEye 4.29.0): PS5-Belegung, schöne Figur immer, Menschen-Paket im Download, Bergkristall-Seitenversatz
+
+- sim-ps5-belegung @ 37f6e442: PS5-Standard, Profil «Klassisch (bisher)», PS-Symbole, Controller-Legende (legende.gd).
+- sim-figur-immer @ 35f78e0d: MakeHuman-Figur in jeder Grafikstufe, figur_pflicht.gd lädt das Paket nach.
+- sim-bergkristall-gameplay @ 3e5b613e: Figur seitlich versetzt neben Maggie (maggie_spiel.gd).
+- Integrator: werkzeuge/menschen_ins_paket.sh legt simulator3d/pakete/menschen_v1.zip als figuren/menschen_v1.zip in die Pakete Windows und Linux (Prüfung gegen MPACK_SIZE / MPACK_SHA), Test werkzeuge/menschen_paket_test.py; maggie_story.gd: Legende-Ort (PS5) + laufender Hilfetext (Bergkristall) zusammen.
 
 ## NEU in 3.85.0 (MoveEye 4.28.0): Grossvater Kapitel 5 «Das Versprechen» und Finale «Sonnenaufgang», Hospiz und Bergkristall wie das erste Spiel, kein Flackern beim Erkunden
 
