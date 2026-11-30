@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.86.0",
-  "size": 45772197,
-  "sha256": "ec998b353488bc69637f289dec7b7cb1dc74acdf1d8d6b2c7303e5ddeabccb46",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.87.0",
+  "size": 47365652,
+  "sha256": "f588e8149f8d43b1a0e827cb5520c4e72fd1b4b768d4eed71753ebbe63c18a39",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.86.0",
-  "version": "3D-5.86.0",
-  "name": "MoveEye Sim 3.86.0",
-  "notes": "PS5-Belegung, schöne Figur in jeder Grafikstufe, Menschen-Paket in den Paketen Windows / Linux, Bergkristall-Seitenversatz",
+  "ver": "3.87.0",
+  "version": "3D-5.87.0",
+  "name": "MoveEye Sim 3.87.0",
+  "notes": "Grossvater Kapitel 6 «Das versteckte Tal», Story-Figuren wieder richtig",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.86.0",
-   "size": 67273763,
-   "sha256": "a266d69d02cde682f4cf31b7917bc20421a99821c974b2d31e3e6055af930f61",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.87.0",
+   "size": 68860893,
+   "sha256": "3835dac069bc3dc16d3e206c42d3782fa986e95af157d5ba8ebf504f274458a5",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.86.0",
-   "size": 61328629,
-   "sha256": "ee34735b1ebf3dd97196443dc284d1366c7d3b18998dac82577599d810fbbee3",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.87.0",
+   "size": 62914688,
+   "sha256": "4a68e06616248eaadef0234339dec80b7dee9dcc51d41154917ca5a4dee94516",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.86.0",
-   "size": 83645494,
-   "sha256": "6b8f8a5a032ace87d3dc8c830c6f58c21e7d9c49cb689b14215adcc17c92d992",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/sim-web.zip"
+   "ver": "3.87.0",
+   "size": 86830012,
+   "sha256": "b06b9bc774540cae61f52212fcd613b61d3daf800c6be4b01c1b54bdc379887a",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.86.0",
-   "size": 11055886,
-   "sha256": "673c47467ffe84728df8f5b85559d6904c525ecc4de6ba84e88f22312a726ef7",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/roboter-web.zip"
+   "ver": "3.87.0",
+   "size": 11132800,
+   "sha256": "740a8f92bf414571c7b5e5fd86e7bebf05ff5155717eecb5f977f78ac4b37047",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.86.0",
-   "size": 79731787,
-   "sha256": "056c20e9276e5f294c608378e560e5bae77186a5373b4498d8a7cc419389a55e",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/grossvater-web.zip"
+   "ver": "3.87.0",
+   "size": 82923010,
+   "sha256": "a8e7e03ded01ce7b6ce0a33c64312dffca2d312c15ac5ca6a8c4b7f2b4a65dd2",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.0/grossvater-web.zip"
   }
  }
 }
