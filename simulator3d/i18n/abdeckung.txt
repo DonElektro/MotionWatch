@@ -6,7 +6,7 @@ Unsicher markiert: 951
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 565 Stellen
 Nicht mehr im Code (noch in texte.json): 495
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35364, schlüssel 28221, keine Wörter 18245, index 12380, technisch 4552, doc 3235, einheit 389, log 235, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35374, schlüssel 28231, keine Wörter 18251, index 12386, technisch 4552, doc 3235, einheit 389, log 235, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       543     4
@@ -1668,8 +1668,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2534  'kein Knopf '
-  kit_abenteuer.gd:2569  'keine Szene '
+  kit_abenteuer.gd:2551  'kein Knopf '
+  kit_abenteuer.gd:2586  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'
