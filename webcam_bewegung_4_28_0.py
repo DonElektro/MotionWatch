@@ -351,7 +351,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_28_0.zip"
-ZD_SHA256 = "604d5713c84fa561a815037fd679ed1920b5574038112201e4375ea520b2dd22"
+ZD_SHA256 = "846284992458df864865e984ce44de4885bc3663c4412db9b34a10b6a955bc1b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -105715,6 +105715,59 @@ if HOST_PY:
 	import linecache as _hlc
 	_hlc.cache["639zzzzw_host_demo.py"]=(len(HOST_PY),None,HOST_PY.splitlines(True),"639zzzzw_host_demo.py")
 	exec(compile(HOST_PY,"639zzzzw_host_demo.py","exec"),globals())
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_HS_CFG = {"hs_old_del": True}
+for _k, _v in _HS_CFG.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.update(_HS_CFG)
+APPKEY_DENY_KEYS.update(_HS_CFG)
+LOCK_DENY_KEYS.update(_HS_CFG)
+APPKEY_DENY_PATHS.update({"/api/hp_selbst", "/hp-selbst"})
+LOCK_DENY_PATHS.add("/api/hp_selbst")
+
+HS_PY = _zd('639zzzzw_hp_selbst/HS_PY', "")
+zd_exec(HS_PY and "\n" * 52 + HS_PY, "639zzzzw_hp_selbst.py")
 
 
 
