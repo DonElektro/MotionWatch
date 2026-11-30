@@ -100,10 +100,10 @@ const AKTIONEN := [
 	{"id": "spur", "art": "spur", "s": -1063.0, "q": 407.8, "r": 2.6, "nach": [-1078.0, 400.0], "prompt": "Maggie, such die Spur!", "einmal": true},
 	# 3 the forest
 	{"id": "stamm1_bal", "art": "balance", "s": -1124.6, "q": 403.0, "r": 1.3, "ding": "stamm1"},
-	{"id": "arve1", "art": "umarmen", "s": -1112.0, "q": 418.0, "r": 3.0, "prompt": "Baum umarmen"},
-	{"id": "arve2", "art": "umarmen", "s": -1132.0, "q": 438.0, "r": 3.0, "prompt": "Baum umarmen"},
+	{"id": "arve1", "art": "umarmen", "s": -1134.0, "q": 414.0, "r": 3.0, "prompt": "Baum umarmen"},
+	{"id": "arve2", "art": "umarmen", "s": -1155.5, "q": 425.0, "r": 3.0, "prompt": "Baum umarmen"},
 	{"id": "arve3", "art": "umarmen", "s": -1166.0, "q": 440.0, "r": 3.0, "prompt": "Baum umarmen"},
-	{"id": "arve4", "art": "umarmen", "s": -1146.0, "q": 470.0, "r": 3.0, "prompt": "Baum umarmen"},
+	{"id": "arve4", "art": "umarmen", "s": -1173.0, "q": 457.0, "r": 3.0, "prompt": "Baum umarmen"},
 	{"id": "arve5", "art": "umarmen", "s": -1174.0, "q": 470.0, "r": 3.0, "prompt": "Baum umarmen", "einmal": true},
 	{"id": "maggie_grab", "art": "maggie_such", "s": -1173.0, "q": 471.0, "r": 2.6, "ding": "seite3", "ziel": [-1172.6, 471.2],
 		"prompt": "Maggie, such!", "bedingung": "arve5"},
@@ -131,7 +131,7 @@ const WEG_BREITE := 30.0                # (a wide valley: the soft guide only pu
 const WEGE := {}
 
 const CHECKPOINTS := {"start": [-850.0, 489.6], "gang": [-854.6, 489.7], "absatz": [-893.0, 492.0], "gabelung": [-955.0, 463.6],
-		"kanzel": [-1020.0, 432.0], "stufen": [-1036.0, 424.6], "gemsband": [-1058.0, 410.4], "wald": [-1098.0, 393.0],
+		"kanzel": [-1020.0, 432.0], "stufen": [-1036.0, 424.6], "gemsband": [-1058.0, 410.4], "wald": [-1095.0, 392.0],
 		"waldrand": [-1186.0, 497.0], "spalt": [-1190.8, 506.8], "steg": [-1194.5, 511.2], "gumpe": [-1195.8, 517.7],
 		"fall1": [-1196.6, 526.2], "fall2": [-1232.2, 595.7], "wiese": [-1252.2, 640.4], "rastplatz": [-1314.0, 708.0],
 		"talende": [-1350.0, 776.0]}
@@ -333,9 +333,9 @@ const SZENEN := [
 		{"ziel": "Folge der Spur – über die Lücke springen (Leertaste)", "bis": "ort:-1078.0,400.0,2.4",
 			"hinweise": [[25.0, "Langsam an die Kante. Dann ein kleiner Sprung über die Lücke.", "blinki"]]},
 		{"sag": "Geschafft. Und unten: Wald.", "wer": "figur"},
-		{"ziel": "Hinunter zum Wald", "bis": "ort:-1098.0,393.0,4.0"}]},
+		{"ziel": "Hinunter zum Wald", "bis": "ort:-1095.0,392.0,4.0", "hoehe_tol": 4.0}]},   # (on the steep way down: any height)
 	# ---- 3 the forest «Die alten Arven» ---------------------------------------------------------------------------------------
-	{"id": "s10_urwald", "titel": "Die alten Arven", "start": [-1098.0, 393.0], "blick": [-1125.0, 405.0], "schritte": [
+	{"id": "s10_urwald", "titel": "Die alten Arven", "start": [-1095.0, 392.0], "blick": [-1125.0, 405.0], "schritte": [
 		{"checkpoint": "wald"},
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},

@@ -19,6 +19,9 @@ var film_s := 0.0                     # the films (their length, not skipped tim
 var weg_m := 0.0                      # metres walked
 var raetsel := 0                       # goals that are puzzles (not just walking)
 var t_start := 0
+var von := 1                          # the sections this file plays (see _lauf)
+var bis := 2
+var ausweichen := 0                   # side steps in geh() (stuck at something)
 
 
 func _init() -> void:
@@ -42,6 +45,9 @@ func pruef(ok: bool, was: String) -> void:
 	print(("ok   " if ok else "FEHL ") + was)
 	if not ok:
 		errs.append(was + "  szene " + szene() + " schritt " + str(k.schritt_i if k != null else -1) + " " + JSON.stringify(info().get("figur", {}).get("log", [])))
+		if OS.get_environment("TEST_K6_LOG") != "" and k != null:
+			var fp: Vector3 = k.figur.pos()
+			print("     ", errs[-1], "\n     bis ", k.schritt.get("bis", ""), " bei ", k.par.tal_von(fp), " y ", fp.y, " boden ", m.ground_y(fp.x, fp.z), " zustand ", k.figur.zustand, " phase ", k.phase)
 
 
 func _bis(cond: Callable, secs: float) -> bool:
@@ -73,7 +79,7 @@ func tal(x: float, z: float) -> Vector3:
 	return k.par.W(k.par.G(x, z))
 
 
-func geh(punkte: Array, r := 0.5, rennen := true) -> bool:
+func geh(punkte: Array, r := 0.5, rennen := true, max_s := 60.0) -> bool:
 	for p in punkte:
 		var w: Vector3 = tal(float(p[0]), float(p[1]))
 		var t := 0.0
@@ -81,7 +87,7 @@ func geh(punkte: Array, r := 0.5, rennen := true) -> bool:
 		var prog_p: Vector3 = alt
 		var prog_t := 0.0
 		var seite := 1.0
-		while t < 60.0:
+		while t < max_s:
 			var fp: Vector3 = k.figur.pos()
 			if Vector2(fp.x, fp.z).distance_to(Vector2(w.x, w.z)) < r:
 				break
@@ -91,6 +97,7 @@ func geh(punkte: Array, r := 0.5, rennen := true) -> bool:
 				prog_p = fp
 				prog_t = t
 			elif t - prog_t > 3.0 and t < 40.0:              # stuck at something: a step to the side, like a player (round a tree)
+				ausweichen += 1
 				var to := Vector3(w.x - fp.x, 0, w.z - fp.z).normalized()
 				var sw: Vector3 = fp + to.cross(Vector3.UP) * 2.0 * seite - to * 0.5
 				c({"do": "eingabe", "ziel": [sw.x, sw.z], "run": false, "s": 1.0})
@@ -102,7 +109,7 @@ func geh(punkte: Array, r := 0.5, rennen := true) -> bool:
 			await _warte(0.25)
 			t += 0.25
 		weg_m += alt.distance_to(k.figur.pos())
-		if t >= 60.0:
+		if t >= max_s:
 			print("     geh: hängt bei ", k.par.tal_von(k.figur.pos()), " auf dem Weg zu ", p, " zustand ", k.figur.zustand)
 			return false
 	return true
@@ -190,7 +197,11 @@ var gesetzt: Array = []
 
 func zur_arve(id: String) -> void:
 	var sp: Vector2 = arve_stand(id)
-	if not await geh_weg(sp.x, sp.y):
+	var a0 := ausweichen
+	var ok: bool = await geh_weg(sp.x, sp.y)
+	if OS.get_environment("TEST_K6_LOG") != "":
+		print("     zur ", id, ": ", "ok" if ok else "NICHT erreicht", ", ausgewichen ", ausweichen - a0, "x")
+	if not ok:
 		gesetzt.append(id)                                     # (not reached on foot: noted, the puzzle is tested from there)
 		c({"do": "setzen", "tal": [sp.x, sp.y]})
 		await _warte(0.5)
@@ -238,23 +249,27 @@ func _lauf() -> void:
 	pruef(k.kapitel == 6 and str(k.daten.TITEL) == "Das versteckte Tal" and k.k3 != null and k.k3.name == "kit_k6", "Kapitel 6: Daten, Modul kit_k6 geladen")
 	pruef(k.k3.welt != null, "die Welt des Tals (kit_k6_welt.gd, H6W) steht")
 	pruef(6 in k.kapitel_liste(), "Kapitel 6 im Kapitelwähler")
-	var ab := OS.get_environment("TEST_K6_AB")            # (tests: from a section on - 2 … 6)
-	if ab == "" or int(ab) <= 1:
-		await _teil1(int(ab) == 1)
-	if ab == "" or int(ab) <= 2:
-		await _teil2(int(ab) == 2)
-	if ab == "" or int(ab) <= 3:
-		await _teil3(int(ab) == 3)
-	if ab == "" or int(ab) <= 4:
-		await _teil4(int(ab) == 4)
-	if ab == "" or int(ab) <= 5:
-		await _teil5(int(ab) == 5)
-	if ab == "" or int(ab) <= 6:
-		await _teil6(int(ab) == 6)
+	# which sections: in the CI three files of two sections each (one file would take longer than a CI job may: the walking is
+	# real time) - kit_k6_test.gd 1–2, kit_k6b_test.gd 3–4, kit_k6c_test.gd 5–6. Whole run: TEST_K6_GANZ=1; TEST_K6_AB=N from N
+	# on, TEST_K6_NUR=N only N (local tests).
+	if OS.get_environment("TEST_K6_GANZ") != "":
+		von = 1
+		bis = 6
+	if OS.get_environment("TEST_K6_AB") != "":
+		von = int(OS.get_environment("TEST_K6_AB"))
+		bis = 6
+	if OS.get_environment("TEST_K6_NUR") != "":
+		von = int(OS.get_environment("TEST_K6_NUR"))
+		bis = von
+	print("     Abschnitte %d bis %d" % [von, bis])
+	for n in range(von, bis + 1):
+		var t0 := Time.get_ticks_msec()
+		await call("_teil%d" % n, n == von and n > 1)
+		print("     Abschnitt %d: %.0f s" % [n, (Time.get_ticks_msec() - t0) / 1000.0])
 	# the time of a player: the films, walking (1.5 m/s on average) and the puzzles (about 45 s each, with the hints)
 	var min_ := (film_s + weg_m / 1.5 + raetsel * 45.0) / 60.0
 	print("     Spielzeit geschätzt: %.1f Min. (Filme %.1f Min., Weg %.0f m, %d Rätsel)" % [min_, film_s / 60.0, weg_m, raetsel])
-	if OS.get_environment("TEST_K6_AB") == "":
+	if von == 1 and bis == 6:
 		pruef(min_ >= 18.0 and min_ <= 34.0, "Spielzeit im Rahmen 20–30 Min. (%.1f)" % min_)
 	_ende()
 
@@ -404,7 +419,7 @@ func _teil2(als_start := false) -> void:
 	var vor: Vector2 = (B["c"] as Vector2) - (B["richtung"] as Vector2) * 1.1
 	var nach: Vector2 = (B["c"] as Vector2) + (B["richtung"] as Vector2) * 1.4
 	await geh([[vor.x, vor.y]], 0.35, false)
-	await geh([[nach.x, nach.y]], 0.35, false)
+	await geh([[nach.x, nach.y]], 0.35, false, 12.0)         # (must stop at the gap: no need to push for a minute)
 	var nv: Vector2 = k.par.tal_von(k.figur.pos())
 	pruef((nv - (B["c"] as Vector2)).dot(B["richtung"]) < 0.0, "zu Fuss nicht über die Lücke")
 	for i in range(3):
@@ -415,7 +430,7 @@ func _teil2(als_start := false) -> void:
 			break
 		await _bis(func(): return k.figur.zustand == "boden", 4.0)
 	pruef((k.par.tal_von(k.figur.pos()) - (B["c"] as Vector2)).dot(B["richtung"]) > 0.4, "über die Lücke gesprungen")
-	ok = await geh([[-1078.0, 400.0], [-1095.0, 392.0], [-1098.0, 393.0]], 0.8)
+	ok = await geh([[-1078.0, 400.0], [-1095.0, 392.0]], 0.8)
 	await filme_weg()
 	pruef(ok and szene() == "s10_urwald", "hinunter in den Urwald")
 
@@ -437,6 +452,7 @@ func _teil3(als_start := false) -> void:
 		await aktion()
 	pruef(k.merker.has("umarmt_arve3") and not k.erledigt.has("arve4"), "Arven umarmt und gemessen (2 … 3½ Armlängen)")
 	await zur_arve("arve5")
+	pruef(gesetzt.is_empty(), "alle Arven zu Fuss erreicht, ohne Hängenbleiben (gesetzt: %s)" % [gesetzt])
 	await aktion()
 	raetsel += 1
 	ok = await _bis(func(): return k.erledigt.has("arve5"), 3.0)
@@ -460,7 +476,7 @@ func _teil4(als_start := false) -> void:
 		await _warte(1.0)
 	# ---- 4 the gorge -------------------------------------------------------------------------------------------------------
 	await geh([gs(2.0, 0.0), gs(3.0, 0.4)], 0.4, false)
-	await geh([gs(6.4, 0.4)], 0.4, false)
+	await geh([gs(6.4, 0.4)], 0.4, false, 12.0)
 	pruef(_sq().x < 4.4, "zu Fuss nicht über den Spalt")
 	await geh([gs(3.2, 0.5)], 0.4, false)
 	await aktion()

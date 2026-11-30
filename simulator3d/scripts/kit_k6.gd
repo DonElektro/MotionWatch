@@ -249,7 +249,7 @@ func _steinmannli_bauen() -> void:
 	_steinmann(_g(-965.5, 463.0), Vector2(-965.5, 470.0), false)
 
 
-const ARVEN := {"arve1": [-1112.0, 418.0, 2.0], "arve2": [-1132.0, 438.0, 2.5], "arve3": [-1166.0, 440.0, 3.0], "arve4": [-1146.0, 470.0, 3.5],
+const ARVEN := {"arve1": [-1134.0, 414.0, 2.0], "arve2": [-1155.5, 425.0, 2.5], "arve3": [-1166.0, 440.0, 3.0], "arve4": [-1173.0, 457.0, 3.5],
 		"arve5": [-1174.0, 470.0, 4.0]}                  # the anchors arve_1 … arve_5 of kit_k6_gelaende.gd (arm spans)
 var _arve_zeichen: Node3D = null
 

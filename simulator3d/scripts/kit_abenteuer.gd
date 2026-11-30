@@ -762,7 +762,7 @@ func _auf_hoehe(zp) -> bool:
 	at the bottom)"""
 	if not (zp is Vector3):
 		return true
-	return absf(figur.pos().y - float(main.ground_y(zp.x, zp.z))) < 1.0
+	return absf(figur.pos().y - float(main.ground_y(zp.x, zp.z))) < float(schritt.get("hoehe_tol", 1.0))   # (a goal on a steep slope: more, Kapitel 6)
 
 
 func _ueber_ziel() -> void:

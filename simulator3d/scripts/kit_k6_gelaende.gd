@@ -107,10 +107,10 @@ const ANKER := {
 	"gemsband_kanzel": [-1060.0, 380.0, 0.0],  # Aussichtspunkt «Gemsband-Kanzel» (Blick nach Norden zur Klamm)
 	"stufe_hoch": [-1040.0, 422.0, 240.0],  # hohe Felsstufe (Maggie heben)
 	# section 3
-	"arve_1": [-1112.0, 418.0, 0.0],  # Rätsel 3: Arve, 2 Armlängen
-	"arve_2": [-1132.0, 438.0, 0.0],  # Rätsel 3: Arve, 2½ Armlängen
+	"arve_1": [-1134.0, 414.0, 0.0],  # Rätsel 3: Arve, 2 Armlängen (30.11.: vom Steilhang an den Weg)
+	"arve_2": [-1155.5, 425.0, 0.0],  # Rätsel 3: Arve, 2½ Armlängen (30.11.: vom Steilhang an den Weg, sanft erreichbar)
 	"arve_3": [-1166.0, 440.0, 0.0],  # Rätsel 3: Arve, 3 Armlängen
-	"arve_4": [-1146.0, 470.0, 0.0],  # Rätsel 3: Arve, 3½ Armlängen
+	"arve_4": [-1173.0, 457.0, 0.0],  # Rätsel 3: Arve, 3½ Armlängen (30.11.: vom Steilhang an den Weg, sanft erreichbar)
 	"arve_5": [-1174.0, 470.0, 0.0],  # Rätsel 3: die dickste Arve, 4 Armlängen (Zeichen auf 1.7 m, Wurzelloch mit Dose)
 	"wurzelloch": [-1172.6, 471.2, 120.0],  # Tagebuchseite 3: Dose im Wurzelloch der dicksten Arve
 	"moosblock": [-1186.0, 452.0, 300.0],  # Tierbeobachtung + Aussicht: Felsblock mit Moospolster über der Lichtung
