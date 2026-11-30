@@ -71,12 +71,28 @@ func bauen(rolle: String, at: Vector3, heading: float) -> void:
 	ac.look = LOOKS.get(rolle, LOOKS["enkelin"]).duplicate()
 	ac.player_color = Figur.LOOK_COLS.get(str(ac.look["col"]), Figur.LOOK_COLS["red"])
 	ac.name = "kit_figur"
+	ac.schoen_neu = func(): _schoen_neu(ac, rolle)       # figur_pflicht.gd: Menschen-Paket nachgeladen -> schöne Figur
 	kit.add_child(ac)
 	ac.setup(main, "person", at, at + Vector3(-sin(heading), 0, -cos(heading)), 1.5)
 	if ac.body_root != null:
 		ac.body_root.scale *= 0.95                       # 14–16 years: a little smaller than the grown-ups
 	a = ac
 	setzen(at, heading)
+
+
+func _schoen_neu(ac, rolle: String) -> void:
+	"""figur_pflicht.gd: das Menschen-Paket ist jetzt da - dieselbe Figur als MakeHuman neu bauen, sobald sie ruhig am
+	Boden steht oder geht (keine Handlung, kein Sprung, nicht geduckt / im Wasser); sonst in 1 s nochmals"""
+	if not ok() or a != ac or not is_instance_valid(ac):
+		return
+	var h = kit.get("halt")
+	var ruhig: bool = zustand == "boden" and akt.is_empty() and (h == null or (str(h.haltung) == "stehen" and str(h.wasser) == ""))
+	if not ruhig:
+		main.get_tree().create_timer(1.0).timeout.connect(func(): _schoen_neu(ac, rolle))
+		return
+	var p := pos()
+	var hd := float(a.heading)
+	bauen(rolle, p, hd)
 
 
 func weg() -> void:

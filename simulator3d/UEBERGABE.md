@@ -1,6 +1,6 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 29.11.2026 · Version **3.83.0** · MoveEye **4.28.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 30.11.2026 · Version **3.86.0** · MoveEye **4.29.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
@@ -31,6 +31,26 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   (Ziegelreihen / Kies). Wärmezwillinge und Hindernisse unverändert. Luftbild wird jetzt vor den 3D-Gebäuden gesetzt.
 - Seon ohne OSM (Overpass war aus): 117 Häuser, 44 Wohnblöcke, 24 Bauernhäuser, 3 Scheunen, 2 Chalets, 2 Garagen;
   Dachfarbe aus dem Luftbild 130, Palette 62 (Häuser ausserhalb des nahen Luftbilds).
+
+## NEU in 3.86.0 (MoveEye 4.29.0): PS5-Belegung, schöne Figur immer, Menschen-Paket im Download, Bergkristall-Seitenversatz
+
+- sim-ps5-belegung @ 37f6e442: PS5-Standard, Profil «Klassisch (bisher)», PS-Symbole, Controller-Legende (legende.gd).
+- sim-figur-immer @ 35f78e0d: MakeHuman-Figur in jeder Grafikstufe, figur_pflicht.gd lädt das Paket nach.
+- sim-bergkristall-gameplay @ 3e5b613e: Figur seitlich versetzt neben Maggie (maggie_spiel.gd).
+- Integrator: werkzeuge/menschen_ins_paket.sh legt simulator3d/pakete/menschen_v1.zip als figuren/menschen_v1.zip in die Pakete Windows und Linux (Prüfung gegen MPACK_SIZE / MPACK_SHA), Test werkzeuge/menschen_paket_test.py; maggie_story.gd: Legende-Ort (PS5) + laufender Hilfetext (Bergkristall) zusammen.
+
+## NEU in 3.85.0 (MoveEye 4.28.0): Grossvater Kapitel 5 «Das Versprechen» und Finale «Sonnenaufgang», Hospiz und Bergkristall wie das erste Spiel, kein Flackern beim Erkunden
+
+- sim-k5 @ 37523551: Kapitel 5 und Finale, Abzeichen «Sturmfest» und «Das Versprechen». Kapitel-Chip «5» auf der Homepage kommt mit dem nächsten MoveEye-Release (HP_GV_KAPITEL, Teil 639zzzh).
+- sim-hospiz-gameplay @ 93ee1619 (CI 46289355850 grün): Hospiz wie das Grossvater-Spiel, Maggie ohne Alarm, Wechsel erst in der Nähe (MAGGIE_NAH 25 m, kit_abenteuer.gd).
+- sim-bergkristall-gameplay @ 3e9cde21 (CI 46286405830 grün; der neuere Stand mit Seitenversatz kommt später): Figur ⇄ Maggie, schlanker Bildschirm, Hilfe in Stufen.
+- sim-flackern @ da9b0753 (CI 46281653510 grün): kein Flackern beim Frei erkunden, Menüs der Leiste schliessen beim Verlassen, Mini-Fenster mit «Vergrössern», Grösse und Ort kommen zurück.
+
+## NEU in 3.84.0 (MoveEye 4.28.0): Kapitel 4 mehr Hilfe im Nebel, Erkunden frei belegbar, Maggie in den Kapiteln steuern
+
+- sim-k4-nebel @ d47b94f2 (CI 46260004979 grün): Wegzeichen, Hilfe-Stufen (Blinki, Maggie, Licht), Zurückholen, Stahlseil; Test kit_k4_nebel_test.gd.
+- sim-erkunden-tasten @ 020916ad: «Belegung …» beim Erkunden, Hund beisst an mehr Dingen fest, Maggie in den Kapiteln steuern (kit_abenteuer.maggie_gesteuert).
+- Integrator: kit_k4.gd `_maggie_hilfe_tick` bewegt Maggie nicht, solange der Spieler sie steuert (sonst zögen Nebel-Hilfe und Spieler an ihr).
 
 ## NEU in 3.83.0 (MoveEye 4.28.0): Knopf-Symbole im Roboter-Labor, Grossvater als eigene Web-Seite, Hund steuern
 

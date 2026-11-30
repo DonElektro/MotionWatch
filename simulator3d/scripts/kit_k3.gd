@@ -279,6 +279,17 @@ func ziel():
 	return _ziel
 
 
+func maggie_sperre() -> String:
+	"""kit_abenteuer.maggie_sperre (29.11.2026): Duftspur, Floss und Zahlenschloss löst die Figur selbst"""
+	if not duft.is_empty():
+		return "Die Duftspur gehst du selbst"
+	if not floss.is_empty() and bool(floss.get("an", false)):
+		return "Auf dem Floss bleibst du bei der Figur"
+	if _schloss != null:
+		return "Das Schloss knackst du selbst"
+	return ""
+
+
 func tick(dt: float, ein: Dictionary) -> Dictionary:
 	"""before the figure: the scent trail, the raft, the lock - may take the action / the stick for itself"""
 	if not kit.running or kit.phase in ["pause", "laden"]:

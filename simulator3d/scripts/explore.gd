@@ -42,6 +42,9 @@ var _pad_rechts := false               # 29.11.2026: ✚ → / L3 gehalten (Hund
 var _pad_l3 := false
 var _btn_speed: Button
 var _btn_figur: Button                # 21.11.2026 Etappe 2: «🎨 Figur» - the window «Figur gestalten» (erkunden_gestalten.gd)
+var _btn_tasten: Button               # 29.11.2026: «Belegung …» - Tasten und Controller frei wählen (erkunden_tasten.gd)
+var _leg_an_vorher = null             # the last state of the legend (only a change shows the help again)
+var _griff = null                     # 29.11.2026: legende.gd - verschieben, die Hilfe ausblenden («Legende» = wieder)
 var _btn_sig := ""
 var turbo := false
 var _saved := {}
@@ -87,8 +90,15 @@ func _ready() -> void:
 	_info.add_theme_font_size_override("font_size", 13)
 	_info.add_theme_color_override("font_color", Color(1, 1, 1))
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.clip_text = true                               # 29.11.2026: nie über die Knöpfe darunter (lange Controller-Hilfe)
+	_info.max_lines_visible = 2
 	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_info)
+	_griff = preload("res://scripts/legende.gd").new()     # 29.11.2026: das Feld verschieben / die Hilfe ausblenden (pro Modus)
+	_griff.main = main
+	_griff.art = "erkunden"
+	_griff.position = Vector2(612, 4)
+	add_child(_griff)
 	visible = false
 	invite = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
@@ -152,10 +162,21 @@ func _ready() -> void:
 	add_child(_btn_speed)
 	_btn_figur = Button.new()
 	_btn_figur.position = Vector2(442, 60)
-	_btn_figur.size = Vector2(176, 32)
+	_btn_figur.size = Vector2(92, 32)
 	_btn_figur.focus_mode = Control.FOCUS_NONE
 	_btn_figur.pressed.connect(func(): figur_gestalten(not person.gestalten.offen))
 	add_child(_btn_figur)
+	_btn_tasten = Button.new()
+	_btn_tasten.name = "belegung"
+	_btn_tasten.position = Vector2(540, 60)
+	_btn_tasten.size = Vector2(96, 32)
+	_btn_tasten.focus_mode = Control.FOCUS_NONE
+	_btn_tasten.clip_text = true
+	_btn_tasten.pressed.connect(func(): if person_on(): person.tasten.belegung(not person.tasten.fenster_offen()))
+	add_child(_btn_tasten)
+	for b in [_btn_person, _btn_speed, _btn_figur, _btn_tasten]:
+		b.clip_text = true                               # 29.11.2026: ein langer Text («Rennen: 10 m/s ›») macht den Knopf nicht breiter
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_paint_btns()
 	var k6 = preload("res://scripts/k6_frei.gd").new()      # Kapitel 6: the hidden valley, only through the crystal cleft
 	k6.name = "k6_frei"
@@ -293,6 +314,10 @@ func _paint_btns() -> void:
 		_btn_figur.visible = on and not fly and person_on()
 		_btn_figur.text = T.t("Figur") + " ›"              # (no emoji: the symbol font of the phone may lack it)
 		_btn_figur.tooltip_text = T.t("I · Figur gestalten: Aussehen, Ausrüstung, Begleiter, MoveEye")
+	if _btn_tasten != null:
+		_btn_tasten.visible = on and not fly and person_on()
+		_btn_tasten.text = T.t("Belegung …")
+		_btn_tasten.tooltip_text = T.t("Tasten und Controller beim Erkunden frei belegen (Profile, Standard wiederherstellen)")
 	if sig == _btn_sig:
 		return
 	_btn_sig = sig
@@ -495,6 +520,8 @@ func _input(ev: InputEvent) -> void:
 		return
 	if not on:
 		return
+	if person_on() and person.tasten.fenster_offen() and (ev is InputEventMouseButton or ev is InputEventMouseMotion):
+		return                                           # 29.11.2026: das Fenster «Belegung» bekommt die Maus
 	if ev is InputEventJoypadMotion and abs(ev.axis_value) > 0.35:
 		_set_device("pad")
 	elif ev is InputEventScreenTouch or ev is InputEventScreenDrag:
@@ -526,25 +553,16 @@ func _input(ev: InputEvent) -> void:
 		orbit -= ev.relative.x * 0.006
 		pitch = clampf(pitch + ev.relative.y * 0.004, 0.05, 1.3)
 		get_viewport().set_input_as_handled()
-	elif ev is InputEventKey and ev.keycode == KEY_T and person_on() and not main.typing() and not ev.echo:
-		_set_device("keyboard")                          # 29.11.2026: T halten = Trick-Rad des Hundes, kurz = Hund-Leiste ein / aus
-		person.hund.rad_halten(ev.pressed, "taste")
-		get_viewport().set_input_as_handled()
+	elif ev is InputEventKey and person_on() and not main.typing() and (ev.keycode != KEY_ESCAPE or person.tasten.fenster_offen()) \
+			and person.tasten.taste(ev):
+		_set_device("keyboard")                          # 29.11.2026: die eigene Belegung (erkunden_tasten.gd) - Person, Hund, Ausrüstung,
+		get_viewport().set_input_as_handled()            # Bedienfeld (F2), TV-Modus (F3); Standard H / T / G / Q / X / Z … wie bisher
 	elif ev is InputEventKey and ev.pressed:
 		_set_device("keyboard")
-		if person_on() and not ev.echo and not main.typing() and ev.keycode in [KEY_H, KEY_G, KEY_Q]:
-			match ev.keycode:                            # 29.11.2026: H Person ⇄ Hund, G Festbeissen, Q Spielzeug werfen
-				KEY_H:
-					person.hund.umschalten(not person.hund.steuert)
-				KEY_G:
-					person.hund.festbeissen()
-				KEY_Q:
-					person.hund.werfen()
-			get_viewport().set_input_as_handled()
-			return
-		if person_on() and not ev.echo and not main.typing() and ev.keycode in [KEY_B, KEY_C] and person.hund_steuert():
-			person.hund.trick("bellen" if ev.keycode == KEY_B else "schnueffeln")   # als Hund: B bellen, C schnüffeln
-			get_viewport().set_input_as_handled()
+		if person_on() and not ev.echo and not main.typing() and ev.keycode in [KEY_L, KEY_B, KEY_R, KEY_O, KEY_COMMA, KEY_PERIOD,
+				KEY_N, KEY_PLUS, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT, KEY_P, KEY_I, KEY_V, KEY_U, KEY_C, KEY_X, KEY_Z, KEY_SPACE,
+				KEY_E, KEY_F, KEY_H, KEY_T, KEY_G, KEY_Q]:
+			get_viewport().set_input_as_handled()        # als Figur: diese Tasten gehören der Belegung (frei = nichts, wie früher)
 			return
 		match ev.keycode:
 			KEY_ESCAPE:
@@ -798,7 +816,9 @@ func command() -> Vector2:
 	if not on:
 		return Vector2.ZERO
 	var k := Vector2.ZERO
-	if not main.karte.visible and not main.typing():
+	if not main.karte.visible and not main.typing() and person_on() and person.tasten != null:
+		k += person.tasten.gehen()                      # 29.11.2026: als Figur nach der eigenen Belegung (Standard W A S D)
+	elif not main.karte.visible and not main.typing():
 		if Input.is_key_pressed(KEY_W):
 			k.x += 1.0
 		if Input.is_key_pressed(KEY_S):
@@ -833,26 +853,14 @@ func _process(dt: float) -> void:
 		main.start_info = T.t("Zurück im Mover – als Person gehen geht gerade nicht")
 	if person != null:
 		person.tick(dt)
-	if person_on() and pm != null and not _game_pad() and not pm.btn("l2"):   # 21.11.2026: ✚ = jump / posture / sit / lie
-		var als_hund: bool = person.hund_steuert()
-		for k in [["up", "sprung"], ["down", "haltung"], ["left", "sitzen"], ["right", "liegen"]]:
-			if als_hund and str(k[0]) in ["down", "right"]:
-				continue
-			if pm.hit(str(k[0])):
-				_set_device("pad")
-				person.wunsch(str(k[1]))
-		if als_hund and pm.hit("down"):                   # 29.11.2026 als Hund: ✚ ↓ Platz, ✚ → kurz Festbeissen / halten Trick-Rad
+	if person_on() and pm != null and not _game_pad() and (not pm.btn("l2") or person.tasten.ps5()):   # 21.11.2026: ✚ = jump / posture / sit / lie (PS5: L2 gehört der Belegung)
+		person.tasten.pad_tick()                          # 29.11.2026: nach der eigenen Belegung (erkunden_tasten.gd); Standard wie bisher:
+		var kam: Vector2 = person.tasten.kamera()           # Kamera drehen / neigen (Standard leer; Vorlage «Kamera links»)
+		if kam != Vector2.ZERO:
 			_set_device("pad")
-			person.hund.trick("platz")
-		var hr = person.hund
-		if als_hund:
-			if pm.btn("right") != _pad_rechts:
-				_pad_rechts = pm.btn("right")
-				hr.rad_halten(_pad_rechts, "pad_rechts")
-		if pm.btn("l3") != _pad_l3:                        # L3 kurz: Person ⇄ Hund, halten: Trick-Rad
-			_pad_l3 = pm.btn("l3")
-			_set_device("pad")
-			hr.rad_halten(_pad_l3, "l3")
+			orbit -= kam.x * dt * 2.2
+			pitch = clampf(pitch + kam.y * dt * 1.1, 0.05, 1.3)
+		# ✚ ↑ springen, ↓ Haltung (Hund: Platz), ← sitzen, → hinlegen (Hund: kurz Festbeissen, halten Trick-Rad), L3 kurz Person ⇄ Hund / halten Rad
 	_paint_btns()
 	if pm != null and pm.btn("r1") and pm.move() != Vector2.ZERO:
 		_set_device("pad")
@@ -967,11 +975,32 @@ func _box_hoch(gross: bool) -> void:
 	if vw < 640.0 + 2.0 * LINKS_FREI:
 		k = clampf((vw - LINKS_FREI - 6.0) / 640.0, 0.35, 1.0)
 		ol = LINKS_FREI - vw * 0.5                         # the left edge just right of the buttons
-	if not is_equal_approx(scale.x, k) or not is_equal_approx(offset_left, ol):
+	var Leg = preload("res://scripts/legende.gd")
+	var ov: Vector2 = Leg.versatz(main, "erkunden")         # 29.11.2026: verschoben (legende.gd, pro Modus)
+	ol += ov.x
+	var ot := 44.0 + ov.y
+	var leg_an: bool = Leg.an(main, "erkunden")
+	# legend off = the help stays hidden. Legend on = shown, unless the quiet screen hides it just now (erkunden_ruhe.versteckt,
+	# the one place that decides - showing it every frame made the two fight: erkunden_flackern_test, Integrator 30.11.2026).
+	# The player switching the legend on again («Legende» / setting) counts as opening it himself: it stays while it is quiet.
+	var ru = person.get("ruhe") if person != null else null
+	if not leg_an:
+		_info.visible = false
+	else:
+		if _leg_an_vorher == false and ru != null and is_instance_valid(ru) and ru.has_method("_freigeben"):
+			ru._freigeben(_info)
+		if not preload("res://scripts/erkunden_ruhe.gd").versteckt(main, _info):
+			_info.visible = true
+	_leg_an_vorher = leg_an
+	if _griff != null:
+		_griff.zustand(true)
+	if not is_equal_approx(scale.x, k) or not is_equal_approx(offset_left, ol) or not is_equal_approx(offset_top, ot):
 		pivot_offset = Vector2.ZERO
 		scale = Vector2(k, k)
 		offset_left = ol
 		offset_right = ol + 640.0
+		offset_top = ot
+		offset_bottom = ot + size.y
 	var h := 114.0 if gross else 98.0
 	if is_equal_approx(size.y, h):
 		return
@@ -979,9 +1008,11 @@ func _box_hoch(gross: bool) -> void:
 	size = Vector2(640, h)
 	offset_bottom = offset_top + h
 	_info.size = Vector2(570, h - 46.0)
+	_info.max_lines_visible = 3 if gross else 2
 	_btn_person.position.y = h - 38.0
 	_btn_speed.position.y = h - 38.0
 	_btn_figur.position.y = h - 38.0
+	_btn_tasten.position.y = h - 38.0
 	queue_redraw()
 
 
@@ -1019,6 +1050,11 @@ func _blocked(a: Vector3, b: Vector3) -> bool:
 
 
 func _help() -> String:
+	if device == "pad" and person != null and person.get("tasten") != null and person.tasten.ps5():
+		if person_on():                                  # 29.11.2026 PS5-Standard: die Hilfe aus der Belegung (✕ ○ □ △ bei PS)
+			return person.tasten.pad_hilfe()
+		var g: bool = preload("res://scripts/roboter_steuerung.gd").ps_erkannt(main)
+		return T.t("Linker Stick fahren · rechter Stick Ansicht · L2 + rechter Stick Kopf von MoveEye · ✚ ↑ / ↓ Höhe der Kamera · %s zur Person · L3 Folgen · Options Menü") % ("△" if g else "Y")
 	if person_on() and person.hund_steuert():            # 29.11.2026: als Hund
 		match device:
 			"pad":

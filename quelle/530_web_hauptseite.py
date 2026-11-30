@@ -3823,6 +3823,8 @@ Object.assign(I18N.de, {"Internet from the phone (USB cable)": "Internet vom Han
   "tether-hint": "Handy per USB-Kabel anschliessen. Android: Einstellungen → Hotspot & Tethering → «USB-Tethering». iPhone: «Persönlicher Hotspot» einschalten und «Vertrauen» antippen. MoveEye verbindet von selbst – auch das eigene WLAN (Spiel-Netz) bekommt dann Internet."});
 Object.assign(I18N.de, {"Mode": "Modus", "Camping": "Camping", "Campfire games": "Lagerfeuer-Spiele", "Gamer": "Gamer",
   "Home / garden": "Zuhause / Garten", "Wildlife watching": "Wildbeobachtung", "Transport / rest": "Transport / Ruhe",
+  "Hiking / tour": "Wandern / Tour", "Tour running": "Tour läuft", "Start a tour": "Tour starten",   // 639zzzzzzw
+  "On the way: no alarms, no deterrence. Start a tour: time-lapse and clips of the chosen cameras, the GoPro records on its card, the track and your marks.": "Unterwegs: keine Alarme, keine Abschreckung. Tour starten: Zeitraffer und Clips der gewählten Kameras, die GoPro nimmt auf ihrer Karte auf, dazu die Spur und deine Marken.",
   "Own settings": "Eigene Einstellungen", "no mode": "kein Modus", "since": "seit",
   "Your own settings, no mode.": "Deine eigenen Einstellungen, kein Modus.",
   "Full guard: alarms, recordings, own Wi-Fi, armed after the countdown. Power saving while all is quiet.": "Volle Wache: Alarme, Aufnahmen, eigenes WLAN, Schutz an nach dem Countdown. Stromsparen, solange alles ruhig ist.",
@@ -3847,7 +3849,7 @@ function modePaint(s) {
       + "@keyframes mwhl{0%,100%{box-shadow:0 0 0 0 rgba(59,140,255,0)}50%{box-shadow:0 0 0 3px rgba(59,140,255,.85)}}.mw-hl{animation:mwhl 1s ease-in-out 3;border-radius:8px;background:rgba(59,140,255,.12)}"
       + ".prt-opt{display:flex;align-items:center;gap:12px;padding:12px;font-size:15px;text-align:left}.prt-opt .ic{font-size:22px}.prt-opt.on{outline:2px solid var(--acc,#3b8cff)}@keyframes prtin{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}";
     document.head.appendChild(c); }
-  const all = M.list.concat([{id: "", icon: "⚙", name: "Own settings", info: M.own_info}]);
+  const all = M.list.filter(x => !x.after).concat([{id: "", icon: "⚙", name: "Own settings", info: M.own_info}], M.list.filter(x => x.after));   // 639zzzzzzw: «Wandern» after «Own settings»
   if (MD.built !== all.length) { g.textContent = ""; MD.built = all.length;
     all.forEach(x => { const b = el("button", "sec"); b.type = "button"; b.dataset.m = x.id;
       const i = el("span", "mi", x.icon); const n = el("span", "", t(x.name)); b.append(i, n);
@@ -3863,7 +3865,7 @@ function modePaint(s) {
   const bm = $("#b-mode"); if (bm) { bm.hidden = !cur; bm.textContent = cur ? me.icon : ""; bm.title = t("Mode") + ": " + t(me.name); bm.onclick = () => { const c = $("#pr-card"); if (c) { c.open = true; c.scrollIntoView({behavior: "smooth"}); } }; }
   tvPaint(s.tv); discoPaint(s.disco); btqPoll(false);
   const bq = $("#btq"); if (bq && !bq.dataset.on) { bq.dataset.on = 1; bq.ontoggle = () => { if (bq.open) btqPoll(true); }; }
-  const o = $("#mode-opts"); const key = cur + "|" + M.fire_until + "|" + M.fire_min_pct + "|" + M.gamer_watch + "|" + M.fire_persons;
+  const o = $("#mode-opts"); const key = cur + "|" + M.fire_until + "|" + M.fire_min_pct + "|" + M.gamer_watch + "|" + M.fire_persons + "|" + JSON.stringify(M.wandern || {}) + "|" + LANG;
   if (o.dataset.k === key) return; o.dataset.k = key; o.textContent = "";
   if (cur === "fire") {
     const r = el("div", "row"); r.append(el("span", "", t("Back to camping at")));
@@ -3877,6 +3879,11 @@ function modePaint(s) {
     const r2 = el("label", "row pr-sw"); const c2 = document.createElement("input"); c2.type = "checkbox"; c2.className = "sw"; c2.checked = !!M.fire_persons;
     c2.onchange = () => post("/api/mode", {mode_fire_persons: c2.checked});
     r2.append(el("span", "", "🚶 " + t("Person alarms at the campfire (off: only animals - the people at the fire are not burglars)")), c2); o.appendChild(r2);
+  } else if (cur === "hike") {                    // 639zzzzzzw: the tour has its own page
+    const W = M.wandern || {}; const r = el("div", "row");
+    const a = el("a", "btn", W.laeuft ? "🥾 " + t("Tour running") + " ›" : "🥾 " + t("Start a tour") + " ›"); a.href = "/wandern"; a.id = "mode-wandern";
+    a.style.cssText = "display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--acc,#3b8cff);color:#fff;text-decoration:none;font-weight:700";
+    r.appendChild(a); o.appendChild(r);
   } else if (cur === "gamer") {
     const r = el("label", "row pr-sw"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "sw"; cb.checked = !!M.gamer_watch;
     cb.onchange = async () => { await post("/api/mode", {mode_gamer_watch: cb.checked}); if (M.id === "gamer") { await post("/api/mode", {mode: ""}); await post("/api/mode", {mode: "gamer"}); } };

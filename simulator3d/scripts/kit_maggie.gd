@@ -9,6 +9,8 @@ extends "res://scripts/maggie_hund.gd"
 ##   * heben: die Figur hebt sie auf einen Sims (sie fliegt im Bogen hinauf und bleibt oben)
 ##   * steuern: an ein paar Stellen steuert man sie selbst (durch einen Spalt kriechen) – kit_abenteuer.gd gibt die
 ##     Richtung, dieses Skript prüft, wo sie stehen darf (kit.maggie_boden)
+##   * steuern_frei (Besitzer 29.11.2026, 11:51): jederzeit Maggie steuern wie beim «Frei erkunden» (Taste der Belegung
+##     «Person ⇄ Hund», Standard H / Controller L3, Knopf «Maggie»); die Figur folgt ihr (kit.maggie_boden_frei)
 ## Die Rahmen-API der Maggie-Geschichte (spieler_pos, region_aktiv) liefert kit_abenteuer.gd (story = kit).
 
 var kit
@@ -160,6 +162,34 @@ func steuern(mv_welt: Vector2, dt: float) -> void:
 	var hy = kit.maggie_boden(Vector2(hp.x, hp.z), Vector2(np.x, np.z), VL(hund.global_position).y)
 	if typeof(hy) == TYPE_BOOL:
 		stop(hund, dt)
+		tempo = 0.0
+		return
+	turn_to(hund, np - hp, dt, 8.0)
+	hund.cur_speed = spd
+	tempo = spd
+	idle(hund, "")
+	if hy == null:
+		place(hund, np)
+	else:
+		place(hund, Vector3(np.x, float(hy), np.z), true)
+
+
+func steuern_frei(mv_welt: Vector2, run: bool, dt: float) -> void:
+	"""überall steuern (Gehen / mit «rennen» Trab): wo sie stehen darf, sagt kit.maggie_boden_frei"""
+	modus = "gesteuert"
+	var hp := ppos(hund)
+	var d3 := Vector3(mv_welt.x, 0, mv_welt.y)
+	var tal_d: Vector3 = bt.tal.transform.basis.inverse() * d3
+	var spd := (4.5 if run else 2.2) * clampf(mv_welt.length(), 0.0, 1.0)
+	if spd < 0.05:
+		stop(hund, dt)
+		tempo = 0.0
+		return
+	var np := hp + Vector3(tal_d.x, 0, tal_d.z).normalized() * spd * dt
+	var hy = kit.maggie_boden_frei(Vector2(hp.x, hp.z), Vector2(np.x, np.z), VL(hund.global_position).y)
+	if typeof(hy) == TYPE_BOOL:
+		stop(hund, dt)
+		turn_to(hund, np - hp, dt, 8.0)
 		tempo = 0.0
 		return
 	turn_to(hund, np - hp, dt, 8.0)

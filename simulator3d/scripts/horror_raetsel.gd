@@ -230,6 +230,9 @@ func _near_key() -> bool:
 	var pts: Array = []
 	if m.rig != null:
 		pts.append(m.rig.global_position)                        # «Erkunden»: MoveEye on the rover drives there
+	var wp = m.walker_pos() if m.has_method("walker_pos") else null
+	if wp is Vector3:
+		pts.append(wp)                                           # zu Fuss (horror_spiel.gd, «Frei erkunden»)
 	var cam: Camera3D = m.view_cam
 	if cam != null and cam.global_position.y - m.ground_y(cam.global_position.x, cam.global_position.z) < 3.0:
 		pts.append(cam.global_position)                          # the view (driver view, flying low)
@@ -498,6 +501,8 @@ func _spieltest(art: String) -> void:
 
 func _hint() -> void:
 	_spieltest("tipp")
+	if h.get("spiel") != null:
+		h.spiel.hinweis_benutzt(active)                          # spiel: badge «ohne Hinweis»
 	match active:
 		"k1":
 			if _beacon != null and is_instance_valid(_beacon) and not _beacon.visible:
@@ -515,6 +520,8 @@ func _found() -> void:
 	_hide_bar()
 	_part("k1")["found"] = true
 	_save()
+	if h.get("spiel") != null:
+		h.spiel.raetsel_geloest("k1")
 	var s := _strength()
 	if s >= 0.25 and h._root != null:                             # (under 25 %: no scare at all)
 		h._sound("whisper", h._behind(2.5), -36.0, T.t("(Flüstern, direkt hinter dir)"))
@@ -627,6 +634,8 @@ func _try(k: String, s = null) -> bool:
 func _solved(k: String) -> void:
 	_part(k)["solved"] = true
 	_save()
+	if h.get("spiel") != null:
+		h.spiel.raetsel_geloest(k)
 	var s := _strength()
 	var v: VBoxContainer
 	if k == "k2":

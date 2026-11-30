@@ -326,15 +326,32 @@ func _sim_tick(dt: float, devs: Array) -> void:
 			if act in ["exit", "menu"]:
 				do_sim(act)
 		return
+	var p5f := ps5_figur()
+	var p5m := ps5_mover()
 	for d in devs:
 		for act in fired("sim", [d]):
-			if _ok(d, act):
-				do_sim(act)
+			if not _ok(d, act):
+				continue
+			if p5f and not act in ["menu", "exit", "swap"]:
+				continue                                     # PS5 als Figur: die Knöpfe gehören der Belegung (erkunden_tasten.gd)
+			if p5m and act == "follow":
+				ex.set_person(true)                          # PS5 im Mover: △ = zur Person («Mover aus»)
+				continue
+			if p5m and act == "center":
+				do_sim("follow")                             # PS5 im Mover: L3 = Folgen (△ ist der Wechsel)
+				continue
+			do_sim(act)
 	if menu:
+		return
+	if p5f or p5m:
+		_ps5_tick(dt, devs, p5m)
 		return
 	# left stick / D-pad: the head of MoveEye in steps (MoveEye turns it - «look» through mw_cmd)
 	var hd := _devs_ok(devs, "head")
 	var hv := look(hd)
+	if ex != null and ex.person_on() and ex.person != null and ex.person.get("tasten") != null \
+			and ex.person.tasten.kamera_auf_stick(1 if main.pad_swap else 0):
+		hv = Vector2.ZERO                                    # 29.11.2026: dieser Stick führt beim Erkunden die Kamera (Belegung)
 	var pole := btn("l2", _devs_ok(devs, "pole"))
 	var figur_pad: bool = ex != null and ex.person_on()           # «Frei erkunden»: ✚ = jump / posture / sit / lie (explore_person.gd)
 	if not pole and not figur_pad:
@@ -367,10 +384,64 @@ func _sim_tick(dt: float, devs: Array) -> void:
 		pv._fly(-m.y, m.x, dt)
 
 
+# ---- PS5-Standard (Besitzer 29.11.2026, 18:10) - nur im Simulator, die Tabelle MAP (MoveEye Teil 542) bleibt ------------------
+func _tasten():
+	var ex = main.explore
+	if ex == null or not ex.on or ex.fly or ex.person == null or ex.person.get("tasten") == null:
+		return null
+	return ex.person.tasten
+
+
+func ps5_figur() -> bool:
+	"""Erkunden als Person / Hund mit dem PS5-Standard: linker Stick gehen, rechter Kamera (erkunden_tasten.gd)"""
+	var tb = _tasten()
+	return tb != null and main.explore.person_on() and tb.ps5()
+
+
+func ps5_mover() -> bool:
+	"""Erkunden im Mover mit dem PS5-Standard: linker Stick fahren, rechter Kamera, L2 + rechter Kopf, ✚ ↑ / ↓ Höhe der Kamera"""
+	var tb = _tasten()
+	return tb != null and not main.explore.person_on() and tb.ps5()
+
+
+func _ps5_tick(dt: float, devs: Array, mover: bool) -> void:
+	var pv = main.padview
+	var hd := _devs_ok(devs, "head")
+	var rs := _strongest(1 if not main.pad_swap else 0, hd) * clampf(float(main.pad_sens), 0.2, 3.0)
+	if main.pad_inv_y:
+		rs.y = -rs.y
+	var t: float = main.now()
+	if btn("l2", hd):                                        # L2 halten + rechter Stick: der Kopf von MoveEye
+		if rs != Vector2.ZERO and t - _head_t > 0.12:
+			_head_t = t
+			_head_ax = 1 - _head_ax if absf(rs.x) > 0.0 and absf(rs.y) > 0.0 else (0 if absf(rs.x) > 0.0 else 1)
+			if _head_ax == 0:
+				main.mw_look("right" if rs.x > 0.0 else "left", 0.6 + 2.0 * minf(absf(rs.x), 2.5))
+			else:
+				main.mw_look("down" if rs.y > 0.0 else "up", 0.6 + 2.0 * minf(absf(rs.y), 2.5))
+		return
+	if not mover:
+		return                                               # als Figur: Kamera und Knöpfe macht erkunden_tasten.gd
+	var pd := dpad(_devs_ok(devs, "pole"))                   # ✚ ↑ / ↓: Höhe der Kamera, stufenlos solange gedrückt
+	if pd.y != 0.0:
+		main.set_mast(main.mast_h - signf(pd.y) * 0.8 * dt)
+	if rs != Vector2.ZERO and pv != null:                    # rechter Stick: die Ansicht drehen (ohne R1)
+		pv._look(rs.x, rs.y, dt)
+
+
 func drive_cmd() -> Vector2:
 	"""(forward, turn right) for the rover from the right stick - only in the «sim» mode and not while R1 turns the view"""
 	if menu or (roles_ui != null and roles_ui.visible) or not main.mover_on:
 		return Vector2.ZERO
+	if ps5_figur():
+		return Vector2.ZERO                                  # (die Figur geht mit dem linken Stick: erkunden_tasten.gehen())
+	if ps5_mover():
+		var dv := []
+		for d in devices():
+			if not game_owns(d) and _ok(d, "drive"):
+				dv.append(d)
+		var l := _strongest(0 if not main.pad_swap else 1, dv)
+		return Vector2(-l.y, l.x)                            # PS5: der linke Stick fährt
 	var devs := []
 	for d in devices():
 		if not game_owns(d) and _ok(d, "drive"):

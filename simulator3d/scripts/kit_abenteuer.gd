@@ -11,7 +11,11 @@ extends Node
 ##   Stick gehen, rechter umschauen, A springen / greifen, X / B Aktion, R2 rennen, Start Pause. Handy / iPad: kit_hud.gd.
 ## Steuerbefehl {"action": "kit", "do": info | start (rolle, name, szene, kinder, touch, figur_test) | stop | szene (id / n) |
 ##   eingabe (mv [x, y] Kamera-relativ, run, sprung, aktion, vor, quer, s Sekunden) | setzen (s, q) | aktion (id) |
-##   skip | pause (on) | touch (on) | kamera (art, s, q, h, blick) | musik (z) | sag (text, wer) | zustand (z)}
+##   skip | pause (on) | touch (on) | kamera (art, s, q, h, blick) | musik (z) | sag (text, wer) | zustand (z) | maggie (on)}
+## Jederzeit Maggie steuern (Besitzer 29.11.2026, 11:51): Taste der Belegung «Person ⇄ Hund» von «Frei erkunden» (Standard H,
+##   Controller L3), Knopf «Maggie» (Touch); die Figur folgt. Gesperrt mit Hinweis (maggie_sperre): Filmszenen / Rückblenden,
+##   Karte, Klettern / Hängen, Maggie in der Geschichte (gehoben, wartet, im Rucksack), Rätsel des Kapitels (k3.maggie_sperre,
+##   Schritt «maggie_sperre»). Die Steuerstellen der Kapitel (Spalt in K2) bleiben, wie sie sind.
 
 const T = preload("res://scripts/i18n.gd")
 const Figur = preload("res://scripts/kit_figur.gd")
@@ -25,6 +29,7 @@ const Haltung = preload("res://scripts/figur_haltung.gd")   # posture and water,
 const ExPerson = preload("res://scripts/explore_person.gd")
 const Welt = preload("res://scripts/erkunden_welt.gd")
 const BUSY := "Die Karte des Grossvaters (neu)"
+const ETasten = preload("res://scripts/erkunden_tasten.gd")   # dieselbe Belegung wie «Frei erkunden» (Person ⇄ Hund)
 
 var main
 var daten = preload("res://scripts/kit_k2_daten.gd")
@@ -71,6 +76,12 @@ var log_: Array = []
 var fps_log: Array = []
 var _fps_t := 0.0
 var steuer_maggie := false
+var maggie_gesteuert := false             # 29.11.2026 (Besitzer 11:51): jederzeit Maggie steuern, die Figur folgt (nicht die Steuerstellen)
+var _wechsel_wunsch := false
+var _belegung = null                 # roboter_steuerung.gd mit den Aktionen von erkunden_tasten.gd (user://erkunden_tasten.json)
+var _sperre_meldung_t := -100.0
+const MAGGIE_NAH := 25.0             # m: weiter weg wird Maggie zuerst gerufen, dann umgeschaltet (Besitzer 29.11.2026, 17:39)
+var _ruf_bis := 0.0                  # > 0: Maggie ist gerufen, der Wechsel wartet bis zu dieser Uhrzeit (uhr)
 var _marker: Node3D = null
 var _marker_t := 0.0
 var _hinweis_i := 0
@@ -815,7 +826,7 @@ func _schritt_tick() -> void:
 
 
 func ziel_welt():
-	if steuer_maggie:
+	if steuer_maggie and not maggie_gesteuert:
 		return maggie_ziel()
 	if k3 != null and k3.ziel() != null:
 		return k3.ziel()
@@ -983,7 +994,28 @@ func _process(dt: float) -> void:
 		ein = {}
 	if k3 != null:
 		ein = k3.tick(dt, ein)
-	if steuer_maggie and hund != null:
+	if _wechsel_wunsch:
+		_wechsel_wunsch = false
+		maggie_wechsel(not maggie_gesteuert)
+	if _ruf_bis > 0.0 and not maggie_gesteuert:            # Maggie gerufen: umschalten, sobald sie nah ist
+		if uhr > _ruf_bis or maggie_sperre() != "":
+			var zu_lang := uhr > _ruf_bis
+			_ruf_bis = 0.0
+			if zu_lang:
+				hud.toast(T.t("Maggie kommt nicht durch – geh näher zu ihr"), 3.0)
+		elif maggie_abstand() <= MAGGIE_NAH:
+			_ruf_bis = 0.0
+			maggie_wechsel(true)
+	if maggie_gesteuert:
+		var gr := maggie_sperre()
+		if gr != "" or not steuer_maggie:
+			maggie_wechsel(false, true)
+			if gr != "":
+				hud.toast(T.t("Zurück zur Figur") + " · " + T.t(gr), 3.0)
+	if steuer_maggie and maggie_gesteuert and hund != null:
+		hund.steuern_frei(ein.get("mv", Vector2.ZERO), bool(ein.get("run", false)), dt)
+		ein = _figur_folgt(ein)
+	elif steuer_maggie and hund != null:
 		if _maggie_auto:
 			if hund.zustand_hund != "aktion":
 				_maggie_ziel_pruefen(true)
@@ -1089,6 +1121,9 @@ func eingabe(dt: float) -> Dictionary:
 		sp_h = _taste(KEY_SPACE)
 		sp = _neu("space", sp_h)
 		akt = _neu("e", _taste(KEY_E) or _taste(KEY_F))
+		var wk := _wechsel_taste()
+		if wk != 0 and _neu("wechsel", _taste(wk)):
+			_wechsel_wunsch = true                             # 29.11.2026: Person ⇄ Maggie (Belegung von «Frei erkunden», Standard H)
 		for kw in [["c", KEY_C, "haltung"], ["x", KEY_X, "sitzen"], ["z", KEY_Z, "liegen"], ["v", KEY_V, "ansicht"]]:
 			if _neu(str(kw[0]), _taste(int(kw[1]))):
 				_hw[str(kw[2])] = true                          # like «Frei erkunden»: C posture, X sit, Z lie, V view
@@ -1103,15 +1138,31 @@ func eingabe(dt: float) -> Dictionary:
 			run = run or ls.length() > 0.97
 		if rs.length() > 0.0:
 			look += Vector2(rs.x * 2.4, -rs.y * 1.3 * (-1.0 if main.pad_inv_y else 1.0)) * dt
-		run = run or pm.trig("r2") > 0.5
+		var p5 := pad_ps5()
+		if p5:                                                 # PS5-Standard (29.11.2026, 18:10): L3 sprinten (an bis zum Anhalten),
+			if pm.hit("l3"):                                   # ✕ springen, □ Aktion, ○ ducken, R2 Foto, △ Maggie (Belegung)
+				_sprint = not _sprint
+			if ls.length() < 0.15 and k.length() < 0.15:
+				_sprint = false
+			run = run or _sprint
+			akt = akt or pm.hit("x")
+			if pm.hit("b"):
+				_hw["haltung"] = true
+			if pm.trig("r2") > 0.5 and not bool(_k_alt.get("r2", false)):
+				_foto_wunsch = true
+			_k_alt["r2"] = pm.trig("r2") > 0.5
+		else:
+			run = run or pm.trig("r2") > 0.5
+			akt = akt or pm.hit("x") or pm.hit("b")
 		sp_h = sp_h or pm.btn("a")
 		sp = sp or pm.hit("a")
-		akt = akt or pm.hit("x") or pm.hit("b")
 		for kw in [["down", "haltung"], ["left", "sitzen"], ["right", "liegen"], ["r3", "ansicht"]]:
 			if pm.hit(str(kw[0])):
 				_hw[str(kw[1])] = true                          # ✚ ↓ posture, ✚ ← sit, ✚ → lie, R3 view
 		if pm.hit("start"):
 			_pause_druck()
+		if _neu("wechsel_pad", _wechsel_pad(pm)):
+			_wechsel_wunsch = true                             # (Standard: L3)
 	if hud != null:
 		var tc: Dictionary = hud.nimm_touch()
 		var sv: Vector2 = tc["mv"]
@@ -1124,6 +1175,8 @@ func eingabe(dt: float) -> Dictionary:
 		akt = akt or bool(tc["aktion"])
 		if bool(tc.get("haltung", false)):
 			_hw["haltung"] = true
+		if bool(tc.get("maggie", false)):
+			_wechsel_wunsch = true
 	look += _maus_look
 	_maus_look = Vector2.ZERO
 	zoom = _zoom
@@ -1560,6 +1613,7 @@ func _person(id: String, e: Dictionary) -> void:
 	if lk.has("hose"):
 		lk["trousers"] = Color(float(lk["hose"][0]), float(lk["hose"][1]), float(lk["hose"][2]))
 		lk.erase("hose")
+	lk["schoen"] = true                                    # figur_pflicht.gd: Story-Figuren (Lia, Grossvater …) immer MakeHuman
 	Act.npc_look = lk
 	var g0: Vector3 = par.G(p.x, p.y)
 	if e.has("y_see"):                                     # Kapitel 3: on the Seeblock (its top over the lake)
@@ -1977,6 +2031,179 @@ func maggie_boden(von: Vector2, nach: Vector2, y_jetzt := -1.0e9):
 	return null
 
 
+# ---- jederzeit Maggie steuern (Besitzer 29.11.2026, 11:51) -------------------------------------------------------------------
+func belegung():
+	"""die Belegung von «Frei erkunden» (Profile in user://erkunden_tasten.json), einmal pro Start gelesen"""
+	if _belegung == null:
+		_belegung = ETasten.steu_neu()
+	return _belegung
+
+
+var _sprint := false
+
+
+func maggie_tasten() -> Array:
+	"""[Taste, Controller-Knopf] für «Person ⇄ Maggie» aus der Belegung (Hilfe im Pausenmenü)"""
+	var p: Dictionary = belegung().prof()
+	var k := int((p["tasten"] as Dictionary).get("wechsel", 0))
+	var b: Dictionary = (p["pad"] as Dictionary).get("wechsel", {})
+	return [OS.get_keycode_string(k) if k != 0 else "–", ETasten.Steu.pad_text(b, ETasten.Steu.ps_erkannt(main))]
+
+
+func pad_hilfe() -> String:
+	"""die Controller-Zeile der Hilfe: PS5-Standard oder klassisch, mit PS-Symbolen bei einem PlayStation-Controller"""
+	var ps: bool = ETasten.Steu.ps_erkannt(main)
+	var g := ["✕", "□", "○", "△"] if ps else ["A", "X", "B", "Y"]
+	if pad_ps5():
+		return T.t("Controller: linker Stick gehen · rechter Stick umschauen · %s springen / greifen · %s Aktion · %s ducken · L3 sprinten · R2 Foto · %s Maggie · Options Pause") % g
+	return T.t("Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause")
+
+
+func pad_ps5() -> bool:
+	"""PS5-Standard der Belegung (erkunden_tasten.gd: Gehen auf dem linken Stick)? Sonst die klassische Art"""
+	var b: Dictionary = (belegung().prof()["pad"] as Dictionary).get("vor", {})
+	return str(b.get("t", "")) == "achse" and int(b.get("i", -1)) in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]
+
+
+func _wechsel_taste() -> int:
+	return int((belegung().prof()["tasten"] as Dictionary).get("wechsel", 0))
+
+
+func _wechsel_pad(pm) -> bool:
+	var b: Dictionary = (belegung().prof()["pad"] as Dictionary).get("wechsel", {})
+	if b.is_empty():
+		return false
+	if str(b["t"]) == "knopf":
+		var nm: String = ETasten.GB_NAME.get(int(b["i"]), "")
+		return nm != "" and pm.btn(nm)
+	var v := 0.0
+	for d in pm.devices():
+		v = maxf(v, float(pm.raw_axis(int(b["i"]), d)) * float(b.get("d", 1)))
+	return v > 0.6
+
+
+func maggie_sperre() -> String:
+	"""warum man jetzt nicht zu Maggie wechseln kann ("" = es geht): Filmszenen, Rückblenden, Rätsel der Figur …"""
+	if hund == null or hund.hund == null or not is_instance_valid(hund.hund):
+		return "Maggie ist nicht dabei"
+	if phase == "film" or not qte.is_empty() or _figur_zug is Vector3:
+		return "Filmszene"
+	if phase != "spiel":
+		return "Gerade nicht"
+	if karte_an:
+		return "Erst die Karte fertig lesen"
+	if steuer_maggie and not maggie_gesteuert:
+		return "Hier steuerst du Maggie schon für die Aufgabe"
+	if figur == null or not figur.ok() or str(figur.zustand) != "boden":
+		return "Erst festen Boden unter den Füssen"
+	if not maggie_gesteuert and str(hund.modus) in ["getragen", "oben", "warten"]:
+		return "Maggie gehört gerade zur Geschichte"
+	if str(hund.get("zustand_hund")) == "aktion":
+		return "Maggie ist gerade beschäftigt"
+	if bool(schritt.get("maggie_sperre", false)):
+		return "Das löst du selbst"
+	if k3 != null and k3.has_method("maggie_sperre"):
+		var r: String = k3.maggie_sperre()
+		if r != "":
+			return r
+	return ""
+
+
+func maggie_wechsel(on: bool, still := false) -> bool:
+	"""Figur ⇄ Maggie (Taste der Belegung, Controller, Knopf «Maggie»); gesperrt = kurzer Hinweis, false"""
+	if on == maggie_gesteuert:
+		return true
+	if on:
+		var gr := maggie_sperre()
+		if gr != "":
+			if uhr - _sperre_meldung_t > 0.8:
+				_sperre_meldung_t = uhr
+				hud.toast(T.t("Maggie steuern geht gerade nicht") + " · " + T.t(gr), 3.0)
+			_log("maggie_frei_gesperrt:" + gr)
+			return false
+		if maggie_abstand() > MAGGIE_NAH:                  # zu weit weg: zuerst rufen, dann umschalten (_process)
+			if _ruf_bis > 0.0:
+				_ruf_bis = 0.0
+				hud.toast(T.t("Rufen abgebrochen"), 2.0)
+				return false
+			_ruf_bis = uhr + 30.0
+			hund.modus = "folgen"
+			hud.toast(T.t("Maggie kommt … ({m} m) – dann steuerst du sie", {"m": int(maggie_abstand())}), 3.0)
+			_log("maggie_gerufen")
+			return false
+		_ruf_bis = 0.0
+		maggie_gesteuert = true
+		steuer_maggie = true
+		_maggie_auto = false
+		hund.modus = "gesteuert"
+		regie.zu_maggie(true)
+		var k := Steu_text(_wechsel_taste())
+		hud.toast(T.t("Du steuerst jetzt Maggie") + (" · %s = %s" % [k, T.t("zurück zur Figur")] if k != "" else ""), 3.0)
+		_log("maggie_gesteuert:an")
+		return true
+	maggie_gesteuert = false
+	steuer_maggie = false
+	if hund != null:
+		hund.modus = "folgen"
+	regie.zu_maggie(false)
+	if not still:
+		hud.toast(T.t("Du steuerst wieder die Figur"), 2.0)
+	_log("maggie_gesteuert:aus")
+	return true
+
+
+func maggie_abstand() -> float:
+	"""m (flach) zwischen Figur und Maggie (-1 = nicht dabei)"""
+	if hund == null or hund.hund == null or not is_instance_valid(hund.hund) or figur == null or not figur.ok():
+		return -1.0
+	var hw: Vector3 = hund.welt()
+	var fp: Vector3 = figur.pos()
+	return Vector2(hw.x - fp.x, hw.z - fp.z).length()
+
+
+static func Steu_text(code: int) -> String:
+	return OS.get_keycode_string(code) if code != 0 else ""
+
+
+func _figur_folgt(ein: Dictionary) -> Dictionary:
+	"""die Figur, während man Maggie steuert: geht hinter ihr her (bleibt ≈ 1.8 m hinter ihr), sonst steht sie"""
+	var o := {"mv": Vector2.ZERO, "run": false, "sprung": false, "sprung_h": false, "aktion": false, "vor": 0.0, "quer": 0.0,
+			"look": ein.get("look", Vector2.ZERO), "zoom": ein.get("zoom", 0.0), "foto": ein.get("foto", false)}
+	var hw: Vector3 = hund.welt()
+	var fp: Vector3 = figur.pos()
+	var d := Vector2(hw.x - fp.x, hw.z - fp.z)
+	if d.length() > 30.0:                                   # (an einer Wand hängen geblieben): hinter Maggie wieder dazu
+		var nd := d.normalized()
+		figur.setzen(hw - Vector3(nd.x, 0, nd.y) * 1.6)
+		return o
+	if d.length() > 2.0:
+		o["mv"] = d.normalized() * clampf((d.length() - 1.6) / 1.0, 0.35, 1.0)
+		o["run"] = d.length() > 5.0
+		o["vor"] = (o["mv"] as Vector2).length()
+	return o
+
+
+func maggie_boden_frei(von: Vector2, nach: Vector2, y_jetzt := -1.0e9):
+	"""frei steuern: false = gesperrt (Wand, hoher Block, zu weit von der Figur), sonst die Höhe (null = Boden)"""
+	var fp: Vector3 = hund.VL(figur.pos())
+	if Vector2(nach.x - fp.x, nach.y - fp.z).length() > 25.0 and Vector2(nach.x - fp.x, nach.y - fp.z).length() > Vector2(von.x - fp.x, von.y - fp.z).length():
+		return false                                         # (an der Leine der Geschichte: nicht weiter als 25 m weg)
+	var sqn: Vector2 = par.sq(nach)
+	var hn_id: String = par.ding_bei(par.welt_abs(sqn.x, sqn.y, 0.0))
+	var hv = maggie_hoehe(von)
+	if y_jetzt > par._H(von.x, von.y) + 0.3:
+		hv = y_jetzt
+	if hn_id != "" and _sperrt(hn_id):
+		return false
+	if hn_id != "":
+		var top := float(par.dinge[hn_id]["top"])
+		var cur: float = hv if hv != null else bt.H(von.x, von.y)
+		if top - cur > 0.6:
+			return false
+		return top
+	return null
+
+
 func maggie_heben(d: Dictionary) -> void:
 	if hund == null:
 		aktion_fertig("maggie_heben")
@@ -1989,6 +2216,7 @@ func maggie_heben(d: Dictionary) -> void:
 
 
 func _maggie_steuern(on: bool) -> void:
+	maggie_gesteuert = false                                   # eine Steuerstelle des Kapitels geht vor (bleibt, wie sie war)
 	steuer_maggie = on
 	_maggie_auto = false
 	if on:
@@ -2266,7 +2494,7 @@ func info() -> Dictionary:
 		"szene": str(daten.SZENEN[szene_i]["id"]) if running and szene_i >= 0 else "", "schritt": schritt_i, "ziel": ziel_text,
 		"checkpoint": checkpoint_id, "erledigt": erledigt.keys(), "funde": funde.keys(), "abzeichen": abzeichen.keys(),
 		"merker": merker.keys(), "musik": musik_z, "touch": touch_an(), "log": log_.slice(-12), "lite": Quality.lite(),
-		"steuer_maggie": steuer_maggie, "fps": fps_log.slice(-10), "time_scale": Engine.time_scale, "k3": k3.info() if k3 != null else {},
+		"steuer_maggie": steuer_maggie, "maggie_gesteuert": maggie_gesteuert, "maggie_gerufen": _ruf_bis > 0.0, "maggie_sperre": maggie_sperre() if figur != null else "", "fps": fps_log.slice(-10), "time_scale": Engine.time_scale, "k3": k3.info() if k3 != null else {},
 		"abschnitt_angebot": abschnitt_angebot, "ueber_i": int(schritt.get("_ueber_i", 0)), "weg": weg.size(),
 		"haltung": halt.haltung, "wasser": halt.wasser, "ansicht": ansicht, "haltung_frei": haltung_frei() if running else false}
 	if running and figur != null and figur.ok():
@@ -2346,7 +2574,12 @@ static func control(m, d: Dictionary) -> Dictionary:
 					e[key] = d[key]
 			k._test = {"ein": e, "bis": k.uhr + float(d.get("s", 0.5))}
 			return {"ok": true}
+		"maggie":                                      # 29.11.2026: {"on": bool} Figur ⇄ Maggie (wie die Taste)
+			var ok_: bool = k.maggie_wechsel(bool(d.get("on", not k.maggie_gesteuert)))
+			return {"ok": ok_, "kit": k.info()}
 		"setzen":
+			if k.maggie_gesteuert:
+				k.maggie_wechsel(false, true)
 			if k.steuer_maggie:
 				k._maggie_steuern(false)
 			if d.has("tal"):

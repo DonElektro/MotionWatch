@@ -1827,6 +1827,12 @@
   "it": "%s armeggia con il lucchetto",
   "rm": "%s sa fa da chaffar vi da la serra"
  },
+ "%s Maggie": {
+  "en": "%s Maggie",
+  "fr": "%s Maggie",
+  "it": "%s Maggie",
+  "rm": "%s Maggie"
+ },
  "%s MoveEye hat bemerkt: %s fehlt ✓": {
   "en": "%s MoveEye noticed: %s is missing ✓",
   "fr": "%s MoveEye a remarqué : %s manque ✓",
@@ -3762,6 +3768,12 @@
   "it": "Distintivo",
   "rm": "Insigna"
  },
+ "Abzeichen ({n} von {m})": {
+  "en": "Badges ({n} of {m})",
+  "fr": "Badges ({n} sur {m})",
+  "it": "Distintivi ({n} di {m})",
+  "rm": "Insignas ({n} da {m})"
+ },
  "Abzeichen und Aussichtspunkte im Bergtal zeigen": {
   "en": "Show badges and viewpoints of the mountain valley",
   "fr": "Afficher les badges et les points de vue de la vallée",
@@ -3834,6 +3846,12 @@
   "fr": "Insigne : bâtisseur de chemins",
   "it": "Distintivo: costruttore di sentieri",
   "rm": "Insigna: constructur da sendas"
+ },
+ "Abzeichen: {a}": {
+  "en": "Badge: {a}",
+  "fr": "Badge : {a}",
+  "it": "Distintivo: {a}",
+  "rm": "Insigna: {a}"
  },
  "Abzweigung Wyssgletscher": {
   "en": "Junction Wyssgletscher",
@@ -4217,6 +4235,12 @@
   "it": "Tutti i visitatori via",
   "rm": "Tut ils visitaders davent"
  },
+ "Alle drei Nächte überstanden": {
+  "en": "Survived all three nights",
+  "fr": "Les trois nuits surmontées",
+  "it": "Superate tutte e tre le notti",
+  "rm": "Surviv tut las trais notgs"
+ },
  "Alle eingebauten Szenen. Klick = Szene laden (Besucher kommen von selbst). Grün = neu.": {
   "en": "All built-in scenes. Click = load scene (visitors come by themselves). Green = new.",
   "fr": "Toutes les scènes intégrées. Clic = charger la scène (les visiteurs viennent d’eux-mêmes). Vert = nouveau.",
@@ -4598,6 +4622,12 @@
   "it": "Tutto per costruirlo da sé: 3D, pezzi, acquisti, stampa, montaggio, cablaggio, software",
   "rm": "Tut per al construir sez: 3D, parts, cumpras, stampar, muntadi, cablar, software"
  },
+ "Allgemein (Person und Hund)": {
+  "en": "General (person and dog)",
+  "fr": "Général (personne et chien)",
+  "it": "Generale (persona e cane)",
+  "rm": "General (persuna e chaun)"
+ },
  "Alltag: E-Trottinett, Rollstuhl, Lieferroboter und Mähroboter kommen ab und zu von selbst": {
   "en": "Everyday life: e-scooter, wheelchair, delivery robot and robot mower come by themselves now and then",
   "fr": "Quotidien : trottinette électrique, fauteuil roulant, robot de livraison et robot tondeuse viennent de temps en temps",
@@ -4724,6 +4754,18 @@
   "it": "Gioca con il tuo personaggio (capitolo 2, prova)",
   "rm": "Giugar sco atgna figura (chapitel 2, emprova)",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Als Hund": {
+  "en": "As the dog",
+  "fr": "En chien",
+  "it": "Come cane",
+  "rm": "Sco chaun"
+ },
+ "Als Person": {
+  "en": "As the person",
+  "fr": "En personne",
+  "it": "Come persona",
+  "rm": "Sco persuna"
  },
  "Als Person gehen (U)": {
   "en": "Walk as a person (U)",
@@ -5842,6 +5884,12 @@
   "it": "Vista e tasti",
   "rm": "Vista e tastas"
  },
+ "Ansicht wechseln": {
+  "en": "Change view",
+  "fr": "Changer de vue",
+  "it": "Cambiare vista",
+  "rm": "Midar la vista"
+ },
  "Ansicht wippt beim Gehen (Spielfigur)": {
   "en": "View bobs when walking (player figure)",
   "fr": "La vue oscille à la marche (personnage)",
@@ -6026,6 +6074,12 @@
   "it": "Assistente",
   "rm": "Assistent"
  },
+ "Ast": {
+  "en": "Branch",
+  "fr": "Branche",
+  "it": "Ramo",
+  "rm": "Rom"
+ },
  "Ast / Pfosten": {
   "en": "Branch / post",
   "fr": "Branche / poteau",
@@ -6105,6 +6159,12 @@
   "fr": "Depuis la pierre plate sur l'arête, on voit par nuit claire bien plus d'étoiles filantes qu'en bas dans la vallée.",
   "it": "Dalla pietra piatta sulla cresta nelle notti limpide si vedono molte più stelle cadenti che giù in valle.",
   "rm": "Dal crap plat sin la cresta vesa ins en notgs claras bler dapli stailas currentas che giu en la val."
+ },
+ "Auf dem Floss bleibst du bei der Figur": {
+  "en": "On the raft you stay with the figure",
+  "fr": "Sur le radeau, tu restes avec le personnage",
+  "it": "Sulla zattera resti con il personaggio",
+  "rm": "Sin la zattra restas ti tar la figura"
  },
  "Auf dem Furggapass (beim Hospiz)": {
   "en": "On the Furggapass (at the hospice)",
@@ -6725,6 +6785,12 @@
   "fr": "Équipement",
   "it": "Equipaggiamento",
   "rm": "Equipament"
+ },
+ "Ausrüstung (Person und Hund)": {
+  "en": "Equipment (person and dog)",
+  "fr": "Équipement (personne et chien)",
+  "it": "Equipaggiamento (persona e cane)",
+  "rm": "Equipament (persuna e chaun)"
  },
  "Ausrüstung gefunden": {
   "en": "Gear found",
@@ -7849,6 +7915,12 @@
   "fr": "Camping animé – beaucoup de monde",
   "it": "Campeggio animato – tanta gente",
   "rm": "Plaz da campadi animà – bler glieud"
+ },
+ "Belegung beim Erkunden: Tastatur und Controller": {
+  "en": "Bindings while exploring: keyboard and controller",
+  "fr": "Affectation en exploration : clavier et manette",
+  "it": "Assegnazione in esplorazione: tastiera e controller",
+  "rm": "Occupaziun cun explorar: tastatura e controller"
  },
  "Belegung …": {
   "en": "Bindings …",
@@ -9678,6 +9750,18 @@
   "it": "Assegna un tasto o un asse del controller",
   "rm": "Attribuir in buttun u ina axa dal controller"
  },
+ "Controller-Legende wieder zeigen": {
+  "en": "Show the controller legend again",
+  "fr": "Afficher de nouveau la légende de la manette",
+  "it": "Mostra di nuovo la legenda del controller",
+  "rm": "Mussar puspè la legenda dal controller"
+ },
+ "Controller-Legende zeigen (verschiebbar, ✕ = hier ausblenden)": {
+  "en": "Show controller legend (movable, ✕ = hide here)",
+  "fr": "Afficher la légende de la manette (déplaçable, ✕ = masquer ici)",
+  "it": "Mostra la legenda del controller (spostabile, ✕ = nascondi qui)",
+  "rm": "Mussar la legenda dal controller (spustabla, ✕ = zuppentar qua)"
+ },
  "Controller-Test (Klick = schliessen)": {
   "en": "Controller test (click = close)",
   "fr": "Test de manette (clic = fermer)",
@@ -9713,6 +9797,12 @@
   "fr": "Manette : Stick gauche = tourner la tête · A lumière · X photo (rôle « Gardien »)",
   "it": "Controller: Stick sinistro = girare la testa · A luce · X foto (ruolo «Guardiano»)",
   "rm": "Controller: Stick sanester = vulvar il chau · A glisch · X foto (rolla «Guardian»)"
+ },
+ "Controller: linker Stick gehen · rechter Stick umschauen · %s springen / greifen · %s Aktion · %s ducken · L3 sprinten · R2 Foto · %s Maggie · Options Pause": {
+  "en": "Controller: left stick walk · right stick look around · %s jump / grab · %s action · %s crouch · L3 sprint · R2 photo · %s Maggie · Options pause",
+  "fr": "Manette : stick gauche marcher · stick droit regarder · %s sauter / saisir · %s action · %s s'accroupir · L3 sprinter · R2 photo · %s Maggie · Options pause",
+  "it": "Controller: stick sinistro camminare · stick destro guardarsi intorno · %s saltare / afferrare · %s azione · %s accovacciarsi · L3 scattare · R2 foto · %s Maggie · Options pausa",
+  "rm": "Controller: stick sanester ir · stick dretg guardar enturn · %s siglir / tschiffar · %s acziun · %s sa bassar · L3 sprintar · R2 foto · %s Maggie · Options pausa"
  },
  "Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause": {
   "en": "Controller: left stick walk · right stick look around · A jump / grab · X action · R2 run · Start pause",
@@ -9781,6 +9871,12 @@
   "fr": "CPU : – (mesuré par MoveEye dès la connexion)",
   "it": "CPU: – (misurata da MoveEye appena collegato)",
   "rm": "CPU: – (mesira MoveEye, uschespert ch’el è collià)"
+ },
+ "Create": {
+  "en": "Create",
+  "fr": "Create",
+  "it": "Create",
+  "rm": "Create"
  },
  "Crêpes": {
   "en": "Crêpes",
@@ -10674,6 +10770,12 @@
   "it": "L'ultimo pezzo: un laghetto dietro la cresta, un sentiero stretto e un sole esattamente in un varco nella roccia. Accanto una croce - ma non una croce di vetta. Un segno: qui.",
   "rm": "L'ultim toc: in pitschen lai davos la creesta, in senda stretga ed in sulegl che stat exact en ina sfessa dal crap. Sperasvi ina crusch - ma betg ina crusch da piz. In segn: qua."
  },
+ "Das löst du selbst": {
+  "en": "You solve this yourself",
+  "fr": "Ça, tu le résous toi-même",
+  "it": "Questo lo risolvi tu",
+  "rm": "Quai schliais ti sez"
+ },
  "Das Mikrofon hört eine Glocke, ganz nah am Lager. Kamera: Nebel. Wärmebild: niemand.": {
   "en": "The microphone hears a bell, very close to the camp. Camera: fog. Thermal: nobody.",
   "fr": "Le micro entend une cloche, tout près du campement. Caméra : brouillard. Image thermique : personne.",
@@ -10787,6 +10889,12 @@
   "fr": "L'énigme de la bouteille à la mer est juste : dans une crevasse du Wyssgletscher, une vieille lanterne brûle la nuit. Qui l'allume chaque soir ?",
   "it": "L'enigma del messaggio nella bottiglia è giusto: in un crepaccio del Wyssgletscher di notte arde una vecchia lanterna. Chi la accende ogni sera?",
   "rm": "L'enigma da la posta en butiglia è gist: en ina sfessa dal Wyssgletscher arda la notg ina veglia lanterna. Tgi la pizza mintga saira?"
+ },
+ "Das Schloss knackst du selbst": {
+  "en": "You crack the lock yourself",
+  "fr": "Le cadenas, tu l'ouvres toi-même",
+  "it": "Il lucchetto lo apri tu",
+  "rm": "La serratura avras ti sez"
  },
  "Das Schmugglerversteck": {
   "en": "The smugglers’ hiding place",
@@ -10968,6 +11076,13 @@
   "it": "Quello davanti sul pendio. Esattamente tre pietre, quella allungata in cima.",
   "rm": "Quel davant a la spunda. Exactamain trais craps, sisum il lung.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Das war Maggie – weiter oben im Couloir. Geh dem Bellen nach.": {
+  "en": "That was Maggie – further up the couloir. Follow the barking.",
+  "fr": "C'était Maggie – plus haut dans le couloir. Suis les aboiements.",
+  "it": "Era Maggie – più su nel canalone. Segui l'abbaiare.",
+  "rm": "Quai era Maggie – pli si en il couloir. Va suenter il latrar.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
  },
  "Das Weidegatter ist zu. Der Haken ist auf der anderen Seite.": {
   "en": "The pasture gate is shut. The hook is on the other side.",
@@ -11562,6 +11677,12 @@
   "fr": "Je connais ce chapeau - le guide ! Tu es donc son petit-fils. Enchanté.",
   "it": "Conosco quel cappello - la guida alpina! Allora sei suo nipote. Piacere.",
   "rm": "Quest chapè enconusch jau - il guid da muntogna! Lura es ti ses biadi. Ma legra."
+ },
+ "Den Hüttenschlüssel gefunden": {
+  "en": "Found the hut key",
+  "fr": "Clé de la cabane trouvée",
+  "it": "Trovata la chiave della baita",
+  "rm": "Chattà la clav da la chamona"
  },
  "Den Kopf steuert gerade: %s – deine Befehle wirken erst danach.": {
   "en": "The head is currently steered by: %s – your commands only work afterwards.",
@@ -12720,6 +12841,12 @@
   "it": "La macchia calda è appena fuori dalla termocamera – a pochi passi dall'ingresso della tenda. Vai lì – con «Esplorare» o con la vista – e cercala.",
   "rm": "Il fleck chaud è just ordaifer il maletg termic – paucs pass davant l'entrada da la tenda. Va là – cun «Explorar» u cun la vista – e tschertga."
  },
+ "Der warme Fleck war im Wärmebild vor dem Zelteingang. Geh mit «Erkunden» ein paar Schritte hin.": {
+  "en": "In the thermal image the warm spot was in front of the tent entrance. Use «Explore» and walk a few steps there.",
+  "fr": "Dans l’image thermique, la tache chaude était devant l’entrée de la tente. Avec «Explorer», fais quelques pas jusque-là.",
+  "it": "Nell’immagine termica la macchia calda era davanti all’ingresso della tenda. Con «Esplorare» fai qualche passo fin lì.",
+  "rm": "En il maletg termic era il fló chaud davant l’entrada da la tenda. Va cun «Explorar» in pèr pass fin là."
+ },
  "Der Wasserfall genau zwischen zwei Zacken – und links vorne ein grosser Block.": {
   "en": "The waterfall exactly between two peaks – and a big block in front on the left.",
   "fr": "La cascade exactement entre deux pointes – et devant à gauche un gros bloc.",
@@ -13091,6 +13218,12 @@
   "fr": "Imprimer les pièces v5.3 en PETG sans supports : plateau A (partie inférieure v5.3, plancher, bouchons, pieds, conduit d'air 27), plateau B (couvercle v5.3, plateau tournant, fourche, bras 2, tête 06 v5.2, couvercle latéral, supports de lampe, diffuseur 14, anneau 15) et plateau C (support 25, trappe 26). Tête, fourche et couvercle latéral avec une bordure de 5 mm. Chaque appareil a besoin des bouchons 10, 16 et 17 ; 12 et 18–24 seulement pour les pièces absentes de ton kit.",
   "it": "Stampare i pezzi v5.3 in PETG senza supporti: piatto A (parte inferiore v5.3, ripiano, tappi, piedini, condotto d'aria 27), piatto B (coperchio v5.3, piatto girevole, forcella, braccio 2, testa 06 v5.2, coperchio laterale, portalampade, diffusore 14, anello 15) e piatto C (supporto 25, sportello 26). Testa, forcella e coperchio laterale con brim di 5 mm. Ogni apparecchio ha bisogno dei tappi 10, 16 e 17; 12 e 18–24 solo per i pezzi che il tuo pacchetto non ha.",
   "rm": "Stampar las parts v5.3 en PETG senza sustegns: platta A (part sut v5.3, palantschieu, zaffers, peis, canal d'aria 27), platta B (viertgel v5.3, platta rotanta, furtga, bratsch 2, chau 06 v5.2, viertgel lateral, tegnalampas, diffusur 14, anel 15) e platta C (tegnider 25, portina 26). Chau, furtga e viertgel lateral cun in ur da 5 mm. Mintga apparat dovra ils zaffers 10, 16 e 17; 12 e 18–24 mo per parts che tes pachet n'ha betg."
+ },
+ "Die Duftspur gehst du selbst": {
+  "en": "You follow the scent trail yourself",
+  "fr": "La piste d'odeur, tu la suis toi-même",
+  "it": "La traccia d'odore la segui tu",
+  "rm": "La fastizza d'odur suondas ti sez"
  },
  "Die dunkle Felsnische daneben ansehen": {
   "en": "Look at the dark rock niche next to it",
@@ -13889,6 +14022,12 @@
   "it": "Cerca il rilevamento sulla mappa",
   "rm": "Tschertgar il relevament sin la charta"
  },
+ "die Person wirft, der Hund holt": {
+  "en": "the person throws, the dog fetches",
+  "fr": "la personne lance, le chien rapporte",
+  "it": "la persona lancia, il cane riporta",
+  "rm": "la persuna bitta, il chaun returna"
+ },
  "Die Pommes-Möwe": {
   "en": "The fries gull",
   "fr": "La mouette aux frites",
@@ -14270,6 +14409,12 @@
   "fr": "La porte s'ouvre",
   "it": "La porta si apre",
   "rm": "L'esch s'avra"
+ },
+ "Die Uhrzeit steht oben links auf der Aufnahme «Die Glocke, ganz nah» aus der zweiten Nacht.": {
+  "en": "The time is at the top left of the recording «The bell, very close» from the second night.",
+  "fr": "L’heure figure en haut à gauche de l’enregistrement «La cloche, tout près» de la deuxième nuit.",
+  "it": "L’ora è in alto a sinistra nella registrazione «La campana, vicinissima» della seconda notte.",
+  "rm": "L’ura stat sisum a sanestra da la registraziun «La stgella, fitg datiers» da la segunda notg."
  },
  "Die Umgebung bestimmt, welche Dinge zusätzlich in die Szene kommen. Gebäude, Strassen, Wald und Wasser kommen immer vom echten Ort.": {
   "en": "The surroundings decide which extra things come into the scene. Buildings, roads, forest and water always come from the real place.",
@@ -15397,6 +15542,18 @@
   "it": "Premi K per guardare nel cristallo – ti mostra un pericolo o una strada.",
   "rm": "Smatga K per guardar en il cristal – el ta mussa lura in privel u ina via."
  },
+ "Drück nochmals «Hinweis», dann findest du ihn sicher.": {
+  "en": "Press «Hint» once more and you will surely find it.",
+  "fr": "Appuie encore une fois sur «Indice», et tu la trouveras à coup sûr.",
+  "it": "Premi ancora «Indizio» e la troverai di sicuro.",
+  "rm": "Smatga anc ina giada «Indizi», lura la chattas segir."
+ },
+ "Drück «Suchen gehen» – dann mit «Erkunden» zu Fuss zum warmen Fleck.": {
+  "en": "Press «Go and search» – then walk to the warm spot with «Explore».",
+  "fr": "Appuie sur «Aller chercher» – puis va à pied jusqu’à la tache chaude avec «Explorer».",
+  "it": "Premi «Vai a cercare» – poi con «Esplorare» vai a piedi fino alla macchia calda.",
+  "rm": "Smatga «Ir a tschertgar» – lura va cun «Explorar» a pe fin tar il fló chaud."
+ },
  "DS18B20": {
   "en": "DS18B20",
   "fr": "DS18B20",
@@ -15658,6 +15815,12 @@
   "it": "Metti MoveEye più in alto e resti sveglio. Verso mezzogiorno il vento spinge una pagina ingiallita contro la tua tenda:",
   "rm": "Ti metas MoveEye pli aut e restas sveglià. Vers mezdi suffla il vent ina pagina melnenta vers tes tschalet:"
  },
+ "Du steuerst jetzt den Hund": {
+  "en": "You are now steering the dog",
+  "fr": "Tu diriges maintenant le chien",
+  "it": "Ora guidi il cane",
+  "rm": "Ussa manizzas ti il chaun"
+ },
  "Du steuerst jetzt den Hund · H = zurück zur Person": {
   "en": "You are now steering the dog · H = back to the person",
   "fr": "Tu diriges maintenant le chien · H = retour à la personne",
@@ -15675,8 +15838,13 @@
   "en": "You are steering the figure again",
   "fr": "Tu diriges de nouveau le personnage",
   "it": "Guidi di nuovo il personaggio",
-  "rm": "Ti manas puspè la figura",
-  "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+  "rm": "Ti manizzas puspè la figura"
+ },
+ "Du steuerst wieder die Person": {
+  "en": "You are steering the person again",
+  "fr": "Tu diriges de nouveau la personne",
+  "it": "Guidi di nuovo la persona",
+  "rm": "Ti manizzas puspè la persuna"
  },
  "Du steuerst wieder die Person · H = Hund": {
   "en": "You are steering the person again · H = dog",
@@ -16779,6 +16947,12 @@
   "fr": "Un soir d’automne tranquille sur l’alpage. Tu te promènes avec Maggie, votre petit chien. MoveEye est de la partie, lui aussi.",
   "it": "Una tranquilla sera d’autunno sull’alpe. Vai a passeggio con Maggie, il vostro cagnolino. Anche MoveEye è con te.",
   "rm": "Ina saira d’atun quieta sin l’alp. Ti vas a spass cun Maggie, voss pitschen chaun. Er MoveEye è cun tai."
+ },
+ "Ein Rätsel ohne Hinweis gelöst": {
+  "en": "Solved a riddle without a hint",
+  "fr": "Une énigme résolue sans indice",
+  "it": "Risolto un enigma senza suggerimento",
+  "rm": "Schlià in enigma senza indicaziun"
  },
  "Ein Schaf hat sich von der Herde getrennt - ein schwarzes, gut zu erkennen. Zuletzt war es beim Riedmoos. Hältst du die Augen offen?": {
   "en": "A sheep has left the flock - a black one, easy to spot. It was last at the Riedmoos. Will you keep your eyes open?",
@@ -18515,6 +18689,18 @@
   "it": "Esausto",
   "rm": "Stanchentà"
  },
+ "Erst die Karte fertig lesen": {
+  "en": "Finish reading the map first",
+  "fr": "Finis d'abord de lire la carte",
+  "it": "Prima finisci di leggere la mappa",
+  "rm": "L'emprim legia la charta fin la fin"
+ },
+ "Erst festen Boden unter den Füssen": {
+  "en": "First get firm ground under your feet",
+  "fr": "D'abord un sol ferme sous les pieds",
+  "it": "Prima un terreno solido sotto i piedi",
+  "rm": "L'emprim terren fermi sut ils pes"
+ },
  "Erst umhängen! Aktion am Anker.": {
   "en": "Clip over first! Action at the anchor.",
   "fr": "D'abord changer de mousqueton ! Action à l'ancrage.",
@@ -19553,6 +19739,13 @@
   "it": "Finestre",
   "rm": "Fanestras"
  },
+ "Fenster ausblenden": {
+  "en": "Hide windows",
+  "fr": "Masquer les fenêtres",
+  "it": "Nascondi le finestre",
+  "rm": "Zuppentar las fanestras",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
+ },
  "Fenster ausblenden (zurück über «Fenster» in der Leiste unten)": {
   "en": "Hide window (back via «Windows» in the bar at the bottom)",
   "fr": "Masquer la fenêtre (retour via «Fenêtres» dans la barre en bas)",
@@ -19570,6 +19763,13 @@
   "fr": "Fenêtre avec rideau (la TV scintille)",
   "it": "Finestra con tenda (la TV tremola)",
   "rm": "Fanestra cun cortina (la televisiun sbrigliescha)"
+ },
+ "Fenster zeigen": {
+  "en": "Show windows",
+  "fr": "Afficher les fenêtres",
+  "it": "Mostra le finestre",
+  "rm": "Mussar las fanestras",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
  },
  "Fenster zeigen / ausblenden": {
   "en": "Show / hide window",
@@ -19849,6 +20049,12 @@
   "it": "Crea il personaggio",
   "rm": "Crear la figura"
  },
+ "Figuren der Menschen (gilt für neue Besucher; Lite und «einfach»: einfache Figuren – die Spielfigur ist immer die schöne)": {
+  "en": "Figures of the people (for new visitors; Lite and «simple»: simple figures – the player figure is always the nice one)",
+  "fr": "Silhouettes des personnes (pour les nouveaux visiteurs ; Lite et «simple» : silhouettes simples – le personnage du joueur est toujours le beau)",
+  "it": "Figure delle persone (per i nuovi visitatori; Lite e «semplice»: figure semplici – il personaggio del giocatore è sempre quello bello)",
+  "rm": "Figuras da las persunas (per novs visitaders; Lite e «simpel»: figuras simplas – la figura dal giugader è adina la bella)"
+ },
  "Figuren der Menschen (gilt für neue Besucher; Lite und «einfach»: immer einfache Figuren)": {
   "en": "Figures of the people (for new visitors; Lite and «simple»: always simple figures)",
   "fr": "Silhouettes des personnes (pour les nouveaux visiteurs ; Lite et «simple» : toujours simples)",
@@ -19926,6 +20132,12 @@
   "fr": "Filename: moveeye_rueckmeldung.jpg",
   "it": "Filename: moveeye_rueckmeldung.jpg",
   "rm": "Filename: moveeye_rueckmeldung.jpg"
+ },
+ "Filmszene": {
+  "en": "Film scene",
+  "fr": "Scène de film",
+  "it": "Scena del film",
+  "rm": "Scena da film"
  },
  "Finale am Gipfel": {
   "en": "Finale at the summit",
@@ -20639,6 +20851,12 @@
   "it": "Fotografare",
   "rm": "Fotografar",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Fotomodus": {
+  "en": "Photo mode",
+  "fr": "Mode photo",
+  "it": "Modalità foto",
+  "rm": "Modus da foto"
  },
  "Fotomodus (P)": {
   "en": "Photo mode (P)",
@@ -21913,6 +22131,12 @@
   "it": "Camminare",
   "rm": "Ir"
  },
+ "Gehen (Person und Hund)": {
+  "en": "Walking (person and dog)",
+  "fr": "Marcher (personne et chien)",
+  "it": "Camminare (persona e cane)",
+  "rm": "Ir (persuna e chaun)"
+ },
  "Gehen: W A S D oder Pfeiltasten · Shift = rennen · Maus ziehen = umschauen · Esc = Pause": {
   "en": "Walk: W A S D or arrow keys · Shift = run · drag the mouse = look around · Esc = pause",
   "fr": "Marcher : W A S D ou flèches · Maj = courir · glisser la souris = regarder autour · Échap = pause",
@@ -22203,6 +22427,12 @@
   "fr": "En cours : %s – termine-le d’abord.",
   "it": "In corso: %s – prima terminalo.",
   "rm": "Actualmain en funcziun: %s – l’emprim terminar."
+ },
+ "Gerade nicht": {
+  "en": "Not right now",
+  "fr": "Pas maintenant",
+  "it": "Non adesso",
+  "rm": "Betg ussa"
  },
  "Gerettet! Zusammen seid ihr stärker – die Tiere laufen weg.": {
   "en": "Rescued! Together you are stronger – the animals run away.",
@@ -24236,6 +24466,12 @@
   "rm": "Posiziun sco cun explorar: C star → sbassà → ruschnar · X seser · Z giaschair · V vista (davos tai, ord tes egls, da sura) · nudar en aua profunda",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
+ "Haltung: stehen → geduckt → kriechen": {
+  "en": "Posture: stand → crouch → crawl",
+  "fr": "Posture : debout → accroupi → ramper",
+  "it": "Postura: in piedi → accovacciato → strisciare",
+  "rm": "Posiziun: star → sa bassar → ruschnar"
+ },
  "Hamster im Laufrad": {
   "en": "Hamster in the wheel",
   "fr": "Hamster dans sa roue",
@@ -24696,6 +24932,13 @@
   "it": "Sei qui",
   "rm": "Ti es qua"
  },
+ "Hier bist du aus dem Couloir hinaus. Zurück – die Steinmannli zeigen den Weg.": {
+  "en": "You have left the couloir here. Go back – the cairns show the way.",
+  "fr": "Ici, tu es sorti du couloir. Reviens – les cairns montrent le chemin.",
+  "it": "Qui sei uscito dal canalone. Torna indietro – gli ometti di pietra indicano la via.",
+  "rm": "Qua es ti ord il couloir. Turna – ils um da crap mussan la via.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
+ },
  "Hier endet die Materialseilbahn. Bank, Zaun und Wegweiser – 20 Minuten bis zum Gipfel.": {
   "en": "The goods cable car ends here. Bench, fence and signpost – 20 minutes to the summit.",
   "fr": "Ici s'arrête le téléphérique de service. Banc, clôture et panneau – 20 minutes jusqu'au sommet.",
@@ -24924,6 +25167,12 @@
   "it": "Qui non c'è nessuna bici.",
   "rm": "Qua na stat nagin velo."
  },
+ "Hier steuerst du Maggie schon für die Aufgabe": {
+  "en": "Here you are already steering Maggie for the task",
+  "fr": "Ici, tu diriges déjà Maggie pour la tâche",
+  "it": "Qui guidi già Maggie per il compito",
+  "rm": "Qua manizzas ti gia Maggie per l'incumbensa"
+ },
  "Hier wartet ein Teamrätsel – aber zuerst kommt etwas anderes. Folgt dem Pfeil!": {
   "en": "A team puzzle waits here – but something else comes first. Follow the arrow!",
   "fr": "Une énigme d'équipe attend ici – mais il y a d'abord autre chose. Suivez la flèche !",
@@ -25104,6 +25353,12 @@
   "fr": "Y aller",
   "it": "Andarci",
   "rm": "Ir là"
+ },
+ "Hinsetzen (Hund: Sitz)": {
+  "en": "Sit down (dog: sit)",
+  "fr": "S'asseoir (chien : assis)",
+  "it": "Sedersi (cane: seduto)",
+  "rm": "Sesser giu (chaun: seser)"
  },
  "Hinsetzen / aufstehen (X)": {
   "en": "Sit down / get up (X)",
@@ -25918,6 +26173,18 @@
   "it": "Guidare il cane",
   "rm": "Manizzar il chaun"
  },
+ "Hund-Leiste ein / aus": {
+  "en": "Dog bar on / off",
+  "fr": "Barre du chien oui / non",
+  "it": "Barra del cane sì / no",
+  "rm": "Trav dal chaun en / ora"
+ },
+ "Hund: Festbeissen": {
+  "en": "Dog: bite and hold",
+  "fr": "Chien : mordre et tenir",
+  "it": "Cane: mordere e tenere",
+  "rm": "Chaun: mordair e tegnair"
+ },
  "Hundeführer": {
   "en": "Dog handler",
   "fr": "Maître-chien",
@@ -26016,6 +26283,13 @@
   "it": "Sei bloccato? Il punto luminoso indica la strada – oppure nel menu di pausa: «Salta alla sezione successiva».",
   "rm": "Es ti bloccà? Il punct glischant mussa la via – u en il menu da pausa: «Siglir al proxim tschancun».",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Hängst du fest? Im Pausenmenü (Esc) kannst du zum nächsten Ziel springen.": {
+  "en": "Stuck? In the pause menu (Esc) you can jump to the next goal.",
+  "fr": "Tu es bloqué ? Dans le menu pause (Échap), tu peux sauter au prochain objectif.",
+  "it": "Sei bloccato? Nel menu di pausa (Esc) puoi saltare alla prossima meta.",
+  "rm": "Es ti blocà? En il menu da pausa (Esc) pos ti siglir a la proxima finamira.",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
  },
  "Häufig: in der Dämmerung und nachts rund ums Lager.": {
   "en": "Common: at dusk and at night around the camp.",
@@ -26263,6 +26537,12 @@
   "it": "Io (PC)",
   "rm": "Jau (PC)"
  },
+ "Ich bin Blinki. Wenn du in einem Rätsel feststeckst, sage ich dir Bescheid. «Erkunden» = zu Fuss, «Pause» oder Esc = Pause.": {
+  "en": "I am Blinki. If you get stuck in a riddle, I will let you know. «Explore» = on foot, «Pause» or Esc = pause.",
+  "fr": "Je suis Blinki. Si tu bloques sur une énigme, je te le dirai. «Explorer» = à pied, «Pause» ou Échap = pause.",
+  "it": "Sono Blinki. Se resti bloccata in un enigma, te lo dico io. «Esplorare» = a piedi, «Pausa» o Esc = pausa.",
+  "rm": "Jau sun Blinki. Sche ti stas airi tar in enigma, ta di jau quai. «Explorar» = a pe, «Pausa» u Esc = pausa."
+ },
  "Ich bin das Auge von MoveEye. Ich zeige dir das Bedienfeld des Simulators Schritt für Schritt – und wenn ich blinzle, ist alles gut.": {
   "en": "I am the eye of MoveEye. I show you the control panel of the simulator step by step – and when I blink, all is well.",
   "fr": "Je suis l’œil de MoveEye. Je te montre le panneau du simulateur pas à pas – et quand je cligne, tout va bien.",
@@ -26379,6 +26659,13 @@
   "it": "Avrei tanto voluto mostrargli questa valle. Ma una promessa è una promessa – e un segreto è un segreto. Credo che avrebbe capito. Lo spero.",
   "rm": "Jau al avess uschè gugent mussà questa val. Ma ina empermischun è ina empermischun – ed in secret è in secret. Jau crai ch'el avess chapì. Jau spér.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Ich leuchte dir den Weg. Folge meinem kleinen Licht.": {
+  "en": "I'll light the way for you. Follow my little light.",
+  "fr": "Je t'éclaire le chemin. Suis ma petite lumière.",
+  "it": "Ti illumino la via. Segui la mia piccola luce.",
+  "rm": "Jau ta glisch la via. Va suenter mia pitschna glisch.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
  },
  "Ich sage jetzt nichts. Das ist mein Beitrag.": {
   "en": "I'm not saying anything now. That's my contribution.",
@@ -27011,6 +27298,12 @@
   "fr": "toujours en hiver",
   "it": "sempre d'inverno",
   "rm": "adina d'enviern"
+ },
+ "Immer noch nichts? «Hinweis» zeigt einen schwachen Lichtpunkt an der Stelle.": {
+  "en": "Still nothing? «Hint» shows a faint point of light at the spot.",
+  "fr": "Toujours rien ? «Indice» montre un faible point lumineux à cet endroit.",
+  "it": "Ancora niente? «Indizio» mostra un debole punto luminoso nel posto.",
+  "rm": "Anc adina nagut? «Indizi» mussa in flaivel punct da glisch al lieu."
  },
  "Immer wenn der Camper aufs Handy schaut, holt das Eichhörnchen eine Nuss vom Tisch und versteckt sie im Astloch. Der Haufen dort wächst.": {
   "en": "Whenever the camper looks at his phone, the squirrel takes a nut from the table and hides it in the knothole. The pile there grows.",
@@ -27812,6 +28105,12 @@
   "it": "Giacca 2",
   "rm": "Giacca 2"
  },
+ "Jackenärmel": {
+  "en": "Jacket sleeve",
+  "fr": "Manche de veste",
+  "it": "Manica della giacca",
+  "rm": "Mongia da la giacca"
+ },
  "Jahreszeit": {
   "en": "Season",
   "fr": "Saison",
@@ -28489,6 +28788,36 @@
   "fr": "Aligner la caméra",
   "it": "Allineare la fotocamera",
   "rm": "Drizzar la camera"
+ },
+ "Kamera links": {
+  "en": "Camera left",
+  "fr": "Caméra à gauche",
+  "it": "Telecamera a sinistra",
+  "rm": "Camera sanestra"
+ },
+ "Kamera nach links drehen": {
+  "en": "Turn camera left",
+  "fr": "Tourner la caméra à gauche",
+  "it": "Ruotare la telecamera a sinistra",
+  "rm": "Volver la camera a sanestra"
+ },
+ "Kamera nach oben neigen": {
+  "en": "Tilt camera up",
+  "fr": "Incliner la caméra vers le haut",
+  "it": "Inclinare la telecamera verso l'alto",
+  "rm": "Pender la camera ensi"
+ },
+ "Kamera nach rechts drehen": {
+  "en": "Turn camera right",
+  "fr": "Tourner la caméra à droite",
+  "it": "Ruotare la telecamera a destra",
+  "rm": "Volver la camera a dretga"
+ },
+ "Kamera nach unten neigen": {
+  "en": "Tilt camera down",
+  "fr": "Incliner la caméra vers le bas",
+  "it": "Inclinare la telecamera verso il basso",
+  "rm": "Pender la camera engiu"
  },
  "Kamera schwenken": {
   "en": "Pan the camera",
@@ -29993,6 +30322,12 @@
   "it": "Modalità bambini: chiedere un calcolo per uscire (spento = basta un clic su «Adulti»)",
   "rm": "Modus d’uffants: dar in quint per bandunar (deactivà = in clic sin «Creschids» basta)"
  },
+ "Kinder-Modus: «Das Hospiz» ist beendet.": {
+  "en": "Children’s mode: «The Hospice» has ended.",
+  "fr": "Mode enfants : «L'Hospice» est terminé.",
+  "it": "Modalità bambini: «L'Ospizio» è terminato.",
+  "rm": "Modus d’uffants: «L'Ospizi» è terminà."
+ },
  "Kindermodus an": {
   "en": "Children’s mode on",
   "fr": "Mode enfants activé",
@@ -30135,6 +30470,12 @@
   "it": "Notte limpida, cielo ampio – la Via Lattea sopra la valle.",
   "rm": "Notg clera, tschiel lad – la Via lattea sur la val."
  },
+ "Klassisch (bisher)": {
+  "en": "Classic (previous)",
+  "fr": "Classique (précédent)",
+  "it": "Classico (precedente)",
+  "rm": "Classic (fin qua)"
+ },
  "Klatschen": {
   "en": "Clapping",
   "fr": "Applaudissement",
@@ -30270,6 +30611,12 @@
   "fr": "Cage à grimper",
   "it": "Castello per arrampicarsi",
   "rm": "Rampignera"
+ },
+ "Klettern / abseilen": {
+  "en": "Climb / abseil",
+  "fr": "Grimper / descendre en rappel",
+  "it": "Arrampicare / calarsi in corda doppia",
+  "rm": "Rampignar / sa laschar giu cun la corda"
  },
  "Klettersteig Gratspitz": {
   "en": "Via ferrata Gratspitz",
@@ -30441,6 +30788,12 @@
   "rm": "Vegn, Maggie. Jau ta port.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
+ "Kommst du nicht weiter? «Hinweis» gibt zuerst einen Tipp, dann die Lösung.": {
+  "en": "Stuck? «Hint» first gives a tip, then the solution.",
+  "fr": "Tu bloques ? «Indice» donne d’abord une astuce, puis la solution.",
+  "it": "Non vai avanti? «Indizio» dà prima un consiglio, poi la soluzione.",
+  "rm": "Na vegns ti betg vinavant? «Indizi» dat l’emprim in cussegl, lura la soluziun."
+ },
  "Kommt bald": {
   "en": "Coming soon",
   "fr": "Bientôt",
@@ -30489,6 +30842,13 @@
   "fr": "Boussole : direction du robot (N = −Z du monde)",
   "it": "Bussola: direzione del robot (N = −Z del mondo)",
   "rm": "Cumpass: direcziun dal robot (N = −Z dal mund)"
+ },
+ "Kompass: Kurs {kurs}°. Halte die gelbe Marke in der Mitte – das Couloir hinauf.": {
+  "en": "Compass: course {kurs}°. Keep the yellow mark in the middle – up the couloir.",
+  "fr": "Boussole : cap {kurs}°. Garde la marque jaune au milieu – en remontant le couloir.",
+  "it": "Bussola: rotta {kurs}°. Tieni il segno giallo al centro – su per il canalone.",
+  "rm": "Cumpass: curs {kurs}°. Tegna la marca melna en il mez – si per il couloir.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
  },
  "Konnte die Firewall-Freigabe nicht starten.": {
   "en": "Could not start the firewall rule.",
@@ -31877,6 +32237,24 @@
   "rm": "Tasta da spazi",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Legende": {
+  "en": "Legend",
+  "fr": "Légende",
+  "it": "Legenda",
+  "rm": "Legenda"
+ },
+ "Legende ausblenden (Knopf «Legende» = wieder zeigen)": {
+  "en": "Hide legend (button «Legend» = show again)",
+  "fr": "Masquer la légende (bouton «Légende» = afficher de nouveau)",
+  "it": "Nascondi la legenda (pulsante «Legenda» = mostra di nuovo)",
+  "rm": "Zuppentar la legenda (buttun «Legenda» = mussar puspè)"
+ },
+ "Legende verschieben (ziehen)": {
+  "en": "Move legend (drag)",
+  "fr": "Déplacer la légende (glisser)",
+  "it": "Sposta la legenda (trascina)",
+  "rm": "Spustar la legenda (trair)"
+ },
  "Legföhre": {
   "en": "Mountain pine",
   "fr": "Pin couché",
@@ -32377,6 +32755,18 @@
   "it": "Stick sinistro",
   "rm": "Stick sanester"
  },
+ "Linker Stick fahren · rechter Stick Ansicht · L2 + rechter Stick Kopf von MoveEye · ✚ ↑ / ↓ Höhe der Kamera · %s zur Person · L3 Folgen · Options Menü": {
+  "en": "Left stick drive · right stick view · L2 + right stick MoveEye head · ✚ ↑ / ↓ camera height · %s to the person · L3 follow · Options menu",
+  "fr": "Stick gauche rouler · stick droit vue · L2 + stick droit tête de MoveEye · ✚ ↑ / ↓ hauteur de la caméra · %s vers la personne · L3 suivre · Options menu",
+  "it": "Stick sinistro guidare · stick destro vista · L2 + stick destro testa di MoveEye · ✚ ↑ / ↓ altezza della telecamera · %s alla persona · L3 seguire · Options menu",
+  "rm": "Stick sanester ir · stick dretg vista · L2 + stick dretg chau da MoveEye · ✚ ↑ / ↓ autezza da la camera · %s tar la persuna · L3 suandar · Options menu"
+ },
+ "Linker Stick gehen · rechter Stick Kamera · L2 + rechter Stick Kopf von MoveEye": {
+  "en": "Left stick walk · right stick camera · L2 + right stick MoveEye head",
+  "fr": "Stick gauche marcher · stick droit caméra · L2 + stick droit tête de MoveEye",
+  "it": "Stick sinistro camminare · stick destro telecamera · L2 + stick destro testa di MoveEye",
+  "rm": "Stick sanester ir · stick dretg camera · L2 + stick dretg chau da MoveEye"
+ },
  "Linker Stick hoch": {
   "en": "Left stick up",
   "fr": "Stick gauche en haut",
@@ -32418,6 +32808,12 @@
   "fr": "Gâchette gauche (LT)",
   "it": "Grilletto sinistro (LT)",
   "rm": "Trigger sanester (LT)"
+ },
+ "Links": {
+  "en": "Left",
+  "fr": "Gauche",
+  "it": "Sinistra",
+  "rm": "Sanester"
  },
  "links / rechts": {
   "en": "left / right",
@@ -33172,6 +33568,18 @@
   "rm": "Tschiffà Maggie, cura che la punt è crudada.",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Maggie gehört gerade zur Geschichte": {
+  "en": "Maggie is part of the story right now",
+  "fr": "Maggie fait partie de l'histoire en ce moment",
+  "it": "Maggie fa parte della storia in questo momento",
+  "rm": "Maggie fa ussa part da l'istorgia"
+ },
+ "Maggie gesteuert": {
+  "en": "Steered Maggie",
+  "fr": "Maggie dirigée",
+  "it": "Hai guidato Maggie",
+  "rm": "Manà Maggie"
+ },
  "Maggie gräbt den Wegweiser frei. Daran hängt ein Kartenstück!": {
   "en": "Maggie digs out the signpost. A map piece is hanging on it!",
   "fr": "Maggie dégage le panneau. Un morceau de carte y est accroché !",
@@ -33227,6 +33635,13 @@
   "fr": "Maggie a trouvé la piste ! Les empreintes brillent jusqu'aux pierres du ruisseau.",
   "it": "Maggie ha la traccia! Le impronte brillano fino ai sassi nel ruscello.",
   "rm": "Maggie ha la fastiz! Las tschattas glischan fin tar ils crappa en il dutg."
+ },
+ "Maggie hat die Spur! Geh ihr nach – sie wartet auf dich.": {
+  "en": "Maggie has the scent! Follow her – she's waiting for you.",
+  "fr": "Maggie a trouvé la piste ! Suis-la – elle t'attend.",
+  "it": "Maggie ha trovato la traccia! Seguila – ti aspetta.",
+  "rm": "Maggie ha la fastiz! Va suenter ella – ella spetga sin tai.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
  },
  "Maggie hat die Spur! Leuchtende Pfotenspuren führen bis zu den Steinen im Bach.": {
   "en": "Maggie has the scent! Glowing paw prints lead to the stones in the stream.",
@@ -33286,6 +33701,12 @@
   "it": "Maggie è il cane di famiglia: un piccolo terrier chiaro con macchie marrone chiaro. Ha un ottimo naso.",
   "rm": "Maggie è voss chaun da famiglia: in pitschen terrier cler cun flatgs brin clers. Ella ha in fitg bun nas."
  },
+ "Maggie ist gerade beschäftigt": {
+  "en": "Maggie is busy right now",
+  "fr": "Maggie est occupée en ce moment",
+  "it": "Maggie è occupata in questo momento",
+  "rm": "Maggie è ussa occupada"
+ },
  "Maggie ist leicht. Sie kann es holen.": {
   "en": "Maggie is light. She can fetch it.",
   "fr": "Maggie est légère. Elle peut aller le chercher.",
@@ -33297,6 +33718,12 @@
   "fr": "Maggie n'est pas là (do: start)",
   "it": "Maggie non c'è (do: start)",
   "rm": "Maggie n'è betg qua (do: start)"
+ },
+ "Maggie ist nicht dabei": {
+  "en": "Maggie is not here",
+  "fr": "Maggie n'est pas là",
+  "it": "Maggie non c'è",
+  "rm": "Maggie n'è betg cun"
  },
  "Maggie ist noch beschäftigt.": {
   "en": "Maggie is still busy.",
@@ -33345,6 +33772,24 @@
   "fr": "Maggie t’accompagne",
   "it": "Maggie viene con te",
   "rm": "Maggie vegn cun tai"
+ },
+ "Maggie kommt mit (zu Fuss: H = Maggie steuern, die Figur folgt)": {
+  "en": "Maggie comes along (on foot: H = steer Maggie, the figure follows)",
+  "fr": "Maggie vient aussi (à pied : H = diriger Maggie, le personnage suit)",
+  "it": "Maggie viene con te (a piedi: H = guida Maggie, il personaggio segue)",
+  "rm": "Maggie vegn cun (a pe: H = manar Maggie, la figura suonda)"
+ },
+ "Maggie kommt nicht durch – geh näher zu ihr": {
+  "en": "Maggie can’t get through – go closer to her",
+  "fr": "Maggie ne passe pas – rapproche-toi d’elle",
+  "it": "Maggie non riesce a passare – avvicinati a lei",
+  "rm": "Maggie na po betg passar – va pli datiers dad ella"
+ },
+ "Maggie kommt … ({m} m) – dann steuerst du sie": {
+  "en": "Maggie is coming … ({m} m) – then you steer her",
+  "fr": "Maggie arrive … ({m} m) – ensuite tu la diriges",
+  "it": "Maggie arriva … ({m} m) – poi la guidi tu",
+  "rm": "Maggie vegn … ({m} m) – lura la manas ti"
  },
  "Maggie kriecht durch enge Stellen und öffnet den Weg": {
   "en": "Maggie crawls through narrow spots and opens the way",
@@ -33440,6 +33885,12 @@
   "rm": "Maggie sniffa vi da la paraid davos. Ses pail sa mova.",
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
  },
+ "Maggie sitzt im Rucksack": {
+  "en": "Maggie is sitting in the backpack",
+  "fr": "Maggie est assise dans le sac à dos",
+  "it": "Maggie è seduta nello zaino",
+  "rm": "Maggie sesa en il satgados"
+ },
  "Maggie springt hinüber und holt das Brett am Seil (Aktion – oder als Maggie: springen, dann Aktion)": {
   "en": "Maggie jumps across and fetches the board by its rope (action – or as Maggie: jump, then action)",
   "fr": "Maggie saute de l'autre côté et ramène la planche par la corde (action – ou en Maggie : sauter, puis action)",
@@ -33452,6 +33903,24 @@
   "fr": "Maggie se met en travers de ton chemin et aboie. Prends plutôt l'autre chemin !",
   "it": "Maggie ti sbarra la strada e abbaia. Meglio l'altra strada!",
   "rm": "Maggie sa metta en via e bagliaffa. Pli bain l'autra via!"
+ },
+ "Maggie steuern (die Figur folgt): %s / Controller %s / Knopf «Maggie» – wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt": {
+  "en": "Steer Maggie (the figure follows): %s / controller %s / button «Maggie» – as in free exploring (Bindings …); locked in film scenes and puzzles",
+  "fr": "Diriger Maggie (le personnage suit) : %s / manette %s / bouton «Maggie» – comme en exploration libre (Affectation …) ; bloqué pendant les scènes de film et les énigmes",
+  "it": "Guidare Maggie (il personaggio segue): %s / controller %s / pulsante «Maggie» – come nell'esplorazione libera (Assegnazione …); bloccato nelle scene del film e negli enigmi",
+  "rm": "Manizzar Maggie (la figura suonda): %s / controller %s / buttun «Maggie» – sco cun explorar liber (Occupaziun …); bloccà en scenas da film ed enigmas"
+ },
+ "Maggie steuern (die Figur folgt): H / Controller L3 / Knopf «Maggie» – Taste wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt": {
+  "en": "Steer Maggie (the figure follows): H / controller L3 / button «Maggie» – key as in free exploring (Bindings …); locked in film scenes and puzzles",
+  "fr": "Diriger Maggie (le personnage suit) : H / manette L3 / bouton «Maggie» – touche comme en exploration libre (Affectation …) ; bloqué pendant les scènes de film et les énigmes",
+  "it": "Guidare Maggie (il personaggio segue): H / controller L3 / pulsante «Maggie» – tasto come nell'esplorazione libera (Assegnazione …); bloccato nelle scene del film e negli enigmi",
+  "rm": "Manizzar Maggie (la figura suonda): H / controller L3 / buttun «Maggie» – tasta sco cun explorar liber (Occupaziun …); bloccà en scenas da film ed enigmas"
+ },
+ "Maggie steuern geht gerade nicht": {
+  "en": "Steering Maggie is not possible right now",
+  "fr": "Diriger Maggie n'est pas possible pour l'instant",
+  "it": "Guidare Maggie ora non è possibile",
+  "rm": "Manizzar Maggie na va ussa betg"
  },
  "Maggie sucht Spuren und versteckte Wege": {
   "en": "Maggie looks for tracks and hidden paths",
@@ -34191,6 +34660,12 @@
   "fr": "MIC",
   "it": "MIC",
   "rm": "MIC"
+ },
+ "Mic": {
+  "en": "Mic",
+  "fr": "Mic",
+  "it": "Mic",
+  "rm": "Mic"
  },
  "Micro PIR AS312": {
   "en": "Micro PIR AS312",
@@ -36818,6 +37293,12 @@
   "it": "Avvia la notte (time-lapse)",
   "rm": "Cumenzar la notg (accelerà)"
  },
+ "Nacht wählen:": {
+  "en": "Choose night:",
+  "fr": "Choisir la nuit :",
+  "it": "Scegli la notte:",
+  "rm": "Tscherner la notg:"
+ },
  "Nacht {n}": {
   "en": "Night {n}",
   "fr": "Nuit {n}",
@@ -37047,6 +37528,12 @@
   "it": "Di notte nella piccola grotta brillano puntini verdi. Luce fredda: l’immagine termica non li vede.",
   "rm": "La notg glischan en la pitschna cuvel puncts verds. Glisch fraida: il maletg termic na las vesa betg."
  },
+ "Nachts mit der Stirnlampe unterwegs": {
+  "en": "Out at night with the headlamp",
+  "fr": "Dehors la nuit avec la lampe frontale",
+  "it": "Fuori di notte con la lampada frontale",
+  "rm": "Da notg en viadi cun la lampa da frunt"
+ },
  "Nachts mit Stirnlampe oder Handylicht": {
   "en": "At night with head torch or phone light",
   "fr": "La nuit avec lampe frontale ou lumière du téléphone",
@@ -37125,6 +37612,12 @@
   "fr": "Vision nocturne",
   "it": "Visione notturna",
   "rm": "Vista da notg"
+ },
+ "Nachtsicht (Feldstecher)": {
+  "en": "Night vision (binoculars)",
+  "fr": "Vision nocturne (jumelles)",
+  "it": "Visione notturna (binocolo)",
+  "rm": "Vista da notg (aulmaglias)"
  },
  "Nachtverstärkung der Kameras (höchstens)": {
   "en": "Night gain of the cameras (maximum)",
@@ -37717,6 +38210,12 @@
   "fr": "Nouveau badge : Les deux histoires réussies",
   "it": "Nuovo distintivo: Entrambe le storie completate",
   "rm": "Nov distintiv: Omaduas istorgias fatgas"
+ },
+ "Neues eigenes Profil nach dieser Vorlage": {
+  "en": "New own profile from this template",
+  "fr": "Nouveau profil personnel d'après ce modèle",
+  "it": "Nuovo profilo proprio da questo modello",
+  "rm": "Nov agen profil tenor quest model"
  },
  "Neues Passwort": {
   "en": "New password",
@@ -39160,6 +39659,13 @@
   "it": "senza USB PD il Pi 5 segnala «alimentatore debole» (USB 600 mA) – verificare usb_max_current_enable=1",
   "rm": "senza USB PD annunzia il Pi 5 «alimentaziun flaivla» (USB 600 mA) – controllar usb_max_current_enable=1"
  },
+ "Ohne Wärmebild siehst du sie nicht. Aktion: Wärmebild an.": {
+  "en": "Without the thermal picture you won't see them. Action: thermal picture on.",
+  "fr": "Sans l'image thermique, tu ne les vois pas. Action : image thermique.",
+  "it": "Senza l'immagine termica non li vedi. Azione: immagine termica.",
+  "rm": "Senza il maletg termic na las vesas ti betg. Acziun: maletg termic.",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
+ },
  "Ohne Zelt oder Tarp hat der Regen alles nass gemacht.": {
   "en": "Without a tent or tarp the rain made everything wet.",
   "fr": "Sans tente ni bâche, la pluie a tout mouillé.",
@@ -39196,6 +39702,12 @@
   "fr": "OpenStreetMap inaccessible : routes, forêt, eau et clôtures manquent (nouvel essai au prochain chargement).",
   "it": "OpenStreetMap non raggiungibile: mancano strade, bosco, acqua e recinzioni (nuovo tentativo al prossimo caricamento).",
   "rm": "OpenStreetMap betg cuntanschibel: vias, guaud, aua e saivs mancan (nov emprova cun il proxim chargiar)."
+ },
+ "Options": {
+  "en": "Options",
+  "fr": "Options",
+  "it": "Options",
+  "rm": "Options"
  },
  "Orange": {
   "en": "Orange",
@@ -39298,6 +39810,12 @@
   "fr": "Lieu dans ce monde",
   "it": "Luogo in questo mondo",
   "rm": "Lieu en quest mund"
+ },
+ "Ort merken": {
+  "en": "Remember place",
+  "fr": "Mémoriser le lieu",
+  "it": "Memorizzare il luogo",
+  "rm": "Memorisar il lieu"
  },
  "Ort merken (Kompass)": {
   "en": "Mark place (compass)",
@@ -39819,6 +40337,12 @@
   "it": "La persona segue",
   "rm": "La persuna suonda"
  },
+ "Person oder Hund steuern": {
+  "en": "Steer the person or the dog",
+  "fr": "Diriger la personne ou le chien",
+  "it": "Guidare la persona o il cane",
+  "rm": "Manizzar la persuna u il chaun"
+ },
  "Person steht": {
   "en": "Person stays",
   "fr": "La personne reste",
@@ -39830,6 +40354,12 @@
   "fr": "Diriger la personne",
   "it": "Guidare la persona",
   "rm": "Manizzar la persuna"
+ },
+ "Person ⇄ Hund": {
+  "en": "Person ⇄ dog",
+  "fr": "Personne ⇄ chien",
+  "it": "Persona ⇄ cane",
+  "rm": "Persuna ⇄ chaun"
  },
  "PETG-Filament": {
   "en": "PETG filament",
@@ -40606,6 +41136,12 @@
   "rm": "la summa da controlla na correspunda betg",
   "?": "rm: Testkanal 21.11.2026 (Korrekturlesen)"
  },
+ "PS": {
+  "en": "PS",
+  "fr": "PS",
+  "it": "PS",
+  "rm": "PS"
+ },
  "PS5-Controller per Bluetooth koppeln, Liste mit Akku, Trennen, Vergessen": {
   "en": "Pair a PS5 controller via Bluetooth, list with battery, disconnect, forget",
   "fr": "Associer une manette PS5 par Bluetooth, liste avec batterie, déconnecter, oublier",
@@ -41121,6 +41657,12 @@
   "it": "Grilletto destro (RT)",
   "rm": "Trigger dretg (RT)"
  },
+ "Rechts": {
+  "en": "Right",
+  "fr": "Droite",
+  "it": "Destra",
+  "rm": "Dretg"
+ },
  "rechts an jeder Liste: mit der Maus ziehen": {
   "en": "on the right of every list: drag with the mouse",
   "fr": "à droite de chaque liste : glisser avec la souris",
@@ -41318,6 +41860,12 @@
   "fr": "Rechercher la release «ki-daten»",
   "it": "Cercare la release «ki-daten»",
   "rm": "Tschertgar la release «ki-daten»"
+ },
+ "Rennen (halten)": {
+  "en": "Run (hold)",
+  "fr": "Courir (maintenir)",
+  "it": "Correre (tenere premuto)",
+  "rm": "Currer (tegnair)"
  },
  "Rennen (Shift): %s m/s": {
   "en": "Running (Shift): %s m/s",
@@ -41911,6 +42459,18 @@
   "rm": "Pachetar il satgados: tscherna 3 chaussas",
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
  },
+ "Rucksack-Menü": {
+  "en": "Backpack menu",
+  "fr": "Menu du sac à dos",
+  "it": "Menu dello zaino",
+  "rm": "Menu dal satgados"
+ },
+ "Rucksack-Riemen": {
+  "en": "Backpack strap",
+  "fr": "Sangle du sac à dos",
+  "it": "Cinghia dello zaino",
+  "rm": "Curreia dal satgados"
+ },
  "Rucksackgurt": {
   "en": "backpack strap",
   "fr": "sangle du sac",
@@ -41940,6 +42500,12 @@
   "fr": "Crier",
   "it": "Gridare",
   "rm": "Clamar"
+ },
+ "Rufen abgebrochen": {
+  "en": "Calling cancelled",
+  "fr": "Appel annulé",
+  "it": "Richiamo annullato",
+  "rm": "Clamar interrut"
  },
  "Ruhe": {
   "en": "Quiet",
@@ -42693,6 +43259,13 @@
   "it": "Guarda la bussola: il segno giallo indica la meta.",
   "rm": "Guarda sin il cumpass: il segn mellen mussa la finamira.",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Schau auf den Pfeil oben: er zeigt dir, wohin es weitergeht.": {
+  "en": "Look at the arrow at the top: it shows you where to go next.",
+  "fr": "Regarde la flèche en haut : elle te montre où aller ensuite.",
+  "it": "Guarda la freccia in alto: ti mostra dove andare.",
+  "rm": "Guarda la frizza sura: ella ta mussa, nua ch'i va vinavant.",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
  },
  "Schau auf die Schatten: sie zeigen von der Sonne weg. Am Nachmittag steht die Sonne im Südwesten bis Westen.": {
   "en": "Look at the shadows: they point away from the sun. In the afternoon the sun is in the south-west to west.",
@@ -43764,6 +44337,24 @@
   "fr": "Belle vue",
   "it": "Bella vista",
   "rm": "Bella vista"
+ },
+ "Schöne Figur geladen.": {
+  "en": "Nice figure loaded.",
+  "fr": "Beau personnage chargé.",
+  "it": "Personaggio bello caricato.",
+  "rm": "Bella figura chargiada."
+ },
+ "Schöne Figur konnte nicht geladen werden – die einfache Figur bleibt. «Menschen-Paket laden» unter System → Grafik versucht es nochmals.": {
+  "en": "The nice figure could not be loaded – the simple figure stays. «Load people pack» under System → Graphics tries again.",
+  "fr": "Impossible de charger le beau personnage – le personnage simple reste. «Charger le paquet de personnes» sous Système → Graphisme réessaie.",
+  "it": "Impossibile caricare il personaggio bello – resta quello semplice. «Carica pacchetto persone» in Sistema → Grafica riprova.",
+  "rm": "La bella figura n’ha betg pudì vegnir chargiada – la figura simpla resta. «Chargiar il pachet da persunas» sut Sistem → Grafica emprova anc ina giada."
+ },
+ "Schöne Figur wird geladen …": {
+  "en": "Loading the nice figure …",
+  "fr": "Chargement du beau personnage …",
+  "it": "Caricamento del personaggio bello …",
+  "rm": "La bella figura vegn chargiada …"
  },
  "Schöner Platz hier, nicht?": {
   "en": "Nice place here, isn’t it?",
@@ -45595,11 +46186,23 @@
   "it": "Prato giochi in spiaggia (posto divertente)",
   "rm": "Prà da giugar a la spiaggia (plaz legher)"
  },
+ "Spielzeug wechseln": {
+  "en": "Change toy",
+  "fr": "Changer de jouet",
+  "it": "Cambiare giocattolo",
+  "rm": "Midar il gieu"
+ },
  "Spielzeug wechseln: Ball, Stock, Zerrseil": {
   "en": "Change toy: ball, stick, tug rope",
   "fr": "Changer de jouet : balle, bâton, corde à tirer",
   "it": "Cambia gioco: palla, bastone, corda da tiro",
   "rm": "Midar il gieu: balla, bastun, sua da tirar"
+ },
+ "Spielzeug werfen": {
+  "en": "Throw the toy",
+  "fr": "Lancer le jouet",
+  "it": "Lanciare il giocattolo",
+  "rm": "Bittar il gieu"
  },
  "Spielziel": {
   "en": "Game goal",
@@ -45676,6 +46279,12 @@
   "it": "Salta sulle pietre (saltare)",
   "rm": "Siglia sur ils craps (siglir)",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Springen": {
+  "en": "Jump",
+  "fr": "Sauter",
+  "it": "Saltare",
+  "rm": "Siglir"
  },
  "Springen setzt einen Test-Spielstand (eigene Datei) – dein echter Spielstand bleibt unberührt.": {
   "en": "Jumping sets a test progress (own file) – your real progress stays untouched.",
@@ -47941,6 +48550,12 @@
   "it": "Tasti senza rotellina (F1)",
   "rm": "Tastas senza rodella (F1)"
  },
+ "Tasten und Controller beim Erkunden frei belegen (Profile, Standard wiederherstellen)": {
+  "en": "Assign keys and controller freely while exploring (profiles, restore default)",
+  "fr": "Affecter librement touches et manette en exploration (profils, rétablir le standard)",
+  "it": "Assegnare liberamente tasti e controller in esplorazione (profili, ripristinare lo standard)",
+  "rm": "Occupar libramain tastas e controller cun explorar (profils, restituir il standard)"
+ },
  "Tasten und Controller frei belegen, Profile": {
   "en": "Freely bind keys and controller, profiles",
   "fr": "Affecter librement touches et manette, profils",
@@ -49162,6 +49777,24 @@
   "it": "Compagno fedele",
   "rm": "Accumpagnader fidaivel"
  },
+ "Trick-Rad (2. Belegung)": {
+  "en": "Trick wheel (2nd binding)",
+  "fr": "Roue des tours (2e affectation)",
+  "it": "Ruota dei trucchi (2a assegnazione)",
+  "rm": "Roda dals tricks (2. occupaziun)"
+ },
+ "Trick-Rad (halten)": {
+  "en": "Trick wheel (hold)",
+  "fr": "Roue des tours (maintenir)",
+  "it": "Ruota dei trucchi (tenere premuto)",
+  "rm": "Roda dals tricks (tegnair)"
+ },
+ "Trick-Rad: halten = das Rad, kurz tippen = die Aktion mit derselben Taste (Standard: T kurz = Hund-Leiste, L3 kurz = Person ⇄ Hund, als Hund ✚ → kurz = Festbeissen). Gehen mit dem Controller: der Stick. Fest: Esc, J, Pos1, Bild ↑ / ↓, F1, Tab; F = Klettern und Ziffernblock + / − = Zoom, solange frei. Controller A / B / X / Y, Start, Select, R1, R2 haben schon Aufgaben für MoveEye.": {
+  "en": "Trick wheel: hold = the wheel, short tap = the action on the same key (default: T short = dog bar, L3 short = person ⇄ dog, as the dog ✚ → short = bite and hold). Walking with the controller: the stick. Fixed: Esc, J, Home, Page ↑ / ↓, F1, Tab; F = climb and keypad + / − = zoom while free. Controller A / B / X / Y, Start, Select, R1, R2 already have tasks for MoveEye.",
+  "fr": "Roue des tours : maintenir = la roue, toucher brièvement = l'action de la même touche (standard : T bref = barre du chien, L3 bref = personne ⇄ chien, en chien ✚ → bref = mordre et tenir). Marcher avec la manette : le stick. Fixes : Échap, J, Début, Page ↑ / ↓, F1, Tab ; F = grimper et pavé numérique + / − = zoom tant qu'ils sont libres. Manette A / B / X / Y, Start, Select, R1, R2 ont déjà des tâches pour MoveEye.",
+  "it": "Ruota dei trucchi: tenere premuto = la ruota, tocco breve = l'azione dello stesso tasto (standard: T breve = barra del cane, L3 breve = persona ⇄ cane, come cane ✚ → breve = mordere e tenere). Camminare con il controller: lo stick. Fissi: Esc, J, Inizio, Pag ↑ / ↓, F1, Tab; F = arrampicare e tastierino + / − = zoom finché liberi. Controller A / B / X / Y, Start, Select, R1, R2 hanno già compiti per MoveEye.",
+  "rm": "Roda dals tricks: tegnair = la roda, tutgar curt = l'acziun cun la medema tasta (standard: T curt = trav dal chaun, L3 curt = persuna ⇄ chaun, sco chaun ✚ → curt = mordair e tegnair). Ir cun il controller: il stick. Fix: Esc, J, Pos1, Pagina ↑ / ↓, F1, Tab; F = rampignar e tastatura numerica + / − = zoom, uschè ditg ch'ellas èn libras. Controller A / B / X / Y, Start, Select, R1, R2 han gia incumbensas per MoveEye."
+ },
  "Tricks": {
   "en": "Tricks",
   "fr": "Tours",
@@ -49344,6 +49977,12 @@
   "it": "TV",
   "rm": "TV"
  },
+ "TV-Modus ein / aus": {
+  "en": "TV mode on / off",
+  "fr": "Mode TV oui / non",
+  "it": "Modalità TV sì / no",
+  "rm": "Modus TV en / ora"
+ },
  "Töff": {
   "en": "Motorbike",
   "fr": "Moto",
@@ -49427,6 +50066,18 @@
   "fr": "Horloge",
   "it": "Orologio",
   "rm": "Ura"
+ },
+ "Uhr vor": {
+  "en": "Watch forward",
+  "fr": "Montre en avant",
+  "it": "Orologio avanti",
+  "rm": "Ura enavant"
+ },
+ "Uhr zurück": {
+  "en": "Watch back",
+  "fr": "Montre en arrière",
+  "it": "Orologio indietro",
+  "rm": "Ura enavos"
  },
  "Uhr: %s": {
   "en": "Clock: %s",
@@ -50683,6 +51334,12 @@
   "rm": "Cumpara la sfessa cun il segn da la foppa (acziun)",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
+ "Vergrössern": {
+  "en": "Enlarge",
+  "fr": "Agrandir",
+  "it": "Ingrandisci",
+  "rm": "Engrondir"
+ },
  "Verhalten": {
   "en": "Behaviour",
   "fr": "Comportement",
@@ -51447,6 +52104,12 @@
   "fr": "Modèle pour les visites (règle «Spontanément» en conséquence)",
   "it": "Modello per le visite (imposta «Da soli» di conseguenza)",
   "rm": "Model per la visita (drizza «Da sasez» adequatamain)"
+ },
+ "Vorlage «%s»": {
+  "en": "Template «%s»",
+  "fr": "Modèle «%s»",
+  "it": "Modello «%s»",
+  "rm": "Model «%s»"
  },
  "Vorlagen": {
   "en": "Templates",
@@ -52905,6 +53568,12 @@
   "it": "Poco maltempo, panchine con vista, formaggio dal casaro, tempo per guardare.",
   "rm": "Pauca aura nauscha, bancs cun vista, chaschiel tar il signun, temp per guardar."
  },
+ "Wenige Bilder pro Sekunde (%d) mit der schönen Spielfigur. Sie bleibt – schneller wird es mit kleinerer «Schärfe der Ansicht» (Grafik).": {
+  "en": "Few frames per second (%d) with the nice player figure. It stays – lower «Sharpness of the view» (Graphics) makes it faster.",
+  "fr": "Peu d’images par seconde (%d) avec le beau personnage. Il reste – une «Netteté de la vue» plus faible (Graphisme) accélère.",
+  "it": "Pochi fotogrammi al secondo (%d) con il personaggio bello. Resta – una «Nitidezza della vista» più bassa (Grafica) accelera.",
+  "rm": "Paucs maletgs per secunda (%d) cun la bella figura dal giugader. Ella resta – ina «Sclerezza da la vista» pli bassa (Grafica) fa pli svelt."
+ },
  "Weniger Kraft, mehr Wetter und Tiere, nur Wegweiser und die Sonne.": {
   "en": "Less strength, more weather and animals, only signposts and the sun.",
   "fr": "Moins de force, plus de mauvais temps et d'animaux, seulement les panneaux et le soleil.",
@@ -53495,6 +54164,12 @@
   "fr": "De nouveau grand",
   "it": "Di nuovo grande",
   "rm": "Puspè grond"
+ },
+ "Wieder gross (oder Doppelklick auf das Kästchen)": {
+  "en": "Large again (or double-click the box)",
+  "fr": "De nouveau grand (ou double-clic sur la boîte)",
+  "it": "Di nuovo grande (o doppio clic sul riquadro)",
+  "rm": "Puspè grond (u clic dubel sin la stgatletta)"
  },
  "Wieder in die Mitte, Originalgrösse": {
   "en": "Back to the centre, original size",
@@ -54193,6 +54868,13 @@
   "it": "Bau! Maggie fa la guardia.",
   "rm": "Vuf! Maggie fa attenziun."
  },
+ "Wuff! Wuff!": {
+  "en": "Woof! Woof!",
+  "fr": "Ouaf ! Ouaf !",
+  "it": "Bau! Bau!",
+  "rm": "Vau! Vau!",
+  "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
+ },
  "Wuff.": {
   "en": "Woof.",
   "fr": "Ouaf.",
@@ -54856,6 +55538,12 @@
   "it": "Trascina: cambia dimensione",
   "rm": "Trair: midar la grondezza"
  },
+ "Ziehen: verschieben · Doppelklick oder «Vergrössern»: wieder gross · ▁: nur ein Symbol": {
+  "en": "Drag: move · double-click or «Enlarge»: large again · ▁: just an icon",
+  "fr": "Glisser : déplacer · double-clic ou «Agrandir» : de nouveau grand · ▁ : seulement un symbole",
+  "it": "Trascina: sposta · doppio clic o «Ingrandisci»: di nuovo grande · ▁: solo un simbolo",
+  "rm": "Trair: spustar · clic dubel u «Engrondir»: puspè grond · ▁: mo in simbol"
+ },
  "Ziehen: verschieben · ▢: wieder gross · ▁: nur ein Symbol": {
   "en": "Drag: move · ▢: large again · ▁: only an icon",
   "fr": "Glisser : déplacer · ▢ : de nouveau grand · ▁ : seulement une icône",
@@ -55025,11 +55713,23 @@
   "it": "Zoom",
   "rm": "Zoom"
  },
+ "Zoom + (Feldstecher)": {
+  "en": "Zoom + (binoculars)",
+  "fr": "Zoom + (jumelles)",
+  "it": "Zoom + (binocolo)",
+  "rm": "Zoom + (aulmaglias)"
+ },
  "Zoom 2–10×, Tiere und Menschen mit Name und Distanz, Foto, Nachtsicht (B).": {
   "en": "Zoom 2–10×, animals and people with name and distance, photo, night vision (B).",
   "fr": "Zoom 2–10×, animaux et personnes avec nom et distance, photo, vision nocturne (B).",
   "it": "Zoom 2–10×, animali e persone con nome e distanza, foto, visione notturna (B).",
   "rm": "Zoom 2–10×, animals e persunas cun num e distanza, foto, vista da notg (B)."
+ },
+ "Zoom − (Feldstecher)": {
+  "en": "Zoom − (binoculars)",
+  "fr": "Zoom − (jumelles)",
+  "it": "Zoom − (binocolo)",
+  "rm": "Zoom − (aulmaglias)"
  },
  "zoomen (auch Ziffernblock) – Ansicht, Kamera, Karte, Werkstatt": {
   "en": "zoom (also number pad) – view, camera, map, workshop",
@@ -55069,6 +55769,18 @@
   "it": "Troppo presto! Aspetta che la barra sia quasi piena.",
   "rm": "Memia baud! Spetga fin che la trav è bunamain plaina.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Zu Fuss mit der Stirnlampe. Esc = zurück zum Lager.": {
+  "en": "On foot with the headlamp. Esc = back to the camp.",
+  "fr": "À pied avec la lampe frontale. Échap = retour au campement.",
+  "it": "A piedi con la lampada frontale. Esc = ritorno al campo.",
+  "rm": "A pe cun la lampa da frunt. Esc = enavos al champ."
+ },
+ "Zu Fuss mit der Stirnlampe. Maggie ist bei dir – {k} = Maggie steuern, die Figur folgt. Esc = zurück zum Lager.": {
+  "en": "On foot with the headlamp. Maggie is with you – {k} = steer Maggie, the figure follows. Esc = back to the camp.",
+  "fr": "À pied avec la lampe frontale. Maggie est avec toi – {k} = diriger Maggie, le personnage suit. Échap = retour au campement.",
+  "it": "A piedi con la lampada frontale. Maggie è con te – {k} = guida Maggie, il personaggio segue. Esc = ritorno al campo.",
+  "rm": "A pe cun la lampa da frunt. Maggie è tar tai – {k} = manar Maggie, la figura suonda. Esc = enavos al champ."
  },
  "Zu gross für MoveEye (höchstens 100 MB) – bitte auf dem PC oder einem USB-Stick sichern.": {
   "en": "Too big for MoveEye (at most 100 MB) – please back up on the PC or a USB stick.",
@@ -55479,6 +56191,12 @@
   "it": "Alla testa",
   "rm": "Tar il chau"
  },
+ "Zum Lager": {
+  "en": "To the camp",
+  "fr": "Au campement",
+  "it": "Al campo",
+  "rm": "Al champ"
+ },
  "Zum letzten Checkpoint": {
   "en": "To the last checkpoint",
   "fr": "Au dernier point de contrôle",
@@ -55491,6 +56209,13 @@
   "fr": "Passer au matin",
   "it": "Salta al mattino",
   "rm": "Siglir a la damaun"
+ },
+ "Zum nächsten Ziel springen": {
+  "en": "Jump to the next goal",
+  "fr": "Sauter au prochain objectif",
+  "it": "Salta alla prossima meta",
+  "rm": "Siglir a la proxima finamira",
+  "?": "rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)"
  },
  "zum Ziel": {
   "en": "to the goal",
@@ -55606,6 +56331,12 @@
   "it": "Di nuovo nel Mover – la persona resta dov’è",
   "rm": "Enavos en il Mover – la persuna resta nua ch’ella è"
  },
+ "Zurück in den Mover": {
+  "en": "Back into the mover",
+  "fr": "Retour dans le mover",
+  "it": "Ritorno nel mover",
+  "rm": "Enavos en il mover"
+ },
  "Zurück in die Hütte bringen": {
   "en": "Bring it back to the hut",
   "fr": "La rapporter dans la cabane",
@@ -55636,6 +56367,12 @@
   "it": "Torna al modello completo",
   "rm": "Enavos al model entir"
  },
+ "Zurück zum Lager": {
+  "en": "Back to the camp",
+  "fr": "Retour au campement",
+  "it": "Ritorno al campo",
+  "rm": "Enavos al champ"
+ },
  "Zurück zum Menü": {
   "en": "Back to the menu",
   "fr": "Retour au menu",
@@ -55648,6 +56385,24 @@
   "fr": "Retour au choix",
   "it": "Torna alla scelta",
   "rm": "Enavos a la tscherna"
+ },
+ "Zurück zur Figur": {
+  "en": "Back to the figure",
+  "fr": "Retour au personnage",
+  "it": "Ritorno al personaggio",
+  "rm": "Enavos tar la figura"
+ },
+ "zurück zur Figur": {
+  "en": "back to the figure",
+  "fr": "retour au personnage",
+  "it": "ritorno al personaggio",
+  "rm": "enavos tar la figura"
+ },
+ "zurück zur Person": {
+  "en": "back to the person",
+  "fr": "retour à la personne",
+  "it": "ritorno alla persona",
+  "rm": "enavos tar la persuna"
  },
  "Zurück zur Version vor der Testversion? Der Simulator startet danach neu.": {
   "en": "Go back to the version before the test version? The simulator restarts afterwards.",
@@ -56550,6 +57305,12 @@
   "it": "Apri la cassetta con i tre segni (azione)",
   "rm": "Avra la chascha cun ils trais segns (acziun)",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Öffne «Aufnahmen»: die Ziffern stehen warm an der Hüttenwand – nur im Wärmebild zu sehen.": {
+  "en": "Open «Recordings»: the digits are written warm on the hut wall – visible only in the thermal image.",
+  "fr": "Ouvre «Enregistrements» : les chiffres sont écrits en chaud sur le mur de la cabane – visibles seulement dans l’image thermique.",
+  "it": "Apri «Registrazioni»: le cifre sono scritte calde sulla parete della baita – visibili solo nell’immagine termica.",
+  "rm": "Avra «Registraziuns»: las cifras stattan chaudas sin la paraid da la chamona – visiblas mo en il maletg termic."
  },
  "Öffnen": {
   "en": "Open",

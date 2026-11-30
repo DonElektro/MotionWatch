@@ -57,11 +57,15 @@ var _toast: Label
 var _toast_bis := 0.0
 var _menu: PanelContainer
 var _hilfe: Label
+var hilfe_panel: PanelContainer = null  # 29.11.2026: «Steuerung» als eigenes Feld neben dem Menü (wuchs vorher unten aus dem Bild)
+var hilfe_griff = null                  # legende.gd: verschieben / ✕ (gemerkt «kit_hilfe:kapitel»)
 var stick: Control
 var _btn_akt: Button
 var _btn_sprung: Button
 var _btn_haltung: Button
 var tap_haltung := false
+var tap_maggie := false              # 29.11.2026: Knopf «Maggie» / «Figur» - jederzeit Maggie steuern (kit_abenteuer.maggie_wechsel)
+var _btn_maggie: Button
 var _swipe: Control
 var _fade_tw: Tween
 var _sepia_k := 0.0
@@ -187,6 +191,8 @@ func _ready() -> void:
 	_btn_sprung.button_up.connect(func(): halt_sprung = false)
 	_btn_haltung = _rund(T.t("Ducken"), Color(0.6, 0.85, 0.55))         # like «Frei erkunden»: stand → crouch → crawl
 	_btn_haltung.button_down.connect(func(): tap_haltung = true)
+	_btn_maggie = _rund(T.t("Maggie"), Color(0.95, 0.55, 0.75))
+	_btn_maggie.button_down.connect(func(): tap_maggie = true)
 	# fade (above everything but the menu)
 	_fade = ColorRect.new()
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -247,7 +253,7 @@ func _bau_menu() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	for e in [["Weiterspielen", func(): kit.pause(false)], ["Zum letzten Checkpoint", func(): kit.pause(false); kit.figur.zurueck()],
-			["Steuerung", func(): _hilfe.visible = not _hilfe.visible], ["Kindermodus an / aus", func(): kit.kinder_umschalten()],
+			["Steuerung", func(): hilfe_zeigen(not hilfe_panel.visible)], ["Kindermodus an / aus", func(): kit.kinder_umschalten()],
 			["Abenteuer beenden", func(): kit.stop()]]:
 		var b := Button.new()
 		b.text = T.t(str(e[0]))
@@ -267,12 +273,51 @@ func _bau_menu() -> void:
 	_hilfe.custom_minimum_size = Vector2(260, 0)
 	_hilfe.text = T.t("PC: W A S D gehen · Shift rennen · Leertaste springen / greifen · E Aktion · Maus ziehen umschauen · Rad näher / weiter · Esc Pause") + "\n" + \
 			T.t("Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen") + "\n" + \
-			T.t("Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause") + "\n" + \
+			kit.pad_hilfe() + "\n" + \
 			T.t("Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht") + "\n" + \
+			T.t("Maggie steuern (die Figur folgt): %s / Controller %s / Knopf «Maggie» – wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt") % kit.maggie_tasten() + "\n" + \
 			T.t("Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen") + "\n" + \
 			T.t("Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen")
-	_hilfe.visible = false
-	v.add_child(_hilfe)
+	preload("res://scripts/web.gd")._symbols()          # (PS-Symbole ✕ ○ □ △ in der Hilfe: Rückfallschrift schrift/symbole.ttf)
+	hilfe_panel = PanelContainer.new()
+	hilfe_panel.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.06, 0.09, 0.94), Color(1, 1, 1, 0.16), 12, 12, 1))
+	hilfe_panel.visible = false
+	root.add_child(hilfe_panel)                               # (nach dem Menü: liegt darüber, nie davon verdeckt)
+	var hv := VBoxContainer.new()
+	hilfe_panel.add_child(hv)
+	hilfe_griff = preload("res://scripts/legende.gd").new()
+	hilfe_griff.main = kit.main
+	hilfe_griff.art = "kit_hilfe"
+	hv.add_child(hilfe_griff)
+	hv.add_child(_hilfe)
+	_hilfe.visible = true
+
+
+func hilfe_zeigen(on: bool) -> void:
+	"""«Steuerung»: das Feld mit allen Tasten und Knöpfen - rechts neben dem Pausenmenü (verschoben: wo man es hingezogen hat)"""
+	const Leg = preload("res://scripts/legende.gd")
+	if on:
+		Leg.setzen(kit.main, "kit_hilfe", {"aus": false})
+	hilfe_panel.visible = on
+	_hilfe_ort()
+
+
+func _hilfe_ort() -> void:
+	if hilfe_panel == null or not hilfe_panel.visible:
+		return
+	const Leg = preload("res://scripts/legende.gd")
+	var vs := _vs()
+	_hilfe.custom_minimum_size = Vector2(minf(420.0, vs.x - 40.0), 0)
+	hilfe_panel.size = Vector2.ZERO
+	var ms: Vector2 = hilfe_panel.get_combined_minimum_size()
+	var p := Vector2(_menu.position.x + _menu.size.x + 16.0, (vs.y - ms.y) * 0.5)
+	if p.x + ms.x > vs.x - 8.0:
+		p = Vector2((vs.x - ms.x) * 0.5, (vs.y - ms.y) * 0.5)   # schmal (Handy): mitten über dem Menü
+	p += Leg.versatz(kit.main, "kit_hilfe")
+	p.x = clampf(p.x, 4.0 - ms.x * 0.7, vs.x - ms.x * 0.3)
+	p.y = clampf(p.y, 4.0, maxf(4.0, vs.y - 60.0))
+	hilfe_panel.position = p
+	hilfe_griff.zustand(true)
 
 
 # ---- layout (phone 390×844, iPad 820×1180 / 1180×820, PC 1280×720) ----------------------------------------------------
@@ -332,7 +377,9 @@ func _layout() -> void:
 	var b3 := r * 0.8
 	_btn_haltung.size = Vector2(b3, b3)
 	_btn_haltung.position = _btn_sprung.position + Vector2(b1 - b3, -b3 - pad * 0.8)
-	for b in [_btn_akt, _btn_sprung, _btn_haltung]:
+	_btn_maggie.size = Vector2(b3, b3)
+	_btn_maggie.position = _btn_akt.position + Vector2(b2 - b3, -b3 - pad * 0.8)
+	for b in [_btn_akt, _btn_sprung, _btn_haltung, _btn_maggie]:
 		b.add_theme_font_size_override("font_size", int(15.0 * maxf(k, 0.9)))
 		for st in ["normal", "hover", "pressed", "focus"]:
 			var sb = b.get_theme_stylebox(st)
@@ -391,6 +438,11 @@ func _kette_los() -> void:
 
 
 func tick(real_dt: float) -> void:
+	if hilfe_panel != null and hilfe_panel.visible:          # 29.11.2026: ✕ am Griff = zu; gezogen = mitgehen
+		if bool(preload("res://scripts/legende.gd").eintrag(kit.main, "kit_hilfe").get("aus", false)):
+			hilfe_panel.visible = false
+		else:
+			_hilfe_ort()
 	if _kette_t >= 0.0 and _ende != null and is_instance_valid(_ende):
 		_kette_t = maxf(_kette_t - real_dt, 0.0)
 		_kette_text()
@@ -443,6 +495,9 @@ func tick(real_dt: float) -> void:
 	_btn_akt.visible = tv
 	_btn_sprung.visible = tv
 	_btn_haltung.visible = tv and kit.haltung_frei()
+	_btn_maggie.visible = tv and kit.hund != null and (kit.maggie_gesteuert or not kit.steuer_maggie)
+	if _btn_maggie.visible:
+		_setz("maggie_btn", T.t("Figur") if kit.maggie_gesteuert else T.t("Maggie"), func(v): _btn_maggie.text = v)
 	if tv:
 		_setz("haltung_btn", T.t({"stehen": "Ducken", "geduckt": "Kriechen", "kriechen": "Aufstehen", "sitzen": "Aufstehen", "liegen": "Aufstehen"}.get(kit.halt.haltung, "Ducken")),
 				func(v): _btn_haltung.text = v)
@@ -486,7 +541,7 @@ func menu(on: bool) -> void:
 	_menu.visible = on
 	if _abschnitt_btn != null:
 		_abschnitt_btn.visible = on and bool(kit.abschnitt_angebot)
-	_hilfe.visible = false
+	hilfe_panel.visible = false
 	_menu.size = Vector2.ZERO
 	_menu.position = (_vs() - _menu.get_combined_minimum_size()) * 0.5
 
@@ -848,7 +903,9 @@ func _swipe_input(ev: InputEvent) -> void:
 
 func nimm_touch() -> Dictionary:
 	"""what the touch controls did since the last frame (then cleared)"""
-	var o := {"mv": stick_v, "look": look_d, "aktion": tap_akt, "sprung": tap_sprung, "sprung_h": halt_sprung, "haltung": tap_haltung}
+	var o := {"mv": stick_v, "look": look_d, "aktion": tap_akt, "sprung": tap_sprung, "sprung_h": halt_sprung, "haltung": tap_haltung,
+			"maggie": tap_maggie}
+	tap_maggie = false
 	look_d = Vector2.ZERO
 	tap_haltung = false
 	tap_akt = false

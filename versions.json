@@ -1,13 +1,47 @@
 {
  "app": "Motion Watch",
- "generated": "2026-11-29 08:37",
+ "generated": "2026-11-30 08:59",
  "versions": [
+  {
+   "version": "4.30.0",
+   "file": "webcam_bewegung_4_30_0.py",
+   "url": "",
+   "sha256": "967b3a3b1c04c72ca5e89b8f64b1fc6bb14d266a972cdc9d425fbb24e4feb741",
+   "date": "2026-11-30 08:59",
+   "notes": "🔄 Homepage (Host): Die MoveEye beim Webhost hält die Homepage ohne Pi aktuell. Sie schaut stündlich in die signierte versions.json und schreibt neue Pakete (MoveEye, Simulator Windows / Linux / Pi, Browser-Simulator, Roboter-Labor, Grossvater, Kartenpakete) nur mit richtiger Signatur, Prüfsumme und Adresse direkt in den Homepage-Ordner. Der Weg über den Pi bleibt, die neuere gültige Version gewinnt.",
+   "size": 3707998,
+   "sig": "354539f6cbdf6e7b2168ec99d17131fa1cfdf99250fb9689b7729d1690702b50bf71ccdfafc8a2e436a571f074576af4ec01c2c83c1d883a6198083ac3827f0e",
+   "data": {
+    "file": "moveeye_daten_4_30_0.zip",
+    "url": "",
+    "sha256": "2124c63def96d5f260d05fb41b911f03a25acb15d5a03ce0f2fc17857571925f",
+    "size": 19055918,
+    "sig": "2a7832cc258910fc7823ce6bdace21f33ed5f5b997a348afd580ef704a9ce0d4d72e8730c73b5f20689337f967a56bc295d5f22351d86322e0e09589fedcdf03"
+   }
+  },
+  {
+   "version": "4.29.0",
+   "file": "webcam_bewegung_4_29_0.py",
+   "url": "",
+   "sha256": "8e8ea71e063da00e17516f5bb3663a37b050d9168e92252e604e0256bdfe5240",
+   "date": "2026-11-29 22:04",
+   "notes": "🥾 Neuer Modus «Wandern / Tour» (neben «Eigene Einstellungen»): ruhig wie «Transport / Ruhe» – kein Alarm, keine Abschreckung. Beim Start der Tour die Kameras wählen (GoPro, Kopfkamera, Weitwinkel, Wärmebild); MoveEye nimmt einen Zeitraffer der ganzen Tour und Clips bei Ereignissen auf, die GoPro filmt auf ihrer eigenen Karte und MoveEye holt nur die Highlight-Abschnitte; dazu eine Standort- und Höhenspur.",
+   "size": 3707246,
+   "sig": "be60609340cfe7a4a5772f1a3a7fa9c7810bb32c99ee1de85dd6e6be7cf4db840526142d3fcd45c78ec31c53a316b14ae983a908fa7b2cee87f38eb6d94cc50d",
+   "data": {
+    "file": "moveeye_daten_4_29_0.zip",
+    "url": "",
+    "sha256": "6b72a983b29ab24478fcc6741a409de4810efaa26f527c9a9ac4d226e89ed9c9",
+    "size": 18986457,
+    "sig": "1db5c7a50c1af9537c11f319a293cb73cd6909f7a0f42b125ea0406cd55de6db4f405f13d799be772291c371d475778e691678dd2eb39434ac6fbc313f22a40e"
+   }
+  },
   {
    "version": "4.28.0",
    "file": "webcam_bewegung_4_28_0.py",
    "url": "",
    "sha256": "88031af08bd410f8fabaf170299ac957e710ba8d6a538e3e8ff97f9042ee8f8c",
-   "date": "2026-11-29 08:37",
+   "date": "2026-11-30 07:45",
    "notes": "«💧 Trinkwasser» und «🏕 Draussen» auf der Karte – zwei Offline-Pakete aus OpenStreetMap für die Schweiz und Liechtenstein: Trinkwasser (Trinkwasser / kein Trinkwasser / unklar) und Draussen (Übernachten, Rast, Versorgung, Sicherheit, Unterwegs), Gruppen schaltbar, Antippen zeigt Name, Saisonal, Zugang, Höhe und Bemerkung, «Nächstes Trinkwasser» und «Nächste Übernachtung» mit Distanz, Richtung und Linie; Angaben ohne Gewähr – im Zweifel abkochen.",
    "size": 3699672,
    "sig": "5aa77891f5fb7b6b08db0b323e54a9a72d13823380025dfbbe77fb51928a867c92cb7bb6e009445f45a7adf6b30e0baece0fe8a07ebb1e9c99b558c3d61a3501",
@@ -122,40 +156,6 @@
    }
   },
   {
-   "version": "4.21.0",
-   "file": "webcam_bewegung_4_21_0.py",
-   "url": "",
-   "sha256": "6334190e9cf076e9fb354e544117d0d99feb21bd9826cc09d5bb787d92bad862",
-   "date": "2026-11-28 00:41",
-   "notes": "Startseite der Homepage: Titel, Auge, Satz und alle Kacheln passen ohne Scrollen auf Laptop, iPad und Handy. ‹Die Karte des Grossvaters› hat jetzt ‹▶ Ganzes Spiel› und je einen Knopf pro Kapitel. Neue Kachel ‹ℹ️ Besucherseite›: MoveEye lädt die Produktseite als Info/ auf den Webspace (Schalter ‹Besucherseite (Info/)›, ab Werk an; dort ohne ‹✕›, ‹Senden› kopiert die Anfrage).",
-   "size": 4040648,
-   "sig": "666ef5a2d50611ece6533e9b58d009cc0f0a4ca256aa4b2b229d3dbaa8df7a6e14080cb3cebe0f3c0e16adf2254126b23161c4e1f70967ed247bf258bb416701",
-   "data": {
-    "file": "moveeye_daten_4_21_0.zip",
-    "url": "",
-    "sha256": "c18db018c730fca3f6c757c8693e53e81b5e8a221ac9021cb859ec3526a28a1d",
-    "size": 17810608,
-    "sig": "a739e6fcc56d3373162b054e2c2a2d596a38c1f8ee4999245ba3e2206147aeb46eb438d2bf4db14e25918e65c038dd1d466051c5fabf095f8d099f6024945404"
-   }
-  },
-  {
-   "version": "4.20.1",
-   "file": "webcam_bewegung_4_20_1.py",
-   "url": "",
-   "sha256": "5b199294deae1c0b7eaac8c574269df95a16fd4db974a612436bfb6b63653b4a",
-   "date": "2026-11-28 00:41",
-   "notes": "«systemctl stop» endet sauber mit Exit-Code 0 – auch während MoveEye noch lädt (systemd zeigte sonst «failed»); Selbsttest der Servo-Bewegung: der letzte Schritt bremst nie stärker als erlaubt, Zufallsschritte mit festem Startwert. CI: Integration prüft nach Regeln statt immer alles (vollständig mit «[voll]» oder bei CI-Änderungen), main bei jedem Push und jede Nacht alles; Gruppe «kern» geteilt (rund 20 statt 31 Minuten); wackelnde Tests behoben; der HP installiert ffmpeg, Node.js und Chromium-Bibliotheken selbst.",
-   "size": 4037045,
-   "sig": "62b2f62995c439e23bed8a4c8ea2a09a8cf1835f620e33c7a6fd42519b24d06ec88f9e8501260ac356c71074702340aeb30352f046c589c01a359d118e6f7105",
-   "data": {
-    "file": "moveeye_daten_4_20_1.zip",
-    "url": "",
-    "sha256": "fba97d7f353423d6b0444d646c11584d2696b181b57464992b8bc53cb0b498f8",
-    "size": 17704001,
-    "sig": "1d6dc0ea8b552e07d20c48ba46e17528652b05ddd29b5d5bcaebcfffc6a9f4176858a2f60df5a63f49dd9a403fb724734e3ec6ce3f1599aaa369b3b62640ef03"
-   }
-  },
-  {
    "version": "3.80.0",
    "file": "webcam_bewegung_3_80_0.py",
    "url": "",
@@ -204,57 +204,57 @@
    "sig": "3c0d6ad76326d81ce324c8914ca35b61596ef189eb0e83e04238c5088ad5e2954914805461e7194f7648bb37117d49454eb7d207ff54d89893e10667b26ea80a"
   },
   "pi": {
-   "ver": "3.83.0",
+   "ver": "3.86.0",
    "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-   "size": 44832335,
-   "sha256": "f859baa68f4b940c29f2e9ab10dd6e498b23f0eb3e2045eec1f2a783f0056ad3",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/MoveEyeSim3D_Pi.zip",
-   "sig": "fad86cfd8c2f85bee827edc5249917110441cd1eea5f4c3d7ad34901abf7ed42a9f6b5b6b114f156d124f921614c9e545fc949d77a2da3ad4f29bafc95ad8107"
+   "size": 45772197,
+   "sha256": "ec998b353488bc69637f289dec7b7cb1dc74acdf1d8d6b2c7303e5ddeabccb46",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/MoveEyeSim3D_Pi.zip",
+   "sig": "7a47509dff8d861654893007edbb6f915099ea0e1eb275c69e03be96aadf177d182dc4e79e1c7aeeedeef0b79a2bb059d6cfb92885741c1d110e5ac1933b8e02"
   },
   "anhang": {
-   "ver": "3.83.0",
-   "version": "3D-5.83.0",
-   "notes": "Knopf-Symbole im Roboter-Labor, Grossvater als eigene Seite (grossvater-web.zip), Hund steuern",
+   "ver": "3.86.0",
+   "version": "3D-5.86.0",
+   "notes": "PS5-Belegung, schöne Figur in jeder Grafikstufe, Menschen-Paket in den Paketen Windows / Linux, Bergkristall-Seitenversatz",
    "mw_min": "3.55.0",
    "win": {
-    "ver": "3.83.0",
+    "ver": "3.86.0",
     "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-    "size": 61298016,
-    "sha256": "b53b4a374eaac2973241904d3fe54942d96ab58ce603f88b0afa31407b317dfb",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/MotionWatch3D_Simulator.zip",
-    "sig": "ed6f6b04e785cf78cb55158fc9918d14c03550cbf41ad091a635dff7c6017b4ab1ddeda2e15d51951f6de49153d1e19880c5463b8e816c0b138ed7a844019a0d"
+    "size": 67273763,
+    "sha256": "a266d69d02cde682f4cf31b7917bc20421a99821c974b2d31e3e6055af930f61",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/MotionWatch3D_Simulator.zip",
+    "sig": "fc4f8d9101891cd2e4e667ad9824bfbb0c97ce5c433f7b6afde6e4f2b3c78000ca25cad51bc0411dfd678087dc665c5e67c9cc2ce74f6e463e699f553872b702"
    },
    "linux": {
-    "ver": "3.83.0",
+    "ver": "3.86.0",
     "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-    "size": 55353951,
-    "sha256": "e943318289b18c8f58f9874f539cc64924ecfeba0a6ef4e061d045ab76decd6d",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/MoveEyeSim3D_Linux.zip",
-    "sig": "f7758a4345d754999dfe727779b72ffb68467912398fece8a86d1387ebf03815aff43dc67267f7ac5d3186e3a1b460730ce03cf5049b9e66e2005a0e5c9faf0c"
+    "size": 61328629,
+    "sha256": "ee34735b1ebf3dd97196443dc284d1366c7d3b18998dac82577599d810fbbee3",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/MoveEyeSim3D_Linux.zip",
+    "sig": "e0afe083d8fce5a11c01c115257b1be16ed933636dccdb25ddc485a221ca09e19e9654a4c4839c9a82197cd1f39337fc7ce60c6d4c015f834cca264261715c0b"
    },
    "web": {
-    "ver": "3.83.0",
+    "ver": "3.86.0",
     "file": "simulator3d/anhang/sim-web.zip",
-    "size": 81761004,
-    "sha256": "48a2be2144960e5fb004834a6e67b92f71a63e814f13d17454dc488c2b6d189a",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/sim-web.zip",
-    "sig": "ed612c0c7691e2d3ac20dd294b1f6746de4bef360260010058b593cecba02b356d4485f9a7c50eda95c515079c1227955470ff3e23be1daf75e65291a9018208"
+    "size": 83645494,
+    "sha256": "6b8f8a5a032ace87d3dc8c830c6f58c21e7d9c49cb689b14215adcc17c92d992",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/sim-web.zip",
+    "sig": "41484e180d61b5025507f5f97252db6e1b8f579ab8f4ccf8db2ae8cf07d0a553463423d597468ae6914a2176ae863a0c073964c9f61087320b72320b12de9e05"
    },
    "roboter": {
-    "ver": "3.83.0",
+    "ver": "3.86.0",
     "file": "simulator3d/anhang/roboter-web.zip",
-    "size": 10998410,
-    "sha256": "20e75b3934247ec6b49c39cd181501067346f581151a8d40aa63c9f0d36d557d",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/roboter-web.zip",
-    "sig": "349e2694fc00b6970837239bd6c39ef5806ad99e965285d88fb26e0e31d832e2a1216c0968b62a2667e9db0e70b811d5d480800937e9b786da4c60cb48593202"
+    "size": 11055886,
+    "sha256": "673c47467ffe84728df8f5b85559d6904c525ecc4de6ba84e88f22312a726ef7",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/roboter-web.zip",
+    "sig": "fabadb6d8cf7294296a7256b381fece0a4ac2ffdff4d58e9bb4f5ef740a235edab1256fc769e84c390ce10d285b963157c1021bbe6f39471b751348c2a221404"
    },
    "grossvater": {
-    "ver": "3.83.0",
+    "ver": "3.86.0",
     "file": "simulator3d/anhang/grossvater-web.zip",
-    "size": 77759285,
-    "sha256": "61a93204b1bb98f855120f086737458630d5419257d829417c563a5af7d5da41",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.83.0/grossvater-web.zip",
-    "sig": "e178997a5835d7b69c9a8caed37692302456504659718d1e9548eaf04244480af0a05c8780a941b692d96758d0740be8782c6daeb7690209bc635b0c7a7dcd04"
+    "size": 79731787,
+    "sha256": "056c20e9276e5f294c608378e560e5bae77186a5373b4498d8a7cc419389a55e",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.86.0/grossvater-web.zip",
+    "sig": "a45affaa1422632df2f750736788f06199f7a8d3b573fdd90475fe7f7e0a2a07607edaacfce2b8011413a8ab8dd7ef1c684509be741693fa5bbdeb3cdc8ea608"
    }
   }
  }

@@ -66,6 +66,11 @@ var _schirm: ColorRect
 var _glut_mat: ShaderMaterial
 
 
+
+func maggie_sperre() -> String:
+	"""kit_abenteuer.maggie_sperre (29.11.2026): im Rucksack der Figur kann Maggie nicht laufen"""
+	return "Maggie sitzt im Rucksack" if rucksack else ""
+
 func _init(k) -> void:
 	kit = k
 	process_priority = 1000                                # after bergtal.gd: its fog tick would undo the fog of the couloir
@@ -95,6 +100,7 @@ func bauen() -> void:
 	_haken_bauen()
 	_klettersteig_bauen()
 	_biwak_bauen()
+	_wegzeichen_bauen()
 	_seil_im = ImmediateMesh.new()
 	_seil_mi = MeshInstance3D.new()
 	_seil_mi.mesh = _seil_im
@@ -150,15 +156,35 @@ func _klettersteig_bauen() -> void:
 		st.append_from(par.cylm(0.012, 0.012, L, 5), 0, tr * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
 	var cable := MeshInstance3D.new()
 	cable.mesh = st.commit()
-	cable.material_override = par.m.mat(Color(0.72, 0.74, 0.77))
+	_seil_glanz = StandardMaterial3D.new()                 # steel: a little gloss; the help in the fog lets it gleam
+	_seil_glanz.albedo_color = Color(0.72, 0.74, 0.77)
+	_seil_glanz.metallic = 0.75
+	_seil_glanz.roughness = 0.3
+	_seil_glanz.emission_enabled = true
+	_seil_glanz.emission = Color(0.9, 0.95, 1.0)
+	_seil_glanz.emission_energy_multiplier = 0.0
+	cable.material_override = _seil_glanz
 	main.add_child(cable)
 	cable.set_meta("k4", true)
 	_anker_pos.clear()
+	_anker_augen.clear()
 	for an in ks["anker"]:
 		_anker_pos[str(an[0])] = [float(an[1]), float(an[2])]
 		var n: Node3D = par.node(par.holder, _wand_punkt(float(an[1]), -4.15, h), -par.rot)
 		par.part(n, par.cylm(0.06, 0.06, 0.22, 8), Vector3(0.1, 0, 0), Color(0.55, 0.56, 0.6), 10.0, Vector3(0, 0, PI * 0.5))
-		par.part(n, par.sphm(0.07, 0.04, 8), Vector3(0.22, 0, 0), Color(0.85, 0.7, 0.2), 10.0)
+		var auge := MeshInstance3D.new()
+		auge.mesh = par.sphm(0.07, 0.04, 8)
+		var am := StandardMaterial3D.new()
+		am.albedo_color = Color(0.85, 0.7, 0.2)
+		am.metallic = 0.6
+		am.roughness = 0.35
+		am.emission_enabled = true
+		am.emission = Color(1.0, 0.8, 0.3)
+		am.emission_energy_multiplier = 0.0
+		auge.material_override = am
+		n.add_child(auge)
+		auge.position = Vector3(0.22, 0, 0)
+		_anker_augen[str(an[0])] = am
 
 
 func _biwak_bauen() -> void:
@@ -235,6 +261,365 @@ func kugeln_welt() -> Array:
 	return []
 
 
+# =======================================================================================================================
+# help in the fog (owner 29.11.2026: «nicht ganz klar, wo es im Nebel durchgeht») - the data: daten.NEBEL_HILFE
+# =======================================================================================================================
+var _seil_glanz: StandardMaterial3D
+var _anker_augen := {}                       # anchor id -> material of its eye (blinks: the next one)
+var _zeichen: Array = []                     # the nodes of the cairns, marks and footprints (tests count them)
+var _marken_mats: Array = []                 # the paint: as cold as the rock in the thermal picture
+var hilfe := {}                              # the staged help of the current step: id, best, t, done stages
+var _licht: Node3D = null                    # the small light of Blinki (stage 3)
+var _licht_p := Vector3.ZERO
+var _nebel_t := 0.0
+var nebel_luecke := 0.0                      # 0..1: the fog thins for a moment (the marks show up)
+
+
+func _wegzeichen_bauen() -> void:
+	"""stage 1, always: cairns at the edge of the path, white-red-white marks on boulders, Lia's footprints up the couloir"""
+	var H: Dictionary = daten.NEBEL_HILFE
+	var stein := Color(0.56, 0.55, 0.52)
+	for sm in H["steinmannli"]:
+		var n: Node3D = par.node(par.holder, _wand_punkt(float(sm[0]), float(sm[1]), 0.0), -par.rot + float(sm[0]) * 0.7)
+		var y := 0.0
+		for st in [[0.3, 0.2], [0.24, 0.17], [0.19, 0.15], [0.14, 0.13], [0.09, 0.11]]:
+			var r := float(st[0])
+			var hh := float(st[1])
+			par.fels(par.part(n, par.sphm(r, hh, 8), Vector3(0.03 * sin(y * 9.0), y + hh * 0.45, 0.03 * cos(y * 7.0)), stein.darkened(0.08 * sin(y * 13.0)), "stone"))
+			y += hh * 0.82
+		n.set_meta("k4_zeichen", "steinmannli")
+		_zeichen.append(n)
+	var weiss := Color(0.95, 0.94, 0.9)
+	var rot := Color(0.82, 0.1, 0.08)
+	for mk in H["marken"]:
+		var n: Node3D = par.node(par.holder, _wand_punkt(float(mk[0]), float(mk[1]), 0.0), -par.rot)
+		par.fels(par.part(n, par.sphm(0.55, 0.75, 10), Vector3(0, 0.25, 0), Color(0.5, 0.48, 0.45), "stone", Vector3.ZERO, Vector3(1.1, 1.0, 0.95)))
+		# the mark faces down the couloir (local +z): white - red - white, as on every Swiss mountain path
+		for j in range(3):
+			var mt := StandardMaterial3D.new()
+			mt.albedo_color = weiss if j != 1 else rot
+			mt.emission_enabled = true                         # (paint in the fog: a little brighter than the rock)
+			mt.emission = mt.albedo_color
+			mt.emission_energy_multiplier = 0.15
+			_marken_mats.append(mt)
+			var mi := MeshInstance3D.new()
+			mi.mesh = par.boxm(0.34, 0.075, 0.03)
+			mi.material_override = mt
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n.add_child(mi)
+			mi.position = Vector3(0, 0.36 - j * 0.075, 0.5)
+			mi.rotation.x = -0.15
+		n.set_meta("k4_zeichen", "marke")
+		_zeichen.append(n)
+	var spur: Array = H["spur"]                           # Lia's footprints: dark, pressed into the gravel, every 0.75 m
+	var fuss := StandardMaterial3D.new()
+	fuss.albedo_color = Color(0.3, 0.28, 0.25)
+	fuss.roughness = 1.0
+	var mesh: Mesh = par.cylm(0.055, 0.06, 0.008, 10)                # an oval print (scaled along the step)
+	var weit := 0.0
+	for i in range(spur.size() - 1):
+		var a := Vector2(float(spur[i][0]), float(spur[i][1]))
+		var b := Vector2(float(spur[i + 1][0]), float(spur[i + 1][1]))
+		var L := a.distance_to(b)
+		var d := (b - a) / maxf(L, 0.001)
+		var u := fmod(weit, 0.75)
+		while u < L:
+			var p := a + d * u
+			var seite := 0.13 if int((weit + u) / 0.75) % 2 == 0 else -0.13
+			var pq := p + Vector2(-d.y, d.x) * seite
+			var n: Node3D = par.node(par.holder, _wand_punkt(pq.x, pq.y, 0.01), -par.rot - atan2(d.y, d.x))
+			var mi := MeshInstance3D.new()
+			mi.mesh = mesh
+			mi.material_override = fuss
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.scale = Vector3(1.0, 1.0, 2.1)
+			n.add_child(mi)
+			n.set_meta("k4_zeichen", "spur")
+			_zeichen.append(n)
+			u += 0.75
+		weit += L
+
+
+func zeichen_zahl(art: String) -> int:
+	var n := 0
+	for z in _zeichen:
+		if is_instance_valid(z) and str(z.get_meta("k4_zeichen", "")) == art:
+			n += 1
+	return n
+
+
+func _szene_id() -> String:
+	return str(kit.daten.SZENEN[kit.szene_i]["id"]) if kit.szene_i >= 0 and kit.szene_i < kit.daten.SZENEN.size() else ""
+
+
+func _hilfe_daten() -> Dictionary:
+	if kit.phase != "spiel" or kit.schritt.is_empty() or not kit.schritt.has("ziel"):
+		return {}
+	return (daten.NEBEL_HILFE["szenen"] as Dictionary).get(_szene_id(), {})
+
+
+func _weg_sq() -> Array:
+	var out: Array = []
+	for p in _hilfe_daten().get("weg", []):
+		out.append(Vector2(float(p[0]), float(p[1])))
+	return out
+
+
+func _hilfe_text(art: String) -> Array:
+	var H: Dictionary = _hilfe_daten()
+	var t: Array = H.get("texte", {}).get(art, daten.NEBEL_HILFE["texte"].get(art, []))
+	if t.is_empty():
+		return []
+	var s: String = kit.tx(str(t[0])).replace("{kurs}", str(int(peilung.get("grad", 0))))
+	return [s, str(t[1])]
+
+
+func _sag_hilfe(art: String) -> void:
+	var t := _hilfe_text(art)
+	if not t.is_empty():
+		kit.sag(t[0], t[1])
+		hilfe["gesagt"] = (hilfe.get("gesagt", []) as Array) + [art]
+
+
+func _hilfe_tick(dt: float) -> void:
+	"""stages 2 and 3: after some seconds without progress (no closer to the goal) - Blinki, Maggie, the light"""
+	var H: Dictionary = _hilfe_daten()
+	var sid := _szene_id()
+	var key := "%s/%d" % [sid, int(kit.schritt_i)]
+	if H.is_empty():
+		if not hilfe.is_empty():
+			_hilfe_ende()
+		return
+	var W: Array = _weg_sq()
+	var me: Vector2 = par.sq_von(kit.figur.pos())
+	var goal: Vector2 = W[-1]
+	if str(hilfe.get("key", "")) != key:
+		_hilfe_ende()
+		hilfe = {"key": key, "best": me.distance_to(goal), "t": 0.0, "stufen": [], "aus_t": 0.0, "bell_t": 0.0, "gesagt": []}
+	var d := me.distance_to(goal)
+	var tempo := 1.0 / float(daten.NEBEL_HILFE["kinder"]) if kit.kinder else 1.0
+	if d < float(hilfe["best"]) - 1.0:
+		hilfe["best"] = d
+		hilfe["t"] = 0.0                                  # progress: the clock for the next stage starts again
+	else:
+		hilfe["t"] = float(hilfe["t"]) + dt * tempo
+	if sid == "s02_waerme":
+		_maggie_oben(me)
+	var A: Dictionary = daten.NEBEL_HILFE["aus"]
+	var aus := sid != "s05_querung" and (me.x < float(A["s"]) or absf(me.y) > float(A["q"]))
+	hilfe["aus_t"] = float(hilfe["aus_t"]) + dt * tempo if aus else 0.0
+	if float(hilfe["aus_t"]) > float(A["t"]) and not "aus" in hilfe["stufen"]:
+		hilfe["stufen"].append("aus")
+		_sag_hilfe("aus")
+		if H.has("licht") and not "licht" in hilfe["stufen"]:
+			hilfe["stufen"].append("licht")             # out of the couloir: the light at once (it leads back)
+	var t := float(hilfe["t"])
+	for st in ["hinweis", "maggie", "licht"]:
+		if H.has(st) and t > float(H[st]) and not st in hilfe["stufen"]:
+			hilfe["stufen"].append(st)
+			hilfe["t"] = float(H[st]) + 0.01            # (one stage at a time; the next one counts on from here)
+			_stufe(st, sid)
+			break
+	if "maggie" in hilfe["stufen"]:
+		_maggie_hilfe_tick(dt, sid, W, me)
+	var licht_an: bool = "licht" in hilfe["stufen"]
+	if sid == "s05_querung":
+		_glanz(licht_an)
+	elif licht_an:
+		_licht_tick(dt, W, me)
+
+
+func _stufe(st: String, sid: String) -> void:
+	match st:
+		"hinweis":
+			_sag_hilfe("hinweis_kalt" if sid == "s02_waerme" and not waerme_an else "hinweis")
+		"maggie":
+			if sid == "s02_waerme":
+				_bellen()
+				hilfe["nach"] = [kit.uhr + 2.0, "maggie"]
+			elif sid == "s03_peilung":
+				_sag_hilfe("maggie")
+				hilfe["fuehr_i"] = -1
+		"licht":
+			if sid != "s05_querung":
+				_sag_hilfe("licht")
+
+
+func _bellen() -> void:
+	if kit.hund == null or kit.hund.hund == null or not is_instance_valid(kit.hund.hund):
+		return
+	kit.hund.bellen(kit.hund.ppos(kit.hund.hund), 2)
+	kit.hund.idle(kit.hund.hund, "schief", 1.2)
+	var t := _hilfe_text("wuff")
+	kit.sag(t[0], t[1])
+	hilfe["bell_t"] = 0.0
+
+
+func _maggie_hilfe_tick(dt: float, sid: String, W: Array, me: Vector2) -> void:
+	if hilfe.has("nach") and kit.uhr > float(hilfe["nach"][0]):
+		var art := str(hilfe["nach"][1])
+		hilfe.erase("nach")
+		_sag_hilfe(art)
+	var hd = kit.hund
+	if hd == null or hd.hund == null or not is_instance_valid(hd.hund):
+		return
+	if kit.get("maggie_gesteuert") == true:      # the player steers Maggie (sim-erkunden-tasten): the help does not move her
+		return
+	hilfe["bell_t"] = float(hilfe["bell_t"]) + dt
+	var hw: Vector3 = hd.W(hd.ppos(hd.hund))
+	var hs: Vector2 = par.sq_von(hw)
+	if sid == "s02_waerme":
+		if float(hilfe["bell_t"]) > 11.0 and me.distance_to(hs) > 4.0:      # she keeps barking now and then, up at Lia
+			_bellen()
+		return
+	if sid != "s03_peilung":
+		return
+	# s03: she leads - sniffs, lays a trail, runs ~5 m ahead on the path, waits there and barks until the figure comes
+	var i := int(hilfe.get("fuehr_i", -1))
+	var ziel_p: Vector2 = hilfe.get("fuehr_p", Vector2.ZERO)
+	var nah := me.distance_to(ziel_p) < 2.6
+	if i < 0 or (nah and hd.zustand_hund != "aktion"):
+		var u := _weg_u(W, me)
+		var p := _weg_punkt(W, u + 5.0)
+		if i >= 0 and p.distance_to(ziel_p) < 0.8:
+			return                                            # (at the end of the path: she stays)
+		hilfe["fuehr_i"] = i + 1
+		hilfe["fuehr_p"] = p
+		var von: Vector3 = hd.ppos(hd.hund)
+		var nach: Vector3 = hd.VL(par.welt(p.x, p.y))
+		hd.modus = "warten"
+		hd._aktion([{"t": "idle", "k": "sniff", "s": 0.9}, {"t": "call", "fn": func(): hd._pfoten_legen(von, Vector3(nach.x, 0, nach.z), 8.0)},
+			{"t": "walk", "p": Vector3(nach.x, 0, nach.z), "spd": 2.2}, {"t": "bark", "n": 2}])
+		hilfe["bell_t"] = 0.0
+	elif float(hilfe["bell_t"]) > 7.0 and me.distance_to(hs) > 3.5 and hd.zustand_hund != "aktion":
+		_bellen()
+
+
+func _maggie_oben(me: Vector2) -> void:
+	"""s02: Maggie stays up at Lia; a jump of the figure (checkpoint, tests) took her along - back up, unseen in the fog"""
+	var hd = kit.hund
+	if hd == null or hd.hund == null or not is_instance_valid(hd.hund) or hd.zustand_hund == "aktion":
+		return
+	var mw: Array = daten.WAERME["maggie"]
+	var mp := Vector2(float(mw[0]), float(mw[1]))
+	var hs: Vector2 = par.sq_von(hd.W(hd.ppos(hd.hund)))
+	if hs.distance_to(mp) > 3.0:
+		if me.distance_to(mp) > 6.0 and me.distance_to(hs) > 4.0:
+			hd.setzen_welt(par.welt(mp.x, mp.y))
+		else:                                                # next to the figure: she runs ahead, up to Lia
+			var nach: Vector3 = hd.VL(par.welt(mp.x, mp.y))
+			hd._aktion([{"t": "walk", "p": Vector3(nach.x, 0, nach.z), "spd": 3.0}])
+	if hd.modus != "warten":
+		hd.modus = "warten"
+
+
+static func _weg_u(W: Array, p: Vector2) -> float:
+	"""the distance along the path W to the point next to p"""
+	var best := 1.0e9
+	var bu := 0.0
+	var weit := 0.0
+	for i in range(W.size() - 1):
+		var a: Vector2 = W[i]
+		var b: Vector2 = W[i + 1]
+		var L := a.distance_to(b)
+		var f := clampf((p - a).dot(b - a) / maxf(L * L, 0.0001), 0.0, 1.0)
+		var dd := p.distance_to(a.lerp(b, f))
+		if dd < best:
+			best = dd
+			bu = weit + f * L
+		weit += L
+	return bu
+
+
+static func _weg_punkt(W: Array, u: float) -> Vector2:
+	var weit := 0.0
+	for i in range(W.size() - 1):
+		var a: Vector2 = W[i]
+		var b: Vector2 = W[i + 1]
+		var L := a.distance_to(b)
+		if u <= weit + L:
+			return a.lerp(b, clampf((u - weit) / maxf(L, 0.0001), 0.0, 1.0))
+		weit += L
+	return W[-1]
+
+
+func licht_ziel(W: Array, me: Vector2) -> Vector2:
+	"""where the light floats: 3 m ahead on the path; far off the path: between the figure and the path"""
+	var u := _weg_u(W, me)
+	var auf := _weg_punkt(W, u)
+	if me.distance_to(auf) > 3.0:
+		return me + (auf - me).normalized() * 2.6
+	return _weg_punkt(W, u + 3.5)
+
+
+func _licht_tick(dt: float, W: Array, me: Vector2) -> void:
+	if _licht == null or not is_instance_valid(_licht):
+		_licht = Node3D.new()
+		_licht.name = "k4_licht"
+		var kern := MeshInstance3D.new()
+		kern.mesh = par.sphm(0.07, -1.0, 10)
+		kern.material_override = par.glow_mat(Color(0.6, 0.92, 1.0), 3.0)
+		kern.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_licht.add_child(kern)
+		var hof := MeshInstance3D.new()
+		hof.mesh = par.sphm(0.2, -1.0, 10)
+		hof.material_override = par.glow_mat(Color(0.6, 0.92, 1.0), 1.2, 0.22)
+		hof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_licht.add_child(hof)
+		var ol := OmniLight3D.new()
+		ol.light_color = Color(0.6, 0.9, 1.0)
+		ol.omni_range = 2.4
+		ol.light_energy = 0.7
+		_licht.add_child(ol)
+		main.add_child(_licht)
+		_licht_p = kit.figur.pos() + Vector3(0, 1.2, 0)
+	var z: Vector2 = licht_ziel(W, me)
+	var w: Vector3 = par.welt(z.x, z.y)
+	var ziel := Vector3(w.x, float(main.ground_y(w.x, w.z)) + 1.5 + 0.08 * sin(kit.uhr * 2.2), w.z)
+	_licht_p = _licht_p.lerp(ziel, clampf(dt * 2.0, 0.0, 1.0))
+	_licht.global_position = _licht_p
+	_licht.visible = true
+
+
+func _glanz(on: bool) -> void:
+	"""s05: the steel cable gleams in waves, the eye of the next anchor that is not clipped blinks"""
+	if _seil_glanz != null:
+		_seil_glanz.emission_energy_multiplier = (0.35 + 0.35 * sin(kit.uhr * 3.0)) if on else 0.0
+	var naechster := ""
+	if on:
+		for an in daten.KLETTERSTEIG["anker"]:
+			if not anker.has(str(an[0])):
+				naechster = str(an[0])
+				break
+	for id in _anker_augen:
+		(_anker_augen[id] as StandardMaterial3D).emission_energy_multiplier = (1.2 + 1.0 * sin(kit.uhr * 5.0)) if id == naechster else 0.0
+
+
+func _hilfe_ende() -> void:
+	if _licht != null and is_instance_valid(_licht):
+		_licht.queue_free()
+	_licht = null
+	_glanz(false)
+	if kit.hund != null and kit.hund.modus == "warten" and not rucksack and "maggie" in hilfe.get("stufen", []) \
+			and str(hilfe.get("key", "")).begins_with("s03"):
+		kit.hund.modus = "folgen"
+	hilfe = {}
+
+
+func hilfe_info() -> Dictionary:
+	return {"key": hilfe.get("key", ""), "t": snappedf(float(hilfe.get("t", 0.0)), 0.1), "stufen": hilfe.get("stufen", []),
+		"licht": _licht != null and is_instance_valid(_licht) and _licht.visible, "luecke": snappedf(nebel_luecke, 0.01),
+		"fuehr": hilfe.get("fuehr_i", -1)}
+
+
+func _nebel_atmen(dt: float) -> float:
+	"""the fog breathes: every ~13 s it thins for about 3 s - the marks and cairns show up for a moment"""
+	_nebel_t += dt
+	var ph := fmod(_nebel_t, 13.0)
+	nebel_luecke = smoothstep(0.0, 1.0, ph / 1.2) * smoothstep(0.0, 1.0, (3.4 - ph) / 1.2) if ph < 3.4 else 0.0
+	return 1.0 - 0.22 * nebel_luecke
+
+
 var _glut_t := 0.0
 
 
@@ -308,7 +693,7 @@ func nacht_setzen(on: bool) -> void:
 
 func _process(dt: float) -> void:
 	if nebel_an and main.env != null and kit.running:
-		main.env.fog_density = 0.02 if waerme_an else 0.075     # (the thermal picture sees through the fog)
+		main.env.fog_density = 0.02 if waerme_an else 0.075 * _nebel_atmen(dt)     # (the thermal picture sees through the fog)
 	if nacht and main.env != null and main.sky_mat != null and kit.running:   # the last scene: a clear, dark night
 		_himmel_t -= dt
 		_nacht_licht(_himmel_t <= 0.0)
@@ -336,6 +721,16 @@ func _nacht_licht(himmel: bool) -> void:
 # hooks from kit_abenteuer.gd
 # =======================================================================================================================
 func schritt_start(st: Dictionary) -> void:
+	var sid := _szene_id()
+	_hilfe_ende()                                          # (a new step - also the same one again after a jump: help from the start)
+	if kit.hund != null and kit.hund.hund != null and is_instance_valid(kit.hund.hund):
+		if sid == "s02_waerme":                            # Maggie went ahead with Lia (s01): she waits up there - warm in the
+			var mw: Array = daten.WAERME["maggie"]           # thermal picture, and she barks from there (help stage 2)
+			if par.sq_von(kit.hund.W(kit.hund.ppos(kit.hund.hund))).distance_to(Vector2(float(mw[0]), float(mw[1]))) > 2.0:
+				kit.hund.setzen_welt(par.welt(float(mw[0]), float(mw[1])))
+			kit.hund.modus = "warten"
+		elif sid == "s03_peilung" and kit.hund.modus == "warten" and not rucksack:
+			kit.hund.modus = "folgen"
 	if bool(st.get("peilung", false)):
 		var p: Dictionary = daten.PEILUNG
 		var a: Vector3 = par.welt(float(p["von"][0]), float(p["von"][1]))
@@ -365,6 +760,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 		_kurs_lab.visible = false
 	if not anker.is_empty() or kit.szene_i >= 0 and str(kit.daten.SZENEN[kit.szene_i]["id"]) == "s05_querung":
 		ein = _klettersteig_tick(ein)
+	_hilfe_tick(dt)
 	_seil_zeichnen()
 	_innen_kamera_tick()
 	if _buch != null and (kit.szene_i < 0 or str(kit.daten.SZENEN[kit.szene_i]["id"]) != "s10_eintrag"):
@@ -442,9 +838,11 @@ func _peilung_tick() -> void:
 	var v: Vector3 = kit.figur.vorne()
 	var mein := posmod(roundi(rad_to_deg(atan2(v.x, -v.z)) + kit.nord_off()), 360)
 	_kurs_lab.visible = true
-	_kurs_lab.text = T.t("Kurs %d° · du gehst %d°") % [int(peilung["grad"]), mein]
+	var ab := posmod(mein - int(peilung["grad"]) + 180, 360) - 180          # + = right of the course: turn left
+	_kurs_lab.text = T.t("Kurs %d° · du gehst %d°") % [int(peilung["grad"]), mein] + ("  ◀" if ab > 20 else ("  ▶" if ab < -20 else "  ✓"))
+	_kurs_lab.add_theme_color_override("font_color", Color(0.6, 1.0, 0.65) if absi(ab) <= 20 else Color(1.0, 0.9, 0.55))
 	var vs: Vector2 = _layer.get_viewport().get_visible_rect().size
-	_kurs_lab.position = Vector2((vs.x - _kurs_lab.size.x) * 0.5, vs.y - 150)
+	_kurs_lab.position = Vector2((vs.x - _kurs_lab.size.x) * 0.5, 60)       # (under the compass - the subtitles stay free)
 
 
 func aktion(art: String, ak: Dictionary) -> void:
@@ -486,6 +884,11 @@ func waerme_schalten(on: bool) -> void:
 		_glut_mat.shader = gs
 	_schirm.visible = on
 	_glut_setzen(on)
+	for i in range(_marken_mats.size()):                  # (the red paint would look warm on the thermal screen)
+		var mt: StandardMaterial3D = _marken_mats[i]
+		var farbe := Color(0.82, 0.1, 0.08) if i % 3 == 1 else Color(0.95, 0.94, 0.9)
+		mt.albedo_color = Color(0.5, 0.48, 0.45) if on else farbe
+		mt.emission_energy_multiplier = 0.0 if on else 0.15
 	_waerme_lab.visible = on
 	if on:
 		kit.erledigt["waerme"] = true
@@ -718,7 +1121,7 @@ func control(d: Dictionary) -> Dictionary:
 func info() -> Dictionary:
 	return {"nebel": nebel_an, "waerme": waerme_an, "peilung": peilung.get("grad", -1), "seil": bool(seil["an"]),
 		"haken": (seil["haken"] as Array).size(), "anker": anker.keys(), "rucksack": rucksack, "gestuerzt": gestuerzt, "nacht": nacht,
-		"himmel": _himmel_info()}
+		"himmel": _himmel_info(), "hilfe": hilfe_info()}
 
 
 func _himmel_info() -> Dictionary:
@@ -732,6 +1135,7 @@ func _himmel_info() -> Dictionary:
 
 func aufraeumen() -> void:
 	waerme_schalten(false)
+	_hilfe_ende()
 	if nacht:
 		nacht_setzen(false)
 	if _layer != null and is_instance_valid(_layer):

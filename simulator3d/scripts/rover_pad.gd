@@ -89,7 +89,8 @@ func command() -> Vector2:
 func _process(dt: float) -> void:
 	visible = main.mover_on
 	var ex0 = main.explore
-	if visible and ex0 != null and ex0.person != null and ex0.person.gestalten != null and (bool(ex0.person.gestalten.offen) or ex0.person.ruhig()):
+	if visible and ex0 != null and ex0.person != null and ex0.person.gestalten != null and (bool(ex0.person.gestalten.offen) or ex0.person.ruhig()
+			or (ex0.person.tasten != null and ex0.person.tasten.fenster_offen())):
 		visible = false                                   # «Figur gestalten» open: the window needs the room (explore_person.gd)
 	var clean: bool = main.now() - main.view_clean_t < 3.0     # 3D-3.67: the browser shows full screen: not drawn, but still drives
 	modulate.a = 0.0 if clean else 1.0
@@ -114,7 +115,7 @@ func _process(dt: float) -> void:
 	if ex != null and ex.person_on():                     # 13.11.2026: als Person - the same keys and sticks walk the person
 		var pd: Vector2 = main.padmap.drive_cmd() if main.padmap != null else Vector2.ZERO
 		ex.person.cmd = c
-		ex.person.run = Input.is_key_pressed(KEY_SHIFT) or (dragging and knob.length() > ex.person.FULL) or pd.length() > ex.person.FULL
+		ex.person.run = (ex.person.tasten.halten("rennen") > 0.5 if ex.person.tasten != null else Input.is_key_pressed(KEY_SHIFT)) or (dragging and knob.length() > ex.person.FULL) or pd.length() > ex.person.FULL
 		main.pad_on = false                               # the mover stands (MoveEye may still drive it itself)
 	else:
 		main.pad_on = c != Vector2.ZERO or dragging

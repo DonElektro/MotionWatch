@@ -15,7 +15,7 @@ extends RefCounted
 ## anderen Trick wählt (Sitz, Platz, Männchen); sonst endet er nach der letzten Zeit. «schleife» = [von, bis] wiederholt
 ## (Graben, Schnüffeln), «idle» = actor.idle_kind dazu (die Ohren schlackern beim Schütteln).
 ## Der Spezialtrick «Festbeissen» (Besitzer 29.11.2026) braucht die Welt (was ist in Reichweite?): erkunden_hund.gd; hier nur
-## seine Posen («beissen_zerren», «beissen_schnapp»).
+## seine Posen («beissen_zerren», «beissen_schnapp», «beissen_hoch»: auf den Hinterbeinen am Rucksack-Riemen / Ärmel).
 
 const LISTE := [
 	{"id": "sitz", "name": "Sitz", "taste": "X"},
@@ -78,6 +78,11 @@ const POSEN := {
 	"beissen_zerren": {"keys": [[0.0, {}], [0.25, {"y": -0.03, "z": 0.035, "pitch": -0.09, "schwanz": 0.4, "kopf_wackel": Vector3(0.05, 0.0, 0.25),
 				"beine": [{"art": "boden", "v": Vector3(0, 0, -0.04)}, {"art": "boden", "v": Vector3(0, 0, -0.04)},
 						{"art": "boden", "v": Vector3(0.01, 0, 0.03)}, {"art": "boden", "v": Vector3(-0.01, 0, 0.03)}]}]], "halten": true},
+	"beissen_hoch": {"keys": [[0.0, {}], [0.18, {"y": -0.04, "pitch": -0.05, "z": 0.02}],                 # hoch an den Riemen / Ärmel:
+			[0.5, {"pivot": "hinten", "pitch": 1.0, "y": 0.04, "z": -0.02, "kopf": Vector3(-0.35, 0, 0), "schwanz": 0.5,   # auf den Hinterbeinen,
+				"kopf_wackel": Vector3(0.04, 0.0, 0.22),                                                             # vorne hängen die Pfoten
+				"beine": [{"art": "koerper", "v": Vector3(0, -0.1, -0.04)}, {"art": "koerper", "v": Vector3(0, -0.1, -0.04)},
+						{"art": "boden", "v": Vector3(0.025, 0, -0.06)}, {"art": "boden", "v": Vector3(-0.025, 0, -0.06)}]}]], "halten": true},
 	"beissen_schnapp": {"keys": [[0.0, {}], [0.12, {"y": -0.02, "z": -0.03, "pitch": -0.1, "kopf": Vector3(-0.15, 0, 0)}], [0.4, {}]]},
 }
 

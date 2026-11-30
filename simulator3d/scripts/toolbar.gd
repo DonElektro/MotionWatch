@@ -25,8 +25,16 @@ var _mast_l: Label
 var _sub_out_t := 0.0
 var _help: PanelContainer
 var _st := {}
+var _sub_dev := ""                     # 29.11.2026: how the menu was opened: "mouse" (closes 150 ms after leaving), "touch", "pad"
+var _dev := "mouse"                    # the last input: "mouse" | "touch" | "pad" (keyboard or controller)
+var _tap_offen := ""
+var _tap_down := false
+var _sub_frame := -10                  # the frame in which the menu was opened (a tap moves the hover first: that one does not count)                   # touch: which menu was open when the finger came down (tap = open / close)
+var _maus_p := Vector2(-1, -1)          # where the mouse is (from the events: the same on every platform)
+const SUB_LEAVE := 0.12                # mouse: the way from the symbol into the menu (closed within 200 ms)
 
 const UI = preload("res://scripts/ui_style.gd")
+const Ruhe = preload("res://scripts/erkunden_ruhe.gd")
 const ON := Color(0.45, 0.95, 0.55)
 const OFF := Color(0.85, 0.88, 0.92)
 
@@ -165,7 +173,7 @@ func _hover(id: String, on: bool, mouse: bool) -> void:
 	tw.tween_property(l, "custom_minimum_size:x", w, 0.16).set_trans(Tween.TRANS_SINE)
 	if not on:
 		tw.tween_callback(func(): if l.custom_minimum_size.x < 1.0: l.visible = false)
-	if on and b.group and mouse:
+	if on and b.group and mouse and _dev != "touch":   # (a tap: _press_item, tap = open / close)
 		_open_sub(id, false)
 	if id == "help" and (mouse or not on) and not (main.mehr != null and main.mehr.menu_open()):
 		_help.visible = on
@@ -184,6 +192,16 @@ func _help_text() -> String:
 func _press_item(id: String) -> void:
 	var d := _dock(id)
 	if not (d[4] as Array).is_empty():
+		if _dev == "mouse" and not (_items[id] as Control).get_global_rect().has_point(_maus_p):
+			_dev = "pad"                               # pressed without the mouse over it: controller / keyboard (padmap.gd)
+		if _dev != "pad":                              # 29.11.2026: mouse / touch: tap = open / close, no focus games
+			var war: bool = (_tap_offen == id) if _dev == "touch" else (_sub.visible and _sub_for == id and _sub_dev != "mouse")
+			_tap_offen = ""
+			if war:
+				_close_sub(false)
+			else:
+				_open_sub(id, false)
+			return
 		if _sub.visible and _sub_for == id and not (_items[id] as Control).has_focus():
 			_close_sub(false)
 		else:
@@ -219,8 +237,10 @@ func _dock(id: String) -> Array:
 
 # ---- the group menu: slides up above its symbol -----------------------------------------------------------------------------
 func _open_sub(id: String, focus: bool) -> void:
-	_sub_out_t = 0.35
+	_sub_dev = _dev
+	_sub_out_t = SUB_LEAVE if _dev == "mouse" else 0.35
 	if not (_sub.visible and _sub_for == id):
+		_sub_frame = Engine.get_process_frames()
 		_sub_for = id
 		for c in _sub_box.get_children():
 			c.queue_free()
@@ -302,6 +322,9 @@ func _close_sub(refocus: bool) -> void:
 	var id := _sub_for
 	_sub.visible = false
 	_sub_for = ""
+	if _sub_dev != "pad" and _items.has(id) and (_items[id] as Control).has_focus():
+		(_items[id] as Control).release_focus()       # (a mouse click gave it the focus: it must not hold the menu)
+	_sub_dev = ""
 	if refocus and _items.has(id):
 		(_items[id] as Control).grab_focus()
 
@@ -438,9 +461,15 @@ func _paint() -> void:
 
 
 func _process(dt: float) -> void:
-	visible = not main.kids_on and not (main.home_editor != null and main.home_editor.visible) and not (main.localplay != null and main.localplay.active)   # 3D-3.69 / 3.73
-	if main.view_bar != null and main.view_bar.visible == visible:
-		main.view_bar.visible = not visible             # the old camera row only while the dock is hidden
+	var eigen: bool = not main.kids_on and not (main.home_editor != null and main.home_editor.visible) and not (main.localplay != null and main.localplay.active)   # 3D-3.69 / 3.73
+	# 29.11.2026 (flicker): the phone mode (handy.gd) and the quiet screen of «Frei erkunden» (erkunden_ruhe.gd) hide the dock -
+	# this is the one place that decides, set only on a change (before: visible = true every frame against their false)
+	var weg := _versteckt()
+	var soll := eigen and not weg
+	if visible != soll:
+		visible = soll
+	if not weg and main.view_bar != null and main.view_bar.visible == eigen:
+		main.view_bar.visible = not eigen               # the old camera row only while the dock is hidden
 	if not visible:
 		_sub.visible = false
 		_help.visible = false
@@ -462,18 +491,25 @@ func _process(dt: float) -> void:
 	if _help.visible:
 		var hb: Control = _items["help"]
 		_help.position = Vector2(clampf(hb.global_position.x - _help.size.x + hb.size.x, 4.0, vs.x - _help.size.x - 4.0), position.y - _help.size.y - 8.0)
-	if _sub.visible:                                   # the menu goes when the mouse and the focus have left it
-		var f := get_viewport().gui_get_focus_owner()
-		var inside: bool = f != null and (_sub.is_ancestor_of(f) or f == _items.get(_sub_for))
-		var mp := get_viewport().get_mouse_position()
-		var over: bool = _sub.get_global_rect().grow(6.0).has_point(mp) or (_items[_sub_for] as DockBtn)._hov \
-				or _sub_btns.values().any(func(x): return (x as Button).is_hovered())
-		if over or inside:
-			_sub_out_t = 0.35
+	if _sub.visible:                                   # the menu goes when the mouse (or the focus of the controller) has left it
+		if _sub_dev == "touch":
+			pass                                       # touch: open until tapped again or tapped beside it (_input)
+		elif _sub_dev == "mouse":                      # 29.11.2026: the mouse alone decides, the focus of a click never holds it
+			if _maus_drin():
+				_sub_out_t = SUB_LEAVE
+			else:
+				_sub_out_t -= dt
+				if _sub_out_t <= 0.0:
+					_close_sub(false)
 		else:
-			_sub_out_t -= dt
-			if _sub_out_t <= 0.0:
-				_close_sub(false)
+			var f := get_viewport().gui_get_focus_owner()
+			var inside: bool = f != null and (_sub.is_ancestor_of(f) or f == _items.get(_sub_for))
+			if inside or _maus_drin():
+				_sub_out_t = 0.35
+			else:
+				_sub_out_t -= dt
+				if _sub_out_t <= 0.0:
+					_close_sub(false)
 	_t -= dt
 	if _t <= 0.0:
 		_t = 0.3
@@ -482,10 +518,54 @@ func _process(dt: float) -> void:
 			_paint_sub()
 
 
+func _versteckt() -> bool:
+	"""hidden by another part just now: the phone mode or the quiet screen of «Frei erkunden»"""
+	var h = main.get("handy")
+	if h != null and is_instance_valid(h) and bool(h.get("on")):
+		return true
+	return Ruhe.versteckt(main, self)
+
+
+func _maus_drin() -> bool:
+	"""the mouse over the open menu or its symbol (6 px around the menu)"""
+	if not _items.has(_sub_for):
+		return false
+	var mp := _maus_p
+	var ib: Control = _items[_sub_for]
+	return _sub.get_global_rect().grow(6.0).has_point(mp) or ib.get_global_rect().grow(2.0).has_point(mp)
+
+
+func _input(ev: InputEvent) -> void:
+	"""which kind of input came last; a tap beside the open menu closes it (touch)"""
+	if ev is InputEventMouse:
+		_maus_p = (ev as InputEventMouse).position
+	if (ev is InputEventScreenTouch or (ev is InputEventMouseButton and ev.device == InputEvent.DEVICE_ID_EMULATION)) and ev.pressed:
+		if not _tap_down:                              # once per tap (the emulated click and the touch both come)
+			_tap_offen = _sub_for if _sub.visible and Engine.get_process_frames() - _sub_frame > 2 else ""   # (just opened by the hover of this tap: was closed)
+		_tap_down = true
+	elif ev is InputEventScreenTouch and not ev.pressed:
+		_tap_down = false
+	if ev is InputEventScreenTouch or ((ev is InputEventMouseButton or ev is InputEventMouseMotion) and ev.device == InputEvent.DEVICE_ID_EMULATION):
+		_dev = "touch"
+	elif ev is InputEventMouseButton or (ev is InputEventMouseMotion and (ev as InputEventMouseMotion).relative.length() > 0.5):
+		_dev = "mouse"
+	elif ev is InputEventKey or ev is InputEventAction or ev is InputEventJoypadButton or (ev is InputEventJoypadMotion and absf((ev as InputEventJoypadMotion).axis_value) > 0.5):
+		_dev = "pad"
+	if not _sub.visible or not visible:
+		return
+	var p = null
+	if ev is InputEventScreenTouch and ev.pressed:
+		p = ev.position
+	elif ev is InputEventMouseButton and ev.pressed:
+		p = ev.position
+	if p != null and not _sub.get_global_rect().grow(6.0).has_point(p) and not (_items.has(_sub_for) and (_items[_sub_for] as Control).get_global_rect().has_point(p)):
+		_close_sub(false)                              # tap / click beside it: closed (the tap still counts)
+
+
 func dock_state() -> Dictionary:
 	"""for tests (control «padmap» do = dock)"""
 	var fo := get_viewport().gui_get_focus_owner()
-	return {"focus": _items.find_key(fo) if fo != null and _items.values().has(fo) else ("sub" if fo != null and _sub.is_ancestor_of(fo) else ""), "items": _items.keys(), "sub": _sub_for if _sub.visible else "", "sub_items": _sub_btns.keys(), "active": _items.keys().filter(func(k): return (_items[k] as DockBtn).active),
+	return {"focus": _items.find_key(fo) if fo != null and _items.values().has(fo) else ("sub" if fo != null and _sub.is_ancestor_of(fo) else ""), "items": _items.keys(), "sub": _sub_for if _sub.visible else "", "sub_dev": _sub_dev, "sub_items": _sub_btns.keys(), "active": _items.keys().filter(func(k): return (_items[k] as DockBtn).active),
 			"rect": [position.x, position.y, size.x, size.y], "view_bar": main.view_bar.visible if main.view_bar != null else null}
 
 

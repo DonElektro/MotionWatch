@@ -80,7 +80,8 @@ const REGIONEN := ["herbst", "winter", "fruehling", "sommer"]
 # the middle of every region (valley coordinates x, z of bergtal.gd)
 const MITTE := {"herbst": Vector2(-640, -200), "winter": Vector2(590, 360), "fruehling": Vector2(-120, -250), "sommer": Vector2(-530, 480)}
 const SAVE_FILE := "user://maggie/spielstand.json"
-const MODULES := ["res://scripts/maggie_hund.gd", "res://scripts/maggie_gefahr.gd", "res://scripts/geschichten_faden.gd", "res://scripts/maggie_zwei.gd"]   # (maggie_helfer.gd baut maggie_hund.gd selbst)
+const MODULES := ["res://scripts/maggie_hund.gd", "res://scripts/maggie_gefahr.gd", "res://scripts/geschichten_faden.gd", "res://scripts/maggie_zwei.gd",
+		"res://scripts/maggie_spiel.gd"]   # (maggie_helfer.gd baut maggie_hund.gd selbst; maggie_spiel.gd: wie das erste Spiel, 29.11.2026)
 const COLS := ["red", "orange", "navy", "olive", "brown", "grey", "white", "black"]
 const COL_NAMES := {"red": "Rot", "orange": "Orange", "navy": "Dunkelblau", "olive": "Olivgrün", "brown": "Braun", "grey": "Grau",
 		"white": "Weiss", "black": "Schwarz"}
@@ -158,6 +159,7 @@ var _me_box: PanelContainer = null
 var _me_lbl: Label = null
 var _me_until := 0.0
 var _help: Label = null
+var _help_griff = null               # 29.11.2026: legende.gd - die Hilfezeile unten rechts verschieben / ✕ / «Legende»
 var _kbtn: Button = null
 var _fade: ColorRect = null
 var _fade_lbl: Label = null
@@ -786,12 +788,31 @@ func _ensure_player(at: Vector3) -> void:
 		a.look = lk.duplicate()
 		a.look["pack"] = true
 		a.player_color = Figur.LOOK_COLS.get(str(lk.get("col", "red")), Figur.LOOK_COLS["red"])
+		a.schoen_neu = func(): _schoen_neu(a)            # figur_pflicht.gd: Menschen-Paket nachgeladen -> schöne Figur
 		_proot.add_child(a)
 		a.setup(main, "person", at, at + Vector3(0, 0, -1), 1.5)
 		player = a
 	_place_player(at)
 	if has_crystal:
 		_crystal_to_player()
+
+
+func _schoen_neu(a) -> void:
+	"""figur_pflicht.gd: das Menschen-Paket ist da - die Spielfigur am selben Ort als MakeHuman neu (Richtung, Halt bleiben)"""
+	if spieler() != a or a.get_parent() == null:
+		return
+	var at: Vector3 = a.position
+	var hd := float(a.heading)
+	var fr: bool = a.frozen
+	a.get_parent().remove_child(a)
+	a.queue_free()
+	player = null
+	_ensure_player(at)
+	var b = spieler()
+	if b != null:
+		b.heading = hd
+		b.rotation.y = hd
+		b.frozen = fr
 
 
 func _place_player(at: Vector3) -> void:
@@ -1526,14 +1547,28 @@ func _steer(dt: float) -> void:
 		run = run or Input.get_joy_axis(j, JOY_AXIS_TRIGGER_RIGHT) > 0.5
 		if Input.is_joy_button_pressed(j, JOY_BUTTON_Y) and phase in WALK:
 			look_into_crystal()
+	var sp = _spiel()
+	if sp != null and sp.test_mv != Vector2.ZERO:
+		k = sp.test_mv                                     # tests / pictures (maggie_spiel.gd)
 	k = k.limit_length(1.0)
 	var fwd := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw))
 	var rt := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
 	var mv := fwd * k.x + rt * k.y
+	if sp != null and sp.gesteuert:                        # 29.11.2026: one steers Maggie, the figure follows (maggie_spiel.gd)
+		sp.steuern(a, Vector2(mv.x, mv.z), run, dt)
+		var hh = sp.kamera_richtung()
+		if hh != null and mv.length() > 0.1 and main.now() - _drag_t > 1.5:
+			cam_yaw = lerp_angle(cam_yaw, float(hh), clampf(dt * 0.9, 0.0, 1.0))
+		return
 	a.ctl_move = Vector2(mv.x, mv.z)
 	a.ctl_run = run
 	if mv.length() > 0.1 and main.now() - _drag_t > 1.5:      # walking: the view swings slowly behind the figure
 		cam_yaw = lerp_angle(cam_yaw, a.heading, clampf(dt * 0.9, 0.0, 1.0))
+
+
+func _spiel():
+	"""maggie_spiel.gd (Figur ⇄ Maggie, schlanker Bildschirm, Hilfe in Stufen) – null, solange die Geschichte nicht läuft"""
+	return get_node_or_null("maggie_spiel")
 
 
 func _zwei_eigen(j: int) -> bool:
@@ -1543,6 +1578,10 @@ func _zwei_eigen(j: int) -> bool:
 
 func _follow_xform() -> Transform3D:
 	var tp := spieler_pos() + Vector3(0, 1.35, 0)
+	var sp = _spiel()
+	var kp = sp.kamera_pos() if sp != null else null
+	if kp != null:
+		tp = (kp as Vector3) + Vector3(0, 0.7, 0)          # one steers Maggie: the camera follows her
 	var back := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
 	var want := tp + back * cam_dist * cos(cam_pitch) + Vector3(0, cam_dist * sin(cam_pitch), 0)
 	want.y = maxf(want.y, main.ground_y(want.x, want.z) + 0.8)
@@ -1597,7 +1636,11 @@ func _hud_tick() -> void:
 			_beam.position = gp + Vector3(0, 35, 0)
 	var left := maxf(0.0, _zk_ready_at - t)
 	_kbtn.visible = has_crystal and phase in WALK and (not demo or (vf != null and is_instance_valid(vf) and bool(vf.knoepfe)))
-	_help.visible = not demo
+	_help_ort(demo)                                  # PS5-Legende: Ort / ausgeblendet wie gemerkt (sim-ps5-belegung)
+	var sp = _spiel()
+	var ht: String = T.t("W A S D gehen · Shift rennen · Maus ziehen umschauen · K Kristall · Esc Pause") + (sp.hilfe_text() if sp != null else "")
+	if _help.text != ht:
+		_help.text = ht
 	_kbtn.text = (T.t("K · Kristall") if left <= 0.0 else T.t("Kristall %d s", [int(ceil(left))]))
 	_kbtn.disabled = left > 0.0
 
@@ -1711,6 +1754,9 @@ func _pause() -> void:
 			_clear_stage_things()
 			_choose_card())
 	_button(row, T.t("Speichern und beenden"), stop)
+	var sp = _spiel()
+	if sp != null and _resume_phase in WALK:
+		sp.pause_knoepfe(_row(v), _button)                # «Zum nächsten Ziel springen» (Hilfe Stufe 3), «Fenster zeigen»
 
 
 func _unpause() -> void:
@@ -1888,6 +1934,10 @@ func _build_hud() -> void:
 	_help.add_theme_color_override("font_color", Color(0.75, 0.8, 0.88))
 	_help.text = T.t("W A S D gehen · Shift rennen · Maus ziehen umschauen · K Kristall · Esc Pause")
 	_hud.add_child(_help)
+	_help_griff = preload("res://scripts/legende.gd").new()
+	_help_griff.main = main
+	_help_griff.art = "maggie_hilfe"
+	_hud.add_child(_help_griff)
 	_kbtn = Button.new()
 	_anchor(_kbtn, 1.0, 0.0, 1.0, 0.0, -170, 16, -70, 56)
 	_kbtn.tooltip_text = T.t("In den Kristall schauen: ein Bild der Zukunft (eine Gefahr oder ein Weg)")
@@ -1904,6 +1954,17 @@ func _out_label(size: int) -> Label:
 	l.add_theme_constant_override("outline_size", 5)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
+
+
+func _help_ort(demo: bool) -> void:
+	"""die Hilfezeile unten rechts: verschoben / ausgeblendet wie gemerkt (legende.gd, «maggie_hilfe:…»)"""
+	const Leg = preload("res://scripts/legende.gd")
+	var o: Vector2 = Leg.versatz(main, "maggie_hilfe")
+	_anchor(_help, 1.0, 1.0, 1.0, 1.0, -520 + o.x, -30 + o.y, -16 + o.x, -10 + o.y)
+	_help.visible = not demo and Leg.an(main, "maggie_hilfe")
+	if _help_griff != null:
+		_help_griff.zustand(not demo)
+		_anchor(_help_griff, 1.0, 1.0, 1.0, 1.0, -16 + o.x - 48.0, -54 + o.y, -16 + o.x - 26.0, -34 + o.y)
 
 
 func _anchor(c: Control, al: float, at: float, ar: float, ab: float, ol: float, ot: float, orr: float, ob: float) -> void:
@@ -2044,6 +2105,9 @@ func control(d: Dictionary) -> Dictionary:
 			has_crystal = true
 			S["intro"] = true
 			_start_region(id, int(d.get("rest", 0)))
+		"spiel":                                       # wie das erste Spiel (maggie_spiel.gd): {k: info | wechsel (on) | hilfe (stufe) | springen | fenster (on)}
+			var sp = _spiel()
+			return sp.control(d) if sp != null else {"ok": false, "error": "not running"}
 		"zwei":                                        # zwei Spieler (maggie_zwei.gd): {k: wahl | info | join | pad | p1 | hin | fest …}
 			return preload("res://scripts/maggie_zwei.gd").steuer(self, d)
 		"los":                                         # tests: press the primary button of the card
