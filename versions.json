@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-11-30 23:07",
+ "generated": "2026-12-01 23:01",
  "versions": [
+  {
+   "version": "4.32.0",
+   "file": "webcam_bewegung_4_32_0.py",
+   "url": "",
+   "sha256": "c9dbf1bd8dfb30a302fc5b0044dd705252d5ce401383952775270154c74748a4",
+   "date": "2026-12-01 23:01",
+   "notes": "Bauen: Gehäuse v6 als Beta (ungetestet) neben 5.4 – 3D-Ansicht der Teile, Teile, Einkauf, Drucken, Montage, Hinweis zum Nachmessen; Druckdaten als ein ZIP, nur mit geprüfter Prüfsumme (SHA-256). Gehäuse 5.4 bleibt der Standard. Status-Anzeige am Pi-Bildschirm (immer obenauf: läuft / Web nicht erreichbar / startet, Zuschauer, Schutz, Details einklappbar); Web-Wächter startet bei Hängern zuerst nur die Webseite neu (mit Diagnose); behoben: die sichere Seite (https) konnte an einer einzigen stummen Verbindung hängen bleiben. Gehtest & Tipps weg von Live: Gehtest unter Einstellungen → Erkennung (u",
+   "size": 3736273,
+   "sig": "a0de60edaa22b917d245f2f7681e5548b0ad228c12a8c22e2ae0cc8e19d22021d96962a635c18e6d62f39f5a13fb322ba95e392ce9fcca8b0437461ab9e75302",
+   "data": {
+    "file": "moveeye_daten_4_32_0.zip",
+    "url": "",
+    "sha256": "c479b3faec56948fcb9dc8d1300b75e912f653cf64b11ed62be21b3d07b740f8",
+    "size": 19217654,
+    "sig": "83f4af3f270c74c19660714f6ee3440573e895730abd31b7b4e41a3feec622950f437535e077daf27f2b787235841fc9d55896a8568db825839dc0208254fb02"
+   }
+  },
   {
    "version": "4.31.0",
    "file": "webcam_bewegung_4_31_0.py",
    "url": "",
    "sha256": "824bff0f67cf4b17c4484dc9a1eac49c394c0dc4796567328cde90812ac94c19",
-   "date": "2026-11-30 18:15",
+   "date": "2026-12-01 21:55",
    "notes": "Homepage: «Die Karte des Grossvaters» hat den Knopf «Kapitel 6» («Das versteckte Tal»), sobald der veröffentlichte Simulator Kapitel 6 kennt (Sim 3.87.0).",
    "size": 3707941,
    "sig": "01a95655cbf40bbf92e5b3618ed8cd7a28519fa5992fd23bcb0eff5117eba5ba195dd614a5b000b901c4cf35fa944ab7a9f8ca78f4a4705586c13b1001d20e0b",
@@ -136,23 +153,6 @@
     "sha256": "134dba702ffe2abf87b2c557b8b74709711dcd68f13a96721cb598b252e10acd",
     "size": 18284432,
     "sig": "e13cb92265f08bb917a0560a5b0ea397a7194f9dee22e7a892acb686a35d2f5c7dddd498dac50cb3bdf3d7fc7ccd60430ecd9857ab7860008a7c5a9af22e4200"
-   }
-  },
-  {
-   "version": "4.23.1",
-   "file": "webcam_bewegung_4_23_1.py",
-   "url": "",
-   "sha256": "8067235b4ebaf21341e89720b4718e733b7015cdd6ea458f5252677c6337b3bd",
-   "date": "2026-11-28 13:16",
-   "notes": "Besucherseite /info/: Die Push-Nachricht in «Ein Blick in die App» erscheint jetzt beim Bild «Nachts am Zelt» – «MoveEye · Fuchs beim Zelt, 23:36». Hast du dort ein eigenes Bild mit einer beschrifteten Markierung, nennt die Nachricht diesen Text statt «Fuchs».",
-   "size": 3623132,
-   "sig": "331b583721f78975ec9f4ba40c1a3fcfd171a2b93ba0de5504a69276c74f6a20ba94084a7d0a461179509230635b933de60594f6c2a37e799eee3980bce9320c",
-   "data": {
-    "file": "moveeye_daten_4_23_1.zip",
-    "url": "",
-    "sha256": "ad4202776906736dfdf62da53d03d9d5ff9720414b7f116b4486ee78d5b87383",
-    "size": 18284276,
-    "sig": "15276eca8c9431fdd77cb8a7bc685b9a9051ae814a665c946edca16aea22cbf302ea352f4c1ae4fa6423d09565e341402dd4f7eec1b1399fa8e17d25e5d13103"
    }
   },
   {
