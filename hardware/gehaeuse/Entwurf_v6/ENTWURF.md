@@ -1,4 +1,4 @@
-# Gehäuse v6 – grober Entwurf, Runde 1–5 (30.11. / 01.12.2026)
+# Gehäuse v6 – grober Entwurf, Runde 1–6 (30.11. / 01.12.2026)
 
 **Nur ein Entwurf zum Ansehen.** Kein Release, keine Druckdatei, `bau.json` und alle Bau-Infos bleiben unverändert.
 v5.x ist unverändert. Quelle: [`../Quellcode/v6/v6_entwurf.py`](../Quellcode/v6/v6_entwurf.py) (nutzt v5 / v52 / pantilt nur
@@ -6,11 +6,82 @@ lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während 
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 5, ca. 8 Min.; Runde 4 mit
-`V6_RUNDE=4 … bilder`, Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
+Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 6, ca. 2 Min.; Runde 5 / 4 mit
+`V6_RUNDE=5 … bilder` / `V6_RUNDE=4 … bilder`), `… festigkeit` (Rohr / Nabe / Lager), Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
 `… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
+
+## Runde 6 (01.12.2026)
+
+| Bild | Inhalt |
+|---|---|
+| ![](runde6/r6_1_Schnitt_Kippachse.png) | 1 · Schnitt durch die Kippachse: Rohr, Lager, Lagerauge, Nabe, Hebel und Last |
+| ![](runde6/r6_2_Festigkeit_Tabelle.png) | 2 · Lastfälle und Sicherheiten (Rohr, Nabe, Lager) |
+| ![](runde6/r6_3_Halter_Arm2.png) | 3 · Halter an Arm 2 |
+
+Entscheide des Besitzers: Überstand des Halters 33 mm vorne ist ok (Frage 27 erledigt); Kühlkörper Fischer ICK LED R 23,5 × 14 G
+entschieden (Frage 26). Sorge: Halter nicht stabil genug, Rohr 8 × 1 im Lager 688 bricht.
+
+### Rechnung (grob, `python3 v6_entwurf.py festigkeit`)
+
+- Last: Halter (gedruckt ca. 39 g) + 2 Lampen + 2 Kühlkörper + LED = **62 g**, Schwerpunkt **19,5 mm** neben der Lagermitte
+  (Hebel a). Rohr im Seitendeckel eingeklebt (7,7 mm neben dem Lager), Nabe klemmt das Rohr auf **7 mm** Länge.
+- Biegemoment am Lager M = F · a; Spannung σ = M / W; Nabe (gedruckt): Lochleibung p = 6 M / (d · L²); Lagerkraft
+  R ≈ F + 1,5 M / 7,7 mm.
+- Werkstoffe (Rp0,2, Richtwerte): Alu 6060-T6 150, 6063-T6 170, Stahl E235 235, Edelstahl 1.4301 190 MPa;
+  gedruckt PETG 40, ASA 35 MPa (Lochleibung, ANNAHME; quer zu den Schichten weniger).
+
+| Lastfall | M am Lager | Rohr Alu 8 × 1 (Runde 5) | Stahl 8 × 1,5 | **Edelstahl 10 × 1 (Runde 6)** | Nabe PETG / ASA (Runde 6) | Lagerkraft |
+|---|---|---|---|---|---|---|
+| Eigengewicht 1 g | 12 Nmm | Sicherheit 430–490 | 680–840 | 920–1140 | 274 / 240 | 3 N |
+| Stoss 5 g (Transport, Anstossen) | 60 Nmm | 87–98 | 136–168 | 185–229 | 55 / 48 | 15 N |
+| Windböe 30 m/s (108 km/h), Fläche 13,5 cm² | 17 Nmm | 300–340 | 470–590 | 645–800 | 191 / 167 | 4 N |
+| **Sturz Tischhöhe, ca. 300 g (ANNAHME)** | 3,6 Nm | **1,4–1,6** | 2,3–2,8 | **3,1–3,8** | **0,9 / 0,8** | **880 N** |
+
+- **Ehrlich:** Eigengewicht, Stösse beim Transport und Wind sind auch für das Alu-Rohr 8 × 1 **unkritisch** (Sicherheit
+  > 80). Kritisch ist nur ein **harter Sturz** (Annahme 300 g, je nach Boden 150–500 g): dann wäre das Alu-Rohr an der Grenze
+  (Sicherheit 1,4–1,6, bei 500 g ca. 1), die **gedruckte Nabe gibt nach** (Sicherheit unter 1) und das **Lager** wird über
+  seine statische Tragzahl (ca. 570–590 N) belastet und kann Dellen bekommen.
+- Fällt das Gerät **direkt auf den Halter**, sind die Kräfte viel grösser – dann bricht der Halter (das ist so gewollt, siehe
+  Sollbruchstelle).
+
+### Verbesserungen (Vorschläge) und was eingebaut ist
+
+1. **Eingebaut: Edelstahlrohr 10 × 1 (1.4301) + Kugellager 61800-2RS / 6800-2RS (10 × 19 × 5)**, Lagerauge in Arm 2 Ø 28
+   (Wand 4,5 statt 2,5 mm), Dom im Seitendeckel Ø 16, Bund Ø 13. Rohr bei Sturz Sicherheit **3,1–3,8** statt 1,4–1,6;
+   **Kabel-Durchlass Ø 8 statt 6** (mehr Platz für Lampen- und LED-Litzen). Gewicht Rohr ca. 4,9 g statt 1,4 g, liegt auf der
+   Kippachse: **Schwerpunkt und Moment am Kipp-Servo unverändert** (nachgerechnet: x −0,1 / z −0,03 mm, 0,15 mNm, 147 g).
+   Abstand Halter / Kopf zu Arm 2 und Gabel über ±70° unverändert (Nabe ↔ Arm 2 axial 1 mm).
+2. **Eingebaut (Prinzip): Bruchstelle bewusst in der gedruckten Nabe.** Die Nabe gibt bei ca. 3,3 Nm nach; das Rohr hat dann
+   noch Sicherheit 3,4 (Edelstahl) – es verbiegt nicht, nur der Halter muss neu gedruckt werden. Das Lager trägt dabei ca.
+   640 N (knapp über der statischen Tragzahl) – Austauschteil.
+3. **Nicht eingebaut, Optionen:**
+   - **Zweites Lager / längere Lagerbasis:** bringt hier wenig – das Rohr ist schon im Seitendeckel eingespannt; zwei Lager
+     dicht nebeneinander in Arm 2 erhöhen die Lagerkräfte sogar (kurzer Abstand). Nur sinnvoll, wenn der Halter dafür nicht
+     weiter nach aussen muss.
+   - **Stütze / Brücke zur Gabel:** ein zweites Lager aussen am Halter auf einem Bügel vom Gabelboden – der Halter läge dann
+     zwischen zwei Lagern (Rohr fast ohne Biegung). Kostet ca. 10 mm Breite, einen Bügel, der mitschwenkt, und Platz für die
+     Kühlkörper beim Kippen – nur wenn Stürze häufig sind.
+   - **Halter näher an den Arm:** geht nicht mehr – zwischen Nabe und Arm 2 ist nur 1 mm, die Becher liegen schon direkt an der
+     Platte.
+   - **Für den Transport:** die Transportsicherung (Neigen sperren) entlastet Rohr und Lager bei Stössen – wie bei v5.4 eine
+     neue Haube für v6.
+
+### Was in Runde 6 nur grob ist (ehrlich)
+
+- Balkenrechnung mit Punktlast im Schwerpunkt, Einspannung im Seitendeckel als fest angenommen (die Klebung selbst ist nicht
+  gerechnet), keine Kerbwirkung (Klemmschraube, Kanten), keine Dauerfestigkeit.
+- Sturz-Beschleunigung 300 g ist eine Schätzung (hängt stark vom Boden ab); Festigkeit gedruckter Teile stark von Druck und
+  Schichtrichtung abhängig (ANNAHME 35–40 MPa). Lager-Tragzahlen sind Richtwerte (SKF-Katalog, ähnliche Lager).
+- Gewicht des gedruckten Halters aus dem Modell (85 % Füllung), Wind mit Cw 1,2 auf die Fläche von vorne.
+
+### Offene Fragen (Stand Runde 6)
+
+Erledigt: 26 (Kühlkörper), 27 (Überstand 33 mm ok). Neu:
+
+28. Edelstahlrohr 10 × 1 + Lager 61800 – ok? (Rohr ablängen und entgraten, innen glatt für die Kabel.)
+29. Soll für häufige Stürze zusätzlich die Stütze vom Gabelboden kommen (Option 3), oder reicht die Sollbruchstelle in der Nabe?
 
 ## Runde 5 (01.12.2026)
 
@@ -93,7 +164,7 @@ Erledigt: 23 (Länge -> 176,5 mm, Klemme mittig), 24 (Pan-Achse auf der Mittelli
 
 26. ~~Kühlkörper Fischer oder günstiger?~~ → **entschieden (Besitzer, 01.12.2026): Fischer Elektronik ICK LED R 23,5 × 14 G**
     ([RS 722-6785](https://ie.rs-online.com/web/p/heatsinks/7226785)), je einer hinter dem weissen und dem IR-Scheinwerfer.
-27. Halter ragt bei vollem Schwenk vorne 33 mm über den Kasten – ok?
+27. ~~Halter ragt bei vollem Schwenk vorne 33 mm über den Kasten – ok?~~ → **ok (Besitzer, Runde 6)**
 
 ## Runde 4 (01.12.2026)
 

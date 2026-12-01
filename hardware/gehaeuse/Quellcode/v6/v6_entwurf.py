@@ -699,7 +699,7 @@ def part_lamp_holder():
     plate = T([(xr + xf) / 2, LH_PL_Y1 - LH_PL_T / 2, (zb + zt) / 2],          # Platte in der x-z-Ebene, R 4
               R([90, 0, 0], T([0, 0, -LH_PL_T / 2], RBox(xf - xr, zt - zb, LH_PL_T, 4.0))))
     hub = cyl_y(0, 0, LH_PL_Y1 - 0.1, LH_Y0, LH_HUB_D)
-    collar = cyl_y(0, 0, LH_Y0, LH_Y0 + 0.6, 11.0)                        # liegt am Innenring des Lagers an
+    collar = cyl_y(0, 0, LH_Y0, LH_Y0 + 0.6, BRG_ID + 3.0)                 # liegt am Innenring des Lagers an
     spine = box(xr, LH_XR + 0.5, LH_Y - 7.0, LH_PL_Y1 - 0.1, zb + 4.0, zt - 1.0)   # Kabelkanal hinter den Bechern
     sock = U(box(LH_XC - 9.0, LH_XC + 6.0, LH_Y - 8.0, LH_PL_Y1 - 0.1, LH_ZW, zt),
              cyl_z(LH_XC - 1.5, LH_Y, LH_ZW, zt, 17.0))                   # LED-Sockel auf dem weissen Becher
@@ -745,8 +745,8 @@ def part_sidecover_r2():
     """Seitendeckel v5 mit Rohr-Aufnahme statt M3-Lagerloch: Dom Ø14 innen, Rohr 8 × 1 eingeklebt, Bund Ø11 aussen
     (liegt am Innenring des Lagers an). Kabel aus dem Halter kommen durch das Rohr in den Kopf."""
     sc = pt.part_sidecover()
-    dome = cyl_y(0, 0, pt.OPEN_Y - 0.1, pt.OPEN_Y + 6.0, 14.0)
-    collar = cyl_y(0, 0, -pt.A1 + 0.4, -pt.HW / 2 + 0.1, 11.0)
+    dome = cyl_y(0, 0, pt.OPEN_Y - 0.1, pt.OPEN_Y + 6.0, TUBE_OD + 6.0)
+    collar = cyl_y(0, 0, -pt.A1 + 0.4, -pt.HW / 2 + 0.1, BRG_ID + 3.0)
     return D(U(sc, dome, collar), cyl_y(0, 0, -pt.HW / 2 - 3, pt.OPEN_Y + 7, TUBE_OD + 0.1))
 
 
@@ -766,6 +766,8 @@ def part_arm2_r2():
     foot = box(-pt.ARM_W / 2, pt.ARM_W / 2, y0 - ARM2_FOOT_D2, y0, pt.BASE_T, pt.BASE_T + 5)
     ribs = [rib_yz(x0, 3.0, y0, -1, pt.BASE_T + 5, ARM2_RIB_D, 8.0) for x0 in (pt.ARM_W / 2 - 3, -pt.ARM_W / 2)]
     body = U(plate, foot, *ribs, v5.cable_clip())
+    if globals().get("V6_RUNDE", 0) >= 6:                     # Lagerauge Ø28 für das Lager 61800 (Wand 4,5 statt 2,5)
+        body = U(body, cyl_y(0, pt.AXZ, y0, y1, ARM2_BOSS_D))
     cut = [cyl_y(0, pt.AXZ, y0 - 1, y1 + 1, BRG_OD)]
     for x, y in ARM2_SCREWS_R2:
         cut.append(cyl_z(x, y, pt.BASE_T - 1, pt.BASE_T + 6, 3.4))
@@ -1052,7 +1054,7 @@ R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 # Bereich der bewegten Teile: huelle_r4() (Pan ±90°, Neigung ±70°, bis 55 mm über dem Deckel). Der Lampenhalter reicht bei
 # Pan ±90° nach hinten (r 76 mm um die Pan-Achse); die Klemme liegt darum ≥ 86 mm hinter der Achse.
 # Runde 3 bleibt erzeugbar mit V6_RUNDE=3.
-V6_RUNDE = int(os.environ.get("V6_RUNDE", "5"))
+V6_RUNDE = int(os.environ.get("V6_RUNDE", "6"))
 HOEHE_RESERVE = 8.0                      # Reserve über der ANGENOMMENEN Höhe X1206 + Akkus (28 mm): Pi sitzt 8 mm höher
 PAN_LIMIT_R4 = 90.0                      # Standard pan_limit (MoveEye) – die Klemme passt auch bei ±135° (geprüft)
 R4_LOOP_HOOK = (157.5, 44.0)             # Kabelhaken an einem kurzen Arm am Drehteller (r 34 -> 44): Winkel (Pan-Koord.), Radius
@@ -1098,6 +1100,63 @@ if V6_RUNDE >= 5:
     LH_ZW, LH_ZI = LH_DZ + LH_PITCH / 2, LH_DZ - LH_PITCH / 2
     LH_TOP = LH_ZW + CUP_OD / 2 + 3.0
     LH_XR = LH_XC - CUP_LEN / 2
+
+
+# ======================= RUNDE 6: ACHSE DES LAMPENHALTERS STABILER ==============
+# Besitzer 01.12.2026: Sorge, dass das Rohr 8 × 1 (Alu) im Lager 688 bricht. Rechnung: festigkeit_r6(). Eingebaut:
+# Edelstahlrohr 10 × 1 (1.4301, Kabel-Durchlass Ø 8 statt 6) in Kugellager 61800 / 6800-2RS (10 × 19 × 5), Arm 2 mit
+# Lagerauge Ø 28; die gedruckte Nabe des Halters ist bewusst das schwächste Glied (gibt vor dem Rohr nach).
+if V6_RUNDE >= 6:
+    TUBE_OD, TUBE_ID = 10.0, 8.0         # Edelstahl 1.4301, 10 × 1 (Runde 2–5: Alu 8 × 1)
+    BRG_ID, BRG_OD, BRG_W = 10.0, 19.0, 5.0   # 61800-2RS / 6800-2RS (Runde 2–5: 688-2RS 8 × 16 × 5)
+    G_TUBE = 4.9                         # g, Edelstahl 10 × 1 × ca. 22 mm (liegt auf der Kippachse, ändert den Schwerpunkt nicht)
+ARM2_BOSS_D = 28.0                       # Lagerauge in Arm 2 (Runde 6), Arm sonst 24 breit
+
+# Werkstoffe: Streckgrenze Rp0,2 in MPa (Richtwerte; gedruckt: Lochleibung / Druck in der Nabe, ANNAHME)
+WERKSTOFFE = {"Alu 6060-T6": 150.0, "Alu 6063-T6": 170.0, "Stahl E235": 235.0, "Edelstahl 1.4301": 190.0,
+              "PETG gedruckt": 40.0, "ASA gedruckt": 35.0}
+LAGER_C0 = {"688-2RS (8×16×5)": 570.0, "61800-2RS (10×19×5)": 585.0}   # N, statische Tragzahl (SKF-Richtwerte)
+
+
+def festigkeit_r6():
+    """Grobe Rechnung Rohr / Nabe / Lager unter Eigengewicht, 5 g, Wind und Sturz. Rückgabe: Liste von Zeilen."""
+    it = mass_items_r3()
+    hg = [(n, g, c) for n, g, c, r in it if n.startswith(("Lampe", "Kühl", "Status", "Lampenhalter"))]
+    m = sum(g for n, g, c in hg) / 1000.0                                       # kg
+    cy = sum(g * c[1] for n, g, c in hg) / (m * 1000.0)
+    yb = -(pt.A1 + pt.ARM_T / 2)                                               # Mitte Lager
+    a = abs(cy - yb)                                                           # Hebel Lager -> Schwerpunkt Halter (mm)
+    yd = (pt.OPEN_Y - (pt.A1 - 0.4)) / 2 + 3.0                                 # Mitte Einspannung im Seitendeckel (ca.)
+    span = abs(yb - yd)
+    L_hub = abs(LH_PL_Y1 - LH_PL_T - LH_Y0)                                     # Klemmlänge der Nabe auf dem Rohr
+    h_hold = (LH_TOP - (LH_ZI - CUP_OD / 2))
+    A_front = CUP_OD * h_hold                                                  # Windfläche (Becher + Platte, von vorne)
+    g = 9.81
+    faelle = [("Eigengewicht (1 g)", m * g), ("Stoss 5 g (Transport, Anstossen)", 5 * m * g),
+              ("Windböe 30 m/s (108 km/h) quer", 0.5 * 1.2 * 30 ** 2 * 1.2 * A_front * 1e-6),
+              ("Sturz Tischhöhe, ~300 g (ANNAHME)", 300 * m * g)]
+    rohre = [("Alu 8 × 1 (Runde 5)", 8.0, 6.0, ("Alu 6060-T6", "Alu 6063-T6")),
+             ("Stahl 8 × 1,5", 8.0, 5.0, ("Stahl E235", "Edelstahl 1.4301")),
+             ("Edelstahl 10 × 1 (Runde 6)", 10.0, 8.0, ("Edelstahl 1.4301", "Stahl E235"))]
+    rows = []
+    for fn, F in faelle:
+        M = F * a                                                               # Nmm am Lager
+        for rn, D, d, mats in rohre:
+            W = math.pi * (D ** 4 - d ** 4) / (32 * D)
+            sig = M / W
+            p_hub = 6 * M / (D * L_hub ** 2)                                     # Lochleibung Nabe (lineare Verteilung)
+            R = F + 1.5 * M / span                                               # Lagerkraft (Rohr im Seitendeckel eingespannt)
+            rows.append(dict(fall=fn, F=F, M=M, rohr=rn, sig=sig, sf={k: WERKSTOFFE[k] / sig for k in mats},
+                             p_hub=p_hub, sf_hub={k: WERKSTOFFE[k] / p_hub for k in ("PETG gedruckt", "ASA gedruckt")}, R=R))
+    # Nabe als Sollbruchstelle: Moment, bei dem die Nabe (PETG) nachgibt, und Spannung im Rohr dabei
+    soll = []
+    for rn, D, d, mats in rohre:
+        M_hub = WERKSTOFFE["PETG gedruckt"] * D * L_hub ** 2 / 6
+        W = math.pi * (D ** 4 - d ** 4) / (32 * D)
+        soll.append(dict(rohr=rn, M_hub=M_hub, sig=M_hub / W, sf={k: WERKSTOFFE[k] / (M_hub / W) for k in mats},
+                         R=1.5 * M_hub / span))
+    return dict(m=m, a=a, span=span, L_hub=L_hub, A_front=A_front, rows=rows, soll=soll)
+
 
 
 def lampen_temperatur(t_umg=35.0):
@@ -2226,6 +2285,108 @@ def bilder_r4(sel=()):
         fig.savefig(f"{out}/r{rn}_4_Lampenhalter_Kuehlkoerper.png"); plt.close(fig); print("4", flush=True)
 
 
+def bilder_r6(sel=()):
+    """Bilder der Runde 6: Achse des Lampenhalters (Ziel: V6_OUT, Standard out_v6_r6)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import concept_render as cr
+    out = os.environ.get("V6_OUT", "out_v6_r6")
+    os.makedirs(out, exist_ok=True)
+    cr.COL.update({"holder": (0.95, 0.55, 0.15), "servo2": (0.15, 0.25, 0.6), "diff": (0.97, 0.97, 0.92), "tube": (0.7, 0.72, 0.78),
+                   "bearing": (0.35, 0.35, 0.4), "hs_w": (0.12, 0.12, 0.14), "hs_ir": (0.12, 0.12, 0.14), "arm2": (0.85, 0.45, 0.1)})
+    MW = "ENTWURF v6 Runde 6 – grob, Lasten und Werte geschätzt"
+    r = festigkeit_r6()
+
+    def head_txt(fig, title):
+        fig.text(0.01, 0.985, title, fontsize=11, weight="bold", va="top")
+        fig.text(0.99, 0.985, MW, fontsize=8, color="#b00", ha="right", va="top")
+
+    def lab(ax, proj, labels, fs=8.5):
+        for txt, p, dx, dy in labels:
+            u, v = proj(p)
+            ax.annotate(txt, (u, v), (u + dx, v + dy), fontsize=fs, color="k", arrowprops=dict(arrowstyle="-", color="0.3", lw=0.7),
+                        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="0.6", lw=0.5))
+    wt = lambda p: world_tilt_r3(p, 0.0, 180.0)   # noqa: E731
+    keys = ("turntable", "yoke", "arm2", "head", "side", "holder", "diff", "lens_w", "lens_ir", "tube", "bearing", "hs_w", "hs_ir", "servo2", "cam3", "therm")
+    if not sel or "1" in sel:
+        P = placed_r3(0.0, 180.0, intern=False)
+        clip = box(R3_AX, 400, -200, 400, -100, 400)              # Schnitt durch die Kippachse (Blick von vorne)
+        fig = plt.figure(figsize=(14, 8.2), dpi=100)
+        img, proj = cr.render({k: I(P[k], clip) for k in keys if k in P}, [-1.0, 0.0, 0.0], W=900, H=640, zoom=1.0)
+        ax = fig.add_axes([0.0, 0.2, 0.64, 0.74]); ax.imshow(img); ax.set_axis_off(); ax.set_xlim(0, img.shape[1]); ax.set_ylim(img.shape[0], 0)
+        yb = -(pt.A1 + pt.ARM_T / 2)
+        cy = yb - r["a"]
+        (u0, v0), (u1, v1) = proj(wt((0, yb, -36))), proj(wt((0, cy, -36)))
+        ax.annotate("", (u0, v0), (u1, v1), arrowprops=dict(arrowstyle="<->", color="#c00000", lw=1.5))
+        ax.text((u0 + u1) / 2, v0 + 16, "Hebel a = %.1f mm" % r["a"], color="#c00000", ha="center", fontsize=9)
+        (u, v) = proj(wt((0, cy, 0)))
+        ax.annotate("", (u, v + 70), (u, v), arrowprops=dict(arrowstyle="->", color="#c00000", lw=2))
+        ax.text(u + 6, v + 60, "F = m·g·n\n(m %.0f g)" % (r["m"] * 1000), color="#c00000", fontsize=9)
+        lab(ax, proj, [("Rohr Edelstahl 10 × 1 (Kabel Ø 8)", wt((0, -42.0, 5.0)), 60, -140),
+                       ("Kugellager 61800-2RS (10 × 19 × 5)", wt((0, yb, 9.0)), -40, -190),
+                       ("Lagerauge Ø 28 in Arm 2", wt((0, yb, -13.0)), -240, 60),
+                       ("Nabe des Halters = Sollbruchstelle\n(gibt vor dem Rohr nach)", wt((0, LH_Y0 - 3.0, -12.0)), 40, 120),
+                       ("Rohr im Seitendeckel eingeklebt", wt((0, -30.0, -6.0)), -260, -40)])
+        head_txt(fig, "1 · Runde 6: Schnitt durch die Kippachse (Blick von vorne): Rohr, Lager, Nabe")
+        ax2 = fig.add_axes([0.66, 0.25, 0.33, 0.65]); ax2.set_axis_off()
+        rows = [["", "Runde 5", "Runde 6"], ["Rohr", "Alu 8 × 1", "Edelstahl 10 × 1"], ["Lager", "688 (8×16×5)", "61800 (10×19×5)"],
+                ["Kabel-Durchlass", "Ø 6", "Ø 8"], ["Arm 2 um das Lager", "Wand 4", "Auge Ø 28, Wand 4,5"],
+                ["Rohr: Sicherheit bei Sturz", "1,4–1,6", "3,1–3,8"], ["Gewicht Rohr", "ca. 1,4 g", "ca. 4,9 g (auf der Achse)"]]
+        tb = ax2.table(cellText=rows, loc="upper center", cellLoc="center", colWidths=[0.42, 0.29, 0.29]); tb.auto_set_font_size(False)
+        tb.set_fontsize(8.5); tb.scale(1, 1.7)
+        notes = ["Last: Halter + 2 Lampen + 2 Kühlkörper + LED = %.0f g, Schwerpunkt %.1f mm neben der Lagermitte; Rohr im Seitendeckel eingespannt (%.1f mm neben dem Lager)." % (r["m"] * 1000, r["a"], r["span"]),
+                 "Biegemoment am Lager M = F · a, Spannung σ = M / W (Rohr), Nabe: Lochleibung p = 6 M / (d L²), Klemmlänge L = %.0f mm. Schwerpunkt und Moment am Kipp-Servo unverändert (Rohr liegt auf der Achse)." % r["L_hub"]]
+        for i, t in enumerate(notes):
+            fig.text(0.01, 0.16 - i * 0.035, t, fontsize=9, va="top")
+        fig.savefig(f"{out}/r6_1_Schnitt_Kippachse.png"); plt.close(fig); print("1", flush=True)
+    if not sel or "2" in sel:
+        fig = plt.figure(figsize=(15, 8.6), dpi=100)
+        ax = fig.add_axes([0.01, 0.06, 0.98, 0.86]); ax.set_axis_off()
+        hdr = ["Lastfall", "Kraft F", "Moment M", "Rohr", "σ Rohr", "Sicherheit Rohr", "p Nabe", "Sicherheit Nabe PETG / ASA", "Lagerkraft"]
+        rows = []
+        for x in r["rows"]:
+            rows.append([x["fall"], "%.2f N" % x["F"], "%.0f Nmm" % x["M"], x["rohr"], "%.1f MPa" % x["sig"],
+                         " / ".join("%s %.1f" % (k.replace("Edelstahl ", "").replace("Stahl ", "").replace("Alu ", ""), v) for k, v in x["sf"].items()),
+                         "%.1f MPa" % x["p_hub"], "%.1f / %.1f" % tuple(x["sf_hub"].values()), "%.0f N" % x["R"]])
+        tb = ax.table(cellText=rows, colLabels=hdr, loc="upper center", cellLoc="center",
+                      colWidths=[0.17, 0.06, 0.07, 0.14, 0.06, 0.19, 0.06, 0.13, 0.07])
+        tb.auto_set_font_size(False); tb.set_fontsize(8); tb.scale(1, 1.55)
+        for i, x in enumerate(r["rows"]):
+            mn = min(x["sf"].values())
+            tb[(i + 1, 5)].set_facecolor("#c8f0c8" if mn >= 3 else "#fff2a8" if mn >= 1.5 else "#f6b8b8")
+            mh = min(x["sf_hub"].values())
+            tb[(i + 1, 7)].set_facecolor("#c8f0c8" if mh >= 3 else "#fff2a8" if mh >= 1.5 else "#f6b8b8")
+        so = "   ".join("%s: Nabe gibt bei M ≈ %.0f Nmm nach, Rohr dann σ %.0f MPa (Sicherheit %.1f), Lager %.0f N" % (
+            x["rohr"], x["M_hub"], x["sig"], min(x["sf"].values()), x["R"]) for x in r["soll"][::2])
+        head_txt(fig, "2 · Runde 6: Festigkeit Rohr / Nabe / Lager – Lastfälle und Sicherheiten (grob)")
+        lines = ["Grün ≥ 3, gelb 1,5–3, rot < 1,5. Rp0,2: Alu 6060-T6 150, 6063-T6 170, Stahl E235 235, Edelstahl 1.4301 190 MPa; gedruckt (Lochleibung, ANNAHME) PETG 40, ASA 35 MPa.",
+                 "Sturz: 300 g ist eine Schätzung (Tischhöhe 0,75 m auf harten Boden, ca. 2,5 mm Bremsweg); je nach Boden 150–500 g.",
+                 "Sollbruch: " + so,
+                 "Lager: statische Tragzahl ca. 570–590 N (688 / 61800). Beim harten Sturz (880 N) kann das Lager Dellen bekommen – auch mit dem Edelstahlrohr. Austauschteil, billig.",
+                 "Wind: Fläche des Halters von vorne %.0f mm², Cw 1,2. Eigengewicht, 5 g und Wind sind für alle Rohre unkritisch (Sicherheit > 40)." % r["A_front"]]
+        for i, t in enumerate(lines):
+            fig.text(0.01, 0.30 - i * 0.04, t, fontsize=9, va="top")
+        fig.savefig(f"{out}/r6_2_Festigkeit_Tabelle.png"); plt.close(fig); print("2", flush=True)
+    if not sel or "3" in sel:
+        P = placed_r3(-15.0, 200.0, intern=False)
+        keys3 = ("turntable", "yoke", "arm2", "head", "side", "holder", "diff", "lens_w", "lens_ir", "tube", "bearing", "hs_w", "hs_ir")
+        fig = plt.figure(figsize=(11, 8.0), dpi=100)
+        img, proj = cr.render({k: P[k] for k in keys3}, [0.4, 1.2, 0.5], W=900, H=640, zoom=1.0)
+        ax = fig.add_axes([0.0, 0.12, 1.0, 0.82]); ax.imshow(img); ax.set_axis_off(); ax.set_xlim(0, img.shape[1]); ax.set_ylim(img.shape[0], 0)
+        wt2 = lambda p: world_tilt_r3(p, -15.0, 200.0)   # noqa: E731
+        lab(ax, proj, [("Lagerauge Ø 28 (Arm 2)", wt2((0, -(pt.A1 + pt.ARM_T / 2), -14.0)), -220, 60),
+                       ("Kühlkörper", wt2((LH_XR - HS_L / 2, LH_Y - 12.0, LH_ZW)), 60, -80),
+                       ("Nabe Ø 30 auf dem Rohr", wt2((0, LH_Y0 - 3.0, 15.0)), 40, -120)])
+        head_txt(fig, "3 · Runde 6: Halter an Arm 2 (schräg, Kopf leicht geschwenkt)")
+        fig.text(0.01, 0.08, "Halter, Kopf und Lampen wie Runde 5; nur Rohr, Lager, Lagerauge, Seitendeckel-Dom (Ø 16) und Bund (Ø 13) sind grösser.", fontsize=9)
+        fig.savefig(f"{out}/r6_3_Halter_Arm2.png"); plt.close(fig); print("3", flush=True)
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "festigkeit":
+    import pprint
+    pprint.pprint(festigkeit_r6())
+    sys.exit(0)
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "kabel":
     print(kabel_pruefung_r4())
     sys.exit(0)
@@ -2255,7 +2416,7 @@ if __name__ == "__main__":
         c, d, p, y = lamp_dir_r2(s)
         print("Runde 2 Lampe", "weiss" if s > 0 else "IR", "nach unten %.2f°, seitlich %.2f°" % (p, y))
     if len(sys.argv) > 1 and sys.argv[1] == "bilder":
-        bilder_r4(sys.argv[2:]) if V6_RUNDE >= 4 else bilder_r3(sys.argv[2:])
+        bilder_r6(sys.argv[2:]) if V6_RUNDE >= 6 else bilder_r4(sys.argv[2:]) if V6_RUNDE >= 4 else bilder_r3(sys.argv[2:])
     elif len(sys.argv) > 1 and sys.argv[1] == "bilder_r3":
         bilder_r3(sys.argv[2:])
     elif len(sys.argv) > 1 and sys.argv[1] == "bilder_r2":
