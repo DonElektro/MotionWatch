@@ -3,6 +3,8 @@
 # 2.98.13: a small script at the end of the main page (530 stays as it is): the card «Gehtest» under the live picture,
 # the button «Gehtest» on the Schutz page and the line of the battery saver beside «Power saving». Asks /api/walktest
 # (every 5 s, every second while the walk test runs) and beeps on this phone / PC at every detection.
+# 30.11.2026 (owner): the card stays in the page, but no longer shows on Live - its row is under Einstellungen › Erkennung
+# (639zzzg opens it there as a subpage) and under Mehr; the beeps work on every tab as before.
 # ----------------------------------------------------------------------------
 WALKTEST_DE = {
     "🚶 Walk test": "🚶 Gehtest", "▶ Start walk test": "▶ Gehtest starten", "■ Stop": "■ Beenden",
@@ -20,6 +22,7 @@ WALKTEST_JS = r"""
 (function () {
   try { const D = /*WTDE*/{}; for (const k in D) if (!(k in I18N.de)) I18N.de[k] = D[k]; } catch (e) {}
   const W = {s: null, ctx: null, beeps: -1, timer: 0, key: ""};
+  try { const cs = document.createElement("style"); cs.id = "wt-css"; cs.textContent = 'body[data-tab="live"] #wt-card{display:none!important}'; document.head.appendChild(cs); } catch (e) {}
   const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
   const T = x => (typeof t === "function" ? t(x) : x);
   const L = () => (typeof LANG !== "undefined" ? LANG : "en");

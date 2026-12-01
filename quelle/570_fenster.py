@@ -2224,6 +2224,8 @@ class App:
             ttk.Button(sbody, text="☾ " + tr("Guard tonight"), command=self._night).pack(fill="x", pady=(8, 0))
             ttk.Button(sbody, text="📍 " + tr("Set up the place"), command=self._place).pack(fill="x", pady=(6, 0))     # 2.98.30 (317, 582)
             ttk.Button(sbody, text="🚶 " + tr("Walk test"), command=self._walktest).pack(fill="x", pady=(6, 0))     # 2.98.13 (415, 575)
+        if sec == "Detection":                                                      # 30.11.2026: the walk test also here (web: Einstellungen › Erkennung)
+            ttk.Button(sbody, text="🚶 " + tr("Walk test") + " – " + tr("How far does MoveEye see you?"), command=self._walktest).pack(fill="x", pady=(6, 0))
         if sec == "Camera / Servos":
             self._fov_box(sbody)                                                    # 2.98.30: field of view per camera (318, 582)
             self.status_labels["Battery saver"] = ttk.Label(sbody, text=batt_save_text(), style="Mut.TLabel", wraplength=380, justify="left")

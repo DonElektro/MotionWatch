@@ -74,6 +74,7 @@ G2_TT = {
 }
 G2_MODE_PAGES = ("history", "zones", "cams", "place", "tools")      # a small Simple / Expert switch on top (settings / protect have theirs)
 G2_UI = [
+    "Help for this page", "Tips for this page", "Manual",
     "Tour of this page", "Next", "Skip", "Done", "Back", "Later", "Continue later", "Tips & tricks", "Simple", "Expert", "View of this page:",
     "Recommended", "Close", "Tip of the day", "Show me", "Not now", "Tip of the day off", "Step", "of",
     "Quick (about 5 min.) or thorough?", "Quick", "about 5 minutes", "In depth", "about 20 to 30 minutes",
@@ -164,6 +165,12 @@ G2_JS = r"""
 #g2-bub .gb{display:flex;gap:8px;align-items:center}#g2-bub .n{margin-right:auto;font-size:12px;color:var(--mut,#9fb0c3)}
 #g2-bub .dots{display:flex;gap:4px;margin-right:auto}#g2-bub .dots i{width:7px;height:7px;border-radius:50%;background:var(--line,#2a3646)}#g2-bub .dots i.on{background:var(--acc,#3d8bff)}
 #g2-help{font-weight:800}
+#g2-hs{position:fixed;inset:0;z-index:268;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#g2-hs .hw{background:var(--panel,#111822);color:var(--txt,#e8eef5);border:1px solid var(--line,#1f2b3a);border-radius:16px 16px 0 0;width:min(560px,100%);max-height:86vh;max-height:86dvh;overflow:auto;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;box-shadow:0 -10px 40px rgba(0,0,0,.45)}
+@media(min-width:700px){#g2-hs{align-items:center}#g2-hs .hw{border-radius:16px}}
+#g2-hs .hh{display:flex;align-items:center;gap:10px;margin:0 0 4px}#g2-hs .hh b{flex:1;font-size:17px}#g2-hs .hh button{min-width:44px;min-height:44px}
+#g2-hs h3{font-size:15px;margin:10px 0 4px}#g2-hs ul{margin:0 0 14px;padding-left:20px}#g2-hs li{margin:5px 0;line-height:1.4;font-size:14px}#g2-hs li.e::marker{content:"◆ ";color:var(--acc,#3d8bff)}
+#g2-hs .btns{display:flex;gap:8px;flex-wrap:wrap}#g2-hs .btns>*{min-height:44px}
 details.g2-tt{margin:0 0 12px;border:1px solid var(--line,#1f2b3a);border-radius:14px;background:var(--panel,#111822);padding:0 14px}
 details.g2-tt>summary{cursor:pointer;padding:11px 0;font-weight:700;list-style:none}details.g2-tt>summary::-webkit-details-marker{display:none}
 details.g2-tt>summary::after{content:"▸";float:right;color:var(--mut,#9fb0c3)}details.g2-tt[open]>summary::after{content:"▾"}
@@ -219,6 +226,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
 
   // ---------------------------------------------------------------- Tipps & Tricks
   function paintTT() {
+    if (PG === "live") return;                        // 30.11.2026 (owner): no card on Live - its tips are under the «?» on top (helpSheet)
     const list = D.tt[PG]; if (!list || !list.length) return;
     let d = document.getElementById("g2-tt");
     const simple = PG === "live" ? !!B.simple : simpleHere();
@@ -332,13 +340,35 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     paint(); return true;
   }
   window.g2Tour = (p, f) => tour(p || PG, f !== false);
+  // 30.11.2026 (owner): the «?» on Live = «Hilfe zu dieser Seite»: first the tips of Live (before: the card «Tipps & Tricks» at the
+  // bottom of Live), below the tour of the page and the manual. Also from Mehr › Hilfe (/?tips=1).
+  let hs = null;
+  function closeHelp() { if (hs) { hs.remove(); hs = null; } }
+  function helpSheet() {
+    closeHelp(); if (TOUR) return false;
+    const items = (D.tt.live || []).filter(x => x.l === "s" || !B.simple);
+    hs = E("div"); hs.id = "g2-hs"; hs.setAttribute("role", "dialog"); hs.setAttribute("aria-modal", "true");
+    const w = E("div", "hw"), hh = E("div", "hh"), x = BT("✕", "sec", closeHelp); x.setAttribute("aria-label", T("Close"));
+    hh.append(E("b", "", "❓ " + T("Help for this page")), x); w.appendChild(hh);
+    w.appendChild(E("h3", "", "💡 " + T("Tips for this page")));
+    const ul = E("ul"); ul.id = "g2-hs-tips"; items.forEach(t_ => ul.appendChild(E("li", t_.l === "e" ? "e" : "", t_.x))); w.appendChild(ul);
+    const bb = E("div", "btns"), a = E("a", "btn sec", "📖 " + T("Manual")); a.href = "/help";
+    const tb = BT("🧭 " + T("Tour of this page"), "", () => { closeHelp(); tour(PG, true); }); tb.id = "g2-hs-tour";
+    if (D.tours[PG]) bb.appendChild(tb); bb.appendChild(a); w.appendChild(bb);
+    hs.appendChild(w); hs.onclick = ev => { if (ev.target === hs) closeHelp(); };
+    document.body.appendChild(hs); setTimeout(() => x.focus(), 30); return true;
+  }
+  document.addEventListener("keydown", ev => { if (hs && ev.key === "Escape") closeHelp(); });
+  window.g2Help = () => PG === "live" && helpSheet();
   function helpButton() {
     if (!D.tours[PG] || document.getElementById("g2-help")) return;
     const hc = document.querySelector("header .hdr-ctl") || document.querySelector("header"); if (!hc) return;
     // 4.x (tote Links): on a page without any of the tour's parts (Bauen, Rucksack … share the tour of «Mehr») the «?» opened
     // nothing - then the manual, like the «?» of the head (639t)
-    const b = BT("?", "sec ic", () => { if (TOUR) return; if (!tour(PG, true)) location.href = "/help"; }); b.id = "g2-help";
+    const b = BT("?", "sec ic", () => { if (TOUR) return; if (PG === "live" && (D.tt.live || []).length) { helpSheet(); return; }
+      if (!tour(PG, true)) location.href = "/help"; }); b.id = "g2-help";
     if (document.getElementById("mwi-help")) b.innerHTML = '<svg class="mwi" viewBox="0 0 24 24" aria-hidden="true"><use href="#mwi-help"/></svg>';   // 639zzzc: line symbol b.title = T("Tour of this page"); b.setAttribute("aria-label", T("Tour of this page"));
+    if (PG === "live") { b.title = T("Help for this page"); b.setAttribute("aria-label", b.title); }
     hc.insertBefore(b, hc.firstChild);
   }
 
@@ -754,9 +784,12 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     if (st) new MutationObserver(() => { clearTimeout(startAll._d); startAll._d = setTimeout(() => { decorate(); if (!document.getElementById("g2-tt")) paintTT(); }, 150); }).observe(st, {childList: true, subtree: true});
     moreCards(); pill();
     const wantGuide = /[?&]guide=1/.test(location.search) || (!B.setupDone && !B.lock);
+    const wantTips = PG === "live" && /[?&]tips=1/.test(location.search) && !wantGuide;   // Mehr › Hilfe › Tipps & Tricks
+    if (wantTips) { setTimeout(helpSheet, 400);
+      try { const u = new URL(location.href); u.searchParams.delete("tips"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {} }
     const Q = window.MWQ;                              // 639zzs: one thing at a time (setup, news, tour, banner, …)
     if (PG === "live" && wantGuide) { if (Q) { Q.skip("tour"); setTimeout(() => Q.add("guide", "#g2w", () => mwGuide(false)), 300); } else setTimeout(() => mwGuide(false), 300); }
-    else if (B.setupDone && B.tourAuto && D.tours[PG] && !toursSeen().includes(PG)) {
+    else if (!wantTips && B.setupDone && B.tourAuto && D.tours[PG] && !toursSeen().includes(PG)) {
       if (Q) { Q.skip("guide"); tourAsk(); }
       else { let tries = 0;                            // after other windows (news of the version, protection assistant, guide)
         const go = () => { if (busy() && tries++ < 20) { setTimeout(go, 2000); return; } if (!busy()) tour(PG, false); };

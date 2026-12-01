@@ -28,6 +28,9 @@ main{padding:16px;max-width:720px;margin:0 auto}
 <main>
   <div id="games"><div class="gt"><b>🎮 <span data-i18n="Games">Games</span></b><div class="mut" id="g-txt"></div><div id="g-btn"></div></div></div>
   <a class="mi" href="/help"><i>📖</i><span><b data-i18n="Manual">Manual</b><small data-i18n="Everything explained, with search">Everything explained, with search</small></span><span class="ar">›</span></a>
+  <!-- 30.11.2026 (owner): «Tipps & Tricks» and «Gehtest» moved from the bottom of Live: the tips under the «?» of Live, the walk test under Einstellungen › Erkennung -->
+  <a class="mi" href="/?tips=1" id="m-tips"><i>💡</i><span><b data-i18n="Tips & tricks">Tips & tricks</b><small data-i18n="Short help for the live page">Short help for the live page</small></span><span class="ar">›</span></a>
+  <a class="mi" href="/settings#s=%23wt-card" id="m-walk"><i>🚶</i><span><b data-i18n="Walk test">Walk test</b><small data-i18n="How far does MoveEye see you?">How far does MoveEye see you?</small></span><span class="ar">›</span></a>
   <a class="mi" href="/quick"><i>📄</i><span><b data-i18n="Quick guide (1 page)">Quick guide (1 page)</b><small data-i18n="to print, with the QR codes">to print, with the QR codes</small></span><span class="ar">›</span></a>
   <a class="mi" href="/party"><i>🎲</i><span><b data-i18n="Game corner">Game corner</b><small data-i18n="Quiz, werewolf, connect four … for the campfire">Quiz, werewolf, connect four … for the campfire</small></span><span class="ar">›</span></a>
   <a class="mi" href="/tools"><i>🧰</i><span><b data-i18n="Tools">Tools</b><small data-i18n="Network test, diagnosis and more">Network test, diagnosis and more</small></span><span class="ar">›</span></a>
@@ -82,6 +85,8 @@ MORE_DE = {"Everything explained, with search": "Alles erklärt, mit Suche", "Qu
            "Errors, wishes, praise, questions - anonymous": "Fehler, Wünsche, Lob, Fragen – anonym",
            "About MoveEye": "Über MoveEye", "Send a test feedback": "Test-Feedback senden",
            "for the developer: does a message reach the servers?": "für den Entwickler: kommt eine Nachricht bei den Servern an?", "history, developer, numbers": "Geschichte, Entwickler, Zahlen",
+           "Tips & tricks": "Tipps & Tricks", "Short help for the live page": "Kurze Hilfen zur Live-Seite", "Walk test": "Gehtest",
+           "How far does MoveEye see you?": "Wie weit sieht MoveEye dich?",
            "Games": "Spiele", "Open all games": "Spiele freigeben", "Open until": "Offen bis", "players": "Spieler", "Game corner": "Spielecke",
            "Game collection": "Spielesammlung", "Simulator game": "Simulator-Spiel", "Scan the QR code with the phone (same Wi-Fi).": "QR-Code mit dem Handy scannen (gleiches WLAN).",
            "Players and QR code": "Spieler und QR-Code", "Close": "Schliessen", "Close all games? The players are logged out.": "Alle Spiele schliessen? Die Spieler werden abgemeldet.",

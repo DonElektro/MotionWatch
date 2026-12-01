@@ -9,7 +9,7 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13, 
   4. tabOpen bei offenem Fenster: der Inhalt wechselt, kein zweites Fenster (kein neuer Eintrag im Verlauf, Zurück = zu)
   5. die Wahl: Einstellungen → Darstellung & Sprache → «Unterseiten» (Zustand, vier Knöpfe, gemerkt pro Gerät, das offene Fenster
      wechselt sofort); «Ganze Seite» = wie bisher
-  6. Schutz und Verlauf: Fenster; Live: unverändert (ganze Seite)
+  6. Schutz und Verlauf: Fenster; Live: keine Zeilen (Gehtest unter Einstellungen → Erkennung: Fenster)
   7. Mehr → Radio: Rahmen mit ?fenster=1, ohne Kopf / «‹ Mehr» / doppelten Titel, #f=…; ✕, Zurück; ein Link, der die Seite verlässt,
      öffnet in der Hauptseite; /radio direkt = ganze Seite; /more#f=/radio öffnet das Fenster; spielt Ton, bleibt der Rahmen beim
      Schliessen stehen und kommt unverändert zurück; window.mwAudio der Hauptseite
@@ -235,9 +235,13 @@ def main():
                 pruef(w["win"] and w["cls"] == "fx-mid" and w["list"], "%s: Unterseite als Fenster (%s)" % (name, w["title"]))
                 bild(pg, "%s_mitte" % name.lower())
                 pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
-            laden("/")
-            pg.locator('#ms-list .mi[data-ms="#wt-card"]').click(); pg.wait_for_timeout(700); w = W()
-            pruef(not w["win"] and w["pg"] and not w["dim"], "Live: unverändert, ganze Seite (%s)" % w)
+            # Live (30.11.2026): no rows any more - the walk test is a row of Einstellungen › Erkennung (a window like the others)
+            pg.goto(base + "/", wait_until="domcontentloaded"); pg.wait_for_selector("#video", timeout=20000); pg.wait_for_timeout(1500)
+            pruef(not pg.evaluate("() => !!document.getElementById('ms-list') || !!document.getElementById('ms-page')"), "Live: keine Zeilen, keine Unterseite")
+            laden("/settings", '#ms-list .mi[data-ms="#wt-card"]:not([hidden])')
+            zeile("#wt-card"); w = W()
+            pruef(w["win"] and w["cls"] == "fx-mid" and w["title"] == "Gehtest", "Einstellungen → Gehtest: Fenster «Mitte» (%s)" % w)
+            pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
             # 7. Mehr → Radio
             laden("/more", "main a.mi[href='/radio']")
             pg.evaluate("() => document.querySelector('main a.mi[href=\"/radio\"]').scrollIntoView({block: 'center'})")
@@ -298,7 +302,7 @@ def main():
             pg.evaluate("() => { delete window.mwRadioP; }")
             pg.goto(base + "/more", wait_until="domcontentloaded"); pg.wait_for_timeout(1500)
             # 📻 / a link to /radio on Live: the radio window over Live (Live itself stays as it is)
-            laden("/")
+            laden("/", "#video")                                       # Live has no rows (30.11.2026)
             pg.evaluate("() => { let a = document.getElementById('mwk-radio'); if (a) a.hidden = false; else { a = document.createElement('a'); a.id = 'mwk-radio'; a.href = '/radio'; a.textContent = '📻'; document.querySelector('header').appendChild(a); } }")
             pg.locator("#mwk-radio").click(); pg.wait_for_timeout(2200); f = pg.evaluate(FR)
             pruef(f["open"] and f["path"] == "/" and f["title"] == "📻 Radio" and f["hash"] == "#f=%2Fradio", "Live: 📻 öffnet das Radio-Fenster über Live (%s)" % {k: f[k] for k in ("open", "path", "hash")})

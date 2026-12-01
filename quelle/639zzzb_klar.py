@@ -51,8 +51,8 @@ MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & pr
 MORE_GROUPS = (
     ("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
     ("play", "Play area", ('href="/play"', 'href="/party"')),
-    ("help", "Help & print", ('href="/help"', 'href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-    ("device", "Device", ('href="/tools"', 'href="/build"', 'id="m-fb"', 'id="m-about"')),
+    ("help", "Help & print", ('href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
+    ("device", "Device", ('href="/tools"', 'id="m-walk"', 'href="/build"', 'id="m-fb"', 'id="m-about"')),
 )
 _MG_ITEM_RE = re.compile(r'[ \t]*<(a|button)\b[^>]*\bclass="mi"[^>]*>.*?</\1>[ \t]*\n?', re.S)
 _MG_SCRIPT_RE = re.compile(r'[ \t]*<script\b[^>]*>.*?</script>[ \t]*\n?', re.S)
