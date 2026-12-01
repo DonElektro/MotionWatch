@@ -48,7 +48,7 @@ entschieden (Frage 26). Sorge: Halter nicht stabil genug, Rohr 8 × 1 im Lager 6
 
 ### Verbesserungen (Vorschläge) und was eingebaut ist
 
-1. **Eingebaut: Edelstahlrohr 10 × 1 (1.4301) + Kugellager 61800-2RS / 6800-2RS (10 × 19 × 5)**, Lagerauge in Arm 2 Ø 28
+1. **Eingebaut und entschieden (Besitzer, 01.12.2026): Edelstahlrohr 10 × 1 (1.4301) + Kugellager 61800-2RS / 6800-2RS (10 × 19 × 5)**, Lagerauge in Arm 2 Ø 28
    (Wand 4,5 statt 2,5 mm), Dom im Seitendeckel Ø 16, Bund Ø 13. Rohr bei Sturz Sicherheit **3,1–3,8** statt 1,4–1,6;
    **Kabel-Durchlass Ø 8 statt 6** (mehr Platz für Lampen- und LED-Litzen). Gewicht Rohr ca. 4,9 g statt 1,4 g, liegt auf der
    Kippachse: **Schwerpunkt und Moment am Kipp-Servo unverändert** (nachgerechnet: x −0,1 / z −0,03 mm, 0,15 mNm, 147 g).
@@ -80,8 +80,9 @@ entschieden (Frage 26). Sorge: Halter nicht stabil genug, Rohr 8 × 1 im Lager 6
 
 Erledigt: 26 (Kühlkörper), 27 (Überstand 33 mm ok). Neu:
 
-28. Edelstahlrohr 10 × 1 + Lager 61800 – ok? (Rohr ablängen und entgraten, innen glatt für die Kabel.)
-29. Soll für häufige Stürze zusätzlich die Stütze vom Gabelboden kommen (Option 3), oder reicht die Sollbruchstelle in der Nabe?
+28. ~~Edelstahlrohr 10 × 1 + Lager 61800 – ok?~~ → **entschieden (Besitzer, 01.12.2026): Edelstahlrohr 10 × 1 (1.4301) mit
+    Kugellager 61800-2RS (10 × 19 × 5).** Rohr ablängen und entgraten, innen glatt für die Kabel.
+29. Soll für häufige Stürze zusätzlich die Stütze vom Gabelboden kommen (Option 3), oder reicht die Sollbruchstelle in der Nabe? **Noch offen** (nichts gebaut).
 
 ## Runde 5 (01.12.2026)
 
