@@ -1,4 +1,4 @@
-# Gehäuse v6 – grober Entwurf, Runde 1–6 (30.11. / 01.12.2026)
+# Gehäuse v6 – grober Entwurf, Runde 1–7 (30.11. / 01.12.2026)
 
 **Nur ein Entwurf zum Ansehen.** Kein Release, keine Druckdatei, `bau.json` und alle Bau-Infos bleiben unverändert.
 v5.x ist unverändert. Quelle: [`../Quellcode/v6/v6_entwurf.py`](../Quellcode/v6/v6_entwurf.py) (nutzt v5 / v52 / pantilt nur
@@ -6,11 +6,100 @@ lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während 
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 6, ca. 2 Min.; Runde 5 / 4 mit
-`V6_RUNDE=5 … bilder` / `V6_RUNDE=4 … bilder`), `… festigkeit` (Rohr / Nabe / Lager), Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
+Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 7, ca. 8 Min.; ältere Runden mit
+`V6_RUNDE=6 / 5 / 4 … bilder`), `… festigkeit` (Rohr / Nabe / Lager), Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
 `… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
+
+## Runde 7 (01.12.2026)
+
+| Bild | Inhalt |
+|---|---|
+| ![](runde7/r7_1_Deckel_oben_Schwenkbereich.png) | 1 · Deckel von oben: Schwenk- und Kippbereich mit Stütze (+ 10 mm), Kammklemme, Schlaufe |
+| ![](runde7/r7_2_schraeg_hinten.png) | 2 · schräg hinten |
+| ![](runde7/r7_3_Gesamtansicht.png) | 3 · Gesamtansicht |
+| ![](runde7/r7_4_Lampenhalter_Kuehlkoerper.png) | 4 · Lampenhalter mit Aussenplatte, Kühlkörpern, Schwerpunkt |
+| ![](runde7/r7_5_Stuetze_Schnitt.png) | 5 · Stütze: Schnitt durch die Kippachse und Ansicht von hinten aussen |
+| ![](runde7/r7_6_Festigkeit.png) | 6 · Sicherheiten mit Stütze (Eigengewicht, 5 g, Sturz; Stütze steif / federnd) |
+
+Entscheide des Besitzers: Edelstahlrohr 10 × 1 mit 61800-2RS (Frage 28) und **Stütze vom Gabelboden zum Halter bauen,
+ca. 10 mm Mehrbreite ok** (Frage 29).
+
+### Stütze (eingebaut)
+
+- **Halter:** neue **Aussenplatte** (3 mm, verbindet beide Becher aussen, Steg zwischen den Bechern ausserhalb der Bohrungen)
+  mit Nabe Ø 14 und **Stahlstift Ø 5** (eingepresst) genau auf der Kippachse.
+- **Stütze** (PETG, ca. 11 g, dreht nur beim Schwenken mit): Anschluss **hinten an Arm 2 / Gabelboden** (in der Ebene von
+  Arm 2, 2 × M3), **Balken 12 × 12** quer hinter / unter dem Halter (vordere obere Ecke 41 mm von der Kippachse – der Halter
+  mit Kühlkörpern dreht bis r 39), **Wange 4 × 16** schräg hoch zum **Lagerauge** mit **Kugellager 685-2RS (5 × 11 × 5)**.
+- Der Halter liegt damit **zwischen zwei Lagern**: innen Rohr 10 × 1 in 61800 (y −37), aussen Stift Ø 5 in 685 (y −78,4).
+- **Kollisionen** (Oberflächenpunkte, Neigung ±70°): Halter ↔ Stütze ≥ 1,5 mm (axial am Lagerauge, gewollt), Kopf ↔ Stütze
+  ≥ 3 mm. Lichtkegel (±25°, Neigung 0 / ±40°) und Sichtfeld beider Kameras (0 / −40 / +30 / −70°): **nichts verdeckt** durch
+  die Stütze (bei 40° nach unten trifft wie bisher ca. 30 % des IR-Kegels den eigenen Deckel).
+
+### Folgen für die Grundform (nachgerechnet)
+
+- Die Stütze ist das äusserste Teil beim Schwenken: **r 89 mm** um die Pan-Achse (Runde 6: 75). Die Kammklemme braucht
+  r ≥ 99 -> **innen 186 statt 171 mm lang**, Klemme weiter hinten mittig (x 140–184).
+- Abstände (Pan ±90° / 10°, Neigung ±60° und ±70°):
+
+  | | Kopf | Halter | Gabel / Arm 2 | **Stütze** | Drehteller |
+  |---|---|---|---|---|---|
+  | Kammklemme | 67 mm | 36 mm | 51 mm | **13,2 mm** | 66 mm |
+  | stehende Kabel | 80 mm | 46 mm | 70 mm | **28,8 mm** | 85 mm |
+  | Schlaufe (Bündel Ø7, **220 mm**) | 29 mm | 14 mm | **9,7 mm** | 10,8 mm | 18 mm |
+
+- **Überstand beim Schwenken:** die Stütze ragt bei Pan ±90° **vorne ca. 47 mm** (bisher 33 mm durch den Halter) und in
+  Grundstellung **rechts ca. 12 mm** (bisher 7 mm) über den Kasten – das sind die ca. 10 mm Mehrbreite.
+- **Alternative (nicht gebaut):** Stütze als Bügel **über** den Halter (vom oberen Ende von Arm 2): reicht nur bis r ca. 83,
+  Kasten wäre ca. 178 statt 186 lang, das Gerät aber ca. 18 mm höher (Bügel über dem Kippbereich des Halters).
+
+### Masse Runde 7
+
+| | Runde 6 | **Runde 7** |
+|---|---|---|
+| Grundfläche aussen | 176,5 × 137 | **191,5 × 137** |
+| Höhe Unterteil + Deckel / höchster Punkt | 94 / 185 | 94 / 185 |
+| Überstand vorne / rechts (Pan ±90° / Grundstellung) | 33 / 7 | **47 / 12** |
+| Kabelschlaufe | 205 mm | 220 mm |
+| kippend (Kopf + Halter + Lampen + Kühlkörper + Rohr + Stift) | 147 g | **152 g** |
+| Schwerpunkt / Haltemoment Kipp-Servo | x −0,1 / z −0,03 mm; 0,15 mNm | **x −0,03 / z −0,08 mm; 0,12 mNm** (±30 % Gewichtsfehler: ≤ 2,3 mNm) |
+| zusätzlich beim Schwenken (Pan-Servo) | – | Stütze ca. 11 g + Lager 685 ca. 1 g auf r 40–89 (nicht gerechnet) |
+
+### Festigkeit Sturzfall neu (grob, `python3 v6_entwurf.py festigkeit`)
+
+Halter + Aussenplatte + Lampen + Kühlkörper + LED = 66 g, Schwerpunkt 20,2 mm neben dem inneren Lager, Lagerabstand 41,4 mm ->
+**49 %** der Last gehen in die Stütze. Zwei Fälle: «Stütze steif» (Halter starr zwischen den Lagern, Rohr trägt nur Querkraft)
+und vorsichtig «Stütze federt» (nur die halbe Entlastung).
+
+| Sturz ~300 g (ANNAHME) | Runde 6 (ohne Stütze) | Runde 7, Stütze steif | Runde 7, Stütze federt |
+|---|---|---|---|
+| Rohr Edelstahl 10 × 1 | 3,1 | **15,9** | **5,6** |
+| Nabe (PETG) | 0,9 | 4,7 | 1,7 |
+| Lager innen 61800 (Kraft) | ca. 0,7 (880 N) | 2,5 (233 N) | 1,1 (527 N) |
+| Stift Ø 5 / Lager aussen 685 | – | 3,5 / 3,0 | 7,1 / 5,9 |
+| Wange / Balken der Stütze (PETG) | – | 2,0 / 3,1 | 3,9 / 6,3 |
+
+Eigengewicht und 5 g: alles Sicherheit > 60. **Ehrlich:** die schwächste Stelle beim harten Sturz ist jetzt die gedruckte
+**Wange der Stütze** (2,0, wenn sie steif trägt) bzw. das **innere Lager** (1,1, wenn die Stütze federt) – das Rohr ist in
+beiden Fällen weit weg von der Grenze.
+
+### Was in Runde 7 nur grob ist (ehrlich)
+
+- Stütze und Aussenplatte nur als Blöcke (keine Rundungen, Schrauben, Gewindeeinsätze, Druckrichtung); Anschluss an Arm 2 /
+  Gabelboden nur angedeutet (2 × M3). Koaxialität der zwei Lager (Toleranzen) nicht betrachtet – beim Bau Stift mit etwas
+  Spiel / Ausrichten beim Verschrauben.
+- Lastverteilung zwischen den Lagern als Grenzfälle (steif / halb); echte Steifigkeit des gedruckten Bügels unbekannt.
+- Sturz 300 g geschätzt, PETG 40 MPa angenommen, Lager-Tragzahlen Richtwerte; Pan-Servo mit der zusätzlichen Masse aussen
+  nicht gerechnet.
+
+### Offene Fragen (Stand Runde 7)
+
+Erledigt: 28 (Edelstahlrohr + 61800), 29 (Stütze gebaut). Neu:
+
+30. Kasten 191,5 lang (Stütze verlangt die Klemme weiter hinten) – ok, oder lieber die Bügel-Variante (178 lang, ca. 18 mm höher)?
+31. Überstand beim Schwenken vorne ca. 47 mm – ok?
 
 ## Runde 6 (01.12.2026)
 
@@ -82,7 +171,7 @@ Erledigt: 26 (Kühlkörper), 27 (Überstand 33 mm ok). Neu:
 
 28. ~~Edelstahlrohr 10 × 1 + Lager 61800 – ok?~~ → **entschieden (Besitzer, 01.12.2026): Edelstahlrohr 10 × 1 (1.4301) mit
     Kugellager 61800-2RS (10 × 19 × 5).** Rohr ablängen und entgraten, innen glatt für die Kabel.
-29. Soll für häufige Stürze zusätzlich die Stütze vom Gabelboden kommen (Option 3), oder reicht die Sollbruchstelle in der Nabe? **Noch offen** (nichts gebaut).
+29. ~~Stütze vom Gabelboden?~~ → **entschieden (Besitzer): bauen** – eingebaut in Runde 7.
 
 ## Runde 5 (01.12.2026)
 

@@ -705,6 +705,8 @@ def part_lamp_holder():
              cyl_z(LH_XC - 1.5, LH_Y, LH_ZW, zt, 17.0))                   # LED-Sockel auf dem weissen Becher
     cupf = _cup_r3 if V6_KOPF == "r3" else _cup_r2
     body = U(plate, hub, collar, spine, sock, cupf(+1), cupf(-1))
+    if globals().get("V6_RUNDE", 0) >= 7:
+        body = U(body, holder_outer_plate())                  # Runde 7: Aussenplatte mit Stift zur Stütze
     cut = [cyl_y(0, 0, LH_PL_Y1 - LH_PL_T - 0.5, LH_Y0 + 1, TUBE_OD + 0.1),          # Rohr (Sackloch bis in die Platte)
            cyl_z(-6.0, 0, -2.0, LH_HUB_D / 2 + 1, 2.6),                           # Klemmschraube M3 von oben aufs Rohr (ANNAHME)
            box(xr + 2.0, 0.0, (LH_PL_Y1 + LH_Y0) / 2 - 1.5, (LH_PL_Y1 + LH_Y0) / 2 + 1.5, -2.0, 2.0),   # Kanal Nabe -> hinten
@@ -1054,7 +1056,7 @@ R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 # Bereich der bewegten Teile: huelle_r4() (Pan ±90°, Neigung ±70°, bis 55 mm über dem Deckel). Der Lampenhalter reicht bei
 # Pan ±90° nach hinten (r 76 mm um die Pan-Achse); die Klemme liegt darum ≥ 86 mm hinter der Achse.
 # Runde 3 bleibt erzeugbar mit V6_RUNDE=3.
-V6_RUNDE = int(os.environ.get("V6_RUNDE", "6"))
+V6_RUNDE = int(os.environ.get("V6_RUNDE", "7"))
 HOEHE_RESERVE = 8.0                      # Reserve über der ANGENOMMENEN Höhe X1206 + Akkus (28 mm): Pi sitzt 8 mm höher
 PAN_LIMIT_R4 = 90.0                      # Standard pan_limit (MoveEye) – die Klemme passt auch bei ±135° (geprüft)
 R4_LOOP_HOOK = (157.5, 44.0)             # Kabelhaken an einem kurzen Arm am Drehteller (r 34 -> 44): Winkel (Pan-Koord.), Radius
@@ -1157,6 +1159,123 @@ def festigkeit_r6():
                          R=1.5 * M_hub / span))
     return dict(m=m, a=a, span=span, L_hub=L_hub, A_front=A_front, rows=rows, soll=soll)
 
+
+
+# ======================= RUNDE 7: STÜTZE VOM GABELBODEN ZUM HALTER ==============
+# Besitzer 01.12.2026 (Frage 29): Stütze bauen, ca. 10 mm Mehrbreite ok. Der Halter bekommt aussen eine Platte mit einem
+# Stahlstift Ø5 auf der Kippachse; der Stift läuft in einem Kugellager 685-2RS (5 × 11 × 5) in einer Stütze, die hinten
+# unten um den Kippbereich des Halters herum vom Gabelboden / Arm 2 kommt (dreht beim Schwenken mit, nicht beim Kippen).
+# Der Halter liegt damit zwischen zwei Lagern (innen Rohr 10 × 1 in 61800, aussen Stift 5 in 685).
+PIN_D = 5.0                              # Stahlstift Ø5 (h6), in die Aussenplatte des Halters eingepresst
+BRG2 = (5.0, 11.0, 5.0)                  # 685-2RS: Innen, Aussen, Breite
+SUP_T = 4.0                              # Dicke der Stützen-Wange (in y)
+SUP_BEAM = (-43.0, -31.0, 4.0, 16.0)     # Balken quer hinter / unter dem Halter: x0, x1, z0, z1 (Pan-Koord.), 12 × 12;
+#                                          Ecke vorne oben 41 mm von der Kippachse (Halter mit Kühlkörpern dreht bis r 39)
+SUP_LUFT = 1.5                           # Luft Halter-Aussenplatte ↔ Wange
+SUP_BAR_W = 16.0                         # Breite der schrägen Wange (in ihrer Ebene), 4 dick
+LAGER_C0_685 = 280.0                     # N, statische Tragzahl 685-2RS (Richtwert)
+G_PIN = 1.9                              # g, Stift Ø5 × 13 (auf der Kippachse)
+if V6_RUNDE >= 7:
+    G_TUBE = G_TUBE + G_PIN              # Stift liegt wie das Rohr auf der Kippachse
+    # Die Stütze reicht beim Schwenken bis r 89 um die Pan-Achse (Runde 6: 75) -> Klemme weiter nach hinten
+    R3_LX = 186.0                        # innen; Runde 6: 171
+    R3_PORT_C = (162.0, R3_LY / 2)
+    R3_FREE = (R3_LX - 30.0, R3_LX, 4.0, 64.0, 38.0, 78.0)
+    R3_FEET = [(6.0, 6.0), (R3_LX - 6.0, 6.0), (6.0, R3_LY - 6.0), (R3_LX - 6.0, R3_LY - 6.0)]
+    R3_LID_SCREWS = [(5.0, 5.0), (R3_LX - 5.0, 5.0), (5.0, R3_LY - 5.0), (R3_LX - 5.0, R3_LY - 5.0), (R3_LX / 2, 3.5), (R3_LX / 2, R3_LY - 3.5)]
+    R3_OUT_X0, R3_OUT_X1 = -R3_WALL, R3_LX + R3_WALL_REAR
+    R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
+
+
+def _holder_outer_y():
+    return LH_Y - CUP_OD / 2 - 0.2       # Aussenkante der Becher (y)
+
+
+def _sup_y():
+    """Wange der Stütze: y1 (innen) … y0 (aussen)."""
+    y1 = _holder_outer_y() - 3.0 - SUP_LUFT
+    return y1 - SUP_T, y1
+
+
+def holder_outer_plate():
+    """Aussenplatte am Halter (Runde 7): verbindet beide Becher aussen, Nabe Ø14 für den Stift Ø5 auf der Kippachse."""
+    yo = _holder_outer_y()
+    x0, x1 = LH_XC - CUP_LEN / 2, LH_XC + CUP_LEN / 2
+    plate = box(x0, x1, yo - 3.0, yo + 0.5, LH_ZI, LH_ZW)
+    fill = box(x0, x1, yo - 0.5, LH_Y - 5.0, LH_ZI + 3.0, LH_ZW - 3.0)        # Steg zwischen den Bechern (ausserhalb der Bohrungen)
+    boss = cyl_y(0, 0, yo - 3.0, LH_Y - 4.0, 14.0)
+    bores = [cyl_x(LH_Y, z, x0 - 1, x1 + 1, CUP_ID + 0.6) for z in (LH_ZW, LH_ZI)]
+    return D(U(plate, fill, boss), *bores, cyl_y(0, 0, yo - 4.0, LH_Y - 3.0, PIN_D - 0.1))
+
+
+def part_support_r7():
+    """Stütze (Pan-Koordinaten, z = 0 Oberseite Drehteller): Anschluss hinten an Arm 2 / Gabelboden (y in der Ebene von Arm 2),
+    Balken 12 × 12 quer hinter / unter dem Kippbereich des Halters (Abstand ≥ 42 mm zur Kippachse), Wange aussen mit Lagerauge
+    für 685-2RS auf der Kippachse."""
+    bx0, bx1, bz0, bz1 = SUP_BEAM
+    ys0, ys1 = _sup_y()
+    yarm = -(pt.A1 + pt.ARM_T)
+    conn = box(bx0, -pt.ARM_W / 2 + 0.5, yarm, -pt.A1 - 0.5, bz0, bz1)                 # hinter Arm 2, in dessen Ebene
+    beam = box(bx0, bx1, ys0, yarm + 0.5, bz0, bz1)
+    ax0, az0 = (bx0 + bx1) / 2, (bz0 + bz1) / 2
+    L = math.hypot(-ax0, pt.AXZ - az0); ang = math.degrees(math.atan2(pt.AXZ - az0, -ax0))
+    bar = T([ax0, 0, az0], R([0, -ang, 0], box(0, L, ys0, ys1, -SUP_BAR_W / 2, SUP_BAR_W / 2)))   # Wange schräg zum Lagerauge
+    eye = cyl_y(0, pt.AXZ, ys0, ys1, BRG2[1] + 8.0)
+    body = U(conn, beam, bar, eye)
+    cut = [cyl_y(0, pt.AXZ, ys0 - 1, ys1 + 1, BRG2[1]), *[cyl_x(y, (bz0 + bz1) / 2, bx0 - 1, -pt.ARM_W / 2 + 1, 3.4)
+                                                       for y in (yarm + 1.2,)]]
+    return D(body, *cut)
+
+
+def support_dummies():
+    ys0, ys1 = _sup_y()
+    yo = _holder_outer_y()
+    return {"pin": cyl_y(0, 0, ys0 - 1.0, LH_Y - 4.0, PIN_D),
+            "bearing2": T([0, 0, 0], D(cyl_y(0, 0, ys0, ys1, BRG2[1] - 0.2), cyl_y(0, 0, ys0 - 1, ys1 + 1, BRG2[0] + 0.1)))}
+
+
+
+def festigkeit_r7(n_sturz=300.0):
+    """Runde 7: Halter zwischen zwei Lagern (innen Rohr 10 × 1 / 61800, aussen Stift Ø5 / 685 in der Stütze).
+    Fall «steif»: Stütze trägt ihren Anteil voll; Fall «Stütze federt»: nur die Hälfte der Entlastung (vorsichtig)."""
+    it = mass_items_r3()
+    hg = [(n, g, c) for n, g, c, r in it if n.startswith(("Lampe", "Kühl", "Status", "Lampenhalter"))]
+    m = sum(g for n, g, c in hg) / 1000.0
+    cy = sum(g * c[1] for n, g, c in hg) / (m * 1000.0)
+    yb = -(pt.A1 + pt.ARM_T / 2)
+    ys0, ys1 = _sup_y(); yo = (ys0 + ys1) / 2
+    S = abs(yo - yb); a = abs(cy - yb)
+    f_out = a / S                                              # Anteil aussen (Halter starr, zwei Lager)
+    e_hub = abs((LH_Y0 + LH_PL_Y1 - LH_PL_T) / 2 - yb)         # Mitte Nabe -> Mitte Lager innen
+    W_t = math.pi * (TUBE_OD ** 4 - TUBE_ID ** 4) / (32 * TUBE_OD)
+    W_pin = math.pi * PIN_D ** 3 / 32
+    L_hub = abs(LH_PL_Y1 - LH_PL_T - LH_Y0)
+    span = 7.7
+    bar_w, bar_t = SUP_BAR_W, SUP_T
+    W_bar = bar_t * bar_w ** 2 / 6                             # Wange, Biegung in ihrer Ebene
+    lever_bar = abs((SUP_BEAM[0] + SUP_BEAM[1]) / 2)           # waagrechter Abstand Lagerauge -> Balken
+    W_beam = (SUP_BEAM[1] - SUP_BEAM[0]) * (SUP_BEAM[3] - SUP_BEAM[2]) ** 2 / 6
+    lever_beam = abs(yo - (-(pt.A1 + pt.ARM_T)))
+    rows = []
+    for fall, n in (("Eigengewicht (1 g)", 1.0), ("Stoss 5 g", 5.0), ("Sturz ~%d g (ANNAHME)" % n_sturz, n_sturz)):
+        F = m * 9.81 * n
+        for modus, k in (("Stütze steif", 1.0), ("Stütze federt (50 %)", 0.5)):
+            R_out = F * f_out * k
+            M_t = max(F * a - R_out * S, 0.0) if k < 1 else F * (1 - f_out) * e_hub   # Moment im Rohr am inneren Lager
+            sig_t = M_t / W_t
+            p_hub = 6 * M_t / (TUBE_OD * L_hub ** 2)
+            R_in = F - R_out + 1.5 * M_t / span
+            sig_pin = R_out * (SUP_LUFT + 3.0 + BRG2[2] / 2) / W_pin
+            sig_bar = R_out * lever_bar / W_bar
+            sig_beam = R_out * lever_beam / W_beam
+            rows.append(dict(fall=fall, modus=modus, F=F, R_out=R_out, R_in=R_in, M_t=M_t,
+                             sf_rohr=WERKSTOFFE["Edelstahl 1.4301"] / max(sig_t, 1e-9),
+                             sf_nabe=WERKSTOFFE["PETG gedruckt"] / max(p_hub, 1e-9),
+                             sf_stift=WERKSTOFFE["Edelstahl 1.4301"] / max(sig_pin, 1e-9),
+                             sf_wange=WERKSTOFFE["PETG gedruckt"] / max(sig_bar, 1e-9),
+                             sf_balken=WERKSTOFFE["PETG gedruckt"] / max(sig_beam, 1e-9),
+                             sf_lager_in=LAGER_C0["61800-2RS (10×19×5)"] / R_in, sf_lager_aus=LAGER_C0_685 / max(R_out, 1e-9)))
+    return dict(m=m, a=a, S=S, f_out=f_out, e_hub=e_hub, rows=rows)
 
 
 def lampen_temperatur(t_umg=35.0):
@@ -1358,6 +1477,11 @@ def placed_r3(tilt=0.0, pan=180.0, intern=True):
          "balls": T([R3_AX, R3_AY, R3_RING_TOP + pt.GROOVE_OFF - (pt.GROOVE_R - pt.BB_D / 2)], Torus(pt.BB_RING_R, pt.BB_D / 2))}
     for k, n in lamp_holder_dummies().items():
         P[k] = tilt_frame(n)
+    if V6_RUNDE >= 7:
+        P["support"] = pan_frame(part_support_r7())
+        sd = support_dummies()
+        P["pin"] = tilt_frame(sd["pin"])
+        P["bearing2"] = pan_frame(T([0, 0, pt.AXZ], sd["bearing2"]))
     # Kabeldurchführung: Variante B «Kammklemme» (Entscheid des Besitzers 01.12.2026)
     P.update({"half_a": r3_port(T([0, 0, PORT_H], part_closure_b(-1))), "half_b": r3_port(T([0, 0, PORT_H], part_closure_b(+1))),
               "tpu": r3_port(T([0, 0, PORT_H], closure_b_tpu())), "cables": r3_port(T([0, 0, PORT_H], closure_b_cables()))})
@@ -1491,6 +1615,8 @@ def kabel_pruefung_r4(step_pan=10, step_tilt=10, tilt_lim=TILT_LIMIT_R4, pan_lim
     cab = _surf(r3_port(T([0, 0, PORT_H], closure_b_cables())))
     tilt_nodes = {"Kopf": U(part_head_r3(), part_sidecover_r2()), "Halter": U(part_lamp_holder(), *lamp_holder_dummies().values())}
     pan_nodes = {"Gabel": U(part_yoke_r2(), part_arm2_r2()), "Drehteller": pt.part_turntable()}
+    if V6_RUNDE >= 7:
+        pan_nodes["Stütze"] = part_support_r7()
     TP = {k: _surf(n, 1.2) for k, n in tilt_nodes.items()}
     PP = {k: _surf(n, 1.2) for k, n in pan_nodes.items()}
     worst = {}
@@ -2127,7 +2253,7 @@ def huelle_r4(prange=PAN_LIMIT_R4, zmax=55.0):
         g = np.stack(np.meshgrid(*[np.arange(lo[i], hi[i], step) for i in range(3)], indexing="ij"), -1).reshape(-1, 3)
         d = node.sdf(g); return g[(d < 0) & (d > -1.6)]
     tilt_parts = U(part_head_r3(), part_sidecover_r2(), part_lamp_holder(), *lamp_holder_dummies().values())
-    pan_parts = U(part_yoke_r2(), part_arm2_r2(), pt.part_turntable())
+    pan_parts = U(part_yoke_r2(), part_arm2_r2(), pt.part_turntable(), *([part_support_r7()] if V6_RUNDE >= 7 else []))
     Tp, Pp = pts(tilt_parts), pts(pan_parts)
     dz = R3_PAN_Z0 - R3_LIDTOP
     env = np.zeros(180)
@@ -2155,8 +2281,9 @@ def bilder_r4(sel=()):
                    "feet": (0.2, 0.2, 0.2), "cage": (0.95, 0.75, 0.1), "wcam": (0.1, 0.55, 0.2), "irled": (0.75, 0.1, 0.1),
                    "diff": (0.97, 0.97, 0.92), "tube": (0.78, 0.78, 0.8), "bearing": (0.6, 0.6, 0.65), "gasket": (0.12, 0.12, 0.12),
                    "tpu": (0.2, 0.2, 0.22), "half_a": (0.95, 0.55, 0.15), "half_b": (0.98, 0.7, 0.35), "cables": (0.15, 0.15, 0.15),
-                   "hs_w": (0.12, 0.12, 0.14), "hs_ir": (0.12, 0.12, 0.14)})
-    AUSSEN = ("tub", "lid", "gasket", "half_a", "half_b", "tpu", "cables", "turntable", "yoke", "arm2", "head", "side", "holder", "hs_w", "hs_ir",
+                   "hs_w": (0.12, 0.12, 0.14), "hs_ir": (0.12, 0.12, 0.14), "support": (0.2, 0.55, 0.3), "pin": (0.7, 0.72, 0.78),
+                   "bearing2": (0.35, 0.35, 0.4)})
+    AUSSEN = ("tub", "lid", "gasket", "half_a", "half_b", "tpu", "cables", "turntable", "yoke", "arm2", "support", "pin", "bearing2", "head", "side", "holder", "hs_w", "hs_ir",
               "diff", "lens_w", "lens_ir", "tube", "bearing", "feet", "wcam", "irled", "cage")
     W, H = 900, 680
     MW = "ENTWURF v6 Runde %d – grob, Masse X1206 / Akkus angenommen" % rn
@@ -2189,7 +2316,7 @@ def bilder_r4(sel=()):
     if not sel or "1" in sel:
         P = placed_r3(0, 180, intern=False)
         keys = ("tub", "lid", "gasket", "half_a", "half_b", "tpu", "turntable", "yoke", "arm2", "head", "side", "holder", "diff", "lens_w", "lens_ir")
-        keys = keys + tuple(k for k in ("hs_w", "hs_ir") if k in P)
+        keys = keys + tuple(k for k in ("hs_w", "hs_ir", "support") if k in P)
         fig = plt.figure(figsize=(15, 9.2), dpi=100)
         img, proj = cr.render({k: P[k] for k in keys}, [0.0, -0.0001, 1.0], W=820, H=820, zoom=0.62)
         ax = fig.add_axes([0.0, 0.13, 0.58, 0.8]); ax.imshow(img); ax.set_axis_off()
@@ -2222,7 +2349,7 @@ def bilder_r4(sel=()):
                 ["Reserve Höhe X1206 + Akkus", "0", "%.0f mm" % HOEHE_RESERVE]]
         tb = ax2.table(cellText=rows, loc="upper center", cellLoc="center", colWidths=[0.48, 0.26, 0.26]); tb.auto_set_font_size(False)
         tb.set_fontsize(9); tb.scale(1, 1.6)
-        fig.text(0.6, 0.47, "Der Lampenhalter reicht bei Pan ±90° nach hinten bis r %.0f mm\n(Halter zeigt dann nach hinten). Die Klemme samt stehenden\n"
+        fig.text(0.6, 0.47, ("Lampenhalter + Stütze reichen" if rn >= 7 else "Der Lampenhalter reicht") + " bei Pan ±90° nach hinten bis r %.0f mm\n(Halter zeigt dann nach hinten). Die Klemme samt stehenden\n"
                  "Kabeln muss ausserhalb + 10 mm liegen -> Kasten %.0f mm länger als\nRunde 3, Pan-Achse %.0f mm nach vorne, %s." % (
                      max(env), R3_OUT_W - 137.5, 66 - R3_AX, "auf der Mittellinie" if abs(R3_AY - R3_LY / 2) < 0.1 else "%.0f mm nach rechts" % (R3_AY - 66)),
                  fontsize=9, va="top")
@@ -2275,7 +2402,7 @@ def bilder_r4(sel=()):
                                ("Kühlkörper (IR)", (xk, LH_Y - 12, LH_ZI), -60, 90)], fs=9)
         mi = mass_items_r3(); m, c, J, M0, Mmax = moment_table(mi)
         tt = lampen_temperatur()
-        head_txt(fig, "4 · Lampenhalter Runde 5: Kühlkörper hinter den Bechern, Halter neu ausgeglichen")
+        head_txt(fig, "4 · Lampenhalter Runde %d: Kühlkörper hinter den Bechern%s, Halter ausgeglichen" % (rn, ", Aussenplatte mit Stift" if rn >= 7 else ""))
         lines = ["Wärme je Lampe ca. %.2f W (1,05 W bei 350 mA, davon ca. 75 %% Wärme – ANNAHME). Nur Alu-Scheibe Ø20 × 2: ca. %.0f K/W -> ca. %.0f °C bei 35 °C Luft – viel zu heiss." % (tt["q"], tt["r_disc"], tt["t_disc"]),
                  "Mit Kühlkörper (19,2 K/W laut Fischer, +50 %% weil halb verdeckt und waagrecht, + Pad / Stern): ca. %.0f K/W -> ca. %.0f °C bei 35 °C Luft (Nennwert: %.0f °C)." % (tt["r_hs"], tt["t_hs"], tt["t_hs_nenn"]),
                  "Gewicht je Kühlkörper %.0f g (ANNAHME). Kippend gesamt %.0f g, Schwerpunkt x %+.1f / z %+.1f mm, Haltemoment max %.1f mNm (MG90S ca. 177 mNm), Trägheit %.0f kg·mm²." % (G_HS, m, c[0], c[2], Mmax * 1000, J * 1e6),
@@ -2383,9 +2510,91 @@ def bilder_r6(sel=()):
         fig.savefig(f"{out}/r6_3_Halter_Arm2.png"); plt.close(fig); print("3", flush=True)
 
 
+def bilder_r7(sel=()):
+    """Runde 7: Bilder 1–4 wie Runde 5 (mit Stütze), 5 Schnitt / Stütze, 6 Festigkeit."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import concept_render as cr
+    out = os.environ.get("V6_OUT", "out_v6_r7")
+    sel4 = [s_ for s_ in sel if s_ in ("1", "2", "3", "4")]
+    if not sel or sel4:
+        bilder_r4(sel4)
+    cr.COL.update({"holder": (0.95, 0.55, 0.15), "servo2": (0.15, 0.25, 0.6), "diff": (0.97, 0.97, 0.92), "tube": (0.7, 0.72, 0.78),
+                   "bearing": (0.35, 0.35, 0.4), "bearing2": (0.35, 0.35, 0.4), "pin": (0.7, 0.72, 0.78), "hs_w": (0.12, 0.12, 0.14),
+                   "hs_ir": (0.12, 0.12, 0.14), "arm2": (0.85, 0.45, 0.1), "support": (0.2, 0.55, 0.3)})
+    MW = "ENTWURF v6 Runde 7 – grob, Lasten und Werte geschätzt"
+    r = festigkeit_r7()
+
+    def head_txt(fig, title):
+        fig.text(0.01, 0.985, title, fontsize=11, weight="bold", va="top")
+        fig.text(0.99, 0.985, MW, fontsize=8, color="#b00", ha="right", va="top")
+
+    def lab(ax, proj, labels, fs=8.5):
+        for txt, p, dx, dy in labels:
+            u, v = proj(p)
+            ax.annotate(txt, (u, v), (u + dx, v + dy), fontsize=fs, color="k", arrowprops=dict(arrowstyle="-", color="0.3", lw=0.7),
+                        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="0.6", lw=0.5))
+    keys = ("turntable", "yoke", "arm2", "support", "head", "side", "holder", "diff", "lens_w", "lens_ir", "tube", "bearing", "bearing2", "pin",
+            "hs_w", "hs_ir", "servo2", "cam3", "therm")
+    ys0, ys1 = _sup_y()
+    if not sel or "5" in sel:
+        fig = plt.figure(figsize=(15, 8.2), dpi=100)
+        P = placed_r3(0.0, 180.0, intern=False)
+        wt = lambda p_: world_tilt_r3(p_, 0.0, 180.0)   # noqa: E731
+        clip = box(R3_AX, 400, -200, 400, -100, 400)
+        img, proj = cr.render({k: I(P[k], clip) for k in keys if k in P}, [-1.0, 0.0, 0.0], W=760, H=640, zoom=1.0)
+        ax = fig.add_axes([0.0, 0.17, 0.52, 0.77]); ax.imshow(img); ax.set_axis_off(); ax.set_xlim(0, img.shape[1]); ax.set_ylim(img.shape[0], 0)
+        ax.set_title("Schnitt durch die Kippachse (Blick von vorne)", fontsize=10)
+        lab(ax, proj, [("Rohr Edelstahl 10 × 1 in 61800", wt((0, -37.0, 5.0)), 40, -150),
+                       ("Stift Ø5 in 685-2RS (Stütze)", wt((0, (ys0 + ys1) / 2, 5.0)), 30, -170),
+                       ("Aussenplatte am Halter", wt((0, _holder_outer_y() - 1.5, -10.0)), -230, 90)])
+        P2 = placed_r3(-20.0, 200.0, intern=False)
+        k2 = ("turntable", "yoke", "arm2", "support", "head", "side", "holder", "diff", "lens_w", "lens_ir", "tube", "bearing2", "pin", "hs_w", "hs_ir")
+        img, proj = cr.render({k: P2[k] for k in k2}, [-0.6, 1.2, 0.35], W=760, H=640, zoom=1.0)
+        ax = fig.add_axes([0.5, 0.17, 0.5, 0.77]); ax.imshow(img); ax.set_axis_off(); ax.set_xlim(0, img.shape[1]); ax.set_ylim(img.shape[0], 0)
+        ax.set_title("Stütze (grün) von hinten aussen, Kopf 20° nach oben", fontsize=10)
+        wt2 = lambda p_: world_tilt_r3(p_, -20.0, 200.0)   # noqa: E731
+        pw = lambda p_: np.array([R3_AX, R3_AY, R3_PAN_Z0]) + csg.rotm([0, 0, 200.0]) @ np.asarray(p_, float)   # noqa: E731
+        lab(ax, proj, [("Balken 12 × 12 hinter / unter dem Kippbereich", pw(((SUP_BEAM[0] + SUP_BEAM[1]) / 2, -60.0, SUP_BEAM[3])), 40, 120),
+                       ("Wange mit Lagerauge (685)", pw((0, ys0, pt.AXZ + 10)), 60, -100),
+                       ("Anschluss hinten an Arm 2", pw((-20.0, -37.0, 10.0)), -260, 60)])
+        head_txt(fig, "5 · Runde 7: Stütze vom Gabelboden – Halter zwischen zwei Lagern")
+        notes = ["Stütze: Anschluss hinten an Arm 2 / Gabelboden, Balken 12 × 12 quer hinter dem Halter (Ecke 41 mm von der Kippachse, Halter mit Kühlkörpern dreht bis r 39), Wange 4 × 16 mit Lagerauge.",
+                 "Stift Ø5 (Stahl, eingepresst in die Aussenplatte des Halters) läuft in 685-2RS (5 × 11 × 5). Stütze ca. %.0f g (PETG, dreht nur beim Schwenken mit)." % (vol_props(part_support_r7())[0] * RHO_PETG),
+                 "Abstand Halter ↔ Stütze ≥ 1,5 mm (axial am Lagerauge), Kopf ↔ Stütze ≥ 3 mm, über Neigung ±70°."]
+        for i, t in enumerate(notes):
+            fig.text(0.01, 0.13 - i * 0.035, t, fontsize=9, va="top")
+        fig.savefig(f"{out}/r7_5_Stuetze_Schnitt.png"); plt.close(fig); print("5", flush=True)
+    if not sel or "6" in sel:
+        fig = plt.figure(figsize=(15, 8.4), dpi=100)
+        ax = fig.add_axes([0.01, 0.1, 0.98, 0.82]); ax.set_axis_off()
+        hdr = ["Lastfall", "Stütze", "F", "Lager aussen", "Lager innen", "Rohr (1.4301)", "Nabe (PETG)", "Stift Ø5", "Wange (PETG)", "Balken (PETG)", "685 / 61800"]
+        rows, cols = [], []
+        for x in r["rows"]:
+            rows.append([x["fall"], x["modus"], "%.0f N" % x["F"], "%.0f N" % x["R_out"], "%.0f N" % x["R_in"],
+                         *["%.1f" % min(x[k], 999) for k in ("sf_rohr", "sf_nabe", "sf_stift", "sf_wange", "sf_balken")],
+                         "%.1f / %.1f" % (min(x["sf_lager_aus"], 999), min(x["sf_lager_in"], 999))])
+            cols.append([x[k] for k in ("sf_rohr", "sf_nabe", "sf_stift", "sf_wange", "sf_balken")] + [min(x["sf_lager_aus"], x["sf_lager_in"])])
+        tb = ax.table(cellText=rows, colLabels=hdr, loc="upper center", cellLoc="center",
+                      colWidths=[0.15, 0.12, 0.06, 0.08, 0.08, 0.08, 0.08, 0.07, 0.08, 0.08, 0.1])
+        tb.auto_set_font_size(False); tb.set_fontsize(8.5); tb.scale(1, 1.7)
+        for i, c in enumerate(cols):
+            for j, v_ in enumerate(c):
+                tb[(i + 1, 5 + j)].set_facecolor("#c8f0c8" if v_ >= 3 else "#fff2a8" if v_ >= 1.5 else "#f6b8b8")
+        head_txt(fig, "6 · Runde 7: Sicherheiten mit Stütze (grob) – grün ≥ 3, gelb 1,5–3, rot < 1,5")
+        lines = ["Last: Halter + Aussenplatte + Lampen + Kühlkörper + LED = %.0f g, Schwerpunkt %.1f mm neben dem inneren Lager; Lagerabstand innen ↔ aussen %.1f mm -> aussen %.0f %% der Last." % (r["m"] * 1000, r["a"], r["S"], r["f_out"] * 100),
+                 "«Stütze steif»: Halter starr zwischen zwei Lagern, das Rohr trägt nur noch die Querkraft (Moment = Kraft × %.0f mm Nabe -> Lager). «Stütze federt»: vorsichtig nur die halbe Entlastung." % r["e_hub"],
+                 "Zum Vergleich Runde 6 (ohne Stütze), Sturz: Rohr 3,1, Nabe 0,9, Lager innen ca. 0,7 (880 N). Mit Stütze: Rohr ≥ 5,6, Nabe ≥ 1,7, Lager innen ≥ 1,1, aussen ≥ 3.",
+                 "Rp0,2 / Tragzahl: Edelstahl 190 MPa, PETG gedruckt 40 MPa (ANNAHME), 61800 ca. 585 N, 685 ca. 280 N (Richtwerte). Sturz 300 g geschätzt (150–500 g je nach Boden)."]
+        for i, t in enumerate(lines):
+            fig.text(0.01, 0.3 - i * 0.045, t, fontsize=9, va="top")
+        fig.savefig(f"{out}/r7_6_Festigkeit.png"); plt.close(fig); print("6", flush=True)
+
+
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "festigkeit":
     import pprint
-    pprint.pprint(festigkeit_r6())
+    pprint.pprint(festigkeit_r7() if V6_RUNDE >= 7 else festigkeit_r6())
     sys.exit(0)
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "kabel":
     print(kabel_pruefung_r4())
@@ -2416,7 +2625,7 @@ if __name__ == "__main__":
         c, d, p, y = lamp_dir_r2(s)
         print("Runde 2 Lampe", "weiss" if s > 0 else "IR", "nach unten %.2f°, seitlich %.2f°" % (p, y))
     if len(sys.argv) > 1 and sys.argv[1] == "bilder":
-        bilder_r6(sys.argv[2:]) if V6_RUNDE >= 6 else bilder_r4(sys.argv[2:]) if V6_RUNDE >= 4 else bilder_r3(sys.argv[2:])
+        bilder_r7(sys.argv[2:]) if V6_RUNDE >= 7 else bilder_r6(sys.argv[2:]) if V6_RUNDE >= 6 else bilder_r4(sys.argv[2:]) if V6_RUNDE >= 4 else bilder_r3(sys.argv[2:])
     elif len(sys.argv) > 1 and sys.argv[1] == "bilder_r3":
         bilder_r3(sys.argv[2:])
     elif len(sys.argv) > 1 and sys.argv[1] == "bilder_r2":
