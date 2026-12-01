@@ -1,0 +1,489 @@
+extends RefCounted
+## Gehäuse v6 BETA (ungetestet) in «Bauen» – wie MoveEye /build (Teil 639wd), Auftrag des Besitzers 01.12.2026: das neue
+## Gehäuse vor dem Druck ansehen und die Druckdaten laden. Gehäuse 5.4 bleibt der Standard und unverändert (werkstatt_daten.gd,
+## gehaeuse.glb, modelle.json); v6 erscheint daneben als Wahl «5.4 (Standard) · v6 Beta (ungetestet)» oben in der Seitenleiste.
+## Daten: res://inhalte/gehaeuse/v6_beta.json (5 Sprachen, dieselbe Datei bettet MoveEye als Teil 639vd ein), Modell
+## gehaeuse_v6_beta.glb + gehaeuse_v6_beta_modell.json (werkzeuge/gehaeuse_v6_beta.py --modell). Das Modell wird erst geladen,
+## wenn v6 gewählt ist; die 5.x-Teile sind dann ausgeblendet.
+## Download: EIN Beta-ZIP (Release-Asset «geh6-beta-N»), nur genau die Datei mit Grösse + SHA-256 aus v6_beta.json «download»;
+## eine andere Datei wird verworfen. Ablage im Ordner «Downloads» (sonst user://). Die Wahl merkt «Mein Bau» (user://bau_mein.json, «geh»).
+
+const T = preload("res://scripts/i18n.gd")
+const UI = preload("res://scripts/ui_style.gd")
+const GH = preload("res://scripts/gehaeuse.gd")
+const DIR := "res://inhalte/gehaeuse/"
+const DRUCK_ALPHA := 0.16
+
+var w                              # werkstatt.gd
+var on := false
+var D := {}                        # v6_beta.json
+var M := {}                        # gehaeuse_v6_beta_modell.json
+var E := {}                        # model id -> entry (gruppe, mitte, explosion, farbe, druck, aussen)
+var P := {}                        # model id -> {mi, mat, base}
+var root: Node3D = null
+var sel := ""
+var step := 0
+var _ui := {}
+var dl := {"state": "", "got": 0, "msg": "", "path": ""}   # state: "" | load | ok | err
+var _http: HTTPRequest = null
+
+
+func _init(werk) -> void:
+	w = werk
+	D = _json("v6_beta.json")
+	M = _json("gehaeuse_v6_beta_modell.json")
+	for e in M.get("teile", []):
+		E[str(e.get("id", ""))] = e
+
+
+static func _json(n: String) -> Dictionary:
+	var p := DIR + n
+	if not FileAccess.file_exists(p):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+	return d if typeof(d) == TYPE_DICTIONARY else {}
+
+
+func ok() -> bool:
+	return not D.is_empty() and not M.is_empty()
+
+
+func tx(v) -> String:
+	"""a text of v6_beta.json in the language of the simulator (rm -> de, fr / it -> en -> de)"""
+	if typeof(v) != TYPE_DICTIONARY:
+		return str(v)
+	var L := T.lang()
+	for k in [L, "de" if L == "rm" else "en", "de"]:
+		if str((v as Dictionary).get(k, "")) != "":
+			return str(v[k])
+	return ""
+
+
+func pin() -> Dictionary:
+	return D.get("download", {})
+
+
+func mb(n) -> String:
+	var s := "%.1f" % (float(n) / 1e6)
+	return s if T.lang() == "en" else s.replace(".", ",")
+
+
+func teil(id: String) -> Dictionary:
+	for t in D.get("teile", []):
+		if str(t.get("modell", "")) == id:
+			return t
+	return {}
+
+
+func pname(id: String) -> String:
+	var t := teil(id)
+	if not t.is_empty():
+		return str(t["nr"]) + " " + tx(t["name"])
+	return tx((D.get("modell_namen", {}) as Dictionary).get(id, id))
+
+
+func steps() -> Array:
+	return D.get("schritte", [])
+
+
+# ---- the side panel: the choice and the beta hint -----------------------------------------------------------------------
+func build_ui(v: VBoxContainer) -> void:
+	_ui = {}
+	if not ok():
+		return
+	v.add_child(UI.heading(T.t("Gehäuse")))
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 4)
+	v.add_child(r)
+	var g := ButtonGroup.new()
+	for k in ["v5", "v6"]:
+		var b := Button.new()
+		b.text = T.t("5.4 (Standard)") if k == "v5" else T.t("v6 Beta (ungetestet)")
+		b.toggle_mode = true
+		b.button_group = g
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
+		var kk: String = k
+		b.pressed.connect(func(): w.set_case(kk))
+		r.add_child(b)
+		_ui["case_" + k] = b
+	var wp := PanelContainer.new()
+	wp.add_theme_stylebox_override("panel", UI.box(Color(UI.ORG, 0.13), UI.ORG, 10, 8, 1))
+	v.add_child(wp)
+	var wv := VBoxContainer.new()
+	wv.add_theme_constant_override("separation", 3)
+	wp.add_child(wv)
+	var h := Label.new()
+	h.text = "⚠ " + tx(D.get("hinweis"))
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h.add_theme_color_override("font_color", UI.ORG)
+	wv.add_child(h)
+	var mt := T.t("Vor dem Druck nachmessen") + ":"
+	for n in D.get("nachmessen", []):
+		mt += "\n•  " + tx(n)
+	var ml := UI.small(mt, UI.TXT)
+	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	wv.add_child(ml)
+	var en := UI.small(T.t("Elektronik, Verkabeln und Software: wie Gehäuse 5.4."))
+	en.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	wv.add_child(en)
+	_ui["warn"] = wp
+	var ms := UI.small(tx(D.get("masse")))
+	ms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(ms)
+	_ui["masse"] = ms
+	apply_ui()
+
+
+func apply_ui() -> void:
+	"""show / hide what belongs to v6 or to 5.x in the window"""
+	if _ui.is_empty():
+		return
+	(_ui["case_v5"] as Button).set_pressed_no_signal(not on)
+	(_ui["case_v6"] as Button).set_pressed_no_signal(on)
+	(_ui["warn"] as Control).visible = on
+	(_ui["masse"] as Control).visible = on
+	for k in w._w:
+		if str(k).begins_with("var_row_") or k in ["var_head", "var_masse", "v52", "plates_btn"]:
+			if is_instance_valid(w._w[k]):
+				(w._w[k] as Control).visible = not on
+	if w._w.has("solo_btn") and on:
+		(w._w["solo_btn"] as Control).visible = false
+	if w._w.has("title") and is_instance_valid(w._w["title"]):
+		(w._w["title"] as Label).text = w._title_text()
+	if root != null:
+		root.visible = on
+
+
+func set_on(v: bool) -> void:
+	on = v and ok()
+	sel = ""
+	step = 0
+	if on:
+		ensure_world()
+	apply_ui()
+
+
+# ---- the 3D world -------------------------------------------------------------------------------------------------------
+func ensure_world() -> void:
+	if root != null or w.world == null:
+		return
+	root = Node3D.new()
+	root.name = "gehaeuse_v6_beta"
+	w.world.add_child(root)
+	var ms := GH.load_parts("gehaeuse_v6_beta.glb")
+	for id in E:
+		if not ms.has(id):
+			continue
+		var mi: MeshInstance3D = ms[id]
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color.from_string(str(E[id].get("farbe", "")), Color.GRAY)
+		m.roughness = 0.6
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.material_override = m
+		root.add_child(mi)
+		P[id] = {"mi": mi, "mat": m, "base": m.albedo_color}
+	for k in ms:
+		if (ms[k] as MeshInstance3D).get_parent() == null:
+			(ms[k] as MeshInstance3D).free()
+
+
+func closed() -> void:
+	root = null
+	P = {}
+	sel = ""
+	_ui = {}
+
+
+func _cur() -> Array:
+	return (steps()[step - 1] as Dictionary).get("teile", []) if step > 0 and step <= steps().size() else []
+
+
+func paint() -> void:
+	"""like werkstatt._paint, for v6: the 5.x parts hidden, the v6 parts, the card of the part and the assembly"""
+	for id in w.parts:
+		(w.parts[id]["mi"] as MeshInstance3D).visible = false
+	if root != null:
+		root.visible = true
+	if w._w.has("bench"):
+		(w._w["bench"] as Node3D).position.y = -float(M.get("kippachse_ueber_boden_m", 0.14)) - 0.0005
+	var cur := _cur()
+	for id in P:
+		var p: Dictionary = P[id]
+		var mi: MeshInstance3D = p["mi"]
+		var e: Dictionary = E.get(id, {})
+		var hit: bool = id in cur
+		mi.visible = bool(e.get("druck", false)) or w.inner or hit
+		var ev: Array = e.get("explosion", [0, 0, 0])
+		mi.position = Vector3(float(ev[0]), float(ev[1]), float(ev[2])) * w.explode
+		var m: StandardMaterial3D = p["mat"]
+		var see: bool = w.xray and bool(e.get("druck", false)) and not hit
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if see else BaseMaterial3D.TRANSPARENCY_DISABLED
+		m.albedo_color = Color(p["base"], DRUCK_ALPHA if see else 1.0)
+		var hi: bool = id == sel or hit
+		m.emission_enabled = hi
+		if hi:
+			m.emission = UI.ACC if id == sel else Color("#f59a4a")
+			m.emission_energy_multiplier = 0.55 if id == sel else 0.45
+	var W: Dictionary = w._w
+	(W["explode"] as HSlider).set_value_no_signal(w.explode)
+	(W["xray"] as CheckButton).set_pressed_no_signal(w.xray)
+	(W["inner"] as CheckButton).set_pressed_no_signal(w.inner)
+	var t := teil(sel)
+	(W["name"] as Label).text = pname(sel) if sel != "" else T.t("Teil anklicken – oder einen Schritt der Montage wählen.")
+	var bt := ""
+	if sel != "" and t.is_empty():
+		bt = T.t("Zukaufteil – nur zum Ansehen")
+	elif not t.is_empty():
+		bt = T.t("Druckteil") + " · × %d · %s · %s %s · %s %s" % [int(t["stueck"]), str(t["material"]), T.t("Füllung"), str(t["fuellung"]),
+				T.t("Stützen"), "✓" if bool(t["stuetzen"]) else T.t("keine")]
+		bt += "\n" + T.t("liegt auf") + ": " + tx(t["liegt"]) + " · " + T.t("ca. %s h") % str(t["h"]) + "\n" + str(t["datei"]).get_file()
+	(W["bom"] as Label).text = bt
+	var sn := 0
+	for s in steps():
+		if sel != "" and sel in (s as Dictionary).get("teile", []):
+			sn = int(s["nr"])
+			break
+	(W["pstep"] as Label).text = (T.t("Montage: Schritt %d – %s") % [sn, tx(steps()[sn - 1]["titel"])]) if sn > 0 else ""
+	(W["gostep"] as Button).visible = sn > 0 and sn != step
+	var n := steps().size()
+	if step == 0:
+		(W["snr"] as Label).text = T.t("%d Schritte") % n
+		(W["stitle"] as Label).text = T.t("Montage v6 Beta – kurz")
+		(W["stext"] as Label).text = T.t("Schritt antippen: seine Teile leuchten im 3D.")
+		(W["next"] as Button).text = T.t("Montage starten") + " ▶"
+	else:
+		var s: Dictionary = steps()[step - 1]
+		var names := []
+		for i in s.get("teile", []):
+			names.append(pname(str(i)))
+		(W["snr"] as Label).text = T.t("Schritt %d von %d") % [step, n]
+		(W["stitle"] as Label).text = tx(s["titel"])
+		(W["stext"] as Label).text = tx(s["text"]) + "\n" + " · ".join(names)
+		(W["next"] as Button).text = T.t("Weiter") + " ▶"
+	(W["prev"] as Button).disabled = step <= 1
+	(W["next"] as Button).disabled = step >= n
+	(W["end"] as Button).visible = step > 0
+	(W["sdone"] as CheckBox).visible = false
+	for td in w.TABS:
+		(W["tab_" + str(td[0])] as Button).set_pressed_no_signal(str(td[0]) == w.tab)
+
+
+func pick_at(o: Vector3, d: Vector3) -> String:
+	"""the v6 part on the ray (with «durchsichtig» the bought parts first)"""
+	var best := ""
+	var best_t := INF
+	for pass_ in [0, 1]:
+		for id in P:
+			var p: Dictionary = P[id]
+			var mi: MeshInstance3D = p["mi"]
+			if not mi.visible:
+				continue
+			if w.xray and pass_ == 0 and bool(E.get(id, {}).get("druck", false)):
+				continue
+			var inv := mi.global_transform.affine_inverse()
+			var lo: Vector3 = inv * o
+			var ld: Vector3 = (inv.basis * d).normalized()
+			if mi.mesh.get_aabb().grow(0.002).intersects_ray(lo, ld) == null:
+				continue
+			if not p.has("faces"):
+				p["faces"] = mi.mesh.get_faces()
+			var fs: PackedVector3Array = p["faces"]
+			for i in range(0, fs.size(), 3):
+				var hit = Geometry3D.ray_intersects_triangle(lo, ld, fs[i], fs[i + 1], fs[i + 2])
+				if hit != null and (hit as Vector3).distance_to(lo) < best_t:
+					best_t = (hit as Vector3).distance_to(lo)
+					best = id
+		if best != "" or not w.xray:
+			break
+	return best
+
+
+# ---- the pages (Teile, Einkauf, Drucken): v6 instead of 5.x; the other tabs keep 5.4 with the hint on top ---------------
+func banner(pv: VBoxContainer) -> void:
+	var wp := PanelContainer.new()
+	wp.add_theme_stylebox_override("panel", UI.box(Color(UI.ORG, 0.13), UI.ORG, 10, 8, 1))
+	pv.add_child(wp)
+	var l := Label.new()
+	l.text = "⚠ " + tx(D.get("hinweis")) + "\n" + T.t("Elektronik, Verkabeln und Software: wie Gehäuse 5.4.")
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", UI.ORG)
+	wp.add_child(l)
+
+
+func page(pv: VBoxContainer, tab: String) -> bool:
+	match tab:
+		"teile":
+			pv.add_child(UI.heading(T.t("Druckteile v6 Beta")))
+			for t in D.get("teile", []):
+				var r := HBoxContainer.new()
+				pv.add_child(r)
+				var l: Label = w._lbl(r, "%s  %s  × %d  ·  %s" % [str(t["nr"]), tx(t["name"]), int(t["stueck"]), str(t["material"])])
+				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				var b := Button.new()
+				b.text = T.t("Teil im 3D zeigen")
+				var id := str(t["modell"])
+				b.pressed.connect(func():
+					w.set_tab("uebersicht")
+					w.select(id))
+				r.add_child(b)
+			return true
+		"einkauf":
+			pv.add_child(UI.heading(T.t("Einkauf v6 Beta (nur was neu ist)")))
+			w._lbl(pv, tx(D.get("einkauf_hinweis")), UI.MUT)
+			var sum := 0.0
+			for b in D.get("einkauf", []):
+				sum += float(b.get("preis", 0.0))
+				var v: VBoxContainer = w._card(pv)
+				w._lbl(v, "%s  %s  –  %s%.2f" % [str(b["menge"]), tx(b["name"]), "≈ " if bool(b.get("schaetzung", false)) else "", float(b.get("preis", 0.0))])
+				if str(b.get("nr", "")) != "":
+					w._lbl(v, str(b["nr"]), UI.MUT)
+			w._lbl(pv, T.t("Gesamt (Schätzung)") + ": ≈ %.2f" % sum, UI.TXT, true)
+			return true
+		"drucken":
+			pv.add_child(UI.heading(T.t("Druckdateien v6 Beta")))
+			var br := HBoxContainer.new()
+			br.add_theme_constant_override("separation", 8)
+			pv.add_child(br)
+			var db := Button.new()
+			db.text = "⬇ " + T.t("Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)") % mb(pin().get("groesse", 0))
+			UI.primary(db)
+			db.pressed.connect(download)
+			br.add_child(db)
+			_ui["dl_btn"] = db
+			var ob := Button.new()
+			ob.text = T.t("Ordner öffnen")
+			ob.pressed.connect(func():
+				if not w.has_meta("no_shell"):
+					OS.shell_show_in_file_manager(str(dl["path"])))
+			br.add_child(ob)
+			_ui["dl_open"] = ob
+			var sl: Label = w._lbl(pv, "", UI.MUT)
+			_ui["dl_state"] = sl
+			var shl := "%s  ·  SHA-256 %s" % [str(pin().get("datei", "")), str(pin().get("sha256", ""))]
+			w._lbl(pv, shl, UI.MUT)
+			w._lbl(pv, T.t("Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken)."), UI.MUT)
+			w._lbl(pv, tx(D.get("druck_hinweis")), UI.MUT)
+			for t in D.get("teile", []):
+				var v: VBoxContainer = w._card(pv)
+				w._lbl(v, "%s  %s  × %d" % [str(t["nr"]), tx(t["name"]), int(t["stueck"])])
+				w._lbl(v, "%s  ·  %s %s  ·  %s %s  ·  %s %s  ·  %s" % [str(t["material"]), T.t("Füllung"), str(t["fuellung"]), T.t("Stützen"),
+						"✓" if bool(t["stuetzen"]) else T.t("keine"), T.t("liegt auf"), tx(t["liegt"]), T.t("ca. %s h") % str(t["h"])], UI.MUT)
+			pv.add_child(UI.heading(T.t("Druckplatten (3MF)")))
+			for p in D.get("platten", []):
+				w._lbl(pv, "%s  ·  %s  ·  %s" % [str(p["datei"]).get_file(), str(p["material"]), ", ".join(p["teile"])])
+			_dl_ui()
+			return true
+	return false
+
+
+# ---- download of the Beta ZIP (exact size + SHA-256, else discarded) -------------------------------------------------------
+func target_dir() -> String:
+	if w.has_meta("v6_dir"):                            # tests: an own folder
+		return str(w.get_meta("v6_dir"))
+	var d := OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+	if d == "" or not DirAccess.dir_exists_absolute(d):
+		d = ProjectSettings.globalize_path("user://")
+	return d
+
+
+func check(p: String) -> bool:
+	if not FileAccess.file_exists(p):
+		return false
+	var f := FileAccess.open(p, FileAccess.READ)
+	if f == null or f.get_length() != int(pin().get("groesse", -1)):
+		return false
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	while f.get_position() < f.get_length():
+		h.update(f.get_buffer(1 << 20))
+	return h.finish().hex_encode() == str(pin().get("sha256", "x"))
+
+
+func download() -> void:
+	if dl["state"] == "load" or pin().is_empty():
+		return
+	var dest := target_dir().path_join(str(pin()["datei"]))
+	dl["path"] = dest
+	if check(dest):
+		dl.merge({"state": "ok", "msg": "", "got": int(pin()["groesse"])}, true)
+		_dl_ui()
+		return
+	var part := dest + ".part"
+	if FileAccess.file_exists(part):
+		DirAccess.remove_absolute(part)
+	if _http == null or not is_instance_valid(_http):
+		_http = HTTPRequest.new()
+		_http.use_threads = true
+		w.add_child(_http)
+		_http.request_completed.connect(_done)
+	_http.download_file = part
+	_http.timeout = 900.0
+	_http.max_redirects = 8
+	_http.body_size_limit = int(pin()["groesse"]) + 1
+	var url := str(w.get_meta("v6_url")) if w.has_meta("v6_url") else str(pin()["url"])   # tests: a local server (the pin stays)
+	dl.merge({"state": "load", "msg": "", "got": 0}, true)
+	if _http.request(url, ["User-Agent: MoveEyeSim3D-Bauen"]) != OK:
+		dl.merge({"state": "err", "msg": "request"}, true)
+	_dl_ui()
+
+
+func _done(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
+	var dest := str(dl["path"])
+	var part := dest + ".part"
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200 and check(part):
+		if FileAccess.file_exists(dest):
+			DirAccess.remove_absolute(dest)
+		DirAccess.rename_absolute(part, dest)
+		dl.merge({"state": "ok", "msg": "", "got": int(pin()["groesse"])}, true)
+	else:
+		if FileAccess.file_exists(part):
+			DirAccess.remove_absolute(part)
+		var why := str(result) + "/" + str(code)
+		if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+			why = "sha256"
+		elif result == HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED:
+			why = "sha256"
+		dl.merge({"state": "err", "msg": why}, true)
+	_dl_ui()
+
+
+func poll() -> void:
+	if dl["state"] == "load" and _http != null and is_instance_valid(_http):
+		dl["got"] = _http.get_downloaded_bytes()
+		_dl_ui()
+
+
+func _dl_ui() -> void:
+	if not _ui.has("dl_state") or not is_instance_valid(_ui["dl_state"]):
+		return
+	var s := ""
+	match str(dl["state"]):
+		"load":
+			s = T.t("Lädt … %s von %s MB") % [mb(dl["got"]), mb(pin().get("groesse", 0))]
+		"ok":
+			s = "✓ " + T.t("Gespeichert und geprüft (SHA-256): %s") % str(dl["path"])
+		"err":
+			s = T.t("Prüfsumme oder Grösse falsch – Datei verworfen.") if str(dl["msg"]) == "sha256" else T.t("Download fehlgeschlagen: %s") % str(dl["msg"])
+		_:
+			s = T.t("Nur genau diese Datei wird angenommen (Grösse und SHA-256 geprüft).")
+	(_ui["dl_state"] as Label).text = s
+	(_ui["dl_btn"] as Button).disabled = dl["state"] == "load"
+	(_ui["dl_open"] as Button).visible = dl["state"] == "ok"
+
+
+func info() -> Dictionary:
+	var vis := []
+	for id in P:
+		if (P[id]["mi"] as MeshInstance3D).visible and root != null and root.visible:
+			vis.append(id)
+	return {"on": on, "ok": ok(), "loaded": P.size(), "visible": vis, "sel": sel, "step": step, "steps": steps().size(),
+			"teile": (D.get("teile", []) as Array).size(), "download": dl.duplicate(), "pin": pin().duplicate(),
+			"warn": on and _ui.has("warn") and is_instance_valid(_ui["warn"]) and (_ui["warn"] as Control).visible}
+
+
+func step_of(id: String) -> int:
+	for s in steps():
+		if id != "" and id in (s as Dictionary).get("teile", []):
+			return int(s["nr"])
+	return 0

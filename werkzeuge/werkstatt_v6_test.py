@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""Test «Gehäuse v6 Beta» in der Werkstatt «Bauen» (Teil 639wd / 639vd, Simulator werkstatt_v6.gd).
+
+  python3 werkzeuge/werkstatt_v6_test.py [--datei X.py] [--bilder ORDNER] [--ohne-browser] [--zip ECHTES_BETA_ZIP]
+
+A) ohne Browser (MoveEye im Prozess, temporärer Datenordner):
+   - Selbsttest 639wd (Pin = Daten, Modell, Seite, Offline-Datei ohne v6) und 639wc; werkzeuge/gehaeuse_v6_beta.py --pruefen
+   - 5.4 bleibt der Standard: bau.json / GEH_BAU «version» 5.x, /api/case wie bisher, bau.json und 639v/639vb unverändert
+   - Download über einen lokalen Server (Ersatz-ZIP mit dem Aufbau des echten): veränderte Datei abgelehnt und nichts liegen
+     gelassen, zu grosse Datei abgelehnt, richtige Datei genommen (Grösse + SHA-256), /build/v6beta.zip liefert genau sie,
+     einzelne Dateien aus dem ZIP, unbekannte Namen 404, Pfad-Tricks 404, /api/v6beta, eine Datei, die danach verändert wird,
+     gilt nicht mehr
+   - mit --zip: das echte Beta-ZIP über denselben Weg (echter Pin)
+B) Browser (Playwright, Handy 390 × 844 und PC 1280 × 800): ab Werk 5.4 (v5-Teile sichtbar), «v6 Beta» wählen: Hinweis zum
+   Nachmessen, eigenes Modell geladen, 5.x-Teile weg, Teil antippen, Montage-Schritt leuchtet, Drucken mit Download-Links,
+   zurück auf 5.4; Auswahl bleibt nach Neuladen; Texte in de / fr / it / rm / en; keine JS-Fehler. Bilder nach --bilder.
+"""
+import argparse
+import base64
+import glob
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import zipfile
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HIER)
+PW = "Werkstatt-" + base64.b16encode(os.urandom(4)).decode().lower()
+
+
+def neueste_datei():
+    c = sorted(glob.glob(os.path.join(REPO, "webcam_bewegung_*.py")), key=lambda p: [int(x) for x in re.findall(r"\d+", os.path.basename(p))])
+    return c[-1]
+
+
+def fake_zip(beta):
+    """a small ZIP with the layout of the real Beta ZIP (every file the page offers)"""
+    top = beta["zip_ordner"] + "/"
+    names = [t["datei"] for t in beta["teile"]] + [p["datei"] for p in beta["platten"]] + list(beta["dokumente"])
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w", zipfile.ZIP_STORED) as z:
+        for n in names:
+            z.writestr(top + n, ("solid " + n + "\n").encode() if n.endswith(".stl") else ("# " + n + "\n").encode())
+        z.writestr(top + "Bilder/x.png", b"\x89PNG")
+    return b.getvalue()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--datei", default="")
+    ap.add_argument("--bilder", default="")
+    ap.add_argument("--ohne-browser", action="store_true")
+    ap.add_argument("--zip", default="", help="das echte MoveEye_Gehaeuse_v6_Beta.zip (prüft Pin + Download-Weg)")
+    a = ap.parse_args()
+    datei = os.path.abspath(a.datei or neueste_datei())
+    fehler = []
+
+    def ok(c, what):
+        print(("  ✓ " if c else "  ✗ ") + what, flush=True)
+        if not c:
+            fehler.append(what)
+        return c
+    sys.path.insert(0, HIER)
+    from piper_test import Srv
+    home = tempfile.mkdtemp(prefix="mw_v6beta_")
+    os.environ["MOTIONWATCH_HOME"] = home
+    try:
+        print("Gehäuse v6 Beta · " + os.path.basename(datei), flush=True)
+        r = subprocess.run([sys.executable, os.path.join(HIER, "gehaeuse_v6_beta.py"), "--pruefen"], capture_output=True, text=True)
+        ok(r.returncode == 0, "gehaeuse_v6_beta.py --pruefen: " + (r.stdout + r.stderr).strip()[-200:])
+        ns = {"__name__": "mw_v6beta_test", "__file__": datei}
+        exec(compile(open(datei, encoding="utf-8").read(), datei, "exec"), ns)
+        ns["DATA_DIR"] = home
+        ns["log_event"] = lambda *x, **k: None
+        st = ns["geh6_selftest"]()
+        ok(isinstance(st, str) and not st.startswith("WARNING"), "Selbsttest 639wd: " + str(st))
+        ok(not str(ns["geh_einzel_selftest"]()).startswith("WARNING"), "Selbsttest 639wc (Einzelteil, Platten) unverändert")
+        bau = json.load(open(os.path.join(REPO, "hardware", "gehaeuse", "bau.json"), encoding="utf-8"))
+        ok(str(bau["version"]).startswith("5.") and ns["GEH_BAU"]["version"] == bau["version"], "Gehäuse-Spur bleibt %s (bau.json = 639v)" % bau["version"])
+        gd = subprocess.run(["git", "-C", REPO, "diff", "--name-only", "origin/main", "--", "hardware/gehaeuse", "quelle/639v_daten_gehaeuse.py",
+                             "quelle/639vb_daten_bau3d.py", "werkzeuge/gehaeuse_bauen.py", "simulator3d/inhalte/gehaeuse/gehaeuse.glb",
+                             "simulator3d/inhalte/gehaeuse/modelle.json", "simulator3d/scripts/werkstatt_daten.gd"], capture_output=True, text=True)
+        ok(gd.returncode != 0 or not gd.stdout.strip(), "5.4: Quelle, Modelle und Daten unverändert gegenüber main (%s)" % (gd.stdout.strip().replace("\n", ", ") or "keine"))
+        beta = ns["GEH6_BETA"]
+        ok(beta == {k: v for k, v in json.load(open(os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse", "v6_beta.json"), encoding="utf-8")).items()
+                    if not k.startswith("_")}, "MoveEye und Simulator haben dieselben v6-Daten")
+        CFG = ns["CFG"]
+        CFG.update(https_extra=False, lang="de", tausch_free_gb=0.05, setup_done=True)
+        assert ns["web_pw_set"](PW)[0]
+        ws = ns["WebStream"](None)
+        ws._serve = lambda app, ctx: None
+        ws.start()
+        c = ws.app.test_client(use_cookies=False)
+        H = {"Authorization": "Basic " + base64.b64encode(("admin:" + PW).encode()).decode()}
+        j = c.get("/api/case", headers=H).get_json() or {}
+        ok(j.get("version") == bau["version"], "/api/case meldet weiter Gehäuse %s" % j.get("version"))
+        r = c.get("/build", headers=H)
+        t = r.get_data(as_text=True)
+        ok(r.status_code == 200 and "g6Set" in t and '"v6beta"' in t and "/*GEH6" not in t, "/build enthält v6 Beta (Daten, Auswahl)")
+        r = c.get("/build/gehaeuse_v6_beta.glb", headers=H)
+        import gzip
+        g = gzip.decompress(r.get_data())
+        ok(r.status_code == 200 and g[:4] == b"glTF" and hashlib.sha256(g).hexdigest() == ns["GEH6_GLB"][0], "/build/gehaeuse_v6_beta.glb = Modell (%d KB)" % (len(g) // 1024))
+        # --- download with a stand-in ZIP (the pin of the real one stays in the file; here a pin for the stand-in)
+        pin0 = dict(ns["GEH6_PIN"])
+        srv = Srv()
+        fz = fake_zip(beta)
+        pfad = "/" + pin0["tag"] + "/" + pin0["datei"]
+        srv.files[pfad] = fz
+        ns["GEH6_PIN"].update(groesse=len(fz), sha256=hashlib.sha256(fz).hexdigest())
+        ns["GEH6_SRC"]["url"] = srv.url + pin0["tag"] + "/" + pin0["datei"]
+        j = c.get("/api/v6beta", headers=H).get_json() or {}
+        ok(j.get("ok") and not j.get("have") and j.get("tag") == pin0["tag"], "/api/v6beta: noch nicht da")
+        srv.tamper.add(pfad)
+        okk, err = ns["geh6_download"](wait=True)
+        ok(not okk and "checksum" in err and not os.path.exists(ns["geh6_path"]()) and not os.path.exists(ns["geh6_path"]() + ".part"),
+           "veränderte Datei abgelehnt, nichts liegt da (%s)" % err)
+        srv.tamper.discard(pfad)
+        srv.extra = b"x" * 7
+        okk, err = ns["geh6_download"](wait=True)
+        ok(not okk and not os.path.exists(ns["geh6_path"]()), "zu grosse Datei abgelehnt (%s)" % err)
+        srv.extra = b""
+        r = c.get("/build/v6beta.zip", headers=H)
+        ok(r.status_code in (202, 503) and "GitHub" in r.get_data(as_text=True), "/build/v6beta.zip ohne Datei: Seite statt Datei (%d)" % r.status_code)
+        for _i in range(100):
+            if not ns["GEH6_DL"]["running"]:
+                break
+            time.sleep(0.05)
+        ns["GEH6_DL"]["msg"] = ""
+        okk, err = ns["geh6_download"](wait=True)
+        ok(okk and ns["geh6_have"](), "richtige Datei geladen und geprüft (%s)" % (err or "ok"))
+        r = c.get("/build/v6beta.zip", headers=H)
+        ok(r.status_code == 200 and r.get_data() == fz and pin0["datei"] in r.headers.get("Content-Disposition", ""), "/build/v6beta.zip liefert genau die geprüfte Datei")
+        n0 = beta["teile"][0]["datei"]
+        r = c.get("/build/v6beta/datei/" + n0, headers=H)
+        ok(r.status_code == 200 and r.get_data() == ("solid " + n0 + "\n").encode() and r.headers.get("Content-Disposition", "").startswith("attachment"),
+           "eine STL aus dem ZIP (%s)" % n0)
+        r = c.get("/build/v6beta/datei/" + beta["platten"][0]["datei"], headers=H)
+        ok(r.status_code == 200, "eine Platte (3MF) aus dem ZIP")
+        r = c.get("/build/v6beta/datei/LIESMICH.md", headers=H)
+        ok(r.status_code == 200 and r.mimetype == "text/plain" and "inline" in r.headers.get("Content-Disposition", ""), "Anleitung als Text lesbar")
+        for bad in ("Bilder/x.png", "../settings.json", "STL/../../x", "%2e%2e/LIESMICH.md"):
+            ok(c.get("/build/v6beta/datei/" + bad, headers=H).status_code == 404, "nicht angebotene Datei 404: " + bad)
+        j = c.get("/api/v6beta", headers=H).get_json() or {}
+        ok(j.get("have") is True and j.get("sha256") == ns["GEH6_PIN"]["sha256"], "/api/v6beta: liegt da, mit Prüfsumme")
+        with open(ns["geh6_path"](), "r+b") as f:                 # changed afterwards on the card: no longer accepted
+            f.seek(10); b = f.read(1); f.seek(10); f.write(bytes([b[0] ^ 1]))
+        ok(not ns["geh6_have"]() and not os.path.exists(ns["geh6_path"]()), "nachträglich veränderte Datei gilt nicht mehr und wird entfernt")
+        okk, err = ns["geh6_download"](wait=True)
+        ok(okk and ns["geh6_have"](), "danach neu geladen")
+        if a.zip:
+            real = open(a.zip, "rb").read()
+            ns["GEH6_PIN"].update(pin0)
+            ok(len(real) == pin0["groesse"] and hashlib.sha256(real).hexdigest() == pin0["sha256"], "echtes Beta-ZIP = Pin in der Hauptdatei")
+            srv.files[pfad] = real
+            shutil.rmtree(os.path.dirname(ns["geh6_path"]()), ignore_errors=True)
+            ns["_GEH6_OK"].clear()
+            okk, err = ns["geh6_download"](wait=True)
+            ok(okk and ns["geh6_have"](), "echtes Beta-ZIP über den Download-Weg geprüft")
+            for n in ns["geh6_namen"]():
+                b_, fn = ns["geh6_datei"](n)
+                if b_ is None or not b_:
+                    ok(False, "fehlt im echten ZIP: " + n)
+            ok(True, "alle %d angebotenen Dateien im echten ZIP" % len(ns["geh6_namen"]()))
+        if not a.ohne_browser:
+            browser(ns, ws, a, ok, beta)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+    print("Werkstatt v6 Beta: " + ("OK" if not fehler else "FEHLGESCHLAGEN (%d)" % len(fehler)))
+    return 1 if fehler else 0
+
+
+def browser(ns, ws, a, ok, beta):
+    from werkzeug.serving import make_server
+    httpd = make_server("127.0.0.1", 0, ws.app, threaded=True)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    base = "http://127.0.0.1:%d" % httpd.server_port
+    if a.bilder:
+        os.makedirs(a.bilder, exist_ok=True)
+    from playwright.sync_api import sync_playwright
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(args=["--no-proxy-server", "--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+            for name, kw in (("handy", dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2)),
+                             ("pc", dict(viewport={"width": 1280, "height": 800}))):
+                ctx = br.new_context(http_credentials={"username": "admin", "password": PW}, **kw)
+                pg = ctx.new_page()
+                fe = []
+                pg.on("pageerror", lambda e: fe.append(str(e)[:300]))
+                pg.on("console", lambda m: fe.append("console: " + m.text[:200]) if m.type == "error" and "favicon" not in m.text else None)
+                pg.goto(base + "/build#uebersicht", wait_until="domcontentloaded")
+                pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info", timeout=90000)
+                i5 = pg.evaluate("() => BV.api.v6info()")
+                ok(not pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case-v5.on").count() == 1 and i5["v5visible"] > 5 and i5["loaded"] == 0,
+                   name + ": ab Werk Gehäuse 5.4 (%d Teile sichtbar, v6 nicht geladen)" % i5["v5visible"])
+                ok(pg.locator("#g6-warn").is_hidden(), name + ": kein Beta-Hinweis bei 5.4")
+                if a.bilder:
+                    pg.screenshot(path=os.path.join(a.bilder, "mw_%s_1_standard_5-4.png" % name))
+                pg.click("#g-case-v6")
+                pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)
+                pg.wait_for_timeout(400)
+                i6 = pg.evaluate("() => BV.api.v6info()")
+                ok(i6["v5visible"] == 0 and len(i6["visible"]) >= 17, name + ": v6 Beta – eigenes Modell (%d Teile), 5.x-Teile ausgeblendet" % len(i6["visible"]))
+                w = pg.locator("#g6-warn")
+                ok(w.is_visible() and "ungetestet" in w.inner_text() and "nachmessen" in w.inner_text() and "X1206" in w.inner_text(),
+                   name + ": Hinweis «Beta – ungetestet» mit Nachmessen sichtbar")
+                ok("6 Beta" in pg.inner_text("#g-ver"), name + ": Kopf zeigt «6 Beta»")
+                if a.bilder:
+                    pg.screenshot(path=os.path.join(a.bilder, "mw_%s_2_v6_beta.png" % name))
+                    pg.locator("#v3d").scroll_into_view_if_needed()
+                    pg.wait_for_timeout(300)
+                    pg.screenshot(path=os.path.join(a.bilder, "mw_%s_2b_v6_3d.png" % name))
+                pg.evaluate("() => BV.api.select6('head')")
+                pg.wait_for_timeout(200)
+                info = pg.inner_text("#v3d-info")
+                if a.bilder:
+                    pg.locator("#v3d").scroll_into_view_if_needed()
+                    pg.screenshot(path=os.path.join(a.bilder, "mw_%s_2c_teil_kopf.png" % name))
+                ok("Kopf 66" in info and "STL" in info, name + ": Teil antippen zeigt Druck-Infos und STL (%s)" % info.splitlines()[0][:40])
+                pg.locator("#v3d").scroll_into_view_if_needed()
+                pg.wait_for_timeout(200)
+                bx = pg.locator("#v3d canvas").bounding_box()
+                if bx:                                             # a real tap/click in the middle of the picture hits a v6 part
+                    pg.evaluate("() => BV.api.select6('')")
+                    if name == "handy":
+                        pg.touchscreen.tap(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] * 0.55)
+                    else:
+                        pg.mouse.click(bx["x"] + bx["width"] / 2, bx["y"] + bx["height"] * 0.55)
+                    pg.wait_for_timeout(300)
+                    s6 = pg.evaluate("() => BV.sel6")
+                    ok(bool(s6), name + ": Tippen ins Bild trifft ein v6-Teil (%s)" % s6)
+                pg.evaluate("() => gTab('drucken')")
+                pg.wait_for_timeout(300)
+                ok(pg.locator("#g6-zip").is_visible() and pg.locator("#g6-druck a.fl").count() >= len(beta["teile"]) + len(beta["platten"]),
+                   name + ": Drucken – ZIP und einzelne Dateien (%d Links)" % pg.locator("#g6-druck a.fl").count())
+                ok(pg.locator("#g-print").is_hidden(), name + ": Drucken – Tabelle von 5.4 ausgeblendet")
+                st = pg.inner_text("#g6-st")
+                ok("geprüft" in st or "SHA-256" in st, name + ": Zustand des Downloads mit Prüfsumme (%s)" % st[:60])
+                if a.bilder:
+                    pg.screenshot(path=os.path.join(a.bilder, "mw_%s_3_drucken.png" % name), full_page=True)
+                pg.evaluate("() => gTab('montage')")
+                pg.click("#g6-s7 .tx")
+                pg.wait_for_timeout(300)
+                i7 = pg.evaluate("() => BV.api.v6info()")
+                ok(i7["step"] == 7 and "Lampen" in pg.inner_text("#v3d-info"), name + ": Montage-Schritt 7 gewählt, Teile leuchten")
+                if a.bilder:
+                    pg.screenshot(path=os.path.join(a.bilder, "mw_%s_4_montage.png" % name))
+                pg.evaluate("() => gTab('einkauf')")
+                ok(pg.locator("#g6-einkauf tr").count() >= len(beta["einkauf"]) and pg.locator("#g-buy").is_hidden(), name + ": Einkauf v6 statt 5.4")
+                pg.reload(wait_until="domcontentloaded")
+                pg.wait_for_function("() => window.BV_V6 > 10", timeout=90000)
+                ok(pg.evaluate("document.body.classList.contains('v6')"), name + ": Wahl bleibt nach dem Neuladen (dieser Browser)")
+                pg.click("#g-case-v5")
+                pg.wait_for_timeout(500)
+                i5b = pg.evaluate("() => BV.api.v6info()")
+                ok(not pg.evaluate("document.body.classList.contains('v6')") and i5b["v5visible"] > 5 and not i5b["visible"], name + ": zurück auf 5.4")
+                if name == "handy":
+                    sw = pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                    ok(sw <= 1, name + ": Seite nicht breiter als das Handy (%d)" % sw)
+                    for L in ("fr", "it", "rm", "en", "de"):
+                        with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
+                            pg.evaluate("k => { langSet(k); }", L)
+                        pg.wait_for_function("() => window.BV_READY > 0", timeout=90000)
+                        pg.click("#g-case-v6")
+                        pg.wait_for_timeout(300)
+                        lab = pg.inner_text("#g-case-v6")
+                        wt = pg.inner_text("#g6-warn")
+                        want = {"fr": "bêta", "it": "beta", "rm": "betg testada", "en": "untested", "de": "ungetestet"}[L]
+                        ok(want in lab.lower() and beta["hinweis"][L][:12] in wt, "%s: Auswahl und Hinweis in der Sprache (%s)" % (L, lab))
+                        if a.bilder and L in ("fr", "rm"):
+                            pg.screenshot(path=os.path.join(a.bilder, "mw_handy_sprache_%s.png" % L))
+                    pg.click("#g-case-v5")
+                ok(not fe, name + ": keine JS-Fehler" + (" – " + " | ".join(fe[:3]) if fe else ""))
+                ctx.close()
+            br.close()
+    finally:
+        httpd.shutdown()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

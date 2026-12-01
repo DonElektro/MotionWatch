@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Gehäuse v6 BETA in der Werkstatt «Bauen» (MoveEye /build und Simulator Mehr → Bauen), Auftrag des Besitzers 01.12.2026:
+v6 daneben als «Gehäuse v6 (Beta – ungetestet)», 5.4 bleibt der Standard und unverändert.
+
+Eine Quelle für beide: simulator3d/inhalte/gehaeuse/v6_beta.json (von Hand, 5 Sprachen: Hinweis, Nachmessen, Teile, Platten,
+Einkauf, Montage, Download-Pin) + das vereinfachte 3D-Modell gehaeuse_v6_beta.glb / gehaeuse_v6_beta_modell.json (aus der
+Quelle hardware/gehaeuse/Quellcode/v6/, Zweig geh-v6-entwurf). Daraus macht dieses Werkzeug quelle/639vd_daten_v6_beta.py
+(MoveEye). bau.json, gehaeuse_bauen.py, 639v / 639vb und die Gehäuse-Spur 5.4.0 bleiben unberührt (keine neue Gehäuse-Nummer).
+
+Druckdaten: EIN Beta-ZIP als Release-Asset (Vorschlag Tag «geh6-beta-1», Vorabversion, nie «latest» – der Bausatz-Link
+releases/latest/download/MoveEye_Bausatz.zip bleibt beim Gehäuse 5.x). Grösse + SHA-256 stehen in v6_beta.json «download» und
+damit in der signierten MoveEye-Hauptdatei (639vd): MoveEye und der Simulator nehmen nur genau diese Datei.
+
+    python3 werkzeuge/gehaeuse_v6_beta.py --modell [--quelle DIR]   # 3D-Modell neu (DIR = Quellcode mit v6/, ca. 3–6 min)
+    python3 werkzeuge/gehaeuse_v6_beta.py --daten                   # quelle/639vd_daten_v6_beta.py neu (schnell)
+    python3 werkzeuge/gehaeuse_v6_beta.py --pruefen                 # passt 639vd zu den Quellen? Pin + Daten stimmig? (Exit 1)
+    python3 werkzeuge/gehaeuse_v6_beta.py --zip DATEI               # das Beta-ZIP gegen den Pin und die Dateiliste prüfen
+    python3 werkzeuge/gehaeuse_v6_beta.py --release-befehl DATEI    # zeigt den gh-Befehl für den Release (führt nichts aus)
+"""
+import argparse
+import base64
+import gzip
+import hashlib
+import json
+import os
+import re
+import sys
+import zipfile
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HIER)
+SIMDIR = os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse")
+DATEN = os.path.join(SIMDIR, "v6_beta.json")
+GLB = os.path.join(SIMDIR, "gehaeuse_v6_beta.glb")
+MODELL = os.path.join(SIMDIR, "gehaeuse_v6_beta_modell.json")
+MW_OUT = os.path.join(REPO, "quelle", "639vd_daten_v6_beta.py")
+LANGS = ("de", "en", "fr", "it", "rm")
+TAG_RE = re.compile(r"^geh6-beta-\d{1,3}$")
+
+# Teil-id im Modell -> (Nummer der Druckdatei oder "", Gruppe base | pan | tilt, Auflösung mm, Farbe, aussen, Höhe Explosion mm)
+FARBE_GRAU, FARBE_KOPF, FARBE_TPU, FARBE_ASA = "#9a9ea3", "#e8892a", "#3a3f45", "#5d6670"
+TEILE_3D = {
+    "tub": ("01", "base", 1.3, FARBE_GRAU, True, 0),
+    "lid": ("02", "base", 1.1, FARBE_GRAU, True, 45),
+    "turntable": ("03", "pan", 0.8, FARBE_GRAU, True, 75),
+    "yoke": ("04", "pan", 0.8, FARBE_GRAU, True, 95),
+    "arm2": ("05", "pan", 0.8, FARBE_GRAU, True, 105),
+    "head": ("06", "tilt", 0.8, FARBE_KOPF, True, 135),
+    "side": ("07", "tilt", 0.7, FARBE_KOPF, True, 135),
+    "holder": ("08", "tilt", 0.8, FARBE_ASA, True, 140),
+    "half_a": ("10", "base", 0.7, FARBE_GRAU, True, 70),
+    "half_b": ("11", "base", 0.7, FARBE_GRAU, True, 70),
+    "tpu": ("12", "base", 0.6, FARBE_TPU, True, 62),
+    "gasket": ("13", "base", 0.6, FARBE_TPU, True, 55),
+    "diff": ("14", "tilt", 0.5, "#f2f2ea", True, 150),
+    "cage": ("15", "base", 0.6, FARBE_GRAU, True, -25),
+    "innen": ("16", "base", 0.9, FARBE_GRAU, False, 25),
+    "feet": ("17", "base", 0.7, FARBE_TPU, True, -15),
+    "halter": ("18", "base", 1.3, "#7d8288", True, -45),
+    # zugekaufte Teile (Innenleben): nur zum Ansehen, kein Druck
+    "x1206": ("", "base", 1.0, "#2f6b3a", False, 10),
+    "cells": ("", "base", 1.2, "#4a74b8", False, 5),
+    "pi": ("", "base", 1.0, "#2f8a4a", False, 20),
+    "cooler": ("", "base", 1.0, "#30343a", False, 22),
+    "speaker": ("", "base", 1.0, "#30343a", False, 8),
+    "pca": ("", "base", 1.0, "#3b5bb8", False, 30),
+    "wcam": ("", "base", 0.7, "#c8c8c8", False, 0),
+    "cam3": ("", "tilt", 0.6, "#2f8a4a", False, 140),
+    "therm": ("", "tilt", 0.6, "#2f6b3a", False, 140),
+    "servo2": ("", "tilt", 0.8, "#2b5fb3", False, 130),
+    "lens_w": ("", "tilt", 0.6, "#e8e8e8", False, 145),
+    "lens_ir": ("", "tilt", 0.6, "#5a2a2a", False, 145),
+    "hs_w": ("", "tilt", 0.7, "#b0b4b8", False, 145),
+    "hs_ir": ("", "tilt", 0.7, "#b0b4b8", False, 145),
+    "tube": ("", "tilt", 0.5, "#c0c4c8", False, 135),
+    "bearing2": ("", "pan", 0.5, "#b0b4b8", False, 105),
+}
+
+
+def lade(p):
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def sha_datei(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+# ---------------------------------------------------------------------------------------------------------------- 3D-Modell
+def baue_modell(quelle):
+    """das vereinfachte Modell aus der v6-Quelle (Runde 8, Kopf in Grundstellung, Pan 180 wie die Bilder des Entwurfs)"""
+    import time
+    import numpy as np
+    sys.path.insert(0, HIER)
+    import gehaeuse_bauen as gb                                  # nur lesend: zu_godot, normalen, schreibe_glb
+    v6 = os.path.join(os.path.abspath(quelle), "v6")
+    if not os.path.isfile(os.path.join(v6, "v6_druck.py")):
+        sys.exit("v6-Quelle fehlt: %s/v6_druck.py (Zweig geh-v6-entwurf; z. B. git archive <commit> hardware/gehaeuse/Quellcode)" % v6)
+    os.environ["V6_RUNDE"] = "8"
+    sys.path.insert(0, v6)
+    import v6_druck as d                                         # noqa: E402
+    e = d.e
+    from csg import T, R                                         # noqa: E402
+    from export import mesh                                      # noqa: E402
+    from decimate import cluster_qem                             # noqa: E402
+    import pantilt as pt                                         # noqa: E402
+    P = e.placed_r3(0.0, 180.0, intern=True)
+
+    def pan_frame(n):
+        return T([e.R3_AX, e.R3_AY, e.R3_PAN_Z0], R([0, 0, 180.0], n))
+    P["turntable"] = pan_frame(d.teil_drehteller())              # Druckfassung: mit Kabelhaken
+    P["arm2"] = pan_frame(e.arm2_part())
+    P["innen"] = d.teil_innenhalter()                            # Koordinaten = Unterteil
+    P["halter"] = d.teil_halter()
+    org = np.array([e.R3_AX, e.R3_AY, e.R3_PAN_Z0 + pt.AXZ], float)   # Kippachse auf der Pan-Achse (wie gehaeuse.glb)
+    teile, meta, t_all = [], [], time.time()
+    for i, (nr, grp, h, col, aussen, lvl) in TEILE_3D.items():
+        if i not in P:
+            sys.exit("Teil fehlt in der v6-Quelle: " + i)
+        t0 = time.time()
+        v, f = mesh(P[i], h)
+        v1, f1 = cluster_qem(v, f, h * 3.0)
+        g = gb.zu_godot(v1, org)
+        gv, gn, gf = gb.normalen(g, f1)
+        teile.append((i, gv, gn, gf, col))
+        meta.append({"id": i, "nr": nr, "gruppe": grp, "farbe": col, "aussen": aussen, "druck": bool(nr), "dreiecke": int(len(gf)),
+                     "mitte": [round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
+                     "groesse": [round(float(x), 4) for x in g.max(0) - g.min(0)], "_lvl": lvl})
+        print(f"  {i:10s} {len(f):7d} -> {len(gf):6d} Dreiecke  {time.time() - t0:5.1f}s", flush=True)
+    tub = next(m for m in meta if m["id"] == "tub")["mitte"]
+    for m in meta:                                               # Explosion: Höhe + etwas vom Mittelpunkt weg (wie 5.x)
+        ax = [0.0, 0.0, tub[2]] if m["gruppe"] == "base" else [0.0, 0.0, 0.0]
+        sp = 0.35 if m["gruppe"] == "base" else 0.6
+        lvl = m.pop("_lvl")
+        m["explosion"] = [round((m["mitte"][0] - ax[0]) * sp, 4), round(lvl / 1000.0, 4), round((m["mitte"][2] - ax[2]) * sp, 4)]
+    gb.schreibe_glb(GLB, teile)
+    with open(GLB + ".import", "w") as fh:
+        fh.write('[remap]\n\nimporter="keep"\n')
+    unten = min(m["mitte"][1] - m["groesse"][1] / 2 for m in meta)   # tiefster Punkt (Halter Wand / Baum unter den Füssen)
+    man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 8, Zweig "
+                       "geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung "
+                       "Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
+           "glb_sha256": sha_datei(GLB), "dreiecke": sum(m["dreiecke"] for m in meta),
+           "kippachse_ueber_boden_m": round(-unten, 4), "fuesse_m": 0.0, "teile": meta}
+    with open(MODELL, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(man, ensure_ascii=False, indent=1) + "\n")
+    print(f"v6 Beta: {man['dreiecke']} Dreiecke, {os.path.getsize(GLB) // 1024} KB, {time.time() - t_all:.0f}s")
+
+
+# ---------------------------------------------------------------------------------------------------------------- Prüfungen
+def pruefe_daten(D, M=None):
+    """-> Liste der Probleme (leer = gut)"""
+    p = []
+    dl = D.get("download") or {}
+    if not TAG_RE.match(str(dl.get("tag", ""))):
+        p.append("download.tag muss geh6-beta-N sein (kein geh-X.Y.Z: die Gehäuse-Spur 5.4 bleibt)")
+    if dl.get("url") != "https://github.com/DonElektro/MotionWatch/releases/download/%s/%s" % (dl.get("tag"), dl.get("datei")):
+        p.append("download.url muss genau …/releases/download/<tag>/<datei> sein")
+    if not (isinstance(dl.get("groesse"), int) and 0 < dl["groesse"] <= 64 * 1024 * 1024):
+        p.append("download.groesse fehlt oder > 64 MiB")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(dl.get("sha256", ""))):
+        p.append("download.sha256 fehlt")
+    if not re.fullmatch(r"[A-Za-z0-9_.\-]+\.zip", str(dl.get("datei", ""))):
+        p.append("download.datei")
+    for k in ("titel", "hinweis", "masse", "ersetzt_nicht"):
+        if not all(str((D.get(k) or {}).get(L, "")).strip() for L in LANGS):
+            p.append(k + ": nicht in allen 5 Sprachen")
+    for i, n in enumerate(D.get("nachmessen") or []):
+        if not all(str(n.get(L, "")).strip() for L in LANGS):
+            p.append("nachmessen %d: Sprache fehlt" % i)
+    nrs = set()
+    for t in D.get("teile") or []:
+        nrs.add(t["nr"])
+        if not all(str(t["name"].get(L, "")).strip() for L in LANGS):
+            p.append("teil %s: Name nicht in allen Sprachen" % t["nr"])
+        if not re.fullmatch(r"STL/MoveEye_v6-Test_%s_[A-Za-z0-9_]+\.stl" % t["nr"], t.get("datei", "")):
+            p.append("teil %s: datei" % t["nr"])
+        if not all(str((t.get("liegt") or {}).get(L, "")).strip() for L in LANGS):
+            p.append("teil %s: liegt" % t["nr"])
+    for pl in D.get("platten") or []:
+        if not re.fullmatch(r"Platten/MoveEye_v6-Test_Platte_[A-G]_[A-Za-z_]+\.3mf", pl.get("datei", "")):
+            p.append("platte " + str(pl.get("id")))
+        if not set(pl.get("teile") or []) <= nrs:
+            p.append("platte %s: unbekannte Teile" % pl.get("id"))
+    for s in D.get("schritte") or []:
+        if not all(str(s["titel"].get(L, "")).strip() and str(s["text"].get(L, "")).strip() for L in LANGS):
+            p.append("schritt %s: Sprache fehlt" % s.get("nr"))
+    for b in D.get("einkauf") or []:
+        if not all(str((b.get("name") or {}).get(L, "")).strip() for L in LANGS):
+            p.append("einkauf %s: Sprache fehlt" % b.get("id"))
+    if [s["nr"] for s in D.get("schritte") or []] != list(range(1, len(D.get("schritte") or []) + 1)):
+        p.append("schritte: Nummern 1..N")
+    if M is not None:
+        ids = {m["id"] for m in M.get("teile") or []}
+        for t in D.get("teile") or []:
+            if t.get("modell") and t["modell"] not in ids:
+                p.append("teil %s: Modell-Teil %s fehlt im 3D-Modell" % (t["nr"], t["modell"]))
+        for s in D.get("schritte") or []:
+            for i in s.get("teile") or []:
+                if i not in ids:
+                    p.append("schritt %s: Modell-Teil %s fehlt" % (s["nr"], i))
+        named = {t.get("modell") for t in D.get("teile") or []} | set(D.get("modell_namen") or {})
+        for i in sorted(ids - named):
+            p.append("Modell-Teil %s ohne Namen (teile.modell oder modell_namen)" % i)
+        for i, n in (D.get("modell_namen") or {}).items():
+            if not all(str(n.get(L, "")).strip() for L in LANGS):
+                p.append("modell_namen %s: Sprache fehlt" % i)
+        if os.path.isfile(GLB) and sha_datei(GLB) != M.get("glb_sha256"):
+            p.append("gehaeuse_v6_beta.glb passt nicht zu gehaeuse_v6_beta_modell.json (--modell)")
+    return p
+
+
+def zip_namen(D):
+    """die Dateien, die die Werkstatt einzeln aus dem Beta-ZIP anbietet (Pfade im ZIP ohne den obersten Ordner)"""
+    return [t["datei"] for t in D.get("teile") or []] + [p["datei"] for p in D.get("platten") or []] + list(D.get("dokumente") or [])
+
+
+def pruefe_zip(D, pfad):
+    p = []
+    dl = D["download"]
+    if os.path.getsize(pfad) != dl["groesse"]:
+        p.append("Grösse %d statt %d" % (os.path.getsize(pfad), dl["groesse"]))
+    if sha_datei(pfad) != dl["sha256"]:
+        p.append("SHA-256 passt nicht zum Pin in v6_beta.json")
+    with zipfile.ZipFile(pfad) as z:
+        ns = set(z.namelist())
+    top = D.get("zip_ordner", "") + "/"
+    for n in zip_namen(D):
+        if top + n not in ns:
+            p.append("fehlt im ZIP: " + top + n)
+    return p
+
+
+# ---------------------------------------------------------------------------------------------------------------- MoveEye-Teil
+def mw_text():
+    D = lade(DATEN)
+    M = lade(MODELL)
+    with open(GLB, "rb") as f:
+        glb = f.read()
+    gz = base64.b64encode(gzip.compress(glb, 9, mtime=0)).decode()
+    mt = {"kippachse_ueber_boden_m": M["kippachse_ueber_boden_m"], "fuesse_m": M.get("fuesse_m", 0.0),
+          "teile": [{k: m[k] for k in ("id", "nr", "gruppe", "aussen", "druck", "mitte", "groesse", "explosion", "farbe")} for m in M["teile"]]}
+    J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    return ("#@ MoveEye – Teil 639vd: Daten Gehäuse v6 BETA (ungetestet) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, "
+            "Einkauf, Montage, Download-Pin des Beta-ZIP (Release-Asset, Grösse + SHA-256) und das vereinfachte 3D-Modell. Erzeugt von "
+            "werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON "
+            "HAND ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.\n"
+            "# ----------------------------------------------------------------------------\n"
+            "# GEH6_BETA: v6_beta.json ohne Kommentare; GEH6_PIN steht AUSSERHALB der Zusatz-ZIP in der signierten Hauptdatei (Grösse +\n"
+            "# SHA-256 + Adresse des Beta-ZIP): MoveEye nimmt nur genau diese Datei. GEH6_GLB: [sha256, Grösse, gzip+base64] des Modells.\n"
+            "# Gehäuse 5.4 (bau.json, 639v, 639vb) bleibt der Standard und unverändert.\n"
+            "# ----------------------------------------------------------------------------\n"
+            "GEH6_PIN = " + repr({k: D["download"][k] for k in ("tag", "datei", "groesse", "sha256", "url")}) + "\n"
+            "GEH6_BETA = json.loads(r\"\"\"" + J({k: v for k, v in D.items() if not k.startswith("_")}) + "\"\"\")\n"
+            "GEH6_M3 = json.loads(r\"\"\"" + J(mt) + "\"\"\")\n"
+            "GEH6_GLB = [" + repr(M["glb_sha256"]) + ", " + str(len(glb)) + ", '" + gz + "']\n")
+
+
+def schreibe_mw():
+    t = mw_text()
+    with open(MW_OUT, "w", encoding="utf-8") as f:
+        f.write(t)
+    print("geschrieben:", os.path.relpath(MW_OUT, REPO), "(%d KB)" % (len(t) // 1024))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--modell", action="store_true")
+    ap.add_argument("--quelle", default=os.path.join(REPO, "hardware", "gehaeuse", "Quellcode"))
+    ap.add_argument("--daten", action="store_true")
+    ap.add_argument("--pruefen", action="store_true")
+    ap.add_argument("--zip")
+    ap.add_argument("--release-befehl")
+    a = ap.parse_args()
+    if a.modell:
+        baue_modell(a.quelle)
+    if a.daten:
+        schreibe_mw()
+    if a.zip:
+        D = lade(DATEN)
+        p = pruefe_zip(D, a.zip)
+        print("\n".join(p) if p else "Beta-ZIP OK: %s (%d Bytes, SHA-256 wie der Pin, %d Dateien gefunden)" % (a.zip, D["download"]["groesse"], len(zip_namen(D))))
+        if p:
+            sys.exit(1)
+    if a.release_befehl:
+        D = lade(DATEN)
+        p = pruefe_zip(D, a.release_befehl)
+        if p:
+            sys.exit("\n".join(p))
+        dl = D["download"]
+        print("# Vorabversion, nie «latest» (der Bausatz-Link releases/latest bleibt bei Gehäuse 5.x):")
+        print("gh release create %s %s -R DonElektro/MotionWatch --prerelease --latest=false --title %s --notes %s" % (
+            dl["tag"], a.release_befehl, json.dumps("MoveEye Gehäuse v6 – BETA, ungetestet"),
+            json.dumps("Nur zum Ansehen und für einen Probedruck. Vor dem Druck nachmessen: X1206-Höhe mit Akkus, Thermal-90-Platine, "
+                       "Lampen. Gehäuse 5.4 bleibt der Standard. SHA-256 " + dl["sha256"])))
+    if a.pruefen:
+        D = lade(DATEN)
+        M = lade(MODELL) if os.path.isfile(MODELL) else None
+        p = pruefe_daten(D, M)
+        if M is None:
+            p.append("gehaeuse_v6_beta_modell.json fehlt (--modell)")
+        elif not os.path.isfile(MW_OUT):
+            p.append("quelle/639vd_daten_v6_beta.py fehlt (--daten)")
+        else:
+            with open(MW_OUT, encoding="utf-8") as f:
+                if f.read() != mw_text():
+                    p.append("quelle/639vd_daten_v6_beta.py passt nicht zu v6_beta.json / dem Modell – werkzeuge/gehaeuse_v6_beta.py --daten")
+        print("\n".join(p) if p else "v6 Beta: Daten, Modell und 639vd passen zusammen")
+        if p:
+            sys.exit(1)
+    if not (a.modell or a.daten or a.zip or a.pruefen or a.release_befehl):
+        ap.print_help()
+
+
+if __name__ == "__main__":
+    main()

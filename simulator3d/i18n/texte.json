@@ -60831,5 +60831,125 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
+ },
+ "5.4 (Standard)": {
+  "en": "5.4 (standard)",
+  "fr": "5.4 (standard)",
+  "it": "5.4 (standard)",
+  "rm": "5.4 (standard)"
+ },
+ "v6 Beta (ungetestet)": {
+  "en": "v6 beta (untested)",
+  "fr": "v6 bêta (non testé)",
+  "it": "v6 beta (non testata)",
+  "rm": "v6 beta (betg testada)"
+ },
+ "Vor dem Druck nachmessen": {
+  "en": "Measure before printing",
+  "fr": "Mesurer avant d'imprimer",
+  "it": "Misurare prima di stampare",
+  "rm": "Mesirar avant che stampar"
+ },
+ "Elektronik, Verkabeln und Software: wie Gehäuse 5.4.": {
+  "en": "Electronics, wiring and software: as case 5.4.",
+  "fr": "Électronique, câblage et logiciel : comme le boîtier 5.4.",
+  "it": "Elettronica, cablaggio e software: come la custodia 5.4.",
+  "rm": "Electronica, cablar e software: sco la chascha 5.4."
+ },
+ "Zukaufteil – nur zum Ansehen": {
+  "en": "Bought part – only to look at",
+  "fr": "Pièce achetée – seulement pour regarder",
+  "it": "Pezzo acquistato – solo da guardare",
+  "rm": "Part cumprada – mo per guardar"
+ },
+ "Montage v6 Beta – kurz": {
+  "en": "Assembly v6 beta – short",
+  "fr": "Montage v6 bêta – court",
+  "it": "Montaggio v6 beta – breve",
+  "rm": "Muntascha v6 beta – curt"
+ },
+ "Schritt antippen: seine Teile leuchten im 3D.": {
+  "en": "Tap a step: its parts light up in 3D.",
+  "fr": "Toucher une étape : ses pièces s'allument en 3D.",
+  "it": "Tocca un passo: i suoi pezzi si illuminano in 3D.",
+  "rm": "Tutgar in pass: sias parts glischan en 3D."
+ },
+ "Druckteile v6 Beta": {
+  "en": "Print parts v6 beta",
+  "fr": "Pièces imprimées v6 bêta",
+  "it": "Pezzi stampati v6 beta",
+  "rm": "Parts stampadas v6 beta"
+ },
+ "Einkauf v6 Beta (nur was neu ist)": {
+  "en": "Shopping v6 beta (only what is new)",
+  "fr": "Achats v6 bêta (seulement le nouveau)",
+  "it": "Acquisti v6 beta (solo ciò che è nuovo)",
+  "rm": "Cumpras v6 beta (mo quai ch'è nov)"
+ },
+ "Druckdateien v6 Beta": {
+  "en": "Print files v6 beta",
+  "fr": "Fichiers d'impression v6 bêta",
+  "it": "File di stampa v6 beta",
+  "rm": "Datotecas da stampa v6 beta"
+ },
+ "Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)": {
+  "en": "Download all print data v6 beta (ZIP, %s MB)",
+  "fr": "Télécharger toutes les données d'impression v6 bêta (ZIP, %s Mo)",
+  "it": "Scarica tutti i dati di stampa v6 beta (ZIP, %s MB)",
+  "rm": "Telechargiar tut las datas da stampa v6 beta (ZIP, %s MB)"
+ },
+ "%s  ·  SHA-256 %s": {
+  "en": "%s  ·  SHA-256 %s",
+  "fr": "%s  ·  SHA-256 %s",
+  "it": "%s  ·  SHA-256 %s",
+  "rm": "%s  ·  SHA-256 %s"
+ },
+ "Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken).": {
+  "en": "Single STL and plates: in the ZIP or in MoveEye (Build → Printing).",
+  "fr": "STL et plateaux seuls : dans le ZIP ou dans MoveEye (Construire → Impression).",
+  "it": "Singoli STL e piatti: nello ZIP o in MoveEye (Costruire → Stampa).",
+  "rm": "Singuls STL e plattas: en il ZIP u en MoveEye (Construir → Stampar)."
+ },
+ "Druckplatten (3MF)": {
+  "en": "Print plates (3MF)",
+  "fr": "Plateaux d'impression (3MF)",
+  "it": "Piatti di stampa (3MF)",
+  "rm": "Plattas da stampa (3MF)"
+ },
+ "Lädt … %s von %s MB": {
+  "en": "Loading … %s of %s MB",
+  "fr": "Chargement … %s sur %s Mo",
+  "it": "Caricamento … %s di %s MB",
+  "rm": "Chargia … %s da %s MB"
+ },
+ "Gespeichert und geprüft (SHA-256): %s": {
+  "en": "Saved and checked (SHA-256): %s",
+  "fr": "Enregistré et vérifié (SHA-256) : %s",
+  "it": "Salvato e verificato (SHA-256): %s",
+  "rm": "Memorisà e verifitgà (SHA-256): %s"
+ },
+ "Prüfsumme oder Grösse falsch – Datei verworfen.": {
+  "en": "Checksum or size wrong – file discarded.",
+  "fr": "Somme de contrôle ou taille fausse – fichier rejeté.",
+  "it": "Checksum o dimensione errati – file scartato.",
+  "rm": "Summa da controlla u grondezza fallada – datoteca refusada."
+ },
+ "Download fehlgeschlagen: %s": {
+  "en": "Download failed: %s",
+  "fr": "Échec du téléchargement : %s",
+  "it": "Download non riuscito: %s",
+  "rm": "Telechargiar n'è betg reussì: %s"
+ },
+ "Nur genau diese Datei wird angenommen (Grösse und SHA-256 geprüft).": {
+  "en": "Only exactly this file is accepted (size and SHA-256 checked).",
+  "fr": "Seul exactement ce fichier est accepté (taille et SHA-256 vérifiés).",
+  "it": "Viene accettato solo esattamente questo file (dimensione e SHA-256 verificati).",
+  "rm": "Mo exactamain questa datoteca vegn acceptada (grondezza e SHA-256 verifitgads)."
+ },
+ "Bauen – Gehäuse v6 Beta (ungetestet)": {
+  "en": "Build – case v6 beta (untested)",
+  "fr": "Construire – boîtier v6 bêta (non testé)",
+  "it": "Costruire – custodia v6 beta (non testata)",
+  "rm": "Construir – chascha v6 beta (betg testada)"
  }
 }
