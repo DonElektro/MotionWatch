@@ -3502,6 +3502,10 @@ class App:
 
     def _update_state(self):
         try:
+            try:
+                statusbox_raise_poll(self.root)              # 639zzzzzzzs: the status box knows the window; a click brings it to the front
+            except Exception:
+                pass
             if not self.video_only:
                 self._refresh()
         finally:

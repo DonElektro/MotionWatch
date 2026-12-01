@@ -363,7 +363,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_31_0.zip"
-ZD_SHA256 = "e520466b6b143c223364a15dddb4ff6327dbe7eaad5227c0fb814ee6b1704597"
+ZD_SHA256 = "5d6bd916b65f7a6daaf16d90a882fc377e11e2e5836199343c857482e005d86f"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -14286,12 +14286,13 @@ MW_SYMBOL_CSS = (_zd('144_logo_schriftzug/MW_SYMBOL_CSS', ""))
 
 
 
+
 SELFHEAL = {"on": os.environ.get("MOTIONWATCH_NO_SELFHEAL", "") != "1", "t0": time.time(), "web_fail": 0, "last": [], "ai_fix": deque(maxlen=10),
 			"held": {}, "file": None, "started": False, "web_t": 0.0}
 SELFHEAL_LOOP_S = 90.0
 SELFHEAL_FRAME_S = 150.0
 SELFHEAL_AI_S = 300.0
-SELFHEAL_WEB_FAILS = 4
+SELFHEAL_WEB_FAILS = 3
 SELFHEAL_GRACE_S = 180.0
 SELFHEAL_PER_HOUR, SELFHEAL_PER_DAY = 2, 6
 _SH_TEST = os.environ.get("MOTIONWATCH_SELFHEAL_TEST", "")
@@ -14432,7 +14433,7 @@ def _sh_busy():
 	return False
 
 
-def _sh_web_probe():
+def _sh_web_probe(port=None, https=None, timeout=8.0):
 	""
 	import http.client
 	web=globals().get("WEB")
@@ -14441,21 +14442,218 @@ def _sh_web_probe():
 	host=WEB_OPTS.get("bind")or "127.0.0.1"
 	if host in("0.0.0.0","","::"):
 		host="127.0.0.1"
-	port=int(CFG["web_port"])
+	port=int(port or CFG["web_port"])
+	https=WEB_OPTS.get("https")if https is None else https
 	if _SH_TEST=="web":
 		port=1
 	try:
-		if WEB_OPTS.get("https"):
+		if https:
 			import ssl
-			con=http.client.HTTPSConnection(host,port,timeout=8,context=ssl._create_unverified_context())
+			con=http.client.HTTPSConnection(host,port,timeout=timeout,context=ssl._create_unverified_context())
 		else:
-			con=http.client.HTTPConnection(host,port,timeout=8)
+			con=http.client.HTTPConnection(host,port,timeout=timeout)
 		con.request("GET","/sw.js",headers={"User-Agent":"MoveEye-selfheal"})
 		con.getresponse().read(64)
 		con.close()
 		return True
 	except Exception:
 		return False
+
+
+
+
+
+
+
+
+WEBPROBE = {"main": {}, "https": {}, "started": False, "web_restart": {}, "last_diag": "", "busy": False}
+WEBPROBE_S = 10.0 if not _SH_TEST else 2.0
+WEBPROBE_TIMEOUT_S = 5.0 if not _SH_TEST else 2.0
+WEBPROBE_FAILS = SELFHEAL_WEB_FAILS
+WEB_ONLY_AGAIN_S = 600.0
+
+
+def webprobe_targets():
+	""
+	out=[]
+	web=globals().get("WEB")
+	if web is None or not getattr(web,"serving",False):
+		return out
+	out.append(("main",int(CFG["web_port"]),bool(WEB_OPTS.get("https"))))
+	if STATE.get("https_port"):
+		out.append(("https",int(STATE["https_port"]),True))
+	return out
+
+
+def webprobe_once():
+	""
+	res={}
+	for which,port,https in webprobe_targets():
+		t0=time.monotonic()
+		ok=_sh_web_probe(port,https,WEBPROBE_TIMEOUT_S)
+		if ok is None:
+			continue
+		e=WEBPROBE[which]
+		e.update(t=time.time(),port=port,https=https,ms=int((time.monotonic()-t0)*1000)if ok else None,ok=ok)
+		e["fails"]=0 if ok else int(e.get("fails")or 0)+1
+		if ok:
+			e["ok_t"]=time.time()
+		res[which]=ok
+	return res
+
+
+def web_ok_state():
+	""
+	vals=[e.get("ok")for e in(WEBPROBE["main"],WEBPROBE["https"])if e.get("t")and time.time()-e["t"]<60]
+	if not vals:
+		return None
+	return all(vals)
+
+
+def web_diag(why, which=""):
+	""
+	import traceback
+	now=time.time()
+	lines=["MoveEye %s - web diagnosis %s"%(APP_VERSION,datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
+			 "why: %s (%s)"%(why,which or "-"),"running for: %d s"%int(now-SELFHEAL["t0"])]
+	for k in("main","https"):
+		e=WEBPROBE.get(k)or{}
+		if e:
+			lines.append("probe %s: port %s ok=%s fails=%s last answer %s s ago"%(k,e.get("port"),e.get("ok"),e.get("fails"),
+						 int(now-e["ok_t"])if e.get("ok_t")else "never"))
+	ths=threading.enumerate()
+	names={}
+	for t in ths:
+		n=re.sub(r"\d+","#",t.name or "?")
+		names[n]=names.get(n,0)+1
+	lines.append("threads: %d - "%len(ths)+", ".join("%s ×%d"%(k,v)for k,v in sorted(names.items(),key=lambda x:-x[1])[:25]))
+	try:
+		st_=globals().get("STREAMS")or{}
+		lines.append("live pictures (streams): %s of 16, per address: %s"%(st_.get("n"),dict(st_.get("ip")or{})))
+		lines.append("viewers: %s · web_viewers %s"%(viewers_now(),STATE.get("web_viewers")))
+	except Exception:
+		pass
+	ports={int(e.get("port"))for e in(WEBPROBE["main"],WEBPROBE["https"])if e.get("port")}
+	try:
+		names_={"01":"ESTABLISHED","02":"SYN_SENT","03":"SYN_RECV","04":"FIN_WAIT1","05":"FIN_WAIT2","06":"TIME_WAIT",
+				  "07":"CLOSE","08":"CLOSE_WAIT","09":"LAST_ACK","0A":"LISTEN","0B":"CLOSING"}
+		for port in sorted(ports):
+			cnt={};backlog=""
+			for fn in("/proc/net/tcp","/proc/net/tcp6"):
+				try:
+					with open(fn)as f:
+						next(f)
+						for ln in f:
+							c=ln.split()
+							if int(c[1].rsplit(":",1)[1],16)!=port:
+								continue
+							stt=names_.get(c[3],c[3])
+							cnt[stt]=cnt.get(stt,0)+1
+							if stt=="LISTEN":
+								backlog=" (waiting to be accepted: %d)"%int(c[4].split(":")[1],16)
+				except OSError:
+					pass
+			lines.append("connections port %d: %s%s"%(port,", ".join("%s %d"%kv for kv in sorted(cnt.items()))or "none",backlog))
+	except Exception as e:
+		lines.append("connections: %s"%e)
+	try:
+		lines.append("open files: %d"%len(os.listdir("/proc/self/fd")))
+		with open("/proc/self/status")as f:
+			lines+=[ln.strip()for ln in f if ln.startswith(("VmRSS","VmHWM","Threads"))]
+		with open("/proc/meminfo")as f:
+			lines+=[ln.strip()for ln in f if ln.startswith(("MemAvailable","SwapFree"))]
+		lines.append("load: %s"%" ".join("%.2f"%x for x in os.getloadavg()))
+	except Exception:
+		pass
+	lines.append("")
+	frames=sys._current_frames()
+	for t in ths:
+		fr=frames.get(t.ident)
+		if fr is None:
+			continue
+		lines.append("--- thread %s (%s)"%(t.name,"daemon"if t.daemon else "main"))
+		lines+=[x.rstrip()for x in traceback.format_stack(fr)[-12:]]
+	text="\n".join(lines)
+	path=""
+	try:
+		d=os.path.join(DATA_DIR,"diagnose");os.makedirs(d,exist_ok=True)
+		path=os.path.join(d,"web_"+datetime.now().strftime("%Y%m%d_%H%M%S")+".txt")
+		with open(path,"w",encoding="utf-8")as f:
+			f.write(text)
+		old=sorted(x for x in os.listdir(d)if x.startswith("web_")and x.endswith(".txt"))
+		for x in old[:-5]:
+			os.remove(os.path.join(d,x))
+	except OSError:
+		path=""
+	WEBPROBE["last_diag"]=path
+	log_event("sys",("Web watchdog: %s - %s; diagnosis: %s"%(why," · ".join(lines[3:9]),path or "-"))[:900])
+	return text
+
+
+def web_restart_only(which):
+	""
+	e=WEBSRV.get(which)if "WEBSRV"in globals()else None
+	if not e:
+		return False
+	srv=e["srv"]
+	try:
+		srv._BaseServer__shutdown_request=True
+		srv.socket.close()
+	except Exception:
+		pass
+
+	def work():
+		end=time.time()+20
+		while time.time()<end:
+			try:
+				new=web_make_server(e["bind"],e["port"],e["app"],e["ctx"])
+			except OSError:
+				time.sleep(0.5);continue
+			log_event("web",f"Web watchdog: the web page ({which}, port {e['port']}) started afresh")
+			web_serve(which,e["bind"],e["port"],e["app"],e["ctx"],new)
+			return
+		log_event("web",f"Web watchdog: port {e['port']} stays busy - the web page ({which}) could not start afresh")
+	threading.Thread(target=work,daemon=True,name="web-"+which).start()
+	WEBPROBE["web_restart"][which]=time.time()
+	WEBPROBE[which]["fails"]=0
+	_sh_note("web","The web page did not answer · web page started afresh")
+	return True
+
+
+def webwatch_decide(now=None):
+	""
+	now=now or time.time()
+	if not SELFHEAL["on"]or now-SELFHEAL["t0"]<SELFHEAL_GRACE_S or _sh_busy():
+		return ""
+	for which in("main","https"):
+		e=WEBPROBE[which]
+		if int(e.get("fails")or 0)<WEBPROBE_FAILS:
+			continue
+		again=now-WEBPROBE["web_restart"].get(which,0)<WEB_ONLY_AGAIN_S
+		web_diag("no answer %d × in a row"%e["fails"]+(" (again after a fresh start of the web page)"if again else ""),which)
+		if not again and web_restart_only(which):
+			return "web_only"
+		e["fails"]=0
+		selfheal_restart("web","The web page did not answer")
+		return "web"
+	return ""
+
+
+def webprobe_loop():
+	while True:
+		try:
+			webprobe_once()
+			webwatch_decide()
+		except Exception as e:
+			print(f"web watchdog: {e}")
+		time.sleep(WEBPROBE_S)
+
+
+def webprobe_start():
+	if WEBPROBE["started"]:
+		return
+	WEBPROBE["started"]=True
+	threading.Thread(target=webprobe_loop,daemon=True,name="webprobe").start()
 
 
 def selfheal_check():
@@ -14500,17 +14698,7 @@ def selfheal_check():
 	else:
 		SELFHEAL["ai_since"]=None
 
-	if now-SELFHEAL["web_t"]>=30:
-		SELFHEAL["web_t"]=now
-		ok=_sh_web_probe()
-		if ok is False:
-			SELFHEAL["web_fail"]+=1
-			if SELFHEAL["web_fail"]>=SELFHEAL_WEB_FAILS:
-				SELFHEAL["web_fail"]=0
-				selfheal_restart("web","The web page did not answer")
-				return "web"
-		else:
-			SELFHEAL["web_fail"]=0
+	webprobe_start()
 	return ""
 
 
@@ -42585,6 +42773,72 @@ for _a, _b in _zd('549_web_sim_kompakt/anleitung_HELP_PAGE', ()):
 _GZ_CACHE = {}
 
 
+WEBSRV = {}
+WEB_TLS_HANDSHAKE_S = 10.0
+MJPEG_KEEP_S = 10.0
+WEB_STREAM_SEND_S = 30.0
+
+
+def web_make_server(bind, port, app, ctx=None):
+	"""
+
+
+
+"""
+	from werkzeug.serving import make_server,load_ssl_context
+	srv=make_server(bind,port,app,threaded=True)
+	if ctx:
+		import ssl
+		sc=ctx if isinstance(ctx,ssl.SSLContext)else load_ssl_context(*ctx)
+		srv.socket=sc.wrap_socket(srv.socket,server_side=True,do_handshake_on_connect=False)
+		srv.ssl_context=sc
+		base_finish=srv.finish_request
+
+		def finish_request(request,client_address):
+			try:
+				request.settimeout(WEB_TLS_HANDSHAKE_S)
+				request.do_handshake()
+				request.settimeout(None)
+			except Exception:
+				try:
+					request.close()
+				except Exception:
+					pass
+				return
+			base_finish(request,client_address)
+		srv.finish_request=finish_request
+	blk=os.environ.get("MOTIONWATCH_WEB_BLOCK_TEST","")
+	if blk:
+		def verify_request(request,client_address):
+			try:
+				with open(blk)as f:
+					how=f.read().strip()
+			except OSError:
+				return True
+			if how=="once":
+				try:
+					os.remove(blk)
+				except OSError:
+					pass
+			while True:
+				time.sleep(3600)
+		srv.verify_request=verify_request
+	return srv
+
+
+def web_serve(which, bind, port, app, ctx=None, srv=None):
+	""
+	srv=srv or web_make_server(bind,port,app,ctx)
+	WEBSRV[which]={"srv":srv,"port":port,"app":app,"ctx":ctx,"bind":bind,"t":time.time()}
+	try:
+		srv.serve_forever()
+	finally:
+		try:
+			srv.server_close()
+		except Exception:
+			pass
+
+
 class WebStream:
 	def __init__(self,watch):
 		self.watch=watch;self.started=False
@@ -42657,7 +42911,7 @@ class WebStream:
 			STATE["web_status"]=getattr(self,"status_ok",f"on · port {port}")
 		self.serving=True
 		start_watchdog_wait_web(port)
-		app.run(host=WEB_OPTS["bind"],port=port,threaded=True,use_reloader=False,ssl_context=ctx)
+		web_serve("main",WEB_OPTS["bind"],port,app,ctx)
 
 	def _start_https_extra(self,app):
 		"""
@@ -42668,13 +42922,12 @@ class WebStream:
 				log_event("web","No secure page (openssl missing) - talking from the phone needs https");return
 			port=int(CFG["web_port"])+1
 			try:
-				from werkzeug.serving import make_server
-				srv=make_server(WEB_OPTS["bind"],port,app,threaded=True,ssl_context=cert)
+				srv=web_make_server(WEB_OPTS["bind"],port,app,cert)
 			except Exception as e:
 				log_event("web",f"Secure page (https) on port {port} could not start: {e}"[:200]);return
 			STATE["https_port"]=port
 			log_event("web",f"Secure page for talking: https://<ip>:{port}/")
-			srv.serve_forever()
+			web_serve("https",WEB_OPTS["bind"],port,app,cert,srv)
 		threading.Thread(target=work,daemon=True,name="https").start()
 
 	def start(self):
@@ -44016,6 +44269,12 @@ class WebStream:
 						return Response("too many live pictures open - close some pages",503,{"Retry-After":"10"})
 					STREAMS["n"]+=1;STREAMS["ip"][ip_]=STREAMS["ip"].get(ip_,0)+1
 				inner=resp.response
+				try:
+					sk_=request.environ.get("werkzeug.socket")
+					if sk_ is not None:
+						sk_.settimeout(WEB_STREAM_SEND_S)
+				except Exception:
+					pass
 
 				def counted():
 					try:
@@ -44070,10 +44329,11 @@ class WebStream:
 				watch.web_viewers+=1;STATE["web_viewers"]=watch.web_viewers
 				remote_stream(rip,+1)
 				try:
+					sent_t=time.monotonic()
 					while True:
 						jpg,seq=watch.jpeg,watch.jpeg_seq
-						if jpg and seq!=last:
-							last=seq
+						if jpg and(seq!=last or time.monotonic()-sent_t>MJPEG_KEEP_S):
+							last=seq;sent_t=time.monotonic()
 							yield(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(jpg)).encode()
 								   +b"\r\n\r\n"+jpg+b"\r\n")
 						else:
@@ -44094,10 +44354,11 @@ class WebStream:
 				last=-1
 				watch.web_viewers+=1;STATE["web_viewers"]=watch.web_viewers
 				try:
+					sent_t=time.monotonic()
 					while True:
 						jpg,seq=watch.jpeg,watch.jpeg_seq
-						if jpg and seq!=last:
-							last=seq
+						if jpg and(seq!=last or time.monotonic()-sent_t>MJPEG_KEEP_S):
+							last=seq;sent_t=time.monotonic()
 							yield b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(jpg)).encode()+b"\r\n\r\n"+jpg+b"\r\n"
 						else:
 							time.sleep(0.03)
@@ -45204,10 +45465,11 @@ class WebStream:
 				last=-1
 				cam.viewers+=1
 				try:
+					sent_t=time.monotonic()
 					while not cam.stop:
 						jpg,seq=cam.jpeg,cam.seq
-						if jpg and seq!=last:
-							last=seq
+						if jpg and(seq!=last or time.monotonic()-sent_t>MJPEG_KEEP_S):
+							last=seq;sent_t=time.monotonic()
 							yield(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(jpg)).encode()+b"\r\n\r\n"+jpg+b"\r\n")
 						else:
 							time.sleep(0.03)
@@ -45518,6 +45780,7 @@ class WebStream:
 				return Response("not found",404)
 			def gen():
 				last,chk=-1,time.time()
+				sent_t=time.monotonic()
 				watch.web_viewers+=1;STATE["web_viewers"]=watch.web_viewers;GUESTS["streams"]+=1
 				try:
 					while True:
@@ -45526,8 +45789,8 @@ class WebStream:
 							if not guest_ok(token):
 								break
 						jpg,seq=watch.jpeg,watch.jpeg_seq
-						if jpg and seq!=last:
-							last=seq
+						if jpg and(seq!=last or time.monotonic()-sent_t>MJPEG_KEEP_S):
+							last=seq;sent_t=time.monotonic()
 							yield(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(jpg)).encode()
 								   +b"\r\n\r\n"+jpg+b"\r\n")
 						else:
@@ -53913,6 +54176,10 @@ class App:
 
 	def _update_state(self):
 		try:
+			try:
+				statusbox_raise_poll(self.root)
+			except Exception:
+				pass
 			if not self.video_only:
 				self._refresh()
 		finally:
@@ -108832,6 +109099,613 @@ zd_exec(WANDERN_PY and "\n" * 335 + WANDERN_PY, "639zzzzzzw_wandern_aufnahme.py"
 
 WH_PY = _zd('639zzzzzzx_wandern_highlights/WH_PY', "")
 zd_exec(WH_PY, "639zzzzzzx_wandern_highlights.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+for _k, _v in {"status_box": True, "status_box_framed": False}.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+STATUSBOX = {"started": False, "launch_t": 0.0, "msg": "", "proc": None, "t0": time.time(), "win_t": 0.0, "written": "",
+			 "conf": "", "paths": None, "paths_t": 0.0, "warned": ""}
+STATUSBOX_WRITE_S = 2.0
+STATUSBOX_CHECK_S = 30.0
+
+STATUSBOX_SRC = _zd('639zzzzzzzs_statusbox/STATUSBOX_SRC', "")
+
+
+def statusbox_wanted():
+	""
+	if not CFG.get("status_box",True)or toolmode_on():
+		return False
+	if os.environ.get("MOVEEYE_STATUSBOX")=="1":
+		return True
+	if os.environ.get("MOVEEYE_STATUSBOX")=="0"or HOST.get("on")or DEMO.get("on"):
+		return False
+	try:
+		with open("/proc/device-tree/model","rb")as f:
+			return b"Raspberry"in f.read()
+	except OSError:
+		return False
+
+
+def statusbox_paths():
+	""
+	now=time.time()
+	if STATUSBOX["paths"]is not None and now-STATUSBOX["paths_t"]<60:
+		return STATUSBOX["paths"]
+	p=None
+	td=os.environ.get("MOVEEYE_STATUSBOX_DIR","")
+	if td:
+		os.makedirs(td,exist_ok=True)
+		p={"uid":os.getuid(),"gid":os.getgid(),"home":td,"name":"","rt":td,"dir":td,"kw":{}}
+	else:
+		try:
+			u=_simpi_user()
+		except Exception:
+			u=None
+		if u is not None:
+			uid,gid,home,name,rt=u
+			if os.path.isdir(rt):
+				kw={"user":uid,"group":gid}if hasattr(os,"getuid")and os.getuid()==0 and uid!=0 else{}
+				p={"uid":uid,"gid":gid,"home":home,"name":name,"rt":rt,
+					 "dir":os.path.join(home,".local","share","moveeye"),"kw":kw}
+	if p is not None:
+		p["status"]=os.path.join(p["rt"],"moveeye-status.json")
+	STATUSBOX["paths"]=p;STATUSBOX["paths_t"]=now
+	return p
+
+
+def _sbox_write(path, text, p, mode=0o644):
+	""
+	try:
+		with open(path,encoding="utf-8")as f:
+			if f.read()==text:
+				return False
+	except OSError:
+		pass
+	d=os.path.dirname(path)
+	if not os.path.isdir(d):
+		os.makedirs(d,exist_ok=True)
+		if p["kw"]:
+			for x in(d,os.path.dirname(d),os.path.dirname(os.path.dirname(d))):
+				if x.startswith(p["home"])and x!=p["home"]:
+					try:
+						os.chown(x,p["uid"],p["gid"])
+					except OSError:
+						pass
+	tmp=path+".tmp"
+	with open(tmp,"w",encoding="utf-8")as f:
+		f.write(text)
+	os.chmod(tmp,mode)
+	if p["kw"]:
+		try:
+			os.chown(tmp,p["uid"],p["gid"])
+		except OSError:
+			pass
+	os.replace(tmp,path)
+	return True
+
+
+def statusbox_texts(L=None):
+	""
+	T=lambda x:tr(x,L)
+	return{"run":T("MoveEye is running"),"web_fail":T("Web page not reachable"),"start":T("starting"),
+			"web_restart":T("Web page starts afresh"),"not_running":T("MoveEye is not running"),
+			"no_answer":T("MoveEye does not answer"),"viewers":T("Viewers"),"protection":T("Protection"),
+			"tip":T("Click: open MoveEye · drag: move"),"details":T("Details"),"icon":T("Only a symbol"),
+			"no_status":T("no data from MoveEye")}
+
+
+def _sbox_gb(mb):
+	return("%.1f GB"%(mb/1024.0))if mb>=1024 else("%d MB"%mb)
+
+
+def statusbox_lines(L=None):
+	""
+	T=lambda x:tr(x,L)
+	out=[]
+	cpu,temp,mm=STATE.get("cpu"),STATE.get("cpu_temp"),STATE.get("mem")or{}
+	parts=["CPU %d %%"%round(cpu)if cpu is not None else "CPU –"]
+	if temp is not None:
+		parts.append("%d °C"%round(temp))
+	if mm.get("pct")is not None:
+		parts.append("RAM %d %%"%round(mm["pct"]))
+	lvl="bad"if(temp or 0)>=80 or(cpu or 0)>=95 else("warn"if(temp or 0)>=70 or(cpu or 0)>=85 or(mm.get("pct")or 0)>=90 else "")
+	out.append((" · ".join(parts),lvl))
+	b=STATE.get("battery")or{}
+	if b.get("on")and b.get("pct")is not None:
+		pct=int(b["pct"])
+		t_=T("Battery")+" %d %%"%pct+(" · "+T("charging")if b.get("charging")else "")
+		out.append((t_,"bad"if pct<=10 and not b.get("charging")else("warn"if pct<=25 and not b.get("charging")else "")))
+	else:
+		out.append((T("Mains power"),""))
+	dk=STATE.get("disk")or{}
+	if dk.get("free_mb")is not None:
+		fm=float(dk["free_mb"])
+		out.append((T("SD card")+": "+_sbox_gb(fm)+" "+T("free"),"bad"if fm<500 else("warn"if fm<2048 else "")))
+	w=STATE.get("wifi")or{}
+	hs=STATE.get("hotspot")or{}
+	net=[]
+	if hs.get("on"):
+		net.append(T("Own Wi-Fi")+" · %d %s"%(int(hs.get("clients")or 0),T("devices")))
+	elif w.get("connected"):
+		net.append(T("Wi-Fi")+(" %d dBm"%int(w["dbm"])if w.get("dbm")is not None else ""))
+	try:
+		ip=local_ip()
+	except Exception:
+		ip=""
+	if ip and not ip.startswith("127."):
+		net.append(ip)
+	ts=STATE.get("remote_ts")or{}
+	if ts.get("state")=="Running":
+		net.append("Tailscale "+T("on"))
+	online=(STATE.get("net")or{}).get("online")
+	out.append((" · ".join(net)or T("no network"),"warn"if online is False or not net else ""))
+	try:
+		cams=[c for c in cams_status()if not c.get("off")]
+	except Exception:
+		cams=[]
+	bad_c=[c for c in cams if str(c.get("status")or "")not in("connected",)]
+	def cam_word(c):
+		s_=str(c.get("status")or "")
+		return T("connecting…")if s_.startswith("connecting")else(T("connection lost - reconnecting")if s_.startswith("connection lost")
+																	 else T("not connected"))
+	cam_t=(T("Cameras ok")+(" (%d)"%len(cams)if len(cams)>1 else ""))if cams and not bad_c else \
+		(T("Camera")+": "+cam_word(bad_c[0])if bad_c else T("no camera"))
+	if STATE.get("recording"):
+		cam_t+=" · "+T("recording")
+	out.append((cam_t,"warn"if bad_c or not cams else ""))
+	try:
+		m=(msglog_list(1)or[None])[0]
+	except Exception:
+		m=None
+	if m and m.get("t"):
+		out.append((T("Last message")+" "+datetime.fromtimestamp(float(m["t"])).strftime("%H:%M")
+					 +(""if time.time()-float(m["t"])<86400 else " ("+datetime.fromtimestamp(float(m["t"])).strftime("%d.%m.")+")"),""))
+	else:
+		out.append((T("No messages yet"),""))
+	ws=[]
+	lvl=""
+	for which,name in(("main","Web"),("https","https")):
+		e=WEBPROBE.get(which)or{}
+		if not e.get("t"):
+			continue
+		if e.get("ok"):
+			ws.append(name+" "+T("ok")+(" %d ms"%e["ms"]if which=="main"and e.get("ms")is not None else ""))
+		else:
+			ws.append(name+": "+T("no answer")+(" (%d×)"%int(e.get("fails")or 0)))
+			lvl="bad"
+	st_=globals().get("STREAMS")or{}
+	if st_.get("n"):
+		ws.append(T("Live")+" %d/16"%int(st_["n"]))
+	if ws:
+		out.append((" · ".join(ws),lvl))
+	return out
+
+
+def statusbox_data():
+	""
+	now=time.time()
+	L=cur_lang()
+	web=globals().get("WEB")
+	serving=web is not None and getattr(web,"serving",False)
+	restarting=any(now-t<8 for t in WEBPROBE["web_restart"].values())
+	up=now-STATUSBOX["t0"]
+	phase="start"if((up<120 and not serving and CFG.get("web_stream"))
+						or(up<45 and str(STATE.get("source_status")or "").startswith(("starting","connecting"))))else "run"
+	try:
+		lv=protect_level()
+		pt={"off":(tr("Off",L),"#8c99a8"),"watch":(tr("Watchful",L),"#5aa0f0")}.get(lv,(tr("Full",L),"#f25a4d"))
+	except Exception:
+		pt=("–","")
+	try:
+		vn=int(viewers_now().get("web")or 0)
+	except Exception:
+		vn=0
+	try:
+		url="http%s://127.0.0.1:%d/"%("s"if WEB_OPTS.get("https")else "",int(CFG["web_port"]))
+	except Exception:
+		url=""
+	return{"t":now,"pid":os.getpid(),"version":APP_VERSION,"phase":phase,"box":bool(CFG.get("status_box",True)),
+			"web":"restart"if restarting else("ok"if web_ok_state()else("fail"if web_ok_state()is False else "unknown")),
+			"web_ok":web_ok_state(),"viewers":vn,"protect":{"text":pt[0],"col":pt[1]},
+			"lines":statusbox_lines(L),"win":now-STATUSBOX["win_t"]<5,"url":url,"lang":L,"tx":statusbox_texts(L)}
+
+
+def statusbox_conf(p):
+	""
+	import base64
+	icon={}
+	for s_ in(22,40):
+		try:
+			icon[str(s_)]=base64.b64encode(app_icon_png(s_)).decode()
+		except Exception:
+			pass
+	return json.dumps({"rt":p["rt"],"status":p["status"],"port":int(CFG["web_port"]),"https":bool(WEB_OPTS.get("https")),
+					   "https_port":int(STATE.get("https_port")or 0),"icon":icon,"tx":statusbox_texts()},ensure_ascii=False)
+
+
+def statusbox_desktop(p, script):
+	""
+	py=statusbox_python()
+	return("[Desktop Entry]\nType=Application\nName=MoveEye Status\nComment="+tr("Status of MoveEye on the screen")+"\n"
+			"Exec="+py+" "+script+" --dir "+p["dir"]+(" --framed"if CFG.get("status_box_framed")else "")+"\n"
+			"Icon=camera-web\nTerminal=false\nX-GNOME-Autostart-enabled=true\nNoDisplay=true\n")
+
+
+def statusbox_python():
+	""
+	return os.environ.get("MOVEEYE_STATUSBOX_PY")or("/usr/bin/python3"if os.path.exists("/usr/bin/python3")else sys.executable)
+
+
+def statusbox_running(p):
+	""
+	try:
+		with open(os.path.join(p["rt"],"moveeye-statusbox.pid"))as f:
+			pid=int(f.read().strip()or 0)
+		with open("/proc/%d/cmdline"%pid,"rb")as f:
+			return pid if b"moveeye_statusbox"in f.read()else 0
+	except(OSError,ValueError):
+		return 0
+
+
+def statusbox_install(p):
+	""
+	src=STATUSBOX_SRC
+	if not src or "def main"not in src:
+		return ""
+	script=os.path.join(p["dir"],"moveeye_statusbox.py")
+	_sbox_write(script,src,p,0o755)
+	_sbox_write(os.path.join(p["dir"],"moveeye_statusbox.json"),statusbox_conf(p),p)
+	if not os.environ.get("MOVEEYE_STATUSBOX_DIR"):
+		_sbox_write(os.path.join(p["home"],".config","autostart","moveeye-statusbox.desktop"),statusbox_desktop(p,script),p)
+	return script
+
+
+def statusbox_launch(p, script):
+	""
+	env_d,kind=_simpi_display(p["rt"])
+	if not env_d.get("DISPLAY"):
+		why="no X display (Xwayland) on the desktop"if kind=="wayland"else "no desktop on the screen"
+		if STATUSBOX["warned"]!=why:
+			STATUSBOX["warned"]=why
+			log_event("sys","Status box: "+why+" - not shown")
+		STATUSBOX["msg"]=why
+		return False
+	py=statusbox_python()
+	if STATUSBOX.get("tk_py")!=py:
+		try:
+			STATUSBOX["tk_ok"]=subprocess.run([py,"-c","import tkinter"],capture_output=True,timeout=20).returncode==0
+		except(OSError,subprocess.SubprocessError):
+			STATUSBOX["tk_ok"]=False
+		STATUSBOX["tk_py"]=py
+	if not STATUSBOX.get("tk_ok"):
+		why="%s has no tkinter (sudo apt install python3-tk)"%py
+		if STATUSBOX["warned"]!=why:
+			STATUSBOX["warned"]=why
+			log_event("sys","Status box: "+why+" - not shown")
+		STATUSBOX["msg"]=why
+		return False
+	env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":p["home"],"LANG":os.environ.get("LANG","C.UTF-8"),
+		   "XDG_RUNTIME_DIR":p["rt"]}
+	if p["name"]:
+		env["USER"]=p["name"]
+	if os.path.exists(os.path.join(p["rt"],"bus")):
+		env["DBUS_SESSION_BUS_ADDRESS"]="unix:path=%s/bus"%p["rt"]
+	env.update(env_d)
+	xa=os.path.join(p["home"],".Xauthority")
+	if "XAUTHORITY"not in env and os.path.exists(xa):
+		env["XAUTHORITY"]=xa
+	args=[py,script,"--dir",p["dir"]]+(["--framed"]if CFG.get("status_box_framed")else[])
+	if statusbox_systemd_run(p,env,args):
+		STATUSBOX["launch_t"]=time.time();STATUSBOX["msg"]="on"
+		if STATUSBOX["warned"]!="started":
+			STATUSBOX["warned"]="started"
+			log_event("sys","Status box on the screen started (%s, own unit)"%env_d.get("DISPLAY"))
+		return True
+	try:
+		logf=open(os.path.join(p["rt"],"moveeye-statusbox.log"),"ab")
+		STATUSBOX["proc"]=subprocess.Popen(args,env=env,stdin=subprocess.DEVNULL,stdout=logf,stderr=subprocess.STDOUT,
+											 start_new_session=True,**p["kw"])
+		logf.close()
+	except Exception as e:
+		STATUSBOX["msg"]="start: "+str(e)[:120]
+		log_event("sys","Status box could not start: "+str(e)[:150])
+		return False
+	STATUSBOX["launch_t"]=time.time();STATUSBOX["msg"]="on"
+	if STATUSBOX["warned"]!="started":
+		STATUSBOX["warned"]="started"
+		log_event("sys","Status box on the screen started (%s)"%env_d.get("DISPLAY"))
+	return True
+
+
+def statusbox_systemd_run(p, env, args):
+	"""
+
+"""
+	if os.environ.get("MOVEEYE_STATUSBOX_DIR")or not shutil.which("systemd-run"):
+		return False
+	cmd=["systemd-run","--collect","--quiet","--unit","moveeye-statusbox-%d"%int(time.time())]
+	run_env=dict(os.environ)
+	if hasattr(os,"getuid")and os.getuid()==0:
+		if not p["kw"]:
+			return False
+		cmd+=["--uid=%d"%p["uid"],"--gid=%d"%p["gid"]]
+	else:
+		cmd+=["--user"]
+		run_env.update(XDG_RUNTIME_DIR=p["rt"])
+		if os.path.exists(os.path.join(p["rt"],"bus")):
+			run_env["DBUS_SESSION_BUS_ADDRESS"]="unix:path=%s/bus"%p["rt"]
+	cmd+=["--setenv=%s=%s"%kv for kv in env.items()]+["--"]+args
+	try:
+		r=subprocess.run(cmd,env=run_env,capture_output=True,text=True,timeout=20)
+	except(OSError,subprocess.SubprocessError):
+		return False
+	if r.returncode!=0:
+		log_event("sys","Status box: systemd-run did not work (%s) - as a child process"%(r.stderr or r.stdout).strip()[:150])
+		return False
+	return True
+
+
+def statusbox_stop(p):
+	""
+	pid=statusbox_running(p)
+	if pid:
+		try:
+			os.kill(pid,signal.SIGTERM)
+		except OSError:
+			pass
+	if not os.environ.get("MOVEEYE_STATUSBOX_DIR"):
+		f=os.path.join(p["home"],".config","autostart","moveeye-statusbox.desktop")
+		if os.path.exists(f):
+			try:
+				os.remove(f)
+			except OSError:
+				pass
+	STATUSBOX["msg"]="off"
+
+
+def statusbox_tick(now=None):
+	""
+	now=now or time.time()
+	p=statusbox_paths()
+	if p is None:
+		STATUSBOX["msg"]="no desktop user"
+		return
+	if not statusbox_wanted():
+		if STATUSBOX["msg"]not in("off",""):
+			_sbox_write(p["status"],json.dumps({"t":now,"pid":os.getpid(),"box":False}),p)
+			statusbox_stop(p)
+		return
+	webprobe_start()
+	_sbox_write(p["status"],json.dumps(statusbox_data(),ensure_ascii=False,default=str),p)
+	if now-STATUSBOX["launch_t"]>=STATUSBOX_CHECK_S or STATUSBOX["msg"]in("","off"):
+		STATUSBOX["launch_t"]=now
+		script=statusbox_install(p)
+		if script and not statusbox_running(p):
+			statusbox_launch(p,script)
+
+
+def statusbox_loop():
+	while True:
+		try:
+			statusbox_tick()
+		except Exception as e:
+			print(f"status box: {e}")
+		time.sleep(STATUSBOX_WRITE_S)
+
+
+def _statusbox_waiter():
+	""
+	for _ in range(600):
+		time.sleep(1.0)
+		if WATCH_REF.get("w")is not None:
+			if not STATUSBOX["started"]:
+				STATUSBOX["started"]=True
+				threading.Thread(target=statusbox_loop,daemon=True,name="statusbox").start()
+			return
+
+
+threading.Thread(target=_statusbox_waiter, daemon=True, name="statusbox-wait").start()
+
+
+def statusbox_raise_poll(root):
+	""
+	STATUSBOX["win_t"]=time.time()
+	p=STATUSBOX.get("paths")
+	if not p:
+		return
+	f=os.path.join(p["rt"],"moveeye-raise")
+	if os.path.exists(f):
+		try:
+			os.remove(f)
+		except OSError:
+			pass
+		try:
+			root.deiconify();root.lift();root.focus_force()
+			root.attributes("-topmost",True);root.after(600,lambda:root.attributes("-topmost",False))
+		except Exception:
+			pass
+
+
+
+_SBOX_LABEL = "Status box on the Pi screen (always on top: running / web page not reachable, viewers, protection, details)"
+_sbox_i = max([i for i, x in enumerate(TOGGLES) if x[1] == "desktop_notice"] or [len(TOGGLES) - 1])
+TOGGLES.insert(_sbox_i + 1, (TOGGLES[_sbox_i][0], "status_box", _SBOX_LABEL))
+TOGGLES.insert(_sbox_i + 2, (TOGGLES[_sbox_i][0], "status_box_framed", "Status box with a normal window frame (if the box does not stay on top)"))
+SET_HELP["status_box"] = ("A small box on the screen of the Pi (desktop or VNC) that always stays on top: green «MoveEye is running», red "
+						  "«Web page not reachable» or «MoveEye is not running», yellow «starting» - with the number of viewers, protection "
+						  "and version; the details (CPU, temperature, memory, battery, SD card, network, cameras, recording, last message) "
+						  "can be folded. The box is its own small program: it asks the web page itself every 5 seconds, so it shows red "
+						  "also when MoveEye hangs. Click: opens MoveEye. Drag: move. «▁»: only a small symbol. Only on a Raspberry Pi with "
+						  "desktop.", "On.")
+
+_SBOX_HELP = _zd('639zzzzzzzs_statusbox/SBOX_HELP', _ZDDict())
+
+
+def _help_sbox(doc, lang):
+	""
+	if 'id="statusbox"'in doc:
+		return doc
+	i=doc.find('<section id="sdcard"')
+	j=doc.find("</section>",i)if i>=0 else-1
+	return doc[:j]+'<a id="statusbox"></a>'+_SBOX_HELP[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en = HELP_PAGE.find('<div lang="en">')
+if _hp_en > 0:
+	HELP_PAGE=_help_sbox(HELP_PAGE[:_hp_en],"de")+_help_sbox(HELP_PAGE[_hp_en:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_sbox(HELP_X[_L],_L)
+
+_HX_STATUSBOX = _zd_hxk('639zzzzzzzs_statusbox/HX_STATUSBOX', [
+	(_SBOX_LABEL, 'Status-Anzeige am Pi-Bildschirm (immer obenauf: läuft / Web nicht erreichbar, Zuschauer, Schutz, Details)'),
+	('Status box with a normal window frame (if the box does not stay on top)', 'Status-Anzeige mit normalem Fensterrahmen (falls das Kästchen nicht obenauf bleibt)'),
+	(SET_HELP['status_box'][0], 'Ein kleines Kästchen am Bildschirm des Pi (Desktop oder VNC), das immer obenauf bleibt: grün «MoveEye läuft», rot «Web nicht erreichbar» oder «MoveEye läuft nicht», gelb «startet» – mit der Zahl der Zuschauer, Schutz und Version; die Details (CPU, Temperatur, RAM, Akku, SD-Karte, Netz, Kameras, Aufnahme, letzte Meldung) lassen sich einklappen. Das Kästchen ist ein eigenes kleines Programm: es fragt die Webseite alle 5 Sekunden selbst und zeigt darum auch rot, wenn MoveEye hängt. Klick: öffnet MoveEye. Ziehen: verschieben. «▁»: nur ein kleines Symbol. Nur auf einem Raspberry Pi mit Desktop.'),
+	('MoveEye is running', 'MoveEye läuft'),
+	('Web page not reachable', 'Web nicht erreichbar'),
+	('starting', 'startet'),
+	('Web page starts afresh', 'Web startet neu'),
+	('MoveEye is not running', 'MoveEye läuft nicht'),
+	('MoveEye does not answer', 'MoveEye antwortet nicht'),
+	('Viewers', 'Zuschauer'),
+	('Protection', 'Schutz'),
+	('Click: open MoveEye · drag: move', 'Klick: MoveEye öffnen · Ziehen: verschieben'),
+	('Details', 'Details'),
+	('Only a symbol', 'Nur ein Symbol'),
+	('no data from MoveEye', 'keine Daten von MoveEye'),
+	('SD card', 'SD-Karte'),
+	('free', 'frei'),
+	('Own Wi-Fi', 'Eigenes WLAN'),
+	('devices', 'Geräte'),
+	('Wi-Fi', 'WLAN'),
+	('on', 'an'),
+	('no network', 'kein Netz'),
+	('Cameras ok', 'Kameras ok'),
+	('Camera', 'Kamera'),
+	('no camera', 'keine Kamera'),
+	('not connected', 'nicht verbunden'),
+	('recording', 'Aufnahme läuft'),
+	('Last message', 'Letzte Meldung'),
+	('no answer', 'keine Antwort'),
+	('ok', 'ok'),
+	('Live', 'Live'),
+	('Battery', 'Akku'),
+	('charging', 'lädt'),
+	('Mains power', 'Netzstrom'),
+	('Status of MoveEye on the screen', 'Status von MoveEye am Bildschirm'),
+	('connecting…', 'verbindet …'),
+	('connection lost - reconnecting', 'Verbindung weg – verbindet neu'),
+])
+for _k, _v in _HX_STATUSBOX.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+
+statusbox_selftest = _zd_fn('639zzzzzzzs_statusbox/statusbox_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Status box on the Pi screen and web watchdog (639zzzzzzzs, 145)", statusbox_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

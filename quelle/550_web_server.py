@@ -1,5 +1,71 @@
 #@ Motion Watch – Teil 550: Web: der Server (alle Adressen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 _GZ_CACHE = {}                         # 2.98.40: gzip of the big pages (blake2b of the page -> gzip)
+# Status-Anzeige / Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»): the running servers, so the
+# watchdog (145) can start ONLY the web page afresh - camera, alarm and protection keep running.
+WEBSRV = {}                            # "main" / "https" -> {"srv", "port", "app", "ctx", "t"}
+WEB_TLS_HANDSHAKE_S = 10.0             # a TLS handshake longer than this is dropped (in the thread of that connection)
+MJPEG_KEEP_S = 10.0                    # no new picture for 10 s: send the last one again (a gone viewer is noticed)
+WEB_STREAM_SEND_S = 30.0               # a live picture that cannot be sent for 30 s: the viewer is gone (frees its place)
+
+
+def web_make_server(bind, port, app, ctx=None):
+    """werkzeug server like app.run(threaded=True). With TLS (ctx = (cert, key)) the handshake no longer runs in the one
+    thread that accepts all connections: Python's ssl does it inside accept(), without a time limit - ONE connection that
+    never sends its TLS hello (phone loses the Wi-Fi in that moment, half-open TCP, port check) blocked the whole secure
+    page until MoveEye restarted (seen 01.12.2026, werkzeug 2.x and 3.x). Here: listening socket with
+    do_handshake_on_connect=False, the handshake in the thread of the connection with WEB_TLS_HANDSHAKE_S."""
+    from werkzeug.serving import make_server, load_ssl_context
+    srv = make_server(bind, port, app, threaded=True)
+    if ctx:
+        import ssl
+        sc = ctx if isinstance(ctx, ssl.SSLContext) else load_ssl_context(*ctx)
+        srv.socket = sc.wrap_socket(srv.socket, server_side=True, do_handshake_on_connect=False)
+        srv.ssl_context = sc
+        base_finish = srv.finish_request
+
+        def finish_request(request, client_address):
+            try:
+                request.settimeout(WEB_TLS_HANDSHAKE_S)
+                request.do_handshake()
+                request.settimeout(None)
+            except Exception:
+                try:
+                    request.close()
+                except Exception:
+                    pass
+                return
+            base_finish(request, client_address)
+        srv.finish_request = finish_request
+    blk = os.environ.get("MOTIONWATCH_WEB_BLOCK_TEST", "")
+    if blk:                                                 # tests only (werkzeuge/statusbox_test.py): the file there blocks
+        def verify_request(request, client_address):        # the thread that accepts - like the TLS handshake did
+            try:
+                with open(blk) as f:
+                    how = f.read().strip()
+            except OSError:
+                return True
+            if how == "once":
+                try:
+                    os.remove(blk)
+                except OSError:
+                    pass
+            while True:
+                time.sleep(3600)
+        srv.verify_request = verify_request
+    return srv
+
+
+def web_serve(which, bind, port, app, ctx=None, srv=None):
+    """make (if not given) and run one server; kept in WEBSRV for the watchdog; returns when it is shut down"""
+    srv = srv or web_make_server(bind, port, app, ctx)
+    WEBSRV[which] = {"srv": srv, "port": port, "app": app, "ctx": ctx, "bind": bind, "t": time.time()}
+    try:
+        srv.serve_forever()
+    finally:
+        try:
+            srv.server_close()
+        except Exception:
+            pass
 
 
 class WebStream:
@@ -74,7 +140,7 @@ class WebStream:
             STATE["web_status"] = getattr(self, "status_ok", f"on · port {port}")
         self.serving = True
         start_watchdog_wait_web(port)
-        app.run(host=WEB_OPTS["bind"], port=port, threaded=True, use_reloader=False, ssl_context=ctx)
+        web_serve("main", WEB_OPTS["bind"], port, app, ctx)       # (was app.run: the same server, now known to the watchdog)
 
     def _start_https_extra(self, app):
         """Second, secure address (https, port + 1) of the same page: phones only give their microphone (talking) to
@@ -85,13 +151,12 @@ class WebStream:
                 log_event("web", "No secure page (openssl missing) - talking from the phone needs https"); return
             port = int(CFG["web_port"]) + 1
             try:
-                from werkzeug.serving import make_server
-                srv = make_server(WEB_OPTS["bind"], port, app, threaded=True, ssl_context=cert)
+                srv = web_make_server(WEB_OPTS["bind"], port, app, cert)
             except Exception as e:
                 log_event("web", f"Secure page (https) on port {port} could not start: {e}"[:200]); return
             STATE["https_port"] = port
             log_event("web", f"Secure page for talking: https://<ip>:{port}/")
-            srv.serve_forever()
+            web_serve("https", WEB_OPTS["bind"], port, app, cert, srv)
         threading.Thread(target=work, daemon=True, name="https").start()
 
     def start(self):
@@ -1433,6 +1498,12 @@ class WebStream:
                         return Response("too many live pictures open - close some pages", 503, {"Retry-After": "10"})
                     STREAMS["n"] += 1; STREAMS["ip"][ip_] = STREAMS["ip"].get(ip_, 0) + 1
                 inner = resp.response
+                try:                                      # 01.12.2026: a viewer that vanished (phone asleep, Wi-Fi gone, no FIN)
+                    sk_ = request.environ.get("werkzeug.socket")    # blocked its place (16 in all, 6 per address) for
+                    if sk_ is not None:                   # 15-30 min until TCP gave up -> «too many live pictures», no picture
+                        sk_.settimeout(WEB_STREAM_SEND_S)
+                except Exception:
+                    pass
 
                 def counted():
                     try:
@@ -1487,10 +1558,11 @@ class WebStream:
                 watch.web_viewers += 1; STATE["web_viewers"] = watch.web_viewers
                 remote_stream(rip, +1)
                 try:
+                    sent_t = time.monotonic()
                     while True:
                         jpg, seq = watch.jpeg, watch.jpeg_seq
-                        if jpg and seq != last:
-                            last = seq
+                        if jpg and (seq != last or time.monotonic() - sent_t > MJPEG_KEEP_S):   # (keep: a gone viewer shows)
+                            last = seq; sent_t = time.monotonic()
                             yield (b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode()
                                    + b"\r\n\r\n" + jpg + b"\r\n")
                         else:
@@ -1511,10 +1583,11 @@ class WebStream:
                 last = -1
                 watch.web_viewers += 1; STATE["web_viewers"] = watch.web_viewers      # the camera loop makes JPEGs while somebody watches
                 try:
+                    sent_t = time.monotonic()
                     while True:
                         jpg, seq = watch.jpeg, watch.jpeg_seq
-                        if jpg and seq != last:
-                            last = seq
+                        if jpg and (seq != last or time.monotonic() - sent_t > MJPEG_KEEP_S):
+                            last = seq; sent_t = time.monotonic()
                             yield b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n"
                         else:
                             time.sleep(0.03)
@@ -2621,10 +2694,11 @@ class WebStream:
                 last = -1
                 cam.viewers += 1
                 try:
+                    sent_t = time.monotonic()
                     while not cam.stop:
                         jpg, seq = cam.jpeg, cam.seq
-                        if jpg and seq != last:
-                            last = seq
+                        if jpg and (seq != last or time.monotonic() - sent_t > MJPEG_KEEP_S):
+                            last = seq; sent_t = time.monotonic()
                             yield (b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n" + jpg + b"\r\n")
                         else:
                             time.sleep(0.03)
@@ -2935,6 +3009,7 @@ class WebStream:
                 return Response("not found", 404)
             def gen():
                 last, chk = -1, time.time()
+                sent_t = time.monotonic()
                 watch.web_viewers += 1; STATE["web_viewers"] = watch.web_viewers; GUESTS["streams"] += 1
                 try:
                     while True:
@@ -2943,8 +3018,8 @@ class WebStream:
                             if not guest_ok(token):
                                 break                       # guest access ended or expired: stop the picture
                         jpg, seq = watch.jpeg, watch.jpeg_seq
-                        if jpg and seq != last:
-                            last = seq
+                        if jpg and (seq != last or time.monotonic() - sent_t > MJPEG_KEEP_S):
+                            last = seq; sent_t = time.monotonic()
                             yield (b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode()
                                    + b"\r\n\r\n" + jpg + b"\r\n")
                         else:
