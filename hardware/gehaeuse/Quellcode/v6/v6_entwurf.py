@@ -1037,6 +1037,36 @@ R3_OUT = (50.0, 92.0, 42.0, 54.0)        # x0, x1, z0, z1 (linke Wand)
 R3_OUT_X0, R3_OUT_X1 = -R3_WALL, R3_LX + R3_WALL_REAR
 R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 
+# ======================= RUNDE 4: KLEMME HINTEN, RESERVE, RECHTECKIG ==========
+# Runde 4 (Besitzer 01.12.2026): Form quadratisch/hoch aus Runde 3 gewählt, aber die Kammklemme muss aus dem Schwenk- und
+# Kippbereich von Kopf und Lampenhalter (≥ 10 mm Luft, auch mit stehenden Kabeln) -> rechteckig, nur so lang wie nötig.
+# Bereich der bewegten Teile: huelle_r4() (Pan ±90°, Neigung ±70°, bis 55 mm über dem Deckel). Der Lampenhalter reicht bei
+# Pan ±90° nach hinten (r 76 mm um die Pan-Achse); die Klemme liegt darum ≥ 86 mm hinter der Achse.
+# Runde 3 bleibt erzeugbar mit V6_RUNDE=3.
+V6_RUNDE = int(os.environ.get("V6_RUNDE", "4"))
+HOEHE_RESERVE = 8.0                      # Reserve über der ANGENOMMENEN Höhe X1206 + Akkus (28 mm): Pi sitzt 8 mm höher
+PAN_LIMIT_R4 = 90.0                      # Standard pan_limit (MoveEye) – die Klemme passt auch bei ±135° (geprüft)
+R4_LOOP_HOOK = (157.5, 44.0)             # Kabelhaken an einem kurzen Arm am Drehteller (r 34 -> 44): Winkel (Pan-Koord.), Radius
+TILT_LIMIT_R4 = 60.0                     # Standard tilt_limit (MoveEye); Prüfung zusätzlich mit ±70°
+if V6_RUNDE >= 4:
+    R3_PI_Z = R3_X12_TOP + HOEHE_RESERVE + X12_PI_GAP
+    R3_COOL_TOP = R3_PI_Z + 1.6 + COOL_H
+    R3_LX = 177.0                        # innen; Runde 3: 132 (+45 für die Klemme hinter dem Schwenkbereich)
+    R3_AX, R3_AY = 46.0, 77.0            # Pan-Achse nach vorne / rechts (Klemme hinten links, so kurz wie möglich)
+    R3_SPLIT = 86.0                      # +6: Pan-Servo (unter dem Deckel) über den Pi-Buchsen (Pi 8 mm höher, Reserve)
+    R3_LIDTOP = R3_SPLIT + LID_SKIRT
+    R3_TOPZ = R3_LIDTOP - LID_T
+    R3_PAN_Z0 = R3_TOPZ + (pt.PAN_Z0 - pt.TOPZ)
+    R3_RING_TOP = R3_LIDTOP + pt.RACE_H
+    R3_FREE = (R3_LX - 30.0, R3_LX, 68.0, 128.0, 38.0, 78.0)   # jetzt hinten RECHTS, hinter dem X1206 (Klemme links)
+    R3_PORT_C, R3_PORT_ROT = (153.0, 33.0), 0.0                # Klemme hinten links, Öffnung 26 (x) × 44 (y)
+    R3_FEET = [(6.0, 6.0), (R3_LX - 6.0, 6.0), (6.0, R3_LY - 6.0), (R3_LX - 6.0, R3_LY - 6.0)]
+    R3_LID_SCREWS = [(5.0, 5.0), (R3_LX - 5.0, 5.0), (5.0, R3_LY - 5.0), (R3_LX - 5.0, R3_LY - 5.0), (R3_LX / 2, 3.5), (R3_LX / 2, R3_LY - 3.5)]
+    R3_OUT_X0, R3_OUT_X1 = -R3_WALL, R3_LX + R3_WALL_REAR
+    R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
+else:
+    R3_PORT_ROT = 90.0
+
 
 def r3_outer_shell():
     return T([(R3_OUT_X0 + R3_OUT_X1) / 2, R3_LY / 2, 0], RRBox(R3_OUT_W, R3_OUT_D, R3_LIDTOP, R_EDGE))
@@ -1111,7 +1141,7 @@ def _port_local():
 
 
 def r3_port(n):
-    return T([R3_PORT_C[0], R3_PORT_C[1], R3_LIDTOP], R([0, 0, 90], n))
+    return T([R3_PORT_C[0], R3_PORT_C[1], R3_LIDTOP], R([0, 0, R3_PORT_ROT], n))
 
 
 def part_lid_r3():
@@ -1260,6 +1290,120 @@ def masse_r3():
     mh = sum(g for n, g, _, _ in items if n.startswith(("Lampe", "Status", "Lampenhalter")))
     print("  Vorschlag: Halter verschieben um dx %+.1f dz %+.1f" % (-c[0] * m / mh, -c[2] * m / mh))
     return m, c, J, M0, Mmax
+
+
+# ======================= RUNDE 4: KABELSCHLAUFE KLEMME ↔ GABEL ===============
+LOOP_D = 7.0                             # ANNAHME Kabelbündel Ø7 (Flachkabel Kamera + 4–6 Litzen), in Spiralband
+
+
+def r4_hook(pan):
+    """Kabelhaken am Rand des Drehtellers (dreht mit), Welt-Koordinaten, z = Mitte Drehteller-Rand."""
+    a, r = math.radians(R4_LOOP_HOOK[0]), R4_LOOP_HOOK[1]
+    p = csg.rotm([0, 0, pan]) @ np.array([r * math.cos(a), r * math.sin(a), 0.0])
+    return np.array([R3_AX + p[0], R3_AY + p[1], R3_PAN_Z0 - pt.TT_T / 2])
+
+
+def r4_entry():
+    """Eintritt in die Kammklemme (Kerben liegen auf der Mittellinie der Klemme), 8 mm über der Platte."""
+    zt = R3_LIDTOP + PORT_H + GASKET_T + PLATE_T
+    return np.array([R3_PORT_C[0], R3_PORT_C[1] - 10.0, zt + 8.0]), zt
+
+
+LOOP_R = 58.0                            # Schlaufe bleibt ausserhalb r 58 um die Pan-Achse (Gabelboden bis r 51, Drehteller r 34)
+
+
+def _loop_base(pan):
+    H = r4_hook(pan)
+    E, zt = r4_entry()
+    zl = R3_LIDTOP + LOOP_D / 2 + 0.5                          # Bündel liegt auf dem Deckel
+    G2 = np.array([R3_PORT_C[0] - PLATE_L / 2 - 6.0, E[1], zl])  # vor der Tropfkante der Klemme
+    a0 = math.atan2(H[1] - R3_AY, H[0] - R3_AX)                # Winkel des Hakens
+    a1 = math.atan2(G2[1] - R3_AY, G2[0] - R3_AX)
+    da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi          # kürzerer Weg um die Achse (immer über hinten)
+    k = max(2, int(abs(da) / math.radians(5)) + 1)
+    arc = np.array([[R3_AX + LOOP_R * math.cos(a0 + da * i / k), R3_AY + LOOP_R * math.sin(a0 + da * i / k), zl] for i in range(k + 1)])
+    return H, arc, G2, E
+
+
+def loop_length_r4():
+    """Länge Haken -> Klemme: längster Weg über den Pan-Bereich + 10 % (auf 5 mm gerundet)."""
+    ls = []
+    for p in np.arange(180 - PAN_LIMIT_R4, 180 + PAN_LIMIT_R4 + 1, 5):
+        H, arc, G2, E = _loop_base(p)
+        ls.append(np.linalg.norm(arc[0] - H) + np.linalg.norm(np.diff(arc, axis=0), axis=1).sum() + np.linalg.norm(G2 - arc[-1])
+                  + np.linalg.norm(E - G2) + 15.0)
+    return 5.0 * math.ceil(max(ls) * 1.10 / 5.0), min(ls), max(ls)
+
+
+def loop_points_r4(pan, L=None, n=50):
+    """Lage der Schlaufe (vereinfacht): Haken -> auf den Deckel -> um den Drehteller (r 48, nur über hinten) -> gerade zur
+    Klemme; die überschüssige Länge liegt als seitlicher Bogen auf diesem geraden Stück (Seite: auf dem Deckel, weiter weg
+    von der Achse) -> vor der Klemme hoch in die Kerben."""
+    if L is None:
+        L = loop_length_r4()[0]
+    H, arc, G2, E = _loop_base(pan)
+    G1 = arc[-1]
+    rest = L - 15.0 - np.linalg.norm(arc[0] - H) - np.linalg.norm(np.diff(arc, axis=0), axis=1).sum() - np.linalg.norm(E - G2)
+    base = G2 - G1; bl = np.linalg.norm(base[:2])
+    t = np.linspace(0, 1, n)
+    best = None
+    for sg in (1.0, -1.0):
+        nrm = sg * np.array([-base[1], base[0], 0.0]) / bl
+        amp = 0.0
+        for _ in range(80):
+            P = G1[None, :] + t[:, None] * base[None, :] + (amp * np.sin(np.pi * t))[:, None] * nrm[None, :]
+            cur = np.linalg.norm(np.diff(P, axis=0), axis=1).sum()
+            if cur >= rest - 0.5:
+                break
+            amp += max(0.5, (rest - cur) / 2.5)
+        on_lid = bool(P[:, 0].min() > 3 and P[:, 0].max() < R3_LX - 3 and P[:, 1].min() > 3 and P[:, 1].max() < R3_LY - 3)
+        dmin = float(np.hypot(P[:, 0] - R3_AX, P[:, 1] - R3_AY).min())
+        key = (on_lid, dmin)
+        if best is None or key > best[0]:
+            best = (key, P, amp)
+    P, amp = best[1], best[2]
+    return np.vstack([H, arc[:-1], P, E]), amp
+
+
+def _surf(node, step=1.0):
+    """Punkte nahe der Oberfläche (für Abstände mit KD-Baum; die SDF der Bibliothek ist nicht überall ein echter Abstand)."""
+    lo, hi = node.bbox()
+    g = np.stack(np.meshgrid(*[np.arange(lo[i], hi[i], step) for i in range(3)], indexing="ij"), -1).reshape(-1, 3)
+    d = node.sdf(g)
+    return g[(d < 0.2) & (d > -0.9)]
+
+
+def kabel_pruefung_r4(step_pan=10, step_tilt=10, tilt_lim=TILT_LIMIT_R4, pan_lim=PAN_LIMIT_R4):
+    """Kleinster Abstand (mm) bewegte Teile ↔ Kammklemme, ↔ stehende Kabel über der Klemme, ↔ Schlaufe (Bündel Ø7).
+    Abstände über Oberflächenpunkte (1-mm-Raster, Genauigkeit ca. ± 0,7 mm)."""
+    from scipy.spatial import cKDTree
+    L, lmin, lmax = loop_length_r4()
+    clamp = _surf(U(r3_port(T([0, 0, PORT_H], part_closure_b(-1))), r3_port(T([0, 0, PORT_H], part_closure_b(+1)))))
+    cab = _surf(r3_port(T([0, 0, PORT_H], closure_b_cables())))
+    tilt_nodes = {"Kopf": U(part_head_r3(), part_sidecover_r2()), "Halter": U(part_lamp_holder(), *lamp_holder_dummies().values())}
+    pan_nodes = {"Gabel": U(part_yoke_r2(), part_arm2_r2()), "Drehteller": pt.part_turntable()}
+    TP = {k: _surf(n, 1.2) for k, n in tilt_nodes.items()}
+    PP = {k: _surf(n, 1.2) for k, n in pan_nodes.items()}
+    worst = {}
+    for p in np.arange(180 - pan_lim, 180 + pan_lim + 0.1, step_pan):
+        Q, amp = loop_points_r4(p, L)
+        seg = np.vstack([np.linspace(Q[i], Q[i + 1], max(2, int(np.linalg.norm(Q[i + 1] - Q[i]) / 1.0))) for i in range(len(Q) - 1)])
+        seg = seg[np.linalg.norm(seg - Q[0], axis=1) > 12.0]      # am Haken befestigt
+        Rz = csg.rotm([0, 0, p]); off = np.array([R3_AX, R3_AY, R3_PAN_Z0])
+        for t in np.arange(-tilt_lim, tilt_lim + 0.1, step_tilt):
+            Ry = csg.rotm([0, t, 0])
+            pts = {k: (Rz @ ((Ry @ v.T).T + [0, 0, pt.AXZ]).T).T + off for k, v in TP.items()}
+            pts.update({k: (Rz @ v.T).T + off for k, v in PP.items()})
+            for k, v in pts.items():
+                tr = cKDTree(v)
+                for nm, F, rad in (("Klemme", clamp, 0.0), ("stehende Kabel", cab, 0.0), ("Schlaufe", seg, LOOP_D / 2)):
+                    if nm == "Schlaufe" and k == "Drehteller":
+                        pass
+                    d = float(tr.query(F, k=1)[0].min()) - rad
+                    key = (nm, k)
+                    if d < worst.get(key, (99,))[0]:
+                        worst[key] = (round(d, 1), int(p - 180), int(t))
+    return dict(L=L, lmin=round(lmin), lmax=round(lmax), worst=dict(sorted(worst.items(), key=lambda r: r[1][0])))
 
 
 # ======================= ÖFFNUNGEN (Vergleich) ===========================
@@ -1866,6 +2010,146 @@ def bilder_r3(sel=()):
         fig.savefig(f"{out}/r3_7_schraeg_vorne.png"); plt.close(fig); print("7", flush=True)
 
 
+def huelle_r4(prange=PAN_LIMIT_R4, zmax=55.0):
+    """Grösster Radius (um die Pan-Achse) der bewegten Teile je 2°-Sektor, bis zmax über dem Deckel, über Pan ±prange
+    und Neigung ±70°. Rückgabe: Array mit 180 Werten (Sektor i = Winkel 2i..2i+2°, 0° = nach hinten +x, 90° = +y)."""
+    def pts(node, step=1.5):
+        lo, hi = node.bbox()
+        g = np.stack(np.meshgrid(*[np.arange(lo[i], hi[i], step) for i in range(3)], indexing="ij"), -1).reshape(-1, 3)
+        d = node.sdf(g); return g[(d < 0) & (d > -1.6)]
+    tilt_parts = U(part_head_r3(), part_sidecover_r2(), part_lamp_holder(), *lamp_holder_dummies().values())
+    pan_parts = U(part_yoke_r2(), part_arm2_r2(), pt.part_turntable())
+    Tp, Pp = pts(tilt_parts), pts(pan_parts)
+    dz = R3_PAN_Z0 - R3_LIDTOP
+    env = np.zeros(180)
+    for p in np.arange(180 - prange, 180 + prange + 1, 5):
+        for t in np.arange(-70, 71, 10):
+            A = (csg.rotm([0, t, 0]) @ Tp.T).T + [0, 0, pt.AXZ]
+            Wp = (csg.rotm([0, 0, p]) @ np.vstack([A, Pp]).T).T
+            m = Wp[:, 2] + dz < zmax
+            r = np.hypot(Wp[m, 0], Wp[m, 1])
+            th = np.clip((np.degrees(np.arctan2(Wp[m, 1], Wp[m, 0])) % 360) // 2, 0, 179).astype(int)
+            np.maximum.at(env, th, r)
+    return env
+
+
+def bilder_r4(sel=()):
+    """Bilder der Runde 4 (Ziel: V6_OUT, Standard out_v6_r4)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import concept_render as cr
+    out = os.environ.get("V6_OUT", "out_v6_r4")
+    os.makedirs(out, exist_ok=True)
+    cr.COL.update({"holder": (0.95, 0.55, 0.15), "servo2": (0.15, 0.25, 0.6), "horn1": (0.9, 0.9, 0.9), "horn2": (0.9, 0.9, 0.9),
+                   "feet": (0.2, 0.2, 0.2), "cage": (0.95, 0.75, 0.1), "wcam": (0.1, 0.55, 0.2), "irled": (0.75, 0.1, 0.1),
+                   "diff": (0.97, 0.97, 0.92), "tube": (0.78, 0.78, 0.8), "bearing": (0.6, 0.6, 0.65), "gasket": (0.12, 0.12, 0.12),
+                   "tpu": (0.2, 0.2, 0.22), "half_a": (0.95, 0.55, 0.15), "half_b": (0.98, 0.7, 0.35), "cables": (0.15, 0.15, 0.15)})
+    AUSSEN = ("tub", "lid", "gasket", "half_a", "half_b", "tpu", "cables", "turntable", "yoke", "arm2", "head", "side", "holder",
+              "diff", "lens_w", "lens_ir", "tube", "bearing", "feet", "wcam", "irled", "cage")
+    W, H = 900, 680
+    MW = "ENTWURF v6 Runde 4 – grob, Masse X1206 / Akkus angenommen"
+    L, lmin, lmax = loop_length_r4()
+    env = huelle_r4()
+    chk = None
+
+    def head_txt(fig, title):
+        fig.text(0.01, 0.985, title, fontsize=11, weight="bold", va="top")
+        fig.text(0.99, 0.985, MW, fontsize=8, color="#b00", ha="right", va="top")
+
+    def lab(ax, proj, labels, fs=8):
+        for txt, p, dx, dy in labels:
+            u, v = proj(p)
+            ax.annotate(txt, (u, v), (u + dx, v + dy), fontsize=fs, color="k", arrowprops=dict(arrowstyle="-", color="0.3", lw=0.7),
+                        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="0.6", lw=0.5))
+
+    def lim(ax, img):
+        ax.set_xlim(0, img.shape[1]); ax.set_ylim(img.shape[0], 0)
+
+    def loops(ax, proj, pans=(90, 135, 180, 225, 270), lw=2.0):
+        cols = {90: "#1f77b4", 135: "#17becf", 180: "#2ca02c", 225: "#bcbd22", 270: "#d62728"}
+        for p in pans:
+            Q, amp = loop_points_r4(p, L)
+            uv = np.array([proj(q) for q in Q])
+            ax.plot(uv[:, 0], uv[:, 1], color=cols[p], lw=lw, label="Schlaufe bei Pan %+d°" % (p - 180))
+            u, v = proj(Q[0]); ax.plot([u], [v], "o", color=cols[p], ms=5)
+
+    zl = R3_LIDTOP + 0.5
+    if not sel or "1" in sel:
+        P = placed_r3(0, 180, intern=False)
+        keys = ("tub", "lid", "gasket", "half_a", "half_b", "tpu", "turntable", "yoke", "arm2", "head", "side", "holder", "diff", "lens_w", "lens_ir")
+        fig = plt.figure(figsize=(15, 9.2), dpi=100)
+        img, proj = cr.render({k: P[k] for k in keys}, [0.0, -0.0001, 1.0], W=820, H=820, zoom=0.62)
+        ax = fig.add_axes([0.0, 0.13, 0.58, 0.8]); ax.imshow(img); ax.set_axis_off()
+        ang = np.radians(np.arange(0, 360, 2) + 1.0)
+        for add, col, ls, nm in ((0.0, "#c00000", "-", "Schwenk- und Kippbereich Kopf + Halter (Pan ±%d°, bis 55 mm über dem Deckel)" % PAN_LIMIT_R4),
+                                 (10.0, "#c00000", ":", "+ 10 mm Luft")):
+            rr = env + add
+            uv = np.array([proj((R3_AX + r * math.cos(a), R3_AY + r * math.sin(a), zl)) for r, a in zip(rr, ang)])
+            uv = np.vstack([uv, uv[:1]])
+            ax.plot(uv[:, 0], uv[:, 1], color=col, ls=ls, lw=1.6, label=nm)
+        rr = np.full(180, max(env))
+        uv = np.array([proj((R3_AX + r * math.cos(a), R3_AY + r * math.sin(a), zl)) for r, a in zip(rr, ang)])
+        ax.plot(uv[:, 0], uv[:, 1], color="0.5", ls="--", lw=1.0, label="Kreis r %.0f mm (grösste Ausladung)" % max(env))
+        loops(ax, proj)
+        u, v = proj((R3_AX, R3_AY, zl)); ax.plot([u], [v], "+", color="k", ms=16, mew=2)
+        lim(ax, img)
+        fig.legend(*ax.get_legend_handles_labels(), loc="upper left", bbox_to_anchor=(0.6, 0.37), fontsize=8, framealpha=0.95)
+        lab(ax, proj, [("Kammklemme B (hinten links)", (R3_PORT_C[0], R3_PORT_C[1] + 31, zl + 10), 30, -60),
+                       ("Pan-Achse", (R3_AX, R3_AY, zl), -110, -40),
+                       ("Lampenhalter (Pan 0°)", (R3_AX, R3_AY + 60, zl + 30), 40, 40)], fs=8)
+        fig.text(0.01, 0.955, "Deckel von oben: vorne = links, rechte Seite des Geräts = oben; Kopf in Grundstellung", fontsize=9.5)
+        ax2 = fig.add_axes([0.6, 0.5, 0.39, 0.42]); ax2.set_axis_off()
+        rows = [["", "Runde 3", "Runde 4"],
+                ["Grundfläche aussen", "137,5 × 137", "%.1f × %.0f" % (R3_OUT_W, R3_OUT_D)],
+                ["Höhe Unterteil + Deckel", "88", "%.0f" % R3_LIDTOP],
+                ["Pan-Achse (x / y innen)", "66 / 66", "%.0f / %.0f" % (R3_AX, R3_AY)],
+                ["Kippachse über Boden", "145", "%.0f" % (R3_PAN_Z0 + pt.AXZ)],
+                ["Klemme ↔ Bereich Kopf/Halter", "überschneidet", "≥ 10 mm"],
+                ["Kabelschlaufe Länge", "–", "%.0f mm" % L],
+                ["Reserve Höhe X1206 + Akkus", "0", "%.0f mm" % HOEHE_RESERVE]]
+        tb = ax2.table(cellText=rows, loc="upper center", cellLoc="center", colWidths=[0.48, 0.26, 0.26]); tb.auto_set_font_size(False)
+        tb.set_fontsize(9); tb.scale(1, 1.6)
+        fig.text(0.6, 0.47, "Der Lampenhalter reicht bei Pan ±90° nach hinten bis r %.0f mm\n(Halter zeigt dann nach hinten). Die Klemme samt stehenden\n"
+                 "Kabeln muss ausserhalb + 10 mm liegen -> Kasten %.0f mm länger als\nRunde 3, Pan-Achse 20 mm nach vorne, 11 mm nach rechts." % (max(env), R3_OUT_W - 137.5),
+                 fontsize=9, va="top")
+        head_txt(fig, "1 · Runde 4: Deckel von oben mit Schwenkbereich, Kammklemme und Kabelschlaufe")
+        fig.text(0.01, 0.1, "Schlaufe: Haken am Drehteller (dreht mit, r %.0f) -> auf dem Deckel -> Kammklemme. Länge %.0f mm (längster Weg %.0f + 10 %%); kürzester Weg %.0f -> der Rest liegt als Bogen nach hinten auf dem Deckel." % (R4_LOOP_HOOK[1], L, lmax, lmin), fontsize=9)
+        fig.text(0.01, 0.07, "Linien = Lage der Schlaufe (vereinfacht) bei Pan −90 / −45 / 0 / +45 / +90°. Bereich gerechnet aus dem Modell (Kopf 66 × 64, Halter, Gabel, Arm 2, Drehteller; Neigung ±70°).", fontsize=9)
+        fig.savefig(f"{out}/r4_1_Deckel_oben_Schwenkbereich.png"); plt.close(fig); print("1", flush=True)
+    if not sel or "2" in sel:
+        P = placed_r3(-10, 180, intern=False)
+        fig = plt.figure(figsize=(W / 100, H / 100 + 0.9), dpi=100)
+        img, proj = cr.render({k: P[k] for k in AUSSEN if k in P}, [1.3, -1.0, 0.75], W=W, H=H)
+        ax = fig.add_axes([0, 0.9 / (H / 100 + 0.9), 1, H / (H + 90)]); ax.imshow(img); ax.set_axis_off()
+        loops(ax, proj, pans=(180,), lw=3.0)
+        x0f, x1f, y0f, y1f, z0f, z1f = R3_FREE
+        xr = R3_LX + R3_WALL_REAR
+        cs = [(xr + 0.2, y0f, z0f), (xr + 0.2, y1f, z0f), (xr + 0.2, y1f, z1f), (xr + 0.2, y0f, z1f), (xr + 0.2, y0f, z0f)]
+        uv = [proj(c) for c in cs]
+        ax.plot([u for u, v in uv], [v for u, v in uv], color="#00a030", lw=2.2, ls="--")
+        lim(ax, img)
+        lab(ax, proj, [("Kammklemme B hinten links", (R3_PORT_C[0], R3_PORT_C[1], R3_LIDTOP + PORT_H + 4), -260, -60),
+                       ("Kabelschlaufe auf dem Deckel (%.0f mm)" % L, tuple(loop_points_r4(180, L)[0][30]), -250, 30),
+                       ("Bohrfläche 60 × 40, jetzt hinten rechts;\ndahinter 30 mm frei (hinter dem X1206)", (xr, (y0f + y1f) / 2, z0f), 40, 110)])
+        head_txt(fig, "2 · Runde 4 schräg hinten: Klemme hinter dem Schwenkbereich")
+        fig.text(0.01, 0.06, "Aussen %.1f × %.0f × %.0f mm (Füsse +6). Rückwand glatt; die Bohrfläche liegt jetzt rechts, weil die Kabel der Klemme links nach unten gehen." % (R3_OUT_W, R3_OUT_D, R3_LIDTOP), fontsize=8.5)
+        fig.savefig(f"{out}/r4_2_schraeg_hinten.png"); plt.close(fig); print("2", flush=True)
+    if not sel or "3" in sel:
+        P = placed_r3(-10, 140, intern=False)
+        fig = plt.figure(figsize=(W / 100, H / 100 + 0.9), dpi=100)
+        img, proj = cr.render({k: P[k] for k in AUSSEN if k in P}, [-1.5, -0.9, 0.7], W=W, H=H)
+        ax = fig.add_axes([0, 0.9 / (H / 100 + 0.9), 1, H / (H + 90)]); ax.imshow(img); ax.set_axis_off()
+        lim(ax, img)
+        head_txt(fig, "3 · Runde 4 Gesamtansicht (Kopf geschwenkt)")
+        fig.text(0.01, 0.06, "Kasten %.1f × %.0f × %.0f mm, Kopf 66 × 64, Kippachse %.0f mm über Boden, höchster Punkt ca. %.0f mm." % (
+            R3_OUT_W, R3_OUT_D, R3_LIDTOP, R3_PAN_Z0 + pt.AXZ, R3_PAN_Z0 + pt.AXZ + max(pt.HH / 2, LH_TOP + v52.DIFF_H)), fontsize=8.5)
+        fig.savefig(f"{out}/r4_3_Gesamtansicht.png"); plt.close(fig); print("3", flush=True)
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "kabel":
+    print(kabel_pruefung_r4())
+    sys.exit(0)
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "masse_r3":
     masse_r3()
     sys.exit(0)
@@ -1892,6 +2176,8 @@ if __name__ == "__main__":
         c, d, p, y = lamp_dir_r2(s)
         print("Runde 2 Lampe", "weiss" if s > 0 else "IR", "nach unten %.2f°, seitlich %.2f°" % (p, y))
     if len(sys.argv) > 1 and sys.argv[1] == "bilder":
+        bilder_r4(sys.argv[2:]) if V6_RUNDE >= 4 else bilder_r3(sys.argv[2:])
+    elif len(sys.argv) > 1 and sys.argv[1] == "bilder_r3":
         bilder_r3(sys.argv[2:])
     elif len(sys.argv) > 1 and sys.argv[1] == "bilder_r2":
         bilder_r2(sys.argv[2:])

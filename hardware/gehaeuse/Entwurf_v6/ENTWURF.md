@@ -1,4 +1,4 @@
-# Gehäuse v6 – grober Entwurf, Runde 1–3 (30.11. / 01.12.2026)
+# Gehäuse v6 – grober Entwurf, Runde 1–4 (30.11. / 01.12.2026)
 
 **Nur ein Entwurf zum Ansehen.** Kein Release, keine Druckdatei, `bau.json` und alle Bau-Infos bleiben unverändert.
 v5.x ist unverändert. Quelle: [`../Quellcode/v6/v6_entwurf.py`](../Quellcode/v6/v6_entwurf.py) (nutzt v5 / v52 / pantilt nur
@@ -6,10 +6,99 @@ lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während 
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 3, ca. 8 Min.), `… bilder_r2`,
+Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 4, ca. 6 Min.; Runde 3 mit
+`V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
 `… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
+
+## Runde 4 (01.12.2026)
+
+| Bild | Inhalt |
+|---|---|
+| ![](runde4/r4_1_Deckel_oben_Schwenkbereich.png) | 1 · Deckel von oben: Schwenk- und Kippbereich (rot, + 10 mm gepunktet), Kammklemme, Kabelschlaufe bei Pan −90 … +90° |
+| ![](runde4/r4_2_schraeg_hinten.png) | 2 · schräg hinten: Klemme, Schlaufe, Bohrfläche (jetzt rechts) |
+| ![](runde4/r4_3_Gesamtansicht.png) | 3 · Gesamtansicht |
+
+**Entscheide des Besitzers:** Form quadratisch / hoch aus Runde 3 (die flache Variante bleibt nur als Notiz in Runde 3);
+Kammklemme B weg vom Kopf nach hinten, ≥ 10 mm Luft auch mit stehenden Kabeln; rechteckig erlaubt, nur so lang wie
+nötig; Höhe mit Reserve für X1206 + Akkus.
+
+### Warum länger (rechteckig)
+
+- Der **Lampenhalter** steht seitlich am Kopf. Bei Pan ±90° (Standard `pan_limit` 90) zeigt er am Anschlag **nach hinten**
+  bzw. **nach vorne** und reicht dort bis **r 76 mm** um die Pan-Achse (bis 55 mm über dem Deckel). Die Klemme mit den
+  stehenden Kabeln braucht r ≥ 86 mm – im Quadrat 137 × 137 (Achse in der Mitte, halbe Länge 66) geht das nirgends.
+- Gerechnet (`huelle_r4()` + Suche über Achslage und Klemmenlage, Klemme in der hinteren Hälfte, Achse y 50–82, Öffnung
+  26 × 44 wie bisher): **kürzeste Lösung innen 176–177 mm lang** (+45 mm), Pan-Achse **20 mm nach vorne** (x 46) und
+  **11 mm nach rechts** (y 77), Klemme **hinten links**. Eine kleinere Öffnung (20 × 32) spart nur ca. 8 mm; eine Achse ganz
+  vorne links (x 36 / y 36) gäbe 162 mm, aber der Halter ragte dann weit über die Seite – nicht gewählt.
+- Folge: der Halter ragt bei Pan ±90° vorne ca. 28 mm und rechts ca. 19 mm über den Kasten hinaus (über dem Deckel, nichts
+  steht im Weg).
+
+### Masse Runde 4
+
+| | Runde 3 | **Runde 4** |
+|---|---|---|
+| Grundfläche aussen | 137,5 × 137 | **182,5 × 137** (Verhältnis 1,33) |
+| Höhe Unterteil + Deckel (Füsse +6) | 88 | **94** |
+| Pan-Achse innen (x / y) | 66 / 66 | **46 / 77** |
+| Kippachse über Boden / höchster Punkt | 145 / 179 | **151 / 185** |
+| Kammklemme ↔ Kopf / Halter / Gabel | überschneidet sich | **≥ 26,7 mm** (Halter), stehende Kabel ≥ 37 mm |
+| freier Raum hinter der Rückwand | hinten links, über dem X1206 | **hinten rechts, hinter dem X1206** (30 × 60 × 40, z 38–78) |
+
+### Kammklemme hinten und Kabelschlaufe
+
+- **Klemme** (Variante B, 2 Hälften, Öffnung 26 × 44) hinten links bei x 131–175 / y 2–64 innen, kurze Seite zur Achse.
+  Die Kabel gehen darunter hinter dem X1206 nach unten (nicht in den freien Raum, der liegt jetzt rechts); das Kamera-
+  Flachkabel läuft hinter dem X1206 nach rechts und an der rechten Wand nach vorne zum Pi (CAM/DISP).
+- **Schlaufe:** Kopf -> Kabelschlitz hinten -> Clip an Arm 1 -> **Kabelhaken an einem kurzen Arm am Drehteller** (dreht
+  mit, r 44, zeigt in Grundstellung zur Klemme) -> flach auf dem Deckel **um den Drehteller herum auf r 58** (nur über
+  hinten) -> gerade zur Klemme -> vor der Tropfkante hoch in die Kerben. Bündel ANNAHME Ø 7 mm (Flachkabel + Litzen in
+  Spiralband).
+- **Länge Haken -> Klemme: 225 mm** (längster Weg 203 mm bei Pan ±90° + 10 %). In Grundstellung ist der Weg nur 101 mm:
+  der Rest liegt als flacher Bogen nach hinten auf dem Deckel (bis ca. 72 mm seitlich ausgebaucht, bleibt auf dem Deckel).
+- **Geprüfte Abstände** (`python3 v6_entwurf.py kabel`, Oberflächenpunkte, Pan ±90° in 10°-, Neigung ±60° in 10°-Schritten):
+
+  | | Kopf | Lampenhalter | Gabel / Arm 2 | Drehteller |
+  |---|---|---|---|---|
+  | Kammklemme | 56 mm | **26,7 mm** | 39 mm | 54 mm |
+  | stehende Kabel (22 mm über der Klemme) | 70 mm | 37 mm | 60 mm | 76 mm |
+  | Schlaufe (Bündel Ø7) | 29 mm | 17 mm | **11 mm** | 18 mm |
+
+  Mit Neigung ±70°: Schlaufe ↔ Gabel 11 mm, sonst gleich. Mit Pan ±135° (Servo 270°): Klemme weiter ≥ 25,8 mm frei, die
+  Schlaufe ist dann aber **zu kurz** (müsste länger werden) und kommt der Gabel auf 9,7 mm nahe.
+
+### Höhe mit Reserve (HOEHE_RESERVE = 8)
+
+- Angenommen bleibt: Akkuhalter + X1206 **28 mm**, X1206 ↔ Pi 10 mm. Neu sitzt der Pi **8 mm höher** (z 49 statt 41): so
+  darf der echte X1206 mit Akkus bis **36 mm** hoch sein, ohne dass sich etwas ändert.
+- Dafür wird das Gehäuse **6 mm höher** (88 -> 94): sonst stünde der Pan-Servo (unter dem Deckel, jetzt über den Pi-Buchsen,
+  weil die Achse nach vorne kam) genau auf den USB-Buchsen.
+- **Wie viel wirklich Reserve ist:** die 8 mm sind reine Reserve (heute leer, Pi auf längeren Abstandsbolzen). Dazu kommen an
+  der engsten Stelle (Pan-Servo über den Pi-USB-Buchsen) noch **6 mm Luft** und über dem Active Cooler **24 mm** bis zum
+  Deckel. Ist der X1206 mit Akkus wirklich 28 mm hoch, liegen also über dem Stapel 8 + 6 = **14 mm** bis zur ersten
+  Berührung; der echte X1206 darf höchstens **42 mm** hoch sein (28 + 14), bevor der Pan-Servo die USB-Stecker berührt.
+  Ist er niedriger als 28, wächst die Luft entsprechend.
+
+### Was in Runde 4 nur grob ist (ehrlich)
+
+- Bereich der bewegten Teile aus dem Modell (Kopf 66 × 64, Halter, Gabel, Arm 2, Drehteller), abgetastet in 5°- (Pan) und
+  10°-Schritten (Neigung), Radius je 2°-Sektor; Abstände über Oberflächenpunkte (± 0,7 mm).
+- Die Schlaufe ist vereinfacht (Bogen auf dem Deckel, Haken, Steifigkeit des Bündels unbekannt): ein steifes Bündel kann sich
+  auch aufstellen – dann zählen die 17 mm zum Halter und 11 mm zur Gabel nicht mehr. Spiralband und ein flaches Bündel helfen.
+- X1206-Höhe, Pi-Abstand, Cooler: weiter ANNAHME (siehe Reserve). Lage der Teile aus dem Foto wie Runde 3 (± 2 mm).
+- Der Kabelhaken am Drehteller und der Arm dazu sind nur als Punkt gerechnet, nicht konstruiert.
+
+### Offene Fragen (Stand Runde 4)
+
+Erledigt: 18 (quadratisch / hoch, jetzt durch die Klemme 182,5 lang), 17 (Kabelschlaufe: Weg und Länge festgelegt).
+Neu:
+
+23. **Länge 182,5 mm** für die Klemme hinter dem Schwenkbereich – ok? (Alternative: Klemme näher, dafür Pan nur ±70° oder
+    eine niedrige Klemme mit seitlich liegenden Kabeln.)
+24. Pan-Achse 20 mm nach vorne / 11 mm nach rechts: Halter ragt bei vollem Schwenk 28 mm vorne / 19 mm rechts über den Kasten.
+25. Kabelhaken am Drehteller + Schlaufe 225 mm in Spiralband – ok? Bleibt es bei Pan ±90° (MG90S 180°)?
 
 ## Runde 3 (01.12.2026)
 
