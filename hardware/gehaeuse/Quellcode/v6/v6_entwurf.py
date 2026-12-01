@@ -701,10 +701,17 @@ def part_lamp_holder():
     hub = cyl_y(0, 0, LH_PL_Y1 - 0.1, LH_Y0, LH_HUB_D)
     collar = cyl_y(0, 0, LH_Y0, LH_Y0 + 0.6, BRG_ID + 3.0)                 # liegt am Innenring des Lagers an
     spine = box(xr, LH_XR + 0.5, LH_Y - 7.0, LH_PL_Y1 - 0.1, zb + 4.0, zt - 1.0)   # Kabelkanal hinter den Bechern
-    sock = U(box(LH_XC - 9.0, LH_XC + 6.0, LH_Y - 8.0, LH_PL_Y1 - 0.1, LH_ZW, zt),
-             cyl_z(LH_XC - 1.5, LH_Y, LH_ZW, zt, 17.0))                   # LED-Sockel auf dem weissen Becher
+    zs0 = LH_ZW + CUP_ID / 2 + 0.6                                        # (Druckfassung: Sockel erst über der Becherbohrung)
+    sock = U(box(LH_XC - 9.0, LH_XC + 6.0, LH_Y - 8.0, LH_PL_Y1 - 0.1, zs0, zt),
+             cyl_z(LH_XC - 1.5, LH_Y, zs0, zt, 17.0))                     # LED-Sockel auf dem weissen Becher
     cupf = _cup_r3 if V6_KOPF == "r3" else _cup_r2
     body = U(plate, hub, collar, spine, sock, cupf(+1), cupf(-1))
+    if V6_KOPF == "r3":                                                   # Bohrungen frei halten (Sockel / Rücken ragten hinein)
+        bores = []
+        for s_ in (1, -1):
+            c_, d_, pitch_, yaw_ = lamp_dir_r2(s_)
+            bores.append(T(c_, R([0, pitch_, yaw_], cyl_x(0, 0, -CUP_LEN / 2 - 1, CUP_LEN / 2 - LAMP_FRONT_LIP, CUP_ID))))
+        body = D(body, *bores)
     if globals().get("V6_RUNDE", 0) >= 7:
         body = U(body, holder_outer_plate())                  # Runde 7: Aussenplatte mit Stift zur Stütze
     cut = [cyl_y(0, 0, LH_PL_Y1 - LH_PL_T - 0.5, LH_Y0 + 1, TUBE_OD + 0.1),          # Rohr (Sackloch bis in die Platte)
@@ -1098,7 +1105,7 @@ if V6_RUNDE >= 5:
     R3_OUT_X0, R3_OUT_X1 = -R3_WALL, R3_LX + R3_WALL_REAR
     R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
     R4_LOOP_HOOK = (180.0, 44.0)         # Haken hinten am Drehteller (zeigt in Grundstellung zur Klemme)
-    LH_XC, LH_DZ = 3.4, -2.4             # Halter neu ausgeglichen (masse_r3 mit Kühlkörpern)
+    LH_XC, LH_DZ = 3.4, -1.3             # Halter neu ausgeglichen (masse_r3 mit Kühlkörpern; Druckfassung -1,3)
     LH_ZW, LH_ZI = LH_DZ + LH_PITCH / 2, LH_DZ - LH_PITCH / 2
     LH_TOP = LH_ZW + CUP_OD / 2 + 3.0
     LH_XR = LH_XC - CUP_LEN / 2

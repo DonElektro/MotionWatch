@@ -1,0 +1,200 @@
+"""Prüfungen Gehäuse v6 (Test-Fassung, wie check52.py für v5.2):
+
+    python3 check6.py [kollision] [wand] [ueberhang] [passung] [bauraum]      (ohne Argument: alles)
+
+kollision  – bewegte Teile (Kopf, Halter, Gabel, Arm 2, Stütze, Drehteller) gegen feste (Unterteil, Deckel, Kammklemme mit
+             stehenden Kabeln) und gegeneinander, Pan 180 ± 90° und Neigung ± 70° in 5°-Schritten, dazu die Kabelschlaufe.
+             Abstände über Oberflächenpunkte (KD-Baum, Raster 1,0 mm, Genauigkeit ca. ± 0,7 mm).
+wand       – kleinste Wandstärke je Teil (Methode druckcheck52.thickness), Grenze 1,6 mm.
+ueberhang  – je Teil in Druckrichtung: Inseln (Teile, die in der Luft beginnen) und Flächen ohne Auflage (> 4 mm²).
+passung    – Lager, Rohr, Stift, Einsätze, Schrauben: Bohrung im Modell gemessen gegen das Sollmass.
+bauraum    – Grösse jedes Teils in Druckrichtung gegen 220 × 220 mm (Ziel des Besitzers) und 256 × 256 (X2D).
+Ergebnis zusätzlich in ../../Druckdateien_v6_Test/Pruefung_v6.txt
+"""
+import os
+import sys
+import time
+import numpy as np
+from scipy import ndimage
+from scipy.spatial import cKDTree
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import v6_druck as d                       # noqa: E402
+import v6_entwurf as e                     # noqa: E402
+import csg                                 # noqa: E402
+from csg import R, T, U, box               # noqa: E402
+import pantilt as pt                       # noqa: E402
+
+LOG = []
+
+
+def out(*a):
+    s = " ".join(str(x) for x in a)
+    print(s, flush=True)
+    LOG.append(s)
+
+
+def surf(node, step=1.0):
+    return e._surf(node, step)
+
+
+# ------------------------------------------------------------------ Kollision
+def kollision(step=5):
+    t0 = time.time()
+    tilt_nodes = {"Kopf": U(d.teil_kopf(), d.teil_seitendeckel()),
+                  "Halter": U(d.teil_lampenhalter(), *[v for k, v in e.lamp_holder_dummies().items() if k != "bearing"],
+                              e.support_dummies()["pin"])}
+    pan_nodes = {"Gabel": d.teil_gabel(), "Arm 2": d.teil_arm2(), "Stütze": d.teil_stuetze(), "Drehteller": d.teil_drehteller()}
+    fixed = {"Unterteil": d.teil_unterteil(), "Deckel": d.teil_deckel(),
+             "Kammklemme": U(e.r3_port(T([0, 0, e.PORT_H], e.part_closure_b(-1))), e.r3_port(T([0, 0, e.PORT_H], e.part_closure_b(1)))),
+             "stehende Kabel": e.r3_port(T([0, 0, e.PORT_H], e.closure_b_cables()))}
+    TP = {k: surf(n, 1.0) for k, n in tilt_nodes.items()}
+    PP = {k: surf(n, 1.0) for k, n in pan_nodes.items()}
+    FT = {k: cKDTree(surf(n, 1.2 if k in ("Unterteil", "Deckel") else 0.8)) for k, n in fixed.items()}
+    PT = {k: cKDTree(v) for k, v in PP.items()}
+    need = {"Kammklemme": 10.0, "stehende Kabel": 10.0, "Schlaufe": 9.5}
+    worst = {}
+
+    def note(key, dist, p, t):
+        if dist < worst.get(key, (1e9,))[0]:
+            worst[key] = (round(float(dist), 1), int(p - 180), int(t))
+    off = np.array([e.R3_AX, e.R3_AY, e.R3_PAN_Z0])
+    L = e.loop_length_r4()[0]
+    for t in np.arange(-70, 70.1, step):                     # bewegt gegeneinander (nur die Neigung zählt)
+        Ry = csg.rotm([0, t, 0])
+        tp = {k: (Ry @ v.T).T + [0, 0, pt.AXZ] for k, v in TP.items()}
+        for a, va in tp.items():
+            for b, tr in PT.items():
+                dd = tr.query(va)[0].min()
+                note((a, b), dd, 180, t)
+    for p in np.arange(90, 270.1, step):
+        Rz = csg.rotm([0, 0, p])
+        pp = {k: (Rz @ v.T).T + off for k, v in PP.items()}
+        Q, amp = e.loop_points_r4(p, L)
+        seg = np.vstack([np.linspace(Q[i], Q[i + 1], max(2, int(np.linalg.norm(Q[i + 1] - Q[i])))) for i in range(len(Q) - 1)])
+        seg = seg[np.linalg.norm(seg - Q[0], axis=1) > 12.0]
+        st = cKDTree(seg)
+        for k, v in pp.items():
+            for fk, tr in FT.items():
+                note((k, fk), tr.query(v)[0].min(), p, 0)
+            if k != "Drehteller":
+                note((k, "Schlaufe"), st.query(v)[0].min() - e.LOOP_D / 2, p, 0)
+        for t in np.arange(-70, 70.1, step):
+            Ry = csg.rotm([0, t, 0])
+            for k, v in TP.items():
+                w = (Rz @ ((Ry @ v.T).T + [0, 0, pt.AXZ]).T).T + off
+                for fk, tr in FT.items():
+                    note((k, fk), tr.query(w)[0].min(), p, t)
+                note((k, "Schlaufe"), st.query(w)[0].min() - e.LOOP_D / 2, p, t)
+    out("== Kollision (Pan 180 ± 90°, Neigung ± 70°, Schritt %d°; Abstand mm, bei Pan / Neigung)  %.0fs" % (step, time.time() - t0))
+    for k, v in sorted(worst.items(), key=lambda r: r[1][0]):
+        g = need.get(k[1], 0.3)                               # Gelenke (Lager, Bund) haben gewollt 0,4–1,5 mm Spalt
+        flag = "OK" if v[0] >= g else ("knapp" if v[0] >= g - 1.0 else "ZU NAH")
+        out(f"  {v[0]:6.1f}  {k[0]:10s} ↔ {k[1]:15s} Pan {v[1]:+4d} Neigung {v[2]:+4d}   (Soll ≥ {g:.1f}) {flag}")
+    return worst
+
+
+# ------------------------------------------------------------------ Wand / Überhang / Bauraum
+GROB = {"01", "02", "18", "16"}
+
+
+def wand(sel=None):
+    from druckcheck52 import thickness
+    out("== Wandstärke (Grenze 1,6 mm; einzelne Punkte an Kanten / Fasen sind normal)")
+    for k, (n, fn, h, rot, cnt, *_r) in d.TEILE.items():
+        if sel and k not in sel:
+            continue
+        hh = 0.5 if k in GROB else 0.25
+        w, p = thickness(fn(), hh)
+        thin = (w < 1.6).sum()
+        out(f"  {k} {n:28s} min {w[0]:.2f} mm, 1 %-Wert {np.percentile(w, 1):.2f}, Punkte < 1,6: {int(thin)} von {len(w)}"
+            f"  bei {[np.round(x, 0).tolist() for x in p[:2]]}")
+
+
+def ueberhang(sel=None):
+    out("== Überhänge / Inseln in Druckrichtung (Fläche ohne Auflage je Schicht > 4 mm²)")
+    for k, (n, fn, h, rot, cnt, *_r) in d.TEILE.items():
+        if sel and k not in sel:
+            continue
+        hh, lh = (0.6, 0.4) if k in GROB else (0.3, 0.2)
+        node = R(rot, fn()); lo, hi = node.bbox(); node = T(-np.asarray(lo), node); lo, hi = node.bbox()
+        xs = np.arange(0, hi[0] + hh, hh); ys = np.arange(0, hi[1] + hh, hh); zs = np.arange(lh / 2, hi[2], lh)
+        X, Y = np.meshgrid(xs, ys, indexing="ij"); XY = np.column_stack([X.ravel(), Y.ravel()])
+        prev, islands, worst, first = None, [], [], 0.0
+        for i, z in enumerate(zs):
+            lay = (node.sdf(np.column_stack([XY, np.full(len(XY), z)])) < 0).reshape(X.shape)
+            if i == 0:
+                first = lay.sum() * hh * hh
+            else:
+                sup = ndimage.binary_dilation(prev, iterations=max(1, int(round(lh / hh))))   # 45°
+                lab, nl = ndimage.label(lay)
+                for j in range(1, nl + 1):
+                    comp = lab == j
+                    if not (comp & prev).any() and comp.sum() * hh * hh > 0.5:
+                        islands.append((round(float(z), 1), round(float(comp.sum() * hh * hh), 1)))
+                un = lay & ~sup
+                a = un.sum() * hh * hh
+                if a > 4:
+                    worst.append((round(float(a)), round(float(z), 1)))
+            prev = lay
+        worst.sort(reverse=True)
+        out(f"  {k} {n:28s} Auflage {first:6.0f} mm², Inseln {islands[:4] or 'keine'}, grösste Überhänge {worst[:4] or 'keine'}"
+            f"  -> Stützen laut Tabelle: {d.TEILE[k][7]}")
+
+
+def bauraum():
+    out("== Bauraum in Druckrichtung (Ziel 220 × 220, X2D 256 × 256)")
+    for k, (n, fn, h, rot, cnt, *_r) in d.TEILE.items():
+        node = R(rot, fn()); lo, hi = node.bbox(); ext = np.asarray(hi) - np.asarray(lo)
+        ok = ext[0] <= 220 and ext[1] <= 220
+        out(f"  {k} {n:28s} {ext[0]:6.1f} × {ext[1]:6.1f} × {ext[2]:5.1f} mm  {'OK' if ok else 'GRÖSSER ALS 220'}")
+
+
+# ------------------------------------------------------------------ Passungen
+def _bohrung(node, c, axis, d_soll, tiefe):
+    """misst den Lochdurchmesser an der Stelle c (Achse 'x'/'y'/'z') auf halber Tiefe: Material-Grenze entlang 8 Richtungen."""
+    c = np.asarray(c, float)
+    ax = {"x": 0, "y": 1, "z": 2}[axis]
+    o = [i for i in range(3) if i != ax]
+    rs = []
+    for a in np.radians(np.arange(0, 360, 45)):
+        dvec = np.zeros(3); dvec[o[0]] = np.cos(a); dvec[o[1]] = np.sin(a)
+        r = np.linspace(0, d_soll, 400)
+        P = c[None, :] + r[:, None] * dvec[None, :]
+        inside = node.sdf(P) < 0
+        rs.append(r[np.argmax(inside)] if inside.any() else np.nan)
+    return 2 * np.nanmean(rs)
+
+
+def passung():
+    out("== Passungen (Bohrung im Modell, Mittel über 8 Richtungen; gedruckte Löcher werden meist 0,1–0,2 mm kleiner)")
+    ys0, ys1 = e._sup_y()
+    yb = -(pt.A1 + pt.ARM_T / 2)
+    rows = [("Lager 61800 (Ø19) in Arm 2", d.teil_arm2(), (0, yb, pt.AXZ), "y", 19.0, "Pressitz Ø19,1"),
+            ("Lager 685 (Ø11) in der Stütze", d.teil_stuetze(), (0, (ys0 + ys1) / 2, pt.AXZ), "y", 11.0, "Pressitz Ø11,1"),
+            ("Rohr 10 × 1 im Seitendeckel", d.teil_seitendeckel(), (0, -pt.HW / 2 + 2.0, 0), "y", 10.0, "Klebespalt Ø10,1"),
+            ("Rohr 10 × 1 in der Nabe des Halters", d.teil_lampenhalter(), (0, e.LH_Y0 - 3.0, 0), "y", 10.0, "Ø10,1 + Klemmschraube"),
+            ("Stift Ø5 in der Aussenplatte", d.teil_lampenhalter(), (0, e._holder_outer_y() - 1.5, 0), "y", 5.0, "Pressitz Ø4,9"),
+            ("Becher (ILS-Stern Ø20)", d.teil_lampenhalter(), tuple(e.lamp_center_r2(1) - [e.CUP_LEN / 2 - 3.0, 0, 0]), "x", 20.0, "Ø20,4 (Spiel)"),
+            ("Einsatz M3 Deckelschraube (Unterteil)", d.teil_unterteil(), (e.R3_LID_SCREWS[0][0], e.R3_LID_SCREWS[0][1], e.R3_SPLIT - 3.0), "z", 4.0, "Ø4,0 (ruthex)"),
+            ("Einsatz M3 Kammklemme (Deckel)", d.teil_deckel(), (e.R3_PORT_C[0] + e.PORT_INS[0][0], e.R3_PORT_C[1] + e.PORT_INS[0][1], e.R3_LIDTOP + e.PORT_H - 3.0), "z", 4.0, "Ø4,0"),
+            ("Einsatz M3 Innenhalter (Unterteil-Dom)", d.teil_unterteil(), (d.x12_frame_corners()[0][0], d.x12_frame_corners()[0][1], e.ZF + 4.0), "z", 4.0, "Ø4,0"),
+            ("Deckelschraube M3 (Deckel)", d.teil_deckel(), (e.R3_LID_SCREWS[0][0], e.R3_LID_SCREWS[0][1], e.R3_SPLIT + 3.0), "z", 3.4, "Ø3,4"),
+            ("Stütze: Schraube M3 mit Spiel", d.teil_stuetze(), (d.TAB_BOLTS[0][0], d.TAB_BOLTS[0][1], 8.0), "z", 4.6, "Ø4,6 (±0,6 ausrichten)"),
+            ("Gabel-Lasche: Schraube M3", d.teil_gabel(), (d.TAB_BOLTS[0][0], d.TAB_BOLTS[0][1], 2.0), "z", 3.4, "Ø3,4")]
+    for name, node, c, ax, dn, soll in rows:
+        dm = _bohrung(node, c, ax, dn * 1.6, 0)
+        out(f"  {name:42s} gemessen Ø{dm:5.2f}  (Normteil Ø{dn:g}; Soll {soll})")
+    out("  Kabel-Durchlass Rohr 10 × 1: Ø8 (Lampen 2 × 2 Litzen + LED 2–4 Litzen AWG 24–26: ca. 9 mm² von 50 mm²)")
+
+
+if __name__ == "__main__":
+    sel = sys.argv[1:] or ["passung", "bauraum", "kollision", "wand", "ueberhang"]
+    t0 = time.time()
+    for s in sel:
+        {"kollision": kollision, "wand": wand, "ueberhang": ueberhang, "passung": passung, "bauraum": bauraum}[s]()
+    out("fertig in %.0f s" % (time.time() - t0))
+    os.makedirs(d.OUT, exist_ok=True)
+    with open(os.path.join(d.OUT, "Pruefung_v6.txt"), "a", encoding="utf-8") as fh:
+        fh.write("\n".join(LOG) + "\n")

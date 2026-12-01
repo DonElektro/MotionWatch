@@ -12,6 +12,52 @@ Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
 
+## Gabel-Konzepte: Gabel + Stütze als ein Bügel (01.12.2026, Besitzer wählt)
+
+Wunsch des Besitzers: Die Gabel ab dem Drehteller zusammen mit der Stütze des Lampenhalters neu denken. Nur Konzept-Bilder
+und grobe Zahlen, keine Druckdateien. Quelle: [`../Quellcode/v6/gabel_konzepte.py`](../Quellcode/v6/gabel_konzepte.py)
+(`zahlen`, `klemme`, `bilder <ordner>`; ändert `v6_entwurf.py` nicht).
+
+| Bild | Inhalt |
+|---|---|
+| ![](gabel/gabel_0_Vergleich_vorne.png) | Alle vier von vorne (Kopf waagrecht) |
+| ![](gabel/gabel_R7.png) | Heute (Runde 7): Gabel v5 + Arm 2 (61800) + Stütze von hinten (685 + Stift Ø5) |
+| ![](gabel/gabel_A.png) | **A · U-Gabel aus einem Stück**: Arm 1 (Servo) + gleich geformter Aussenarm mit 61800, Rohr durchgehend |
+| ![](gabel/gabel_B.png) | **B · O-Bügel**: wie A, oben über dem Kopf geschlossen |
+| ![](gabel/gabel_C.png) | **C · Doppelwand**: Arm 2 + dreieckige Aussenwand (685) als ein Teil, Steg unten, Rippe aussen |
+
+| | heute R7 | A U-Gabel | B O-Bügel | C Doppelwand |
+|---|---|---|---|---|
+| Teile Bügel | Gabel + Arm 2 + Stütze (3) | **1** | 1 | Gabel + Arm 2/Wand (2) |
+| Lager / Stift | 61800 + 685 + Stift Ø5 | **61800** (Rohr 10 × 1 länger, ca. 52 mm) | 61800 | 61800 + 685 + Stift |
+| Schwenkradius → Kasten innen | r 91 → 186 | r 87 → ca. 182 | r 87 → ca. 182 | r 86 → ca. 182* |
+| Gewicht gedruckt (+ Lager, Schrauben) | 37 g (+7) | **28 g (+3)** | 48 g (+3) | 33 g (+7) |
+| Trägheit um die Pan-Achse | 89 g·cm² | 78 | 129 | **70** |
+| Steifigkeit, 10 N am äusseren Lager (seitlich / unten) | 0,40 / 0,13 mm | 0,49 / 0,42 | **0,38 / 0,41** | 0,52 / 0,76 |
+| Kleinster Abstand Kopf / Halter (±70°) | 1,3 / 1,0 mm | 1,7 / 2,0 | 1,7 / 2,0 | 1,3 / 1,0 |
+| Klemme / stehende Kabel (Kasten 186) | 13,8 / 28,8 mm | 14,1 / 32,7 | 14,1 / 32,7 | 14,8 / 32,8 |
+| Schlaufe ↔ Bügel | 9,9 mm | 6,8 (Boden unter dem Halter) | 6,8 | 6,8 |
+| Sichtfeld / Lichtkegel | frei (Wärmebild sieht ab 30° nach unten den Gabelboden, wie heute) | wie heute + IR-Kegel streift ab 60° nach unten den Boden | **Kamera und weisse Lampe ab 60° nach oben im Holm** | wie A |
+| Druck | 3 Teile ohne Stützen | 1 Teil liegend, ohne Stützen (Lageraugen senkrecht) | 1 Teil, ca. 100 mm hoch; Holm als Brücke 120 mm (oder geteilt und verschraubt) | 2 Teile ohne Stützen |
+
+\* Den Kasten kürzen begrenzt die Kammklemme (Abstand heute 13,8 mm, Soll ≥ 10): bei allen drei Varianten höchstens ca. 4 mm.
+
+**Empfehlung: A (U-Gabel aus einem Stück).** Ein Teil statt drei, Arm 2 / Stütze / 685 / Stift entfallen (ca. CHF 8
+weniger, 2 Montageschritte weniger), leichter, ruhiges symmetrisches Aussehen; das Rohr liegt jetzt zwischen Seitendeckel und
+Aussenlager (an beiden Enden gehalten) statt frei auszukragen, die Nabe bleibt die Sollbruchstelle. Seitlich etwa so steif wie
+heute, nach unten etwas weicher (0,42 statt 0,13 mm bei 10 N, für 150 g Last unkritisch). B nur, wenn Robustheit wichtiger ist
+als der Blick nach oben (der Holm steht ab 60° oben im Bild und im weissen Licht). C behält das heutige Zwei-Lager-Prinzip,
+bringt aber kaum Vorteile gegenüber A und ist nach unten am weichsten.
+
+Was bei A noch zu klären ist (nach der Wahl): Schlaufe ↔ Boden nur 6,8 mm (heute 9,9; der Boden muss unter dem Halter durch,
+dort dreht der Halter bis z 7) – Abhilfe falls nötig: Drehteller 3 mm höher oder die Schlaufe weiter aussen; Montage-Reihenfolge
+(Halter einsetzen, dann das Rohr von aussen durch das Lager und die Nabe in den Seitendeckel, Madenschraube statt Kleber);
+IR-Kegel: Boden vorne noch etwas abschrägen. **Steifigkeit, Wärmebild-Sichtfeld und Lichtkegel sind grob gerechnet**
+(ebenes Stabmodell, PETG E = 2000 N/mm², Kegel ±15° ANNAHME, Wärmebild 90 × 67° ANNAHME, Lage unter der Kamera grob).
+
+Bis zur Wahl bleiben Gabel, Arm 2, Stütze, Lampenhalter, Seitendeckel und Drehteller **nicht** druckreif; da der Kasten je nach
+Variante bis 4 mm kürzer werden kann, warten auch Unterteil und Deckel (die anderen Teile hängen nicht davon ab).
+
 ## Runde 7 (01.12.2026)
 
 | Bild | Inhalt |
