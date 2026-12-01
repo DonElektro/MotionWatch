@@ -6,7 +6,7 @@
 > **Höhe X1206 mit Akkus**, **Thermal-90-Platine** (Löcher, Linse, Stecker) und **Lampen** (ILS-Stern, Lötpads, Linse).
 > Nicht freigegeben; die Freigabe kommt erst als Gehäuse 6.0.0. v5.x und seine Druckdateien bleiben gültig.
 
-Quelle: `../Quellcode/v6/v6_entwurf.py` (Entwurf, Runden 1–8; Runde 8 = Doppelwand-Gabel C) und `../Quellcode/v6/v6_druck.py` (Details für den Druck).
+Quelle: `../Quellcode/v6/v6_entwurf.py` (Entwurf, Runden 1–9; Runde 9 = Bügel nach Skizze + neuer Drehteller) und `../Quellcode/v6/v6_druck.py` (Details für den Druck).
 Prüfung: `../Quellcode/v6/check6.py` -> `Pruefung_v6.txt`. Entwurf und Entscheide: `../Entwurf_v6/ENTWURF.md`.
 
 | Datei | Inhalt |
@@ -25,9 +25,9 @@ Druckplatten (3MF) und Bilder der Platten liegen nur im Beta-ZIP `MoveEye_Gehaeu
 |---|---|---|---|---|---|---|
 | 01 | Unterteil | 1 | PETG | 15 %, 3 Wände | nein | offen nach oben, Rückwand glatt |
 | 02 | Deckel | 1 | PETG / ASA | 15 %, 3 Wände | **ja**, Baumstützen nur innen unter der Deckelplatte | Laufring und Kragen oben |
-| 03 | Drehteller mit Kabelhaken | 1 | PETG | 30 % | nein | umgedreht (Rille unten) |
-| 04 | Gabel mit Arm 1 und Lasche | 1 | PETG | 30 %, 4 Wände | nein | Gabelboden unten |
-| 05 | Arm 2 mit Aussenwand (Doppelwand, Lager 61800 + 685) | 1 | PETG / ASA (**nicht PLA**) | 40 %, 5 Wände | **ja**, nur unter Arm 2 und dem Klotz (1,6 mm hoch) | stehend, Steg und Wand unten |
+| 03 | Drehteller mit Mulde, Schienen 30° und Kabelhaken (neu) | 1 | PETG | 40 %, 4 Wände | nein (Rille, Horn-Tasche, Senkungen als kurze Brücken) | aufrecht, Rille unten |
+| 04 | Bügel rechts (Servo-Lasche + rechte Bodenhälfte) | 1 | PETG / ASA (**nicht PLA**) | 40 %, 5 Wände | nein | liegend auf der Rückseite |
+| 05 | Bügel links + Mitte (Lager 61800 + 685) | 1 | PETG / ASA (**nicht PLA**) | 40 %, 5 Wände | nein | liegend auf der Rückseite |
 | 06 | Kopf 66 × 64 | 1 | PETG / ASA schwarz | 20 % | nein | offene Seite unten |
 | 07 | Seitendeckel (Rohr 10) | 1 | PETG / ASA | 40 % | nein | flach |
 | 08 | Lampenhalter | 1 | **ASA** (Wärme, **nicht PLA**) | 40 %, 4 Wände | **ja**, nur in den Becherbohrungen | Aussenplatte unten |
@@ -40,9 +40,10 @@ Druckplatten (3MF) und Bilder der Platten liegen nur im Beta-ZIP `MoveEye_Gehaeu
 | 17 | Fuss | 4 | TPU oder PETG | 100 % | nein | wie v5 |
 | 18 | Halter Wand / Baum | 1 | PETG | 25 %, 4 Wände | nein | Plattform unten |
 
-Nr. 09 (Stütze) gibt es nicht mehr: mit der Doppelwand-Gabel (Variante C, Besitzer 01.12.2026) ist sie Teil von 05.
+Nr. 09 (Stütze) gibt es nicht mehr. Bügel ab Runde 9 nach der Skizze des Besitzers: drei Laschen, geteilt über der
+Pan-Achse (04 rechts, 05 links + Mitte), auf dem neuen Drehteller 03 von unten verschraubt.
 
-Plattenvorschlag: A Unterteil · B Deckel · C Drehteller, Gabel, Arm 2 mit Aussenwand, Kopf, Seitendeckel, Käfig · D (ASA)
+Plattenvorschlag: A Unterteil · B Deckel · C Drehteller, Bügel rechts, Bügel links + Mitte, Kopf, Seitendeckel, Käfig · D (ASA)
 Lampenhalter, Diffusor · E Kammklemme A + B, Innenhalter, 4 Füsse · F (TPU) Streifen, Dichtung · G Halter Wand / Baum.
 Alle Teile passen in 220 × 220 mm (grösstes: Halter Wand / Baum ca. 188,5 × 152, Unterteil ca. 180,5 × 149; Werte in `Pruefung_v6.txt`).
 
@@ -55,8 +56,8 @@ Alle Teile passen in 220 × 220 mm (grösstes: Halter Wand / Baum ca. 188,5 × 1
 3. **Lampen ILS PowerStar Ø20:** Durchmesser Stern, Lage der Lötpads (Kerbe 3 × 2 im Becher), Höhe mit Carclo-Linse (14 mm).
 4. Camera Module 3 NoIR / Wide: Linsenmitte unter der Oberkante (9,5 mm angenommen).
 5. Lager 61800 / 685 und Rohr 10 × 1: Pressitz Ø19,1 / Ø11,1 und Klebespalt Ø10,1 – erst ein Probestück drucken
-   (z. B. Teil 05), dann bei Bedarf `PRESS` in `v6_druck.py` anpassen. Die Lagersitze in 05 haben oben ein flaches
-   Tropfen-Dach (druckt ohne Stützen); das Lager hält im Kreis darunter.
+   (z. B. Teil 05), dann bei Bedarf die Masse in `v6_entwurf.py` (Runde 9) anpassen. Die Lagersitze und Einsatz-Löcher in
+   04 / 05 haben ein flaches Tropfen-Dach (liegend gedruckt, ohne Stützen); Lager und Einsatz halten im Kreis darunter.
 
 ## Was geprüft ist und was nicht (ehrlich)
 

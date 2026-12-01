@@ -17,7 +17,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ.setdefault("V6_RUNDE", "8")
+os.environ.setdefault("V6_RUNDE", "9")
 import v6_entwurf as e                     # noqa: E402  (setzt auch den Pfad auf Quellcode/)
 from csg import *                          # noqa: E402,F401,F403
 import csg                                 # noqa: E402
@@ -80,7 +80,7 @@ def teil_drehteller():
     arm = T([0, 0, 0], R([0, 0, e.R4_LOOP_HOOK[0]], box(pt.TT_R - 3.0, HOOK_R + 4.0, -4.0, 4.0, -pt.TT_T, -pt.TT_T + 3.0)))
     ring = T([HOOK_R * c, HOOK_R * s, 0], D(cyl_z(0, 0, -pt.TT_T, -pt.TT_T + 3.0, 10.0), cyl_z(0, 0, -pt.TT_T - 1, 0, 6.0),
                                              R([0, 0, e.R4_LOOP_HOOK[0]], box(2.0, 6.0, -1.2, 1.2, -pt.TT_T - 1, 0))))
-    return U(pt.part_turntable(), D(arm, cyl_z(HOOK_R * c, HOOK_R * s, -pt.TT_T - 1, 0, 6.0)), ring)
+    return U(e.turntable_part(), D(arm, cyl_z(HOOK_R * c, HOOK_R * s, -pt.TT_T - 1, 0, 6.0)), ring)
 
 
 # ======================= 04 GABEL MIT LASCHE, 05 ARM 2 MIT AUSSENWAND (VARIANTE C) =====
@@ -88,7 +88,10 @@ TAB, TAB_BOLTS = e.TAB, e.TAB_BOLTS
 
 
 def teil_gabel():
-    """Gabel v5 (Boden + Arm 1 + Clip) mit Lasche hinten (2 × M3 für den Klotz von Teil 05)."""
+    """Runde 9: Bügel Teil 2 (rechte Lasche mit Servo-Horn + rechte Bodenhälfte), Pan-Koordinaten.
+    Runde 8: Gabel v5 mit Lasche hinten."""
+    if e.V6_RUNDE >= 9:
+        return e.yoke_part()
     return e.part_yoke_r8()
 
 
@@ -102,6 +105,8 @@ def _tropfen_y(x, z, y0, y1, d, dach=1.0):
 def teil_arm2():
     """Arm 2 (61800-2RS) + Aussenwand (685-2RS) + Steg + Flansch + Klotz in EINEM Teil (Variante C); Lagersitze mit Pressitz
     und Tropfen-Dach (stehend gedruckt), Muttern M3 oben im Klotz."""
+    if e.V6_RUNDE >= 9:                     # Runde 9: Bügel Teil 1 (linke + mittlere Lasche, Lagersitze schon im Modell)
+        return e.arm2_part()
     a = e.part_arm2_r8()
     y0w, y1w = e._sup_y()
     cut = [_tropfen_y(0, pt.AXZ, -pt.A1 - pt.ARM_T - 1, -pt.A1 + 1, e.BRG_OD + PRESS),
@@ -235,9 +240,9 @@ def teil_halter():
 TEILE = {
     "01": ("Unterteil", teil_unterteil, 0.35, [0, 0, 0], 1, "PETG", "15 %, 3 Wände", "nein", "offen nach oben; Rückwand glatt (Bohrfläche)"),
     "02": ("Deckel", teil_deckel, 0.3, [0, 0, 0], 1, "PETG / ASA", "15 %, 3 Wände", "JA (Baumstützen nur innen unter der Deckelplatte)", "Laufring und Kragen oben"),
-    "03": ("Drehteller_mit_Kabelhaken", teil_drehteller, 0.2, [180, 0, 0], 1, "PETG", "30 %", "nein", "Rille unten -> umgedreht"),
-    "04": ("Gabel_Arm1", teil_gabel, 0.2, [0, 0, 0], 1, "PETG", "30 %, 4 Wände", "nein", "mit Lasche für Teil 05"),
-    "05": ("Arm2_Doppelwand", teil_arm2, 0.2, [0, 0, 0], 1, "PETG / ASA, nicht PLA", "40 %, 5 Wände", "JA (nur unter Arm 2 und dem Klotz, 1,6 mm hoch)", "stehend; Lager 61800 + 685 einpressen"),
+    "03": ("Drehteller_mit_Mulde", teil_drehteller, 0.2, [0, 0, 0], 1, "PETG", "40 %, 4 Wände", "nein", "Rille + Horn-Tasche unten (kurze Brücken)"),
+    "04": ("Buegel_rechts_Servo", teil_gabel, 0.2, [0, -90, 0], 1, "PETG / ASA, nicht PLA", "40 %, 5 Wände", "nein", "liegend auf der Rückseite; Bohrungen mit Tropfen-Dach"),
+    "05": ("Buegel_links_Mitte", teil_arm2, 0.2, [0, -90, 0], 1, "PETG / ASA, nicht PLA", "40 %, 5 Wände", "nein", "liegend auf der Rückseite; 61800 + 685 einpressen"),
     "06": ("Kopf_66x64", teil_kopf, 0.2, [-90, 0, 0], 1, "PETG / ASA (schwarz)", "20 %", "nein", "offene Seite unten"),
     "07": ("Seitendeckel_Rohr10", teil_seitendeckel, 0.2, [90, 0, 0], 1, "PETG / ASA", "40 %", "nein", "Rohr 10 × 1 einkleben"),
     "08": ("Lampenhalter", teil_lampenhalter, 0.2, [90, 0, 0], 1, "ASA (Wärme), nicht PLA", "40 %, 4 Wände", "JA (nur in den Becherbohrungen)", "Aussenplatte unten"),

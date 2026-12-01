@@ -9,9 +9,9 @@
 |---|---|---|---|---|---|
 | 01 | Unterteil | 1 | PETG | 158 | 13,3 |
 | 02 | Deckel | 1 | PETG / ASA | 69 | 5,9 |
-| 03 | Drehteller mit Kabelhaken | 1 | PETG | 14 | 1,3 |
-| 04 | Gabel mit Arm 1 und Lasche | 1 | PETG | 13 | 1,2 |
-| 05 | Arm 2 mit Aussenwand | 1 | PETG / ASA | 10 | 1,0 |
+| 03 | Drehteller mit Mulde, Schienen und Kabelhaken | 1 | PETG | G03 | H03 |
+| 04 | Bügel rechts (Servo-Lasche + rechte Bodenhälfte) | 1 | PETG / ASA | G04 | H04 |
+| 05 | Bügel links + Mitte (Lager 61800 + 685) | 1 | PETG / ASA | G05 | H05 |
 | 06 | Kopf 66 × 64 | 1 | PETG / ASA | 30 | 2,6 |
 | 07 | Seitendeckel | 1 | PETG / ASA | 5 | 0,6 |
 | 08 | Lampenhalter | 1 | ASA | 23 | 2,0 |
@@ -38,10 +38,10 @@
 | Kugellager 685-2RS (5 × 11 × 5) | 1 | Kugellager-Handel | ca. 3 (Schätzung) |
 | Edelstahlrohr 1.4301, 10 × 1 mm (25 mm nötig) | 0,5 m | Metallhandel / Baumarkt | ca. 12 (Schätzung) |
 | Zylinderstift ISO 2338 Ø5 h8 × 18, Stahl / Edelstahl | 1 (Pack) | Normteile-Handel | ca. 5 (Schätzung) |
-| Gewindeeinsätze M3 × 5,7 (ruthex o. ä.; 14 nötig) | 1 Pack | | ca. 12 (Schätzung) |
-| Schrauben: M3 × 10 Zylinderkopf (10), M3 × 8 (1), M3 × 8 Linsenkopf ISO 7380 (4), M3 × 12 + Mutter (2), Madenschraube M2 × 4 (4), M2 × 4 (4) | Set | Edelstahl A2 | ca. 12 (Schätzung) |
+| Gewindeeinsätze M3 × 5,7 (ruthex o. ä.; 22 nötig) | 1 Pack | | ca. 12 (Schätzung) |
+| Schrauben: M3 × 10 Zylinderkopf (10), M3 × 8 (1), M3 × 8 Linsenkopf ISO 7380 (4), M3 × 8 Zylinderkopf (8, Drehteller → Bügel), Madenschraube M2 × 4 (4), M2 × 4 (4) | Set | Edelstahl A2 | ca. 12 (Schätzung) |
 | Moosgummi EPDM 8 mm, selbstklebend (Innenhalter) | 1 Streifen | | ca. 6 (Schätzung) |
-| Spiralband 6 mm (Kabelschlaufe ca. 205 mm) | 1 m | | ca. 4 (Schätzung) |
+| Spiralband 6 mm (Kabelschlaufe ca. 190 mm) | 1 m | | ca. 4 (Schätzung) |
 | Schraube 1/4"-20 × 16 mit Rändelkopf (Halter -> Stativmutter) | 1 | | ca. 3 (Schätzung) |
 | **Summe (ohne Filament, ohne Elektronik aus v5.3)** | | | **ca. 140** |
 
@@ -54,11 +54,12 @@ Dazu Filament: PETG ca. 0,45 kg (davon Halter Wand / Baum 0,14 kg), ASA ca. 30 g
 | 6 × Einsatz + M3 × 10 | Deckel auf das Unterteil |
 | 4 × Einsatz + M3 × 8 Linsenkopf (ISO 7380) | Kammklemme (2 Hälften) auf den Kragen im Deckel, Flachdichtung dazwischen |
 | 4 × Einsatz + M3 × 10 | Innenhalter auf die Dome im Boden |
-| 2 × M3 × 12 + Mutter | Klotz von Teil 05 auf die Lasche der Gabel (Schraube von unten, Mutter oben im Klotz) |
+| 8 × Einsatz + M3 × 8 Zylinderkopf | Bügel Teil 04 und 05 von unten durch den Drehteller (je 4, Köpfe versenkt) |
+| Servo-Horn einarmig (MG90S-Zubehör) | in die Tasche der rechten Lasche, Arm nach unten |
 | 1 × M3 × 8 | Klemmschraube der Nabe des Lampenhalters (auf das Rohr) |
 | 4 × Madenschraube M2 × 4 | halten Stern + Alu-Scheibe in den Bechern |
 | 4 × M2 × 4 | Weitwinkel-Kamera an der Stirnwand |
-| Lager 61800 | in Arm 2 (Teil 05) einpressen |
-| Lager 685 | in die Aussenwand (Teil 05) einpressen |
+| Lager 61800 | in die mittlere Lasche (Teil 05) einpressen |
+| Lager 685 | in die linke Lasche (Teil 05) einpressen |
 | Rohr 10 × 1, 25 mm | in den Seitendeckel kleben (2K-Kleber), durch das Lager in die Nabe des Halters |
 | Stift Ø5 × 18 | von aussen durch das Lager 685 in die Aussenplatte des Halters, kleben (2K / Loctite 638) |

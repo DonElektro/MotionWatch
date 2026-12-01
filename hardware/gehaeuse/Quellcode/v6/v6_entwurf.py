@@ -1070,7 +1070,7 @@ R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 # Bereich der bewegten Teile: huelle_r4() (Pan ±90°, Neigung ±70°, bis 55 mm über dem Deckel). Der Lampenhalter reicht bei
 # Pan ±90° nach hinten (r 76 mm um die Pan-Achse); die Klemme liegt darum ≥ 86 mm hinter der Achse.
 # Runde 3 bleibt erzeugbar mit V6_RUNDE=3.
-V6_RUNDE = int(os.environ.get("V6_RUNDE", "8"))
+V6_RUNDE = int(os.environ.get("V6_RUNDE", "9"))
 HOEHE_RESERVE = 8.0                      # Reserve über der ANGENOMMENEN Höhe X1206 + Akkus (28 mm): Pi sitzt 8 mm höher
 PAN_LIMIT_R4 = 90.0                      # Standard pan_limit (MoveEye) – die Klemme passt auch bei ±135° (geprüft)
 R4_LOOP_HOOK = (157.5, 44.0)             # Kabelhaken an einem kurzen Arm am Drehteller (r 34 -> 44): Winkel (Pan-Koord.), Radius
@@ -1216,7 +1216,8 @@ C_R_MAX = 82.0                           # alles ausserhalb r 82 um die Pan-Achs
 TAB = (-30.0, -13.0, -44.0, -35.0) if V6_RUNDE >= 8 else (-27.0, -14.0, -42.0, -35.0)   # Lasche hinten am Gabelboden (z 0 … 4)
 TAB_BOLTS = [(-25.0, -39.5), (-16.5, -39.5)] if V6_RUNDE >= 8 else [(-24.0, -38.5), (-17.5, -38.5)]   # Muttern: Wände ≥ 1,7
 if V6_RUNDE >= 8:
-    R3_LX = float(os.environ.get("V6_LX", "175.0"))   # innen; Runde 7: 186. 175: Klemme ≥ 10, Schlaufe ≥ 9,5 frei (174: Schlaufe 9,3)
+    R3_LX = float(os.environ.get("V6_LX", "160.0" if V6_RUNDE >= 9 else "175.0"))   # innen; R7: 186; R8: 175 (Schlaufe);
+    #   R9: 160 – kürzer geht nicht wegen des Freiraums 30 hinter X1206 / Pi (bis x 129); die Klemme hätte noch Luft
     R3_PORT_C = (R3_LX - 24.0, R3_LY / 2)
     R3_FREE = (R3_LX - 30.0, R3_LX, 4.0, 64.0, 38.0, 78.0)
     R3_FEET = [(6.0, 6.0), (R3_LX - 6.0, 6.0), (6.0, R3_LY - 6.0), (R3_LX - 6.0, R3_LY - 6.0)]
@@ -1301,18 +1302,289 @@ def part_arm2_r8():
 AXZ_C = pt.AXZ
 
 
+# ======================= RUNDE 9: BÜGEL NACH SKIZZE DES BESITZERS =============
+# Besitzer 01.12.2026 (Skizze, ersetzt Variante C): drei gleich hohe Laschen in einer Reihe (links aussen = Lampenhalter-Fach,
+# Mitte, rechts aussen = Kopf-Fach), oben halbrund, 5 dick, Boden bündig mit den äusseren Laschen (U-Form, aussen gerundet),
+# innen Rundungen r 6, keine Stützen / Befestigungsbügel aussen. Pan-Achse in der Mitte des Bügels (der Kopf sitzt daneben).
+# Trennstelle über der Pan-Achse: Teil 1 = linke + mittlere Lasche + linke Bodenhälfte, Teil 2 = rechte Lasche + rechte Hälfte.
+# Neuer Drehteller: Mulde 1 mm + Schienen mit 30°-Schrägen vorne / hinten, je Teil 4 × M3 von unten in Gewindeeinsätze.
+# Bügel-Koordinaten = Pan-Koordinaten der Runden ≤ 8 (Kippachse bei (0, 0, AXZ), Kopf-Mitte y 0); auf den Teller gesetzt mit
+# T([0, BG_Y, BG_Z]) (Kippachse 5 mm höher als bisher, damit der Boden 10 dick werden kann).
+BG_T = 5.0                               # Laschen-Dicke
+BG_D = 28.0                              # Laschen-Tiefe (x) = Boden-Tiefe; oben Halbkreis r 14 um die Kippachse
+BG_R_IN, BG_R_OUT, BG_FASE = 6.0, 6.0, 0.6   # Innenrundung, Aussenrundung unten (U), Kantenbruch
+BG_TOP = 4.0                             # Oberkante Boden (Bügel-Koord.; der Kopf / Halter dreht bis z 6,6 / 7,0)
+BG_Z = 5.0                               # Bügel 5 mm höher auf den Teller (Teller-Oberseite = Bügel z -5)
+BG_MULDE = 1.0                           # Mulde im Teller
+BG_BOT = -BG_Z - BG_MULDE                # Unterkante Boden in der Mulde (-6)
+BG_BOT_AUSSEN = 2.7 - BG_Z               # Unterkante aussen (Pan z 2,7): Schlaufe ≥ 9,5 mm frei
+BG_Y_MULDE = 34.0                        # bis |y_pan| 34 liegt der Boden tief, dann 45° nach oben
+BG_SCHRAUBEN = [(sx * 8.0, sy * yy) for sy in (-1, 1) for yy in (10.0, 18.0) for sx in (-1, 1)]   # Pan-Koord.: je Teil 4
+BG_FUGE = 0.1                            # halbe Fuge an der Trennstelle (+ Fase 0,8 als Schattenfuge)
+TT_SCHIENE = 30.0                        # Grad, Schrägen des Tellers
+if V6_RUNDE >= 9:
+    SUP_T = BG_T                         # linke Lasche 5 dick (Lager 685 ist 5 breit)
+    SUP_LUFT = 1.0                       # Halter ↔ linke Lasche (Runde 7/8: 1,5) -> Gesamtbreite 120,4
+
+
+def bg_y_lr():
+    """Aussenkanten des Bügels (Bügel-y): rechts (Arm-1-Seite) und links (Lampen-Seite)."""
+    return pt.A1 + pt.ARM_T, _sup_y()[0]
+
+
+def bg_shift():
+    yr, yl = bg_y_lr()
+    return np.array([0.0, -(yr + yl) / 2.0, BG_Z])      # Bügel -> Pan: Mitte des Bügels über die Pan-Achse
+
+
+def tilt_o():
+    """Kippachse in Pan-Koordinaten (z über der Telleroberseite)."""
+    if V6_RUNDE >= 9:
+        return bg_shift() + np.array([0.0, 0.0, pt.AXZ])
+    return np.array([0.0, 0.0, pt.AXZ])
+
+
+def _okt_xy(x0, x1, y0, y1, c):
+    """Rechteck in x-y mit gebrochenen Ecken (c), CCW."""
+    return [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
+
+
+def _lasche(y0, y1, z0):
+    """Lasche: Profil x-z (Rechteck bis zur Achse + Halbkreis r 14), senkrechte Kanten gebrochen."""
+    r = BG_D / 2
+    prof = U(box(-r, r, y0, y1, z0, pt.AXZ), cyl_y(0, pt.AXZ, y0, y1, BG_D))
+    okt = T([0, 0, z0 - 1], Prism(_okt_xy(-r, r, y0, y1, BG_FASE), pt.AXZ + r - z0 + 2))
+    return I(prof, okt)
+
+
+def _boden_profil_y(yb0, yb1):
+    """Boden zwischen yb0 und yb1 (Bügel-y): unten tief in der Mulde, aussen 45° hoch (Schlaufe), U-Ecken aussen gerundet."""
+    yr, yl = bg_y_lr()
+    sy = bg_shift()[1]
+    r = BG_D / 2
+    ym0, ym1 = -BG_Y_MULDE - sy, BG_Y_MULDE - sy                # Bereich tief (Bügel-y)
+    dz = BG_BOT_AUSSEN - BG_BOT
+    tief = box(-r, r, max(yb0, ym0), min(yb1, ym1), BG_BOT, BG_TOP)
+    hoch = box(-r, r, yb0, yb1, BG_BOT_AUSSEN, BG_TOP)
+    keile = []
+    for sgn, ym in ((-1, ym0), (1, ym1)):                       # 45°-Übergang (Prisma in y-z, extrudiert in x)
+        pts = [(ym, BG_BOT), (ym + sgn * dz, BG_BOT_AUSSEN), (ym, BG_BOT_AUSSEN)]
+        if sgn < 0:
+            pts = [pts[0], pts[2], pts[1]]
+        pts = pts if _ccw(pts) else pts[::-1]
+        keile.append(T([-r, 0, 0], RM([[0, 0, 1], [1, 0, 0], [0, 1, 0]], Prism(pts, BG_D))))
+    body = I(U(tief, hoch, *keile), box(-r, r, yb0, yb1, BG_BOT - 1, BG_TOP))
+    okt2 = T([0, 0, BG_BOT - 1], Prism(_okt_xy(-r, r, yb0 - 5, yb1 + 5, BG_FASE), BG_TOP - BG_BOT + 2))
+    return I(body, okt2, _x_fase(BG_BOT, BG_TOP, yb0, yb1))
+
+
+def _u_ecken(yb0, yb1):
+    """Abzug für die äusseren unteren Ecken (U-Form, r 6 in y-z), nur wo der Teil die Aussenkante hat."""
+    yr, yl = bg_y_lr()
+    r = BG_D / 2
+    cuts = []
+    for ye, sgn in ((yr, 1), (yl, -1)):
+        if yb0 - 0.01 <= ye <= yb1 + 0.01:
+            yc, zc = ye - sgn * BG_R_OUT, BG_BOT_AUSSEN + BG_R_OUT
+            cuts.append(D(box(-r - 1, r + 1, *sorted([ye + sgn * 1.0, yc]), BG_BOT_AUSSEN - 1, zc),
+                          cyl_x(yc, zc, -r - 2, r + 2, 2 * BG_R_OUT)))
+    return cuts
+
+
+def _ccw(pts):
+    a = 0.0
+    for i in range(len(pts)):
+        x0, y0 = pts[i]; x1, y1 = pts[(i + 1) % len(pts)]
+        a += x0 * y1 - x1 * y0
+    return a > 0
+
+
+def _ccw_fix(pts):
+    return pts if _ccw(pts) else pts[::-1]
+
+
+def _x_fase(z0, z1, y0, y1):
+    """Kanten des Bodens längs y (oben vorne / hinten) gebrochen: Prisma im x-z-Schnitt."""
+    r = BG_D / 2
+    pts = _ccw_fix([(-r + BG_FASE, z0 - 1), (r - BG_FASE, z0 - 1), (r, z0 - 1 + BG_FASE), (r, z1 - BG_FASE), (r - BG_FASE, z1),
+                    (-r + BG_FASE, z1), (-r, z1 - BG_FASE), (-r, z0 - 1 + BG_FASE)])
+    # Prisma in x-z (Punkte (x, z)), extrudiert in y
+    return T([0, y0 - 5, 0], RM([[1, 0, 0], [0, 0, 1], [0, 1, 0]], Prism(pts, y1 - y0 + 10)))
+
+
+def _kehle(yf, sgn, z0=BG_TOP):
+    """Innenrundung r 6 zwischen Laschenfläche (y = yf) und Bodenoberseite, auf der Seite sgn (+1: +y)."""
+    r = BG_D / 2
+    y0, y1 = sorted([yf, yf + sgn * BG_R_IN])
+    return D(box(-r + BG_FASE, r - BG_FASE, y0, y1, z0 - 0.01, z0 + BG_R_IN), cyl_x(yf + sgn * BG_R_IN, z0 + BG_R_IN, -r - 1, r + 1, 2 * BG_R_IN))
+
+
+def _tropfen_x(x, z, y0, y1, d, dach=0.8):
+    """Bohrung entlang y, liegend gedruckt (+x oben): Kreis + 45°-Dach Richtung +x, flach bei r + dach."""
+    r = d / 2
+    dia = T([x, 0, z], R([0, 45, 0], box(-r, r, y0, y1, -r, r)))
+    return U(cyl_y(x, z, y0, y1, d), I(dia, box(x, x + r + dach, y0, y1, z - r, z + r)))
+
+
+def _tropfen_z_x(x, y, z0, z1, d, dach=0.6):
+    """Bohrung entlang z (Einsatz), liegend gedruckt (+x oben): Kreis + Dach Richtung +x."""
+    r = d / 2
+    dia = T([x, y, 0], R([0, 0, 45], box(-r, r, -r, r, z0, z1)))
+    return U(cyl_z(x, y, z0, z1, d), I(dia, box(x, x + r + dach, y - r, y + r, z0, z1)))
+
+
+INS_D9, INS_L9 = 4.0, 6.7                # Gewindeeinsatz M3 × 5,7: Loch Ø4,0 × 6,7
+
+
+def part_buegel_r9(teil=0):
+    """Bügel Runde 9 (Bügel-Koordinaten). teil 0 = ganz, 1 = links + Mitte, 2 = rechts."""
+    yr, yl = bg_y_lr()
+    sy = bg_shift()[1]
+    ys = -sy                                                 # Trennstelle (über der Pan-Achse)
+    ym0, ym1 = -pt.A1 - pt.ARM_T, -pt.A1                     # mittlere Lasche
+    yw0, yw1 = _sup_y()                                      # linke Lasche (= Aussenwand)
+    yA0, yA1 = pt.A1, pt.A1 + pt.ARM_T                       # rechte Lasche (Servo)
+    if teil == 1:
+        yb0, yb1 = yl, ys - BG_FUGE
+    elif teil == 2:
+        yb0, yb1 = ys + BG_FUGE, yr
+    else:
+        yb0, yb1 = yl, yr
+    parts = [_boden_profil_y(yb0, yb1)]
+    las = []
+    if teil in (0, 1):
+        las += [(yw0, yw1), (ym0, ym1)]
+    if teil in (0, 2):
+        las += [(yA0, yA1)]
+    for a, b in las:
+        parts.append(_lasche(a, b, BG_BOT_AUSSEN))
+    kehlen = []
+    if teil in (0, 1):
+        kehlen += [(yw1, 1), (ym0, -1), (ym1, 1)]
+    if teil in (0, 2):
+        kehlen += [(yA0, -1)]
+    for yf, sg in kehlen:
+        parts.append(_kehle(yf, sg))
+    body = U(*parts)
+    # äussere Laschen: unten bündig in die U-Rundung (Lasche reicht bis zur Bodenunterkante, dort gerundet wie der Boden)
+    body = I(body, box(-50, 50, yb0, yb1, BG_BOT - 1, 200))
+    cut = _u_ecken(yb0, yb1)
+    # Trennstelle: Schattenfuge (Fase 0,8 oben)
+    if teil == 1:
+        cut.append(T([0, yb1, BG_TOP], R([45, 0, 0], box(-20, 20, -0.57, 0.57, -0.57, 0.57))))
+    if teil == 2:
+        cut.append(T([0, yb0, BG_TOP], R([45, 0, 0], box(-20, 20, -0.57, 0.57, -0.57, 0.57))))
+    # Lager: 61800 in der Mitte, 685 links (Pressitz + Tropfen-Dach), Servo-Horn rechts
+    if teil in (0, 1):
+        cut.append(_tropfen_x(0, pt.AXZ, ym0 - 1, ym1 + 1, BRG_OD + 0.1))
+        cut.append(_tropfen_x(0, pt.AXZ, yw0 - 1, yw1 + 1, BRG2[1] + 0.1))
+    if teil in (0, 2):
+        rec = T([0, yA0 - 0.1, pt.AXZ], R([-90, 0, 0], pt.horn_recess_z(0, 0, 0, pt.ARM_HORN_RECESS + 0.1, along="y")))
+        rec = I(rec, box(-50, 50, yA0 - 1, yA1, pt.AXZ - 40, pt.AXZ + pt.HORN_HUB_D / 2 + 0.3))   # einarmiges Horn nach unten
+        cut.append(rec)
+        cut.append(cyl_y(0, pt.AXZ, yA0 - 1, yA1 + 1, 5.5))
+        for dz in (-14.0, -10.0):
+            cut.append(cyl_y(0, pt.AXZ + dz, yA0, yA1 - 0.8, 1.5))
+    # Zugang zur Mittelschraube des Pan-Servos (über der Pan-Achse, halb in jedem Teil): Ø6,5 durch den Boden
+    cut.append(cyl_z(0, ys, BG_BOT - 1, BG_TOP + 1, 6.5))
+    # Gewindeeinsätze von unten (Pan-Koordinaten -> Bügel-y)
+    for x, y in BG_SCHRAUBEN:
+        yb = y - sy
+        if yb0 + 3 < yb < yb1 - 3:
+            cut.append(_tropfen_z_x(x, yb, BG_BOT - 1, BG_BOT + INS_L9, INS_D9))
+    return D(body, *cut)
+
+
+def part_turntable_r9():
+    """Drehteller Runde 9 (Pan-Koord., Oberseite z 0): Mulde für den Bügelboden, Schienen mit 30°-Schrägen bis zur
+    Oberkante des Bodens, Enden 30° abgeschrägt (nie über den Teller hinaus), 8 Senkungen M3 von unten, Kugelrille,
+    Servohorn-Tasche wie bisher; ohne die alten Löcher und Taschen."""
+    R_ = pt.TT_R
+    disc = cyl_z(0, 0, -pt.TT_T, 0, 2 * R_)
+    r = BG_D / 2 + 0.3
+    h = BG_TOP + BG_Z                                         # Oberkante Boden über dem Teller (9)
+    run = h / math.tan(math.radians(TT_SCHIENE))
+    schienen = []
+    for sg in (-1, 1):
+        pts = [(sg * r, 0.0), (sg * (r + run), 0.0), (sg * r, h)]
+        pts = _ccw_fix(pts)
+        schienen.append(T([0, -R_ - 1, 0], RM([[1, 0, 0], [0, 0, 1], [0, 1, 0]], Prism(pts, 2 * R_ + 2))))
+    kegel = Cyl(h, r1=R_, r2=R_ - run)
+    body = U(disc, I(U(*schienen), kegel))
+    cut = [T([0, 0, -pt.TT_T - pt.GROOVE_OFF], Torus(pt.BB_RING_R, pt.GROOVE_R)),
+           pt.horn_recess_z(0, 0, -pt.TT_T - 0.1, -pt.TT_T + pt.HORN_POCKET, along="y"),
+           cyl_z(0, 0, -pt.TT_T - 1, 1, 5.5),
+           box(-r, r, -R_ - 1, R_ + 1, -BG_MULDE, h + 1)]          # Mulde + Kanal zwischen den Schienen
+    for y in (-14.0, -10.0, 10.0, 14.0):
+        cut.append(cyl_z(0, y, -pt.TT_T - 1, -1.0 - BG_MULDE, 1.5))
+    for x, y in BG_SCHRAUBEN:
+        cut.append(cyl_z(x, y, -pt.TT_T - 1, 1, 3.4))
+        cut.append(cyl_z(x, y, -pt.TT_T - 1, -pt.TT_T + 3.0, 6.5))   # Kopf versenkt (M3 × 8 Zylinderkopf)
+    return D(body, *cut)
+
+
+EINSATZ_AUSZUG = 400.0                   # N, Gewindeeinsatz M3 in PETG, Auszug (ANNAHME, Herstellerangaben 500–900 N in PLA/PETG)
+
+
+def festigkeit_r9(n_sturz=300.0):
+    """Grob: Sturz / Stoss auf den Bügel Runde 9. Lasten aus festigkeit_r7 (Halter zwischen 61800 und 685) + Kopf.
+    Laschen: Biegung am Fuss (Höhe bis zur Achse), Boden: Kragarm vom Ende der Mulde bis zur äusseren Lasche,
+    Trennstelle: Schrauben / Einsätze ziehen (Kippen um die Kante am Mulden-Ende)."""
+    r7 = festigkeit_r7(n_sturz)
+    it = mass_items_r3()
+    m_tot = sum(g for n, g, c, r in it) / 1000.0
+    m_h = r7["m"]
+    m_kopf = m_tot - m_h
+    sy = bg_shift()[1]
+    yr, yl = bg_y_lr()
+    h = pt.AXZ - BG_TOP
+    W_l_y = BG_D * BG_T ** 2 / 6                 # Lasche, Last quer (y)
+    W_l_x = BG_T * BG_D ** 2 / 6                 # Lasche, Last längs (x)
+    t_end = BG_TOP - BG_BOT_AUSSEN
+    W_b = BG_D * t_end ** 2 / 6                  # Boden aussen (Biegung um x)
+    rows = []
+    for fall, n in (("Eigengewicht (1 g)", 1.0), ("Stoss 5 g", 5.0), ("Sturz ~%d g (ANNAHME)" % n_sturz, n_sturz)):
+        row = [x for x in r7["rows"] if x["fall"].startswith(fall.split(" ")[0]) and x["modus"] == "Stütze steif"][0]
+        F_out = row["R_out"]                                   # linke Lasche (685)
+        F_kopf = m_kopf * 9.81 * n
+        F_mid = row["R_in"] + F_kopf / 2                       # mittlere Lasche (61800 + Kopf-Hälfte)
+        F_r = F_kopf / 2                                       # rechte Lasche (Servo)
+        lev_l = abs(yl + sy) - BG_Y_MULDE                      # Kragarm links / rechts (ab Mulden-Ende)
+        lev_r = abs(yr + sy) - BG_Y_MULDE
+        sig_b = max(F_out * lev_l, F_r * lev_r) / W_b
+        # Trennstelle Teil 1: Kippen um die Kante am Mulden-Ende (y_pan -34); Schrauben bei -10 / -18 (je 2)
+        Mk = F_out * lev_l
+        arms = [BG_Y_MULDE - abs(y) for x, y in BG_SCHRAUBEN if y < 0]
+        F_schr = Mk * max(arms) / sum(a * a for a in arms)      # höchstbelastete Schraube (lineare Verteilung)
+        rows.append(dict(fall=fall, F_out=F_out, F_mid=F_mid, F_r=F_r,
+                         sf_lasche_quer=WERKSTOFFE["PETG gedruckt"] / max(F_out * h / W_l_y, 1e-9),
+                         sf_lasche_laengs=WERKSTOFFE["PETG gedruckt"] / max(max(F_out, F_mid, F_r) * h / W_l_x, 1e-9),
+                         sf_boden=WERKSTOFFE["PETG gedruckt"] / max(sig_b, 1e-9),
+                         sf_einsatz=EINSATZ_AUSZUG / max(F_schr, 1e-9), F_schr=F_schr,
+                         sf_rohr=row["sf_rohr"], sf_nabe=row["sf_nabe"], sf_lager=min(row["sf_lager_in"], row["sf_lager_aus"])))
+    return dict(m_kopf=m_kopf, m_h=m_h, rows=rows, W_b=W_b, t_end=t_end)
+
+
 def arm2_part():
+    if V6_RUNDE >= 9:
+        return T(list(bg_shift()), part_buegel_r9(1))
     return part_arm2_r8() if V6_RUNDE >= 8 else part_arm2_r2()
 
 
 def yoke_part():
+    if V6_RUNDE >= 9:
+        return T(list(bg_shift()), part_buegel_r9(2))
     return part_yoke_r8() if V6_RUNDE >= 8 else part_yoke_r2()
+
+
+def turntable_part():
+    return part_turntable_r9() if V6_RUNDE >= 9 else pt.part_turntable()
 
 
 def support_dummies():
     ys0, ys1 = _sup_y()
     yo = _holder_outer_y()
-    return {"pin": cyl_y(0, 0, ys0 - 1.0, LH_Y - 4.0, PIN_D),
+    return {"pin": cyl_y(0, 0, ys0 - (0.0 if V6_RUNDE >= 9 else 1.0), LH_Y - 4.0, PIN_D),
             "bearing2": T([0, 0, 0], D(cyl_y(0, 0, ys0, ys1, BRG2[1] - 0.2), cyl_y(0, 0, ys0 - 1, ys1 + 1, BRG2[0] + 0.1)))}
 
 
@@ -1545,7 +1817,7 @@ def internals_r3():
 
 def world_tilt_r3(p, tilt, pan=180.0):
     p = np.asarray(p, float)
-    p = csg.rotm([0, tilt, 0]) @ p + np.array([0, 0, pt.AXZ])
+    p = csg.rotm([0, tilt, 0]) @ p + tilt_o()
     return csg.rotm([0, 0, pan]) @ p + np.array([R3_AX, R3_AY, R3_PAN_Z0])
 
 
@@ -1554,11 +1826,11 @@ def placed_r3(tilt=0.0, pan=180.0, intern=True):
         return T([R3_AX, R3_AY, R3_PAN_Z0], R([0, 0, pan], n))
 
     def tilt_frame(n):
-        return pan_frame(T([0, 0, pt.AXZ], R([0, tilt, 0], n)))
+        return pan_frame(T(list(tilt_o()), R([0, tilt, 0], n)))
     cam3, th = dummies_head_r3()
     P = {"tub": part_tub_r3(), "lid": part_lid_r3(),
          "gasket": r3_port(T([0, 0, PORT_H], part_gasket())),
-         "turntable": pan_frame(pt.part_turntable()),
+         "turntable": pan_frame(turntable_part()),
          "yoke": pan_frame(yoke_part()), "arm2": pan_frame(arm2_part()),
          "head": tilt_frame(part_head_r3()), "side": tilt_frame(part_sidecover_r2()),
          "holder": tilt_frame(part_lamp_holder()),
@@ -1572,7 +1844,7 @@ def placed_r3(tilt=0.0, pan=180.0, intern=True):
     if V6_RUNDE >= 7:
         sd = support_dummies()
         P["pin"] = tilt_frame(sd["pin"])
-        P["bearing2"] = pan_frame(T([0, 0, pt.AXZ], sd["bearing2"]))
+        P["bearing2"] = pan_frame(T(list(tilt_o()), sd["bearing2"]))
     # Kabeldurchführung: Variante B «Kammklemme» (Entscheid des Besitzers 01.12.2026)
     P.update({"half_a": r3_port(T([0, 0, PORT_H], part_closure_b(-1))), "half_b": r3_port(T([0, 0, PORT_H], part_closure_b(+1))),
               "tpu": r3_port(T([0, 0, PORT_H], closure_b_tpu())), "cables": r3_port(T([0, 0, PORT_H], closure_b_cables()))})
@@ -1707,7 +1979,7 @@ def kabel_pruefung_r4(step_pan=10, step_tilt=10, tilt_lim=TILT_LIMIT_R4, pan_lim
     clamp = _surf(U(r3_port(T([0, 0, PORT_H], part_closure_b(-1))), r3_port(T([0, 0, PORT_H], part_closure_b(+1)))))
     cab = _surf(r3_port(T([0, 0, PORT_H], closure_b_cables())))
     tilt_nodes = {"Kopf": U(part_head_r3(), part_sidecover_r2()), "Halter": U(part_lamp_holder(), *lamp_holder_dummies().values())}
-    pan_nodes = {"Gabel": U(yoke_part(), arm2_part()), "Drehteller": pt.part_turntable()}
+    pan_nodes = {"Gabel": U(yoke_part(), arm2_part()), "Drehteller": turntable_part()}
     if V6_RUNDE == 7:
         pan_nodes["Stütze"] = part_support_r7()
     TP = {k: _surf(n, 1.2) for k, n in tilt_nodes.items()}
@@ -1720,7 +1992,7 @@ def kabel_pruefung_r4(step_pan=10, step_tilt=10, tilt_lim=TILT_LIMIT_R4, pan_lim
         Rz = csg.rotm([0, 0, p]); off = np.array([R3_AX, R3_AY, R3_PAN_Z0])
         for t in np.arange(-tilt_lim, tilt_lim + 0.1, step_tilt):
             Ry = csg.rotm([0, t, 0])
-            pts = {k: (Rz @ ((Ry @ v.T).T + [0, 0, pt.AXZ]).T).T + off for k, v in TP.items()}
+            pts = {k: (Rz @ ((Ry @ v.T).T + tilt_o()).T).T + off for k, v in TP.items()}
             pts.update({k: (Rz @ v.T).T + off for k, v in PP.items()})
             for k, v in pts.items():
                 tr = cKDTree(v)

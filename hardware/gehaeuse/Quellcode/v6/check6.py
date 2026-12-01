@@ -2,7 +2,7 @@
 
     python3 check6.py [kollision] [wand] [ueberhang] [passung] [bauraum]      (ohne Argument: alles)
 
-kollision  – bewegte Teile (Kopf, Halter, Gabel, Arm 2 mit Aussenwand, Drehteller) gegen feste (Unterteil, Deckel, Kammklemme mit
+kollision  – bewegte Teile (Kopf, Halter, Bügel links / rechts, Drehteller) gegen feste (Unterteil, Deckel, Kammklemme mit
              stehenden Kabeln) und gegeneinander, Pan 180 ± 90° und Neigung ± 70° in 5°-Schritten, dazu die Kabelschlaufe.
              Abstände über Oberflächenpunkte (KD-Baum, Raster 1,0 mm, Genauigkeit ca. ± 0,7 mm).
 wand       – kleinste Wandstärke je Teil (Methode druckcheck52.thickness, grob: Raster 0,25 / 0,5 mm), Grenze 1,6 mm.
@@ -46,7 +46,7 @@ def kollision(step=5):
     tilt_nodes = {"Kopf": U(d.teil_kopf(), d.teil_seitendeckel()),
                   "Halter": U(d.teil_lampenhalter(), *[v for k, v in e.lamp_holder_dummies().items() if k != "bearing"],
                               e.support_dummies()["pin"])}
-    pan_nodes = {"Gabel": d.teil_gabel(), "Arm 2 + Wand": d.teil_arm2(), "Drehteller": d.teil_drehteller()}
+    pan_nodes = {"Bügel rechts": d.teil_gabel(), "Bügel links": d.teil_arm2(), "Drehteller": d.teil_drehteller()}
     fixed = {"Unterteil": d.teil_unterteil(), "Deckel": d.teil_deckel(),
              "Kammklemme": U(e.r3_port(T([0, 0, e.PORT_H], e.part_closure_b(-1))), e.r3_port(T([0, 0, e.PORT_H], e.part_closure_b(1)))),
              "stehende Kabel": e.r3_port(T([0, 0, e.PORT_H], e.closure_b_cables()))}
@@ -64,7 +64,7 @@ def kollision(step=5):
     L = e.loop_length_r4()[0]
     for t in np.arange(-70, 70.1, step):                     # bewegt gegeneinander (nur die Neigung zählt)
         Ry = csg.rotm([0, t, 0])
-        tp = {k: (Ry @ v.T).T + [0, 0, pt.AXZ] for k, v in TP.items()}
+        tp = {k: (Ry @ v.T).T + e.tilt_o() for k, v in TP.items()}
         for a, va in tp.items():
             for b, tr in PT.items():
                 dd = tr.query(va)[0].min()
@@ -84,7 +84,7 @@ def kollision(step=5):
         for t in np.arange(-70, 70.1, step):
             Ry = csg.rotm([0, t, 0])
             for k, v in TP.items():
-                w = (Rz @ ((Ry @ v.T).T + [0, 0, pt.AXZ]).T).T + off
+                w = (Rz @ ((Ry @ v.T).T + e.tilt_o()).T).T + off
                 for fk, tr in FT.items():
                     note((k, fk), tr.query(w)[0].min(), p, t)
                 note((k, "Schlaufe"), st.query(w)[0].min() - e.LOOP_D / 2, p, t)
@@ -252,8 +252,11 @@ def passung():
     out("   Lagersitze in Teil 05 mit Tropfen-Dach oben -> Mittel etwas grösser als der Kreis Ø19,1 / Ø11,1)")
     ys0, ys1 = e._sup_y()
     yb = -(pt.A1 + pt.ARM_T / 2)
-    rows = [("Lager 61800 (Ø19) in Arm 2", d.teil_arm2(), (0, yb, pt.AXZ), "y", 19.0, "Pressitz Ø19,1"),
-            ("Lager 685 (Ø11) in der Aussenwand", d.teil_arm2(), (0, (ys0 + ys1) / 2, pt.AXZ), "y", 11.0, "Pressitz Ø11,1"),
+    o = e.tilt_o()
+    sx, sy, sz = e.bg_shift() if e.V6_RUNDE >= 9 else (0.0, 0.0, 0.0)
+    rows = [("Lager 61800 (Ø19) in der mittleren Lasche", d.teil_arm2(), (0, yb + sy, o[2]), "y", 19.0, "Pressitz Ø19,1"),
+            ("Lager 685 (Ø11) in der linken Lasche", d.teil_arm2(), (0, (ys0 + ys1) / 2 + sy, o[2]), "y", 11.0, "Pressitz Ø11,1"),
+            ("Servo-Horn: Mittelloch rechte Lasche", d.teil_gabel(), (0, pt.A1 + 2.5 + sy, o[2]), "y", 5.5, "Ø5,5 (Hornschraube)"),
             ("Rohr 10 × 1 im Seitendeckel", d.teil_seitendeckel(), (0, -pt.HW / 2 + 2.0, 0), "y", 10.0, "Klebespalt Ø10,1"),
             ("Rohr 10 × 1 in der Nabe des Halters", d.teil_lampenhalter(), (0, e.LH_Y0 - 3.0, 0), "y", 10.0, "Ø10,1 + Klemmschraube"),
             ("Stift Ø5 in der Aussenplatte", d.teil_lampenhalter(), (0, e._holder_outer_y() - 1.5, 0), "y", 5.0, "Ø5,1: Stift von aussen durch das 685 einschieben, kleben"),
@@ -261,9 +264,12 @@ def passung():
             ("Einsatz M3 Deckelschraube (Unterteil)", d.teil_unterteil(), (e.R3_LID_SCREWS[0][0], e.R3_LID_SCREWS[0][1], e.R3_SPLIT - 3.0), "z", 4.0, "Ø4,0 (ruthex)"),
             ("Einsatz M3 Kammklemme (Deckel)", d.teil_deckel(), (e.R3_PORT_C[0] + e.PORT_INS[0][0], e.R3_PORT_C[1] + e.PORT_INS[0][1], e.R3_LIDTOP + e.PORT_H - 3.0), "z", 4.0, "Ø4,0"),
             ("Einsatz M3 Innenhalter (Unterteil-Dom)", d.teil_unterteil(), (d.x12_frame_corners()[0][0], d.x12_frame_corners()[0][1], e.ZF + 4.0), "z", 4.0, "Ø4,0"),
-            ("Deckelschraube M3 (Deckel)", d.teil_deckel(), (e.R3_LID_SCREWS[0][0], e.R3_LID_SCREWS[0][1], e.R3_SPLIT + 3.0), "z", 3.4, "Ø3,4"),
-            ("Klotz Arm 2: Schraube M3", d.teil_arm2(), (d.TAB_BOLTS[0][0], d.TAB_BOLTS[0][1], 6.0), "z", 3.4, "Ø3,4"),
-            ("Gabel-Lasche: Schraube M3", d.teil_gabel(), (d.TAB_BOLTS[0][0], d.TAB_BOLTS[0][1], 2.0), "z", 3.4, "Ø3,4")]
+            ("Deckelschraube M3 (Deckel)", d.teil_deckel(), (e.R3_LID_SCREWS[0][0], e.R3_LID_SCREWS[0][1], e.R3_SPLIT + 3.0), "z", 3.4, "Ø3,4")]
+    if e.V6_RUNDE >= 9:
+        x0, y0 = e.BG_SCHRAUBEN[0]
+        rows += [("Einsatz M3 im Bügelboden (von unten)", d.teil_arm2(), (x0, y0, e.BG_BOT + e.BG_Z + 3.0), "z", 4.0, "Ø4,0 (Tropfen-Dach)"),
+                 ("Drehteller: Durchgang M3", d.teil_drehteller(), (x0, y0, -2.0), "z", 3.4, "Ø3,4"),
+                 ("Drehteller: Senkung Kopf M3", d.teil_drehteller(), (x0, y0, -pt.TT_T + 1.5), "z", 6.5, "Ø6,5 × 3")]
     for name, node, c, ax, dn, soll in rows:
         dm = _bohrung(node, c, ax, dn * 1.6, 0)
         out(f"  {name:42s} gemessen Ø{dm:5.2f}  (Normteil Ø{dn:g}; Soll {soll})")

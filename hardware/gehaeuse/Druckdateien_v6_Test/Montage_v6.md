@@ -19,21 +19,23 @@
    Alu-Scheibe Ø20 × 2, Wärmeleitpad, Kühlkörper (Fischer ICK LED R 23,5 × 14, mit Wärmeleitfolie auf die Scheibe kleben);
    je 2 Madenschrauben M2 × 4 leicht anziehen. Status-LED von unten in den Sockel, Diffusor (14) oben eindrücken.
    Litzen durch den Kanal hinten zur Nabe.
-8. **Teil 05 (Arm 2 mit Aussenwand):** Lager 61800 in Arm 2 und Lager 685 in die Aussenwand einpressen (gerade, mit
-   einer Schraube + Scheibe oder im Schraubstock, nur auf den Aussenring drücken). Beide Lager fluchten, weil sie im selben
-   Teil sitzen – nichts auszurichten.
-9. **Kippachse:** Rohr 10 × 1 (25 mm, entgratet) in den Seitendeckel kleben, Seitendeckel an den Kopf. Lampen- und
-   LED-Litzen durch das Rohr in den Kopf. Kopf mit dem Servo-Horn in Arm 1 der Gabel (04).
-10. **Lampenhalter (08)** zwischen Arm 2 und Aussenwand in Teil 05 stellen. Teil 05 mit dem Halter von aussen (Seite des
-    Halters) auf das Rohr schieben (Rohr durch das Lager 61800 in die Nabe des Halters), bis Arm 2 auf dem Gabelboden und der
-    Steg am Ende des Gabelbodens anliegt (keine Nut, alles gleitet über den Boden), 2 × M3 wie v5 in den Gabelboden und
-    2 × M3 × 12 von unten durch die Lasche in den Klotz (Muttern oben im Klotz). Stift Ø5 × 18 von aussen durch das Lager 685
-    in die Aussenplatte des Halters schieben und dort kleben (2K oder Loctite 638, auch im Innenring des Lagers).
-    Klemmschraube M3 × 8 der Nabe nur so fest, dass der Halter nicht rutscht – die Nabe ist die **Sollbruchstelle** (gibt bei
-    einem harten Sturz vor dem Rohr nach). Kopf von Hand ganz nach oben und unten kippen: läuft leicht, nichts streift.
-11. **Pan:** Drehteller (03) mit Kabelhaken auf das Pan-Servo-Horn, Kugeln in die Rille, Gabel auf den Drehteller (wie v5).
-12. **Kabelschlaufe:** alle Kabel vom Kopf (Kabelschlitz hinten) zum Clip an Arm 1, zum Haken am Drehteller, dann in
-    Spiralband flach auf dem Deckel um den Drehteller herum zur Kammklemme (ca. 205 mm vom Haken bis zur Klemme). Kopf in
+8. **Bügel (Runde 9):** Lager 61800 in die mittlere Lasche und Lager 685 in die linke Lasche von Teil 05 einpressen
+   (gerade, nur auf den Aussenring drücken). Je 4 Gewindeeinsätze von unten in den Boden von Teil 04 und 05 (Lötkolben).
+   Einarmiges Servo-Horn (MG90S-Zubehör) in die Tasche innen in der rechten Lasche (Teil 04), Arm nach unten, 2 Schrauben.
+9. **Drehteller (03):** Pan-Horn von unten in die Tasche (4 Schrauben wie v5). **Teil 04** in die Mulde legen, 4 × M3 × 8
+   von unten durch die Senkungen in die Einsätze. Kopf (mit Seitendeckel, Rohr 10 × 1 eingeklebt, Litzen durch das Rohr)
+   mit der Servo-Welle in das Horn der rechten Lasche schieben.
+10. **Lampenhalter (08)** zwischen linke und mittlere Lasche von Teil 05 stellen, **Teil 05** in der Mulde von links her
+    auf das Rohr schieben (Rohr durch das 61800 in die Nabe des Halters) bis an die Fuge, 4 × M3 × 8 von unten. Stift Ø5 × 18
+    von aussen durch das 685 in die Aussenplatte des Halters schieben und kleben (2K / Loctite 638, auch im Innenring).
+    Klemmschraube M3 × 8 der Nabe nur so fest, dass der Halter nicht rutscht – die Nabe ist die **Sollbruchstelle**.
+    Kopf von Hand ganz nach oben und unten kippen: läuft leicht, nichts streift.
+11. **Pan:** Kugeln in die Rille, Drehteller mit Bügel auf die Servo-Welle, Mittelschraube durch das Loch Ø6,5 in der Fuge
+    des Bügels anziehen. **Zum Abnehmen** (z. B. Kopf wechseln): Mittelschraube durch dasselbe Loch lösen, Teller abheben,
+    die 4 Schrauben von Teil 05 lösen, Teil 05 nach links abziehen.
+12. **Kabelschlaufe:** alle Kabel vom Kopf (Kabelschlitz hinten) direkt zum Haken am Drehteller (der Clip an der Lasche
+    entfällt: Aussenform glatt), dann in Spiralband flach auf dem Deckel um den Drehteller herum zur Kammklemme (ca. 190 mm
+    vom Haken bis zur Klemme). Kopf in
     Grundstellung; prüfen: Pan −90 … +90° ohne Zug, die Schlaufe bleibt flach liegen.
 13. **Kammklemme:** Flachdichtung (13) auf den Kragen, Kabel in die Kerben legen (Flachkabel in den Spalt), TPU-Streifen
     (12) in die Nut, beide Hälften (10, 11) mit je 2 × M3 × 8 Linsenkopf.
