@@ -1,0 +1,606 @@
+#@ MoveEye – Teil 639wd: Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+# ----------------------------------------------------------------------------
+# Auftrag des Besitzers (01.12.2026, «mw-werkstatt-v6-beta»): das neue Gehäuse v6 vor dem Druck in der Werkstatt ansehen und die
+# Druckdaten laden; Gehäuse 5.4 bleibt der Standard und unverändert (bau.json, 639v, 639vb, Gehäuse-Spur 5.4.0), v6 erscheint
+# daneben als «Gehäuse v6 (Beta – ungetestet)» mit dem Hinweis zum Nachmessen. Dieselben Daten zeigt der Simulator
+# (simulator3d/inhalte/gehaeuse/v6_beta.json, werkstatt_v6.gd) – gleiche Auswahl, gleiche Reiter.
+#   * Auswahl: «5.4 (Standard)» ab Werk; die Wahl merkt nur dieser Browser (localStorage «mwbau-geh»), «Mein Bau» bleibt 5.x.
+#   * /build/gehaeuse_v6_beta.glb: das vereinfachte Modell, erst geladen, wenn v6 gewählt ist. NICHT in der Zusatz-ZIP (Ablage):
+#     im Repository die Datei in simulator3d/inhalte/gehaeuse/, sonst einmal vom Release (GEH6_GLB: Grösse + SHA-256), Cache.
+#   * /build/v6beta.zip: das Beta-ZIP. MoveEye holt es beim ersten Mal selbst von GitHub (GEH6_SRC, Release «geh6-beta-N»),
+#     mit Fortsetzen und GENAU der Grösse + SHA-256 aus GEH6_PIN (639vd, ausserhalb der Zusatz-ZIP – die Signatur der
+#     Hauptdatei bürgt dafür); eine andere Datei wird verworfen. Ablage ~/.config/motionwatch/druck_cache/v6beta/.
+#   * /build/v6beta/datei/<pfad>: eine Datei aus dem geprüften ZIP (STL, Platte 3MF, Anleitung) – nur Namen aus 639vd.
+#   * /api/v6beta: Zustand (liegt da / lädt / Fehler) für die Seite.
+#   * Offline-Datei (werkzeuge/werkstatt_html.py): ohne v6 (das Modell ist dort nicht drin) – die Auswahl fehlt dann.
+# Hier (nach 639wc) weil geh_page, GEH_PAGE, GEH_3D_JS, geh_cache_dir, smalltv_routes vorher kommen; bio_fetch (639zzd) und
+# piper_check_file (639zzb) werden erst beim Laden gebraucht.
+# ----------------------------------------------------------------------------
+VIEW_GET = VIEW_GET + ("/api/v6beta",)                    # every user may see the state (the download itself: /build/…)
+
+# Programmtext in der ZIP (Hauptdatei kleiner; Muster 639wc): ab Zeile 37 steht der Teil in EINEM Literal GEH6_PY - bauen.py
+# legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Keine Start-, Schutz-, Alarm-, Update- oder Reparatur-Funktion: ohne ZIP fehlt der Teil einfach.
+
+
+if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
+    # wraps: zd_exec
+    def zd_exec(src, name):
+        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk)"""
+        if not src:
+            return False
+        import linecache
+        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
+        exec(compile(src, name, "exec"), globals())
+        return True
+
+
+GEH6_PY = r'''
+GEH6_TX = {   # English key: (de, fr, it, rm)
+    "5.4 (standard)": ("5.4 (Standard)", "5.4 (standard)", "5.4 (standard)", "5.4 (standard)"),
+    "v6 beta (untested)": ("v6 Beta (ungetestet)", "v6 bêta (non testé)", "v6 beta (non testata)", "v6 beta (betg testada)"),
+    "Measure before printing": ("Vor dem Druck nachmessen", "Mesurer avant d'imprimer", "Misurare prima di stampare", "Mesirar avant che stampar"),
+    "Print files v6 beta": ("Druckdateien v6 Beta", "Fichiers d'impression v6 bêta", "File di stampa v6 beta", "Datotecas da stampa v6 beta"),
+    "All print data v6 beta (ZIP, %s MB)": ("Alle Druckdaten v6 Beta (ZIP, %s MB)", "Toutes les données d'impression v6 bêta (ZIP, %s Mo)",
+                                            "Tutti i dati di stampa v6 beta (ZIP, %s MB)", "Tut las datas da stampa v6 beta (ZIP, %s MB)"),
+    "On this MoveEye – checksum checked (SHA-256).": ("Liegt auf diesem MoveEye – Prüfsumme geprüft (SHA-256).", "Sur ce MoveEye – somme de contrôle vérifiée (SHA-256).",
+                                                      "Su questo MoveEye – checksum verificato (SHA-256).", "Sin quest MoveEye – summa da controlla verifitgada (SHA-256)."),
+    "The first time MoveEye fetches the ZIP from GitHub (%s MB) and checks it (SHA-256) – only exactly this file is accepted.": (
+        "Beim ersten Mal holt MoveEye das ZIP von GitHub (%s MB) und prüft es (SHA-256) – nur genau diese Datei wird angenommen.",
+        "La première fois, MoveEye télécharge le ZIP depuis GitHub (%s Mo) et le vérifie (SHA-256) – seul exactement ce fichier est accepté.",
+        "La prima volta MoveEye scarica lo ZIP da GitHub (%s MB) e lo verifica (SHA-256) – viene accettato solo esattamente questo file.",
+        "L'emprima giada chargia MoveEye il ZIP da GitHub (%s MB) e al verifitgescha (SHA-256) – mo exactamain questa datoteca vegn acceptada."),
+    "Single files from the ZIP": ("Einzelne Dateien aus dem ZIP", "Fichiers seuls du ZIP", "Singoli file dallo ZIP", "Singulas datotecas dal ZIP"),
+    "Plates (3MF)": ("Druckplatten (3MF)", "Plateaux (3MF)", "Piatti (3MF)", "Plattas (3MF)"),
+    "Documents": ("Anleitungen", "Documents", "Documenti", "Documents"),
+    "Bought part – only to look at": ("Zukaufteil – nur zum Ansehen", "Pièce achetée – seulement pour regarder", "Pezzo acquistato – solo da guardare",
+                                      "Part cumprada – mo per guardar"),
+    "Shopping v6 beta (only what is new)": ("Einkauf v6 Beta (nur was neu ist)", "Achats v6 bêta (seulement le nouveau)", "Acquisti v6 beta (solo ciò che è nuovo)",
+                                            "Cumpras v6 beta (mo quai ch'è nov)"),
+    "≈ estimate": ("≈ Schätzung", "≈ estimation", "≈ stima", "≈ stima"),
+    "Assembly v6 beta – short": ("Montage v6 Beta – kurz", "Montage v6 bêta – court", "Montaggio v6 beta – breve", "Muntascha v6 beta – curt"),
+    "Tap a step: its parts light up in 3D.": ("Schritt antippen: seine Teile leuchten im 3D.", "Toucher une étape : ses pièces s'allument en 3D.",
+                                              "Tocca un passo: i suoi pezzi si illuminano in 3D.", "Tutgar in pass: sias parts glischan en 3D."),
+    "Print parts v6 beta": ("Druckteile v6 Beta", "Pièces imprimées v6 bêta", "Pezzi stampati v6 beta", "Parts stampadas v6 beta"),
+    "The print data are being fetched from GitHub (%s of %s MB). This page tries again by itself.": (
+        "Die Druckdaten werden von GitHub geholt (%s von %s MB). Diese Seite versucht es selbst nochmals.",
+        "Les données d'impression sont téléchargées depuis GitHub (%s sur %s Mo). Cette page réessaie d'elle-même.",
+        "I dati di stampa vengono scaricati da GitHub (%s di %s MB). Questa pagina riprova da sola.",
+        "Las datas da stampa vegnan chargiadas da GitHub (%s da %s MB). Questa pagina emprova sezza anc ina giada."),
+    "The print data could not be fetched (%s). Try again later.": (
+        "Die Druckdaten konnten nicht geholt werden (%s). Später nochmals versuchen.", "Les données d'impression n'ont pas pu être téléchargées (%s). Réessayer plus tard.",
+        "Non è stato possibile scaricare i dati di stampa (%s). Riprovare più tardi.", "Las datas da stampa n'han betg pudì vegnir chargiadas (%s). Empruvar pli tard."),
+    "Load directly from GitHub (check the SHA-256 yourself)": ("Direkt von GitHub laden (SHA-256 selbst prüfen)", "Charger directement depuis GitHub (vérifier soi-même le SHA-256)",
+                                                               "Scarica direttamente da GitHub (verifica tu lo SHA-256)", "Chargiar directamain da GitHub (verifitgar sez il SHA-256)"),
+    "Electronics, wiring and software: as case 5.4.": ("Elektronik, Verkabeln und Software: wie Gehäuse 5.4.", "Électronique, câblage et logiciel : comme le boîtier 5.4.",
+                                                       "Elettronica, cablaggio e software: come la custodia 5.4.", "Electronica, cablar e software: sco la chascha 5.4."),
+    "Steps": ("Schritte", "Étapes", "Passi", "Pass"),
+    "Print part": ("Druckteil", "Pièce imprimée", "Pezzo stampato", "Part stampada"),
+    "STL (this part)": ("STL (dieses Teil)", "STL (cette pièce)", "STL (questo pezzo)", "STL (questa part)"),
+    "The v6 model comes from GitHub the first time – no connection? The lists work without it.": (
+        "Das v6-Modell kommt beim ersten Mal von GitHub – keine Verbindung? Die Listen gehen auch ohne.",
+        "Le modèle v6 vient de GitHub la première fois – pas de connexion ? Les listes fonctionnent sans.",
+        "Il modello v6 arriva da GitHub la prima volta – nessuna connessione? Gli elenchi funzionano anche senza.",
+        "Il model v6 vegn l'emprima giada da GitHub – nagina colliaziun? Las glistas funcziunan er senza."),
+}
+for _k, (_de, _fr, _it, _rm) in GEH6_TX.items():
+    DE.setdefault(_k, _de)
+    for _L, _v in (("fr", _fr), ("it", _it), ("rm", _rm)):
+        TRX.setdefault(_L, {}).setdefault(_k, _v)
+GEH6_KEYS = sorted(set(GEH6_TX) | {"Case", "Material", "Infill", "Supports", "lies on", "pcs", "Print time", "about %s h", "none", "No.", "Part", "Qty", "Name",
+                                   "Price", "Total (estimate)", "Go to this step", "Show the part in 3D", "Plate %s", "Weight", "about %s g (estimated)",
+                                   "Tap a part – or choose a step of the assembly.", "Parts list", "Shopping", "Printing", "Assembly", "Step %d – %s"})
+
+GEH6_SRC = {"url": GEH6_PIN["url"]}                         # tests: a local server (the pin stays)
+GEH6_DL = {"running": False, "got": 0, "total": 0, "msg": "", "stop": False, "done": False}
+_GEH6_OK = {}
+
+
+def geh6_pin():
+    return {"size": int(GEH6_PIN["groesse"]), "sha256": str(GEH6_PIN["sha256"])}
+
+
+def geh6_path():
+    return os.path.join(geh_cache_dir(), "v6beta", GEH6_PIN["datei"])
+
+
+def geh6_have():
+    """the Beta ZIP is here and is exactly the pinned file (size + SHA-256; checked once per file state)"""
+    p = geh6_path()
+    try:
+        st = os.stat(p)
+    except OSError:
+        return False
+    key = (st.st_size, st.st_mtime_ns)
+    if _GEH6_OK.get(p) == key:
+        return True
+    ok_, _e = piper_check_file(p, geh6_pin())
+    if ok_:
+        _GEH6_OK[p] = key
+        return True
+    try:
+        os.remove(p)                                       # never keep a file that is not the pinned one
+    except OSError:
+        pass
+    return False
+
+
+def geh6_download(wait=False):
+    """fetch the Beta ZIP once (background, resume, exact size + SHA-256 of GEH6_PIN) -> (ok, error)"""
+    if geh6_have():
+        return True, ""
+    if GEH6_DL["running"]:
+        return True, ""
+    pin = geh6_pin()
+    dest = geh6_path()
+    try:
+        free = shutil.disk_usage(DATA_DIR).free
+    except OSError:
+        free = 1 << 40
+    have = os.path.getsize(dest + ".part") if os.path.isfile(dest + ".part") else 0
+    if free - (pin["size"] - have) < bio_free_need():
+        GEH6_DL["msg"] = "not enough free space on the memory card"
+        return False, GEH6_DL["msg"]
+    GEH6_DL.update(running=True, got=0, total=pin["size"], msg="", stop=False, done=False)
+
+    def work():
+        try:
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            bio_fetch(GEH6_SRC["url"], dest, pin, GEH6_DL)   # 639zzd: resume, exact size + SHA-256, else the .part is removed
+            GEH6_DL["done"] = True
+            log_event("sys", "Case v6 beta: print data loaded and checked (%s)" % GEH6_PIN["tag"])
+        except Exception as e:
+            GEH6_DL["msg"] = str(getattr(e, "reason", "") or e)[:160] or e.__class__.__name__
+            log_event("sys", "Case v6 beta: print data not loaded: " + GEH6_DL["msg"])
+        finally:
+            GEH6_DL["running"] = False
+    if wait:
+        work()
+        return (not GEH6_DL["msg"]), GEH6_DL["msg"]
+    threading.Thread(target=work, daemon=True, name="geh6-dl").start()
+    return True, ""
+
+
+def geh6_namen():
+    """the files the page offers one by one (paths inside the ZIP below its top folder)"""
+    B = GEH6_BETA
+    return [t_["datei"] for t_ in B.get("teile") or []] + [p_["datei"] for p_ in B.get("platten") or []] + list(B.get("dokumente") or [])
+
+
+def geh6_datei(name):
+    """(bytes, file name) of one file of the checked ZIP, or (None, why)"""
+    import zipfile
+    if name not in geh6_namen():
+        return None, "unknown"
+    if not geh6_have():
+        return None, "missing"
+    with zipfile.ZipFile(geh6_path()) as z:
+        try:
+            return z.read(GEH6_BETA.get("zip_ordner", "") + "/" + name), name.rsplit("/", 1)[-1]
+        except KeyError:
+            return None, "unknown"
+
+
+def geh6_state():
+    return {"ok": True, "have": geh6_have(), "running": GEH6_DL["running"], "got": GEH6_DL["got"], "total": GEH6_DL["total"] or GEH6_PIN["groesse"],
+            "msg": GEH6_DL["msg"], "tag": GEH6_PIN["tag"], "datei": GEH6_PIN["datei"], "groesse": GEH6_PIN["groesse"], "sha256": GEH6_PIN["sha256"],
+            "url": GEH6_PIN["url"]}
+
+
+GEH6_GLB_SRC = {"url": GEH6_GLB["url"], "repo": True}     # tests: a local server / without the copy of the repository
+_GEH6_GLB_LOCK = threading.Lock()
+
+
+def geh6_glb():
+    """the v6 model (bytes) or None: the copy in the repository (PC), else the cache, else fetched once from the release
+    (exact size + SHA-256 of GEH6_GLB) - not in the data zip, so the repository hardly grows per version"""
+    pin = {"size": int(GEH6_GLB["groesse"]), "sha256": str(GEH6_GLB["sha256"])}
+    with _GEH6_GLB_LOCK:
+        if _BAU3D_CACHE.get("glb6"):
+            return _BAU3D_CACHE["glb6"]
+        cands = [os.path.join(geh_cache_dir(), "v6beta", GEH6_GLB["datei"])]
+        if GEH6_GLB_SRC.get("repo"):
+            cands.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "simulator3d", "inhalte", "gehaeuse", GEH6_GLB["datei"]))
+        for p in cands:
+            if os.path.isfile(p) and piper_check_file(p, pin)[0]:
+                with open(p, "rb") as f_:
+                    _BAU3D_CACHE["glb6"] = f_.read()
+                return _BAU3D_CACHE["glb6"]
+        try:
+            os.makedirs(os.path.dirname(cands[-1]), exist_ok=True)
+            bio_fetch(GEH6_GLB_SRC["url"], cands[-1], pin, {"got": 0})    # resume, exact size + SHA-256, else removed
+        except Exception as e:
+            log_event("sys", "Case v6 beta: 3D model not loaded: " + (str(getattr(e, "reason", "") or e)[:120] or e.__class__.__name__))
+            return None
+        with open(cands[-1], "rb") as f_:
+            _BAU3D_CACHE["glb6"] = f_.read()
+        return _BAU3D_CACHE["glb6"]
+
+
+def geh6_wait_page(msg, retry, refresh=0):
+    """a small page while the ZIP is fetched or when it failed (like geh_dl_page, the alternative is the release itself)"""
+    import html as _h
+    e = _h.escape
+    L = cur_lang()
+    rf = '<meta http-equiv="refresh" content="%d">' % refresh if refresh else ""
+    return ('<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">%s'
+            '<title>MoveEye</title><style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,-apple-system,sans-serif;margin:0;padding:24px 16px;'
+            'background:#f4f6fa;color:#162033}@media (prefers-color-scheme:dark){body{background:#0f1624;color:#e6ebf4}}main{max-width:560px;margin:0 auto}'
+            'a{color:#2f7de1}a.b{display:inline-block;padding:10px 16px;border-radius:10px;background:#2f7de1;color:#fff;text-decoration:none}'
+            'code{font-size:12px;overflow-wrap:anywhere}</style></head><body><main><h2>🛠 MoveEye · %s</h2><p>%s</p><p><a class="b" href="%s">%s</a></p>'
+            '<p><a href="%s">⬇ %s</a><br><code>SHA-256 %s</code></p><p><a href="/build#drucken">‹ %s</a></p></main></body></html>'
+            % (L, rf, e(_gx_py(GEH6_BETA.get("titel"), L)), e(msg), e(retry), e(tr("Try again")), e(GEH6_PIN["url"]),
+               e(tr("Load directly from GitHub (check the SHA-256 yourself)")), e(GEH6_PIN["sha256"]), e(tr("Back to Build"))))
+
+
+def geh6_mb(n):
+    return ("%.1f" % (n / 1e6)).replace(".", "," if cur_lang() in ("de", "fr", "it", "rm") else ".")
+
+
+def geh6_pending(retry):
+    """start the download if needed -> (page, http code); a failed download is shown once (no refresh), «Try again» restarts"""
+    if GEH6_DL["msg"] and not GEH6_DL["running"]:
+        why = tr(GEH6_DL["msg"])
+        GEH6_DL["msg"] = ""
+        return geh6_wait_page(tr("The print data could not be fetched (%s). Try again later.") % why, retry), 503
+    ok_, err = geh6_download()
+    if not ok_:
+        GEH6_DL["msg"] = ""
+        return geh6_wait_page(tr("The print data could not be fetched (%s). Try again later.") % tr(err), retry), 503
+    return geh6_wait_page(tr("The print data are being fetched from GitHub (%s of %s MB). This page tries again by itself.") % (
+        geh6_mb(GEH6_DL["got"]), geh6_mb(GEH6_PIN["groesse"])), retry, refresh=4), 202
+
+
+GEH6_CSS = (".g6{display:none}body.v6 .g6{display:block}body.v6 .g5,body.v6 #g-vd,body.v6 #g-sum,body.v6 #p-uebersicht>.gc.warn,"
+            "body.v6 #p-teile>.gc:not(.g6),body.v6 #p-einkauf>.gc:not(.g6),body.v6 #p-drucken>.gc:not(.g6),body.v6 #p-montage>.gc:not(:first-child):not(.g6),"
+            "body.v6 #p-montage>.gc>.vctl,body.v6 #v-plates,body.v6 #v-whole,body.v6 #v-trans-l,body.v6 #v-trans-w{display:none!important}"
+            "#g6-warn{border-left:4px solid #d97706;background:color-mix(in srgb,#d97706 12%,var(--panel))}#g6-warn b{display:block;margin-bottom:4px}"
+            "#g6-warn ul{margin:6px 0 0;padding-left:18px}#g6-warn li{margin:2px 0;font-size:13px}"
+            ".tag.b6{background:#d97706;color:#fff;font-weight:700}#g-case{margin:6px 0 2px}"
+            ".g6 a.big{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;margin:4px 0}"
+            ".g6 code{font-size:11px;overflow-wrap:anywhere;color:var(--mut)}.g6 .fl{display:block;margin:3px 0;overflow-wrap:anywhere}"
+            "ol.gs li.c6 .tx{cursor:pointer}\n")
+if "#g6-warn" not in GEH_PAGE:
+    GEH_PAGE = GEH_PAGE.replace("</style></head>", GEH6_CSS + "</style></head>", 1)
+if "/*GEH6*/" not in GEH_PAGE:
+    GEH_PAGE = GEH_PAGE.replace("</body></html>", "<script>/*GEH6*/</script>\n</body></html>", 1)
+if "/*GEH6_3D*/" not in GEH_3D_JS:
+    GEH_3D_JS = GEH_3D_JS.replace("/*GEHEINZEL3D*/", "/*GEHEINZEL3D*/\n/*GEH6_3D*/", 1)
+
+# the page (classic script after the others: it wraps gRender / gInfo and knows GB, G, BV, el, t, gx, fmt, GEH_OFF)
+GEH6_JS = r"""
+(function () {
+const S = window.G6 = /*GEH6DATA*/null, B = BV;
+if (!S || GEH_OFF) return;                               // the offline file has no v6 model: no choice there
+Object.assign(I18N.de, S.de);
+const D = S.beta, PIN = S.pin, E6 = {}; (S.m3.teile || []).forEach(e => E6[e.id] = e);
+B.v6 = false; B.sel6 = ""; B.step6 = 0;
+try { B.v6 = localStorage.getItem("mwbau-geh") === "v6"; } catch (e) {}
+const mb = n => (Math.round(n / 1e5) / 10).toFixed(1).replace(".", gL() === "en" ? "." : ",");
+const pname = id => { const p = (D.teile || []).find(x => x.modell === id); return p ? p.nr + " " + gx(p.name) : gx((D.modell_namen || {})[id]) || id; };
+const durl = f => "/build/v6beta/datei/" + f.split("/").map(encodeURIComponent).join("/");
+const dlink = (f, label) => { const a = el("a", "fl", "⬇ " + (label || f.split("/").pop())); a.href = durl(f); return a; };
+let st6 = null;
+async function g6State() { try { st6 = await (await fetch("/api/v6beta")).json(); } catch (e) { st6 = null; } const s = document.getElementById("g6-st"); if (s) s.textContent = g6StText(); }
+const g6StText = () => st6 && st6.have ? "✓ " + t("On this MoveEye – checksum checked (SHA-256).") : fmt(t("The first time MoveEye fetches the ZIP from GitHub (%s MB) and checks it (SHA-256) – only exactly this file is accepted."), mb(PIN.groesse));
+function card(pane, id) {
+  let c = document.getElementById(id);
+  if (!c) { c = el("div", "gc g6"); c.id = id; document.getElementById(pane).appendChild(c); }
+  c.textContent = ""; return c;
+}
+function g6Choice() {
+  let r = document.getElementById("g-case");
+  if (!r) { r = el("div", "vrow noprint"); r.id = "g-case"; const vd = document.getElementById("g-vd"); vd.parentNode.insertBefore(r, vd); }
+  r.textContent = ""; r.appendChild(el("b", "", t("Case")));
+  const sg = el("span", "seg");
+  [["v5", t("5.4 (standard)")], ["v6", t("v6 beta (untested)")]].forEach(([k, n]) => { const b = el("button", (k === "v6") === B.v6 ? "on" : "", n); b.type = "button"; b.id = "g-case-" + k;
+    b.onclick = () => g6Set(k === "v6"); sg.appendChild(b); });
+  r.appendChild(sg);
+}
+function g6Set(on) {
+  B.v6 = !!on; B.sel6 = ""; B.step6 = 0;
+  try { localStorage.setItem("mwbau-geh", on ? "v6" : "v5"); } catch (e) {}
+  if (on && B.mode) bv("mode", [""]);                    // 639wc: back to the whole model
+  gRender(); bv("v6");
+}
+function g6Warn() {
+  let w = document.getElementById("g6-warn");
+  if (!w) { w = el("div", "gc g6"); w.id = "g6-warn"; const tb = document.getElementById("g-tabs"); tb.parentNode.insertBefore(w, tb); }
+  w.textContent = ""; w.appendChild(el("b", "", "⚠ " + gx(D.hinweis)));
+  w.appendChild(el("div", "", t("Measure before printing") + ":"));
+  const ul = el("ul"); (D.nachmessen || []).forEach(n => ul.appendChild(el("li", "", gx(n)))); w.appendChild(ul);
+  w.appendChild(el("div", "mut", gx(D.ersetzt_nicht)));
+}
+function g6Sum() {
+  const c = card("p-uebersicht", "g6-sum"), s = el("div", "sum");
+  const g = (D.teile || []).reduce((a, p) => a + p.g * p.stueck, 0), h = (D.teile || []).reduce((a, p) => a + p.h, 0), chf = (D.einkauf || []).reduce((a, b) => a + (b.preis || 0), 0);
+  [["teile", (D.teile || []).length, t("Print parts v6 beta")], ["einkauf", "≈ CHF " + Math.round(chf), t("Shopping")], ["drucken", fmt(t("about %s h"), Math.round(h)) + " · " + Math.round(g) + " g", t("Print time")],
+   ["montage", (D.schritte || []).length, t("Steps")]].forEach(([tab, v, k]) => { const b = el("button"); b.type = "button"; b.append(el("b", "", String(v)), el("small", "", k)); b.onclick = () => gTab(tab); s.appendChild(b); });
+  c.appendChild(s);
+}
+function partRow(p, withDl) {
+  const tr = el("tr"), nm = el("td"); nm.append(el("span", "", gx(p.name)));
+  const b3 = el("button", "sec", "🧊"); b3.type = "button"; b3.title = t("Show the part in 3D"); b3.onclick = () => { gTab("uebersicht"); g6Select(p.modell); };
+  const c3 = el("td", "r"); c3.appendChild(b3);
+  if (withDl) { const dl = el("td", "lk"); dl.appendChild(dlink(p.datei, "STL")); return [tr, nm, c3, dl]; }
+  return [tr, nm, c3, null];
+}
+function g6Parts() {
+  const c = card("p-teile", "g6-teile"); c.appendChild(el("h2", "", t("Print parts v6 beta")));
+  const tb = el("table", "gb"), hd = el("tr"); [t("No."), t("Part"), t("pcs"), t("Material"), ""].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
+  (D.teile || []).forEach(p => { const [tr, nm, c3] = partRow(p, false); tr.append(el("td", "q", p.nr), nm, el("td", "q", "× " + p.stueck), el("td", "q", p.material), c3); tb.appendChild(tr); });
+  c.appendChild(tb); c.appendChild(el("div", "mut", gx(D.ersetzt_nicht)));
+}
+function g6Buy() {
+  const c = card("p-einkauf", "g6-einkauf"); c.appendChild(el("h2", "", t("Shopping v6 beta (only what is new)")));
+  c.appendChild(el("div", "mut", gx(D.einkauf_hinweis)));
+  const tb = el("table", "gb"), hd = el("tr"); [t("Qty"), t("Name"), t("Price")].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
+  let sum = 0;
+  (D.einkauf || []).forEach(b => { sum += b.preis || 0; const tr = el("tr"), nm = el("td"); nm.appendChild(el("span", "", gx(b.name))); if (b.nr) nm.appendChild(el("div", "mut", b.nr));
+    tr.append(el("td", "q", b.menge), nm, el("td", "r", (b.schaetzung ? "≈ " : "") + (Math.round(b.preis * 20) / 20).toFixed(2))); tb.appendChild(tr); });
+  const tr = el("tr", "gh"), a = el("td", "", t("Total (estimate)")); a.colSpan = 2; tr.append(a, el("td", "r", "≈ CHF " + (Math.round(sum * 20) / 20).toFixed(2))); tb.appendChild(tr);
+  c.appendChild(tb); c.appendChild(el("div", "mut", t("≈ estimate")));
+}
+function g6Print() {
+  const c = card("p-drucken", "g6-druck"); c.classList.add("lk"); c.appendChild(el("h2", "", t("Print files v6 beta")));
+  const big = el("a", "big", "⬇ " + fmt(t("All print data v6 beta (ZIP, %s MB)"), mb(PIN.groesse))); big.href = "/build/v6beta.zip"; big.id = "g6-zip"; c.appendChild(big);
+  const s = el("div", "mut", g6StText()); s.id = "g6-st"; c.appendChild(s);
+  c.appendChild(el("code", "", PIN.datei + " · SHA-256 " + PIN.sha256));
+  c.appendChild(el("div", "mut", gx(D.druck_hinweis)));
+  const tb = el("table", "gb"), hd = el("tr"), hc = ["", "", "", "", "hide-s", "", "hide-s", "hide-s", ""];
+  [t("No."), t("Part"), t("pcs"), t("Material"), t("Infill"), t("Supports"), t("lies on"), t("Print time"), ""].forEach((x, i) => hd.appendChild(el("th", hc[i], x))); tb.appendChild(hd);
+  (D.teile || []).forEach(p => { const tr = el("tr"), dl = el("td", "lk"); dl.appendChild(dlink(p.datei, "STL"));
+    tr.append(el("td", "q", p.nr), el("td", "", gx(p.name)), el("td", "q", "× " + p.stueck), el("td", "q", p.material), el("td", "q hide-s", p.fuellung),
+      el("td", "q", p.stuetzen ? "✓" : t("none")), el("td", "n hide-s", gx(p.liegt)), el("td", "q hide-s", fmt(t("about %s h"), p.h)), dl); tb.appendChild(tr); });
+  c.appendChild(el("h3", "", t("Single files from the ZIP"))); c.appendChild(tb);
+  c.appendChild(el("h3", "", t("Plates (3MF)")));
+  (D.platten || []).forEach(p => { const a = dlink(p.datei, fmt(t("Plate %s"), p.id) + " · " + p.material + " · " + p.teile.join(", ")); c.appendChild(a); });
+  c.appendChild(el("h3", "", t("Documents"))); (D.dokumente || []).forEach(f => c.appendChild(dlink(f)));
+  g6State();
+}
+function g6Steps() {
+  const c = card("p-montage", "g6-montage"); c.appendChild(el("h2", "", t("Assembly v6 beta – short"))); c.appendChild(el("div", "mut", t("Tap a step: its parts light up in 3D.")));
+  const ol = el("ol", "gs");
+  (D.schritte || []).forEach(s => { const li = el("li", "c6" + (B.step6 === s.nr ? " cur" : "")), tx = el("span", "tx"); li.id = "g6-s" + s.nr;
+    tx.append(el("b", "", gx(s.titel)), el("small", "", gx(s.text))); li.append(el("span", "nr", String(s.nr)), tx);
+    tx.onclick = () => { B.step6 = B.step6 === s.nr ? 0 : s.nr; B.sel6 = ""; g6Steps(); gInfo(); bv("paint"); document.getElementById("slot-mo").scrollIntoView({behavior: "smooth"}); };
+    ol.appendChild(li); });
+  c.appendChild(ol);
+}
+function g6Select(id) { B.sel6 = id || ""; B.step6 = 0; gInfo(); bv("paint"); }
+B.onSelect6 = id => { B.sel6 = id || ""; gInfo(); };
+function g6Info() {
+  const box = document.getElementById("v3d-info"); box.textContent = "";
+  if (B.step6) { const s = D.schritte[B.step6 - 1]; box.appendChild(el("b", "", fmt(t("Step %d – %s"), s.nr, gx(s.titel)))); box.appendChild(el("div", "mut", gx(s.text)));
+    box.appendChild(el("div", "", s.teile.map(pname).join(" · "))); return; }
+  if (!B.sel6) { box.appendChild(el("span", "mut", t("Tap a part – or choose a step of the assembly."))); return; }
+  const p = (D.teile || []).find(x => x.modell === B.sel6);
+  box.appendChild(el("b", "", pname(B.sel6)));
+  if (!p) { box.appendChild(el("div", "mut", t("Bought part – only to look at"))); }
+  else {
+    box.appendChild(el("div", "", t("Print part") + " · × " + p.stueck + " · " + t("Material") + ": " + p.material + " · " + t("Infill") + " " + p.fuellung + " · " + t("Supports") + ": " + (p.stuetzen ? "✓" : t("none"))));
+    box.appendChild(el("div", "mut", t("lies on") + ": " + gx(p.liegt) + " · " + fmt(t("about %s g (estimated)"), p.g) + " · " + fmt(t("about %s h"), p.h)));
+    const d = el("div", "lk"); d.appendChild(dlink(p.datei, t("STL (this part)"))); box.appendChild(d);
+  }
+  const st = (D.schritte || []).filter(s => s.teile.includes(B.sel6));
+  if (st.length) { const go = el("button", "sec", t("Go to this step") + " " + st[0].nr); go.type = "button"; go.onclick = () => { gTab("montage"); B.step6 = st[0].nr; g6Steps(); gInfo(); bv("paint"); }; box.appendChild(go); }
+}
+function g6Render() {
+  document.body.classList.toggle("v6", B.v6); g6Choice(); g6Warn();
+  const mein = document.getElementById("g-prog").parentNode.parentNode; mein.classList.add("g5");   // «Mein Bau» counts the 5.x checklist
+  if (B.v6) {
+    document.getElementById("g-ver").textContent = "6 Beta";
+    document.getElementById("g-masse").textContent = gx(D.masse);
+    document.getElementById("g-ver").appendChild(el("span", "tag b6", "BETA"));
+  }
+  g6Sum(); g6Parts(); g6Buy(); g6Print(); g6Steps();
+}
+const _gR = gRender;
+gRender = function () { _gR(); try { g6Render(); } catch (e) { console.error(e); } };
+const _gI = gInfo;
+gInfo = function () { if (B.v6) g6Info(); else _gI(); };
+B.onSelect = id => { G.sel = id || ""; B.sel = G.sel; gInfo(); };
+window.g6Set = g6Set; window.g6Select = g6Select;
+try { gRender(); } catch (e) { console.error(e); }
+if (B.v6) setTimeout(() => bv("v6"), 0);
+})();
+"""
+
+# the 3D view (module scope of GEH_3D_JS: scene, parts, paint, bench, view, render, cam, renderer, GLTFLoader, X, B)
+GEH6_3D = r"""
+// ---- 639wd: case v6 beta – own model (gehaeuse_v6_beta.glb), loaded only when v6 is chosen; the 5.x parts are hidden then
+{
+const S6 = window.G6, M6 = S6 ? S6.m3 : {teile: []}, E6 = {}, P6 = {}, g6 = new THREE.Group(); g6.visible = false; scene.add(g6);
+(M6.teile || []).forEach(e => E6[e.id] = e);
+const bench0 = bench.position.y;
+let l6 = 0;
+function load6() {
+  if ((l6 && l6 !== 3) || !S6) return; l6 = 1; msg.textContent = t("Loading 3D …");
+  new GLTFLoader().load("/build/gehaeuse_v6_beta.glb", g => {
+    g.scene.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; o.material.roughness = 0.6; o.material.metalness = 0;
+      const e = E6[o.name]; if (e && e.farbe) o.material.color.set(e.farbe); P6[o.name] = o; } });
+    g6.add(g.scene); l6 = 2; msg.textContent = ""; window.BV_V6 = Object.keys(P6).length; view(145, 22, 0.56); paint();
+  }, undefined, e => { l6 = 3; msg.textContent = t("The v6 model comes from GitHub the first time – no connection? The lists work without it."); });
+}
+function paint6() {
+  g6.visible = true; for (const id in parts) parts[id].mesh.visible = false;
+  bench.position.y = -(M6.kippachse_ueber_boden_m || 0.14) - 0.0005;
+  const cur = ((S6.beta.schritte || [])[B.step6 - 1] || {}).teile || [];
+  for (const id in P6) {
+    const m = P6[id], e = E6[id] || {}, ex = e.explosion || [0, 0, 0], on = cur.includes(id), k = B.explode;
+    m.visible = !!e.druck || B.inner || on;
+    m.position.set(ex[0] * k, ex[1] * k, ex[2] * k);
+    const see = B.xray && e.druck && !on, mat = m.material;
+    mat.transparent = see; mat.opacity = see ? DRUCK_ALPHA : 1; mat.depthWrite = !see;
+    const hi = id === B.sel6 || on;
+    mat.emissive.set(hi ? (id === B.sel6 ? 0x3b82f6 : 0xf59a4a) : 0x000000); mat.emissiveIntensity = hi ? (id === B.sel6 ? 0.55 : 0.45) : 0;
+  }
+  render();
+}
+const paint5 = paint;
+paint = function () {
+  if (B.v6) {
+    if (B.mode) B.mode = "";                              // 639wc views are not for v6
+    if (X.reset) X.reset();
+    if (l6 === 2) { paint6(); return; }
+    if (l6 !== 3) load6(); g6.visible = false; for (const id in parts) parts[id].mesh.visible = false; render(); return;
+  }
+  g6.visible = false; bench.position.y = bench0; paint5();
+};
+renderer.domElement.addEventListener("pointerdown", e => { B._d6 = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", ev => {
+  const d = B._d6; B._d6 = null;
+  if (!B.v6 || l6 !== 2 || !d || Math.hypot(ev.clientX - d[0], ev.clientY - d[1]) >= 6) return;
+  const rc = new THREE.Raycaster(), r = renderer.domElement.getBoundingClientRect();
+  rc.setFromCamera(new THREE.Vector2((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), cam);
+  let hits = rc.intersectObjects(Object.values(P6).filter(m => m.visible), false);
+  if (B.xray) { const inner = hits.filter(h => !(E6[h.object.name] || {}).druck); if (inner.length) hits = inner; }
+  B.sel6 = hits.length ? hits[0].object.name : ""; B.step6 = 0;
+  B.onSelect6 && B.onSelect6(B.sel6); paint();
+});
+B.api.paint = paint;
+B.api.v6 = () => { if (B.v6 && l6 === 3) l6 = 0; if (B.v6) view(145, 22, 0.56); else view(145, 24, 0.5); paint(); };
+B.api.v6info = () => ({loaded: l6, parts: Object.keys(P6).length, visible: g6.visible ? Object.values(P6).filter(m => m.visible).map(m => m.name) : [],
+  v5visible: Object.values(parts).filter(p => p.mesh.visible).length, sel: B.sel6, step: B.step6});
+B.api.select6 = id => { B.sel6 = id || ""; B.step6 = 0; B.onSelect6 && B.onSelect6(B.sel6); paint(); };
+}
+"""
+
+
+def _geh_page_v6(*a, **k):                               # geh_page(off=…) (offline file) passes through; v6 stays out there
+    J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")},
+            "de": {k_: DE.get(k_, k_) for k_ in GEH6_KEYS}}
+    off = (a[0] if a else None) or k.get("off")
+    js = GEH6_JS.replace("/*GEH6DATA*/null", "null" if off else J(data), 1)
+    return _geh_page_v6_base(*a, **k).replace("/*GEH6*/", js, 1).replace("/*GEH6_3D*/", GEH6_3D, 1)
+
+
+_geh_page_v6_base = geh_page
+# wraps: geh_page (639w, 639wc)
+geh_page = _geh_page_v6
+
+_smalltv_routes_v6_base = smalltv_routes
+
+
+def smalltv_routes(app, reply, body):                     # + 639wd: v6 beta model, ZIP, single files, state
+    _smalltv_routes_v6_base(app, reply, body)
+    from flask import Response, request
+
+    @app.route("/build/gehaeuse_v6_beta.glb")
+    def geh6_glb_():
+        b_ = geh6_glb()
+        return Response(b_, mimetype="model/gltf-binary", headers={"Cache-Control": "private, max-age=86400"}) if b_ else Response(
+            tr("The v6 model comes from GitHub the first time – no connection? The lists work without it."), 503, mimetype="text/plain")
+
+    @app.route("/api/v6beta")
+    def geh6_api():
+        return reply(geh6_state())
+
+    @app.route("/build/v6beta.zip")
+    def geh6_zip_():
+        if not geh6_have():
+            pg_, code = geh6_pending("/build/v6beta.zip")
+            return Response(pg_, code, mimetype="text/html")
+        with open(geh6_path(), "rb") as f_:
+            return Response(f_.read(), mimetype="application/zip", headers={"Content-Disposition": 'attachment; filename="%s"' % GEH6_PIN["datei"],
+                                                                           "Cache-Control": "private, max-age=600"})
+
+    @app.route("/build/v6beta/datei/<path:name>")
+    def geh6_datei_(name):
+        if name not in geh6_namen():
+            return Response("no", 404)
+        b_, fn = geh6_datei(name)
+        if b_ is None:
+            pg_, code = geh6_pending(request.path)
+            return Response(pg_, code, mimetype="text/html")
+        txt = fn.endswith((".md", ".txt"))
+        mt = "text/plain; charset=utf-8" if txt else "model/stl" if fn.endswith(".stl") else "application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
+        return Response(b_, mimetype=mt, headers={"Content-Disposition": ('inline' if txt else 'attachment') + '; filename="%s"' % fn,
+                                                  "Cache-Control": "private, max-age=600"})
+
+
+# the manual (HELP_PAGE 540 + HELP_X): one paragraph in the chapter «Bauen» (639w), all 5 languages
+_HELP6 = {
+    "de": "<b>Gehäuse v6 (Beta – ungetestet):</b> oben in Bauen «5.4 (Standard) · v6 Beta» wählen – das neue Gehäuse im 3D, dazu Teile, "
+          "Einkauf, Drucken und Montage. Noch nichts ist gedruckt: vor dem Druck die Höhe des X1206 mit Akkus, die Thermal-90-Platine und die "
+          "Lampen nachmessen. Die Druckdaten sind ein ZIP (ca. 17 MB): MoveEye holt es beim ersten Mal von GitHub und nimmt nur genau diese "
+          "Datei (Prüfsumme SHA-256). 5.4 bleibt der Standard.",
+    "en": "<b>Case v6 (beta – untested):</b> choose «5.4 (standard) · v6 beta» at the top of Build – the new case in 3D, with parts, shopping, "
+          "printing and assembly. Nothing has been printed yet: before printing, measure the height of the X1206 with its cells, the Thermal-90 "
+          "board and the lamps. The print data are one ZIP (about 17 MB): MoveEye fetches it from GitHub the first time and only accepts exactly "
+          "this file (checksum SHA-256). 5.4 stays the standard.",
+    "fr": "<b>Boîtier v6 (bêta – non testé) :</b> choisir «5.4 (standard) · v6 bêta» en haut de Construire – le nouveau boîtier en 3D, avec pièces, "
+          "achats, impression et montage. Rien n'est encore imprimé : avant d'imprimer, mesurer la hauteur du X1206 avec ses accus, la carte "
+          "Thermal-90 et les lampes. Les données d'impression sont un ZIP (env. 17 Mo) : MoveEye le télécharge depuis GitHub la première fois et "
+          "n'accepte qu'exactement ce fichier (somme de contrôle SHA-256). 5.4 reste le standard.",
+    "it": "<b>Custodia v6 (beta – non testata):</b> scegliere «5.4 (standard) · v6 beta» in alto in Costruire – la nuova custodia in 3D, con pezzi, "
+          "acquisti, stampa e montaggio. Non è ancora stampato nulla: prima di stampare misurare l'altezza dell'X1206 con le batterie, la scheda "
+          "Thermal-90 e le lampade. I dati di stampa sono uno ZIP (circa 17 MB): MoveEye lo scarica da GitHub la prima volta e accetta solo "
+          "esattamente questo file (checksum SHA-256). La 5.4 resta lo standard.",
+    "rm": "<b>Chascha v6 (beta – betg testada):</b> tscherner sura en Construir «5.4 (standard) · v6 beta» – la nova chascha en 3D, cun parts, "
+          "cumpras, stampar e muntascha. Anc nagut n'è stampà: avant che stampar mesirar l'autezza dal X1206 cun ils accus, la platina Thermal-90 "
+          "e las lampas. Las datas da stampa èn in ZIP (circa 17 MB): MoveEye al chargia l'emprima giada da GitHub e accepta mo exactamain questa "
+          "datoteca (summa da controlla SHA-256). 5.4 resta il standard.",
+}
+
+
+def _help6(doc, lang):
+    i = doc.find('<section id="case"')
+    if i < 0 or 'id="case-v6"' in doc:
+        return doc
+    j = doc.find("</section>", i)
+    return doc[:j] + '<p id="case-v6">' + _HELP6[lang] + "</p>" + doc[j:] if j > 0 else doc
+
+
+_hp_en_6 = HELP_PAGE.find('<div lang="en">')
+if _hp_en_6 > 0:
+    HELP_PAGE = _help6(HELP_PAGE[:_hp_en_6], "de") + _help6(HELP_PAGE[_hp_en_6:], "en")
+for _L in ("fr", "it", "rm"):
+    if HELP_X.get(_L):
+        HELP_X[_L] = _help6(HELP_X[_L], _L)
+
+
+def geh6_selftest():
+    import hashlib
+    B = GEH6_BETA
+    assert B.get("download") and all(B["download"][k_] == GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256", "url")), "pin = data"
+    assert re.fullmatch(r"geh6-beta-\d{1,3}", GEH6_PIN["tag"]) and GEH6_PIN["url"] == "https://github.com/DonElektro/MotionWatch/releases/download/%s/%s" % (GEH6_PIN["tag"], GEH6_PIN["datei"]), "release address"
+    assert re.fullmatch(r"[0-9a-f]{64}", GEH6_PIN["sha256"]) and 0 < GEH6_PIN["groesse"] < 64 << 20, "pin"
+    assert GEH_BAU.get("version") != "6.0.0" and not str(GEH_BAU.get("version", "")).startswith("6"), "case 5.x stays the standard"
+    assert re.fullmatch(r"[0-9a-f]{64}", GEH6_GLB["sha256"]) and GEH6_GLB["url"] == GEH6_PIN["url"].rsplit("/", 1)[0] + "/" + GEH6_GLB["datei"], "model pin"
+    ids = {e["id"] for e in GEH6_M3["teile"]}
+    assert {t_["modell"] for t_ in B["teile"]} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
+    for k_ in GEH6_TX:
+        assert DE.get(k_) and all(TRX[L_].get(k_) for L_ in ("fr", "it", "rm")), k_
+    for L_ in ("de", "en", "fr", "it", "rm"):
+        for x in [B["titel"], B["hinweis"], B["masse"]] + list(B["nachmessen"]) + [t_["name"] for t_ in B["teile"]] + [s_["titel"] for s_ in B["schritte"]]:
+            assert str(x.get(L_, "")).strip(), ("language", L_)
+    html = geh_page()
+    for x in ('"v6beta"', "g6Set", "/build/gehaeuse_v6_beta.glb", "paint6", "/build/v6beta.zip", "#g6-warn"):
+        assert x in html, x
+    assert "/*GEH6" not in html, "placeholders"
+    assert 'id="case-v6"' in HELP_PAGE and all('id="case-v6"' in HELP_X.get(L_, 'id="case-v6"') for L_ in ("fr", "it", "rm")), "manual"
+    off = geh_page(off={"raw": "", "kit": "", "glb": "", "imports": {}})
+    assert "window.G6 = null" in off, "offline file without v6"
+    alt = []
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "simulator3d", "inhalte", "gehaeuse")
+    if os.path.isfile(os.path.join(src, "v6_beta.json")):   # in the repository: the same data as the simulator (warning only)
+        with open(os.path.join(src, "v6_beta.json"), encoding="utf-8") as f_:
+            j_ = json.load(f_)
+        if {k_: v for k_, v in j_.items() if not k_.startswith("_")} != B:
+            alt.append("v6_beta.json")
+        try:
+            with open(os.path.join(src, "gehaeuse_v6_beta.glb"), "rb") as f_:
+                if hashlib.sha256(f_.read()).hexdigest() != GEH6_GLB["sha256"]:
+                    alt.append("gehaeuse_v6_beta.glb")
+        except OSError:
+            alt.append("gehaeuse_v6_beta.glb")
+    if alt:
+        return "WARNING – case v6 beta: %s differ from 639vd – werkzeuge/gehaeuse_v6_beta.py --daten (comes with the next MoveEye release)" % ", ".join(alt)
+    return "Build: case v6 beta next to 5.4 (%d print parts, %d steps, ZIP %s pinned with SHA-256)" % (len(B["teile"]), len(B["schritte"]), GEH6_PIN["tag"])
+
+
+SELFTEST_EXTRA.append(("Build: case v6 beta (data, model, pinned ZIP, page)", geh6_selftest))
+'''
+zd_exec(GEH6_PY and "\n" * 36 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")   # line 1 of GEH6_PY = line 37: the line numbers are those of this file

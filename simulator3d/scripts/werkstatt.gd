@@ -27,6 +27,7 @@ const GH = preload("res://scripts/gehaeuse.gd")
 const DRUCK_ALPHA := 0.16
 const FH = preload("res://scripts/fehler_hilfe.gd")
 const EINZEL = preload("res://scripts/werkstatt_einzel.gd")   # Einzelteil-Vorschau, Druckplatten (real-einzelteil-vorschau)
+const V6 = preload("res://scripts/werkstatt_v6.gd")            # Gehäuse v6 Beta neben 5.4 (mw-werkstatt-v6-beta, wie MoveEye 639wd)
 const TABS := [["uebersicht", "Übersicht"], ["teile", "Teile"], ["einkauf", "Einkauf"], ["drucken", "Drucken"], ["montage", "Montage"],
 		["verkabeln", "Verkabeln"], ["software", "Software"], ["inbetrieb", "Inbetriebnahme"], ["fehler", "Fehlersuche"], ["wartung", "Wartung"]]
 const MEIN_PFAD := "user://bau_mein.json"
@@ -69,6 +70,8 @@ var fertig_pkg := ""               # «Fertig kaufen»: the package chosen in th
 var last_order := {}               # tests: what «Fertig bestellen (Anfrage)» handed to the feedback
 var einzel = null                  # werkstatt_einzel.gd: single part view, print plates
 var min_dist := 0.12               # zoom limit (smaller for a single small part)
+var v6 = null                      # werkstatt_v6.gd: case v6 beta (own model, own lists, download of the Beta ZIP)
+var bench_y := 0.0                 # the height of the work bench for 5.x (v6 is higher)
 
 
 func _ready() -> void:
@@ -81,6 +84,8 @@ func _ready() -> void:
 			repl[str(r[6])] = str(r[0])
 	_mein_load()
 	einzel = EINZEL.new(self)
+	v6 = V6.new(self)
+	v6.on = str(mein.get("geh", "")) == "v6" and v6.ok()     # «Mein Bau»: the choice 5.4 / v6 beta of this computer
 
 
 func is_open() -> bool:
@@ -96,6 +101,7 @@ func open() -> void:
 	_build_ui()
 	_build_world()
 	set_gehaeuse(str(_vars().get("gehaeuse", "")))
+	v6.set_on(v6.on)
 	set_tab(tab)
 
 
@@ -107,6 +113,8 @@ func close() -> void:
 	sel = ""
 	if einzel != null:
 		einzel.closed()
+	if v6 != null:
+		v6.closed()
 	min_dist = 0.12
 
 
@@ -210,11 +218,15 @@ func _build_ui() -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 8)
 	side.add_child(v)
+	v6.build_ui(v)                                      # mw-werkstatt-v6-beta: «Gehäuse: 5.4 (Standard) · v6 Beta (ungetestet)» + hint
 	# real-bauen: the variant (the same choice as MoveEye «Deine Variante»)
-	v.add_child(UI.heading(T.t("Deine Variante")))
+	var vh := UI.heading(T.t("Deine Variante"))
+	v.add_child(vh)
+	_w["var_head"] = vh
 	for vg in DATA.BAU.get("varianten", []):
 		var vr := HBoxContainer.new()
 		v.add_child(vr)
+		_w["var_row_" + str(vg["id"])] = vr
 		var vl := Label.new()
 		vl.text = T.t(str(vg["titel"]))
 		vl.custom_minimum_size = Vector2(70, 0)
@@ -231,6 +243,7 @@ func _build_ui() -> void:
 	var ms := UI.small(T.t(DATA.MASSE))
 	ms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ms)
+	_w["var_masse"] = ms
 	var hint := UI.small(T.t("Ziehen = drehen · rechts ziehen = verschieben · Rad = zoomen · Teil anklicken = was ist das?"))
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(hint)
@@ -293,6 +306,9 @@ func _build_ui() -> void:
 	var gs := Button.new()
 	gs.text = T.t("Zu diesem Schritt")
 	gs.pressed.connect(func():
+		if v6.on:
+			set_step(v6.step_of(v6.sel))
+			return
 		var r = rows.get(sel)
 		if r != null and int(r[4]) > 0:
 			set_step(int(r[4])))
@@ -499,6 +515,7 @@ func _build_world() -> void:
 	grid.position = Vector3(0, -(float(mf.get("kippachse_ueber_boden_m", 0.1258)) + float(mf.get("fuesse_m", 0.006))) - 0.0005, 0.045)
 	world.add_child(grid)
 	_w["bench"] = grid
+	bench_y = grid.position.y
 	cam = Camera3D.new()
 	cam.fov = 40.0
 	cam.near = 0.01
@@ -595,6 +612,8 @@ func pick_at(pos: Vector2) -> String:
 	"""the part under the mouse (SubViewport coordinates); with «durchsichtig» the inner parts first"""
 	if cam == null:
 		return ""
+	if v6 != null and v6.on:
+		return v6.pick_at(cam.project_ray_origin(pos), cam.project_ray_normal(pos))
 	var o := cam.project_ray_origin(pos)
 	var d := cam.project_ray_normal(pos)
 	var best := ""
@@ -632,6 +651,11 @@ func pick_at(pos: Vector2) -> String:
 func select(id: String) -> void:
 	if einzel != null and einzel.mode != "":
 		einzel.set_mode("")
+	if v6 != null and v6.on:
+		v6.sel = id if v6.P.has(id) else ""
+		v6.step = 0
+		_paint()
+		return
 	sel = id if parts.has(id) else ""
 	_paint()
 
@@ -688,6 +712,8 @@ func set_gehaeuse(g: String) -> void:
 func _title_text() -> String:
 	"""Modellname (v5.1 / v5.2) und automatisch «Stand MoveEye X.Y.Z» aus der laufenden Version (main.VERSION, Wunsch des Besitzers)"""
 	var t := T.t("Bauen – Gehäuse v%s") % ("5.3" if v53 else "5.2" if v52 else DATA.VERSION)
+	if v6 != null and v6.on:
+		t = T.t("Bauen – Gehäuse v6 Beta (ungetestet)")
 	var ver := str(main.get("VERSION")) if main != null and main.get("VERSION") != null else ""
 	return t + ("  ·  " + T.t("Stand MoveEye %s") % ver if ver != "" else "")
 
@@ -709,6 +735,12 @@ func set_real_case(on: bool) -> void:
 func set_step(n: int) -> void:
 	if einzel != null and einzel.mode != "" and is_open():
 		einzel.set_mode("")
+	if v6 != null and v6.on:
+		v6.step = clampi(n, 0, v6.steps().size())
+		if v6.step > 0:
+			v6.sel = ""
+		_paint()
+		return
 	step = clampi(n, 0, DATA.SCHRITTE.size())
 	_anim = 0.0 if step > 1 else 1.0
 	if step > 0:
@@ -718,11 +750,31 @@ func set_step(n: int) -> void:
 
 
 func next_step() -> void:
+	if v6 != null and v6.on:
+		set_step(mini(v6.step + 1, v6.steps().size()) if v6.step > 0 else 1)
+		return
 	set_step(mini(step + 1, DATA.SCHRITTE.size()) if step > 0 else 1)
 
 
 func prev_step() -> void:
+	if v6 != null and v6.on:
+		set_step(maxi(v6.step - 1, 1))
+		return
 	set_step(maxi(step - 1, 1))
+
+
+func set_case(k: String) -> void:
+	"""mw-werkstatt-v6-beta: «v5» = Gehäuse 5.4 (Standard) | «v6» = Gehäuse v6 Beta (ungetestet); remembered in «Mein Bau»"""
+	if einzel != null and einzel.mode != "" and is_open():
+		einzel.set_mode("")
+	mein["geh"] = "v6" if k == "v6" else "v5"
+	_mein_save()
+	v6.set_on(k == "v6")
+	sel = ""
+	step = 0
+	if is_open():
+		set_view(145.0, 22.0 if v6.on else 24.0, 0.7 if v6.on else 0.62)
+		set_tab(tab)
 
 
 func _focus_step() -> void:
@@ -780,6 +832,15 @@ func _shown(id: String) -> bool:
 func _paint() -> void:
 	if not is_open():
 		return
+	if v6 != null and v6.on:                          # mw-werkstatt-v6-beta: the v6 model and its card instead of 5.x
+		v6.paint()
+		if _w.has("prog") and is_instance_valid(_w["prog"]):
+			(_w["prog"] as Label).text = ""      # «Mein Bau» counts the 5.x checklist (MoveEye hides it too)
+		return
+	if v6 != null and v6.root != null:
+		v6.root.visible = false
+	if _w.has("bench"):
+		(_w["bench"] as Node3D).position.y = bench_y
 	for id in parts:
 		var p: Dictionary = parts[id]
 		var mi: MeshInstance3D = p["mi"]
@@ -862,6 +923,8 @@ static func _ease(t: float) -> float:
 
 
 func _process(dt: float) -> void:
+	if v6 != null:
+		v6.poll()
 	if is_open() and _anim < 1.0:
 		_anim = minf(1.0, _anim + dt / 1.1)
 		_paint()
@@ -874,6 +937,7 @@ func _mein_load() -> void:
 		if d is Dictionary:
 			mein["var"] = d.get("var", {}) if d.get("var", {}) is Dictionary else {}
 			mein["done"] = d.get("done", []) if d.get("done", []) is Array else []
+			mein["geh"] = "v6" if str(d.get("geh", "")) == "v6" else "v5"   # mw-werkstatt-v6-beta: 5.4 (standard) or v6 beta
 
 
 func _mein_save() -> void:
@@ -1042,6 +1106,10 @@ func _page() -> void:
 	var pv: VBoxContainer = _w["pv"]
 	for c in pv.get_children():
 		c.queue_free()
+	if v6 != null and v6.on:                          # mw-werkstatt-v6-beta: the hint, and Teile / Einkauf / Drucken of v6
+		v6.banner(pv)
+		if v6.page(pv, tab):
+			return
 	var mo := Button.new()
 	mo.text = "↗ " + T.t("In MoveEye öffnen")
 	mo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -1355,6 +1423,10 @@ func control(d: Dictionary) -> Dictionary:
 			set_tab(str(d.get("name", "uebersicht")))
 		"variant":
 			set_variant(str(d.get("group", "gehaeuse")), str(d.get("value", "")))
+		"case":                                       # mw-werkstatt-v6-beta: v5 (5.4, standard) | v6 (beta, untested)
+			set_case(str(d.get("value", "v5")))
+		"v6_download":                                # the Beta ZIP (only the pinned file: size + SHA-256)
+			v6.download()
 		"fertig":
 			set_fertig(str(d.get("pkg", "")))
 		"done":
@@ -1377,4 +1449,4 @@ func info() -> Dictionary:
 			"fertig": {"shown": is_open() and _w.has("fertig") and is_instance_valid(_w["fertig"]), "pkg": fertig_pkg,
 				"text": str((_w["fertig_text"] as Label).text) if is_open() and _w.has("fertig_text") and is_instance_valid(_w["fertig_text"]) else "",
 				"button": str((_w["fertig_btn"] as Button).text) if is_open() and _w.has("fertig_btn") and is_instance_valid(_w["fertig_btn"]) else ""},
-			"last_order": last_order, "einzel": einzel.info() if einzel != null else {}}
+			"last_order": last_order, "einzel": einzel.info() if einzel != null else {}, "v6": v6.info() if v6 != null else {}}
