@@ -65,7 +65,7 @@ wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
 - Wärme je Lampe ca. **0,79 W** (1,05 W bei 350 mA, davon ANNAHME 75 % Wärme).
 - **Nur Alu-Scheibe Ø20 × 2:** Fläche gegen Luft ca. 4,4 cm² -> ca. 207 K/W -> rund **200 °C** bei 35 °C Luft (der Becher
   leitet kaum). **Reicht nicht.**
-- **Vorschlag:** **Fischer Elektronik ICK LED R 23,5 × 14 G**, Ø 23,5 × 14 mm, schwarz eloxiert, **19,16 K/W**, mit
+- **Entschieden (Besitzer, 01.12.2026):** **Fischer Elektronik ICK LED R 23,5 × 14 G**, Ø 23,5 × 14 mm, schwarz eloxiert, **19,16 K/W**, mit
   Wärmeleitfolie zu kleben oder zu schrauben ([RS 722-6785](https://ie.rs-online.com/web/p/heatsinks/7226785), ca. € 25 pro
   Stück, an Lager). Mit 50 % Zuschlag (halb verdeckt, waagrecht) + Pad + Stern ca. 30 K/W -> **ca. 58 °C** bei 35 °C Luft
   (Nennwert 51 °C). Passt für PETG / ASA; mehr als 350 mA nur mit Messung. Günstigere 20-mm-Kühlkörper gibt es bei
@@ -91,7 +91,8 @@ wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
 
 Erledigt: 23 (Länge -> 176,5 mm, Klemme mittig), 24 (Pan-Achse auf der Mittellinie). Neu:
 
-26. Kühlkörper Fischer ICK LED R 23,5 × 14 G (ca. € 25 / Stück) oder ein günstiger ohne Kennwert (dann Temperatur messen)?
+26. ~~Kühlkörper Fischer oder günstiger?~~ → **entschieden (Besitzer, 01.12.2026): Fischer Elektronik ICK LED R 23,5 × 14 G**
+    ([RS 722-6785](https://ie.rs-online.com/web/p/heatsinks/7226785)), je einer hinter dem weissen und dem IR-Scheinwerfer.
 27. Halter ragt bei vollem Schwenk vorne 33 mm über den Kasten – ok?
 
 ## Runde 4 (01.12.2026)
