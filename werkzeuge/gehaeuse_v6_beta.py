@@ -7,7 +7,7 @@ Einkauf, Montage, Download-Pin) + das vereinfachte 3D-Modell gehaeuse_v6_beta.gl
 Quelle hardware/gehaeuse/Quellcode/v6/, Zweig geh-v6-entwurf). Daraus macht dieses Werkzeug quelle/639vd_daten_v6_beta.py
 (MoveEye). bau.json, gehaeuse_bauen.py, 639v / 639vb und die Gehäuse-Spur 5.4.0 bleiben unberührt (keine neue Gehäuse-Nummer).
 
-Druckdaten: EIN Beta-ZIP als Release-Asset (Vorschlag Tag «geh6-beta-1», Vorabversion, nie «latest» – der Bausatz-Link
+Druckdaten: EIN Beta-ZIP (und das 3D-Modell, damit die Zusatz-ZIP von MoveEye klein bleibt) als Release-Asset (Vorschlag Tag «geh6-beta-1», Vorabversion, nie «latest» – der Bausatz-Link
 releases/latest/download/MoveEye_Bausatz.zip bleibt beim Gehäuse 5.x). Grösse + SHA-256 stehen in v6_beta.json «download» und
 damit in der signierten MoveEye-Hauptdatei (639vd): MoveEye und der Simulator nehmen nur genau diese Datei.
 
@@ -18,8 +18,6 @@ damit in der signierten MoveEye-Hauptdatei (639vd): MoveEye und der Simulator ne
     python3 werkzeuge/gehaeuse_v6_beta.py --release-befehl DATEI    # zeigt den gh-Befehl für den Release (führt nichts aus)
 """
 import argparse
-import base64
-import gzip
 import hashlib
 import json
 import os
@@ -239,25 +237,25 @@ def pruefe_zip(D, pfad):
 def mw_text():
     D = lade(DATEN)
     M = lade(MODELL)
-    with open(GLB, "rb") as f:
-        glb = f.read()
-    gz = base64.b64encode(gzip.compress(glb, 9, mtime=0)).decode()
     mt = {"kippachse_ueber_boden_m": M["kippachse_ueber_boden_m"], "fuesse_m": M.get("fuesse_m", 0.0),
           "teile": [{k: m[k] for k in ("id", "nr", "gruppe", "aussen", "druck", "mitte", "groesse", "explosion", "farbe")} for m in M["teile"]]}
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    dl = D["download"]
+    glb_url = dl["url"].rsplit("/", 1)[0] + "/" + os.path.basename(GLB)
     return ("#@ MoveEye – Teil 639vd: Daten Gehäuse v6 BETA (ungetestet) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, "
-            "Einkauf, Montage, Download-Pin des Beta-ZIP (Release-Asset, Grösse + SHA-256) und das vereinfachte 3D-Modell. Erzeugt von "
+            "Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von "
             "werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON "
             "HAND ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.\n"
             "# ----------------------------------------------------------------------------\n"
-            "# GEH6_BETA: v6_beta.json ohne Kommentare; GEH6_PIN steht AUSSERHALB der Zusatz-ZIP in der signierten Hauptdatei (Grösse +\n"
-            "# SHA-256 + Adresse des Beta-ZIP): MoveEye nimmt nur genau diese Datei. GEH6_GLB: [sha256, Grösse, gzip+base64] des Modells.\n"
-            "# Gehäuse 5.4 (bau.json, 639v, 639vb) bleibt der Standard und unverändert.\n"
+            "# GEH6_PIN / GEH6_GLB stehen AUSSERHALB der Zusatz-ZIP in der signierten Hauptdatei (Grösse + SHA-256 + Adresse): MoveEye\n"
+            "# nimmt nur genau diese Dateien. Das Modell (2,4 MB) liegt NICHT in der Zusatz-ZIP (Ablage: das Repository soll pro Version\n"
+            "# kaum wachsen) – MoveEye holt es beim ersten Mal vom selben Release wie das ZIP (im Repository: die Datei daneben).\n"
+            "# GEH6_BETA: v6_beta.json ohne Kommentare. Gehäuse 5.4 (bau.json, 639v, 639vb) bleibt der Standard und unverändert.\n"
             "# ----------------------------------------------------------------------------\n"
-            "GEH6_PIN = " + repr({k: D["download"][k] for k in ("tag", "datei", "groesse", "sha256", "url")}) + "\n"
+            "GEH6_PIN = " + repr({k: dl[k] for k in ("tag", "datei", "groesse", "sha256", "url")}) + "\n"
+            "GEH6_GLB = " + repr({"datei": os.path.basename(GLB), "groesse": os.path.getsize(GLB), "sha256": M["glb_sha256"], "url": glb_url}) + "\n"
             "GEH6_BETA = json.loads(r\"\"\"" + J({k: v for k, v in D.items() if not k.startswith("_")}) + "\"\"\")\n"
-            "GEH6_M3 = json.loads(r\"\"\"" + J(mt) + "\"\"\")\n"
-            "GEH6_GLB = [" + repr(M["glb_sha256"]) + ", " + str(len(glb)) + ", '" + gz + "']\n")
+            "GEH6_M3 = json.loads(r\"\"\"" + J(mt) + "\"\"\")\n")
 
 
 def schreibe_mw():
@@ -292,9 +290,9 @@ def main():
         if p:
             sys.exit("\n".join(p))
         dl = D["download"]
-        print("# Vorabversion, nie «latest» (der Bausatz-Link releases/latest bleibt bei Gehäuse 5.x):")
-        print("gh release create %s %s -R DonElektro/MotionWatch --prerelease --latest=false --title %s --notes %s" % (
-            dl["tag"], a.release_befehl, json.dumps("MoveEye Gehäuse v6 – BETA, ungetestet"),
+        print("# Vorabversion, nie «latest» (der Bausatz-Link releases/latest bleibt bei Gehäuse 5.x); dazu das 3D-Modell:")
+        print("gh release create %s %s %s -R DonElektro/MotionWatch --prerelease --latest=false --title %s --notes %s" % (
+            dl["tag"], a.release_befehl, os.path.relpath(GLB, REPO), json.dumps("MoveEye Gehäuse v6 – BETA, ungetestet"),
             json.dumps("Nur zum Ansehen und für einen Probedruck. Vor dem Druck nachmessen: X1206-Höhe mit Akkus, Thermal-90-Platine, "
                        "Lampen. Gehäuse 5.4 bleibt der Standard. SHA-256 " + dl["sha256"])))
     if a.pruefen:

@@ -5,7 +5,8 @@
 # daneben als «Gehäuse v6 (Beta – ungetestet)» mit dem Hinweis zum Nachmessen. Dieselben Daten zeigt der Simulator
 # (simulator3d/inhalte/gehaeuse/v6_beta.json, werkstatt_v6.gd) – gleiche Auswahl, gleiche Reiter.
 #   * Auswahl: «5.4 (Standard)» ab Werk; die Wahl merkt nur dieser Browser (localStorage «mwbau-geh»), «Mein Bau» bleibt 5.x.
-#   * /build/gehaeuse_v6_beta.glb: das vereinfachte Modell (639vd GEH6_GLB, gzip), erst geladen, wenn v6 gewählt ist.
+#   * /build/gehaeuse_v6_beta.glb: das vereinfachte Modell, erst geladen, wenn v6 gewählt ist. NICHT in der Zusatz-ZIP (Ablage):
+#     im Repository die Datei in simulator3d/inhalte/gehaeuse/, sonst einmal vom Release (GEH6_GLB: Grösse + SHA-256), Cache.
 #   * /build/v6beta.zip: das Beta-ZIP. MoveEye holt es beim ersten Mal selbst von GitHub (GEH6_SRC, Release «geh6-beta-N»),
 #     mit Fortsetzen und GENAU der Grösse + SHA-256 aus GEH6_PIN (639vd, ausserhalb der Zusatz-ZIP – die Signatur der
 #     Hauptdatei bürgt dafür); eine andere Datei wird verworfen. Ablage ~/.config/motionwatch/druck_cache/v6beta/.
@@ -76,6 +77,11 @@ GEH6_TX = {   # English key: (de, fr, it, rm)
     "Steps": ("Schritte", "Étapes", "Passi", "Pass"),
     "Print part": ("Druckteil", "Pièce imprimée", "Pezzo stampato", "Part stampada"),
     "STL (this part)": ("STL (dieses Teil)", "STL (cette pièce)", "STL (questo pezzo)", "STL (questa part)"),
+    "The v6 model comes from GitHub the first time – no connection? The lists work without it.": (
+        "Das v6-Modell kommt beim ersten Mal von GitHub – keine Verbindung? Die Listen gehen auch ohne.",
+        "Le modèle v6 vient de GitHub la première fois – pas de connexion ? Les listes fonctionnent sans.",
+        "Il modello v6 arriva da GitHub la prima volta – nessuna connessione? Gli elenchi funzionano anche senza.",
+        "Il model v6 vegn l'emprima giada da GitHub – nagina colliaziun? Las glistas funcziunan er senza."),
 }
 for _k, (_de, _fr, _it, _rm) in GEH6_TX.items():
     DE.setdefault(_k, _de)
@@ -181,13 +187,34 @@ def geh6_state():
             "url": GEH6_PIN["url"]}
 
 
+GEH6_GLB_SRC = {"url": GEH6_GLB["url"], "repo": True}     # tests: a local server / without the copy of the repository
+_GEH6_GLB_LOCK = threading.Lock()
+
+
 def geh6_glb():
-    import base64
-    if "glb6" not in _BAU3D_CACHE:
-        if len(GEH6_GLB) < 3 or not GEH6_GLB[2]:
+    """the v6 model (bytes) or None: the copy in the repository (PC), else the cache, else fetched once from the release
+    (exact size + SHA-256 of GEH6_GLB) - not in the data zip, so the repository hardly grows per version"""
+    pin = {"size": int(GEH6_GLB["groesse"]), "sha256": str(GEH6_GLB["sha256"])}
+    with _GEH6_GLB_LOCK:
+        if _BAU3D_CACHE.get("glb6"):
+            return _BAU3D_CACHE["glb6"]
+        cands = [os.path.join(geh_cache_dir(), "v6beta", GEH6_GLB["datei"])]
+        if GEH6_GLB_SRC.get("repo"):
+            cands.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "simulator3d", "inhalte", "gehaeuse", GEH6_GLB["datei"]))
+        for p in cands:
+            if os.path.isfile(p) and piper_check_file(p, pin)[0]:
+                with open(p, "rb") as f_:
+                    _BAU3D_CACHE["glb6"] = f_.read()
+                return _BAU3D_CACHE["glb6"]
+        try:
+            os.makedirs(os.path.dirname(cands[-1]), exist_ok=True)
+            bio_fetch(GEH6_GLB_SRC["url"], cands[-1], pin, {"got": 0})    # resume, exact size + SHA-256, else removed
+        except Exception as e:
+            log_event("sys", "Case v6 beta: 3D model not loaded: " + (str(getattr(e, "reason", "") or e)[:120] or e.__class__.__name__))
             return None
-        _BAU3D_CACHE["glb6"] = base64.b64decode(GEH6_GLB[2])
-    return _BAU3D_CACHE["glb6"]
+        with open(cands[-1], "rb") as f_:
+            _BAU3D_CACHE["glb6"] = f_.read()
+        return _BAU3D_CACHE["glb6"]
 
 
 def geh6_wait_page(msg, retry, refresh=0):
@@ -388,12 +415,12 @@ const S6 = window.G6, M6 = S6 ? S6.m3 : {teile: []}, E6 = {}, P6 = {}, g6 = new 
 const bench0 = bench.position.y;
 let l6 = 0;
 function load6() {
-  if (l6 || !S6) return; l6 = 1; msg.textContent = t("Loading 3D …");
+  if ((l6 && l6 !== 3) || !S6) return; l6 = 1; msg.textContent = t("Loading 3D …");
   new GLTFLoader().load("/build/gehaeuse_v6_beta.glb", g => {
     g.scene.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; o.material.roughness = 0.6; o.material.metalness = 0;
       const e = E6[o.name]; if (e && e.farbe) o.material.color.set(e.farbe); P6[o.name] = o; } });
     g6.add(g.scene); l6 = 2; msg.textContent = ""; window.BV_V6 = Object.keys(P6).length; view(145, 22, 0.56); paint();
-  }, undefined, e => { l6 = 0; msg.textContent = "3D: " + (e && e.message || e); });
+  }, undefined, e => { l6 = 3; msg.textContent = t("The v6 model comes from GitHub the first time – no connection? The lists work without it."); });
 }
 function paint6() {
   g6.visible = true; for (const id in parts) parts[id].mesh.visible = false;
@@ -416,7 +443,7 @@ paint = function () {
     if (B.mode) B.mode = "";                              // 639wc views are not for v6
     if (X.reset) X.reset();
     if (l6 === 2) { paint6(); return; }
-    load6(); g6.visible = false; for (const id in parts) parts[id].mesh.visible = false; render(); return;
+    if (l6 !== 3) load6(); g6.visible = false; for (const id in parts) parts[id].mesh.visible = false; render(); return;
   }
   g6.visible = false; bench.position.y = bench0; paint5();
 };
@@ -432,7 +459,7 @@ renderer.domElement.addEventListener("pointerup", ev => {
   B.onSelect6 && B.onSelect6(B.sel6); paint();
 });
 B.api.paint = paint;
-B.api.v6 = () => { if (B.v6) view(145, 22, 0.56); else view(145, 24, 0.5); paint(); };
+B.api.v6 = () => { if (B.v6 && l6 === 3) l6 = 0; if (B.v6) view(145, 22, 0.56); else view(145, 24, 0.5); paint(); };
 B.api.v6info = () => ({loaded: l6, parts: Object.keys(P6).length, visible: g6.visible ? Object.values(P6).filter(m => m.visible).map(m => m.name) : [],
   v5visible: Object.values(parts).filter(p => p.mesh.visible).length, sel: B.sel6, step: B.step6});
 B.api.select6 = id => { B.sel6 = id || ""; B.step6 = 0; B.onSelect6 && B.onSelect6(B.sel6); paint(); };
@@ -463,8 +490,8 @@ def smalltv_routes(app, reply, body):                     # + 639wd: v6 beta mod
     @app.route("/build/gehaeuse_v6_beta.glb")
     def geh6_glb_():
         b_ = geh6_glb()
-        return Response(b_, mimetype="model/gltf-binary", headers={"Content-Encoding": "gzip", "Cache-Control": "private, max-age=86400",
-                                                               "Vary": "Accept-Encoding"}) if b_ else Response("additional data missing", 503)
+        return Response(b_, mimetype="model/gltf-binary", headers={"Cache-Control": "private, max-age=86400"}) if b_ else Response(
+            tr("The v6 model comes from GitHub the first time – no connection? The lists work without it."), 503, mimetype="text/plain")
 
     @app.route("/api/v6beta")
     def geh6_api():
@@ -541,9 +568,7 @@ def geh6_selftest():
     assert re.fullmatch(r"geh6-beta-\d{1,3}", GEH6_PIN["tag"]) and GEH6_PIN["url"] == "https://github.com/DonElektro/MotionWatch/releases/download/%s/%s" % (GEH6_PIN["tag"], GEH6_PIN["datei"]), "release address"
     assert re.fullmatch(r"[0-9a-f]{64}", GEH6_PIN["sha256"]) and 0 < GEH6_PIN["groesse"] < 64 << 20, "pin"
     assert GEH_BAU.get("version") != "6.0.0" and not str(GEH_BAU.get("version", "")).startswith("6"), "case 5.x stays the standard"
-    g_ = geh6_glb()
-    import gzip
-    assert g_ and hashlib.sha256(gzip.decompress(g_)).hexdigest() == GEH6_GLB[0] and len(gzip.decompress(g_)) == GEH6_GLB[1], "v6 model"
+    assert re.fullmatch(r"[0-9a-f]{64}", GEH6_GLB["sha256"]) and GEH6_GLB["url"] == GEH6_PIN["url"].rsplit("/", 1)[0] + "/" + GEH6_GLB["datei"], "model pin"
     ids = {e["id"] for e in GEH6_M3["teile"]}
     assert {t_["modell"] for t_ in B["teile"]} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
     for k_ in GEH6_TX:
@@ -567,7 +592,7 @@ def geh6_selftest():
             alt.append("v6_beta.json")
         try:
             with open(os.path.join(src, "gehaeuse_v6_beta.glb"), "rb") as f_:
-                if hashlib.sha256(f_.read()).hexdigest() != GEH6_GLB[0]:
+                if hashlib.sha256(f_.read()).hexdigest() != GEH6_GLB["sha256"]:
                     alt.append("gehaeuse_v6_beta.glb")
         except OSError:
             alt.append("gehaeuse_v6_beta.glb")

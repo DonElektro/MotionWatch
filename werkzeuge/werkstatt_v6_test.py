@@ -106,12 +106,29 @@ def main():
         t = r.get_data(as_text=True)
         ok(r.status_code == 200 and "g6Set" in t and '"v6beta"' in t and "/*GEH6" not in t, "/build enthält v6 Beta (Daten, Auswahl)")
         r = c.get("/build/gehaeuse_v6_beta.glb", headers=H)
-        import gzip
-        g = gzip.decompress(r.get_data())
-        ok(r.status_code == 200 and g[:4] == b"glTF" and hashlib.sha256(g).hexdigest() == ns["GEH6_GLB"][0], "/build/gehaeuse_v6_beta.glb = Modell (%d KB)" % (len(g) // 1024))
+        g = r.get_data()
+        GP = ns["GEH6_GLB"]
+        ok(r.status_code == 200 and g[:4] == b"glTF" and hashlib.sha256(g).hexdigest() == GP["sha256"], "/build/gehaeuse_v6_beta.glb = Modell aus dem Repository (%d KB)" % (len(g) // 1024))
+        ok("GEH6_GLB = {" in open(datei, encoding="utf-8").read() and len(json.dumps(ns["GEH6_M3"])) < 20000, "Modell nicht in der Zusatz-ZIP (nur Pin + Teile-Daten)")
+        # --- the model on a Pi without the repository: once from the release, exact size + SHA-256
+        srv = Srv()
+        gp = "/" + ns["GEH6_PIN"]["tag"] + "/" + GP["datei"]
+        srv.files[gp] = g
+        ns["GEH6_GLB_SRC"].update(url=srv.url + gp.lstrip("/"), repo=False)
+        ns["_BAU3D_CACHE"].pop("glb6", None)
+        srv.tamper.add(gp)
+        r = c.get("/build/gehaeuse_v6_beta.glb", headers=H)
+        ok(r.status_code == 503 and "GitHub" in r.get_data(as_text=True), "Pi ohne Repository: verändertes Modell abgelehnt (%d)" % r.status_code)
+        srv.tamper.discard(gp)
+        r = c.get("/build/gehaeuse_v6_beta.glb", headers=H)
+        ok(r.status_code == 200 and r.get_data() == g, "Pi ohne Repository: Modell vom Release geholt und geprüft")
+        ns["_BAU3D_CACHE"].pop("glb6", None)
+        srv.files.pop(gp)
+        r = c.get("/build/gehaeuse_v6_beta.glb", headers=H)
+        ok(r.status_code == 200 and r.get_data() == g, "danach aus dem Zwischenspeicher (ohne Netz)")
+        ns["GEH6_GLB_SRC"]["repo"] = True
         # --- download with a stand-in ZIP (the pin of the real one stays in the file; here a pin for the stand-in)
         pin0 = dict(ns["GEH6_PIN"])
-        srv = Srv()
         fz = fake_zip(beta)
         pfad = "/" + pin0["tag"] + "/" + pin0["datei"]
         srv.files[pfad] = fz

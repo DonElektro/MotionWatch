@@ -363,7 +363,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_31_0.zip"
-ZD_SHA256 = "5763635df4cd47885b9f9502571671c2c64a5c72ceabc9240db83fb5250d91d2"
+ZD_SHA256 = "51cd5d0fad2f4e4de17130713c02018d9a1528c34b2770b5f8d9d60c42744bed"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -75188,10 +75188,11 @@ BAU3D_MODELLE_TRANSPORT = json.loads('[{"id":"kappe","gruppe":"base","aussen":fa
 
 
 
+
 GEH6_PIN = {'tag': 'geh6-beta-1', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 16787117, 'sha256': '18b29064122b5a8c343cb7950577931ccbaf7ce6bc8cadc0edd9142f860a4ae2', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-1/MoveEye_Gehaeuse_v6_Beta.zip'}
+GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 2450620, 'sha256': '4ec0e230d2931a34b4fd55a89b2bc3764b86bfab93194dc9f28067a9b068f00c', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-1/gehaeuse_v6_beta.glb'}
 GEH6_BETA = json.loads(_zd('639vd_daten_v6_beta/GEH6_BETA', '{}'))
 GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
-GEH6_GLB = _zd('639vd_daten_v6_beta/GEH6_GLB', [])
 
 
 
@@ -75299,6 +75300,7 @@ if "zd_exec" not in globals():
 
 GEHE_PY = _zd('639wc_einzelteil/GEHE_PY', "")
 zd_exec(GEHE_PY and "\n" * 35 + GEHE_PY, "639wc_einzelteil.py")
+
 
 
 
