@@ -1,7 +1,7 @@
 """MoveEye Gehäuse v6 – druckreife TEST-Fassung (Beta, NICHT freigegeben, kein Release).
 
-Grundlage: v6_entwurf.py, Stand Runde 7 (Entscheide des Besitzers bis 01.12.2026). Diese Datei ergänzt die Details, die
-zum Drucken fehlen (Gewindeeinsätze, Verschraubung und Ausrichtung der Stütze, Kabelhaken am Drehteller, Innenhalter für
+Grundlage: v6_entwurf.py, Stand Runde 8 = Doppelwand-Gabel C (Entscheide des Besitzers bis 01.12.2026). Diese Datei ergänzt
+die Details, die zum Drucken fehlen (Gewindeeinsätze, Verschraubung von Arm 2 mit Aussenwand, Kabelhaken am Drehteller, Innenhalter für
 X1206 + Pi, Halter Wand / Baum, Halteschrauben der Scheinwerfer, Kamera-Dome der Weitwinkel-Kamera) und legt fest, wie
 jedes Teil gedruckt wird. v5.x und alle bestehenden Druckdateien bleiben unverändert.
 
@@ -17,7 +17,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ.setdefault("V6_RUNDE", "7")
+os.environ.setdefault("V6_RUNDE", "8")
 import v6_entwurf as e                     # noqa: E402  (setzt auch den Pfad auf Quellcode/)
 from csg import *                          # noqa: E402,F401,F403
 import csg                                 # noqa: E402
@@ -52,12 +52,12 @@ def teil_unterteil():
     for cx, cy in x12_frame_corners():                                   # Dome Ø9 × 6 für den Innenhalter
         add.append(cyl_z(cx, cy, e.ZF - 0.5, e.ZF + 6.0, 9.0))
         cut.append(cyl_z(cx, cy, e.ZF + 6.0 - INS_HOLE_L + 1.5, e.ZF + 7.0, INS_D))
-    wy, wz = e.R3_WC                                                      # Weitwinkel: 4 Dome M2 an der Stirnwand (12° geneigt)
-    for dy, dz in WC_HOLES:
-        keil = T([0.0, dy - 2.25, dz - 2.25], RM([[1, 0, 0], [0, 0, 1], [0, 1, 0]], Prism([(0.0, 0.0), (3.0, 0.0), (0.0, -4.0)], 4.5)))
-        dome = R([0, e.WC_TILT, 0], U(cyl_x(dy, dz, 0.0, 3.0, 4.5), keil))          # Keil darunter: druckt ohne Insel
-        hole = R([0, e.WC_TILT, 0], cyl_x(dy, dz, -0.5, 4.0, M2_KERN))
-        add.append(T([0.0, wy, wz], dome)); cut.append(T([0.0, wy, wz], hole))
+    wy, wz = e.R3_WC                                                      # Weitwinkel: 4 Dome M2 von der Stirnwand bis an die
+    for dy, dz in WC_HOLES:                                               # Platine (diese sitzt 12° geneigt bei x 1, wie der Dummy)
+        dome = T([1.0, wy, wz], R([0, e.WC_TILT, 0], cyl_x(dy, dz, -6.0, 0.0, 4.5)))
+        hole = T([1.0, wy, wz], R([0, e.WC_TILT, 0], cyl_x(dy, dz, -6.0, 0.5, M2_KERN)))
+        add.append(I(dome, box(-1.5, 20.0, -500, 500, -500, 500)))       # in die Wand hinein, aussen bleibt sie zu
+        cut.append(I(hole, box(-1.0, 20.0, -500, 500, -500, 500)))
     body = U(body, *add)
     for x, y in e.R3_LID_SCREWS:                                          # Deckel: Einsätze M3 statt selbstschneidend
         cut.append(cyl_z(x, y, e.R3_SPLIT - INS_HOLE_L, e.R3_SPLIT + 1, INS_D))
@@ -83,21 +83,32 @@ def teil_drehteller():
     return U(pt.part_turntable(), D(arm, cyl_z(HOOK_R * c, HOOK_R * s, -pt.TT_T - 1, 0, 6.0)), ring)
 
 
-# ======================= 04 GABEL MIT LASCHE FÜR DIE STÜTZE ===============
-TAB = (-27.0, -14.0, -42.0, -35.0)          # x0, x1, y0, y1 der Lasche hinten am Gabelboden (z 0..4)
-TAB_BOLTS = [(-24.0, -38.5), (-17.5, -38.5)]
+# ======================= 04 GABEL MIT LASCHE, 05 ARM 2 MIT AUSSENWAND (VARIANTE C) =====
+TAB, TAB_BOLTS = e.TAB, e.TAB_BOLTS
 
 
 def teil_gabel():
-    tab = box(TAB[0], TAB[1], TAB[2], TAB[3], 0.0, pt.BASE_T)
-    body = U(e.part_yoke_r2(), tab)
-    return D(body, *[cyl_z(x, y, -1, pt.BASE_T + 1, M3_FREI) for x, y in TAB_BOLTS])
+    """Gabel v5 (Boden + Arm 1 + Clip) mit Lasche hinten (2 × M3 für den Klotz von Teil 05)."""
+    return e.part_yoke_r8()
+
+
+def _tropfen_y(x, z, y0, y1, d, dach=1.0):
+    """Bohrung entlang y, stehend gedruckt: Kreis + 45°-Dach, oben bei r + dach flach abgeschnitten (druckt ohne Stützen)."""
+    r = d / 2
+    dia = T([x, 0, z], R([0, 45, 0], box(-r, r, y0, y1, -r, r)))
+    return U(cyl_y(x, z, y0, y1, d), I(dia, box(x - r, x + r, y0, y1, z, z + r + dach)))
 
 
 def teil_arm2():
-    """Arm 2 mit Lagerauge Ø28 für 61800-2RS (Pressitz)."""
-    a = e.part_arm2_r2()
-    return D(a, cyl_y(0, pt.AXZ, -pt.A1 - pt.ARM_T - 1, -pt.A1 + 1, e.BRG_OD + PRESS))
+    """Arm 2 (61800-2RS) + Aussenwand (685-2RS) + Steg + Flansch + Klotz in EINEM Teil (Variante C); Lagersitze mit Pressitz
+    und Tropfen-Dach (stehend gedruckt), Muttern M3 oben im Klotz."""
+    a = e.part_arm2_r8()
+    y0w, y1w = e._sup_y()
+    cut = [_tropfen_y(0, pt.AXZ, -pt.A1 - pt.ARM_T - 1, -pt.A1 + 1, e.BRG_OD + PRESS),
+           _tropfen_y(0, pt.AXZ, y0w - 1, y1w + 1, e.BRG2[1] + PRESS)]
+    for x, y in TAB_BOLTS:
+        cut.append(cyl_z(x, y, e.C_KLOTZ[2] - 3.0, e.C_KLOTZ[2] + 1, NUT_M3, fn=6))
+    return D(a, *cut)
 
 
 def teil_kopf():
@@ -122,7 +133,7 @@ def teil_lampenhalter():
     return D(h, *cut)
 
 
-# ======================= 09 STÜTZE ========================================
+# ======================= 09 STÜTZE (nur Runde 7, entfällt mit Variante C) ======
 def teil_stuetze():
     """Stütze Runde 7 mit Anschlussklotz auf der Lasche der Gabel (2 × M3 mit Spiel ±0,6 zum Ausrichten, Muttern oben)
     und Lagerauge für 685-2RS (Pressitz)."""
@@ -225,12 +236,11 @@ TEILE = {
     "01": ("Unterteil", teil_unterteil, 0.35, [0, 0, 0], 1, "PETG", "15 %, 3 Wände", "nein", "offen nach oben; Rückwand glatt (Bohrfläche)"),
     "02": ("Deckel", teil_deckel, 0.3, [0, 0, 0], 1, "PETG / ASA", "15 %, 3 Wände", "JA (Baumstützen nur innen unter der Deckelplatte)", "Laufring und Kragen oben"),
     "03": ("Drehteller_mit_Kabelhaken", teil_drehteller, 0.2, [180, 0, 0], 1, "PETG", "30 %", "nein", "Rille unten -> umgedreht"),
-    "04": ("Gabel_Arm1", teil_gabel, 0.2, [0, 0, 0], 1, "PETG", "30 %, 4 Wände", "nein", "mit Lasche für die Stütze"),
-    "05": ("Arm2_Lagerauge", teil_arm2, 0.2, [-90, 0, 0], 1, "PETG", "40 %, 4 Wände", "nein", "Lager 61800 einpressen"),
+    "04": ("Gabel_Arm1", teil_gabel, 0.2, [0, 0, 0], 1, "PETG", "30 %, 4 Wände", "nein", "mit Lasche für Teil 05"),
+    "05": ("Arm2_Doppelwand", teil_arm2, 0.2, [0, 0, 0], 1, "PETG / ASA, nicht PLA", "40 %, 5 Wände", "JA (nur unter Arm 2 und dem Klotz, 1,6 mm hoch)", "stehend; Lager 61800 + 685 einpressen"),
     "06": ("Kopf_66x64", teil_kopf, 0.2, [-90, 0, 0], 1, "PETG / ASA (schwarz)", "20 %", "nein", "offene Seite unten"),
     "07": ("Seitendeckel_Rohr10", teil_seitendeckel, 0.2, [90, 0, 0], 1, "PETG / ASA", "40 %", "nein", "Rohr 10 × 1 einkleben"),
     "08": ("Lampenhalter", teil_lampenhalter, 0.2, [90, 0, 0], 1, "ASA (Wärme), nicht PLA", "40 %, 4 Wände", "JA (nur in den Becherbohrungen)", "Aussenplatte unten"),
-    "09": ("Stuetze", teil_stuetze, 0.2, [90, 0, 0], 1, "PETG / ASA, nicht PLA", "60 %, 4 Wände", "nein", "Wange unten"),
     "10": ("Kammklemme_Haelfte_A", lambda: teil_klemme(-1), 0.2, [180, 0, 0], 1, "PETG", "30 %", "nein", "umgedreht"),
     "11": ("Kammklemme_Haelfte_B", lambda: teil_klemme(+1), 0.2, [180, 0, 0], 1, "PETG", "30 %", "nein", "umgedreht"),
     "12": ("Kammklemme_TPU_Streifen", teil_tpu_streifen, 0.15, [0, 0, 0], 1, "TPU 95A", "100 %", "nein", ""),
@@ -247,7 +257,7 @@ PLATTEN = {
     "A_Unterteil": ["01"],
     "B_Deckel": ["02"],
     "C_Kopf_Gabel": ["03", "04", "05", "06", "07", "15"],
-    "D_Halter_Stuetze_ASA": ["08", "09", "14"],
+    "D_Halter_ASA": ["08", "14"],
     "E_Kleinteile_PETG": ["10", "11", "16", "17"],
     "F_TPU": ["12", "13"],
     "G_Halter_Wand_Baum": ["18"],
@@ -289,7 +299,7 @@ def _read_stl(fn):
     return v, inv.reshape(-1, 3)
 
 
-def platten(bett=(256.0, 256.0), rand=6.0):
+def platten(bett=(220.0, 220.0), rand=6.0):
     """Einfache Platten-Anordnung (Reihen) aus den STL; schreibt 3MF je Platte."""
     from export import write_3mf
     res = {}
@@ -331,9 +341,10 @@ def bilder(ziel=None):
     from matplotlib.collections import PolyCollection
     import concept_render as cr
     ziel = ziel or os.environ.get("V6_OUT", "out_v6_druck")
+    cr.COL.setdefault("holder", (0.95, 0.55, 0.15))
     os.makedirs(ziel, exist_ok=True)
     MW = "MoveEye Gehäuse v6 – BETA, ungetestet"
-    wahl = ["01", "02", "04", "06", "08", "09", "16", "18"]
+    wahl = ["01", "02", "04", "05", "06", "08", "16", "18"]
     fig = plt.figure(figsize=(16, 9), dpi=100)
     for i, k in enumerate(wahl):
         n, fn, h, rot, cnt, mat, inf, sup, bem = TEILE[k]
@@ -350,14 +361,14 @@ def bilder(ziel=None):
         ax = fig.add_axes([0.05, 0.12, 0.9, 0.8]); ax.set_aspect("equal")
         ax.add_patch(matplotlib.patches.Rectangle((-128, -128), 256, 256, fc="#f4f4f4", ec="k"))
         ax.add_patch(matplotlib.patches.Rectangle((-110, -110), 220, 220, fc="none", ec="#c00", ls="--"))
-        x, y, rowh, rand = -128 + 6, -128 + 6, 0.0, 6.0
+        x, y, rowh, rand = -110 + 6, -110 + 6, 0.0, 6.0              # angeordnet im Ziel-Bauraum 220 × 220
         for k in ks:
             n, fn, h, rot, cnt, *_r = TEILE[k]
             v, f = _read_stl(os.path.join(OUT, f"MoveEye_v6-Test_{k}_{n}.stl"))
             ext = v.max(0) - v.min(0)
             for c_ in range(cnt):
-                if x + ext[0] > 128 - rand:
-                    x, y, rowh = -128 + rand, y + rowh + rand, 0.0
+                if x + ext[0] > 110 - rand:
+                    x, y, rowh = -110 + rand, y + rowh + rand, 0.0
                 vv = v - v.min(0) + [x, y, 0]
                 sel = np.random.default_rng(0).choice(len(f), min(len(f), 20000), replace=False)
                 ax.add_collection(PolyCollection(vv[f[sel]][:, :, :2], fc="#e8892a", ec="none", alpha=0.6))

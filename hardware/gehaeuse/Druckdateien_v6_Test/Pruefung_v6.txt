@@ -1,0 +1,73 @@
+MoveEye Gehäuse v6 – Prüfung der Beta-Druckfassung (Runde 8, Doppelwand-Gabel C, Kasten innen 175), check6.py, 01.12.2026
+
+== Passungen (Bohrung im Modell, Mittel über 8 Richtungen; gedruckte Löcher werden meist 0,1–0,2 mm kleiner;
+   Lagersitze in Teil 05 mit Tropfen-Dach oben -> Mittel etwas grösser als der Kreis Ø19,1 / Ø11,1)
+  Lager 61800 (Ø19) in Arm 2                 gemessen Ø19.45  (Normteil Ø19; Soll Pressitz Ø19,1)
+  Lager 685 (Ø11) in der Aussenwand          gemessen Ø11.37  (Normteil Ø11; Soll Pressitz Ø11,1)
+  Rohr 10 × 1 im Seitendeckel                gemessen Ø10.11  (Normteil Ø10; Soll Klebespalt Ø10,1)
+  Rohr 10 × 1 in der Nabe des Halters        gemessen Ø10.11  (Normteil Ø10; Soll Ø10,1 + Klemmschraube)
+  Stift Ø5 in der Aussenplatte               gemessen Ø 5.13  (Normteil Ø5; Soll Ø5,1: Stift von aussen durch das 685 einschieben, kleben)
+  Becher (ILS-Stern Ø20)                     gemessen Ø20.83  (Normteil Ø20; Soll Ø20,4 (Spiel))
+  Einsatz M3 Deckelschraube (Unterteil)      gemessen Ø 4.01  (Normteil Ø4; Soll Ø4,0 (ruthex))
+  Einsatz M3 Kammklemme (Deckel)             gemessen Ø 4.01  (Normteil Ø4; Soll Ø4,0)
+  Einsatz M3 Innenhalter (Unterteil-Dom)     gemessen Ø 4.01  (Normteil Ø4; Soll Ø4,0)
+  Deckelschraube M3 (Deckel)                 gemessen Ø 3.41  (Normteil Ø3.4; Soll Ø3,4)
+  Klotz Arm 2: Schraube M3                   gemessen Ø 3.41  (Normteil Ø3.4; Soll Ø3,4)
+  Gabel-Lasche: Schraube M3                  gemessen Ø 3.41  (Normteil Ø3.4; Soll Ø3,4)
+  Kabel-Durchlass Rohr 10 × 1: Ø8 (Lampen 2 × 2 Litzen + LED 2–4 Litzen AWG 24–26: ca. 9 mm² von 50 mm²)
+== Bauraum in Druckrichtung (Ziel 220 × 220, X2D 256 × 256)
+  01 Unterteil                     180.5 ×  149.0 ×  88.0 mm  OK
+  02 Deckel                        180.5 ×  137.0 ×  14.8 mm  OK
+  03 Drehteller_mit_Kabelhaken      83.0 ×   68.0 ×   6.0 mm  OK
+  04 Gabel_Arm1                     45.0 ×   96.0 ×  55.0 mm  OK
+  05 Arm2_Doppelwand                44.0 ×   47.5 ×  57.0 mm  OK
+  06 Kopf_66x64                     47.5 ×   64.0 ×  63.5 mm  OK
+  07 Seitendeckel_Rohr10            47.5 ×   64.0 ×  37.9 mm  OK
+  08 Lampenhalter                   41.7 ×   54.7 ×  35.0 mm  OK
+  10 Kammklemme_Haelfte_A           22.0 ×   62.0 ×   8.0 mm  OK
+  11 Kammklemme_Haelfte_B           22.0 ×   62.0 ×   8.0 mm  OK
+  12 Kammklemme_TPU_Streifen         3.0 ×   50.0 ×   4.6 mm  OK
+  13 Flachdichtung_TPU              40.0 ×   58.0 ×   1.5 mm  OK
+  14 Diffusor_LED                   14.6 ×   14.0 ×   8.6 mm  OK
+  15 DS18B20_Kaefig                 55.4 ×   11.4 ×   4.0 mm  OK
+  16 Innenhalter_X1206             102.0 ×  125.0 ×  32.5 mm  OK
+  17 Fuss_4x                        14.0 ×   14.0 ×   7.7 mm  OK
+  18 Halter_Wand_Baum              188.5 ×  152.0 ×  58.0 mm  OK
+== Wandstärke fein (Sehnen durch die Mittelfläche; Grenze 1.6 mm; Gruppen ≥ 4 mm² gelten als dünne Wand)
+  01 Unterteil                    min Sehne 0.60 mm; dünne Wände: 31 mm² ab 0.60 mm bei [0.0, 59.0, 82.0] (Ausdehnung [0.4, 24.0, 0.8]); 20 mm² ab 0.60 mm bei [0.0, 12.0, 82.0] (Ausdehnung [0.4, 13.6, 0.8]); 16 mm² ab 0.60 mm bei [0.0, 32.0, 83.0] (Ausdehnung [0.4, 8.8, 0.8]); 15 mm² ab 0.60 mm bei [0.0, 89.0, 82.0] (Ausdehnung [0.4, 8.4, 0.8]); Kanten / Spitzen < 1.6: 103
+  02 Deckel                       min Sehne 0.90 mm; dünne Wände: keine; Kanten / Spitzen < 1.6: 2
+  03 Drehteller_mit_Kabelhaken    min Sehne 0.90 mm; dünne Wände: 37 mm² ab 1.10 mm bei [17.0, 0.0, -6.0] (Ausdehnung [6.5, 6.5, 0.0]); 37 mm² ab 1.10 mm bei [-17.0, 0.0, -6.0] (Ausdehnung [6.5, 6.5, 0.0]); 36 mm² ab 1.10 mm bei [12.0, 12.0, -6.0] (Ausdehnung [6.5, 6.5, 0.0]); 36 mm² ab 1.10 mm bei [12.0, -12.0, -6.0] (Ausdehnung [6.5, 6.5, 0.0]); Kanten / Spitzen < 1.6: 4
+  04 Gabel_Arm1                   min Sehne 0.60 mm; dünne Wände: 6 mm² ab 0.70 mm bei [7.0, -43.0, 0.0] (Ausdehnung [2.0, 4.0, 0.0]); 6 mm² ab 0.70 mm bei [-7.0, -43.0, 0.0] (Ausdehnung [2.0, 4.0, 0.0]); Kanten / Spitzen < 1.6: 8
+  06 Kopf_66x64                   min Sehne 0.60 mm; dünne Wände: 18 mm² ab 0.90 mm bei [15.0, -22.0, -7.0] (Ausdehnung [6.5, 2.8, 3.0]); 15 mm² ab 1.10 mm bei [15.0, -22.0, -25.0] (Ausdehnung [4.5, 2.8, 3.0]); 8 mm² ab 0.60 mm bei [27.0, -30.0, 28.0] (Ausdehnung [15.5, 0.2, 0.8]); 5 mm² ab 1.40 mm bei [16.0, -6.0, 22.0] (Ausdehnung [1.0, 3.0, 3.0]); Kanten / Spitzen < 1.6: 10
+  07 Seitendeckel_Rohr10          min Sehne 1.00 mm; dünne Wände: 20 mm² ab 1.50 mm bei [-6.0, -29.0, 14.0] (Ausdehnung [0.0, 1.0, 15.5]); 20 mm² ab 1.50 mm bei [-6.0, -29.0, -14.0] (Ausdehnung [0.0, 1.0, 15.5]); 14 mm² ab 1.40 mm bei [0.0, -34.0, 0.0] (Ausdehnung [12.0, 0.0, 12.0]); 10 mm² ab 1.00 mm bei [10.0, -31.0, 27.0] (Ausdehnung [5.5, 0.0, 5.2]); Kanten / Spitzen < 1.6: 2
+  08 Lampenhalter                 min Sehne 0.20 mm; dünne Wände: 34 mm² ab 0.70 mm bei [-0.0, -40.0, -0.0] (Ausdehnung [12.2, 0.0, 12.2]); Kanten / Spitzen < 1.6: 19
+  10 Kammklemme_Haelfte_A         min Sehne 0.90 mm; dünne Wände: keine; Kanten / Spitzen < 1.6: 2
+  11 Kammklemme_Haelfte_B         min Sehne 0.90 mm; dünne Wände: keine; Kanten / Spitzen < 1.6: 2
+  12 Kammklemme_TPU_Streifen      min Sehne 0.90 mm; dünne Wände: 68 mm² ab 0.90 mm bei [1.0, 12.0, 3.0] (Ausdehnung [0.0, 18.0, 3.5]); 68 mm² ab 0.90 mm bei [-1.0, 12.0, 3.0] (Ausdehnung [0.0, 18.0, 3.5]); Kanten / Spitzen < 1.6: 0
+  13 Flachdichtung_TPU            min Sehne 1.50 mm; dünne Wände: 852 mm² ab 1.50 mm bei [0.0, 0.0, 1.0] (Ausdehnung [38.5, 56.5, 0.0]); Kanten / Spitzen < 1.6: 0
+  14 Diffusor_LED                 min Sehne 0.50 mm; dünne Wände: keine; Kanten / Spitzen < 1.6: 1
+  15 DS18B20_Kaefig               min Sehne 1.50 mm; dünne Wände: 54 mm² ab 1.50 mm bei [36.0, 87.0, 3.0] (Ausdehnung [53.8, 0.0, 0.8]); Kanten / Spitzen < 1.6: 0
+  16 Innenhalter_X1206            min Sehne 1.60 mm; dünne Wände: keine; Kanten / Spitzen < 1.6: 0
+  17 Fuss_4x                      min Sehne 2.60 mm; dünne Wände: keine; Kanten / Spitzen < 1.6: 0
+  18 Halter_Wand_Baum             min Sehne 0.70 mm; dünne Wände: keine; Kanten / Spitzen < 1.6: 1
+== Wandstärke fein, Teil 05 nach der Fase aussen unten (ersetzt die Zeile oben)
+== Wandstärke fein (Sehnen durch die Mittelfläche; Grenze 1.6 mm; Gruppen ≥ 4 mm² gelten als dünne Wand)
+  05 Arm2_Doppelwand              min Sehne 0.70 mm; dünne Wände: 10 mm² ab 0.70 mm bei [7.0, -42.0, 7.0] (Ausdehnung [5.0, 4.5, 1.8]); 10 mm² ab 0.70 mm bei [-7.0, -42.0, 7.0] (Ausdehnung [5.0, 4.5, 1.8]); Kanten / Spitzen < 1.6: 4
+== Überhänge / Inseln in Druckrichtung (Fläche ohne Auflage je Schicht > 4 mm²)
+  01 Unterteil                    Auflage  21164 mm², Inseln [(69.4, 1.8), (69.4, 1.8), (72.6, 1.4), (72.6, 1.4)], grösste Überhänge [(361, 0.6), (315, 9.0), (59, 2.2), (37, 76.2)]  -> Stützen laut Tabelle: nein
+  02 Deckel                       Auflage   1560 mm², Inseln [(0.6, 41.8), (0.6, 41.0), (0.6, 41.8), (0.6, 41.0)], grösste Überhänge [(19319, 5.4), (403, 5.0), (240, 0.6)]  -> Stützen laut Tabelle: JA (Baumstützen nur innen unter der Deckelplatte)
+  03 Drehteller_mit_Kabelhaken    Auflage   3355 mm², Inseln keine, grösste Überhänge [(197, 4.9), (91, 3.1)]  -> Stützen laut Tabelle: nein
+  04 Gabel_Arm1                   Auflage   2639 mm², Inseln keine, grösste Überhänge [(41, 31.1), (23, 46.3)]  -> Stützen laut Tabelle: nein
+  05 Arm2_Doppelwand              Auflage    440 mm², Inseln [(1.7, 361.3)], grösste Überhänge [(361, 1.7), (60, 15.5), (41, 28.5), (29, 50.9)]  -> Stützen laut Tabelle: JA (nur unter Arm 2 und dem Klotz, 1,6 mm hoch)
+  06 Kopf_66x64                   Auflage   1517 mm², Inseln keine, grösste Überhänge [(44, 0.3), (33, 55.7), (22, 0.5), (16, 53.3)]  -> Stützen laut Tabelle: nein
+  07 Seitendeckel_Rohr10          Auflage     52 mm², Inseln keine, grösste Überhänge [(1494, 1.3), (51, 2.7), (34, 1.5), (18, 1.9)]  -> Stützen laut Tabelle: nein
+  08 Lampenhalter                 Auflage    496 mm², Inseln [(7.3, 16.2)], grösste Überhänge [(994, 8.7), (513, 27.5), (68, 25.9), (64, 25.7)]  -> Stützen laut Tabelle: JA (nur in den Becherbohrungen)
+  10 Kammklemme_Haelfte_A         Auflage   1109 mm², Inseln keine, grösste Überhänge [(34, 1.3)]  -> Stützen laut Tabelle: nein
+  11 Kammklemme_Haelfte_B         Auflage   1114 mm², Inseln keine, grösste Überhänge [(35, 1.3)]  -> Stützen laut Tabelle: nein
+  12 Kammklemme_TPU_Streifen      Auflage     86 mm², Inseln keine, grösste Überhänge keine  -> Stützen laut Tabelle: nein
+  13 Flachdichtung_TPU            Auflage   1053 mm², Inseln keine, grösste Überhänge keine  -> Stützen laut Tabelle: nein
+  14 Diffusor_LED                 Auflage    130 mm², Inseln keine, grösste Überhänge keine  -> Stützen laut Tabelle: nein
+  15 DS18B20_Kaefig               Auflage    422 mm², Inseln keine, grösste Überhänge keine  -> Stützen laut Tabelle: nein
+  16 Innenhalter_X1206            Auflage    928 mm², Inseln keine, grösste Überhänge [(7, 31.0)]  -> Stützen laut Tabelle: nein
+  17 Fuss_4x                      Auflage    153 mm², Inseln keine, grösste Überhänge keine  -> Stützen laut Tabelle: nein
+  18 Halter_Wand_Baum             Auflage  26495 mm², Inseln keine, grösste Überhänge [(55, 44.2), (12, 50.6), (12, 18.6)]  -> Stützen laut Tabelle: nein

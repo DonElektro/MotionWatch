@@ -30,7 +30,7 @@ BASE_X = 14.0                                # halbe Breite des verlängerten Bo
 BASE_T = pt.BASE_T                           # 4 – darüber dreht der Halter (tiefster Punkt z 6,2 bei ±70°)
 TOP_Z0 = AXZ + 48.0 + 2.0                    # O-Bügel: Kopf dreht bis r 47,9 um die Kippachse
 TOP_T, TOP_W = 6.0, 16.0
-LAMP_HALF = 15.0                             # ANNAHME halber Lichtkegel der Lampen (Carclo 10196 / IR-Linse), grosszügig
+LAMP_HALF = {"Lampe weiss": 17.5, "Lampe IR": 25.0}   # halber Kegel: weiss mit Carclo 10196 (35°), IR ILS 50° ohne Linse
 CAM_FOV = (66.0, 41.0)                       # Camera Module 3 (Normal) h × v
 TH_FOV = (90.0, 67.0)                        # ANNAHME Thermal-90 h × v (Datenblatt: 90° h)
 E_PETG = 2000.0                              # N/mm², gedruckt (ANNAHME)
@@ -74,7 +74,14 @@ def gabel_b():
 
 
 def gabel_c():
-    """Arm 2 + Aussenwand (685) + Steg unten als ein Teil (wird wie Arm 2 heute an den Gabelboden geschraubt)."""
+    """Variante C wie in Runde 8 gebaut (v6_entwurf.part_arm2_r8 + part_yoke_r8)."""
+    if hasattr(e, "part_arm2_r8") and e.V6_RUNDE >= 8:
+        return U(e.part_yoke_r8(), e.part_arm2_r8())
+    return gabel_c_konzept()
+
+
+def gabel_c_konzept():
+    """Konzept-Stand C: Arm 2 + Aussenwand (685) + Steg unten als ein Teil (wird wie Arm 2 heute an den Gabelboden geschraubt)."""
     y0w, y1w = e._sup_y()
     a2 = _ARM2()
     wall = U(box(-10.0, 10.0, y0w, y1w, 0.0, AXZ), cyl_y(0, AXZ, y0w, y1w, e.BRG2[1] + 8.0),
@@ -202,7 +209,7 @@ def sicht(v, tilts=(-70, -60, -45, -30, -15, 0, 15, 30, 45, 60, 70)):
     quellen = [("Kamera", cam, np.array([1.0, 0, 0]), CAM_FOV), ("Wärmebild", th, np.array([1.0, 0, 0]), TH_FOV)]
     for nm, s in (("Lampe weiss", 1), ("Lampe IR", -1)):
         c, d, pitch, yaw = e.lamp_dir_r2(s)
-        quellen.append((nm, np.asarray(c) + np.asarray(d) * e.CUP_LEN / 2, np.asarray(d, float), (2 * LAMP_HALF, 2 * LAMP_HALF)))
+        quellen.append((nm, np.asarray(c) + np.asarray(d) * e.CUP_LEN / 2, np.asarray(d, float), (2 * LAMP_HALF[nm], 2 * LAMP_HALF[nm])))
     for t in tilts:
         Ry = csg_rot(t)
         for nm, o, d, (fh, fv) in quellen:
@@ -274,7 +281,10 @@ def steifigkeit(v, F=10.0):
         el = [(0, 1, *sec(pt.ARM_W, BASE_T + 5), False), (1, 2, *sec(pt.ARM_W, pt.ARM_T), False),
               (2, 4, *sec(30.0, 30.0), True)]        # Halter starr zwischen den Lagern, gelenkig (Lager)
         if v == "C":
-            el += [(1, 3, *_sec_rippe(0.0), False), (3, 4, *sec(36.0 * 0.6, SUP_T_C), False)]
+            if e.V6_RUNDE >= 8:     # Runde 8: Steg hinten (zwei Blöcke), Wand-Dreieck im Mittel ca. 22 breit
+                el += [(1, 3, *_sec_l(), False), (3, 4, *sec(22.0, e.SUP_T), False)]
+            else:
+                el += [(1, 3, *_sec_rippe(0.0), False), (3, 4, *sec(36.0 * 0.6, SUP_T_C), False)]
         else:                                        # R7: Wange 4 × 16 schräg über Balken 12 × 12 hinten (grob: senkrechter Ersatzstab)
             el += [(1, 3, *sec(12.0, 12.0), False), (3, 4, *sec(e.SUP_BAR_W, e.SUP_T), False)]
         fixed = {0}
@@ -287,6 +297,13 @@ def steifigkeit(v, F=10.0):
 
 
 SUP_T_C = 4.0
+
+
+def _sec_l():
+    """Runde 8: Steg aus drei Blöcken (x -30 … -16, Oberkante 13 / 10,5 / 8,5, unten z 2,7): Fläche, Flächenmoment um x."""
+    parts = [(abs(b - a), top - e.C_Z0, (top + e.C_Z0) / 2) for a, b, top in e.C_STEG]
+    A = sum(b * h for b, h, _ in parts); zc = sum(b * h * c for b, h, c in parts) / A
+    return A, sum(b * h ** 3 / 12 + b * h * (c - zc) ** 2 for b, h, c in parts)
 
 
 def _sec_rippe(z0):
@@ -354,10 +371,16 @@ def bilder(ziel, rows=None):
               "Nabe des Halters bis ins Lager 61800 im Aussenarm. Arm 2, Stütze, 685 und Stift entfallen. Ruhig, symmetrisch, wenige Teile."],
         "B": ["Wie A, oben mit einem Querholm über dem Kopf geschlossen (Kippkreis r 48). Sehr steif und robust (Sturz, Anstossen),",
               "aber höher, schwerer, und der Holm ist beim Blick steil nach oben im Bild / im Lichtkegel."],
-        "C": ["Arm 2 und eine schlanke dreieckige Aussenwand als ein Teil, unten mit einem Steg unter dem Halter verbunden, aussen",
-              "eine Rippe. Zwei Lager wie heute (61800 + 685, Stift), aber ohne Balken hinten – kompakter, technischer Look."],
+        "C": (["Runde 8 (gewählt): Arm 2 + dreieckige Aussenwand als ein Teil (05), Steg hinten unter dem Halter (bis z 13), Klotz hinter",
+               "Arm 2 mit 2 × M3 auf der Lasche der Gabel; ausserhalb r 82 abgeschnitten, unten frei über der Schlaufe. 61800 + 685 fluchten."]
+              if e.V6_RUNDE >= 8 else
+              ["Arm 2 und eine schlanke dreieckige Aussenwand als ein Teil, unten mit einem Steg unter dem Halter verbunden, aussen",
+               "eine Rippe. Zwei Lager wie heute (61800 + 685, Stift), aber ohne Balken hinten – kompakter, technischer Look."]),
     }
+    nur = [x for x in os.environ.get("GABEL_NUR", "").split(",") if x]
     for v in VARIANTEN:
+        if nur and v not in nur:
+            continue
         fig = plt.figure(figsize=(15, 8.0), dpi=100)
         views = [((-20.0, 160.0), [-1.2, -0.9, 0.55], "schräg vorne, Kopf 20° nach oben"),
                  ((30.0, 210.0), [0.9, 1.1, 0.5], "schräg hinten, Kopf 30° nach unten, gedreht")]
@@ -367,8 +390,9 @@ def bilder(ziel, rows=None):
             img, proj = cr.render(parts, vw, W=740, H=600, zoom=1.0)
             ax = fig.add_axes([i * 0.5, 0.2, 0.5, 0.71]); ax.imshow(img); ax.set_axis_off()
             ax.set_title(ttl, fontsize=10)
-        fig.text(0.01, 0.985, f"Gabel-Konzept {VARIANTEN[v]['name']}", fontsize=12, weight="bold", va="top")
-        fig.text(0.99, 0.985, MW, fontsize=8, color="#b00", ha="right", va="top")
+        r8 = v == "C" and e.V6_RUNDE >= 8
+        fig.text(0.01, 0.985, "Gabel C · Doppelwand (Runde 8, gewählt)" if r8 else f"Gabel-Konzept {VARIANTEN[v]['name']}", fontsize=12, weight="bold", va="top")
+        fig.text(0.99, 0.985, "v6 Beta – Werte grob gerechnet" if r8 else MW, fontsize=8, color="#b00", ha="right", va="top")
         lines = list(txt[v])
         if rows:
             r = rows[v]
@@ -380,7 +404,9 @@ def bilder(ziel, rows=None):
             lines.append("Sichtfelder / Lichtkegel: " + ("alle frei über ±70°" if not hits else "getroffen: " + ", ".join(hits)))
         for j, t in enumerate(lines):
             fig.text(0.01, 0.17 - j * 0.032, t, fontsize=9.5, va="top")
-        fig.savefig(os.path.join(ziel, f"gabel_{v}.png")); plt.close(fig); print(v, flush=True)
+        fig.savefig(os.path.join(ziel, f"gabel_{v}{'_Runde8' if (v == 'C' and e.V6_RUNDE >= 8) else ''}.png")); plt.close(fig); print(v, flush=True)
+    if nur:
+        return
     # Vergleich: Blick von vorne auf alle vier
     fig = plt.figure(figsize=(16, 5.6), dpi=100)
     for i, v in enumerate(VARIANTEN):

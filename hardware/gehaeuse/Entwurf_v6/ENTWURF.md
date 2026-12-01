@@ -1,18 +1,63 @@
-# Gehäuse v6 – grober Entwurf, Runde 1–7 (30.11. / 01.12.2026)
+# Gehäuse v6 – Entwurf Runde 1–8 und Druckfassung Beta (30.11. / 01.12.2026)
 
-**Nur ein Entwurf zum Ansehen.** Kein Release, keine Druckdatei, `bau.json` und alle Bau-Infos bleiben unverändert.
+**Entwurf + Beta-Druckfassung (ungetestet).** Kein Release, `bau.json` und alle Bau-Infos bleiben unverändert; die Beta-STL
+liegen in [`../Druckdateien_v6_Test/`](../Druckdateien_v6_Test/LIESMICH.md).
 v5.x ist unverändert. Quelle: [`../Quellcode/v6/v6_entwurf.py`](../Quellcode/v6/v6_entwurf.py) (nutzt v5 / v52 / pantilt nur
 lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während eines Aufrufs um, die Datei bleibt gleich).
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 7, ca. 8 Min.; ältere Runden mit
-`V6_RUNDE=6 / 5 / 4 … bilder`), `… festigkeit` (Rohr / Nabe / Lager), Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
+Im Ordner `Quellcode/v6/`: Standard ist jetzt Runde 8 (`V6_RUNDE=8`); die Bilder der Runde 7 mit
+`V6_RUNDE=7 V6_OUT=<ordner> python3 v6_entwurf.py bilder` (ca. 8 Min.; ältere Runden mit `V6_RUNDE=6 / 5 / 4 … bilder`), `… festigkeit` (Rohr / Nabe / Lager), Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
 `… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
 
-## Gabel-Konzepte: Gabel + Stütze als ein Bügel (01.12.2026, Besitzer wählt)
+## Druckfassung Beta (Runde 8, 01.12.2026)
+
+Auftrag «druckreif machen» mit der Gabel-Variante C. Quelle `../Quellcode/v6/v6_druck.py` (Teile, Druckrichtung, STL,
+Platten, Bilder), Prüfung `../Quellcode/v6/check6.py` (Kollision, Wandstärke fein, Überhang, Passungen, Bauraum) ->
+`../Druckdateien_v6_Test/Pruefung_v6.txt`. STL, Teile- und Einkaufsliste, Montage: `../Druckdateien_v6_Test/`.
+Druckplatten (3MF) und Bilder nur im Beta-ZIP «MoveEye_Gehaeuse_v6_Beta.zip» (für die MoveEye-Werkstatt «Bauen»).
+
+PRUEFUNG_R8
+
+**Beim Release (Gehäuse 6.0.0, erst nach Freigabe des Besitzers) in `bau.json` nachziehen** (jetzt bewusst nicht geändert):
+`"version": "6.0.0"`; Teile 01–08, 10–18 aus `v6_druck.TEILE` (Name, Datei, Material, Füllung, Stützen, Anzahl) statt der
+v5.3-Teile; Druckplatten A–G; Stückliste / Einkauf aus `Teile_und_Einkauf_v6.md` (ILS-Lampen RS 773-4716 / 188-0400,
+Carclo 10196, Fischer ICK LED R 23,5 × 14 G, 61800-2RS, 685-2RS, Rohr 10 × 1, Stift Ø5 × 18, Einsätze, Schrauben, Moosgummi,
+Spiralband, TPU-Dichtung); Montage aus `Montage_v6.md`; Masse aussen 180,5 × 137 × 94 mm (ohne Kopf); Varianten (Halter
+Wand / Baum); Simulator-Modelle mit `werkzeuge/gehaeuse_bauen.py --sim`; danach `werkzeuge/bau_pruefen.py --festhalten`.
+Die Druckdateien wandern dann von `Druckdateien_v6_Test/` nach `Druckdateien/v6/` (Namen ohne «Test»).
+
+## Runde 8 (01.12.2026): Doppelwand-Gabel C eingebaut
+
+**Entscheid des Besitzers (01.12.2026): Variante C** – Arm 2 (61800) und Aussenwand (685, Stift Ø5) als **ein** Teil (05),
+dazu die Gabel (04). Die Stütze von hinten (Runde 7, Teil 09) entfällt.
+
+| ![](gabel/gabel_C_Runde8.png) | C wie gebaut (Runde 8) |
+|---|---|
+
+- **Steifer nach unten** (Auftrag): Steg hinten unter dem Halter aus drei Blöcken (x -30 … -16, Oberkante 13 / 10,5 / 8,5 –
+  dort dreht der Halter erst ab z 14,5 / 12 / 10; vorne bis z 7), Unterkante z 2,7, dazu ein Klotz hinter Arm 2
+  (y -44 … -35, bis z 12) mit 2 × M3 auf einer breiteren Lasche der Gabel (Muttern oben im Klotz, Wände ≥ 1,7). Grob (10 N am
+  äusseren Lager): seitlich 0,40 mm, nach unten **0,19 mm** (Konzept C: 0,52 / 0,76; heute R7: 0,40 / 0,13). Nichts verdeckt
+  Kamera oder Lichtkegel zusätzlich.
+- **Schlaufe:** Teil 05 und die Lasche liegen ausserhalb r 50 erst ab z 2,7 über dem Drehteller (Konzept: z 0, nur 6,8 mm
+  zur Schlaufe) -> wieder ≥ 9,5 mm frei.
+- **Lichtkegel:** Steg erst ab x -16 (hinten), Aussenwand vorne bei x 0 abgeschrägt: Teil 05 liegt nicht im IR-Kegel
+  (50°, ILS); den Gabelboden (unverändert v5) streift der IR-Kegel ab ca. 55–60° nach unten wie heute; weisser Kegel
+  (35°, Carclo) und Kamera frei über ±70°. Wärmebild sieht ab 30° nach unten den Gabelboden (wie heute).
+- **Kasten so kurz wie möglich:** Ecken von Teil 05 ausserhalb r 82 um die Pan-Achse abgeschnitten, Rippe aussen 3 mm ->
+  Schwenkradius 82 (R7: 91). Kasten innen **175** (R7: 186), aussen **180,5 × 137 × 94**. Kürzer geht nicht: bei 174 kommt
+  die Schlaufe auf dem Weg zur Klemme der Aussenwand auf 9,3 mm nahe (Soll ≥ 9,5); die Klemme selbst hätte noch Luft
+  (KLEMME_R8).
+- **Montage:** Teil 05 ohne Zapfen in einer Nut (Nut der Gabel gefüllt) – es wird mit dem Halter auf dem Rohr in +y
+  aufgeschoben, dann 2 × M3 im Fuss (wie v5) und 2 × M3 × 12 durch Lasche und Klotz. Stift Ø5 × 18 von aussen durch das 685 in
+  die Aussenplatte des Halters (Bohrung Ø5,1, kleben). Beide Lager im selben Teil: fluchten ohne Ausrichten.
+- Gewicht Teil 05 + Gabel ca. 34 g gedruckt (+ 7 g Lager, Stift, Schrauben), Trägheit um die Pan-Achse ca. 77 g·cm² (R7: 89).
+
+## Gabel-Konzepte: Gabel + Stütze als ein Bügel (01.12.2026, Besitzer hat C gewählt)
 
 Wunsch des Besitzers: Die Gabel ab dem Drehteller zusammen mit der Stütze des Lampenhalters neu denken. Nur Konzept-Bilder
 und grobe Zahlen, keine Druckdateien. Quelle: [`../Quellcode/v6/gabel_konzepte.py`](../Quellcode/v6/gabel_konzepte.py)
@@ -55,8 +100,7 @@ dort dreht der Halter bis z 7) – Abhilfe falls nötig: Drehteller 3 mm höher 
 IR-Kegel: Boden vorne noch etwas abschrägen. **Steifigkeit, Wärmebild-Sichtfeld und Lichtkegel sind grob gerechnet**
 (ebenes Stabmodell, PETG E = 2000 N/mm², Kegel ±15° ANNAHME, Wärmebild 90 × 67° ANNAHME, Lage unter der Kamera grob).
 
-Bis zur Wahl bleiben Gabel, Arm 2, Stütze, Lampenhalter, Seitendeckel und Drehteller **nicht** druckreif; da der Kasten je nach
-Variante bis 4 mm kürzer werden kann, warten auch Unterteil und Deckel (die anderen Teile hängen nicht davon ab).
+**Gewählt: C** (Besitzer 01.12.2026) – eingebaut in Runde 8 (oben), mit steiferem Steg und kürzerem Kasten.
 
 ## Runde 7 (01.12.2026)
 

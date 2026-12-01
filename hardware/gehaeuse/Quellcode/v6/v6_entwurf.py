@@ -300,7 +300,8 @@ def part_tub(runde=2):
 def part_ds_cage():
     """Käfig für den DS18B20: Gitterplatte bündig mit dem Boden, 2 Rastnasen (grob). Enden offen (Luft quer)."""
     plate = box(DS_X0 + TOL, DS_X1 - TOL, DS_Y - DS_W / 2 + TOL, DS_Y + DS_W / 2 - TOL, 0.0, 1.6)
-    walls = [box(DS_X0 + TOL, DS_X1 - TOL, y0, y0 + 1.2, 1.6, 4.0) for y0 in (DS_Y - DS_W / 2 + TOL, DS_Y + DS_W / 2 - TOL - 1.2)]
+    ww = 1.6 if globals().get("V6_RUNDE", 0) >= 8 else 1.2               # Runde 8: Wände 1,6 (Mindestwand), innen 8,2 frei
+    walls = [box(DS_X0 + TOL, DS_X1 - TOL, y0, y0 + ww, 1.6, 4.0) for y0 in (DS_Y - DS_W / 2 + TOL, DS_Y + DS_W / 2 - TOL - ww)]
     cut = [box(x, x + 2.2, DS_Y - DS_W / 2 + 2, DS_Y + DS_W / 2 - 2, -1, 3) for x in np.arange(DS_X0 + 4, DS_X1 - 4, 4.4)]
     return D(U(plate, *walls), *cut)
 
@@ -515,7 +516,7 @@ def _plate_base(z0=GASKET_T):
     cut = []
     for x, y in PORT_INS:
         cut.append(cyl_z(x, y, z0 - 1, z0 + PLATE_T + 1, 3.4))
-        cut.append(cyl_z(x, y, z0 + PLATE_T - 1.8, z0 + PLATE_T + 1, 6.4))
+        cut.append(cyl_z(x, y, z0 + PLATE_T - (1.2 if globals().get("V6_RUNDE", 0) >= 8 else 1.8), z0 + PLATE_T + 1, 6.4))   # R8: Boden 1,8 (Linsenkopf)
     return U(top, skirt), cut
 
 
@@ -700,7 +701,8 @@ def part_lamp_holder():
               R([90, 0, 0], T([0, 0, -LH_PL_T / 2], RBox(xf - xr, zt - zb, LH_PL_T, 4.0))))
     hub = cyl_y(0, 0, LH_PL_Y1 - 0.1, LH_Y0, LH_HUB_D)
     collar = cyl_y(0, 0, LH_Y0, LH_Y0 + 0.6, BRG_ID + 3.0)                 # liegt am Innenring des Lagers an
-    spine = box(xr, LH_XR + 0.5, LH_Y - 7.0, LH_PL_Y1 - 0.1, zb + 4.0, zt - 1.0)   # Kabelkanal hinter den Bechern
+    spine = box(xr, LH_XR + 0.5, LH_Y - 7.0, LH_PL_Y1 - 0.1, zb + 4.0,
+                zt - (0.0 if globals().get("V6_RUNDE", 0) >= 8 else 1.0))   # Kabelkanal hinter den Bechern (R8: bis oben, Dach 1,6)
     zs0 = LH_ZW + CUP_ID / 2 + 0.6                                        # (Druckfassung: Sockel erst über der Becherbohrung)
     sock = U(box(LH_XC - 9.0, LH_XC + 6.0, LH_Y - 8.0, LH_PL_Y1 - 0.1, zs0, zt),
              cyl_z(LH_XC - 1.5, LH_Y, zs0, zt, 17.0))                     # LED-Sockel auf dem weissen Becher
@@ -714,18 +716,23 @@ def part_lamp_holder():
         body = D(body, *bores)
     if globals().get("V6_RUNDE", 0) >= 7:
         body = U(body, holder_outer_plate())                  # Runde 7: Aussenplatte mit Stift zur Stütze
+    r8 = globals().get("V6_RUNDE", 0) >= 8
+    # Kanal Nabe -> hinten: Mitte und halbe Breite (Runde 8: 1,7 mm Wand zur Stirnseite der Nabe statt 0,75)
+    ych, ychw = ((LH_PL_Y1 - 0.3 + 1.3 + 0.2, 1.3) if globals().get("V6_RUNDE", 0) >= 8 else ((LH_PL_Y1 + LH_Y0) / 2, 1.5))
     cut = [cyl_y(0, 0, LH_PL_Y1 - LH_PL_T - 0.5, LH_Y0 + 1, TUBE_OD + 0.1),          # Rohr (Sackloch bis in die Platte)
            cyl_z(-6.0, 0, -2.0, LH_HUB_D / 2 + 1, 2.6),                           # Klemmschraube M3 von oben aufs Rohr (ANNAHME)
-           box(xr + 2.0, 0.0, (LH_PL_Y1 + LH_Y0) / 2 - 1.5, (LH_PL_Y1 + LH_Y0) / 2 + 1.5, -2.0, 2.0),   # Kanal Nabe -> hinten
-           cyl_z(xr + 3.5, (LH_PL_Y1 + LH_Y0) / 2, -2.0, 2.0, 3.0),
-           cyl_z(xr + 3.5, LH_Y - 1.0, zb + 6.0, zt - 3.0, 4.0),                  # Kanal senkrecht im Rücken
-           box(xr + 3.5 - 1.5, xr + 3.5 + 1.5, LH_Y - 1.0, (LH_PL_Y1 + LH_Y0) / 2 + 1.5, -2.0, 2.0)]
+           box(xr + 2.0, 0.0, ych - ychw, ych + ychw, -2.0, 2.0),                  # Kanal Nabe -> hinten
+           cyl_z(xr + 3.5, ych, -2.0, 2.0, 2 * ychw),
+           cyl_z(xr + 3.5, LH_Y - 1.0, zb + 6.0, zt - 3.0, 3.6 if r8 else 4.0),   # Kanal senkrecht im Rücken (R8: Wand 1,7)
+           box(xr + 3.5 - 1.5, xr + 3.5 + 1.5, LH_Y - 1.0, ych + ychw, -2.0, 2.0)]
     for z in (LH_ZW, LH_ZI):
         cut.append(cyl_x(LH_Y - 1.0, z, xr + 3.5, LH_XR + 3.0, 4.0))               # Kanal -> Becherboden
     ls = (LH_XC - 1.5, LH_Y)
     cut += [cyl_z(*ls, zt - v52.SLED_SOCK_T, zt + 1, v52.SLED_SOCK_D),           # Diffusor-Vertiefung + LED Ø5
             cyl_z(*ls, LH_ZW + CUP_OD / 2 + 0.5, zt + 1, v52.SLED_D),
-            box(xr + 3.5, ls[0], LH_Y - 2.0, LH_Y, zt - 4.0, zt - 2.0)]
+            *([box(xr + 3.5, -4.5, LH_Y - 5.0, LH_Y - 2.2, zt - 3.6, zt - 1.6),       # R8: Kanal neben der Bechermitte
+               box(-5.5, ls[0], LH_Y - 5.0, LH_Y - 2.2, zt - 3.6, zt - 1.1)]            # (Boden ≥ 1,8), mündet unter dem Diffusor
+              if r8 else [box(xr + 3.5, ls[0], LH_Y - 2.0, LH_Y, zt - 4.0, zt - 2.0)])]
     return D(body, *cut)
 
 
@@ -1063,7 +1070,7 @@ R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 # Bereich der bewegten Teile: huelle_r4() (Pan ±90°, Neigung ±70°, bis 55 mm über dem Deckel). Der Lampenhalter reicht bei
 # Pan ±90° nach hinten (r 76 mm um die Pan-Achse); die Klemme liegt darum ≥ 86 mm hinter der Achse.
 # Runde 3 bleibt erzeugbar mit V6_RUNDE=3.
-V6_RUNDE = int(os.environ.get("V6_RUNDE", "7"))
+V6_RUNDE = int(os.environ.get("V6_RUNDE", "8"))
 HOEHE_RESERVE = 8.0                      # Reserve über der ANGENOMMENEN Höhe X1206 + Akkus (28 mm): Pi sitzt 8 mm höher
 PAN_LIMIT_R4 = 90.0                      # Standard pan_limit (MoveEye) – die Klemme passt auch bei ±135° (geprüft)
 R4_LOOP_HOOK = (157.5, 44.0)             # Kabelhaken an einem kurzen Arm am Drehteller (r 34 -> 44): Winkel (Pan-Koord.), Radius
@@ -1193,6 +1200,30 @@ if V6_RUNDE >= 7:
     R3_OUT_X0, R3_OUT_X1 = -R3_WALL, R3_LX + R3_WALL_REAR
     R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 
+# ======================= RUNDE 8: DOPPELWAND-GABEL (VARIANTE C) ==================
+# Besitzer 01.12.2026: Gabel-Konzept C gewählt (gabel_konzepte.py). Arm 2 (61800) und eine schlanke Aussenwand (685, Stift Ø5)
+# sind EIN Teil, verbunden durch einen Steg unter dem Halter (z 0 … 5) und einen Flansch hinten (x -24 … -20, bis z 11), der
+# über einen Klotz hinter Arm 2 mit 2 × M3 auf der Lasche der Gabel sitzt. Die Stütze von hinten (Runde 7) entfällt; beide
+# Lager liegen im selben Teil (fluchten ohne Ausrichten). Der Kasten wird so kurz, wie die Klemme (≥ 10 mm Luft) erlaubt.
+C_STEG = [(-30.0, -24.0, 13.0), (-24.0, -20.0, 10.5), (-20.0, -16.0, 8.5)]   # Steg hinten unter dem Halter: (x0, x1, Oberkante); Halter dreht dort
+#                                        erst ab z 14,5 / 12 / 10 (vorne bis z 7); vorne frei für den IR-Kegel
+C_Z0 = 2.7                               # Unterkante von Teil 05 und der Lasche ausserhalb r 50: Schlaufe (auf dem Deckel) ≥ 9,5 mm frei
+C_R_LASCHE = 49.0
+C_KLOTZ = (-30.0, -11.5, 12.0)           # Klotz hinter Arm 2 auf der Lasche (y -44 … -35; dort dreht der Halter erst ab z 28): x0, x1, Oberkante
+C_WAND_X = (-24.0, 0.0)                  # Aussenwand unten (Dreieck bis ins Lagerauge), vorne bei 0 (IR-Kegel)
+C_RIPPE = 3.0                            # Rippe aussen an der Wand (Tiefe in -y)
+C_R_MAX = 82.0                           # alles ausserhalb r 82 um die Pan-Achse abgeschnitten (Ecken): Kasten kürzer
+TAB = (-30.0, -13.0, -44.0, -35.0) if V6_RUNDE >= 8 else (-27.0, -14.0, -42.0, -35.0)   # Lasche hinten am Gabelboden (z 0 … 4)
+TAB_BOLTS = [(-25.0, -39.5), (-16.5, -39.5)] if V6_RUNDE >= 8 else [(-24.0, -38.5), (-17.5, -38.5)]   # Muttern: Wände ≥ 1,7
+if V6_RUNDE >= 8:
+    R3_LX = float(os.environ.get("V6_LX", "175.0"))   # innen; Runde 7: 186. 175: Klemme ≥ 10, Schlaufe ≥ 9,5 frei (174: Schlaufe 9,3)
+    R3_PORT_C = (R3_LX - 24.0, R3_LY / 2)
+    R3_FREE = (R3_LX - 30.0, R3_LX, 4.0, 64.0, 38.0, 78.0)
+    R3_FEET = [(6.0, 6.0), (R3_LX - 6.0, 6.0), (6.0, R3_LY - 6.0), (R3_LX - 6.0, R3_LY - 6.0)]
+    R3_LID_SCREWS = [(5.0, 5.0), (R3_LX - 5.0, 5.0), (5.0, R3_LY - 5.0), (R3_LX - 5.0, R3_LY - 5.0), (R3_LX / 2, 3.5), (R3_LX / 2, R3_LY - 3.5)]
+    R3_OUT_X0, R3_OUT_X1 = -R3_WALL, R3_LX + R3_WALL_REAR
+    R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
+
 
 def _holder_outer_y():
     return LH_Y - CUP_OD / 2 - 0.2       # Aussenkante der Becher (y)
@@ -1212,7 +1243,8 @@ def holder_outer_plate():
     fill = box(x0, x1, yo - 0.5, LH_Y - 5.0, LH_ZI + 3.0, LH_ZW - 3.0)        # Steg zwischen den Bechern (ausserhalb der Bohrungen)
     boss = cyl_y(0, 0, yo - 3.0, LH_Y - 4.0, 14.0)
     bores = [cyl_x(LH_Y, z, x0 - 1, x1 + 1, CUP_ID + 0.6) for z in (LH_ZW, LH_ZI)]
-    return D(U(plate, fill, boss), *bores, cyl_y(0, 0, yo - 4.0, LH_Y - 3.0, PIN_D - 0.1))
+    pin_bore = PIN_D + 0.1 if V6_RUNDE >= 8 else PIN_D - 0.1   # Runde 8: Stift von aussen durch das 685 einschieben + kleben
+    return D(U(plate, fill, boss), *bores, cyl_y(0, 0, yo - 4.0, LH_Y - 3.0, pin_bore))
 
 
 def part_support_r7():
@@ -1232,6 +1264,49 @@ def part_support_r7():
     cut = [cyl_y(0, pt.AXZ, ys0 - 1, ys1 + 1, BRG2[1]), *[cyl_x(y, (bz0 + bz1) / 2, bx0 - 1, -pt.ARM_W / 2 + 1, 3.4)
                                                        for y in (yarm + 1.2,)]]
     return D(body, *cut)
+
+
+def part_yoke_r8():
+    """Gabel Runde 8: Gabel v5 (Boden + Arm 1 + Clip) + Lasche hinten mit 2 Löchern M3 für den Klotz von Arm 2."""
+    tab = I(box(TAB[0], TAB[1], TAB[2], TAB[3], 0.0, pt.BASE_T), cyl_z(0, 0, -1, pt.BASE_T + 1, 2 * C_R_LASCHE))   # Ecke: Schlaufe
+    # Nut für Arm 2 gefüllt: Teil 05 wird auf dem Rohr in +y aufgeschoben (Arm 2 sitzt auf dem Boden, nicht in einer Nut)
+    fill = I(box(-pt.ARM_W / 2 - 0.3, pt.ARM_W / 2 + 0.3, -pt.A1 - pt.ARM_T - 0.3, -pt.A1 + 0.3, 0.0, pt.BASE_T),
+             T([0, (pt.BASE_Y0 + pt.BASE_Y1) / 2, 0], RBox(30.0, pt.BASE_Y1 - pt.BASE_Y0, pt.BASE_T, 5)))
+    body = U(part_yoke_r2(), tab, fill)
+    body = D(body, D(box(-100, 100, -100, 100, -1, pt.BASE_T + 0.5), cyl_z(0, 0, -2, pt.BASE_T + 1, 2 * C_R_LASCHE)))   # Boden-Ecken (Schlaufe)
+    return D(body, *[cyl_z(x, y, -1, pt.BASE_T + 1, 3.4) for x, y in TAB_BOLTS])
+
+
+def part_arm2_r8():
+    """Variante C: Arm 2 (Lagerauge 61800) + Aussenwand (Lagerauge 685) + Steg + Flansch + Klotz als EIN Teil (Pan-Koord.)."""
+    y0w, y1w = _sup_y()
+    yb = pt.BASE_Y0 - 0.3                                  # Ende des Gabelbodens (y -48,5) + Luft
+    kx0, kx1, ktop = C_KLOTZ
+    a2 = I(part_arm2_r2(), box(-50, 50, -60, 0, pt.BASE_T + 0.3, 100))   # ohne Zapfen in der Nut: in +y aufschiebbar
+    steg = U(*[box(min(a, b), max(a, b), y0w + 0.5, TAB[2] - 0.3, C_Z0, top) for a, b, top in C_STEG])
+    klotz = box(kx0, kx1, TAB[2], -pt.A1 - 0.5, pt.BASE_T + 0.3, ktop)
+    tri = T([0, y0w, 0], RM([[1, 0, 0], [0, 0, 1], [0, 1, 0]], Prism([(C_WAND_X[0], 0.0), (C_WAND_X[1], 0.0), (6.0, AXZ_C), (-6.0, AXZ_C)], y1w - y0w)))
+    wand = U(tri, cyl_y(0, AXZ_C, y0w, y1w, BRG2[1] + 8.0))
+    rippe = rib_yz(-1.5, 3.0, y0w, -1, 0.0, C_RIPPE, 20.0)
+    body = I(U(a2, steg, klotz, wand, rippe), cyl_z(0, 0, -20.0, 120.0, 2 * C_R_MAX))
+    body = D(body, D(box(-100, 100, -100, 0, -1, C_Z0), cyl_z(0, 0, -2, C_Z0 + 1, 2 * C_R_LASCHE)))   # unten frei über der Schlaufe
+    # aussen unten 45° abgeschrägt (ab r 78,5): dort steigt die Schlaufe zur Klemme an
+    body = D(body, D(box(-100, 100, -100, 0, C_Z0 - 0.01, C_Z0 + 3.6), T([0, 0, C_Z0 - 0.01], Cyl(3.62, r1=78.5, r2=82.12))))
+    cut = [cyl_y(0, AXZ_C, y0w - 1, y1w + 1, BRG2[1])]
+    for x, y in TAB_BOLTS:
+        cut.append(cyl_z(x, y, pt.BASE_T - 1, ktop + 1, 3.4))
+    return D(body, *cut)
+
+
+AXZ_C = pt.AXZ
+
+
+def arm2_part():
+    return part_arm2_r8() if V6_RUNDE >= 8 else part_arm2_r2()
+
+
+def yoke_part():
+    return part_yoke_r8() if V6_RUNDE >= 8 else part_yoke_r2()
 
 
 def support_dummies():
@@ -1314,7 +1389,15 @@ def part_tub_r3():
     for cx, cy in R3_LID_SCREWS:
         add.append(cyl_z(cx, cy, R3_SPLIT - 10, R3_SPLIT, 8))
         add.append(T([cx, cy, R3_SPLIT - 14], Cyl(4.01, r1=0.01, r2=4.0)))
-    lip = D(box(0.8, R3_LX - 0.8, 0.8, R3_LY - 0.8, R3_SPLIT - 1, R3_SPLIT + 2.5), box(2.0, R3_LX - 2.0, 2.0, R3_LY - 2.0, R3_SPLIT - 2, R3_SPLIT + 3))
+    if V6_RUNDE >= 8:   # Dichtfalz innen an der Wand, 1,8 dick (Runde 3–7: 1,2 dick und 0,8 von der Wand weg, nur an den Domen gehalten)
+        rin = R_EDGE - R3_WALL
+        def _ring(w, z0, z1):
+            return D(I(r3_cavity(), box(-5, R3_LX + 5, -5, R3_LY + 5, z0, z1)),
+                     T([R3_LX / 2, R3_LY / 2, ZF - 1], RRBox(R3_LX - 2 * w, R3_LY - 2 * w, R3_TOPZ - ZF + 2, rin - w)))
+        # darunter 3 Stufen à 0,6 × 0,6 (≈ 45°): druckt ohne Stützen
+        lip = U(_ring(1.8, R3_SPLIT - 3.0, R3_SPLIT + 2.0), _ring(1.2, R3_SPLIT - 3.6, R3_SPLIT - 2.9), _ring(0.6, R3_SPLIT - 4.2, R3_SPLIT - 3.5))
+    else:
+        lip = D(box(0.8, R3_LX - 0.8, 0.8, R3_LY - 0.8, R3_SPLIT - 1, R3_SPLIT + 2.5), box(2.0, R3_LX - 2.0, 2.0, R3_LY - 2.0, R3_SPLIT - 2, R3_SPLIT + 3))
     add.append(D(lip, *[cyl_z(cx, cy, R3_SPLIT - 3, R3_SPLIT + 4, 8.5) for cx, cy in R3_LID_SCREWS]))
     sx, sy = R3_SPK
     add.append(D(cyl_z(sx, sy, ZF - 0.5, ZF + 4, SPK_D + 3.8), cyl_z(sx, sy, ZF, ZF + 5, SPK_D + 0.6)))
@@ -1476,7 +1559,7 @@ def placed_r3(tilt=0.0, pan=180.0, intern=True):
     P = {"tub": part_tub_r3(), "lid": part_lid_r3(),
          "gasket": r3_port(T([0, 0, PORT_H], part_gasket())),
          "turntable": pan_frame(pt.part_turntable()),
-         "yoke": pan_frame(part_yoke_r2()), "arm2": pan_frame(part_arm2_r2()),
+         "yoke": pan_frame(yoke_part()), "arm2": pan_frame(arm2_part()),
          "head": tilt_frame(part_head_r3()), "side": tilt_frame(part_sidecover_r2()),
          "holder": tilt_frame(part_lamp_holder()),
          "servo2": tilt_frame(pt.dummy_tilt_servo()), "horn2": pan_frame(pt.dummy_tilt_horn()), "horn1": pan_frame(pt.dummy_pan_horn()),
@@ -1484,8 +1567,9 @@ def placed_r3(tilt=0.0, pan=180.0, intern=True):
          "balls": T([R3_AX, R3_AY, R3_RING_TOP + pt.GROOVE_OFF - (pt.GROOVE_R - pt.BB_D / 2)], Torus(pt.BB_RING_R, pt.BB_D / 2))}
     for k, n in lamp_holder_dummies().items():
         P[k] = tilt_frame(n)
-    if V6_RUNDE >= 7:
+    if V6_RUNDE == 7:
         P["support"] = pan_frame(part_support_r7())
+    if V6_RUNDE >= 7:
         sd = support_dummies()
         P["pin"] = tilt_frame(sd["pin"])
         P["bearing2"] = pan_frame(T([0, 0, pt.AXZ], sd["bearing2"]))
@@ -1610,6 +1694,8 @@ def _surf(node, step=1.0):
     lo, hi = node.bbox()
     g = np.stack(np.meshgrid(*[np.arange(lo[i], hi[i], step) for i in range(3)], indexing="ij"), -1).reshape(-1, 3)
     d = node.sdf(g)
+    if V6_RUNDE >= 8:        # nur Punkte IM Material: Differenzen (D) liefern aussen dicht an Schnitten falsche «Oberflächen»
+        return g[(d < 0.0) & (d > -1.1)]
     return g[(d < 0.2) & (d > -0.9)]
 
 
@@ -1621,8 +1707,8 @@ def kabel_pruefung_r4(step_pan=10, step_tilt=10, tilt_lim=TILT_LIMIT_R4, pan_lim
     clamp = _surf(U(r3_port(T([0, 0, PORT_H], part_closure_b(-1))), r3_port(T([0, 0, PORT_H], part_closure_b(+1)))))
     cab = _surf(r3_port(T([0, 0, PORT_H], closure_b_cables())))
     tilt_nodes = {"Kopf": U(part_head_r3(), part_sidecover_r2()), "Halter": U(part_lamp_holder(), *lamp_holder_dummies().values())}
-    pan_nodes = {"Gabel": U(part_yoke_r2(), part_arm2_r2()), "Drehteller": pt.part_turntable()}
-    if V6_RUNDE >= 7:
+    pan_nodes = {"Gabel": U(yoke_part(), arm2_part()), "Drehteller": pt.part_turntable()}
+    if V6_RUNDE == 7:
         pan_nodes["Stütze"] = part_support_r7()
     TP = {k: _surf(n, 1.2) for k, n in tilt_nodes.items()}
     PP = {k: _surf(n, 1.2) for k, n in pan_nodes.items()}
@@ -2260,7 +2346,7 @@ def huelle_r4(prange=PAN_LIMIT_R4, zmax=55.0):
         g = np.stack(np.meshgrid(*[np.arange(lo[i], hi[i], step) for i in range(3)], indexing="ij"), -1).reshape(-1, 3)
         d = node.sdf(g); return g[(d < 0) & (d > -1.6)]
     tilt_parts = U(part_head_r3(), part_sidecover_r2(), part_lamp_holder(), *lamp_holder_dummies().values())
-    pan_parts = U(part_yoke_r2(), part_arm2_r2(), pt.part_turntable(), *([part_support_r7()] if V6_RUNDE >= 7 else []))
+    pan_parts = U(yoke_part(), arm2_part(), pt.part_turntable(), *([part_support_r7()] if V6_RUNDE == 7 else []))
     Tp, Pp = pts(tilt_parts), pts(pan_parts)
     dz = R3_PAN_Z0 - R3_LIDTOP
     env = np.zeros(180)
