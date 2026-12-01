@@ -307,9 +307,11 @@ def fall_c(prog, bilder):
     print("C  das Kästchen: eigener Prozess, grün mit Zuschauern, rot ohne MoveEye, Symbol")
     py = tk_python()
     xv, disp = xvfb()
-    if not py or not disp or not shutil.which("import"):
-        print("  übersprungen: kein Python mit tkinter (%s), kein Xvfb / DISPLAY (%s) oder kein ImageMagick «import»" % (py or "-", disp or "-"))
+    if not py or not disp:
+        print("  übersprungen: kein Python mit tkinter (%s) oder kein Xvfb / DISPLAY (%s)" % (py or "-", disp or "-"))
         return
+    if not shutil.which("import") and subprocess.run([py, "-c", "from PIL import ImageGrab"], capture_output=True).returncode != 0:
+        print("  (Bilder: weder ImageMagick «import» noch Pillow für %s - Bilder fehlen dann)" % py)
     env_x = dict(os.environ, DISPLAY=disp)
     f = Fall("c", prog, env={"DISPLAY": disp, "MOVEEYE_STATUSBOX_PY": py, "MOTIONWATCH_SELFHEAL_TEST": "timing"}).start()
     try:

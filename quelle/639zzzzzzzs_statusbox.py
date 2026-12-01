@@ -369,7 +369,11 @@ def main():
             try:
                 root.update()
                 x, y, w_, h_ = root.winfo_rootx(), root.winfo_rooty(), root.winfo_width(), root.winfo_height()
-                subprocess.run(["import", "-window", "root", "-crop", "%dx%d+%d+%d" % (w_ + 2, h_ + 2, x - 1, y - 1), SHOT], timeout=20)
+                try:
+                    subprocess.run(["import", "-window", "root", "-crop", "%dx%d+%d+%d" % (w_ + 2, h_ + 2, x - 1, y - 1), SHOT], timeout=20)
+                except OSError:                                # no ImageMagick: Pillow (X11)
+                    from PIL import ImageGrab
+                    ImageGrab.grab(bbox=(x - 1, y - 1, x + w_ + 1, y + h_ + 1), xdisplay=os.environ.get("DISPLAY")).save(SHOT)
             finally:
                 root.destroy()
         root.after(int(SHOT_AFTER * 1000), shot)
