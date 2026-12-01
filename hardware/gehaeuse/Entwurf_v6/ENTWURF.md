@@ -52,7 +52,7 @@ ca. 10 mm Mehrbreite ok** (Frage 29).
 
 - **Überstand beim Schwenken:** die Stütze ragt bei Pan ±90° **vorne ca. 47 mm** (bisher 33 mm durch den Halter) und in
   Grundstellung **rechts ca. 12 mm** (bisher 7 mm) über den Kasten – das sind die ca. 10 mm Mehrbreite.
-- **Alternative (nicht gebaut):** Stütze als Bügel **über** den Halter (vom oberen Ende von Arm 2): reicht nur bis r ca. 83,
+- **Alternative (nicht gebaut, vom Besitzer verworfen):** Stütze als Bügel **über** den Halter (vom oberen Ende von Arm 2): reicht nur bis r ca. 83,
   Kasten wäre ca. 178 statt 186 lang, das Gerät aber ca. 18 mm höher (Bügel über dem Kippbereich des Halters).
 
 ### Masse Runde 7
@@ -98,8 +98,9 @@ beiden Fällen weit weg von der Grenze.
 
 Erledigt: 28 (Edelstahlrohr + 61800), 29 (Stütze gebaut). Neu:
 
-30. Kasten 191,5 lang (Stütze verlangt die Klemme weiter hinten) – ok, oder lieber die Bügel-Variante (178 lang, ca. 18 mm höher)?
-31. Überstand beim Schwenken vorne ca. 47 mm – ok?
+30. ~~Kasten 191,5 lang oder Bügel-Variante?~~ → **entschieden (Besitzer, 01.12.2026): Kasten 191,5 mm bleibt, keine
+    Bügel-Variante.**
+31. ~~Überstand beim Schwenken vorne ca. 47 mm – ok?~~ → **entschieden (Besitzer, 01.12.2026): ok.**
 
 ## Runde 6 (01.12.2026)
 
