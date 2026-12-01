@@ -215,6 +215,10 @@ def browser(ns, ws, a, ok, beta):
                 pg.on("console", lambda m: fe.append("console: " + m.text[:200]) if m.type == "error" and "favicon" not in m.text else None)
                 pg.goto(base + "/build#uebersicht", wait_until="domcontentloaded")
                 pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info", timeout=90000)
+                if pg.evaluate("() => LANG") != "de":                  # the language is kept on the Pi: start in German
+                    with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
+                        pg.evaluate("k => { langSet(k); }", "de")
+                    pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info && LANG === 'de'", timeout=90000)
                 i5 = pg.evaluate("() => BV.api.v6info()")
                 ok(not pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case-v5.on").count() == 1 and i5["v5visible"] > 5 and i5["loaded"] == 0,
                    name + ": ab Werk Gehäuse 5.4 (%d Teile sichtbar, v6 nicht geladen)" % i5["v5visible"])
@@ -285,7 +289,7 @@ def browser(ns, ws, a, ok, beta):
                     for L in ("fr", "it", "rm", "en", "de"):
                         with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                             pg.evaluate("k => { langSet(k); }", L)
-                        pg.wait_for_function("() => window.BV_READY > 0", timeout=90000)
+                        pg.wait_for_function("k => window.BV_READY > 0 && LANG === k", arg=L, timeout=90000)
                         pg.click("#g-case-v6")
                         pg.wait_for_timeout(300)
                         lab = pg.inner_text("#g-case-v6")
