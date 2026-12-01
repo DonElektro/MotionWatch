@@ -1,4 +1,4 @@
-# Gehäuse v6 – grober Entwurf, Runde 1 + 2 (30.11.2026)
+# Gehäuse v6 – grober Entwurf, Runde 1–3 (30.11. / 01.12.2026)
 
 **Nur ein Entwurf zum Ansehen.** Kein Release, keine Druckdatei, `bau.json` und alle Bau-Infos bleiben unverändert.
 v5.x ist unverändert. Quelle: [`../Quellcode/v6/v6_entwurf.py`](../Quellcode/v6/v6_entwurf.py) (nutzt v5 / v52 / pantilt nur
@@ -6,10 +6,149 @@ lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während 
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 2, ca. 6 Min.), `… bilder_r1` (Runde 1),
-`python3 v6_entwurf.py masse` (Schwerpunkt + Haltemoment, ca. 20 s), `… balance` (schlägt die Lage des Lampenhalters vor).
+Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 3, ca. 8 Min.), `… bilder_r2`,
+`… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
+Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
+wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
 
-## Runde 2 (Änderungen des Besitzers)
+## Runde 3 (01.12.2026)
+
+| Bild | Inhalt |
+|---|---|
+| ![](runde3/r3_1_schraeg_hinten_Rueckwand.png) | 1 · schräg hinten: Rückwand glatt, Bohrfläche 60 × 40 markiert |
+| ![](runde3/r3_2_Innenleben_oben.png) | 2 · Innenleben nach dem Foto: X1206 + Pi 5, freier Raum hinten (grün) |
+| ![](runde3/r3_3_Schnitte_Hoehen.png) | 3 · zwei Schnitte mit Höhen (linke X1206-Hälfte + freier Raum; Pi + Cooler) |
+| ![](runde3/r3_4_Vergleich_Aussenmasse.png) | 4 · Vergleich v5.4 / Runde 2 / Runde 3 (+ Variante «flach», nur gerechnet) |
+| ![](runde3/r3_5_Kopf_Platinen_vorne.png) | 5 · Kopf geschnitten von vorne: v5 / Runde 2 / Runde 3, Platinen massstäblich, knappste Stellen |
+| ![](runde3/r3_6_Kopf_oben_seitlich.png) | 6 · Kopf Runde 3 von oben (geschnitten) und von der Seite, mit Sichtkegeln |
+| ![](runde3/r3_7_schraeg_vorne.png) | 7 · schräg vorne |
+
+### Aussenmasse: v5.4 / Runde 2 / Runde 3
+
+| | v5.3 / 5.4 | Runde 2 | **Runde 3** | Runde 3 «flach» (nur gerechnet) |
+|---|---|---|---|---|
+| Grundfläche aussen | 183 × 97 | 187 × 97 | **137,5 × 137** | 167,5 × 137 |
+| Verhältnis lang / kurz | 1,89 | 1,93 | **1,00** | 1,22 |
+| Höhe Unterteil + Deckel (Füsse +6) | 71,5 | 69 | **88** | 69 |
+| Kippachse über Boden | 126 | 123 | **145** | ca. 123 |
+| Kopf (B × H) | 58 × 58 | 58 × 58 | **66 × 64** | 66 × 64 |
+| höchster Punkt | ca. 155 | 156 | **179** | ca. 157 |
+| Breite Kopf + Halter | 127 | 102 | **111** | 111 |
+| Volumen (Kasten) | 1,27 l | 1,25 l | 1,66 l | 1,58 l |
+
+**Ehrlich:** Quadratisch und «30 mm frei hinter der Rückwand» gehen nur zusammen, wenn der freie Raum **über** der linken
+(Pi-freien) Hälfte des X1206 liegt – dann wird das Gerät 19 mm höher. Soll es flach bleiben, liegt der freie Raum hinter
+dem X1206 und die Grundfläche wird 167,5 × 137 (Frage 18).
+
+### 1 · Rückseite glatt, freier Raum zum Bohren
+
+- Rückwand **3 mm** dick, innen und aussen eben, **keine Öffnung** (Tastenfeld, Ladebuchse, Einlass, Regendach weg; das
+  Tastenfeld und die Buchse sind nur «vorerst» weg – der Besitzer bohrt selbst).
+- **Bohrfläche aussen 60 × 40 mm** (y 4–64, z 38–78; ganz im Unterteil, Trennfuge bei z 80; ausserhalb der
+  Kantenrundung R 6), dahinter **30 mm frei** (x 102–132 innen): keine Platine, kein Kabel. Darunter liegt die linke
+  X1206-Hälfte, nur ca. 6 mm hoch bestückt (Stecker PSW, LEDs). 3 mm daneben läuft die GPIO-Stiftleiste des Pi mit
+  Dupont-Kabeln (Kabel vom freien Raum weg führen). Reicht für Taster 12–16 mm, Kippschalter, Einbaubuchsen (DC, GX12/16).
+- Luft: Einlass rechts oben über dem Pi, Auslass links über der linken X1206-Hälfte, je mit Regendach.
+
+### 2 · Innenleben nach dem Foto (X1206 + Pi 5)
+
+- Quelle: Foto des Besitzers + Geekworm ([Wiki X1206](https://wiki.geekworm.com/X1206): PCB 108 × 85 mm, Pi 5 oben auf
+  dem X1206, DC 5,5/2,1 9–18 V, 2 × USB-A, 2 × 5,1 V XH2.54, Taster XH2.54-2P). Eine Mass-Zeichnung mit Lage Pi ↔ X1206,
+  Höhe mit Akkus oder Gesamtmass gibt Geekworm im Text nicht (auch nicht beim Gehäuse X1206-C1) → **aus dem Foto geschätzt
+  (F, ± 2 mm, Massstab über die 108-mm-Kante)**:
+  - Pi 5 auf der **rechten Hälfte**, rechts bündig, Pi-Platine vorne ca. 2 mm, USB / Ethernet ca. **8 mm** über die X1206-Kante (F).
+  - linke Hälfte frei vom Pi: **2 × USB-A** am linken Rand (2–16 / 27–42 mm ab vorne, ragen ca. 2 mm heraus), **PWR IN 5,5/2,1**
+    an der Vorderkante (21–34 mm ab links, Stecker nach vorne), XH-Eingang daneben, **5V Out, 5V Out, PSW** in einer Reihe
+    (ca. 50–57 mm ab vorne), Jumper **ALON / AON**, Taster-Stecker **PSW** an der Hinterkante, LEDs (alles F).
+  - Pi: GPIO-Stiftleiste am linken Rand (zur X1206-Hälfte hin), **CAM/DISP 0 / 1 am rechten Rand** ca. 24–34 mm ab vorne,
+    Flachkabel nach rechts → **10 mm** Platz bis zur Wand, dann an der Wand hoch zur Kabeldurchführung (F).
+  - Active Cooler mit Lüfter auf der hinteren Pi-Hälfte (F); Höhe 16 mm (ANNAHME wie v5.3).
+- **ANNAHME (nicht auf dem Foto):** 4 × 21700 unter dem X1206 parallel zur 85-mm-Kante, Akkuhalter + Platine 28 mm hoch,
+  X1206 ↔ Pi 10 mm. Diese drei Werte bestimmen die Höhe – bitte nachmessen.
+- Lage im Gehäuse: X1206 hinten links (x 44–129, y 14–122), Pi-Buchsen nach vorne. Vorne 44 mm: Lautsprecher nach unten
+  (Boden), darüber USB-Stecker des Pi (Soundkarte / Mikrofon an **Winkeladaptern**, ANNAHME) und PWR IN, ganz oben die
+  Sensoren der Stirnwand (Weitwinkel 12° nach unten, IR 120°, PIR, Mikrofon). PCA9685 flach über der linken X1206-Hälfte,
+  Pan-Servo in der Mitte unter dem Deckel. Prüfung: keine Überschneidung im Innenleben, nichts im freien Raum.
+- **Kabeldurchführung:** Variante **B «Kammklemme»** (Entscheid des Besitzers) hinten rechts im Deckel, über dem
+  Flachkabel-Weg des Pi. Variante A (Tüllenplatte) bleibt nur als Notiz (Runde 2), nicht mehr im Bild.
+
+### 3 · Kopf: passen Camera Module 3 und Thermal-90? (Bild 5)
+
+Geprüft mit echten Massen (Kamera 25 × 24 × 11,5, Löcher 21 × 12,5; Wärmebild 45 × 22, MX1.25 10-Pin) und als ANNAHME:
+Kamera-Flachkabelstecker hinten an der Unterkante + Bogen R ≥ 2,5 mm, MX1.25 vorne am rechten Ende + 8 mm für Stecker und
+Kabel, Dome Ø4,5 (M2), Stützen Ø3. Knappste Stellen (`python3 v6_entwurf.py kopf`):
+
+| Anordnung | Ergebnis | knappste Stelle |
+|---|---|---|
+| v5 / Runde 1: übereinander versetzt, Kopf 58 | **geht nicht sauber** | Flachkabel-Bogen der Kamera liegt 2 mm in der Wärmebild-Platine; MX1.25-Kabel 0,5 mm in der Wand |
+| Runde 2: nebeneinander auf Achsenhöhe, Kopf 58 | **geht nicht** | Kamera-Platine 0,0 mm vor dem MX1.25-Stecker, Dome −0,25 mm, Flachkabel-Bogen −2 mm |
+| **Runde 3: übereinander, Linsen genau übereinander, Kopf 66 × 64** | **passt** (≥ 1,4 mm) | MX1.25-Kabel 1,4 mm, Kamera-Platine 1,5 mm zur Wand, Flachkabel 2 mm über der Wärmebild-Platine |
+| nebeneinander in **einer** Ebene (ohne Überdeckung) | passt erst ab **Kopf 88 mm** breit (+30) | – |
+
+**Empfehlung: übereinander** – Kamera oben (Linse z +14,5), Wärmebild unten (Linse z −15,5), beide Linsen bei y −16,5
+(Abstand 30 mm, Parallaxe 2 m 0,86°, 8 m 0,21°; ein Wärmebild-Pixel ist ca. 1,1°). Dazwischen 5 mm Spalt, durch den das
+Kamera-Flachkabel nach hinten geht (am Servo vorbei); MX1.25 rechts aussen. **Kopf +8 mm breiter (66) und +6 mm höher
+(64)**, Kippachse dafür 43 statt 40 mm über dem Drehteller (sonst streift der Kopf beim Kippen den Gabelboden). Die
+Linsen liegen symmetrisch um die Kippachse (passt zum zentrischen Schwerpunkt). Sicht geprüft (Neigung 0 / −40 / +30 /
+−70°): Halter, LED, Lampen, Arme verdecken nichts.
+
+### 4 · Lampenhalter nach scheinwerfer.md
+
+- Lampen als Parameter (`LAMP_D`, `LAMP_L`, `LAMP_FIX`, `LAMP_CABLE`, `LAMP_AIR`, `G_LAMP_R3` oben in `v6_entwurf.py`).
+  Eingesetzt: **ILS PowerStar Ø20** – weiss ILH-ON01-STWH-SC211-WIR200 + Linse Carclo 10196 (Ø20 × 10), IR 850 nm
+  ILH-IN01-85SL-SC211-WIR200 (50°).
+- Becher: **Bohrung Ø20,4** von hinten, vorne **Schulter Ø18** (hält die Linse), Baulänge 14 (Stern 3,85 + Linse 10), hinten
+  **Alu-Scheibe Ø20 × 2** + Wärmeleitpad 0,5 + Klemmring (2 × M2), Rückseite offen; **Kerbe 3 × 2** für die Litzen (vorne am
+  Stern angelötet) nach hinten zum Kabelkanal; **2 mm Luft** zwischen den Bechern (Mitte zu Mitte 26,8 mm). Becher 24,8 × 19,2 mm.
+- Gewicht je Lampe **5,5 g** (geschätzt, statt 7 g) → Halter neu ausgeglichen: 11,2 mm hinter, 2,9 mm unter der Achse.
+
+### 5 · Schwerpunkt und Haltemoment Runde 3 (Gewichte geschätzt, wie Runde 2)
+
+| | Gewicht kippend | Schwerpunkt (x / z) | Haltemoment max. (±70°) | Trägheit |
+|---|---|---|---|---|
+| Runde 1 | 104 g | +10,4 / +11,7 mm | 15,9 mNm (9 % MG90S) | 101 kg·mm² |
+| Runde 2 | 111 g | 0 / 0 mm | ≈ 0 | 45 kg·mm² |
+| **Runde 3** (Kopf 66 × 64, Lampen ILS 5,5 g) | **117 g** | **0,05 / 0,02 mm** | **≈ 0** (bei ±30 % Fehler in den Gewichten ≤ 2,2 mNm = 1,2 %) | 58 kg·mm² |
+
+### 6 · Vergleich zu Runde 2
+
+| | Runde 2 | Runde 3 |
+|---|---|---|
+| Grundform | 187 × 97 × 69 (lang) | 137,5 × 137 × 88 (quadratisch, höher) |
+| Innenleben | X1206 «unter dem Pi» (falsch) | nach Foto: Pi auf der rechten X1206-Hälfte |
+| Rückseite | Hohlstecker, Tastenfeld, Einlass, Regendach | glatt, Bohrfläche 60 × 40, 30 mm frei |
+| Kopf | 58 × 58, Kameras nebeneinander (passt nicht) | 66 × 64, übereinander (passt) |
+| Lampen | Modul Ø18,8 × 14, 7 g | ILS Ø20 + Linse, 5,5 g |
+| Kabeldurchführung | Variante A im Bild | Variante B (Entscheid) |
+| Breite Kopf + Halter / höchster Punkt | 102 / 156 | 111 / 179 |
+
+### Offene Fragen (Stand Runde 3)
+
+Erledigt seit Runde 2: 13 (Buchse vorerst weg), 14 (Variante B), 16 (Kopf: übereinander). Weiter offen: 2, 3, 5, 8, 9, 10
+(Dichtung), 11 (Halter einseitig), 12 (Lager + Rohr), 15 (Thermal-Modul nachmessen), 17 (Kabelschlaufe: die Kabel aus der
+Kammklemme müssen flach zur Gabel laufen – gerade nach oben stehend streift sie der Halter).
+
+Neu:
+
+18. **Hoch oder lang?** Quadratisch (137,5 × 137 × 88) oder flach (167,5 × 137 × 69)?
+19. **Kopf 66 × 64** mit Kippachse 43 mm (Gabel, Arm 2, Seitendeckel, Kopf neu) – ok?
+20. Höhe X1206 mit Akkus und Abstand X1206 ↔ Pi **nachmessen** (bestimmen die Höhe des Geräts).
+21. USB-Soundkarte / Mikrofon: an Winkeladaptern vorne am Pi ok, oder lieber ein kurzes Kabel und ein Platz anderswo?
+22. Bohrfläche: 60 breit × 40 hoch richtig herum? Welche Teile kommen ungefähr hin (Einbautiefe)?
+
+### Was in Runde 3 nur grob ist (ehrlich)
+
+- **Aus dem Foto geschätzt (F):** Lage Pi ↔ X1206, aller Buchsen, Stecker, Jumper, LEDs, des Coolers und der CAM/DISP-Stecker
+  (± 2 mm). **ANNAHME:** Akkuhalter-Höhe 28, Abstand X1206 ↔ Pi 10, Cooler 16, Akkus parallel zur 85-mm-Kante,
+  Winkeladapter an den Pi-USB-Buchsen, Kamera-Flachkabelstecker und Biegeradius, Lage von Linse / Löchern / MX1.25 auf der
+  Wärmebild-Platine, Lampengewichte, Lage der Lötpads am ILS-Stern.
+- Kopf-Prüfung mit Quadern (keine Rundungen, keine Bauteile auf den Platinen ausser den genannten).
+- Kollisionen grob abgetastet (1,2-mm-Raster, Neigung −70…+70° in 25°-Schritten, Schwenk 45°): Halter / Kopf frei zu Arm 2
+  (≥ 0,5 mm), Gabel, Drehteller, Deckel, Kammklemme; Kabel nicht.
+- Nichts druckbar geprüft; Innenhalter, Kabelwege, Luftführung nur skizziert.
+
+## Runde 2 (30.11.2026)
+Änderungen des Besitzers in Runde 2:
 
 | Bild | Inhalt |
 |---|---|

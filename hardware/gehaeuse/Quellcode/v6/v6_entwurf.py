@@ -36,6 +36,50 @@ import pantilt as pt
 import v5
 import v52
 
+# ======================= RUNDE 3: KOPF-GRÖSSE (vor allen abgeleiteten Werten) =====
+# Runde 3: Kopf 66 breit × 64 hoch statt 58 × 58 (Kamera und Wärmebild übereinander mit Luft für Flachkabel und Stecker, siehe
+# kopf_pruefung()) und Kippachse 43 statt 40 mm über dem Drehteller (der höhere Kopf streift sonst beim Kippen den Gabelboden).
+# pantilt.py bleibt unverändert; nur in diesem Prozess werden die Werte gesetzt. Runde 1 / 2 rechnen mit dem alten Kopf:
+# «bilder_r1», «bilder_r2», «masse» wählen ihn selbst, sonst V6_KOPF=v5 setzen.
+R3_HW, R3_HH, R3_AXZ = 66.0, 64.0, 43.0
+V6_KOPF = os.environ.get("V6_KOPF") or ("v5" if sys.argv[1:2] and sys.argv[1] in ("bilder_r1", "bilder_r2", "masse", "balance") else "r3")
+
+
+def _kopf_setzen(hw, hh, axz):
+    """Kopfmasse in pantilt setzen und die daraus abgeleiteten Werte neu rechnen (wie in pantilt.py)."""
+    pt.HW, pt.HH, pt.AXZ = hw, hh, axz
+    pt.A1 = pt.HW / 2 + pt.GAP
+    pt.TAB_TOP = pt.A1 + pt.ARM_HORN_RECESS - pt.HORN_TOP
+    pt.TAB_Y0 = pt.TAB_TOP - pt.SV_TAB_T
+    pt.ARM2_SCREWS = [(-7.0, -(pt.A1 + pt.ARM_T + pt.ARM2_FOOT_D / 2)), (7.0, -(pt.A1 + pt.ARM_T + pt.ARM2_FOOT_D / 2))]
+    pt.BASE_Y0, pt.BASE_Y1 = -(pt.A1 + pt.ARM_T + pt.ARM2_FOOT_D), pt.A1 + pt.ARM_T
+    pt.BOSS_YZ = [(sy * (pt.HW / 2 - 6.5), sz * (pt.HH / 2 - 6.5)) for sy in (-1, 1) for sz in (-1, 1)]
+    pt.OPEN_Y = -pt.HW / 2 + pt.SHELL_T
+    pt.SIDE_SCREWS = [(-4.0, pt.HH / 2 - 5.5, True), (10.5, pt.HH / 2 - 5.5, True), (-4.0, -(pt.HH / 2 - 5.5), False)]
+
+
+if V6_KOPF == "r3":
+    _kopf_setzen(R3_HW, R3_HH, R3_AXZ)
+
+# Scheinwerfer als Parameter (Runde 3). Runde 1 / 2: Modul v5 Ø18,8 × 14 (gemessen). Runde 3 nach der Abklärung
+# gehaeuse_v6/scheinwerfer.md (01.12.2026): ILS PowerStar Ø20 – weiss ILH-ON01-STWH-SC211-WIR200 + Linse Carclo 10196
+# (Ø20 × 10), IR 850 nm ILH-IN01-85SL-SC211-WIR200 (50°); Stern 3,85 hoch, Baulänge mit Linse ca. 14; hinten Alu-Scheibe
+# Ø20 × 2 + Wärmeleitpad 0,5; Litzen vorne am Stern -> Kerbe 3 × 2 im Becher nach hinten; 2 mm Luft zwischen den Bechern.
+if V6_KOPF == "r3":
+    LAMP_D, LAMP_L = 20.0, 14.0                  # Stern / Linse Ø20, Stern + Linse 3,85 + 10
+    LAMP_FIX = "Stern + Linse von hinten, vorne Schulter Ø18, hinten Alu-Scheibe Ø20 × 2 + Klemmring (2 × M2)"
+    LAMP_CABLE = (3.0, 2.0)                      # Kerbe für die Litzen (breit, tief), vom Stern nach hinten
+    LAMP_BACK = 2.5                              # Alu-Scheibe 2 + Wärmeleitpad 0,5
+    LAMP_FRONT_LIP, LAMP_LIP_D, LAMP_RING = 1.2, 18.0, 1.5   # Schulter vorne, Öffnung, Klemmring hinten
+    LAMP_AIR = 2.0                               # Luft zwischen den Bechern
+    G_LAMP_R3 = 5.5                              # g pro Lampe mit Linse + Alu-Scheibe (geschätzt, scheinwerfer.md 5–6 g)
+else:
+    LAMP_D, LAMP_L = v5.LAMP_MOD_D, v5.LAMP_MOD_L
+    LAMP_FIX = "Madenschraube M3 von oben (oder Silikon)"
+    LAMP_BACK = 2.5
+    LAMP_AIR = 1.0
+LAMP_CABLE_D = 4.0                               # Runde 1 / 2: Loch im Becherboden
+
 # ======================= ANNAHMEN (NICHT GEMESSEN) =======================
 # Geekworm X1206 V2.0 – Herstellerwert nur «PCB 108 × 85 mm», alles andere ANNAHME, bitte nachmessen.
 X12_L, X12_W = 108.0, 85.0               # Platine (Hersteller)
@@ -110,7 +154,7 @@ LH_HUB_D = 30.0                          # Nabe Ø30 (Abstand zu den Rippen von 
 LH_PITCH = 0.0                           # wird unten gesetzt (Becher übereinander, 1 mm Steg)
 # Lage der Becher: so, dass der Schwerpunkt von Kopf + Halter + Lampen auf der Kippachse liegt
 # (aus «python3 v6_entwurf.py masse» gerechnet, Gewichte ANNAHME, siehe masse())
-LH_XC, LH_DZ = -9.2, -2.2
+LH_XC, LH_DZ = (-9.2, -2.2) if V6_KOPF == "v5" else (-11.2, -2.9)   # Runde 3: aus masse_r3
 # Deckel: grosse Kabeldurchführung statt Kabelkamin
 PORT_X, PORT_L, PORT_W, PORT_R = 94.0, 26.0, 44.0, 4.0    # Öffnung (x-Länge, y-Breite)
 PORT_RIM, PORT_H = 7.0, 5.0                                # Kragen: Wand 7 (Einsätze M3), 5 mm hoch (Regen)
@@ -134,12 +178,14 @@ PAN_Z0 = TOPZ + (pt.PAN_Z0 - pt.TOPZ)
 CHIM_X = 92.0
 OUT_W, OUT_D = LX + 2 * WALL, LY + 2 * WALL
 LID_SCREWS = [(5.0, 5.0), (LX - 5.0, 5.0), (5.0, LY - 5.0), (LX - 5.0, LY - 5.0), (100.0, 3.5), (100.0, LY - 3.5)]
-CUP_ID = v5.LAMP_MOD_D + 0.4
+CUP_ID = LAMP_D + 0.4
 CUP_OD = CUP_ID + 2 * 2.2
-CUP_LEN = 2.5 + 2.5 + v5.LAMP_MOD_L + 1.0    # wie Lampenhalter v5 (Boden, Kabelraum, Modul, 1 mm zurück)
+CUP_LEN = 2.5 + LAMP_BACK + LAMP_L + 1.0      # wie Lampenhalter v5 (Boden, Kabelraum, Modul, 1 mm zurück)
+if V6_KOPF == "r3":
+    CUP_LEN = LAMP_FRONT_LIP + LAMP_L + LAMP_BACK + LAMP_RING    # Schulter, Linse + Stern, Alu-Scheibe, Klemmring
 LAMP_Y = LAMP_GAP + CUP_OD / 2           # Mitte Becher (y)
 LAMP_Z = pt.HH / 2 + 1.6 + CUP_OD / 2    # Mitte Becher über der Kippachse
-LH_PITCH = CUP_OD + 1.0
+LH_PITCH = CUP_OD + LAMP_AIR
 LH_Y = LH_PL_Y1 - LH_PL_T - CUP_OD / 2 + 0.6       # Mitte Becher (y), Becher an der Platte
 LH_ZW, LH_ZI = LH_DZ + LH_PITCH / 2, LH_DZ - LH_PITCH / 2   # weiss oben, IR unten
 LH_TOP = LH_ZW + CUP_OD / 2 + 3.0                  # Oberseite LED-Sockel (Status-LED ganz oben)
@@ -341,7 +387,7 @@ def lamp_lenses(side):
     """Dummy: Linse des Moduls (weiss = +y, IR = -y), Kipp-Koordinaten."""
     c, d, pitch, yaw = lamp_dir(side)
     x1 = CUP_LEN / 2 - 1.0
-    lens = cyl_x(0, 0, x1 - v5.LAMP_MOD_L, x1, v5.LAMP_MOD_D)
+    lens = cyl_x(0, 0, x1 - LAMP_L, x1, LAMP_D)
     return T(c, R([0, pitch, yaw], lens))
 
 
@@ -613,7 +659,8 @@ def lamp_center_r2(side):
 
 def lamp_dir_r2(side):
     c = lamp_center_r2(side)
-    tgt = np.array([CAM_AXIS_R2[0] + AIM_DIST, CAM_AXIS_R2[1], CAM_AXIS_R2[2]])
+    ca = globals().get("CAM_AXIS_LH", CAM_AXIS_R2)
+    tgt = np.array([ca[0] + AIM_DIST, ca[1], ca[2]])
     d = tgt - c
     d /= np.linalg.norm(d)
     pitch = math.degrees(math.atan2(-d[2], math.hypot(d[0], d[1])))
@@ -624,7 +671,20 @@ def lamp_dir_r2(side):
 def _cup_r2(side):
     c, d, pitch, yaw = lamp_dir_r2(side)
     x0 = -CUP_LEN / 2
-    cup = D(cyl_x(0, 0, x0, -x0, CUP_OD), cyl_x(0, 0, x0 + 2.5, -x0 + 1, CUP_ID), cyl_x(0, 0, x0 - 1, x0 + 3, 4.0))
+    cup = D(cyl_x(0, 0, x0, -x0, CUP_OD), cyl_x(0, 0, x0 + 2.5, -x0 + 1, CUP_ID), cyl_x(0, 0, x0 - 1, x0 + 3, LAMP_CABLE_D))
+    return T(c, R([0, pitch, yaw], cup))
+
+
+def _cup_r3(side):
+    """Becher Runde 3 (ILS-Stern Ø20): vorne Schulter Ø18 hält die Linse, Bohrung Ø20,4 von hinten, hinten offen für
+    Alu-Scheibe + Klemmring (2 × M2), Kerbe 3 × 2 für die Litzen (oben, zur Platte hin)."""
+    c, d, pitch, yaw = lamp_dir_r2(side)
+    x0, x1 = -CUP_LEN / 2, CUP_LEN / 2
+    cup = D(cyl_x(0, 0, x0, x1, CUP_OD),
+            cyl_x(0, 0, x0 - 1, x1 - LAMP_FRONT_LIP, CUP_ID),             # Bohrung bis zur Schulter
+            cyl_x(0, 0, x1 - LAMP_FRONT_LIP - 1, x1 + 1, LAMP_LIP_D),       # Lichtöffnung Ø18
+            box(x0 - 1, x1 - LAMP_FRONT_LIP, -LAMP_CABLE[0] / 2, LAMP_CABLE[0] / 2, CUP_ID / 2 - 0.5, CUP_ID / 2 + LAMP_CABLE[1]),
+            *[cyl_x(sy * 7.0, sz * 7.0, x0 - 1, x0 + 6, 1.7) for sy, sz in ((1, 1), (-1, -1))])   # M2 Klemmring (schräg)
     return T(c, R([0, pitch, yaw], cup))
 
 
@@ -642,7 +702,8 @@ def part_lamp_holder():
     spine = box(xr, LH_XR + 0.5, LH_Y - 7.0, LH_PL_Y1 - 0.1, zb + 4.0, zt - 1.0)   # Kabelkanal hinter den Bechern
     sock = U(box(LH_XC - 9.0, LH_XC + 6.0, LH_Y - 8.0, LH_PL_Y1 - 0.1, LH_ZW, zt),
              cyl_z(LH_XC - 1.5, LH_Y, LH_ZW, zt, 17.0))                   # LED-Sockel auf dem weissen Becher
-    body = U(plate, hub, collar, spine, sock, _cup_r2(+1), _cup_r2(-1))
+    cupf = _cup_r3 if V6_KOPF == "r3" else _cup_r2
+    body = U(plate, hub, collar, spine, sock, cupf(+1), cupf(-1))
     cut = [cyl_y(0, 0, LH_PL_Y1 - LH_PL_T - 0.5, LH_Y0 + 1, TUBE_OD + 0.1),          # Rohr (Sackloch bis in die Platte)
            cyl_z(-6.0, 0, -2.0, LH_HUB_D / 2 + 1, 2.6),                           # Klemmschraube M3 von oben aufs Rohr (ANNAHME)
            box(xr + 2.0, 0.0, (LH_PL_Y1 + LH_Y0) / 2 - 1.5, (LH_PL_Y1 + LH_Y0) / 2 + 1.5, -2.0, 2.0),   # Kanal Nabe -> hinten
@@ -663,7 +724,7 @@ def lamp_holder_dummies():
     for nm, s in (("lens_w", +1), ("lens_ir", -1)):
         c, dd, pitch, yaw = lamp_dir_r2(s)
         x1 = CUP_LEN / 2 - 1.0
-        d[nm] = T(c, R([0, pitch, yaw], cyl_x(0, 0, x1 - v5.LAMP_MOD_L, x1, v5.LAMP_MOD_D)))
+        d[nm] = T(c, R([0, pitch, yaw], cyl_x(0, 0, x1 - LAMP_L, x1, LAMP_D)))
     d["diff"] = T([LH_XC - 1.5, LH_Y, LH_TOP], v52.part_diffuser())
     d["tube"] = D(cyl_y(0, 0, LH_PL_Y1 - LH_PL_T, -pt.HW / 2 + 5.0, TUBE_OD), cyl_y(0, 0, -100, 100, TUBE_ID))
     yb0, yb1 = -ARM2_OUT, -pt.A1
@@ -735,6 +796,8 @@ def placed_r2(tilt=0.0, pan=180.0, intern=True):
 RHO_PETG = 1.27 * 0.85                     # g/cm³ × ANNAHME 85 % (dünne Wände fast voll, Rest Füllung)
 # ANNAHME Gewichte (g) der Teile, die nicht gedruckt sind; Lage = Mitte des Dummys (Kipp-Koordinaten)
 G_CAM3, G_THERM, G_SERVO, G_LAMP, G_LED, G_SCREWS, G_TUBE, G_CABLE = 4.0, 6.0, 13.4, 7.0, 1.0, 4.0, 1.4, 3.0
+if V6_KOPF == "r3":
+    G_LAMP = G_LAMP_R3
 MG90S_STALL = (0.177, 0.216)               # Nm bei 4,8 / 6 V (1,8 / 2,2 kg·cm, Datenblatt TowerPro)
 TILT_RANGE = 70.0                          # ± Grad (wie check5.py)
 
@@ -823,6 +886,380 @@ def balance_r2():
     mh = sum(g for n, g, _, _ in items if n.startswith(("Lampe", "Status", "Lampenhalter")))
     print("Halter + Lampen + LED %.1f g von %.1f g; Schwerpunkt jetzt x %+.2f z %+.2f -> verschieben um dx %+.1f dz %+.1f"
           % (mh, m, c[0], c[2], -c[0] * m / mh, -c[2] * m / mh))
+
+
+# ======================= RUNDE 3: KOPF (Kamera über Wärmebild, 64 × 64) ====
+# Echte Masse (Hersteller): Camera Module 3 NoIR 25 × 24 × 11,5 mm, Löcher M2 21 × 12,5 mm; Thermal-90 Camera Module
+# (WS-31941) 45 × 22 mm, MX1.25-10P. ANNAHME (nicht im Herstellertext): Linse Kamera 9,5 mm unter der Oberkante,
+# Flachkabel-Stecker hinten an der Unterkante (ca. 21 × 5,5 × 2,5), Flachkabel 16 mm breit, Biegeradius ≥ 2,5 mm;
+# Wärmebild: Linse 7,4 / 10,5 mm ab links / oben, Linsenblock 13,4 mm, MX1.25 vorne am rechten Ende (4,5 hoch),
+# Stecker + Kabel brauchen 8 mm neben der Platine.
+R3_LENS_Y = -16.5                        # Kamera und Wärmebild genau übereinander (gleiche y)
+R3_CAM_Z, R3_THERM_LENS_Z = 14.5, -15.5  # 5 mm Spalt Kamera-Unterkante ↔ Wärmebild-Oberkante (Flachkabel nach hinten)
+CAM_AXIS_R3 = (pt.FB, R3_LENS_Y, R3_CAM_Z)
+CAM_AXIS_LH = CAM_AXIS_R3 if V6_KOPF == "r3" else CAM_AXIS_R2      # auf diese Kamera zielen die Lampen im Halter
+
+
+class _pt_r3:
+    def __enter__(self):
+        self.old = (pt.CAM3_LENS_Y, pt.CAM3_LENS_Z, pt.THERM_TOP_Z, pt.THERM_LEFT_Y)
+        pt.CAM3_LENS_Y, pt.CAM3_LENS_Z = R3_LENS_Y, R3_CAM_Z
+        pt.THERM_LEFT_Y = R3_LENS_Y - pt.THERM_LENS[0]
+        pt.THERM_TOP_Z = R3_THERM_LENS_Z + pt.THERM_LENS[1]
+    def __exit__(self, *a):
+        pt.CAM3_LENS_Y, pt.CAM3_LENS_Z, pt.THERM_TOP_Z, pt.THERM_LEFT_Y = self.old
+
+
+def part_head_r3():
+    """Kopf 66 × 64 (v5.1-Bauart, ohne LED-Loch), Kamera oben, Wärmebild unten, Linsen übereinander."""
+    with _pt_r3():
+        return pt.part_head()
+
+
+def dummies_head_r3():
+    with _pt_r3():
+        return pt.dummies_head()
+
+
+def kopf_optionen():
+    """Varianten für die Prüfung (Kipp-Koordinaten): Kamera-Linse (y, z), Wärmebild links / oben, Kopf innen halb."""
+    o = {}
+    tl2 = -26.0
+    o["R2"] = dict(name="Runde 2: nebeneinander, Kopf 58", hw=58.0, hh=58.0, cam=(R2_CAM3_LENS[0], R2_CAM3_LENS[1]),
+                   tl=tl2, tt=R2_THERM_TOP_Z, post2=43.5)
+    o["R3"] = dict(name="Runde 3: übereinander, Kopf 66 × 64", hw=R3_HW, hh=R3_HH, cam=(R3_LENS_Y, R3_CAM_Z),
+                   tl=R3_LENS_Y - 7.4, tt=R3_THERM_LENS_Z + 10.5, post2=38.5)
+    o["v5"] = dict(name="v5 / Runde 1: übereinander versetzt, Kopf 58", hw=58.0, hh=58.0, cam=(-13.5, 13.5), tl=-26.0, tt=-2.0, post2=38.5)
+    return o
+
+
+def kopf_boxen(op):
+    """Quader (y0, y1, z0, z1, x0, x1) der Bauteile im Kopf (Kipp-Koordinaten, x = Tiefe)."""
+    FB = pt.FB if V6_KOPF == "v5" else 17.0
+    cy, cz = op["cam"]; tl, tt = op["tl"], op["tt"]
+    top = cz + 9.5
+    ts = FB - 5.0
+    b = {}
+    b["Kamera-Platine"] = (cy - 12.5, cy + 12.5, top - 24, top, FB - 4.0, FB - 2.0)        # inkl. Bauteile hinten 1 mm
+    b["Kamera-Stecker + Flachkabel-Bogen"] = (cy - 10.5, cy + 10.5, top - 24 - 3.0, top - 24 + 5.5, FB - 7.0, FB - 3.0)
+    for i, (dy, dz) in enumerate(((-10.5, 2.0), (10.5, 2.0), (-10.5, 14.5), (10.5, 14.5))):
+        b[f"Kamera-Dom {i + 1}"] = (cy + dy - 2.25, cy + dy + 2.25, top - dz - 2.25, top - dz + 2.25, FB - 2.0, FB)
+    b["Wärmebild-Platine"] = (tl, tl + 45, tt - 22, tt, ts - 1.6, ts)
+    my, mz = tl + 8.45, tt - 10.7
+    b["Wärmebild-Linsenblock"] = (my - 6.7, my + 6.7, mz - 6.7, mz + 6.7, ts, ts + 6.5)
+    b["MX1.25-Stecker"] = (tl + 40.5, tl + 45, tt - 20.5, tt - 1.5, ts, ts + 4.5)
+    b["MX1.25 Kabel (8 mm)"] = (tl + 45, tl + 53, tt - 20.5, tt - 1.5, ts - 1, ts + 4.5)
+    b["Wärmebild-Stütze oben"] = (tl + 38.5 - 1.5, tl + 38.5 + 1.5, tt + 0.6 - 1.5, tt + 0.6 + 1.5, ts, FB)
+    b["Wärmebild-Stütze unten"] = (tl + op["post2"] - 1.5, tl + op["post2"] + 1.5, tt - 22.6 - 1.5, tt - 22.6 + 1.5, ts, FB)
+    for i, v in enumerate((1.75, 20.25)):
+        b[f"Wärmebild-Dom {i + 1}"] = (tl + 1.75 - 2.0, tl + 1.75 + 2.0, tt - v - 2.0, tt - v + 2.0, ts, FB)
+    return b
+
+
+def _gap(a, c):
+    """Abstand zweier Quader (negativ = Überschneidung)."""
+    g = []
+    for i in range(3):
+        lo1, hi1, lo2, hi2 = a[2 * i], a[2 * i + 1], c[2 * i], c[2 * i + 1]
+        g.append(max(lo2 - hi1, lo1 - hi2))
+    if max(g) < 0:
+        return max(g)
+    return max(g)
+
+
+def kopf_pruefung(key, verbose=True):
+    """Kleinste Abstände Kamera-Teile ↔ Wärmebild-Teile und zur Innenwand. Rückgabe [(Paar, mm)] sortiert."""
+    op = kopf_optionen()[key]
+    b = kopf_boxen(op)
+    cam = [k for k in b if k.startswith("Kamera")]
+    th = [k for k in b if not k.startswith("Kamera")]
+    res = []
+    for a in cam:
+        for c in th:
+            res.append((f"{a} ↔ {c}", _gap(b[a], b[c])))
+    wi, hi = op["hw"] / 2 - pt.SHELL_T, op["hh"] / 2 - pt.SHELL_T
+    for k, q in b.items():
+        if "Dom" in k or "Stütze" in k:
+            continue                                            # sitzen an der Wand / Frontwand
+        res.append((f"{k} ↔ Innenwand", min(wi - max(abs(q[0]), abs(q[1])), hi - max(abs(q[2]), abs(q[3])))))
+    res.sort(key=lambda r: r[1])
+    if verbose:
+        print("==", op["name"])
+        for n, g in res[:8]:
+            print(f"  {g:+6.2f} mm  {n}")
+    return res
+
+
+def kopf_breite_nebeneinander():
+    """Kopfbreite, wenn Kamera und Wärmebild NEBENEINANDER in einer Ebene sitzen (keine Überdeckung)."""
+    innen = 2.0 + 25.0 + 2.0 + 45.0 + 8.0 + 1.0       # Rand, Kamera, Luft, Wärmebild, MX1.25 + Kabel, Rand
+    return innen + 2 * pt.SHELL_T
+
+
+# ======================= RUNDE 3: GRUNDKÖRPER FAST QUADRATISCH ===============
+# Lage X1206 ↔ Pi 5 nach dem Foto des Besitzers (01.12.2026) und Geekworm (PCB 108 × 85, Pi 5 oben auf dem X1206,
+# DC 5,5/2,1 9–18 V, 2 × USB-A, 2 × 5,1 V XH, Taster XH; wiki.geekworm.com/X1206). FOTO = aus dem Foto geschätzt (± 2 mm).
+# Koordinaten: x vorne (0, Blick des Kopfs) -> hinten, y links -> rechts, z Boden aussen = 0.
+R3_LX, R3_LY = 132.0, 132.0              # innen
+R3_WALL, R3_WALL_REAR = 2.5, 3.0         # Rückwand 3 mm, innen und aussen eben (zum Bohren)
+R3_X12_X0, R3_X12_Y0 = 44.0, 14.0        # X1206: 108 in y, 85 in x; vorne 44 mm für Lautsprecher, Sensoren, Stecker
+R3_PI_X0 = R3_X12_X0 - 2.0               # FOTO: Pi-Platine steht vorne 2 mm über den X1206 hinaus, Buchsen 8 mm
+R3_PI_Y0 = R3_X12_Y0 + X12_L - PI_W      # Pi auf der rechten Hälfte, bündig rechts (FOTO)
+R3_PORT_OVER = 8.0                       # FOTO: USB / Ethernet ragen 8 mm über die X1206-Kante
+R3_FPC_ROOM = R3_LY - (R3_PI_Y0 + PI_W)  # rechts neben dem Pi: Flachkabel CAM/DISP biegen (10 mm)
+R3_X12_Z0 = FLOOR + X12_FOOT             # wie Runde 1 / 2: Akkuhalter unten auf dem Boden (Höhe ANNAHME 28)
+R3_X12_TOP = R3_X12_Z0 + X12_H
+R3_PI_Z = R3_X12_TOP + X12_PI_GAP        # ANNAHME 10 mm (Foto zeigt die Höhe nicht)
+R3_COOL_TOP = R3_PI_Z + 1.6 + COOL_H
+# freier Raum hinter der Rückwand (für Buchsen / Schalter, die der Besitzer später bohrt)
+R3_FREE = (R3_LX - 30.0, R3_LX, 4.0, 64.0, 38.0, 78.0)    # x0, x1, y0, y1, z0, z1 -> 30 tief, 60 breit, 40 hoch
+R3_SPLIT = 80.0                          # Trennfuge über dem freien Raum (Rückwand bis z 80 ein Stück)
+R3_LIDTOP = R3_SPLIT + LID_SKIRT
+R3_TOPZ = R3_LIDTOP - LID_T
+R3_AX, R3_AY = R3_LX / 2, R3_LY / 2      # Pan-Achse in der Mitte
+R3_PAN_Z0 = R3_TOPZ + (pt.PAN_Z0 - pt.TOPZ)
+R3_RING_TOP = R3_LIDTOP + pt.RACE_H
+R3_PORT_C = (96.0, 108.0)                # Kabeldurchführung hinten rechts, lange Seite in x (über dem Pi-Rand rechts)
+R3_FEET = [(6.0, 6.0), (R3_LX - 6.0, 6.0), (6.0, R3_LY - 6.0), (R3_LX - 6.0, R3_LY - 6.0)]
+R3_SPK = (22.0, 100.0)                   # Lautsprecher nach unten, vorne rechts
+R3_TRIPOD = (30.0, 55.0)
+R3_DS = (8.0, 40.0, 22.0)                # DS18B20-Tasche x0, x1, y
+R3_LID_SCREWS = [(5.0, 5.0), (R3_LX - 5.0, 5.0), (5.0, R3_LY - 5.0), (R3_LX - 5.0, R3_LY - 5.0), (R3_LX / 2, 3.5), (R3_LX / 2, R3_LY - 3.5)]
+# vorne (Stirnwand): höher als Runde 2, über den Pi-Steckern
+R3_WC = (R3_AY, 64.0)                    # Weitwinkel (y, z), 12° nach unten
+R3_IRW = (40.0, 64.0)
+R3_PIR = (100.0, 70.0)
+R3_MIC = (20.0, 72.0)
+# Luft: Einlass rechts oben (über dem Pi), Auslass links (über der linken X1206-Hälfte), je mit Regendach
+R3_IN = (78.0, 118.0, 66.0, 74.0)        # x0, x1, z0, z1 (rechte Wand)
+R3_OUT = (50.0, 92.0, 42.0, 54.0)        # x0, x1, z0, z1 (linke Wand)
+
+R3_OUT_X0, R3_OUT_X1 = -R3_WALL, R3_LX + R3_WALL_REAR
+R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
+
+
+def r3_outer_shell():
+    return T([(R3_OUT_X0 + R3_OUT_X1) / 2, R3_LY / 2, 0], RRBox(R3_OUT_W, R3_OUT_D, R3_LIDTOP, R_EDGE))
+
+
+def r3_cavity():
+    return T([R3_LX / 2, R3_LY / 2, ZF], RRBox(R3_LX, R3_LY, R3_TOPZ - ZF, R_EDGE - R3_WALL))
+
+
+def part_tub_r3():
+    body = I(r3_outer_shell(), box(-20, R3_LX + 20, -20, R3_LY + 20, -1, R3_SPLIT))
+    body = D(body, r3_cavity())
+    add = []
+    for cx, cy in R3_LID_SCREWS:
+        add.append(cyl_z(cx, cy, R3_SPLIT - 10, R3_SPLIT, 8))
+        add.append(T([cx, cy, R3_SPLIT - 14], Cyl(4.01, r1=0.01, r2=4.0)))
+    lip = D(box(0.8, R3_LX - 0.8, 0.8, R3_LY - 0.8, R3_SPLIT - 1, R3_SPLIT + 2.5), box(2.0, R3_LX - 2.0, 2.0, R3_LY - 2.0, R3_SPLIT - 2, R3_SPLIT + 3))
+    add.append(D(lip, *[cyl_z(cx, cy, R3_SPLIT - 3, R3_SPLIT + 4, 8.5) for cx, cy in R3_LID_SCREWS]))
+    sx, sy = R3_SPK
+    add.append(D(cyl_z(sx, sy, ZF - 0.5, ZF + 4, SPK_D + 3.8), cyl_z(sx, sy, ZF, ZF + 5, SPK_D + 0.6)))
+    add.append(cyl_z(*R3_TRIPOD, ZF - 0.5, ZF + 6, 18))
+    for x in (R3_X12_X0 + 8, R3_X12_X0 + 85 - 10):            # Auflage-Rippen X1206 (in y)
+        add.append(box(x, x + 2, R3_X12_Y0 + 2, R3_X12_Y0 + X12_L - 2, ZF - 0.5, ZF + X12_FOOT))
+    dx0, dx1, dy = R3_DS
+    add.append(box(dx0 - 2, dx1 + 2, dy - DS_W / 2 - 2, dy + DS_W / 2 + 2, ZF - 0.5, DS_DEPTH + 2))
+    py, pz = R3_PIR
+    add.append(bracket(-0.5, 8.0, py - 8.5, py + 8.5, pz - 17, pz + 8.5, "x", 0.0))
+    iy, iz = R3_IRW
+    add.append(D(cyl_x(iy, iz, -0.5, 7.0, IRW_D + 6.0), cyl_x(iy, iz, -1, 8, 19.2)))
+    # Regendächer seitlich (Einlass rechts, Auslass links)
+    x0, x1, z0, z1 = R3_IN
+    yo = R3_LY + R3_WALL
+    add.append(bracket(x0 - 4, x1 + 4, yo - 0.5, yo + 6, z1 + 1, z1 + 6, "y", yo))
+    x0, x1, z0, z1 = R3_OUT
+    add.append(bracket(x0 - 4, x1 + 4, -R3_WALL - 6, -R3_WALL + 0.5, z1 + 1, z1 + 6, "-y", -R3_WALL))
+    body = U(body, *add)
+    cut = [cyl_z(cx, cy, R3_SPLIT - 9, R3_SPLIT + 1, 2.6) for cx, cy in R3_LID_SCREWS]
+    for ddx in np.arange(-15, 16, 5):
+        for ddy in np.arange(-15, 16, 5):
+            if ddx * ddx + ddy * ddy < 17 ** 2:
+                cut.append(cyl_z(sx + ddx, sy + ddy, -1, ZF + 1, 3))
+    tx, ty = R3_TRIPOD
+    cut.append(cyl_z(tx, ty, -1, ZF + 7, 6.8))
+    cut.append(cyl_z(tx, ty, ZF + 0.2, ZF + 7, 11.3 / math.cos(math.pi / 6), fn=6))
+    for fx, fy in R3_FEET:
+        cut.append(cyl_z(fx, fy, -1, ZF - 0.6, 5.3))
+    cut.append(box(dx0, dx1, dy - DS_W / 2, dy + DS_W / 2, -1, DS_DEPTH))
+    cut.append(cyl_z(dx1 - 4, dy, DS_DEPTH - 1, DS_DEPTH + 3, 4.5))
+    cut.append(cyl_x(py, pz, -R3_WALL - 1, 9, PIR_D))
+    my, mz = R3_MIC
+    for ddy, ddz in ((0, 0), (-3, 0), (3, 0), (0, 3), (0, -3)):
+        cut.append(cyl_x(my + ddy, mz + ddz, -R3_WALL - 1, 1, 1.8))
+    funnel = R([0, -90, 0], Cyl(R3_WALL + 3.0, r1=4.5, r2=4.5 + (R3_WALL + 3.0) * 1.6))
+    cut.append(T([1.0, R3_WC[0], R3_WC[1]], R([0, WC_TILT, 0], funnel)))
+    cut.append(cyl_x(iy, iz, -R3_WALL - 1, 7.5, IRW_D))
+    x0, x1, z0, z1 = R3_IN
+    for x in np.arange(x0, x1, (x1 - x0) / 7):
+        cut.append(T([x + 1.4, R3_LY + R3_WALL / 2, z0], RBox(2.8, R3_WALL + 2, z1 - z0, 1.2)))
+    x0, x1, z0, z1 = R3_OUT
+    for x in np.arange(x0, x1, (x1 - x0) / 7):
+        cut.append(T([x + 1.4, -R3_WALL / 2, z0], RBox(2.8, R3_WALL + 2, z1 - z0, 1.2)))
+    # Rückwand: KEINE Öffnung (Besitzer bohrt selbst)
+    return D(body, *cut)
+
+
+def _port_local():
+    """Kragen + Schnitt der Kabeldurchführung (lokal wie Runde 2, lange Seite in y) -> wird um 90° gedreht."""
+    collar = T([0, 0, -0.1], RBox(PORT_OL, PORT_OW, PORT_H + 0.1, PORT_R + PORT_RIM))
+    cut = [T([0, 0, -LID_T - 1], RBox(PORT_L, PORT_W, LID_T + PORT_H + 2, PORT_R))]
+    cut += [cyl_z(ix, iy, PORT_H - 6.0, PORT_H + 1, 4.0) for ix, iy in PORT_INS]
+    return collar, cut
+
+
+def r3_port(n):
+    return T([R3_PORT_C[0], R3_PORT_C[1], R3_LIDTOP], R([0, 0, 90], n))
+
+
+def part_lid_r3():
+    body = I(r3_outer_shell(), box(-20, R3_LX + 20, -20, R3_LY + 20, R3_SPLIT, R3_LIDTOP + 1))
+    body = D(body, box(0.8 + TOL, R3_LX - 0.8 - TOL, 0.8 + TOL, R3_LY - 0.8 - TOL, R3_SPLIT - 1, R3_SPLIT + 2.5 + TOL), r3_cavity())
+    ring = D(cyl_z(R3_AX, R3_AY, R3_LIDTOP - 0.1, R3_RING_TOP, 2 * pt.RING_RO), cyl_z(R3_AX, R3_AY, R3_LIDTOP - 1, R3_RING_TOP + 1, 2 * pt.RING_RI))
+    collar, pcut = _port_local()
+    body = U(body, ring, r3_port(collar), *[cyl_z(x, y, R3_SPLIT + 0.3, R3_TOPZ, 8) for x, y in R3_LID_SCREWS])
+    cut = [T([R3_AX, R3_AY, R3_RING_TOP + pt.GROOVE_OFF], Torus(pt.BB_RING_R, pt.GROOVE_R))] + [r3_port(c) for c in pcut]
+    for x, y in R3_LID_SCREWS:
+        cut.append(cyl_z(x, y, R3_SPLIT - 1, R3_LIDTOP + 1, 3.4))
+        cut.append(cyl_z(x, y, R3_LIDTOP - 1.8, R3_LIDTOP + 1, 6.5))
+    cut.append(box(R3_AX - (pt.SV_L - pt.SV_SHAFT_OFF) - 0.4, R3_AX + pt.SV_SHAFT_OFF + 0.4,
+                   R3_AY - pt.SV_W / 2 - 0.4, R3_AY + pt.SV_W / 2 + 0.4, R3_TOPZ - 3, R3_LIDTOP + 1))
+    bc = R3_AX - (pt.SV_L / 2 - pt.SV_SHAFT_OFF)
+    for ddx in (-pt.SV_HOLE_DL / 2, pt.SV_HOLE_DL / 2):
+        cut.append(cyl_z(bc + ddx, R3_AY, R3_TOPZ - 3, R3_LIDTOP + 1, pt.SV_HOLE_D))
+    return D(body, *cut)
+
+
+R3_FOTO = ("usba", "pwrin", "xh", "pi_ports", "gpio", "cooler", "csi", "x12parts")   # Lage aus dem Foto geschätzt
+
+
+def free_frame(t=0.8):
+    """Rahmen (12 Kanten) des freien Raums hinter der Rückwand – nur zum Zeigen."""
+    x0, x1, y0, y1, z0, z1 = R3_FREE
+    e = []
+    for y in (y0, y1):
+        for z in (z0, z1):
+            e.append(box(x0, x1, y - t / 2, y + t / 2, z - t / 2, z + t / 2))
+    for x in (x0, x1):
+        for z in (z0, z1):
+            e.append(box(x - t / 2, x + t / 2, y0, y1, z - t / 2, z + t / 2))
+        for y in (y0, y1):
+            e.append(box(x - t / 2, x + t / 2, y - t / 2, y + t / 2, z0, z1))
+    return U(*e)
+
+
+def internals_r3():
+    d = {}
+    x0, y0 = R3_X12_X0, R3_X12_Y0
+    # 4 × 21700 unter der Platine, parallel zur 85-mm-Kante (ANNAHME), nebeneinander in y
+    cy0 = y0 + (X12_L - 4 * 22.0) / 2 + 11.0
+    d["cells"] = U(*[cyl_x(cy0 + i * 22.0, R3_X12_Z0 + 1.0 + CELL_D / 2, x0 + 42.5 - CELL_L / 2, x0 + 42.5 + CELL_L / 2, CELL_D) for i in range(4)])
+    d["x1206"] = U(box(x0, x0 + 85, y0, y0 + X12_L, R3_X12_TOP - 1.6, R3_X12_TOP), box(x0 + 2, x0 + 83, y0 + 2, y0 + X12_L - 2, R3_X12_Z0, R3_X12_Z0 + 1.5))
+    t = R3_X12_TOP
+    # FOTO: Teile auf der linken (Pi-freien) Hälfte; Masse ab vorne (x) / ab links (y)
+    d["usba"] = U(box(x0 + 2, x0 + 16, y0 - 2.3, y0 + 12, t, t + 7), box(x0 + 27, x0 + 42, y0 - 2.3, y0 + 12, t, t + 7))
+    d["pwrin"] = box(x0 - 1.0, x0 + 12, y0 + 21, y0 + 34, t, t + 11)
+    d["xh"] = U(box(x0 + 12, x0 + 17, y0 + 35, y0 + 44, t, t + 6),                                   # XH-Eingang
+                *[box(x0 + 50, x0 + 57, y0 + a, y0 + a + 9, t, t + 6) for a in (7, 18.5, 30)],          # 5V Out, 5V Out, PSW
+                box(x0 + 48, x0 + 55, y0 + 42, y0 + 47, t, t + 5),                                       # Jumper ALON / AON
+                box(x0 + 75, x0 + 82, y0 + 27, y0 + 36, t, t + 6))                                       # PSW (Taster) unten
+    d["x12parts"] = box(x0 + 23, x0 + 35, y0 + 33, y0 + 44, t, t + 6)                                    # Spule 2R2
+    px, py, pz = R3_PI_X0, R3_PI_Y0, R3_PI_Z
+    d["pi"] = box(px, px + PI_L, py, py + PI_W, pz, pz + 1.6)
+    pt_ = pz + 1.6
+    d["pi_ports"] = U(box(px - 6.0, px + 15, py + 0.4, py + 16, pt_, pt_ + 16),                          # USB 2 (FOTO)
+                      box(px - 6.0, px + 15, py + 19, py + 36, pt_, pt_ + 16),                            # USB 3
+                      box(px - 6.0, px + 19, py + 38, py + 58, pt_, pt_ + 13.5))                          # Ethernet
+    d["gpio"] = U(box(px + 25, px + 83, py + 1, py + 6, pt_, pt_ + 8.5),                                 # Stiftleiste (FOTO)
+                  box(px + 25, px + 83, py + 1, py + 6, pt_ + 8.5, pt_ + 20))                             # Dupont-Stecker + Kabel
+    d["cooler"] = box(px + 46, px + 84, py + 9, py + 48, pt_, R3_COOL_TOP)                               # FOTO (Lüfter hinten)
+    d["csi"] = U(box(px + 24, px + 34, py + 52, py + PI_W, pt_, pt_ + 3),                                 # CAM/DISP 0 / 1 (FOTO)
+                 box(px + 22, px + 36, py + PI_W, R3_LY - 1.0, pt_, pt_ + 0.6),                         # Flachkabel nach rechts …
+                 box(px + 22, px + 36, R3_LY - 2.0, R3_LY - 1.4, pt_, R3_TOPZ - 2))                       # … an der Wand hoch
+    sx, sy = R3_SPK
+    d["speaker"] = U(cyl_z(sx, sy, ZF, ZF + 3, SPK_D), cyl_z(sx, sy, ZF + 3, ZF + 27, 30))
+    d["hub"] = box(10, 30, R3_PI_Y0 + 4, R3_PI_Y0 + 52, pz + 2, pz + 16)                                 # USB-Soundkarte / Mikrofon an Winkeladaptern
+    d["pam"] = box(8, 28, 30, 48, 34, 40)
+    d["pca"] = box(38, 100.5, 16, 41.4, 64, 65.6)                                                        # PCA9685 flach über der linken Hälfte
+    d["wcam"] = T([1.0, R3_WC[0], R3_WC[1]], R([0, WC_TILT, 0], U(box(0, 1.0, -12.5, 12.5, -14.5, 9.5), cyl_x(0, 0, -5, 0, 8.0))))
+    d["irled"] = cyl_x(R3_IRW[0], R3_IRW[1], -0.5, 14.0, 18.8)
+    d["pir"] = U(box(8, 26, R3_PIR[0] - 5, R3_PIR[0] + 5, R3_PIR[1] - 5, R3_PIR[1] + 5), cyl_x(R3_PIR[0], R3_PIR[1], -1, 8, 9.8))
+    d["mic"] = box(1, 11, R3_MIC[0] - 7.5, R3_MIC[0] + 7.5, R3_MIC[1] - 6, R3_MIC[1] + 6)
+    dx0, dx1, dy = R3_DS
+    d["probe"] = cyl_x(dy, DS_DEPTH / 2 + 0.5, dx0 + 3, dx1 - 6, 6.0)
+    d["cage"] = T([dx0 - DS_X0, dy - DS_Y, 0], part_ds_cage())
+    sb = R3_TOPZ - pt.TAB_TOP_TO_BOTTOM
+    bc = R3_AX - (pt.SV_L / 2 - pt.SV_SHAFT_OFF)
+    d["servo1"] = U(box(R3_AX - (pt.SV_L - pt.SV_SHAFT_OFF), R3_AX + pt.SV_SHAFT_OFF, R3_AY - 6.2, R3_AY + 6.2, sb, sb + pt.SV_BODY_H),
+                    box(bc - 16.25, bc + 16.25, R3_AY - 6.2, R3_AY + 6.2, R3_TOPZ - 2.5, R3_TOPZ))
+    d["feet"] = U(*[T([fx, fy, -6.0], v5.part_feet()) for fx, fy in R3_FEET])
+    d["free"] = free_frame()
+    return d
+
+
+def world_tilt_r3(p, tilt, pan=180.0):
+    p = np.asarray(p, float)
+    p = csg.rotm([0, tilt, 0]) @ p + np.array([0, 0, pt.AXZ])
+    return csg.rotm([0, 0, pan]) @ p + np.array([R3_AX, R3_AY, R3_PAN_Z0])
+
+
+def placed_r3(tilt=0.0, pan=180.0, intern=True):
+    def pan_frame(n):
+        return T([R3_AX, R3_AY, R3_PAN_Z0], R([0, 0, pan], n))
+
+    def tilt_frame(n):
+        return pan_frame(T([0, 0, pt.AXZ], R([0, tilt, 0], n)))
+    cam3, th = dummies_head_r3()
+    P = {"tub": part_tub_r3(), "lid": part_lid_r3(),
+         "gasket": r3_port(T([0, 0, PORT_H], part_gasket())),
+         "turntable": pan_frame(pt.part_turntable()),
+         "yoke": pan_frame(part_yoke_r2()), "arm2": pan_frame(part_arm2_r2()),
+         "head": tilt_frame(part_head_r3()), "side": tilt_frame(part_sidecover_r2()),
+         "holder": tilt_frame(part_lamp_holder()),
+         "servo2": tilt_frame(pt.dummy_tilt_servo()), "horn2": pan_frame(pt.dummy_tilt_horn()), "horn1": pan_frame(pt.dummy_pan_horn()),
+         "cam3": tilt_frame(cam3), "therm": tilt_frame(th),
+         "balls": T([R3_AX, R3_AY, R3_RING_TOP + pt.GROOVE_OFF - (pt.GROOVE_R - pt.BB_D / 2)], Torus(pt.BB_RING_R, pt.BB_D / 2))}
+    for k, n in lamp_holder_dummies().items():
+        P[k] = tilt_frame(n)
+    # Kabeldurchführung: Variante B «Kammklemme» (Entscheid des Besitzers 01.12.2026)
+    P.update({"half_a": r3_port(T([0, 0, PORT_H], part_closure_b(-1))), "half_b": r3_port(T([0, 0, PORT_H], part_closure_b(+1))),
+              "tpu": r3_port(T([0, 0, PORT_H], closure_b_tpu())), "cables": r3_port(T([0, 0, PORT_H], closure_b_cables()))})
+    d = internals_r3()
+    if intern:
+        P.update(d)
+    else:
+        P.update({k: d[k] for k in ("feet", "wcam", "irled", "cage")})
+    return P
+
+
+def mass_items_r3():
+    cam3, th = dummies_head_r3()
+    items = []
+    for nm, node in (("Kopf 66 × 64", part_head_r3()), ("Seitendeckel", part_sidecover_r2()), ("Lampenhalter", part_lamp_holder())):
+        v, c, r2 = vol_props(node)
+        items.append((nm, v * RHO_PETG, c, r2))
+    for nm, g, node in (("Camera Module 3", G_CAM3, cam3), ("Thermal-90", G_THERM, th), ("MG90S (Körper)", G_SERVO, pt.dummy_tilt_servo())):
+        c = _centre(node); items.append((nm, g, c, c[0] ** 2 + c[2] ** 2 + 60.0))
+    items.append(("Schrauben, Einsätze", G_SCREWS, np.array([4.0, 0.0, 0.0]), 400.0))
+    items.append(("Kabel im Kopf", G_CABLE, np.array([-6.0, 0.0, -22.0]), 520.0))
+    for s in (1, -1):
+        c = lamp_center_r2(s); items.append(("Lampe " + ("weiss" if s > 0 else "IR"), G_LAMP, c, c[0] ** 2 + c[2] ** 2))
+    items.append(("Status-LED", G_LED, np.array([LH_XC - 1.5, LH_Y, LH_TOP]), (LH_XC - 1.5) ** 2 + LH_TOP ** 2))
+    items.append(("Rohr 8 × 1", G_TUBE, np.array([0.0, -38.0, 0.0]), 12.0))
+    return items
+
+
+def masse_r3():
+    items = mass_items_r3()
+    m, c, J, M0, Mmax = moment_table(items)
+    for n2, g, cc, _ in items:
+        print(f"  {n2:22s} {g:6.1f} g   x {cc[0]:6.1f}  y {cc[1]:6.1f}  z {cc[2]:6.1f}")
+    print(f"  SUMME {m:.1f} g, Schwerpunkt x {c[0]:+.2f} z {c[2]:+.2f} mm; Haltemoment max {Mmax * 1000:.2f} mNm; Trägheit {J * 1e6:.1f} kg·mm²")
+    mh = sum(g for n, g, _, _ in items if n.startswith(("Lampe", "Status", "Lampenhalter")))
+    print("  Vorschlag: Halter verschieben um dx %+.1f dz %+.1f" % (-c[0] * m / mh, -c[2] * m / mh))
+    return m, c, J, M0, Mmax
 
 
 # ======================= ÖFFNUNGEN (Vergleich) ===========================
@@ -1209,6 +1646,234 @@ def bilder_r2(sel=()):
         fig.savefig(f"{out}/r2_6_Kopfkameras_Sichtkegel.png"); plt.close(fig); print("6", flush=True)
 
 
+def bilder_r3(sel=()):
+    """Bilder der Runde 3 (Ziel: V6_OUT, Standard out_v6_r3)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle, FancyBboxPatch, Circle
+    import concept_render as cr
+    out = os.environ.get("V6_OUT", "out_v6_r3")
+    os.makedirs(out, exist_ok=True)
+    cr.COL.update({"holder": (0.95, 0.55, 0.15), "servo2": (0.15, 0.25, 0.6), "horn1": (0.9, 0.9, 0.9), "horn2": (0.9, 0.9, 0.9),
+                   "feet": (0.2, 0.2, 0.2), "probe": (0.75, 0.75, 0.78), "cage": (0.95, 0.75, 0.1), "wcam": (0.1, 0.55, 0.2),
+                   "irled": (0.75, 0.1, 0.1), "diff": (0.97, 0.97, 0.92), "cells": (0.25, 0.55, 0.95), "x1206": (0.12, 0.12, 0.14),
+                   "tube": (0.78, 0.78, 0.8), "bearing": (0.6, 0.6, 0.65), "gasket": (0.12, 0.12, 0.12), "tpu": (0.2, 0.2, 0.22),
+                   "half_a": (0.95, 0.55, 0.15), "half_b": (0.98, 0.7, 0.35), "cables": (0.15, 0.15, 0.15),
+                   "usba": (0.8, 0.8, 0.82), "pwrin": (0.05, 0.05, 0.05), "xh": (0.95, 0.92, 0.8), "x12parts": (0.6, 0.6, 0.6),
+                   "pi_ports": (0.82, 0.82, 0.85), "gpio": (0.1, 0.1, 0.1), "csi": (0.85, 0.5, 0.1), "free": (0.0, 0.75, 0.2),
+                   "hub": (0.4, 0.4, 0.45), "pam": (0.85, 0.3, 0.6), "pca": (0.1, 0.3, 0.7)})
+    AUSSEN = ("tub", "lid", "gasket", "half_a", "half_b", "tpu", "turntable", "yoke", "arm2", "head", "side", "holder", "diff",
+              "lens_w", "lens_ir", "tube", "bearing", "feet", "wcam", "irled", "cage")
+    W, H = 900, 680
+    MW = "ENTWURF v6 Runde 3 – grob; (F) = Lage aus dem Foto geschätzt"
+    wt = lambda p, tilt=0.0, pan=180.0: world_tilt_r3(p, tilt, pan)     # noqa: E731
+
+    def head_txt(fig, title):
+        fig.text(0.01, 0.985, title, fontsize=11, weight="bold", va="top")
+        fig.text(0.99, 0.985, MW, fontsize=8, color="#b00", ha="right", va="top")
+
+    def lab(ax, proj, labels, fs=8):
+        for txt, p, dx, dy in labels:
+            u, v = proj(p)
+            ax.annotate(txt, (u, v), (u + dx, v + dy), fontsize=fs, color="k", arrowprops=dict(arrowstyle="-", color="0.3", lw=0.7),
+                        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="0.6", lw=0.5))
+
+    def lim(ax, img):
+        ax.set_xlim(0, img.shape[1]); ax.set_ylim(img.shape[0], 0)
+
+    def notes(fig, lines, y0=0.075, dy=0.026, fs=8.5):
+        for i, t in enumerate(lines):
+            fig.text(0.01, y0 - i * dy, t, fontsize=fs, va="top")
+
+    x0f, x1f, y0f, y1f, z0f, z1f = R3_FREE
+    xr = R3_LX + R3_WALL_REAR
+    if not sel or "1" in sel:
+        P = placed_r3(-10, 180, intern=False)
+        fig = plt.figure(figsize=(W / 100, H / 100 + 0.9), dpi=100)
+        img, proj = cr.render({k: P[k] for k in AUSSEN if k in P}, [1.3, -1.0, 0.55], W=W, H=H)
+        ax = fig.add_axes([0, 0.9 / (H / 100 + 0.9), 1, H / (H + 90)]); ax.imshow(img); ax.set_axis_off()
+        cs = [(xr + 0.2, y0f, z0f), (xr + 0.2, y1f, z0f), (xr + 0.2, y1f, z1f), (xr + 0.2, y0f, z1f), (xr + 0.2, y0f, z0f)]
+        uv = [proj(c) for c in cs]
+        ax.plot([u for u, v in uv], [v for u, v in uv], color="#00a030", lw=2.2, ls="--")
+        lim(ax, img)
+        lab(ax, proj, [("Bohrfläche 60 × 40 mm, Wand %.0f mm eben;\ndahinter 30 mm frei (grüner Raum in Bild 2 / 3)" % R3_WALL_REAR, (xr, y0f + 5, z0f + 5), -330, 120),
+                       ("Rückwand glatt, keine Löcher", (xr, R3_LY - 20, 30), 40, 80),
+                       ("Kammklemme (Variante B)", (R3_PORT_C[0], R3_PORT_C[1], R3_LIDTOP + PORT_H + 4), 80, -60),
+                       ("Auslass + Regendach (links)", ((R3_OUT[0] + R3_OUT[1]) / 2, -R3_WALL - 3, R3_OUT[3]), -200, -60)])
+        head_txt(fig, "1 · Runde 3 schräg hinten: Rückseite glatt, Bohrfläche markiert")
+        notes(fig, ["Aussen %.1f × %.1f × %.0f mm (Unterteil + Deckel, mit Füssen +6). Tastenfeld und Ladebuchse vorerst weg." % (R3_OUT_W, R3_OUT_D, R3_LIDTOP),
+                    "Trennfuge bei z %.0f: die ganze Bohrfläche liegt im Unterteil." % R3_SPLIT])
+        fig.savefig(f"{out}/r3_1_schraeg_hinten_Rueckwand.png"); plt.close(fig); print("1", flush=True)
+    if not sel or "2" in sel:
+        P = placed_r3(0, 180, intern=True)
+        keys_top = ("tub", "cells", "x1206", "usba", "pwrin", "xh", "x12parts", "pi", "pi_ports", "gpio", "cooler", "csi", "speaker",
+                    "wcam", "irled", "free", "probe", "cage")
+        keys = keys_top + ("hub", "pam", "pca", "pir", "mic", "servo1")
+        clip = box(-30, R3_LX + 30, -30, R3_LY + 30, -10, R3_SPLIT - 0.5)
+        fig = plt.figure(figsize=(15, 8.4), dpi=100)
+        img, proj = cr.render({k: I(P[k], clip) if k == "tub" else P[k] for k in keys_top}, [0.03, 0.0, 1.0], W=680, H=680, zoom=0.98)
+        ax = fig.add_axes([0.0, 0.12, 0.5, 0.8]); ax.imshow(img); ax.set_axis_off(); lim(ax, img)
+        ax.set_title("von oben, nur X1206 + Pi 5 + Lautsprecher (vorne = oben)", fontsize=10)
+        t = R3_X12_TOP; px, py = R3_PI_X0, R3_PI_Y0
+        lab(ax, proj, [("X1206 108 × 85", (R3_X12_X0 + 70, R3_X12_Y0 + 20, t), 30, 120),
+                       ("Pi 5 rechte Hälfte (F)", (px + 40, py + 25, R3_PI_Z + 2), 60, 30),
+                       ("2 × USB-A (F)", (R3_X12_X0 + 9, R3_X12_Y0, t + 7), 30, -40),
+                       ("PWR IN (F)", (R3_X12_X0 + 3, R3_X12_Y0 + 27, t + 11), 40, -60),
+                       ("5V Out ×2, PSW, Jumper (F)", (R3_X12_X0 + 53, R3_X12_Y0 + 20, t + 6), 60, 20),
+                       ("USB / Ethernet nach vorne (F)", (px - 3, py + 30, R3_PI_Z + 16), 30, -70),
+                       ("Active Cooler (F)", (px + 65, py + 28, R3_COOL_TOP), -40, 90),
+                       ("CAM/DISP + Flachkabel (F)", (px + 29, R3_LY - 4, R3_PI_Z + 3), -150, 60),
+                       ("Lautsprecher", (R3_SPK[0], R3_SPK[1] + 10, 30), -40, 60),
+                       ("frei 30 × 60 × 40", ((x0f + x1f) / 2, (y0f + y1f) / 2, z1f), 60, -30)], fs=7.5)
+        img, proj = cr.render({k: I(P[k], clip) if k == "tub" else P[k] for k in keys}, [1.1, -0.9, 0.8], W=680, H=680, zoom=0.98)
+        ax = fig.add_axes([0.5, 0.12, 0.5, 0.8]); ax.imshow(img); ax.set_axis_off(); lim(ax, img)
+        ax.set_title("schräg hinten links, alles (Deckel ab)", fontsize=10)
+        lab(ax, proj, [("freier Raum hinter der Rückwand\n30 tief × 60 breit × 40 hoch (z %.0f–%.0f)" % (z0f, z1f), (x1f, y0f + 10, z1f), 30, -120),
+                       ("Stiftleiste + Dupont (F): 3 mm daneben", (px + 60, py + 3, R3_PI_Z + 20), -60, -110),
+                       ("PCA9685 flach", (70, 28, 65.6), -160, -40), ("Pan-Servo", (R3_AX, R3_AY, R3_TOPZ - 10), 60, -150)], fs=8)
+        head_txt(fig, "2 · Innenleben Runde 3: X1206 + Pi 5 wie auf dem Foto, freier Raum hinten")
+        notes(fig, ["Lage Pi ↔ X1206, Buchsen, Stecker, Cooler, CAM/DISP aus dem Foto geschätzt (±2 mm, Massstab über die 108-mm-Kante). Höhe Akkuhalter 28 mm und Abstand X1206 ↔ Pi 10 mm: ANNAHME.",
+                    "Vorne 44 mm: Lautsprecher (Boden), darüber USB-Stecker des Pi an Winkeladaptern und PWR IN, ganz oben die Sensoren der Stirnwand. Rechts 10 mm für das Kamera-Flachkabel."], y0=0.085)
+        fig.savefig(f"{out}/r3_2_Innenleben_oben.png"); plt.close(fig); print("2", flush=True)
+    if not sel or "3" in sel:
+        P = placed_r3(0, 180, intern=True)
+        fig = plt.figure(figsize=(15, 7.2), dpi=100)
+        keys = ("tub", "lid", "cells", "x1206", "usba", "pwrin", "xh", "x12parts", "pi", "pi_ports", "gpio", "cooler", "csi", "speaker",
+                "hub", "pam", "pca", "wcam", "irled", "pir", "mic", "servo1", "free", "probe", "cage", "feet", "turntable")
+        for i, (ycut, ttl) in enumerate(((36.0, "Scheibe y %.0f–%.0f: linke X1206-Hälfte + freier Raum"), (95.0, "Scheibe y %.0f–%.0f: Pi 5 + Cooler"))):
+            bx = box(-30, R3_LX + 30, ycut, ycut + 26.0, -30, 200)
+            ttl = ttl % (ycut, ycut + 26.0)
+            def _hit(n, lo2=np.array([-30, ycut, -30]), hi2=np.array([R3_LX + 30, ycut + 26.0, 200])):
+                lo, hi = n.bbox(); return bool(np.all(np.asarray(lo) < hi2) and np.all(np.asarray(hi) > lo2))
+            img, proj = cr.render({k: I(P[k], bx) for k in keys if _hit(P[k])}, [0.0, -1.0, 0.05], W=700, H=520, zoom=0.8)
+            ax = fig.add_axes([i * 0.47, 0.2, 0.45, 0.72]); ax.imshow(img); ax.set_axis_off(); lim(ax, img); ax.set_title(ttl, fontsize=10)
+            if i == 0:
+                cs = [(x0f, ycut, z0f), (x1f, ycut, z0f), (x1f, ycut, z1f), (x0f, ycut, z1f), (x0f, ycut, z0f)]
+                uv = [proj(c) for c in cs]
+                ax.plot([u for u, v in uv], [v for u, v in uv], color="#00a030", lw=2.2, ls="--")
+                u, v = proj(((x0f + x1f) / 2, ycut, (z0f + z1f) / 2)); ax.text(u, v, "frei\n30 × 40\n(60 breit)", ha="center", va="center", fontsize=8, color="#007020")
+            zs = [("Akkus + X1206 oben z %.0f (ANNAHME)" % R3_X12_TOP, R3_X12_TOP), ("Pi z %.0f / Cooler oben %.0f" % (R3_PI_Z, R3_COOL_TOP), R3_COOL_TOP),
+                  ("Trennfuge z %.0f" % R3_SPLIT, R3_SPLIT), ("Deckel oben z %.0f" % R3_LIDTOP, R3_LIDTOP)]
+            for j, (txt, z) in enumerate(zs):
+                u, v = proj((R3_LX + R3_WALL_REAR, ycut, z))
+                ax.plot([u, u + 20], [v, v], color="0.3", lw=0.8); ax.text(u + 22, v, txt, fontsize=7.5, ha="left", va="center")
+        head_txt(fig, "3 · Schnitte Runde 3: Höhen, freier Raum hinten (grün)")
+        notes(fig, ["Der freie Raum liegt über der linken (Pi-freien) X1206-Hälfte: dort ist die Platine nur ca. 6 mm hoch bestückt (F). Darum ist das Gerät höher als Runde 2.",
+                    "Ohne Höhe: freier Raum hinter dem X1206 -> Grundfläche %.0f × %.0f mm bei %.0f mm Höhe (nur gerechnet, Variante «flach», siehe ENTWURF.md)." % (R3_OUT_W + 30, R3_OUT_D, LIDTOP)], y0=0.15)
+        fig.savefig(f"{out}/r3_3_Schnitte_Hoehen.png"); plt.close(fig); print("3", flush=True)
+    if not sel or "4" in sel:
+        fig = plt.figure(figsize=(15, 7.0), dpi=100)
+        ax = fig.add_axes([0.03, 0.22, 0.6, 0.7]); ax.set_aspect("equal"); ax.set_axis_off()
+        vs = [("v5.3 / 5.4", 183.0, 97.0, 71.5, "#999999"), ("Runde 2", OUT_W, OUT_D, LIDTOP, "#4a7fc1"),
+              ("Runde 3", R3_OUT_W, R3_OUT_D, R3_LIDTOP, "#e07b18"), ("Runde 3 «flach» (gerechnet)", R3_OUT_W + 30, R3_OUT_D, LIDTOP, "#7a3fb0")]
+        xo = 0
+        for nm, w, d, h, col in vs:
+            ax.add_patch(FancyBboxPatch((xo, 0), w, d, boxstyle="round,pad=0,rounding_size=6", fc=col, ec="k", alpha=0.35, lw=1.2))
+            ax.text(xo + w / 2, d + 8, nm, ha="center", fontsize=10, weight="bold")
+            ax.text(xo + w / 2, d / 2 - 25, "%.0f × %.0f\nHöhe %.0f\n(Verhältnis %.2f)" % (w, d, h, w / d), ha="center", va="center", fontsize=9,
+                    bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.8))
+            xo += w + 20
+        ax.add_patch(Rectangle((R3_X12_X0 + R3_WALL + 183 + 20 + OUT_W + 20, R3_X12_Y0 + R3_WALL), 85, 108, fc="none", ec="k", ls=":", lw=1.2))
+        ax.text(183 + 20 + OUT_W + 20 + R3_X12_X0 + R3_WALL + 42.5, R3_X12_Y0 + R3_WALL + 100, "X1206 108 × 85 (gepunktet)", ha="center", fontsize=7)
+        ax.set_xlim(-5, xo); ax.set_ylim(-10, 160)
+        ax.set_title("Grundfläche von oben, gleicher Massstab (vorne = links)", fontsize=10)
+        ax2 = fig.add_axes([0.66, 0.25, 0.32, 0.62]); ax2.set_axis_off()
+        rows = [["", "v5.3/5.4", "Runde 2", "Runde 3"],
+                ["Grundfläche", "183 × 97", "%.0f × %.0f" % (OUT_W, OUT_D), "%.1f × %.1f" % (R3_OUT_W, R3_OUT_D)],
+                ["Höhe Unterteil + Deckel", "71,5", "%.0f" % LIDTOP, "%.0f" % R3_LIDTOP],
+                ["Kippachse über Boden", "126", "123", "%.0f" % (R3_PAN_Z0 + pt.AXZ)],
+                ["Kopf (B × H)", "58 × 58", "58 × 58", "%.0f × %.0f" % (R3_HW, R3_HH)],
+                ["höchster Punkt", "ca. 155", "156", "%.0f" % (R3_PAN_Z0 + pt.AXZ + max(pt.HH / 2, LH_TOP + v52.DIFF_H))],
+                ["Breite Kopf + Halter", "127", "102", "%.0f" % (ARM2_OUT - (LH_Y - CUP_OD / 2))],
+                ["Volumen (Kasten)", "1,27 l", "%.2f l" % (OUT_W * OUT_D * LIDTOP / 1e6), "%.2f l" % (R3_OUT_W * R3_OUT_D * R3_LIDTOP / 1e6)]]
+        tb = ax2.table(cellText=rows, loc="center", cellLoc="center", colWidths=[0.4, 0.2, 0.2, 0.2]); tb.auto_set_font_size(False); tb.set_fontsize(9); tb.scale(1, 1.6)
+        head_txt(fig, "4 · Vergleich der Aussenmasse: v5.4 / Runde 2 / Runde 3")
+        notes(fig, ["Runde 3 ist fast quadratisch (137,5 × 137), aber höher: der freie Raum für die Rückwand (30 × 60 × 40) liegt über der linken X1206-Hälfte.",
+                    "Variante «flach» (nur gerechnet): freier Raum hinter dem X1206, Höhe wie Runde 2 -> 167,5 × 137, Verhältnis 1,22."], y0=0.14)
+        fig.savefig(f"{out}/r3_4_Vergleich_Aussenmasse.png"); plt.close(fig); print("4", flush=True)
+    if not sel or "5" in sel:
+        fig = plt.figure(figsize=(16, 8.6), dpi=100)
+        cols = {"Kamera-Platine": "#3b78c4", "Kamera-Stecker + Flachkabel-Bogen": "#9cc3f0", "Wärmebild-Platine": "#7a2f8f",
+                "Wärmebild-Linsenblock": "#c070d0", "MX1.25-Stecker": "#f0d000", "MX1.25 Kabel (8 mm)": "#f7ea80"}
+        for i, key in enumerate(("v5", "R2", "R3")):
+            op = kopf_optionen()[key]; bx = kopf_boxen(op); res = kopf_pruefung(key, verbose=False)
+            bad = [r for r in res if r[1] < 1.0]
+            ax = fig.add_axes([i / 3 + 0.01, 0.36, 0.31, 0.56]); ax.set_aspect("equal")
+            hw, hh = op["hw"], op["hh"]
+            ax.add_patch(FancyBboxPatch((-hw / 2, -hh / 2), hw, hh, boxstyle="round,pad=0,rounding_size=7", fc="#eeeeee", ec="k", lw=1.5))
+            wi, hi = hw / 2 - pt.SHELL_T, hh / 2 - pt.SHELL_T
+            ax.add_patch(FancyBboxPatch((-wi, -hi), 2 * wi, 2 * hi, boxstyle="round,pad=0,rounding_size=4.5", fc="white", ec="0.4", lw=0.8))
+            for k, q in bx.items():
+                y0, y1, z0, z1 = q[:4]
+                # Ansicht von vorne: y nach links (Blick auf den Kopf), darum -y
+                ax.add_patch(Rectangle((-y1, z0), y1 - y0, z1 - z0, fc=cols.get(k, "#bbbbbb"), ec="k", lw=0.6, alpha=0.75 if "Platine" in k else 0.9))
+            for k in bad:
+                pass
+            cy, cz = op["cam"]; ax.plot([-cy], [cz], "o", mfc="none", mec="#0050c0", ms=10, mew=2)
+            ly, lz = op["tl"] + 7.4, op["tt"] - 10.5; ax.plot([-ly], [lz], "s", mfc="none", mec="#a000a0", ms=10, mew=2)
+            ax.axhline(0, color="k", lw=0.6, ls=":")
+            ax.set_xlim(-hw / 2 - 4, hw / 2 + 4); ax.set_ylim(-hh / 2 - 4, hh / 2 + 4); ax.set_xticks([]); ax.set_yticks([])
+            ax.set_title(op["name"] + ("  ✔" if not bad else "  ✘"), fontsize=10, color="#007000" if not bad else "#b00000")
+            txt = "\n".join("%+.2f mm  %s" % (g, n) for n, g in res[:5])
+            fig.text(i / 3 + 0.01, 0.34, "knappste Stellen (Quader, von vorne + Tiefe):\n" + txt, fontsize=7.6, va="top", family="DejaVu Sans")
+        head_txt(fig, "5 · Kopf geschnitten von vorne: passen Camera Module 3 und Thermal-90? (Platinen massstäblich)")
+        notes(fig, ["Blau Kamera 25 × 24 (+ Stecker / Flachkabel-Bogen hellblau), violett Wärmebild 45 × 22 (Linsenblock hell), gelb MX1.25 + 8 mm Kabel; Kreise / Quadrate = Linsen; Punkte = Höhe Kippachse.",
+                    "v5 / Runde 1: Flachkabel der Kamera hat keinen Platz (Bogen liegt in der Wärmebild-Platine). Runde 2: Kamera-Platine 0 mm vor dem MX1.25-Stecker, Dome überschneiden sich -> geht nicht.",
+                    "Empfehlung Runde 3: übereinander, Linsen genau übereinander (30 mm), Kopf 66 × 64 (+8 / +6 mm). Nebeneinander in einer Ebene bräuchte der Kopf mind. %.0f mm Breite (+30)." % kopf_breite_nebeneinander()],
+              y0=0.115, dy=0.03, fs=8.5)
+        fig.savefig(f"{out}/r3_5_Kopf_Platinen_vorne.png"); plt.close(fig); print("5", flush=True)
+    if not sel or "6" in sel:
+        fig = plt.figure(figsize=(15, 7.4), dpi=100)
+        P = placed_r3(0.0, 0.0, intern=False)
+        keys = ("yoke", "arm2", "head", "side", "holder", "diff", "lens_w", "lens_ir", "cam3", "therm", "tube", "bearing", "turntable", "servo2")
+        wp = lambda p: world_tilt_r3(p, 0.0, 0.0)     # noqa: E731
+        bx = box(-200, 200, R3_LENS_Y + 3.0 + R3_AY, 400, -100, 400)          # Schnitt von oben bei y = Linse
+        img, proj = cr.render({k: I(P[k], box(-200, 400, -200, 400, -100, R3_PAN_Z0 + pt.AXZ + R3_CAM_Z - 3)) for k in keys}, [0.02, 0.0, 1.0], W=600, H=600, zoom=0.9)
+        ax = fig.add_axes([0.0, 0.2, 0.5, 0.72]); ax.imshow(img); ax.set_axis_off(); lim(ax, img)
+        ax.set_title("von oben, geschnitten unter der Kamera: Wärmebild, Servo, Sichtkegel (waagrecht)", fontsize=10)
+        for nm, z, fov, col in (("Kamera 66°", R3_CAM_Z, FOV_CAM3, "#0060d0"), ("Wärmebild 90°", R3_THERM_LENS_Z, FOV_THERM, "#c000c0")):
+            o = wp((pt.HX1 + 0.6, R3_LENS_Y, z)); h = math.radians(fov[0] / 2)
+            for sg in (-1, 1):
+                (u0, v0), (u1, v1) = proj(o), proj(o + np.array([math.cos(h), sg * math.sin(h), 0]) * 120)
+                ax.plot([u0, u1], [v0, v1], color=col, lw=1.4, ls="--")
+        lab(ax, proj, [("Wärmebild-Platine", wp((pt.FB - 6, R3_LENS_Y + 15, R3_THERM_LENS_Z)), 120, -120), ("Tilt-Servo", wp((0, 19, 0)), 120, -60),
+                       ("Halter + Lampen", wp((LH_XC, LH_Y, 0)), -60, -120)], fs=8)
+        img, proj = cr.render({k: P[k] for k in keys}, [0.0, 1.0, 0.0], W=600, H=600, zoom=0.9)
+        ax = fig.add_axes([0.5, 0.2, 0.5, 0.72]); ax.imshow(img); ax.set_axis_off(); lim(ax, img)
+        ax.set_title("von der Seite (Arm 1): senkrechte Sichtkegel", fontsize=10)
+        for nm, z, fov, col in (("Kamera", R3_CAM_Z, FOV_CAM3, "#0060d0"), ("Wärmebild", R3_THERM_LENS_Z, FOV_THERM, "#c000c0")):
+            o = wp((pt.HX1 + 0.6, R3_LENS_Y, z)); h = math.radians(fov[1] / 2)
+            for sg in (-1, 1):
+                (u0, v0), (u1, v1) = proj(o), proj(o + np.array([math.cos(h), 0, sg * math.sin(h)]) * 120)
+                ax.plot([u0, u1], [v0, v1], color=col, lw=1.4, ls="--")
+        u, v = proj(wp((0, 45, 0))); ax.plot([u], [v], "+", color="k", ms=20, mew=2); ax.plot([u], [v], "o", mfc="none", color="k", ms=11, mew=1.4)
+        head_txt(fig, "6 · Kopf Runde 3 (66 × 64): Kamera über Wärmebild, Linsen übereinander auf der Mitte der Kippachse")
+        notes(fig, ["Linsen y %.1f, z %+.1f / %+.1f (Abstand 30 mm; Parallaxe 2 m 0,86°, 8 m 0,21°; Wärmebild-Pixel ca. 1,1°). Sicht geprüft (Neigung 0 / −40 / +30 / −70°): nichts verdeckt." % (R3_LENS_Y, R3_CAM_Z, R3_THERM_LENS_Z),
+                    "Kippachse 43 statt 40 mm über dem Drehteller (sonst streift der höhere Kopf den Gabelboden). Lampen ILS Ø20 (scheinwerfer.md), 2 mm Luft zwischen den Bechern."], y0=0.15)
+        fig.savefig(f"{out}/r3_6_Kopf_oben_seitlich.png"); plt.close(fig); print("6", flush=True)
+    if not sel or "7" in sel:
+        P = placed_r3(-10, 160, intern=False)
+        fig = plt.figure(figsize=(W / 100, H / 100 + 0.9), dpi=100)
+        img, proj = cr.render({k: P[k] for k in AUSSEN if k in P}, [-1.7, 0.75, 0.6], W=W, H=H)
+        ax = fig.add_axes([0, 0.9 / (H / 100 + 0.9), 1, H / (H + 90)]); ax.imshow(img); ax.set_axis_off(); lim(ax, img)
+        lab(ax, proj, [("Status-LED", wt((LH_XC - 1.5, LH_Y, LH_TOP + 6), -10, 160), -60, -60),
+                       ("weiss (ILS Ø20 + Linse)", wt((LH_XC + CUP_LEN / 2, LH_Y, LH_ZW), -10, 160), -190, -30),
+                       ("IR 850 nm (ILS Ø20)", wt((LH_XC + CUP_LEN / 2, LH_Y, LH_ZI), -10, 160), -190, 20),
+                       ("Weitwinkel", (-R3_WALL, R3_WC[0], R3_WC[1]), 40, 90)])
+        head_txt(fig, "7 · Runde 3 schräg vorne")
+        notes(fig, ["Aussen %.1f × %.1f × %.0f mm, Kopf 66 × 64, Halter an der Kippachse (Schwerpunkt auf der Achse, Gewichte geschätzt)." % (R3_OUT_W, R3_OUT_D, R3_LIDTOP)])
+        fig.savefig(f"{out}/r3_7_schraeg_vorne.png"); plt.close(fig); print("7", flush=True)
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "masse_r3":
+    masse_r3()
+    sys.exit(0)
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "kopf":
+    for k in ("v5", "R2", "R3"):
+        kopf_pruefung(k)
+    print("nebeneinander in einer Ebene: Kopf mind. %.0f mm breit" % kopf_breite_nebeneinander())
+    sys.exit(0)
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] in ("masse", "balance"):
     masse() if sys.argv[1] == "masse" else balance_r2()
     sys.exit(0)
@@ -1227,6 +1892,8 @@ if __name__ == "__main__":
         c, d, p, y = lamp_dir_r2(s)
         print("Runde 2 Lampe", "weiss" if s > 0 else "IR", "nach unten %.2f°, seitlich %.2f°" % (p, y))
     if len(sys.argv) > 1 and sys.argv[1] == "bilder":
+        bilder_r3(sys.argv[2:])
+    elif len(sys.argv) > 1 and sys.argv[1] == "bilder_r2":
         bilder_r2(sys.argv[2:])
     elif len(sys.argv) > 1 and sys.argv[1] == "bilder_r1":
         bilder_r1(sys.argv[2:])
