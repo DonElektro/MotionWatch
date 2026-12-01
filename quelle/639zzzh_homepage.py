@@ -1246,9 +1246,11 @@ HP_GV_TX = {                                                 # the chips of the 
 _HP_LANGS = ("de", "en", "fr", "it", "rm")
 # Fragebogen des Besitzers (28.11.2026): jede Kachel bekommt ein Symbol als kleine Bewegungs-Skizze (Strich-Zeichnung, Inline-SVG,
 # einfarbig mit currentColor, keine Emojis) - pro Kachel-Buchstabe von HP_LINKS ein Eintrag (eine neue Kachel = eine Zeile hier,
-# der Selbsttest verlangt es). Schalter auf der Seite «Text» / «Symbol + Text» (ab Werk) / «Nur Symbol», gemerkt im Browser
-# (localStorage «mw.hp.ansicht», ohne Speicher ab Werk). «Text» = wie bisher (mit Emoji), «Symbol + Text» = Symbol statt Emoji,
-# «Nur Symbol» = Titel als Tooltip und aria-label.
+# der Selbsttest verlangt es). Schalter auf der Seite «Text» / «Symbol + Text» / «Nur Symbol», gemerkt im Browser.
+# «Text» = wie bisher (mit Emoji), «Symbol + Text» = Symbol statt Emoji, «Nur Symbol» = Titel als Tooltip und aria-label.
+# Besitzer 30.11.2026: auf der Homepage nur noch «Text» - ab Werk «Text», der Schalter ist ausgeblendet (hidden) und erscheint
+# nur in der Vorschau des Admins (MoveEye /startbilder/vorschau). Neuer Speicher-Schlüssel «mw.hp.ansicht.2»: eine früher unter
+# «mw.hp.ansicht» gemerkte Wahl gilt nicht mehr, alle sehen nach dem Update «Text». Symbole und Schalter bleiben im Code.
 HP_SYM = {
     # MoveEye live: der Schwenkkopf mit Kamera, darüber der Schwenk-Bogen
     "m": '<path d="M9 17h19a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z"/><path d="M31 20l7-3v15l-7-3"/>'
@@ -1279,18 +1281,19 @@ HP_VIEW_TX = {                                               # the switch «Ansi
     "btn.vs": ("Nur Symbol", "Symbol only", "Symbole seul", "Solo simbolo", "Mo simbol"),
 }
 # the switch, last item of <main> (so every variant of 639zzzzf has it, also where a test swaps <main>): the script waits for
-# DOMContentLoaded - the language script of the page has translated the texts by then; without localStorage: «Symbol + Text»
-HP_VIEW_JS = r"""(function(){var K="mw.hp.ansicht",M=document.currentScript&&document.currentScript.closest("main");if(!M)return;
+# DOMContentLoaded - the language script of the page has translated the texts by then; without localStorage: «Text»
+# (30.11.2026: default «Text», new key; the switch is hidden except in the admin's preview /startbilder/vorschau)
+HP_VIEW_JS = r"""(function(){var K="mw.hp.ansicht.2",M=document.currentScript&&document.currentScript.closest("main");if(!M)return;
 function rd(){try{return localStorage.getItem(K)}catch(e){return null}}
 function wr(v){try{localStorage.setItem(K,v)}catch(e){}}
 function em(s){var i=s.indexOf(" ");return i>0&&!/[A-Za-zÀ-ɏ0-9]/.test(s.slice(0,i))?s.slice(i+1):s}
-function set(v){if(v!=="t"&&v!=="s")v="st";M.classList.remove("v-t","v-st","v-s");M.classList.add("v-"+v);
+function set(v){if(v!=="st"&&v!=="s")v="t";M.classList.remove("v-t","v-st","v-s");M.classList.add("v-"+v);
 M.querySelectorAll(".tile .tt").forEach(function(e){if(e.getAttribute("data-o")==null)e.setAttribute("data-o",e.textContent);
 var o=e.getAttribute("data-o"),n=em(o),t=e.closest(".tile");e.textContent=v==="t"?o:n;
 if(v==="s"){t.setAttribute("title",n);if(t.tagName==="A")t.setAttribute("aria-label",n);else e.removeAttribute("aria-hidden")}
 else{t.removeAttribute("title");t.removeAttribute("aria-label")}});
 M.querySelectorAll(".vsw button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-v")===v?"true":"false")})}
-function go(){set(rd());M.querySelectorAll(".vsw button").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-v");wr(v);set(v)})})}
+function go(){if(/\/startbilder\/vorschau/.test(location.pathname))M.querySelectorAll(".vsw").forEach(function(e){e.hidden=false});set(rd());M.querySelectorAll(".vsw button").forEach(function(b){b.addEventListener("click",function(){var v=b.getAttribute("data-v");wr(v);set(v)})})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();"""
 
 
@@ -1298,9 +1301,9 @@ def hp_view_html(i=0):
     """the switch «Ansicht: Text / Symbol + Text / Nur Symbol» (in language i of _HP_LANGS) and its script"""
     import html as _h
     e = lambda x: _h.escape(x, quote=True)
-    b = "".join('<button type="button" data-v="%s" data-t="btn.v%s" aria-pressed="%s">%s</button>' % (v, v, "true" if v == "st" else "false", e(HP_VIEW_TX["btn.v" + v][i]))
+    b = "".join('<button type="button" data-v="%s" data-t="btn.v%s" aria-pressed="%s">%s</button>' % (v, v, "true" if v == "t" else "false", e(HP_VIEW_TX["btn.v" + v][i]))
                 for v in ("t", "st", "s"))
-    return ('<div class="vsw" role="group" aria-labelledby="vsw-l"><span id="vsw-l" data-t="btn.v">%s</span>%s</div><script>%s</script>'
+    return ('<div class="vsw" role="group" aria-labelledby="vsw-l" hidden><span id="vsw-l" data-t="btn.v">%s</span>%s</div><script>%s</script>'
             % (e(HP_VIEW_TX["btn.v"][i]), b, HP_VIEW_JS))
 
 
@@ -1377,7 +1380,7 @@ def hp_links_html(L="de", kap=None, rob=None, rob_eigen=None, gv_eigen=None):
             chips += '<span class="kl" data-t="gv.kap">%s</span>' % kw + "".join(
                 '<a class="chip" href="%s"><span class="kw" data-t="gv.kap">%s</span><b>%d</b></a>' % (e(kap_href % n), kw, n) for n in kap)
         out.append('<div class="tile t-g">%s<div class="chips" role="group" aria-labelledby="t-g">%s</div></div>' % (head, chips))
-    return '<main class="tiles n%d">' % len(out) + "".join(out) + hp_view_html(i) + '</main>'
+    return '<main class="tiles n%d v-t">' % len(out) + "".join(out) + hp_view_html(i) + '</main>'
 
 
 # the tiles (simple page and every variant of 639zzzzf): one screen high together with the title (.first), clamp() by width AND
@@ -1421,7 +1424,7 @@ a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:foc
 .v-s>.tile,.v-s.n6>.tile,.v-s.n5>.t-i:last-child{grid-column:auto}.v-s>.t-g,.v-s.n5>.t-g{grid-column:span 2}.v-s.n6>.t-g{grid-column:span 3}
 @media (min-width:1000px){.tiles.v-s{grid-template-columns:repeat(6,1fr)}.tiles.v-s.n6{grid-template-columns:repeat(7,1fr)}.v-s.n6>.t-g{grid-column:span 2}}
 .vsw{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:12.5px;color:var(--mut,#9aa3ad)}
-.vsw span{margin-right:4px}
+.vsw[hidden]{display:none}.vsw span{margin-right:4px}
 .vsw button{font:inherit;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line,#2c333c);background:transparent;color:var(--mut,#9aa3ad);cursor:pointer}
 .vsw button[aria-pressed=true]{border-color:#e8a54b;color:#e8a54b}.vsw button:focus-visible{outline:none;box-shadow:0 0 0 3px #e8a54b}
 """
@@ -1744,8 +1747,8 @@ def homepage_selftest():
     assert all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in (1, 2, 3)) and "kapitel=4" not in ix, "22.11.2026: chapter chips"
     assert "kapitel=" not in hp_index_html([]) and "gv.all" in hp_index_html([]), "without chapters: only «Ganzes Spiel»"
     ix5 = hp_index_html([], False, False)
-    assert ix.count('class="tile t-') == 6 and 'class="tiles n6"' in ix and ix5.count('class="tile t-') == 5 and "roboter=1" not in ix5 \
-        and 'class="tiles n5"' in ix5, "22.11.2026: «🤖 Roboter-Labor» only with a Sim that knows ?roboter=1"
+    assert ix.count('class="tile t-') == 6 and 'class="tiles n6 v-t"' in ix and ix5.count('class="tile t-') == 5 and "roboter=1" not in ix5 \
+        and 'class="tiles n5 v-t"' in ix5, "22.11.2026: «🤖 Roboter-Labor» only with a Sim that knows ?roboter=1"
     assert not hp_roboter("3.79.0") and hp_roboter(HP_ROBOTER_SIM) and hp_roboter("3.95.0") and not hp_roboter(""), "HP_ROBOTER_SIM"
     lr, ls = hp_links_html("de", [], True, True), hp_links_html("de", [], True, False)
     assert 'href="Roboter/"' in lr and "roboter=1" not in lr and 'href="Sim/?roboter=1"' in ls and 'href="Roboter/"' not in ls, \
@@ -1767,6 +1770,8 @@ def homepage_selftest():
     assert all(len(v) == 5 and all(v) for v in HP_VIEW_TX.values()) and all(k in hp_tiles_tx() for k in HP_VIEW_TX), "switch «Ansicht»: 5 languages"
     assert ix.count('class="vsw"') == 1 and ix.index('class="vsw"') < ix.index("</main>") and all('data-v="%s"' % v in ix for v in ("t", "st", "s")) \
         and "try{localStorage" in ix and ix.count("mw.hp.ansicht") == 1, "28.11.2026: switch inside <main>, localStorage only in try"
+    assert 'class="vsw" role="group" aria-labelledby="vsw-l" hidden>' in ix and 'v-t">' in ix and 'data-v="t" data-t="btn.vt" aria-pressed="true"' in ix \
+        and '"mw.hp.ansicht.2"' in ix and 'v="t"' in HP_VIEW_JS, "30.11.2026 (Besitzer): homepage only «Text», switch hidden, new key"
     assert DEFAULTS.get("hp_info_on") is True and "hp_info_on" in USER_SETTINGS_DENY and hp_part("Info/index.html") == "info" and _hp_ours("Info/index.html")
     pg = hp_info_page().decode("utf-8")
     assert not INFO_HTML_GZ or ("[data-mw-exit]{display:none!important}" in pg and "/info/ask" not in pg
