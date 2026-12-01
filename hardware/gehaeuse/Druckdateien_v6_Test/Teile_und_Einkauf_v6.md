@@ -7,11 +7,11 @@
 
 | Nr | Teil | Anz. | Material | ca. g | ca. h |
 |---|---|---|---|---|---|
-| 01 | Unterteil | 1 | PETG | 158 | 13,3 |
-| 02 | Deckel | 1 | PETG / ASA | 69 | 5,9 |
-| 03 | Drehteller mit Mulde, Schienen und Kabelhaken | 1 | PETG | G03 | H03 |
-| 04 | Bügel rechts (Servo-Lasche + rechte Bodenhälfte) | 1 | PETG / ASA | G04 | H04 |
-| 05 | Bügel links + Mitte (Lager 61800 + 685) | 1 | PETG / ASA | G05 | H05 |
+| 01 | Unterteil | 1 | PETG | 149 | 12,5 |
+| 02 | Deckel | 1 | PETG / ASA | 64 | 5,5 |
+| 03 | Drehteller mit Mulde, Schienen und Kabelhaken | 1 | PETG | 17 | 1,6 |
+| 04 | Bügel rechts (Servo-Lasche + rechte Bodenhälfte) | 1 | PETG / ASA | 16 | 1,4 |
+| 05 | Bügel links + Mitte (Lager 61800 + 685) | 1 | PETG / ASA | 20 | 1,8 |
 | 06 | Kopf 66 × 64 | 1 | PETG / ASA | 30 | 2,6 |
 | 07 | Seitendeckel | 1 | PETG / ASA | 5 | 0,6 |
 | 08 | Lampenhalter | 1 | ASA | 23 | 2,0 |
@@ -21,8 +21,8 @@
 | 15 | DS18B20-Käfig | 1 | PETG | 1 | 0,3 |
 | 16 | Innenhalter X1206 | 1 | PETG | 7 | 0,7 |
 | 17 | Fuss | 4 | TPU / PETG | 5 | 1,0 |
-| 18 | Halter Wand / Baum | 1 | PETG | 139 | 11,8 |
-| | **Summe** | | | **ca. 485 g** | **ca. 43 h** |
+| 18 | Halter Wand / Baum | 1 | PETG | 128 | 10,8 |
+| | **Summe** | | | **ca. 475 g** | **ca. 42 h** |
 
 ## Einkauf (neu für v6)
 
@@ -45,7 +45,7 @@
 | Schraube 1/4"-20 × 16 mit Rändelkopf (Halter -> Stativmutter) | 1 | | ca. 3 (Schätzung) |
 | **Summe (ohne Filament, ohne Elektronik aus v5.3)** | | | **ca. 140** |
 
-Dazu Filament: PETG ca. 0,45 kg (davon Halter Wand / Baum 0,14 kg), ASA ca. 30 g, TPU 95A ca. 10 g (eigene Rollen). Stativmutter 1/4" und Füsse wie v5.3.
+Dazu Filament: PETG ca. 0,44 kg (davon Halter Wand / Baum 0,13 kg), ASA ca. 30 g, TPU 95A ca. 10 g (eigene Rollen). Stativmutter 1/4" und Füsse wie v5.3.
 
 ## Kleinteile und wohin sie kommen
 

@@ -25,7 +25,7 @@ wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
 
 - **Bügel:** drei gleich hohe Laschen (5 dick, 28 tief, oben Halbkreis r 14 um die Kippachse): links aussen (Lager 685,
   Stift Ø5), Mitte (Lager 61800, Rohr 10 × 1), rechts aussen (Servo-Horn einarmig nach unten, innen eingelassen). Lampenfach
-  35,9, Kopffach 69, **Gesamtbreite 120,4** (Halter ↔ linke Lasche 1,0 statt 1,5 mm Luft). Boden bündig mit den äusseren
+  36,4, Kopffach 69, **Gesamtbreite 120,4** (Halter ↔ linke Lasche 1,0 statt 1,5 mm Luft). Boden bündig mit den äusseren
   Laschen, aussen unten r 6 gerundet (U), innen Kehlen r 6, alle senkrechten Kanten 0,6 gebrochen; keine Stützen, kein Clip.
 - **Pan-Achse in der Mitte des Bügels** (Kopf-Mitte 20,7 mm daneben). Die Kippachse liegt 5 mm höher (48 über dem Teller),
   damit der Boden 10 dick sein kann (Kopf / Halter drehen bis 2,6 / 3,0 mm darüber).
@@ -37,7 +37,7 @@ wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
 - Aussen am Boden (ab |y| 34 von der Pan-Achse) 45° hoch auf z 2,7: die Kabelschlaufe bleibt ≥ 9,5 mm frei.
 - **Kasten innen 160** (R8: 175, R7: 186), aussen **165,5 × 137 × 94**: der Bügel schwenkt nur bis r 61; kürzer verhindert
   der Freiraum 30 mm hinter X1206 / Pi.
-- Gewicht: Teil 1 28 g, Teil 2 21 g, Teller 24 g (PETG). Trägheit um die Pan-Achse etwa wie Runde 8 (Halter und Kopf liegen
+- Gewicht gedruckt (40 % Füllung, geschätzt): Teil 1 ca. 20 g, Teil 2 ca. 16 g, Teller ca. 17 g (voll: 28 / 21 / 24 g). Trägheit um die Pan-Achse etwa wie Runde 8 (Halter und Kopf liegen
   jetzt beidseits der Achse).
 - **Festigkeit (grob, `festigkeit_r9`, Sturz 300 g wie Runde 6/7):** Boden aussen (Kragarm ab der Mulde) 2,2; Einsätze
   (Kippen an der Mulden-Kante) 11,8; Lager 2,6; Rohr 16,7; Nabe 5,0 (bleibt das schwächste Glied am Halter); Lasche bei Last
@@ -46,15 +46,25 @@ wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
   IR-Kegel (50°, Annahme) streift ab 45° nach unten Schiene und Boden (Runde 8: ab 55–60°); Wärmebild sieht ab 30° nach unten
   den Boden (wie bisher).
 
-PRUEFUNG_R9
+**Prüfung Runde 9** (`check6.py`, Kasten innen 160, `Druckdateien_v6_Test/Pruefung_v6.txt`):
 
-## Druckfassung Beta (Runde 8, 01.12.2026)
+| Prüfung | Ergebnis |
+|---|---|
+| Kollision Pan ±90°, Neigung ±70°, 5°-Schritte | alles OK: Halter ↔ Bügel links 2,0 mm, Kopf ↔ Bügel rechts 2,5, Kopf ↔ Bügel links 2,7, Kopf ↔ Teller 6,4; Klemme ≥ 18,4 (Soll 10), stehende Kabel ≥ 32, Schlaufe ≥ 9,9 (Soll 9,5) |
+| Wandstärke fein | Bügel und Teller ohne dünne Wände; gemeldet nur Messstellen an der auslaufenden Schienenkante (Keil auf dem Teller) und am Rand der Kehlen; übrige Teile wie Runde 8 |
+| Überhänge | 04 / 05 liegend auf der Rückseite ohne Stützen (Lager- und Einsatzlöcher mit Tropfen-Dach); 03 aufrecht, nur kurze Brücken (Horn-Tasche 6,4 breit, Senkungen, Kugelrille) |
+| Passungen | 61800 Ø19,1 / 685 Ø11,1 / Einsätze Ø4,0 (je mit Dach), Teller M3 Ø3,4 + Senkung Ø6,5 × 3, Horn-Mittelloch Ø5,5 |
+| Bauraum | Teil 04 / 05 je 63 × 60 × 28, Teller 83 × 68 × 15, Unterteil 165,5 × 149; alle Platten in 220 × 220 |
+
+
+## Druckfassung Beta (Runde 8, ab Runde 9 mit dem neuen Bügel, 01.12.2026)
 
 Auftrag «druckreif machen» mit der Gabel-Variante C. Quelle `../Quellcode/v6/v6_druck.py` (Teile, Druckrichtung, STL,
 Platten, Bilder), Prüfung `../Quellcode/v6/check6.py` (Kollision, Wandstärke fein, Überhang, Passungen, Bauraum) ->
 `../Druckdateien_v6_Test/Pruefung_v6.txt`. STL, Teile- und Einkaufsliste, Montage: `../Druckdateien_v6_Test/`.
 Druckplatten (3MF) und Bilder nur im Beta-ZIP «MoveEye_Gehaeuse_v6_Beta.zip» (für die MoveEye-Werkstatt «Bauen», nicht im
-Repository): 37 Dateien, 16'787'117 Bytes, SHA-256 `18b29064122b5a8c343cb7950577931ccbaf7ce6bc8cadc0edd9142f860a4ae2`.
+Repository): 42 Dateien, 17'160'457 Bytes, SHA-256 `1f04f9414ec44f4b4acc63abd7f9180d569c2e2773bb956c69f378de43f6d990`
+(Stand Runde 9).
 
 Ergebnis `check6.py` (Kasten innen 175; Abstände über Punkte IM Material, Raster 1 mm, ca. ± 1 mm):
 
@@ -76,7 +86,7 @@ LED-Sockel füllte die weisse Becherbohrung (seit Runde 2) -> frei.
 `"version": "6.0.0"`; Teile 01–08, 10–18 aus `v6_druck.TEILE` (Name, Datei, Material, Füllung, Stützen, Anzahl) statt der
 v5.3-Teile; Druckplatten A–G; Stückliste / Einkauf aus `Teile_und_Einkauf_v6.md` (ILS-Lampen RS 773-4716 / 188-0400,
 Carclo 10196, Fischer ICK LED R 23,5 × 14 G, 61800-2RS, 685-2RS, Rohr 10 × 1, Stift Ø5 × 18, Einsätze, Schrauben, Moosgummi,
-Spiralband, TPU-Dichtung); Montage aus `Montage_v6.md`; Masse aussen 180,5 × 137 × 94 mm (ohne Kopf); Varianten (Halter
+Spiralband, TPU-Dichtung); Montage aus `Montage_v6.md`; Masse aussen 165,5 × 137 × 94 mm (ohne Kopf); Varianten (Halter
 Wand / Baum); Simulator-Modelle mit `werkzeuge/gehaeuse_bauen.py --sim`; danach `werkzeuge/bau_pruefen.py --festhalten`.
 Die Druckdateien wandern dann von `Druckdateien_v6_Test/` nach `Druckdateien/v6/` (Namen ohne «Test»).
 

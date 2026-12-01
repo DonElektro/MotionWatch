@@ -45,7 +45,7 @@ Pan-Achse (04 rechts, 05 links + Mitte), auf dem neuen Drehteller 03 von unten v
 
 Plattenvorschlag: A Unterteil · B Deckel · C Drehteller, Bügel rechts, Bügel links + Mitte, Kopf, Seitendeckel, Käfig · D (ASA)
 Lampenhalter, Diffusor · E Kammklemme A + B, Innenhalter, 4 Füsse · F (TPU) Streifen, Dichtung · G Halter Wand / Baum.
-Alle Teile passen in 220 × 220 mm (grösstes: Halter Wand / Baum ca. 188,5 × 152, Unterteil ca. 180,5 × 149; Werte in `Pruefung_v6.txt`).
+Alle Teile passen in 220 × 220 mm (grösstes: Halter Wand / Baum ca. 173,5 × 152, Unterteil ca. 165,5 × 149; Werte in `Pruefung_v6.txt`).
 
 ## Vor dem Druck nachmessen (sonst passt es nicht)
 
