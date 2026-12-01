@@ -6,7 +6,8 @@
 #    after ~6 s; the watchdog only steps in when that did not help for minutes, so the two never fight.
 #  * AI: switched on, model loaded, frames come, but the AI has not run for 5 minutes (status stuck) -> the AI is loaded
 #    again (only that part); 3 times in an hour -> MoveEye restarts.
-#  * web page: http(s)://127.0.0.1:<port>/sw.js does not answer 4 times in a row (2 minutes) -> MoveEye restarts.
+#  * web page: http(s)://127.0.0.1:<port>/sw.js (and the secure page, port + 1) does not answer 3 times in a row (every 10 s)
+#    -> diagnosis, only the web server afresh; again within 10 minutes -> MoveEye restarts (01.12.2026, see WEBPROBE below).
 # A restart uses the same path as the update / pause (save settings, finish the recording, os.execv, same PID - the
 # autostart and the systemd watchdog stay happy). Brake: at least 5 minutes running (doubled after each restart, at most
 # 1 hour), at most 2 restarts per hour and 6 per day (kept in <data>/selfheal.json, written only when it restarts). When
@@ -18,10 +19,10 @@ SELFHEAL = {"on": os.environ.get("MOTIONWATCH_NO_SELFHEAL", "") != "1", "t0": ti
 SELFHEAL_LOOP_S = 90.0                 # camera loop without a sign of life
 SELFHEAL_FRAME_S = 150.0               # «connected», loop alive, but no new frame
 SELFHEAL_AI_S = 300.0                  # the AI has not run although it should
-SELFHEAL_WEB_FAILS = 4                 # probes in a row without an answer (every 30 s)
+SELFHEAL_WEB_FAILS = 3                 # probes in a row without an answer (every 10 s, WEBPROBE)
 SELFHEAL_GRACE_S = 180.0               # after a start: the camera / simulator may take a while
 SELFHEAL_PER_HOUR, SELFHEAL_PER_DAY = 2, 6
-_SH_TEST = os.environ.get("MOTIONWATCH_SELFHEAL_TEST", "")   # tests only: «web» / «loop» pretend that part hangs
+_SH_TEST = os.environ.get("MOTIONWATCH_SELFHEAL_TEST", "")   # tests only: «web» / «loop» pretend that part hangs, «timing»: only short times
 if _SH_TEST:
     SELFHEAL_GRACE_S = float(os.environ.get("MOTIONWATCH_SELFHEAL_GRACE", "20"))
 
@@ -159,8 +160,8 @@ def _sh_busy():
     return False
 
 
-def _sh_web_probe():
-    """does the own web page answer? any HTTP answer counts (also 401 / 404)"""
+def _sh_web_probe(port=None, https=None, timeout=8.0):
+    """does the own web page answer? any HTTP answer counts (also 401 / 404). None = no web page running"""
     import http.client
     web = globals().get("WEB")
     if web is None or not getattr(web, "serving", False):
@@ -168,21 +169,218 @@ def _sh_web_probe():
     host = WEB_OPTS.get("bind") or "127.0.0.1"
     if host in ("0.0.0.0", "", "::"):
         host = "127.0.0.1"
-    port = int(CFG["web_port"])
+    port = int(port or CFG["web_port"])
+    https = WEB_OPTS.get("https") if https is None else https
     if _SH_TEST == "web":
         port = 1                                          # tests: nobody answers there
     try:
-        if WEB_OPTS.get("https"):
+        if https:
             import ssl
-            con = http.client.HTTPSConnection(host, port, timeout=8, context=ssl._create_unverified_context())
+            con = http.client.HTTPSConnection(host, port, timeout=timeout, context=ssl._create_unverified_context())
         else:
-            con = http.client.HTTPConnection(host, port, timeout=8)
+            con = http.client.HTTPConnection(host, port, timeout=timeout)
         con.request("GET", "/sw.js", headers={"User-Agent": "MoveEye-selfheal"})
         con.getresponse().read(64)
         con.close()
         return True
     except Exception:
         return False
+
+
+# ---- Web-Wächter (Besitzer 01.12.2026: «zwei- bis dreimal über den Browser nicht erreichbar») ----------------------------
+# A thread asks the own web page (and the secure page https, port + 1) every 10 s with a real HTTP request (5 s limit).
+# 3 times in a row no answer -> a diagnosis into the log and <data>/diagnose/web_*.txt (threads with their stacks, open
+# connections per state, live pictures, memory), then ONLY the web server starts afresh (camera, alarm, protection keep
+# running). Is it again without an answer within 10 minutes -> MoveEye restarts (selfheal_restart: os.execv, same PID, the
+# brake above). WEBPROBE feeds the status box on the Pi screen (639zzzzzzzs) and /api/state.
+WEBPROBE = {"main": {}, "https": {}, "started": False, "web_restart": {}, "last_diag": "", "busy": False}
+WEBPROBE_S = 10.0 if not _SH_TEST else 2.0
+WEBPROBE_TIMEOUT_S = 5.0 if not _SH_TEST else 2.0
+WEBPROBE_FAILS = SELFHEAL_WEB_FAILS
+WEB_ONLY_AGAIN_S = 600.0               # a second hang within 10 min after «only the web page afresh» -> MoveEye restarts
+
+
+def webprobe_targets():
+    """[(which, port, https)] - the servers that run now"""
+    out = []
+    web = globals().get("WEB")
+    if web is None or not getattr(web, "serving", False):
+        return out
+    out.append(("main", int(CFG["web_port"]), bool(WEB_OPTS.get("https"))))
+    if STATE.get("https_port"):
+        out.append(("https", int(STATE["https_port"]), True))
+    return out
+
+
+def webprobe_once():
+    """one round: ask every server; returns {which: ok}"""
+    res = {}
+    for which, port, https in webprobe_targets():
+        t0 = time.monotonic()
+        ok = _sh_web_probe(port, https, WEBPROBE_TIMEOUT_S)
+        if ok is None:
+            continue
+        e = WEBPROBE[which]
+        e.update(t=time.time(), port=port, https=https, ms=int((time.monotonic() - t0) * 1000) if ok else None, ok=ok)
+        e["fails"] = 0 if ok else int(e.get("fails") or 0) + 1
+        if ok:
+            e["ok_t"] = time.time()
+        res[which] = ok
+    return res
+
+
+def web_ok_state():
+    """True = every running server answered last time, False = one did not (red), None = not known yet / no web page"""
+    vals = [e.get("ok") for e in (WEBPROBE["main"], WEBPROBE["https"]) if e.get("t") and time.time() - e["t"] < 60]
+    if not vals:
+        return None
+    return all(vals)
+
+
+def web_diag(why, which=""):
+    """a diagnosis of the web page: into the log (short) and into <data>/diagnose/web_<time>.txt (long, the newest 5 stay)"""
+    import traceback
+    now = time.time()
+    lines = ["MoveEye %s - web diagnosis %s" % (APP_VERSION, datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
+             "why: %s (%s)" % (why, which or "-"), "running for: %d s" % int(now - SELFHEAL["t0"])]
+    for k in ("main", "https"):
+        e = WEBPROBE.get(k) or {}
+        if e:
+            lines.append("probe %s: port %s ok=%s fails=%s last answer %s s ago" % (k, e.get("port"), e.get("ok"), e.get("fails"),
+                         int(now - e["ok_t"]) if e.get("ok_t") else "never"))
+    ths = threading.enumerate()
+    names = {}
+    for t in ths:
+        n = re.sub(r"\d+", "#", t.name or "?")
+        names[n] = names.get(n, 0) + 1
+    lines.append("threads: %d - " % len(ths) + ", ".join("%s ×%d" % (k, v) for k, v in sorted(names.items(), key=lambda x: -x[1])[:25]))
+    try:
+        st_ = globals().get("STREAMS") or {}
+        lines.append("live pictures (streams): %s of 16, per address: %s" % (st_.get("n"), dict(st_.get("ip") or {})))
+        lines.append("viewers: %s · web_viewers %s" % (viewers_now(), STATE.get("web_viewers")))
+    except Exception:
+        pass
+    ports = {int(e.get("port")) for e in (WEBPROBE["main"], WEBPROBE["https"]) if e.get("port")}
+    try:
+        names_ = {"01": "ESTABLISHED", "02": "SYN_SENT", "03": "SYN_RECV", "04": "FIN_WAIT1", "05": "FIN_WAIT2", "06": "TIME_WAIT",
+                  "07": "CLOSE", "08": "CLOSE_WAIT", "09": "LAST_ACK", "0A": "LISTEN", "0B": "CLOSING"}
+        for port in sorted(ports):
+            cnt = {}; backlog = ""
+            for fn in ("/proc/net/tcp", "/proc/net/tcp6"):
+                try:
+                    with open(fn) as f:
+                        next(f)
+                        for ln in f:
+                            c = ln.split()
+                            if int(c[1].rsplit(":", 1)[1], 16) != port:
+                                continue
+                            stt = names_.get(c[3], c[3])
+                            cnt[stt] = cnt.get(stt, 0) + 1
+                            if stt == "LISTEN":
+                                backlog = " (waiting to be accepted: %d)" % int(c[4].split(":")[1], 16)
+                except OSError:
+                    pass
+            lines.append("connections port %d: %s%s" % (port, ", ".join("%s %d" % kv for kv in sorted(cnt.items())) or "none", backlog))
+    except Exception as e:
+        lines.append("connections: %s" % e)
+    try:
+        lines.append("open files: %d" % len(os.listdir("/proc/self/fd")))
+        with open("/proc/self/status") as f:
+            lines += [ln.strip() for ln in f if ln.startswith(("VmRSS", "VmHWM", "Threads"))]
+        with open("/proc/meminfo") as f:
+            lines += [ln.strip() for ln in f if ln.startswith(("MemAvailable", "SwapFree"))]
+        lines.append("load: %s" % " ".join("%.2f" % x for x in os.getloadavg()))
+    except Exception:
+        pass
+    lines.append("")
+    frames = sys._current_frames()
+    for t in ths:
+        fr = frames.get(t.ident)
+        if fr is None:
+            continue
+        lines.append("--- thread %s (%s)" % (t.name, "daemon" if t.daemon else "main"))
+        lines += [x.rstrip() for x in traceback.format_stack(fr)[-12:]]
+    text = "\n".join(lines)
+    path = ""
+    try:
+        d = os.path.join(DATA_DIR, "diagnose"); os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, "web_" + datetime.now().strftime("%Y%m%d_%H%M%S") + ".txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        old = sorted(x for x in os.listdir(d) if x.startswith("web_") and x.endswith(".txt"))
+        for x in old[:-5]:
+            os.remove(os.path.join(d, x))                   # only the own diagnosis files, the newest 5 stay
+    except OSError:
+        path = ""
+    WEBPROBE["last_diag"] = path
+    log_event("sys", ("Web watchdog: %s - %s; diagnosis: %s" % (why, " · ".join(lines[3:9]), path or "-"))[:900])
+    return text
+
+
+def web_restart_only(which):
+    """start only this web server afresh (the old one: stop accepting, close the socket); camera and alarm keep running"""
+    e = WEBSRV.get(which) if "WEBSRV" in globals() else None
+    if not e:
+        return False
+    srv = e["srv"]
+    try:
+        srv._BaseServer__shutdown_request = True              # serve_forever ends at its next round
+        srv.socket.close()
+    except Exception:
+        pass
+
+    def work():
+        end = time.time() + 20
+        while time.time() < end:
+            try:
+                new = web_make_server(e["bind"], e["port"], e["app"], e["ctx"])
+            except OSError:
+                time.sleep(0.5); continue
+            log_event("web", f"Web watchdog: the web page ({which}, port {e['port']}) started afresh")
+            web_serve(which, e["bind"], e["port"], e["app"], e["ctx"], new)
+            return
+        log_event("web", f"Web watchdog: port {e['port']} stays busy - the web page ({which}) could not start afresh")
+    threading.Thread(target=work, daemon=True, name="web-" + which).start()
+    WEBPROBE["web_restart"][which] = time.time()
+    WEBPROBE[which]["fails"] = 0
+    _sh_note("web", "The web page did not answer · web page started afresh")
+    return True
+
+
+def webwatch_decide(now=None):
+    """after a probe round: 3 × no answer -> diagnosis + only the web page afresh; again within 10 min -> MoveEye restarts"""
+    now = now or time.time()
+    if not SELFHEAL["on"] or now - SELFHEAL["t0"] < SELFHEAL_GRACE_S or _sh_busy():
+        return ""
+    for which in ("main", "https"):
+        e = WEBPROBE[which]
+        if int(e.get("fails") or 0) < WEBPROBE_FAILS:
+            continue
+        again = now - WEBPROBE["web_restart"].get(which, 0) < WEB_ONLY_AGAIN_S
+        web_diag("no answer %d × in a row" % e["fails"] + (" (again after a fresh start of the web page)" if again else ""), which)
+        if not again and web_restart_only(which):
+            return "web_only"
+        e["fails"] = 0
+        selfheal_restart("web", "The web page did not answer")
+        return "web"
+    return ""
+
+
+def webprobe_loop():
+    while True:
+        try:
+            webprobe_once()
+            webwatch_decide()
+        except Exception as e:
+            print(f"web watchdog: {e}")
+        time.sleep(WEBPROBE_S)
+
+
+def webprobe_start():
+    if WEBPROBE["started"]:
+        return
+    WEBPROBE["started"] = True
+    threading.Thread(target=webprobe_loop, daemon=True, name="webprobe").start()
 
 
 def selfheal_check():
@@ -226,18 +424,8 @@ def selfheal_check():
             return "ai"
     else:
         SELFHEAL["ai_since"] = None
-    # --- the web page (every 30 s)
-    if now - SELFHEAL["web_t"] >= 30:
-        SELFHEAL["web_t"] = now
-        ok = _sh_web_probe()
-        if ok is False:
-            SELFHEAL["web_fail"] += 1
-            if SELFHEAL["web_fail"] >= SELFHEAL_WEB_FAILS:
-                SELFHEAL["web_fail"] = 0
-                selfheal_restart("web", "The web page did not answer")
-                return "web"
-        else:
-            SELFHEAL["web_fail"] = 0
+    # --- the web page: its own thread (webprobe_loop, every 10 s, 3 × -> web page afresh, then MoveEye) - 01.12.2026
+    webprobe_start()
     return ""
 
 
