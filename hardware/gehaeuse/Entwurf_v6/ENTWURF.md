@@ -1,4 +1,4 @@
-# Gehäuse v6 – Entwurf Runde 1–8 und Druckfassung Beta (30.11. / 01.12.2026)
+# Gehäuse v6 – Entwurf Runde 1–9 und Druckfassung Beta (30.11. / 01.12.2026)
 
 **Entwurf + Beta-Druckfassung (ungetestet).** Kein Release, `bau.json` und alle Bau-Infos bleiben unverändert; die Beta-STL
 liegen in [`../Druckdateien_v6_Test/`](../Druckdateien_v6_Test/LIESMICH.md).
@@ -7,11 +7,46 @@ lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während 
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: Standard ist jetzt Runde 8 (`V6_RUNDE=8`); die Bilder der Runde 7 mit
+Im Ordner `Quellcode/v6/`: Standard ist jetzt Runde 9 (`V6_RUNDE=9`, Runde 8 mit `V6_RUNDE=8`); die Bilder der Runde 7 mit
 `V6_RUNDE=7 V6_OUT=<ordner> python3 v6_entwurf.py bilder` (ca. 8 Min.; ältere Runden mit `V6_RUNDE=6 / 5 / 4 … bilder`), `… festigkeit` (Rohr / Nabe / Lager), Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
 `… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
+
+## Runde 9 (01.12.2026): Bügel und Drehteller nach der Skizze des Besitzers
+
+**Entscheid des Besitzers:** Skizze als Vorlage, ersetzt Variante C (Runde 8). Bilder: `/home/claude/helfer/gehaeuse_v6/buegel_neu/`
+(nicht im Repository), Kopien unten.
+
+| ![](buegel9/buegel9_3_auf_Drehteller.png) | Bügel auf dem neuen Drehteller, Masse |
+|---|---|
+| ![](buegel9/buegel9_4_Explosion.png) | Explosion: Teller, 8 × M3 von unten, Einsätze, Teil 1 + 2 |
+| ![](buegel9/buegel9_6_mit_Kopf_Halter.png) | mit Kopf und Lampenhalter |
+
+- **Bügel:** drei gleich hohe Laschen (5 dick, 28 tief, oben Halbkreis r 14 um die Kippachse): links aussen (Lager 685,
+  Stift Ø5), Mitte (Lager 61800, Rohr 10 × 1), rechts aussen (Servo-Horn einarmig nach unten, innen eingelassen). Lampenfach
+  35,9, Kopffach 69, **Gesamtbreite 120,4** (Halter ↔ linke Lasche 1,0 statt 1,5 mm Luft). Boden bündig mit den äusseren
+  Laschen, aussen unten r 6 gerundet (U), innen Kehlen r 6, alle senkrechten Kanten 0,6 gebrochen; keine Stützen, kein Clip.
+- **Pan-Achse in der Mitte des Bügels** (Kopf-Mitte 20,7 mm daneben). Die Kippachse liegt 5 mm höher (48 über dem Teller),
+  damit der Boden 10 dick sein kann (Kopf / Halter drehen bis 2,6 / 3,0 mm darüber).
+- **Trennstelle über der Pan-Achse**, Fase 0,8 als Schattenfuge: Teil 1 (05) = linke + mittlere Lasche + linke Bodenhälfte,
+  Teil 2 (04) = rechte Lasche + rechte Hälfte. In der Fuge ein Loch Ø6,5 für die Mittelschraube des Pan-Servos.
+- **Drehteller neu (03):** Mulde 1 mm, darin der Bügelboden; Schienen vorne / hinten bis zur Oberkante des Bodens, 30° auf den
+  Teller auslaufend, Enden ebenfalls 30° (nirgends über den Teller hinaus). Je Teil 4 × M3 × 8 von unten (Köpfe versenkt) in
+  Gewindeeinsätze im Boden; Kugelrille, Horn-Tasche und Hornschrauben wie bisher, alte Löcher und Taschen weg.
+- Aussen am Boden (ab |y| 34 von der Pan-Achse) 45° hoch auf z 2,7: die Kabelschlaufe bleibt ≥ 9,5 mm frei.
+- **Kasten innen 160** (R8: 175, R7: 186), aussen **165,5 × 137 × 94**: der Bügel schwenkt nur bis r 61; kürzer verhindert
+  der Freiraum 30 mm hinter X1206 / Pi.
+- Gewicht: Teil 1 28 g, Teil 2 21 g, Teller 24 g (PETG). Trägheit um die Pan-Achse etwa wie Runde 8 (Halter und Kopf liegen
+  jetzt beidseits der Achse).
+- **Festigkeit (grob, `festigkeit_r9`, Sturz 300 g wie Runde 6/7):** Boden aussen (Kragarm ab der Mulde) 2,2; Einsätze
+  (Kippen an der Mulden-Kante) 11,8; Lager 2,6; Rohr 16,7; Nabe 5,0 (bleibt das schwächste Glied am Halter); Lasche bei Last
+  quer 1,3, längs 1,9 (wie die 5-mm-Arme von v5).
+- **Sicht / Licht:** weisser Kegel frei; Kamera sieht den Teller erst ab 60° nach unten (wie mit dem alten Teller);
+  IR-Kegel (50°, Annahme) streift ab 45° nach unten Schiene und Boden (Runde 8: ab 55–60°); Wärmebild sieht ab 30° nach unten
+  den Boden (wie bisher).
+
+PRUEFUNG_R9
 
 ## Druckfassung Beta (Runde 8, 01.12.2026)
 
