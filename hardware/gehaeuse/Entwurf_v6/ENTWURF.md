@@ -18,9 +18,24 @@ wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
 Auftrag «druckreif machen» mit der Gabel-Variante C. Quelle `../Quellcode/v6/v6_druck.py` (Teile, Druckrichtung, STL,
 Platten, Bilder), Prüfung `../Quellcode/v6/check6.py` (Kollision, Wandstärke fein, Überhang, Passungen, Bauraum) ->
 `../Druckdateien_v6_Test/Pruefung_v6.txt`. STL, Teile- und Einkaufsliste, Montage: `../Druckdateien_v6_Test/`.
-Druckplatten (3MF) und Bilder nur im Beta-ZIP «MoveEye_Gehaeuse_v6_Beta.zip» (für die MoveEye-Werkstatt «Bauen»).
+Druckplatten (3MF) und Bilder nur im Beta-ZIP «MoveEye_Gehaeuse_v6_Beta.zip» (für die MoveEye-Werkstatt «Bauen», nicht im
+Repository): 37 Dateien, 16'787'117 Bytes, SHA-256 `18b29064122b5a8c343cb7950577931ccbaf7ce6bc8cadc0edd9142f860a4ae2`.
 
-PRUEFUNG_R8
+Ergebnis `check6.py` (Kasten innen 175; Abstände über Punkte IM Material, Raster 1 mm, ca. ± 1 mm):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Kollision Pan ±90°, Neigung ±70°, 5°-Schritte | alles OK: Halter ↔ Teil 05 1,4 mm, Kopf ↔ Gabel 2,6, Kopf ↔ Teil 05 2,9; Klemme ≥ 13,9 (Soll 10), stehende Kabel ≥ 27, Schlaufe ≥ 9,8 (Soll 9,5) |
+| Wandstärke fein (Sehnen) | neue Teile ≥ 1,6 bis auf: Fase-Stufen unter dem Dichtfalz (0,6 × 0,6, an der 2,5-mm-Wand), Bund am Lampenhalter (0,6 hoch, liegt am Lagerring), Senkungen der 2 Fuss-Schrauben von Arm 2 (wie Runde 2–7, Rand 0,7), Käfig 1,5–1,6 (Messschritt); Kopf, Seitendeckel, Drehteller wie v5 (0,9–1,5 an Domen / Kanten); TPU-Teile bewusst dünn |
+| Überhänge / Inseln | Stützen nur: Deckel (innen unter der Platte), Lampenhalter (Becherbohrungen), Teil 05 (unter Arm 2 und Klotz, 1,6 mm); Unterteil: 2 Inseln < 2 mm² (Kamera-Dome / Fensterkante, druckt als Brücke) |
+| Passungen | 61800 Ø19,1 / 685 Ø11,1 (Tropfen-Dach), Rohr Ø10,1, Stift Ø5,1 (kleben), Einsätze Ø4,0, M3 Ø3,4 – im Modell wie Soll |
+| Bauraum | alle Teile ≤ 220 × 220 (grösstes Halter Wand / Baum 188,5 × 152, Unterteil 180,5 × 149); Platten A–G passen in 220 × 220 |
+
+Gefunden und behoben beim Prüfen: Dichtfalz stand 0,8 mm frei vor der Wand (nur an den Domen gehalten) -> an der Wand,
+1,8 dick, Fase darunter; Dome der Weitwinkel-Kamera schwebten 1,8 mm vor der Wand -> von der Wand bis an die Platine;
+Kabelkanal in der Nabe des Halters (Wand 0,75) und unter dem LED-Sockel (Dach 1,0 / Boden 1,0) neu gelegt; Mutterfallen im
+Klotz (Wand 0,3) -> Lasche breiter, Schrauben verschoben; Senkungen der Kammklemme (Boden 1,2) -> Linsenkopf, Boden 1,8;
+LED-Sockel füllte die weisse Becherbohrung (seit Runde 2) -> frei.
 
 **Beim Release (Gehäuse 6.0.0, erst nach Freigabe des Besitzers) in `bau.json` nachziehen** (jetzt bewusst nicht geändert):
 `"version": "6.0.0"`; Teile 01–08, 10–18 aus `v6_druck.TEILE` (Name, Datei, Material, Füllung, Stützen, Anzahl) statt der
@@ -51,7 +66,7 @@ dazu die Gabel (04). Die Stütze von hinten (Runde 7, Teil 09) entfällt.
 - **Kasten so kurz wie möglich:** Ecken von Teil 05 ausserhalb r 82 um die Pan-Achse abgeschnitten, Rippe aussen 3 mm ->
   Schwenkradius 82 (R7: 91). Kasten innen **175** (R7: 186), aussen **180,5 × 137 × 94**. Kürzer geht nicht: bei 174 kommt
   die Schlaufe auf dem Weg zur Klemme der Aussenwand auf 9,3 mm nahe (Soll ≥ 9,5); die Klemme selbst hätte noch Luft
-  (KLEMME_R8).
+  (13,9 mm).
 - **Montage:** Teil 05 ohne Zapfen in einer Nut (Nut der Gabel gefüllt) – es wird mit dem Halter auf dem Rohr in +y
   aufgeschoben, dann 2 × M3 im Fuss (wie v5) und 2 × M3 × 12 durch Lasche und Klotz. Stift Ø5 × 18 von aussen durch das 685 in
   die Aussenplatte des Halters (Bohrung Ø5,1, kleben). Beide Lager im selben Teil: fluchten ohne Ausrichten.

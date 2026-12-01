@@ -71,3 +71,35 @@ MoveEye Gehäuse v6 – Prüfung der Beta-Druckfassung (Runde 8, Doppelwand-Gabe
   16 Innenhalter_X1206            Auflage    928 mm², Inseln keine, grösste Überhänge [(7, 31.0)]  -> Stützen laut Tabelle: nein
   17 Fuss_4x                      Auflage    153 mm², Inseln keine, grösste Überhänge keine  -> Stützen laut Tabelle: nein
   18 Halter_Wand_Baum             Auflage  26495 mm², Inseln keine, grösste Überhänge [(55, 44.2), (12, 50.6), (12, 18.6)]  -> Stützen laut Tabelle: nein
+== Kollision (Pan 180 ± 90°, Neigung ± 70°, Schritt 5°; Abstand mm, bei Pan / Neigung)  1322s
+     1.4  Halter     ↔ Arm 2 + Wand    Pan   +0 Neigung  -50   (Soll ≥ 0.3) OK
+     2.6  Kopf       ↔ Gabel           Pan   +0 Neigung  -70   (Soll ≥ 0.3) OK
+     2.9  Kopf       ↔ Arm 2 + Wand    Pan   +0 Neigung   +0   (Soll ≥ 0.3) OK
+     2.9  Drehteller ↔ Deckel          Pan  -90 Neigung   +0   (Soll ≥ 0.3) OK
+     4.0  Halter     ↔ Gabel           Pan   +0 Neigung  -45   (Soll ≥ 0.3) OK
+     7.7  Kopf       ↔ Drehteller      Pan   +0 Neigung  +30   (Soll ≥ 0.3) OK
+     8.9  Gabel      ↔ Deckel          Pan  -90 Neigung   +0   (Soll ≥ 0.3) OK
+     9.8  Arm 2 + Wand ↔ Schlaufe        Pan  -90 Neigung   +0   (Soll ≥ 9.5) OK
+    10.9  Gabel      ↔ Schlaufe        Pan  -90 Neigung   +0   (Soll ≥ 9.5) OK
+    13.1  Arm 2 + Wand ↔ Deckel          Pan  +90 Neigung   +0   (Soll ≥ 0.3) OK
+    13.9  Arm 2 + Wand ↔ Kammklemme      Pan  -80 Neigung   +0   (Soll ≥ 10.0) OK
+    14.6  Kopf       ↔ Deckel          Pan  +90 Neigung  +30   (Soll ≥ 0.3) OK
+    14.8  Halter     ↔ Drehteller      Pan   +0 Neigung  -40   (Soll ≥ 0.3) OK
+    15.9  Halter     ↔ Schlaufe        Pan  -80 Neigung  -50   (Soll ≥ 9.5) OK
+    16.5  Drehteller ↔ Unterteil       Pan  +80 Neigung   +0   (Soll ≥ 0.3) OK
+    19.4  Halter     ↔ Deckel          Pan  -75 Neigung  -45   (Soll ≥ 0.3) OK
+    21.7  Gabel      ↔ Unterteil       Pan  -90 Neigung   +0   (Soll ≥ 0.3) OK
+    23.7  Arm 2 + Wand ↔ Unterteil       Pan  -30 Neigung   +0   (Soll ≥ 0.3) OK
+    27.1  Arm 2 + Wand ↔ stehende Kabel  Pan  -70 Neigung   +0   (Soll ≥ 10.0) OK
+    27.7  Halter     ↔ Unterteil       Pan  +55 Neigung  -45   (Soll ≥ 0.3) OK
+    28.4  Halter     ↔ Kammklemme      Pan  -90 Neigung  -40   (Soll ≥ 10.0) OK
+    28.6  Kopf       ↔ Schlaufe        Pan  -80 Neigung  +55   (Soll ≥ 9.5) OK
+    29.1  Kopf       ↔ Unterteil       Pan  +90 Neigung  +30   (Soll ≥ 0.3) OK
+    36.7  Halter     ↔ stehende Kabel  Pan  -90 Neigung  +45   (Soll ≥ 10.0) OK
+    41.3  Gabel      ↔ Kammklemme      Pan  -75 Neigung   +0   (Soll ≥ 10.0) OK
+    41.7  Drehteller ↔ Kammklemme      Pan   +5 Neigung   +0   (Soll ≥ 10.0) OK
+    56.2  Kopf       ↔ Kammklemme      Pan  -60 Neigung  +70   (Soll ≥ 10.0) OK
+    60.0  Gabel      ↔ stehende Kabel  Pan  -60 Neigung   +0   (Soll ≥ 10.0) OK
+    60.9  Drehteller ↔ stehende Kabel  Pan   -5 Neigung   +0   (Soll ≥ 10.0) OK
+    69.8  Kopf       ↔ stehende Kabel  Pan  -50 Neigung  +50   (Soll ≥ 10.0) OK
+fertig in 1322 s
