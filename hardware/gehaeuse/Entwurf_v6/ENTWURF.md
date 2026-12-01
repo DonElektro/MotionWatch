@@ -1,4 +1,4 @@
-# Gehäuse v6 – grober Entwurf, Runde 1–4 (30.11. / 01.12.2026)
+# Gehäuse v6 – grober Entwurf, Runde 1–5 (30.11. / 01.12.2026)
 
 **Nur ein Entwurf zum Ansehen.** Kein Release, keine Druckdatei, `bau.json` und alle Bau-Infos bleiben unverändert.
 v5.x ist unverändert. Quelle: [`../Quellcode/v6/v6_entwurf.py`](../Quellcode/v6/v6_entwurf.py) (nutzt v5 / v52 / pantilt nur
@@ -6,11 +6,93 @@ lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während 
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 4, ca. 6 Min.; Runde 3 mit
-`V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
+Im Ordner `Quellcode/v6/`: `V6_OUT=<ordner> python3 v6_entwurf.py bilder` (Runde 5, ca. 8 Min.; Runde 4 mit
+`V6_RUNDE=4 … bilder`, Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
 `… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
+
+## Runde 5 (01.12.2026)
+
+| Bild | Inhalt |
+|---|---|
+| ![](runde5/r5_1_Deckel_oben_Schwenkbereich.png) | 1 · Deckel von oben: Schwenk- und Kippbereich (+ 10 mm), Kammklemme hinten mittig, Schlaufe bei Pan −90 … +90° |
+| ![](runde5/r5_2_schraeg_hinten.png) | 2 · schräg hinten: Klemme mittig, Schlaufe, Bohrfläche |
+| ![](runde5/r5_3_Gesamtansicht.png) | 3 · Gesamtansicht |
+| ![](runde5/r5_4_Lampenhalter_Kuehlkoerper.png) | 4 · Lampenhalter mit Kühlkörpern, Temperatur, Schwerpunkt |
+
+### 1 · Kammklemme auf der Mittellinie (Korrektur des Besitzers: NICHT durch die Pan-Achse)
+
+- Eine hohle Pan-Achse wird **nicht** gebaut (zuerst so verstanden, dann vom Besitzer korrigiert; dazu nichts modelliert).
+- **Klemme hinten mittig** auf der Mittellinie (y 66), Öffnung 26 × 44 (26 in Längsrichtung), Platte x 125,5–169,5 innen.
+- **Pan-Achse auch auf der Mittellinie** (y 66) und so weit vorne wie sinnvoll (x 40; der Kugelring braucht r 33 + Rand,
+  der Pan-Servo hängt dann über den Pi-Buchsen – deshalb bleibt die Höhe 94). Gerechnet: Klemme ≥ 10 mm ausserhalb des
+  Bereichs von Kopf + Halter (+ Kühlkörper) bei Pan ±90°, Neigung ±70° -> **innen 171 mm** lang.
+
+| Pan-Achse x (innen) | 36 | **40** | 46 | 66 (Mitte) |
+|---|---|---|---|---|
+| nötige Länge innen | 167 | **171** | 177 | 197 |
+
+  Mit der Öffnung quer (44 in Längsrichtung) wären es 18 mm mehr. x 36 spart noch 4 mm, aber der Kugelring käme bis 3 mm an
+  den Deckelrand – nicht gewählt.
+- **Überstand:** der Halter ragt bei vollem Schwenk vorne ca. 33 mm und seitlich ca. 7 mm (links und rechts gleich) über den
+  Kasten (Runde 4: vorne 28, rechts 19).
+- **Kabel:** die Kabel laufen aus der Klemme unter dem Deckel (z 80–90) nach vorne, **über** dem freien Raum (z 38–78,
+  hinten links hinter dem X1206), und erst davor nach unten.
+- **Schlaufe:** Haken hinten am Drehteller (r 44, zeigt in Grundstellung zur Klemme), um den Drehteller auf r 58, dann zur
+  Klemme. **Länge 205 mm** (längster Weg 182 mm + 10 %; kürzester 86 mm, der Rest als flacher Bogen auf dem Deckel).
+- **Abstände** (Oberflächenpunkte, Pan ±90° / 10°, Neigung ±60° / 10°; mit ±70° gleich):
+
+  | | Kopf | Lampenhalter + Kühlkörper | Gabel / Arm 2 | Drehteller |
+  |---|---|---|---|---|
+  | Kammklemme | 54 mm | **23,7 mm** | 36 mm | 51 mm |
+  | stehende Kabel | 66 mm | 34 mm | 55 mm | 71 mm |
+  | Schlaufe (Bündel Ø7) | 29 mm | 14 mm | **9,7 mm** | 18 mm |
+
+### Masse Runde 5
+
+| | Runde 3 | Runde 4 | **Runde 5** |
+|---|---|---|---|
+| Grundfläche aussen | 137,5 × 137 | 182,5 × 137 | **176,5 × 137** (1,29) |
+| Höhe Unterteil + Deckel | 88 | 94 | **94** |
+| Pan-Achse innen (x / y) | 66 / 66 | 46 / 77 | **40 / 66 (Mittellinie)** |
+| Klemme | – | hinten links | **hinten mittig** |
+| Kippachse / höchster Punkt | 145 / 179 | 151 / 185 | 151 / 185 |
+| freier Raum hinten | links über dem X1206 | rechts hinter dem X1206 | **links hinter dem X1206** |
+
+### 2 · Kühlkörper für die Scheinwerfer
+
+- Wärme je Lampe ca. **0,79 W** (1,05 W bei 350 mA, davon ANNAHME 75 % Wärme).
+- **Nur Alu-Scheibe Ø20 × 2:** Fläche gegen Luft ca. 4,4 cm² -> ca. 207 K/W -> rund **200 °C** bei 35 °C Luft (der Becher
+  leitet kaum). **Reicht nicht.**
+- **Vorschlag:** **Fischer Elektronik ICK LED R 23,5 × 14 G**, Ø 23,5 × 14 mm, schwarz eloxiert, **19,16 K/W**, mit
+  Wärmeleitfolie zu kleben oder zu schrauben ([RS 722-6785](https://ie.rs-online.com/web/p/heatsinks/7226785), ca. € 25 pro
+  Stück, an Lager). Mit 50 % Zuschlag (halb verdeckt, waagrecht) + Pad + Stern ca. 30 K/W -> **ca. 58 °C** bei 35 °C Luft
+  (Nennwert 51 °C). Passt für PETG / ASA; mehr als 350 mA nur mit Messung. Günstigere 20-mm-Kühlkörper gibt es bei
+  Bastlerhändlern, aber ohne Kennwert – dann messen.
+- **Einbau:** direkt hinter der Alu-Scheibe (0,5 mm Pad), hinten aus dem Becher heraus, Rippen frei in der Luft; Becher hinten
+  offen. Der Halter wird hinten um 14,5 mm länger (Platte, Kabelkanal).
+- **Gewicht** je Kühlkörper ANNAHME 6 g (Fischer nennt keins). Damit kippend **143,5 g** (Runde 3: 117 g).
+- **Neu ausgeglichen:** Becher 14,6 mm weiter vorne (Mitte x +3,4 statt −11,2), weil die schweren Kühlkörper hinten den
+  Kopf schon ausgleichen. Schwerpunkt x −0,1 / z −0,03 mm, **Haltemoment ≈ 0,15 mNm** (bei ±30 % Fehler in den Gewichten
+  ≤ 2,3 mNm = 1,3 % des MG90S), Trägheit 66 kg·mm² (Runde 3: 58).
+- Licht frei (Strahlen ±25°, Neigung 0 / −40°): nichts verdeckt. Bei 40° nach unten trifft ein Teil des IR-Kegels (ca. 30 %)
+  den eigenen Deckel – wie bei den Kameras.
+
+### Was in Runde 5 nur grob ist (ehrlich)
+
+- Wärme: Anteil Licht / Wärme, Zuschlag 50 % für den Einbau, Wärmeleitung im Becher vernachlässigt; Dauerbetrieb gerechnet.
+  Gewicht der Kühlkörper geschätzt. Kühlkörper nur als Dummy (Rippen vereinfacht), Befestigung nicht konstruiert.
+- Kabelweg im Halter bis zur Achse weiter nur skizziert (jetzt hinter den Kühlkörpern).
+- Bereich der bewegten Teile und Abstände wie Runde 4 abgetastet; Schlaufe vereinfacht (9,7 mm zur Gabel knapp an 10).
+- Die Kabel unter dem Deckel liegen über dem freien Raum (2 mm über dessen Oberkante) – beim Bohren oben bleiben.
+
+### Offene Fragen (Stand Runde 5)
+
+Erledigt: 23 (Länge -> 176,5 mm, Klemme mittig), 24 (Pan-Achse auf der Mittellinie). Neu:
+
+26. Kühlkörper Fischer ICK LED R 23,5 × 14 G (ca. € 25 / Stück) oder ein günstiger ohne Kennwert (dann Temperatur messen)?
+27. Halter ragt bei vollem Schwenk vorne 33 mm über den Kasten – ok?
 
 ## Runde 4 (01.12.2026)
 

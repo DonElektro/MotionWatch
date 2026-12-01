@@ -693,7 +693,8 @@ def part_lamp_holder():
     (oben) und IR (unten) übereinander, ganz oben der Sockel der Status-LED mit dem Diffusor v5.2. Kabel: Lampen + LED
     durch einen Kanal hinten in die Nabe und durch das Rohr in den Kopf (kein Kabel mehr, das beim Kippen biegt)."""
     zb, zt = LH_ZI - CUP_OD / 2, LH_TOP
-    xr = min(LH_XR - 6.0, -LH_HUB_D / 2 + 2)
+    hs = HS_L + HS_GAP if globals().get("V6_RUNDE", 0) >= 5 else 0.0   # Runde 5: Kühlkörper hinter den Bechern
+    xr = min(LH_XR - hs - 6.0, -LH_HUB_D / 2 + 2)
     xf = max(LH_XC + CUP_LEN / 2 - 2.0, 8.0)
     plate = T([(xr + xf) / 2, LH_PL_Y1 - LH_PL_T / 2, (zb + zt) / 2],          # Platte in der x-z-Ebene, R 4
               R([90, 0, 0], T([0, 0, -LH_PL_T / 2], RBox(xf - xr, zt - zb, LH_PL_T, 4.0))))
@@ -726,6 +727,14 @@ def lamp_holder_dummies():
         x1 = CUP_LEN / 2 - 1.0
         d[nm] = T(c, R([0, pitch, yaw], cyl_x(0, 0, x1 - LAMP_L, x1, LAMP_D)))
     d["diff"] = T([LH_XC - 1.5, LH_Y, LH_TOP], v52.part_diffuser())
+    if globals().get("V6_RUNDE", 0) >= 5:                    # Kühlkörper Fischer ICK LED R 23,5 × 14 (Dummy mit Rippen)
+        for nm, s in (("hs_w", +1), ("hs_ir", -1)):
+            c, dd, pitch, yaw = lamp_dir_r2(s)
+            x1 = -CUP_LEN / 2 - HS_GAP
+            fins = U(cyl_x(0, 0, x1 - 3.0, x1, HS_D),
+                     *[R([a, 0, 0], box(x1 - HS_L, x1 - 3.0, -1.0, 1.0, -HS_D / 2, HS_D / 2)) for a in (0, 30, 60, 90, 120, 150)],
+                     cyl_x(0, 0, x1 - HS_L, x1 - 3.0, 8.0))
+            d[nm] = T(c, R([0, pitch, yaw], fins))
     d["tube"] = D(cyl_y(0, 0, LH_PL_Y1 - LH_PL_T, -pt.HW / 2 + 5.0, TUBE_OD), cyl_y(0, 0, -100, 100, TUBE_ID))
     yb0, yb1 = -ARM2_OUT, -pt.A1
     d["bearing"] = D(cyl_y(0, 0, yb0, yb1, BRG_OD - 0.2), cyl_y(0, 0, yb0 - 1, yb1 + 1, BRG_ID + 0.1))
@@ -1043,7 +1052,7 @@ R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 # Bereich der bewegten Teile: huelle_r4() (Pan ±90°, Neigung ±70°, bis 55 mm über dem Deckel). Der Lampenhalter reicht bei
 # Pan ±90° nach hinten (r 76 mm um die Pan-Achse); die Klemme liegt darum ≥ 86 mm hinter der Achse.
 # Runde 3 bleibt erzeugbar mit V6_RUNDE=3.
-V6_RUNDE = int(os.environ.get("V6_RUNDE", "4"))
+V6_RUNDE = int(os.environ.get("V6_RUNDE", "5"))
 HOEHE_RESERVE = 8.0                      # Reserve über der ANGENOMMENEN Höhe X1206 + Akkus (28 mm): Pi sitzt 8 mm höher
 PAN_LIMIT_R4 = 90.0                      # Standard pan_limit (MoveEye) – die Klemme passt auch bei ±135° (geprüft)
 R4_LOOP_HOOK = (157.5, 44.0)             # Kabelhaken an einem kurzen Arm am Drehteller (r 34 -> 44): Winkel (Pan-Koord.), Radius
@@ -1066,6 +1075,43 @@ if V6_RUNDE >= 4:
     R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 else:
     R3_PORT_ROT = 90.0
+
+# ======================= RUNDE 5: KLEMME AUF DER MITTELLINIE, KÜHLKÖRPER ========
+# Besitzer 01.12.2026: Kammklemme auf der Mittellinie (links/rechts) des Deckels, hinten, ≥ 10 mm Luft zum Schwenk- und
+# Kippbereich; Pan-Achse wenn möglich auch auf die Mittellinie; Grundform so kurz wie möglich. KEINE hohle Achse.
+# Scheinwerfer: Kühlkörper hinter den Bechern (Alu-Scheibe 2 mm allein reicht nicht, siehe lampen_temperatur()).
+HS_D, HS_L, HS_GAP = 23.5, 14.0, 0.5     # Fischer Elektronik ICK LED R 23,5 × 14 G (RS 722-6785): Ø23,5 × 14, schwarz eloxiert
+HS_RTH = 19.16                           # K/W (Hersteller, freie Konvektion)
+G_HS = 6.0                               # g pro Kühlkörper – ANNAHME (Hersteller nennt kein Gewicht)
+LAMP_P_EL, LAMP_HEAT_FRAC = 1.05, 0.75   # W bei 350 mA (Vf ca. 3 V); Anteil Wärme ANNAHME 75 % (Rest Licht / IR-Strahlung)
+if V6_RUNDE >= 5:
+    R3_LX = 171.0                        # innen; Runde 4: 177 (Klemme hinten links), Runde 3: 132
+    R3_AX, R3_AY = 40.0, R3_LY / 2       # Pan-Achse auf der Mittellinie, 26 mm vor der Mitte von Runde 3
+    R3_PORT_C, R3_PORT_ROT = (147.5, R3_LY / 2), 0.0   # Klemme hinten MITTIG, Öffnung 26 (x) × 44 (y)
+    R3_FREE = (R3_LX - 30.0, R3_LX, 4.0, 64.0, 38.0, 78.0)   # hinten links, hinter dem X1206 (Kabel laufen darüber nach vorne)
+    R3_FEET = [(6.0, 6.0), (R3_LX - 6.0, 6.0), (6.0, R3_LY - 6.0), (R3_LX - 6.0, R3_LY - 6.0)]
+    R3_LID_SCREWS = [(5.0, 5.0), (R3_LX - 5.0, 5.0), (5.0, R3_LY - 5.0), (R3_LX - 5.0, R3_LY - 5.0), (R3_LX / 2, 3.5), (R3_LX / 2, R3_LY - 3.5)]
+    R3_OUT_X0, R3_OUT_X1 = -R3_WALL, R3_LX + R3_WALL_REAR
+    R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
+    R4_LOOP_HOOK = (180.0, 44.0)         # Haken hinten am Drehteller (zeigt in Grundstellung zur Klemme)
+    LH_XC, LH_DZ = 3.4, -2.4             # Halter neu ausgeglichen (masse_r3 mit Kühlkörpern)
+    LH_ZW, LH_ZI = LH_DZ + LH_PITCH / 2, LH_DZ - LH_PITCH / 2
+    LH_TOP = LH_ZW + CUP_OD / 2 + 3.0
+    LH_XR = LH_XC - CUP_LEN / 2
+
+
+def lampen_temperatur(t_umg=35.0):
+    """Grobe Gehäuse-(Stern-)Temperatur einer Lampe bei Dauerbetrieb, ohne und mit Kühlkörper."""
+    q = LAMP_P_EL * LAMP_HEAT_FRAC
+    a_disc = math.pi * 0.010 ** 2 + math.pi * 0.020 * 0.002          # Rückseite + Rand der Alu-Scheibe Ø20 × 2 (m²)
+    h = 10.0 + 1.0                                                     # W/m²K: freie Konvektion + Strahlung blankes Alu
+    r_disc = 1.0 / (h * a_disc)
+    r_pad = 0.0005 / (3.0 * math.pi * 0.010 ** 2)                      # Wärmeleitpad 0,5 mm, 3 W/mK
+    r_hs = HS_RTH * 1.5                                                # 50 % Zuschlag: halb verdeckt im Halter, waagrecht
+    return dict(q=q, r_disc=r_disc, t_disc=t_umg + q * r_disc, r_hs=r_hs + r_pad + 0.5,
+                t_hs=t_umg + q * (r_hs + r_pad + 0.5), t_hs_nenn=t_umg + q * (HS_RTH + r_pad + 0.5))
+
+
 
 
 def r3_outer_shell():
@@ -1278,6 +1324,10 @@ def mass_items_r3():
         c = lamp_center_r2(s); items.append(("Lampe " + ("weiss" if s > 0 else "IR"), G_LAMP, c, c[0] ** 2 + c[2] ** 2))
     items.append(("Status-LED", G_LED, np.array([LH_XC - 1.5, LH_Y, LH_TOP]), (LH_XC - 1.5) ** 2 + LH_TOP ** 2))
     items.append(("Rohr 8 × 1", G_TUBE, np.array([0.0, -38.0, 0.0]), 12.0))
+    if V6_RUNDE >= 5:
+        for s_ in (1, -1):
+            c = lamp_center_r2(s_) - np.array([CUP_LEN / 2 + HS_GAP + HS_L / 2, 0, 0])
+            items.append(("Kühlkörper " + ("weiss" if s_ > 0 else "IR"), G_HS, c, c[0] ** 2 + c[2] ** 2))
     return items
 
 
@@ -2034,21 +2084,23 @@ def huelle_r4(prange=PAN_LIMIT_R4, zmax=55.0):
 
 
 def bilder_r4(sel=()):
-    """Bilder der Runde 4 (Ziel: V6_OUT, Standard out_v6_r4)."""
+    """Bilder der Runde 4 / 5 (Ziel: V6_OUT, Standard out_v6_r<n>)."""
+    rn = V6_RUNDE
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import concept_render as cr
-    out = os.environ.get("V6_OUT", "out_v6_r4")
+    out = os.environ.get("V6_OUT", "out_v6_r%d" % rn)
     os.makedirs(out, exist_ok=True)
     cr.COL.update({"holder": (0.95, 0.55, 0.15), "servo2": (0.15, 0.25, 0.6), "horn1": (0.9, 0.9, 0.9), "horn2": (0.9, 0.9, 0.9),
                    "feet": (0.2, 0.2, 0.2), "cage": (0.95, 0.75, 0.1), "wcam": (0.1, 0.55, 0.2), "irled": (0.75, 0.1, 0.1),
                    "diff": (0.97, 0.97, 0.92), "tube": (0.78, 0.78, 0.8), "bearing": (0.6, 0.6, 0.65), "gasket": (0.12, 0.12, 0.12),
-                   "tpu": (0.2, 0.2, 0.22), "half_a": (0.95, 0.55, 0.15), "half_b": (0.98, 0.7, 0.35), "cables": (0.15, 0.15, 0.15)})
-    AUSSEN = ("tub", "lid", "gasket", "half_a", "half_b", "tpu", "cables", "turntable", "yoke", "arm2", "head", "side", "holder",
+                   "tpu": (0.2, 0.2, 0.22), "half_a": (0.95, 0.55, 0.15), "half_b": (0.98, 0.7, 0.35), "cables": (0.15, 0.15, 0.15),
+                   "hs_w": (0.12, 0.12, 0.14), "hs_ir": (0.12, 0.12, 0.14)})
+    AUSSEN = ("tub", "lid", "gasket", "half_a", "half_b", "tpu", "cables", "turntable", "yoke", "arm2", "head", "side", "holder", "hs_w", "hs_ir",
               "diff", "lens_w", "lens_ir", "tube", "bearing", "feet", "wcam", "irled", "cage")
     W, H = 900, 680
-    MW = "ENTWURF v6 Runde 4 – grob, Masse X1206 / Akkus angenommen"
+    MW = "ENTWURF v6 Runde %d – grob, Masse X1206 / Akkus angenommen" % rn
     L, lmin, lmax = loop_length_r4()
     env = huelle_r4()
     chk = None
@@ -2078,6 +2130,7 @@ def bilder_r4(sel=()):
     if not sel or "1" in sel:
         P = placed_r3(0, 180, intern=False)
         keys = ("tub", "lid", "gasket", "half_a", "half_b", "tpu", "turntable", "yoke", "arm2", "head", "side", "holder", "diff", "lens_w", "lens_ir")
+        keys = keys + tuple(k for k in ("hs_w", "hs_ir") if k in P)
         fig = plt.figure(figsize=(15, 9.2), dpi=100)
         img, proj = cr.render({k: P[k] for k in keys}, [0.0, -0.0001, 1.0], W=820, H=820, zoom=0.62)
         ax = fig.add_axes([0.0, 0.13, 0.58, 0.8]); ax.imshow(img); ax.set_axis_off()
@@ -2095,12 +2148,12 @@ def bilder_r4(sel=()):
         u, v = proj((R3_AX, R3_AY, zl)); ax.plot([u], [v], "+", color="k", ms=16, mew=2)
         lim(ax, img)
         fig.legend(*ax.get_legend_handles_labels(), loc="upper left", bbox_to_anchor=(0.6, 0.37), fontsize=8, framealpha=0.95)
-        lab(ax, proj, [("Kammklemme B (hinten links)", (R3_PORT_C[0], R3_PORT_C[1] + 31, zl + 10), 30, -60),
+        lab(ax, proj, [("Kammklemme B (hinten %s)" % ("mittig" if rn >= 5 else "links"), (R3_PORT_C[0], R3_PORT_C[1] + 31, zl + 10), 30, -60),
                        ("Pan-Achse", (R3_AX, R3_AY, zl), -110, -40),
                        ("Lampenhalter (Pan 0°)", (R3_AX, R3_AY + 60, zl + 30), 40, 40)], fs=8)
         fig.text(0.01, 0.955, "Deckel von oben: vorne = links, rechte Seite des Geräts = oben; Kopf in Grundstellung", fontsize=9.5)
         ax2 = fig.add_axes([0.6, 0.5, 0.39, 0.42]); ax2.set_axis_off()
-        rows = [["", "Runde 3", "Runde 4"],
+        rows = [["", "Runde 3", "Runde %d" % rn],
                 ["Grundfläche aussen", "137,5 × 137", "%.1f × %.0f" % (R3_OUT_W, R3_OUT_D)],
                 ["Höhe Unterteil + Deckel", "88", "%.0f" % R3_LIDTOP],
                 ["Pan-Achse (x / y innen)", "66 / 66", "%.0f / %.0f" % (R3_AX, R3_AY)],
@@ -2111,12 +2164,13 @@ def bilder_r4(sel=()):
         tb = ax2.table(cellText=rows, loc="upper center", cellLoc="center", colWidths=[0.48, 0.26, 0.26]); tb.auto_set_font_size(False)
         tb.set_fontsize(9); tb.scale(1, 1.6)
         fig.text(0.6, 0.47, "Der Lampenhalter reicht bei Pan ±90° nach hinten bis r %.0f mm\n(Halter zeigt dann nach hinten). Die Klemme samt stehenden\n"
-                 "Kabeln muss ausserhalb + 10 mm liegen -> Kasten %.0f mm länger als\nRunde 3, Pan-Achse 20 mm nach vorne, 11 mm nach rechts." % (max(env), R3_OUT_W - 137.5),
+                 "Kabeln muss ausserhalb + 10 mm liegen -> Kasten %.0f mm länger als\nRunde 3, Pan-Achse %.0f mm nach vorne, %s." % (
+                     max(env), R3_OUT_W - 137.5, 66 - R3_AX, "auf der Mittellinie" if abs(R3_AY - R3_LY / 2) < 0.1 else "%.0f mm nach rechts" % (R3_AY - 66)),
                  fontsize=9, va="top")
-        head_txt(fig, "1 · Runde 4: Deckel von oben mit Schwenkbereich, Kammklemme und Kabelschlaufe")
+        head_txt(fig, "1 · Runde %d: Deckel von oben mit Schwenkbereich, Kammklemme und Kabelschlaufe" % rn)
         fig.text(0.01, 0.1, "Schlaufe: Haken am Drehteller (dreht mit, r %.0f) -> auf dem Deckel -> Kammklemme. Länge %.0f mm (längster Weg %.0f + 10 %%); kürzester Weg %.0f -> der Rest liegt als Bogen nach hinten auf dem Deckel." % (R4_LOOP_HOOK[1], L, lmax, lmin), fontsize=9)
         fig.text(0.01, 0.07, "Linien = Lage der Schlaufe (vereinfacht) bei Pan −90 / −45 / 0 / +45 / +90°. Bereich gerechnet aus dem Modell (Kopf 66 × 64, Halter, Gabel, Arm 2, Drehteller; Neigung ±70°).", fontsize=9)
-        fig.savefig(f"{out}/r4_1_Deckel_oben_Schwenkbereich.png"); plt.close(fig); print("1", flush=True)
+        fig.savefig(f"{out}/r{rn}_1_Deckel_oben_Schwenkbereich.png"); plt.close(fig); print("1", flush=True)
     if not sel or "2" in sel:
         P = placed_r3(-10, 180, intern=False)
         fig = plt.figure(figsize=(W / 100, H / 100 + 0.9), dpi=100)
@@ -2129,22 +2183,47 @@ def bilder_r4(sel=()):
         uv = [proj(c) for c in cs]
         ax.plot([u for u, v in uv], [v for u, v in uv], color="#00a030", lw=2.2, ls="--")
         lim(ax, img)
-        lab(ax, proj, [("Kammklemme B hinten links", (R3_PORT_C[0], R3_PORT_C[1], R3_LIDTOP + PORT_H + 4), -260, -60),
-                       ("Kabelschlaufe auf dem Deckel (%.0f mm)" % L, tuple(loop_points_r4(180, L)[0][30]), -250, 30),
-                       ("Bohrfläche 60 × 40, jetzt hinten rechts;\ndahinter 30 mm frei (hinter dem X1206)", (xr, (y0f + y1f) / 2, z0f), 40, 110)])
-        head_txt(fig, "2 · Runde 4 schräg hinten: Klemme hinter dem Schwenkbereich")
-        fig.text(0.01, 0.06, "Aussen %.1f × %.0f × %.0f mm (Füsse +6). Rückwand glatt; die Bohrfläche liegt jetzt rechts, weil die Kabel der Klemme links nach unten gehen." % (R3_OUT_W, R3_OUT_D, R3_LIDTOP), fontsize=8.5)
-        fig.savefig(f"{out}/r4_2_schraeg_hinten.png"); plt.close(fig); print("2", flush=True)
+        lab(ax, proj, [("Kammklemme B hinten %s" % ("mittig" if rn >= 5 else "links"), (R3_PORT_C[0] + 15, R3_PORT_C[1] - 25, R3_LIDTOP + PORT_H + 4), 90, -90),
+                       ("Kabelschlaufe auf dem Deckel (%.0f mm)" % L, tuple(loop_points_r4(180, L)[0][30]), -300, 60),
+                       ("Bohrfläche 60 × 40, hinten %s;\ndahinter 30 mm frei (hinter dem X1206)" % ("links" if y0f < 30 else "rechts"), (xr, (y0f + y1f) / 2, z0f), 40, 110)])
+        head_txt(fig, "2 · Runde %d schräg hinten: Klemme hinter dem Schwenkbereich" % rn)
+        fig.text(0.01, 0.06, "Aussen %.1f × %.0f × %.0f mm (Füsse +6). Rückwand glatt. %s" % (R3_OUT_W, R3_OUT_D, R3_LIDTOP,
+                 "Die Kabel aus der Klemme laufen unter dem Deckel (z 80–90) nach vorne, über dem freien Raum." if rn >= 5 else
+                 "Die Bohrfläche liegt rechts, weil die Kabel der Klemme links nach unten gehen."), fontsize=8.5)
+        fig.savefig(f"{out}/r{rn}_2_schraeg_hinten.png"); plt.close(fig); print("2", flush=True)
     if not sel or "3" in sel:
         P = placed_r3(-10, 140, intern=False)
         fig = plt.figure(figsize=(W / 100, H / 100 + 0.9), dpi=100)
         img, proj = cr.render({k: P[k] for k in AUSSEN if k in P}, [-1.5, -0.9, 0.7], W=W, H=H)
         ax = fig.add_axes([0, 0.9 / (H / 100 + 0.9), 1, H / (H + 90)]); ax.imshow(img); ax.set_axis_off()
         lim(ax, img)
-        head_txt(fig, "3 · Runde 4 Gesamtansicht (Kopf geschwenkt)")
+        head_txt(fig, "3 · Runde %d Gesamtansicht (Kopf geschwenkt)" % rn)
         fig.text(0.01, 0.06, "Kasten %.1f × %.0f × %.0f mm, Kopf 66 × 64, Kippachse %.0f mm über Boden, höchster Punkt ca. %.0f mm." % (
             R3_OUT_W, R3_OUT_D, R3_LIDTOP, R3_PAN_Z0 + pt.AXZ, R3_PAN_Z0 + pt.AXZ + max(pt.HH / 2, LH_TOP + v52.DIFF_H)), fontsize=8.5)
-        fig.savefig(f"{out}/r4_3_Gesamtansicht.png"); plt.close(fig); print("3", flush=True)
+        fig.savefig(f"{out}/r{rn}_3_Gesamtansicht.png"); plt.close(fig); print("3", flush=True)
+    if rn >= 5 and (not sel or "4" in sel):
+        d = lamp_holder_dummies()
+        parts = {"holder": part_lamp_holder(), "diff": d["diff"], "lens_w": d["lens_w"], "lens_ir": d["lens_ir"],
+                 "tube": d["tube"], "hs_w": d["hs_w"], "hs_ir": d["hs_ir"]}
+        fig = plt.figure(figsize=(14, 7.4), dpi=100)
+        for i, view in enumerate(([1.0, -1.1, 0.55], [-1.0, -0.9, 0.4])):
+            img, proj = cr.render(parts, view, W=640, H=600, zoom=0.95)
+            ax = fig.add_axes([i * 0.5, 0.2, 0.5, 0.72]); ax.imshow(img); ax.set_axis_off(); lim(ax, img)
+            ax.set_title(("vorne aussen", "hinten aussen: Kühlkörper")[i], fontsize=10)
+            if i == 1:
+                xk = LH_XR - HS_GAP - HS_L / 2
+                lab(ax, proj, [("Kühlkörper Fischer ICK LED R 23,5 × 14 G\n(weiss)", (xk, LH_Y - 12, LH_ZW), -60, -110),
+                               ("Kühlkörper (IR)", (xk, LH_Y - 12, LH_ZI), -60, 90)], fs=9)
+        mi = mass_items_r3(); m, c, J, M0, Mmax = moment_table(mi)
+        tt = lampen_temperatur()
+        head_txt(fig, "4 · Lampenhalter Runde 5: Kühlkörper hinter den Bechern, Halter neu ausgeglichen")
+        lines = ["Wärme je Lampe ca. %.2f W (1,05 W bei 350 mA, davon ca. 75 %% Wärme – ANNAHME). Nur Alu-Scheibe Ø20 × 2: ca. %.0f K/W -> ca. %.0f °C bei 35 °C Luft – viel zu heiss." % (tt["q"], tt["r_disc"], tt["t_disc"]),
+                 "Mit Kühlkörper (19,2 K/W laut Fischer, +50 %% weil halb verdeckt und waagrecht, + Pad / Stern): ca. %.0f K/W -> ca. %.0f °C bei 35 °C Luft (Nennwert: %.0f °C)." % (tt["r_hs"], tt["t_hs"], tt["t_hs_nenn"]),
+                 "Gewicht je Kühlkörper %.0f g (ANNAHME). Kippend gesamt %.0f g, Schwerpunkt x %+.1f / z %+.1f mm, Haltemoment max %.1f mNm (MG90S ca. 177 mNm), Trägheit %.0f kg·mm²." % (G_HS, m, c[0], c[2], Mmax * 1000, J * 1e6),
+                 "Becher dafür %.1f mm nach vorne (Mitte x %+.1f): die schweren Kühlkörper hinten gleichen den Kopf aus. Kühlkörper hinten offen, Rippen frei in der Luft." % (LH_XC + 11.2, LH_XC)]
+        for i, t in enumerate(lines):
+            fig.text(0.01, 0.17 - i * 0.035, t, fontsize=9, va="top")
+        fig.savefig(f"{out}/r{rn}_4_Lampenhalter_Kuehlkoerper.png"); plt.close(fig); print("4", flush=True)
 
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "kabel":
