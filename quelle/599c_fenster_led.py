@@ -162,7 +162,7 @@ _sens_used_gpios_led_base = sens_used_gpios
 def sens_used_gpios(skip=None):                           # + 599c: the buttons take their GPIOs (when switched on; led_gpio_pins)
     u = _sens_used_gpios_led_base(skip)
     if CFG.get("btn_on") or str(CFG.get("cled_tap_gpio") or "").isdigit():
-        u = set(u) | set(led_gpio_pins().values())
+        u = set(u) | set(led_gpio_used().values())
     return u
 
 

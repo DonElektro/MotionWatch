@@ -1111,7 +1111,10 @@ def blink_selftest():
         CFG["cled_tap_gpio"] = "26"
         assert "batt" not in led_gpio_pins(), "the same GPIO as «Acknowledge»: not used"
         CFG.update(cled_tap_gpio="", btn_on=False)
-        assert led_gpio_pins() == {}
+        assert led_gpio_used() == {} and "batt" not in led_gpio_pins()
+        CFG["cled_tap_gpio"] = "20"
+        assert led_gpio_used() == {"batt": 20}, "only the own button without btn_on"
+        CFG["cled_tap_gpio"] = ""
         # 6. PCA9685 channels without conflict (servos 0 / 1, lights 2 / 3, wide IR 4, status LED 5-7, charge LED 8-10)
         CFG.update(pca_pan_ch=0, pca_tilt_ch=1, light_white_out="pca:2", light_ir_out="pca:3", light_ir_wide=True, led_on=True, cled_on=True)
         assert cled_channel_conflict() is None and led_channel_conflict() is None

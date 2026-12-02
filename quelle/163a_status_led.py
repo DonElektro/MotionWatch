@@ -649,10 +649,10 @@ def led_sim_buttons(d, now=None):
 
 
 def led_gpio_pins():
-    """the GPIOs of the buttons that are switched on: «Schutz» / «Alarm quittieren» with btn_on, the own button «battery level»
-    when a GPIO is chosen (never the GPIO of another button)"""
+    """the GPIOs of «Schutz» / «Alarm quittieren» (the callers look at btn_on) and of the own button «battery level» when a GPIO
+    is chosen (never the GPIO of another button) - led_gpio_used(): only those switched on"""
     out = {}
-    names = (["protect", "ack"] if CFG.get("btn_on") else []) + (["batt"] if str(CFG.get("cled_tap_gpio") or "").isdigit() else [])
+    names = ["protect", "ack"] + (["batt"] if str(CFG.get("cled_tap_gpio") or "").isdigit() else [])
     for name in names:
         k = LED_BTN_KEYS[name]
         v = str(CFG.get(k) or "")
@@ -663,6 +663,11 @@ def led_gpio_pins():
         elif v.isdigit():
             out[name] = int(v)
     return out
+
+
+def led_gpio_used():
+    """the GPIOs of the buttons that are switched on (btn_on for «Schutz» / «Alarm quittieren», the own button by its GPIO)"""
+    return {n: g for n, g in led_gpio_pins().items() if n == "batt" or CFG.get("btn_on")}
 
 
 def led_buttons_start():
@@ -689,7 +694,7 @@ def _led_buttons_loop():
                     _led_buttons_close()
                 LEDBTN["msg"] = "simulator" if LED.get("sim") else "off"
                 time.sleep(0.5); continue
-            pins = led_gpio_pins()
+            pins = led_gpio_used()
             if pins != LEDBTN["pins"]:
                 _led_buttons_close()
                 try:

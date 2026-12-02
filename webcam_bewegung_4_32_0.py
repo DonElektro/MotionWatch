@@ -368,7 +368,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_32_0.zip"
-ZD_SHA256 = "e9ae4b76ee1b814f762b7bc17685f0ce798a374ff7eb8a3584dafbc900acf31b"
+ZD_SHA256 = "31c09fe70531d0ec7c5f9045aedd91bf76b66b982f1f7d7939016184e31322d9"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -17960,7 +17960,7 @@ def led_gpio_pins():
 	"""
 """
 	out={}
-	names=(["protect","ack"]if CFG.get("btn_on")else[])+(["batt"]if str(CFG.get("cled_tap_gpio")or "").isdigit()else[])
+	names=["protect","ack"]+(["batt"]if str(CFG.get("cled_tap_gpio")or "").isdigit()else[])
 	for name in names:
 		k=LED_BTN_KEYS[name]
 		v=str(CFG.get(k)or "")
@@ -17971,6 +17971,11 @@ def led_gpio_pins():
 		elif v.isdigit():
 			out[name]=int(v)
 	return out
+
+
+def led_gpio_used():
+	""
+	return{n:g for n,g in led_gpio_pins().items()if n=="batt"or CFG.get("btn_on")}
 
 
 def led_buttons_start():
@@ -17997,7 +18002,7 @@ def _led_buttons_loop():
 					_led_buttons_close()
 				LEDBTN["msg"]="simulator"if LED.get("sim")else "off"
 				time.sleep(0.5);continue
-			pins=led_gpio_pins()
+			pins=led_gpio_used()
 			if pins!=LEDBTN["pins"]:
 				_led_buttons_close()
 				try:
@@ -62954,7 +62959,7 @@ _sens_used_gpios_led_base = sens_used_gpios
 def sens_used_gpios(skip=None):
 	u=_sens_used_gpios_led_base(skip)
 	if CFG.get("btn_on")or str(CFG.get("cled_tap_gpio")or "").isdigit():
-		u=set(u)|set(led_gpio_pins().values())
+		u=set(u)|set(led_gpio_used().values())
 	return u
 
 
@@ -110105,6 +110110,9 @@ led_rate_max = _zd_fn('639zzzzzzzl_lade_led_rgb/led_rate_max()')
 
 
 blink_selftest = _zd_fn('639zzzzzzzl_lade_led_rgb/blink_selftest()')
+
+
+
 
 
 
