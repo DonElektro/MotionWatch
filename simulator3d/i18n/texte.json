@@ -1502,6 +1502,12 @@
   "it": "%d× preso (%d corridori): %+d",
   "rm": "%d× tschiffà (%d curriders): %+d"
  },
+ "%s  ·  SHA-256 %s": {
+  "en": "%s  ·  SHA-256 %s",
+  "fr": "%s  ·  SHA-256 %s",
+  "it": "%s  ·  SHA-256 %s",
+  "rm": "%s  ·  SHA-256 %s"
+ },
  "%s %d×": {
   "en": "%s %d×",
   "fr": "%s %d×",
@@ -3357,6 +3363,12 @@
   "it": "Uscita 5,1 V XH2.54 (2 poli) dell'X1206 → fusibile lamellare 5 A (portafusibile volante, vicino all'X1206). L'X1206 fornisce 6 A in tutto (Pi e tutto questo)",
   "rm": "Sortida 5,1 V XH2.54 (2 pols) dal X1206 → segirezza plata 5 A (purtader liber, datiers dal X1206). Il X1206 furnescha 6 A en tut (Pi e tut quai)"
  },
+ "5.4 (Standard)": {
+  "en": "5.4 (standard)",
+  "fr": "5.4 (standard)",
+  "it": "5.4 (standard)",
+  "rm": "5.4 (standard)"
+ },
  "6 Segmente": {
   "en": "6 segments",
   "fr": "6 segments",
@@ -4240,6 +4252,12 @@
   "fr": "Les trois nuits surmontées",
   "it": "Superate tutte e tre le notti",
   "rm": "Surviv tut las trais notgs"
+ },
+ "Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)": {
+  "en": "Download all print data v6 beta (ZIP, %s MB)",
+  "fr": "Télécharger toutes les données d'impression v6 bêta (ZIP, %s Mo)",
+  "it": "Scarica tutti i dati di stampa v6 beta (ZIP, %s MB)",
+  "rm": "Telechargiar tut las datas da stampa v6 beta (ZIP, %s MB)"
  },
  "Alle eingebauten Szenen. Klick = Szene laden (Besucher kommen von selbst). Grün = neu.": {
   "en": "All built-in scenes. Click = load scene (visitors come by themselves). Green = new.",
@@ -7338,6 +7356,12 @@
   "fr": "Construire – boîtier v%s",
   "it": "Costruire – custodia v%s",
   "rm": "Construir – chascha v%s"
+ },
+ "Bauen – Gehäuse v6 Beta (ungetestet)": {
+  "en": "Build – case v6 beta (untested)",
+  "fr": "Construire – boîtier v6 bêta (non testé)",
+  "it": "Costruire – custodia v6 beta (non testata)",
+  "rm": "Construir – chascha v6 beta (betg testada)"
  },
  "Bauer mäht mit dem Traktor": {
   "en": "Farmer mows with the tractor",
@@ -14961,6 +14985,12 @@
   "it": "Download non riuscito (%s)",
   "rm": "Telechargiada betg reussida (%s)"
  },
+ "Download fehlgeschlagen: %s": {
+  "en": "Download failed: %s",
+  "fr": "Échec du téléchargement : %s",
+  "it": "Download non riuscito: %s",
+  "rm": "Telechargiar n'è betg reussì: %s"
+ },
  "Drachen (im Baum / am Boden)": {
   "en": "Kite (in the tree / on the ground)",
   "fr": "Cerf-volant (dans l’arbre / au sol)",
@@ -15261,6 +15291,13 @@
   "it": "Seduti fuori (portano le sedie, restano un po’)",
   "rm": "Seser dadora (portan sutgas, restan in mument)"
  },
+ "Draussen. Und so still.": {
+  "en": "Outside. And so quiet.",
+  "fr": "Dehors. Et si calme.",
+  "it": "Fuori. E che silenzio.",
+  "rm": "Ordaifer. Ed uschè quiet.",
+  "?": "rm: K6 ohne Nebel 02.12.2026 (Korrekturlesen)"
+ },
  "Dreh dich, bis die Linie auf der Karte zur Landschaft passt": {
   "en": "Turn until the line on the map matches the landscape",
   "fr": "Tourne-toi jusqu’à ce que la ligne de la carte corresponde au paysage",
@@ -15494,6 +15531,12 @@
   "it": "mancano i file v5.2",
   "rm": "datotecas v5.2 mancan"
  },
+ "Druckdateien v6 Beta": {
+  "en": "Print files v6 beta",
+  "fr": "Fichiers d'impression v6 bêta",
+  "it": "File di stampa v6 beta",
+  "rm": "Datotecas da stampa v6 beta"
+ },
  "Drucken": {
   "en": "Printing",
   "fr": "Impression",
@@ -15506,11 +15549,23 @@
   "it": "Piatti di stampa",
   "rm": "Plattas da stampa"
  },
+ "Druckplatten (3MF)": {
+  "en": "Print plates (3MF)",
+  "fr": "Plateaux d'impression (3MF)",
+  "it": "Piatti di stampa (3MF)",
+  "rm": "Plattas da stampa (3MF)"
+ },
  "Druckteil": {
   "en": "Print part",
   "fr": "Pièce imprimée",
   "it": "Pezzo stampato",
   "rm": "Part stampada"
+ },
+ "Druckteile v6 Beta": {
+  "en": "Print parts v6 beta",
+  "fr": "Pièces imprimées v6 bêta",
+  "it": "Pezzi stampati v6 beta",
+  "rm": "Parts stampadas v6 beta"
  },
  "Druckzeit": {
   "en": "Print time",
@@ -17910,6 +17965,12 @@
   "it": "Acquisti",
   "rm": "Cumpras"
  },
+ "Einkauf v6 Beta (nur was neu ist)": {
+  "en": "Shopping v6 beta (only what is new)",
+  "fr": "Achats v6 bêta (seulement le nouveau)",
+  "it": "Acquisti v6 beta (solo ciò che è nuovo)",
+  "rm": "Cumpras v6 beta (mo quai ch'è nov)"
+ },
  "Einklappen / aufklappen": {
   "en": "Collapse / expand",
   "fr": "Replier / déplier",
@@ -18043,6 +18104,12 @@
   "it": "Inserire gli inserti a caldo, preparare la parte inferiore",
   "rm": "Fonder en ils inserts, preparar la part sut"
  },
+ "Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken).": {
+  "en": "Single STL and plates: in the ZIP or in MoveEye (Build → Printing).",
+  "fr": "STL et plateaux seuls : dans le ZIP ou dans MoveEye (Construire → Impression).",
+  "it": "Singoli STL e piatti: nello ZIP o in MoveEye (Costruire → Stampa).",
+  "rm": "Singuls STL e plattas: en il ZIP u en MoveEye (Construir → Stampar)."
+ },
  "Einzelne Stufe": {
   "en": "Single step",
   "fr": "Marche",
@@ -18066,6 +18133,12 @@
   "fr": "Éléphant",
   "it": "Elefante",
   "rm": "Elefant"
+ },
+ "Elektronik, Verkabeln und Software: wie Gehäuse 5.4.": {
+  "en": "Electronics, wiring and software: as case 5.4.",
+  "fr": "Électronique, câblage et logiciel : comme le boîtier 5.4.",
+  "it": "Elettronica, cablaggio e software: come la custodia 5.4.",
+  "rm": "Electronica, cablar e software: sco la chascha 5.4."
  },
  "Elko 1000uF 25V": {
   "en": "Elko 1000uF 25V",
@@ -22769,6 +22842,12 @@
   "fr": "Enregistré comme cas du banc d’essai (tourne ici dans le test «Vraies nuits») : %s – pour GitHub, saisir la clé ci-dessus et appuyer encore.",
   "it": "Salvato come caso del banco di prova (gira qui nel test «Notti vere»): %s – per GitHub inserire la chiave sopra e premere di nuovo.",
   "rm": "Memorisà sco cas dal banc da prova (va qua en il test «Notgs vairas»): %s – per GitHub endatar la clav survart e smatgar anc ina giada."
+ },
+ "Gespeichert und geprüft (SHA-256): %s": {
+  "en": "Saved and checked (SHA-256): %s",
+  "fr": "Enregistré et vérifié (SHA-256) : %s",
+  "it": "Salvato e verificato (SHA-256): %s",
+  "rm": "Memorisà e verifitgà (SHA-256): %s"
  },
  "Gespeichert: ": {
   "en": "Saved: ",
@@ -33236,6 +33315,12 @@
   "it": "caricamento ",
   "rm": "chargiar "
  },
+ "Lädt … %s von %s MB": {
+  "en": "Loading … %s of %s MB",
+  "fr": "Chargement … %s sur %s Mo",
+  "it": "Caricamento … %s di %s MB",
+  "rm": "Chargia … %s da %s MB"
+ },
  "Länge %.2f m · Breite %.2f m · Bein %.2f m · Masse %.2f kg · %d Antriebe": {
   "en": "Length %.2f m · width %.2f m · leg %.2f m · mass %.2f kg · %d actuators",
   "fr": "Longueur %.2f m · largeur %.2f m · patte %.2f m · masse %.2f kg · %d actionneurs",
@@ -34009,6 +34094,13 @@
   "it": "Maggie – salta!",
   "rm": "Maggie – siglia!",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Maggie … schau dir das an.": {
+  "en": "Maggie … look at that.",
+  "fr": "Maggie … regarde ça.",
+  "it": "Maggie … guarda un po’.",
+  "rm": "Maggie … guarda quai.",
+  "?": "rm: K6 ohne Nebel 02.12.2026 (Korrekturlesen)"
  },
  "Maggie, der kleine Terrier mit der guten Nase": {
   "en": "Maggie, the little terrier with the good nose",
@@ -35471,6 +35563,12 @@
   "fr": "Démarrer le montage",
   "it": "Avviare il montaggio",
   "rm": "Cumenzar il muntadi"
+ },
+ "Montage v6 Beta – kurz": {
+  "en": "Assembly v6 beta – short",
+  "fr": "Montage v6 bêta – court",
+  "it": "Montaggio v6 beta – breve",
+  "rm": "Muntascha v6 beta – curt"
  },
  "Montage: Schritt %d – %s": {
   "en": "Assembly: step %d – %s",
@@ -39140,6 +39238,12 @@
   "it": "solo per IR_TYP = «5mm» in v52.py – lo standard è il modulo IR 120° (irmod), non comprare entrambi (+ 47 Ω / 0,5 W)",
   "rm": "mo per IR_TYP = «5mm» en v52.py – il standard è il modul IR 120° (irmod), betg cumprar omadus (+ 47 Ω / 0,5 W)"
  },
+ "Nur genau diese Datei wird angenommen (Grösse und SHA-256 geprüft).": {
+  "en": "Only exactly this file is accepted (size and SHA-256 checked).",
+  "fr": "Seul exactement ce fichier est accepté (taille et SHA-256 vérifiés).",
+  "it": "Viene accettato solo esattamente questo file (dimensione e SHA-256 verificati).",
+  "rm": "Mo exactamain questa datoteca vegn acceptada (grondezza e SHA-256 verifitgads)."
+ },
  "Nur Gruppen": {
   "en": "Groups only",
   "fr": "Ouvrir seulement les groupes",
@@ -41170,6 +41274,12 @@
   "it": "checksum %s",
   "rm": "summa da controlla %s",
   "?": "rm: Testkanal 21.11.2026 (Korrekturlesen)"
+ },
+ "Prüfsumme oder Grösse falsch – Datei verworfen.": {
+  "en": "Checksum or size wrong – file discarded.",
+  "fr": "Somme de contrôle ou taille fausse – fichier rejeté.",
+  "it": "Checksum o dimensione errati – file scartato.",
+  "rm": "Summa da controlla u grondezza fallada – datoteca refusada."
  },
  "Prüfsumme stimmt nicht": {
   "en": "checksum does not match",
@@ -44009,6 +44119,12 @@
   "it": "Passo 4 senza UPS HAT e celle: mettere il Pi direttamente nel recinto (velcro). Il D36V50F5 alimenta il Pi via USB-C, l'alimentatore 12 V va alla presa GX16.",
   "rm": "Pass 4 senza UPS HAT ed accus: metter il Pi directamain en la saiv (velcro). Il D36V50F5 alimentescha il Pi via USB-C, l'alimentaziun 12 V va a la bischla GX16."
  },
+ "Schritt antippen: seine Teile leuchten im 3D.": {
+  "en": "Tap a step: its parts light up in 3D.",
+  "fr": "Toucher une étape : ses pièces s'allument en 3D.",
+  "it": "Tocca un passo: i suoi pezzi si illuminano in 3D.",
+  "rm": "Tutgar in pass: sias parts glischan en 3D."
+ },
  "Schritt für Schritt, ganz langsam. Es knackt noch zweimal - dann bist du drüben.": {
   "en": "Step by step, very slowly. It cracks twice more - then you are across.",
   "fr": "Pas à pas, tout doucement. Ça craque encore deux fois - puis tu es de l'autre côté.",
@@ -45715,6 +45831,13 @@
   "fr": "soleil au %s",
   "it": "sole a %s",
   "rm": "sulegl en il %s"
+ },
+ "Sonne, kein Wind, kein Netz. Perfektes Wetter, um verloren zu gehen.": {
+  "en": "Sun, no wind, no signal. Perfect weather for getting lost.",
+  "fr": "Du soleil, pas de vent, pas de réseau. Le temps idéal pour se perdre.",
+  "it": "Sole, niente vento, niente rete. Il tempo perfetto per perdersi.",
+  "rm": "Sulegl, nagin vent, nagina rait. Bell'aura perfetga per sa perder.",
+  "?": "rm: K6 ohne Nebel 02.12.2026 (Korrekturlesen)"
  },
  "Sonnenaufgang": {
   "en": "Sunrise",
@@ -51002,6 +51125,12 @@
   "it": "v5.3: punta per inserti M3 per il saldatore (p. es. ruthex), 220–230 °C per il PETG",
   "rm": "v5.3: piz per inserts M3 per il fier da lotar (p.ex. ruthex), 220–230 °C per PETG"
  },
+ "v6 Beta (ungetestet)": {
+  "en": "v6 beta (untested)",
+  "fr": "v6 bêta (non testé)",
+  "it": "v6 beta (non testata)",
+  "rm": "v6 beta (betg testada)"
+ },
  "Variante ohne Akku ist im Gehäuse v5.1 nicht beschrieben (Vorschlag)": {
   "en": "the variant without battery is not described for case v5.1 (proposal)",
   "fr": "la variante sans batterie n'est pas décrite pour le boîtier v5.1 (proposition)",
@@ -51993,6 +52122,12 @@
   "fr": "Du : {d} · version {v} · {n} fichiers",
   "it": "Del: {d} · versione {v} · {n} file",
   "rm": "Da: {d} · versiun {v} · {n} datotecas"
+ },
+ "Vor dem Druck nachmessen": {
+  "en": "Measure before printing",
+  "fr": "Mesurer avant d'imprimer",
+  "it": "Misurare prima di stampare",
+  "rm": "Mesirar avant che stampar"
  },
  "Vor dem Zelt steht eine alte Sturmlaterne. Sie ist noch warm. Eingeritzt: «B. 1936 · Hospiz». Der Proviantsack liegt am Zelteingang.": {
   "en": "In front of the tent stands an old storm lantern. It is still warm. Scratched into it: «B. 1936 · Hospiz». The food bag lies at the tent entrance.",
@@ -56189,6 +56324,12 @@
   "fr": "Pièce achetée",
   "it": "Pezzo acquistato",
   "rm": "Part cumprada"
+ },
+ "Zukaufteil – nur zum Ansehen": {
+  "en": "Bought part – only to look at",
+  "fr": "Pièce achetée – seulement pour regarder",
+  "it": "Pezzo acquistato – solo da guardare",
+  "rm": "Part cumprada – mo per guardar"
  },
  "Zuletzt gesetztes Zelt / Auto um 15° drehen": {
   "en": "Turn the last placed tent / car by 15°",
@@ -60831,125 +60972,5 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
- },
- "5.4 (Standard)": {
-  "en": "5.4 (standard)",
-  "fr": "5.4 (standard)",
-  "it": "5.4 (standard)",
-  "rm": "5.4 (standard)"
- },
- "v6 Beta (ungetestet)": {
-  "en": "v6 beta (untested)",
-  "fr": "v6 bêta (non testé)",
-  "it": "v6 beta (non testata)",
-  "rm": "v6 beta (betg testada)"
- },
- "Vor dem Druck nachmessen": {
-  "en": "Measure before printing",
-  "fr": "Mesurer avant d'imprimer",
-  "it": "Misurare prima di stampare",
-  "rm": "Mesirar avant che stampar"
- },
- "Elektronik, Verkabeln und Software: wie Gehäuse 5.4.": {
-  "en": "Electronics, wiring and software: as case 5.4.",
-  "fr": "Électronique, câblage et logiciel : comme le boîtier 5.4.",
-  "it": "Elettronica, cablaggio e software: come la custodia 5.4.",
-  "rm": "Electronica, cablar e software: sco la chascha 5.4."
- },
- "Zukaufteil – nur zum Ansehen": {
-  "en": "Bought part – only to look at",
-  "fr": "Pièce achetée – seulement pour regarder",
-  "it": "Pezzo acquistato – solo da guardare",
-  "rm": "Part cumprada – mo per guardar"
- },
- "Montage v6 Beta – kurz": {
-  "en": "Assembly v6 beta – short",
-  "fr": "Montage v6 bêta – court",
-  "it": "Montaggio v6 beta – breve",
-  "rm": "Muntascha v6 beta – curt"
- },
- "Schritt antippen: seine Teile leuchten im 3D.": {
-  "en": "Tap a step: its parts light up in 3D.",
-  "fr": "Toucher une étape : ses pièces s'allument en 3D.",
-  "it": "Tocca un passo: i suoi pezzi si illuminano in 3D.",
-  "rm": "Tutgar in pass: sias parts glischan en 3D."
- },
- "Druckteile v6 Beta": {
-  "en": "Print parts v6 beta",
-  "fr": "Pièces imprimées v6 bêta",
-  "it": "Pezzi stampati v6 beta",
-  "rm": "Parts stampadas v6 beta"
- },
- "Einkauf v6 Beta (nur was neu ist)": {
-  "en": "Shopping v6 beta (only what is new)",
-  "fr": "Achats v6 bêta (seulement le nouveau)",
-  "it": "Acquisti v6 beta (solo ciò che è nuovo)",
-  "rm": "Cumpras v6 beta (mo quai ch'è nov)"
- },
- "Druckdateien v6 Beta": {
-  "en": "Print files v6 beta",
-  "fr": "Fichiers d'impression v6 bêta",
-  "it": "File di stampa v6 beta",
-  "rm": "Datotecas da stampa v6 beta"
- },
- "Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)": {
-  "en": "Download all print data v6 beta (ZIP, %s MB)",
-  "fr": "Télécharger toutes les données d'impression v6 bêta (ZIP, %s Mo)",
-  "it": "Scarica tutti i dati di stampa v6 beta (ZIP, %s MB)",
-  "rm": "Telechargiar tut las datas da stampa v6 beta (ZIP, %s MB)"
- },
- "%s  ·  SHA-256 %s": {
-  "en": "%s  ·  SHA-256 %s",
-  "fr": "%s  ·  SHA-256 %s",
-  "it": "%s  ·  SHA-256 %s",
-  "rm": "%s  ·  SHA-256 %s"
- },
- "Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken).": {
-  "en": "Single STL and plates: in the ZIP or in MoveEye (Build → Printing).",
-  "fr": "STL et plateaux seuls : dans le ZIP ou dans MoveEye (Construire → Impression).",
-  "it": "Singoli STL e piatti: nello ZIP o in MoveEye (Costruire → Stampa).",
-  "rm": "Singuls STL e plattas: en il ZIP u en MoveEye (Construir → Stampar)."
- },
- "Druckplatten (3MF)": {
-  "en": "Print plates (3MF)",
-  "fr": "Plateaux d'impression (3MF)",
-  "it": "Piatti di stampa (3MF)",
-  "rm": "Plattas da stampa (3MF)"
- },
- "Lädt … %s von %s MB": {
-  "en": "Loading … %s of %s MB",
-  "fr": "Chargement … %s sur %s Mo",
-  "it": "Caricamento … %s di %s MB",
-  "rm": "Chargia … %s da %s MB"
- },
- "Gespeichert und geprüft (SHA-256): %s": {
-  "en": "Saved and checked (SHA-256): %s",
-  "fr": "Enregistré et vérifié (SHA-256) : %s",
-  "it": "Salvato e verificato (SHA-256): %s",
-  "rm": "Memorisà e verifitgà (SHA-256): %s"
- },
- "Prüfsumme oder Grösse falsch – Datei verworfen.": {
-  "en": "Checksum or size wrong – file discarded.",
-  "fr": "Somme de contrôle ou taille fausse – fichier rejeté.",
-  "it": "Checksum o dimensione errati – file scartato.",
-  "rm": "Summa da controlla u grondezza fallada – datoteca refusada."
- },
- "Download fehlgeschlagen: %s": {
-  "en": "Download failed: %s",
-  "fr": "Échec du téléchargement : %s",
-  "it": "Download non riuscito: %s",
-  "rm": "Telechargiar n'è betg reussì: %s"
- },
- "Nur genau diese Datei wird angenommen (Grösse und SHA-256 geprüft).": {
-  "en": "Only exactly this file is accepted (size and SHA-256 checked).",
-  "fr": "Seul exactement ce fichier est accepté (taille et SHA-256 vérifiés).",
-  "it": "Viene accettato solo esattamente questo file (dimensione e SHA-256 verificati).",
-  "rm": "Mo exactamain questa datoteca vegn acceptada (grondezza e SHA-256 verifitgads)."
- },
- "Bauen – Gehäuse v6 Beta (ungetestet)": {
-  "en": "Build – case v6 beta (untested)",
-  "fr": "Construire – boîtier v6 bêta (non testé)",
-  "it": "Costruire – custodia v6 beta (non testata)",
-  "rm": "Construir – chascha v6 beta (betg testada)"
  }
 }

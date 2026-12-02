@@ -4,7 +4,7 @@ extends Node
 ##   * das Tal: Boden aus k6_boden.gd (H6W-Gelände oder Platzhalter), die Kammer mit drei Rissen, der Gang (niedrig:
 ##     kriechen), Steinmannli des {bezug}s (drei Steine und ein Zeiger), Arven, Gumpen, Steg, Spalt mit Brett, Rastplatz,
 ##     die helle Kalkwand mit dem fremden Zeichen (erscheint nur im Streiflicht der untergehenden Sonne)
-##   * Morgennebel, der an der Kanzel aufreisst; die Tageszeit läuft vom Morgen bis zur Dämmerung (ZEITEN je Szene)
+##   * ein klarer Tag ohne Nebel (Besitzer 02.12.2026; der Filmschlüssel «nebel6» bleibt, die Welt lässt den Nebel aus); die Tageszeit läuft vom Morgen bis zur Dämmerung (ZEITEN je Szene)
 ##   * Wärmebild (wie Kapitel 4) für den Luftzug im Riss, den Luchs in der Wand und den Hohlraum hinter dem Zweiten Fall;
 ##     IR-Licht (wie Kapitel 2) für das Zeichen über dem Riss; Stirnlampe (wie Kapitel 1) für den Rauchquarz
 ##   * Figur und Hund: Taste H / Pfote wechselt (der andere folgt). Maggie holt Dosen aus Ritzen, schnüffelt die Spur des
@@ -88,7 +88,7 @@ func bauen() -> void:
 	lite = Quality.lite() or str(main.quality) == "simple"
 	welt = par.boden.welt if par.boden != null else null
 	if welt != null:
-		welt.nebel_auto = false                          # the fog: the films set it (morning fog outside, it lifts at the pulpit)
+		welt.nebel_auto = false                          # no fog in the valley (02.12.2026; kit_k6_welt.NEBEL_IM_TAL)
 		welt.nebel_setzen(0.0, 0.1)
 	_layer = CanvasLayer.new()
 	_layer.layer = 118

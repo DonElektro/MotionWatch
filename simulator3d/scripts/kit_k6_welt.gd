@@ -8,7 +8,7 @@ extends Node
 ##     Tiere). Im eigenen Gelände ist dort ein Loch (Bild und Wärmebild).
 ##   * Bach, Wasserfälle (der zweite mit Hohlraum dahinter), Seeli, Tümpel; Urwald (Riesenarven, Lärchen, liegende Stämme,
 ##     Wurzelteller, Moos), Felsband, blühende Alpwiese, Blockschutt und Kalkwand am Talende (kit_k6_bib.gd).
-##   * Licht über den Tag: Morgennebel löst sich (8:20 … 9:40, oder von Hand nebel_setzen), warmes Abendlicht.
+##   * Licht über den Tag: klarer Morgen (Besitzer 02.12.2026: kein Nebel im Tal, NEBEL_IM_TAL), warmes Abendlicht.
 ##   * Tiere je Abschnitt (häufige ohne Scheu, seltene), nur in der Nähe (Lite: höchstens 6), der weisse Steinbock als Figur
 ##     mit Ankern (steinbock_zeigen / steinbock_gehen).
 ## Das Tal erscheint nie auf der Karte: keine Orte in bergtal.all_places(), nicht in der Landeskarte (map_texture), kein
@@ -37,7 +37,10 @@ var _season_alt = null               # main.season (the date of the sun) before
 var boden_mis: Array = []            # the ground meshes of the valley (visible, near and far)
 
 # light and fog
-var nebel_auto := true               # true = the fog follows the hour (morning fog lifts 8:20 … 9:40)
+# 02.12.2026 (Besitzer): no fog in the valley - a clear, fine day, the valley in sight (story and «Frei erkunden»). The old
+# morning fog (8:20 … 9:40, the white dome) stays in the code, off: NEBEL_IM_TAL = true brings it back.
+const NEBEL_IM_TAL := false
+var nebel_auto := true               # true = the fog follows the hour (with NEBEL_IM_TAL: morning fog lifts 8:20 … 9:40)
 var nebel := 0.0                     # 0 … 1 now
 var _nebel_ziel := 0.0
 var _nebel_tempo := 0.2              # per second (nebel_setzen)
@@ -219,7 +222,7 @@ func info() -> Dictionary:
 func nebel_setzen(k: float, sekunden := 4.0) -> void:
 	"""the fog by hand (film «der Nebel reisst auf»): k 0 … 1 within the given seconds; nebel_auto = false"""
 	nebel_auto = false
-	_nebel_ziel = clampf(k, 0.0, 1.0)
+	_nebel_ziel = clampf(k, 0.0, 1.0) if NEBEL_IM_TAL else 0.0
 	_nebel_tempo = 1.0 / maxf(sekunden, 0.05)
 	if sekunden <= 0.0:
 		nebel = _nebel_ziel
@@ -885,12 +888,17 @@ func _licht(dt: float) -> void:
 		if std < 6.0:
 			_nebel_ziel = 0.6
 		_nebel_tempo = 0.5
+	if not NEBEL_IM_TAL:
+		_nebel_ziel = 0.0
+		nebel = 0.0
 	nebel = move_toward(nebel, _nebel_ziel, _nebel_tempo * dt)
 	if not _im_tal_oder_nah() or m.env == null:
 		if _nebel_kuppel != null:
 			_nebel_kuppel.visible = false
 		return
 	_kuppel(nebel)
+	if not NEBEL_IM_TAL:
+		m.env.fog_height_density = 0.0                       # no autumn «Nebelmeer» of the Bergtal (bergtal.gd) in the valley
 	m.env.fog_enabled = true                                 # the valley is wide: less haze than in the sets of the kit
 	m.env.fog_density = lerpf(0.0011, 0.06 if not lite else 0.05, nebel)
 	if nebel > 0.01:

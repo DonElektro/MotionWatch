@@ -12,6 +12,7 @@ extends SceneTree
 ##    (kein Ort in bergtal.all_places im Tal); weisser Steinbock an Ankern.
 ## 4  Leistung Lite: Bauzeit, Zahl der Netze / Instanzen (Grenzen unten), Tiere höchstens 6 sichtbar.
 ## 5  Aufräumen: bergtal.H wie vorher, die Bergtal-Felder wieder ganz.
+## 6  Kein Nebel im Tal (Besitzer 02.12.2026): auch am Morgen und mit nebel_setzen(1) nicht.
 ## Ende: «K6-Welt-Test OK» oder «SCRIPT ERROR: K6-Welt-Test: …» (Exit-Code 0 / 1).
 
 const G = preload("res://scripts/kit_k6_gelaende.gd")
@@ -85,6 +86,7 @@ func _lauf() -> void:
 	_schnittstelle(bt)
 	await _gehen(bt)
 	await _tiere()
+	await _ohne_nebel()
 	_leistung(bau_ms)
 	# 5: clean up
 	w.aufraeumen()
@@ -107,6 +109,25 @@ func _lauf() -> void:
 	_leistung(lite_ms)
 	w.aufraeumen()
 	_ende()
+
+
+func _ohne_nebel() -> void:
+	"""02.12.2026 (Besitzer): kein Nebel im Tal - auch nicht am Morgen (früher Morgennebel bis 9:40) und nicht von Hand"""
+	var h0: float = m.hour()
+	m.set_hour(8.5)
+	w.nebel_auto = true
+	await _warte(1.5)
+	var kp = w.get("_nebel_kuppel")
+	var dicht: float = float(m.env.fog_density) if m.env != null else 0.0
+	var hoch: float = float(m.env.fog_height_density) if m.env != null else 0.0
+	pruef(w.nebel < 0.01 and (kp == null or not kp.visible) and dicht < 0.002 and hoch <= 0.0,
+			"kein Nebel im Tal um 8:30 (nebel %.2f, Dichte %.4f, Bodennebel %.3f, Kuppel %s)" % [w.nebel, dicht, hoch, kp != null and kp.visible])
+	w.nebel_setzen(1.0, 0.0)
+	await _warte(0.5)
+	kp = w.get("_nebel_kuppel")
+	pruef(w.nebel < 0.01 and (kp == null or not kp.visible), "auch nebel_setzen(1) bringt keinen Nebel (nebel %.2f)" % w.nebel)
+	w.nebel_auto = true
+	m.set_hour(h0)
 
 
 # ---- 1 -------------------------------------------------------------------------------------------------------------------
