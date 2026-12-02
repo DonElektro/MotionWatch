@@ -62,6 +62,7 @@ def werte():
         "pca_tilt_ch": suche(r'"pca_tilt_ch":\s*(\d+)', q),
         "weit_ir_ch": suche(r"\bWEIT_IR_CH\s*=\s*(\d+)", q),
         "led_ch_rgb": suche(r'"led_ch_r":\s*(\d+),\s*"led_ch_g":\s*(\d+),\s*"led_ch_b":\s*(\d+)', q, lambda m: "/".join(m.groups())),
+        "cled_ch_rgb": suche(r'"cled_ch_r":\s*(\d+),\s*"cled_ch_g":\s*(\d+),\s*"cled_ch_b":\s*(\d+)', q, lambda m: "/".join(m.groups())),
         "btn_gpio": suche(r'"btn_gpio_protect":\s*"(\d+)",\s*"btn_gpio_ack":\s*"(\d+)"', q, lambda m: "/".join(m.groups())),
         "gpio_relay": suche(r"GPIO_PAN,\s*GPIO_TILT,\s*GPIO_RELAY\s*=\s*\d+,\s*\d+,\s*(\d+)", q),
         "solar_addr": adr(suche(r'"solar_addr":\s*"(0x[0-9a-fA-F]+)"', q)),
