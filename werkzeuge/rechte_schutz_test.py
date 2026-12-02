@@ -14,6 +14,7 @@ Startet MoveEye ohne Fenster mit der Demo und einem Web-Passwort, legt die Benut
       Mit --browser: die Seite fragt nach der PIN (Fenster wie bei «Aus») und schickt die Anfrage noch einmal.
   3   «Voll» schaltet Sirene + «Sirene nach 30 s» ein, «Wachsam» wieder aus – auch nach «Aus» und einfachem Einschalten.
       Eine selbst gewählte Sirene («Sirene bei Alarm» in den Lautsprecher-Einstellungen) bleibt.
+  0   «Aus» gleich nach dem Start bleibt aus: die Demo schaltet 3 s nach dem Start nicht mehr dagegen ein.
   11  Ein / Aus steht sofort in der Einstellungsdatei. Von Hand aus während ein Zeitplan einschaltet: nach einem harten
       Neustart (kill -9) bleibt es aus.
 
@@ -171,6 +172,7 @@ def main():
         with open(os.path.join(G.cfg, SICHERUNG), "w") as f:
             json.dump({"cfg": {"web_pw_hash": GEHEIM}}, f)
         G.start()
+        demo_start(G, pruef)
         for n, r in BENUTZER.items():
             c, j = G.req("/api/users", {"action": "add", "name": n, "password": n.lower() + "-pass-1", "role": r})
             pruef(c == 200 and j.get("ok"), "Benutzer %s (%s) angelegt" % (n, r))
@@ -192,6 +194,21 @@ def main():
         shutil.rmtree(G.tmp, ignore_errors=True)
     print("Rechte-und-Schutz-Test " + ("OK" if not fehler else "FEHLGESCHLAGEN (%d)" % len(fehler)))
     return 1 if fehler else 0
+
+
+def demo_start(G, pruef):
+    """Ursache des Wacklers «Kurzbefehl disarm» (CI 02.12.2026): die Demo schaltete 3 s nach dem Start den Schutz ein
+    (640, Timer) - auch wenn ihn jemand in diesen 3 s ausgeschaltet hatte («Disarmed · Shortcut … disarmed · Armed»). Hier
+    sofort nach dem Start ausschalten, auf den Entscheid der Demo warten (Zeile «Demo start: …» im Protokoll, egal welche
+    Reihenfolge die Last ergibt) und dann: der Schutz ist aus und bleibt aus."""
+    print("== 0: «Aus» gleich nach dem Start bleibt aus (Demo-Start)", flush=True)
+    c, _t = G.req("/k/%s/disarm" % G.kurz, wer=None)
+    pruef(c == 200, "Kurzbefehl «disarm» gleich nach dem Start (%d)" % c)
+    entschied = G.warte(lambda: "Demo start: " in G.log(), 30.0)
+    zeile = [x.strip()[-60:] for x in G.log().splitlines() if "Demo start: " in x]
+    pruef(entschied, "die Demo hat über ihren Start entschieden %s" % (zeile,))
+    pruef(G.schutz()["level"] == "off" and G.req("/api/state")[1]["state"].get("arm_state") == "disarmed",
+          "nach dem Demo-Start: Schutz aus (Stufe %s)" % G.schutz()["level"])
 
 
 def rechte(G, pruef):
@@ -265,9 +282,9 @@ def pin_ueberall(G, pruef):
     key = G.kurz                                             # the key of the shortcut (in the settings file from the start:
     an(G)                                                    # the demo makes no new app keys)
     c, t = G.req("/k/%s/disarm" % key, wer=None)
-    # CI (häufigster Wackler in «rechte», 22.11.2026): HTTP 200, aber beim EINEN Lesen danach war die Stufe noch nicht «off»
-    # (lokal in 4 Läufen nicht nachgestellt). Jetzt: auf den Zustand warten (höchstens 10 s); bleibt er an, stehen die Zeilen
-    # «Armed / Disarmed» des Protokolls im Fehler - damit die Ursache sichtbar wird, statt dass ein zweiter Versuch sie verdeckt.
+    # CI (häufigster Wackler in «rechte», 22.11. / 02.12.2026): HTTP 200, danach wieder «Armed». Ursache: der Demo-Start schaltete
+    # 3 s nach dem Start ein, auch nach einem «Aus» in diesen 3 s (behoben in 130 demo_start_arm, eigener Teil 0 oben). Weiter:
+    # auf den Zustand warten; bleibt er an, stehen die Zeilen «Armed / Disarmed» des Protokolls im Fehler.
     aus = G.warte(lambda: G.schutz()["level"] == "off", 10.0)
     if not aus:
         print("    (Protokoll: %s)" % " · ".join(x.strip()[-90:] for x in G.log().splitlines() if re.search(r"Armed|Disarmed|Shortcut|Mode", x))[-1200:], flush=True)

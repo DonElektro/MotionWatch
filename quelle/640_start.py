@@ -130,10 +130,13 @@ if __name__ == "__main__":
     if DEMO["on"]:
         CFG["ai_enabled"] = True
     threading.Thread(target=watchdog_loop, daemon=True, name="watchdog").start()
+    _demo_n0 = ARM.get("n", 0)                                     # before the web answers: switched since then = by someone
     WEB = WebStream(WATCH)
     arm_tick()
     if DEMO["on"]:
-        threading.Timer(3.0, lambda: arm(0)).start()                  # the demo starts armed
+        # the demo starts armed - unless someone switched the protection in these 3 s (until 4.32 a «disarm» right after the
+        # start came back as «Armed» 3 s later; seen in the CI test rechte_schutz_test, shortcut «disarm»)
+        threading.Timer(3.0, demo_start_arm, args=(_demo_n0,)).start()
     elif not nosys:
         NetAuto()
     if nosys:
