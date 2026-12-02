@@ -1,4 +1,4 @@
-MoveEye Sim · 3D – 3.87.1 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
+MoveEye Sim · 3D – 3.88.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
 =============================================================
 
 STARTEN
@@ -493,6 +493,16 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.88.0
+3.88.0: Bauen: Wahl «5.4 (Standard) · v6 Beta (ungetestet)» – das neue Gehäuse in 3D mit Teilen, Einkauf, Drucken und
+Montage; Druckdaten herunterladen (geprüft mit SHA-256). Die Karte des Grossvaters: jedes Kapitel hat seinen eigenen Tag –
+Sonnenaufgang, Abendlicht und Nacht sehen das ganze Jahr gleich aus (der Sonnenaufgang in Kapitel 5 war im Dezember dunkel).
+Frei erkunden behält das echte Datum.
+So testest du: Mehr → Bauen öffnen – ab Werk ist 5.4 gewählt und unverändert; «v6 Beta (ungetestet)» wählen: Hinweis zum
+Nachmessen, das Modell in 3D, ein Teil antippen, Einkauf, Drucken und Montage durchblättern; «Druckdaten herunterladen» holt
+das Beta-ZIP und prüft es (SHA-256). Abenteuer öffnen → Kapitel 5 bis zum Sonnenaufgang spielen: es ist hell und die Sonne
+ist zu sehen (auch im Dezember); Frei erkunden folgt weiter dem heutigen Datum.
 
 NEU IN 3.87.1
 3.87.1: Behoben: In «Die Karte des Grossvaters» bleibt das grüne IR-Bild (oder das Wärmebild) nach den Rissen in Kapitel 6
