@@ -1,0 +1,18 @@
+{
+ "_hinweis": "Erwartete Assets der Vorabversion (Workflow «Gehäuse Beta», .github/workflows/geh_beta.yml). Gleiche Werte wie der Pin in simulator3d/inhalte/gehaeuse/v6_beta.json «download» und GEH6_GLB in quelle/639vd_daten_v6_beta.py (signierte MoveEye). Nie latest, keine Nummer der Gehäuse-Spur.",
+ "tag": "geh6-beta-2",
+ "dateien": [
+  {
+   "name": "MoveEye_Gehaeuse_v6_Beta.zip",
+   "pfad": "hardware/gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip",
+   "groesse": 17160457,
+   "sha256": "1f04f9414ec44f4b4acc63abd7f9180d569c2e2773bb956c69f378de43f6d990"
+  },
+  {
+   "name": "gehaeuse_v6_beta.glb",
+   "pfad": "simulator3d/inhalte/gehaeuse/gehaeuse_v6_beta.glb",
+   "groesse": 2385776,
+   "sha256": "06c106f066eecae11089f2198ac022685bc469090e74f52c81c8acd808333559"
+  }
+ ]
+}

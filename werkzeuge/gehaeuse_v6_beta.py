@@ -210,6 +210,21 @@ def pruefe_daten(D, M=None):
                 p.append("modell_namen %s: Sprache fehlt" % i)
         if os.path.isfile(GLB) and sha_datei(GLB) != M.get("glb_sha256"):
             p.append("gehaeuse_v6_beta.glb passt nicht zu gehaeuse_v6_beta_modell.json (--modell)")
+    # 02.12.2026: Workflow «Gehäuse Beta» (geh_beta.yml) lädt genau die Dateien aus erwartet.json hoch - gleiche Werte wie der Pin
+    erw = os.path.join(REPO, "hardware", "gehaeuse_v6_beta", "erwartet.json")
+    if os.path.isfile(erw):
+        E = json.load(open(erw, encoding="utf-8"))
+        F = {f["name"]: f for f in E.get("dateien") or []}
+        z = F.get(dl.get("datei")) or {}
+        if E.get("tag") != dl.get("tag") or z.get("groesse") != dl.get("groesse") or z.get("sha256") != dl.get("sha256"):
+            p.append("hardware/gehaeuse_v6_beta/erwartet.json: tag / Beta-ZIP passt nicht zum Pin in v6_beta.json")
+        g = F.get(os.path.basename(GLB)) or {}
+        if M is not None and os.path.isfile(GLB) and (g.get("sha256") != M.get("glb_sha256") or g.get("groesse") != os.path.getsize(GLB)):
+            p.append("hardware/gehaeuse_v6_beta/erwartet.json: glb passt nicht zum Modell (--modell)")
+        for f in F.values():
+            q = os.path.join(REPO, f.get("pfad", ""))
+            if os.path.isfile(q) and (os.path.getsize(q) != f.get("groesse") or sha_datei(q) != f.get("sha256")):
+                p.append("hardware/gehaeuse_v6_beta/erwartet.json: %s hat andere Grösse / SHA-256" % f.get("pfad"))
     return p
 
 

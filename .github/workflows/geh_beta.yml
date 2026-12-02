@@ -1,0 +1,116 @@
+# Gehäuse Beta: legt die Vorabversion «geh6-beta-N» mit dem Beta-ZIP und dem 3D-Modell an (Besitzer 02.12.2026).
+# Nur von Hand (Actions → «Gehäuse Beta» → Run workflow, Zweig main, tag z. B. geh6-beta-2).
+# - Dateien aus dem Repository: hardware/gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip und
+#   simulator3d/inhalte/gehaeuse/gehaeuse_v6_beta.glb; erwartete Grösse + SHA-256 in hardware/gehaeuse_v6_beta/erwartet.json
+#   (gleich wie der Pin in simulator3d/inhalte/gehaeuse/v6_beta.json und quelle/639vd_daten_v6_beta.py = signierte MoveEye).
+# - Prüft vor dem Hochladen: tag = erwartet.json = v6_beta.json, Grösse und SHA-256 jeder Datei.
+# - Immer prerelease, nie latest (releases/latest/download/MoveEye_Bausatz.zip bleibt beim Gehäuse 5.x).
+# - Ein bestehender Release wird nie überschrieben (dann eine neue Nummer geh6-beta-N+1 nehmen).
+# - Danach: die Assets über die öffentliche Adresse zurückholen und nochmals prüfen.
+name: Gehäuse Beta
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag der Vorabversion, z. B. geh6-beta-2 (muss in hardware/gehaeuse_v6_beta/erwartet.json stehen)"
+        required: true
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: geh-beta
+  cancel-in-progress: false
+jobs:
+  beta:
+    name: Vorabversion ${{ inputs.tag }}
+    if: github.repository == 'DonElektro/MotionWatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Nur von main
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::nur von main starten (jetzt: $GITHUB_REF)"; exit 1; }
+          echo "$TAG" | grep -Eq '^geh6-beta-[0-9]{1,3}$' || { echo "::error::tag muss geh6-beta-N sein"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Dateien prüfen (tag, Grösse, SHA-256)
+        run: |
+          python3 - <<'EOF'
+          import hashlib, json, os, sys
+          tag = os.environ["TAG"]
+          E = json.load(open("hardware/gehaeuse_v6_beta/erwartet.json", encoding="utf-8"))
+          D = json.load(open("simulator3d/inhalte/gehaeuse/v6_beta.json", encoding="utf-8"))["download"]
+          fehler = []
+          if E["tag"] != tag:
+              fehler.append("tag %s, erwartet.json sagt %s" % (tag, E["tag"]))
+          if D["tag"] != tag:
+              fehler.append("tag %s, v6_beta.json (Pin der MoveEye) sagt %s" % (tag, D["tag"]))
+          zipe = [f for f in E["dateien"] if f["name"] == D["datei"]]
+          if not zipe or zipe[0]["sha256"] != D["sha256"] or zipe[0]["groesse"] != D["groesse"]:
+              fehler.append("Beta-ZIP in erwartet.json passt nicht zum Pin in v6_beta.json")
+          with open(os.environ["GITHUB_ENV"], "a") as fh:
+              liste = []
+              for f in E["dateien"]:
+                  p = f["pfad"]
+                  if not os.path.isfile(p):
+                      fehler.append("fehlt: " + p); continue
+                  b = open(p, "rb").read()
+                  if b.startswith(b"version https://git-lfs"):
+                      fehler.append("LFS-Zeiger statt Datei: " + p); continue
+                  s, n = hashlib.sha256(b).hexdigest(), len(b)
+                  print("%s: %d Bytes, sha256 %s" % (f["name"], n, s))
+                  if n != f["groesse"] or s != f["sha256"]:
+                      fehler.append("%s: %d / %s statt %d / %s" % (f["name"], n, s, f["groesse"], f["sha256"]))
+                  if os.path.basename(p) != f["name"]:
+                      fehler.append("Dateiname %s != %s" % (os.path.basename(p), f["name"]))
+                  liste.append(p)
+              fh.write("ASSETS=%s\n" % " ".join(liste))
+          if fehler:
+              for x in fehler:
+                  print("::error::" + x)
+              sys.exit(1)
+          EOF
+      - name: Vorabversion anlegen (prerelease, nie latest, nie überschreiben)
+        run: |
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::$TAG gibt es schon - nichts überschrieben. Neue Nummer nehmen (geh6-beta-N+1) und den Pin nachführen."
+            exit 1
+          fi
+          {
+            echo "**BETA – ungetestet.** Gehäuse v6 nur zum Ansehen und für einen Probedruck; Gehäuse 5.4 bleibt der Standard."
+            echo "Vor dem Druck nachmessen: X1206-Höhe mit Akkus, Thermal-90-Platine, Lampen (siehe LIESMICH.md im ZIP)."
+            echo
+            python3 -c "
+          import json
+          for f in json.load(open('hardware/gehaeuse_v6_beta/erwartet.json'))['dateien']:
+              print('- \`%s\`: %d Bytes, SHA-256 \`%s\`' % (f['name'], f['groesse'], f['sha256']))"
+            echo
+            echo "Commit $GITHUB_SHA · MoveEye «Bauen» nimmt nur genau diese Dateien (Grösse + SHA-256 in der signierten Programmdatei)."
+          } > notes.md
+          cat notes.md
+          gh release create "$TAG" $ASSETS -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "MoveEye Gehäuse v6 – BETA, ungetestet ($TAG)" --notes-file notes.md --prerelease --latest=false
+      - name: Zurückholen und prüfen
+        run: |
+          mkdir -p "$RUNNER_TEMP/zurueck"
+          python3 -c "
+          import json
+          for f in json.load(open('hardware/gehaeuse_v6_beta/erwartet.json'))['dateien']:
+              print(f['name'], f['sha256'], f['groesse'])" > "$RUNNER_TEMP/liste"
+          while read -r n s z; do
+            u="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$n"
+            curl -fsSL --proto '=https' --proto-redir '=https' --retry 5 --retry-delay 5 --max-time 600 -o "$RUNNER_TEMP/zurueck/$n" "$u"
+            echo "$s  $RUNNER_TEMP/zurueck/$n" | sha256sum -c -
+            [ "$(stat -c %s "$RUNNER_TEMP/zurueck/$n")" = "$z" ]
+            echo "- \`$n\` über $u: $z Bytes, SHA-256 gleich" >> "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/liste"
+          pre=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isPrerelease -q .isPrerelease 2>/dev/null || gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .prerelease)
+          [ "$pre" = "true" ] || { echo "::error::$TAG ist keine Vorabversion"; exit 1; }
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)
+          echo "latest bleibt: $latest"
+          [ "$latest" != "$TAG" ] || { echo "::error::$TAG ist «latest» geworden - das ist dem Bausatz (geh-…) vorbehalten"; exit 1; }
+          echo "Vorabversion $TAG · latest bleibt \`$latest\`" >> "$GITHUB_STEP_SUMMARY"
