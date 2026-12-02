@@ -196,6 +196,8 @@ def lauf(datei, tmp):
     ns["SIM3D_PI_URL_RE"] = re.compile(r"^" + re.escape(gh.url) + r"rel/sim-\d{1,3}\.\d{1,3}\.\d{1,3}/MoveEyeSim3D_Pi\.zip$")
     ns["OP_BASE"]["url"] = gh.url + "rel/"
     ns["HOST"]["on"] = True                                   # Host-Modus ohne die Sperren im Testprozess (die prüft G)
+    os.makedirs(os.path.join(tmp, "leer", "a", "b", "c"))
+    ns["HS_SCAN_FROM"] = os.path.join(tmp, "leer", "a", "b", "c")   # die Suche (ohne MW_HP_ORDNER) nur in einem leeren Baum (hp_ordner_test.py)
     w = Welt(ns, gh, seed)
     os.environ["MW_HP_ORDNER"] = hp
 
