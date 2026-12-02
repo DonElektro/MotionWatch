@@ -35,6 +35,21 @@ func wait(s: float) -> void:
 	await create_timer(s, true, false, true).timeout
 
 
+func _nur_kaestchen(mb) -> bool:
+	var i: Dictionary = mb.info()
+	return bool(i["mini"]) and bool(i["panel"]) and i["size"] == [330, 84] and int(i["andere_sichtbar"]) == 0
+
+
+func _warte_kaestchen(mb, mindest: float) -> void:
+	"""02.12.2026 (wackelte im CI und lokal, auch auf main): eine Ebene, die sich selbst zeigt (handy.gd), blendet der Wächter erst
+	im nächsten Takt (0,5 s) aus - darum auf den Zustand warten (höchstens 5 s) statt einmal nach fester Zeit lesen"""
+	await wait(mindest)
+	var t := 0.0
+	while t < 5.0 and not _nur_kaestchen(mb):
+		await wait(0.1)
+		t += 0.1
+
+
 func _foto(name: String) -> void:
 	if bild == "" or DisplayServer.get_name() == "headless":
 		return
@@ -58,7 +73,7 @@ func _gross(mb) -> void:
 
 func _pruef_mini(was: String, mb) -> void:
 	mb.enter()
-	await wait(1.3)                                       # (headless the phone mode starts after the box: the watcher hides it)
+	await _warte_kaestchen(mb, 1.3)                                       # (headless the phone mode starts after the box: the watcher hides it)
 	var i: Dictionary = mb.info()
 	ok("%s: Kästchen da, nur das Kästchen (%d andere sichtbar, %d versteckt)" % [was, int(i["andere_sichtbar"]), int(i["versteckt"])],
 			bool(i["mini"]) and bool(i["panel"]) and int(i["andere_sichtbar"]) == 0 and int(i["versteckt"]) >= 1)
@@ -72,7 +87,7 @@ func _pruef_mini(was: String, mb) -> void:
 	# the system restores the window by itself (Windows): the box comes back, nothing peeks out
 	root.size = Vector2i(900, 600)
 	mb.panel.visible = false
-	await wait(1.2)
+	await _warte_kaestchen(mb, 1.2)
 	i = mb.info()
 	ok("%s: vom System gross gestellt -> wieder das Kästchen %s" % [was, i["size"]], bool(i["panel"]) and i["size"] == [330, 84] and int(i["andere_sichtbar"]) == 0)
 
