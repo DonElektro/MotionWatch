@@ -332,6 +332,15 @@ def lauf(datei, tmp):
                and "MW_HP_ORDNER" in out.get("n", "") and out.get("c", {}).get("subs") == "Pakete/ Sim/", f"Formatierung ({L}): {out}")
     for L in ("de", "fr", "it", "rm"):
         ok(all(ns["tr"](k, L) != k or L == "it" and k == "Homepage (host)" for k in ns["HS_TEXTS"]), f"Texte {L}")
+    # jeder Text, den die Seite über t() zeigt (auch Fehler, «nie», «keiner», Paketnamen, «prüft» / «lädt»), in allen Sprachen
+    keys = set(re.findall(r'\bt\("([^"]+)"\)', ns["HS_PAGE"])) | set(ns["HS_LABEL"].values()) | {"checking", "fetching", "never", "none", "Error"}
+    keys |= {k for k in ns["HS_TEXTS"]}
+    gleich = {("it", "Homepage (host)")}
+    for L in ("de", "fr", "it", "rm"):
+        fehlt = sorted(k for k in keys if ns["tr"](k, L) == k and (L, k) not in gleich)
+        ok(not fehlt, f"Seite {L}: jeder Text übersetzt ({fehlt[:5]})")
+    hs_de = ns["_HS_DE"]
+    ok(all(hs_de.get(k) for k in keys if k in ns["HS_TEXTS"]) and "Error" in hs_de and "never" in hs_de, "Deutsch der Seite (I18N.de) vollständig")
     hl = ns["HELP_PAGE"]
     ok("Ordner automatisch gefunden" in hl and "Folder found automatically" in hl
        and all(ns["HELP_X"].get(L) is None or "MW_HP_ORDNER" in ns["HELP_X"][L] and "Grossvater/" in ns["HELP_X"][L] for L in ("fr", "it", "rm")),
