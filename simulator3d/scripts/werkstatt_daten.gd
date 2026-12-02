@@ -3,8 +3,8 @@ extends RefCounted
 ## hardware/gehaeuse/bau.json. NICHT VON HAND ÄNDERN (Texte dort ändern, dann «gehaeuse_bauen.py --texte»).
 ## Texte deutsch (T.t übersetzt sie, Übersetzungen kommen aus bau.json in i18n/texte.json).
 
-const QUELLE_SHA := "2f4e0602060dce296189155274aa348adafb43add64fa803600a3b2106d959ab"
-const VERSION := "5.4.0"
+const QUELLE_SHA := "adc0843be9730500695c3e853edbf65cf534f8a0ce09fc822cc6e139b8d263c6"
+const VERSION := "5.4.1"
 const KOPF_FARBE := "#f59a4a"   # Kopfteil (dreht / neigt) in MoveEye-Orange
 const KOPF_TEILE := ["turntable", "yoke", "arm2", "head", "side", "lamp1", "lamp2", "head52"]
 const GRAU := "#9a9ea3"   # Unterteil, Deckel, Zwischenboden, Füsse, Stopfen
@@ -36,6 +36,7 @@ const BOM := {
 	"xhkabel": ["2×", "Kabel XH2.54 2-polig (5,1-V-Ausgang und PSW des X1206)", "JST XH 2.54", "Strom"],
 	"psw": ["1×", "Taster 12 mm, IP67, Schliesser: Ein/Aus am PSW des X1206 (Reserve-Öffnung hinten statt Blindstopfen 17)", "", "Strom"],
 	"chled": ["1×", "Lade-LED 3 mm + 330 Ω + Lichtleiter", "LED 3 mm grün, 330 Ω, PMMA 3 mm", "Strom"],
+	"cled": ["1×", "RGB-Lade-LED 5 mm diffus, gemeinsame Kathode + Vorwiderstände 150 / 47 / 47 Ω", "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω", "Strom"],
 	"ledw": ["1×", "Scheinwerfer-Modul weiss, Ø 18,8 × 14 mm", "Ø 18,8 mm", "Licht an der Gabel"],
 	"ledir": ["1×", "Scheinwerfer-Modul Infrarot 850 nm", "Ø 18,8 mm, 850 nm", "Licht an der Gabel"],
 	"mosfet": ["2×", "MOSFET-Modul 1-Kanal (2 × AOD4184 parallel), Logic-Level", "Bastelgarage 420985", "Licht an der Gabel"],
@@ -184,7 +185,7 @@ const SCHRITTE := [
 	["Akku, Pi und SD-Verlängerung", "Den Geekworm X1206 V2.0 mit den 4 Akkus 21700 und dem Pi 5 darauf in den Zaun stellen und mit Klettband fixieren. HDMI und USB-C des Pi zeigen zum Service-Fenster, der Lüfter sitzt auf dem Pi. Die microSD-Verlängerung in den Kartenschlitz des Pi stecken und den Einbau-Kartenhalter mit 2 × M2,5 × 6 an die zwei Dome über dem PCA9685 schrauben. Provisorisch: der X1206 ist 108 × 85 mm – Unterteil erst nach dem Nachmessen anpassen.", "Akku und Pi", "Den Geekworm X1206 V2.0 mit den 4 Akkus und dem Pi 5 darauf in den Zaun stellen und mit Klettband fixieren. HDMI zeigt zum Fenster, der Lüfter sitzt auf dem Pi. Provisorisch: der X1206 ist 108 × 85 mm – Unterteil erst nach dem Nachmessen anpassen.", "Akku, Pi, SD-Verlängerung, Akkuklappe", "Den Geekworm X1206 V2.0 mit dem Pi 5 darauf in den Zaun stellen (Klettband), die 4 Zellen 21700 hängen unter der Platine über der Öffnung im Boden. Die Akkuklappe 26 von unten aufsetzen (Rand in die Öffnung, Kerbe zur Lüftungswand) und mit 4 × M3 × 8 in die Einsätze schrauben. Zum Akkutausch später nur die Klappe öffnen: Deckel und Pi bleiben drin. Die microSD-Verlängerung in den Kartenschlitz des Pi stecken und den Einbau-Kartenhalter mit 2 × M2,5 × 6 an die zwei Dome über dem PCA9685 schrauben – die Karte wechselst du von aussen (Stopfen 16). Provisorisch: der X1206 ist 108 × 85 mm – Unterteil erst nach dem Nachmessen anpassen."],
 	["Zwischenboden", "Den Zwischenboden mit 2 × M3 einschrauben. Darauf mit Schaumklebeband: PAM8403 (ohne Akku dazu der D36V50F5) und optional INA219 (Solar, I2C 0x44, Shunt 0,01 Ω).", "Zwischenboden", "Den Zwischenboden mit 2 × M3 einschrauben. Darauf mit Schaumklebeband: PAM8403 (ohne Akku dazu der D36V50F5) und optional INA219.", "Zwischenboden", "Den Zwischenboden mit 2 × M3 × 8 in die Einsätze schrauben. Darauf mit Schaumklebeband: PAM8403 (ohne Akku dazu der D36V50F5) und optional INA219 (Solar, I2C 0x44, Shunt 0,01 Ω)."],
 	["Module an den Wänden", "MOSFET-Module (Licht weiss, IR, IR-Modul 120°) an die Lüftungswand unter dem PCA9685 kleben, ohne Akku den Step-Down an die Stirnwand links vom PIR, den Lampentreiber auf das Feld darunter (2 × M2,5). Das Relais über die Hub-Ablage kleben. USB-Hub mit 2 Kabelbindern auf die Ablage, Soundkarte in den Hub, MPU-6050 flach auf den Boden.", "Module an den Wänden", "MOSFET-Modul (ohne Akku auch den Step-Down) an die Stirnwand links vom PIR, das Relais über die Hub-Ablage kleben. USB-Hub mit 2 Kabelbindern auf die Ablage, Soundkarte in den Hub, MPU-6050 flach auf den Boden.", "Module an den Wänden", "MOSFET-Module (Licht weiss, IR, IR-Modul 120°) an die Lüftungswand unter dem PCA9685 kleben, ohne Akku den Step-Down an die Stirnwand links vom PIR, den Lampentreiber auf das Feld darunter (2 × M2,5). Das Relais über die Hub-Ablage kleben. USB-Hub mit 2 Kabelbindern auf die Ablage, Soundkarte in den Hub, MPU-6050 flach auf den Boden."],
-	["Hinten und unten: Buchsen, Tasten", "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten.", "Hinten und unten", "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Den DS18B20 von unten durch das Bodenloch führen und abdichten.", "Hinten und unten: Buchsen, Tasten, Zugentlastung", "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Zugentlastung: das Kabel der GX16 mit einem Kabelbinder an die Öse über der Buchse binden, das Relais-Kabel an die Öse neben der Relais-Buchse und an die Öse neben dem Relais-Modul (+y-Wand). Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten."],
+	["Hinten und unten: Buchsen, Tasten", "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten. Mit RGB-Lade-LED (optional): die RGB-LED 5 mm innen direkt hinter den Lichtleiter kleben (Heisskleber, Kuppe am Lichtleiter), die grüne 3-mm-LED kann daneben bleiben; 4 Adern zum PCA9685 (Kanal 8 / 9 / 10 und GND).", "Hinten und unten", "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Den DS18B20 von unten durch das Bodenloch führen und abdichten.", "Hinten und unten: Buchsen, Tasten, Zugentlastung", "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Zugentlastung: das Kabel der GX16 mit einem Kabelbinder an die Öse über der Buchse binden, das Relais-Kabel an die Öse neben der Relais-Buchse und an die Öse neben dem Relais-Modul (+y-Wand). Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten. Mit RGB-Lade-LED (optional): die RGB-LED 5 mm innen direkt hinter den Lichtleiter kleben (Heisskleber, Kuppe am Lichtleiter), die grüne 3-mm-LED kann daneben bleiben; 4 Adern zum PCA9685 (Kanal 8 / 9 / 10 und GND)."],
 	["Deckel und Drehlager", "Pan-Servo von unten in den Deckel (2 × M2 × 8). Kugeln in die Rille legen, Servo auf Mitte (1500 µs) und den Drehteller mit Horn so aufstecken, dass der Kopf später zur PIR-Seite schaut.", "Deckel und Drehlager", "Pan-Servo von unten in den Deckel (2 × M2 × 8). Kugeln in die Rille legen, Servo auf Mitte (1500 µs) und den Drehteller mit Horn so aufstecken, dass der Kopf später zur PIR-Seite schaut.", "Deckel und Drehlager", "Pan-Servo von unten in den Deckel v5.3 (2 × M2 × 8). Kugeln in die Rille legen, Servo auf Mitte (1500 µs) und den Drehteller mit Horn so aufstecken, dass der Kopf später zur PIR-Seite schaut. Die Öse im Kabelkamin nimmt in Schritt 13 die Kabel vom Drehteller auf."],
 	["Gabel montieren", "Die Gabel mit 4 × M3 × 8 (nicht länger: die Spitze darf nicht in den Laufring ragen) auf den Drehteller schrauben. Das Tilt-Horn senkrecht in die Vertiefung innen in Arm 1 legen und festschrauben.", "Gabel montieren", "Die Gabel mit 4 × M3 × 8 (nicht länger: die Spitze darf nicht in den Laufring ragen) auf den Drehteller schrauben. Das Tilt-Horn senkrecht in die Vertiefung innen in Arm 1 legen und festschrauben.", "Gabel montieren", "Die Gabel mit 4 × M3 × 8 (nicht länger: die Spitze darf nicht in den Laufring ragen) auf den Drehteller schrauben. Das Tilt-Horn senkrecht in die Vertiefung innen in Arm 1 legen und festschrauben."],
 	["Kamerakopf v5.2 mit Status-LED", "Die RGB-Status-LED von innen ins Loch im Dach des Kopfs 06 v5.2 schieben (Heisskleber), den Diffusor 14 aussen in die Vertiefung drücken und den Pupillenring 15 oben einsetzen. Thermal-90 (Linse links) und Camera Module 3 NoIR durch die offene Seite einschrauben (Camera Module 3: 4 × M2 × 4, Thermal-90: 2 × M2 × 6). Tilt-Servo auf Mitte einsetzen, alle Kabel (auch die 4 Adern der LED) durch den Schlitz hinten, Seitendeckel mit 3 × M3 × 10 Linsenkopf ISO 7380 zuschrauben (kein Zylinderkopf: der stösst beim Kippen an Arm 2).", "Kamerakopf", "Thermal-90 (Linse links) und Camera Module 3 durch die offene Seite einschrauben (Camera Module 3: 4 × M2 × 4, Thermal-90: 2 × M2 × 6). Tilt-Servo auf Mitte einsetzen, Kabel durch den Schlitz hinten, Seitendeckel mit 3 × M3 × 10 Linsenkopf ISO 7380 zuschrauben (kein Zylinderkopf: der stösst beim Kippen an Arm 2).", "Kamerakopf v5.2 mit Status-LED", "Die RGB-Status-LED von innen ins Loch im Dach des Kopfs 06 v5.2 schieben (Heisskleber), den Diffusor 14 aussen in die Vertiefung drücken und den Pupillenring 15 oben einsetzen. Thermal-90 (Linse links) und Camera Module 3 NoIR durch die offene Seite einschrauben (Camera Module 3: 4 × M2 × 4, Thermal-90: 2 × M2 × 6). Tilt-Servo auf Mitte einsetzen, alle Kabel (auch die 4 Adern der LED) durch den Schlitz hinten, Seitendeckel mit 3 × M3 × 10 Linsenkopf ISO 7380 zuschrauben (kein Zylinderkopf: der stösst beim Kippen an Arm 2)."],
@@ -949,6 +950,11 @@ const BAU := {
 				"x": 4,
 				"y": 48,
 				"wenn": "ups"
+			},
+			"cled": {
+				"name": "Lade-LED RGB",
+				"x": 96,
+				"y": 96
 			}
 		},
 		"verbindungen": [
@@ -1065,7 +1071,7 @@ const BAU := {
 				"code": "led_ch_rgb",
 				"wert": "5/6/7",
 				"wenn": "v52",
-				"unklar": "gilt nur mit 220 Ω auf dem PCA9685-Board (Adafruit 815 oder Klon?) – klärt Elektro"
+				"unklar": "VCC 5 V (bestätigt 02.12.2026); gilt nur mit 220 Ω auf dem PCA9685-Board (Adafruit 815 oder Klon?) – klärt Elektro"
 			},
 			{
 				"id": "tasten",
@@ -1255,6 +1261,16 @@ const BAU := {
 				"wert": "13"
 			},
 			{
+				"id": "cled_rgb",
+				"von": "pca",
+				"nach": "cled",
+				"art": "pwm",
+				"pins": "Kanal 8 rot · 9 grün · 10 blau (Anode jeder Farbe über ihren Vorwiderstand an den Kanal), gemeinsame Kathode (längstes Bein) an GND; Einstellung «LED-Typ» unter Licht & Ton → Lade-LED. Kanäle wählbar (nicht 0–7: Servos, Licht, Weitwinkel-IR, Status-LED)",
+				"code": "cled_ch_rgb",
+				"wert": "8/9/10",
+				"unklar": "gemeinsame Kathode: VCC des PCA9685 ist 5 V (bestätigt 02.12.2026)"
+			},
+			{
 				"id": "mover",
 				"von": "pi",
 				"nach": "motor",
@@ -1333,6 +1349,11 @@ const BAU := {
 			"titel": "Selbsttest und Diagnose",
 			"text": "Werkzeuge: Selbstdiagnose und Hardware-Prüfung – alles grün? Sonst Reiter «Fehlersuche».",
 			"link": "/tools"
+		},
+		{
+			"titel": "LEDs testen",
+			"text": "Licht & Ton → Status-LED & Tasten → «LED testen» (rot, grün, blau, weiss, dann die Farben der Schutzstufen). Mit RGB-Lade-LED: Licht & Ton → Lade-LED einschalten, «LED-Typ» passend wählen, «Lade-LED testen» (grün, gelb, orange, rot, türkis, blau, rot, blau) und «Akkustand zeigen» (1–5 Blitze). Stimmt eine Farbe nicht: Kanäle rot / grün / blau tauschen; leuchtet alles verkehrt: «LED-Typ» umstellen. Taste «Alarm quittieren» ohne Alarm kurz drücken zeigt den Akkustand.",
+			"link": "/settings?open=sec%3ACharge%20LED"
 		},
 		{
 			"titel": "Erste Testnacht",
@@ -1732,6 +1753,13 @@ const BAU := {
 			"preis": 2,
 			"haendler": "bastelgarage",
 			"suche": "LED 3mm grün",
+			"gruppe": "strom"
+		},
+		"cled": {
+			"preis": 5,
+			"haendler": "galaxus",
+			"suche": "RGB LED diffuse 5mm common cathode",
+			"optional": true,
 			"gruppe": "strom"
 		},
 		"ledw": {

@@ -85,10 +85,34 @@ def main():
         ok(not str(ns["geh_einzel_selftest"]()).startswith("WARNING"), "Selbsttest 639wc (Einzelteil, Platten) unverändert")
         bau = json.load(open(os.path.join(REPO, "hardware", "gehaeuse", "bau.json"), encoding="utf-8"))
         ok(str(bau["version"]).startswith("5.") and ns["GEH_BAU"]["version"] == bau["version"], "Gehäuse-Spur bleibt %s (bau.json = 639v)" % bau["version"])
-        gd = subprocess.run(["git", "-C", REPO, "diff", "--name-only", "origin/main", "--", "hardware/gehaeuse", "quelle/639v_daten_gehaeuse.py",
-                             "quelle/639vb_daten_bau3d.py", "werkzeuge/gehaeuse_bauen.py", "simulator3d/inhalte/gehaeuse/gehaeuse.glb",
-                             "simulator3d/inhalte/gehaeuse/modelle.json", "simulator3d/scripts/werkstatt_daten.gd"], capture_output=True, text=True)
-        ok(gd.returncode != 0 or not gd.stdout.strip(), "5.4: Quelle, Modelle und Daten unverändert gegenüber main (%s)" % (gd.stdout.strip().replace("\n", ", ") or "keine"))
+        # 5.4: die Geometrie bleibt gegenüber main gleich (CAD-Quelle, Druckdateien, Modelle, 3D-Daten); die Bau-Infos (bau.json-Texte:
+        # Teileliste, Schritte, Verkabeln, Inbetriebnahme …, Dokumente, LIESMICH, daraus 639v / werkstatt_daten.gd) dürfen sich ändern
+        # (Integrator 02.12.2026, Gehäuse 5.4.1: RGB-Lade-LED nur in den Bau-Infos)
+        gd = subprocess.run(["git", "-C", REPO, "diff", "--name-only", "origin/main", "--", "hardware/gehaeuse", "werkzeuge/gehaeuse_bauen.py",
+                             "simulator3d/inhalte/gehaeuse/gehaeuse.glb", "simulator3d/inhalte/gehaeuse/modelle.json"],
+                            capture_output=True, text=True)
+        text_ok = ("hardware/gehaeuse/bau.json", "hardware/gehaeuse/bau_abgleich.json", "hardware/gehaeuse/LIESMICH.md")
+        geo = [f for f in gd.stdout.split() if f not in text_ok and not f.startswith("hardware/gehaeuse/Dokumente/")]
+        ok(gd.returncode != 0 or not geo, "5.4: Geometrie (Quelle, Druckdateien, Modelle) unverändert gegenüber main (%s)" % (", ".join(geo) or "keine"))
+        GEO_KEYS = ("masse", "teile", "druckdateien", "druckdateien_einzeln", "druck", "varianten", "variante_standard", "schrauben",
+                    "gehaeuse_v52", "gehaeuse_v53", "transport", "farben")
+        try:
+            bau_main = json.loads(subprocess.run(["git", "-C", REPO, "show", "origin/main:hardware/gehaeuse/bau.json"],
+                                                 capture_output=True, text=True, check=True).stdout)
+        except (subprocess.CalledProcessError, ValueError):
+            bau_main = None
+        if bau_main is not None:
+            geo_b = [k for k in GEO_KEYS if bau.get(k) != bau_main.get(k)]
+            ok(not geo_b and str(bau["version"]).startswith("5.4"), "5.4: bau.json nur Bau-Infos geändert, Geometrie gleich (%s)" % (", ".join(geo_b) or "keine"))
+        try:
+            import re
+            q = subprocess.run(["git", "-C", REPO, "show", "origin/main:quelle/639v_daten_gehaeuse.py"], capture_output=True, text=True, check=True).stdout
+            gb_main = json.loads(re.search(r'GEH_BAU = json\.loads\(r"""(.*?)"""\)', q, re.S).group(1))
+        except (subprocess.CalledProcessError, ValueError, AttributeError):
+            gb_main = None
+        if gb_main is not None:
+            geo_g = [k for k in GEO_KEYS if ns["GEH_BAU"].get(k) != gb_main.get(k)]
+            ok(not geo_g, "5.4: 639v (GEH_BAU) in allen Geometrie-Teilen gleich wie auf main (%s)" % (", ".join(geo_g) or "keine"))
         beta = ns["GEH6_BETA"]
         ok(beta == {k: v for k, v in json.load(open(os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse", "v6_beta.json"), encoding="utf-8")).items()
                     if not k.startswith("_")}, "MoveEye und Simulator haben dieselben v6-Daten")

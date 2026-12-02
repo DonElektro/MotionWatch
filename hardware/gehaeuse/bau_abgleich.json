@@ -13,6 +13,7 @@
   "charger",
   "chassis",
   "chled",
+  "cled",
   "cooler",
   "dcplug",
   "ds18",
@@ -74,10 +75,10 @@
   "xhkabel"
  ],
  "doku": {
-  "hardware/gehaeuse/Dokumente/Uebergabe_Gehaeuse_v5.md": "191dbfab340357ca97543ad2437d1895de0db23358f1383583e993ddaa70be93",
-  "hardware/gehaeuse/Dokumente/Materialliste.md": "784a455dc57f78e99ad320e5c3545432bb1b18a51b6a57d2298139bf7a485893",
+  "hardware/gehaeuse/Dokumente/Uebergabe_Gehaeuse_v5.md": "d29f1908ff72f6db2ea7f561eb5b0ac763ba898e608892852ece64011db971f8",
+  "hardware/gehaeuse/Dokumente/Materialliste.md": "465c661a913c1ec904278df3271cc0fcfbf6afb7e986770075ce65f951db9cdc",
   "hardware/gehaeuse/Dokumente/LIESMICH_Montage_v5-1.md": "eebaf2156e1ed6486925212485d5f2c774aee4cf4df051d66fe94d06666b6107",
-  "docs/Einrichtung_Raspberry_Pi.md": "19a5dcc04b392ca25f370b3374f849332d3de30d150f7d111c4fc8c411c05f3f",
+  "docs/Einrichtung_Raspberry_Pi.md": "b3683e27aba16ee08b5bcedaa3b5a6ff91cfd1fb72005434a5e3f5789e543bdd",
   "docs/Gehaeuse_Variante2_Weitwinkel.md": "31a3b1ea80fefc384dbd00703ee1b384d81c6a4f2468d035aefcf80343c562dc"
  },
  "druckdateien": {
@@ -302,6 +303,7 @@
   "pca_tilt_ch": "1",
   "weit_ir_ch": "4",
   "led_ch_rgb": "5/6/7",
+  "cled_ch_rgb": "8/9/10",
   "btn_gpio": "12/26",
   "gpio_relay": "22",
   "solar_addr": "0x44",

@@ -1,15 +1,15 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9482 (Stellen: 13156)
-Übersetzt: en 9482, fr 9482, it 9482, rm 9482
+Texte gesamt: 9510 (Stellen: 13207)
+Übersetzt: en 9510, fr 9510, it 9510, rm 9510
 Unsicher markiert: 957
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 565 Stellen
-Nicht mehr im Code (noch in texte.json): 495
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 567 Stellen
+Nicht mehr im Code (noch in texte.json): 498
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35391, schlüssel 28246, keine Wörter 18254, index 12386, technisch 4556, doc 3238, einheit 389, log 236, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35486, schlüssel 28305, keine Wörter 18339, index 12492, technisch 4566, doc 3243, einheit 395, log 236, html 214, englisch 152, stringname 137, pfad 131, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
-  werkstatt_daten.gd       543     4
+  werkstatt_daten.gd       551     4
   main_einstellungen.gd    405    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
@@ -49,8 +49,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   objects.gd                81     0
   objekte_neu.gd            80     0
   maggie_gefahr.gd          79     0
+  werkstatt.gd              78     1
   maggie_zwei.gd            78     0
-  werkstatt.gd              77     1
   diagnose.gd               76    10
   kids.gd                   74     1
   explore.gd                73     4
@@ -110,6 +110,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   simreal.gd                37     0
   gamemore.gd               36     1
   maggie_vorfuehrung.gd     35     7
+  werkstatt_v6.gd           35     2
   erkunden_hund.gd          35     2
   fenster.gd                34     0
   gameziele.gd              34     0
@@ -1356,10 +1357,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   fenster_waechter.gd:14  'Fertig'
   fenster_waechter.gd:14  'Zu'
   tour.gd:188  'Fertig'
-  werkstatt_daten.gd:194  'Fertig'
-  werkstatt_daten.gd:194  'Fertig'
-  werkstatt_daten.gd:240  'ohne'
-  werkstatt_daten.gd:253  'ohne'
+  werkstatt_daten.gd:195  'Fertig'
+  werkstatt_daten.gd:195  'Fertig'
+  werkstatt_daten.gd:241  'ohne'
+  werkstatt_daten.gd:254  'ohne'
   abenteuer_stimme.gd:32  'an'
   abenteuer_stimme.gd:32  'aus'
   abenteuer_stimme.gd:34  'an'
@@ -1536,12 +1537,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:146  ' · Version '
   diagnose.gd:158  'MoveEye: '
   diagnose.gd:217  ' · QR'
-  werkstatt.gd:1131  'keine'
+  werkstatt.gd:1199  'keine'
   werkstatt_einzel.gd:474  ': PETG'
   werkstatt_einzel.gd:478  '  ·  Brim: '
   werkstatt_einzel.gd:478  'keine'
   werkstatt_einzel.gd:478  'keine'
   werkstatt_einzel.gd:666  '&lang='
+  werkstatt_v6.gd:239  'keine'
+  werkstatt_v6.gd:371  'keine'
   bergtal_aussicht.gd:485  'von'
   bergtal_aussicht.gd:664  'von'
   bergtal_aussicht.gd:1287  'Abzeichen: '

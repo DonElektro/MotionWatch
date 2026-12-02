@@ -1502,6 +1502,12 @@
   "it": "%d× preso (%d corridori): %+d",
   "rm": "%d× tschiffà (%d curriders): %+d"
  },
+ "%s  ·  SHA-256 %s": {
+  "en": "%s  ·  SHA-256 %s",
+  "fr": "%s  ·  SHA-256 %s",
+  "it": "%s  ·  SHA-256 %s",
+  "rm": "%s  ·  SHA-256 %s"
+ },
  "%s %d×": {
   "en": "%s %d×",
   "fr": "%s %d×",
@@ -3357,6 +3363,12 @@
   "it": "Uscita 5,1 V XH2.54 (2 poli) dell'X1206 → fusibile lamellare 5 A (portafusibile volante, vicino all'X1206). L'X1206 fornisce 6 A in tutto (Pi e tutto questo)",
   "rm": "Sortida 5,1 V XH2.54 (2 pols) dal X1206 → segirezza plata 5 A (purtader liber, datiers dal X1206). Il X1206 furnescha 6 A en tut (Pi e tut quai)"
  },
+ "5.4 (Standard)": {
+  "en": "5.4 (standard)",
+  "fr": "5.4 (standard)",
+  "it": "5.4 (standard)",
+  "rm": "5.4 (standard)"
+ },
  "6 Segmente": {
   "en": "6 segments",
   "fr": "6 segments",
@@ -4240,6 +4252,12 @@
   "fr": "Les trois nuits surmontées",
   "it": "Superate tutte e tre le notti",
   "rm": "Surviv tut las trais notgs"
+ },
+ "Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)": {
+  "en": "Download all print data v6 beta (ZIP, %s MB)",
+  "fr": "Télécharger toutes les données d'impression v6 bêta (ZIP, %s Mo)",
+  "it": "Scarica tutti i dati di stampa v6 beta (ZIP, %s MB)",
+  "rm": "Telechargiar tut las datas da stampa v6 beta (ZIP, %s MB)"
  },
  "Alle eingebauten Szenen. Klick = Szene laden (Besucher kommen von selbst). Grün = neu.": {
   "en": "All built-in scenes. Click = load scene (visitors come by themselves). Green = new.",
@@ -7338,6 +7356,12 @@
   "fr": "Construire – boîtier v%s",
   "it": "Costruire – custodia v%s",
   "rm": "Construir – chascha v%s"
+ },
+ "Bauen – Gehäuse v6 Beta (ungetestet)": {
+  "en": "Build – case v6 beta (untested)",
+  "fr": "Construire – boîtier v6 bêta (non testé)",
+  "it": "Costruire – custodia v6 beta (non testata)",
+  "rm": "Construir – chascha v6 beta (betg testada)"
  },
  "Bauer mäht mit dem Traktor": {
   "en": "Farmer mows with the tractor",
@@ -14961,6 +14985,12 @@
   "it": "Download non riuscito (%s)",
   "rm": "Telechargiada betg reussida (%s)"
  },
+ "Download fehlgeschlagen: %s": {
+  "en": "Download failed: %s",
+  "fr": "Échec du téléchargement : %s",
+  "it": "Download non riuscito: %s",
+  "rm": "Telechargiar n'è betg reussì: %s"
+ },
  "Drachen (im Baum / am Boden)": {
   "en": "Kite (in the tree / on the ground)",
   "fr": "Cerf-volant (dans l’arbre / au sol)",
@@ -15494,6 +15524,12 @@
   "it": "mancano i file v5.2",
   "rm": "datotecas v5.2 mancan"
  },
+ "Druckdateien v6 Beta": {
+  "en": "Print files v6 beta",
+  "fr": "Fichiers d'impression v6 bêta",
+  "it": "File di stampa v6 beta",
+  "rm": "Datotecas da stampa v6 beta"
+ },
  "Drucken": {
   "en": "Printing",
   "fr": "Impression",
@@ -15506,11 +15542,23 @@
   "it": "Piatti di stampa",
   "rm": "Plattas da stampa"
  },
+ "Druckplatten (3MF)": {
+  "en": "Print plates (3MF)",
+  "fr": "Plateaux d'impression (3MF)",
+  "it": "Piatti di stampa (3MF)",
+  "rm": "Plattas da stampa (3MF)"
+ },
  "Druckteil": {
   "en": "Print part",
   "fr": "Pièce imprimée",
   "it": "Pezzo stampato",
   "rm": "Part stampada"
+ },
+ "Druckteile v6 Beta": {
+  "en": "Print parts v6 beta",
+  "fr": "Pièces imprimées v6 bêta",
+  "it": "Pezzi stampati v6 beta",
+  "rm": "Parts stampadas v6 beta"
  },
  "Druckzeit": {
   "en": "Print time",
@@ -17910,6 +17958,12 @@
   "it": "Acquisti",
   "rm": "Cumpras"
  },
+ "Einkauf v6 Beta (nur was neu ist)": {
+  "en": "Shopping v6 beta (only what is new)",
+  "fr": "Achats v6 bêta (seulement le nouveau)",
+  "it": "Acquisti v6 beta (solo ciò che è nuovo)",
+  "rm": "Cumpras v6 beta (mo quai ch'è nov)"
+ },
  "Einklappen / aufklappen": {
   "en": "Collapse / expand",
   "fr": "Replier / déplier",
@@ -18043,6 +18097,12 @@
   "it": "Inserire gli inserti a caldo, preparare la parte inferiore",
   "rm": "Fonder en ils inserts, preparar la part sut"
  },
+ "Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken).": {
+  "en": "Single STL and plates: in the ZIP or in MoveEye (Build → Printing).",
+  "fr": "STL et plateaux seuls : dans le ZIP ou dans MoveEye (Construire → Impression).",
+  "it": "Singoli STL e piatti: nello ZIP o in MoveEye (Costruire → Stampa).",
+  "rm": "Singuls STL e plattas: en il ZIP u en MoveEye (Construir → Stampar)."
+ },
  "Einzelne Stufe": {
   "en": "Single step",
   "fr": "Marche",
@@ -18066,6 +18126,12 @@
   "fr": "Éléphant",
   "it": "Elefante",
   "rm": "Elefant"
+ },
+ "Elektronik, Verkabeln und Software: wie Gehäuse 5.4.": {
+  "en": "Electronics, wiring and software: as case 5.4.",
+  "fr": "Électronique, câblage et logiciel : comme le boîtier 5.4.",
+  "it": "Elettronica, cablaggio e software: come la custodia 5.4.",
+  "rm": "Electronica, cablar e software: sco la chascha 5.4."
  },
  "Elko 1000uF 25V": {
   "en": "Elko 1000uF 25V",
@@ -22329,6 +22395,12 @@
   "it": "Insieme",
   "rm": "Ensemen"
  },
+ "gemeinsame Kathode: VCC des PCA9685 ist 5 V (bestätigt 02.12.2026)": {
+  "en": "common cathode: VCC of the PCA9685 is 5 V (confirmed 02.12.2026)",
+  "fr": "cathode commune : le VCC du PCA9685 est 5 V (confirmé le 02.12.2026)",
+  "it": "catodo comune: il VCC del PCA9685 è 5 V (confermato il 02.12.2026)",
+  "rm": "catoda cuminaivla: il VCC dal PCA9685 è 5 V (confermà ils 02.12.2026)"
+ },
  "Gemeinschafts-Archiv, gemischte Qualität.": {
   "en": "Community archive, mixed quality.",
   "fr": "Archive communautaire, qualité mitigée.",
@@ -22769,6 +22841,12 @@
   "fr": "Enregistré comme cas du banc d’essai (tourne ici dans le test «Vraies nuits») : %s – pour GitHub, saisir la clé ci-dessus et appuyer encore.",
   "it": "Salvato come caso del banco di prova (gira qui nel test «Notti vere»): %s – per GitHub inserire la chiave sopra e premere di nuovo.",
   "rm": "Memorisà sco cas dal banc da prova (va qua en il test «Notgs vairas»): %s – per GitHub endatar la clav survart e smatgar anc ina giada."
+ },
+ "Gespeichert und geprüft (SHA-256): %s": {
+  "en": "Saved and checked (SHA-256): %s",
+  "fr": "Enregistré et vérifié (SHA-256) : %s",
+  "it": "Salvato e verificato (SHA-256): %s",
+  "rm": "Memorisà e verifitgà (SHA-256): %s"
  },
  "Gespeichert: ": {
   "en": "Saved: ",
@@ -24236,6 +24314,12 @@
   "it": "Avvitare la presa di ricarica GX16-4P (fusibile 5 A dietro) e il pressacavo M12 del relè, inserire la guida luce del LED di ricarica. Montare i 2 pulsanti (12 mm, IP67) nella parete posteriore, dado all'interno. Montare il pulsante 12 mm per il PSW dell'X1206 nell'apertura di riserva (provvisorio; senza batteria: tappo 17). Premere il portafusibile 5 A (uscita 5,1 V dell'X1206) nella clip sul fondo. Far passare il DS18B20 dal foro del fondo da sotto e sigillare.",
   "rm": "Fixar la bischla da chargiar GX16-4P (segirezza 5 A davos) ed il passacabel M12 dal relais, metter la guida da glisch da la LED da chargiar. Metter ils 2 buttuns (12 mm, IP67) en la paraid davos, mutter adintern. Metter il buttun 12 mm per il PSW dal X1206 en l'avertura da reserva (provisoric; senza accu: zaffer 17). Smatgar il tegnasegirezza 5 A (sortida 5,1 V dal X1206) en la clamma sin il fund. Manar il DS18B20 da sut tras la foura dal fund e stagnar."
  },
+ "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten. Mit RGB-Lade-LED (optional): die RGB-LED 5 mm innen direkt hinter den Lichtleiter kleben (Heisskleber, Kuppe am Lichtleiter), die grüne 3-mm-LED kann daneben bleiben; 4 Adern zum PCA9685 (Kanal 8 / 9 / 10 und GND).": {
+  "en": "Screw in the GX16-4P charging socket (5 A fuse behind it) and the M12 cable gland for the relay, insert the light guide of the charging LED. Fit the 2 buttons (12 mm, IP67) into the back wall, nut inside. Fit the 12 mm button for the PSW of the X1206 into the reserve opening (provisional; without battery: blind plug 17). Press the 5 A fuse holder (5.1 V output of the X1206) into the clip on the floor. Feed the DS18B20 through the floor hole from below and seal it. With an RGB charge LED (optional): glue the 5 mm RGB LED inside right behind the light pipe (hot glue, dome against the light pipe), the green 3 mm LED may stay next to it; 4 wires to the PCA9685 (channels 8 / 9 / 10 and GND).",
+  "fr": "Visser la prise de charge GX16-4P (fusible 5 A derrière) et le presse-étoupe M12 du relais, insérer le guide de lumière de la LED de charge. Monter les 2 boutons (12 mm, IP67) dans la paroi arrière, écrou à l'intérieur. Monter le bouton 12 mm du PSW du X1206 dans l'ouverture de réserve (provisoire ; sans batterie : bouchon 17). Enfoncer le porte-fusible 5 A (sortie 5,1 V du X1206) dans la pince au fond. Passer le DS18B20 par le trou du fond depuis le dessous et étanchéifier. Avec une LED de charge RVB (option) : coller la LED RVB 5 mm à l'intérieur juste derrière le guide de lumière (colle chaude, dôme contre le guide), la LED verte 3 mm peut rester à côté ; 4 fils vers le PCA9685 (canaux 8 / 9 / 10 et GND).",
+  "it": "Avvitare la presa di ricarica GX16-4P (fusibile 5 A dietro) e il pressacavo M12 del relè, inserire la guida luce del LED di ricarica. Montare i 2 pulsanti (12 mm, IP67) nella parete posteriore, dado all'interno. Montare il pulsante 12 mm per il PSW dell'X1206 nell'apertura di riserva (provvisorio; senza batteria: tappo 17). Premere il portafusibile 5 A (uscita 5,1 V dell'X1206) nella clip sul fondo. Far passare il DS18B20 dal foro del fondo da sotto e sigillare. Con un LED di carica RGB (opzionale): incollare il LED RGB 5 mm all'interno subito dietro la guida di luce (colla a caldo, cupola contro la guida), il LED verde 3 mm può restare accanto; 4 fili al PCA9685 (canali 8 / 9 / 10 e GND).",
+  "rm": "Fixar la bischla da chargiar GX16-4P (segirezza 5 A davos) ed il passacabel M12 dal relais, metter la guida da glisch da la LED da chargiar. Metter ils 2 buttuns (12 mm, IP67) en la paraid davos, mutter adintern. Metter il buttun 12 mm per il PSW dal X1206 en l'avertura da reserva (provisoric; senza accu: zaffer 17). Smatgar il tegnasegirezza 5 A (sortida 5,1 V dal X1206) en la clamma sin il fund. Manar il DS18B20 da sut tras la foura dal fund e stagnar. Cun ina LED da chargiar RGB (opziunal): tachar la LED RGB 5 mm endadens directamain davos la guida da glisch (cola chauda, cupla vi da la guida), la LED verda 3 mm po restar sper ella; 4 fils al PCA9685 (chanals 8 / 9 / 10 e GND)."
+ },
  "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Zugentlastung: das Kabel der GX16 mit einem Kabelbinder an die Öse über der Buchse binden, das Relais-Kabel an die Öse neben der Relais-Buchse und an die Öse neben dem Relais-Modul (+y-Wand). Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. Die Reserve-Öffnung mit dem Blindstopfen 17 schliessen. Den Sicherungshalter 5 A (Akku B+) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten.": {
   "en": "Screw in the GX16-4P charging jack (5 A fuse behind it) and the M12 cable gland for the relay, insert the light pipe of the charging LED. Strain relief: tie the GX16 cable with a cable tie to the mount above the jack, the relay cable to the mount beside the relay jack and to the mount beside the relay module (+y wall). Put the 2 buttons (12 mm, IP67) into the rear wall, nut inside. Close the reserve opening with blind plug 17. Press the 5 A fuse holder (battery B+) into the clip on the bottom. Lead the DS18B20 through the hole in the bottom from below and seal it.",
   "fr": "Visser la prise de charge GX16-4P (fusible 5 A derrière) et le presse-étoupe M12 du relais, poser le guide de lumière de la LED de charge. Serre-câbles : attacher le câble de la GX16 à l'œillet au-dessus de la prise, le câble du relais à l'œillet à côté de la prise relais et à l'œillet à côté du module relais (paroi +y). Les 2 boutons (12 mm, IP67) dans la paroi arrière, écrou à l'intérieur. Fermer l'ouverture de réserve avec le bouchon 17. Presser le porte-fusible 5 A (accu B+) dans la pince du fond. Passer le DS18B20 par le trou du fond et étancher.",
@@ -24247,6 +24331,12 @@
   "fr": "Visser la prise de charge GX16-4P (fusible 5 A derrière) et le presse-étoupe M12 du relais, poser le guide de lumière de la LED de charge. Serre-câbles : attacher le câble de la GX16 à l'œillet au-dessus de la prise, le câble du relais à l'œillet à côté de la prise relais et à l'œillet à côté du module relais (paroi +y). Les 2 boutons (12 mm, IP67) dans la paroi arrière, écrou à l'intérieur. Monter le bouton 12 mm du PSW du X1206 dans l'ouverture de réserve (provisoire ; sans batterie : bouchon 17). Presser le porte-fusible 5 A (sortie 5,1 V du X1206) dans la pince du fond. Passer le DS18B20 par le trou du fond et étancher.",
   "it": "Avvitare la presa di carica GX16-4P (fusibile 5 A dietro) e il pressacavo M12 del relè, inserire la guida di luce del LED di carica. Fermacavi: legare il cavo della GX16 con una fascetta all'occhiello sopra la presa, il cavo del relè all'occhiello accanto alla presa del relè e all'occhiello accanto al modulo relè (parete +y). I 2 pulsanti (12 mm, IP67) nella parete posteriore, dado dentro. Montare il pulsante 12 mm per il PSW dell'X1206 nell'apertura di riserva (provvisorio; senza batteria: tappo 17). Premere il portafusibile 5 A (uscita 5,1 V dell'X1206) nella clip sul fondo. Far passare il DS18B20 dal foro nel fondo e sigillare.",
   "rm": "Scrauvar la bustga da chargiar GX16-4P (segirezza 5 A davos) e la passada M12 dal relais, metter il manader da glisch da la LED. Distensiun: liar il cabel da la GX16 cun in ligiader a l'ögl sur la bustga, il cabel dal relais a l'ögl sper la bustga dal relais ed a l'ögl sper il modul dal relais (paraid +y). Ils 2 buttuns (12 mm, IP67) en la paraid davos, mutter en l'intern. Metter il buttun 12 mm per il PSW dal X1206 en l'avertura da reserva (provisoric; senza accu: zaffer 17). Smatgar il tegnider da la segirezza 5 A (sortida 5,1 V dal X1206) en la clip dal fund. Manar il DS18B20 da sut tras la fora dal fund e stagnar."
+ },
+ "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Zugentlastung: das Kabel der GX16 mit einem Kabelbinder an die Öse über der Buchse binden, das Relais-Kabel an die Öse neben der Relais-Buchse und an die Öse neben dem Relais-Modul (+y-Wand). Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten. Mit RGB-Lade-LED (optional): die RGB-LED 5 mm innen direkt hinter den Lichtleiter kleben (Heisskleber, Kuppe am Lichtleiter), die grüne 3-mm-LED kann daneben bleiben; 4 Adern zum PCA9685 (Kanal 8 / 9 / 10 und GND).": {
+  "en": "Screw in the GX16-4P charging jack (5 A fuse behind it) and the M12 cable gland for the relay, insert the light pipe of the charging LED. Strain relief: tie the GX16 cable with a cable tie to the mount above the jack, the relay cable to the mount beside the relay jack and to the mount beside the relay module (+y wall). Put the 2 buttons (12 mm, IP67) into the rear wall, nut inside. Fit the 12 mm button for the PSW of the X1206 into the reserve opening (provisional; without battery: blind plug 17). Press the 5 A fuse holder (5.1 V output of the X1206) into the clip on the bottom. Lead the DS18B20 through the hole in the bottom from below and seal it. With an RGB charge LED (optional): glue the 5 mm RGB LED inside right behind the light pipe (hot glue, dome against the light pipe), the green 3 mm LED may stay next to it; 4 wires to the PCA9685 (channels 8 / 9 / 10 and GND).",
+  "fr": "Visser la prise de charge GX16-4P (fusible 5 A derrière) et le presse-étoupe M12 du relais, poser le guide de lumière de la LED de charge. Serre-câbles : attacher le câble de la GX16 à l'œillet au-dessus de la prise, le câble du relais à l'œillet à côté de la prise relais et à l'œillet à côté du module relais (paroi +y). Les 2 boutons (12 mm, IP67) dans la paroi arrière, écrou à l'intérieur. Monter le bouton 12 mm du PSW du X1206 dans l'ouverture de réserve (provisoire ; sans batterie : bouchon 17). Presser le porte-fusible 5 A (sortie 5,1 V du X1206) dans la pince du fond. Passer le DS18B20 par le trou du fond et étancher. Avec une LED de charge RVB (option) : coller la LED RVB 5 mm à l'intérieur juste derrière le guide de lumière (colle chaude, dôme contre le guide), la LED verte 3 mm peut rester à côté ; 4 fils vers le PCA9685 (canaux 8 / 9 / 10 et GND).",
+  "it": "Avvitare la presa di carica GX16-4P (fusibile 5 A dietro) e il pressacavo M12 del relè, inserire la guida di luce del LED di carica. Fermacavi: legare il cavo della GX16 con una fascetta all'occhiello sopra la presa, il cavo del relè all'occhiello accanto alla presa del relè e all'occhiello accanto al modulo relè (parete +y). I 2 pulsanti (12 mm, IP67) nella parete posteriore, dado dentro. Montare il pulsante 12 mm per il PSW dell'X1206 nell'apertura di riserva (provvisorio; senza batteria: tappo 17). Premere il portafusibile 5 A (uscita 5,1 V dell'X1206) nella clip sul fondo. Far passare il DS18B20 dal foro nel fondo e sigillare. Con un LED di carica RGB (opzionale): incollare il LED RGB 5 mm all'interno subito dietro la guida di luce (colla a caldo, cupola contro la guida), il LED verde 3 mm può restare accanto; 4 fili al PCA9685 (canali 8 / 9 / 10 e GND).",
+  "rm": "Scrauvar la bustga da chargiar GX16-4P (segirezza 5 A davos) e la passada M12 dal relais, metter il manader da glisch da la LED. Distensiun: liar il cabel da la GX16 cun in ligiader a l'ögl sur la bustga, il cabel dal relais a l'ögl sper la bustga dal relais ed a l'ögl sper il modul dal relais (paraid +y). Ils 2 buttuns (12 mm, IP67) en la paraid davos, mutter en l'intern. Metter il buttun 12 mm per il PSW dal X1206 en l'avertura da reserva (provisoric; senza accu: zaffer 17). Smatgar il tegnider da la segirezza 5 A (sortida 5,1 V dal X1206) en la clip dal fund. Manar il DS18B20 da sut tras la fora dal fund e stagnar. Cun ina LED da chargiar RGB (opziunal): tachar la LED RGB 5 mm endadens directamain davos la guida da glisch (cola chauda, cupla vi da la guida), la LED verda 3 mm po restar sper ella; 4 fils al PCA9685 (chanals 8 / 9 / 10 e GND)."
  },
  "GY-521": {
   "en": "GY-521",
@@ -29088,6 +29178,12 @@
   "it": "canale 5 rosso · 6 verde · 7 blu, catodo comune (impostazione «Tipo di LED»); niente resistenze aggiuntive: 220 Ω sono sulla scheda PCA9685",
   "rm": "chanal 5 cotschen · 6 verd · 7 blau, catoda cuminaivla (endrizzaziun «Tip da LED»); naginas resistenzas supplementaras: 220 Ω èn sin la plattina PCA9685"
  },
+ "Kanal 8 rot · 9 grün · 10 blau (Anode jeder Farbe über ihren Vorwiderstand an den Kanal), gemeinsame Kathode (längstes Bein) an GND; Einstellung «LED-Typ» unter Licht & Ton → Lade-LED. Kanäle wählbar (nicht 0–7: Servos, Licht, Weitwinkel-IR, Status-LED)": {
+  "en": "channel 8 red · 9 green · 10 blue (anode of each colour through its series resistor to the channel), common cathode (longest leg) to GND; setting «LED type» under Light & sound → Charge LED. Channels editable (not 0–7: servos, lights, wide IR, status LED)",
+  "fr": "canal 8 rouge · 9 vert · 10 bleu (anode de chaque couleur par sa résistance vers le canal), cathode commune (patte la plus longue) au GND ; réglage «Type de LED» sous Lumière & son → LED de charge. Canaux modifiables (pas 0–7 : servos, lumières, IR grand-angle, LED d'état)",
+  "it": "canale 8 rosso · 9 verde · 10 blu (anodo di ogni colore tramite la sua resistenza al canale), catodo comune (gamba più lunga) a GND; impostazione «Tipo di LED» in Luce & suono → LED di carica. Canali modificabili (non 0–7: servo, luci, IR grandangolo, LED di stato)",
+  "rm": "chanal 8 cotschen · 9 verd · 10 blau (anoda da mintga colur sur sia resistenza al chanal), catoda cuminaivla (la pli lunga chomma) a GND; endrizzaziun «Tip da LED» sut Glisch & tun → LED da chargiar. Chanals tschernibels (betg 0–7: servos, glischs, IR grondangul, LED da status)"
+ },
  "kann %s nicht schreiben": {
   "en": "cannot write %s",
   "fr": "impossible d’écrire %s",
@@ -31717,6 +31813,12 @@
   "it": "LED di carica sul retro del dispositivo: acceso durante la carica, lampeggia lentamente = piena, velocemente = batteria quasi scarica",
   "rm": "LED da chargiar davos sin l'apparat: glischa durant chargiar, cliegna plaunsieu = plain, svelt = accu bunamain vid"
  },
+ "Lade-LED RGB": {
+  "en": "Charge LED RGB",
+  "fr": "LED de charge RVB",
+  "it": "LED di carica RGB",
+  "rm": "LED da chargiar RGB"
+ },
  "Lade-LED: wartet auf MoveEye": {
   "en": "Charge LED: waiting for MoveEye",
   "fr": "LED de charge : attend MoveEye",
@@ -32240,6 +32342,12 @@
   "rm": "Curom, grondezza 44. Savura da 1974.",
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
  },
+ "LEDs testen": {
+  "en": "Test the LEDs",
+  "fr": "Tester les LED",
+  "it": "Testare i LED",
+  "rm": "Testar las LEDs"
+ },
  "Leer %.1f kg · bequem bis %d kg": {
   "en": "Empty %.1f kg · comfortable up to %d kg",
   "fr": "Vide %.1f kg · confortable jusqu'à %d kg",
@@ -32589,6 +32697,12 @@
   "fr": "Lumière et son",
   "it": "Luce e suono",
   "rm": "Glisch e tun"
+ },
+ "Licht & Ton → Status-LED & Tasten → «LED testen» (rot, grün, blau, weiss, dann die Farben der Schutzstufen). Mit RGB-Lade-LED: Licht & Ton → Lade-LED einschalten, «LED-Typ» passend wählen, «Lade-LED testen» (grün, gelb, orange, rot, türkis, blau, rot, blau) und «Akkustand zeigen» (1–5 Blitze). Stimmt eine Farbe nicht: Kanäle rot / grün / blau tauschen; leuchtet alles verkehrt: «LED-Typ» umstellen. Taste «Alarm quittieren» ohne Alarm kurz drücken zeigt den Akkustand.": {
+  "en": "Light & sound → Status LED & buttons → «Test LED» (red, green, blue, white, then the colours of the protection levels). With an RGB charge LED: switch it on under Light & sound → Charge LED, choose the matching «LED type», «Test charge LED» (green, yellow, orange, red, turquoise, blue, red, blue) and «Show the battery level» (1–5 flashes). A colour is wrong: swap the channels red / green / blue; everything inverted: change «LED type». Pressing «Acknowledge alarm» shortly without an alarm shows the battery level.",
+  "fr": "Lumière & son → LED d'état & boutons → «Tester la LED» (rouge, vert, bleu, blanc, puis les couleurs des niveaux de protection). Avec une LED de charge RVB : l'activer sous Lumière & son → LED de charge, choisir le bon «Type de LED», «Tester la LED de charge» (vert, jaune, orange, rouge, turquoise, bleu, rouge, bleu) et «Afficher le niveau de batterie» (1–5 éclairs). Une couleur fausse : échanger les canaux rouge / vert / bleu ; tout inversé : changer «Type de LED». Un appui bref sur «Acquitter l'alarme» sans alarme affiche le niveau de batterie.",
+  "it": "Luce & suono → LED di stato & tasti → «Testa LED» (rosso, verde, blu, bianco, poi i colori dei livelli di protezione). Con un LED di carica RGB: accenderlo in Luce & suono → LED di carica, scegliere il «Tipo di LED» giusto, «Testa LED di carica» (verde, giallo, arancione, rosso, turchese, blu, rosso, blu) e «Mostra il livello batteria» (1–5 lampi). Un colore sbagliato: scambiare i canali rosso / verde / blu; tutto invertito: cambiare «Tipo di LED». Una breve pressione su «Conferma allarme» senza allarme mostra il livello batteria.",
+  "rm": "Glisch & tun → LED da status & buttuns → «Testar la LED» (cotschen, verd, blau, alv, lura las colurs dals stadis da protecziun). Cun ina LED da chargiar RGB: l'envidar sut Glisch & tun → LED da chargiar, tscherner il «Tip da LED» correct, «Testar la LED da chargiar» (verd, mellen, oranscha, cotschen, turchis, blau, cotschen, blau) e «Mussar il stadi da l'accu» (1–5 chametgs). Ina colur fallada: midar ils chanals cotschen / verd / blau; tut inversà: midar «Tip da LED». In curt smatg sin «Quittar l'alarm» senza alarm mussa il stadi da l'accu."
  },
  "Licht (zweites Mal)": {
   "en": "light (second time)",
@@ -33235,6 +33349,12 @@
   "fr": "chargement ",
   "it": "caricamento ",
   "rm": "chargiar "
+ },
+ "Lädt … %s von %s MB": {
+  "en": "Loading … %s of %s MB",
+  "fr": "Chargement … %s sur %s Mo",
+  "it": "Caricamento … %s di %s MB",
+  "rm": "Chargia … %s da %s MB"
  },
  "Länge %.2f m · Breite %.2f m · Bein %.2f m · Masse %.2f kg · %d Antriebe": {
   "en": "Length %.2f m · width %.2f m · leg %.2f m · mass %.2f kg · %d actuators",
@@ -35471,6 +35591,12 @@
   "fr": "Démarrer le montage",
   "it": "Avviare il montaggio",
   "rm": "Cumenzar il muntadi"
+ },
+ "Montage v6 Beta – kurz": {
+  "en": "Assembly v6 beta – short",
+  "fr": "Montage v6 bêta – court",
+  "it": "Montaggio v6 beta – breve",
+  "rm": "Muntascha v6 beta – curt"
  },
  "Montage: Schritt %d – %s": {
   "en": "Assembly: step %d – %s",
@@ -39140,6 +39266,12 @@
   "it": "solo per IR_TYP = «5mm» in v52.py – lo standard è il modulo IR 120° (irmod), non comprare entrambi (+ 47 Ω / 0,5 W)",
   "rm": "mo per IR_TYP = «5mm» en v52.py – il standard è il modul IR 120° (irmod), betg cumprar omadus (+ 47 Ω / 0,5 W)"
  },
+ "Nur genau diese Datei wird angenommen (Grösse und SHA-256 geprüft).": {
+  "en": "Only exactly this file is accepted (size and SHA-256 checked).",
+  "fr": "Seul exactement ce fichier est accepté (taille et SHA-256 vérifiés).",
+  "it": "Viene accettato solo esattamente questo file (dimensione e SHA-256 verificati).",
+  "rm": "Mo exactamain questa datoteca vegn acceptada (grondezza e SHA-256 verifitgads)."
+ },
  "Nur Gruppen": {
   "en": "Groups only",
   "fr": "Ouvrir seulement les groupes",
@@ -39470,6 +39602,12 @@
   "fr": "ou solaire via un régulateur à sortie 12 V (solar + solarreg, en option). Avec le X1206, seulement 9–18 V sur la GX16 : les sources 24 V et les panneaux solaires en direct (tension à vide au-dessus de 18 V) ne conviennent plus",
   "it": "oppure solare tramite un regolatore con uscita 12 V (solar + solarreg, opzionale). Con l'X1206 alla GX16 solo 9–18 V: fonti a 24 V e pannelli solari diretti (a vuoto sopra 18 V) non vanno più",
   "rm": "u solar via in regulatur cun sortida da 12 V (solar + solarreg, opziunal). Cun il X1206 a la GX16 mo 9–18 V: funtaunas da 24 V e panels solars directamain (vid sur 18 V) na van betg pli"
+ },
+ "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω": {
+  "en": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω",
+  "fr": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω",
+  "it": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω",
+  "rm": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω"
  },
  "offen": {
   "en": "open",
@@ -41171,6 +41309,12 @@
   "rm": "summa da controlla %s",
   "?": "rm: Testkanal 21.11.2026 (Korrekturlesen)"
  },
+ "Prüfsumme oder Grösse falsch – Datei verworfen.": {
+  "en": "Checksum or size wrong – file discarded.",
+  "fr": "Somme de contrôle ou taille fausse – fichier rejeté.",
+  "it": "Checksum o dimensione errati – file scartato.",
+  "rm": "Summa da controlla u grondezza fallada – datoteca refusada."
+ },
  "Prüfsumme stimmt nicht": {
   "en": "checksum does not match",
   "fr": "la somme de contrôle ne correspond pas",
@@ -41969,6 +42113,18 @@
   "fr": "RGB LED 5mm",
   "it": "RGB LED 5mm",
   "rm": "RGB LED 5mm"
+ },
+ "RGB LED diffuse 5mm common cathode": {
+  "en": "RGB LED diffuse 5mm common cathode",
+  "fr": "RGB LED diffuse 5mm common cathode",
+  "it": "RGB LED diffuse 5mm common cathode",
+  "rm": "RGB LED diffuse 5mm common cathode"
+ },
+ "RGB-Lade-LED 5 mm diffus, gemeinsame Kathode + Vorwiderstände 150 / 47 / 47 Ω": {
+  "en": "RGB charge LED 5 mm diffused, common cathode + series resistors 150 / 47 / 47 Ω",
+  "fr": "LED de charge RVB 5 mm diffuse, cathode commune + résistances 150 / 47 / 47 Ω",
+  "it": "LED di carica RGB 5 mm diffuso, catodo comune + resistenze 150 / 47 / 47 Ω",
+  "rm": "LED da chargiar RGB 5 mm diffusa, catoda cuminaivla + resistenzas 150 / 47 / 47 Ω"
  },
  "RGB-LED 5 mm mit Diffusor «Blinki-Auge»": {
   "en": "RGB LED 5 mm with diffuser «Blinki eye»",
@@ -44008,6 +44164,12 @@
   "fr": "Étape 4 sans UPS HAT ni cellules : poser le Pi directement dans l'enclos (velcro). Le D36V50F5 alimente le Pi par USB-C, l'alimentation 12 V va à la prise GX16.",
   "it": "Passo 4 senza UPS HAT e celle: mettere il Pi direttamente nel recinto (velcro). Il D36V50F5 alimenta il Pi via USB-C, l'alimentatore 12 V va alla presa GX16.",
   "rm": "Pass 4 senza UPS HAT ed accus: metter il Pi directamain en la saiv (velcro). Il D36V50F5 alimentescha il Pi via USB-C, l'alimentaziun 12 V va a la bischla GX16."
+ },
+ "Schritt antippen: seine Teile leuchten im 3D.": {
+  "en": "Tap a step: its parts light up in 3D.",
+  "fr": "Toucher une étape : ses pièces s'allument en 3D.",
+  "it": "Tocca un passo: i suoi pezzi si illuminano in 3D.",
+  "rm": "Tutgar in pass: sias parts glischan en 3D."
  },
  "Schritt für Schritt, ganz langsam. Es knackt noch zweimal - dann bist du drüben.": {
   "en": "Step by step, very slowly. It cracks twice more - then you are across.",
@@ -51002,6 +51164,12 @@
   "it": "v5.3: punta per inserti M3 per il saldatore (p. es. ruthex), 220–230 °C per il PETG",
   "rm": "v5.3: piz per inserts M3 per il fier da lotar (p.ex. ruthex), 220–230 °C per PETG"
  },
+ "v6 Beta (ungetestet)": {
+  "en": "v6 beta (untested)",
+  "fr": "v6 bêta (non testé)",
+  "it": "v6 beta (non testata)",
+  "rm": "v6 beta (betg testada)"
+ },
  "Variante ohne Akku ist im Gehäuse v5.1 nicht beschrieben (Vorschlag)": {
   "en": "the variant without battery is not described for case v5.1 (proposal)",
   "fr": "la variante sans batterie n'est pas décrite pour le boîtier v5.1 (proposition)",
@@ -51068,6 +51236,12 @@
   "it": "Padre",
   "rm": "Bab",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "VCC 5 V (bestätigt 02.12.2026); gilt nur mit 220 Ω auf dem PCA9685-Board (Adafruit 815 oder Klon?) – klärt Elektro": {
+  "en": "VCC 5 V (confirmed 02.12.2026); only with 220 Ω on the PCA9685 board (Adafruit 815 or clone?) – Elektro checks",
+  "fr": "VCC 5 V (confirmé le 02.12.2026) ; seulement avec 220 Ω sur la carte PCA9685 (Adafruit 815 ou clone ?) – Elektro vérifie",
+  "it": "VCC 5 V (confermato il 02.12.2026); solo con 220 Ω sulla scheda PCA9685 (Adafruit 815 o clone?) – verifica Elektro",
+  "rm": "VCC 5 V (confermà ils 02.12.2026); mo cun 220 Ω sin la plattina PCA9685 (Adafruit 815 u clon?) – Elektro scleresch"
  },
  "Velo": {
   "en": "Bike",
@@ -51993,6 +52167,12 @@
   "fr": "Du : {d} · version {v} · {n} fichiers",
   "it": "Del: {d} · versione {v} · {n} file",
   "rm": "Da: {d} · versiun {v} · {n} datotecas"
+ },
+ "Vor dem Druck nachmessen": {
+  "en": "Measure before printing",
+  "fr": "Mesurer avant d'imprimer",
+  "it": "Misurare prima di stampare",
+  "rm": "Mesirar avant che stampar"
  },
  "Vor dem Zelt steht eine alte Sturmlaterne. Sie ist noch warm. Eingeritzt: «B. 1936 · Hospiz». Der Proviantsack liegt am Zelteingang.": {
   "en": "In front of the tent stands an old storm lantern. It is still warm. Scratched into it: «B. 1936 · Hospiz». The food bag lies at the tent entrance.",
@@ -56189,6 +56369,12 @@
   "fr": "Pièce achetée",
   "it": "Pezzo acquistato",
   "rm": "Part cumprada"
+ },
+ "Zukaufteil – nur zum Ansehen": {
+  "en": "Bought part – only to look at",
+  "fr": "Pièce achetée – seulement pour regarder",
+  "it": "Pezzo acquistato – solo da guardare",
+  "rm": "Part cumprada – mo per guardar"
  },
  "Zuletzt gesetztes Zelt / Auto um 15° drehen": {
   "en": "Turn the last placed tent / car by 15°",
@@ -60831,125 +61017,5 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
- },
- "5.4 (Standard)": {
-  "en": "5.4 (standard)",
-  "fr": "5.4 (standard)",
-  "it": "5.4 (standard)",
-  "rm": "5.4 (standard)"
- },
- "v6 Beta (ungetestet)": {
-  "en": "v6 beta (untested)",
-  "fr": "v6 bêta (non testé)",
-  "it": "v6 beta (non testata)",
-  "rm": "v6 beta (betg testada)"
- },
- "Vor dem Druck nachmessen": {
-  "en": "Measure before printing",
-  "fr": "Mesurer avant d'imprimer",
-  "it": "Misurare prima di stampare",
-  "rm": "Mesirar avant che stampar"
- },
- "Elektronik, Verkabeln und Software: wie Gehäuse 5.4.": {
-  "en": "Electronics, wiring and software: as case 5.4.",
-  "fr": "Électronique, câblage et logiciel : comme le boîtier 5.4.",
-  "it": "Elettronica, cablaggio e software: come la custodia 5.4.",
-  "rm": "Electronica, cablar e software: sco la chascha 5.4."
- },
- "Zukaufteil – nur zum Ansehen": {
-  "en": "Bought part – only to look at",
-  "fr": "Pièce achetée – seulement pour regarder",
-  "it": "Pezzo acquistato – solo da guardare",
-  "rm": "Part cumprada – mo per guardar"
- },
- "Montage v6 Beta – kurz": {
-  "en": "Assembly v6 beta – short",
-  "fr": "Montage v6 bêta – court",
-  "it": "Montaggio v6 beta – breve",
-  "rm": "Muntascha v6 beta – curt"
- },
- "Schritt antippen: seine Teile leuchten im 3D.": {
-  "en": "Tap a step: its parts light up in 3D.",
-  "fr": "Toucher une étape : ses pièces s'allument en 3D.",
-  "it": "Tocca un passo: i suoi pezzi si illuminano in 3D.",
-  "rm": "Tutgar in pass: sias parts glischan en 3D."
- },
- "Druckteile v6 Beta": {
-  "en": "Print parts v6 beta",
-  "fr": "Pièces imprimées v6 bêta",
-  "it": "Pezzi stampati v6 beta",
-  "rm": "Parts stampadas v6 beta"
- },
- "Einkauf v6 Beta (nur was neu ist)": {
-  "en": "Shopping v6 beta (only what is new)",
-  "fr": "Achats v6 bêta (seulement le nouveau)",
-  "it": "Acquisti v6 beta (solo ciò che è nuovo)",
-  "rm": "Cumpras v6 beta (mo quai ch'è nov)"
- },
- "Druckdateien v6 Beta": {
-  "en": "Print files v6 beta",
-  "fr": "Fichiers d'impression v6 bêta",
-  "it": "File di stampa v6 beta",
-  "rm": "Datotecas da stampa v6 beta"
- },
- "Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)": {
-  "en": "Download all print data v6 beta (ZIP, %s MB)",
-  "fr": "Télécharger toutes les données d'impression v6 bêta (ZIP, %s Mo)",
-  "it": "Scarica tutti i dati di stampa v6 beta (ZIP, %s MB)",
-  "rm": "Telechargiar tut las datas da stampa v6 beta (ZIP, %s MB)"
- },
- "%s  ·  SHA-256 %s": {
-  "en": "%s  ·  SHA-256 %s",
-  "fr": "%s  ·  SHA-256 %s",
-  "it": "%s  ·  SHA-256 %s",
-  "rm": "%s  ·  SHA-256 %s"
- },
- "Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken).": {
-  "en": "Single STL and plates: in the ZIP or in MoveEye (Build → Printing).",
-  "fr": "STL et plateaux seuls : dans le ZIP ou dans MoveEye (Construire → Impression).",
-  "it": "Singoli STL e piatti: nello ZIP o in MoveEye (Costruire → Stampa).",
-  "rm": "Singuls STL e plattas: en il ZIP u en MoveEye (Construir → Stampar)."
- },
- "Druckplatten (3MF)": {
-  "en": "Print plates (3MF)",
-  "fr": "Plateaux d'impression (3MF)",
-  "it": "Piatti di stampa (3MF)",
-  "rm": "Plattas da stampa (3MF)"
- },
- "Lädt … %s von %s MB": {
-  "en": "Loading … %s of %s MB",
-  "fr": "Chargement … %s sur %s Mo",
-  "it": "Caricamento … %s di %s MB",
-  "rm": "Chargia … %s da %s MB"
- },
- "Gespeichert und geprüft (SHA-256): %s": {
-  "en": "Saved and checked (SHA-256): %s",
-  "fr": "Enregistré et vérifié (SHA-256) : %s",
-  "it": "Salvato e verificato (SHA-256): %s",
-  "rm": "Memorisà e verifitgà (SHA-256): %s"
- },
- "Prüfsumme oder Grösse falsch – Datei verworfen.": {
-  "en": "Checksum or size wrong – file discarded.",
-  "fr": "Somme de contrôle ou taille fausse – fichier rejeté.",
-  "it": "Checksum o dimensione errati – file scartato.",
-  "rm": "Summa da controlla u grondezza fallada – datoteca refusada."
- },
- "Download fehlgeschlagen: %s": {
-  "en": "Download failed: %s",
-  "fr": "Échec du téléchargement : %s",
-  "it": "Download non riuscito: %s",
-  "rm": "Telechargiar n'è betg reussì: %s"
- },
- "Nur genau diese Datei wird angenommen (Grösse und SHA-256 geprüft).": {
-  "en": "Only exactly this file is accepted (size and SHA-256 checked).",
-  "fr": "Seul exactement ce fichier est accepté (taille et SHA-256 vérifiés).",
-  "it": "Viene accettato solo esattamente questo file (dimensione e SHA-256 verificati).",
-  "rm": "Mo exactamain questa datoteca vegn acceptada (grondezza e SHA-256 verifitgads)."
- },
- "Bauen – Gehäuse v6 Beta (ungetestet)": {
-  "en": "Build – case v6 beta (untested)",
-  "fr": "Construire – boîtier v6 bêta (non testé)",
-  "it": "Costruire – custodia v6 beta (non testata)",
-  "rm": "Construir – chascha v6 beta (betg testada)"
  }
 }

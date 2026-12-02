@@ -63,7 +63,7 @@ Parameter `BAT_L/BAT_W/BAT_H` und `PI_Z_ABOVE_FLOOR` oben in `Quellcode/v5.py`).
 - **Notiz für v6:** eine eigene Öffnung oder ein Lichtleiter Ø 5 mm mit Diffusor-Kappe (wie Diffusor 14 der Status-LED), damit
   die Farben (grün / gelb / orange / rot, türkis, blau) von hinten gut zu unterscheiden sind; innen ein Halter für die 5-mm-LED
   (Ø 5,8 mm Bund) statt Heisskleber, Platz für die 3 Widerstände (Schrumpfschlauch) und eine Kabelführung zum PCA9685.
-  Offen: VCC des PCA9685 (3,3 oder 5 V) bestimmt, ob gemeinsame Kathode genügt (bei 3,3 V sind grün / blau zu schwach).
+  VCC des PCA9685 = 5 V (bestätigt 02.12.2026): gemeinsame Kathode genügt. Offen: ob das Board die 220 Ω hat (Adafruit 815 / Klon).
 
 ## Eine Quelle: neu bauen
 
