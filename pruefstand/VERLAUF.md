@@ -19,6 +19,7 @@ Spalten nah / mittel / weit: Personen nach Grösse im Bild (Höhe ≥ 100 Bildpu
 
 | Datum | Motion Watch | Simulator | Testlauf | Pushes richtig / falsch | Personen erkannt | Wärmebild | nah / mittel / weit | Reaktion | Tiere gemeldet | Flackern | Bilder/s | KI | Rechner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02 23:49 | 4.34.1 | 3.90.0 · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **3** / **0** | 10 / 10 (**100 %**) | 2 / 2 | 5/5 / 1/1 / 2/2 | 3.2 s | 3 / 3 | 0 | 1.9 | mit KI | GitHub (ubuntu, 4 Kerne) · Intel(R) Xeon(R) 6975P-C |
 | 2026-12-02 22:08 | 4.34.0 | ? · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **3** / **0** | 10 / 10 (**100 %**) | 2 / 2 | 5/5 / 3/3 / – | 1.5 s | 2 / 3 | 3 | 1.9 | mit KI | GitHub (ubuntu, 4 Kerne) · AMD EPYC 9V74 |
 | 2026-12-02 21:08 | 4.33.0 | ? · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **3** / **0** | 9 / 9 (**100 %**) | 1 / 1 | 6/6 / 2/2 / – | 2.2 s | 3 / 3 | 1 | 1.4 | mit KI | GitHub (ubuntu, 4 Kerne) · INTEL(R) XEON(R) PLATINUM 8573C |
 | 2026-12-02 17:37 | 4.33.0 | 3.88.0 · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **3** / **0** | 10 / 10 (**100 %**) | 2 / 2 | 5/5 / 3/3 / – | 2.2 s | 3 / 3 | 15 | 2.6 | mit KI | GitHub (ubuntu, 4 Kerne) · AMD EPYC 9V45 |
@@ -412,10 +413,10 @@ Spalten nah / mittel / weit: Personen nach Grösse im Bild (Höhe ≥ 100 Bildpu
 
 ## Einzelheiten pro Phase (letzter Lauf)
 
-**Kurz (Tag + Nacht)** – 2026-12-02 22:08, Motion Watch 4.34.0
+**Kurz (Tag + Nacht)** – 2026-12-02 23:49, Motion Watch 4.34.1
 
 | Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
 |---|---|---|---|---|---|---|---|
-| Tag, Wind | 1 / 0 | 6 / 6 | – | 0.9 s | 2 / 2 | 0 | – |
-| Nacht mit Infrarot | 2 / 0 | 4 / 4 | 2 / 2 | 2.4 s | 0 / 1 | 3 | – |
+| Tag, Wind | 1 / 0 | 6 / 6 | – | 3.8 s | 2 / 2 | 0 | – |
+| Nacht mit Infrarot | 2 / 0 | 4 / 4 | 2 / 2 | 2.3 s | 1 / 1 | 0 | – |
 
