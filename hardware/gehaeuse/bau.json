@@ -561,6 +561,30 @@
    "suche": "LED 3mm grün"
   },
   {
+   "id": "cled",
+   "gruppe": "strom",
+   "menge": "1×",
+   "name": {
+    "de": "RGB-Lade-LED 5 mm diffus, gemeinsame Kathode + Vorwiderstände 150 / 47 / 47 Ω",
+    "en": "RGB charge LED 5 mm diffused, common cathode + series resistors 150 / 47 / 47 Ω",
+    "fr": "LED de charge RVB 5 mm diffuse, cathode commune + résistances 150 / 47 / 47 Ω",
+    "it": "LED di carica RGB 5 mm diffuso, catodo comune + resistenze 150 / 47 / 47 Ω",
+    "rm": "LED da chargiar RGB 5 mm diffusa, catoda cuminaivla + resistenzas 150 / 47 / 47 Ω"
+   },
+   "nr": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω",
+   "preis": 5,
+   "haendler": "galaxus",
+   "suche": "RGB LED diffuse 5mm common cathode",
+   "optional": true,
+   "unklar": {
+    "de": "Vorwiderstände zusätzlich zu den 220 Ω auf dem PCA9685-Board und für VCC 5 V gerechnet (je ~8 mA); VCC 5 V (bestätigt 02.12.2026). Ohne Board-Widerstände: rot 390 Ω, grün / blau 270 Ω. Ob das Board die 220 Ω hat (Adafruit 815 oder Klon?), klärt Elektro am echten Board",
+    "en": "Series resistors in addition to the 220 Ω on the PCA9685 board and calculated for VCC 5 V (~8 mA each); VCC 5 V (confirmed 02.12.2026). Without board resistors: red 390 Ω, green / blue 270 Ω. Whether the board has the 220 Ω (Adafruit 815 or clone?), Elektro checks on the real board",
+    "fr": "Résistances en plus des 220 Ω de la carte PCA9685, calculées pour VCC 5 V (~8 mA chacune) ; VCC 5 V (confirmé le 02.12.2026). Sans résistances sur la carte : rouge 390 Ω, vert / bleu 270 Ω. Si la carte a les 220 Ω (Adafruit 815 ou clone ?), Elektro vérifie sur la vraie carte",
+    "it": "Resistenze in aggiunta ai 220 Ω della scheda PCA9685, calcolate per VCC 5 V (~8 mA ciascuna); VCC 5 V (confermato il 02.12.2026). Senza resistenze sulla scheda: rosso 390 Ω, verde / blu 270 Ω. Se la scheda ha i 220 Ω (Adafruit 815 o clone?), verifica Elektro sulla scheda vera",
+    "rm": "Resistenzas supplementaras als 220 Ω sin la plattina PCA9685, calculadas per VCC 5 V (~8 mA mintgina); VCC 5 V (confermà ils 02.12.2026). Senza resistenzas sin la plattina: cotschen 390 Ω, verd / blau 270 Ω. Sche la plattina ha ils 220 Ω (Adafruit 815 u clon?), scleresch Elektro vi da la plattina vaira"
+   }
+  },
+  {
    "id": "ledw",
    "gruppe": "licht",
    "menge": "1×",
@@ -2863,11 +2887,11 @@
     "rm": "Davos e sut: bischlas, buttuns"
    },
    "text": {
-    "de": "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten.",
-    "en": "Screw in the GX16-4P charging socket (5 A fuse behind it) and the M12 cable gland for the relay, insert the light guide of the charging LED. Fit the 2 buttons (12 mm, IP67) into the back wall, nut inside. Fit the 12 mm button for the PSW of the X1206 into the reserve opening (provisional; without battery: blind plug 17). Press the 5 A fuse holder (5.1 V output of the X1206) into the clip on the floor. Feed the DS18B20 through the floor hole from below and seal it.",
-    "fr": "Visser la prise de charge GX16-4P (fusible 5 A derrière) et le presse-étoupe M12 du relais, insérer le guide de lumière de la LED de charge. Monter les 2 boutons (12 mm, IP67) dans la paroi arrière, écrou à l'intérieur. Monter le bouton 12 mm du PSW du X1206 dans l'ouverture de réserve (provisoire ; sans batterie : bouchon 17). Enfoncer le porte-fusible 5 A (sortie 5,1 V du X1206) dans la pince au fond. Passer le DS18B20 par le trou du fond depuis le dessous et étanchéifier.",
-    "it": "Avvitare la presa di ricarica GX16-4P (fusibile 5 A dietro) e il pressacavo M12 del relè, inserire la guida luce del LED di ricarica. Montare i 2 pulsanti (12 mm, IP67) nella parete posteriore, dado all'interno. Montare il pulsante 12 mm per il PSW dell'X1206 nell'apertura di riserva (provvisorio; senza batteria: tappo 17). Premere il portafusibile 5 A (uscita 5,1 V dell'X1206) nella clip sul fondo. Far passare il DS18B20 dal foro del fondo da sotto e sigillare.",
-    "rm": "Fixar la bischla da chargiar GX16-4P (segirezza 5 A davos) ed il passacabel M12 dal relais, metter la guida da glisch da la LED da chargiar. Metter ils 2 buttuns (12 mm, IP67) en la paraid davos, mutter adintern. Metter il buttun 12 mm per il PSW dal X1206 en l'avertura da reserva (provisoric; senza accu: zaffer 17). Smatgar il tegnasegirezza 5 A (sortida 5,1 V dal X1206) en la clamma sin il fund. Manar il DS18B20 da sut tras la foura dal fund e stagnar."
+    "de": "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten. Mit RGB-Lade-LED (optional): die RGB-LED 5 mm innen direkt hinter den Lichtleiter kleben (Heisskleber, Kuppe am Lichtleiter), die grüne 3-mm-LED kann daneben bleiben; 4 Adern zum PCA9685 (Kanal 8 / 9 / 10 und GND).",
+    "en": "Screw in the GX16-4P charging socket (5 A fuse behind it) and the M12 cable gland for the relay, insert the light guide of the charging LED. Fit the 2 buttons (12 mm, IP67) into the back wall, nut inside. Fit the 12 mm button for the PSW of the X1206 into the reserve opening (provisional; without battery: blind plug 17). Press the 5 A fuse holder (5.1 V output of the X1206) into the clip on the floor. Feed the DS18B20 through the floor hole from below and seal it. With an RGB charge LED (optional): glue the 5 mm RGB LED inside right behind the light pipe (hot glue, dome against the light pipe), the green 3 mm LED may stay next to it; 4 wires to the PCA9685 (channels 8 / 9 / 10 and GND).",
+    "fr": "Visser la prise de charge GX16-4P (fusible 5 A derrière) et le presse-étoupe M12 du relais, insérer le guide de lumière de la LED de charge. Monter les 2 boutons (12 mm, IP67) dans la paroi arrière, écrou à l'intérieur. Monter le bouton 12 mm du PSW du X1206 dans l'ouverture de réserve (provisoire ; sans batterie : bouchon 17). Enfoncer le porte-fusible 5 A (sortie 5,1 V du X1206) dans la pince au fond. Passer le DS18B20 par le trou du fond depuis le dessous et étanchéifier. Avec une LED de charge RVB (option) : coller la LED RVB 5 mm à l'intérieur juste derrière le guide de lumière (colle chaude, dôme contre le guide), la LED verte 3 mm peut rester à côté ; 4 fils vers le PCA9685 (canaux 8 / 9 / 10 et GND).",
+    "it": "Avvitare la presa di ricarica GX16-4P (fusibile 5 A dietro) e il pressacavo M12 del relè, inserire la guida luce del LED di ricarica. Montare i 2 pulsanti (12 mm, IP67) nella parete posteriore, dado all'interno. Montare il pulsante 12 mm per il PSW dell'X1206 nell'apertura di riserva (provvisorio; senza batteria: tappo 17). Premere il portafusibile 5 A (uscita 5,1 V dell'X1206) nella clip sul fondo. Far passare il DS18B20 dal foro del fondo da sotto e sigillare. Con un LED di carica RGB (opzionale): incollare il LED RGB 5 mm all'interno subito dietro la guida di luce (colla a caldo, cupola contro la guida), il LED verde 3 mm può restare accanto; 4 fili al PCA9685 (canali 8 / 9 / 10 e GND).",
+    "rm": "Fixar la bischla da chargiar GX16-4P (segirezza 5 A davos) ed il passacabel M12 dal relais, metter la guida da glisch da la LED da chargiar. Metter ils 2 buttuns (12 mm, IP67) en la paraid davos, mutter adintern. Metter il buttun 12 mm per il PSW dal X1206 en l'avertura da reserva (provisoric; senza accu: zaffer 17). Smatgar il tegnasegirezza 5 A (sortida 5,1 V dal X1206) en la clamma sin il fund. Manar il DS18B20 da sut tras la foura dal fund e stagnar. Cun ina LED da chargiar RGB (opziunal): tachar la LED RGB 5 mm endadens directamain davos la guida da glisch (cola chauda, cupla vi da la guida), la LED verda 3 mm po restar sper ella; 4 fils al PCA9685 (chanals 8 / 9 / 10 e GND)."
    },
    "v51": {
     "titel": {
@@ -2894,11 +2918,11 @@
      "rm": "Davos e sut: bustgas, buttuns, distensiun"
     },
     "text": {
-     "de": "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Zugentlastung: das Kabel der GX16 mit einem Kabelbinder an die Öse über der Buchse binden, das Relais-Kabel an die Öse neben der Relais-Buchse und an die Öse neben dem Relais-Modul (+y-Wand). Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten.",
-     "en": "Screw in the GX16-4P charging jack (5 A fuse behind it) and the M12 cable gland for the relay, insert the light pipe of the charging LED. Strain relief: tie the GX16 cable with a cable tie to the mount above the jack, the relay cable to the mount beside the relay jack and to the mount beside the relay module (+y wall). Put the 2 buttons (12 mm, IP67) into the rear wall, nut inside. Fit the 12 mm button for the PSW of the X1206 into the reserve opening (provisional; without battery: blind plug 17). Press the 5 A fuse holder (5.1 V output of the X1206) into the clip on the bottom. Lead the DS18B20 through the hole in the bottom from below and seal it.",
-     "fr": "Visser la prise de charge GX16-4P (fusible 5 A derrière) et le presse-étoupe M12 du relais, poser le guide de lumière de la LED de charge. Serre-câbles : attacher le câble de la GX16 à l'œillet au-dessus de la prise, le câble du relais à l'œillet à côté de la prise relais et à l'œillet à côté du module relais (paroi +y). Les 2 boutons (12 mm, IP67) dans la paroi arrière, écrou à l'intérieur. Monter le bouton 12 mm du PSW du X1206 dans l'ouverture de réserve (provisoire ; sans batterie : bouchon 17). Presser le porte-fusible 5 A (sortie 5,1 V du X1206) dans la pince du fond. Passer le DS18B20 par le trou du fond et étancher.",
-     "it": "Avvitare la presa di carica GX16-4P (fusibile 5 A dietro) e il pressacavo M12 del relè, inserire la guida di luce del LED di carica. Fermacavi: legare il cavo della GX16 con una fascetta all'occhiello sopra la presa, il cavo del relè all'occhiello accanto alla presa del relè e all'occhiello accanto al modulo relè (parete +y). I 2 pulsanti (12 mm, IP67) nella parete posteriore, dado dentro. Montare il pulsante 12 mm per il PSW dell'X1206 nell'apertura di riserva (provvisorio; senza batteria: tappo 17). Premere il portafusibile 5 A (uscita 5,1 V dell'X1206) nella clip sul fondo. Far passare il DS18B20 dal foro nel fondo e sigillare.",
-     "rm": "Scrauvar la bustga da chargiar GX16-4P (segirezza 5 A davos) e la passada M12 dal relais, metter il manader da glisch da la LED. Distensiun: liar il cabel da la GX16 cun in ligiader a l'ögl sur la bustga, il cabel dal relais a l'ögl sper la bustga dal relais ed a l'ögl sper il modul dal relais (paraid +y). Ils 2 buttuns (12 mm, IP67) en la paraid davos, mutter en l'intern. Metter il buttun 12 mm per il PSW dal X1206 en l'avertura da reserva (provisoric; senza accu: zaffer 17). Smatgar il tegnider da la segirezza 5 A (sortida 5,1 V dal X1206) en la clip dal fund. Manar il DS18B20 da sut tras la fora dal fund e stagnar."
+     "de": "GX16-4P-Ladebuchse (Sicherung 5 A dahinter) und die Kabelverschraubung M12 für das Relais einschrauben, Lichtleiter der Lade-LED einsetzen. Zugentlastung: das Kabel der GX16 mit einem Kabelbinder an die Öse über der Buchse binden, das Relais-Kabel an die Öse neben der Relais-Buchse und an die Öse neben dem Relais-Modul (+y-Wand). Die 2 Tasten (12 mm, IP67) in die Rückwand, Mutter innen. In die Reserve-Öffnung den Taster 12 mm für PSW des X1206 (provisorisch; ohne Akku: Blindstopfen 17). Den Sicherungshalter 5 A (5,1-V-Ausgang des X1206) in die Klammer am Boden drücken. Den DS18B20 von unten durch das Bodenloch führen und abdichten. Mit RGB-Lade-LED (optional): die RGB-LED 5 mm innen direkt hinter den Lichtleiter kleben (Heisskleber, Kuppe am Lichtleiter), die grüne 3-mm-LED kann daneben bleiben; 4 Adern zum PCA9685 (Kanal 8 / 9 / 10 und GND).",
+     "en": "Screw in the GX16-4P charging jack (5 A fuse behind it) and the M12 cable gland for the relay, insert the light pipe of the charging LED. Strain relief: tie the GX16 cable with a cable tie to the mount above the jack, the relay cable to the mount beside the relay jack and to the mount beside the relay module (+y wall). Put the 2 buttons (12 mm, IP67) into the rear wall, nut inside. Fit the 12 mm button for the PSW of the X1206 into the reserve opening (provisional; without battery: blind plug 17). Press the 5 A fuse holder (5.1 V output of the X1206) into the clip on the bottom. Lead the DS18B20 through the hole in the bottom from below and seal it. With an RGB charge LED (optional): glue the 5 mm RGB LED inside right behind the light pipe (hot glue, dome against the light pipe), the green 3 mm LED may stay next to it; 4 wires to the PCA9685 (channels 8 / 9 / 10 and GND).",
+     "fr": "Visser la prise de charge GX16-4P (fusible 5 A derrière) et le presse-étoupe M12 du relais, poser le guide de lumière de la LED de charge. Serre-câbles : attacher le câble de la GX16 à l'œillet au-dessus de la prise, le câble du relais à l'œillet à côté de la prise relais et à l'œillet à côté du module relais (paroi +y). Les 2 boutons (12 mm, IP67) dans la paroi arrière, écrou à l'intérieur. Monter le bouton 12 mm du PSW du X1206 dans l'ouverture de réserve (provisoire ; sans batterie : bouchon 17). Presser le porte-fusible 5 A (sortie 5,1 V du X1206) dans la pince du fond. Passer le DS18B20 par le trou du fond et étancher. Avec une LED de charge RVB (option) : coller la LED RVB 5 mm à l'intérieur juste derrière le guide de lumière (colle chaude, dôme contre le guide), la LED verte 3 mm peut rester à côté ; 4 fils vers le PCA9685 (canaux 8 / 9 / 10 et GND).",
+     "it": "Avvitare la presa di carica GX16-4P (fusibile 5 A dietro) e il pressacavo M12 del relè, inserire la guida di luce del LED di carica. Fermacavi: legare il cavo della GX16 con una fascetta all'occhiello sopra la presa, il cavo del relè all'occhiello accanto alla presa del relè e all'occhiello accanto al modulo relè (parete +y). I 2 pulsanti (12 mm, IP67) nella parete posteriore, dado dentro. Montare il pulsante 12 mm per il PSW dell'X1206 nell'apertura di riserva (provvisorio; senza batteria: tappo 17). Premere il portafusibile 5 A (uscita 5,1 V dell'X1206) nella clip sul fondo. Far passare il DS18B20 dal foro nel fondo e sigillare. Con un LED di carica RGB (opzionale): incollare il LED RGB 5 mm all'interno subito dietro la guida di luce (colla a caldo, cupola contro la guida), il LED verde 3 mm può restare accanto; 4 fili al PCA9685 (canali 8 / 9 / 10 e GND).",
+     "rm": "Scrauvar la bustga da chargiar GX16-4P (segirezza 5 A davos) e la passada M12 dal relais, metter il manader da glisch da la LED. Distensiun: liar il cabel da la GX16 cun in ligiader a l'ögl sur la bustga, il cabel dal relais a l'ögl sper la bustga dal relais ed a l'ögl sper il modul dal relais (paraid +y). Ils 2 buttuns (12 mm, IP67) en la paraid davos, mutter en l'intern. Metter il buttun 12 mm per il PSW dal X1206 en l'avertura da reserva (provisoric; senza accu: zaffer 17). Smatgar il tegnider da la segirezza 5 A (sortida 5,1 V dal X1206) en la clip dal fund. Manar il DS18B20 da sut tras la fora dal fund e stagnar. Cun ina LED da chargiar RGB (opziunal): tachar la LED RGB 5 mm endadens directamain davos la guida da glisch (cola chauda, cupla vi da la guida), la LED verda 3 mm po restar sper ella; 4 fils al PCA9685 (chanals 8 / 9 / 10 e GND)."
     }
    }
   },
@@ -4913,6 +4937,17 @@
     "x": 4,
     "y": 48,
     "wenn": "ups"
+   },
+   "cled": {
+    "name": {
+     "de": "Lade-LED RGB",
+     "en": "Charge LED RGB",
+     "fr": "LED de charge RVB",
+     "it": "LED di carica RGB",
+     "rm": "LED da chargiar RGB"
+    },
+    "x": 96,
+    "y": 96
    }
   },
   "verbindungen": [
@@ -5126,11 +5161,11 @@
     "wert": "5/6/7",
     "wenn": "v52",
     "unklar": {
-     "de": "gilt nur mit 220 Ω auf dem PCA9685-Board (Adafruit 815 oder Klon?) – klärt Elektro",
-     "en": "only with 220 Ω on the PCA9685 board (Adafruit 815 or clone?) – Elektro checks",
-     "fr": "seulement avec 220 Ω sur la carte PCA9685 (Adafruit 815 ou clone ?) – Elektro vérifie",
-     "it": "solo con 220 Ω sulla scheda PCA9685 (Adafruit 815 o clone?) – verifica Elektro",
-     "rm": "mo cun 220 Ω sin la plattina PCA9685 (Adafruit 815 u clon?) – Elektro scleresch"
+     "de": "VCC 5 V (bestätigt 02.12.2026); gilt nur mit 220 Ω auf dem PCA9685-Board (Adafruit 815 oder Klon?) – klärt Elektro",
+     "en": "VCC 5 V (confirmed 02.12.2026); only with 220 Ω on the PCA9685 board (Adafruit 815 or clone?) – Elektro checks",
+     "fr": "VCC 5 V (confirmé le 02.12.2026) ; seulement avec 220 Ω sur la carte PCA9685 (Adafruit 815 ou clone ?) – Elektro vérifie",
+     "it": "VCC 5 V (confermato il 02.12.2026); solo con 220 Ω sulla scheda PCA9685 (Adafruit 815 o clone?) – verifica Elektro",
+     "rm": "VCC 5 V (confermà ils 02.12.2026); mo cun 220 Ω sin la plattina PCA9685 (Adafruit 815 u clon?) – Elektro scleresch"
     }
    },
    {
@@ -5477,6 +5512,28 @@
     "wert": "13"
    },
    {
+    "id": "cled_rgb",
+    "von": "pca",
+    "nach": "cled",
+    "art": "pwm",
+    "pins": {
+     "de": "Kanal 8 rot · 9 grün · 10 blau (Anode jeder Farbe über ihren Vorwiderstand an den Kanal), gemeinsame Kathode (längstes Bein) an GND; Einstellung «LED-Typ» unter Licht & Ton → Lade-LED. Kanäle wählbar (nicht 0–7: Servos, Licht, Weitwinkel-IR, Status-LED)",
+     "en": "channel 8 red · 9 green · 10 blue (anode of each colour through its series resistor to the channel), common cathode (longest leg) to GND; setting «LED type» under Light & sound → Charge LED. Channels editable (not 0–7: servos, lights, wide IR, status LED)",
+     "fr": "canal 8 rouge · 9 vert · 10 bleu (anode de chaque couleur par sa résistance vers le canal), cathode commune (patte la plus longue) au GND ; réglage «Type de LED» sous Lumière & son → LED de charge. Canaux modifiables (pas 0–7 : servos, lumières, IR grand-angle, LED d'état)",
+     "it": "canale 8 rosso · 9 verde · 10 blu (anodo di ogni colore tramite la sua resistenza al canale), catodo comune (gamba più lunga) a GND; impostazione «Tipo di LED» in Luce & suono → LED di carica. Canali modificabili (non 0–7: servo, luci, IR grandangolo, LED di stato)",
+     "rm": "chanal 8 cotschen · 9 verd · 10 blau (anoda da mintga colur sur sia resistenza al chanal), catoda cuminaivla (la pli lunga chomma) a GND; endrizzaziun «Tip da LED» sut Glisch & tun → LED da chargiar. Chanals tschernibels (betg 0–7: servos, glischs, IR grondangul, LED da status)"
+    },
+    "code": "cled_ch_rgb",
+    "wert": "8/9/10",
+    "unklar": {
+     "de": "gemeinsame Kathode: VCC des PCA9685 ist 5 V (bestätigt 02.12.2026)",
+     "en": "common cathode: VCC of the PCA9685 is 5 V (confirmed 02.12.2026)",
+     "fr": "cathode commune : le VCC du PCA9685 est 5 V (confirmé le 02.12.2026)",
+     "it": "catodo comune: il VCC del PCA9685 è 5 V (confermato il 02.12.2026)",
+     "rm": "catoda cuminaivla: il VCC dal PCA9685 è 5 V (confermà ils 02.12.2026)"
+    }
+   },
+   {
     "id": "mover",
     "von": "pi",
     "nach": "motor",
@@ -5723,6 +5780,23 @@
     "rm": "Utensils: autodiagnosa e controlla da la hardware – tut verd? Uschiglio tab «Tschertgar sbagls»."
    },
    "link": "/tools"
+  },
+  {
+   "titel": {
+    "de": "LEDs testen",
+    "en": "Test the LEDs",
+    "fr": "Tester les LED",
+    "it": "Testare i LED",
+    "rm": "Testar las LEDs"
+   },
+   "text": {
+    "de": "Licht & Ton → Status-LED & Tasten → «LED testen» (rot, grün, blau, weiss, dann die Farben der Schutzstufen). Mit RGB-Lade-LED: Licht & Ton → Lade-LED einschalten, «LED-Typ» passend wählen, «Lade-LED testen» (grün, gelb, orange, rot, türkis, blau, rot, blau) und «Akkustand zeigen» (1–5 Blitze). Stimmt eine Farbe nicht: Kanäle rot / grün / blau tauschen; leuchtet alles verkehrt: «LED-Typ» umstellen. Taste «Alarm quittieren» ohne Alarm kurz drücken zeigt den Akkustand.",
+    "en": "Light & sound → Status LED & buttons → «Test LED» (red, green, blue, white, then the colours of the protection levels). With an RGB charge LED: switch it on under Light & sound → Charge LED, choose the matching «LED type», «Test charge LED» (green, yellow, orange, red, turquoise, blue, red, blue) and «Show the battery level» (1–5 flashes). A colour is wrong: swap the channels red / green / blue; everything inverted: change «LED type». Pressing «Acknowledge alarm» shortly without an alarm shows the battery level.",
+    "fr": "Lumière & son → LED d'état & boutons → «Tester la LED» (rouge, vert, bleu, blanc, puis les couleurs des niveaux de protection). Avec une LED de charge RVB : l'activer sous Lumière & son → LED de charge, choisir le bon «Type de LED», «Tester la LED de charge» (vert, jaune, orange, rouge, turquoise, bleu, rouge, bleu) et «Afficher le niveau de batterie» (1–5 éclairs). Une couleur fausse : échanger les canaux rouge / vert / bleu ; tout inversé : changer «Type de LED». Un appui bref sur «Acquitter l'alarme» sans alarme affiche le niveau de batterie.",
+    "it": "Luce & suono → LED di stato & tasti → «Testa LED» (rosso, verde, blu, bianco, poi i colori dei livelli di protezione). Con un LED di carica RGB: accenderlo in Luce & suono → LED di carica, scegliere il «Tipo di LED» giusto, «Testa LED di carica» (verde, giallo, arancione, rosso, turchese, blu, rosso, blu) e «Mostra il livello batteria» (1–5 lampi). Un colore sbagliato: scambiare i canali rosso / verde / blu; tutto invertito: cambiare «Tipo di LED». Una breve pressione su «Conferma allarme» senza allarme mostra il livello batteria.",
+    "rm": "Glisch & tun → LED da status & buttuns → «Testar la LED» (cotschen, verd, blau, alv, lura las colurs dals stadis da protecziun). Cun ina LED da chargiar RGB: l'envidar sut Glisch & tun → LED da chargiar, tscherner il «Tip da LED» correct, «Testar la LED da chargiar» (verd, mellen, oranscha, cotschen, turchis, blau, cotschen, blau) e «Mussar il stadi da l'accu» (1–5 chametgs). Ina colur fallada: midar ils chanals cotschen / verd / blau; tut inversà: midar «Tip da LED». In curt smatg sin «Quittar l'alarm» senza alarm mussa il stadi da l'accu."
+   },
+   "link": "/settings?open=sec%3ACharge%20LED"
   },
   {
    "titel": {

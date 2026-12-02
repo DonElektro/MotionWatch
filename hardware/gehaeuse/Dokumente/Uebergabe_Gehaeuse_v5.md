@@ -31,6 +31,7 @@
 | Geekworm X1206 | I2C 0x36, GPIO 6 (Pin 31) und GPIO 16 (Pin 36) gehören der Platine (ältere Geräte: UPS HAT (E) auf 0x2D) |
 | Ein/Aus (PSW) | Taster 12 mm in der Reserve-Öffnung hinten statt Blindstopfen 17 an der Buchse PSW des X1206 – **provisorisch** |
 | Lade-LED, Taste «Schutz» | Neu GPIO 13 (Pin 33) und GPIO 12 (Pin 32); ältere Geräte GPIO 6 / 16 (Einstellungen) |
+| RGB-Lade-LED (optional) | PCA9685 Kanal 8 rot · 9 grün · 10 blau (Einstellung, wählbar), gemeinsame Kathode an GND, Vorwiderstände 150 / 47 / 47 Ω; innen hinter dem Lichtleiter der Lade-LED |
 | BME280 (innen, nur Luftdruck / Sturmwarnung) | I2C 0x76 oder 0x77 (Gravity-Modul von DFRobot: 0x77) |
 | MPU-6050 (Bewegt-/Umgefallen-Alarm) | I2C 0x68, flach auf dem Boden kleben |
 | DS18B20 (Temperaturalarm) | 1-Wire GPIO 4, 4,7 kΩ nach 3,3 V. Sonde hängt **unter** dem Gehäuse (Loch Ø 6,5 im Boden) |

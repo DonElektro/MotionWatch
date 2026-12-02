@@ -55,6 +55,16 @@ Parameter `BAT_L/BAT_W/BAT_H` und `PI_Z_ABOVE_FLOOR` oben in `Quellcode/v5.py`).
   (Höhe, Lage des Akkuhalters, Löcher für den Pi, Buchsenseite, Jumper AUTO POWER ON) werden `v5.BAT_*`, Zaun, Akkuklappe und
   Zwischenboden angepasst («X1206: nachmessen» in `Quellcode/v5.py`).
 
+## RGB-Lade-LED (MoveEye, Dezember 2026) – v5.4 ohne CAD-Änderung, Notiz für v6
+
+- **v5.4:** die RGB-LED 5 mm (diffus, gemeinsame Kathode, Vorwiderstände 150 / 47 / 47 Ω) sitzt innen direkt hinter dem
+  vorhandenen Lichtleiter Ø 3 mm der Lade-LED (Heisskleber); 4 Adern zum PCA9685 (Kanal 8 / 9 / 10, GND). Keine neue Öffnung.
+  Die grüne 3-mm-LED an GPIO 13 darf daneben bleiben. Teileliste, Verkabeln und Inbetriebnahme («LEDs testen») in `bau.json`.
+- **Notiz für v6:** eine eigene Öffnung oder ein Lichtleiter Ø 5 mm mit Diffusor-Kappe (wie Diffusor 14 der Status-LED), damit
+  die Farben (grün / gelb / orange / rot, türkis, blau) von hinten gut zu unterscheiden sind; innen ein Halter für die 5-mm-LED
+  (Ø 5,8 mm Bund) statt Heisskleber, Platz für die 3 Widerstände (Schrumpfschlauch) und eine Kabelführung zum PCA9685.
+  Offen: VCC des PCA9685 (3,3 oder 5 V) bestimmt, ob gemeinsame Kathode genügt (bei 3,3 V sind grün / blau zu schwach).
+
 ## Eine Quelle: neu bauen
 
 `Quellcode/` ist das parametrische Modell des Besitzers (eigene SDF-CSG-Bibliothek `csg.py`, Netz mit Marching Cubes,

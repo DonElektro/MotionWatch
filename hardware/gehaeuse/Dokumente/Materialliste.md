@@ -39,6 +39,7 @@ Status aus der abhakbaren Liste: ✅ vorhanden · 🚚 bestellt · ☐ fehlt. Oh
 | ☐ | 2× | Kabel XH2.54 2-polig | JST XH 2.54 | Mit Akku: 5,1-V-Ausgang und PSW des X1206 (Stecker am echten X1206 prüfen). |
 | ☐ | 1× | Taster 12 mm, IP67, Schliesser (Ein/Aus) | – | Mit Akku: an PSW des X1206, in der Reserve-Öffnung hinten statt Blindstopfen 17. **Provisorisch – erst nach dem Nachmessen festlegen.** |
 | ☐ | 1× | Lade-LED 3 mm + Vorwiderstand + Lichtleiter | LED 3 mm grün, PMMA-Rundstab 3 mm | Lichtleiter hinten neben der Ladebuchse. |
+| ☐ | 1× | RGB-Lade-LED 5 mm diffus, gemeinsame Kathode + Vorwiderstände 150 Ω (rot), 47 Ω (grün), 47 Ω (blau), 1/4 W (optional, ab MoveEye mit «Lade-LED») | OEM RGB LED Diffuse 5mm 4 Pin Common Cathode, Galaxus / Digitec 5998208, ca. CHF 4–5 | An PCA9685 Kanal 8 / 9 / 10, Kathode an GND, innen hinter den Lichtleiter der Lade-LED geklebt (die grüne 3-mm-LED kann bleiben). Widerstände zusätzlich zu den 220 Ω auf dem PCA9685-Board und für VCC 5 V gerechnet (~8 mA je Farbe); ohne Board-Widerstände rot 390 Ω, grün / blau 270 Ω. **Bei VCC 3,3 V leuchten grün und blau kaum – am echten Board prüfen.** [Link](https://www.digitec.ch/en/s1/product/oem-rgb-led-diffuse-5mm-4-pin-common-cathode-diode-5998208) |
 
 ## Licht an der Gabel
 
