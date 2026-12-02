@@ -308,6 +308,7 @@ func _lauf() -> void:
 	var h_auf: float = k.k3.aufgang_stunde()
 	pruef(m.hour() > h_auf + 0.3 and h_mitte > h_auf - 0.4, "Sonnenaufgang (%.2f): die Zeit läuft (%.2f → %.2f)" % [h_auf, h_mitte, m.hour()])
 	pruef(float(m.sun.light_energy) > 0.05, "die Sonne ist da (%.2f)" % float(m.sun.light_energy))
+	await _sonne_jahr()
 	var sp: Dictionary = m.get("ex_startpunkte") if m.get("ex_startpunkte") is Dictionary else {}
 	pruef(sp.has("grossvater_grat"), "Frei erkunden: Startpunkt «Grat beim Sonnenaufgang»")
 	ok = await geh([[133.0, 0.6]], 0.5)
@@ -490,6 +491,35 @@ func _kameras() -> void:
 			if not gut or i % 4 == 0:
 				pruef(gut, "Kamera %s Blick %d/8: Boden %s, Decke %s, Figur im Bild %s, Sicht frei %s %s" % [o[0], i, ueber_boden, unter_decke, im_bild, frei,
 						"" if frei else "(Boden/Fels %.2f, Hindernis %s / %s)" % [bl, str(l1.get("id", "")), str(l2.get("id", ""))]])
+
+
+func _sonne_jahr() -> void:
+	"""02.12.2026: the story has a fixed summer day - the sunrise is the same on 21.6., 21.12. and 21.3. (before: the real
+	date, and in December the sun stood behind the mountain, light 0.01); without the story the real date counts again"""
+	var alt: Dictionary = m.test_heute
+	var h_alt: float = m.hour()
+	var stunden := []
+	pruef(not (m.story_datum as Dictionary).is_empty(), "die Geschichte hat ein festes Datum (%s)" % str(m.story_datum))
+	for d in [[6, 21], [12, 21], [3, 21]]:
+		m.test_heute = {"month": d[0], "day": d[1]}
+		m._sun_cache = [-1.0, Vector2.ZERO]
+		var h_auf: float = k.k3.aufgang_stunde()
+		stunden.append(h_auf)
+		m.set_hour(h_auf + 0.6)
+		m._update_sky()
+		await _warte(0.3)
+		pruef(float(m.sun.light_energy) > 0.05 and m.sun_behind_hills() < 0.5, "Sonnenaufgang am %d.%d.: die Sonne ist da (Licht %.2f, hinter dem Berg %.2f, %.2f Uhr)" % [
+				d[1], d[0], float(m.sun.light_energy), m.sun_behind_hills(), h_auf + 0.6])
+		var sd: Dictionary = m.story_datum
+		m.story_datum = {}
+		var cum := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+		pruef(m.season != "today" or m.day_of_year() == int(cum[d[0] - 1]) + d[1], "ohne Geschichte (Frei erkunden) das echte Datum: Tag %d" % m.day_of_year())
+		m.story_datum = sd
+	pruef(absf(float(stunden[0]) - float(stunden[1])) < 0.01 and absf(float(stunden[0]) - float(stunden[2])) < 0.01, "Aufgang immer gleich: %s" % str(stunden))
+	m.test_heute = alt
+	m._sun_cache = [-1.0, Vector2.ZERO]
+	m.set_hour(h_alt)
+	m._update_sky()
 
 
 func _ende() -> void:
