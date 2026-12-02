@@ -5,11 +5,11 @@
  "quelle_commit": "d57c90c7",
  "zip_ordner": "MoveEye_Gehaeuse_v6_Beta",
  "download": {
-  "tag": "geh6-beta-2",
+  "tag": "geh6-beta-3",
   "datei": "MoveEye_Gehaeuse_v6_Beta.zip",
   "groesse": 17160457,
   "sha256": "1f04f9414ec44f4b4acc63abd7f9180d569c2e2773bb956c69f378de43f6d990",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-2/MoveEye_Gehaeuse_v6_Beta.zip"
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-3/MoveEye_Gehaeuse_v6_Beta.zip"
  },
  "titel": {
   "de": "Gehäuse v6 (Beta – ungetestet)",
@@ -616,11 +616,53 @@
    "rm": "Bischen 10 × 1 (axa da pender)"
   },
   "bearing2": {
-   "de": "Kugellager 685 + Stift Ø5",
-   "en": "Ball bearing 685 + pin Ø5",
-   "fr": "Roulement 685 + goupille Ø5",
-   "it": "Cuscinetto 685 + spina Ø5",
-   "rm": "Cuschinet 685 + pivel Ø5"
+   "de": "Kugellager 685",
+   "en": "Ball bearing 685",
+   "fr": "Roulement 685",
+   "it": "Cuscinetto 685",
+   "rm": "Cuschinet 685"
+  },
+  "servo1": {
+   "de": "Servo MG90S (Drehen)",
+   "en": "Servo MG90S (pan)",
+   "fr": "Servo MG90S (rotation)",
+   "it": "Servo MG90S (rotazione)",
+   "rm": "Servo MG90S (girar)"
+  },
+  "horn1": {
+   "de": "Servohorn Drehen (im Drehteller)",
+   "en": "Servo horn pan (in the turntable)",
+   "fr": "Palonnier rotation (dans le plateau)",
+   "it": "Squadretta rotazione (nel piatto)",
+   "rm": "Corn dal servo girar (en la platta)"
+  },
+  "horn2": {
+   "de": "Servohorn Neigen (rechter Bügel)",
+   "en": "Servo horn tilt (right bracket)",
+   "fr": "Palonnier inclinaison (étrier droit)",
+   "it": "Squadretta inclinazione (staffa destra)",
+   "rm": "Corn dal servo pender (staffa dretga)"
+  },
+  "balls": {
+   "de": "Kugeln 6 mm (Drehlager)",
+   "en": "Balls 6 mm (pan bearing)",
+   "fr": "Billes 6 mm (palier de rotation)",
+   "it": "Sfere 6 mm (cuscinetto di rotazione)",
+   "rm": "Ballas 6 mm (cuschinet da girar)"
+  },
+  "bearing": {
+   "de": "Kugellager 61800 (Kippachse)",
+   "en": "Ball bearing 61800 (tilt axis)",
+   "fr": "Roulement 61800 (axe d'inclinaison)",
+   "it": "Cuscinetto 61800 (asse di inclinazione)",
+   "rm": "Cuschinet 61800 (axa da pender)"
+  },
+  "pin": {
+   "de": "Zylinderstift Ø5 × 18",
+   "en": "Dowel pin Ø5 × 18",
+   "fr": "Goupille cylindrique Ø5 × 18",
+   "it": "Spina cilindrica Ø5 × 18",
+   "rm": "Pivel cilindric Ø5 × 18"
   }
  },
  "platten": [
@@ -1065,7 +1107,9 @@
    "teile": [
     "arm2",
     "bearing2",
-    "yoke"
+    "yoke",
+    "bearing",
+    "horn2"
    ],
    "titel": {
     "de": "Bügel vorbereiten",
@@ -1089,7 +1133,8 @@
     "yoke",
     "side",
     "tube",
-    "head"
+    "head",
+    "horn1"
    ],
    "titel": {
     "de": "Drehteller, Bügel rechts und Kopf",
@@ -1111,7 +1156,8 @@
    "teile": [
     "holder",
     "arm2",
-    "yoke"
+    "yoke",
+    "pin"
    ],
    "titel": {
     "de": "Lampenhalter und Bügel links",
@@ -1133,7 +1179,9 @@
    "teile": [
     "turntable",
     "yoke",
-    "arm2"
+    "arm2",
+    "servo1",
+    "balls"
    ],
    "titel": {
     "de": "Pan: Drehteller mit Bügel",

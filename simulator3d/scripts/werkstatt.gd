@@ -62,6 +62,8 @@ var _anim := 1.0                   # 0 -> 1: the parts of the step fly in
 var _drag := Vector2.ZERO
 var _down := Vector2.ZERO
 var _btn := 0
+var _tap_ms := 0                    # mw-werkstatt-solo: the last tap (a second one on the same part = only this part)
+var _tap_id := ""
 var _w := {}                       # widgets
 var tab := "uebersicht"            # real-bauen: the tab (the same ids as MoveEye /build)
 var mein := {"var": {}, "done": []}  # «Mein Bau»: variant + checklist (user://bau_mein.json)
@@ -272,6 +274,8 @@ func _build_ui() -> void:
 	rb.pressed.connect(func():
 		if einzel.mode != "":
 			einzel.frame()
+		elif v6.on and v6.solo != "":
+			v6.frame()
 		else:
 			set_view(145.0, 24.0, 0.62))
 	v.add_child(rb)
@@ -316,10 +320,20 @@ func _build_ui() -> void:
 	_w["gostep"] = gs
 	var so: Button = EINZEL.icon_button(T.t("Nur dieses Teil zeigen"), "search")   # real-einzelteil-vorschau
 	so.visible = false
-	so.pressed.connect(func(): einzel.set_mode("teil", sel))
+	so.pressed.connect(func(): solo(v6.sel if v6.on else sel))
 	iv.add_child(so)
 	EINZEL.wrap_button(so)
 	_w["solo_btn"] = so
+	var sh := UI.small(T.t("oder Doppeltipp auf das Teil"))   # mw-werkstatt-solo (like MoveEye)
+	sh.visible = false
+	iv.add_child(sh)
+	_w["solo_hint"] = sh
+	var ab := Button.new()                                # v6 beta: back from the single part (5.4: the card below the picture)
+	ab.text = "↩ " + T.t("Alle Teile")
+	ab.visible = false
+	ab.pressed.connect(func(): solo(""))
+	iv.add_child(ab)
+	_w["all_btn"] = ab
 	# assembly
 	v.add_child(UI.heading(T.t("Montage Schritt für Schritt")))
 	var mp := PanelContainer.new()
@@ -579,11 +593,7 @@ func _on_input(ev: InputEvent) -> void:
 			_drag = mb.position
 		else:
 			if _btn == MOUSE_BUTTON_LEFT and mb.position.distance_to(_down) < 5.0:
-				if einzel.mode == "platten":
-					einzel.tap(mb.position)
-				elif einzel.mode == "":
-					var id := pick_at(mb.position)
-					select(id)
+				_tap(mb.position)
 			_btn = 0
 	elif ev is InputEventMouseMotion and _btn != 0:
 		var mm := ev as InputEventMouseMotion
@@ -605,6 +615,35 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if is_open() and e is InputEventKey and e.pressed and (e as InputEventKey).keycode == KEY_ESCAPE:
 		close()
 		get_viewport().set_input_as_handled()
+
+
+func _tap(pos: Vector2) -> void:
+	"""a tap / click in the 3D picture: select the part; a second tap on the same part within 450 ms = only this part
+	(mw-werkstatt-solo, like the double-tap in MoveEye 639wc / 639wd)"""
+	if einzel.mode == "platten":
+		einzel.tap(pos)
+		return
+	if einzel.mode != "" or (v6.on and v6.solo != ""):
+		return
+	var id := pick_at(pos)
+	select(id)
+	var now := Time.get_ticks_msec()
+	if id != "" and id == _tap_id and now - _tap_ms < 450:
+		_tap_id = ""
+		solo(id)
+	else:
+		_tap_id = id
+		_tap_ms = now
+
+
+func solo(id: String) -> void:
+	"""only this part (empty = all parts again): 5.4 with the single part view (werkstatt_einzel.gd), v6 beta in werkstatt_v6.gd"""
+	if v6 != null and v6.on:
+		v6.set_solo(id)
+	elif id == "":
+		einzel.set_mode("")
+	elif rows.has(id):
+		einzel.set_mode("teil", id)
 
 
 # ---- picking -------------------------------------------------------------------------------------------------------------
@@ -652,6 +691,8 @@ func select(id: String) -> void:
 	if einzel != null and einzel.mode != "":
 		einzel.set_mode("")
 	if v6 != null and v6.on:
+		if v6.solo != "" and id != v6.solo:          # «Teil im 3D zeigen» from a list: the whole model again
+			v6.set_solo("")
 		v6.sel = id if v6.P.has(id) else ""
 		v6.step = 0
 		_paint()
@@ -736,6 +777,8 @@ func set_step(n: int) -> void:
 	if einzel != null and einzel.mode != "" and is_open():
 		einzel.set_mode("")
 	if v6 != null and v6.on:
+		if v6.solo != "":                            # a step shows the whole model again (mw-werkstatt-solo)
+			v6.set_solo("")
 		v6.step = clampi(n, 0, v6.steps().size())
 		if v6.step > 0:
 			v6.sel = ""
@@ -1391,12 +1434,21 @@ func control(d: Dictionary) -> Dictionary:
 			set_gehaeuse("v53" if bool(d.get("on", true)) else "v52")
 		"pick":
 			select(str(d.get("id", "")))
-		"solo":                                      # real-einzelteil-vorschau: only this part (flat = as printed)
-			einzel.set_mode("teil", str(d.get("id", sel)), bool(d.get("flat", false)))
+		"solo":                                      # real-einzelteil-vorschau: only this part (flat = as printed); v6: werkstatt_v6.gd
+			if v6.on:
+				v6.set_solo(str(d.get("id", v6.sel)))
+			else:
+				einzel.set_mode("teil", str(d.get("id", sel)), bool(d.get("flat", false)))
 		"plates":                                    # the print plates of the variant (n = 0, 1 …)
 			einzel.set_mode("platten", "", false, int(d.get("n", 0)))
 		"whole":
-			einzel.set_mode("")
+			solo("")
+		"dtap":                                       # tests (mw-werkstatt-solo): two taps at x / y (0..1 of the 3D picture) like a finger
+			var sz2: Vector2 = Vector2(vp.size) if vp != null else Vector2.ONE
+			var p2 := Vector2(float(d.get("x", 0.5)) * sz2.x, float(d.get("y", 0.5)) * sz2.y)
+			_tap_id = ""
+			_tap(p2)
+			_tap(p2)
 		"plate_tap":                                 # tests: a part of the plate (id or only the print file)
 			einzel.plate_tap(str(d.get("id", "")), str(d.get("datei", "")))
 		"where":

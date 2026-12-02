@@ -308,6 +308,13 @@ func _make_boxes(pl: Dictionary) -> void:
 		_boxes.add_child(bx)
 
 
+static func fit_fov(werk) -> float:
+	"""mw-werkstatt-solo: the narrower angle of the 3D picture (radians; a narrow picture: the width) - the part fits in"""
+	var v := deg_to_rad(float(werk.cam.fov))
+	var sz: Vector2 = Vector2(werk.vp.size) if werk.vp != null else Vector2(4, 3)
+	return minf(v, 2.0 * atan(tan(v / 2.0) * sz.x / maxf(1.0, sz.y)))
+
+
 func frame() -> void:
 	"""the camera on the part / the plate"""
 	var aabb := AABB()
@@ -325,7 +332,7 @@ func frame() -> void:
 	w.target = aabb.get_center()
 	w.yaw = 0.0 if mode == "platten" else 145.0
 	w.pitch = 58.0 if mode == "platten" else (32.0 if flat else 24.0)
-	w.dist = clampf(r / sin(deg_to_rad(w.cam.fov / 2.0)) * (1.25 if mode == "teil" else 1.02), w.min_dist, 2.0)
+	w.dist = clampf(r / sin(fit_fov(w) / 2.0) * (1.25 if mode == "teil" else 1.02), w.min_dist, 2.0)
 	w._place_cam()
 
 
@@ -547,6 +554,12 @@ func _side() -> void:
 	var sb = w._w.get("solo_btn")
 	if sb != null and is_instance_valid(sb):
 		(sb as Button).visible = mode == "" and w.sel != "" and w.rows.has(w.sel)
+		var sh = w._w.get("solo_hint")
+		if sh != null and is_instance_valid(sh):
+			(sh as Control).visible = (sb as Button).visible
+	var ab = w._w.get("all_btn")
+	if ab != null and is_instance_valid(ab):
+		(ab as Control).visible = false                 # 5.4: «Alle Teile» is in the card below the picture
 	for k in ["explode", "xray", "inner"]:
 		var c = w._w.get(k)
 		if c != null and is_instance_valid(c):
@@ -617,7 +630,7 @@ func _side() -> void:
 			var rr = w.rows.get(solo)
 			_lbl(v, st, UI.MUT)
 			_btn(bv, T.t("Wo es hingehört") + " · " + T.t("Schritt %d von %d") % [int(rr[4]), DATA.SCHRITTE.size()], where, false, "pin")
-		_btn(bv, "↩ " + T.t("Zurück zum ganzen Modell"), func(): set_mode(""), true)
+		_btn(bv, "↩ " + T.t("Alle Teile"), func(): set_mode(""), true)
 	else:
 		v.add_child(_title(T.t("Druckplatten") + " · " + T.t("Gehäuse") + " v" + ("5.3" if w.v53 else "5.2" if w.v52 else "5.1"), "printer"))
 		var hb := HBoxContainer.new()
@@ -673,6 +686,7 @@ func after_paint() -> void:
 	if mode != "":
 		paint()
 	else:
+		_inset()                                     # mw-werkstatt-solo: back to the whole model hides «Wo es hingehört» too
 		_side()
 
 

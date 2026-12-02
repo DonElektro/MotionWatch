@@ -37,6 +37,9 @@ GEHE_PY = r'''
 EINZEL_TX = {   # English key: (de, fr, it, rm)
     "Show only this part": ("Nur dieses Teil zeigen", "Afficher seulement cette pièce", "Mostra solo questo pezzo", "Mussar mo questa part"),
     "Back to the whole model": ("Zurück zum ganzen Modell", "Retour au modèle complet", "Torna al modello completo", "Enavos al model entir"),
+    # mw-werkstatt-solo (02.12.2026): «Nur dieses Teil» auch per Doppeltipp, zurück mit «Alle Teile» (5.4 und v6 Beta, wie im Simulator)
+    "All parts": ("Alle Teile", "Toutes les pièces", "Tutti i pezzi", "Tut las parts"),
+    "or double-tap the part": ("oder Doppeltipp auf das Teil", "ou toucher deux fois la pièce", "o tocca due volte il pezzo", "u tutgar duas giadas la part"),
     "Print plates": ("Druckplatten", "Plateaux d'impression", "Piatti di stampa", "Plattas da stampa"),
     "Lying as printed (plate 256 × 256 mm)": ("Liegend wie gedruckt (Druckplatte 256 × 256 mm)", "Couchée comme imprimée (plateau 256 × 256 mm)",
                                                "Disteso come stampato (piatto 256 × 256 mm)", "Giaschend sco stampà (platta 256 × 256 mm)"),
@@ -154,7 +157,7 @@ function printRows(datei) {
 function modeUi() {
   ["v-exp", "v-xray", "v-inner", "v-trans"].forEach(i => { const e = document.getElementById(i); if (e) e.disabled = !!B.mode; });
   const w = document.getElementById("v-whole"), p = document.getElementById("v-plates");
-  if (w) w.hidden = !B.mode;
+  if (w) { w.hidden = !B.mode; const ws = w.querySelector("span"), k = B.mode === "teil" ? "All parts" : "Back to the whole model"; if (ws) { ws.dataset.i18n = k; ws.textContent = t(k); } }
   if (p) p.classList.toggle("on", B.mode === "platten");
 }
 function setMode(m, o) { bv("mode", [m, o || {}]); modeUi(); gInfo(); }
@@ -163,6 +166,7 @@ window.gWhole = () => { B.pdatei = ""; setMode("", {}); };
 window.gPlates = n => { const ps = plates(); B.pdatei = ""; setMode("platten", {plate: Math.max(0, Math.min(ps.length - 1, n | 0))}); };
 window.gWhere = () => { const p = TEIL[B.solo]; if (!p || !p.schritt) return; gWhole(); gTab("montage"); gStep(p.schritt); };
 B.onWhere = () => gWhere();
+B.onSolo = id => { if (id && TEIL[id]) gSolo(id); };          // mw-werkstatt-solo: double-tap on a part (3D below)
 B.onPlateTap = (id, datei) => {
   if (id && lage(id)) return gSolo(id, true);
   B.pdatei = datei || ""; gInfo();
@@ -195,7 +199,7 @@ function soloInfo(box) {
     B.whereShort = "📍 " + fmt(t("Step %d of %d"), p.schritt, GB.schritte.length);
     box.appendChild(el("div", "btns")).appendChild(btn(B.whereText, gWhere, "sec"));
   }
-  box.appendChild(el("div", "btns")).appendChild(btn("↩ " + t("Back to the whole model"), gWhole));
+  box.appendChild(el("div", "btns")).appendChild(btn("↩ " + t("All parts"), gWhole));
   bv("paint");
 }
 function plateInfo(box) {
@@ -231,7 +235,8 @@ gInfo = function () {
   if (B.mode === "platten") { box.textContent = ""; return plateInfo(box); }
   B.whereText = "";
   _gInfo();
-  if (G.sel && TEIL[G.sel]) box.appendChild(el("div", "btns")).appendChild(btn("🔍 " + t("Show only this part"), () => gSolo(G.sel)));
+  if (G.sel && TEIL[G.sel]) { const bb = box.appendChild(el("div", "btns")); bb.appendChild(btn("🔍 " + t("Show only this part"), () => gSolo(G.sel))).id = "v-solo";
+    bb.appendChild(el("span", "mut", t("or double-tap the part"))); }
 };
 const _gStep = gStep;
 gStep = function () { if (B.mode) { B.pdatei = ""; bv("mode", ["", {}]); modeUi(); } return _gStep.apply(this, arguments); };
@@ -305,13 +310,15 @@ X.paint = () => {
   if (B.mode !== "teil") wh.style.display = "none";
   render();
 };
+// mw-werkstatt-solo: the narrower of the two angles (a phone upright: the width) - the whole part fits into the picture
+const fitFov = window.BV_FITFOV = () => { const v = cam.fov * Math.PI / 180; return Math.min(v, 2 * Math.atan(Math.tan(v / 2) * (cam.aspect || 1))); };
 X.frame = () => {
   const b = new THREE.Box3();
   if (B.mode === "platten") b.setFromCenterAndSize(new THREE.Vector3(0, 0.02, 0), new THREE.Vector3(PL, 0.04, PL));
   else { const p = parts[B.solo]; if (!p) return; p.mesh.updateMatrixWorld(true); b.setFromObject(p.mesh); if (B.flat) b.min.y = 0; }
   const c = b.getCenter(new THREE.Vector3()), r = Math.max(0.006, b.getSize(new THREE.Vector3()).length() / 2);
   ctl.minDistance = Math.max(0.008, r * 0.5); cam.near = Math.max(0.0005, r / 60); cam.updateProjectionMatrix();
-  const d = r / Math.sin(cam.fov * Math.PI / 360) * (B.mode === "teil" && B.inset ? 1.25 : 0.82);
+  const d = r / Math.sin(fitFov() / 2) * (B.mode === "teil" && B.inset ? 1.25 : 0.82);
   view(B.mode === "platten" ? 0 : 145, B.mode === "platten" ? 58 : (B.flat ? 32 : 24), d, c);
 };
 X.after = () => {                                   // «Wo es hingehört»: the whole model, the part lit, bottom right in the same picture
@@ -353,6 +360,16 @@ X.setMode = a => {
 };
 X.info = () => ({mode: B.mode, solo: B.solo, flat: B.flat, plate: B.plate, plates: plates().length, onPlate: B.mode === "platten" ? Object.values(parts).filter(p => p.mesh.visible).length + boxes.children.length : 0,
   visible: Object.values(parts).filter(p => p.mesh.visible).map(p => p.mesh.name)});
+// mw-werkstatt-solo (02.12.2026): double-tap on a part = only this part (B.onSolo; v6 beta has its own in 639wd)
+{ let dn = null, last = [0, ""];
+  renderer.domElement.addEventListener("pointerdown", e => { dn = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener("pointerup", e => {         // after the one of 639w: B.sel is the tapped part already
+    const tap = dn && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) < 6; dn = null;
+    if (!tap) return;
+    const id = B.v6 || B.mode ? "" : B.sel, now = performance.now();
+    if (id && last[1] === id && now - last[0] < 450) { last = [0, ""]; if (B.onSolo) B.onSolo(id); } else last = [now, id];
+  });
+}
 const _reset = B.api.reset;
 B.api.mode = X.setMode; B.api.einzel = X.info; B.api.reset = () => B.mode ? X.frame() : _reset();
 }

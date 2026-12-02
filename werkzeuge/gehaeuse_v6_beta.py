@@ -66,6 +66,14 @@ TEILE_3D = {
     "cam3": ("", "tilt", 0.6, "#2f8a4a", False, 140),
     "therm": ("", "tilt", 0.6, "#2f6b3a", False, 140),
     "servo2": ("", "tilt", 0.8, "#2b5fb3", False, 130),
+    # 02.12.2026 (Wunsch des Besitzers «fehlt der Pan-Servo?»): die Quelle hat sie, das Modell hatte sie nicht - Pan-Servo MG90S
+    # im Deckel (Welle unter dem Drehteller), beide Servohörner, Kugeln des Drehlagers, Lager 61800 und Stift Ø5
+    "servo1": ("", "base", 0.6, "#2b5fb3", False, 58),
+    "horn1": ("", "pan", 0.4, "#e6e6e6", False, 68),
+    "horn2": ("", "pan", 0.4, "#e6e6e6", False, 95),
+    "balls": ("", "base", 0.6, "#ccccd1", False, 62),
+    "bearing": ("", "pan", 0.5, "#b0b4b8", False, 105),
+    "pin": ("", "tilt", 0.5, "#c0c4c8", False, 140),
     "lens_w": ("", "tilt", 0.6, "#e8e8e8", False, 145),
     "lens_ir": ("", "tilt", 0.6, "#5a2a2a", False, 145),
     "hs_w": ("", "tilt", 0.7, "#b0b4b8", False, 145),
@@ -115,6 +123,11 @@ def baue_modell(quelle):
     P["arm2"] = pan_frame(d.teil_arm2())                        # Runde 9: Bügel links + Mitte
     P["innen"] = d.teil_innenhalter()                            # Koordinaten = Unterteil
     P["halter"] = d.teil_halter()
+    # Pan-Servo: die Quelle zeichnet nur Körper + Laschen; dazu die Welle bis ins Horn unter dem Drehteller (MG90S: Ø4,8, Mitte
+    # 6 mm vom Körperende = R3_AX) - nur fürs Ansehen, keine Druckdatei
+    from csg import U, cyl_z                                     # noqa: E402
+    sv_top = e.R3_TOPZ - pt.TAB_TOP_TO_BOTTOM + pt.SV_BODY_H
+    P["servo1"] = U(P["servo1"], cyl_z(e.R3_AX, e.R3_AY, sv_top - 0.5, e.R3_PAN_Z0 - pt.TT_T + 1.0, 4.8))
     org = np.array([e.R3_AX, e.R3_AY, e.R3_PAN_Z0 + pt.AXZ], float)   # Kippachse auf der Pan-Achse (wie gehaeuse.glb)
     teile, meta, t_all = [], [], time.time()
     for i, (nr, grp, h, col, aussen, lvl) in TEILE_3D.items():
