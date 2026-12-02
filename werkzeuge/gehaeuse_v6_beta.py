@@ -90,7 +90,7 @@ def sha_datei(p):
 
 # ---------------------------------------------------------------------------------------------------------------- 3D-Modell
 def baue_modell(quelle):
-    """das vereinfachte Modell aus der v6-Quelle (Runde 8, Kopf in Grundstellung, Pan 180 wie die Bilder des Entwurfs)"""
+    """das vereinfachte Modell aus der v6-Quelle (Runde 9 = Bügel nach Skizze, 02.12.2026; Kopf in Grundstellung, Pan 180 wie die Bilder)"""
     import time
     import numpy as np
     sys.path.insert(0, HIER)
@@ -98,7 +98,7 @@ def baue_modell(quelle):
     v6 = os.path.join(os.path.abspath(quelle), "v6")
     if not os.path.isfile(os.path.join(v6, "v6_druck.py")):
         sys.exit("v6-Quelle fehlt: %s/v6_druck.py (Zweig geh-v6-entwurf; z. B. git archive <commit> hardware/gehaeuse/Quellcode)" % v6)
-    os.environ["V6_RUNDE"] = "8"
+    os.environ["V6_RUNDE"] = "9"                                  # Runde 9: 04 Bügel rechts (yoke), 05 Bügel links + Mitte (arm2)
     sys.path.insert(0, v6)
     import v6_druck as d                                         # noqa: E402
     e = d.e
@@ -110,8 +110,9 @@ def baue_modell(quelle):
 
     def pan_frame(n):
         return T([e.R3_AX, e.R3_AY, e.R3_PAN_Z0], R([0, 0, 180.0], n))
-    P["turntable"] = pan_frame(d.teil_drehteller())              # Druckfassung: mit Kabelhaken
-    P["arm2"] = pan_frame(e.arm2_part())
+    P["turntable"] = pan_frame(d.teil_drehteller())              # Druckfassung: Mulde, Schienen, Kabelhaken
+    P["yoke"] = pan_frame(d.teil_gabel())                       # Runde 9: Bügel rechts (Servo-Lasche)
+    P["arm2"] = pan_frame(d.teil_arm2())                        # Runde 9: Bügel links + Mitte
     P["innen"] = d.teil_innenhalter()                            # Koordinaten = Unterteil
     P["halter"] = d.teil_halter()
     org = np.array([e.R3_AX, e.R3_AY, e.R3_PAN_Z0 + pt.AXZ], float)   # Kippachse auf der Pan-Achse (wie gehaeuse.glb)
@@ -139,7 +140,7 @@ def baue_modell(quelle):
     with open(GLB + ".import", "w") as fh:
         fh.write('[remap]\n\nimporter="keep"\n')
     unten = min(m["mitte"][1] - m["groesse"][1] / 2 for m in meta)   # tiefster Punkt (Halter Wand / Baum unter den Füssen)
-    man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 8, Zweig "
+    man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 9, Zweig "
                        "geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung "
                        "Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
            "glb_sha256": sha_datei(GLB), "dreiecke": sum(m["dreiecke"] for m in meta),

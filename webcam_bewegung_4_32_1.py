@@ -23,6 +23,9 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.32.1: Behoben: «Bauen» → Gehäuse v6 Beta zeigt jetzt den neuen Bügel (Runde 9): 3D-Modell, Teile 03–05, Montage und
+    Einkauf passen zum Beta-ZIP; «Druckdaten herunterladen» holt das neue ZIP (Release geh6-beta-2, geprüft mit Grösse und
+    SHA-256).
   * 4.32.0: Bauen: Gehäuse v6 als Beta (ungetestet) neben 5.4 – 3D-Ansicht der Teile, Teile, Einkauf, Drucken, Montage, Hinweis
     zum Nachmessen; Druckdaten als ein ZIP, nur mit geprüfter Prüfsumme (SHA-256). Gehäuse 5.4 bleibt der Standard.
     Status-Anzeige am Pi-Bildschirm (immer obenauf: läuft / Web nicht erreichbar / startet, Zuschauer, Schutz, Details
@@ -174,8 +177,6 @@ Features
   * 4.10.0: 💬 Blinki fragen: Blinki beantwortet Fragen zur Bedienung und erklärt Fehler – offline auf dem Gerät (Sprachmodell
     auf Knopfdruck laden), wahlweise mit eigener Cloud; Fragen auch gesprochen (Handy 🎙, am Gerät nach 2× klatschen, Knopf oder
     QR-Karte – ab Werk aus) · 📌 Eigene Orte auf der Offline-Karte (setzen, ziehen, bearbeiten; gespeichert im Digitalen Rucksack, GPX / KML / GeoJSON) · 📍 Markier-Karte (experimentell, ab Werk aus): eine gedruckte Karte vor die Kopf-Kamera halten, der Kopf folgt ihr und merkt sich Punkte
-  * 4.9.0: Digitaler Rucksack bei Import und Export: überall eine Datei aus dem Rucksack wählen oder einen Export direkt dort
-    ablegen · Mein Handy-Hotspot bevorzugen: ein gespeichertes Netz markieren, MoveEye wechselt hin, sobald es da ist (Schalter, ab Werk aus) · 📖 Vorlesen und Datei-Ansicht im Digitalen Rucksack: Geschichten (.txt, .md, .epub, .docx, .pdf) mit der Piper-Stimme vorlesen, mit Lesezeichen
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -184,10 +185,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_32_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_32_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_32_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_32_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_32_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_32_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -234,7 +235,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.32.0"
+APP_VERSION = "4.32.1"
 
 
 def default_data_dir():
@@ -367,8 +368,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_32_0.zip"
-ZD_SHA256 = "c479b3faec56948fcb9dc8d1300b75e912f653cf64b11ed62be21b3d07b740f8"
+ZD_FILE = "moveeye_daten_4_32_1.zip"
+ZD_SHA256 = "be704f6ee994c5c5992b230db58c90a9bbc32be1bdc08e29254d12227971d748"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51463,7 +51464,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.32.0")
+		self.root.title("MoveEye 4.32.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -51850,7 +51851,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.32.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.32.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -75472,8 +75473,8 @@ BAU3D_MODELLE_TRANSPORT = json.loads('[{"id":"kappe","gruppe":"base","aussen":fa
 
 
 
-GEH6_PIN = {'tag': 'geh6-beta-1', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 16787117, 'sha256': '18b29064122b5a8c343cb7950577931ccbaf7ce6bc8cadc0edd9142f860a4ae2', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-1/MoveEye_Gehaeuse_v6_Beta.zip'}
-GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 2450620, 'sha256': '4ec0e230d2931a34b4fd55a89b2bc3764b86bfab93194dc9f28067a9b068f00c', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-1/gehaeuse_v6_beta.glb'}
+GEH6_PIN = {'tag': 'geh6-beta-2', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 17160457, 'sha256': '1f04f9414ec44f4b4acc63abd7f9180d569c2e2773bb956c69f378de43f6d990', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-2/MoveEye_Gehaeuse_v6_Beta.zip'}
+GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 2385776, 'sha256': '06c106f066eecae11089f2198ac022685bc469090e74f52c81c8acd808333559', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-2/gehaeuse_v6_beta.glb'}
 GEH6_BETA = json.loads(_zd('639vd_daten_v6_beta/GEH6_BETA', '{}'))
 GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 

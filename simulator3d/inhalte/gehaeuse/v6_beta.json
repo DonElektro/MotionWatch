@@ -1,15 +1,15 @@
 {
- "_hinweis": "Gehäuse v6 BETA (ungetestet) für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-entwurf, Commit c651ceb7). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Gehäuse 5.4 (bau.json) bleibt der Standard und unverändert; das ist KEINE neue Nummer der Gehäuse-Spur.",
+ "_hinweis": "Gehäuse v6 BETA (ungetestet) für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-entwurf, Commit d57c90c7, Runde 9: Bügel nach Skizze). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Gehäuse 5.4 (bau.json) bleibt der Standard und unverändert; das ist KEINE neue Nummer der Gehäuse-Spur.",
  "id": "v6beta",
- "stand": "01.12.2026",
- "quelle_commit": "c651ceb7",
+ "stand": "02.12.2026",
+ "quelle_commit": "d57c90c7",
  "zip_ordner": "MoveEye_Gehaeuse_v6_Beta",
  "download": {
-  "tag": "geh6-beta-1",
+  "tag": "geh6-beta-2",
   "datei": "MoveEye_Gehaeuse_v6_Beta.zip",
-  "groesse": 16787117,
-  "sha256": "18b29064122b5a8c343cb7950577931ccbaf7ce6bc8cadc0edd9142f860a4ae2",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-1/MoveEye_Gehaeuse_v6_Beta.zip"
+  "groesse": 17160457,
+  "sha256": "1f04f9414ec44f4b4acc63abd7f9180d569c2e2773bb956c69f378de43f6d990",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-2/MoveEye_Gehaeuse_v6_Beta.zip"
  },
  "titel": {
   "de": "Gehäuse v6 (Beta – ungetestet)",
@@ -91,8 +91,8 @@
    "material": "PETG",
    "fuellung": "15 %, 3",
    "stuetzen": false,
-   "g": 158,
-   "h": 13.3,
+   "g": 149,
+   "h": 12.5,
    "name": {
     "de": "Unterteil",
     "en": "Lower part",
@@ -116,8 +116,8 @@
    "material": "PETG / ASA",
    "fuellung": "15 %, 3",
    "stuetzen": true,
-   "g": 69,
-   "h": 5.9,
+   "g": 64,
+   "h": 5.5,
    "name": {
     "de": "Deckel",
     "en": "Lid",
@@ -136,76 +136,76 @@
   {
    "nr": "03",
    "modell": "turntable",
-   "datei": "STL/MoveEye_v6-Test_03_Drehteller_mit_Kabelhaken.stl",
+   "datei": "STL/MoveEye_v6-Test_03_Drehteller_mit_Mulde.stl",
    "stueck": 1,
    "material": "PETG",
-   "fuellung": "30 %",
+   "fuellung": "40 %, 4",
    "stuetzen": false,
-   "g": 14,
-   "h": 1.3,
+   "g": 17,
+   "h": 1.6,
    "name": {
-    "de": "Drehteller mit Kabelhaken",
-    "en": "Turntable with cable hook",
-    "fr": "Plateau tournant avec crochet de câble",
-    "it": "Piatto girevole con gancio per cavi",
-    "rm": "Plat rotant cun crutsch da cabel"
+    "de": "Drehteller mit Mulde, Schienen und Kabelhaken",
+    "en": "Turntable with recess, rails and cable hook",
+    "fr": "Plateau tournant avec cuvette, rails et crochet de câble",
+    "it": "Piatto girevole con conca, guide e gancio per cavi",
+    "rm": "Plat rotant cun fossa, binaris e crutsch da cabel"
    },
    "liegt": {
-    "de": "umgedreht (Rille unten)",
-    "en": "upside down (groove at the bottom)",
-    "fr": "retourné (rainure en bas)",
-    "it": "capovolto (scanalatura in basso)",
-    "rm": "volvì (canal sut)"
+    "de": "aufrecht (Rille unten)",
+    "en": "upright (groove at the bottom)",
+    "fr": "debout (rainure en bas)",
+    "it": "dritto (scanalatura in basso)",
+    "rm": "dretg (canal sut)"
    }
   },
   {
    "nr": "04",
    "modell": "yoke",
-   "datei": "STL/MoveEye_v6-Test_04_Gabel_Arm1.stl",
+   "datei": "STL/MoveEye_v6-Test_04_Buegel_rechts_Servo.stl",
    "stueck": 1,
-   "material": "PETG",
-   "fuellung": "30 %, 4",
+   "material": "PETG / ASA",
+   "fuellung": "40 %, 5",
    "stuetzen": false,
-   "g": 13,
-   "h": 1.2,
+   "g": 16,
+   "h": 1.4,
    "name": {
-    "de": "Gabel mit Arm 1 und Lasche",
-    "en": "Yoke with arm 1 and tab",
-    "fr": "Fourche avec bras 1 et patte",
-    "it": "Forcella con braccio 1 e linguetta",
-    "rm": "Furtga cun bratsch 1 e lascha"
+    "de": "Bügel rechts (Servo-Lasche + rechte Bodenhälfte)",
+    "en": "Bracket right (servo tab + right half of the base)",
+    "fr": "Étrier droit (patte du servo + moitié droite du fond)",
+    "it": "Staffa destra (linguetta del servo + metà destra del fondo)",
+    "rm": "Staffa dretga (lascha dal servo + mesadad dretga dal fund)"
    },
    "liegt": {
-    "de": "Gabelboden unten",
-    "en": "yoke base down",
-    "fr": "fond de la fourche en bas",
-    "it": "fondo della forcella in basso",
-    "rm": "fund da la furtga sut"
+    "de": "liegend auf der Rückseite; nicht PLA",
+    "en": "lying on its back; not PLA",
+    "fr": "couché sur le dos ; pas de PLA",
+    "it": "sdraiato sul retro; non PLA",
+    "rm": "giaschent sin il dies; betg PLA"
    }
   },
   {
    "nr": "05",
    "modell": "arm2",
-   "datei": "STL/MoveEye_v6-Test_05_Arm2_Doppelwand.stl",
+   "datei": "STL/MoveEye_v6-Test_05_Buegel_links_Mitte.stl",
    "stueck": 1,
    "material": "PETG / ASA",
    "fuellung": "40 %, 5",
-   "stuetzen": true,
-   "g": 10,
-   "h": 1.0,
+   "stuetzen": false,
+   "g": 20,
+   "h": 1.8,
    "name": {
-    "de": "Arm 2 mit Aussenwand (Lager 61800 + 685)",
-    "en": "Arm 2 with outer wall (bearings 61800 + 685)",
-    "fr": "Bras 2 avec paroi extérieure (roulements 61800 + 685)",
-    "it": "Braccio 2 con parete esterna (cuscinetti 61800 + 685)",
-    "rm": "Bratsch 2 cun paraid ordaifer (cuschinets 61800 + 685)"
+    "de": "Bügel links + Mitte (Lager 61800 + 685)",
+    "en": "Bracket left + middle (bearings 61800 + 685)",
+    "fr": "Étrier gauche + milieu (roulements 61800 + 685)",
+    "it": "Staffa sinistra + centro (cuscinetti 61800 + 685)",
+    "rm": "Staffa sanestra + mesa (cuschinets 61800 + 685)"
    },
    "liegt": {
-    "de": "stehend, Steg und Wand unten; Stützen nur unter Arm 2 und dem Klotz; nicht PLA",
-    "en": "standing, web and wall down; supports only under arm 2 and the block; not PLA",
-    "fr": "debout, âme et paroi en bas ; supports seulement sous le bras 2 et le bloc ; pas de PLA",
-    "it": "in piedi, nervatura e parete in basso; supporti solo sotto il braccio 2 e il blocco; non PLA",
-    "rm": "en pe, punt e paraid sut; sustegns mo sut il bratsch 2 ed il bloc; betg PLA"
+    "de": "liegend auf der Rückseite; nicht PLA",
+    "en": "lying on its back; not PLA",
+    "fr": "couché sur le dos ; pas de PLA",
+    "it": "sdraiato sul retro; non PLA",
+    "rm": "giaschent sin il dies; betg PLA"
    }
   },
   {
@@ -491,8 +491,8 @@
    "material": "PETG",
    "fuellung": "25 %, 4",
    "stuetzen": false,
-   "g": 139,
-   "h": 11.8,
+   "g": 128,
+   "h": 10.8,
    "name": {
     "de": "Halter Wand / Baum",
     "en": "Wall / tree holder",
@@ -692,11 +692,11 @@
   }
  ],
  "druck_hinweis": {
-  "de": "Bambu Lab X2D, Düse 0,4, Schicht 0,2. Filament und Druckzeit grob geschätzt (ca. 485 g, ca. 43 h).",
-  "en": "Bambu Lab X2D, nozzle 0.4, layer 0.2. Filament and print time roughly estimated (about 485 g, about 43 h).",
-  "fr": "Bambu Lab X2D, buse 0,4, couche 0,2. Filament et durée d'impression estimés grossièrement (env. 485 g, env. 43 h).",
-  "it": "Bambu Lab X2D, ugello 0,4, strato 0,2. Filamento e tempo di stampa stimati a grandi linee (circa 485 g, circa 43 h).",
-  "rm": "Bambu Lab X2D, bec 0,4, strat 0,2. Filament e temp da stampa stimads grossamain (circa 485 g, circa 43 h)."
+  "de": "Bambu Lab X2D, Düse 0,4, Schicht 0,2. Filament und Druckzeit grob geschätzt (ca. 475 g, ca. 42 h).",
+  "en": "Bambu Lab X2D, nozzle 0.4, layer 0.2. Filament and print time roughly estimated (about 475 g, about 42 h).",
+  "fr": "Bambu Lab X2D, buse 0,4, couche 0,2. Filament et durée d'impression estimés grossièrement (env. 475 g, env. 42 h).",
+  "it": "Bambu Lab X2D, ugello 0,4, strato 0,2. Filamento e tempo di stampa stimati a grandi linee (circa 475 g, circa 42 h).",
+  "rm": "Bambu Lab X2D, bec 0,4, strat 0,2. Filament e temp da stampa stimads grossamain (circa 475 g, circa 42 h)."
  },
  "einkauf": [
   {
@@ -833,7 +833,7 @@
   },
   {
    "id": "einsatz",
-   "menge": "14",
+   "menge": "22",
    "preis": 12,
    "schaetzung": true,
    "name": {
@@ -898,11 +898,11 @@
   }
  ],
  "einkauf_hinweis": {
-  "de": "Nur was für v6 neu oder anders ist; Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). Dazu Filament (PETG ca. 0,45 kg, ASA ca. 30 g, TPU ca. 10 g).",
-  "en": "Only what is new or different for v6; prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). Plus filament (PETG about 0.45 kg, ASA about 30 g, TPU about 10 g).",
-  "fr": "Seulement ce qui est nouveau ou différent pour v6 ; prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). Plus le filament (PETG env. 0,45 kg, ASA env. 30 g, TPU env. 10 g).",
-  "it": "Solo ciò che è nuovo o diverso per la v6; prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). Più il filamento (PETG circa 0,45 kg, ASA circa 30 g, TPU circa 10 g).",
-  "rm": "Mo quai ch'è nov u auter per v6; pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). Ultra da quai filament (PETG circa 0,45 kg, ASA circa 30 g, TPU circa 10 g)."
+  "de": "Nur was für v6 neu oder anders ist; Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). Dazu Filament (PETG ca. 0,44 kg, ASA ca. 30 g, TPU ca. 10 g).",
+  "en": "Only what is new or different for v6; prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). Plus filament (PETG about 0.44 kg, ASA about 30 g, TPU about 10 g).",
+  "fr": "Seulement ce qui est nouveau ou différent pour v6 ; prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). Plus le filament (PETG env. 0,44 kg, ASA env. 30 g, TPU env. 10 g).",
+  "it": "Solo ciò che è nuovo o diverso per la v6; prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). Più il filamento (PETG circa 0,44 kg, ASA circa 30 g, TPU circa 10 g).",
+  "rm": "Mo quai ch'è nov u auter per v6; pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). Ultra da quai filament (PETG circa 0,44 kg, ASA circa 30 g, TPU circa 10 g)."
  },
  "schritte": [
   {
@@ -1064,44 +1064,46 @@
    "nr": 8,
    "teile": [
     "arm2",
-    "bearing2"
+    "bearing2",
+    "yoke"
    ],
    "titel": {
-    "de": "Lager in Teil 05",
-    "en": "Bearings into part 05",
-    "fr": "Roulements dans la pièce 05",
-    "it": "Cuscinetti nel pezzo 05",
-    "rm": "Cuschinets en la part 05"
+    "de": "Bügel vorbereiten",
+    "en": "Prepare the bracket",
+    "fr": "Préparer l'étrier",
+    "it": "Preparare la staffa",
+    "rm": "Preparar la staffa"
    },
    "text": {
-    "de": "61800 in Arm 2 und 685 in die Aussenwand gerade einpressen (nur auf den Aussenring drücken). Sie fluchten von selbst.",
-    "en": "Press 61800 into arm 2 and 685 into the outer wall, straight (push only on the outer ring). They line up by themselves.",
-    "fr": "Enfoncer droit le 61800 dans le bras 2 et le 685 dans la paroi extérieure (appuyer seulement sur la bague extérieure). Ils sont alignés d'eux-mêmes.",
-    "it": "Pressare dritti il 61800 nel braccio 2 e il 685 nella parete esterna (premere solo sull'anello esterno). Si allineano da soli.",
-    "rm": "Smatgar dretg il 61800 en il bratsch 2 ed il 685 en la paraid ordaifer (smatgar mo sin il rinch ordaifer). Els èn sezs en lingia."
+    "de": "Lager 61800 in die mittlere und 685 in die linke Lasche von Teil 05 gerade einpressen (nur auf den Aussenring drücken). Je 4 Gewindeeinsätze von unten in den Boden von Teil 04 und 05. Einarmiges Servo-Horn in die Tasche der rechten Lasche (Teil 04), Arm nach unten.",
+    "en": "Press bearing 61800 into the middle tab and 685 into the left tab of part 05, straight (push only on the outer ring). 4 threaded inserts each from below into the base of parts 04 and 05. Single-arm servo horn into the pocket of the right tab (part 04), arm pointing down.",
+    "fr": "Enfoncer droit le roulement 61800 dans la patte du milieu et le 685 dans la patte gauche de la pièce 05 (appuyer seulement sur la bague extérieure). 4 inserts filetés chacun par le dessous dans le fond des pièces 04 et 05. Palonnier à un bras dans la poche de la patte droite (pièce 04), bras vers le bas.",
+    "it": "Pressare dritti il cuscinetto 61800 nella linguetta centrale e il 685 in quella sinistra del pezzo 05 (premere solo sull'anello esterno). 4 inserti filettati ciascuno da sotto nel fondo dei pezzi 04 e 05. Squadretta a un braccio nella tasca della linguetta destra (pezzo 04), braccio verso il basso.",
+    "rm": "Smatgar dretg il cuschinet 61800 en la lascha da mesa ed il 685 en la lascha sanestra da la part 05 (smatgar mo sin il rinch ordaifer). Mintgamai 4 inserts da filetta dal sut en il fund da las parts 04 e 05. Bratsch dal servo cun in bratsch en la tastga da la lascha dretga (part 04), bratsch engiu."
    }
   },
   {
    "nr": 9,
    "teile": [
+    "turntable",
+    "yoke",
     "side",
     "tube",
-    "head",
-    "yoke"
+    "head"
    ],
    "titel": {
-    "de": "Kippachse",
-    "en": "Tilt axis",
-    "fr": "Axe d'inclinaison",
-    "it": "Asse di inclinazione",
-    "rm": "Axa da pender"
+    "de": "Drehteller, Bügel rechts und Kopf",
+    "en": "Turntable, right bracket and head",
+    "fr": "Plateau, étrier droit et tête",
+    "it": "Piatto, staffa destra e testa",
+    "rm": "Plat rotant, staffa dretga e chau"
    },
    "text": {
-    "de": "Rohr 10 × 1 (25 mm) in den Seitendeckel kleben, Seitendeckel an den Kopf, Litzen durch das Rohr. Kopf mit dem Servo-Horn in Arm 1.",
-    "en": "Glue the tube 10 × 1 (25 mm) into the side cover, side cover onto the head, wires through the tube. Head with the servo horn into arm 1.",
-    "fr": "Coller le tube 10 × 1 (25 mm) dans le couvercle latéral, couvercle sur la tête, fils dans le tube. Tête avec le palonnier du servo dans le bras 1.",
-    "it": "Incollare il tubo 10 × 1 (25 mm) nel coperchio laterale, coperchio sulla testa, fili nel tubo. Testa con la squadretta del servo nel braccio 1.",
-    "rm": "Tschollar il bischen 10 × 1 (25 mm) en il cuvercle lateral, cuvercle vid il chau, fils tras il bischen. Chau cun il bratsch dal servo en il bratsch 1."
+    "de": "Pan-Horn von unten in die Tasche des Drehtellers (03). Teil 04 in die Mulde, 4 × M3 × 8 von unten. Rohr 10 × 1 (25 mm) in den Seitendeckel kleben, Seitendeckel an den Kopf, Litzen durch das Rohr; Kopf mit der Servo-Welle in das Horn der rechten Lasche.",
+    "en": "Pan horn from below into the pocket of the turntable (03). Part 04 into the recess, 4 × M3 × 8 from below. Glue the tube 10 × 1 (25 mm) into the side cover, side cover onto the head, wires through the tube; head with the servo shaft into the horn of the right tab.",
+    "fr": "Palonnier pan par le dessous dans la poche du plateau (03). Pièce 04 dans la cuvette, 4 × M3 × 8 par le dessous. Coller le tube 10 × 1 (25 mm) dans le couvercle latéral, couvercle sur la tête, fils dans le tube ; tête avec l'axe du servo dans le palonnier de la patte droite.",
+    "it": "Squadretta pan da sotto nella tasca del piatto (03). Pezzo 04 nella conca, 4 × M3 × 8 da sotto. Incollare il tubo 10 × 1 (25 mm) nel coperchio laterale, coperchio sulla testa, fili nel tubo; testa con l'albero del servo nella squadretta della linguetta destra.",
+    "rm": "Bratsch dal servo pan dal sut en la tastga dal plat rotant (03). Part 04 en la fossa, 4 × M3 × 8 dal sut. Tschollar il bischen 10 × 1 (25 mm) en il cuvercle lateral, cuvercle vid il chau, fils tras il bischen; chau cun l'axa dal servo en il bratsch da la lascha dretga."
    }
   },
   {
@@ -1112,39 +1114,40 @@
     "yoke"
    ],
    "titel": {
-    "de": "Lampenhalter und Teil 05",
-    "en": "Lamp holder and part 05",
-    "fr": "Support des lampes et pièce 05",
-    "it": "Portalampade e pezzo 05",
-    "rm": "Tegnider da las lampas e part 05"
+    "de": "Lampenhalter und Bügel links",
+    "en": "Lamp holder and left bracket",
+    "fr": "Support des lampes et étrier gauche",
+    "it": "Portalampade e staffa sinistra",
+    "rm": "Tegnider da las lampas e staffa sanestra"
    },
    "text": {
-    "de": "Halter (08) in Teil 05, alles auf das Rohr schieben; 2 × M3 in den Gabelboden, 2 × M3 × 12 durch die Lasche. Stift Ø5 × 18 kleben, Klemmschraube nur mässig (Sollbruchstelle). Kopf von Hand kippen: nichts streift.",
-    "en": "Holder (08) into part 05, slide everything onto the tube; 2 × M3 into the yoke base, 2 × M3 × 12 through the tab. Glue the pin Ø5 × 18, clamp screw only moderately (breaking point). Tilt the head by hand: nothing rubs.",
-    "fr": "Support (08) dans la pièce 05, glisser le tout sur le tube ; 2 × M3 dans le fond de la fourche, 2 × M3 × 12 par la patte. Coller la goupille Ø5 × 18, vis de serrage modérément (point de rupture). Incliner la tête à la main : rien ne frotte.",
-    "it": "Supporto (08) nel pezzo 05, infilare tutto sul tubo; 2 × M3 nel fondo della forcella, 2 × M3 × 12 attraverso la linguetta. Incollare la spina Ø5 × 18, vite di serraggio solo moderata (punto di rottura). Inclinare la testa a mano: niente sfrega.",
-    "rm": "Tegnider (08) en la part 05, stuschar tut sin il bischen; 2 × M3 en il fund da la furtga, 2 × M3 × 12 tras la lascha. Tschollar il pivel Ø5 × 18, scrauv da strenscher mo moderà (punct da rumper). Pender il chau a maun: nagut na fruscha."
+    "de": "Halter (08) zwischen linke und mittlere Lasche, Teil 05 von links auf das Rohr schieben bis an die Fuge, 4 × M3 × 8 von unten. Stift Ø5 × 18 durch das 685 in den Halter kleben, Klemmschraube nur mässig (Sollbruchstelle). Kopf von Hand kippen: nichts streift.",
+    "en": "Holder (08) between the left and middle tab, slide part 05 from the left onto the tube up to the joint, 4 × M3 × 8 from below. Glue the pin Ø5 × 18 through the 685 into the holder, clamp screw only moderately (breaking point). Tilt the head by hand: nothing rubs.",
+    "fr": "Support (08) entre la patte gauche et celle du milieu, glisser la pièce 05 depuis la gauche sur le tube jusqu'au joint, 4 × M3 × 8 par le dessous. Coller la goupille Ø5 × 18 à travers le 685 dans le support, vis de serrage modérément (point de rupture). Incliner la tête à la main : rien ne frotte.",
+    "it": "Supporto (08) tra la linguetta sinistra e quella centrale, infilare il pezzo 05 da sinistra sul tubo fino alla giunzione, 4 × M3 × 8 da sotto. Incollare la spina Ø5 × 18 attraverso il 685 nel supporto, vite di serraggio solo moderata (punto di rottura). Inclinare la testa a mano: niente sfrega.",
+    "rm": "Tegnider (08) tranter la lascha sanestra e quella da mesa, stuschar la part 05 da sanestra sin il bischen fin tar la fuga, 4 × M3 × 8 dal sut. Tschollar il pivel Ø5 × 18 tras il 685 en il tegnider, scrauv da strenscher mo moderà (punct da rumper). Pender il chau a maun: nagut na fruscha."
    }
   },
   {
    "nr": 11,
    "teile": [
     "turntable",
-    "yoke"
+    "yoke",
+    "arm2"
    ],
    "titel": {
-    "de": "Pan: Drehteller und Gabel",
-    "en": "Pan: turntable and yoke",
-    "fr": "Pan : plateau et fourche",
-    "it": "Pan: piatto girevole e forcella",
-    "rm": "Pan: plat rotant e furtga"
+    "de": "Pan: Drehteller mit Bügel",
+    "en": "Pan: turntable with bracket",
+    "fr": "Pan : plateau avec étrier",
+    "it": "Pan: piatto con staffa",
+    "rm": "Pan: plat rotant cun staffa"
    },
    "text": {
-    "de": "Drehteller (03) auf das Pan-Servo-Horn, Kugeln in die Rille, Gabel auf den Drehteller (wie v5).",
-    "en": "Turntable (03) onto the pan servo horn, balls into the groove, yoke onto the turntable (as in v5).",
-    "fr": "Plateau (03) sur le palonnier du servo pan, billes dans la rainure, fourche sur le plateau (comme v5).",
-    "it": "Piatto (03) sulla squadretta del servo pan, sfere nella scanalatura, forcella sul piatto (come v5).",
-    "rm": "Plat rotant (03) sin il bratsch dal servo pan, ballas en il canal, furtga sin il plat (sco v5)."
+    "de": "Kugeln in die Rille, Drehteller mit Bügel auf die Servo-Welle, Mittelschraube durch das Loch Ø6,5 in der Fuge anziehen. Abnehmen: Mittelschraube lösen, Teller abheben, Teil 05 nach links abziehen.",
+    "en": "Balls into the groove, turntable with bracket onto the servo shaft, tighten the centre screw through the hole Ø6.5 in the joint. To remove: loosen the centre screw, lift the turntable, pull part 05 off to the left.",
+    "fr": "Billes dans la rainure, plateau avec étrier sur l'axe du servo, serrer la vis centrale par le trou Ø6,5 dans le joint. Pour démonter : desserrer la vis centrale, soulever le plateau, retirer la pièce 05 vers la gauche.",
+    "it": "Sfere nella scanalatura, piatto con staffa sull'albero del servo, stringere la vite centrale attraverso il foro Ø6,5 nella giunzione. Per smontare: allentare la vite centrale, sollevare il piatto, sfilare il pezzo 05 verso sinistra.",
+    "rm": "Ballas en il canal, plat rotant cun staffa sin l'axa dal servo, strenscher il scrauv central tras la fora Ø6,5 en la fuga. Per prender giu: distatgar il scrauv central, auzar il plat, trair la part 05 vers sanestra."
    }
   },
   {
@@ -1161,11 +1164,11 @@
     "rm": "Cuntrasch da cabels"
    },
    "text": {
-    "de": "Kabel vom Kopf zum Clip an Arm 1, zum Haken am Drehteller, in Spiralband flach um den Drehteller zur Kammklemme (ca. 205 mm). Pan −90 … +90° ohne Zug prüfen.",
-    "en": "Cables from the head to the clip on arm 1, to the hook on the turntable, in spiral wrap flat around the turntable to the comb clamp (about 205 mm). Check pan −90 … +90° without pull.",
-    "fr": "Câbles de la tête au clip du bras 1, au crochet du plateau, en gaine spirale à plat autour du plateau jusqu'au serre-câbles (env. 205 mm). Vérifier pan −90 … +90° sans traction.",
-    "it": "Cavi dalla testa alla clip del braccio 1, al gancio del piatto, in guaina a spirale piatti intorno al piatto fino al morsetto (circa 205 mm). Controllare pan −90 … +90° senza tirare.",
-    "rm": "Cabels dal chau al clip dal bratsch 1, al crutsch dal plat, en bindel spiral plat enturn il plat tar la clamma (circa 205 mm). Controllar pan −90 … +90° senza trair."
+    "de": "Kabel vom Kopf direkt zum Haken am Drehteller (kein Clip mehr), in Spiralband flach auf dem Deckel um den Drehteller zur Kammklemme (ca. 190 mm). Pan −90 … +90° ohne Zug prüfen.",
+    "en": "Cables from the head straight to the hook on the turntable (no clip any more), in spiral wrap flat on the lid around the turntable to the comb clamp (about 190 mm). Check pan −90 … +90° without pull.",
+    "fr": "Câbles de la tête directement au crochet du plateau (plus de clip), en gaine spirale à plat sur le couvercle autour du plateau jusqu'au serre-câbles (env. 190 mm). Vérifier pan −90 … +90° sans traction.",
+    "it": "Cavi dalla testa direttamente al gancio del piatto (niente più clip), in guaina a spirale piatti sul coperchio intorno al piatto fino al morsetto (circa 190 mm). Controllare pan −90 … +90° senza tirare.",
+    "rm": "Cabels dal chau directamain al crutsch dal plat (nagin clip pli), en bindel spiral plat sin il cuvercle enturn il plat tar la clamma (circa 190 mm). Controllar pan −90 … +90° senza trair."
    }
   },
   {
