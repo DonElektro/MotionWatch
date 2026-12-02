@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-01 23:01",
+ "generated": "2026-12-02 08:30",
  "versions": [
   {
-   "version": "4.32.0",
-   "file": "webcam_bewegung_4_32_0.py",
+   "version": "4.32.1",
+   "file": "webcam_bewegung_4_32_1.py",
    "url": "",
-   "sha256": "c9dbf1bd8dfb30a302fc5b0044dd705252d5ce401383952775270154c74748a4",
-   "date": "2026-12-01 23:01",
-   "notes": "Bauen: Gehäuse v6 als Beta (ungetestet) neben 5.4 – 3D-Ansicht der Teile, Teile, Einkauf, Drucken, Montage, Hinweis zum Nachmessen; Druckdaten als ein ZIP, nur mit geprüfter Prüfsumme (SHA-256). Gehäuse 5.4 bleibt der Standard. Status-Anzeige am Pi-Bildschirm (immer obenauf: läuft / Web nicht erreichbar / startet, Zuschauer, Schutz, Details einklappbar); Web-Wächter startet bei Hängern zuerst nur die Webseite neu (mit Diagnose); behoben: die sichere Seite (https) konnte an einer einzigen stummen Verbindung hängen bleiben. Gehtest & Tipps weg von Live: Gehtest unter Einstellungen → Erkennung (u",
-   "size": 3736273,
-   "sig": "a0de60edaa22b917d245f2f7681e5548b0ad228c12a8c22e2ae0cc8e19d22021d96962a635c18e6d62f39f5a13fb322ba95e392ce9fcca8b0437461ab9e75302",
+   "sha256": "4581aa7dfda39c7f194ae70c6430037270b6c504319335f6e4e8f572f2e2c58a",
+   "date": "2026-12-02 08:29",
+   "notes": "Behoben: «Bauen» → Gehäuse v6 Beta zeigt jetzt den neuen Bügel (Runde 9): 3D-Modell, Teile 03–05, Montage und Einkauf passen zum Beta-ZIP; «Druckdaten herunterladen» holt das neue ZIP (Release geh6-beta-2, geprüft mit Grösse und SHA-256).",
+   "size": 3736124,
+   "sig": "7bf81da62d987bcddd2f1ffb0ab302f49f6608ddb69b2bbcf98422329ba4ed1b6e3b0de49394562c58166bf9d3ccd66b49920491b8fd1981bf012c21aed6ee09",
    "data": {
-    "file": "moveeye_daten_4_32_0.zip",
+    "file": "moveeye_daten_4_32_1.zip",
     "url": "",
-    "sha256": "c479b3faec56948fcb9dc8d1300b75e912f653cf64b11ed62be21b3d07b740f8",
-    "size": 19217654,
-    "sig": "83f4af3f270c74c19660714f6ee3440573e895730abd31b7b4e41a3feec622950f437535e077daf27f2b787235841fc9d55896a8568db825839dc0208254fb02"
+    "sha256": "be704f6ee994c5c5992b230db58c90a9bbc32be1bdc08e29254d12227971d748",
+    "size": 19220281,
+    "sig": "aab3c68d4135db1ae2da1ee1b0a8a8a70c5b36c3a5b453d23d103eb2b6b19ae3297779fe9139e667f4ebb6fc562416a8a756b452c96e49085e7a856b341be907"
    }
   },
   {
