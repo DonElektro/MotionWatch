@@ -1,4 +1,4 @@
-MoveEye Sim · 3D – 3.89.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
+MoveEye Sim · 3D – 3.90.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
 =============================================================
 
 STARTEN
@@ -493,6 +493,13 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.90.0
+3.90.0: Bauen: ein Teil allein zeigen – «Nur dieses Teil», Doppeltipp aufs Teil, «Alle Teile» zurück (5.4 und v6 Beta).
+Gehäuse v6 Beta (geh6-beta-3): das 3D-Modell zeigt jetzt auch Pan-Servo, beide Servohörner, Kugeln, Lager 61800 und den
+Stift. Behoben: das 5.4-Bild «Wo es hingehört» blieb nach «Zurück» bzw. im v6 sichtbar.
+So testest du: Mehr → Bauen, ein Teil antippen → «Nur dieses Teil» (oder doppelt tippen), drehen, «Alle Teile» holt alles
+zurück; dasselbe mit «v6 Beta (ungetestet)» – unter dem Drehteller sind Pan-Servo und Horn zu sehen.
 
 NEU IN 3.89.0
 3.89.0: Neue Szene laden: die Ansicht springt in die Mitte, hinter MoveEye. Beim Start sind alle Menüs zugeklappt («Meine

@@ -1,6 +1,6 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 02.12.2026 · Version **3.89.0** · MoveEye **4.33.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 02.12.2026 · Version **3.90.0** · MoveEye **4.34.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
@@ -31,6 +31,12 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   (Ziegelreihen / Kies). Wärmezwillinge und Hindernisse unverändert. Luftbild wird jetzt vor den 3D-Gebäuden gesetzt.
 - Seon ohne OSM (Overpass war aus): 117 Häuser, 44 Wohnblöcke, 24 Bauernhäuser, 3 Scheunen, 2 Chalets, 2 Garagen;
   Dachfarbe aus dem Luftbild 130, Palette 62 (Häuser ausserhalb des nahen Luftbilds).
+
+## NEU in 3.90.0 (MoveEye 4.34.0): Werkstatt – Teil allein zeigen, v6-Modell mit Pan-Servo (geh6-beta-3)
+
+- mw-werkstatt-solo @ 5cd2f150: werkstatt.gd `_tap` / `solo` (Doppeltipp, «Alle Teile»), werkstatt_v6.gd `set_solo` / `frame`,
+  werkstatt_einzel.gd; gehaeuse_v6_beta.glb neu (2567308 B, Pan-Servo, Hörner, Kugeln, Lager 61800, Stift), Pin geh6-beta-3 in
+  v6_beta.json; Tests werkstatt_solo_test.gd / .py. Offen: Montage v6 sagt nicht, wie der Pan-Servo in den Deckel kommt.
 
 ## NEU in 3.89.0 (MoveEye 4.33.0): drei Wünsche, Gehäuse-Modelle 5.4.1
 
