@@ -312,6 +312,8 @@ jobs:
       matrix:
         test: ${{ fromJSON(needs.sim-liste.outputs.tests) }}
     steps:
+      - name: Startzeit (Zeitbudget der Versuche)
+        run: echo "T_JOB=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - name: Godot 4.3 (Cache)
         id: gcache
@@ -360,20 +362,24 @@ jobs:
             echo "Parse-Check OK"
           else
             # up to 3 attempts (Godot tests are sometimes flaky on the runner, e.g. gelenke_test at 3.29.0); green = exit 0 and no SCRIPT ERROR
-            # 02.12.2026: what the test reports (FEHL / FEHLT / FEHLER / SCRIPT ERROR) goes up as ::error:: right away, and a
-            # further attempt only starts while it still fits into the 25 min of the job - before, kit_k5_test (10 min per attempt)
-            # was «cancelled» in the third attempt and its «FEHL …» lines were nowhere to be seen
-            ok=0; t_job=$SECONDS; tries=0
+            # 02.12.2026: what the test reports (FEHL / FEHLT / FEHLER / SCRIPT ERROR) goes up as ::error:: right away, and each
+            # attempt only gets the time left in the 25 min of the job (from T_JOB) - before, kit_k5_test (10 min per attempt) was
+            # «cancelled» in the third attempt and its «FEHL …» lines were nowhere to be seen; now it ends red with its lines
+            ok=0; tries=0; rc=0
             for try in 1 2 3; do
+              rest=$((23 * 60 - ($(date +%s) - ${T_JOB:-$(date +%s)})))
+              lim=$(( rest < 900 ? rest : 900 )); [ $lim -ge 60 ] || lim=60
+              if [ $try -gt 1 ] && [ $rest -lt 120 ]; then
+                echo "::warning::$TEST: kein weiterer Versuch (nur noch ${rest} s Zeit im Job)"; break
+              fi
               tries=$try
-              t0=$SECONDS
               rm -rf "$HOME"; mkdir -p "$HOME"
               set +e
-              timeout 900 "$GODOT_BIN" --headless --path . -s "$PWD/../werkzeuge/$TEST.gd" -- --no-update --no-tour > "$log" 2>&1
+              timeout $lim "$GODOT_BIN" --headless --path . -s "$PWD/../werkzeuge/$TEST.gd" -- --no-update --no-tour > "$log" 2>&1
               rc=$?
               set -e
               if [ $rc -eq 0 ] && ! grep -q "SCRIPT ERROR" "$log"; then ok=1; break; fi
-              echo "::warning::$TEST: Versuch $try fehlgeschlagen (Exit-Code $rc)"
+              echo "::warning::$TEST: Versuch $try fehlgeschlagen (Exit-Code $rc$([ $rc -eq 124 ] && echo ", Zeit um nach ${lim} s"))"
               # was der Test selbst meldet (die letzten 40 Zeilen sind beim Beenden oft nur Meldungen von Godot)
               meld=$(grep -aE "^(FEHL|FEHLT|FEHLER)\b|FEHLER|SCRIPT ERROR" "$log" | head -40 || true)
               echo "$meld"
@@ -381,10 +387,6 @@ jobs:
                 echo "$meld" | head -8 | while IFS= read -r z; do echo "::error title=$TEST::${z:0:300}"; done
               fi
               tail -40 "$log"
-              dauer=$((SECONDS - t0)); rest=$((22 * 60 - (SECONDS - t_job)))
-              if [ $try -lt 3 ] && [ $dauer -gt $rest ]; then
-                echo "::warning::$TEST: kein weiterer Versuch (einer dauert ${dauer} s, nur noch ${rest} s Zeit im Job)"; break
-              fi
             done
             tail -40 "$log"
             [ $ok -eq 1 ] || { echo "::error::$TEST: $tries Versuch(e) fehlgeschlagen (Exit-Code $rc)"; exit 1; }
