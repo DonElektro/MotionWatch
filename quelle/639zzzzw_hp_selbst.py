@@ -46,7 +46,10 @@
 # Webspace-Ordner (public_html, www, htdocs, httpdocs, web) und deren direkte Unterordner, dann alles bis Tiefe 3; keine
 # Systemordner, keine versteckten Ordner, Symlinks werden nicht verfolgt, höchstens HS_SCAN_MAX Ordner / HS_SCAN_SEC Sekunden.
 # Treffer = index.html der MoveEye-Startseite (Markierung von hp_index_html / 639zzzzf: «MoveEye</h1>», Kacheln «class="tile t-»
-# mit «data-t="btn.») UND mindestens zwei von Pakete/, Sim/, Roboter/, Grossvater/. Genau ein Treffer + Schreibprobe (legt
+# mit «data-t="btn.») UND mindestens zwei von Pakete/, Sim/, Roboter/, Grossvater/. Entscheid des Besitzers (02.12.2026, «ohne
+# Klick»): auch ohne Startseite ein Treffer, wenn Sim/index.html die Seite des Browser-Simulators ist («<title>MoveEye Sim 3D</title>»
+# = config/name von simulator3d/project.godot, und der Teile-Lader «/*mw-teile*/» von werkzeuge/sim_web_paket.py; Labor und
+# Grossvater haben eigene Titel) und dazu mindestens einer von Pakete/, Roboter/, Grossvater/ da ist. Genau ein Treffer + Schreibprobe (legt
 # nichts an) = automatisch genommen («Ordner automatisch gefunden», Protokoll + Seite). Keiner / mehrere = nichts geschrieben,
 # die Kandidaten (auch ohne Startseite) stehen auf der Seite, der Admin übernimmt einen per Knopf (hs_dir_pick, Einstellungen
 # in DATA_DIR, nie im Repository). Vorrang: Umgebungsvariable > gespeicherte Wahl > Suche. Die Wahl gilt nur, solange der Ordner
@@ -126,6 +129,7 @@ HS_SCAN_SKIP_ABS = ("/proc", "/sys", "/dev", "/run", "/boot", "/etc", "/usr", "/
                     "/var/run", "/var/lock", "/var/mail", "/var/backups")
 HS_SCAN_SKIP_NAMES = ("node_modules", "__pycache__", "site-packages", "demo_daten", "recordings", "venv")
 HS_MARKS = ("MoveEye</h1>", 'class="tile t-', 'data-t="btn.')   # the start page of the homepage (hp_index_html, 639zzzzf)
+HS_SIM_MARKS = ("<title>MoveEye Sim 3D</title>", "/*mw-teile*/")   # Sim/index.html of the browser simulator (sim_web_paket.py)
 
 
 def _hs_short(p):
@@ -173,9 +177,10 @@ def _hs_subs(p):
     return out
 
 
-def _hs_marked(p):
-    """index.html in p is the start page of the homepage (a real file, not a symlink)"""
-    f = os.path.join(p, "index.html")
+def _hs_marked(p, sub="", marks=None):
+    """index.html in p (or in p/sub) is the start page of the homepage / the browser simulator (a real file, not a symlink)"""
+    f = os.path.join(p, sub, "index.html") if sub else os.path.join(p, "index.html")
+    marks = marks or HS_MARKS
     try:
         if os.path.islink(f) or not os.path.isfile(f):
             return False
@@ -183,7 +188,17 @@ def _hs_marked(p):
             t = fh.read(800 * 1024).decode("utf-8", "replace")
     except OSError:
         return False
-    return all(m in t for m in HS_MARKS)
+    return all(m in t for m in marks)
+
+
+def _hs_why(p, subs=None):
+    """why p is a hit: "start" (the start page + two of the four), "sim" (Sim/ with the browser simulator + one more) or "" """
+    subs = _hs_subs(p) if subs is None else subs
+    if len(subs) >= 2 and _hs_marked(p):
+        return "start"
+    if "Sim" in subs and len(subs) >= 2 and _hs_marked(p, "Sim", HS_SIM_MARKS):
+        return "sim"
+    return ""
 
 
 def _hs_in_area(p):
@@ -220,7 +235,8 @@ def hs_scan():
         n += 1
         subs = _hs_subs(p)
         if len(subs) >= 2:
-            cands.append({"p": p, "id": _hs_cid(p), "show": _hs_short(p), "hit": _hs_marked(p), "subs": subs})
+            why = _hs_why(p, subs)
+            cands.append({"p": p, "id": _hs_cid(p), "show": _hs_short(p), "hit": bool(why), "why": why, "subs": subs})
 
     def kids(p):
         try:
@@ -269,7 +285,7 @@ def hs_resolve(st, scan=True):
         HS.update(root=pick, src="pick")
         return pick, "pick"
     auto = str(st.get("auto_dir") or "")
-    if auto and _hs_pick_ok(auto) and _hs_marked(auto):
+    if auto and _hs_pick_ok(auto) and _hs_why(auto):
         HS.update(root=auto, src="auto")
         return auto, "auto"
     HS.update(root="", src="")
@@ -925,7 +941,7 @@ def hs_status():
     src = "env" if raw else (HS.get("src") or "")
     root = hs_dir()
     sc = st.get("scan") if isinstance(st.get("scan"), dict) and not src else {}
-    cands = [{k: c.get(k) for k in ("id", "show", "hit", "subs")} for c in (sc.get("cands") or []) if isinstance(c, dict)][:12]
+    cands = [{k: c.get(k) for k in ("id", "show", "hit", "why", "subs")} for c in (sc.get("cands") or []) if isinstance(c, dict)][:12]
     rows = []
     notes = st.get("notes") or {}
     for slot in HS_SLOTS:
@@ -1139,8 +1155,10 @@ HS_TEXTS = {
                                                       "Cartella dalla variabile d’ambiente {e}: {d}", "Ordinatur da la variabla d’ambient {e}: {d}"),
     "with the MoveEye start page": ("mit MoveEye-Startseite", "avec la page d’accueil MoveEye", "con la pagina iniziale MoveEye",
                                     "cun la pagina d’entrada MoveEye"),
-    "without the MoveEye start page": ("ohne MoveEye-Startseite", "sans la page d’accueil MoveEye", "senza la pagina iniziale MoveEye",
-                                       "senza la pagina d’entrada MoveEye"),
+    "with the browser simulator (Sim/)": ("mit Simulator im Browser (Sim/)", "avec le simulateur dans le navigateur (Sim/)",
+                                          "con il simulatore nel browser (Sim/)", "cun il simulatur en il browser (Sim/)"),
+    "without the MoveEye start page or simulator": ("ohne MoveEye-Startseite und ohne Simulator", "sans page d’accueil MoveEye ni simulateur",
+                                                    "senza pagina iniziale MoveEye né simulatore", "senza pagina d’entrada MoveEye e senza simulatur"),
     "The chosen folder is no longer valid – searching again.": ("Der gewählte Ordner gilt nicht mehr – es wird wieder gesucht.",
                                                                 "Le dossier choisi n’est plus valable – nouvelle recherche.",
                                                                 "La cartella scelta non è più valida – si cerca di nuovo.",
@@ -1151,11 +1169,11 @@ HS_TEXTS = {
     "Use this folder": ("Diesen Ordner nehmen", "Prendre ce dossier", "Usa questa cartella", "Prender quest ordinatur"),
     "Possible homepage folders": ("Mögliche Homepage-Ordner", "Dossiers possibles de la page d’accueil", "Possibili cartelle della homepage",
                                   "Ordinaturs pussaivels da la pagina d’entrada"),
-    "MoveEye looks near its program folder for a folder with the MoveEye start page (index.html) and at least two of Pakete/, Sim/, Roboter/, Grossvater/. Exactly one = taken by itself; otherwise choose here. The choice stays in the settings.": (
-        "MoveEye sucht nahe beim Programmordner einen Ordner mit der MoveEye-Startseite (index.html) und mindestens zwei von Pakete/, Sim/, Roboter/, Grossvater/. Genau einer = von selbst genommen; sonst hier wählen. Die Wahl bleibt in den Einstellungen.",
-        "MoveEye cherche près de son dossier de programme un dossier avec la page d’accueil MoveEye (index.html) et au moins deux de Pakete/, Sim/, Roboter/, Grossvater/. Exactement un = pris tout seul ; sinon choisis ici. Le choix reste dans les réglages.",
-        "MoveEye cerca vicino alla cartella del programma una cartella con la pagina iniziale MoveEye (index.html) e almeno due tra Pakete/, Sim/, Roboter/, Grossvater/. Esattamente una = presa da sé; altrimenti scegli qui. La scelta resta nelle impostazioni.",
-        "MoveEye tschertga datiers da l’ordinatur dal program in ordinatur cun la pagina d’entrada MoveEye (index.html) ed almain dus da Pakete/, Sim/, Roboter/, Grossvater/. Exactamain in = prendì sez; uschiglio tscherna qua. La tscherna resta en las configuraziuns."),
+    "MoveEye looks near its program folder for a folder with the MoveEye start page (index.html) or the browser simulator (Sim/index.html) and at least two of Pakete/, Sim/, Roboter/, Grossvater/. Exactly one = taken by itself; otherwise choose here. The choice stays in the settings.": (
+        "MoveEye sucht nahe beim Programmordner einen Ordner mit der MoveEye-Startseite (index.html) oder dem Simulator im Browser (Sim/index.html) und mindestens zwei von Pakete/, Sim/, Roboter/, Grossvater/. Genau einer = von selbst genommen; sonst hier wählen. Die Wahl bleibt in den Einstellungen.",
+        "MoveEye cherche près de son dossier de programme un dossier avec la page d’accueil MoveEye (index.html) ou le simulateur dans le navigateur (Sim/index.html) et au moins deux de Pakete/, Sim/, Roboter/, Grossvater/. Exactement un = pris tout seul ; sinon choisis ici. Le choix reste dans les réglages.",
+        "MoveEye cerca vicino alla cartella del programma una cartella con la pagina iniziale MoveEye (index.html) o il simulatore nel browser (Sim/index.html) e almeno due tra Pakete/, Sim/, Roboter/, Grossvater/. Esattamente una = presa da sé; altrimenti scegli qui. La scelta resta nelle impostazioni.",
+        "MoveEye tschertga datiers da l’ordinatur dal program in ordinatur cun la pagina d’entrada MoveEye (index.html) u il simulatur en il browser (Sim/index.html) ed almain dus da Pakete/, Sim/, Roboter/, Grossvater/. Exactamain in = prendì sez; uschiglio tscherna qua. La tscherna resta en las configuraziuns."),
     "Undo the choice – search again": ("Wahl aufheben – wieder suchen", "Annuler le choix – chercher à nouveau", "Annulla la scelta – cerca di nuovo",
                                        "Annullar la tscherna – tschertgar danovamain"),
     "The environment variable MW_HP_ORDNER decides – no choice here.": (
@@ -1217,7 +1235,8 @@ function hsSrc(j, t) { if (j.src === "auto") return t("Folder found automaticall
   if (j.src === "pick") return t("Folder chosen by the administrator: {d}").replace("{d}", j.dir_show || "");
   if (j.src === "env") return t("Folder from the environment variable {e}: {d}").replace("{e}", j.env || "").replace("{d}", j.dir_name || "–");
   return ""; }
-function hsCand(c, t) { return {line: c.show + (c.hit ? " · " + t("with the MoveEye start page") : " · " + t("without the MoveEye start page")),
+function hsCand(c, t) { return {line: c.show + " · " + t(c.hit ? (c.why === "sim" ? "with the browser simulator (Sim/)" : "with the MoveEye start page") :
+    "without the MoveEye start page or simulator"),
   subs: (c.subs || []).map(x => x + "/").join(" ")}; }
 function hsProg(p) { return p && p.total ? p.slot + " · " + Math.round(100 * (p.got || 0) / p.total) + " %" : ""; }
 """
@@ -1280,7 +1299,7 @@ section.card h3{margin:0 0 10px}
   $("hs-old").onchange = async () => { const j = await api({action: "old_del", on: $("hs-old").checked}); if (j && j.rows) paint(j); };
   $("hs-go").textContent = "🔍 " + t("Check now"); $("hs-pk-t").textContent = t("Homepage (host)");
   $("hs-dir-t").textContent = "📁 " + t("Possible homepage folders");
-  $("hs-dir-h").textContent = t("MoveEye looks near its program folder for a folder with the MoveEye start page (index.html) and at least two of Pakete/, Sim/, Roboter/, Grossvater/. Exactly one = taken by itself; otherwise choose here. The choice stays in the settings.");
+  $("hs-dir-h").textContent = t("MoveEye looks near its program folder for a folder with the MoveEye start page (index.html) or the browser simulator (Sim/index.html) and at least two of Pakete/, Sim/, Roboter/, Grossvater/. Exactly one = taken by itself; otherwise choose here. The choice stays in the settings.");
   $("hs-unpick").textContent = t("Undo the choice – search again");
   $("hs-unpick").onclick = async () => { const r = await api({action: "unpick"}); paint(r && r.rows ? r : await api()); };
   function paint(j) {
@@ -1321,11 +1340,11 @@ section.card h3{margin:0 0 10px}
 
 # ---- the manual: one point in the section «Morse-Modus», next to «🌐 Homepage» (639zzzh) -------------------------------------------
 HS_HELP_HTML = r"""
-de|<li><b>🔄 Homepage (Host)</b> (Mehr → Homepage (Host), nur der Administrator, nur bei der MoveEye beim Webhost): hält die Homepage ohne Pi aktuell – jede Stunde ein Blick in die signierte <code>versions.json</code>, neue Pakete (MoveEye, Simulator Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, Kartenpakete Trinkwasser / Draussen) kommen direkt in den Homepage-Ordner (den findet MoveEye selbst: nahe beim Programmordner ein Ordner mit der MoveEye-Startseite und mindestens zwei von <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – genau einer wird von selbst genommen, «Ordner automatisch gefunden»; keiner oder mehrere: nichts wird geschrieben, die Seite zeigt die Kandidaten zum Wählen, die Wahl bleibt in den Einstellungen; Vorrang hat die Umgebungsvariable <code>MW_HP_ORDNER</code> beim Host, dann die Wahl), nur mit richtiger Signatur, Prüfsumme und Adresse, nie eine ältere Nummer. Fehlen Schreibrechte, wird nichts geändert und die Seite sagt, welcher Ordner. Der Weg über den Pi (🌐 Homepage) bleibt: die neuere gültige Version gewinnt. «Jetzt prüfen» höchstens einmal pro Minute.</li>
-en|<li><b>🔄 Homepage (host)</b> (More → Homepage (host), administrator only, only on the MoveEye at the web host): keeps the homepage up to date without a Pi – every hour a look at the signed <code>versions.json</code>, new packages (MoveEye, simulator Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, map packages Drinking water / Outdoors) go straight into the homepage folder (MoveEye finds it by itself: near its program folder a folder with the MoveEye start page and at least two of <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – exactly one is taken by itself, «Folder found automatically»; none or several: nothing is written, the page shows the candidates to choose from, the choice stays in the settings; the environment variable <code>MW_HP_ORDNER</code> at the host comes first, then the choice), only with the right signature, checksum and address, never an older number. Without write permission nothing is changed and the page says which folder. The way over the Pi (🌐 Homepage) stays: the newer valid version wins. «Check now» at most once a minute.</li>
-fr|<li><b>🔄 Page d’accueil (hébergeur)</b> (Plus → Page d’accueil (hébergeur), administrateur seulement, seulement sur le MoveEye de l’hébergeur web) : tient la page d’accueil à jour sans Pi – chaque heure un coup d’œil à la liste signée <code>versions.json</code>, les nouveaux paquets (MoveEye, simulateur Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, paquets de carte Eau potable / Plein air) vont directement dans le dossier de la page d’accueil (MoveEye le trouve tout seul : près de son dossier de programme un dossier avec la page d’accueil MoveEye et au moins deux de <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – exactement un est pris tout seul, «Dossier trouvé automatiquement» ; aucun ou plusieurs : rien n’est écrit, la page montre les candidats à choisir, le choix reste dans les réglages ; la variable d’environnement <code>MW_HP_ORDNER</code> chez l’hébergeur passe en premier, puis le choix), seulement avec la bonne signature, la bonne somme de contrôle et la bonne adresse, jamais un numéro plus ancien. Sans droit d’écriture rien n’est modifié et la page dit quel dossier. Le chemin par le Pi (🌐 Page d’accueil) reste : la version valide la plus récente gagne. «Vérifier maintenant» au plus une fois par minute.</li>
-it|<li><b>🔄 Homepage (host)</b> (Altro → Homepage (host), solo l’amministratore, solo sul MoveEye dell’host web): mantiene aggiornata la homepage senza Pi – ogni ora uno sguardo alla lista firmata <code>versions.json</code>, i nuovi pacchetti (MoveEye, simulatore Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, pacchetti mappa Acqua potabile / All’aperto) vanno direttamente nella cartella della homepage (MoveEye la trova da sé: vicino alla cartella del programma una cartella con la pagina iniziale MoveEye e almeno due tra <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – esattamente una viene presa da sé, «Cartella trovata automaticamente»; nessuna o più: non si scrive nulla, la pagina mostra i candidati da scegliere, la scelta resta nelle impostazioni; ha la precedenza la variabile d’ambiente <code>MW_HP_ORDNER</code> sull’host, poi la scelta), solo con la firma, la somma di controllo e l’indirizzo giusti, mai un numero più vecchio. Senza diritto di scrittura non si cambia nulla e la pagina dice quale cartella. La via tramite il Pi (🌐 Homepage) resta: vince la versione valida più recente. «Controlla ora» al massimo una volta al minuto.</li>
-rm|<li><b>🔄 Pagina d’entrada (host)</b> (Dapli → Pagina d’entrada (host), mo l’administratur, mo sin il MoveEye dal host web): tegna la pagina d’entrada actuala senza Pi – mintga ura in sguard en la glista signada <code>versions.json</code>, novs pachets (MoveEye, simulatur Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, pachets da charta Aua da baiver / Ordaifer) van directamain en l’ordinatur da la pagina d’entrada (MoveEye al chatta sez: datiers da l’ordinatur dal program in ordinatur cun la pagina d’entrada MoveEye ed almain dus da <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – exactamain in vegn prendì sez, «Ordinatur chattà automaticamain»; nagin u plirs: nagut na vegn scrit, la pagina mussa ils candidats per tscherner, la tscherna resta en las configuraziuns; la precedenza ha la variabla d’ambient <code>MW_HP_ORDNER</code> sin il host, lura la tscherna), mo cun la dretga signatura, summa da controlla ed adressa, mai in numer pli vegl. Senza dretgs da scriver na vegn nagut midà e la pagina di tge ordinatur. La via sur il Pi (🌐 Pagina d’entrada) resta: la versiun valida pli nova gudogna. «Controllar ussa» il pli savens ina giada per minuta.</li>
+de|<li><b>🔄 Homepage (Host)</b> (Mehr → Homepage (Host), nur der Administrator, nur bei der MoveEye beim Webhost): hält die Homepage ohne Pi aktuell – jede Stunde ein Blick in die signierte <code>versions.json</code>, neue Pakete (MoveEye, Simulator Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, Kartenpakete Trinkwasser / Draussen) kommen direkt in den Homepage-Ordner (den findet MoveEye selbst: nahe beim Programmordner ein Ordner mit der MoveEye-Startseite oder dem Simulator im Browser (<code>Sim/</code>) und mindestens zwei von <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – genau einer wird von selbst genommen, «Ordner automatisch gefunden»; keiner oder mehrere: nichts wird geschrieben, die Seite zeigt die Kandidaten zum Wählen, die Wahl bleibt in den Einstellungen; Vorrang hat die Umgebungsvariable <code>MW_HP_ORDNER</code> beim Host, dann die Wahl), nur mit richtiger Signatur, Prüfsumme und Adresse, nie eine ältere Nummer. Fehlen Schreibrechte, wird nichts geändert und die Seite sagt, welcher Ordner. Der Weg über den Pi (🌐 Homepage) bleibt: die neuere gültige Version gewinnt. «Jetzt prüfen» höchstens einmal pro Minute.</li>
+en|<li><b>🔄 Homepage (host)</b> (More → Homepage (host), administrator only, only on the MoveEye at the web host): keeps the homepage up to date without a Pi – every hour a look at the signed <code>versions.json</code>, new packages (MoveEye, simulator Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, map packages Drinking water / Outdoors) go straight into the homepage folder (MoveEye finds it by itself: near its program folder a folder with the MoveEye start page or the browser simulator (<code>Sim/</code>) and at least two of <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – exactly one is taken by itself, «Folder found automatically»; none or several: nothing is written, the page shows the candidates to choose from, the choice stays in the settings; the environment variable <code>MW_HP_ORDNER</code> at the host comes first, then the choice), only with the right signature, checksum and address, never an older number. Without write permission nothing is changed and the page says which folder. The way over the Pi (🌐 Homepage) stays: the newer valid version wins. «Check now» at most once a minute.</li>
+fr|<li><b>🔄 Page d’accueil (hébergeur)</b> (Plus → Page d’accueil (hébergeur), administrateur seulement, seulement sur le MoveEye de l’hébergeur web) : tient la page d’accueil à jour sans Pi – chaque heure un coup d’œil à la liste signée <code>versions.json</code>, les nouveaux paquets (MoveEye, simulateur Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, paquets de carte Eau potable / Plein air) vont directement dans le dossier de la page d’accueil (MoveEye le trouve tout seul : près de son dossier de programme un dossier avec la page d’accueil MoveEye ou le simulateur dans le navigateur (<code>Sim/</code>) et au moins deux de <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – exactement un est pris tout seul, «Dossier trouvé automatiquement» ; aucun ou plusieurs : rien n’est écrit, la page montre les candidats à choisir, le choix reste dans les réglages ; la variable d’environnement <code>MW_HP_ORDNER</code> chez l’hébergeur passe en premier, puis le choix), seulement avec la bonne signature, la bonne somme de contrôle et la bonne adresse, jamais un numéro plus ancien. Sans droit d’écriture rien n’est modifié et la page dit quel dossier. Le chemin par le Pi (🌐 Page d’accueil) reste : la version valide la plus récente gagne. «Vérifier maintenant» au plus une fois par minute.</li>
+it|<li><b>🔄 Homepage (host)</b> (Altro → Homepage (host), solo l’amministratore, solo sul MoveEye dell’host web): mantiene aggiornata la homepage senza Pi – ogni ora uno sguardo alla lista firmata <code>versions.json</code>, i nuovi pacchetti (MoveEye, simulatore Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, pacchetti mappa Acqua potabile / All’aperto) vanno direttamente nella cartella della homepage (MoveEye la trova da sé: vicino alla cartella del programma una cartella con la pagina iniziale MoveEye o il simulatore nel browser (<code>Sim/</code>) e almeno due tra <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – esattamente una viene presa da sé, «Cartella trovata automaticamente»; nessuna o più: non si scrive nulla, la pagina mostra i candidati da scegliere, la scelta resta nelle impostazioni; ha la precedenza la variabile d’ambiente <code>MW_HP_ORDNER</code> sull’host, poi la scelta), solo con la firma, la somma di controllo e l’indirizzo giusti, mai un numero più vecchio. Senza diritto di scrittura non si cambia nulla e la pagina dice quale cartella. La via tramite il Pi (🌐 Homepage) resta: vince la versione valida più recente. «Controlla ora» al massimo una volta al minuto.</li>
+rm|<li><b>🔄 Pagina d’entrada (host)</b> (Dapli → Pagina d’entrada (host), mo l’administratur, mo sin il MoveEye dal host web): tegna la pagina d’entrada actuala senza Pi – mintga ura in sguard en la glista signada <code>versions.json</code>, novs pachets (MoveEye, simulatur Windows / Linux / Pi, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code>, pachets da charta Aua da baiver / Ordaifer) van directamain en l’ordinatur da la pagina d’entrada (MoveEye al chatta sez: datiers da l’ordinatur dal program in ordinatur cun la pagina d’entrada MoveEye u il simulatur en il browser (<code>Sim/</code>) ed almain dus da <code>Pakete/</code>, <code>Sim/</code>, <code>Roboter/</code>, <code>Grossvater/</code> – exactamain in vegn prendì sez, «Ordinatur chattà automaticamain»; nagin u plirs: nagut na vegn scrit, la pagina mussa ils candidats per tscherner, la tscherna resta en las configuraziuns; la precedenza ha la variabla d’ambient <code>MW_HP_ORDNER</code> sin il host, lura la tscherna), mo cun la dretga signatura, summa da controlla ed adressa, mai in numer pli vegl. Senza dretgs da scriver na vegn nagut midà e la pagina di tge ordinatur. La via sur il Pi (🌐 Pagina d’entrada) resta: la versiun valida pli nova gudogna. «Controllar ussa» il pli savens ina giada per minuta.</li>
 """
 
 
@@ -1369,9 +1388,10 @@ def hp_selbst_selftest():
     if "hp_index_html" in globals():
         assert all(m in hp_index_html([], False, False) for m in HS_MARKS), "the start page of the homepage carries the marks of the search"
     assert not _hs_pick_ok("relative/x") and not _hs_pick_ok("/proc") and "/proc" in HS_SCAN_SKIP_ABS
+    assert HS_SIM_MARKS[0] == "<title>MoveEye Sim 3D</title>", "the title of the browser simulator (config/name of the Godot project)"
     return True
 
 
 SELFTEST_EXTRA.append(("Homepage (host): signed packages straight into the homepage folder, write check, texts (639zzzzw_hp_selbst)", hp_selbst_selftest))
 '''
-zd_exec(HS_PY and "\n" * 62 + HS_PY, "639zzzzw_hp_selbst.py")   # line 1 of HS_PY = line 63 of this file
+zd_exec(HS_PY and "\n" * 65 + HS_PY, "639zzzzw_hp_selbst.py")   # line 1 of HS_PY = line 66 of this file

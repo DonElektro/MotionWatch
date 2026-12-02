@@ -5,6 +5,8 @@ Nur lokale Ordnerbäume in einem eigenen Temp-Ordner (nie der echte Webspace, ke
 geschlossenen Port). Geprüft:
   1) ein Treffer (public_html/moveeye mit Startseite + Pakete/ Sim/) -> automatisch genommen, «Ordner automatisch gefunden»
      in Protokoll und Status, die Schreibprobe hinterlässt nichts und legt keine Ordner an; nach dem Neustart ohne neue Suche
+  1b) Treffer ohne Startseite: Sim/index.html des Browser-Simulators + Roboter/ -> automatisch; Labor-Titel, Godot-Seite ohne
+     Lader, Sim/ allein -> nicht; Startseiten-Ordner + Sim-Ordner = zwei Treffer -> Auswahl
   2) keiner: Ordner ohne Startseite / nur ein Unterordner / zu tief / versteckt / über einen Symlink -> nichts genommen, nichts
      geschrieben, Kandidaten ohne Startseite auf der Seite
   3) zwei Treffer -> nichts genommen, nichts geschrieben, beide als Kandidaten
@@ -158,6 +160,41 @@ def lauf(datei, tmp):
     st = ns["hs_state"]()
     r = ns["hs_resolve"](st, scan=True)
     ok(r == ("", "") and not st.get("auto_dir"), f"Startseite weg: nicht mehr genommen ({r})")
+
+    print("1b) Treffer über Sim/ (Simulator im Browser, ohne Startseite)", flush=True)
+    def sim_seite(path, titel="MoveEye Sim 3D", teile=True):
+        os.makedirs(path, exist_ok=True)
+        with open(os.path.join(path, "index.html"), "w", encoding="utf-8") as f:     # wie sim_web_paket.py (Godot-Vorlage + Lader)
+            f.write("<!DOCTYPE html><html><head><title>%s</title></head><body><script src=\"index.js?v=abc\"></script><script>"
+                    "setStatusMode('progress');%s const PARTS = ['index_pck1.wasm'];</script></body></html>" % (titel, "\t\t/*mw-teile*/" if teile else ""))
+    w = welt()
+    s1 = hp(os.path.join(w, "public_html", "moveeye"), subs=("Sim", "Roboter"), index=None)
+    sim_seite(os.path.join(s1, "Sim"))
+    hp(os.path.join(w, "www", "nur-sim"), subs=("Sim",), index=None)                       # Sim/ allein: kein Kandidat
+    sim_seite(os.path.join(w, "www", "nur-sim", "Sim"))
+    l1 = hp(os.path.join(w, "www", "labor"), subs=("Sim", "Pakete"), index=None)           # Titel des Roboter-Labors: kein Treffer
+    sim_seite(os.path.join(l1, "Sim"), titel="MoveEye Roboter-Labor")
+    g1 = hp(os.path.join(w, "htdocs", "godot"), subs=("Sim", "Grossvater"), index=None)    # Godot-Seite ohne den Lader: kein Treffer
+    sim_seite(os.path.join(g1, "Sim"), teile=False)
+    st = ns["hs_run"]()
+    sc = {c["p"]: c for c in st["scan"]["cands"]}
+    ok(ns["HS"]["src"] == "auto" and ns["hs_dir"]() == s1 and sc[s1]["why"] == "sim", f"Sim/ + Roboter/: automatisch ({ns['HS']['src']}, {sc.get(s1)})")
+    ok(sorted(sc) == sorted([s1, l1, g1]) and not sc[l1]["hit"] and not sc[g1]["hit"], f"Labor-Titel / ohne Lader / Sim allein: kein Treffer ({sc})")
+    ns["HS"].update(root="", src="")
+    ok(ns["hs_resolve"](ns["hs_state"](), scan=False) == (s1, "auto"), "nach dem Neustart gilt der Sim-Treffer weiter")
+    pg = open(os.path.join(REPO, "simulator3d", "project.godot"), encoding="utf-8").read()
+    lader = open(os.path.join(REPO, "werkzeuge", "sim_web_paket.py"), encoding="utf-8").read()
+    ok('config/name="MoveEye Sim 3D"' in pg and ns["HS_SIM_MARKS"][0] == "<title>MoveEye Sim 3D</title>" and "/*mw-teile*/" in lader,
+       "Markierung passt zum Simulator (config/name) und zum Lader von sim_web_paket.py")
+    w = welt()
+    m1 = hp(os.path.join(w, "public_html", "a"))
+    m2 = hp(os.path.join(w, "public_html", "b"), subs=("Sim", "Grossvater"), index=None)
+    sim_seite(os.path.join(m2, "Sim"))
+    vorher = alle_dateien(w)
+    st = ns["hs_run"]()
+    stt = ns["hs_status"]()
+    ok(st["err"][0] == "no_dir" and alle_dateien(w) == vorher and sorted((c["show"], c["why"]) for c in stt["cands"])
+       == sorted([(ns["_hs_short"](m1), "start"), (ns["_hs_short"](m2), "sim")]), f"Startseite + Sim-Ordner: zwei Treffer, Auswahl ({stt['cands']})")
 
     print("2) kein Treffer", flush=True)
     w = welt()
@@ -325,11 +362,14 @@ def lauf(datei, tmp):
             code = ns["HS_FMT_JS"] + "\nconst D=" + json.dumps(D) + ",t=k=>D[k]||k;\n" \
                 "console.log(JSON.stringify({a:hsSrc({src:'auto',dir_show:'~/public_html/moveeye'},t)," \
                 "z:hsErr({err:['no_dir',''],env:'MW_HP_ORDNER',cands:[{hit:1},{hit:1}]},t),k:hsErr({err:['no_dir',''],env:'MW_HP_ORDNER',cands:[{hit:0}]},t)," \
-                "n:hsErr({err:['no_dir',''],env:'MW_HP_ORDNER',cands:[]},t),c:hsCand({show:'~/x',hit:1,subs:['Pakete','Sim']},t)}));"
+                "n:hsErr({err:['no_dir',''],env:'MW_HP_ORDNER',cands:[]},t),c:hsCand({show:'~/x',hit:1,subs:['Pakete','Sim']},t)," \
+                "s:hsCand({show:'~/y',hit:1,why:'sim',subs:['Sim','Roboter']},t),o:hsCand({show:'~/z',hit:0,why:'',subs:['Sim','Pakete']},t)}));"
             rr = subprocess.run(["node", "-e", code], capture_output=True, text=True)
             out = json.loads(rr.stdout or "{}")
             ok(out.get("a") == want + "~/public_html/moveeye" and len({out.get("z"), out.get("k"), out.get("n")}) == 3
-               and "MW_HP_ORDNER" in out.get("n", "") and out.get("c", {}).get("subs") == "Pakete/ Sim/", f"Formatierung ({L}): {out}")
+               and "MW_HP_ORDNER" in out.get("n", "") and out.get("c", {}).get("subs") == "Pakete/ Sim/"
+               and len({out.get(x, {}).get("line", "")[4:] for x in ("c", "s", "o")}) == 3 and "Sim/" in out.get("s", {}).get("line", "")[4:],
+               f"Formatierung ({L}): {out}")
     for L in ("de", "fr", "it", "rm"):
         ok(all(ns["tr"](k, L) != k or L == "it" and k == "Homepage (host)" for k in ns["HS_TEXTS"]), f"Texte {L}")
     # jeder Text, den die Seite über t() zeigt (auch Fehler, «nie», «keiner», Paketnamen, «prüft» / «lädt»), in allen Sprachen
