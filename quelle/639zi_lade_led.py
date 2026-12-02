@@ -16,7 +16,7 @@
 #     «charge_led»: mode on / slow / fast / off, br - the blinking runs in the simulator itself).
 # ----------------------------------------------------------------------------
 CHARGE_LED_GPIO = 13                                     # factory default (Besitzer 16.11.2026, Geekworm X1206 has GPIO 6): GPIO 13 = pin 33
-CHARGE_LED_HZ = {"slow": 0.5, "fast": 4.0}               # slow: 1 s on / 1 s off; fast: 4 blinks a second
+CHARGE_LED_HZ = {"slow": 0.5, "fast": 2.5}               # slow: 1 s on / 1 s off; fast: 2.5 a second (Blinksprache 01.12.2026: never over 3; before 4)
 CHARGE_LED_FULL_PCT = 98
 for _k, _v in {"charge_led_on": True, "charge_led_gpio": str(CHARGE_LED_GPIO)}.items():   # older devices: "6" (migration below)
     CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)   # 636 took its copy before this part
@@ -50,13 +50,23 @@ def charge_led_mode(b=None):
     return "off", ""
 
 
-def charge_led_bright(dark=False, saving=False):
-    """0..1 like the status LED (163a): by day led_bright, at night dimmed / off / as by day; battery saver: dimmed"""
+def charge_led_night_rule():
+    """the night rule of the charge LED (Blinksprache 01.12.2026: one per LED, 639zzzzzzzl «cled_night»): «status» = like the
+    status LED (as before), else normal / dim / off / important"""
+    r = CFG.get("cled_night", "status")
+    return CFG.get("led_night", "dim") if r not in ("normal", "dim", "off", "important") else r
+
+
+def charge_led_bright(dark=False, saving=False, mode=None):
+    """0..1 like the status LED (163a): by day led_bright, at night dimmed / off / as by day / only the warning «almost empty»;
+    battery saver: dimmed"""
     day = _led_int("led_bright", 1, 100) / 100.0
     low = min(day, _led_int("led_night_bright", 1, 100) / 100.0)
-    rule = CFG.get("led_night", "dim")
-    if dark and rule == "off":
+    rule = charge_led_night_rule()
+    if dark and (rule == "off" or (rule == "important" and mode != "fast")):
         return 0.0
+    if dark and rule == "important":
+        return low
     if saving or (dark and rule == "dim"):
         return low
     return day
@@ -87,10 +97,10 @@ def charge_led_tick(now=None):
         saving = bool(batt_save_active())
     except NameError:
         saving = False
-    br = charge_led_bright(dark, saving) if mode != "off" else 0.0
+    br = charge_led_bright(dark, saving, mode) if mode != "off" else 0.0
     lvl = charge_led_level(now, mode, br)
     STATE["charge_led"] = {"on": bool(CFG.get("charge_led_on", True)), "mode": mode, "why": why, "br": round(br, 3), "lvl": round(lvl, 3),
-                           "night": dark and CFG.get("led_night", "dim") != "normal", "saving": saving, "hw": CHARGE_LED["hw"], "gpio": charge_led_pin()}
+                           "night": dark and charge_led_night_rule() != "normal", "saving": saving, "hw": CHARGE_LED["hw"], "gpio": charge_led_pin()}
     return lvl
 
 
@@ -298,12 +308,12 @@ for _k, _v in _HX_CHARGELED.items():
 
 # ---- self-test: the logic with made-up battery values and a fake clock --------------------------------------------------------
 def charge_led_selftest():
-    keys = ("charge_led_on", "charge_led_gpio", "led_bright", "led_night", "led_night_bright")
+    keys = ("charge_led_on", "charge_led_gpio", "led_bright", "led_night", "led_night_bright", "cled_night")
     keep_cfg = {k: CFG.get(k) for k in keys}
     keep_cl = dict(CHARGE_LED)
     keep_bat = STATE.get("battery")
     try:
-        CFG.update(charge_led_on=True, charge_led_gpio="13", led_bright=60, led_night="dim", led_night_bright=8)
+        CFG.update(charge_led_on=True, charge_led_gpio="13", led_bright=60, led_night="dim", led_night_bright=8, cled_night="status")
         ups = lambda **kw: dict({"on": True, "src": "ups", "model": "e", "pct": 60, "on_battery": False, "charging": False, "full": False}, **kw)
         M = lambda b: charge_led_mode(b)[0]
         # the four states (UPS HAT (E))
@@ -335,7 +345,14 @@ def charge_led_selftest():
         # blinking with a fake clock: slow 1 s on / 1 s off, fast 4 × a second, «on» steady
         CHARGE_LED["t0"] = 100.0
         assert [charge_led_level(t, "slow", 1.0) for t in (100.0, 100.9, 101.1, 101.9, 102.0)] == [1.0, 1.0, 0.0, 0.0, 1.0]
-        assert [charge_led_level(t, "fast", 1.0) for t in (100.0, 100.1, 100.13, 100.24, 100.25)] == [1.0, 1.0, 0.0, 0.0, 1.0]
+        assert [charge_led_level(t, "fast", 1.0) for t in (100.0, 100.15, 100.21, 100.39, 100.4)] == [1.0, 1.0, 0.0, 0.0, 1.0], "2.5 a second"
+        # Blinksprache: the own night rule of the charge LED («status» = like the status LED), «only important» = only «almost empty»
+        CFG["cled_night"] = "important"
+        assert charge_led_bright(dark=True, mode="fast") == 0.08 and charge_led_bright(dark=True, mode="on") == 0.0
+        assert abs(charge_led_bright(dark=False, mode="on") - 0.6) < 1e-9
+        CFG["cled_night"] = "normal"
+        assert abs(charge_led_bright(dark=True, mode="on") - 0.6) < 1e-9
+        CFG["cled_night"] = "status"
         assert charge_led_level(123.4, "on", 0.6) == 0.6 and charge_led_level(123.4, "off", 0.6) == 0.0
         # the tick: STATE, phase starts with a new mode, label in German
         CHARGE_LED.update(mode="off", t0=0.0)

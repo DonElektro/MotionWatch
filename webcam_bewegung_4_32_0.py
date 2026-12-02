@@ -368,7 +368,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_32_0.zip"
-ZD_SHA256 = "c479b3faec56948fcb9dc8d1300b75e912f653cf64b11ed62be21b3d07b740f8"
+ZD_SHA256 = "e9ae4b76ee1b814f762b7bc17685f0ce798a374ff7eb8a3584dafbc900acf31b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -17339,6 +17339,12 @@ LED_DEFAULTS = {
 	"led_heartbeat": True, "led_hb_min": 5,
 	"btn_on": False, "btn_gpio_protect": "12", "btn_gpio_ack": "26", "btn_long_s": 1.5, "btn_debounce_ms": 50,
 	"btn_allow_arm": True, "btn_allow_disarm": True, "btn_allow_siren": True, "btn_allow_ack": True, "btn_notify_off": True,
+
+	"led_sig_seen": True, "led_col_seen": "blue", "led_seen_s": 30, "led_sig_guests": True, "led_col_guests": "turquoise",
+	"led_sig_light": True, "led_col_light": "white", "led_sig_rec": True, "led_col_rec": "red",
+	"led_sig_follow": True, "led_col_follow": "orange", "led_sig_net": True, "led_col_net": "yellow",
+	"led_sig_update": True, "led_col_update": "violet",
+	"cled_tap_gpio": "", "cled_tap_ack": True,
 }
 for _k, _v in LED_DEFAULTS.items():
 	CFG.setdefault(_k,_v)
@@ -17354,7 +17360,8 @@ LED_HEX = {"green": "#2fd35a", "orange": "#ff8a1f", "red": "#ff2a2a", "yellow": 
 LED_COLOURS = tuple(LED_RGB)
 LED_STATE_NAMES = {"off": "Off", "watch": "Watchful", "full": "Full protection"}
 LED_LAYER_NAMES = {"test": "LED test", "alarm": "Alarm", "fault": "Fault", "flash": "Detection", "state": "", "heartbeat": "Blinki blink",
-				   "deny": "Refused", "dark": "off"}
+				   "deny": "Refused", "dark": "off", "update": "Update running", "light": "Light comes on", "seen": "I see you",
+				   "net": "No internet", "rec": "Recording", "follow": "Following / patrol", "guests": "Guests expected", "battery": "Battery level"}
 LED_TEST_SEQ = ("red", "green", "blue", "white", "@off", "@watch", "@full")
 LED_TEST_STEP = 0.8
 LED_FAULT_RE = re.compile(r"UNDER-VOLTAGE|Battery almost empty|Battery empty|Camera stopped delivering|Servo error|Servo fault|"
@@ -17363,8 +17370,77 @@ LED_ALARM_KINDS = ("person", "warm", "noise", "sensor", "tamper", "refscan", "th
 LED = {"alarm": False, "alarm_kind": "", "alarm_t": 0.0, "fault_t0": -1e9, "fault_until": 0.0, "fault_reason": "", "fault_seen": {},
 	   "flash_t0": 0.0, "flash_until": 0.0, "flash_col": "white", "flash_hz": 0.0, "hb_n": 0, "hb_t": -1e9, "hb_wall": 0.0, "hb_next": None,
 	   "test_t0": -1e9, "det_prev": 0, "srv_fault_prev": "", "armed_prev": None, "last": None, "hw": "none", "presses": deque(maxlen=12),
-	   "frame": None, "sim": False}
+	   "frame": None, "sim": False, "ev": {}, "sig": {}, "sig_t0": {}, "seen_prev": 0, "tap": None}
 LED_LOCK = threading.Lock()
+
+
+
+
+LED_MAX_HZ = 3.0
+LED_FAST_HZ = 2.5
+LED_FLASH_ON = 0.15
+LED_FLASH2_GAP = 0.37
+LED_NFLASH_STEP = 0.45
+LED_BREATHE_S = 2.4
+LED_PATTERNS = ("steady", "breathe", "flash1", "flash2", "fast", "alt")
+LED_PATTERN_NAMES = {"steady": "steady = a state", "breathe": "breathing = something is going on", "flash1": "1 flash = sign of life / info",
+					 "flash2": "2 flashes = a hint", "fast": "fast = attention", "alt": "two colours in turn = a fault"}
+
+LED_NIGHT_IMPORTANT = ("test", "alarm", "battery", "fault", "update", "deny", "flash", "light")
+LED_NIGHT_OFF_KEEP = ("test", "alarm", "battery", "fault", "deny", "flash")
+
+
+def led_pat(kind, t, period=0.0, n=0):
+	""
+	if kind=="steady":
+		return 1.0
+	if kind=="breathe":
+		return 0.12+0.88*(0.5-0.5*math.cos(2.0*math.pi*t/LED_BREATHE_S))
+	if kind in("flash1","flash2"):
+		p=(t%period)if period>0 else t
+		if 0.0<=p<LED_FLASH_ON or(kind=="flash2"and LED_FLASH2_GAP<=p<LED_FLASH2_GAP+LED_FLASH_ON):
+			return 1.0
+		return 0.0
+	if kind=="fast":
+		return 1.0 if(t*LED_FAST_HZ)%1.0<0.5 else 0.0
+	if kind=="alt":
+		return 1.0 if(t%1.0)<0.5 else 0.0
+	if kind=="nflash":
+		i=int(t//LED_NFLASH_STEP)if t>=0 else-1
+		return 1.0 if 0<=i<max(1,n)and(t%LED_NFLASH_STEP)<0.2 else 0.0
+	return 0.0
+
+
+def led_pat_len(kind, n=0):
+	""
+	return{"flash1":LED_FLASH_ON+0.05,"flash2":LED_FLASH2_GAP+LED_FLASH_ON+0.05}.get(kind,LED_NFLASH_STEP*max(1,n)+0.2)
+
+
+def led_event(name, cooldown=0.0, now=None):
+	""
+	now=led_now()if now is None else now
+	if now-float(LED["ev"].get(name,-1e9))<cooldown:
+		return False
+	LED["ev"][name]=now
+	return True
+
+
+def led_signals():
+	""
+	s={"rec":bool(STATE.get("recording")),"net":(STATE.get("net")or{}).get("online")is False}
+	try:
+		s["update"]=bool(UPD.get("busy"))or UPD_PROG.get("phase")in("download","check","restart")
+	except NameError:
+		s["update"]=False
+	try:
+		s["follow"]=bool(STATE.get("tracking"))or bool(KOPF.get("round_on"))
+	except NameError:
+		s["follow"]=bool(STATE.get("tracking"))
+	try:
+		s["guests"]=bool(gl_active())
+	except Exception:
+		s["guests"]=False
+	return s
 
 
 def led_now():
@@ -17446,16 +17522,28 @@ def led_test():
 
 
 
-def led_frame(now, level="off", arming=False, dark=False):
-	""
+def led_frame(now, level="off", arming=False, dark=False, sig=None):
+	"""
+"""
 	on=bool(CFG.get("led_on",True))
 	br_day=_led_int("led_bright",1,100)/100.0
-	night=bool(dark)and CFG.get("led_night","dim")!="normal"
+	nmode=CFG.get("led_night","dim")
+	night=bool(dark)and nmode!="normal"
 	br=(_led_int("led_night_bright",1,100)/100.0)if night else br_day
+	quiet=LED_NIGHT_IMPORTANT if night and nmode=="important"else(LED_NIGHT_OFF_KEEP if night and nmode=="off"else None)
+	sig=dict(sig or{})
+	for k in("update","guests","follow","rec","net"):
+		if sig.get(k)and CFG.get("led_sig_"+k,True):
+			LED["sig_t0"].setdefault(k,now)
+		else:
+			LED["sig_t0"].pop(k,None);sig[k]=False
 
 	def out(col,b,layer,rgb=None):
 		return{"col":col,"rgb":rgb if rgb is not None else LED_RGB.get(col,(0.0,0.0,0.0)),"br":max(0.0,min(1.0,b))if col!="off"else 0.0,
 				"layer":layer}
+
+	def ok(layer):
+		return quiet is None or layer in quiet
 	if not on:
 		return out("off",0.0,"dark")
 	t=now-LED["test_t0"]
@@ -17466,20 +17554,40 @@ def led_frame(now, level="off", arming=False, dark=False):
 	if LED["alarm"]and CFG.get("led_alarm_blink",True):
 		ph=(now-LED["alarm_t"])*2.0
 		return out("red"if(ph%1.0)<0.5 else "off",max(br_day,0.6),"alarm")
+	tap=LED.get("tap")
+	if tap and 0.0<=now-tap["t"]<led_pat_len("nflash",tap["n"]):
+		k=led_pat("nflash",now-tap["t"],n=tap["n"])
+		return out(tap["col"]if k else "off",max(br,0.25),"battery")
 	if now<LED["fault_until"]and CFG.get("led_fault_pulse",True):
 		ph=(now-LED["fault_t0"])%0.7
 		k=math.sin(math.pi*ph/0.45)if ph<0.45 else 0.0
 		return out("violet"if k>0.02 else "off",br*k,"fault")
+	if sig.get("update")and ok("update"):
+		return out(led_colour("led_col_update"),br*led_pat("breathe",now-LED["sig_t0"]["update"]),"update")
 	if now<LED["flash_until"]:
 		if LED["flash_hz"]>0 and((now-LED["flash_t0"])*LED["flash_hz"])%1.0>=0.5:
 			return out("off",0.0,"flash")
 		return out(LED["flash_col"],max(br,0.25),"deny"if LED["flash_hz"]>0 else "flash")
+	for ev in("light","seen"):
+		te=now-float(LED["ev"].get(ev,-1e9))
+		if CFG.get("led_sig_"+ev,True)and 0.0<=te<led_pat_len("flash2")and ok(ev):
+			return out(led_colour("led_col_"+ev)if led_pat("flash2",te)else "off",max(br,0.25),ev)
 	col=led_colour("led_col_"+(level if level in LED_STATE_NAMES else "off"))
-	if night and CFG.get("led_night")=="off":
+	if quiet is not None:
 		return out("off",0.0,"dark")
 	b=br
+	base="state"
 	if arming:
 		b=br*(0.25+0.75*(0.5+0.5*math.sin(now*2.0*math.pi/1.6)))
+	elif sig.get("follow"):
+		col,base=led_colour("led_col_follow"),"follow"
+		b=br*led_pat("breathe",now-LED["sig_t0"]["follow"])
+	elif sig.get("guests"):
+		col,base=led_colour("led_col_guests"),"guests"
+	for k,kind,per in(("net","flash2",10.0),("rec","flash1",3.0)):
+		if sig.get(k)and led_pat(kind,now-LED["sig_t0"][k],per):
+			c=led_colour("led_col_"+k)
+			return out("off"if c==col else c,max(br,0.2),k)
 
 	per=_led_int("led_hb_min",1,120)*60.0
 	if LED["hb_next"]is None or LED["hb_next"]-now>per:
@@ -17490,14 +17598,14 @@ def led_frame(now, level="off", arming=False, dark=False):
 			if now-LED["fault_t0"]>per and not LED.get("srv_fault_prev"):
 				LED["hb_t"]=now;LED["hb_n"]+=1;LED["hb_wall"]=time.time()
 		h=now-LED["hb_t"]
-		if 0.0<=h<0.6:
-			dark_ph=h<0.15 or 0.3<=h<0.45
+		if 0.0<=h<0.68:
+			dark_ph=h<0.17 or 0.34<=h<0.51
 			if col=="off":
 				return out("green"if dark_ph else "off",br,"heartbeat")
 			return out("off"if dark_ph else col,b,"heartbeat")
 	elif now>=(LED["hb_next"]or 0.0):
 		LED["hb_next"]=now+per
-	return out(col,b,"state")
+	return out(col,b,base)
 
 
 def led_tick(now=None):
@@ -17519,17 +17627,24 @@ def led_tick(now=None):
 	if f_ and f_!=LED["srv_fault_prev"]:
 		led_fault("servo:"+f_)
 	LED["srv_fault_prev"]=f_
+	pers=int(STATE.get("persons")or 0)
+	if pers>LED["seen_prev"]and not armed:
+		led_event("seen",_led_int("led_seen_s",0,600),now)
+	LED["seen_prev"]=pers
 	try:
 		dark=is_dark()
 	except Exception:
 		dark=False
-	fr=led_frame(now,lv,arming,dark)
+	sig=led_signals()
+	LED["sig"]=sig
+	fr=led_frame(now,lv,arming,dark,sig)
 	LED["frame"]=fr
 	sim=led_sim_live()
 	LED["sim"]=sim
 	st={"on":bool(CFG.get("led_on",True)),"layer":fr["layer"],"col":fr["col"],"rgb":LED_HEX.get(fr["col"],"#000000")if fr["br"]>0 else "#000000",
 		  "br":round(fr["br"],3),"state":lv,"arming":arming,"state_col":led_colour("led_col_"+lv),"state_hex":LED_HEX.get(led_colour("led_col_"+lv),"#000000"),"alarm":bool(LED["alarm"]),
-		  "night":bool(dark)and CFG.get("led_night","dim")!="normal","hb":LED["hb_n"],"hb_t":round(LED["hb_wall"],2),"sim":sim,
+		  "night":bool(dark)and CFG.get("led_night","dim")!="normal","night_mode":CFG.get("led_night","dim"),"hb":LED["hb_n"],
+		  "sig":sorted(k for k,v in sig.items()if v and CFG.get("led_sig_"+k,True)),"hb_t":round(LED["hb_wall"],2),"sim":sim,
 		  "hw":"sim"if sim else LED["hw"],"presses":list(LED["presses"])[-5:],"btn_on":bool(CFG.get("btn_on")),
 		  "fault":LED["fault_reason"]if now<LED["fault_until"]else ""}
 	STATE["led"]=st
@@ -17552,12 +17667,15 @@ def led_label(lang=None, sim_mark=True):
 	st=tr(LED_STATE_NAMES.get(s.get("state")or "off","Off"),lang)
 	col=tr(s.get("state_col")or "off",lang)
 	txt=f"{tr('LED', lang)}: {st} ({col})"
-	if lay in("alarm","fault","test","flash","deny"):
+	if lay in("alarm","fault","test","flash","deny","battery","light","seen"):
 		txt+=" · "+tr(LED_LAYER_NAMES[lay],lang)
+	for k in s.get("sig")or():
+		txt+=" · "+tr(LED_LAYER_NAMES.get(k,k),lang)
 	if s.get("alarm")and lay!="alarm":
 		txt+=" · "+tr("Alarm",lang)
 	if s.get("night"):
-		txt+=" · "+tr("night: dimmed"if CFG.get("led_night")=="dim"else "night: off",lang)
+		nm=CFG.get("led_night")
+		txt+=" · "+tr({"dim":"night: dimmed","important":"night: only important"}.get(nm,"night: off"),lang)
 	if s.get("sim")and sim_mark:
 		txt+=" · 🧪 "+tr("on the simulated head",lang)
 	return txt
@@ -17571,6 +17689,8 @@ def led_channels():
 def led_channel_conflict():
 	""
 	used={int(CFG.get("pca_pan_ch",0)),int(CFG.get("pca_tilt_ch",1))}
+	if CFG.get("cled_on"):
+		used|=set(cled_channels())
 	for k in("light_white_out","light_ir_out"):
 		v=str(CFG.get(k)or "")
 		if v.startswith("pca:")and v[4:].isdigit():
@@ -17646,8 +17766,10 @@ _light_out_pairs_163 = light_out_pairs
 
 def light_out_pairs(name):
 	p=_light_out_pairs_163(name)
-	if CFG.get("led_on",True):
-		own={f"pca:{c}"for c in led_channels()}
+	own={f"pca:{c}"for c in led_channels()}if CFG.get("led_on",True)else set()
+	if CFG.get("cled_on"):
+		own|={f"pca:{c}"for c in cled_channels()}
+	if own:
 		p=[x for x in p if x[0]not in own or x[0]==CFG.get(f"light_{name}_out")]
 	return p
 
@@ -17704,7 +17826,8 @@ class LedButton:
 		return ev
 
 
-LED_BTN_NAMES = {"protect": "Protection", "ack": "Acknowledge alarm"}
+LED_BTN_NAMES = {"protect": "Protection", "ack": "Acknowledge alarm", "batt": "Battery level"}
+LED_BTN_KEYS = {"protect": "btn_gpio_protect", "ack": "btn_gpio_ack", "batt": "cled_tap_gpio"}
 LEDBTN = {"thread": None, "dets": {}, "pins": None, "devs": {}, "msg": "off", "sim": {}}
 
 
@@ -17733,6 +17856,13 @@ def led_button_event(name, ev, src="GPIO"):
 """
 	if ev not in("short","long")or name not in LED_BTN_NAMES:
 		return None
+	if name=="batt":
+		try:
+			what=cled_tap("button")or ""
+		except NameError:
+			what=""
+		LED["presses"].append({"t":datetime.now().strftime("%H:%M:%S"),"btn":name,"ev":ev,"src":src,"what":what})
+		return what
 	lv,_arming=led_level()
 	what=""
 	bk_idle=name=="ack"and ev=="long"and not LED.get("alarm")and not(SOUND.get("playing")if "SOUND"in globals()else False)
@@ -17827,9 +17957,15 @@ def led_sim_buttons(d, now=None):
 
 
 def led_gpio_pins():
+	"""
+"""
 	out={}
-	for name,k in(("protect","btn_gpio_protect"),("ack","btn_gpio_ack")):
+	names=(["protect","ack"]if CFG.get("btn_on")else[])+(["batt"]if str(CFG.get("cled_tap_gpio")or "").isdigit()else[])
+	for name in names:
+		k=LED_BTN_KEYS[name]
 		v=str(CFG.get(k)or "")
+		if name=="batt"and v in(str(CFG.get("btn_gpio_protect")or ""),str(CFG.get("btn_gpio_ack")or ""))and CFG.get("btn_on"):
+			continue
 		if v.isdigit()and int(v)in ups_x12_pins():
 			ups_x12_pin_warn("button «"+name+"»",int(v))
 		elif v.isdigit():
@@ -17856,7 +17992,7 @@ def _led_buttons_loop():
 	""
 	while True:
 		try:
-			if not CFG.get("btn_on")or LED.get("sim"):
+			if not(CFG.get("btn_on")or str(CFG.get("cled_tap_gpio")or "").isdigit())or LED.get("sim"):
 				if LEDBTN["devs"]:
 					_led_buttons_close()
 				LEDBTN["msg"]="simulator"if LED.get("sim")else "off"
@@ -32259,7 +32395,13 @@ class Deterrence:
 			return
 		first=self.seen.get(hit)
 		if first is None or t0-first>4.0:
-			self.seen[hit]=t0;return
+			self.seen[hit]=t0
+			if CFG[f"deter_{hit}_act"]in("light","both")and CFG["light_white_out"]and t0-self.last>=float(CFG["deter_pause"]):
+				try:
+					led_event("light",3.0)
+				except Exception:
+					pass
+			return
 		if t0-first<1.0 or t0-self.last<float(CFG["deter_pause"]):
 			return
 		self.react(hit,sorted(present&dict(DETER_GROUPS)[hit])[0]if present&dict(DETER_GROUPS)[hit]else hit)
@@ -62660,6 +62802,14 @@ TOGGLES.extend([
 	(_LEDS, "led_fault_pulse", "Fault: short violet pulse (battery low, under-voltage, camera lost, servo fault)"),
 	(_LEDS, "led_det_flash", "Short flash at every detection (for testing)"),
 	(_LEDS, "led_heartbeat", "Blinki blink: a short double blink every few minutes = all is well (not at night)"),
+
+	(_LEDS, "led_sig_seen", "«I see you»: 2 flashes when a person is seen while the protection is off"),
+	(_LEDS, "led_sig_guests", "Guests expected: steady colour"),
+	(_LEDS, "led_sig_light", "The light comes on soon: 2 flashes before the deterrence light"),
+	(_LEDS, "led_sig_rec", "Recording: a short dot every 3 s"),
+	(_LEDS, "led_sig_follow", "Following / patrol: the colour breathes"),
+	(_LEDS, "led_sig_net", "No network / internet: 2 flashes every 10 s"),
+	(_LEDS, "led_sig_update", "Update running: the colour breathes (do not pull the plug)"),
 	(_LEDS, "btn_on", "Buttons on the device (GPIO): «Protection» and «Acknowledge alarm»"),
 	(_LEDS, "btn_allow_arm", "Button may switch the protection on"),
 	(_LEDS, "btn_allow_disarm", "Button may switch the protection off"),
@@ -62671,6 +62821,7 @@ SLIDERS.extend([
 	(_LEDS, "led_bright", "Brightness (%)", 5, 100, 5),
 	(_LEDS, "led_night_bright", "Brightness at night (%)", 1, 50, 1),
 	(_LEDS, "led_hb_min", "Blinki blink every (minutes)", 1, 30, 1),
+	(_LEDS, "led_seen_s", "«I see you» at most every (s)", 5, 300, 5),
 	(_LEDS, "led_ch_r", "PCA9685 channel red", 0, 15, 1),
 	(_LEDS, "led_ch_g", "PCA9685 channel green", 0, 15, 1),
 	(_LEDS, "led_ch_b", "PCA9685 channel blue", 0, 15, 1),
@@ -62681,6 +62832,13 @@ TEXTS.extend([
 	(_LEDS, "led_col_off", "Colour at «Off»", "enum", "led_colours"),
 	(_LEDS, "led_col_watch", "Colour at «Watchful»", "enum", "led_colours"),
 	(_LEDS, "led_col_full", "Colour at «Full»", "enum", "led_colours"),
+	(_LEDS, "led_col_seen", "Colour «I see you»", "enum", "led_colours"),
+	(_LEDS, "led_col_guests", "Colour «Guests expected»", "enum", "led_colours"),
+	(_LEDS, "led_col_light", "Colour «Light comes on»", "enum", "led_colours"),
+	(_LEDS, "led_col_rec", "Colour «Recording»", "enum", "led_colours"),
+	(_LEDS, "led_col_follow", "Colour «Following / patrol»", "enum", "led_colours"),
+	(_LEDS, "led_col_net", "Colour «No internet»", "enum", "led_colours"),
+	(_LEDS, "led_col_update", "Colour «Update running»", "enum", "led_colours"),
 	(_LEDS, "led_night", "At night", "enum", "led_night"),
 	(_LEDS, "led_common", "LED type", "enum", "led_common"),
 	(_LEDS, "btn_gpio_protect", "Button «Protection»: GPIO", "enum", "btn_gpio"),
@@ -62708,6 +62866,11 @@ SET_HELP.update({
 					   "switches off or stops the siren. In the log it is always.", "On."),
 	"led_night": ("At night (dark - in the simulator its night) the LED is dimmed or off, so it does not disturb and does not show "
 				  "the device. An alarm is always bright.", "Dimmed."),
+	**{k: ("Signals to the people around, each can be switched off and has its own colour: «I see you» (blue, 2 flashes), guests "
+			"expected (turquoise, steady), the light comes on soon (white, 2 flashes), recording (a short red dot every 3 s), following "
+			"/ patrol (orange, breathing), no internet (yellow, 2 flashes every 10 s), update running (violet, breathing). Alarm and "
+			"faults always come first.", "On.")
+	   for k in ("led_sig_seen", "led_sig_guests", "led_sig_light", "led_sig_rec", "led_sig_follow", "led_sig_net", "led_sig_update")},
 })
 
 
@@ -62720,13 +62883,21 @@ WEB_PAGE = WEB_PAGE.replace(_LED_SEC_OLD, _LED_SEC_OLD + '\n    if (sec.id === "
 
 
 def led_btn_gpio_pairs(key):
-	other=str(CFG.get("btn_gpio_ack"if key=="btn_gpio_protect"else "btn_gpio_protect")or "")
+	"""
+"""
+	other={str(CFG.get(k)or "")for k in LED_BTN_KEYS.values()if k!=key}
 	try:
 		free=list(_sens_used_gpios_led_free())
 	except Exception:
 		free=list(FREE_GPIOS)
+	try:
+		if CFG.get("charge_led_on",True)and charge_led_pin()is not None:
+			other.add(str(charge_led_pin()))
+		other|={str(g)for g in ups_x12_pins()}
+	except NameError:
+		pass
 	cur=str(CFG.get(key)or "")
-	gs=[g for g in free if str(g)!=other]+([int(cur)]if cur.isdigit()else[])
+	gs=[g for g in free if str(g)not in other]+([int(cur)]if cur.isdigit()else[])
 	return[("","– "+tr("none")+" –")]+[(str(g),f"GPIO {g}")for g in sorted(set(gs))]
 
 
@@ -62745,7 +62916,7 @@ def text_choice_pairs(key):
 	if extra=="led_colours":
 		return[(c,tr(c))for c in LED_COLOURS]
 	if extra=="led_night":
-		return[("dim",tr("dimmed")),("off",tr("LED off at night")),("normal",tr("as by day"))]
+		return[("dim",tr("dimmed")),("off",tr("LED off at night")),("normal",tr("as by day")),("important",tr("only important"))]
 	if extra=="led_common":
 		return[("cathode",tr("common cathode (–): the outputs give the colour")),("anode",tr("common anode (+): the outputs pull to ground"))]
 	if extra=="btn_gpio":
@@ -62782,7 +62953,7 @@ _sens_used_gpios_led_base = sens_used_gpios
 
 def sens_used_gpios(skip=None):
 	u=_sens_used_gpios_led_base(skip)
-	if CFG.get("btn_on"):
+	if CFG.get("btn_on")or str(CFG.get("cled_tap_gpio")or "").isdigit():
 		u=set(u)|set(led_gpio_pins().values())
 	return u
 
@@ -62830,7 +63001,7 @@ def led_api(lang=None):
 	pins=led_gpio_pins()
 	if s.get("sim"):
 		bt="🧪 "+tr("Buttons of the simulator (window «Gerät»)",L)
-	elif CFG.get("btn_on"):
+	elif CFG.get("btn_on")or pins.get("batt")is not None:
 		bt=tr("Buttons",L)+": "+" · ".join(f"{tr(LED_BTN_NAMES[n], L)} GPIO {pins[n]}"for n in LED_BTN_NAMES if n in pins)+f" ({LEDBTN.get('msg')})"
 	else:
 		bt=tr("Buttons on the device: off",L)
@@ -77204,7 +77375,7 @@ SELFTEST_EXTRA.append(("Solar meter: shunt 0.01 Ohm, old standard taken over onc
 
 
 CHARGE_LED_GPIO = 13
-CHARGE_LED_HZ = {"slow": 0.5, "fast": 4.0}
+CHARGE_LED_HZ = {"slow": 0.5, "fast": 2.5}
 CHARGE_LED_FULL_PCT = 98
 for _k, _v in {"charge_led_on": True, "charge_led_gpio": str(CHARGE_LED_GPIO)}.items():
 	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
@@ -77238,13 +77409,23 @@ def charge_led_mode(b=None):
 	return "off",""
 
 
-def charge_led_bright(dark=False, saving=False):
-	""
+def charge_led_night_rule():
+	"""
+"""
+	r=CFG.get("cled_night","status")
+	return CFG.get("led_night","dim")if r not in("normal","dim","off","important")else r
+
+
+def charge_led_bright(dark=False, saving=False, mode=None):
+	"""
+"""
 	day=_led_int("led_bright",1,100)/100.0
 	low=min(day,_led_int("led_night_bright",1,100)/100.0)
-	rule=CFG.get("led_night","dim")
-	if dark and rule=="off":
+	rule=charge_led_night_rule()
+	if dark and(rule=="off"or(rule=="important"and mode!="fast")):
 		return 0.0
+	if dark and rule=="important":
+		return low
 	if saving or(dark and rule=="dim"):
 		return low
 	return day
@@ -77275,10 +77456,10 @@ def charge_led_tick(now=None):
 		saving=bool(batt_save_active())
 	except NameError:
 		saving=False
-	br=charge_led_bright(dark,saving)if mode!="off"else 0.0
+	br=charge_led_bright(dark,saving,mode)if mode!="off"else 0.0
 	lvl=charge_led_level(now,mode,br)
 	STATE["charge_led"]={"on":bool(CFG.get("charge_led_on",True)),"mode":mode,"why":why,"br":round(br,3),"lvl":round(lvl,3),
-						   "night":dark and CFG.get("led_night","dim")!="normal","saving":saving,"hw":CHARGE_LED["hw"],"gpio":charge_led_pin()}
+						   "night":dark and charge_led_night_rule()!="normal","saving":saving,"hw":CHARGE_LED["hw"],"gpio":charge_led_pin()}
 	return lvl
 
 
@@ -77455,6 +77636,13 @@ for _k, _v in _HX_CHARGELED.items():
 
 
 charge_led_selftest = _zd_fn('639zi_lade_led/charge_led_selftest()')
+
+
+
+
+
+
+
 
 
 
@@ -93318,8 +93506,8 @@ LED_LAYER_NAMES["morse"] = "Morse"
 
 
 
-def led_frame(now, level="off", arming=False, dark=False):
-	fr=_led_frame_morse(now,level,arming,dark)
+def led_frame(now, level="off", arming=False, dark=False, sig=None):
+	fr=_led_frame_morse(now,level,arming,dark,sig)
 	tx=MORSE["tx"]
 	if tx is None or "led"not in tx["outs"]or not CFG.get("led_on",True):
 		return fr
@@ -109164,6 +109352,1009 @@ zd_exec(WANDERN_PY and "\n" * 335 + WANDERN_PY, "639zzzzzzw_wandern_aufnahme.py"
 
 WH_PY = _zd('639zzzzzzx_wandern_highlights/WH_PY', "")
 zd_exec(WH_PY, "639zzzzzzx_wandern_highlights.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLED_DEF = {
+	"cled_on": False, "cled_ch_r": 8, "cled_ch_g": 9, "cled_ch_b": 10, "cled_common": "cathode", "cled_bright": 40,
+	"cled_night": "status", "cled_night_bright": 5,
+	"cled_pct_hi": 60, "cled_pct_mid": 30, "cled_pct_low": 15, "cled_level_s": 10, "cled_full_s": 60, "cled_hot_c": 45,
+	"cled_col_hi": "green", "cled_col_mid": "yellow", "cled_col_low": "orange", "cled_col_crit": "red",
+	"cled_col_solar": "turquoise", "cled_col_full": "green", "cled_col_mains": "blue", "cled_col_shutdown": "red",
+	"cled_col_fault1": "red", "cled_col_fault2": "blue",
+	"cled_sig_level": True, "cled_sig_charging": True, "cled_sig_solar": True, "cled_sig_full": True, "cled_sig_mains": True,
+	"cled_sig_shutdown": True, "cled_sig_fault": True,
+	"cled_tap_clap": "0", "cled_tap_qr": True,
+}
+for _k, _v in CLED_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+for _k in ("cled_tap_gpio", "cled_tap_ack"):
+	FACTORY_CFG.setdefault(_k,LED_DEFAULTS[_k])
+CLED = {"mode": "off", "why": "", "mode_t0": 0.0, "test_t0": -1e9, "tap": None, "chip_seen": False, "chip_t": 0.0, "chip_lost": False, "last_b": None, "last": None,
+		"hw": "none", "frame": None, "err_t": 0.0}
+CLED_MODES = ("fault", "shutdown", "solar", "charging", "full", "mains", "level")
+CLED_MODE_NAMES = {"level": "battery level: 1 flash every few seconds", "charging": "charging: breathing", "solar": "solar charging: breathing",
+				   "full": "full at the mains: steady, then off", "mains": "mains without battery: steady", "shutdown": "shutdown soon: fast",
+				   "fault": "fault: two colours in turn", "off": "off", "tap": "Battery level", "test": "LED test", "dark": "off at night"}
+CLED_WHY = {"hot": "too hot", "chip": "the battery chip does not answer"}
+CLED_TEST_SEQ = ("@hi", "@mid", "@low", "@crit", "@solar", "@mains", "@fault1", "@fault2")
+CLED_SOLAR_W = 0.5
+CLED_SHUT_MARGIN = 3
+CLED_CHIP_S = 30.0
+
+
+def _cled_int(k, lo, hi):
+	try:
+		return max(lo,min(hi,int(float(CFG.get(k,CLED_DEF.get(k,lo))))))
+	except(TypeError,ValueError):
+		return int(CLED_DEF.get(k,lo))
+
+
+def cled_colour(k):
+	c=str(CFG.get(k)or CLED_DEF.get(k,"off"))
+	return c if c in LED_RGB else str(CLED_DEF.get(k,"off"))
+
+
+def cled_level_col(pct):
+	""
+	p=int(pct or 0)
+	hi,mid,low=_cled_int("cled_pct_hi",5,99),_cled_int("cled_pct_mid",2,98),_cled_int("cled_pct_low",1,97)
+	if p>hi:
+		return cled_colour("cled_col_hi")
+	if p>=mid:
+		return cled_colour("cled_col_mid")
+	if p>=low:
+		return cled_colour("cled_col_low")
+	return cled_colour("cled_col_crit")
+
+
+def cled_night_rule():
+	r=CFG.get("cled_night","status")
+	return CFG.get("led_night","dim")if r not in("normal","dim","off","important")else r
+
+
+def cled_mode(b, env_t=None, solar_w=None):
+	""
+	b=b or{}
+	on=bool(b.get("on"))
+	pct=b.get("pct")if on else None
+	ups=b.get("src")=="ups"
+	on_batt=bool(b.get("on_battery"))if ups else on
+	solar=solar_w is not None and float(solar_w)>=CLED_SOLAR_W
+	cand=[]
+	if CLED.get("chip_lost")and CFG.get("ups_on")and not(on and ups):
+		cand.append(("fault","chip"))
+	if env_t is not None and float(env_t)>=_cled_int("cled_hot_c",30,80):
+		cand.append(("fault","hot"))
+	if pct is not None and on_batt and int(pct)<=(_led_int("ups_shutdown_pct",0,50)if ups else 0)+CLED_SHUT_MARGIN:
+		cand.append(("shutdown",""))
+	if on and b.get("charging"):
+		if solar:
+			cand.append(("solar",""))
+		cand.append(("charging",""))
+	elif on and solar and not ups and pct is not None:
+		cand.append(("solar",""))
+	if ups and on and not on_batt and(b.get("full")or(pct is not None and int(pct)>=CHARGE_LED_FULL_PCT)):
+		cand.append(("full",""))
+	if not on:
+		cand.append(("mains",""))
+	if pct is not None:
+		cand.append(("level",""))
+	for m,why in cand:
+		if CFG.get("cled_sig_"+m,True):
+			return m,why
+	return "off",""
+
+
+def cled_frame(now, b=None, dark=False, saving=False, env_t=None, solar_w=None):
+	""
+	day=_cled_int("cled_bright",1,100)/100.0
+	low=min(day,_cled_int("cled_night_bright",1,100)/100.0)
+	rule=cled_night_rule()
+	night=bool(dark)and rule!="normal"
+	br=low if(night or saving)else day
+
+	def out(col,k,layer):
+		lit=col!="off"and k>0
+		return{"col":col if lit else "off","rgb":LED_RGB.get(col,(0.0,0.0,0.0))if lit else(0.0,0.0,0.0),
+				"br":max(0.0,min(1.0,br*k))if lit else 0.0,"layer":layer}
+	if not CFG.get("cled_on"):
+		return out("off",0.0,"dark")
+	t=now-CLED["test_t0"]
+	if 0.0<=t<LED_TEST_STEP*len(CLED_TEST_SEQ):
+		br=day
+		return out(cled_colour("cled_col_"+CLED_TEST_SEQ[int(t/LED_TEST_STEP)][1:]),1.0,"test")
+	tap=CLED.get("tap")
+	if tap and 0.0<=now-tap["t"]<led_pat_len("nflash",tap["n"]):
+		br=max(br,0.25)
+		return out(tap["col"],led_pat("nflash",now-tap["t"],n=tap["n"]),"tap")
+	pct=(b or{}).get("pct")if(b or{}).get("on")else None
+	mode,why=cled_mode(b,env_t,solar_w)
+	if mode!=CLED["mode"]:
+		CLED.update(mode=mode,mode_t0=now)
+	CLED["why"]=why
+	ph=now-CLED["mode_t0"]
+	if night and(rule=="off"or(rule=="important"and mode not in("fault","shutdown"))):
+		return out("off",0.0,"dark")
+	if mode=="fault":
+		return out(cled_colour("cled_col_fault1")if led_pat("alt",ph)else cled_colour("cled_col_fault2"),1.0,mode)
+	if mode=="shutdown":
+		return out(cled_colour("cled_col_shutdown"),led_pat("fast",ph),mode)
+	if mode=="solar":
+		return out(cled_colour("cled_col_solar"),led_pat("breathe",ph),mode)
+	if mode=="charging":
+		return out(cled_level_col(pct),led_pat("breathe",ph),mode)
+	if mode=="full":
+		return out(cled_colour("cled_col_full"),1.0 if ph<_cled_int("cled_full_s",0,3600)else 0.0,mode)
+	if mode=="mains":
+		return out(cled_colour("cled_col_mains"),1.0,mode)
+	if mode=="level":
+		return out(cled_level_col(pct),led_pat("flash1",ph,float(_cled_int("cled_level_s",2,120))),mode)
+	return out("off",0.0,"off")
+
+
+def cled_inputs():
+	""
+	b=STATE.get("battery")or{}
+	try:
+		dark=bool(is_dark())
+	except Exception:
+		dark=False
+	try:
+		saving=bool(batt_save_active())
+	except NameError:
+		saving=False
+	env=STATE.get("env")or{}
+	sol=STATE.get("solar")or{}
+	return b,dark,saving,env.get("t")if isinstance(env,dict)else None,sol.get("w")if sol.get("ok")else None
+
+
+def cled_tick(now=None):
+	now=led_now()if now is None else now
+	b,dark,saving,env_t,solar_w=cled_inputs()
+	if b.get("on")and b.get("src")=="ups":
+		CLED.update(chip_seen=True,chip_t=now,chip_lost=False,last_b=dict(b))
+	elif CLED["chip_seen"]and CFG.get("ups_on"):
+		if now-CLED["chip_t"]<CLED_CHIP_S:
+			b=CLED.get("last_b")or b
+		else:
+			CLED["chip_lost"]=True
+	fr=cled_frame(now,b,dark,saving,env_t,solar_w)
+	CLED["frame"]=fr
+	pct=b.get("pct")if b.get("on")else None
+	STATE["cled"]={"on":bool(CFG.get("cled_on")),"mode":CLED["mode"]if fr["layer"]not in("test","tap","dark")else fr["layer"],
+					 "why":CLED["why"],"layer":fr["layer"],"col":fr["col"],"rgb":LED_HEX.get(fr["col"],"#000000")if fr["br"]>0 else "#000000",
+					 "br":round(fr["br"],3),"pct":pct,"pct_col":cled_level_col(pct)if pct is not None else "",
+					 "night":bool(dark)and cled_night_rule()!="normal","hw":CLED["hw"],"ch":cled_channels()}
+	return fr
+
+
+def cled_label(lang=None):
+	s=STATE.get("cled")or{}
+	if not CFG.get("cled_on"):
+		return tr("RGB charge LED: off",lang)
+	m=s.get("mode")or "off"
+	txt=tr("RGB charge LED",lang)+": "+tr(CLED_MODE_NAMES.get(m,"off"),lang)
+	if s.get("why")and m=="fault":
+		txt+=f" ({tr(CLED_WHY.get(s['why'], s['why']), lang)})"
+	if s.get("pct")is not None:
+		txt+=f" · {tr('Battery', lang)} {s['pct']} % ({tr(s.get('pct_col') or 'off', lang)})"
+	if s.get("night"):
+		txt+=" · "+tr({"dim":"night: dimmed","important":"night: only important","off":"night: off"}.get(cled_night_rule(),"night: dimmed"),lang)
+	return txt
+
+
+
+def cled_shows():
+	""
+	return bool(CFG.get("cled_on"))and CLED["hw"]=="pca"
+
+
+def cled_tap(src="web"):
+	""
+	b=STATE.get("battery")or{}
+	pct=b.get("pct")if b.get("on")else None
+	now=led_now()
+	if pct is None:
+		led_flash("red",1.0,3.0)
+		log_event("sys",f"Battery level ({src}): no battery value")
+		return "no battery value"
+	n=max(1,min(5,int(math.ceil(max(0,int(pct))/20.0))))
+	col=cled_level_col(pct)
+	tap={"t":now,"n":n,"col":col}
+	if cled_shows():
+		CLED["tap"]=tap
+	else:
+		LED["tap"]=tap
+	log_event("sys",f"Battery level shown ({src}): {pct} % = {n} flashes {col}"+(""if cled_shows()else " (status LED)"))
+	return f"{pct} % · {n}× {col}"
+
+
+def cled_test():
+	CLED["test_t0"]=led_now()
+	log_event("sys","RGB charge LED: test (all colours)")
+	return True
+
+
+
+def cled_channels():
+	return[_cled_int(k,0,15)for k in("cled_ch_r","cled_ch_g","cled_ch_b")]
+
+
+def cled_channel_conflict():
+	""
+	used={int(CFG.get("pca_pan_ch",0)),int(CFG.get("pca_tilt_ch",1))}
+	for k in("light_white_out","light_ir_out"):
+		v=str(CFG.get(k)or "")
+		if v.startswith("pca:")and v[4:].isdigit():
+			used.add(int(v[4:]))
+	if CFG.get("light_ir_wide"):
+		used.add(4)
+	if CFG.get("led_on",True):
+		used|=set(led_channels())
+	chs=cled_channels()
+	for c in chs:
+		if c in used or chs.count(c)>1:
+			return c
+	return None
+
+
+def cled_pca_write(pca, fr, force=False):
+	chs=cled_channels()
+	anode=CFG.get("cled_common")=="anode"
+	vals=[c*fr["br"]for c in fr["rgb"]]if fr else[0.0,0.0,0.0]
+	key=(tuple(chs),anode,tuple(round(v,3)for v in vals))
+	if not force and key==CLED.get("last"):
+		return False
+	for ch,v in zip(chs,vals):
+		on,off=led_duty(v,anode)
+		pca._set(ch,on,off)
+	CLED["last"]=key
+	return True
+
+
+_cled_hw_lights_base = Hardware._lights
+
+
+def _cled_hw_lights(self, wanted):
+	_cled_hw_lights_base(self,wanted)
+	try:
+		fr=cled_tick()
+		if self.pca is None:
+			CLED["hw"]="none";CLED["last"]=None
+			return
+		if not CFG.get("cled_on")or led_sim_live():
+			CLED["hw"]="sim"if CFG.get("cled_on")else "off"
+			if CLED.get("last")is not None:
+				cled_pca_write(self.pca,{"rgb":(0.0,0.0,0.0),"br":0.0});CLED["last"]=None
+			return
+		if cled_channel_conflict()is not None:
+			CLED["hw"]="conflict";CLED["last"]=None
+			return
+		CLED["hw"]="pca"
+		cled_pca_write(self.pca,fr)
+	except Exception as e:
+		CLED["last"]=None
+		if time.time()-CLED["err_t"]>60:
+			CLED["err_t"]=time.time()
+			log_event("servo",f"RGB charge LED error: {e}"[:160])
+
+
+
+Hardware._lights = _cled_hw_lights
+
+
+
+_led_button_event_cled = led_button_event
+
+
+
+def led_button_event(name, ev, src="GPIO"):
+	idle=name=="ack"and ev=="short"and not LED.get("alarm")and not(SOUND.get("playing")if "SOUND"in globals()else False)
+	try:
+		idle=idle and not(PROTECT["esc_t"]and time.time()<PROTECT["esc_t"])
+		tour=bool(WD_HOOK["on"])and bool(CFG.get("wandern_knopf",True))
+	except NameError:
+		tour=False
+	r=_led_button_event_cled(name,ev,src)
+	if idle and not tour and CFG.get("cled_tap_ack",True):
+		try:
+			what=cled_tap("button «Acknowledge alarm»"+(" 🧪"if src=="simulator"else ""))
+			if LED["presses"]and LED["presses"][-1].get("btn")=="ack":
+				LED["presses"][-1]["what"]=(str(LED["presses"][-1].get("what")or "")+" · 🔋 "+what).strip(" ·")
+		except Exception as e:
+			log_event("sys",f"Battery level (button): {type(e).__name__}"[:120])
+	return r
+
+
+def cled_clap_pairs():
+	""
+	out=[("0","– "+tr("off")+" –")]
+	cur=str(CFG.get("cled_tap_clap")or "0")
+	for n in(2,3,4):
+		free=str(CFG.get(f"clap_{n}")or "none")=="none"and not(n==2 and CFG.get("blinki_clap"))
+		if free or cur==str(n):
+			out.append((str(n),trf("clap {n}×",n=n)+(""if free else " ⚠ "+tr("used by the clap switch"))))
+	return out
+
+
+def cled_clap_conflict():
+	n=str(CFG.get("cled_tap_clap")or "0")
+	if n=="0":
+		return ""
+	if str(CFG.get(f"clap_{n}")or "none")!="none"or(n=="2"and CFG.get("blinki_clap")):
+		return "used by the clap switch"
+	if not CFG.get("clap_on"):
+		return "the clap switch is off (Light & sound → Clap switch)"
+	return ""
+
+
+_clap_action_cled = clap_action
+
+
+
+def clap_action(n):
+	_clap_action_cled(n)
+	try:
+		if str(n)!=str(CFG.get("cled_tap_clap")or "0")or cled_clap_conflict()or wake_clap_listens():
+			return
+		if WD_HOOK["on"]and int(CFG.get("wandern_klatschen")or 0)==int(n):
+			return
+		what=cled_tap(f"{n}× clapped")
+		SOUNDEV.update(last_act="🔋 "+what,last_act_t=time.time())
+	except Exception as e:
+		log_event("sys",f"Battery level (clap): {type(e).__name__}"[:120])
+
+
+
+QRK_CMDS["A"] = ("battery", "🔋", "Show the battery level")
+if "A" not in QRK_CMD_ORDER:
+	QRK_CMD_ORDER=QRK_CMD_ORDER+"A"
+_qrk_make_param_cled = qrk_make_param
+_qrk_what_cled = qrk_what
+_qrk_exec_cled = qrk_exec
+
+
+
+def qrk_make_param(cmd, d):
+	return("","")if cmd=="A"else _qrk_make_param_cled(cmd,d)
+
+
+
+def qrk_what(card, lang=None, icon=True):
+	if card.get("cmd")=="A":
+		return("🔋 "if icon else "")+tr("Show the battery level",norm_lang(lang))
+	return _qrk_what_cled(card,lang,icon)
+
+
+
+def qrk_exec(card, img, who="QR card"):
+	if card.get("cmd")!="A":
+		return _qrk_exec_cled(card,img,who)
+	if not CFG.get("cled_tap_qr",True):
+		return False,"switched off in the settings (Charge LED)"
+	w=cled_tap("QR card")
+	return(w!="no battery value"),(""if w!="no battery value"else w)
+
+
+def cled_inputs_text(lang=None):
+	""
+	p=[]
+	if CFG.get("cled_tap_ack",True):
+		p.append(tr("button «Acknowledge alarm» (no alarm)",lang))
+	g=str(CFG.get("cled_tap_gpio")or "")
+	if g.isdigit():
+		p.append(tr("own button",lang)+f" GPIO {g}"+(""if "batt"in led_gpio_pins()else " ⚠ "+tr("GPIO taken",lang)))
+	n=str(CFG.get("cled_tap_clap")or "0")
+	if n!="0":
+		c=cled_clap_conflict()
+		p.append(trf("clap {n}×",lang=lang,n=n)+(" ⚠ "+tr(c,lang)if c else ""))
+	if CFG.get("cled_tap_qr",True):
+		p.append(tr("QR card",lang))
+	p.append(tr("web / window",lang))
+	return tr("Show the battery level on",lang)+": "+" · ".join(p)
+
+
+
+CLED_SECTION = "Charge LED"
+TOGGLES.extend([
+	(CLED_SECTION, "cled_on", "RGB charge LED (PCA9685 channels 8 / 9 / 10)"),
+	(CLED_SECTION, "cled_sig_level", "Battery level: 1 flash in its colour every few seconds"),
+	(CLED_SECTION, "cled_sig_charging", "Charging: the battery colour breathes"),
+	(CLED_SECTION, "cled_sig_solar", "Solar charging: breathes turquoise"),
+	(CLED_SECTION, "cled_sig_full", "Full at the mains: steady, off after a minute"),
+	(CLED_SECTION, "cled_sig_mains", "Mains without battery: steady blue"),
+	(CLED_SECTION, "cled_sig_shutdown", "Shutdown soon: fast red"),
+	(CLED_SECTION, "cled_sig_fault", "Too hot / battery chip does not answer: red and blue in turn"),
+	(CLED_SECTION, "cled_tap_ack", "Show the battery level on: button «Acknowledge alarm» when there is no alarm"),
+	(CLED_SECTION, "cled_tap_qr", "Show the battery level on: QR card «Show the battery level»"),
+])
+SLIDERS.extend([
+	(CLED_SECTION, "cled_bright", "Brightness (%)", 5, 100, 5),
+	(CLED_SECTION, "cled_night_bright", "Brightness at night (%)", 1, 50, 1),
+	(CLED_SECTION, "cled_pct_hi", "Green above (%)", 30, 95, 5),
+	(CLED_SECTION, "cled_pct_mid", "Yellow from (%)", 10, 80, 5),
+	(CLED_SECTION, "cled_pct_low", "Orange from (%) - below red", 5, 50, 1),
+	(CLED_SECTION, "cled_level_s", "Battery flash every (s)", 3, 60, 1),
+	(CLED_SECTION, "cled_full_s", "Full: green for (s)", 0, 600, 10),
+	(CLED_SECTION, "cled_hot_c", "Too hot from (°C, sensor in the housing)", 35, 70, 1),
+	(CLED_SECTION, "cled_ch_r", "PCA9685 channel red", 0, 15, 1),
+	(CLED_SECTION, "cled_ch_g", "PCA9685 channel green", 0, 15, 1),
+	(CLED_SECTION, "cled_ch_b", "PCA9685 channel blue", 0, 15, 1),
+])
+TEXTS.extend([
+	(CLED_SECTION, "cled_night", "At night", "enum", "cled_night"),
+	(CLED_SECTION, "cled_tap_gpio", "Show the battery level on: own button (GPIO)", "enum", "btn_gpio"),
+	(CLED_SECTION, "cled_tap_clap", "Show the battery level on: clapping", "enum", "cled_clap"),
+	(CLED_SECTION, "cled_col_hi", "Colour battery high", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_mid", "Colour battery medium", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_low", "Colour battery low", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_crit", "Colour battery very low", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_solar", "Colour «Solar charging»", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_full", "Colour «Full»", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_mains", "Colour «Mains without battery»", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_shutdown", "Colour «Shutdown soon»", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_fault1", "Colour «Fault» 1", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_fault2", "Colour «Fault» 2", "enum", "led_colours"),
+	(CLED_SECTION, "cled_common", "LED type", "enum", "led_common"),
+])
+TEXT_SPECS.update({k: (kind, extra) for s, k, l, kind, extra in TEXTS if s == CLED_SECTION})
+SECTIONS.append(CLED_SECTION)
+MENU_TITLES.setdefault(CLED_SECTION, CLED_SECTION)
+TK_SUB_ICONS[CLED_SECTION] = "🔋"
+SIMPLE_SECTIONS.add(CLED_SECTION)
+SIMPLE_KEYS.update({"cled_on", "cled_night", "cled_tap_ack"})
+for _g in TK_GROUPS:
+	if _g[0]=="lightsound"and CLED_SECTION not in _g[2]:
+		_g[2].insert(_g[2].index("Status LED")+1 if "Status LED"in _g[2]else len(_g[2]),CLED_SECTION)
+_CLED_SIG_HELP = ("What the RGB charge LED shows, each line can be switched off: battery level (1 flash every 10 s: green over 60 %, "
+				  "yellow 30-60 %, orange 15-30 %, red below), charging (the battery colour breathes), solar charging (turquoise), full at "
+				  "the mains (green, off after a minute), mains without battery (blue), shutdown soon (fast red), too hot or the battery "
+				  "chip does not answer (red and blue in turn).")
+SET_HELP.update({
+	"cled_on": ("A second colour LED for the battery, on the PCA9685 of the servos (channels 8 / 9 / 10 by default, common cathode or "
+				"anode). The green charge LED on GPIO 13 stays as it is (Settings → Power supply → Battery) - both may be on.", "Off (until it is wired)."),
+	**{k: (_CLED_SIG_HELP, "On.") for k in ("cled_sig_level", "cled_sig_charging", "cled_sig_solar", "cled_sig_full", "cled_sig_mains",
+											"cled_sig_shutdown", "cled_sig_fault")},
+	"cled_tap_ack": ("Press «Acknowledge alarm» shortly when there is no alarm: the charge LED flashes 1-5 times in the battery colour "
+					 "(20 % each; without an RGB charge LED the status LED does it). With an alarm the button acknowledges as always. "
+					 "During a hike it sets the tour mark instead.", "On."),
+	"cled_tap_qr": ("A QR card «Show the battery level» from the card workshop works like the button.", "On."),
+	"cled_tap_gpio": ("An own button from a free GPIO to ground (internal pull-up). Only free GPIOs are offered: never the GPIO of another "
+					  "button, of the charge LED or of a Geekworm X1206.", "None."),
+	"cled_tap_clap": ("Clapping n times shows the battery level. Only counts that do nothing else are offered (clap switch «nothing», 2× "
+					  "not with Blinki); the clap switch must be on.", "Off."),
+	"cled_night": ("At night (dark): like the status LED, as by day, dimmed, off, or only important (fault, shutdown soon). Showing the "
+				   "battery level on request always works.", "Like the status LED."),
+})
+
+
+def _cled_choice_pairs(key):
+	extra=(TEXT_SPECS.get(key)or(None,None))[1]
+	if extra=="cled_night":
+		return[("status",tr("like the status LED")),("normal",tr("as by day")),("dim",tr("dimmed")),("off",tr("LED off at night")),
+				("important",tr("only important"))]
+	if extra=="cled_clap":
+		return cled_clap_pairs()
+	return None
+
+
+_text_choice_pairs_cled_base = text_choice_pairs
+
+
+
+def text_choice_pairs(key):
+	p=_cled_choice_pairs(key)
+	return p if p is not None else _text_choice_pairs_cled_base(key)
+
+
+
+def cled_api(lang=None):
+	L=norm_lang(lang)if lang else cur_lang()
+	try:
+		cled_tick()
+	except Exception:
+		pass
+	s=dict(STATE.get("cled")or{})
+	hw={"pca":tr("PCA9685 channels",L)+" "+"/".join(str(c)for c in cled_channels()),"sim":"🧪 "+tr("with the simulator: on the status LED",L),
+		  "none":tr("no PCA9685 found",L),"off":tr("off",L),
+		  "conflict":tr("channel {n} is used by a servo, a light or the status LED",L).replace("{n}",str(cled_channel_conflict()))}.get(CLED["hw"],"")
+	gl=STATE.get("charge_led")or{}
+	gpio=(tr("Charge LED",L)+f" GPIO {gl.get('gpio')}: "+tr(CHARGE_LED_MODE_NAMES.get(gl.get("mode")or "off","off"),L))if CFG.get("charge_led_on",True)else tr("Charge LED: off",L)
+	return{"ok":True,"label":cled_label(L),"hw":hw if CFG.get("cled_on")else "","gpio":gpio,"inputs":cled_inputs_text(L),"cled":s,
+			"pct_hex":LED_HEX.get(s.get("pct_col")or "off","#39424e")}
+
+
+def cled_routes(app, reply, body):
+	from flask import request
+
+	@app.route("/api/cled",methods=["GET","POST"])
+	def api_cled():
+		if request.method=="GET":
+			return reply(cled_api(request.args.get("lang")))
+		d=body();a=d.get("action")
+		if a=="test":
+			cled_test()
+			if not CFG.get("cled_on"):
+				led_test()
+		elif a=="show":
+			cled_tap("web")
+		else:
+			return reply({"ok":False,"error":"unknown action"},400)
+		return reply(cled_api(d.get("lang")))
+
+
+_led_routes_cled_base = led_routes
+
+
+
+def led_routes(app, reply, body):
+	_led_routes_cled_base(app,reply,body)
+	cled_routes(app,reply,body)
+
+
+CLED_JS = _zd('639zzzzzzzl_lade_led_rgb/CLED_JS', "")
+CLED_JS_KEYS = ["Show the battery level", "Test charge LED"]
+_CLED_GRP_OLD = '{sec: "Status LED", title: "Status LED & buttons", ic: "🔴"}, '
+if _CLED_GRP_OLD in WEB_PAGE and '{sec: "Charge LED"' not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace(_CLED_GRP_OLD,_CLED_GRP_OLD+'{sec: "Charge LED", title: "Charge LED", ic: "🔋"}, ',1)
+_CLED_SEC = 'if (sec.id === "Status LED" && window.ledPanel) ledPanel(d);'
+if _CLED_SEC in WEB_PAGE and "window.cledPanel) cledPanel(d)" not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace(_CLED_SEC,_CLED_SEC+'\n    if (sec.id === "Charge LED" && window.cledPanel) cledPanel(d);   // 639zzzzzzzl',1)
+WEB_PAGE = WEB_PAGE.replace("</body>", CLED_JS.replace("/*CLEDDE*/{}", "/*CLEDDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in CLED_JS_KEYS}, ensure_ascii=False), 1) + "</body>", 1)
+
+
+
+_cled_tk_build_section_base = App._build_section
+
+
+def _cled_tk_build_section(self, sec, sbody, settings_parent=None):
+	_cled_tk_build_section_base(self,sec,sbody,settings_parent)
+	if sec!=CLED_SECTION:
+		return
+	try:
+		_cled_tk_panel(self,sbody)
+	except Exception as e:
+		log_event("sys",f"Window: charge LED section: {e}"[:160])
+
+
+def _cled_tk_panel(app, sbody):
+	row=tk.Frame(sbody,bg=C["panel"]);row.pack(fill="x",pady=(4,0))
+	cv=tk.Canvas(row,width=26,height=26,bg=C["panel"],highlightthickness=0,bd=0);cv.pack(side="left",padx=(0,8))
+	dot=cv.create_oval(4,4,22,22,fill="#000000",outline=C["line"],width=3)
+	lbl=ttk.Label(row,text="",style="Mut.TLabel",wraplength=300,justify="left");lbl.pack(side="left",fill="x",expand=True)
+	bf=ttk.Frame(sbody);bf.pack(fill="x",pady=(6,0))
+	ttk.Button(bf,text="🔋 "+tr("Show the battery level"),command=lambda:cled_tap("window")).pack(side="left",expand=True,fill="x",padx=(0,4))
+	ttk.Button(bf,text="💡 "+tr("Test charge LED"),command=lambda:(cled_test(),None if CFG.get("cled_on")else led_test())).pack(side="left",expand=True,fill="x")
+	ins=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left");ins.pack(anchor="w",pady=(4,0))
+
+	def tick():
+		try:
+			if not lbl.winfo_exists():
+				return
+			j=cled_api()
+			s=j["cled"]
+			cv.itemconfig(dot,fill=s.get("rgb")if s.get("br",0)>0 else "#000000",outline=j.get("pct_hex")or C["line"])
+			lbl.config(text="\n".join(x for x in(j["label"],j["hw"],j["gpio"])if x))
+			ins.config(text=j["inputs"])
+			app.root.after(150,tick)
+		except Exception:
+			pass
+	tick()
+
+
+
+App._build_section = _cled_tk_build_section
+
+
+
+_CLED_HELP = _zd('639zzzzzzzl_lade_led_rgb/CLED_HELP', ())
+for _a, _b in _CLED_HELP:
+	if _a in HELP_PAGE and _b not in HELP_PAGE:
+		HELP_PAGE=HELP_PAGE.replace(_a,_a+_b,1)
+
+
+_HX_BLINK = _zd_hxk('639zzzzzzzl_lade_led_rgb/HX_BLINK', [
+	('Update running', 'Update läuft'),
+	('Light comes on', 'Licht geht an'),
+	('I see you', 'Ich sehe dich'),
+	('No internet', 'Kein Internet'),
+	('Recording', 'Aufnahme'),
+	('Following / patrol', 'Folgen / Patrouille'),
+	('Guests expected', 'Gäste erwartet'),
+	('Battery level', 'Akkustand'),
+	('only important', 'nur Wichtiges'),
+	('night: only important', 'nachts nur Wichtiges'),
+	('«I see you»: 2 flashes when a person is seen while the protection is off', '«Ich sehe dich»: 2 Blitze, wenn bei ausgeschaltetem Schutz eine Person erkannt wird'),
+	('Guests expected: steady colour', 'Gäste erwartet: Farbe dauernd'),
+	('The light comes on soon: 2 flashes before the deterrence light', 'Licht geht gleich an: 2 Blitze vor dem Abschreck-Licht'),
+	('Recording: a short dot every 3 s', 'Aufnahme läuft: kurzer Punkt alle 3 s'),
+	('Following / patrol: the colour breathes', 'Folgen / Patrouille: die Farbe atmet'),
+	('No network / internet: 2 flashes every 10 s', 'Kein Netz / Internet: 2 Blitze alle 10 s'),
+	('Update running: the colour breathes (do not pull the plug)', 'Update läuft: die Farbe atmet (Stecker nicht ziehen)'),
+	('«I see you» at most every (s)', '«Ich sehe dich» höchstens alle (s)'),
+	('Colour «I see you»', 'Farbe «Ich sehe dich»'),
+	('Colour «Guests expected»', 'Farbe «Gäste erwartet»'),
+	('Colour «Light comes on»', 'Farbe «Licht geht an»'),
+	('Colour «Recording»', 'Farbe «Aufnahme»'),
+	('Colour «Following / patrol»', 'Farbe «Folgen / Patrouille»'),
+	('Colour «No internet»', 'Farbe «Kein Internet»'),
+	('Colour «Update running»', 'Farbe «Update läuft»'),
+	('Signals to the people around, each can be switched off and has its own colour: «I see you» (blue, 2 flashes), guests expected (turquoise, steady), the light comes on soon (white, 2 flashes), recording (a short red dot every 3 s), following / patrol (orange, breathing), no internet (yellow, 2 flashes every 10 s), update running (violet, breathing). Alarm and faults always come first.', 'Zeichen an die Leute in der Nähe, jedes einzeln abschaltbar und mit eigener Farbe: «Ich sehe dich» (blau, 2 Blitze), Gäste erwartet (türkis, dauernd), Licht geht gleich an (weiss, 2 Blitze), Aufnahme (kurzer roter Punkt alle 3 s), Folgen / Patrouille (orange, atmend), kein Internet (gelb, 2 Blitze alle 10 s), Update läuft (violett, atmend). Alarm und Störungen gehen immer vor.'),
+	('RGB charge LED', 'RGB-Lade-LED'),
+	('RGB charge LED: off', 'RGB-Lade-LED: aus'),
+	('RGB charge LED (PCA9685 channels 8 / 9 / 10)', 'RGB-Lade-LED (PCA9685 Kanal 8 / 9 / 10)'),
+	('battery level: 1 flash every few seconds', 'Akkustand: 1 Blitz alle paar Sekunden'),
+	('charging: breathing', 'lädt: atmet'),
+	('solar charging: breathing', 'Solar lädt: atmet'),
+	('full at the mains: steady, then off', 'voll am Netz: dauernd, dann aus'),
+	('mains without battery: steady', 'Netz ohne Akku: dauernd'),
+	('shutdown soon: fast', 'Abschalten droht: schnell'),
+	('fault: two colours in turn', 'Fehler: zwei Farben im Wechsel'),
+	('off at night', 'nachts aus'),
+	('too hot', 'zu heiss'),
+	('the battery chip does not answer', 'der Akku-Chip antwortet nicht'),
+	('Battery', 'Akku'),
+	('Battery level: 1 flash in its colour every few seconds', 'Akkustand: 1 Blitz in seiner Farbe alle paar Sekunden'),
+	('Charging: the battery colour breathes', 'Lädt: die Akkufarbe atmet'),
+	('Solar charging: breathes turquoise', 'Solar lädt: atmet türkis'),
+	('Full at the mains: steady, off after a minute', 'Voll am Netz: dauernd, nach einer Minute aus'),
+	('Mains without battery: steady blue', 'Netz ohne Akku: blau dauernd'),
+	('Shutdown soon: fast red', 'Abschalten droht: rot schnell'),
+	('Too hot / battery chip does not answer: red and blue in turn', 'Zu heiss / Akku-Chip antwortet nicht: rot und blau im Wechsel'),
+	('Show the battery level on: button «Acknowledge alarm» when there is no alarm', 'Akkustand zeigen auf: Taste «Alarm quittieren», wenn kein Alarm ist'),
+	('Show the battery level on: QR card «Show the battery level»', 'Akkustand zeigen auf: QR-Karte «Akkustand zeigen»'),
+	('Show the battery level on: own button (GPIO)', 'Akkustand zeigen auf: eigene Taste (GPIO)'),
+	('Show the battery level on: clapping', 'Akkustand zeigen auf: Klatschen'),
+	('Show the battery level on', 'Akkustand zeigen auf'),
+	('Show the battery level', 'Akkustand zeigen'),
+	('Test charge LED', 'Lade-LED testen'),
+	('Green above (%)', 'Grün über (%)'),
+	('Yellow from (%)', 'Gelb ab (%)'),
+	('Orange from (%) - below red', 'Orange ab (%) – darunter rot'),
+	('Battery flash every (s)', 'Akku-Blitz alle (s)'),
+	('Full: green for (s)', 'Voll: grün während (s)'),
+	('Too hot from (°C, sensor in the housing)', 'Zu heiss ab (°C, Fühler im Gehäuse)'),
+	('Colour battery high', 'Farbe Akku hoch'),
+	('Colour battery medium', 'Farbe Akku mittel'),
+	('Colour battery low', 'Farbe Akku tief'),
+	('Colour battery very low', 'Farbe Akku sehr tief'),
+	('Colour «Solar charging»', 'Farbe «Solar lädt»'),
+	('Colour «Full»', 'Farbe «Voll»'),
+	('Colour «Mains without battery»', 'Farbe «Netz ohne Akku»'),
+	('Colour «Shutdown soon»', 'Farbe «Abschalten droht»'),
+	('Colour «Fault» 1', 'Farbe «Fehler» 1'),
+	('Colour «Fault» 2', 'Farbe «Fehler» 2'),
+	('like the status LED', 'wie die Status-LED'),
+	('clap {n}×', '{n}× klatschen'),
+	('used by the clap switch', 'schon vom Klatschschalter belegt'),
+	('the clap switch is off (Light & sound → Clap switch)', 'der Klatschschalter ist aus (Licht & Ton → Klatschschalter)'),
+	('button «Acknowledge alarm» (no alarm)', 'Taste «Alarm quittieren» (ohne Alarm)'),
+	('own button', 'eigene Taste'),
+	('GPIO taken', 'GPIO belegt'),
+	('QR card', 'QR-Karte'),
+	('web / window', 'Web / Fenster'),
+	('switched off in the settings (Charge LED)', 'in den Einstellungen ausgeschaltet (Lade-LED)'),
+	('with the simulator: on the status LED', 'mit dem Simulator: auf der Status-LED'),
+	('channel {n} is used by a servo, a light or the status LED', 'Kanal {n} ist schon von einem Servo, Licht oder der Status-LED belegt'),
+	('Off (until it is wired).', 'Aus (bis sie angeschlossen ist).'),
+	('None.', 'Keine.'),
+	('Off.', 'Aus.'),
+	('Like the status LED.', 'Wie die Status-LED.'),
+	(_CLED_SIG_HELP, 'Was die RGB-Lade-LED zeigt, jede Zeile einzeln abschaltbar: Akkustand (1 Blitz alle 10 s: grün über 60 %, gelb 30–60 %, orange 15–30 %, rot darunter), lädt (die Akkufarbe atmet), Solar lädt (türkis), voll am Netz (grün, nach einer Minute aus), Netz ohne Akku (blau), Abschalten droht (rot schnell), zu heiss oder der Akku-Chip antwortet nicht (rot und blau im Wechsel).'),
+	(SET_HELP['cled_on'][0], 'Eine zweite Farb-LED für den Akku, am PCA9685 der Servos (ab Werk Kanal 8 / 9 / 10, gemeinsame Kathode oder Anode). Die grüne Lade-LED an GPIO 13 bleibt wie sie ist (Einstellungen → Strom → Akku) – beide dürfen an sein.'),
+	(SET_HELP['cled_tap_ack'][0], '«Alarm quittieren» kurz drücken, wenn kein Alarm ist: die Lade-LED blitzt 1–5 Mal in der Akkufarbe (je 20 %; ohne RGB-Lade-LED macht es die Status-LED). Mit Alarm quittiert die Taste wie immer. Während einer Wanderung setzt sie stattdessen die Tour-Marke.'),
+	(SET_HELP['cled_tap_qr'][0], 'Eine QR-Karte «Akkustand zeigen» aus der Karten-Werkstatt wirkt wie die Taste.'),
+	(SET_HELP['cled_tap_gpio'][0], 'Eine eigene Taste von einem freien GPIO gegen Masse (interner Pull-up). Angeboten werden nur freie GPIOs: nie der GPIO einer anderen Taste, der Lade-LED oder eines Geekworm X1206.'),
+	(SET_HELP['cled_tap_clap'][0], 'n-mal klatschen zeigt den Akkustand. Angeboten werden nur Anzahlen, die sonst nichts tun (Klatschschalter «nichts», 2× nicht mit Blinki); der Klatschschalter muss an sein.'),
+	(SET_HELP['cled_night'][0], 'Nachts (dunkel): wie die Status-LED, wie am Tag, gedimmt, aus oder nur Wichtiges (Fehler, Abschalten droht). Akkustand zeigen auf Wunsch geht immer.'),
+])
+for _k, _v in _HX_BLINK.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+led_web_de_refresh()
+
+
+def cled_web_de_refresh():
+	""
+	global WEB_PAGE
+	m=re.search(r"/\*CLEDDE\*/(\{.*?\});",WEB_PAGE)
+	if m:
+		WEB_PAGE=WEB_PAGE[:m.start(1)]+json.dumps({_k:DE.get(_k,_k)for _k in CLED_JS_KEYS},ensure_ascii=False)+WEB_PAGE[m.end(1):]
+
+
+cled_web_de_refresh()
+
+
+
+led_rate_max = _zd_fn('639zzzzzzzl_lade_led_rgb/led_rate_max()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+blink_selftest = _zd_fn('639zzzzzzzl_lade_led_rgb/blink_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Blink language of both LEDs, RGB charge LED, battery level on request (163a / 639zzzzzzzl)", blink_selftest))
 
 
 

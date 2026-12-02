@@ -1130,8 +1130,8 @@ LED_LAYER_NAMES["morse"] = "Morse"
 
 
 # wraps: led_frame
-def led_frame(now, level="off", arming=False, dark=False):   # + 639zzz: Morse with the status LED (white, on / off)
-    fr = _led_frame_morse(now, level, arming, dark)
+def led_frame(now, level="off", arming=False, dark=False, sig=None):   # + 639zzz: Morse with the status LED (white, on / off)
+    fr = _led_frame_morse(now, level, arming, dark, sig)
     tx = MORSE["tx"]
     if tx is None or "led" not in tx["outs"] or not CFG.get("led_on", True):
         return fr
