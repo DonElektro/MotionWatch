@@ -15291,6 +15291,13 @@
   "it": "Seduti fuori (portano le sedie, restano un po’)",
   "rm": "Seser dadora (portan sutgas, restan in mument)"
  },
+ "Draussen. Und so still.": {
+  "en": "Outside. And so quiet.",
+  "fr": "Dehors. Et si calme.",
+  "it": "Fuori. E che silenzio.",
+  "rm": "Ordaifer. Ed uschè quiet.",
+  "?": "rm: K6 ohne Nebel 02.12.2026 (Korrekturlesen)"
+ },
  "Dreh dich, bis die Linie auf der Karte zur Landschaft passt": {
   "en": "Turn until the line on the map matches the landscape",
   "fr": "Tourne-toi jusqu’à ce que la ligne de la carte corresponde au paysage",
@@ -34130,6 +34137,13 @@
   "rm": "Maggie – siglia!",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Maggie … schau dir das an.": {
+  "en": "Maggie … look at that.",
+  "fr": "Maggie … regarde ça.",
+  "it": "Maggie … guarda un po’.",
+  "rm": "Maggie … guarda quai.",
+  "?": "rm: K6 ohne Nebel 02.12.2026 (Korrekturlesen)"
+ },
  "Maggie, der kleine Terrier mit der guten Nase": {
   "en": "Maggie, the little terrier with the good nose",
   "fr": "Maggie, le petit terrier au bon flair",
@@ -45877,6 +45891,13 @@
   "fr": "soleil au %s",
   "it": "sole a %s",
   "rm": "sulegl en il %s"
+ },
+ "Sonne, kein Wind, kein Netz. Perfektes Wetter, um verloren zu gehen.": {
+  "en": "Sun, no wind, no signal. Perfect weather for getting lost.",
+  "fr": "Du soleil, pas de vent, pas de réseau. Le temps idéal pour se perdre.",
+  "it": "Sole, niente vento, niente rete. Il tempo perfetto per perdersi.",
+  "rm": "Sulegl, nagin vent, nagina rait. Bell'aura perfetga per sa perder.",
+  "?": "rm: K6 ohne Nebel 02.12.2026 (Korrekturlesen)"
  },
  "Sonnenaufgang": {
   "en": "Sunrise",

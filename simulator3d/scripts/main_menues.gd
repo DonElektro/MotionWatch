@@ -1171,9 +1171,10 @@ func _fold_setup() -> void:
 			main.mine_on = true
 			for b in main.fold_bodies + main.sub_bodies:
 				main._fold_keep(b)
-	main.start_groups = false                              # 3.23: the switch is gone - an old saved value is ignored, the start is «Meine Ansicht»
-	main._fold_own()
-	main.mine_on = true
+	main.start_groups = false                              # 3.23: the switch is gone - an old saved value is ignored
+	# 02.12.2026 (Besitzer): every start shows everything closed, like «Alle zuklappen» - whatever was saved. The own state
+	# («Meine Ansicht», fold_mem) stays kept: the button «Meine Ansicht» brings it back.
+	main._fold_all("close")
 
 
 func _fold_own() -> void:

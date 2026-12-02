@@ -2,7 +2,7 @@ extends RefCounted
 ## «Die Karte des Grossvaters» – Kapitel 6 «Das versteckte Tal» (Entwurf 29.11.2026, Entscheide des Besitzers in
 ## AUFTEILUNG_K5_K6.md): am Morgen nach dem Sonnenaufgang führt hinten in der Kristallkluft (Tschingelspitz, Westflanke)
 ## ein enger Gang nach Westen in ein Tal, das auf keiner Karte steht. Die Figur und Maggie gehen allein (Lia wartet in der
-## Kammer), ein ganzer Tag vom Morgennebel bis zur Dämmerung, sechs Abschnitte: Kammer und Spalt · Felsband · Urwald ·
+## Kammer), ein ganzer klarer Tag vom Morgen bis zur Dämmerung (ohne Nebel, Besitzer 02.12.2026), sechs Abschnitte: Kammer und Spalt · Felsband · Urwald ·
 ## Schlucht · Alpwiese · Talende. Fünf Tagebuchseiten des {bezug}s (er hielt das Tal geheim, um es zu schützen), zwölf
 ## Steinmannli, ein weisser Steinbock, der an den schwierigen Stellen leise den Weg zeigt. Funde werden fotografiert, nicht
 ## mitgenommen. Offenes Ende am fremden Zeichen. Danach ist das Tal im «Frei erkunden» freigeschaltet – nur über die Kammer.
@@ -17,7 +17,7 @@ const ENDE := "Ende von Kapitel 6 – Fortsetzung folgt."
 
 const ACHSE := [Vector2(0.0, 0.0), Vector2(1.0, 0.0)]
 const LAGER := Vector2(-760.0, 540.0)
-const START := {"wetter": "fog", "stunde": 7.25}
+const START := {"wetter": "clear", "stunde": 7.25}   # 02.12.2026: a clear day, no fog
 const DATUM := {"year": 2026, "month": 7, "day": 15}   # the sun of a summer day (5:40 to 21:20) all year, like kit_k6_welt (02.12.2026)
 const BODEN := "res://scripts/k6_boden.gd"
 
@@ -206,7 +206,7 @@ const TIERE := [
 	["luchs", "Luchs", ["lynx"]], ["wolf", "Wolf", ["wolf"]], ["schneehase", "Schneehase", ["berg_snowhare"]],
 ]
 
-# the hour of the day in every scene (it runs on slowly between): a whole day, the morning fog to the dusk
+# the hour of the day in every scene (it runs on slowly between): a whole clear day, the morning to the dusk
 const ZEITEN := {"s01_kluft": 7.25, "s02_risse": 7.4, "s03_maggie": 7.5, "s04_gang": 7.6, "s05_nebel": 8.3, "s06_gabelung": 8.6,
 		"s07_kanzel": 9.2, "s08_stufen": 9.4, "s09_gemsband": 9.6, "s10_urwald": 10.3, "s11_waldrand": 11.3, "s12_spalt": 12.0,
 		"s13_steg": 12.3, "s14_gumpe": 12.6, "s15_fall1": 12.9, "s16_vorhang": 13.4, "s17_wiese": 15.0, "s18_rastplatz": 16.0,
@@ -263,15 +263,14 @@ const SZENEN := [
 			"hinweise": [[25.0, "Zu niedrig zum Gehen: zweimal C (Handy: Ducken, dann Kriechen).", "blinki"]]},
 		{"ziel": "Seitwärts durch den Spalt hinaus (Aktion)", "bis": "aktion:zwaengen",
 			"hinweise": [[15.0, "Am Ende: Aktion = seitwärts durchzwängen.", "blinki"]]}]},
-	{"id": "s05_nebel", "titel": "Nebel", "start": [-890.0, 493.0], "blick": [-905.0, 488.0], "schritte": [
+	{"id": "s05_nebel", "titel": "Draussen", "start": [-890.0, 493.0], "blick": [-905.0, 488.0], "schritte": [
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
-			{"t": 0.0, "k": "nebel6", "an": true},
 			{"t": 0.0, "k": "lampe6", "an": false},
 			{"t": 0.0, "k": "setzen", "s": -890.0, "q": 493.0},
 			{"t": 0.0, "k": "shot", "art": "fix", "s": -895.0, "q": 490.0, "h": 1.5, "blick": [-889.6, 493.2, 1.2], "d": 6.0, "ziel": [-890.0, 493.0, 0.0], "groesse": 1.7},
-			{"t": 0.3, "k": "sag", "wer": "figur", "text": "Ich sehe gar nichts."},
-			{"t": 2.6, "k": "sag", "wer": "blinki", "text": "Luftfeuchtigkeit 100 Prozent. Prognose: in 20 Minuten Sicht. Bis dahin: ich sehe auch nichts."},
+			{"t": 0.3, "k": "sag", "wer": "figur", "text": "Draussen. Und so still."},
+			{"t": 2.6, "k": "sag", "wer": "blinki", "text": "Sonne, kein Wind, kein Netz. Perfektes Wetter, um verloren zu gehen."},
 			{"t": 7.4, "k": "hufspuren"},
 			{"t": 7.6, "k": "shot", "art": "nah", "s": -889.0, "q": 493.0, "h": 0.1, "r": 1.4, "d": 4.0},
 			{"t": 7.8, "k": "sag", "wer": "blinki", "text": "Jemand war hier. Jemand mit vier Beinen und keiner Stirnlampe."}]},
@@ -294,8 +293,7 @@ const SZENEN := [
 			{"t": 0.0, "k": "musik", "z": "entdeckung"},
 			{"t": 0.0, "k": "setzen", "s": -1022.0, "q": 433.0},
 			{"t": 0.0, "k": "shot", "art": "schulter", "blick": [-1150.0, 470.0, 8.0], "d": 4.0},
-			{"t": 0.4, "k": "sag", "wer": "erzaehler", "text": "Dann reisst der Nebel auf."},
-			{"t": 1.0, "k": "nebel6", "an": false, "s": 6.0},
+			{"t": 0.4, "k": "sag", "wer": "figur", "text": "Maggie … schau dir das an."},
 			{"t": 1.0, "k": "zeit", "h": 9.2},
 			{"t": 4.2, "k": "shot", "art": "fix", "tal": [-1019.0, 438.0], "h": 3.2, "blick_tal": [-1180.0, 500.0, 12.0], "d": 9.0},
 			{"t": 4.6, "k": "sag", "wer": "erzaehler", "text": "Unten ein grünes Tal. Dunkler Arvenwald, ein silberner Bach, Wasserfälle, eine Wiese voller Blumen. Kein Weg, kein Dach, kein Zaun."},

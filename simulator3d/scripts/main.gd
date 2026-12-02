@@ -1420,8 +1420,31 @@ func set_scene(id: String) -> bool:
 	_update_temps()
 	_spot_refresh()
 	_only_refresh()                                # 3D-4.28: settings shown only in one scene
+	ansicht_zur_mitte()                            # 02.12.2026 (Besitzer): a new scene - the view starts in its middle
 	_sync_ui()
 	return true
+
+
+func ansicht_zur_mitte() -> void:
+	"""the view camera (not MoveEye's) in the middle of the scene: behind MoveEye (the middle of every scene; the Bergtal
+	keeps it at the origin), 10 m back and 8 m up (over bushes and small trees), looking over it a little ahead - MoveEye in the lower middle of the view.
+	Films and stories that set the view themselves after set_scene() still win (they come later)."""
+	if view_cam == null:
+		return
+	if fly_tw != null:
+		fly_tw.kill()
+	follow = false
+	var c := Vector3.ZERO
+	var dir := Vector3(0, 0, -1)
+	if rig != null and is_instance_valid(rig) and rig.is_inside_tree():
+		c = rig.global_position
+		dir = Vector3(-sin(rig.rotation.y), 0, -cos(rig.rotation.y))
+	c.y = ground_y(c.x, c.z)
+	var eye := c - dir * 10.0 + Vector3(0, 8.0, 0)
+	eye.y = maxf(eye.y, ground_y(eye.x, eye.z) + 2.5)
+	view_cam.global_transform = Transform3D(Basis(), eye).looking_at(c + dir * 3.0 + Vector3(0, 0.5, 0), Vector3.UP)
+	yaw = view_cam.rotation.y
+	pitch = view_cam.rotation.x
 
 
 func scene_spot(id: String) -> String:

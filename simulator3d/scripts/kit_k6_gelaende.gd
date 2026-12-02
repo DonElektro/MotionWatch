@@ -97,7 +97,7 @@ const ANKER := {
 	"gang_eng_2": [-877.1, 493.7, 270.0],  # Gang: kriechen (0.55 m hoch, t 0.72–0.79)
 	"gang_ritze": [-881.2, 494.5, 180.0],  # Tagebuchseite 1: Dose in einer Ritze am Ende des Gangs (Maggie holt sie)
 	"spalt": [-884.0, 495.0, 270.0],  # Ausgang des Gangs: der senkrechte Spalt (Felsplatten links und rechts, 1 m breit)
-	"spalt_absatz": [-893.0, 492.0, 250.0],  # Felsabsatz draussen (Nebel, Stille)
+	"spalt_absatz": [-893.0, 492.0, 250.0],  # Felsabsatz draussen (Stille, erster Blick hinaus)
 	"hufspuren": [-889.0, 493.0, 0.0],  # Hufspuren im Staub am Ausgang
 	# section 2
 	"gabelung": [-962.0, 460.0, 250.0],  # Rätsel 2: drei Steinhaufen an der Gabelung

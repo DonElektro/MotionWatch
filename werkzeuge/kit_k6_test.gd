@@ -366,7 +366,9 @@ func _teil1(als_start := false) -> void:
 	ok = await _bis(func(): return szene() == "s05_nebel" or k.phase == "film", 5.0)
 	pruef(ok, "seitwärts durchgezwängt: draussen")
 	await filme_weg()
-	pruef(k.k3.nebel_an, "draussen: Nebel")
+	# 02.12.2026 (Besitzer): no fog after the passage - a clear day, the valley in sight
+	pruef(not k.k3.nebel_an and k.k3.welt != null and float(k.k3.welt.nebel) < 0.01 and str(m.weather) == "clear",
+			"draussen: kein Nebel, klarer Tag (nebel %s, Wetter %s)" % [k.k3.welt.nebel if k.k3.welt != null else -1, m.weather])
 	k.lampe_schalten(false)
 
 
@@ -389,6 +391,7 @@ func _teil2(als_start := false) -> void:
 	ok = await geh([[-994.0, 444.0], [-1020.0, 432.0]], 0.7)
 	await filme_weg()
 	pruef(ok and szene() == "s07_kanzel", "die Kanzel: der erste Blick")
+	pruef(k.k3.welt == null or float(k.k3.welt.nebel) < 0.01, "der erste Blick: kein Nebel, das Tal klar")
 	pruef(k.k3.album.has("steinbock"), "der weisse Steinbock (Blinki macht das Foto)")
 	await aktion_bei(-1023.2, 435.0)
 	ok = await _bis(func(): return k.funde.has("seite2"), 4.0)
