@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-02 23:10",
+ "generated": "2026-12-03 00:46",
  "versions": [
   {
-   "version": "4.34.0",
-   "file": "webcam_bewegung_4_34_0.py",
+   "version": "4.34.1",
+   "file": "webcam_bewegung_4_34_1.py",
    "url": "",
-   "sha256": "7cad69736198f738ec6a3faa2b707874322213d4bbfa9d526a8cfb662f3b1e78",
-   "date": "2026-12-02 23:04",
-   "notes": "🔄 Homepage (Host) findet den Homepage-Ordner selbst – über die MoveEye-Startseite oder den Simulator im Browser (Sim/); MW_HP_ORDNER braucht es nicht mehr. Genau ein Treffer wird von selbst genommen, sonst wählt der Admin unter Mehr. Bauen: ein Teil allein zeigen – «Nur dieses Teil», Doppeltipp aufs Teil, «Alle Teile» zurück (5.4 und v6 Beta; auf dem Handy wird das Teil nicht mehr abgeschnitten). Gehäuse v6 Beta (geh6-beta-3): das 3D-Modell zeigt jetzt auch Pan-Servo, beide Servohörner, Kugeln, Lager 61800 und den Stift.",
-   "size": 3777007,
-   "sig": "12d08a3cf6cfbb5d700e6593743a6a59dc8af07808fdaad25e6487cc04ae528da0e973e535a7567aaee74968f03dcc971e94a4ade749decc4278c2add43acc05",
+   "sha256": "228ea06b9854d573c19f78b9aeaa57c1498cfa618294457515fe0a532b8be98c",
+   "date": "2026-12-03 00:46",
+   "notes": "Blinki-Cloud: Anthropic Messages ohne temperature (neue Modelle), bei api.anthropic.com gilt das Format automatisch, klare Fehlermeldungen mit Hinweis (Schlüssel, Format/Adresse, Guthaben, Störung) in 5 Sprachen.",
+   "size": 3777123,
+   "sig": "03e37d8cd12bf5766c87a71d26243b17aa850706df8466da82039cb13752b43d6021c7d98106ae598f527ae1711d02a7bb1308eff45f2aaee711231bbec5b806",
    "data": {
-    "file": "moveeye_daten_4_34_0.zip",
+    "file": "moveeye_daten_4_34_1.zip",
     "url": "",
-    "sha256": "3017881f7f384ba5fec11353be1a1878ff1a8d73a8b03c84274ef62ea56d2b1c",
-    "size": 19354575,
-    "sig": "80dbff3c85373f5b04c099826fb801dc0ca5822981cffff1ccf0b968b3e004d6eead5845c76b8a1afddf2fd537bb5f276a64b67fc077b32752652563b60b180f"
+    "sha256": "70a67f9653992af1aaa9e9d1dfd94f29e9ed515ab57b991d8fe1f52d207db845",
+    "size": 19362908,
+    "sig": "7fe6b6a416bdc439f79b0735d72d6935f04ad6fad47fc2ef598e7927156d49f00d9b53fc4aeb579b93ec623e31806b5efe8247407ba9b4f93bc0477313a4ad05"
    }
   },
   {
@@ -24,7 +24,7 @@
    "file": "webcam_bewegung_4_33_0.py",
    "url": "",
    "sha256": "2d98f36ada73a4dac30af3980103d244d12a2ee8939a1a5cdb1329a8aa0cc7b3",
-   "date": "2026-12-02 22:20",
+   "date": "2026-12-02 23:31",
    "notes": "Blinksprache für Status- und Lade-LED (nie über 3 Blitze/s); Status-LED zeigt neu Ich sehe dich, Gäste erwartet, Licht geht gleich an, Aufnahme, Folgen/Patrouille, kein Internet und Update (einzeln ein/aus, Farbe wählbar); RGB-Lade-LED an PCA9685 8/9/10 (Akkustand, lädt, Solar, voll, Netz ohne Akku, Abschalten droht, Fehler); Nachtverhalten pro LED inkl. «nur Wichtiges»; Akkustand antippen über «Alarm quittieren» ohne Alarm. Demo: ein «Aus» gleich nach dem Start bleibt aus (der Demo-Start schaltete 3 s später wieder ein). Bau-Infos (Gehäuse 5.4.1): RGB-Lade-LED in Teileliste, Verkabeln und Inb",
    "size": 3776769,
    "sig": "9b736a5791e6d04383687c9da3c41f5878578558853d180a819c550aa63dec3367fea4b7299cd04ad15095f38fee58e28a8aa02857477cfc8d495d3a78b5b609",
