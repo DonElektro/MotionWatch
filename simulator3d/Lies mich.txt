@@ -1,4 +1,4 @@
-MoveEye Sim · 3D – 3.88.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
+MoveEye Sim · 3D – 3.89.0 (der 3D-Simulator von MoveEye: 13 Szenen + eigene 3D-Dateien, Wildbeobachtung, MoveEye auf dem PC)
 =============================================================
 
 STARTEN
@@ -493,6 +493,15 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.89.0
+3.89.0: Neue Szene laden: die Ansicht springt in die Mitte, hinter MoveEye. Beim Start sind alle Menüs zugeklappt («Meine
+Ansicht» bringt den eigenen Stand zurück). Die Karte des Grossvaters, Kapitel 6: kein Nebel mehr im versteckten Tal – ein
+klarer Tag, man sieht das Tal. Bauen: Gehäuse 5.4.1 – die RGB-Lade-LED steht in Teileliste, Verkabeln und Inbetriebnahme
+(«LEDs testen»); das Gehäuse selbst ist unverändert.
+So testest du: eine andere Szene laden – die Ansicht steht in der Mitte hinter MoveEye. Den Simulator neu starten – alle
+Menüs sind zu; «Meine Ansicht» holt den eigenen Stand. Abenteuer → Kapitel 6 bis ins versteckte Tal: klare Sicht ohne Nebel.
+Mehr → Bauen → Teile: «RGB-Lade-LED» ist da (optional).
 
 NEU IN 3.88.0
 3.88.0: Bauen: Wahl «5.4 (Standard) · v6 Beta (ungetestet)» – das neue Gehäuse in 3D mit Teilen, Einkauf, Drucken und

@@ -1,6 +1,6 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 02.12.2026 · Version **3.88.0** · MoveEye **4.32.1** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 02.12.2026 · Version **3.89.0** · MoveEye **4.33.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
@@ -31,6 +31,14 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   (Ziegelreihen / Kies). Wärmezwillinge und Hindernisse unverändert. Luftbild wird jetzt vor den 3D-Gebäuden gesetzt.
 - Seon ohne OSM (Overpass war aus): 117 Häuser, 44 Wohnblöcke, 24 Bauernhäuser, 3 Scheunen, 2 Chalets, 2 Garagen;
   Dachfarbe aus dem Luftbild 130, Palette 62 (Häuser ausserhalb des nahen Luftbilds).
+
+## NEU in 3.89.0 (MoveEye 4.33.0): drei Wünsche, Gehäuse-Modelle 5.4.1
+
+- sim-drei-wuensche @ 2e815ab8 (CI 46937764095 grün): neue Szene → Ansicht in die Mitte hinter MoveEye (main.gd), Start mit allen
+  Menüs zu (main_menues.gd, «Meine Ansicht» = eigener Stand), K6 verstecktes Tal ohne Nebel (kit_k6*.gd); Tests
+  sim_drei_wuensche_test.gd, k6_welt_test.gd, kit_k6_test.gd; legende_test.gd wartet auf den Zustand statt fest 0,3 s.
+- gehaeuse_bauen.py --sim zu Gehäuse 5.4.1: die glb bleiben Byte für Byte gleich, nur modelle.json / gehaeuse_transport.json
+  (Nummer, quelle_sha256); werkstatt_daten.gd + texte.json (RGB-Lade-LED) waren seit MoveEye 4.33.0 schon im Repository.
 
 ## NEU in 3.88.0 (MoveEye 4.32.1): Werkstatt «Bauen» mit Gehäuse v6 Beta (ungetestet) neben 5.4, Story-Datum der Grossvater-Kapitel
 

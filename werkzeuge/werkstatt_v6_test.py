@@ -92,7 +92,19 @@ def main():
                              "simulator3d/inhalte/gehaeuse/gehaeuse.glb", "simulator3d/inhalte/gehaeuse/modelle.json"],
                             capture_output=True, text=True)
         text_ok = ("hardware/gehaeuse/bau.json", "hardware/gehaeuse/bau_abgleich.json", "hardware/gehaeuse/LIESMICH.md")
-        geo = [f for f in gd.stdout.split() if f not in text_ok and not f.startswith("hardware/gehaeuse/Dokumente/")]
+        def nur_stempel(f):
+            """Modell-Verzeichnisse (modelle.json, gehaeuse_transport.json): nach gehaeuse_bauen.py --sim ändern sich nur Nummer und
+            Prüfsumme der Quelle, die Modelle selbst (glb, Prüfsummen der Dateien) bleiben gleich (Sim 3.89.0, 02.12.2026)"""
+            if not f.endswith(".json"):
+                return False
+            try:
+                a = json.load(open(os.path.join(REPO, f), encoding="utf-8"))
+                b = json.loads(subprocess.run(["git", "-C", REPO, "show", "origin/main:" + f], capture_output=True, text=True, check=True).stdout)
+            except (OSError, ValueError, subprocess.CalledProcessError):
+                return False
+            weg = ("version", "quelle_sha256")
+            return {k: v for k, v in a.items() if k not in weg} == {k: v for k, v in b.items() if k not in weg}
+        geo = [f for f in gd.stdout.split() if f not in text_ok and not f.startswith("hardware/gehaeuse/Dokumente/") and not nur_stempel(f)]
         ok(gd.returncode != 0 or not geo, "5.4: Geometrie (Quelle, Druckdateien, Modelle) unverändert gegenüber main (%s)" % (", ".join(geo) or "keine"))
         GEO_KEYS = ("masse", "teile", "druckdateien", "druckdateien_einzeln", "druck", "varianten", "variante_standard", "schrauben",
                     "gehaeuse_v52", "gehaeuse_v53", "transport", "farben")
