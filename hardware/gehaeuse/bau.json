@@ -577,11 +577,11 @@
    "suche": "RGB LED diffuse 5mm common cathode",
    "optional": true,
    "unklar": {
-    "de": "Vorwiderstände zusätzlich zu den 220 Ω auf dem PCA9685-Board und für VCC 5 V gerechnet (je ~8 mA). Ohne Board-Widerstände: rot 390 Ω, grün / blau 270 Ω. Bei VCC 3,3 V leuchten grün und blau kaum – klärt Elektro am echten Board",
-    "en": "Series resistors in addition to the 220 Ω on the PCA9685 board and calculated for VCC 5 V (~8 mA each). Without board resistors: red 390 Ω, green / blue 270 Ω. With VCC 3.3 V green and blue barely light – Elektro checks on the real board",
-    "fr": "Résistances en plus des 220 Ω de la carte PCA9685, calculées pour VCC 5 V (~8 mA chacune). Sans résistances sur la carte : rouge 390 Ω, vert / bleu 270 Ω. Avec VCC 3,3 V, vert et bleu éclairent à peine – Elektro vérifie sur la vraie carte",
-    "it": "Resistenze in aggiunta ai 220 Ω della scheda PCA9685, calcolate per VCC 5 V (~8 mA ciascuna). Senza resistenze sulla scheda: rosso 390 Ω, verde / blu 270 Ω. Con VCC 3,3 V verde e blu si accendono appena – verifica Elektro sulla scheda vera",
-    "rm": "Resistenzas supplementaras als 220 Ω sin la plattina PCA9685, calculadas per VCC 5 V (~8 mA mintgina). Senza resistenzas sin la plattina: cotschen 390 Ω, verd / blau 270 Ω. Cun VCC 3,3 V glischan verd e blau strusch – Elektro scleresch vi da la plattina vaira"
+    "de": "Vorwiderstände zusätzlich zu den 220 Ω auf dem PCA9685-Board und für VCC 5 V gerechnet (je ~8 mA); VCC 5 V (bestätigt 02.12.2026). Ohne Board-Widerstände: rot 390 Ω, grün / blau 270 Ω. Ob das Board die 220 Ω hat (Adafruit 815 oder Klon?), klärt Elektro am echten Board",
+    "en": "Series resistors in addition to the 220 Ω on the PCA9685 board and calculated for VCC 5 V (~8 mA each); VCC 5 V (confirmed 02.12.2026). Without board resistors: red 390 Ω, green / blue 270 Ω. Whether the board has the 220 Ω (Adafruit 815 or clone?), Elektro checks on the real board",
+    "fr": "Résistances en plus des 220 Ω de la carte PCA9685, calculées pour VCC 5 V (~8 mA chacune) ; VCC 5 V (confirmé le 02.12.2026). Sans résistances sur la carte : rouge 390 Ω, vert / bleu 270 Ω. Si la carte a les 220 Ω (Adafruit 815 ou clone ?), Elektro vérifie sur la vraie carte",
+    "it": "Resistenze in aggiunta ai 220 Ω della scheda PCA9685, calcolate per VCC 5 V (~8 mA ciascuna); VCC 5 V (confermato il 02.12.2026). Senza resistenze sulla scheda: rosso 390 Ω, verde / blu 270 Ω. Se la scheda ha i 220 Ω (Adafruit 815 o clone?), verifica Elektro sulla scheda vera",
+    "rm": "Resistenzas supplementaras als 220 Ω sin la plattina PCA9685, calculadas per VCC 5 V (~8 mA mintgina); VCC 5 V (confermà ils 02.12.2026). Senza resistenzas sin la plattina: cotschen 390 Ω, verd / blau 270 Ω. Sche la plattina ha ils 220 Ω (Adafruit 815 u clon?), scleresch Elektro vi da la plattina vaira"
    }
   },
   {
@@ -5161,11 +5161,11 @@
     "wert": "5/6/7",
     "wenn": "v52",
     "unklar": {
-     "de": "gilt nur mit 220 Ω auf dem PCA9685-Board (Adafruit 815 oder Klon?) – klärt Elektro",
-     "en": "only with 220 Ω on the PCA9685 board (Adafruit 815 or clone?) – Elektro checks",
-     "fr": "seulement avec 220 Ω sur la carte PCA9685 (Adafruit 815 ou clone ?) – Elektro vérifie",
-     "it": "solo con 220 Ω sulla scheda PCA9685 (Adafruit 815 o clone?) – verifica Elektro",
-     "rm": "mo cun 220 Ω sin la plattina PCA9685 (Adafruit 815 u clon?) – Elektro scleresch"
+     "de": "VCC 5 V (bestätigt 02.12.2026); gilt nur mit 220 Ω auf dem PCA9685-Board (Adafruit 815 oder Klon?) – klärt Elektro",
+     "en": "VCC 5 V (confirmed 02.12.2026); only with 220 Ω on the PCA9685 board (Adafruit 815 or clone?) – Elektro checks",
+     "fr": "VCC 5 V (confirmé le 02.12.2026) ; seulement avec 220 Ω sur la carte PCA9685 (Adafruit 815 ou clone ?) – Elektro vérifie",
+     "it": "VCC 5 V (confermato il 02.12.2026); solo con 220 Ω sulla scheda PCA9685 (Adafruit 815 o clone?) – verifica Elektro",
+     "rm": "VCC 5 V (confermà ils 02.12.2026); mo cun 220 Ω sin la plattina PCA9685 (Adafruit 815 u clon?) – Elektro scleresch"
     }
    },
    {
@@ -5526,11 +5526,11 @@
     "code": "cled_ch_rgb",
     "wert": "8/9/10",
     "unklar": {
-     "de": "gemeinsame Kathode nur, wenn VCC des PCA9685 5 V ist (sonst grün / blau zu schwach) – klärt Elektro",
-     "en": "common cathode only when VCC of the PCA9685 is 5 V (otherwise green / blue too weak) – Elektro checks",
-     "fr": "cathode commune seulement si le VCC du PCA9685 est 5 V (sinon vert / bleu trop faibles) – Elektro vérifie",
-     "it": "catodo comune solo se il VCC del PCA9685 è 5 V (altrimenti verde / blu troppo deboli) – verifica Elektro",
-     "rm": "catoda cuminaivla mo sch'il VCC dal PCA9685 è 5 V (uschiglio verd / blau memia flaivels) – Elektro scleresch"
+     "de": "gemeinsame Kathode: VCC des PCA9685 ist 5 V (bestätigt 02.12.2026)",
+     "en": "common cathode: VCC of the PCA9685 is 5 V (confirmed 02.12.2026)",
+     "fr": "cathode commune : le VCC du PCA9685 est 5 V (confirmé le 02.12.2026)",
+     "it": "catodo comune: il VCC del PCA9685 è 5 V (confermato il 02.12.2026)",
+     "rm": "catoda cuminaivla: il VCC dal PCA9685 è 5 V (confermà ils 02.12.2026)"
     }
    },
    {
