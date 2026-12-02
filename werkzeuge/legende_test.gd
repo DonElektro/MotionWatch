@@ -49,6 +49,16 @@ func wait(s: float) -> void:
 		t += 0.05
 
 
+func _bis(cond: Callable, max_s := 5.0) -> bool:
+	"""02.12.2026 (wackelte: «Einstellung an: wieder da» nach fest 0,3 s): auf den Zustand warten (höchstens max_s) statt
+	einmal nach fester Zeit lesen - die Anzeigen folgen der Einstellung erst in ihrem nächsten Takt"""
+	var t := 0.0
+	while t < max_s and not bool(cond.call()):
+		await wait(0.05)
+		t += 0.05
+	return bool(cond.call())
+
+
 func _run() -> void:
 	await create_timer(2.0, true, false, true).timeout
 	main.eco_idle = false
@@ -69,11 +79,9 @@ func _run() -> void:
 	await wait(0.2)
 	ok("ziehen: um (-30, 10) weiter", Leg.versatz(main, "erkunden").is_equal_approx(Vector2(50, 60)))
 	ex._griff._x.pressed.emit()
-	await wait(0.3)
-	ok("✕: Hilfe ausgeblendet, Knopf «Legende» da", not ex._info.visible and ex._griff._wieder.visible and not ex._griff._x.visible)
+	ok("✕: Hilfe ausgeblendet, Knopf «Legende» da", await _bis(func(): return not ex._info.visible and ex._griff._wieder.visible and not ex._griff._x.visible))
 	ex._griff._wieder.pressed.emit()
-	await wait(0.3)
-	ok("«Legende»: wieder da", ex._info.visible and not ex._griff._wieder.visible)
+	ok("«Legende»: wieder da", await _bis(func(): return ex._info.visible and not ex._griff._wieder.visible))
 	# padhud (Controller benutzt)
 	var ph = main.padview if main.get("padview") != null else null
 	var hud = main.padmap.hud
@@ -91,11 +99,10 @@ func _run() -> void:
 	ok("zurück als Figur: der Ort von vorher", Leg.versatz(main, "erkunden").is_equal_approx(Vector2(50, 60)))
 	# Einstellung aus
 	main.legende_an = false
-	await wait(0.4)
-	ok("Einstellung aus: nirgends (kein Knopf)", not hud.griff.visible and not ex._griff.visible and not ex._info.visible)
+	ok("Einstellung aus: nirgends (kein Knopf)", await _bis(func(): return not hud.griff.visible and not ex._griff.visible and not ex._info.visible))
 	main.legende_an = true
-	await wait(0.3)
-	ok("Einstellung an: wieder da", hud.griff.visible and ex._info.visible)
+	var da: bool = await _bis(func(): return hud.griff.visible and ex._info.visible)
+	ok("Einstellung an: wieder da (Griff %s, Hilfe %s)" % [hud.griff.visible, ex._info.visible], da)
 	ex.set_on(false)
 	await wait(0.2)
 	if errs.is_empty():
