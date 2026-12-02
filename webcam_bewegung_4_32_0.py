@@ -368,7 +368,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_32_0.zip"
-ZD_SHA256 = "c479b3faec56948fcb9dc8d1300b75e912f653cf64b11ed62be21b3d07b740f8"
+ZD_SHA256 = "2ec4e5d1dfd5bb7bd9cf843e666bc431a7a4e88ed47f3e64951aa40a40d3246c"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -10991,7 +10991,7 @@ def sync_time_from_client(ms, tz="", admin=True):
 
 
 
-ARM = {"at": 0.0, "announced": True}
+ARM = {"at": 0.0, "announced": True, "n": 0}
 
 
 def is_armed():
@@ -11006,7 +11006,7 @@ def arm(delay=None):
 	except(TypeError,ValueError):
 		d=60.0
 	d=max(0.0,min(600.0,d))
-	CFG["armed"]=True;ARM["at"]=time.time()+d;ARM["announced"]=d<=0
+	CFG["armed"]=True;ARM["at"]=time.time()+d;ARM["announced"]=d<=0;ARM["n"]=ARM.get("n",0)+1
 	arm_level_sync()
 	sched_user_changed("armed");save_settings_flush()
 	log_event("sys",f"Armed in {d:.0f} s"if d else "Armed")
@@ -11033,12 +11033,12 @@ def arm_by_schedule(on, name=""):
 			d=max(0.0,min(600.0,float(CFG["arm_delay"])))
 		except(TypeError,ValueError):
 			d=60.0
-		CFG["armed"]=True;ARM["at"]=time.time()+d;ARM["announced"]=d<=0
+		CFG["armed"]=True;ARM["at"]=time.time()+d;ARM["announced"]=d<=0;ARM["n"]=ARM.get("n",0)+1
 		if arm_level_sync():
 			save_settings()
 		log_event("sys",f"Armed in {d:.0f} s (schedule {name})"if d else f"Armed (schedule {name})")
 	else:
-		CFG["armed"]=False;ARM["at"]=0.0;ARM["announced"]=True
+		CFG["armed"]=False;ARM["at"]=0.0;ARM["announced"]=True;ARM["n"]=ARM.get("n",0)+1
 		try:
 			protect_cancel_escalation()
 		except NameError:
@@ -11049,10 +11049,20 @@ def arm_by_schedule(on, name=""):
 
 def disarm():
 	""
-	CFG["armed"]=False;ARM["at"]=0.0;ARM["announced"]=True
+	CFG["armed"]=False;ARM["at"]=0.0;ARM["announced"]=True;ARM["n"]=ARM.get("n",0)+1
 	sched_user_changed("armed");save_settings_flush()
 	log_event("sys","Disarmed - no alarms")
 	arm_tick()
+
+
+def demo_start_arm(n0):
+	"""
+"""
+	if ARM.get("n",0)==n0:
+		arm(0)
+		log_event("sys","Demo start: armed")
+	else:
+		log_event("sys","Demo start: protection left as switched")
 
 
 _ARM_LOCK = threading.Lock()
@@ -11506,7 +11516,7 @@ def _camping_overlay(on, hotspot_delay=2.0):
 		CFG["camping"]=False;CFG["camping_prev"]={}
 		log_event("sys","Camping profile OFF - previous settings restored")
 		if prev.get("armed",True):
-			CFG["armed"]=True;ARM["at"]=0.0;ARM["announced"]=True;arm_level_sync();arm_tick()
+			CFG["armed"]=True;ARM["at"]=0.0;ARM["announced"]=True;ARM["n"]=ARM.get("n",0)+1;arm_level_sync();arm_tick()
 		else:
 			disarm()
 		if not prev.get("hotspot_on",False)and STATE["hotspot"].get("on"):
@@ -109902,10 +109912,13 @@ if __name__ == "__main__":
 	if DEMO["on"]:
 		CFG["ai_enabled"]=True
 	threading.Thread(target=watchdog_loop,daemon=True,name="watchdog").start()
+	_demo_n0=ARM.get("n",0)
 	WEB=WebStream(WATCH)
 	arm_tick()
 	if DEMO["on"]:
-		threading.Timer(3.0,lambda:arm(0)).start()
+
+
+		threading.Timer(3.0,demo_start_arm,args=(_demo_n0,)).start()
 	elif not nosys:
 		NetAuto()
 	if nosys:
