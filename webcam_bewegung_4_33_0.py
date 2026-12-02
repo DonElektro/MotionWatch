@@ -372,7 +372,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_33_0.zip"
-ZD_SHA256 = "c5b4e92f65640a8300b52d9d2b6f0f865534b10cea85b936a83cc411d37f9025"
+ZD_SHA256 = "972f463acee93eadc90c83f0b008f2a820fa13d2a5633f118e875b07aed56857"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -106311,7 +106311,20 @@ if HOST_PY:
 
 
 
-_HS_CFG = {"hs_old_del": True}
+
+
+
+
+
+
+
+
+
+
+
+
+
+_HS_CFG = {"hs_old_del": True, "hs_dir_pick": ""}
 for _k, _v in _HS_CFG.items():
 	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
 USER_SETTINGS_DENY.update(_HS_CFG)
@@ -106321,7 +106334,7 @@ APPKEY_DENY_PATHS.update({"/api/hp_selbst", "/hp-selbst"})
 LOCK_DENY_PATHS.add("/api/hp_selbst")
 
 HS_PY = _zd('639zzzzw_hp_selbst/HS_PY', "")
-zd_exec(HS_PY and "\n" * 52 + HS_PY, "639zzzzw_hp_selbst.py")
+zd_exec(HS_PY and "\n" * 65 + HS_PY, "639zzzzw_hp_selbst.py")
 
 
 
