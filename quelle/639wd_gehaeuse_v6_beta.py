@@ -89,7 +89,8 @@ for _k, (_de, _fr, _it, _rm) in GEH6_TX.items():
         TRX.setdefault(_L, {}).setdefault(_k, _v)
 GEH6_KEYS = sorted(set(GEH6_TX) | {"Case", "Material", "Infill", "Supports", "lies on", "pcs", "Print time", "about %s h", "none", "No.", "Part", "Qty", "Name",
                                    "Price", "Total (estimate)", "Go to this step", "Show the part in 3D", "Plate %s", "Weight", "about %s g (estimated)",
-                                   "Tap a part – or choose a step of the assembly.", "Parts list", "Shopping", "Printing", "Assembly", "Step %d – %s"})
+                                   "Tap a part – or choose a step of the assembly.", "Parts list", "Shopping", "Printing", "Assembly", "Step %d – %s",
+                                   "Show only this part", "All parts", "or double-tap the part", "Single part", "Size (bounding box): %s mm"})
 
 GEH6_SRC = {"url": GEH6_PIN["url"]}                         # tests: a local server (the pin stays)
 GEH6_DL = {"running": False, "got": 0, "total": 0, "msg": "", "stop": False, "done": False}
@@ -253,7 +254,7 @@ def geh6_pending(retry):
 
 GEH6_CSS = (".g6{display:none}body.v6 .g6{display:block}body.v6 .g5,body.v6 #g-vd,body.v6 #g-sum,body.v6 #p-uebersicht>.gc.warn,"
             "body.v6 #p-teile>.gc:not(.g6),body.v6 #p-einkauf>.gc:not(.g6),body.v6 #p-drucken>.gc:not(.g6),body.v6 #p-montage>.gc:not(:first-child):not(.g6),"
-            "body.v6 #p-montage>.gc>.vctl,body.v6 #v-plates,body.v6 #v-whole,body.v6 #v-trans-l,body.v6 #v-trans-w{display:none!important}"
+            "body.v6 #p-montage>.gc>.vctl,body.v6 #v-plates,body.v6 #v-trans-l,body.v6 #v-trans-w{display:none!important}"
             "#g6-warn{border-left:4px solid #d97706;background:color-mix(in srgb,#d97706 12%,var(--panel))}#g6-warn b{display:block;margin-bottom:4px}"
             "#g6-warn ul{margin:6px 0 0;padding-left:18px}#g6-warn li{margin:2px 0;font-size:13px}"
             ".tag.b6{background:#d97706;color:#fff;font-weight:700}#g-case{margin:6px 0 2px}"
@@ -274,7 +275,7 @@ const S = window.G6 = /*GEH6DATA*/null, B = BV;
 if (!S || GEH_OFF) return;                               // the offline file has no v6 model: no choice there
 Object.assign(I18N.de, S.de);
 const D = S.beta, PIN = S.pin, E6 = {}; (S.m3.teile || []).forEach(e => E6[e.id] = e);
-B.v6 = false; B.sel6 = ""; B.step6 = 0;
+B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
 try { B.v6 = localStorage.getItem("mwbau-geh") === "v6"; } catch (e) {}
 const mb = n => (Math.round(n / 1e5) / 10).toFixed(1).replace(".", gL() === "en" ? "." : ",");
 const pname = id => { const p = (D.teile || []).find(x => x.modell === id); return p ? p.nr + " " + gx(p.name) : gx((D.modell_namen || {})[id]) || id; };
@@ -298,7 +299,7 @@ function g6Choice() {
   r.appendChild(sg);
 }
 function g6Set(on) {
-  B.v6 = !!on; B.sel6 = ""; B.step6 = 0;
+  B.v6 = !!on; B.sel6 = ""; B.step6 = 0; B.solo6 = "";
   try { localStorage.setItem("mwbau-geh", on ? "v6" : "v5"); } catch (e) {}
   if (on && B.mode) bv("mode", [""]);                    // 639wc: back to the whole model
   gRender(); bv("v6");
@@ -363,14 +364,41 @@ function g6Steps() {
   const ol = el("ol", "gs");
   (D.schritte || []).forEach(s => { const li = el("li", "c6" + (B.step6 === s.nr ? " cur" : "")), tx = el("span", "tx"); li.id = "g6-s" + s.nr;
     tx.append(el("b", "", gx(s.titel)), el("small", "", gx(s.text))); li.append(el("span", "nr", String(s.nr)), tx);
-    tx.onclick = () => { B.step6 = B.step6 === s.nr ? 0 : s.nr; B.sel6 = ""; g6Steps(); gInfo(); bv("paint"); document.getElementById("slot-mo").scrollIntoView({behavior: "smooth"}); };
+    tx.onclick = () => { B.step6 = B.step6 === s.nr ? 0 : s.nr; B.sel6 = ""; B.solo6 = ""; g6Ui(); g6Steps(); gInfo(); bv("paint"); document.getElementById("slot-mo").scrollIntoView({behavior: "smooth"}); };
     ol.appendChild(li); });
   c.appendChild(ol);
 }
-function g6Select(id) { B.sel6 = id || ""; B.step6 = 0; gInfo(); bv("paint"); }
+function g6Select(id) { B.sel6 = id || ""; B.step6 = 0; B.solo6 = ""; g6Ui(); gInfo(); bv("paint"); }
 B.onSelect6 = id => { B.sel6 = id || ""; gInfo(); };
+// mw-werkstatt-solo (02.12.2026): «Show only this part» (button or double-tap) - the other parts hidden, the camera frames the part,
+// it can be turned; «All parts» brings everything back. The same as 639wc for 5.4 and as werkstatt_v6.gd in the simulator.
+function g6Solo(id) {
+  B.solo6 = id && E6[id] ? id : "";
+  if (B.solo6) { B.sel6 = B.solo6; B.step6 = 0; }
+  g6Ui(); gInfo(); bv("paint");
+}
+B.onSolo6 = id => g6Solo(id);
+function g6Ui() {                                         // the button «All parts» next to «Reset the view», the view controls rest
+  if (!B.v6) return;
+  const w = document.getElementById("v-whole");
+  if (w) { w.hidden = !B.solo6; const ws = w.querySelector("span"); if (ws) { ws.dataset.i18n = "All parts"; ws.textContent = t("All parts"); } }
+  ["v-exp", "v-xray", "v-inner"].forEach(i => { const e = document.getElementById(i); if (e) e.disabled = !!B.solo6; });
+}
+const _gW = window.gWhole;
+window.gWhole = () => { if (B.v6) g6Solo(""); else if (_gW) _gW(); };
+const mm = v => { const r = v >= 20 ? Math.round(v) : Math.round(v * 10) / 10; return String(r).replace(".", gL() === "en" ? "." : ","); };
 function g6Info() {
   const box = document.getElementById("v3d-info"); box.textContent = "";
+  if (B.solo6) {
+    const e = E6[B.solo6] || {}, p = (D.teile || []).find(x => x.modell === B.solo6);
+    box.appendChild(el("b", "", "🔍 " + t("Single part") + ": " + pname(B.solo6)));
+    if (e.groesse) box.appendChild(el("div", "", fmt(t("Size (bounding box): %s mm"), e.groesse.map(v => mm(v * 1000)).join(" × "))));
+    if (p) { box.appendChild(el("div", "mut", t("Print part") + " · × " + p.stueck + " · " + t("Material") + ": " + p.material));
+      const d = el("div", "lk"); d.appendChild(dlink(p.datei, t("STL (this part)"))); box.appendChild(d); }
+    else box.appendChild(el("div", "mut", t("Bought part – only to look at")));
+    const bb = box.appendChild(el("div", "btns")), b = el("button", "", "↩ " + t("All parts")); b.type = "button"; b.id = "g6-all"; b.onclick = () => g6Solo(""); bb.appendChild(b);
+    return;
+  }
   if (B.step6) { const s = D.schritte[B.step6 - 1]; box.appendChild(el("b", "", fmt(t("Step %d – %s"), s.nr, gx(s.titel)))); box.appendChild(el("div", "mut", gx(s.text)));
     box.appendChild(el("div", "", s.teile.map(pname).join(" · "))); return; }
   if (!B.sel6) { box.appendChild(el("span", "mut", t("Tap a part – or choose a step of the assembly."))); return; }
@@ -384,6 +412,8 @@ function g6Info() {
   }
   const st = (D.schritte || []).filter(s => s.teile.includes(B.sel6));
   if (st.length) { const go = el("button", "sec", t("Go to this step") + " " + st[0].nr); go.type = "button"; go.onclick = () => { gTab("montage"); B.step6 = st[0].nr; g6Steps(); gInfo(); bv("paint"); }; box.appendChild(go); }
+  const bb = box.appendChild(el("div", "btns")), so = el("button", "sec", "🔍 " + t("Show only this part")); so.type = "button"; so.id = "g6-solo";
+  so.onclick = () => g6Solo(B.sel6); bb.append(so, el("span", "mut", t("or double-tap the part")));
 }
 function g6Render() {
   document.body.classList.toggle("v6", B.v6); g6Choice(); g6Warn();
@@ -393,14 +423,14 @@ function g6Render() {
     document.getElementById("g-masse").textContent = gx(D.masse);
     document.getElementById("g-ver").appendChild(el("span", "tag b6", "BETA"));
   }
-  g6Sum(); g6Parts(); g6Buy(); g6Print(); g6Steps();
+  g6Sum(); g6Parts(); g6Buy(); g6Print(); g6Steps(); g6Ui();
 }
 const _gR = gRender;
 gRender = function () { _gR(); try { g6Render(); } catch (e) { console.error(e); } };
 const _gI = gInfo;
 gInfo = function () { if (B.v6) g6Info(); else _gI(); };
 B.onSelect = id => { G.sel = id || ""; B.sel = G.sel; gInfo(); };
-window.g6Set = g6Set; window.g6Select = g6Select;
+window.g6Set = g6Set; window.g6Select = g6Select; window.g6Solo = g6Solo;
 try { gRender(); } catch (e) { console.error(e); }
 if (B.v6) setTimeout(() => bv("v6"), 0);
 })();
@@ -413,7 +443,7 @@ GEH6_3D = r"""
 const S6 = window.G6, M6 = S6 ? S6.m3 : {teile: []}, E6 = {}, P6 = {}, g6 = new THREE.Group(); g6.visible = false; scene.add(g6);
 (M6.teile || []).forEach(e => E6[e.id] = e);
 const bench0 = bench.position.y;
-let l6 = 0;
+let l6 = 0, solo6 = "";                                   // solo6: the part the camera frames (mw-werkstatt-solo)
 function load6() {
   if ((l6 && l6 !== 3) || !S6) return; l6 = 1; msg.textContent = t("Loading 3D …");
   new GLTFLoader().load("/build/gehaeuse_v6_beta.glb", g => {
@@ -422,11 +452,24 @@ function load6() {
     g6.add(g.scene); l6 = 2; msg.textContent = ""; window.BV_V6 = Object.keys(P6).length; view(145, 22, 0.56); paint();
   }, undefined, e => { l6 = 3; msg.textContent = t("The v6 model comes from GitHub the first time – no connection? The lists work without it."); });
 }
+function frame6() {                                      // the camera frames the single part (like X.frame of 639wc)
+  const m = P6[B.solo6]; if (!m) return;
+  m.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(m);
+  const c = b.getCenter(new THREE.Vector3()), r = Math.max(0.006, b.getSize(new THREE.Vector3()).length() / 2);
+  ctl.minDistance = Math.max(0.008, r * 0.5); cam.near = Math.max(0.0005, r / 60); cam.updateProjectionMatrix();
+  const v = cam.fov * Math.PI / 180, fit = Math.min(v, 2 * Math.atan(Math.tan(v / 2) * (cam.aspect || 1)));   // phone upright: the width
+  view(145, 24, r / Math.sin(fit / 2) * 1.1, c);
+}
 function paint6() {
   g6.visible = true; for (const id in parts) parts[id].mesh.visible = false;
   bench.position.y = -(M6.kippachse_ueber_boden_m || 0.14) - 0.0005;
-  const cur = ((S6.beta.schritte || [])[B.step6 - 1] || {}).teile || [];
+  const cur = ((S6.beta.schritte || [])[B.step6 - 1] || {}).teile || [], solo = B.solo6 && P6[B.solo6] ? B.solo6 : "";
+  bench.visible = !solo;
   for (const id in P6) {
+    if (solo) {                                           // only this part, where it is built in, without explosion
+      const m = P6[id], mat = m.material; m.visible = id === solo; m.position.set(0, 0, 0);
+      mat.transparent = false; mat.opacity = 1; mat.depthWrite = true; mat.emissive.set(0x000000); mat.emissiveIntensity = 0; continue;
+    }
     const m = P6[id], e = E6[id] || {}, ex = e.explosion || [0, 0, 0], on = cur.includes(id), k = B.explode;
     m.visible = !!e.druck || B.inner || on;
     m.position.set(ex[0] * k, ex[1] * k, ex[2] * k);
@@ -434,6 +477,11 @@ function paint6() {
     mat.transparent = see; mat.opacity = see ? DRUCK_ALPHA : 1; mat.depthWrite = !see;
     const hi = id === B.sel6 || on;
     mat.emissive.set(hi ? (id === B.sel6 ? 0x3b82f6 : 0xf59a4a) : 0x000000); mat.emissiveIntensity = hi ? (id === B.sel6 ? 0.55 : 0.45) : 0;
+  }
+  if (solo !== solo6) {                                   // in: frame the part; out: the whole model as before
+    solo6 = solo;
+    if (solo) { frame6(); return; }
+    ctl.minDistance = 0.12; cam.near = 0.01; cam.updateProjectionMatrix(); view(145, 22, 0.56); return;
   }
   render();
 }
@@ -443,25 +491,31 @@ paint = function () {
     if (B.mode) B.mode = "";                              // 639wc views are not for v6
     if (X.reset) X.reset();
     if (l6 === 2) { paint6(); return; }
+    bench.visible = true;
     if (l6 !== 3) load6(); g6.visible = false; for (const id in parts) parts[id].mesh.visible = false; render(); return;
   }
+  if (solo6) { solo6 = ""; B.solo6 = ""; ctl.minDistance = 0.12; cam.near = 0.01; cam.updateProjectionMatrix(); }
   g6.visible = false; bench.position.y = bench0; paint5();
 };
 renderer.domElement.addEventListener("pointerdown", e => { B._d6 = [e.clientX, e.clientY]; });
 renderer.domElement.addEventListener("pointerup", ev => {
   const d = B._d6; B._d6 = null;
-  if (!B.v6 || l6 !== 2 || !d || Math.hypot(ev.clientX - d[0], ev.clientY - d[1]) >= 6) return;
+  if (!B.v6 || l6 !== 2 || !d || Math.hypot(ev.clientX - d[0], ev.clientY - d[1]) >= 6 || B.solo6) return;
   const rc = new THREE.Raycaster(), r = renderer.domElement.getBoundingClientRect();
   rc.setFromCamera(new THREE.Vector2((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), cam);
   let hits = rc.intersectObjects(Object.values(P6).filter(m => m.visible), false);
   if (B.xray) { const inner = hits.filter(h => !(E6[h.object.name] || {}).druck); if (inner.length) hits = inner; }
   B.sel6 = hits.length ? hits[0].object.name : ""; B.step6 = 0;
   B.onSelect6 && B.onSelect6(B.sel6); paint();
+  const now = performance.now(), lt = B._lt6;               // mw-werkstatt-solo: a second tap on the same part = only this part
+  if (B.sel6 && lt && lt[1] === B.sel6 && now - lt[0] < 450) { B._lt6 = null; if (B.onSolo6) B.onSolo6(B.sel6); } else B._lt6 = [now, B.sel6];
 });
 B.api.paint = paint;
 B.api.v6 = () => { if (B.v6 && l6 === 3) l6 = 0; if (B.v6) view(145, 22, 0.56); else view(145, 24, 0.5); paint(); };
 B.api.v6info = () => ({loaded: l6, parts: Object.keys(P6).length, visible: g6.visible ? Object.values(P6).filter(m => m.visible).map(m => m.name) : [],
-  v5visible: Object.values(parts).filter(p => p.mesh.visible).length, sel: B.sel6, step: B.step6});
+  v5visible: Object.values(parts).filter(p => p.mesh.visible).length, sel: B.sel6, step: B.step6, solo: solo6, dist: cam.position.distanceTo(ctl.target)});
+const _reset6 = B.api.reset;
+B.api.reset = () => { if (B.v6 && solo6) frame6(); else _reset6(); };
 B.api.select6 = id => { B.sel6 = id || ""; B.step6 = 0; B.onSelect6 && B.onSelect6(B.sel6); paint(); };
 }
 """
@@ -525,23 +579,28 @@ _HELP6 = {
     "de": "<b>Gehäuse v6 (Beta – ungetestet):</b> oben in Bauen «5.4 (Standard) · v6 Beta» wählen – das neue Gehäuse im 3D, dazu Teile, "
           "Einkauf, Drucken und Montage. Noch nichts ist gedruckt: vor dem Druck die Höhe des X1206 mit Akkus, die Thermal-90-Platine und die "
           "Lampen nachmessen. Die Druckdaten sind ein ZIP (ca. 17 MB): MoveEye holt es beim ersten Mal von GitHub und nimmt nur genau diese "
-          "Datei (Prüfsumme SHA-256). 5.4 bleibt der Standard.",
+          "Datei (Prüfsumme SHA-256). 5.4 bleibt der Standard. Ein Teil allein ansehen (5.4 und v6): Teil antippen → «Nur dieses Teil zeigen» "
+          "oder Doppeltipp auf das Teil; «Alle Teile» bringt alles zurück.",
     "en": "<b>Case v6 (beta – untested):</b> choose «5.4 (standard) · v6 beta» at the top of Build – the new case in 3D, with parts, shopping, "
           "printing and assembly. Nothing has been printed yet: before printing, measure the height of the X1206 with its cells, the Thermal-90 "
           "board and the lamps. The print data are one ZIP (about 17 MB): MoveEye fetches it from GitHub the first time and only accepts exactly "
-          "this file (checksum SHA-256). 5.4 stays the standard.",
+          "this file (checksum SHA-256). 5.4 stays the standard. To look at one part alone (5.4 and v6): tap it → «Show only this part» "
+          "or double-tap the part; «All parts» brings everything back.",
     "fr": "<b>Boîtier v6 (bêta – non testé) :</b> choisir «5.4 (standard) · v6 bêta» en haut de Construire – le nouveau boîtier en 3D, avec pièces, "
           "achats, impression et montage. Rien n'est encore imprimé : avant d'imprimer, mesurer la hauteur du X1206 avec ses accus, la carte "
           "Thermal-90 et les lampes. Les données d'impression sont un ZIP (env. 17 Mo) : MoveEye le télécharge depuis GitHub la première fois et "
-          "n'accepte qu'exactement ce fichier (somme de contrôle SHA-256). 5.4 reste le standard.",
+          "n'accepte qu'exactement ce fichier (somme de contrôle SHA-256). 5.4 reste le standard. Voir une pièce seule (5.4 et v6) : toucher "
+          "la pièce → «Afficher seulement cette pièce» ou la toucher deux fois ; «Toutes les pièces» ramène tout.",
     "it": "<b>Custodia v6 (beta – non testata):</b> scegliere «5.4 (standard) · v6 beta» in alto in Costruire – la nuova custodia in 3D, con pezzi, "
           "acquisti, stampa e montaggio. Non è ancora stampato nulla: prima di stampare misurare l'altezza dell'X1206 con le batterie, la scheda "
           "Thermal-90 e le lampade. I dati di stampa sono uno ZIP (circa 17 MB): MoveEye lo scarica da GitHub la prima volta e accetta solo "
-          "esattamente questo file (checksum SHA-256). La 5.4 resta lo standard.",
+          "esattamente questo file (checksum SHA-256). La 5.4 resta lo standard. Vedere un pezzo da solo (5.4 e v6): toccarlo → «Mostra solo "
+          "questo pezzo» o toccarlo due volte; «Tutti i pezzi» riporta tutto.",
     "rm": "<b>Chascha v6 (beta – betg testada):</b> tscherner sura en Construir «5.4 (standard) · v6 beta» – la nova chascha en 3D, cun parts, "
           "cumpras, stampar e muntascha. Anc nagut n'è stampà: avant che stampar mesirar l'autezza dal X1206 cun ils accus, la platina Thermal-90 "
           "e las lampas. Las datas da stampa èn in ZIP (circa 17 MB): MoveEye al chargia l'emprima giada da GitHub e accepta mo exactamain questa "
-          "datoteca (summa da controlla SHA-256). 5.4 resta il standard.",
+          "datoteca (summa da controlla SHA-256). 5.4 resta il standard. Guardar ina part sulettamain (5.4 e v6): tutgar la part → «Mussar mo "
+          "questa part» u tutgar duas giadas; «Tut las parts» porta enavos tut.",
 }
 
 

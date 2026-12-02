@@ -11,6 +11,7 @@ extends RefCounted
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const GH = preload("res://scripts/gehaeuse.gd")
+const EINZEL = preload("res://scripts/werkstatt_einzel.gd")   # fit_fov: the single part fits into the picture
 const DIR := "res://inhalte/gehaeuse/"
 const DRUCK_ALPHA := 0.16
 
@@ -23,6 +24,7 @@ var P := {}                        # model id -> {mi, mat, base}
 var root: Node3D = null
 var sel := ""
 var step := 0
+var solo := ""                     # mw-werkstatt-solo: only this part (the others hidden, the camera frames it)
 var _ui := {}
 var dl := {"state": "", "got": 0, "msg": "", "path": ""}   # state: "" | load | ok | err
 var _http: HTTPRequest = null
@@ -149,6 +151,8 @@ func apply_ui() -> void:
 				(w._w[k] as Control).visible = not on
 	if w._w.has("solo_btn") and on:
 		(w._w["solo_btn"] as Control).visible = false
+		(w._w["solo_hint"] as Control).visible = false
+		(w._w["all_btn"] as Control).visible = false
 	if w._w.has("title") and is_instance_valid(w._w["title"]):
 		(w._w["title"] as Label).text = w._title_text()
 	if root != null:
@@ -159,6 +163,12 @@ func set_on(v: bool) -> void:
 	on = v and ok()
 	sel = ""
 	step = 0
+	solo = ""
+	w.min_dist = 0.12
+	if w.cam != null:
+		w.cam.near = 0.01
+	if w._w.has("bench") and is_instance_valid(w._w["bench"]):
+		(w._w["bench"] as Node3D).visible = true
 	if on:
 		ensure_world()
 	apply_ui()
@@ -192,11 +202,45 @@ func closed() -> void:
 	root = null
 	P = {}
 	sel = ""
+	solo = ""
 	_ui = {}
 
 
 func _cur() -> Array:
 	return (steps()[step - 1] as Dictionary).get("teile", []) if step > 0 and step <= steps().size() else []
+
+
+# ---- only this part (mw-werkstatt-solo, 02.12.2026; like MoveEye 639wd g6Solo) -----------------------------------------------
+func set_solo(id: String) -> void:
+	"""only this part: the others hidden, the camera frames it (turn / zoom as usual); empty = all parts again"""
+	var was := solo
+	solo = id if P.has(id) else ""
+	if solo != "":
+		sel = solo
+		step = 0
+	w._paint()
+	if solo != "":
+		frame()
+	elif was != "":
+		w.min_dist = 0.12
+		w.cam.near = 0.01
+		w.set_view(145.0, 22.0, 0.7)
+
+
+func frame() -> void:
+	"""the camera on the single part (like werkstatt_einzel.frame)"""
+	if not P.has(solo):
+		return
+	var mi: MeshInstance3D = P[solo]["mi"]
+	var aabb: AABB = mi.transform * mi.mesh.get_aabb()
+	var r := maxf(0.006, aabb.size.length() / 2.0)
+	w.min_dist = maxf(0.008, r * 0.5)
+	w.cam.near = maxf(0.0005, r / 60.0)
+	w.target = aabb.get_center()
+	w.yaw = 145.0
+	w.pitch = 24.0
+	w.dist = clampf(r / sin(EINZEL.fit_fov(w) / 2.0) * 1.1, w.min_dist, 2.0)
+	w._place_cam()
 
 
 func paint() -> void:
@@ -205,14 +249,25 @@ func paint() -> void:
 		(w.parts[id]["mi"] as MeshInstance3D).visible = false
 	if root != null:
 		root.visible = true
+	if w.einzel != null and w.einzel._inset_vpc != null and is_instance_valid(w.einzel._inset_vpc):
+		w.einzel._inset_vpc.visible = false            # «Wo es hingehört» belongs to 5.4
 	if w._w.has("bench"):
 		(w._w["bench"] as Node3D).position.y = -float(M.get("kippachse_ueber_boden_m", 0.14)) - 0.0005
+		(w._w["bench"] as Node3D).visible = solo == ""
 	var cur := _cur()
 	for id in P:
 		var p: Dictionary = P[id]
 		var mi: MeshInstance3D = p["mi"]
 		var e: Dictionary = E.get(id, {})
 		var hit: bool = id in cur
+		if solo != "":                               # only this part, where it is built in, without explosion
+			mi.visible = id == solo
+			mi.position = Vector3.ZERO
+			var ms: StandardMaterial3D = p["mat"]
+			ms.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+			ms.albedo_color = Color(p["base"], 1.0)
+			ms.emission_enabled = false
+			continue
 		mi.visible = bool(e.get("druck", false)) or w.inner or hit
 		var ev: Array = e.get("explosion", [0, 0, 0])
 		mi.position = Vector3(float(ev[0]), float(ev[1]), float(ev[2])) * w.explode
@@ -229,8 +284,16 @@ func paint() -> void:
 	(W["explode"] as HSlider).set_value_no_signal(w.explode)
 	(W["xray"] as CheckButton).set_pressed_no_signal(w.xray)
 	(W["inner"] as CheckButton).set_pressed_no_signal(w.inner)
+	(W["explode"] as HSlider).editable = solo == ""        # the view controls rest while one part is shown alone
+	(W["xray"] as BaseButton).disabled = solo != ""
+	(W["inner"] as BaseButton).disabled = solo != ""
+	(W["solo_btn"] as Control).visible = sel != "" and solo == ""
+	(W["solo_hint"] as Control).visible = sel != "" and solo == ""
+	(W["all_btn"] as Control).visible = solo != ""
 	var t := teil(sel)
 	(W["name"] as Label).text = pname(sel) if sel != "" else T.t("Teil anklicken – oder einen Schritt der Montage wählen.")
+	if solo != "":
+		(W["name"] as Label).text = T.t("Einzelteil") + ": " + pname(sel)
 	var bt := ""
 	if sel != "" and t.is_empty():
 		bt = T.t("Zukaufteil – nur zum Ansehen")
@@ -238,6 +301,15 @@ func paint() -> void:
 		bt = T.t("Druckteil") + " · × %d · %s · %s %s · %s %s" % [int(t["stueck"]), str(t["material"]), T.t("Füllung"), str(t["fuellung"]),
 				T.t("Stützen"), "✓" if bool(t["stuetzen"]) else T.t("keine")]
 		bt += "\n" + T.t("liegt auf") + ": " + tx(t["liegt"]) + " · " + T.t("ca. %s h") % str(t["h"]) + "\n" + str(t["datei"]).get_file()
+	if solo != "" and E.has(solo):                       # the size like MoveEye (bounding box of the simplified model)
+		var g: Array = E[solo].get("groesse", [])
+		if g.size() == 3:
+			var mm := []
+			for x in g:
+				var v := float(x) * 1000.0
+				var s_ := str(roundi(v)) if v >= 20.0 else str(snappedf(v, 0.1))
+				mm.append(s_ if T.lang() == "en" else s_.replace(".", ","))
+			bt = T.t("Grösse (Bounding Box): %s mm") % " × ".join(mm) + ("\n" + bt if bt != "" else "")
 	(W["bom"] as Label).text = bt
 	var sn := 0
 	for s in steps():
@@ -477,7 +549,8 @@ func info() -> Dictionary:
 	for id in P:
 		if (P[id]["mi"] as MeshInstance3D).visible and root != null and root.visible:
 			vis.append(id)
-	return {"on": on, "ok": ok(), "loaded": P.size(), "visible": vis, "sel": sel, "step": step, "steps": steps().size(),
+	return {"on": on, "ok": ok(), "loaded": P.size(), "visible": vis, "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
+			"dist": w.dist if w != null else 0.0,
 			"teile": (D.get("teile", []) as Array).size(), "download": dl.duplicate(), "pin": pin().duplicate(),
 			"warn": on and _ui.has("warn") and is_instance_valid(_ui["warn"]) and (_ui["warn"] as Control).visible}
 

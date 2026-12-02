@@ -4464,6 +4464,12 @@
   "it": "Tutti i tasti",
   "rm": "Tut las tastas"
  },
+ "Alle Teile": {
+  "en": "All parts",
+  "fr": "Toutes les pièces",
+  "it": "Tutti i pezzi",
+  "rm": "Tut las parts"
+ },
  "Alle Teile sind schon richtig gedreht und brauchen keine Stützen.": {
   "en": "All parts are already turned the right way and need no supports.",
   "fr": "Toutes les pièces sont déjà bien orientées et sans supports.",
@@ -39578,6 +39584,12 @@
   "fr": "Verger",
   "it": "Frutteto",
   "rm": "Curtin da fritga"
+ },
+ "oder Doppeltipp auf das Teil": {
+  "en": "or double-tap the part",
+  "fr": "ou toucher deux fois la pièce",
+  "it": "o tocca due volte il pezzo",
+  "rm": "u tutgar duas giadas la part"
  },
  "Oder eigene kurze Antwort (Tastatur, Enter) - für Spieler 1": {
   "en": "Or your own short answer (keyboard, Enter) - for player 1",

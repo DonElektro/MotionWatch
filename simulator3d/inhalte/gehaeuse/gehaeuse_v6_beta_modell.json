@@ -1,7 +1,7 @@
 {
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 9, Zweig geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
- "glb_sha256": "06c106f066eecae11089f2198ac022685bc469090e74f52c81c8acd808333559",
- "dreiecke": 99513,
+ "glb_sha256": "0ecf62a57ebae9c6106ec000b12628800cb2e73ee1e2008453da9145b76ebf5f",
+ "dreiecke": 106573,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -651,6 +651,150 @@
     -0.0239,
     0.13,
     0.0
+   ]
+  },
+  {
+   "id": "servo1",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2b5fb3",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 1728,
+   "mitte": [
+    0.0,
+    -0.0634,
+    -0.0054
+   ],
+   "groesse": [
+    0.0124,
+    0.0307,
+    0.0325
+   ],
+   "explosion": [
+    0.0,
+    0.058,
+    -0.016
+   ]
+  },
+  {
+   "id": "horn1",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#e6e6e6",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 636,
+   "mitte": [
+    -0.0,
+    -0.048,
+    -0.0
+   ],
+   "groesse": [
+    0.032,
+    0.002,
+    0.0057
+   ],
+   "explosion": [
+    -0.0,
+    0.068,
+    -0.0
+   ]
+  },
+  {
+   "id": "horn2",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#e6e6e6",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 754,
+   "mitte": [
+    -0.035,
+    0.0,
+    -0.0
+   ],
+   "groesse": [
+    0.002,
+    0.0058,
+    0.032
+   ],
+   "explosion": [
+    -0.021,
+    0.095,
+    -0.0
+   ]
+  },
+  {
+   "id": "balls",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#ccccd1",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 2856,
+   "mitte": [
+    -0.0,
+    -0.0498,
+    -0.0
+   ],
+   "groesse": [
+    0.0621,
+    0.0062,
+    0.0621
+   ],
+   "explosion": [
+    -0.0,
+    0.062,
+    -0.0141
+   ]
+  },
+  {
+   "id": "bearing",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#b0b4b8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 788,
+   "mitte": [
+    0.0163,
+    0.005,
+    0.0
+   ],
+   "groesse": [
+    0.005,
+    0.0188,
+    0.0188
+   ],
+   "explosion": [
+    0.0098,
+    0.105,
+    0.0
+   ]
+  },
+  {
+   "id": "pin",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#c0c4c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 298,
+   "mitte": [
+    0.0514,
+    0.005,
+    -0.0
+   ],
+   "groesse": [
+    0.0176,
+    0.005,
+    0.005
+   ],
+   "explosion": [
+    0.0308,
+    0.14,
+    -0.0
    ]
   },
   {
