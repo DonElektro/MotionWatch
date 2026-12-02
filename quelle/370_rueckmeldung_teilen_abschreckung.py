@@ -421,7 +421,13 @@ class Deterrence:
             return
         first = self.seen.get(hit)
         if first is None or t0 - first > 4.0:
-            self.seen[hit] = t0; return                   # must still be there a moment later (no reaction to one wrong picture)
+            self.seen[hit] = t0                           # must still be there a moment later (no reaction to one wrong picture)
+            if CFG[f"deter_{hit}_act"] in ("light", "both") and CFG["light_white_out"] and t0 - self.last >= float(CFG["deter_pause"]):
+                try:
+                    led_event("light", 3.0)               # Blinksprache (163a): the status LED warns «the light comes on soon» (2 flashes)
+                except Exception:
+                    pass
+            return
         if t0 - first < 1.0 or t0 - self.last < float(CFG["deter_pause"]):
             return
         self.react(hit, sorted(present & dict(DETER_GROUPS)[hit])[0] if present & dict(DETER_GROUPS)[hit] else hit)

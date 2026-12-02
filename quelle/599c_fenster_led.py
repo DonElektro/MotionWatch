@@ -10,6 +10,14 @@ TOGGLES.extend([
     (_LEDS, "led_fault_pulse", "Fault: short violet pulse (battery low, under-voltage, camera lost, servo fault)"),
     (_LEDS, "led_det_flash", "Short flash at every detection (for testing)"),
     (_LEDS, "led_heartbeat", "Blinki blink: a short double blink every few minutes = all is well (not at night)"),
+    # Blinksprache (Besitzer 01.12.2026): signals to the surroundings, each on its own (163a led_frame)
+    (_LEDS, "led_sig_seen", "«I see you»: 2 flashes when a person is seen while the protection is off"),
+    (_LEDS, "led_sig_guests", "Guests expected: steady colour"),
+    (_LEDS, "led_sig_light", "The light comes on soon: 2 flashes before the deterrence light"),
+    (_LEDS, "led_sig_rec", "Recording: a short dot every 3 s"),
+    (_LEDS, "led_sig_follow", "Following / patrol: the colour breathes"),
+    (_LEDS, "led_sig_net", "No network / internet: 2 flashes every 10 s"),
+    (_LEDS, "led_sig_update", "Update running: the colour breathes (do not pull the plug)"),
     (_LEDS, "btn_on", "Buttons on the device (GPIO): «Protection» and «Acknowledge alarm»"),
     (_LEDS, "btn_allow_arm", "Button may switch the protection on"),           # 2.98.50: the buttons may do everything,
     (_LEDS, "btn_allow_disarm", "Button may switch the protection off"),       # each action can be switched off (Besitzer)
@@ -21,6 +29,7 @@ SLIDERS.extend([
     (_LEDS, "led_bright", "Brightness (%)", 5, 100, 5),
     (_LEDS, "led_night_bright", "Brightness at night (%)", 1, 50, 1),
     (_LEDS, "led_hb_min", "Blinki blink every (minutes)", 1, 30, 1),
+    (_LEDS, "led_seen_s", "«I see you» at most every (s)", 5, 300, 5),
     (_LEDS, "led_ch_r", "PCA9685 channel red", 0, 15, 1),
     (_LEDS, "led_ch_g", "PCA9685 channel green", 0, 15, 1),
     (_LEDS, "led_ch_b", "PCA9685 channel blue", 0, 15, 1),
@@ -31,6 +40,13 @@ TEXTS.extend([
     (_LEDS, "led_col_off", "Colour at «Off»", "enum", "led_colours"),
     (_LEDS, "led_col_watch", "Colour at «Watchful»", "enum", "led_colours"),
     (_LEDS, "led_col_full", "Colour at «Full»", "enum", "led_colours"),
+    (_LEDS, "led_col_seen", "Colour «I see you»", "enum", "led_colours"),
+    (_LEDS, "led_col_guests", "Colour «Guests expected»", "enum", "led_colours"),
+    (_LEDS, "led_col_light", "Colour «Light comes on»", "enum", "led_colours"),
+    (_LEDS, "led_col_rec", "Colour «Recording»", "enum", "led_colours"),
+    (_LEDS, "led_col_follow", "Colour «Following / patrol»", "enum", "led_colours"),
+    (_LEDS, "led_col_net", "Colour «No internet»", "enum", "led_colours"),
+    (_LEDS, "led_col_update", "Colour «Update running»", "enum", "led_colours"),
     (_LEDS, "led_night", "At night", "enum", "led_night"),
     (_LEDS, "led_common", "LED type", "enum", "led_common"),
     (_LEDS, "btn_gpio_protect", "Button «Protection»: GPIO", "enum", "btn_gpio"),
@@ -58,6 +74,11 @@ SET_HELP.update({
                        "switches off or stops the siren. In the log it is always.", "On."),
     "led_night": ("At night (dark - in the simulator its night) the LED is dimmed or off, so it does not disturb and does not show "
                   "the device. An alarm is always bright.", "Dimmed."),
+    **{k: ("Signals to the people around, each can be switched off and has its own colour: «I see you» (blue, 2 flashes), guests "
+            "expected (turquoise, steady), the light comes on soon (white, 2 flashes), recording (a short red dot every 3 s), following "
+            "/ patrol (orange, breathing), no internet (yellow, 2 flashes every 10 s), update running (violet, breathing). Alarm and "
+            "faults always come first.", "On.")
+       for k in ("led_sig_seen", "led_sig_guests", "led_sig_light", "led_sig_rec", "led_sig_follow", "led_sig_net", "led_sig_update")},
 })
 
 # the window group «Licht & Ton» lists the section (639f, after 639c builds TK_GROUPS); the web group here:
@@ -70,13 +91,21 @@ WEB_PAGE = WEB_PAGE.replace(_LED_SEC_OLD, _LED_SEC_OLD + '\n    if (sec.id === "
 
 # ---- choices -------------------------------------------------------------------------------------------------------------
 def led_btn_gpio_pairs(key):
-    other = str(CFG.get("btn_gpio_ack" if key == "btn_gpio_protect" else "btn_gpio_protect") or "")
+    """free GPIOs for a button: not those of the other buttons («Schutz», «Alarm quittieren», own button «battery level»), not the
+    charge LED (639zi) and never GPIO 6 / 16 of a Geekworm X1206 (100)"""
+    other = {str(CFG.get(k) or "") for k in LED_BTN_KEYS.values() if k != key}
     try:
         free = list(_sens_used_gpios_led_free())
     except Exception:
         free = list(FREE_GPIOS)
+    try:
+        if CFG.get("charge_led_on", True) and charge_led_pin() is not None:
+            other.add(str(charge_led_pin()))
+        other |= {str(g) for g in ups_x12_pins()}
+    except NameError:
+        pass
     cur = str(CFG.get(key) or "")
-    gs = [g for g in free if str(g) != other] + ([int(cur)] if cur.isdigit() else [])
+    gs = [g for g in free if str(g) not in other] + ([int(cur)] if cur.isdigit() else [])
     return [("", "– " + tr("none") + " –")] + [(str(g), f"GPIO {g}") for g in sorted(set(gs))]
 
 
@@ -95,7 +124,7 @@ def text_choice_pairs(key):                               # + 599c: the choices 
     if extra == "led_colours":
         return [(c, tr(c)) for c in LED_COLOURS]
     if extra == "led_night":
-        return [("dim", tr("dimmed")), ("off", tr("LED off at night")), ("normal", tr("as by day"))]
+        return [("dim", tr("dimmed")), ("off", tr("LED off at night")), ("normal", tr("as by day")), ("important", tr("only important"))]
     if extra == "led_common":
         return [("cathode", tr("common cathode (–): the outputs give the colour")), ("anode", tr("common anode (+): the outputs pull to ground"))]
     if extra == "btn_gpio":
@@ -130,10 +159,10 @@ def led_pin_rule_migrate(cfg_in):
 _sens_used_gpios_led_base = sens_used_gpios
 
 
-def sens_used_gpios(skip=None):                           # + 599c: the two buttons take their GPIOs (when switched on)
+def sens_used_gpios(skip=None):                           # + 599c: the buttons take their GPIOs (when switched on; led_gpio_pins)
     u = _sens_used_gpios_led_base(skip)
-    if CFG.get("btn_on"):
-        u = set(u) | set(led_gpio_pins().values())
+    if CFG.get("btn_on") or str(CFG.get("cled_tap_gpio") or "").isdigit():
+        u = set(u) | set(led_gpio_used().values())
     return u
 
 
@@ -180,7 +209,7 @@ def led_api(lang=None):
     pins = led_gpio_pins()
     if s.get("sim"):
         bt = "🧪 " + tr("Buttons of the simulator (window «Gerät»)", L)
-    elif CFG.get("btn_on"):
+    elif CFG.get("btn_on") or pins.get("batt") is not None:
         bt = tr("Buttons", L) + ": " + " · ".join(f"{tr(LED_BTN_NAMES[n], L)} GPIO {pins[n]}" for n in LED_BTN_NAMES if n in pins) + f" ({LEDBTN.get('msg')})"
     else:
         bt = tr("Buttons on the device: off", L)

@@ -31,6 +31,12 @@ LED_DEFAULTS = {
     "led_heartbeat": True, "led_hb_min": 5,
     "btn_on": False, "btn_gpio_protect": "12", "btn_gpio_ack": "26", "btn_long_s": 1.5, "btn_debounce_ms": 50,
     "btn_allow_arm": True, "btn_allow_disarm": True, "btn_allow_siren": True, "btn_allow_ack": True, "btn_notify_off": True,
+    # Blinksprache (Besitzer 01.12.2026): new signals to the surroundings, each on its own, colour editable
+    "led_sig_seen": True, "led_col_seen": "blue", "led_seen_s": 30, "led_sig_guests": True, "led_col_guests": "turquoise",
+    "led_sig_light": True, "led_col_light": "white", "led_sig_rec": True, "led_col_rec": "red",
+    "led_sig_follow": True, "led_col_follow": "orange", "led_sig_net": True, "led_col_net": "yellow",
+    "led_sig_update": True, "led_col_update": "violet",
+    "cled_tap_gpio": "", "cled_tap_ack": True,                # «Akkustand zeigen auf …» (639zzzzzzzl): own button (off) / «Acknowledge» without alarm
 }
 for _k, _v in LED_DEFAULTS.items():
     CFG.setdefault(_k, _v)
@@ -46,7 +52,8 @@ LED_HEX = {"green": "#2fd35a", "orange": "#ff8a1f", "red": "#ff2a2a", "yellow": 
 LED_COLOURS = tuple(LED_RGB)
 LED_STATE_NAMES = {"off": "Off", "watch": "Watchful", "full": "Full protection"}
 LED_LAYER_NAMES = {"test": "LED test", "alarm": "Alarm", "fault": "Fault", "flash": "Detection", "state": "", "heartbeat": "Blinki blink",
-                   "deny": "Refused", "dark": "off"}
+                   "deny": "Refused", "dark": "off", "update": "Update running", "light": "Light comes on", "seen": "I see you",
+                   "net": "No internet", "rec": "Recording", "follow": "Following / patrol", "guests": "Guests expected", "battery": "Battery level"}
 LED_TEST_SEQ = ("red", "green", "blue", "white", "@off", "@watch", "@full")
 LED_TEST_STEP = 0.8
 LED_FAULT_RE = re.compile(r"UNDER-VOLTAGE|Battery almost empty|Battery empty|Camera stopped delivering|Servo error|Servo fault|"
@@ -55,8 +62,77 @@ LED_ALARM_KINDS = ("person", "warm", "noise", "sensor", "tamper", "refscan", "th
 LED = {"alarm": False, "alarm_kind": "", "alarm_t": 0.0, "fault_t0": -1e9, "fault_until": 0.0, "fault_reason": "", "fault_seen": {},
        "flash_t0": 0.0, "flash_until": 0.0, "flash_col": "white", "flash_hz": 0.0, "hb_n": 0, "hb_t": -1e9, "hb_wall": 0.0, "hb_next": None,
        "test_t0": -1e9, "det_prev": 0, "srv_fault_prev": "", "armed_prev": None, "last": None, "hw": "none", "presses": deque(maxlen=12),
-       "frame": None, "sim": False}
+       "frame": None, "sim": False, "ev": {}, "sig": {}, "sig_t0": {}, "seen_prev": 0, "tap": None}
 LED_LOCK = threading.Lock()
+
+# ---- the shared blink language (Besitzer 01.12.2026) - the status LED here and the charge LED (639zi / 639zzzzzzzl) -----------------
+#   steady = a state · breathe = something is going on · 1 flash = sign of life / info · 2 flashes = a hint · fast = attention ·
+#   two colours in turn = a fault. Visible light never more than 3 flashes a second (LED_MAX_HZ; the self-test counts them).
+LED_MAX_HZ = 3.0
+LED_FAST_HZ = 2.5
+LED_FLASH_ON = 0.15                                       # one flash
+LED_FLASH2_GAP = 0.37                                     # the second flash of «2 flashes» starts here (2.7 a second)
+LED_NFLASH_STEP = 0.45                                    # «n flashes» (battery level): 0.2 s on, 0.25 s off (2.2 a second)
+LED_BREATHE_S = 2.4
+LED_PATTERNS = ("steady", "breathe", "flash1", "flash2", "fast", "alt")
+LED_PATTERN_NAMES = {"steady": "steady = a state", "breathe": "breathing = something is going on", "flash1": "1 flash = sign of life / info",
+                     "flash2": "2 flashes = a hint", "fast": "fast = attention", "alt": "two colours in turn = a fault"}
+# status LED: what may still show at night with «only important» (the rest is dark); «off» keeps the old rule (alarm, fault, button answer)
+LED_NIGHT_IMPORTANT = ("test", "alarm", "battery", "fault", "update", "deny", "flash", "light")
+LED_NIGHT_OFF_KEEP = ("test", "alarm", "battery", "fault", "deny", "flash")
+
+
+def led_pat(kind, t, period=0.0, n=0):
+    """0..1 of a pattern at t seconds after its start. period > 0: flash1 / flash2 repeat; n: «n flashes» once (n >= 1)."""
+    if kind == "steady":
+        return 1.0
+    if kind == "breathe":
+        return 0.12 + 0.88 * (0.5 - 0.5 * math.cos(2.0 * math.pi * t / LED_BREATHE_S))
+    if kind in ("flash1", "flash2"):
+        p = (t % period) if period > 0 else t
+        if 0.0 <= p < LED_FLASH_ON or (kind == "flash2" and LED_FLASH2_GAP <= p < LED_FLASH2_GAP + LED_FLASH_ON):
+            return 1.0
+        return 0.0
+    if kind == "fast":
+        return 1.0 if (t * LED_FAST_HZ) % 1.0 < 0.5 else 0.0
+    if kind == "alt":                                     # 1 = the first colour, 0 = the second (1 change a second each)
+        return 1.0 if (t % 1.0) < 0.5 else 0.0
+    if kind == "nflash":
+        i = int(t // LED_NFLASH_STEP) if t >= 0 else -1
+        return 1.0 if 0 <= i < max(1, n) and (t % LED_NFLASH_STEP) < 0.2 else 0.0
+    return 0.0
+
+
+def led_pat_len(kind, n=0):
+    """how long a pattern played once lasts (s)"""
+    return {"flash1": LED_FLASH_ON + 0.05, "flash2": LED_FLASH2_GAP + LED_FLASH_ON + 0.05}.get(kind, LED_NFLASH_STEP * max(1, n) + 0.2)
+
+
+def led_event(name, cooldown=0.0, now=None):
+    """a short signal of the status LED (seen: «I see you», light: «the light comes on») - at most every «cooldown» s"""
+    now = led_now() if now is None else now
+    if now - float(LED["ev"].get(name, -1e9)) < cooldown:
+        return False
+    LED["ev"][name] = now
+    return True
+
+
+def led_signals():
+    """the lasting signals (sig) from the rest of MoveEye - every name looked up, a part may be missing (no zip)"""
+    s = {"rec": bool(STATE.get("recording")), "net": (STATE.get("net") or {}).get("online") is False}
+    try:
+        s["update"] = bool(UPD.get("busy")) or UPD_PROG.get("phase") in ("download", "check", "restart")
+    except NameError:
+        s["update"] = False
+    try:
+        s["follow"] = bool(STATE.get("tracking")) or bool(KOPF.get("round_on"))
+    except NameError:
+        s["follow"] = bool(STATE.get("tracking"))
+    try:
+        s["guests"] = bool(gl_active())
+    except Exception:
+        s["guests"] = False
+    return s
 
 
 def led_now():
@@ -138,16 +214,28 @@ def led_test():
 
 
 # ---- the frame: which colour now (pure apart from CFG / LED, the clock is passed in - self-test with a fake clock) --------
-def led_frame(now, level="off", arming=False, dark=False):
-    """-> {"col": colour name or None, "rgb": (r, g, b) 0..1, "br": 0..1, "layer": ...} - starts the heartbeat when due"""
+def led_frame(now, level="off", arming=False, dark=False, sig=None):
+    """-> {"col": colour name or None, "rgb": (r, g, b) 0..1, "br": 0..1, "layer": ...} - starts the heartbeat when due.
+    sig: the lasting signals (led_signals: update, guests, follow, rec, net); LED["ev"]: the short ones (seen, light)."""
     on = bool(CFG.get("led_on", True))
     br_day = _led_int("led_bright", 1, 100) / 100.0
-    night = bool(dark) and CFG.get("led_night", "dim") != "normal"
+    nmode = CFG.get("led_night", "dim")
+    night = bool(dark) and nmode != "normal"
     br = (_led_int("led_night_bright", 1, 100) / 100.0) if night else br_day
+    quiet = LED_NIGHT_IMPORTANT if night and nmode == "important" else (LED_NIGHT_OFF_KEEP if night and nmode == "off" else None)
+    sig = dict(sig or {})
+    for k in ("update", "guests", "follow", "rec", "net"):    # the phase of a lasting signal starts when it starts
+        if sig.get(k) and CFG.get("led_sig_" + k, True):
+            LED["sig_t0"].setdefault(k, now)
+        else:
+            LED["sig_t0"].pop(k, None); sig[k] = False
 
     def out(col, b, layer, rgb=None):
         return {"col": col, "rgb": rgb if rgb is not None else LED_RGB.get(col, (0.0, 0.0, 0.0)), "br": max(0.0, min(1.0, b)) if col != "off" else 0.0,
                 "layer": layer}
+
+    def ok(layer):                                        # night «only important» / «off»: the others stay dark
+        return quiet is None or layer in quiet
     if not on:
         return out("off", 0.0, "dark")
     t = now - LED["test_t0"]
@@ -158,20 +246,40 @@ def led_frame(now, level="off", arming=False, dark=False):
     if LED["alarm"] and CFG.get("led_alarm_blink", True):
         ph = (now - LED["alarm_t"]) * 2.0                 # 2 blinks a second, bright also at night
         return out("red" if (ph % 1.0) < 0.5 else "off", max(br_day, 0.6), "alarm")
+    tap = LED.get("tap")                                  # «show the battery level» when there is no RGB charge LED (639zzzzzzzl)
+    if tap and 0.0 <= now - tap["t"] < led_pat_len("nflash", tap["n"]):
+        k = led_pat("nflash", now - tap["t"], n=tap["n"])
+        return out(tap["col"] if k else "off", max(br, 0.25), "battery")
     if now < LED["fault_until"] and CFG.get("led_fault_pulse", True):
         ph = (now - LED["fault_t0"]) % 0.7                 # three soft pulses
         k = math.sin(math.pi * ph / 0.45) if ph < 0.45 else 0.0
         return out("violet" if k > 0.02 else "off", br * k, "fault")
+    if sig.get("update") and ok("update"):                # an update runs: do not pull the plug (breathes)
+        return out(led_colour("led_col_update"), br * led_pat("breathe", now - LED["sig_t0"]["update"]), "update")
     if now < LED["flash_until"]:
         if LED["flash_hz"] > 0 and ((now - LED["flash_t0"]) * LED["flash_hz"]) % 1.0 >= 0.5:
             return out("off", 0.0, "flash")
         return out(LED["flash_col"], max(br, 0.25), "deny" if LED["flash_hz"] > 0 else "flash")
+    for ev in ("light", "seen"):                          # 2 flashes once: the light comes on soon / «I see you»
+        te = now - float(LED["ev"].get(ev, -1e9))
+        if CFG.get("led_sig_" + ev, True) and 0.0 <= te < led_pat_len("flash2") and ok(ev):
+            return out(led_colour("led_col_" + ev) if led_pat("flash2", te) else "off", max(br, 0.25), ev)
     col = led_colour("led_col_" + (level if level in LED_STATE_NAMES else "off"))
-    if night and CFG.get("led_night") == "off":
+    if quiet is not None:                                 # night «off» / «only important»: the state stays dark
         return out("off", 0.0, "dark")
     b = br
+    base = "state"
     if arming:                                            # the countdown: the colour of the coming state breathes
         b = br * (0.25 + 0.75 * (0.5 + 0.5 * math.sin(now * 2.0 * math.pi / 1.6)))
+    elif sig.get("follow"):                               # following a person / the patrol round: breathes
+        col, base = led_colour("led_col_follow"), "follow"
+        b = br * led_pat("breathe", now - LED["sig_t0"]["follow"])
+    elif sig.get("guests"):                               # guests expected: steady
+        col, base = led_colour("led_col_guests"), "guests"
+    for k, kind, per in (("net", "flash2", 10.0), ("rec", "flash1", 3.0)):    # hints over the state: 2 flashes / a short dot
+        if sig.get(k) and led_pat(kind, now - LED["sig_t0"][k], per):
+            c = led_colour("led_col_" + k)
+            return out("off" if c == col else c, max(br, 0.2), k)    # the same colour as the state: a short dark gap instead
     # heartbeat «Blinki-Zwinkern»: a short double blink every few minutes - all is well (not at night, not after a fault)
     per = _led_int("led_hb_min", 1, 120) * 60.0
     if LED["hb_next"] is None or LED["hb_next"] - now > per:
@@ -182,14 +290,14 @@ def led_frame(now, level="off", arming=False, dark=False):
             if now - LED["fault_t0"] > per and not LED.get("srv_fault_prev"):     # not after / during a fault
                 LED["hb_t"] = now; LED["hb_n"] += 1; LED["hb_wall"] = time.time()
         h = now - LED["hb_t"]
-        if 0.0 <= h < 0.6:
-            dark_ph = h < 0.15 or 0.3 <= h < 0.45            # «Zwinkern»: closed - open - closed - open
+        if 0.0 <= h < 0.68:
+            dark_ph = h < 0.17 or 0.34 <= h < 0.51          # «Zwinkern»: closed - open - closed - open (under 3 a second)
             if col == "off":
                 return out("green" if dark_ph else "off", br, "heartbeat")
             return out("off" if dark_ph else col, b, "heartbeat")
     elif now >= (LED["hb_next"] or 0.0):
         LED["hb_next"] = now + per
-    return out(col, b, "state")
+    return out(col, b, base)
 
 
 def led_tick(now=None):
@@ -211,17 +319,24 @@ def led_tick(now=None):
     if f_ and f_ != LED["srv_fault_prev"]:
         led_fault("servo:" + f_)
     LED["srv_fault_prev"] = f_
+    pers = int(STATE.get("persons") or 0)                 # «I see you»: a person while the protection is off (an alarm has its own way)
+    if pers > LED["seen_prev"] and not armed:
+        led_event("seen", _led_int("led_seen_s", 0, 600), now)
+    LED["seen_prev"] = pers
     try:
         dark = is_dark()
     except Exception:
         dark = False
-    fr = led_frame(now, lv, arming, dark)
+    sig = led_signals()
+    LED["sig"] = sig
+    fr = led_frame(now, lv, arming, dark, sig)
     LED["frame"] = fr
     sim = led_sim_live()
     LED["sim"] = sim
     st = {"on": bool(CFG.get("led_on", True)), "layer": fr["layer"], "col": fr["col"], "rgb": LED_HEX.get(fr["col"], "#000000") if fr["br"] > 0 else "#000000",
           "br": round(fr["br"], 3), "state": lv, "arming": arming, "state_col": led_colour("led_col_" + lv), "state_hex": LED_HEX.get(led_colour("led_col_" + lv), "#000000"), "alarm": bool(LED["alarm"]),
-          "night": bool(dark) and CFG.get("led_night", "dim") != "normal", "hb": LED["hb_n"], "hb_t": round(LED["hb_wall"], 2), "sim": sim,
+          "night": bool(dark) and CFG.get("led_night", "dim") != "normal", "night_mode": CFG.get("led_night", "dim"), "hb": LED["hb_n"],
+          "sig": sorted(k for k, v in sig.items() if v and CFG.get("led_sig_" + k, True)), "hb_t": round(LED["hb_wall"], 2), "sim": sim,
           "hw": "sim" if sim else LED["hw"], "presses": list(LED["presses"])[-5:], "btn_on": bool(CFG.get("btn_on")),
           "fault": LED["fault_reason"] if now < LED["fault_until"] else ""}
     STATE["led"] = st
@@ -244,12 +359,15 @@ def led_label(lang=None, sim_mark=True):
     st = tr(LED_STATE_NAMES.get(s.get("state") or "off", "Off"), lang)
     col = tr(s.get("state_col") or "off", lang)
     txt = f"{tr('LED', lang)}: {st} ({col})"
-    if lay in ("alarm", "fault", "test", "flash", "deny"):
+    if lay in ("alarm", "fault", "test", "flash", "deny", "battery", "light", "seen"):
         txt += " · " + tr(LED_LAYER_NAMES[lay], lang)
+    for k in s.get("sig") or ():                          # the lasting signals (update, guests, follow, rec, net)
+        txt += " · " + tr(LED_LAYER_NAMES.get(k, k), lang)
     if s.get("alarm") and lay != "alarm":
         txt += " · " + tr("Alarm", lang)
     if s.get("night"):
-        txt += " · " + tr("night: dimmed" if CFG.get("led_night") == "dim" else "night: off", lang)
+        nm = CFG.get("led_night")
+        txt += " · " + tr({"dim": "night: dimmed", "important": "night: only important"}.get(nm, "night: off"), lang)
     if s.get("sim") and sim_mark:
         txt += " · 🧪 " + tr("on the simulated head", lang)
     return txt
@@ -261,8 +379,10 @@ def led_channels():
 
 
 def led_channel_conflict():
-    """a LED channel that a servo or a light uses -> its number, else None"""
+    """a LED channel that a servo, a light or the RGB charge LED (639zzzzzzzl) uses -> its number, else None"""
     used = {int(CFG.get("pca_pan_ch", 0)), int(CFG.get("pca_tilt_ch", 1))}
+    if CFG.get("cled_on"):
+        used |= set(cled_channels())
     for k in ("light_white_out", "light_ir_out"):
         v = str(CFG.get(k) or "")
         if v.startswith("pca:") and v[4:].isdigit():
@@ -338,8 +458,10 @@ _light_out_pairs_163 = light_out_pairs
 
 def light_out_pairs(name):                                # + 163a: channels 5 / 6 / 7 belong to the status LED when it is on
     p = _light_out_pairs_163(name)
-    if CFG.get("led_on", True):
-        own = {f"pca:{c}" for c in led_channels()}
+    own = {f"pca:{c}" for c in led_channels()} if CFG.get("led_on", True) else set()
+    if CFG.get("cled_on"):                                # + 639zzzzzzzl: the channels of the RGB charge LED too
+        own |= {f"pca:{c}" for c in cled_channels()}
+    if own:
         p = [x for x in p if x[0] not in own or x[0] == CFG.get(f"light_{name}_out")]
     return p
 
@@ -396,7 +518,8 @@ class LedButton:
         return ev
 
 
-LED_BTN_NAMES = {"protect": "Protection", "ack": "Acknowledge alarm"}
+LED_BTN_NAMES = {"protect": "Protection", "ack": "Acknowledge alarm", "batt": "Battery level"}   # «batt»: own button (639zzzzzzzl, off by default)
+LED_BTN_KEYS = {"protect": "btn_gpio_protect", "ack": "btn_gpio_ack", "batt": "cled_tap_gpio"}
 LEDBTN = {"thread": None, "dets": {}, "pins": None, "devs": {}, "msg": "off", "sim": {}}
 
 
@@ -425,6 +548,13 @@ def led_button_event(name, ev, src="GPIO"):
     2.98.50: the buttons may do everything (also with a PIN); each action can be switched off in the settings."""
     if ev not in ("short", "long") or name not in LED_BTN_NAMES:
         return None
+    if name == "batt":                                    # the own button «battery level»: shows it, switches nothing
+        try:
+            what = cled_tap("button") or ""
+        except NameError:
+            what = ""
+        LED["presses"].append({"t": datetime.now().strftime("%H:%M:%S"), "btn": name, "ev": ev, "src": src, "what": what})
+        return what
     lv, _arming = led_level()
     what = ""
     bk_idle = name == "ack" and ev == "long" and not LED.get("alarm") and not (SOUND.get("playing") if "SOUND" in globals() else False)
@@ -519,14 +649,25 @@ def led_sim_buttons(d, now=None):
 
 
 def led_gpio_pins():
+    """the GPIOs of «Schutz» / «Alarm quittieren» (the callers look at btn_on) and of the own button «battery level» when a GPIO
+    is chosen (never the GPIO of another button) - led_gpio_used(): only those switched on"""
     out = {}
-    for name, k in (("protect", "btn_gpio_protect"), ("ack", "btn_gpio_ack")):
+    names = ["protect", "ack"] + (["batt"] if str(CFG.get("cled_tap_gpio") or "").isdigit() else [])
+    for name in names:
+        k = LED_BTN_KEYS[name]
         v = str(CFG.get(k) or "")
+        if name == "batt" and v in (str(CFG.get("btn_gpio_protect") or ""), str(CFG.get("btn_gpio_ack") or "")) and CFG.get("btn_on"):
+            continue
         if v.isdigit() and int(v) in ups_x12_pins():          # 100: a Geekworm X1206 owns GPIO 6 / 16 - no pull-up there
             ups_x12_pin_warn("button «" + name + "»", int(v))
         elif v.isdigit():
             out[name] = int(v)
     return out
+
+
+def led_gpio_used():
+    """the GPIOs of the buttons that are switched on (btn_on for «Schutz» / «Alarm quittieren», the own button by its GPIO)"""
+    return {n: g for n, g in led_gpio_pins().items() if n == "batt" or CFG.get("btn_on")}
 
 
 def led_buttons_start():
@@ -548,12 +689,12 @@ def _led_buttons_loop():
     """100 × a second: the two GPIO buttons (internal pull-up, the button pulls to ground). Not while the simulator has them."""
     while True:
         try:
-            if not CFG.get("btn_on") or LED.get("sim"):
+            if not (CFG.get("btn_on") or str(CFG.get("cled_tap_gpio") or "").isdigit()) or LED.get("sim"):
                 if LEDBTN["devs"]:
                     _led_buttons_close()
                 LEDBTN["msg"] = "simulator" if LED.get("sim") else "off"
                 time.sleep(0.5); continue
-            pins = led_gpio_pins()
+            pins = led_gpio_used()
             if pins != LEDBTN["pins"]:
                 _led_buttons_close()
                 try:
