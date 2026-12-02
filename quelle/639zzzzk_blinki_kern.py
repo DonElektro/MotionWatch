@@ -525,6 +525,13 @@ def blinki_answer(j):
     _blinki_stream(j, "127.0.0.1", BLINKI["port"], "/v1/chat/completions", {}, j["messages"])
 
 
+class BlinkiEngineError(RuntimeError):
+    """the engine / the cloud answered with an HTTP error: status and the text of the answer (for a clear message)"""
+    def __init__(self, status, body, msg, sent=None):
+        RuntimeError.__init__(self, msg)
+        self.status, self.body, self.sent = int(status), str(body or ""), dict(sent or {})       # sent: what the request held
+
+
 def _blinki_stream(j, host, port, path, headers, messages, tls=False, body_extra=None):
     """POST a chat with «stream» and append the pieces to j["text"] (OpenAI-compatible server-sent events)"""
     body = {"messages": messages, "stream": True, "max_tokens": int(j.get("max_tokens") or BLINKI_MAX_TOKENS), "temperature": float(j.get("temp") or 0.3),
@@ -554,7 +561,8 @@ def _blinki_stream(j, host, port, path, headers, messages, tls=False, body_extra
         c.request("POST", path, data, dict({"Content-Type": "application/json", "Connection": "close"}, **headers))
         r = c.getresponse()
         if r.status != 200:
-            raise RuntimeError("the engine answered %d: %s" % (r.status, r.read(300).decode("utf-8", "replace")[:200]))
+            raw = r.read(2000).decode("utf-8", "replace")
+            raise BlinkiEngineError(r.status, raw, "the engine answered %d: %s" % (r.status, raw[:200]), body)
         try:
             c.sock.settimeout(None)
         except (OSError, AttributeError):

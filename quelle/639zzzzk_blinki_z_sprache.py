@@ -128,7 +128,7 @@ def blinki_stt_pcm(pcm, lang=None):
     """16 kHz mono int16 bytes -> (text, English reason); the sound is never kept"""
     L = norm_lang(lang or CFG.get("lang"))
     wl = {"rm": "de"}.get(L, L)
-    if blinki_cloud_ready() and CFG.get("blinki_cloud_stt") and (CFG.get("blinki_cloud_fmt") or "openai") == "openai":
+    if blinki_cloud_ready() and CFG.get("blinki_cloud_stt") and blinki_cloud_fmt() == "openai":
         try:
             return blinki_cloud_stt(pcm, wl), ""
         except Exception as e:
