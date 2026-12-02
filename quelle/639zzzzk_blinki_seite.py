@@ -244,12 +244,14 @@ details.bkp-card>summary{cursor:pointer;font-weight:700;min-height:36px;display:
       const fld = (key, label, val, type, ph) => { const l = E("label"); l.style.flexDirection = "column"; l.style.alignItems = "stretch";
         const i = E("input"); i.type = type || "text"; i.value = val || ""; i.autocomplete = "off"; i.spellcheck = false; if (ph) i.placeholder = ph; i.id = "bk-c-" + key;
         i.onchange = async () => { if (type === "password" && !i.value) return; const j = await api("/api/ki/set", {key: key, value: i.value});
-          if (!j.ok) alert(j.error); else { S = j.state; if (type === "password") { i.value = ""; i.placeholder = "•••••• (" + t("set") + ")"; } } };
+          if (!j.ok) alert(j.error); else { S = j.state; if (type === "password") { i.value = ""; i.placeholder = "•••••• (" + t("set") + ")"; } if (key === "blinki_cloud_url") fsync(); } };
         l.append(E("span", "mut", label), i); box.appendChild(l); return i; };
       const fl = E("label"); fl.style.flexDirection = "column"; fl.style.alignItems = "stretch"; const fs = E("select"); fs.id = "bk-c-fmt";
       C.fmts.forEach(x => { const o = E("option", "", t(x.label)); o.value = x.v; if (x.v === C.fmt) o.selected = true; fs.appendChild(o); });
-      fs.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_cloud_fmt", value: fs.value}); if (j.ok) S = j.state; };
-      fl.append(E("span", "mut", t("Format")), fs); box.appendChild(fl);
+      const fh = E("div", "mut", t("The address belongs to Anthropic: the format «Anthropic Messages» is set automatically.")); fh.id = "bk-c-fmt-auto"; fh.hidden = !C.fmt_auto;
+      const fsync = () => { if (S.cloud) { fs.value = S.cloud.fmt; fh.hidden = !S.cloud.fmt_auto; } };
+      fs.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_cloud_fmt", value: fs.value}); if (j.ok) S = j.state; fsync(); };
+      fl.append(E("span", "mut", t("Format")), fs); box.appendChild(fl); box.appendChild(fh);
       fld("blinki_cloud_url", t("Address of the service (https://…)"), C.url, "url", "https://…/v1");
       fld("blinki_cloud_model", t("Model name (as the service names it)"), C.model, "text", "");
       const k = fld("blinki_cloud_key", t("Key (API key) - only the administrator, never shown again"), "", "password", C.key_set ? "•••••• (" + t("set") + ")" : "");

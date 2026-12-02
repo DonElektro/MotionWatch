@@ -634,6 +634,8 @@ class Cloud:
     """a stand-in for a cloud service: OpenAI-compatible (/v1/chat/completions) and Anthropic Messages (/v1/messages), streaming"""
     def __init__(self):
         self.reqs = []
+        self.refuse = ()            # parameters the service refuses with 400 (like newer models: «`temperature` is deprecated for this model.»)
+        self.status = 0             # answer every question with this HTTP status (error messages)
         me = self
 
         class H(http.server.BaseHTTPRequestHandler):
@@ -655,6 +657,18 @@ class Cloud:
                     b = json.dumps({"error": "invalid key " + key}).encode()
                     self.send_response(401); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
                 anth = self.path.endswith("/v1/messages")
+                try:
+                    body = json.loads(raw)
+                except ValueError:
+                    body = {}
+                bad = [k for k in me.refuse if k in body]
+                st = 400 if bad else me.status
+                if st:
+                    m = ("`%s` is deprecated for this model." % bad[0] if anth else "Unsupported parameter: '%s' is not supported with this model." % bad[0]) if bad \
+                        else "status %d (key %s)" % (st, key)          # the key in the answer: it must be blacked out
+                    b = json.dumps({"type": "error", "error": {"type": "invalid_request_error", "message": m}}).encode()
+                    self.send_response(st); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b)))
+                    self.end_headers(); self.wfile.write(b); return
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Transfer-Encoding", "chunked"); self.end_headers()
 
                 def chunk(s):
@@ -759,6 +773,47 @@ j = run("frag", "Was macht der Klatschschalter?")
 r0 = cl.reqs[-1]; body = json.loads(r0["raw"])
 ok(j["text"] == "Hallo aus der Cloud." and r0["path"] == "/v1/messages" and r0["h"].get("x-api-key") == KEY and r0["h"].get("anthropic-version") == "2023-06-01"
    and body["system"] and all(m["role"] != "system" for m in body["messages"]), "Anthropic Messages: x-api-key, Version, system getrennt")
+ok(set(body) <= {"model", "max_tokens", "messages", "system", "stream"}, "Anthropic Messages: nur model, max_tokens, messages, system, stream (%s)" % sorted(body))
+# 4.33.x: a service that refuses temperature (400), the format from the address, clear messages in 5 languages
+cl.refuse = ("temperature",)
+st("blinki_cloud_fmt", "openai")
+n_ = len(cl.reqs); j = run("frag", "OpenAI ohne temperature?")
+b_ = [json.loads(x["raw"]) for x in cl.reqs[n_:]]
+ok(j["state"] == "done" and j["text"] == "Hallo aus der Cloud." and len(b_) == 2 and "temperature" in b_[0] and "temperature" not in b_[1]
+   and any("refuses «temperature»" in x for x in logs), "400 «temperature nicht unterstützt»: einmal ohne temperature wiederholt (%d Anfragen)" % len(b_))
+cl.refuse = ("temperature", "max_tokens")
+n_ = len(cl.reqs); j = run("frag", "Zweimal abgelehnt?")
+ok(j["state"] == "error" and len(cl.reqs) - n_ == 2 and "400" in j["err"] and "max_tokens" in j["err"], "nicht nötiger Parameter nur einmal weg, sonst klare Meldung: %s" % j["err"][:90])
+cl.refuse = ("temperature",)
+real = ns["blinki_cloud_auto_fmt"]
+ns["blinki_cloud_auto_fmt"] = lambda u: "anthropic" if "127.0.0.1" in str(u) or real(u) else ""   # the stand-in plays api.anthropic.com
+n_ = len(cl.reqs); j = run("frag", "Format aus der Adresse?")
+ok(j["state"] == "done" and len(cl.reqs) - n_ == 1 and cl.reqs[-1]["path"] == "/v1/messages" and "temperature" not in json.loads(cl.reqs[-1]["raw"]),
+   "Format «OpenAI-kompatibel» gewählt, Adresse von Anthropic: Anthropic Messages ohne temperature, ohne 404")
+ns["blinki_cloud_auto_fmt"] = real
+cl.refuse = ()
+ok(real("https://api.anthropic.com") == "anthropic" and real("https://api.anthropic.com/v1") == "anthropic" and real("https://api.openai.com/v1") == ""
+   and real("https://api.anthropic.com.evil.example") == "" and real("https://xapi.anthropic.com") == "", "Anthropic-Adresse erkannt (nur der echte Name)")
+ok(st("blinki_cloud_fmt", "openai")[0] and C["blinki_cloud_fmt"] == "openai", "andere Adresse: Wahl bleibt")
+ok(st("blinki_cloud_url", "https://api.anthropic.com")[0] and C["blinki_cloud_fmt"] == "anthropic", "Adresse api.anthropic.com gespeichert: Format stellt sich um")
+ok(st("blinki_cloud_fmt", "openai")[0] and C["blinki_cloud_fmt"] == "anthropic", "api.anthropic.com: «OpenAI-kompatibel» wird zu «Anthropic Messages»")
+cs = ns["blinki_cloud_state"]()
+ok(cs["fmt"] == "anthropic" and cs["fmt_auto"] is True and "Anthropic Messages" in ns["tr"]("The address belongs to Anthropic: the format «Anthropic Messages» is set automatically.", "de"),
+   "Seite: Format und Hinweis «gilt automatisch»")
+st("blinki_cloud_url", cl.url); st("blinki_cloud_fmt", "anthropic")
+for code, de, fr in ((401, "Schlüssel prüfen", "vérifie la clé"), (403, "Schlüssel prüfen", "clé"), (404, "Format oder Adresse prüfen", "format"),
+                     (429, "Guthaben aufgebraucht", "crédit épuisé"), (500, "gerade gestört", "perturbé"), (529, "gerade gestört", "perturbé"),
+                     (400, "Anfrage abgelehnt (HTTP 400): status 400", "requête refusée")):
+    cl.status = code
+    j = run("frag", "Fehler %d?" % code)
+    ok(j["state"] == "error" and de in j["err"] and "HTTP %d" % code in j["err"] and KEY not in j["err"], "Meldung %d (de): %s" % (code, j["err"]))
+    jf, _e = ns["blinki_ask"]("frag", "Erreur %d ?" % code, "fr", None, "test", "efr%d" % code, None)
+    wait(lambda: jf["state"] in ("done", "error", "stopped"), 60)
+    ok(fr in jf["err"] and KEY not in jf["err"], "Meldung %d (fr): %s" % (code, jf["err"]))
+cl.status = 0
+for k_ in ("Cloud: key refused - check the key", "Cloud: not found - check the format or the address", "Cloud: too many requests or credit used up - try again later",
+           "Cloud: the service is disturbed right now - try again later", "Cloud: request refused"):
+    ok(all(ns["tr"](k_, L_) != k_ for L_ in ("de", "fr", "it", "rm")), "5 Sprachen: " + k_)
 # pictures only with the own OK
 class Wt: pass
 w = Wt(); w.frame_raw = np.full((480, 640, 3), 90, np.uint8); ns["WATCH_REF"]["w"] = w

@@ -55,8 +55,27 @@ def blinki_cloud_url_ok(u):
     return True, u
 
 
+def blinki_cloud_auto_fmt(u):
+    """the format a known address needs (api.anthropic.com speaks only «Anthropic Messages») or "" """
+    from urllib.parse import urlsplit
+    try:
+        host = (urlsplit(str(u or "").strip()).hostname or "").lower()
+    except ValueError:
+        return ""
+    return "anthropic" if host == "api.anthropic.com" or host.endswith(".api.anthropic.com") else ""
+
+
+def blinki_cloud_fmt():
+    """the format in use: the address decides when it is known, otherwise the choice of the administrator"""
+    return blinki_cloud_auto_fmt(CFG.get("blinki_cloud_url")) or CFG.get("blinki_cloud_fmt") or "openai"
+
+
 def _bk_cfg_url(v):
-    return blinki_cloud_url_ok(v)
+    ok_, u = blinki_cloud_url_ok(v)
+    if ok_ and blinki_cloud_auto_fmt(u) and CFG.get("blinki_cloud_fmt") != blinki_cloud_auto_fmt(u):
+        CFG["blinki_cloud_fmt"] = blinki_cloud_auto_fmt(u)        # saved together with the address (blinki_set)
+        log_event("sys", "Blinki: the address belongs to Anthropic - format «Anthropic Messages»")
+    return ok_, u
 
 
 def _bk_cfg_model(v):
@@ -70,7 +89,9 @@ def _bk_cfg_key(v):
 
 
 def _bk_cfg_fmt(v):
-    return (True, v) if v in dict(BLINKI_CLOUD_FMTS) else (False, "invalid value")
+    if v not in dict(BLINKI_CLOUD_FMTS):
+        return False, "invalid value"
+    return True, blinki_cloud_auto_fmt(CFG.get("blinki_cloud_url")) or v       # api.anthropic.com: always «Anthropic Messages»
 
 
 def _bk_cfg_on(v):
@@ -97,7 +118,7 @@ def blinki_cloud_state():
         host = urlsplit(u).hostname or ""
     except ValueError:
         host = ""
-    return {"on": blinki_cloud_ready(), "switch": bool(CFG.get("blinki_cloud_on")), "fmt": CFG.get("blinki_cloud_fmt") or "openai", "url": u,
+    return {"on": blinki_cloud_ready(), "switch": bool(CFG.get("blinki_cloud_on")), "fmt": blinki_cloud_fmt(), "fmt_auto": bool(blinki_cloud_auto_fmt(u)), "url": u,
             "model": CFG.get("blinki_cloud_model") or "", "key_set": bool(CFG.get("blinki_cloud_key")), "name": host,
             "fmts": [{"v": k, "label": n} for k, n in BLINKI_CLOUD_FMTS], "images": list(BLINKI_IMAGE_MODES)}
 
@@ -146,11 +167,76 @@ def blinki_cloud_image():
     return _b64.b64encode(buf.tobytes()).decode() if ok_ else None
 
 
+# parameters a service may refuse («`temperature` is deprecated for this model», «Unsupported parameter: 'top_p'»): never needed
+BLINKI_CLOUD_OPTIONAL = ("temperature", "top_p", "top_k", "cache_prompt")
+
+
+def blinki_cloud_reason(body):
+    """the short reason of an error answer (Anthropic / OpenAI: {"error": {"message": …}}), otherwise the text"""
+    t = str(body or "")
+    try:
+        d = json.loads(t)
+        e = d.get("error") if isinstance(d, dict) else None
+        m = (e.get("message") if isinstance(e, dict) else e) or (d.get("message") if isinstance(d, dict) else "")
+        if m:
+            t = str(m)
+    except ValueError:
+        pass
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def blinki_cloud_refused(body, sent):
+    """the optional parameter a 400 answer refuses (only one we sent), otherwise "" """
+    t = blinki_cloud_reason(body).lower()
+    if not re.search(r"deprecat|unsupported|not support|unknown|unrecogni|not allowed|not permitted|extra inputs|invalid", t):
+        return ""
+    for k in BLINKI_CLOUD_OPTIONAL + ("max_tokens",):
+        if k in sent and re.search(r"(?<![a-z_])" + k + r"(?![a-z_])", t):
+            return k
+    return ""
+
+
+BLINKI_CLOUD_ERR = ((401, "Cloud: key refused - check the key"), (403, "Cloud: key refused - check the key"),
+                    (404, "Cloud: not found - check the format or the address"),
+                    (429, "Cloud: too many requests or credit used up - try again later"))
+
+
+def blinki_cloud_err(status, body, lang=None):
+    """a clear message in the language of the question (the key is blacked out later by blinki_scrub)"""
+    L = norm_lang(lang)
+    hint = dict(BLINKI_CLOUD_ERR).get(status)
+    if hint is None and status >= 500:
+        hint = "Cloud: the service is disturbed right now - try again later"
+    if hint is not None:
+        return "%s (HTTP %d)" % (tr(hint, L), status)
+    why = blinki_scrub(blinki_cloud_reason(body))[:110]
+    return "%s (HTTP %d)%s" % (tr("Cloud: request refused", L), status, ": " + why if why else "")
+
+
 def blinki_cloud_call(j):
-    """one question to the cloud service (stream); raises like _blinki_stream"""
+    """one question to the cloud service (stream); a parameter the service refuses: once more without it"""
+    drop = {}
+    for _n in range(3):                                          # at most two parameters dropped, never the same twice
+        try:
+            return _blinki_cloud_call_once(j, drop)
+        except BlinkiEngineError as e:
+            sent = e.sent
+            k = blinki_cloud_refused(e.body, sent) if e.status == 400 and not j["text"] and not j["stop"] else ""
+            if not k or k in drop:
+                raise RuntimeError(blinki_cloud_err(e.status, e.body, j.get("lang")))
+            if k == "max_tokens":                                 # newer OpenAI models: «use max_completion_tokens»
+                if "max_completion_tokens" not in blinki_cloud_reason(e.body):
+                    raise RuntimeError(blinki_cloud_err(e.status, e.body, j.get("lang")))
+                drop["max_completion_tokens"] = sent["max_tokens"]
+            drop[k] = None
+            log_event("sys", "Blinki: the cloud refuses «%s» - once more without it" % k)
+
+
+def _blinki_cloud_call_once(j, drop):
+    """one request to the cloud service (stream); raises like _blinki_stream"""
     from urllib.parse import urlsplit
     u = urlsplit(str(CFG.get("blinki_cloud_url") or ""))
-    fmt, key, model = CFG.get("blinki_cloud_fmt") or "openai", str(CFG.get("blinki_cloud_key") or ""), str(CFG.get("blinki_cloud_model") or "")
+    fmt, key, model = blinki_cloud_fmt(), str(CFG.get("blinki_cloud_key") or ""), str(CFG.get("blinki_cloud_model") or "")
     tls = u.scheme == "https"
     port = u.port or (443 if tls else 80)
     base = (u.path or "").rstrip("/")
@@ -164,6 +250,7 @@ def blinki_cloud_call(j):
             msgs[-1]["content"] = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": img}},
                                    {"type": "text", "text": msgs[-1]["content"]}]
         extra["system"] = system
+        extra.update(temperature=None, top_k=None)              # only model, max_tokens, messages, system, stream (newer models refuse temperature)
         path = base + "/v1/messages" if not base.endswith("/v1") else base + "/messages"
         hdr = {"x-api-key": key, "anthropic-version": "2023-06-01"}
     else:
@@ -171,6 +258,7 @@ def blinki_cloud_call(j):
             msgs[-1]["content"] = [{"type": "text", "text": msgs[-1]["content"]}, {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + img}}]
         path = base + "/chat/completions"
         hdr = {"Authorization": "Bearer " + key}
+    extra.update(drop)
     _blinki_stream(j, u.hostname, port, path or "/", hdr, msgs, tls=tls, body_extra=extra)
 
 
