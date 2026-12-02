@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-02 21:53",
+ "generated": "2026-12-02 23:04",
  "versions": [
+  {
+   "version": "4.34.0",
+   "file": "webcam_bewegung_4_34_0.py",
+   "url": "",
+   "sha256": "7cad69736198f738ec6a3faa2b707874322213d4bbfa9d526a8cfb662f3b1e78",
+   "date": "2026-12-02 23:04",
+   "notes": "🔄 Homepage (Host) findet den Homepage-Ordner selbst – über die MoveEye-Startseite oder den Simulator im Browser (Sim/); MW_HP_ORDNER braucht es nicht mehr. Genau ein Treffer wird von selbst genommen, sonst wählt der Admin unter Mehr. Bauen: ein Teil allein zeigen – «Nur dieses Teil», Doppeltipp aufs Teil, «Alle Teile» zurück (5.4 und v6 Beta; auf dem Handy wird das Teil nicht mehr abgeschnitten). Gehäuse v6 Beta (geh6-beta-3): das 3D-Modell zeigt jetzt auch Pan-Servo, beide Servohörner, Kugeln, Lager 61800 und den Stift.",
+   "size": 3777007,
+   "sig": "12d08a3cf6cfbb5d700e6593743a6a59dc8af07808fdaad25e6487cc04ae528da0e973e535a7567aaee74968f03dcc971e94a4ade749decc4278c2add43acc05",
+   "data": {
+    "file": "moveeye_daten_4_34_0.zip",
+    "url": "",
+    "sha256": "3017881f7f384ba5fec11353be1a1878ff1a8d73a8b03c84274ef62ea56d2b1c",
+    "size": 19354575,
+    "sig": "80dbff3c85373f5b04c099826fb801dc0ca5822981cffff1ccf0b968b3e004d6eead5845c76b8a1afddf2fd537bb5f276a64b67fc077b32752652563b60b180f"
+   }
+  },
   {
    "version": "4.33.0",
    "file": "webcam_bewegung_4_33_0.py",
    "url": "",
    "sha256": "2d98f36ada73a4dac30af3980103d244d12a2ee8939a1a5cdb1329a8aa0cc7b3",
-   "date": "2026-12-02 19:42",
+   "date": "2026-12-02 22:20",
    "notes": "Blinksprache für Status- und Lade-LED (nie über 3 Blitze/s); Status-LED zeigt neu Ich sehe dich, Gäste erwartet, Licht geht gleich an, Aufnahme, Folgen/Patrouille, kein Internet und Update (einzeln ein/aus, Farbe wählbar); RGB-Lade-LED an PCA9685 8/9/10 (Akkustand, lädt, Solar, voll, Netz ohne Akku, Abschalten droht, Fehler); Nachtverhalten pro LED inkl. «nur Wichtiges»; Akkustand antippen über «Alarm quittieren» ohne Alarm. Demo: ein «Aus» gleich nach dem Start bleibt aus (der Demo-Start schaltete 3 s später wieder ein). Bau-Infos (Gehäuse 5.4.1): RGB-Lade-LED in Teileliste, Verkabeln und Inb",
    "size": 3776769,
    "sig": "9b736a5791e6d04383687c9da3c41f5878578558853d180a819c550aa63dec3367fea4b7299cd04ad15095f38fee58e28a8aa02857477cfc8d495d3a78b5b609",
@@ -136,23 +153,6 @@
     "sha256": "a52a7717aab101fb9cbd09381b06ffc49bb418dea6fea7d9e4173960eb163890",
     "size": 18663540,
     "sig": "dd11b4643d8d68d97c93da43738b9b9c9ec7395929489494f33a5051052a407b707b86f5dc14b1421570e8b5584c4fa3940a08583ca2ffb0766473d31af48002"
-   }
-  },
-  {
-   "version": "4.25.0",
-   "file": "webcam_bewegung_4_25_0.py",
-   "url": "",
-   "sha256": "e7a0a58a65a2e5d2e473a55346042db1f13d1d960839cd5aa36d72cf3f19f300",
-   "date": "2026-12-02 19:42",
-   "notes": "Wärmebild prüfen und reparieren (Mehr → Werkzeuge, nur Administrator): MoveEye prüft config.txt, SPI, I2C, Treiber pysenxor, Python-Pakete, Pins, Kopf- und Wärmebild und repariert, was geht (mit Rückfrage und Rückgängig). Die Thermal-90 nennt beim Start den genauen Grund, wenn sie nicht geht, schliesst danach alle Pins wieder und versucht es neu; das Kopfbild läuft immer weiter. Pins CS, nRESET und D_READY sind einstellbar.",
-   "size": 3673857,
-   "sig": "9a178ff9054cd7bf794f3ce062efb7dfa96bf5824d4db145d93e9b1091b9ddd052dde9125220257cb4ec5a89c2dacbc8c88c8ed7dfb287b53ad04f32cd474707",
-   "data": {
-    "file": "moveeye_daten_4_25_0.zip",
-    "url": "",
-    "sha256": "57eceaee3ec1f13d364a6fb7b45916a8729b49d29c4f9863584857799f2a8748",
-    "size": 18367792,
-    "sig": "aaaedd51718867f709e728d8a7527f1a269c67b24a8937f5d89d58839858e56ffd3ccaf156a7d79ec7297ba94151204068fc3bb7dee38c724bf64a99f5e5620a"
    }
   },
   {
