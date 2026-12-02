@@ -97,6 +97,11 @@ var fotos := 0
 
 # the released chapters (22.11.2026): the chooser, the chain from chapter to chapter and the homepage tile offer these
 const KAPITEL_FERTIG := [1, 2, 3, 4, 5, 6]
+const STORY_DATUM := {"year": 2026, "month": 11, "day": 21}  # the story's own day (02.12.2026): sunrise, evening light, night and
+                                      # moon look the same all year - before, the real date counted, and from December the K5 sunrise
+                                      # was dark. A chapter can have its own day: const DATUM in kit_kN_daten.gd (K6: a summer day).
+                                      # K1-K5 were made and checked in November (night at 20:18 in K1), so that is their day.
+                                      # «Frei erkunden» and the scenes keep the real date (main.story_datum = {} at stop())
 const KETTE_SEK := 5.0                  # the end card counts down, then the next chapter starts
 const SS = preload("res://scripts/spielstand.gd")
 const PROBE_DATEI := "res://inhalte/grossvater_probe.json"   # only in the probe package of the owner (delete before merging)
@@ -227,6 +232,9 @@ func start(o := {}) -> void:
 	main.auto_visitors = false
 	main.bt_events = false
 	main.bt_season = "sommer"
+	_saved["story_datum"] = (main.story_datum as Dictionary).duplicate() if main.get("story_datum") != null else {}
+	if main.has_method("set_story_datum"):
+		main.set_story_datum(story_datum())                # the chapter's day, whatever the real date is
 	main.bt_spot = "frei"
 	main.bt_free = [daten.LAGER.x, daten.LAGER.y, 0.0]
 	main.bt_bed = "bivy"
@@ -381,6 +389,12 @@ var kette := true                        # at the end the next chapter follows (
 static func kapitel_liste() -> Array:
 	"""the chapters one can play (the chooser, the homepage tile)"""
 	return KAPITEL_FERTIG.duplicate()
+
+
+func story_datum() -> Dictionary:
+	"""the day of the chapter (sun, moon): DATUM of its data file, else STORY_DATUM"""
+	var d = daten.get_script_constant_map().get("DATUM", null) if daten != null else null
+	return (d as Dictionary).duplicate() if d is Dictionary and not (d as Dictionary).is_empty() else STORY_DATUM.duplicate()
 
 
 static func naechstes_kapitel(n: int) -> int:
@@ -581,6 +595,8 @@ func stop() -> void:
 	_ir_kegel_setzen(false)
 	ir_an = false
 	musik("")
+	if main.has_method("set_story_datum"):
+		main.set_story_datum(_saved.get("story_datum", {}))   # the real date again (Frei erkunden, scenes)
 	if main.has_method("_update_sky"):
 		main._update_sky()                                     # the light as before (_licht())
 	main.auto_visitors = bool(_saved.get("auto", true))

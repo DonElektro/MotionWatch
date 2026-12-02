@@ -138,6 +138,7 @@ func _szene_zustand() -> void:
 			wind_setzen(false)
 		if main.hour() < aufgang_stunde() - 1.0 and sid != "s08_licht":
 			main.set_hour(aufgang_stunde() + 0.45)
+			_himmel()
 
 
 func _flanken() -> void:
@@ -340,6 +341,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 	if not _sa.is_empty() and kit.phase != "film":     # (the film was skipped: the sun is up at once)
 		main.set_hour(float(_sa["bis"]))
 		_sa = {}
+		_himmel()                                         # the sky at once (02.12.2026: up to 0.5 s the light of the dawn stayed, 0.01)
 	return ein
 
 
@@ -815,6 +817,7 @@ func film(e: Dictionary, sprung: bool) -> void:
 			if sprung:
 				main.set_hour(h0 + float(e["bis"]))
 				_sa = {}
+				_himmel()
 			else:
 				_sa = {"von": h0 + float(e["von"]), "bis": h0 + float(e["bis"]), "s": float(e.get("s", 10.0)), "t": 0.0}
 			nacht_setzen(false)
@@ -847,7 +850,8 @@ func film(e: Dictionary, sprung: bool) -> void:
 
 func aufgang_stunde() -> float:
 	"""the hour of the sunrise on the clock of main for its date (main.sun_pos: NOAA) - the sun 2° over the horizon;
-	the date is the real one, so the hour moves with the seasons (05:40 in June, 07:50 in December)"""
+	the date is the story's summer day (kit_abenteuer.STORY_DATUM, main.story_datum; 02.12.2026 - before: the real date, and in
+	December the sun stood behind the mountain after rising), without the kit main's date"""
 	var h := 3.0
 	while h < 10.0:
 		if _el_bei(h) > 2.0:

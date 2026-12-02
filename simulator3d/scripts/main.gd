@@ -3,7 +3,7 @@ extends Node3D
 ## The world, the cameras for MoveEye (head camera on the pan / tilt head, fixed camera, thermal camera),
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
-const VERSION := "3.87.1"
+const VERSION := "3.88.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -474,6 +474,10 @@ func _ready() -> void:
 	clock0 = Time.get_unix_time_from_system()
 	var t := Time.get_datetime_dict_from_system()
 	hour0 = t.hour + t.minute / 60.0
+	var heute_env := OS.get_environment("MWSIM_HEUTE")          # only for tests: «12-21» = pretend it is 21 December (test_heute)
+	if heute_env.count("-") == 1 and heute_env.replace("-", "").is_valid_int():
+		test_heute = {"year": int(t.year), "month": clampi(int(heute_env.get_slice("-", 0)), 1, 12), "day": clampi(int(heute_env.get_slice("-", 1)), 1, 31)}
+		print("Testdatum (MWSIM_HEUTE): %02d.%02d." % [int(test_heute["day"]), int(test_heute["month"])])
 	var port := 8765
 	var args := OS.get_cmdline_args() + OS.get_cmdline_user_args() + preload("res://scripts/web.gd").args()   # Browser: aus der Adresse
 	for i in range(args.size()):
@@ -2420,9 +2424,33 @@ func jahreszeit() -> String:
 	return jahreszeiten.season() if jahreszeiten != null else "sommer"
 
 
+var story_datum := {}                 # a story with a fixed day {"year", "month", "day"} (kit_abenteuer.gd): sun, moon and the
+                                      # date of the sky do not follow the real date or «Jahreszeit (Sonnenbahn)» (not saved, 02.12.2026)
+var test_heute := {}                  # tests only: pretend today is {"month", "day"} (the real date stays for everything else)
+
+
+func heute() -> Dictionary:
+	"""the real date (tests: test_heute)"""
+	return test_heute if not test_heute.is_empty() else Time.get_date_dict_from_system()
+
+
+func sim_year() -> int:
+	"""the year of the sky: the story's year, else the real one"""
+	return int(story_datum.get("year", 0)) if not story_datum.is_empty() else int(Time.get_date_dict_from_system()["year"])
+
+
+func set_story_datum(d: Dictionary) -> void:
+	"""a story with fixed times of day (sunrise, evening light) looks the same all year; {} = the real date again"""
+	story_datum = d.duplicate()
+	_sun_cache = [-1.0, Vector2.ZERO]
+
+
 func day_of_year() -> int:
+	var cum0 := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+	if not story_datum.is_empty():
+		return int(cum0[clampi(int(story_datum.get("month", 7)), 1, 12) - 1]) + int(story_datum.get("day", 15))
 	if season == "today":
-		var d := Time.get_date_dict_from_system()
+		var d := heute()
 		var cum := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
 		return int(cum[int(d["month"]) - 1]) + int(d["day"])
 	var m := clampi(int(season), 1, 12)
@@ -2504,7 +2532,10 @@ static func no_emoji(t: String) -> String:
 func moon_phase() -> float:
 	"""3D-3.98: the age of the moon 0 … 1 (0 = new moon, 0.5 = full moon) for the date of the simulation"""
 	var t: float = Time.get_unix_time_from_system()
-	if season != "today":
+	if not story_datum.is_empty():                       # a story: always the same moon
+		t = Time.get_unix_time_from_datetime_dict({"year": sim_year(), "month": int(story_datum.get("month", 7)),
+				"day": int(story_datum.get("day", 15)), "hour": 12, "minute": 0, "second": 0})
+	elif season != "today":
 		var d0 := Time.get_datetime_dict_from_system()
 		d0["month"] = int(season)
 		d0["day"] = 15

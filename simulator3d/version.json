@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.87.1",
-  "size": 47367981,
-  "sha256": "2d9e93afd9305109473e72ddd8221119d66aa85090d771d79eeb78c2791e6bb3",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.1/MoveEyeSim3D_Pi.zip"
+  "ver": "3.88.0",
+  "size": 48548952,
+  "sha256": "a2545583606b43b0ab1041e7096e4688846729ef22e02f12f19a00ecac5c48ea",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.88.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.87.1",
-  "version": "3D-5.87.1",
-  "name": "MoveEye Sim 3.87.1",
-  "notes": "Grossvater K6: Grünstich IR / Wärmebild behoben, «Normale Sicht» (N), Entwickler «Zum versteckten Tal»",
+  "ver": "3.88.0",
+  "version": "3D-5.88.0",
+  "name": "MoveEye Sim 3.88.0",
+  "notes": "Bauen: Gehäuse v6 Beta (ungetestet) neben 5.4; Karte des Grossvaters: jedes Kapitel hat seinen eigenen Tag (Sonnenaufgang Kapitel 5 im Dezember hell)",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.87.1",
-   "size": 68863352,
-   "sha256": "1748d7cd366c6428617cec8998300b2bcbeef9d762db5c2475e50b13dd062138",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.1/MotionWatch3D_Simulator.zip"
+   "ver": "3.88.0",
+   "size": 70041824,
+   "sha256": "84e4b7bfc2eaa7422b4b96c0d682cec83a156cd2709ea7b1fcec3977d6c24664",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.88.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.87.1",
-   "size": 62919236,
-   "sha256": "d60e461bb2509772bf13098da2f4d5b601aad45ce32f873595d4835d32541b74",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.1/MoveEyeSim3D_Linux.zip"
+   "ver": "3.88.0",
+   "size": 64094959,
+   "sha256": "57325dd0e99b410dcc90b669021ddffc6c62749b4236f420626428cd32848778",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.88.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.87.1",
-   "size": 86834454,
-   "sha256": "e4a53dd543accfa5a33e2e8e730ce169c7c10a5534899eaa980480a0a6784d84",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.1/sim-web.zip"
+   "ver": "3.88.0",
+   "size": 89171459,
+   "sha256": "68c57000380012d0adce62a67871bbcebd337c743474c1c7e1ee2a980ccf5ada",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.88.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.87.1",
-   "size": 11134164,
-   "sha256": "462fc7029c4e35112cff5bcb909f5ce378cf030043b3422b4800e996bb8cce6c",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.1/roboter-web.zip"
+   "ver": "3.88.0",
+   "size": 11139128,
+   "sha256": "45ca7c9429958e16f8bfb3ab4d82e1317d440f27b7336e5770c9314b8d914158",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.88.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.87.1",
-   "size": 82928045,
-   "sha256": "34b1beee9c3c4cfbbfea480ad91f51258dd9a0c78d343ac24870aaa4dbd4e546",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.87.1/grossvater-web.zip"
+   "ver": "3.88.0",
+   "size": 85264878,
+   "sha256": "950fa7291d0fc5c9d5a0a2100209575dc598e47418c73fcf91e4fafd40c94206",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.88.0/grossvater-web.zip"
   }
  }
 }

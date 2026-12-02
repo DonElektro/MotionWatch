@@ -18,6 +18,7 @@ const ENDE := "Ende von Kapitel 6 – Fortsetzung folgt."
 const ACHSE := [Vector2(0.0, 0.0), Vector2(1.0, 0.0)]
 const LAGER := Vector2(-760.0, 540.0)
 const START := {"wetter": "fog", "stunde": 7.25}
+const DATUM := {"year": 2026, "month": 7, "day": 15}   # the sun of a summer day (5:40 to 21:20) all year, like kit_k6_welt (02.12.2026)
 const BODEN := "res://scripts/k6_boden.gd"
 
 const ROLLEN := ["enkelin", "enkel", "tochter", "sohn"]

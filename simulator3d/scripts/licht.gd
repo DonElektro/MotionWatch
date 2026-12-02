@@ -107,7 +107,7 @@ func _doy() -> int:
 
 func sim_day() -> float:
 	"""days since 2000 Jan 0.0 UT of the moment the simulation shows (date like main.day_of_year, Swiss time like sun_pos)"""
-	var y: int = int(Time.get_date_dict_from_system()["year"])
+	var y: int = int(main.sim_year()) if main.has_method("sim_year") else int(Time.get_date_dict_from_system()["year"])
 	var doy := _doy()
 	var tz := 2.0 if doy >= 88 and doy < 300 else 1.0
 	var h: float = float(_t_override.get("hour", main.hour()))
