@@ -105,7 +105,11 @@ func _teil1() -> void:
 	yes("v6: Karte zeigt den Kopf", str((W._w["name"] as Label).text).find("06") >= 0 and str((W._w["bom"] as Label).text).find("PETG") >= 0)
 	i = W.control({"do": "pick", "id": "x1206"})
 	yes("v6: Zukaufteil", str((W._w["bom"] as Label).text) != "" and str((W._w["name"] as Label).text).find("X1206") >= 0)
-	i = W.control({"do": "click", "x": 0.5, "y": 0.55})
+	# 02.12.2026 (Runde 9): die Bildmitte liegt jetzt in der Fuge zwischen den Bügeln - einige Punkte über dem Gehäuse probieren
+	for y in [0.55, 0.65, 0.75, 0.85]:
+		i = W.control({"do": "click", "x": 0.5, "y": y})
+		if str(i["v6"]["sel"]) != "":
+			break
 	yes("v6: Klick ins Bild trifft ein v6-Teil (%s)" % i["v6"]["sel"], str(i["v6"]["sel"]) != "")
 	i = W.control({"do": "step", "n": 7})
 	eq("v6: Schritt 7", i["v6"]["step"], 7)
