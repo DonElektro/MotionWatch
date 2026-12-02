@@ -23,9 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.34.1: Behoben: Blinki-Cloud mit «Anthropic Messages» scheiterte mit Fehler 400 («temperature is deprecated for this
-    model») – Blinki schickt an Anthropic keine temperature mehr, erkennt das Format aus der Adresse und meldet Fehler in klaren
-    Worten.
+  * 4.34.1: Blinki-Cloud: Anthropic Messages ohne temperature (neue Modelle), bei api.anthropic.com gilt das Format
+    automatisch, klare Fehlermeldungen mit Hinweis (Schlüssel, Format/Adresse, Guthaben, Störung) in 5 Sprachen.
   * 4.34.0: 🔄 Homepage (Host) findet den Homepage-Ordner selbst – über die MoveEye-Startseite oder den Simulator im Browser
     (Sim/); MW_HP_ORDNER braucht es nicht mehr. Genau ein Treffer wird von selbst genommen, sonst wählt der Admin unter Mehr.
     Bauen: ein Teil allein zeigen – «Nur dieses Teil», Doppeltipp aufs Teil, «Alle Teile» zurück (5.4 und v6 Beta; auf dem Handy
@@ -377,7 +376,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_34_1.zip"
-ZD_SHA256 = "6d0fdfab153a6ac8fc3e668bc32b90d39e280ca1681f45910f1056b9b8211052"
+ZD_SHA256 = "70a67f9653992af1aaa9e9d1dfd94f29e9ed515ab57b991d8fe1f52d207db845"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
