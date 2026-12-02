@@ -249,7 +249,12 @@ def teil_b(datei, tmp, bilder):
                         v = pg.locator('[data-view="sec:%s"]' % sec)
                         v.scroll_into_view_if_needed()
                         pg.wait_for_timeout(400)
-                        pg.screenshot(path=os.path.join(bilder, f"{bild}_{tag}_oben.png"))
+                        for k in range(3):                       # the sheet scrolled to its start, then one and two screens down
+                            pg.evaluate("""([s, k]) => { const v = document.querySelector('[data-view="sec:' + s + '"]');
+                                for (let e = v; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 4 && getComputedStyle(e).overflowY !== 'visible') {
+                                  e.scrollTop = k * e.clientHeight * 0.85; break; } }""", [sec, k])
+                            pg.wait_for_timeout(300)
+                            pg.screenshot(path=os.path.join(bilder, f"{bild}_{tag}_{k + 1}.png"))
                         v.screenshot(path=os.path.join(bilder, f"{bild}_{tag}.png"))
                         body = v.inner_text()
                         if sec == "Status LED":
