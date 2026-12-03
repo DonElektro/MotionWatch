@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-03 14:27",
+ "generated": "2026-12-03 19:41",
  "versions": [
+  {
+   "version": "4.37.0",
+   "file": "webcam_bewegung_4_37_0.py",
+   "url": "",
+   "sha256": "d26d5b18232108aeca0a1a09f12b7df2347a6835136a70913a7e847c01af21d1",
+   "date": "2026-12-03 19:41",
+   "notes": "Chatten mit Claude per Sprache: am Handy 🎙 und «Antwort vorlesen (Handy / MoveEye-Lautsprecher)», am Gerät die QR-Karte «🤖 Gespräch mit Claude» – Ende nach Stille oder «Tschüss Claude», unterbrechen mit «Alarm quittieren» oder 2× klatschen, Alarm hat Vorrang. Rucksack-Ordner «🤖 Claude»: Claude liest dort und legt neue Dateien an, überschreibt nur nach «So sei es», löscht nie. «Code ausführen» in der Sandbox von Anthropic, Ergebnisse als Dateien im Ordner.",
+   "size": 3780423,
+   "sig": "dd80274ec48a47392efcb47f9a050edec8eff1af2f67f6820254d2788c54ac04aa459d7856986b3467711e7b7806ef4ede7bd6aed7ee78b4a64bfa1597d49d02",
+   "data": {
+    "file": "moveeye_daten_4_37_0.zip",
+    "url": "",
+    "sha256": "2d849143fc1ca674a42015b7995c4a8ee89cdbf8b5c0cd68138e926a0a8f687a",
+    "size": 19701312,
+    "sig": "3669ca29db6eaeeb5617b55cf8a004fed02d6006dbbdb7fe0168cd7bff640280e0c137f2b886f14c959257a36ab0cc0df1616f7ebf744dde205fd49dcda6f109"
+   }
+  },
   {
    "version": "4.36.0",
    "file": "webcam_bewegung_4_36_0.py",
    "url": "",
    "sha256": "de3962ccd1e66498faa7f47f3a9c1675887ab4d977ab07f5fc7aaef4c3e9676b",
-   "date": "2026-12-03 14:27",
+   "date": "2026-12-03 18:56",
    "notes": "🤖 Chatten mit Claude unter Mehr (nur Administrator): normaler Chat über den Cloud-Dienst von Blinki mit Markdown, mehreren Gesprächen, Bild- und Text-Anhängen, Stopp und Kopieren – ohne Werkzeuge und ohne Daten von MoveEye; «⚙️ Blinki einstellen» ist ab Werk zugeklappt, auch im Fenster unter Mehr.",
    "size": 3779095,
    "sig": "660ed2d0b3b01e4d4f50929b2d05f19268c8ecf487f328a6b1265490076291e9368bc1784c6608d1e8f7a10e77d9da09bb1dcaf5f301bd40df4d881441bad00d",
@@ -136,23 +153,6 @@
     "sha256": "6b72a983b29ab24478fcc6741a409de4810efaa26f527c9a9ac4d226e89ed9c9",
     "size": 18986457,
     "sig": "1db5c7a50c1af9537c11f319a293cb73cd6909f7a0f42b125ea0406cd55de6db4f405f13d799be772291c371d475778e691678dd2eb39434ac6fbc313f22a40e"
-   }
-  },
-  {
-   "version": "4.28.0",
-   "file": "webcam_bewegung_4_28_0.py",
-   "url": "",
-   "sha256": "88031af08bd410f8fabaf170299ac957e710ba8d6a538e3e8ff97f9042ee8f8c",
-   "date": "2026-12-02 19:42",
-   "notes": "«💧 Trinkwasser» und «🏕 Draussen» auf der Karte – zwei Offline-Pakete aus OpenStreetMap für die Schweiz und Liechtenstein: Trinkwasser (Trinkwasser / kein Trinkwasser / unklar) und Draussen (Übernachten, Rast, Versorgung, Sicherheit, Unterwegs), Gruppen schaltbar, Antippen zeigt Name, Saisonal, Zugang, Höhe und Bemerkung, «Nächstes Trinkwasser» und «Nächste Übernachtung» mit Distanz, Richtung und Linie; Angaben ohne Gewähr – im Zweifel abkochen.",
-   "size": 3699672,
-   "sig": "5aa77891f5fb7b6b08db0b323e54a9a72d13823380025dfbbe77fb51928a867c92cb7bb6e009445f45a7adf6b30e0baece0fe8a07ebb1e9c99b558c3d61a3501",
-   "data": {
-    "file": "moveeye_daten_4_28_0.zip",
-    "url": "",
-    "sha256": "604d5713c84fa561a815037fd679ed1920b5574038112201e4375ea520b2dd22",
-    "size": 18767054,
-    "sig": "11f9c1f1af3ece3045221bb05de896000f072fa68983cbfbf9e324927267eef1ea890d273dfd035b48f8a245dda964d3e1d532ef61374fc2b22cc09240491c02"
    }
   },
   {
