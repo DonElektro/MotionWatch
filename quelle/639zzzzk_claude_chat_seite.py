@@ -97,6 +97,10 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 .cc-pv-f{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,var(--panel));pointer-events:none}
 .cc-me .cc-pv{max-width:100%;width:260px}
 .cc-files img{cursor:pointer}
+.cc-src{margin:10px 0 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13.5px}
+.cc-src b{display:block;font-size:13px;color:var(--mut);margin:0 0 4px}.cc-src ol{margin:0;padding-left:22px}.cc-src li{margin:3px 0;overflow-wrap:anywhere}
+.cc-src a{color:var(--acc)}.cc-src small{color:var(--mut)}.cc-src li.un{opacity:.75}
+.cc-vc input.cc-dom{width:100%;max-width:520px}
 #cc-view{position:fixed;inset:0;z-index:60;background:var(--bg,#0a0e14);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #cc-view[hidden]{display:none}
 .cc-vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--hdr,var(--panel))}
@@ -136,7 +140,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     <button type="button" class="sec" id="cc-new">＋</button>
   </div>
   <div class="cc-tools"><label>🧠 <span id="cc-model-l">Model</span><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80"></label>
-    <datalist id="cc-models"></datalist><label class="cc-rd">🔊 <select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label><label class="cc-cx" id="cc-cx"><input type="checkbox" id="cc-code"><span id="cc-code-l">🧪 Run code</span></label><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
+    <datalist id="cc-models"></datalist><label class="cc-rd">🔊 <select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label><label class="cc-cx" id="cc-cx"><input type="checkbox" id="cc-code"><span id="cc-code-l">🧪 Run code</span></label><label class="cc-cx" id="cc-wx"><input type="checkbox" id="cc-web"><span id="cc-web-l">🌐 Search the internet</span></label><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
   <div class="cc-wrap">
     <aside class="cc-side" id="cc-side"><h3 id="cc-side-t">Conversations</h3><div id="cc-list"></div></aside>
     <div style="min-width:0">
@@ -246,6 +250,11 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   window.MWCC = {md: md};                                   // the test renders tricky Markdown with it
   // ---- preview of files (639zzzzk_claude_x_vorschau): only elements and text; pictures and SVG only as <img>; never HTML of a file ----
   const KB = n => n >= 1048576 ? (Math.round(n / 104857.6) / 10) + " MB" : Math.max(1, Math.round((n || 0) / 1024)) + " KB";
+  const WERR = {max_uses_exceeded: "The limit of web searches for this question is reached.", too_many_requests: "The web search is busy right now - try again in a moment.",
+    invalid_tool_input: "The search or web address was not valid.", query_too_long: "The search was too long.", request_too_large: "The search was too large (long list of blocked domains?).",
+    unavailable: "The web search is not available right now.", url_not_allowed: "This web address is not allowed (blocked domain or protected address).",
+    url_not_accessible: "The page could not be loaded.", url_not_in_prior_context: "Claude may only open web addresses that appeared in the chat or in a search.",
+    url_too_long: "The web address is too long.", unsupported_content_type: "This kind of page cannot be read (only text, HTML and PDF).", content_too_large: "The page or PDF is too large."};
   const ICO = {image: "🖼", svg: "🖼", pdf: "📄", text: "📄", md: "📝", csv: "📊", json: "🧾", audio: "🎵", video: "🎬", file: "📦"};
   const PVI = {};
   function fileInfo(fid) { if (!PVI[fid]) PVI[fid] = get("/api/claude/file?id=" + encodeURIComponent(fid) + "&lang=" + L()).then(j => { if (!(j && j.ok)) { delete PVI[fid]; return null; }
@@ -433,6 +442,11 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
           l.onclick = e => { e.preventDefault(); fileInfo(fid).then(f => f ? view(f) : hint("⚠ " + t("The file is no longer in «🤖 Claude»."))); }; r.appendChild(l);
           if (["read", "write", "saved"].includes(a.op)) { const k = pvf.indexOf(fid); if (k >= 0) pvf.splice(k, 1); pvf.push(fid); } }
         b.ab.appendChild(r);
+      } else if (a.k === "web") {
+        let host = ""; try { host = a.url ? new URL(a.url).hostname : ""; } catch (e) {}
+        const txt = a.op === "search" ? "🌐 " + t("Searched") + ": «" + (a.q || "") + "»" + (a.err ? "" : " · " + (a.n || 0) + " " + t("results"))
+          : "🌐 " + t("Page read") + (host ? ": " + host : "");
+        b.ab.appendChild(E("div", "cc-xf" + (a.err ? " bad" : ""), txt + (a.err ? " · ⚠ " + t(WERR[a.err] || a.err) : "")));
       } else if (a.k === "note") b.ab.appendChild(E("div", "cc-note", "ℹ️ " + t(a.msg || "")));
     });
     if (pvf.length) { const box = E("div", "cc-pvs"); b.ab.appendChild(box);
@@ -442,6 +456,12 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     b.wait.textContent = ""; actsBox(b, v.acts); md(b.txt, b.text);
     if (v.err) { b.err.hidden = false; b.err.textContent = "⚠ " + v.err; }
     if (v.state === "stopped") { b.err.hidden = false; b.err.textContent = "⏹ " + t("stopped"); }
+    const src = (v.acts || []).filter(a => a.k === "src" && /^https?:\/\//i.test(a.url || ""));
+    if (src.length) { const box = E("div", "cc-src"), ol = E("ol"); box.append(E("b", "", "🔗 " + t("Sources")), ol);
+      src.sort((x, y) => (y.cited ? 1 : 0) - (x.cited ? 1 : 0)).forEach(a => { let host = ""; try { host = new URL(a.url).hostname; } catch (e) {}
+        const li = E("li", a.cited ? "" : "un"), l = E("a", "", a.title || host || a.url); l.href = a.url; l.target = "_blank"; l.rel = "noopener noreferrer nofollow";
+        li.append(l, document.createTextNode(" "), E("small", "", host)); ol.appendChild(li); });
+      b.it.appendChild(box); }
     if (v.cut) b.it.appendChild(E("div", "cc-note", "✂ " + t("The answer was cut off at the length limit.")));
     if (v.left) b.it.appendChild(E("div", "cc-note", "ℹ️ " + t("Earlier parts of this conversation were not sent (too long).")));
     if (!b.text) return;
@@ -601,6 +621,9 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     c.hidden = !ready; $i("cc-tl-t").textContent = "⚙️ " + t("Tools");
     $i("cc-cx").hidden = !ready; cx.checked = !!T.code_on && !!T.code_ok; cx.disabled = !T.code_ok; $i("cc-cx").classList.toggle("off", !T.code_ok);
     $i("cc-code-l").textContent = "🧪 " + t("Run code");
+    const wx = $i("cc-web"); $i("cc-wx").hidden = !ready; wx.checked = !!T.web_on && !!T.web_ok; wx.disabled = !T.web_ok; $i("cc-wx").classList.toggle("off", !T.web_ok);
+    $i("cc-web-l").textContent = "🌐 " + t("Search the internet");
+    $i("cc-wx").title = T.web_ok ? t("Claude searches the web and reads web pages at Anthropic (never from this device) and shows the sources below the answer.") : t("Only with the format «Anthropic Messages».");
     $i("cc-cx").title = T.code_ok ? t("Claude runs code in Anthropic’s sandbox (never on this device) and can make files (charts, CSV …) - they land in «🤖 Claude».") : t("Only with the format «Anthropic Messages».");
     const box = $i("cc-tl-in"); if (box.contains(document.activeElement)) return; box.textContent = "";
     const tg = (key, on, label, note, dis) => { const l = E("label", "tg"), i = E("input"); i.type = "checkbox"; i.checked = !!on; i.disabled = !!dis; i.onchange = () => setTool(key, i.checked);
@@ -614,8 +637,18 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     const pr = E("div", "mut", t("Costs: running code is billed by Anthropic by time - see the documentation.") + " ");
     if (/^https:\/\//.test(T.price || "")) { const a = E("a", "", t("Prices") + " ›"); a.href = T.price; a.target = "_blank"; a.rel = "noopener noreferrer"; pr.appendChild(a); }
     box.appendChild(pr);
+    tg("claude_web_on", T.web_on && T.web_ok, "🌐 " + t("Search the internet"), T.web_ok ? t("Claude searches the web and reads web pages at Anthropic (never from this device) and shows the sources below the answer.") : t("Only with the format «Anthropic Messages»."), !T.web_ok);
+    const row2 = E("div", "row"), l2 = E("label"), i2 = E("input"); i2.type = "number"; i2.min = 1; i2.max = 20; i2.value = T.web_max || 5; i2.id = "cc-wmax"; i2.disabled = !T.web_ok;
+    i2.onchange = () => setTool("claude_web_max", +i2.value); l2.append(E("span", "", t("Searches per question") + " "), i2); row2.appendChild(l2); box.appendChild(row2);
+    const l3 = E("label", "mut"), i3 = E("input", "cc-dom"); i3.type = "text"; i3.id = "cc-wblock"; i3.value = T.web_block || ""; i3.placeholder = "example.com, …"; i3.disabled = !T.web_ok;
+    i3.spellcheck = false; i3.autocomplete = "off"; i3.onchange = () => setTool("claude_web_block", i3.value);
+    l3.append(E("div", "", t("Blocked domains (comma-separated, e.g. example.com)")), i3); box.appendChild(l3);
+    const pw = E("div", "mut", t("Costs: Anthropic bills web searches per search - see the documentation.") + " ");
+    if (/^https:\/\//.test(T.web_price || "")) { const a = E("a", "", t("Prices") + " ›"); a.href = T.web_price; a.target = "_blank"; a.rel = "noopener noreferrer"; pw.appendChild(a); }
+    box.appendChild(pw);
   }
   $i("cc-code").onchange = () => setTool("claude_code_on", $i("cc-code").checked);
+  $i("cc-web").onchange = () => setTool("claude_web_on", $i("cc-web").checked);
   let tick = 0;
   setInterval(async () => {
     tick++;

@@ -885,6 +885,12 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
                 ok_, err = False, "unknown setting"
             elif sp[0] == "bool":
                 CFG[k] = bool(v)
+            elif sp[0] == "domains":                           # 639zzzzk_claude_y_internet: blocked domains
+                v2 = ccw_domains(v) if "ccw_domains" in globals() else None
+                if v2 is None:
+                    ok_, err = False, "Only bare domains like example.com (optionally with a path), at most 50."
+                else:
+                    CFG[k] = v2
             else:
                 try:
                     v = int(v)
