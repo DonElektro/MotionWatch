@@ -378,7 +378,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_36_0.zip"
-ZD_SHA256 = "5b42a5a92c60bad74908f5f6eccfa08cd2b755606a0f03e100bd38501de2ffbd"
+ZD_SHA256 = "2bb925af00fdbaa4bf4e95ee34036f2b7c19760c7ed67e36a8f266ae522dd372"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -17459,7 +17459,6 @@ def led_signals():
 	except NameError:
 		s["follow"]=bool(STATE.get("tracking"))
 	s["listen"]=bool((globals().get("BLINKI_SES")or{}).get("on"))
-	s["listen"]=s["listen"]or bool((globals().get("CLAUDE_VOICE")or{}).get("on"))
 	try:
 		s["guests"]=bool(gl_active())
 	except Exception:
@@ -17892,7 +17891,6 @@ def led_button_event(name, ev, src="GPIO"):
 	lv,_arming=led_level()
 	what=""
 	bk_idle=name=="ack"and ev=="long"and not LED.get("alarm")and not(SOUND.get("playing")if "SOUND"in globals()else False)
-	cc_cut=name=="ack"and not LED.get("alarm")and bool((globals().get("CLAUDE_VOICE")or{}).get("talking"))
 	if name=="protect":
 		if ev=="long"or not CFG.get("armed"):
 			if not CFG.get("btn_allow_arm",True):
@@ -17922,7 +17920,7 @@ def led_button_event(name, ev, src="GPIO"):
 			was=LED["alarm"];LED["alarm"]=False
 		what="LED acknowledged; the siren stays (stopping it with the button is switched off)"if was else "nothing to acknowledge (the siren only from the app)"
 	else:
-		playing=(bool(SOUND.get("playing"))if "SOUND"in globals()else False)and not cc_cut
+		playing=bool(SOUND.get("playing"))if "SOUND"in globals()else False
 		led_ack("button"+(" 🧪"if src=="simulator"else ""))
 		what="alarm acknowledged"+(", siren stopped"if playing else "")
 		if playing:
@@ -17934,11 +17932,6 @@ def led_button_event(name, ev, src="GPIO"):
 			blinki_listen("button")
 		except Exception as e:
 			log_event("sys",f"Blinki: {type(e).__name__}"[:80])
-	if cc_cut and "claude_voice_cut"in globals():
-		try:
-			claude_voice_cut("button")
-		except Exception as e:
-			log_event("sys",f"Claude: {type(e).__name__}"[:80])
 	return what
 
 
@@ -89833,8 +89826,6 @@ def qrk_exec(card, img, who="QR card"):
 		return blinki_listen("QR card")if "blinki_listen"in globals()else(False,"unknown command")
 	if cmd=="G":
 		return blinki_session_qr(card)if "blinki_session_qr"in globals()else(False,"unknown command")
-	if cmd=="C":
-		return claude_voice_qr(card)if "claude_voice_qr"in globals()else(False,"unknown command")
 	if cmd=="P":
 		w=WATCH_REF.get("w")
 		n=getattr(w,"notifier",None)if w is not None else None
@@ -103164,64 +103155,6 @@ zd_exec(BLINKI_STEUERN_PY, '639zzzzk_blinki_zzz_steuern.py')
 CLAUDE_CHAT_PY = _zd('639zzzzk_claude_chat/CLAUDE_CHAT_PY', "")
 zd_exec(CLAUDE_CHAT_PY, '639zzzzk_claude_chat.py')
 CLAUDE_CHAT_PAGE = _zd('639zzzzk_claude_chat_seite/CLAUDE_CHAT_PAGE', ZD_PAGE)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-CLAUDE_VOICE = {"on": False, "talking": False}
-USER_SETTINGS_DENY.update(("claude_voice_idle",)); APPKEY_DENY_KEYS.update(("claude_voice_idle",))
-CLAUDE_SPRACHE_PY = _zd('639zzzzk_claude_sprache/CLAUDE_SPRACHE_PY', "")
-zd_exec(CLAUDE_SPRACHE_PY, '639zzzzk_claude_sprache.py')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-_CCF_KEYS = {"claude_files_on": True, "claude_files_mb": 500, "claude_file_mb": 10, "claude_code_on": True}
-USER_SETTINGS_DENY.update(_CCF_KEYS); APPKEY_DENY_KEYS.update(_CCF_KEYS)
-CLAUDE_WERKZEUGE_PY = _zd('639zzzzk_claude_werkzeuge/CLAUDE_WERKZEUGE_PY', "")
-zd_exec(CLAUDE_WERKZEUGE_PY, '639zzzzk_claude_werkzeuge.py')
 
 
 
