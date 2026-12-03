@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-03 00:46",
+ "generated": "2026-12-03 11:02",
  "versions": [
+  {
+   "version": "4.35.0",
+   "file": "webcam_bewegung_4_35_0.py",
+   "url": "",
+   "sha256": "cec5023a6a44a5f971f839650ffedadc31ad180daf7ed82c9727801fdeb3164d",
+   "date": "2026-12-03 11:02",
+   "notes": "Blinki steuert MoveEye: Im Gespräch (QR-Karte «Gespräch mit Blinki» oder Knopf auf der Seite Blinki, nur Administrator) schaltet Blinki Licht, Kopf, Schutz, Aufnahmen und Einstellungen – nach einer Rechte-Liste; Wichtiges erst nach «So sei es», Schutz aus nur mit PIN; Protokoll, Push, Status-LED atmet blau.",
+   "size": 3778728,
+   "sig": "bb2dda7c449e6856f538f3679397600f0e770bfa6c8d8a315e77092d6e01596227b1107000bee89b316ee614163d8251c76ea73fb1376c2aa89e8a4dd498c604",
+   "data": {
+    "file": "moveeye_daten_4_35_0.zip",
+    "url": "",
+    "sha256": "f8823336a98bc133b7faad23152f6715393ea0a5391ad28e04838be13faf050f",
+    "size": 19482329,
+    "sig": "2da441398cad0fe39b88b63f9d7e53b8a78500a111c13dc09f8c38c7105899949cc2937b65948dac33595eb3fa9a5ee8da81df40e4158abc04e2cecdc4e0810c"
+   }
+  },
   {
    "version": "4.34.1",
    "file": "webcam_bewegung_4_34_1.py",
    "url": "",
    "sha256": "228ea06b9854d573c19f78b9aeaa57c1498cfa618294457515fe0a532b8be98c",
-   "date": "2026-12-03 00:46",
+   "date": "2026-12-03 10:17",
    "notes": "Blinki-Cloud: Anthropic Messages ohne temperature (neue Modelle), bei api.anthropic.com gilt das Format automatisch, klare Fehlermeldungen mit Hinweis (Schlüssel, Format/Adresse, Guthaben, Störung) in 5 Sprachen.",
    "size": 3777123,
    "sig": "03e37d8cd12bf5766c87a71d26243b17aa850706df8466da82039cb13752b43d6021c7d98106ae598f527ae1711d02a7bb1308eff45f2aaee711231bbec5b806",
@@ -136,23 +153,6 @@
     "sha256": "52f73fc8d9371e3ab60f791294072ca162aae62ce99611b58d6c8a2843dd1413",
     "size": 18688035,
     "sig": "fbbbda7265b5396d8b6946221dbe8a520386c8e08243d1a39ac3ff0af3ce1026609837679e8756f1adfb2c81dc54e96a752051807c55514a76539d7275dbe209"
-   }
-  },
-  {
-   "version": "4.26.0",
-   "file": "webcam_bewegung_4_26_0.py",
-   "url": "",
-   "sha256": "daeccafa7b8869756fbc4f85882997247915a1d5e3ebaf7b711c64c81ff25df4",
-   "date": "2026-12-02 19:42",
-   "notes": "GoPro als Zusatzkamera: HERO8 und neuer über GoPro Labs – drei QR-Codes (WLAN, Adresse, Start mit 480p / 720p / 1080p), Live-Bild mit Bewegungserkennung, Aufnahme und Drehen wie jede Zusatzkamera; Empfänger mediamtx (Installation nach Rückfrage, feste Prüfsumme) oder einfach mit ffmpeg; bricht der Strom ab, kommt eine stille Meldung und der Start-Code erscheint wieder (Kameras → GoPro hinzufügen, auch im Pi-Fenster).",
-   "size": 3697094,
-   "sig": "f9dbf057b80079e153ba00d62e955890d8cf32b5025340d9fb7e809037b936ad7964f13ea525b4cfaac5674eaaa3e2784929e52287e1ba7810ac064fd07a590e",
-   "data": {
-    "file": "moveeye_daten_4_26_0.zip",
-    "url": "",
-    "sha256": "a52a7717aab101fb9cbd09381b06ffc49bb418dea6fea7d9e4173960eb163890",
-    "size": 18663540,
-    "sig": "dd11b4643d8d68d97c93da43738b9b9c9ec7395929489494f33a5051052a407b707b86f5dc14b1421570e8b5584c4fa3940a08583ca2ffb0766473d31af48002"
    }
   },
   {
