@@ -72,7 +72,7 @@ BKS_GROUPS = (                                            # the rights list: gro
     ("protect_on", "🛡", "Protection on"),
     ("record", "📷", "Photo, recording, tour mark"),
     ("alarm", "🚨", "Alarm"),
-    ("message", "📲", "Messages"),
+    ("message", "📲", "Messages (push, loudspeaker)"),
     ("camera_off", "🎥", "Camera and detection off"),
     ("protect_off", "🔓", "Protection off"),
     ("system", "⚙️", "Update, restart, switch off"),
@@ -427,7 +427,7 @@ BKS_TOOLS = dict((
            "choices). Use it before set_setting.", bkt_find, {"query": {"type": "string", "description": "a few words"}}, ("query",), effect=False),
     _bks_t("describe_picture", "view", "ask", "Describe the picture", "Send ONE camera picture to the cloud and describe it (needs a "
            "confirmation: the picture leaves the device).", bkt_describe, effect=False, taint=True),
-    _bks_t("light", "move", "free", "Light", "Switch the white or the infrared light on or off.", bkt_light,
+    _bks_t("light", "move", "free", "Switch a light", "Switch the white or the infrared light on or off.", bkt_light,
            {"light": {"type": "string", "enum": ["white", "ir"]}, "on": _BKS_ON}, ("light", "on")),
     _bks_t("head_turn", "move", "free", "Turn the head", "Turn the camera head a step (degrees) or to the middle.", bkt_head,
            {"direction": {"type": "string", "enum": ["left", "right", "up", "down", "center"]}, "step": {"type": "number", "minimum": 1, "maximum": 25}}, ("direction",)),
@@ -547,7 +547,7 @@ def bks_what(name, args, L):
     if name == "protection_on":
         return "%s: %s" % (lb, tr("Full protection" if a.get("level") == "full" else "Watchful", L))
     if name == "head_turn":
-        return "%s: %s" % (lb, tr({"left": "left", "right": "right", "up": "up", "down": "down", "center": "middle"}.get(a.get("direction"), "?"), L))
+        return "%s: %s" % (lb, tr({"left": "to the left", "right": "to the right", "up": "upwards", "down": "downwards", "center": "to the middle"}.get(a.get("direction"), "?"), L))
     if name in ("send_message", "announce", "tour_mark") and a.get("text"):
         return "%s: «%s»" % (lb, str(a.get("text"))[:80])
     if name == "head_to_point":
@@ -1248,13 +1248,13 @@ BKS_JS = """
   EX.steuern = ["How is the battery?", "Switch the white light on", "Turn the head to the left", "Take a photo"];
   INTRO.steuern = "In a conversation I can control MoveEye for you: light, head, photos, protection and settings - as the rights list allows.";
   (function () {
-    let SES = null, sesT = 0, pinBox = null;
+    let SES = null, sesT = 0, pinBox = null, pendHost = null;     // pendHost: the bubble that asked (the phone shows the question there)
     const card = E("section", "bkp-card"); card.id = "bk-ses"; card.hidden = true; $i("bk-opts").after(card);
     async function sesApi(a, x) { const j = await api("/api/ki/session", Object.assign({action: a, client: client}, x || {})); if (j && j.ses) { SES = j.ses; draw(); } if (j && !j.ok && a !== "state") alert(j.error); return j; }
     function draw() {
       card.hidden = mode !== "steuern"; if (card.hidden || !SES) return;
-      if (pinBox && card.contains(document.activeElement)) return;
-      card.textContent = "";
+      if (pinBox && pinBox.contains(document.activeElement)) return;
+      card.textContent = ""; if (pendHost) pendHost.textContent = "";
       const h = E("div", "bkp-ses-st");
       h.textContent = SES.on ? (SES.mine ? "🟢 " + t("Conversation running") + " · " + t("ends after %s s of silence").replace("%s", SES.left)
         : "🟠 " + t("A conversation is running") + (SES.src === "device" ? " (" + t("at the device") + ")" : "")) : "⚪ " + t("No conversation");
@@ -1267,19 +1267,19 @@ BKS_JS = """
       card.appendChild(row);
       card.appendChild(E("p", "", "✋ " + t("Actions with a confirmation only run when you say «%p» within %s s.").replace("%p", SES.phrase).replace("%s", SES.confirm_s)));
       if (SES.pending) {
-        const pb = E("div", "bkp-fix"); pb.id = "bk-ses-pend";
+        const pb = E("div", "bkp-fix"); pb.id = "bk-ses-pend"; pinBox = pb;
         pb.appendChild(E("div", "", "❓ " + t("Waiting for your confirmation") + ": " + SES.pending.what + " · " + SES.pending.left + " s"));
         if (SES.pending.pin && SES.mine) {
           const f = E("div", "row-b"), i = E("input"); i.type = "password"; i.inputMode = "numeric"; i.autocomplete = "off"; i.maxLength = 8; i.id = "bk-ses-pin";
           i.placeholder = SES.pending.pin_ok ? "•••• ✓" : t("PIN"); i.style.maxWidth = "9em"; i.style.minHeight = "44px";
           const b = E("button", "sec", "🔒 " + t("Use the PIN")); b.type = "button";
-          b.onclick = async () => { const v = i.value; i.value = ""; await sesApi("pin", {pin: v}); };
-          f.append(i, b); pb.appendChild(f); pinBox = i;
+          b.onclick = async () => { const v = i.value; i.value = ""; b.blur(); pinBox = null; await sesApi("pin", {pin: v}); };
+          f.append(i, b); pb.appendChild(f);
           pb.appendChild(E("div", "bkp-wait", t("The PIN stays on MoveEye - it never goes to the cloud.")));
-        } else pinBox = null;
-        card.appendChild(pb);
+        }
+        (pendHost && document.contains(pendHost) ? pendHost : card).appendChild(pb);
       } else pinBox = null;
-      const lk = E("div", "bkp-open");
+      const lk = E("div", "bks-links");
       [["📘 " + t("What Blinki can do"), "/blinki/kann"], ["🔐 " + t("Rights and behaviour"), "/blinki/steuern"]].forEach(([x, href]) => { const a = E("a", "", x + " ›"); a.href = href; lk.appendChild(a); });
       card.appendChild(lk);
     }
@@ -1289,10 +1289,12 @@ BKS_JS = """
       if (what === "done" && b && b.mode === "steuern") {
         const say = a.say;
         if ((b.acts || []).length) { const ul = E("ul", "bkp-acts"); b.acts.forEach(x => ul.appendChild(E("li", "", (x.st === "done" ? "✅ " : x.st === "ask" ? "❓ " : "⛔ ") + x.t
-          + (x.st === "ask" ? " · " + t("say «%p»").replace("%p", b.phrase) : "")))); say.insertBefore(ul, say.querySelector(".bkp-act") || null); }
+          + (x.st === "ask" ? " · " + t("say «%p»").replace("%p", b.phrase) : "")))); say.insertBefore(ul, say.querySelector(".bkp-src") || null);
+          if (b.acts.some(x => x.st === "ask")) { if (pendHost) pendHost.remove(); pendHost = E("div"); say.insertBefore(pendHost, ul.nextSibling);
+            setTimeout(() => { if (pendHost && pendHost.firstChild) pendHost.scrollIntoView({block: "center", behavior: "smooth"}); }, 600); } }
         sesApi("state");
       }
-      if (what === "settings" && a) { const lk = E("div", "bkp-open"); [["🗣 " + t("Rights and behaviour"), "/blinki/steuern"], ["📘 " + t("What Blinki can do"), "/blinki/kann"]].forEach(([x, href]) => {
+      if (what === "settings" && a) { const lk = E("div", "bks-links"); [["🗣 " + t("Rights and behaviour"), "/blinki/steuern"], ["📘 " + t("What Blinki can do"), "/blinki/kann"]].forEach(([x, href]) => {
         const l = E("a", "", x + " ›"); l.href = href; lk.appendChild(l); }); a.appendChild(lk); }
     });
   })();
@@ -1300,8 +1302,11 @@ BKS_JS = """
 _bks_anchor = "  window.MWBK.mode = () => mode;\n  load();\n"
 if "bk-ses" not in BLINKI_PAGE and BLINKI_PAGE.count(_bks_anchor) == 1:
     BLINKI_PAGE = BLINKI_PAGE.replace(_bks_anchor, BKS_JS + _bks_anchor, 1)
-    BLINKI_PAGE = BLINKI_PAGE.replace("</style>", ".bkp-acts{margin:8px 0 0;padding-left:4px;list-style:none}.bkp-acts li{margin:0 0 4px;font-size:15px}"
-                                      ".bkp-ses-st{font-weight:700;margin-bottom:4px}#bk-ses p{margin:6px 0}\n</style>", 1)
+    BLINKI_PAGE = BLINKI_PAGE.replace("</style>", ".bkp-say .bkp-acts{margin:8px 0 0;padding-left:0;list-style:none}.bkp-acts li{margin:0 0 4px;font-size:15px}"
+                                      ".bkp-ses-st{font-weight:700;margin-bottom:4px}#bk-ses p{margin:6px 0}"
+                                      ".bks-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px}"
+                                      ".bks-links a{display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border-radius:12px;text-decoration:none;"
+                                      "font-weight:600;background:var(--btn2);color:var(--txt);max-width:100%;overflow-wrap:anywhere}\n</style>", 1)
 
 BKS_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -1335,7 +1340,6 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
 <main>
   <a class="bk-back" href="/blinki" id="bks-back">‹ Blinki</a>
   <h2 id="bks-title"></h2>
-  <section class="bks-card" id="bks-guide-c"><h3 id="bks-guide-t"></h3><div class="bks-guide" id="bks-guide"></div></section>
   <div id="bks-edit" hidden>
     <section class="bks-card"><h3 id="bks-r-t"></h3><p id="bks-r-p"></p><div id="bks-rights"></div><div id="bks-never"></div></section>
     <section class="bks-card"><h3 id="bks-c-t"></h3>
@@ -1346,6 +1350,7 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
       <h3 id="bks-ga-t" style="margin-top:12px"></h3><p id="bks-ga-p"></p><textarea id="bks-ga"></textarea>
       <div class="bks-save"><button type="button" id="bks-tx-save"></button><span class="bks-mut" id="bks-tx-msg"></span></div></section>
   </div>
+  <section class="bks-card" id="bks-guide-c"><h3 id="bks-guide-t"></h3><div class="bks-guide" id="bks-guide"></div></section>
 </main>
 <script>
 /*COMMON*/
@@ -1475,7 +1480,7 @@ BKS_TX = {
     "Photo, recording, tour mark": ("Foto, Aufnahme, Tour-Marke", "Photo, enregistrement, repère de tour", "Foto, registrazione, segno del giro",
                                     "Foto, registraziun, marca da tura"),
     "Alarm": ("Alarm", "Alarme", "Allarme", "Alarm"),
-    "Messages": ("Nachrichten", "Messages", "Messaggi", "Messadis"),
+    "Messages (push, loudspeaker)": ("Nachrichten (Push, Lautsprecher)", "Messages (push, haut-parleur)", "Messaggi (push, altoparlante)", "Messadis (push, autpledader)"),
     "Camera and detection off": ("Kamera und Erkennung aus", "Caméra et détection coupées", "Telecamera e rilevamento spenti", "Camera e renconuschientscha ora"),
     "Protection off": ("Schutz AUS", "Protection DÉSACTIVÉE", "Protezione SPENTA", "Protecziun ORA"),
     "Update, restart, switch off": ("Update, Neustart, Ausschalten", "Mise à jour, redémarrage, arrêt", "Aggiornamento, riavvio, spegnimento",
@@ -1491,7 +1496,7 @@ BKS_TX = {
     "Show the picture": ("Bild zeigen", "Afficher l’image", "Mostra l’immagine", "Mussar il maletg"),
     "Find settings": ("Einstellungen suchen", "Chercher des réglages", "Cerca impostazioni", "Tschertgar parameters"),
     "Describe the picture": ("Bild beschreiben", "Décrire l’image", "Descrivi l’immagine", "Descriver il maletg"),
-    "Light": ("Licht", "Lumière", "Luce", "Glisch"),
+    "Switch a light": ("Licht schalten", "Allumer / éteindre une lumière", "Accendere / spegnere una luce", "Envidar / stizzar ina glisch"),
     "Turn the head": ("Kopf drehen", "Tourner la tête", "Girare la testa", "Volver il chau"),
     "Head to a point": ("Kopf zu einem Punkt", "Tête vers un point", "Testa verso un punto", "Chau vers in punct"),
     "Patrol": ("Patrouille", "Patrouille", "Pattuglia", "Patruglia"),
@@ -1510,11 +1515,11 @@ BKS_TX = {
     "Switch the device off": ("Gerät ausschalten", "Éteindre l’appareil", "Spegni il dispositivo", "Stizzar l’apparat"),
     "Change a setting": ("Einstellung ändern", "Modifier un réglage", "Modifica un’impostazione", "Midar in parameter"),
     "Live picture": ("Live-Bild", "Image en direct", "Immagine dal vivo", "Maletg live"),
-    "middle": ("Mitte", "milieu", "centro", "mez"),
-    "left": ("links", "gauche", "sinistra", "sanestra"),
-    "right": ("rechts", "droite", "destra", "dretga"),
-    "up": ("oben", "haut", "su", "si"),
-    "down": ("unten", "bas", "giù", "giu"),
+    "to the middle": ("in die Mitte", "au milieu", "al centro", "en il mez"),
+    "to the left": ("nach links", "à gauche", "a sinistra", "a sanestra"),
+    "to the right": ("nach rechts", "à droite", "a destra", "a dretga"),
+    "upwards": ("nach oben", "vers le haut", "verso l’alto", "ensi"),
+    "downwards": ("nach unten", "vers le bas", "verso il basso", "engiu"),
     "Bye! The conversation has ended.": ("Tschüss! Das Gespräch ist beendet.", "Salut ! La conversation est terminée.", "Ciao! La conversazione è finita.",
                                          "Adia! Il discurs è terminà."),
     "Blinki stops listening.": ("Blinki hört nicht mehr zu.", "Blinki n’écoute plus.", "Blinki non ascolta più.", "Blinki na taidla betg pli."),

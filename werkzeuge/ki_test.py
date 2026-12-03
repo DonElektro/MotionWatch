@@ -1338,7 +1338,7 @@ def b_plaudern(pg, name, base, op, bilder):
 def b_extra(pg, name, base, op, bilder):
     """stage 2 + 3 in the browser: the modes, 🎙 hold to talk (Chromium fake microphone), https hint, settings"""
     n = pg.locator("#bk-modes button").count()
-    ok(n == 6, "%s: 6 Arten (%s)" % (name, pg.locator("#bk-modes").inner_text().replace("\n", " · ")))
+    ok(n == 7, "%s: 7 Arten mit «🗣 Steuern» (%s)" % (name, pg.locator("#bk-modes").inner_text().replace("\n", " · ")))
     b_plaudern(pg, name, base, op, bilder)
     pg.locator("#bk-modes button", has_text="Lagerfeuer").click(); pg.wait_for_timeout(300)
     ok(pg.locator("#bk-opts .seg button").count() == 2, "%s: 🔥 Kinder / Erwachsene" % name)
