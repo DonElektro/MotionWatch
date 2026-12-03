@@ -65,6 +65,17 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 .cc-in textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;min-height:48px;max-height:180px;border-radius:24px;padding:12px 16px;background:var(--field);color:var(--txt);border:1px solid var(--line)}
 .cc-in button{flex:none;width:48px;height:48px;border-radius:50%;font-size:20px;padding:0;display:grid;place-items:center}
 .cc-in #cc-go.stop{background:var(--red);color:#fff}
+.cc-in #cc-mic{touch-action:none;-webkit-user-select:none;user-select:none}.cc-in #cc-mic.rec{background:var(--red);color:#fff;animation:ccrec 1s infinite}
+@keyframes ccrec{50%{opacity:.6}}
+.cc-tools select{min-height:38px;font:inherit;font-size:14px;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:4px 8px;max-width:100%}
+.cc-tools .cc-rd{flex:0 1 auto}
+.cc-in #cc-hush{width:auto;height:auto;min-height:36px;border-radius:12px;font-size:14px;padding:4px 12px;margin:0 0 6px;display:inline-flex;align-items:center}
+.cc-in #cc-hush[hidden]{display:none}
+.cc-vc{padding:0}.cc-vc>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:600;display:flex;gap:8px;align-items:center;min-height:44px}
+.cc-vc>summary::-webkit-details-marker{display:none}.cc-vc>summary .ar{margin-left:auto;color:var(--mut)}.cc-vc[open]>summary .ar{transform:rotate(90deg)}
+.cc-vc .in{padding:0 14px 14px}.cc-vc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.cc-vc .row button{min-height:42px;border-radius:12px;padding:0 14px;font-size:15px}.cc-vc input{width:90px;min-height:38px;font:inherit;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.cc-vc .st{font-size:14px;margin:4px 0}.cc-vc.on{border-color:var(--blu)}
 @media(min-width:900px){
   main{padding-top:18px}
   .cc-wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
@@ -90,18 +101,19 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     <button type="button" class="sec" id="cc-new">＋</button>
   </div>
   <div class="cc-tools"><label>🧠 <span id="cc-model-l">Model</span><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80"></label>
-    <datalist id="cc-models"></datalist><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
+    <datalist id="cc-models"></datalist><label class="cc-rd">🔊 <select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
   <div class="cc-wrap">
     <aside class="cc-side" id="cc-side"><h3 id="cc-side-t">Conversations</h3><div id="cc-list"></div></aside>
     <div style="min-width:0">
       <section class="cc-card" id="cc-nocloud" hidden><h3 id="cc-nc-t"></h3><p id="cc-nc-p"></p><a class="btn" href="/blinki" id="cc-nc-a"></a></section>
+      <details class="cc-card cc-vc" id="cc-vc" data-mwb-skip hidden><summary><span id="cc-vc-t">🎙 Voice at the device</span><span class="ar">›</span></summary><div class="in"><p class="st" id="cc-vc-s"></p><p class="cc-intro" id="cc-vc-p"></p><div class="row"><button type="button" id="cc-vc-go"></button><label><span id="cc-vc-il">End after silence (s)</span> <input type="number" id="cc-vc-idle" min="20" max="600" step="10"></label></div></div></details>
       <section class="cc-card" id="cc-intro"><p class="cc-intro" id="cc-intro-p"></p><p class="cc-intro" id="cc-intro-q"></p></section>
       <div class="cc-chat" id="cc-chat" aria-live="polite"></div>
     </div>
   </div>
 </main>
-<div class="cc-in"><div class="cc-in-w"><div class="cc-hint" id="cc-hint"></div><div class="cc-att" id="cc-att"></div>
-  <form id="cc-form"><button type="button" class="sec" id="cc-clip">📎</button><textarea id="cc-q" rows="1" maxlength="20000" enterkeyhint="send"></textarea>
+<div class="cc-in"><div class="cc-in-w"><button type="button" class="sec" id="cc-hush" hidden>🔇 Stop reading</button><div class="cc-hint" id="cc-hint"></div><div class="cc-att" id="cc-att"></div>
+  <form id="cc-form"><button type="button" class="sec" id="cc-clip">📎</button><button type="button" class="sec" id="cc-mic" hidden>🎙</button><textarea id="cc-q" rows="1" maxlength="20000" enterkeyhint="send"></textarea>
     <button type="submit" id="cc-go">➤</button></form>
   <input type="file" id="cc-file" multiple hidden accept="image/jpeg,image/png,image/gif,image/webp,text/*,.txt,.md,.csv,.json,.log,.xml,.yaml,.yml,.ini,.toml,.conf,.cfg,.py,.js,.ts,.html,.css,.sh,.gd,.gpx,.kml,.sql,.tsv"></div></div>
 <script>
@@ -208,6 +220,11 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     $i("cc-nc-t").textContent = "☁ " + t("No cloud service set up");
     $i("cc-nc-p").textContent = t("The chat uses the cloud service of Blinki (address, key, format). Enter them under «Ask Blinki» → ⚙️ Blinki settings → Cloud.");
     $i("cc-nc-a").textContent = t("Open «Ask Blinki»") + " ›";
+    const rd = $i("cc-read"); [["off", t("off")], ["phone", t("Phone")], ["pi", t("MoveEye loudspeaker")]].forEach(([v, x], k) => { rd.options[k].textContent = x; });
+    rd.title = t("Read the answer aloud"); rd.setAttribute("aria-label", t("Read the answer aloud")); rd.value = LS.get("mw-cc-read", "off");
+    $i("cc-mic").title = t("Hold to speak"); $i("cc-mic").setAttribute("aria-label", t("Hold to speak")); $i("cc-hush").textContent = "🔇 " + t("Stop reading");
+    $i("cc-vc-t").textContent = "🎙 " + t("Voice at the device"); $i("cc-vc-il").textContent = t("End after silence (s)");
+    $i("cc-vc-p").textContent = t("Start with the QR card «Conversation with Claude» or here. MoveEye listens, Claude answers from the loudspeaker, then MoveEye listens again. End: silence, «Bye Claude» or the button. Stop speaking: button «Acknowledge alarm» or clap twice.");
   }
   function goBtn() { const b = $i("cc-go"), run = !!cur; b.textContent = run ? "⏹" : "➤"; b.classList.toggle("stop", run);
     b.title = run ? t("Stop") : t("Send"); b.setAttribute("aria-label", b.title); }
@@ -216,6 +233,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     $i("cc-chip-t").textContent = c.ready ? "☁ " + t("Sent to") + " " + (c.name || t("Cloud")) : t("No cloud service set up");
     $i("cc-nocloud").hidden = !!c.ready; $i("cc-q").disabled = !c.ready; $i("cc-clip").disabled = !c.ready;
     const dl = $i("cc-models"); dl.textContent = ""; (S.models || []).forEach(m => { const o = E("option"); o.value = m; dl.appendChild(o); });
+    voice();
   }
   const when = ts => { if (!ts) return ""; const d = new Date(ts * 1000), n = new Date(), p = x => String(x).padStart(2, "0");
     return (d.toDateString() === n.toDateString() ? "" : p(d.getDate()) + "." + p(d.getMonth() + 1) + ". ") + p(d.getHours()) + ":" + p(d.getMinutes()); };
@@ -248,7 +266,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     conv = j.conv; cid = conv.id; LS.set("mw-cc-cur", cid); $i("cc-title").textContent = conv.title || t("Chat with Claude");
     $i("cc-model").value = conv.model || (S && S.model) || ""; const box = $i("cc-chat"); box.textContent = ""; $i("cc-intro").hidden = true;
     let q = null;
-    conv.msgs.forEach(m => { if (m.role === "user") { q = m; meBubble(m.text, m.files); } else { const b = aiBubble(); b.text = m.text; finish(b, {state: m.stopped ? "stopped" : m.err ? "error" : "done", err: m.err, cut: m.cut, model: m.model}); } });
+    conv.msgs.forEach((m, mi) => { if (m.role === "user") { q = m; meBubble(m.text, m.files); } else { const b = aiBubble(); b.text = m.text; b.mi = mi; finish(b, {state: m.stopped ? "stopped" : m.err ? "error" : "done", err: m.err, cut: m.cut, model: m.model}); } });
     if (conv.job) { const b = aiBubble(); b.job = conv.job; b.cid = cid; cur = b; goBtn(); follow(b); }
     list(); box.lastElementChild && box.lastElementChild.scrollIntoView({block: "end"});
   }
@@ -271,6 +289,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     if (v.left) b.it.appendChild(E("div", "cc-note", "ℹ️ " + t("Earlier parts of this conversation were not sent (too long).")));
     if (!b.text) return;
     const act = E("div", "cc-act"), cp = E("button", "sec", "📋 " + t("Copy")); cp.type = "button"; cp.onclick = () => copyText(b.text, cp); act.appendChild(cp);
+    const rb = E("button", "sec cc-say", "🔊 " + t("Read aloud")); rb.type = "button"; rb.onclick = () => { unlock(); readOut(b.mi != null ? {cid: cid, mi: b.mi} : {job: b.job}, true); }; act.appendChild(rb);
     if (v.model) act.appendChild(E("span", "", "🧠 " + v.model)); b.it.appendChild(act);
   }
   let rT = 0;
@@ -322,12 +341,13 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
   $i("cc-clip").onclick = () => $i("cc-file").click();
   $i("cc-file").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
   // ---- send ------------------------------------------------------------------------------------------------------------------
-  async function send() {
-    if (cur) { stop(); return; }
+  async function send(voiceQ) {
+    if (cur) { stop(); sayStop(); return; }
+    unlock();
     const q = $i("cc-q").value.trim(); if (!q && !ATT.length) return;
     const files = ATT.slice(), model = $i("cc-model").value.trim();
     hint(""); $i("cc-go").disabled = true;
-    const j = await api("/api/claude/ask", {cid: cid, q: q, model: model, files: files.map(a => ({name: a.name, type: a.type, data: a.data}))});
+    const j = await api("/api/claude/ask", {cid: cid, q: q, model: model, voice: !!voiceQ, files: files.map(a => ({name: a.name, type: a.type, data: a.data}))});
     $i("cc-go").disabled = false;
     if (!j.ok) { hint("⚠ " + j.error); return; }
     if (model) LS.set("mw-cc-model", model);
@@ -337,6 +357,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     meBubble(q, files.map(a => ({name: a.name, kind: a.thumb ? "image" : "text", size: Math.round(a.data.length * 3 / 4), thumb: a.thumb ? a.thumb.split(",")[1] : ""})));
     const b = aiBubble(); b.job = j.job.id; b.cid = cid; b.wait.textContent = t("Claude writes …"); cur = b; goBtn();
     b.it.scrollIntoView({block: "end", behavior: "smooth"}); follow(b);
+    if (LS.get("mw-cc-read", "off") !== "off") readOut({job: b.job}, false);
   }
   $i("cc-model").onchange = async () => { const m = $i("cc-model").value.trim(); if (!m) return; LS.set("mw-cc-model", m);
     if (cid) { const j = await api("/api/claude/conv", {action: "model", id: cid, model: m}); if (!j.ok) hint("⚠ " + j.error); else { S.convs = j.convs; list(); } } };
@@ -344,6 +365,85 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
   $i("cc-q").addEventListener("input", grow);
   $i("cc-q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && innerWidth >= 900) { e.preventDefault(); send(); } });
   $i("cc-form").onsubmit = e => { e.preventDefault(); send(); };
+  // ---- voice: read aloud (phone: Piper WAV piece by piece as the answer comes / MoveEye loudspeaker), 🎙 hold to speak -------------
+  let SAY = null, AU = null;
+  const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+  function unlock() { try { if (!AU) { AU = new Audio(); AU.preload = "auto"; } if (!AU.src || AU.ended || AU.paused) { AU.src = SILENT; const p = AU.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
+  const hushBtn = () => { $i("cc-hush").hidden = !SAY; };
+  function sayStop() { const s = SAY; SAY = null; hushBtn(); if (!s) return; s.stop = true; if (AU) { try { AU.pause(); } catch (e) {} } if (s.pi) api("/api/claude/hush", {}); }
+  async function sayPhone(src) {
+    const s = SAY = Object.assign({n: 0, stop: false}, {src: src}); hushBtn();
+    while (!s.stop) {
+      const j = await api("/api/claude/say", Object.assign({n: s.n}, src)); if (s.stop) break;
+      if (!j.ok) { hint("⚠ " + j.error); break; }
+      if (j.end) break;
+      if (j.wait) { await new Promise(r => setTimeout(r, 400)); continue; }
+      if (!AU) AU = new Audio();
+      await new Promise(r => { AU.onended = r; AU.onerror = r; AU.src = "/api/ki/voice/" + j.sid + ".wav"; window.MWCC.played = (window.MWCC.played || 0) + 1;
+        const p = AU.play(); if (p && p.catch) p.catch(r); });
+      s.n++;
+    }
+    if (SAY === s) { SAY = null; hushBtn(); }
+  }
+  async function sayPi(src) {
+    const j = await api("/api/claude/say", Object.assign({where: "pi"}, src)); if (!j.ok) { hint("⚠ " + j.error); return; }
+    const s = SAY = {pi: true, stop: false}; hushBtn();
+    for (let k = 0; k < 900 && !s.stop; k++) { await new Promise(r => setTimeout(r, 1000)); const st = await get("/api/claude/state?lang=" + L());
+      if (st && st.state && st.state.voice && !st.state.voice.talking && k > 1) break; }
+    if (SAY === s) { SAY = null; hushBtn(); }
+  }
+  function readOut(src, button) { sayStop(); const m = LS.get("mw-cc-read", "off"); if (m === "pi") sayPi(src); else if (m === "phone" || button) sayPhone(src); }
+  $i("cc-hush").onclick = sayStop;
+  $i("cc-read").onchange = () => { LS.set("mw-cc-read", $i("cc-read").value); if ($i("cc-read").value !== "off") unlock(); else sayStop(); };
+  let REC = null, STREAM = null;
+  async function recStart(e) {
+    if (e) e.preventDefault(); if (REC || cur) return; unlock();
+    if (!window.isSecureContext || !navigator.mediaDevices || !window.MediaRecorder) {
+      const h = $i("cc-hint"); h.textContent = "🔒 " + t("The microphone of the browser needs a secure connection (https). iPhone: open MoveEye with https://") + " ";
+      if (S && S.https_port) { const a = E("a", "", "https://" + location.hostname + ":" + S.https_port + "/claude"); a.href = a.textContent; h.appendChild(a); }
+      return; }
+    try { STREAM = STREAM || await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, noiseSuppression: true, echoCancellation: true}}); }
+    catch (er) { hint("⚠ " + t("No access to the microphone.")); return; }
+    const ch = [], mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", ""].find(x => !x || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)));
+    const r = REC = new MediaRecorder(STREAM, mime ? {mimeType: mime} : undefined);
+    r.ondataavailable = ev => { if (ev.data && ev.data.size) ch.push(ev.data); };
+    r.onstop = async () => { REC = null; $i("cc-mic").classList.remove("rec"); const dur = Date.now() - r.t0;
+      if (dur < 500) { hint(t("Hold the button while you speak.")); return; }
+      const blob = new Blob(ch, {type: r.mimeType || mime || "audio/webm"}); hint("⏳ " + t("MoveEye listens to your recording …"));
+      try { const res = await (await fetch("/api/ki/stt?lang=" + L(), {method: "POST", headers: {"Content-Type": blob.type || "application/octet-stream"}, body: blob})).json();
+        if (!res.ok) { hint("⚠ " + (res.error || "")); return; } hint(""); $i("cc-q").value = res.text; send(true); }
+      catch (er) { hint("⚠ " + t("No connection to MoveEye.")); } };
+    r.t0 = Date.now(); r.start(); $i("cc-mic").classList.add("rec"); hint("🎙 " + t("Speak now - let go to send"));
+    setTimeout(() => { if (REC === r) r.stop(); }, 20000);
+  }
+  const recStop = e => { if (e) e.preventDefault(); if (REC && REC.state === "recording") REC.stop(); };
+  $i("cc-mic").addEventListener("pointerdown", recStart); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => $i("cc-mic").addEventListener(ev, recStop));
+  $i("cc-mic").addEventListener("contextmenu", e => e.preventDefault());
+  // ---- the voice conversation at the device (QR card «Conversation with Claude» or the button here) -----------------------------
+  const PH = {listen: "listens", stt: "recognises", think: "thinks", talk: "speaks", start: "listens"};
+  let vcN = -1;
+  function voice() {
+    const v = (S && S.voice) || {}, c = $i("cc-vc"), go = $i("cc-vc-go"), ready = !!(S.cloud && S.cloud.ready);
+    $i("cc-mic").hidden = !(v.stt && ready);
+    c.hidden = !(ready && (v.stt || v.on)); c.classList.toggle("on", !!v.on);
+    $i("cc-vc-s").textContent = v.on ? "🟢 " + t("Voice conversation at the device") + " · " + t(PH[v.phase] || "listens") + " · " + t("ends after %s s of silence").replace("%s", v.left)
+      : (v.stt ? "" : "⚠ " + t("No speech recognition yet - set it up under «Ask Blinki»."));
+    go.textContent = v.on ? "⏹ " + t("End the conversation") : "🎙 " + t("Start listening at the device"); go.className = v.on ? "" : "sec"; go.disabled = !v.on && !v.stt;
+    const id = $i("cc-vc-idle"); if (document.activeElement !== id) id.value = v.idle || 60;
+  }
+  $i("cc-vc-go").onclick = async () => { const on = S.voice && S.voice.on; const j = await api("/api/claude/voice", {action: on ? "end" : "start"});
+    if (!j.ok) hint("⚠ " + j.error); else hint(""); if (j.voice) { S.voice = j.voice; voice(); if (!on && j.voice.cid) { await refresh(); openConv(j.voice.cid); } } };
+  $i("cc-vc-idle").onchange = async () => { const j = await api("/api/claude/voice", {action: "idle", value: +$i("cc-vc-idle").value}); if (!j.ok) hint("⚠ " + j.error);
+    if (j.voice) { S.voice = j.voice; voice(); } };
+  async function refresh() { const st = await get("/api/claude/state?lang=" + L()); if (st && st.state) { S = st.state; chip(); list(); } return st; }
+  let tick = 0;
+  setInterval(async () => {
+    tick++;
+    if (document.hidden || !S || !(S.voice && (S.voice.on || S.voice.talking) || vcN >= 0 || tick % 4 === 0)) return;
+    await refresh(); const v = S.voice || {};
+    if (v.on && v.cid === cid && !cur) { const it = (S.convs || []).find(c => c.id === cid); if (it && conv && it.n !== conv.msgs.length) openConv(cid); }
+    vcN = v.on || v.talking ? 1 : -1;
+  }, 1500);
   labels();
   const st = await get("/api/claude/state?lang=" + L());
   if (!st || !st.state) { hint("⚠ " + ((st && st.error) || t("No connection to MoveEye."))); return; }

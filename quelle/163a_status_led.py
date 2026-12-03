@@ -131,6 +131,7 @@ def led_signals():
     except NameError:
         s["follow"] = bool(STATE.get("tracking"))
     s["listen"] = bool((globals().get("BLINKI_SES") or {}).get("on"))     # 639zzzzk_blinki_zzz_steuern: a conversation runs
+    s["listen"] = s["listen"] or bool((globals().get("CLAUDE_VOICE") or {}).get("on"))   # 639zzzzk_claude_sprache: talking with Claude
     try:
         s["guests"] = bool(gl_active())
     except Exception:
@@ -563,6 +564,7 @@ def led_button_event(name, ev, src="GPIO"):
     lv, _arming = led_level()
     what = ""
     bk_idle = name == "ack" and ev == "long" and not LED.get("alarm") and not (SOUND.get("playing") if "SOUND" in globals() else False)
+    cc_cut = name == "ack" and not LED.get("alarm") and bool((globals().get("CLAUDE_VOICE") or {}).get("talking"))   # 639zzzzk_claude_sprache
     if name == "protect":
         if ev == "long" or not CFG.get("armed"):                # switching on: short from «Aus» = Wachsam, long = Voll
             if not CFG.get("btn_allow_arm", True):
@@ -592,7 +594,7 @@ def led_button_event(name, ev, src="GPIO"):
             was = LED["alarm"]; LED["alarm"] = False
         what = "LED acknowledged; the siren stays (stopping it with the button is switched off)" if was else "nothing to acknowledge (the siren only from the app)"
     else:
-        playing = bool(SOUND.get("playing")) if "SOUND" in globals() else False
+        playing = (bool(SOUND.get("playing")) if "SOUND" in globals() else False) and not cc_cut   # 639zzzzk_claude_sprache: Claude's voice is no siren
         led_ack("button" + (" 🧪" if src == "simulator" else ""))
         what = "alarm acknowledged" + (", siren stopped" if playing else "")
         if playing:
@@ -604,6 +606,11 @@ def led_button_event(name, ev, src="GPIO"):
             blinki_listen("button")
         except Exception as e:
             log_event("sys", f"Blinki: {type(e).__name__}"[:80])
+    if cc_cut and "claude_voice_cut" in globals():              # 639zzzzk_claude_sprache: «acknowledge» without an alarm stops Claude speaking
+        try:
+            claude_voice_cut("button")
+        except Exception as e:
+            log_event("sys", f"Claude: {type(e).__name__}"[:80])
     return what
 
 

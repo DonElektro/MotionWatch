@@ -661,6 +661,8 @@ def qrk_exec(card, img, who="QR card"):
         return blinki_listen("QR card") if "blinki_listen" in globals() else (False, "unknown command")
     if cmd == "G":                                          # 639zzzzk_blinki_zzz_steuern: «🗣 Gespräch mit Blinki» (only with the zip)
         return blinki_session_qr(card) if "blinki_session_qr" in globals() else (False, "unknown command")
+    if cmd == "C":                                          # 639zzzzk_claude_sprache: «🤖 Gespräch mit Claude» (only with the zip)
+        return claude_voice_qr(card) if "claude_voice_qr" in globals() else (False, "unknown command")
     if cmd == "P":
         w = WATCH_REF.get("w")
         n = getattr(w, "notifier", None) if w is not None else None

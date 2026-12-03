@@ -40,6 +40,8 @@ CC_RUN_MAX = 2                          # answers at the same time (all conversa
 CC_IMG_TYPES = {"image/jpeg": b"\xff\xd8\xff", "image/png": b"\x89PNG", "image/gif": b"GIF8", "image/webp": b"RIFF"}
 CC_SYSTEM = ("You are a helpful assistant. Answer in the language the user writes in. Use Markdown where it helps "
              "(headings, lists, tables, code blocks). Today is %s.")
+CC_VOICE_SYS = ("The user talks to you by voice and hears your answer read aloud: answer briefly in plain spoken sentences, "
+                "without tables or code unless the user asks for them.")
 CC_PATHS = ("/claude", "/api/claude/state", "/api/claude/conv", "/api/claude/ask", "/api/claude/job", "/api/claude/stop")
 _CC_ID = re.compile(r"^[0-9a-f]{12}$")
 CC = {"lock": threading.RLock(), "jobs": {}, "order": [], "dir": ""}       # dir: only the self-test puts another folder here
@@ -418,8 +420,9 @@ def _cc_run(j):
     j.update(err=err, state=st, fin=True)                 # last: only now the page sees the end (the conversation is saved)
 
 
-def cc_ask(cid, q, files, model, lang=None):
-    """a question in a conversation (a new one when cid is empty) -> (job or None, English or translated reason)"""
+def cc_ask(cid, q, files, model, lang=None, voice=False):
+    """a question in a conversation (a new one when cid is empty) -> (job or None, English or translated reason); voice: the answer is
+    read aloud (639zzzzk_claude_sprache) - Claude is asked to answer in plain spoken sentences"""
     L = norm_lang(lang)
     if not cc_cloud_ok():
         return None, tr("No cloud service set up - the administrator enters address and key in «Ask Blinki» → ⚙️ Blinki settings.", L)
@@ -462,9 +465,11 @@ def cc_ask(cid, q, files, model, lang=None):
             c["msgs"].pop()
             return None, tr(why, L)
         system, _x, left = cc_messages(c, "anthropic")
+        if voice:
+            system += " " + CC_VOICE_SYS
         j = {"id": os.urandom(6).hex(), "cid": c["id"], "t": time.time(), "lang": L, "model": m, "system": system, "left": left,
              "messages": {f: cc_messages(c, f)[1] for f in ("anthropic", "openai")}, "text": "", "state": "think", "err": "", "stop": False,
-             "t_first": None, "t_end": None, "n_tok": 0, "max_tokens": CC_MAX_TOKENS, "max_s": CC_JOB_S, "why_end": ""}
+             "t_first": None, "t_end": None, "n_tok": 0, "max_tokens": CC_MAX_TOKENS, "max_s": CC_JOB_S, "why_end": "", "voice": bool(voice)}
         j["on_event"] = _cc_on_event(j)
         CC["jobs"][j["id"]] = j; CC["order"].append(j["id"])
         while len(CC["order"]) > 20:
@@ -564,7 +569,7 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         no = guard(L)
         if no is not None:
             return no
-        j, err = cc_ask(str(d.get("cid") or ""), d.get("q"), d.get("files"), str(d.get("model") or ""), L)
+        j, err = cc_ask(str(d.get("cid") or ""), d.get("q"), d.get("files"), str(d.get("model") or ""), L, bool(d.get("voice")))
         if j is None:
             return reply({"ok": False, "error": err}, 400)
         return reply({"ok": True, "job": cc_job_view(j), "cid": j["cid"], "convs": cc_list()})
