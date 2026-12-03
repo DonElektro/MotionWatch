@@ -84,6 +84,34 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 .cc-x{border:1px solid var(--line);border-radius:10px;background:var(--panel)}.cc-x>summary{cursor:pointer;padding:7px 10px;font-size:13px;color:var(--mut);min-height:34px}
 .cc-x .cc-xl{font-size:12px;color:var(--mut);padding:4px 10px 0}.cc-x pre{margin:2px 10px 8px;padding:8px 10px;overflow-x:auto;font-size:12.5px;background:rgba(0,0,0,.28);border-radius:8px;max-height:320px}
 .cc-x pre.err{color:var(--red)}.cc-xf{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.cc-xf.bad{color:var(--red)}.cc-xf a{color:var(--acc);font-weight:600}
+.cc-pvs{display:flex;flex-direction:column;gap:8px;margin:2px 0 8px}
+.cc-pv{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt);overflow:hidden;cursor:pointer;max-width:520px;text-align:left;font-size:14px;white-space:normal}
+.cc-pv:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cc-pv-h{display:flex;align-items:center;gap:8px;padding:7px 10px;min-height:40px}.cc-pv-h b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-pv-h small{color:var(--mut);flex:none}.cc-pv-h .ar{color:var(--mut);flex:none}
+.cc-pv-b{border-top:1px solid var(--line);max-height:260px;overflow:hidden;position:relative}
+.cc-pv-b img{display:block;max-width:100%;max-height:260px;margin:0 auto;object-fit:contain;background:rgba(0,0,0,.25)}
+.cc-pv-b pre{margin:0;padding:8px 10px;font-size:12.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace}
+.cc-pv-b .cc-md{padding:8px 10px;font-size:14px}.cc-pv-b .cc-tbl{margin:0;padding:6px}.cc-pv-b .cc-tbl table{font-size:12.5px}
+.cc-pv-b audio,.cc-pv-b video{display:block;width:100%;max-height:260px;background:#000}
+.cc-pv-b .cc-pv-m{padding:10px;color:var(--mut);font-size:13px}
+.cc-pv-f{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,var(--panel));pointer-events:none}
+.cc-me .cc-pv{max-width:100%;width:260px}
+.cc-files img{cursor:pointer}
+#cc-view{position:fixed;inset:0;z-index:60;background:var(--bg,#0a0e14);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#cc-view[hidden]{display:none}
+.cc-vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--hdr,var(--panel))}
+.cc-vbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.cc-vbar button,.cc-vbar a{flex:none;min-height:44px;border-radius:12px;padding:0 14px;font-size:15px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600}
+.cc-vbar a{background:var(--acc);color:#fff}
+.cc-vbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}
+.cc-vbody>img{display:block;max-width:100%;max-height:calc(100vh - 120px);margin:0 auto;object-fit:contain}
+.cc-vbody pre{margin:0;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace}
+.cc-vbody video,.cc-vbody audio{display:block;width:100%;max-height:calc(100vh - 140px);background:#000}
+.cc-vbody .cc-md{max-width:860px;margin:0 auto;font-size:16px;line-height:1.55}
+.cc-vnote{color:var(--mut);font-size:13px;margin:10px 0}.cc-vbody .btn{display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border-radius:12px;text-decoration:none;font-weight:600;background:var(--acc);color:#fff;margin:8px 0}
+.cc-vcard{max-width:420px;margin:30px auto;text-align:center;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px}.cc-vcard i{font-size:44px;font-style:normal;display:block}
+html.cc-vopen,html.cc-vopen>body{overflow:hidden}
 @media(min-width:900px){
   main{padding-top:18px}
   .cc-wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
@@ -122,6 +150,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     </div>
   </div>
 </main>
+<div id="cc-view" hidden role="dialog" aria-modal="true" aria-labelledby="cc-vname"><div class="cc-vbar"><button type="button" class="sec" id="cc-vback">‹ Back</button><b id="cc-vname"></b><a id="cc-vdl" href="#">⬇ Download</a></div><div class="cc-vbody" id="cc-vbody"></div></div>
 <div class="cc-in"><div class="cc-in-w"><button type="button" class="sec" id="cc-hush" hidden>🔇 Stop reading</button><div class="cc-hint" id="cc-hint"></div><div class="cc-att" id="cc-att"></div>
   <form id="cc-form"><button type="button" class="sec" id="cc-clip">📎</button><button type="button" class="sec" id="cc-mic" hidden>🎙</button><textarea id="cc-q" rows="1" maxlength="20000" enterkeyhint="send"></textarea>
     <button type="submit" id="cc-go">➤</button></form>
@@ -217,6 +246,99 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     flush();
   }
   window.MWCC = {md: md};                                   // the test renders tricky Markdown with it
+  // ---- preview of files (639zzzzk_claude_x_vorschau): only elements and text; pictures and SVG only as <img>; never HTML of a file ----
+  const KB = n => n >= 1048576 ? (Math.round(n / 104857.6) / 10) + " MB" : Math.max(1, Math.round((n || 0) / 1024)) + " KB";
+  const ICO = {image: "🖼", svg: "🖼", pdf: "📄", text: "📄", md: "📝", csv: "📊", json: "🧾", audio: "🎵", video: "🎬", file: "📦"};
+  const PVI = {};
+  function fileInfo(fid) { if (!PVI[fid]) PVI[fid] = get("/api/claude/file?id=" + encodeURIComponent(fid) + "&lang=" + L()).then(j => { if (!(j && j.ok)) { delete PVI[fid]; return null; }
+    if (j.file.thumb === null && j.file.kind === "pdf") setTimeout(() => { delete PVI[fid]; }, 3000); return j.file; }); return PVI[fid]; }
+  const extKind = n => { const e = (/\.([A-Za-z0-9]+)$/.exec(n || "") || [])[1]; const x = (e || "").toLowerCase();
+    return x === "md" || x === "markdown" ? "md" : x === "csv" || x === "tsv" ? "csv" : x === "json" || x === "geojson" ? "json" : "text"; };
+  function attFile(x, mi, k) {                              // an attachment of the user as a «file» for the preview
+    const q = mi != null && cid ? "/api/claude/att?cid=" + encodeURIComponent(cid) + "&mi=" + mi + "&k=" + k : "";
+    if (x.kind === "image") { const loc = x.local && x.local.thumb; return {name: x.name, size: x.size, kind: "image", small: x.thumb ? "data:image/jpeg;base64," + x.thumb : "",
+      raw: loc || (q && x.full !== false ? q : (x.thumb ? "data:image/jpeg;base64," + x.thumb : "")), dl: loc || (q || ""), att: ""}; }
+    let txt = x.head || "";
+    if (x.local && x.local.data) { try { txt = new TextDecoder().decode(Uint8Array.from(atob(x.local.data), c => c.charCodeAt(0))); } catch (e) {} }
+    const kind = extKind(x.name);
+    return {name: x.name, size: x.size, kind: kind, sep: /\.tsv$/i.test(x.name) ? "\t" : ",", text: txt, cut: !x.local && (x.size || 0) > txt.length + 4, att: x.local ? "" : q,
+      dl: "", blob: !!x.local};
+  }
+  function csvRows(src, sep, maxR) {                         // a small CSV reader: quotes, «""», line breaks inside quotes
+    const rows = []; let row = [], f = "", q = false, i = 0; src = String(src || "");
+    while (i < src.length && rows.length < maxR) { const c = src[i];
+      if (q) { if (c === '"') { if (src[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"' && !f) q = true; else if (c === sep) { row.push(f); f = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && src[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += c; i++; }
+    if ((f || row.length) && rows.length < maxR) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function csvTable(rows, maxC) {
+    const w = E("div", "cc-tbl"), tb = E("table"); w.appendChild(tb); const hd = E("thead"), bd = E("tbody"); tb.append(hd, bd);
+    rows.forEach((r, k) => { const tr = E("tr"); r.slice(0, maxC).forEach(c => tr.appendChild(E(k ? "td" : "th", "", c.length > 200 ? c.slice(0, 200) + "…" : c)));
+      if (r.length > maxC) tr.appendChild(E(k ? "td" : "th", "", "…")); (k ? bd : hd).appendChild(tr); });
+    return w;
+  }
+  function jsonText(src, cut) { if (!cut) { try { return JSON.stringify(JSON.parse(src), null, 2); } catch (e) {} } return String(src || ""); }
+  function textInto(box, f, big) {                           // text / Markdown / CSV / JSON - always as text or built elements
+    const src = String(f.text || ""), lim = big ? 65536 : 900;
+    if (f.kind === "md") { const d = E("div", "cc-md"); md(d, src.slice(0, big ? lim : 1400)); box.appendChild(d); }
+    else if (f.kind === "csv") { const rows = csvRows(src, f.sep || ",", big ? 500 : 6); box.appendChild(csvTable(rows, big ? 40 : 6));
+      if (big) box.appendChild(E("div", "cc-vnote", rows.length + " " + t("rows") + (f.cut || rows.length >= 500 ? " · " + t("Shortened – the whole file: download.") : ""))); }
+    else { const p = E("pre"); const x = f.kind === "json" ? jsonText(src, f.cut) : src; p.textContent = big ? x.slice(0, lim) : x.split("\n").slice(0, 14).join("\n").slice(0, lim); box.appendChild(p); }
+    if (big && f.cut && f.kind !== "csv") box.appendChild(E("div", "cc-vnote", t("Shortened – the whole file: download.")));
+  }
+  function mediaEl(f, big) { const v = E(f.kind === "audio" ? "audio" : "video"); v.controls = true; v.preload = big ? "metadata" : "none";
+    if (f.kind === "video") { v.playsInline = true; v.setAttribute("playsinline", ""); if (f.small) v.poster = f.small; } v.src = f.raw; return v; }
+  function pvCard(f) {
+    const c = E("div", "cc-pv"), h = E("div", "cc-pv-h"), b = E("div", "cc-pv-b"); c.tabIndex = 0; c.setAttribute("role", "button");
+    c.setAttribute("aria-label", t("Show it big") + ": " + f.name); c.title = t("Show it big");
+    h.append(E("span", "", ICO[f.kind] || "📦"), E("b", "", f.name), E("small", "", f.size ? KB(f.size) : ""), E("span", "ar", "⤢")); c.appendChild(h);
+    const img = src => { const im = E("img"); im.loading = "lazy"; im.alt = f.name; im.src = src; im.onerror = () => { im.replaceWith(E("div", "cc-pv-m", t("No preview for this file type."))); }; return im; };
+    if ((f.kind === "image" || f.kind === "svg") && (f.small || (f.raw && !f.raw_big))) b.appendChild(img(f.small || f.raw));
+    else if (f.kind === "pdf") b.appendChild(f.small ? img(f.small) : E("div", "cc-pv-m", f.thumb === null ? t("The first page is being prepared …") : "PDF"));
+    else if (f.kind === "audio" || f.kind === "video") b.appendChild(mediaEl(f, false));
+    else if (["text", "md", "csv", "json"].includes(f.kind)) { textInto(b, f, false); b.appendChild(E("div", "cc-pv-f")); }
+    else b.appendChild(E("div", "cc-pv-m", t("No preview for this file type.")));
+    c.appendChild(b);
+    c.onclick = e => { if (e.target.closest("audio,video,a")) return; e.preventDefault(); e.stopPropagation(); view(f); };
+    c.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target === c) { e.preventDefault(); view(f); } };
+    return c;
+  }
+  // ---- the big view over the chat: ‹ Back (also Esc and the back of the browser), ⬇ Download ----
+  let VW = null, vBlob = "";
+  function vClose(fromPop) {
+    if (!VW) return; const was = VW; VW = null; const w = $i("cc-view"); w.hidden = true; $i("cc-vbody").textContent = ""; document.documentElement.classList.remove("cc-vopen");
+    if (vBlob) { URL.revokeObjectURL(vBlob); vBlob = ""; }
+    if (!fromPop && was.pushed) { try { history.back(); } catch (e) {} }
+    if (was.back && was.back.focus) try { was.back.focus(); } catch (e) {}
+  }
+  async function view(f) {
+    if (VW) vClose(false);
+    VW = {f: f, back: document.activeElement, pushed: false};
+    try { history.pushState({ccv: 1}, "", location.href); VW.pushed = true; } catch (e) {}
+    const w = $i("cc-view"), body = $i("cc-vbody"), dl = $i("cc-vdl"); body.textContent = ""; $i("cc-vname").textContent = f.name;
+    $i("cc-vback").textContent = t("‹ Back"); dl.textContent = t("⬇ Download"); dl.setAttribute("download", f.name || "datei"); dl.hidden = false;
+    if (f.dl) dl.href = f.dl; else if (f.blob || f.att) { dl.href = "#"; dl.hidden = true; } else dl.hidden = true;
+    w.hidden = false; document.documentElement.classList.add("cc-vopen"); $i("cc-vback").focus();
+    if (f.att && f.kind !== "image") { const j = await get(f.att + "&lang=" + L()); if (j && j.ok) { f = Object.assign({}, f, {text: j.text, cut: j.cut, att: ""}); } }
+    if (!VW) return;
+    if (f.kind !== "image" && (f.blob || (!f.dl && f.text != null))) { vBlob = URL.createObjectURL(new Blob([f.text || ""], {type: "text/plain"})); dl.href = vBlob; dl.hidden = false; }
+    const im = src => { const x = E("img"); x.alt = f.name; x.src = src; return x; };
+    if ((f.kind === "image" || f.kind === "svg") && (f.raw || f.big)) body.appendChild(im(f.raw_big && f.big ? f.big : (f.raw || f.big)));
+    else if (f.kind === "pdf") { if (f.big) body.appendChild(im(f.big)); else body.appendChild(E("div", "cc-vnote", f.thumb === null ? t("The first page is being prepared …") : t("No preview for this file type.")));
+      if (f.raw) { const a = E("a", "btn", "📄 " + t("Open the PDF")); a.href = f.raw; a.target = "_blank"; a.rel = "noopener noreferrer"; body.appendChild(a); } }
+    else if (f.kind === "audio" || f.kind === "video") body.appendChild(mediaEl(f, true));
+    else if (["text", "md", "csv", "json"].includes(f.kind)) textInto(body, f, true);
+    else { const c = E("div", "cc-vcard"); c.append(E("i", "", ICO[f.kind] || "📦"), E("b", "", f.name), E("p", "cc-vnote", (f.size ? KB(f.size) + " · " : "") + t("No preview for this file type.")));
+      if (!dl.hidden) { const a = E("a", "btn", t("⬇ Download")); a.href = dl.href; a.setAttribute("download", f.name || "datei"); c.appendChild(a); } body.appendChild(c); }
+  }
+  $i("cc-vback").onclick = () => vClose(false);
+  window.addEventListener("popstate", () => { if (VW) vClose(true); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && VW) { e.preventDefault(); e.stopPropagation(); vClose(false); } }, true);
+  $i("cc-view").addEventListener("keydown", e => { if (e.key !== "Tab") return; const fo = [...$i("cc-view").querySelectorAll("button,a[href]:not([hidden]),audio,video")].filter(x => !x.hidden && x.offsetParent !== null);
+    if (!fo.length) return; const a = fo[0], z = fo[fo.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
+  window.MWCC.view = view; window.MWCC.fileInfo = fileInfo;
   // ---- the page ----------------------------------------------------------------------------------------------------------------
   const hint = s => { $i("cc-hint").textContent = s || ""; };
   function labels() {
@@ -276,14 +398,17 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     conv = j.conv; cid = conv.id; LS.set("mw-cc-cur", cid); $i("cc-title").textContent = conv.title || t("Chat with Claude");
     $i("cc-model").value = conv.model || (S && S.model) || ""; const box = $i("cc-chat"); box.textContent = ""; $i("cc-intro").hidden = true;
     let q = null;
-    conv.msgs.forEach((m, mi) => { if (m.role === "user") { q = m; meBubble(m.text, m.files); } else { const b = aiBubble(); b.text = m.text; b.mi = mi; finish(b, {state: m.stopped ? "stopped" : m.err ? "error" : "done", err: m.err, cut: m.cut, model: m.model, acts: m.acts}); } });
+    conv.msgs.forEach((m, mi) => { if (m.role === "user") { q = m; meBubble(m.text, m.files, mi); } else { const b = aiBubble(); b.text = m.text; b.mi = mi; finish(b, {state: m.stopped ? "stopped" : m.err ? "error" : "done", err: m.err, cut: m.cut, model: m.model, acts: m.acts}); } });
     if (conv.job) { const b = aiBubble(); b.job = conv.job; b.cid = cid; cur = b; goBtn(); follow(b); }
     list(); box.lastElementChild && box.lastElementChild.scrollIntoView({block: "end"});
   }
-  function meBubble(text, files) {
+  function meBubble(text, files, mi) {
     const me = E("div", "cc-me", text || ""); if ((files || []).length) { const f = E("div", "cc-files");
-      files.forEach(x => { if (x.kind === "image" && x.thumb) { const im = E("img"); im.alt = x.name; im.src = "data:image/jpeg;base64," + x.thumb; f.appendChild(im); }
-        else f.appendChild(E("span", "cc-file", (x.kind === "image" ? "🖼 " : "📄 ") + x.name + (x.size ? " · " + Math.max(1, Math.round(x.size / 1024)) + " KB" : ""))); });
+      files.forEach((x, k) => { const pf = attFile(x, mi, k);
+        if (x.kind === "image" && x.thumb) { const im = E("img"); im.alt = x.name; im.src = "data:image/jpeg;base64," + x.thumb; im.tabIndex = 0; im.setAttribute("role", "button");
+          im.title = t("Show it big"); im.onclick = () => view(pf); im.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); view(pf); } }; f.appendChild(im); }
+        else if (x.kind === "text" && (pf.text || pf.att)) f.appendChild(pvCard(pf));
+        else f.appendChild(E("span", "cc-file", (x.kind === "image" ? "🖼 " : "📄 ") + x.name + (x.size ? " · " + KB(x.size) : ""))); });
       me.appendChild(f); }
     $i("cc-chat").appendChild(me); $i("cc-intro").hidden = true; return me;
   }
@@ -295,6 +420,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     list = list || []; if (!list.length) return;
     if (!b.ab) { b.ab = E("div", "cc-acts"); b.it.insertBefore(b.ab, b.txt); }
     if (b.abn === list.length) return; b.abn = list.length; b.ab.textContent = "";
+    const pvf = [];
     const OP = {list: "listed", read: "read", write: "created", ask: "asks to overwrite (say the phrase)", upload: "loaded into the sandbox", saved: "saved"};
     list.forEach(a => {
       if (a.k === "code") {
@@ -303,11 +429,16 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
         pre(t("Code"), a.code); pre(t("Output"), a.out); pre(t("Error"), a.err, "err"); b.ab.appendChild(d);
       } else if (a.k === "file") {
         const r = E("div", "cc-xf" + (a.ok ? "" : " bad"));
-        r.appendChild(document.createTextNode((a.ok ? "📁 " : "⚠ ") + "🤖 Claude/" + (a.path || "") + " · " + t(OP[a.op] || a.op) + (a.msg ? " · " + t(a.msg) : "")));
-        if (a.link && /^\/tausch\/dl\/[0-9a-f]+$/.test(a.link)) { r.appendChild(document.createTextNode(" ")); const l = E("a", "", t("Open") + " ›"); l.href = a.link; r.appendChild(l); }
+        r.appendChild(document.createTextNode((a.ok ? "📁 " : "⚠ ") + "🤖 Claude/" + String(a.path || "").replace(/^\/+/, "") + " · " + t(OP[a.op] || a.op) + (a.msg ? " · " + t(a.msg) : "")));
+        const fid = a.ok ? (/^[0-9a-f]{6,40}$/.test(a.fid || "") ? a.fid : ((/^\/tausch\/dl\/([0-9a-f]+)$/.exec(a.link || "") || [])[1] || "")) : "";
+        if (fid) { r.appendChild(document.createTextNode(" ")); const l = E("a", "", t("Open") + " ›"); l.href = "/tausch/dl/" + fid;
+          l.onclick = e => { e.preventDefault(); fileInfo(fid).then(f => f ? view(f) : hint("⚠ " + t("The file is no longer in «🤖 Claude»."))); }; r.appendChild(l);
+          if (["read", "write", "saved"].includes(a.op)) { const k = pvf.indexOf(fid); if (k >= 0) pvf.splice(k, 1); pvf.push(fid); } }
         b.ab.appendChild(r);
       } else if (a.k === "note") b.ab.appendChild(E("div", "cc-note", "ℹ️ " + t(a.msg || "")));
     });
+    if (pvf.length) { const box = E("div", "cc-pvs"); b.ab.appendChild(box);
+      pvf.slice(-10).forEach(fid => { const ph = E("div"); box.appendChild(ph); fileInfo(fid).then(f => { if (f) ph.replaceWith(pvCard(f)); else ph.remove(); }); }); }
   }
   function finish(b, v) {
     b.wait.textContent = ""; actsBox(b, v.acts); md(b.txt, b.text);
@@ -383,7 +514,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     $i("cc-q").value = ""; grow(); ATT = []; att();
     if (j.cid !== cid) { cid = j.cid; LS.set("mw-cc-cur", cid); $i("cc-chat").textContent = ""; $i("cc-title").textContent = ((j.convs || []).find(c => c.id === cid) || {}).title || t("Chat with Claude"); }
     S.convs = j.convs || S.convs; list();
-    meBubble(q, files.map(a => ({name: a.name, kind: a.thumb ? "image" : "text", size: Math.round(a.data.length * 3 / 4), thumb: a.thumb ? a.thumb.split(",")[1] : ""})));
+    meBubble(q, files.map(a => ({name: a.name, kind: a.thumb ? "image" : "text", size: Math.round(a.data.length * 3 / 4), thumb: a.thumb ? a.thumb.split(",")[1] : "", local: a})));
     const b = aiBubble(); b.job = j.job.id; b.cid = cid; b.wait.textContent = t("Claude writes …"); cur = b; goBtn();
     b.it.scrollIntoView({block: "end", behavior: "smooth"}); follow(b);
     if (LS.get("mw-cc-read", "off") !== "off") readOut({job: b.job}, false);

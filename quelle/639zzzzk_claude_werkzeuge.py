@@ -21,7 +21,15 @@
 #             $OUTPUT_DIR legt (file_id im Ergebnis), holt MoveEye (GET /v1/files/<id>, /content) und legt sie als NEUE Dateien in
 #             «🤖 Claude» (Grenzen, Programme abgelehnt wie im Rucksack). Im Chat aufklappbar: Code, Ausgabe, Fehler, Dateien.
 #  Kosten     nur ein Hinweis mit Link zur Doku (keine Zahlen im Programm).
-# Test: werkzeuge/claude_werkzeuge_test.py (Ersatz-Cloud mit tool_use / server_tool_use / *_tool_result / pause_turn, Files API).
+#  Denken     (03.12.2026, Fehler 400 «messages.N.content.0.thinking: each thinking block must contain thinking»): Claude 5 denkt ab
+#             Werk (display «omitted»: thinking leer, der Inhalt steckt verschlüsselt in «signature», die als signature_delta kommt).
+#             MoveEye sammelte nur text / input_json und schickte in der Werkzeug-Schleife thinking-Blöcke ohne signature zurück.
+#             Jetzt: thinking + thinking_delta + signature_delta und redacted_thinking (data) vollständig gesammelt und unverändert in
+#             derselben Antwort zurück (ccf_clean_blocks); fehlt einem Block etwas (abgebrochener Stream), gehen ALLE thinking-Blöcke
+#             dieser Nachricht weg (nie nur ein Teil), leere Text-Blöcke auch. Frühere Antworten gehen nur als Text mit (erlaubt).
+#             ccf_clean_msgs prüft vor jeder Anfrage alles, cc_load repariert gespeicherte Blöcke.
+# Test: werkzeuge/claude_werkzeuge_test.py (Ersatz-Cloud mit tool_use / server_tool_use / *_tool_result / pause_turn, Files API),
+#       werkzeuge/claude_vorschau_test.py (thinking + tool_use, leere Blöcke = 400 wie die echte API).
 # ----------------------------------------------------------------------------
 _CCF_KEYS = {"claude_files_on": True, "claude_files_mb": 500, "claude_file_mb": 10, "claude_code_on": True}
 USER_SETTINGS_DENY.update(_CCF_KEYS); APPKEY_DENY_KEYS.update(_CCF_KEYS)
@@ -454,7 +462,12 @@ def ccf_run_tool(j, name, args, fmt):
         return out, not ok_
     if name == "backpack_read":
         ok_, out = ccf_read(path, fmt)
-        ccf_act(j, k="file", op="read", path=path, ok=ok_, msg="" if ok_ else out)
+        fid = ""
+        if ok_:
+            r = ccf_split(path)[0]
+            m = ccf_find(ccf_folder(r[0]), r[1]) if r is not None else None
+            fid = m["id"] if m is not None else ""
+        ccf_act(j, k="file", op="read", path=path, ok=ok_, msg="" if ok_ else out, fid=fid)
         return out, not ok_
     if name == "backpack_write":
         ok_, msg, info = ccf_write(path, args.get("content"))
@@ -468,7 +481,7 @@ def ccf_run_tool(j, name, args, fmt):
             ph = bks_phrase_say(j.get("lang")) if "bks_phrase_say" in globals() else "So sei es"
             return ("The file exists. NOTHING was overwritten. MoveEye overwrites it only if the user's next message is exactly the phrase "
                     "«%s». Tell the user this in one short sentence." % ph), False
-        ccf_act(j, k="file", op="write", path=info.get("path") or path, ok=ok_, msg="" if ok_ else msg, link=info.get("link", ""))
+        ccf_act(j, k="file", op="write", path=info.get("path") or path, ok=ok_, msg="" if ok_ else msg, link=info.get("link", ""), fid=info.get("fid", ""))
         return ("Created «%s» in «🤖 Claude»." % info["path"]) if ok_ else msg, not ok_
     if name == "backpack_to_sandbox" and ccx_on() and fmt == "anthropic":
         r, why = ccf_split(path)
@@ -509,6 +522,8 @@ def _ccf_collector(st):
                 st["json"][i] = ""
             if b.get("type") == "text":
                 b = {"type": "text", "text": str(b.get("text") or "")}
+            elif b.get("type") == "thinking":                  # 4.37.x: thinking (Claude 5: on by default, text empty) - signature comes as a delta
+                b = {"type": "thinking", "thinking": str(b.get("thinking") or ""), "signature": str(b.get("signature") or "")}
             st["blocks"][i] = b; st["order"].append(i)
         elif t == "content_block_delta":
             i = ev.get("index"); d = ev.get("delta") or {}; b = st["blocks"].get(i)
@@ -516,8 +531,13 @@ def _ccf_collector(st):
                 b["text"] = b.get("text", "") + str(d.get("text") or "")
             elif b is not None and d.get("type") == "input_json_delta":
                 st["json"][i] = st["json"].get(i, "") + str(d.get("partial_json") or "")
+            elif b is not None and d.get("type") == "thinking_delta":
+                b["thinking"] = b.get("thinking", "") + str(d.get("thinking") or "")
+            elif b is not None and d.get("type") == "signature_delta":
+                b["signature"] = b.get("signature", "") + str(d.get("signature") or "")
         elif t == "content_block_stop":
             i = ev.get("index")
+            st.setdefault("done", set()).add(i)
             if i in st["json"] and i in st["blocks"]:
                 try:
                     st["blocks"][i]["input"] = json.loads(st["json"][i] or "{}")
@@ -537,6 +557,56 @@ def _ccf_collector(st):
                 o["name"] = fn.get("name") or o["name"]
                 o["args"] += str(fn.get("arguments") or "")
     return f
+
+
+def ccf_think_ok(b):
+    """a thinking block the API takes back: thinking with its signature (the text may be empty: display «omitted»), redacted with data"""
+    if b.get("type") == "thinking":
+        return isinstance(b.get("signature"), str) and bool(b["signature"]) and isinstance(b.get("thinking"), str)
+    if b.get("type") == "redacted_thinking":
+        return isinstance(b.get("data"), str) and bool(b["data"])
+    return True
+
+
+def ccf_clean_blocks(blocks, done=None):
+    """the content of an assistant message as the API wants it back (docs 12/2026, «Preserving thinking blocks»): thinking /
+    redacted_thinking complete and unchanged, in their order. One block incomplete (no signature, cut stream) = ALL thinking blocks of
+    this message go (never a part: the API then answers without thinking instead of 400). Empty text blocks go too."""
+    out = [b for k, b in enumerate(blocks) if isinstance(b, dict) and not (b.get("type") == "text" and not str(b.get("text") or ""))]
+    th = [b for b in out if b.get("type") in ("thinking", "redacted_thinking")]
+    bad = [b for b in th if not ccf_think_ok(b)]
+    if done is not None:
+        bad += [b for b in th if b.get("_i") is not None and b["_i"] not in done]
+    if bad:
+        out = [b for b in out if b.get("type") not in ("thinking", "redacted_thinking")]
+    return [{k: v for k, v in b.items() if k != "_i"} for b in out]
+
+
+def ccf_clean_msgs(msgs):
+    """every assistant message with blocks, just before sending (also what came from a saved conversation): ccf_clean_blocks;
+    -> how many messages were repaired"""
+    n = 0
+    for m in msgs:
+        if m.get("role") == "assistant" and isinstance(m.get("content"), list):
+            c2 = ccf_clean_blocks(m["content"])
+            if c2 != m["content"]:
+                m["content"] = c2 or [{"type": "text", "text": "…"}]
+                n += 1
+    return n
+
+
+_cc_load_ccf = cc_load
+
+
+# wraps: cc_load (639zzzzk_claude_chat)
+def cc_load(cid):                                              # + 639zzzzk_claude_werkzeuge: blocks of a saved conversation repaired
+    c = _cc_load_ccf(cid)
+    if c is not None:
+        for m in c["msgs"]:
+            for k in ("content", "blocks"):
+                if isinstance(m, dict) and isinstance(m.get(k), list):
+                    m[k] = ccf_clean_blocks(m[k])
+    return c
 
 
 def _ccf_code_acts(j, blocks):
@@ -581,7 +651,7 @@ def _ccf_fetch(j, fids):
             ok_, msg, info = ccf_save_bytes(nm, data)
         except (OSError, RuntimeError, ValueError, _cchttp.HTTPException) as e:
             ok_, msg, info, nm = False, blinki_scrub(str(e))[:120], {}, fid
-        ccf_act(j, k="file", op="saved", path=info.get("path") or nm, ok=ok_, msg="" if ok_ else msg, link=info.get("link", ""))
+        ccf_act(j, k="file", op="saved", path=info.get("path") or nm, ok=ok_, msg="" if ok_ else msg, link=info.get("link", ""), fid=info.get("fid", ""))
 
 
 def _ccf_round(j, fmt):
@@ -648,6 +718,8 @@ def cc_call(j):                                                # + 639zzzzk_clau
             j["on_event"] = both
             j["why_end"] = ""
             t0 = len(j["text"])
+            if fmt == "anthropic" and ccf_clean_msgs(msgs):
+                log_event("sys", "Chat with Claude: incomplete thinking blocks left out")
             _ccf_round(j, fmt)
             if j["stop"]:
                 return
@@ -661,7 +733,8 @@ def cc_call(j):                                                # + 639zzzzk_clau
                     c0["container"] = st["container"]
             why = j.get("why_end") or ""
             if fmt == "anthropic":
-                blocks = [st["blocks"][i] for i in st["order"] if i in st["blocks"]]
+                blocks = [dict(st["blocks"][i], _i=i) for i in st["order"] if i in st["blocks"]]
+                blocks = ccf_clean_blocks(blocks, st.get("done", set()))
                 fids = _ccf_code_acts(j, blocks)
                 if fids:
                     _ccf_fetch(j, fids)
@@ -742,7 +815,7 @@ def cc_ask(cid, q, files, model, lang=None, voice=False):        # + 639zzzzk_cl
     if p is not None and time.time() - p["t"] <= CCF_PENDING_S:
         if ccf_phrase_ok(q) and not files:
             ok_, msg, info = ccf_write(p["path"], p["content"], overwrite_ok=True, who="Claude (confirmed by the administrator)")
-            acts = [{"k": "file", "op": "write", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", "")}]
+            acts = [{"k": "file", "op": "write", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", ""), "fid": info.get("fid", "")}]
             txt = trf("Done: «{path}» was overwritten.", L, path=info.get("path") or p["path"]) if ok_ else tr("Not overwritten:", L) + " " + tr(msg, L)
             return ccf_local(cid, str(q or "").strip(), txt, L, acts)
         log_event("web", "Chat with Claude: overwriting «%s» not confirmed - nothing changed" % p["path"][:80])
