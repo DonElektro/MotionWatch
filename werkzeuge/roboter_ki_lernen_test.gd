@@ -8,6 +8,10 @@ extends SceneTree
 ##   · Speichern / Laden / Vergessen (eigene Datei je Variante)
 ##   · Ablauf im Hintergrund mit einer nachgestellten KI: Fehlschlag → abbrechen, neu aufstellen, nächster Versuch, bis geschafft
 ##   · mit dem echten Labor (roboter_ki_gang.gd von Helfer A, falls vorhanden): siehe Schritt «echt»
+##   Tempo (03.12.2026): ohne Fenster drosselt main.gd (_check_active, «niemand schaut») auf 5 Bilder/s, bei höchstens
+##   8 Physik-Schritten pro Bild waren das 40 Schritte/s = 1/3 Echtzeit (der Teil «echt» brauchte so ~10 Min.). Der Test
+##   hebt die Drossel auf (Engine.max_fps = 0 bei jedem Bild) und rechnet im Zeitraffer (Standard 8×, TEST_KI_ZEITRAFFER):
+##   jeder Physik-Schritt bleibt 1/120 s, nur mehr Schritte pro echter Sekunde. Fester Zufall (Seed) beim Lernen im Labor.
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/roboter_ki_lernen_test.gd"   (absoluter Pfad nötig)
 ## Ende: «KI-Lernen-Test OK» oder «SCRIPT ERROR: KI-Lernen-Test: …» (Exit-Code 0 / 1).
 
@@ -254,13 +258,15 @@ func _initialize() -> void:
 
 # ---- mit dem echten Labor (Stufe 1 + 2 von Helfer A) --------------------------------------------------------------------
 const GANG := "res://scripts/roboter_ki_gang.gd"
+const HZ := 120                     # Physik-Schritte pro simulierte Sekunde (das Labor: TICKS); im Zeitraffer mehr pro echte Sekunde
+const ZEITRAFFER := 8               # Standard; der Rechner rechnet so schnell er kann (Schritte, die er nicht schafft, fallen weg)
 const STRECKE := "graben"           # Graben 20 cm: HP 28.11. «Brücke» nicht geschafft → nach Versuchen «normal» geschafft (die Physik streut: lokal nie)
 var main
 var lab
 
 
 func warte(sek: float) -> void:
-	var f := Engine.get_physics_frames() + int(sek * Engine.physics_ticks_per_second)
+	var f := Engine.get_physics_frames() + int(sek * HZ)
 	while Engine.get_physics_frames() < f:
 		await physics_frame
 
@@ -283,7 +289,7 @@ func lerne_echt(lane: String, max_versuche: int, max_s: float, bis_erfolg_plus: 
 	var erfolg_bei := -1
 	var last: int = le.meldungen
 	var w0 := Time.get_ticks_msec()
-	while Engine.get_physics_frames() - f0 < int(max_s * Engine.physics_ticks_per_second):
+	while Engine.get_physics_frames() - f0 < int(max_s * HZ):
 		await physics_frame
 		if le.meldungen != last:
 			last = le.meldungen
@@ -291,7 +297,7 @@ func lerne_echt(lane: String, max_versuche: int, max_s: float, bis_erfolg_plus: 
 			var r := {"strategie": str(le.letzte.get("strategie", "")), "erfolg": bool(le.letzte.get("erfolg", false)),
 					"score": float(le.letzte.get("score", 0.0)), "zeit": float(st.get("zeit", 0.0)), "energie": float(st.get("energie", 0.0)),
 					"kipp_min": float(st.get("kipp_min", 0.0)), "grund": str(st.get("grund", "")), "key": str(le.letzte.get("key", "")),
-					"t": float(Engine.get_physics_frames() - f0) / Engine.physics_ticks_per_second, "echt": (Time.get_ticks_msec() - w0) / 1000.0}
+					"t": float(Engine.get_physics_frames() - f0) / HZ, "echt": (Time.get_ticks_msec() - w0) / 1000.0}
 			res.append(r)
 			print("     %s Versuch %d (%.0f s, echt %.0f s): %s %s · %.1f s · %.3f Wh · Kipp %.2f · Wertung %.2f · %s" % [lane, res.size(), r["t"], r["echt"], r["strategie"],
 					"geschafft" if r["erfolg"] else "nicht geschafft", r["zeit"], r["energie"], r["kipp_min"], r["score"], r["grund"]])
@@ -306,7 +312,14 @@ func lerne_echt(lane: String, max_versuche: int, max_s: float, bis_erfolg_plus: 
 	return res
 
 
+func _ohne_drossel() -> void:
+	"""main.gd setzt ohne Fenster alle 0.5 s Engine.max_fps = 5 (oder 30): für den Test aufheben, sonst 40 Physik-Schritte/s"""
+	Engine.max_fps = 0
+
+
 func _echt() -> void:
+	process_frame.connect(_ohne_drossel)
+	var w0 := Time.get_ticks_msec()
 	await create_timer(2.0).timeout
 	main.control({"action": "roboter", "do": "open"})
 	lab = main.roboter
@@ -317,11 +330,13 @@ func _echt() -> void:
 		_ende()
 		return
 	# Zeitraffer: k-mal mehr Physik-Schritte pro Sekunde und k-mal schnellere Uhr - jeder Schritt bleibt 1/120 s (gleiche Physik)
-	var k := int(OS.get_environment("TEST_KI_ZEITRAFFER")) if OS.get_environment("TEST_KI_ZEITRAFFER") != "" else 1   # (3× gemessen 28.11.: der Rechner schafft nur Echtzeit)
-	Engine.physics_ticks_per_second = 120 * k
+	var k := int(OS.get_environment("TEST_KI_ZEITRAFFER")) if OS.get_environment("TEST_KI_ZEITRAFFER") != "" else ZEITRAFFER
+	k = maxi(k, 1)
+	Engine.physics_ticks_per_second = HZ * k
 	Engine.time_scale = float(k)
 	Engine.max_physics_steps_per_frame = 8 * k
 	print("  info Zeitraffer %d× (Schritt %.4f s)" % [k, Engine.time_scale / Engine.physics_ticks_per_second])
+	le.rng.seed = int(OS.get_environment("TEST_KI_SEED")) if OS.get_environment("TEST_KI_SEED") != "" else 1   # fester Zufall
 	le.pfad = "user://roboter_ki_test_echt.json"
 	le.vergessen()
 	le.laden()
@@ -365,6 +380,8 @@ func _echt() -> void:
 	le.vergessen()
 	Engine.time_scale = 1.0
 	main.roboter.control({"do": "close"})
+	process_frame.disconnect(_ohne_drossel)
+	print("  info echtes Labor: %.0f s (echte Zeit)" % ((Time.get_ticks_msec() - w0) / 1000.0))
 	_ende()
 
 
