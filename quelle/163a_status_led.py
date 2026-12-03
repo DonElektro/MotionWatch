@@ -36,6 +36,7 @@ LED_DEFAULTS = {
     "led_sig_light": True, "led_col_light": "white", "led_sig_rec": True, "led_col_rec": "red",
     "led_sig_follow": True, "led_col_follow": "orange", "led_sig_net": True, "led_col_net": "yellow",
     "led_sig_update": True, "led_col_update": "violet",
+    "led_sig_listen": True, "led_col_listen": "blue",            # 639zzzzk_blinki_zzz_steuern: a conversation with Blinki runs (breathes)
     "cled_tap_gpio": "", "cled_tap_ack": True,                # «Akkustand zeigen auf …» (639zzzzzzzl): own button (off) / «Acknowledge» without alarm
 }
 for _k, _v in LED_DEFAULTS.items():
@@ -53,7 +54,8 @@ LED_COLOURS = tuple(LED_RGB)
 LED_STATE_NAMES = {"off": "Off", "watch": "Watchful", "full": "Full protection"}
 LED_LAYER_NAMES = {"test": "LED test", "alarm": "Alarm", "fault": "Fault", "flash": "Detection", "state": "", "heartbeat": "Blinki blink",
                    "deny": "Refused", "dark": "off", "update": "Update running", "light": "Light comes on", "seen": "I see you",
-                   "net": "No internet", "rec": "Recording", "follow": "Following / patrol", "guests": "Guests expected", "battery": "Battery level"}
+                   "net": "No internet", "rec": "Recording", "follow": "Following / patrol", "guests": "Guests expected", "battery": "Battery level",
+                   "listen": "Blinki listens"}
 LED_TEST_SEQ = ("red", "green", "blue", "white", "@off", "@watch", "@full")
 LED_TEST_STEP = 0.8
 LED_FAULT_RE = re.compile(r"UNDER-VOLTAGE|Battery almost empty|Battery empty|Camera stopped delivering|Servo error|Servo fault|"
@@ -78,7 +80,7 @@ LED_PATTERNS = ("steady", "breathe", "flash1", "flash2", "fast", "alt")
 LED_PATTERN_NAMES = {"steady": "steady = a state", "breathe": "breathing = something is going on", "flash1": "1 flash = sign of life / info",
                      "flash2": "2 flashes = a hint", "fast": "fast = attention", "alt": "two colours in turn = a fault"}
 # status LED: what may still show at night with «only important» (the rest is dark); «off» keeps the old rule (alarm, fault, button answer)
-LED_NIGHT_IMPORTANT = ("test", "alarm", "battery", "fault", "update", "deny", "flash", "light")
+LED_NIGHT_IMPORTANT = ("test", "alarm", "battery", "fault", "update", "deny", "flash", "light", "listen")
 LED_NIGHT_OFF_KEEP = ("test", "alarm", "battery", "fault", "deny", "flash")
 
 
@@ -128,6 +130,7 @@ def led_signals():
         s["follow"] = bool(STATE.get("tracking")) or bool(KOPF.get("round_on"))
     except NameError:
         s["follow"] = bool(STATE.get("tracking"))
+    s["listen"] = bool((globals().get("BLINKI_SES") or {}).get("on"))     # 639zzzzk_blinki_zzz_steuern: a conversation runs
     try:
         s["guests"] = bool(gl_active())
     except Exception:
@@ -224,7 +227,7 @@ def led_frame(now, level="off", arming=False, dark=False, sig=None):
     br = (_led_int("led_night_bright", 1, 100) / 100.0) if night else br_day
     quiet = LED_NIGHT_IMPORTANT if night and nmode == "important" else (LED_NIGHT_OFF_KEEP if night and nmode == "off" else None)
     sig = dict(sig or {})
-    for k in ("update", "guests", "follow", "rec", "net"):    # the phase of a lasting signal starts when it starts
+    for k in ("update", "guests", "follow", "rec", "net", "listen"):    # the phase of a lasting signal starts when it starts
         if sig.get(k) and CFG.get("led_sig_" + k, True):
             LED["sig_t0"].setdefault(k, now)
         else:
@@ -260,6 +263,8 @@ def led_frame(now, level="off", arming=False, dark=False, sig=None):
         if LED["flash_hz"] > 0 and ((now - LED["flash_t0"]) * LED["flash_hz"]) % 1.0 >= 0.5:
             return out("off", 0.0, "flash")
         return out(LED["flash_col"], max(br, 0.25), "deny" if LED["flash_hz"] > 0 else "flash")
+    if sig.get("listen") and ok("listen"):                # Blinki listens (a conversation runs): the colour breathes
+        return out(led_colour("led_col_listen"), max(br, 0.2) * led_pat("breathe", now - LED["sig_t0"]["listen"]), "listen")
     for ev in ("light", "seen"):                          # 2 flashes once: the light comes on soon / «I see you»
         te = now - float(LED["ev"].get(ev, -1e9))
         if CFG.get("led_sig_" + ev, True) and 0.0 <= te < led_pat_len("flash2") and ok(ev):

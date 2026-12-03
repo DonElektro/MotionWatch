@@ -376,7 +376,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_34_1.zip"
-ZD_SHA256 = "70a67f9653992af1aaa9e9d1dfd94f29e9ed515ab57b991d8fe1f52d207db845"
+ZD_SHA256 = "53a0ece039490ec46cfe52edc3c9760e6140fcac43dd09291d1a4ad32ba170bf"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -17362,6 +17362,7 @@ LED_DEFAULTS = {
 	"led_sig_light": True, "led_col_light": "white", "led_sig_rec": True, "led_col_rec": "red",
 	"led_sig_follow": True, "led_col_follow": "orange", "led_sig_net": True, "led_col_net": "yellow",
 	"led_sig_update": True, "led_col_update": "violet",
+	"led_sig_listen": True, "led_col_listen": "blue",
 	"cled_tap_gpio": "", "cled_tap_ack": True,
 }
 for _k, _v in LED_DEFAULTS.items():
@@ -17379,7 +17380,8 @@ LED_COLOURS = tuple(LED_RGB)
 LED_STATE_NAMES = {"off": "Off", "watch": "Watchful", "full": "Full protection"}
 LED_LAYER_NAMES = {"test": "LED test", "alarm": "Alarm", "fault": "Fault", "flash": "Detection", "state": "", "heartbeat": "Blinki blink",
 				   "deny": "Refused", "dark": "off", "update": "Update running", "light": "Light comes on", "seen": "I see you",
-				   "net": "No internet", "rec": "Recording", "follow": "Following / patrol", "guests": "Guests expected", "battery": "Battery level"}
+				   "net": "No internet", "rec": "Recording", "follow": "Following / patrol", "guests": "Guests expected", "battery": "Battery level",
+				   "listen": "Blinki listens"}
 LED_TEST_SEQ = ("red", "green", "blue", "white", "@off", "@watch", "@full")
 LED_TEST_STEP = 0.8
 LED_FAULT_RE = re.compile(r"UNDER-VOLTAGE|Battery almost empty|Battery empty|Camera stopped delivering|Servo error|Servo fault|"
@@ -17404,7 +17406,7 @@ LED_PATTERNS = ("steady", "breathe", "flash1", "flash2", "fast", "alt")
 LED_PATTERN_NAMES = {"steady": "steady = a state", "breathe": "breathing = something is going on", "flash1": "1 flash = sign of life / info",
 					 "flash2": "2 flashes = a hint", "fast": "fast = attention", "alt": "two colours in turn = a fault"}
 
-LED_NIGHT_IMPORTANT = ("test", "alarm", "battery", "fault", "update", "deny", "flash", "light")
+LED_NIGHT_IMPORTANT = ("test", "alarm", "battery", "fault", "update", "deny", "flash", "light", "listen")
 LED_NIGHT_OFF_KEEP = ("test", "alarm", "battery", "fault", "deny", "flash")
 
 
@@ -17454,6 +17456,7 @@ def led_signals():
 		s["follow"]=bool(STATE.get("tracking"))or bool(KOPF.get("round_on"))
 	except NameError:
 		s["follow"]=bool(STATE.get("tracking"))
+	s["listen"]=bool((globals().get("BLINKI_SES")or{}).get("on"))
 	try:
 		s["guests"]=bool(gl_active())
 	except Exception:
@@ -17550,7 +17553,7 @@ def led_frame(now, level="off", arming=False, dark=False, sig=None):
 	br=(_led_int("led_night_bright",1,100)/100.0)if night else br_day
 	quiet=LED_NIGHT_IMPORTANT if night and nmode=="important"else(LED_NIGHT_OFF_KEEP if night and nmode=="off"else None)
 	sig=dict(sig or{})
-	for k in("update","guests","follow","rec","net"):
+	for k in("update","guests","follow","rec","net","listen"):
 		if sig.get(k)and CFG.get("led_sig_"+k,True):
 			LED["sig_t0"].setdefault(k,now)
 		else:
@@ -17586,6 +17589,8 @@ def led_frame(now, level="off", arming=False, dark=False, sig=None):
 		if LED["flash_hz"]>0 and((now-LED["flash_t0"])*LED["flash_hz"])%1.0>=0.5:
 			return out("off",0.0,"flash")
 		return out(LED["flash_col"],max(br,0.25),"deny"if LED["flash_hz"]>0 else "flash")
+	if sig.get("listen")and ok("listen"):
+		return out(led_colour("led_col_listen"),max(br,0.2)*led_pat("breathe",now-LED["sig_t0"]["listen"]),"listen")
 	for ev in("light","seen"):
 		te=now-float(LED["ev"].get(ev,-1e9))
 		if CFG.get("led_sig_"+ev,True)and 0.0<=te<led_pat_len("flash2")and ok(ev):
@@ -62833,6 +62838,7 @@ TOGGLES.extend([
 	(_LEDS, "led_sig_follow", "Following / patrol: the colour breathes"),
 	(_LEDS, "led_sig_net", "No network / internet: 2 flashes every 10 s"),
 	(_LEDS, "led_sig_update", "Update running: the colour breathes (do not pull the plug)"),
+	(_LEDS, "led_sig_listen", "Blinki listens (conversation): the colour breathes"),
 	(_LEDS, "btn_on", "Buttons on the device (GPIO): «Protection» and «Acknowledge alarm»"),
 	(_LEDS, "btn_allow_arm", "Button may switch the protection on"),
 	(_LEDS, "btn_allow_disarm", "Button may switch the protection off"),
@@ -62862,6 +62868,7 @@ TEXTS.extend([
 	(_LEDS, "led_col_follow", "Colour «Following / patrol»", "enum", "led_colours"),
 	(_LEDS, "led_col_net", "Colour «No internet»", "enum", "led_colours"),
 	(_LEDS, "led_col_update", "Colour «Update running»", "enum", "led_colours"),
+	(_LEDS, "led_col_listen", "Colour «Blinki listens»", "enum", "led_colours"),
 	(_LEDS, "led_night", "At night", "enum", "led_night"),
 	(_LEDS, "led_common", "LED type", "enum", "led_common"),
 	(_LEDS, "btn_gpio_protect", "Button «Protection»: GPIO", "enum", "btn_gpio"),
@@ -62893,7 +62900,7 @@ SET_HELP.update({
 			"expected (turquoise, steady), the light comes on soon (white, 2 flashes), recording (a short red dot every 3 s), following "
 			"/ patrol (orange, breathing), no internet (yellow, 2 flashes every 10 s), update running (violet, breathing). Alarm and "
 			"faults always come first.", "On.")
-	   for k in ("led_sig_seen", "led_sig_guests", "led_sig_light", "led_sig_rec", "led_sig_follow", "led_sig_net", "led_sig_update")},
+	   for k in ("led_sig_seen", "led_sig_guests", "led_sig_light", "led_sig_rec", "led_sig_follow", "led_sig_net", "led_sig_update", "led_sig_listen")},
 })
 
 
@@ -89815,6 +89822,8 @@ def qrk_exec(card, img, who="QR card"):
 	nm=card["name"]
 	if cmd=="B":
 		return blinki_listen("QR card")if "blinki_listen"in globals()else(False,"unknown command")
+	if cmd=="G":
+		return blinki_session_qr(card)if "blinki_session_qr"in globals()else(False,"unknown command")
 	if cmd=="P":
 		w=WATCH_REF.get("w")
 		n=getattr(w,"notifier",None)if w is not None else None
@@ -103077,6 +103086,48 @@ zd_exec(BLINKI_SPRACHE_PY, '639zzzzk_blinki_z_sprache.py')
 
 BLINKI_PLAUDERN_PY = _zd('639zzzzk_blinki_zz_plaudern/BLINKI_PLAUDERN_PY', "")
 zd_exec(BLINKI_PLAUDERN_PY, '639zzzzk_blinki_zz_plaudern.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_BKS_KEYS = ("blinki_rights", "blinki_tools_text", "blinki_tools_guide", "blinki_ses_idle", "blinki_confirm")
+USER_SETTINGS_DENY.update(_BKS_KEYS); APPKEY_DENY_KEYS.update(_BKS_KEYS)
+BLINKI_SES = {"on": False}
+for _k, _v in {"Blinki listens (conversation): the colour breathes": (
+		"Blinki hört zu (Gespräch): die Farbe atmet", "Blinki écoute (conversation) : la couleur respire",
+		"Blinki ascolta (conversazione): il colore respira", "Blinki taidla (discurs): la colur respira"),
+		"Colour «Blinki listens»": ("Farbe «Blinki hört zu»", "Couleur «Blinki écoute»", "Colore «Blinki ascolta»", "Colur «Blinki taidla»")}.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+BLINKI_STEUERN_PY = _zd('639zzzzk_blinki_zzz_steuern/BLINKI_STEUERN_PY', "")
+zd_exec(BLINKI_STEUERN_PY, '639zzzzk_blinki_zzz_steuern.py')
 
 
 

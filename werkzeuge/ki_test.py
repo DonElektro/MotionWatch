@@ -717,7 +717,7 @@ def run(mode, q="", extra=None, cl="e"):
     return j
 K.fake_model(ns["DATA_DIR"])
 ns["BLINKI_MODE_ICON"]
-ok([m["m"] for m in ns["blinki_modes"]("admin")] == ["frag", "plaudern", "fehler", "geschichte", "natur", "quiz"], "Arten: 💬 💬 🔧 🔥 🦌 🎤")
+ok([m["m"] for m in ns["blinki_modes"]("admin")] == ["frag", "plaudern", "fehler", "geschichte", "natur", "quiz", "steuern"], "Arten: 💬 💬 🔧 🔥 🦌 🎤 🗣 (Steuern: nur Administrator)")
 ok([m["m"] for m in ns["blinki_modes"]("kid")] == ["geschichte"] and [m["m"] for m in ns["blinki_modes"]("view")] == ["frag", "plaudern", "geschichte", "natur"]
    and [m["m"] for m in ns["blinki_modes"]("friend")] == ["frag", "plaudern", "geschichte", "quiz"], "Rechte: Kind nur Geschichten, Naturführer = Aufnahmen, Quiz = Spiele")
 # stories with places of the own site

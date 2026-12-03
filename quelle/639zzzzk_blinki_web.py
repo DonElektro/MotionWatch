@@ -309,7 +309,7 @@ if GUI_OK:
         mode = tk.StringVar(value="frag")
         mf = tk.Frame(w, bg=C["bg"]); mf.pack(fill="x", padx=12)
         for m in BLINKI_MODE_NEED:
-            if m in BLINKI_MODE_ICON:
+            if m in BLINKI_MODE_ICON and m not in globals().get("BLINKI_WEB_ONLY", ()):
                 tk.Radiobutton(mf, text=BLINKI_MODE_ICON[m][0] + " " + tr(BLINKI_MODE_ICON[m][1]), variable=mode, value=m, bg=C["bg"], fg=C["txt"],
                                selectcolor=C["panel"], activebackground=C["bg"], font=("DejaVu Sans", 10), anchor="w").pack(side="left", padx=(0, 8))
         out = tk.Text(w, bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11), wrap="word", height=14, bd=0, padx=8, pady=6)

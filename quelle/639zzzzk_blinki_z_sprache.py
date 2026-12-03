@@ -230,8 +230,9 @@ def blinki_listen_block():
     return ""
 
 
-def blinki_listen(why="button"):
-    """a trigger: a beep, then one sentence -> question -> the answer on the loudspeaker; (ok, English reason)"""
+def blinki_listen(why="button", beep=True):
+    """a trigger: a beep, then one sentence -> question -> the answer on the loudspeaker; (ok, English reason). beep=False: the
+    conversation of 639zzzzk_blinki_zzz_steuern listens again after an answer (the status LED breathes blue instead)"""
     b = blinki_listen_block()
     if b:
         log_event("sys", f"Blinki: not listening ({why}): {b}")
@@ -242,10 +243,12 @@ def blinki_listen(why="button"):
         if LISTEN["on"]:
             return False, "already running"
         LISTEN.update(on=True, why=why, phase="beep", t0=time.time(), buf=[], speech_t=0.0, last_loud=0.0, msg="", jid="")
-    log_event("sys", f"Blinki listens ({why})")
+    if beep:
+        log_event("sys", f"Blinki listens ({why})")
     try:
-        sound_play("beep2", 0.5, CFG.get("clap_volume", 60), reason="test")
-        led_flash("blue", 10.0, 2.0)
+        if beep:
+            sound_play("beep2", 0.5, CFG.get("clap_volume", 60), reason="test")
+            led_flash("blue", 10.0, 2.0)
     except Exception:
         pass
     threading.Thread(target=_blinki_listen_run, daemon=True, name="blinki-listen").start()

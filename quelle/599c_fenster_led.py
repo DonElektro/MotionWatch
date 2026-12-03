@@ -18,6 +18,7 @@ TOGGLES.extend([
     (_LEDS, "led_sig_follow", "Following / patrol: the colour breathes"),
     (_LEDS, "led_sig_net", "No network / internet: 2 flashes every 10 s"),
     (_LEDS, "led_sig_update", "Update running: the colour breathes (do not pull the plug)"),
+    (_LEDS, "led_sig_listen", "Blinki listens (conversation): the colour breathes"),
     (_LEDS, "btn_on", "Buttons on the device (GPIO): «Protection» and «Acknowledge alarm»"),
     (_LEDS, "btn_allow_arm", "Button may switch the protection on"),           # 2.98.50: the buttons may do everything,
     (_LEDS, "btn_allow_disarm", "Button may switch the protection off"),       # each action can be switched off (Besitzer)
@@ -47,6 +48,7 @@ TEXTS.extend([
     (_LEDS, "led_col_follow", "Colour «Following / patrol»", "enum", "led_colours"),
     (_LEDS, "led_col_net", "Colour «No internet»", "enum", "led_colours"),
     (_LEDS, "led_col_update", "Colour «Update running»", "enum", "led_colours"),
+    (_LEDS, "led_col_listen", "Colour «Blinki listens»", "enum", "led_colours"),
     (_LEDS, "led_night", "At night", "enum", "led_night"),
     (_LEDS, "led_common", "LED type", "enum", "led_common"),
     (_LEDS, "btn_gpio_protect", "Button «Protection»: GPIO", "enum", "btn_gpio"),
@@ -78,7 +80,7 @@ SET_HELP.update({
             "expected (turquoise, steady), the light comes on soon (white, 2 flashes), recording (a short red dot every 3 s), following "
             "/ patrol (orange, breathing), no internet (yellow, 2 flashes every 10 s), update running (violet, breathing). Alarm and "
             "faults always come first.", "On.")
-       for k in ("led_sig_seen", "led_sig_guests", "led_sig_light", "led_sig_rec", "led_sig_follow", "led_sig_net", "led_sig_update")},
+       for k in ("led_sig_seen", "led_sig_guests", "led_sig_light", "led_sig_rec", "led_sig_follow", "led_sig_net", "led_sig_update", "led_sig_listen")},
 })
 
 # the window group «Licht & Ton» lists the section (639f, after 639c builds TK_GROUPS); the web group here:
