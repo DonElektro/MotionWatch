@@ -54,6 +54,8 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
 .bkp-set{display:flex;flex-direction:column;gap:10px;margin-top:8px}.bkp-set label{display:flex;gap:10px;align-items:center;font-size:15px}
 .bkp-set select,.bkp-set input[type=text],.bkp-set input[type=url],.bkp-set input[type=password]{min-height:40px;font:inherit;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:4px 8px;width:100%}
 .bkp-set .mut{font-size:13px;color:var(--mut)}
+#bk-sp-msg{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}#bk-sp-msg button{display:block;margin-top:8px;min-height:44px}
+.bkp-act .bk-listen{min-height:44px;font-size:15px;font-weight:700}
 @media(min-width:900px){main{padding-top:22px}.bkp-me,.bkp-say{font-size:15px}}
 </style></head><body>
 <header>
@@ -74,13 +76,14 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
     <div class="bkp-bar" id="bk-su-bar" hidden><b></b></div><p id="bk-su-s"></p><div class="row-b" id="bk-su-b"></div></section>
   <section class="bkp-card" id="bk-intro"><p id="bk-intro-p"></p><div class="bkp-ex" id="bk-ex"></div></section>
   <div class="bkp-chat" id="bk-chat" aria-live="polite"></div>
-  <details class="bkp-card" id="bk-adm" hidden data-mwb-skip style="margin-top:18px"><summary id="bk-adm-t">⚙️ Settings</summary><div class="bkp-set" id="bk-set"></div></details>
+  <details class="bkp-card" id="bk-adm" hidden data-mwb-skip style="margin-top:18px"><summary id="bk-adm-t">⚙️ Settings</summary><div class="bkp-err" id="bk-adm-msg" role="status" hidden></div><div class="bkp-set" id="bk-set"></div></details>
 </main>
 <div class="bkp-in"><div class="bkp-hint" id="bk-hint"></div><form id="bk-form"><textarea id="bk-q" rows="1" maxlength="600" enterkeyhint="send"></textarea>
   <button type="button" class="sec" id="bk-mic" aria-label="Speak">🎙</button><button type="submit" id="bk-go" aria-label="Send">➤</button></form></div>
 <script>
 /*COMMON*/
 /*BLINKIDE*/
+/*MWVOICE*/
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const $i = id => document.getElementById(id);
@@ -204,7 +207,7 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
     r.t0 = Date.now(); r.start(); $i("bk-mic").classList.add("rec"); hint("🎙 " + t("Speak now - let go to send"));
     setTimeout(() => { if (REC === r) r.stop(); }, 15000);
   }
-  const recStop = e => { if (e) e.preventDefault(); if (REC && REC.state === "recording") REC.stop(); };
+  const recStop = e => { unlock(); if (e) e.preventDefault(); if (REC && REC.state === "recording") REC.stop(); };
   $i("bk-mic").addEventListener("pointerdown", recStart); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => $i("bk-mic").addEventListener(ev, recStop));
   $i("bk-mic").addEventListener("contextmenu", e => e.preventDefault());
   function setup() {
@@ -225,17 +228,30 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
     if (!S.admin) { bs.appendChild(E("p", "", t("The administrator sets Blinki up (Mehr › Blinki fragen)."))); return; }
     const B = (txt, f, sec) => { const b = E("button", sec ? "sec" : "", txt); b.type = "button"; b.onclick = f; bs.appendChild(b); };
     if (S.dl.running) B("✕ " + t("Cancel"), async () => { await api("/api/ki/model", {action: "cancel"}); load(); }, true);
-    else if (!S.model.ok) B("⬇ " + t("Load the model") + " (" + S.model.mb + " MB)", async () => { const j = await api("/api/ki/model", {action: "load"}); if (!j.ok) alert(j.error); load(); });
+    else if (!S.model.ok) B("⬇ " + t("Load the model") + " (" + S.model.mb + " MB)", async () => { const j = await api("/api/ki/model", {action: "load"}); if (!j.ok) hint("⚠ " + j.error); load(); });
     if (!S.engine.ok && S.engine.install !== "running") B("🔧 " + t("Set up the engine"), async () => {
       if (!confirm(t("The engine llama.cpp is built once on this device from the checked source (15-30 min, the protection keeps running). Start?"))) return;
-      const j = await api("/api/ki/model", {action: "engine"}); if (!j.ok) alert(j.error); load(); }, true);
+      const j = await api("/api/ki/model", {action: "engine"}); if (!j.ok) hint("⚠ " + j.error); load(); }, true);
+  }
+  // messages of the settings inline instead of a browser popup (Besitzer 03.12.2026); the speech test: next to its button
+  let AMT = 0, SPM = null;
+  function admMsg(txt) { const m = $i("bk-adm-msg"); clearTimeout(AMT); m.textContent = txt ? "⚠ " + txt : ""; m.hidden = !txt;
+    if (txt) { try { m.scrollIntoView({block: "nearest", behavior: "smooth"}); } catch (e) {} AMT = setTimeout(() => { m.hidden = true; }, 20000); } }
+  function spMsg(row) {
+    if (!SPM || Date.now() - SPM.t > 30000) return;
+    const d = E("div", SPM.cls, SPM.txt); d.id = "bk-sp-msg"; d.setAttribute("role", "status");
+    if (SPM.busy) { const b = E("button", "sec", "⏹ " + t("Stop listening")); b.type = "button"; b.id = "bk-sp-stop";
+      b.onclick = async () => { b.disabled = true; const j = await api("/api/ki/speech", {action: "stop_listen"}); if (j.state) S = j.state;
+        SPM = {txt: j.ok ? "⏹ " + t("Listening stopped.") : "⚠ " + j.error, cls: "bkp-wait", t: Date.now()}; if (document.activeElement) document.activeElement.blur(); adm(); };
+      d.appendChild(b); }
+    row.after(d);
   }
   function adm() {
     const d = $i("bk-adm"); d.hidden = !S.admin; if (!S.admin) return;
     $i("bk-adm-t").textContent = "⚙️ " + t("Blinki settings");
     const box = $i("bk-set"); if (box.contains(document.activeElement)) return; box.textContent = "";
     const sw = (key, label, val, note) => { const l = E("label"), c = E("input"); c.type = "checkbox"; c.checked = !!val;
-      c.onchange = async () => { const j = await api("/api/ki/set", {key: key, value: c.checked}); if (!j.ok) { alert(j.error); c.checked = !c.checked; } else { S = j.state; } };
+      c.onchange = async () => { const j = await api("/api/ki/set", {key: key, value: c.checked}); if (!j.ok) { admMsg(j.error); c.checked = !c.checked; } else { S = j.state; } };
       l.append(c, E("span", "", label)); box.appendChild(l); if (note) box.appendChild(E("div", "mut", note)); };
     const ls = E("label"), c2 = E("input"); c2.type = "checkbox"; c2.checked = LS.get("mw-bk-read", "0") === "1"; c2.onchange = () => LS.set("mw-bk-read", c2.checked ? "1" : "0");
     ls.append(c2, E("span", "", "🔊 " + t("Read the answers aloud in this browser"))); box.appendChild(ls);
@@ -250,7 +266,7 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
       const fld = (key, label, val, type, ph) => { const l = E("label"); l.style.flexDirection = "column"; l.style.alignItems = "stretch";
         const i = E("input"); i.type = type || "text"; i.value = val || ""; i.autocomplete = "off"; i.spellcheck = false; if (ph) i.placeholder = ph; i.id = "bk-c-" + key;
         i.onchange = async () => { if (type === "password" && !i.value) return; const j = await api("/api/ki/set", {key: key, value: i.value});
-          if (!j.ok) alert(j.error); else { S = j.state; if (type === "password") { i.value = ""; i.placeholder = "•••••• (" + t("set") + ")"; } if (key === "blinki_cloud_url") fsync(); } };
+          if (!j.ok) admMsg(j.error); else { S = j.state; if (type === "password") { i.value = ""; i.placeholder = "•••••• (" + t("set") + ")"; } if (key === "blinki_cloud_url") fsync(); } };
         l.append(E("span", "mut", label), i); box.appendChild(l); return i; };
       const fl = E("label"); fl.style.flexDirection = "column"; fl.style.alignItems = "stretch"; const fs = E("select"); fs.id = "bk-c-fmt";
       C.fmts.forEach(x => { const o = E("option", "", t(x.label)); o.value = x.v; if (x.v === C.fmt) o.selected = true; fs.appendChild(o); });
@@ -261,7 +277,7 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
       fld("blinki_cloud_url", t("Address of the service (https://…)"), C.url, "url", "https://…/v1");
       fld("blinki_cloud_model", t("Model name (as the service names it)"), C.model, "text", "");
       const k = fld("blinki_cloud_key", t("Key (API key) - only the administrator, never shown again"), "", "password", C.key_set ? "•••••• (" + t("set") + ")" : "");
-      if (C.key_set) { const b = E("button", "sec", t("Clear")); b.type = "button"; b.onclick = async () => { const j = await api("/api/ki/set", {key: "blinki_cloud_key", value: ""}); if (j.ok) { S = j.state; k.placeholder = ""; } }; box.appendChild(b); }
+      if (C.key_set) { const b = E("button", "sec", "🗑 " + t("Remove the key")); b.type = "button"; b.onclick = async () => { const j = await api("/api/ki/set", {key: "blinki_cloud_key", value: ""}); if (j.ok) { S = j.state; k.placeholder = ""; } }; box.appendChild(b); }
     }
     if (S.speech) {                                      // speaking: recognition, the triggers at the device (off by default)
       const P = S.speech; box.appendChild(E("b", "", "🎙 " + t("Speaking")));
@@ -269,21 +285,24 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
         + P.mb + " MB · " + P.licence + (P.dl.running ? " · ⬇ " + Math.round(100 * P.dl.got / Math.max(1, P.dl.total)) + "%" : "") + (P.dl.msg ? " · ⚠ " + P.dl.msg : "")
         + (P.install === "running" ? " · 🔧 " + (P.step || "") + " " + (P.pct || 0) + "%" : P.install.startsWith("failed") ? " · ⚠ " + P.install : "")));
       const row = E("div", "row-b"); row.style.display = "flex"; row.style.flexWrap = "wrap"; row.style.gap = "8px";
-      const B = (txt, act) => { const b = E("button", "sec", txt); b.type = "button"; b.onclick = async () => { const j = await api("/api/ki/speech", {action: act}); if (!j.ok) alert(j.error); else { S = j.state; if (document.activeElement) document.activeElement.blur(); adm(); } }; row.appendChild(b); };
+      const B = (txt, act) => { const b = E("button", "sec", txt); b.type = "button"; b.onclick = async () => { b.disabled = true; const j = await api("/api/ki/speech", {action: act}); if (j.state) S = j.state;
+        SPM = !j.ok ? {txt: (j.busy ? "🎙 " : "⚠ ") + j.error, cls: j.busy ? "bkp-wait" : "bkp-err", busy: !!j.busy, t: Date.now()}
+          : act === "listen" ? {txt: "🎙 " + t("Blinki listens at the device - speak after the beep."), cls: "bkp-wait", t: Date.now()} : null;
+        if (document.activeElement) document.activeElement.blur(); adm(); }; row.appendChild(b); };
       if (!P.model_ok && !P.dl.running) B("⬇ " + t("Load the speech recognition") + " (" + P.mb + " MB)", "load");
       if (!P.exe && P.install !== "running") B("🔧 " + t("Set up whisper.cpp"), "engine");
       if (P.ok) B("🎙 " + t("Listen at the device now (test)"), "listen");
-      box.appendChild(row);
+      box.appendChild(row); spMsg(row);
       if (S.chat) { const l = E("label"), sel = E("select"); sel.id = "bk-lm";
         [["frag", "💬 " + t("Ask MoveEye")], ["plaudern", "💬 " + t("Chat freely")]].forEach(([v, x]) => { const o = E("option", "", x); o.value = v; if (v === S.chat.listen_mode) o.selected = true; sel.appendChild(o); });
-        sel.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_listen_mode", value: sel.value}); if (!j.ok) alert(j.error); else S = j.state; };
+        sel.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_listen_mode", value: sel.value}); if (!j.ok) admMsg(j.error); else S = j.state; };
         l.append(E("span", "", t("At the device Blinki answers as")), sel); box.appendChild(l); }
       sw("blinki_clap", "👏 " + t("Clapping 2× starts Blinki"), P.clap, t("Only when clapping twice does nothing else (clap switch, wake-up alarm stay as they are). Off by default."));
       sw("blinki_btn", "🔘 " + t("Long press on «Acknowledge» starts Blinki"), P.btn, t("Only when there is nothing to acknowledge - the button acknowledges first as always; the protection button stays as it is. Off by default."));
       const q = E("div", "mut"); q.appendChild(document.createTextNode("▦ " + t("QR card: in the card workshop the command «💬 Blinki listens».") + " ")); const qa = E("a", "", t("Card workshop") + " ›"); qa.href = "/karten"; q.appendChild(qa); box.appendChild(q);
       box.appendChild(E("div", "mut", t("Never while an alarm, the siren, Morse / radio reception, the radio or the wake-up alarm runs. Recordings are never stored.")));
       if (S.cloud && S.cloud.fmt === "openai") { const l = E("label"); l.style.flexDirection = "column"; l.style.alignItems = "stretch"; const i = E("input"); i.type = "text"; i.value = P.cloud_stt; i.id = "bk-c-stt";
-        i.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_cloud_stt", value: i.value}); if (!j.ok) alert(j.error); else S = j.state; };
+        i.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_cloud_stt", value: i.value}); if (!j.ok) admMsg(j.error); else S = j.state; };
         l.append(E("span", "mut", t("Cloud speech recognition: model name (empty = only offline)")), i); box.appendChild(l); }
     }
     window.MWBK.hooks.forEach(f => { try { f("settings", box, S, sw); } catch (e) {} });
@@ -299,15 +318,27 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
   function hm() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
   // the voice: piece after piece of Piper (Blinki only knows its own pieces)
   let VO = null;
-  async function sayBrowser(id, btn, auto) {
-    if (VO) { VO.stop = true; VO = null; if (btn) btn.textContent = "🔊 " + t("Read aloud"); return; }
+  const MV = window.MWVoice, unlock = () => { try { MV.unlock(); } catch (e) {} };
+  function listenBtn(id, btn, n, again) {                // iPhone / Safari blocked the sound: a tap plays it (again() starts IN the tap)
+    hint("🔇 " + t("The phone blocked the sound - tap «Listen to the answer»."));
+    if (!btn || !btn.parentNode) return; const old = btn.parentNode.querySelector(".bk-listen"); if (old) old.remove();
+    const x = E("button", "bk-listen", "🔊 " + t("Listen to the answer")); x.type = "button";
+    x.onclick = () => { x.remove(); hint(""); if (VO) { VO.stop = true; VO = null; } sayBrowser(id, btn, false, n + 1, again()); };
+    btn.parentNode.insertBefore(x, btn);
+  }
+  async function sayBrowser(id, btn, auto, n0, first) {
+    if (VO && !first) { VO.stop = true; VO = null; MV.stop(); if (btn) btn.textContent = "🔊 " + t("Read aloud"); return; }
     const me = VO = {stop: false}; if (btn) btn.textContent = "⏹ " + t("Stop");
-    for (let n = 0; n < 12 && !me.stop; n++) {
+    if (first && (await first) !== "ok") me.stop = true;
+    for (let n = n0 || 0; n < 12 && !me.stop; n++) {
       const j = await api("/api/ki/say", {id: id, n: n});
-      if (!j.ok || me.stop) { if (!j.ok && n === 0 && !auto) alert(j.error); break; }
-      const a = new Audio("/api/ki/voice/" + j.sid + ".wav"); me.a = a;
-      await new Promise(r => { a.onended = r; a.onerror = r; a.play().catch(r); const iv = setInterval(() => { if (me.stop) { a.pause(); clearInterval(iv); r(); } }, 200); a.addEventListener("ended", () => clearInterval(iv)); });
-      if (!j.more) break;
+      if (me.stop) break;
+      let r; const url = j.ok ? "/api/ki/voice/" + j.sid + ".wav" : "", plain = j.plain || "";
+      if (j.ok) r = await MV.play(url);
+      else if (plain && MV.canSpeak()) r = await MV.speak(plain, L());     // MoveEye has no voice: the phone's own
+      else { if (n === 0 && !auto) hint("⚠ " + j.error); break; }
+      if (r === "blocked") { listenBtn(id, btn, n, () => url ? MV.play(url) : MV.speak(plain, L())); break; }
+      if (r === "stopped" || !j.more) break;
     }
     if (VO === me) VO = null; if (btn) btn.textContent = "🔊 " + t("Read aloud");
   }
@@ -348,7 +379,7 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
     window.MWBK.hooks.forEach(f => { try { f("done", b, j); } catch (e) {} });
     if (!b.text) return;
     const act = E("div", "bkp-act"), rd = E("button", "sec", "🔊 " + t("Read aloud")); rd.type = "button"; rd.onclick = () => sayBrowser(j.id, rd); act.appendChild(rd);
-    if (S && S.talk) { const sp = E("button", "sec", "📢 " + t("On the loudspeaker")); sp.type = "button"; sp.onclick = async () => { const r = await api("/api/ki/say", {id: j.id, where: "pi"}); if (!r.ok) alert(r.error); }; act.appendChild(sp); }
+    if (S && S.talk) { const sp = E("button", "sec", "📢 " + t("On the loudspeaker")); sp.type = "button"; sp.onclick = async () => { const r = await api("/api/ki/say", {id: j.id, where: "pi"}); if (!r.ok) hint("⚠ " + r.error); }; act.appendChild(sp); }
     const cp = E("button", "sec", "📋 " + t("Copy")); cp.type = "button"; cp.onclick = () => { try { navigator.clipboard.writeText(b.text); cp.textContent = "✓ " + t("Copied"); } catch (e) {} }; act.appendChild(cp);
     say.appendChild(act);
     if ((b.voice || LS.get("mw-bk-read", "0") === "1") && j.state === "done") sayBrowser(j.id, rd, true);
@@ -392,4 +423,60 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
 })();
 </script>
 </body></html>
+"""
+
+# Vorlesen im Browser für /blinki und /claude (Besitzer 03.12.2026, iPhone: «Sprachausgabe am Handy geht gar nicht»): iOS Safari
+# spielt Ton nur, wenn das Abspielen in einem Tippen beginnt – nach einem fetch ist das Tippen «weg». Darum EIN Audio-Element,
+# das bei jedem Tippen (Senden, 🎙 loslassen, 🔊) mit einer kurzen Stille freigeschaltet wird; alle Stücke spielen danach darüber.
+# Sperrt der Browser trotzdem («blocked»), zeigt die Seite «🔊 Antwort anhören» an der Nachricht statt still zu scheitern.
+# Kann MoveEye keine Stimme machen (kein Piper, keine alte Stimme), liest die Stimme des Handys (speechSynthesis) den Text.
+MW_VOICE_JS = r"""// MWVoice: one audio element, unlocked by a tap (iPhone / Safari), the phone's own voice as a fallback
+window.MWVoice = window.MWVoice || (function () {
+  const st = {unlocked: false, played: 0, blocked: 0, spoken: 0, ss: false};
+  let AU = null, FIN = null, VOICES = [];
+  const SILENT = (() => { const n = 1600, b = new Uint8Array(44 + n * 2), v = new DataView(b.buffer);   // 0.2 s of silence, 8 kHz, 16 bit
+    const w = (o, s) => { for (let k = 0; k < s.length; k++) b[o + k] = s.charCodeAt(k); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    let s = ""; for (let k = 0; k < b.length; k++) s += String.fromCharCode(b[k]); return "data:audio/wav;base64," + btoa(s); })();
+  const el = () => { if (!AU) { AU = new Audio(); AU.preload = "auto"; AU.setAttribute("playsinline", ""); } return AU; };
+  const SS = () => { try { return window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null; } catch (e) { return null; } };
+  const loadVoices = () => { try { const s = SS(); if (s) VOICES = s.getVoices() || []; } catch (e) {} };
+  loadVoices(); try { const s = SS(); if (s && s.addEventListener) s.addEventListener("voiceschanged", loadVoices); } catch (e) {}
+  // call it synchronously in a tap / click / key handler: the element (and the phone's voice) may play later, after a fetch
+  function unlock() {
+    const a = el();
+    if (!FIN && (a.paused || a.ended)) { try { a.src = SILENT; const p = a.play(); if (p && p.then) p.then(() => { st.unlocked = true; }, () => {}); else st.unlocked = true; } catch (e) {} }
+    const s = SS(); if (s && !st.ss) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; s.speak(u); st.ss = true; } catch (e) {} }
+  }
+  ["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, unlock, {capture: true, passive: true}));
+  // play one piece -> "ok" | "blocked" (the browser wants a tap) | "error" | "stopped"
+  function play(url) {
+    const a = el(); stop();
+    return new Promise(res => {
+      const fin = FIN = v => { if (FIN !== fin) return; FIN = null; a.onended = a.onerror = null; if (v === "ok") st.played++; if (v === "blocked") st.blocked++; res(v); };
+      a.onended = () => fin("ok"); a.onerror = () => fin("error");
+      try { a.src = url; const p = a.play(); if (p && p.catch) p.catch(e => fin(e && e.name === "NotAllowedError" ? "blocked" : e && e.name === "AbortError" ? "stopped" : "error")); }
+      catch (e) { fin(e && e.name === "NotAllowedError" ? "blocked" : "error"); }
+    });
+  }
+  // the phone's own voice (when MoveEye has none) -> "ok" | "blocked" | "error" | "none"
+  function speak(text, lang) {
+    const s = SS(); if (!s || !text) return Promise.resolve("none");
+    stop(); if (!VOICES.length) loadVoices();
+    return new Promise(res => {
+      const u = new SpeechSynthesisUtterance(String(text)), L = String(lang || "de").slice(0, 2).toLowerCase();
+      u.lang = {de: "de-CH", fr: "fr-CH", it: "it-CH", rm: "de-CH", en: "en-GB"}[L] || L;
+      const vo = VOICES.find(x => (x.lang || "").toLowerCase().replace("_", "-") === u.lang.toLowerCase()) || VOICES.find(x => (x.lang || "").toLowerCase().startsWith(L === "rm" ? "de" : L));
+      if (vo) u.voice = vo;
+      let t0 = Date.now();
+      const fin = FIN = v => { if (FIN !== fin) return; FIN = null; if (v === "ok") st.spoken++; if (v === "blocked") st.blocked++; res(v); };
+      u.onend = () => fin("ok"); u.onerror = e => fin(e && /not-allowed/.test(e.error || "") ? "blocked" : "error");
+      try { s.speak(u); } catch (e) { fin("error"); return; }
+      setTimeout(() => { if (FIN === fin && !s.speaking && !s.pending && Date.now() - t0 > 2900) fin("blocked"); }, 3000);   // Safari: nothing starts without a tap
+    });
+  }
+  function stop() { const f = FIN; if (AU) { try { AU.pause(); } catch (e) {} } const s = SS(); if (s) { try { s.cancel(); } catch (e) {} } if (f) f("stopped"); }
+  return {unlock: unlock, play: play, speak: speak, stop: stop, st: st, canSpeak: () => !!SS()};
+})();
 """

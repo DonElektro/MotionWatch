@@ -71,6 +71,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 .cc-tools .cc-rd{flex:0 1 auto}
 .cc-in #cc-hush{width:auto;height:auto;min-height:36px;border-radius:12px;font-size:14px;padding:4px 12px;margin:0 0 6px;display:inline-flex;align-items:center}
 .cc-in #cc-hush[hidden]{display:none}
+.cc-listen{margin-top:8px;min-height:44px;font-size:15px;font-weight:700;border-radius:12px;padding:0 14px}
 .cc-vc{padding:0}.cc-vc>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:600;display:flex;gap:8px;align-items:center;min-height:44px}
 .cc-vc>summary::-webkit-details-marker{display:none}.cc-vc>summary .ar{margin-left:auto;color:var(--mut)}.cc-vc[open]>summary .ar{transform:rotate(90deg)}
 .cc-vc .in{padding:0 14px 14px}.cc-vc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
@@ -127,6 +128,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 <script>
 /*COMMON*/
 /*CCHATDE*/
+/*MWVOICE*/
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const $i = id => document.getElementById(id);
@@ -315,7 +317,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     if (v.left) b.it.appendChild(E("div", "cc-note", "ℹ️ " + t("Earlier parts of this conversation were not sent (too long).")));
     if (!b.text) return;
     const act = E("div", "cc-act"), cp = E("button", "sec", "📋 " + t("Copy")); cp.type = "button"; cp.onclick = () => copyText(b.text, cp); act.appendChild(cp);
-    const rb = E("button", "sec cc-say", "🔊 " + t("Read aloud")); rb.type = "button"; rb.onclick = () => { unlock(); readOut(b.mi != null ? {cid: cid, mi: b.mi} : {job: b.job}, true); }; act.appendChild(rb);
+    const rb = E("button", "sec cc-say", "🔊 " + t("Read aloud")); rb.type = "button"; rb.onclick = () => { unlock(); readOut(b.mi != null ? {cid: cid, mi: b.mi} : {job: b.job}, true, b); }; act.appendChild(rb);
     if (v.model) act.appendChild(E("span", "", "🧠 " + v.model)); b.it.appendChild(act);
   }
   let rT = 0;
@@ -384,7 +386,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     meBubble(q, files.map(a => ({name: a.name, kind: a.thumb ? "image" : "text", size: Math.round(a.data.length * 3 / 4), thumb: a.thumb ? a.thumb.split(",")[1] : ""})));
     const b = aiBubble(); b.job = j.job.id; b.cid = cid; b.wait.textContent = t("Claude writes …"); cur = b; goBtn();
     b.it.scrollIntoView({block: "end", behavior: "smooth"}); follow(b);
-    if (LS.get("mw-cc-read", "off") !== "off") readOut({job: b.job}, false);
+    if (LS.get("mw-cc-read", "off") !== "off") readOut({job: b.job}, false, b);
   }
   $i("cc-model").onchange = async () => { const m = $i("cc-model").value.trim(); if (!m) return; LS.set("mw-cc-model", m);
     if (cid) { const j = await api("/api/claude/conv", {action: "model", id: cid, model: m}); if (!j.ok) hint("⚠ " + j.error); else { S.convs = j.convs; list(); } } };
@@ -393,22 +395,36 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
   $i("cc-q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && innerWidth >= 900) { e.preventDefault(); send(); } });
   $i("cc-form").onsubmit = e => { e.preventDefault(); send(); };
   // ---- voice: read aloud (phone: Piper WAV piece by piece as the answer comes / MoveEye loudspeaker), 🎙 hold to speak -------------
-  let SAY = null, AU = null;
-  const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
-  function unlock() { try { if (!AU) { AU = new Audio(); AU.preload = "auto"; } if (!AU.src || AU.ended || AU.paused) { AU.src = SILENT; const p = AU.play(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
+  // iPhone / Safari: sound only after a tap - MWVoice (639zzzzk_blinki_seite) keeps ONE audio element, unlocked by every tap
+  // (send, 🎙 let go, 🔊); still blocked -> «🔊 Listen to the answer» at the message instead of failing silently
+  let SAY = null;
+  const MV = window.MWVoice;
+  const unlock = () => { try { MV.unlock(); } catch (e) {} };
   const hushBtn = () => { $i("cc-hush").hidden = !SAY; };
-  function sayStop() { const s = SAY; SAY = null; hushBtn(); if (!s) return; s.stop = true; if (AU) { try { AU.pause(); } catch (e) {} } if (s.pi) api("/api/claude/hush", {}); }
-  async function sayPhone(src) {
-    const s = SAY = Object.assign({n: 0, stop: false}, {src: src}); hushBtn();
+  function sayStop() { const s = SAY; SAY = null; hushBtn(); if (!s) return; s.stop = true; MV.stop(); if (s.pi) api("/api/claude/hush", {}); }
+  function blockedBtn(b, src, n, again) {
+    hint("🔇 " + t("The phone blocked the sound - tap «Listen to the answer»."));
+    if (!b || !b.it) return; const old = b.it.querySelector(".cc-listen"); if (old) old.remove();
+    const x = E("button", "cc-listen", "🔊 " + t("Listen to the answer")); x.type = "button";
+    x.onclick = () => { x.remove(); hint(""); sayStop(); sayPhone(src, b, n + 1, again()); };   // again() starts the piece IN the tap
+    b.it.appendChild(x); window.MWCC.blocked = (window.MWCC.blocked || 0) + 1;
+  }
+  const count = (r, ok) => { if (r === "ok") window.MWCC[ok ? "played" : "spoken"] = (window.MWCC[ok ? "played" : "spoken"] || 0) + 1; };
+  async function sayPhone(src, b, n0, first) {
+    const s = SAY = Object.assign({n: n0 || 0, stop: false}, {src: src}); hushBtn();
+    if (first) { const r = await first; count(r, true); if (r !== "ok") s.stop = true; }
     while (!s.stop) {
       const j = await api("/api/claude/say", Object.assign({n: s.n}, src)); if (s.stop) break;
-      if (!j.ok) { hint("⚠ " + j.error); break; }
-      if (j.end) break;
       if (j.wait) { await new Promise(r => setTimeout(r, 400)); continue; }
-      if (!AU) AU = new Audio();
-      await new Promise(r => { AU.onended = r; AU.onerror = r; AU.src = "/api/ki/voice/" + j.sid + ".wav"; window.MWCC.played = (window.MWCC.played || 0) + 1;
-        const p = AU.play(); if (p && p.catch) p.catch(r); });
+      if (j.end) break;
+      let r; const url = j.ok ? "/api/ki/voice/" + j.sid + ".wav" : "", plain = j.plain || "";
+      if (j.ok) { r = await MV.play(url); count(r, true); }
+      else if (plain && MV.canSpeak()) { r = await MV.speak(plain, L()); count(r, false); }   // MoveEye has no voice: the phone's own
+      else { hint("⚠ " + (j.error || t("No connection to MoveEye."))); break; }
+      if (s.stop || r === "stopped") break;
+      if (r === "blocked") { blockedBtn(b, src, s.n, () => url ? MV.play(url) : MV.speak(plain, L())); break; }
       s.n++;
+      if (!j.ok && j.more === false) break;
     }
     if (SAY === s) { SAY = null; hushBtn(); }
   }
@@ -416,10 +432,10 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     const j = await api("/api/claude/say", Object.assign({where: "pi"}, src)); if (!j.ok) { hint("⚠ " + j.error); return; }
     const s = SAY = {pi: true, stop: false}; hushBtn();
     for (let k = 0; k < 900 && !s.stop; k++) { await new Promise(r => setTimeout(r, 1000)); const st = await get("/api/claude/state?lang=" + L());
-      if (st && st.state && st.state.voice && !st.state.voice.talking && k > 1) break; }
+      if (st && st.state && st.state.voice && !st.state.voice.talking && k > 1) { if (st.state.voice.say_err) hint("⚠ " + st.state.voice.say_err); break; } }
     if (SAY === s) { SAY = null; hushBtn(); }
   }
-  function readOut(src, button) { sayStop(); const m = LS.get("mw-cc-read", "off"); if (m === "pi") sayPi(src); else if (m === "phone" || button) sayPhone(src); }
+  function readOut(src, button, b) { sayStop(); const m = LS.get("mw-cc-read", "off"); if (m === "pi") sayPi(src); else if (m === "phone" || button) sayPhone(src, b, 0); }
   $i("cc-hush").onclick = sayStop;
   $i("cc-read").onchange = () => { LS.set("mw-cc-read", $i("cc-read").value); if ($i("cc-read").value !== "off") unlock(); else sayStop(); };
   let REC = null, STREAM = null;
@@ -443,7 +459,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     r.t0 = Date.now(); r.start(); $i("cc-mic").classList.add("rec"); hint("🎙 " + t("Speak now - let go to send"));
     setTimeout(() => { if (REC === r) r.stop(); }, 20000);
   }
-  const recStop = e => { if (e) e.preventDefault(); if (REC && REC.state === "recording") REC.stop(); };
+  const recStop = e => { unlock(); if (e) e.preventDefault(); if (REC && REC.state === "recording") REC.stop(); };
   $i("cc-mic").addEventListener("pointerdown", recStart); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => $i("cc-mic").addEventListener(ev, recStop));
   $i("cc-mic").addEventListener("contextmenu", e => e.preventDefault());
   // ---- the voice conversation at the device (QR card «Conversation with Claude» or the button here) -----------------------------
