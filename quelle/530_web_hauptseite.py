@@ -4227,6 +4227,11 @@ async function healthLoad() {
         toast("⬇ " + t("Download AI model")); const iv = setInterval(async () => { await healthLoad(); let j = {}; try { j = await (await fetch("/api/ai_model")).json(); } catch (e) {}
           if (!j.busy) { clearInterval(iv); toast(j.msg === "ready" ? "✓ " + t("AI ready") : "⚠ " + (j.msg || "")); healthLoad(); } }, 2000); };
       b.appendChild(k); }
+    if (x.action === "pdf_tools" || x.id === "pdf" && x.busy) { const k = el("button", "", x.busy ? "⏳ " + x.text : (x.btn || "📄 PDF")); k.type = "button"; k.style.marginTop = "6px"; k.disabled = !!x.busy;   // 639zzzzzzzp
+      k.onclick = async () => { k.disabled = true; const r = await post("/api/pdf_tools", {action: "install", lang: LANG}); if (!r.ok) { toast("⚠ " + (r.error || "error")); k.disabled = false; return; }
+        toast("⏳ " + (r.text || "")); const iv = setInterval(async () => { let j = {}; try { j = await (await fetch("/api/pdf_tools?lang=" + LANG, {cache: "no-store"})).json(); } catch (e) {}
+          if (j && j.title && !j.busy) { clearInterval(iv); toast(j.ready ? "✓ " + j.done_text : "⚠ " + (j.err || j.text)); } healthLoad(); }, 2500); };
+      b.appendChild(k); }
     if (x.fehler && window.fxDeco) fxDeco(b, x.fehler);            // 639u: «Fix» button / QR code next to the problem (help page /hilfe/fehler/<ID>)
     if (x.link) { const a = el("a", "", "📖 " + t("Manual")); a.href = x.link; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "display:inline-block;margin-top:4px;font-size:13px"; b.appendChild(a); }
     r.append(d, b); L.appendChild(r); });

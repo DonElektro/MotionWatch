@@ -243,10 +243,11 @@ def ccf_read(path, fmt):
         return True, [{"type": "image", "source": {"type": "base64", "media_type": typ, "data": _ccfb64.b64encode(raw).decode()}},
                       {"type": "text", "text": "Picture «%s»" % ccf_show(dirs, name)}]
     if ext == "pdf":
-        if not shutil.which("pdftotext"):
-            return False, "PDF needs pdftotext on the device (sudo apt install poppler-utils)."
+        exe = pdf_which("pdftotext") if "pdf_which" in globals() else shutil.which("pdftotext")
+        if not exe:                                       # 639zzzzzzzp: a clear note for Claude + the card «Set up PDF reading» in the chat
+            return False, pdf_missing_note() if "pdf_missing_note" in globals() else "PDF needs pdftotext on the device (sudo apt install poppler-utils)."
         try:
-            rr = subprocess.run(["pdftotext", "-layout", "-l", "200", p, "-"], capture_output=True, timeout=90, stdin=subprocess.DEVNULL)
+            rr = subprocess.run([exe, "-layout", "-l", "200", p, "-"], capture_output=True, timeout=90, stdin=subprocess.DEVNULL)
         except (OSError, subprocess.SubprocessError):
             return False, "The PDF could not be read."
         txt = (rr.stdout or b"").decode("utf-8", "replace")
@@ -904,6 +905,9 @@ _HELP_CCF = {
            '(Text, PDF als Text, Bilder) und <b>neue</b> Text-Dateien anlegen (.txt, .md, .csv). Eine bestehende Datei überschreibt MoveEye nur, wenn '
            'deine <b>nächste</b> Nachricht die Formel ist (ab Werk «So sei es», wie bei Blinki). Löschen kann Claude nie. Keine anderen Ordner, keine '
            'Daten von MoveEye. Grenzen: 500 MB gesamt, 10 MB pro Datei (einstellbar). Jede Datei von Claude steht im Protokoll und als Link im Chat.</li>'
+           '<li><b>PDF lesen</b> braucht pdftotext (Paket poppler-utils). Fehlt es, sagt Claude es, und im Chat (und in der Selbstdiagnose, Zeile «PDF lesen») '
+           'erscheint der Knopf «📄 PDF-Lesen einrichten» – MoveEye installiert es mit apt (braucht Internet, nie während eines Alarms). Nach einem Update '
+           'versucht MoveEye es einmal still im Hintergrund. Auf dem Webspace installiert MoveEye nichts.</li>'
            '<li><b>Code ausführen</b> (ab Werk an, nur Format «Anthropic Messages»): Claude rechnet in der Sandbox von Anthropic, nie auf dem Gerät. '
            'Dateien aus «🤖 Claude» lädt Claude bei Bedarf hoch, MoveEye löscht diese Uploads nach der Antwort wieder; Ergebnisse (Diagramme, CSV …) '
            'legt MoveEye als neue Dateien in «🤖 Claude». Im Chat zeigt «Code» (aufklappbar) den Code, die Ausgabe und Fehler. Kosten rechnet Anthropic nach Zeit ab '
@@ -915,6 +919,9 @@ _HELP_CCF = {
            '(text, PDF as text, pictures) and create <b>new</b> text files (.txt, .md, .csv). MoveEye overwrites an existing file only if your <b>next</b> '
            'message is the phrase («So sei es» by default, as with Blinki). Claude can never delete. No other folders, no data of MoveEye. Limits: '
            '500 MB in total, 10 MB per file (adjustable). Every file of Claude is in the log and linked in the chat.</li>'
+           '<li><b>Reading PDFs</b> needs pdftotext (package poppler-utils). If it is missing, Claude says so and the chat (and the self-check, line «PDF reading») '
+           'shows the button «📄 Set up PDF reading» – MoveEye installs it with apt (needs internet, never during an alarm). After an update MoveEye '
+           'tries it once quietly in the background. On a web space MoveEye installs nothing.</li>'
            '<li><b>Run code</b> (on by default, only format «Anthropic Messages»): Claude computes in Anthropic’s sandbox, never on the device. Claude '
            'uploads files of «🤖 Claude» when needed, MoveEye deletes these uploads after the answer; results (charts, CSV …) become new files in '
            '«🤖 Claude». In the chat «Code» (fold-out) shows the code, the output and errors. Anthropic bills the time (link in the chat settings).</li>'
@@ -922,19 +929,19 @@ _HELP_CCF = {
            '</ul></section>\n'),
     "fr": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude : dossier et code</h2><ul>'
            '<li>Dossier «🤖 Claude» du sac à dos numérique : Claude peut lister, lire (texte, PDF, images) et créer de <b>nouveaux</b> fichiers texte '
-           '(.txt, .md, .csv). Remplacer seulement si ton message suivant est la formule («So sei es»), jamais supprimer. 500 Mo au total, 10 Mo par fichier.</li>'
+           '(.txt, .md, .csv). Remplacer seulement si ton message suivant est la formule («So sei es»), jamais supprimer. 500 Mo au total, 10 Mo par fichier. PDF : il faut pdftotext (poppler-utils) – bouton «📄 Configurer la lecture PDF» dans la discussion.</li>'
            '<li>Exécuter du code (format Anthropic) : dans le bac à sable d’Anthropic, jamais sur l’appareil ; les résultats arrivent dans «🤖 Claude». '
            'Le code, la sortie et les erreurs sont visibles dans la discussion. Coûts selon Anthropic (lien dans les réglages).</li>'
            '</ul></section>\n'),
     "it": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: cartella e codice</h2><ul>'
            '<li>Cartella «🤖 Claude» dello zaino digitale: Claude può elencare, leggere (testo, PDF, immagini) e creare <b>nuovi</b> file di testo '
-           '(.txt, .md, .csv). Sovrascrivere solo se il tuo messaggio successivo è la formula («So sei es»), mai eliminare. 500 MB in totale, 10 MB per file.</li>'
+           '(.txt, .md, .csv). Sovrascrivere solo se il tuo messaggio successivo è la formula («So sei es»), mai eliminare. 500 MB in totale, 10 MB per file. PDF: serve pdftotext (poppler-utils) – pulsante «📄 Configura la lettura PDF» nella chat.</li>'
            '<li>Esegui codice (formato Anthropic): nella sandbox di Anthropic, mai sul dispositivo; i risultati finiscono in «🤖 Claude». Codice, output ed '
            'errori sono visibili nella chat. Costi secondo Anthropic (link nelle impostazioni).</li>'
            '</ul></section>\n'),
     "rm": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: ordinatur e code</h2><ul>'
            '<li>Ordinatur «🤖 Claude» dal satgados digital: Claude po glistar, leger (text, PDF, maletgs) e crear <b>novas</b> datotecas da text '
-           '(.txt, .md, .csv). Surscriver mo sche tes proxim messadi è la formla («So sei es»), mai stizzar. 500 MB total, 10 MB per datoteca.</li>'
+           '(.txt, .md, .csv). Surscriver mo sche tes proxim messadi è la formla («So sei es»), mai stizzar. 500 MB total, 10 MB per datoteca. PDF: dovra pdftotext (poppler-utils) – buttun «📄 Endrizzar la lectura PDF» en il chat.</li>'
            '<li>Exequir code (format Anthropic): en la sandbox d’Anthropic, mai sin l’apparat; ils resultats arrivan en «🤖 Claude». Code, output ed '
            'errurs èn visibels en il chat. Custs tenor Anthropic (link en ils parameters).</li>'
            '</ul></section>\n'),
