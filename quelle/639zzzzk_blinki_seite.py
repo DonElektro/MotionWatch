@@ -49,6 +49,8 @@ main{padding:16px 16px 120px;max-width:760px;margin:0 auto}
 .bkp-quiz{margin:10px 0 0;padding-left:22px}.bkp-quiz li{margin:0 0 6px}.bkp-quiz small{display:block;color:var(--mut)}
 .bkp-hint{max-width:760px;margin:0 auto 6px;font-size:13px;color:var(--mut)}.bkp-hint:empty{display:none}
 details.bkp-card>summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+details.bkp-card>summary::-webkit-details-marker{display:none}details.bkp-card>summary::after{content:"›";margin-left:auto;padding:0 4px;font-size:22px;line-height:1;color:var(--mut);transform:rotate(90deg);transition:transform .2s}
+details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
 .bkp-set{display:flex;flex-direction:column;gap:10px;margin-top:8px}.bkp-set label{display:flex;gap:10px;align-items:center;font-size:15px}
 .bkp-set select,.bkp-set input[type=text],.bkp-set input[type=url],.bkp-set input[type=password]{min-height:40px;font:inherit;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:4px 8px;width:100%}
 .bkp-set .mut{font-size:13px;color:var(--mut)}
@@ -72,7 +74,7 @@ details.bkp-card>summary{cursor:pointer;font-weight:700;min-height:36px;display:
     <div class="bkp-bar" id="bk-su-bar" hidden><b></b></div><p id="bk-su-s"></p><div class="row-b" id="bk-su-b"></div></section>
   <section class="bkp-card" id="bk-intro"><p id="bk-intro-p"></p><div class="bkp-ex" id="bk-ex"></div></section>
   <div class="bkp-chat" id="bk-chat" aria-live="polite"></div>
-  <details class="bkp-card" id="bk-adm" hidden style="margin-top:18px"><summary id="bk-adm-t">⚙️ Settings</summary><div class="bkp-set" id="bk-set"></div></details>
+  <details class="bkp-card" id="bk-adm" hidden data-mwb-skip style="margin-top:18px"><summary id="bk-adm-t">⚙️ Settings</summary><div class="bkp-set" id="bk-set"></div></details>
 </main>
 <div class="bkp-in"><div class="bkp-hint" id="bk-hint"></div><form id="bk-form"><textarea id="bk-q" rows="1" maxlength="600" enterkeyhint="send"></textarea>
   <button type="button" class="sec" id="bk-mic" aria-label="Speak">🎙</button><button type="submit" id="bk-go" aria-label="Send">➤</button></form></div>
@@ -93,6 +95,10 @@ details.bkp-card>summary{cursor:pointer;font-weight:700;min-height:36px;display:
   const get = async path => { try { return await (await fetch(path, {cache: "no-store"})).json(); } catch (e) { return null; } };
   let S = null, mode = LS.get("mw-bk-mode", "frag"), last = null, tm = 0;
   const face = fig("normal"); $i("bk-face").appendChild(face);
+  // «⚙️ Blinki settings»: closed by default, open / closed kept per browser (mw-bk-adm, also in the small window of «Mehr»;
+  // data-mwb-skip: «My view» / «Groups only» of the bar does not open it)
+  const ADM = $i("bk-adm"); ADM.open = LS.get("mw-bk-adm", "0") === "1";
+  ADM.addEventListener("toggle", () => LS.set("mw-bk-adm", ADM.open ? "1" : "0"));
   document.title = "MoveEye – " + t("Ask Blinki");
   $i("bk-back").textContent = "‹ " + t("More"); $i("bk-title").textContent = t("Ask Blinki");
   $i("bk-go").setAttribute("aria-label", t("Send")); $i("bk-mic").setAttribute("aria-label", t("Hold to speak"));

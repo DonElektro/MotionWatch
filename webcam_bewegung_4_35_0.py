@@ -377,7 +377,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_35_0.zip"
-ZD_SHA256 = "f8823336a98bc133b7faad23152f6715393ea0a5391ad28e04838be13faf050f"
+ZD_SHA256 = "de201abf78e58505b4a4b57de5f63b8be957dff4f3f5b2d5493008e36779e2f4"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -103129,6 +103129,31 @@ for _k, _v in {"Blinki listens (conversation): the colour breathes": (
 		TRX[_L].setdefault(_k,_v[_i+1])
 BLINKI_STEUERN_PY = _zd('639zzzzk_blinki_zzz_steuern/BLINKI_STEUERN_PY', "")
 zd_exec(BLINKI_STEUERN_PY, '639zzzzk_blinki_zzz_steuern.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLAUDE_CHAT_PY = _zd('639zzzzk_claude_chat/CLAUDE_CHAT_PY', "")
+zd_exec(CLAUDE_CHAT_PY, '639zzzzk_claude_chat.py')
+CLAUDE_CHAT_PAGE = _zd('639zzzzk_claude_chat_seite/CLAUDE_CHAT_PAGE', ZD_PAGE)
 
 
 

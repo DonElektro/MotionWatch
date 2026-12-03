@@ -23,6 +23,7 @@ BLINKI_KID_MODES = set()                                 # 639zzzzk_blinki_mehr:
 BLINKI_USER_POST = ("/api/ki/ask", "/api/ki/stop", "/api/ki/say", "/api/ki/stt")
 BLINKI_SET = {"blinki_speak": "bool", "blinki_threads": (1, 4)}     # what /api/ki/set may change (more in the later stages)
 BLINKI_MODE_ICON = {"frag": ("💬", "Ask MoveEye"), "fehler": ("🔧", "Troubleshooting")}
+WEB_UI_LOCAL.add("mw-bk-adm")                             # «⚙️ Blinki settings» open / closed: per browser (639zzzzk_blinki_seite)
 BLINKI["voices"] = deque(maxlen=60)                      # the read-aloud pieces of Blinki (only these are served)
 
 

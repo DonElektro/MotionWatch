@@ -550,7 +550,7 @@ def _blinki_stream(j, host, port, path, headers, messages, tls=False, body_extra
             if not BLINKI["held"] or tls:
                 W["busy"] += now - t
             t = now
-            if j["stop"] or W["busy"] > BLINKI_JOB_S:
+            if j["stop"] or W["busy"] > float(j.get("max_s") or BLINKI_JOB_S):      # max_s: 639zzzzk_claude_chat (long answers)
                 W["why"] = "stop" if j["stop"] else "time"
                 try:
                     c.sock.shutdown(2)
@@ -587,6 +587,8 @@ def _blinki_stream(j, host, port, path, headers, messages, tls=False, body_extra
                 continue
             if isinstance(ev, dict) and ev.get("type") == "message_stop":
                 break                                      # Anthropic Messages: the end of the answer
+            if j.get("on_event") is not None:
+                j["on_event"](ev)                          # 639zzzzk_claude_chat: errors in the stream, why the answer ended
             piece = blinki_piece(ev)
             if piece:
                 if j["t_first"] is None:
