@@ -369,6 +369,8 @@ def _cc_call_once(j, drop):
         msgs = [{"role": "system", "content": j["system"]}] + msgs
         path = base + "/chat/completions"
         hdr = {"Authorization": "Bearer " + key}
+    extra.update(j.get("body_more") or {})                # 639zzzzk_claude_werkzeuge: tools, container (only the backpack folder / the sandbox)
+    hdr.update(j.get("hdr_more") or {})
     extra.update(drop)
     _blinki_stream(j, u.hostname, port, path or "/", hdr, msgs, tls=tls, body_extra=extra)
 
@@ -412,7 +414,7 @@ def _cc_run(j):
         c = cc_load(j["cid"])
         if c is not None:
             c["msgs"].append({"role": "assistant", "text": j["text"], "t": j["t_end"], "model": j["model"], "err": err,
-                              "stopped": st == "stopped", "cut": j.get("why_end") == "max_tokens"})
+                              "stopped": st == "stopped", "cut": j.get("why_end") == "max_tokens", "acts": list(j.get("acts") or [])[:60]})
             c["t"] = j["t_end"]
             ok_, why = cc_save(c)
             if not ok_ and not err:
@@ -481,7 +483,7 @@ def cc_ask(cid, q, files, model, lang=None, voice=False):
 def cc_job_view(j, start=0):
     st = j["state"] if j.get("fin") else ("write" if j["text"] else "think")     # _blinki_stream sets «stopped» before the save
     return {"id": j["id"], "cid": j["cid"], "state": st, "text": j["text"][start:], "n": len(j["text"]),
-            "err": j["err"], "model": j["model"], "cut": j.get("why_end") == "max_tokens", "left": j.get("left", 0)}
+            "err": j["err"], "model": j["model"], "cut": j.get("why_end") == "max_tokens", "left": j.get("left", 0), "acts": list(j.get("acts") or [])}
 
 
 def cc_conv_view(c):
@@ -489,7 +491,7 @@ def cc_conv_view(c):
     out = []
     for m in c["msgs"]:
         x = {"role": m.get("role"), "text": m.get("text") or "", "t": m.get("t"), "err": m.get("err") or "", "model": m.get("model") or "",
-             "stopped": bool(m.get("stopped")), "cut": bool(m.get("cut"))}
+             "stopped": bool(m.get("stopped")), "cut": bool(m.get("cut")), "acts": m.get("acts") or []}
         x["files"] = [{"name": f.get("name"), "kind": f.get("kind"), "size": f.get("size"), "thumb": f.get("thumb") or ""} for f in m.get("files") or []]
         out.append(x)
     run = next((j["id"] for j in CC["jobs"].values() if j["cid"] == c["id"] and not j.get("fin")), "")
@@ -828,11 +830,12 @@ def cc_selftest():
         assert not any(role_allows(r, p, m, {}) for p in CC_PATHS for m in ("GET", "POST")), "only the administrator: " + r
     assert role_allows("admin", "/api/claude/ask", "POST", {}) and all(p in APPKEY_DENY_PATHS for p in CC_PATHS) and "/api/claude/ask" in LOCK_DENY_PATHS
     assert 'id="claude-chat"' in HELP_PAGE and 'href="/claude"' in MORE_PAGE and "/*CCHATDE*/" in CLAUDE_CHAT_PAGE
-    old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt")}
+    old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt", "claude_files_on", "claude_code_on")}
     tmp = _tf.mkdtemp(prefix="mw_cc_selftest_")
     try:
         CC["dir"] = tmp
-        CFG.update(blinki_cloud_url="https://api.anthropic.com", blinki_cloud_key="sk-selftest-0123456789", blinki_cloud_model="test-model", blinki_cloud_fmt="anthropic")
+        CFG.update(blinki_cloud_url="https://api.anthropic.com", blinki_cloud_key="sk-selftest-0123456789", blinki_cloud_model="test-model", blinki_cloud_fmt="anthropic",
+                   claude_files_on=False, claude_code_on=False)          # the tools (639zzzzk_claude_werkzeuge) switched off: then never «tools»
         c, why = cc_new()
         assert c and c["model"] == "test-model" and cc_list()[0]["id"] == c["id"], why
         assert oct(os.stat(os.path.join(tmp, c["id"] + ".json")).st_mode & 0o777) == "0o600" and oct(os.stat(tmp).st_mode & 0o777) == "0o700", "private files"

@@ -76,6 +76,13 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 .cc-vc .in{padding:0 14px 14px}.cc-vc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .cc-vc .row button{min-height:42px;border-radius:12px;padding:0 14px;font-size:15px}.cc-vc input{width:90px;min-height:38px;font:inherit;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
 .cc-vc .st{font-size:14px;margin:4px 0}.cc-vc.on{border-color:var(--blu)}
+.cc-tools .cc-cx{flex:0 1 auto;cursor:pointer}.cc-tools .cc-cx input{flex:none;width:20px;height:20px;min-height:0;margin:0}.cc-cx.off{opacity:.5}
+.cc-vc .tg{display:flex;gap:8px;align-items:flex-start;margin:8px 0 2px;font-size:15px;cursor:pointer}.cc-vc .tg input{width:22px;height:22px;min-height:0;flex:none;margin:0}
+.cc-vc .mut{color:var(--mut);font-size:13px;margin:2px 0 6px 30px}.cc-vc a{color:var(--acc)}
+.cc-acts{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
+.cc-x{border:1px solid var(--line);border-radius:10px;background:var(--panel)}.cc-x>summary{cursor:pointer;padding:7px 10px;font-size:13px;color:var(--mut);min-height:34px}
+.cc-x .cc-xl{font-size:12px;color:var(--mut);padding:4px 10px 0}.cc-x pre{margin:2px 10px 8px;padding:8px 10px;overflow-x:auto;font-size:12.5px;background:rgba(0,0,0,.28);border-radius:8px;max-height:320px}
+.cc-x pre.err{color:var(--red)}.cc-xf{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.cc-xf.bad{color:var(--red)}.cc-xf a{color:var(--acc);font-weight:600}
 @media(min-width:900px){
   main{padding-top:18px}
   .cc-wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
@@ -101,12 +108,13 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     <button type="button" class="sec" id="cc-new">＋</button>
   </div>
   <div class="cc-tools"><label>🧠 <span id="cc-model-l">Model</span><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80"></label>
-    <datalist id="cc-models"></datalist><label class="cc-rd">🔊 <select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
+    <datalist id="cc-models"></datalist><label class="cc-rd">🔊 <select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label><label class="cc-cx" id="cc-cx"><input type="checkbox" id="cc-code"><span id="cc-code-l">🧪 Run code</span></label><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
   <div class="cc-wrap">
     <aside class="cc-side" id="cc-side"><h3 id="cc-side-t">Conversations</h3><div id="cc-list"></div></aside>
     <div style="min-width:0">
       <section class="cc-card" id="cc-nocloud" hidden><h3 id="cc-nc-t"></h3><p id="cc-nc-p"></p><a class="btn" href="/blinki" id="cc-nc-a"></a></section>
       <details class="cc-card cc-vc" id="cc-vc" data-mwb-skip hidden><summary><span id="cc-vc-t">🎙 Voice at the device</span><span class="ar">›</span></summary><div class="in"><p class="st" id="cc-vc-s"></p><p class="cc-intro" id="cc-vc-p"></p><div class="row"><button type="button" id="cc-vc-go"></button><label><span id="cc-vc-il">End after silence (s)</span> <input type="number" id="cc-vc-idle" min="20" max="600" step="10"></label></div></div></details>
+      <details class="cc-card cc-vc" id="cc-tl" data-mwb-skip hidden><summary><span id="cc-tl-t">⚙️ Tools</span><span class="ar">›</span></summary><div class="in" id="cc-tl-in"></div></details>
       <section class="cc-card" id="cc-intro"><p class="cc-intro" id="cc-intro-p"></p><p class="cc-intro" id="cc-intro-q"></p></section>
       <div class="cc-chat" id="cc-chat" aria-live="polite"></div>
     </div>
@@ -233,7 +241,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     $i("cc-chip-t").textContent = c.ready ? "☁ " + t("Sent to") + " " + (c.name || t("Cloud")) : t("No cloud service set up");
     $i("cc-nocloud").hidden = !!c.ready; $i("cc-q").disabled = !c.ready; $i("cc-clip").disabled = !c.ready;
     const dl = $i("cc-models"); dl.textContent = ""; (S.models || []).forEach(m => { const o = E("option"); o.value = m; dl.appendChild(o); });
-    voice();
+    voice(); tools();
   }
   const when = ts => { if (!ts) return ""; const d = new Date(ts * 1000), n = new Date(), p = x => String(x).padStart(2, "0");
     return (d.toDateString() === n.toDateString() ? "" : p(d.getDate()) + "." + p(d.getMonth() + 1) + ". ") + p(d.getHours()) + ":" + p(d.getMinutes()); };
@@ -266,7 +274,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     conv = j.conv; cid = conv.id; LS.set("mw-cc-cur", cid); $i("cc-title").textContent = conv.title || t("Chat with Claude");
     $i("cc-model").value = conv.model || (S && S.model) || ""; const box = $i("cc-chat"); box.textContent = ""; $i("cc-intro").hidden = true;
     let q = null;
-    conv.msgs.forEach((m, mi) => { if (m.role === "user") { q = m; meBubble(m.text, m.files); } else { const b = aiBubble(); b.text = m.text; b.mi = mi; finish(b, {state: m.stopped ? "stopped" : m.err ? "error" : "done", err: m.err, cut: m.cut, model: m.model}); } });
+    conv.msgs.forEach((m, mi) => { if (m.role === "user") { q = m; meBubble(m.text, m.files); } else { const b = aiBubble(); b.text = m.text; b.mi = mi; finish(b, {state: m.stopped ? "stopped" : m.err ? "error" : "done", err: m.err, cut: m.cut, model: m.model, acts: m.acts}); } });
     if (conv.job) { const b = aiBubble(); b.job = conv.job; b.cid = cid; cur = b; goBtn(); follow(b); }
     list(); box.lastElementChild && box.lastElementChild.scrollIntoView({block: "end"});
   }
@@ -281,8 +289,26 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     const it = E("div", "cc-ai"), wait = E("div", "cc-wait"), txt = E("div", "cc-md"), err = E("div", "cc-err"); err.hidden = true;
     it.append(wait, txt, err); $i("cc-chat").appendChild(it); return {it: it, wait: wait, txt: txt, err: err, text: "", n: 0, job: ""};
   }
+  function actsBox(b, list) {
+    list = list || []; if (!list.length) return;
+    if (!b.ab) { b.ab = E("div", "cc-acts"); b.it.insertBefore(b.ab, b.txt); }
+    if (b.abn === list.length) return; b.abn = list.length; b.ab.textContent = "";
+    const OP = {list: "listed", read: "read", write: "created", ask: "asks to overwrite (say the phrase)", upload: "loaded into the sandbox", saved: "saved"};
+    list.forEach(a => {
+      if (a.k === "code") {
+        const d = E("details", "cc-x"); d.appendChild(E("summary", "", t("Code") + (a.tool ? " · " + a.tool : "") + (a.rc != null ? " · rc " + a.rc : "") + (a.err ? " · ⚠ " + t("Error") : "")));
+        const pre = (lbl, txt, cls) => { if (!txt) return; d.appendChild(E("div", "cc-xl", lbl)); const p = E("pre", cls || ""); p.appendChild(E("code", "", txt)); d.appendChild(p); };
+        pre(t("Code"), a.code); pre(t("Output"), a.out); pre(t("Error"), a.err, "err"); b.ab.appendChild(d);
+      } else if (a.k === "file") {
+        const r = E("div", "cc-xf" + (a.ok ? "" : " bad"));
+        r.appendChild(document.createTextNode((a.ok ? "📁 " : "⚠ ") + "🤖 Claude/" + (a.path || "") + " · " + t(OP[a.op] || a.op) + (a.msg ? " · " + t(a.msg) : "")));
+        if (a.link && /^\/tausch\/dl\/[0-9a-f]+$/.test(a.link)) { r.appendChild(document.createTextNode(" ")); const l = E("a", "", t("Open") + " ›"); l.href = a.link; r.appendChild(l); }
+        b.ab.appendChild(r);
+      } else if (a.k === "note") b.ab.appendChild(E("div", "cc-note", "ℹ️ " + t(a.msg || "")));
+    });
+  }
   function finish(b, v) {
-    b.wait.textContent = ""; md(b.txt, b.text);
+    b.wait.textContent = ""; actsBox(b, v.acts); md(b.txt, b.text);
     if (v.err) { b.err.hidden = false; b.err.textContent = "⚠ " + v.err; }
     if (v.state === "stopped") { b.err.hidden = false; b.err.textContent = "⏹ " + t("stopped"); }
     if (v.cut) b.it.appendChild(E("div", "cc-note", "✂ " + t("The answer was cut off at the length limit.")));
@@ -300,6 +326,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
     const v = j && j.job;
     if (!v) { b.wait.textContent = ""; b.err.hidden = false; b.err.textContent = "⚠ " + ((j && j.error) || t("No connection to MoveEye.")); if (cur === b) { cur = null; goBtn(); } return; }
     if (v.text) { b.text += v.text; b.n = v.n; }
+    actsBox(b, v.acts);
     const live = v.state === "think" || v.state === "write";
     if (live) { b.wait.textContent = b.text ? "" : t("Claude writes …");
       if (Date.now() - rT > 250 || !b.txt.childNodes.length) { rT = Date.now(); const near = innerHeight + scrollY >= document.documentElement.scrollHeight - 220; md(b.txt, b.text);
@@ -436,6 +463,28 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
   $i("cc-vc-idle").onchange = async () => { const j = await api("/api/claude/voice", {action: "idle", value: +$i("cc-vc-idle").value}); if (!j.ok) hint("⚠ " + j.error);
     if (j.voice) { S.voice = j.voice; voice(); } };
   async function refresh() { const st = await get("/api/claude/state?lang=" + L()); if (st && st.state) { S = st.state; chip(); list(); } return st; }
+  // ---- tools: the folder «🤖 Claude» in the backpack, code in Anthropic's sandbox ------------------------------------------------
+  const setTool = async (key, value) => { const j = await api("/api/claude/tools", {action: "set", key: key, value: value}); if (!j.ok) hint("⚠ " + j.error); if (j.tools) { S.tools = j.tools; tools(); } };
+  function tools() {
+    const T = (S && S.tools) || {}, ready = !!(S.cloud && S.cloud.ready), c = $i("cc-tl"), cx = $i("cc-code");
+    c.hidden = !ready; $i("cc-tl-t").textContent = "⚙️ " + t("Tools");
+    $i("cc-cx").hidden = !ready; cx.checked = !!T.code_on && !!T.code_ok; cx.disabled = !T.code_ok; $i("cc-cx").classList.toggle("off", !T.code_ok);
+    $i("cc-code-l").textContent = "🧪 " + t("Run code");
+    $i("cc-cx").title = T.code_ok ? t("Claude runs code in Anthropic’s sandbox (never on this device) and can make files (charts, CSV …) - they land in «🤖 Claude».") : t("Only with the format «Anthropic Messages».");
+    const box = $i("cc-tl-in"); if (box.contains(document.activeElement)) return; box.textContent = "";
+    const tg = (key, on, label, note, dis) => { const l = E("label", "tg"), i = E("input"); i.type = "checkbox"; i.checked = !!on; i.disabled = !!dis; i.onchange = () => setTool(key, i.checked);
+      l.append(i, E("span", "", label)); box.appendChild(l); if (note) box.appendChild(E("div", "mut", note)); };
+    tg("claude_files_on", T.files_on, "📁 " + t("Folder «🤖 Claude» in the digital backpack"), t("Claude may list and read the files there and create new ones (.txt, .md, .csv). Overwriting only after your phrase, never deleting. No other folders, no data of MoveEye."));
+    const row = E("div", "row"); const num = (key, val, label, lo, hi) => { const l = E("label"), i = E("input"); i.type = "number"; i.min = lo; i.max = hi; i.value = val;
+      i.onchange = () => setTool(key, +i.value); l.append(E("span", "", label + " "), i); row.appendChild(l); };
+    num("claude_files_mb", T.files_mb, t("Space in total (MB)"), 10, 20000); num("claude_file_mb", T.file_mb, t("Per file (MB)"), 1, 200);
+    box.appendChild(row); box.appendChild(E("div", "mut", t("used") + ": " + Math.round((T.used || 0) / 1048576 * 10) / 10 + " MB"));
+    tg("claude_code_on", T.code_on && T.code_ok, "🧪 " + t("Run code"), T.code_ok ? t("Claude runs code in Anthropic’s sandbox (never on this device) and can make files (charts, CSV …) - they land in «🤖 Claude».") : t("Only with the format «Anthropic Messages»."), !T.code_ok);
+    const pr = E("div", "mut", t("Costs: running code is billed by Anthropic by time - see the documentation.") + " ");
+    if (/^https:\/\//.test(T.price || "")) { const a = E("a", "", t("Prices") + " ›"); a.href = T.price; a.target = "_blank"; a.rel = "noopener noreferrer"; pr.appendChild(a); }
+    box.appendChild(pr);
+  }
+  $i("cc-code").onchange = () => setTool("claude_code_on", $i("cc-code").checked);
   let tick = 0;
   setInterval(async () => {
     tick++;

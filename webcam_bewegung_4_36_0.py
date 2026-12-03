@@ -378,7 +378,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_36_0.zip"
-ZD_SHA256 = "66ee8e8983886dd30129aad597cb8b64ae034cb0095243197d540e743b9d83af"
+ZD_SHA256 = "5b42a5a92c60bad74908f5f6eccfa08cd2b755606a0f03e100bd38501de2ffbd"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -103194,6 +103194,34 @@ CLAUDE_VOICE = {"on": False, "talking": False}
 USER_SETTINGS_DENY.update(("claude_voice_idle",)); APPKEY_DENY_KEYS.update(("claude_voice_idle",))
 CLAUDE_SPRACHE_PY = _zd('639zzzzk_claude_sprache/CLAUDE_SPRACHE_PY', "")
 zd_exec(CLAUDE_SPRACHE_PY, '639zzzzk_claude_sprache.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CCF_KEYS = {"claude_files_on": True, "claude_files_mb": 500, "claude_file_mb": 10, "claude_code_on": True}
+USER_SETTINGS_DENY.update(_CCF_KEYS); APPKEY_DENY_KEYS.update(_CCF_KEYS)
+CLAUDE_WERKZEUGE_PY = _zd('639zzzzk_claude_werkzeuge/CLAUDE_WERKZEUGE_PY', "")
+zd_exec(CLAUDE_WERKZEUGE_PY, '639zzzzk_claude_werkzeuge.py')
 
 
 

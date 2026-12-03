@@ -1,0 +1,977 @@
+#@ MoveEye – Teil 639zzzzk_claude_werkzeuge: «Chatten mit Claude» – Werkzeuge NUR für den Rucksack-Ordner «🤖 Claude» (auflisten, lesen, NEUE Dateien anlegen; überschreiben nur nach «So sei es», löschen nie) und Code-Ausführung in der Sandbox von Anthropic (nie auf dem Pi; Dateien hin über die Files API, Ergebnisse als neue Dateien in den Ordner). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+# ----------------------------------------------------------------------------
+# Auftrag des Besitzers (03.12.2026, Stufen 5 und 6 von «Chatten mit Claude»):
+#  Ordner     im Digitalen Rucksack (Teil 639zzc) unter «Für alle»: «🤖 Claude», Unterordner als «🤖 Claude › a › b» (der Rucksack kennt
+#             eine Ebene Ordner; der Name zeigt den Pfad). Ab Werk angelegt (sobald der Rucksack geöffnet oder ein Werkzeug benutzt wird).
+#             Grenzen: claude_files_mb (ab Werk 500 MB) für alle Dateien darin, claude_file_mb (ab Werk 10 MB) pro Datei, dazu die
+#             Grenzen des Rucksacks (_tz_extra_room). Dateien von Claude: Besitzer «admin», Name «Claude», Protokoll «web».
+#  Werkzeuge  (Text-Chat und Sprache, nur Administrator wie der ganze Chat): backpack_list, backpack_read (Text, PDF als Text mit
+#             pdftotext, Bilder als Bild - nur Format Anthropic), backpack_write (nur .txt / .md / .csv, nur NEUE Dateien; gibt es die
+#             Datei schon, merkt sich MoveEye den Auftrag und überschreibt erst, wenn die NÄCHSTE Nachricht des Benutzers in diesem
+#             Gespräch die Formel ist - blinki_confirm, ab Werk «So sei es» - geprüft im Code, nie von der Cloud). Löschen gibt es
+#             nicht. Pfade: nur relative Teile ohne «..», «.», «\», «/» am Anfang, Steuerzeichen; jeder Teil muss den Namensregeln
+#             des Rucksacks genügen (tausch_clean_name ändert nichts); die Datei auf der Karte darf kein Symlink sein und muss in
+#             <Rucksack>/f liegen. Keine anderen Ordner, keine MoveEye-Daten, keine Steuerung.
+#  Code       Schalter claude_code_on (ab Werk an; nur Format «Anthropic Messages», sonst ausgegraut): Werkzeug code_execution
+#             (CCX_TOOL_TYPES, neueste zuerst; lehnt der Dienst sie ab, die nächste, dann ohne). Kein Beta-Kopf nötig (Doku 12/2026);
+#             die Files API geht ebenso ohne «files-api-2025-04-14» (der Kopf wählt nur noch die alten Antwortformen). Container
+#             pro Gespräch weiter (c["container"]; abgelaufen = ohne nochmals). pause_turn: die Antwort unverändert zurück, weiter.
+#             backpack_to_sandbox lädt eine Datei des Ordners hoch (POST /v1/files) und hängt sie als container_upload an; am Ende
+#             der Antwort löscht MoveEye seine eigenen Uploads wieder (DELETE /v1/files/<id>). Dateien, die der Code in
+#             $OUTPUT_DIR legt (file_id im Ergebnis), holt MoveEye (GET /v1/files/<id>, /content) und legt sie als NEUE Dateien in
+#             «🤖 Claude» (Grenzen, Programme abgelehnt wie im Rucksack). Im Chat aufklappbar: Code, Ausgabe, Fehler, Dateien.
+#  Kosten     nur ein Hinweis mit Link zur Doku (keine Zahlen im Programm).
+# Test: werkzeuge/claude_werkzeuge_test.py (Ersatz-Cloud mit tool_use / server_tool_use / *_tool_result / pause_turn, Files API).
+# ----------------------------------------------------------------------------
+_CCF_KEYS = {"claude_files_on": True, "claude_files_mb": 500, "claude_file_mb": 10, "claude_code_on": True}
+USER_SETTINGS_DENY.update(_CCF_KEYS); APPKEY_DENY_KEYS.update(_CCF_KEYS)
+CLAUDE_WERKZEUGE_PY = r'''import base64 as _ccfb64
+CCF_DEF = dict(_CCF_KEYS)
+for _k, _v in CCF_DEF.items():
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v)
+    if "FACTORY_CFG" in globals():
+        FACTORY_CFG.setdefault(_k, _v)
+CCF_ROOT = "🤖 Claude"
+CCF_SEP = " › "
+CCF_WRITE_EXT = ("txt", "md", "csv")
+CCF_TEXT_EXT = {"txt", "md", "csv", "tsv", "json", "log", "xml", "yaml", "yml", "ini", "toml", "conf", "cfg", "gpx", "kml", "html", "htm", "srt", "vtt"}
+CCF_IMG = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
+CCF_TEXT_CHARS = 100000                     # what one read gives Claude at most
+CCF_READ_MAX = 25 * 1024 * 1024             # a file MoveEye reads at all (PDF)
+CCF_ROUNDS = 10                             # requests for one answer (tools, pause_turn)
+CCF_PENDING_S = 300.0                       # an open «overwrite?» waits this long for the phrase
+CCF_DEPTH = 3
+CCX_TOOL_TYPES = ("code_execution_20260521", "code_execution_20250825")
+CCX_FILES_BETA = ""                         # the Files API needs no beta header any more (12/2026)
+CCX_PRICE_URL = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool"
+_CCX_FID = re.compile(r"^[A-Za-z0-9_\-]{6,120}$")
+CCF = {"lock": threading.RLock(), "pending": {}}
+CCF_SYS = (" You have tools for ONE folder of the user's digital backpack, «🤖 Claude» (list, read, create new text files). You cannot see "
+           "other folders and you cannot control MoveEye. Files are never deleted; an existing file is only overwritten after the user "
+           "confirms with a phrase in the next message.")
+CCX_SYS = (" You can run code in Anthropic's sandbox (code_execution). To give the user a file, save it in $OUTPUT_DIR: MoveEye stores it "
+           "as a new file in the folder «🤖 Claude». backpack_to_sandbox loads a file of that folder into the sandbox.")
+CCF_PATHS = ("/api/claude/tools",)
+CC_PATHS = tuple(CC_PATHS) + CCF_PATHS
+APPKEY_DENY_PATHS.update(CCF_PATHS)
+LOCK_DENY_PATHS.update(CCF_PATHS)
+
+
+def ccf_on():
+    return bool(CFG.get("claude_files_on", True)) and bool(CFG.get("tausch_on", True))
+
+
+def ccx_on():
+    return bool(CFG.get("claude_code_on", True)) and blinki_cloud_fmt() == "anthropic"
+
+
+def ccf_mb(key, lo, hi):
+    try:
+        return max(lo, min(hi, int(CFG.get(key) or CCF_DEF[key])))
+    except (TypeError, ValueError):
+        return CCF_DEF[key]
+
+
+# ---- the folder in the backpack -----------------------------------------------------------------------------------------------------
+def ccf_is_mine(folder):
+    folder = str(folder or "")
+    return folder == CCF_ROOT or folder.startswith(CCF_ROOT + CCF_SEP)
+
+
+def ccf_folder(dirs):
+    n = CCF_ROOT + "".join(CCF_SEP + d for d in dirs)
+    return n if len(n) <= 40 else None
+
+
+def ccf_split(path, want_file=True):
+    """a path of Claude -> ([folders], file name or "") or (None, English reason). Only inside «🤖 Claude», nothing else"""
+    raw = str(path if path is not None else "")
+    if len(raw) > 300 or any(ord(ch) < 32 or ord(ch) == 127 for ch in raw) or "\\" in raw:
+        return None, "This path is not allowed."
+    p = raw.strip()
+    for pre in (CCF_ROOT + "/", "Claude/", "./"):
+        if p.startswith(pre):
+            p = p[len(pre):]
+    if p in (CCF_ROOT, "Claude", "."):
+        p = ""
+    if p.startswith(("/", "~")) or re.match(r"^[A-Za-z]:", p):
+        return None, "Only paths inside the folder «🤖 Claude» are allowed."
+    p = p.rstrip("/") if not want_file else p
+    segs = p.split("/") if p else []
+    for s in segs:
+        if s in ("", ".", "..") or "›" in s:
+            return None, "This path is not allowed."
+        n, _why = tausch_clean_name(s)
+        if n != s:
+            return None, "This path is not allowed."
+    if want_file:
+        if not segs:
+            return None, "The path needs a file name."
+        dirs, name = segs[:-1], segs[-1]
+    else:
+        dirs, name = segs, ""
+    if len(dirs) > CCF_DEPTH or ccf_folder(dirs) is None:
+        return None, "The folder path is too long."
+    return (dirs, name), ""
+
+
+def ccf_ensure():
+    """the folder «🤖 Claude» exists in the backpack (made by the administrator)"""
+    if not ccf_on():
+        return False
+    root = _tz_load()
+    if root is None:
+        return False
+    with TZ["lock"]:
+        if any(x["name"] == CCF_ROOT for x in TZ["folders"]):
+            return True
+        if len(TZ["folders"]) >= TZ_MAX_FOLDERS:
+            return False
+        TZ["folders"].append({"name": CCF_ROOT, "by": "admin", "by_name": "Claude", "t": int(time.time())})
+        TZ["folders"].sort(key=lambda x: x["name"].lower())
+        _tz_folders_save(root)
+    log_event("web", "Digital backpack: folder «%s» created" % CCF_ROOT)
+    return True
+
+
+def _ccf_mkdirs(root, dirs):
+    for k in range(1, len(dirs) + 1):
+        n = ccf_folder(dirs[:k])
+        if not any(x["name"] == n for x in TZ["folders"]):
+            if len(TZ["folders"]) >= TZ_MAX_FOLDERS:
+                return "Too many folders in the digital backpack."
+            TZ["folders"].append({"name": n, "by": "admin", "by_name": "Claude", "t": int(time.time())})
+    TZ["folders"].sort(key=lambda x: x["name"].lower())
+    _tz_folders_save(root)
+    return ""
+
+
+def ccf_find(folder, name):
+    with TZ["lock"]:
+        return next((m for m in TZ["files"].values() if m["area"] == "all" and m.get("folder", "") == folder and m["name"].lower() == name.lower()), None)
+
+
+def ccf_bin(root, m):
+    """the file on the card - None when it is a link or lies outside the backpack"""
+    fdir = os.path.join(root, "f")
+    p = os.path.join(fdir, m["id"] + ".bin")
+    try:
+        if os.path.islink(fdir) or os.path.islink(p) or not os.path.isfile(p):
+            return None
+        if os.path.realpath(p) != os.path.join(os.path.realpath(fdir), m["id"] + ".bin"):
+            return None
+    except OSError:
+        return None
+    return p
+
+
+def ccf_usage():
+    with TZ["lock"]:
+        return sum(m["size"] for m in (TZ["files"] or {}).values() if m["area"] == "all" and ccf_is_mine(m.get("folder")))
+
+
+def ccf_room(n):
+    """"" = n more bytes fit (file, folder, backpack)"""
+    if n > ccf_mb("claude_file_mb", 1, 200) * 1024 * 1024:
+        return "The file is too big for the folder «🤖 Claude»."
+    if ccf_usage() + n > ccf_mb("claude_files_mb", 10, 20000) * 1024 * 1024:
+        return "The folder «🤖 Claude» is full."
+    return _tz_extra_room(n, "admin", "en")
+
+
+def ccf_show(dirs, name=""):
+    return "/".join(list(dirs) + ([name] if name else []))
+
+
+def ccf_list(path):
+    if not ccf_on():
+        return False, "The folder «🤖 Claude» is switched off."
+    r, why = ccf_split(path, want_file=False)
+    if r is None:
+        return False, why
+    dirs, _n = r
+    ccf_ensure()
+    if _tz_load() is None:
+        return False, "The digital backpack is not available (storage missing)."
+    fo = ccf_folder(dirs)
+    with TZ["lock"]:
+        if fo != CCF_ROOT and not any(x["name"] == fo for x in TZ["folders"]):
+            return False, "This folder does not exist."
+        pre = fo + CCF_SEP
+        subs = sorted({x["name"][len(pre):].split(CCF_SEP)[0] for x in TZ["folders"] if x["name"].startswith(pre)})
+        files = sorted((m for m in TZ["files"].values() if m["area"] == "all" and m.get("folder", "") == fo), key=lambda m: m["name"].lower())
+    out = ["Folder «%s»:" % ("/".join([CCF_ROOT] + dirs))]
+    out += ["  %s/" % s for s in subs]
+    out += ["  %s (%d bytes, %s)" % (m["name"], m["size"], time.strftime("%Y-%m-%d %H:%M", time.localtime(m.get("ed_t") or m.get("t") or 0))) for m in files]
+    if not subs and not files:
+        out.append("  (empty)")
+    return True, "\n".join(out[:400])
+
+
+def ccf_read(path, fmt):
+    """(ok, content for the tool result - text or [blocks], English reason / note)"""
+    if not ccf_on():
+        return False, "The folder «🤖 Claude» is switched off."
+    r, why = ccf_split(path)
+    if r is None:
+        return False, why
+    dirs, name = r
+    root = _tz_load()
+    m = ccf_find(ccf_folder(dirs), name) if root else None
+    if m is None:
+        return False, "No such file in «🤖 Claude»: %s" % ccf_show(dirs, name)
+    p = ccf_bin(root, m)
+    if p is None:
+        return False, "This file cannot be read."
+    if m["size"] > CCF_READ_MAX:
+        return False, "This file is too big to read."
+    ext = tausch_ext(m["name"])
+    if ext in CCF_IMG:
+        if fmt != "anthropic":
+            return False, "Pictures can only be read with the format «Anthropic Messages»."
+        with open(p, "rb") as f:
+            raw = f.read()
+        typ = CCF_IMG[ext]
+        if len(raw) > 3 * 1024 * 1024 or not raw.startswith(CC_IMG_TYPES.get(typ, b"")):
+            a = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+            if a is None:
+                return False, "The picture could not be read."
+            k = min(1.0, 1568.0 / max(a.shape[:2]))
+            if k < 1.0:
+                a = cv2.resize(a, (max(1, int(a.shape[1] * k)), max(1, int(a.shape[0] * k))), interpolation=cv2.INTER_AREA)
+            raw = cv2.imencode(".jpg", a, [int(cv2.IMWRITE_JPEG_QUALITY), 85])[1].tobytes(); typ = "image/jpeg"
+        return True, [{"type": "image", "source": {"type": "base64", "media_type": typ, "data": _ccfb64.b64encode(raw).decode()}},
+                      {"type": "text", "text": "Picture «%s»" % ccf_show(dirs, name)}]
+    if ext == "pdf":
+        if not shutil.which("pdftotext"):
+            return False, "PDF needs pdftotext on the device (sudo apt install poppler-utils)."
+        try:
+            rr = subprocess.run(["pdftotext", "-layout", "-l", "200", p, "-"], capture_output=True, timeout=90, stdin=subprocess.DEVNULL)
+        except (OSError, subprocess.SubprocessError):
+            return False, "The PDF could not be read."
+        txt = (rr.stdout or b"").decode("utf-8", "replace")
+        if rr.returncode != 0 and not txt.strip():
+            return False, "The PDF could not be read."
+    elif ext in CCF_TEXT_EXT:
+        with open(p, "rb") as f:
+            txt = f.read(CCF_TEXT_CHARS * 4 + 1).decode("utf-8", "replace")
+    else:
+        return False, "This file type cannot be read (text, PDF and pictures only)."
+    cut = len(txt) > CCF_TEXT_CHARS
+    txt = txt[:CCF_TEXT_CHARS]
+    return True, "File «%s»%s:\n%s" % (ccf_show(dirs, name), " (only the beginning)" if cut else "", txt)
+
+
+def ccf_write(path, content, overwrite_ok=False, who="Claude"):
+    """(ok, English message, info) - only .txt / .md / .csv; an existing file only with overwrite_ok (after the phrase); info {fid, path, link, exists}"""
+    if not ccf_on():
+        return False, "The folder «🤖 Claude» is switched off.", {}
+    r, why = ccf_split(path)
+    if r is None:
+        return False, why, {}
+    dirs, name = r
+    if tausch_ext(name) not in CCF_WRITE_EXT:
+        return False, "Only .txt, .md and .csv files can be written.", {}
+    if not isinstance(content, str):
+        return False, "invalid value", {}
+    enc = content.encode("utf-8")
+    ccf_ensure()
+    root = _tz_load()
+    if root is None:
+        return False, "The digital backpack is not available (storage missing).", {}
+    fo = ccf_folder(dirs)
+    old = ccf_find(fo, name)
+    show = ccf_show(dirs, name)
+    if old is not None and not overwrite_ok:
+        return False, "exists", {"exists": True, "path": show}
+    err = ccf_room(len(enc) - (old["size"] if old else 0))
+    if err:
+        return False, err, {}
+    with TZ["lock"]:
+        e2 = _ccf_mkdirs(root, dirs)
+        if e2:
+            return False, e2, {}
+        try:
+            if old is not None:
+                p = ccf_bin(root, old)
+                if p is None:
+                    return False, "This file cannot be written.", {}
+                tmp = p + ".tmp"
+                with open(tmp, "wb") as f:
+                    f.write(enc)
+                os.replace(tmp, p)
+                old.update(size=len(enc), ed_name=who, ed_t=int(time.time()), ver=int(old.get("ver") or 1) + 1)
+                _tz_write_json(os.path.join(root, "f", old["id"] + ".json"), old)
+                m = old
+            else:
+                fid = secrets.token_hex(8)
+                m = {"id": fid, "name": name, "area": "all", "folder": fo, "owner": "admin", "owner_name": who, "size": len(enc),
+                     "t": int(time.time()), "kind": tausch_type(name)[1], "thumb": False, "ver": 1}
+                with open(os.path.join(root, "f", fid + ".bin"), "wb") as f:
+                    f.write(enc)
+                _tz_write_json(os.path.join(root, "f", fid + ".json"), m)
+                TZ["files"][fid] = m
+        except OSError as e:
+            return False, "The storage cannot be written to (%s)." % e.__class__.__name__, {}
+    log_event("web", "Digital backpack: %s %s «%s/%s» (%d bytes)" % (who, "overwrote" if old is not None else "created", CCF_ROOT, show, len(enc)))
+    return True, ("overwritten" if old is not None else "created"), {"fid": m["id"], "path": show, "link": "/tausch/dl/" + m["id"]}
+
+
+def ccf_save_bytes(name, data, who="Claude"):
+    """a file the sandbox made -> a NEW file in «🤖 Claude» (a free name; programs refused like in the backpack)"""
+    n, why = tausch_clean_name(name or "datei")
+    if n is None:
+        return False, why, {}
+    if tausch_blocked(n) or tausch_magic_exec(data[:8]):
+        return False, "Programs and scripts are not stored (rule of the digital backpack).", {}
+    err = ccf_room(len(data))
+    if err:
+        return False, err, {}
+    ccf_ensure()
+    root = _tz_load()
+    if root is None:
+        return False, "The digital backpack is not available (storage missing).", {}
+    with TZ["lock"]:
+        n = _tz_unique(n, "all", CCF_ROOT, "admin")
+        fid = secrets.token_hex(8)
+        m = {"id": fid, "name": n, "area": "all", "folder": CCF_ROOT, "owner": "admin", "owner_name": who, "size": len(data),
+             "t": int(time.time()), "kind": tausch_type(n)[1], "thumb": None if tausch_type(n)[1] in ("image", "video", "pdf") else False, "ver": 1}
+        try:
+            with open(os.path.join(root, "f", fid + ".bin"), "wb") as f:
+                f.write(data)
+            _tz_write_json(os.path.join(root, "f", fid + ".json"), m)
+        except OSError as e:
+            return False, "The storage cannot be written to (%s)." % e.__class__.__name__, {}
+        TZ["files"][fid] = m
+    if m["thumb"] is None:
+        try:
+            tausch_thumb_queue(fid)
+        except Exception:
+            pass
+    log_event("web", "Digital backpack: %s created «%s/%s» (%d bytes, from the sandbox)" % (who, CCF_ROOT, n, len(data)))
+    return True, "created", {"fid": fid, "path": n, "link": "/tausch/dl/" + fid}
+
+
+# ---- the Files API of Anthropic (only uploads of MoveEye, only downloads of what the sandbox made) -------------------------------------
+def ccx_api(method, path, body=None, ctype="", limit=0):
+    from urllib.parse import urlsplit
+    u = urlsplit(str(CFG.get("blinki_cloud_url") or ""))
+    base = (u.path or "").rstrip("/")
+    full = (base + path[3:]) if base.endswith("/v1") else (base + path)
+    tls = u.scheme == "https"
+    hdr = {"x-api-key": str(CFG.get("blinki_cloud_key") or ""), "anthropic-version": "2023-06-01", "Connection": "close"}
+    if CCX_FILES_BETA:
+        hdr["anthropic-beta"] = CCX_FILES_BETA
+    if ctype:
+        hdr["Content-Type"] = ctype
+    c = (_cchttp.HTTPSConnection if tls else _cchttp.HTTPConnection)(u.hostname, u.port or (443 if tls else 80), timeout=60)
+    try:
+        c.request(method, full, body, hdr)
+        r = c.getresponse()
+        data = r.read((limit or 4 * 1024 * 1024) + 1)
+        return r.status, data
+    finally:
+        c.close()
+
+
+def ccx_upload(name, data):
+    bd = "----ccx" + os.urandom(8).hex()
+    safe = re.sub(r'["\r\n\\]', "_", name)
+    body = (f'--{bd}\r\nContent-Disposition: form-data; name="file"; filename="{safe}"\r\nContent-Type: application/octet-stream\r\n\r\n').encode() \
+        + data + f"\r\n--{bd}--\r\n".encode()
+    st, raw = ccx_api("POST", "/v1/files", body, "multipart/form-data; boundary=" + bd)
+    if st != 200:
+        raise RuntimeError("the Files API answered %d" % st)
+    fid = str(json.loads(raw).get("id") or "")
+    if not _CCX_FID.match(fid):
+        raise RuntimeError("the Files API sent no id")
+    return fid
+
+
+def ccx_delete(fid):
+    try:
+        return ccx_api("DELETE", "/v1/files/" + fid)[0] in (200, 204, 404)
+    except (OSError, _cchttp.HTTPException):
+        return False
+
+
+def ccx_download(fid):
+    """(name, bytes) of a file the sandbox made (only within the size of the folder)"""
+    if not _CCX_FID.match(str(fid or "")):
+        raise RuntimeError("invalid file id")
+    st, raw = ccx_api("GET", "/v1/files/" + fid)
+    meta = json.loads(raw) if st == 200 else {}
+    if st != 200:
+        raise RuntimeError("the Files API answered %d" % st)
+    lim = ccf_mb("claude_file_mb", 1, 200) * 1024 * 1024
+    if int(meta.get("size_bytes") or 0) > lim:
+        raise RuntimeError("The file is too big for the folder «🤖 Claude».")
+    st, data = ccx_api("GET", "/v1/files/%s/content" % fid, limit=lim)
+    if st != 200:
+        raise RuntimeError("the Files API answered %d" % st)
+    if len(data) > lim:
+        raise RuntimeError("The file is too big for the folder «🤖 Claude».")
+    return str(meta.get("filename") or "datei"), data
+
+
+# ---- the tools -------------------------------------------------------------------------------------------------------------------------
+CCF_TOOLS = (
+    ("backpack_list", "List the files and subfolders of the folder «🤖 Claude» in the user's digital backpack (only this folder). "
+                      "path: a subfolder like «notes/2026», empty for the top.", {"path": {"type": "string"}}, []),
+    ("backpack_read", "Read a file of the folder «🤖 Claude»: text files, PDF (as text) and pictures. path relative to the folder, e.g. «notes/list.md».",
+     {"path": {"type": "string"}}, ["path"]),
+    ("backpack_write", "Create a NEW text file (.txt, .md or .csv) in the folder «🤖 Claude»; subfolders are made. An existing file is never "
+                       "overwritten silently: set overwrite=true and MoveEye asks the user to confirm in the next message.",
+     {"path": {"type": "string"}, "content": {"type": "string"}, "overwrite": {"type": "boolean"}}, ["path", "content"]),
+)
+CCX_UP_TOOL = ("backpack_to_sandbox", "Load a file of the folder «🤖 Claude» into the code sandbox (it arrives as a container upload).",
+               {"path": {"type": "string"}}, ["path"])
+
+
+def ccf_tool_defs(fmt):
+    lst = list(CCF_TOOLS) if ccf_on() else []
+    if ccf_on() and fmt == "anthropic" and ccx_on():
+        lst.append(CCX_UP_TOOL)
+    if fmt == "anthropic":
+        return [{"name": n, "description": d, "input_schema": {"type": "object", "properties": p, "required": r}} for n, d, p, r in lst]
+    return [{"type": "function", "function": {"name": n, "description": d, "parameters": {"type": "object", "properties": p, "required": r}}} for n, d, p, r in lst]
+
+
+def ccf_act(j, **a):
+    j.setdefault("acts", []).append(a)
+    if len(j["acts"]) > 60:
+        del j["acts"][:-60]
+
+
+def ccf_run_tool(j, name, args, fmt):
+    """one tool call of Claude -> (content for the result, is_error)"""
+    args = args if isinstance(args, dict) else {}
+    path = str(args.get("path") or "")
+    if name == "backpack_list":
+        ok_, out = ccf_list(path)
+        ccf_act(j, k="file", op="list", path=path or "/", ok=ok_, msg="" if ok_ else out)
+        return out, not ok_
+    if name == "backpack_read":
+        ok_, out = ccf_read(path, fmt)
+        ccf_act(j, k="file", op="read", path=path, ok=ok_, msg="" if ok_ else out)
+        return out, not ok_
+    if name == "backpack_write":
+        ok_, msg, info = ccf_write(path, args.get("content"))
+        if not ok_ and info.get("exists"):
+            if not args.get("overwrite"):
+                ccf_act(j, k="file", op="write", path=info["path"], ok=False, msg="This file exists already.")
+                return "This file exists already and was NOT changed. Use another name, or set overwrite=true to ask the user.", True
+            with CCF["lock"]:
+                CCF["pending"][j["cid"]] = {"path": path, "content": str(args.get("content") or ""), "t": time.time()}
+            ccf_act(j, k="file", op="ask", path=info["path"], ok=True, msg="")
+            ph = bks_phrase_say(j.get("lang")) if "bks_phrase_say" in globals() else "So sei es"
+            return ("The file exists. NOTHING was overwritten. MoveEye overwrites it only if the user's next message is exactly the phrase "
+                    "«%s». Tell the user this in one short sentence." % ph), False
+        ccf_act(j, k="file", op="write", path=info.get("path") or path, ok=ok_, msg="" if ok_ else msg, link=info.get("link", ""))
+        return ("Created «%s» in «🤖 Claude»." % info["path"]) if ok_ else msg, not ok_
+    if name == "backpack_to_sandbox" and ccx_on() and fmt == "anthropic":
+        r, why = ccf_split(path)
+        root = _tz_load()
+        m = ccf_find(ccf_folder(r[0]), r[1]) if r is not None and root else None
+        p = ccf_bin(root, m) if m is not None else None
+        if p is None:
+            ccf_act(j, k="file", op="upload", path=path, ok=False, msg=why or "not found")
+            return why or "No such file in «🤖 Claude».", True
+        if m["size"] > ccf_mb("claude_file_mb", 1, 200) * 1024 * 1024:
+            return "The file is too big for the folder «🤖 Claude».", True
+        try:
+            with open(p, "rb") as f:
+                fid = ccx_upload(m["name"], f.read())
+        except (OSError, RuntimeError, ValueError, _cchttp.HTTPException) as e:
+            ccf_act(j, k="file", op="upload", path=path, ok=False, msg=blinki_scrub(str(e))[:100])
+            return "Upload failed: " + blinki_scrub(str(e))[:100], True
+        j.setdefault("_uploads", []).append(fid); j.setdefault("_cupload", []).append(fid)
+        log_event("web", "Chat with Claude: «%s/%s» loaded into the sandbox" % (CCF_ROOT, ccf_show(r[0], r[1])))
+        ccf_act(j, k="file", op="upload", path=ccf_show(r[0], r[1]), ok=True, msg="")
+        return "MoveEye attached «%s» to this turn as a container upload; find it in the sandbox (e.g. find / -name '%s' 2>/dev/null)." % (m["name"], m["name"]), False
+    return "This tool does not exist.", True
+
+
+# ---- the answer with tools: rounds over the stream of 639zzzzk_claude_chat ------------------------------------------------------------
+def _ccf_collector(st):
+    def f(ev):
+        if not isinstance(ev, dict):
+            return
+        t = ev.get("type")
+        if t == "message_start":
+            c = (ev.get("message") or {}).get("container")
+            if isinstance(c, dict) and c.get("id"):
+                st["container"] = str(c["id"])
+        elif t == "content_block_start":
+            i = ev.get("index"); b = dict(ev.get("content_block") or {})
+            if b.get("type") in ("tool_use", "server_tool_use"):
+                st["json"][i] = ""
+            if b.get("type") == "text":
+                b = {"type": "text", "text": str(b.get("text") or "")}
+            st["blocks"][i] = b; st["order"].append(i)
+        elif t == "content_block_delta":
+            i = ev.get("index"); d = ev.get("delta") or {}; b = st["blocks"].get(i)
+            if b is not None and d.get("type") == "text_delta":
+                b["text"] = b.get("text", "") + str(d.get("text") or "")
+            elif b is not None and d.get("type") == "input_json_delta":
+                st["json"][i] = st["json"].get(i, "") + str(d.get("partial_json") or "")
+        elif t == "content_block_stop":
+            i = ev.get("index")
+            if i in st["json"] and i in st["blocks"]:
+                try:
+                    st["blocks"][i]["input"] = json.loads(st["json"][i] or "{}")
+                except ValueError:
+                    st["blocks"][i]["input"] = {}
+        elif t == "message_delta":
+            c = (ev.get("delta") or {}).get("container") or ev.get("container")
+            if isinstance(c, dict) and c.get("id"):
+                st["container"] = str(c["id"])
+        ch = ev.get("choices")
+        if isinstance(ch, list) and ch and isinstance(ch[0], dict):
+            for tc in (ch[0].get("delta") or {}).get("tool_calls") or []:
+                k = int(tc.get("index") or 0)
+                o = st["oa"].setdefault(k, {"id": "", "name": "", "args": ""})
+                o["id"] = tc.get("id") or o["id"]
+                fn = tc.get("function") or {}
+                o["name"] = fn.get("name") or o["name"]
+                o["args"] += str(fn.get("arguments") or "")
+    return f
+
+
+def _ccf_code_acts(j, blocks):
+    """what the sandbox did: code, output, errors, files -> j["acts"]; -> [file_id] to fetch"""
+    uses, fids = {}, []
+    for b in blocks:
+        if b.get("type") == "server_tool_use":
+            uses[b.get("id")] = b
+    for b in blocks:
+        ty = str(b.get("type") or "")
+        if not ty.endswith("_tool_result") or ty == "tool_result":
+            continue
+        u = uses.get(b.get("tool_use_id")) or {}
+        inp = u.get("input") or {}
+        code = str(inp.get("command") or inp.get("code") or "")
+        if inp.get("file_text") is not None or inp.get("path"):
+            code = ("%s %s\n%s" % (inp.get("command") or "", inp.get("path") or "", inp.get("file_text") or "")).strip()
+        c = b.get("content") or {}
+        if isinstance(c, list):
+            c = {"content": c}
+        err = str(c.get("stderr") or "")
+        if str(c.get("type") or "").endswith("_error"):
+            err = (err + " " + str(c.get("error_code") or "error")).strip()
+        for x in (c.get("content") if isinstance(c.get("content"), list) else []):
+            if isinstance(x, dict) and x.get("file_id"):
+                fids.append(str(x["file_id"]))
+        out = c.get("stdout")
+        if out is None and isinstance(c.get("content"), str):
+            out = c["content"]
+        ccf_act(j, k="code", tool=str(u.get("name") or ty.replace("_tool_result", "")), code=code[:4000], out=str(out or "")[:4000],
+                err=err[:2000], rc=c.get("return_code"))
+    return fids
+
+
+def _ccf_fetch(j, fids):
+    for fid in fids:
+        if fid in j.setdefault("_got", []):
+            continue
+        j["_got"].append(fid)
+        try:
+            nm, data = ccx_download(fid)
+            ok_, msg, info = ccf_save_bytes(nm, data)
+        except (OSError, RuntimeError, ValueError, _cchttp.HTTPException) as e:
+            ok_, msg, info, nm = False, blinki_scrub(str(e))[:120], {}, fid
+        ccf_act(j, k="file", op="saved", path=info.get("path") or nm, ok=ok_, msg="" if ok_ else msg, link=info.get("link", ""))
+
+
+def _ccf_round(j, fmt):
+    """one request (with the refusal rules of cc_call): an old tool version / an expired container -> once more without"""
+    drop = {}
+    for _n in range(6):
+        try:
+            return _cc_call_once(j, drop)
+        except BlinkiEngineError as e:
+            body = str(e.body or "")
+            bm = j.get("body_more") or {}
+            if e.status == 400 and not j["stop"]:
+                if bm.get("container") and "container" in body.lower():
+                    bm.pop("container", None); j["_container_new"] = True; continue
+                tl = bm.get("tools") or []
+                cx = next((t for t in tl if str(t.get("type") or "").startswith("code_execution")), None)
+                if cx is not None and ("code_execution" in body or "tool" in body.lower()):
+                    k = CCX_TOOL_TYPES.index(cx["type"]) + 1 if cx["type"] in CCX_TOOL_TYPES else len(CCX_TOOL_TYPES)
+                    if k < len(CCX_TOOL_TYPES):
+                        cx["type"] = CCX_TOOL_TYPES[k]
+                    else:
+                        bm["tools"] = [t for t in tl if t is not cx]
+                        if not bm["tools"]:
+                            bm.pop("tools", None)
+                        ccf_act(j, k="note", msg="code execution is not available for this model")
+                    continue
+                k2 = blinki_cloud_refused(e.body, e.sent) if e.sent else ""
+                if k2 and k2 not in drop and not (k2 == "max_tokens" and "max_completion_tokens" not in blinki_cloud_reason(e.body)):
+                    if k2 == "max_tokens":
+                        drop["max_completion_tokens"] = e.sent["max_tokens"]
+                    drop[k2] = None
+                    continue
+            raise RuntimeError(blinki_cloud_err(e.status, e.body, j.get("lang")))
+    raise RuntimeError("no answer")
+
+
+_cc_call_ccf = cc_call
+
+
+# wraps: cc_call (639zzzzk_claude_chat)
+def cc_call(j):                                                # + 639zzzzk_claude_werkzeuge: tools of the folder «🤖 Claude», code in the sandbox
+    fmt = blinki_cloud_fmt()
+    tools = ccf_tool_defs(fmt)
+    if fmt == "anthropic" and ccx_on():
+        tools.append({"type": CCX_TOOL_TYPES[0], "name": "code_execution"})
+    if not tools:
+        return _cc_call_ccf(j)
+    c0 = cc_load(j["cid"]) or {}
+    j["body_more"] = {"tools": tools}
+    if fmt == "anthropic" and ccx_on() and c0.get("container"):
+        j["body_more"]["container"] = c0["container"]
+    j["system"] = j["system"] + (CCF_SYS if ccf_on() else "") + (CCX_SYS if fmt == "anthropic" and ccx_on() else "")
+    msgs = j["messages"][fmt]
+    orig = j.get("on_event")
+    try:
+        for _r in range(CCF_ROUNDS):
+            st = {"blocks": {}, "order": [], "json": {}, "oa": {}, "container": ""}
+            col = _ccf_collector(st)
+
+            def both(ev, col=col):
+                col(ev)
+                if orig is not None:
+                    orig(ev)
+            j["on_event"] = both
+            j["why_end"] = ""
+            t0 = len(j["text"])
+            _ccf_round(j, fmt)
+            if j["stop"]:
+                return
+            if st["container"]:
+                j["body_more"]["container"] = st["container"]
+                if st["container"] != c0.get("container"):
+                    with CC["lock"]:
+                        c1 = cc_load(j["cid"])
+                        if c1 is not None:
+                            c1["container"] = st["container"]; cc_save(c1)
+                    c0["container"] = st["container"]
+            why = j.get("why_end") or ""
+            if fmt == "anthropic":
+                blocks = [st["blocks"][i] for i in st["order"] if i in st["blocks"]]
+                fids = _ccf_code_acts(j, blocks)
+                if fids:
+                    _ccf_fetch(j, fids)
+                if why == "pause_turn":
+                    msgs.append({"role": "assistant", "content": blocks})
+                    if j["text"] and not j["text"].endswith("\n"):
+                        j["text"] += "\n\n"
+                    continue
+                calls = [b for b in blocks if b.get("type") == "tool_use"]
+                if why != "tool_use" or not calls:
+                    return
+                res = []
+                for b in calls:
+                    out, bad = ccf_run_tool(j, str(b.get("name") or ""), b.get("input"), fmt)
+                    r_ = {"type": "tool_result", "tool_use_id": b.get("id"), "content": out}
+                    if bad:
+                        r_["is_error"] = True
+                    res.append(r_)
+                res += [{"type": "container_upload", "file_id": f} for f in j.pop("_cupload", [])]
+                msgs.append({"role": "assistant", "content": blocks})
+                msgs.append({"role": "user", "content": res})
+            else:
+                calls = [st["oa"][k] for k in sorted(st["oa"]) if st["oa"][k]["name"]]
+                if not calls:
+                    return
+                msgs.append({"role": "assistant", "content": j["text"][t0:] or None,
+                             "tool_calls": [{"id": o["id"] or "call_%d" % k, "type": "function", "function": {"name": o["name"], "arguments": o["args"] or "{}"}}
+                                            for k, o in enumerate(calls)]})
+                for k, o in enumerate(calls):
+                    try:
+                        a = json.loads(o["args"] or "{}")
+                    except ValueError:
+                        a = {}
+                    out, _bad = ccf_run_tool(j, o["name"], a, fmt)
+                    msgs.append({"role": "tool", "tool_call_id": o["id"] or "call_%d" % k, "content": out if isinstance(out, str) else json.dumps(out)[:2000]})
+            if j["text"] and not j["text"].endswith("\n"):
+                j["text"] += "\n\n"
+        ccf_act(j, k="note", msg="too many steps - the answer stops here")
+    finally:
+        j["on_event"] = orig
+        for fid in j.pop("_uploads", []):                      # only the own uploads, after the answer
+            ok_ = ccx_delete(fid)
+            log_event("web", "Chat with Claude: sandbox upload %s" % ("deleted again" if ok_ else "could not be deleted"))
+
+
+# ---- «So sei es»: the next message of the user in this conversation, checked here (never by the cloud) ---------------------------------
+def ccf_phrase_ok(q):
+    if "bks_confirm_ok" in globals():
+        return bool(bks_confirm_ok(q))
+    return ccv_norm(q) == ccv_norm("So sei es") if "ccv_norm" in globals() else str(q or "").strip().lower().rstrip(".!") == "so sei es"
+
+
+def ccf_local(cid, q, text, L, acts, model=""):
+    """an answer MoveEye gives itself (no cloud): saved in the conversation, as a finished job for the page and the voice"""
+    with CC["lock"]:
+        c = cc_load(cid)
+        if c is None:
+            return None, tr("unknown conversation", L)
+        now = time.time()
+        c["msgs"].append({"role": "user", "text": q, "files": [], "t": now})
+        c["msgs"].append({"role": "assistant", "text": text, "t": now, "model": "MoveEye", "err": "", "stopped": False, "cut": False, "acts": acts})
+        c["t"] = now
+        cc_save(c)
+        j = {"id": os.urandom(6).hex(), "cid": cid, "t": now, "lang": L, "model": "MoveEye", "system": "", "left": 0, "messages": None, "text": text,
+             "state": "done", "err": "", "stop": False, "t_first": now, "t_end": now, "n_tok": 0, "why_end": "", "acts": acts, "fin": True}
+        CC["jobs"][j["id"]] = j; CC["order"].append(j["id"])
+    return j, ""
+
+
+_cc_ask_ccf = cc_ask
+
+
+# wraps: cc_ask (639zzzzk_claude_chat)
+def cc_ask(cid, q, files, model, lang=None, voice=False):        # + 639zzzzk_claude_werkzeuge: the open «overwrite?»
+    L = norm_lang(lang)
+    with CCF["lock"]:
+        p = CCF["pending"].pop(cid, None) if cid else None
+    if p is not None and time.time() - p["t"] <= CCF_PENDING_S:
+        if ccf_phrase_ok(q) and not files:
+            ok_, msg, info = ccf_write(p["path"], p["content"], overwrite_ok=True, who="Claude (confirmed by the administrator)")
+            acts = [{"k": "file", "op": "write", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", "")}]
+            txt = trf("Done: «{path}» was overwritten.", L, path=info.get("path") or p["path"]) if ok_ else tr("Not overwritten:", L) + " " + tr(msg, L)
+            return ccf_local(cid, str(q or "").strip(), txt, L, acts)
+        log_event("web", "Chat with Claude: overwriting «%s» not confirmed - nothing changed" % p["path"][:80])
+    return _cc_ask_ccf(cid, q, files, model, lang, voice)
+
+
+_cc_delete_ccf = cc_delete
+
+
+# wraps: cc_delete (639zzzzk_claude_chat)
+def cc_delete(cid):                                            # + 639zzzzk_claude_werkzeuge: the open question goes too
+    with CCF["lock"]:
+        CCF["pending"].pop(cid, None)
+    return _cc_delete_ccf(cid)
+
+
+# ---- the backpack shows the folder from the start --------------------------------------------------------------------------------------
+_tausch_list_ccf = tausch_list
+
+
+# wraps: tausch_list (639zzc)
+def tausch_list(who, area="all", folder="", lang=None):         # + 639zzzzk_claude_werkzeuge: «🤖 Claude» exists from the start
+    if area == "all" and not folder:
+        try:
+            ccf_ensure()
+        except Exception:
+            pass
+    return _tausch_list_ccf(who, area, folder, lang)
+
+
+# ---- the page: state and settings ------------------------------------------------------------------------------------------------------
+def ccf_view():
+    return {"files_on": bool(CFG.get("claude_files_on", True)), "backpack": bool(CFG.get("tausch_on", True)), "folder": CCF_ROOT,
+            "files_mb": ccf_mb("claude_files_mb", 10, 20000), "file_mb": ccf_mb("claude_file_mb", 1, 200), "used": ccf_usage() if TZ.get("files") else 0,
+            "code_on": bool(CFG.get("claude_code_on", True)), "code_ok": blinki_cloud_fmt() == "anthropic", "price": CCX_PRICE_URL}
+
+
+_cc_state_ccf = cc_state
+
+
+# wraps: cc_state
+def cc_state():                                                # + 639zzzzk_claude_werkzeuge
+    st = _cc_state_ccf()
+    st["tools"] = ccf_view()
+    return st
+
+
+CCF_SET = {"claude_files_on": ("bool",), "claude_code_on": ("bool",), "claude_files_mb": ("int", 10, 20000), "claude_file_mb": ("int", 1, 200)}
+
+_smalltv_routes_ccf = smalltv_routes
+
+
+# wraps: smalltv_routes
+def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_werkzeuge: /api/claude/tools
+    _smalltv_routes_ccf(app, reply, body)
+    from flask import g
+
+    @app.route("/api/claude/tools", methods=["POST"])
+    def ccf_api_tools():
+        d = body(); L = norm_lang(d.get("lang") or CFG.get("lang"))
+        if getattr(g, "role", "admin") != "admin" or getattr(g, "appkey", None) or CFG.get("lock_on"):
+            return reply({"ok": False, "error": tr("Only the administrator can chat with Claude (not with an app key, not in operator mode).", L)}, 403)
+        k, ok_, err = str(d.get("key") or ""), True, ""
+        if d.get("action") == "set":
+            sp = CCF_SET.get(k)
+            v = d.get("value")
+            if sp is None:
+                ok_, err = False, "unknown setting"
+            elif sp[0] == "bool":
+                CFG[k] = bool(v)
+            else:
+                try:
+                    v = int(v)
+                except (TypeError, ValueError):
+                    v = None
+                if v is None or not sp[1] <= v <= sp[2]:
+                    ok_, err = False, "invalid value"
+                else:
+                    CFG[k] = v
+            if ok_:
+                save_settings()
+                log_event("sys", "Chat with Claude: setting %s = %s" % (k, CFG[k]))
+        return reply({"ok": ok_, "error": tr_err(err, L) if err else None, "tools": ccf_view()}, 200 if ok_ else 400)
+
+
+# ---- texts ------------------------------------------------------------------------------------------------------------------------------
+CCF_TX = {
+    "Done: «{path}» was overwritten.": ("Erledigt: «{path}» wurde überschrieben.", "C’est fait : «{path}» a été remplacé.", "Fatto: «{path}» è stato sovrascritto.",
+                                         "Fatg: «{path}» è vegnì surscrit."),
+    "Not overwritten:": ("Nicht überschrieben:", "Pas remplacé :", "Non sovrascritto:", "Betg surscrit:"),
+    "Tools": ("Werkzeuge", "Outils", "Strumenti", "Utensils"),
+    "Folder «🤖 Claude» in the digital backpack": ("Ordner «🤖 Claude» im Digitalen Rucksack", "Dossier «🤖 Claude» dans le sac à dos numérique",
+        "Cartella «🤖 Claude» nello zaino digitale", "Ordinatur «🤖 Claude» en il satgados digital"),
+    "Claude may list and read the files there and create new ones (.txt, .md, .csv). Overwriting only after your phrase, never deleting. No other folders, no data of MoveEye.": (
+        "Claude darf dort Dateien auflisten, lesen und neue anlegen (.txt, .md, .csv). Überschreiben nur nach deiner Formel, löschen nie. Keine anderen Ordner, keine Daten von MoveEye.",
+        "Claude peut y lister et lire les fichiers et en créer de nouveaux (.txt, .md, .csv). Remplacer seulement après ta formule, jamais supprimer. Aucun autre dossier, aucune donnée de MoveEye.",
+        "Claude può elencare e leggere i file e crearne di nuovi (.txt, .md, .csv). Sovrascrivere solo dopo la tua formula, mai eliminare. Nessun’altra cartella, nessun dato di MoveEye.",
+        "Claude po glistar e leger las datotecas e crear novas (.txt, .md, .csv). Surscriver mo suenter tia formla, mai stizzar. Nagins auters ordinaturs, naginas datas da MoveEye."),
+    "Space in total (MB)": ("Platz gesamt (MB)", "Place totale (Mo)", "Spazio totale (MB)", "Plaz total (MB)"),
+    "Per file (MB)": ("Pro Datei (MB)", "Par fichier (Mo)", "Per file (MB)", "Per datoteca (MB)"),
+    "used": ("belegt", "utilisé", "occupato", "occupà"),
+    "Run code": ("Code ausführen", "Exécuter du code", "Esegui codice", "Exequir code"),
+    "Claude runs code in Anthropic’s sandbox (never on this device) and can make files (charts, CSV …) - they land in «🤖 Claude».": (
+        "Claude führt Code in der Sandbox von Anthropic aus (nie auf diesem Gerät) und kann Dateien machen (Diagramme, CSV …) – sie landen in «🤖 Claude».",
+        "Claude exécute du code dans le bac à sable d’Anthropic (jamais sur cet appareil) et peut créer des fichiers (graphiques, CSV …) – ils arrivent dans «🤖 Claude».",
+        "Claude esegue codice nella sandbox di Anthropic (mai su questo dispositivo) e può creare file (grafici, CSV …) – finiscono in «🤖 Claude».",
+        "Claude exequescha code en la sandbox d’Anthropic (mai sin quest apparat) e po crear datotecas (diagrams, CSV …) – ellas arrivan en «🤖 Claude»."),
+    "Only with the format «Anthropic Messages».": ("Nur mit dem Format «Anthropic Messages».", "Seulement avec le format «Anthropic Messages».",
+                                                   "Solo con il formato «Anthropic Messages».", "Mo cun il format «Anthropic Messages»."),
+    "Costs: running code is billed by Anthropic by time - see the documentation.": (
+        "Kosten: Code ausführen rechnet Anthropic nach Zeit ab – siehe Dokumentation.", "Coûts : Anthropic facture l’exécution de code au temps – voir la documentation.",
+        "Costi: Anthropic fattura l’esecuzione del codice a tempo – vedi la documentazione.", "Custs: Anthropic quinta l’execuziun da code tenor il temp – guarda la documentaziun."),
+    "Prices": ("Preise", "Prix", "Prezzi", "Pretschs"),
+    "Code": ("Code", "Code", "Codice", "Code"),
+    "Output": ("Ausgabe", "Sortie", "Output", "Output"),
+    "Error": ("Fehler", "Erreur", "Errore", "Errur"),
+    "listed": ("aufgelistet", "listé", "elencato", "glistà"),
+    "read": ("gelesen", "lu", "letto", "legì"),
+    "created": ("angelegt", "créé", "creato", "creà"),
+    "asks to overwrite (say the phrase)": ("will überschreiben (Formel sagen)", "veut remplacer (dire la formule)", "vuole sovrascrivere (di’ la formula)",
+                                           "vul surscriver (dir la formla)"),
+    "loaded into the sandbox": ("in die Sandbox geladen", "chargé dans le bac à sable", "caricato nella sandbox", "chargià en la sandbox"),
+    "saved": ("gespeichert", "enregistré", "salvato", "memorisà"),
+    "The folder «🤖 Claude» is switched off.": ("Der Ordner «🤖 Claude» ist ausgeschaltet.", "Le dossier «🤖 Claude» est désactivé.", "La cartella «🤖 Claude» è disattivata.",
+                                               "L’ordinatur «🤖 Claude» è deactivà."),
+    "The file is too big for the folder «🤖 Claude».": ("Die Datei ist zu gross für den Ordner «🤖 Claude».", "Le fichier est trop grand pour le dossier «🤖 Claude».",
+                                                        "Il file è troppo grande per la cartella «🤖 Claude».", "La datoteca è memia gronda per l’ordinatur «🤖 Claude»."),
+    "The folder «🤖 Claude» is full.": ("Der Ordner «🤖 Claude» ist voll.", "Le dossier «🤖 Claude» est plein.", "La cartella «🤖 Claude» è piena.", "L’ordinatur «🤖 Claude» è plain."),
+    "This path is not allowed.": ("Dieser Pfad ist nicht erlaubt.", "Ce chemin n’est pas autorisé.", "Questo percorso non è consentito.", "Quest percurs n’è betg permess."),
+    "Only paths inside the folder «🤖 Claude» are allowed.": ("Nur Pfade im Ordner «🤖 Claude» sind erlaubt.", "Seuls les chemins dans le dossier «🤖 Claude» sont autorisés.",
+        "Sono consentiti solo percorsi nella cartella «🤖 Claude».", "Mo percurs en l’ordinatur «🤖 Claude» èn permess."),
+    "Only .txt, .md and .csv files can be written.": ("Nur .txt-, .md- und .csv-Dateien lassen sich schreiben.", "Seuls les fichiers .txt, .md et .csv peuvent être écrits.",
+        "Si possono scrivere solo file .txt, .md e .csv.", "Mo datotecas .txt, .md e .csv pon vegnir scrittas."),
+    "Programs and scripts are not stored (rule of the digital backpack).": ("Programme und Skripte werden nicht gespeichert (Regel des Digitalen Rucksacks).",
+        "Les programmes et scripts ne sont pas enregistrés (règle du sac à dos numérique).", "Programmi e script non vengono salvati (regola dello zaino digitale).",
+        "Programs e scripts na vegnan betg memorisads (regla dal satgados digital)."),
+    "The digital backpack is not available (storage missing).": ("Der Digitale Rucksack ist nicht verfügbar (Speicher fehlt).",
+        "Le sac à dos numérique n’est pas disponible (stockage absent).", "Lo zaino digitale non è disponibile (memoria mancante).",
+        "Il satgados digital n’è betg disponibel (memoria manca)."),
+    "Too many folders in the digital backpack.": ("Zu viele Ordner im Digitalen Rucksack.", "Trop de dossiers dans le sac à dos numérique.",
+        "Troppe cartelle nello zaino digitale.", "Memia blers ordinaturs en il satgados digital."),
+    "This file cannot be written.": ("Diese Datei lässt sich nicht schreiben.", "Ce fichier ne peut pas être écrit.", "Questo file non può essere scritto.",
+                                     "Questa datoteca na po betg vegnir scritta."),
+    "This file exists already.": ("Diese Datei gibt es schon.", "Ce fichier existe déjà.", "Questo file esiste già.", "Questa datoteca exista gia."),
+    "code execution is not available for this model": ("Code ausführen geht mit diesem Modell nicht", "l’exécution de code n’est pas disponible pour ce modèle",
+        "l’esecuzione del codice non è disponibile per questo modello", "exequir code na va betg cun quest model"),
+    "too many steps - the answer stops here": ("zu viele Schritte – die Antwort endet hier", "trop d’étapes – la réponse s’arrête ici",
+        "troppi passaggi – la risposta si ferma qui", "memia blers pass – la resposta finescha qua"),
+    "Open": ("Öffnen", "Ouvrir", "Apri", "Avrir"),
+}
+for _k, _v in CCF_TX.items():
+    DE.setdefault(_k, _v[0])
+    for _i, _L in enumerate(("fr", "it", "rm")):
+        TRX[_L].setdefault(_k, _v[_i + 1])
+_CC_DE.update({_k: DE.get(_k, _k) for _k in CCF_TX})
+
+_HELP_CCF = {
+    "de": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: Ordner und Code</h2><ul>'
+           '<li><b>Ordner «🤖 Claude»</b> im Digitalen Rucksack (ab Werk da, Unterordner als «🤖 Claude › …»): Claude darf dort Dateien auflisten, lesen '
+           '(Text, PDF als Text, Bilder) und <b>neue</b> Text-Dateien anlegen (.txt, .md, .csv). Eine bestehende Datei überschreibt MoveEye nur, wenn '
+           'deine <b>nächste</b> Nachricht die Formel ist (ab Werk «So sei es», wie bei Blinki). Löschen kann Claude nie. Keine anderen Ordner, keine '
+           'Daten von MoveEye. Grenzen: 500 MB gesamt, 10 MB pro Datei (einstellbar). Jede Datei von Claude steht im Protokoll und als Link im Chat.</li>'
+           '<li><b>Code ausführen</b> (ab Werk an, nur Format «Anthropic Messages»): Claude rechnet in der Sandbox von Anthropic, nie auf dem Gerät. '
+           'Dateien aus «🤖 Claude» lädt Claude bei Bedarf hoch, MoveEye löscht diese Uploads nach der Antwort wieder; Ergebnisse (Diagramme, CSV …) '
+           'legt MoveEye als neue Dateien in «🤖 Claude». Im Chat zeigt «Code» (aufklappbar) den Code, die Ausgabe und Fehler. Kosten rechnet Anthropic nach Zeit ab '
+           '(Link in den Einstellungen des Chats).</li>'
+           '<li>Beides gilt im Text-Chat und am Gerät per Sprache; einstellen unter «⚙️ Werkzeuge» im Chat (nur Administrator).</li>'
+           '</ul></section>\n'),
+    "en": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: folder and code</h2><ul>'
+           '<li><b>Folder «🤖 Claude»</b> in the digital backpack (there from the start, subfolders as «🤖 Claude › …»): Claude may list and read files '
+           '(text, PDF as text, pictures) and create <b>new</b> text files (.txt, .md, .csv). MoveEye overwrites an existing file only if your <b>next</b> '
+           'message is the phrase («So sei es» by default, as with Blinki). Claude can never delete. No other folders, no data of MoveEye. Limits: '
+           '500 MB in total, 10 MB per file (adjustable). Every file of Claude is in the log and linked in the chat.</li>'
+           '<li><b>Run code</b> (on by default, only format «Anthropic Messages»): Claude computes in Anthropic’s sandbox, never on the device. Claude '
+           'uploads files of «🤖 Claude» when needed, MoveEye deletes these uploads after the answer; results (charts, CSV …) become new files in '
+           '«🤖 Claude». In the chat «Code» (fold-out) shows the code, the output and errors. Anthropic bills the time (link in the chat settings).</li>'
+           '<li>Both work in the text chat and by voice at the device; settings under «⚙️ Tools» in the chat (administrator only).</li>'
+           '</ul></section>\n'),
+    "fr": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude : dossier et code</h2><ul>'
+           '<li>Dossier «🤖 Claude» du sac à dos numérique : Claude peut lister, lire (texte, PDF, images) et créer de <b>nouveaux</b> fichiers texte '
+           '(.txt, .md, .csv). Remplacer seulement si ton message suivant est la formule («So sei es»), jamais supprimer. 500 Mo au total, 10 Mo par fichier.</li>'
+           '<li>Exécuter du code (format Anthropic) : dans le bac à sable d’Anthropic, jamais sur l’appareil ; les résultats arrivent dans «🤖 Claude». '
+           'Le code, la sortie et les erreurs sont visibles dans la discussion. Coûts selon Anthropic (lien dans les réglages).</li>'
+           '</ul></section>\n'),
+    "it": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: cartella e codice</h2><ul>'
+           '<li>Cartella «🤖 Claude» dello zaino digitale: Claude può elencare, leggere (testo, PDF, immagini) e creare <b>nuovi</b> file di testo '
+           '(.txt, .md, .csv). Sovrascrivere solo se il tuo messaggio successivo è la formula («So sei es»), mai eliminare. 500 MB in totale, 10 MB per file.</li>'
+           '<li>Esegui codice (formato Anthropic): nella sandbox di Anthropic, mai sul dispositivo; i risultati finiscono in «🤖 Claude». Codice, output ed '
+           'errori sono visibili nella chat. Costi secondo Anthropic (link nelle impostazioni).</li>'
+           '</ul></section>\n'),
+    "rm": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: ordinatur e code</h2><ul>'
+           '<li>Ordinatur «🤖 Claude» dal satgados digital: Claude po glistar, leger (text, PDF, maletgs) e crear <b>novas</b> datotecas da text '
+           '(.txt, .md, .csv). Surscriver mo sche tes proxim messadi è la formla («So sei es»), mai stizzar. 500 MB total, 10 MB per datoteca.</li>'
+           '<li>Exequir code (format Anthropic): en la sandbox d’Anthropic, mai sin l’apparat; ils resultats arrivan en «🤖 Claude». Code, output ed '
+           'errurs èn visibels en il chat. Custs tenor Anthropic (link en ils parameters).</li>'
+           '</ul></section>\n'),
+}
+
+
+def _help_ccf(doc, lang):
+    if 'id="claude-werkzeuge"' in doc or not _HELP_CCF.get(lang):
+        return doc
+    i = doc.find('<section id="tips"')
+    return doc[:i] + _HELP_CCF[lang] + doc[i:] if i >= 0 else doc
+
+
+_hp_en_ccf = HELP_PAGE.find('<div lang="en">') if isinstance(HELP_PAGE, str) else -1
+if _hp_en_ccf > 0:
+    HELP_PAGE = _help_ccf(HELP_PAGE[:_hp_en_ccf], "de") + _help_ccf(HELP_PAGE[_hp_en_ccf:], "en")
+for _L in ("fr", "it", "rm"):
+    if isinstance(HELP_X, dict) and HELP_X.get(_L):
+        HELP_X[_L] = _help_ccf(HELP_X[_L], _L)
+
+
+def ccf_selftest():
+    assert all(DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")) for k in CCF_TX), "texts in 5 languages"
+    assert not any("ß" in v[0] for v in CCF_TX.values()), "Swiss German: no ß"
+    for r in ("view", "family", "kid", "custom"):
+        assert not role_allows(r, "/api/claude/tools", "POST", {}), "only the administrator"
+    for bad in ("../x.md", "/etc/passwd", "a/../../b.md", "a\\b.md", "C:/x.md", "~/x.md", ".hidden.md", "a/./b.md", "x\x00.md", "a›b/c.md", "a//b.md"):
+        assert ccf_split(bad)[0] is None, bad
+    assert ccf_split("notes/2026/liste.md")[0] == (["notes", "2026"], "liste.md") and ccf_split("🤖 Claude/x.csv")[0] == ([], "x.csv")
+    assert ccf_split("", want_file=False)[0] == ([], "") and ccf_split("a/b/c/d/e.md")[0] is None, "depth"
+    assert ccf_is_mine(CCF_ROOT) and ccf_is_mine(CCF_ROOT + CCF_SEP + "a") and not ccf_is_mine("🤖 Claudette") and not ccf_is_mine("")
+    names = [t["name"] for t in ccf_tool_defs("anthropic")] + [t["function"]["name"] for t in ccf_tool_defs("openai")]
+    assert not any("delete" in n or "remove" in n for n in names), "no tool to delete"
+    assert 'id="claude-werkzeuge"' in HELP_PAGE and CCX_TOOL_TYPES[0].startswith("code_execution_")
+    return "only the administrator, paths strictly inside «🤖 Claude» (no .., no absolute, no other folder), no delete tool, texts"
+
+
+SELFTEST_EXTRA.append(("Chat with Claude: folder «🤖 Claude» and code in the sandbox (639zzzzk_claude_werkzeuge)", ccf_selftest))
+'''
+zd_exec(CLAUDE_WERKZEUGE_PY, '639zzzzk_claude_werkzeuge.py')
