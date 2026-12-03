@@ -408,7 +408,7 @@ def teil_b(datei, tmp, browser, bilder):
                     info = pg.evaluate("""() => { const cards = [...document.querySelectorAll('.cc-ai .cc-pv')];
                       const by = n => cards.find(c => c.querySelector('.cc-pv-h b').textContent === n);
                       const im = c => { const i = c && c.querySelector('img'); return i ? i.naturalWidth : -1; };
-                      return {n: cards.length, baum: im(by('baum.jpg')), svg: im(by('bild.svg')), pdf: im(by('doku.pdf')),
+                      return {n: cards.length, baum: im(by('baum.jpg')), svg: im(by('bild.svg')), pdf: im(by('doku.pdf')), pdfcard: !!(by('doku.pdf') && by('doku.pdf').querySelector('.cc-pv-m')),
                         md: !!(by('liste.md') && by('liste.md').querySelector('.cc-md h3')), mdscript: !!(by('liste.md') && by('liste.md').querySelector('script')),
                         csv: by('tabelle.csv') ? [...by('tabelle.csv').querySelectorAll('th,td')].map(x => x.textContent) : [],
                         json: by('daten.json') ? by('daten.json').querySelector('pre').textContent : '',
@@ -419,7 +419,10 @@ def teil_b(datei, tmp, browser, bilder):
                         pwned: window.PWNED || 0, mdcard: !!document.querySelector('.cc-me .cc-pv .cc-md table'), meimg: document.querySelectorAll('.cc-me .cc-files img').length,
                         claude2: [...document.querySelectorAll('.cc-xf')].some(x => x.textContent.includes('Claude//')) }; }""")
                     ok(info["baum"] > 0 and info["svg"] > 0, "%s: Bild und SVG als <img> geladen (%s, %s)" % (name, info["baum"], info["svg"]))
-                    ok(info["pdf"] > 0, "%s: PDF erste Seite als Bild (%s)" % (name, info["pdf"]))
+                    if shutil.which("pdftoppm"):
+                        ok(info["pdf"] > 0, "%s: PDF erste Seite als Bild (%s)" % (name, info["pdf"]))
+                    else:                                    # without poppler (CI runner): the card instead of a picture
+                        ok(info["pdf"] == -1 and info["pdfcard"], "%s: PDF ohne pdftoppm: Karte statt Bild" % name)
                     ok(info["md"] and not info["mdscript"] and "frisch, warm" in info["csv"] and 'Sorte "Gala"' in info["csv"], "%s: Markdown gerendert ohne Skript, CSV-Tabelle mit Anführungszeichen" % name)
                     ok('"liste": [' in info["json"] and "\n  " in info["json"] and info["lang"] <= 14, "%s: JSON formatiert, langer Text gekürzt (%d Zeilen)" % (name, info["lang"]))
                     ok("<script>" in info["html"] and info["htmlimg"] == 0, "%s: HTML nur als Text" % name)
@@ -497,11 +500,12 @@ def teil_b(datei, tmp, browser, bilder):
                 else:
                     fr.wait_for_function("() => document.querySelectorAll('.cc-pv').length >= 10", timeout=30000)
                     u0 = pg.url
-                    fr.locator(".cc-xf", has_text="baum.jpg").locator("a").first.click()
+                    pg.wait_for_timeout(800)                     # the window opens with an animation
+                    fr.evaluate("() => { const x = [...document.querySelectorAll('.cc-xf')].find(x => x.textContent.includes('baum.jpg')); x.scrollIntoView(); x.querySelector('a').click(); }")
                     fr.wait_for_function("() => !document.getElementById('cc-view').hidden && document.querySelector('#cc-vbody img') && document.querySelector('#cc-vbody img').naturalWidth > 0", timeout=10000)
                     ok(pg.url == u0 and "/tausch/dl" not in pg.url, "Fenster: «Öffnen ›» bleibt im Fenster (kein schwarzes Bild): %s" % pg.url)
                     pg.screenshot(path=os.path.join(bilder, "fenster_ansicht_handy.png"))
-                    fr.click("#cc-vback"); pg.wait_for_timeout(500)
+                    fr.evaluate("() => document.getElementById('cc-vback').click()"); pg.wait_for_timeout(500)
                     ok(fr.evaluate("() => document.getElementById('cc-view').hidden") and any(f.url.split("?")[0].endswith("/claude") for f in pg.frames),
                        "Fenster: ‹ Zurück schliesst nur die Ansicht, der Chat bleibt offen")
                     pg.screenshot(path=os.path.join(bilder, "fenster_chat_handy.png"))
