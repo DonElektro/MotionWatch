@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-03 11:02",
+ "generated": "2026-12-03 14:27",
  "versions": [
+  {
+   "version": "4.36.0",
+   "file": "webcam_bewegung_4_36_0.py",
+   "url": "",
+   "sha256": "de3962ccd1e66498faa7f47f3a9c1675887ab4d977ab07f5fc7aaef4c3e9676b",
+   "date": "2026-12-03 14:27",
+   "notes": "🤖 Chatten mit Claude unter Mehr (nur Administrator): normaler Chat über den Cloud-Dienst von Blinki mit Markdown, mehreren Gesprächen, Bild- und Text-Anhängen, Stopp und Kopieren – ohne Werkzeuge und ohne Daten von MoveEye; «⚙️ Blinki einstellen» ist ab Werk zugeklappt, auch im Fenster unter Mehr.",
+   "size": 3779095,
+   "sig": "660ed2d0b3b01e4d4f50929b2d05f19268c8ecf487f328a6b1265490076291e9368bc1784c6608d1e8f7a10e77d9da09bb1dcaf5f301bd40df4d881441bad00d",
+   "data": {
+    "file": "moveeye_daten_4_36_0.zip",
+    "url": "",
+    "sha256": "2bb925af00fdbaa4bf4e95ee34036f2b7c19760c7ed67e36a8f266ae522dd372",
+    "size": 19573312,
+    "sig": "c6c7d4e9dabeacc8aefcac8bdc550aaf19394d39833eb8724c3eb0f7fb8c6daeac43a4d2d3fd8eaa6082ccf4e987e3cfb199b56691ba4f3fd15522126500160a"
+   }
+  },
   {
    "version": "4.35.0",
    "file": "webcam_bewegung_4_35_0.py",
    "url": "",
    "sha256": "cec5023a6a44a5f971f839650ffedadc31ad180daf7ed82c9727801fdeb3164d",
-   "date": "2026-12-03 11:02",
+   "date": "2026-12-03 13:44",
    "notes": "Blinki steuert MoveEye: Im Gespräch (QR-Karte «Gespräch mit Blinki» oder Knopf auf der Seite Blinki, nur Administrator) schaltet Blinki Licht, Kopf, Schutz, Aufnahmen und Einstellungen – nach einer Rechte-Liste; Wichtiges erst nach «So sei es», Schutz aus nur mit PIN; Protokoll, Push, Status-LED atmet blau.",
    "size": 3778728,
    "sig": "bb2dda7c449e6856f538f3679397600f0e770bfa6c8d8a315e77092d6e01596227b1107000bee89b316ee614163d8251c76ea73fb1376c2aa89e8a4dd498c604",
@@ -136,23 +153,6 @@
     "sha256": "604d5713c84fa561a815037fd679ed1920b5574038112201e4375ea520b2dd22",
     "size": 18767054,
     "sig": "11f9c1f1af3ece3045221bb05de896000f072fa68983cbfbf9e324927267eef1ea890d273dfd035b48f8a245dda964d3e1d532ef61374fc2b22cc09240491c02"
-   }
-  },
-  {
-   "version": "4.27.0",
-   "file": "webcam_bewegung_4_27_0.py",
-   "url": "",
-   "sha256": "e301bbf5ce66d2f5b5eb8c50a43f73f7d329beb36dea9480ffcae015728f2d06",
-   "date": "2026-12-02 19:42",
-   "notes": "Die Kacheln der Homepage-Startseite zeigen kleine Bewegungs-Skizzen als Symbole; ein Schalter wählt «Text», «Symbol + Text» (ab Werk) oder «Nur Symbol».",
-   "size": 3697863,
-   "sig": "8b039d440f368306fe1d43dcb62e85d317d41a04737c73ec0b3c161226b9b0f70516e0998a36b78bed05d1c0af4978581eafa931d0d66608d940b395f57f240a",
-   "data": {
-    "file": "moveeye_daten_4_27_0.zip",
-    "url": "",
-    "sha256": "52f73fc8d9371e3ab60f791294072ca162aae62ce99611b58d6c8a2843dd1413",
-    "size": 18688035,
-    "sig": "fbbbda7265b5396d8b6946221dbe8a520386c8e08243d1a39ac3ff0af3ce1026609837679e8756f1adfb2c81dc54e96a752051807c55514a76539d7275dbe209"
    }
   },
   {
