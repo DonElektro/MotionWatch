@@ -37,7 +37,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.38.1"
+APP_VERSION = "4.39.0"
 
 
 def default_data_dir():
