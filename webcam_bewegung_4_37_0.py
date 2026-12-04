@@ -379,7 +379,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_37_0.zip"
-ZD_SHA256 = "2d849143fc1ca674a42015b7995c4a8ee89cdbf8b5c0cd68138e926a0a8f687a"
+ZD_SHA256 = "be4e5296b77a3177d230f0f00e15a4cb263913748587d8c629eb26bd520035b8"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -102920,13 +102920,20 @@ def zd_exec(src, name):
 BLINKI_KERN_PY = _zd('639zzzzk_blinki_kern/BLINKI_KERN_PY', "")
 zd_exec(BLINKI_KERN_PY, '639zzzzk_blinki_kern.py')
 BLINKI_PAGE = _zd('639zzzzk_blinki_seite/BLINKI_PAGE', ZD_PAGE)
+
+
+
+
+
+
+MW_VOICE_JS = _zd('639zzzzk_blinki_seite/MW_VOICE_JS', "")
 BKFRAG_TX = _zd('639zzzzk_blinki_texte/BKFRAG_TX', _ZDDict())
 for _k, _v in BKFRAG_TX.items():
 	DE.setdefault(_k,_v[0])
 	for _i,_L in enumerate(("fr","it","rm")):
 		TRX[_L].setdefault(_k,_v[_i+1])
 _BKFRAG_DE = {_k: DE.get(_k, _k) for _k in BKFRAG_TX}
-_BKFRAG_DE.update({k: DE[k] for k in ("More", "Stop", "Cancel", "Copy", "Fix", "done", "No connection to MoveEye.") if DE.get(k)})
+_BKFRAG_DE.update({k: DE[k] for k in ("More", "Stop", "Cancel", "Copy", "Fix", "done", "No connection to MoveEye.", "set") if DE.get(k)})
 MORE_DE.update({k: DE[k] for k in ("Ask Blinki", "Questions about MoveEye, troubleshooting") if DE.get(k)})
 
 

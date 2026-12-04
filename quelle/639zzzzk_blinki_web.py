@@ -159,7 +159,7 @@ def blinki_say(jid, where="browser", n=0, lang=None):
     ok, err = tts_make(parts[n], L, tmp)
     sid = str(TTS.get("id") or "")
     if not ok or not re.fullmatch(r"[0-9a-f]{20}", sid) or not os.path.isfile(piper_cache_path(sid)):
-        return False, err or "speech failed", {}
+        return False, err or "speech failed", {"plain": parts[n], "more": n + 1 < len(parts)}   # the phone reads it itself (MWVoice)
     BLINKI["voices"].append(sid)
     return True, "", {"sid": sid, "more": n + 1 < len(parts), "n": len(parts)}
 
@@ -289,6 +289,8 @@ def render_page(page, active):                               # + 639zzzzk_blinki
     if "/*BLINKIDE*/" in out:
         out = out.replace("/*BLINKIDE*/", "Object.assign(I18N.de, " + json.dumps(_BKFRAG_DE, ensure_ascii=False).replace("</", "<\\/") + ");\n"
                           + blinki_js("de"), 1)
+    if "/*MWVOICE*/" in out:                                 # reading aloud on the phone: /blinki and /claude (MW_VOICE_JS, 639zzzzk_blinki_seite)
+        out = out.replace("/*MWVOICE*/", MW_VOICE_JS, 1)
     return out
 
 

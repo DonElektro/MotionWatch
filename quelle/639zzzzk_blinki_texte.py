@@ -272,6 +272,46 @@ BKFRAG_TX = {
     "Set up whisper.cpp": ("whisper.cpp einrichten", "Installer whisper.cpp", "Installa whisper.cpp", "Endrizzar whisper.cpp"),
     "Listen at the device now (test)": ("Jetzt am Gerät zuhören (Test)", "Écouter maintenant sur l’appareil (test)", "Ascolta ora sul dispositivo (prova)",
                                         "Tadlar ussa sin l’apparat (test)"),
+    # «already running» of «Listen at the device now (test)» inline instead of a popup (Besitzer 03.12.2026)
+    "MoveEye already listens at the device - started by %s (now: %s).": ("MoveEye hört am Gerät schon zu – gestartet durch %s (gerade: %s).",
+        "MoveEye écoute déjà sur l’appareil – lancé par %s (en ce moment : %s).", "MoveEye sta già ascoltando sul dispositivo – avviato da %s (ora: %s).",
+        "MoveEye taidla gia sin l’apparat – avvià da %s (ussa: %s)."),
+    "It stops by itself after a short silence - or stop it here.": ("Es hört nach kurzer Stille von selbst auf – oder hier beenden.",
+        "Il s’arrête tout seul après un court silence – ou arrête-le ici.", "Si ferma da solo dopo un breve silenzio – oppure fermalo qui.",
+        "El chala sez suenter in curt silenzi – u terminar qua."),
+    "the test from this page": ("den Test auf dieser Seite", "le test de cette page", "il test di questa pagina", "il test da questa pagina"),
+    "a voice conversation with Claude": ("ein Sprach-Gespräch mit Claude", "une conversation vocale avec Claude", "una conversazione vocale con Claude",
+                                         "in discurs a vusch cun Claude"),
+    "a conversation with Blinki": ("ein Gespräch mit Blinki", "une conversation avec Blinki", "una conversazione con Blinki", "in discurs cun Blinki"),
+    "a QR card": ("eine QR-Karte", "une carte QR", "una carta QR", "ina carta QR"),
+    "the button «Acknowledge»": ("die Taste «Quittieren»", "le bouton «Acquitter»", "il tasto «Conferma»", "la tasta «Quittar»"),
+    "clapping 2×": ("2× klatschen", "2 claquements", "2 battiti di mani", "2× batter las mauns"),
+    "a trigger at the device": ("einen Auslöser am Gerät", "un déclencheur sur l’appareil", "un comando sul dispositivo", "in impuls sin l’apparat"),
+    "recognises the words": ("erkennt die Worte", "reconnaît les mots", "riconosce le parole", "renconuscha ils pleds"),
+    "thinks about the answer": ("denkt über die Antwort nach", "réfléchit à la réponse", "pensa alla risposta", "pensa a la resposta"),
+    "Stop listening": ("Zuhören beenden", "Arrêter l’écoute", "Smetti di ascoltare", "Chalar da tadlar"),
+    "nothing is listening": ("gerade hört nichts zu", "rien n’écoute en ce moment", "al momento nulla è in ascolto", "ussa na taidla nagut"),
+    "Listening stopped.": ("Zuhören beendet.", "Écoute arrêtée.", "Ascolto interrotto.", "Tadlar terminà."),
+    "Blinki listens at the device - speak after the beep.": ("Blinki hört am Gerät zu – nach dem Piepton sprechen.",
+        "Blinki écoute sur l’appareil – parle après le bip.", "Blinki ascolta sul dispositivo – parla dopo il bip.",
+        "Blinki taidla sin l’apparat – discurrer suenter il bip."),
+    "MoveEye can not listen now: %s.": ("MoveEye kann jetzt nicht zuhören: %s.", "MoveEye ne peut pas écouter maintenant : %s.",
+                                         "MoveEye non può ascoltare ora: %s.", "MoveEye na po betg tadlar ussa: %s."),
+    "an alarm is running": ("ein Alarm läuft", "une alarme est en cours", "è in corso un allarme", "in alarm è en funcziun"),
+    "the siren is sounding": ("die Sirene läuft", "la sirène retentit", "la sirena suona", "la sirena tuna"),
+    "the wake-up alarm is ringing": ("der Wecker klingelt", "le réveil sonne", "la sveglia suona", "il svegliarin tschintschna"),
+    "Morse / radio reception is running": ("Morse- / Funk-Empfang läuft", "la réception morse / radio est en cours", "è in corso la ricezione morse / radio",
+                                           "la recepziun morse / radio è en funcziun"),
+    "the radio is playing": ("das Radio spielt", "la radio joue", "la radio è accesa", "il radio suna"),
+    "no microphone is chosen (settings: microphone)": ("kein Mikrofon gewählt (Einstellungen: Mikrofon)", "aucun microphone choisi (réglages : microphone)",
+                                                       "nessun microfono scelto (impostazioni: microfono)", "nagin microfon tschernì (parameters: microfon)"),
+    "it was just stopped": ("es wurde gerade beendet", "il vient d’être arrêté", "è appena stato fermato", "el è gist vegnì terminà"),
+    "Remove the key": ("Schlüssel entfernen", "Supprimer la clé", "Rimuovi la chiave", "Stizzar la clav"),
+    # reading aloud on the phone: iPhone / Safari only plays after a tap (Besitzer 03.12.2026)
+    "Listen to the answer": ("Antwort anhören", "Écouter la réponse", "Ascolta la risposta", "Tadlar la resposta"),
+    "The phone blocked the sound - tap «Listen to the answer».": ("Das Handy hat den Ton gesperrt – auf «Antwort anhören» tippen.",
+        "Le téléphone a bloqué le son – touche «Écouter la réponse».", "Il telefono ha bloccato l’audio – tocca «Ascolta la risposta».",
+        "Il telefonin ha bloccà il tun – tutgar «Tadlar la resposta»."),
     "Clapping 2× starts Blinki": ("2× klatschen startet Blinki", "2 claquements lancent Blinki", "2 battiti di mani avviano Blinki", "2× batter las mauns avvia Blinki"),
     "Only when clapping twice does nothing else (clap switch, wake-up alarm stay as they are). Off by default.": (
         "Nur wenn 2× klatschen sonst nichts tut (Klatschschalter und Wecker bleiben, wie sie sind). Ab Werk aus.",
@@ -341,7 +381,7 @@ for _k, _v in BKFRAG_TX.items():
     for _i, _L in enumerate(("fr", "it", "rm")):
         TRX[_L].setdefault(_k, _v[_i + 1])
 _BKFRAG_DE = {_k: DE.get(_k, _k) for _k in BKFRAG_TX}             # without the data zip: empty (the page is in the zip too)
-_BKFRAG_DE.update({k: DE[k] for k in ("More", "Stop", "Cancel", "Copy", "Fix", "done", "No connection to MoveEye.") if DE.get(k)})
+_BKFRAG_DE.update({k: DE[k] for k in ("More", "Stop", "Cancel", "Copy", "Fix", "done", "No connection to MoveEye.", "set") if DE.get(k)})
 MORE_DE.update({k: DE[k] for k in ("Ask Blinki", "Questions about MoveEye, troubleshooting") if DE.get(k)})
 
 # ---- the manual: a section «Blinki fragen» ---------------------------------------------------------------------------------------

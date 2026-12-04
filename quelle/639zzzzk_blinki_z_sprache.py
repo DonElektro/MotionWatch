@@ -53,7 +53,7 @@ for _k, _v in BLINKI_SPEECH_DEF.items():
 USER_SETTINGS_DENY.update(BLINKI_SPEECH_DEF)
 APPKEY_DENY_KEYS.update(BLINKI_SPEECH_DEF)
 BLINKI_SET.update({"blinki_clap": "bool", "blinki_btn": "bool", "blinki_cloud_stt": _bk_cfg_model})
-LISTEN = {"on": False, "why": "", "phase": "", "t0": 0.0, "buf": [], "bg": None, "speech_t": 0.0, "last_loud": 0.0, "msg": "", "jid": "", "lock": threading.Lock()}
+LISTEN = {"on": False, "why": "", "phase": "", "stop": False, "t0": 0.0, "buf": [], "bg": None, "speech_t": 0.0, "last_loud": 0.0, "msg": "", "jid": "", "lock": threading.Lock()}
 
 
 def blinki_stt_path():
@@ -212,6 +212,8 @@ def blinki_stt_upload(data, lang=None):
 # ---- at the device: listen to ONE sentence after a trigger --------------------------------------------------------------------
 def blinki_listen_block():
     """why MoveEye must not listen now ('' = it may)"""
+    if LISTEN.get("on") and LISTEN.get("stop"):
+        return "stopped by hand"                               # «⏹ Stop listening» on /blinki (blinki_listen_stop)
     try:
         if (globals().get("LED") or {}).get("alarm"):
             return "alarm"
@@ -242,7 +244,7 @@ def blinki_listen(why="button", beep=True):
     with LISTEN["lock"]:
         if LISTEN["on"]:
             return False, "already running"
-        LISTEN.update(on=True, why=why, phase="beep", t0=time.time(), buf=[], speech_t=0.0, last_loud=0.0, msg="", jid="")
+        LISTEN.update(on=True, why=why, phase="beep", stop=False, t0=time.time(), buf=[], speech_t=0.0, last_loud=0.0, msg="", jid="")
     if beep:
         log_event("sys", f"Blinki listens ({why})")
     try:
@@ -311,13 +313,56 @@ def _blinki_listen_run():
             LISTEN["msg"] = err; return
         LISTEN["jid"] = j["id"]
         t0 = time.time()
-        while j["state"] in ("wait", "think", "write") and time.time() - t0 < 400:
+        while j["state"] in ("wait", "think", "write") and time.time() - t0 < 400 and not LISTEN.get("stop"):
             time.sleep(0.3)
-        if j["text"]:
+        if j["text"] and not LISTEN.get("stop"):
             blinki_say(j["id"], "pi", 0, L)
     finally:
         LISTEN["buf"] = []
         LISTEN.update(on=False, phase="")
+
+
+# ---- «already running»: what listens, and a way to stop it (Besitzer 03.12.2026: no browser popup, say what runs) ----------------
+BLINKI_LISTEN_WHY = {"web test": "the test from this page", "claude": "a voice conversation with Claude", "session": "a conversation with Blinki",
+                     "QR card": "a QR card", "button": "the button «Acknowledge»", "2× clapped": "clapping 2×"}
+BLINKI_BLOCK_TXT = {"alarm": "an alarm is running", "siren": "the siren is sounding", "wake": "the wake-up alarm is ringing",
+                    "morse": "Morse / radio reception is running", "radio": "the radio is playing",
+                    "mic": "no microphone is chosen (settings: microphone)", "stopped by hand": "it was just stopped"}
+BLINKI_LISTEN_PHASE = {"beep": "listens", "listen": "listens", "stt": "recognises the words", "think": "thinks about the answer"}
+
+
+def blinki_listen_busy(L=None):
+    """what listens at the device right now -> None or {why, phase, text} (for the page instead of «already running»)"""
+    L = norm_lang(L)
+    ccv = bool((globals().get("CLAUDE_VOICE") or {}).get("on"))
+    bks = globals().get("BKS") or {}
+    if not (LISTEN.get("on") or ccv or (bks.get("on") and bks.get("src") == "device")):
+        return None
+    why = "claude" if ccv else ("session" if bks.get("on") and bks.get("src") == "device" and LISTEN.get("why") in ("", "session") else LISTEN.get("why") or "")
+    what = tr(BLINKI_LISTEN_WHY.get(why, "a trigger at the device"), L)
+    ph = tr(BLINKI_LISTEN_PHASE.get(LISTEN.get("phase") or "", "listens"), L)
+    return {"why": why, "phase": LISTEN.get("phase") or "", "text": tr("MoveEye already listens at the device - started by %s (now: %s).", L) % (what, ph)
+            + " " + tr("It stops by itself after a short silence - or stop it here.", L)}
+
+
+def blinki_listen_stop(why="page"):
+    """«⏹ Stop listening»: ends a conversation at the device (Claude / Blinki) and the listening now; the alarm is never touched"""
+    done = False
+    try:
+        if (globals().get("CLAUDE_VOICE") or {}).get("on") and "claude_voice_end" in globals():
+            done = bool(claude_voice_end(why)) or done
+    except Exception:
+        pass
+    try:
+        bks = globals().get("BKS") or {}
+        if bks.get("on") and bks.get("src") == "device" and "blinki_session_end" in globals():
+            done = bool(blinki_session_end(why)) or done
+    except Exception:
+        pass
+    if LISTEN.get("on"):
+        LISTEN["stop"] = True; done = True
+        log_event("sys", "Blinki: listening stopped (%s)" % why)
+    return done
 
 
 _SoundEvents_feed_blinki = SoundEvents.feed
@@ -412,7 +457,15 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_blin
         elif a == "engine":
             ok_, err = blinki_install("stt")
         elif a == "listen":
+            busy = blinki_listen_busy(L)
+            if busy:                                           # instead of «already running»: what listens and how to stop it
+                return reply({"ok": False, "error": busy["text"], "busy": busy, "state": blinki_page_state(L)}, 409)
             ok_, err = blinki_listen("web test")
+            if not ok_ and err.startswith("not now: "):            # say why in words (not «not now: mic»)
+                why = err[len("not now: "):]
+                err = tr("MoveEye can not listen now: %s.", L) % tr(BLINKI_BLOCK_TXT.get(why, why), L)
+        elif a == "stop_listen":
+            ok_ = blinki_listen_stop("page"); err = "" if ok_ else "nothing is listening"
         else:
             ok_, err = False, "unknown action"
         return reply({"ok": ok_, "error": None if ok_ else tr_err(err, L), "state": blinki_page_state(L)}, 200 if ok_ else 400)

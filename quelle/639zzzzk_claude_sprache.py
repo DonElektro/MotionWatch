@@ -194,7 +194,7 @@ def ccv_say_job(j, L, sid=None):
     with CCV["lock"]:
         CCV["gen"] += 1; gen = CCV["gen"]
         CCV["say"] += 1; me = CCV["say"]
-        CCV.update(talking=True, cut=False)
+        CCV.update(talking=True, cut=False, say_err="")
     n, t0 = 0, time.time()
 
     def gone():
@@ -207,7 +207,8 @@ def ccv_say_job(j, L, sid=None):
                 ok_, e = tts_say(units[n], L)
                 n += 1
                 if not ok_:
-                    CCV["msg"] = str(e)[:120]; break
+                    CCV["msg"] = CCV["say_err"] = str(e)[:120]
+                    log_event("sys", "Claude: reading aloud on the loudspeaker failed: %s" % CCV["msg"]); break
                 t1 = time.time()
                 while time.time() - t1 < 0.4 and not SOUND.get("playing") and not gone():
                     time.sleep(0.05)
@@ -294,7 +295,7 @@ def ccv_listen_once(L, sid):
     with LISTEN["lock"]:
         if LISTEN["on"]:
             return "", "already running"
-        LISTEN.update(on=True, why="claude", phase="beep", t0=time.time(), buf=[], speech_t=0.0, last_loud=0.0, msg="", jid="")
+        LISTEN.update(on=True, why="claude", phase="beep", stop=False, t0=time.time(), buf=[], speech_t=0.0, last_loud=0.0, msg="", jid="")
     try:
         while True:
             time.sleep(0.1)
@@ -493,7 +494,7 @@ def ccv_view():
     return {"on": bool(CCV["on"]), "phase": CCV["phase"] if CCV["on"] else "", "cid": CCV["cid"] if CCV["on"] else "", "talking": bool(CCV["talking"]),
             "left": max(0, int(ccv_idle() - (now - CCV["t_last"]))) if CCV["on"] else 0, "idle": ccv_idle(), "stt": ccv_stt_ok(),
             "who": CCV["who"] if CCV["on"] else "", "block": ccv_block(), "blinki": bool((globals().get("BLINKI_SES") or {}).get("on")),
-            "qr": bool(CFG.get("qrk_on"))}
+            "qr": bool(CFG.get("qrk_on")), "say_err": tr_err(CCV.get("say_err") or "", CFG.get("lang")) if CCV.get("say_err") else ""}
 
 
 _cc_state_ccv = cc_state
@@ -532,7 +533,8 @@ def ccv_phone_piece(text, fin, n, L):
     ok_, err = tts_make(units[n], L, tmp)
     sid = str(TTS.get("id") or "")
     if not ok_ or not re.fullmatch(r"[0-9a-f]{20}", sid) or not os.path.isfile(piper_cache_path(sid)):
-        return False, err or "speech failed", {}
+        # no voice on the device (no Piper, no old voice): the plain piece, the phone reads it with its own voice (MWVoice.speak)
+        return False, err or "speech failed", {"plain": units[n], "more": n + 1 < len(units) or not fin, "n": len(units)}
     BLINKI["voices"].append(sid)
     return True, "", {"sid": sid, "more": n + 1 < len(units) or not fin, "n": len(units)}
 
@@ -681,6 +683,7 @@ for _k, _v in CCV_TX.items():
     for _i, _L in enumerate(("fr", "it", "rm")):
         TRX[_L].setdefault(_k, _v[_i + 1])
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCV_TX})
+_CC_DE.update({_k: DE[_k] for _k in ("Listen to the answer", "The phone blocked the sound - tap «Listen to the answer».") if DE.get(_k)})
 
 # ---- the manual: a section after «Chatten mit Claude» -------------------------------------------------------------------------------
 _HELP_CCV = {
