@@ -669,8 +669,8 @@ def tausch_delete(who, fid, lang=None):
     return True, ""
 
 
-def tausch_mkdir(who, name, lang=None):
-    if "files_up" not in who["perms"] or not CFG.get("tausch_on", True):
+def tausch_mkdir(who, name, lang=None, parent=""):
+    if "files_up" not in who["perms"] or not CFG.get("tausch_on", True) or parent:      # subfolders: only 639zzzzk_claude_werkzeuge («🤖 Claude»)
         return False, tr("You may not create folders.", lang)
     root = _tz_load()
     if root is None:
@@ -1483,7 +1483,7 @@ def smalltv_routes(app, reply, body):                     # + 639zzc: /tausch, /
             if not who["perms"]:
                 return reply({"ok": False, "error": tr("not allowed for your user", L)}, 403)
             area = "mine" if request.args.get("area") == "mine" else "all"
-            j = tausch_list(who, area, str(request.args.get("folder") or "")[:80], L)
+            j = tausch_list(who, area, str(request.args.get("folder") or "")[:300], L)
             return reply(j)
         d = body()
         L = norm_lang(d.get("lang") or CFG.get("lang"))
@@ -1499,7 +1499,7 @@ def smalltv_routes(app, reply, body):                     # + 639zzc: /tausch, /
         elif a == "delete":
             ok, err = tausch_delete(who, str(d.get("id") or ""), L); res = {}
         elif a == "mkdir":
-            ok, err = tausch_mkdir(who, d.get("name"), L); res = {}
+            ok, err = (tausch_mkdir(who, d.get("name"), L, parent=str(d.get("parent") or "")[:300]) if d.get("parent") else tausch_mkdir(who, d.get("name"), L)); res = {}
         elif a == "rmdir":
             ok, err = tausch_rmdir(who, str(d.get("name") or ""), bool(d.get("force")), L); res = {}
         elif a in ("newtext", "newchat"):
@@ -1630,7 +1630,7 @@ def smalltv_routes(app, reply, body):                     # + 639zzc: /tausch, /
     def tausch_guest_listing(token):
         if not guest_gate(token):
             return reply({"ok": False}, 404)
-        return reply(tausch_guest_list(str(request.args.get("folder") or "")[:80]))
+        return reply(tausch_guest_list(str(request.args.get("folder") or "")[:300]))
 
     @app.route("/g/<token>/tausch/text/<fid>")
     def tausch_guest_text(token, fid):
@@ -1849,6 +1849,7 @@ Object.assign(I18N.de, /*TZDE*/{});
   const when = s => { const d = new Date(s * 1000); return d.toLocaleDateString() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); };
   const has = p => S.j && (S.j.perms || []).includes(p);
   const msg = (txt, bad) => { const m = $("#tz-msg"); m.hidden = !txt; m.textContent = txt || ""; m.classList.toggle("bad", !!bad); };
+  const tzClaude = f => f === "🤖 Claude" || String(f || "").startsWith("🤖 Claude › ");       // subfolders only there (639zzzzk_claude_werkzeuge)
   async function load() {
     clearTimeout(S.poll);
     let j = null;
@@ -1874,11 +1875,14 @@ Object.assign(I18N.de, /*TZDE*/{});
     else if (!S.jobs.some(x => x.err)) msg("");
     $("#tz-t-all").classList.toggle("on", S.area === "all"); $("#tz-t-mine").classList.toggle("on", S.area === "mine");
     const canUp = has("files_up") && j.on && !st.problem;
-    $("#tz-upb").hidden = !canUp; $("#tz-mkd").hidden = !(canUp && S.area === "all" && !S.folder); $("#tz-mkt").hidden = $("#tz-mkc").hidden = !canUp;
+    $("#tz-upb").hidden = !canUp; $("#tz-mkd").hidden = !(canUp && S.area === "all" && (!S.folder || (j.me && j.me.admin && tzClaude(S.folder)))); $("#tz-mkt").hidden = $("#tz-mkc").hidden = !canUp;
     $("#tz-hint").textContent = S.area === "mine" ? (j.me && j.me.admin ? "🔒 " + t("Only you see these files. As administrator you also see the private files of the others.") : "🔒 " + t("Only you (and the administrator) see these files."))
       : (canUp ? t("Everybody with access to MoveEye sees these files. Upload with the button or drag files onto the page.") : t("Everybody with access to MoveEye sees these files."));
     const cr = $("#tz-crumb"); cr.hidden = !S.folder; cr.textContent = "";
-    if (S.folder) { const a = el("a", "", "📂 " + t("For everyone")); a.onclick = () => { S.folder = ""; load(); }; cr.append(a, el("span", "mut", "›"), el("b", "", S.folder)); }
+    if (S.folder) { const a = el("a", "", "📂 " + t("For everyone")); a.onclick = () => { S.folder = ""; load(); }; cr.append(a);
+      const ps = S.folder.split(" › ");
+      ps.forEach((p, k) => { const full = ps.slice(0, k + 1).join(" › "); cr.append(el("span", "mut", "›"));
+        if (k === ps.length - 1) cr.append(el("b", "", p)); else { const b = el("a", "", p); b.onclick = () => { S.folder = full; load(); }; cr.append(b); } }); }
     $("#tz-body").classList.toggle("tz-list", S.view === "list"); $("#tz-view").textContent = S.view === "list" ? "▦" : "☰";
     $("#tz-view").title = S.view === "list" ? t("Grid") : t("List");
     const g = $("#tz-grid"); g.textContent = "";
@@ -1890,7 +1894,7 @@ Object.assign(I18N.de, /*TZDE*/{});
     fs.sort(cmp);
     (qq || kd ? [] : (j.folders || [])).forEach(d => {
       const it = el("div", "tz-it tz-dir"), th = el("div", "th", "📁"), tx = el("div", "tx");
-      tx.append(el("div", "nm", d.name), el("div", "mt", d.n + " " + t(d.n === 1 ? "file" : "files") + (d.n ? " · " + fmt(d.size) : "") + (d.by ? " · " + d.by : "")));
+      tx.append(el("div", "nm", S.folder && d.name.startsWith(S.folder + " › ") ? d.name.slice(S.folder.length + 3) : d.name), el("div", "mt", d.n + " " + t(d.n === 1 ? "file" : "files") + (d.n ? " · " + fmt(d.size) : "") + (d.by ? " · " + d.by : "")));
       it.append(th, tx); it.onclick = () => { S.folder = d.name; load(); };
       if (d.rm) { const ac = el("div", "ac"), b = el("button", "sec", "🗑"); b.type = "button"; b.title = t("Delete");
         b.onclick = async ev => { ev.stopPropagation(); if (!confirm((d.n ? t("Delete the folder with all its files?") : t("Delete the folder?")) + "\n" + d.name)) return;
@@ -2077,8 +2081,8 @@ Object.assign(I18N.de, /*TZDE*/{});
   $("#tz-mkt").onclick = async () => { const f = await mkFile("newtext", "Name of the new text (.txt or .md)", "Notes.txt"); if (f) openText(f); };
   $("#tz-mkc").onclick = async () => { const f = await mkFile("newchat", "Name of the new chat", ""); if (f) openChat(f); };
   /*TZEDIT*/
-  $("#tz-mkd").onclick = async () => { const n = prompt(t("Name of the new folder")); if (!n) return;
-    const r = await post("/api/tausch", {action: "mkdir", name: n, lang: LANG}); if (!r.ok) msg("⚠ " + (r.error || "error"), true); else { msg(""); load(); } };
+  $("#tz-mkd").onclick = async () => { const sub = !!S.folder && tzClaude(S.folder); const n = prompt(t(sub ? "New subfolder" : "Name of the new folder")); if (!n) return;
+    const r = await post("/api/tausch", Object.assign({action: "mkdir", name: n, lang: LANG}, sub ? {parent: S.folder} : {})); if (!r.ok) msg("⚠ " + (r.error || "error"), true); else { msg(""); load(); } };
   ["all", "mine"].forEach(a => { $("#tz-t-" + a).onclick = () => { S.area = a; S.folder = ""; load(); }; });
   ["#tz-q", "#tz-kind", "#tz-sort"].forEach(s => $(s).addEventListener("input", () => S.j && paint()));
   $("#tz-view").onclick = () => { S.view = S.view === "list" ? "grid" : "list"; try { localStorage.setItem("tausch-view", S.view); } catch (e) {} paint(); };
@@ -2375,6 +2379,7 @@ _HX_TAUSCH = {
     "Upload": ("Hochladen", "Envoyer", "Carica", "Chargiar si"),
     "New folder": ("Neuer Ordner", "Nouveau dossier", "Nuova cartella", "Nov ordinatur"),
     "Name of the new folder": ("Name des neuen Ordners", "Nom du nouveau dossier", "Nome della nuova cartella", "Num dal nov ordinatur"),
+    "New subfolder": ("Neuer Unterordner", "Nouveau sous-dossier", "Nuova sottocartella", "Nov sutordinatur"),
     "Search": ("Suchen", "Rechercher", "Cerca", "Tschertgar"),
     "All types": ("Alle Arten", "Tous les types", "Tutti i tipi", "Tut las sorts"),
     "Pictures": ("Bilder", "Images", "Immagini", "Maletgs"),

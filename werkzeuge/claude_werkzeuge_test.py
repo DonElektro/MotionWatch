@@ -309,7 +309,7 @@ C.update(claude_files_on=True, claude_code_on=True, claude_web_on=True)
 C["blinki_cloud_fmt"] = "openai"; n0 = len(cl.reqs)
 j, e = ask("LISTE im OpenAI-Format")
 b1 = cl.reqs[n0]["body"]
-ok([t["function"]["name"] for t in b1.get("tools") or []] == ["backpack_list", "backpack_read", "backpack_write"], "OpenAI: nur die Ordner-Werkzeuge, kein Code")
+ok([t["function"]["name"] for t in b1.get("tools") or []] == ["backpack_list", "backpack_read", "backpack_write", "backpack_mkdir"], "OpenAI: nur die Ordner-Werkzeuge, kein Code")
 ok(cl.reqs[-1]["body"]["messages"][-1]["role"] == "tool" and "notizen/" in cl.reqs[-1]["body"]["messages"][-1]["content"], "OpenAI: tool_calls → Ergebnis")
 C["blinki_cloud_fmt"] = "anthropic"
 # ---- by voice the same tools

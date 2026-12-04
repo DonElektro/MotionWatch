@@ -430,7 +430,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     if (!b.ab) { b.ab = E("div", "cc-acts"); b.it.insertBefore(b.ab, b.txt); }
     if (b.abn === list.length) return; b.abn = list.length; b.ab.textContent = "";
     const pvf = [];
-    const OP = {list: "listed", read: "read", write: "created", ask: "asks to overwrite (say the phrase)", upload: "loaded into the sandbox", saved: "saved"};
+    const OP = {list: "listed", read: "read", write: "created", ask: "asks to overwrite (say the phrase)", upload: "loaded into the sandbox", saved: "saved", mkdir: "folder ready", outdir: "code results go here"};
     list.forEach(a => {
       if (a.k === "code") {
         const d = E("details", "cc-x"); d.appendChild(E("summary", "", t("Code") + (a.tool ? " · " + a.tool : "") + (a.rc != null ? " · rc " + a.rc : "") + (a.err ? " · ⚠ " + t("Error") : "")));
@@ -654,7 +654,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     const box = $i("cc-tl-in"); if (box.contains(document.activeElement)) return; box.textContent = "";
     const tg = (key, on, label, note, dis) => { const l = E("label", "tg"), i = E("input"); i.type = "checkbox"; i.checked = !!on; i.disabled = !!dis; i.onchange = () => setTool(key, i.checked);
       l.append(i, E("span", "", label)); box.appendChild(l); if (note) box.appendChild(E("div", "mut", note)); };
-    tg("claude_files_on", T.files_on, "📁 " + t("Folder «🤖 Claude» in the digital backpack"), t("Claude may list and read the files there and create new ones (.txt, .md, .csv). Overwriting only after your phrase, never deleting. No other folders, no data of MoveEye."));
+    tg("claude_files_on", T.files_on, "📁 " + t("Folder «🤖 Claude» in the digital backpack"), t("Claude may list and read the files there (also in subfolders), create new ones (.txt, .md, .csv) and make subfolders. Overwriting only after your phrase. No other folders, no data of MoveEye."));
     const row = E("div", "row"); const num = (key, val, label, lo, hi) => { const l = E("label"), i = E("input"); i.type = "number"; i.min = lo; i.max = hi; i.value = val;
       i.onchange = () => setTool(key, +i.value); l.append(E("span", "", label + " "), i); row.appendChild(l); };
     num("claude_files_mb", T.files_mb, t("Space in total (MB)"), 10, 20000); num("claude_file_mb", T.file_mb, t("Per file (MB)"), 1, 200);
