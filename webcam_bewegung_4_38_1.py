@@ -379,7 +379,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_38_1.zip"
-ZD_SHA256 = "0e9709921da12836c64b6d360cc31a7e48a32d9b56a971874c2ade30cb280c6b"
+ZD_SHA256 = "894431196004a610a511eb6b45feb8d33fda777e218db86dd09cd08f5c591ed3"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -84774,8 +84774,8 @@ def tausch_delete(who, fid, lang=None):
 	return True,""
 
 
-def tausch_mkdir(who, name, lang=None, parent=""):
-	if "files_up"not in who["perms"]or not CFG.get("tausch_on",True)or parent:
+def tausch_mkdir(who, name, lang=None):
+	if "files_up"not in who["perms"]or not CFG.get("tausch_on",True):
 		return False,tr("You may not create folders.",lang)
 	root=_tz_load()
 	if root is None:
@@ -85588,7 +85588,7 @@ def smalltv_routes(app, reply, body):
 			if not who["perms"]:
 				return reply({"ok":False,"error":tr("not allowed for your user",L)},403)
 			area="mine"if request.args.get("area")=="mine"else "all"
-			j=tausch_list(who,area,str(request.args.get("folder")or "")[:300],L)
+			j=tausch_list(who,area,str(request.args.get("folder")or "")[:80],L)
 			return reply(j)
 		d=body()
 		L=norm_lang(d.get("lang")or CFG.get("lang"))
@@ -85604,7 +85604,7 @@ def smalltv_routes(app, reply, body):
 		elif a=="delete":
 			ok,err=tausch_delete(who,str(d.get("id")or ""),L);res={}
 		elif a=="mkdir":
-			ok,err=(tausch_mkdir(who,d.get("name"),L,parent=str(d.get("parent")or "")[:300])if d.get("parent")else tausch_mkdir(who,d.get("name"),L));res={}
+			ok,err=tausch_mkdir(who,d.get("name"),L);res={}
 		elif a=="rmdir":
 			ok,err=tausch_rmdir(who,str(d.get("name")or ""),bool(d.get("force")),L);res={}
 		elif a in("newtext","newchat"):
@@ -85735,7 +85735,7 @@ def smalltv_routes(app, reply, body):
 	def tausch_guest_listing(token):
 		if not guest_gate(token):
 			return reply({"ok":False},404)
-		return reply(tausch_guest_list(str(request.args.get("folder")or "")[:300]))
+		return reply(tausch_guest_list(str(request.args.get("folder")or "")[:80]))
 
 	@app.route("/g/<token>/tausch/text/<fid>")
 	def tausch_guest_text(token,fid):
@@ -85869,7 +85869,6 @@ _HX_TAUSCH = _zd('639zzc_datentausch/HX_TAUSCH', _zd_hx_en((
 	'Upload',
 	'New folder',
 	'Name of the new folder',
-	'New subfolder',
 	'Search',
 	'All types',
 	'Pictures',
@@ -103259,25 +103258,6 @@ zd_exec(CLAUDE_WERKZEUGE_PY, '639zzzzk_claude_werkzeuge.py')
 
 CLAUDE_VORSCHAU_PY = _zd('639zzzzk_claude_x_vorschau/CLAUDE_VORSCHAU_PY', "")
 zd_exec(CLAUDE_VORSCHAU_PY, '639zzzzk_claude_x_vorschau.py')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-_CCW_KEYS = {"claude_web_on": True, "claude_web_max": 5, "claude_web_block": ""}
-USER_SETTINGS_DENY.update(_CCW_KEYS); APPKEY_DENY_KEYS.update(_CCW_KEYS)
-CLAUDE_INTERNET_PY = _zd('639zzzzk_claude_y_internet/CLAUDE_INTERNET_PY', "")
-zd_exec(CLAUDE_INTERNET_PY, '639zzzzk_claude_y_internet.py')
 
 
 
