@@ -41,24 +41,26 @@ for _k, _v in CCF_DEF.items():
         FACTORY_CFG.setdefault(_k, _v)
 CCF_ROOT = "🤖 Claude"
 CCF_SEP = " › "
-CCF_WRITE_EXT = ("txt", "md", "csv")
-CCF_TEXT_EXT = {"txt", "md", "csv", "tsv", "json", "log", "xml", "yaml", "yml", "ini", "toml", "conf", "cfg", "gpx", "kml", "html", "htm", "srt", "vtt"}
+CCF_WRITE_EXT = ("txt", "md", "csv", "svg", "json")
+CCF_TEXT_EXT = {"txt", "md", "csv", "tsv", "json", "log", "xml", "yaml", "yml", "ini", "toml", "conf", "cfg", "gpx", "kml", "html", "htm", "srt", "vtt",
+                "svg", "css", "js", "py", "sh", "geojson", "ics", "vcf", "sql", "rst", "tex"}
 CCF_IMG = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
 CCF_TEXT_CHARS = 100000                     # what one read gives Claude at most
 CCF_READ_MAX = 25 * 1024 * 1024             # a file MoveEye reads at all (PDF)
 CCF_ROUNDS = 10                             # requests for one answer (tools, pause_turn)
 CCF_PENDING_S = 300.0                       # an open «overwrite?» waits this long for the phrase
-CCF_DEPTH = 3
+CCF_DEPTH = 8                               # subfolders below «🤖 Claude»
+CCF_FOLDER_MAX = 240                        # whole folder name «🤖 Claude › a › b» (the API takes 300)
 CCX_TOOL_TYPES = ("code_execution_20260521", "code_execution_20250825")
 CCX_FILES_BETA = ""                         # the Files API needs no beta header any more (12/2026)
 CCX_PRICE_URL = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool"
 _CCX_FID = re.compile(r"^[A-Za-z0-9_\-]{6,120}$")
 CCF = {"lock": threading.RLock(), "pending": {}}
-CCF_SYS = (" You have tools for ONE folder of the user's digital backpack, «🤖 Claude» (list, read, create new text files). You cannot see "
-           "other folders and you cannot control MoveEye. Files are never deleted; an existing file is only overwritten after the user "
-           "confirms with a phrase in the next message.")
+CCF_SYS = (" You have tools for ONE folder of the user's digital backpack, «🤖 Claude» (list, read, create new text files, create subfolders; "
+           "paths like «notes/2026/list.md»). You cannot see other folders and you cannot control MoveEye. Files are never deleted; an existing "
+           "file is only overwritten after the user confirms with a phrase in the next message.")
 CCX_SYS = (" You can run code in Anthropic's sandbox (code_execution). To give the user a file, save it in $OUTPUT_DIR: MoveEye stores it "
-           "as a new file in the folder «🤖 Claude». backpack_to_sandbox loads a file of that folder into the sandbox.")
+           "as a new file in the folder «🤖 Claude» (or in the subfolder chosen with backpack_output_folder). backpack_to_sandbox loads a file of that folder into the sandbox.")
 CCF_PATHS = ("/api/claude/tools",)
 CC_PATHS = tuple(CC_PATHS) + CCF_PATHS
 APPKEY_DENY_PATHS.update(CCF_PATHS)
@@ -88,7 +90,7 @@ def ccf_is_mine(folder):
 
 def ccf_folder(dirs):
     n = CCF_ROOT + "".join(CCF_SEP + d for d in dirs)
-    return n if len(n) <= 40 else None
+    return n if len(n) <= CCF_FOLDER_MAX else None
 
 
 def ccf_split(path, want_file=True):
@@ -142,16 +144,43 @@ def ccf_ensure():
     return True
 
 
-def _ccf_mkdirs(root, dirs):
+def _ccf_mkdirs(root, dirs, who="Claude"):
     for k in range(1, len(dirs) + 1):
         n = ccf_folder(dirs[:k])
+        if n is None:
+            return "The folder path is too long."
         if not any(x["name"] == n for x in TZ["folders"]):
             if len(TZ["folders"]) >= TZ_MAX_FOLDERS:
                 return "Too many folders in the digital backpack."
-            TZ["folders"].append({"name": n, "by": "admin", "by_name": "Claude", "t": int(time.time())})
+            TZ["folders"].append({"name": n, "by": "admin", "by_name": who, "t": int(time.time())})
     TZ["folders"].sort(key=lambda x: x["name"].lower())
     _tz_folders_save(root)
     return ""
+
+
+def ccf_mkdir(path, who="Claude"):
+    """(ok, English message, shown path) - a subfolder of «🤖 Claude» (parents are made); an existing one is fine"""
+    if not ccf_on():
+        return False, "The folder «🤖 Claude» is switched off.", ""
+    r, why = ccf_split(path, want_file=False)
+    if r is None:
+        return False, why, ""
+    dirs = r[0]
+    if not dirs:
+        return False, "The path needs a folder name.", ""
+    ccf_ensure()
+    root = _tz_load()
+    if root is None:
+        return False, "The digital backpack is not available (storage missing).", ""
+    show = ccf_show(dirs)
+    with TZ["lock"]:
+        if any(x["name"] == ccf_folder(dirs) for x in TZ["folders"]):
+            return True, "exists", show
+        err = _ccf_mkdirs(root, dirs, who)
+    if err:
+        return False, err, ""
+    log_event("web", "Digital backpack: %s created the folder «%s/%s»" % (who, CCF_ROOT, show))
+    return True, "created", show
 
 
 def ccf_find(folder, name):
@@ -280,7 +309,7 @@ def ccf_write(path, content, overwrite_ok=False, who="Claude"):
         return False, why, {}
     dirs, name = r
     if tausch_ext(name) not in CCF_WRITE_EXT:
-        return False, "Only .txt, .md and .csv files can be written.", {}
+        return False, "Only .txt, .md, .csv, .svg and .json files can be written.", {}
     if not isinstance(content, str):
         return False, "invalid value", {}
     enc = content.encode("utf-8")
@@ -326,7 +355,7 @@ def ccf_write(path, content, overwrite_ok=False, who="Claude"):
     return True, ("overwritten" if old is not None else "created"), {"fid": m["id"], "path": show, "link": "/tausch/dl/" + m["id"]}
 
 
-def ccf_save_bytes(name, data, who="Claude"):
+def ccf_save_bytes(name, data, who="Claude", dirs=()):
     """a file the sandbox made -> a NEW file in «🤖 Claude» (a free name; programs refused like in the backpack)"""
     n, why = tausch_clean_name(name or "datei")
     if n is None:
@@ -340,10 +369,16 @@ def ccf_save_bytes(name, data, who="Claude"):
     root = _tz_load()
     if root is None:
         return False, "The digital backpack is not available (storage missing).", {}
+    dirs = list(dirs or [])
+    fo = ccf_folder(dirs) or CCF_ROOT
     with TZ["lock"]:
-        n = _tz_unique(n, "all", CCF_ROOT, "admin")
+        if fo != CCF_ROOT and not any(x["name"] == fo for x in TZ["folders"]):
+            e2 = _ccf_mkdirs(root, dirs, who)
+            if e2:
+                return False, e2, {}
+        n = _tz_unique(n, "all", fo, "admin")
         fid = secrets.token_hex(8)
-        m = {"id": fid, "name": n, "area": "all", "folder": CCF_ROOT, "owner": "admin", "owner_name": who, "size": len(data),
+        m = {"id": fid, "name": n, "area": "all", "folder": fo, "owner": "admin", "owner_name": who, "size": len(data),
              "t": int(time.time()), "kind": tausch_type(n)[1], "thumb": None if tausch_type(n)[1] in ("image", "video", "pdf") else False, "ver": 1}
         try:
             with open(os.path.join(root, "f", fid + ".bin"), "wb") as f:
@@ -357,8 +392,8 @@ def ccf_save_bytes(name, data, who="Claude"):
             tausch_thumb_queue(fid)
         except Exception:
             pass
-    log_event("web", "Digital backpack: %s created «%s/%s» (%d bytes, from the sandbox)" % (who, CCF_ROOT, n, len(data)))
-    return True, "created", {"fid": fid, "path": n, "link": "/tausch/dl/" + fid}
+    log_event("web", "Digital backpack: %s created «%s/%s» (%d bytes, from the sandbox)" % (who, CCF_ROOT, ccf_show(dirs, n), len(data)))
+    return True, "created", {"fid": fid, "path": ccf_show(dirs, n), "link": "/tausch/dl/" + fid}
 
 
 # ---- the Files API of Anthropic (only uploads of MoveEye, only downloads of what the sandbox made) -------------------------------------
@@ -429,24 +464,34 @@ CCF_TOOLS = (
                       "path: a subfolder like «notes/2026», empty for the top.", {"path": {"type": "string"}}, []),
     ("backpack_read", "Read a file of the folder «🤖 Claude»: text files, PDF (as text) and pictures. path relative to the folder, e.g. «notes/list.md».",
      {"path": {"type": "string"}}, ["path"]),
-    ("backpack_write", "Create a NEW text file (.txt, .md or .csv) in the folder «🤖 Claude»; subfolders are made. An existing file is never "
+    ("backpack_write", "Create a NEW text file (.txt, .md, .csv, .svg or .json) in the folder «🤖 Claude»; subfolders are made. An existing file is never "
                        "overwritten silently: set overwrite=true and MoveEye asks the user to confirm in the next message.",
      {"path": {"type": "string"}, "content": {"type": "string"}, "overwrite": {"type": "boolean"}}, ["path", "content"]),
 )
+CCF_MKDIR_TOOL = ("backpack_mkdir", "Create a subfolder in the folder «🤖 Claude» (parents are made too), e.g. «notes/2026». "
+                  "Only inside «🤖 Claude», at most %d levels." % CCF_DEPTH, {"path": {"type": "string"}}, ["path"])
+CCX_OUT_TOOL = ("backpack_output_folder", "Choose the subfolder of «🤖 Claude» where the files of the code sandbox ($OUTPUT_DIR) are stored "
+                "for this answer (made if missing); empty = the top of «🤖 Claude».", {"path": {"type": "string"}}, [])
 CCX_UP_TOOL = ("backpack_to_sandbox", "Load a file of the folder «🤖 Claude» into the code sandbox (it arrives as a container upload).",
                {"path": {"type": "string"}}, ["path"])
 
 
 def ccf_tool_defs(fmt):
-    lst = list(CCF_TOOLS) if ccf_on() else []
+    lst = (list(CCF_TOOLS) + [CCF_MKDIR_TOOL]) if ccf_on() else []
     if ccf_on() and fmt == "anthropic" and ccx_on():
-        lst.append(CCX_UP_TOOL)
+        lst += [CCX_UP_TOOL, CCX_OUT_TOOL]
     if fmt == "anthropic":
         return [{"name": n, "description": d, "input_schema": {"type": "object", "properties": p, "required": r}} for n, d, p, r in lst]
     return [{"type": "function", "function": {"name": n, "description": d, "parameters": {"type": "object", "properties": p, "required": r}}} for n, d, p, r in lst]
 
 
 def ccf_act(j, **a):
+    m = str(a.get("msg") or "")
+    for pre in ("No such file in «🤖 Claude»", "Upload failed", "The storage cannot be written to", "the Files API answered"):
+        if m.startswith(pre):
+            a["msg"] = pre + "."                               # a fixed text: the chat translates it (639zzzzk_claude_chat_seite)
+    if m.startswith("This file exists already and was NOT changed"):
+        a["msg"] = "This file exists already."
     j.setdefault("acts", []).append(a)
     if len(j["acts"]) > 60:
         del j["acts"][:-60]
@@ -483,6 +528,20 @@ def ccf_run_tool(j, name, args, fmt):
                     "«%s». Tell the user this in one short sentence." % ph), False
         ccf_act(j, k="file", op="write", path=info.get("path") or path, ok=ok_, msg="" if ok_ else msg, link=info.get("link", ""), fid=info.get("fid", ""))
         return ("Created «%s» in «🤖 Claude»." % info["path"]) if ok_ else msg, not ok_
+    if name == "backpack_mkdir":
+        ok_, msg, show = ccf_mkdir(path)
+        ccf_act(j, k="file", op="mkdir", path=show or path, ok=ok_, msg="" if ok_ else msg)
+        return (("Folder «%s» is ready in «🤖 Claude»." % show) if ok_ else msg), not ok_
+    if name == "backpack_output_folder" and ccx_on() and fmt == "anthropic":
+        if not path.strip().strip("/"):
+            j["_outdir"] = []
+            ccf_act(j, k="file", op="outdir", path="/", ok=True, msg="")
+            return "Files of the sandbox go to the top of «🤖 Claude».", False
+        ok_, msg, show = ccf_mkdir(path)
+        if ok_:
+            j["_outdir"] = ccf_split(path, want_file=False)[0][0]
+        ccf_act(j, k="file", op="outdir", path=show or path, ok=ok_, msg="" if ok_ else msg)
+        return (("Files of the sandbox go to «%s»." % show) if ok_ else msg), not ok_
     if name == "backpack_to_sandbox" and ccx_on() and fmt == "anthropic":
         r, why = ccf_split(path)
         root = _tz_load()
@@ -648,7 +707,7 @@ def _ccf_fetch(j, fids):
         j["_got"].append(fid)
         try:
             nm, data = ccx_download(fid)
-            ok_, msg, info = ccf_save_bytes(nm, data)
+            ok_, msg, info = ccf_save_bytes(nm, data, dirs=j.get("_outdir") or ())
         except (OSError, RuntimeError, ValueError, _cchttp.HTTPException) as e:
             ok_, msg, info, nm = False, blinki_scrub(str(e))[:120], {}, fid
         ccf_act(j, k="file", op="saved", path=info.get("path") or nm, ok=ok_, msg="" if ok_ else msg, link=info.get("link", ""), fid=info.get("fid", ""))
@@ -843,7 +902,85 @@ def tausch_list(who, area="all", folder="", lang=None):         # + 639zzzzk_cla
             ccf_ensure()
         except Exception:
             pass
-    return _tausch_list_ccf(who, area, folder, lang)
+    out = _tausch_list_ccf(who, area, folder, lang)
+    try:
+        if isinstance(out, dict) and out.get("ok") and area == "all":
+            ccf_nest(out, who, folder)
+    except Exception:
+        pass
+    return out
+
+
+def _ccf_has_subs(name):
+    pre = name + CCF_SEP
+    return any(x["name"].startswith(pre) for x in TZ["folders"] or [])
+
+
+def ccf_nest(out, who, folder):
+    """subfolders of «🤖 Claude» show inside their parent (not all at the top); a folder with subfolders is not deleted"""
+    if not folder:
+        out["folders"] = [d for d in out.get("folders") or [] if not d["name"].startswith(CCF_ROOT + CCF_SEP)]
+        for d in out["folders"]:
+            if d["name"] == CCF_ROOT and _ccf_has_subs(CCF_ROOT):
+                d["rm"] = False
+        return
+    if not ccf_is_mine(folder) or "files_view" not in who.get("perms", ()):
+        return
+    pre = folder + CCF_SEP
+    with TZ["lock"]:
+        subs = [x for x in TZ["folders"] if x["name"].startswith(pre) and CCF_SEP not in x["name"][len(pre):]]
+        files = list(TZ["files"].values())
+        lst = []
+        for x in subs:
+            inside = [m for m in files if m["area"] == "all" and m.get("folder") == x["name"]]
+            lst.append({"name": x["name"], "n": len(inside), "size": sum(m["size"] for m in inside), "t": x.get("t", 0), "by": x.get("by_name", ""),
+                        "rm": bool(who.get("admin")) and not _ccf_has_subs(x["name"])})
+    out["folders"] = sorted(lst, key=lambda d: d["name"].lower())
+    out["sub"] = True
+
+
+# ---- the owner makes subfolders of «🤖 Claude» in the backpack; a folder with subfolders is never deleted -------------------------------
+_tausch_mkdir_ccf = tausch_mkdir
+
+
+# wraps: tausch_mkdir (639zzc)
+def tausch_mkdir(who, name, lang=None, parent=""):             # + 639zzzzk_claude_werkzeuge: subfolders inside «🤖 Claude»
+    parent = str(parent or "")
+    n0, _w = tausch_clean_name(name, folder=True)
+    if not parent:
+        if n0 and n0 != CCF_ROOT and (ccf_is_mine(n0) or CCF_SEP.strip() in n0):
+            return False, tr("This path is not allowed.", lang)
+        return _tausch_mkdir_ccf(who, name, lang)
+    if not ccf_is_mine(parent) or not who.get("admin") or "files_up" not in who.get("perms", ()):
+        return False, tr("You may not create folders.", lang)
+    if n0 is None:
+        return False, tr(_w, lang)
+    if CCF_SEP.strip() in n0:
+        return False, tr("This path is not allowed.", lang)
+    dirs = [d for d in parent[len(CCF_ROOT):].split(CCF_SEP) if d] + [n0]
+    with TZ["lock"]:
+        if parent != CCF_ROOT and not any(x["name"] == parent for x in TZ["folders"] or []):
+            return False, tr("This folder does not exist.", lang)
+    r, why = ccf_split("/".join(dirs), want_file=False)
+    if r is None:
+        return False, tr(why, lang)
+    with TZ["lock"]:
+        if any(x["name"].lower() == ccf_folder(dirs).lower() for x in TZ["folders"] or []):
+            return False, tr("This folder exists already.", lang)
+    ok_, msg, show = ccf_mkdir("/".join(dirs), who=who.get("name") or "admin")
+    return (True, "") if ok_ else (False, tr(msg, lang))
+
+
+_tausch_rmdir_ccf = tausch_rmdir
+
+
+# wraps: tausch_rmdir (639zzc)
+def tausch_rmdir(who, name, force=False, lang=None):           # + 639zzzzk_claude_werkzeuge: subfolders first
+    if ccf_is_mine(name):
+        with TZ["lock"]:
+            if _ccf_has_subs(str(name)):
+                return False, tr("Delete the subfolders first.", lang)
+    return _tausch_rmdir_ccf(who, name, force, lang)
 
 
 # ---- the page: state and settings ------------------------------------------------------------------------------------------------------
@@ -886,6 +1023,12 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
                 ok_, err = False, "unknown setting"
             elif sp[0] == "bool":
                 CFG[k] = bool(v)
+            elif sp[0] == "domains":                           # 639zzzzk_claude_y_internet: blocked domains
+                v2 = ccw_domains(v) if "ccw_domains" in globals() else None
+                if v2 is None:
+                    ok_, err = False, "Only bare domains like example.com (optionally with a path), at most 50."
+                else:
+                    CFG[k] = v2
             else:
                 try:
                     v = int(v)
@@ -909,11 +1052,11 @@ CCF_TX = {
     "Tools": ("Werkzeuge", "Outils", "Strumenti", "Utensils"),
     "Folder «🤖 Claude» in the digital backpack": ("Ordner «🤖 Claude» im Digitalen Rucksack", "Dossier «🤖 Claude» dans le sac à dos numérique",
         "Cartella «🤖 Claude» nello zaino digitale", "Ordinatur «🤖 Claude» en il satgados digital"),
-    "Claude may list and read the files there and create new ones (.txt, .md, .csv). Overwriting only after your phrase, never deleting. No other folders, no data of MoveEye.": (
-        "Claude darf dort Dateien auflisten, lesen und neue anlegen (.txt, .md, .csv). Überschreiben nur nach deiner Formel, löschen nie. Keine anderen Ordner, keine Daten von MoveEye.",
-        "Claude peut y lister et lire les fichiers et en créer de nouveaux (.txt, .md, .csv). Remplacer seulement après ta formule, jamais supprimer. Aucun autre dossier, aucune donnée de MoveEye.",
-        "Claude può elencare e leggere i file e crearne di nuovi (.txt, .md, .csv). Sovrascrivere solo dopo la tua formula, mai eliminare. Nessun’altra cartella, nessun dato di MoveEye.",
-        "Claude po glistar e leger las datotecas e crear novas (.txt, .md, .csv). Surscriver mo suenter tia formla, mai stizzar. Nagins auters ordinaturs, naginas datas da MoveEye."),
+    "Claude may list and read the files there (also in subfolders), create new ones (.txt, .md, .csv, .svg, .json) and make subfolders. Overwriting only after your phrase. No other folders, no data of MoveEye.": (
+        "Claude darf dort Dateien auflisten und lesen (auch in Unterordnern), neue anlegen (.txt, .md, .csv, .svg, .json) und Unterordner machen. Überschreiben nur nach deiner Formel. Keine anderen Ordner, keine Daten von MoveEye.",
+        "Claude peut y lister et lire les fichiers (aussi dans les sous-dossiers), en créer de nouveaux (.txt, .md, .csv, .svg, .json) et créer des sous-dossiers. Remplacer seulement après ta formule. Aucun autre dossier, aucune donnée de MoveEye.",
+        "Claude può elencare e leggere i file (anche nelle sottocartelle), crearne di nuovi (.txt, .md, .csv, .svg, .json) e creare sottocartelle. Sovrascrivere solo dopo la tua formula. Nessun’altra cartella, nessun dato di MoveEye.",
+        "Claude po glistar e leger las datotecas (er en sutordinaturs), crear novas (.txt, .md, .csv, .svg, .json) e far sutordinaturs. Surscriver mo suenter tia formla. Nagins auters ordinaturs, naginas datas da MoveEye."),
     "Space in total (MB)": ("Platz gesamt (MB)", "Place totale (Mo)", "Spazio totale (MB)", "Plaz total (MB)"),
     "Per file (MB)": ("Pro Datei (MB)", "Par fichier (Mo)", "Per file (MB)", "Per datoteca (MB)"),
     "used": ("belegt", "utilisé", "occupato", "occupà"),
@@ -947,8 +1090,9 @@ CCF_TX = {
     "This path is not allowed.": ("Dieser Pfad ist nicht erlaubt.", "Ce chemin n’est pas autorisé.", "Questo percorso non è consentito.", "Quest percurs n’è betg permess."),
     "Only paths inside the folder «🤖 Claude» are allowed.": ("Nur Pfade im Ordner «🤖 Claude» sind erlaubt.", "Seuls les chemins dans le dossier «🤖 Claude» sont autorisés.",
         "Sono consentiti solo percorsi nella cartella «🤖 Claude».", "Mo percurs en l’ordinatur «🤖 Claude» èn permess."),
-    "Only .txt, .md and .csv files can be written.": ("Nur .txt-, .md- und .csv-Dateien lassen sich schreiben.", "Seuls les fichiers .txt, .md et .csv peuvent être écrits.",
-        "Si possono scrivere solo file .txt, .md e .csv.", "Mo datotecas .txt, .md e .csv pon vegnir scrittas."),
+    "Only .txt, .md, .csv, .svg and .json files can be written.": ("Nur .txt-, .md-, .csv-, .svg- und .json-Dateien lassen sich schreiben.",
+        "Seuls les fichiers .txt, .md, .csv, .svg et .json peuvent être écrits.", "Si possono scrivere solo file .txt, .md, .csv, .svg e .json.",
+        "Mo datotecas .txt, .md, .csv, .svg e .json pon vegnir scrittas."),
     "Programs and scripts are not stored (rule of the digital backpack).": ("Programme und Skripte werden nicht gespeichert (Regel des Digitalen Rucksacks).",
         "Les programmes et scripts ne sont pas enregistrés (règle du sac à dos numérique).", "Programmi e script non vengono salvati (regola dello zaino digitale).",
         "Programs e scripts na vegnan betg memorisads (regla dal satgados digital)."),
@@ -965,6 +1109,42 @@ CCF_TX = {
     "too many steps - the answer stops here": ("zu viele Schritte – die Antwort endet hier", "trop d’étapes – la réponse s’arrête ici",
         "troppi passaggi – la risposta si ferma qui", "memia blers pass – la resposta finescha qua"),
     "Open": ("Öffnen", "Ouvrir", "Apri", "Avrir"),
+    "Pictures can only be read with the format «Anthropic Messages».": ("Bilder lassen sich nur mit dem Format «Anthropic Messages» lesen.",
+        "Les images ne se lisent qu’avec le format «Anthropic Messages».", "Le immagini si leggono solo con il formato «Anthropic Messages».",
+        "Maletgs pon vegnir legids mo cun il format «Anthropic Messages»."),
+    "The PDF could not be read.": ("Das PDF liess sich nicht lesen.", "Le PDF n’a pas pu être lu.", "Il PDF non è stato letto.", "Il PDF n’ha betg pudì vegnir legì."),
+    "The path needs a file name.": ("Der Pfad braucht einen Dateinamen.", "Le chemin a besoin d’un nom de fichier.", "Il percorso ha bisogno di un nome di file.",
+                                    "Il percurs dovra in num da datoteca."),
+    "The picture could not be read.": ("Das Bild liess sich nicht lesen.", "L’image n’a pas pu être lue.", "L’immagine non è stata letta.", "Il maletg n’ha betg pudì vegnir legì."),
+    "This file cannot be read.": ("Diese Datei lässt sich nicht lesen.", "Ce fichier ne peut pas être lu.", "Questo file non può essere letto.", "Questa datoteca na po betg vegnir legida."),
+    "This file is too big to read.": ("Diese Datei ist zu gross zum Lesen.", "Ce fichier est trop grand pour être lu.", "Questo file è troppo grande da leggere.",
+                                      "Questa datoteca è memia gronda per leger."),
+    "This file type cannot be read (text, PDF and pictures only).": ("Diesen Dateityp kann Claude nicht lesen (nur Text, PDF und Bilder).",
+        "Ce type de fichier ne peut pas être lu (texte, PDF et images seulement).", "Questo tipo di file non può essere letto (solo testo, PDF e immagini).",
+        "Quest tip da datoteca na po betg vegnir legì (mo text, PDF e maletgs)."),
+    "This tool does not exist.": ("Dieses Werkzeug gibt es nicht.", "Cet outil n’existe pas.", "Questo strumento non esiste.", "Quest utensil n’exista betg."),
+    "invalid value": ("ungültiger Wert", "valeur invalide", "valore non valido", "valur nunvalida"),
+    "invalid file id": ("ungültige Datei-Kennung", "identifiant de fichier invalide", "ID file non valido", "identificaziun da datoteca nunvalida"),
+    "the Files API sent no id": ("die Files API schickte keine Kennung", "l’API Files n’a envoyé aucun identifiant", "l’API Files non ha inviato un ID",
+                                 "l’API Files n’ha tramess nagina identificaziun"),
+    "No such file in «🤖 Claude».": ("Diese Datei gibt es in «🤖 Claude» nicht.", "Ce fichier n’existe pas dans «🤖 Claude».", "Questo file non esiste in «🤖 Claude».",
+                                     "Questa datoteca n’exista betg en «🤖 Claude»."),
+    "Upload failed.": ("Hochladen fehlgeschlagen.", "Échec de l’envoi.", "Caricamento non riuscito.", "Chargiar si ha betg reussì."),
+    "The storage cannot be written to.": ("Der Speicher lässt sich nicht beschreiben.", "Impossible d’écrire sur le stockage.", "Impossibile scrivere sulla memoria.",
+                                          "Impussibel da scriver sin la memoria."),
+    "the Files API answered.": ("die Files API meldete einen Fehler.", "l’API Files a signalé une erreur.", "l’API Files ha segnalato un errore.",
+                                "l’API Files ha annunzià in sbagl."),
+    "not found": ("nicht gefunden", "introuvable", "non trovato", "betg chattà"),
+    "folder ready": ("Ordner bereit", "dossier prêt", "cartella pronta", "ordinatur pront"),
+    "code results go here": ("Code-Ergebnisse kommen hierher", "les résultats du code arrivent ici", "i risultati del codice arrivano qui",
+                             "ils resultats dal code arrivan qua"),
+    "The path needs a folder name.": ("Der Pfad braucht einen Ordnernamen.", "Le chemin a besoin d’un nom de dossier.", "Il percorso ha bisogno di un nome di cartella.",
+                                      "Il percurs dovra in num d’ordinatur."),
+    "The folder path is too long.": ("Der Ordnerpfad ist zu lang.", "Le chemin du dossier est trop long.", "Il percorso della cartella è troppo lungo.",
+                                     "Il percurs da l’ordinatur è memia lung."),
+    "This folder does not exist.": ("Diesen Ordner gibt es nicht.", "Ce dossier n’existe pas.", "Questa cartella non esiste.", "Quest ordinatur n’exista betg."),
+    "Delete the subfolders first.": ("Zuerst die Unterordner löschen.", "Supprime d’abord les sous-dossiers.", "Elimina prima le sottocartelle.",
+                                     "Stizza l’emprim ils sutordinaturs."),
 }
 for _k, _v in CCF_TX.items():
     DE.setdefault(_k, _v[0])
@@ -975,9 +1155,11 @@ _CC_DE.update({_k: DE.get(_k, _k) for _k in CCF_TX})
 _HELP_CCF = {
     "de": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: Ordner und Code</h2><ul>'
            '<li><b>Ordner «🤖 Claude»</b> im Digitalen Rucksack (ab Werk da, Unterordner als «🤖 Claude › …»): Claude darf dort Dateien auflisten, lesen '
-           '(Text, PDF als Text, Bilder) und <b>neue</b> Text-Dateien anlegen (.txt, .md, .csv). Eine bestehende Datei überschreibt MoveEye nur, wenn '
+           '(Text auch SVG, JSON, HTML, Code; PDF als Text; Bilder) und <b>neue</b> Text-Dateien anlegen (.txt, .md, .csv, .svg, .json). Eine bestehende Datei überschreibt MoveEye nur, wenn '
            'deine <b>nächste</b> Nachricht die Formel ist (ab Werk «So sei es», wie bei Blinki). Löschen kann Claude nie. Keine anderen Ordner, keine '
-           'Daten von MoveEye. Grenzen: 500 MB gesamt, 10 MB pro Datei (einstellbar). Jede Datei von Claude steht im Protokoll und als Link im Chat.</li>'
+           'Daten von MoveEye. <b>Unterordner</b> (bis 8 Ebenen): Claude legt sie selbst an (auch für Code-Ergebnisse) und liest, listet und schreibt darin '
+           'nach denselben Regeln; du legst sie im Rucksack mit «📁+ Neuer Ordner» an, während du in «🤖 Claude» bist. Pfade ausserhalb von «🤖 Claude» '
+           '(«..», «/…») lehnt MoveEye ab. Ein Ordner mit Unterordnern lässt sich erst löschen, wenn sie weg sind. Grenzen: 500 MB gesamt, 10 MB pro Datei (einstellbar). Jede Datei von Claude steht im Protokoll und als Link im Chat.</li>'
            '<li><b>PDF lesen</b> braucht pdftotext (Paket poppler-utils). Fehlt es, sagt Claude es, und im Chat (und in der Selbstdiagnose, Zeile «PDF lesen») '
            'erscheint der Knopf «📄 PDF-Lesen einrichten» – MoveEye installiert es mit apt (braucht Internet, nie während eines Alarms). Nach einem Update '
            'versucht MoveEye es einmal still im Hintergrund. Auf dem Webspace installiert MoveEye nichts.</li>'
@@ -989,8 +1171,11 @@ _HELP_CCF = {
            '</ul></section>\n'),
     "en": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: folder and code</h2><ul>'
            '<li><b>Folder «🤖 Claude»</b> in the digital backpack (there from the start, subfolders as «🤖 Claude › …»): Claude may list and read files '
-           '(text, PDF as text, pictures) and create <b>new</b> text files (.txt, .md, .csv). MoveEye overwrites an existing file only if your <b>next</b> '
-           'message is the phrase («So sei es» by default, as with Blinki). Claude can never delete. No other folders, no data of MoveEye. Limits: '
+           '(text incl. SVG, JSON, HTML, code; PDF as text; pictures) and create <b>new</b> text files (.txt, .md, .csv, .svg, .json). MoveEye overwrites an existing file only if your <b>next</b> '
+           'message is the phrase («So sei es» by default, as with Blinki). Claude can never delete. No other folders, no data of MoveEye. <b>Subfolders</b> '
+           '(up to 8 levels): Claude makes them itself (also for code results) and lists, reads and writes in them by the same rules; you make them in the '
+           'backpack with «📁+ New folder» while you are in «🤖 Claude». Paths outside «🤖 Claude» («..», «/…») are refused. A folder with subfolders can '
+           'only be deleted once they are gone. Limits: '
            '500 MB in total, 10 MB per file (adjustable). Every file of Claude is in the log and linked in the chat.</li>'
            '<li><b>Reading PDFs</b> needs pdftotext (package poppler-utils). If it is missing, Claude says so and the chat (and the self-check, line «PDF reading») '
            'shows the button «📄 Set up PDF reading» – MoveEye installs it with apt (needs internet, never during an alarm). After an update MoveEye '
@@ -1002,19 +1187,19 @@ _HELP_CCF = {
            '</ul></section>\n'),
     "fr": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude : dossier et code</h2><ul>'
            '<li>Dossier «🤖 Claude» du sac à dos numérique : Claude peut lister, lire (texte, PDF, images) et créer de <b>nouveaux</b> fichiers texte '
-           '(.txt, .md, .csv). Remplacer seulement si ton message suivant est la formule («So sei es»), jamais supprimer. 500 Mo au total, 10 Mo par fichier. PDF : il faut pdftotext (poppler-utils) – bouton «📄 Configurer la lecture PDF» dans la discussion.</li>'
+           '(.txt, .md, .csv, .svg, .json). Remplacer seulement si ton message suivant est la formule («So sei es»), jamais supprimer. Sous-dossiers (8 niveaux) : Claude les crée lui-même, toi avec «📁+ Nouveau dossier» dans «🤖 Claude». 500 Mo au total, 10 Mo par fichier. PDF : il faut pdftotext (poppler-utils) – bouton «📄 Configurer la lecture PDF» dans la discussion.</li>'
            '<li>Exécuter du code (format Anthropic) : dans le bac à sable d’Anthropic, jamais sur l’appareil ; les résultats arrivent dans «🤖 Claude». '
            'Le code, la sortie et les erreurs sont visibles dans la discussion. Coûts selon Anthropic (lien dans les réglages).</li>'
            '</ul></section>\n'),
     "it": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: cartella e codice</h2><ul>'
            '<li>Cartella «🤖 Claude» dello zaino digitale: Claude può elencare, leggere (testo, PDF, immagini) e creare <b>nuovi</b> file di testo '
-           '(.txt, .md, .csv). Sovrascrivere solo se il tuo messaggio successivo è la formula («So sei es»), mai eliminare. 500 MB in totale, 10 MB per file. PDF: serve pdftotext (poppler-utils) – pulsante «📄 Configura la lettura PDF» nella chat.</li>'
+           '(.txt, .md, .csv, .svg, .json). Sovrascrivere solo se il tuo messaggio successivo è la formula («So sei es»), mai eliminare. Sottocartelle (8 livelli): Claude le crea da sé, tu con «📁+ Nuova cartella» in «🤖 Claude». 500 MB in totale, 10 MB per file. PDF: serve pdftotext (poppler-utils) – pulsante «📄 Configura la lettura PDF» nella chat.</li>'
            '<li>Esegui codice (formato Anthropic): nella sandbox di Anthropic, mai sul dispositivo; i risultati finiscono in «🤖 Claude». Codice, output ed '
            'errori sono visibili nella chat. Costi secondo Anthropic (link nelle impostazioni).</li>'
            '</ul></section>\n'),
     "rm": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: ordinatur e code</h2><ul>'
            '<li>Ordinatur «🤖 Claude» dal satgados digital: Claude po glistar, leger (text, PDF, maletgs) e crear <b>novas</b> datotecas da text '
-           '(.txt, .md, .csv). Surscriver mo sche tes proxim messadi è la formla («So sei es»), mai stizzar. 500 MB total, 10 MB per datoteca. PDF: dovra pdftotext (poppler-utils) – buttun «📄 Endrizzar la lectura PDF» en il chat.</li>'
+           '(.txt, .md, .csv, .svg, .json). Surscriver mo sche tes proxim messadi è la formla («So sei es»), mai stizzar. Sutordinaturs (8 nivels): Claude als fa sez, ti cun «📁+ Nov ordinatur» en «🤖 Claude». 500 MB total, 10 MB per datoteca. PDF: dovra pdftotext (poppler-utils) – buttun «📄 Endrizzar la lectura PDF» en il chat.</li>'
            '<li>Exequir code (format Anthropic): en la sandbox d’Anthropic, mai sin l’apparat; ils resultats arrivan en «🤖 Claude». Code, output ed '
            'errurs èn visibels en il chat. Custs tenor Anthropic (link en ils parameters).</li>'
            '</ul></section>\n'),
@@ -1044,7 +1229,7 @@ def ccf_selftest():
     for bad in ("../x.md", "/etc/passwd", "a/../../b.md", "a\\b.md", "C:/x.md", "~/x.md", ".hidden.md", "a/./b.md", "x\x00.md", "a›b/c.md", "a//b.md"):
         assert ccf_split(bad)[0] is None, bad
     assert ccf_split("notes/2026/liste.md")[0] == (["notes", "2026"], "liste.md") and ccf_split("🤖 Claude/x.csv")[0] == ([], "x.csv")
-    assert ccf_split("", want_file=False)[0] == ([], "") and ccf_split("a/b/c/d/e.md")[0] is None, "depth"
+    assert ccf_split("", want_file=False)[0] == ([], "") and ccf_split("a/b/c/d/e.md")[0] is not None and ccf_split("/".join("d%d" % k for k in range(9)) + "/e.md")[0] is None, "depth"
     assert ccf_is_mine(CCF_ROOT) and ccf_is_mine(CCF_ROOT + CCF_SEP + "a") and not ccf_is_mine("🤖 Claudette") and not ccf_is_mine("")
     names = [t["name"] for t in ccf_tool_defs("anthropic")] + [t["function"]["name"] for t in ccf_tool_defs("openai")]
     assert not any("delete" in n or "remove" in n for n in names), "no tool to delete"
