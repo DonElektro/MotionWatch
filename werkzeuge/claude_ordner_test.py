@@ -61,6 +61,15 @@ out, err = run("backpack_list", {"path": "projekte"})
 ok(not err and "2026/" in out and "januar" not in out, "auflisten: nur direkte Unterordner: %r" % out)
 out, err = run("backpack_list", {"path": "projekte/2026/januar"})
 ok(not err and "plan.md" in out, "auflisten tief unten")
+out, err = run("backpack_write", {"path": "projekte/blinky-v2.svg", "content": "<svg xmlns='http://www.w3.org/2000/svg'/>"})
+ok(not err, "SVG anlegen: %s" % out)
+out, err = run("backpack_read", {"path": "projekte/blinky-v2.svg"})
+ok(not err and "<svg" in out, "SVG lesen (als Text): %s" % out[:60])
+out, err = run("backpack_write", {"path": "daten.json", "content": "{}"})
+ok(not err, "JSON anlegen")
+out, err = run("backpack_read", {"path": "gibtsnicht.md"})
+ok(err and j["acts"][-1]["msg"] == "No such file in «🤖 Claude».", "Meldung im Chat als fester Text (übersetzbar): %s" % j["acts"][-1]["msg"])
+ok(all(ns["TRX"][L].get(j["acts"][-1]["msg"]) for L in ("fr", "it", "rm")) and ns["DE"].get("This file type cannot be read (text, PDF and pictures only).") , "Meldungen übersetzt")
 # ---- refused paths
 bad = ["../Familie", "/etc", "a/../../Familie", "projekte/../../x", "C:/x", "a\\b", "a/./b", "x" + S + "y",
        "/".join("d%d" % k for k in range(9))]

@@ -41,8 +41,9 @@ for _k, _v in CCF_DEF.items():
         FACTORY_CFG.setdefault(_k, _v)
 CCF_ROOT = "🤖 Claude"
 CCF_SEP = " › "
-CCF_WRITE_EXT = ("txt", "md", "csv")
-CCF_TEXT_EXT = {"txt", "md", "csv", "tsv", "json", "log", "xml", "yaml", "yml", "ini", "toml", "conf", "cfg", "gpx", "kml", "html", "htm", "srt", "vtt"}
+CCF_WRITE_EXT = ("txt", "md", "csv", "svg", "json")
+CCF_TEXT_EXT = {"txt", "md", "csv", "tsv", "json", "log", "xml", "yaml", "yml", "ini", "toml", "conf", "cfg", "gpx", "kml", "html", "htm", "srt", "vtt",
+                "svg", "css", "js", "py", "sh", "geojson", "ics", "vcf", "sql", "rst", "tex"}
 CCF_IMG = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
 CCF_TEXT_CHARS = 100000                     # what one read gives Claude at most
 CCF_READ_MAX = 25 * 1024 * 1024             # a file MoveEye reads at all (PDF)
@@ -308,7 +309,7 @@ def ccf_write(path, content, overwrite_ok=False, who="Claude"):
         return False, why, {}
     dirs, name = r
     if tausch_ext(name) not in CCF_WRITE_EXT:
-        return False, "Only .txt, .md and .csv files can be written.", {}
+        return False, "Only .txt, .md, .csv, .svg and .json files can be written.", {}
     if not isinstance(content, str):
         return False, "invalid value", {}
     enc = content.encode("utf-8")
@@ -463,7 +464,7 @@ CCF_TOOLS = (
                       "path: a subfolder like «notes/2026», empty for the top.", {"path": {"type": "string"}}, []),
     ("backpack_read", "Read a file of the folder «🤖 Claude»: text files, PDF (as text) and pictures. path relative to the folder, e.g. «notes/list.md».",
      {"path": {"type": "string"}}, ["path"]),
-    ("backpack_write", "Create a NEW text file (.txt, .md or .csv) in the folder «🤖 Claude»; subfolders are made. An existing file is never "
+    ("backpack_write", "Create a NEW text file (.txt, .md, .csv, .svg or .json) in the folder «🤖 Claude»; subfolders are made. An existing file is never "
                        "overwritten silently: set overwrite=true and MoveEye asks the user to confirm in the next message.",
      {"path": {"type": "string"}, "content": {"type": "string"}, "overwrite": {"type": "boolean"}}, ["path", "content"]),
 )
@@ -485,6 +486,12 @@ def ccf_tool_defs(fmt):
 
 
 def ccf_act(j, **a):
+    m = str(a.get("msg") or "")
+    for pre in ("No such file in «🤖 Claude»", "Upload failed", "The storage cannot be written to", "the Files API answered"):
+        if m.startswith(pre):
+            a["msg"] = pre + "."                               # a fixed text: the chat translates it (639zzzzk_claude_chat_seite)
+    if m.startswith("This file exists already and was NOT changed"):
+        a["msg"] = "This file exists already."
     j.setdefault("acts", []).append(a)
     if len(j["acts"]) > 60:
         del j["acts"][:-60]
@@ -1045,11 +1052,11 @@ CCF_TX = {
     "Tools": ("Werkzeuge", "Outils", "Strumenti", "Utensils"),
     "Folder «🤖 Claude» in the digital backpack": ("Ordner «🤖 Claude» im Digitalen Rucksack", "Dossier «🤖 Claude» dans le sac à dos numérique",
         "Cartella «🤖 Claude» nello zaino digitale", "Ordinatur «🤖 Claude» en il satgados digital"),
-    "Claude may list and read the files there (also in subfolders), create new ones (.txt, .md, .csv) and make subfolders. Overwriting only after your phrase. No other folders, no data of MoveEye.": (
-        "Claude darf dort Dateien auflisten und lesen (auch in Unterordnern), neue anlegen (.txt, .md, .csv) und Unterordner machen. Überschreiben nur nach deiner Formel. Keine anderen Ordner, keine Daten von MoveEye.",
-        "Claude peut y lister et lire les fichiers (aussi dans les sous-dossiers), en créer de nouveaux (.txt, .md, .csv) et créer des sous-dossiers. Remplacer seulement après ta formule. Aucun autre dossier, aucune donnée de MoveEye.",
-        "Claude può elencare e leggere i file (anche nelle sottocartelle), crearne di nuovi (.txt, .md, .csv) e creare sottocartelle. Sovrascrivere solo dopo la tua formula. Nessun’altra cartella, nessun dato di MoveEye.",
-        "Claude po glistar e leger las datotecas (er en sutordinaturs), crear novas (.txt, .md, .csv) e far sutordinaturs. Surscriver mo suenter tia formla. Nagins auters ordinaturs, naginas datas da MoveEye."),
+    "Claude may list and read the files there (also in subfolders), create new ones (.txt, .md, .csv, .svg, .json) and make subfolders. Overwriting only after your phrase. No other folders, no data of MoveEye.": (
+        "Claude darf dort Dateien auflisten und lesen (auch in Unterordnern), neue anlegen (.txt, .md, .csv, .svg, .json) und Unterordner machen. Überschreiben nur nach deiner Formel. Keine anderen Ordner, keine Daten von MoveEye.",
+        "Claude peut y lister et lire les fichiers (aussi dans les sous-dossiers), en créer de nouveaux (.txt, .md, .csv, .svg, .json) et créer des sous-dossiers. Remplacer seulement après ta formule. Aucun autre dossier, aucune donnée de MoveEye.",
+        "Claude può elencare e leggere i file (anche nelle sottocartelle), crearne di nuovi (.txt, .md, .csv, .svg, .json) e creare sottocartelle. Sovrascrivere solo dopo la tua formula. Nessun’altra cartella, nessun dato di MoveEye.",
+        "Claude po glistar e leger las datotecas (er en sutordinaturs), crear novas (.txt, .md, .csv, .svg, .json) e far sutordinaturs. Surscriver mo suenter tia formla. Nagins auters ordinaturs, naginas datas da MoveEye."),
     "Space in total (MB)": ("Platz gesamt (MB)", "Place totale (Mo)", "Spazio totale (MB)", "Plaz total (MB)"),
     "Per file (MB)": ("Pro Datei (MB)", "Par fichier (Mo)", "Per file (MB)", "Per datoteca (MB)"),
     "used": ("belegt", "utilisé", "occupato", "occupà"),
@@ -1083,8 +1090,9 @@ CCF_TX = {
     "This path is not allowed.": ("Dieser Pfad ist nicht erlaubt.", "Ce chemin n’est pas autorisé.", "Questo percorso non è consentito.", "Quest percurs n’è betg permess."),
     "Only paths inside the folder «🤖 Claude» are allowed.": ("Nur Pfade im Ordner «🤖 Claude» sind erlaubt.", "Seuls les chemins dans le dossier «🤖 Claude» sont autorisés.",
         "Sono consentiti solo percorsi nella cartella «🤖 Claude».", "Mo percurs en l’ordinatur «🤖 Claude» èn permess."),
-    "Only .txt, .md and .csv files can be written.": ("Nur .txt-, .md- und .csv-Dateien lassen sich schreiben.", "Seuls les fichiers .txt, .md et .csv peuvent être écrits.",
-        "Si possono scrivere solo file .txt, .md e .csv.", "Mo datotecas .txt, .md e .csv pon vegnir scrittas."),
+    "Only .txt, .md, .csv, .svg and .json files can be written.": ("Nur .txt-, .md-, .csv-, .svg- und .json-Dateien lassen sich schreiben.",
+        "Seuls les fichiers .txt, .md, .csv, .svg et .json peuvent être écrits.", "Si possono scrivere solo file .txt, .md, .csv, .svg e .json.",
+        "Mo datotecas .txt, .md, .csv, .svg e .json pon vegnir scrittas."),
     "Programs and scripts are not stored (rule of the digital backpack).": ("Programme und Skripte werden nicht gespeichert (Regel des Digitalen Rucksacks).",
         "Les programmes et scripts ne sont pas enregistrés (règle du sac à dos numérique).", "Programmi e script non vengono salvati (regola dello zaino digitale).",
         "Programs e scripts na vegnan betg memorisads (regla dal satgados digital)."),
@@ -1101,6 +1109,32 @@ CCF_TX = {
     "too many steps - the answer stops here": ("zu viele Schritte – die Antwort endet hier", "trop d’étapes – la réponse s’arrête ici",
         "troppi passaggi – la risposta si ferma qui", "memia blers pass – la resposta finescha qua"),
     "Open": ("Öffnen", "Ouvrir", "Apri", "Avrir"),
+    "Pictures can only be read with the format «Anthropic Messages».": ("Bilder lassen sich nur mit dem Format «Anthropic Messages» lesen.",
+        "Les images ne se lisent qu’avec le format «Anthropic Messages».", "Le immagini si leggono solo con il formato «Anthropic Messages».",
+        "Maletgs pon vegnir legids mo cun il format «Anthropic Messages»."),
+    "The PDF could not be read.": ("Das PDF liess sich nicht lesen.", "Le PDF n’a pas pu être lu.", "Il PDF non è stato letto.", "Il PDF n’ha betg pudì vegnir legì."),
+    "The path needs a file name.": ("Der Pfad braucht einen Dateinamen.", "Le chemin a besoin d’un nom de fichier.", "Il percorso ha bisogno di un nome di file.",
+                                    "Il percurs dovra in num da datoteca."),
+    "The picture could not be read.": ("Das Bild liess sich nicht lesen.", "L’image n’a pas pu être lue.", "L’immagine non è stata letta.", "Il maletg n’ha betg pudì vegnir legì."),
+    "This file cannot be read.": ("Diese Datei lässt sich nicht lesen.", "Ce fichier ne peut pas être lu.", "Questo file non può essere letto.", "Questa datoteca na po betg vegnir legida."),
+    "This file is too big to read.": ("Diese Datei ist zu gross zum Lesen.", "Ce fichier est trop grand pour être lu.", "Questo file è troppo grande da leggere.",
+                                      "Questa datoteca è memia gronda per leger."),
+    "This file type cannot be read (text, PDF and pictures only).": ("Diesen Dateityp kann Claude nicht lesen (nur Text, PDF und Bilder).",
+        "Ce type de fichier ne peut pas être lu (texte, PDF et images seulement).", "Questo tipo di file non può essere letto (solo testo, PDF e immagini).",
+        "Quest tip da datoteca na po betg vegnir legì (mo text, PDF e maletgs)."),
+    "This tool does not exist.": ("Dieses Werkzeug gibt es nicht.", "Cet outil n’existe pas.", "Questo strumento non esiste.", "Quest utensil n’exista betg."),
+    "invalid value": ("ungültiger Wert", "valeur invalide", "valore non valido", "valur nunvalida"),
+    "invalid file id": ("ungültige Datei-Kennung", "identifiant de fichier invalide", "ID file non valido", "identificaziun da datoteca nunvalida"),
+    "the Files API sent no id": ("die Files API schickte keine Kennung", "l’API Files n’a envoyé aucun identifiant", "l’API Files non ha inviato un ID",
+                                 "l’API Files n’ha tramess nagina identificaziun"),
+    "No such file in «🤖 Claude».": ("Diese Datei gibt es in «🤖 Claude» nicht.", "Ce fichier n’existe pas dans «🤖 Claude».", "Questo file non esiste in «🤖 Claude».",
+                                     "Questa datoteca n’exista betg en «🤖 Claude»."),
+    "Upload failed.": ("Hochladen fehlgeschlagen.", "Échec de l’envoi.", "Caricamento non riuscito.", "Chargiar si ha betg reussì."),
+    "The storage cannot be written to.": ("Der Speicher lässt sich nicht beschreiben.", "Impossible d’écrire sur le stockage.", "Impossibile scrivere sulla memoria.",
+                                          "Impussibel da scriver sin la memoria."),
+    "the Files API answered.": ("die Files API meldete einen Fehler.", "l’API Files a signalé une erreur.", "l’API Files ha segnalato un errore.",
+                                "l’API Files ha annunzià in sbagl."),
+    "not found": ("nicht gefunden", "introuvable", "non trovato", "betg chattà"),
     "folder ready": ("Ordner bereit", "dossier prêt", "cartella pronta", "ordinatur pront"),
     "code results go here": ("Code-Ergebnisse kommen hierher", "les résultats du code arrivent ici", "i risultati del codice arrivano qui",
                              "ils resultats dal code arrivan qua"),
@@ -1121,7 +1155,7 @@ _CC_DE.update({_k: DE.get(_k, _k) for _k in CCF_TX})
 _HELP_CCF = {
     "de": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: Ordner und Code</h2><ul>'
            '<li><b>Ordner «🤖 Claude»</b> im Digitalen Rucksack (ab Werk da, Unterordner als «🤖 Claude › …»): Claude darf dort Dateien auflisten, lesen '
-           '(Text, PDF als Text, Bilder) und <b>neue</b> Text-Dateien anlegen (.txt, .md, .csv). Eine bestehende Datei überschreibt MoveEye nur, wenn '
+           '(Text auch SVG, JSON, HTML, Code; PDF als Text; Bilder) und <b>neue</b> Text-Dateien anlegen (.txt, .md, .csv, .svg, .json). Eine bestehende Datei überschreibt MoveEye nur, wenn '
            'deine <b>nächste</b> Nachricht die Formel ist (ab Werk «So sei es», wie bei Blinki). Löschen kann Claude nie. Keine anderen Ordner, keine '
            'Daten von MoveEye. <b>Unterordner</b> (bis 8 Ebenen): Claude legt sie selbst an (auch für Code-Ergebnisse) und liest, listet und schreibt darin '
            'nach denselben Regeln; du legst sie im Rucksack mit «📁+ Neuer Ordner» an, während du in «🤖 Claude» bist. Pfade ausserhalb von «🤖 Claude» '
@@ -1137,7 +1171,7 @@ _HELP_CCF = {
            '</ul></section>\n'),
     "en": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: folder and code</h2><ul>'
            '<li><b>Folder «🤖 Claude»</b> in the digital backpack (there from the start, subfolders as «🤖 Claude › …»): Claude may list and read files '
-           '(text, PDF as text, pictures) and create <b>new</b> text files (.txt, .md, .csv). MoveEye overwrites an existing file only if your <b>next</b> '
+           '(text incl. SVG, JSON, HTML, code; PDF as text; pictures) and create <b>new</b> text files (.txt, .md, .csv, .svg, .json). MoveEye overwrites an existing file only if your <b>next</b> '
            'message is the phrase («So sei es» by default, as with Blinki). Claude can never delete. No other folders, no data of MoveEye. <b>Subfolders</b> '
            '(up to 8 levels): Claude makes them itself (also for code results) and lists, reads and writes in them by the same rules; you make them in the '
            'backpack with «📁+ New folder» while you are in «🤖 Claude». Paths outside «🤖 Claude» («..», «/…») are refused. A folder with subfolders can '
@@ -1153,19 +1187,19 @@ _HELP_CCF = {
            '</ul></section>\n'),
     "fr": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude : dossier et code</h2><ul>'
            '<li>Dossier «🤖 Claude» du sac à dos numérique : Claude peut lister, lire (texte, PDF, images) et créer de <b>nouveaux</b> fichiers texte '
-           '(.txt, .md, .csv). Remplacer seulement si ton message suivant est la formule («So sei es»), jamais supprimer. Sous-dossiers (8 niveaux) : Claude les crée lui-même, toi avec «📁+ Nouveau dossier» dans «🤖 Claude». 500 Mo au total, 10 Mo par fichier. PDF : il faut pdftotext (poppler-utils) – bouton «📄 Configurer la lecture PDF» dans la discussion.</li>'
+           '(.txt, .md, .csv, .svg, .json). Remplacer seulement si ton message suivant est la formule («So sei es»), jamais supprimer. Sous-dossiers (8 niveaux) : Claude les crée lui-même, toi avec «📁+ Nouveau dossier» dans «🤖 Claude». 500 Mo au total, 10 Mo par fichier. PDF : il faut pdftotext (poppler-utils) – bouton «📄 Configurer la lecture PDF» dans la discussion.</li>'
            '<li>Exécuter du code (format Anthropic) : dans le bac à sable d’Anthropic, jamais sur l’appareil ; les résultats arrivent dans «🤖 Claude». '
            'Le code, la sortie et les erreurs sont visibles dans la discussion. Coûts selon Anthropic (lien dans les réglages).</li>'
            '</ul></section>\n'),
     "it": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: cartella e codice</h2><ul>'
            '<li>Cartella «🤖 Claude» dello zaino digitale: Claude può elencare, leggere (testo, PDF, immagini) e creare <b>nuovi</b> file di testo '
-           '(.txt, .md, .csv). Sovrascrivere solo se il tuo messaggio successivo è la formula («So sei es»), mai eliminare. Sottocartelle (8 livelli): Claude le crea da sé, tu con «📁+ Nuova cartella» in «🤖 Claude». 500 MB in totale, 10 MB per file. PDF: serve pdftotext (poppler-utils) – pulsante «📄 Configura la lettura PDF» nella chat.</li>'
+           '(.txt, .md, .csv, .svg, .json). Sovrascrivere solo se il tuo messaggio successivo è la formula («So sei es»), mai eliminare. Sottocartelle (8 livelli): Claude le crea da sé, tu con «📁+ Nuova cartella» in «🤖 Claude». 500 MB in totale, 10 MB per file. PDF: serve pdftotext (poppler-utils) – pulsante «📄 Configura la lettura PDF» nella chat.</li>'
            '<li>Esegui codice (formato Anthropic): nella sandbox di Anthropic, mai sul dispositivo; i risultati finiscono in «🤖 Claude». Codice, output ed '
            'errori sono visibili nella chat. Costi secondo Anthropic (link nelle impostazioni).</li>'
            '</ul></section>\n'),
     "rm": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: ordinatur e code</h2><ul>'
            '<li>Ordinatur «🤖 Claude» dal satgados digital: Claude po glistar, leger (text, PDF, maletgs) e crear <b>novas</b> datotecas da text '
-           '(.txt, .md, .csv). Surscriver mo sche tes proxim messadi è la formla («So sei es»), mai stizzar. Sutordinaturs (8 nivels): Claude als fa sez, ti cun «📁+ Nov ordinatur» en «🤖 Claude». 500 MB total, 10 MB per datoteca. PDF: dovra pdftotext (poppler-utils) – buttun «📄 Endrizzar la lectura PDF» en il chat.</li>'
+           '(.txt, .md, .csv, .svg, .json). Surscriver mo sche tes proxim messadi è la formla («So sei es»), mai stizzar. Sutordinaturs (8 nivels): Claude als fa sez, ti cun «📁+ Nov ordinatur» en «🤖 Claude». 500 MB total, 10 MB per datoteca. PDF: dovra pdftotext (poppler-utils) – buttun «📄 Endrizzar la lectura PDF» en il chat.</li>'
            '<li>Exequir code (format Anthropic): en la sandbox d’Anthropic, mai sin l’apparat; ils resultats arrivan en «🤖 Claude». Code, output ed '
            'errurs èn visibels en il chat. Custs tenor Anthropic (link en ils parameters).</li>'
            '</ul></section>\n'),
@@ -1195,7 +1229,7 @@ def ccf_selftest():
     for bad in ("../x.md", "/etc/passwd", "a/../../b.md", "a\\b.md", "C:/x.md", "~/x.md", ".hidden.md", "a/./b.md", "x\x00.md", "a›b/c.md", "a//b.md"):
         assert ccf_split(bad)[0] is None, bad
     assert ccf_split("notes/2026/liste.md")[0] == (["notes", "2026"], "liste.md") and ccf_split("🤖 Claude/x.csv")[0] == ([], "x.csv")
-    assert ccf_split("", want_file=False)[0] == ([], "") and ccf_split("a/b/c/d/e.md")[0] is None, "depth"
+    assert ccf_split("", want_file=False)[0] == ([], "") and ccf_split("a/b/c/d/e.md")[0] is not None and ccf_split("/".join("d%d" % k for k in range(9)) + "/e.md")[0] is None, "depth"
     assert ccf_is_mine(CCF_ROOT) and ccf_is_mine(CCF_ROOT + CCF_SEP + "a") and not ccf_is_mine("🤖 Claudette") and not ccf_is_mine("")
     names = [t["name"] for t in ccf_tool_defs("anthropic")] + [t["function"]["name"] for t in ccf_tool_defs("openai")]
     assert not any("delete" in n or "remove" in n for n in names), "no tool to delete"
