@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-03 19:41",
+ "generated": "2026-12-04 22:26",
  "versions": [
+  {
+   "version": "4.38.0",
+   "file": "webcam_bewegung_4_38_0.py",
+   "url": "",
+   "sha256": "0530e2b4a71093a85faa26ea22a3efd874fa2282118d6132b2b9caa0e49dbcc5",
+   "date": "2026-12-04 22:24",
+   "notes": "PDF lesen einrichten: fehlt pdftotext (poppler-utils), sagt Claude es und im Chat sowie in der Selbstdiagnose erscheint der Knopf «PDF-Lesen einrichten» (nur Administrator, installiert mit apt, nie während eines Alarms); nach einem Update versucht MoveEye es einmal still im Hintergrund. Auf dem Webspace nur ein Hinweis. Chatten mit Claude: kein «Fehler 400 … thinking» mehr nach mehreren Werkzeug-Runden; «Öffnen ›» zeigt die Datei in einer Ansicht mit «‹ Zurück» und «⬇ Herunterladen» statt eines schwarzen Bildes; Vorschau direkt im Chat (Bild, PDF, Text/Markdown, CSV, JSON, Ton, Video).",
+   "size": 3790986,
+   "sig": "ff2804c033663592ad9d51a3417aceaa25ec1d223cab782fb1c0366b4a21d8b3cb9951cbc832b447c003df941b9495aa22ae7ecde5f79b5ddaf158930f8d1807",
+   "data": {
+    "file": "moveeye_daten_4_38_0.zip",
+    "url": "",
+    "sha256": "0328e3fe4bbda8fdc3a0d1aaaf832b4228180fcdedb48c18427b857faf235807",
+    "size": 19757191,
+    "sig": "9f7019a90b722faac4c8c0b656c3d1fe32614d76eb41cfc83150014028257e0695c45e1948c5efa514dc397f0df9869bc901c285cb171785565dbe0ab1795c07"
+   }
+  },
   {
    "version": "4.37.0",
    "file": "webcam_bewegung_4_37_0.py",
    "url": "",
    "sha256": "d26d5b18232108aeca0a1a09f12b7df2347a6835136a70913a7e847c01af21d1",
-   "date": "2026-12-03 19:41",
+   "date": "2026-12-03 22:31",
    "notes": "Chatten mit Claude per Sprache: am Handy 🎙 und «Antwort vorlesen (Handy / MoveEye-Lautsprecher)», am Gerät die QR-Karte «🤖 Gespräch mit Claude» – Ende nach Stille oder «Tschüss Claude», unterbrechen mit «Alarm quittieren» oder 2× klatschen, Alarm hat Vorrang. Rucksack-Ordner «🤖 Claude»: Claude liest dort und legt neue Dateien an, überschreibt nur nach «So sei es», löscht nie. «Code ausführen» in der Sandbox von Anthropic, Ergebnisse als Dateien im Ordner.",
    "size": 3780423,
    "sig": "dd80274ec48a47392efcb47f9a050edec8eff1af2f67f6820254d2788c54ac04aa459d7856986b3467711e7b7806ef4ede7bd6aed7ee78b4a64bfa1597d49d02",
@@ -136,23 +153,6 @@
     "sha256": "2124c63def96d5f260d05fb41b911f03a25acb15d5a03ce0f2fc17857571925f",
     "size": 19055918,
     "sig": "2a7832cc258910fc7823ce6bdace21f33ed5f5b997a348afd580ef704a9ce0d4d72e8730c73b5f20689337f967a56bc295d5f22351d86322e0e09589fedcdf03"
-   }
-  },
-  {
-   "version": "4.29.0",
-   "file": "webcam_bewegung_4_29_0.py",
-   "url": "",
-   "sha256": "8e8ea71e063da00e17516f5bb3663a37b050d9168e92252e604e0256bdfe5240",
-   "date": "2026-12-02 19:42",
-   "notes": "🥾 Neuer Modus «Wandern / Tour» (neben «Eigene Einstellungen»): ruhig wie «Transport / Ruhe» – kein Alarm, keine Abschreckung. Beim Start der Tour die Kameras wählen (GoPro, Kopfkamera, Weitwinkel, Wärmebild); MoveEye nimmt einen Zeitraffer der ganzen Tour und Clips bei Ereignissen auf, die GoPro filmt auf ihrer eigenen Karte und MoveEye holt nur die Highlight-Abschnitte; dazu eine Standort- und Höhenspur.",
-   "size": 3707246,
-   "sig": "be60609340cfe7a4a5772f1a3a7fa9c7810bb32c99ee1de85dd6e6be7cf4db840526142d3fcd45c78ec31c53a316b14ae983a908fa7b2cee87f38eb6d94cc50d",
-   "data": {
-    "file": "moveeye_daten_4_29_0.zip",
-    "url": "",
-    "sha256": "6b72a983b29ab24478fcc6741a409de4810efaa26f527c9a9ac4d226e89ed9c9",
-    "size": 18986457,
-    "sig": "1db5c7a50c1af9537c11f319a293cb73cd6909f7a0f42b125ea0406cd55de6db4f405f13d799be772291c371d475778e691678dd2eb39434ac6fbc313f22a40e"
    }
   },
   {
