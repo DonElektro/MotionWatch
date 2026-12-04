@@ -23,6 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.38.1: Updates: in der Entwicklungsphase konnte MoveEye an einer alten Versionsliste hängen bleiben (neue Version nicht
+    sichtbar); jetzt nimmt es immer die neuere Liste von GitHub.
   * 4.38.0: PDF lesen einrichten: fehlt pdftotext (poppler-utils), sagt Claude es und im Chat sowie in der Selbstdiagnose
     erscheint der Knopf «PDF-Lesen einrichten» (nur Administrator, installiert mit apt, nie während eines Alarms); nach einem
     Update versucht MoveEye es einmal still im Hintergrund. Auf dem Webspace nur ein Hinweis. Chatten mit Claude: kein «Fehler
@@ -185,11 +187,6 @@ Features
   * 4.16.1: OpenCV bleibt bei 4.x (opencv-python-headless>=4.8,<5 in requirements.txt, CI, Prüfsatz, HP und Einrichtung): OpenCV
     5 kann das KI-Modell nicht lesen – klare Meldung «OpenCV 5.x cannot read this model» mit Hinweis pip install
     "opencv-python-headless<5" in der Fehlerhilfe
-  * 4.16.0: Beim Host: KI-Erkennung (Person, Tier, Fahrzeug; Modell nur von der festen Quelle mit Prüfsumme), Daueraufnahme und
-    Zeitraffer (zusammen bis 300 MB), Kopf, Joystick, Teach-in und Patrouille steuern den Simulator der Homepage, Simulator-Tab
-    im Hintergrund = «Bild pausiert» statt «Verbinde …», kein Watchdog-Banner beim Warten, Link «Simulator öffnen» richtig,
-    «Passwort kommt vom Host (Basic Auth)» · Fehlerkorrektur auf allen Geräten: «guard watch: unsupported operand type(s) for
-    +=» mit verbundenem Simulator
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -198,10 +195,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_38_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_38_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_38_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_38_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_38_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_38_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -248,7 +245,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.38.0"
+APP_VERSION = "4.38.1"
 
 
 def default_data_dir():
@@ -381,8 +378,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_38_0.zip"
-ZD_SHA256 = "0328e3fe4bbda8fdc3a0d1aaaf832b4228180fcdedb48c18427b857faf235807"
+ZD_FILE = "moveeye_daten_4_38_1.zip"
+ZD_SHA256 = "894431196004a610a511eb6b45feb8d33fda777e218db86dd09cd08f5c591ed3"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -33422,9 +33419,18 @@ def update_check():
 			mg_=re.match(r"(https://raw\.githubusercontent\.com/[^/]+/[^/]+/)[^/]+(/.+)$",src)
 			if fs_ and mg_ and CFG.get("update_mode")=="dev":
 				src_=mg_.group(1)+fs_+mg_.group(2)
-			req=_upd_request(src_+("&"if "?"in src_ else "?")+"t="+str(int(time.time())),{"Cache-Control":"no-cache"})
-			with urllib.request.urlopen(req,timeout=15)as r:
-				data=json.loads(r.read(1024*1024+1)[:1024*1024].decode("utf-8"))
+			def _get_list(u):
+				req=_upd_request(u+("&"if "?"in u else "?")+"t="+str(int(time.time())),{"Cache-Control":"no-cache"})
+				with urllib.request.urlopen(req,timeout=15)as r:
+					return json.loads(r.read(1024*1024+1)[:1024*1024].decode("utf-8"))
+			data=_get_list(src_)
+			if src_!=src:
+				try:
+					data2=_get_list(src)
+					if str(data2.get("generated")or "")>str(data.get("generated")or ""):
+						data=data2
+				except Exception:
+					pass
 			UPD["list_time"]=str(data.get("generated")or "")[:16]
 			base=src.rsplit("/",1)[0]+"/"
 			try:
@@ -51646,7 +51652,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.38.0")
+		self.root.title("MoveEye 4.38.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52033,7 +52039,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.38.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.38.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")

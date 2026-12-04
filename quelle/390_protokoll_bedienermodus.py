@@ -372,9 +372,18 @@ def update_check():
             mg_ = re.match(r"(https://raw\.githubusercontent\.com/[^/]+/[^/]+/)[^/]+(/.+)$", src)
             if fs_ and mg_ and CFG.get("update_mode") == "dev":
                 src_ = mg_.group(1) + fs_ + mg_.group(2)
-            req = _upd_request(src_ + ("&" if "?" in src_ else "?") + "t=" + str(int(time.time())), {"Cache-Control": "no-cache"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                data = json.loads(r.read(1024 * 1024 + 1)[:1024 * 1024].decode("utf-8"))
+            def _get_list(u):
+                req = _upd_request(u + ("&" if "?" in u else "?") + "t=" + str(int(time.time())), {"Cache-Control": "no-cache"})
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    return json.loads(r.read(1024 * 1024 + 1)[:1024 * 1024].decode("utf-8"))
+            data = _get_list(src_)
+            if src_ != src:                              # 4.38.1: the pinned commit can be old (GitHub API refused / limit) -
+                try:                                     # also read the branch list and keep the newer one
+                    data2 = _get_list(src)
+                    if str(data2.get("generated") or "") > str(data.get("generated") or ""):
+                        data = data2
+                except Exception:
+                    pass
             UPD["list_time"] = str(data.get("generated") or "")[:16]
             base = src.rsplit("/", 1)[0] + "/"
             try:                                         # 3 tracks: the newest signed simulator for /sim (300 sim_manifest_take)
