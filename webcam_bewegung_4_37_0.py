@@ -379,7 +379,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_37_0.zip"
-ZD_SHA256 = "37e710bff66d09e20fdc67be971956782aa025937f3128a4dc89d99a654b323f"
+ZD_SHA256 = "2d849143fc1ca674a42015b7995c4a8ee89cdbf8b5c0cd68138e926a0a8f687a"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -103219,55 +103219,10 @@ zd_exec(CLAUDE_SPRACHE_PY, '639zzzzk_claude_sprache.py')
 
 
 
-
-
-
-
-
-
-
-
 _CCF_KEYS = {"claude_files_on": True, "claude_files_mb": 500, "claude_file_mb": 10, "claude_code_on": True}
 USER_SETTINGS_DENY.update(_CCF_KEYS); APPKEY_DENY_KEYS.update(_CCF_KEYS)
 CLAUDE_WERKZEUGE_PY = _zd('639zzzzk_claude_werkzeuge/CLAUDE_WERKZEUGE_PY', "")
 zd_exec(CLAUDE_WERKZEUGE_PY, '639zzzzk_claude_werkzeuge.py')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-CLAUDE_VORSCHAU_PY = _zd('639zzzzk_claude_x_vorschau/CLAUDE_VORSCHAU_PY', "")
-zd_exec(CLAUDE_VORSCHAU_PY, '639zzzzk_claude_x_vorschau.py')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-_CCW_KEYS = {"claude_web_on": True, "claude_web_max": 5, "claude_web_block": ""}
-USER_SETTINGS_DENY.update(_CCW_KEYS); APPKEY_DENY_KEYS.update(_CCW_KEYS)
-CLAUDE_INTERNET_PY = _zd('639zzzzk_claude_y_internet/CLAUDE_INTERNET_PY', "")
-zd_exec(CLAUDE_INTERNET_PY, '639zzzzk_claude_y_internet.py')
 
 
 

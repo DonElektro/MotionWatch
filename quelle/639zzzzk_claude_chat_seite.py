@@ -27,6 +27,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 .cc-conv small{display:block;font-size:12px;color:var(--mut)}
 .cc-conv>button.sec{flex:none;width:40px;height:40px;padding:0;border-radius:10px;font-size:15px}
 .cc-empty{color:var(--mut);font-size:14px;padding:6px 8px}
+.cc-pdfrow{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.cc-pdfrow button,#cc-pdf-go{min-height:44px;border-radius:12px;padding:0 14px;max-width:100%;white-space:normal}
 .cc-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;margin:0 0 12px}
 .cc-card h3{margin:0 0 6px;font-size:16px}.cc-card p{margin:4px 0;color:var(--mut);font-size:14px}
 .cc-card a.btn{display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border-radius:12px;text-decoration:none;font-weight:600;background:var(--acc);color:#fff;margin-top:8px}
@@ -144,6 +145,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   <div class="cc-wrap">
     <aside class="cc-side" id="cc-side"><h3 id="cc-side-t">Conversations</h3><div id="cc-list"></div></aside>
     <div style="min-width:0">
+      <section class="cc-card" id="cc-pdf" hidden><p id="cc-pdf-p"></p><p class="mut" id="cc-pdf-n"></p><button type="button" id="cc-pdf-go"></button></section>
       <section class="cc-card" id="cc-nocloud" hidden><h3 id="cc-nc-t"></h3><p id="cc-nc-p"></p><a class="btn" href="/blinki" id="cc-nc-a"></a></section>
       <details class="cc-card cc-vc" id="cc-vc" data-mwb-skip hidden><summary><span id="cc-vc-t">🎙 Voice at the device</span><span class="ar">›</span></summary><div class="in"><p class="st" id="cc-vc-s"></p><p class="cc-intro" id="cc-vc-p"></p><div class="row"><button type="button" id="cc-vc-go"></button><label><span id="cc-vc-il">End after silence (s)</span> <input type="number" id="cc-vc-idle" min="20" max="600" step="10"></label></div></div></details>
       <details class="cc-card cc-vc" id="cc-tl" data-mwb-skip hidden><summary><span id="cc-tl-t">⚙️ Tools</span><span class="ar">›</span></summary><div class="in" id="cc-tl-in"></div></details>
@@ -616,7 +618,31 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   async function refresh() { const st = await get("/api/claude/state?lang=" + L()); if (st && st.state) { S = st.state; chip(); list(); } return st; }
   // ---- tools: the folder «🤖 Claude» in the backpack, code in Anthropic's sandbox ------------------------------------------------
   const setTool = async (key, value) => { const j = await api("/api/claude/tools", {action: "set", key: key, value: value}); if (!j.ok) hint("⚠ " + j.error); if (j.tools) { S.tools = j.tools; tools(); } };
+  // ---- 639zzzzzzzp: PDF reading needs pdftotext (poppler-utils) - card after a failed read, row under «⚙️ Tools» --------------------
+  let pdfPoll = 0;
+  async function pdfGo(btn) {
+    btn.disabled = true; const j = await api("/api/pdf_tools", {action: "install"});
+    if (j.title) S.pdf = j; if (!j.ok) { hint("⚠ " + (j.error || "error")); btn.disabled = false; pdfCard(); return; }
+    hint("⏳ " + (j.text || "")); pdfCard(); clearInterval(pdfPoll);
+    pdfPoll = setInterval(async () => { const k = await get("/api/pdf_tools?lang=" + L()); if (!k || !k.title) return; S.pdf = k; pdfCard();
+      if (!k.busy) { clearInterval(pdfPoll); hint(k.ready ? "✓ " + k.done_text : "⚠ " + (k.err || k.text)); tools(); } }, 2500);
+  }
+  function pdfCard() {
+    const P = S && S.pdf, c = $i("cc-pdf"); if (!c) return;
+    c.hidden = !P || P.ready || !(P.asked || P.busy || P.err); if (c.hidden) return;
+    $i("cc-pdf-p").textContent = "📄 " + (P.asked ? P.asked_text : P.title + ": " + P.text) + (P.err ? " · ⚠ " + P.err : "");
+    $i("cc-pdf-n").textContent = P.note || "";
+    const b = $i("cc-pdf-go"); b.hidden = P.host; b.disabled = !P.can; b.textContent = P.busy ? "⏳ " + P.text : P.btn; b.onclick = () => pdfGo(b);
+  }
+  function pdfRow(box) {
+    const P = S && S.pdf; if (!P) return;
+    const d = E("div", "cc-pdfrow"); d.appendChild(E("div", "", "📄 " + P.title + ": " + (P.ready ? "✓ " : "") + P.text + (P.err ? " · ⚠ " + P.err : "")));
+    if (!P.ready) { d.appendChild(E("div", "mut", P.note || ""));
+      if (!P.host) { const b = E("button", "sec", P.busy ? "⏳ " + P.text : P.btn); b.type = "button"; b.disabled = !P.can; b.onclick = () => pdfGo(b); d.appendChild(b); } }
+    box.appendChild(d);
+  }
   function tools() {
+    pdfCard();
     const T = (S && S.tools) || {}, ready = !!(S.cloud && S.cloud.ready), c = $i("cc-tl"), cx = $i("cc-code");
     c.hidden = !ready; $i("cc-tl-t").textContent = "⚙️ " + t("Tools");
     $i("cc-cx").hidden = !ready; cx.checked = !!T.code_on && !!T.code_ok; cx.disabled = !T.code_ok; $i("cc-cx").classList.toggle("off", !T.code_ok);
@@ -646,6 +672,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     const pw = E("div", "mut", t("Costs: Anthropic bills web searches per search - see the documentation.") + " ");
     if (/^https:\/\//.test(T.web_price || "")) { const a = E("a", "", t("Prices") + " ›"); a.href = T.web_price; a.target = "_blank"; a.rel = "noopener noreferrer"; pw.appendChild(a); }
     box.appendChild(pw);
+    pdfRow(box);
   }
   $i("cc-code").onchange = () => setTool("claude_code_on", $i("cc-code").checked);
   $i("cc-web").onchange = () => setTool("claude_web_on", $i("cc-web").checked);
