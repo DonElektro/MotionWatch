@@ -58,6 +58,13 @@ SCRIPT = {   # keyword in the first user message -> rounds; a round = [("text", 
              [("srv", "bash_code_execution", {"command": "ls nix"},
                {"type": "bash_code_execution_result", "stdout": "", "stderr": "ls: nix: No such file", "return_code": 2, "content": []}),
               ("text", "Das Diagramm ist fertig.")]],
+    "GESICHT": [[("text", "Ich rufe jetzt die Werkzeuge auf."), ("tool", "backpack_read", {"path": "gesicht.svg"})],
+                [("srv", "bash_code_execution", {"command": "python3 mach.py"},
+                  {"type": "bash_code_execution_result", "stdout": "ok", "stderr": "", "return_code": 0,
+                   "content": [{"type": "bash_code_execution_output", "file_id": "file_out123"}]}), ("text", "Hier sind drei Ausdrücke.")]],
+    "ANGEKUENDIGT": [[("text", "Ich liste den Ordner auf."), ("tool", "backpack_list", {"path": ""})],
+                     [("srv", "bash_code_execution", {"command": "ls"}, {"type": "bash_code_execution_result", "stdout": "", "stderr": "", "return_code": 0,
+                                                                        "content": []}), ("stop", "max_tokens")]],
     "SANDBOX": [[("tool", "backpack_to_sandbox", {"path": "notizen/einkauf.md"})], [("text", "In der Sandbox.")]],
 }
 
@@ -291,6 +298,23 @@ last = [r for r in cl.reqs[n0:] if r["path"].endswith("/messages")][-1]["body"][
 ok(up and "anthropic-beta" not in up[0]["h"] and up[0]["h"].get("x-api-key") == T.KEY and b"# Neu" in cl.uploads[-1], "Upload über die Files API (ohne Beta-Kopf)")
 ok(any(c.get("type") == "container_upload" and c.get("file_id") == "file_up1" for c in last), "container_upload in der nächsten Nachricht")
 ok(cl.deleted == ["file_up1"], "eigener Upload nach der Antwort gelöscht: %s" % cl.deleted)
+# ---- 4.39.0: text before the tools, code, then text + a new file - all in ONE answer; an answer without result: note + «Continue»
+ok(ns["ccf_write"]("gesicht.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")[0], "SVG im Ordner")
+n0 = len(cl.reqs)
+j, e = ask("GESICHT: gib mir Gesichtsausdrücke")
+rq = [r for r in cl.reqs[n0:] if r["path"].endswith("/messages")]
+ok(rq and all(r["body"].get("max_tokens") == 16000 for r in rq), "mit Werkzeugen: max_tokens 16000 (4096 schnitt die Antwort nach dem Code ab): %s" % [r["body"].get("max_tokens") for r in rq])
+ok(j["state"] == "done" and "Ich rufe jetzt die Werkzeuge auf." in j["text"] and "Hier sind drei Ausdrücke." in j["text"], "Text vor UND nach Werkzeug + Code: %r" % j["text"])
+ok(any(a.get("op") == "saved" and a.get("ok") for a in j["acts"]) and any(a["k"] == "code" for a in j["acts"]) and not any(a.get("more") for a in j["acts"]),
+   "Code-Ergebnis als neue Datei, kein «Weiter»")
+sysm = rq[0]["body"].get("system", "")
+ok("backpack_read" in sysm and "never stop after only" in sysm, "Systemtext: Text-Dateien direkt lesen, nach Werkzeugen mit Ergebnis antworten")
+j, e = ask("ANGEKUENDIGT nur")
+ok(any(a.get("k") == "note" and a.get("more") and a.get("msg") == "Claude stopped before giving a result." for a in j["acts"]), "Antwort ohne Ergebnis: Hinweis mit «Weiter ›»")
+n0 = len(cl.reqs)
+ask("Weiter", j["cid"])
+hist = json.dumps(cl.reqs[n0]["body"]["messages"], ensure_ascii=False)
+ok("[MoveEye: tools used in this answer: list" in hist and "ran code" in hist, "nächste Frage: Claude weiss, was die Werkzeuge taten")
 # ---- an older tool version when the new one is refused
 cl.refuse_new = True; n0 = len(cl.reqs)
 j, e = ask("Hallo mit altem Modell")
