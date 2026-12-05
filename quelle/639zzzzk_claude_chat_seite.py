@@ -65,11 +65,12 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 .cc-in form{display:flex;gap:8px;align-items:flex-end}
 .cc-in textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;min-height:48px;max-height:180px;border-radius:24px;padding:12px 16px;background:var(--field);color:var(--txt);border:1px solid var(--line)}
 .cc-in button{flex:none;width:48px;height:48px;border-radius:50%;font-size:20px;padding:0;display:grid;place-items:center}
-.cc-in #cc-go.stop{background:var(--red);color:#fff}
+.cc-in #cc-go.stop{background:var(--red);color:#fff}.cc-in #cc-face-in[aria-pressed="true"]{border-color:var(--blu);color:var(--blu)}
+@media (max-width:360px){.cc-in form{gap:6px}.cc-in button{width:44px;height:44px}}
 .cc-in #cc-mic{touch-action:none;-webkit-user-select:none;user-select:none}.cc-in #cc-mic.rec{background:var(--red);color:#fff;animation:ccrec 1s infinite}
 @keyframes ccrec{50%{opacity:.6}}
 .cc-tools select{min-height:38px;font:inherit;font-size:14px;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:4px 8px;max-width:100%}
-.cc-tools .cc-rd{flex:0 1 auto}
+.cc-tools .cc-rd{flex:0 1 auto}.cc-tools .cc-ml{flex:1 1 260px}.cc-tools #cc-model-sel{flex:1 1 auto;min-width:0;width:100%}.cc-tools #cc-model[hidden]{display:none}
 .cc-in #cc-hush{width:auto;height:auto;min-height:36px;border-radius:12px;font-size:14px;padding:4px 12px;margin:0 0 6px;display:inline-flex;align-items:center}
 .cc-in #cc-hush[hidden]{display:none}
 .cc-listen{margin-top:8px;min-height:44px;font-size:15px;font-weight:700;border-radius:12px;padding:0 14px}
@@ -177,7 +178,7 @@ html.cc-live-on main{padding-bottom:340px}
     <button type="button" class="sec" id="cc-full" aria-pressed="false">⛶</button>
     <button type="button" class="sec" id="cc-full-x">×</button>
   </div>
-  <div class="cc-tools"><label>🧠 <span id="cc-model-l">Model</span><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80"></label>
+  <div class="cc-tools"><label class="cc-ml">🧠 <span id="cc-model-l">Model</span><select id="cc-model-sel"></select><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80" hidden></label>
     <datalist id="cc-models"></datalist><label class="cc-rd">🔊 <select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label><label class="cc-cx" id="cc-cx"><input type="checkbox" id="cc-code"><span id="cc-code-l">🧪 Run code</span></label><label class="cc-cx" id="cc-wx"><input type="checkbox" id="cc-web"><span id="cc-web-l">🌐 Search the internet</span></label><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
   <div class="cc-wrap">
     <aside class="cc-side" id="cc-side"><h3 id="cc-side-t">Conversations</h3><div id="cc-list"></div></aside>
@@ -196,7 +197,7 @@ html.cc-live-on main{padding-bottom:340px}
   <div class="cc-live" id="cc-live" hidden><div class="cc-live-h"><b id="cc-live-t"></b><small id="cc-live-s"></small><button type="button" class="sec" id="cc-live-x">×</button></div>
   <div class="cc-live-b" id="cc-live-b" data-n="0" data-final="0"></div></div></div>
 <div class="cc-in"><div class="cc-in-w"><button type="button" class="sec" id="cc-hush" hidden>🔇 Stop reading</button><div class="cc-hint" id="cc-hint"></div><div class="cc-att" id="cc-att"></div>
-  <form id="cc-form"><button type="button" class="sec" id="cc-clip">📎</button><button type="button" class="sec" id="cc-mic" hidden>🎙</button><textarea id="cc-q" rows="1" maxlength="20000" enterkeyhint="send"></textarea>
+  <form id="cc-form"><button type="button" class="sec" id="cc-clip">📎</button><button type="button" class="sec" id="cc-mic" hidden>🎙</button><button type="button" class="sec" id="cc-face-in" aria-pressed="false" hidden>🙂</button><textarea id="cc-q" rows="1" maxlength="20000" enterkeyhint="send"></textarea>
     <button type="submit" id="cc-go">➤</button></form>
   <input type="file" id="cc-file" multiple hidden accept="image/jpeg,image/png,image/gif,image/webp,text/*,.txt,.md,.csv,.json,.log,.xml,.yaml,.yml,.ini,.toml,.conf,.cfg,.py,.js,.ts,.html,.css,.sh,.gd,.gpx,.kml,.sql,.tsv"></div></div>
 <script>
@@ -419,8 +420,30 @@ html.cc-live-on main{padding-bottom:340px}
     $i("cc-chip-t").textContent = c.ready ? "☁ " + t("Sent to") + " " + (c.name || t("Cloud")) : t("No cloud service set up");
     $i("cc-nocloud").hidden = !!c.ready; $i("cc-q").disabled = !c.ready; $i("cc-clip").disabled = !c.ready;
     const dl = $i("cc-models"); dl.textContent = ""; (S.models || []).forEach(m => { const o = E("option"); o.value = m; dl.appendChild(o); });
-    voice(); tools();
+    mpaint(); voice(); tools();
   }
+  // ---- «🧠 Model»: a list (639zzzzk_claude_zzz_modelle: models of the service, price, 🧪 / 🌐), «Other …» = the text field ----
+  var MOTHER = false, MWAIT = 0;
+  function mpaint() {
+    const sel = $i("cc-model-sel"), inp = $i("cc-model"); if (!sel || !S) return;
+    const cur = inp.value.trim(), ML = (S.mlist || []).slice();
+    if (cur && !ML.some(m => m.id === cur)) ML.push({id: cur, name: cur});
+    sel.textContent = "";
+    ML.forEach(m => { const o = E("option"); o.value = m.id;
+      o.textContent = (m.name || m.id) + (m.price ? " · " + m.price : "") + (m.code || m.web ? " · " + (m.code ? "🧪" : "") + (m.web ? "🌐" : "") : "") +
+        (m.id === S.model ? " · " + t("default") : ""); o.title = m.id;
+      sel.appendChild(o); });
+    const ot = E("option"); ot.value = "\u0001"; ot.textContent = t("Other …"); sel.appendChild(ot);
+    sel.value = MOTHER ? "\u0001" : (cur || S.model || (ML[0] || {}).id || "\u0001");
+    inp.hidden = !MOTHER && sel.value !== "\u0001"; inp.placeholder = t("Model name"); inp.setAttribute("aria-label", t("Model name"));
+    sel.setAttribute("aria-label", t("Model"));
+    sel.title = (S.msrc === "api" || S.msrc === "old" ? t("Models of the service (updated every 24 h)") : t("Known models - the service gave no list")) +
+      " · " + t("Price per 1 million tokens (input/output) · 🧪 code · 🌐 internet");
+    if (S.msrc === "wait" && MWAIT < 3) { MWAIT++; setTimeout(async () => { const st = await get("/api/claude/state?lang=" + L()); if (st && st.state) { S = st.state; mpaint(); } }, 2500); }
+  }
+  $i("cc-model-sel").onchange = () => { const sel = $i("cc-model-sel"), inp = $i("cc-model");
+    if (sel.value === "\u0001") { MOTHER = true; inp.hidden = false; inp.value = ""; inp.focus(); return; }
+    MOTHER = false; inp.hidden = true; inp.value = sel.value; inp.onchange(); };
   const when = ts => { if (!ts) return ""; const d = new Date(ts * 1000), n = new Date(), p = x => String(x).padStart(2, "0");
     return (d.toDateString() === n.toDateString() ? "" : p(d.getDate()) + "." + p(d.getMonth() + 1) + ". ") + p(d.getHours()) + ":" + p(d.getMinutes()); };
   function list() {
@@ -550,7 +573,7 @@ html.cc-live-on main{padding-bottom:340px}
   }
   window.MWCC.live = LV;
   function fresh() { liveReset(); cid = ""; conv = null; LS.set("mw-cc-cur", ""); $i("cc-chat").textContent = ""; $i("cc-intro").hidden = false;
-    $i("cc-title").textContent = t("Chat with Claude"); $i("cc-model").value = LS.get("mw-cc-model", "") || (S && S.model) || ""; if (S) list(); }
+    $i("cc-title").textContent = t("Chat with Claude"); $i("cc-model").value = (S && S.model) || LS.get("mw-cc-model", "") || ""; MOTHER = false; mpaint(); if (S) list(); }
   $i("cc-new").onclick = () => { if (cur) stop(); fresh(); side(false); $i("cc-q").focus(); };
   async function openConv(id) {
     const j = await api("/api/claude/conv", {action: "get", id: id});
@@ -558,7 +581,7 @@ html.cc-live-on main{padding-bottom:340px}
     if (cur && cur.cid !== id) cur.gone = true;
     if (conv && conv.id !== j.conv.id) liveReset();
     conv = j.conv; cid = conv.id; LS.set("mw-cc-cur", cid); $i("cc-title").textContent = conv.title || t("Chat with Claude");
-    $i("cc-model").value = conv.model || (S && S.model) || ""; const box = $i("cc-chat"); box.textContent = ""; $i("cc-intro").hidden = true;
+    $i("cc-model").value = conv.model || (S && S.model) || ""; MOTHER = false; mpaint(); const box = $i("cc-chat"); box.textContent = ""; $i("cc-intro").hidden = true;
     let q = null;
     conv.msgs.forEach((m, mi) => { if (m.role === "user") { q = m; meBubble(m.text, m.files, mi); } else { const b = aiBubble(); b.text = m.text; b.mi = mi; finish(b, {state: m.stopped ? "stopped" : m.err ? "error" : "done", err: m.err, cut: m.cut, model: m.model, acts: m.acts}); } });
     if (conv.job) { const b = aiBubble(); b.job = conv.job; b.cid = cid; cur = b; goBtn(); follow(b); }
@@ -702,7 +725,7 @@ html.cc-live-on main{padding-bottom:340px}
     liveReset(); toEnd(false); follow(b);
     if (LS.get("mw-cc-read", "off") !== "off") readOut({job: b.job}, false, b);
   }
-  $i("cc-model").onchange = async () => { const m = $i("cc-model").value.trim(); if (!m) return; LS.set("mw-cc-model", m);
+  $i("cc-model").onchange = async () => { const m = $i("cc-model").value.trim(); if (!m) return; LS.set("mw-cc-model", m); MOTHER = false; mpaint();
     if (cid) { const j = await api("/api/claude/conv", {action: "model", id: cid, model: m}); if (!j.ok) hint("⚠ " + j.error); else { S.convs = j.convs; list(); } } };
   const grow = () => { const a = $i("cc-q"); a.style.height = "auto"; a.style.height = Math.min(180, a.scrollHeight) + "px"; };
   $i("cc-q").addEventListener("input", grow);
