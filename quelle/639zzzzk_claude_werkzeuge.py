@@ -58,9 +58,13 @@ _CCX_FID = re.compile(r"^[A-Za-z0-9_\-]{6,120}$")
 CCF = {"lock": threading.RLock(), "pending": {}}
 CCF_SYS = (" You have tools for ONE folder of the user's digital backpack, «🤖 Claude» (list, read, create new text files, create subfolders; "
            "paths like «notes/2026/list.md»). You cannot see other folders and you cannot control MoveEye. Files are never deleted; an existing "
-           "file is only overwritten after the user confirms with a phrase in the next message.")
+           "file is only overwritten after the user confirms with a phrase in the next message. Read text files (also SVG, JSON, HTML, code) "
+           "directly with backpack_read. After using tools, always finish the SAME answer with the actual result - never stop after only "
+           "announcing what you will do.")
+CCF_MAX_TOKENS = 16000                      # one request with tools (thinking + code + files count too; 4096 cut answers after the code)
 CCX_SYS = (" You can run code in Anthropic's sandbox (code_execution). To give the user a file, save it in $OUTPUT_DIR: MoveEye stores it "
-           "as a new file in the folder «🤖 Claude» (or in the subfolder chosen with backpack_output_folder). backpack_to_sandbox loads a file of that folder into the sandbox.")
+           "as a new file in the folder «🤖 Claude» (or in the subfolder chosen with backpack_output_folder). backpack_to_sandbox loads a file of that folder into the sandbox - only when "
+           "code must process it; use the sandbox only to compute or to make files.")
 CCF_PATHS = ("/api/claude/tools",)
 CC_PATHS = tuple(CC_PATHS) + CCF_PATHS
 APPKEY_DENY_PATHS.update(CCF_PATHS)
@@ -472,7 +476,8 @@ CCF_MKDIR_TOOL = ("backpack_mkdir", "Create a subfolder in the folder «🤖 Cla
                   "Only inside «🤖 Claude», at most %d levels." % CCF_DEPTH, {"path": {"type": "string"}}, ["path"])
 CCX_OUT_TOOL = ("backpack_output_folder", "Choose the subfolder of «🤖 Claude» where the files of the code sandbox ($OUTPUT_DIR) are stored "
                 "for this answer (made if missing); empty = the top of «🤖 Claude».", {"path": {"type": "string"}}, [])
-CCX_UP_TOOL = ("backpack_to_sandbox", "Load a file of the folder «🤖 Claude» into the code sandbox (it arrives as a container upload).",
+CCX_UP_TOOL = ("backpack_to_sandbox", "Load a file of the folder «🤖 Claude» into the code sandbox (it arrives as a container upload). Only when code "
+               "must process it - to just read a text file (SVG, JSON …) use backpack_read.",
                {"path": {"type": "string"}}, ["path"])
 
 
@@ -747,6 +752,16 @@ def _ccf_round(j, fmt):
     raise RuntimeError("no answer")
 
 
+def _ccf_unfinished(j, rnd, t0, why):
+    """the answer ended without a result after tools (only text BEFORE the tools, cut at the length limit, no reason): a note with «Continue ›»"""
+    if j.get("stop"):
+        return
+    did = any(a.get("k") in ("file", "code", "web") for a in j.get("acts") or [])
+    if (rnd > 0 or did) and (why in ("max_tokens", "") or not j["text"][t0:].strip()):
+        ccf_act(j, k="note", msg="Claude stopped before giving a result.", more=True)
+        log_event("web", "Chat with Claude: answer ended without a result after tools (%s)" % (why or "no reason"))
+
+
 _cc_call_ccf = cc_call
 
 
@@ -762,6 +777,7 @@ def cc_call(j):                                                # + 639zzzzk_clau
     j["body_more"] = {"tools": tools}
     if fmt == "anthropic" and ccx_on() and c0.get("container"):
         j["body_more"]["container"] = c0["container"]
+    j["max_tokens"] = max(int(j.get("max_tokens") or 0), CCF_MAX_TOKENS)
     j["system"] = j["system"] + (CCF_SYS if ccf_on() else "") + (CCX_SYS if fmt == "anthropic" and ccx_on() else "")
     msgs = j["messages"][fmt]
     orig = j.get("on_event")
@@ -804,6 +820,7 @@ def cc_call(j):                                                # + 639zzzzk_clau
                     continue
                 calls = [b for b in blocks if b.get("type") == "tool_use"]
                 if why != "tool_use" or not calls:
+                    _ccf_unfinished(j, _r, t0, why)
                     return
                 res = []
                 for b in calls:
@@ -818,6 +835,7 @@ def cc_call(j):                                                # + 639zzzzk_clau
             else:
                 calls = [st["oa"][k] for k in sorted(st["oa"]) if st["oa"][k]["name"]]
                 if not calls:
+                    _ccf_unfinished(j, _r, t0, why)
                     return
                 msgs.append({"role": "assistant", "content": j["text"][t0:] or None,
                              "tool_calls": [{"id": o["id"] or "call_%d" % k, "type": "function", "function": {"name": o["name"], "arguments": o["args"] or "{}"}}
@@ -831,12 +849,38 @@ def cc_call(j):                                                # + 639zzzzk_clau
                     msgs.append({"role": "tool", "tool_call_id": o["id"] or "call_%d" % k, "content": out if isinstance(out, str) else json.dumps(out)[:2000]})
             if j["text"] and not j["text"].endswith("\n"):
                 j["text"] += "\n\n"
-        ccf_act(j, k="note", msg="too many steps - the answer stops here")
+        ccf_act(j, k="note", msg="too many steps - the answer stops here", more=True)
     finally:
         j["on_event"] = orig
         for fid in j.pop("_uploads", []):                      # only the own uploads, after the answer
             ok_ = ccx_delete(fid)
             log_event("web", "Chat with Claude: sandbox upload %s" % ("deleted again" if ok_ else "could not be deleted"))
+
+
+_cc_messages_ccf = cc_messages
+
+
+def ccf_acts_note(acts):
+    out = []
+    for a in acts or []:
+        if a.get("k") == "file":
+            out.append("%s «%s»%s" % (a.get("op"), a.get("path") or "/", "" if a.get("ok") else " (failed)"))
+        elif a.get("k") == "code":
+            out.append("ran code (%s, rc %s)" % (a.get("tool") or "code", a.get("rc")))
+    return ("[MoveEye: tools used in this answer: " + "; ".join(out[-12:]) + "]") if out else ""
+
+
+# wraps: cc_messages (639zzzzk_claude_chat): an old answer also says what its tools did (otherwise only the text before the tools is left)
+def cc_messages(c, fmt):                                       # + 639zzzzk_claude_werkzeuge
+    try:
+        msgs = []
+        for m in c.get("msgs") or []:
+            n = ccf_acts_note(m.get("acts")) if m.get("role") == "assistant" and not m.get("err") else ""
+            msgs.append(dict(m, text=((m.get("text") or "").rstrip() + "\n\n" + n).strip()) if n else m)
+        c = dict(c, msgs=msgs)
+    except Exception:
+        pass
+    return _cc_messages_ccf(c, fmt)
 
 
 # ---- «So sei es»: the next message of the user in this conversation, checked here (never by the cloud) ---------------------------------
@@ -1135,6 +1179,9 @@ CCF_TX = {
     "the Files API answered.": ("die Files API meldete einen Fehler.", "l’API Files a signalé une erreur.", "l’API Files ha segnalato un errore.",
                                 "l’API Files ha annunzià in sbagl."),
     "not found": ("nicht gefunden", "introuvable", "non trovato", "betg chattà"),
+    "Claude stopped before giving a result.": ("Claude hat aufgehört, bevor ein Ergebnis kam.", "Claude s’est arrêté avant de donner un résultat.",
+        "Claude si è fermato prima di dare un risultato.", "Claude ha smess avant che dar in resultat."),
+    "Continue": ("Weiter", "Continuer", "Continua", "Vinavant"),
     "folder ready": ("Ordner bereit", "dossier prêt", "cartella pronta", "ordinatur pront"),
     "code results go here": ("Code-Ergebnisse kommen hierher", "les résultats du code arrivent ici", "i risultati del codice arrivano qui",
                              "ils resultats dal code arrivan qua"),

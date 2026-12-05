@@ -454,7 +454,9 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
         const txt = a.op === "search" ? "🌐 " + t("Searched") + ": «" + (a.q || "") + "»" + (a.err ? "" : " · " + (a.n || 0) + " " + t("results"))
           : "🌐 " + t("Page read") + (host ? ": " + host : "");
         b.ab.appendChild(E("div", "cc-xf" + (a.err ? " bad" : ""), txt + (a.err ? " · ⚠ " + t(WERR[a.err] || a.err) : "")));
-      } else if (a.k === "note") b.ab.appendChild(E("div", "cc-note", "ℹ️ " + t(a.msg || "")));
+      } else if (a.k === "note") { const n = E("div", "cc-note", "ℹ️ " + t(a.msg || "")); b.ab.appendChild(n);
+        if (a.more) { const w = E("button", "sec", t("Continue") + " ›"); w.type = "button"; w.className = "sec cc-more";
+          w.onclick = () => { if (cur) return; $i("cc-q").value = t("Continue"); send(); }; n.append(" ", w); } }
     });
     if (pvf.length) { const box = E("div", "cc-pvs"); b.ab.appendChild(box);
       pvf.slice(-10).forEach(fid => { const ph = E("div"); box.appendChild(ph); fileInfo(fid).then(f => { if (f) ph.replaceWith(pvCard(f)); else ph.remove(); }); }); }
