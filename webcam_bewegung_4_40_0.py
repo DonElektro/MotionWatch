@@ -381,7 +381,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_40_0.zip"
-ZD_SHA256 = "87c66332fb70bc4d9f40ff0b67272b27cb711cc04c0d7ab630e356aef384ece7"
+ZD_SHA256 = "c838fbae937c105e48f29a8126a5ced709762c6373dd0c5e7a3e6ebcf3592a0d"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -111646,6 +111646,304 @@ statusbox_selftest = _zd_fn('639zzzzzzzs_statusbox/statusbox_selftest()')
 
 
 SELFTEST_EXTRA.append(("Status box on the Pi screen and web watchdog (639zzzzzzzs, 145)", statusbox_selftest))
+
+
+
+
+
+
+
+
+
+
+
+
+LP_DEF = {"light_cool_on": True, "light_max_min": 5, "light_pause_min": 5, "light_alarm_s": 30}
+for _k, _v in LP_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.update(LP_DEF)
+LOCK_DENY_KEYS.update(LP_DEF)
+LP_GAP = 3.0
+LP = {"now": None, "raw": None, "strobe_seen": 0.0, "strobe_t": 0.0,
+	  "white": {}, "ir": {}}
+
+
+def _lp_now():
+	return LP["now"]()if LP.get("now")else time.time()
+
+
+def _lp_num(key, lo, hi):
+	try:
+		v=float(CFG.get(key,LP_DEF[key]))
+	except(TypeError,ValueError):
+		v=float(LP_DEF[key])
+	return max(lo,min(hi,v))if math.isfinite(v)else float(LP_DEF[key])
+
+
+def lp_limits():
+	""
+	return _lp_num("light_max_min",1,60)*60.0,_lp_num("light_pause_min",1,120)*60.0,_lp_num("light_alarm_s",0,300)
+
+
+def _lp_alarm_t(now):
+	""
+	su=float(LIGHTS.get("strobe_until",0.0)or 0.0)
+	if su!=LP["strobe_seen"]:
+		LP["strobe_seen"]=su
+		if su>now:
+			LP["strobe_t"]=now
+	return max(float(LIGHTS.get("alarm_t",0.0)or 0.0),LP["strobe_t"])
+
+
+def _lp_hm(ts):
+	return datetime.fromtimestamp(ts).strftime("%H:%M")
+
+
+def lp_until(n):
+	""
+	u=float((LP.get(n)or{}).get("until",0.0)or 0.0)
+	return u if u>_lp_now()else 0.0
+
+
+def lp_filter(res, now=None):
+	""
+	now=_lp_now()if now is None else now
+	if not CFG.get("light_cool_on",True):
+		for n in("white","ir"):
+			LP[n]={}
+		return res
+	max_s,pmin,burst=lp_limits()
+	a0=_lp_alarm_t(now)
+	for n in("white","ir"):
+		s=LP[n]
+		want=bool(res.get(n))
+		dt=max(0.0,min(5.0,now-s.get("t",now)));s["t"]=now
+		if s.get("until",0.0)>now:
+			on=want and burst>0 and a0>0 and 0<=now-a0<burst
+			if on:
+				s["until"]+=dt
+				if not s.get("burst"):
+					s["burst"]=True
+					log_event("relay",f"{LIGHT_NAMES[n]}: alarm – on for {burst:g} s despite the cooling pause")
+			else:
+				s["burst"]=False
+				if want and not s.get("told"):
+					s["told"]=True
+					log_event("relay",f"{LIGHT_NAMES[n]}: light cools down – possible again at {_lp_hm(s['until'])}")
+			res[n]=on
+			continue
+		if s.get("until"):
+			s.update(until=0.0,acc=0.0,t0=0.0,burst=False,told=False)
+			log_event("relay",f"{LIGHT_NAMES[n]}: cooling pause over – light possible again")
+		if want:
+			s["last_on"]=now
+		hot=want or now-s.get("last_on",-1e18)<LP_GAP
+		if hot:
+			if not s.get("acc"):
+				s["t0"]=now-dt
+			s["acc"]=s.get("acc",0.0)+dt
+		else:
+			s["acc"]=max(0.0,s.get("acc",0.0)-dt*max_s/max(pmin,max_s))
+		if s.get("acc",0.0)>=max_s:
+			dur=max(now-s.get("t0",now-max_s),pmin)
+			s.update(until=now+dur,acc=0.0,burst=False,told=True)
+			log_event("relay",f"{LIGHT_NAMES[n]} OFF after {max_s / 60:g} min on: light cools down – possible again at {_lp_hm(now + dur)}")
+			res[n]=False
+	if not res.get("ir")and res.get("ir_wide"):
+		res["ir_wide"]=False
+	return res
+
+
+_lp_lights_tick = lights_tick
+
+
+
+def lights_tick():
+	now=_lp_now()
+	if LP["raw"]is not None:
+		STATE["lights"]=LP["raw"]
+	res=_lp_lights_tick()
+	LP["raw"]=dict(STATE.get("lights")or{})
+	res=lp_filter(res,now)
+	cool={n:lp_until(n)for n in("white","ir")}
+	STATE["lights"]=dict(LP["raw"],white=bool(res.get("white")),ir=bool(res.get("ir")),cool=cool,
+						   **({"ir_wide":bool(res.get("ir_wide"))}if "ir_wide"in res else{}))
+	return res
+
+
+def lp_lines(L=None):
+	""
+	out=[]
+	for n in("white","ir"):
+		u=lp_until(n)
+		if u:
+			out.append("🌡 "+tr(LIGHT_NAMES[n],L)+": "+trf("Light cools down – possible again at {time}",L,time=_lp_hm(u)))
+	return out
+
+
+
+TOGGLES.extend([
+	("Lights", "light_cool_on", "Light at most a few minutes at a time, then a cooling pause"),
+])
+SLIDERS.extend([
+	("Lights", "light_max_min", "Light on at most (minutes at a time)", 1, 60, 1),
+	("Lights", "light_pause_min", "Cooling pause at least (minutes)", 1, 120, 1),
+	("Lights", "light_alarm_s", "At an alarm the light may come on despite the pause (s)", 0, 300, 5),
+])
+SET_HELP.update({
+	"light_cool_on": ("The lamps of case v6 sit on a small aluminium block without a big heat sink. MoveEye switches the white and the "
+					  "infrared light off after the set time and lets them cool down (as long as they were on, at least the pause). "
+					  "Applies to every way of switching the light (page, window, Blinki, schedules, QR cards, buttons, deterrence).",
+					  "On (5 min on, at least 5 min pause)."),
+	"light_max_min": ("How long the light may stay on at a time. Short gaps (flashing) count as on.", "5 minutes."),
+	"light_pause_min": ("The pause lasts as long as the light was on, but at least this long.", "5 minutes."),
+	"light_alarm_s": ("At an alarm (person, warm body, noise while armed, deterrence) the light may come on briefly despite the pause. "
+					  "Each second of it makes the pause longer. 0 = never during the pause.", "30 s."),
+})
+
+
+
+_lp_tk_extras_base = App._tk_extras
+
+
+def _lp_tk_extras(self, st):
+	_lp_tk_extras_base(self,st)
+	try:
+		lbl=self.status_labels.get("Lights")
+		extra=lp_lines()
+		if lbl is not None and extra:
+			lbl.config(text=lbl.cget("text")+"\n"+"\n".join(extra))
+	except Exception as e:
+		if not getattr(self,"_lp_err",False):
+			self._lp_err=True;log_event("sys",f"Window: light pause: {e}"[:160])
+
+
+
+App._tk_extras = _lp_tk_extras
+
+
+
+LP_JS = r"""
+<script id="lp-js">
+// 639zzzzzzzzl: «Light cools down – possible again at …» next to the light buttons (white / infrared)
+(function () {
+  if (typeof renderLights !== "function") return;
+  const hm = ts => new Date(ts * 1000).toLocaleTimeString(LOCALE(LANG), {hour: "2-digit", minute: "2-digit"});
+  const base = renderLights;
+  renderLights = function (L, st) {
+    base(L, st);
+    try {
+      const cool = ((st || {}).lights || {}).cool || {};
+      ["white", "ir"].forEach(n => {
+        const i = $("#lq-info-" + n); if (!i) return;
+        const u = Number(cool[n] || 0);
+        if (u * 1000 > Date.now()) { i.textContent = "🌡 " + t("Light cools down – possible again at {time}").split("{time}").join(hm(u)); i.classList.add("lp-cool"); }
+        else i.classList.remove("lp-cool");
+      });
+    } catch (e) {}
+  };
+})();
+</script>
+"""
+if 'id="lp-js"' not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace("</body>","<script>try { Object.assign(I18N.de, "+json.dumps(
+		{"Light cools down – possible again at {time}":"Licht kühlt ab – wieder möglich um {time}"},ensure_ascii=False)
+		+"); } catch (e) {}</script>"+LP_JS+"</body>",1)
+
+
+
+_HX_LP = _zd_hxk('639zzzzzzzzl_licht_pause/HX_LP', [
+	('Light at most a few minutes at a time, then a cooling pause', 'Licht höchstens ein paar Minuten am Stück, dann Abkühlpause'),
+	('Light on at most (minutes at a time)', 'Licht höchstens an (Minuten am Stück)'),
+	('Cooling pause at least (minutes)', 'Abkühlpause mindestens (Minuten)'),
+	('At an alarm the light may come on despite the pause (s)', 'Bei Alarm darf das Licht trotz Pause an (s)'),
+	('Light cools down – possible again at {time}', 'Licht kühlt ab – wieder möglich um {time}'),
+	(SET_HELP['light_cool_on'][0], 'Die Lampen von Gehäuse v6 sitzen auf einem kleinen Alu-Klotz ohne grossen Kühlkörper. MoveEye schaltet das weisse und das Infrarot-Licht nach der eingestellten Zeit aus und lässt sie abkühlen (so lange, wie sie an waren, mindestens die Pause). Gilt für jeden Weg, der Licht schaltet (Seite, Fenster, Blinki, Zeitpläne, QR-Karten, Knöpfe, Abschrecken).'),
+	(SET_HELP['light_max_min'][0], 'Wie lange das Licht am Stück an sein darf. Kurze Lücken (Blinken) zählen als an.'),
+	(SET_HELP['light_pause_min'][0], 'Die Pause dauert so lange, wie das Licht an war, mindestens aber so lange.'),
+	(SET_HELP['light_alarm_s'][0], 'Bei einem Alarm (Person, warmer Körper, Geräusch wenn scharf, Abschrecken) darf das Licht trotz Pause kurz an. Jede Sekunde davon verlängert die Pause. 0 = in der Pause nie.'),
+	('On (5 min on, at least 5 min pause).', 'An (5 Min. an, mindestens 5 Min. Pause).'),
+	('5 minutes.', '5 Minuten.'),
+	('30 s.', '30 s.'),
+])
+for _k, _v in _HX_LP.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+
+HELP_LP = _zd('639zzzzzzzzl_licht_pause/HELP_LP', _ZDDict())
+
+
+def _help_lp(doc, lang):
+	i=doc.find('<section id="lightsound"')
+	if i<0 or 'id="lp-help"'in doc:
+		return doc
+	j=doc.find("</section>",i)
+	return doc[:j]+HELP_LP[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en_lp = HELP_PAGE.find('<div lang="en">')
+if _hp_en_lp > 0:
+	HELP_PAGE=_help_lp(HELP_PAGE[:_hp_en_lp],"de")+_help_lp(HELP_PAGE[_hp_en_lp:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_lp(HELP_X[_L],_L)
+
+
+lp_selftest = _zd_fn('639zzzzzzzzl_licht_pause/lp_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Light at most 5 min at a time, then a cooling pause (639zzzzzzzzl)", lp_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
