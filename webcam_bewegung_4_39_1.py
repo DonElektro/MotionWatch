@@ -380,7 +380,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_39_1.zip"
-ZD_SHA256 = "b4e85c04ae42f5e57a3d762ff9b2ebbc611008d139462e0c8509caada88a9b8c"
+ZD_SHA256 = "855e9e940b0a4d46202eada83d15514f0bd06e51c85e42424d275f7ac74b1f17"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -111546,6 +111546,867 @@ statusbox_selftest = _zd_fn('639zzzzzzzs_statusbox/statusbox_selftest()')
 
 
 SELFTEST_EXTRA.append(("Status box on the Pi screen and web watchdog (639zzzzzzzs, 145)", statusbox_selftest))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DK_URL = "https://github.com/DonElektro/MotionWatch.git"
+DK_DEF = {"devcopy_dir": "~/Desktop/Claude/MotionWatch"}
+DK_SECTION = "Developer copy"
+DK_DEPTH = 50
+DK_NEED = 1536 * 1024 * 1024
+DK_CLONE_S = 1800
+DK_FETCH_S = 900
+DK_LOCAL_S = 60
+DK_LSREMOTE_S = 30
+DK_CHECK_S = 3600.0
+DK_AUTO_S = 120.0
+DK_AUTO_WAIT_S = 6 * 3600.0
+DK_LATER_S = 24 * 3600.0
+DK_PATHS = ("/api/devcopy",)
+DK = {"lock": threading.Lock(), "busy": "", "msg": "", "err": "", "t": 0.0, "remote": "", "rt": 0.0, "rbusy": False, "auto": False}
+for _k, _v in DK_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.update(DK_DEF); APPKEY_DENY_KEYS.update(DK_DEF); LOCK_DENY_KEYS.update(DK_DEF)
+APPKEY_DENY_PATHS.update(DK_PATHS)
+LOCK_DENY_PATHS.update(DK_PATHS)
+
+
+
+def dk_url():
+	return os.environ.get("MW_TEST_DEVCOPY_URL")or DK_URL
+
+
+def dk_git():
+	""
+	tp=os.environ.get("MW_TEST_DEVCOPY_PATH")
+	return shutil.which("git",path=tp)if tp else shutil.which("git")
+
+
+def dk_home():
+	return os.path.realpath(os.path.expanduser("~"))
+
+
+def dk_on_host():
+	try:
+		return bool(HOST.get("on"))
+	except NameError:
+		return False
+
+
+def dk_platform():
+	""
+	if dk_on_host():
+		return "On the web space MoveEye makes no developer copy - only on the Raspberry Pi or a Linux computer with git."
+	if not sys.platform.startswith("linux"):
+		return "Only on the Raspberry Pi or a Linux computer with git."
+	if not dk_git():
+		return "git is missing - in a terminal: sudo apt install git"
+	return ""
+
+
+def dk_quiet():
+	try:
+		return bool(hp_quiet())
+	except NameError:
+		return not LED.get("alarm")
+
+
+def dk_free(path):
+	""
+	p=path
+	while p and not os.path.isdir(p):
+		p2=os.path.dirname(p)
+		if p2==p:
+			break
+		p=p2
+	try:
+		return shutil.disk_usage(p or "/").free
+	except OSError:
+		return 0
+
+
+def dk_min_free():
+	try:
+		return int(tausch_limits()["min_free"])
+	except Exception:
+		return 2*1024**3
+
+
+def _dk_fmt(n, L):
+	try:
+		return tausch_fmt(n,L)
+	except Exception:
+		return "%.1f GB"%(float(n)/1024**3)
+
+
+def _dk_inside(a, b):
+	""
+	return a==b or a.startswith(b.rstrip(os.sep)+os.sep)
+
+
+def dk_check_dir(raw=None):
+	"""
+"""
+	s=str(CFG.get("devcopy_dir")if raw is None else raw or "").strip()
+	if not s or len(s)>300 or any(ord(c)<32 for c in s):
+		return "","Folder: enter a path like ~/Desktop/Claude/MotionWatch"
+	p=os.path.expanduser(s)
+	if not os.path.isabs(p):
+		return "","Folder: enter a path like ~/Desktop/Claude/MotionWatch"
+	home=dk_home()
+	rp=os.path.realpath(os.path.normpath(p))
+	if rp==home or not _dk_inside(rp,home):
+		return "","Folder: only inside your home folder"
+	if any(x.startswith(".")for x in os.path.relpath(rp,home).split(os.sep)):
+		return "","Folder: no hidden folders (starting with a dot)"
+	prog=os.path.realpath(os.path.dirname(os.path.abspath(globals().get("__file__")or sys.argv[0]or ".")))
+	bad=[os.path.realpath(DATA_DIR),os.path.realpath(os.path.join(home,".config","motionwatch"))]
+	if prog!=home:
+		bad.append(prog)
+	for b in bad:
+		if _dk_inside(rp,b)or _dk_inside(b,rp):
+			return "","Folder: never the folder of the running MoveEye or its data"
+	if os.path.exists(rp)and not os.path.isdir(rp):
+		return "","Folder: there are other files in it - choose an empty or new folder"
+	return rp,""
+
+
+def _dk_env():
+	return dict(os.environ,GIT_TERMINAL_PROMPT="0",LC_ALL="C",LANG="C",GIT_ASKPASS="",SSH_ASKPASS="")
+
+
+def dk_run(args, cwd=None, timeout=DK_LOCAL_S):
+	""
+	g=dk_git()
+	if not g:
+		return 127,"git missing"
+	try:
+		r=subprocess.run([g]+list(args),cwd=cwd,capture_output=True,text=True,timeout=timeout,env=_dk_env(),stdin=subprocess.DEVNULL)
+		return r.returncode,((r.stdout or "")+(r.stderr or "")).strip()
+	except subprocess.TimeoutExpired:
+		return 124,"timeout"
+	except(OSError,subprocess.SubprocessError,ValueError)as e:
+		return 1,str(e)[:200]
+
+
+def dk_why(out, rc):
+	low=(out or "").lower()
+	if rc==124:
+		return "git took too long - try again later"
+	if rc==127:
+		return "git is missing - in a terminal: sudo apt install git"
+	if any(x in low for x in("could not resolve","unable to access","network is unreachable","connection timed out","failed to connect",
+							  "could not read from remote","does not appear to be a git repository","transport","not allowed")):
+		return "no internet or GitHub not reachable - try again with internet"
+	if "no space left"in low:
+		return "Not enough free space for the copy."
+	return "git could not do it"
+
+
+def _dk_same_url(a, b):
+	n=lambda u:str(u or "").strip().rstrip("/").removesuffix(".git").rstrip("/").lower()
+	return n(a)==n(b)
+
+
+
+def dk_info(path):
+	""
+	if not path or not os.path.isdir(os.path.join(path,".git")):
+		return{}
+	i={"head":"","short":"","ct":0,"branch":"","dirty":0,"ours":False}
+	rc,o=dk_run(["log","-1","--format=%H %h %ct"],path)
+	if rc==0 and o:
+		try:
+			i["head"],i["short"],ct=o.split()[:3]
+			i["ct"]=int(ct)
+		except ValueError:
+			pass
+	rc,o=dk_run(["rev-parse","--abbrev-ref","HEAD"],path)
+	i["branch"]=o if rc==0 else ""
+	rc,o=dk_run(["status","--porcelain"],path)
+	i["dirty"]=len([x for x in o.splitlines()if x.strip()])if rc==0 else 0
+	rc,o=dk_run(["remote","get-url","origin"],path)
+	i["ours"]=rc==0 and _dk_same_url(o,dk_url())
+	return i
+
+
+def _dk_date(ct):
+	return time.strftime("%d.%m.%Y %H:%M",time.localtime(ct))if ct else "?"
+
+
+def dk_newer(path, info):
+	""
+	r=DK.get("remote")or ""
+	if not r or not info.get("head")or r==info["head"]:
+		return False
+	if dk_run(["cat-file","-e",r+"^{commit}"],path)[0]==0:
+		return dk_run(["merge-base","--is-ancestor",r,"HEAD"],path)[0]!=0
+	return True
+
+
+def _dk_remote_work():
+	try:
+		rc,o=dk_run(["ls-remote",dk_url(),"refs/heads/main"],dk_home(),DK_LSREMOTE_S)
+		if rc==0 and o:
+			DK["remote"]=o.split()[0]
+	finally:
+		DK["rbusy"]=False
+
+
+def dk_remote_tick(now=None, wait=False):
+	""
+	now=time.time()if now is None else now
+	if DK["rbusy"]or DK["busy"]or now-DK["rt"]<DK_CHECK_S or dk_platform():
+		return False
+	if(STATE.get("net")or{}).get("online")is False:
+		return False
+	path,why=dk_check_dir()
+	if why or not os.path.isdir(os.path.join(path,".git")):
+		return False
+	DK.update(rt=now,rbusy=True)
+	if wait:
+		_dk_remote_work()
+	else:
+		threading.Thread(target=_dk_remote_work,daemon=True,name="devcopy-ls").start()
+	return True
+
+
+
+def _dk_file():
+	return os.path.join(DATA_DIR,"entwickler_kopie.json")
+
+
+def dk_mem():
+	try:
+		with open(_dk_file(),encoding="utf-8")as f:
+			d=json.load(f)
+		return d if isinstance(d,dict)else{}
+	except(OSError,ValueError):
+		return{}
+
+
+def dk_mem_set(**kw):
+	d=dk_mem()
+	for k,v in kw.items():
+		if v is None:
+			d.pop(k,None)
+		else:
+			d[k]=v
+	try:
+		os.makedirs(DATA_DIR,exist_ok=True)
+		with open(_dk_file()+".tmp","w",encoding="utf-8")as f:
+			json.dump(d,f)
+		os.replace(_dk_file()+".tmp",_dk_file())
+	except OSError:
+		pass
+	return d
+
+
+def dk_ask(now=None):
+	""
+	a=dk_mem().get("ask")
+	if not isinstance(a,dict):
+		return None
+	now=time.time()if now is None else now
+	if a.get("later")and now-float(a["later"])<DK_LATER_S:
+		return None
+	return a
+
+
+def dk_push(text):
+	try:
+		WATCH_REF["w"].notifier.info(text,title="MoveEye")
+		return True
+	except Exception:
+		return False
+
+
+
+def _dk_done(msg="", err="", **fmt):
+	DK.update(busy="",msg=msg,err=err,t=time.time(),fmt=fmt)
+
+
+def _dk_create(path):
+	parent,name=os.path.dirname(path),os.path.basename(path)
+	tmp=os.path.join(parent,".%s.unfertig-%d-%d"%(name,os.getpid(),int(time.time())))
+	try:
+		os.makedirs(parent,exist_ok=True)
+		rc,out=dk_run(["clone","--depth",str(DK_DEPTH),"--single-branch","--branch","main","--no-tags",dk_url(),tmp],parent,DK_CLONE_S)
+		if rc!=0:
+			raise RuntimeError(dk_why(out,rc)+"|"+out[-160:])
+		if os.path.isdir(path):
+			os.rmdir(path)
+		os.rename(tmp,path)
+	except Exception as e:
+		shutil.rmtree(tmp,ignore_errors=True)
+		why,_s,tail=str(e).partition("|")
+		why=why if why in _DK_REASONS else "git could not do it"
+		log_event("sys","Developer copy: not created: "+why+(" ("+tail.strip().splitlines()[-1][:120]+")"if tail.strip()else ""))
+		_dk_done(err=why)
+		return False
+	i=dk_info(path)
+	DK["remote"]=i.get("head","");DK["rt"]=time.time()
+	dk_mem_set(ver=APP_VERSION,ask=None)
+	log_event("sys","Developer copy created: %s (%s) in %s"%(i.get("short"),_dk_date(i.get("ct")),path))
+	_dk_done(msg="Copy created: {sha} ({date}).",sha=i.get("short","?"),date=_dk_date(i.get("ct")))
+	return True
+
+
+def _dk_fetch(path):
+	rc,out=dk_run(["fetch","--no-tags","origin","main"],path,DK_FETCH_S)
+	if rc!=0:
+		return dk_why(out,rc)+"|"+out[-160:]
+	rc,o=dk_run(["rev-parse","FETCH_HEAD"],path)
+	if rc==0:
+		DK["remote"]=o.strip();DK["rt"]=time.time()
+	return ""
+
+
+def _dk_refresh(path, auto=False, backup=False):
+	"""
+"""
+	i=dk_info(path)
+	if not i:
+		_dk_done(err="There is no copy in this folder yet - «Create developer copy» first.");return "none"
+	if not i["ours"]:
+		_dk_done(err="This folder is a different git repository - nothing changed.");return "other"
+	if i["branch"]!="main":
+		_dk_done(err="The copy is on another branch ({b}) - switch back to main; nothing overwritten.",b=i["branch"]or "?");return "branch"
+	e=_dk_fetch(path)
+	if e:
+		why,_s,tail=e.partition("|")
+		log_event("sys","Developer copy: refresh failed: "+why+(" ("+tail.strip()[-120:]+")"if tail.strip()else ""))
+		_dk_done(err=why);return "fail"
+	n=dk_info(path)["dirty"]
+	saved=""
+	if n and not backup:
+		dk_mem_set(ask={"n":n,"t":int(time.time()),"ver":APP_VERSION,"auto":bool(auto)})
+		log_event("sys","Developer copy: own changes (%d files) - not overwritten%s"%(n," (after the update, question asked)"if auto else ""))
+		_dk_done(err="You have own changes ({n} files) - nothing overwritten.",n=n)
+		return "dirty"
+	if backup:
+		saved=base="sicherung-"+time.strftime("%Y%m%d-%H%M%S")
+		for k in range(2,50):
+			if dk_run(["rev-parse","--verify","--quiet","refs/heads/"+saved],path)[0]!=0:
+				break
+			saved="%s-%d"%(base,k)
+		rc,out=dk_run(["switch","-c",saved],path)
+		if rc!=0:
+			_dk_done(err="git could not do it");log_event("sys","Developer copy: backup branch failed: "+out[-120:]);return "fail"
+		if n:
+			dk_run(["add","-A"],path)
+			ident=[]if dk_run(["config","user.email"],path)[0]==0 else["-c","user.name=MoveEye","-c","user.email=moveeye@localhost"]
+			rc,out=dk_run(ident+["commit","-q","--no-verify","-m","Sicherung eigener Änderungen (MoveEye, %s)"%time.strftime("%d.%m.%Y %H:%M")],path)
+			if rc!=0:
+				dk_run(["switch","main"],path)
+				_dk_done(err="git could not do it");log_event("sys","Developer copy: backup commit failed: "+out[-120:]);return "fail"
+		rc,out=dk_run(["switch","main"],path)
+		if rc!=0:
+			_dk_done(err="git could not do it");log_event("sys","Developer copy: back to main failed: "+out[-120:]);return "fail"
+	rc,out=dk_run(["merge","--ff-only","FETCH_HEAD"],path)
+	if rc!=0 and backup:
+		rc,out=dk_run(["reset","--keep","FETCH_HEAD"],path)
+	if rc!=0:
+		dk_mem_set(ask={"n":0,"t":int(time.time()),"ver":APP_VERSION,"auto":bool(auto),"commits":True})
+		log_event("sys","Developer copy: own commits - not overwritten")
+		_dk_done(err="Your copy has own commits - nothing overwritten (only a fast-forward is allowed).");return "commits"
+	i2=dk_info(path)
+	dk_mem_set(ver=APP_VERSION,ask=None)
+	same=i2.get("head")==i.get("head")
+	log_event("sys","Developer copy %s: %s (%s)%s%s"%("already up to date"if same else "refreshed",i2.get("short"),_dk_date(i2.get("ct")),
+														" - own changes saved in the branch "+saved if saved else ""," (after the update)"if auto else ""))
+	if saved:
+		_dk_done(msg="Your changes are saved in the branch «{b}». The copy is now up to date: {sha} ({date}).",b=saved,sha=i2.get("short","?"),date=_dk_date(i2.get("ct")))
+	elif same:
+		_dk_done(msg="The copy was already up to date: {sha} ({date}).",sha=i2.get("short","?"),date=_dk_date(i2.get("ct")))
+	else:
+		_dk_done(msg="Copy refreshed: {sha} ({date}).",sha=i2.get("short","?"),date=_dk_date(i2.get("ct")))
+	return "ok"
+
+
+def _dk_work(action, path, auto):
+	try:
+		if action=="create":
+			return _dk_create(path)
+		return _dk_refresh(path,auto=auto,backup=(action=="backup"))
+	except Exception as e:
+		log_event("sys","Developer copy: "+e.__class__.__name__)
+		_dk_done(err="git could not do it")
+		return "fail"
+
+
+def dk_start(action, auto=False, wait=False):
+	""
+	why=dk_platform()
+	if why:
+		return False,why
+	if not dk_quiet():
+		return False,"Not during an alarm - try again in a few minutes."
+	path,why=dk_check_dir()
+	if why:
+		return False,why
+	exists=os.path.isdir(os.path.join(path,".git"))
+	if action=="create":
+		if exists:
+			return False,"The copy is already there - «Refresh copy» brings it up to date."
+		if os.path.isdir(path)and os.listdir(path):
+			return False,"Folder: there are other files in it - choose an empty or new folder"
+		free=dk_free(path)
+		if free-DK_NEED<dk_min_free():
+			DK["fmt"]={}
+			return False,"Not enough free space: the copy needs about {need}, free are {free}."
+	elif action in("refresh","backup"):
+		if not exists:
+			return False,"There is no copy in this folder yet - «Create developer copy» first."
+	else:
+		return False,"?"
+	with DK["lock"]:
+		if DK["busy"]or DK["rbusy"]:
+			return False,"git is working on the copy …"
+		DK.update(busy=action,msg="",err="",fmt={})
+	if wait:
+		_dk_work(action,path,auto)
+	else:
+		threading.Thread(target=_dk_work,args=(action,path,auto),daemon=True,name="devcopy").start()
+	return True,""
+
+
+def dk_choice(choice):
+	""
+	if choice=="keep":
+		dk_mem_set(ver=APP_VERSION,ask=None)
+		log_event("sys","Developer copy: own changes kept, not refreshed")
+		_dk_done(msg="Kept - the copy was not refreshed.")
+		return True,""
+	if choice=="later":
+		a=dk_mem().get("ask")
+		if isinstance(a,dict):
+			a["later"]=int(time.time());dk_mem_set(ask=a)
+		_dk_done(msg="I ask again later (in 24 hours or at the next start).")
+		return True,""
+	if choice=="backup":
+		return dk_start("backup")
+	return False,"?"
+
+
+
+def dk_auto_due():
+	if dk_platform():
+		return False
+	path,why=dk_check_dir()
+	if why or not os.path.isdir(os.path.join(path,".git")):
+		return False
+	return dk_mem().get("ver")!=APP_VERSION
+
+
+def dk_auto_tick():
+	""
+	if not dk_auto_due():
+		if not dk_platform()and dk_mem().get("ver")!=APP_VERSION and not dk_mem().get("ask"):
+			dk_mem_set(ver=APP_VERSION)
+		return "not needed"
+	if not dk_quiet()or(STATE.get("net")or{}).get("online")is False or DK["busy"]or DK["rbusy"]:
+		return ""
+	started,why=dk_start("refresh",auto=True,wait=True)
+	if not started:
+		return ""
+	if dk_mem().get("ask")and dk_mem()["ask"].get("ver")==APP_VERSION:
+		dk_mem_set(ver=APP_VERSION)
+		a=dk_mem()["ask"]
+		L=cur_lang()
+		txt=(tr("Developer copy: you have own changes ({n} files) - nothing overwritten. Settings → System → Developer copy: save and refresh, keep or ask later.",L).format(n=a.get("n",0))
+			   if a.get("n")else tr("Developer copy: your copy has own commits - nothing overwritten. Settings → System → Developer copy.",L))
+		dk_push(txt)
+		return "asked"
+	if DK["err"]:
+		if DK["err"]in("no internet or GitHub not reachable - try again with internet","git took too long - try again later"):
+			return ""
+		dk_mem_set(ver=APP_VERSION)
+		return DK["err"]
+	return "ok"
+
+
+def _dk_auto_worker():
+	try:
+		time.sleep(float(os.environ.get("MW_TEST_DEVCOPY_AUTO")or DK_AUTO_S))
+	except ValueError:
+		time.sleep(DK_AUTO_S)
+	t0=time.time()
+	while time.time()-t0<DK_AUTO_WAIT_S:
+		try:
+			if dk_auto_tick():
+				return
+		except Exception as e:
+			log_event("sys","Developer copy: automatic refresh: "+e.__class__.__name__)
+			return
+		time.sleep(60)
+
+
+
+def _dk_t(key, L, fmt=None):
+	s=tr(key,L)
+	try:
+		return s.format(**(fmt or{}))
+	except(KeyError,IndexError,ValueError):
+		return s
+
+
+def dk_state(lang=None, check=True):
+	L=norm_lang(lang)if lang else cur_lang()
+	plat=dk_platform()
+	raw=str(CFG.get("devcopy_dir")or "")
+	path,pwhy=dk_check_dir()
+	info=dk_info(path)if(path and not plat)else{}
+	if check and info and not plat:
+		dk_remote_tick()
+	newer=bool(info)and dk_newer(path,info)
+	ask=dk_ask()if info else None
+	busy=DK["busy"]
+	lines=[]
+	if plat:
+		lines.append(tr(plat,L))
+	elif pwhy:
+		lines.append("⚠ "+tr(pwhy,L))
+	elif not info:
+		lines.append(tr("not created yet",L)+" · "+path)
+	else:
+		lines.append(path)
+		lines.append(tr("State of the copy",L)+": "+(info.get("short")or "?")+" · "+_dk_date(info.get("ct"))+(""if info.get("branch")in("main","")else " · "+info["branch"]))
+		lines.append(_dk_t("own changes: {n} files",L,{"n":info.get("dirty",0)}))
+		if not info.get("ours"):
+			lines.append("⚠ "+tr("This folder is a different git repository - nothing changed.",L))
+		if newer:
+			lines.append("⬆ "+tr("GitHub main is newer than the copy - «Refresh copy» fetches it.",L))
+	fmt=dict(DK.get("fmt")or{})
+	msg=_dk_t(DK["msg"],L,fmt)if DK["msg"]else ""
+	err=_dk_t(DK["err"],L,fmt)if DK["err"]else ""
+	ask_txt=""
+	if ask:
+		ask_txt=(_dk_t("You have own changes ({n} files) - nothing overwritten. What should happen?",L,{"n":ask.get("n",0)})if ask.get("n")
+				   else tr("Your copy has own commits - nothing overwritten. What should happen?",L))
+	return{
+		"ok":True,"can":not plat,"host":dk_on_host(),"git":bool(dk_git()),"dir":raw,"path":path,"exists":bool(info),
+		"busy":busy,"newer":newer,"dirty":info.get("dirty",0)if info else 0,"short":info.get("short","")if info else "",
+		"lines":lines,"msg":msg,"err":err,"ask":bool(ask),"ask_text":ask_txt,
+		"busy_text":tr({"create":"creating the copy … (a few minutes)","refresh":"refreshing the copy …","backup":"saving your changes and refreshing …"}.get(busy,""),L)if busy else "",
+		"t":{k:tr(v,L)for k,v in(("title",DK_SECTION),("folder","Folder"),("save","Save folder"),("create","📥 Create developer copy"),
+									   ("refresh","🔄 Refresh copy"),("backup","💾 Save own changes and refresh"),("keep","✋ Keep (do not refresh)"),
+									   ("later","⏰ Ask later"),("note","A copy of the whole MoveEye repository from GitHub for your own changes with Claude Code. It never runs by itself and never replaces this MoveEye; after an update of MoveEye it is refreshed by itself (never over your own changes)."),
+									   ("claude","Start Claude Code there:"))},
+		"cmd":"cd "+(raw if raw.startswith("~")else path or raw)+" && claude",
+	}
+
+
+def dk_set_dir(raw):
+	path,why=dk_check_dir(raw)
+	if why:
+		return False,why
+	if DK["busy"]:
+		return False,"git is working on the copy …"
+	CFG["devcopy_dir"]=str(raw).strip()
+	DK.update(remote="",rt=0.0,msg="",err="")
+	try:
+		save_settings()
+	except Exception:
+		pass
+	log_event("sys","Developer copy: folder set to "+path)
+	return True,""
+
+
+def dk_api(d, lang=None):
+	""
+	a=str((d or{}).get("action")or "")
+	if a=="dir":
+		ok_,why=dk_set_dir((d or{}).get("dir"))
+	elif a in("backup","keep","later"):
+		ok_,why=dk_choice(a)
+	elif a in("create","refresh"):
+		ok_,why=dk_start(a)
+	else:
+		ok_,why=False,"?"
+	if ok_ and a in("create","refresh","backup"):
+		log_event("sys","Developer copy: %s started by the administrator"%a)
+	st=dk_state(lang,check=False)
+	if not ok_:
+		st.update(ok=False,error=_dk_t(why,norm_lang(lang)if lang else cur_lang(),
+										{"need":_dk_fmt(DK_NEED+dk_min_free(),lang),"free":_dk_fmt(dk_free(st.get("path")or dk_home()),lang)}))
+	return st
+
+
+
+_role_allows_dk = role_allows
+
+
+
+def role_allows(role, path, method, d, perms=None):
+	if role!="admin"and path in DK_PATHS:
+		return False
+	return _role_allows_dk(role,path,method,d,perms)
+
+
+_smalltv_routes_dk = smalltv_routes
+
+
+
+def smalltv_routes(app, reply, body):
+	_smalltv_routes_dk(app,reply,body)
+	from flask import request,g
+
+	@app.route("/api/devcopy",methods=["GET","POST"])
+	def api_devcopy():
+		d=body()if request.method=="POST"else{}
+		L=norm_lang(request.args.get("lang")or d.get("lang")or CFG.get("lang"))
+		if getattr(g,"role","admin")!="admin"or getattr(g,"appkey",None)or CFG.get("lock_on"):
+			return reply({"ok":False,"error":tr("Only for the administrator",L)},403)
+		if request.method=="GET"and request.args.get("brief"):
+			a=dk_ask()
+			return reply({"ok":True,"ask":bool(a),"text":_dk_t("Developer copy: you have own changes ({n} files) - not refreshed. Decide in Settings → System.",L,
+																	 {"n":(a or{}).get("n",0)})if a else ""})
+		if request.method=="POST":
+			st=dk_api(d,L)
+			return reply(st,200 if st.get("ok")else 400)
+		return reply(dk_state(L))
+
+	try:
+		_a=dk_mem().get("ask")
+		if isinstance(_a,dict)and _a.get("later"):
+			_a.pop("later",None);dk_mem_set(ask=_a)
+	except Exception:
+		pass
+	if not DK["auto"]and not dk_on_host()and(os.environ.get("MW_TEST_DEVCOPY_AUTO")or _is_pi()or os.path.isdir(os.path.join(dk_check_dir()[0]or "/nix",".git"))):
+		DK["auto"]=True
+		threading.Thread(target=_dk_auto_worker,daemon=True,name="devcopy-auto").start()
+
+
+
+SECTIONS.append(DK_SECTION)
+SECTIONS_OWN_CONTENT.add(DK_SECTION)
+MENU_TITLES.setdefault(DK_SECTION, DK_SECTION)
+TK_SUB_ICONS[DK_SECTION] = "⎇"
+SIMPLE_SECTIONS.add(DK_SECTION)
+_DK_ROW = ("d:devcopy", ("Git-Kopie für Claude Code", "Copie git pour Claude Code", "Copia git per Claude Code", "Copia git per Claude Code"), "Git copy for Claude Code")
+try:
+	_DX_MS.setdefault(_DK_ROW[0],_DK_ROW[1]);_DX_EN.setdefault(_DK_ROW[0],_DK_ROW[2])
+	DE.setdefault(_DK_ROW[0],_DK_ROW[1][0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_DK_ROW[0],_DK_ROW[1][_i+1])
+	for _grp,_items in(MS_PAGES or{}).get("settings",[]):
+		_ix=[n for n,it in enumerate(_items)if it and it[0]=="sec:Device & help"]
+		if _ix and not any(it and it[0]=="sec:"+DK_SECTION for it in _items):
+			_items.insert(_ix[0]+1,["sec:"+DK_SECTION,_DK_ROW[0],""])
+except NameError:
+	pass
+for _g in TK_GROUPS:
+	if _g[0]=="sys"and DK_SECTION not in _g[2]:
+		_g[2].insert(_g[2].index("Device & help")+1 if "Device & help"in _g[2]else len(_g[2]),DK_SECTION)
+
+DK_JS = _zd('639zzzzzzzt_entwickler_kopie/DK_JS', "")
+DK_JS_KEYS = ["Developer copy"]
+_DK_GRP_OLD = '{sec: "Device & help", title: "Device & help", ic: "🧭"}, '
+if _DK_GRP_OLD in WEB_PAGE and '{sec: "Developer copy"' not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace(_DK_GRP_OLD,_DK_GRP_OLD+'{sec: "Developer copy", title: "Developer copy", ic: "⎇"}, ',1)
+_DK_SEC = 'if (sec.id === "Developer") devExtras(d);'
+if _DK_SEC in WEB_PAGE and "window.dkPanel) dkPanel(d)" not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace(_DK_SEC,_DK_SEC+'\n    if (sec.id === "Developer copy" && window.dkPanel) dkPanel(d);   // 639zzzzzzzt',1)
+WEB_PAGE = WEB_PAGE.replace("</body>", DK_JS + "</body>", 1)
+
+
+
+_dk_tk_build_section_base = App._build_section
+
+
+def _dk_tk_build_section(self, sec, sbody, settings_parent=None):
+	_dk_tk_build_section_base(self,sec,sbody,settings_parent)
+	if sec!=DK_SECTION:
+		return
+	try:
+		_dk_tk_panel(self,sbody)
+	except Exception as e:
+		log_event("sys",f"Window: developer copy section: {e}"[:160])
+
+
+def _dk_tk_panel(app, sbody):
+	s0=dk_state(check=False)
+	t=s0["t"]
+	ttk.Label(sbody,text=t["note"],style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w")
+	lines=ttk.Label(sbody,text="",wraplength=330,justify="left");lines.pack(anchor="w",pady=(4,0))
+	ttk.Label(sbody,text=t["folder"],style="Mut.TLabel").pack(anchor="w",pady=(6,0))
+	row=ttk.Frame(sbody);row.pack(fill="x")
+	var=tk.StringVar(value=s0["dir"])
+	ttk.Entry(row,textvariable=var).pack(side="left",fill="x",expand=True,padx=(0,4))
+	out=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left")
+	bf=ttk.Frame(sbody);bf.pack(fill="x",pady=(6,0))
+	askf=ttk.Frame(sbody)
+	asklbl=ttk.Label(askf,text="",wraplength=330,justify="left");asklbl.pack(anchor="w")
+	abf=ttk.Frame(askf);abf.pack(fill="x",pady=(4,0))
+	how=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left")
+	W={}
+
+	def act(a,**kw):
+		j=dk_api(dict(kw,action=a))
+		paint(j)
+		app.root.after(1200,tick)
+
+	ttk.Button(row,text=t["save"],command=lambda:act("dir",dir=var.get())).pack(side="left")
+	W["create"]=ttk.Button(bf,text=t["create"],command=lambda:act("create"))
+	W["refresh"]=ttk.Button(bf,text=t["refresh"],command=lambda:act("refresh"))
+	for k in("backup","keep","later"):
+		W[k]=ttk.Button(abf,text=t[k],command=lambda k=k:act(k))
+		W[k].pack(side="left",expand=True,fill="x",padx=(0,4))
+	out.pack(anchor="w",pady=(4,0))
+	how.pack(anchor="w",pady=(6,0))
+
+	def paint(j):
+		lines.config(text="\n".join(j["lines"]))
+		e=j.get("error")or j.get("err")
+		out.config(text=("⏳ "+j["busy_text"])if j["busy"]else("⚠ "+e)if e else("✓ "+j["msg"])if j["msg"]else "")
+		W["create"].pack_forget();W["refresh"].pack_forget()
+		b=W["refresh"]if j["exists"]else W["create"]
+		b.pack(side="left",expand=True,fill="x")
+		b.state(["disabled"]if(not j["can"]or j["busy"])else["!disabled"])
+		if j["ask"]and not j["busy"]:
+			asklbl.config(text=j["ask_text"]);askf.pack(fill="x",pady=(6,0),before=out)
+		else:
+			askf.pack_forget()
+		how.config(text=(j["t"]["claude"]+"\n"+j["cmd"])if j["exists"]else "")
+		try:
+			app._status(DK_SECTION,"\n".join(j["lines"][-1:]))
+		except Exception:
+			pass
+
+	def tick():
+		try:
+			if not lines.winfo_exists():
+				return
+			j=dk_state()
+			paint(j)
+			app.root.after(1500 if j["busy"]else 60000,tick)
+		except Exception:
+			pass
+	paint(s0)
+	app.root.after(300,tick)
+
+
+
+App._build_section = _dk_tk_build_section
+
+
+
+HELP_DK = _zd('639zzzzzzzt_entwickler_kopie/HELP_DK', _ZDDict())
+
+
+def _help_dk(doc, lang):
+	i=doc.find('<section id="system"')
+	if i<0 or 'id="dk-help"'in doc:
+		return doc
+	j=doc.find("</section>",i)
+	return doc[:j]+HELP_DK[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en_dk = HELP_PAGE.find('<div lang="en">')
+if _hp_en_dk > 0:
+	HELP_PAGE=_help_dk(HELP_PAGE[:_hp_en_dk],"de")+_help_dk(HELP_PAGE[_hp_en_dk:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_dk(HELP_X[_L],_L)
+
+
+
+_HX_DK = _zd('639zzzzzzzt_entwickler_kopie/HX_DK', _zd_hx_en((
+	'Developer copy',
+	'Folder',
+	'Save folder',
+	'📥 Create developer copy',
+	'🔄 Refresh copy',
+	'💾 Save own changes and refresh',
+	'✋ Keep (do not refresh)',
+	'⏰ Ask later',
+	'A copy of the whole MoveEye repository from GitHub for your own changes with Claude Code. It never runs by itself and never replaces this MoveEye; after an update of MoveEye it is refreshed by itself (never over your own changes).',
+	'Start Claude Code there:',
+	'not created yet',
+	'State of the copy',
+	'own changes: {n} files',
+	'GitHub main is newer than the copy - «Refresh copy» fetches it.',
+	'On the web space MoveEye makes no developer copy - only on the Raspberry Pi or a Linux computer with git.',
+	'Only on the Raspberry Pi or a Linux computer with git.',
+	'git is missing - in a terminal: sudo apt install git',
+	'Folder: enter a path like ~/Desktop/Claude/MotionWatch',
+	'Folder: only inside your home folder',
+	'Folder: no hidden folders (starting with a dot)',
+	'Folder: never the folder of the running MoveEye or its data',
+	'Folder: there are other files in it - choose an empty or new folder',
+	'The copy is already there - «Refresh copy» brings it up to date.',
+	'There is no copy in this folder yet - «Create developer copy» first.',
+	'This folder is a different git repository - nothing changed.',
+	'Not enough free space: the copy needs about {need}, free are {free}.',
+	'Not enough free space for the copy.',
+	'The copy is on another branch ({b}) - switch back to main; nothing overwritten.',
+	'You have own changes ({n} files) - nothing overwritten.',
+	'Your copy has own commits - nothing overwritten (only a fast-forward is allowed).',
+	'You have own changes ({n} files) - nothing overwritten. What should happen?',
+	'Your copy has own commits - nothing overwritten. What should happen?',
+	'git took too long - try again later',
+	'no internet or GitHub not reachable - try again with internet',
+	'git could not do it',
+	'git is working on the copy …',
+	'creating the copy … (a few minutes)',
+	'refreshing the copy …',
+	'saving your changes and refreshing …',
+	'Copy created: {sha} ({date}).',
+	'Copy refreshed: {sha} ({date}).',
+	'The copy was already up to date: {sha} ({date}).',
+	'Your changes are saved in the branch «{b}». The copy is now up to date: {sha} ({date}).',
+	'Kept - the copy was not refreshed.',
+	'I ask again later (in 24 hours or at the next start).',
+	'Developer copy: you have own changes ({n} files) - nothing overwritten. Settings → System → Developer copy: save and refresh, keep or ask later.',
+	'Developer copy: your copy has own commits - nothing overwritten. Settings → System → Developer copy.',
+	'Developer copy: you have own changes ({n} files) - not refreshed. Decide in Settings → System.',
+)))
+_DK_REASONS = {"git took too long - try again later", "git is missing - in a terminal: sudo apt install git",
+			   "no internet or GitHub not reachable - try again with internet", "Not enough free space for the copy.", "git could not do it"}
+for _k, _v in _HX_DK.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+WEB_PAGE = WEB_PAGE.replace("/*DKDE*/{}", "/*DKDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in DK_JS_KEYS}, ensure_ascii=False), 1)
+
+
+dk_selftest = _zd_fn('639zzzzzzzt_entwickler_kopie/dk_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Developer copy: git clone of the repository for Claude Code (639zzzzzzzt)", dk_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
