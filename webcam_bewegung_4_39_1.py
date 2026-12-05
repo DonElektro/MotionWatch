@@ -380,7 +380,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_39_1.zip"
-ZD_SHA256 = "3590845ac8907a2641a766ba0a4c9ac285f7ef9b7ff1db549daf7576a6f7ce40"
+ZD_SHA256 = "52b321da570a5e16d4c4e6a2da0a0e59b6311c2b7ec6d05f689431cd75218a21"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -112112,13 +112112,15 @@ def dk_state(lang=None, check=True):
 		"busy_text":tr({"create":"creating the copy … (a few minutes)","refresh":"refreshing the copy …","backup":"saving your changes and refreshing …",
 						 "submit":"sending to GitHub …"}.get(busy,""),L)if busy else "",
 		"token_set":bool(str(CFG.get("devcopy_gh_token")or "").strip()),"link":DK.get("link",""),
+		"token_update":bool(str(CFG.get("update_token")or "").strip())and not str(CFG.get("devcopy_gh_token")or "").strip(),
 		"t":{k:tr(v,L)for k,v in(("title",DK_SECTION),("folder","Folder"),("save","Save folder"),("create","📥 Create developer copy"),
 									   ("refresh","🔄 Refresh copy"),("backup","💾 Save own changes and refresh"),("keep","✋ Keep (do not refresh)"),
 									   ("later","⏰ Ask later"),("note","A copy of the whole MoveEye repository from GitHub for your own changes with Claude Code. It never runs by itself and never replaces this MoveEye; after an update of MoveEye it is refreshed by itself (never over your own changes)."),
 									   ("claude","Start Claude Code there:"),("submit","📤 Submit"),("sub_note","Sends the chosen files with a note to GitHub as a new branch einsendung/<date>_<name> (only into the folder eingang/). The copy stays as it is."),
 									   ("name","Short name"),("what","What / why"),("wish","Wish to Claude"),("push_me","Push message to me"),("send","📤 Send"),
 									   ("files","Files (changed or new)"),("none","No changed files."),("key","GitHub key (fine-grained token)"),
-									   ("key_set","set"),("key_unset","not set"),("key_save","Save key"),("key_test","Test key"),("cancel","Cancel"))},
+									   ("key_set","set"),("key_unset","not set"),("key_save","Save key"),("key_test","Test key"),("cancel","Cancel"),
+									   ("key_upd","Use the existing GitHub key (from Updates)"))},
 		"cmd":"cd "+(raw if raw.startswith("~")else path or raw)+" && claude",
 	}
 
@@ -112152,6 +112154,17 @@ def dk_api(d, lang=None):
 		ok_,why=dk_submit(d)
 	elif a=="token":
 		ok_,why=dk_token_set((d or{}).get("token"))
+	elif a=="token_use_update":
+		if str(CFG.get("devcopy_gh_token")or "").strip()or not str(CFG.get("update_token")or "").strip():
+			ok_,why=False,"?"
+		else:
+			CFG["devcopy_gh_token"]=str(CFG.get("update_token")or "").strip()
+			try:
+				save_settings()
+			except Exception:
+				pass
+			log_event("sys","Developer copy: the GitHub key of the updates is used for submitting (chosen by the administrator)")
+			DK.update(msg="Taken over - now «Test key» shows whether it may write.",err="",fmt={});ok_,why=True,""
 	elif a=="token_test":
 		ok_,why=dk_token_test()
 		if ok_:
@@ -112289,7 +112302,13 @@ def dk_token_test():
 		return False,dk_gh_why(c)
 	perm=(j or{}).get("permissions")
 	if isinstance(perm,dict)and not perm.get("push"):
-		return False,"The key has no write access to MotionWatch (Contents: read and write, only this repository)."
+		return False,"The key may only read - make a new one with «Contents: Read and write» (manual, 4 steps)."
+
+	import base64
+	c,j=_dk_gh("POST","/repos/%s/git/blobs"%DK_REPO,tok,{"content":base64.b64encode(b"MoveEye key test\n").decode(),"encoding":"base64"})
+	if c!=201:
+		log_event("sys","Developer copy: GitHub key test: write HTTP %d"%c)
+		return False,("The key may only read - make a new one with «Contents: Read and write» (manual, 4 steps)."if c in(403,404)else dk_gh_why(c))
 	log_event("sys","Developer copy: GitHub key test ok")
 	return True,"The key works."
 
@@ -112532,6 +112551,7 @@ def _dk_tk_panel(app, sbody):
 		v=kvar.get();kvar.set("");act("token",token=v)
 	ttk.Button(kf,text=t["key_save"],command=_ksave).pack(side="left",padx=(0,4))
 	ttk.Button(kf,text=t["key_test"],command=lambda:act("token_test")).pack(side="left")
+	W["keyupd"]=ttk.Button(sbody,text=t["key_upd"],command=lambda:act("token_use_update"))
 
 	def paint(j):
 		lines.config(text="\n".join(j["lines"]))
@@ -112548,6 +112568,10 @@ def _dk_tk_panel(app, sbody):
 		how.config(text=(j["t"]["claude"]+"\n"+j["cmd"])if j["exists"]else "")
 		W["submit"].state(["disabled"]if(not j["exists"]or j["busy"])else["!disabled"])
 		keylbl.config(text=j["t"]["key"]+": "+(j["t"]["key_set"]if j["token_set"]else j["t"]["key_unset"]))
+		if j.get("token_update"):
+			W["keyupd"].pack(fill="x",pady=(4,0))
+		else:
+			W["keyupd"].pack_forget()
 		try:
 			app._status(DK_SECTION,"\n".join(j["lines"][-1:]))
 		except Exception:
@@ -112694,6 +112718,9 @@ _HX_DK = _zd('639zzzzzzzt_entwickler_kopie/HX_DK', _zd_hx_en((
 	'not set',
 	'Save key',
 	'Test key',
+	'Use the existing GitHub key (from Updates)',
+	'Taken over - now «Test key» shows whether it may write.',
+	'The key may only read - make a new one with «Contents: Read and write» (manual, 4 steps).',
 	'Cancel',
 	'No GitHub key yet - see the manual (4 steps).',
 	'That does not look like a GitHub key.',

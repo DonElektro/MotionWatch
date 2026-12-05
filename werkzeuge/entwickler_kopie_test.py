@@ -71,6 +71,7 @@ def make_bin(d, with_git=True):
 
 
 TOKEN = "github_pat_TESTGEHEIM_1234567890abcdef"
+READ = "github_pat_NURLESEN_0987654321fedcba"
 
 
 class FakeGitHub:
@@ -92,8 +93,10 @@ class FakeGitHub:
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n)) if n else None
                 me.reqs.append({"m": method, "p": self.path, "auth": self.headers.get("Authorization"), "body": body})
-                if self.headers.get("Authorization") != "Bearer " + TOKEN or me.mode == "401":
+                if self.headers.get("Authorization") not in ("Bearer " + TOKEN, "Bearer " + READ) or me.mode == "401":
                     return self._send(401, {"message": "Bad credentials"})
+                if method != "GET" and self.headers.get("Authorization") == "Bearer " + READ:
+                    return self._send(403, {"message": "Resource not accessible by personal access token"})
                 pre = "/repos/DonElektro/MotionWatch"
                 if not self.path.startswith(pre):
                     return self._send(404, {})
@@ -171,16 +174,28 @@ SUB = {"action": "submit", "name": "Mein Schach!", "what": "Tasten grösser", "w
 # no key
 r = ns["dk_api"](dict(SUB), "de")
 ok(not r["ok"] and "Noch kein GitHub-Schlüssel" in r["error"] and not GH.reqs, "ohne Schlüssel: freundlich, nichts gesendet (%s)" % r.get("error"))
+# the key of the updates: only after a click, the write test tells «only read»
+C["update_token"] = X.READ
+s = ns["dk_state"]("de", check=False)
+ok(s["token_update"] and not s["token_set"] and not C["devcopy_gh_token"], "Update-Schlüssel da: nur angeboten, nicht still übernommen")
+r = ns["dk_api"]({"action": "token_use_update"}, "de")
+ok(r["ok"] and r["token_set"] and not r["token_update"] and C["devcopy_gh_token"] == X.READ, "nach Klick übernommen")
+r = ns["dk_api"]({"action": "token_test"}, "de")
+ok(not r["ok"] and "darf nur lesen" in r["error"], "Schlüssel testen: nur Lesen klar gemeldet (%s)" % r.get("error"))
+ok(X.READ not in json.dumps(logs) + json.dumps(r) and "NURLESEN" not in json.dumps(ns["dk_state"]("de")), "Update-Schlüssel nie im Protokoll / in Antworten")
+ok(not any(q["p"].endswith("/git/refs") for q in GH.reqs), "Schreibtest legt keinen Zweig an")
+C["update_token"] = ""; C["devcopy_gh_token"] = ""
 r = ns["dk_api"]({"action": "token", "token": "falsch mit leerzeichen"}, "de")
 ok(not r["ok"] and not C["devcopy_gh_token"], "Unsinn als Schlüssel abgelehnt")
 # wrong key -> 401
 ns["dk_api"]({"action": "token", "token": "github_pat_FALSCH"}, "de")
 r = ns["dk_api"]({"action": "token_test"}, "de")
 ok(not r["ok"] and "nimmt den Schlüssel nicht an" in r["error"], "Schlüssel testen: 401 freundlich (%s)" % r.get("error"))
+nq = len(GH.reqs)
 r = ns["dk_api"](dict(SUB), "de"); t0 = time.time()
 while DK["busy"] and time.time() - t0 < 30: time.sleep(0.05)
 s = ns["dk_state"]("de", check=False)
-ok("nimmt den Schlüssel nicht an" in s["err"] and not any(q["m"] == "POST" for q in GH.reqs), "Einsenden mit falschem Schlüssel: freundlich, nichts angelegt (%s)" % s["err"])
+ok("nimmt den Schlüssel nicht an" in s["err"] and not any(q["m"] == "POST" for q in GH.reqs[nq:]), "Einsenden mit falschem Schlüssel: freundlich, nichts angelegt (%s)" % s["err"])
 # right key
 r = ns["dk_api"]({"action": "token", "token": TOKEN}, "de")
 ok(r["ok"] and r["token_set"] and TOKEN not in json.dumps(r), "Schlüssel gespeichert, nie in der Antwort")
