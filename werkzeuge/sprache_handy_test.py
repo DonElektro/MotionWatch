@@ -192,7 +192,10 @@ def teil_b(datei, tmp, bilder):
             pg.locator(".cc-listen").scroll_into_view_if_needed()
             pg.screenshot(path=os.path.join(bilder, "sprache_handy_claude_gesperrt.png"))
             pg.locator(".cc-listen").tap()
-            pg.wait_for_function("() => (window.MWCC.played || 0) >= 2", timeout=40000)
+            try:
+                pg.wait_for_function("() => (window.MWCC.played || 0) >= 2", timeout=40000)
+            except Exception:
+                print("DEBUG2", pg.evaluate("() => [window.__plays, window.MWCC, window.MWVoice.st, document.getElementById('cc-hint').textContent]")); raise
             ok(pg.locator(".cc-listen").count() == 0, "/claude gesperrt: ein Tippen spielt die Antwort (%d Stücke)" % pg.evaluate("() => window.MWCC.played"))
             pg.wait_for_selector(".cc-ai .cc-act", timeout=40000)
             ok(not errs and not dialogs, "/claude gesperrt: keine JS-Fehler, kein Popup %s %s" % (errs[:2], dialogs[:2]))
