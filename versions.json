@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-04 22:38",
+ "generated": "2026-12-05 01:01",
  "versions": [
+  {
+   "version": "4.39.0",
+   "file": "webcam_bewegung_4_39_0.py",
+   "url": "",
+   "sha256": "4ccdc427a01db7f28532d0fdc0ed5f04ef821fe22dc1919a3dc72f291dfdf483",
+   "date": "2026-12-05 01:00",
+   "notes": "Chatten mit Claude: Internetzugang (Websuche und Webseiten lesen, mit Quellen); Unterordner in «🤖 Claude» (Claude und du im Rucksack), Code-Ergebnisse in Unterordner, SVG/JSON/Code lesen, SVG/JSON anlegen, Meldungen übersetzt, gelesene Dateien nur als Zeile mit Symbol; Sprache am iPhone: Vorlesen nach Tippen freigeschaltet, Knopf «Antwort anhören», Zuhören-Test ohne Popup.",
+   "size": 3791470,
+   "sig": "a76099ce3ebec65f5230fa8f09054a00dd50273489ac9a8bcdc652a837b1db4d6f9470b7cc7bf3b26eb6f4a1828e70aed697600b170f87a384018f5aaab12c08",
+   "data": {
+    "file": "moveeye_daten_4_39_0.zip",
+    "url": "",
+    "sha256": "ab8dfcb5fc6b989b5b840ac171c7b070e6db18b857855e9cde59f14ed96a0865",
+    "size": 19824119,
+    "sig": "d8fde4470f4d10ae939f6a82ad86cce5968133427c786465fb61b2ba9bf386d977177fac6dde795265999419bf23ae9bc1e8615b089d0aac5f9f4f1a1d2dd30e"
+   }
+  },
   {
    "version": "4.38.1",
    "file": "webcam_bewegung_4_38_1.py",
    "url": "",
    "sha256": "aa56b6f638813e8ecbb7e7fe9771672e947563f0bfe03973aec99c4b4227ef04",
-   "date": "2026-12-04 22:38",
+   "date": "2026-12-05 00:16",
    "notes": "Updates: in der Entwicklungsphase konnte MoveEye an einer alten Versionsliste hängen bleiben (neue Version nicht sichtbar); jetzt nimmt es immer die neuere Liste von GitHub.",
    "size": 3790840,
    "sig": "e6dfde6ace782c82db7f9ce06b1b98616265f119bbed7c9317aba24f4664c70dafd16aa4bed92a4ec01fd50b1564536105060034bcea025accbccc49918d7900",
@@ -24,7 +41,7 @@
    "file": "webcam_bewegung_4_37_0.py",
    "url": "",
    "sha256": "d26d5b18232108aeca0a1a09f12b7df2347a6835136a70913a7e847c01af21d1",
-   "date": "2026-12-04 22:34",
+   "date": "2026-12-05 00:16",
    "notes": "Chatten mit Claude per Sprache: am Handy 🎙 und «Antwort vorlesen (Handy / MoveEye-Lautsprecher)», am Gerät die QR-Karte «🤖 Gespräch mit Claude» – Ende nach Stille oder «Tschüss Claude», unterbrechen mit «Alarm quittieren» oder 2× klatschen, Alarm hat Vorrang. Rucksack-Ordner «🤖 Claude»: Claude liest dort und legt neue Dateien an, überschreibt nur nach «So sei es», löscht nie. «Code ausführen» in der Sandbox von Anthropic, Ergebnisse als Dateien im Ordner.",
    "size": 3780423,
    "sig": "dd80274ec48a47392efcb47f9a050edec8eff1af2f67f6820254d2788c54ac04aa459d7856986b3467711e7b7806ef4ede7bd6aed7ee78b4a64bfa1597d49d02",
@@ -136,23 +153,6 @@
     "sha256": "e520466b6b143c223364a15dddb4ff6327dbe7eaad5227c0fb814ee6b1704597",
     "size": 19056288,
     "sig": "9406506413ef981056ac38f72bb80cf7da96f875a72cfaf3818dc93195b9f4a17abde511e4ffe8213b033b5c7682796a87905358259a56017a1943195b9b700f"
-   }
-  },
-  {
-   "version": "4.30.0",
-   "file": "webcam_bewegung_4_30_0.py",
-   "url": "",
-   "sha256": "967b3a3b1c04c72ca5e89b8f64b1fc6bb14d266a972cdc9d425fbb24e4feb741",
-   "date": "2026-12-04 22:34",
-   "notes": "🔄 Homepage (Host): Die MoveEye beim Webhost hält die Homepage ohne Pi aktuell. Sie schaut stündlich in die signierte versions.json und schreibt neue Pakete (MoveEye, Simulator Windows / Linux / Pi, Browser-Simulator, Roboter-Labor, Grossvater, Kartenpakete) nur mit richtiger Signatur, Prüfsumme und Adresse direkt in den Homepage-Ordner. Der Weg über den Pi bleibt, die neuere gültige Version gewinnt.",
-   "size": 3707998,
-   "sig": "354539f6cbdf6e7b2168ec99d17131fa1cfdf99250fb9689b7729d1690702b50bf71ccdfafc8a2e436a571f074576af4ec01c2c83c1d883a6198083ac3827f0e",
-   "data": {
-    "file": "moveeye_daten_4_30_0.zip",
-    "url": "",
-    "sha256": "2124c63def96d5f260d05fb41b911f03a25acb15d5a03ce0f2fc17857571925f",
-    "size": 19055918,
-    "sig": "2a7832cc258910fc7823ce6bdace21f33ed5f5b997a348afd580ef704a9ce0d4d72e8730c73b5f20689337f967a56bc295d5f22351d86322e0e09589fedcdf03"
    }
   },
   {
