@@ -380,7 +380,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_39_1.zip"
-ZD_SHA256 = "855e9e940b0a4d46202eada83d15514f0bd06e51c85e42424d275f7ac74b1f17"
+ZD_SHA256 = "3590845ac8907a2641a766ba0a4c9ac285f7ef9b7ff1db549daf7576a6f7ce40"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -111571,7 +111571,7 @@ SELFTEST_EXTRA.append(("Status box on the Pi screen and web watchdog (639zzzzzzz
 
 
 DK_URL = "https://github.com/DonElektro/MotionWatch.git"
-DK_DEF = {"devcopy_dir": "~/Desktop/Claude/MotionWatch"}
+DK_DEF = {"devcopy_dir": "~/Desktop/Claude/MotionWatch", "devcopy_gh_token": ""}
 DK_SECTION = "Developer copy"
 DK_DEPTH = 50
 DK_NEED = 1536 * 1024 * 1024
@@ -112109,11 +112109,16 @@ def dk_state(lang=None, check=True):
 		"ok":True,"can":not plat,"host":dk_on_host(),"git":bool(dk_git()),"dir":raw,"path":path,"exists":bool(info),
 		"busy":busy,"newer":newer,"dirty":info.get("dirty",0)if info else 0,"short":info.get("short","")if info else "",
 		"lines":lines,"msg":msg,"err":err,"ask":bool(ask),"ask_text":ask_txt,
-		"busy_text":tr({"create":"creating the copy … (a few minutes)","refresh":"refreshing the copy …","backup":"saving your changes and refreshing …"}.get(busy,""),L)if busy else "",
+		"busy_text":tr({"create":"creating the copy … (a few minutes)","refresh":"refreshing the copy …","backup":"saving your changes and refreshing …",
+						 "submit":"sending to GitHub …"}.get(busy,""),L)if busy else "",
+		"token_set":bool(str(CFG.get("devcopy_gh_token")or "").strip()),"link":DK.get("link",""),
 		"t":{k:tr(v,L)for k,v in(("title",DK_SECTION),("folder","Folder"),("save","Save folder"),("create","📥 Create developer copy"),
 									   ("refresh","🔄 Refresh copy"),("backup","💾 Save own changes and refresh"),("keep","✋ Keep (do not refresh)"),
 									   ("later","⏰ Ask later"),("note","A copy of the whole MoveEye repository from GitHub for your own changes with Claude Code. It never runs by itself and never replaces this MoveEye; after an update of MoveEye it is refreshed by itself (never over your own changes)."),
-									   ("claude","Start Claude Code there:"))},
+									   ("claude","Start Claude Code there:"),("submit","📤 Submit"),("sub_note","Sends the chosen files with a note to GitHub as a new branch einsendung/<date>_<name> (only into the folder eingang/). The copy stays as it is."),
+									   ("name","Short name"),("what","What / why"),("wish","Wish to Claude"),("push_me","Push message to me"),("send","📤 Send"),
+									   ("files","Files (changed or new)"),("none","No changed files."),("key","GitHub key (fine-grained token)"),
+									   ("key_set","set"),("key_unset","not set"),("key_save","Save key"),("key_test","Test key"),("cancel","Cancel"))},
 		"cmd":"cd "+(raw if raw.startswith("~")else path or raw)+" && claude",
 	}
 
@@ -112143,15 +112148,255 @@ def dk_api(d, lang=None):
 		ok_,why=dk_choice(a)
 	elif a in("create","refresh"):
 		ok_,why=dk_start(a)
+	elif a=="submit":
+		ok_,why=dk_submit(d)
+	elif a=="token":
+		ok_,why=dk_token_set((d or{}).get("token"))
+	elif a=="token_test":
+		ok_,why=dk_token_test()
+		if ok_:
+			DK.update(msg=why,err="",fmt={});why=""
+	elif a=="changes":
+		st=dk_state(lang,check=False)
+		path,w_=dk_check_dir()
+		if w_ or not st["exists"]or st["busy"]:
+			st.update(ok=False,error=_dk_t(w_ or("git is working on the copy …"if st["busy"]else "There is no copy in this folder yet - «Create developer copy» first."),lang));return st
+		ch,bs,bct=dk_changes(path)
+		for c_ in ch:
+			c_["st_t"]=tr("file "+c_["st"],lang)
+		st["changes"]=ch;st["base"]=bs+" · "+_dk_date(bct)
+		return st
 	else:
 		ok_,why=False,"?"
-	if ok_ and a in("create","refresh","backup"):
+	if ok_ and a in("create","refresh","backup","submit"):
 		log_event("sys","Developer copy: %s started by the administrator"%a)
 	st=dk_state(lang,check=False)
 	if not ok_:
 		st.update(ok=False,error=_dk_t(why,norm_lang(lang)if lang else cur_lang(),
 										{"need":_dk_fmt(DK_NEED+dk_min_free(),lang),"free":_dk_fmt(dk_free(st.get("path")or dk_home()),lang)}))
 	return st
+
+
+
+
+
+
+
+
+DK_REPO = "DonElektro/MotionWatch"
+DK_SUB_MAX_FILES = 100
+DK_SUB_MAX_FILE = 10 * 1024 * 1024
+DK_SUB_MAX_ALL = 30 * 1024 * 1024
+DK_API_S = 60
+
+
+def dk_gh_api():
+	return(os.environ.get("MW_TEST_GH_API")or "https://api.github.com").rstrip("/")
+
+
+def dk_gh_web():
+	return(os.environ.get("MW_TEST_GH_WEB")or "https://github.com").rstrip("/")
+
+
+def dk_changes(path):
+	""
+	base=""
+	for ref in("refs/remotes/origin/main","FETCH_HEAD"):
+		rc,o=dk_run(["merge-base","HEAD",ref],path)
+		if rc==0 and o:
+			base=o.split()[0];break
+	base=base or "HEAD"
+	out,seen=[],set()
+	rc,o=dk_run(["diff","--name-status","--no-renames","-z",base],path)
+	parts=o.split("\0")if rc==0 and o else[]
+	for k in range(0,len(parts)-1,2):
+		st,p=parts[k].strip(),parts[k+1]
+		if p and p not in seen:
+			seen.add(p);out.append({"path":p,"st":"deleted"if st.startswith("D")else "new"if st.startswith("A")else "changed"})
+	rc,o=dk_run(["ls-files","--others","--exclude-standard","-z"],path)
+	for p in(o.split("\0")if rc==0 and o else[]):
+		if p and p not in seen:
+			seen.add(p);out.append({"path":p,"st":"new"})
+	for x in out:
+		fp=os.path.join(path,x["path"])
+		x["size"]=os.path.getsize(fp)if x["st"]!="deleted"and os.path.isfile(fp)else 0
+	rc,o=dk_run(["log","-1","--format=%h %ct",base],path)
+	b=o.split()if rc==0 else[]
+	return out,(b[0]if b else "?"),(int(b[1])if len(b)>1 else 0)
+
+
+def dk_sub_name(raw):
+	""
+	s=str(raw or "").strip().lower()
+	for a_,b_ in(("ä","ae"),("ö","oe"),("ü","ue"),("é","e"),("è","e"),("à","a")):
+		s=s.replace(a_,b_)
+	s=re.sub(r"[^a-z0-9_-]+","-",s).strip("-_")[:40].strip("-_")
+	return s
+
+
+def _dk_gh(method, url, tok, data=None):
+	""
+	import urllib.request as _ur,urllib.error as _ue
+	body=json.dumps(data).encode()if data is not None else None
+	rq=_ur.Request(dk_gh_api()+url,data=body,method=method,headers={
+		"Authorization":"Bearer "+tok,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",
+		"User-Agent":"MoveEye","Content-Type":"application/json"})
+	try:
+		with _ur.urlopen(rq,timeout=DK_API_S)as r:
+			raw=r.read()
+			return r.status,(json.loads(raw)if raw else{})
+	except _ue.HTTPError as e:
+		try:
+			return e.code,json.loads(e.read()or b"{}")
+		except ValueError:
+			return e.code,{}
+	except Exception:
+		return 0,{}
+
+
+def dk_gh_why(code):
+	if code==401:
+		return "GitHub does not accept the key (wrong or expired) - make a new one."
+	if code in(403,404):
+		return "The key has no write access to MotionWatch (Contents: read and write, only this repository)."
+	if code==422:
+		return "GitHub refused it - try another name."
+	if code==0:
+		return "no internet or GitHub not reachable - try again with internet"
+	return "GitHub could not do it"
+
+
+def dk_token_set(tok):
+	tok=str(tok or "").strip()
+	if tok and(len(tok)>300 or not re.fullmatch(r"[A-Za-z0-9_\-]+",tok)):
+		return False,"That does not look like a GitHub key."
+	CFG["devcopy_gh_token"]=tok
+	try:
+		save_settings()
+	except Exception:
+		pass
+	log_event("sys","Developer copy: GitHub key "+("saved"if tok else "deleted"))
+	return True,""
+
+
+def dk_token_test():
+	tok=str(CFG.get("devcopy_gh_token")or "").strip()
+	if not tok:
+		return False,"No GitHub key yet - see the manual (4 steps)."
+	c,j=_dk_gh("GET","/repos/"+DK_REPO,tok)
+	if c!=200:
+		log_event("sys","Developer copy: GitHub key test: HTTP %d"%c)
+		return False,dk_gh_why(c)
+	perm=(j or{}).get("permissions")
+	if isinstance(perm,dict)and not perm.get("push"):
+		return False,"The key has no write access to MotionWatch (Contents: read and write, only this repository)."
+	log_event("sys","Developer copy: GitHub key test ok")
+	return True,"The key works."
+
+
+def dk_notiz(name, what, wish, files, base_short, base_ct, deleted):
+	lines=["# Einsendung: "+name,"",
+			 "- **Was:** "+(", ".join("`%s`"%f for f in files[:8])+(" …"if len(files)>8 else "")if files else "–"),
+			 "- **Grundlage:** MoveEye %s · Entwickler-Kopie auf Commit %s (%s)"%(APP_VERSION,base_short,_dk_date(base_ct)),
+			 "- **Warum / was ist anders:** "+(" ".join(str(what or "").split())or "–"),
+			 "- **Getestet:** –",
+			 "- **Wunsch an Claude:** "+(" ".join(str(wish or "").split())or "–"),
+			 "","## Dateien",""]
+	lines+=["- `%s`"%f for f in files]
+	lines+=["- `%s` (gelöscht – nicht mitgeschickt)"%f for f in deleted]
+	lines+=["","_Eingesandt aus MoveEye (Entwickler-Kopie) am %s._"%time.strftime("%d.%m.%Y %H:%M"),""]
+	return "\n".join(lines)
+
+
+def _dk_submit_work(path, folder, files, notiz, push):
+	import base64
+	tok=str(CFG.get("devcopy_gh_token")or "").strip()
+	ref="einsendung/"+folder
+	try:
+		c,j=_dk_gh("GET","/repos/%s/git/ref/heads/main"%DK_REPO,tok)
+		main_sha=((j or{}).get("object")or{}).get("sha","")
+		if c!=200 or not main_sha:
+			raise RuntimeError(dk_gh_why(c))
+		c,_j=_dk_gh("GET","/repos/%s/git/ref/heads/%s"%(DK_REPO,ref),tok)
+		c2,_j=_dk_gh("GET","/repos/%s/contents/eingang/%s?ref=main"%(DK_REPO,folder),tok)
+		if c==200 or c2==200:
+			raise RuntimeError("This name is already taken today - choose another one.")
+		c,j=_dk_gh("GET","/repos/%s/git/commits/%s"%(DK_REPO,main_sha),tok)
+		base_tree=((j or{}).get("tree")or{}).get("sha","")
+		if c!=200 or not base_tree:
+			raise RuntimeError(dk_gh_why(c))
+		tree=[]
+		for rel,data in[(f,None)for f in files]+[("notiz.md",notiz.encode("utf-8"))]:
+			if data is None:
+				with open(os.path.join(path,rel),"rb")as fh:
+					data=fh.read()
+			dest="eingang/%s/%s"%(folder,rel)
+			if not dest.startswith("eingang/"+folder+"/")or "/../"in "/"+dest+"/":
+				raise RuntimeError("GitHub could not do it")
+			c,j=_dk_gh("POST","/repos/%s/git/blobs"%DK_REPO,tok,{"content":base64.b64encode(data).decode(),"encoding":"base64"})
+			if c!=201 or not(j or{}).get("sha"):
+				raise RuntimeError(dk_gh_why(c))
+			tree.append({"path":dest,"mode":"100644","type":"blob","sha":j["sha"]})
+		c,j=_dk_gh("POST","/repos/%s/git/trees"%DK_REPO,tok,{"base_tree":base_tree,"tree":tree})
+		if c!=201 or not(j or{}).get("sha"):
+			raise RuntimeError(dk_gh_why(c))
+		c,j=_dk_gh("POST","/repos/%s/git/commits"%DK_REPO,tok,{"message":"Einsendung %s (aus MoveEye %s, Entwickler-Kopie)"%(folder,APP_VERSION),
+																		 "tree":j["sha"],"parents":[main_sha]})
+		if c!=201 or not(j or{}).get("sha"):
+			raise RuntimeError(dk_gh_why(c))
+		full="refs/heads/"+ref
+		assert full.startswith("refs/heads/einsendung/")and full!="refs/heads/main"
+		c,_j=_dk_gh("POST","/repos/%s/git/refs"%DK_REPO,tok,{"ref":full,"sha":j["sha"]})
+		if c!=201:
+			raise RuntimeError("This name is already taken today - choose another one."if c==422 else dk_gh_why(c))
+	except Exception as e:
+		why=str(e)if str(e)in _DK_REASONS_GH else "GitHub could not do it"
+		log_event("sys","Developer copy: submission %s not sent: %s"%(folder,why))
+		_dk_done(err=why)
+		return False
+	link="%s/%s/tree/%s"%(dk_gh_web(),DK_REPO,ref)
+	log_event("sys","Developer copy: submission sent: branch %s, %d files"%(ref,len(files)))
+	if push:
+		dk_push(tr("Developer copy: a new submission is on GitHub:",cur_lang())+" "+ref+" - "+link)
+	_dk_done(msg="Sent: the branch «{b}» on GitHub ({n} files) - {link}",b=ref,n=len(files),link=link)
+	DK["link"]=link
+	return True
+
+
+def dk_submit(d, wait=False):
+	""
+	why=dk_platform()
+	if why:
+		return False,why
+	if not str(CFG.get("devcopy_gh_token")or "").strip():
+		return False,"No GitHub key yet - see the manual (4 steps)."
+	path,why=dk_check_dir()
+	if why or not os.path.isdir(os.path.join(path,".git")):
+		return False,why or "There is no copy in this folder yet - «Create developer copy» first."
+	name=dk_sub_name((d or{}).get("name"))
+	if not name:
+		return False,"Enter a short name (letters, digits, -)."
+	ch,bshort,bct=dk_changes(path)
+	have={x["path"]:x for x in ch}
+	want=[str(p)for p in((d or{}).get("files")or[])if isinstance(p,str)]
+	files=[p for p in dict.fromkeys(want)if p in have and have[p]["st"]!="deleted"]
+	deleted=[p for p in dict.fromkeys(want)if p in have and have[p]["st"]=="deleted"]
+	if not files and not deleted:
+		return False,"Choose at least one file."
+	if len(files)>DK_SUB_MAX_FILES or any(have[p]["size"]>DK_SUB_MAX_FILE for p in files)or sum(have[p]["size"]for p in files)>DK_SUB_MAX_ALL:
+		return False,"Too many or too big files (at most 100 files, 10 MB each, 30 MB together)."
+	folder=time.strftime("%Y-%m-%d")+"_"+name
+	notiz=dk_notiz(name,(d or{}).get("what"),(d or{}).get("wish"),files,bshort,bct,deleted)
+	with DK["lock"]:
+		if DK["busy"]or DK["rbusy"]:
+			return False,"git is working on the copy …"
+		DK.update(busy="submit",msg="",err="",fmt={},link="")
+	args=(path,folder,files,notiz,bool((d or{}).get("push")))
+	if wait:
+		_dk_submit_work(*args)
+	else:
+		threading.Thread(target=_dk_submit_work,args=args,daemon=True,name="devcopy-submit").start()
+	return True,""
 
 
 
@@ -112276,6 +112521,17 @@ def _dk_tk_panel(app, sbody):
 		W[k].pack(side="left",expand=True,fill="x",padx=(0,4))
 	out.pack(anchor="w",pady=(4,0))
 	how.pack(anchor="w",pady=(6,0))
+	W["submit"]=ttk.Button(sbody,text=t["submit"]+" …",command=lambda:_dk_tk_submit(app,paint))
+	W["submit"].pack(fill="x",pady=(6,0))
+	keylbl=ttk.Label(sbody,text="",style="Mut.TLabel");keylbl.pack(anchor="w",pady=(8,0))
+	kf=ttk.Frame(sbody);kf.pack(fill="x")
+	kvar=tk.StringVar(value="")
+	ttk.Entry(kf,textvariable=kvar,show="•").pack(side="left",fill="x",expand=True,padx=(0,4))
+
+	def _ksave():
+		v=kvar.get();kvar.set("");act("token",token=v)
+	ttk.Button(kf,text=t["key_save"],command=_ksave).pack(side="left",padx=(0,4))
+	ttk.Button(kf,text=t["key_test"],command=lambda:act("token_test")).pack(side="left")
 
 	def paint(j):
 		lines.config(text="\n".join(j["lines"]))
@@ -112290,6 +112546,8 @@ def _dk_tk_panel(app, sbody):
 		else:
 			askf.pack_forget()
 		how.config(text=(j["t"]["claude"]+"\n"+j["cmd"])if j["exists"]else "")
+		W["submit"].state(["disabled"]if(not j["exists"]or j["busy"])else["!disabled"])
+		keylbl.config(text=j["t"]["key"]+": "+(j["t"]["key_set"]if j["token_set"]else j["t"]["key_unset"]))
 		try:
 			app._status(DK_SECTION,"\n".join(j["lines"][-1:]))
 		except Exception:
@@ -112306,6 +112564,42 @@ def _dk_tk_panel(app, sbody):
 			pass
 	paint(s0)
 	app.root.after(300,tick)
+
+
+def _dk_tk_submit(app, paint):
+	""
+	j=dk_api({"action":"changes"})
+	t=j["t"]
+	if not j.get("ok"):
+		paint(j);return
+	w=tk.Toplevel(app.root);w.title("MoveEye · "+t["submit"]);w.configure(bg=C["panel"])
+	fr=ttk.Frame(w,padding=10);fr.pack(fill="both",expand=True)
+	ttk.Label(fr,text=t["sub_note"],style="Mut.TLabel",wraplength=420,justify="left").pack(anchor="w")
+	ent={}
+	for k in("name","what","wish"):
+		ttk.Label(fr,text=t[k]).pack(anchor="w",pady=(6,0))
+		ent[k]=tk.StringVar();ttk.Entry(fr,textvariable=ent[k],width=56).pack(fill="x")
+	ttk.Label(fr,text=t["files"]+" ("+j.get("base","")+")",style="Mut.TLabel").pack(anchor="w",pady=(6,0))
+	chk=[]
+	for c in j.get("changes")or[]:
+		v=tk.BooleanVar(value=True);chk.append((c["path"],v))
+		ttk.Checkbutton(fr,text="%s · %s"%(c["path"],c.get("st_t")or c["st"]),variable=v).pack(anchor="w")
+	if not chk:
+		ttk.Label(fr,text=t["none"],style="Mut.TLabel").pack(anchor="w")
+	pv=tk.BooleanVar(value=False)
+	ttk.Checkbutton(fr,text=t["push_me"],variable=pv).pack(anchor="w",pady=(6,0))
+	out=ttk.Label(fr,text="",wraplength=420,justify="left");out.pack(anchor="w",pady=(6,0))
+
+	def send():
+		r=dk_api({"action":"submit","name":ent["name"].get(),"what":ent["what"].get(),"wish":ent["wish"].get(),"push":pv.get(),
+					"files":[p_ for p_,v_ in chk if v_.get()]})
+		if r.get("ok"):
+			w.destroy();paint(r)
+		else:
+			out.config(text="⚠ "+r.get("error",""))
+	bf=ttk.Frame(fr);bf.pack(fill="x",pady=(8,0))
+	ttk.Button(bf,text=t["send"],command=send).pack(side="left",expand=True,fill="x",padx=(0,4))
+	ttk.Button(bf,text=t["cancel"],command=w.destroy).pack(side="left",expand=True,fill="x")
 
 
 
@@ -112382,6 +112676,38 @@ _HX_DK = _zd('639zzzzzzzt_entwickler_kopie/HX_DK', _zd_hx_en((
 	'Developer copy: you have own changes ({n} files) - nothing overwritten. Settings → System → Developer copy: save and refresh, keep or ask later.',
 	'Developer copy: your copy has own commits - nothing overwritten. Settings → System → Developer copy.',
 	'Developer copy: you have own changes ({n} files) - not refreshed. Decide in Settings → System.',
+	'sending to GitHub …',
+	'📤 Submit',
+	'Sends the chosen files with a note to GitHub as a new branch einsendung/<date>_<name> (only into the folder eingang/). The copy stays as it is.',
+	'file changed',
+	'file new',
+	'file deleted',
+	'Short name',
+	'What / why',
+	'Wish to Claude',
+	'Push message to me',
+	'📤 Send',
+	'Files (changed or new)',
+	'No changed files.',
+	'GitHub key (fine-grained token)',
+	'set',
+	'not set',
+	'Save key',
+	'Test key',
+	'Cancel',
+	'No GitHub key yet - see the manual (4 steps).',
+	'That does not look like a GitHub key.',
+	'The key works.',
+	'Enter a short name (letters, digits, -).',
+	'Choose at least one file.',
+	'Too many or too big files (at most 100 files, 10 MB each, 30 MB together).',
+	'GitHub does not accept the key (wrong or expired) - make a new one.',
+	'The key has no write access to MotionWatch (Contents: read and write, only this repository).',
+	'GitHub refused it - try another name.',
+	'GitHub could not do it',
+	'This name is already taken today - choose another one.',
+	'Sent: the branch «{b}» on GitHub ({n} files) - {link}',
+	'Developer copy: a new submission is on GitHub:',
 )))
 _DK_REASONS = {"git took too long - try again later", "git is missing - in a terminal: sudo apt install git",
 			   "no internet or GitHub not reachable - try again with internet", "Not enough free space for the copy.", "git could not do it"}
@@ -112390,6 +112716,12 @@ for _k, _v in _HX_DK.items():
 	for _i,_L in enumerate(("fr","it","rm")):
 		TRX[_L].setdefault(_k,_v[_i+1])
 WEB_PAGE = WEB_PAGE.replace("/*DKDE*/{}", "/*DKDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in DK_JS_KEYS}, ensure_ascii=False), 1)
+
+
+_DK_REASONS_GH = {"GitHub does not accept the key (wrong or expired) - make a new one.",
+				  "The key has no write access to MotionWatch (Contents: read and write, only this repository).",
+				  "GitHub refused it - try another name.", "no internet or GitHub not reachable - try again with internet", "GitHub could not do it",
+				  "This name is already taken today - choose another one."}
 
 
 dk_selftest = _zd_fn('639zzzzzzzt_entwickler_kopie/dk_selftest()')

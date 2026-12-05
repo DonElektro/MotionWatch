@@ -16,6 +16,7 @@ leer). HOME ist ein eigener Ordner.
   python3 werkzeuge/entwickler_kopie_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
 import argparse
+import base64
 import glob
 import hashlib
 import json
@@ -67,6 +68,177 @@ def make_bin(d, with_git=True):
     if with_git:
         os.symlink(shutil.which("git"), os.path.join(d, "git"))
     return d
+
+
+TOKEN = "github_pat_TESTGEHEIM_1234567890abcdef"
+
+
+class FakeGitHub:
+    """a stand-in for api.github.com (Git Data API): refs, commits, blobs, trees; records every request"""
+    def __init__(self):
+        import http.server, threading as th
+        me = self
+        self.reqs, self.blobs, self.trees, self.commits = [], {}, {}, {}
+        self.refs = {"heads/main": "c0ffee0000000000000000000000000000000001", "heads/einsendung/schon-da": "c0ffee01"}
+        self.commits["c0ffee0000000000000000000000000000000001"] = {"tree": {"sha": "t0"}}
+        self.contents = set()
+        self.mode = "ok"
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def _send(self, code, obj):
+                b = json.dumps(obj).encode(); self.send_response(code); self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+            def _do(self, method):
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n)) if n else None
+                me.reqs.append({"m": method, "p": self.path, "auth": self.headers.get("Authorization"), "body": body})
+                if self.headers.get("Authorization") != "Bearer " + TOKEN or me.mode == "401":
+                    return self._send(401, {"message": "Bad credentials"})
+                pre = "/repos/DonElektro/MotionWatch"
+                if not self.path.startswith(pre):
+                    return self._send(404, {})
+                p_ = self.path[len(pre):]
+                if method == "GET" and p_ == "":
+                    return self._send(200, {"full_name": "DonElektro/MotionWatch", "permissions": {"push": me.mode != "readonly"}})
+                if method == "GET" and p_.startswith("/git/ref/"):
+                    r = p_[len("/git/ref/"):]
+                    return self._send(200, {"object": {"sha": me.refs[r]}}) if r in me.refs else self._send(404, {})
+                if method == "GET" and p_.startswith("/contents/"):
+                    return self._send(200 if p_.split("?")[0][len("/contents/"):] in me.contents else 404, {})
+                if method == "GET" and p_.startswith("/git/commits/"):
+                    c = me.commits.get(p_[len("/git/commits/"):])
+                    return self._send(200, c) if c else self._send(404, {})
+                if method == "POST" and p_ == "/git/blobs":
+                    sha = "b%d" % len(me.blobs); me.blobs[sha] = base64.b64decode(body["content"]); return self._send(201, {"sha": sha})
+                if method == "POST" and p_ == "/git/trees":
+                    sha = "t%d" % (len(me.trees) + 1); me.trees[sha] = body; return self._send(201, {"sha": sha})
+                if method == "POST" and p_ == "/git/commits":
+                    sha = "k%d" % len(me.commits); me.commits[sha] = body; return self._send(201, {"sha": sha})
+                if method == "POST" and p_ == "/git/refs":
+                    r = body["ref"][len("refs/"):]
+                    if r in me.refs:
+                        return self._send(422, {"message": "Reference already exists"})
+                    me.refs[r] = body["sha"]; return self._send(201, {"ref": body["ref"]})
+                return self._send(405, {})
+            def do_GET(self): self._do("GET")
+            def do_POST(self): self._do("POST")
+            def do_PATCH(self): self._do("PATCH")
+            def do_PUT(self): self._do("PUT")
+            def do_DELETE(self): self._do("DELETE")
+        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.url = "http://127.0.0.1:%d" % self.httpd.server_address[1]
+        th.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+
+TEIL_C = r'''
+import json, os, sys, time, base64
+sys.path.insert(0, os.environ["KI_HIER"])
+import ki_test as K
+import entwickler_kopie_test as X
+src = open(sys.argv[1], encoding="utf-8").read()
+i = src.rfind('\nif __name__ == "__main__":')
+ns = {"__name__": "mw_dk_c", "__file__": os.path.abspath(sys.argv[1])}
+exec(compile(src[:i], sys.argv[1], "exec"), ns)
+ok = K.ok
+C, DK = ns["CFG"], ns["DK"]
+HOME = os.environ["HOME"]
+GH = X.FakeGitHub()
+TOKEN = X.TOKEN
+os.environ["MW_TEST_GH_API"] = GH.url
+logs = []
+_lg = ns["log_event"]
+def lg(kind, text):
+    logs.append(str(text)); return _lg(kind, text)
+ns["log_event"] = lg
+ns["hp_quiet"] = lambda: True
+pushes = []
+ns["dk_push"] = lambda t: pushes.append(t) or True
+C["lang"] = "de"
+COPY = os.path.join(HOME, "Desktop", "Claude", "MotionWatch")
+ns["dk_start"]("create", wait=True)
+ok(os.path.isdir(os.path.join(COPY, ".git")), "Kopie für das Einsenden angelegt")
+g = lambda a: X.git(a, COPY)
+open(os.path.join(COPY, "LIESMICH.md"), "a").write("MEINE ÄNDERUNG\n")
+os.makedirs(os.path.join(COPY, "games", "neu"), exist_ok=True)
+open(os.path.join(COPY, "games", "neu", "spiel.html"), "w").write("<p>neu</p>\n")
+os.remove(os.path.join(COPY, "quelle", "teil_0.py"))
+before = g(["status", "--porcelain"]), g(["rev-parse", "HEAD"]), g(["branch", "-a"])
+r = ns["dk_api"]({"action": "changes"}, "de")
+ch = {c["path"]: c["st"] for c in r.get("changes") or []}
+ok(ch == {"LIESMICH.md": "changed", "games/neu/spiel.html": "new", "quelle/teil_0.py": "deleted"}, "Dateiliste gegen die Grundlage: %s" % ch)
+FILES = ["LIESMICH.md", "games/neu/spiel.html", "quelle/teil_0.py"]
+SUB = {"action": "submit", "name": "Mein Schach!", "what": "Tasten grösser", "wish": "so übernehmen", "files": FILES, "push": True}
+# no key
+r = ns["dk_api"](dict(SUB), "de")
+ok(not r["ok"] and "Noch kein GitHub-Schlüssel" in r["error"] and not GH.reqs, "ohne Schlüssel: freundlich, nichts gesendet (%s)" % r.get("error"))
+r = ns["dk_api"]({"action": "token", "token": "falsch mit leerzeichen"}, "de")
+ok(not r["ok"] and not C["devcopy_gh_token"], "Unsinn als Schlüssel abgelehnt")
+# wrong key -> 401
+ns["dk_api"]({"action": "token", "token": "github_pat_FALSCH"}, "de")
+r = ns["dk_api"]({"action": "token_test"}, "de")
+ok(not r["ok"] and "nimmt den Schlüssel nicht an" in r["error"], "Schlüssel testen: 401 freundlich (%s)" % r.get("error"))
+r = ns["dk_api"](dict(SUB), "de"); t0 = time.time()
+while DK["busy"] and time.time() - t0 < 30: time.sleep(0.05)
+s = ns["dk_state"]("de", check=False)
+ok("nimmt den Schlüssel nicht an" in s["err"] and not any(q["m"] == "POST" for q in GH.reqs), "Einsenden mit falschem Schlüssel: freundlich, nichts angelegt (%s)" % s["err"])
+# right key
+r = ns["dk_api"]({"action": "token", "token": TOKEN}, "de")
+ok(r["ok"] and r["token_set"] and TOKEN not in json.dumps(r), "Schlüssel gespeichert, nie in der Antwort")
+r = ns["dk_api"]({"action": "token_test"}, "de")
+ok(r["ok"] and r["msg"] == "Der Schlüssel funktioniert.", "Schlüssel testen: ok")
+# name already taken (branch exists)
+GH.refs["heads/einsendung/" + time.strftime("%Y-%m-%d") + "_schon-da"] = "x"
+r = ns["dk_api"](dict(SUB, name="schon da"), "de"); t0 = time.time()
+while DK["busy"] and time.time() - t0 < 30: time.sleep(0.05)
+s = ns["dk_state"]("de", check=False)
+ok("schon vergeben" in s["err"] and not any(q["p"].endswith("/git/refs") for q in GH.reqs), "Name schon vergeben: freundlich (%s)" % s["err"])
+# success
+n0 = len(GH.reqs)
+r = ns["dk_api"](dict(SUB), "de"); t0 = time.time()
+while DK["busy"] and time.time() - t0 < 30: time.sleep(0.05)
+s = ns["dk_state"]("de", check=False)
+folder = time.strftime("%Y-%m-%d") + "_mein-schach"
+ref = "heads/einsendung/" + folder
+ok(ref in GH.refs and s["msg"].startswith("Gesendet: Zweig «einsendung/" + folder) and s["link"].endswith("/tree/einsendung/" + folder), "Zweig einsendung/%s angelegt (%s)" % (folder, s["msg"] or s["err"]))
+mine = GH.reqs[n0:]
+tree = [q["body"] for q in mine if q["p"].endswith("/git/trees")][-1]
+paths = sorted(x["path"] for x in tree["tree"])
+ok(paths == sorted(["eingang/%s/LIESMICH.md" % folder, "eingang/%s/games/neu/spiel.html" % folder, "eingang/%s/notiz.md" % folder]), "nur Dateien unter eingang/%s/ (%s)" % (folder, paths))
+com = [q["body"] for q in mine if q["p"].endswith("/git/commits") and q["m"] == "POST"][-1]
+ok(com["parents"] == [GH.refs["heads/main"]] and GH.refs["heads/main"] == "c0ffee0000000000000000000000000000000001", "ab main, main unverändert")
+refs_made = [q["body"]["ref"] for q in GH.reqs if q["p"].endswith("/git/refs")]
+ok(all(x.startswith("refs/heads/einsendung/") for x in refs_made) and not any(q["m"] in ("PATCH", "PUT", "DELETE") for q in GH.reqs), "nie main, nie ein bestehender Zweig (%s)" % refs_made)
+blobs = {x["path"]: GH.blobs[x["sha"]] for x in tree["tree"]}
+nz = blobs["eingang/%s/notiz.md" % folder].decode()
+ok(nz.startswith("# Einsendung: mein-schach") and "- **Grundlage:** MoveEye " + ns["APP_VERSION"] in nz and "Tasten grösser" in nz and "so übernehmen" in nz
+   and "`games/neu/spiel.html`" in nz and "quelle/teil_0.py` (gelöscht" in nz, "notiz.md wie die Vorlage, mit Grundlage und Dateiliste")
+ok(b"MEINE \xc3\x84NDERUNG" in blobs["eingang/%s/LIESMICH.md" % folder], "Inhalt der geänderten Datei")
+ok((g(["status", "--porcelain"]), g(["rev-parse", "HEAD"]), g(["branch", "-a"])) == before, "die Kopie bleibt unverändert")
+ok(len(pushes) == 1 and "einsendung/" + folder in pushes[0], "Push an den Besitzer (gewählt)")
+ok(any("submission sent: branch einsendung/" + folder in x for x in logs), "Protokoll")
+alltxt = json.dumps(logs) + json.dumps(pushes) + json.dumps(ns["dk_state"]("de"))
+ok(TOKEN not in alltxt and "TESTGEHEIM" not in alltxt, "Schlüssel nie im Protokoll / Push / Zustand")
+ok("devcopy_gh_token" in ns["USER_SETTINGS_DENY"] and "devcopy_gh_token" in ns["APPKEY_DENY_KEYS"] and "devcopy_gh_token" in ns["LOCK_DENY_KEYS"], "Schlüssel nur für den Administrator")
+r = ns["dk_api"](dict(SUB, name="///"), "de")
+ok(not r["ok"] and "kurzen Namen" in r["error"], "leerer Name abgelehnt")
+r = ns["dk_api"](dict(SUB, name="x", files=["../../etc/passwd", "/etc/passwd"]), "de")
+ok(not r["ok"] and "Mindestens eine Datei" in r["error"], "nur Dateien aus der Liste (kein Ausbruch)")
+print("RESULT " + json.dumps(K.FEHLER))
+'''
+
+
+def teil_c(datei, tmp):
+    print("C) Einsenden über eine nachgestellte GitHub-API", flush=True)
+    src = os.path.join(tmp, "src")
+    if not os.path.isdir(src):
+        make_src(tmp)
+    env = dict(env_a(tmp, "c"), MW_TEST_DEVCOPY_URL="file://" + src)
+    p = subprocess.run([sys.executable, "-c", TEIL_C, datei], capture_output=True, text=True, env=env, cwd=tmp, timeout=600)
+    print("\n".join(x for x in p.stdout.splitlines() if x.startswith("  ")), flush=True)
+    m = re.search(r"^RESULT (.*)$", p.stdout, re.M)
+    if not m:
+        FEHLER.append("Teil C abgebrochen"); print((p.stdout or "")[-2000:], (p.stderr or "")[-4000:]); return
+    FEHLER.extend(json.loads(m.group(1)))
 
 
 TEIL_A = r'''
@@ -330,6 +502,7 @@ def teil_b(datei, tmp, browser, bilder):
                     ok("eigene Änderungen" in pg.inner_text("#dk-bar"), "%s: Balken oben bei offener Frage" % name)
                     pg.wait_for_function("() => typeof window.dkPanel === 'function'", timeout=30000)
                     pg.wait_for_function("() => !!document.querySelector('#settings #dkpanel')", timeout=30000)
+                    pg.wait_for_selector('.mi[data-ms="sec:Developer copy"]', state="attached", timeout=30000)
                     row = pg.locator('.mi[data-ms="sec:Developer copy"]').first
                     found = row.count() > 0
                     if found:
@@ -340,6 +513,12 @@ def teil_b(datei, tmp, browser, bilder):
                     txt = pg.inner_text("#dkpanel")
                     ok("Kopie auffrischen" in txt and "eigene Änderungen: 1 Dateien" in txt and "Eigene Änderungen sichern und auffrischen" in txt and "claude" in txt,
                        "%s: Karte Entwickler-Kopie (Zeile im Menü: %s) %s" % (name, found, txt[:300].replace("\n", " | ")))
+                    pg.locator("#dkpanel .dk-subbtn").click()
+                    pg.wait_for_function("() => document.querySelectorAll('#dkpanel .dk-files input[type=checkbox]').length >= 1", timeout=20000)
+                    ok("LIESMICH.md" in pg.inner_text("#dkpanel .dk-files") and "Wunsch an Claude" in pg.inner_text("#dkpanel .dk-form"), "%s: Einsenden: Dateiliste mit Häkchen + Formular" % name)
+                    pg.locator("#dkpanel .dk-form").scroll_into_view_if_needed()
+                    pg.screenshot(path=os.path.join(bilder, "entwickler_kopie_einsenden_%s.png" % name))
+                    pg.locator("#dkpanel .dk-cancel").click()
                     pg.locator("#dkpanel").scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "entwickler_kopie_%s.png" % name))
                     w = pg.evaluate("() => document.documentElement.scrollWidth")
@@ -359,7 +538,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datei", default="")
     ap.add_argument("--browser", action="store_true")
-    ap.add_argument("--nur", default="a,b")
+    ap.add_argument("--nur", default="a,b,c")
     ap.add_argument("--bilder", default=os.path.join(tempfile.gettempdir(), "entwickler_kopie_bilder"))
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or sorted(glob.glob(os.path.join(REPO, "webcam_bewegung_*.py")),
@@ -373,6 +552,8 @@ def main():
             if not os.path.isdir(os.path.join(tmp, "src")):
                 make_src(tmp)
             teil_b(datei, tmp, a.browser, a.bilder)
+        if "c" in a.nur:
+            teil_c(datei, tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("Entwickler-Kopie: " + ("OK" if not FEHLER else "%d FEHLER" % len(FEHLER)))

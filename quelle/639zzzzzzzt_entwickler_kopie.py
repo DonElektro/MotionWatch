@@ -24,7 +24,7 @@
 # Test: werkzeuge/entwickler_kopie_test.py (lokales Ersatz-Repository über file://, kein Netz).
 # ----------------------------------------------------------------------------
 DK_URL = "https://github.com/DonElektro/MotionWatch.git"
-DK_DEF = {"devcopy_dir": "~/Desktop/Claude/MotionWatch"}
+DK_DEF = {"devcopy_dir": "~/Desktop/Claude/MotionWatch", "devcopy_gh_token": ""}
 DK_SECTION = "Developer copy"
 DK_DEPTH = 50
 DK_NEED = 1536 * 1024 * 1024        # a shallow copy is about 0.8 GB (Dec. 2026) - room to grow
@@ -562,11 +562,16 @@ def dk_state(lang=None, check=True):
         "ok": True, "can": not plat, "host": dk_on_host(), "git": bool(dk_git()), "dir": raw, "path": path, "exists": bool(info),
         "busy": busy, "newer": newer, "dirty": info.get("dirty", 0) if info else 0, "short": info.get("short", "") if info else "",
         "lines": lines, "msg": msg, "err": err, "ask": bool(ask), "ask_text": ask_txt,
-        "busy_text": tr({"create": "creating the copy … (a few minutes)", "refresh": "refreshing the copy …", "backup": "saving your changes and refreshing …"}.get(busy, ""), L) if busy else "",
+        "busy_text": tr({"create": "creating the copy … (a few minutes)", "refresh": "refreshing the copy …", "backup": "saving your changes and refreshing …",
+                         "submit": "sending to GitHub …"}.get(busy, ""), L) if busy else "",
+        "token_set": bool(str(CFG.get("devcopy_gh_token") or "").strip()), "link": DK.get("link", ""),
         "t": {k: tr(v, L) for k, v in (("title", DK_SECTION), ("folder", "Folder"), ("save", "Save folder"), ("create", "📥 Create developer copy"),
                                        ("refresh", "🔄 Refresh copy"), ("backup", "💾 Save own changes and refresh"), ("keep", "✋ Keep (do not refresh)"),
                                        ("later", "⏰ Ask later"), ("note", "A copy of the whole MoveEye repository from GitHub for your own changes with Claude Code. It never runs by itself and never replaces this MoveEye; after an update of MoveEye it is refreshed by itself (never over your own changes)."),
-                                       ("claude", "Start Claude Code there:"))},
+                                       ("claude", "Start Claude Code there:"), ("submit", "📤 Submit"), ("sub_note", "Sends the chosen files with a note to GitHub as a new branch einsendung/<date>_<name> (only into the folder eingang/). The copy stays as it is."),
+                                       ("name", "Short name"), ("what", "What / why"), ("wish", "Wish to Claude"), ("push_me", "Push message to me"), ("send", "📤 Send"),
+                                       ("files", "Files (changed or new)"), ("none", "No changed files."), ("key", "GitHub key (fine-grained token)"),
+                                       ("key_set", "set"), ("key_unset", "not set"), ("key_save", "Save key"), ("key_test", "Test key"), ("cancel", "Cancel"))},
         "cmd": "cd " + (raw if raw.startswith("~") else path or raw) + " && claude",
     }
 
@@ -596,15 +601,255 @@ def dk_api(d, lang=None):
         ok_, why = dk_choice(a)
     elif a in ("create", "refresh"):
         ok_, why = dk_start(a)
+    elif a == "submit":
+        ok_, why = dk_submit(d)
+    elif a == "token":
+        ok_, why = dk_token_set((d or {}).get("token"))
+    elif a == "token_test":
+        ok_, why = dk_token_test()
+        if ok_:
+            DK.update(msg=why, err="", fmt={}); why = ""
+    elif a == "changes":
+        st = dk_state(lang, check=False)
+        path, w_ = dk_check_dir()
+        if w_ or not st["exists"] or st["busy"]:
+            st.update(ok=False, error=_dk_t(w_ or ("git is working on the copy …" if st["busy"] else "There is no copy in this folder yet - «Create developer copy» first."), lang)); return st
+        ch, bs, bct = dk_changes(path)
+        for c_ in ch:
+            c_["st_t"] = tr("file " + c_["st"], lang)
+        st["changes"] = ch; st["base"] = bs + " · " + _dk_date(bct)
+        return st
     else:
         ok_, why = False, "?"
-    if ok_ and a in ("create", "refresh", "backup"):
+    if ok_ and a in ("create", "refresh", "backup", "submit"):
         log_event("sys", "Developer copy: %s started by the administrator" % a)
     st = dk_state(lang, check=False)
     if not ok_:
         st.update(ok=False, error=_dk_t(why, norm_lang(lang) if lang else cur_lang(),
                                         {"need": _dk_fmt(DK_NEED + dk_min_free(), lang), "free": _dk_fmt(dk_free(st.get("path") or dk_home()), lang)}))
     return st
+
+
+# ---- «📤 Einsenden»: changed files of the copy -> a new branch einsendung/<date>_<name> on GitHub (only under eingang/) ----------
+# Zusatz des Besitzers (05.12.2026): Dateien auswählen, Name, «Was / warum», «Wunsch an Claude»; MoveEye schreibt notiz.md (Format
+# eingang/_vorlage/notiz.md) mit Grundlage (Version + Commit) und Dateiliste. Hochladen nur über die GitHub-API (Git Data: blobs,
+# tree, commit, NEUE ref) – nie git push, nie main, nie ein bestehender Zweig, nur Pfade unter eingang/<Ordner>/. Der Schlüssel
+# (devcopy_gh_token, fein eingeschränkter Token: nur MotionWatch, Contents read/write) steht wie update_token in den Einstellungen
+# (Datei 0600), nur der Administrator setzt ihn, er geht nie an eine Seite, ins Protokoll oder in eine Antwort.
+DK_REPO = "DonElektro/MotionWatch"
+DK_SUB_MAX_FILES = 100
+DK_SUB_MAX_FILE = 10 * 1024 * 1024
+DK_SUB_MAX_ALL = 30 * 1024 * 1024
+DK_API_S = 60
+
+
+def dk_gh_api():
+    return (os.environ.get("MW_TEST_GH_API") or "https://api.github.com").rstrip("/")
+
+
+def dk_gh_web():
+    return (os.environ.get("MW_TEST_GH_WEB") or "https://github.com").rstrip("/")
+
+
+def dk_changes(path):
+    """[{path, st: new / changed / deleted, size}] - everything that differs from the GitHub state the copy is based on"""
+    base = ""
+    for ref in ("refs/remotes/origin/main", "FETCH_HEAD"):
+        rc, o = dk_run(["merge-base", "HEAD", ref], path)
+        if rc == 0 and o:
+            base = o.split()[0]; break
+    base = base or "HEAD"
+    out, seen = [], set()
+    rc, o = dk_run(["diff", "--name-status", "--no-renames", "-z", base], path)
+    parts = o.split("\0") if rc == 0 and o else []
+    for k in range(0, len(parts) - 1, 2):
+        st, p = parts[k].strip(), parts[k + 1]
+        if p and p not in seen:
+            seen.add(p); out.append({"path": p, "st": "deleted" if st.startswith("D") else "new" if st.startswith("A") else "changed"})
+    rc, o = dk_run(["ls-files", "--others", "--exclude-standard", "-z"], path)
+    for p in (o.split("\0") if rc == 0 and o else []):
+        if p and p not in seen:
+            seen.add(p); out.append({"path": p, "st": "new"})
+    for x in out:
+        fp = os.path.join(path, x["path"])
+        x["size"] = os.path.getsize(fp) if x["st"] != "deleted" and os.path.isfile(fp) else 0
+    rc, o = dk_run(["log", "-1", "--format=%h %ct", base], path)
+    b = o.split() if rc == 0 else []
+    return out, (b[0] if b else "?"), (int(b[1]) if len(b) > 1 else 0)
+
+
+def dk_sub_name(raw):
+    """«Mein Schach!» -> «mein-schach» (a-z 0-9 - _, at most 40)"""
+    s = str(raw or "").strip().lower()
+    for a_, b_ in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("é", "e"), ("è", "e"), ("à", "a")):
+        s = s.replace(a_, b_)
+    s = re.sub(r"[^a-z0-9_-]+", "-", s).strip("-_")[:40].strip("-_")
+    return s
+
+
+def _dk_gh(method, url, tok, data=None):
+    """(status, json) - the key only in the header; errors never carry it"""
+    import urllib.request as _ur, urllib.error as _ue
+    body = json.dumps(data).encode() if data is not None else None
+    rq = _ur.Request(dk_gh_api() + url, data=body, method=method, headers={
+        "Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "MoveEye", "Content-Type": "application/json"})
+    try:
+        with _ur.urlopen(rq, timeout=DK_API_S) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else {})
+    except _ue.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read() or b"{}")
+        except ValueError:
+            return e.code, {}
+    except Exception:
+        return 0, {}
+
+
+def dk_gh_why(code):
+    if code == 401:
+        return "GitHub does not accept the key (wrong or expired) - make a new one."
+    if code in (403, 404):
+        return "The key has no write access to MotionWatch (Contents: read and write, only this repository)."
+    if code == 422:
+        return "GitHub refused it - try another name."
+    if code == 0:
+        return "no internet or GitHub not reachable - try again with internet"
+    return "GitHub could not do it"
+
+
+def dk_token_set(tok):
+    tok = str(tok or "").strip()
+    if tok and (len(tok) > 300 or not re.fullmatch(r"[A-Za-z0-9_\-]+", tok)):
+        return False, "That does not look like a GitHub key."
+    CFG["devcopy_gh_token"] = tok
+    try:
+        save_settings()
+    except Exception:
+        pass
+    log_event("sys", "Developer copy: GitHub key " + ("saved" if tok else "deleted"))
+    return True, ""
+
+
+def dk_token_test():
+    tok = str(CFG.get("devcopy_gh_token") or "").strip()
+    if not tok:
+        return False, "No GitHub key yet - see the manual (4 steps)."
+    c, j = _dk_gh("GET", "/repos/" + DK_REPO, tok)
+    if c != 200:
+        log_event("sys", "Developer copy: GitHub key test: HTTP %d" % c)
+        return False, dk_gh_why(c)
+    perm = (j or {}).get("permissions")
+    if isinstance(perm, dict) and not perm.get("push"):
+        return False, "The key has no write access to MotionWatch (Contents: read and write, only this repository)."
+    log_event("sys", "Developer copy: GitHub key test ok")
+    return True, "The key works."
+
+
+def dk_notiz(name, what, wish, files, base_short, base_ct, deleted):
+    lines = ["# Einsendung: " + name, "",
+             "- **Was:** " + (", ".join("`%s`" % f for f in files[:8]) + (" …" if len(files) > 8 else "") if files else "–"),
+             "- **Grundlage:** MoveEye %s · Entwickler-Kopie auf Commit %s (%s)" % (APP_VERSION, base_short, _dk_date(base_ct)),
+             "- **Warum / was ist anders:** " + (" ".join(str(what or "").split()) or "–"),
+             "- **Getestet:** –",
+             "- **Wunsch an Claude:** " + (" ".join(str(wish or "").split()) or "–"),
+             "", "## Dateien", ""]
+    lines += ["- `%s`" % f for f in files]
+    lines += ["- `%s` (gelöscht – nicht mitgeschickt)" % f for f in deleted]
+    lines += ["", "_Eingesandt aus MoveEye (Entwickler-Kopie) am %s._" % time.strftime("%d.%m.%Y %H:%M"), ""]
+    return "\n".join(lines)
+
+
+def _dk_submit_work(path, folder, files, notiz, push):
+    import base64
+    tok = str(CFG.get("devcopy_gh_token") or "").strip()
+    ref = "einsendung/" + folder
+    try:
+        c, j = _dk_gh("GET", "/repos/%s/git/ref/heads/main" % DK_REPO, tok)
+        main_sha = ((j or {}).get("object") or {}).get("sha", "")
+        if c != 200 or not main_sha:
+            raise RuntimeError(dk_gh_why(c))
+        c, _j = _dk_gh("GET", "/repos/%s/git/ref/heads/%s" % (DK_REPO, ref), tok)
+        c2, _j = _dk_gh("GET", "/repos/%s/contents/eingang/%s?ref=main" % (DK_REPO, folder), tok)
+        if c == 200 or c2 == 200:
+            raise RuntimeError("This name is already taken today - choose another one.")
+        c, j = _dk_gh("GET", "/repos/%s/git/commits/%s" % (DK_REPO, main_sha), tok)
+        base_tree = ((j or {}).get("tree") or {}).get("sha", "")
+        if c != 200 or not base_tree:
+            raise RuntimeError(dk_gh_why(c))
+        tree = []
+        for rel, data in [(f, None) for f in files] + [("notiz.md", notiz.encode("utf-8"))]:
+            if data is None:
+                with open(os.path.join(path, rel), "rb") as fh:
+                    data = fh.read()
+            dest = "eingang/%s/%s" % (folder, rel)
+            if not dest.startswith("eingang/" + folder + "/") or "/../" in "/" + dest + "/":
+                raise RuntimeError("GitHub could not do it")
+            c, j = _dk_gh("POST", "/repos/%s/git/blobs" % DK_REPO, tok, {"content": base64.b64encode(data).decode(), "encoding": "base64"})
+            if c != 201 or not (j or {}).get("sha"):
+                raise RuntimeError(dk_gh_why(c))
+            tree.append({"path": dest, "mode": "100644", "type": "blob", "sha": j["sha"]})
+        c, j = _dk_gh("POST", "/repos/%s/git/trees" % DK_REPO, tok, {"base_tree": base_tree, "tree": tree})
+        if c != 201 or not (j or {}).get("sha"):
+            raise RuntimeError(dk_gh_why(c))
+        c, j = _dk_gh("POST", "/repos/%s/git/commits" % DK_REPO, tok, {"message": "Einsendung %s (aus MoveEye %s, Entwickler-Kopie)" % (folder, APP_VERSION),
+                                                                         "tree": j["sha"], "parents": [main_sha]})
+        if c != 201 or not (j or {}).get("sha"):
+            raise RuntimeError(dk_gh_why(c))
+        full = "refs/heads/" + ref
+        assert full.startswith("refs/heads/einsendung/") and full != "refs/heads/main"
+        c, _j = _dk_gh("POST", "/repos/%s/git/refs" % DK_REPO, tok, {"ref": full, "sha": j["sha"]})   # only a NEW branch (never PATCH)
+        if c != 201:
+            raise RuntimeError("This name is already taken today - choose another one." if c == 422 else dk_gh_why(c))
+    except Exception as e:
+        why = str(e) if str(e) in _DK_REASONS_GH else "GitHub could not do it"
+        log_event("sys", "Developer copy: submission %s not sent: %s" % (folder, why))
+        _dk_done(err=why)
+        return False
+    link = "%s/%s/tree/%s" % (dk_gh_web(), DK_REPO, ref)
+    log_event("sys", "Developer copy: submission sent: branch %s, %d files" % (ref, len(files)))
+    if push:
+        dk_push(tr("Developer copy: a new submission is on GitHub:", cur_lang()) + " " + ref + " - " + link)
+    _dk_done(msg="Sent: the branch «{b}» on GitHub ({n} files) - {link}", b=ref, n=len(files), link=link)
+    DK["link"] = link
+    return True
+
+
+def dk_submit(d, wait=False):
+    """{name, what, wish, files, push} -> (started, English reason when not)"""
+    why = dk_platform()
+    if why:
+        return False, why
+    if not str(CFG.get("devcopy_gh_token") or "").strip():
+        return False, "No GitHub key yet - see the manual (4 steps)."
+    path, why = dk_check_dir()
+    if why or not os.path.isdir(os.path.join(path, ".git")):
+        return False, why or "There is no copy in this folder yet - «Create developer copy» first."
+    name = dk_sub_name((d or {}).get("name"))
+    if not name:
+        return False, "Enter a short name (letters, digits, -)."
+    ch, bshort, bct = dk_changes(path)
+    have = {x["path"]: x for x in ch}
+    want = [str(p) for p in ((d or {}).get("files") or []) if isinstance(p, str)]
+    files = [p for p in dict.fromkeys(want) if p in have and have[p]["st"] != "deleted"]
+    deleted = [p for p in dict.fromkeys(want) if p in have and have[p]["st"] == "deleted"]
+    if not files and not deleted:
+        return False, "Choose at least one file."
+    if len(files) > DK_SUB_MAX_FILES or any(have[p]["size"] > DK_SUB_MAX_FILE for p in files) or sum(have[p]["size"] for p in files) > DK_SUB_MAX_ALL:
+        return False, "Too many or too big files (at most 100 files, 10 MB each, 30 MB together)."
+    folder = time.strftime("%Y-%m-%d") + "_" + name
+    notiz = dk_notiz(name, (d or {}).get("what"), (d or {}).get("wish"), files, bshort, bct, deleted)
+    with DK["lock"]:
+        if DK["busy"] or DK["rbusy"]:
+            return False, "git is working on the copy …"
+        DK.update(busy="submit", msg="", err="", fmt={}, link="")
+    args = (path, folder, files, notiz, bool((d or {}).get("push")))
+    if wait:
+        _dk_submit_work(*args)
+    else:
+        threading.Thread(target=_dk_submit_work, args=args, daemon=True, name="devcopy-submit").start()
+    return True, ""
 
 
 # ---- rights and the address ------------------------------------------------------------------------------------------------------
@@ -680,7 +925,7 @@ DK_JS = r"""
   try { const D = /*DKDE*/{}; if (typeof I18N !== "undefined" && I18N.de) for (const k in D) if (!(k in I18N.de)) I18N.de[k] = D[k]; } catch (e) {}
   const L = () => (typeof LANG !== "undefined" ? LANG : "en");
   const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
-  let BOX = null, TM = null, LAST = 0;
+  let BOX = null, TM = null, LAST = 0, TT = {};
   const P = d => fetch("/api/devcopy", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: L()}, d))}).then(r => r.json());
   function show(j) {
     if (!BOX || !j) return;
@@ -706,6 +951,16 @@ DK_JS = r"""
     BOX.querySelector(".dk-claude").textContent = tt.claude || "";
     BOX.querySelector(".dk-cmd").textContent = j.cmd || "";
     BOX.querySelector(".dk-howto").hidden = !j.exists;
+    const sb = BOX.querySelector(".dk-subbtn"); sb.textContent = tt.submit || "Submit"; sb.hidden = !j.exists; sb.disabled = !j.can || !!j.busy;
+    BOX.querySelector(".dk-keylbl").textContent = (tt.key || "Key") + ": " + (j.token_set ? tt.key_set : tt.key_unset);
+    BOX.querySelector(".dk-keysave").textContent = tt.key_save || "Save"; BOX.querySelector(".dk-keytest").textContent = tt.key_test || "Test";
+    BOX.querySelector(".dk-keyrow").hidden = !j.can;
+    const F = BOX.querySelector(".dk-form");
+    F.querySelector(".dk-subnote").textContent = tt.sub_note || "";
+    [["name", ".dk-l-name"], ["what", ".dk-l-what"], ["wish", ".dk-l-wish"], ["push_me", ".dk-l-push"], ["files", ".dk-l-files"]].forEach(([k, sel]) => { F.querySelector(sel).textContent = tt[k] || k; });
+    F.querySelector(".dk-send").textContent = tt.send || "Send"; F.querySelector(".dk-cancel").textContent = tt.cancel || "Cancel";
+    const lk = BOX.querySelector(".dk-link"); lk.hidden = !j.link || !!j.busy || !!(j.error || j.err); if (j.link) { lk.href = j.link; lk.textContent = j.link; }
+    TT = tt;
     if (j.busy) wake(1500);
   }
   const load = () => fetch("/api/devcopy?lang=" + L(), {cache: "no-store"}).then(r => r.json()).then(show).catch(() => {});
@@ -718,7 +973,10 @@ DK_JS = r"""
     css.textContent = "#dkpanel .dk-lines{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}#dkpanel .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}" +
       "#dkpanel .btns button{flex:1 1 150px}#dkpanel .dk-dirrow{display:flex;gap:6px;margin-top:6px}#dkpanel .dk-dir{flex:1;min-width:0}" +
       "#dkpanel .dk-ask{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}#dkpanel code{overflow-wrap:anywhere;user-select:all}" +
-      "#dkpanel .dk-st{margin-top:6px;white-space:pre-wrap}";
+      "#dkpanel .dk-st{margin-top:6px;white-space:pre-wrap}#dkpanel .dk-form{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}" +
+      "#dkpanel .dk-fl{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:13px}#dkpanel .dk-fl input,#dkpanel .dk-fl textarea{width:100%;box-sizing:border-box}" +
+      "#dkpanel textarea{background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}" +
+      "#dkpanel .dk-chk{display:flex;gap:6px;align-items:baseline;margin-top:4px;overflow-wrap:anywhere}#dkpanel .dk-files{max-height:240px;overflow:auto}";
     BOX.appendChild(css);
     BOX.appendChild(E("div", "mut dk-note"));
     BOX.appendChild(E("div", "dk-lines"));
@@ -735,6 +993,39 @@ DK_JS = r"""
     ["backup", "keep", "later"].forEach(k => { const b = E("button", "dk-" + k + (k === "backup" ? "" : " sec")); b.type = "button"; b.onclick = () => act({action: k}); ab.appendChild(b); });
     ask.appendChild(ab); BOX.appendChild(ask);
     BOX.appendChild(E("div", "dk-st mut"));
+    const sub = E("button", "sec dk-subbtn"); sub.type = "button"; sub.style.cssText = "width:100%;margin-top:8px"; BOX.appendChild(sub);
+    const F = E("div", "dk-form"); F.hidden = true;
+    F.appendChild(E("div", "mut dk-subnote"));
+    const lab = (cls, el) => { const w = E("label", "dk-fl"); w.append(E("span", cls), el); F.appendChild(w); return el; };
+    const fn = lab("dk-l-name", E("input", "dk-name")); fn.type = "text"; fn.maxLength = 40; fn.placeholder = "schach-tasten";
+    const fw = lab("dk-l-what", E("textarea", "dk-what")); fw.rows = 3;
+    const fs = lab("dk-l-wish", E("textarea", "dk-wish")); fs.rows = 2;
+    F.appendChild(E("div", "mut dk-l-files"));
+    const FL = E("div", "dk-files"); F.appendChild(FL);
+    const pw = E("label", "dk-chk"), pc = E("input"); pc.type = "checkbox"; pc.className = "dk-push"; pw.append(pc, E("span", "dk-l-push")); F.appendChild(pw);
+    const fb = E("div", "btns"), bs = E("button", "dk-send"), bx = E("button", "sec dk-cancel"); bs.type = bx.type = "button"; fb.append(bs, bx); F.appendChild(fb);
+    BOX.appendChild(F);
+    const lk = E("a", "dk-link"); lk.target = "_blank"; lk.rel = "noopener"; lk.hidden = true; lk.style.cssText = "display:block;margin-top:6px;overflow-wrap:anywhere"; BOX.appendChild(lk);
+    sub.onclick = async () => {
+      F.hidden = !F.hidden; if (F.hidden) return;
+      FL.textContent = "…";
+      let j = null; try { j = await P({action: "changes"}); } catch (e) {}
+      FL.textContent = "";
+      if (!j || !j.ok) { FL.appendChild(E("div", "err", "⚠ " + ((j && j.error) || "error"))); return; }
+      if (!(j.changes || []).length) FL.appendChild(E("div", "mut", TT.none || "–"));
+      (j.changes || []).forEach(c => { const w = E("label", "dk-chk"), cb = E("input"); cb.type = "checkbox"; cb.value = c.path; cb.checked = true;
+        w.append(cb, E("code", "", c.path), E("span", "mut", " · " + (c.st_t || c.st))); FL.appendChild(w); });
+    };
+    bx.onclick = () => { F.hidden = true; };
+    bs.onclick = () => act({action: "submit", name: fn.value, what: fw.value, wish: fs.value, push: pc.checked,
+                            files: [...FL.querySelectorAll("input:checked")].map(x => x.value)}).then(() => { });
+    const kr = E("div", "dk-keyrow"); kr.style.marginTop = "10px";
+    kr.appendChild(E("div", "mut dk-keylbl"));
+    const ki = E("input", "dk-key"); ki.type = "password"; ki.autocomplete = "off"; ki.placeholder = "github_pat_…";
+    const kb = E("div", "btns"), k1 = E("button", "sec dk-keysave"), k2 = E("button", "sec dk-keytest"); k1.type = k2.type = "button";
+    k1.onclick = () => { const v = ki.value; ki.value = ""; act({action: "token", token: v}); };
+    k2.onclick = () => act({action: "token_test"});
+    ki.style.width = "100%"; kb.append(k1, k2); kr.append(ki, kb); BOX.appendChild(kr);
     const how = E("div", "dk-howto mut"); how.style.marginTop = "8px"; how.append(E("span", "dk-claude"), E("br"), E("code", "dk-cmd")); BOX.appendChild(how);
     d.appendChild(BOX); load();
   };
@@ -806,6 +1097,17 @@ def _dk_tk_panel(app, sbody):
         W[k].pack(side="left", expand=True, fill="x", padx=(0, 4))
     out.pack(anchor="w", pady=(4, 0))
     how.pack(anchor="w", pady=(6, 0))
+    W["submit"] = ttk.Button(sbody, text=t["submit"] + " …", command=lambda: _dk_tk_submit(app, paint))
+    W["submit"].pack(fill="x", pady=(6, 0))
+    keylbl = ttk.Label(sbody, text="", style="Mut.TLabel"); keylbl.pack(anchor="w", pady=(8, 0))
+    kf = ttk.Frame(sbody); kf.pack(fill="x")
+    kvar = tk.StringVar(value="")
+    ttk.Entry(kf, textvariable=kvar, show="•").pack(side="left", fill="x", expand=True, padx=(0, 4))
+
+    def _ksave():
+        v = kvar.get(); kvar.set(""); act("token", token=v)
+    ttk.Button(kf, text=t["key_save"], command=_ksave).pack(side="left", padx=(0, 4))
+    ttk.Button(kf, text=t["key_test"], command=lambda: act("token_test")).pack(side="left")
 
     def paint(j):
         lines.config(text="\n".join(j["lines"]))
@@ -820,6 +1122,8 @@ def _dk_tk_panel(app, sbody):
         else:
             askf.pack_forget()
         how.config(text=(j["t"]["claude"] + "\n" + j["cmd"]) if j["exists"] else "")
+        W["submit"].state(["disabled"] if (not j["exists"] or j["busy"]) else ["!disabled"])
+        keylbl.config(text=j["t"]["key"] + ": " + (j["t"]["key_set"] if j["token_set"] else j["t"]["key_unset"]))
         try:
             app._status(DK_SECTION, "\n".join(j["lines"][-1:]))
         except Exception:
@@ -838,17 +1142,53 @@ def _dk_tk_panel(app, sbody):
     app.root.after(300, tick)
 
 
+def _dk_tk_submit(app, paint):
+    """the window «📤 Einsenden»: files with ticks, name, what / why, wish, push"""
+    j = dk_api({"action": "changes"})
+    t = j["t"]
+    if not j.get("ok"):
+        paint(j); return
+    w = tk.Toplevel(app.root); w.title("MoveEye · " + t["submit"]); w.configure(bg=C["panel"])
+    fr = ttk.Frame(w, padding=10); fr.pack(fill="both", expand=True)
+    ttk.Label(fr, text=t["sub_note"], style="Mut.TLabel", wraplength=420, justify="left").pack(anchor="w")
+    ent = {}
+    for k in ("name", "what", "wish"):
+        ttk.Label(fr, text=t[k]).pack(anchor="w", pady=(6, 0))
+        ent[k] = tk.StringVar(); ttk.Entry(fr, textvariable=ent[k], width=56).pack(fill="x")
+    ttk.Label(fr, text=t["files"] + " (" + j.get("base", "") + ")", style="Mut.TLabel").pack(anchor="w", pady=(6, 0))
+    chk = []
+    for c in j.get("changes") or []:
+        v = tk.BooleanVar(value=True); chk.append((c["path"], v))
+        ttk.Checkbutton(fr, text="%s · %s" % (c["path"], c.get("st_t") or c["st"]), variable=v).pack(anchor="w")
+    if not chk:
+        ttk.Label(fr, text=t["none"], style="Mut.TLabel").pack(anchor="w")
+    pv = tk.BooleanVar(value=False)
+    ttk.Checkbutton(fr, text=t["push_me"], variable=pv).pack(anchor="w", pady=(6, 0))
+    out = ttk.Label(fr, text="", wraplength=420, justify="left"); out.pack(anchor="w", pady=(6, 0))
+
+    def send():
+        r = dk_api({"action": "submit", "name": ent["name"].get(), "what": ent["what"].get(), "wish": ent["wish"].get(), "push": pv.get(),
+                    "files": [p_ for p_, v_ in chk if v_.get()]})
+        if r.get("ok"):
+            w.destroy(); paint(r)
+        else:
+            out.config(text="⚠ " + r.get("error", ""))
+    bf = ttk.Frame(fr); bf.pack(fill="x", pady=(8, 0))
+    ttk.Button(bf, text=t["send"], command=send).pack(side="left", expand=True, fill="x", padx=(0, 4))
+    ttk.Button(bf, text=t["cancel"], command=w.destroy).pack(side="left", expand=True, fill="x")
+
+
 # wraps: App._build_section
 App._build_section = _dk_tk_build_section
 
 
 # ---- the manual: one paragraph at the end of «System & network» ------------------------------------------------------------------
 HELP_DK = {
-    "de": '<p id="dk-help"><b>⎇ Entwickler-Kopie (Einstellungen → System → Entwickler-Kopie, nur Administrator, nur auf dem Pi / Linux mit git):</b> «Entwickler-Kopie anlegen» holt das ganze MoveEye-Repository von GitHub (git clone, die letzten 50 Stände, etwa 0,8 GB) in einen Ordner unter deinem Home, Standard <code>~/Desktop/Claude/MotionWatch</code>. Dort kannst du mit Claude Code eigene Änderungen ausprobieren: <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. Die Kopie läuft nie von selbst und ersetzt nie dieses MoveEye. «Kopie auffrischen» holt den neusten Stand nur, wenn du nichts geändert hast; nach jedem Update von MoveEye geschieht das von selbst. Hast du eigene Änderungen, wird nichts überschrieben: MoveEye fragt (Push und Balken oben) – «Eigene Änderungen sichern und auffrischen» (Zweig <code>sicherung-…</code> im selben Ordner), «Behalten» oder «Später fragen». Fehlt git: <code>sudo apt install git</code>.</p>',
-    "en": '<p id="dk-help"><b>⎇ Developer copy (Settings → System → Developer copy, administrator only, only on the Pi / Linux with git):</b> «Create developer copy» fetches the whole MoveEye repository from GitHub (git clone, the last 50 states, about 0.8 GB) into a folder in your home, by default <code>~/Desktop/Claude/MotionWatch</code>. There you can try your own changes with Claude Code: <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. The copy never runs by itself and never replaces this MoveEye. «Refresh copy» fetches the newest state only when you changed nothing; after every update of MoveEye this happens by itself. With own changes nothing is overwritten: MoveEye asks (push and a bar at the top) – «Save own changes and refresh» (branch <code>sicherung-…</code> in the same folder), «Keep» or «Ask later». Without git: <code>sudo apt install git</code>.</p>',
-    "fr": '<p id="dk-help"><b>⎇ Copie de développement (Réglages → Système → Copie de développement, administrateur seulement, seulement sur le Pi / Linux avec git) :</b> «Créer la copie de développement» récupère tout le dépôt MoveEye depuis GitHub (git clone, les 50 derniers états, environ 0,8 Go) dans un dossier de ton dossier personnel, par défaut <code>~/Desktop/Claude/MotionWatch</code>. Là, tu peux essayer tes propres modifications avec Claude Code : <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. La copie ne démarre jamais seule et ne remplace jamais ce MoveEye. «Actualiser la copie» récupère le dernier état seulement si tu n’as rien modifié ; après chaque mise à jour de MoveEye, cela se fait tout seul. Avec tes propres modifications, rien n’est écrasé : MoveEye demande (notification et barre en haut) – «Sauvegarder mes modifications et actualiser» (branche <code>sicherung-…</code> dans le même dossier), «Garder» ou «Demander plus tard». Sans git : <code>sudo apt install git</code>.</p>',
-    "it": '<p id="dk-help"><b>⎇ Copia per sviluppo (Impostazioni → Sistema → Copia per sviluppo, solo amministratore, solo sul Pi / Linux con git):</b> «Crea copia per sviluppo» scarica l’intero repository MoveEye da GitHub (git clone, gli ultimi 50 stati, circa 0,8 GB) in una cartella della tua home, di default <code>~/Desktop/Claude/MotionWatch</code>. Lì puoi provare le tue modifiche con Claude Code: <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. La copia non si avvia mai da sola e non sostituisce mai questo MoveEye. «Aggiorna copia» scarica lo stato più recente solo se non hai modificato nulla; dopo ogni aggiornamento di MoveEye avviene da sé. Con modifiche tue non viene sovrascritto nulla: MoveEye chiede (notifica e barra in alto) – «Salva le mie modifiche e aggiorna» (ramo <code>sicherung-…</code> nella stessa cartella), «Tieni» o «Chiedi più tardi». Senza git: <code>sudo apt install git</code>.</p>',
-    "rm": '<p id="dk-help"><b>⎇ Copia da svilup (Parameters → Sistem → Copia da svilup, mo administratur, mo sin il Pi / Linux cun git):</b> «Crear la copia da svilup» prenda l’entir repository MoveEye da GitHub (git clone, ils ultims 50 stadis, circa 0,8 GB) en in ordinatur da tia home, sco standard <code>~/Desktop/Claude/MotionWatch</code>. Là pos ti empruvar atgnas midadas cun Claude Code: <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. La copia na va mai da sasezza e na remplazza mai quest MoveEye. «Actualisar la copia» prenda il stadi il pli nov mo sche ti n’has midà nagut; suenter mintga actualisaziun da MoveEye capita quai da sasezza. Cun atgnas midadas na vegn nagut surscrit: MoveEye dumonda (push e trav sisum) – «Segirar atgnas midadas ed actualisar» (rom <code>sicherung-…</code> en il medem ordinatur), «Tegnair» u «Dumandar pli tard». Senza git: <code>sudo apt install git</code>.</p>',
+    "de": '<p id="dk-help"><b>⎇ Entwickler-Kopie (Einstellungen → System → Entwickler-Kopie, nur Administrator, nur auf dem Pi / Linux mit git):</b> «Entwickler-Kopie anlegen» holt das ganze MoveEye-Repository von GitHub (git clone, die letzten 50 Stände, etwa 0,8 GB) in einen Ordner unter deinem Home, Standard <code>~/Desktop/Claude/MotionWatch</code>. Dort kannst du mit Claude Code eigene Änderungen ausprobieren: <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. Die Kopie läuft nie von selbst und ersetzt nie dieses MoveEye. «Kopie auffrischen» holt den neusten Stand nur, wenn du nichts geändert hast; nach jedem Update von MoveEye geschieht das von selbst. Hast du eigene Änderungen, wird nichts überschrieben: MoveEye fragt (Push und Balken oben) – «Eigene Änderungen sichern und auffrischen» (Zweig <code>sicherung-…</code> im selben Ordner), «Behalten» oder «Später fragen». Fehlt git: <code>sudo apt install git</code>. <b>📤 Einsenden:</b> geänderte Dateien ankreuzen, kurzer Name, «Was / warum», «Wunsch an Claude» – MoveEye legt sie mit einer <code>notiz.md</code> als neuen Zweig <code>einsendung/JJJJ-MM-TT_name</code> auf GitHub ab (nur im Ordner <code>eingang/</code>, nie auf main); die Kopie bleibt, wie sie ist. Dafür braucht es einmal einen GitHub-Schlüssel: 1. github.com → Settings → Developer settings, 2. «Fine-grained tokens» → «Generate new token», 3. «Only select repositories» → nur MotionWatch, 4. Permissions → «Contents: Read and write», erzeugen, kopieren und hier unter «GitHub-Schlüssel» speichern, dann «Schlüssel testen».</p>',
+    "en": '<p id="dk-help"><b>⎇ Developer copy (Settings → System → Developer copy, administrator only, only on the Pi / Linux with git):</b> «Create developer copy» fetches the whole MoveEye repository from GitHub (git clone, the last 50 states, about 0.8 GB) into a folder in your home, by default <code>~/Desktop/Claude/MotionWatch</code>. There you can try your own changes with Claude Code: <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. The copy never runs by itself and never replaces this MoveEye. «Refresh copy» fetches the newest state only when you changed nothing; after every update of MoveEye this happens by itself. With own changes nothing is overwritten: MoveEye asks (push and a bar at the top) – «Save own changes and refresh» (branch <code>sicherung-…</code> in the same folder), «Keep» or «Ask later». Without git: <code>sudo apt install git</code>. <b>📤 Submit:</b> tick the changed files, a short name, «What / why», «Wish to Claude» – MoveEye puts them with a <code>notiz.md</code> as a new branch <code>einsendung/YYYY-MM-DD_name</code> on GitHub (only in the folder <code>eingang/</code>, never on main); the copy stays as it is. It needs a GitHub key once: 1. github.com → Settings → Developer settings, 2. «Fine-grained tokens» → «Generate new token», 3. «Only select repositories» → only MotionWatch, 4. Permissions → «Contents: Read and write», generate, copy and save it here under «GitHub key», then «Test key».</p>',
+    "fr": '<p id="dk-help"><b>⎇ Copie de développement (Réglages → Système → Copie de développement, administrateur seulement, seulement sur le Pi / Linux avec git) :</b> «Créer la copie de développement» récupère tout le dépôt MoveEye depuis GitHub (git clone, les 50 derniers états, environ 0,8 Go) dans un dossier de ton dossier personnel, par défaut <code>~/Desktop/Claude/MotionWatch</code>. Là, tu peux essayer tes propres modifications avec Claude Code : <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. La copie ne démarre jamais seule et ne remplace jamais ce MoveEye. «Actualiser la copie» récupère le dernier état seulement si tu n’as rien modifié ; après chaque mise à jour de MoveEye, cela se fait tout seul. Avec tes propres modifications, rien n’est écrasé : MoveEye demande (notification et barre en haut) – «Sauvegarder mes modifications et actualiser» (branche <code>sicherung-…</code> dans le même dossier), «Garder» ou «Demander plus tard». Sans git : <code>sudo apt install git</code>. <b>📤 Envoyer :</b> coche les fichiers modifiés, un nom court, «Quoi / pourquoi», «Souhait pour Claude» – MoveEye les dépose avec une <code>notiz.md</code> comme nouvelle branche <code>einsendung/AAAA-MM-JJ_nom</code> sur GitHub (seulement dans le dossier <code>eingang/</code>, jamais sur main) ; la copie reste telle quelle. Il faut une fois une clé GitHub : 1. github.com → Settings → Developer settings, 2. «Fine-grained tokens» → «Generate new token», 3. «Only select repositories» → seulement MotionWatch, 4. Permissions → «Contents: Read and write», générer, copier et l’enregistrer ici sous «Clé GitHub», puis «Tester la clé».</p>',
+    "it": '<p id="dk-help"><b>⎇ Copia per sviluppo (Impostazioni → Sistema → Copia per sviluppo, solo amministratore, solo sul Pi / Linux con git):</b> «Crea copia per sviluppo» scarica l’intero repository MoveEye da GitHub (git clone, gli ultimi 50 stati, circa 0,8 GB) in una cartella della tua home, di default <code>~/Desktop/Claude/MotionWatch</code>. Lì puoi provare le tue modifiche con Claude Code: <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. La copia non si avvia mai da sola e non sostituisce mai questo MoveEye. «Aggiorna copia» scarica lo stato più recente solo se non hai modificato nulla; dopo ogni aggiornamento di MoveEye avviene da sé. Con modifiche tue non viene sovrascritto nulla: MoveEye chiede (notifica e barra in alto) – «Salva le mie modifiche e aggiorna» (ramo <code>sicherung-…</code> nella stessa cartella), «Tieni» o «Chiedi più tardi». Senza git: <code>sudo apt install git</code>. <b>📤 Invia:</b> spunta i file modificati, un nome breve, «Cosa / perché», «Desiderio per Claude» – MoveEye li mette con una <code>notiz.md</code> come nuovo ramo <code>einsendung/AAAA-MM-GG_nome</code> su GitHub (solo nella cartella <code>eingang/</code>, mai su main); la copia resta com’è. Serve una volta una chiave GitHub: 1. github.com → Settings → Developer settings, 2. «Fine-grained tokens» → «Generate new token», 3. «Only select repositories» → solo MotionWatch, 4. Permissions → «Contents: Read and write», genera, copia e salvala qui in «Chiave GitHub», poi «Prova chiave».</p>',
+    "rm": '<p id="dk-help"><b>⎇ Copia da svilup (Parameters → Sistem → Copia da svilup, mo administratur, mo sin il Pi / Linux cun git):</b> «Crear la copia da svilup» prenda l’entir repository MoveEye da GitHub (git clone, ils ultims 50 stadis, circa 0,8 GB) en in ordinatur da tia home, sco standard <code>~/Desktop/Claude/MotionWatch</code>. Là pos ti empruvar atgnas midadas cun Claude Code: <code>cd ~/Desktop/Claude/MotionWatch &amp;&amp; claude</code>. La copia na va mai da sasezza e na remplazza mai quest MoveEye. «Actualisar la copia» prenda il stadi il pli nov mo sche ti n’has midà nagut; suenter mintga actualisaziun da MoveEye capita quai da sasezza. Cun atgnas midadas na vegn nagut surscrit: MoveEye dumonda (push e trav sisum) – «Segirar atgnas midadas ed actualisar» (rom <code>sicherung-…</code> en il medem ordinatur), «Tegnair» u «Dumandar pli tard». Senza git: <code>sudo apt install git</code>. <b>📤 Trametter:</b> marcar las datotecas midadas, in num curt, «Tge / pertge», «Giavisch a Claude» – MoveEye las metta cun ina <code>notiz.md</code> sco nov rom <code>einsendung/AAAA-MM-DD_num</code> sin GitHub (mo en l’ordinatur <code>eingang/</code>, mai sin main); la copia resta sco ch’ella è. Per quai dovri ina giada ina clav GitHub: 1. github.com → Settings → Developer settings, 2. «Fine-grained tokens» → «Generate new token», 3. «Only select repositories» → mo MotionWatch, 4. Permissions → «Contents: Read and write», generar, copiar e memorisar qua sut «Clav GitHub», lura «Testar la clav».</p>',
 }
 
 
@@ -987,6 +1327,59 @@ _HX_DK = {
         "Copie de développement : tu as des modifications propres ({n} fichiers) – pas actualisée. Décide sous Réglages → Système.",
         "Copia per sviluppo: hai modifiche tue ({n} file) – non aggiornata. Decidi in Impostazioni → Sistema.",
         "Copia da svilup: ti has atgnas midadas ({n} datotecas) – betg actualisada. Decida sut Parameters → Sistem."),
+    "sending to GitHub …": ("wird an GitHub gesendet …", "envoi vers GitHub …", "invio a GitHub …", "vegn tramess a GitHub …"),
+    "📤 Submit": ("📤 Einsenden", "📤 Envoyer", "📤 Invia", "📤 Trametter"),
+    "Sends the chosen files with a note to GitHub as a new branch einsendung/<date>_<name> (only into the folder eingang/). The copy stays as it is.": (
+        "Schickt die gewählten Dateien mit einer Notiz als neuen Zweig einsendung/<Datum>_<Name> an GitHub (nur in den Ordner eingang/). Die Kopie bleibt, wie sie ist.",
+        "Envoie les fichiers choisis avec une note à GitHub comme nouvelle branche einsendung/<date>_<nom> (seulement dans le dossier eingang/). La copie reste telle quelle.",
+        "Invia i file scelti con una nota a GitHub come nuovo ramo einsendung/<data>_<nome> (solo nella cartella eingang/). La copia resta com’è.",
+        "Trametta las datotecas tschernidas cun ina notizia a GitHub sco nov rom einsendung/<data>_<num> (mo en l’ordinatur eingang/). La copia resta sco ch’ella è."),
+    "file changed": ("geändert", "modifié", "modificato", "midà"),
+    "file new": ("neu", "nouveau", "nuovo", "nov"),
+    "file deleted": ("gelöscht", "supprimé", "eliminato", "stizzà"),
+    "Short name": ("Kurzer Name", "Nom court", "Nome breve", "Num curt"),
+    "What / why": ("Was / warum", "Quoi / pourquoi", "Cosa / perché", "Tge / pertge"),
+    "Wish to Claude": ("Wunsch an Claude", "Souhait pour Claude", "Desiderio per Claude", "Giavisch a Claude"),
+    "Push message to me": ("Push-Nachricht an mich", "Notification push pour moi", "Notifica push a me", "Messadi push a mai"),
+    "📤 Send": ("📤 Senden", "📤 Envoyer", "📤 Invia", "📤 Trametter"),
+    "Files (changed or new)": ("Dateien (geändert oder neu)", "Fichiers (modifiés ou nouveaux)", "File (modificati o nuovi)", "Datotecas (midadas u novas)"),
+    "No changed files.": ("Keine geänderten Dateien.", "Aucun fichier modifié.", "Nessun file modificato.", "Naginas datotecas midadas."),
+    "GitHub key (fine-grained token)": ("GitHub-Schlüssel (fein eingeschränkter Token)", "Clé GitHub (jeton à droits fins)", "Chiave GitHub (token a permessi limitati)",
+        "Clav GitHub (token cun dretgs fins)"),
+    "set": ("gesetzt", "définie", "impostata", "definì"),
+    "not set": ("nicht gesetzt", "non définie", "non impostata", "betg definì"),
+    "Save key": ("Schlüssel speichern", "Enregistrer la clé", "Salva chiave", "Memorisar la clav"),
+    "Test key": ("Schlüssel testen", "Tester la clé", "Prova chiave", "Testar la clav"),
+    "Cancel": ("Abbrechen", "Annuler", "Annulla", "Interrumper"),
+    "No GitHub key yet - see the manual (4 steps).": ("Noch kein GitHub-Schlüssel – siehe Anleitung (4 Schritte).", "Pas encore de clé GitHub – voir le mode d’emploi (4 étapes).",
+        "Ancora nessuna chiave GitHub – vedi le istruzioni (4 passi).", "Anc nagina clav GitHub – vesair l’instrucziun (4 pass)."),
+    "That does not look like a GitHub key.": ("Das sieht nicht wie ein GitHub-Schlüssel aus.", "Cela ne ressemble pas à une clé GitHub.",
+        "Non sembra una chiave GitHub.", "Quai na para betg ina clav GitHub."),
+    "The key works.": ("Der Schlüssel funktioniert.", "La clé fonctionne.", "La chiave funziona.", "La clav funcziuna."),
+    "Enter a short name (letters, digits, -).": ("Einen kurzen Namen eingeben (Buchstaben, Ziffern, -).", "Saisis un nom court (lettres, chiffres, -).",
+        "Inserisci un nome breve (lettere, cifre, -).", "Endatar in num curt (bustabs, cifras, -)."),
+    "Choose at least one file.": ("Mindestens eine Datei wählen.", "Choisis au moins un fichier.", "Scegli almeno un file.", "Tscherner almain ina datoteca."),
+    "Too many or too big files (at most 100 files, 10 MB each, 30 MB together).": ("Zu viele oder zu grosse Dateien (höchstens 100 Dateien, je 10 MB, zusammen 30 MB).",
+        "Trop de fichiers ou fichiers trop gros (au plus 100 fichiers, 10 Mo chacun, 30 Mo au total).",
+        "Troppi file o file troppo grandi (al massimo 100 file, 10 MB ciascuno, 30 MB in tutto).",
+        "Memia bleras u memia grondas datotecas (maximalmain 100 datotecas, mintgina 10 MB, ensemen 30 MB)."),
+    "GitHub does not accept the key (wrong or expired) - make a new one.": ("GitHub nimmt den Schlüssel nicht an (falsch oder abgelaufen) – einen neuen machen.",
+        "GitHub refuse la clé (fausse ou expirée) – crée-en une nouvelle.", "GitHub non accetta la chiave (errata o scaduta) – creane una nuova.",
+        "GitHub n’accepta betg la clav (fallada u scadida) – far ina nova."),
+    "The key has no write access to MotionWatch (Contents: read and write, only this repository).": (
+        "Der Schlüssel darf in MotionWatch nicht schreiben (Contents: Read and write, nur dieses Repository).",
+        "La clé n’a pas le droit d’écrire dans MotionWatch (Contents : Read and write, seulement ce dépôt).",
+        "La chiave non può scrivere in MotionWatch (Contents: Read and write, solo questo repository).",
+        "La clav na dastga betg scriver en MotionWatch (Contents: Read and write, mo quest repository)."),
+    "GitHub refused it - try another name.": ("GitHub hat es abgelehnt – einen anderen Namen versuchen.", "GitHub a refusé – essaie un autre nom.",
+        "GitHub l’ha rifiutato – prova un altro nome.", "GitHub ha refusà – emprova in auter num."),
+    "GitHub could not do it": ("GitHub konnte es nicht ausführen", "GitHub n’a pas pu le faire", "GitHub non è riuscito a farlo", "GitHub n’ha betg pudì far quai"),
+    "This name is already taken today - choose another one.": ("Dieser Name ist heute schon vergeben – einen anderen wählen.", "Ce nom est déjà pris aujourd’hui – choisis-en un autre.",
+        "Questo nome è già usato oggi – scegline un altro.", "Quest num è gia occupà oz – tscherner in auter."),
+    "Sent: the branch «{b}» on GitHub ({n} files) - {link}": ("Gesendet: Zweig «{b}» auf GitHub ({n} Dateien) – {link}", "Envoyé : la branche «{b}» sur GitHub ({n} fichiers) – {link}",
+        "Inviato: il ramo «{b}» su GitHub ({n} file) – {link}", "Tramess: il rom «{b}» sin GitHub ({n} datotecas) – {link}"),
+    "Developer copy: a new submission is on GitHub:": ("Entwickler-Kopie: eine neue Einsendung ist auf GitHub:", "Copie de développement : un nouvel envoi est sur GitHub :",
+        "Copia per sviluppo: un nuovo invio è su GitHub:", "Copia da svilup: ina nova tramessa è sin GitHub:"),
 }
 _DK_REASONS = {"git took too long - try again later", "git is missing - in a terminal: sudo apt install git",
                "no internet or GitHub not reachable - try again with internet", "Not enough free space for the copy.", "git could not do it"}
@@ -995,6 +1388,12 @@ for _k, _v in _HX_DK.items():
     for _i, _L in enumerate(("fr", "it", "rm")):
         TRX[_L].setdefault(_k, _v[_i + 1])
 WEB_PAGE = WEB_PAGE.replace("/*DKDE*/{}", "/*DKDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in DK_JS_KEYS}, ensure_ascii=False), 1)
+
+
+_DK_REASONS_GH = {"GitHub does not accept the key (wrong or expired) - make a new one.",
+                  "The key has no write access to MotionWatch (Contents: read and write, only this repository).",
+                  "GitHub refused it - try another name.", "no internet or GitHub not reachable - try again with internet", "GitHub could not do it",
+                  "This name is already taken today - choose another one."}
 
 
 def dk_selftest():
