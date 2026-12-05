@@ -380,7 +380,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_39_1.zip"
-ZD_SHA256 = "b4e85c04ae42f5e57a3d762ff9b2ebbc611008d139462e0c8509caada88a9b8c"
+ZD_SHA256 = "b71b9cb3e379a1f3da25a97b7a1f0be09baebfe43cd17f1715a3472fc943d28b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -103286,6 +103286,38 @@ _CCW_KEYS = {"claude_web_on": True, "claude_web_max": 5, "claude_web_block": ""}
 USER_SETTINGS_DENY.update(_CCW_KEYS); APPKEY_DENY_KEYS.update(_CCW_KEYS)
 CLAUDE_INTERNET_PY = _zd('639zzzzk_claude_y_internet/CLAUDE_INTERNET_PY', "")
 zd_exec(CLAUDE_INTERNET_PY, '639zzzzk_claude_y_internet.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLAUDE_FACE_JS = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_FACE_JS', "")
+CLAUDE_GESICHT_PY = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_GESICHT_PY', "")
+zd_exec(CLAUDE_GESICHT_PY, '639zzzzk_claude_zz_gesicht.py')
 
 
 
