@@ -707,7 +707,7 @@ details.fold>.fb>.mut:first-child{margin-top:0}
     <div class="gw-body" id="gw-body"></div>
     <div class="gw-nav"><button type="button" class="sec" id="gw-back" onclick="gwGo(-1)">‹ <span data-i18n="Back">Back</span></button><button type="button" id="gw-next" onclick="gwGo(1)"></button></div>
   </div></div>
-  <div id="g-bigov" hidden onclick="gameBig(false)"><img id="g-qrbig" alt="QR"><div id="g-urlbig"></div><div class="mut" data-i18n="Tap to close">Tap to close</div></div>
+  <div id="g-bigov" hidden onclick="gameBig(false)"><button type="button" class="sec" id="g-bigx" style="position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:12px;min-width:44px;min-height:44px;font-size:20px">✕</button><img id="g-qrbig" alt="QR"><div id="g-urlbig"></div><div class="mut" data-i18n="Tap to close">Tap to close</div></div>
   <details class="sc fold wide" id="c-tools" data-k="tools" data-need="ok" hidden>
     <summary><h2><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><span data-i18n="Simulator tools">Simulator tools</span></h2></summary>
     <div class="fb"><div id="st-box"></div></div>
@@ -1174,7 +1174,7 @@ function specPaint() {
 $("#s-vstat").onclick = () => { SPECON = !SPECON; try { localStorage.setItem("mw-sim-spec", SPECON ? "1" : "0"); } catch (e) {} specPaint(); };
 setTimeout(specPoll, 2500);
 async function gameOpen(on) { await ctl({ctl: "set", id: "game_open", value: !!on}); }
-function gameBig(on) { $("#g-bigov").hidden = !on; }
+function gameBig(on) { $("#g-bigov").hidden = !on; const x = $("#g-bigx"); if (x) { x.title = t("Close"); x.setAttribute("aria-label", t("Close")); } }   // 341: visible ✕
 async function simUpdate() {
   const b = $("#s-upd"); b.disabled = true;
   const r = await post("/api/sim", {action: "ctl", ctl: "press", id: "update_now", lang: LANG});

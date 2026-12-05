@@ -79,6 +79,7 @@ WIDE_JS = r"""
 .mwwide .mwwl{position:absolute;left:6px;bottom:6px;font:600 11px/1.3 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px}
 .mwwide .mwww{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa7b8;font-size:13px}
 .mwwide.big{position:fixed;inset:0;z-index:9990;border-radius:0;aspect-ratio:auto;max-width:none;cursor:zoom-out}
+.mwwide .mwwx{display:none}.mwwide.big .mwwx{display:flex;align-items:center;justify-content:center;position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:22px;border:0;padding:0;font-size:22px;background:rgba(255,255,255,.92);color:#000;cursor:pointer}
 .shsheet .mwwide{flex:1 1 100%}
 .mwwnote{flex:1 1 100%;font-size:12px}
 </style>
@@ -97,7 +98,9 @@ WIDE_JS = r"""
     if (!BOX) {
       BOX = E("div", "mwwide"); IMG = E("img"); IMG.alt = ""; LAB = E("span", "mwwl"); WAIT = E("div", "mwww", "…");
       IMG.addEventListener("load", () => { WAIT.hidden = true; });
-      BOX.append(WAIT, IMG, LAB);
+      const X = E("button", "mwwx", "✕"); X.type = "button"; X.title = tt("Close"); X.setAttribute("aria-label", tt("Close"));   // 341: a visible ✕ in full screen
+      X.onclick = e => { e.stopPropagation(); BOX.classList.remove("big"); };
+      BOX.append(WAIT, IMG, LAB, X);
       BOX.onclick = e => { e.stopPropagation(); BOX.classList.toggle("big"); };
       addEventListener("keydown", e => { if (e.key === "Escape" && BOX.classList.contains("big")) BOX.classList.remove("big"); });
     }
