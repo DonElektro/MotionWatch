@@ -113,10 +113,11 @@ IOS_JS = r'''(() => {
   const MODE = %s;
   let G = false; const on = () => { G = true; setTimeout(() => { G = false; }, 0); };
   ["touchend", "click", "keydown", "pointerup"].forEach(e => window.addEventListener(e, on, true));
+  window.__ev = []; ["touchstart", "touchend", "click", "pointerup"].forEach(e => window.addEventListener(e, ev => window.__ev.push([e, (ev.target && ev.target.className) || "", Math.round(performance.now())]), true));
   const P = HTMLMediaElement.prototype.play; window.__plays = [];
   HTMLMediaElement.prototype.play = function () {
     const data = /^data:/.test(this.src || ""), mark = G && (MODE === "ios" || !data), okp = mark || this.__ok;
-    window.__plays.push({data: data, ok: !!okp, tap: G});
+    window.__plays.push({data: data, ok: !!okp, tap: G, t: Math.round(performance.now()), src: data ? "data" : (this.src || "").slice(-12)});
     if (!okp) return Promise.reject(new DOMException("test: like iPhone Safari", "NotAllowedError"));
     if (mark) this.__ok = true;
     return P.call(this);
@@ -195,7 +196,9 @@ def teil_b(datei, tmp, bilder):
             try:
                 pg.wait_for_function("() => (window.MWCC.played || 0) >= 2", timeout=40000)
             except Exception:
-                print("DEBUG2", pg.evaluate("() => [window.__plays, window.MWCC, window.MWVoice.st, document.getElementById('cc-hint').textContent]")); raise
+                print("DEBUG2", pg.evaluate("() => [window.__plays.filter(x => !x.data), window.__ev.slice(-8), window.MWCC.played, window.MWCC.blocked, window.MWCC.spoken, window.MWVoice.st, "
+                      "document.querySelectorAll('.cc-listen').length, !!document.querySelector('.cc-ai .cc-act'), document.getElementById('cc-hint').textContent, Math.round(performance.now()), "
+                      "performance.getEntriesByType('resource').filter(e => /wav|say/.test(e.name)).map(e => [e.name.slice(-16), Math.round(e.startTime), Math.round(e.duration), e.responseStatus]).slice(-12)]")); raise
             ok(pg.locator(".cc-listen").count() == 0, "/claude gesperrt: ein Tippen spielt die Antwort (%d Stücke)" % pg.evaluate("() => window.MWCC.played"))
             pg.wait_for_selector(".cc-ai .cc-act", timeout=40000)
             ok(not errs and not dialogs, "/claude gesperrt: keine JS-Fehler, kein Popup %s %s" % (errs[:2], dialogs[:2]))
