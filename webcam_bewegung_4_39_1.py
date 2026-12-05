@@ -380,7 +380,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_39_1.zip"
-ZD_SHA256 = "b4e85c04ae42f5e57a3d762ff9b2ebbc611008d139462e0c8509caada88a9b8c"
+ZD_SHA256 = "aadc1cf645505ffe4920a192793d832a54575e24b6d5025be43876c0b263db8e"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -103286,6 +103286,32 @@ _CCW_KEYS = {"claude_web_on": True, "claude_web_max": 5, "claude_web_block": ""}
 USER_SETTINGS_DENY.update(_CCW_KEYS); APPKEY_DENY_KEYS.update(_CCW_KEYS)
 CLAUDE_INTERNET_PY = _zd('639zzzzk_claude_y_internet/CLAUDE_INTERNET_PY', "")
 zd_exec(CLAUDE_INTERNET_PY, '639zzzzk_claude_y_internet.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CK_KEYS = {"cloud_budget_usd": 0.0, "cloud_budget_day": 1, "cloud_chf_rate": 0.80, "cloud_prices": "", "cloud_ws_usd": 0.01, "cloud_cx_usd": 0.0042}
+USER_SETTINGS_DENY.update(_CK_KEYS); APPKEY_DENY_KEYS.update(_CK_KEYS)
+CLAUDE_KOSTEN_PY = _zd('639zzzzk_claude_zz_kosten/CLAUDE_KOSTEN_PY', "")
+zd_exec(CLAUDE_KOSTEN_PY, '639zzzzk_claude_zz_kosten.py')
 
 
 
