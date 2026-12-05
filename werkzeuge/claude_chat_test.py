@@ -95,8 +95,6 @@ class Cloud:
                             text, wait = "Wort " * 200, 0.06
                         elif "MARKDOWN" in q:
                             text, wait = MARKDOWN, 0.005
-                        elif "NACKT" in q:                                 # a bare address (claude_vollbild_test.py: was endless in inline())
-                            text, wait = "Siehe https://example.org/nackt/seite und **https://example.org/fett** fertig.", 0.005
                         else:
                             text, wait = "Antwort %d: Hallo aus der Ersatz-Cloud." % len(body.get("messages") or []), 0.06
                         for k in range(0, len(text), 7):

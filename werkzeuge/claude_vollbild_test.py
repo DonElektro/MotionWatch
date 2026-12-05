@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Test «Chatten mit Claude» im Vollbild (Teil 639zzzzk_claude_chat / _seite) – ohne echten Cloud-Dienst, ohne Internet.
+"""Test «Chatten mit Claude» im Vollbild, ohne Auto-Blättern, mit Live-Vorschau (Teil 639zzzzk_claude_chat / _seite) – ohne echten
+Cloud-Dienst, ohne Internet. Ein eigener Ersatz-Cloud-Dienst (Anthropic Messages, Stream) schickt Markdown, eine nackte Adresse, ein
+SVG über das Datei-Werkzeug (backpack_write, input_json_delta in Stücken), ein SVG / HTML als ```-Block und eine lange Antwort.
 
   A) über HTTP: /claude/voll und /claude/voll.webmanifest nur für den Administrator (Gast, Kind, App-Schlüssel: 403); die Seite
      zeigt auf das eigene Manifest (start_url /claude/voll); Mehr: «Chatten mit Claude» in «Unterwegs» direkt nach «Karte».
   B) --browser: Handy hoch 390 × 844, Handy quer 844 × 390, PC 1280 × 900: ⛶ blendet Kopf / Menüleisten aus, der Chat füllt den
      Bildschirm (Kopf des Chats oben, Eingabe unten, keine waagrechte Bildlaufleiste), Frage und Antwort gehen im Vollbild,
      × / ⛶ / Esc zurück, Neuladen bleibt im Vollbild; /claude/voll startet im Vollbild, × führt zu /claude; Mehr-Zeile in
-     «Unterwegs» nach «Karte»; keine JS-Fehler. --bilder ORDNER.
+     «Unterwegs» nach «Karte»; keine JS-Fehler. Kein Auto-Blättern: nur das eigene Senden springt ans Ende, «↓ Neue Antwort»
+     solange unten Neues ist (auch im Vollbild). 👁 Live-Vorschau: das SVG wächst Stück für Stück (Werkzeug und ```svg), am Ende
+     das fertige Bild, nur als <img> aus einem Blob (kein Skript), HTML nur im iframe sandbox="", 👁 aus = gemerkt. --bilder ORDNER.
 
   python3 werkzeuge/claude_vollbild_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
 import argparse
 import base64
 import glob
+import http.server
 import json
 import os
 import re
@@ -20,6 +25,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -31,6 +38,85 @@ import claude_chat_test as C  # noqa: E402
 
 FEHLER = K.FEHLER
 ok = K.ok
+SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" onload="window.__svgx=1">'
+       '<rect x="0" y="0" width="200" height="200" fill="#cfe8ff"/><rect x="92" y="120" width="16" height="70" fill="#7a4b22"/>'
+       + "".join('<circle cx="%d" cy="%d" r="9" fill="#2a8f3a"/>' % (100 + (k % 9 - 4) * 11, 40 + (k // 9) * 16) for k in range(45))
+       + '<script>window.__svgx=2</script><text x="10" y="195" font-size="14">Baum &amp; Wald</text></svg>')
+LANG = "".join("Zeile %d: ein langer Satz, damit die Antwort weit nach unten reicht.\n\n" % k for k in range(90))
+
+
+class Cloud:
+    """a stand-in for the cloud service (Anthropic Messages, always with a stream); a plan per question"""
+    def __init__(self):
+        self.reqs = []
+        me = self
+
+        class H(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *x):
+                pass
+
+            def do_POST(self):
+                raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                body = json.loads(raw or b"{}")
+                me.reqs.append({"path": self.path, "raw": raw, "body": body})
+                msgs = body.get("messages") or []
+                qi = max([k for k, m in enumerate(msgs) if m.get("role") == "user" and isinstance(m.get("content"), str)] or [0])
+                q = str(msgs[qi].get("content") if msgs else "")
+                rnd = sum(1 for m in msgs[qi + 1:] if m.get("role") == "assistant")
+                if "SVGWERKZEUG" in q:
+                    plan = [("text", "Ich zeichne einen Baum.", 0.01), ("tool", "backpack_write", {"path": "baum.svg", "content": SVG}, 24, 0.05)] if rnd == 0 \
+                        else [("text", "Fertig: baum.svg", 0.01)]
+                elif "SVGTEXT" in q:
+                    plan = [("text", "Hier der Baum:\n\n```svg\n" + SVG + "\n```\n\nEnde.", 0.04, 16)]
+                elif "HTMLTEXT" in q:
+                    plan = [("text", "So:\n\n```html\n<!doctype html><html><body><h1 id=\"h\">Hallo Seite</h1><script>parent.__h=1</script></body></html>\n```\n", 0.02, 12)]
+                elif "LANGSAM" in q:
+                    plan = [("text", LANG, 0.03, 30)]
+                elif "MARKDOWN" in q:
+                    plan = [("text", C.MARKDOWN, 0.005)]
+                elif "NACKT" in q:
+                    plan = [("text", "Siehe https://example.org/nackt/seite und **https://example.org/fett** fertig.", 0.005)]
+                else:
+                    plan = [("text", "Hallo.", 0.01)]
+                self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Transfer-Encoding", "chunked"); self.end_headers()
+
+                def ev(d):
+                    b = ("event: %s\ndata: %s\n\n" % (d["type"], json.dumps(d))).encode(); self.wfile.write(b"%x\r\n%s\r\n" % (len(b), b)); self.wfile.flush()
+                try:
+                    ev({"type": "message_start", "message": {"id": "m"}})
+                    stop = "end_turn"
+                    for i, it in enumerate(plan):
+                        if it[0] == "text":
+                            ev({"type": "content_block_start", "index": i, "content_block": {"type": "text", "text": ""}})
+                            n = it[3] if len(it) > 3 else 7
+                            for k in range(0, len(it[1]), n):
+                                ev({"type": "content_block_delta", "index": i, "delta": {"type": "text_delta", "text": it[1][k:k + n]}}); time.sleep(it[2])
+                        else:
+                            ev({"type": "content_block_start", "index": i, "content_block": {"type": "tool_use", "id": "toolu_%d" % i, "name": it[1], "input": {}}})
+                            js = json.dumps(it[2])
+                            for k in range(0, len(js), it[3]):
+                                ev({"type": "content_block_delta", "index": i, "delta": {"type": "input_json_delta", "partial_json": js[k:k + it[3]]}}); time.sleep(it[4])
+                            stop = "tool_use"
+                        ev({"type": "content_block_stop", "index": i})
+                    ev({"type": "message_delta", "delta": {"stop_reason": stop}})
+                    ev({"type": "message_stop"})
+                    self.wfile.write(b"0\r\n\r\n"); self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.httpd.daemon_threads = True
+        self.url = "http://127.0.0.1:%d/v1" % self.httpd.server_address[1]
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+
+def start(datei, tmp, cl):
+    import hashlib
+    cfg = {"blinki_cloud_on": False, "blinki_cloud_fmt": "anthropic", "blinki_cloud_url": cl.url, "blinki_cloud_model": "claude-test-1",
+           "blinki_cloud_key": C.KEY, "claude_files_on": True, "tausch_on": True, "claude_code_on": False, "claude_web_on": False,
+           "app_keys": [{"id": "abc123", "name": "test", "h": hashlib.sha256(("mw-appkey|" + C.APPKEY).encode()).hexdigest(), "scope": ""}]}
+    return K.start_mw(datei, tmp, "ccvfg", cfg, model=False)
 
 
 def raw(op, base, path, user="admin", pw=K.PW, headers=None):
@@ -86,10 +172,82 @@ def zustand(pg):
                 path: location.pathname}; }""")
 
 
+def fragen(pg, q):
+    n0 = pg.locator(".cc-ai").count()
+    pg.locator("#cc-q").fill(q)
+    pg.locator("#cc-go").click()
+    pg.wait_for_function("n => document.querySelectorAll('.cc-ai').length > n", arg=n0, timeout=20000)
+
+
+def fertig(pg, s=60):
+    pg.wait_for_function("() => document.getElementById('cc-go').textContent === '➤'", timeout=s * 1000)
+
+
+def live(pg, name, q, bilder, form):
+    """the preview grows piece by piece while the answer comes; at the end the whole picture"""
+    fragen(pg, q)
+    seen, t0, shot = [], time.time(), False
+    while time.time() - t0 < 40:
+        r = pg.evaluate("""() => { const b = document.getElementById('cc-live-b'), im = b.querySelector('img');
+            return {n: +b.dataset.n, fin: b.dataset.final, vis: !document.getElementById('cc-live').hidden, w: im ? im.naturalWidth : 0,
+                    blob: im ? im.src.startsWith('blob:') : false, run: document.getElementById('cc-go').textContent !== '➤'}; }""")
+        if r["vis"] and r["n"] and (not seen or seen[-1]["n"] != r["n"]):
+            seen.append(r)
+            if not shot and len(seen) >= 3 and r["fin"] != "1":
+                shot = True; pg.screenshot(path=os.path.join(bilder, "claude_live_%s_%s_waechst.png" % (form, name)))
+        if r["fin"] == "1" and not r["run"]:
+            break
+        pg.wait_for_timeout(120)
+    fertig(pg)
+    pg.wait_for_function("() => document.getElementById('cc-live-b').dataset.final === '1'", timeout=10000)
+    end = pg.evaluate("""() => { const b = document.getElementById('cc-live-b'), im = b.querySelector('img');
+        return {n: +b.dataset.n, w: im ? im.naturalWidth : 0, blob: im ? im.src.startsWith('blob:') : false, x: window.__svgx === undefined,
+                s: document.getElementById('cc-live-s').textContent, t: document.getElementById('cc-live-t').textContent,
+                scr: b.querySelectorAll('script,svg').length}; }""")
+    grow = [x["n"] for x in seen if x["fin"] != "1"]
+    ok(len(grow) >= 3 and grow == sorted(grow) and all(x["w"] > 0 and x["blob"] for x in seen),
+       "%s %s: Vorschau wächst Stück für Stück, jedes Teilbild gültig (%s)" % (form, name, grow[:8]))
+    ok(end["n"] == len(SVG) and end["w"] == 200 and end["blob"] and end["x"] and end["scr"] == 0 and "fertig" in end["s"],
+       "%s %s: am Ende das fertige Bild als <img> aus Blob, kein Skript %s" % (form, name, end))
+    pg.screenshot(path=os.path.join(bilder, "claude_live_%s_%s_fertig.png" % (form, name)))
+    return end
+
+
+def blaettern(pg, name):
+    """no automatic scrolling: sending jumps down once, then the view stays; «↓ Neue Antwort» goes there"""
+    fragen(pg, "LANGSAM bitte")
+    pg.wait_for_timeout(400)
+    r = pg.evaluate("""() => { const m = [...document.querySelectorAll('.cc-me')].pop().getBoundingClientRect();
+        return {top: m.top, bot: m.bottom, h: innerHeight}; }""")
+    ok(r["bot"] <= r["h"] and r["bot"] > 0, "%s: Senden springt ans Ende, eigene Nachricht sichtbar %s" % (name, r))
+    pg.wait_for_function("() => document.querySelector('.cc-ai:last-of-type .cc-md') && [...document.querySelectorAll('.cc-ai')].pop().textContent.includes('Zeile 12')", timeout=20000)
+    pg.evaluate("() => window.scrollTo(0, 0)"); pg.wait_for_timeout(300)
+    y0 = pg.evaluate("() => scrollY")
+    pg.wait_for_timeout(2500)
+    r = pg.evaluate("() => ({y: scrollY, nb: !document.getElementById('cc-newbtn').hidden, txt: document.getElementById('cc-newbtn').textContent, run: document.getElementById('cc-go').textContent !== '➤'})")
+    ok(r["y"] == y0 and r["nb"] and r["txt"] == "↓ Neue Antwort", "%s: neuer Text, die Ansicht bleibt stehen, «↓ Neue Antwort» da %s" % (name, r))
+    pg.screenshot(path=os.path.join(bilder_g[0], "claude_blaettern_%s.png" % name))
+    hz = pg.evaluate("() => document.documentElement.scrollHeight - innerHeight")
+    pg.locator("#cc-newbtn").click(); pg.wait_for_timeout(2000)
+    r = pg.evaluate("() => ({y: scrollY, nb: !document.getElementById('cc-newbtn').hidden})")
+    ok(r["y"] >= hz - 80, "%s: «↓ Neue Antwort» springt ans Ende (%d, Ziel ≥ %d)" % (name, r["y"], hz - 80))
+    fertig(pg)
+    pg.wait_for_timeout(400)
+    r = pg.evaluate("() => ({rest: document.documentElement.scrollHeight - (innerHeight + scrollY), nb: !document.getElementById('cc-newbtn').hidden})")
+    ok(r["rest"] > 120 and r["nb"] or r["rest"] <= 120 and not r["nb"], "%s: Knopf nur, solange unten Neues ist %s" % (name, r))
+    if r["nb"]:
+        pg.locator("#cc-newbtn").click(); pg.wait_for_timeout(900)
+    ok(pg.evaluate("() => document.getElementById('cc-newbtn').hidden"), "%s: unten = kein Knopf" % name)
+
+
+bilder_g = [""]
+
+
 def teil_b(base, cl, bilder):
     print("B) Browser: ⛶ Vollbild Handy hoch / quer + PC, /claude/voll, Mehr", flush=True)
     from playwright.sync_api import sync_playwright
     os.makedirs(bilder, exist_ok=True)
+    bilder_g[0] = bilder
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=["--no-proxy-server"])
         for name, vp, mob in (("handy", {"width": 390, "height": 844}, True), ("quer", {"width": 844, "height": 390}, True),
@@ -139,6 +297,33 @@ def teil_b(base, cl, bilder):
                 pg.locator("#cc-full").click(); pg.wait_for_timeout(400)
                 pg.locator("body").click(position={"x": 5, "y": 300}); pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
                 ok(not zustand(pg)["full"], "pc: Esc = zurück")
+            # 👁 live preview and no automatic scrolling
+            if name == "handy":
+                blaettern(pg, "handy")
+                live(pg, "werkzeug", "SVGWERKZEUG bitte", bilder, name)
+                ok(pg.locator(".cc-xf", has_text="baum.svg").count() >= 1, "handy: die Datei baum.svg ist geschrieben")
+            if name == "pc":
+                pg.locator("#cc-full").click(); pg.wait_for_timeout(400)
+                blaettern(pg, "pc-vollbild")
+                live(pg, "text", "SVGTEXT bitte", bilder, name)
+                fragen(pg, "HTMLTEXT bitte"); fertig(pg)
+                pg.wait_for_function("() => document.querySelector('#cc-live-b iframe')", timeout=10000); pg.wait_for_timeout(800)
+                r = pg.evaluate("""() => { const f = document.querySelector('#cc-live-b iframe'); return {sb: f.getAttribute('sandbox'), blob: f.src.startsWith('blob:'),
+                    h: window.__h === undefined, t: document.getElementById('cc-live-t').textContent}; }""")
+                ok(r["sb"] == "" and r["blob"] and r["h"], "pc: HTML nur im iframe sandbox=\"\" ohne Skript %s" % r)
+                pg.locator("#cc-live-btn").click(); pg.wait_for_timeout(300)
+                ok(pg.locator("#cc-live").is_hidden() and pg.evaluate("() => localStorage.getItem('mw-cc-live')") == "0", "pc: 👁 aus – Vorschau weg, gemerkt")
+                pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(1500)
+                ok(pg.locator("#cc-live-btn").get_attribute("aria-pressed") == "false", "pc: 👁 bleibt nach Neuladen aus")
+                fragen(pg, "SVGTEXT nochmals"); fertig(pg); pg.wait_for_timeout(400)
+                ok(pg.locator("#cc-live").is_hidden(), "pc: 👁 aus – keine Vorschau")
+                pg.locator("#cc-live-btn").click(); pg.wait_for_function("() => document.getElementById('cc-live-b').dataset.final === '1' && !document.getElementById('cc-live').hidden", timeout=10000)
+                ok(True, "pc: 👁 wieder an – das Bild ist da")
+                pg.locator("#cc-live-x").click(); pg.wait_for_timeout(200)
+                ok(pg.locator("#cc-live").is_hidden() and pg.locator("#cc-live-btn").get_attribute("aria-pressed") == "true", "pc: × schliesst die Vorschau, 👁 bleibt an")
+                pg.locator("#cc-full-x").click(); pg.wait_for_timeout(300)
+            if name == "quer":
+                live(pg, "werkzeug", "SVGWERKZEUG quer", bilder, name)
             # its own address
             pg.goto(base + "/claude/voll", wait_until="domcontentloaded")
             pg.wait_for_function("() => document.getElementById('cc-chip-t').textContent.includes('Geht an')", timeout=30000)
@@ -176,10 +361,10 @@ def main():
                                                key=lambda p: [int(x) for x in re.findall(r"\d+", os.path.basename(p))])[-1])
     print("Chatten mit Claude im Vollbild · " + os.path.basename(datei), flush=True)
     tmp = tempfile.mkdtemp(prefix="mw_ccv_")
-    cl = C.Cloud()
+    cl = Cloud()
     p = None
     try:
-        p, base, op = C.start(datei, tmp, cl)
+        p, base, op = start(datei, tmp, cl)
         teil_a(op, base)
         if a.browser:
             teil_b(base, cl, a.bilder)
