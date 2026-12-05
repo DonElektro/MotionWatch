@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-05 01:01",
+ "generated": "2026-12-05 02:00",
  "versions": [
   {
-   "version": "4.39.0",
-   "file": "webcam_bewegung_4_39_0.py",
+   "version": "4.39.1",
+   "file": "webcam_bewegung_4_39_1.py",
    "url": "",
-   "sha256": "4ccdc427a01db7f28532d0fdc0ed5f04ef821fe22dc1919a3dc72f291dfdf483",
-   "date": "2026-12-05 01:00",
-   "notes": "Chatten mit Claude: Internetzugang (Websuche und Webseiten lesen, mit Quellen); Unterordner in «🤖 Claude» (Claude und du im Rucksack), Code-Ergebnisse in Unterordner, SVG/JSON/Code lesen, SVG/JSON anlegen, Meldungen übersetzt, gelesene Dateien nur als Zeile mit Symbol; Sprache am iPhone: Vorlesen nach Tippen freigeschaltet, Knopf «Antwort anhören», Zuhören-Test ohne Popup.",
-   "size": 3791470,
-   "sig": "a76099ce3ebec65f5230fa8f09054a00dd50273489ac9a8bcdc652a837b1db4d6f9470b7cc7bf3b26eb6f4a1828e70aed697600b170f87a384018f5aaab12c08",
+   "sha256": "1d4587f082d95c5638c7278b748608cb15f03c716cb60be99b8d28549ec61b54",
+   "date": "2026-12-05 02:00",
+   "notes": "Claude-Chat: Antworten nach Code und Werkzeugen nicht mehr abgeschnitten; bleibt eine Antwort ohne Ergebnis, erscheint «Weiter ›»; SVG/JSON liest Claude direkt statt über die Sandbox.",
+   "size": 3791492,
+   "sig": "4cc3f5784a8bd0c3f1ccbb36e73c39a3011a86006edee78608cbf22b2f32df08320040289fd196c4807d5fcc571586fac3e7ae0681b16d00bedebcb519263b0d",
    "data": {
-    "file": "moveeye_daten_4_39_0.zip",
+    "file": "moveeye_daten_4_39_1.zip",
     "url": "",
-    "sha256": "ab8dfcb5fc6b989b5b840ac171c7b070e6db18b857855e9cde59f14ed96a0865",
-    "size": 19824119,
-    "sig": "d8fde4470f4d10ae939f6a82ad86cce5968133427c786465fb61b2ba9bf386d977177fac6dde795265999419bf23ae9bc1e8615b089d0aac5f9f4f1a1d2dd30e"
+    "sha256": "b4e85c04ae42f5e57a3d762ff9b2ebbc611008d139462e0c8509caada88a9b8c",
+    "size": 19827553,
+    "sig": "63122a43e36b6af2bf988997a41f12391ead02f07027f4ce62608b8768765724a4caaf7a368499e5b65c13e6d009e6b970b9474b6e8bf482ad36794314e1fd0f"
    }
   },
   {
