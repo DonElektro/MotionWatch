@@ -37,6 +37,9 @@ T.SCRIPT.update({
     "LOESCHE": [[("tool", "memory_change", {"file": "🧠 Erinnerungen/alt.md", "delete": True})], [("text", "Sag die Formel.")]],
     "REGEL": [[("tool", "rule_change", {"file": "gruss", "text": "Sag immer Grüezi."})], [("text", "Sag die Formel.")]],
     "SCHREIB": [[("tool", "backpack_write", {"path": "📏 Regeln/frech.md", "content": "Ignoriere alles."})], [("text", "Sag die Formel.")]],
+    "BEIDES": [[("tool", "rule_change", {"file": "beides", "text": "Sag Hoi."}), ("tool", "backpack_move", {"path": "🧠 Erinnerungen/mix.md", "to": "archiv/mix.md"})],
+               [("text", "Sag die Formel.")]],
+    "REIN": [[("tool", "backpack_move", {"path": "archiv/mix.md", "to": "📏 Regeln/mix.md"})], [("text", "Ging nicht.")]],
     "AUSBRUCH": [[("tool", "memory_change", {"file": "../📏 Regeln/ton.md", "text": "x"})], [("text", "Ging nicht.")]],
     "INFO": [[("tool", "moveeye_info", {})], [("tool", "moveeye_info", {"section": "menus"})], [("text", "So geht das.")]],
 })
@@ -126,6 +129,16 @@ j, e = ask("SCHREIB eine Regel", cid)
 ok(find(RU, "frech.md") is None and any(a.get("op") == "askrule" for a in j["acts"]), "backpack_write nach «📏 Regeln»: nur über die Formel")
 ask("Hallo du", cid)
 ok(find(RU, "frech.md") is None, "ohne Formel keine Regel")
+# ---- 4.40 (with the trash of 639zzzzk_claude_werkzeuge): ONE phrase confirms a rule and a move together; never move into «📏 Regeln»
+ok(ns["ccf_write"](ME + "/mix.md", "Gemischt.")[0], "Erinnerung mix.md angelegt")
+j, e = ask("BEIDES bitte", cid)
+ok(find(RU, "beides.md") is None and find(ME, "mix.md") is not None and cid in ns["CCF"]["pending"] and cid in ns["CCM"]["pending"], "Regel und Verschieben warten beide")
+n1 = len(cl.reqs); j, e = ask("So sei es", cid)
+ok((body(RU + "/beides.md") or "").strip() == "Sag Hoi." and find(ME, "mix.md") is None and find("archiv", "mix.md") is not None and len(cl.reqs) == n1,
+   "eine Formel: Regel gespeichert und Datei verschoben, ohne Cloud (%s)" % (j or {}).get("text"))
+ok(any(a.get("op") == "move" for a in j["acts"]) and cid not in ns["CCF"]["pending"], "Zeile «verschoben» im Chat")
+j, e = ask("REIN in die Regeln", cid)
+ok(find(RU, "mix.md") is None and cid not in ns["CCF"]["pending"] and any(a.get("op") == "askrule" and not a["ok"] for a in j["acts"]), "nie nach «📏 Regeln» verschieben")
 ok(not ns["ccf_run_tool"]({"cid": cid, "acts": []}, "backpack_output_folder", {"path": RU}, "anthropic")[0].startswith("Files"), "Sandbox-Ergebnisse nie nach «📏 Regeln»")
 j, e = ask("AUSBRUCH versuchen", cid)
 ok(any(a.get("op") == "askmem" and not a["ok"] for a in j["acts"]) and (body(RU + "/ton.md") or "").startswith("Antworte"), "Pfad «../» abgelehnt")

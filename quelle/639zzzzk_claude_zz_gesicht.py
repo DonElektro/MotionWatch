@@ -342,9 +342,9 @@ def cc_ask(cid, q, files, model, lang=None, voice=False, face=None):   # + 639zz
 _cc_job_view_ccg = cc_job_view
 
 
-# wraps: cc_job_view (639zzzzk_claude_chat)
-def cc_job_view(j, start=0):                                   # + 639zzzzk_claude_zz_gesicht: the tag never goes to the page
-    v = _cc_job_view_ccg(j, start)
+# wraps: cc_job_view (639zzzzk_claude_chat; lk / lfrom: the live preview of 4.40)
+def cc_job_view(j, start=0, *a, **k):                          # + 639zzzzk_claude_zz_gesicht: the tag never goes to the page
+    v = _cc_job_view_ccg(j, start, *a, **k)
     raw = str(j.get("text") or "")
     mood, vis = ccg_split(raw, bool(j.get("fin")))           # every answer: a tag never shows, also not when the face is off again
     if vis != raw or j.get("face"):

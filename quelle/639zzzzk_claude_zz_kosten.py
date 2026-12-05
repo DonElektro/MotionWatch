@@ -425,10 +425,22 @@ def _blinki_stream(j, host, port, path, headers, messages, tls=False, body_extra
 _cc_ask_ck = cc_ask
 
 
+def ck_local_confirm(a, k):
+    """True: the message is «So sei es» for open actions in the folder (639zzzzk_claude_werkzeuge / _z_regeln) - no cloud, no cost"""
+    try:
+        cid = k.get("cid") if "cid" in k else (a[0] if a else None)
+        q = k.get("q") if "q" in k else (a[1] if len(a) > 1 else "")
+        if not cid or not ccf_phrase_ok(q):
+            return False
+        return any(cid in (globals().get(n) or {}).get("pending", {}) for n in ("CCF", "CCM"))
+    except Exception:
+        return False
+
+
 # wraps: cc_ask (639zzzzk_claude_chat)
 def cc_ask(*a, **k):                                           # + 639zzzzk_claude_zz_kosten: the budget first
     L = k.get("lang") if "lang" in k else (a[4] if len(a) > 4 else None)
-    if cc_cloud_ok() and ck_blocked():
+    if cc_cloud_ok() and ck_blocked() and not ck_local_confirm(a, k):
         if not ck_take_override("chat"):
             return None, ck_out_msg(L)
         _CK_TL.ovr = True
@@ -798,7 +810,8 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
 """
 
 # ---- the head of the chat (/claude) and the page /blinki: a short display ------------------------------------------------------------
-CK_CHAT_JS = """<script>
+CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head{display:inline-flex;align-items:center;justify-content:center}</style>
+<script>
 /*CKDE*/
 (function () {
   const usd = x => "$" + (x > 0 && x < 0.01 ? x.toFixed(4) : x.toFixed(2));
@@ -812,6 +825,11 @@ CK_CHAT_JS = """<script>
       el.textContent = c.out ? "⛔ " + t("Budget used up") + (c.armed ? " · ✓ 1×" : "")
         : c.budget > 0 ? (c.warn ? "⚠ " : "💰 ") + usd(c.left) + " " + t("left") : "💰 " + usd(c.spent) + " " + t("this month");
       el.style.color = c.out || c.warn ? "var(--red)" : ""; el.title = t("Cloud costs");
+      let hb = document.getElementById("ck-head"), fb = document.getElementById("cc-full");   // ⛶ full screen: 💰 in the head (the tools are hidden)
+      if (!hb && fb) { hb = document.createElement("button"); hb.type = "button"; hb.className = "sec"; hb.id = "ck-head";
+        hb.onclick = () => { location.href = "/claude/kosten"; }; fb.before(hb); }
+      if (hb) { hb.textContent = c.out ? "⛔" : "💰"; hb.title = el.textContent; hb.setAttribute("aria-label", t("Cloud costs") + ": " + el.textContent);
+        hb.style.color = c.out || c.warn ? "var(--red)" : ""; hb.style.borderColor = c.out || c.warn ? "var(--red)" : ""; }
     }
     setTimeout(tick, document.hidden ? 60000 : 15000);
   }
