@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
@@ -138,6 +139,10 @@ def ctx_for(br, mode):
     pg = ctx.new_page(); errs, dialogs = [], []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
+    pg._net = []
+    pg.on("requestfailed", lambda r: pg._net.append(("FAILED", r.url[-30:], r.failure, round(time.time() % 1000, 2))))
+    pg.on("console", lambda m: pg._net.append(("CONSOLE", m.type, m.text[:200], round(time.time() % 1000, 2))))
+    pg.on("response", lambda r: pg._net.append(("RESP", r.url[-30:], r.status, round(time.time() % 1000, 2))) if "/say" in r.url or ".wav" in r.url else None)
     return ctx, pg, errs, dialogs
 
 
@@ -167,44 +172,42 @@ def teil_b(datei, tmp, bilder):
     try:
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=["--no-proxy-server", "--autoplay-policy=no-user-gesture-required"])
-            for rep in range(int(os.environ.get("SPH_WIEDER", "8"))):
-                print("RUNDE", rep, flush=True)
-                # 1) Safari: the element unlocked by the tap on «send» plays the answer after the fetch
-                ctx, pg, errs, dialogs = ctx_for(br, "ios"); pg.base = base
-                claude_ask(pg, "Bitte SAETZE vorlesen")
+            # 1) Safari: the element unlocked by the tap on «send» plays the answer after the fetch
+            ctx, pg, errs, dialogs = ctx_for(br, "ios"); pg.base = base
+            claude_ask(pg, "Bitte SAETZE vorlesen")
+            pg.wait_for_function("() => (window.MWCC.played || 0) >= 2", timeout=40000)
+            pl = pg.evaluate("() => window.__plays")
+            ok(any(x["tap"] and x["data"] for x in pl) and any(not x["tap"] and not x["data"] and x["ok"] for x in pl),
+               "/claude: Senden tippen schaltet frei, die Antwort spielt danach (nach dem fetch) %s" % pl[:4])
+            ok(pg.locator(".cc-listen").count() == 0, "/claude: kein «Antwort anhören» nötig")
+            pg.screenshot(path=os.path.join(bilder, "sprache_handy_claude_vorlesen.png"))
+            pg.wait_for_selector(".cc-ai .cc-act", timeout=40000)            # the answer is complete (one job at a time)
+            if pg.locator("#cc-hush").is_visible():
+                pg.locator("#cc-hush").tap()
+            ok(not errs and not dialogs, "/claude: keine JS-Fehler, kein Popup %s %s" % (errs[:2], dialogs[:2]))
+            ctx.close()
+            # 2) worst case: unlocking does not count -> «🔊 Listen to the answer» at the message, a tap plays it
+            ctx, pg, errs, dialogs = ctx_for(br, "noauto"); pg.base = base
+            claude_ask(pg, "Bitte SAETZE vorlesen")
+            try:
+                pg.wait_for_selector(".cc-ai .cc-listen", timeout=40000)
+            except Exception:
+                print("DEBUG", pg.evaluate("() => [window.__plays, window.MWCC.played, window.MWCC.blocked, document.getElementById('cc-hint').textContent, window.MWVoice.st]")); raise
+            ok("Antwort anhören" in pg.locator(".cc-listen").inner_text() and "gesperrt" in pg.locator("#cc-hint").inner_text(),
+               "/claude gesperrt: Knopf «🔊 Antwort anhören» an der Nachricht und Hinweis: %s" % pg.locator("#cc-hint").inner_text())
+            pg.locator(".cc-listen").scroll_into_view_if_needed()
+            pg.screenshot(path=os.path.join(bilder, "sprache_handy_claude_gesperrt.png"))
+            pg.locator(".cc-listen").tap()
+            try:
                 pg.wait_for_function("() => (window.MWCC.played || 0) >= 2", timeout=40000)
-                pl = pg.evaluate("() => window.__plays")
-                ok(any(x["tap"] and x["data"] for x in pl) and any(not x["tap"] and not x["data"] and x["ok"] for x in pl),
-                   "/claude: Senden tippen schaltet frei, die Antwort spielt danach (nach dem fetch) %s" % pl[:4])
-                ok(pg.locator(".cc-listen").count() == 0, "/claude: kein «Antwort anhören» nötig")
-                pg.screenshot(path=os.path.join(bilder, "sprache_handy_claude_vorlesen.png"))
-                pg.wait_for_selector(".cc-ai .cc-act", timeout=40000)            # the answer is complete (one job at a time)
-                if pg.locator("#cc-hush").is_visible():
-                    pg.locator("#cc-hush").tap()
-                ok(not errs and not dialogs, "/claude: keine JS-Fehler, kein Popup %s %s" % (errs[:2], dialogs[:2]))
-                ctx.close()
-                # 2) worst case: unlocking does not count -> «🔊 Listen to the answer» at the message, a tap plays it
-                ctx, pg, errs, dialogs = ctx_for(br, "noauto"); pg.base = base
-                claude_ask(pg, "Bitte SAETZE vorlesen")
-                try:
-                    pg.wait_for_selector(".cc-ai .cc-listen", timeout=40000)
-                except Exception:
-                    print("DEBUG", pg.evaluate("() => [window.__plays, window.MWCC.played, window.MWCC.blocked, document.getElementById('cc-hint').textContent, window.MWVoice.st]")); raise
-                ok("Antwort anhören" in pg.locator(".cc-listen").inner_text() and "gesperrt" in pg.locator("#cc-hint").inner_text(),
-                   "/claude gesperrt: Knopf «🔊 Antwort anhören» an der Nachricht und Hinweis: %s" % pg.locator("#cc-hint").inner_text())
-                pg.locator(".cc-listen").scroll_into_view_if_needed()
-                pg.screenshot(path=os.path.join(bilder, "sprache_handy_claude_gesperrt.png"))
-                pg.locator(".cc-listen").tap()
-                try:
-                    pg.wait_for_function("() => (window.MWCC.played || 0) >= 2", timeout=40000)
-                except Exception:
-                    print("DEBUG2", pg.evaluate("() => [window.__plays.filter(x => !x.data), window.__ev.slice(-8), window.MWCC.played, window.MWCC.blocked, window.MWCC.spoken, window.MWVoice.st, "
-                          "document.querySelectorAll('.cc-listen').length, !!document.querySelector('.cc-ai .cc-act'), document.getElementById('cc-hint').textContent, Math.round(performance.now()), "
-                          "performance.getEntriesByType('resource').filter(e => /wav|say/.test(e.name)).map(e => [e.name.slice(-16), Math.round(e.startTime), Math.round(e.duration), e.responseStatus]).slice(-12)]")); FEHLER.append("runde %d" % rep); ctx.close(); continue
-                ok(pg.locator(".cc-listen").count() == 0, "/claude gesperrt: ein Tippen spielt die Antwort (%d Stücke)" % pg.evaluate("() => window.MWCC.played"))
-                pg.wait_for_selector(".cc-ai .cc-act", timeout=40000)
-                ok(not errs and not dialogs, "/claude gesperrt: keine JS-Fehler, kein Popup %s %s" % (errs[:2], dialogs[:2]))
-                ctx.close()
+            except Exception:
+                print("DEBUG2", pg.evaluate("() => [window.__plays.filter(x => !x.data), window.__ev.slice(-8), window.MWCC.played, window.MWCC.blocked, window.MWCC.spoken, window.MWVoice.st, "
+                      "document.querySelectorAll('.cc-listen').length, !!document.querySelector('.cc-ai .cc-act'), document.getElementById('cc-hint').textContent, Math.round(performance.now()), "
+                      "performance.getEntriesByType('resource').filter(e => /wav|say/.test(e.name)).map(e => [e.name.slice(-16), Math.round(e.startTime), Math.round(e.duration), e.responseStatus]).slice(-12)]")); print("NET", pg._net[-40:]); print("SERVERLOG", open(os.path.join(tmp, "bcfg.log"), errors="replace").read()[-6000:]); raise
+            ok(pg.locator(".cc-listen").count() == 0, "/claude gesperrt: ein Tippen spielt die Antwort (%d Stücke)" % pg.evaluate("() => window.MWCC.played"))
+            pg.wait_for_selector(".cc-ai .cc-act", timeout=40000)
+            ok(not errs and not dialogs, "/claude gesperrt: keine JS-Fehler, kein Popup %s %s" % (errs[:2], dialogs[:2]))
+            ctx.close()
             # 3) no voice on the device: the phone's own voice reads the plain pieces
             ctx, pg, errs, dialogs = ctx_for(br, "ios"); pg.base = base
             pg.route(re.compile(r".*/api/claude/say$"), lambda r: r.fulfill(status=400, content_type="application/json", body=json.dumps(
@@ -280,7 +283,13 @@ def main():
         if "a" in a.nur:
             teil_a(datei, tmp)
         if "b" in a.nur:
-            teil_b(datei, tmp, a.bilder)
+            for k in range(int(os.environ.get("SPH_WIEDER", "10"))):
+                print("WIEDER", k, flush=True)
+                t2 = os.path.join(tmp, "w%d" % k); os.makedirs(t2)
+                try:
+                    teil_b(datei, t2, a.bilder)
+                except Exception as e:
+                    FEHLER.append("wieder %d: %s" % (k, str(e)[:200]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("Vorlesen am Handy: " + ("OK" if not FEHLER else "%d FEHLER" % len(FEHLER)))
