@@ -380,7 +380,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_39_1.zip"
-ZD_SHA256 = "b4e85c04ae42f5e57a3d762ff9b2ebbc611008d139462e0c8509caada88a9b8c"
+ZD_SHA256 = "96988b8cfc5df12c15a17f0ad539ff0c6b89e1b5975d7946932cb28e2c13d206"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -84508,11 +84508,14 @@ def tausch_room_error(size, who, lang=None):
 
 
 
+TZ_SVG_MAX = 5 * 1024 * 1024
+TZ_SVG_CSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
+
 def tausch_public(m, who=None):
 	mime,kind,risky=tausch_type(m["name"])
 	d={"id":m["id"],"name":m["name"],"area":m["area"],"folder":m.get("folder",""),"size":m["size"],"t":m.get("t",0),
 		 "kind":kind,"ext":tausch_ext(m["name"])[:8],"thumb":m.get("thumb"),"risky":risky,
-		 "inline":kind in TZ_INLINE}
+		 "inline":kind in TZ_INLINE,"svg":tausch_ext(m["name"])=="svg"and m["size"]<=TZ_SVG_MAX}
 	if who is not None:
 		d.update(by=m.get("owner_name")or m["owner"],mine=m["owner"]==who["key"],dl=tausch_can_down(m,who),rm=tausch_can_del(m,who),
 				 edit=kind in("text","chat")and tausch_can_edit(m,who))
@@ -85683,6 +85686,19 @@ def smalltv_routes(app, reply, body):
 			log_event("web",f"Digital backpack: {who['name']} downloaded «{m['name']}»")
 		mime,kind,risky=tausch_type(m["name"])
 		return _tz_send(os.path.join(TZ["root"],"f",fid+".bin"),"application/octet-stream"if risky else mime,True,m["name"])
+
+	@app.route("/tausch/svg/<fid>")
+	def tausch_svg(fid):
+		who=tausch_who(g)
+		m=file_of(fid,who)
+		if m is None or tausch_ext(m["name"])!="svg"or m["size"]>TZ_SVG_MAX:
+			return nope()
+		if not tausch_can_down(m,who):
+			return nope(403,"You may not download files.")
+		r=_tz_send(os.path.join(TZ["root"],"f",fid+".bin"),"image/svg+xml",False)
+		r.headers["Content-Security-Policy"]=TZ_SVG_CSP
+		r.headers["Content-Disposition"]="inline"
+		return r
 
 	@app.route("/tausch/view/<fid>")
 	def tausch_view(fid):
