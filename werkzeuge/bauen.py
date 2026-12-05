@@ -1224,6 +1224,15 @@ def groesse_pruefen(text):
     return True
 
 
+def landkarte(nur_pruefen=False):
+    """LANDKARTE.md (werkzeuge/landkarte.py): bei jedem Bau neu; --pruefen: der Teil quelle/ muss stimmen (Übersicht nur Hinweis)"""
+    sys.path.insert(0, HIER)
+    import landkarte as _lk
+    ok_, msg = _lk.schreiben(nur_pruefen=nur_pruefen)
+    print(msg)
+    return ok_
+
+
 def main():
     ap = argparse.ArgumentParser(description="Motion Watch aus quelle/ zusammensetzen")
     ap.add_argument("--pruefen", action="store_true", help="nur prüfen, ob die Datei im Repository zu quelle/ passt")
@@ -1273,6 +1282,8 @@ def main():
             return 1
         print("ok: %s = quelle/ (%d Teile)%s" % (os.path.basename(f), len(teile()),
                                               (" + %s (%d Literale)" % (os.path.basename(zf), len(ents))) if ents else ""))
+        if not landkarte(nur_pruefen=True):
+            return 1
         groessen_bericht(text, mit_literalen=False)
         return 0
     if a.neue_version is not None:
@@ -1312,6 +1323,7 @@ def main():
     if ents:
         print("        %s (%d Literale ausgelagert, %.2f MiB)" % (os.path.basename(zf), len(ents), os.path.getsize(zf) / 1048576))
     groessen_bericht(text)
+    landkarte()
     if a.signieren:
         for cmd in ([sys.executable, f, "--make-manifest", ".", "--sign-key", a.signieren], [sys.executable, f, "--self-test", "."]):
             r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
