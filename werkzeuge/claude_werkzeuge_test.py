@@ -325,15 +325,15 @@ cl.refuse_new = False
 C["claude_code_on"] = False; n0 = len(cl.reqs)
 ask("Hallo ohne Code")
 ok(not any("code" in str(t.get("type")) for t in cl.reqs[n0]["body"].get("tools") or []), "Code aus: kein Werkzeug code_execution")
-C["claude_files_on"] = False; C["claude_web_on"] = False; n0 = len(cl.reqs)
+C["claude_files_on"] = False; C["claude_web_on"] = False; C["claude_info_on"] = False; n0 = len(cl.reqs)
 ask("Hallo ohne alles")
 ok("tools" not in cl.reqs[n0]["body"], "beides aus: keine Werkzeuge")
-C.update(claude_files_on=True, claude_code_on=True, claude_web_on=True)
+C.update(claude_files_on=True, claude_code_on=True, claude_web_on=True, claude_info_on=True)
 # ---- OpenAI format: the folder yes, code no
 C["blinki_cloud_fmt"] = "openai"; n0 = len(cl.reqs)
 j, e = ask("LISTE im OpenAI-Format")
 b1 = cl.reqs[n0]["body"]
-ok([t["function"]["name"] for t in b1.get("tools") or []] == ["backpack_list", "backpack_read", "backpack_write", "backpack_mkdir"], "OpenAI: nur die Ordner-Werkzeuge, kein Code")
+ok([t["function"]["name"] for t in b1.get("tools") or []] == ["backpack_list", "backpack_read", "backpack_write", "backpack_mkdir", "memory_save", "memory_change", "rule_change", "moveeye_info"], "OpenAI: Ordner-Werkzeuge (+ Regeln / Beschreibung), kein Code")
 ok(cl.reqs[-1]["body"]["messages"][-1]["role"] == "tool" and "notizen/" in cl.reqs[-1]["body"]["messages"][-1]["content"], "OpenAI: tool_calls → Ergebnis")
 C["blinki_cloud_fmt"] = "anthropic"
 # ---- by voice the same tools
@@ -415,7 +415,7 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.screenshot(path=os.path.join(bilder, "claude_code_%s.png" % name))
                     pg.evaluate("() => window.scrollTo(0, 0)")
                     pg.locator("#cc-tl > summary").click(); pg.wait_for_timeout(300)
-                    ok(pg.locator("#cc-tl .tg").count() == 3 and pg.locator("#cc-tl a[target=_blank]").count() == 2, "%s: «⚙️ Werkzeuge»: Ordner, Code, Internet, Kosten-Links" % name)
+                    ok(pg.locator("#cc-tl .tg").count() == 5 and pg.locator("#cc-tl a[target=_blank]").count() == 2, "%s: «⚙️ Werkzeuge»: Ordner, Code, Internet, Regeln, Beschreibung, Kosten-Links" % name)
                     pg.locator("#cc-tl").scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "claude_werkzeuge_%s.png" % name))
                     w = pg.evaluate("() => document.documentElement.scrollWidth")
