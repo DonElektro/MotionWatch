@@ -125,7 +125,21 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   .cc-in-w{padding-left:286px}
   .cc-me,.cc-ai{font-size:15px}
 }
-</style></head><body>
+/* ⛶ full screen (owner 05.12.2026): only the chat - no menu bars; ⛶ or × back. /claude/voll starts like this (bookmark, home screen).
+   Alarms still come as a toast / sound / vibration (they live on <body>, not in the hidden header). */
+.cc-top #cc-full[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
+.cc-top #cc-full-x{display:none;font-size:20px}
+html.cc-full header,html.cc-full #cc-back,html.cc-full .cc-tools,html.cc-full #cc-vc,html.cc-full #cc-tl{display:none!important}
+html.cc-full .cc-top #cc-full-x{display:block}
+html.cc-full main{padding-top:0;max-width:1400px}
+html.cc-full .cc-top{position:sticky;top:0;z-index:15;margin:0 -14px 10px;padding:calc(6px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));
+  background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+html.cc-full .cc-in-w{max-width:1400px}
+@media(max-width:899px){html.cc-full .cc-top{gap:6px}html.cc-full .cc-top h2{font-size:18px}}
+@media(min-width:900px){html.cc-full .cc-side{position:sticky;top:72px;max-height:calc(100vh - 170px)}}
+</style>
+<script>try { if (location.pathname === "/claude/voll" || sessionStorage.getItem("mw-cc-full") === "1") document.documentElement.classList.add("cc-full"); } catch (e) {}</script>
+</head><body>
 <header>
   <h1>MoveEye</h1>
   <!--NAV-->
@@ -140,6 +154,8 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     <button type="button" class="sec" id="cc-list-btn" aria-expanded="false">☰</button>
     <h2 id="cc-title">Chat with Claude</h2>
     <button type="button" class="sec" id="cc-new">＋</button>
+    <button type="button" class="sec" id="cc-full" aria-pressed="false">⛶</button>
+    <button type="button" class="sec" id="cc-full-x">×</button>
   </div>
   <div class="cc-tools"><label>🧠 <span id="cc-model-l">Model</span><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80"></label>
     <datalist id="cc-models"></datalist><label class="cc-rd">🔊 <select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label><label class="cc-cx" id="cc-cx"><input type="checkbox" id="cc-code"><span id="cc-code-l">🧪 Run code</span></label><label class="cc-cx" id="cc-wx"><input type="checkbox" id="cc-web"><span id="cc-web-l">🌐 Search the internet</span></label><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
@@ -178,8 +194,9 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   document.title = "MoveEye – " + t("Chat with Claude");
   // ---- Markdown: built from elements and text only (never HTML of the answer); links only http(s); no pictures from elsewhere ----
   const RXI = /(`+)([^`][\s\S]*?)\1|\[([^\]\n]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)|\*\*([^\n]+?)\*\*|(~~)([^\n]+?)~~|\*([^*\s\n](?:[^*\n]*?[^*\s\n])?)\*|(https?:\/\/[^\s<>()\]]+[^\s<>()\].,;:!?'"])/;
-  function link(el, href, txt) { if (!/^https?:\/\//i.test(href)) { inline(el, txt); return; }
-    const a = E("a"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow"; inline(a, txt); el.appendChild(a); }
+  function link(el, href, txt, bare) { if (!/^https?:\/\//i.test(href)) { inline(el, txt); return; }
+    const a = E("a"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow";
+    if (bare) a.textContent = txt; else inline(a, txt); el.appendChild(a); }     // a bare address: as text (inline() would find it again - endless, 4.40)
   function inline(el, s) {
     s = String(s || ""); let n = 0;
     while (s && n++ < 4000) {
@@ -190,7 +207,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
       else if (m[5] != null) { const b = E("strong"); inline(b, m[5]); el.appendChild(b); }
       else if (m[7] != null) { const d = E("del"); inline(d, m[7]); el.appendChild(d); }
       else if (m[8] != null) { const i = E("em"); inline(i, m[8]); el.appendChild(i); }
-      else if (m[9]) link(el, m[9], m[9]);
+      else if (m[9]) link(el, m[9], m[9], true);
       s = s.slice(m.index + m[0].length);
     }
   }
@@ -356,6 +373,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     $i("cc-back").textContent = "‹ " + t("More"); $i("cc-side-t").textContent = t("Conversations"); $i("cc-model-l").textContent = t("Model");
     $i("cc-list-btn").title = t("Conversations"); $i("cc-list-btn").setAttribute("aria-label", t("Conversations"));
     $i("cc-new").title = t("New conversation"); $i("cc-new").setAttribute("aria-label", t("New conversation"));
+    fullPaint();
     $i("cc-clip").title = t("Attach a picture or a text file"); $i("cc-clip").setAttribute("aria-label", t("Attach a picture or a text file"));
     $i("cc-q").placeholder = t("Message to Claude …"); goBtn();
     $i("cc-intro-p").textContent = t("Ask anything – Claude answers in detail. Only what you write and attach goes to the cloud service: no data of MoveEye, no camera picture.");
@@ -399,6 +417,31 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   }
   function side(open) { const s = $i("cc-side"); s.classList.toggle("open", open); $i("cc-list-btn").setAttribute("aria-expanded", open ? "true" : "false"); }
   $i("cc-list-btn").onclick = () => side(!$i("cc-side").classList.contains("open"));
+  // ---- ⛶ full screen: only the chat (no menu bars); ⛶ / × / Esc back. /claude/voll starts in it; the browser's own full screen where it can ----
+  const VOLL = location.pathname === "/claude/voll", HTML = document.documentElement;
+  let fsMine = false;
+  function fullPaint() { const on = HTML.classList.contains("cc-full"), b = $i("cc-full"), x = $i("cc-full-x");
+    b.setAttribute("aria-pressed", on ? "true" : "false"); b.title = on ? t("Leave full screen") : t("Full screen"); b.setAttribute("aria-label", b.title);
+    x.title = t("Leave full screen"); x.setAttribute("aria-label", x.title); }
+  function full(on) {
+    if (on && window.top !== window) { try { window.top.location.href = "/claude/voll"; return; } catch (e) {} }   // in the small window of «Mehr»: the whole tab
+    HTML.classList.toggle("cc-full", on);
+    try { if (on) sessionStorage.setItem("mw-cc-full", "1"); else sessionStorage.removeItem("mw-cc-full"); } catch (e) {}
+    if (!on && VOLL) { try { history.replaceState(history.state, "", "/claude" + location.search); } catch (e) {} }
+    const fe = document.fullscreenElement || document.webkitFullscreenElement;
+    if (on && !fe) { const rq = HTML.requestFullscreen || HTML.webkitRequestFullscreen;      // PC / Android; the iPhone keeps the page view
+      if (rq) { try { const p = rq.call(HTML); fsMine = true; if (p && p.catch) p.catch(() => { fsMine = false; }); } catch (e) { fsMine = false; } } }
+    if (!on && fe && fsMine) { fsMine = false; const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const p = ex && ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    fullPaint(); window.scrollTo(0, document.documentElement.scrollHeight);
+  }
+  const fsOff = () => { if (fsMine && !(document.fullscreenElement || document.webkitFullscreenElement)) { fsMine = false; if (HTML.classList.contains("cc-full")) full(false); } };
+  document.addEventListener("fullscreenchange", fsOff); document.addEventListener("webkitfullscreenchange", fsOff);
+  $i("cc-full").onclick = () => full(!HTML.classList.contains("cc-full"));
+  $i("cc-full-x").onclick = () => full(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && HTML.classList.contains("cc-full") && !VW) { e.preventDefault(); full(false); } });
+  if (VOLL) HTML.classList.add("cc-full");
+  fullPaint();
+  window.MWCC.full = full;
   function fresh() { cid = ""; conv = null; LS.set("mw-cc-cur", ""); $i("cc-chat").textContent = ""; $i("cc-intro").hidden = false;
     $i("cc-title").textContent = t("Chat with Claude"); $i("cc-model").value = LS.get("mw-cc-model", "") || (S && S.model) || ""; if (S) list(); }
   $i("cc-new").onclick = () => { if (cur) stop(); fresh(); side(false); $i("cc-q").focus(); };
