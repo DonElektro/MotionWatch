@@ -171,6 +171,7 @@ html.cc-live-on main{padding-bottom:340px}
   <div class="cc-top">
     <button type="button" class="sec" id="cc-list-btn" aria-expanded="false">☰</button>
     <h2 id="cc-title">Chat with Claude</h2>
+    <button type="button" class="sec" id="cc-face-btn" aria-pressed="false" hidden>🙂</button>
     <button type="button" class="sec" id="cc-new">＋</button>
     <button type="button" class="sec" id="cc-live-btn" aria-pressed="true">👁</button>
     <button type="button" class="sec" id="cc-full" aria-pressed="false">⛶</button>
@@ -202,6 +203,7 @@ html.cc-live-on main{padding-bottom:340px}
 /*COMMON*/
 /*CCHATDE*/
 /*MWVOICE*/
+/*CCFACE*/
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const $i = id => document.getElementById(id);
@@ -636,6 +638,7 @@ html.cc-live-on main{padding-bottom:340px}
     const j = await get("/api/claude/job?id=" + encodeURIComponent(b.job) + "&from=" + b.n + "&lk=" + LV.k + "&lfrom=" + LV.json.length + "&lang=" + L());
     if (b.gone) return;
     const v = j && j.job;
+    if (v && window.MWFACE) MWFACE.job(v);                      // 639zzzzk_claude_zz_gesicht: mood, state, text
     if (!v) { b.wait.textContent = ""; b.err.hidden = false; b.err.textContent = "⚠ " + ((j && j.error) || t("No connection to MoveEye.")); if (cur === b) { cur = null; goBtn(); } return; }
     if (v.text) { b.text += v.text; b.n = v.n; }
     actsBox(b, v.acts);
@@ -687,7 +690,7 @@ html.cc-live-on main{padding-bottom:340px}
     const q = $i("cc-q").value.trim(); if (!q && !ATT.length) return;
     const files = ATT.slice(), model = $i("cc-model").value.trim();
     hint(""); $i("cc-go").disabled = true;
-    const j = await api("/api/claude/ask", {cid: cid, q: q, model: model, voice: !!voiceQ, files: files.map(a => ({name: a.name, type: a.type, data: a.data}))});
+    const j = await api("/api/claude/ask", {cid: cid, q: q, model: model, voice: !!voiceQ, face: !!(window.MWFACE && MWFACE.on()), files: files.map(a => ({name: a.name, type: a.type, data: a.data}))});
     $i("cc-go").disabled = false;
     if (!j.ok) { hint("⚠ " + j.error); return; }
     if (model) LS.set("mw-cc-model", model);
