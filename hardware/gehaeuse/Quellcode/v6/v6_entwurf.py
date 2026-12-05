@@ -1070,7 +1070,7 @@ R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 # Bereich der bewegten Teile: huelle_r4() (Pan ±90°, Neigung ±70°, bis 55 mm über dem Deckel). Der Lampenhalter reicht bei
 # Pan ±90° nach hinten (r 76 mm um die Pan-Achse); die Klemme liegt darum ≥ 86 mm hinter der Achse.
 # Runde 3 bleibt erzeugbar mit V6_RUNDE=3.
-V6_RUNDE = int(os.environ.get("V6_RUNDE", "9"))
+V6_RUNDE = int(os.environ.get("V6_RUNDE", "10"))
 HOEHE_RESERVE = 8.0                      # Reserve über der ANGENOMMENEN Höhe X1206 + Akkus (28 mm): Pi sitzt 8 mm höher
 PAN_LIMIT_R4 = 90.0                      # Standard pan_limit (MoveEye) – die Klemme passt auch bei ±135° (geprüft)
 R4_LOOP_HOOK = (157.5, 44.0)             # Kabelhaken an einem kurzen Arm am Drehteller (r 34 -> 44): Winkel (Pan-Koord.), Radius
@@ -1588,6 +1588,223 @@ def support_dummies():
             "bearing2": T([0, 0, 0], D(cyl_y(0, 0, ys0, ys1, BRG2[1] - 0.2), cyl_y(0, 0, ys0 - 1, ys1 + 1, BRG2[0] + 0.1)))}
 
 
+# ======================= RUNDE 10: SCHEINWERFER MIT ALU-KLOTZ ===================
+# Besitzer 05.12.2026 (Skizzen 21:11–21:27, OK zum Umsetzen): statt zwei Bechern + Fischer-Kühlkörpern ein gefertigter
+# Alu-Klotz (Höhe = Kopfhöhe 64, Breite 24, Tiefe 15) mit beiden ILS-Sternen vorne übereinander (weiss oben, IR unten,
+# Mitte–Mitte 34), 2 × M3 hinten. Druckteil = Schacht: Klotz von oben einschieben, Deckel oben klemmt ihn und trägt die
+# Status-LED; vorne je ein Fenster mit Fassung für eine Linse (Carclo 10196 Ø20 × 10); aussen ringsum gerundet;
+# innen die Nabe auf dem Rohr 10 × 1 (61800 in der Mittellasche), aussen der Stift Ø5 (685 in der linken Lasche).
+# Lage wie bisher: seitlich (links) am Bügel neben dem Kopf, gleiche Kippachse.
+# Koordinaten: Kipp-Koordinaten (Kippachse = y-Achse, Blick +x, z oben), Kopf-Mitte y 0, Halter bei y -45 … -79.
+KL_B, KL_T, KL_H = 24.0, 15.0, 64.0      # Alu-Klotz: Breite (y), Tiefe (x), Höhe (z)
+KL_STERN_ABST = 34.0                      # Mitte–Mitte der Sterne (z)
+KL_FASE = 0.5                             # Kanten des Klotzes gebrochen (gleitet im Schacht)
+KL_M3 = [(9.0, 12.0), (9.0, 52.0)]        # 2 × M3 hinten (Klotz-Koord. y, z ab aussen / unten), 6 tief
+KL_DRAHT = [(18.0, 27.5), (18.0, 36.5)]   # 2 × Ø3 durch (Litzen der Sterne nach hinten), zwischen den Sternen, innen
+KL_DRAHT_D = 3.0
+RHO_ALU = 2.70                            # g/cm³ (EN AW-6060 / 6082)
+STERN_D, STERN_H = 20.0, 3.85             # ILS PowerStar (RS-Angabe 20 × 20 × 3,85)
+LINSE_D, LINSE_H = 20.0, 10.0             # Carclo 10196 (RS 697-4272): Ø20 × 10 – Parameter (IR: Linse optional)
+LINSE_LIP, LINSE_LIP_D = 1.6, 18.0        # Schulter vorne (hält die Linse), Lichtöffnung
+SH_SPIEL = 0.2                            # Spiel Klotz ↔ Schacht je Seite
+SH_HINTEN = 4.0                           # Rückwand (mit Kabelrille 2,5 tief)
+SH_INNEN, SH_AUSSEN = 3.0, 4.0            # Seitenwände: innen (Nabe, Rohr-Ende), aussen (Stift Ø5)
+SH_BODEN, SH_DECKEL = 2.0, 2.5            # Boden, Deckelplatte
+SH_R_PROFIL, SH_R_KANTE = 8.0, 2.0        # Rundung im Seitenprofil (x-z) und an allen übrigen Kanten
+SH_R_AUSSEN = 5.0                         # Kanten der Aussenseite (passt in die Kehle r 6 der linken Lasche)
+SH_R_PROFIL_OBEN = 3.0                    # oben kleiner (der Deckel ist nur 2,5 dick und liefe sonst am Rand spitz aus)
+SH_KLEMM = 0.1                            # Deckel drückt 0,1 mm auf den Klotz (sonst Pad 0,5 mm)
+SH_RILLE = (5.5, 2.2)                     # Kabelrille hinten (Breite, Tiefe), auf der Innenseite (zur Nabe); Wand dahinter 1,8
+SH_ABLAUF_D = 4.0                         # hinten unten: Ablauf / Kabelauslass (Option) Ø4
+G_STERN, G_LINSE = 2.5, 1.0               # g (Schätzung, scheinwerfer.md: 2–3 g netto, Linse ca. 1 g)
+LAMP_P_R10 = 2.0                          # W elektrisch pro Stern (Besitzer: ca. 2 W), höchstens ca. 5 Min. am Stück
+ALU_C = 0.90                              # J/(g·K)
+# Lage (x Klotz-Mitte, z Klotz-Mitte) – x ausgeglichen mit masse_r3 (Schwerpunkt auf der Kippachse), siehe kl_ausgleich()
+KL_XC = float(os.environ.get("V6_KL_XC", "-7.0"))
+KL_ZC = 0.0
+SH_Y_IN = -(pt.A1 + pt.ARM_T) - 5.5      # Innenseite des Schachts (wie die Platte bisher, -45)
+SH_LUFT_NABE = 1.0                        # Nabe ↔ Mittellasche axial
+
+
+def kl_geo():
+    """Masse des Halters Runde 10 (Kipp-Koordinaten)."""
+    y_in = SH_Y_IN
+    py1 = y_in - SH_INNEN                                 # Tasche innen
+    py0 = py1 - KL_B - 2 * SH_SPIEL                       # Tasche aussen
+    y_out = py0 - SH_AUSSEN
+    kx0, kx1 = KL_XC - KL_T / 2, KL_XC + KL_T / 2          # Klotz hinten / vorne
+    kz0, kz1 = KL_ZC - KL_H / 2, KL_ZC + KL_H / 2
+    xr = kx0 - SH_SPIEL - SH_HINTEN                       # Schacht hinten aussen
+    xf = kx1 + STERN_H + 0.25 + LINSE_H + LINSE_LIP       # vorne aussen (Linse liegt 0,25 vor dem Stern)
+    zb = kz0 - SH_SPIEL - SH_BODEN
+    zw = kz1 + SH_KLEMM + 0.3                             # Oberkante Wände (= Trennfuge zum Deckel)
+    zt = zw + SH_DECKEL
+    ky = (py0 + py1) / 2
+    return dict(y_in=y_in, py0=py0, py1=py1, y_out=y_out, kx0=kx0, kx1=kx1, kz0=kz0, kz1=kz1, xr=xr, xf=xf, zb=zb, zw=zw,
+                zt=zt, ky=ky, zs_w=KL_ZC + KL_STERN_ABST / 2, zs_ir=KL_ZC - KL_STERN_ABST / 2,
+                led=(kx0 + 5.0, ky + 3.0))
+
+
+def _sh_huelle():
+    """Aussenform: Seitenprofil (x-z) mit R 8, übrige Kanten R 2."""
+    g = kl_geo()
+    dx, dz, wy = g["xf"] - g["xr"], g["zt"] - g["zb"], g["y_in"] - g["y_out"]
+    cx, cz = (g["xf"] + g["xr"]) / 2, (g["zt"] + g["zb"]) / 2
+    prof = U(I(T([cx, g["y_in"], cz], R([90, 0, 0], RBox(dx, dz, wy, SH_R_PROFIL))), box(-200, 200, -200, 200, -200, cz)),
+             I(T([cx, g["y_in"], cz], R([90, 0, 0], RBox(dx, dz, wy, SH_R_PROFIL_OBEN))), box(-200, 200, -200, 200, cz, 200)))
+    k_xy = T([cx, (g["y_in"] + g["y_out"]) / 2, g["zb"]], RBox(dx, wy, dz, SH_R_KANTE))
+    k_yz = T([g["xr"], (g["y_in"] + g["y_out"]) / 2, cz], R([0, 90, 0], RBox(dz, wy, dx, SH_R_KANTE)))
+    ra, wy2 = SH_R_AUSSEN, wy + 2 * SH_R_AUSSEN           # aussen (zur linken Lasche, Kehle r 6) grösser gerundet
+    ym2 = g["y_out"] + wy2 / 2
+    a_xy = T([cx, ym2, g["zb"]], RBox(dx, wy2, dz, ra))
+    a_yz = T([g["xr"], ym2, cz], R([0, 90, 0], RBox(dz, wy2, dx, ra)))
+    return I(prof, k_xy, k_yz, a_xy, a_yz)
+
+
+def _sh_tasche():
+    g = kl_geo()
+    tasche = box(g["kx0"] - SH_SPIEL, g["kx1"] + SH_SPIEL, g["py0"], g["py1"], g["kz0"] - SH_SPIEL, g["zt"] + 1)
+    sw = STERN_D + 0.6                                    # Rinne für die Sterne beim Einschieben (vorne, ganze Höhe)
+    rinne = box(g["kx1"], g["kx1"] + STERN_H + 0.25, g["ky"] - sw / 2, g["ky"] + sw / 2, g["zs_ir"] - sw / 2, g["zt"] + 1)
+    return U(tasche, rinne)
+
+
+def part_schacht_r10():
+    """Lampenhalter Runde 10 (Druckteil 08): Schacht für den Alu-Klotz, Fenster + Linsenfassungen, Nabe innen (Rohr 10 × 1,
+    Klemmschraube M3), Stift Ø5 aussen, Kabelrille hinten -> Rille innen -> ins Rohr, Ablauf hinten unten."""
+    g = kl_geo()
+    body = I(_sh_huelle(), box(-200, 200, -200, 200, -200, g["zw"]))
+    hub = cyl_y(0, 0, g["y_in"] - 0.1, -(pt.A1 + pt.ARM_T) - SH_LUFT_NABE, LH_HUB_D)
+    collar = cyl_y(0, 0, -(pt.A1 + pt.ARM_T) - SH_LUFT_NABE - 0.1, -(pt.A1 + pt.ARM_T) - 0.4, BRG_ID + 3.0)
+    body = U(body, hub, collar)
+    x_lin0 = g["kx1"] + STERN_H + 0.25
+    cut = [_sh_tasche()]
+    for zs in (g["zs_w"], g["zs_ir"]):                    # Linsenfassung + Lichtöffnung
+        cut.append(cyl_x(g["ky"], zs, x_lin0 - 0.5, x_lin0 + LINSE_H, LINSE_D + 0.3))
+        cut.append(cyl_x(g["ky"], zs, x_lin0, g["xf"] + 1, LINSE_LIP_D))
+    yr0, yr1 = g["py1"] - SH_RILLE[0], g["py1"]            # Kabelrille hinten (Innenseite), ganze Höhe, unten Ablauf
+    xr1 = g["kx0"] - SH_SPIEL
+    cut.append(box(xr1 - SH_RILLE[1], xr1 + 0.01, yr0, yr1, g["zb"] + SH_BODEN - 0.01, g["zt"] + 1))
+    cut.append(cyl_x((yr0 + yr1) / 2, g["zb"] + SH_BODEN + SH_ABLAUF_D / 2 - 0.5, g["xr"] - 1, xr1, SH_ABLAUF_D))
+    cut.append(box(xr1 - 1.0, 0.0, g["py1"] - 0.01, g["py1"] + 1.6, -2.0, 2.0))      # Rille innen auf Höhe der Achse -> Rohr
+    cut.append(cyl_y(0, 0, g["py1"] - 1, -(pt.A1 + pt.ARM_T) + 1, 7.0))              # Durchgang Tasche -> Rohr-Ende
+    cut.append(cyl_y(0, 0, g["y_in"] - 2.0, -(pt.A1 + pt.ARM_T) + 1, TUBE_OD + 0.1))  # Rohr (Sackloch, 2 mm in die Wand)
+    cut.append(cyl_z(0, (-(pt.A1 + pt.ARM_T) - SH_LUFT_NABE + g["y_in"]) / 2, 3.0, LH_HUB_D / 2 + 1, 2.6))   # Klemmschraube M3 von oben
+    cut.append(cyl_y(0, 0, g["y_out"] - 1, g["py0"] + 0.01, PIN_D + 0.1))            # Stift Ø5 (durch, kleben)
+    for sy in (-1, 1):                                    # Deckelschrauben M2 × 8 selbstschneidend (vorne, neben der Rinne)
+        cut.append(cyl_z((x_lin0 + g["xf"]) / 2 + 1.0, g["ky"] + sy * 10.6, g["zw"] - 8, g["zw"] + 1, 1.6))
+    cut.append(cyl_z(xr1 - SH_HINTEN / 2 + 0.3, g["py0"] + 5.0, g["zw"] - 8, g["zw"] + 1, 1.6))   # hinten aussen
+    for (yk, zk) in KL_M3:                                # 2 × M3 durch die Rückwand in den Klotz
+        cut.append(cyl_x(g["py0"] + SH_SPIEL + yk, g["kz0"] + zk, g["xr"] - 1, xr1 + 0.1, 3.4))
+    return D(body, *cut)
+
+
+def part_schacht_deckel_r10():
+    """Deckel (Druckteil 19): Platte mit Zapfen in die Tasche (klemmt den Klotz), Sockel der Status-LED + Diffusor v5.2,
+    Kanal für die LED-Beine in die Kabelrille, 3 × M2."""
+    g = kl_geo()
+    plate = I(_sh_huelle(), box(-200, 200, -200, 200, g["zw"], g["zt"]))
+    plug = box(g["kx0"] - SH_SPIEL + 0.15, g["kx1"] + SH_SPIEL - 0.15, g["py0"] + 0.15, g["py1"] - 0.15,
+               g["kz1"] - SH_KLEMM, g["zw"] + 0.01)
+    lx, ly = g["led"]
+    zt = g["zt"]
+    sock = cyl_z(lx, ly, zt - 0.01, zt + 3.0, 17.0)
+    body = U(plate, plug, sock)
+    x_lin0 = g["kx1"] + STERN_H + 0.25
+    xr1 = g["kx0"] - SH_SPIEL
+    cut = [cyl_z(lx, ly, zt + 3.0 - v52.SLED_SOCK_T, zt + 4, v52.SLED_SOCK_D),     # Diffusor-Vertiefung
+           cyl_z(lx, ly, g["zw"] + 0.8, zt + 4, v52.SLED_D),                      # LED Ø5
+           cyl_z(lx, ly, g["kz1"] - SH_KLEMM - 0.1, g["zw"] + 0.8, 5.8),          # Kragen
+           box(xr1 - SH_RILLE[1] + 0.5, lx, ly - 1.5, g["py1"] - 1.0, g["kz1"] - 1, g["zw"] + 0.8)]   # Beine -> Rille
+    for sy in (-1, 1):
+        cut.append(cyl_z((x_lin0 + g["xf"]) / 2 + 1.0, g["ky"] + sy * 10.6, g["zw"] - 1, zt + 1, 2.4))
+    cut.append(cyl_z(xr1 - SH_HINTEN / 2 + 0.3, g["py0"] + 5.0, g["zw"] - 1, zt + 1, 2.4))
+    return D(body, *cut)
+
+
+def part_klotz_r10(lokal=False):
+    """Alu-Klotz (Dummy / Fertigungsteil). lokal=True: Klotz-Koordinaten (x 0 hinten … 15 vorne, y 0 aussen … 24 innen,
+    z 0 unten … 64), sonst Kipp-Koordinaten."""
+    f = KL_FASE
+    k = I(box(0, KL_T, 0, KL_B, 0, KL_H),
+          T([KL_T / 2, KL_B / 2, -1], Prism([(-KL_T / 2 + f, -KL_B / 2), (KL_T / 2 - f, -KL_B / 2), (KL_T / 2, -KL_B / 2 + f),
+                                             (KL_T / 2, KL_B / 2 - f), (KL_T / 2 - f, KL_B / 2), (-KL_T / 2 + f, KL_B / 2),
+                                             (-KL_T / 2, KL_B / 2 - f), (-KL_T / 2, -KL_B / 2 + f)], KL_H + 2)))
+    cut = [cyl_x(y, z, -1, KL_T + 1, KL_DRAHT_D) for y, z in KL_DRAHT]
+    cut += [cyl_x(y, z, -1, 6.0, 2.5) for y, z in KL_M3]          # Kernloch M3, 6 tief (Gewinde 5)
+    k = D(k, *cut)
+    if lokal:
+        return k
+    g = kl_geo()
+    return T([g["kx0"], g["py0"] + SH_SPIEL, g["kz0"]], k)
+
+
+def lamp_holder_dummies_r10():
+    g = kl_geo()
+    d = {"klotz": part_klotz_r10()}
+    x_lin0 = g["kx1"] + STERN_H + 0.25
+    for nm, zs in (("w", g["zs_w"]), ("ir", g["zs_ir"])):
+        d["star_" + nm] = U(cyl_x(g["ky"], zs, g["kx1"], g["kx1"] + 1.6, STERN_D),
+                            cyl_x(g["ky"], zs, g["kx1"] + 1.6, g["kx1"] + STERN_H, 6.0))
+        d["lens_" + nm] = U(cyl_x(g["ky"], zs, x_lin0, x_lin0 + 2.0, LINSE_D),
+                            T([x_lin0 + 2.0, g["ky"], zs], R([0, 90, 0], Cyl(LINSE_H - 2.0, r1=LINSE_D / 2 - 0.5, r2=LINSE_D / 2 - 0.3))))
+    lx, ly = g["led"]
+    d["diff"] = T([lx, ly, g["zt"] + 3.0], v52.part_diffuser())
+    d["lhdeckel"] = part_schacht_deckel_r10()
+    d["tube"] = D(cyl_y(0, 0, g["y_in"] - 2.0, -pt.HW / 2 + 5.0, TUBE_OD), cyl_y(0, 0, -100, 100, TUBE_ID))
+    yb0, yb1 = -ARM2_OUT, -pt.A1
+    d["bearing"] = D(cyl_y(0, 0, yb0, yb1, BRG_OD - 0.2), cyl_y(0, 0, yb0 - 1, yb1 + 1, BRG_ID + 0.1))
+    return d
+
+
+def _sup_y_r10():
+    y1 = kl_geo()["y_out"] - SUP_LUFT
+    return y1 - SUP_T, y1
+
+
+def support_dummies_r10():
+    ys0, ys1 = _sup_y()
+    return {"pin": cyl_y(0, 0, ys0, kl_geo()["py0"], PIN_D),
+            "bearing2": D(cyl_y(0, 0, ys0, ys1, BRG2[1] - 0.2), cyl_y(0, 0, ys0 - 1, ys1 + 1, BRG2[0] + 0.1))}
+
+
+def kl_masse():
+    """Gewichte Runde 10: Klotz (Alu), Schacht + Deckel (gedruckt), Sterne, Linsen."""
+    vk = vol_props(part_klotz_r10(), 0.5)
+    vs = vol_props(part_schacht_r10(), 0.5)
+    vd = vol_props(part_schacht_deckel_r10(), 0.4)
+    return dict(klotz=(vk[0] * RHO_ALU, vk[1]), schacht=(vs[0] * RHO_PETG, vs[1]), deckel=(vd[0] * RHO_PETG, vd[1]),
+                v_klotz=vk[0])
+
+
+def lampen_temperatur_r10(t_umg=35.0, dauer=300.0):
+    """Erwärmung des Klotzes in 5 Min. (adiabatisch = ohne Abgabe, vorsichtig) und Beharrung mit grober Abgabe."""
+    m = KL_B * KL_T * KL_H / 1000.0 * RHO_ALU
+    C = m * ALU_C
+    res = {}
+    a = (2 * (KL_T * KL_H) + KL_T * KL_B) * 1e-6 * 0.5 + KL_B * KL_H * 1e-6 * 0.3   # ANNAHME: Seiten halb, vorne 30 % wirksam
+    h = 8.0                                                                            # W/m²K durch die Druckwand (ANNAHME)
+    for nm, p in (("ein Stern 2 W", LAMP_P_R10), ("beide Sterne 2 × 2 W", 2 * LAMP_P_R10)):
+        q = p * LAMP_HEAT_FRAC
+        dT_ad = q * dauer / C
+        R_ = 1.0 / (h * a + 2.0 * (0.002 * 0.064 * 2 + 0.03 * 0.034) * 1.0)   # + Wärmeleitung durch 2 mm Wand (grob)
+        tau = R_ * C
+        dT_5 = q * R_ * (1 - math.exp(-dauer / tau))
+        res[nm] = dict(q=q, dT_adiabat=dT_ad, dT_5min=dT_5, dT_dauer=q * R_, tau_min=tau / 60.0)
+    return dict(m=m, C=C, faelle=res)
+
+
+if V6_RUNDE >= 10:
+    part_lamp_holder = part_schacht_r10              # noqa: F811
+    lamp_holder_dummies = lamp_holder_dummies_r10    # noqa: F811
+    _sup_y = _sup_y_r10                              # noqa: F811
+    support_dummies = support_dummies_r10            # noqa: F811
+    LH_PL_T = SH_INNEN                               # Nabe: Klemmlänge bis in die Innenwand (festigkeit_r7)
+    LH_XC = KL_XC
+    LH_Y = kl_geo()["ky"]
+    LH_TOP = kl_geo()["zt"] + 3.0
+
+
 
 def festigkeit_r7(n_sturz=300.0):
     """Runde 7: Halter zwischen zwei Lagern (innen Rohr 10 × 1 / 61800, aussen Stift Ø5 / 685 in der Stütze).
@@ -1866,6 +2083,22 @@ def mass_items_r3():
         c = _centre(node); items.append((nm, g, c, c[0] ** 2 + c[2] ** 2 + 60.0))
     items.append(("Schrauben, Einsätze", G_SCREWS, np.array([4.0, 0.0, 0.0]), 400.0))
     items.append(("Kabel im Kopf", G_CABLE, np.array([-6.0, 0.0, -22.0]), 520.0))
+    if V6_RUNDE >= 10:                                   # Runde 10: Alu-Klotz statt Becher + Kühlkörper
+        g = kl_geo()
+        items = [it for it in items if it[0] != "Lampenhalter"]
+        for nm, node, rho in (("Lampenhalter Schacht", part_schacht_r10(), RHO_PETG), ("Lampenhalter Deckel", part_schacht_deckel_r10(), RHO_PETG),
+                              ("Kühl-Klotz Alu", part_klotz_r10(), RHO_ALU)):
+            v, c, r2 = vol_props(node)
+            items.append((nm, v * rho, c, r2))
+        x_l = g["kx1"] + STERN_H + 0.25 + LINSE_H / 2
+        for nm, zs in (("weiss", g["zs_w"]), ("IR", g["zs_ir"])):
+            c = np.array([x_l - 4.0, g["ky"], zs])
+            items.append(("Lampe " + nm + " (Stern + Linse)", G_STERN + G_LINSE, c, c[0] ** 2 + c[2] ** 2 + 30.0))
+        lx, ly = g["led"]
+        items.append(("Status-LED + Diffusor", G_LED, np.array([lx, ly, g["zt"] + 3.0]), lx ** 2 + (g["zt"] + 3.0) ** 2))
+        items.append(("Rohr 10 × 1 + Stift Ø5", G_TUBE, np.array([0.0, -40.0, 0.0]), 12.0))
+        items.append(("Schrauben Halter (2 × M3, 3 × M2)", 1.5, np.array([g["xr"] + 2.0, g["ky"], 0.0]), g["xr"] ** 2 + 300.0))
+        return items
     for s in (1, -1):
         c = lamp_center_r2(s); items.append(("Lampe " + ("weiss" if s > 0 else "IR"), G_LAMP, c, c[0] ** 2 + c[2] ** 2))
     items.append(("Status-LED", G_LED, np.array([LH_XC - 1.5, LH_Y, LH_TOP]), (LH_XC - 1.5) ** 2 + LH_TOP ** 2))

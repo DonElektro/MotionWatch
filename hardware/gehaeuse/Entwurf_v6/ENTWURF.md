@@ -1,4 +1,4 @@
-# Gehäuse v6 – Entwurf Runde 1–9 und Druckfassung Beta (30.11. / 01.12.2026)
+# Gehäuse v6 – Entwurf Runde 1–10 und Druckfassung Beta (30.11. – 05.12.2026)
 
 **Entwurf + Beta-Druckfassung (ungetestet).** Kein Release, `bau.json` und alle Bau-Infos bleiben unverändert; die Beta-STL
 liegen in [`../Druckdateien_v6_Test/`](../Druckdateien_v6_Test/LIESMICH.md).
@@ -7,11 +7,91 @@ lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während 
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: Standard ist jetzt Runde 9 (`V6_RUNDE=9`, Runde 8 mit `V6_RUNDE=8`); die Bilder der Runde 7 mit
+Im Ordner `Quellcode/v6/`: Standard ist jetzt Runde 10 (`V6_RUNDE=10`, Runde 9 mit `V6_RUNDE=9`, Runde 8 mit `V6_RUNDE=8`); die Bilder der Runde 7 mit
 `V6_RUNDE=7 V6_OUT=<ordner> python3 v6_entwurf.py bilder` (ca. 8 Min.; ältere Runden mit `V6_RUNDE=6 / 5 / 4 … bilder`), `… festigkeit` (Rohr / Nabe / Lager), Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
 `… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
+
+## Runde 10 (05.12.2026): Scheinwerfer mit Alu-Klotz statt Bechern + Fischer-Kühlkörpern
+
+**Auftrag des Besitzers (Skizzen 05.12.2026 21:11–21:27, OK zum Umsetzen):** ein gefertigter Alu-Klotz trägt beide
+ILS-Sterne (Fischer ICK zu teuer; Einschaltdauer höchstens ca. 5 Min., Sterne ca. 2 W). Lage wie bisher seitlich (links)
+am Bügel neben dem Kopf (Annahme, die Frage «eigener Bügel?» ist offen). Quelle: `v6_entwurf.py` Abschnitt «RUNDE 10»
+(`KL_…`, `SH_…`), Bilder / Zahlen `python3 v6_lampe10.py bilder | zahlen`; Druckteile 08 (Schacht) und **19 (Deckel, neu)**.
+
+| ![](lampe10/lampe10_1_Gesamtansicht.png) | 1 · Gesamtansicht mit Kopf, Bügel, Drehteller; Kippen ±70° |
+|---|---|
+| ![](lampe10/lampe10_2_Explosion_Klotz_von_oben.png) | 2 · Explosion: Klotz von oben einschieben, Montage |
+| ![](lampe10/lampe10_3_Halter_Ansichten.png) | 3 · Halter: 5 Ansichten, 2 Schnitte, Masse |
+| ![](lampe10/lampe10_4_Alu_Klotz_Masszeichnung.png) | 4 · Mass-Zeichnung Alu-Klotz (Tabelle: [`lampe10/Alu_Klotz_Masse.md`](lampe10/Alu_Klotz_Masse.md)) |
+| ![](lampe10/lampe10_5_Alu_Klotz_3D.png) | 5 · Alu-Klotz 3D |
+
+- **Alu-Klotz** 24 × 15 × 64 (B × T × H = Kopfhöhe), EN AW-6060/6082, ca. **61 g**; vorne Stern weiss (oben, z 49) und IR
+  850 nm (unten, z 15), **Mitte–Mitte 34** (bisher 26,8); 2 × Ø3 durch für die Litzen (zwischen den Sternen), hinten 2 × M3
+  6 tief. Sterne mit Wärmeleitkleber (Annahme, keine Bohrungen).
+- **Schacht (08)** 34,9 tief × 31,4 breit × 66,6 hoch, mit **Deckel (19)** 69,1 (LED-Sockel 72,1). Tasche 15,4 × 24,4 (Spiel
+  0,2), Wände hinten 4 / innen 3 / aussen 4, Boden 2. Klotz **von oben** einschieben; vorne eine Rinne (20,6 × 4,1) für die
+  Sterne. **Linsenfassungen** Ø20,3 × 10 mit Schulter 1,6 / Öffnung Ø18 vor jeder LED (Carclo 10196 Ø20 × 10, Parameter
+  `LINSE_D` / `LINSE_H`; IR-Linse optional) – Linsen vor dem Klotz von innen einlegen, der Stern hält sie (0,25 mm Luft).
+  2 × M3 × 8 durch die Rückwand in den Klotz. Aussen ringsum gerundet: Seitenprofil R 8 (oben R 3, Deckel), Kanten R 2, Aussenseite R 5 (passt
+  in die Kehle r 6 der linken Lasche).
+- **Deckel (19):** Platte 2,5 mit Zapfen in die Tasche (drückt 0,1 mm auf den Klotz; bei Spiel Pad 0,5), Status-LED Ø5 +
+  Diffusor v5.2 wie bisher ganz oben, Kanal für die LED-Beine in die Kabelrille, 3 × M2 × 8 selbstschneidend.
+- **Drehgelenke wie Runde 9:** innen Nabe Ø30 auf dem **Rohr 10 × 1** (61800 in der Mittellasche, Klemmschraube M3 von oben,
+  Rohr 6,5 mm in Nabe + Wand), aussen **Stift Ø5** durch die Aussenwand (kleben) im **685** der linken Lasche.
+- **Kabel:** Litzen hinten aus dem Klotz in die **Kabelrille hinten** (5,5 × 2,2, Innenseite), auf Höhe der Achse durch die Rille
+  innen **ins Rohr** und durch den Seitendeckel in den Kopf – wie bisher, nichts biegt beim Kippen. **Hinten unten** ein Loch
+  Ø4 als Ablauf (Wasser) und möglicher Kabelauslass; ein Kabel aussen müsste um die Mittellasche und stösst beim Kippen
+  (nicht empfohlen). → Frage an den Besitzer, siehe unten.
+- **Bügel:** Lampenfach **37,9** statt 36,4 (Aussenwand 4 für den Stift), linke Lasche 1,5 mm weiter aussen, Bügel **121,9**
+  statt 120,4 breit; Teile 04 / 05 neu erzeugt, sonst unverändert (Kasten innen 160 bleibt).
+- **Lichtachsen:** die Sterne strahlen gerade nach vorne (bisher auf die Kamera in 4 m ausgerichtet, 0,6° / 0,03°): in 4 m
+  ca. 60 mm neben der Bildmitte – vernachlässigbar.
+
+**Gewicht und Kipp-Servo** (`v6_lampe10.py zahlen`, Gewichte der Druckteile aus dem Modell, 85 % Dichte wie bisher):
+
+| | Runde 9 | **Runde 10** |
+|---|---|---|
+| Halter-Gruppe (Halter, Lampen / Klotz, Deckel, LED, Rohr, Stift, Schrauben) | ca. 66 g | **120 g** (Klotz 61, Schacht 39, Deckel 3, Sterne + Linsen 7, Rohr + Stift 7) |
+| kippend gesamt | 149 g | **200 g** |
+| Schwerpunkt (Klotz-Mitte x −7,0 ausgeglichen) | x −0,09 / z +0,14 mm | **x +0,08 / z +0,28 mm** |
+| Haltemoment max (±70°) | 0,24 mNm | **0,57 mNm = 0,3 %** des MG90S (177 mNm bei 4,8 V) |
+| Trägheit / Anfahren (524 rad/s², Annahme) | 65,6 kg·mm² / 34 mNm | **95,9 kg·mm² / 50 mNm = 28 %** |
+
+→ Für den MG90S unkritisch: Halten fast null (ausgeglichen), nur das Anfahren braucht ca. 46 % mehr Moment als bisher. Der
+Pan-Servo trägt ca. 50 g mehr (auf dem Kugelring, nicht gerechnet).
+
+**Wärme** (`lampen_temperatur_r10`, Annahme 75 % der elektrischen Leistung als Wärme): Klotz 61 g = 56 J/K.
+
+| | 5 Min. ohne Abgabe | 5 Min. mit grober Abgabe | Dauerbetrieb |
+|---|---|---|---|
+| ein Stern 2 W (1,5 W Wärme) | **+8 K** | +7,7 K | ca. +100 K (nicht erlaubt) |
+| beide Sterne 2 × 2 W | **+16 K** | +15 K | ca. +200 K (nicht erlaubt) |
+
+Bei 35 °C Umgebung bleibt der Klotz nach 5 Min. unter ca. 51 °C (Stern-Platine einige K darüber); abkühlen dauert lange
+(Zeitkonstante ca. 1 h im Gehäuse) – nach 5 Min. Licht also eine längere Pause oder MoveEye begrenzt die Einschaltdauer
+(Software). 25–35 g Alu würden für einen Stern auch reichen (Tasche hinten, siehe Masse-Tabelle).
+
+**Prüfung Runde 10** (`check6.py`, Ergebnis in `Druckdateien_v6_Test/Pruefung_v6.txt`):
+
+| Prüfung | Ergebnis |
+|---|---|
+| Kollision Pan ±90°, Neigung ±70°, 5°-Schritte (alle Teile, Halter mit Klotz, Linsen, Deckel, Stift) | **alles OK:** Halter ↔ Bügel links 2,0 mm (axial, gewollt 1 mm Spalt + Raster), Halter ↔ Drehteller 10,5, Halter ↔ Bügel rechts 25,4, Halter ↔ Klemme 28 (Soll 10), Halter ↔ Schlaufe 19,9 (Soll 9,5); Kopf ↔ Bügel rechts 1,8 / links 2,6 (wie Runde 9 im Raster ± 0,7); Bügel ↔ Klemme 17,7, Schlaufe 9,8 (Soll 9,5) |
+| Wandstärke fein (04, 05, 08, 19) | 08: nur der Bund am Rohr (0,6 hoch, wie Runde 9) und kleine Kanten am Kabeldurchgang; Rückwand hinter der Rille 1,8; 19: nur der Zapfen (0,5 hoch, gewollt) |
+| Überhänge | 08 auf der Vorderseite ohne Stützen, Rückwand = Brücke 24,4 über der Tasche (hängt sie durch: Stützen nur in der Tasche); 19 mit Stützen unter der Platte (Unterseite verdeckt) |
+| Passungen | Linsenfassung Ø20,37 (Soll 20,3), Öffnung Ø18, Stift Ø5,13, Rohr Ø10,11, M3 Ø3,41, M2-Kernloch Ø1,6, LED Ø5,2, Diffusor Ø14,4 |
+| Bauraum | 08: 66,6 × 36,5 × 34,9, 19: 34,9 × 31,4 × 6; 04 / 05 je 63 × 60,9 × 28 |
+
+### Offene Punkte Runde 10
+
+- **Kabelweg:** umgesetzt durchs Rohr (wie bisher). Wenn das Kabel wirklich **hinten unten aussen** hinaus soll: wohin danach?
+  (Kopf und Halter kippen zusammen, aber dazwischen steht die Mittellasche.)
+- Sterne kleben oder schrauben? (Lochbild der ILS-Sterne nicht gesichert, «2 mm» / «M3» widersprüchlich.)
+- IR-Linse: auch vor der IR-LED eine Carclo 10196 (35°) oder ohne Linse 50°? Fassung ist vorne für beide da.
+- Klotz leichter (Tasche hinten, −11 g) oder voll 61 g?
+- Teile- und Einkaufsliste, Montage (`Druckdateien_v6_Test/`) nennen noch Becher + Fischer-Kühlkörper – nachziehen nach Freigabe.
+- Einschaltdauer in MoveEye begrenzen (5 Min., dann Pause) – heute nicht im Programm geprüft.
 
 ## Runde 9 (01.12.2026): Bügel und Drehteller nach der Skizze des Besitzers
 

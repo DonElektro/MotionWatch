@@ -6,7 +6,7 @@
 > **Höhe X1206 mit Akkus**, **Thermal-90-Platine** (Löcher, Linse, Stecker) und **Lampen** (ILS-Stern, Lötpads, Linse).
 > Nicht freigegeben; die Freigabe kommt erst als Gehäuse 6.0.0. v5.x und seine Druckdateien bleiben gültig.
 
-Quelle: `../Quellcode/v6/v6_entwurf.py` (Entwurf, Runden 1–9; Runde 9 = Bügel nach Skizze + neuer Drehteller) und `../Quellcode/v6/v6_druck.py` (Details für den Druck).
+Quelle: `../Quellcode/v6/v6_entwurf.py` (Entwurf, Runden 1–10; Runde 9 = Bügel nach Skizze + neuer Drehteller, Runde 10 = Scheinwerfer mit Alu-Klotz) und `../Quellcode/v6/v6_druck.py` (Details für den Druck).
 Prüfung: `../Quellcode/v6/check6.py` -> `Pruefung_v6.txt`. Entwurf und Entscheide: `../Entwurf_v6/ENTWURF.md`.
 
 | Datei | Inhalt |
@@ -30,7 +30,7 @@ Druckplatten (3MF) und Bilder der Platten liegen nur im Beta-ZIP `MoveEye_Gehaeu
 | 05 | Bügel links + Mitte (Lager 61800 + 685) | 1 | PETG / ASA (**nicht PLA**) | 40 %, 5 Wände | nein | liegend auf der Rückseite |
 | 06 | Kopf 66 × 64 | 1 | PETG / ASA schwarz | 20 % | nein | offene Seite unten |
 | 07 | Seitendeckel (Rohr 10) | 1 | PETG / ASA | 40 % | nein | flach |
-| 08 | Lampenhalter | 1 | **ASA** (Wärme, **nicht PLA**) | 40 %, 4 Wände | **ja**, nur in den Becherbohrungen | Aussenplatte unten |
+| 08 | Lampenhalter = Schacht für den Alu-Klotz (Runde 10) | 1 | **ASA** (Wärme, **nicht PLA**) | 40 %, 4 Wände | nein | auf der Vorderseite (Linsenfenster unten) |
 | 10, 11 | Kammklemme Hälfte A, B | je 1 | PETG | 30 % | nein | umgedreht |
 | 12 | TPU-Streifen der Kammklemme | 1 | TPU 95A | 100 % | nein | flach |
 | 13 | Flachdichtung | 1 | TPU 95A | 100 % | nein | flach |
@@ -39,12 +39,13 @@ Druckplatten (3MF) und Bilder der Platten liegen nur im Beta-ZIP `MoveEye_Gehaeu
 | 16 | Innenhalter X1206 | 1 | PETG | 30 % | nein | Füsse unten |
 | 17 | Fuss | 4 | TPU oder PETG | 100 % | nein | wie v5 |
 | 18 | Halter Wand / Baum | 1 | PETG | 25 %, 4 Wände | nein | Plattform unten |
+| 19 | Deckel des Lampenhalters (Status-LED, neu Runde 10) | 1 | **ASA** | 40 %, 4 Wände | **ja**, Baumstützen unter der Platte (Unterseite verdeckt) | Zapfen unten |
 
 Nr. 09 (Stütze) gibt es nicht mehr. Bügel ab Runde 9 nach der Skizze des Besitzers: drei Laschen, geteilt über der
 Pan-Achse (04 rechts, 05 links + Mitte), auf dem neuen Drehteller 03 von unten verschraubt.
 
 Plattenvorschlag: A Unterteil · B Deckel · C Drehteller, Bügel rechts, Bügel links + Mitte, Kopf, Seitendeckel, Käfig · D (ASA)
-Lampenhalter, Diffusor · E Kammklemme A + B, Innenhalter, 4 Füsse · F (TPU) Streifen, Dichtung · G Halter Wand / Baum.
+Lampenhalter, Diffusor, Deckel des Lampenhalters · E Kammklemme A + B, Innenhalter, 4 Füsse · F (TPU) Streifen, Dichtung · G Halter Wand / Baum.
 Alle Teile passen in 220 × 220 mm (grösstes: Halter Wand / Baum ca. 173,5 × 152, Unterteil ca. 165,5 × 149; Werte in `Pruefung_v6.txt`).
 
 ## Vor dem Druck nachmessen (sonst passt es nicht)
@@ -53,7 +54,9 @@ Alle Teile passen in 220 × 220 mm (grösstes: Halter Wand / Baum ca. 173,5 × 1
    ohne Änderung; Moosgummi im Innenhalter gleicht aus), Lage des Pi auf dem X1206 (aus einem Foto geschätzt).
 2. **Thermal-90 Camera Module (45 × 22):** Lage der 2 Löcher M2, der Linse (angenommen 7,4 / 10,5 mm ab links / oben) und
    des MX1.25-Steckers (vorne am rechten Ende angenommen).
-3. **Lampen ILS PowerStar Ø20:** Durchmesser Stern, Lage der Lötpads (Kerbe 3 × 2 im Becher), Höhe mit Carclo-Linse (14 mm).
+3. **Lampen ILS PowerStar Ø20:** Durchmesser Stern, Lage der Lötpads, Höhe Stern (3,85) und Carclo-Linse (10); Runde 10: Alu-Klotz
+   24 × 15 × 64 (`../Entwurf_v6/lampe10/Alu_Klotz_Masse.md`). **Teile- / Einkaufsliste und Montage nennen noch Becher +
+   Fischer-Kühlkörper (Runde 9)** – werden erst nach Freigabe nachgezogen.
 4. Camera Module 3 NoIR / Wide: Linsenmitte unter der Oberkante (9,5 mm angenommen).
 5. Lager 61800 / 685 und Rohr 10 × 1: Pressitz Ø19,1 / Ø11,1 und Klebespalt Ø10,1 – erst ein Probestück drucken
    (z. B. Teil 05), dann bei Bedarf die Masse in `v6_entwurf.py` (Runde 9) anpassen. Die Lagersitze und Einsatz-Löcher in

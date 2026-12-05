@@ -17,7 +17,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ.setdefault("V6_RUNDE", "9")
+os.environ.setdefault("V6_RUNDE", "10")
 import v6_entwurf as e                     # noqa: E402  (setzt auch den Pfad auf Quellcode/)
 from csg import *                          # noqa: E402,F401,F403
 import csg                                 # noqa: E402
@@ -126,7 +126,10 @@ def teil_seitendeckel():
 
 # ======================= 08 LAMPENHALTER ==================================
 def teil_lampenhalter():
-    """Lampenhalter Runde 7 + je 2 Madenschrauben M2 radial (halten Stern + Alu-Scheibe + Kühlkörper im Becher)."""
+    """Lampenhalter Runde 7 + je 2 Madenschrauben M2 radial (halten Stern + Alu-Scheibe + Kühlkörper im Becher).
+    Runde 10: Schacht für den Alu-Klotz (alles im Modell, v6_entwurf.part_schacht_r10)."""
+    if e.V6_RUNDE >= 10:
+        return e.part_schacht_r10()
     h = e.part_lamp_holder()
     cut = []
     for s in (1, -1):
@@ -136,6 +139,11 @@ def teil_lampenhalter():
             hole = R([a - 90.0, 0, 0], cyl_z(xd, 0, e.CUP_ID / 2 - 1.0, e.CUP_OD / 2 + 1.0, M2_KERN))
             cut.append(T(c, R([0, pitch, yaw], hole)))
     return D(h, *cut)
+
+
+def teil_lampendeckel():
+    """Runde 10: Deckel des Schachts (klemmt den Klotz, Status-LED + Diffusor)."""
+    return e.part_schacht_deckel_r10()
 
 
 # ======================= 09 STÜTZE (nur Runde 7, entfällt mit Variante C) ======
@@ -245,7 +253,10 @@ TEILE = {
     "05": ("Buegel_links_Mitte", teil_arm2, 0.2, [0, -90, 0], 1, "PETG / ASA, nicht PLA", "40 %, 5 Wände", "nein", "liegend auf der Rückseite; 61800 + 685 einpressen"),
     "06": ("Kopf_66x64", teil_kopf, 0.2, [-90, 0, 0], 1, "PETG / ASA (schwarz)", "20 %", "nein", "offene Seite unten"),
     "07": ("Seitendeckel_Rohr10", teil_seitendeckel, 0.2, [90, 0, 0], 1, "PETG / ASA", "40 %", "nein", "Rohr 10 × 1 einkleben"),
-    "08": ("Lampenhalter", teil_lampenhalter, 0.2, [90, 0, 0], 1, "ASA (Wärme), nicht PLA", "40 %, 4 Wände", "JA (nur in den Becherbohrungen)", "Aussenplatte unten"),
+    "08": (("Lampenhalter", teil_lampenhalter, 0.2, [0, 90, 0], 1, "ASA (Wärme), nicht PLA", "40 %, 4 Wände",
+            "nein (Rückwand = Brücke 24,4 über der Tasche; hängt sie durch: Stützen nur in der Tasche)",
+            "auf der Vorderseite (Linsenfenster unten); Runde 10: Schacht für den Alu-Klotz") if e.V6_RUNDE >= 10 else
+           ("Lampenhalter", teil_lampenhalter, 0.2, [90, 0, 0], 1, "ASA (Wärme), nicht PLA", "40 %, 4 Wände", "JA (nur in den Becherbohrungen)", "Aussenplatte unten")),
     "10": ("Kammklemme_Haelfte_A", lambda: teil_klemme(-1), 0.2, [180, 0, 0], 1, "PETG", "30 %", "nein", "umgedreht"),
     "11": ("Kammklemme_Haelfte_B", lambda: teil_klemme(+1), 0.2, [180, 0, 0], 1, "PETG", "30 %", "nein", "umgedreht"),
     "12": ("Kammklemme_TPU_Streifen", teil_tpu_streifen, 0.15, [0, 0, 0], 1, "TPU 95A", "100 %", "nein", ""),
@@ -256,13 +267,16 @@ TEILE = {
     "17": ("Fuss_4x", teil_fuss, 0.2, [0, 0, 0], 4, "TPU oder PETG", "100 %", "nein", "wie v5"),
     "18": ("Halter_Wand_Baum", teil_halter, 0.35, [0, 0, 0], 1, "PETG", "25 %, 4 Wände", "nein", "Plattform unten"),
 }
+if e.V6_RUNDE >= 10:
+    TEILE["19"] = ("Lampenhalter_Deckel", teil_lampendeckel, 0.15, [0, 0, 0], 1, "ASA (Wärme), nicht PLA", "40 %, 4 Wände",
+                   "JA (Baumstützen unter der Platte, Unterseite verdeckt)", "Zapfen unten; Status-LED + Diffusor oben")
 
 # Druckplatten (Bambu Lab X2D, 256 × 256, Vorschlag; Bauraum-Ziel des Besitzers ca. 220 × 220)
 PLATTEN = {
     "A_Unterteil": ["01"],
     "B_Deckel": ["02"],
     "C_Kopf_Gabel": ["03", "04", "05", "06", "07", "15"],
-    "D_Halter_ASA": ["08", "14"],
+    "D_Halter_ASA": ["08", "14"] + (["19"] if e.V6_RUNDE >= 10 else []),
     "E_Kleinteile_PETG": ["10", "11", "16", "17"],
     "F_TPU": ["12", "13"],
     "G_Halter_Wand_Baum": ["18"],
