@@ -267,13 +267,14 @@ def passung():
             ("Deckelschraube M3 (Deckel)", d.teil_deckel(), (e.R3_LID_SCREWS[0][0], e.R3_LID_SCREWS[0][1], e.R3_SPLIT + 3.0), "z", 3.4, "Ø3,4")]
     if e.V6_RUNDE >= 10:                                 # Runde 10: Schacht für den Alu-Klotz statt Becher / Aussenplatte
         g = e.kl_geo()
-        x_l = g["kx1"] + e.STERN_H + 0.25 + e.LINSE_H / 2
+        x_l = g["xl0"] + e.LINSE_H / 2
         rows = [r_ for r_ in rows if not r_[0].startswith(("Stift Ø5 in der Aussenplatte", "Becher"))]
         rows += [("Stift Ø5 in der Aussenwand des Schachts", d.teil_lampenhalter(), (0, g["y_out"] + 2.0, 0), "y", 5.0, "Ø5,1: Stift von aussen durch das 685, kleben"),
                  ("Linsenfassung weiss (Carclo Ø20)", d.teil_lampenhalter(), (x_l, g["ky"], g["zs_w"]), "x", 20.0, "Ø20,3"),
+                 ("Linsenfassung IR (Carclo Ø20, Runde 11)", d.teil_lampenhalter(), (x_l, g["ky"], g["zs_ir"]), "x", 20.0, "Ø20,3"),
                  ("Lichtöffnung vorne", d.teil_lampenhalter(), (g["xf"] - 0.6, g["ky"], g["zs_ir"]), "x", 18.0, "Ø18 (Schulter 1,2)"),
                  ("M3 Rückwand -> Klotz", d.teil_lampenhalter(), (g["xr"] + 1.5, g["py0"] + e.SH_SPIEL + e.KL_M3[0][0], g["kz0"] + e.KL_M3[0][1]), "x", 3.4, "Ø3,4"),
-                 ("Deckelschraube M2 (Kernloch, Schacht)", d.teil_lampenhalter(), ((g["kx1"] + e.STERN_H + 0.25 + g["xf"]) / 2 + 1.0, g["ky"] + 10.6, g["zw"] - 4.0), "z", 1.6, "Ø1,6 (M2 selbstschneidend)"),
+                 ("Deckelschraube M2 (Kernloch, Schacht)", d.teil_lampenhalter(), ((g["xl0"] + g["xf"]) / 2 + 1.0, g["ky"] + 10.6, g["zw"] - 4.0), "z", 1.6, "Ø1,6 (M2 selbstschneidend)"),
                  ("Status-LED im Deckel", d.teil_lampendeckel(), (g["led"][0], g["led"][1], g["zw"] + 1.6), "z", 5.0, "Ø5,2"),
                  ("Diffusor-Vertiefung im Deckel", d.teil_lampendeckel(), (g["led"][0], g["led"][1], g["zt"] + 2.5), "z", 14.4, "Ø14,4 × 1,2 (wie v5.2)")]
     if e.V6_RUNDE >= 9:

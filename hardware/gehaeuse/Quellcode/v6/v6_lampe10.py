@@ -1,7 +1,10 @@
-"""Gehäuse v6 Runde 10: Scheinwerfer mit Alu-Klotz – Bilder, Mass-Zeichnung des Klotzes, Zahlen.
+"""Gehäuse v6 Runde 10 / 11: Scheinwerfer mit Alu-Klotz – Bilder, Mass-Zeichnung des Klotzes, Zahlen.
+
+    Runde 11 (Standard): Sterne geschraubt (M3 + Wärmeleitpad), Linse auch vor IR, Klotz hinten mit 4 Taschen.
+    Runde 10: V6_RUNDE=10 python3 v6_lampe10.py …
 
     python3 v6_lampe10.py zahlen                 # Masse, Gewichte, Schwerpunkt, Servo, Wärme
-    python3 v6_lampe10.py bilder [ordner] [nr …]  # Bilder 1–5 (Standard ../../Entwurf_v6/lampe10)
+    python3 v6_lampe10.py bilder [ordner] [nr …]  # Bilder 1–5 (Standard ../../Entwurf_v6/lampe<Runde>)
 
 Die Geometrie steht in v6_entwurf.py (Abschnitt «RUNDE 10»), die Druckteile in v6_druck.py (08 Schacht, 19 Deckel).
 """
@@ -13,15 +16,16 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ.setdefault("V6_RUNDE", "10")
+os.environ.setdefault("V6_RUNDE", "11")
 import v6_entwurf as e                     # noqa: E402
 import v6_druck as d                       # noqa: E402
 import csg                                 # noqa: E402
 from csg import I, R, T, box               # noqa: E402
 import pantilt as pt                       # noqa: E402
 
-ZIEL = os.path.normpath(os.path.join(HERE, "..", "..", "Entwurf_v6", "lampe10"))
-MW = "ENTWURF v6 Runde 10 – Alu-Klotz, Gewichte geschätzt, ungetestet"
+RN = e.V6_RUNDE
+ZIEL = os.path.normpath(os.path.join(HERE, "..", "..", "Entwurf_v6", "lampe%d" % RN))
+MW = "ENTWURF v6 Runde %d – Alu-Klotz, Gewichte geschätzt, ungetestet" % RN
 BLAU, BLAU2 = (0.22, 0.45, 0.85), (0.45, 0.65, 0.95)
 
 
@@ -30,7 +34,7 @@ def zahlen(drucken=True):
     km = e.kl_masse()
     items = e.mass_items_r3()
     m, c, J, M0, Mmax = e.moment_table(items)
-    halter = [it for it in items if it[0].startswith(("Lampenhalter", "Kühl-Klotz", "Lampe ", "Status", "Rohr", "Schrauben Halter"))]
+    halter = [it for it in items if it[0].startswith(("Lampenhalter", "Kühl-Klotz", "Lampe ", "Status", "Rohr", "Schrauben Halter", "Sternschrauben"))]
     mh = sum(it[1] for it in halter)
     th = e.lampen_temperatur_r10()
     a_acc = J * 524.0                                     # Anfahren 60° in ca. 0,1 s (wie Runde 2)
@@ -50,6 +54,15 @@ def zahlen(drucken=True):
               % (Mmax * 1e3, Mmax / e.MG90S_STALL[0] * 100, e.MG90S_STALL[0] * 1e3, J * 1e6, a_acc * 1e3, a_acc / e.MG90S_STALL[0] * 100))
         print("Lampenfach %.1f mm, Bügel gesamt %.1f mm, Halter r %.1f um die Kippachse, Pan-Radius Halter (waagrecht) %.1f"
               % (res["breite"], res["buegel"], r_xz, pan_r))
+        if e.stern_loecher():
+            xs0 = g["kx1"] + e.STERN_PAD
+            print("Sterne: %d × %s, Lochabstand %.1f (ANNAHME, nachmessen), %s; Pad %.2f; Kopf + Scheibe %.2f -> Oberkante x %.2f, "
+                  "Linse ab x %.2f: Luft %.2f mm; IR-Stern %.2f hoch: Luft zur Linse %.2f mm"
+                  % (len(e.stern_loecher()), e.STERN_SCHRAUBE, e.STERN_LOCH_ABST, "übereinander" if e.STERN_LOCH_WINKEL == 90 else "nebeneinander",
+                     e.STERN_PAD, e.STERN_KOPF_H, xs0 + e.STERN_PCB + e.STERN_KOPF_H, g["xl0"], g["xl0"] - (xs0 + e.STERN_PCB + e.STERN_KOPF_H),
+                     e.STERN_H_IR, g["xl0"] - (xs0 + e.STERN_H_IR)))
+            print("Taschen hinten: %d × %.0f tief, Vorderplatte %.0f mm voll; Gewinde vorne %.0f tief -> Steg zur Tasche %.1f mm"
+                  % (len(e.KL_TASCHEN), e.KL_TASCHE_TIEF, e.KL_T - e.KL_TASCHE_TIEF, e.STERN_GEW_TIEF, e.KL_T - e.STERN_GEW_TIEF - 0.5 - e.KL_TASCHE_TIEF))
         print("Wärme: Klotz %.1f g, %.1f J/K" % (th["m"], th["C"]))
         for k, v in th["faelle"].items():
             print("  %-22s Wärme %.2f W: 5 Min. ohne Abgabe +%.1f K, mit Abgabe +%.1f K; Dauer +%.0f K (tau %.0f Min.)"
@@ -130,13 +143,13 @@ def bild1(ziel, cr, plt):
     txt = ["Halter wie bisher links am Bügel (blau), gleiche Kippachse wie der Kopf.",
            "Klotz %.0f × %.0f × %.0f, Schacht %.1f tief × %.1f breit × %.1f hoch (mit Deckel)." % (e.KL_B, e.KL_T, e.KL_H, g["xf"] - g["xr"], g["y_in"] - g["y_out"], g["zt"] - g["zb"]),
            "Lampenfach %.1f mm (Runde 9: 36,4), Bügel %.1f breit (Runde 9: 120,4)." % (z["breite"], z["buegel"]),
-           "Kippend %.0f g (Runde 9: 152 g), Schwerpunkt x %+.2f / z %+.2f mm," % (z["m"], z["c"][0], z["c"][2]),
+           "Kippend %.0f g (Runde 10: 200 g), Schwerpunkt x %+.2f / z %+.2f mm," % (z["m"], z["c"][0], z["c"][2]),
            "Haltemoment %.1f mNm = %.1f %% des MG90S." % (z["Mmax"] * 1e3, z["Mmax"] / e.MG90S_STALL[0] * 100),
            "Kollision (check6, ±70°): siehe Pruefung_v6.txt."]
     for i, t_ in enumerate(txt):
         ax.text(0.0, 0.95 - i * 0.13, t_, fontsize=9.5, va="top", wrap=True)
-    _head(fig, "1 · Runde 10: Scheinwerfer mit Alu-Klotz am Bügel – Gesamtansicht")
-    fig.savefig(os.path.join(ziel, "lampe10_1_Gesamtansicht.png")); plt.close(fig)
+    _head(fig, "1 · Runde %d: Scheinwerfer mit Alu-Klotz am Bügel – Gesamtansicht" % RN)
+    fig.savefig(os.path.join(ziel, "lampe%d_1_Gesamtansicht.png" % RN)); plt.close(fig)
 
 
 def _halter_teile(explo=False):
@@ -170,8 +183,10 @@ def bild2(ziel, cr, plt):
     _ax(fig, [0.52, 0.47, 0.47, 0.48], img, "zusammengebaut (Blick hinten innen: Nabe, Rohr-Loch, Klemmschraube)")
     ax = fig.add_axes([0.53, 0.02, 0.46, 0.43]); ax.set_axis_off()
     steps = ["Montage (Vorschlag):",
-             "1. Sterne mit Wärmeleitkleber auf den Klotz (weiss oben, IR unten), Litzen durch die 2 Löcher Ø3 nach hinten.",
-             "2. Schacht auf die Vorderseite legen, Linsen von innen in die Fassungen (Schulter Ø18 hält sie vorne).",
+             ("1. Wärmeleitpad (0,25) + Stern auf den Klotz, je 2 × M3 × 6 Linsenkopf mit Kunststoff-Scheibe (weiss oben,"
+              if e.stern_loecher() else "1. Sterne mit Wärmeleitkleber auf den Klotz (weiss oben, IR unten), Litzen durch die 2 Löcher Ø3 nach hinten."),
+             ("   IR unten; Lochbild am echten Stern nachmessen!), Litzen durch die 2 Löcher Ø3 nach hinten." if e.stern_loecher() else ""),
+             "2. Schacht auf die Vorderseite legen, beide Linsen von innen in die Fassungen (Schulter Ø18 hält sie vorne).",
              "3. Klotz von oben einschieben – die Sterne laufen in der Rinne vorne, bis über den Linsen (0,25 mm Luft).",
              "4. 2 × M3 × 8 von hinten durch die Rückwand in den Klotz.",
              "5. Litzen in der Rille hinten (innen) nach unten bis zur Achse, durch die Rille innen ins Rohr 10 × 1.",
@@ -180,10 +195,11 @@ def bild2(ziel, cr, plt):
              "7. Halter auf das Rohr (Klemmschraube M3 von oben), Stift Ø5 von aussen durch das 685 (kleben).",
              "Ablauf Ø4 hinten unten: Wasser; als Kabelauslass möglich,",
              "   aber ein Kabel aussen um die Mittellasche stösst beim Kippen (nicht empfohlen)."]
+    steps = [x for x in steps if x]
     for i, t_ in enumerate(steps):
-        ax.text(0.0, 0.98 - i * 0.09, t_, fontsize=9.2, va="top", weight="bold" if i == 0 else None)
+        ax.text(0.0, 0.98 - i * 0.082, t_, fontsize=9.2, va="top", weight="bold" if i == 0 else None)
     _head(fig, "2 · Explosion: Klotz von oben einschieben")
-    fig.savefig(os.path.join(ziel, "lampe10_2_Explosion_Klotz_von_oben.png")); plt.close(fig)
+    fig.savefig(os.path.join(ziel, "lampe%d_2_Explosion_Klotz_von_oben.png" % RN)); plt.close(fig)
 
 
 def bild3(ziel, cr, plt):
@@ -223,11 +239,13 @@ def bild3(ziel, cr, plt):
             ("Rundungen", "Profil R %.0f (oben R %.0f), Kanten R %.0f, aussen R %.0f" % (e.SH_R_PROFIL, e.SH_R_PROFIL_OBEN, e.SH_R_KANTE, e.SH_R_AUSSEN)),
             ("Gedruckt (Schätzung)", "Schacht %.0f g, Deckel %.0f g" % (z["km"]["schacht"][0], z["km"]["deckel"][0])),
             ("Material", "ASA (Wärme), nicht PLA")]
+    if e.stern_loecher():
+        rows.insert(5, ("Sterne (Runde 11)", "%d × %s geschraubt + Pad %.2f; Linse vor weiss UND IR" % (len(e.stern_loecher()), e.STERN_SCHRAUBE, e.STERN_PAD)))
     for i, (a, b) in enumerate(rows):
-        ax.text(0.0, 0.97 - i * 0.115, a, fontsize=9.5, weight="bold", va="top")
-        ax.text(0.0, 0.92 - i * 0.115, b, fontsize=9.5, va="top")
-    _head(fig, "3 · Lampenhalter Runde 10 (Schacht 08 + Deckel 19): Ansichten und Schnitte")
-    fig.savefig(os.path.join(ziel, "lampe10_3_Halter_Ansichten.png")); plt.close(fig)
+        ax.text(0.0, 0.97 - i * 0.105, a, fontsize=9.5, weight="bold", va="top")
+        ax.text(0.0, 0.92 - i * 0.105, b, fontsize=9.5, va="top")
+    _head(fig, "3 · Lampenhalter Runde %d (Schacht 08 + Deckel 19): Ansichten und Schnitte" % RN)
+    fig.savefig(os.path.join(ziel, "lampe%d_3_Halter_Ansichten.png" % RN)); plt.close(fig)
 
 
 def bild4(ziel, plt):
@@ -263,6 +281,17 @@ def bild4(ziel, plt):
         ax.text(X0 + B / 2, z_ - 3.5, "Stern Ø20\n" + nm, ha="center", va="top", fontsize=7.5, color="#36c")
     for y_, z_ in e.KL_DRAHT:
         ax.add_patch(mp.Circle((X0 + y_, z_), e.KL_DRAHT_D / 2, fc="white", ec="k", lw=1.0))
+    SL = e.stern_loecher()
+    kern = e.stern_kern() if SL else 0
+    for y_, z_ in SL:                                   # Runde 11: Gewinde für die Sterne
+        ax.add_patch(mp.Circle((X0 + y_, z_), kern / 2, fc="white", ec="#c00", lw=1.0))
+        ax.add_patch(mp.Circle((X0 + y_, z_), {"M3": 1.5, "M2": 1.0}[e.STERN_SCHRAUBE], fc="none", ec="#c00", lw=0.6))
+    if SL:
+        z_a, z_b = SL[0][1], SL[1][1]
+        dim((X0 + B, z_a), (X0 + B, z_b), 23, "%.1f*" % abs(z_b - z_a), horiz=False)
+        ax.annotate("4 × %s, %.0f tief (*Lochabstand am\nechten Stern nachmessen!)" % (e.STERN_SCHRAUBE, e.STERN_GEW_TIEF),
+                    (X0 + SL[3][0] + 1.5, SL[3][1]), (X0 + B + 1.5, H - 15), fontsize=8, color="#c00",
+                    arrowprops=dict(arrowstyle="-", lw=0.6, color="#c00"))
     ax.text(X0 + B / 2, H + 9, "Vorderseite (Sterne)\nBlick von vorne", ha="center", fontsize=11, weight="bold")
     dim((X0, H), (X0 + B, H), 4, "%.0f" % B)
     dim((X0, 0), (X0, H), -6, "%.0f" % H, horiz=False)
@@ -283,6 +312,12 @@ def bild4(ziel, plt):
         ax.plot([X1, X1 + Tt], [z_ + 1.5, z_ + 1.5], "k--", lw=0.5); ax.plot([X1, X1 + Tt], [z_ - 1.5, z_ - 1.5], "k--", lw=0.5)
     for z_ in zs:
         ax.add_patch(mp.Rectangle((X1 + Tt, z_ - 10), 1.6, 20, fc="none", ec="#36c", lw=0.8, ls="--"))
+    for y_, z_ in SL:
+        ax.add_patch(mp.Rectangle((X1 + Tt - e.STERN_GEW_TIEF, z_ - kern / 2), e.STERN_GEW_TIEF, kern, fc="none", ec="#c00", lw=0.7, ls="--"))
+    for (y0, y1, z0, z1) in e.KL_TASCHEN:
+        ax.add_patch(mp.Rectangle((X1, z0), e.KL_TASCHE_TIEF, z1 - z0, fc="none", ec="#080", lw=0.8, ls="--"))
+    if e.KL_TASCHEN:
+        dim((X1, -2), (X1 + e.KL_TASCHE_TIEF, -2), -4, "%.0f" % e.KL_TASCHE_TIEF)
     ax.text(X1 + Tt / 2, H + 9, "Seite\n(links hinten, rechts vorne)", ha="center", fontsize=11, weight="bold")
     dim((X1, H), (X1 + Tt, H), 4, "%.0f" % Tt)
     dim((X1, 0), (X1, e.KL_M3[0][1]), -5, "%.0f" % e.KL_M3[0][1], horiz=False)
@@ -297,29 +332,46 @@ def bild4(ziel, plt):
         axis_cross(X2 + yb, z_, 1.5)
     for y_, z_ in e.KL_DRAHT:
         ax.add_patch(mp.Circle((X2 + B - y_, z_), e.KL_DRAHT_D / 2, fc="white", ec="k", lw=1.0))
+    for (y0, y1, z0, z1) in e.KL_TASCHEN:               # Runde 11: Taschen (Blick von hinten: gespiegelt)
+        ax.add_patch(mp.FancyBboxPatch((X2 + B - y1 + e.KL_TASCHE_R, z0 + e.KL_TASCHE_R), y1 - y0 - 2 * e.KL_TASCHE_R, z1 - z0 - 2 * e.KL_TASCHE_R,
+                                       boxstyle="round,pad=%.1f" % e.KL_TASCHE_R, fc="#cfe8cf", ec="#080", lw=0.9))
+    if e.KL_TASCHEN:
+        t0 = e.KL_TASCHEN[0]
+        dim((X2 + B - t0[1], t0[2]), (X2 + B - t0[0], t0[2]), -5, "%.0f" % (t0[1] - t0[0]))
+        dim((X2 + B, t0[2]), (X2 + B, t0[3]), 22, "%.0f" % (t0[3] - t0[2]), horiz=False)
+        t2 = e.KL_TASCHEN[2]
+        dim((X2 + B - t2[1], t2[3]), (X2 + B - t2[0], t2[3]), 3, "%.1f" % (t2[1] - t2[0]))
+        ax.text(X2, -12, "4 Taschen %.0f tief, R %.0f\n(Lage in der Tabelle)" % (e.KL_TASCHE_TIEF, e.KL_TASCHE_R), fontsize=8, color="#080")
     ax.text(X2 + B / 2, H + 9, "Rückseite\nBlick von hinten", ha="center", fontsize=11, weight="bold")
     dim((X2, H), (X2 + B - e.KL_M3[0][0], H), 4, "%.0f" % (B - e.KL_M3[0][0]))
     dim((X2 + B, e.KL_DRAHT[0][1]), (X2 + B, e.KL_DRAHT[1][1]), 6, "%.0f" % (e.KL_DRAHT[1][1] - e.KL_DRAHT[0][1]), horiz=False)
     dim((X2 + B, 0), (X2 + B, e.KL_DRAHT[0][1]), 14, "%.1f" % e.KL_DRAHT[0][1], horiz=False)
     ax.text(X2 + B - e.KL_M3[0][0] + 2, e.KL_M3[0][1] - 4, "2 × M3\n6 tief", fontsize=8)
     # Draufsicht klein bei x 130
-    X3 = 130.0
+    X3 = 150.0
     ax.add_patch(mp.Rectangle((X3, H - Tt), B, Tt, **kw))
     ax.text(X3 + B / 2, H + 9, "oben", ha="center", fontsize=11, weight="bold")
     ax.text(X3 + B / 2, H - Tt - 2, "vorne", ha="center", va="top", fontsize=8)
     dim((X3 + B, H - Tt), (X3 + B, H), 4, "%.0f" % Tt, horiz=False)
     notes = ["Werkstoff: Alu EN AW-6060 oder 6082 (AlMgSi), blank oder natur eloxiert (Gewinde vor dem Eloxieren schneiden).",
              "Toleranzen: Breite 24 und Tiefe 15 −0,1/−0,2 (Schacht 24,4 × 15,4), Höhe 64 ±0,1; alle Kanten 0,5 × 45° gebrochen.",
-             "Vorderseite plan (Ebenheit 0,05, Ra ≤ 1,6) – Wärmeübergang zu den Sternen; Sterne mit Wärmeleitkleber (Annahme).",
+             ("Vorderseite plan (Ebenheit 0,05, Ra ≤ 1,6) – Wärmeübergang zu den Sternen; Sterne geschraubt (%d × %s, %.0f tief) mit Wärmeleitpad %.2f."
+              % (len(SL), e.STERN_SCHRAUBE, e.STERN_GEW_TIEF, e.STERN_PAD) if SL else
+              "Vorderseite plan (Ebenheit 0,05, Ra ≤ 1,6) – Wärmeübergang zu den Sternen; Sterne mit Wärmeleitkleber (Annahme)."),
+             ("Gewinde Sterne: y 12, z %s – LOCHABSTAND %.0f IST EINE ANNAHME (Datenblatt nur «M3»): AM ECHTEN STERN NACHMESSEN, dann bohren."
+              % (" / ".join("%g" % z for _y, z in SL), e.STERN_LOCH_ABST) if SL else ""),
+             ("Taschen hinten %.0f tief (Fräser R %.0f), y/z: %s – Vorderplatte %.0f mm bleibt voll." % (e.KL_TASCHE_TIEF, e.KL_TASCHE_R,
+              "; ".join("%g–%g / %g–%g" % t for t in e.KL_TASCHEN), e.KL_T - e.KL_TASCHE_TIEF) if e.KL_TASCHEN else ""),
              "Sterne: Mitte bei y 12 (Mitte Breite), z 15 (IR) und 49 (weiss), Mitte–Mitte 34. Litzenlöcher Ø3 durch: y 18 / z 27,5 und 36,5.",
              "Rückseite: 2 × M3, 6 tief (Kernloch Ø2,5 × 7), bei y 9 (von aussen) / z 12 und 52 – Schrauben M3 × 8 durch die Rückwand 4.",
              "Volumen ca. %.1f cm³ -> ca. %.0f g (Dichte 2,70). Koordinaten: y ab der Aussenseite (Seite zur linken Lasche), z ab unten." % (e.kl_masse()["v_klotz"], e.kl_masse()["klotz"][0])]
+    notes = [x for x in notes if x]
     for i, t_ in enumerate(notes):
         ax.text(-12, -30 - i * 4.6, t_, fontsize=10, va="top")
-    ax.set_xlim(-14, 165); ax.set_ylim(-60, H + 18)
-    fig.text(0.01, 0.985, "4 · Alu-Klotz für die Scheinwerfer – Mass-Zeichnung (mm), 1 Stück", fontsize=13, weight="bold", va="top")
+    ax.set_xlim(-14, 182); ax.set_ylim(-30 - len(notes) * 4.6 - 4, H + 18)
+    fig.text(0.01, 0.985, "4 · Alu-Klotz für die Scheinwerfer – Mass-Zeichnung (mm), 1 Stück, Runde %d" % RN, fontsize=13, weight="bold", va="top")
     fig.text(0.99, 0.985, MW, fontsize=8, color="#b00", ha="right", va="top")
-    fig.savefig(os.path.join(ziel, "lampe10_4_Alu_Klotz_Masszeichnung.png")); plt.close(fig)
+    fig.savefig(os.path.join(ziel, "lampe%d_4_Alu_Klotz_Masszeichnung.png" % RN)); plt.close(fig)
 
 
 def bild5(ziel, cr, plt):
@@ -329,8 +381,8 @@ def bild5(ziel, cr, plt):
     for i, (v, nm) in enumerate((([1.0, -0.6, 0.5], "vorne"), ([-1.0, 0.6, 0.4], "hinten"))):
         img, proj = cr.render({"klotz": k}, v, W=520, H=620, zoom=0.95)
         _ax(fig, [i * 0.5, 0.02, 0.5, 0.9], img, nm)
-    _head(fig, "5 · Alu-Klotz 24 × 15 × 64 (3D)")
-    fig.savefig(os.path.join(ziel, "lampe10_5_Alu_Klotz_3D.png")); plt.close(fig)
+    _head(fig, "5 · Alu-Klotz 24 × 15 × 64 (3D)" + (", Runde 11: Gewinde vorne, 4 Taschen hinten" if e.KL_TASCHEN else ""))
+    fig.savefig(os.path.join(ziel, "lampe%d_5_Alu_Klotz_3D.png" % RN)); plt.close(fig)
 
 
 def bilder(ziel=None, sel=()):

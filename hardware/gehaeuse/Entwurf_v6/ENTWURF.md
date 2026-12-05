@@ -1,17 +1,71 @@
-# Gehäuse v6 – Entwurf Runde 1–10 und Druckfassung Beta (30.11. – 05.12.2026)
+# Gehäuse v6 – Entwurf Runde 1–11 und Druckfassung Beta (30.11. – 06.12.2026)
 
-**Entwurf + Beta-Druckfassung (ungetestet).** Kein Release, `bau.json` und alle Bau-Infos bleiben unverändert; die Beta-STL
+**Entwurf + Beta-Druckfassung (ungetestet).** Kein Release, `bau.json` und die Bau-Infos von v5 bleiben unverändert (Bau-Infos v6 ab Runde 11 nachgezogen); die Beta-STL
 liegen in [`../Druckdateien_v6_Test/`](../Druckdateien_v6_Test/LIESMICH.md).
 v5.x ist unverändert. Quelle: [`../Quellcode/v6/v6_entwurf.py`](../Quellcode/v6/v6_entwurf.py) (nutzt v5 / v52 / pantilt nur
 lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während eines Aufrufs um, die Datei bleibt gleich).
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: Standard ist jetzt Runde 10 (`V6_RUNDE=10`, Runde 9 mit `V6_RUNDE=9`, Runde 8 mit `V6_RUNDE=8`); die Bilder der Runde 7 mit
+Im Ordner `Quellcode/v6/`: Standard ist jetzt Runde 11 (`V6_RUNDE=11`, Runde 10 mit `V6_RUNDE=10`, Runde 9 mit `V6_RUNDE=9`, Runde 8 mit `V6_RUNDE=8`); die Bilder der Runde 7 mit
 `V6_RUNDE=7 V6_OUT=<ordner> python3 v6_entwurf.py bilder` (ca. 8 Min.; ältere Runden mit `V6_RUNDE=6 / 5 / 4 … bilder`), `… festigkeit` (Rohr / Nabe / Lager), Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
 `… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
+
+## Runde 11 (06.12.2026): Sterne geschraubt, Linse auch vor IR, Klotz mit Taschen, Bau-Infos v6 nachgezogen
+
+**Auftrag des Besitzers (✅ 05.12.2026):** Kabel weiter durchs Rohr; Sterne auf dem Alu-Klotz **schrauben** (M3 / M2 +
+Wärmeleitpad), Lochbild als Parameter; Linse auch vor der IR-LED; Klotz hinten leichter (mehrere kleine Taschen, Gewinde und
+Wärmeweg nicht schwächen); Bau-Infos v6 nachziehen («Ja, mit dem nächsten Beta»). Quelle: `v6_entwurf.py` Abschnitt «RUNDE 11»
+(`R11`, `STERN_…`, `KL_TASCHEN`), Bilder / Zahlen `python3 v6_lampe10.py bilder | zahlen` (Runde 10: `V6_RUNDE=10`).
+
+| ![](lampe11/lampe11_1_Gesamtansicht.png) | 1 · Gesamtansicht, Kippen ±70° |
+|---|---|
+| ![](lampe11/lampe11_2_Explosion_Klotz_von_oben.png) | 2 · Explosion + Montage (Sterne schrauben, Linsen, Klotz von oben, Deckel) |
+| ![](lampe11/lampe11_3_Halter_Ansichten.png) | 3 · Halter: Ansichten, Schnitte, Masse |
+| ![](lampe11/lampe11_4_Alu_Klotz_Masszeichnung.png) | 4 · Mass-Zeichnung Alu-Klotz mit Gewinden vorne und Taschen (Tabelle: [`lampe11/Alu_Klotz_Masse.md`](lampe11/Alu_Klotz_Masse.md)) |
+| ![](lampe11/lampe11_5_Alu_Klotz_3D.png) | 5 · Alu-Klotz 3D (vorne / hinten) |
+
+- **Sterne geschraubt:** je Stern 2 × **M3 × 6** Linsenkopf ISO 7380 mit **Kunststoff-Scheibe** 0,5 (Datenblatt ILS:
+  «mounting holes using M3 screws», Metallschrauben isolieren), dazwischen **Wärmeleitpad 0,25**. Gewinde im Klotz vorne
+  4 × M3, 5 tief, bei y 12 / z 7,5 · 22,5 · 41,5 · 56,5. **Lochbild = Annahme (15 mm übereinander): am echten Stern
+  nachmessen**, bevor der Klotz gefertigt wird – Parameter `STERN_LOCH_ABST`, `STERN_LOCH_WINKEL` (90 / 0), `STERN_SCHRAUBE`
+  (M3 / M2). Schraubenköpfe 0,7 mm unter dem Rand der Linse; Rinne im Schacht unten 1 mm tiefer für den unteren Kopf.
+- **Linse vor weiss UND IR** (2 × Carclo 10196): der IR-Stern ist mit seiner 50°-Linse 4,2 hoch (weiss 3,85) – die
+  Linsenfassungen liegen jetzt 0,25 vor dem höheren Stern (+0,6 mm), der Schacht ist 35,5 statt 34,9 tief. Ob die Carclo
+  10196 optisch zur IR-LED (OSLON Black mit eigener Linse) passt, ist nicht geprüft (Probe: Lichtfleck an der Wand).
+- **Klotz leichter:** 4 Taschen hinten, 7 tief, Ecken R 2 (Fräser Ø4): neben den M3 hinten, den Litzenlöchern und den
+  Kanten (Stege ≥ 2,5 / Rand 2,5–3). Die **Vorderplatte bleibt 8 mm voll** (Wärmeweg Stern → Klotz unverändert), Steg Gewinde
+  vorne ↔ Tasche 2,5. **51 g statt 61 g** (−10 g).
+- **Schwerpunkt** neu ausgeglichen: Klotz-Mitte x **−8,4** (Runde 10: −7,0).
+- **Kabel:** wie Runde 10 durchs Rohr (Rille hinten → Rille innen → Durchgang Ø7 → Rohr 10 × 1 → Seitendeckel → Kopf).
+
+| | Runde 10 | **Runde 11** |
+|---|---|---|
+| Alu-Klotz | 61 g | **51 g** (4 Taschen) |
+| Halter-Gruppe (Schacht 40, Deckel 3, Klotz, Sterne + 2 Linsen 7, Schrauben + Pads 2, Rohr + Stift 7, LED 1) | 120 g | **113 g** |
+| kippend gesamt | 200 g | **192 g** |
+| Schwerpunkt | x +0,08 / z +0,28 mm | **x +0,02 / z +0,28 mm** |
+| Haltemoment max (±70°) | 0,57 mNm | **0,51 mNm = 0,3 %** des MG90S |
+| Anfahren (524 rad/s²) | 50 mNm = 28 % | **49 mNm = 28 %** |
+| Schacht (08) | 34,9 × 31,4 × 66,6 | **35,5 × 31,4 × 66,6** (+ Deckel 69,1, LED-Sockel 72,1) |
+| Wärme 5 Min. ohne Abgabe: 1 Stern / beide | +8 / +16 K | **+9,8 / +19,5 K** (Klotz 46 J/K) |
+
+**Prüfung Runde 11** (`check6.py`, `Druckdateien_v6_Test/Pruefung_v6.txt`): **Kollision Pan ±90° / Neigung ±70° alles OK**
+(Halter ↔ Bügel links 1,8 mm, Halter ↔ Drehteller 9,9, ↔ Bügel rechts 25,3, ↔ Klemme 27,6, ↔ Schlaufe 19,3 (Soll 9,5);
+Kopf wie bisher 1,8 / 2,6). Passungen: beide Linsenfassungen Ø20,37 (Soll 20,3), Öffnung Ø18,05, M3 / M2 / Stift wie Runde 10.
+Wand 08 / 19 wie Runde 10 (Bund am Rohr 0,7, Kabeldurchgang 0,9, Innenwand an der Rille 1,4 – gewollt / klein); Überhang 08
+neu eine winzige Insel 0,5 mm² (Rinne-Ecke, nicht weiter untersucht), sonst wie Runde 10. STL 08 und 19 neu.
+
+**Bau-Infos v6 nachgezogen** (`Druckdateien_v6_Test/`): Teile- und Einkaufsliste (Alu-Klotz statt Becher + Fischer ICK + Alu-
+Scheiben, Sternschrauben + Kunststoff-Scheiben, Pads, 2 Linsen, Teil 19), Montage (Lochbild nachmessen, Sterne schrauben,
+Linsen einlegen, Klotz von oben, Deckel, Verkabelung durchs Rohr, Test höchstens 5 Min. am Stück), LIESMICH (Nachmessen).
+
+### Offene Punkte Runde 11
+- **Lochbild der ILS-Sterne nachmessen** (Abstand, Lage, M3 oder M2) – erst dann den Klotz fertigen lassen.
+- Carclo 10196 vor der IR-LED: Lichtbild prüfen (oder ohne Linse 50°, die Fassung bleibt).
+- MoveEye begrenzt die Einschaltdauer (5 Min., dann Pause): eigener Zweig `mw-licht-pause`, noch nicht veröffentlicht.
 
 ## Runde 10 (05.12.2026): Scheinwerfer mit Alu-Klotz statt Bechern + Fischer-Kühlkörpern
 

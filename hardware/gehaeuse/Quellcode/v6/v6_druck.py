@@ -17,7 +17,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ.setdefault("V6_RUNDE", "10")
+os.environ.setdefault("V6_RUNDE", "11")
 import v6_entwurf as e                     # noqa: E402  (setzt auch den Pfad auf Quellcode/)
 from csg import *                          # noqa: E402,F401,F403
 import csg                                 # noqa: E402

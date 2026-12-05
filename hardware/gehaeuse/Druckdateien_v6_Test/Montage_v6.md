@@ -15,19 +15,32 @@
 5. **Kamera-Flachkabel** rechts neben dem Pi hoch, unter dem Deckel nach hinten zur Kammklemme.
 6. **Kopf (06):** Camera Module 3 oben (Linse oben links von vorne gesehen), Thermal-90 darunter, Linsen genau
    übereinander; Tilt-Servo wie v5. Kabel hinten unten aus dem Kabelschlitz.
-7. **Lampen:** je Becher Linse (nur weiss: Carclo 10196) von hinten bis an die Schulter, Stern (Litzen in die Kerbe),
-   Alu-Scheibe Ø20 × 2, Wärmeleitpad, Kühlkörper (Fischer ICK LED R 23,5 × 14, mit Wärmeleitfolie auf die Scheibe kleben);
-   je 2 Madenschrauben M2 × 4 leicht anziehen. Status-LED von unten in den Sockel, Diffusor (14) oben eindrücken.
-   Litzen durch den Kanal hinten zur Nabe.
+7. **Lampen (Runde 11: Alu-Klotz, Schacht 08 + Deckel 19):**
+   1. **Vorher:** Lochbild am echten ILS-Stern nachmessen (Modell: 2 × M3, 15 mm übereinander – **Annahme**); den Klotz
+      erst danach fertigen / bohren lassen (`../Entwurf_v6/lampe11/Alu_Klotz_Masse.md`).
+   2. **Sterne schrauben:** je Stern ein Wärmeleitpad 0,25 auf den Klotz, Stern drauf (weiss oben, IR unten), je 2 × M3 × 6
+      Linsenkopf mit **Kunststoff-Scheibe** (Stern isolieren) – nur handfest. Litzen durch die 2 Löcher Ø3 nach hinten.
+   3. **Linsen einlegen:** Schacht (08) auf die Vorderseite legen, **beide** Linsen Carclo 10196 (vor weiss und IR) von
+      innen in die Fassungen, bis an die Schulter Ø18.
+   4. **Klotz von oben** einschieben – die Sterne laufen in der Rinne vorne bis über die Linsen (0,25 mm Luft zur IR-LED).
+      2 × M3 × 8 von hinten durch die Rückwand in den Klotz.
+   5. **Litzen** in die Rille hinten (Innenseite) legen, nach unten bis auf Höhe der Achse, durch die Rille innen ins Rohr
+      (siehe 7a).
+   6. **Deckel (19):** Status-LED von unten in den Deckel, Beine im Kanal unter dem Deckel in die Rille, Diffusor (14) oben
+      eindrücken; Deckel mit 3 × M2 × 8 selbstschneidend – der Zapfen drückt 0,1 mm auf den Klotz (bei Spiel Pad 0,5).
+7a. **Verkabelung durchs Rohr:** Litzen weiss (2), IR (2) und Status-LED (2–4) aus der Rille durch den Durchgang Ø7 ins Rohr
+   10 × 1 (innen Ø8, ca. 9 von 50 mm² belegt), durch den Seitendeckel in den Kopf, mit den Kopfkabeln hinten unten aus dem
+   Kabelschlitz in die Kabelschlaufe. Nichts biegt beim Kippen (Rohr = Kippachse). Unten: weiss an MOSFET-Modul PCA9685
+   Kanal 2, IR an Kanal 3 (wie v5, Vorwiderstand nach Stern-Datenblatt). **Vor dem Einziehen** die Litzen beschriften.
 8. **Bügel (Runde 9):** Lager 61800 in die mittlere Lasche und Lager 685 in die linke Lasche von Teil 05 einpressen
    (gerade, nur auf den Aussenring drücken). Je 4 Gewindeeinsätze von unten in den Boden von Teil 04 und 05 (Lötkolben).
    Einarmiges Servo-Horn (MG90S-Zubehör) in die Tasche innen in der rechten Lasche (Teil 04), Arm nach unten, 2 Schrauben.
 9. **Drehteller (03):** Pan-Horn von unten in die Tasche (4 Schrauben wie v5). **Teil 04** in die Mulde legen, 4 × M3 × 8
    von unten durch die Senkungen in die Einsätze. Kopf (mit Seitendeckel, Rohr 10 × 1 eingeklebt, Litzen durch das Rohr)
    mit der Servo-Welle in das Horn der rechten Lasche schieben.
-10. **Lampenhalter (08)** zwischen linke und mittlere Lasche von Teil 05 stellen, **Teil 05** in der Mulde von links her
+10. **Lampenhalter (08, mit Klotz und Deckel 19)** zwischen linke und mittlere Lasche von Teil 05 stellen, **Teil 05** in der Mulde von links her
     auf das Rohr schieben (Rohr durch das 61800 in die Nabe des Halters) bis an die Fuge, 4 × M3 × 8 von unten. Stift Ø5 × 18
-    von aussen durch das 685 in die Aussenplatte des Halters schieben und kleben (2K / Loctite 638, auch im Innenring).
+    von aussen durch das 685 in die Aussenwand des Schachts schieben und kleben (2K / Loctite 638, auch im Innenring).
     Klemmschraube M3 × 8 der Nabe nur so fest, dass der Halter nicht rutscht – die Nabe ist die **Sollbruchstelle**.
     Kopf von Hand ganz nach oben und unten kippen: läuft leicht, nichts streift.
 11. **Pan:** Kugeln in die Rille, Drehteller mit Bügel auf die Servo-Welle, Mittelschraube durch das Loch Ø6,5 in der Fuge
@@ -42,4 +55,6 @@
 14. **Deckel** auf das Unterteil (Dichtfalz rundum), 6 × M3 × 10.
 15. **Rückwand:** Buchsen und Schalter selbst bohren – Bohrfläche 60 × 40 mm hinten links (dahinter 30 mm frei); die Kabel
     unter dem Deckel laufen über dem freien Raum.
-16. Test: Pan / Tilt über den ganzen Bereich langsam fahren, Lampen 10 Min. an (Kühlkörper handwarm, unter ca. 60 °C).
+16. Test: Pan / Tilt über den ganzen Bereich langsam fahren, Lampen **höchstens 5 Min. am Stück** an (beide Sterne: ca.
+    +20 K am Klotz gerechnet), danach Pause; der Klotz soll handwarm bleiben (unter ca. 55 °C). MoveEye begrenzt die
+    Einschaltdauer selbst (5 Min., dann Pause – kommt mit einer der nächsten MoveEye-Versionen).
