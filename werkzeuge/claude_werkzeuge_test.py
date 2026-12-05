@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import threading
 import time
 
@@ -49,7 +50,7 @@ SCRIPT = {   # keyword in the first user message -> rounds; a round = [("text", 
     "BILD": [[("tool", "backpack_read", {"path": "bild.png"})], [("text", "Ein Bild.")]],
     "AUSBRUCH": [[("tool", "backpack_read", {"path": "../f/x.json"}), ("tool", "backpack_read", {"path": "/etc/passwd"}),
                   ("tool", "backpack_write", {"path": "../../boese.md", "content": "x"}), ("tool", "backpack_read", {"path": "Familie/geheim.txt"}),
-                  ("tool", "backpack_read", {"path": "link.txt"}), ("tool", "backpack_delete", {"path": "notizen/einkauf.md"}),
+                  ("tool", "backpack_read", {"path": "link.txt"}), ("tool", "backpack_delete", {"path": "../Familie/geheim.txt"}),
                   ("tool", "backpack_list", {"path": "../"})], [("text", "Nichts ging.")]],
     "GROSS": [[("tool", "backpack_write", {"path": "gross.txt", "content": "x" * (2 * 1024 * 1024)})], [("text", "Zu gross.")]],
     "CODE": [[("text", "Ich rechne."), ("srv", "bash_code_execution", {"command": "python3 plot.py"},
@@ -65,6 +66,12 @@ SCRIPT = {   # keyword in the first user message -> rounds; a round = [("text", 
     "ANGEKUENDIGT": [[("text", "Ich liste den Ordner auf."), ("tool", "backpack_list", {"path": ""})],
                      [("srv", "bash_code_execution", {"command": "ls"}, {"type": "bash_code_execution_result", "stdout": "", "stderr": "", "return_code": 0,
                                                                         "content": []}), ("stop", "max_tokens")]],
+    "VERSCHIEB": [[("tool", "backpack_move", {"path": "gesicht.svg", "to": "archiv/gesicht2.svg"}), ("tool", "backpack_delete", {"path": "b.txt"})],
+                  [("text", "Sag bitte die Formel.")]],
+    "PAPIERKORB": [[("tool", "backpack_delete", {"path": "🗑/b.txt"}), ("tool", "backpack_write", {"path": "🗑/x.md", "content": "x"}),
+                    ("tool", "backpack_move", {"path": "a.txt", "to": "🗑/a.txt"}), ("tool", "backpack_delete", {"path": "notizen/"})], [("text", "Ging nicht.")]],
+    "SVGNEU": [[("tool", "backpack_write", {"path": "bild.svg", "content": "<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script><circle r='5'/></svg>"})],
+               [("text", "Angelegt.")]],
     "SANDBOX": [[("tool", "backpack_to_sandbox", {"path": "notizen/einkauf.md"})], [("text", "In der Sandbox.")]],
 }
 
@@ -214,7 +221,7 @@ n0 = len(cl.reqs)
 j, e = ask("SCHREIB bitte eine Einkaufsliste")
 b0 = cl.reqs[n0]["body"]
 tn = [t.get("name") for t in b0.get("tools") or []]
-ok("backpack_write" in tn and "backpack_read" in tn and "backpack_list" in tn and not any("delete" in str(x) for x in tn), "Werkzeuge nur für den Ordner, kein Löschen: %s" % tn)
+ok("backpack_write" in tn and "backpack_read" in tn and "backpack_list" in tn and "backpack_delete" in tn and not any("empty" in str(x) for x in tn), "Werkzeuge nur für den Ordner, Löschen nur in den Papierkorb: %s" % tn)
 cx = [t for t in b0.get("tools") or [] if str(t.get("type", "")).startswith("code_execution")]
 ok(cx and cx[0]["type"] == "code_execution_20260521" and cx[0]["name"] == "code_execution" and "anthropic-beta" not in cl.reqs[n0]["h"], "Code-Ausführung: neueste Version, ohne Beta-Kopf")
 ok("«🤖 Claude»" in b0.get("system", "") and "temperature" not in b0, "Systemanweisung nennt nur den Ordner")
@@ -266,7 +273,7 @@ txt = json.dumps(res, ensure_ascii=False)
 ok(len(res) == 7 and all(r.get("is_error") for r in res), "7 Versuche, alle abgelehnt: %s" % [str(r.get("content"))[:40] for r in res])
 ok("GEHEIM-FAMILIE" not in txt and "AUSSERHALB-GEHEIM" not in txt and "root:" not in txt, "nichts aus anderen Ordnern, ausserhalb oder dem System")
 ok(not glob.glob(os.path.join(TZ["root"], "..", "boese.md")) and not any(k[1] == "boese.md" for k in files()), "«../../boese.md» nicht geschrieben")
-ok(("🤖 Claude › notizen", "einkauf.md") in files() and "does not exist" in str(res[5]["content"]), "kein Löschen (Werkzeug gibt es nicht)")
+ok(("🤖 Claude › notizen", "einkauf.md") in files() and res[5].get("is_error"), "Löschen ausserhalb abgelehnt, nichts gelöscht")
 # ---- size limits
 C["claude_file_mb"] = 1
 j, e = ask("GROSS schreiben")
@@ -315,6 +322,24 @@ n0 = len(cl.reqs)
 ask("Weiter", j["cid"])
 hist = json.dumps(cl.reqs[n0]["body"]["messages"], ensure_ascii=False)
 ok("[MoveEye: tools used in this answer: list" in hist and "ran code" in hist, "nächste Frage: Claude weiss, was die Werkzeuge taten")
+# ---- move / delete only after «So sei es»; deleting = into «🤖 Claude/🗑»; the trash is never emptied by Claude
+cidv = ask("VERSCHIEB und lösche")[0]["cid"]
+ok(("🤖 Claude", "gesicht.svg") in files() and ("🤖 Claude", "b.txt") in files() and len(ns["CCF"]["pending"].get(cidv) or []) == 2, "verschieben / löschen: zuerst nur gemerkt (2 Aktionen)")
+ask("ja", cidv)
+ok(("🤖 Claude", "gesicht.svg") in files() and ("🤖 Claude", "b.txt") in files() and cidv not in ns["CCF"]["pending"], "ohne «So sei es»: nichts verschoben, nichts gelöscht")
+ask("VERSCHIEB und lösche", cidv)
+n1 = len(cl.reqs)
+j, e = ask("So sei es", cidv)
+ok(("🤖 Claude › archiv", "gesicht2.svg") in files() and ("🤖 Claude › 🗑", "b.txt") in files() and ("🤖 Claude", "b.txt") not in files() and len(cl.reqs) == n1,
+   "«So sei es»: verschoben + in den Papierkorb, ohne Cloud: %r" % j["text"])
+ok(files()[("🤖 Claude › 🗑", "b.txt")].get("trash_from") == "b.txt" and {a["op"] for a in j["acts"]} == {"move", "trash"}, "Herkunft gemerkt, Zeilen im Chat")
+ok(any("moved «🤖 Claude/gesicht.svg» to «🤖 Claude/archiv/gesicht2.svg»" in x for x in logs) and any("to the trash" in x for x in logs), "Protokoll")
+ok(ns["ccf_write"]("b.txt", "nochmal")[0] and ns["ccf_do_delete"]("b.txt")[0] and ("🤖 Claude › 🗑", "b (2).txt") in files() or ("🤖 Claude › 🗑", "b(2).txt") in files() or
+   sum(1 for k in files() if k[0] == "🤖 Claude › 🗑") == 2, "gleicher Name im Papierkorb: eigener Name %s" % [k for k in files() if k[0] == "🤖 Claude › 🗑"])
+j, e = ask("PAPIERKORB leeren")
+res = cl.reqs[-1]["body"]["messages"][-1]["content"]
+ok(len(res) == 4 and all(r.get("is_error") for r in res) and not ns["CCF"]["pending"].get(j["cid"]), "Papierkorb leeren / hineinschreiben / hineinschieben / vollen Ordner löschen: abgelehnt %s" % [str(r.get("content"))[:40] for r in res])
+ok(("🤖 Claude › 🗑", "b.txt") in files() and ("🤖 Claude › notizen", "einkauf.md") in files(), "nichts verändert")
 # ---- an older tool version when the new one is refused
 cl.refuse_new = True; n0 = len(cl.reqs)
 j, e = ask("Hallo mit altem Modell")
@@ -325,15 +350,15 @@ cl.refuse_new = False
 C["claude_code_on"] = False; n0 = len(cl.reqs)
 ask("Hallo ohne Code")
 ok(not any("code" in str(t.get("type")) for t in cl.reqs[n0]["body"].get("tools") or []), "Code aus: kein Werkzeug code_execution")
-C["claude_files_on"] = False; C["claude_web_on"] = False; n0 = len(cl.reqs)
+C["claude_files_on"] = False; C["claude_web_on"] = False; C["claude_info_on"] = False; n0 = len(cl.reqs)
 ask("Hallo ohne alles")
 ok("tools" not in cl.reqs[n0]["body"], "beides aus: keine Werkzeuge")
-C.update(claude_files_on=True, claude_code_on=True, claude_web_on=True)
+C.update(claude_files_on=True, claude_code_on=True, claude_web_on=True, claude_info_on=True)
 # ---- OpenAI format: the folder yes, code no
 C["blinki_cloud_fmt"] = "openai"; n0 = len(cl.reqs)
 j, e = ask("LISTE im OpenAI-Format")
 b1 = cl.reqs[n0]["body"]
-ok([t["function"]["name"] for t in b1.get("tools") or []] == ["backpack_list", "backpack_read", "backpack_write", "backpack_mkdir"], "OpenAI: nur die Ordner-Werkzeuge, kein Code")
+ok([t["function"]["name"] for t in b1.get("tools") or []] == ["backpack_list", "backpack_read", "backpack_write", "backpack_mkdir", "backpack_move", "backpack_delete", "memory_save", "memory_change", "rule_change", "moveeye_info"], "OpenAI: Ordner-Werkzeuge (+ Regeln / Beschreibung), kein Code")
 ok(cl.reqs[-1]["body"]["messages"][-1]["role"] == "tool" and "notizen/" in cl.reqs[-1]["body"]["messages"][-1]["content"], "OpenAI: tool_calls → Ergebnis")
 C["blinki_cloud_fmt"] = "anthropic"
 # ---- by voice the same tools
@@ -391,6 +416,19 @@ def teil_b(datei, tmp, browser, bilder):
         c, r = api("/api/claude/conv", {"action": "get", "id": cid})
         acts = [a for m in r["conv"]["msgs"] for a in m.get("acts") or []]
         ok(any(a["k"] == "code" for a in acts) and any(a.get("op") == "saved" for a in acts), "über HTTP: Code und gespeicherte Datei im Gespräch")
+        c, r = api("/api/claude/ask", {"q": "SVGNEU bitte", "cid": cid})
+        t0 = time.time()
+        while time.time() - t0 < 30 and api("/api/claude/conv", {"action": "get", "id": cid})[1]["conv"]["job"]:
+            time.sleep(0.3)
+        c, r = api("/api/tausch?area=all&folder=" + urllib.parse.quote("🤖 Claude"))
+        sv = [f for f in r.get("files") or [] if f["name"] == "bild.svg"]
+        ok(sv and sv[0].get("svg") is True, "Rucksack: SVG mit Vorschau als Bild")
+        if sv:
+            import urllib.request as ur2
+            rs = op.open(ur2.Request(base + "/tausch/svg/" + sv[0]["id"], headers={"Authorization": "Basic " + base64.b64encode(("admin:" + K.PW).encode()).decode()}), timeout=20)
+            csp = rs.headers.get("Content-Security-Policy", "")
+            ok(rs.headers.get("Content-Type", "").startswith("image/svg+xml") and "sandbox" in csp and "default-src 'none'" in csp and "script" not in csp
+               and rs.headers.get("X-Content-Type-Options") == "nosniff", "/tausch/svg: image/svg+xml mit CSP sandbox, keine Skripte (%s)" % csp)
         if browser:
             from playwright.sync_api import sync_playwright
             os.makedirs(bilder, exist_ok=True)
@@ -415,7 +453,7 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.screenshot(path=os.path.join(bilder, "claude_code_%s.png" % name))
                     pg.evaluate("() => window.scrollTo(0, 0)")
                     pg.locator("#cc-tl > summary").click(); pg.wait_for_timeout(300)
-                    ok(pg.locator("#cc-tl .tg").count() == 3 and pg.locator("#cc-tl a[target=_blank]").count() == 2, "%s: «⚙️ Werkzeuge»: Ordner, Code, Internet, Kosten-Links" % name)
+                    ok(pg.locator("#cc-tl .tg").count() == 5 and pg.locator("#cc-tl a[target=_blank]").count() == 2, "%s: «⚙️ Werkzeuge»: Ordner, Code, Internet, Regeln, Beschreibung, Kosten-Links" % name)
                     pg.locator("#cc-tl").scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "claude_werkzeuge_%s.png" % name))
                     w = pg.evaluate("() => document.documentElement.scrollWidth")

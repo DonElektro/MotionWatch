@@ -23,6 +23,55 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.40.0: Claude-Chat: Papierkorb und Verschieben/Löschen nach «So sei es», SVG-Vorschau im Rucksack; Regeln 📏 und
+    Erinnerungen 🧠, Werkzeug moveeye_info; ⛶ Vollbild (/claude/voll), «Unterwegs» nach «Karte», kein Auto-Blättern, 👁
+    Live-Vorschau SVG/HTML; sprechendes Gesicht 🙂; 💰 Cloud-Kosten mit Budget, 80 %-Warnung und Sperre
+  * 4.39.1: Claude-Chat: Antworten nach Code und Werkzeugen nicht mehr abgeschnitten; bleibt eine Antwort ohne Ergebnis,
+    erscheint «Weiter ›»; SVG/JSON liest Claude direkt statt über die Sandbox.
+  * 4.39.0: Chatten mit Claude: Internetzugang (Websuche und Webseiten lesen, mit Quellen); Unterordner in «🤖 Claude» (Claude
+    und du im Rucksack), Code-Ergebnisse in Unterordner, SVG/JSON/Code lesen, SVG/JSON anlegen, Meldungen übersetzt, gelesene
+    Dateien nur als Zeile mit Symbol; Sprache am iPhone: Vorlesen nach Tippen freigeschaltet, Knopf «Antwort anhören»,
+    Zuhören-Test ohne Popup.
+  * 4.38.1: Updates: in der Entwicklungsphase konnte MoveEye an einer alten Versionsliste hängen bleiben (neue Version nicht
+    sichtbar); jetzt nimmt es immer die neuere Liste von GitHub.
+  * 4.38.0: PDF lesen einrichten: fehlt pdftotext (poppler-utils), sagt Claude es und im Chat sowie in der Selbstdiagnose
+    erscheint der Knopf «PDF-Lesen einrichten» (nur Administrator, installiert mit apt, nie während eines Alarms); nach einem
+    Update versucht MoveEye es einmal still im Hintergrund. Auf dem Webspace nur ein Hinweis. Chatten mit Claude: kein «Fehler
+    400 … thinking» mehr nach mehreren Werkzeug-Runden; «Öffnen ›» zeigt die Datei in einer Ansicht mit «‹ Zurück» und «⬇
+    Herunterladen» statt eines schwarzen Bildes; Vorschau direkt im Chat (Bild, PDF, Text/Markdown, CSV, JSON, Ton, Video).
+  * 4.37.0: Chatten mit Claude per Sprache: am Handy 🎙 und «Antwort vorlesen (Handy / MoveEye-Lautsprecher)», am Gerät die
+    QR-Karte «🤖 Gespräch mit Claude» – Ende nach Stille oder «Tschüss Claude», unterbrechen mit «Alarm quittieren» oder 2×
+    klatschen, Alarm hat Vorrang. Rucksack-Ordner «🤖 Claude»: Claude liest dort und legt neue Dateien an, überschreibt nur nach
+    «So sei es», löscht nie. «Code ausführen» in der Sandbox von Anthropic, Ergebnisse als Dateien im Ordner.
+  * 4.36.0: 🤖 Chatten mit Claude unter Mehr (nur Administrator): normaler Chat über den Cloud-Dienst von Blinki mit Markdown,
+    mehreren Gesprächen, Bild- und Text-Anhängen, Stopp und Kopieren – ohne Werkzeuge und ohne Daten von MoveEye; «⚙️ Blinki
+    einstellen» ist ab Werk zugeklappt, auch im Fenster unter Mehr.
+  * 4.35.0: Blinki steuert MoveEye: Im Gespräch (QR-Karte «Gespräch mit Blinki» oder Knopf auf der Seite Blinki, nur
+    Administrator) schaltet Blinki Licht, Kopf, Schutz, Aufnahmen und Einstellungen – nach einer Rechte-Liste; Wichtiges erst
+    nach «So sei es», Schutz aus nur mit PIN; Protokoll, Push, Status-LED atmet blau.
+  * 4.34.1: Blinki-Cloud: Anthropic Messages ohne temperature (neue Modelle), bei api.anthropic.com gilt das Format
+    automatisch, klare Fehlermeldungen mit Hinweis (Schlüssel, Format/Adresse, Guthaben, Störung) in 5 Sprachen.
+  * 4.34.0: 🔄 Homepage (Host) findet den Homepage-Ordner selbst – über die MoveEye-Startseite oder den Simulator im Browser
+    (Sim/); MW_HP_ORDNER braucht es nicht mehr. Genau ein Treffer wird von selbst genommen, sonst wählt der Admin unter Mehr.
+    Bauen: ein Teil allein zeigen – «Nur dieses Teil», Doppeltipp aufs Teil, «Alle Teile» zurück (5.4 und v6 Beta; auf dem Handy
+    wird das Teil nicht mehr abgeschnitten). Gehäuse v6 Beta (geh6-beta-3): das 3D-Modell zeigt jetzt auch Pan-Servo, beide
+    Servohörner, Kugeln, Lager 61800 und den Stift.
+  * 4.33.0: Blinksprache für Status- und Lade-LED (nie über 3 Blitze/s); Status-LED zeigt neu Ich sehe dich, Gäste erwartet,
+    Licht geht gleich an, Aufnahme, Folgen/Patrouille, kein Internet und Update (einzeln ein/aus, Farbe wählbar); RGB-Lade-LED
+    an PCA9685 8/9/10 (Akkustand, lädt, Solar, voll, Netz ohne Akku, Abschalten droht, Fehler); Nachtverhalten pro LED inkl.
+    «nur Wichtiges»; Akkustand antippen über «Alarm quittieren» ohne Alarm. Demo: ein «Aus» gleich nach dem Start bleibt aus
+    (der Demo-Start schaltete 3 s später wieder ein). Bau-Infos (Gehäuse 5.4.1): RGB-Lade-LED in Teileliste, Verkabeln und
+    Inbetriebnahme («LEDs testen»).
+  * 4.32.1: Behoben: «Bauen» → Gehäuse v6 Beta zeigt jetzt den neuen Bügel (Runde 9): 3D-Modell, Teile 03–05, Montage und
+    Einkauf passen zum Beta-ZIP; «Druckdaten herunterladen» holt das neue ZIP (Release geh6-beta-2, geprüft mit Grösse und
+    SHA-256).
+  * 4.32.0: Bauen: Gehäuse v6 als Beta (ungetestet) neben 5.4 – 3D-Ansicht der Teile, Teile, Einkauf, Drucken, Montage, Hinweis
+    zum Nachmessen; Druckdaten als ein ZIP, nur mit geprüfter Prüfsumme (SHA-256). Gehäuse 5.4 bleibt der Standard.
+    Status-Anzeige am Pi-Bildschirm (immer obenauf: läuft / Web nicht erreichbar / startet, Zuschauer, Schutz, Details
+    einklappbar); Web-Wächter startet bei Hängern zuerst nur die Webseite neu (mit Diagnose); behoben: die sichere Seite (https)
+    konnte an einer einzigen stummen Verbindung hängen bleiben. Gehtest & Tipps weg von Live: Gehtest unter Einstellungen →
+    Erkennung (und Mehr → Gerät), Tipps zur Live-Seite unter dem «?» oben (und Mehr → Hilfe & Drucken). Homepage: Startseite
+    wieder nur mit Text, die Zeile «Ansicht» ist ausgeblendet (Symbole nur noch in der Admin-Vorschau).
   * 4.31.0: Homepage: «Die Karte des Grossvaters» hat den Knopf «Kapitel 6» («Das versteckte Tal»), sobald der veröffentlichte
     Simulator Kapitel 6 kennt (Sim 3.87.0).
   * 4.30.0: 🔄 Homepage (Host): Die MoveEye beim Webhost hält die Homepage ohne Pi aktuell. Sie schaut stündlich in die signierte
@@ -140,37 +189,6 @@ Features
     Suche in den Einstellungen findet «Aufnahmeordner», «Zeitraffer-Ordner» und «Tagen löschen» (auch in «Einfach»)
   * 4.18.0: Akku (Geekworm X1206): Kälteschutz beim Laden (GPIO 16), Notladen, «Akku schonen», gelernte Laufzeit, «Voll in …»,
     Akku-Gesundheit · Schlafen und Wecken mit der Uhr (RTC) · Licht in Prozent dimmen · Servo 270° prüfen
-  * 4.17.1: Verlauf: «Zeitraffer» mit «Videos / Fotos», Hinweis ohne Video · Simulator verbinden / trennen ist kein
-    Stromausfall (keine Push, kein Sabotage-Alarm), Schalter «keine Push, solange der Simulator verbunden ist»
-  * 4.17.0: Homepage-Startseite: «📷 MoveEye» (das echte MoveEye beim Host, demo/) und «🗺️ Die Karte des Grossvaters»
-    (Sim/?grossvater=1, direkt ins Spiel), 5 Sprachen
-  * 4.16.1: OpenCV bleibt bei 4.x (opencv-python-headless>=4.8,<5 in requirements.txt, CI, Prüfsatz, HP und Einrichtung): OpenCV
-    5 kann das KI-Modell nicht lesen – klare Meldung «OpenCV 5.x cannot read this model» mit Hinweis pip install
-    "opencv-python-headless<5" in der Fehlerhilfe
-  * 4.16.0: Beim Host: KI-Erkennung (Person, Tier, Fahrzeug; Modell nur von der festen Quelle mit Prüfsumme), Daueraufnahme und
-    Zeitraffer (zusammen bis 300 MB), Kopf, Joystick, Teach-in und Patrouille steuern den Simulator der Homepage, Simulator-Tab
-    im Hintergrund = «Bild pausiert» statt «Verbinde …», kein Watchdog-Banner beim Warten, Link «Simulator öffnen» richtig,
-    «Passwort kommt vom Host (Basic Auth)» · Fehlerkorrektur auf allen Geräten: «guard watch: unsupported operand type(s) for
-    +=» mit verbundenem Simulator
-  * 4.15.1: Beim Host: das Bild des Simulators kommt als Einzelbilder durch die Leitung (kein Stau mehr, kein «Simulator nicht
-    erreichbar»), Hinweis auf den Simulator der Homepage · Spiele beim Host: Spielesammlung, Amazon Queen und die anderen fertigen Spiele lassen sich laden (nur von GitHub, mit Prüfsumme, bis 400 MB)
-  * 4.15.0: MoveEye beim Host: eine echte MoveEye statt der Demo – der Simulator auf der Homepage ist die Kamera, Einstellungen
-    und Aufnahmen bleiben, nur Bewegungserkennung, keine KI-Modelle; Aufnahme: fehlt ein Video-Encoder (z. B. kein
-    Hardware-Encoder), nimmt MoveEye mit einem anderen auf
-  * 4.14.0: 💬 Plaudern mit Blinki: frei fragen, was man will (getippt oder gesprochen), mit kurzem Verlauf nur im Speicher; der
-    Auslöser am Gerät fragt ab Werk «Plaudern»
-  * 4.13.0: Akku: Geekworm X1206 V2.0 wird erkannt (I2C 0x36, nach dem UPS HAT (E)); GPIO 6 und 16 gehören dann der Platine und
-    werden nie geschaltet; neue Geräte: Lade-LED GPIO 13, Taste «Schutz» GPIO 12 (ältere Einstellungen behalten 6 / 16)
-  * 4.12.0: Topo-Karte: die Offline-Karte der Schweiz als Wanderkarte mit Höhenlinien und Relief (Paket karten-2)
-  * 4.11.0: MoveEye als Demo im Internet: demo_start.py startet MoveEye auf einem Webhost unter /demo (nur gezeichnete Szene,
-    alle Sperren an, keine Verbindung nach aussen); der Simulator im Browser kann sich mit dieser Demo verbinden · Homepage: der Simulator im Browser kommt in Teilen (index_pck1… .wasm) – die Prüfung meldet sie nicht mehr als falsch
-  * 4.10.0: 💬 Blinki fragen: Blinki beantwortet Fragen zur Bedienung und erklärt Fehler – offline auf dem Gerät (Sprachmodell
-    auf Knopfdruck laden), wahlweise mit eigener Cloud; Fragen auch gesprochen (Handy 🎙, am Gerät nach 2× klatschen, Knopf oder
-    QR-Karte – ab Werk aus) · 📌 Eigene Orte auf der Offline-Karte (setzen, ziehen, bearbeiten; gespeichert im Digitalen Rucksack, GPX / KML / GeoJSON) · 📍 Markier-Karte (experimentell, ab Werk aus): eine gedruckte Karte vor die Kopf-Kamera halten, der Kopf folgt ihr und merkt sich Punkte
-  * 4.9.0: Digitaler Rucksack bei Import und Export: überall eine Datei aus dem Rucksack wählen oder einen Export direkt dort
-    ablegen · Mein Handy-Hotspot bevorzugen: ein gespeichertes Netz markieren, MoveEye wechselt hin, sobald es da ist (Schalter, ab Werk aus) · 📖 Vorlesen und Datei-Ansicht im Digitalen Rucksack: Geschichten (.txt, .md, .epub, .docx, .pdf) mit der Piper-Stimme vorlesen, mit Lesezeichen
-  * 4.8.0: Startseite mit eigenen Bildern: Variante A Bildgeschichte oder B Panorama mit Bildleiste (nur Administrator lädt
-    hoch) · Spielesammlung GS-1.25: «Verschollen im Bergtal» zeigt den Fortschritt pro Kapitel (oben und im Menü) und läuft bis 16× schnell; in «Gipfeltreffen» trifft Antippen am Handy wieder die richtige Stelle
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -179,10 +197,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_31_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_40_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_31_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_31_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_40_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_40_0.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -229,7 +247,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.31.0"
+APP_VERSION = "4.40.0"
 
 
 def default_data_dir():
@@ -362,8 +380,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_31_0.zip"
-ZD_SHA256 = "e520466b6b143c223364a15dddb4ff6327dbe7eaad5227c0fb814ee6b1704597"
+ZD_FILE = "moveeye_daten_4_40_0.zip"
+ZD_SHA256 = "87c66332fb70bc4d9f40ff0b67272b27cb711cc04c0d7ab630e356aef384ece7"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -10986,7 +11004,7 @@ def sync_time_from_client(ms, tz="", admin=True):
 
 
 
-ARM = {"at": 0.0, "announced": True}
+ARM = {"at": 0.0, "announced": True, "n": 0}
 
 
 def is_armed():
@@ -11001,7 +11019,7 @@ def arm(delay=None):
 	except(TypeError,ValueError):
 		d=60.0
 	d=max(0.0,min(600.0,d))
-	CFG["armed"]=True;ARM["at"]=time.time()+d;ARM["announced"]=d<=0
+	CFG["armed"]=True;ARM["at"]=time.time()+d;ARM["announced"]=d<=0;ARM["n"]=ARM.get("n",0)+1
 	arm_level_sync()
 	sched_user_changed("armed");save_settings_flush()
 	log_event("sys",f"Armed in {d:.0f} s"if d else "Armed")
@@ -11028,12 +11046,12 @@ def arm_by_schedule(on, name=""):
 			d=max(0.0,min(600.0,float(CFG["arm_delay"])))
 		except(TypeError,ValueError):
 			d=60.0
-		CFG["armed"]=True;ARM["at"]=time.time()+d;ARM["announced"]=d<=0
+		CFG["armed"]=True;ARM["at"]=time.time()+d;ARM["announced"]=d<=0;ARM["n"]=ARM.get("n",0)+1
 		if arm_level_sync():
 			save_settings()
 		log_event("sys",f"Armed in {d:.0f} s (schedule {name})"if d else f"Armed (schedule {name})")
 	else:
-		CFG["armed"]=False;ARM["at"]=0.0;ARM["announced"]=True
+		CFG["armed"]=False;ARM["at"]=0.0;ARM["announced"]=True;ARM["n"]=ARM.get("n",0)+1
 		try:
 			protect_cancel_escalation()
 		except NameError:
@@ -11044,10 +11062,20 @@ def arm_by_schedule(on, name=""):
 
 def disarm():
 	""
-	CFG["armed"]=False;ARM["at"]=0.0;ARM["announced"]=True
+	CFG["armed"]=False;ARM["at"]=0.0;ARM["announced"]=True;ARM["n"]=ARM.get("n",0)+1
 	sched_user_changed("armed");save_settings_flush()
 	log_event("sys","Disarmed - no alarms")
 	arm_tick()
+
+
+def demo_start_arm(n0):
+	"""
+"""
+	if ARM.get("n",0)==n0:
+		arm(0)
+		log_event("sys","Demo start: armed")
+	else:
+		log_event("sys","Demo start: protection left as switched")
 
 
 _ARM_LOCK = threading.Lock()
@@ -11501,7 +11529,7 @@ def _camping_overlay(on, hotspot_delay=2.0):
 		CFG["camping"]=False;CFG["camping_prev"]={}
 		log_event("sys","Camping profile OFF - previous settings restored")
 		if prev.get("armed",True):
-			CFG["armed"]=True;ARM["at"]=0.0;ARM["announced"]=True;arm_level_sync();arm_tick()
+			CFG["armed"]=True;ARM["at"]=0.0;ARM["announced"]=True;ARM["n"]=ARM.get("n",0)+1;arm_level_sync();arm_tick()
 		else:
 			disarm()
 		if not prev.get("hotspot_on",False)and STATE["hotspot"].get("on"):
@@ -14286,12 +14314,13 @@ MW_SYMBOL_CSS = (_zd('144_logo_schriftzug/MW_SYMBOL_CSS', ""))
 
 
 
+
 SELFHEAL = {"on": os.environ.get("MOTIONWATCH_NO_SELFHEAL", "") != "1", "t0": time.time(), "web_fail": 0, "last": [], "ai_fix": deque(maxlen=10),
 			"held": {}, "file": None, "started": False, "web_t": 0.0}
 SELFHEAL_LOOP_S = 90.0
 SELFHEAL_FRAME_S = 150.0
 SELFHEAL_AI_S = 300.0
-SELFHEAL_WEB_FAILS = 4
+SELFHEAL_WEB_FAILS = 3
 SELFHEAL_GRACE_S = 180.0
 SELFHEAL_PER_HOUR, SELFHEAL_PER_DAY = 2, 6
 _SH_TEST = os.environ.get("MOTIONWATCH_SELFHEAL_TEST", "")
@@ -14432,7 +14461,7 @@ def _sh_busy():
 	return False
 
 
-def _sh_web_probe():
+def _sh_web_probe(port=None, https=None, timeout=8.0):
 	""
 	import http.client
 	web=globals().get("WEB")
@@ -14441,21 +14470,218 @@ def _sh_web_probe():
 	host=WEB_OPTS.get("bind")or "127.0.0.1"
 	if host in("0.0.0.0","","::"):
 		host="127.0.0.1"
-	port=int(CFG["web_port"])
+	port=int(port or CFG["web_port"])
+	https=WEB_OPTS.get("https")if https is None else https
 	if _SH_TEST=="web":
 		port=1
 	try:
-		if WEB_OPTS.get("https"):
+		if https:
 			import ssl
-			con=http.client.HTTPSConnection(host,port,timeout=8,context=ssl._create_unverified_context())
+			con=http.client.HTTPSConnection(host,port,timeout=timeout,context=ssl._create_unverified_context())
 		else:
-			con=http.client.HTTPConnection(host,port,timeout=8)
+			con=http.client.HTTPConnection(host,port,timeout=timeout)
 		con.request("GET","/sw.js",headers={"User-Agent":"MoveEye-selfheal"})
 		con.getresponse().read(64)
 		con.close()
 		return True
 	except Exception:
 		return False
+
+
+
+
+
+
+
+
+WEBPROBE = {"main": {}, "https": {}, "started": False, "web_restart": {}, "last_diag": "", "busy": False}
+WEBPROBE_S = 10.0 if not _SH_TEST else 2.0
+WEBPROBE_TIMEOUT_S = 5.0 if not _SH_TEST else 2.0
+WEBPROBE_FAILS = SELFHEAL_WEB_FAILS
+WEB_ONLY_AGAIN_S = 600.0
+
+
+def webprobe_targets():
+	""
+	out=[]
+	web=globals().get("WEB")
+	if web is None or not getattr(web,"serving",False):
+		return out
+	out.append(("main",int(CFG["web_port"]),bool(WEB_OPTS.get("https"))))
+	if STATE.get("https_port"):
+		out.append(("https",int(STATE["https_port"]),True))
+	return out
+
+
+def webprobe_once():
+	""
+	res={}
+	for which,port,https in webprobe_targets():
+		t0=time.monotonic()
+		ok=_sh_web_probe(port,https,WEBPROBE_TIMEOUT_S)
+		if ok is None:
+			continue
+		e=WEBPROBE[which]
+		e.update(t=time.time(),port=port,https=https,ms=int((time.monotonic()-t0)*1000)if ok else None,ok=ok)
+		e["fails"]=0 if ok else int(e.get("fails")or 0)+1
+		if ok:
+			e["ok_t"]=time.time()
+		res[which]=ok
+	return res
+
+
+def web_ok_state():
+	""
+	vals=[e.get("ok")for e in(WEBPROBE["main"],WEBPROBE["https"])if e.get("t")and time.time()-e["t"]<60]
+	if not vals:
+		return None
+	return all(vals)
+
+
+def web_diag(why, which=""):
+	""
+	import traceback
+	now=time.time()
+	lines=["MoveEye %s - web diagnosis %s"%(APP_VERSION,datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
+			 "why: %s (%s)"%(why,which or "-"),"running for: %d s"%int(now-SELFHEAL["t0"])]
+	for k in("main","https"):
+		e=WEBPROBE.get(k)or{}
+		if e:
+			lines.append("probe %s: port %s ok=%s fails=%s last answer %s s ago"%(k,e.get("port"),e.get("ok"),e.get("fails"),
+						 int(now-e["ok_t"])if e.get("ok_t")else "never"))
+	ths=threading.enumerate()
+	names={}
+	for t in ths:
+		n=re.sub(r"\d+","#",t.name or "?")
+		names[n]=names.get(n,0)+1
+	lines.append("threads: %d - "%len(ths)+", ".join("%s ×%d"%(k,v)for k,v in sorted(names.items(),key=lambda x:-x[1])[:25]))
+	try:
+		st_=globals().get("STREAMS")or{}
+		lines.append("live pictures (streams): %s of 16, per address: %s"%(st_.get("n"),dict(st_.get("ip")or{})))
+		lines.append("viewers: %s · web_viewers %s"%(viewers_now(),STATE.get("web_viewers")))
+	except Exception:
+		pass
+	ports={int(e.get("port"))for e in(WEBPROBE["main"],WEBPROBE["https"])if e.get("port")}
+	try:
+		names_={"01":"ESTABLISHED","02":"SYN_SENT","03":"SYN_RECV","04":"FIN_WAIT1","05":"FIN_WAIT2","06":"TIME_WAIT",
+				  "07":"CLOSE","08":"CLOSE_WAIT","09":"LAST_ACK","0A":"LISTEN","0B":"CLOSING"}
+		for port in sorted(ports):
+			cnt={};backlog=""
+			for fn in("/proc/net/tcp","/proc/net/tcp6"):
+				try:
+					with open(fn)as f:
+						next(f)
+						for ln in f:
+							c=ln.split()
+							if int(c[1].rsplit(":",1)[1],16)!=port:
+								continue
+							stt=names_.get(c[3],c[3])
+							cnt[stt]=cnt.get(stt,0)+1
+							if stt=="LISTEN":
+								backlog=" (waiting to be accepted: %d)"%int(c[4].split(":")[1],16)
+				except OSError:
+					pass
+			lines.append("connections port %d: %s%s"%(port,", ".join("%s %d"%kv for kv in sorted(cnt.items()))or "none",backlog))
+	except Exception as e:
+		lines.append("connections: %s"%e)
+	try:
+		lines.append("open files: %d"%len(os.listdir("/proc/self/fd")))
+		with open("/proc/self/status")as f:
+			lines+=[ln.strip()for ln in f if ln.startswith(("VmRSS","VmHWM","Threads"))]
+		with open("/proc/meminfo")as f:
+			lines+=[ln.strip()for ln in f if ln.startswith(("MemAvailable","SwapFree"))]
+		lines.append("load: %s"%" ".join("%.2f"%x for x in os.getloadavg()))
+	except Exception:
+		pass
+	lines.append("")
+	frames=sys._current_frames()
+	for t in ths:
+		fr=frames.get(t.ident)
+		if fr is None:
+			continue
+		lines.append("--- thread %s (%s)"%(t.name,"daemon"if t.daemon else "main"))
+		lines+=[x.rstrip()for x in traceback.format_stack(fr)[-12:]]
+	text="\n".join(lines)
+	path=""
+	try:
+		d=os.path.join(DATA_DIR,"diagnose");os.makedirs(d,exist_ok=True)
+		path=os.path.join(d,"web_"+datetime.now().strftime("%Y%m%d_%H%M%S")+".txt")
+		with open(path,"w",encoding="utf-8")as f:
+			f.write(text)
+		old=sorted(x for x in os.listdir(d)if x.startswith("web_")and x.endswith(".txt"))
+		for x in old[:-5]:
+			os.remove(os.path.join(d,x))
+	except OSError:
+		path=""
+	WEBPROBE["last_diag"]=path
+	log_event("sys",("Web watchdog: %s - %s; diagnosis: %s"%(why," · ".join(lines[3:9]),path or "-"))[:900])
+	return text
+
+
+def web_restart_only(which):
+	""
+	e=WEBSRV.get(which)if "WEBSRV"in globals()else None
+	if not e:
+		return False
+	srv=e["srv"]
+	try:
+		srv._BaseServer__shutdown_request=True
+		srv.socket.close()
+	except Exception:
+		pass
+
+	def work():
+		end=time.time()+20
+		while time.time()<end:
+			try:
+				new=web_make_server(e["bind"],e["port"],e["app"],e["ctx"])
+			except OSError:
+				time.sleep(0.5);continue
+			log_event("web",f"Web watchdog: the web page ({which}, port {e['port']}) started afresh")
+			web_serve(which,e["bind"],e["port"],e["app"],e["ctx"],new)
+			return
+		log_event("web",f"Web watchdog: port {e['port']} stays busy - the web page ({which}) could not start afresh")
+	threading.Thread(target=work,daemon=True,name="web-"+which).start()
+	WEBPROBE["web_restart"][which]=time.time()
+	WEBPROBE[which]["fails"]=0
+	_sh_note("web","The web page did not answer · web page started afresh")
+	return True
+
+
+def webwatch_decide(now=None):
+	""
+	now=now or time.time()
+	if not SELFHEAL["on"]or now-SELFHEAL["t0"]<SELFHEAL_GRACE_S or _sh_busy():
+		return ""
+	for which in("main","https"):
+		e=WEBPROBE[which]
+		if int(e.get("fails")or 0)<WEBPROBE_FAILS:
+			continue
+		again=now-WEBPROBE["web_restart"].get(which,0)<WEB_ONLY_AGAIN_S
+		web_diag("no answer %d × in a row"%e["fails"]+(" (again after a fresh start of the web page)"if again else ""),which)
+		if not again and web_restart_only(which):
+			return "web_only"
+		e["fails"]=0
+		selfheal_restart("web","The web page did not answer")
+		return "web"
+	return ""
+
+
+def webprobe_loop():
+	while True:
+		try:
+			webprobe_once()
+			webwatch_decide()
+		except Exception as e:
+			print(f"web watchdog: {e}")
+		time.sleep(WEBPROBE_S)
+
+
+def webprobe_start():
+	if WEBPROBE["started"]:
+		return
+	WEBPROBE["started"]=True
+	threading.Thread(target=webprobe_loop,daemon=True,name="webprobe").start()
 
 
 def selfheal_check():
@@ -14500,17 +14726,7 @@ def selfheal_check():
 	else:
 		SELFHEAL["ai_since"]=None
 
-	if now-SELFHEAL["web_t"]>=30:
-		SELFHEAL["web_t"]=now
-		ok=_sh_web_probe()
-		if ok is False:
-			SELFHEAL["web_fail"]+=1
-			if SELFHEAL["web_fail"]>=SELFHEAL_WEB_FAILS:
-				SELFHEAL["web_fail"]=0
-				selfheal_restart("web","The web page did not answer")
-				return "web"
-		else:
-			SELFHEAL["web_fail"]=0
+	webprobe_start()
 	return ""
 
 
@@ -17146,6 +17362,13 @@ LED_DEFAULTS = {
 	"led_heartbeat": True, "led_hb_min": 5,
 	"btn_on": False, "btn_gpio_protect": "12", "btn_gpio_ack": "26", "btn_long_s": 1.5, "btn_debounce_ms": 50,
 	"btn_allow_arm": True, "btn_allow_disarm": True, "btn_allow_siren": True, "btn_allow_ack": True, "btn_notify_off": True,
+
+	"led_sig_seen": True, "led_col_seen": "blue", "led_seen_s": 30, "led_sig_guests": True, "led_col_guests": "turquoise",
+	"led_sig_light": True, "led_col_light": "white", "led_sig_rec": True, "led_col_rec": "red",
+	"led_sig_follow": True, "led_col_follow": "orange", "led_sig_net": True, "led_col_net": "yellow",
+	"led_sig_update": True, "led_col_update": "violet",
+	"led_sig_listen": True, "led_col_listen": "blue",
+	"cled_tap_gpio": "", "cled_tap_ack": True,
 }
 for _k, _v in LED_DEFAULTS.items():
 	CFG.setdefault(_k,_v)
@@ -17161,7 +17384,9 @@ LED_HEX = {"green": "#2fd35a", "orange": "#ff8a1f", "red": "#ff2a2a", "yellow": 
 LED_COLOURS = tuple(LED_RGB)
 LED_STATE_NAMES = {"off": "Off", "watch": "Watchful", "full": "Full protection"}
 LED_LAYER_NAMES = {"test": "LED test", "alarm": "Alarm", "fault": "Fault", "flash": "Detection", "state": "", "heartbeat": "Blinki blink",
-				   "deny": "Refused", "dark": "off"}
+				   "deny": "Refused", "dark": "off", "update": "Update running", "light": "Light comes on", "seen": "I see you",
+				   "net": "No internet", "rec": "Recording", "follow": "Following / patrol", "guests": "Guests expected", "battery": "Battery level",
+				   "listen": "Blinki listens"}
 LED_TEST_SEQ = ("red", "green", "blue", "white", "@off", "@watch", "@full")
 LED_TEST_STEP = 0.8
 LED_FAULT_RE = re.compile(r"UNDER-VOLTAGE|Battery almost empty|Battery empty|Camera stopped delivering|Servo error|Servo fault|"
@@ -17170,8 +17395,79 @@ LED_ALARM_KINDS = ("person", "warm", "noise", "sensor", "tamper", "refscan", "th
 LED = {"alarm": False, "alarm_kind": "", "alarm_t": 0.0, "fault_t0": -1e9, "fault_until": 0.0, "fault_reason": "", "fault_seen": {},
 	   "flash_t0": 0.0, "flash_until": 0.0, "flash_col": "white", "flash_hz": 0.0, "hb_n": 0, "hb_t": -1e9, "hb_wall": 0.0, "hb_next": None,
 	   "test_t0": -1e9, "det_prev": 0, "srv_fault_prev": "", "armed_prev": None, "last": None, "hw": "none", "presses": deque(maxlen=12),
-	   "frame": None, "sim": False}
+	   "frame": None, "sim": False, "ev": {}, "sig": {}, "sig_t0": {}, "seen_prev": 0, "tap": None}
 LED_LOCK = threading.Lock()
+
+
+
+
+LED_MAX_HZ = 3.0
+LED_FAST_HZ = 2.5
+LED_FLASH_ON = 0.15
+LED_FLASH2_GAP = 0.37
+LED_NFLASH_STEP = 0.45
+LED_BREATHE_S = 2.4
+LED_PATTERNS = ("steady", "breathe", "flash1", "flash2", "fast", "alt")
+LED_PATTERN_NAMES = {"steady": "steady = a state", "breathe": "breathing = something is going on", "flash1": "1 flash = sign of life / info",
+					 "flash2": "2 flashes = a hint", "fast": "fast = attention", "alt": "two colours in turn = a fault"}
+
+LED_NIGHT_IMPORTANT = ("test", "alarm", "battery", "fault", "update", "deny", "flash", "light", "listen")
+LED_NIGHT_OFF_KEEP = ("test", "alarm", "battery", "fault", "deny", "flash")
+
+
+def led_pat(kind, t, period=0.0, n=0):
+	""
+	if kind=="steady":
+		return 1.0
+	if kind=="breathe":
+		return 0.12+0.88*(0.5-0.5*math.cos(2.0*math.pi*t/LED_BREATHE_S))
+	if kind in("flash1","flash2"):
+		p=(t%period)if period>0 else t
+		if 0.0<=p<LED_FLASH_ON or(kind=="flash2"and LED_FLASH2_GAP<=p<LED_FLASH2_GAP+LED_FLASH_ON):
+			return 1.0
+		return 0.0
+	if kind=="fast":
+		return 1.0 if(t*LED_FAST_HZ)%1.0<0.5 else 0.0
+	if kind=="alt":
+		return 1.0 if(t%1.0)<0.5 else 0.0
+	if kind=="nflash":
+		i=int(t//LED_NFLASH_STEP)if t>=0 else-1
+		return 1.0 if 0<=i<max(1,n)and(t%LED_NFLASH_STEP)<0.2 else 0.0
+	return 0.0
+
+
+def led_pat_len(kind, n=0):
+	""
+	return{"flash1":LED_FLASH_ON+0.05,"flash2":LED_FLASH2_GAP+LED_FLASH_ON+0.05}.get(kind,LED_NFLASH_STEP*max(1,n)+0.2)
+
+
+def led_event(name, cooldown=0.0, now=None):
+	""
+	now=led_now()if now is None else now
+	if now-float(LED["ev"].get(name,-1e9))<cooldown:
+		return False
+	LED["ev"][name]=now
+	return True
+
+
+def led_signals():
+	""
+	s={"rec":bool(STATE.get("recording")),"net":(STATE.get("net")or{}).get("online")is False}
+	try:
+		s["update"]=bool(UPD.get("busy"))or UPD_PROG.get("phase")in("download","check","restart")
+	except NameError:
+		s["update"]=False
+	try:
+		s["follow"]=bool(STATE.get("tracking"))or bool(KOPF.get("round_on"))
+	except NameError:
+		s["follow"]=bool(STATE.get("tracking"))
+	s["listen"]=bool((globals().get("BLINKI_SES")or{}).get("on"))
+	s["listen"]=s["listen"]or bool((globals().get("CLAUDE_VOICE")or{}).get("on"))
+	try:
+		s["guests"]=bool(gl_active())
+	except Exception:
+		s["guests"]=False
+	return s
 
 
 def led_now():
@@ -17253,16 +17549,28 @@ def led_test():
 
 
 
-def led_frame(now, level="off", arming=False, dark=False):
-	""
+def led_frame(now, level="off", arming=False, dark=False, sig=None):
+	"""
+"""
 	on=bool(CFG.get("led_on",True))
 	br_day=_led_int("led_bright",1,100)/100.0
-	night=bool(dark)and CFG.get("led_night","dim")!="normal"
+	nmode=CFG.get("led_night","dim")
+	night=bool(dark)and nmode!="normal"
 	br=(_led_int("led_night_bright",1,100)/100.0)if night else br_day
+	quiet=LED_NIGHT_IMPORTANT if night and nmode=="important"else(LED_NIGHT_OFF_KEEP if night and nmode=="off"else None)
+	sig=dict(sig or{})
+	for k in("update","guests","follow","rec","net","listen"):
+		if sig.get(k)and CFG.get("led_sig_"+k,True):
+			LED["sig_t0"].setdefault(k,now)
+		else:
+			LED["sig_t0"].pop(k,None);sig[k]=False
 
 	def out(col,b,layer,rgb=None):
 		return{"col":col,"rgb":rgb if rgb is not None else LED_RGB.get(col,(0.0,0.0,0.0)),"br":max(0.0,min(1.0,b))if col!="off"else 0.0,
 				"layer":layer}
+
+	def ok(layer):
+		return quiet is None or layer in quiet
 	if not on:
 		return out("off",0.0,"dark")
 	t=now-LED["test_t0"]
@@ -17273,20 +17581,42 @@ def led_frame(now, level="off", arming=False, dark=False):
 	if LED["alarm"]and CFG.get("led_alarm_blink",True):
 		ph=(now-LED["alarm_t"])*2.0
 		return out("red"if(ph%1.0)<0.5 else "off",max(br_day,0.6),"alarm")
+	tap=LED.get("tap")
+	if tap and 0.0<=now-tap["t"]<led_pat_len("nflash",tap["n"]):
+		k=led_pat("nflash",now-tap["t"],n=tap["n"])
+		return out(tap["col"]if k else "off",max(br,0.25),"battery")
 	if now<LED["fault_until"]and CFG.get("led_fault_pulse",True):
 		ph=(now-LED["fault_t0"])%0.7
 		k=math.sin(math.pi*ph/0.45)if ph<0.45 else 0.0
 		return out("violet"if k>0.02 else "off",br*k,"fault")
+	if sig.get("update")and ok("update"):
+		return out(led_colour("led_col_update"),br*led_pat("breathe",now-LED["sig_t0"]["update"]),"update")
 	if now<LED["flash_until"]:
 		if LED["flash_hz"]>0 and((now-LED["flash_t0"])*LED["flash_hz"])%1.0>=0.5:
 			return out("off",0.0,"flash")
 		return out(LED["flash_col"],max(br,0.25),"deny"if LED["flash_hz"]>0 else "flash")
+	if sig.get("listen")and ok("listen"):
+		return out(led_colour("led_col_listen"),max(br,0.2)*led_pat("breathe",now-LED["sig_t0"]["listen"]),"listen")
+	for ev in("light","seen"):
+		te=now-float(LED["ev"].get(ev,-1e9))
+		if CFG.get("led_sig_"+ev,True)and 0.0<=te<led_pat_len("flash2")and ok(ev):
+			return out(led_colour("led_col_"+ev)if led_pat("flash2",te)else "off",max(br,0.25),ev)
 	col=led_colour("led_col_"+(level if level in LED_STATE_NAMES else "off"))
-	if night and CFG.get("led_night")=="off":
+	if quiet is not None:
 		return out("off",0.0,"dark")
 	b=br
+	base="state"
 	if arming:
 		b=br*(0.25+0.75*(0.5+0.5*math.sin(now*2.0*math.pi/1.6)))
+	elif sig.get("follow"):
+		col,base=led_colour("led_col_follow"),"follow"
+		b=br*led_pat("breathe",now-LED["sig_t0"]["follow"])
+	elif sig.get("guests"):
+		col,base=led_colour("led_col_guests"),"guests"
+	for k,kind,per in(("net","flash2",10.0),("rec","flash1",3.0)):
+		if sig.get(k)and led_pat(kind,now-LED["sig_t0"][k],per):
+			c=led_colour("led_col_"+k)
+			return out("off"if c==col else c,max(br,0.2),k)
 
 	per=_led_int("led_hb_min",1,120)*60.0
 	if LED["hb_next"]is None or LED["hb_next"]-now>per:
@@ -17297,14 +17627,14 @@ def led_frame(now, level="off", arming=False, dark=False):
 			if now-LED["fault_t0"]>per and not LED.get("srv_fault_prev"):
 				LED["hb_t"]=now;LED["hb_n"]+=1;LED["hb_wall"]=time.time()
 		h=now-LED["hb_t"]
-		if 0.0<=h<0.6:
-			dark_ph=h<0.15 or 0.3<=h<0.45
+		if 0.0<=h<0.68:
+			dark_ph=h<0.17 or 0.34<=h<0.51
 			if col=="off":
 				return out("green"if dark_ph else "off",br,"heartbeat")
 			return out("off"if dark_ph else col,b,"heartbeat")
 	elif now>=(LED["hb_next"]or 0.0):
 		LED["hb_next"]=now+per
-	return out(col,b,"state")
+	return out(col,b,base)
 
 
 def led_tick(now=None):
@@ -17326,17 +17656,24 @@ def led_tick(now=None):
 	if f_ and f_!=LED["srv_fault_prev"]:
 		led_fault("servo:"+f_)
 	LED["srv_fault_prev"]=f_
+	pers=int(STATE.get("persons")or 0)
+	if pers>LED["seen_prev"]and not armed:
+		led_event("seen",_led_int("led_seen_s",0,600),now)
+	LED["seen_prev"]=pers
 	try:
 		dark=is_dark()
 	except Exception:
 		dark=False
-	fr=led_frame(now,lv,arming,dark)
+	sig=led_signals()
+	LED["sig"]=sig
+	fr=led_frame(now,lv,arming,dark,sig)
 	LED["frame"]=fr
 	sim=led_sim_live()
 	LED["sim"]=sim
 	st={"on":bool(CFG.get("led_on",True)),"layer":fr["layer"],"col":fr["col"],"rgb":LED_HEX.get(fr["col"],"#000000")if fr["br"]>0 else "#000000",
 		  "br":round(fr["br"],3),"state":lv,"arming":arming,"state_col":led_colour("led_col_"+lv),"state_hex":LED_HEX.get(led_colour("led_col_"+lv),"#000000"),"alarm":bool(LED["alarm"]),
-		  "night":bool(dark)and CFG.get("led_night","dim")!="normal","hb":LED["hb_n"],"hb_t":round(LED["hb_wall"],2),"sim":sim,
+		  "night":bool(dark)and CFG.get("led_night","dim")!="normal","night_mode":CFG.get("led_night","dim"),"hb":LED["hb_n"],
+		  "sig":sorted(k for k,v in sig.items()if v and CFG.get("led_sig_"+k,True)),"hb_t":round(LED["hb_wall"],2),"sim":sim,
 		  "hw":"sim"if sim else LED["hw"],"presses":list(LED["presses"])[-5:],"btn_on":bool(CFG.get("btn_on")),
 		  "fault":LED["fault_reason"]if now<LED["fault_until"]else ""}
 	STATE["led"]=st
@@ -17359,12 +17696,15 @@ def led_label(lang=None, sim_mark=True):
 	st=tr(LED_STATE_NAMES.get(s.get("state")or "off","Off"),lang)
 	col=tr(s.get("state_col")or "off",lang)
 	txt=f"{tr('LED', lang)}: {st} ({col})"
-	if lay in("alarm","fault","test","flash","deny"):
+	if lay in("alarm","fault","test","flash","deny","battery","light","seen"):
 		txt+=" · "+tr(LED_LAYER_NAMES[lay],lang)
+	for k in s.get("sig")or():
+		txt+=" · "+tr(LED_LAYER_NAMES.get(k,k),lang)
 	if s.get("alarm")and lay!="alarm":
 		txt+=" · "+tr("Alarm",lang)
 	if s.get("night"):
-		txt+=" · "+tr("night: dimmed"if CFG.get("led_night")=="dim"else "night: off",lang)
+		nm=CFG.get("led_night")
+		txt+=" · "+tr({"dim":"night: dimmed","important":"night: only important"}.get(nm,"night: off"),lang)
 	if s.get("sim")and sim_mark:
 		txt+=" · 🧪 "+tr("on the simulated head",lang)
 	return txt
@@ -17378,6 +17718,8 @@ def led_channels():
 def led_channel_conflict():
 	""
 	used={int(CFG.get("pca_pan_ch",0)),int(CFG.get("pca_tilt_ch",1))}
+	if CFG.get("cled_on"):
+		used|=set(cled_channels())
 	for k in("light_white_out","light_ir_out"):
 		v=str(CFG.get(k)or "")
 		if v.startswith("pca:")and v[4:].isdigit():
@@ -17453,8 +17795,10 @@ _light_out_pairs_163 = light_out_pairs
 
 def light_out_pairs(name):
 	p=_light_out_pairs_163(name)
-	if CFG.get("led_on",True):
-		own={f"pca:{c}"for c in led_channels()}
+	own={f"pca:{c}"for c in led_channels()}if CFG.get("led_on",True)else set()
+	if CFG.get("cled_on"):
+		own|={f"pca:{c}"for c in cled_channels()}
+	if own:
 		p=[x for x in p if x[0]not in own or x[0]==CFG.get(f"light_{name}_out")]
 	return p
 
@@ -17511,7 +17855,8 @@ class LedButton:
 		return ev
 
 
-LED_BTN_NAMES = {"protect": "Protection", "ack": "Acknowledge alarm"}
+LED_BTN_NAMES = {"protect": "Protection", "ack": "Acknowledge alarm", "batt": "Battery level"}
+LED_BTN_KEYS = {"protect": "btn_gpio_protect", "ack": "btn_gpio_ack", "batt": "cled_tap_gpio"}
 LEDBTN = {"thread": None, "dets": {}, "pins": None, "devs": {}, "msg": "off", "sim": {}}
 
 
@@ -17540,9 +17885,17 @@ def led_button_event(name, ev, src="GPIO"):
 """
 	if ev not in("short","long")or name not in LED_BTN_NAMES:
 		return None
+	if name=="batt":
+		try:
+			what=cled_tap("button")or ""
+		except NameError:
+			what=""
+		LED["presses"].append({"t":datetime.now().strftime("%H:%M:%S"),"btn":name,"ev":ev,"src":src,"what":what})
+		return what
 	lv,_arming=led_level()
 	what=""
 	bk_idle=name=="ack"and ev=="long"and not LED.get("alarm")and not(SOUND.get("playing")if "SOUND"in globals()else False)
+	cc_cut=name=="ack"and not LED.get("alarm")and bool((globals().get("CLAUDE_VOICE")or{}).get("talking"))
 	if name=="protect":
 		if ev=="long"or not CFG.get("armed"):
 			if not CFG.get("btn_allow_arm",True):
@@ -17572,7 +17925,7 @@ def led_button_event(name, ev, src="GPIO"):
 			was=LED["alarm"];LED["alarm"]=False
 		what="LED acknowledged; the siren stays (stopping it with the button is switched off)"if was else "nothing to acknowledge (the siren only from the app)"
 	else:
-		playing=bool(SOUND.get("playing"))if "SOUND"in globals()else False
+		playing=(bool(SOUND.get("playing"))if "SOUND"in globals()else False)and not cc_cut
 		led_ack("button"+(" 🧪"if src=="simulator"else ""))
 		what="alarm acknowledged"+(", siren stopped"if playing else "")
 		if playing:
@@ -17584,6 +17937,11 @@ def led_button_event(name, ev, src="GPIO"):
 			blinki_listen("button")
 		except Exception as e:
 			log_event("sys",f"Blinki: {type(e).__name__}"[:80])
+	if cc_cut and "claude_voice_cut"in globals():
+		try:
+			claude_voice_cut("button")
+		except Exception as e:
+			log_event("sys",f"Claude: {type(e).__name__}"[:80])
 	return what
 
 
@@ -17634,14 +17992,25 @@ def led_sim_buttons(d, now=None):
 
 
 def led_gpio_pins():
+	"""
+"""
 	out={}
-	for name,k in(("protect","btn_gpio_protect"),("ack","btn_gpio_ack")):
+	names=["protect","ack"]+(["batt"]if str(CFG.get("cled_tap_gpio")or "").isdigit()else[])
+	for name in names:
+		k=LED_BTN_KEYS[name]
 		v=str(CFG.get(k)or "")
+		if name=="batt"and v in(str(CFG.get("btn_gpio_protect")or ""),str(CFG.get("btn_gpio_ack")or ""))and CFG.get("btn_on"):
+			continue
 		if v.isdigit()and int(v)in ups_x12_pins():
 			ups_x12_pin_warn("button «"+name+"»",int(v))
 		elif v.isdigit():
 			out[name]=int(v)
 	return out
+
+
+def led_gpio_used():
+	""
+	return{n:g for n,g in led_gpio_pins().items()if n=="batt"or CFG.get("btn_on")}
 
 
 def led_buttons_start():
@@ -17663,12 +18032,12 @@ def _led_buttons_loop():
 	""
 	while True:
 		try:
-			if not CFG.get("btn_on")or LED.get("sim"):
+			if not(CFG.get("btn_on")or str(CFG.get("cled_tap_gpio")or "").isdigit())or LED.get("sim"):
 				if LEDBTN["devs"]:
 					_led_buttons_close()
 				LEDBTN["msg"]="simulator"if LED.get("sim")else "off"
 				time.sleep(0.5);continue
-			pins=led_gpio_pins()
+			pins=led_gpio_used()
 			if pins!=LEDBTN["pins"]:
 				_led_buttons_close()
 				try:
@@ -32066,7 +32435,13 @@ class Deterrence:
 			return
 		first=self.seen.get(hit)
 		if first is None or t0-first>4.0:
-			self.seen[hit]=t0;return
+			self.seen[hit]=t0
+			if CFG[f"deter_{hit}_act"]in("light","both")and CFG["light_white_out"]and t0-self.last>=float(CFG["deter_pause"]):
+				try:
+					led_event("light",3.0)
+				except Exception:
+					pass
+			return
 		if t0-first<1.0 or t0-self.last<float(CFG["deter_pause"]):
 			return
 		self.react(hit,sorted(present&dict(DETER_GROUPS)[hit])[0]if present&dict(DETER_GROUPS)[hit]else hit)
@@ -33046,9 +33421,18 @@ def update_check():
 			mg_=re.match(r"(https://raw\.githubusercontent\.com/[^/]+/[^/]+/)[^/]+(/.+)$",src)
 			if fs_ and mg_ and CFG.get("update_mode")=="dev":
 				src_=mg_.group(1)+fs_+mg_.group(2)
-			req=_upd_request(src_+("&"if "?"in src_ else "?")+"t="+str(int(time.time())),{"Cache-Control":"no-cache"})
-			with urllib.request.urlopen(req,timeout=15)as r:
-				data=json.loads(r.read(1024*1024+1)[:1024*1024].decode("utf-8"))
+			def _get_list(u):
+				req=_upd_request(u+("&"if "?"in u else "?")+"t="+str(int(time.time())),{"Cache-Control":"no-cache"})
+				with urllib.request.urlopen(req,timeout=15)as r:
+					return json.loads(r.read(1024*1024+1)[:1024*1024].decode("utf-8"))
+			data=_get_list(src_)
+			if src_!=src:
+				try:
+					data2=_get_list(src)
+					if str(data2.get("generated")or "")>str(data.get("generated")or ""):
+						data=data2
+				except Exception:
+					pass
 			UPD["list_time"]=str(data.get("generated")or "")[:16]
 			base=src.rsplit("/",1)[0]+"/"
 			try:
@@ -41292,6 +41676,7 @@ G2_TT = {
 }
 G2_MODE_PAGES = ("history", "zones", "cams", "place", "tools")
 G2_UI = [
+	"Help for this page", "Tips for this page", "Manual",
 	"Tour of this page", "Next", "Skip", "Done", "Back", "Later", "Continue later", "Tips & tricks", "Simple", "Expert", "View of this page:",
 	"Recommended", "Close", "Tip of the day", "Show me", "Not now", "Tip of the day off", "Step", "of",
 	"Quick (about 5 min.) or thorough?", "Quick", "about 5 minutes", "In depth", "about 20 to 30 minutes",
@@ -41430,6 +41815,8 @@ MORE_DE = {"Everything explained, with search": "Alles erklärt, mit Suche", "Qu
 		   "Errors, wishes, praise, questions - anonymous": "Fehler, Wünsche, Lob, Fragen – anonym",
 		   "About MoveEye": "Über MoveEye", "Send a test feedback": "Test-Feedback senden",
 		   "for the developer: does a message reach the servers?": "für den Entwickler: kommt eine Nachricht bei den Servern an?", "history, developer, numbers": "Geschichte, Entwickler, Zahlen",
+		   "Tips & tricks": "Tipps & Tricks", "Short help for the live page": "Kurze Hilfen zur Live-Seite", "Walk test": "Gehtest",
+		   "How far does MoveEye see you?": "Wie weit sieht MoveEye dich?",
 		   "Games": "Spiele", "Open all games": "Spiele freigeben", "Open until": "Offen bis", "players": "Spieler", "Game corner": "Spielecke",
 		   "Game collection": "Spielesammlung", "Simulator game": "Simulator-Spiel", "Scan the QR code with the phone (same Wi-Fi).": "QR-Code mit dem Handy scannen (gleiches WLAN).",
 		   "Players and QR code": "Spieler und QR-Code", "Close": "Schliessen", "Close all games? The players are logged out.": "Alle Spiele schliessen? Die Spieler werden abgemeldet.",
@@ -41474,6 +41861,8 @@ WEB_PAGE = WEB_PAGE.replace("/*KEEPSTREAM*/", KEEP_JS.rstrip("\n"), 1)
 
 PUSH_CARDS_JS = _zd('531a_web_push_karten/PUSH_CARDS_JS', "")
 WEB_PAGE = WEB_PAGE.replace("</body>", PUSH_CARDS_JS + "</body>", 1)
+
+
 
 
 
@@ -42585,6 +42974,72 @@ for _a, _b in _zd('549_web_sim_kompakt/anleitung_HELP_PAGE', ()):
 _GZ_CACHE = {}
 
 
+WEBSRV = {}
+WEB_TLS_HANDSHAKE_S = 10.0
+MJPEG_KEEP_S = 10.0
+WEB_STREAM_SEND_S = 30.0
+
+
+def web_make_server(bind, port, app, ctx=None):
+	"""
+
+
+
+"""
+	from werkzeug.serving import make_server,load_ssl_context
+	srv=make_server(bind,port,app,threaded=True)
+	if ctx:
+		import ssl
+		sc=ctx if isinstance(ctx,ssl.SSLContext)else load_ssl_context(*ctx)
+		srv.socket=sc.wrap_socket(srv.socket,server_side=True,do_handshake_on_connect=False)
+		srv.ssl_context=sc
+		base_finish=srv.finish_request
+
+		def finish_request(request,client_address):
+			try:
+				request.settimeout(WEB_TLS_HANDSHAKE_S)
+				request.do_handshake()
+				request.settimeout(None)
+			except Exception:
+				try:
+					request.close()
+				except Exception:
+					pass
+				return
+			base_finish(request,client_address)
+		srv.finish_request=finish_request
+	blk=os.environ.get("MOTIONWATCH_WEB_BLOCK_TEST","")
+	if blk:
+		def verify_request(request,client_address):
+			try:
+				with open(blk)as f:
+					how=f.read().strip()
+			except OSError:
+				return True
+			if how=="once":
+				try:
+					os.remove(blk)
+				except OSError:
+					pass
+			while True:
+				time.sleep(3600)
+		srv.verify_request=verify_request
+	return srv
+
+
+def web_serve(which, bind, port, app, ctx=None, srv=None):
+	""
+	srv=srv or web_make_server(bind,port,app,ctx)
+	WEBSRV[which]={"srv":srv,"port":port,"app":app,"ctx":ctx,"bind":bind,"t":time.time()}
+	try:
+		srv.serve_forever()
+	finally:
+		try:
+			srv.server_close()
+		except Exception:
+			pass
+
+
 class WebStream:
 	def __init__(self,watch):
 		self.watch=watch;self.started=False
@@ -42657,7 +43112,7 @@ class WebStream:
 			STATE["web_status"]=getattr(self,"status_ok",f"on · port {port}")
 		self.serving=True
 		start_watchdog_wait_web(port)
-		app.run(host=WEB_OPTS["bind"],port=port,threaded=True,use_reloader=False,ssl_context=ctx)
+		web_serve("main",WEB_OPTS["bind"],port,app,ctx)
 
 	def _start_https_extra(self,app):
 		"""
@@ -42668,13 +43123,12 @@ class WebStream:
 				log_event("web","No secure page (openssl missing) - talking from the phone needs https");return
 			port=int(CFG["web_port"])+1
 			try:
-				from werkzeug.serving import make_server
-				srv=make_server(WEB_OPTS["bind"],port,app,threaded=True,ssl_context=cert)
+				srv=web_make_server(WEB_OPTS["bind"],port,app,cert)
 			except Exception as e:
 				log_event("web",f"Secure page (https) on port {port} could not start: {e}"[:200]);return
 			STATE["https_port"]=port
 			log_event("web",f"Secure page for talking: https://<ip>:{port}/")
-			srv.serve_forever()
+			web_serve("https",WEB_OPTS["bind"],port,app,cert,srv)
 		threading.Thread(target=work,daemon=True,name="https").start()
 
 	def start(self):
@@ -44016,6 +44470,12 @@ class WebStream:
 						return Response("too many live pictures open - close some pages",503,{"Retry-After":"10"})
 					STREAMS["n"]+=1;STREAMS["ip"][ip_]=STREAMS["ip"].get(ip_,0)+1
 				inner=resp.response
+				try:
+					sk_=request.environ.get("werkzeug.socket")
+					if sk_ is not None:
+						sk_.settimeout(WEB_STREAM_SEND_S)
+				except Exception:
+					pass
 
 				def counted():
 					try:
@@ -44070,10 +44530,11 @@ class WebStream:
 				watch.web_viewers+=1;STATE["web_viewers"]=watch.web_viewers
 				remote_stream(rip,+1)
 				try:
+					sent_t=time.monotonic()
 					while True:
 						jpg,seq=watch.jpeg,watch.jpeg_seq
-						if jpg and seq!=last:
-							last=seq
+						if jpg and(seq!=last or time.monotonic()-sent_t>MJPEG_KEEP_S):
+							last=seq;sent_t=time.monotonic()
 							yield(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(jpg)).encode()
 								   +b"\r\n\r\n"+jpg+b"\r\n")
 						else:
@@ -44094,10 +44555,11 @@ class WebStream:
 				last=-1
 				watch.web_viewers+=1;STATE["web_viewers"]=watch.web_viewers
 				try:
+					sent_t=time.monotonic()
 					while True:
 						jpg,seq=watch.jpeg,watch.jpeg_seq
-						if jpg and seq!=last:
-							last=seq
+						if jpg and(seq!=last or time.monotonic()-sent_t>MJPEG_KEEP_S):
+							last=seq;sent_t=time.monotonic()
 							yield b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(jpg)).encode()+b"\r\n\r\n"+jpg+b"\r\n"
 						else:
 							time.sleep(0.03)
@@ -45204,10 +45666,11 @@ class WebStream:
 				last=-1
 				cam.viewers+=1
 				try:
+					sent_t=time.monotonic()
 					while not cam.stop:
 						jpg,seq=cam.jpeg,cam.seq
-						if jpg and seq!=last:
-							last=seq
+						if jpg and(seq!=last or time.monotonic()-sent_t>MJPEG_KEEP_S):
+							last=seq;sent_t=time.monotonic()
 							yield(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(jpg)).encode()+b"\r\n\r\n"+jpg+b"\r\n")
 						else:
 							time.sleep(0.03)
@@ -45518,6 +45981,7 @@ class WebStream:
 				return Response("not found",404)
 			def gen():
 				last,chk=-1,time.time()
+				sent_t=time.monotonic()
 				watch.web_viewers+=1;STATE["web_viewers"]=watch.web_viewers;GUESTS["streams"]+=1
 				try:
 					while True:
@@ -45526,8 +45990,8 @@ class WebStream:
 							if not guest_ok(token):
 								break
 						jpg,seq=watch.jpeg,watch.jpeg_seq
-						if jpg and seq!=last:
-							last=seq
+						if jpg and(seq!=last or time.monotonic()-sent_t>MJPEG_KEEP_S):
+							last=seq;sent_t=time.monotonic()
 							yield(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "+str(len(jpg)).encode()
 								   +b"\r\n\r\n"+jpg+b"\r\n")
 						else:
@@ -51190,7 +51654,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.31.0")
+		self.root.title("MoveEye 4.40.0")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -51577,7 +52041,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.31.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.40.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -52637,6 +53101,8 @@ class App:
 			ttk.Button(sbody,text="☾ "+tr("Guard tonight"),command=self._night).pack(fill="x",pady=(8,0))
 			ttk.Button(sbody,text="📍 "+tr("Set up the place"),command=self._place).pack(fill="x",pady=(6,0))
 			ttk.Button(sbody,text="🚶 "+tr("Walk test"),command=self._walktest).pack(fill="x",pady=(6,0))
+		if sec=="Detection":
+			ttk.Button(sbody,text="🚶 "+tr("Walk test")+" – "+tr("How far does MoveEye see you?"),command=self._walktest).pack(fill="x",pady=(6,0))
 		if sec=="Camera / Servos":
 			self._fov_box(sbody)
 			self.status_labels["Battery saver"]=ttk.Label(sbody,text=batt_save_text(),style="Mut.TLabel",wraplength=380,justify="left")
@@ -53913,6 +54379,10 @@ class App:
 
 	def _update_state(self):
 		try:
+			try:
+				statusbox_raise_poll(self.root)
+			except Exception:
+				pass
 			if not self.video_only:
 				self._refresh()
 		finally:
@@ -58786,7 +59256,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 360
+INFO_PARTS = 375
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -62381,6 +62851,15 @@ TOGGLES.extend([
 	(_LEDS, "led_fault_pulse", "Fault: short violet pulse (battery low, under-voltage, camera lost, servo fault)"),
 	(_LEDS, "led_det_flash", "Short flash at every detection (for testing)"),
 	(_LEDS, "led_heartbeat", "Blinki blink: a short double blink every few minutes = all is well (not at night)"),
+
+	(_LEDS, "led_sig_seen", "«I see you»: 2 flashes when a person is seen while the protection is off"),
+	(_LEDS, "led_sig_guests", "Guests expected: steady colour"),
+	(_LEDS, "led_sig_light", "The light comes on soon: 2 flashes before the deterrence light"),
+	(_LEDS, "led_sig_rec", "Recording: a short dot every 3 s"),
+	(_LEDS, "led_sig_follow", "Following / patrol: the colour breathes"),
+	(_LEDS, "led_sig_net", "No network / internet: 2 flashes every 10 s"),
+	(_LEDS, "led_sig_update", "Update running: the colour breathes (do not pull the plug)"),
+	(_LEDS, "led_sig_listen", "Blinki listens (conversation): the colour breathes"),
 	(_LEDS, "btn_on", "Buttons on the device (GPIO): «Protection» and «Acknowledge alarm»"),
 	(_LEDS, "btn_allow_arm", "Button may switch the protection on"),
 	(_LEDS, "btn_allow_disarm", "Button may switch the protection off"),
@@ -62392,6 +62871,7 @@ SLIDERS.extend([
 	(_LEDS, "led_bright", "Brightness (%)", 5, 100, 5),
 	(_LEDS, "led_night_bright", "Brightness at night (%)", 1, 50, 1),
 	(_LEDS, "led_hb_min", "Blinki blink every (minutes)", 1, 30, 1),
+	(_LEDS, "led_seen_s", "«I see you» at most every (s)", 5, 300, 5),
 	(_LEDS, "led_ch_r", "PCA9685 channel red", 0, 15, 1),
 	(_LEDS, "led_ch_g", "PCA9685 channel green", 0, 15, 1),
 	(_LEDS, "led_ch_b", "PCA9685 channel blue", 0, 15, 1),
@@ -62402,6 +62882,14 @@ TEXTS.extend([
 	(_LEDS, "led_col_off", "Colour at «Off»", "enum", "led_colours"),
 	(_LEDS, "led_col_watch", "Colour at «Watchful»", "enum", "led_colours"),
 	(_LEDS, "led_col_full", "Colour at «Full»", "enum", "led_colours"),
+	(_LEDS, "led_col_seen", "Colour «I see you»", "enum", "led_colours"),
+	(_LEDS, "led_col_guests", "Colour «Guests expected»", "enum", "led_colours"),
+	(_LEDS, "led_col_light", "Colour «Light comes on»", "enum", "led_colours"),
+	(_LEDS, "led_col_rec", "Colour «Recording»", "enum", "led_colours"),
+	(_LEDS, "led_col_follow", "Colour «Following / patrol»", "enum", "led_colours"),
+	(_LEDS, "led_col_net", "Colour «No internet»", "enum", "led_colours"),
+	(_LEDS, "led_col_update", "Colour «Update running»", "enum", "led_colours"),
+	(_LEDS, "led_col_listen", "Colour «Blinki listens»", "enum", "led_colours"),
 	(_LEDS, "led_night", "At night", "enum", "led_night"),
 	(_LEDS, "led_common", "LED type", "enum", "led_common"),
 	(_LEDS, "btn_gpio_protect", "Button «Protection»: GPIO", "enum", "btn_gpio"),
@@ -62429,6 +62917,11 @@ SET_HELP.update({
 					   "switches off or stops the siren. In the log it is always.", "On."),
 	"led_night": ("At night (dark - in the simulator its night) the LED is dimmed or off, so it does not disturb and does not show "
 				  "the device. An alarm is always bright.", "Dimmed."),
+	**{k: ("Signals to the people around, each can be switched off and has its own colour: «I see you» (blue, 2 flashes), guests "
+			"expected (turquoise, steady), the light comes on soon (white, 2 flashes), recording (a short red dot every 3 s), following "
+			"/ patrol (orange, breathing), no internet (yellow, 2 flashes every 10 s), update running (violet, breathing). Alarm and "
+			"faults always come first.", "On.")
+	   for k in ("led_sig_seen", "led_sig_guests", "led_sig_light", "led_sig_rec", "led_sig_follow", "led_sig_net", "led_sig_update", "led_sig_listen")},
 })
 
 
@@ -62441,13 +62934,21 @@ WEB_PAGE = WEB_PAGE.replace(_LED_SEC_OLD, _LED_SEC_OLD + '\n    if (sec.id === "
 
 
 def led_btn_gpio_pairs(key):
-	other=str(CFG.get("btn_gpio_ack"if key=="btn_gpio_protect"else "btn_gpio_protect")or "")
+	"""
+"""
+	other={str(CFG.get(k)or "")for k in LED_BTN_KEYS.values()if k!=key}
 	try:
 		free=list(_sens_used_gpios_led_free())
 	except Exception:
 		free=list(FREE_GPIOS)
+	try:
+		if CFG.get("charge_led_on",True)and charge_led_pin()is not None:
+			other.add(str(charge_led_pin()))
+		other|={str(g)for g in ups_x12_pins()}
+	except NameError:
+		pass
 	cur=str(CFG.get(key)or "")
-	gs=[g for g in free if str(g)!=other]+([int(cur)]if cur.isdigit()else[])
+	gs=[g for g in free if str(g)not in other]+([int(cur)]if cur.isdigit()else[])
 	return[("","– "+tr("none")+" –")]+[(str(g),f"GPIO {g}")for g in sorted(set(gs))]
 
 
@@ -62466,7 +62967,7 @@ def text_choice_pairs(key):
 	if extra=="led_colours":
 		return[(c,tr(c))for c in LED_COLOURS]
 	if extra=="led_night":
-		return[("dim",tr("dimmed")),("off",tr("LED off at night")),("normal",tr("as by day"))]
+		return[("dim",tr("dimmed")),("off",tr("LED off at night")),("normal",tr("as by day")),("important",tr("only important"))]
 	if extra=="led_common":
 		return[("cathode",tr("common cathode (–): the outputs give the colour")),("anode",tr("common anode (+): the outputs pull to ground"))]
 	if extra=="btn_gpio":
@@ -62503,8 +63004,8 @@ _sens_used_gpios_led_base = sens_used_gpios
 
 def sens_used_gpios(skip=None):
 	u=_sens_used_gpios_led_base(skip)
-	if CFG.get("btn_on"):
-		u=set(u)|set(led_gpio_pins().values())
+	if CFG.get("btn_on")or str(CFG.get("cled_tap_gpio")or "").isdigit():
+		u=set(u)|set(led_gpio_used().values())
 	return u
 
 
@@ -62551,7 +63052,7 @@ def led_api(lang=None):
 	pins=led_gpio_pins()
 	if s.get("sim"):
 		bt="🧪 "+tr("Buttons of the simulator (window «Gerät»)",L)
-	elif CFG.get("btn_on"):
+	elif CFG.get("btn_on")or pins.get("batt")is not None:
 		bt=tr("Buttons",L)+": "+" · ".join(f"{tr(LED_BTN_NAMES[n], L)} GPIO {pins[n]}"for n in LED_BTN_NAMES if n in pins)+f" ({LEDBTN.get('msg')})"
 	else:
 		bt=tr("Buttons on the device: off",L)
@@ -66809,6 +67310,10 @@ aufr_selftest = _zd_fn('632_uebersetzungen_aufr/aufr_selftest()')
 SELFTEST_EXTRA.append(("Clean-up round (aufr): one place per thing", aufr_selftest))
 _HX_GUIDE2 = _zd('633_uebersetzungen_guide2/HX_GUIDE2', _zd_hx_en((
 	'Tour of this page',
+	'Help for this page',
+	'Tips for this page',
+	'Short help for the live page',
+	'How far does MoveEye see you?',
 	'Continue later',
 	'Tips & tricks',
 	'View of this page:',
@@ -75164,7 +75669,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '2f4e0602060dce296189155274aa348adafb43add64fa803600a3b2106d959ab'
+GEH_QUELLE_SHA = 'adc0843be9730500695c3e853edbf65cf534f8a0ce09fc822cc6e139b8d263c6'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -75175,7 +75680,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '2f4e0602060dce296189155274aa348adafb43add64fa803600a3b2106d959ab'
+BAU3D_QUELLE_SHA = 'adc0843be9730500695c3e853edbf65cf534f8a0ce09fc822cc6e139b8d263c6'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
@@ -75183,6 +75688,16 @@ BAU3D_MODELLE = json.loads(_zd('639vb_daten_bau3d/BAU3D_MODELLE', '{}'))
 
 BAU3D_GLB_TRANSPORT = _zd('639vb_daten_bau3d/BAU3D_GLB_TRANSPORT', [])
 BAU3D_MODELLE_TRANSPORT = json.loads('[{"id":"kappe","gruppe":"base","aussen":false,"mitte":[0.0,0.004,0.0027],"explosion":[0.0,0.47,-0.0],"farbe":"#9a9ea3","transport":"haube"},{"id":"drehsperre","gruppe":"base","aussen":false,"mitte":[0.0,-0.0453,0.0444],"explosion":[0.0,0.26,-0.0],"farbe":"#9a9ea3","transport":"haube"},{"id":"schale_vorne","gruppe":"base","aussen":false,"mitte":[-0.0,-0.0032,-0.0221],"explosion":[-0.0,0.52,-0.0],"farbe":"#9a9ea3","transport":"schale"},{"id":"schale_hinten","gruppe":"base","aussen":false,"mitte":[-0.0,-0.0032,0.0293],"explosion":[-0.0,0.52,-0.0],"farbe":"#9a9ea3","transport":"schale"},{"id":"schale_stopfen","gruppe":"base","aussen":false,"mitte":[0.0121,-0.0059,-0.0399],"explosion":[0.0,0.52,-0.0],"farbe":"#9a9ea3","transport":"schale"}]')
+
+
+
+
+
+
+GEH6_PIN = {'tag': 'geh6-beta-3', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 17160457, 'sha256': '1f04f9414ec44f4b4acc63abd7f9180d569c2e2773bb956c69f378de43f6d990', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-3/MoveEye_Gehaeuse_v6_Beta.zip'}
+GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 2567308, 'sha256': '0ecf62a57ebae9c6106ec000b12628800cb2e73ee1e2008453da9145b76ebf5f', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-3/gehaeuse_v6_beta.glb'}
+GEH6_BETA = json.loads(_zd('639vd_daten_v6_beta/GEH6_BETA', '{}'))
+GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 
 
 
@@ -75290,6 +75805,44 @@ if "zd_exec" not in globals():
 
 GEHE_PY = _zd('639wc_einzelteil/GEHE_PY', "")
 zd_exec(GEHE_PY and "\n" * 35 + GEHE_PY, "639wc_einzelteil.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+VIEW_GET = VIEW_GET + ("/api/v6beta",)
+
+
+
+
+
+
+if "zd_exec" not in globals():
+
+	def zd_exec(src,name):
+		""
+		if not src:
+			return False
+		import linecache
+		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
+		exec(compile(src,name,"exec"),globals())
+		return True
+
+
+GEH6_PY = _zd('639wd_gehaeuse_v6_beta/GEH6_PY', "")
+zd_exec(GEH6_PY and "\n" * 36 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")
 
 
 
@@ -76873,7 +77426,7 @@ SELFTEST_EXTRA.append(("Solar meter: shunt 0.01 Ohm, old standard taken over onc
 
 
 CHARGE_LED_GPIO = 13
-CHARGE_LED_HZ = {"slow": 0.5, "fast": 4.0}
+CHARGE_LED_HZ = {"slow": 0.5, "fast": 2.5}
 CHARGE_LED_FULL_PCT = 98
 for _k, _v in {"charge_led_on": True, "charge_led_gpio": str(CHARGE_LED_GPIO)}.items():
 	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
@@ -76907,13 +77460,23 @@ def charge_led_mode(b=None):
 	return "off",""
 
 
-def charge_led_bright(dark=False, saving=False):
-	""
+def charge_led_night_rule():
+	"""
+"""
+	r=CFG.get("cled_night","status")
+	return CFG.get("led_night","dim")if r not in("normal","dim","off","important")else r
+
+
+def charge_led_bright(dark=False, saving=False, mode=None):
+	"""
+"""
 	day=_led_int("led_bright",1,100)/100.0
 	low=min(day,_led_int("led_night_bright",1,100)/100.0)
-	rule=CFG.get("led_night","dim")
-	if dark and rule=="off":
+	rule=charge_led_night_rule()
+	if dark and(rule=="off"or(rule=="important"and mode!="fast")):
 		return 0.0
+	if dark and rule=="important":
+		return low
 	if saving or(dark and rule=="dim"):
 		return low
 	return day
@@ -76944,10 +77507,10 @@ def charge_led_tick(now=None):
 		saving=bool(batt_save_active())
 	except NameError:
 		saving=False
-	br=charge_led_bright(dark,saving)if mode!="off"else 0.0
+	br=charge_led_bright(dark,saving,mode)if mode!="off"else 0.0
 	lvl=charge_led_level(now,mode,br)
 	STATE["charge_led"]={"on":bool(CFG.get("charge_led_on",True)),"mode":mode,"why":why,"br":round(br,3),"lvl":round(lvl,3),
-						   "night":dark and CFG.get("led_night","dim")!="normal","saving":saving,"hw":CHARGE_LED["hw"],"gpio":charge_led_pin()}
+						   "night":dark and charge_led_night_rule()!="normal","saving":saving,"hw":CHARGE_LED["hw"],"gpio":charge_led_pin()}
 	return lvl
 
 
@@ -77124,6 +77687,13 @@ for _k, _v in _HX_CHARGELED.items():
 
 
 charge_led_selftest = _zd_fn('639zi_lade_led/charge_led_selftest()')
+
+
+
+
+
+
+
 
 
 
@@ -83939,11 +84509,14 @@ def tausch_room_error(size, who, lang=None):
 
 
 
+TZ_SVG_MAX = 5 * 1024 * 1024
+TZ_SVG_CSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
+
 def tausch_public(m, who=None):
 	mime,kind,risky=tausch_type(m["name"])
 	d={"id":m["id"],"name":m["name"],"area":m["area"],"folder":m.get("folder",""),"size":m["size"],"t":m.get("t",0),
 		 "kind":kind,"ext":tausch_ext(m["name"])[:8],"thumb":m.get("thumb"),"risky":risky,
-		 "inline":kind in TZ_INLINE}
+		 "inline":kind in TZ_INLINE,"svg":tausch_ext(m["name"])=="svg"and m["size"]<=TZ_SVG_MAX}
 	if who is not None:
 		d.update(by=m.get("owner_name")or m["owner"],mine=m["owner"]==who["key"],dl=tausch_can_down(m,who),rm=tausch_can_del(m,who),
 				 edit=kind in("text","chat")and tausch_can_edit(m,who))
@@ -84206,8 +84779,8 @@ def tausch_delete(who, fid, lang=None):
 	return True,""
 
 
-def tausch_mkdir(who, name, lang=None):
-	if "files_up"not in who["perms"]or not CFG.get("tausch_on",True):
+def tausch_mkdir(who, name, lang=None, parent=""):
+	if "files_up"not in who["perms"]or not CFG.get("tausch_on",True)or parent:
 		return False,tr("You may not create folders.",lang)
 	root=_tz_load()
 	if root is None:
@@ -85020,7 +85593,7 @@ def smalltv_routes(app, reply, body):
 			if not who["perms"]:
 				return reply({"ok":False,"error":tr("not allowed for your user",L)},403)
 			area="mine"if request.args.get("area")=="mine"else "all"
-			j=tausch_list(who,area,str(request.args.get("folder")or "")[:80],L)
+			j=tausch_list(who,area,str(request.args.get("folder")or "")[:300],L)
 			return reply(j)
 		d=body()
 		L=norm_lang(d.get("lang")or CFG.get("lang"))
@@ -85036,7 +85609,7 @@ def smalltv_routes(app, reply, body):
 		elif a=="delete":
 			ok,err=tausch_delete(who,str(d.get("id")or ""),L);res={}
 		elif a=="mkdir":
-			ok,err=tausch_mkdir(who,d.get("name"),L);res={}
+			ok,err=(tausch_mkdir(who,d.get("name"),L,parent=str(d.get("parent")or "")[:300])if d.get("parent")else tausch_mkdir(who,d.get("name"),L));res={}
 		elif a=="rmdir":
 			ok,err=tausch_rmdir(who,str(d.get("name")or ""),bool(d.get("force")),L);res={}
 		elif a in("newtext","newchat"):
@@ -85115,6 +85688,19 @@ def smalltv_routes(app, reply, body):
 		mime,kind,risky=tausch_type(m["name"])
 		return _tz_send(os.path.join(TZ["root"],"f",fid+".bin"),"application/octet-stream"if risky else mime,True,m["name"])
 
+	@app.route("/tausch/svg/<fid>")
+	def tausch_svg(fid):
+		who=tausch_who(g)
+		m=file_of(fid,who)
+		if m is None or tausch_ext(m["name"])!="svg"or m["size"]>TZ_SVG_MAX:
+			return nope()
+		if not tausch_can_down(m,who):
+			return nope(403,"You may not download files.")
+		r=_tz_send(os.path.join(TZ["root"],"f",fid+".bin"),"image/svg+xml",False)
+		r.headers["Content-Security-Policy"]=TZ_SVG_CSP
+		r.headers["Content-Disposition"]="inline"
+		return r
+
 	@app.route("/tausch/view/<fid>")
 	def tausch_view(fid):
 		who=tausch_who(g)
@@ -85167,7 +85753,7 @@ def smalltv_routes(app, reply, body):
 	def tausch_guest_listing(token):
 		if not guest_gate(token):
 			return reply({"ok":False},404)
-		return reply(tausch_guest_list(str(request.args.get("folder")or "")[:80]))
+		return reply(tausch_guest_list(str(request.args.get("folder")or "")[:300]))
 
 	@app.route("/g/<token>/tausch/text/<fid>")
 	def tausch_guest_text(token,fid):
@@ -85301,6 +85887,7 @@ _HX_TAUSCH = _zd('639zzc_datentausch/HX_TAUSCH', _zd_hx_en((
 	'Upload',
 	'New folder',
 	'Name of the new folder',
+	'New subfolder',
 	'Search',
 	'All types',
 	'Pictures',
@@ -89273,6 +89860,10 @@ def qrk_exec(card, img, who="QR card"):
 	nm=card["name"]
 	if cmd=="B":
 		return blinki_listen("QR card")if "blinki_listen"in globals()else(False,"unknown command")
+	if cmd=="G":
+		return blinki_session_qr(card)if "blinki_session_qr"in globals()else(False,"unknown command")
+	if cmd=="C":
+		return claude_voice_qr(card)if "claude_voice_qr"in globals()else(False,"unknown command")
 	if cmd=="P":
 		w=WATCH_REF.get("w")
 		n=getattr(w,"notifier",None)if w is not None else None
@@ -92987,8 +93578,8 @@ LED_LAYER_NAMES["morse"] = "Morse"
 
 
 
-def led_frame(now, level="off", arming=False, dark=False):
-	fr=_led_frame_morse(now,level,arming,dark)
+def led_frame(now, level="off", arming=False, dark=False, sig=None):
+	fr=_led_frame_morse(now,level,arming,dark,sig)
 	tx=MORSE["tx"]
 	if tx is None or "led"not in tx["outs"]or not CFG.get("led_on",True):
 		return fr
@@ -93714,8 +94305,8 @@ MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & pr
 MORE_GROUPS = (
 	("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
 	("play", "Play area", ('href="/play"', 'href="/party"')),
-	("help", "Help & print", ('href="/help"', 'href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-	("device", "Device", ('href="/tools"', 'href="/build"', 'id="m-fb"', 'id="m-about"')),
+	("help", "Help & print", ('href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
+	("device", "Device", ('href="/tools"', 'id="m-walk"', 'href="/build"', 'id="m-fb"', 'id="m-about"')),
 )
 _MG_ITEM_RE = re.compile(r'[ \t]*<(a|button)\b[^>]*\bclass="mi"[^>]*>.*?</\1>[ \t]*\n?', re.S)
 _MG_SCRIPT_RE = re.compile(r'[ \t]*<script\b[^>]*>.*?</script>[ \t]*\n?', re.S)
@@ -95200,7 +95791,8 @@ def _sk_tv_de():
 												  "Stop the TV mode of the simulator","TV mode in the 3D simulator","tv-auto")}
 
 
-_MS_ACTIVE = {"settings": "settings", "protect": "protect", "sim": "sim", "rec": "history", "cams": "cams", "live": "live"}
+
+_MS_ACTIVE = {"settings": "settings", "protect": "protect", "sim": "sim", "rec": "history", "cams": "cams"}
 _render_page_639zzzg = render_page
 
 
@@ -102356,13 +102948,20 @@ def zd_exec(src, name):
 BLINKI_KERN_PY = _zd('639zzzzk_blinki_kern/BLINKI_KERN_PY', "")
 zd_exec(BLINKI_KERN_PY, '639zzzzk_blinki_kern.py')
 BLINKI_PAGE = _zd('639zzzzk_blinki_seite/BLINKI_PAGE', ZD_PAGE)
+
+
+
+
+
+
+MW_VOICE_JS = _zd('639zzzzk_blinki_seite/MW_VOICE_JS', "")
 BKFRAG_TX = _zd('639zzzzk_blinki_texte/BKFRAG_TX', _ZDDict())
 for _k, _v in BKFRAG_TX.items():
 	DE.setdefault(_k,_v[0])
 	for _i,_L in enumerate(("fr","it","rm")):
 		TRX[_L].setdefault(_k,_v[_i+1])
 _BKFRAG_DE = {_k: DE.get(_k, _k) for _k in BKFRAG_TX}
-_BKFRAG_DE.update({k: DE[k] for k in ("More", "Stop", "Cancel", "Copy", "Fix", "done", "No connection to MoveEye.") if DE.get(k)})
+_BKFRAG_DE.update({k: DE[k] for k in ("More", "Stop", "Cancel", "Copy", "Fix", "done", "No connection to MoveEye.", "set") if DE.get(k)})
 MORE_DE.update({k: DE[k] for k in ("Ask Blinki", "Questions about MoveEye, troubleshooting") if DE.get(k)})
 
 
@@ -102534,6 +103133,259 @@ zd_exec(BLINKI_SPRACHE_PY, '639zzzzk_blinki_z_sprache.py')
 
 BLINKI_PLAUDERN_PY = _zd('639zzzzk_blinki_zz_plaudern/BLINKI_PLAUDERN_PY', "")
 zd_exec(BLINKI_PLAUDERN_PY, '639zzzzk_blinki_zz_plaudern.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_BKS_KEYS = ("blinki_rights", "blinki_tools_text", "blinki_tools_guide", "blinki_ses_idle", "blinki_confirm")
+USER_SETTINGS_DENY.update(_BKS_KEYS); APPKEY_DENY_KEYS.update(_BKS_KEYS)
+BLINKI_SES = {"on": False}
+for _k, _v in {"Blinki listens (conversation): the colour breathes": (
+		"Blinki hört zu (Gespräch): die Farbe atmet", "Blinki écoute (conversation) : la couleur respire",
+		"Blinki ascolta (conversazione): il colore respira", "Blinki taidla (discurs): la colur respira"),
+		"Colour «Blinki listens»": ("Farbe «Blinki hört zu»", "Couleur «Blinki écoute»", "Colore «Blinki ascolta»", "Colur «Blinki taidla»")}.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+BLINKI_STEUERN_PY = _zd('639zzzzk_blinki_zzz_steuern/BLINKI_STEUERN_PY', "")
+zd_exec(BLINKI_STEUERN_PY, '639zzzzk_blinki_zzz_steuern.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLAUDE_CHAT_PY = _zd('639zzzzk_claude_chat/CLAUDE_CHAT_PY', "")
+zd_exec(CLAUDE_CHAT_PY, '639zzzzk_claude_chat.py')
+CLAUDE_CHAT_PAGE = _zd('639zzzzk_claude_chat_seite/CLAUDE_CHAT_PAGE', ZD_PAGE)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLAUDE_VOICE = {"on": False, "talking": False}
+USER_SETTINGS_DENY.update(("claude_voice_idle",)); APPKEY_DENY_KEYS.update(("claude_voice_idle",))
+CLAUDE_SPRACHE_PY = _zd('639zzzzk_claude_sprache/CLAUDE_SPRACHE_PY', "")
+zd_exec(CLAUDE_SPRACHE_PY, '639zzzzk_claude_sprache.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CCF_KEYS = {"claude_files_on": True, "claude_files_mb": 500, "claude_file_mb": 10, "claude_code_on": True}
+USER_SETTINGS_DENY.update(_CCF_KEYS); APPKEY_DENY_KEYS.update(_CCF_KEYS)
+CLAUDE_WERKZEUGE_PY = _zd('639zzzzk_claude_werkzeuge/CLAUDE_WERKZEUGE_PY', "")
+zd_exec(CLAUDE_WERKZEUGE_PY, '639zzzzk_claude_werkzeuge.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLAUDE_VORSCHAU_PY = _zd('639zzzzk_claude_x_vorschau/CLAUDE_VORSCHAU_PY', "")
+zd_exec(CLAUDE_VORSCHAU_PY, '639zzzzk_claude_x_vorschau.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CCW_KEYS = {"claude_web_on": True, "claude_web_max": 5, "claude_web_block": ""}
+USER_SETTINGS_DENY.update(_CCW_KEYS); APPKEY_DENY_KEYS.update(_CCW_KEYS)
+CLAUDE_INTERNET_PY = _zd('639zzzzk_claude_y_internet/CLAUDE_INTERNET_PY', "")
+zd_exec(CLAUDE_INTERNET_PY, '639zzzzk_claude_y_internet.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CCM_KEYS = {"claude_mem_on": True, "claude_info_on": True}
+USER_SETTINGS_DENY.update(_CCM_KEYS); APPKEY_DENY_KEYS.update(_CCM_KEYS)
+CLAUDE_REGELN_PY = _zd('639zzzzk_claude_z_regeln/CLAUDE_REGELN_PY', "")
+zd_exec(CLAUDE_REGELN_PY, '639zzzzk_claude_z_regeln.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLAUDE_FACE_JS = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_FACE_JS', "")
+CLAUDE_GESICHT_PY = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_GESICHT_PY', "")
+zd_exec(CLAUDE_GESICHT_PY, '639zzzzk_claude_zz_gesicht.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CK_KEYS = {"cloud_budget_usd": 0.0, "cloud_budget_day": 1, "cloud_chf_rate": 0.80, "cloud_prices": "", "cloud_ws_usd": 0.01, "cloud_cx_usd": 0.0042}
+USER_SETTINGS_DENY.update(_CK_KEYS); APPKEY_DENY_KEYS.update(_CK_KEYS)
+CLAUDE_KOSTEN_PY = _zd('639zzzzk_claude_zz_kosten/CLAUDE_KOSTEN_PY', "")
+zd_exec(CLAUDE_KOSTEN_PY, '639zzzzk_claude_zz_kosten.py')
 
 
 
@@ -105772,7 +106624,20 @@ if HOST_PY:
 
 
 
-_HS_CFG = {"hs_old_del": True}
+
+
+
+
+
+
+
+
+
+
+
+
+
+_HS_CFG = {"hs_old_del": True, "hs_dir_pick": ""}
 for _k, _v in _HS_CFG.items():
 	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
 USER_SETTINGS_DENY.update(_HS_CFG)
@@ -105782,7 +106647,7 @@ APPKEY_DENY_PATHS.update({"/api/hp_selbst", "/hp-selbst"})
 LOCK_DENY_PATHS.add("/api/hp_selbst")
 
 HS_PY = _zd('639zzzzw_hp_selbst/HS_PY', "")
-zd_exec(HS_PY and "\n" * 52 + HS_PY, "639zzzzw_hp_selbst.py")
+zd_exec(HS_PY and "\n" * 65 + HS_PY, "639zzzzw_hp_selbst.py")
 
 
 
@@ -108832,6 +109697,1955 @@ zd_exec(WANDERN_PY and "\n" * 335 + WANDERN_PY, "639zzzzzzw_wandern_aufnahme.py"
 
 WH_PY = _zd('639zzzzzzx_wandern_highlights/WH_PY', "")
 zd_exec(WH_PY, "639zzzzzzx_wandern_highlights.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLED_DEF = {
+	"cled_on": False, "cled_ch_r": 8, "cled_ch_g": 9, "cled_ch_b": 10, "cled_common": "cathode", "cled_bright": 40,
+	"cled_night": "status", "cled_night_bright": 5,
+	"cled_pct_hi": 60, "cled_pct_mid": 30, "cled_pct_low": 15, "cled_level_s": 10, "cled_full_s": 60, "cled_hot_c": 45,
+	"cled_col_hi": "green", "cled_col_mid": "yellow", "cled_col_low": "orange", "cled_col_crit": "red",
+	"cled_col_solar": "turquoise", "cled_col_full": "green", "cled_col_mains": "blue", "cled_col_shutdown": "red",
+	"cled_col_fault1": "red", "cled_col_fault2": "blue",
+	"cled_sig_level": True, "cled_sig_charging": True, "cled_sig_solar": True, "cled_sig_full": True, "cled_sig_mains": True,
+	"cled_sig_shutdown": True, "cled_sig_fault": True,
+	"cled_tap_clap": "0", "cled_tap_qr": True,
+}
+for _k, _v in CLED_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+for _k in ("cled_tap_gpio", "cled_tap_ack"):
+	FACTORY_CFG.setdefault(_k,LED_DEFAULTS[_k])
+CLED = {"mode": "off", "why": "", "mode_t0": 0.0, "test_t0": -1e9, "tap": None, "chip_seen": False, "chip_t": 0.0, "chip_lost": False, "last_b": None, "last": None,
+		"hw": "none", "frame": None, "err_t": 0.0}
+CLED_MODES = ("fault", "shutdown", "solar", "charging", "full", "mains", "level")
+CLED_MODE_NAMES = {"level": "battery level: 1 flash every few seconds", "charging": "charging: breathing", "solar": "solar charging: breathing",
+				   "full": "full at the mains: steady, then off", "mains": "mains without battery: steady", "shutdown": "shutdown soon: fast",
+				   "fault": "fault: two colours in turn", "off": "off", "tap": "Battery level", "test": "LED test", "dark": "off at night"}
+CLED_WHY = {"hot": "too hot", "chip": "the battery chip does not answer"}
+CLED_TEST_SEQ = ("@hi", "@mid", "@low", "@crit", "@solar", "@mains", "@fault1", "@fault2")
+CLED_SOLAR_W = 0.5
+CLED_SHUT_MARGIN = 3
+CLED_CHIP_S = 30.0
+
+
+def _cled_int(k, lo, hi):
+	try:
+		return max(lo,min(hi,int(float(CFG.get(k,CLED_DEF.get(k,lo))))))
+	except(TypeError,ValueError):
+		return int(CLED_DEF.get(k,lo))
+
+
+def cled_colour(k):
+	c=str(CFG.get(k)or CLED_DEF.get(k,"off"))
+	return c if c in LED_RGB else str(CLED_DEF.get(k,"off"))
+
+
+def cled_level_col(pct):
+	""
+	p=int(pct or 0)
+	hi,mid,low=_cled_int("cled_pct_hi",5,99),_cled_int("cled_pct_mid",2,98),_cled_int("cled_pct_low",1,97)
+	if p>hi:
+		return cled_colour("cled_col_hi")
+	if p>=mid:
+		return cled_colour("cled_col_mid")
+	if p>=low:
+		return cled_colour("cled_col_low")
+	return cled_colour("cled_col_crit")
+
+
+def cled_night_rule():
+	r=CFG.get("cled_night","status")
+	return CFG.get("led_night","dim")if r not in("normal","dim","off","important")else r
+
+
+def cled_mode(b, env_t=None, solar_w=None):
+	""
+	b=b or{}
+	on=bool(b.get("on"))
+	pct=b.get("pct")if on else None
+	ups=b.get("src")=="ups"
+	on_batt=bool(b.get("on_battery"))if ups else on
+	solar=solar_w is not None and float(solar_w)>=CLED_SOLAR_W
+	cand=[]
+	if CLED.get("chip_lost")and CFG.get("ups_on")and not(on and ups):
+		cand.append(("fault","chip"))
+	if env_t is not None and float(env_t)>=_cled_int("cled_hot_c",30,80):
+		cand.append(("fault","hot"))
+	if pct is not None and on_batt and int(pct)<=(_led_int("ups_shutdown_pct",0,50)if ups else 0)+CLED_SHUT_MARGIN:
+		cand.append(("shutdown",""))
+	if on and b.get("charging"):
+		if solar:
+			cand.append(("solar",""))
+		cand.append(("charging",""))
+	elif on and solar and not ups and pct is not None:
+		cand.append(("solar",""))
+	if ups and on and not on_batt and(b.get("full")or(pct is not None and int(pct)>=CHARGE_LED_FULL_PCT)):
+		cand.append(("full",""))
+	if not on:
+		cand.append(("mains",""))
+	if pct is not None:
+		cand.append(("level",""))
+	for m,why in cand:
+		if CFG.get("cled_sig_"+m,True):
+			return m,why
+	return "off",""
+
+
+def cled_frame(now, b=None, dark=False, saving=False, env_t=None, solar_w=None):
+	""
+	day=_cled_int("cled_bright",1,100)/100.0
+	low=min(day,_cled_int("cled_night_bright",1,100)/100.0)
+	rule=cled_night_rule()
+	night=bool(dark)and rule!="normal"
+	br=low if(night or saving)else day
+
+	def out(col,k,layer):
+		lit=col!="off"and k>0
+		return{"col":col if lit else "off","rgb":LED_RGB.get(col,(0.0,0.0,0.0))if lit else(0.0,0.0,0.0),
+				"br":max(0.0,min(1.0,br*k))if lit else 0.0,"layer":layer}
+	if not CFG.get("cled_on"):
+		return out("off",0.0,"dark")
+	t=now-CLED["test_t0"]
+	if 0.0<=t<LED_TEST_STEP*len(CLED_TEST_SEQ):
+		br=day
+		return out(cled_colour("cled_col_"+CLED_TEST_SEQ[int(t/LED_TEST_STEP)][1:]),1.0,"test")
+	tap=CLED.get("tap")
+	if tap and 0.0<=now-tap["t"]<led_pat_len("nflash",tap["n"]):
+		br=max(br,0.25)
+		return out(tap["col"],led_pat("nflash",now-tap["t"],n=tap["n"]),"tap")
+	pct=(b or{}).get("pct")if(b or{}).get("on")else None
+	mode,why=cled_mode(b,env_t,solar_w)
+	if mode!=CLED["mode"]:
+		CLED.update(mode=mode,mode_t0=now)
+	CLED["why"]=why
+	ph=now-CLED["mode_t0"]
+	if night and(rule=="off"or(rule=="important"and mode not in("fault","shutdown"))):
+		return out("off",0.0,"dark")
+	if mode=="fault":
+		return out(cled_colour("cled_col_fault1")if led_pat("alt",ph)else cled_colour("cled_col_fault2"),1.0,mode)
+	if mode=="shutdown":
+		return out(cled_colour("cled_col_shutdown"),led_pat("fast",ph),mode)
+	if mode=="solar":
+		return out(cled_colour("cled_col_solar"),led_pat("breathe",ph),mode)
+	if mode=="charging":
+		return out(cled_level_col(pct),led_pat("breathe",ph),mode)
+	if mode=="full":
+		return out(cled_colour("cled_col_full"),1.0 if ph<_cled_int("cled_full_s",0,3600)else 0.0,mode)
+	if mode=="mains":
+		return out(cled_colour("cled_col_mains"),1.0,mode)
+	if mode=="level":
+		return out(cled_level_col(pct),led_pat("flash1",ph,float(_cled_int("cled_level_s",2,120))),mode)
+	return out("off",0.0,"off")
+
+
+def cled_inputs():
+	""
+	b=STATE.get("battery")or{}
+	try:
+		dark=bool(is_dark())
+	except Exception:
+		dark=False
+	try:
+		saving=bool(batt_save_active())
+	except NameError:
+		saving=False
+	env=STATE.get("env")or{}
+	sol=STATE.get("solar")or{}
+	return b,dark,saving,env.get("t")if isinstance(env,dict)else None,sol.get("w")if sol.get("ok")else None
+
+
+def cled_tick(now=None):
+	now=led_now()if now is None else now
+	b,dark,saving,env_t,solar_w=cled_inputs()
+	if b.get("on")and b.get("src")=="ups":
+		CLED.update(chip_seen=True,chip_t=now,chip_lost=False,last_b=dict(b))
+	elif CLED["chip_seen"]and CFG.get("ups_on"):
+		if now-CLED["chip_t"]<CLED_CHIP_S:
+			b=CLED.get("last_b")or b
+		else:
+			CLED["chip_lost"]=True
+	fr=cled_frame(now,b,dark,saving,env_t,solar_w)
+	CLED["frame"]=fr
+	pct=b.get("pct")if b.get("on")else None
+	STATE["cled"]={"on":bool(CFG.get("cled_on")),"mode":CLED["mode"]if fr["layer"]not in("test","tap","dark")else fr["layer"],
+					 "why":CLED["why"],"layer":fr["layer"],"col":fr["col"],"rgb":LED_HEX.get(fr["col"],"#000000")if fr["br"]>0 else "#000000",
+					 "br":round(fr["br"],3),"pct":pct,"pct_col":cled_level_col(pct)if pct is not None else "",
+					 "night":bool(dark)and cled_night_rule()!="normal","hw":CLED["hw"],"ch":cled_channels()}
+	return fr
+
+
+def cled_label(lang=None):
+	s=STATE.get("cled")or{}
+	if not CFG.get("cled_on"):
+		return tr("RGB charge LED: off",lang)
+	m=s.get("mode")or "off"
+	txt=tr("RGB charge LED",lang)+": "+tr(CLED_MODE_NAMES.get(m,"off"),lang)
+	if s.get("why")and m=="fault":
+		txt+=f" ({tr(CLED_WHY.get(s['why'], s['why']), lang)})"
+	if s.get("pct")is not None:
+		txt+=f" · {tr('Battery', lang)} {s['pct']} % ({tr(s.get('pct_col') or 'off', lang)})"
+	if s.get("night"):
+		txt+=" · "+tr({"dim":"night: dimmed","important":"night: only important","off":"night: off"}.get(cled_night_rule(),"night: dimmed"),lang)
+	return txt
+
+
+
+def cled_shows():
+	""
+	return bool(CFG.get("cled_on"))and CLED["hw"]=="pca"
+
+
+def cled_tap(src="web"):
+	""
+	b=STATE.get("battery")or{}
+	pct=b.get("pct")if b.get("on")else None
+	now=led_now()
+	if pct is None:
+		led_flash("red",1.0,3.0)
+		log_event("sys",f"Battery level ({src}): no battery value")
+		return "no battery value"
+	n=max(1,min(5,int(math.ceil(max(0,int(pct))/20.0))))
+	col=cled_level_col(pct)
+	tap={"t":now,"n":n,"col":col}
+	if cled_shows():
+		CLED["tap"]=tap
+	else:
+		LED["tap"]=tap
+	log_event("sys",f"Battery level shown ({src}): {pct} % = {n} flashes {col}"+(""if cled_shows()else " (status LED)"))
+	return f"{pct} % · {n}× {col}"
+
+
+def cled_test():
+	CLED["test_t0"]=led_now()
+	log_event("sys","RGB charge LED: test (all colours)")
+	return True
+
+
+
+def cled_channels():
+	return[_cled_int(k,0,15)for k in("cled_ch_r","cled_ch_g","cled_ch_b")]
+
+
+def cled_channel_conflict():
+	""
+	used={int(CFG.get("pca_pan_ch",0)),int(CFG.get("pca_tilt_ch",1))}
+	for k in("light_white_out","light_ir_out"):
+		v=str(CFG.get(k)or "")
+		if v.startswith("pca:")and v[4:].isdigit():
+			used.add(int(v[4:]))
+	if CFG.get("light_ir_wide"):
+		used.add(4)
+	if CFG.get("led_on",True):
+		used|=set(led_channels())
+	chs=cled_channels()
+	for c in chs:
+		if c in used or chs.count(c)>1:
+			return c
+	return None
+
+
+def cled_pca_write(pca, fr, force=False):
+	chs=cled_channels()
+	anode=CFG.get("cled_common")=="anode"
+	vals=[c*fr["br"]for c in fr["rgb"]]if fr else[0.0,0.0,0.0]
+	key=(tuple(chs),anode,tuple(round(v,3)for v in vals))
+	if not force and key==CLED.get("last"):
+		return False
+	for ch,v in zip(chs,vals):
+		on,off=led_duty(v,anode)
+		pca._set(ch,on,off)
+	CLED["last"]=key
+	return True
+
+
+_cled_hw_lights_base = Hardware._lights
+
+
+def _cled_hw_lights(self, wanted):
+	_cled_hw_lights_base(self,wanted)
+	try:
+		fr=cled_tick()
+		if self.pca is None:
+			CLED["hw"]="none";CLED["last"]=None
+			return
+		if not CFG.get("cled_on")or led_sim_live():
+			CLED["hw"]="sim"if CFG.get("cled_on")else "off"
+			if CLED.get("last")is not None:
+				cled_pca_write(self.pca,{"rgb":(0.0,0.0,0.0),"br":0.0});CLED["last"]=None
+			return
+		if cled_channel_conflict()is not None:
+			CLED["hw"]="conflict";CLED["last"]=None
+			return
+		CLED["hw"]="pca"
+		cled_pca_write(self.pca,fr)
+	except Exception as e:
+		CLED["last"]=None
+		if time.time()-CLED["err_t"]>60:
+			CLED["err_t"]=time.time()
+			log_event("servo",f"RGB charge LED error: {e}"[:160])
+
+
+
+Hardware._lights = _cled_hw_lights
+
+
+
+_led_button_event_cled = led_button_event
+
+
+
+def led_button_event(name, ev, src="GPIO"):
+	idle=name=="ack"and ev=="short"and not LED.get("alarm")and not(SOUND.get("playing")if "SOUND"in globals()else False)
+	try:
+		idle=idle and not(PROTECT["esc_t"]and time.time()<PROTECT["esc_t"])
+		tour=bool(WD_HOOK["on"])and bool(CFG.get("wandern_knopf",True))
+	except NameError:
+		tour=False
+	r=_led_button_event_cled(name,ev,src)
+	if idle and not tour and CFG.get("cled_tap_ack",True):
+		try:
+			what=cled_tap("button «Acknowledge alarm»"+(" 🧪"if src=="simulator"else ""))
+			if LED["presses"]and LED["presses"][-1].get("btn")=="ack":
+				LED["presses"][-1]["what"]=(str(LED["presses"][-1].get("what")or "")+" · 🔋 "+what).strip(" ·")
+		except Exception as e:
+			log_event("sys",f"Battery level (button): {type(e).__name__}"[:120])
+	return r
+
+
+def cled_clap_pairs():
+	""
+	out=[("0","– "+tr("off")+" –")]
+	cur=str(CFG.get("cled_tap_clap")or "0")
+	for n in(2,3,4):
+		free=str(CFG.get(f"clap_{n}")or "none")=="none"and not(n==2 and CFG.get("blinki_clap"))
+		if free or cur==str(n):
+			out.append((str(n),trf("clap {n}×",n=n)+(""if free else " ⚠ "+tr("used by the clap switch"))))
+	return out
+
+
+def cled_clap_conflict():
+	n=str(CFG.get("cled_tap_clap")or "0")
+	if n=="0":
+		return ""
+	if str(CFG.get(f"clap_{n}")or "none")!="none"or(n=="2"and CFG.get("blinki_clap")):
+		return "used by the clap switch"
+	if not CFG.get("clap_on"):
+		return "the clap switch is off (Light & sound → Clap switch)"
+	return ""
+
+
+_clap_action_cled = clap_action
+
+
+
+def clap_action(n):
+	_clap_action_cled(n)
+	try:
+		if str(n)!=str(CFG.get("cled_tap_clap")or "0")or cled_clap_conflict()or wake_clap_listens():
+			return
+		if WD_HOOK["on"]and int(CFG.get("wandern_klatschen")or 0)==int(n):
+			return
+		what=cled_tap(f"{n}× clapped")
+		SOUNDEV.update(last_act="🔋 "+what,last_act_t=time.time())
+	except Exception as e:
+		log_event("sys",f"Battery level (clap): {type(e).__name__}"[:120])
+
+
+
+QRK_CMDS["A"] = ("battery", "🔋", "Show the battery level")
+if "A" not in QRK_CMD_ORDER:
+	QRK_CMD_ORDER=QRK_CMD_ORDER+"A"
+_qrk_make_param_cled = qrk_make_param
+_qrk_what_cled = qrk_what
+_qrk_exec_cled = qrk_exec
+
+
+
+def qrk_make_param(cmd, d):
+	return("","")if cmd=="A"else _qrk_make_param_cled(cmd,d)
+
+
+
+def qrk_what(card, lang=None, icon=True):
+	if card.get("cmd")=="A":
+		return("🔋 "if icon else "")+tr("Show the battery level",norm_lang(lang))
+	return _qrk_what_cled(card,lang,icon)
+
+
+
+def qrk_exec(card, img, who="QR card"):
+	if card.get("cmd")!="A":
+		return _qrk_exec_cled(card,img,who)
+	if not CFG.get("cled_tap_qr",True):
+		return False,"switched off in the settings (Charge LED)"
+	w=cled_tap("QR card")
+	return(w!="no battery value"),(""if w!="no battery value"else w)
+
+
+def cled_inputs_text(lang=None):
+	""
+	p=[]
+	if CFG.get("cled_tap_ack",True):
+		p.append(tr("button «Acknowledge alarm» (no alarm)",lang))
+	g=str(CFG.get("cled_tap_gpio")or "")
+	if g.isdigit():
+		p.append(tr("own button",lang)+f" GPIO {g}"+(""if "batt"in led_gpio_pins()else " ⚠ "+tr("GPIO taken",lang)))
+	n=str(CFG.get("cled_tap_clap")or "0")
+	if n!="0":
+		c=cled_clap_conflict()
+		p.append(trf("clap {n}×",lang=lang,n=n)+(" ⚠ "+tr(c,lang)if c else ""))
+	if CFG.get("cled_tap_qr",True):
+		p.append(tr("QR card",lang))
+	p.append(tr("web / window",lang))
+	return tr("Show the battery level on",lang)+": "+" · ".join(p)
+
+
+
+CLED_SECTION = "Charge LED"
+TOGGLES.extend([
+	(CLED_SECTION, "cled_on", "RGB charge LED (PCA9685 channels 8 / 9 / 10)"),
+	(CLED_SECTION, "cled_sig_level", "Battery level: 1 flash in its colour every few seconds"),
+	(CLED_SECTION, "cled_sig_charging", "Charging: the battery colour breathes"),
+	(CLED_SECTION, "cled_sig_solar", "Solar charging: breathes turquoise"),
+	(CLED_SECTION, "cled_sig_full", "Full at the mains: steady, off after a minute"),
+	(CLED_SECTION, "cled_sig_mains", "Mains without battery: steady blue"),
+	(CLED_SECTION, "cled_sig_shutdown", "Shutdown soon: fast red"),
+	(CLED_SECTION, "cled_sig_fault", "Too hot / battery chip does not answer: red and blue in turn"),
+	(CLED_SECTION, "cled_tap_ack", "Show the battery level on: button «Acknowledge alarm» when there is no alarm"),
+	(CLED_SECTION, "cled_tap_qr", "Show the battery level on: QR card «Show the battery level»"),
+])
+SLIDERS.extend([
+	(CLED_SECTION, "cled_bright", "Brightness (%)", 5, 100, 5),
+	(CLED_SECTION, "cled_night_bright", "Brightness at night (%)", 1, 50, 1),
+	(CLED_SECTION, "cled_pct_hi", "Green above (%)", 30, 95, 5),
+	(CLED_SECTION, "cled_pct_mid", "Yellow from (%)", 10, 80, 5),
+	(CLED_SECTION, "cled_pct_low", "Orange from (%) - below red", 5, 50, 1),
+	(CLED_SECTION, "cled_level_s", "Battery flash every (s)", 3, 60, 1),
+	(CLED_SECTION, "cled_full_s", "Full: green for (s)", 0, 600, 10),
+	(CLED_SECTION, "cled_hot_c", "Too hot from (°C, sensor in the housing)", 35, 70, 1),
+	(CLED_SECTION, "cled_ch_r", "PCA9685 channel red", 0, 15, 1),
+	(CLED_SECTION, "cled_ch_g", "PCA9685 channel green", 0, 15, 1),
+	(CLED_SECTION, "cled_ch_b", "PCA9685 channel blue", 0, 15, 1),
+])
+TEXTS.extend([
+	(CLED_SECTION, "cled_night", "At night", "enum", "cled_night"),
+	(CLED_SECTION, "cled_tap_gpio", "Show the battery level on: own button (GPIO)", "enum", "btn_gpio"),
+	(CLED_SECTION, "cled_tap_clap", "Show the battery level on: clapping", "enum", "cled_clap"),
+	(CLED_SECTION, "cled_col_hi", "Colour battery high", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_mid", "Colour battery medium", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_low", "Colour battery low", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_crit", "Colour battery very low", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_solar", "Colour «Solar charging»", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_full", "Colour «Full»", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_mains", "Colour «Mains without battery»", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_shutdown", "Colour «Shutdown soon»", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_fault1", "Colour «Fault» 1", "enum", "led_colours"),
+	(CLED_SECTION, "cled_col_fault2", "Colour «Fault» 2", "enum", "led_colours"),
+	(CLED_SECTION, "cled_common", "LED type", "enum", "led_common"),
+])
+TEXT_SPECS.update({k: (kind, extra) for s, k, l, kind, extra in TEXTS if s == CLED_SECTION})
+SECTIONS.append(CLED_SECTION)
+MENU_TITLES.setdefault(CLED_SECTION, CLED_SECTION)
+TK_SUB_ICONS[CLED_SECTION] = "🔋"
+SIMPLE_SECTIONS.add(CLED_SECTION)
+SIMPLE_KEYS.update({"cled_on", "cled_night", "cled_tap_ack"})
+for _g in TK_GROUPS:
+	if _g[0]=="lightsound"and CLED_SECTION not in _g[2]:
+		_g[2].insert(_g[2].index("Status LED")+1 if "Status LED"in _g[2]else len(_g[2]),CLED_SECTION)
+_CLED_SIG_HELP = ("What the RGB charge LED shows, each line can be switched off: battery level (1 flash every 10 s: green over 60 %, "
+				  "yellow 30-60 %, orange 15-30 %, red below), charging (the battery colour breathes), solar charging (turquoise), full at "
+				  "the mains (green, off after a minute), mains without battery (blue), shutdown soon (fast red), too hot or the battery "
+				  "chip does not answer (red and blue in turn).")
+SET_HELP.update({
+	"cled_on": ("A second colour LED for the battery, on the PCA9685 of the servos (channels 8 / 9 / 10 by default, common cathode or "
+				"anode). The green charge LED on GPIO 13 stays as it is (Settings → Power supply → Battery) - both may be on.", "Off (until it is wired)."),
+	**{k: (_CLED_SIG_HELP, "On.") for k in ("cled_sig_level", "cled_sig_charging", "cled_sig_solar", "cled_sig_full", "cled_sig_mains",
+											"cled_sig_shutdown", "cled_sig_fault")},
+	"cled_tap_ack": ("Press «Acknowledge alarm» shortly when there is no alarm: the charge LED flashes 1-5 times in the battery colour "
+					 "(20 % each; without an RGB charge LED the status LED does it). With an alarm the button acknowledges as always. "
+					 "During a hike it sets the tour mark instead.", "On."),
+	"cled_tap_qr": ("A QR card «Show the battery level» from the card workshop works like the button.", "On."),
+	"cled_tap_gpio": ("An own button from a free GPIO to ground (internal pull-up). Only free GPIOs are offered: never the GPIO of another "
+					  "button, of the charge LED or of a Geekworm X1206.", "None."),
+	"cled_tap_clap": ("Clapping n times shows the battery level. Only counts that do nothing else are offered (clap switch «nothing», 2× "
+					  "not with Blinki); the clap switch must be on.", "Off."),
+	"cled_night": ("At night (dark): like the status LED, as by day, dimmed, off, or only important (fault, shutdown soon). Showing the "
+				   "battery level on request always works.", "Like the status LED."),
+})
+
+
+def _cled_choice_pairs(key):
+	extra=(TEXT_SPECS.get(key)or(None,None))[1]
+	if extra=="cled_night":
+		return[("status",tr("like the status LED")),("normal",tr("as by day")),("dim",tr("dimmed")),("off",tr("LED off at night")),
+				("important",tr("only important"))]
+	if extra=="cled_clap":
+		return cled_clap_pairs()
+	return None
+
+
+_text_choice_pairs_cled_base = text_choice_pairs
+
+
+
+def text_choice_pairs(key):
+	p=_cled_choice_pairs(key)
+	return p if p is not None else _text_choice_pairs_cled_base(key)
+
+
+
+def cled_api(lang=None):
+	L=norm_lang(lang)if lang else cur_lang()
+	try:
+		cled_tick()
+	except Exception:
+		pass
+	s=dict(STATE.get("cled")or{})
+	hw={"pca":tr("PCA9685 channels",L)+" "+"/".join(str(c)for c in cled_channels()),"sim":"🧪 "+tr("with the simulator: on the status LED",L),
+		  "none":tr("no PCA9685 found",L),"off":tr("off",L),
+		  "conflict":tr("channel {n} is used by a servo, a light or the status LED",L).replace("{n}",str(cled_channel_conflict()))}.get(CLED["hw"],"")
+	gl=STATE.get("charge_led")or{}
+	gpio=(tr("Charge LED",L)+f" GPIO {gl.get('gpio')}: "+tr(CHARGE_LED_MODE_NAMES.get(gl.get("mode")or "off","off"),L))if CFG.get("charge_led_on",True)else tr("Charge LED: off",L)
+	return{"ok":True,"label":cled_label(L),"hw":hw if CFG.get("cled_on")else "","gpio":gpio,"inputs":cled_inputs_text(L),"cled":s,
+			"pct_hex":LED_HEX.get(s.get("pct_col")or "off","#39424e")}
+
+
+def cled_routes(app, reply, body):
+	from flask import request
+
+	@app.route("/api/cled",methods=["GET","POST"])
+	def api_cled():
+		if request.method=="GET":
+			return reply(cled_api(request.args.get("lang")))
+		d=body();a=d.get("action")
+		if a=="test":
+			cled_test()
+			if not CFG.get("cled_on"):
+				led_test()
+		elif a=="show":
+			cled_tap("web")
+		else:
+			return reply({"ok":False,"error":"unknown action"},400)
+		return reply(cled_api(d.get("lang")))
+
+
+_led_routes_cled_base = led_routes
+
+
+
+def led_routes(app, reply, body):
+	_led_routes_cled_base(app,reply,body)
+	cled_routes(app,reply,body)
+
+
+CLED_JS = _zd('639zzzzzzzl_lade_led_rgb/CLED_JS', "")
+CLED_JS_KEYS = ["Show the battery level", "Test charge LED"]
+_CLED_GRP_OLD = '{sec: "Status LED", title: "Status LED & buttons", ic: "🔴"}, '
+if _CLED_GRP_OLD in WEB_PAGE and '{sec: "Charge LED"' not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace(_CLED_GRP_OLD,_CLED_GRP_OLD+'{sec: "Charge LED", title: "Charge LED", ic: "🔋"}, ',1)
+_CLED_SEC = 'if (sec.id === "Status LED" && window.ledPanel) ledPanel(d);'
+if _CLED_SEC in WEB_PAGE and "window.cledPanel) cledPanel(d)" not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace(_CLED_SEC,_CLED_SEC+'\n    if (sec.id === "Charge LED" && window.cledPanel) cledPanel(d);   // 639zzzzzzzl',1)
+WEB_PAGE = WEB_PAGE.replace("</body>", CLED_JS.replace("/*CLEDDE*/{}", "/*CLEDDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in CLED_JS_KEYS}, ensure_ascii=False), 1) + "</body>", 1)
+
+
+
+_cled_tk_build_section_base = App._build_section
+
+
+def _cled_tk_build_section(self, sec, sbody, settings_parent=None):
+	_cled_tk_build_section_base(self,sec,sbody,settings_parent)
+	if sec!=CLED_SECTION:
+		return
+	try:
+		_cled_tk_panel(self,sbody)
+	except Exception as e:
+		log_event("sys",f"Window: charge LED section: {e}"[:160])
+
+
+def _cled_tk_panel(app, sbody):
+	row=tk.Frame(sbody,bg=C["panel"]);row.pack(fill="x",pady=(4,0))
+	cv=tk.Canvas(row,width=26,height=26,bg=C["panel"],highlightthickness=0,bd=0);cv.pack(side="left",padx=(0,8))
+	dot=cv.create_oval(4,4,22,22,fill="#000000",outline=C["line"],width=3)
+	lbl=ttk.Label(row,text="",style="Mut.TLabel",wraplength=300,justify="left");lbl.pack(side="left",fill="x",expand=True)
+	bf=ttk.Frame(sbody);bf.pack(fill="x",pady=(6,0))
+	ttk.Button(bf,text="🔋 "+tr("Show the battery level"),command=lambda:cled_tap("window")).pack(side="left",expand=True,fill="x",padx=(0,4))
+	ttk.Button(bf,text="💡 "+tr("Test charge LED"),command=lambda:(cled_test(),None if CFG.get("cled_on")else led_test())).pack(side="left",expand=True,fill="x")
+	ins=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left");ins.pack(anchor="w",pady=(4,0))
+
+	def tick():
+		try:
+			if not lbl.winfo_exists():
+				return
+			j=cled_api()
+			s=j["cled"]
+			cv.itemconfig(dot,fill=s.get("rgb")if s.get("br",0)>0 else "#000000",outline=j.get("pct_hex")or C["line"])
+			lbl.config(text="\n".join(x for x in(j["label"],j["hw"],j["gpio"])if x))
+			ins.config(text=j["inputs"])
+			app.root.after(150,tick)
+		except Exception:
+			pass
+	tick()
+
+
+
+App._build_section = _cled_tk_build_section
+
+
+
+_CLED_HELP = _zd('639zzzzzzzl_lade_led_rgb/CLED_HELP', ())
+for _a, _b in _CLED_HELP:
+	if _a in HELP_PAGE and _b not in HELP_PAGE:
+		HELP_PAGE=HELP_PAGE.replace(_a,_a+_b,1)
+
+
+_HX_BLINK = _zd_hxk('639zzzzzzzl_lade_led_rgb/HX_BLINK', [
+	('Update running', 'Update läuft'),
+	('Light comes on', 'Licht geht an'),
+	('I see you', 'Ich sehe dich'),
+	('No internet', 'Kein Internet'),
+	('Recording', 'Aufnahme'),
+	('Following / patrol', 'Folgen / Patrouille'),
+	('Guests expected', 'Gäste erwartet'),
+	('Battery level', 'Akkustand'),
+	('only important', 'nur Wichtiges'),
+	('night: only important', 'nachts nur Wichtiges'),
+	('«I see you»: 2 flashes when a person is seen while the protection is off', '«Ich sehe dich»: 2 Blitze, wenn bei ausgeschaltetem Schutz eine Person erkannt wird'),
+	('Guests expected: steady colour', 'Gäste erwartet: Farbe dauernd'),
+	('The light comes on soon: 2 flashes before the deterrence light', 'Licht geht gleich an: 2 Blitze vor dem Abschreck-Licht'),
+	('Recording: a short dot every 3 s', 'Aufnahme läuft: kurzer Punkt alle 3 s'),
+	('Following / patrol: the colour breathes', 'Folgen / Patrouille: die Farbe atmet'),
+	('No network / internet: 2 flashes every 10 s', 'Kein Netz / Internet: 2 Blitze alle 10 s'),
+	('Update running: the colour breathes (do not pull the plug)', 'Update läuft: die Farbe atmet (Stecker nicht ziehen)'),
+	('«I see you» at most every (s)', '«Ich sehe dich» höchstens alle (s)'),
+	('Colour «I see you»', 'Farbe «Ich sehe dich»'),
+	('Colour «Guests expected»', 'Farbe «Gäste erwartet»'),
+	('Colour «Light comes on»', 'Farbe «Licht geht an»'),
+	('Colour «Recording»', 'Farbe «Aufnahme»'),
+	('Colour «Following / patrol»', 'Farbe «Folgen / Patrouille»'),
+	('Colour «No internet»', 'Farbe «Kein Internet»'),
+	('Colour «Update running»', 'Farbe «Update läuft»'),
+	('Signals to the people around, each can be switched off and has its own colour: «I see you» (blue, 2 flashes), guests expected (turquoise, steady), the light comes on soon (white, 2 flashes), recording (a short red dot every 3 s), following / patrol (orange, breathing), no internet (yellow, 2 flashes every 10 s), update running (violet, breathing). Alarm and faults always come first.', 'Zeichen an die Leute in der Nähe, jedes einzeln abschaltbar und mit eigener Farbe: «Ich sehe dich» (blau, 2 Blitze), Gäste erwartet (türkis, dauernd), Licht geht gleich an (weiss, 2 Blitze), Aufnahme (kurzer roter Punkt alle 3 s), Folgen / Patrouille (orange, atmend), kein Internet (gelb, 2 Blitze alle 10 s), Update läuft (violett, atmend). Alarm und Störungen gehen immer vor.'),
+	('RGB charge LED', 'RGB-Lade-LED'),
+	('RGB charge LED: off', 'RGB-Lade-LED: aus'),
+	('RGB charge LED (PCA9685 channels 8 / 9 / 10)', 'RGB-Lade-LED (PCA9685 Kanal 8 / 9 / 10)'),
+	('battery level: 1 flash every few seconds', 'Akkustand: 1 Blitz alle paar Sekunden'),
+	('charging: breathing', 'lädt: atmet'),
+	('solar charging: breathing', 'Solar lädt: atmet'),
+	('full at the mains: steady, then off', 'voll am Netz: dauernd, dann aus'),
+	('mains without battery: steady', 'Netz ohne Akku: dauernd'),
+	('shutdown soon: fast', 'Abschalten droht: schnell'),
+	('fault: two colours in turn', 'Fehler: zwei Farben im Wechsel'),
+	('off at night', 'nachts aus'),
+	('too hot', 'zu heiss'),
+	('the battery chip does not answer', 'der Akku-Chip antwortet nicht'),
+	('Battery', 'Akku'),
+	('Battery level: 1 flash in its colour every few seconds', 'Akkustand: 1 Blitz in seiner Farbe alle paar Sekunden'),
+	('Charging: the battery colour breathes', 'Lädt: die Akkufarbe atmet'),
+	('Solar charging: breathes turquoise', 'Solar lädt: atmet türkis'),
+	('Full at the mains: steady, off after a minute', 'Voll am Netz: dauernd, nach einer Minute aus'),
+	('Mains without battery: steady blue', 'Netz ohne Akku: blau dauernd'),
+	('Shutdown soon: fast red', 'Abschalten droht: rot schnell'),
+	('Too hot / battery chip does not answer: red and blue in turn', 'Zu heiss / Akku-Chip antwortet nicht: rot und blau im Wechsel'),
+	('Show the battery level on: button «Acknowledge alarm» when there is no alarm', 'Akkustand zeigen auf: Taste «Alarm quittieren», wenn kein Alarm ist'),
+	('Show the battery level on: QR card «Show the battery level»', 'Akkustand zeigen auf: QR-Karte «Akkustand zeigen»'),
+	('Show the battery level on: own button (GPIO)', 'Akkustand zeigen auf: eigene Taste (GPIO)'),
+	('Show the battery level on: clapping', 'Akkustand zeigen auf: Klatschen'),
+	('Show the battery level on', 'Akkustand zeigen auf'),
+	('Show the battery level', 'Akkustand zeigen'),
+	('Test charge LED', 'Lade-LED testen'),
+	('Green above (%)', 'Grün über (%)'),
+	('Yellow from (%)', 'Gelb ab (%)'),
+	('Orange from (%) - below red', 'Orange ab (%) – darunter rot'),
+	('Battery flash every (s)', 'Akku-Blitz alle (s)'),
+	('Full: green for (s)', 'Voll: grün während (s)'),
+	('Too hot from (°C, sensor in the housing)', 'Zu heiss ab (°C, Fühler im Gehäuse)'),
+	('Colour battery high', 'Farbe Akku hoch'),
+	('Colour battery medium', 'Farbe Akku mittel'),
+	('Colour battery low', 'Farbe Akku tief'),
+	('Colour battery very low', 'Farbe Akku sehr tief'),
+	('Colour «Solar charging»', 'Farbe «Solar lädt»'),
+	('Colour «Full»', 'Farbe «Voll»'),
+	('Colour «Mains without battery»', 'Farbe «Netz ohne Akku»'),
+	('Colour «Shutdown soon»', 'Farbe «Abschalten droht»'),
+	('Colour «Fault» 1', 'Farbe «Fehler» 1'),
+	('Colour «Fault» 2', 'Farbe «Fehler» 2'),
+	('like the status LED', 'wie die Status-LED'),
+	('clap {n}×', '{n}× klatschen'),
+	('used by the clap switch', 'schon vom Klatschschalter belegt'),
+	('the clap switch is off (Light & sound → Clap switch)', 'der Klatschschalter ist aus (Licht & Ton → Klatschschalter)'),
+	('button «Acknowledge alarm» (no alarm)', 'Taste «Alarm quittieren» (ohne Alarm)'),
+	('own button', 'eigene Taste'),
+	('GPIO taken', 'GPIO belegt'),
+	('QR card', 'QR-Karte'),
+	('web / window', 'Web / Fenster'),
+	('switched off in the settings (Charge LED)', 'in den Einstellungen ausgeschaltet (Lade-LED)'),
+	('with the simulator: on the status LED', 'mit dem Simulator: auf der Status-LED'),
+	('channel {n} is used by a servo, a light or the status LED', 'Kanal {n} ist schon von einem Servo, Licht oder der Status-LED belegt'),
+	('Off (until it is wired).', 'Aus (bis sie angeschlossen ist).'),
+	('None.', 'Keine.'),
+	('Off.', 'Aus.'),
+	('Like the status LED.', 'Wie die Status-LED.'),
+	(_CLED_SIG_HELP, 'Was die RGB-Lade-LED zeigt, jede Zeile einzeln abschaltbar: Akkustand (1 Blitz alle 10 s: grün über 60 %, gelb 30–60 %, orange 15–30 %, rot darunter), lädt (die Akkufarbe atmet), Solar lädt (türkis), voll am Netz (grün, nach einer Minute aus), Netz ohne Akku (blau), Abschalten droht (rot schnell), zu heiss oder der Akku-Chip antwortet nicht (rot und blau im Wechsel).'),
+	(SET_HELP['cled_on'][0], 'Eine zweite Farb-LED für den Akku, am PCA9685 der Servos (ab Werk Kanal 8 / 9 / 10, gemeinsame Kathode oder Anode). Die grüne Lade-LED an GPIO 13 bleibt wie sie ist (Einstellungen → Strom → Akku) – beide dürfen an sein.'),
+	(SET_HELP['cled_tap_ack'][0], '«Alarm quittieren» kurz drücken, wenn kein Alarm ist: die Lade-LED blitzt 1–5 Mal in der Akkufarbe (je 20 %; ohne RGB-Lade-LED macht es die Status-LED). Mit Alarm quittiert die Taste wie immer. Während einer Wanderung setzt sie stattdessen die Tour-Marke.'),
+	(SET_HELP['cled_tap_qr'][0], 'Eine QR-Karte «Akkustand zeigen» aus der Karten-Werkstatt wirkt wie die Taste.'),
+	(SET_HELP['cled_tap_gpio'][0], 'Eine eigene Taste von einem freien GPIO gegen Masse (interner Pull-up). Angeboten werden nur freie GPIOs: nie der GPIO einer anderen Taste, der Lade-LED oder eines Geekworm X1206.'),
+	(SET_HELP['cled_tap_clap'][0], 'n-mal klatschen zeigt den Akkustand. Angeboten werden nur Anzahlen, die sonst nichts tun (Klatschschalter «nichts», 2× nicht mit Blinki); der Klatschschalter muss an sein.'),
+	(SET_HELP['cled_night'][0], 'Nachts (dunkel): wie die Status-LED, wie am Tag, gedimmt, aus oder nur Wichtiges (Fehler, Abschalten droht). Akkustand zeigen auf Wunsch geht immer.'),
+])
+for _k, _v in _HX_BLINK.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+led_web_de_refresh()
+
+
+def cled_web_de_refresh():
+	""
+	global WEB_PAGE
+	m=re.search(r"/\*CLEDDE\*/(\{.*?\});",WEB_PAGE)
+	if m:
+		WEB_PAGE=WEB_PAGE[:m.start(1)]+json.dumps({_k:DE.get(_k,_k)for _k in CLED_JS_KEYS},ensure_ascii=False)+WEB_PAGE[m.end(1):]
+
+
+cled_web_de_refresh()
+
+
+
+led_rate_max = _zd_fn('639zzzzzzzl_lade_led_rgb/led_rate_max()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+blink_selftest = _zd_fn('639zzzzzzzl_lade_led_rgb/blink_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Blink language of both LEDs, RGB charge LED, battery level on request (163a / 639zzzzzzzl)", blink_selftest))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PDF_APT_S = 300
+PDF_AUTO_S = 300.0
+PDF_AUTO_WAIT_S = 6 * 3600.0
+PDF_ASKED_S = 1800.0
+PDF_PATHS = ("/api/pdf_tools",)
+PDFT = {"lock": threading.Lock(), "busy": False, "err": "", "done_t": 0.0, "asked_t": 0.0, "auto": False}
+APPKEY_DENY_PATHS.update(PDF_PATHS)
+LOCK_DENY_PATHS.update(PDF_PATHS)
+
+
+def pdf_which(name):
+	""
+	tp=os.environ.get("MW_TEST_PDF_PATH")
+	return shutil.which(name,path=tp)if tp else shutil.which(name)
+
+
+def pdf_ready():
+	return bool(pdf_which("pdftotext"))
+
+
+def pdf_on_host():
+	try:
+		return bool(HOST.get("on"))
+	except NameError:
+		return False
+
+
+def _pdf_root():
+	return hasattr(os,"geteuid")and os.geteuid()==0
+
+
+def pdf_quiet():
+	""
+	try:
+		return bool(hp_quiet())
+	except NameError:
+		return not LED.get("alarm")
+
+
+def pdf_offline():
+	return(STATE.get("net")or{}).get("online")is False
+
+
+def pdf_why(out, rc):
+	""
+	low=(out or "").lower()
+	if rc==124:
+		return "apt took too long - try again later"
+	if "password is required"in low or "terminal is required"in low or "not in the sudoers"in low or("sudo:"in low and "not allowed"in low):
+		return "MoveEye has no rights for apt (sudo asks for a password) - in a terminal: sudo apt install poppler-utils"
+	if "could not get lock"in low or "unable to lock"in low or "is held by process"in low:
+		return "apt is busy right now (another installation or update) - try again in a few minutes"
+	if "temporary failure resolving"in low or "could not resolve"in low or "failed to fetch"in low or "network is unreachable"in low:
+		return "no internet for apt - try again with internet"
+	return "apt could not install poppler-utils"
+
+
+def _pdf_run(cmd):
+	env=dict(os.environ,DEBIAN_FRONTEND="noninteractive",APT_LISTCHANGES_FRONTEND="none",NEEDRESTART_MODE="a")
+	try:
+		r=subprocess.run(cmd,capture_output=True,text=True,timeout=PDF_APT_S,env=env,stdin=subprocess.DEVNULL)
+		return r.returncode,(r.stdout or "")+(r.stderr or "")
+	except subprocess.TimeoutExpired:
+		return 124,"timeout"
+	except(OSError,subprocess.SubprocessError,ValueError)as e:
+		return 1,str(e)[:200]
+
+
+def _pdf_work(auto):
+	ok,why,rc,out=False,"",1,""
+	try:
+		apt=pdf_which("apt-get")
+		pre=[]if _pdf_root()else[pdf_which("sudo")or "sudo","-n"]
+		inst=pre+[apt,"install","-y","--no-install-recommends","poppler-utils"]
+		rc,out=_pdf_run(inst)
+		if rc!=0 and re.search(r"Unable to locate|no installation candidate|has no installation",out):
+			rc2,out2=_pdf_run(pre+[apt,"update"])
+			rc,out=_pdf_run(inst)if rc2==0 else(rc2,out2)
+		ok=pdf_ready()
+		why=""if ok else pdf_why(out,rc)
+	except Exception as e:
+		why="apt could not install poppler-utils"
+		out=out or str(e)[:200]
+	finally:
+		try:
+			VL["inst"]="done"if ok else ""
+		except NameError:
+			pass
+		PDFT.update(busy=False,err=why,done_t=time.time())
+	tail=(""if ok else " ("+((out or "").strip().splitlines()or["?"])[-1][:120]+")")
+	log_event("sys",("PDF reading: poppler-utils installed"if ok else "PDF reading: poppler-utils not installed: "+why+tail)
+			  +(" (automatically after the update)"if auto else ""))
+	return ok
+
+
+def pdf_install(auto=False, wait=False):
+	""
+	if pdf_ready():
+		return False,"PDF reading is ready."
+	if pdf_on_host():
+		return False,"On the web space MoveEye installs nothing - the operator of the server installs poppler-utils."
+	if not pdf_quiet():
+		return False,"Not during an alarm - try again in a few minutes."
+	if not pdf_which("apt-get"):
+		return False,"no apt-get on this system - install poppler-utils by hand"
+	with PDFT["lock"]:
+		try:
+			other=VL.get("inst")=="running"
+		except NameError:
+			other=False
+		if PDFT["busy"]or other:
+			return False,"installing poppler-utils …"
+		PDFT.update(busy=True,err="",auto=bool(auto))
+	if wait:
+		_pdf_work(auto)
+	else:
+		threading.Thread(target=_pdf_work,args=(auto,),daemon=True,name="pdf-poppler").start()
+	return True,""
+
+
+def pdf_status(lang=None):
+	""
+	L=norm_lang(lang)if lang else cur_lang()
+	ok,host,busy=pdf_ready(),pdf_on_host(),bool(PDFT["busy"])
+	if ok:
+		text=tr("ready",L)
+	elif busy:
+		text=tr("installing poppler-utils …",L)
+	else:
+		text=tr("missing",L)
+	note=(""if ok else tr("On the web space MoveEye installs nothing - the operator of the server installs poppler-utils.",L)if host
+			else tr("Claude and «Read aloud» read PDF files with pdftotext (package poppler-utils). MoveEye installs it with apt (needs internet, about 1 minute).",L))
+	return{"ready":ok,"host":host,"busy":busy,"can":not ok and not host and not busy,"title":tr("PDF reading",L),"text":text,
+			"note":note,"err":tr(PDFT["err"],L)if PDFT["err"]and not ok else "","btn":tr("📄 Set up PDF reading (install poppler-utils)",L),
+			"asked":bool(not ok and PDFT["asked_t"]and time.time()-PDFT["asked_t"]<PDF_ASKED_S),
+			"asked_text":tr("Claude wanted to read a PDF, but PDF reading is not set up on this device yet.",L),
+			"done_text":tr("PDF reading is ready.",L)}
+
+
+def pdf_missing_note():
+	""
+	PDFT["asked_t"]=time.time()
+	if pdf_on_host():
+		return("PDF files cannot be read here: this MoveEye runs on a web space without pdftotext (package poppler-utils). MoveEye "
+				"installs nothing there; only the operator of the server can install poppler-utils. Text files and pictures work.")
+	if PDFT["busy"]:
+		return "PDF reading is being set up right now (MoveEye installs poppler-utils). Try again in a minute."
+	m=("PDF reading is not set up on this device yet: the program pdftotext (package poppler-utils) is missing. Tell the user: "
+		 "the administrator can tap «Set up PDF reading» on this chat page (or in the self-check); MoveEye then installs it with apt "
+		 "(needs internet, about 1 minute). Text files and pictures can be read already.")
+	return m+(" Last attempt: "+PDFT["err"]+"."if PDFT["err"]else "")
+
+
+
+def _pdf_auto_file():
+	return os.path.join(DATA_DIR,"pdf_einrichten.json")
+
+
+def pdf_auto_due():
+	""
+	if pdf_ready()or pdf_on_host()or not pdf_which("apt-get"):
+		return False
+	if not(os.environ.get("MW_TEST_PDF_AUTO")or _is_pi()):
+		return False
+	try:
+		with open(_pdf_auto_file(),encoding="utf-8")as f:
+			return(json.load(f)or{}).get("ver")!=APP_VERSION
+	except(OSError,ValueError,AttributeError):
+		return True
+
+
+def _pdf_auto_mark(result):
+	try:
+		os.makedirs(DATA_DIR,exist_ok=True)
+		with open(_pdf_auto_file()+".tmp","w",encoding="utf-8")as f:
+			json.dump({"ver":APP_VERSION,"t":int(time.time()),"result":str(result)[:200]},f)
+		os.replace(_pdf_auto_file()+".tmp",_pdf_auto_file())
+	except OSError:
+		pass
+
+
+def pdf_auto_tick(now=None):
+	""
+	if not pdf_auto_due():
+		return "not needed"
+	if not pdf_quiet()or pdf_offline()or PDFT["busy"]:
+		return ""
+	started,why=pdf_install(auto=True,wait=True)
+	res=("ok"if pdf_ready()else PDFT["err"]or "?")if started else why
+	if started or why not in("installing poppler-utils …","Not during an alarm - try again in a few minutes."):
+		_pdf_auto_mark(res)
+		return res or "?"
+	return ""
+
+
+def _pdf_auto_worker():
+	try:
+		time.sleep(float(os.environ.get("MW_TEST_PDF_AUTO")or PDF_AUTO_S))
+	except ValueError:
+		time.sleep(PDF_AUTO_S)
+	t0=time.time()
+	while time.time()-t0<PDF_AUTO_WAIT_S:
+		try:
+			r=pdf_auto_tick()
+		except Exception as e:
+			log_event("sys","PDF reading: automatic setup: "+e.__class__.__name__)
+			return
+		if r:
+			return
+		time.sleep(60)
+
+
+
+_health_check_pdf = health_check
+
+
+
+def health_check(lang=None):
+	out=_health_check_pdf(lang)
+	items=out.get("items")if isinstance(out,dict)else out
+	if not isinstance(items,list):
+		return out
+	try:
+		L=norm_lang(lang)if lang else cur_lang()
+		s=pdf_status(L)
+		it={"id":"pdf","icon":"📄","title":s["title"],"level":"ok"if s["ready"]else "off","text":s["text"]+(" · "+s["err"]if s["err"]else ""),
+			  "tip":""if s["ready"]else s["note"]if s["host"]else tr("In the browser (self-check or chat with Claude): «Set up PDF reading».",L)}
+		if s["can"]:
+			it.update(action="pdf_tools",btn=s["btn"])
+		if s["busy"]:
+			it["busy"]=True
+		items.append(it)
+		if isinstance(out,dict)and isinstance(out.get("count"),dict):
+			out["count"]={k:sum(1 for x in items if isinstance(x,dict)and x.get("level")==k)for k in HEALTH_ORDER}
+	except Exception:
+		pass
+	return out
+
+
+
+if "cc_state" in globals():
+	_cc_state_pdf=cc_state
+
+
+	def cc_state():
+		st=_cc_state_pdf()
+		try:
+			from flask import request as _rq
+			L=_rq.args.get("lang")or(_rq.get_json(silent=True)or{}).get("lang")
+		except Exception:
+			L=None
+		try:
+			st["pdf"]=pdf_status(L)
+		except Exception:
+			pass
+		return st
+
+
+
+_role_allows_pdf = role_allows
+
+
+
+def role_allows(role, path, method, d, perms=None):
+	if role!="admin"and path in PDF_PATHS:
+		return False
+	return _role_allows_pdf(role,path,method,d,perms)
+
+
+_smalltv_routes_pdf = smalltv_routes
+
+
+
+def smalltv_routes(app, reply, body):
+	_smalltv_routes_pdf(app,reply,body)
+	from flask import request,g
+
+	@app.route("/api/pdf_tools",methods=["GET","POST"])
+	def api_pdf_tools():
+		d=body()if request.method=="POST"else{}
+		L=norm_lang(request.args.get("lang")or d.get("lang")or CFG.get("lang"))
+		if getattr(g,"role","admin")!="admin"or getattr(g,"appkey",None)or CFG.get("lock_on"):
+			return reply({"ok":False,"error":tr("Only for the administrator",L)},403)
+		if request.method=="POST":
+			started,why=pdf_install()
+			if not started:
+				return reply(dict(pdf_status(L),ok=False,error=tr(why,L)),200 if why=="PDF reading is ready."else 400)
+			log_event("sys","PDF reading: installation of poppler-utils started by the administrator")
+		return reply(dict(pdf_status(L),ok=True))
+
+	if not PDFT["auto"]and(os.environ.get("MW_TEST_PDF_AUTO")or _is_pi())and not pdf_on_host():
+		PDFT["auto"]=True
+		threading.Thread(target=_pdf_auto_worker,daemon=True,name="pdf-auto").start()
+
+
+
+PDF_TX = _zd('639zzzzzzzp_pdf_einrichten/PDF_TX', _ZDDict())
+for _k, _v in PDF_TX.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+if "_CC_DE" in globals():
+	_CC_DE.update({_k:DE.get(_k,_k)for _k in PDF_TX})
+
+
+pdf_selftest = _zd_fn('639zzzzzzzp_pdf_einrichten/pdf_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("PDF reading: poppler-utils for Claude and «Read aloud» (639zzzzzzzp)", pdf_selftest))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+for _k, _v in {"status_box": True, "status_box_framed": False}.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+STATUSBOX = {"started": False, "launch_t": 0.0, "msg": "", "proc": None, "t0": time.time(), "win_t": 0.0, "written": "",
+			 "conf": "", "paths": None, "paths_t": 0.0, "warned": ""}
+STATUSBOX_WRITE_S = 2.0
+STATUSBOX_CHECK_S = 30.0
+
+STATUSBOX_SRC = _zd('639zzzzzzzs_statusbox/STATUSBOX_SRC', "")
+
+
+def statusbox_wanted():
+	""
+	if not CFG.get("status_box",True)or toolmode_on():
+		return False
+	if os.environ.get("MOVEEYE_STATUSBOX")=="1":
+		return True
+	if os.environ.get("MOVEEYE_STATUSBOX")=="0"or HOST.get("on")or DEMO.get("on"):
+		return False
+	try:
+		with open("/proc/device-tree/model","rb")as f:
+			return b"Raspberry"in f.read()
+	except OSError:
+		return False
+
+
+def statusbox_paths():
+	""
+	now=time.time()
+	if STATUSBOX["paths"]is not None and now-STATUSBOX["paths_t"]<60:
+		return STATUSBOX["paths"]
+	p=None
+	td=os.environ.get("MOVEEYE_STATUSBOX_DIR","")
+	if td:
+		os.makedirs(td,exist_ok=True)
+		p={"uid":os.getuid(),"gid":os.getgid(),"home":td,"name":"","rt":td,"dir":td,"kw":{}}
+	else:
+		try:
+			u=_simpi_user()
+		except Exception:
+			u=None
+		if u is not None:
+			uid,gid,home,name,rt=u
+			if os.path.isdir(rt):
+				kw={"user":uid,"group":gid}if hasattr(os,"getuid")and os.getuid()==0 and uid!=0 else{}
+				p={"uid":uid,"gid":gid,"home":home,"name":name,"rt":rt,
+					 "dir":os.path.join(home,".local","share","moveeye"),"kw":kw}
+	if p is not None:
+		p["status"]=os.path.join(p["rt"],"moveeye-status.json")
+	STATUSBOX["paths"]=p;STATUSBOX["paths_t"]=now
+	return p
+
+
+def _sbox_write(path, text, p, mode=0o644):
+	""
+	try:
+		with open(path,encoding="utf-8")as f:
+			if f.read()==text:
+				return False
+	except OSError:
+		pass
+	d=os.path.dirname(path)
+	if not os.path.isdir(d):
+		os.makedirs(d,exist_ok=True)
+		if p["kw"]:
+			for x in(d,os.path.dirname(d),os.path.dirname(os.path.dirname(d))):
+				if x.startswith(p["home"])and x!=p["home"]:
+					try:
+						os.chown(x,p["uid"],p["gid"])
+					except OSError:
+						pass
+	tmp=path+".tmp"
+	with open(tmp,"w",encoding="utf-8")as f:
+		f.write(text)
+	os.chmod(tmp,mode)
+	if p["kw"]:
+		try:
+			os.chown(tmp,p["uid"],p["gid"])
+		except OSError:
+			pass
+	os.replace(tmp,path)
+	return True
+
+
+def statusbox_texts(L=None):
+	""
+	T=lambda x:tr(x,L)
+	return{"run":T("MoveEye is running"),"web_fail":T("Web page not reachable"),"start":T("starting"),
+			"web_restart":T("Web page starts afresh"),"not_running":T("MoveEye is not running"),
+			"no_answer":T("MoveEye does not answer"),"viewers":T("Viewers"),"protection":T("Protection"),
+			"tip":T("Click: open MoveEye · drag: move"),"details":T("Details"),"icon":T("Only a symbol"),
+			"no_status":T("no data from MoveEye")}
+
+
+def _sbox_gb(mb):
+	return("%.1f GB"%(mb/1024.0))if mb>=1024 else("%d MB"%mb)
+
+
+def statusbox_lines(L=None):
+	""
+	T=lambda x:tr(x,L)
+	out=[]
+	cpu,temp,mm=STATE.get("cpu"),STATE.get("cpu_temp"),STATE.get("mem")or{}
+	parts=["CPU %d %%"%round(cpu)if cpu is not None else "CPU –"]
+	if temp is not None:
+		parts.append("%d °C"%round(temp))
+	if mm.get("pct")is not None:
+		parts.append("RAM %d %%"%round(mm["pct"]))
+	lvl="bad"if(temp or 0)>=80 or(cpu or 0)>=95 else("warn"if(temp or 0)>=70 or(cpu or 0)>=85 or(mm.get("pct")or 0)>=90 else "")
+	out.append((" · ".join(parts),lvl))
+	b=STATE.get("battery")or{}
+	if b.get("on")and b.get("pct")is not None:
+		pct=int(b["pct"])
+		t_=T("Battery")+" %d %%"%pct+(" · "+T("charging")if b.get("charging")else "")
+		out.append((t_,"bad"if pct<=10 and not b.get("charging")else("warn"if pct<=25 and not b.get("charging")else "")))
+	else:
+		out.append((T("Mains power"),""))
+	dk=STATE.get("disk")or{}
+	if dk.get("free_mb")is not None:
+		fm=float(dk["free_mb"])
+		out.append((T("SD card")+": "+_sbox_gb(fm)+" "+T("free"),"bad"if fm<500 else("warn"if fm<2048 else "")))
+	w=STATE.get("wifi")or{}
+	hs=STATE.get("hotspot")or{}
+	net=[]
+	if hs.get("on"):
+		net.append(T("Own Wi-Fi")+" · %d %s"%(int(hs.get("clients")or 0),T("devices")))
+	elif w.get("connected"):
+		net.append(T("Wi-Fi")+(" %d dBm"%int(w["dbm"])if w.get("dbm")is not None else ""))
+	try:
+		ip=local_ip()
+	except Exception:
+		ip=""
+	if ip and not ip.startswith("127."):
+		net.append(ip)
+	ts=STATE.get("remote_ts")or{}
+	if ts.get("state")=="Running":
+		net.append("Tailscale "+T("on"))
+	online=(STATE.get("net")or{}).get("online")
+	out.append((" · ".join(net)or T("no network"),"warn"if online is False or not net else ""))
+	try:
+		cams=[c for c in cams_status()if not c.get("off")]
+	except Exception:
+		cams=[]
+	bad_c=[c for c in cams if str(c.get("status")or "")not in("connected",)]
+	def cam_word(c):
+		s_=str(c.get("status")or "")
+		return T("connecting…")if s_.startswith("connecting")else(T("connection lost - reconnecting")if s_.startswith("connection lost")
+																	 else T("not connected"))
+	cam_t=(T("Cameras ok")+(" (%d)"%len(cams)if len(cams)>1 else ""))if cams and not bad_c else \
+		(T("Camera")+": "+cam_word(bad_c[0])if bad_c else T("no camera"))
+	if STATE.get("recording"):
+		cam_t+=" · "+T("recording")
+	out.append((cam_t,"warn"if bad_c or not cams else ""))
+	try:
+		m=(msglog_list(1)or[None])[0]
+	except Exception:
+		m=None
+	if m and m.get("t"):
+		out.append((T("Last message")+" "+datetime.fromtimestamp(float(m["t"])).strftime("%H:%M")
+					 +(""if time.time()-float(m["t"])<86400 else " ("+datetime.fromtimestamp(float(m["t"])).strftime("%d.%m.")+")"),""))
+	else:
+		out.append((T("No messages yet"),""))
+	ws=[]
+	lvl=""
+	for which,name in(("main","Web"),("https","https")):
+		e=WEBPROBE.get(which)or{}
+		if not e.get("t"):
+			continue
+		if e.get("ok"):
+			ws.append(name+" "+T("ok")+(" %d ms"%e["ms"]if which=="main"and e.get("ms")is not None else ""))
+		else:
+			ws.append(name+": "+T("no answer")+(" (%d×)"%int(e.get("fails")or 0)))
+			lvl="bad"
+	st_=globals().get("STREAMS")or{}
+	if st_.get("n"):
+		ws.append(T("Live")+" %d/16"%int(st_["n"]))
+	if ws:
+		out.append((" · ".join(ws),lvl))
+	return out
+
+
+def statusbox_data():
+	""
+	now=time.time()
+	L=cur_lang()
+	web=globals().get("WEB")
+	serving=web is not None and getattr(web,"serving",False)
+	restarting=any(now-t<8 for t in WEBPROBE["web_restart"].values())
+	up=now-STATUSBOX["t0"]
+	phase="start"if((up<120 and not serving and CFG.get("web_stream"))
+						or(up<45 and str(STATE.get("source_status")or "").startswith(("starting","connecting"))))else "run"
+	try:
+		lv=protect_level()
+		pt={"off":(tr("Off",L),"#8c99a8"),"watch":(tr("Watchful",L),"#5aa0f0")}.get(lv,(tr("Full",L),"#f25a4d"))
+	except Exception:
+		pt=("–","")
+	try:
+		vn=int(viewers_now().get("web")or 0)
+	except Exception:
+		vn=0
+	try:
+		url="http%s://127.0.0.1:%d/"%("s"if WEB_OPTS.get("https")else "",int(CFG["web_port"]))
+	except Exception:
+		url=""
+	return{"t":now,"pid":os.getpid(),"version":APP_VERSION,"phase":phase,"box":bool(CFG.get("status_box",True)),
+			"web":"restart"if restarting else("ok"if web_ok_state()else("fail"if web_ok_state()is False else "unknown")),
+			"web_ok":web_ok_state(),"viewers":vn,"protect":{"text":pt[0],"col":pt[1]},
+			"lines":statusbox_lines(L),"win":now-STATUSBOX["win_t"]<5,"url":url,"lang":L,"tx":statusbox_texts(L)}
+
+
+def statusbox_conf(p):
+	""
+	import base64
+	icon={}
+	for s_ in(22,40):
+		try:
+			icon[str(s_)]=base64.b64encode(app_icon_png(s_)).decode()
+		except Exception:
+			pass
+	return json.dumps({"rt":p["rt"],"status":p["status"],"port":int(CFG["web_port"]),"https":bool(WEB_OPTS.get("https")),
+					   "https_port":int(STATE.get("https_port")or 0),"icon":icon,"tx":statusbox_texts()},ensure_ascii=False)
+
+
+def statusbox_desktop(p, script):
+	""
+	py=statusbox_python()
+	return("[Desktop Entry]\nType=Application\nName=MoveEye Status\nComment="+tr("Status of MoveEye on the screen")+"\n"
+			"Exec="+py+" "+script+" --dir "+p["dir"]+(" --framed"if CFG.get("status_box_framed")else "")+"\n"
+			"Icon=camera-web\nTerminal=false\nX-GNOME-Autostart-enabled=true\nNoDisplay=true\n")
+
+
+def statusbox_python():
+	""
+	return os.environ.get("MOVEEYE_STATUSBOX_PY")or("/usr/bin/python3"if os.path.exists("/usr/bin/python3")else sys.executable)
+
+
+def statusbox_running(p):
+	""
+	try:
+		with open(os.path.join(p["rt"],"moveeye-statusbox.pid"))as f:
+			pid=int(f.read().strip()or 0)
+		with open("/proc/%d/cmdline"%pid,"rb")as f:
+			return pid if b"moveeye_statusbox"in f.read()else 0
+	except(OSError,ValueError):
+		return 0
+
+
+def statusbox_install(p):
+	""
+	src=STATUSBOX_SRC
+	if not src or "def main"not in src:
+		return ""
+	script=os.path.join(p["dir"],"moveeye_statusbox.py")
+	_sbox_write(script,src,p,0o755)
+	_sbox_write(os.path.join(p["dir"],"moveeye_statusbox.json"),statusbox_conf(p),p)
+	if not os.environ.get("MOVEEYE_STATUSBOX_DIR"):
+		_sbox_write(os.path.join(p["home"],".config","autostart","moveeye-statusbox.desktop"),statusbox_desktop(p,script),p)
+	return script
+
+
+def statusbox_launch(p, script):
+	""
+	env_d,kind=_simpi_display(p["rt"])
+	if not env_d.get("DISPLAY"):
+		why="no X display (Xwayland) on the desktop"if kind=="wayland"else "no desktop on the screen"
+		if STATUSBOX["warned"]!=why:
+			STATUSBOX["warned"]=why
+			log_event("sys","Status box: "+why+" - not shown")
+		STATUSBOX["msg"]=why
+		return False
+	py=statusbox_python()
+	if STATUSBOX.get("tk_py")!=py:
+		try:
+			STATUSBOX["tk_ok"]=subprocess.run([py,"-c","import tkinter"],capture_output=True,timeout=20).returncode==0
+		except(OSError,subprocess.SubprocessError):
+			STATUSBOX["tk_ok"]=False
+		STATUSBOX["tk_py"]=py
+	if not STATUSBOX.get("tk_ok"):
+		why="%s has no tkinter (sudo apt install python3-tk)"%py
+		if STATUSBOX["warned"]!=why:
+			STATUSBOX["warned"]=why
+			log_event("sys","Status box: "+why+" - not shown")
+		STATUSBOX["msg"]=why
+		return False
+	env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":p["home"],"LANG":os.environ.get("LANG","C.UTF-8"),
+		   "XDG_RUNTIME_DIR":p["rt"]}
+	if p["name"]:
+		env["USER"]=p["name"]
+	if os.path.exists(os.path.join(p["rt"],"bus")):
+		env["DBUS_SESSION_BUS_ADDRESS"]="unix:path=%s/bus"%p["rt"]
+	env.update(env_d)
+	xa=os.path.join(p["home"],".Xauthority")
+	if "XAUTHORITY"not in env and os.path.exists(xa):
+		env["XAUTHORITY"]=xa
+	args=[py,script,"--dir",p["dir"]]+(["--framed"]if CFG.get("status_box_framed")else[])
+	if statusbox_systemd_run(p,env,args):
+		STATUSBOX["launch_t"]=time.time();STATUSBOX["msg"]="on"
+		if STATUSBOX["warned"]!="started":
+			STATUSBOX["warned"]="started"
+			log_event("sys","Status box on the screen started (%s, own unit)"%env_d.get("DISPLAY"))
+		return True
+	try:
+		logf=open(os.path.join(p["rt"],"moveeye-statusbox.log"),"ab")
+		STATUSBOX["proc"]=subprocess.Popen(args,env=env,stdin=subprocess.DEVNULL,stdout=logf,stderr=subprocess.STDOUT,
+											 start_new_session=True,**p["kw"])
+		logf.close()
+	except Exception as e:
+		STATUSBOX["msg"]="start: "+str(e)[:120]
+		log_event("sys","Status box could not start: "+str(e)[:150])
+		return False
+	STATUSBOX["launch_t"]=time.time();STATUSBOX["msg"]="on"
+	if STATUSBOX["warned"]!="started":
+		STATUSBOX["warned"]="started"
+		log_event("sys","Status box on the screen started (%s)"%env_d.get("DISPLAY"))
+	return True
+
+
+def statusbox_systemd_run(p, env, args):
+	"""
+
+"""
+	if os.environ.get("MOVEEYE_STATUSBOX_DIR")or not shutil.which("systemd-run"):
+		return False
+	cmd=["systemd-run","--collect","--quiet","--unit","moveeye-statusbox-%d"%int(time.time())]
+	run_env=dict(os.environ)
+	if hasattr(os,"getuid")and os.getuid()==0:
+		if not p["kw"]:
+			return False
+		cmd+=["--uid=%d"%p["uid"],"--gid=%d"%p["gid"]]
+	else:
+		cmd+=["--user"]
+		run_env.update(XDG_RUNTIME_DIR=p["rt"])
+		if os.path.exists(os.path.join(p["rt"],"bus")):
+			run_env["DBUS_SESSION_BUS_ADDRESS"]="unix:path=%s/bus"%p["rt"]
+	cmd+=["--setenv=%s=%s"%kv for kv in env.items()]+["--"]+args
+	try:
+		r=subprocess.run(cmd,env=run_env,capture_output=True,text=True,timeout=20)
+	except(OSError,subprocess.SubprocessError):
+		return False
+	if r.returncode!=0:
+		log_event("sys","Status box: systemd-run did not work (%s) - as a child process"%(r.stderr or r.stdout).strip()[:150])
+		return False
+	return True
+
+
+def statusbox_stop(p):
+	""
+	pid=statusbox_running(p)
+	if pid:
+		try:
+			os.kill(pid,signal.SIGTERM)
+		except OSError:
+			pass
+	if not os.environ.get("MOVEEYE_STATUSBOX_DIR"):
+		f=os.path.join(p["home"],".config","autostart","moveeye-statusbox.desktop")
+		if os.path.exists(f):
+			try:
+				os.remove(f)
+			except OSError:
+				pass
+	STATUSBOX["msg"]="off"
+
+
+def statusbox_tick(now=None):
+	""
+	now=now or time.time()
+	p=statusbox_paths()
+	if p is None:
+		STATUSBOX["msg"]="no desktop user"
+		return
+	if not statusbox_wanted():
+		if STATUSBOX["msg"]not in("off",""):
+			_sbox_write(p["status"],json.dumps({"t":now,"pid":os.getpid(),"box":False}),p)
+			statusbox_stop(p)
+		return
+	webprobe_start()
+	_sbox_write(p["status"],json.dumps(statusbox_data(),ensure_ascii=False,default=str),p)
+	if now-STATUSBOX["launch_t"]>=STATUSBOX_CHECK_S or STATUSBOX["msg"]in("","off"):
+		STATUSBOX["launch_t"]=now
+		script=statusbox_install(p)
+		if script and not statusbox_running(p):
+			statusbox_launch(p,script)
+
+
+def statusbox_loop():
+	while True:
+		try:
+			statusbox_tick()
+		except Exception as e:
+			print(f"status box: {e}")
+		time.sleep(STATUSBOX_WRITE_S)
+
+
+def _statusbox_waiter():
+	""
+	for _ in range(600):
+		time.sleep(1.0)
+		if WATCH_REF.get("w")is not None:
+			if not STATUSBOX["started"]:
+				STATUSBOX["started"]=True
+				threading.Thread(target=statusbox_loop,daemon=True,name="statusbox").start()
+			return
+
+
+threading.Thread(target=_statusbox_waiter, daemon=True, name="statusbox-wait").start()
+
+
+def statusbox_raise_poll(root):
+	""
+	STATUSBOX["win_t"]=time.time()
+	p=STATUSBOX.get("paths")
+	if not p:
+		return
+	f=os.path.join(p["rt"],"moveeye-raise")
+	if os.path.exists(f):
+		try:
+			os.remove(f)
+		except OSError:
+			pass
+		try:
+			root.deiconify();root.lift();root.focus_force()
+			root.attributes("-topmost",True);root.after(600,lambda:root.attributes("-topmost",False))
+		except Exception:
+			pass
+
+
+
+_SBOX_LABEL = "Status box on the Pi screen (always on top: running / web page not reachable, viewers, protection, details)"
+_sbox_i = max([i for i, x in enumerate(TOGGLES) if x[1] == "desktop_notice"] or [len(TOGGLES) - 1])
+TOGGLES.insert(_sbox_i + 1, (TOGGLES[_sbox_i][0], "status_box", _SBOX_LABEL))
+TOGGLES.insert(_sbox_i + 2, (TOGGLES[_sbox_i][0], "status_box_framed", "Status box with a normal window frame (if the box does not stay on top)"))
+SET_HELP["status_box"] = ("A small box on the screen of the Pi (desktop or VNC) that always stays on top: green «MoveEye is running», red "
+						  "«Web page not reachable» or «MoveEye is not running», yellow «starting» - with the number of viewers, protection "
+						  "and version; the details (CPU, temperature, memory, battery, SD card, network, cameras, recording, last message) "
+						  "can be folded. The box is its own small program: it asks the web page itself every 5 seconds, so it shows red "
+						  "also when MoveEye hangs. Click: opens MoveEye. Drag: move. «▁»: only a small symbol. Only on a Raspberry Pi with "
+						  "desktop.", "On.")
+
+_SBOX_HELP = _zd('639zzzzzzzs_statusbox/SBOX_HELP', _ZDDict())
+
+
+def _help_sbox(doc, lang):
+	""
+	if 'id="statusbox"'in doc:
+		return doc
+	i=doc.find('<section id="sdcard"')
+	j=doc.find("</section>",i)if i>=0 else-1
+	return doc[:j]+'<a id="statusbox"></a>'+_SBOX_HELP[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en = HELP_PAGE.find('<div lang="en">')
+if _hp_en > 0:
+	HELP_PAGE=_help_sbox(HELP_PAGE[:_hp_en],"de")+_help_sbox(HELP_PAGE[_hp_en:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_sbox(HELP_X[_L],_L)
+
+_HX_STATUSBOX = _zd_hxk('639zzzzzzzs_statusbox/HX_STATUSBOX', [
+	(_SBOX_LABEL, 'Status-Anzeige am Pi-Bildschirm (immer obenauf: läuft / Web nicht erreichbar, Zuschauer, Schutz, Details)'),
+	('Status box with a normal window frame (if the box does not stay on top)', 'Status-Anzeige mit normalem Fensterrahmen (falls das Kästchen nicht obenauf bleibt)'),
+	(SET_HELP['status_box'][0], 'Ein kleines Kästchen am Bildschirm des Pi (Desktop oder VNC), das immer obenauf bleibt: grün «MoveEye läuft», rot «Web nicht erreichbar» oder «MoveEye läuft nicht», gelb «startet» – mit der Zahl der Zuschauer, Schutz und Version; die Details (CPU, Temperatur, RAM, Akku, SD-Karte, Netz, Kameras, Aufnahme, letzte Meldung) lassen sich einklappen. Das Kästchen ist ein eigenes kleines Programm: es fragt die Webseite alle 5 Sekunden selbst und zeigt darum auch rot, wenn MoveEye hängt. Klick: öffnet MoveEye. Ziehen: verschieben. «▁»: nur ein kleines Symbol. Nur auf einem Raspberry Pi mit Desktop.'),
+	('MoveEye is running', 'MoveEye läuft'),
+	('Web page not reachable', 'Web nicht erreichbar'),
+	('starting', 'startet'),
+	('Web page starts afresh', 'Web startet neu'),
+	('MoveEye is not running', 'MoveEye läuft nicht'),
+	('MoveEye does not answer', 'MoveEye antwortet nicht'),
+	('Viewers', 'Zuschauer'),
+	('Protection', 'Schutz'),
+	('Click: open MoveEye · drag: move', 'Klick: MoveEye öffnen · Ziehen: verschieben'),
+	('Details', 'Details'),
+	('Only a symbol', 'Nur ein Symbol'),
+	('no data from MoveEye', 'keine Daten von MoveEye'),
+	('SD card', 'SD-Karte'),
+	('free', 'frei'),
+	('Own Wi-Fi', 'Eigenes WLAN'),
+	('devices', 'Geräte'),
+	('Wi-Fi', 'WLAN'),
+	('on', 'an'),
+	('no network', 'kein Netz'),
+	('Cameras ok', 'Kameras ok'),
+	('Camera', 'Kamera'),
+	('no camera', 'keine Kamera'),
+	('not connected', 'nicht verbunden'),
+	('recording', 'Aufnahme läuft'),
+	('Last message', 'Letzte Meldung'),
+	('no answer', 'keine Antwort'),
+	('ok', 'ok'),
+	('Live', 'Live'),
+	('Battery', 'Akku'),
+	('charging', 'lädt'),
+	('Mains power', 'Netzstrom'),
+	('Status of MoveEye on the screen', 'Status von MoveEye am Bildschirm'),
+	('connecting…', 'verbindet …'),
+	('connection lost - reconnecting', 'Verbindung weg – verbindet neu'),
+])
+for _k, _v in _HX_STATUSBOX.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+
+statusbox_selftest = _zd_fn('639zzzzzzzs_statusbox/statusbox_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Status box on the Pi screen and web watchdog (639zzzzzzzs, 145)", statusbox_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
@@ -108963,10 +111777,13 @@ if __name__ == "__main__":
 	if DEMO["on"]:
 		CFG["ai_enabled"]=True
 	threading.Thread(target=watchdog_loop,daemon=True,name="watchdog").start()
+	_demo_n0=ARM.get("n",0)
 	WEB=WebStream(WATCH)
 	arm_tick()
 	if DEMO["on"]:
-		threading.Timer(3.0,lambda:arm(0)).start()
+
+
+		threading.Timer(3.0,demo_start_arm,args=(_demo_n0,)).start()
 	elif not nosys:
 		NetAuto()
 	if nosys:
