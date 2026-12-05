@@ -42,7 +42,7 @@ CC_SYSTEM = ("You are a helpful assistant. Answer in the language the user write
              "(headings, lists, tables, code blocks). Today is %s.")
 CC_VOICE_SYS = ("The user talks to you by voice and hears your answer read aloud: answer briefly in plain spoken sentences, "
                 "without tables or code unless the user asks for them.")
-CC_PATHS = ("/claude", "/api/claude/state", "/api/claude/conv", "/api/claude/ask", "/api/claude/job", "/api/claude/stop")
+CC_PATHS = ("/claude", "/claude/voll", "/claude/voll.webmanifest", "/api/claude/state", "/api/claude/conv", "/api/claude/ask", "/api/claude/job", "/api/claude/stop")
 _CC_ID = re.compile(r"^[0-9a-f]{12}$")
 CC = {"lock": threading.RLock(), "jobs": {}, "order": [], "dir": ""}       # dir: only the self-test puts another folder here
 APPKEY_DENY_PATHS.update(CC_PATHS)                       # never with an app key
@@ -332,10 +332,66 @@ def cc_cloud_ok():
     return bool(CFG.get("blinki_cloud_key")) and bool(CFG.get("blinki_cloud_url")) and blinki_cloud_url_ok(CFG.get("blinki_cloud_url"))[0]
 
 
+CC_LIVE_TOOLS = ("backpack_write",)        # 4.40 live preview: the input of these tools goes to the page while Claude writes it
+CC_LIVE_MAX = 2 * 1024 * 1024             # at most this much of one input (characters of the JSON)
+
+
+def _cc_live_new(j, name):
+    k = int(j.get("live_n") or 0) + 1
+    j["live_n"] = k
+    j["live"] = {"k": k, "name": name, "json": "", "done": False}
+    return k
+
+
+def _cc_live_add(j, k, piece, whole=False):
+    lv = j.get("live")
+    if lv is None or lv["k"] != k or lv["done"]:
+        return
+    piece = str(piece or "")
+    lv["json"] = (piece if whole else lv["json"] + piece)[:CC_LIVE_MAX]
+
+
+def _cc_live(j, ev):
+    """the input of a file tool while it comes (Anthropic: input_json_delta; OpenAI: tool_calls arguments) -> j["live"] for the page"""
+    t = ev.get("type")
+    if t == "message_start":
+        j["_live_i"] = None
+    elif t == "content_block_start":
+        b = ev.get("content_block") or {}
+        if b.get("type") == "tool_use" and str(b.get("name") or "") in CC_LIVE_TOOLS:
+            j["_live_i"] = (ev.get("index"), _cc_live_new(j, str(b["name"])))
+    elif t in ("content_block_delta", "content_block_stop"):
+        li = j.get("_live_i")
+        if li and li[0] == ev.get("index"):
+            d = ev.get("delta") or {}
+            if t == "content_block_delta" and d.get("type") == "input_json_delta":
+                _cc_live_add(j, li[1], d.get("partial_json"))
+            elif t == "content_block_stop" and j.get("live") and j["live"]["k"] == li[1]:
+                j["live"]["done"] = True
+    ch = ev.get("choices")
+    if isinstance(ch, list) and ch and isinstance(ch[0], dict):
+        oa = j.setdefault("_live_oa", {})
+        for tc in (ch[0].get("delta") or {}).get("tool_calls") or []:
+            if not isinstance(tc, dict):
+                continue
+            n, fn = tc.get("index") or 0, tc.get("function") or {}
+            if tc.get("id"):
+                oa[n] = _cc_live_new(j, str(fn.get("name") or "")) if str(fn.get("name") or "") in CC_LIVE_TOOLS else None
+            if oa.get(n):
+                _cc_live_add(j, oa[n], fn.get("arguments"))
+        if ch[0].get("finish_reason") and j.get("live"):
+            j["live"]["done"] = True
+            j["_live_oa"] = {}
+
+
 def _cc_on_event(j):
     def f(ev):
         if not isinstance(ev, dict):
             return
+        try:
+            _cc_live(j, ev)
+        except Exception:                                    # the preview never stops an answer
+            pass
         e = ev.get("error") if ev.get("type") == "error" or ("error" in ev and "choices" not in ev) else None
         if e is not None:                                # an error in the middle of the stream (e.g. «overloaded_error»)
             et = str((e or {}).get("type") or "") if isinstance(e, dict) else ""
@@ -480,10 +536,16 @@ def cc_ask(cid, q, files, model, lang=None, voice=False):
     return j, ""
 
 
-def cc_job_view(j, start=0):
+def cc_job_view(j, start=0, lk=0, lfrom=0):
     st = j["state"] if j.get("fin") else ("write" if j["text"] else "think")     # _blinki_stream sets «stopped» before the save
-    return {"id": j["id"], "cid": j["cid"], "state": st, "text": j["text"][start:], "n": len(j["text"]),
-            "err": j["err"], "model": j["model"], "cut": j.get("why_end") == "max_tokens", "left": j.get("left", 0), "acts": list(j.get("acts") or [])}
+    out = {"id": j["id"], "cid": j["cid"], "state": st, "text": j["text"][start:], "n": len(j["text"]),
+           "err": j["err"], "model": j["model"], "cut": j.get("why_end") == "max_tokens", "left": j.get("left", 0), "acts": list(j.get("acts") or [])}
+    lv = j.get("live")
+    if lv:                                               # 4.40 live preview: the tool input from where the page is (lk / lfrom), else whole
+        js = lv["json"]
+        a = lfrom if lk == lv["k"] and 0 <= lfrom <= len(js) else 0
+        out["live"] = {"k": lv["k"], "name": lv["name"], "done": lv["done"], "from": a, "n": len(js), "json": js[a:]}
+    return out
 
 
 def cc_conv_view(c):
@@ -545,6 +607,20 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
             return no
         return Response(render_page(CLAUDE_CHAT_PAGE, "more"), mimetype="text/html", headers={"Cache-Control": "no-store"})
 
+    @app.route("/claude/voll")
+    def cc_page_full():                                         # 4.40: the chat in full screen - its own address (bookmark, home screen)
+        no = guard(lang_())
+        if no is not None:
+            return no
+        return Response(cc_full_page(render_page(CLAUDE_CHAT_PAGE, "more")), mimetype="text/html", headers={"Cache-Control": "no-store"})
+
+    @app.route("/claude/voll.webmanifest")
+    def cc_full_manifest():                                     # the home screen opens /claude/voll (only the administrator, like the page)
+        no = guard(lang_())
+        if no is not None:
+            return no
+        return Response(cc_full_manifest_json(), mimetype="application/manifest+json", headers={"Cache-Control": "no-store"})
+
     @app.route("/api/claude/state")
     def cc_api_state():
         no = guard(lang_())
@@ -561,9 +637,10 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
             return reply({"ok": False, "error": tr("unknown action", L)}, 404)
         try:
             start = max(0, int(request.args.get("from") or 0))
+            lk, lfrom = int(request.args.get("lk") or 0), max(0, int(request.args.get("lfrom") or 0))
         except ValueError:
-            start = 0
-        return reply({"ok": True, "job": cc_job_view(j, start)})
+            start, lk, lfrom = 0, 0, 0
+        return reply({"ok": True, "job": cc_job_view(j, start, lk, lfrom)})
 
     @app.route("/api/claude/ask", methods=["POST"])
     def cc_api_ask():
@@ -617,6 +694,24 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         return reply(out, 200 if ok_ else 400)
 
 
+# ---- ⛶ full screen: /claude/voll = the same page, from the start without menu bars; its own app manifest for the home screen ----------
+def cc_full_page(html):
+    html = html.replace('<link rel="manifest" href="/manifest.webmanifest">',
+                        '<link rel="manifest" href="/claude/voll.webmanifest" crossorigin="use-credentials">', 1)
+    return html.replace('<meta name="apple-mobile-web-app-title" content="MoveEye">', '<meta name="apple-mobile-web-app-title" content="Claude">', 1)
+
+
+def cc_full_manifest_json():
+    try:
+        m = json.loads(app_manifest())
+    except Exception:
+        m = {"display": "standalone"}
+    name = tr("Chat with Claude", CFG.get("lang") or "de")
+    m.update({"id": "/claude/voll", "name": name + " – " + app_title(host_variant()), "short_name": "Claude", "start_url": "/claude/voll",
+              "scope": "/", "display": "standalone"})
+    return json.dumps(m, ensure_ascii=False)
+
+
 # ---- Mehr → one row (only for the administrator: the page asks /api/claude/state); German texts of the page ----------------------
 CC_MORE_ROW = ('  <a class="mi" href="/claude" id="m-claude" hidden><i>🤖</i><span><b data-i18n="Chat with Claude">Chat with Claude</b>'
                '<small data-i18n="Like claude.ai: longer answers, several conversations - only the administrator">Like claude.ai: longer answers, several '
@@ -626,6 +721,10 @@ if 'href="/claude"' not in MORE_PAGE and MORE_PAGE.count(_cc_anchor) == 1:
     MORE_PAGE = MORE_PAGE.replace(_cc_anchor, CC_MORE_ROW + _cc_anchor, 1)
     MORE_PAGE = MORE_PAGE.replace("/*ALERTS*/", 'fetch("/api/claude/state", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok) '
                                   '{ const e = document.getElementById("m-claude"); if (e) e.hidden = false; } }).catch(() => {});\n/*ALERTS*/', 1)
+
+# owner (05.12.2026): the row stands in «Unterwegs» right after «Karte» (639zzzb MORE_GROUPS; before: no mark -> end of «Gerät»)
+MORE_GROUPS = tuple((g_, t_, tuple(x for m_ in ms_ for x in ((m_, 'href="/claude"') if m_ == 'href="/karte"' else (m_,))))
+                    if g_ == "travel" and 'href="/claude"' not in ms_ else (g_, t_, ms_) for g_, t_, ms_ in MORE_GROUPS)
 
 _render_page_cc = render_page
 
@@ -731,6 +830,17 @@ CC_TX = {
                                                  "spazio libero insufficiente sulla scheda di memoria", "memia pauc plaz liber sin la carta da memoria"),
     "Open in the browser": ("Im Browser öffnen", "Ouvrir dans le navigateur", "Apri nel browser", "Avrir en il navigatur"),
     "code": ("Code", "code", "codice", "code"),
+    "Full screen": ("Vollbild", "Plein écran", "Schermo intero", "Visualisaziun cumpletta"),
+    "Leave full screen": ("Vollbild verlassen", "Quitter le plein écran", "Esci dallo schermo intero", "Bandunar la visualisaziun cumpletta"),
+    "New answer": ("Neue Antwort", "Nouvelle réponse", "Nuova risposta", "Nova resposta"),
+    "Live preview": ("Live-Vorschau", "Aperçu en direct", "Anteprima dal vivo", "Prevista live"),
+    "Live preview of pictures (SVG / HTML) while Claude writes them": ("Live-Vorschau von Bildern (SVG / HTML), während Claude sie schreibt",
+        "Aperçu en direct des images (SVG / HTML) pendant que Claude les écrit", "Anteprima dal vivo delle immagini (SVG / HTML) mentre Claude le scrive",
+        "Prevista live da maletgs (SVG / HTML) durant che Claude als scriva"),
+    "Close the preview": ("Vorschau schliessen", "Fermer l’aperçu", "Chiudi l’anteprima", "Serrar la prevista"),
+    "is being made …": ("entsteht …", "en cours …", "in corso …", "vegn fatg …"),
+    "picture complete": ("fertig", "terminé", "completata", "terminà"),
+    "off": ("aus", "désactivé", "spento", "deactivà"),
 }
 for _k, _v in CC_TX.items():
     DE.setdefault(_k, _v[0])
@@ -743,7 +853,7 @@ MORE_DE.update({k: DE[k] for k in ("Chat with Claude", "Like claude.ai: longer a
 # ---- the manual: a section after «Blinki fragen» -----------------------------------------------------------------------------------
 _HELP_CC = {
     "de": ('<section id="claude-chat" data-icon="🤖"><h2>Chatten mit Claude</h2><ul>'
-           '<li><b>Was:</b> Mehr → «🤖 Chatten mit Claude» – ein normaler Chat wie auf claude.ai, getrennt von Blinki: längere Antworten mit Listen, '
+           '<li><b>Was:</b> Mehr → Unterwegs → «🤖 Chatten mit Claude» – ein normaler Chat wie auf claude.ai, getrennt von Blinki: längere Antworten mit Listen, '
            'Tabellen und Code, das ganze Gespräch geht mit (sehr lange Gespräche: die ältesten Teile fallen weg). Nur der Administrator '
            '(nicht mit App-Schlüssel, nicht im Bedienermodus).</li>'
            '<li><b>Dienst:</b> nur Cloud, mit Adresse, Schlüssel und Format von Blinki (Blinki fragen → ⚙️ Blinki einstellen → Cloud; der Schalter '
@@ -754,9 +864,11 @@ _HELP_CC = {
            'Text-Dateien (UTF-8, bis 100 KB).</li>'
            '<li><b>Gespräche:</b> ☰ zeigt die Liste – neu, umbenennen, einzeln löschen. Gespeichert nur auf dem Gerät (höchstens 40 Gespräche zu je 4 MB; '
            'ältere Bilder bleiben nur als Vorschau), nicht im Diagnose-Paket und nicht im Protokoll. ⏹ stoppt eine Antwort, 📋 kopiert sie.</li>'
+           '<li><b>Vollbild:</b> ⛶ oben im Chat zeigt nur noch den Chat, ohne Menüleisten (Handy hoch und quer, PC); ⛶, × oder Esc führt zurück. Eigene Adresse <code>/claude/voll</code> – startet gleich im Vollbild, gut als Lesezeichen oder auf dem Home-Bildschirm (nur Administrator). Alarme kommen weiter als Meldung, Ton und Vibration.</li>'
+           '<li><b>Blättern und Live-Vorschau:</b> Die Ansicht springt nur beim eigenen Senden ans Ende; kommt danach Neues, bleibt sie stehen und «↓ Neue Antwort» führt hin. 👁 im Chat-Kopf zeigt Bilder, die Claude gerade schreibt (SVG-Datei oder ```svg / ```html im Text), schon beim Entstehen – nur als Bild bzw. ohne Skripte; 👁 nochmals = aus (pro Gerät gemerkt), × schliesst die Vorschau.</li>'
            '</ul></section>\n'),
     "en": ('<section id="claude-chat" data-icon="🤖"><h2>Chat with Claude</h2><ul>'
-           '<li><b>What:</b> More → «🤖 Chat with Claude» – a normal chat like on claude.ai, separate from Blinki: longer answers with lists, tables and '
+           '<li><b>What:</b> More → On the go → «🤖 Chat with Claude» – a normal chat like on claude.ai, separate from Blinki: longer answers with lists, tables and '
            'code, the whole conversation goes along (very long conversations: the oldest parts are left out). Administrator only (not with an app key, '
            'not in operator mode).</li>'
            '<li><b>Service:</b> cloud only, with the address, key and format of Blinki (Ask Blinki → ⚙️ Blinki settings → Cloud; the switch «Use the '
@@ -767,27 +879,35 @@ _HELP_CC = {
            '(UTF-8, up to 100 KB).</li>'
            '<li><b>Conversations:</b> ☰ shows the list – new, rename, delete one by one. Stored only on the device (at most 40 conversations of 4 MB each; '
            'older pictures stay only as a preview), not in the diagnosis package and not in the log. ⏹ stops an answer, 📋 copies it.</li>'
+           '<li><b>Full screen:</b> ⛶ at the top of the chat shows only the chat, without menu bars (phone upright and sideways, PC); ⛶, × or Esc goes back. Own address <code>/claude/voll</code> – starts in full screen, good as a bookmark or on the home screen (administrator only). Alarms still come as a message, sound and vibration.</li>'
+           '<li><b>Scrolling and live preview:</b> the view jumps to the end only when you send; when something new arrives after that it stays put and «↓ New answer» takes you there. 👁 at the top of the chat shows pictures Claude is writing (SVG file or ```svg / ```html in the text) while they are made – only as a picture or without scripts; 👁 again = off (kept per device), × closes the preview.</li>'
            '</ul></section>\n'),
     "fr": ('<section id="claude-chat" data-icon="🤖"><h2>Discuter avec Claude</h2><ul>'
-           '<li>Plus → «🤖 Discuter avec Claude» : une discussion normale comme sur claude.ai, séparée de Blinki – réponses plus longues (listes, tableaux, code), '
+           '<li>Plus → En route → «🤖 Discuter avec Claude» : une discussion normale comme sur claude.ai, séparée de Blinki – réponses plus longues (listes, tableaux, code), '
            'toute la conversation est envoyée (les parties les plus anciennes tombent si elle est très longue). Administrateur seulement.</li>'
            '<li>Cloud seulement, avec l’adresse, la clé et le format de Blinki ; modèle au choix par conversation. Seul ce que tu écris et joins part au service : '
            'aucune donnée de MoveEye, aucune image de la caméra, aucun outil – Claude ne peut rien commander. Pièces jointes : jusqu’à 4, images (3 Mo) et fichiers texte (100 Ko).</li>'
            '<li>☰ conversations : nouvelle, renommer, supprimer. Enregistrées seulement sur l’appareil (40 au maximum), ni dans le paquet de diagnostic ni dans le journal.</li>'
+           '<li>⛶ plein écran : seulement la discussion, sans barres de menu ; ⛶, × ou Échap pour revenir. Adresse propre <code>/claude/voll</code> (favori, écran d’accueil ; administrateur seulement).</li>'
+           '<li>La vue ne descend que quand tu envoies ; «↓ Nouvelle réponse» mène au nouveau. 👁 : aperçu en direct des images (SVG / HTML) pendant que Claude les écrit, sans scripts.</li>'
            '</ul></section>\n'),
     "it": ('<section id="claude-chat" data-icon="🤖"><h2>Chatta con Claude</h2><ul>'
-           '<li>Altro → «🤖 Chatta con Claude»: una chat normale come su claude.ai, separata da Blinki – risposte più lunghe (elenchi, tabelle, codice), '
+           '<li>Altro → In viaggio → «🤖 Chatta con Claude»: una chat normale come su claude.ai, separata da Blinki – risposte più lunghe (elenchi, tabelle, codice), '
            'tutta la conversazione viene inviata (se è molto lunga cadono le parti più vecchie). Solo amministratore.</li>'
            '<li>Solo cloud, con indirizzo, chiave e formato di Blinki; modello a scelta per conversazione. Al servizio va solo ciò che scrivi e alleghi: '
            'nessun dato di MoveEye, nessuna immagine della telecamera, nessuno strumento – Claude non può comandare nulla. Allegati: fino a 4, immagini (3 MB) e file di testo (100 KB).</li>'
            '<li>☰ conversazioni: nuova, rinomina, elimina. Salvate solo sul dispositivo (al massimo 40), né nel pacchetto di diagnosi né nel registro.</li>'
+           '<li>⛶ schermo intero: solo la chat, senza barre dei menu; ⛶, × o Esc per tornare. Indirizzo proprio <code>/claude/voll</code> (segnalibro, schermata home; solo amministratore).</li>'
+           '<li>La vista scende solo quando invii; «↓ Nuova risposta» porta al nuovo. 👁: anteprima dal vivo delle immagini (SVG / HTML) mentre Claude le scrive, senza script.</li>'
            '</ul></section>\n'),
     "rm": ('<section id="claude-chat" data-icon="🤖"><h2>Chattar cun Claude</h2><ul>'
-           '<li>Dapli → «🤖 Chattar cun Claude»: in chat normal sco sin claude.ai, separà da Blinki – respostas pli lungas (glistas, tabellas, code), '
+           '<li>Dapli → Sin viadi → «🤖 Chattar cun Claude»: in chat normal sco sin claude.ai, separà da Blinki – respostas pli lungas (glistas, tabellas, code), '
            'l’entir discurs va cun (sch’el è fitg lung crodan las parts las pli veglias). Mo administratur.</li>'
            '<li>Mo cloud, cun adressa, clav e format da Blinki; model tenor giavisch per discurs. Al servetsch va mo quai che ti scrivas ed agiuntas: '
            'naginas datas da MoveEye, nagin maletg da la camera, nagins utensils – Claude na po cumandar nagut. Agiuntas: fin 4, maletgs (3 MB) e datotecas da text (100 KB).</li>'
            '<li>☰ discurs: nov, renumnar, stizzar. Memorisads mo sin l’apparat (maximalmain 40), ni en il pachet da diagnosa ni en il protocol.</li>'
+           '<li>⛶ visualisaziun cumpletta: mo il chat, senza tavlas da menu; ⛶, × u Esc per turnar. Atgna adressa <code>/claude/voll</code> (segnapagina, visur da partenza; mo administratur).</li>'
+           '<li>La vista va giu mo cura che ti trametas; «↓ Nova resposta» maina tar il nov. 👁: prevista live da maletgs (SVG / HTML) durant che Claude als scriva, senza scripts.</li>'
            '</ul></section>\n'),
 }
 
@@ -830,6 +950,19 @@ def cc_selftest():
         assert not any(role_allows(r, p, m, {}) for p in CC_PATHS for m in ("GET", "POST")), "only the administrator: " + r
     assert role_allows("admin", "/api/claude/ask", "POST", {}) and all(p in APPKEY_DENY_PATHS for p in CC_PATHS) and "/api/claude/ask" in LOCK_DENY_PATHS
     assert 'id="claude-chat"' in HELP_PAGE and 'href="/claude"' in MORE_PAGE and "/*CCHATDE*/" in CLAUDE_CHAT_PAGE
+    _tm = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)["travel"]          # 4.40: «Unterwegs», right after «Karte»
+    assert _tm.index('href="/claude"') == _tm.index('href="/karte"') + 1, _tm
+    _mg = more_grouped(MORE_PAGE)
+    assert _mg.find('href="/karte"') < _mg.find('href="/claude"') < _mg.find('class="mg mg-help"'), "Mehr: Claude in «Unterwegs» after «Karte»"
+    _j = {"text": ""}                                                          # 4.40 live preview: the tool input as it comes
+    for _ev in ({"type": "message_start"}, {"type": "content_block_start", "index": 1, "content_block": {"type": "tool_use", "name": "backpack_write"}},
+                {"type": "content_block_delta", "index": 1, "delta": {"type": "input_json_delta", "partial_json": '{"path": "a.svg", "content": "<svg'}},
+                {"type": "content_block_delta", "index": 0, "delta": {"type": "input_json_delta", "partial_json": "X"}}):
+        _cc_live(_j, _ev)
+    assert _j["live"]["json"] == '{"path": "a.svg", "content": "<svg' and not _j["live"]["done"], _j
+    _cc_live(_j, {"type": "content_block_stop", "index": 1})
+    assert _j["live"]["done"]
+    assert 'id="cc-full"' in CLAUDE_CHAT_PAGE and "/claude/voll" in CC_PATHS and json.loads(cc_full_manifest_json())["start_url"] == "/claude/voll"
     old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt", "claude_files_on", "claude_code_on", "claude_web_on", "claude_mem_on", "claude_info_on")}
     tmp = _tf.mkdtemp(prefix="mw_cc_selftest_")
     try:

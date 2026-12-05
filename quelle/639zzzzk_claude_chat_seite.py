@@ -125,7 +125,39 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   .cc-in-w{padding-left:286px}
   .cc-me,.cc-ai{font-size:15px}
 }
-</style></head><body>
+/* ⛶ full screen (owner 05.12.2026): only the chat - no menu bars; ⛶ or × back. /claude/voll starts like this (bookmark, home screen).
+   Alarms still come as a toast / sound / vibration (they live on <body>, not in the hidden header). */
+.cc-top #cc-full[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
+.cc-top #cc-full-x{display:none;font-size:20px}
+html.cc-full header,html.cc-full #cc-back,html.cc-full .cc-tools,html.cc-full #cc-vc,html.cc-full #cc-tl{display:none!important}
+html.cc-full .cc-top #cc-full-x{display:block}
+html.cc-full main{padding-top:0;max-width:1400px}
+html.cc-full .cc-top{position:sticky;top:0;z-index:15;margin:0 -14px 10px;padding:calc(6px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));
+  background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+html.cc-full .cc-in-w{max-width:1400px}
+@media(max-width:899px){html.cc-full .cc-top{gap:6px}html.cc-full .cc-top h2{font-size:18px}}
+@media(min-width:900px){html.cc-full .cc-side{position:sticky;top:72px;max-height:calc(100vh - 170px)}}
+@media(max-width:480px){.cc-top{gap:6px}.cc-top button{min-width:40px;padding:0 9px}}
+/* no automatic scrolling (owner 05.12.2026): «↓ New answer» while there is something new below; the live preview of a picture
+   (SVG / HTML) while Claude writes it - both in one dock above the input line */
+.cc-top #cc-live-btn[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
+.cc-dock{position:fixed;left:0;right:0;bottom:var(--cc-inh,66px);z-index:19;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px 8px}
+.cc-dock>*{pointer-events:auto}
+#cc-newbtn{min-height:40px;border-radius:999px;padding:0 16px;font-size:14px;font-weight:700;background:var(--acc);color:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#cc-newbtn[hidden],#cc-live[hidden]{display:none}
+.cc-live{width:min(1080px,100%);border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 6px 22px rgba(0,0,0,.4);overflow:hidden}
+.cc-live-h{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.cc-live-h b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cc-live-h small{color:var(--mut);flex:none}
+.cc-live-h button{flex:none;min-height:34px;min-width:34px;padding:0;border-radius:10px;font-size:17px}
+.cc-live-b{height:150px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04)}
+.cc-live-b img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.cc-live-b iframe{width:100%;height:100%;border:0;background:#fff}
+html.cc-live-on main{padding-bottom:340px}
+@media(min-width:900px){.cc-dock{align-items:flex-end;padding-right:max(14px,calc((100vw - 1100px) / 2))}.cc-dock #cc-newbtn{align-self:center}
+  .cc-live{width:380px}.cc-live-b{height:260px}html.cc-live-on main{padding-bottom:400px}}
+</style>
+<script>try { if (location.pathname === "/claude/voll" || sessionStorage.getItem("mw-cc-full") === "1") document.documentElement.classList.add("cc-full"); } catch (e) {}</script>
+</head><body>
 <header>
   <h1>MoveEye</h1>
   <!--NAV-->
@@ -140,6 +172,9 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     <button type="button" class="sec" id="cc-list-btn" aria-expanded="false">☰</button>
     <h2 id="cc-title">Chat with Claude</h2>
     <button type="button" class="sec" id="cc-new">＋</button>
+    <button type="button" class="sec" id="cc-live-btn" aria-pressed="true">👁</button>
+    <button type="button" class="sec" id="cc-full" aria-pressed="false">⛶</button>
+    <button type="button" class="sec" id="cc-full-x">×</button>
   </div>
   <div class="cc-tools"><label>🧠 <span id="cc-model-l">Model</span><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80"></label>
     <datalist id="cc-models"></datalist><label class="cc-rd">🔊 <select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label><label class="cc-cx" id="cc-cx"><input type="checkbox" id="cc-code"><span id="cc-code-l">🧪 Run code</span></label><label class="cc-cx" id="cc-wx"><input type="checkbox" id="cc-web"><span id="cc-web-l">🌐 Search the internet</span></label><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
@@ -156,6 +191,9 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   </div>
 </main>
 <div id="cc-view" hidden role="dialog" aria-modal="true" aria-labelledby="cc-vname"><div class="cc-vbar"><button type="button" class="sec" id="cc-vback">‹ Back</button><b id="cc-vname"></b><a id="cc-vdl" href="#">⬇ Download</a></div><div class="cc-vbody" id="cc-vbody"></div></div>
+<div class="cc-dock" id="cc-dock"><button type="button" id="cc-newbtn" hidden>↓ New answer</button>
+  <div class="cc-live" id="cc-live" hidden><div class="cc-live-h"><b id="cc-live-t"></b><small id="cc-live-s"></small><button type="button" class="sec" id="cc-live-x">×</button></div>
+  <div class="cc-live-b" id="cc-live-b" data-n="0" data-final="0"></div></div></div>
 <div class="cc-in"><div class="cc-in-w"><button type="button" class="sec" id="cc-hush" hidden>🔇 Stop reading</button><div class="cc-hint" id="cc-hint"></div><div class="cc-att" id="cc-att"></div>
   <form id="cc-form"><button type="button" class="sec" id="cc-clip">📎</button><button type="button" class="sec" id="cc-mic" hidden>🎙</button><textarea id="cc-q" rows="1" maxlength="20000" enterkeyhint="send"></textarea>
     <button type="submit" id="cc-go">➤</button></form>
@@ -178,8 +216,9 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   document.title = "MoveEye – " + t("Chat with Claude");
   // ---- Markdown: built from elements and text only (never HTML of the answer); links only http(s); no pictures from elsewhere ----
   const RXI = /(`+)([^`][\s\S]*?)\1|\[([^\]\n]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)|\*\*([^\n]+?)\*\*|(~~)([^\n]+?)~~|\*([^*\s\n](?:[^*\n]*?[^*\s\n])?)\*|(https?:\/\/[^\s<>()\]]+[^\s<>()\].,;:!?'"])/;
-  function link(el, href, txt) { if (!/^https?:\/\//i.test(href)) { inline(el, txt); return; }
-    const a = E("a"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow"; inline(a, txt); el.appendChild(a); }
+  function link(el, href, txt, bare) { if (!/^https?:\/\//i.test(href)) { inline(el, txt); return; }
+    const a = E("a"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow";
+    if (bare) a.textContent = txt; else inline(a, txt); el.appendChild(a); }     // a bare address: as text (inline() would find it again - endless, 4.40)
   function inline(el, s) {
     s = String(s || ""); let n = 0;
     while (s && n++ < 4000) {
@@ -190,7 +229,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
       else if (m[5] != null) { const b = E("strong"); inline(b, m[5]); el.appendChild(b); }
       else if (m[7] != null) { const d = E("del"); inline(d, m[7]); el.appendChild(d); }
       else if (m[8] != null) { const i = E("em"); inline(i, m[8]); el.appendChild(i); }
-      else if (m[9]) link(el, m[9], m[9]);
+      else if (m[9]) link(el, m[9], m[9], true);
       s = s.slice(m.index + m[0].length);
     }
   }
@@ -356,6 +395,8 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     $i("cc-back").textContent = "‹ " + t("More"); $i("cc-side-t").textContent = t("Conversations"); $i("cc-model-l").textContent = t("Model");
     $i("cc-list-btn").title = t("Conversations"); $i("cc-list-btn").setAttribute("aria-label", t("Conversations"));
     $i("cc-new").title = t("New conversation"); $i("cc-new").setAttribute("aria-label", t("New conversation"));
+    fullPaint(); liveBtnPaint(); $i("cc-newbtn").textContent = "↓ " + t("New answer"); $i("cc-live-x").title = t("Close the preview");
+    $i("cc-live-x").setAttribute("aria-label", t("Close the preview")); livePaint();
     $i("cc-clip").title = t("Attach a picture or a text file"); $i("cc-clip").setAttribute("aria-label", t("Attach a picture or a text file"));
     $i("cc-q").placeholder = t("Message to Claude …"); goBtn();
     $i("cc-intro-p").textContent = t("Ask anything – Claude answers in detail. Only what you write and attach goes to the cloud service: no data of MoveEye, no camera picture.");
@@ -399,13 +440,121 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   }
   function side(open) { const s = $i("cc-side"); s.classList.toggle("open", open); $i("cc-list-btn").setAttribute("aria-expanded", open ? "true" : "false"); }
   $i("cc-list-btn").onclick = () => side(!$i("cc-side").classList.contains("open"));
-  function fresh() { cid = ""; conv = null; LS.set("mw-cc-cur", ""); $i("cc-chat").textContent = ""; $i("cc-intro").hidden = false;
+  // ---- ⛶ full screen: only the chat (no menu bars); ⛶ / × / Esc back. /claude/voll starts in it; the browser's own full screen where it can ----
+  const VOLL = location.pathname === "/claude/voll", HTML = document.documentElement;
+  let fsMine = false;
+  function fullPaint() { const on = HTML.classList.contains("cc-full"), b = $i("cc-full"), x = $i("cc-full-x");
+    b.setAttribute("aria-pressed", on ? "true" : "false"); b.title = on ? t("Leave full screen") : t("Full screen"); b.setAttribute("aria-label", b.title);
+    x.title = t("Leave full screen"); x.setAttribute("aria-label", x.title); }
+  function full(on) {
+    if (on && window.top !== window) { try { window.top.location.href = "/claude/voll"; return; } catch (e) {} }   // in the small window of «Mehr»: the whole tab
+    HTML.classList.toggle("cc-full", on);
+    try { if (on) sessionStorage.setItem("mw-cc-full", "1"); else sessionStorage.removeItem("mw-cc-full"); } catch (e) {}
+    if (!on && VOLL) { try { history.replaceState(history.state, "", "/claude" + location.search); } catch (e) {} }
+    const fe = document.fullscreenElement || document.webkitFullscreenElement;
+    if (on && !fe) { const rq = HTML.requestFullscreen || HTML.webkitRequestFullscreen;      // PC / Android; the iPhone keeps the page view
+      if (rq) { try { const p = rq.call(HTML); fsMine = true; if (p && p.catch) p.catch(() => { fsMine = false; }); } catch (e) { fsMine = false; } } }
+    if (!on && fe && fsMine) { fsMine = false; const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const p = ex && ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    fullPaint(); window.scrollTo(0, document.documentElement.scrollHeight);
+  }
+  const fsOff = () => { if (fsMine && !(document.fullscreenElement || document.webkitFullscreenElement)) { fsMine = false; if (HTML.classList.contains("cc-full")) full(false); } };
+  document.addEventListener("fullscreenchange", fsOff); document.addEventListener("webkitfullscreenchange", fsOff);
+  $i("cc-full").onclick = () => full(!HTML.classList.contains("cc-full"));
+  $i("cc-full-x").onclick = () => full(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && HTML.classList.contains("cc-full") && !VW) { e.preventDefault(); full(false); } });
+  if (VOLL) HTML.classList.add("cc-full");
+  fullPaint();
+  window.MWCC.full = full;
+  // ---- no automatic scrolling: the view stays where it is; «↓ New answer» while something new is below (only sending jumps down once) ----
+  let pend = false;
+  const below = () => document.documentElement.scrollHeight - (innerHeight + scrollY) > 120;
+  function newPaint() { const h = !(pend && below()); if ($i("cc-newbtn").hidden !== h) $i("cc-newbtn").hidden = h; }
+  function grew() { if (below()) pend = true; newPaint(); }
+  function toEnd(smooth) { pend = false; newPaint(); window.scrollTo({top: document.documentElement.scrollHeight, behavior: smooth ? "smooth" : "auto"}); }
+  addEventListener("scroll", () => { if (pend && !below()) pend = false; newPaint(); }, {passive: true});
+  $i("cc-newbtn").onclick = () => toEnd(true);
+  try { new ResizeObserver(() => document.documentElement.style.setProperty("--cc-inh", document.querySelector(".cc-in").offsetHeight + "px")).observe(document.querySelector(".cc-in")); } catch (e) {}
+  // ---- 👁 live preview: a picture (SVG / HTML) grows while Claude writes it - from the file tool (its input as it comes, j.live) or
+  // from a ```svg / ```html block of the text. Only as <img> of a blob (SVG: no scripts, nothing from outside) or in an iframe with
+  // sandbox="" (HTML: no scripts); never innerHTML of Claude's text ----
+  const LV = {on: LS.get("mw-cc-live", "1") === "1", closed: false, k: 0, json: "", kind: "", src: "", name: "", done: false, shown: "", url: "", tm: 0, last: 0};
+  function liveBtnPaint() { const b = $i("cc-live-btn"); b.setAttribute("aria-pressed", LV.on ? "true" : "false");
+    b.title = t("Live preview of pictures (SVG / HTML) while Claude writes them") + (LV.on ? "" : " · " + t("off")); b.setAttribute("aria-label", b.title); }
+  function livePaint() { const sh = LV.on && !LV.closed && !!LV.kind && !!LV.shown; if ($i("cc-live").hidden !== !sh) $i("cc-live").hidden = !sh;
+    HTML.classList.toggle("cc-live-on", sh);
+    $i("cc-live-t").textContent = "👁 " + t("Live preview") + (LV.name ? " · " + LV.name : ""); $i("cc-live-s").textContent = LV.done ? "✓ " + t("picture complete") : t("is being made …"); }
+  $i("cc-live-btn").onclick = () => { LV.on = !LV.on; LS.set("mw-cc-live", LV.on ? "1" : "0"); LV.closed = false; liveBtnPaint(); if (LV.on) liveShow(true); livePaint(); };
+  $i("cc-live-x").onclick = () => { LV.closed = true; livePaint(); };
+  function liveReset() { LV.k = 0; LV.json = ""; LV.kind = ""; LV.src = ""; LV.name = ""; LV.done = false; LV.shown = ""; LV.closed = false; clearTimeout(LV.tm);
+    if (LV.url) URL.revokeObjectURL(LV.url); LV.url = ""; const bx = $i("cc-live-b"); bx.textContent = ""; bx.dataset.n = "0"; bx.dataset.final = "0"; livePaint(); }
+  function pjStr(src, key) {                                  // the value of "key" in a JSON that is still being written
+    const m = new RegExp('(?:^|[{,\\s])"' + key + '"\\s*:\\s*"').exec(src); if (!m) return null;
+    let i = m.index + m[0].length, out = "";
+    while (i < src.length) { const c = src[i];
+      if (c === '"') return out;
+      if (c === "\\") { const n = src[i + 1]; if (n == null) break;
+        if (n === "u") { const h = src.substr(i + 2, 4); if (!/^[0-9a-fA-F]{4}$/.test(h)) break; out += String.fromCharCode(parseInt(h, 16)); i += 6; continue; }
+        out += ({n: "\n", t: "\t", r: "\r", b: "\b", f: "\f"})[n] || n; i += 2; continue; }
+      out += c; i++; }
+    return out;
+  }
+  function kindOf(name, src) { const s = String(src || "").trimStart().slice(0, 300).toLowerCase(), n = String(name || "").toLowerCase();
+    if (/\.svg$/.test(n) || s.startsWith("<svg") || (s.startsWith("<?xml") && s.includes("<svg"))) return "svg";
+    if (/\.html?$/.test(n) || s.startsWith("<!doctype html") || s.startsWith("<html")) return "html"; return ""; }
+  function fenceOf(txt) {                                     // the last ```svg / ```html block of the text, also unfinished
+    const re = /(^|\n)[ \t]*(`{3,}|~{3,})[ \t]*(svg|html|xml)[ \t]*\n/gi; let m, last = null; while ((m = re.exec(txt))) last = m;
+    if (!last) return null; const body = txt.slice(last.index + last[0].length), f = last[2];
+    const e = new RegExp("\\n[ \\t]*\\" + f[0] + "{" + f.length + ",}[ \\t]*(\\n|$)").exec("\n" + body);
+    const src = e ? body.slice(0, Math.max(0, e.index - 1)) : body, k = last[3].toLowerCase() === "html" ? "html" : kindOf("", src) || (last[3].toLowerCase() === "svg" ? "svg" : "");
+    return k ? {src: src, kind: k, done: !!e, name: k.toUpperCase()} : null;
+  }
+  function closeSvg(s) {                                      // an unfinished SVG made whole: cut the tag being written, close the open ones
+    const i = s.search(/<svg[\s>]/i); if (i < 0) return ""; s = s.slice(i);
+    const cm = s.lastIndexOf("<!--"); if (cm > s.lastIndexOf("-->")) s = s.slice(0, cm);
+    const cd = s.lastIndexOf("<![CDATA["); if (cd > s.lastIndexOf("]]>")) s = s.slice(0, cd);
+    const lt = s.lastIndexOf("<"), gt = s.lastIndexOf(">"); if (lt > gt) s = s.slice(0, lt);
+    s = s.replace(/&[#\w]*$/, "");
+    const scan = s.replace(/<!--[\s\S]*?-->/g, "").replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, ""), st = [], re = /<(\/?)([a-zA-Z][\w:.-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*?(\/?)>/g; let m;
+    while ((m = re.exec(scan))) { if (m[3]) continue; if (m[1]) { const k = st.lastIndexOf(m[2]); if (k >= 0) st.length = k; } else st.push(m[2]); }
+    if (!/^<svg[^>]*\sxmlns=/i.test(s)) s = s.replace(/^<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+    return s + st.reverse().map(n => "</" + n + ">").join("");
+  }
+  function liveRender() {
+    LV.last = Date.now(); const bx = $i("cc-live-b"), src = LV.src, fin = LV.done;
+    if (LV.kind === "svg") { const svg = closeSvg(src); if (!svg) return;
+      const url = URL.createObjectURL(new Blob([svg], {type: "image/svg+xml"})), im = new Image(); im.alt = LV.name || "SVG";
+      im.onload = () => { if (LV.src !== src && LV.shown && !fin) { URL.revokeObjectURL(url); return; }
+        bx.replaceChildren(im); if (LV.url) URL.revokeObjectURL(LV.url); LV.url = url; LV.shown = src; bx.dataset.n = String(src.length); bx.dataset.final = fin ? "1" : "0"; livePaint(); };
+      im.onerror = () => URL.revokeObjectURL(url); im.src = url; return; }
+    if (LV.kind === "html") { let h = src; const lt = h.lastIndexOf("<"), gt = h.lastIndexOf(">"); if (lt > gt) h = h.slice(0, lt);
+      const url = URL.createObjectURL(new Blob([h], {type: "text/html"})); let fr = bx.querySelector("iframe");
+      if (!fr) { fr = document.createElement("iframe"); fr.setAttribute("sandbox", ""); fr.setAttribute("referrerpolicy", "no-referrer"); fr.title = LV.name || "HTML"; bx.replaceChildren(fr); }
+      fr.src = url; if (LV.url) { const o = LV.url; setTimeout(() => URL.revokeObjectURL(o), 1500); } LV.url = url; LV.shown = src;
+      bx.dataset.n = String(src.length); bx.dataset.final = fin ? "1" : "0"; livePaint(); }
+  }
+  function liveShow(now) { if (!LV.on || !LV.kind) return; clearTimeout(LV.tm);
+    const gap = LV.kind === "html" ? 400 : 150, w = now || LV.done ? 0 : Math.max(0, gap - (Date.now() - LV.last)); LV.tm = setTimeout(liveRender, w); }
+  function liveFeed(b, v, fin) {                              // v: the job view (live = the tool input from LV.k / LV.json.length)
+    const lv = v && v.live;
+    if (lv) { if (lv.k !== LV.k || lv.from === 0) { LV.k = lv.k; LV.json = lv.json || ""; } else if (lv.from === LV.json.length) LV.json += lv.json || ""; else LV.k = 0; }
+    let c = null;
+    if (lv && LV.k === lv.k) { const body = pjStr(LV.json, "content"), path = pjStr(LV.json, "path") || ""; const k = body != null ? kindOf(path, body) : "";
+      if (k) c = {src: body, kind: k, done: !!lv.done || fin, name: path.split("/").pop()}; }
+    const f = fenceOf(b.text || ""); if (f && (!c || (c.done && !f.done))) c = f;
+    if (!c) return;
+    if (fin) c.done = true;
+    if (c.src === LV.src && c.kind === LV.kind && c.done === LV.done) return;
+    LV.src = c.src; LV.kind = c.kind; LV.name = c.name; LV.done = c.done; liveShow(c.done); livePaint();
+  }
+  window.MWCC.live = LV;
+  function fresh() { liveReset(); cid = ""; conv = null; LS.set("mw-cc-cur", ""); $i("cc-chat").textContent = ""; $i("cc-intro").hidden = false;
     $i("cc-title").textContent = t("Chat with Claude"); $i("cc-model").value = LS.get("mw-cc-model", "") || (S && S.model) || ""; if (S) list(); }
   $i("cc-new").onclick = () => { if (cur) stop(); fresh(); side(false); $i("cc-q").focus(); };
   async function openConv(id) {
     const j = await api("/api/claude/conv", {action: "get", id: id});
     if (!j.ok) { if (id === cid) fresh(); return; }
     if (cur && cur.cid !== id) cur.gone = true;
+    if (conv && conv.id !== j.conv.id) liveReset();
     conv = j.conv; cid = conv.id; LS.set("mw-cc-cur", cid); $i("cc-title").textContent = conv.title || t("Chat with Claude");
     $i("cc-model").value = conv.model || (S && S.model) || ""; const box = $i("cc-chat"); box.textContent = ""; $i("cc-intro").hidden = true;
     let q = null;
@@ -484,18 +633,19 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
   let rT = 0;
   async function follow(b) {
     if (b.gone) return;
-    const j = await get("/api/claude/job?id=" + encodeURIComponent(b.job) + "&from=" + b.n + "&lang=" + L());
+    const j = await get("/api/claude/job?id=" + encodeURIComponent(b.job) + "&from=" + b.n + "&lk=" + LV.k + "&lfrom=" + LV.json.length + "&lang=" + L());
     if (b.gone) return;
     const v = j && j.job;
     if (!v) { b.wait.textContent = ""; b.err.hidden = false; b.err.textContent = "⚠ " + ((j && j.error) || t("No connection to MoveEye.")); if (cur === b) { cur = null; goBtn(); } return; }
     if (v.text) { b.text += v.text; b.n = v.n; }
     actsBox(b, v.acts);
     const live = v.state === "think" || v.state === "write";
+    try { liveFeed(b, v, !live); } catch (e) {}
     if (live) { b.wait.textContent = b.text ? "" : t("Claude writes …");
-      if (Date.now() - rT > 250 || !b.txt.childNodes.length) { rT = Date.now(); const near = innerHeight + scrollY >= document.documentElement.scrollHeight - 220; md(b.txt, b.text);
-        if (near) scrollTo(0, document.documentElement.scrollHeight); const last = b.txt.lastElementChild; if (last) (last.lastElementChild && last.tagName !== "DIV" ? last.lastElementChild : last).classList.add("cc-cur"); }
+      if (Date.now() - rT > 250 || !b.txt.childNodes.length) { rT = Date.now(); md(b.txt, b.text);
+        grew(); const last = b.txt.lastElementChild; if (last) (last.lastElementChild && last.tagName !== "DIV" ? last.lastElementChild : last).classList.add("cc-cur"); }
       setTimeout(() => follow(b), 300); return; }
-    finish(b, v); if (cur === b) { cur = null; goBtn(); }
+    finish(b, v); grew(); if (cur === b) { cur = null; goBtn(); }
     const st = await get("/api/claude/state?lang=" + L()); if (st && st.state) { S = st.state; chip(); list(); }
   }
   function stop() { if (cur) { api("/api/claude/stop", {id: cur.job}); } }
@@ -546,7 +696,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     S.convs = j.convs || S.convs; list();
     meBubble(q, files.map(a => ({name: a.name, kind: a.thumb ? "image" : "text", size: Math.round(a.data.length * 3 / 4), thumb: a.thumb ? a.thumb.split(",")[1] : "", local: a})));
     const b = aiBubble(); b.job = j.job.id; b.cid = cid; b.wait.textContent = t("Claude writes …"); cur = b; goBtn();
-    b.it.scrollIntoView({block: "end", behavior: "smooth"}); follow(b);
+    liveReset(); toEnd(false); follow(b);
     if (LS.get("mw-cc-read", "off") !== "off") readOut({job: b.job}, false, b);
   }
   $i("cc-model").onchange = async () => { const m = $i("cc-model").value.trim(); if (!m) return; LS.set("mw-cc-model", m);
