@@ -1759,6 +1759,7 @@ Object.assign(I18N.de, /*VLDE*/{});
   const vlOpen = function (f, H) {
     if (f.kind === "video" || f.kind === "audio" || f.kind === "chat") return false;
     if (f.kind === "image") return false;                // pictures: the preview of 639zzc (with 🌿 Bestimmen) stays
+    if (f.svg && f.dl) return false;                     // SVG: as a picture in the preview of 639zzc (/tausch/svg, scripts never run)
     if (!f.dl || f.risky || (!RD.has(f.ext) && f.kind !== "text" && !["csv", "tsv", "json"].includes(f.ext) && f.kind !== "doc") || OFFICE.has(f.ext)) {
       const V = shell(f, meta(f)); dlBtn(V, f); info(V, f, null); return true;
     }

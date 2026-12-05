@@ -50,6 +50,8 @@ CCF_READ_MAX = 25 * 1024 * 1024             # a file MoveEye reads at all (PDF)
 CCF_ROUNDS = 10                             # requests for one answer (tools, pause_turn)
 CCF_PENDING_S = 300.0                       # an open «overwrite?» waits this long for the phrase
 CCF_DEPTH = 8                               # subfolders below «🤖 Claude»
+CCF_TRASH = "🗑"                             # «🤖 Claude/🗑»: what Claude deletes lands here; only the owner empties it (in the backpack)
+CCF_PENDING_MAX = 20                        # actions one «So sei es» confirms
 CCF_FOLDER_MAX = 240                        # whole folder name «🤖 Claude › a › b» (the API takes 300)
 CCX_TOOL_TYPES = ("code_execution_20260521", "code_execution_20250825")
 CCX_FILES_BETA = ""                         # the Files API needs no beta header any more (12/2026)
@@ -57,8 +59,9 @@ CCX_PRICE_URL = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/c
 _CCX_FID = re.compile(r"^[A-Za-z0-9_\-]{6,120}$")
 CCF = {"lock": threading.RLock(), "pending": {}}
 CCF_SYS = (" You have tools for ONE folder of the user's digital backpack, «🤖 Claude» (list, read, create new text files, create subfolders; "
-           "paths like «notes/2026/list.md»). You cannot see other folders and you cannot control MoveEye. Files are never deleted; an existing "
-           "file is only overwritten after the user confirms with a phrase in the next message. Read text files (also SVG, JSON, HTML, code) "
+           "move / rename and delete; paths like «notes/2026/list.md»). You cannot see other folders and you cannot control MoveEye. Overwriting, "
+           "moving and deleting happen only after the user confirms with a phrase in the next message; deleted files go to the trash «🗑» "
+           "(you can restore them with backpack_move, but never empty the trash). Read text files (also SVG, JSON, HTML, code) "
            "directly with backpack_read. After using tools, always finish the SAME answer with the actual result - never stop after only "
            "announcing what you will do.")
 CCF_MAX_TOKENS = 16000                      # one request with tools (thinking + code + files count too; 4096 cut answers after the code)
@@ -172,6 +175,8 @@ def ccf_mkdir(path, who="Claude"):
     dirs = r[0]
     if not dirs:
         return False, "The path needs a folder name.", ""
+    if dirs[:1] == [CCF_TRASH]:
+        return False, "Only the owner empties the trash «🗑» - nothing can be put into it.", ""
     ccf_ensure()
     root = _tz_load()
     if root is None:
@@ -185,6 +190,125 @@ def ccf_mkdir(path, who="Claude"):
         return False, err, ""
     log_event("web", "Digital backpack: %s created the folder «%s/%s»" % (who, CCF_ROOT, show))
     return True, "created", show
+
+
+def ccf_plan_move(path, to):
+    """(ok, English message, info {src, dst}) - only checked, nothing changes (that comes after «So sei es»)"""
+    if not ccf_on():
+        return False, "The folder «🤖 Claude» is switched off.", {}
+    r1, why = ccf_split(path)
+    if r1 is None:
+        return False, why, {}
+    r2, why = ccf_split(to)
+    if r2 is None:
+        return False, why, {}
+    if r2[0][:1] == [CCF_TRASH]:
+        return False, "Use backpack_delete to put a file into the trash.", {}
+    if tausch_blocked(r2[1]):
+        return False, "Programs and scripts are not stored (rule of the digital backpack).", {}
+    if _tz_load() is None:
+        return False, "The digital backpack is not available (storage missing).", {}
+    src, dst = ccf_show(*r1), ccf_show(*r2)
+    if ccf_find(ccf_folder(r1[0]), r1[1]) is None:
+        return False, "No such file in «🤖 Claude».", {}
+    old = ccf_find(ccf_folder(r2[0]), r2[1])
+    if old is not None and src.lower() != dst.lower():
+        return False, "There is already a file with this name - choose another one.", {}
+    if src == dst:
+        return False, "The file is already there.", {}
+    return True, "", {"src": src, "dst": dst}
+
+
+def ccf_do_move(path, to, who="Claude"):
+    ok_, msg, info = ccf_plan_move(path, to)
+    if not ok_:
+        return ok_, msg, info
+    (d1, n1), (d2, n2) = ccf_split(path)[0], ccf_split(to)[0]
+    root = _tz_load()
+    with TZ["lock"]:
+        m = ccf_find(ccf_folder(d1), n1)
+        e2 = _ccf_mkdirs(root, d2, who) if d2 else ""
+        if m is None or e2:
+            return False, e2 or "No such file in «🤖 Claude».", {}
+        m.update(folder=ccf_folder(d2), name=n2)
+        m.pop("trash_from", None)
+        try:
+            _tz_write_json(os.path.join(root, "f", m["id"] + ".json"), m)
+        except OSError as e:
+            return False, "The storage cannot be written to (%s)." % e.__class__.__name__, {}
+    log_event("web", "Digital backpack: %s moved «%s/%s» to «%s/%s»" % (who, CCF_ROOT, info["src"], CCF_ROOT, info["dst"]))
+    return True, "moved", dict(info, fid=m["id"], link="/tausch/dl/" + m["id"])
+
+
+def ccf_plan_delete(path):
+    """(ok, English message, info {kind: file|dir, path}) - a file (not in the trash) or an EMPTY subfolder; only checked"""
+    if not ccf_on():
+        return False, "The folder «🤖 Claude» is switched off.", {}
+    raw = str(path or "").strip()
+    r, why = ccf_split(raw.rstrip("/"), want_file=False)
+    if r is None:
+        return False, why, {}
+    dirs = r[0]
+    if _tz_load() is None:
+        return False, "The digital backpack is not available (storage missing).", {}
+    if dirs[:1] == [CCF_TRASH]:
+        return False, "Only the owner empties the trash «🗑» (in the digital backpack).", {}
+    if dirs and not raw.endswith("/") and ccf_find(ccf_folder(dirs[:-1]), dirs[-1]) is not None:
+        return True, "", {"kind": "file", "path": ccf_show(dirs[:-1], dirs[-1])}
+    fo = ccf_folder(dirs)
+    with TZ["lock"]:
+        if not dirs or not any(x["name"] == fo for x in TZ["folders"]):
+            return False, "No such file or folder in «🤖 Claude».", {}
+        if _ccf_has_subs(fo) or any(m["area"] == "all" and m.get("folder") == fo for m in TZ["files"].values()):
+            return False, "The folder is not empty - only empty folders can be deleted.", {}
+    return True, "", {"kind": "dir", "path": ccf_show(dirs)}
+
+
+def ccf_do_delete(path, who="Claude"):
+    ok_, msg, info = ccf_plan_delete(path)
+    if not ok_:
+        return ok_, msg, info
+    root = _tz_load()
+    segs = info["path"].split("/")
+    with TZ["lock"]:
+        if info["kind"] == "dir":
+            fo = ccf_folder(segs)
+            TZ["folders"] = [x for x in TZ["folders"] if x["name"] != fo]
+            _tz_folders_save(root)
+            log_event("web", "Digital backpack: %s deleted the empty folder «%s/%s»" % (who, CCF_ROOT, info["path"]))
+            return True, "deleted", info
+        m = ccf_find(ccf_folder(segs[:-1]), segs[-1])
+        e2 = _ccf_mkdirs(root, [CCF_TRASH], who)
+        if m is None or e2:
+            return False, e2 or "No such file in «🤖 Claude».", {}
+        tf = ccf_folder([CCF_TRASH])
+        n = _tz_unique(m["name"], "all", tf, "admin")
+        m.update(folder=tf, name=n, trash_from=info["path"], trash_t=int(time.time()))
+        try:
+            _tz_write_json(os.path.join(root, "f", m["id"] + ".json"), m)
+        except OSError as e:
+            return False, "The storage cannot be written to (%s)." % e.__class__.__name__, {}
+    log_event("web", "Digital backpack: %s moved «%s/%s» to the trash «%s/%s»" % (who, CCF_ROOT, info["path"], CCF_ROOT, CCF_TRASH + "/" + n))
+    return True, "trash", dict(info, dst=CCF_TRASH + "/" + n, fid=m["id"], link="/tausch/dl/" + m["id"])
+
+
+def ccf_ask(j, item):
+    """remember an action for «So sei es» (one list per conversation, at most CCF_PENDING_MAX)"""
+    with CCF["lock"]:
+        lst = CCF["pending"].get(j["cid"])
+        if not isinstance(lst, list) or (lst and time.time() - lst[0]["t"] > CCF_PENDING_S):
+            lst = []
+        if len(lst) >= CCF_PENDING_MAX:
+            return False
+        lst.append(dict(item, t=time.time()))
+        CCF["pending"][j["cid"]] = lst
+    return True
+
+
+def ccf_ask_say(j, what):
+    ph = bks_phrase_say(j.get("lang")) if "bks_phrase_say" in globals() else "So sei es"
+    return ("NOTHING was %s yet. MoveEye does it only if the user's next message is exactly the phrase «%s». Tell the user this in one short "
+            "sentence (several actions can wait for the same phrase)." % (what, ph))
 
 
 def ccf_find(folder, name):
@@ -312,6 +436,8 @@ def ccf_write(path, content, overwrite_ok=False, who="Claude"):
     if r is None:
         return False, why, {}
     dirs, name = r
+    if dirs[:1] == [CCF_TRASH]:
+        return False, "Only the owner empties the trash «🗑» - nothing can be put into it.", {}
     if tausch_ext(name) not in CCF_WRITE_EXT:
         return False, "Only .txt, .md, .csv, .svg and .json files can be written.", {}
     if not isinstance(content, str):
@@ -472,6 +598,12 @@ CCF_TOOLS = (
                        "overwritten silently: set overwrite=true and MoveEye asks the user to confirm in the next message.",
      {"path": {"type": "string"}, "content": {"type": "string"}, "overwrite": {"type": "boolean"}}, ["path", "content"]),
 )
+CCF_MOVE_TOOL = ("backpack_move", "Move or rename a file inside «🤖 Claude» (e.g. «a.md» → «notes/b.md»; also to restore a file from the trash "
+                 "«🗑»). Nothing happens at once: MoveEye asks the user to confirm with the phrase in the next message.",
+                 {"path": {"type": "string"}, "to": {"type": "string"}}, ["path", "to"])
+CCF_DEL_TOOL = ("backpack_delete", "Delete a file of «🤖 Claude» (it goes to the trash «🗑», the user can get it back) or an EMPTY subfolder. "
+                "Only after the user confirms with the phrase in the next message. You can never empty the trash or delete anything in it.",
+                {"path": {"type": "string"}}, ["path"])
 CCF_MKDIR_TOOL = ("backpack_mkdir", "Create a subfolder in the folder «🤖 Claude» (parents are made too), e.g. «notes/2026». "
                   "Only inside «🤖 Claude», at most %d levels." % CCF_DEPTH, {"path": {"type": "string"}}, ["path"])
 CCX_OUT_TOOL = ("backpack_output_folder", "Choose the subfolder of «🤖 Claude» where the files of the code sandbox ($OUTPUT_DIR) are stored "
@@ -482,7 +614,7 @@ CCX_UP_TOOL = ("backpack_to_sandbox", "Load a file of the folder «🤖 Claude»
 
 
 def ccf_tool_defs(fmt):
-    lst = (list(CCF_TOOLS) + [CCF_MKDIR_TOOL]) if ccf_on() else []
+    lst = (list(CCF_TOOLS) + [CCF_MKDIR_TOOL, CCF_MOVE_TOOL, CCF_DEL_TOOL]) if ccf_on() else []
     if ccf_on() and fmt == "anthropic" and ccx_on():
         lst += [CCX_UP_TOOL, CCX_OUT_TOOL]
     if fmt == "anthropic":
@@ -525,19 +657,32 @@ def ccf_run_tool(j, name, args, fmt):
             if not args.get("overwrite"):
                 ccf_act(j, k="file", op="write", path=info["path"], ok=False, msg="This file exists already.")
                 return "This file exists already and was NOT changed. Use another name, or set overwrite=true to ask the user.", True
-            with CCF["lock"]:
-                CCF["pending"][j["cid"]] = {"path": path, "content": str(args.get("content") or ""), "t": time.time()}
+            if not ccf_ask(j, {"op": "write", "path": path, "content": str(args.get("content") or "")}):
+                return "Too many open actions - wait for the user's answer.", True
             ccf_act(j, k="file", op="ask", path=info["path"], ok=True, msg="")
-            ph = bks_phrase_say(j.get("lang")) if "bks_phrase_say" in globals() else "So sei es"
-            return ("The file exists. NOTHING was overwritten. MoveEye overwrites it only if the user's next message is exactly the phrase "
-                    "«%s». Tell the user this in one short sentence." % ph), False
+            return "The file exists. " + ccf_ask_say(j, "overwritten"), False
         ccf_act(j, k="file", op="write", path=info.get("path") or path, ok=ok_, msg="" if ok_ else msg, link=info.get("link", ""), fid=info.get("fid", ""))
         return ("Created «%s» in «🤖 Claude»." % info["path"]) if ok_ else msg, not ok_
+    if name == "backpack_move":
+        to = str(args.get("to") or "")
+        ok_, msg, info = ccf_plan_move(path, to)
+        if ok_ and not ccf_ask(j, {"op": "move", "path": path, "to": to}):
+            ok_, msg = False, "Too many open actions - wait for the user's answer."
+        ccf_act(j, k="file", op="ask_move" if ok_ else "move_no", path=("%s → %s" % (info["src"], info["dst"])) if ok_ else (path + " → " + to), ok=ok_, msg="" if ok_ else msg)
+        return (ccf_ask_say(j, "moved") if ok_ else msg), not ok_
+    if name == "backpack_delete":
+        ok_, msg, info = ccf_plan_delete(path)
+        if ok_ and not ccf_ask(j, {"op": "delete", "path": path}):
+            ok_, msg = False, "Too many open actions - wait for the user's answer."
+        ccf_act(j, k="file", op="ask_delete" if ok_ else "delete_no", path=info.get("path") or path, ok=ok_, msg="" if ok_ else msg)
+        return (ccf_ask_say(j, "deleted (a file goes to the trash «🗑»)") if ok_ else msg), not ok_
     if name == "backpack_mkdir":
         ok_, msg, show = ccf_mkdir(path)
         ccf_act(j, k="file", op="mkdir", path=show or path, ok=ok_, msg="" if ok_ else msg)
         return (("Folder «%s» is ready in «🤖 Claude»." % show) if ok_ else msg), not ok_
     if name == "backpack_output_folder" and ccx_on() and fmt == "anthropic":
+        if ccf_split(path, want_file=False)[0] and ccf_split(path, want_file=False)[0][0][:1] == [CCF_TRASH]:
+            return "Only the owner empties the trash «🗑» - nothing can be put into it.", True
         if not path.strip().strip("/"):
             j["_outdir"] = []
             ccf_act(j, k="file", op="outdir", path="/", ok=True, msg="")
@@ -907,6 +1052,31 @@ def ccf_local(cid, q, text, L, acts, model=""):
     return j, ""
 
 
+def ccf_confirm(lst, L, who="Claude (confirmed by the administrator)"):
+    """run the open actions (after «So sei es»): (acts, lines) - also used by 639zzzzk_claude_z_regeln"""
+    if isinstance(lst, dict):
+        lst = [dict(lst, op="write")]
+    acts, lines = [], []
+    for p in lst or []:
+        if p["op"] == "write":
+            ok_, msg, info = ccf_write(p["path"], p["content"], overwrite_ok=True, who=who)
+            acts.append({"k": "file", "op": "write", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", ""), "fid": info.get("fid", "")})
+            lines.append(trf("Done: «{path}» was overwritten.", L, path=info.get("path") or p["path"]) if ok_ else tr("Not overwritten:", L) + " " + tr(msg, L))
+        elif p["op"] == "move":
+            ok_, msg, info = ccf_do_move(p["path"], p["to"], who)
+            sh = ("%s → %s" % (info["src"], info["dst"])) if ok_ else p["path"]
+            acts.append({"k": "file", "op": "move" if ok_ else "move_no", "path": sh, "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", ""), "fid": info.get("fid", "")})
+            lines.append(trf("Done: «{a}» moved to «{b}».", L, a=info["src"], b=info["dst"]) if ok_ else tr("Not done:", L) + " " + tr(msg, L))
+        elif p["op"] == "delete":
+            ok_, msg, info = ccf_do_delete(p["path"], who)
+            trash = ok_ and info.get("kind") == "file"
+            acts.append({"k": "file", "op": ("trash" if trash else "rmdir") if ok_ else "delete_no", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg,
+                         "link": info.get("link", ""), "fid": info.get("fid", "")})
+            lines.append((trf("Done: «{path}» is in the trash «🤖 Claude/🗑».", L, path=info["path"]) if trash else
+                          trf("Done: the empty folder «{path}» was deleted.", L, path=info["path"])) if ok_ else tr("Not done:", L) + " " + tr(msg, L))
+    return acts, lines
+
+
 _cc_ask_ccf = cc_ask
 
 
@@ -914,14 +1084,14 @@ _cc_ask_ccf = cc_ask
 def cc_ask(cid, q, files, model, lang=None, voice=False):        # + 639zzzzk_claude_werkzeuge: the open «overwrite?»
     L = norm_lang(lang)
     with CCF["lock"]:
-        p = CCF["pending"].pop(cid, None) if cid else None
-    if p is not None and time.time() - p["t"] <= CCF_PENDING_S:
+        lst = CCF["pending"].pop(cid, None) if cid else None
+    if isinstance(lst, dict):
+        lst = [dict(lst, op="write")]
+    if lst and time.time() - lst[0]["t"] <= CCF_PENDING_S:
         if ccf_phrase_ok(q) and not files:
-            ok_, msg, info = ccf_write(p["path"], p["content"], overwrite_ok=True, who="Claude (confirmed by the administrator)")
-            acts = [{"k": "file", "op": "write", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", ""), "fid": info.get("fid", "")}]
-            txt = trf("Done: «{path}» was overwritten.", L, path=info.get("path") or p["path"]) if ok_ else tr("Not overwritten:", L) + " " + tr(msg, L)
-            return ccf_local(cid, str(q or "").strip(), txt, L, acts)
-        log_event("web", "Chat with Claude: overwriting «%s» not confirmed - nothing changed" % p["path"][:80])
+            acts, lines = ccf_confirm(lst, L)
+            return ccf_local(cid, str(q or "").strip(), "\n".join(lines), L, acts)
+        log_event("web", "Chat with Claude: %d action(s) not confirmed - nothing changed" % len(lst))
     return _cc_ask_ccf(cid, q, files, model, lang, voice)
 
 
@@ -1096,11 +1266,11 @@ CCF_TX = {
     "Tools": ("Werkzeuge", "Outils", "Strumenti", "Utensils"),
     "Folder «🤖 Claude» in the digital backpack": ("Ordner «🤖 Claude» im Digitalen Rucksack", "Dossier «🤖 Claude» dans le sac à dos numérique",
         "Cartella «🤖 Claude» nello zaino digitale", "Ordinatur «🤖 Claude» en il satgados digital"),
-    "Claude may list and read the files there (also in subfolders), create new ones (.txt, .md, .csv, .svg, .json) and make subfolders. Overwriting only after your phrase. No other folders, no data of MoveEye.": (
-        "Claude darf dort Dateien auflisten und lesen (auch in Unterordnern), neue anlegen (.txt, .md, .csv, .svg, .json) und Unterordner machen. Überschreiben nur nach deiner Formel. Keine anderen Ordner, keine Daten von MoveEye.",
-        "Claude peut y lister et lire les fichiers (aussi dans les sous-dossiers), en créer de nouveaux (.txt, .md, .csv, .svg, .json) et créer des sous-dossiers. Remplacer seulement après ta formule. Aucun autre dossier, aucune donnée de MoveEye.",
-        "Claude può elencare e leggere i file (anche nelle sottocartelle), crearne di nuovi (.txt, .md, .csv, .svg, .json) e creare sottocartelle. Sovrascrivere solo dopo la tua formula. Nessun’altra cartella, nessun dato di MoveEye.",
-        "Claude po glistar e leger las datotecas (er en sutordinaturs), crear novas (.txt, .md, .csv, .svg, .json) e far sutordinaturs. Surscriver mo suenter tia formla. Nagins auters ordinaturs, naginas datas da MoveEye."),
+    "Claude may list and read the files there (also in subfolders), create new ones (.txt, .md, .csv, .svg, .json) and make subfolders. Overwriting, moving and deleting only after your phrase; deleted files go to the trash «🗑», only you empty it. No other folders, no data of MoveEye.": (
+        "Claude darf dort Dateien auflisten und lesen (auch in Unterordnern), neue anlegen (.txt, .md, .csv, .svg, .json) und Unterordner machen. Überschreiben, verschieben und löschen nur nach deiner Formel; Gelöschtes kommt in den Papierkorb «🗑», leeren kannst nur du. Keine anderen Ordner, keine Daten von MoveEye.",
+        "Claude peut y lister et lire les fichiers (aussi dans les sous-dossiers), en créer de nouveaux (.txt, .md, .csv, .svg, .json) et créer des sous-dossiers. Remplacer, déplacer et supprimer seulement après ta formule ; ce qui est supprimé va dans la corbeille «🗑», toi seul la vides. Aucun autre dossier, aucune donnée de MoveEye.",
+        "Claude può elencare e leggere i file (anche nelle sottocartelle), crearne di nuovi (.txt, .md, .csv, .svg, .json) e creare sottocartelle. Sovrascrivere, spostare ed eliminare solo dopo la tua formula; ciò che è eliminato va nel cestino «🗑», solo tu lo svuoti. Nessun’altra cartella, nessun dato di MoveEye.",
+        "Claude po glistar e leger las datotecas (er en sutordinaturs), crear novas (.txt, .md, .csv, .svg, .json) e far sutordinaturs. Surscriver, spustar e stizzar mo suenter tia formla; quai ch’è stizzà va en il chanaster «🗑», mo ti al svidas. Nagins auters ordinaturs, naginas datas da MoveEye."),
     "Space in total (MB)": ("Platz gesamt (MB)", "Place totale (Mo)", "Spazio totale (MB)", "Plaz total (MB)"),
     "Per file (MB)": ("Pro Datei (MB)", "Par fichier (Mo)", "Per file (MB)", "Per datoteca (MB)"),
     "used": ("belegt", "utilisé", "occupato", "occupà"),
@@ -1182,6 +1352,38 @@ CCF_TX = {
     "Claude stopped before giving a result.": ("Claude hat aufgehört, bevor ein Ergebnis kam.", "Claude s’est arrêté avant de donner un résultat.",
         "Claude si è fermato prima di dare un risultato.", "Claude ha smess avant che dar in resultat."),
     "Continue": ("Weiter", "Continuer", "Continua", "Vinavant"),
+    "Done: «{a}» moved to «{b}».": ("Erledigt: «{a}» nach «{b}» verschoben.", "C’est fait : «{a}» déplacé vers «{b}».", "Fatto: «{a}» spostato in «{b}».",
+                                     "Fatg: «{a}» spustà en «{b}»."),
+    "Done: «{path}» is in the trash «🤖 Claude/🗑».": ("Erledigt: «{path}» liegt im Papierkorb «🤖 Claude/🗑».", "C’est fait : «{path}» est dans la corbeille «🤖 Claude/🗑».",
+        "Fatto: «{path}» è nel cestino «🤖 Claude/🗑».", "Fatg: «{path}» è en il chanaster «🤖 Claude/🗑»."),
+    "Done: the empty folder «{path}» was deleted.": ("Erledigt: der leere Ordner «{path}» wurde gelöscht.", "C’est fait : le dossier vide «{path}» a été supprimé.",
+        "Fatto: la cartella vuota «{path}» è stata eliminata.", "Fatg: l’ordinatur vid «{path}» è vegnì stizzà."),
+    "Not done:": ("Nicht ausgeführt:", "Pas fait :", "Non eseguito:", "Betg fatg:"),
+    "asks to move (say the phrase)": ("will verschieben (Formel sagen)", "veut déplacer (dire la formule)", "vuole spostare (di’ la formula)", "vul spustar (dir la formla)"),
+    "asks to delete (say the phrase)": ("will löschen (Formel sagen)", "veut supprimer (dire la formule)", "vuole eliminare (di’ la formula)", "vul stizzar (dir la formla)"),
+    "moved": ("verschoben", "déplacé", "spostato", "spustà"),
+    "moved to the trash": ("in den Papierkorb gelegt", "mis à la corbeille", "spostato nel cestino", "mess en il chanaster"),
+    "not moved": ("nicht verschoben", "pas déplacé", "non spostato", "betg spustà"),
+    "not deleted": ("nicht gelöscht", "pas supprimé", "non eliminato", "betg stizzà"),
+    "folder deleted": ("Ordner gelöscht", "dossier supprimé", "cartella eliminata", "ordinatur stizzà"),
+    "Only the owner empties the trash «🗑» - nothing can be put into it.": ("Den Papierkorb «🗑» leert nur der Besitzer – hinein kann nichts gelegt werden.",
+        "Seul le propriétaire vide la corbeille «🗑» – on ne peut rien y mettre.", "Solo il proprietario svuota il cestino «🗑» – non vi si può mettere nulla.",
+        "Mo il possessur svida il chanaster «🗑» – i na po vegnir mess nagut lien."),
+    "Only the owner empties the trash «🗑» (in the digital backpack).": ("Den Papierkorb «🗑» leert nur der Besitzer (im Digitalen Rucksack).",
+        "Seul le propriétaire vide la corbeille «🗑» (dans le sac à dos numérique).", "Solo il proprietario svuota il cestino «🗑» (nello zaino digitale).",
+        "Mo il possessur svida il chanaster «🗑» (en il satgados digital)."),
+    "Use backpack_delete to put a file into the trash.": ("In den Papierkorb nur über «löschen».", "Dans la corbeille seulement via «supprimer».",
+        "Nel cestino solo tramite «elimina».", "En il chanaster mo cun «stizzar»."),
+    "There is already a file with this name - choose another one.": ("Eine Datei mit diesem Namen gibt es schon – anderen wählen.",
+        "Un fichier de ce nom existe déjà – choisis-en un autre.", "Esiste già un file con questo nome – scegline un altro.", "I dat gia ina datoteca cun quest num – tscherna in auter."),
+    "The file is already there.": ("Die Datei ist schon dort.", "Le fichier y est déjà.", "Il file è già lì.", "La datoteca è gia là."),
+    "No such file or folder in «🤖 Claude».": ("Diese Datei oder diesen Ordner gibt es in «🤖 Claude» nicht.", "Ce fichier ou dossier n’existe pas dans «🤖 Claude».",
+        "Questo file o cartella non esiste in «🤖 Claude».", "Questa datoteca u quest ordinatur n’exista betg en «🤖 Claude»."),
+    "The folder is not empty - only empty folders can be deleted.": ("Der Ordner ist nicht leer – nur leere Ordner lassen sich löschen.",
+        "Le dossier n’est pas vide – seuls les dossiers vides peuvent être supprimés.", "La cartella non è vuota – si possono eliminare solo cartelle vuote.",
+        "L’ordinatur n’è betg vid – mo ordinaturs vids pon vegnir stizzads."),
+    "Too many open actions - wait for the user's answer.": ("Zu viele offene Aktionen – auf die Antwort warten.", "Trop d’actions en attente – attendre la réponse.",
+        "Troppe azioni in sospeso – attendere la risposta.", "Memia bleras acziuns avertas – spetgar la resposta."),
     "folder ready": ("Ordner bereit", "dossier prêt", "cartella pronta", "ordinatur pront"),
     "code results go here": ("Code-Ergebnisse kommen hierher", "les résultats du code arrivent ici", "i risultati del codice arrivano qui",
                              "ils resultats dal code arrivan qua"),
@@ -1203,7 +1405,7 @@ _HELP_CCF = {
     "de": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: Ordner und Code</h2><ul>'
            '<li><b>Ordner «🤖 Claude»</b> im Digitalen Rucksack (ab Werk da, Unterordner als «🤖 Claude › …»): Claude darf dort Dateien auflisten, lesen '
            '(Text auch SVG, JSON, HTML, Code; PDF als Text; Bilder) und <b>neue</b> Text-Dateien anlegen (.txt, .md, .csv, .svg, .json). Eine bestehende Datei überschreibt MoveEye nur, wenn '
-           'deine <b>nächste</b> Nachricht die Formel ist (ab Werk «So sei es», wie bei Blinki). Löschen kann Claude nie. Keine anderen Ordner, keine '
+           'deine <b>nächste</b> Nachricht die Formel ist (ab Werk «So sei es», wie bei Blinki). Verschieben / umbenennen und löschen ebenfalls nur nach der Formel (mehrere Aktionen warten auf dieselbe Formel): eine gelöschte Datei kommt in den <b>Papierkorb «🤖 Claude/🗑»</b> (bei gleichem Namen mit Nummer) und lässt sich zurückholen; leere Ordner darf Claude löschen, volle nie. Den Papierkorb leerst nur du im Rucksack (Ordner «🗑» löschen), Claude nie. Keine anderen Ordner, keine '
            'Daten von MoveEye. <b>Unterordner</b> (bis 8 Ebenen): Claude legt sie selbst an (auch für Code-Ergebnisse) und liest, listet und schreibt darin '
            'nach denselben Regeln; du legst sie im Rucksack mit «📁+ Neuer Ordner» an, während du in «🤖 Claude» bist. Pfade ausserhalb von «🤖 Claude» '
            '(«..», «/…») lehnt MoveEye ab. Ein Ordner mit Unterordnern lässt sich erst löschen, wenn sie weg sind. Grenzen: 500 MB gesamt, 10 MB pro Datei (einstellbar). Jede Datei von Claude steht im Protokoll und als Link im Chat.</li>'
@@ -1219,7 +1421,7 @@ _HELP_CCF = {
     "en": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: folder and code</h2><ul>'
            '<li><b>Folder «🤖 Claude»</b> in the digital backpack (there from the start, subfolders as «🤖 Claude › …»): Claude may list and read files '
            '(text incl. SVG, JSON, HTML, code; PDF as text; pictures) and create <b>new</b> text files (.txt, .md, .csv, .svg, .json). MoveEye overwrites an existing file only if your <b>next</b> '
-           'message is the phrase («So sei es» by default, as with Blinki). Claude can never delete. No other folders, no data of MoveEye. <b>Subfolders</b> '
+           'message is the phrase («So sei es» by default, as with Blinki). Moving / renaming and deleting also only after the phrase (several actions wait for the same phrase): a deleted file goes to the <b>trash «🤖 Claude/🗑»</b> (same name: with a number) and can be restored; Claude may delete empty folders, never full ones. Only you empty the trash in the backpack (delete the folder «🗑»), never Claude. No other folders, no data of MoveEye. <b>Subfolders</b> '
            '(up to 8 levels): Claude makes them itself (also for code results) and lists, reads and writes in them by the same rules; you make them in the '
            'backpack with «📁+ New folder» while you are in «🤖 Claude». Paths outside «🤖 Claude» («..», «/…») are refused. A folder with subfolders can '
            'only be deleted once they are gone. Limits: '
@@ -1234,19 +1436,19 @@ _HELP_CCF = {
            '</ul></section>\n'),
     "fr": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude : dossier et code</h2><ul>'
            '<li>Dossier «🤖 Claude» du sac à dos numérique : Claude peut lister, lire (texte, PDF, images) et créer de <b>nouveaux</b> fichiers texte '
-           '(.txt, .md, .csv, .svg, .json). Remplacer seulement si ton message suivant est la formule («So sei es»), jamais supprimer. Sous-dossiers (8 niveaux) : Claude les crée lui-même, toi avec «📁+ Nouveau dossier» dans «🤖 Claude». 500 Mo au total, 10 Mo par fichier. PDF : il faut pdftotext (poppler-utils) – bouton «📄 Configurer la lecture PDF» dans la discussion.</li>'
+           '(.txt, .md, .csv, .svg, .json). Remplacer seulement si ton message suivant est la formule («So sei es»), déplacer et supprimer aussi seulement après la formule ; un fichier supprimé va dans la corbeille «🤖 Claude/🗑», toi seul la vides. Sous-dossiers (8 niveaux) : Claude les crée lui-même, toi avec «📁+ Nouveau dossier» dans «🤖 Claude». 500 Mo au total, 10 Mo par fichier. PDF : il faut pdftotext (poppler-utils) – bouton «📄 Configurer la lecture PDF» dans la discussion.</li>'
            '<li>Exécuter du code (format Anthropic) : dans le bac à sable d’Anthropic, jamais sur l’appareil ; les résultats arrivent dans «🤖 Claude». '
            'Le code, la sortie et les erreurs sont visibles dans la discussion. Coûts selon Anthropic (lien dans les réglages).</li>'
            '</ul></section>\n'),
     "it": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: cartella e codice</h2><ul>'
            '<li>Cartella «🤖 Claude» dello zaino digitale: Claude può elencare, leggere (testo, PDF, immagini) e creare <b>nuovi</b> file di testo '
-           '(.txt, .md, .csv, .svg, .json). Sovrascrivere solo se il tuo messaggio successivo è la formula («So sei es»), mai eliminare. Sottocartelle (8 livelli): Claude le crea da sé, tu con «📁+ Nuova cartella» in «🤖 Claude». 500 MB in totale, 10 MB per file. PDF: serve pdftotext (poppler-utils) – pulsante «📄 Configura la lettura PDF» nella chat.</li>'
+           '(.txt, .md, .csv, .svg, .json). Sovrascrivere solo se il tuo messaggio successivo è la formula («So sei es»), spostare ed eliminare anche solo dopo la formula; un file eliminato va nel cestino «🤖 Claude/🗑», solo tu lo svuoti. Sottocartelle (8 livelli): Claude le crea da sé, tu con «📁+ Nuova cartella» in «🤖 Claude». 500 MB in totale, 10 MB per file. PDF: serve pdftotext (poppler-utils) – pulsante «📄 Configura la lettura PDF» nella chat.</li>'
            '<li>Esegui codice (formato Anthropic): nella sandbox di Anthropic, mai sul dispositivo; i risultati finiscono in «🤖 Claude». Codice, output ed '
            'errori sono visibili nella chat. Costi secondo Anthropic (link nelle impostazioni).</li>'
            '</ul></section>\n'),
     "rm": ('<section id="claude-werkzeuge" data-icon="🧰"><h2>Claude: ordinatur e code</h2><ul>'
            '<li>Ordinatur «🤖 Claude» dal satgados digital: Claude po glistar, leger (text, PDF, maletgs) e crear <b>novas</b> datotecas da text '
-           '(.txt, .md, .csv, .svg, .json). Surscriver mo sche tes proxim messadi è la formla («So sei es»), mai stizzar. Sutordinaturs (8 nivels): Claude als fa sez, ti cun «📁+ Nov ordinatur» en «🤖 Claude». 500 MB total, 10 MB per datoteca. PDF: dovra pdftotext (poppler-utils) – buttun «📄 Endrizzar la lectura PDF» en il chat.</li>'
+           '(.txt, .md, .csv, .svg, .json). Surscriver mo sche tes proxim messadi è la formla («So sei es»), spustar e stizzar er mo suenter la formla; ina datoteca stizzada va en il chanaster «🤖 Claude/🗑», mo ti al svidas. Sutordinaturs (8 nivels): Claude als fa sez, ti cun «📁+ Nov ordinatur» en «🤖 Claude». 500 MB total, 10 MB per datoteca. PDF: dovra pdftotext (poppler-utils) – buttun «📄 Endrizzar la lectura PDF» en il chat.</li>'
            '<li>Exequir code (format Anthropic): en la sandbox d’Anthropic, mai sin l’apparat; ils resultats arrivan en «🤖 Claude». Code, output ed '
            'errurs èn visibels en il chat. Custs tenor Anthropic (link en ils parameters).</li>'
            '</ul></section>\n'),
@@ -1279,9 +1481,10 @@ def ccf_selftest():
     assert ccf_split("", want_file=False)[0] == ([], "") and ccf_split("a/b/c/d/e.md")[0] is not None and ccf_split("/".join("d%d" % k for k in range(9)) + "/e.md")[0] is None, "depth"
     assert ccf_is_mine(CCF_ROOT) and ccf_is_mine(CCF_ROOT + CCF_SEP + "a") and not ccf_is_mine("🤖 Claudette") and not ccf_is_mine("")
     names = [t["name"] for t in ccf_tool_defs("anthropic")] + [t["function"]["name"] for t in ccf_tool_defs("openai")]
-    assert not any("delete" in n or "remove" in n for n in names), "no tool to delete"
+    assert "backpack_delete" in names and not any(("empty" in n or "remove" in n or "purge" in n) for n in names), "delete only to the trash, no tool to empty it"
+    assert "never empty the trash" in CCF_SYS and CCF_TRASH == "🗑"
     assert 'id="claude-werkzeuge"' in HELP_PAGE and CCX_TOOL_TYPES[0].startswith("code_execution_")
-    return "only the administrator, paths strictly inside «🤖 Claude» (no .., no absolute, no other folder), no delete tool, texts"
+    return "only the administrator, paths strictly inside «🤖 Claude» (no .., no absolute, no other folder), delete only into the trash, texts"
 
 
 SELFTEST_EXTRA.append(("Chat with Claude: folder «🤖 Claude» and code in the sandbox (639zzzzk_claude_werkzeuge)", ccf_selftest))

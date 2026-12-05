@@ -402,11 +402,14 @@ def tausch_room_error(size, who, lang=None):
 
 
 # ---- the list -----------------------------------------------------------------------------------------------------------------
+TZ_SVG_MAX = 5 * 1024 * 1024                # an SVG shown as a picture (/tausch/svg/<id>): never as a page, scripts never run
+TZ_SVG_CSP = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"
+
 def tausch_public(m, who=None):
     mime, kind, risky = tausch_type(m["name"])
     d = {"id": m["id"], "name": m["name"], "area": m["area"], "folder": m.get("folder", ""), "size": m["size"], "t": m.get("t", 0),
          "kind": kind, "ext": tausch_ext(m["name"])[:8], "thumb": m.get("thumb"), "risky": risky,
-         "inline": kind in TZ_INLINE}
+         "inline": kind in TZ_INLINE, "svg": tausch_ext(m["name"]) == "svg" and m["size"] <= TZ_SVG_MAX}
     if who is not None:
         d.update(by=m.get("owner_name") or m["owner"], mine=m["owner"] == who["key"], dl=tausch_can_down(m, who), rm=tausch_can_del(m, who),
                  edit=kind in ("text", "chat") and tausch_can_edit(m, who))
@@ -1578,6 +1581,19 @@ def smalltv_routes(app, reply, body):                     # + 639zzc: /tausch, /
         mime, kind, risky = tausch_type(m["name"])
         return _tz_send(os.path.join(TZ["root"], "f", fid + ".bin"), "application/octet-stream" if risky else mime, True, m["name"])
 
+    @app.route("/tausch/svg/<fid>")
+    def tausch_svg(fid):                                     # an SVG as a picture: <img> runs no scripts; opened directly the CSP (sandbox, no script) holds
+        who = tausch_who(g)
+        m = file_of(fid, who)
+        if m is None or tausch_ext(m["name"]) != "svg" or m["size"] > TZ_SVG_MAX:
+            return nope()
+        if not tausch_can_down(m, who):
+            return nope(403, "You may not download files.")
+        r = _tz_send(os.path.join(TZ["root"], "f", fid + ".bin"), "image/svg+xml", False)
+        r.headers["Content-Security-Policy"] = TZ_SVG_CSP
+        r.headers["Content-Disposition"] = "inline"
+        return r
+
     @app.route("/tausch/view/<fid>")
     def tausch_view(fid):                                    # only video / sound, in the browser (sandbox)
         who = tausch_who(g)
@@ -1909,7 +1925,8 @@ Object.assign(I18N.de, /*TZDE*/{});
   }
   function card(f) {
     const it = el("div", "tz-it"), th = el("div", "th"), tx = el("div", "tx");
-    if (f.thumb) { const im = el("img"); im.loading = "lazy"; im.alt = ""; im.src = "/tausch/thumb/" + f.id + ".jpg"; im.onerror = () => { im.remove(); th.textContent = KIC[f.kind] || "📦"; }; th.appendChild(im); }
+    if (f.svg && f.dl) { const im = el("img"); im.loading = "lazy"; im.alt = ""; im.src = "/tausch/svg/" + f.id; im.onerror = () => { im.remove(); th.textContent = KIC[f.kind] || "📦"; }; th.appendChild(im); }
+    else if (f.thumb) { const im = el("img"); im.loading = "lazy"; im.alt = ""; im.src = "/tausch/thumb/" + f.id + ".jpg"; im.onerror = () => { im.remove(); th.textContent = KIC[f.kind] || "📦"; }; th.appendChild(im); }
     else th.textContent = f.thumb === null ? "⏳" : (KIC[f.kind] || "📦");
     if (f.kind === "video" && f.thumb) th.appendChild(el("span", "play", "▶"));
     th.onclick = () => (window.tzOpen && window.tzOpen(f, {openText: x => openText(x), preview: x => preview(x), load: () => load()})) ||   // 639zzzzv: the viewer
@@ -1933,6 +1950,7 @@ Object.assign(I18N.de, /*TZDE*/{});
     bar.appendChild(x);
     if (f.inline && f.dl) { const v = el(f.kind === "audio" ? "audio" : "video"); v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = "/tausch/view/" + f.id;
       if (f.thumb && f.kind === "video") v.poster = "/tausch/prev/" + f.id + ".jpg"; bd.appendChild(v); }
+    else if (f.svg && f.dl) { const im = el("img"); im.alt = f.name; im.src = "/tausch/svg/" + f.id; im.style.background = "#fff"; bd.appendChild(im); }
     else if (f.thumb) { const im = el("img"); im.alt = f.name; im.src = "/tausch/prev/" + f.id + ".jpg"; bd.appendChild(im); }
     else { const c = el("div", "", ""); c.style.textAlign = "center"; c.append(el("div", "ic", KIC[f.kind] || "📦"), el("div", "mut", f.risky ? t("No preview for this kind of file (for safety only as download).") : t("No preview for this file."))); bd.appendChild(c); }
     ov.append(bar, bd); ov.addEventListener("click", e => { if (e.target === ov || e.target === bd) ov.remove(); });

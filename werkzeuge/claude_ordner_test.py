@@ -47,7 +47,7 @@ ok(ns["tausch_mkdir"](admin, "Familie", "de")[0] and ns["tausch_create"](admin, 
 j = {"cid": "t1", "lang": "de"}
 run = lambda n, a: ns["ccf_run_tool"](j, n, a, "anthropic")
 tn = [t["name"] for t in ns["ccf_tool_defs"]("anthropic")]
-ok("backpack_mkdir" in tn and "backpack_output_folder" in tn and not any("delete" in x or "move" in x for x in tn), "Werkzeuge: mkdir + Ausgabe-Ordner, kein Löschen / Verschieben: %s" % tn)
+ok("backpack_mkdir" in tn and "backpack_output_folder" in tn and "backpack_move" in tn and "backpack_delete" in tn and not any("empty" in x for x in tn) and "moveeye_info" in tn, "Werkzeuge: mkdir, Ausgabe-Ordner, verschieben, löschen (kein Leeren), moveeye_info: %s" % tn)
 out, err = run("backpack_mkdir", {"path": "projekte/2026/januar"})
 ok(not err and R + S + "projekte" + S + "2026" + S + "januar" in names(), "Claude legt «projekte/2026/januar» an (mit Eltern): %s" % out)
 ok(j["acts"][-1]["op"] == "mkdir" and j["acts"][-1]["ok"], "Zeile im Chat (mkdir)")
@@ -99,9 +99,25 @@ tf = [f["name"] for f in top["folders"]]
 ok(R in tf and "Familie" in tf and not any(n.startswith(R + S) for n in tf), "oben nur «🤖 Claude», keine Unterordner: %s" % tf)
 ok(next(f for f in top["folders"] if f["name"] == R)["rm"] is False, "«🤖 Claude» mit Unterordnern: kein Löschknopf")
 inn = ns["tausch_list"](admin, "all", R, "de")
-ok(sorted(f["name"] for f in inn["folders"]) == sorted([R + S + "Fotos", R + S + "e0", R + S + "ergebnisse", R + S + "projekte"]), "in «🤖 Claude»: direkte Unterordner %s" % [f["name"] for f in inn["folders"]])
+ok(sorted(f["name"] for f in inn["folders"]) == sorted([R + S + "Fotos", R + S + "e0", R + S + "ergebnisse", R + S + "projekte", R + S + "📏 Regeln", R + S + "🧠 Erinnerungen"]), "in «🤖 Claude»: direkte Unterordner %s" % [f["name"] for f in inn["folders"]])
 ok(not ns["tausch_rmdir"](admin, R + S + "projekte", True, "de")[0] and R + S + "projekte" + S + "2026" in names(), "Ordner mit Unterordnern: nicht gelöscht")
 ok(ns["tausch_rmdir"](admin, R + S + "Fotos" + S + "Tief", False, "de")[0], "leerer Unterordner: Besitzer darf löschen")
+# ---- move / delete (after «So sei es» - here the functions directly), the trash
+ok(ns["ccf_plan_delete"]("projekte")[0] is False and ns["ccf_plan_delete"]("projekte/2026/januar/plan.md")[0], "voller Ordner nie, Datei ja")
+ok(ns["ccf_do_delete"]("projekte/2026/januar/plan.md")[0] and ns["ccf_do_delete"]("projekte/2026/januar")[0] and R + S + "projekte" + S + "2026" + S + "januar" not in names(),
+   "Datei in den Papierkorb, danach leeren Ordner gelöscht")
+ok(ns["ccf_write"]("plan.md", "zwei")[0] and ns["ccf_do_delete"]("plan.md")[0], "zweite Datei gleichen Namens gelöscht")
+tr_ = sorted(m["name"] for m in TZ["files"].values() if m["folder"] == R + S + "🗑")
+ok(len(tr_) == 2 and "plan.md" in tr_ and len(set(tr_)) == 2, "Namenskonflikt im Papierkorb gelöst: %s" % tr_)
+ok(ns["ccf_do_move"]("🗑/plan.md", "zurueck/plan.md")[0] and any(m["folder"] == R + S + "zurueck" and m["name"] == "plan.md" for m in TZ["files"].values()), "aus dem Papierkorb zurückgeholt")
+ok(not ns["ccf_plan_delete"]("🗑/" + [x for x in tr_ if x != "plan.md"][0])[0] and not ns["ccf_plan_delete"]("🗑")[0] and not ns["ccf_plan_move"]("zurueck/plan.md", "🗑/plan.md")[0],
+   "Papierkorb: nichts löschen, nicht löschen, nicht hineinschieben")
+ok(not ns["ccf_plan_move"]("zurueck/plan.md", "../Familie/plan.md")[0] and not ns["ccf_plan_move"]("zurueck/plan.md", "x.sh")[0] and not ns["ccf_plan_move"]("../Familie/geheim.txt", "g.txt")[0],
+   "verschieben: Ausbruch / Skript / fremder Ordner abgelehnt")
+ok(ns["tausch_rmdir"](admin, R + S + "🗑", True, "de")[0] and not any(m["folder"] == R + S + "🗑" for m in TZ["files"].values()), "Besitzer leert den Papierkorb im Rucksack")
+# ---- SVG in the backpack: as a picture with a strict CSP
+m = next(m for m in TZ["files"].values() if m["name"] == "blinky-v2.svg")
+ok(ns["tausch_public"](m, admin).get("svg") is True and "sandbox" in ns["TZ_SVG_CSP"] and "script" not in ns["TZ_SVG_CSP"], "SVG: Vorschau als Bild, CSP ohne Skripte")
 print("RESULT " + json.dumps(K.FEHLER))
 '''
 

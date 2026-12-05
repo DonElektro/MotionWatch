@@ -968,6 +968,8 @@ def bks_cloud(system, msgs, tools, max_tokens=700, image=None, lang=None):
         d = json.loads(raw)
     except ValueError:
         raise RuntimeError("the cloud service answered with something unreadable")
+    if "ck_usage_body" in globals():
+        ck_usage_body("blinki", model, fmt, d)                   # 639zzzzk_claude_zz_kosten: what this request cost
     text, calls = "", []
     if fmt == "anthropic":
         content = d.get("content") if isinstance(d.get("content"), list) else []
