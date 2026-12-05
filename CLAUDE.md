@@ -263,6 +263,21 @@ Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf mai
   `hp-test/*`-Zweige ohne laufenden Lauf, deren letzter Commit älter als 6 h ist; von Hand (Actions → «Zweige aufräumen» →
   «Run workflow») auch `auftrag-*`, mit Alter in Stunden und «nur anzeigen». Grün auf dem HP ersetzt nicht das CI auf GitHub.
 
+## Eingang (Einsendungen des Besitzers, ab 05.12.2026)
+
+- Im Ordner `eingang/` (auf main) legt der Besitzer geänderte Module ab: je Einsendung ein Unterordner `eingang/JJJJ-MM-TT_name/`
+  mit den Dateien und einer `notiz.md` (Vorlage `eingang/_vorlage/notiz.md`). Der Ordner wird nie gebaut, signiert oder verteilt;
+  `ci_auswahl.py` zählt ihn wie `feedback/` (nur Grundprüfungen).
+- **Claude prüft bei jedem «St» und vor jedem Release**, ob es neue Unterordner gibt (`git log origin/main -- eingang/`), und
+  meldet sie unter «Wartet auf dich» («Einsendung X: prüfen und übernehmen?»).
+- **Nichts übernehmen ohne Freigabe des Besitzers.** Nach der Freigabe: Einsendung lesen (notiz.md zuerst), mit dem aktuellen
+  Stand vergleichen (die Einsendung kann auf einer älteren Version beruhen – nur die gewollten Änderungen übernehmen, nichts
+  Neueres überschreiben), in die passenden Dateien einarbeiten (`quelle/`, `games/` …, nie die grosse Datei), Tests,
+  Sprachen (de/fr/it/rm/en), Regeln dieses Dokuments wie bei jeder Änderung, dann in einem neuen Release mit eigener NEU-Zeile.
+- Danach den Unterordner nach `eingang/erledigt/` verschieben (nicht löschen) und in seiner notiz.md vermerken: übernommen in
+  Version X.Y.Z (oder: nicht übernommen, Grund).
+- Unklarheiten oder Abweichungen vom Konzept: vorher mit Fragebogen nachfragen.
+
 ## Hardware
 
 Pi 5, Camera Module 3 NoIR, Waveshare Thermal-90 (SPI, I2C 0x40, GPIO 7/23/24, Treiber pysenxor – noch nicht mit echtem Modul getestet),
