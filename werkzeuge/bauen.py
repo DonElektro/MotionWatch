@@ -1226,6 +1226,9 @@ def groesse_pruefen(text):
 
 def landkarte(nur_pruefen=False):
     """LANDKARTE.md (werkzeuge/landkarte.py): bei jedem Bau neu; --pruefen: der Teil quelle/ muss stimmen (Übersicht nur Hinweis)"""
+    if not os.path.isfile(os.path.join(HIER, "landkarte.py")):     # a stripped copy of the tools (tests with a throwaway repository)
+        print("Landkarte: werkzeuge/landkarte.py fehlt – übersprungen")
+        return True
     sys.path.insert(0, HIER)
     import landkarte as _lk
     ok_, msg = _lk.schreiben(nur_pruefen=nur_pruefen)
