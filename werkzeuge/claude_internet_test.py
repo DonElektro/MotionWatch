@@ -256,9 +256,9 @@ C["claude_web_max"] = 5; C["claude_web_block"] = ""
 # ---- off / OpenAI / other tools off / voice
 C["claude_web_on"] = False; n0 = len(cl.reqs); ask("Hallo ohne Web")
 ok(not webtools(cl.reqs[n0]["body"]) and "search the web" not in cl.reqs[n0]["body"].get("system", ""), "Schalter aus: keine Web-Werkzeuge")
-C["claude_web_on"] = True; C.update(claude_files_on=False, claude_code_on=False); n0 = len(cl.reqs); ask("Hallo nur Web")
+C["claude_web_on"] = True; C.update(claude_files_on=False, claude_code_on=False, claude_info_on=False); n0 = len(cl.reqs); ask("Hallo nur Web")
 ok(sorted(webtools(cl.reqs[n0]["body"])) == ["web_fetch", "web_search"] and len(cl.reqs[n0]["body"]["tools"]) == 2, "nur Web an: genau die zwei Werkzeuge")
-C.update(claude_files_on=True, claude_code_on=True)
+C.update(claude_files_on=True, claude_code_on=True, claude_info_on=True)
 C["blinki_cloud_fmt"] = "openai"
 ok(not any(t.get("function", {}).get("name", "").startswith("web") for t in ns["ccf_tool_defs"]("openai")) and not ns["ccw_on"](), "OpenAI-Format: keine Websuche")
 C["blinki_cloud_fmt"] = "anthropic"
@@ -340,7 +340,7 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.screenshot(path=os.path.join(bilder, "internet_quellen_%s.png" % name))
                     pg.evaluate("() => window.scrollTo(0, 0)")
                     pg.locator("#cc-tl > summary").click(); pg.wait_for_timeout(300)
-                    ok(pg.locator("#cc-tl .tg").count() == 3 and pg.locator("#cc-wmax").count() == 1 and pg.locator("#cc-wblock").count() == 1
+                    ok(pg.locator("#cc-tl .tg").count() == 5 and pg.locator("#cc-wmax").count() == 1 and pg.locator("#cc-wblock").count() == 1
                        and pg.locator("#cc-tl a[target=_blank]").count() == 2, "%s: «⚙️ Werkzeuge»: Internet, Suchen pro Frage, Sperrliste, Kosten-Link" % name)
                     pg.fill("#cc-wblock", "a b"); pg.locator("#cc-wblock").dispatch_event("change"); pg.wait_for_timeout(600)
                     ok("Domains" in pg.evaluate("() => document.getElementById('cc-hint').textContent"), "%s: falsche Sperrliste: Hinweis" % name)

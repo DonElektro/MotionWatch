@@ -105,7 +105,7 @@ ok = K.ok
 C, CCV, LI, SOUND, LED = ns["CFG"], ns["CCV"], ns["LISTEN"], ns["SOUND"], ns["LED"]
 cl = T.Cloud()
 C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-test-1", blinki_cloud_fmt="anthropic", audio_in="hw:1",
-         qrk_on=True, blinki_clap=False, clap_on=False, sneeze_on=False, claude_files_on=False, claude_code_on=False, claude_web_on=False)   # tools: claude_werkzeuge_test.py
+         qrk_on=True, blinki_clap=False, clap_on=False, sneeze_on=False, claude_files_on=False, claude_code_on=False, claude_web_on=False, claude_mem_on=False, claude_info_on=False)   # tools: claude_werkzeuge_test.py
 ns["CC"]["dir"] = os.path.join(os.environ["KI_TMP"], "cc")
 class A_: mute_until = 0.0; sim_t = 0.0
 ns["AUDIO"] = A_()
@@ -309,7 +309,7 @@ def teil_b(datei, tmp, browser, bilder):
         f.write(FAKE_ESPEAK % sys.executable)
     os.chmod(os.path.join(b_, "espeak-ng"), 0o755)
     cfg = {"blinki_cloud_on": False, "blinki_cloud_fmt": "anthropic", "blinki_cloud_url": cl.url, "blinki_cloud_model": "claude-test-1", "blinki_cloud_key": KEY,
-           "claude_files_on": False, "claude_code_on": False, "claude_web_on": False,
+           "claude_files_on": False, "claude_code_on": False, "claude_web_on": False, "claude_mem_on": False, "claude_info_on": False,
            "app_keys": [{"id": "abc123", "name": "test", "h": hashlib.sha256(("mw-appkey|" + APPKEY).encode()).hexdigest(), "scope": ""}]}
     p, base, op = K.start_mw(datei, tmp, "bcfg", cfg, model=True)
     try:

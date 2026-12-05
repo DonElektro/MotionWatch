@@ -830,12 +830,12 @@ def cc_selftest():
         assert not any(role_allows(r, p, m, {}) for p in CC_PATHS for m in ("GET", "POST")), "only the administrator: " + r
     assert role_allows("admin", "/api/claude/ask", "POST", {}) and all(p in APPKEY_DENY_PATHS for p in CC_PATHS) and "/api/claude/ask" in LOCK_DENY_PATHS
     assert 'id="claude-chat"' in HELP_PAGE and 'href="/claude"' in MORE_PAGE and "/*CCHATDE*/" in CLAUDE_CHAT_PAGE
-    old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt", "claude_files_on", "claude_code_on", "claude_web_on")}
+    old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt", "claude_files_on", "claude_code_on", "claude_web_on", "claude_mem_on", "claude_info_on")}
     tmp = _tf.mkdtemp(prefix="mw_cc_selftest_")
     try:
         CC["dir"] = tmp
         CFG.update(blinki_cloud_url="https://api.anthropic.com", blinki_cloud_key="sk-selftest-0123456789", blinki_cloud_model="test-model", blinki_cloud_fmt="anthropic",
-                   claude_files_on=False, claude_code_on=False, claude_web_on=False)   # the tools (639zzzzk_claude_werkzeuge) switched off: then never «tools»
+                   claude_files_on=False, claude_code_on=False, claude_web_on=False, claude_mem_on=False, claude_info_on=False)   # the tools (639zzzzk_claude_werkzeuge) switched off: then never «tools»
         c, why = cc_new()
         assert c and c["model"] == "test-model" and cc_list()[0]["id"] == c["id"], why
         assert oct(os.stat(os.path.join(tmp, c["id"] + ".json")).st_mode & 0o777) == "0o600" and oct(os.stat(tmp).st_mode & 0o777) == "0o700", "private files"

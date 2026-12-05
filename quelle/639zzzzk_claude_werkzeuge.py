@@ -1052,6 +1052,31 @@ def ccf_local(cid, q, text, L, acts, model=""):
     return j, ""
 
 
+def ccf_confirm(lst, L, who="Claude (confirmed by the administrator)"):
+    """run the open actions (after «So sei es»): (acts, lines) - also used by 639zzzzk_claude_z_regeln"""
+    if isinstance(lst, dict):
+        lst = [dict(lst, op="write")]
+    acts, lines = [], []
+    for p in lst or []:
+        if p["op"] == "write":
+            ok_, msg, info = ccf_write(p["path"], p["content"], overwrite_ok=True, who=who)
+            acts.append({"k": "file", "op": "write", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", ""), "fid": info.get("fid", "")})
+            lines.append(trf("Done: «{path}» was overwritten.", L, path=info.get("path") or p["path"]) if ok_ else tr("Not overwritten:", L) + " " + tr(msg, L))
+        elif p["op"] == "move":
+            ok_, msg, info = ccf_do_move(p["path"], p["to"], who)
+            sh = ("%s → %s" % (info["src"], info["dst"])) if ok_ else p["path"]
+            acts.append({"k": "file", "op": "move" if ok_ else "move_no", "path": sh, "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", ""), "fid": info.get("fid", "")})
+            lines.append(trf("Done: «{a}» moved to «{b}».", L, a=info["src"], b=info["dst"]) if ok_ else tr("Not done:", L) + " " + tr(msg, L))
+        elif p["op"] == "delete":
+            ok_, msg, info = ccf_do_delete(p["path"], who)
+            trash = ok_ and info.get("kind") == "file"
+            acts.append({"k": "file", "op": ("trash" if trash else "rmdir") if ok_ else "delete_no", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg,
+                         "link": info.get("link", ""), "fid": info.get("fid", "")})
+            lines.append((trf("Done: «{path}» is in the trash «🤖 Claude/🗑».", L, path=info["path"]) if trash else
+                          trf("Done: the empty folder «{path}» was deleted.", L, path=info["path"])) if ok_ else tr("Not done:", L) + " " + tr(msg, L))
+    return acts, lines
+
+
 _cc_ask_ccf = cc_ask
 
 
@@ -1064,24 +1089,7 @@ def cc_ask(cid, q, files, model, lang=None, voice=False):        # + 639zzzzk_cl
         lst = [dict(lst, op="write")]
     if lst and time.time() - lst[0]["t"] <= CCF_PENDING_S:
         if ccf_phrase_ok(q) and not files:
-            acts, lines, who = [], [], "Claude (confirmed by the administrator)"
-            for p in lst:
-                if p["op"] == "write":
-                    ok_, msg, info = ccf_write(p["path"], p["content"], overwrite_ok=True, who=who)
-                    acts.append({"k": "file", "op": "write", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", ""), "fid": info.get("fid", "")})
-                    lines.append(trf("Done: «{path}» was overwritten.", L, path=info.get("path") or p["path"]) if ok_ else tr("Not overwritten:", L) + " " + tr(msg, L))
-                elif p["op"] == "move":
-                    ok_, msg, info = ccf_do_move(p["path"], p["to"], who)
-                    sh = ("%s → %s" % (info["src"], info["dst"])) if ok_ else p["path"]
-                    acts.append({"k": "file", "op": "move" if ok_ else "move_no", "path": sh, "ok": ok_, "msg": "" if ok_ else msg, "link": info.get("link", ""), "fid": info.get("fid", "")})
-                    lines.append(trf("Done: «{a}» moved to «{b}».", L, a=info["src"], b=info["dst"]) if ok_ else tr("Not done:", L) + " " + tr(msg, L))
-                elif p["op"] == "delete":
-                    ok_, msg, info = ccf_do_delete(p["path"], who)
-                    trash = ok_ and info.get("kind") == "file"
-                    acts.append({"k": "file", "op": ("trash" if trash else "rmdir") if ok_ else "delete_no", "path": info.get("path") or p["path"], "ok": ok_, "msg": "" if ok_ else msg,
-                                 "link": info.get("link", ""), "fid": info.get("fid", "")})
-                    lines.append((trf("Done: «{path}» is in the trash «🤖 Claude/🗑».", L, path=info["path"]) if trash else
-                                  trf("Done: the empty folder «{path}» was deleted.", L, path=info["path"])) if ok_ else tr("Not done:", L) + " " + tr(msg, L))
+            acts, lines = ccf_confirm(lst, L)
             return ccf_local(cid, str(q or "").strip(), "\n".join(lines), L, acts)
         log_event("web", "Chat with Claude: %d action(s) not confirmed - nothing changed" % len(lst))
     return _cc_ask_ccf(cid, q, files, model, lang, voice)

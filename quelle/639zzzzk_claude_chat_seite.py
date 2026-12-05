@@ -433,7 +433,8 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     if (b.abn === list.length) return; b.abn = list.length; b.ab.textContent = "";
     const pvf = [];
     const OP = {list: "listed", read: "read", write: "created", ask: "asks to overwrite (say the phrase)", upload: "loaded into the sandbox", saved: "saved", mkdir: "folder ready", outdir: "code results go here",
-      ask_move: "asks to move (say the phrase)", ask_delete: "asks to delete (say the phrase)", move: "moved", trash: "moved to the trash", rmdir: "folder deleted", move_no: "not moved", delete_no: "not deleted"};
+      ask_move: "asks to move (say the phrase)", ask_delete: "asks to delete (say the phrase)", move: "moved", trash: "moved to the trash", rmdir: "folder deleted", move_no: "not moved", delete_no: "not deleted",
+      mem: "remembered", askmem: "asks to change (say the phrase)", askdel: "asks to delete (say the phrase)", askrule: "asks to save the rule (say the phrase)", del: "deleted"};
     list.forEach(a => {
       if (a.k === "code") {
         const d = E("details", "cc-x"); d.appendChild(E("summary", "", t("Code") + (a.tool ? " · " + a.tool : "") + (a.rc != null ? " · rc " + a.rc : "") + (a.err ? " · ⚠ " + t("Error") : "")));
@@ -455,6 +456,7 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
         const txt = a.op === "search" ? "🌐 " + t("Searched") + ": «" + (a.q || "") + "»" + (a.err ? "" : " · " + (a.n || 0) + " " + t("results"))
           : "🌐 " + t("Page read") + (host ? ": " + host : "");
         b.ab.appendChild(E("div", "cc-xf" + (a.err ? " bad" : ""), txt + (a.err ? " · ⚠ " + t(WERR[a.err] || a.err) : "")));
+      } else if (a.k === "info") { b.ab.appendChild(E("div", "cc-xf", "📖 " + t("MoveEye description read") + (a.title ? ": " + a.title : "")));
       } else if (a.k === "note") { const n = E("div", "cc-note", "ℹ️ " + t(a.msg || "")); b.ab.appendChild(n);
         if (a.more) { const w = E("button", "sec", t("Continue") + " ›"); w.type = "button"; w.className = "sec cc-more";
           w.onclick = () => { if (cur) return; $i("cc-q").value = t("Continue"); send(); }; n.append(" ", w); } }
@@ -694,6 +696,11 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
     const pw = E("div", "mut", t("Costs: Anthropic bills web searches per search - see the documentation.") + " ");
     if (/^https:\/\//.test(T.web_price || "")) { const a = E("a", "", t("Prices") + " ›"); a.href = T.web_price; a.target = "_blank"; a.rel = "noopener noreferrer"; pw.appendChild(a); }
     box.appendChild(pw);
+    if ("mem_on" in T) {                                   // 639zzzzk_claude_z_regeln: rules and memories, the MoveEye description
+      tg("claude_mem_on", T.mem_on && T.files_on, "📏 " + t("Rules and memories"), T.files_on ? t("Claude gets your rules («📏 Regeln») and memories («🧠 Erinnerungen») in the folder «🤖 Claude» with every message. «Remember …» saves a new memory; changing a rule or memory only after your phrase.")
+        + " · " + (T.mem_n || 0) + " " + t("files") + ", " + Math.round((T.mem_used || 0) / 100) / 10 + " / " + Math.round((T.mem_max || 20000) / 1000) + " KB " + t("sent with every message") : t("Needs the folder «🤖 Claude»."), !T.files_on);
+      tg("claude_info_on", T.info_on, "📖 " + t("MoveEye description"), t("For questions about MoveEye, Claude reads the description of this version (menus, functions, settings, hardware, building) - without your data."));
+    }
     pdfRow(box);
   }
   $i("cc-code").onchange = () => setTool("claude_code_on", $i("cc-code").checked);

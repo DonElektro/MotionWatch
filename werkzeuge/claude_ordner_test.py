@@ -47,7 +47,7 @@ ok(ns["tausch_mkdir"](admin, "Familie", "de")[0] and ns["tausch_create"](admin, 
 j = {"cid": "t1", "lang": "de"}
 run = lambda n, a: ns["ccf_run_tool"](j, n, a, "anthropic")
 tn = [t["name"] for t in ns["ccf_tool_defs"]("anthropic")]
-ok("backpack_mkdir" in tn and "backpack_output_folder" in tn and "backpack_move" in tn and "backpack_delete" in tn and not any("empty" in x for x in tn), "Werkzeuge: mkdir, Ausgabe-Ordner, verschieben, löschen (kein Leeren): %s" % tn)
+ok("backpack_mkdir" in tn and "backpack_output_folder" in tn and "backpack_move" in tn and "backpack_delete" in tn and not any("empty" in x for x in tn) and "moveeye_info" in tn, "Werkzeuge: mkdir, Ausgabe-Ordner, verschieben, löschen (kein Leeren), moveeye_info: %s" % tn)
 out, err = run("backpack_mkdir", {"path": "projekte/2026/januar"})
 ok(not err and R + S + "projekte" + S + "2026" + S + "januar" in names(), "Claude legt «projekte/2026/januar» an (mit Eltern): %s" % out)
 ok(j["acts"][-1]["op"] == "mkdir" and j["acts"][-1]["ok"], "Zeile im Chat (mkdir)")
@@ -99,7 +99,7 @@ tf = [f["name"] for f in top["folders"]]
 ok(R in tf and "Familie" in tf and not any(n.startswith(R + S) for n in tf), "oben nur «🤖 Claude», keine Unterordner: %s" % tf)
 ok(next(f for f in top["folders"] if f["name"] == R)["rm"] is False, "«🤖 Claude» mit Unterordnern: kein Löschknopf")
 inn = ns["tausch_list"](admin, "all", R, "de")
-ok(sorted(f["name"] for f in inn["folders"]) == sorted([R + S + "Fotos", R + S + "e0", R + S + "ergebnisse", R + S + "projekte"]), "in «🤖 Claude»: direkte Unterordner %s" % [f["name"] for f in inn["folders"]])
+ok(sorted(f["name"] for f in inn["folders"]) == sorted([R + S + "Fotos", R + S + "e0", R + S + "ergebnisse", R + S + "projekte", R + S + "📏 Regeln", R + S + "🧠 Erinnerungen"]), "in «🤖 Claude»: direkte Unterordner %s" % [f["name"] for f in inn["folders"]])
 ok(not ns["tausch_rmdir"](admin, R + S + "projekte", True, "de")[0] and R + S + "projekte" + S + "2026" in names(), "Ordner mit Unterordnern: nicht gelöscht")
 ok(ns["tausch_rmdir"](admin, R + S + "Fotos" + S + "Tief", False, "de")[0], "leerer Unterordner: Besitzer darf löschen")
 # ---- move / delete (after «So sei es» - here the functions directly), the trash
