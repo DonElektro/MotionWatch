@@ -381,7 +381,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_40_0.zip"
-ZD_SHA256 = "87c66332fb70bc4d9f40ff0b67272b27cb711cc04c0d7ab630e356aef384ece7"
+ZD_SHA256 = "667335bb3174653cad97be0ec4afbfd0ef3894cb86b2b7c0089539b0ec05c5d9"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -103328,6 +103328,16 @@ _CCM_KEYS = {"claude_mem_on": True, "claude_info_on": True}
 USER_SETTINGS_DENY.update(_CCM_KEYS); APPKEY_DENY_KEYS.update(_CCM_KEYS)
 CLAUDE_REGELN_PY = _zd('639zzzzk_claude_z_regeln/CLAUDE_REGELN_PY', "")
 zd_exec(CLAUDE_REGELN_PY, '639zzzzk_claude_z_regeln.py')
+
+
+
+
+
+
+
+
+
+
 
 
 
