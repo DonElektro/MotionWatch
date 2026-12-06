@@ -17,7 +17,7 @@ Web-Gruppen keine feinen Pfad-Filter. Übersprungen wird nur, was sicher unbetei
   von Hand mit «alles» (Haken)    -> alles (ab 22.11.2026 ist der Haken ab Werk AUS: von Hand = nach diesen Regeln)
   «[voll]» in der Commit-Nachricht-> alles (jeder Zweig, auch integration)
   Änderung an den CI-Dateien      -> alles
-  nur Ergebnisse / Notizen        -> nur die Grundprüfungen          (NICHTS: Prüfstand-Verlauf, feedback/, eingang/, ki_training/ …)
+  nur Ergebnisse / Notizen        -> nur die Grundprüfungen          (NICHTS: Prüfstand-Verlauf, feedback/, eingang/, auftraege/, ki_training/ …)
   nur der USB-Installer           -> nur dessen Prüfungen            (er wird mit nichts anderem zusammen gebaut)
   nur Spiele-Dateien (games/ …)   -> Grundprüfungen + Spiele-Tests
   nur der Pi-Dienst-Test          -> Grundprüfungen + Pi-Dienst (werkzeuge/pi_dienst_test.py, pakete_bookworm.txt)
@@ -52,7 +52,7 @@ NAME = {"web": "Web-Gruppen (%s)" % ", ".join(WEB), "spiele": "Spiele-Tests (%s)
 
 # ---- path classes (fnmatch, «*» also crosses «/») -----------------------------------------------------------------------
 CI_DATEIEN = [".github/workflows/ci.yml", "werkzeuge/ci_*"]
-NICHTS = ["pruefstand/VERLAUF.md", "pruefstand/ergebnisse/*", "feedback/*", "eingang/*", "ki_training/*", "README.md",
+NICHTS = ["pruefstand/VERLAUF.md", "pruefstand/ergebnisse/*", "feedback/*", "eingang/*", "auftraege/*", "CLAUDE_PI.md", "ki_training/*", "README.md",
           ".github/workflows/*"]                             # other workflows (ci.yml is caught before)
 USB = ["werkzeuge/usb_installer/*"]
 SPIELE_REIN = ["games/*", "werkzeuge/spiele_test.py", "werkzeuge/spiele_ordnen_test.py", "werkzeuge/spiel_einbauen.py",

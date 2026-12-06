@@ -775,6 +775,16 @@ CC_TX = {
     "Stored only on this device. Claude cannot switch anything in MoveEye.": ("Gespeichert nur auf diesem Gerät. Claude kann in MoveEye nichts schalten.",
         "Enregistré uniquement sur cet appareil. Claude ne peut rien commander dans MoveEye.", "Salvato solo su questo dispositivo. Claude non può comandare nulla in MoveEye.",
         "Memorisà mo sin quest apparat. Claude na po betg cumandar nagut en MoveEye."),
+    "Ask anything – Claude answers in detail. What you write and attach goes to the cloud service – and what a tool under «⚙️ Tools» reads for your question (a camera picture only when you ask for it).": (   # 4.42.0: with 639zzzzk_claude_zzz_steuern
+        "Frag, was du willst – Claude antwortet ausführlich. Was du schreibst und anhängst, geht an den Cloud-Dienst – und was ein Werkzeug unter «⚙️ Werkzeuge» für deine Frage liest (ein Kamerabild nur, wenn du danach fragst).",
+        "Demande ce que tu veux – Claude répond en détail. Ce que tu écris et joins part au service cloud – ainsi que ce qu’un outil sous «⚙️ Outils» lit pour ta question (une image de la caméra seulement si tu la demandes).",
+        "Chiedi quello che vuoi – Claude risponde in dettaglio. Ciò che scrivi e alleghi va al servizio cloud – e ciò che uno strumento sotto «⚙️ Strumenti» legge per la tua domanda (un’immagine della telecamera solo se la chiedi).",
+        "Dumonda tge che ti vuls – Claude respunda en detagl. Quai che ti scrivas ed agiuntas va al servetsch cloud – e quai ch’in utensil sut «⚙️ Utensils» legia per tia dumonda (in maletg da la camera mo sche ti al dumondas)."),
+    "Stored only on this device. Claude switches something in MoveEye only with the rights list of Blinki and your phrase (⚙️ Tools).": (
+        "Gespeichert nur auf diesem Gerät. Claude schaltet in MoveEye nur mit der Rechte-Liste von Blinki und deiner Formel (⚙️ Werkzeuge).",
+        "Enregistré uniquement sur cet appareil. Claude ne commande MoveEye qu’avec la liste des droits de Blinki et ta formule (⚙️ Outils).",
+        "Salvato solo su questo dispositivo. Claude comanda MoveEye solo con l’elenco dei diritti di Blinki e la tua formula (⚙️ Strumenti).",
+        "Memorisà mo sin quest apparat. Claude cumonda MoveEye mo cun la glista dals dretgs da Blinki e tia formula (⚙️ Utensils)."),
     "Sent to": ("Geht an", "Envoyé à", "Inviato a", "Va a"),
     "No cloud service set up": ("Kein Cloud-Dienst eingerichtet", "Aucun service cloud configuré", "Nessun servizio cloud configurato", "Nagin servetsch cloud endrizzà"),
     "The chat uses the cloud service of Blinki (address, key, format). Enter them under «Ask Blinki» → ⚙️ Blinki settings → Cloud.": (
@@ -963,12 +973,12 @@ def cc_selftest():
     _cc_live(_j, {"type": "content_block_stop", "index": 1})
     assert _j["live"]["done"]
     assert 'id="cc-full"' in CLAUDE_CHAT_PAGE and "/claude/voll" in CC_PATHS and json.loads(cc_full_manifest_json())["start_url"] == "/claude/voll"
-    old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt", "claude_files_on", "claude_code_on", "claude_web_on", "claude_mem_on", "claude_info_on")}
+    old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt", "claude_files_on", "claude_code_on", "claude_web_on", "claude_mem_on", "claude_info_on", "claude_cam_on", "claude_rec_on", "claude_remind_on", "claude_radio_on", "claude_ctl_on")}
     tmp = _tf.mkdtemp(prefix="mw_cc_selftest_")
     try:
         CC["dir"] = tmp
         CFG.update(blinki_cloud_url="https://api.anthropic.com", blinki_cloud_key="sk-selftest-0123456789", blinki_cloud_model="test-model", blinki_cloud_fmt="anthropic",
-                   claude_files_on=False, claude_code_on=False, claude_web_on=False, claude_mem_on=False, claude_info_on=False)   # the tools (639zzzzk_claude_werkzeuge) switched off: then never «tools»
+                   claude_files_on=False, claude_code_on=False, claude_web_on=False, claude_mem_on=False, claude_info_on=False, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False)   # the tools (639zzzzk_claude_werkzeuge) switched off: then never «tools»
         c, why = cc_new()
         assert c and c["model"] == "test-model" and cc_list()[0]["id"] == c["id"], why
         assert oct(os.stat(os.path.join(tmp, c["id"] + ".json")).st_mode & 0o777) == "0o600" and oct(os.stat(tmp).st_mode & 0o777) == "0o700", "private files"

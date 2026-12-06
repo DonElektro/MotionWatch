@@ -407,7 +407,9 @@ def lauf(datei, art, mtx, ns, hook_url, bilder, browser):
         while time.time() < t_ and not _gp_inf():
             time.sleep(0.5)
         inf = _gp_inf()
-        alarm = [h for h in Haken.got[n_hook:] if h.get("event") in ("person", "tamper")]
+        # 4.42.0: the demo main camera (source «Demo») walks a person through its picture now and then - that alarm is not
+        # caused by the drop-out (CI red on main 4.41.0); every tamper alarm and every alarm of another source still counts
+        alarm = [h for h in Haken.got[n_hook:] if h.get("event") == "tamper" or (h.get("event") == "person" and h.get("source") != "Demo")]
         pruef(bool(inf) and not alarm,
               "%s: stille Meldung (Webhook event info, kein Alarm): %s%s" % (art, (inf[0].get("text") if inf else "")[:90],
               (" – Alarm: %s" % json.dumps(alarm, ensure_ascii=False)[:300]) if alarm else

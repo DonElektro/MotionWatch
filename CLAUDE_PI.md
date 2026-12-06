@@ -1,0 +1,57 @@
+# Regeln für Claude Code auf dem Pi (Entwickler-Kopie von MoveEye)
+
+Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **Entwickler-Kopie** arbeitet (Kurzbefehl
+`claude-api` oder ein Auftrag aus `auftraege/`, den MoveEye startet). Diese Regeln gehen vor; im Zweifel gilt `CLAUDE.md`.
+
+## Zuerst lesen
+
+1. `LANDKARTE.md` – wo was steht (pro Teil in `quelle/`: Thema, Funktionen, Routen, Einstellungen, wer wen aufruft).
+   Danach nur die betroffenen Teile lesen, nicht die ganze grosse Datei.
+2. Bei einem Auftrag: `auftraege/<name>/auftrag.md` (Was, Dateien, Wie testen, Budget).
+
+## Fragen
+
+- **Interaktiv** (du sprichst mit dem Besitzer «Elektro»): bei Unklarheit zuerst fragen, im Stil von grill-me – eine Frage
+  nach der anderen, mit Vorschlag, bis der Plan klar ist. Erst dann bauen. Grösseres Neues und jedes Entfernen nur nach
+  ausdrücklichem OK («Nichts entfernen ohne Nachfrage»).
+- **Headless** (Auftrag, `claude -p`): niemand kann antworten. Nicht raten: das Sichere tun, Unklares weglassen und die
+  Fragen in den Bericht schreiben.
+
+## Was du bearbeitest
+
+- Nur in der Entwickler-Kopie (nie im laufenden MoveEye, nie in `~/.config/motionwatch/`).
+- Programm: **nur `quelle/`** (Teile, ein gemeinsames Programm, keine Importe zwischen Teilen), dazu `werkzeuge/`, `games/`,
+  Texte und Anleitung. **Die gebaute Datei `webcam_bewegung_X_Y_Z.py` und die `moveeye_daten_X_Y_Z.zip` nie von Hand ändern.**
+- Neue Funktion = eher ein neuer Teil in einer eigenen Datei. Keine Funktion zweimal definieren (ausser gewollter Wrapper
+  mit `_<name>_base = <name>` bzw. `# wraps: <name>`).
+- Bauen: `python3 werkzeuge/bauen.py` (setzt `quelle/` zusammen, schreibt auch `LANDKARTE.md`). **Keine neue Nummer**
+  (`--neue-version`) – das macht der Integrator beim Release.
+- Webseite **und** Fenster (Tkinter) anpassen, wenn es beide gibt; gleiches Aussehen wie im Simulator, wo es das Element dort gibt.
+
+## Sprachen und Schreibweise
+
+- Fünf Sprachen: Deutsch, Französisch, Italienisch, Rätoromanisch (Rumantsch Grischun), Englisch. Schlüssel ist immer der
+  englische Text; Deutsch in `DE`, die anderen in `TRX["fr"|"it"|"rm"]` (meist als Tabelle `_HX_…` im eigenen Teil).
+  Neue Funktion → auch die Anleitung (`HELP_PAGE` de/en, `HELP_X` fr/it/rm).
+- Schweizer Schreibweise: «ss» statt «ß», kurz und verständlich. Sichtbarer Name immer «MoveEye».
+
+## Testen (klein – der Pi ist langsam, die grossen Tests laufen auf GitHub)
+
+- `python3 werkzeuge/bauen.py --pruefen`, `python3 -m py_compile <datei>`.
+- Selbsttest: `python3 webcam_bewegung_X_Y_Z.py --self-test .` (dauert; nur wenn nötig).
+- Einzelne Tests aus `werkzeuge/` (Liste in `werkzeuge/ci_tests.txt`), nur die, die deine Änderung betreffen.
+  Nie den Prüfstand, nie Browser-Tests mit vielen Bildern, nie mehrere schwere Tests gleichzeitig.
+
+## Nie
+
+- Nie signieren (`--signieren`, `--nur-signieren`), nie einen Schlüssel suchen, lesen oder in Dateien schreiben.
+- Nie `git push`, nie auf main committen, nie `git stash`, `git reset --hard`, `git clean`; nichts ausserhalb der Kopie löschen.
+- Keine Passwörter, Schlüssel, ntfy-Themen, Kontaktdaten oder echten Fotos in Dateien, Protokolle oder den Bericht.
+- Nichts installieren (`sudo`, `apt`, `pip install`), nichts aus dem Internet laden.
+
+## Ergebnis
+
+- Interaktiv: der Besitzer sendet über **«📤 Einsenden»** (Einstellungen › System › Entwickler-Kopie) – sag ihm, welche
+  Dateien dazugehören.
+- Auftrag: MoveEye sendet selbst ein (Zweig `einsendung/…`, Bericht in `notiz.md`). Am Schluss ein kurzer Bericht auf Deutsch
+  (Schweiz) mit «Geändert», «Tests», «Offen / Fragen». Ehrlich sagen, was nicht getestet ist.
