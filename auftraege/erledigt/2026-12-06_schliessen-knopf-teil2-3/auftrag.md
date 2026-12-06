@@ -22,3 +22,7 @@ Der erste Auftrag ist teilweise erledigt (Einsendung `einsendung/2026-12-06_auft
 
 - `python3 werkzeuge/bauen.py` und `--pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`
 - `python3 werkzeuge/schliessen_alle_test.py`, wenn Playwright vorhanden ist (sonst im Bericht sagen)
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_schliessen-knopf-teil2-3` · Kosten $0.3929 · 06.12.2026 16:53
