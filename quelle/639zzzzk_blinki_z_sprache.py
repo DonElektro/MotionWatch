@@ -130,7 +130,7 @@ def blinki_stt_pcm(pcm, lang=None):
     wl = {"rm": "de"}.get(L, L)
     if blinki_cloud_ready() and CFG.get("blinki_cloud_stt") and blinki_cloud_fmt() == "openai":
         try:
-            return blinki_cloud_stt(pcm, wl), ""
+            return stn_fix(blinki_cloud_stt(pcm, wl), L), ""
         except Exception as e:
             if not blinki_stt_engine()[0]:
                 return "", "the cloud service does not answer: " + blinki_scrub(str(e))[:100]
@@ -144,7 +144,9 @@ def blinki_stt_pcm(pcm, lang=None):
         with os.fdopen(fd, "wb") as f, wave.open(f, "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(pcm)
         if kind == "whisper":
-            r = subprocess.run(["nice", "-n", "10", where, "-m", blinki_stt_path(), "-f", path, "-l", wl, "-nt", "-np", "-t", "2"],
+            hint = stn_prompt(L)                               # 639zzzzk_blinki_namen: the names MoveEye, Blinki, Claude (initial prompt)
+            r = subprocess.run(["nice", "-n", "10", where, "-m", blinki_stt_path(), "-f", path, "-l", wl, "-nt", "-np", "-t", "2"]
+                               + (["--prompt", hint] if hint else []),
                                capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL)
             txt = " ".join(x.strip() for x in (r.stdout or "").splitlines() if x.strip() and not x.strip().startswith("["))
             if r.returncode != 0:
@@ -155,7 +157,10 @@ def blinki_stt_pcm(pcm, lang=None):
             rec.AcceptWaveform(pcm)
             txt = json.loads(rec.FinalResult()).get("text", "")
         txt = re.sub(r"\s+", " ", re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", txt)).strip()
-        return txt[:500], ("" if txt else "nothing understood")
+        if "stn_is_prompt" in globals() and stn_is_prompt(txt, L):
+            txt = ""                                           # whisper heard nothing and gave back the hint
+        txt = stn_fix(txt, L)[:500]
+        return txt, ("" if txt else "nothing understood")
     except (OSError, subprocess.SubprocessError, ValueError) as e:
         return "", str(e)[:120]
     finally:
@@ -176,7 +181,7 @@ def blinki_cloud_stt(pcm, lang):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(pcm)
     bd = "----bk" + os.urandom(8).hex()
     parts = []
-    for k, v in (("model", str(CFG.get("blinki_cloud_stt"))), ("language", lang)):
+    for k, v in (("model", str(CFG.get("blinki_cloud_stt"))), ("language", lang), ("prompt", stn_prompt(lang))):
         parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
     parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="file"; filename="a.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode() + buf.getvalue() + b"\r\n")
     parts.append(f"--{bd}--\r\n".encode())

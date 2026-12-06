@@ -72,13 +72,41 @@ def ccm_ensure_dirs():
         return False
     with TZ["lock"]:
         miss = [d for d in (CCM_RULES, CCM_MEMS) if not any(x["name"] == ccf_folder([d]) for x in TZ["folders"])]
-        if not miss:
-            return True
         for d in miss:
             if _ccf_mkdirs(root, [d], "MoveEye"):
                 return False
-    log_event("web", "Digital backpack: folders «%s» created" % "», «".join(CCF_ROOT + "/" + d for d in miss))
+    if miss:
+        log_event("web", "Digital backpack: folders «%s» created" % "», «".join(CCF_ROOT + "/" + d for d in miss))
+    ccm_names_rule(root)
     return True
+
+
+# the delivered rule «📏 Regeln/Namen.md» (639zzzzk_blinki_namen): made once if it is missing, never overwritten; the mark in the
+# backpack folder remembers it - a rule the owner deleted does not come back
+CCM_NAMES_FILE = "Namen.md"
+CCM_NAMES_TEXT = ("Das Gerät und Programm heisst MoveEye. Die Spracherkennung macht daraus oft «Move Eye», «Movie», «Mofa», «Moviey», «Muvi» "
+                  "oder «Move I». Wenn eines dieser Wörter vorkommt und es um das Gerät, seine Einstellungen oder Funktionen geht, ist immer "
+                  "MoveEye gemeint. Frag deswegen nicht nach, schreib selbst immer «MoveEye». Dasselbe gilt für «Blinki» (oft «Blinky», "
+                  "«Blinkie») und «Claude» (oft «Klaut», «Clod», «Klo»).\n")
+
+
+def ccm_names_rule(root):
+    mark = os.path.join(root, ".ccm_namen_regel")
+    if CCM.get("names_busy") or os.path.exists(mark):
+        return False
+    CCM["names_busy"] = True
+    try:
+        if ccf_find(ccf_folder([CCM_RULES]), CCM_NAMES_FILE) is None:
+            ok_, msg, _i = ccf_write(CCM_RULES + "/" + CCM_NAMES_FILE, CCM_NAMES_TEXT, who="MoveEye")
+            if not ok_ and msg != "exists":
+                return False                                   # e.g. no room: again next time
+        with open(mark, "w") as f:
+            f.write(str(int(time.time())))
+        return True
+    except OSError:
+        return False
+    finally:
+        CCM["names_busy"] = False
 
 
 _ccf_ensure_ccm = ccf_ensure

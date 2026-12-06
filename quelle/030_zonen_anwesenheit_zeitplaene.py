@@ -733,6 +733,8 @@ def set_text(key, value):
             return False, "text too long or with control characters"
         if key == "sneeze_texts" and (len(v) > 200 or any(ord(c) < 32 for c in v)):
             return False, "text too long or with control characters"
+        if key == "stn_names" and stn_check(v):                # 639zzzzk_blinki_namen: own names for the speech recognition
+            return False, stn_check(v)
         if key == "update_url" and not _upd_source_ok(v):
             return False, "https://... address or a folder (/media/...) expected"
         if key == "hotspot_ssid" and (not v or len(v.encode()) > 32 or any(ord(c) < 32 for c in v)):
@@ -757,6 +759,8 @@ def web_texts(lang=None):
             ph = "MoveEye"
         elif key == "backup_url":
             ph = "https://cloud.example.ch/remote.php/dav/files/USER/MotionWatch/"
+        elif key == "stn_names":
+            ph = "MoveEye: Moovie; Zelti: Zeltie"
         out.append({"section": sec, "key": key, "label": tr(label, lang), "placeholder": ph,
                     "kind": kind, "choices": [c for c, _l in text_choice_pairs(key)] if kind == "enum" else None,
                     "labels": {c: l for c, l in text_choice_pairs(key)} if kind == "enum" else None,

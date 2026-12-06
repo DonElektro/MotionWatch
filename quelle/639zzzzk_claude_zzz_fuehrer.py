@@ -159,8 +159,8 @@ html.cc-full #cgd-btn,html.cc-face-on #cgd-btn,html.cc-full #cgd-win,html.cc-fac
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) mic.hidden = true;
   mic.onclick = () => { try { const r = new SR(); r.lang = {de: "de-CH", fr: "fr-CH", it: "it-CH", rm: "de-CH", en: "en-GB"}[LG()] || "de-CH"; r.interimResults = false;
-    r.onresult = ev => { const t = ((ev.results[0] || [])[0] || {}).transcript || ""; if (t) { inp.value = t; send(); } }; r.start(); mic.textContent = "⏺"; r.onend = () => { mic.textContent = "🎙"; }; } catch (e) {} };
-  fm.addEventListener("submit", ev => { ev.preventDefault(); send(); });
+    r.onresult = ev => { const t = ((ev.results[0] || [])[0] || {}).transcript || ""; if (t) { inp.value = t; send(true); } }; r.start(); mic.textContent = "⏺"; r.onend = () => { mic.textContent = "🎙"; }; } catch (e) {} };
+  fm.addEventListener("submit", ev => { ev.preventDefault(); send(false); });
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && S.open && !win.hidden && document.activeElement && win.contains(document.activeElement)) close(); });
 
   const clean = t => String(t || "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#+\s*/gm, "").trim();
@@ -259,10 +259,10 @@ html.cc-full #cgd-btn,html.cc-face-on #cgd-btn,html.cc-full #cgd-win,html.cc-fac
   function step(i) { S.i = Math.max(0, Math.min(S.steps.length - 1, i)); save(); paint(); run(S.i); }
 
   // ------------------------------------------------------------- asking
-  async function send() {
+  async function send(voice) {
     const q = inp.value.trim(); if (!q || S.job) return;
     inp.value = ""; S.msgs.push({r: "u", t: q}); S.msgs = S.msgs.slice(-14); S.steps = []; S.i = 0; S.pend = null; unmark();
-    const r = await P("/api/fuehrer/ask", {sid: S.sid, q: q, mode: mode(), lang: LG(), page: location.pathname});
+    const r = await P("/api/fuehrer/ask", {sid: S.sid, q: q, mode: mode(), lang: LG(), page: location.pathname, voice: voice === true ? 1 : 0});
     if (!r.ok || !r.job) { S.msgs.push({r: "e", t: r.error || "error"}); save(); paint(); return; }
     S.job = r.job.id; save(); paint(); poll();
   }
@@ -899,7 +899,10 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         no = guard(L)
         if no is not None:
             return no
-        j, err = fue_ask(d.get("sid"), d.get("q"), str(d.get("mode") or ""), L, str(d.get("page") or ""), getattr(g, "user", "") or "admin")
+        q = d.get("q")
+        if d.get("voice") and isinstance(q, str):
+            q = stn_fix(q, L)                                  # 639zzzzk_blinki_namen: spoken in the browser - «Movie» -> MoveEye
+        j, err = fue_ask(d.get("sid"), q, str(d.get("mode") or ""), L, str(d.get("page") or ""), getattr(g, "user", "") or "admin")
         if j is None:
             return reply({"ok": False, "error": err}, 400)
         return reply({"ok": True, "job": fue_job_view(j)})
