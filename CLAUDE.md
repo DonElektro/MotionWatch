@@ -280,7 +280,7 @@ Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf mai
   Version X.Y.Z (oder: nicht übernommen, Grund).
 - Unklarheiten oder Abweichungen vom Konzept: vorher mit Fragebogen nachfragen.
 
-## Aufträge an den Pi-Claude (ab 4.45.0, Besitzer 05.12.2026)
+## Aufträge an den Pi-Claude (ab 4.42.0, Besitzer 05.12.2026)
 
 - **Claude Code auf dem Pi** arbeitet in der Entwickler-Kopie (Teil 639zzzzzzzt_entwickler_kopie) nach den kurzen Regeln
   **`CLAUDE_PI.md`** (aus dieser Datei abgeleitet; bei Regeländerungen hier dort mitziehen) und liest zuerst `LANDKARTE.md`.
