@@ -11,3 +11,7 @@ selbst erneuern; Rückfall auf das alte Zertifikat, wenn Tailscale/HTTPS fehlt. 
 Texte 5 Sprachen. Webserver-Start nur mit kleinem, sicherem Haken ändern (Teil 420).
 ## Wie testen
 bauen.py + --pruefen, ci_lauf.py --pruefen, am Pi: Zertifikat holen, https-Seite mit `curl -v` prüfen.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_tailscale-zertifikat` · Kosten $1.9913 · 06.12.2026 14:58
