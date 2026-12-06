@@ -381,7 +381,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_40_0.zip"
-ZD_SHA256 = "87c66332fb70bc4d9f40ff0b67272b27cb711cc04c0d7ab630e356aef384ece7"
+ZD_SHA256 = "7587d7cbb5c32215a62e1c117c1bbf6323d04b5a3d7c940c4229e7c0d2e57def"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -84194,6 +84194,7 @@ TZ_MAX_OPEN_UPS = 6
 TZ_STALE = 24 * 3600
 TZ_PUSH_QUIET, TZ_PUSH_MAX = 90.0, 600.0
 TZ_GB = 1024 ** 3
+TZ_ACTIONS = {}
 TZ_MB = 1024 ** 2
 TZ = {"lock": threading.RLock(), "root": None, "files": None, "folders": None, "ups": {}, "rate": {}, "push": {},
 	  "thumbq": deque(), "thumb_run": False, "chats": {}, "waiters": {}, "waiting": 0, "push_run": False, "root_test": None, "pdftoppm": None}
@@ -85623,6 +85624,8 @@ def smalltv_routes(app, reply, body):
 			ok,err,res=tausch_chat_post(who,str(d.get("id")or ""),d.get("text"),L)
 		elif a in("chat_edit","chat_del"):
 			ok,err=tausch_chat_change(who,str(d.get("id")or ""),_tz_int(d.get("n")),d.get("text")if a=="chat_edit"else None,L);res={}
+		elif a in TZ_ACTIONS:
+			ok,err,res=TZ_ACTIONS[a](who,d,L)
 		else:
 			ok,err,res=False,tr("unknown action",L),{}
 		return reply(dict(res,ok=ok,error=err or None),200 if ok else 400)
@@ -85834,7 +85837,8 @@ if GUI_OK:
 		f=_tz_tk_more_base(self,parent)
 		skip=getattr(self,"_fk_more_row",None)
 		i=len([w for w in f.grid_slaves()if w is not skip])
-		self._fbtn(f,"📁 "+tr("File exchange"),lambda:self._open_page("/tausch")).grid(row=i//3,column=i%3,sticky="ew",padx=(0,6),pady=(0,6))
+		self._fbtn(f,"📁 "+tr("File exchange")+" ↗",lambda:self._open_page("/tausch"),
+				   tip=tr("Opens in the browser: select, move, copy, rename, trash.")).grid(row=i//3,column=i%3,sticky="ew",padx=(0,6),pady=(0,6))
 		return f
 
 
@@ -86054,6 +86058,7 @@ _HX_TAUSCH = _zd('639zzc_datentausch/HX_TAUSCH', _zd_hx_en((
 	'{who} wrote in «{chat}»',
 	'{who} wrote {n}× in «{chat}»',
 	'{who} have written {n}× in «{chat}»',
+	'Opens in the browser: select, move, copy, rename, trash.',
 	'{who} uploaded {n} files',
 )))
 for _k, _v in _HX_TAUSCH.items():
@@ -111646,6 +111651,55 @@ statusbox_selftest = _zd_fn('639zzzzzzzs_statusbox/statusbox_selftest()')
 
 
 SELFTEST_EXTRA.append(("Status box on the Pi screen and web watchdog (639zzzzzzzs, 145)", statusbox_selftest))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+if "zd_exec" not in globals():
+
+	def zd_exec(src,name):
+		"""
+
+"""
+		if not src:
+			return False
+		import linecache
+		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
+		exec(compile(src,name,"exec"),globals())
+		return True
+
+
+DM_PY = _zd('639zzzzzzzt_dateimanager/DM_PY', "")
+zd_exec(DM_PY, "639zzzzzzzt_dateimanager.py")
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

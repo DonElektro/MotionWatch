@@ -570,8 +570,15 @@ def _smb_reject(path, rel, why):
     log_event("web", f"Digital backpack: «{rel[-80:]}» from the network not taken: {why}")
 
 
-def _smb_drop(root, fid):
-    """a file deleted over the network: out of the Rucksack (like tausch_delete, without the limits of a person)"""
+def _smb_drop(root, fid, trash=False):
+    """a file deleted over the network: out of the Rucksack (like tausch_delete, without the limits of a person);
+    trash=True (deleted by a person over the network): into the trash of the backpack (639zzzzzzzt), if there is one"""
+    if trash and "dm_trash_file" in globals():
+        try:
+            if dm_trash_file(SMB_WHO, fid, check=False)[0]:
+                return
+        except Exception:
+            pass
     m = TZ["files"].pop(fid, None)
     for p in (os.path.join(root, "f", fid + ".bin"), os.path.join(root, "f", fid + ".json"), os.path.join(root, "t", fid + ".jpg"),
               os.path.join(root, "t", fid + "_p.jpg")):
@@ -739,6 +746,16 @@ def _smb_pass(root, nd, S, now):
         p = os.path.join(nd, rel)
         if st is not None and st.st_ino == ino:
             if fid in bino and bino[fid] == ino:
+                m = files[fid]                                 # 639zzzzzzzt: renamed / moved in the browser -> the link goes, step 4 makes the new one
+                if rel == (m.get("folder", "") + "/" if m.get("folder") else "") + m["name"]:
+                    continue
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+                S["files"].pop(rel, None)
+                seen.pop(rel, None)
+                n += 1
                 continue
             try:                                               # deleted / replaced in the browser (a saved text is a new file)
                 os.remove(p)
@@ -756,7 +773,7 @@ def _smb_pass(root, nd, S, now):
         S["files"].pop(rel)
         n += 1
         if fid in bino and bino[fid] == ino and ino not in inos:  # gone over the network (not moved: the data is nowhere else)
-            _smb_drop(root, fid)
+            _smb_drop(root, fid, trash=True)
             bino.pop(fid, None)
             by_ino.pop(ino, None)
     # 2. folders
