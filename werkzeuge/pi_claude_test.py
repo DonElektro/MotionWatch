@@ -409,6 +409,8 @@ def teil_b(datei, tmp, browser, bilder):
                         print("  DIAG " + json.dumps(diag, ensure_ascii=False) + " " + str(e_)[:120] + " console: " + json.dumps(cons[-5:], ensure_ascii=False), flush=True)
                         pg.screenshot(path=os.path.join(bilder, "pi_claude_fehler_%s.png" % name))
                     txt = pg.evaluate("() => (%s || {}).textContent || ''" % vis)
+                    ib = pg.evaluate("() => { const i = (%s || document).querySelector('.pc-inst'); return i ? [!i.hidden, i.textContent] : [false, ''] }" % vis)
+                    ok((ib[0] and "Claude Code installieren" in ib[1]) != (os.geteuid() == 0), "%s: Knopf «⬇ Claude Code installieren» (nicht installiert, nicht root)" % name)
                     ok("install.sh" in txt and "Aufträge für Claude Code" in txt and "Jetzt prüfen" in txt and "Keine offenen Aufträge" in txt,
                        "%s: Karte Claude Code unter der Entwickler-Kopie (%s)" % (name, txt[:200].replace("\n", " | ")))
                     pg.locator("#pcpanel").scroll_into_view_if_needed()

@@ -383,7 +383,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_42_0.zip"
-ZD_SHA256 = "7f79d6a4b5f0ab8dcf8bcaea5839739d2c25b208a5c87159dea4b3f1cb8efa2b"
+ZD_SHA256 = "32570e507d0141a8f3bb4203e4717bcb87116cb018b5010b701ffbe1e77f2c0c"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -113081,6 +113081,14 @@ SELFTEST_EXTRA.append(("Developer copy: git clone of the repository for Claude C
 
 
 
+
+
+
+
+
+
+
+
 PC_PATHS = ("/api/piclaude",)
 APPKEY_DENY_PATHS.update(PC_PATHS)
 LOCK_DENY_PATHS.update(PC_PATHS)
@@ -113194,6 +113202,29 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'MoveEye was restarted during the task',
 	'waited 24 hours - protection on or alarm the whole time',
 	'Claude Code is working on a task …',
+	'⬇ Install Claude Code',
+	'Install Claude Code? MoveEye loads the official installation script from claude.ai (https://claude.ai/install.sh) and runs it as user {u}, without sudo (at most 10 minutes).',
+	'⬇ Installing Claude Code … ({step}, {s} s)',
+	'download',
+	'installation script runs',
+	'Installing Claude Code …',
+	'Claude Code is being installed …',
+	'Claude Code is installed already.',
+	'MoveEye runs as root - Claude Code would belong to root. Install it in a terminal as your user.',
+	'Not during an alarm - try again in a few minutes.',
+	'Another installation is running - try again in a few minutes.',
+	'No internet - try again with internet.',
+	'Not enough free space (at least 500 MB needed).',
+	'claude.ai did not deliver the installation script - try again later.',
+	'The certificate of claude.ai could not be checked - nothing was run.',
+	'No internet or claude.ai not reachable - try again later.',
+	'The download is too big for the installation script - nothing was run.',
+	'The download is not a script - nothing was run.',
+	'The installation took longer than 10 minutes - stopped.',
+	'The installation script ran, but claude is not found.',
+	'The installation script reported an error - see the log.',
+	'Claude Code installed (version {v}) - {p}',
+	'Claude Code installed (version {v}) - {p}. The shortcut claude-api uses it.',
 )))
 for _k, _v in _HX_PC.items():
 	DE.setdefault(_k,_v[0])

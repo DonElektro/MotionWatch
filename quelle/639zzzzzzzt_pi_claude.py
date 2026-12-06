@@ -2,8 +2,7 @@
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (05.12.2026, 4.45.0 «Weg A = Claude Code direkt auf dem Pi, Art 2» + Zusatz «Aufträge an den Pi-Claude»):
 #  Einrichten   Knopf «🤖 Claude Code einrichten» (nur Administrator, nur Pi / Linux, nicht auf dem Webspace): zeigt, ob `claude`
-#               installiert ist (sonst nur der offizielle Weg als Hinweis: curl -fsSL https://claude.ai/install.sh | bash – MoveEye lädt
-#               nichts herunter), übernimmt NACH Rückfrage den hinterlegten Anthropic-Schlüssel (blinki_cloud_key, nur wenn Blinki-Cloud
+#               installiert ist (sonst der offizielle Weg als Hinweis: curl -fsSL https://claude.ai/install.sh | bash), übernimmt NACH Rückfrage den hinterlegten Anthropic-Schlüssel (blinki_cloud_key, nur wenn Blinki-Cloud
 #               «Anthropic Messages» bzw. api.anthropic.com ist) nach ~/.config/claude-api/key (Ordner 0700, Datei 0600) und legt
 #               ~/.local/bin/claude-api an: setzt ANTHROPIC_API_KEY nur für diesen Aufruf und gibt in einem Repository mit CLAUDE_PI.md
 #               diese Regeln mit (--append-system-prompt). Das normale `claude` bleibt beim Abo. ~/.bashrc wird nur ergänzt, wenn
@@ -24,6 +23,15 @@
 #               mit Bericht (was geändert, Tests, Kosten, Bericht von Claude), und der Auftrag wandert in derselben Einsendung nach
 #               auftraege/erledigt/<name>/ (nie direkt auf main). Danach Push an den Besitzer und eine Zeile im Claude-Chat
 #               («🛠 Aufträge an Claude Code»). Die Änderungen bleiben in der Kopie im Zweig auftrag-<name>-<Zeit>, main wieder sauber.
+#  Installieren (06.12.2026, Wunsch des Besitzers): Knopf «⬇ Claude Code installieren» (nur Administrator, nur Pi / Linux, nicht auf
+#               dem Webspace, nur wenn `claude` fehlt, nicht wenn MoveEye als root läuft). Nach Rückfrage genau der offizielle Weg: das
+#               Skript https://claude.ai/install.sh holen (HTTPS, Zertifikat geprüft, höchstens PC_INST_MAX Bytes, muss mit «#!» beginnen),
+#               dann `bash <skript>` als der MoveEye-Benutzer (kein sudo, keine andere Quelle, eigene Prozessgruppe, höchstens 10 Min.).
+#               Nie während eines Alarms, nicht neben einer anderen Installation (PDF, Vorlesen, Piper, Whisper / Blinki, Ton, Arten)
+#               oder einem Auftrag, nicht ohne Internet, nicht unter PC_INST_FREE freiem Platz. Danach: `claude` suchen (PATH,
+#               ~/.local/bin, der Pfad aus der Ausgabe des Skripts), Version, und ob der Kurzbefehl claude-api dieses claude findet (ein
+#               Kurzbefehl von MoveEye wird mit dem gefundenen Pfad als Rückfall neu geschrieben). Ausgabe nur gekürzt und geschwärzt ins
+#               Protokoll. Test: werkzeuge/pi_claude_install_test.py (nachgestelltes Skript über lokales HTTP, MW_TEST_PC_INSTALL_URL).
 # Test: werkzeuge/pi_claude_test.py (nachgestelltes `claude` als Skript, nachgestelltes GitHub, HOME in einem Temp-Ordner).
 # ----------------------------------------------------------------------------
 PC_PATHS = ("/api/piclaude",)
@@ -50,12 +58,13 @@ PC_JS = r"""
   function show(j) {
     if (!j || !j.t) return;
     boxes().forEach(B => { try { one(B, j); } catch (e) {} });
-    if (j.running || j.polling) wake(3000);
+    if (j.running || j.polling || j.installing) wake(3000);
   }
   function one(BOX, j) {
     const tt = j.t;
     BOX.querySelector(".pc-h").textContent = "🤖 Claude Code";
     BOX.querySelector(".pc-lines").textContent = (j.lines || []).join("\n");
+    const ib = BOX.querySelector(".pc-inst"); ib.textContent = tt.install; ib.hidden = !(j.can_install || j.installing); ib.disabled = !!j.installing || !j.can_install;
     const su = BOX.querySelector(".pc-setup"); su.textContent = tt.setup; su.hidden = !j.can; su.disabled = !!j.running;
     const how = BOX.querySelector(".pc-how"); how.hidden = !j.setup || !j.setup.short;
     BOX.querySelector(".pc-howl").textContent = tt.how; BOX.querySelector(".pc-cmd").textContent = j.cmd || "";
@@ -98,6 +107,10 @@ PC_JS = r"""
     const su = E("button", "pc-setup"); su.type = "button"; su.style.width = "100%";
     su.onclick = async () => { let j = null; try { j = await (await fetch("/api/piclaude?lang=" + L(), {cache: "no-store"})).json(); } catch (e) {}
       if (j && j.t && window.confirm(j.t.confirm)) act({action: "setup", confirm: true}); };
+    const ib = E("button", "pc-inst"); ib.type = "button"; ib.style.cssText = "width:100%;margin-bottom:6px"; ib.hidden = true;
+    ib.onclick = async () => { let j = null; try { j = await (await fetch("/api/piclaude?lang=" + L(), {cache: "no-store"})).json(); } catch (e) {}
+      if (j && j.t && j.can_install && window.confirm(j.t.iconfirm)) act({action: "install", confirm: true}); };
+    BOX.appendChild(ib);
     BOX.appendChild(su);
     const how = E("div", "pc-how mut"); how.style.marginTop = "6px"; how.append(E("span", "pc-howl"), E("br"), E("code", "pc-cmd")); BOX.appendChild(how);
     BOX.appendChild(E("div", "pc-th"));
@@ -134,6 +147,10 @@ PI_CLAUDE_PY = r'''import signal as _pcsig
 PC_INSTALL = "curl -fsSL https://claude.ai/install.sh | bash"     # the official way (code.claude.com/docs/en/setup, 05.12.2026)
 PC_MARK = "# MoveEye: claude-api"
 PC_BASHRC_MARK = "# MoveEye: ~/.local/bin für claude-api"
+PC_INST_URL = "https://claude.ai/install.sh"       # the official installation script (the same as PC_INSTALL), nothing else
+PC_INST_MAX = 512 * 1024                           # the script is a few KiB - more is not the script
+PC_INST_S = 600.0                                  # the whole installation at most 10 minutes
+PC_INST_FREE = 500 * 1024 * 1024                   # free space in the home folder before it starts
 PA_DIR = "auftraege"
 PA_SKIP = {"_vorlage", "erledigt"}
 PA_NAME = re.compile(r"^[a-z0-9][a-z0-9._-]{0,59}$")
@@ -165,7 +182,8 @@ Nicht committen, nicht pushen, nicht signieren – MoveEye sendet das Ergebnis s
 PA_RULES_FALLBACK = ("Regeln für Claude Code auf dem Pi (MoveEye): nur quelle/, werkzeuge/, games/ und Texte bearbeiten, nie die gebaute "
                      "Datei webcam_bewegung_X_Y_Z.py von Hand; python3 werkzeuge/bauen.py baut; nur kleine Tests; nie signieren, nie pushen.")
 PC = {"lock": threading.RLock(), "cli": {}, "msg": "", "err": "", "fmt": {}, "polling": False, "poll_t": 0.0, "poll_manual": 0.0,
-      "poll_ok": 0.0, "run": None, "cancel": False, "proc": None, "auto": False}
+      "poll_ok": 0.0, "run": None, "cancel": False, "proc": None, "auto": False,
+      "inst": {"state": "", "step": "", "t0": 0.0}, "inst_bin": ""}
 
 
 # ---- where --------------------------------------------------------------------------------------------------------------------------
@@ -176,14 +194,56 @@ def pc_paths():
             "bashrc": os.path.join(h, ".bashrc"), "profile": os.path.join(h, ".profile")}
 
 
+def pc_home_dirs():
+    """where the official installer and npm put claude - MoveEye runs as a service with a short PATH"""
+    h = dk_home()
+    return [os.path.join(h, ".local", "bin"), os.path.join(h, ".claude", "local"), os.path.join(h, ".npm-global", "bin")]
+
+
+def _pc_exe(p):
+    return bool(p) and os.path.isabs(p) and os.path.isfile(p) and os.access(p, os.X_OK)
+
+
+def pc_login_claude():
+    """`bash -lc 'command -v claude'` of the MoveEye user (his login PATH), cached for 5 min; "" if none.
+    Tests (MW_TEST_CLAUDE_HOME_ONLY): only a path inside HOME counts (never the claude of the test machine)."""
+    now = time.time()
+    with PC["lock"]:
+        c = PC.get("login")
+        if c and now - c[0] < 300:
+            return c[1]
+    p = ""
+    bash = shutil.which("bash") or "/bin/bash"
+    try:
+        r = subprocess.run([bash, "-lc", "command -v claude"], capture_output=True, text=True, timeout=10, stdin=subprocess.DEVNULL,
+                           env=dict(os.environ, HOME=dk_home()), cwd=dk_home())
+        for ln in (r.stdout or "").splitlines():
+            ln = ln.strip()
+            if _pc_exe(ln):
+                p = ln
+                break
+    except (OSError, subprocess.SubprocessError, ValueError):
+        p = ""
+    if p and os.environ.get("MW_TEST_CLAUDE_HOME_ONLY") and not os.path.realpath(p).startswith(dk_home() + os.sep):
+        p = ""
+    with PC["lock"]:
+        PC["login"] = (now, p)
+    return p
+
+
 def pc_claude():
-    """the path of `claude` or "" (tests: only in MW_TEST_CLAUDE_PATH)"""
+    """the path of `claude` or "": PATH, ~/.local/bin, ~/.claude/local, ~/.npm-global/bin, /usr/local/bin, /usr/bin, the login PATH
+    of the MoveEye user, the path the installer named. Tests: MW_TEST_CLAUDE_PATH = only there; MW_TEST_CLAUDE_HOME_ONLY = only HOME."""
     tp = os.environ.get("MW_TEST_CLAUDE_PATH")
     if tp:
-        return shutil.which("claude", path=tp) or ""
-    h = dk_home()
-    extra = [os.path.join(h, ".local", "bin"), "/usr/local/bin", "/usr/bin", os.path.join(h, ".npm-global", "bin")]
-    return shutil.which("claude", path=os.pathsep.join([os.environ.get("PATH") or ""] + extra)) or ""
+        c = shutil.which("claude", path=tp) or ""
+    elif os.environ.get("MW_TEST_CLAUDE_HOME_ONLY"):
+        c = shutil.which("claude", path=os.pathsep.join(pc_home_dirs())) or pc_login_claude()
+    else:
+        c = (shutil.which("claude", path=os.pathsep.join([os.environ.get("PATH") or ""] + pc_home_dirs() + ["/usr/local/bin", "/usr/bin"]))
+             or pc_login_claude())
+    ib = PC.get("inst_bin") or ""                              # the path the official script named (639zzzzzzzt, install)
+    return c or (ib if _pc_exe(ib) else "")
 
 
 def _pc_cli(arg):
@@ -266,7 +326,8 @@ def pc_path_ok():
     return False
 
 
-def pc_script():
+def pc_script(fallback=""):
+    fb = fallback if fallback and re.match(r"^/[A-Za-z0-9._/+-]+$", fallback) else ""
     return "\n".join(["#!/bin/sh", PC_MARK + " - Claude Code mit dem Anthropic-API-Schlüssel, nur für diesen Aufruf.",
                       "# Angelegt von MoveEye (Einstellungen › System › Entwickler-Kopie › Claude Code einrichten). Das normale «claude» bleibt beim Abo.",
                       'KEYFILE="$HOME/.config/claude-api/key"',
@@ -274,10 +335,17 @@ def pc_script():
                       '  echo "claude-api: kein Schlüssel in $KEYFILE - in MoveEye «Claude Code einrichten»." >&2',
                       "  exit 1", "fi",
                       'ANTHROPIC_API_KEY="$(cat "$KEYFILE")"', "export ANTHROPIC_API_KEY",
+                      "# claude: the path MoveEye found (MW_CLAUDE), otherwise PATH, then ~/.local/bin, ~/.claude/local, ~/.npm-global/bin",
+                      'CL=""']
+                     + (['MW_CLAUDE="%s"' % fb, '[ ! -x "$MW_CLAUDE" ] || CL="$MW_CLAUDE"'] if fb else []) + [
+                      '[ -n "$CL" ] || CL="$(command -v claude 2>/dev/null)"',
+                      'for D in "$HOME/.local/bin" "$HOME/.claude/local" "$HOME/.npm-global/bin"; do',
+                      '  [ -n "$CL" ] || [ ! -x "$D/claude" ] || CL="$D/claude"', "done",
+                      '[ -n "$CL" ] || CL=claude',
                       'TOP="$(git rev-parse --show-toplevel 2>/dev/null)"',
                       'if [ -n "$TOP" ] && [ -f "$TOP/CLAUDE_PI.md" ]; then',
-                      '  exec claude --append-system-prompt "$(cat "$TOP/CLAUDE_PI.md")" "$@"', "fi",
-                      'exec claude "$@"', ""])
+                      '  exec "$CL" --append-system-prompt "$(cat "$TOP/CLAUDE_PI.md")" "$@"', "fi",
+                      'exec "$CL" "$@"', ""])
 
 
 def _pc_write(path, data, mode):
@@ -308,7 +376,7 @@ def pc_setup(confirm=False):
         os.chmod(P["kdir"], 0o700)
         _pc_write(P["key"], key + "\n", 0o600)
         os.makedirs(P["bdir"], exist_ok=True)
-        _pc_write(P["bin"], pc_script(), 0o755)
+        _pc_write(P["bin"], pc_script(pc_claude()), 0o755)
         if not pc_path_ok():
             with open(P["bashrc"], "a", encoding="utf-8") as f:
                 f.write("\n" + PC_BASHRC_MARK + "\ncase \":$PATH:\" in *\":$HOME/.local/bin:\"*) ;; *) PATH=\"$HOME/.local/bin:$PATH\" ;; esac\n")
@@ -321,6 +389,250 @@ def pc_setup(confirm=False):
     PC["fmt"] = {}
     return True, ("Set up: key taken over, shortcut claude-api ready. ~/.bashrc extended (~/.local/bin in PATH) - open a new terminal." if extra
                   else "Set up: key taken over, shortcut claude-api ready.")
+
+
+# ---- install Claude Code: the official script, as the MoveEye user, no sudo -----------------------------------------------------------
+def pc_inst_url():
+    """the official script; tests may point to a local stand-in (only 127.0.0.1 / localhost)"""
+    t = os.environ.get("MW_TEST_PC_INSTALL_URL") or ""
+    if t:
+        try:
+            from urllib.parse import urlsplit
+            if (urlsplit(t).hostname or "") in ("127.0.0.1", "localhost"):
+                return t
+        except ValueError:
+            pass
+    return PC_INST_URL
+
+
+def pc_user():
+    try:
+        import pwd
+        return pwd.getpwuid(os.geteuid()).pw_name
+    except (ImportError, KeyError, AttributeError):
+        return os.environ.get("USER") or "?"
+
+
+def pc_other_install():
+    """"" or what else is installing right now (never two at once)"""
+    g = globals()
+    chk = (("PDFT", lambda x: x.get("busy"), "PDF reading"), ("VL", lambda x: x.get("inst") == "running", "Read aloud"),
+           ("PIPER", lambda x: x.get("install") == "running", "Piper"), ("SOUNDEV", lambda x: x.get("install") == "running", "sound recognition"),
+           ("BIO", lambda x: x.get("install") == "running", "species"),
+           ("BLINKI_BUILDS", lambda x: any(v[0].get("install") == "running" for v in x.values()), "Blinki / Whisper"))
+    for name, f, what in chk:
+        try:
+            if name in g and f(g[name]):
+                return what
+        except Exception:
+            pass
+    return ""
+
+
+def pc_inst_why():
+    """"" = may install now, otherwise the English reason"""
+    why = dk_platform()
+    if why:
+        return why
+    if pc_claude():
+        return "Claude Code is installed already."
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        return "MoveEye runs as root - Claude Code would belong to root. Install it in a terminal as your user."
+    if PC["inst"].get("state") == "running":
+        return "Claude Code is being installed …"
+    if PC["run"]:
+        return "Another task is running."
+    if not dk_quiet():
+        return "Not during an alarm - try again in a few minutes."
+    if pc_other_install():
+        return "Another installation is running - try again in a few minutes."
+    if (STATE.get("net") or {}).get("online") is False:
+        return "No internet - try again with internet."
+    try:
+        if shutil.disk_usage(dk_home()).free < PC_INST_FREE:
+            return "Not enough free space (at least 500 MB needed)."
+    except OSError:
+        pass
+    return ""
+
+
+def pc_scrub(s):
+    """a line of the script output for the log: no keys, no long tokens, short"""
+    s = re.sub(r"sk-ant-[A-Za-z0-9_-]+", "sk-ant-•••", str(s or ""))
+    s = re.sub(r"[A-Za-z0-9_-]{32,}", "•••", s)
+    s = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", s)
+    return s.strip()[:160]
+
+
+def pc_inst_path(out):
+    """the path of claude the script names in its output (e.g. «Location: ~/.local/bin/claude»), "" if none is there"""
+    h = dk_home()
+    for m in re.finditer(r"(~|/)[A-Za-z0-9._/+-]*/claude(?![A-Za-z0-9._-])", out or ""):
+        p = m.group(0)
+        p = os.path.join(h, p[2:]) if p.startswith("~/") else p
+        if os.path.isfile(p) and os.access(p, os.X_OK):
+            return p
+    return ""
+
+
+def _pc_inst_fetch():
+    """-> (script bytes or None, English reason)"""
+    import ssl
+    import urllib.request
+    import urllib.error
+    url = pc_inst_url()
+    try:
+        rq = urllib.request.Request(url, headers={"User-Agent": "MoveEye/" + APP_VERSION})
+        ctx = ssl.create_default_context()                            # certificate and host name checked
+        with urllib.request.urlopen(rq, timeout=60, context=ctx) as r:
+            data = r.read(PC_INST_MAX + 1)
+    except urllib.error.HTTPError as e:
+        return None, "claude.ai did not deliver the installation script - try again later."
+    except ssl.SSLError:
+        return None, "The certificate of claude.ai could not be checked - nothing was run."
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        if isinstance(getattr(e, "reason", None), ssl.SSLError):
+            return None, "The certificate of claude.ai could not be checked - nothing was run."
+        return None, "No internet or claude.ai not reachable - try again later."
+    if len(data) > PC_INST_MAX:
+        return None, "The download is too big for the installation script - nothing was run."
+    if not data.startswith(b"#!"):
+        return None, "The download is not a script - nothing was run."
+    return data, ""
+
+
+def _pc_inst_work():
+    I = PC["inst"]
+    t0 = time.time()
+    tmp, out, rc, why, ok_ = "", "", 1, "", False
+    try:
+        I["step"] = "download"
+        data, why = _pc_inst_fetch()
+        if data is not None:
+            import tempfile
+            tmp = tempfile.mkdtemp(prefix="mw-claude-install-")
+            os.chmod(tmp, 0o700)
+            sp = os.path.join(tmp, "install.sh")
+            with open(sp, "wb") as f:
+                f.write(data)
+            lp = os.path.join(tmp, "out.txt")
+            I["step"] = "run"
+            env = {k: v for k, v in os.environ.items() if not re.search(r"KEY|TOKEN|SECRET|PASS", k, re.I)}
+            env.update(HOME=dk_home(), NO_COLOR="1", TERM="dumb")
+            with open(lp, "wb") as lf:
+                pr = subprocess.Popen(["bash", sp], cwd=dk_home(), env=env, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT,
+                                      start_new_session=True)
+                left = PC_INST_S - (time.time() - t0)
+                try:
+                    rc = pr.wait(timeout=max(5.0, left))
+                except subprocess.TimeoutExpired:
+                    rc = 124
+                    for sg in (_pcsig.SIGTERM, _pcsig.SIGKILL):
+                        try:
+                            os.killpg(pr.pid, sg)
+                        except OSError:
+                            pass
+                        try:
+                            pr.wait(timeout=10)
+                            break
+                        except subprocess.TimeoutExpired:
+                            pass
+            with open(lp, "rb") as f:
+                out = f.read(200000).decode("utf-8", "replace")
+            ib = pc_inst_path(out)
+            if ib:
+                PC["inst_bin"] = ib
+            with PC["lock"]:
+                PC["cli"].clear()
+                PC.pop("login", None)
+            low = out.lower()
+            c = pc_claude()
+            if rc == 0 and c:
+                ok_ = True
+            elif rc == 124:
+                why = "The installation took longer than 10 minutes - stopped."
+            elif "no space left" in low or "disk full" in low:
+                why = "Not enough free space (at least 500 MB needed)."
+            elif re.search(r"could not resolve|curl: \((6|7|28|35|56)\)|network is unreachable|temporary failure", low):
+                why = "No internet or claude.ai not reachable - try again later."
+            elif rc == 0:
+                why = "The installation script ran, but claude is not found."
+            else:
+                why = "The installation script reported an error - see the log."
+    except Exception as e:
+        why = "The installation script reported an error - see the log."
+        out = out or e.__class__.__name__
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+    secs = int(time.time() - t0)
+    tail = " | ".join(pc_scrub(x) for x in (out or "").strip().splitlines()[-3:] if x.strip())[:400]
+    if ok_:
+        c = pc_claude()
+        v = pc_version() or "?"
+        pc_api_sync(c)                                             # our shortcut: exactly this claude, the key stays
+        log_event("sys", "Claude Code: installed with the official script (version %s, %s, %d s, by the administrator)" % (v, c, secs))
+        I.update(state="done", step="", t_end=time.time())
+        api = pc_short_ok() and pc_api_target() == os.path.realpath(c)
+        PC.update(msg="Claude Code installed (version {v}) - {p}. The shortcut claude-api uses it." if api else "Claude Code installed (version {v}) - {p}",
+                  err="", fmt={"v": v, "p": c.replace(dk_home(), "~", 1)})
+    else:
+        log_event("sys", "Claude Code: installation failed: %s (exit %s, %d s)%s" % (why, rc, secs, (" - " + tail) if tail else ""))
+        I.update(state="failed", step="", t_end=time.time())
+        PC.update(msg="", err=why, fmt={})
+    return ok_
+
+
+def pc_api_target():
+    """the claude the shortcut claude-api would start (like its own lookup: PATH, ~/.local/bin, the fallback in it), "" if none"""
+    P = pc_paths()
+    try:
+        txt = open(P["bin"], encoding="utf-8").read(8000)
+    except (OSError, UnicodeDecodeError):
+        return ""
+    m = re.search(r'^MW_CLAUDE="(/[^"]+)"$', txt, re.M)
+    c = m.group(1) if m and _pc_exe(m.group(1)) else ""
+    if not c:
+        tp = os.environ.get("MW_TEST_CLAUDE_PATH")
+        c = shutil.which("claude", path=tp if tp else os.environ.get("PATH") or "") or ""
+    if not c:
+        c = next((os.path.join(d, "claude") for d in pc_home_dirs() if _pc_exe(os.path.join(d, "claude"))), "")
+    return os.path.realpath(c) if c else ""
+
+
+def pc_api_sync(c=None):
+    """our shortcut claude-api always starts exactly the claude MoveEye uses (rewritten when it points elsewhere; the key stays)"""
+    c = pc_claude() if c is None else c
+    if not c or not pc_short_ok() or not re.match(r"^/[A-Za-z0-9._/+-]+$", c):
+        return False
+    try:
+        if ('\nMW_CLAUDE="%s"\n' % c) in open(pc_paths()["bin"], encoding="utf-8").read(8000):
+            return False
+    except (OSError, UnicodeDecodeError):
+        return False
+    try:
+        _pc_write(pc_paths()["bin"], pc_script(c), 0o755)
+        return True
+    except OSError:
+        return False
+
+
+def pc_install(confirm=False, wait=False):
+    """«⬇ Install Claude Code»: -> (started, English message / reason)"""
+    if confirm is not True:
+        return False, "Please confirm first."
+    with PC["lock"]:
+        why = pc_inst_why()
+        if why:
+            return False, why
+        PC["inst"] = {"state": "running", "step": "", "t0": time.time()}
+        PC.update(msg="", err="")
+    log_event("sys", "Claude Code: installation started (official script %s, user %s, by the administrator)" % (pc_inst_url(), pc_user()))
+    if wait:
+        _pc_inst_work()
+    else:
+        threading.Thread(target=_pc_inst_work, daemon=True, name="pi-claude-install").start()
+    return True, "Installing Claude Code …"
 
 
 # ---- tasks: what is on GitHub -------------------------------------------------------------------------------------------------------
@@ -934,11 +1246,17 @@ def pc_state(lang=None):
             lines.append(trf("Claude Code: installed ({v})", L, v=s["version"] or "?"))
         else:
             lines.append(trf("Claude Code is not installed. Official way (in a terminal on the Pi): {cmd} - then open a new terminal and check with: claude --version", L, cmd=PC_INSTALL))
+        I = PC["inst"]
+        if I.get("state") == "running":
+            lines.append(trf("⬇ Installing Claude Code … ({step}, {s} s)", L, step=tr("download" if I.get("step") == "download" else "installation script runs", L),
+                             s=int(time.time() - float(I.get("t0") or time.time()))))
         kf = pc_key_file()
         s["key"] = bool(kf)
         lines.append(tr("Key: taken over from MoveEye (~/.config/claude-api/key)", L) if kf and kf == pc_mw_key() else
                      tr("Key: in ~/.config/claude-api/key (not the one of MoveEye)", L) if kf else
                      tr("Key: not taken over yet", L) if s["mwkey"] else tr("Key: MoveEye has no Anthropic key (Blinki › Cloud, format «Anthropic Messages»)", L))
+        if s["claude"]:
+            pc_api_sync()
         s["short"], s["path"] = pc_short_ok(), pc_path_ok()
         lines.append(tr("Shortcut claude-api: ready", L) if s["short"] else tr("Shortcut claude-api: not there yet", L))
     tasks = []
@@ -959,15 +1277,18 @@ def pc_state(lang=None):
     path, _w = dk_check_dir()
     raw = str(CFG.get("devcopy_dir") or "")
     fmt = dict(PC.get("fmt") or {})
-    return {"ok": True, "can": not plat, "setup": s, "lines": lines, "tasks": tasks, "running": PC["run"] or "", "polling": PC["polling"],
+    inst = PC["inst"].get("state") == "running"
+    can_i = not plat and not s["claude"] and not inst and not (hasattr(os, "geteuid") and os.geteuid() == 0)
+    return {"ok": True, "can": not plat, "can_install": can_i, "installing": inst, "setup": s, "lines": lines, "tasks": tasks, "running": PC["run"] or "", "polling": PC["polling"],
             "last": (trf("last checked: {t}", L, t=time.strftime("%H:%M", time.localtime(PC["poll_ok"]))) if PC["poll_ok"] else tr("not checked yet", L)),
             "msg": _dk_t(PC["msg"], L, fmt) if PC["msg"] else "", "err": _dk_t(PC["err"], L, fmt) if PC["err"] else "",
             "cmd": "cd " + (raw if raw.startswith("~") else path or raw) + " && claude-api",
             "t": {k: tr(v, L) for k, v in (("setup", "🤖 Set up Claude Code"), ("how", "With the API key (costs go to the key, not to your subscription):"),
                                            ("confirm", "Take over the Anthropic key stored in MoveEye into ~/.config/claude-api/key (only readable by you) and create the shortcut claude-api? Normal «claude» stays with your subscription."),
                                            ("tasks", "📋 Tasks for Claude Code"), ("check", "🔄 Check now"), ("none", "No open tasks."), ("start", "▶ Start"),
-                                           ("decline", "Decline"), ("cancel", "⏹ Cancel"),
-                                           ("tnote", "Runs only after your click; only while the protection is off and there is no alarm (otherwise it waits). Claude Code works in the developer copy, the result comes as a submission (einsendung/…)."))}}
+                                           ("decline", "Decline"), ("cancel", "⏹ Cancel"), ("install", "⬇ Install Claude Code"),
+                                           ("tnote", "Runs only after your click; only while the protection is off and there is no alarm (otherwise it waits). Claude Code works in the developer copy, the result comes as a submission (einsendung/…)."))}
+                  | {"iconfirm": trf("Install Claude Code? MoveEye loads the official installation script from claude.ai (https://claude.ai/install.sh) and runs it as user {u}, without sudo (at most 10 minutes).", L, u=pc_user())}}
 
 
 def pc_api(d, lang=None):
@@ -976,6 +1297,10 @@ def pc_api(d, lang=None):
     L = norm_lang(lang) if lang else cur_lang()
     if a == "setup":
         ok_, m = pc_setup((d or {}).get("confirm"))
+    elif a == "install":
+        ok_, m = pc_install((d or {}).get("confirm"), wait=bool((d or {}).get("wait")) and bool(os.environ.get("MW_TEST_PC_INSTALL_URL")))
+        if ok_ and PC["inst"].get("state") != "running":           # finished in this thread (tests): the result stays
+            m = ""
     elif a == "check":
         ok_, m = pa_poll(force=True, wait=bool((d or {}).get("wait")))
         ok_ = ok_ or not m
@@ -1063,7 +1388,13 @@ def _pc_tk_panel(app, sbody):
         from tkinter import messagebox
         if messagebox.askyesno("MoveEye", t["confirm"], parent=app.root):
             paint(pc_api({"action": "setup", "confirm": True}))
-    W = {"setup": ttk.Button(box, text=t["setup"], command=setup)}
+    def install():
+        from tkinter import messagebox
+        j = pc_state()
+        if j.get("can_install") and messagebox.askyesno("MoveEye", j["t"]["iconfirm"], parent=app.root):
+            paint(pc_api({"action": "install", "confirm": True}))
+    W = {"inst": ttk.Button(box, text=t["install"], command=install), "setup": ttk.Button(box, text=t["setup"], command=setup)}
+    W["inst"].pack(fill="x", pady=(4, 0))
     W["setup"].pack(fill="x", pady=(4, 0))
     how = ttk.Label(box, text="", style="Mut.TLabel", wraplength=330, justify="left"); how.pack(anchor="w", pady=(4, 0))
     ttk.Label(box, text=t["tasks"]).pack(anchor="w", pady=(8, 0))
@@ -1076,6 +1407,11 @@ def _pc_tk_panel(app, sbody):
         lines.config(text="\n".join(j["lines"]))
         how.config(text=(j["t"]["how"] + "\n" + j["cmd"]) if j["setup"].get("short") else "")
         W["setup"].state(["disabled"] if (not j["can"] or j["running"]) else ["!disabled"])
+        W["inst"].state(["!disabled"] if j.get("can_install") else ["disabled"])
+        if j.get("can_install") or j.get("installing"):
+            W["inst"].pack(fill="x", pady=(4, 0), before=W["setup"])
+        else:
+            W["inst"].pack_forget()
         for w_ in tl.winfo_children():
             w_.destroy()
         if not j["tasks"]:
@@ -1098,7 +1434,7 @@ def _pc_tk_panel(app, sbody):
                 return
             j = pc_state()
             paint(j)
-            app.root.after(3000 if (j["running"] or j["polling"]) else 60000, tick)
+            app.root.after(3000 if (j["running"] or j["polling"] or j.get("installing")) else 60000, tick)
         except Exception:
             pass
     paint(s0)
@@ -1120,8 +1456,11 @@ def pi_claude_selftest():
     assert p["title"] == "Knopf grösser" and p["budget"] == 2.5 and p["von"] == "Koordinator"
     assert pa_parse("x", "- **Budget USD:** 99")["budget"] == PA_MAX_BUDGET and pa_parse("x", "")["budget"] == PA_DEF_BUDGET
     assert not PA_NAME.match("../x") and not PA_NAME.match("A b") and PA_NAME.match("knopf-2")
+    assert PC_INST_URL == "https://claude.ai/install.sh" and PC_INST_URL in PC_INSTALL, "only the official script"
+    assert pc_install(False)[0] is False and pc_scrub("x sk-ant-api03-abcdef y") == "x sk-ant-••• y"
+    assert ".pc-inst" in WEB_PAGE and "pc_install" in globals()
     assert "Bash(git push *)" in PA_DENY and "Bash(*--signieren*)" in PA_DENY and pc_setup(False)[0] is False
-    return "only the administrator, never with an app key / in operator mode, setup only after confirmation, task fields, budget cap, git push / signing denied, texts"
+    return "only the administrator, never with an app key / in operator mode, setup / install only after confirmation, only the official install script, task fields, budget cap, git push / signing denied, texts"
 
 
 SELFTEST_EXTRA.append(("Claude Code on the Pi: set up + tasks (639zzzzzzzt_pi_claude)", pi_claude_selftest))
@@ -1131,11 +1470,11 @@ zd_exec(PI_CLAUDE_PY, "639zzzzzzzt_pi_claude.py")
 
 # ---- the manual: one paragraph after the developer copy ------------------------------------------------------------------------------
 HELP_PC = {
-    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst den offiziellen Weg: im Terminal <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye lädt nichts selbst herunter), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nur, wenn der Schutz aus ist und kein Alarm läuft (sonst wartet er). Claude Code arbeitet dann in der Entwickler-Kopie (höchstens 45 Min., Budget aus dem Auftrag, Standard 1 US-Dollar, dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht.</p>',
-    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise the official way: in a terminal <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye downloads nothing itself), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and only while the protection is off and there is no alarm (otherwise it waits). Claude Code then works in the developer copy (at most 45 min, budget from the task, by default 1 US dollar, plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too.</p>',
-    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon la voie officielle : dans un terminal <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye ne télécharge rien lui-même), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et seulement si la protection est arrêtée et qu’il n’y a pas d’alarme (sinon elle attend). Claude Code travaille alors dans la copie de développement (45 min au plus, budget de la tâche, par défaut 1 dollar US, plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même.</p>',
-    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti la via ufficiale: in un terminale <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye non scarica nulla da sé), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e solo se la protezione è spenta e non c’è un allarme (altrimenti aspetta). Claude Code lavora allora nella copia per sviluppo (al massimo 45 min, budget dall’incarico, di default 1 dollaro USA, più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto.</p>',
-    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio la via uffiziala: en in terminal <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye na chargia giu nagut sez), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mo sch’il protecziun è deactivà e nagin alarm va (uschiglio spetga ella). Claude Code lavura lura en la copia da svilup (maximalmain 45 min., budget da l’incumbensa, sco standard 1 dollar US, ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport.</p>',
+    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nur, wenn der Schutz aus ist und kein Alarm läuft (sonst wartet er). Claude Code arbeitet dann in der Entwickler-Kopie (höchstens 45 Min., Budget aus dem Auftrag, Standard 1 US-Dollar, dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht.</p>',
+    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and only while the protection is off and there is no alarm (otherwise it waits). Claude Code then works in the developer copy (at most 45 min, budget from the task, by default 1 US dollar, plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too.</p>',
+    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et seulement si la protection est arrêtée et qu’il n’y a pas d’alarme (sinon elle attend). Claude Code travaille alors dans la copie de développement (45 min au plus, budget de la tâche, par défaut 1 dollar US, plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même.</p>',
+    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e solo se la protezione è spenta e non c’è un allarme (altrimenti aspetta). Claude Code lavora allora nella copia per sviluppo (al massimo 45 min, budget dall’incarico, di default 1 dollaro USA, più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto.</p>',
+    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mo sch’il protecziun è deactivà e nagin alarm va (uschiglio spetga ella). Claude Code lavura lura en la copia da svilup (maximalmain 45 min., budget da l’incumbensa, sco standard 1 dollar US, ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport.</p>',
 }
 
 
@@ -1288,6 +1627,63 @@ _HX_PC = {
         "spetgà 24 uras – l’entir temp protecziun activà u alarm"),
     "Claude Code is working on a task …": ("Claude Code arbeitet an einem Auftrag …", "Claude Code travaille sur une tâche …", "Claude Code sta lavorando a un incarico …",
         "Claude Code lavura vi d’ina incumbensa …"),
+    "⬇ Install Claude Code": ("⬇ Claude Code installieren", "⬇ Installer Claude Code", "⬇ Installa Claude Code", "⬇ Installar Claude Code"),
+    "Install Claude Code? MoveEye loads the official installation script from claude.ai (https://claude.ai/install.sh) and runs it as user {u}, without sudo (at most 10 minutes).": (
+        "Claude Code installieren? MoveEye lädt das offizielle Installationsskript von claude.ai (https://claude.ai/install.sh) und führt es als Benutzer {u} aus, ohne sudo (höchstens 10 Minuten).",
+        "Installer Claude Code ? MoveEye télécharge le script d’installation officiel de claude.ai (https://claude.ai/install.sh) et l’exécute en tant qu’utilisateur {u}, sans sudo (10 minutes au plus).",
+        "Installare Claude Code? MoveEye scarica lo script di installazione ufficiale da claude.ai (https://claude.ai/install.sh) e lo esegue come utente {u}, senza sudo (al massimo 10 minuti).",
+        "Installar Claude Code? MoveEye chargia giu il script d’installaziun uffizial da claude.ai (https://claude.ai/install.sh) e al exequescha sco utilisader {u}, senza sudo (maximalmain 10 minutas)."),
+    "⬇ Installing Claude Code … ({step}, {s} s)": ("⬇ Claude Code wird installiert … ({step}, {s} s)", "⬇ Installation de Claude Code … ({step}, {s} s)",
+        "⬇ Installazione di Claude Code … ({step}, {s} s)", "⬇ Claude Code vegn installà … ({step}, {s} s)"),
+    "download": ("Herunterladen", "téléchargement", "download", "chargiar giu"),
+    "installation script runs": ("Installationsskript läuft", "le script d’installation tourne", "lo script di installazione è in corso", "il script d’installaziun va"),
+    "Installing Claude Code …": ("Claude Code wird installiert …", "Installation de Claude Code …", "Installazione di Claude Code …", "Claude Code vegn installà …"),
+    "Claude Code is being installed …": ("Claude Code wird gerade installiert …", "Claude Code est en cours d’installation …", "Claude Code è in fase di installazione …",
+        "Claude Code vegn gist installà …"),
+    "Claude Code is installed already.": ("Claude Code ist schon installiert.", "Claude Code est déjà installé.", "Claude Code è già installato.", "Claude Code è gia installà."),
+    "MoveEye runs as root - Claude Code would belong to root. Install it in a terminal as your user.": (
+        "MoveEye läuft als root – Claude Code gehörte dann root. Bitte im Terminal als dein Benutzer installieren.",
+        "MoveEye tourne en root – Claude Code appartiendrait à root. Installe-le dans un terminal avec ton utilisateur.",
+        "MoveEye gira come root – Claude Code apparterrebbe a root. Installalo in un terminale con il tuo utente.",
+        "MoveEye va sco root – Claude Code appartegness lura a root. Per plaschair installar en in terminal sco tes utilisader."),
+    "Not during an alarm - try again in a few minutes.": ("Nicht während eines Alarms – in ein paar Minuten nochmals versuchen.",
+        "Pas pendant une alarme – réessaie dans quelques minutes.", "Non durante un allarme – riprova tra qualche minuto.",
+        "Betg durant in alarm – emprova anc ina giada en paucas minutas."),
+    "Another installation is running - try again in a few minutes.": ("Eine andere Installation läuft – in ein paar Minuten nochmals versuchen.",
+        "Une autre installation est en cours – réessaie dans quelques minutes.", "È in corso un’altra installazione – riprova tra qualche minuto.",
+        "Ina autra installaziun è en funcziun – emprova anc ina giada en paucas minutas."),
+    "No internet - try again with internet.": ("Kein Internet – mit Internet nochmals versuchen.", "Pas d’internet – réessaie avec internet.",
+        "Nessuna connessione internet – riprova con internet.", "Nagin internet – emprova anc ina giada cun internet."),
+    "Not enough free space (at least 500 MB needed).": ("Zu wenig freier Platz (mindestens 500 MB nötig).", "Pas assez d’espace libre (au moins 500 Mo nécessaires).",
+        "Spazio libero insufficiente (servono almeno 500 MB).", "Memia pauc plaz liber (i dovra almain 500 MB)."),
+    "claude.ai did not deliver the installation script - try again later.": ("claude.ai hat das Installationsskript nicht geliefert – später nochmals versuchen.",
+        "claude.ai n’a pas fourni le script d’installation – réessaie plus tard.", "claude.ai non ha fornito lo script di installazione – riprova più tardi.",
+        "claude.ai n’ha betg furnì il script d’installaziun – emprova pli tard."),
+    "The certificate of claude.ai could not be checked - nothing was run.": ("Das Zertifikat von claude.ai liess sich nicht prüfen – nichts ausgeführt.",
+        "Le certificat de claude.ai n’a pas pu être vérifié – rien n’a été exécuté.", "Non è stato possibile verificare il certificato di claude.ai – nulla è stato eseguito.",
+        "Il certificat da claude.ai n’ha betg pudì vegnir controllà – nagut exequì."),
+    "No internet or claude.ai not reachable - try again later.": ("Kein Internet oder claude.ai nicht erreichbar – später nochmals versuchen.",
+        "Pas d’internet ou claude.ai injoignable – réessaie plus tard.", "Nessuna connessione o claude.ai non raggiungibile – riprova più tardi.",
+        "Nagin internet u claude.ai betg cuntanschibel – emprova pli tard."),
+    "The download is too big for the installation script - nothing was run.": ("Der Download ist zu gross für das Installationsskript – nichts ausgeführt.",
+        "Le téléchargement est trop gros pour le script d’installation – rien n’a été exécuté.", "Il download è troppo grande per lo script di installazione – nulla è stato eseguito.",
+        "La chargiada è memia gronda per il script d’installaziun – nagut exequì."),
+    "The download is not a script - nothing was run.": ("Der Download ist kein Skript – nichts ausgeführt.", "Le téléchargement n’est pas un script – rien n’a été exécuté.",
+        "Il download non è uno script – nulla è stato eseguito.", "La chargiada n’è betg in script – nagut exequì."),
+    "The installation took longer than 10 minutes - stopped.": ("Die Installation dauerte länger als 10 Minuten – abgebrochen.",
+        "L’installation a duré plus de 10 minutes – arrêtée.", "L’installazione è durata più di 10 minuti – interrotta.",
+        "L’installaziun ha durà dapli che 10 minutas – interrutta."),
+    "The installation script ran, but claude is not found.": ("Das Installationsskript lief, aber claude wird nicht gefunden.",
+        "Le script d’installation a tourné, mais claude est introuvable.", "Lo script di installazione è stato eseguito, ma claude non si trova.",
+        "Il script d’installaziun è ì, ma claude na vegn betg chattà."),
+    "The installation script reported an error - see the log.": ("Das Installationsskript hat einen Fehler gemeldet – siehe Protokoll.",
+        "Le script d’installation a signalé une erreur – voir le journal.", "Lo script di installazione ha segnalato un errore – vedi il protocollo.",
+        "Il script d’installaziun ha annunzià ina errur – vesair il protocol."),
+    "Claude Code installed (version {v}) - {p}": ("Claude Code installiert (Version {v}) – {p}", "Claude Code installé (version {v}) – {p}",
+        "Claude Code installato (versione {v}) – {p}", "Claude Code installà (versiun {v}) – {p}"),
+    "Claude Code installed (version {v}) - {p}. The shortcut claude-api uses it.": ("Claude Code installiert (Version {v}) – {p}. Der Kurzbefehl claude-api benutzt es.",
+        "Claude Code installé (version {v}) – {p}. Le raccourci claude-api l’utilise.", "Claude Code installato (versione {v}) – {p}. Il comando breve claude-api lo usa.",
+        "Claude Code installà (versiun {v}) – {p}. Il cumond curt claude-api al dovra."),
 }
 for _k, _v in _HX_PC.items():
     DE.setdefault(_k, _v[0])
