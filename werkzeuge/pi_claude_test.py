@@ -397,8 +397,9 @@ def teil_b(datei, tmp, browser, bilder):
                     if row.count() > 0:
                         row.scroll_into_view_if_needed(); row.click(); pg.wait_for_timeout(500)
                     pg.wait_for_function("() => { const b = document.getElementById('pcpanel'); return b && b.offsetParent !== null; }", timeout=15000)
-                    pg.wait_for_function("() => /Claude Code einrichten/.test((document.querySelector('#pcpanel .pc-setup') || {}).textContent || '')", timeout=30000)
-                    txt = pg.inner_text("#pcpanel")
+                    vis = "[...document.querySelectorAll('#pcpanel')].find(b => b.offsetParent !== null)"
+                    pg.wait_for_function("() => { const b = %s; return b && /Claude Code einrichten/.test(b.innerText) && /Keine offenen/.test(b.innerText); }" % vis, timeout=30000)
+                    txt = pg.evaluate("() => (%s || {}).innerText || ''" % vis)
                     ok("install.sh" in txt and "Aufträge für Claude Code" in txt and "Jetzt prüfen" in txt and "Keine offenen Aufträge" in txt,
                        "%s: Karte Claude Code unter der Entwickler-Kopie (%s)" % (name, txt[:200].replace("\n", " | ")))
                     pg.locator("#pcpanel").scroll_into_view_if_needed()
