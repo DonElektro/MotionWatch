@@ -1,7 +1,7 @@
 {
- "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 9, Zweig geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
- "glb_sha256": "0ecf62a57ebae9c6106ec000b12628800cb2e73ee1e2008453da9145b76ebf5f",
- "dreiecke": 106573,
+ "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 11, Zweig geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
+ "glb_sha256": "2e55fb17697ffdf761bf6911e371dcacabddb2fea4ddd111f424a45c84d41878",
+ "dreiecke": 112857,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -84,21 +84,21 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 3050,
+   "dreiecke": 2958,
    "mitte": [
-    -0.0301,
+    -0.0305,
     -0.0125,
-    -0.0
+    0.0
    ],
    "groesse": [
-    0.0601,
+    0.0609,
     0.063,
     0.028
    ],
    "explosion": [
-    -0.0181,
+    -0.0183,
     0.095,
-    -0.0
+    0.0
    ]
   },
   {
@@ -108,19 +108,19 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 4071,
+   "dreiecke": 4077,
    "mitte": [
-    0.0301,
+    0.0305,
     -0.0125,
     -0.0
    ],
    "groesse": [
-    0.0601,
+    0.0609,
     0.063,
     0.028
    ],
    "explosion": [
-    0.0181,
+    0.0183,
     0.105,
     -0.0
    ]
@@ -132,19 +132,19 @@
    "farbe": "#e8892a",
    "aussen": true,
    "druck": true,
-   "dreiecke": 10441,
+   "dreiecke": 10695,
    "mitte": [
-    -0.0218,
+    -0.0225,
     0.005,
     -0.0138
    ],
    "groesse": [
-    0.0637,
     0.064,
-    0.0475
+    0.064,
+    0.0476
    ],
    "explosion": [
-    -0.0131,
+    -0.0135,
     0.135,
     -0.0083
    ]
@@ -156,21 +156,21 @@
    "farbe": "#e8892a",
    "aussen": true,
    "druck": true,
-   "dreiecke": 2573,
+   "dreiecke": 2630,
    "mitte": [
-    -0.0055,
+    -0.0062,
     0.005,
-    -0.0136
+    -0.0134
    ],
    "groesse": [
     0.0381,
-    0.0598,
-    0.0469
+    0.0594,
+    0.0471
    ],
    "explosion": [
-    -0.0033,
+    -0.0037,
     0.135,
-    -0.0082
+    -0.008
    ]
   },
   {
@@ -180,21 +180,21 @@
    "farbe": "#5d6670",
    "aussen": true,
    "druck": true,
-   "dreiecke": 5452,
+   "dreiecke": 6270,
    "mitte": [
     0.0366,
-    0.0053,
-    0.0059
+    0.0041,
+    0.0024
    ],
    "groesse": [
-    0.0352,
-    0.0549,
-    0.0417
+    0.0367,
+    0.0666,
+    0.0355
    ],
    "explosion": [
     0.022,
     0.14,
-    0.0035
+    0.0014
    ]
   },
   {
@@ -300,21 +300,21 @@
    "farbe": "#f2f2ea",
    "aussen": true,
    "druck": true,
-   "dreiecke": 744,
+   "dreiecke": 760,
    "mitte": [
-    0.0386,
-    0.0357,
-    -0.0019
+    0.0358,
+    0.0461,
+    0.0109
    ],
    "groesse": [
     0.014,
     0.0087,
-    0.0144
+    0.0143
    ],
    "explosion": [
-    0.0232,
+    0.0215,
     0.15,
-    -0.0011
+    0.0065
    ]
   },
   {
@@ -588,19 +588,19 @@
    "farbe": "#2f8a4a",
    "aussen": false,
    "druck": false,
-   "dreiecke": 904,
+   "dreiecke": 902,
    "mitte": [
-    -0.0042,
+    -0.005,
     0.017,
     -0.016
    ],
    "groesse": [
-    0.025,
+    0.0249,
     0.024,
     0.004
    ],
    "explosion": [
-    -0.0025,
+    -0.003,
     0.14,
     -0.0096
    ]
@@ -612,9 +612,9 @@
    "farbe": "#2f6b3a",
    "aussen": false,
    "druck": false,
-   "dreiecke": 1780,
+   "dreiecke": 1792,
    "mitte": [
-    -0.0193,
+    -0.02,
     -0.011,
     -0.0147
    ],
@@ -624,7 +624,7 @@
     0.0086
    ],
    "explosion": [
-    -0.0116,
+    -0.012,
     0.14,
     -0.0088
    ]
@@ -636,19 +636,19 @@
    "farbe": "#2b5fb3",
    "aussen": false,
    "druck": false,
-   "dreiecke": 916,
+   "dreiecke": 906,
    "mitte": [
-    -0.0398,
+    -0.0405,
     -0.0004,
     0.0
    ],
    "groesse": [
     0.0299,
-    0.0323,
+    0.0324,
     0.0124
    ],
    "explosion": [
-    -0.0239,
+    -0.0243,
     0.13,
     0.0
    ]
@@ -756,9 +756,9 @@
    "farbe": "#b0b4b8",
    "aussen": false,
    "druck": false,
-   "dreiecke": 788,
+   "dreiecke": 878,
    "mitte": [
-    0.0163,
+    0.0155,
     0.005,
     0.0
    ],
@@ -768,7 +768,7 @@
     0.0188
    ],
    "explosion": [
-    0.0098,
+    0.0093,
     0.105,
     0.0
    ]
@@ -780,21 +780,21 @@
    "farbe": "#c0c4c8",
    "aussen": false,
    "druck": false,
-   "dreiecke": 298,
+   "dreiecke": 186,
    "mitte": [
-    0.0514,
+    0.0559,
     0.005,
-    -0.0
+    0.0
    ],
    "groesse": [
-    0.0176,
+    0.01,
     0.005,
     0.005
    ],
    "explosion": [
-    0.0308,
+    0.0335,
     0.14,
-    -0.0
+    0.0
    ]
   },
   {
@@ -804,21 +804,21 @@
    "farbe": "#e8e8e8",
    "aussen": false,
    "druck": false,
-   "dreiecke": 1074,
+   "dreiecke": 856,
    "mitte": [
-    0.0386,
-    0.0171,
-    -0.005
+    0.0387,
+    0.022,
+    -0.0088
    ],
    "groesse": [
-    0.0201,
-    0.02,
-    0.0142
+    0.0202,
+    0.0202,
+    0.01
    ],
    "explosion": [
     0.0232,
     0.145,
-    -0.003
+    -0.0053
    ]
   },
   {
@@ -828,69 +828,117 @@
    "farbe": "#5a2a2a",
    "aussen": false,
    "druck": false,
-   "dreiecke": 1022,
+   "dreiecke": 822,
    "mitte": [
-    0.0386,
-    -0.0097,
-    -0.005
+    0.0387,
+    -0.012,
+    -0.0088
    ],
    "groesse": [
-    0.0201,
-    0.0201,
-    0.0142
+    0.0202,
+    0.0202,
+    0.01
    ],
    "explosion": [
     0.0232,
     0.145,
-    -0.003
+    -0.0053
    ]
   },
   {
-   "id": "hs_w",
+   "id": "klotz",
    "nr": "",
    "gruppe": "tilt",
    "farbe": "#b0b4b8",
    "aussen": false,
    "druck": false,
-   "dreiecke": 1537,
+   "dreiecke": 4994,
    "mitte": [
-    0.0388,
-    0.0171,
-    0.0137
+    0.0387,
+    0.005,
+    0.0064
    ],
    "groesse": [
-    0.0233,
-    0.0235,
-    0.0143
+    0.024,
+    0.064,
+    0.019
    ],
    "explosion": [
-    0.0233,
+    0.0232,
     0.145,
-    0.0082
+    0.0038
    ]
   },
   {
-   "id": "hs_ir",
+   "id": "star_w",
    "nr": "",
    "gruppe": "tilt",
-   "farbe": "#b0b4b8",
+   "farbe": "#f0f0f0",
    "aussen": false,
    "druck": false,
-   "dreiecke": 1506,
+   "dreiecke": 702,
    "mitte": [
     0.0388,
-    -0.0099,
-    0.0137
+    0.022,
+    -0.0011
    ],
    "groesse": [
-    0.0238,
-    0.0235,
-    0.0143
+    0.02,
+    0.02,
+    0.0041
    ],
    "explosion": [
     0.0233,
-    0.145,
-    0.0082
+    0.147,
+    -0.0007
+   ]
+  },
+  {
+   "id": "star_ir",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#f0f0f0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 696,
+   "mitte": [
+    0.0388,
+    -0.012,
+    -0.0013
+   ],
+   "groesse": [
+    0.0202,
+    0.0202,
+    0.0044
+   ],
+   "explosion": [
+    0.0233,
+    0.147,
+    -0.0008
+   ]
+  },
+  {
+   "id": "lhdeckel",
+   "nr": "19",
+   "gruppe": "tilt",
+   "farbe": "#5d6670",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 2380,
+   "mitte": [
+    0.0387,
+    0.0399,
+    0.0023
+   ],
+   "groesse": [
+    0.0305,
+    0.0061,
+    0.0352
+   ],
+   "explosion": [
+    0.0232,
+    0.152,
+    0.0014
    ]
   },
   {
@@ -900,19 +948,19 @@
    "farbe": "#c0c4c8",
    "aussen": false,
    "druck": false,
-   "dreiecke": 1157,
+   "dreiecke": 1159,
    "mitte": [
-    0.0169,
+    0.0162,
     0.005,
     -0.0
    ],
    "groesse": [
-    0.02,
+    0.0195,
     0.01,
     0.01
    ],
    "explosion": [
-    0.0101,
+    0.0097,
     0.135,
     -0.0
    ]
@@ -924,9 +972,9 @@
    "farbe": "#b0b4b8",
    "aussen": false,
    "druck": false,
-   "dreiecke": 426,
+   "dreiecke": 360,
    "mitte": [
-    0.0577,
+    0.0584,
     0.005,
     0.0
    ],
@@ -936,7 +984,7 @@
     0.0108
    ],
    "explosion": [
-    0.0346,
+    0.035,
     0.105,
     0.0
    ]
