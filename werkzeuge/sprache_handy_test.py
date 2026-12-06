@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
@@ -113,10 +114,11 @@ IOS_JS = r'''(() => {
   const MODE = %s;
   let G = false; const on = () => { G = true; setTimeout(() => { G = false; }, 0); };
   ["touchend", "click", "keydown", "pointerup"].forEach(e => window.addEventListener(e, on, true));
+  window.__ev = []; ["touchstart", "touchend", "click"].forEach(e => window.addEventListener(e, ev => window.__ev.push([e, (ev.target && ev.target.className) || "", Math.round(performance.now())]), true));
   const P = HTMLMediaElement.prototype.play; window.__plays = [];
   HTMLMediaElement.prototype.play = function () {
     const data = /^data:/.test(this.src || ""), mark = G && (MODE === "ios" || !data), okp = mark || this.__ok;
-    window.__plays.push({data: data, ok: !!okp, tap: G});
+    window.__plays.push({data: data, ok: !!okp, tap: G, t: Math.round(performance.now()), src: data ? "data" : (this.src || "").slice(-12)});
     if (!okp) return Promise.reject(new DOMException("test: like iPhone Safari", "NotAllowedError"));
     if (mark) this.__ok = true;
     return P.call(this);
@@ -137,6 +139,10 @@ def ctx_for(br, mode):
     pg = ctx.new_page(); errs, dialogs = [], []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
+    pg.net = []                                     # for the report when it stays silent: failed requests, console, say / WAV answers
+    pg.on("requestfailed", lambda r: pg.net.append(("FAILED", r.url[-30:], r.failure, round(time.time() % 1000, 2))))
+    pg.on("console", lambda m: pg.net.append(("CONSOLE", m.type, m.text[:200], round(time.time() % 1000, 2))))
+    pg.on("response", lambda r: pg.net.append(("RESP", r.url[-30:], r.status, round(time.time() % 1000, 2))) if "/say" in r.url or ".wav" in r.url else None)
     return ctx, pg, errs, dialogs
 
 
@@ -192,7 +198,15 @@ def teil_b(datei, tmp, bilder):
             pg.locator(".cc-listen").scroll_into_view_if_needed()
             pg.screenshot(path=os.path.join(bilder, "sprache_handy_claude_gesperrt.png"))
             pg.locator(".cc-listen").tap()
-            pg.wait_for_function("() => (window.MWCC.played || 0) >= 2", timeout=40000)
+            try:
+                pg.wait_for_function("() => (window.MWCC.played || 0) >= 2", timeout=40000)
+            except Exception:                        # rare on main (4.39.x): what the page did after the tap, for the cause
+                print("ZUSTAND", pg.evaluate("() => [window.__plays.filter(x => !x.data), window.__ev.slice(-8), window.MWCC.played, window.MWCC.blocked, window.MWCC.spoken, "
+                      "window.MWVoice.st, document.querySelectorAll('.cc-listen').length, !!document.querySelector('.cc-ai .cc-act'), document.getElementById('cc-hint').textContent, "
+                      "Math.round(performance.now())]"))
+                print("NETZ", pg.net[-40:])
+                print("SERVER", open(os.path.join(tmp, "bcfg.log"), errors="replace").read()[-4000:])
+                raise
             ok(pg.locator(".cc-listen").count() == 0, "/claude gesperrt: ein Tippen spielt die Antwort (%d Stücke)" % pg.evaluate("() => window.MWCC.played"))
             pg.wait_for_selector(".cc-ai .cc-act", timeout=40000)
             ok(not errs and not dialogs, "/claude gesperrt: keine JS-Fehler, kein Popup %s %s" % (errs[:2], dialogs[:2]))
