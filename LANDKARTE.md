@@ -2138,7 +2138,7 @@ Status-Anzeige am Pi-Bildschirm (Besitzer 01.12.2026): kleines Kästchen immer o
 - nutzt: 639zzc_datentausch (tausch_fmt, tausch_limits); 210_demo (_is_pi); 639zzzh_homepage (hp_quiet)
 - genutzt von: 1 Teilen
 
-### `639zzzzzzzt_pi_claude.py` · 1294 Zeilen
+### `639zzzzzzzt_pi_claude.py` · 1295 Zeilen
 «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-Claude» (auftraege/ auf GitHub, ▶ Starten nur nach Klick, claude -p in der Entwickler-Kopie mit Budget, Ergebnis als Einsendung), in Einstellungen › System › Entwickler-Kopie (Web + Fenster, nur Administrator).
 - Funktionen: `role_allows`, `_help_pc`, `pc_paths`, `pc_claude`, `_pc_cli`, `pc_version`, `pc_flags`, `pc_mw_key`, `pc_key_file`, `pc_short_ok`, `pc_path_ok`, `pc_script`, `_pc_write`, `pc_setup`, `_pa_file`, `pa_mem`, `pa_mem_put`, `pa_task_set`, `_pa_get`, `pa_parse`, `pa_push`, `_pa_poll_work`, `pa_poll`, `_pa_poll_loop`, `pa_ready`, `pa_check_start`, `pa_budget`, `pa_start`, `pa_decline`, `pa_cancel`, `_pa_rules`, `_pa_scrub`, `pa_run_claude`, `pa_cost`, `pa_chat`, `pa_notiz`, `pa_submit`, `pa_park`, `_pa_finish`, `_pa_worker`, `pc_state`, `pc_api`, `pc_brief`, `smalltv_routes`, `_pc_tk_build_section`, `_pc_tk_panel`, `pi_claude_selftest`
 - Routen: `/api/piclaude (POST)`

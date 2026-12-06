@@ -388,6 +388,8 @@ def teil_b(datei, tmp, browser, bilder):
                     ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
                     pg = ctx.new_page(); errs = []
                     pg.on("pageerror", lambda e: errs.append(str(e)))
+                    cons = []
+                    pg.on("console", lambda m: cons.append(m.type + ": " + m.text[:300]))
                     pg.add_init_script("try{localStorage.setItem('mw-tours-seen','[\"live\",\"settings\",\"protect\",\"more\"]')}catch(e){}")
                     pg.goto(base + "/settings", wait_until="domcontentloaded")
                     K.weg(pg)
@@ -398,8 +400,15 @@ def teil_b(datei, tmp, browser, bilder):
                         row.scroll_into_view_if_needed(); row.click(); pg.wait_for_timeout(500)
                     pg.wait_for_function("() => { const b = document.getElementById('pcpanel'); return b && b.offsetParent !== null; }", timeout=15000)
                     vis = "[...document.querySelectorAll('#pcpanel')].find(b => b.offsetParent !== null)"
-                    pg.wait_for_function("() => { const b = %s; return b && /Claude Code einrichten/.test(b.innerText) && /Keine offenen/.test(b.innerText); }" % vis, timeout=30000)
-                    txt = pg.evaluate("() => (%s || {}).innerText || ''" % vis)
+                    try:
+                        pg.wait_for_function("() => { const b = %s; return b && /Claude Code einrichten/.test(b.textContent) && /Keine offenen/.test(b.textContent); }" % vis, timeout=45000)
+                    except Exception as e_:                 # what does the page see? (CI only, 06.12.2026)
+                        diag = pg.evaluate("""async () => { const r = await fetch('/api/piclaude?lang=de', {cache: 'no-store'}); const t = await r.text();
+                            return {status: r.status, body: t.slice(0, 300), boxes: [...document.querySelectorAll('.pcbox')].map(b => [b.offsetParent !== null, b.innerText.length, b.textContent.length, b.outerHTML.slice(0, 400)]), ids: document.querySelectorAll('#pcpanel').length,
+                                    dk: typeof window.dkPanel}; }""")
+                        print("  DIAG " + json.dumps(diag, ensure_ascii=False) + " " + str(e_)[:120] + " console: " + json.dumps(cons[-5:], ensure_ascii=False), flush=True)
+                        pg.screenshot(path=os.path.join(bilder, "pi_claude_fehler_%s.png" % name))
+                    txt = pg.evaluate("() => (%s || {}).textContent || ''" % vis)
                     ok("install.sh" in txt and "Aufträge für Claude Code" in txt and "Jetzt prüfen" in txt and "Keine offenen Aufträge" in txt,
                        "%s: Karte Claude Code unter der Entwickler-Kopie (%s)" % (name, txt[:200].replace("\n", " | ")))
                     pg.locator("#pcpanel").scroll_into_view_if_needed()

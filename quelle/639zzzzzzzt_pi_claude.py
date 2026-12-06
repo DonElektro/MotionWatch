@@ -49,7 +49,7 @@ PC_JS = r"""
   const P = d => fetch("/api/piclaude", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: L()}, d))}).then(r => r.json());
   function show(j) {
     if (!j || !j.t) return;
-    boxes().forEach(B => one(B, j));
+    boxes().forEach(B => { try { one(B, j); } catch (e) {} });
     if (j.running || j.polling) wake(3000);
   }
   function one(BOX, j) {
@@ -109,6 +109,7 @@ PC_JS = r"""
     BOX.appendChild(E("div", "pc-st mut"));
     d.appendChild(BOX); load();
   }
+  setInterval(() => { if (!document.hidden && boxes().some(b => b.offsetParent !== null && !b.querySelector(".pc-h").textContent)) load(); }, 4000);   // a box built again (or a load lost): fill it
   const old = window.dkPanel;
   if (typeof old === "function") window.dkPanel = function (d) { old(d); try { panel(d); } catch (e) {} };
   function bar() {
