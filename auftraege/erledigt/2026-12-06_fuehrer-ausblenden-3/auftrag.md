@@ -24,3 +24,7 @@ Texte in de/fr/it/rm/en. Sichtbarer × im Menü (Regel des Besitzers).
 - `python3 werkzeuge/claude_fuehrer_test.py` (Test erweitern: Ausblenden über Fenster, Wieder-Einblenden, Suche findet «Claude-Führer»),
   wenn Playwright vorhanden; sonst im Bericht sagen.
 - Bericht früh anlegen und laufend nachführen.
+
+## Ergebnis (MoveEye)
+
+- nicht fertig: budget reached · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_fuehrer-ausblenden-3` · Kosten $2.5561 · 06.12.2026 16:46
