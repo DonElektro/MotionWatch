@@ -7,6 +7,8 @@
        -> PCA9685 Kanal 2: nach 5 Min. aus, Protokoll «cools down – possible again at», STATE lights.cool, in der Pause bleibt
        Kanal 2 aus, nach der Pause wieder an. Infrarot auf Kanal 3 hat einen eigenen Zähler; das breite IR (163) folgt.
     3. Abschrecken (Blinken über strobe_until) zählt als Alarm: in der Pause kurz an.
+    3b. «Nachts bei Bewegung» (Infrarot, neuer Standard): Wärmebild -> an, 60 s Nachlauf, eigener Lichtwechsel zählt nicht,
+       am Tag aus; Umstellung alter Einstellungen «ganze Nacht» (einmal, Protokoll).
     4. Fenster-Zeile und Web: Hinweis-Text, JavaScript der Hauptseite mit node (Hülle um renderLights setzt den Text).
     5. Einstellungen: Regler / Schalter im Abschnitt «Lights», nur Administrator (USER_SETTINGS_DENY), Texte fr / it / rm.
 
@@ -96,6 +98,28 @@ LIGHTS["strobe_until"] = 0.0
 # switched off: no limit
 C["light_cool_on"] = False; tick(2); R["off_w"] = ch(2)
 C["light_cool_on"] = True
+# «at night when something moves» (infrared), the real chain with channel 3
+dark = [True]; ns["is_dark"] = lambda: dark[0]
+C.update(light_white="off", light_ir="auto", light_ir_auto="motion_dark", light_motion_s=60)
+LP.update(ir={}, white={}, mot_t={}, mot_on={}, sw_t=0.0); LIGHTS["alarm_t"] = 0.0; STATE["present"] = []
+tick(20); R["m_quiet"] = ch(3)
+n1 = len(LOG)
+STATE["present"] = ["warm"]; tick(1); R["m_warm"] = ch(3)
+STATE["present"] = ["prealarm"]; tick(2); STATE["present"] = []          # the picture changes when the light goes on: not a movement
+tick(57); R["m_hold"] = ch(3); tick(1); R["m_off"] = ch(3)
+R["m_log"] = [x for x in LOG[n1:] if "movement" in x]
+STATE["present"] = ["prealarm"]; tick(3); R["m_settle"] = ch(3)           # right after switching off: the camera does not count
+STATE["present"] = []; tick(70)
+dark[0] = False; STATE["present"] = ["warm"]; tick(3); R["m_day"] = ch(3); dark[0] = True; STATE["present"] = []
+R["choices"] = [x[0] for x in ns["text_choice_pairs"]("light_ir_auto")]
+# migration of an older settings file: «the whole night» -> «at night when something moves», once, with a log line
+n2 = len(LOG)
+ns["apply_settings"]({"cfg": {"light_ir": "auto", "light_ir_auto": "dark"}})
+R["mig"] = [C.get("light_ir_auto"), C.get("light_ir_mig"), [x for x in LOG[n2:] if "now means" in x][:1]]
+C["light_ir_auto"] = "dark"
+ns["apply_settings"]({"cfg": {"light_ir": "auto", "light_ir_auto": "dark", "light_ir_mig": True}})
+R["mig2"] = C.get("light_ir_auto")
+R["default"] = ns["DEFAULTS"].get("light_ir_auto")
 # settings and texts
 R["sliders"] = [s[1] for s in ns["SLIDERS"] if s[0] == "Lights"]
 R["toggles"] = [s[1] for s in ns["TOGGLES"] if s[0] == "Lights"]
@@ -159,6 +183,14 @@ def main():
         ok(R["w_pause2"] == [False, True], "weiss erneut in der Pause")
         ok(any(x is True for x in R["strobe"]), "Abschrecken (Blinken) zählt als Alarm: in der Pause kurz an %s" % R["strobe"])
         ok(R["off_w"] is True, "Schalter aus: keine Grenze")
+        ok(R["m_quiet"] is False, "IR «nachts bei Bewegung»: ruhig = aus")
+        ok(R["m_warm"] is True and R["m_hold"] is True and R["m_off"] is False, "Wärmebild -> IR an, 60 s Nachlauf, dann aus")
+        ok(len(R["m_log"]) >= 2, "Protokoll: %s" % R["m_log"][:2])
+        ok(R["m_settle"] is False, "Bildwechsel durch das eigene Licht zählt nicht als Bewegung")
+        ok(R["m_day"] is False, "am Tag kein IR")
+        ok(R["choices"][0] == "motion_dark" and "dark" in R["choices"], "Auswahl: nachts bei Bewegung (neu) + die ganze Nacht (bleibt): %s" % R["choices"])
+        ok(R["mig"][0] == "motion_dark" and R["mig"][1] is True and R["mig"][2], "alte Einstellung «ganze Nacht» umgestellt + Protokoll: %s" % R["mig"])
+        ok(R["mig2"] == "dark" and R["default"] == "motion_dark", "danach wieder gewählt: bleibt; Standard = nachts bei Bewegung")
         ok(R["sliders"][-3:] == ["light_max_min", "light_pause_min", "light_alarm_s"] or
            all(k in R["sliders"] for k in ("light_max_min", "light_pause_min", "light_alarm_s")), "Regler im Abschnitt Lights")
         ok("light_cool_on" in R["toggles"] and R["deny"], "Schalter im Abschnitt Lights, nur Administrator")

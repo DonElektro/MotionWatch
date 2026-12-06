@@ -381,7 +381,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_40_0.zip"
-ZD_SHA256 = "c838fbae937c105e48f29a8126a5ced709762c6373dd0c5e7a3e6ebcf3592a0d"
+ZD_SHA256 = "069dedbca6ca58d7a00cb9418626eda3d6e2c33c9b9e981bdfc3b2142b3ba86c"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -111674,10 +111674,10 @@ def _lp_now():
 
 def _lp_num(key, lo, hi):
 	try:
-		v=float(CFG.get(key,LP_DEF[key]))
+		v=float(CFG.get(key,DEFAULTS.get(key,lo)))
 	except(TypeError,ValueError):
-		v=float(LP_DEF[key])
-	return max(lo,min(hi,v))if math.isfinite(v)else float(LP_DEF[key])
+		v=float(DEFAULTS.get(key,lo))
+	return max(lo,min(hi,v))if math.isfinite(v)else float(DEFAULTS.get(key,lo))
 
 
 def lp_limits():
@@ -111754,6 +111754,103 @@ def lp_filter(res, now=None):
 	return res
 
 
+
+
+
+
+
+
+LP_MOTION = "motion_dark"
+LP_MOT_TRIG = {"prealarm", "motion", "person", "animal", "warm"}
+LP_MOT_CAM = {"prealarm", "motion", "person", "animal"}
+LP_SETTLE = 4.0
+LP_MOT_DEF = {"light_motion_s": 60, "light_ir_mig": True}
+for _k, _v in LP_MOT_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.add("light_ir_mig"); LOCK_DENY_KEYS.add("light_ir_mig")
+for _d in (CFG, DEFAULTS, FACTORY_CFG):
+	if _d.get("light_ir_auto")=="dark":
+		_d["light_ir_auto"]=LP_MOTION
+_LIGHT_AUTO_OK = _LIGHT_AUTO_OK + (LP_MOTION,)
+LP.update(mot_t={}, mot_on={}, sw_t=0.0, ir_prev=None)
+
+
+def lp_motion_seen(now):
+	"""
+"""
+	pres=set(STATE.get("present")or())
+	if now-LP.get("sw_t",0.0)<LP_SETTLE:
+		pres-=LP_MOT_CAM
+	alarm=LIGHTS.get("alarm_t",0.0)and 0<=now-float(LIGHTS["alarm_t"])<float(CFG.get("light_hold",60))
+	return bool(pres&LP_MOT_TRIG)or bool(alarm)
+
+
+def lp_motion(res, now):
+	""
+	seen=None
+	hold=_lp_num("light_motion_s",5,1800)
+	for n in("white","ir"):
+		if CFG.get("light_"+n)!="auto"or CFG.get(f"light_{n}_auto")!=LP_MOTION or PAUSING.get("on") \
+				or not(CFG.get(f"light_{n}_out")or CFG.get("sim_on")):
+			LP["mot_on"][n]=False
+			continue
+		if seen is None:
+			seen=lp_motion_seen(now)
+		dark=is_dark()
+		if seen and dark:
+			LP["mot_t"][n]=now
+		on=dark and now-LP["mot_t"].get(n,-1e18)<hold
+		if on!=bool(LP["mot_on"].get(n)):
+			LP["mot_on"][n]=on
+			log_event("relay",f"{LIGHT_NAMES[n]} {'ON (movement at night)' if on else 'OFF (no movement for %g s)' % hold}")
+		if on:
+			res[n]=True
+	if res.get("ir")and CFG.get("light_ir_wide"):
+		res["ir_wide"]=True
+	return res
+
+
+def lp_ir_migrate(cfg_in):
+	"""
+"""
+	if not isinstance(cfg_in,dict)or "light_ir_mig"in cfg_in:
+		return[]
+	CFG["light_ir_mig"]=True
+	did=[]
+	if CFG.get("light_ir_auto")=="dark":
+		CFG["light_ir_auto"]=LP_MOTION
+		did.append("infrared light: «the whole night» -> «at night when something moves»")
+		log_event("relay","Infrared light: «Auto» now means «at night when something moves» (before: the whole night). The lamps "
+						   "may be on for at most 5 min at a time. «The whole night» can still be chosen under Lights.")
+	for pk in("mode_prev","camping_prev"):
+		d=CFG.get(pk)
+		if isinstance(d,dict)and d.get("light_ir_auto")=="dark":
+			d["light_ir_auto"]=LP_MOTION
+	return did
+
+
+_lp_settings_migrations = _settings_migrations
+
+
+def _settings_migrations(cfg_in):
+	_lp_settings_migrations(cfg_in)
+	try:
+		lp_ir_migrate(cfg_in)
+	except Exception as e:
+		log_event("sys",f"Settings migration (light): {e}"[:150])
+
+
+_lp_text_choice_pairs = text_choice_pairs
+
+
+
+def text_choice_pairs(key):
+	p=_lp_text_choice_pairs(key)
+	if(TEXT_SPECS.get(key)or(None,None))[1]=="light_auto"and LP_MOTION not in[x[0]for x in p]:
+		p=[(LP_MOTION,tr("at night when something moves (thermal camera, movement, detection)"))]+list(p)
+	return p
+
+
 _lp_lights_tick = lights_tick
 
 
@@ -111764,7 +111861,11 @@ def lights_tick():
 		STATE["lights"]=LP["raw"]
 	res=_lp_lights_tick()
 	LP["raw"]=dict(STATE.get("lights")or{})
+	res=lp_motion(res,now)
 	res=lp_filter(res,now)
+	sig=(bool(res.get("white")),bool(res.get("ir")))
+	if sig!=LP.get("ir_prev"):
+		LP["ir_prev"]=sig;LP["sw_t"]=now
 	cool={n:lp_until(n)for n in("white","ir")}
 	STATE["lights"]=dict(LP["raw"],white=bool(res.get("white")),ir=bool(res.get("ir")),cool=cool,
 						   **({"ir_wide":bool(res.get("ir_wide"))}if "ir_wide"in res else{}))
@@ -111789,6 +111890,7 @@ SLIDERS.extend([
 	("Lights", "light_max_min", "Light on at most (minutes at a time)", 1, 60, 1),
 	("Lights", "light_pause_min", "Cooling pause at least (minutes)", 1, 120, 1),
 	("Lights", "light_alarm_s", "At an alarm the light may come on despite the pause (s)", 0, 300, 5),
+	("Lights", "light_motion_s", "«At night when something moves»: light stays on after the last movement (s)", 5, 600, 5),
 ])
 SET_HELP.update({
 	"light_cool_on": ("The lamps of case v6 sit on a small aluminium block without a big heat sink. MoveEye switches the white and the "
@@ -111797,6 +111899,9 @@ SET_HELP.update({
 					  "On (5 min on, at least 5 min pause)."),
 	"light_max_min": ("How long the light may stay on at a time. Short gaps (flashing) count as on.", "5 minutes."),
 	"light_pause_min": ("The pause lasts as long as the light was on, but at least this long.", "5 minutes."),
+	"light_motion_s": ("In the mode «at night when something moves» the light goes on when the thermal camera, the movement detection or "
+					   "the detection reports something (or at an alarm) and stays on this long after the last movement. At most the "
+					   "5-minute limit, then the cooling pause.", "60 s."),
 	"light_alarm_s": ("At an alarm (person, warm body, noise while armed, deterrence) the light may come on briefly despite the pause. "
 					  "Each second of it makes the pause longer. 0 = never during the pause.", "30 s."),
 })
@@ -111865,6 +111970,10 @@ _HX_LP = _zd_hxk('639zzzzzzzzl_licht_pause/HX_LP', [
 	('On (5 min on, at least 5 min pause).', 'An (5 Min. an, mindestens 5 Min. Pause).'),
 	('5 minutes.', '5 Minuten.'),
 	('30 s.', '30 s.'),
+	('60 s.', '60 s.'),
+	('at night when something moves (thermal camera, movement, detection)', 'nachts bei Bewegung (Wärmebild, Bewegung, Erkennung)'),
+	('«At night when something moves»: light stays on after the last movement (s)', '«Nachts bei Bewegung»: Licht bleibt nach der letzten Bewegung an (s)'),
+	(SET_HELP['light_motion_s'][0], 'Im Modus «nachts bei Bewegung» geht das Licht an, wenn das Wärmebild, die Bewegungserkennung oder die Erkennung etwas meldet (oder bei Alarm), und bleibt so lange nach der letzten Bewegung an. Höchstens bis zur 5-Minuten-Grenze, dann die Abkühlpause.'),
 ])
 for _k, _v in _HX_LP.items():
 	DE.setdefault(_k,_v[0])
@@ -111893,6 +112002,39 @@ for _L in ("fr", "it", "rm"):
 
 
 lp_selftest = _zd_fn('639zzzzzzzzl_licht_pause/lp_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

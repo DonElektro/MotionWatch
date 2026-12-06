@@ -26,10 +26,10 @@ def _lp_now():
 
 def _lp_num(key, lo, hi):
     try:
-        v = float(CFG.get(key, LP_DEF[key]))
+        v = float(CFG.get(key, DEFAULTS.get(key, lo)))
     except (TypeError, ValueError):
-        v = float(LP_DEF[key])
-    return max(lo, min(hi, v)) if math.isfinite(v) else float(LP_DEF[key])
+        v = float(DEFAULTS.get(key, lo))
+    return max(lo, min(hi, v)) if math.isfinite(v) else float(DEFAULTS.get(key, lo))
 
 
 def lp_limits():
@@ -106,6 +106,103 @@ def lp_filter(res, now=None):
     return res
 
 
+# ---- «Auto: nachts bei Bewegung» (Besitzer 06.12.2026: «IR nur bei Bewegung») ----------------------------------------------------
+#   neuer Standard für das Infrarot-Licht (und wählbar für das weisse): nachts aus; an, sobald das Wärmebild, die Bewegung oder die
+#   Erkennung etwas meldet (STATE present aus 410) oder ein Alarm läuft; bleibt an, solange sich etwas bewegt, + light_motion_s
+#   Nachlauf; die 5-Min.-Grenze und die Pause gelten wie oben. Wenn das Licht selbst ein / aus geht, ändert sich das ganze Bild:
+#   die Kamera-Meldungen (nicht das Wärmebild) zählen darum LP_SETTLE s lang nicht (sonst hielte sich das Licht selbst an).
+#   Geräte mit «die ganze Nacht» beim Infrarot werden einmal umgestellt (Protokoll); «die ganze Nacht» bleibt wählbar.
+LP_MOTION = "motion_dark"
+LP_MOT_TRIG = {"prealarm", "motion", "person", "animal", "warm"}
+LP_MOT_CAM = {"prealarm", "motion", "person", "animal"}  # Kamera-Bild: nach einem Lichtwechsel kurz nicht zählen
+LP_SETTLE = 4.0
+LP_MOT_DEF = {"light_motion_s": 60, "light_ir_mig": True}   # neue Geräte: nichts umzustellen
+for _k, _v in LP_MOT_DEF.items():
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
+USER_SETTINGS_DENY.add("light_ir_mig"); LOCK_DENY_KEYS.add("light_ir_mig")
+for _d in (CFG, DEFAULTS, FACTORY_CFG):                    # neuer Standard (gespeicherte Einstellungen gehen vor, siehe lp_ir_migrate)
+    if _d.get("light_ir_auto") == "dark":
+        _d["light_ir_auto"] = LP_MOTION
+_LIGHT_AUTO_OK = _LIGHT_AUTO_OK + (LP_MOTION,)            # 131: gültige Auswahl (sonst würde sie beim Laden zurückgestellt)
+LP.update(mot_t={}, mot_on={}, sw_t=0.0, ir_prev=None)
+
+
+def lp_motion_seen(now):
+    """meldet gerade etwas Bewegung (Wärmebild / Bewegung / Erkennung) oder läuft ein Alarm? Kamera-Meldungen kurz nach einem
+    Lichtwechsel zählen nicht."""
+    pres = set(STATE.get("present") or ())
+    if now - LP.get("sw_t", 0.0) < LP_SETTLE:
+        pres -= LP_MOT_CAM
+    alarm = LIGHTS.get("alarm_t", 0.0) and 0 <= now - float(LIGHTS["alarm_t"]) < float(CFG.get("light_hold", 60))
+    return bool(pres & LP_MOT_TRIG) or bool(alarm)
+
+
+def lp_motion(res, now):
+    """Licht im Modus «nachts bei Bewegung» dazu schalten (res wird geändert)"""
+    seen = None
+    hold = _lp_num("light_motion_s", 5, 1800)
+    for n in ("white", "ir"):
+        if CFG.get("light_" + n) != "auto" or CFG.get(f"light_{n}_auto") != LP_MOTION or PAUSING.get("on") \
+                or not (CFG.get(f"light_{n}_out") or CFG.get("sim_on")):
+            LP["mot_on"][n] = False
+            continue
+        if seen is None:
+            seen = lp_motion_seen(now)
+        dark = is_dark()
+        if seen and dark:
+            LP["mot_t"][n] = now
+        on = dark and now - LP["mot_t"].get(n, -1e18) < hold
+        if on != bool(LP["mot_on"].get(n)):
+            LP["mot_on"][n] = on
+            log_event("relay", f"{LIGHT_NAMES[n]} {'ON (movement at night)' if on else 'OFF (no movement for %g s)' % hold}")
+        if on:
+            res[n] = True
+    if res.get("ir") and CFG.get("light_ir_wide"):
+        res["ir_wide"] = True
+    return res
+
+
+def lp_ir_migrate(cfg_in):
+    """einmal (gespeicherte Einstellungen ohne «light_ir_mig»): Infrarot «die ganze Nacht» -> «nachts bei Bewegung»
+    (Entscheid des Besitzers 06.12.2026), mit Zeile im Protokoll. Neue Geräte haben den neuen Standard schon."""
+    if not isinstance(cfg_in, dict) or "light_ir_mig" in cfg_in:
+        return []
+    CFG["light_ir_mig"] = True
+    did = []
+    if CFG.get("light_ir_auto") == "dark":
+        CFG["light_ir_auto"] = LP_MOTION
+        did.append("infrared light: «the whole night» -> «at night when something moves»")
+        log_event("relay", "Infrared light: «Auto» now means «at night when something moves» (before: the whole night). The lamps "
+                           "may be on for at most 5 min at a time. «The whole night» can still be chosen under Lights.")
+    for pk in ("mode_prev", "camping_prev"):              # gemerkte eigene Einstellungen der Modi
+        d = CFG.get(pk)
+        if isinstance(d, dict) and d.get("light_ir_auto") == "dark":
+            d["light_ir_auto"] = LP_MOTION
+    return did
+
+
+_lp_settings_migrations = _settings_migrations
+
+
+def _settings_migrations(cfg_in):                         # + 639zzzzzzzzl: Infrarot «die ganze Nacht» -> «nachts bei Bewegung»
+    _lp_settings_migrations(cfg_in)
+    try:
+        lp_ir_migrate(cfg_in)
+    except Exception as e:
+        log_event("sys", f"Settings migration (light): {e}"[:150])
+
+
+_lp_text_choice_pairs = text_choice_pairs
+
+
+# wraps: text_choice_pairs
+def text_choice_pairs(key):                               # + 639zzzzzzzzl: «nachts bei Bewegung»
+    p = _lp_text_choice_pairs(key)
+    if (TEXT_SPECS.get(key) or (None, None))[1] == "light_auto" and LP_MOTION not in [x[0] for x in p]:
+        p = [(LP_MOTION, tr("at night when something moves (thermal camera, movement, detection)"))] + list(p)
+    return p
+
+
 _lp_lights_tick = lights_tick
 
 
@@ -116,7 +213,11 @@ def lights_tick():                                        # + 639zzzzzzzzl: höc
         STATE["lights"] = LP["raw"]                       # die inneren Teile sehen ihren eigenen (ungefilterten) Stand
     res = _lp_lights_tick()
     LP["raw"] = dict(STATE.get("lights") or {})
+    res = lp_motion(res, now)
     res = lp_filter(res, now)
+    sig = (bool(res.get("white")), bool(res.get("ir")))
+    if sig != LP.get("ir_prev"):
+        LP["ir_prev"] = sig; LP["sw_t"] = now                  # das Licht hat gewechselt: Kamera-Meldungen kurz nicht zählen
     cool = {n: lp_until(n) for n in ("white", "ir")}
     STATE["lights"] = dict(LP["raw"], white=bool(res.get("white")), ir=bool(res.get("ir")), cool=cool,
                            **({"ir_wide": bool(res.get("ir_wide"))} if "ir_wide" in res else {}))
@@ -141,6 +242,7 @@ SLIDERS.extend([
     ("Lights", "light_max_min", "Light on at most (minutes at a time)", 1, 60, 1),
     ("Lights", "light_pause_min", "Cooling pause at least (minutes)", 1, 120, 1),
     ("Lights", "light_alarm_s", "At an alarm the light may come on despite the pause (s)", 0, 300, 5),
+    ("Lights", "light_motion_s", "«At night when something moves»: light stays on after the last movement (s)", 5, 600, 5),
 ])
 SET_HELP.update({
     "light_cool_on": ("The lamps of case v6 sit on a small aluminium block without a big heat sink. MoveEye switches the white and the "
@@ -149,6 +251,9 @@ SET_HELP.update({
                       "On (5 min on, at least 5 min pause)."),
     "light_max_min": ("How long the light may stay on at a time. Short gaps (flashing) count as on.", "5 minutes."),
     "light_pause_min": ("The pause lasts as long as the light was on, but at least this long.", "5 minutes."),
+    "light_motion_s": ("In the mode «at night when something moves» the light goes on when the thermal camera, the movement detection or "
+                       "the detection reports something (or at an alarm) and stays on this long after the last movement. At most the "
+                       "5-minute limit, then the cooling pause.", "60 s."),
     "light_alarm_s": ("At an alarm (person, warm body, noise while armed, deterrence) the light may come on briefly despite the pause. "
                       "Each second of it makes the pause longer. 0 = never during the pause.", "30 s."),
 })
@@ -256,6 +361,27 @@ _HX_LP = {
                                               "Acceso (5 min accesa, almeno 5 min di pausa).", "Activà (5 min envidà, almain 5 min pausa)."),
     "5 minutes.": ("5 Minuten.", "5 minutes.", "5 minuti.", "5 minutas."),
     "30 s.": ("30 s.", "30 s.", "30 s.", "30 s."),
+    "60 s.": ("60 s.", "60 s.", "60 s.", "60 s."),
+    "at night when something moves (thermal camera, movement, detection)": (
+        "nachts bei Bewegung (Wärmebild, Bewegung, Erkennung)", "la nuit quand quelque chose bouge (caméra thermique, mouvement, détection)",
+        "di notte quando qualcosa si muove (termocamera, movimento, rilevamento)", "la notg cura che insatge sa mova (camera termica, moviment, identificaziun)"),
+    "«At night when something moves»: light stays on after the last movement (s)": (
+        "«Nachts bei Bewegung»: Licht bleibt nach der letzten Bewegung an (s)",
+        "« La nuit quand quelque chose bouge » : la lumière reste allumée après le dernier mouvement (s)",
+        "«Di notte quando qualcosa si muove»: la luce resta accesa dopo l'ultimo movimento (s)",
+        "«La notg cura che insatge sa mova»: la glisch resta envidada suenter l'ultim moviment (s)"),
+    SET_HELP["light_motion_s"][0]: (
+        "Im Modus «nachts bei Bewegung» geht das Licht an, wenn das Wärmebild, die Bewegungserkennung oder die Erkennung etwas meldet "
+        "(oder bei Alarm), und bleibt so lange nach der letzten Bewegung an. Höchstens bis zur 5-Minuten-Grenze, dann die Abkühlpause.",
+        "En mode « la nuit quand quelque chose bouge », la lumière s'allume quand la caméra thermique, la détection de mouvement ou la "
+        "détection signale quelque chose (ou en cas d'alarme) et reste allumée ce temps après le dernier mouvement. Au plus jusqu'à la "
+        "limite de 5 minutes, puis la pause de refroidissement.",
+        "Nella modalità «di notte quando qualcosa si muove» la luce si accende quando la termocamera, il rilevamento di movimento o il "
+        "rilevamento segnala qualcosa (o in caso di allarme) e resta accesa così a lungo dopo l'ultimo movimento. Al massimo fino al "
+        "limite di 5 minuti, poi la pausa di raffreddamento.",
+        "En il modus «la notg cura che insatge sa mova» va la glisch en, cura che la camera termica, l'identificaziun da moviment u "
+        "l'identificaziun annunzia insatge (u tar in alarm), e resta envidada uschè ditg suenter l'ultim moviment. Maximalmain fin al "
+        "cunfin da 5 minutas, lura la pausa da sfradentar."),
 }
 for _k, _v in _HX_LP.items():
     DE.setdefault(_k, _v[0])
@@ -270,31 +396,31 @@ HELP_LP = {
           'und im Fenster steht dann «Licht kühlt ab – wieder möglich um …», das Protokoll nennt es auch. Bei einem Alarm darf das Licht '
           'trotz Pause kurz an (30 s; jede Sekunde verlängert die Pause). Gilt für jeden Weg, der Licht schaltet (Seite, Fenster, Blinki, '
           'Zeitpläne, QR-Karten, Knöpfe, Abschrecken, Disco). Einstellbar unter <i>Lichter</i> (nur Administrator); ausschalten nur mit '
-          'einer Lampe auf einem grossen Kühlkörper (Gehäuse v5).</p>',
+          'einer Lampe auf einem grossen Kühlkörper (Gehäuse v5). <b>Infrarot «Auto»</b> heisst ab jetzt <b>«nachts bei Bewegung»</b>: nachts aus, an sobald Wärmebild, Bewegung oder Erkennung etwas melden (oder bei Alarm), danach noch 60 s (einstellbar). Geräte mit «die ganze Nacht» wurden einmal umgestellt (Zeile im Protokoll); «die ganze Nacht» bleibt wählbar, dann gilt die 5-Minuten-Grenze.</p>',
     "en": '<p id="lp-help"><b>🌡 Light cools down:</b> the white and the infrared light stay on for at most <b>5 minutes at a time</b>, then '
           'MoveEye switches them off and lets them cool down – as long as they were on, at least 5 minutes. Next to the light buttons and '
           'in the window it then says «Light cools down – possible again at …», the log says it too. At an alarm the light may come on '
           'briefly despite the pause (30 s; each second makes the pause longer). Applies to every way of switching the light (page, window, '
           'Blinki, schedules, QR cards, buttons, deterrence, disco). Settings under <i>Lights</i> (administrator only); switch it off only '
-          'with a lamp on a big heat sink (case v5).</p>',
+          'with a lamp on a big heat sink (case v5). <b>Infrared «Auto»</b> now means <b>«at night when something moves»</b>: off at night, on as soon as the thermal camera, movement or detection reports something (or at an alarm), then 60 s more (adjustable). Devices set to «the whole night» were switched once (line in the log); «the whole night» can still be chosen, then the 5-minute limit applies.</p>',
     "fr": '<p id="lp-help"><b>🌡 La lumière refroidit :</b> la lumière blanche et l’infrarouge restent allumées au plus <b>5 minutes d’affilée</b>, '
           'ensuite MoveEye les éteint et les laisse refroidir – aussi longtemps qu’elles étaient allumées, au moins 5 minutes. À côté des boutons '
           'de lumière et dans la fenêtre s’affiche alors « La lumière refroidit – de nouveau possible à … », le journal l’indique aussi. En cas '
           'd’alarme, la lumière peut s’allumer brièvement malgré la pause (30 s ; chaque seconde prolonge la pause). Vaut pour toute façon '
           'd’allumer la lumière (page, fenêtre, Blinki, programmes horaires, cartes QR, boutons, dissuasion, disco). Réglages sous <i>Lumières</i> '
-          '(administrateur seulement) ; ne désactiver qu’avec une lampe sur un grand dissipateur (boîtier v5).</p>',
+          '(administrateur seulement) ; ne désactiver qu’avec une lampe sur un grand dissipateur (boîtier v5). <b>Infrarouge « Auto »</b> signifie désormais <b>« la nuit quand quelque chose bouge »</b> : éteint la nuit, allumé dès que la caméra thermique, le mouvement ou la détection signale quelque chose (ou en cas d’alarme), puis encore 60 s (réglable). Les appareils réglés sur « toute la nuit » ont été changés une fois (ligne dans le journal) ; « toute la nuit » reste possible, la limite de 5 minutes s’applique alors.</p>',
     "it": '<p id="lp-help"><b>🌡 La luce si raffredda:</b> la luce bianca e l’infrarosso restano accesi al massimo <b>5 minuti di fila</b>, poi '
           'MoveEye li spegne e li lascia raffreddare – tanto quanto sono stati accesi, almeno 5 minuti. Accanto ai pulsanti della luce e nella '
           'finestra appare allora «La luce si raffredda – di nuovo possibile alle …», lo dice anche il protocollo. In caso di allarme la luce può '
           'accendersi brevemente nonostante la pausa (30 s; ogni secondo allunga la pausa). Vale per ogni modo di accendere la luce (pagina, '
           'finestra, Blinki, programmi orari, carte QR, pulsanti, dissuasione, disco). Impostazioni sotto <i>Luci</i> (solo amministratore); '
-          'disattivare solo con una lampada su un grande dissipatore (custodia v5).</p>',
+          'disattivare solo con una lampada su un grande dissipatore (custodia v5). <b>Infrarosso «Auto»</b> significa ora <b>«di notte quando qualcosa si muove»</b>: spento di notte, acceso appena la termocamera, il movimento o il rilevamento segnala qualcosa (o in caso di allarme), poi ancora 60 s (regolabile). Gli apparecchi impostati su «tutta la notte» sono stati cambiati una volta (riga nel protocollo); «tutta la notte» resta selezionabile, vale allora il limite di 5 minuti.</p>',
     "rm": '<p id="lp-help"><b>🌡 La glisch sa sfradenta:</b> la glisch alva e l’infracotschen èn envidads maximalmain <b>5 minutas a la tira</b>, '
           'lura als stizza MoveEye e als lascha sfradentar – uschè ditg sco ch’els eran envidads, almain 5 minutas. Sper ils buttuns da la glisch '
           'ed en la fanestra stat lura «La glisch sa sfradenta – puspè pussaivel a las …», il protocol di quai er. Tar in alarm dastga la glisch '
           'envidar curt malgrà la pausa (30 s; mintga secunda prolunghescha la pausa). Vala per mintga moda d’envidar la glisch (pagina, fanestra, '
           'Blinki, plans d’urari, cartas QR, buttuns, deterrenza, disco). Parameters sut <i>Glischs</i> (mo administratur); stizzar mo cun ina '
-          'lampa sin in grond sfradentader (chascha v5).</p>',
+          'lampa sin in grond sfradentader (chascha v5). <b>Infracotschen «Auto»</b> munta ussa <b>«la notg cura che insatge sa mova»</b>: la notg stizzà, envidà uschespert che la camera termica, il moviment u l’identificaziun annunzia insatge (u tar in alarm), lura anc 60 s (reglabel). Apparats cun «l’entira notg» èn vegnids midads ina giada (lingia en il protocol); «l’entira notg» resta tschernibel, lura vala il cunfin da 5 minutas.</p>',
 }
 
 
@@ -359,7 +485,40 @@ def lp_selftest():
         assert all(TRX[L_].get("Light cools down – possible again at {time}") for L_ in ("fr", "it", "rm"))
         assert 'id="lp-js"' in WEB_PAGE and HELP_PAGE.count('id="lp-help"') == 2
         assert all('id="lp-help"' in HELP_X.get(L_, 'id="lp-help"') for L_ in ("fr", "it", "rm"))
-        return "5 min on -> pause 5 (at least the setting), alarm 30 s extends it, flashing counts, own timer per light, off = no limit, 5 languages"
+        # «nachts bei Bewegung»: aus, an bei Wärmebild, Nachlauf 60 s, nicht am Tag, Lichtwechsel zählt nicht als Bewegung
+        g_ = globals(); old_dark = g_["is_dark"]; keep_pr = STATE.get("present"); dark = [True]
+        keep2 = {k: CFG.get(k) for k in ("light_ir", "light_ir_auto", "light_ir_out", "light_motion_s", "light_ir_mig", "mode_prev")}
+        try:
+            g_["is_dark"] = lambda: dark[0]
+            CFG.update(light_ir="auto", light_ir_auto=LP_MOTION, light_ir_out="pca:3", light_motion_s=60)
+            LP.update(ir={}, white={}, mot_t={}, mot_on={}, sw_t=0.0); LIGHTS["alarm_t"] = 0.0
+            STATE["present"] = []
+
+            def mrun(sec, pres=()):
+                out = None
+                for _ in range(int(sec)):
+                    clk[0] += 1.0; STATE["present"] = list(pres)
+                    out = lp_filter(lp_motion({"white": False, "ir": False}, clk[0]), clk[0])
+                return out
+            assert mrun(30)["ir"] is False, "night, nothing moves: infrared off"
+            assert mrun(1, ["warm"])["ir"] is True, "thermal camera: on"
+            assert mrun(59)["ir"] is True and mrun(3)["ir"] is False, "60 s run-on, then off"
+            LP["sw_t"] = clk[0]; assert mrun(2, ["prealarm"])["ir"] is False, "camera change right after the light switched: not a movement"
+            LP["sw_t"] = 0.0; LP["ir"] = {}
+            assert mrun(400, ["person"])["ir"] is False and lp_until("ir"), "moving all the time: at most 5 min, then the pause"
+            LP["ir"] = {}; dark[0] = False
+            assert mrun(5, ["warm"])["ir"] is False, "day: no infrared"
+            assert any(x[0] == LP_MOTION for x in text_choice_pairs("light_ir_auto")), "choice «at night when something moves»"
+            CFG.update(light_ir_auto="dark", light_ir_mig=False, mode_prev={"light_ir_auto": "dark"})
+            lp_ir_migrate({"light_ir_auto": "dark"})
+            assert CFG["light_ir_auto"] == LP_MOTION and CFG["mode_prev"]["light_ir_auto"] == LP_MOTION and CFG["light_ir_mig"], "migration"
+            CFG["light_ir_auto"] = "dark"; lp_ir_migrate({"light_ir_auto": "dark", "light_ir_mig": True})
+            assert CFG["light_ir_auto"] == "dark", "chosen again after the migration: stays"
+            assert DEFAULTS["light_ir_auto"] == LP_MOTION and LP_MOTION in _LIGHT_AUTO_OK
+        finally:
+            g_["is_dark"] = old_dark; STATE["present"] = keep_pr; CFG.update(keep2)
+        return ("5 min on -> pause 5 (at least the setting), alarm 30 s extends it, flashing counts, own timer per light, off = no limit; "
+                "infrared at night when something moves (+60 s, at most 5 min), migration of «the whole night», 5 languages")
     finally:
         CFG.update(keep); LIGHTS.clear(); LIGHTS.update(keep_li)
         LP.clear(); LP.update(keep_lp)
