@@ -5,7 +5,7 @@ Nie GitHub: eine nachgestellte GitHub-API (lokaler Server) mit Läufen von video
 Weiterleitung (wie bei GitHub: 302 auf eine Speicher-Adresse, die den Schlüssel NICHT bekommen darf).
 
   A) im eigenen Prozess: ohne Schlüssel / falscher Schlüssel (401) / Schlüssel ohne Zugriff -> klare Meldung, Schalter erst nach
-     «Zugriff prüfen», neue Läufe geholt (MP4 + Bericht in «Nur für mich» des Administrators, Name mit Reihe), Push + Protokoll,
+     «Zugriff prüfen», neue Läufe geholt (MP4 + Bericht in «Für alle › 🎬 Videos › Gus / Robi», Name aus dem MP4), Push + Protokoll,
      nochmals holen -> nichts doppelt, neuer Lauf -> nur dieser, abgelaufenes Artefakt übersprungen, Platz zu klein -> Meldung
      und später nochmals, während eines Alarms nicht, Webspace nur Hinweis, Schlüssel nie im Protokoll / in Antworten.
   B) über HTTP (+ --browser): Rechte (Gast / Kind / App-Schlüssel 403), Karte unter Einstellungen › System (390 px + PC).
@@ -144,8 +144,9 @@ ns["vh_push"] = lambda t: pushes.append(t) or True
 ns["save_settings"] = lambda *a, **k: None
 C["lang"] = "de"; C["update_token"] = ""; C["devcopy_gh_token"] = ""; C["video_gh_token"] = ""
 api = lambda d: ns["vh_api"](d, "de")
+GUS, ROBI = "🎬 Videos › Gus", "🎬 Videos › Robi"
 def mine():
-    return sorted(m["name"] for m in TZ["files"].values() if m["area"] == "mine" and m["owner"] == "admin")
+    return sorted(m["folder"] + " / " + m["name"] for m in TZ["files"].values() if m["area"] == "all" and m["owner"] == "admin")
 GH.add_run(101, 1, "gus", "Der Regenschirm.mp4", b"\x00\x00\x00\x18ftypmp42" + b"A" * 5000)
 GH.add_run(102, 2, "robi", "Robi kocht.mp4", b"\x00\x00\x00\x18ftypmp42" + b"B" * 3000)
 GH.add_run(103, 3, "gus", "kaputt.mp4", b"x", concl="failure")
@@ -197,14 +198,21 @@ ok1, why = ns["vh_fetch"](manual=True, wait=True)
 s = ns["vh_state"]("de")
 names = mine()
 ok(ok1 and s["msg"] == "2 neue Videos im Rucksack.", "Jetzt holen: 2 neue Videos (%s %s)" % (s["msg"], s["err"]))
-ok(names == ["🎬 Gus · Der Regenschirm · Bericht.md", "🎬 Gus · Der Regenschirm.mp4", "🎬 Robi · Robi kocht · Bericht.md", "🎬 Robi · Robi kocht.mp4"],
-   "in «Nur für mich» des Administrators, Reihe im Namen: %s" % names)
+ok(names == [GUS + " / Der Regenschirm · Bericht.md", GUS + " / Der Regenschirm.mp4", ROBI + " / Robi kocht · Bericht.md", ROBI + " / Robi kocht.mp4"],
+   "in «Für alle › 🎬 Videos › Gus / Robi», Name aus dem MP4: %s" % names)
+fo = sorted(x["name"] for x in TZ["folders"])
+ok(fo == ["🎬 Videos", GUS, ROBI], "Ordner angelegt (echte Unterordner): %s" % fo)
+anna = {"key": "anna", "name": "Anna", "admin": False, "is_admin": False, "perms": {"files_view"}}
+lst = ns["tausch_list"](anna, "all", GUS, "de")
+ok(lst.get("ok") and sorted(f["name"] for f in lst["files"]) == ["Der Regenschirm · Bericht.md", "Der Regenschirm.mp4"], "im Rucksack in «🎬 Videos › Gus» sichtbar (%s)" % [f["name"] for f in lst.get("files") or []])
+top = ns["tausch_list"](anna, "all", "", "de")
+ok(any(f["name"] == "🎬 Videos" for f in top.get("folders") or []), "«🎬 Videos» oben in «Für alle»")
 ok(not any(m["name"].endswith("claude_log.txt") for m in TZ["files"].values()), "claude_log.txt nicht übernommen")
 vid = next(m for m in TZ["files"].values() if m["name"].endswith("Regenschirm.mp4"))
 ok(open(os.path.join(root, "f", vid["id"] + ".bin"), "rb").read().startswith(b"\x00\x00\x00\x18ftypmp42") and vid["kind"] == "video", "Inhalt + Art stimmen")
 ok(not [f for f in os.listdir(os.path.join(root, "up")) if f.startswith("vh_")], "keine ZIP liegen geblieben")
 ok(pushes == ["🎬 Video im Rucksack: Der Regenschirm", "🎬 Video im Rucksack: Robi kocht"], "Push pro Video: %s" % pushes)
-ok(any("video-gus-1" in l and "Nur für mich" in l for l in logs), "Protokollzeile")
+ok(any("video-gus-1" in l and "Für alle › 🎬 Videos › Gus" in l for l in logs), "Protokollzeile")
 ok(GH.blob_auth and all(a is None for a in GH.blob_auth), "Schlüssel NICHT an die Weiterleitung (Speicher-Adresse) gesendet")
 ok(ns["vh_done"]("DonElektro/Videos") == {101, 102}, "geholte Läufe gemerkt (DATA_DIR)")
 ok(os.path.isfile(os.path.join(ns["DATA_DIR"], "videos_holen.json")) and X.GOOD not in open(os.path.join(ns["DATA_DIR"], "videos_holen.json")).read(), "Merkdatei ohne Schlüssel")
@@ -219,7 +227,7 @@ ok(ns["vh_due"](time.time() + 16 * 60), "nach 15 Min. wieder fällig")
 GH.add_run(104, 4, "robi", "Robi tanzt.mp4", b"\x00\x00\x00\x18ftypmp42" + b"C" * 100)
 GH.add_run(105, 5, "gus", "alt.mp4", b"\x00\x00\x00\x18ftypmp42", expired=True)
 ns["vh_fetch"](manual=True, wait=True)
-ok(len(mine()) == 6 and "🎬 Robi · Robi tanzt.mp4" in mine() and pushes == ["🎬 Video im Rucksack: Robi tanzt"] and GH.zip_gets() == n0 + 1,
+ok(len(mine()) == 6 and ROBI + " / Robi tanzt.mp4" in mine() and pushes == ["🎬 Video im Rucksack: Robi tanzt"] and GH.zip_gets() == n0 + 1,
    "neuer Lauf: nur dieser geholt, abgelaufener übersprungen (%s)" % pushes)
 ok(ns["vh_done"]("DonElektro/Videos") == {101, 102, 104, 105}, "abgelaufener Lauf gemerkt (nicht immer wieder gefragt)")
 # the key changed -> check again

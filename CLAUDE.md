@@ -23,7 +23,9 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
 
 ## Software
 
-- **Bearbeitet wird in `quelle/`** (ab 2.95.63): das Programm in rund 65 Teilen nach Thema (Übersicht in `quelle/LIESMICH.md`).
+- **Bearbeitet wird in `quelle/`** (ab 2.95.63): das Programm in rund 380 Teilen nach Thema (Übersicht in `quelle/LIESMICH.md`;
+  wo was steht – Funktionen, Routen, Einstellungen, Aufrufe – in `LANDKARTE.md`, von `bauen.py` bei jedem Bau neu geschrieben
+  und von `bauen.py --pruefen` geprüft: nach Änderungen in `quelle/` mitcommitten).
   `python3 werkzeuge/bauen.py` setzt sie Byte für Byte zur **einen Datei** `webcam_bewegung_X_Y_Z.py` zusammen (ca. 51'000 Zeilen),
   die der Pi, die Update-Funktion und die Signatur kennen. **Die grosse Datei nie von Hand ändern** – GitHub prüft bei jedem Push
   (`bauen.py --pruefen`), dass sie zu `quelle/` passt. Alle Teile sind zusammen *ein* Programm (gemeinsame Namen, keine Importe).
@@ -277,6 +279,26 @@ Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf mai
 - Danach den Unterordner nach `eingang/erledigt/` verschieben (nicht löschen) und in seiner notiz.md vermerken: übernommen in
   Version X.Y.Z (oder: nicht übernommen, Grund).
 - Unklarheiten oder Abweichungen vom Konzept: vorher mit Fragebogen nachfragen.
+
+## Aufträge an den Pi-Claude (ab 4.42.0, Besitzer 05.12.2026)
+
+- **Claude Code auf dem Pi** arbeitet in der Entwickler-Kopie (Teil 639zzzzzzzt_entwickler_kopie) nach den kurzen Regeln
+  **`CLAUDE_PI.md`** (aus dieser Datei abgeleitet; bei Regeländerungen hier dort mitziehen) und liest zuerst `LANDKARTE.md`.
+  Läuft Claude Code in der Entwickler-Kopie auf dem Pi, gilt `CLAUDE_PI.md` vor dieser Datei (der Kurzbefehl `claude-api` und die
+  Aufträge geben sie als Systemanweisung mit). Einrichten: Einstellungen › System › Entwickler-Kopie › «🤖 Claude Code einrichten»
+  (Teil 639zzzzzzzt_pi_claude: Schlüssel von Blinki-Cloud nach `~/.config/claude-api/key`, 0600; normales `claude` bleibt beim Abo).
+- **Aufträge schreiben** (Koordinator oder Besitzer): je Auftrag ein Ordner `auftraege/<name>/` auf main (Name a-z 0-9 . _ -) mit
+  `auftrag.md` nach `auftraege/_vorlage/auftrag.md`: Titel, Von, **Budget USD** (Standard 1, höchstens 10; das Monatsbudget der
+  Cloud-Kosten gilt zusätzlich), Dateien, Was, Wie testen. **Klein und klar umrissen** (eine Sache, die betroffenen Teile genannt,
+  was nicht angefasst werden soll, kleine Tests – der Pi ist langsam, grosse Tests laufen danach auf GitHub). `auftraege/` zählt
+  in `ci_auswahl.py` wie `eingang/` (nur Grundprüfungen).
+- **Ablauf:** MoveEye schaut höchstens alle 15 Min. nach, zeigt neue Aufträge mit «▶ Starten» / «Ablehnen» und schickt einen Push.
+  Gestartet wird **nur nach dem Klick des Administrators**, gearbeitet nur bei Schutz aus und ohne Alarm (`claude -p`, headless,
+  ohne Rückfragen, `--max-budget-usd`, Zeitlimit 45 Min., git push / signieren verboten).
+- **Ergebnis kommt als Einsendung** `einsendung/<Datum>_auftrag-<name>` (Dateien unter `eingang/…`, `notiz.md` mit Bericht: was
+  geändert, Tests, Kosten – auch bei Fehler oder Abbruch); in derselben Einsendung wandert der Auftrag nach
+  `auftraege/erledigt/<name>/`. Weiter wie bei jeder Einsendung (Abschnitt «Eingang»): prüfen, CI, Release nur nach Freigabe des
+  Besitzers. Bei «St» und vor jedem Release auch neue `einsendung/…auftrag-…`-Zweige unter «Wartet auf dich» melden.
 
 ## Hardware
 

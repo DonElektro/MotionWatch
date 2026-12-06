@@ -1,13 +1,13 @@
-#@ MoveEye – Teil 639zzzzzzzzv: «🎬 Videos von GitHub» – fertige Videos des Workflows «Video erstellen» (video.yml) aus dem Repository Videos holen und in den Rucksack «Nur für mich» des Administrators legen (höchstens alle 15 Min. und per Knopf), Einstellungen › System (Web + Fenster, nur Administrator). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639zzzzzzzzv: «🎬 Videos von GitHub» – fertige Videos des Workflows «Video erstellen» (video.yml) aus dem Repository Videos holen und in den Rucksack «Für alle › 🎬 Videos › Gus / Robi» legen (höchstens alle 15 Min. und per Knopf), Einstellungen › System (Web + Fenster, nur Administrator). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (06.12.2026, bestätigt):
 #   Holen      höchstens alle VH_EVERY_S (15 Min.) und per Knopf «⬇ Jetzt holen»: über die GitHub-REST-API die erfolgreichen Läufe
 #              von video.yml im Repository video_fetch_repo (Standard DonElektro/Videos), je Lauf das Artefakt video-<reihe>-<nr>
 #              (ZIP mit out/*.mp4, out/bericht.md, out/claude_log.txt). Noch nicht geholte Läufe (gemerkt in DATA_DIR/videos_holen.json,
 #              pro Repository) -> ZIP laden (Grenze VH_ZIP_MAX, Platz wie beim Rucksack: Gesamtgrenze, pro Datei, freier Speicher),
-#              MP4 + bericht.md entpacken in «Nur für mich» des Administrators. Ein Lauf wird nie zweimal geholt.
-#   Ordner     Der private Bereich des Rucksacks hat keine Ordner («Folders cannot be private», Teil 639zzzzzzzt). Darum tragen die
-#              Dateien den Ordner im Namen: «🎬 Gus · <Name>.mp4» und «🎬 Gus · <Name> · Bericht.md» (Reihe aus dem Artefaktnamen).
+#              MP4 + bericht.md entpacken in den Rucksack (Für alle). Ein Lauf wird nie zweimal geholt.
+#   Ordner     Entscheid des Besitzers (06.12.2026): «Für alle › 🎬 Videos › Gus» bzw. «… › Robi» (echte Unterordner, Reihe aus dem
+#              Artefaktnamen, fehlende Ordner legt MoveEye an), Dateiname aus dem MP4: «Der Regenschirm.mp4» + «Der Regenschirm · Bericht.md».
 #   Melden     Push «🎬 Video im Rucksack: <Name>» über den vorhandenen Weg (Notifier.info), Zeile im Protokoll.
 #   Schlüssel  zuerst das eigene Feld video_gh_token (fein eingeschränkt, nur Videos, Actions + Contents: Read-only), sonst der
 #              vorhandene update_token, sonst devcopy_gh_token. «🔑 Zugriff prüfen» liest das Repository und die Läufe von video.yml;
@@ -254,10 +254,40 @@ def vh_check():
 _VH_ADMIN = {"key": "admin", "name": "Admin", "admin": True, "is_admin": True}
 
 
-def _vh_store(root, name, src, size):
-    """one file of the ZIP -> a new private file of the administrator (name made free); the meta dict"""
+VH_ROOT = "🎬 Videos"
+
+
+def vh_folder(reihe):
+    """«🎬 Videos › Gus» (separator of the file manager, 639zzzzzzzt)"""
+    sep = globals().get("DM_SEP", " › ")
+    return VH_ROOT + sep + reihe
+
+
+def _vh_mkdirs(root, folder):
+    """the folder and its parents exist in «Für alle» (made by MoveEye); "" or the English reason"""
+    sep = globals().get("DM_SEP", " › ")
+    parts = folder.split(sep)
     with TZ["lock"]:
-        n = _tz_unique(name, "mine", "", "admin")
+        changed = False
+        for k in range(1, len(parts) + 1):
+            n = sep.join(parts[:k])
+            if not any(x["name"] == n for x in TZ["folders"]):
+                if len(TZ["folders"]) >= TZ_MAX_FOLDERS:
+                    return "Too many folders in the digital backpack."
+                TZ["folders"].append({"name": n, "by": "admin", "by_name": "🎬 GitHub", "t": int(time.time())})
+                changed = True
+        if changed:
+            TZ["folders"].sort(key=lambda x: x["name"].lower())
+            _tz_folders_save(root)
+    if changed:
+        log_event("web", "Digital backpack: folder «%s» created (videos from GitHub)" % folder)
+    return ""
+
+
+def _vh_store(root, name, src, size, folder):
+    """one file of the ZIP -> a new file in «Für alle › folder» of the administrator (name made free); the meta dict"""
+    with TZ["lock"]:
+        n = _tz_unique(name, "all", folder, "admin")
         fid = secrets.token_hex(8)
         while fid in TZ["files"]:
             fid = secrets.token_hex(8)
@@ -274,7 +304,7 @@ def _vh_store(root, name, src, size):
             f.write(b)
     os.replace(p + ".tmp", p)
     kind = tausch_type(n)[1]
-    m = {"id": fid, "name": n, "area": "mine", "folder": "", "owner": "admin", "owner_name": "🎬 GitHub", "size": n_,
+    m = {"id": fid, "name": n, "area": "all", "folder": folder, "owner": "admin", "owner_name": "🎬 GitHub", "size": n_,
          "t": int(time.time()), "kind": kind, "thumb": None if kind in ("image", "video", "pdf") else False, "src": "videos"}
     _tz_write_json(os.path.join(root, "f", fid + ".json"), m)
     with TZ["lock"]:
@@ -325,6 +355,10 @@ def _vh_one(repo, tok, run, art, root):
             e = _tz_extra_room(total, "admin", "en")
             if e:
                 return "later", {"why": "Not enough free space for the video ({need}) - delete old files in the backpack.", "need": tausch_fmt(total)}
+            folder = vh_folder(reihe)
+            e = _vh_mkdirs(root, folder)
+            if e:
+                return "later", {"why": e}
             names, made = [], []
             first = ""
             try:
@@ -332,10 +366,10 @@ def _vh_one(repo, tok, run, art, root):
                     base = os.path.basename(i.filename.replace("\\", "/"))
                     if i is rep:
                         stem = os.path.splitext(first or base)[0]
-                        want = "🎬 %s · %s · Bericht.md" % (reihe, stem)
+                        want = "%s · Bericht.md" % stem
                     else:
                         first = first or base
-                        want = "🎬 %s · %s" % (reihe, base)
+                        want = base
                     n, _w = tausch_clean_name(want)
                     if n is None or tausch_blocked(n):
                         continue
@@ -344,7 +378,7 @@ def _vh_one(repo, tok, run, art, root):
                     if tausch_magic_exec(head):
                         continue
                     with zf.open(i) as src:
-                        m = _vh_store(root, n, src, i.file_size)
+                        m = _vh_store(root, n, src, i.file_size, folder)
                     made.append(m)
                     if i is not rep:
                         names.append(os.path.splitext(base)[0])
@@ -360,7 +394,7 @@ def _vh_one(repo, tok, run, art, root):
                 return "later", {"why": "The storage cannot be written to (%s)." % ex.__class__.__name__}
             if not names:
                 return "skip", {"why": "no mp4"}
-            return "ok", {"names": names, "files": [m["name"] for m in made], "reihe": reihe}
+            return "ok", {"names": names, "files": [m["name"] for m in made], "reihe": reihe, "folder": folder}
     finally:
         try:
             os.remove(tmp)
@@ -427,8 +461,8 @@ def _vh_work(manual):
                     break
                 if st == "ok":
                     names_all += info["names"]
-                    log_event("sys", "Videos from GitHub: %s (run %s) -> backpack «Nur für mich»: %s"
-                              % (art.get("name"), run.get("run_number"), ", ".join(info["files"])))
+                    log_event("sys", "Videos from GitHub: %s (run %s) -> backpack «Für alle › %s»: %s"
+                              % (art.get("name"), run.get("run_number"), info["folder"], ", ".join(info["files"])))
             if st == "later":
                 last_why = info.pop("why", "GitHub could not do it"); last_fmt = info
                 break
@@ -536,8 +570,8 @@ def vh_state(lang=None):
     }
 
 
-VH_NOTE = ("Fetches finished videos of the workflow «Video erstellen» (video.yml) from GitHub into the backpack «Only for me» of the "
-           "administrator - at most every 15 minutes or with «Fetch now», never during an alarm. Each run only once.")
+VH_NOTE = ("Fetches finished videos of the workflow «Video erstellen» (video.yml) from GitHub into the backpack «For everyone › 🎬 Videos › "
+           "Gus / Robi» - at most every 15 minutes or with «Fetch now», never during an alarm. Each run only once.")
 VH_GUIDE = ("1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token. 2. Repository access: «Only select "
             "repositories» → only Videos. 3. Permissions: «Actions: Read-only» and «Contents: Read-only». 4. Generate, copy, save it here "
             "and «Check access».")
@@ -852,11 +886,11 @@ App._build_section = _vh_tk_build_section
 
 # ---- the manual: one paragraph at the end of «System & network» ------------------------------------------------------------------
 HELP_VH = {
-    "de": '<p id="vh-help"><b>🎬 Videos von GitHub (Einstellungen → System → Videos von GitHub, nur Administrator):</b> MoveEye holt fertige Videos des Workflows «Video erstellen» (<code>video.yml</code>) aus deinem GitHub-Repository (Standard <code>DonElektro/Videos</code>) in den Rucksack «Nur für mich» – höchstens alle 15 Minuten (Schalter «Automatisch holen», ab Werk aus) oder mit «⬇ Jetzt holen», nie während eines Alarms, jeden Lauf nur einmal. Aus dem Artefakt <code>video-gus-12</code> werden <code>🎬 Gus · &lt;Name&gt;.mp4</code> und <code>🎬 Gus · &lt;Name&gt; · Bericht.md</code> (der private Bereich kennt keine Ordner, darum steht die Reihe im Namen); dazu ein Push «🎬 Video im Rucksack: …». Vorher prüft MoveEye den Platz wie beim Hochladen. Schlüssel: MoveEye nimmt das eigene Feld, sonst den GitHub-Schlüssel der Updates oder der Entwickler-Kopie; «🔑 Zugriff prüfen» zeigt, ob er die Läufe lesen darf – erst dann lässt sich «Automatisch holen» einschalten. Eigener Lese-Schlüssel: 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → nur Videos, 3. Permissions «Actions: Read-only» und «Contents: Read-only», 4. erzeugen, kopieren, hier speichern und «Zugriff prüfen». Auf dem Webspace holt MoveEye keine Videos.</p>',
-    "en": '<p id="vh-help"><b>🎬 Videos from GitHub (Settings → System → Videos from GitHub, administrator only):</b> MoveEye fetches finished videos of the workflow «Video erstellen» (<code>video.yml</code>) from your GitHub repository (by default <code>DonElektro/Videos</code>) into the backpack «Only for me» – at most every 15 minutes (switch «Fetch automatically», off by default) or with «⬇ Fetch now», never during an alarm, every run only once. The artifact <code>video-gus-12</code> becomes <code>🎬 Gus · &lt;name&gt;.mp4</code> and <code>🎬 Gus · &lt;name&gt; · Bericht.md</code> (the private area has no folders, so the series is in the name); plus a push «🎬 Video in the backpack: …». Before that MoveEye checks the space like for an upload. Key: MoveEye takes the own field, otherwise the GitHub key of the updates or of the developer copy; «🔑 Check access» shows whether it may read the runs – only then «Fetch automatically» can be switched on. Own read-only key: 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → only Videos, 3. Permissions «Actions: Read-only» and «Contents: Read-only», 4. generate, copy, save it here and «Check access». On the web space MoveEye fetches no videos.</p>',
-    "fr": '<p id="vh-help"><b>🎬 Vidéos depuis GitHub (Réglages → Système → Vidéos depuis GitHub, administrateur seulement) :</b> MoveEye récupère les vidéos terminées du workflow «Video erstellen» (<code>video.yml</code>) depuis ton dépôt GitHub (par défaut <code>DonElektro/Videos</code>) dans le sac à dos «Seulement pour moi» – au plus toutes les 15 minutes (interrupteur «Récupérer automatiquement», désactivé par défaut) ou avec «⬇ Récupérer maintenant», jamais pendant une alarme, chaque exécution une seule fois. L’artefact <code>video-gus-12</code> devient <code>🎬 Gus · &lt;nom&gt;.mp4</code> et <code>🎬 Gus · &lt;nom&gt; · Bericht.md</code> (la zone privée n’a pas de dossiers, la série est donc dans le nom) ; avec une notification «🎬 Vidéo dans le sac à dos : …». Avant, MoveEye vérifie la place comme pour un envoi. Clé : MoveEye prend le champ propre, sinon la clé GitHub des mises à jour ou de la copie de développement ; «🔑 Vérifier l’accès» montre si elle peut lire les exécutions – seulement alors «Récupérer automatiquement» peut être activé. Clé de lecture propre : 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → seulement Videos, 3. Permissions «Actions: Read-only» et «Contents: Read-only», 4. générer, copier, l’enregistrer ici et «Vérifier l’accès». Sur l’hébergement web, MoveEye ne récupère pas de vidéos.</p>',
-    "it": '<p id="vh-help"><b>🎬 Video da GitHub (Impostazioni → Sistema → Video da GitHub, solo amministratore):</b> MoveEye scarica i video finiti del workflow «Video erstellen» (<code>video.yml</code>) dal tuo repository GitHub (di default <code>DonElektro/Videos</code>) nello zaino «Solo per me» – al massimo ogni 15 minuti (interruttore «Scarica automaticamente», spento di fabbrica) o con «⬇ Scarica ora», mai durante un allarme, ogni esecuzione una sola volta. L’artefatto <code>video-gus-12</code> diventa <code>🎬 Gus · &lt;nome&gt;.mp4</code> e <code>🎬 Gus · &lt;nome&gt; · Bericht.md</code> (l’area privata non ha cartelle, quindi la serie è nel nome); più una notifica «🎬 Video nello zaino: …». Prima MoveEye controlla lo spazio come per un caricamento. Chiave: MoveEye usa il campo proprio, altrimenti la chiave GitHub degli aggiornamenti o della copia per sviluppo; «🔑 Verifica accesso» mostra se può leggere le esecuzioni – solo allora si può attivare «Scarica automaticamente». Chiave di sola lettura propria: 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → solo Videos, 3. Permissions «Actions: Read-only» e «Contents: Read-only», 4. genera, copia, salvala qui e «Verifica accesso». Sullo spazio web MoveEye non scarica video.</p>',
-    "rm": '<p id="vh-help"><b>🎬 Videos da GitHub (Parameters → Sistem → Videos da GitHub, mo administratur):</b> MoveEye prenda videos finids dal workflow «Video erstellen» (<code>video.yml</code>) da tes repository GitHub (sco standard <code>DonElektro/Videos</code>) en il satgados «Mo per mai» – maximalmain mintga 15 minutas (cuntact «Prender automaticamain», da fabrica deactivà) u cun «⬇ Prender ussa», mai durant in alarm, mintga curs mo ina giada. Ord l’artefact <code>video-gus-12</code> vegnan <code>🎬 Gus · &lt;num&gt;.mp4</code> e <code>🎬 Gus · &lt;num&gt; · Bericht.md</code> (il sectur privat n’enconuscha nagins ordinaturs, perquai stat la seria en il num); ultra da quai in push «🎬 Video en il satgados: …». Avant controllescha MoveEye la plazza sco tar l’chargiar si. Clav: MoveEye prenda l’agen champ, uschiglio la clav GitHub da las actualisaziuns u da la copia da svilup; «🔑 Controllar l’access» mussa, sch’ella dastga leger ils curs – pir lura sa laschi activar «Prender automaticamain». Atgna clav mo per leger: 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → mo Videos, 3. Permissions «Actions: Read-only» e «Contents: Read-only», 4. generar, copiar, memorisar qua e «Controllar l’access». Sin il spazi web na prenda MoveEye nagins videos.</p>',
+    "de": '<p id="vh-help"><b>🎬 Videos von GitHub (Einstellungen → System → Videos von GitHub, nur Administrator):</b> MoveEye holt fertige Videos des Workflows «Video erstellen» (<code>video.yml</code>) aus deinem GitHub-Repository (Standard <code>DonElektro/Videos</code>) in den Rucksack unter «Für alle › 🎬 Videos › Gus» bzw. «› Robi» (fehlende Ordner legt MoveEye an) – höchstens alle 15 Minuten (Schalter «Automatisch holen», ab Werk aus) oder mit «⬇ Jetzt holen», nie während eines Alarms, jeden Lauf nur einmal. Aus dem Artefakt <code>video-gus-12</code> werden <code>&lt;Name&gt;.mp4</code> und <code>&lt;Name&gt; · Bericht.md</code> im Ordner «🎬 Videos › Gus»; alle mit dem Recht «ansehen» sehen sie. Dazu ein Push «🎬 Video im Rucksack: …». Vorher prüft MoveEye den Platz wie beim Hochladen. Schlüssel: MoveEye nimmt das eigene Feld, sonst den GitHub-Schlüssel der Updates oder der Entwickler-Kopie; «🔑 Zugriff prüfen» zeigt, ob er die Läufe lesen darf – erst dann lässt sich «Automatisch holen» einschalten. Eigener Lese-Schlüssel: 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → nur Videos, 3. Permissions «Actions: Read-only» und «Contents: Read-only», 4. erzeugen, kopieren, hier speichern und «Zugriff prüfen». Auf dem Webspace holt MoveEye keine Videos.</p>',
+    "en": '<p id="vh-help"><b>🎬 Videos from GitHub (Settings → System → Videos from GitHub, administrator only):</b> MoveEye fetches finished videos of the workflow «Video erstellen» (<code>video.yml</code>) from your GitHub repository (by default <code>DonElektro/Videos</code>) into the backpack under «For everyone › 🎬 Videos › Gus» or «› Robi» (MoveEye creates missing folders) – at most every 15 minutes (switch «Fetch automatically», off by default) or with «⬇ Fetch now», never during an alarm, every run only once. The artifact <code>video-gus-12</code> becomes <code>&lt;name&gt;.mp4</code> and <code>&lt;name&gt; · Bericht.md</code> in the folder «🎬 Videos › Gus»; everyone with the right «view» sees them. Plus a push «🎬 Video in the backpack: …». Before that MoveEye checks the space like for an upload. Key: MoveEye takes the own field, otherwise the GitHub key of the updates or of the developer copy; «🔑 Check access» shows whether it may read the runs – only then «Fetch automatically» can be switched on. Own read-only key: 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → only Videos, 3. Permissions «Actions: Read-only» and «Contents: Read-only», 4. generate, copy, save it here and «Check access». On the web space MoveEye fetches no videos.</p>',
+    "fr": '<p id="vh-help"><b>🎬 Vidéos depuis GitHub (Réglages → Système → Vidéos depuis GitHub, administrateur seulement) :</b> MoveEye récupère les vidéos terminées du workflow «Video erstellen» (<code>video.yml</code>) depuis ton dépôt GitHub (par défaut <code>DonElektro/Videos</code>) dans le sac à dos sous «Pour tous › 🎬 Videos › Gus» ou «› Robi» (MoveEye crée les dossiers manquants) – au plus toutes les 15 minutes (interrupteur «Récupérer automatiquement», désactivé par défaut) ou avec «⬇ Récupérer maintenant», jamais pendant une alarme, chaque exécution une seule fois. L’artefact <code>video-gus-12</code> devient <code>&lt;nom&gt;.mp4</code> et <code>&lt;nom&gt; · Bericht.md</code> dans le dossier «🎬 Videos › Gus» ; toute personne avec le droit «voir» les voit. Avec une notification «🎬 Vidéo dans le sac à dos : …». Avant, MoveEye vérifie la place comme pour un envoi. Clé : MoveEye prend le champ propre, sinon la clé GitHub des mises à jour ou de la copie de développement ; «🔑 Vérifier l’accès» montre si elle peut lire les exécutions – seulement alors «Récupérer automatiquement» peut être activé. Clé de lecture propre : 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → seulement Videos, 3. Permissions «Actions: Read-only» et «Contents: Read-only», 4. générer, copier, l’enregistrer ici et «Vérifier l’accès». Sur l’hébergement web, MoveEye ne récupère pas de vidéos.</p>',
+    "it": '<p id="vh-help"><b>🎬 Video da GitHub (Impostazioni → Sistema → Video da GitHub, solo amministratore):</b> MoveEye scarica i video finiti del workflow «Video erstellen» (<code>video.yml</code>) dal tuo repository GitHub (di default <code>DonElektro/Videos</code>) nello zaino sotto «Per tutti › 🎬 Videos › Gus» o «› Robi» (MoveEye crea le cartelle mancanti) – al massimo ogni 15 minuti (interruttore «Scarica automaticamente», spento di fabbrica) o con «⬇ Scarica ora», mai durante un allarme, ogni esecuzione una sola volta. L’artefatto <code>video-gus-12</code> diventa <code>&lt;nome&gt;.mp4</code> e <code>&lt;nome&gt; · Bericht.md</code> nella cartella «🎬 Videos › Gus»; chi ha il diritto «vedere» li vede. Più una notifica «🎬 Video nello zaino: …». Prima MoveEye controlla lo spazio come per un caricamento. Chiave: MoveEye usa il campo proprio, altrimenti la chiave GitHub degli aggiornamenti o della copia per sviluppo; «🔑 Verifica accesso» mostra se può leggere le esecuzioni – solo allora si può attivare «Scarica automaticamente». Chiave di sola lettura propria: 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → solo Videos, 3. Permissions «Actions: Read-only» e «Contents: Read-only», 4. genera, copia, salvala qui e «Verifica accesso». Sullo spazio web MoveEye non scarica video.</p>',
+    "rm": '<p id="vh-help"><b>🎬 Videos da GitHub (Parameters → Sistem → Videos da GitHub, mo administratur):</b> MoveEye prenda videos finids dal workflow «Video erstellen» (<code>video.yml</code>) da tes repository GitHub (sco standard <code>DonElektro/Videos</code>) en il satgados sut «Per tuts › 🎬 Videos › Gus» u «› Robi» (MoveEye crea ordinaturs che mancan) – maximalmain mintga 15 minutas (cuntact «Prender automaticamain», da fabrica deactivà) u cun «⬇ Prender ussa», mai durant in alarm, mintga curs mo ina giada. Ord l’artefact <code>video-gus-12</code> vegnan <code>&lt;num&gt;.mp4</code> e <code>&lt;num&gt; · Bericht.md</code> en l’ordinatur «🎬 Videos › Gus»; tuts cun il dretg «guardar» als vesan. Ultra da quai in push «🎬 Video en il satgados: …». Avant controllescha MoveEye la plazza sco tar l’chargiar si. Clav: MoveEye prenda l’agen champ, uschiglio la clav GitHub da las actualisaziuns u da la copia da svilup; «🔑 Controllar l’access» mussa, sch’ella dastga leger ils curs – pir lura sa laschi activar «Prender automaticamain». Atgna clav mo per leger: 1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token, 2. «Only select repositories» → mo Videos, 3. Permissions «Actions: Read-only» e «Contents: Read-only», 4. generar, copiar, memorisar qua e «Controllar l’access». Sin il spazi web na prenda MoveEye nagins videos.</p>',
 }
 
 
@@ -879,10 +913,10 @@ for _L in ("fr", "it", "rm"):
 # ---- texts (de / fr / it / rm; the key is the English text) ---------------------------------------------------------------------
 _HX_VH = {
     "Videos from GitHub": ("Videos von GitHub", "Vidéos depuis GitHub", "Video da GitHub", "Videos da GitHub"),
-    VH_NOTE: ("Holt fertige Videos des Workflows «Video erstellen» (video.yml) von GitHub in den Rucksack «Nur für mich» des Administrators – höchstens alle 15 Minuten oder mit «Jetzt holen», nie während eines Alarms. Jeden Lauf nur einmal.",
-              "Récupère les vidéos terminées du workflow «Video erstellen» (video.yml) depuis GitHub dans le sac à dos «Seulement pour moi» de l’administrateur – au plus toutes les 15 minutes ou avec «Récupérer maintenant», jamais pendant une alarme. Chaque exécution une seule fois.",
-              "Scarica i video finiti del workflow «Video erstellen» (video.yml) da GitHub nello zaino «Solo per me» dell’amministratore – al massimo ogni 15 minuti o con «Scarica ora», mai durante un allarme. Ogni esecuzione una sola volta.",
-              "Prenda videos finids dal workflow «Video erstellen» (video.yml) da GitHub en il satgados «Mo per mai» da l’administratur – maximalmain mintga 15 minutas u cun «Prender ussa», mai durant in alarm. Mintga curs mo ina giada."),
+    VH_NOTE: ("Holt fertige Videos des Workflows «Video erstellen» (video.yml) von GitHub in den Rucksack «Für alle › 🎬 Videos › Gus / Robi» – höchstens alle 15 Minuten oder mit «Jetzt holen», nie während eines Alarms. Jeden Lauf nur einmal.",
+              "Récupère les vidéos terminées du workflow «Video erstellen» (video.yml) depuis GitHub dans le sac à dos «Pour tous › 🎬 Videos › Gus / Robi» – au plus toutes les 15 minutes ou avec «Récupérer maintenant», jamais pendant une alarme. Chaque exécution une seule fois.",
+              "Scarica i video finiti del workflow «Video erstellen» (video.yml) da GitHub nello zaino «Per tutti › 🎬 Videos › Gus / Robi» – al massimo ogni 15 minuti o con «Scarica ora», mai durante un allarme. Ogni esecuzione una sola volta.",
+              "Prenda videos finids dal workflow «Video erstellen» (video.yml) da GitHub en il satgados «Per tuts › 🎬 Videos › Gus / Robi» – maximalmain mintga 15 minutas u cun «Prender ussa», mai durant in alarm. Mintga curs mo ina giada."),
     VH_GUIDE: ("1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token. 2. Repository access: «Only select repositories» → nur Videos. 3. Permissions: «Actions: Read-only» und «Contents: Read-only». 4. Erzeugen, kopieren, hier speichern und «Zugriff prüfen».",
                "1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token. 2. Repository access : «Only select repositories» → seulement Videos. 3. Permissions : «Actions: Read-only» et «Contents: Read-only». 4. Générer, copier, l’enregistrer ici et «Vérifier l’accès».",
                "1. github.com → Settings → Developer settings → Fine-grained tokens → Generate new token. 2. Repository access: «Only select repositories» → solo Videos. 3. Permissions: «Actions: Read-only» e «Contents: Read-only». 4. Genera, copia, salvala qui e «Verifica accesso».",
