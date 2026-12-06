@@ -10,3 +10,7 @@ Je ein Schalter unter ⚙️ Werkzeuge (ab Werk an), Zeilen im Chat, Kostenkontr
 Texte 5 Sprachen, Test mit Ersatz-Cloud, ci_tests.txt.
 ## Wie testen
 bauen.py + --pruefen, ci_lauf.py --pruefen, neuer Test.
+
+## Ergebnis (MoveEye)
+
+- nicht fertig: budget reached · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_nur-lesen-werkzeuge` · Kosten $3.4558 · 06.12.2026 15:20
