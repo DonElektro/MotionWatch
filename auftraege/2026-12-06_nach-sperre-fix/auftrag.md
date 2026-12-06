@@ -25,7 +25,8 @@ wurden aber als **«Ergebnis: fertig»** eingesandt – ohne eine geänderte Dat
    «fertig» nur, wenn Claude Code das ausdrücklich meldet; sonst «nicht fertig». Für reine Berichts-Aufträge zählt der neue Bericht
    als Änderung.
 3. **Alte Aufträge liefen nochmals** (06.12. 22:59–23:11 nach dem Update auf 4.44.0: menue-pruefen, nur-lesen-teil2,
-   schliessen-knopf-teil2 – längst erledigt). Ursache finden (Zustand pro Ordner nach Update / Arbeitsordner-Umbau verloren?)
+   schliessen-knopf-teil2 – längst erledigt). **Ursache (Koordinator, 06.12. 23:20):** `pa_poll` behält nur die 20 neusten beendeten Aufträge (`for n in done[20:]: d["tasks"].pop(n)`); ältere werden vergessen und beim nächsten Prüfen wieder als «neu» gelesen, solange ihr Ordner noch in `auftraege/` liegt (auto-start startete sie dann). Für «Nach:» gibt es `done_names`, für das Erkennen bekannter Ordner nichts.
+   Zur «Nach:»-Sperre: im Code sieht `pa_deps_missing` / `_pa_remote_done` richtig aus – bitte mit einem Test nachstellen, wie web-2 trotzdem starten konnte (z. B. Zustand aus 4.43.1 ohne Feld `nach`, Liste gekürzt, Einsendung «-2»-Endung, Aufgaben vor dem Update geparst) und
    und beheben: ein Ordner, zu dem es schon eine Einsendung `einsendung/*_auftrag-<ordner>` gibt (oder der in `auftraege/erledigt/`
    liegt), gilt nie mehr als «neu» – auch ohne gespeicherten Zustand. Erneut nur über «↻ Nochmal starten».
 4. Tests in `pi_claude_test.py`: Vorgänger abgebrochen → wartet; Vorgänger «fertig» → startet; Auftrag ohne Änderung, der aufhört →
