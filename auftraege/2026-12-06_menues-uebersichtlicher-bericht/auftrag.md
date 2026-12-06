@@ -1,7 +1,7 @@
 # Auftrag: Menüs übersichtlicher – Bericht (nichts ändern)
 
 - **Von:** Koordinator (Claude), freigegeben von Elektro
-- **Budget USD:** 3.00
+- **Budget USD:** 6.00
 - **Dateien:** nur lesen – LANDKARTE.md zuerst, dann gezielt: `SECTIONS`, `TOGGLES` / `SLIDERS` / `TEXTS`, `GROUPS` (JS),
   `TK_GROUPS`, `_build_section`, Mehr-Übersicht; Simulator: `simulator3d/scripts/mehr.gd` und Einstellungs-Menü;
   `simulator3d/ui_gemeinsam.json`. Einzige neue Datei: `berichte/menues_uebersichtlicher_2026-12-06.md`.

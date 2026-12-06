@@ -1,7 +1,7 @@
 # Auftrag: <kurzer Titel, z. B. «Knopf Schutz im Fenster grösser»>
 
 - **Von:** <wer den Auftrag stellt, z. B. Koordinator (Claude) oder Elektro>
-- **Budget USD:** 1.00
+- **Budget USD:** 5.00
 - **Dateien:** <welche Teile / Dateien, z. B. quelle/570_fenster.py, werkzeuge/…_test.py>
 
 ## Was

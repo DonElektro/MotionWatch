@@ -1,7 +1,7 @@
 # Auftrag: Einstellungen zentral – Bericht (nichts ändern)
 
 - **Von:** Koordinator (Claude), freigegeben von Elektro
-- **Budget USD:** 3.00
+- **Budget USD:** 6.00
 - **Dateien:** nur lesen – LANDKARTE.md zuerst, dann gezielt: `CFG`, `TOGGLES` / `SLIDERS` / `TEXTS`, `SECTIONS`, `GROUPS` (JS),
   `TK_GROUPS`, Mehr-Übersicht und jede Seite / jedes Fenster mit eigenen Einstellungen (z. B. Blinki, Claude, Spiele, Rucksack,
   Videos, Werkzeuge); Simulator: `simulator3d/scripts/mehr.gd` und Einstellungs-Menü. Bericht vom 06.12. zum Menü
