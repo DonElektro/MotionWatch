@@ -715,9 +715,13 @@ def cc_call(j):                                                # + 639zzzzk_clau
             add += CCS_SYS_REM % (time.strftime("%Y-%m-%d %H:%M"), time.strftime("%A"))
         if ccs_on("claude_radio_on"):
             add += CCS_SYS_RAD
-        add += (CCS_SYS_CTL % bks_phrase_say(j.get("lang"))) if ccs_on("claude_ctl_on") else " You cannot control MoveEye."
-        add += CCS_SYS_DATA
-        if add not in j["system"]:
+        if ccs_on("claude_ctl_on"):
+            add += CCS_SYS_CTL % bks_phrase_say(j.get("lang"))
+        elif add or ccf_on():
+            add += " You cannot control MoveEye."
+        if add:
+            add += CCS_SYS_DATA
+        if add and add not in j["system"]:
             j["system"] = j["system"] + add
     except Exception as e:
         log_event("sys", "Chat with Claude: control text %s" % type(e).__name__)

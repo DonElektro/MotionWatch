@@ -58,7 +58,7 @@ ok = K.ok
 C = ns["CFG"]
 cl = T.Cloud()
 C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-sonnet-5-5", blinki_cloud_fmt="anthropic", tausch_on=True,
-         claude_web_on=False, claude_code_on=False, device_name="Zeltplatz-Geheim-Name", ntfy_topic="geheimes-thema-4711")
+         claude_web_on=False, claude_code_on=False, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False, device_name="Zeltplatz-Geheim-Name", ntfy_topic="geheimes-thema-4711")
 ns["CC"]["dir"] = os.path.join(os.environ["KI_TMP"], "cc")
 ns["tausch_rate"] = lambda *a, **k: True
 logs = []
