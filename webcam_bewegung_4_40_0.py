@@ -381,7 +381,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_40_0.zip"
-ZD_SHA256 = "623c2afc60dc1e574f56bced6b9ba88716ef77cb7faed955135fae203df4b6f1"
+ZD_SHA256 = "87c66332fb70bc4d9f40ff0b67272b27cb711cc04c0d7ab630e356aef384ece7"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -103262,18 +103262,6 @@ zd_exec(CLAUDE_SPRACHE_PY, '639zzzzk_claude_sprache.py')
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 _CCF_KEYS = {"claude_files_on": True, "claude_files_mb": 500, "claude_file_mb": 10, "claude_code_on": True}
 USER_SETTINGS_DENY.update(_CCF_KEYS); APPKEY_DENY_KEYS.update(_CCF_KEYS)
 CLAUDE_WERKZEUGE_PY = _zd('639zzzzk_claude_werkzeuge/CLAUDE_WERKZEUGE_PY', "")
@@ -103398,25 +103386,6 @@ _CK_KEYS = {"cloud_budget_usd": 0.0, "cloud_budget_day": 1, "cloud_chf_rate": 0.
 USER_SETTINGS_DENY.update(_CK_KEYS); APPKEY_DENY_KEYS.update(_CK_KEYS)
 CLAUDE_KOSTEN_PY = _zd('639zzzzk_claude_zz_kosten/CLAUDE_KOSTEN_PY', "")
 zd_exec(CLAUDE_KOSTEN_PY, '639zzzzk_claude_zz_kosten.py')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-CLAUDE_MODELLE_PY = _zd('639zzzzk_claude_zzz_modelle/CLAUDE_MODELLE_PY', "")
-zd_exec(CLAUDE_MODELLE_PY, '639zzzzk_claude_zzz_modelle.py')
 
 
 
