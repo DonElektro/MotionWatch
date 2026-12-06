@@ -315,9 +315,9 @@ KI-Daten aufräumen – Trainingspaket mit «Vielfalt», Liste der Pakete, alte 
 - Funktionen: `kidata_export`, `kidata_packs`, `kidata_text`, `kidata_tk_build`
 - genutzt von: 2 Teilen
 
-### `200_erkennung_videoquellen.py` · 218 Zeilen
+### `200_erkennung_videoquellen.py` · 230 Zeilen
 Video-Quellen (USB, Pi-Kamera, Netz).
-- Funktionen: `_url_ok`, `mask_url`, `_clean_ip_sources`, `find_ip_source`, `cam_orient`, `cam_turn_get`, `cam_turn_frame`, `_v4l_internal`, `_pi_cams`, `_open_usb`, `_open_url`, `source_label`
+- Funktionen: `_url_ok`, `mask_url`, `_clean_ip_sources`, `find_ip_source`, `cam_orient`, `cam_turn_is_main`, `cam_turn_get`, `cam_turn_frame`, `_v4l_internal`, `_pi_cams`, `_open_usb`, `_open_url`, `source_label`
 - Klassen: `CvSource` (4 Methoden), `PiCamSource` (4 Methoden)
 - nutzt: 210_demo (_v4l_name)
 - genutzt von: 18 Teilen
@@ -629,7 +629,7 @@ zusätzliche Kameras.
 - Funktionen: `_is_live`, `_pi_cams_c`, `cam_sensor`, `cams_on`, `cam_auto_sensor`, `cam_main_sensors`, `cam_own_settings`, `cams_dedupe`, `cams_apply`, `cams_status`, `cams_add`, `cams_remove`, `cams_close_all`
 - Klassen: `ExtraCam` (9 Methoden)
 - nutzt: 200_erkennung_videoquellen (_pi_cams, _v4l_internal, cam_turn_frame, cam_turn_get …); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 163_weitwinkel (weit_cam_turning); 210_demo (open_source); 390_protokoll_bedienermodus (toolmode_on); 420_webzugang_aufnahmen (open_writer); 639zw_weit_wache (weit_ki_frame); 639zzi_kamerawahl (kw_usb_cams)
-- genutzt von: 13 Teilen
+- genutzt von: 14 Teilen
 
 ### `450_web_gemeinsam.py` · 246 Zeilen
 Web: gemeinsames Aussehen (CSS), Bluetooth-Teil.
@@ -2083,12 +2083,12 @@ Offline-Pakete aus OpenStreetMap auf der Karte (/karte, Schweiz + Liechtenstein)
 - Routen: `/karte/dem/<key>/<int:z>/<int:x>/<int:y>.png`
 - nutzt: 639zzx_karten_touren (kh_file, kh_installed, kh_lv95, kh_path); 639zzq_offline_karten (kq_free, kq_page); 639zzd_bestimmen (bio_free_need)
 
-### `639zzzzzzd_kamera_drehen.py` · 365 Zeilen
+### `639zzzzzzd_kamera_drehen.py` · 500 Zeilen
 «Bild drehen» für JEDE Kamera (Besitzer 28.11.2026) – Weitwinkel / Übersicht, Zusatzkameras (USB, Netzwerk, Simulator) und Wärmebild, wie bei der Hauptkamera 0 / 90 / 180 / 270° + spiegeln.
 - Funktionen: `cam_fov_hv`, `_ct_sim_geom`, `cam_turn_set`, `cam_turn_zones`, `cam_turn_list`, `sx_routes`, `_ct_app_fov_box`, `_ct_tk_box`, `_help_ct`, `cam_turn_selftest`
 - Routen: `/api/camturn (POST)`
 - Einstellungen: `thermal_rotate`, `thermal_mirror`
-- nutzt: 200_erkennung_videoquellen (cam_turn_frame, cam_turn_get, source_label); 162_kopf_auto (kopf_ov_deg, kopf_ov_fov); 230_waermebild (ThermalCam); 318_blickwinkel (cam_fov_hv); 578_sicher (sx_routes)
+- nutzt: 200_erkennung_videoquellen (cam_turn_frame, cam_turn_get, cam_turn_is_main, source_label); 162_kopf_auto (kopf_ov_deg, kopf_ov_fov); 230_waermebild (ThermalCam); 318_blickwinkel (cam_fov_hv); 440_zusatzkameras (cams_status); 578_sicher (sx_routes)
 
 ### `639zzzzzze_gopro_kern.py` · 1521 Zeilen
 GoPro als Zusatzkamera – Grundgerüst (GOPRO, gopro_register_weg, gopro_quelle) und HERO8 über GoPro Labs (QR-Codes + RTMP-Live-Strom, Empfänger mediamtx).

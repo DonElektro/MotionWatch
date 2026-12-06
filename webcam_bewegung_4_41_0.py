@@ -383,7 +383,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_41_0.zip"
-ZD_SHA256 = "60926e8483aa446a9acd023cdb9abf6661495cc86e1dd4454ceb13a0975e1449"
+ZD_SHA256 = "b4d26352090059218cb3f8d2b2275888e338e6e4c611063d2be303b1e3c8ee21"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -20347,24 +20347,12 @@ def cam_orient(frame):
 	return frame
 
 
-def cam_turn_is_main(spec):
-	"""
-"""
-	sp=str(spec or "")
-	if not sp:
-		return True
-	if sp==str(CFG.get("source")or ""):
-		return True
-	sid=str(STATE.get("source_id")or "")
-	return bool(sid)and sp==sid and sp not in(CFG.get("extra_cams")or[])
-
-
 def cam_turn_get(spec=None):
 	"""
 
 """
 	sp=""if spec is None else str(spec)
-	if not sp or sp==str(CFG.get("source")or "")or cam_turn_is_main(sp):
+	if not sp or sp==str(CFG.get("source")or ""):
 		r,m=CFG.get("cam_rotate","0"),CFG.get("cam_mirror")
 	elif sp in("thermal","sim:thermal")or sp==str(CFG.get("thermal_source")or "-"):
 		r,m=CFG.get("thermal_rotate","0"),CFG.get("thermal_mirror")
@@ -108983,10 +108971,6 @@ _HX_CT = _zd('639zzzzzzd_kamera_drehen/HX_CT', _zd_hx_en((
 	'Mirror thermal picture (left ↔ right)',
 	'Turn thermal picture',
 	'invalid value',
-	'Turn',
-	'Mirror',
-	'Turn the picture by 90° (each tap)',
-	'Picture turned',
 )))
 for _k, _v in _HX_CT.items():
 	DE.setdefault(_k,_v[0])
@@ -109045,7 +109029,7 @@ def cam_turn_set(spec, rot, mirror):
 	if not re.fullmatch(r"[A-Za-z0-9:_./\-@]{1,200}",spec)or rot not in("0","90","180","270"):
 		return False,"invalid value"
 	mirror=bool(mirror)
-	if cam_turn_is_main(spec):
+	if spec==str(CFG.get("source")or ""):
 		CFG["cam_rotate"],CFG["cam_mirror"]=rot,mirror
 	elif spec in("thermal","sim:thermal")or spec==str(CFG.get("thermal_source")or "-"):
 		CFG["thermal_rotate"],CFG["thermal_mirror"]=rot,mirror
@@ -109062,8 +109046,6 @@ def cam_turn_set(spec, rot, mirror):
 
 def cam_turn_zones(spec):
 	""
-	if cam_turn_is_main(spec):
-		return bool(ZONES)
 	if str(CFG.get("kopf_ov")or "")!=str(spec):
 		return False
 	sets=CFG.get("kopf_ov_zone_sets")
@@ -109081,18 +109063,7 @@ def cam_turn_list(lang=None):
 		out.append({"spec":s,"label":source_label(s),"rot":r,"mirror":m,"zones":cam_turn_zones(s),
 					"ov":str(CFG.get("kopf_ov")or "")==s})
 	ch=[("0","not turned"),("90","90° to the right"),("180","upside down (180°)"),("270","90° to the left")]
-	allc=[]
-	try:
-		for c in cams_status():
-			s=str(c.get("id")or "")
-			if not s or any(x["spec"]==s for x in allc):
-				continue
-			r,m=cam_turn_get(None if c.get("n")==0 else s)
-			allc.append({"spec":s,"n":c.get("n"),"main":c.get("n")==0,"rot":r,"mirror":m,
-						 "zones":cam_turn_zones(None if c.get("n")==0 else s)})
-	except Exception as e:
-		print(f"cam_turn_list: {e}")
-	return{"cams":out,"all":allc,"choices":[[k,tr(n,lang)]for k,n in ch]}
+	return{"cams":out,"choices":[[k,tr(n,lang)]for k,n in ch]}
 
 
 _ct_sx_routes_before = sx_routes
@@ -109109,8 +109080,7 @@ def sx_routes(app, watch, reply, body):
 			if getattr(g_,"role","admin")!="admin":
 				return reply({"ok":False,"error":"not allowed"},403)
 			d=body();lang=norm_lang(d.get("lang")or lang)
-			sp=(CFG.get("source")or STATE.get("source_id")or "auto")if d.get("main")is True else d.get("spec")
-			ok,err=cam_turn_set(sp,d.get("rot"),d.get("mirror"))
+			ok,err=cam_turn_set(d.get("spec"),d.get("rot"),d.get("mirror"))
 			if not ok:
 				return reply({"ok":False,"error":tr(err,lang)},400)
 		return reply(dict(cam_turn_list(lang),ok=True))
@@ -109122,17 +109092,6 @@ CT_KEYS = ["Turn picture: other cameras", "Extra camera", "Turn picture", "Mirro
 		   "Camera mounted on its side or upside down? Everything after it (detection, zones, recordings, the head steered by the overview) uses the upright picture.",
 		   "Zones drawn on this picture before turning no longer fit - check them.", "No extra camera - add one on the Cameras page."]
 WEB_PAGE = WEB_PAGE.replace("</body>", CT_JS.replace("/*CTDE*/{}", json.dumps({k: DE.get(k, k) for k in CT_KEYS}, ensure_ascii=False), 1) + "</body>", 1)
-
-
-
-
-
-CT_CAMS_JS = _zd('639zzzzzzd_kamera_drehen/CT_CAMS_JS', "")
-CT_CAMS_KEYS = ["Turn", "Mirror", "Turn the picture by 90° (each tap)", "Picture turned", "Turn picture", "Mirror picture (left ↔ right)",
-				"not turned", "90° to the right", "upside down (180°)", "90° to the left",
-				"Zones drawn on this picture before turning no longer fit - check them."]
-CAMS_PAGE = CAMS_PAGE.replace("</body>", CT_CAMS_JS.replace("/*CTDE2*/{}", json.dumps({k: DE.get(k, k) for k in CT_CAMS_KEYS}, ensure_ascii=False), 1)
-							  + "</body>", 1)
 
 
 
@@ -109170,16 +109129,6 @@ def _ct_tk_box(parent):
 						else(""if ok else "⚠ "+tr(err)))
 		cb.bind("<<ComboboxSelected>>",send)
 		ttk.Checkbutton(r,variable=v_m,text=tr("Mirror picture (left ↔ right)"),command=send).pack(anchor="w")
-		bt=ttk.Frame(r);bt.pack(anchor="w",pady=(2,0))
-
-		def turn90(cb=cb,send=send):
-			i=cb.current()
-			cb.current(((i if isinstance(i,int)and i>=0 else 0)+1)%len(keys));send()
-
-		def mirror(v_m=v_m,send=send):
-			v_m.set(not v_m.get());send()
-		ttk.Button(bt,text="↻ "+tr("Turn"),command=turn90).pack(side="left")
-		ttk.Button(bt,text="⇋ "+tr("Mirror"),command=mirror).pack(side="left",padx=(6,0))
 		info.pack(anchor="w")
 
 
@@ -109208,19 +109157,6 @@ for _L in ("fr", "it", "rm"):
 
 
 cam_turn_selftest = _zd_fn('639zzzzzzd_kamera_drehen/cam_turn_selftest()')
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
