@@ -44,10 +44,15 @@ PC_JS = r"""
 (function () {
   const L = () => (typeof LANG !== "undefined" ? LANG : "en");
   const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
-  let BOX = null, TM = null;
+  let TM = null;
+  const boxes = () => [...document.querySelectorAll(".pcbox")];       // the settings page can build the section more than once
   const P = d => fetch("/api/piclaude", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: L()}, d))}).then(r => r.json());
   function show(j) {
-    if (!BOX || !j || !j.t) return;
+    if (!j || !j.t) return;
+    boxes().forEach(B => one(B, j));
+    if (j.running || j.polling) wake(3000);
+  }
+  function one(BOX, j) {
     const tt = j.t;
     BOX.querySelector(".pc-h").textContent = "🤖 Claude Code";
     BOX.querySelector(".pc-lines").textContent = (j.lines || []).join("\n");
@@ -76,14 +81,13 @@ PC_JS = r"""
     const st = BOX.querySelector(".pc-st");
     st.textContent = (j.error || j.err) ? "⚠ " + (j.error || j.err) : j.msg ? "✓ " + j.msg : "";
     st.className = "pc-st " + ((j.error || j.err) ? "err" : "mut");
-    if (j.running || j.polling) wake(3000);
   }
   const load = () => fetch("/api/piclaude?lang=" + L(), {cache: "no-store"}).then(r => r.json()).then(show).catch(() => {});
-  function wake(ms) { clearTimeout(TM); TM = setTimeout(() => { if (BOX && BOX.offsetParent !== null && !document.hidden) load(); else wake(5000); }, ms); }
+  function wake(ms) { clearTimeout(TM); TM = setTimeout(() => { if (boxes().some(b => b.offsetParent !== null) && !document.hidden) load(); else wake(5000); }, ms); }
   async function act(d) { try { show(await P(d)); } catch (e) {} wake(1500); }
   function panel(d) {
     if (d.querySelector("#pcpanel")) return;
-    BOX = E("div", "auxbox"); BOX.id = "pcpanel"; BOX.style.marginTop = "10px";
+    const BOX = E("div", "auxbox pcbox"); BOX.id = "pcpanel"; BOX.style.marginTop = "10px";
     const css = E("style");
     css.textContent = "#pcpanel .pc-lines{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}#pcpanel .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}" +
       "#pcpanel .btns button{flex:1 1 130px}#pcpanel code{overflow-wrap:anywhere;user-select:all}#pcpanel .pc-task{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;overflow-wrap:anywhere}" +
