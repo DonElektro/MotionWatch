@@ -32,3 +32,7 @@ Simulator später auf sein Kommando nach. Bitte im Bericht die Unterschiede kurz
 - `python3 werkzeuge/bauen.py` und `--pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`
 - `python3 werkzeuge/menue_gruppen_test.py`
 - Wenn möglich `python3 werkzeuge/web_rauchtest.py` (ohne Browser) – sonst im Bericht sagen.
+
+## Ergebnis (MoveEye)
+
+- nicht fertig: cancelled · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_menue-umbau-web-2` · Kosten $2.6961 · 06.12.2026 16:26
