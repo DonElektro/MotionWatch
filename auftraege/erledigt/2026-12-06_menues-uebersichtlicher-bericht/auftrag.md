@@ -1,7 +1,7 @@
 # Auftrag: Menüs übersichtlicher – Bericht (nichts ändern)
 
 - **Von:** Koordinator (Claude), freigegeben von Elektro
-- **Budget USD:** 6.00
+- **Budget USD:** 3.00
 - **Dateien:** nur lesen – LANDKARTE.md zuerst, dann gezielt: `SECTIONS`, `TOGGLES` / `SLIDERS` / `TEXTS`, `GROUPS` (JS),
   `TK_GROUPS`, `_build_section`, Mehr-Übersicht; Simulator: `simulator3d/scripts/mehr.gd` und Einstellungs-Menü;
   `simulator3d/ui_gemeinsam.json`. Einzige neue Datei: `berichte/menues_uebersichtlicher_2026-12-06.md`.
@@ -30,3 +30,7 @@ Bericht, **kurz** (höchstens ca. 1.5 Seiten), Deutsch (Schweiz, ss):
 ## Wie testen
 
 Keine Tests nötig. Im Bericht kurz nennen, welche Stellen im Code angeschaut wurden.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_menues-uebersichtlicher-bericht` · Kosten $1.0276 · 06.12.2026 17:11
