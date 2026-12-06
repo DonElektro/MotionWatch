@@ -176,6 +176,8 @@ PA_FIRST_S = 120.0                      # the first look after the start
 PA_RUN_S = 45 * 60.0                    # one task at most (then SIGINT / SIGTERM)
 PA_WAIT_S = 24 * 3600.0                 # a started task waits at most this long for «protection off, no alarm»
 PA_DEF_BUDGET = 1.0
+PA_REPORT = ".auftrag_bericht.md"       # the running report Claude keeps in the copy (06.12.2026: an aborted run still has one)
+PA_TESTCMD = re.compile(r"(python3\s+(-m\s+py_compile|werkzeuge/\S*(test|bauen|pruefen|ci_lauf)\S*)|godot\b.*_test\.gd|--self-test)")
 PA_AUTO_DEF = 3.0                       # «accept tasks myself»: up to this budget without a click (the owner can change it)
 PA_MAX_BUDGET = 10.0
 PA_MIN_BUDGET = 0.05
@@ -200,7 +202,9 @@ Auftrag «{name}» (Datei auftraege/{name}/auftrag.md):
 {text}
 -----
 
-Am Schluss ein kurzer Bericht auf Deutsch (Schweiz, ss) mit den Abschnitten «Geändert», «Tests», «Offen / Fragen».
+Bericht früh anlegen und laufend nachführen: lege gleich zu Beginn die Datei {report} (im Hauptordner der Kopie) an und
+ergänze sie nach jedem Schritt (Abschnitte «Geändert», «Tests», «Offen / Fragen») – endet der Lauf vorzeitig (Budget, Zeitlimit),
+kommt dieser Stand in die Einsendung. Am Schluss denselben kurzen Bericht auf Deutsch (Schweiz, ss) auch als Antwort.
 Lokal committen (nicht auf main) und git fetch / merge sind erlaubt; nicht pushen, nicht signieren, nichts löschen ausserhalb der
 Kopie – MoveEye sendet das Ergebnis selbst ein."""
 PA_RULES_FALLBACK = ("Regeln für Claude Code auf dem Pi (MoveEye): nur quelle/, werkzeuge/, games/ und Texte bearbeiten, nie die gebaute "
@@ -991,7 +995,11 @@ def pa_run_claude(path, name, text, budget):
     key = pc_key_file()
     fl = pc_flags()
     cap = max(PA_MIN_BUDGET, round(budget * PA_HEADROOM, 2))
-    args = [pc_claude(), "-p", PA_PROMPT.format(name=name, text=text), "--output-format", "json", "--max-budget-usd", "%.2f" % cap]
+    stream = "--verbose" in fl and "stream-json" in _pc_cli("--help")      # every step as a line: an aborted run still has its last text
+    args = [pc_claude(), "-p", PA_PROMPT.format(name=name, text=text, report=PA_REPORT), "--output-format", "stream-json" if stream else "json"]
+    if stream:
+        args.append("--verbose")
+    args += ["--max-budget-usd", "%.2f" % cap]
     for f_ in ("--bare", "--no-session-persistence"):
         if f_ in fl:
             args.append(f_)
@@ -1008,7 +1016,7 @@ def pa_run_claude(path, name, text, budget):
     os.makedirs(od, exist_ok=True)
     out_p, err_p = os.path.join(od, name + ".out.json"), os.path.join(od, name + ".err.txt")
     t0 = time.time()
-    res = {"cost": None, "subtype": "", "is_error": True, "result": "", "turns": 0, "secs": 0, "why": "", "rc": None}
+    res = {"cost": None, "subtype": "", "is_error": True, "result": "", "turns": 0, "secs": 0, "why": "", "rc": None, "last": "", "cmds": [], "report": ""}
     try:
         lim = float(os.environ.get("MW_TEST_PA_RUN_S") or PA_RUN_S)
     except ValueError:
@@ -1041,12 +1049,42 @@ def pa_run_claude(path, name, text, budget):
         PC["proc"] = None
     res["secs"] = int(time.time() - t0)
     raw = open(out_p, encoding="utf-8", errors="replace").read()
+    last, cmds = "", []
+    for ln in raw.splitlines():                                     # stream-json: the last text of Claude and the commands it ran
+        if not ln.startswith("{"):
+            continue
+        try:
+            ev = json.loads(ln)
+        except ValueError:
+            continue
+        if not isinstance(ev, dict) or ev.get("type") != "assistant":
+            continue
+        txt = []
+        for b_ in ((ev.get("message") or {}).get("content") or []):
+            if not isinstance(b_, dict):
+                continue
+            if b_.get("type") == "text" and str(b_.get("text") or "").strip():
+                txt.append(str(b_["text"]).strip())
+            elif b_.get("type") == "tool_use" and b_.get("name") == "Bash":
+                cm = " ".join(str((b_.get("input") or {}).get("command") or "").split())
+                if cm and PA_TESTCMD.search(cm) and cm not in cmds:
+                    cmds.append(cm)
+        if txt:
+            last = "\n\n".join(txt)
+    res["last"] = _pa_scrub(last, key)[-4000:]
+    res["cmds"] = [_pa_scrub(c_, key)[:200] for c_ in cmds[-20:]]
+    try:
+        with open(os.path.join(path, PA_REPORT), encoding="utf-8", errors="replace") as f:
+            res["report"] = _pa_scrub(f.read(20000), key).strip()
+    except OSError:
+        res["report"] = ""
     j = None
     for cand in [raw.strip()] + [x for x in reversed(raw.strip().splitlines()) if x.startswith("{")]:
         try:
             j = json.loads(cand)
-            if isinstance(j, dict):
+            if isinstance(j, dict) and (j.get("type") in (None, "result")):
                 break
+            j = None
         except ValueError:
             j = None
     if isinstance(j, dict):
@@ -1125,14 +1163,31 @@ def pa_notiz(name, t, res, files, skipped, deleted, base_short, base_ct, budget)
          "- **Grundlage:** MoveEye %s · Entwickler-Kopie auf Commit %s (%s)" % (APP_VERSION, base_short, _dk_date(base_ct)),
          "- **Ergebnis:** " + st,
          "- **Kosten:** %s · Budget $%.2f · Dauer %d Min. · Runden %d" % (cost, budget, max(1, round(res.get("secs", 0) / 60.0)) if res.get("secs") else 0, res.get("turns", 0)),
-         "- **Getestet:** siehe Bericht von Claude Code unten",
+         "- **Getestet:** siehe «Automatisch erfasst» und den Bericht von Claude Code unten",
          "- **Wunsch an Claude:** prüfen, CI laufen lassen, nach Freigabe des Besitzers übernehmen; der Auftrag liegt danach in `auftraege/erledigt/%s/`" % name,
          "", "## Dateien", ""]
+    files, deleted, skipped = (list(dict.fromkeys(x)) for x in (files, deleted, skipped))     # each file once
     L += ["- `%s`" % f for f in files] or ["- (keine Änderungen)"]
-    L += ["- `%s` (gelöscht – nicht mitgeschickt)" % f for f in deleted]
-    L += ["- `%s` (gebaut – nicht mitgeschickt, wird beim Übernehmen neu gebaut)" % f for f in skipped]
-    L += ["", "## Bericht von Claude Code", "", (res.get("result") or "–").strip(), "",
-          "_Eingesandt aus MoveEye (Aufträge an den Pi-Claude) am %s._" % time.strftime("%d.%m.%Y %H:%M"), ""]
+    L += ["- `%s` (gelöscht – nicht mitgeschickt)" % f for f in deleted if f not in files]
+    L += ["- `%s` (gebaut – nicht mitgeschickt, wird beim Übernehmen neu gebaut)" % f for f in skipped if f not in files]
+    rep_ = (res.get("result") or "").strip()
+    L += ["", "## Bericht von Claude Code", ""]
+    if rep_:
+        L += [rep_]
+    elif res.get("report") or res.get("last"):
+        L += ["_Kein Schlussbericht – der Lauf endete vorher (%s). Stand zu diesem Zeitpunkt:_" % st]
+        if res.get("report"):
+            L += ["", "### Laufender Bericht (`%s`)" % PA_REPORT, "", res["report"]]
+        if res.get("last"):
+            L += ["", "### Letzter Text von Claude Code", "", res["last"]]
+    else:
+        L += ["–"]
+    tests = res.get("cmds") or []
+    L += ["", "## Automatisch erfasst (MoveEye)", "",
+          "- **Geändert:** %d Dateien mitgeschickt, %d gebaut / nicht mitgeschickt, %d gelöscht" % (len(files), len(skipped), len(deleted)),
+          "- **Tests gelaufen:** " + ("ja (%d Befehle)" % len(tests) if tests else "keine erkannt")]
+    L += ["  - `%s`" % c_.replace("`", "'") for c_ in tests]
+    L += ["", "_Eingesandt aus MoveEye (Aufträge an den Pi-Claude) am %s._" % time.strftime("%d.%m.%Y %H:%M"), ""]
     return "\n".join(L)
 
 
@@ -1141,7 +1196,7 @@ def pa_submit(path, name, t, res, ch, base_short, base_ct, budget):
     auftraege/erledigt/<name>/ - only through the GitHub API, never main -> (ok, ref or English reason)"""
     import base64
     tok = str(CFG.get("devcopy_gh_token") or "").strip()
-    have = {x["path"]: x for x in ch}
+    have = {x["path"]: x for x in ch if x["path"] != PA_REPORT}      # the running report goes into notiz.md, not as a file
     skipped = sorted(p for p, x in have.items() if x["st"] != "deleted" and PA_SKIP_FILES.match(p))
     files = sorted(p for p, x in have.items() if x["st"] != "deleted" and p not in skipped)
     deleted = sorted(p for p, x in have.items() if x["st"] == "deleted")

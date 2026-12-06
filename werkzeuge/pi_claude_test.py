@@ -49,7 +49,7 @@ if a[:1] == ["--version"]:
     print("2.1.300 (Claude Code)"); sys.exit(0)
 if a[:1] == ["--help"]:
     flags = ["--add-dir", "--allowedTools", "--append-system-prompt", "--bare", "--disallowedTools", "--no-session-persistence",
-             "--output-format", "--permission-mode", "--permission-prompts", "-p, --print"]
+             "--output-format <format>  (choices: \"text\", \"json\", \"stream-json\")", "--permission-mode", "--permission-prompts", "-p, --print", "--verbose"]
     if mode != "old":
         flags.append("--max-budget-usd <amount>")
     print("Usage: claude [options]\n\nOptions:\n" + "\n".join("  " + f for f in flags)); sys.exit(0)
@@ -72,7 +72,15 @@ open("webcam_bewegung_9_9_9.py", "w").write("# gebaut\n")
 if mode == "ok":                                         # Claude may now commit locally (06.12.2026: allowed in the task run)
     import subprocess
     subprocess.run(["git", "-c", "user.name=Claude", "-c", "user.email=claude@localhost", "commit", "-qam", "LIESMICH"], capture_output=True)
-if mode == "budget":
+if mode == "budget":                                     # the run ends early: a running report, the last text, a test command
+    open(".auftrag_bericht.md", "w").write("## Geändert\n- LIESMICH.md (Zwischenstand)\n## Tests\n- noch keine\n")
+    if "stream-json" in a:
+        ev = lambda c: print(json.dumps({"type": "assistant", "message": {"role": "assistant", "content": c}}))
+        print(json.dumps({"type": "system", "subtype": "init"}))
+        ev([{"type": "text", "text": "Ich lese zuerst die Landkarte."}, {"type": "tool_use", "name": "Read", "input": {"file_path": "LANDKARTE.md"}}])
+        ev([{"type": "tool_use", "name": "Bash", "input": {"command": "python3 werkzeuge/bauen.py --pruefen"}}])
+        ev([{"type": "tool_use", "name": "Bash", "input": {"command": "git status --short"}}])
+        ev([{"type": "text", "text": "Zwischenstand: LIESMICH ergänzt, als Nächstes den Test schreiben (Schlüssel " + k[:20] + ")."}])
     print(json.dumps({"type": "result", "subtype": "error_max_budget_usd", "is_error": True, "num_turns": 7, "total_cost_usd": 0.4567}))
     sys.exit(1)
 print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "num_turns": 5, "total_cost_usd": 0.1234,
@@ -270,8 +278,8 @@ def opt(n):
     return a[a.index(n) + 1] if n in a else None
 ok(runs and runs[0]["cwd"] == COPY and runs[0]["key"] == hashlib.sha256(T.KEY.encode()).hexdigest() and not runs[0]["envnames"],
    "im Ordner der Kopie, mit dem claude-api-Schlüssel, ohne andere Schlüssel in der Umgebung (%s)" % (runs[0]["envnames"] if runs else "-"))
-ok(opt("--output-format") == "json" and 0.05 <= float(opt("--max-budget-usd") or 0) < 0.5 and "--bare" in a and "--no-session-persistence" in a,
-   "json, --max-budget-usd mit Reserve unter dem Budget ($%s), --bare" % opt("--max-budget-usd"))
+ok(opt("--output-format") == "stream-json" and "--verbose" in a and 0.05 <= float(opt("--max-budget-usd") or 0) < 0.5 and "--bare" in a and "--no-session-persistence" in a,
+   "stream-json (--verbose), --max-budget-usd mit Reserve unter dem Budget ($%s), --bare" % opt("--max-budget-usd"))
 ok("Regeln für Claude Code auf dem Pi" in (opt("--append-system-prompt") or ""), "Regeln = CLAUDE_PI.md der Kopie")
 pr_ = opt("-p") or ""
 ok("Den Knopf grösser machen." in pr_ and "LANDKARTE.md" in pr_ and "CLAUDE_PI.md" in pr_, "Prompt: Auftrag + Verweis auf CLAUDE_PI.md und LANDKARTE.md")
@@ -326,6 +334,22 @@ t0 = time.time()
 while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
 kk = [t for t in st()["tasks"] if t["name"] == "vierter"][0]
 ok(kk["state"] == "failed" and "Budget erreicht" in kk["state_t"] and "0.46" in kk["state_t"], "Budget erreicht: nicht fertig, Kosten gezeigt (%s)" % kk["state_t"])
+f4 = time.strftime("%Y-%m-%d") + "_auftrag-vierter"
+nzs = [(x["path"], GH.blobs[x["sha"]].decode()) for q in GH.reqs if q["p"].endswith("/git/trees") for x in q["body"]["tree"]
+       if x["path"].startswith("eingang/%s/" % f4) and x["sha"]]
+nz = dict(nzs).get("eingang/%s/notiz.md" % f4, "")
+ok("Kein Schlussbericht" in nz and "Laufender Bericht" in nz and "LIESMICH.md (Zwischenstand)" in nz and "Zwischenstand: LIESMICH ergänzt" in nz,
+   "Abbruch: laufender Bericht + letzter Text von Claude Code in notiz.md")
+ok("## Automatisch erfasst" in nz and "Tests gelaufen:** ja (1 Befehle)" in nz and "python3 werkzeuge/bauen.py --pruefen" in nz and "git status" not in nz,
+   "automatisch: geändert / Tests gelaufen (nur Test-Befehle)")
+ok("TESTGEH" not in nz and not any(p_.endswith(".auftrag_bericht.md") for p_, _x in nzs), "Bericht-Datei nicht als Datei mitgeschickt, Schlüssel geschwärzt")
+for f_ in (folder, f3, f4):
+    for q in GH.reqs:
+        if q["p"].endswith("/git/trees"):
+            for x in q["body"]["tree"]:
+                if x["path"] == "eingang/%s/notiz.md" % f_ and x["sha"]:
+                    ls_ = [l_ for l_ in GH.blobs[x["sha"]].decode().splitlines() if l_.strip() and not l_.startswith("_")]
+                    ok(len(ls_) == len(set(ls_)), "notiz.md %s: keine Zeile doppelt" % f_)
 ok(any("nicht fertig" in p for p in pushes), "Push auch bei nicht fertig")
 alltxt = json.dumps(logs) + json.dumps(pushes) + json.dumps(st()) + open(ns["_pa_file"]()).read()
 ok(T.KEY not in alltxt and T.TOKEN not in alltxt and "TESTGEHEIM" not in alltxt, "Schlüssel nie im Protokoll / Push / Zustand / Merkdatei")
