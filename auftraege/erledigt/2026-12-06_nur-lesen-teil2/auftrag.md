@@ -18,3 +18,7 @@ Der erste Lauf hat das Budget aufgebraucht (Einsendung `einsendung/2026-12-06_au
 ## Wie testen
 
 Wie oben unter 3.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_nur-lesen-teil2` · Kosten $0.5187 · 06.12.2026 15:41
