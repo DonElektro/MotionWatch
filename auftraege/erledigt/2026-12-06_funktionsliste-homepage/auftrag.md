@@ -33,3 +33,7 @@ im Entwurf A (`…/entwurf_a.html`, Abschnitt `id="funktionen"`: `<details class
 `python3 werkzeuge/bauen.py --pruefen` (vorher `bauen.py` ohne neue Nummer), `python3 werkzeuge/ci_lauf.py --pruefen`,
 Selbsttest, `python3 werkzeuge/produktbilder_test.py`; die Seite `/info/` mit einer Test-MoveEye (Temp-Datenordner) öffnen und
 prüfen: 18 Gruppen, Summe 473, Sprachwechsel fr/it/rm/en zeigt übersetzte Zeilen. Im Bericht die Zahlen nennen.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_funktionsliste-homepage` · Kosten $7.2062 · 06.12.2026 22:16
