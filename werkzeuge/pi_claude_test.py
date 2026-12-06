@@ -212,7 +212,15 @@ ok("ANTHROPIC_API_KEY" not in os.environ, "der Schlüssel gilt nie für MoveEye 
 # ---- 3. tasks: look on GitHub
 ok(ns["pa_auto"]() == {"on": True} and st()["auto"], "Aufträge selbst annehmen: ab Werk an (auch ohne eigene Wahl)")
 ns["pc_api"]({"action": "auto", "on": False}, "de")              # 3. - 7.: by click; 8. tests the automatic start
+ok(st()["par"] == 2 and not st()["full"], "Aufträge gleichzeitig: ab Werk 2")
+r = ns["pc_api"]({"action": "par", "n": 7}, "de")
+ok(not r["ok"] and st()["par"] == 2, "Aufträge gleichzeitig: nur 1-4")
+r = ns["pc_api"]({"action": "par", "n": 1}, "de")                 # 4. - 9.: one after the other; 10. tests several at once
+ok(r["ok"] and r["par"] == 1 and "gleichzeitig: 1" in r["msg"], "Aufträge gleichzeitig: 1 (%s)" % r.get("msg"))
 COPY = os.path.join(HOME, "Desktop", "Claude", "MotionWatch")
+WT = lambda n: os.path.join(os.path.dirname(COPY), "auftraege-arbeit", n)
+QUIET = {"q": True}
+ns["hp_quiet"] = lambda: QUIET["q"]
 r = ns["pc_api"]({"action": "check", "wait": True}, "de")
 ok(not r["ok"] and "zuerst" in r["error"].lower(), "ohne Entwickler-Kopie: kein Nachschauen (%s)" % r.get("error"))
 ns["dk_start"]("create", wait=True)
@@ -262,8 +270,8 @@ ok(not r["ok"] and "aufgebraucht" in r["error"], "Monatsbudget aufgebraucht: sta
 C.update(cloud_budget_usd=0.0)
 spent0 = ns["ck_status"]()["spent"]["all"]
 
-# ---- 5. protection on: waits; then runs
-C["armed"] = True
+# ---- 5. an alarm: waits; then runs
+QUIET["q"] = False
 n0 = len(flog())
 r = ns["pc_api"]({"action": "start", "name": "knopf-gross"}, "de")
 ok(r["ok"] and "gestartet" in r["msg"] and "Knopf grösser" in r["msg"], "Start nach Klick (%s)" % (r.get("msg") or r.get("error")))
@@ -271,11 +279,11 @@ r2 = ns["pc_api"]({"action": "start", "name": "dritter"}, "de")
 ok(not r2["ok"] and "anderer Auftrag" in r2["error"], "nur ein Auftrag aufs Mal")
 time.sleep(1.5)
 s = st(); kk = [t for t in s["tasks"] if t["name"] == "knopf-gross"][0]
-ok(kk["state"] == "waiting" and "Schutz ist an" in kk["state_t"] and len(flog()) == n0, "Schutz an: wartet, Claude Code läuft nicht (%s)" % kk["state_t"])
+ok(kk["state"] == "waiting" and "Alarm läuft" in kk["state_t"] and len(flog()) == n0, "Alarm: wartet, Claude Code läuft nicht (%s)" % kk["state_t"])
 base = X.git(["rev-parse", "HEAD"], COPY)
-C["armed"] = False
+QUIET["q"] = True
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 s = st(); kk = [t for t in s["tasks"] if t["name"] == "knopf-gross"][0]
 ok(kk["state"] == "done", "Auftrag fertig (%s)" % kk["state_t"])
 runs = [x for x in flog()[n0:] if "-p" in x["argv"]]
@@ -283,8 +291,8 @@ ok(len(runs) == 1, "Claude Code genau einmal headless")
 a = runs[0]["argv"] if runs else []
 def opt(n):
     return a[a.index(n) + 1] if n in a else None
-ok(runs and runs[0]["cwd"] == COPY and runs[0]["key"] == hashlib.sha256(T.KEY.encode()).hexdigest() and not runs[0]["envnames"],
-   "im Ordner der Kopie, mit dem claude-api-Schlüssel, ohne andere Schlüssel in der Umgebung (%s)" % (runs[0]["envnames"] if runs else "-"))
+ok(runs and runs[0]["cwd"] == WT("knopf-gross") and runs[0]["key"] == hashlib.sha256(T.KEY.encode()).hexdigest() and not runs[0]["envnames"],
+   "im eigenen Arbeitsordner (auftraege-arbeit/knopf-gross), mit dem claude-api-Schlüssel, ohne andere Schlüssel in der Umgebung (%s)" % (runs[0]["envnames"] if runs else "-"))
 ok(opt("--output-format") == "stream-json" and "--verbose" in a and 0.05 <= float(opt("--max-budget-usd") or 0) < 0.5 and "--bare" in a and "--no-session-persistence" not in a,
    "stream-json (--verbose), --max-budget-usd mit Reserve unter dem Budget ($%s), --bare, Sitzung bleibt (für «➕ Weiter»)" % opt("--max-budget-usd"))
 ok("Regeln für Claude Code auf dem Pi" in (opt("--append-system-prompt") or ""), "Regeln = CLAUDE_PI.md der Kopie")
@@ -312,6 +320,7 @@ er = (blobs.get("auftraege/erledigt/knopf-gross/auftrag.md") or b"").decode()
 ok(er.startswith("# Auftrag: Knopf grösser") and "## Ergebnis (MoveEye)" in er and "einsendung/" + folder in er, "erledigter Auftrag mit Ergebnis-Zeile")
 ok(X.git(["rev-parse", "HEAD"], COPY) == base and X.git(["status", "--porcelain"], COPY) == "" and X.git(["rev-parse", "--abbrev-ref", "HEAD"], COPY) == "main",
    "Kopie danach sauber auf main")
+ok(not os.path.exists(WT("knopf-gross")) and WT("knopf-gross") not in X.git(["worktree", "list"], COPY), "Arbeitsordner weggeräumt (git worktree remove)")
 brs = X.git(["branch", "--list", "auftrag-knopf-gross-*"], COPY).split()
 ok(brs and "Vom Pi-Claude" in X.git(["show", brs[-1].strip("* ") + ":LIESMICH.md"], COPY), "Änderungen in der Kopie im Zweig auftrag-knopf-gross-…")
 ok(abs(ns["ck_status"]()["spent"]["code"] - 0.1234) < 1e-6 and abs(ns["ck_status"]()["spent"]["all"] - spent0 - 0.1234) < 1e-6, "Kosten in den Cloud-Kosten (Claude Code)")
@@ -326,10 +335,10 @@ mode("sleep")
 r = ns["pc_api"]({"action": "start", "name": "dritter"}, "de")
 t0 = time.time()
 while time.time() - t0 < 20 and not any("-p" in x["argv"] and x["mode"] == "sleep" for x in flog()): time.sleep(0.2)
-ok(DK["busy"] == "task" and "Claude Code arbeitet" in ns["dk_state"]("de", check=False)["busy_text"], "während des Laufs: Kopie belegt, Text dazu")
+ok(not DK["busy"] and os.path.isdir(WT("dritter")), "während des Laufs: Kopie frei für den Besitzer, Auftrag im eigenen Arbeitsordner")
 r = ns["pc_api"]({"action": "cancel"}, "de")
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 kk = [t for t in st()["tasks"] if t["name"] == "dritter"][0]
 f3 = time.strftime("%Y-%m-%d") + "_auftrag-dritter"
 nz = [GH.blobs[x["sha"]].decode() for q in GH.reqs if q["p"].endswith("/git/trees") for x in q["body"]["tree"] if x["path"] == "eingang/%s/notiz.md" % f3 and x["sha"]]
@@ -338,7 +347,7 @@ ok(kk["state"] == "failed" and "abgebrochen" in kk["state_t"] and nz and "abgebr
 mode("stop")
 ns["pc_api"]({"action": "start", "name": "vierter"}, "de")
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 kk = [t for t in st()["tasks"] if t["name"] == "vierter"][0]
 ok(kk["state"] == "failed" and "Fehler gemeldet" in kk["state_t"] and "0.46" in kk["state_t"], "vorzeitig beendet: nicht fertig, Kosten gezeigt (%s)" % kk["state_t"])
 f4 = time.strftime("%Y-%m-%d") + "_auftrag-vierter"
@@ -369,7 +378,7 @@ ok(ns["pa_parse"]("x", "")["budget"] == 5.0 and ns["pa_parse"]("x", "- **Budget 
 mode("budget"); np0 = len(pushes); ntree = len([q for q in GH.reqs if q["p"].endswith("/git/trees")])
 ns["pc_api"]({"action": "start", "name": "fuenfter"}, "de")
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 k5 = [t for t in st()["tasks"] if t["name"] == "fuenfter"][0]
 ok(k5["state"] == "budget" and "wartet auf mehr Budget" in k5["state_t"] and "0.46" in k5["state_t"], "Budget erreicht: «wartet auf mehr Budget», kein Fehler (%s)" % k5["state_t"])
 ok(len([q for q in GH.reqs if q["p"].endswith("/git/trees")]) == ntree, "noch keine Einsendung")
@@ -380,7 +389,7 @@ ok(mem5.get("resume_next", {}).get("session") == "sess-123" and mem5["resume_nex
 mode("budget"); nf0 = len(flog())
 r = ns["pc_api"]({"action": "more", "name": "fuenfter"}, "de")
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 runs = [x for x in flog()[nf0:] if "-p" in x["argv"]]
 a5 = runs[-1]["argv"] if runs else []
 ok(r["ok"] and "--resume" in a5 and a5[a5.index("--resume") + 1] == "sess-123" and "Weiter mit demselben Auftrag" in a5[a5.index("-p") + 1]
@@ -393,7 +402,7 @@ d_ = ns["pa_mem"](); d_["tasks"]["fuenfter"]["resume_next"]["session"] = ""; ns[
 mode("ok"); nf0 = len(flog())
 r = ns["pc_api"]({"action": "more", "name": "fuenfter"}, "de")
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 runs = [x for x in flog()[nf0:] if "-p" in x["argv"]]
 a5 = runs[-1]["argv"] if runs else ["-p", "", "kein Lauf: %s %s" % (r.get("error") or r.get("msg"), [t["state_t"] for t in r["tasks"] if t["name"] == "fuenfter"])]
 ok(r["ok"] and "--resume" not in a5 and "Weiterführung" in a5[a5.index("-p") + 1] and "Nicht von vorne" in a5[a5.index("-p") + 1], "ohne Sitzung: neu, mit Hinweis auf den Teilstand")
@@ -416,24 +425,24 @@ r = ns["pc_api"]({"action": "auto", "on": True}, "de")
 ok(r["ok"] and r["auto"] and "selbst annehmen: an" in r["msg"], "einschalten (%s)" % r.get("msg"))
 kg = [t for t in r["tasks"] if t["name"] == "auto-gross"][0]
 ok(kg["state"] == "new" and "⏸ pausiert (ja (wartet auf Elektro))" in kg["state_t"], "Pausiert: als «⏸ pausiert» gezeigt (%s)" % kg["state_t"])
-C["armed"] = True
-ok(ns["pa_auto_tick"]() == "" and not PC["run"], "Schutz an: wartet (startet nicht)")
-C["armed"] = False
+QUIET["q"] = False
+ok(ns["pa_auto_tick"]() == "" and not PC["runs"], "Alarm: wartet (startet nicht)")
+QUIET["q"] = True
 mode("sleep"); np0 = len(pushes); nf0 = len(flog())
 n1 = ns["pa_auto_tick"]()
-ok(n1 == "auto-klein" and PC["run"] == "auto-klein", "Schutz aus: der älteste passende Auftrag startet ohne Klick (%s)" % n1)
+ok(n1 == "auto-klein" and list(PC["runs"]) == ["auto-klein"], "Schutz aus: der älteste passende Auftrag startet ohne Klick (%s)" % n1)
 ok(any("Auftrag gestartet: «Auto klein»" in p_ and "selbst angenommen" in p_ for p_ in pushes[np0:]), "Push «▶ Auftrag gestartet»")
 t0 = time.time()
 while time.time() - t0 < 30 and not any("-p" in x["argv"] and x["mode"] == "sleep" for x in flog()[nf0:]): time.sleep(0.2)
 ok(ns["pa_auto_tick"]() == "", "nie zwei gleichzeitig")
 ns["pc_api"]({"action": "cancel"}, "de")
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 ok(any(p_.startswith("⚠ ") for p_ in pushes[np0:]), "Push «⚠ nicht fertig» nach Abbruch")
 mode("ok"); np0 = len(pushes)
 n2 = ns["pa_auto_tick"]()
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 kk = [t for t in st()["tasks"] if t["name"] == "auto-zwei"][0]
 ok(n2 == "auto-zwei" and kk["state"] == "done" and "selbst angenommen" in kk["state_t"] and any(p_.startswith("✓ ") for p_ in pushes[np0:]),
    "nächster Auftrag danach, fertig mit Push «✓» (%s)" % kk["state_t"])
@@ -441,7 +450,7 @@ ok(ns["pa_auto_tick"]() == "" and [t["state"] for t in st()["tasks"] if t["name"
 np0 = len(pushes)
 r = ns["pc_api"]({"action": "start", "name": "auto-gross"}, "de")
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 ok(r["ok"] and any("Budget $12.00 startet jetzt" in p_ for p_ in pushes[np0:]) and [t["state"] for t in st()["tasks"] if t["name"] == "auto-gross"] == ["done"],
    "pausiert mit Knopf gestartet; Budget über $10: Push «startet jetzt» (%s)" % [p_[:60] for p_ in pushes[np0:]][:2])
 # no API credit: waits (not failed), no automatic retry, a push
@@ -451,16 +460,16 @@ ns["pc_api"]({"action": "check", "wait": True}, "de")
 mode("credit"); np0 = len(pushes)
 n3 = ns["pa_auto_tick"]()
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 kc = [t for t in st()["tasks"] if t["name"] == "auto-geld"][0]
 ok(n3 == "auto-geld" and kc["state"] == "credit" and "wartet auf Guthaben" in kc["state_t"], "kein API-Guthaben: «wartet auf Guthaben», nicht fehlgeschlagen (%s)" % kc["state_t"])
 ok(any("wartet auf Guthaben" in p_ and "Guthaben laden oder im Chat lösen lassen" in p_ and "$2.00" in p_ for p_ in pushes[np0:]), "Push: Auftrag, Budget, Guthaben laden")
-ok(ns["pa_auto_tick"]() == "" and not PC["run"], "nicht von selbst wiederholt")
+ok(ns["pa_auto_tick"]() == "" and not PC["runs"], "nicht von selbst wiederholt")
 ok(X.git(["status", "--porcelain"], COPY) == "" and X.git(["rev-parse", "--abbrev-ref", "HEAD"], COPY) == "main", "Kopie danach sauber")
 mode("ok")
 r = ns["pc_api"]({"action": "retry", "name": "auto-geld"}, "de")
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 ok(r["ok"] and [t["state"] for t in st()["tasks"] if t["name"] == "auto-geld"] == ["done"], "nach dem Aufladen: «↻ Nochmal starten» geht")
 # 80 % of the monthly budget: one push per period
 ckp = []
@@ -479,10 +488,10 @@ kk = [t for t in st()["tasks"] if t["name"] == "auto-klein"][0]
 ok(kk["state"] in ("failed", "cancelled"), "auto-klein nicht fertig (%s)" % kk["state"])
 r = ns["pc_api"]({"action": "retry", "name": "auto-zwei"}, "de")
 ok(not r["ok"], "fertige Aufträge: kein Nochmal")
-DK["busy"] = "x"; PC["run"] = "anderer"
+PC["runs"]["anderer"] = {}
 r = ns["pc_api"]({"action": "retry", "name": "auto-klein"}, "de")
 ok(not r["ok"] and "anderer Auftrag" in r["error"] and [t["state"] for t in r["tasks"] if t["name"] == "auto-klein"] == [kk["state"]], "läuft schon einer: nicht gestartet, Zustand bleibt")
-DK["busy"] = ""; PC["run"] = None
+PC["runs"].pop("anderer", None)
 os.environ["MW_TEST_CLAUDE_PATH"] = NOC
 r = ns["pc_api"]({"action": "retry", "name": "auto-klein"}, "de")
 ok(not r["ok"] and "nicht installiert" in r["error"] and [t["state"] for t in r["tasks"] if t["name"] == "auto-klein"] == [kk["state"]], "gleiche Bedingungen wie «▶ Starten»")
@@ -491,7 +500,7 @@ mode("ok"); nf0 = len(flog())
 r = ns["pc_api"]({"action": "retry", "name": "auto-klein"}, "de")
 ok(r["ok"] and "gestartet" in r["msg"], "«↻ Nochmal starten» (%s)" % (r.get("msg") or r.get("error")))
 t0 = time.time()
-while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+while PC["runs"] and time.time() - t0 < 60: time.sleep(0.2)
 kk = [t for t in st()["tasks"] if t["name"] == "auto-klein"][0]
 ok(kk["state"] == "done" and len([x for x in flog()[nf0:] if "-p" in x["argv"]]) == 1, "nochmal gelaufen und fertig (%s)" % kk["state_t"])
 ok(st()["t"]["retry"] == "↻ Nochmal starten", "Text «↻ Nochmal starten»")
@@ -501,12 +510,12 @@ import inspect
 ok("update_wait_reason()" in inspect.getsource(ns["UpdateWatcher"].auto_install) if "UpdateWatcher" in ns else True, "Teil 390: das automatische Update fragt update_wait_reason")
 ok(ns["update_wait_reason"]() == "", "kein Auftrag: das Update wartet nicht")
 ns["pa_task_set"]("halb", state="running", title="Halb fertig", t_run=int(time.time()), base=base)
-PC["run"] = "halb"
+PC["runs"]["halb"] = {}
 w_ = ns["update_wait_reason"]()
 ok("Claude Code task" in w_ and "halb" in w_, "Auftrag läuft: das automatische Update wartet (%s)" % w_)
 ns["pa_task_set"]("halb", t_run=int(time.time()) - 3 * 3600)
 ok(ns["update_wait_reason"]() == "", "höchstens bis zum Zeitlimit (+15 Min.)")
-PC["run"] = None
+PC["runs"].pop("halb", None)
 os.environ["MW_TEST_PA_RESCUE_S"] = "0"
 open(os.path.join(COPY, "LIESMICH.md"), "a").write("halb\n")
 X.git(["-c", "user.name=C", "-c", "user.email=c@x", "commit", "-qam", "halb"], COPY)
@@ -521,6 +530,102 @@ ok(brs and "quelle/halb_neu.py" in X.git(["show", "--name-only", "--format=", br
    "halbe Änderungen im Zweig auftrag-halb-…-abgebrochen (%s)" % brs)
 ok(any("unterbrochen" in p_ and "abgebrochen" in p_ for p_ in pushes[np0:]), "Push an den Besitzer")
 ok(not DK["busy"], "Kopie danach frei")
+
+# ---- 9b. a restart in the middle of a task in its own work folder: everything into its branch …-abgebrochen, the folder away
+X.git(["fetch", "-q", "origin", "main"], COPY)
+wt_, w_ = ns["pa_wt_add"](COPY, "wt-halb", "auftrag-wt-halb-1", "refs/remotes/origin/main")
+ok(wt_ == WT("wt-halb") and os.path.isdir(wt_) and not w_, "Arbeitsordner angelegt (git worktree add) (%s)" % w_)
+open(os.path.join(wt_, "halb_wt.txt"), "w").write("halb\n")
+head0 = X.git(["rev-parse", "HEAD"], COPY)
+ns["pa_rescue"]([("wt-halb", "WT halb", "", wt_)])
+brs = [b_.strip("*+ ") for b_ in X.git(["branch", "--list", "auftrag-wt-halb-1*"], COPY).split()]
+ok(not os.path.exists(wt_) and brs == ["auftrag-wt-halb-1-abgebrochen"] and "halb" in X.git(["show", "auftrag-wt-halb-1-abgebrochen:halb_wt.txt"], COPY),
+   "nach dem Neustart: Teilstand im Zweig …-abgebrochen, Arbeitsordner weg (%s)" % brs)
+ok(X.git(["rev-parse", "HEAD"], COPY) == head0 and X.git(["status", "--porcelain"], COPY) == "", "die Kopie selbst unberührt")
+os.makedirs(WT("fremd"), exist_ok=True); open(os.path.join(WT("fremd"), "x.txt"), "w").write("x")
+ok(not ns["pa_wt_remove"](COPY, WT("fremd"), "fremd") and os.path.exists(os.path.join(WT("fremd"), "x.txt")), "ein fremder Ordner wird nie weggeräumt")
+ok(not ns["pa_wt_remove"](COPY, os.path.dirname(COPY), "x") and os.path.isdir(COPY), "nur der eigene Arbeitsordner (kein anderer Pfad)")
+
+# ---- 10. several at once (default 2), each in its own work folder; protection on: one throttled, the others held; alarm: all held
+def wait_for(f, s_=30):
+    t0_ = time.time()
+    while time.time() - t0_ < s_:
+        if f():
+            return True
+        time.sleep(0.2)
+    return False
+def pstate(n):
+    R_ = PC["runs"].get(n) or {}
+    p_ = R_.get("proc")
+    try:
+        return open("/proc/%d/stat" % p_.pid).read().rsplit(")", 1)[1].split()[0] if p_ else "-"
+    except OSError:
+        return "-"
+def kst(n):
+    return ([t for t in st()["tasks"] if t["name"] == n] or [{"state": "-", "state_t": "-"}])[0]
+r = ns["pc_api"]({"action": "par", "n": 2}, "de")
+for n_ in ("p-eins", "p-zwei", "p-drei", "p-vier", "p-ok"):
+    GH.tasks[n_] = "# Auftrag: %s\n- **Budget USD:** 1\n" % n_
+GH.tasks["kette"] = "# Auftrag: Kette\n- **Budget USD:** 1\n- **Nach:** p-ok (zuerst)\n"
+GH.tasks["kette2"] = "# Auftrag: Kette zwei\n- **Nach:** p-eins, p-ok\n"
+PC["poll_manual"] = 0
+ns["pc_api"]({"action": "check", "wait": True}, "de")
+mode("sleep"); nf0 = len(flog()); np0 = len(pushes)
+r1 = ns["pc_api"]({"action": "start", "name": "p-eins"}, "de")
+time.sleep(0.3)
+r2 = ns["pc_api"]({"action": "start", "name": "p-zwei"}, "de")
+r3 = ns["pc_api"]({"action": "start", "name": "p-drei"}, "de")
+ok(r1["ok"] and r2["ok"] and not r3["ok"] and "Kein Platz frei" in r3["error"] and "2 Aufträge" in r3["error"], "2 gleichzeitig, der dritte nicht (%s)" % r3.get("error"))
+ok(wait_for(lambda: len([x for x in flog()[nf0:] if "-p" in x["argv"]]) >= 2), "beide laufen")
+cw = sorted(x["cwd"] for x in flog()[nf0:] if "-p" in x["argv"])
+ok(cw == [WT("p-eins"), WT("p-zwei")], "jeder in seinem eigenen Arbeitsordner (%s)" % cw)
+w_ = ns["update_wait_reason"]()
+ok("p-eins" in w_ and "p-zwei" in w_, "das Update wartet auf alle (%s)" % w_)
+ok(st()["full"] and "p-eins" in st()["running"], "Liste: voll, beide laufen")
+C["armed"] = True
+ok(wait_for(lambda: pstate("p-zwei") == "T" and (PC["runs"].get("p-eins") or {}).get("thr")), "Schutz an: der jüngere angehalten (SIGSTOP), der ältere gedrosselt (%s %s)" % (pstate("p-zwei"), pstate("p-eins")))
+p1 = PC["runs"]["p-eins"]["proc"].pid
+ok(os.getpriority(os.PRIO_PROCESS, p1) == 19 and pstate("p-eins") != "T", "gedrosselt: nice 19, läuft weiter")
+if hasattr(os, "sched_getaffinity") and len(os.sched_getaffinity(0)) > 1:
+    ok(len(os.sched_getaffinity(p1)) == 1, "gedrosselt: ein Kern")
+ok(any("läuft gedrosselt, Schutz ist an" in p_ for p_ in pushes[np0:]), "Push «▶ läuft gedrosselt»")
+ok("angehalten: der Schutz ist an" in kst("p-zwei")["state_t"] and "gedrosselt" in kst("p-eins")["state_t"], "Liste: angehalten / gedrosselt (%s)" % kst("p-zwei")["state_t"])
+C["armed"] = False
+ok(wait_for(lambda: pstate("p-zwei") not in ("T", "-")), "Schutz aus: läuft weiter (SIGCONT)")
+QUIET["q"] = False
+ok(wait_for(lambda: pstate("p-eins") == "T" and pstate("p-zwei") == "T"), "Alarm: alle angehalten")
+ok("angehalten während des Alarms" in kst("p-eins")["state_t"], "Liste: angehalten während des Alarms")
+QUIET["q"] = True
+ok(wait_for(lambda: pstate("p-eins") not in ("T", "-") and pstate("p-zwei") not in ("T", "-")), "nach dem Alarm: alle fortgesetzt")
+ok(ns["pa_mem"]()["tasks"]["kette2"]["nach"] == ["p-eins", "p-ok"] and "wartet auf p-eins, p-ok" in kst("kette2")["state_t"], "«Nach:»: wartet (%s)" % kst("kette2")["state_t"])
+for n_ in ("p-eins", "p-zwei"):
+    ns["pc_api"]({"action": "cancel", "name": n_}, "de")
+ok(wait_for(lambda: not PC["runs"], 60), "beide abgebrochen")
+ok(not os.path.exists(WT("p-eins")) and not os.path.exists(WT("p-zwei")) and X.git(["status", "--porcelain"], COPY) == "", "Arbeitsordner weggeräumt, Kopie sauber")
+# protection on at the start: only one, throttled; the second waits
+C["armed"] = True; nf0 = len(flog())
+r3 = ns["pc_api"]({"action": "start", "name": "p-drei"}, "de")
+ok(wait_for(lambda: any("-p" in x["argv"] for x in flog()[nf0:]) and (PC["runs"].get("p-drei") or {}).get("thr")), "Schutz an: einer läuft, gedrosselt")
+r4 = ns["pc_api"]({"action": "start", "name": "p-vier"}, "de")
+time.sleep(1.5)
+ok(r4["ok"] and kst("p-vier")["state"] == "waiting" and "nur ein Auftrag aufs Mal" in kst("p-vier")["state_t"]
+   and len([x for x in flog()[nf0:] if "-p" in x["argv"]]) == 1, "Schutz an: der zweite wartet (%s)" % kst("p-vier")["state_t"])
+ns["pc_api"]({"action": "cancel", "name": "p-vier"}, "de"); ns["pc_api"]({"action": "cancel", "name": "p-drei"}, "de")
+ok(wait_for(lambda: not PC["runs"], 60), "beide beendet")
+C["armed"] = False
+# «Nach:» chains
+r = ns["pc_api"]({"action": "start", "name": "kette"}, "de")
+ok(not r["ok"] and "Wartet auf p-ok" in r["error"] and [t["deps"] for t in r["tasks"] if t["name"] == "kette"] == [["p-ok"]], "«Nach:»: startet nicht vor p-ok (%s)" % r.get("error"))
+ns["pc_api"]({"action": "auto", "on": True}, "de")
+mode("ok")
+n_ = ns["pa_auto_tick"]()
+ok(n_ == "p-ok", "selbst annehmen: nicht die Kette, zuerst p-ok (%s)" % n_)
+ok(wait_for(lambda: not PC["runs"], 60) and kst("p-ok")["state"] == "done", "p-ok fertig")
+n_ = ns["pa_auto_tick"]()
+ok(n_ == "kette", "danach startet die Kette (%s)" % n_)
+ok(wait_for(lambda: not PC["runs"], 60) and kst("kette")["state"] == "done", "Kette fertig")
+ok("wartet auf p-eins" in kst("kette2")["state_t"] and ns["pa_auto_tick"]() == "", "abgebrochener Vorgänger: «⏸ wartet auf p-eins» (kein Fehler)")
+ns["pc_api"]({"action": "auto", "on": False}, "de")
 ok(ns["pi_claude_selftest"](), "Selbsttest des Teils")
 print("RESULT " + json.dumps(K.FEHLER))
 '''
@@ -530,6 +635,7 @@ def env_a(tmp, name):
     e = X.env_a(tmp, name)
     e.update(FAKE_CLAUDE_LOG=os.path.join(tmp, name + "_claude.log"), FAKE_CLAUDE_MODE=os.path.join(tmp, name + "_mode"),
              MW_TEST_PA_WAIT_TICK="0.2", PYTHONPATH=HIER)
+    e.pop("ANTHROPIC_API_KEY", None)                   # the test may itself run inside a Claude Code task (key in the environment)
     return e
 
 

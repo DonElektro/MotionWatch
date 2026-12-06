@@ -7,7 +7,10 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
 
 1. `LANDKARTE.md` – wo was steht (pro Teil in `quelle/`: Thema, Funktionen, Routen, Einstellungen, wer wen aufruft).
    Danach nur die betroffenen Teile lesen, nicht die ganze grosse Datei.
-2. Bei einem Auftrag: `auftraege/<name>/auftrag.md` (Was, Dateien, Wie testen, Budget; «Pausiert: ja» = nur von Hand gestartet).
+2. Bei einem Auftrag: `auftraege/<name>/auftrag.md` (Was, Dateien, Wie testen, Budget; «Pausiert: ja» = nur von Hand gestartet;
+   «Nach: <ordner>» = baut auf einem früheren Auftrag auf: zuerst `python3 werkzeuge/einsendung_holen.py <ordner>` – Exit 1 = nicht
+   weiterarbeiten, nur berichten). Ein Auftrag läuft in einem eigenen Arbeitsordner (git worktree `…/auftraege-arbeit/<name>/`,
+   eigener Zweig), evtl. neben anderen Aufträgen und gedrosselt (Schutz an) – nur in diesem Ordner arbeiten.
    Den Bericht früh in `.auftrag_bericht.md` anlegen und laufend nachführen (bei Abbruch kommt dieser Stand in die Einsendung).
 
 ## Fragen

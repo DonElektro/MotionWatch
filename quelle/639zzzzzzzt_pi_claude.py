@@ -47,6 +47,17 @@
 #  Neustart     Das automatische Update wartet, solange ein Auftrag läuft (update_wait_reason, Teil 390; höchstens Zeitlimit + 15 Min.,
 #               Zeile im Protokoll). Wird ein Auftrag trotzdem unterbrochen (Strom, Neustart von Hand): beim nächsten Start kommen die
 #               halben Änderungen in den Zweig auftrag-<name>-<Zeit>-abgebrochen, die Kopie wieder sauber auf main, Push (pa_rescue).
+#  Gleichzeitig (06.12.2026, Entscheide des Besitzers): «Aufträge gleichzeitig» 1–4, Standard 2 (Administrator, gemerkt in
+#               pi_auftraege.json wie «selbst annehmen»). Jeder Auftrag arbeitet in einem eigenen Arbeitsordner: git worktree add -b
+#               auftrag-<name>-<Zeit> …/auftraege-arbeit/<name>/ origin/main (neben der Kopie; die Kopie selbst bleibt für den Besitzer
+#               frei, nur die kurzen git-Schritte reservieren sie kurz). Einsendung aus dem Arbeitsordner, danach alles in den Zweig
+#               committen und nur genau diesen Ordner mit git worktree remove wegräumen. «➕ Weiter» und die Rettung nach einem Neustart
+#               pro Arbeitsordner (Zweig …-abgebrochen). Das Monatsbudget gilt für alle zusammen (die Budgets der laufenden sind reserviert).
+#  Ketten       «- **Nach:** a, b» in auftrag.md: startet erst, wenn a und b als Einsendung mit «Ergebnis: fertig» vorliegen (hier
+#               fertig, oder auf GitHub: auftraege/erledigt/<a>/ auf main bzw. Zweig einsendung/…_auftrag-<a>); sonst «⏸ wartet auf a».
+#  Schutz an    höchstens 1 Auftrag, gedrosselt (nice 19, ionice -c3, ein Kern; Push «▶ läuft gedrosselt»). Laufen beim Einschalten
+#               mehrere: der älteste läuft gedrosselt weiter, die anderen werden angehalten (SIGSTOP) und laufen nach dem Ausschalten weiter
+#               (SIGCONT). Bei Alarm werden alle angehalten und danach fortgesetzt; angehaltene Zeit zählt nicht ans Zeitlimit.
 # Test: werkzeuge/pi_claude_test.py (nachgestelltes `claude` als Skript, nachgestelltes GitHub, HOME in einem Temp-Ordner).
 # ----------------------------------------------------------------------------
 PC_PATHS = ("/api/piclaude",)
@@ -103,6 +114,10 @@ PC_JS = r"""
     const au = BOX.querySelector(".pc-auto");
     BOX.querySelector(".pc-autol").textContent = tt.auto; BOX.querySelector(".pc-anote").textContent = tt.anote;
     au.checked = !!j.auto; au.disabled = !j.can;
+    BOX.querySelector(".pc-parl").textContent = tt.par;
+    const ps = BOX.querySelector(".pc-par");
+    if (ps.options.length !== (j.par_max || 4)) { ps.textContent = ""; for (let i = 1; i <= (j.par_max || 4); i++) { const o = E("option", "", String(i)); o.value = String(i); ps.appendChild(o); } }
+    if (document.activeElement !== ps) ps.value = String(j.par || 2); ps.disabled = !j.can;
     const ck = BOX.querySelector(".pc-check"); ck.textContent = tt.check; ck.disabled = !j.can || !!j.polling;
     BOX.querySelector(".pc-last").textContent = j.last || "";
     const TL = BOX.querySelector(".pc-tl"); TL.textContent = "";
@@ -114,9 +129,9 @@ PC_JS = r"""
       if (k.state_t) w.appendChild(E("div", k.state === "failed" ? "err" : "mut", k.state_t));
       const bb = E("div", "btns");
       const b = (txt, cls, d) => { const x = E("button", cls, txt); x.type = "button"; x.onclick = () => act(d); bb.appendChild(x); return x; };
-      if (k.state === "new") { b(tt.start, "pc-start", {action: "start", name: k.name}).disabled = !j.can || !!j.running; b(tt.decline, "sec pc-decline", {action: "decline", name: k.name}); }
-      if (k.state === "budget") b(tt.more, "pc-more", {action: "more", name: k.name}).disabled = !j.can || !!j.running;
-      if (k.state === "failed" || k.state === "cancelled" || k.state === "credit") b(tt.retry, "pc-retry", {action: "retry", name: k.name}).disabled = !j.can || !!j.running;
+      if (k.state === "new") { b(tt.start, "pc-start", {action: "start", name: k.name}).disabled = !j.can || !!j.full || !!(k.deps || []).length; b(tt.decline, "sec pc-decline", {action: "decline", name: k.name}); }
+      if (k.state === "budget") b(tt.more, "pc-more", {action: "more", name: k.name}).disabled = !j.can || !!j.full;
+      if (k.state === "failed" || k.state === "cancelled" || k.state === "credit") b(tt.retry, "pc-retry", {action: "retry", name: k.name}).disabled = !j.can || !!j.full;
       if (k.state === "waiting" || k.state === "running") b(tt.cancel, "sec pc-cancel", {action: "cancel", name: k.name});
       if (bb.children.length) w.appendChild(bb);
       if (k.link) { const a = E("a", "", k.link); a.href = k.link; a.target = "_blank"; a.rel = "noopener"; a.style.overflowWrap = "anywhere"; w.appendChild(a); }
@@ -135,7 +150,7 @@ PC_JS = r"""
     const css = E("style");
     css.textContent = "#pcpanel .pc-lines{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}#pcpanel .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}" +
       "#pcpanel .btns button{flex:1 1 130px}#pcpanel code{overflow-wrap:anywhere;user-select:all}#pcpanel .pc-task{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;overflow-wrap:anywhere}" +
-      "#pcpanel .pc-arow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}#pcpanel .pc-auto{width:22px;height:22px}" +
+      "#pcpanel .pc-arow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}#pcpanel .pc-auto{width:22px;height:22px}#pcpanel .pc-par{min-width:64px}" +
       "#pcpanel .pc-st{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}#pcpanel .pc-th{margin-top:12px;font-weight:600}";
     BOX.appendChild(css);
     BOX.appendChild(E("div", "pc-h")); BOX.lastChild.style.fontWeight = "600";
@@ -155,6 +170,8 @@ PC_JS = r"""
     arow.append(au, E("span", "pc-autol")); BOX.appendChild(arow);
     BOX.appendChild(E("div", "mut pc-anote"));
     au.onchange = () => act({action: "auto", on: au.checked});
+    const prow = E("label", "pc-arow"); const ps = E("select", "pc-par"); prow.append(E("span", "pc-parl"), ps); BOX.appendChild(prow);
+    ps.onchange = () => act({action: "par", n: parseInt(ps.value, 10)});
     const row = E("div", "btns"), ck = E("button", "sec pc-check"); ck.type = "button"; ck.onclick = () => act({action: "check"});
     row.appendChild(ck); BOX.appendChild(row);
     BOX.appendChild(E("div", "mut pc-last"));
@@ -239,8 +256,18 @@ PA_GO_ON_NEW = """Weiterführung: ein früherer Lauf dieses Auftrags hat das Bud
 (Zweig {branch}, Bericht in {report}). Nicht von vorne beginnen: zuerst {report} und git log / git diff ansehen, dann dort weitermachen."""
 PA_RULES_FALLBACK = ("Regeln für Claude Code auf dem Pi (MoveEye): nur quelle/, werkzeuge/, games/ und Texte bearbeiten, nie die gebaute "
                      "Datei webcam_bewegung_X_Y_Z.py von Hand; python3 werkzeuge/bauen.py baut; nur kleine Tests; nie signieren, nie pushen.")
+PA_PAR_DEF = 2                          # «Tasks at the same time» (owner 06.12.2026): 1-4, default 2
+PA_PAR_MAX = 4
+PA_WT_DIR = "auftraege-arbeit"          # the work folders of the tasks: next to the developer copy (…/Claude/auftraege-arbeit/<name>/)
+PA_THROTTLE_S = 10.0                    # protection on: nice / ionice / one core again for new processes of the run this often
+PA_HELD_MAX = 24 * 3600.0               # a run held (SIGSTOP) longer than this is cancelled (with its report)
+PA_TNOTE = ("Runs after your click (or by itself, see below). Each task works in its own work folder next to the developer copy (auftraege-arbeit/), "
+            "the copy stays free for you. While the protection is on only one runs, slowed down; during an alarm all are held. The result comes as a submission (einsendung/…).")
+PA_ANOTE = ("On (default): every new task starts without your click as long as there is no alarm, up to «Tasks at the same time» at once (with the protection on "
+            "only one, slowed down), with the budget from its auftrag.md. «Pausiert: ja»: only with «▶ Start»; «Nach: …»: only when those tasks are done. "
+            "The monthly budget of the cloud costs applies to all together. The result comes as a submission, push and chat line.")
 PC = {"lock": threading.RLock(), "cli": {}, "msg": "", "err": "", "fmt": {}, "polling": False, "poll_t": 0.0, "poll_manual": 0.0,
-      "poll_ok": 0.0, "run": None, "cancel": False, "proc": None, "auto": False,
+      "poll_ok": 0.0, "runs": {}, "gitown": "", "auto": False,
       "inst": {"state": "", "step": "", "t0": 0.0}, "inst_bin": ""}
 
 
@@ -498,7 +525,7 @@ def pc_inst_why():
         return "MoveEye runs as root - Claude Code would belong to root. Install it in a terminal as your user."
     if PC["inst"].get("state") == "running":
         return "Claude Code is being installed …"
-    if PC["run"]:
+    if PC["runs"]:
         return "Another task is running."
     if not dk_quiet():
         return "Not during an alarm - try again in a few minutes."
@@ -762,7 +789,14 @@ def pa_parse(name, text):
     m = re.search(r"\*\*Pausiert[^*]*\*\*\s*:?\s*(.+)$", t, re.M | re.I)
     pz = " ".join(m.group(1).split())[:120] if m else ""
     paused = bool(re.match(r"(ja|yes|oui|sì|si|gea)\b", pz, re.I))
-    return {"title": title, "budget": round(b, 2), "von": von, "files": fl, "paused": pz if paused else ""}
+    m = re.search(r"\*\*Nach\s*:?\s*\*\*\s*:?\s*(.+)$", t, re.M | re.I)     # «- **Nach:** a, b»: starts only when a and b are done
+    nach = []
+    for x in re.split(r"[,;\s]+", re.sub(r"\([^)]*\)", " ", m.group(1).split("<")[0]) if m else ""):    # «<…>» of the template: a hint, no name
+        x = x.strip().strip("`«»\"'*").rstrip("/")
+        x = x[len(PA_DIR) + 1:] if x.startswith(PA_DIR + "/") else x
+        if x and x.lower() not in ("keiner", "keine", "nichts", "none", "nein", "no", "-", "–") and PA_NAME.match(x) and x != name and x not in nach:
+            nach.append(x)
+    return {"title": title, "budget": round(b, 2), "von": von, "files": fl, "paused": pz if paused else "", "nach": nach[:8]}
 
 
 def pa_push(text):
@@ -824,7 +858,17 @@ def _pa_poll_work():
                             t=f["title"], b="%.2f" % f["budget"]))
             pa_task_set(n, pushed=True)
             log_event("sys", "Claude Code: new task «%s» on GitHub (%s)" % (n, f["title"][:60]))
-        nopen = len([1 for t in pa_mem()["tasks"].values() if t.get("state") == "new"])
+        miss = sorted({x for t in pa_mem()["tasks"].values() if t.get("state") == "new" for x in pa_deps_missing(t)})
+        if miss:                                                     # «Nach:»: done elsewhere (or before this Pi knew it)?
+            refs = {}
+            got = [x for x in miss[:10] if _pa_remote_done(x, refs)]
+            if got:
+                with PC["lock"]:
+                    d = pa_mem()
+                    d["remote_done"] = (list(d.get("remote_done") or []) + got)[-200:]
+                    pa_mem_put(d)
+                log_event("sys", "Claude Code: done on GitHub (for «Nach:»): " + ", ".join(got))
+        nopen =len([1 for t in pa_mem()["tasks"].values() if t.get("state") == "new"])
         PC.update(poll_ok=time.time(), err="", msg="Checked: {n} open tasks.", fmt={"n": nopen})
     except Exception as e:
         log_event("sys", "Claude Code tasks: " + e.__class__.__name__)
@@ -877,27 +921,305 @@ def _pa_poll_loop():
 
 # ---- tasks: start, wait, run ----------------------------------------------------------------------------------------------------------
 def pa_update_wait():
-    """"" or why the automatic update waits: a task is running (at most its time limit + 15 min for the submission)"""
-    n = PC.get("run")
-    if not n:
-        return ""
-    t = pa_mem()["tasks"].get(n) or {}
-    t0 = float(t.get("t_run") or t.get("t_start") or 0)
-    if t0 and time.time() - t0 > PA_RUN_S + 900:
-        return ""
-    return "a Claude Code task is running («%s»)" % n
+    """"" or why the automatic update waits: tasks are running - all work folders (each at most its time limit + the time it
+    was held + 15 min for the submission)"""
+    mem, now, names = pa_mem()["tasks"], time.time(), []
+    for n, R in list(PC["runs"].items()):
+        t = mem.get(n) or {}
+        t0 = float(t.get("t_run") or t.get("t_start") or 0)
+        if t0 and now - t0 > PA_RUN_S + 900 + float(R.get("held_s") or 0) + (now - R["held_t"] if R.get("held") and R.get("held_t") else 0):
+            continue
+        names.append(n)
+    return "a Claude Code task is running («%s»)" % "», «".join(names) if names else ""
 
 
 def pa_ready():
-    """"" = may work now, otherwise the English reason to wait"""
-    if CFG.get("armed"):
-        return "the protection is on"
+    """"" = may work now, otherwise the English reason to wait (06.12.2026: the protection no longer stops a task - while it is
+    on only one runs, throttled; an alarm holds all)"""
     if not dk_quiet():
         return "an alarm is going on"
     return ""
 
 
-def pa_check_start(t):
+# ---- several tasks at once (owner 06.12.2026): places, work folders, throttle -----------------------------------------------------------
+def pa_par():
+    """«Tasks at the same time» 1-4 (default 2; administrator; in pi_auftraege.json like «accept tasks myself»)"""
+    try:
+        n = int(pa_mem().get("par") or PA_PAR_DEF)
+    except (TypeError, ValueError):
+        n = PA_PAR_DEF
+    return max(1, min(PA_PAR_MAX, n))
+
+
+def pa_par_set(n):
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return False, "?"
+    if not 1 <= n <= PA_PAR_MAX:
+        return False, "?"
+    with PC["lock"]:
+        d = pa_mem()
+        d["par"] = n
+        pa_mem_put(d)
+    log_event("sys", "Claude Code: tasks at the same time %d (by the administrator)" % n)
+    return True, "Tasks at the same time: {n}."
+
+
+def pa_limit():
+    """how many may work now: 1 while the protection is on (throttled, the detection comes first), else the setting"""
+    return 1 if CFG.get("armed") else pa_par()
+
+
+def pa_full():
+    return len(PC["runs"]) >= pa_par()
+
+
+def pa_busy_msg():
+    return "Another task is running." if pa_par() == 1 else "No free place: {n} tasks run already (tasks at the same time)."
+
+
+def _pa_take_slot(name):
+    """a place to work: at most pa_limit() runs hold one (a held run keeps its place)"""
+    with PC["lock"]:
+        R = PC["runs"].get(name)
+        if R is None:
+            return False
+        if R.get("slot"):
+            return True
+        if len([1 for v in PC["runs"].values() if v.get("slot")]) >= pa_limit():
+            return False
+        R.update(slot=True, t_slot=time.time())
+        return True
+
+
+def pa_oldest():
+    """the run that keeps working while the protection is on: the one with the oldest place"""
+    with PC["lock"]:
+        r = sorted((float(v.get("t_slot") or 0), n) for n, v in PC["runs"].items() if v.get("slot") and v.get("proc") is not None)
+    return r[0][1] if r else ""
+
+
+def pa_want(name):
+    """"" = this run may work; "alarm" / "protection" = hold it (SIGSTOP) - detection and alarm always come first"""
+    if not dk_quiet():
+        return "alarm"
+    if CFG.get("armed") and pa_oldest() not in ("", name):
+        return "protection"
+    return ""
+
+
+def pa_deps_missing(t):
+    """the tasks of «Nach:» that are not done yet (done = a submission with «Ergebnis: fertig», here or seen on GitHub)"""
+    t = t or {}
+    nach = t.get("nach")
+    if nach is None:
+        nach = pa_parse("", t.get("text") or "")["nach"]
+    d = pa_mem()
+    done = set(d.get("done_names") or []) | set(d.get("remote_done") or [])
+    return [x for x in nach if x not in done and (d["tasks"].get(x) or {}).get("state") != "done"]
+
+
+def _pa_remote_done(name, refs):
+    """on GitHub: auftraege/erledigt/<name>/auftrag.md on main says «fertig», or a branch einsendung/<date>_auftrag-<name> has a
+    notiz.md with «Ergebnis: fertig» (refs: the list of einsendung branches, fetched once per check)"""
+    import base64
+
+    def txt(j):
+        try:
+            return base64.b64decode(j["content"]).decode("utf-8", "replace") if isinstance(j, dict) and j.get("content") else ""
+        except (ValueError, TypeError):
+            return ""
+    c, j = _pa_get("/repos/%s/contents/%s/erledigt/%s/auftrag.md?ref=main" % (DK_REPO, PA_DIR, name))
+    if c == 200 and re.search(r"## Ergebnis \(MoveEye\)\s*\n\s*- fertig\b", txt(j)):
+        return True
+    if "l" not in refs:
+        c, lst = _pa_get("/repos/%s/git/matching-refs/heads/einsendung/" % DK_REPO)
+        refs["l"] = [str((e or {}).get("ref") or "") for e in lst] if c == 200 and isinstance(lst, list) else []
+    pat = re.compile(r"^refs/heads/einsendung/(\d{4}-\d{2}-\d{2}_auftrag-%s(?:-\d)?)$" % re.escape(name))
+    for r in reversed(refs["l"][-500:]):
+        m = pat.match(r)
+        if m:
+            c, j = _pa_get("/repos/%s/contents/eingang/%s/notiz.md?ref=einsendung/%s" % (DK_REPO, m.group(1), m.group(1)))
+            if c == 200 and "**Ergebnis:** fertig" in txt(j):
+                return True
+    return False
+
+
+def _pa_git_free(name, wait_s=300.0):
+    """our own short git steps in the copy (fetch, worktree add / remove, branch): one at a time, never during the owner's"""
+    t0 = time.time()
+    while True:
+        with DK["lock"]:
+            if not DK["busy"] and not DK["rbusy"]:
+                DK.update(busy="task")
+                PC["gitown"] = name
+                return True
+        if time.time() - t0 > wait_s:
+            return False
+        time.sleep(0.3)
+
+
+def _pa_git_done(name):
+    with DK["lock"]:
+        if DK.get("busy") == "task" and PC.get("gitown") == name:
+            DK["busy"] = ""
+            PC["gitown"] = ""
+
+
+def _pa_ident(path):
+    return [] if dk_run(["config", "user.email"], path)[0] == 0 else ["-c", "user.name=MoveEye", "-c", "user.email=moveeye@localhost"]
+
+
+def pa_wt_path(name, path=None):
+    """the work folder of one task: next to the developer copy, …/auftraege-arbeit/<name> (never inside the copy)"""
+    path = path or dk_check_dir()[0]
+    if not path or not PA_NAME.match(str(name or "")):
+        return ""
+    base = os.path.join(os.path.dirname(path.rstrip(os.sep)), PA_WT_DIR)
+    return "" if _dk_inside(base, path) or _dk_inside(path, base) else os.path.join(base, name)
+
+
+def _pa_wt_mine(path, wt):
+    rc, o = dk_run(["worktree", "list", "--porcelain"], path)
+    real = os.path.realpath(wt)
+    return rc == 0 and any(ln[9:] in (wt, real) for ln in o.splitlines() if ln.startswith("worktree "))
+
+
+def pa_wt_remove(path, wt, name):
+    """git worktree remove - only this one folder, only when it is a work folder of the copy (never a wildcard)"""
+    if not wt or wt != pa_wt_path(name, path):
+        return False
+    if not _pa_wt_mine(path, wt):
+        if os.path.exists(wt):
+            log_event("sys", "Claude Code: task «%s»: %s is not a work folder of the copy - not removed" % (name, wt))
+            return False
+        return True
+    rc, o = dk_run(["worktree", "remove", wt], path)
+    if rc != 0:
+        rc2, st = dk_run(["status", "--porcelain"], wt)
+        if rc2 == 0 and not st.strip():                            # only ignored files are left (__pycache__ …): nothing is lost
+            rc, o = dk_run(["worktree", "remove", "--force", wt], path)
+    if rc != 0:
+        log_event("sys", "Claude Code: task «%s»: work folder not removed (%s)" % (name, o[-120:]))
+    return rc == 0
+
+
+def pa_wt_add(path, name, branch, start):
+    """git worktree add -b <branch> <folder> <start> -> (folder, "") or ("", English reason)"""
+    wt = pa_wt_path(name, path)
+    if not wt:
+        return "", "The work folder of the task could not be made - see the log."
+    if os.path.exists(wt):
+        pa_wt_park(path, wt, name, tag="alt")                     # left over from before: saved in its branch, then away
+        if os.path.exists(wt):
+            return "", "The work folder of the task could not be made - see the log."
+    rc, o = dk_run(["ls-tree", "-r", "-l", start], path)
+    need = sum(int(ln.split()[3]) for ln in o.splitlines() if len(ln.split()) > 4 and ln.split()[3].isdigit()) if rc == 0 else 0
+    if dk_free(os.path.dirname(wt)) - need < dk_min_free():
+        return "", "Not enough free space for a work folder of the task."
+    try:
+        os.makedirs(os.path.dirname(wt), exist_ok=True)
+    except OSError:
+        return "", "The work folder of the task could not be made - see the log."
+    gone = ["-f"] if _pa_wt_mine(path, wt) else []                   # registered, but the folder is gone (deleted by hand)
+    rc, o = dk_run(["worktree", "add", "-q"] + gone + ["-b", branch, wt, start], path, DK_FETCH_S)
+    if rc != 0:
+        log_event("sys", "Claude Code: task «%s»: git worktree add failed (%s)" % (name, o[-160:]))
+        return "", "The work folder of the task could not be made - see the log."
+    return wt, ""
+
+
+def pa_wt_park(path, wt, name, tag=""):
+    """everything of the run into its branch (commit), then the work folder away -> the branch ("" when there is none)"""
+    if not os.path.exists(wt) or wt != pa_wt_path(name, path) or not _pa_wt_mine(path, wt):
+        return ""                                                  # git only in our own work folder (never a repository above it)
+    if dk_run(["rev-parse", "-q", "--verify", "MERGE_HEAD"], wt)[0] == 0:
+        dk_run(["merge", "--abort"], wt)
+        log_event("sys", "Claude Code: task «%s» left a merge unfinished - stopped (git merge --abort)" % name)
+    rc, br = dk_run(["rev-parse", "--abbrev-ref", "HEAD"], wt)
+    br = br.strip() if rc == 0 else ""
+    if br in ("", "HEAD"):                                         # Claude left a detached HEAD: keep its commits in a branch
+        br = "auftrag-%s-%s-los" % (name, time.strftime("%Y%m%d-%H%M%S"))
+        if dk_run(["switch", "-c", br], wt)[0] != 0:
+            br = ""
+    rc, st = dk_run(["status", "--porcelain"], wt)
+    if rc == 0 and st.strip():
+        dk_run(["add", "-A"], wt)
+        dk_run(_pa_ident(wt) + ["commit", "-q", "--no-verify", "-m", "Auftrag %s (Claude Code auf dem Pi, MoveEye %s)" % (name, APP_VERSION)], wt)
+    rc, st = dk_run(["status", "--porcelain"], wt)
+    if rc == 0 and not st.strip() and br:
+        pa_wt_remove(path, wt, name)
+    else:
+        log_event("sys", "Claude Code: task «%s»: not everything saved - the work folder stays (%s)" % (name, wt))
+    if tag and br and not os.path.exists(wt):
+        nb0 = nb = br + "-" + tag
+        for k in range(2, 20):
+            if dk_run(["rev-parse", "--verify", "--quiet", "refs/heads/" + nb], path)[0] != 0:
+                break
+            nb = "%s-%d" % (nb0, k)
+        if dk_run(["branch", "-m", br, nb], path)[0] == 0:
+            br = nb
+    return br
+
+
+def _pa_pids(pgid):
+    out = []
+    try:
+        names = os.listdir("/proc")
+    except OSError:
+        return out
+    for d in names:
+        if d.isdigit():
+            try:
+                if os.getpgid(int(d)) == pgid:
+                    out.append(int(d))
+            except OSError:
+                pass
+    return out
+
+
+def pa_throttle(R, on=True):
+    """protection on: every process of the run (Claude Code and what it started) at nice 19, ionice idle (-c3), on one core;
+    off again: all cores and ionice best effort (the nice value stays - lowering it needs root)"""
+    p = R.get("proc")
+    if p is None:
+        return 0
+    cpus = None
+    if hasattr(os, "sched_getaffinity"):
+        try:
+            cpus = sorted(os.sched_getaffinity(0))
+        except OSError:
+            cpus = None
+    ion = shutil.which("ionice")
+    seen = R.setdefault("thr_pids", set())
+    pids = _pa_pids(p.pid)
+    for pid in pids:
+        if on and pid in seen:
+            continue
+        if on:
+            try:
+                os.setpriority(os.PRIO_PROCESS, pid, 19)
+            except (OSError, AttributeError):
+                pass
+        if cpus and len(cpus) > 1:
+            try:
+                os.sched_setaffinity(pid, {cpus[-1]} if on else set(cpus))
+            except (OSError, AttributeError):
+                pass
+        if ion:
+            try:
+                subprocess.run([ion, "-c3", "-p", str(pid)] if on else [ion, "-c2", "-n7", "-p", str(pid)], capture_output=True, timeout=5)
+            except (OSError, subprocess.SubprocessError):
+                pass
+        if on:
+            seen.add(pid)
+    if not on:
+        seen.clear()
+    return len(pids)
+
+
+def pa_check_start(t, name=None):
     """"" or the English reason why the task cannot start (checked at the click and again just before the run)"""
     why = dk_platform()
     if why:
@@ -913,19 +1235,22 @@ def pa_check_start(t):
     path, why = dk_check_dir()
     if why or not os.path.isdir(os.path.join(path, ".git")):
         return why or "There is no copy in this folder yet - «Create developer copy» first."
-    if pa_budget(t) < PA_MIN_BUDGET:
+    if pa_budget(t, name) < PA_MIN_BUDGET:
         return "The cloud budget of this month is used up - the task does not start."
     return ""
 
 
-def pa_budget(t):
+def pa_budget(t, name=None):
+    """the budget of one run: its own, at most what is left of the monthly budget minus the budgets of the other running tasks
+    (the monthly budget applies to all together)"""
     b = float((t or {}).get("budget") or PA_DEF_BUDGET)
     try:
         st = ck_status()
         if st.get("out"):
             return 0.0
         if st.get("left") is not None:
-            b = min(b, float(st["left"]))
+            held = sum(float(v.get("budget") or 0) for n, v in list(PC["runs"].items()) if n != name)
+            b = min(b, float(st["left"]) - held)
     except NameError:
         pass
     return round(max(0.0, b), 2)
@@ -947,12 +1272,13 @@ def pa_auto_set(on):
 
 
 def pa_auto_tick():
-    """«accept tasks myself»: start the oldest new task (not paused) when it may work now -> its name or "" """
+    """«accept tasks myself»: start the oldest new task (not paused, «Nach:» done) when there is a free place -> its name or ""
+    (one per call; while the protection is on at most one runs, throttled)"""
     a = pa_auto()
-    if not a["on"] or PC["run"] or pa_ready() or PC["inst"].get("state") == "running" or DK.get("busy") or DK.get("rbusy"):
+    if not a["on"] or len(PC["runs"]) >= pa_limit() or pa_ready() or PC["inst"].get("state") == "running" or DK.get("busy") or DK.get("rbusy"):
         return ""
-    new = sorted(((n, t) for n, t in pa_mem()["tasks"].items() if t.get("state") == "new" and not t.get("auto_skip") and not t.get("paused")),
-                 key=lambda kv: (float(kv[1].get("t_seen") or 0), kv[0]))
+    new = sorted(((n, t) for n, t in pa_mem()["tasks"].items() if t.get("state") == "new" and not t.get("auto_skip") and not t.get("paused")
+                  and not pa_deps_missing(t)), key=lambda kv: (float(kv[1].get("t_seen") or 0), kv[0]))
     for n, t in new[:1]:
         ok_, why = pa_start(n, auto=True)
         if not ok_ and why == "The cloud budget of this month is used up - the task does not start.":
@@ -969,18 +1295,21 @@ def pa_start(name, auto=False):
     t = pa_mem()["tasks"].get(str(name or ""))
     if not t or t.get("state") != "new":
         return False, "unknown task"
-    why = pa_check_start(t)
+    if pa_deps_missing(t):
+        return False, "Waits for {x} («Nach:») - it starts when they are done."
+    why = pa_check_start(t, name)
     if why:
         return False, why
     with PC["lock"]:
         t = pa_mem()["tasks"].get(str(name or ""))
-        if not t or t.get("state") != "new":
+        if not t or t.get("state") != "new" or name in PC["runs"]:
             return False, "unknown task"
-        if PC["run"]:
-            return False, "Another task is running."
-        PC.update(run=name, cancel=False)
+        if pa_full():
+            return False, pa_busy_msg()
+        PC["runs"][name] = {"cancel": False, "proc": None, "slot": False, "t_slot": 0.0, "held": "", "held_t": 0.0, "held_s": 0.0,
+                            "thr": False, "budget": 0.0, "wt": ""}
         pa_task_set(name, state="waiting", t_start=int(time.time()), err="", auto=bool(auto))
-    log_event("sys", "Claude Code: task «%s» started %s (budget $%.2f)" % (name, "automatically (accept tasks myself)" if auto else "by the administrator", pa_budget(t)))
+    log_event("sys", "Claude Code: task «%s» started %s (budget $%.2f)" % (name, "automatically (accept tasks myself)" if auto else "by the administrator", pa_budget(t, name)))
     if auto:
         pa_push(trf("▶ Task started: «{t}» (budget ${b}, accepted automatically)", cur_lang(), t=t.get("title") or name, b="%.2f" % float(t.get("budget") or PA_DEF_BUDGET)))
     threading.Thread(target=_pa_worker, args=(name,), daemon=True, name="pi-claude-task").start()
@@ -994,8 +1323,8 @@ def pa_retry(name):
         t = pa_mem()["tasks"].get(n)
         if not t or t.get("state") not in ("failed", "cancelled", "credit"):
             return False, "unknown task"
-        if PC["run"]:
-            return False, "Another task is running."
+        if pa_full():
+            return False, pa_busy_msg()
         old = {k: t.get(k) for k in ("state", "err", "ref", "link", "auto_skip", "auto")}
         pa_task_set(n, state="new", err="", ref="", link="", auto_skip="", auto=False)
     ok_, m = pa_start(n)
@@ -1013,8 +1342,8 @@ def pa_more(name):
         t = pa_mem()["tasks"].get(n)
         if not t or t.get("state") != "budget":
             return False, "unknown task"
-        if PC["run"]:
-            return False, "Another task is running."
+        if pa_full():
+            return False, pa_busy_msg()
         old = {k: t.get(k) for k in ("state", "budget", "resume", "auto")}
         nb = round(min(PA_MAX_BUDGET, float(t.get("budget") or PA_DEF_BUDGET) * PA_MORE), 2)
         pa_task_set(n, state="new", budget=nb, resume=t.get("resume_next") or {}, auto=False)
@@ -1036,17 +1365,23 @@ def pa_decline(name):
     return True, "Task declined."
 
 
-def pa_cancel():
-    if not PC["run"]:
+def pa_cancel(name=None):
+    """«⏹ Cancel» of one task (without a name: the only one that runs)"""
+    n = str(name or "")
+    if not n and len(PC["runs"]) == 1:
+        n = next(iter(PC["runs"]))
+    R = PC["runs"].get(n)
+    if R is None:
         return False, "unknown task"
-    PC["cancel"] = True
-    p = PC.get("proc")
+    R["cancel"] = True
+    p = R.get("proc")
     if p is not None and p.poll() is None:
-        try:
-            os.killpg(p.pid, _pcsig.SIGINT)
-        except OSError:
-            pass
-    log_event("sys", "Claude Code: task «%s» cancelled by the administrator" % PC["run"])
+        for s_ in (_pcsig.SIGINT, _pcsig.SIGCONT):                  # a held run must wake up to stop cleanly
+            try:
+                os.killpg(p.pid, s_)
+            except OSError:
+                pass
+    log_event("sys", "Claude Code: task «%s» cancelled by the administrator" % n)
     return True, "Cancelled."
 
 
@@ -1065,7 +1400,7 @@ def _pa_scrub(s, key):
     return re.sub(r"(sk-ant-[A-Za-z0-9_\-]{2})[A-Za-z0-9_\-]{6,}", r"\1•••", s)
 
 
-def pa_run_claude(path, name, text, budget, resume=None):
+def pa_run_claude(path, name, text, budget, resume=None, title=""):
     """one headless run of Claude Code in the copy -> {cost, subtype, is_error, result, turns, secs, why, rc}"""
     key = pc_key_file()
     fl = pc_flags()
@@ -1113,25 +1448,64 @@ def pa_run_claude(path, name, text, budget, resume=None):
             res["why"] = "Claude Code did not start"
             log_event("sys", "Claude Code: task «%s» did not start (%s)" % (name, e.__class__.__name__))
             return res
-        PC["proc"] = p
-        sent = None
+        R = PC["runs"].setdefault(name, {"cancel": False})
+        R["proc"] = p
+        sent, thr_t = None, 0.0
+        L = cur_lang()
+
+        def sig(s_):
+            try:
+                os.killpg(p.pid, s_)
+            except OSError:
+                pass
         while p.poll() is None:
             time.sleep(0.5)
-            over = time.time() - t0 > lim
-            if (PC["cancel"] or over) and sent is None:
-                res["why"] = "cancelled" if PC["cancel"] else "time limit reached"
-                sent = time.time()
-                try:
-                    os.killpg(p.pid, _pcsig.SIGINT)
-                except OSError:
-                    pass
-            elif sent is not None and time.time() - sent > 20:
-                try:
-                    os.killpg(p.pid, _pcsig.SIGTERM if time.time() - sent < 35 else _pcsig.SIGKILL)
-                except OSError:
-                    pass
+            now = time.time()
+            held_now = now - R["held_t"] if R.get("held") else 0.0
+            over = now - t0 - float(R.get("held_s") or 0) - held_now > lim
+            if R.get("held") and held_now > float(os.environ.get("MW_TEST_PA_HELD_MAX") or PA_HELD_MAX):
+                R["cancel"] = "held"                                 # held a whole day: stop cleanly (with the report)
+            if (R.get("cancel") or over) and sent is None:
+                res["why"] = ("waited 24 hours - protection on or alarm the whole time" if R["cancel"] == "held" else "cancelled") if R.get("cancel") else "time limit reached"
+                sent = now
+                sig(_pcsig.SIGINT)
+                if R.get("held"):                                    # held: wake it, so it can stop
+                    sig(_pcsig.SIGCONT)
+                    R.update(held="", held_s=float(R.get("held_s") or 0) + held_now)
+            elif sent is not None:
+                if now - sent > 20:
+                    sig(_pcsig.SIGTERM if now - sent < 35 else _pcsig.SIGKILL)
+                continue
+            want = pa_want(name)
+            if want and not R.get("held"):                           # alarm, or protection on and not the oldest: hold (SIGSTOP)
+                sig(_pcsig.SIGSTOP)
+                R.update(held=want, held_t=now)
+                log_event("sys", "Claude Code: task «%s» held (%s)" % (name, "alarm" if want == "alarm" else "protection on - only one runs"))
+            elif R.get("held") and not want:                         # after the alarm / protection off: on it goes (SIGCONT)
+                sig(_pcsig.SIGCONT)
+                R.update(held="", held_s=float(R.get("held_s") or 0) + held_now)
+                log_event("sys", "Claude Code: task «%s» continues (held %d s)" % (name, int(held_now)))
+            elif R.get("held") and want != R["held"]:
+                R["held"] = want
+            if R.get("held"):
+                continue
+            if CFG.get("armed"):                                     # protection on: throttled (new processes too)
+                if not R.get("thr") or now - thr_t > PA_THROTTLE_S:
+                    first = not R.get("thr")
+                    pa_throttle(R, True)
+                    R["thr"], thr_t = True, now
+                    if first:
+                        log_event("sys", "Claude Code: task «%s» runs throttled (protection on: nice 19, ionice idle, one core)" % name)
+                        if not R.get("thr_pushed"):
+                            R["thr_pushed"] = True
+                            pa_push(trf("▶ Claude Code: task «{t}» runs throttled - the protection is on.", L, t=title or name))
+            elif R.get("thr"):
+                pa_throttle(R, False)
+                R["thr"] = False
+                log_event("sys", "Claude Code: task «%s» no longer throttled (protection off)" % name)
         res["rc"] = p.returncode
-        PC["proc"] = None
+        res["throttled"] = bool(R.get("thr_pushed"))
+        R["proc"] = None
     res["secs"] = int(time.time() - t0)
     raw = open(out_p, encoding="utf-8", errors="replace").read()
     last, cmds = "", []
@@ -1393,92 +1767,133 @@ def pa_park(path, name, base, tag=""):
 
 
 def pa_rescue(broke):
-    """after a restart in the middle of a task: its half changes into the branch auftrag-<name>-<time>-abgebrochen, the copy clean
-    again on main (like «Save and refresh»), a push to the owner"""
+    """after a restart in the middle of a task: its half changes into the branch auftrag-<name>-<time>[…]-abgebrochen, a push to the
+    owner. With a work folder (since 06.12.2026): commit there, the folder away, the copy untouched; without (older runs in the
+    copy itself): the copy clean again on main (like «Save and refresh»)"""
     time.sleep(float(os.environ.get("MW_TEST_PA_RESCUE_S") or 20))
     path, why = dk_check_dir()
     if why or not os.path.isdir(os.path.join(path or "/nix", ".git")):
         return
-    for name, title, base in broke:
-        with DK["lock"]:
-            if DK["busy"] or DK["rbusy"]:
-                continue
-            DK.update(busy="task")
+    for item in broke:
+        name, title, base = item[:3]
+        wt = item[3] if len(item) > 3 else ""
+        if not _pa_git_free("rescue", 60):
+            continue
         try:
-            i = dk_info(path)
-            if not base:
-                rc, o = dk_run(["rev-parse", "refs/remotes/origin/main"], path)
-                base = o.strip() if rc == 0 else ""
-            if not i.get("dirty") and i.get("branch") == "main" and (not base or i.get("head") == base):
-                continue                                             # nothing half done
-            br = pa_park(path, name, base or "HEAD", tag="abgebrochen")
-            ok_ = bool(br) and not dk_info(path).get("dirty") and dk_info(path).get("branch") == "main"
+            if wt:
+                if wt != pa_wt_path(name, path) or not os.path.exists(wt):
+                    continue
+                br = pa_wt_park(path, wt, name, tag="abgebrochen")
+                ok_ = bool(br) and not os.path.exists(wt)
+            else:
+                i = dk_info(path)
+                if not base:
+                    rc, o = dk_run(["rev-parse", "refs/remotes/origin/main"], path)
+                    base = o.strip() if rc == 0 else ""
+                if not i.get("dirty") and i.get("branch") == "main" and (not base or i.get("head") == base):
+                    continue                                         # nothing half done
+                br = pa_park(path, name, base or "HEAD", tag="abgebrochen")
+                ok_ = bool(br) and not dk_info(path).get("dirty") and dk_info(path).get("branch") == "main"
             pa_task_set(name, branch=br)
-            log_event("sys", "Claude Code: task «%s» was interrupted - half changes saved in the branch %s, copy %s" % (name, br or "-", "clean" if ok_ else "NOT clean"))
+            log_event("sys", "Claude Code: task «%s» was interrupted - half changes saved in the branch %s, %s %s" % (
+                name, br or "-", "work folder" if wt else "copy", ("removed" if wt else "clean") if ok_ else "NOT clean"))
             if br:
                 pa_push("⚠ " + trf("Claude Code: task «{t}» was interrupted (MoveEye restarted) - the half changes are on the Pi in the branch {br}, the developer copy is clean again.",
                                    cur_lang(), t=title, br=br))
         except Exception as e:
             log_event("sys", "Claude Code: rescue of task «%s» failed (%s)" % (name, e.__class__.__name__))
         finally:
-            with DK["lock"]:
-                if DK.get("busy") == "task":
-                    DK["busy"] = ""
+            _pa_git_done("rescue")
 
 
 def _pa_finish(name, state, **kw):
     pa_task_set(name, state=state, t_end=int(time.time()), **kw)
-    with DK["lock"]:
-        if DK.get("busy") == "task":
-            DK["busy"] = ""
-    PC.update(run=None, cancel=False, proc=None)
+    if state == "done":                                              # for «Nach:» - also after the list was trimmed
+        with PC["lock"]:
+            d = pa_mem()
+            d["done_names"] = ([x for x in (d.get("done_names") or []) if x != name] + [name])[-200:]
+            pa_mem_put(d)
+    _pa_git_done(name)
+
+
+def _pa_park_wt(path, wt, name, tag=""):
+    """pa_wt_park with the copy reserved for our short git steps"""
+    if not wt:
+        return ""
+    got = _pa_git_free(name)
+    try:
+        return pa_wt_park(path, wt, name, tag=tag)
+    finally:
+        if got:
+            _pa_git_done(name)
 
 
 def _pa_worker(name):
     t = pa_mem()["tasks"].get(name) or {}
     L = cur_lang()
+    R = PC["runs"].get(name) or {}
+    path, wt = "", ""
     try:
         t0 = time.time()
-        while True:                                                  # wait: protection off, no alarm, the copy free
-            if PC["cancel"]:
+        while True:                                                  # wait: no alarm, a free place, the copy free for a moment
+            if R.get("cancel"):
                 return _pa_finish(name, "cancelled", err="cancelled")
             w = pa_ready()
-            if not w and not DK["busy"] and not DK["rbusy"]:
+            if not w and (DK["busy"] or DK["rbusy"]):
+                w = "the developer copy is busy"
+            if not w and not _pa_take_slot(name):
+                w = "the protection is on - only one task at a time" if CFG.get("armed") else "other tasks are running - waits for a free place"
+            if not w:
                 break
             if time.time() - t0 > PA_WAIT_S:
                 return _pa_finish(name, "failed", err="waited 24 hours - protection on or alarm the whole time")
-            pa_task_set(name, wait=w or "the developer copy is busy")
+            pa_task_set(name, wait=w)
             time.sleep(float(os.environ.get("MW_TEST_PA_WAIT_TICK") or 30))
-        why = pa_check_start(t)
+        why = pa_check_start(t, name)
         if why:
             return _pa_finish(name, "failed", err=why)
         path, _w = dk_check_dir()
-        started, why = dk_start("refresh", wait=True)
-        i = dk_info(path)
-        if not started or DK.get("err") or i.get("branch") != "main" or i.get("dirty"):
-            return _pa_finish(name, "failed", err=why or "The developer copy has own changes - first submit or save them, then start the task.")
-        with DK["lock"]:
-            if DK["busy"] or DK["rbusy"]:
-                return _pa_finish(name, "failed", err="git is working on the copy …")
-            DK.update(busy="task", msg="", err="", fmt={})
-        base, base_short, base_ct = i.get("head", ""), i.get("short", "?"), i.get("ct", 0)
-        pa_task_set(name, base=base)                                 # for a restart in the middle: the copy goes back to it
-        budget = pa_budget(t)
+        if not _pa_git_free(name):
+            return _pa_finish(name, "failed", err="git is working on the copy …")
+        rs = t.get("resume") or None
+        base, base_short, base_ct, br = "", "?", 0, ""
+        try:                                                         # fetch, then an own work folder on GitHub main (the copy stays free)
+            e = _dk_fetch(path)
+            if e:
+                why, _s, tail = e.partition("|")
+                log_event("sys", "Claude Code: task «%s»: fetch failed: %s (%s)" % (name, why, tail.strip()[-120:]))
+                return _pa_finish(name, "failed", err=why)
+            br, start = "auftrag-%s-%s" % (name, time.strftime("%Y%m%d-%H%M%S")), "refs/remotes/origin/main"
+            if rs and rs.get("branch") and dk_run(["rev-parse", "--verify", "--quiet", "refs/heads/" + rs["branch"]], path)[0] == 0:
+                br, start = br + "-weiter", "refs/heads/" + rs["branch"]     # «➕ Continue»: on the partial state of the last run
+            elif rs:
+                rs = dict(rs, session="", branch="")                   # the branch is gone: a new run (with the hint)
+            br0 = br
+            for k in range(2, 20):                                   # never the name of an older branch (two runs in one second)
+                if dk_run(["rev-parse", "--verify", "--quiet", "refs/heads/" + br], path)[0] != 0:
+                    break
+                br = "%s-%d" % (br0, k)
+            rc, o = dk_run(["log", "-1", "--format=%H %h %ct", "refs/remotes/origin/main"], path)
+            b_ = o.split() if rc == 0 else []
+            if len(b_) >= 3 and b_[2].isdigit():
+                base, base_short, base_ct = b_[0], b_[1], int(b_[2])
+            wt, why = pa_wt_add(path, name, br, start)
+        finally:
+            _pa_git_done(name)
+        if not wt:
+            return _pa_finish(name, "failed", err=why)
+        R["wt"] = wt
+        pa_task_set(name, base=base, wt=wt, wbranch=br, resume=None)  # for a restart in the middle: the rescue knows the folder
+        budget = pa_budget(t, name)
+        R["budget"] = budget
         pa_task_set(name, state="running", wait="", budget_used=budget, t_run=int(time.time()))
-        log_event("sys", "Claude Code: task «%s» runs (budget $%.2f, Claude Code %s)" % (name, budget, pc_version() or "?"))
+        log_event("sys", "Claude Code: task «%s» runs in %s (budget $%.2f, Claude Code %s, %d task(s) at the same time)" % (name, wt, budget, pc_version() or "?", len(PC["runs"])))
         if float(t.get("budget") or PA_DEF_BUDGET) > PA_BIG_BUDGET:
             pa_push(trf("▶ Claude Code: task «{t}» with budget ${b} starts now.", L, t=t.get("title", name), b="%.2f" % float(t.get("budget"))))
-        rs = t.get("resume") or None
-        if rs:                                                       # «➕ Continue»: on the partial state of the last run
-            nb = "auftrag-%s-%s-weiter" % (name, time.strftime("%Y%m%d-%H%M%S"))
-            if not rs.get("branch") or dk_run(["switch", "-c", nb, rs["branch"]], path)[0] != 0:
-                dk_run(["switch", "main"], path)
-                rs = dict(rs, session="", branch="")                   # the branch is gone: a new run (with the hint)
-            pa_task_set(name, resume=None)
-        res = pa_run_claude(path, name, t.get("text", ""), budget, resume=rs)
+        res = pa_run_claude(wt, name, t.get("text", ""), budget, resume=rs, title=t.get("title") or name)
         pa_cost(res.get("cost"), name)
         if res.get("why") == "budget reached":                       # never a failure: park, wait for «➕ Continue with more budget»
-            br = pa_park(path, name, base)
+            br = _pa_park_wt(path, wt, name)
             _pa_finish(name, "budget", err="", branch=br, cost=res.get("cost"), resume_next={"branch": br, "session": res.get("session") or ""})
             log_event("sys", "Claude Code: task «%s» reached its budget $%.2f - waits for more budget (branch %s, session %s)"
                       % (name, float(t.get("budget") or PA_DEF_BUDGET), br or "-", "yes" if res.get("session") else "no"))
@@ -1486,16 +1901,16 @@ def _pa_worker(name):
                                L, t=t.get("title", name), b="%.2f" % float(t.get("budget") or PA_DEF_BUDGET)))
             return
         if res.get("why") == "no API credit":                        # nothing to submit: wait for credit (not a failure)
-            br = pa_park(path, name, base) if dk_info(path).get("dirty") or dk_info(path).get("head") != base else ""
+            br = _pa_park_wt(path, wt, name)
             _pa_finish(name, "credit", err="", branch=br)
             log_event("sys", "Claude Code: task «%s» waits for API credit (Anthropic: credit balance too low)" % name)
             pa_push("⚠ " + trf("Claude Code: task «{t}» (budget ${b}) waits for API credit - top up the credit or let the chat solve it, then «↻ Start again».",
                                L, t=t.get("title", name), b="%.2f" % float(t.get("budget") or PA_DEF_BUDGET)))
             return
         pa_task_set(name, state="sending", cost=res.get("cost"))
-        ch, _bs, _bc = dk_changes(path)
-        ok_, ref = pa_submit(path, name, t, res, ch, base_short, base_ct, budget)
-        br = pa_park(path, name, base)
+        ch, _bs, _bc = dk_changes(wt)
+        ok_, ref = pa_submit(wt, name, t, res, ch, base_short, base_ct, budget)
+        br = _pa_park_wt(path, wt, name)
         link = "%s/%s/tree/%s" % (dk_gh_web(), DK_REPO, ref) if ok_ else ""
         cost = "$%.2f" % res["cost"] if res.get("cost") is not None else "?"
         if ok_ and not res.get("why"):
@@ -1510,19 +1925,25 @@ def _pa_worker(name):
             _pa_finish(name, "failed", ref=ref if ok_ else "", link=link, branch=br, err=why)
             msg = trf("Claude Code: task «{t}» not finished ({why}, {c}) - {ref}", L, t=t.get("title", name), why=why, c=cost,
                       ref=ref if ok_ else tr("the changes stay on the Pi in the branch", L) + " " + br)
+        if res.get("throttled"):
+            msg += " · " + tr("throttled (protection on)", L)
         log_event("sys", "Claude Code: task «%s» %s (cost %s, %d s, branch %s%s)" % (name, "done" if ok_ and not res.get("why") else "not finished: " + (res.get("why") or "submission failed"),
                                                                              cost, res.get("secs", 0), br or "-", ", " + ref if ok_ else ""))
         pa_push(("✓ " if ok_ and not res.get("why") else "⚠ ") + msg + (" " + link if link else ""))
         pa_chat("🛠 " + msg + (" · " + link if link else ""))
     except Exception as e:
         log_event("sys", "Claude Code: task «%s» broke off (%s)" % (name, e.__class__.__name__))
-        _pa_finish(name, "failed", err="Claude Code reported an error")
+        br = ""
+        try:
+            br = _pa_park_wt(path, wt, name) if wt and os.path.exists(wt) else ""
+        except Exception:
+            pass
+        _pa_finish(name, "failed", err="Claude Code reported an error", **({"branch": br} if br else {}))
         pa_push("⚠ " + trf("Claude Code: task «{t}» not finished ({why}, {c}) - {ref}", L, t=t.get("title", name), why=tr("Claude Code reported an error", L), c="?", ref="–"))
     finally:
-        with DK["lock"]:
-            if DK.get("busy") == "task":
-                DK["busy"] = ""
-        PC.update(run=None, proc=None)
+        _pa_git_done(name)
+        with PC["lock"]:
+            PC["runs"].pop(name, None)
 
 
 # ---- one state for the web page and the window ----------------------------------------------------------------------------------------
@@ -1568,22 +1989,32 @@ def pc_state(lang=None):
             stt += " · " + tr(t["err"], L)
         if t.get("ref"):
             stt += " · " + t["ref"]
+        R = PC["runs"].get(n) or {}
+        if st == "running" and R.get("held"):
+            stt = "⏸ " + tr("held during the alarm - continues afterwards" if R["held"] == "alarm" else "held: the protection is on (only one runs) - continues afterwards", L)
+        elif st == "running" and R.get("thr"):
+            stt += " · " + tr("throttled (protection on)", L)
+        miss = pa_deps_missing(t) if st == "new" else []
         if st == "new" and t.get("paused"):
             stt = "⏸ " + tr("paused", L) + " (" + t["paused"] + ")"
+        elif miss:
+            stt = "⏸ " + trf("waits for {x}", L, x=", ".join(miss))
         if st == "new" and t.get("auto_skip"):
             stt += " · " + tr("not started automatically", L) + ": " + tr(t["auto_skip"], L)
         elif t.get("auto") and st != "new":
             stt += " · " + tr("accepted automatically", L)
-        tasks.append({"name": n, "title": t.get("title") or n, "state": st, "state_t": stt, "link": t.get("link") or "",
+        nach = t.get("nach") or []
+        tasks.append({"name": n, "title": t.get("title") or n, "state": st, "state_t": stt, "link": t.get("link") or "", "deps": miss,
                       "sub": trf("from {von} · budget ${b}", L, von=t.get("von") or "?", b="%.2f" % float(t.get("budget") or PA_DEF_BUDGET))
-                      + (" · " + t["files"] if t.get("files") else "")})
+                      + (" · " + trf("after: {x}", L, x=", ".join(nach)) if nach else "") + (" · " + t["files"] if t.get("files") else "")})
     path, _w = dk_check_dir()
     raw = str(CFG.get("devcopy_dir") or "")
     fmt = dict(PC.get("fmt") or {})
     inst = PC["inst"].get("state") == "running"
     can_i = not plat and not s["claude"] and not inst and not (hasattr(os, "geteuid") and os.geteuid() == 0)
     au = pa_auto()
-    return {"ok": True, "can": not plat, "can_install": can_i, "auto": au["on"], "installing": inst, "setup": s, "lines": lines, "tasks": tasks, "running": PC["run"] or "", "polling": PC["polling"],
+    return {"ok": True, "can": not plat, "can_install": can_i, "auto": au["on"], "installing": inst, "setup": s, "lines": lines, "tasks": tasks,
+            "running": ", ".join(PC["runs"]), "full": pa_full(), "par": pa_par(), "par_max": PA_PAR_MAX, "polling": PC["polling"],
             "last": (trf("last checked: {t}", L, t=time.strftime("%H:%M", time.localtime(PC["poll_ok"]))) if PC["poll_ok"] else tr("not checked yet", L)),
             "msg": _dk_t(PC["msg"], L, fmt) if PC["msg"] else "", "err": _dk_t(PC["err"], L, fmt) if PC["err"] else "",
             "cmd": "cd " + (raw if raw.startswith("~") else path or raw) + " && claude-api",
@@ -1591,8 +2022,8 @@ def pc_state(lang=None):
                                            ("confirm", "Take over the Anthropic key stored in MoveEye into ~/.config/claude-api/key (only readable by you) and create the shortcut claude-api? Normal «claude» stays with your subscription."),
                                            ("tasks", "📋 Tasks for Claude Code"), ("check", "🔄 Check now"), ("none", "No open tasks."), ("start", "▶ Start"),
                                            ("decline", "Decline"), ("cancel", "⏹ Cancel"), ("install", "⬇ Install Claude Code"), ("retry", "↻ Start again"), ("more", "➕ Continue with more budget"), ("auto", "🤖 Accept tasks myself"),
-                                           ("anote", "On (default): every new task starts without your click as soon as the protection is off and there is no alarm, one after the other, with the budget from its auftrag.md. «Pausiert: ja» in the task: only with «▶ Start». The monthly budget of the cloud costs applies. The result comes as a submission, push and chat line."),
-                                           ("tnote", "Runs only after your click; only while the protection is off and there is no alarm (otherwise it waits). Claude Code works in the developer copy, the result comes as a submission (einsendung/…)."))}
+                                           ("anote", PA_ANOTE), ("par", "Tasks at the same time"),
+                                           ("tnote", PA_TNOTE))}
                   | {"iconfirm": trf("Install Claude Code? MoveEye loads the official installation script from claude.ai (https://claude.ai/install.sh) and runs it as user {u}, without sudo (at most 10 minutes).", L, u=pc_user())}}
 
 
@@ -1620,15 +2051,18 @@ def pc_api(d, lang=None):
     elif a == "decline":
         ok_, m = pa_decline((d or {}).get("name"))
     elif a == "cancel":
-        ok_, m = pa_cancel()
+        ok_, m = pa_cancel((d or {}).get("name"))
+    elif a == "par":
+        ok_, m = pa_par_set((d or {}).get("n"))
     else:
         ok_, m = False, "?"
     if ok_ and m:
         t = pa_mem()["tasks"].get(str((d or {}).get("name") or "")) or {}
-        PC.update(msg=m, err="", fmt={"t": t.get("title") or ""})
+        PC.update(msg=m, err="", fmt={"t": t.get("title") or "", "n": pa_par()})
     st = pc_state(L)
     if not ok_:
-        st.update(ok=False, error=_dk_t(m, L, {}))
+        t = pa_mem()["tasks"].get(str((d or {}).get("name") or "")) or {}
+        st.update(ok=False, error=_dk_t(m, L, {"n": pa_par(), "x": ", ".join(pa_deps_missing(t)) if t else ""}))
     return st
 
 
@@ -1666,7 +2100,7 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzzzzt_p
         for n, t in dd["tasks"].items():
             if t.get("state") in ("waiting", "running", "sending"):
                 if t.get("state") in ("running", "sending"):
-                    broke.append((n, t.get("title") or n, t.get("base") or ""))
+                    broke.append((n, t.get("title") or n, t.get("base") or "", t.get("wt") or ""))
                 t.update(state="failed", err="MoveEye was restarted during the task", t_end=int(time.time()))
         pa_mem_put(dd)
     if broke and not dk_on_host():
@@ -1721,6 +2155,12 @@ def _pc_tk_panel(app, sbody):
         paint(pc_api({"action": "auto", "on": bool(av.get())}))
     ttk.Checkbutton(box, text=t["auto"], variable=av, command=set_auto).pack(anchor="w", pady=(6, 0))
     ttk.Label(box, text=t["anote"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w")
+    prow = ttk.Frame(box); prow.pack(fill="x", pady=(6, 0))
+    ttk.Label(prow, text=t["par"]).pack(side="left")
+    pv = tk.StringVar(value=str(s0.get("par") or 2))
+    pcb = ttk.Combobox(prow, textvariable=pv, values=[str(i) for i in range(1, int(s0.get("par_max") or 4) + 1)], state="readonly", width=4)
+    pcb.pack(side="left", padx=(8, 0))
+    pcb.bind("<<ComboboxSelected>>", lambda _e: paint(pc_api({"action": "par", "n": int(pv.get() or 2)})))
     ttk.Button(box, text=t["check"], command=lambda: paint(pc_api({"action": "check"}))).pack(fill="x", pady=(4, 0))
     tl = ttk.Frame(box); tl.pack(fill="x")
     out = ttk.Label(box, text="", style="Mut.TLabel", wraplength=330, justify="left"); out.pack(anchor="w", pady=(4, 0))
@@ -1729,6 +2169,8 @@ def _pc_tk_panel(app, sbody):
         lines.config(text="\n".join(j["lines"]))
         if bool(av.get()) != bool(j.get("auto")):
             av.set(bool(j.get("auto")))
+        if pv.get() != str(j.get("par") or 2):
+            pv.set(str(j.get("par") or 2))
         how.config(text=(j["t"]["how"] + "\n" + j["cmd"]) if j["setup"].get("short") else "")
         W["setup"].state(["disabled"] if (not j["can"] or j["running"]) else ["!disabled"])
         W["inst"].state(["!disabled"] if j.get("can_install") else ["disabled"])
@@ -1745,20 +2187,23 @@ def _pc_tk_panel(app, sbody):
             ttk.Label(f, text=k["title"] + "\n" + k["sub"] + "\n" + k["state_t"], wraplength=330, justify="left").pack(anchor="w")
             if k["state"] == "new":
                 b = ttk.Frame(f); b.pack(fill="x")
-                ttk.Button(b, text=j["t"]["start"], command=lambda n=k["name"]: paint(pc_api({"action": "start", "name": n}))).pack(side="left", expand=True, fill="x", padx=(0, 4))
+                sb = ttk.Button(b, text=j["t"]["start"], command=lambda n=k["name"]: paint(pc_api({"action": "start", "name": n})))
+                sb.pack(side="left", expand=True, fill="x", padx=(0, 4))
+                if not j["can"] or j.get("full") or k.get("deps"):
+                    sb.state(["disabled"])
                 ttk.Button(b, text=j["t"]["decline"], command=lambda n=k["name"]: paint(pc_api({"action": "decline", "name": n}))).pack(side="left", expand=True, fill="x")
             elif k["state"] == "budget":
                 mb = ttk.Button(f, text=j["t"]["more"], command=lambda n=k["name"]: paint(pc_api({"action": "more", "name": n})))
                 mb.pack(fill="x")
-                if not j["can"] or j["running"]:
+                if not j["can"] or j.get("full"):
                     mb.state(["disabled"])
             elif k["state"] in ("failed", "cancelled", "credit"):
                 rb = ttk.Button(f, text=j["t"]["retry"], command=lambda n=k["name"]: paint(pc_api({"action": "retry", "name": n})))
                 rb.pack(fill="x")
-                if not j["can"] or j["running"]:
+                if not j["can"] or j.get("full"):
                     rb.state(["disabled"])
             elif k["state"] in ("waiting", "running"):
-                ttk.Button(f, text=j["t"]["cancel"], command=lambda: paint(pc_api({"action": "cancel"}))).pack(fill="x")
+                ttk.Button(f, text=j["t"]["cancel"], command=lambda n=k["name"]: paint(pc_api({"action": "cancel", "name": n}))).pack(fill="x")
         e = j.get("error") or j.get("err")
         out.config(text=("⚠ " + e) if e else ("✓ " + j["msg"]) if j.get("msg") else j.get("last", ""))
 
@@ -1797,6 +2242,12 @@ def pi_claude_selftest():
     assert "Bash(git fetch *)" in PA_ALLOW and "Bash(git commit *)" in PA_ALLOW and "Bash(git commit *)" not in PA_DENY, "git work allowed"
     assert "Bash(git * push *)" in PA_DENY and "Bash(sudo *)" in PA_DENY and "Bash(rm *)" in PA_DENY
     assert "Bash(git push *)" in PA_DENY and "Bash(*--signieren*)" in PA_DENY and pc_setup(False)[0] is False
+    assert pa_parse("x", "- **Nach:** 2026-12-06_a, auftraege/b/ (zuerst)")["nach"] == ["2026-12-06_a", "b"], "«Nach:» chain"
+    assert pa_parse("x", "- **Nach:** – (keiner)")["nach"] == [] and pa_parse("x", "- **Nachtrag:** y")["nach"] == []
+    assert pa_parse("x", "- **Nach:** –  <Ordner, z. B. «a-1, b-2»: startet erst …>")["nach"] == [], "the template line: no chain"
+    assert pa_wt_path("abc", "/home/u/Desktop/Claude/MotionWatch") == "/home/u/Desktop/Claude/auftraege-arbeit/abc" and not pa_wt_path("../x", "/home/u/a")
+    assert 1 <= pa_par() <= PA_PAR_MAX and PA_PAR_DEF == 2 and pa_par_set(9)[0] is False, "tasks at the same time 1-4"
+    assert ".pc-par" in WEB_PAGE and all(k in _HX_PC for k in (PA_TNOTE, PA_ANOTE))
     return "only the administrator, never with an app key / in operator mode, setup / install only after confirmation, only the official install script, task fields, budget cap, git push / signing denied, texts"
 
 
@@ -1807,11 +2258,11 @@ zd_exec(PI_CLAUDE_PY, "639zzzzzzzt_pi_claude.py")
 
 # ---- the manual: one paragraph after the developer copy ------------------------------------------------------------------------------
 HELP_PC = {
-    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nur, wenn der Schutz aus ist und kein Alarm läuft (sonst wartet er). Mit «🤖 Aufträge selbst annehmen» (ab Werk an) starten neue Aufträge ohne Klick, sobald der Schutz aus ist und kein Alarm läuft, einer nach dem anderen (nicht mit «Pausiert: ja» in der auftrag.md); Push bei Start und Ende, «wartet auf Guthaben», wenn das API-Guthaben fehlt. Claude Code arbeitet dann in der Entwickler-Kopie (höchstens 45 Min., Budget aus dem Auftrag, Standard 5, höchstens 30 US-Dollar; am Budget gestoppt: «wartet auf mehr Budget» und «➕ Weiter mit mehr Budget» (×1.5), dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht.</p>',
-    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and only while the protection is off and there is no alarm (otherwise it waits). With «🤖 Accept tasks myself» (on by default) new tasks start without a click as soon as the protection is off and there is no alarm, one after the other (not with «Pausiert: ja» in auftrag.md); a push at start and end, «waits for API credit» when the API credit is missing. Claude Code then works in the developer copy (at most 45 min, budget from the task, by default 5, at most 30 US dollars; stopped at the budget: «waits for more budget» and «➕ Continue with more budget» (×1.5), plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too.</p>',
-    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et seulement si la protection est arrêtée et qu’il n’y a pas d’alarme (sinon elle attend). Avec «🤖 Accepter les tâches soi-même» (activé par défaut), les nouvelles tâches démarrent sans clic dès que la protection est arrêtée et qu’il n’y a pas d’alarme, l’une après l’autre (pas avec «Pausiert: ja» dans auftrag.md) ; notification au début et à la fin, «attend du crédit API» si le crédit manque. Claude Code travaille alors dans la copie de développement (45 min au plus, budget de la tâche, par défaut 5, au plus 30 dollars US ; arrêtée au budget : «attend plus de budget» et «➕ Continuer avec plus de budget» (×1,5), plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même.</p>',
-    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e solo se la protezione è spenta e non c’è un allarme (altrimenti aspetta). Con «🤖 Accettare gli incarichi da solo» (attivo di fabbrica) i nuovi incarichi partono senza clic appena la protezione è spenta e non c’è un allarme, uno dopo l’altro (non con «Pausiert: ja» in auftrag.md); notifica all’inizio e alla fine, «aspetta credito API» se manca il credito. Claude Code lavora allora nella copia per sviluppo (al massimo 45 min, budget dall’incarico, di default 5, al massimo 30 dollari USA; fermato al budget: «aspetta più budget» e «➕ Continua con più budget» (×1,5), più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto.</p>',
-    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mo sch’il protecziun è deactivà e nagin alarm va (uschiglio spetga ella). Cun «🤖 Acceptar incumbensas sez» (activà da fabrica) cumenzan novas incumbensas senza clic, uschè spert ch’il protecziun è deactivà e nagin alarm va, ina suenter l’autra (betg cun «Pausiert: ja» en auftrag.md); push al cumenzament ed a la fin, «spetga sin credit API» sch’il credit manca. Claude Code lavura lura en la copia da svilup (maximalmain 45 min., budget da l’incumbensa, sco standard 5, maximalmain 30 dollars US; fermada al budget: «spetga sin dapli budget» e «➕ Cuntinuar cun dapli budget» (×1,5), ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport.</p>',
+    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nie während eines Alarms. Mit «🤖 Aufträge selbst annehmen» (ab Werk an) starten neue Aufträge ohne Klick, solange kein Alarm läuft (nicht mit «Pausiert: ja» in der auftrag.md); Push bei Start und Ende, «wartet auf Guthaben», wenn das API-Guthaben fehlt. Claude Code arbeitet dann in einem eigenen Arbeitsordner (höchstens 45 Min., Budget aus dem Auftrag, Standard 5, höchstens 30 US-Dollar; am Budget gestoppt: «wartet auf mehr Budget» und «➕ Weiter mit mehr Budget» (×1.5), dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht. <b>Gleichzeitig:</b> «Aufträge gleichzeitig» 1–4 (Standard 2); jeder Auftrag arbeitet in einem eigenen Arbeitsordner neben der Entwickler-Kopie (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), die Kopie bleibt für dich frei. Ist der Schutz an, läuft höchstens einer, gedrosselt (niedrigste Priorität, ein Kern; Push «▶ läuft gedrosselt»), die anderen werden angehalten und laufen nach dem Ausschalten weiter; bei einem Alarm werden alle angehalten und danach fortgesetzt. «Nach: &lt;ordner&gt;» in der auftrag.md: startet erst, wenn dieser Auftrag fertig eingesandt ist («⏸ wartet auf …»). Das Monatsbudget gilt für alle zusammen.</p>',
+    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and never during an alarm. With «🤖 Accept tasks myself» (on by default) new tasks start without a click as long as there is no alarm (not with «Pausiert: ja» in auftrag.md); a push at start and end, «waits for API credit» when the API credit is missing. Claude Code then works in its own work folder (at most 45 min, budget from the task, by default 5, at most 30 US dollars; stopped at the budget: «waits for more budget» and «➕ Continue with more budget» (×1.5), plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too. <b>At the same time:</b> «Tasks at the same time» 1–4 (default 2); each task works in its own work folder next to the developer copy (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), the copy stays free for you. While the protection is on at most one runs, slowed down (lowest priority, one core; push «▶ runs throttled»), the others are held and continue after it is switched off; during an alarm all are held and continue afterwards. «Nach: &lt;folder&gt;» in auftrag.md: starts only when that task has been submitted as done («⏸ waits for …»). The monthly budget applies to all together.</p>',
+    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et jamais pendant une alarme. Avec «🤖 Accepter les tâches soi-même» (activé par défaut), les nouvelles tâches démarrent sans clic tant qu’il n’y a pas d’alarme (pas avec «Pausiert: ja» dans auftrag.md) ; notification au début et à la fin, «attend du crédit API» si le crédit manque. Claude Code travaille alors dans son propre dossier de travail (45 min au plus, budget de la tâche, par défaut 5, au plus 30 dollars US ; arrêtée au budget : «attend plus de budget» et «➕ Continuer avec plus de budget» (×1,5), plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même. <b>En même temps :</b> «Tâches en même temps» 1–4 (par défaut 2) ; chaque tâche travaille dans son propre dossier de travail à côté de la copie de développement (<code>auftraege-arbeit/&lt;nom&gt;</code>, git worktree), la copie reste libre pour toi. Si la protection est active, une seule tourne au plus, ralentie (priorité la plus basse, un cœur ; notification «▶ tourne ralentie»), les autres sont mises en pause et continuent après l’arrêt ; pendant une alarme, toutes sont mises en pause puis reprennent. «Nach: &lt;dossier&gt;» dans auftrag.md : démarre seulement quand cette tâche a été envoyée comme terminée («⏸ attend …»). Le budget mensuel vaut pour toutes ensemble.</p>',
+    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e mai durante un allarme. Con «🤖 Accettare gli incarichi da solo» (attivo di fabbrica) i nuovi incarichi partono senza clic finché non c’è un allarme (non con «Pausiert: ja» in auftrag.md); notifica all’inizio e alla fine, «aspetta credito API» se manca il credito. Claude Code lavora allora nella propria cartella di lavoro (al massimo 45 min, budget dall’incarico, di default 5, al massimo 30 dollari USA; fermato al budget: «aspetta più budget» e «➕ Continua con più budget» (×1,5), più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto. <b>Contemporaneamente:</b> «Incarichi contemporaneamente» 1–4 (di default 2); ogni incarico lavora in una propria cartella di lavoro accanto alla copia per sviluppo (<code>auftraege-arbeit/&lt;nome&gt;</code>, git worktree), la copia resta libera per te. Se la protezione è attiva ne gira al massimo uno, rallentato (priorità minima, un core; notifica «▶ gira rallentato»), gli altri vengono fermati e continuano dopo lo spegnimento; durante un allarme vengono fermati tutti e poi ripresi. «Nach: &lt;cartella&gt;» in auftrag.md: parte solo quando quell’incarico è stato inviato come finito («⏸ aspetta …»). Il budget mensile vale per tutti insieme.</p>',
+    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mai durant in alarm. Cun «🤖 Acceptar incumbensas sez» (activà da fabrica) cumenzan novas incumbensas senza clic, uschè ditg che nagin alarm va (betg cun «Pausiert: ja» en auftrag.md); push al cumenzament ed a la fin, «spetga sin credit API» sch’il credit manca. Claude Code lavura lura en ses atgen ordinatur da lavur (maximalmain 45 min., budget da l’incumbensa, sco standard 5, maximalmain 30 dollars US; fermada al budget: «spetga sin dapli budget» e «➕ Cuntinuar cun dapli budget» (×1,5), ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport. <b>A medem temp:</b> «Incumbensas a medem temp» 1–4 (sco standard 2); mintga incumbensa lavura en in atgen ordinatur da lavur sper la copia da svilup (<code>auftraege-arbeit/&lt;num&gt;</code>, git worktree), la copia resta libra per tai. Sch’il protecziun è activà, va maximalmain ina, plaunsieu (prioritad la pli bassa, in nucleus; push «▶ va plaunsieu»), las autras vegnan fermadas e cuntinueschan suenter la deactivaziun; durant in alarm vegnan tut fermadas e cuntinueschan suenter. «Nach: &lt;ordinatur&gt;» en auftrag.md: cumenza pir cura che questa incumbensa è tramessa sco finida («⏸ spetga sin …»). Il budget mensil vala per tut ensemen.</p>',
 }
 
 
@@ -1886,11 +2337,6 @@ _HX_PC = {
     "▶ Start": ("▶ Starten", "▶ Démarrer", "▶ Avvia", "▶ Cumenzar"),
     "Decline": ("Ablehnen", "Refuser", "Rifiuta", "Refusar"),
     "⏹ Cancel": ("⏹ Abbrechen", "⏹ Annuler", "⏹ Interrompi", "⏹ Interrumper"),
-    "Runs only after your click; only while the protection is off and there is no alarm (otherwise it waits). Claude Code works in the developer copy, the result comes as a submission (einsendung/…).": (
-        "Läuft nur nach deinem Klick; nur wenn der Schutz aus ist und kein Alarm läuft (sonst wartet er). Claude Code arbeitet in der Entwickler-Kopie, das Ergebnis kommt als Einsendung (einsendung/…).",
-        "Ne démarre qu’après ton clic ; seulement si la protection est arrêtée et qu’il n’y a pas d’alarme (sinon elle attend). Claude Code travaille dans la copie de développement, le résultat arrive comme envoi (einsendung/…).",
-        "Parte solo dopo il tuo clic; solo se la protezione è spenta e non c’è un allarme (altrimenti aspetta). Claude Code lavora nella copia per sviluppo, il risultato arriva come invio (einsendung/…).",
-        "Va mo suenter tes clic; mo sch’il protecziun è deactivà e nagin alarm va (uschiglio spetga ella). Claude Code lavura en la copia da svilup, il resultat vegn sco tramessa (einsendung/…)."),
     "last checked: {t}": ("zuletzt geprüft: {t}", "dernière vérification : {t}", "ultimo controllo: {t}", "controllà l’ultima giada: {t}"),
     "not checked yet": ("noch nicht geprüft", "pas encore vérifié", "non ancora controllato", "anc betg controllà"),
     "from {von} · budget ${b}": ("von {von} · Budget ${b}", "de {von} · budget ${b}", "da {von} · budget ${b}", "da {von} · budget ${b}"),
@@ -2028,11 +2474,6 @@ _HX_PC = {
         "Nova incumbensa per Claude Code: «{t}» (budget ${b}) – cumenza sezza, uschè spert ch’il protecziun è deactivà e nagin alarm va."),
     "Accept tasks myself: on.": ("Aufträge selbst annehmen: an.", "Accepter les tâches soi-même : activé.", "Accettare gli incarichi da solo: attivo.",
         "Acceptar incumbensas sez: activà."),
-    "On (default): every new task starts without your click as soon as the protection is off and there is no alarm, one after the other, with the budget from its auftrag.md. «Pausiert: ja» in the task: only with «▶ Start». The monthly budget of the cloud costs applies. The result comes as a submission, push and chat line.": (
-        "An (ab Werk): jeder neue Auftrag startet ohne deinen Klick, sobald der Schutz aus ist und kein Alarm läuft, einer nach dem anderen, mit dem Budget aus seiner auftrag.md. «Pausiert: ja» im Auftrag: nur mit «▶ Starten». Das Monatsbudget der Cloud-Kosten gilt. Das Ergebnis kommt als Einsendung, Push und Chat-Zeile.",
-        "Activé (par défaut) : chaque nouvelle tâche démarre sans ton clic dès que la protection est arrêtée et qu’il n’y a pas d’alarme, l’une après l’autre, avec le budget de son auftrag.md. «Pausiert: ja» dans la tâche : seulement avec «▶ Démarrer». Le budget mensuel des coûts cloud s’applique. Le résultat arrive en envoi, notification et ligne de chat.",
-        "Attivo (di fabbrica): ogni nuovo incarico parte senza il tuo clic appena la protezione è spenta e non c’è un allarme, uno dopo l’altro, con il budget del suo auftrag.md. «Pausiert: ja» nell’incarico: solo con «▶ Avvia». Vale il budget mensile dei costi cloud. Il risultato arriva come invio, notifica e riga nella chat.",
-        "Activà (da fabrica): mintga nova incumbensa cumenza senza tes clic, uschè spert ch’il protecziun è deactivà e nagin alarm va, ina suenter l’autra, cun il budget da sia auftrag.md. «Pausiert: ja» en l’incumbensa: mo cun «▶ Cumenzar». Il budget mensil dals custs cloud vala. Il resultat vegn sco tramessa, push e lingia en il chat."),
     "task waits for more budget": ("wartet auf mehr Budget", "attend plus de budget", "aspetta più budget", "spetga sin dapli budget"),
     "➕ Continue with more budget": ("➕ Weiter mit mehr Budget", "➕ Continuer avec plus de budget", "➕ Continua con più budget", "➕ Cuntinuar cun dapli budget"),
     "Claude Code: task «{t}» reached the budget ${b} - continue with +50 %? (Settings → System → Developer copy: ➕ Continue with more budget)": (
@@ -2065,6 +2506,46 @@ _HX_PC = {
         "Claude Code: l’incumbensa «{t}» è vegnida interrutta (MoveEye reaviada) – las midadas mezzas èn sin il Pi en il rom {br}, la copia da svilup è puspè netta."),
     "↻ Start again": ("↻ Nochmal starten", "↻ Relancer", "↻ Riavvia", "↻ Cumenzar danovamain"),
     "accepted automatically": ("selbst angenommen", "acceptée automatiquement", "accettato automaticamente", "acceptà automaticamain"),
+    # several tasks at once, «Nach:» chains, throttled with the protection on (06.12.2026)
+    "Tasks at the same time": ("Aufträge gleichzeitig", "Tâches en même temps", "Incarichi contemporaneamente", "Incumbensas a medem temp"),
+    "Tasks at the same time: {n}.": ("Aufträge gleichzeitig: {n}.", "Tâches en même temps : {n}.", "Incarichi contemporaneamente: {n}.", "Incumbensas a medem temp: {n}."),
+    "Runs after your click (or by itself, see below). Each task works in its own work folder next to the developer copy (auftraege-arbeit/), the copy stays free for you. While the protection is on only one runs, slowed down; during an alarm all are held. The result comes as a submission (einsendung/…).": (
+        "Läuft nach deinem Klick (oder von selbst, siehe unten). Jeder Auftrag arbeitet in einem eigenen Arbeitsordner neben der Entwickler-Kopie (auftraege-arbeit/), die Kopie bleibt für dich frei. Ist der Schutz an, läuft nur einer, gedrosselt; bei einem Alarm werden alle angehalten. Das Ergebnis kommt als Einsendung (einsendung/…).",
+        "Démarre après ton clic (ou d’elle-même, voir plus bas). Chaque tâche travaille dans son propre dossier de travail à côté de la copie de développement (auftraege-arbeit/), la copie reste libre pour toi. Si la protection est active, une seule tourne, ralentie ; pendant une alarme, toutes sont mises en pause. Le résultat arrive comme envoi (einsendung/…).",
+        "Parte dopo il tuo clic (o da solo, vedi sotto). Ogni incarico lavora in una propria cartella di lavoro accanto alla copia per sviluppo (auftraege-arbeit/), la copia resta libera per te. Se la protezione è attiva ne gira solo uno, rallentato; durante un allarme vengono tutti fermati. Il risultato arriva come invio (einsendung/…).",
+        "Va suenter tes clic (u sez, vesair sutvart). Mintga incumbensa lavura en in atgen ordinatur da lavur sper la copia da svilup (auftraege-arbeit/), la copia resta libra per tai. Sch’il protecziun è activà, va mo ina, plaunsieu; durant in alarm vegnan tut fermadas. Il resultat vegn sco tramessa (einsendung/…)."),
+    "On (default): every new task starts without your click as long as there is no alarm, up to «Tasks at the same time» at once (with the protection on only one, slowed down), with the budget from its auftrag.md. «Pausiert: ja»: only with «▶ Start»; «Nach: …»: only when those tasks are done. The monthly budget of the cloud costs applies to all together. The result comes as a submission, push and chat line.": (
+        "An (ab Werk): jeder neue Auftrag startet ohne deinen Klick, solange kein Alarm läuft, bis zu «Aufträge gleichzeitig» aufs Mal (bei Schutz an nur einer, gedrosselt), mit dem Budget aus seiner auftrag.md. «Pausiert: ja»: nur mit «▶ Starten»; «Nach: …»: erst, wenn diese Aufträge fertig sind. Das Monatsbudget der Cloud-Kosten gilt für alle zusammen. Das Ergebnis kommt als Einsendung, Push und Chat-Zeile.",
+        "Activé (par défaut) : chaque nouvelle tâche démarre sans ton clic tant qu’il n’y a pas d’alarme, jusqu’à «Tâches en même temps» à la fois (avec la protection active une seule, ralentie), avec le budget de son auftrag.md. «Pausiert: ja» : seulement avec «▶ Démarrer» ; «Nach: …» : seulement quand ces tâches sont terminées. Le budget mensuel des coûts cloud vaut pour toutes ensemble. Le résultat arrive comme envoi, notification et ligne de chat.",
+        "Attivo (di fabbrica): ogni nuovo incarico parte senza il tuo clic finché non c’è un allarme, fino a «Incarichi contemporaneamente» alla volta (con la protezione attiva solo uno, rallentato), con il budget del suo auftrag.md. «Pausiert: ja»: solo con «▶ Avvia»; «Nach: …»: solo quando quegli incarichi sono finiti. Il budget mensile dei costi cloud vale per tutti insieme. Il risultato arriva come invio, notifica e riga nella chat.",
+        "Activà (da fabrica): mintga nova incumbensa cumenza senza tes clic, uschè ditg che nagin alarm va, fin a «Incumbensas a medem temp» ensemen (cun il protecziun activà mo ina, plaunsieu), cun il budget da sia auftrag.md. «Pausiert: ja»: mo cun «▶ Cumenzar»; «Nach: …»: pir cura che questas incumbensas èn finidas. Il budget mensil dals custs cloud vala per tut ensemen. Il resultat vegn sco tramessa, push e lingia en il chat."),
+    "No free place: {n} tasks run already (tasks at the same time).": ("Kein Platz frei: es laufen schon {n} Aufträge (Aufträge gleichzeitig).",
+        "Pas de place libre : {n} tâches tournent déjà (tâches en même temps).", "Nessun posto libero: sono già in corso {n} incarichi (incarichi contemporaneamente).",
+        "Nagin plaz liber: i van gia {n} incumbensas (incumbensas a medem temp)."),
+    "Waits for {x} («Nach:») - it starts when they are done.": ("Wartet auf {x} («Nach:») – startet, sobald diese fertig sind.",
+        "Attend {x} («Nach:») – démarre dès qu’elles sont terminées.", "Aspetta {x} («Nach:») – parte appena sono finiti.",
+        "Spetga sin {x} («Nach:») – cumenza, uschè spert ch’ellas èn finidas."),
+    "waits for {x}": ("wartet auf {x}", "attend {x}", "aspetta {x}", "spetga sin {x}"),
+    "after: {x}": ("nach: {x}", "après : {x}", "dopo: {x}", "suenter: {x}"),
+    "the protection is on - only one task at a time": ("der Schutz ist an – nur ein Auftrag aufs Mal", "la protection est active – une seule tâche à la fois",
+        "la protezione è attiva – un solo incarico alla volta", "il protecziun è activà – mo ina incumbensa a la giada"),
+    "other tasks are running - waits for a free place": ("andere Aufträge laufen – wartet auf einen freien Platz", "d’autres tâches tournent – attend une place libre",
+        "altri incarichi sono in corso – aspetta un posto libero", "autras incumbensas van – spetga sin in plaz liber"),
+    "held during the alarm - continues afterwards": ("angehalten während des Alarms – läuft danach weiter", "en pause pendant l’alarme – continue ensuite",
+        "fermato durante l’allarme – continua dopo", "fermà durant l’alarm – cuntinuescha suenter"),
+    "held: the protection is on (only one runs) - continues afterwards": ("angehalten: der Schutz ist an (nur einer läuft) – läuft danach weiter",
+        "en pause : la protection est active (une seule tourne) – continue ensuite", "fermato: la protezione è attiva (ne gira solo uno) – continua dopo",
+        "fermà: il protecziun è activà (mo ina va) – cuntinuescha suenter"),
+    "throttled (protection on)": ("gedrosselt (Schutz an)", "ralentie (protection active)", "rallentato (protezione attiva)", "plaunsieu (protecziun activà)"),
+    "▶ Claude Code: task «{t}» runs throttled - the protection is on.": ("▶ Claude Code: Auftrag «{t}» läuft gedrosselt, Schutz ist an.",
+        "▶ Claude Code : la tâche «{t}» tourne ralentie, la protection est active.", "▶ Claude Code: l’incarico «{t}» gira rallentato, la protezione è attiva.",
+        "▶ Claude Code: l’incumbensa «{t}» va plaunsieu, il protecziun è activà."),
+    "Not enough free space for a work folder of the task.": ("Zu wenig freier Platz für einen Arbeitsordner des Auftrags.",
+        "Pas assez d’espace libre pour un dossier de travail de la tâche.", "Spazio libero insufficiente per una cartella di lavoro dell’incarico.",
+        "Memia pauc plaz liber per in ordinatur da lavur da l’incumbensa."),
+    "The work folder of the task could not be made - see the log.": ("Der Arbeitsordner des Auftrags liess sich nicht anlegen – siehe Protokoll.",
+        "Le dossier de travail de la tâche n’a pas pu être créé – voir le journal.", "Non è stato possibile creare la cartella di lavoro dell’incarico – vedi il protocollo.",
+        "L’ordinatur da lavur da l’incumbensa n’ha betg pudì vegnir creà – vesair il protocol."),
 }
 for _k, _v in _HX_PC.items():
     DE.setdefault(_k, _v[0])
