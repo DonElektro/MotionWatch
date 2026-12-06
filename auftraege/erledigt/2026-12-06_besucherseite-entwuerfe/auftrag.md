@@ -34,3 +34,7 @@ wird umgebaut (eigener Auftrag).
 
 Beide Dateien im Browser öffnen, wenn möglich (sonst `python3 -c` HTML-Prüfung). Im Bericht: Idee von A und B in je 3 Zeilen,
 Farben, Schriften, welche Bilder verwendet, Länge der Funktionsliste.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_besucherseite-entwuerfe` · Kosten $2.6338 · 06.12.2026 21:12
