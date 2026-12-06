@@ -26,7 +26,7 @@ Features
   * 4.41.0: Claude-Chat: Fehler 400 nach Code behoben, Modell-Liste mit Preisen, 🙂 in der Eingabezeile; Gesicht lebendiger
     (Brauen, Lider, Blick, 13 Ausdrücke, Gähnen); Entwickler-Kopie mit 📤 Einsenden und 🧪 Testversion (auch «Auf Testversion
     wechseln» mit Wächter); Dateimanager im Rucksack (Auswahl, Verschieben, Kopieren, Umbenennen, Papierkorb 30 Tage, ZIP,
-    Rückgängig)
+    Rückgängig); Licht höchstens 5 Min. am Stück mit Abkühlpause, IR «Auto: nachts bei Bewegung»
   * 4.40.0: Claude-Chat: Papierkorb und Verschieben/Löschen nach «So sei es», SVG-Vorschau im Rucksack; Regeln 📏 und
     Erinnerungen 🧠, Werkzeug moveeye_info; ⛶ Vollbild (/claude/voll), «Unterwegs» nach «Karte», kein Auto-Blättern, 👁
     Live-Vorschau SVG/HTML; sprechendes Gesicht 🙂; 💰 Cloud-Kosten mit Budget, 80 %-Warnung und Sperre
@@ -383,7 +383,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_41_0.zip"
-ZD_SHA256 = "2ce45f5558e78cae07a882804478ec08433fd0b8c67b1b839e65d38d49d4ef32"
+ZD_SHA256 = "b4d26352090059218cb3f8d2b2275888e338e6e4c611063d2be303b1e3c8ee21"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -114415,6 +114415,446 @@ if TESTV_ENV and __name__ == "__main__":
 	threading.Thread(target=_testv_child_loop,daemon=True,name="testv-child").start()
 if os.environ.get("MW_TESTV_WATCH") and __name__ == "__main__" and not TESTV_ENV:
 	testv_watch_main(os.environ["MW_TESTV_WATCH"])
+
+
+
+
+
+
+
+
+
+
+
+
+LP_DEF = {"light_cool_on": True, "light_max_min": 5, "light_pause_min": 5, "light_alarm_s": 30}
+for _k, _v in LP_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.update(LP_DEF)
+LOCK_DENY_KEYS.update(LP_DEF)
+LP_GAP = 3.0
+LP = {"now": None, "raw": None, "strobe_seen": 0.0, "strobe_t": 0.0,
+	  "white": {}, "ir": {}}
+
+
+def _lp_now():
+	return LP["now"]()if LP.get("now")else time.time()
+
+
+def _lp_num(key, lo, hi):
+	try:
+		v=float(CFG.get(key,DEFAULTS.get(key,lo)))
+	except(TypeError,ValueError):
+		v=float(DEFAULTS.get(key,lo))
+	return max(lo,min(hi,v))if math.isfinite(v)else float(DEFAULTS.get(key,lo))
+
+
+def lp_limits():
+	""
+	return _lp_num("light_max_min",1,60)*60.0,_lp_num("light_pause_min",1,120)*60.0,_lp_num("light_alarm_s",0,300)
+
+
+def _lp_alarm_t(now):
+	""
+	su=float(LIGHTS.get("strobe_until",0.0)or 0.0)
+	if su!=LP["strobe_seen"]:
+		LP["strobe_seen"]=su
+		if su>now:
+			LP["strobe_t"]=now
+	return max(float(LIGHTS.get("alarm_t",0.0)or 0.0),LP["strobe_t"])
+
+
+def _lp_hm(ts):
+	return datetime.fromtimestamp(ts).strftime("%H:%M")
+
+
+def lp_until(n):
+	""
+	u=float((LP.get(n)or{}).get("until",0.0)or 0.0)
+	return u if u>_lp_now()else 0.0
+
+
+def lp_filter(res, now=None):
+	""
+	now=_lp_now()if now is None else now
+	if not CFG.get("light_cool_on",True):
+		for n in("white","ir"):
+			LP[n]={}
+		return res
+	max_s,pmin,burst=lp_limits()
+	a0=_lp_alarm_t(now)
+	for n in("white","ir"):
+		s=LP[n]
+		want=bool(res.get(n))
+		dt=max(0.0,min(5.0,now-s.get("t",now)));s["t"]=now
+		if s.get("until",0.0)>now:
+			on=want and burst>0 and a0>0 and 0<=now-a0<burst
+			if on:
+				s["until"]+=dt
+				if not s.get("burst"):
+					s["burst"]=True
+					log_event("relay",f"{LIGHT_NAMES[n]}: alarm – on for {burst:g} s despite the cooling pause")
+			else:
+				s["burst"]=False
+				if want and not s.get("told"):
+					s["told"]=True
+					log_event("relay",f"{LIGHT_NAMES[n]}: light cools down – possible again at {_lp_hm(s['until'])}")
+			res[n]=on
+			continue
+		if s.get("until"):
+			s.update(until=0.0,acc=0.0,t0=0.0,burst=False,told=False)
+			log_event("relay",f"{LIGHT_NAMES[n]}: cooling pause over – light possible again")
+		if want:
+			s["last_on"]=now
+		hot=want or now-s.get("last_on",-1e18)<LP_GAP
+		if hot:
+			if not s.get("acc"):
+				s["t0"]=now-dt
+			s["acc"]=s.get("acc",0.0)+dt
+		else:
+			s["acc"]=max(0.0,s.get("acc",0.0)-dt*max_s/max(pmin,max_s))
+		if s.get("acc",0.0)>=max_s:
+			dur=max(now-s.get("t0",now-max_s),pmin)
+			s.update(until=now+dur,acc=0.0,burst=False,told=True)
+			log_event("relay",f"{LIGHT_NAMES[n]} OFF after {max_s / 60:g} min on: light cools down – possible again at {_lp_hm(now + dur)}")
+			res[n]=False
+	if not res.get("ir")and res.get("ir_wide"):
+		res["ir_wide"]=False
+	return res
+
+
+
+
+
+
+
+
+LP_MOTION = "motion_dark"
+LP_MOT_TRIG = {"prealarm", "motion", "person", "animal", "warm"}
+LP_MOT_CAM = {"prealarm", "motion", "person", "animal"}
+LP_SETTLE = 4.0
+LP_MOT_DEF = {"light_motion_s": 60, "light_ir_mig": True}
+for _k, _v in LP_MOT_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.add("light_ir_mig"); LOCK_DENY_KEYS.add("light_ir_mig")
+for _d in (CFG, DEFAULTS, FACTORY_CFG):
+	if _d.get("light_ir_auto")=="dark":
+		_d["light_ir_auto"]=LP_MOTION
+_LIGHT_AUTO_OK = _LIGHT_AUTO_OK + (LP_MOTION,)
+LP.update(mot_t={}, mot_on={}, sw_t=0.0, ir_prev=None)
+
+
+def lp_motion_seen(now):
+	"""
+"""
+	pres=set(STATE.get("present")or())
+	if now-LP.get("sw_t",0.0)<LP_SETTLE:
+		pres-=LP_MOT_CAM
+	alarm=LIGHTS.get("alarm_t",0.0)and 0<=now-float(LIGHTS["alarm_t"])<float(CFG.get("light_hold",60))
+	return bool(pres&LP_MOT_TRIG)or bool(alarm)
+
+
+def lp_motion(res, now):
+	""
+	seen=None
+	hold=_lp_num("light_motion_s",5,1800)
+	for n in("white","ir"):
+		if CFG.get("light_"+n)!="auto"or CFG.get(f"light_{n}_auto")!=LP_MOTION or PAUSING.get("on") \
+				or not(CFG.get(f"light_{n}_out")or CFG.get("sim_on")):
+			LP["mot_on"][n]=False
+			continue
+		if seen is None:
+			seen=lp_motion_seen(now)
+		dark=is_dark()
+		if seen and dark:
+			LP["mot_t"][n]=now
+		on=dark and now-LP["mot_t"].get(n,-1e18)<hold
+		if on!=bool(LP["mot_on"].get(n)):
+			LP["mot_on"][n]=on
+			log_event("relay",f"{LIGHT_NAMES[n]} {'ON (movement at night)' if on else 'OFF (no movement for %g s)' % hold}")
+		if on:
+			res[n]=True
+	if res.get("ir")and CFG.get("light_ir_wide"):
+		res["ir_wide"]=True
+	return res
+
+
+def lp_ir_migrate(cfg_in):
+	"""
+"""
+	if not isinstance(cfg_in,dict)or "light_ir_mig"in cfg_in:
+		return[]
+	CFG["light_ir_mig"]=True
+	did=[]
+	if CFG.get("light_ir_auto")=="dark":
+		CFG["light_ir_auto"]=LP_MOTION
+		did.append("infrared light: «the whole night» -> «at night when something moves»")
+		log_event("relay","Infrared light: «Auto» now means «at night when something moves» (before: the whole night). The lamps "
+						   "may be on for at most 5 min at a time. «The whole night» can still be chosen under Lights.")
+	for pk in("mode_prev","camping_prev"):
+		d=CFG.get(pk)
+		if isinstance(d,dict)and d.get("light_ir_auto")=="dark":
+			d["light_ir_auto"]=LP_MOTION
+	return did
+
+
+_lp_settings_migrations = _settings_migrations
+
+
+def _settings_migrations(cfg_in):
+	_lp_settings_migrations(cfg_in)
+	try:
+		lp_ir_migrate(cfg_in)
+	except Exception as e:
+		log_event("sys",f"Settings migration (light): {e}"[:150])
+
+
+_lp_text_choice_pairs = text_choice_pairs
+
+
+
+def text_choice_pairs(key):
+	p=_lp_text_choice_pairs(key)
+	if(TEXT_SPECS.get(key)or(None,None))[1]=="light_auto"and LP_MOTION not in[x[0]for x in p]:
+		p=[(LP_MOTION,tr("at night when something moves (thermal camera, movement, detection)"))]+list(p)
+	return p
+
+
+_lp_lights_tick = lights_tick
+
+
+
+def lights_tick():
+	now=_lp_now()
+	if LP["raw"]is not None:
+		STATE["lights"]=LP["raw"]
+	res=_lp_lights_tick()
+	LP["raw"]=dict(STATE.get("lights")or{})
+	res=lp_motion(res,now)
+	res=lp_filter(res,now)
+	sig=(bool(res.get("white")),bool(res.get("ir")))
+	if sig!=LP.get("ir_prev"):
+		LP["ir_prev"]=sig;LP["sw_t"]=now
+	cool={n:lp_until(n)for n in("white","ir")}
+	STATE["lights"]=dict(LP["raw"],white=bool(res.get("white")),ir=bool(res.get("ir")),cool=cool,
+						   **({"ir_wide":bool(res.get("ir_wide"))}if "ir_wide"in res else{}))
+	return res
+
+
+def lp_lines(L=None):
+	""
+	out=[]
+	for n in("white","ir"):
+		u=lp_until(n)
+		if u:
+			out.append("🌡 "+tr(LIGHT_NAMES[n],L)+": "+trf("Light cools down – possible again at {time}",L,time=_lp_hm(u)))
+	return out
+
+
+
+TOGGLES.extend([
+	("Lights", "light_cool_on", "Light at most a few minutes at a time, then a cooling pause"),
+])
+SLIDERS.extend([
+	("Lights", "light_max_min", "Light on at most (minutes at a time)", 1, 60, 1),
+	("Lights", "light_pause_min", "Cooling pause at least (minutes)", 1, 120, 1),
+	("Lights", "light_alarm_s", "At an alarm the light may come on despite the pause (s)", 0, 300, 5),
+	("Lights", "light_motion_s", "«At night when something moves»: light stays on after the last movement (s)", 5, 600, 5),
+])
+SET_HELP.update({
+	"light_cool_on": ("The lamps of case v6 sit on a small aluminium block without a big heat sink. MoveEye switches the white and the "
+					  "infrared light off after the set time and lets them cool down (as long as they were on, at least the pause). "
+					  "Applies to every way of switching the light (page, window, Blinki, schedules, QR cards, buttons, deterrence).",
+					  "On (5 min on, at least 5 min pause)."),
+	"light_max_min": ("How long the light may stay on at a time. Short gaps (flashing) count as on.", "5 minutes."),
+	"light_pause_min": ("The pause lasts as long as the light was on, but at least this long.", "5 minutes."),
+	"light_motion_s": ("In the mode «at night when something moves» the light goes on when the thermal camera, the movement detection or "
+					   "the detection reports something (or at an alarm) and stays on this long after the last movement. At most the "
+					   "5-minute limit, then the cooling pause.", "60 s."),
+	"light_alarm_s": ("At an alarm (person, warm body, noise while armed, deterrence) the light may come on briefly despite the pause. "
+					  "Each second of it makes the pause longer. 0 = never during the pause.", "30 s."),
+})
+
+
+
+_lp_tk_extras_base = App._tk_extras
+
+
+def _lp_tk_extras(self, st):
+	_lp_tk_extras_base(self,st)
+	try:
+		lbl=self.status_labels.get("Lights")
+		extra=lp_lines()
+		if lbl is not None and extra:
+			lbl.config(text=lbl.cget("text")+"\n"+"\n".join(extra))
+	except Exception as e:
+		if not getattr(self,"_lp_err",False):
+			self._lp_err=True;log_event("sys",f"Window: light pause: {e}"[:160])
+
+
+
+App._tk_extras = _lp_tk_extras
+
+
+
+LP_JS = r"""
+<script id="lp-js">
+// 639zzzzzzzzl: «Light cools down – possible again at …» next to the light buttons (white / infrared)
+(function () {
+  if (typeof renderLights !== "function") return;
+  const hm = ts => new Date(ts * 1000).toLocaleTimeString(LOCALE(LANG), {hour: "2-digit", minute: "2-digit"});
+  const base = renderLights;
+  renderLights = function (L, st) {
+    base(L, st);
+    try {
+      const cool = ((st || {}).lights || {}).cool || {};
+      ["white", "ir"].forEach(n => {
+        const i = $("#lq-info-" + n); if (!i) return;
+        const u = Number(cool[n] || 0);
+        if (u * 1000 > Date.now()) { i.textContent = "🌡 " + t("Light cools down – possible again at {time}").split("{time}").join(hm(u)); i.classList.add("lp-cool"); }
+        else i.classList.remove("lp-cool");
+      });
+    } catch (e) {}
+  };
+})();
+</script>
+"""
+if 'id="lp-js"' not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace("</body>","<script>try { Object.assign(I18N.de, "+json.dumps(
+		{"Light cools down – possible again at {time}":"Licht kühlt ab – wieder möglich um {time}"},ensure_ascii=False)
+		+"); } catch (e) {}</script>"+LP_JS+"</body>",1)
+
+
+
+_HX_LP = _zd_hxk('639zzzzzzzzl_licht_pause/HX_LP', [
+	('Light at most a few minutes at a time, then a cooling pause', 'Licht höchstens ein paar Minuten am Stück, dann Abkühlpause'),
+	('Light on at most (minutes at a time)', 'Licht höchstens an (Minuten am Stück)'),
+	('Cooling pause at least (minutes)', 'Abkühlpause mindestens (Minuten)'),
+	('At an alarm the light may come on despite the pause (s)', 'Bei Alarm darf das Licht trotz Pause an (s)'),
+	('Light cools down – possible again at {time}', 'Licht kühlt ab – wieder möglich um {time}'),
+	(SET_HELP['light_cool_on'][0], 'Die Lampen von Gehäuse v6 sitzen auf einem kleinen Alu-Klotz ohne grossen Kühlkörper. MoveEye schaltet das weisse und das Infrarot-Licht nach der eingestellten Zeit aus und lässt sie abkühlen (so lange, wie sie an waren, mindestens die Pause). Gilt für jeden Weg, der Licht schaltet (Seite, Fenster, Blinki, Zeitpläne, QR-Karten, Knöpfe, Abschrecken).'),
+	(SET_HELP['light_max_min'][0], 'Wie lange das Licht am Stück an sein darf. Kurze Lücken (Blinken) zählen als an.'),
+	(SET_HELP['light_pause_min'][0], 'Die Pause dauert so lange, wie das Licht an war, mindestens aber so lange.'),
+	(SET_HELP['light_alarm_s'][0], 'Bei einem Alarm (Person, warmer Körper, Geräusch wenn scharf, Abschrecken) darf das Licht trotz Pause kurz an. Jede Sekunde davon verlängert die Pause. 0 = in der Pause nie.'),
+	('On (5 min on, at least 5 min pause).', 'An (5 Min. an, mindestens 5 Min. Pause).'),
+	('5 minutes.', '5 Minuten.'),
+	('30 s.', '30 s.'),
+	('60 s.', '60 s.'),
+	('at night when something moves (thermal camera, movement, detection)', 'nachts bei Bewegung (Wärmebild, Bewegung, Erkennung)'),
+	('«At night when something moves»: light stays on after the last movement (s)', '«Nachts bei Bewegung»: Licht bleibt nach der letzten Bewegung an (s)'),
+	(SET_HELP['light_motion_s'][0], 'Im Modus «nachts bei Bewegung» geht das Licht an, wenn das Wärmebild, die Bewegungserkennung oder die Erkennung etwas meldet (oder bei Alarm), und bleibt so lange nach der letzten Bewegung an. Höchstens bis zur 5-Minuten-Grenze, dann die Abkühlpause.'),
+])
+for _k, _v in _HX_LP.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+
+HELP_LP = _zd('639zzzzzzzzl_licht_pause/HELP_LP', _ZDDict())
+
+
+def _help_lp(doc, lang):
+	i=doc.find('<section id="lightsound"')
+	if i<0 or 'id="lp-help"'in doc:
+		return doc
+	j=doc.find("</section>",i)
+	return doc[:j]+HELP_LP[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en_lp = HELP_PAGE.find('<div lang="en">')
+if _hp_en_lp > 0:
+	HELP_PAGE=_help_lp(HELP_PAGE[:_hp_en_lp],"de")+_help_lp(HELP_PAGE[_hp_en_lp:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_lp(HELP_X[_L],_L)
+
+
+lp_selftest = _zd_fn('639zzzzzzzzl_licht_pause/lp_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Light at most 5 min at a time, then a cooling pause (639zzzzzzzzl)", lp_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
