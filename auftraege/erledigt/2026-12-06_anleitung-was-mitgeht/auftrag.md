@@ -21,3 +21,7 @@ Alle 5 Sprachen (de, fr, it, rm, en), gleicher Inhalt, kurz. Sonst nichts änder
 - `python3 werkzeuge/bauen.py` und `python3 werkzeuge/bauen.py --pruefen`
 - `python3 werkzeuge/ci_lauf.py --pruefen`
 - Im Bericht die geänderten Stellen nennen.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_anleitung-was-mitgeht-2` · Kosten $0.6759 · 06.12.2026 22:39
