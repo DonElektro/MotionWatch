@@ -23,6 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.44.1: Pi-Claude: Zeitlimit pro Auftrag (Standard 120 Min., Zeile «Zeitlimit Min.:», bis 240), am Limit «wartet auf mehr
+    Zeit» mit «➕ Weiter mit mehr Zeit»
   * 4.44.0: Pi-Claude: mehrere Aufträge gleichzeitig (1–4, Standard 2, je eigener Arbeitsordner), Ketten mit «Nach:», bei Schutz
     an nur einer gedrosselt (Push), bei Alarm angehalten, «⏹ Abbrechen» pro Auftrag
   * 4.43.1: Pi-Claude: «⬇ Claude Code installieren», Aufträge starten von selbst (ab Werk an, «Pausiert: ja»), «wartet auf
@@ -172,15 +174,6 @@ Features
   * 4.22.0: Interne Änderung: Der Programmtext von 18 Teilen, die ohne Zusatzdaten nicht gebraucht werden (u. a. Packlisten,
     Touren, Offline-Karte, Homepage, Apple Home, Simulator intern, Gehäuse, Spielbereich), steht neu in der Zusatz-ZIP; die
     Hauptdatei ist rund 410 KiB kleiner. Keine sichtbare Änderung.
-  * 4.21.0: Startseite der Homepage: Titel, Auge, Satz und alle Kacheln passen ohne Scrollen auf Laptop, iPad und Handy.
-    ‹Die Karte des Grossvaters› hat jetzt ‹▶ Ganzes Spiel› und je einen Knopf pro Kapitel. Neue Kachel ‹ℹ️ Besucherseite›:
-    MoveEye lädt die Produktseite als Info/ auf den Webspace (Schalter ‹Besucherseite (Info/)›, ab Werk an; dort ohne ‹✕›,
-    ‹Senden› kopiert die Anfrage).
-  * 4.21.0: CI – Zweige aufräumen: hp-test-Zweige werden jede Nacht automatisch gelöscht.
-  * 4.21.0: NEU: «🏕 Wildcamp» auf der Karte – Schutzgebiete aus den offenen Daten des Bundes (Wildruhezonen mit Schutzzeit,
-    Jagdbanngebiete, Nationalpark, Vogelreservate, Moore, Auen) mit Schaltern und Legende, je nach Datum kräftig oder blass;
-    Antippen zeigt die Schutzzone und eine kurze Notiz zum Wildcampen im Kanton; Hinweise bei eigenen Orten (Nachtlager) und bei
-    Touren durch eine Zone; im Bergtal erfundene Wildruhezonen zum Üben. Information, keine Rechtsberatung.
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -189,10 +182,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_44_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_44_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_44_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_44_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_44_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_44_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -239,7 +232,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.44.0"
+APP_VERSION = "4.44.1"
 
 
 def default_data_dir():
@@ -372,8 +365,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_44_0.zip"
-ZD_SHA256 = "62c00ef7c7ed528c6ba8f15604f06b925d5fabe1dcbbb337873d7d5e7673391f"
+ZD_FILE = "moveeye_daten_4_44_1.zip"
+ZD_SHA256 = "756878df0c0cbb59782dd17853167b6a59d9ca76191d1f4a8478ef83f2ab5dc8"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51676,7 +51669,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.44.0")
+		self.root.title("MoveEye 4.44.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52063,7 +52056,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.44.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.44.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
