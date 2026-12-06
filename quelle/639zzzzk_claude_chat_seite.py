@@ -852,6 +852,11 @@ html.cc-live-on main{padding-bottom:340px}
     pdfCard();
     const T = (S && S.tools) || {}, ready = !!(S.cloud && S.cloud.ready), c = $i("cc-tl"), cx = $i("cc-code");
     c.hidden = !ready; $i("cc-tl-t").textContent = "⚙️ " + t("Tools");
+    const on = k => (T.more || []).some(x => x.key === k && x.on && !x.dis);   // 4.42.0: the intro follows the tools of 639zzzzk_claude_zzz_steuern
+    $i("cc-intro-p").textContent = (T.more || []).some(x => x.on && !x.dis) ? t("Ask anything – Claude answers in detail. What you write and attach goes to the cloud service – and what a tool under «⚙️ Tools» reads for your question (a camera picture only when you ask for it).")
+      : t("Ask anything – Claude answers in detail. Only what you write and attach goes to the cloud service: no data of MoveEye, no camera picture.");
+    $i("cc-intro-q").textContent = on("claude_ctl_on") ? t("Stored only on this device. Claude switches something in MoveEye only with the rights list of Blinki and your phrase (⚙️ Tools).")
+      : t("Stored only on this device. Claude cannot switch anything in MoveEye.");
     $i("cc-cx").hidden = !ready; cx.checked = !!T.code_on && !!T.code_ok; cx.disabled = !T.code_ok; $i("cc-cx").classList.toggle("off", !T.code_ok);
     $i("cc-code-l").textContent = "🧪 " + t("Run code");
     const wx = $i("cc-web"); $i("cc-wx").hidden = !ready; wx.checked = !!T.web_on && !!T.web_ok; wx.disabled = !T.web_ok; $i("cc-wx").classList.toggle("off", !T.web_ok);

@@ -775,6 +775,16 @@ CC_TX = {
     "Stored only on this device. Claude cannot switch anything in MoveEye.": ("Gespeichert nur auf diesem Gerät. Claude kann in MoveEye nichts schalten.",
         "Enregistré uniquement sur cet appareil. Claude ne peut rien commander dans MoveEye.", "Salvato solo su questo dispositivo. Claude non può comandare nulla in MoveEye.",
         "Memorisà mo sin quest apparat. Claude na po betg cumandar nagut en MoveEye."),
+    "Ask anything – Claude answers in detail. What you write and attach goes to the cloud service – and what a tool under «⚙️ Tools» reads for your question (a camera picture only when you ask for it).": (   # 4.42.0: with 639zzzzk_claude_zzz_steuern
+        "Frag, was du willst – Claude antwortet ausführlich. Was du schreibst und anhängst, geht an den Cloud-Dienst – und was ein Werkzeug unter «⚙️ Werkzeuge» für deine Frage liest (ein Kamerabild nur, wenn du danach fragst).",
+        "Demande ce que tu veux – Claude répond en détail. Ce que tu écris et joins part au service cloud – ainsi que ce qu’un outil sous «⚙️ Outils» lit pour ta question (une image de la caméra seulement si tu la demandes).",
+        "Chiedi quello che vuoi – Claude risponde in dettaglio. Ciò che scrivi e alleghi va al servizio cloud – e ciò che uno strumento sotto «⚙️ Strumenti» legge per la tua domanda (un’immagine della telecamera solo se la chiedi).",
+        "Dumonda tge che ti vuls – Claude respunda en detagl. Quai che ti scrivas ed agiuntas va al servetsch cloud – e quai ch’in utensil sut «⚙️ Utensils» legia per tia dumonda (in maletg da la camera mo sche ti al dumondas)."),
+    "Stored only on this device. Claude switches something in MoveEye only with the rights list of Blinki and your phrase (⚙️ Tools).": (
+        "Gespeichert nur auf diesem Gerät. Claude schaltet in MoveEye nur mit der Rechte-Liste von Blinki und deiner Formel (⚙️ Werkzeuge).",
+        "Enregistré uniquement sur cet appareil. Claude ne commande MoveEye qu’avec la liste des droits de Blinki et ta formule (⚙️ Outils).",
+        "Salvato solo su questo dispositivo. Claude comanda MoveEye solo con l’elenco dei diritti di Blinki e la tua formula (⚙️ Strumenti).",
+        "Memorisà mo sin quest apparat. Claude cumonda MoveEye mo cun la glista dals dretgs da Blinki e tia formula (⚙️ Utensils)."),
     "Sent to": ("Geht an", "Envoyé à", "Inviato a", "Va a"),
     "No cloud service set up": ("Kein Cloud-Dienst eingerichtet", "Aucun service cloud configuré", "Nessun servizio cloud configurato", "Nagin servetsch cloud endrizzà"),
     "The chat uses the cloud service of Blinki (address, key, format). Enter them under «Ask Blinki» → ⚙️ Blinki settings → Cloud.": (

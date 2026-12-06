@@ -271,7 +271,7 @@ def teil_b(base, bilder):
             pg.wait_for_timeout(1500)
             pg.locator("#cgd-q").fill("So sei es")
             pg.locator("#cgd-go").click()
-            pg.wait_for_function("() => /Erledigt/.test(document.querySelector('#cgd-win .cgd-log').textContent)", timeout=30000)
+            pg.wait_for_function("() => { const l = document.querySelector('#cgd-win .cgd-log'); return !!l && /Erledigt/.test(l.textContent); }", timeout=30000)   # the page may change (setting shown): wait, never read a missing element
             pg.wait_for_selector("#cgd-ring", state="attached", timeout=20000)
             ok(pg.locator("#cgd-win .cgd-pd").is_hidden(), "%s: «So sei es» → erledigt, Einstellung gezeigt" % name)
             pg.locator("#cgd-win .cgd-m button[data-m='show']").click()
