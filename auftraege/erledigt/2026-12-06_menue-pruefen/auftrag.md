@@ -24,3 +24,7 @@ Bericht `berichte/menue_bericht_2026-12-06.md`, **kurz** (höchstens ca. 1 Seite
 ## Wie testen
 
 Keine Tests nötig. Im Bericht kurz nennen, welche Stellen im Code angeschaut wurden.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_menue-pruefen-2` · Kosten $1.1030 · 06.12.2026 22:59
