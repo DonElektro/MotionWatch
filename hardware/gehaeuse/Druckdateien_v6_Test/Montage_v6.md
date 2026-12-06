@@ -16,8 +16,8 @@
 6. **Kopf (06):** Camera Module 3 oben (Linse oben links von vorne gesehen), Thermal-90 darunter, Linsen genau
    übereinander; Tilt-Servo wie v5. Kabel hinten unten aus dem Kabelschlitz.
 7. **Lampen (Runde 11: Alu-Klotz, Schacht 08 + Deckel 19):**
-   1. **Vorher:** Lochbild am echten ILS-Stern nachmessen (Modell: 2 × M3, 15 mm übereinander – **Annahme**); den Klotz
-      erst danach fertigen / bohren lassen (`../Entwurf_v6/lampe11/Alu_Klotz_Masse.md`).
+   1. **Vorher (vor dem Druck!):** Lochbild an den eigenen ILS-Sternen messen (Modell: 2 × M3, 15 mm übereinander –
+      **GESCHÄTZT**); den Klotz erst danach fertigen / bohren lassen (`Alu_Klotz_Masse.md`, Beta-ZIP Ordner `Alu_Klotz/`).
    2. **Sterne schrauben:** je Stern ein Wärmeleitpad 0,25 auf den Klotz, Stern drauf (weiss oben, IR unten), je 2 × M3 × 6
       Linsenkopf mit **Kunststoff-Scheibe** (Stern isolieren) – nur handfest. Litzen durch die 2 Löcher Ø3 nach hinten.
    3. **Linsen einlegen:** Schacht (08) auf die Vorderseite legen, **beide** Linsen Carclo 10196 (vor weiss und IR) von

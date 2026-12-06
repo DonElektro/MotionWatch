@@ -5,6 +5,10 @@
 > **BETA – UNGETESTET.** Noch kein Teil ist gedruckt oder zusammengebaut. **Vor dem Druck nachmessen:**
 > **Höhe X1206 mit Akkus**, **Thermal-90-Platine** (Löcher, Linse, Stecker) und **Lampen** (ILS-Stern, Lötpads, Linse).
 > Nicht freigegeben; die Freigabe kommt erst als Gehäuse 6.0.0. v5.x und seine Druckdateien bleiben gültig.
+>
+> **⚠ LOCHBILD DER LED-STERNE GESCHÄTZT** (2 × M3 je Stern, 15 mm übereinander – nicht gemessen): **vor dem Druck an den
+> eigenen Sternen messen** (Abstand, Lage, M3 oder M2) und erst dann den Alu-Klotz 24 × 15 × 64 fertigen lassen
+> (`Alu_Klotz_Masse.md`: im Beta-ZIP im Ordner `Alu_Klotz/`, im Repository `../Entwurf_v6/lampe11/`).
 
 Quelle: `../Quellcode/v6/v6_entwurf.py` (Entwurf, Runden 1–11; Runde 9 = Bügel nach Skizze + neuer Drehteller, Runde 10 = Scheinwerfer mit Alu-Klotz, Runde 11 = Sterne geschraubt + Pad, Linse auch vor IR, Klotz mit Taschen) und `../Quellcode/v6/v6_druck.py` (Details für den Druck).
 Prüfung: `../Quellcode/v6/check6.py` -> `Pruefung_v6.txt`. Entwurf und Entscheide: `../Entwurf_v6/ENTWURF.md`.
@@ -17,7 +21,7 @@ Prüfung: `../Quellcode/v6/check6.py` -> `Pruefung_v6.txt`. Entwurf und Entschei
 | `Pruefung_v6.txt` | Ergebnis von `check6.py` (Kollisionen, Passungen, Wand, Überhang, Bauraum) |
 
 Druckplatten (3MF) und Bilder der Platten liegen nur im Beta-ZIP `MoveEye_Gehaeuse_v6_Beta.zip` (Ordner `Platten/` und
-`Bilder/`; Ablage im Repository klein halten); neu erzeugen: im Ordner `Quellcode/v6/` `python3 v6_druck.py platten` und `… bilder <ordner>`.
+`Bilder/`, dazu `Alu_Klotz/` mit Mass-Tabelle und Zeichnung; Ablage im Repository klein halten); neu erzeugen: im Ordner `Quellcode/v6/` `python3 v6_druck.py platten` und `… bilder <ordner>`.
 
 ## Drucken (Bambu Lab X2D, Düse 0,4, Schicht 0,2)
 

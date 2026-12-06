@@ -2,6 +2,9 @@
 
 > BETA – ungetestet. Preise: Händlerangaben vom 01.12.2026 (ohne MWST) bzw. **Schätzung** (markiert). Elektronik (Pi 5,
 > X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren usw.) wie Gehäuse v5.3 – hier nur, was für v6 neu oder anders ist.
+>
+> **⚠ Lochbild der LED-Sterne GESCHÄTZT** (2 × M3, 15 mm übereinander): **vor dem Druck an den eigenen Sternen messen**,
+> erst dann den Alu-Klotz fertigen lassen.
 
 ## Gedruckte Teile (Filament geschätzt aus dem Volumen, Druckzeit grob mit ca. 12 g/h)
 
@@ -32,7 +35,7 @@
 | Scheinwerfer weiss ILS ILH-ON01-STWH-SC211-WIR200 (Stern Ø20, 5700 K) | 1 | RS Schweiz 773-4716 | 8.24 |
 | Scheinwerfer IR 850 nm ILS ILH-IN01-85SL-SC211-WIR200 (50°) | 1 | RS Schweiz 188-0400 | 10.52 |
 | Linse Carclo 10196 (Ø20 × 10, 35°), 3er-Pack – **2 nötig: vor weiss UND IR** (Runde 11) | 1 | RS 697-4272 (£ 5.17) | ca. 5.80 |
-| **Alu-Klotz 24 × 15 × 64** (EN AW-6060 / 6082) für beide Sterne, vorne 4 × M3 für die Sterne, hinten 2 × M3 + 4 Taschen, 2 × Ø3 durch – **fertigen lassen** nach `../Entwurf_v6/lampe11/Alu_Klotz_Masse.md` (ersetzt Becher + 2 × Fischer ICK + Alu-Scheiben). **Lochbild der Sterne vorher am echten Stern nachmessen!** | 1 | Fertiger (CNC / Lohnfertigung) | ca. 25–40 (Schätzung) |
+| **Alu-Klotz 24 × 15 × 64** (EN AW-6060 / 6082) für beide Sterne, vorne 4 × M3 für die Sterne, hinten 2 × M3 + 4 Taschen, 2 × Ø3 durch – **fertigen lassen** nach `Alu_Klotz_Masse.md` (Beta-ZIP: Ordner `Alu_Klotz/`; Repository: `../Entwurf_v6/lampe11/`) (ersetzt Becher + 2 × Fischer ICK + Alu-Scheiben). **Lochbild der Sterne vorher am echten Stern nachmessen!** | 1 | Fertiger (CNC / Lohnfertigung) | ca. 25–40 (Schätzung) |
 | Wärmeleitpad 0,25 mm (1–3 W/mK), Ø20 oder 20 × 20, zwischen Stern und Klotz | 2 | Pad-Bogen zuschneiden | ca. 4 (Schätzung) |
 | Kugellager 61800-2RS (10 × 19 × 5) | 1 | Kugellager-Handel | ca. 4 (Schätzung) |
 | Kugellager 685-2RS (5 × 11 × 5) | 1 | Kugellager-Handel | ca. 3 (Schätzung) |
