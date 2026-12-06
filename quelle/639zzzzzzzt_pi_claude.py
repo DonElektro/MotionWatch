@@ -32,10 +32,13 @@
 #               ~/.local/bin, der Pfad aus der Ausgabe des Skripts), Version, und ob der Kurzbefehl claude-api dieses claude findet (ein
 #               Kurzbefehl von MoveEye wird mit dem gefundenen Pfad als Rückfall neu geschrieben). Ausgabe nur gekürzt und geschwärzt ins
 #               Protokoll. Test: werkzeuge/pi_claude_install_test.py (nachgestelltes Skript über lokales HTTP, MW_TEST_PC_INSTALL_URL).
-#  Selbst annehmen (06.12.2026, Besitzer): Schalter «Aufträge selbst annehmen» (nur Administrator, ab Werk aus, gemerkt in
-#               DATA_DIR/pi_auftraege.json). An: ein neuer Auftrag mit Budget ≤ Grenze (Standard $3, PA_AUTO_DEF) startet ohne Klick,
-#               sobald der Schutz aus ist und kein Alarm läuft (pa_auto_tick, alle 30 s), nacheinander, nie zwei. Teurere brauchen weiter
-#               «▶ Starten»; das Monatsbudget gilt (pa_check_start). Push «▶ gestartet» und am Ende «✓ fertig» / «⚠ nicht fertig».
+#  Selbst annehmen (06.12.2026, Entscheid des Besitzers 16:45): Schalter «Aufträge selbst annehmen» (nur Administrator, ab Werk AN,
+#               auch auf Geräten ohne eigene Wahl; gemerkt in DATA_DIR/pi_auftraege.json). An: jeder neue Auftrag startet ohne Klick,
+#               sobald der Schutz aus ist und kein Alarm läuft (pa_auto_tick, alle 30 s), nacheinander, nie zwei; keine Grössengrenze,
+#               Budget aus auftrag.md; das Monatsbudget gilt (pa_check_start, 80 %-Push einmal pro Periode: ck_check_warn). Ausnahme:
+#               «- **Pausiert:** ja (…)» in auftrag.md -> nur per Knopf («⏸ pausiert»). Push «▶ gestartet», bei Budget über $5 vor
+#               dem Lauf «startet jetzt», am Ende «✓ fertig» / «⚠ nicht fertig». Meldet Anthropic «Guthaben zu tief»: Zustand
+#               «wartet auf Guthaben» (kein Fehler, nicht von selbst wiederholt, «↻ Nochmal starten» geht) + Push.
 #               Kann ein Auftrag nicht starten (z. B. kein Schlüssel), wird er nicht immer wieder versucht (auto_skip).
 #  Neustart     Das automatische Update wartet, solange ein Auftrag läuft (update_wait_reason, Teil 390; höchstens Zeitlimit + 15 Min.,
 #               Zeile im Protokoll). Wird ein Auftrag trotzdem unterbrochen (Strom, Neustart von Hand): beim nächsten Start kommen die
@@ -93,9 +96,9 @@ PC_JS = r"""
     BOX.querySelector(".pc-howl").textContent = tt.how; BOX.querySelector(".pc-cmd").textContent = j.cmd || "";
     BOX.querySelector(".pc-th").textContent = tt.tasks;
     BOX.querySelector(".pc-tnote").textContent = tt.tnote;
-    const au = BOX.querySelector(".pc-auto"), am = BOX.querySelector(".pc-amax");
-    BOX.querySelector(".pc-autol").textContent = tt.auto; BOX.querySelector(".pc-amaxl").textContent = tt.amax; BOX.querySelector(".pc-anote").textContent = tt.anote;
-    au.checked = !!j.auto; au.disabled = !j.can; if (document.activeElement !== am) am.value = (j.auto_max || 3).toFixed(2); am.disabled = !j.can;
+    const au = BOX.querySelector(".pc-auto");
+    BOX.querySelector(".pc-autol").textContent = tt.auto; BOX.querySelector(".pc-anote").textContent = tt.anote;
+    au.checked = !!j.auto; au.disabled = !j.can;
     const ck = BOX.querySelector(".pc-check"); ck.textContent = tt.check; ck.disabled = !j.can || !!j.polling;
     BOX.querySelector(".pc-last").textContent = j.last || "";
     const TL = BOX.querySelector(".pc-tl"); TL.textContent = "";
@@ -108,7 +111,7 @@ PC_JS = r"""
       const bb = E("div", "btns");
       const b = (txt, cls, d) => { const x = E("button", cls, txt); x.type = "button"; x.onclick = () => act(d); bb.appendChild(x); return x; };
       if (k.state === "new") { b(tt.start, "pc-start", {action: "start", name: k.name}).disabled = !j.can || !!j.running; b(tt.decline, "sec pc-decline", {action: "decline", name: k.name}); }
-      if (k.state === "failed" || k.state === "cancelled") b(tt.retry, "pc-retry", {action: "retry", name: k.name}).disabled = !j.can || !!j.running;
+      if (k.state === "failed" || k.state === "cancelled" || k.state === "credit") b(tt.retry, "pc-retry", {action: "retry", name: k.name}).disabled = !j.can || !!j.running;
       if (k.state === "waiting" || k.state === "running") b(tt.cancel, "sec pc-cancel", {action: "cancel", name: k.name});
       if (bb.children.length) w.appendChild(bb);
       if (k.link) { const a = E("a", "", k.link); a.href = k.link; a.target = "_blank"; a.rel = "noopener"; a.style.overflowWrap = "anywhere"; w.appendChild(a); }
@@ -127,7 +130,7 @@ PC_JS = r"""
     const css = E("style");
     css.textContent = "#pcpanel .pc-lines{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}#pcpanel .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}" +
       "#pcpanel .btns button{flex:1 1 130px}#pcpanel code{overflow-wrap:anywhere;user-select:all}#pcpanel .pc-task{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;overflow-wrap:anywhere}" +
-      "#pcpanel .pc-arow,#pcpanel .pc-mrow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}#pcpanel .pc-amax{width:90px}#pcpanel .pc-auto{width:22px;height:22px}" +
+      "#pcpanel .pc-arow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}#pcpanel .pc-auto{width:22px;height:22px}" +
       "#pcpanel .pc-st{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}#pcpanel .pc-th{margin-top:12px;font-weight:600}";
     BOX.appendChild(css);
     BOX.appendChild(E("div", "pc-h")); BOX.lastChild.style.fontWeight = "600";
@@ -145,11 +148,8 @@ PC_JS = r"""
     BOX.appendChild(E("div", "mut pc-tnote"));
     const arow = E("label", "pc-arow"); const au = E("input", "pc-auto"); au.type = "checkbox";
     arow.append(au, E("span", "pc-autol")); BOX.appendChild(arow);
-    const mrow = E("label", "pc-mrow mut"); const am = E("input", "pc-amax"); am.type = "number"; am.min = "0.05"; am.max = "10"; am.step = "0.5"; am.inputMode = "decimal";
-    mrow.append(E("span", "pc-amaxl"), am); BOX.appendChild(mrow);
     BOX.appendChild(E("div", "mut pc-anote"));
-    const sendAuto = () => act({action: "auto", on: au.checked, max: parseFloat(am.value) || 3});
-    au.onchange = sendAuto; am.onchange = sendAuto;
+    au.onchange = () => act({action: "auto", on: au.checked});
     const row = E("div", "btns"), ck = E("button", "sec pc-check"); ck.type = "button"; ck.onclick = () => act({action: "check"});
     row.appendChild(ck); BOX.appendChild(row);
     BOX.appendChild(E("div", "mut pc-last"));
@@ -197,7 +197,8 @@ PA_WAIT_S = 24 * 3600.0                 # a started task waits at most this long
 PA_DEF_BUDGET = 1.0
 PA_REPORT = ".auftrag_bericht.md"       # the running report Claude keeps in the copy (06.12.2026: an aborted run still has one)
 PA_TESTCMD = re.compile(r"(python3\s+(-m\s+py_compile|werkzeuge/\S*(test|bauen|pruefen|ci_lauf)\S*)|godot\b.*_test\.gd|--self-test)")
-PA_AUTO_DEF = 3.0                       # «accept tasks myself»: up to this budget without a click (the owner can change it)
+PA_BIG_BUDGET = 5.0                     # above this a push «starts now» before the run (it starts anyway)
+PA_CREDIT = re.compile(r"credit balance (is )?too low|insufficient[_ ]credit|purchase (more )?credits|billing[_ ]error|out of credits", re.I)
 PA_MAX_BUDGET = 10.0
 PA_MIN_BUDGET = 0.05
 PA_HEADROOM = 0.85                      # --max-budget-usd = budget × this: «spend can pass the cap, leave headroom» (docs)
@@ -747,7 +748,11 @@ def pa_parse(name, text):
     m = re.search(r"\*\*Von[^*]*\*\*\s*:?\s*(.+)$", t, re.M | re.I)
     von = " ".join(m.group(1).split())[:80] if m else "?"
     m = re.search(r"\*\*Dateien[^*]*\*\*\s*:?\s*(.+)$", t, re.M | re.I)
-    return {"title": title, "budget": round(b, 2), "von": von, "files": " ".join(m.group(1).split())[:200] if m else ""}
+    fl = " ".join(m.group(1).split())[:200] if m else ""
+    m = re.search(r"\*\*Pausiert[^*]*\*\*\s*:?\s*(.+)$", t, re.M | re.I)
+    pz = " ".join(m.group(1).split())[:120] if m else ""
+    paused = bool(re.match(r"(ja|yes|oui|sì|si|gea)\b", pz, re.I))
+    return {"title": title, "budget": round(b, 2), "von": von, "files": fl, "paused": pz if paused else ""}
 
 
 def pa_push(text):
@@ -801,7 +806,7 @@ def _pa_poll_work():
         L = cur_lang()
         au = pa_auto()
         for n, f in new:
-            if au["on"] and f["budget"] <= au["max"] + 1e-9:
+            if au["on"] and not f.get("paused"):
                 pa_push(trf("New task for Claude Code: «{t}» (budget ${b}) - starts by itself when the protection is off and there is no alarm.", L,
                             t=f["title"], b="%.2f" % f["budget"]))
             else:
@@ -917,37 +922,27 @@ def pa_budget(t):
 
 
 def pa_auto():
-    """«accept tasks myself»: {"on": bool, "max": budget limit in US dollars}"""
-    d = pa_mem()
-    try:
-        mx = float(d.get("auto_max", PA_AUTO_DEF))
-    except (TypeError, ValueError):
-        mx = PA_AUTO_DEF
-    return {"on": d.get("auto") is True, "max": min(PA_MAX_BUDGET, max(PA_MIN_BUDGET, mx))}
+    """«accept tasks myself»: {"on": bool} - no size limit (owner 06.12.2026), the budget of each task from auftrag.md"""
+    return {"on": pa_mem().get("auto", True) is not False}         # on by default (owner 06.12.2026), also without an own choice
 
 
-def pa_auto_set(on, mx=None):
+def pa_auto_set(on):
     with PC["lock"]:
         d = pa_mem()
         d["auto"] = on is True
-        if mx is not None:
-            try:
-                d["auto_max"] = round(min(PA_MAX_BUDGET, max(PA_MIN_BUDGET, float(mx))), 2)
-            except (TypeError, ValueError):
-                pass
         pa_mem_put(d)
     a = pa_auto()
-    log_event("sys", "Claude Code: accept tasks myself %s (up to $%.2f, by the administrator)" % ("on" if a["on"] else "off", a["max"]))
-    return True, "Accept tasks myself: on (up to ${b})." if a["on"] else "Accept tasks myself: off."
+    log_event("sys", "Claude Code: accept tasks myself %s (by the administrator)" % ("on" if a["on"] else "off"))
+    return True, "Accept tasks myself: on." if a["on"] else "Accept tasks myself: off."
 
 
 def pa_auto_tick():
-    """«accept tasks myself»: start the oldest new task within the limit when it may work now -> its name or "" """
+    """«accept tasks myself»: start the oldest new task (not paused) when it may work now -> its name or "" """
     a = pa_auto()
     if not a["on"] or PC["run"] or pa_ready() or PC["inst"].get("state") == "running" or DK.get("busy") or DK.get("rbusy"):
         return ""
-    new = sorted(((n, t) for n, t in pa_mem()["tasks"].items() if t.get("state") == "new" and not t.get("auto_skip")
-                  and float(t.get("budget") or PA_DEF_BUDGET) <= a["max"] + 1e-9), key=lambda kv: (float(kv[1].get("t_seen") or 0), kv[0]))
+    new = sorted(((n, t) for n, t in pa_mem()["tasks"].items() if t.get("state") == "new" and not t.get("auto_skip") and not t.get("paused")),
+                 key=lambda kv: (float(kv[1].get("t_seen") or 0), kv[0]))
     for n, t in new[:1]:
         ok_, why = pa_start(n, auto=True)
         if not ok_ and why == "The cloud budget of this month is used up - the task does not start.":
@@ -987,7 +982,7 @@ def pa_retry(name):
     n = str(name or "")
     with PC["lock"]:
         t = pa_mem()["tasks"].get(n)
-        if not t or t.get("state") not in ("failed", "cancelled"):
+        if not t or t.get("state") not in ("failed", "cancelled", "credit"):
             return False, "unknown task"
         if PC["run"]:
             return False, "Another task is running."
@@ -1146,6 +1141,12 @@ def pa_run_claude(path, name, text, budget):
                    result=_pa_scrub(j.get("result") or "", key)[:8000])
         if "budget" in res["subtype"] and not res["why"]:
             res["why"] = "budget reached"
+    try:
+        etxt = open(err_p, encoding="utf-8", errors="replace").read()[-20000:]
+    except OSError:
+        etxt = ""
+    if PA_CREDIT.search(raw[-50000:] + "\n" + etxt) and (res["is_error"] or res["rc"] or j is None):
+        res["why"] = "no API credit"                                  # Anthropic: «Credit balance is too low» - not a failure of the task
     if not res["why"]:
         if j is None:
             res["why"] = "no result from Claude Code"
@@ -1416,8 +1417,17 @@ def _pa_worker(name):
         budget = pa_budget(t)
         pa_task_set(name, state="running", wait="", budget_used=budget, t_run=int(time.time()))
         log_event("sys", "Claude Code: task «%s» runs (budget $%.2f, Claude Code %s)" % (name, budget, pc_version() or "?"))
+        if float(t.get("budget") or PA_DEF_BUDGET) > PA_BIG_BUDGET:
+            pa_push(trf("▶ Claude Code: task «{t}» with budget ${b} starts now.", L, t=t.get("title", name), b="%.2f" % float(t.get("budget"))))
         res = pa_run_claude(path, name, t.get("text", ""), budget)
         pa_cost(res.get("cost"), name)
+        if res.get("why") == "no API credit":                        # nothing to submit: wait for credit (not a failure)
+            br = pa_park(path, name, base) if dk_info(path).get("dirty") or dk_info(path).get("head") != base else ""
+            _pa_finish(name, "credit", err="", branch=br)
+            log_event("sys", "Claude Code: task «%s» waits for API credit (Anthropic: credit balance too low)" % name)
+            pa_push("⚠ " + trf("Claude Code: task «{t}» (budget ${b}) waits for API credit - top up the credit or let the chat solve it, then «↻ Start again».",
+                               L, t=t.get("title", name), b="%.2f" % float(t.get("budget") or PA_DEF_BUDGET)))
+            return
         pa_task_set(name, state="sending", cost=res.get("cost"))
         ch, _bs, _bc = dk_changes(path)
         ok_, ref = pa_submit(path, name, t, res, ch, base_short, base_ct, budget)
@@ -1452,7 +1462,7 @@ def _pa_worker(name):
 
 
 # ---- one state for the web page and the window ----------------------------------------------------------------------------------------
-_PA_STATES = {"new": "task new", "declined": "task declined", "waiting": "task waiting", "running": "task running", "sending": "task sending",
+_PA_STATES = {"credit": "task waits for API credit", "new": "task new", "declined": "task declined", "waiting": "task waiting", "running": "task running", "sending": "task sending",
               "done": "task done", "failed": "task failed", "cancelled": "task cancelled"}
 
 
@@ -1494,6 +1504,8 @@ def pc_state(lang=None):
             stt += " · " + tr(t["err"], L)
         if t.get("ref"):
             stt += " · " + t["ref"]
+        if st == "new" and t.get("paused"):
+            stt = "⏸ " + tr("paused", L) + " (" + t["paused"] + ")"
         if st == "new" and t.get("auto_skip"):
             stt += " · " + tr("not started automatically", L) + ": " + tr(t["auto_skip"], L)
         elif t.get("auto") and st != "new":
@@ -1507,15 +1519,15 @@ def pc_state(lang=None):
     inst = PC["inst"].get("state") == "running"
     can_i = not plat and not s["claude"] and not inst and not (hasattr(os, "geteuid") and os.geteuid() == 0)
     au = pa_auto()
-    return {"ok": True, "can": not plat, "can_install": can_i, "auto": au["on"], "auto_max": au["max"], "installing": inst, "setup": s, "lines": lines, "tasks": tasks, "running": PC["run"] or "", "polling": PC["polling"],
+    return {"ok": True, "can": not plat, "can_install": can_i, "auto": au["on"], "installing": inst, "setup": s, "lines": lines, "tasks": tasks, "running": PC["run"] or "", "polling": PC["polling"],
             "last": (trf("last checked: {t}", L, t=time.strftime("%H:%M", time.localtime(PC["poll_ok"]))) if PC["poll_ok"] else tr("not checked yet", L)),
             "msg": _dk_t(PC["msg"], L, fmt) if PC["msg"] else "", "err": _dk_t(PC["err"], L, fmt) if PC["err"] else "",
             "cmd": "cd " + (raw if raw.startswith("~") else path or raw) + " && claude-api",
             "t": {k: tr(v, L) for k, v in (("setup", "🤖 Set up Claude Code"), ("how", "With the API key (costs go to the key, not to your subscription):"),
                                            ("confirm", "Take over the Anthropic key stored in MoveEye into ~/.config/claude-api/key (only readable by you) and create the shortcut claude-api? Normal «claude» stays with your subscription."),
                                            ("tasks", "📋 Tasks for Claude Code"), ("check", "🔄 Check now"), ("none", "No open tasks."), ("start", "▶ Start"),
-                                           ("decline", "Decline"), ("cancel", "⏹ Cancel"), ("install", "⬇ Install Claude Code"), ("retry", "↻ Start again"), ("auto", "🤖 Accept tasks myself"), ("amax", "up to a budget of $"),
-                                           ("anote", "On: new tasks up to this budget start without your click as soon as the protection is off and there is no alarm, one after the other. More expensive ones still need «▶ Start». The monthly budget of the cloud costs applies. The result comes as before as a submission, push and chat line."),
+                                           ("decline", "Decline"), ("cancel", "⏹ Cancel"), ("install", "⬇ Install Claude Code"), ("retry", "↻ Start again"), ("auto", "🤖 Accept tasks myself"),
+                                           ("anote", "On (default): every new task starts without your click as soon as the protection is off and there is no alarm, one after the other, with the budget from its auftrag.md. «Pausiert: ja» in the task: only with «▶ Start». The monthly budget of the cloud costs applies. The result comes as a submission, push and chat line."),
                                            ("tnote", "Runs only after your click; only while the protection is off and there is no alarm (otherwise it waits). Claude Code works in the developer copy, the result comes as a submission (einsendung/…)."))}
                   | {"iconfirm": trf("Install Claude Code? MoveEye loads the official installation script from claude.ai (https://claude.ai/install.sh) and runs it as user {u}, without sudo (at most 10 minutes).", L, u=pc_user())}}
 
@@ -1536,7 +1548,7 @@ def pc_api(d, lang=None):
     elif a == "start":
         ok_, m = pa_start((d or {}).get("name"))
     elif a == "auto":
-        ok_, m = pa_auto_set((d or {}).get("on"), (d or {}).get("max"))
+        ok_, m = pa_auto_set((d or {}).get("on"))
     elif a == "retry":
         ok_, m = pa_retry((d or {}).get("name"))
     elif a == "decline":
@@ -1547,7 +1559,7 @@ def pc_api(d, lang=None):
         ok_, m = False, "?"
     if ok_ and m:
         t = pa_mem()["tasks"].get(str((d or {}).get("name") or "")) or {}
-        PC.update(msg=m, err="", fmt={"t": t.get("title") or "", "b": "%.2f" % pa_auto()["max"]})
+        PC.update(msg=m, err="", fmt={"t": t.get("title") or ""})
     st = pc_state(L)
     if not ok_:
         st.update(ok=False, error=_dk_t(m, L, {}))
@@ -1637,19 +1649,11 @@ def _pc_tk_panel(app, sbody):
     how = ttk.Label(box, text="", style="Mut.TLabel", wraplength=330, justify="left"); how.pack(anchor="w", pady=(4, 0))
     ttk.Label(box, text=t["tasks"]).pack(anchor="w", pady=(8, 0))
     ttk.Label(box, text=t["tnote"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w")
-    av, mv = tk.BooleanVar(value=bool(s0.get("auto"))), tk.StringVar(value="%.2f" % float(s0.get("auto_max") or PA_AUTO_DEF))
+    av = tk.BooleanVar(value=bool(s0.get("auto")))
 
     def set_auto(*_a):
-        try:
-            mx = float(mv.get().replace(",", "."))
-        except ValueError:
-            mx = None
-        paint(pc_api({"action": "auto", "on": bool(av.get()), "max": mx}))
+        paint(pc_api({"action": "auto", "on": bool(av.get())}))
     ttk.Checkbutton(box, text=t["auto"], variable=av, command=set_auto).pack(anchor="w", pady=(6, 0))
-    arow = ttk.Frame(box); arow.pack(fill="x")
-    ttk.Label(arow, text=t["amax"], style="Mut.TLabel").pack(side="left")
-    sp = ttk.Spinbox(arow, from_=PA_MIN_BUDGET, to=PA_MAX_BUDGET, increment=0.5, textvariable=mv, width=7, command=set_auto)
-    sp.pack(side="left", padx=(4, 0)); sp.bind("<Return>", set_auto); sp.bind("<FocusOut>", set_auto)
     ttk.Label(box, text=t["anote"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w")
     ttk.Button(box, text=t["check"], command=lambda: paint(pc_api({"action": "check"}))).pack(fill="x", pady=(4, 0))
     tl = ttk.Frame(box); tl.pack(fill="x")
@@ -1677,7 +1681,7 @@ def _pc_tk_panel(app, sbody):
                 b = ttk.Frame(f); b.pack(fill="x")
                 ttk.Button(b, text=j["t"]["start"], command=lambda n=k["name"]: paint(pc_api({"action": "start", "name": n}))).pack(side="left", expand=True, fill="x", padx=(0, 4))
                 ttk.Button(b, text=j["t"]["decline"], command=lambda n=k["name"]: paint(pc_api({"action": "decline", "name": n}))).pack(side="left", expand=True, fill="x")
-            elif k["state"] in ("failed", "cancelled"):
+            elif k["state"] in ("failed", "cancelled", "credit"):
                 rb = ttk.Button(f, text=j["t"]["retry"], command=lambda n=k["name"]: paint(pc_api({"action": "retry", "name": n})))
                 rb.pack(fill="x")
                 if not j["can"] or j["running"]:
@@ -1718,7 +1722,7 @@ def pi_claude_selftest():
     assert PC_INST_URL == "https://claude.ai/install.sh" and PC_INST_URL in PC_INSTALL, "only the official script"
     assert pc_install(False)[0] is False and pc_scrub("x sk-ant-api03-abcdef y") == "x sk-ant-••• y"
     assert ".pc-inst" in WEB_PAGE and "pc_install" in globals()
-    assert pa_auto()["max"] == PA_AUTO_DEF or pa_auto()["on"] in (True, False)
+    assert pa_parse("x", "- **Pausiert:** ja (warten auf Elektro)")["paused"] == "ja (warten auf Elektro)" and not pa_parse("x", "- **Pausiert:** nein")["paused"]
     assert "Bash(git fetch *)" in PA_ALLOW and "Bash(git commit *)" in PA_ALLOW and "Bash(git commit *)" not in PA_DENY, "git work allowed"
     assert "Bash(git * push *)" in PA_DENY and "Bash(sudo *)" in PA_DENY and "Bash(rm *)" in PA_DENY
     assert "Bash(git push *)" in PA_DENY and "Bash(*--signieren*)" in PA_DENY and pc_setup(False)[0] is False
@@ -1732,11 +1736,11 @@ zd_exec(PI_CLAUDE_PY, "639zzzzzzzt_pi_claude.py")
 
 # ---- the manual: one paragraph after the developer copy ------------------------------------------------------------------------------
 HELP_PC = {
-    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nur, wenn der Schutz aus ist und kein Alarm läuft (sonst wartet er). Mit «🤖 Aufträge selbst annehmen» (ab Werk aus) starten Aufträge bis zu einer Budget-Grenze (Standard 3 US-Dollar) ohne Klick, sobald der Schutz aus ist und kein Alarm läuft, einer nach dem anderen; Push bei Start und Ende. Claude Code arbeitet dann in der Entwickler-Kopie (höchstens 45 Min., Budget aus dem Auftrag, Standard 1 US-Dollar, dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht.</p>',
-    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and only while the protection is off and there is no alarm (otherwise it waits). With «🤖 Accept tasks myself» (off by default) tasks up to a budget limit (by default 3 US dollars) start without a click as soon as the protection is off and there is no alarm, one after the other; a push at start and end. Claude Code then works in the developer copy (at most 45 min, budget from the task, by default 1 US dollar, plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too.</p>',
-    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et seulement si la protection est arrêtée et qu’il n’y a pas d’alarme (sinon elle attend). Avec «🤖 Accepter les tâches soi-même» (désactivé par défaut), les tâches jusqu’à une limite de budget (par défaut 3 dollars US) démarrent sans clic dès que la protection est arrêtée et qu’il n’y a pas d’alarme, l’une après l’autre ; notification au début et à la fin. Claude Code travaille alors dans la copie de développement (45 min au plus, budget de la tâche, par défaut 1 dollar US, plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même.</p>',
-    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e solo se la protezione è spenta e non c’è un allarme (altrimenti aspetta). Con «🤖 Accettare gli incarichi da solo» (spento di fabbrica) gli incarichi fino a un limite di budget (di default 3 dollari USA) partono senza clic appena la protezione è spenta e non c’è un allarme, uno dopo l’altro; notifica all’inizio e alla fine. Claude Code lavora allora nella copia per sviluppo (al massimo 45 min, budget dall’incarico, di default 1 dollaro USA, più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto.</p>',
-    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mo sch’il protecziun è deactivà e nagin alarm va (uschiglio spetga ella). Cun «🤖 Acceptar incumbensas sez» (deactivà da fabrica) cumenzan incumbensas fin ad ina limita da budget (sco standard 3 dollars US) senza clic, uschè spert ch’il protecziun è deactivà e nagin alarm va, ina suenter l’autra; push al cumenzament ed a la fin. Claude Code lavura lura en la copia da svilup (maximalmain 45 min., budget da l’incumbensa, sco standard 1 dollar US, ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport.</p>',
+    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nur, wenn der Schutz aus ist und kein Alarm läuft (sonst wartet er). Mit «🤖 Aufträge selbst annehmen» (ab Werk an) starten neue Aufträge ohne Klick, sobald der Schutz aus ist und kein Alarm läuft, einer nach dem anderen (nicht mit «Pausiert: ja» in der auftrag.md); Push bei Start und Ende, «wartet auf Guthaben», wenn das API-Guthaben fehlt. Claude Code arbeitet dann in der Entwickler-Kopie (höchstens 45 Min., Budget aus dem Auftrag, Standard 1 US-Dollar, dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht.</p>',
+    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and only while the protection is off and there is no alarm (otherwise it waits). With «🤖 Accept tasks myself» (on by default) new tasks start without a click as soon as the protection is off and there is no alarm, one after the other (not with «Pausiert: ja» in auftrag.md); a push at start and end, «waits for API credit» when the API credit is missing. Claude Code then works in the developer copy (at most 45 min, budget from the task, by default 1 US dollar, plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too.</p>',
+    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et seulement si la protection est arrêtée et qu’il n’y a pas d’alarme (sinon elle attend). Avec «🤖 Accepter les tâches soi-même» (activé par défaut), les nouvelles tâches démarrent sans clic dès que la protection est arrêtée et qu’il n’y a pas d’alarme, l’une après l’autre (pas avec «Pausiert: ja» dans auftrag.md) ; notification au début et à la fin, «attend du crédit API» si le crédit manque. Claude Code travaille alors dans la copie de développement (45 min au plus, budget de la tâche, par défaut 1 dollar US, plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même.</p>',
+    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e solo se la protezione è spenta e non c’è un allarme (altrimenti aspetta). Con «🤖 Accettare gli incarichi da solo» (attivo di fabbrica) i nuovi incarichi partono senza clic appena la protezione è spenta e non c’è un allarme, uno dopo l’altro (non con «Pausiert: ja» in auftrag.md); notifica all’inizio e alla fine, «aspetta credito API» se manca il credito. Claude Code lavora allora nella copia per sviluppo (al massimo 45 min, budget dall’incarico, di default 1 dollaro USA, più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto.</p>',
+    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mo sch’il protecziun è deactivà e nagin alarm va (uschiglio spetga ella). Cun «🤖 Acceptar incumbensas sez» (activà da fabrica) cumenzan novas incumbensas senza clic, uschè spert ch’il protecziun è deactivà e nagin alarm va, ina suenter l’autra (betg cun «Pausiert: ja» en auftrag.md); push al cumenzament ed a la fin, «spetga sin credit API» sch’il credit manca. Claude Code lavura lura en la copia da svilup (maximalmain 45 min., budget da l’incumbensa, sco standard 1 dollar US, ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport.</p>',
 }
 
 
@@ -1951,20 +1955,30 @@ _HX_PC = {
         "Nouvelle tâche pour Claude Code : «{t}» (budget ${b}) – démarre d’elle-même dès que la protection est arrêtée et qu’il n’y a pas d’alarme.",
         "Nuovo incarico per Claude Code: «{t}» (budget ${b}) – parte da solo appena la protezione è spenta e non c’è un allarme.",
         "Nova incumbensa per Claude Code: «{t}» (budget ${b}) – cumenza sezza, uschè spert ch’il protecziun è deactivà e nagin alarm va."),
-    "Accept tasks myself: on (up to ${b}).": ("Aufträge selbst annehmen: an (bis ${b}).", "Accepter les tâches soi-même : activé (jusqu’à ${b}).",
-        "Accettare gli incarichi da solo: attivo (fino a ${b}).", "Acceptar incumbensas sez: activà (fin ${b})."),
+    "Accept tasks myself: on.": ("Aufträge selbst annehmen: an.", "Accepter les tâches soi-même : activé.", "Accettare gli incarichi da solo: attivo.",
+        "Acceptar incumbensas sez: activà."),
+    "On (default): every new task starts without your click as soon as the protection is off and there is no alarm, one after the other, with the budget from its auftrag.md. «Pausiert: ja» in the task: only with «▶ Start». The monthly budget of the cloud costs applies. The result comes as a submission, push and chat line.": (
+        "An (ab Werk): jeder neue Auftrag startet ohne deinen Klick, sobald der Schutz aus ist und kein Alarm läuft, einer nach dem anderen, mit dem Budget aus seiner auftrag.md. «Pausiert: ja» im Auftrag: nur mit «▶ Starten». Das Monatsbudget der Cloud-Kosten gilt. Das Ergebnis kommt als Einsendung, Push und Chat-Zeile.",
+        "Activé (par défaut) : chaque nouvelle tâche démarre sans ton clic dès que la protection est arrêtée et qu’il n’y a pas d’alarme, l’une après l’autre, avec le budget de son auftrag.md. «Pausiert: ja» dans la tâche : seulement avec «▶ Démarrer». Le budget mensuel des coûts cloud s’applique. Le résultat arrive en envoi, notification et ligne de chat.",
+        "Attivo (di fabbrica): ogni nuovo incarico parte senza il tuo clic appena la protezione è spenta e non c’è un allarme, uno dopo l’altro, con il budget del suo auftrag.md. «Pausiert: ja» nell’incarico: solo con «▶ Avvia». Vale il budget mensile dei costi cloud. Il risultato arriva come invio, notifica e riga nella chat.",
+        "Activà (da fabrica): mintga nova incumbensa cumenza senza tes clic, uschè spert ch’il protecziun è deactivà e nagin alarm va, ina suenter l’autra, cun il budget da sia auftrag.md. «Pausiert: ja» en l’incumbensa: mo cun «▶ Cumenzar». Il budget mensil dals custs cloud vala. Il resultat vegn sco tramessa, push e lingia en il chat."),
+    "paused": ("pausiert", "en pause", "in pausa", "en pausa"),
+    "task waits for API credit": ("wartet auf Guthaben", "attend du crédit API", "aspetta credito API", "spetga sin credit API"),
+    "no API credit": ("kein API-Guthaben", "pas de crédit API", "nessun credito API", "nagin credit API"),
+    "▶ Claude Code: task «{t}» with budget ${b} starts now.": ("▶ Claude Code: Auftrag «{t}» mit Budget ${b} startet jetzt.",
+        "▶ Claude Code : la tâche «{t}» avec un budget de ${b} démarre maintenant.", "▶ Claude Code: l’incarico «{t}» con budget ${b} parte ora.",
+        "▶ Claude Code: l’incumbensa «{t}» cun budget ${b} cumenza ussa."),
+    "Claude Code: task «{t}» (budget ${b}) waits for API credit - top up the credit or let the chat solve it, then «↻ Start again».": (
+        "Claude Code: Auftrag «{t}» (Budget ${b}) wartet auf Guthaben – Guthaben laden oder im Chat lösen lassen, dann «↻ Nochmal starten».",
+        "Claude Code : la tâche «{t}» (budget ${b}) attend du crédit API – recharge le crédit ou fais-le régler dans le chat, puis «↻ Relancer».",
+        "Claude Code: l’incarico «{t}» (budget ${b}) aspetta credito API – ricarica il credito o fallo risolvere nella chat, poi «↻ Riavvia».",
+        "Claude Code: l’incumbensa «{t}» (budget ${b}) spetga sin credit API – chargiar credit u laschar schliar en il chat, lura «↻ Cumenzar danovamain»."),
     "Accept tasks myself: off.": ("Aufträge selbst annehmen: aus.", "Accepter les tâches soi-même : désactivé.", "Accettare gli incarichi da solo: spento.",
         "Acceptar incumbensas sez: deactivà."),
     "▶ Task started: «{t}» (budget ${b}, accepted automatically)": ("▶ Auftrag gestartet: «{t}» (Budget ${b}, selbst angenommen)",
         "▶ Tâche démarrée : «{t}» (budget ${b}, acceptée automatiquement)", "▶ Incarico avviato: «{t}» (budget ${b}, accettato automaticamente)",
         "▶ Incumbensa cumenzada: «{t}» (budget ${b}, acceptada automaticamain)"),
     "🤖 Accept tasks myself": ("🤖 Aufträge selbst annehmen", "🤖 Accepter les tâches soi-même", "🤖 Accettare gli incarichi da solo", "🤖 Acceptar incumbensas sez"),
-    "up to a budget of $": ("bis zu einem Budget von $", "jusqu’à un budget de $", "fino a un budget di $", "fin ad in budget da $"),
-    "On: new tasks up to this budget start without your click as soon as the protection is off and there is no alarm, one after the other. More expensive ones still need «▶ Start». The monthly budget of the cloud costs applies. The result comes as before as a submission, push and chat line.": (
-        "An: neue Aufträge bis zu diesem Budget starten ohne deinen Klick, sobald der Schutz aus ist und kein Alarm läuft, einer nach dem anderen. Teurere brauchen weiter «▶ Starten». Das Monatsbudget der Cloud-Kosten gilt. Das Ergebnis kommt wie bisher als Einsendung, Push und Chat-Zeile.",
-        "Activé : les nouvelles tâches jusqu’à ce budget démarrent sans ton clic dès que la protection est arrêtée et qu’il n’y a pas d’alarme, l’une après l’autre. Les plus chères demandent toujours «▶ Démarrer». Le budget mensuel des coûts cloud s’applique. Le résultat arrive comme avant en envoi, notification et ligne de chat.",
-        "Attivo: i nuovi incarichi fino a questo budget partono senza il tuo clic appena la protezione è spenta e non c’è un allarme, uno dopo l’altro. Quelli più cari richiedono ancora «▶ Avvia». Vale il budget mensile dei costi cloud. Il risultato arriva come prima come invio, notifica e riga nella chat.",
-        "Activà: novas incumbensas fin a quest budget cumenzan senza tes clic, uschè spert ch’il protecziun è deactivà e nagin alarm va, ina suenter l’autra. Pli charas dovran vinavant «▶ Cumenzar». Il budget mensil dals custs cloud vala. Il resultat vegn sco fin uss sco tramessa, push e lingia en il chat."),
     "not started automatically": ("nicht selbst gestartet", "pas démarrée automatiquement", "non avviato automaticamente", "betg cumenzà automaticamain"),
     "Claude Code: task «{t}» was interrupted (MoveEye restarted) - the half changes are on the Pi in the branch {br}, the developer copy is clean again.": (
         "Claude Code: Auftrag «{t}» wurde unterbrochen (MoveEye neu gestartet) – die halben Änderungen liegen auf dem Pi im Zweig {br}, die Entwickler-Kopie ist wieder sauber.",

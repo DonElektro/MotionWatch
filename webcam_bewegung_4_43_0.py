@@ -382,7 +382,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_43_0.zip"
-ZD_SHA256 = "b294a395504a7a6acfaa8e959f6ab8ae0237c734fef0da0e6bd3991c8dd0fe70"
+ZD_SHA256 = "29f5add4493b96c1c17330721c15507a17aa28d58ddf533266e8fbcee8666009"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -113242,6 +113242,9 @@ SELFTEST_EXTRA.append(("Developer copy: git clone of the repository for Claude C
 
 
 
+
+
+
 PC_PATHS = ("/api/piclaude",)
 APPKEY_DENY_PATHS.update(PC_PATHS)
 LOCK_DENY_PATHS.update(PC_PATHS)
@@ -113394,12 +113397,16 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'Claude Code installed (version {v}) - {p}',
 	'Claude Code installed (version {v}) - {p}. The shortcut claude-api uses it.',
 	'New task for Claude Code: «{t}» (budget ${b}) - starts by itself when the protection is off and there is no alarm.',
-	'Accept tasks myself: on (up to ${b}).',
+	'Accept tasks myself: on.',
+	'On (default): every new task starts without your click as soon as the protection is off and there is no alarm, one after the other, with the budget from its auftrag.md. «Pausiert: ja» in the task: only with «▶ Start». The monthly budget of the cloud costs applies. The result comes as a submission, push and chat line.',
+	'paused',
+	'task waits for API credit',
+	'no API credit',
+	'▶ Claude Code: task «{t}» with budget ${b} starts now.',
+	'Claude Code: task «{t}» (budget ${b}) waits for API credit - top up the credit or let the chat solve it, then «↻ Start again».',
 	'Accept tasks myself: off.',
 	'▶ Task started: «{t}» (budget ${b}, accepted automatically)',
 	'🤖 Accept tasks myself',
-	'up to a budget of $',
-	'On: new tasks up to this budget start without your click as soon as the protection is off and there is no alarm, one after the other. More expensive ones still need «▶ Start». The monthly budget of the cloud costs applies. The result comes as before as a submission, push and chat line.',
 	'not started automatically',
 	'Claude Code: task «{t}» was interrupted (MoveEye restarted) - the half changes are on the Pi in the branch {br}, the developer copy is clean again.',
 	'↻ Start again',

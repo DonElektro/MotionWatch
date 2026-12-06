@@ -7,7 +7,8 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
 
 1. `LANDKARTE.md` – wo was steht (pro Teil in `quelle/`: Thema, Funktionen, Routen, Einstellungen, wer wen aufruft).
    Danach nur die betroffenen Teile lesen, nicht die ganze grosse Datei.
-2. Bei einem Auftrag: `auftraege/<name>/auftrag.md` (Was, Dateien, Wie testen, Budget).
+2. Bei einem Auftrag: `auftraege/<name>/auftrag.md` (Was, Dateien, Wie testen, Budget; «Pausiert: ja» = nur von Hand gestartet).
+   Den Bericht früh in `.auftrag_bericht.md` anlegen und laufend nachführen (bei Abbruch kommt dieser Stand in die Einsendung).
 
 ## Fragen
 

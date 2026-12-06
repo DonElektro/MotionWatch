@@ -72,6 +72,10 @@ open("webcam_bewegung_9_9_9.py", "w").write("# gebaut\n")
 if mode == "ok":                                         # Claude may now commit locally (06.12.2026: allowed in the task run)
     import subprocess
     subprocess.run(["git", "-c", "user.name=Claude", "-c", "user.email=claude@localhost", "commit", "-qam", "LIESMICH"], capture_output=True)
+if mode == "credit":                                     # Anthropic: no credit left
+    print(json.dumps({"type": "result", "subtype": "success", "is_error": True, "num_turns": 1, "total_cost_usd": 0,
+                      "result": "Credit balance is too low"}))
+    sys.exit(1)
 if mode == "budget":                                     # the run ends early: a running report, the last text, a test command
     open(".auftrag_bericht.md", "w").write("## Geändert\n- LIESMICH.md (Zwischenstand)\n## Tests\n- noch keine\n")
     if "stream-json" in a:
@@ -205,6 +209,8 @@ ok(flog()[-1]["argv"] == [], "claude-api ausserhalb eines Repositorys: ohne Rege
 ok("ANTHROPIC_API_KEY" not in os.environ, "der Schlüssel gilt nie für MoveEye selbst")
 
 # ---- 3. tasks: look on GitHub
+ok(ns["pa_auto"]() == {"on": True} and st()["auto"], "Aufträge selbst annehmen: ab Werk an (auch ohne eigene Wahl)")
+ns["pc_api"]({"action": "auto", "on": False}, "de")              # 3. - 7.: by click; 8. tests the automatic start
 COPY = os.path.join(HOME, "Desktop", "Claude", "MotionWatch")
 r = ns["pc_api"]({"action": "check", "wait": True}, "de")
 ok(not r["ok"] and "zuerst" in r["error"].lower(), "ohne Entwickler-Kopie: kein Nachschauen (%s)" % r.get("error"))
@@ -354,16 +360,17 @@ ok(any("nicht fertig" in p for p in pushes), "Push auch bei nicht fertig")
 alltxt = json.dumps(logs) + json.dumps(pushes) + json.dumps(st()) + open(ns["_pa_file"]()).read()
 ok(T.KEY not in alltxt and T.TOKEN not in alltxt and "TESTGEHEIM" not in alltxt, "Schlüssel nie im Protokoll / Push / Zustand / Merkdatei")
 ok(stat.S_IMODE(os.stat(ns["_pa_file"]()).st_mode) == 0o600, "Merkdatei 0600")
-# ---- 8. «accept tasks myself»: off by default, budget limit, waits for protection off, one after the other
-ok(ns["pa_auto"]() == {"on": False, "max": 3.0} and not st()["auto"], "Aufträge selbst annehmen: ab Werk aus, Grenze $3")
+# ---- 8. «accept tasks myself»: no size limit, «Pausiert: ja» skipped, waits for protection off, one after the other
 GH.tasks["auto-klein"] = "# Auftrag: Auto klein\n- **Budget USD:** 1\n"
 GH.tasks["auto-zwei"] = "# Auftrag: Auto zwei\n- **Budget USD:** 0.5\n"
-GH.tasks["auto-gross"] = "# Auftrag: Auto gross\n- **Budget USD:** 5\n"
+GH.tasks["auto-gross"] = "# Auftrag: Auto gross\n- **Budget USD:** 6\n- **Pausiert:** ja (wartet auf Elektro)\n"
 PC["poll_manual"] = 0
 ns["pc_api"]({"action": "check", "wait": True}, "de")
 ok(ns["pa_auto_tick"]() == "" and [t["state"] for t in st()["tasks"] if t["name"] == "auto-klein"] == ["new"], "aus: nichts startet von selbst")
-r = ns["pc_api"]({"action": "auto", "on": True, "max": 3}, "de")
-ok(r["ok"] and r["auto"] and r["auto_max"] == 3.0 and "an (bis $3.00)" in r["msg"], "einschalten (%s)" % r.get("msg"))
+r = ns["pc_api"]({"action": "auto", "on": True}, "de")
+ok(r["ok"] and r["auto"] and "selbst annehmen: an" in r["msg"], "einschalten (%s)" % r.get("msg"))
+kg = [t for t in r["tasks"] if t["name"] == "auto-gross"][0]
+ok(kg["state"] == "new" and "⏸ pausiert (ja (wartet auf Elektro))" in kg["state_t"], "Pausiert: als «⏸ pausiert» gezeigt (%s)" % kg["state_t"])
 C["armed"] = True
 ok(ns["pa_auto_tick"]() == "" and not PC["run"], "Schutz an: wartet (startet nicht)")
 C["armed"] = False
@@ -385,11 +392,43 @@ while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
 kk = [t for t in st()["tasks"] if t["name"] == "auto-zwei"][0]
 ok(n2 == "auto-zwei" and kk["state"] == "done" and "selbst angenommen" in kk["state_t"] and any(p_.startswith("✓ ") for p_ in pushes[np0:]),
    "nächster Auftrag danach, fertig mit Push «✓» (%s)" % kk["state_t"])
-ok(ns["pa_auto_tick"]() == "" and [t["state"] for t in st()["tasks"] if t["name"] == "auto-gross"] == ["new"], "Budget über der Grenze: braucht weiter «▶ Starten»")
-r = ns["pc_api"]({"action": "auto", "on": True, "max": 99}, "de")
-ok(r["auto_max"] == 10.0, "Grenze höchstens $10")
+ok(ns["pa_auto_tick"]() == "" and [t["state"] for t in st()["tasks"] if t["name"] == "auto-gross"] == ["new"], "Pausiert: startet nie von selbst")
+np0 = len(pushes)
+r = ns["pc_api"]({"action": "start", "name": "auto-gross"}, "de")
+t0 = time.time()
+while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+ok(r["ok"] and any("Budget $6.00 startet jetzt" in p_ for p_ in pushes[np0:]) and [t["state"] for t in st()["tasks"] if t["name"] == "auto-gross"] == ["done"],
+   "pausiert mit Knopf gestartet; Budget über $5: Push «startet jetzt» (%s)" % [p_[:60] for p_ in pushes[np0:]][:2])
+# no API credit: waits (not failed), no automatic retry, a push
+GH.tasks["auto-geld"] = "# Auftrag: Auto Geld\n- **Budget USD:** 2\n"
+PC["poll_manual"] = 0
+ns["pc_api"]({"action": "check", "wait": True}, "de")
+mode("credit"); np0 = len(pushes)
+n3 = ns["pa_auto_tick"]()
+t0 = time.time()
+while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+kc = [t for t in st()["tasks"] if t["name"] == "auto-geld"][0]
+ok(n3 == "auto-geld" and kc["state"] == "credit" and "wartet auf Guthaben" in kc["state_t"], "kein API-Guthaben: «wartet auf Guthaben», nicht fehlgeschlagen (%s)" % kc["state_t"])
+ok(any("wartet auf Guthaben" in p_ and "Guthaben laden oder im Chat lösen lassen" in p_ and "$2.00" in p_ for p_ in pushes[np0:]), "Push: Auftrag, Budget, Guthaben laden")
+ok(ns["pa_auto_tick"]() == "" and not PC["run"], "nicht von selbst wiederholt")
+ok(X.git(["status", "--porcelain"], COPY) == "" and X.git(["rev-parse", "--abbrev-ref", "HEAD"], COPY) == "main", "Kopie danach sauber")
+mode("ok")
+r = ns["pc_api"]({"action": "retry", "name": "auto-geld"}, "de")
+t0 = time.time()
+while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+ok(r["ok"] and [t["state"] for t in st()["tasks"] if t["name"] == "auto-geld"] == ["done"], "nach dem Aufladen: «↻ Nochmal starten» geht")
+# 80 % of the monthly budget: one push per period
+ckp = []
+ns["ck_push"] = lambda m: ckp.append(m)
+ns["ck_load"]()["warn"].clear()
+sp_ = ns["ck_status"]()["spent"]["all"]
+C["cloud_budget_usd"] = round(sp_ * 2 + 2, 2)
+x_ = 0.85 * C["cloud_budget_usd"] - sp_
+ns["pa_cost"](x_, "t80"); ns["pa_cost"](0.01, "t80b")
+ok(len(ckp) == 1 and "85 %" in ckp[0], "Monatsbudget 80 %%: genau ein Push (%s)" % ckp)
+C["cloud_budget_usd"] = 0.0
 r = ns["pc_api"]({"action": "auto", "on": False}, "de")
-ok(not r["auto"] and "aus" in r["msg"], "ausschalten")
+ok(not r["auto"] and "aus" in r["msg"] and ns["pa_auto"]() == {"on": False}, "ausschalten (bleibt aus)")
 # ---- 8b. «↻ Start again» for a task that did not finish
 kk = [t for t in st()["tasks"] if t["name"] == "auto-klein"][0]
 ok(kk["state"] in ("failed", "cancelled"), "auto-klein nicht fertig (%s)" % kk["state"])

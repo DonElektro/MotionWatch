@@ -2,6 +2,7 @@
 
 - **Von:** <wer den Auftrag stellt, z. B. Koordinator (Claude) oder Elektro>
 - **Budget USD:** 1.00
+- **Pausiert:** nein  <«ja (Grund)» = MoveEye startet ihn nie von selbst, nur mit «▶ Starten»>
 - **Dateien:** <welche Teile / Dateien, z. B. quelle/570_fenster.py, werkzeuge/…_test.py>
 
 ## Was
