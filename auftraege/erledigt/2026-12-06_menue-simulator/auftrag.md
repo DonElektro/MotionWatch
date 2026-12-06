@@ -26,3 +26,7 @@
 
 `python3 werkzeuge/sim_texte.py --pruefen`; Godot-Tests, wenn `godot` da ist (`godot --headless -s werkzeuge/ui_gemeinsam_test.gd`),
 sonst im Bericht sagen – sie laufen danach auf GitHub.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_menue-simulator` · Kosten $0.0757 · 06.12.2026 22:52
