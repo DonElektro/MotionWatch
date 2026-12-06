@@ -198,7 +198,8 @@ Platten, Bilder), Prüfung `../Quellcode/v6/check6.py` (Kollision, Wandstärke f
 `../Druckdateien_v6_Test/Pruefung_v6.txt`. STL, Teile- und Einkaufsliste, Montage: `../Druckdateien_v6_Test/`.
 Druckplatten (3MF) und Bilder nur im Beta-ZIP «MoveEye_Gehaeuse_v6_Beta.zip» (für die MoveEye-Werkstatt «Bauen», nicht im
 Repository): 42 Dateien, 17'160'457 Bytes, SHA-256 `1f04f9414ec44f4b4acc63abd7f9180d569c2e2773bb956c69f378de43f6d990`
-(Stand Runde 9).
+(Stand Runde 9). · **geh6-beta-4 (Runde 11, Stand 49fd9c8b):** 49 Dateien (dazu Teil 19, Bilder Runde 11, Ordner `Alu_Klotz/`),
+17'492'631 Bytes, SHA-256 `ace93880e6002cc541c3f2d2063649a7a1d4a275f5cceb597b241d3c658bcff1` (Zweig `geh6-beta4-daten`, kommt mit MoveEye 4.44.0).
 
 Ergebnis `check6.py` (Kasten innen 175; Abstände über Punkte IM Material, Raster 1 mm, ca. ± 1 mm):
 
