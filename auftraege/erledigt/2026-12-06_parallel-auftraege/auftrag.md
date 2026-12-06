@@ -30,3 +30,7 @@
 `python3 werkzeuge/bauen.py --pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`, `python3 werkzeuge/pi_claude_test.py` (mit
 nachgestelltem `claude`: 2 gleichzeitig in 2 Worktrees, «Nach:» wartet, Schutz an → nur 1 und gedrosselt, Alarm → angehalten /
 fortgesetzt), Selbsttest. Grosse Tests laufen danach auf GitHub.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_parallel-auftraege` · Kosten $6.6269 · 06.12.2026 19:57
