@@ -382,7 +382,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_43_0.zip"
-ZD_SHA256 = "29f5add4493b96c1c17330721c15507a17aa28d58ddf533266e8fbcee8666009"
+ZD_SHA256 = "8988638a7b805420d6f4ef4db710280b57ce0c3819b27cfd27af9fa1fcc91762"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -113245,6 +113245,10 @@ SELFTEST_EXTRA.append(("Developer copy: git clone of the repository for Claude C
 
 
 
+
+
+
+
 PC_PATHS = ("/api/piclaude",)
 APPKEY_DENY_PATHS.update(PC_PATHS)
 LOCK_DENY_PATHS.update(PC_PATHS)
@@ -113399,6 +113403,9 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'New task for Claude Code: «{t}» (budget ${b}) - starts by itself when the protection is off and there is no alarm.',
 	'Accept tasks myself: on.',
 	'On (default): every new task starts without your click as soon as the protection is off and there is no alarm, one after the other, with the budget from its auftrag.md. «Pausiert: ja» in the task: only with «▶ Start». The monthly budget of the cloud costs applies. The result comes as a submission, push and chat line.',
+	'task waits for more budget',
+	'➕ Continue with more budget',
+	'Claude Code: task «{t}» reached the budget ${b} - continue with +50 %? (Settings → System → Developer copy: ➕ Continue with more budget)',
 	'paused',
 	'task waits for API credit',
 	'no API credit',

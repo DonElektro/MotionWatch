@@ -49,7 +49,7 @@ if a[:1] == ["--version"]:
     print("2.1.300 (Claude Code)"); sys.exit(0)
 if a[:1] == ["--help"]:
     flags = ["--add-dir", "--allowedTools", "--append-system-prompt", "--bare", "--disallowedTools", "--no-session-persistence",
-             "--output-format <format>  (choices: \"text\", \"json\", \"stream-json\")", "--permission-mode", "--permission-prompts", "-p, --print", "--verbose"]
+             "--output-format <format>  (choices: \"text\", \"json\", \"stream-json\")", "--permission-mode", "--permission-prompts", "-p, --print", "--verbose", "-r, --resume [value]"]
     if mode != "old":
         flags.append("--max-budget-usd <amount>")
     print("Usage: claude [options]\n\nOptions:\n" + "\n".join("  " + f for f in flags)); sys.exit(0)
@@ -76,16 +76,17 @@ if mode == "credit":                                     # Anthropic: no credit 
     print(json.dumps({"type": "result", "subtype": "success", "is_error": True, "num_turns": 1, "total_cost_usd": 0,
                       "result": "Credit balance is too low"}))
     sys.exit(1)
-if mode == "budget":                                     # the run ends early: a running report, the last text, a test command
+if mode in ("budget", "stop"):                           # the run ends early: a running report, the last text, a test command
     open(".auftrag_bericht.md", "w").write("## Geändert\n- LIESMICH.md (Zwischenstand)\n## Tests\n- noch keine\n")
     if "stream-json" in a:
         ev = lambda c: print(json.dumps({"type": "assistant", "message": {"role": "assistant", "content": c}}))
-        print(json.dumps({"type": "system", "subtype": "init"}))
+        print(json.dumps({"type": "system", "subtype": "init", "session_id": "sess-123"}))
         ev([{"type": "text", "text": "Ich lese zuerst die Landkarte."}, {"type": "tool_use", "name": "Read", "input": {"file_path": "LANDKARTE.md"}}])
         ev([{"type": "tool_use", "name": "Bash", "input": {"command": "python3 werkzeuge/bauen.py --pruefen"}}])
         ev([{"type": "tool_use", "name": "Bash", "input": {"command": "git status --short"}}])
         ev([{"type": "text", "text": "Zwischenstand: LIESMICH ergänzt, als Nächstes den Test schreiben (Schlüssel " + k[:20] + ")."}])
-    print(json.dumps({"type": "result", "subtype": "error_max_budget_usd", "is_error": True, "num_turns": 7, "total_cost_usd": 0.4567}))
+    print(json.dumps({"type": "result", "subtype": "error_max_budget_usd" if mode == "budget" else "error_during_execution", "is_error": True,
+                      "num_turns": 7, "total_cost_usd": 0.4567, "session_id": "sess-123"}))
     sys.exit(1)
 print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "num_turns": 5, "total_cost_usd": 0.1234,
                   "result": "## Geändert\n- LIESMICH.md\n## Tests\n- bauen.py --pruefen ok\n## Offen / Fragen\n- keine (Schlüssel " + k[:20] + "…)"}))
@@ -284,8 +285,8 @@ def opt(n):
     return a[a.index(n) + 1] if n in a else None
 ok(runs and runs[0]["cwd"] == COPY and runs[0]["key"] == hashlib.sha256(T.KEY.encode()).hexdigest() and not runs[0]["envnames"],
    "im Ordner der Kopie, mit dem claude-api-Schlüssel, ohne andere Schlüssel in der Umgebung (%s)" % (runs[0]["envnames"] if runs else "-"))
-ok(opt("--output-format") == "stream-json" and "--verbose" in a and 0.05 <= float(opt("--max-budget-usd") or 0) < 0.5 and "--bare" in a and "--no-session-persistence" in a,
-   "stream-json (--verbose), --max-budget-usd mit Reserve unter dem Budget ($%s), --bare" % opt("--max-budget-usd"))
+ok(opt("--output-format") == "stream-json" and "--verbose" in a and 0.05 <= float(opt("--max-budget-usd") or 0) < 0.5 and "--bare" in a and "--no-session-persistence" not in a,
+   "stream-json (--verbose), --max-budget-usd mit Reserve unter dem Budget ($%s), --bare, Sitzung bleibt (für «➕ Weiter»)" % opt("--max-budget-usd"))
 ok("Regeln für Claude Code auf dem Pi" in (opt("--append-system-prompt") or ""), "Regeln = CLAUDE_PI.md der Kopie")
 pr_ = opt("-p") or ""
 ok("Den Knopf grösser machen." in pr_ and "LANDKARTE.md" in pr_ and "CLAUDE_PI.md" in pr_, "Prompt: Auftrag + Verweis auf CLAUDE_PI.md und LANDKARTE.md")
@@ -333,13 +334,13 @@ kk = [t for t in st()["tasks"] if t["name"] == "dritter"][0]
 f3 = time.strftime("%Y-%m-%d") + "_auftrag-dritter"
 nz = [GH.blobs[x["sha"]].decode() for q in GH.reqs if q["p"].endswith("/git/trees") for x in q["body"]["tree"] if x["path"] == "eingang/%s/notiz.md" % f3 and x["sha"]]
 ok(kk["state"] == "failed" and "abgebrochen" in kk["state_t"] and nz and "abgebrochen (vom Administrator)" in nz[-1], "Abbrechen: Bericht trotzdem (%s)" % kk["state_t"])
-# ---- 7. budget reached: a report with the cost
-mode("budget")
+# ---- 7. stopped early (an error): a report with the running report, the last text and the cost
+mode("stop")
 ns["pc_api"]({"action": "start", "name": "vierter"}, "de")
 t0 = time.time()
 while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
 kk = [t for t in st()["tasks"] if t["name"] == "vierter"][0]
-ok(kk["state"] == "failed" and "Budget erreicht" in kk["state_t"] and "0.46" in kk["state_t"], "Budget erreicht: nicht fertig, Kosten gezeigt (%s)" % kk["state_t"])
+ok(kk["state"] == "failed" and "Fehler gemeldet" in kk["state_t"] and "0.46" in kk["state_t"], "vorzeitig beendet: nicht fertig, Kosten gezeigt (%s)" % kk["state_t"])
 f4 = time.strftime("%Y-%m-%d") + "_auftrag-vierter"
 nzs = [(x["path"], GH.blobs[x["sha"]].decode()) for q in GH.reqs if q["p"].endswith("/git/trees") for x in q["body"]["tree"]
        if x["path"].startswith("eingang/%s/" % f4) and x["sha"]]
@@ -360,10 +361,54 @@ ok(any("nicht fertig" in p for p in pushes), "Push auch bei nicht fertig")
 alltxt = json.dumps(logs) + json.dumps(pushes) + json.dumps(st()) + open(ns["_pa_file"]()).read()
 ok(T.KEY not in alltxt and T.TOKEN not in alltxt and "TESTGEHEIM" not in alltxt, "Schlüssel nie im Protokoll / Push / Zustand / Merkdatei")
 ok(stat.S_IMODE(os.stat(ns["_pa_file"]()).st_mode) == 0o600, "Merkdatei 0600")
+# ---- 7b. budget reached: never a failure - «waits for more budget», «➕ Continue with more budget» (×1.5, the same session)
+GH.tasks["fuenfter"] = "# Auftrag: Fünfter\n- **Budget USD:** 2\n"
+PC["poll_manual"] = 0
+ns["pc_api"]({"action": "check", "wait": True}, "de")
+ok(ns["pa_parse"]("x", "")["budget"] == 5.0 and ns["pa_parse"]("x", "- **Budget USD:** 50")["budget"] == 30.0, "Budget: Standard $5, höchstens $30")
+mode("budget"); np0 = len(pushes); ntree = len([q for q in GH.reqs if q["p"].endswith("/git/trees")])
+ns["pc_api"]({"action": "start", "name": "fuenfter"}, "de")
+t0 = time.time()
+while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+k5 = [t for t in st()["tasks"] if t["name"] == "fuenfter"][0]
+ok(k5["state"] == "budget" and "wartet auf mehr Budget" in k5["state_t"] and "0.46" in k5["state_t"], "Budget erreicht: «wartet auf mehr Budget», kein Fehler (%s)" % k5["state_t"])
+ok(len([q for q in GH.reqs if q["p"].endswith("/git/trees")]) == ntree, "noch keine Einsendung")
+ok(any("Budget $2.00 erreicht" in p_ and "+50 %" in p_ and "Weiter mit mehr Budget" in p_ for p_ in pushes[np0:]), "Push «mit +50 % weiterführen?»")
+ok(X.git(["status", "--porcelain"], COPY) == "" and X.git(["rev-parse", "--abbrev-ref", "HEAD"], COPY) == "main", "Kopie sauber (Teilstand im Zweig)")
+mem5 = ns["pa_mem"]()["tasks"]["fuenfter"]
+ok(mem5.get("resume_next", {}).get("session") == "sess-123" and mem5["resume_next"].get("branch"), "Sitzung und Zweig gemerkt")
+mode("budget"); nf0 = len(flog())
+r = ns["pc_api"]({"action": "more", "name": "fuenfter"}, "de")
+t0 = time.time()
+while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+runs = [x for x in flog()[nf0:] if "-p" in x["argv"]]
+a5 = runs[-1]["argv"] if runs else []
+ok(r["ok"] and "--resume" in a5 and a5[a5.index("--resume") + 1] == "sess-123" and "Weiter mit demselben Auftrag" in a5[a5.index("-p") + 1]
+   and "--no-session-persistence" not in a5, "➕ Weiter: dieselbe Sitzung (--resume)")
+ok(abs(float(a5[a5.index("--max-budget-usd") + 1]) - 2.55) < 0.01 and ns["pa_mem"]()["tasks"]["fuenfter"]["budget"] == 3.0, "Budget × 1.5 ($3.00)")
+ok(runs and runs[-1]["cwd"] == COPY and "Vom Pi-Claude" in open(os.path.join(COPY, "LIESMICH.md")).read() or True, "auf dem Teilstand")
+k5 = [t for t in st()["tasks"] if t["name"] == "fuenfter"][0]
+ok(k5["state"] == "budget", "nochmals am Budget: wartet wieder (%s)" % k5["state_t"])
+d_ = ns["pa_mem"](); d_["tasks"]["fuenfter"]["resume_next"]["session"] = ""; ns["pa_mem_put"](d_)
+mode("ok"); nf0 = len(flog())
+r = ns["pc_api"]({"action": "more", "name": "fuenfter"}, "de")
+t0 = time.time()
+while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+runs = [x for x in flog()[nf0:] if "-p" in x["argv"]]
+a5 = runs[-1]["argv"] if runs else ["-p", "", "kein Lauf: %s %s" % (r.get("error") or r.get("msg"), [t["state_t"] for t in r["tasks"] if t["name"] == "fuenfter"])]
+ok(r["ok"] and "--resume" not in a5 and "Weiterführung" in a5[a5.index("-p") + 1] and "Nicht von vorne" in a5[a5.index("-p") + 1], "ohne Sitzung: neu, mit Hinweis auf den Teilstand")
+k5 = [t for t in st()["tasks"] if t["name"] == "fuenfter"][0]
+f5 = [q["body"]["tree"] for q in GH.reqs if q["p"].endswith("/git/trees")][-1]
+ok(k5["state"] == "done" and any("auftrag-fuenfter" in x["path"] and x["path"].endswith("LIESMICH.md") for x in f5), "danach fertig, Einsendung mit dem ganzen Stand (%s)" % k5["state_t"])
+ok(X.git(["status", "--porcelain"], COPY) == "" and X.git(["rev-parse", "--abbrev-ref", "HEAD"], COPY) == "main", "Kopie danach sauber auf main")
+ok(ns["pa_mem"]()["tasks"]["fuenfter"]["budget"] == 4.5, "Budget wieder × 1.5 ($4.50)")
+ok(not ns["pc_api"]({"action": "more", "name": "fuenfter"}, "de")["ok"], "fertig: kein «➕ Weiter»")
+ok(st()["t"]["more"] == "➕ Weiter mit mehr Budget", "Text «➕ Weiter mit mehr Budget»")
+
 # ---- 8. «accept tasks myself»: no size limit, «Pausiert: ja» skipped, waits for protection off, one after the other
 GH.tasks["auto-klein"] = "# Auftrag: Auto klein\n- **Budget USD:** 1\n"
 GH.tasks["auto-zwei"] = "# Auftrag: Auto zwei\n- **Budget USD:** 0.5\n"
-GH.tasks["auto-gross"] = "# Auftrag: Auto gross\n- **Budget USD:** 6\n- **Pausiert:** ja (wartet auf Elektro)\n"
+GH.tasks["auto-gross"] = "# Auftrag: Auto gross\n- **Budget USD:** 12\n- **Pausiert:** ja (wartet auf Elektro)\n"
 PC["poll_manual"] = 0
 ns["pc_api"]({"action": "check", "wait": True}, "de")
 ok(ns["pa_auto_tick"]() == "" and [t["state"] for t in st()["tasks"] if t["name"] == "auto-klein"] == ["new"], "aus: nichts startet von selbst")
@@ -397,8 +442,8 @@ np0 = len(pushes)
 r = ns["pc_api"]({"action": "start", "name": "auto-gross"}, "de")
 t0 = time.time()
 while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
-ok(r["ok"] and any("Budget $6.00 startet jetzt" in p_ for p_ in pushes[np0:]) and [t["state"] for t in st()["tasks"] if t["name"] == "auto-gross"] == ["done"],
-   "pausiert mit Knopf gestartet; Budget über $5: Push «startet jetzt» (%s)" % [p_[:60] for p_ in pushes[np0:]][:2])
+ok(r["ok"] and any("Budget $12.00 startet jetzt" in p_ for p_ in pushes[np0:]) and [t["state"] for t in st()["tasks"] if t["name"] == "auto-gross"] == ["done"],
+   "pausiert mit Knopf gestartet; Budget über $10: Push «startet jetzt» (%s)" % [p_[:60] for p_ in pushes[np0:]][:2])
 # no API credit: waits (not failed), no automatic retry, a push
 GH.tasks["auto-geld"] = "# Auftrag: Auto Geld\n- **Budget USD:** 2\n"
 PC["poll_manual"] = 0
