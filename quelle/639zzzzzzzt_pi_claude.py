@@ -37,6 +37,9 @@
 #               sobald der Schutz aus ist und kein Alarm läuft (pa_auto_tick, alle 30 s), nacheinander, nie zwei. Teurere brauchen weiter
 #               «▶ Starten»; das Monatsbudget gilt (pa_check_start). Push «▶ gestartet» und am Ende «✓ fertig» / «⚠ nicht fertig».
 #               Kann ein Auftrag nicht starten (z. B. kein Schlüssel), wird er nicht immer wieder versucht (auto_skip).
+#  Neustart     Das automatische Update wartet, solange ein Auftrag läuft (update_wait_reason, Teil 390; höchstens Zeitlimit + 15 Min.,
+#               Zeile im Protokoll). Wird ein Auftrag trotzdem unterbrochen (Strom, Neustart von Hand): beim nächsten Start kommen die
+#               halben Änderungen in den Zweig auftrag-<name>-<Zeit>-abgebrochen, die Kopie wieder sauber auf main, Push (pa_rescue).
 # Test: werkzeuge/pi_claude_test.py (nachgestelltes `claude` als Skript, nachgestelltes GitHub, HOME in einem Temp-Ordner).
 # ----------------------------------------------------------------------------
 PC_PATHS = ("/api/piclaude",)
@@ -50,6 +53,21 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzt_pi
     if role != "admin" and path in PC_PATHS:
         return False
     return _role_allows_pc(role, path, method, d, perms)
+
+
+_update_wait_reason_pc = update_wait_reason
+
+
+# wraps: update_wait_reason
+def update_wait_reason():                                        # + 639zzzzzzzt_pi_claude: the automatic update waits for a task
+    r = _update_wait_reason_pc()
+    if r:
+        return r
+    f = globals().get("pa_update_wait")                          # in the data file; without it no task runs
+    try:
+        return f() if callable(f) else ""
+    except Exception:
+        return ""
 
 
 PC_JS = r"""
@@ -90,6 +108,7 @@ PC_JS = r"""
       const bb = E("div", "btns");
       const b = (txt, cls, d) => { const x = E("button", cls, txt); x.type = "button"; x.onclick = () => act(d); bb.appendChild(x); return x; };
       if (k.state === "new") { b(tt.start, "pc-start", {action: "start", name: k.name}).disabled = !j.can || !!j.running; b(tt.decline, "sec pc-decline", {action: "decline", name: k.name}); }
+      if (k.state === "failed" || k.state === "cancelled") b(tt.retry, "pc-retry", {action: "retry", name: k.name}).disabled = !j.can || !!j.running;
       if (k.state === "waiting" || k.state === "running") b(tt.cancel, "sec pc-cancel", {action: "cancel", name: k.name});
       if (bb.children.length) w.appendChild(bb);
       if (k.link) { const a = E("a", "", k.link); a.href = k.link; a.target = "_blank"; a.rel = "noopener"; a.style.overflowWrap = "anywhere"; w.appendChild(a); }
@@ -842,6 +861,18 @@ def _pa_poll_loop():
 
 
 # ---- tasks: start, wait, run ----------------------------------------------------------------------------------------------------------
+def pa_update_wait():
+    """"" or why the automatic update waits: a task is running (at most its time limit + 15 min for the submission)"""
+    n = PC.get("run")
+    if not n:
+        return ""
+    t = pa_mem()["tasks"].get(n) or {}
+    t0 = float(t.get("t_run") or t.get("t_start") or 0)
+    if t0 and time.time() - t0 > PA_RUN_S + 900:
+        return ""
+    return "a Claude Code task is running («%s»)" % n
+
+
 def pa_ready():
     """"" = may work now, otherwise the English reason to wait"""
     if CFG.get("armed"):
@@ -949,6 +980,25 @@ def pa_start(name, auto=False):
         pa_push(trf("▶ Task started: «{t}» (budget ${b}, accepted automatically)", cur_lang(), t=t.get("title") or name, b="%.2f" % float(t.get("budget") or PA_DEF_BUDGET)))
     threading.Thread(target=_pa_worker, args=(name,), daemon=True, name="pi-claude-task").start()
     return True, "Task «{t}» started - it waits while the protection is on or an alarm runs."
+
+
+def pa_retry(name):
+    """«↻ Start again» for a task that did not finish (failed / cancelled): back to new, then like «▶ Start» (same conditions)"""
+    n = str(name or "")
+    with PC["lock"]:
+        t = pa_mem()["tasks"].get(n)
+        if not t or t.get("state") not in ("failed", "cancelled"):
+            return False, "unknown task"
+        if PC["run"]:
+            return False, "Another task is running."
+        old = {k: t.get(k) for k in ("state", "err", "ref", "link", "auto_skip", "auto")}
+        pa_task_set(n, state="new", err="", ref="", link="", auto_skip="", auto=False)
+    ok_, m = pa_start(n)
+    if not ok_:
+        pa_task_set(n, **old)                                        # not started: as it was (the reason is shown)
+        return False, m
+    log_event("sys", "Claude Code: task «%s» started again by the administrator" % n)
+    return True, m
 
 
 def pa_decline(name):
@@ -1274,9 +1324,9 @@ def pa_submit(path, name, t, res, ch, base_short, base_ct, budget):
     return True, "einsendung/" + folder
 
 
-def pa_park(path, name, base):
-    """the changes of the run stay in the copy in the branch auftrag-<name>-<time>; main goes back to where it was"""
-    br = "auftrag-%s-%s" % (name, time.strftime("%Y%m%d-%H%M%S"))
+def pa_park(path, name, base, tag=""):
+    """the changes of the run stay in the copy in the branch auftrag-<name>-<time>[-<tag>]; main goes back to where it was"""
+    br = "auftrag-%s-%s%s" % (name, time.strftime("%Y%m%d-%H%M%S"), "-" + tag if tag else "")
     gd = os.path.join(path, ".git")
     if os.path.exists(os.path.join(gd, "MERGE_HEAD")):              # Claude may merge now: a merge left half done is stopped
         dk_run(["merge", "--abort"], path)
@@ -1290,6 +1340,40 @@ def pa_park(path, name, base):
     dk_run(["switch", "main"], path)
     dk_run(["reset", "--keep", base], path)
     return br
+
+
+def pa_rescue(broke):
+    """after a restart in the middle of a task: its half changes into the branch auftrag-<name>-<time>-abgebrochen, the copy clean
+    again on main (like «Save and refresh»), a push to the owner"""
+    time.sleep(float(os.environ.get("MW_TEST_PA_RESCUE_S") or 20))
+    path, why = dk_check_dir()
+    if why or not os.path.isdir(os.path.join(path or "/nix", ".git")):
+        return
+    for name, title, base in broke:
+        with DK["lock"]:
+            if DK["busy"] or DK["rbusy"]:
+                continue
+            DK.update(busy="task")
+        try:
+            i = dk_info(path)
+            if not base:
+                rc, o = dk_run(["rev-parse", "refs/remotes/origin/main"], path)
+                base = o.strip() if rc == 0 else ""
+            if not i.get("dirty") and i.get("branch") == "main" and (not base or i.get("head") == base):
+                continue                                             # nothing half done
+            br = pa_park(path, name, base or "HEAD", tag="abgebrochen")
+            ok_ = bool(br) and not dk_info(path).get("dirty") and dk_info(path).get("branch") == "main"
+            pa_task_set(name, branch=br)
+            log_event("sys", "Claude Code: task «%s» was interrupted - half changes saved in the branch %s, copy %s" % (name, br or "-", "clean" if ok_ else "NOT clean"))
+            if br:
+                pa_push("⚠ " + trf("Claude Code: task «{t}» was interrupted (MoveEye restarted) - the half changes are on the Pi in the branch {br}, the developer copy is clean again.",
+                                   cur_lang(), t=title, br=br))
+        except Exception as e:
+            log_event("sys", "Claude Code: rescue of task «%s» failed (%s)" % (name, e.__class__.__name__))
+        finally:
+            with DK["lock"]:
+                if DK.get("busy") == "task":
+                    DK["busy"] = ""
 
 
 def _pa_finish(name, state, **kw):
@@ -1328,6 +1412,7 @@ def _pa_worker(name):
                 return _pa_finish(name, "failed", err="git is working on the copy …")
             DK.update(busy="task", msg="", err="", fmt={})
         base, base_short, base_ct = i.get("head", ""), i.get("short", "?"), i.get("ct", 0)
+        pa_task_set(name, base=base)                                 # for a restart in the middle: the copy goes back to it
         budget = pa_budget(t)
         pa_task_set(name, state="running", wait="", budget_used=budget, t_run=int(time.time()))
         log_event("sys", "Claude Code: task «%s» runs (budget $%.2f, Claude Code %s)" % (name, budget, pc_version() or "?"))
@@ -1429,7 +1514,7 @@ def pc_state(lang=None):
             "t": {k: tr(v, L) for k, v in (("setup", "🤖 Set up Claude Code"), ("how", "With the API key (costs go to the key, not to your subscription):"),
                                            ("confirm", "Take over the Anthropic key stored in MoveEye into ~/.config/claude-api/key (only readable by you) and create the shortcut claude-api? Normal «claude» stays with your subscription."),
                                            ("tasks", "📋 Tasks for Claude Code"), ("check", "🔄 Check now"), ("none", "No open tasks."), ("start", "▶ Start"),
-                                           ("decline", "Decline"), ("cancel", "⏹ Cancel"), ("install", "⬇ Install Claude Code"), ("auto", "🤖 Accept tasks myself"), ("amax", "up to a budget of $"),
+                                           ("decline", "Decline"), ("cancel", "⏹ Cancel"), ("install", "⬇ Install Claude Code"), ("retry", "↻ Start again"), ("auto", "🤖 Accept tasks myself"), ("amax", "up to a budget of $"),
                                            ("anote", "On: new tasks up to this budget start without your click as soon as the protection is off and there is no alarm, one after the other. More expensive ones still need «▶ Start». The monthly budget of the cloud costs applies. The result comes as before as a submission, push and chat line."),
                                            ("tnote", "Runs only after your click; only while the protection is off and there is no alarm (otherwise it waits). Claude Code works in the developer copy, the result comes as a submission (einsendung/…)."))}
                   | {"iconfirm": trf("Install Claude Code? MoveEye loads the official installation script from claude.ai (https://claude.ai/install.sh) and runs it as user {u}, without sudo (at most 10 minutes).", L, u=pc_user())}}
@@ -1452,6 +1537,8 @@ def pc_api(d, lang=None):
         ok_, m = pa_start((d or {}).get("name"))
     elif a == "auto":
         ok_, m = pa_auto_set((d or {}).get("on"), (d or {}).get("max"))
+    elif a == "retry":
+        ok_, m = pa_retry((d or {}).get("name"))
     elif a == "decline":
         ok_, m = pa_decline((d or {}).get("name"))
     elif a == "cancel":
@@ -1495,12 +1582,17 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzzzzt_p
             return reply(st, 200 if st.get("ok") else 400)
         return reply(pc_state(L))
 
+    broke = []
     with PC["lock"]:                                            # a task that ran when MoveEye stopped: not finished
         dd = pa_mem()
         for n, t in dd["tasks"].items():
             if t.get("state") in ("waiting", "running", "sending"):
+                if t.get("state") in ("running", "sending"):
+                    broke.append((n, t.get("title") or n, t.get("base") or ""))
                 t.update(state="failed", err="MoveEye was restarted during the task", t_end=int(time.time()))
         pa_mem_put(dd)
+    if broke and not dk_on_host():
+        threading.Thread(target=pa_rescue, args=(broke,), daemon=True, name="pi-claude-rescue").start()
     if not PC["auto"] and not dk_on_host() and (os.environ.get("MW_TEST_PA_FIRST") or _is_pi() or os.path.isdir(os.path.join(dk_check_dir()[0] or "/nix", ".git"))):
         PC["auto"] = True
         threading.Thread(target=_pa_poll_loop, daemon=True, name="pi-claude-tasks").start()
@@ -1585,6 +1677,11 @@ def _pc_tk_panel(app, sbody):
                 b = ttk.Frame(f); b.pack(fill="x")
                 ttk.Button(b, text=j["t"]["start"], command=lambda n=k["name"]: paint(pc_api({"action": "start", "name": n}))).pack(side="left", expand=True, fill="x", padx=(0, 4))
                 ttk.Button(b, text=j["t"]["decline"], command=lambda n=k["name"]: paint(pc_api({"action": "decline", "name": n}))).pack(side="left", expand=True, fill="x")
+            elif k["state"] in ("failed", "cancelled"):
+                rb = ttk.Button(f, text=j["t"]["retry"], command=lambda n=k["name"]: paint(pc_api({"action": "retry", "name": n})))
+                rb.pack(fill="x")
+                if not j["can"] or j["running"]:
+                    rb.state(["disabled"])
             elif k["state"] in ("waiting", "running"):
                 ttk.Button(f, text=j["t"]["cancel"], command=lambda: paint(pc_api({"action": "cancel"}))).pack(fill="x")
         e = j.get("error") or j.get("err")
@@ -1869,6 +1966,12 @@ _HX_PC = {
         "Attivo: i nuovi incarichi fino a questo budget partono senza il tuo clic appena la protezione è spenta e non c’è un allarme, uno dopo l’altro. Quelli più cari richiedono ancora «▶ Avvia». Vale il budget mensile dei costi cloud. Il risultato arriva come prima come invio, notifica e riga nella chat.",
         "Activà: novas incumbensas fin a quest budget cumenzan senza tes clic, uschè spert ch’il protecziun è deactivà e nagin alarm va, ina suenter l’autra. Pli charas dovran vinavant «▶ Cumenzar». Il budget mensil dals custs cloud vala. Il resultat vegn sco fin uss sco tramessa, push e lingia en il chat."),
     "not started automatically": ("nicht selbst gestartet", "pas démarrée automatiquement", "non avviato automaticamente", "betg cumenzà automaticamain"),
+    "Claude Code: task «{t}» was interrupted (MoveEye restarted) - the half changes are on the Pi in the branch {br}, the developer copy is clean again.": (
+        "Claude Code: Auftrag «{t}» wurde unterbrochen (MoveEye neu gestartet) – die halben Änderungen liegen auf dem Pi im Zweig {br}, die Entwickler-Kopie ist wieder sauber.",
+        "Claude Code : la tâche «{t}» a été interrompue (MoveEye redémarré) – les modifications partielles sont sur le Pi dans la branche {br}, la copie de développement est de nouveau propre.",
+        "Claude Code: l’incarico «{t}» è stato interrotto (MoveEye riavviato) – le modifiche parziali sono sul Pi nel ramo {br}, la copia per sviluppo è di nuovo pulita.",
+        "Claude Code: l’incumbensa «{t}» è vegnida interrutta (MoveEye reaviada) – las midadas mezzas èn sin il Pi en il rom {br}, la copia da svilup è puspè netta."),
+    "↻ Start again": ("↻ Nochmal starten", "↻ Relancer", "↻ Riavvia", "↻ Cumenzar danovamain"),
     "accepted automatically": ("selbst angenommen", "acceptée automatiquement", "accettato automaticamente", "acceptà automaticamain"),
 }
 for _k, _v in _HX_PC.items():

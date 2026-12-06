@@ -367,12 +367,12 @@ ok(r["ok"] and r["auto"] and r["auto_max"] == 3.0 and "an (bis $3.00)" in r["msg
 C["armed"] = True
 ok(ns["pa_auto_tick"]() == "" and not PC["run"], "Schutz an: wartet (startet nicht)")
 C["armed"] = False
-mode("sleep"); np0 = len(pushes)
+mode("sleep"); np0 = len(pushes); nf0 = len(flog())
 n1 = ns["pa_auto_tick"]()
 ok(n1 == "auto-klein" and PC["run"] == "auto-klein", "Schutz aus: der älteste passende Auftrag startet ohne Klick (%s)" % n1)
 ok(any("Auftrag gestartet: «Auto klein»" in p_ and "selbst angenommen" in p_ for p_ in pushes[np0:]), "Push «▶ Auftrag gestartet»")
 t0 = time.time()
-while time.time() - t0 < 20 and not any("-p" in x["argv"] and x["mode"] == "sleep" for x in flog()[-3:]): time.sleep(0.2)
+while time.time() - t0 < 30 and not any("-p" in x["argv"] and x["mode"] == "sleep" for x in flog()[nf0:]): time.sleep(0.2)
 ok(ns["pa_auto_tick"]() == "", "nie zwei gleichzeitig")
 ns["pc_api"]({"action": "cancel"}, "de")
 t0 = time.time()
@@ -390,6 +390,53 @@ r = ns["pc_api"]({"action": "auto", "on": True, "max": 99}, "de")
 ok(r["auto_max"] == 10.0, "Grenze höchstens $10")
 r = ns["pc_api"]({"action": "auto", "on": False}, "de")
 ok(not r["auto"] and "aus" in r["msg"], "ausschalten")
+# ---- 8b. «↻ Start again» for a task that did not finish
+kk = [t for t in st()["tasks"] if t["name"] == "auto-klein"][0]
+ok(kk["state"] in ("failed", "cancelled"), "auto-klein nicht fertig (%s)" % kk["state"])
+r = ns["pc_api"]({"action": "retry", "name": "auto-zwei"}, "de")
+ok(not r["ok"], "fertige Aufträge: kein Nochmal")
+DK["busy"] = "x"; PC["run"] = "anderer"
+r = ns["pc_api"]({"action": "retry", "name": "auto-klein"}, "de")
+ok(not r["ok"] and "anderer Auftrag" in r["error"] and [t["state"] for t in r["tasks"] if t["name"] == "auto-klein"] == [kk["state"]], "läuft schon einer: nicht gestartet, Zustand bleibt")
+DK["busy"] = ""; PC["run"] = None
+os.environ["MW_TEST_CLAUDE_PATH"] = NOC
+r = ns["pc_api"]({"action": "retry", "name": "auto-klein"}, "de")
+ok(not r["ok"] and "nicht installiert" in r["error"] and [t["state"] for t in r["tasks"] if t["name"] == "auto-klein"] == [kk["state"]], "gleiche Bedingungen wie «▶ Starten»")
+os.environ["MW_TEST_CLAUDE_PATH"] = CB
+mode("ok"); nf0 = len(flog())
+r = ns["pc_api"]({"action": "retry", "name": "auto-klein"}, "de")
+ok(r["ok"] and "gestartet" in r["msg"], "«↻ Nochmal starten» (%s)" % (r.get("msg") or r.get("error")))
+t0 = time.time()
+while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+kk = [t for t in st()["tasks"] if t["name"] == "auto-klein"][0]
+ok(kk["state"] == "done" and len([x for x in flog()[nf0:] if "-p" in x["argv"]]) == 1, "nochmal gelaufen und fertig (%s)" % kk["state_t"])
+ok(st()["t"]["retry"] == "↻ Nochmal starten", "Text «↻ Nochmal starten»")
+
+# ---- 9. the automatic update waits for a task; a task broken off by a restart: half changes saved, the copy clean
+import inspect
+ok("update_wait_reason()" in inspect.getsource(ns["UpdateWatcher"].auto_install) if "UpdateWatcher" in ns else True, "Teil 390: das automatische Update fragt update_wait_reason")
+ok(ns["update_wait_reason"]() == "", "kein Auftrag: das Update wartet nicht")
+ns["pa_task_set"]("halb", state="running", title="Halb fertig", t_run=int(time.time()), base=base)
+PC["run"] = "halb"
+w_ = ns["update_wait_reason"]()
+ok("Claude Code task" in w_ and "halb" in w_, "Auftrag läuft: das automatische Update wartet (%s)" % w_)
+ns["pa_task_set"]("halb", t_run=int(time.time()) - 3 * 3600)
+ok(ns["update_wait_reason"]() == "", "höchstens bis zum Zeitlimit (+15 Min.)")
+PC["run"] = None
+os.environ["MW_TEST_PA_RESCUE_S"] = "0"
+open(os.path.join(COPY, "LIESMICH.md"), "a").write("halb\n")
+X.git(["-c", "user.name=C", "-c", "user.email=c@x", "commit", "-qam", "halb"], COPY)
+open(os.path.join(COPY, "quelle", "halb_neu.py"), "w").write("x = 1\n")
+ok(X.git(["status", "--porcelain"], COPY) != "" and X.git(["rev-parse", "HEAD"], COPY) != base, "Kopie mit halben Änderungen (Commit + neue Datei)")
+np0 = len(pushes)
+ns["pa_rescue"]([("halb", "Halb fertig", base)])
+ok(X.git(["rev-parse", "HEAD"], COPY) == base and X.git(["status", "--porcelain"], COPY) == "" and X.git(["rev-parse", "--abbrev-ref", "HEAD"], COPY) == "main",
+   "nach dem Neustart: Kopie wieder sauber auf main")
+brs = [b_.strip("* ") for b_ in X.git(["branch", "--list", "auftrag-halb-*-abgebrochen"], COPY).split()]
+ok(brs and "quelle/halb_neu.py" in X.git(["show", "--name-only", "--format=", brs[-1]], COPY) and "halb" in X.git(["show", brs[-1] + ":LIESMICH.md"], COPY),
+   "halbe Änderungen im Zweig auftrag-halb-…-abgebrochen (%s)" % brs)
+ok(any("unterbrochen" in p_ and "abgebrochen" in p_ for p_ in pushes[np0:]), "Push an den Besitzer")
+ok(not DK["busy"], "Kopie danach frei")
 ok(ns["pi_claude_selftest"](), "Selbsttest des Teils")
 print("RESULT " + json.dumps(K.FEHLER))
 '''

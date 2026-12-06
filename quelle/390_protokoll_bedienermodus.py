@@ -456,6 +456,11 @@ def _verify_program(data, want_version, sha=""):
     return ""
 
 
+def update_wait_reason():
+    """"" or why the AUTOMATIC update waits (parts wrap it, e.g. 639zzzzzzzt: a Claude Code task runs); never for an update by hand"""
+    return ""
+
+
 def update_install(version):
     """Fetch (if needed), check and start the chosen version. The program restarts itself (settings stay)."""
     if UPD["busy"]:
@@ -997,6 +1002,15 @@ class UpdateWatcher:
                 return
         except NameError:
             pass
+        try:
+            why = update_wait_reason()                    # 06.12.2026: e.g. a Claude Code task (639zzzzzzzt), at most its time limit
+        except Exception:
+            why = ""
+        if why:
+            if getattr(self, "_waitlog", None) != (v, why):
+                self._waitlog = (v, why)
+                log_event("sys", f"Automatic update to version {v} waits: {why}")
+            return
         try:
             with open(os.path.join(DATA_DIR, "update_bad.json")) as f:
                 if json.load(f).get("version") == v:
