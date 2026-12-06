@@ -33,3 +33,7 @@ Der Ruhemodus (Kamera, Erkennung, Alarme pausieren → wenig CPU) hängt heute a
 
 `bauen.py --pruefen`, `ci_lauf.py --pruefen`, Selbsttest, betroffene Tests (`pi_claude_test.py --nur a`, Tests der Werkzeugseite /
 Spielecke); grosse Tests laufen danach auf GitHub.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_ruhemodus-einfach` · Kosten $0.0718 · 06.12.2026 22:53
