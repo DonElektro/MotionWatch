@@ -4,7 +4,7 @@ _Automatisch erzeugt von `werkzeuge/landkarte.py` bei jedem Bau (`python3 werkze
 
 Bearbeitet wird in `quelle/` (nie die gebaute Datei `webcam_bewegung_X_Y_Z.py`). Alle Teile sind zusammen *ein* Programm (gemeinsame Namen, keine Importe). Suchen: `grep -n "def name" quelle/*.py`. Regeln: `CLAUDE.md` (Pi-Claude: `CLAUDE_PI.md`), Teile-Liste mit Kurztext: `quelle/LIESMICH.md`.
 
-## quelle/ – 383 Teile
+## quelle/ – 384 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf.
 
@@ -29,7 +29,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Funktionen: `wp_text`, `wp_add`, `default_relays`, `quick_rec`, `quick_photo`, `patrol_status_text`, `quick_patrol`, `manual_active`, `move_camera`, `stick_camera`, `push_alert`, `log_important`, `log_event`
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+420)
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 207 Teilen
+- genutzt von: 208 Teilen
 
 ### `030_zonen_anwesenheit_zeitplaene.py` · 1097 Zeilen
 Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
@@ -43,7 +43,7 @@ Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
 Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay); 200_erkennung_videoquellen (_clean_ip_sources) · +10 Teile
-- genutzt von: 152 Teilen
+- genutzt von: 153 Teilen
 
 ### `041_benutzer_zugang.py` · 434 Zeilen
 Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einmal-Link), Push pro Benutzer, Geräte pro Benutzer.
@@ -56,7 +56,7 @@ Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einm
 Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 124 Teilen
+- genutzt von: 125 Teilen
 
 ### `060_sicherung_schutz_klima.py` · 1345 Zeilen
 Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier.
@@ -791,7 +791,7 @@ Zusatz-Bildschirm GeekMagic SmallTV Ultra (Status, Alarmbild, Spiel-Anzeige, Nac
 - Klassen: `StvDev` (6 Methoden)
 - Routen: `/api/smalltv (POST)`, `/api/smalltv/img/<sid>.jpg`
 - nutzt: 285_simwerte (sim_now, simval_live, simvals_take); 415_entfernung_gehtest (dist_round, person_dist_m, walktest_on); 065_nachrichten (msglog_add, msglog_list); 180_ki_tierarten_helfer_tunnel (species_for, species_update); 553_smalltv_wechsel (stv_render_alarm_gif, stv_rot_plan); 066_alarm_extras (alarm_ctx_note); 070_hardware_servos_licht (is_dark); 110_netz_wlan (wifi_ip) · +5 Teile
-- genutzt von: 74 Teilen
+- genutzt von: 75 Teilen
 
 ### `553_smalltv_wechsel.py` · 324 Zeilen
 SmallTV «Live-Bild und Wechsel» (Entscheide Besitzer 30.10.2026 Abend): tagsüber alle 30 s Live-Bild ↔ Akku und Strom, Alarm als animiertes GIF (60 s), danach das Standbild 5 min, Bilder pro Tag.
@@ -850,7 +850,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 ### `560_uebersetzungen_de.py` · 501 Zeilen
 Übersetzungen Deutsch.
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`
-- genutzt von: 213 Teilen
+- genutzt von: 214 Teilen
 
 ### `561_uebersetzungen_funnel.py` · 143 Zeilen
 Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN für «Online-Spiel über Tailscale Funnel» (Teil 556, Web 544, Fenster 592).
@@ -883,7 +883,7 @@ Fenster auf dem Pi / PC (Tkinter).
 - Klassen: `tk` (0 Methoden), `Toggle` (5 Methoden), `Tip` (4 Methoden), `StickPad` (7 Methoden), `MoverPad` (6 Methoden), `Seg` (3 Methoden), `App` (168 Methoden)
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
 - nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, pause_program, update_check …) · +51 Teile
-- genutzt von: 84 Teilen
+- genutzt von: 85 Teilen
 
 ### `571_alarm_einstellungen.py` · 15 Zeilen
 Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster.
@@ -1501,7 +1501,7 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Routen: `/tausch`, `/tausch/`, `/api/tausch (POST)`, `/api/tausch/chunk (POST)`, `/api/tausch/text`, `/api/tausch/chat`, `/tausch/dl/<fid>`, `/tausch/svg/<fid>`, `/tausch/view/<fid>`, `/tausch/thumb/<fid>.jpg`, `/tausch/prev/<fid>.jpg`, `/g/<token>/tausch`, `/g/<token>/tausch/list`, `/g/<token>/tausch/text/<fid>`, `/g/<token>/tausch/chat/<fid>`, `/g/<token>/tausch/t/<fid>.jpg`, `/g/<token>/tausch/p/<fid>.jpg`
 - Einstellungen: `tausch_on`, `tausch_guest`, `tausch_push`, `tausch_block_exec`, `tausch_total_gb`, `tausch_file_mb`, `tausch_user_gb`, `tausch_free_gb`
 - nutzt: 041_benutzer_zugang (_users_ntfy_send, _users_ntfy_url, users_push_dispatch, users_push_wants); 050_meldungen_push (webpush_send, webpush_subs, webpush_supported); 040_speichern_passwort (user_get, user_perms); 420_webzugang_aufnahmen (_dev_kind, _mount_of); 578_sicher (sx_err, sx_req_lang); 060_sicherung_schutz_klima (Notifier); 074_servo_diagnose (_h); 090_system_fern_sichtungen (guest_ok) · +3 Teile
-- genutzt von: 14 Teilen
+- genutzt von: 15 Teilen
 
 ### `639zzd_bestimmen.py` · 1364 Zeilen
 «🌿 Bestimmen» im Datentausch – die Art auf einem Foto erkennen (Pflanze, Tier, Pilz, Insekt) mit BioCLIP 1 ganz auf dem Pi: die drei wahrscheinlichsten Arten mit deutschem und lateinischem Namen und Prozent, sonst die sichere Gattung / Familie; Modell einmal laden mit fester Prüfsumme, Rechnen in einem eigenen Prozess, Zwischenspeicher pro Datei, auch für Gäste.
@@ -1683,7 +1683,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Klassen: `HpErr` (1 Methoden)
 - Routen: `/api/homepage (POST)`, `/homepage`
 - nutzt: 300_werkzeuge_simulator3d (sim3d_fetch, sim3d_path, sim3d_ready, sim_manifest_load …); 639zzzze_produktbilder (pbild_apply, pbild_dir, pbild_meta); 574_anmelden_verschluesselt (seclogin_plain, seclogin_url); 074_servo_diagnose (_h); 639zzp_qr_karten (qrk_admin_ok); 639zzzf_funk (funk_page)
-- genutzt von: 6 Teilen
+- genutzt von: 7 Teilen
 
 ### `639zzzh_mikrofon_info.py` · 108 Zeilen
 kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 2026-11) – ausser eine Funktion, die das Mikrofon braucht, ist an.
@@ -2184,6 +2184,13 @@ Dateimanager im Digitalen Rucksack – Auswählen (Antippen, am PC Shift / Strg)
 - Einstellungen: `light_cool_on`, `light_max_min`, `light_pause_min`, `light_alarm_s`, `light_motion_s`, `light_ir_mig`
 - nutzt: 070_hardware_servos_licht (is_dark, lights_tick); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 040_speichern_passwort (_settings_migrations)
 
+### `639zzzzzzzzv_videos_holen.py` · 1032 Zeilen
+«🎬 Videos von GitHub» – fertige Videos des Workflows «Video erstellen» (video.yml) aus dem Repository Videos holen und in den Rucksack «Für alle › 🎬 Videos › Gus / Robi» legen (höchstens alle 15 Min. und per Knopf), Einstellungen › System (Web + Fenster, nur Administrator).
+- Funktionen: `vh_api_base`, `vh_repo`, `vh_token`, `vh_fp`, `vh_host`, `vh_quiet`, `_vh_file`, `vh_mem`, `vh_mem_set`, `vh_checked`, `vh_done`, `vh_done_add`, `vh_push`, `_vh_gh`, `_vh_url_ok`, `_vh_download`, `vh_why`, `vh_check`, `vh_folder`, `_vh_mkdirs`, `_vh_store`, `_vh_one`, `vh_can_fetch`, `_vh_done_msg`, `_vh_work`, `vh_fetch`, `vh_due`, `_vh_auto_worker`, `_vh_t`, `_vh_when`, `vh_state`, `vh_set_repo`, `vh_token_set`, `vh_switch`, `vh_api`, `role_allows`, `smalltv_routes`, `_vh_tk_build_section`, `_vh_tk_panel`, `_help_vh`, `vh_selftest`
+- Routen: `/api/videos (POST)`
+- Einstellungen: `video_fetch_on`, `video_fetch_repo`, `video_gh_token`
+- nutzt: 639zzc_datentausch (_tz_extra_room, _tz_folders_save, _tz_load, _tz_unique …); 639zzzh_homepage (hp_quiet)
+
 ### `640_start.py` · 181 Zeilen
 Start: Befehlszeile, Selbsttest, Programmstart.
 - nutzt: 140_autostart (autostart_check_boot, autostart_follow_version, autostart_refresh, boot_hotspot …); 390_protokoll_bedienermodus (_base_args, make_manifest, run_guard_start, run_paused …); 420_webzugang_aufnahmen (LoopRecorder, install_service, rtsp_watch, service_text …); 010_grundlagen (_on_sigterm, prepare_settings_file, set_data_dir); 110_netz_wlan (allow_wifi, local_ip, page_address); 040_speichern_passwort (load_settings, web_pw_active); 130_scharf_profile_modi (arm_tick, demo_start_arm); 180_ki_tierarten_helfer_tunnel (helper_server_start, tunnel_start) · +11 Teile
@@ -2469,6 +2476,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `versionen.py` – Versionsnummern der drei Spuren: 📷 MoveEye, 🎮 MoveEye Sim, 🧩 Gehäuse (Drei Spuren, Entscheid des Besitzers 03.11.2026).
 - `versionen_spuren_test.py` – Drei Spuren: «versionen.py --pruefen» in einem kleinen Ersatz-Repository (git, nur die Dateien mit Nummern, falsche ZIPs).
 - `versionshinweis_test.gd` – Test ohne Bild für den Versionshinweis (abgleich.gd, 3.44.2): Platz unten rechts im 3D-Bild bei 1920×1080 mit offenem
+- `videos_holen_test.py` – Test «🎬 Videos von GitHub» (Teil 639zzzzzzzzv): fertige Videos aus dem Repository Videos in den Rucksack «Nur für mich».
 - `vorlesen_test.py` – Test «📖 Vorlesen» und «👁 Datei-Ansicht» im Digitalen Rucksack (MoveEye Teil 639zzzzv) – ohne echte Stimme, ohne Lautsprecher.
 - `waermebild_pruefen_test.py` – Test «Wärmebild prüfen und reparieren» und robuster Start der Waveshare Thermal-90 / 44 (Teile 080, 230, 639zzzzzx).
 - `wandern_aufnahme_test.py` – Test «🥾 Wandern / Tour» (Teil 639zzzzzzw, Zweig W1) – ohne echte Kameras, ohne echte GoPro.
