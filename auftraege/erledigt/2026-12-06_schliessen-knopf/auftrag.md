@@ -38,3 +38,7 @@ Texte immer in de/fr/it/rm/en.
 - Wenn Playwright am Pi vorhanden ist: `python3 werkzeuge/schliessen_alle_test.py` (dauert ~6 Min.); sonst weglassen und im
   Bericht sagen. Den vollen Test macht danach GitHub.
 - Im Bericht: was erledigt ist, was offen blieb, welche Tests liefen.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_schliessen-knopf-2` · Kosten $2.1213 · 06.12.2026 22:46
