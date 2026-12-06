@@ -24,8 +24,12 @@ wurden aber als **«Ergebnis: fertig»** eingesandt – ohne eine geänderte Dat
    (z. B. «Vorgänger nicht fertig», «Exit 1», «aufhören»), dann Ergebnis **«nicht fertig: <Grund>»**, nicht «fertig». Allgemein:
    «fertig» nur, wenn Claude Code das ausdrücklich meldet; sonst «nicht fertig». Für reine Berichts-Aufträge zählt der neue Bericht
    als Änderung.
-3. Tests in `pi_claude_test.py`: Vorgänger abgebrochen → wartet; Vorgänger «fertig» → startet; Auftrag ohne Änderung, der aufhört →
-   «nicht fertig».
+3. **Alte Aufträge liefen nochmals** (06.12. 22:59–23:11 nach dem Update auf 4.44.0: menue-pruefen, nur-lesen-teil2,
+   schliessen-knopf-teil2 – längst erledigt). Ursache finden (Zustand pro Ordner nach Update / Arbeitsordner-Umbau verloren?)
+   und beheben: ein Ordner, zu dem es schon eine Einsendung `einsendung/*_auftrag-<ordner>` gibt (oder der in `auftraege/erledigt/`
+   liegt), gilt nie mehr als «neu» – auch ohne gespeicherten Zustand. Erneut nur über «↻ Nochmal starten».
+4. Tests in `pi_claude_test.py`: Vorgänger abgebrochen → wartet; Vorgänger «fertig» → startet; Auftrag ohne Änderung, der aufhört →
+   «nicht fertig»; Zustand gelöscht + Einsendung vorhanden → nicht neu.
 
 ## Wie testen
 
