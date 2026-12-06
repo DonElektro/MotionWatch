@@ -25,7 +25,7 @@ Features
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.43.1: Pi-Claude: «⬇ Claude Code installieren», Aufträge starten von selbst (ab Werk an, «Pausiert: ja»), «wartet auf
     Guthaben» / «wartet auf mehr Budget» mit «➕ Weiter», «↻ Nochmal starten», Update wartet auf laufenden Auftrag, Rettung nach
-    Neustart, Bericht auch bei Abbruch
+    Neustart, Bericht auch bei Abbruch; Gehäuse v6 Beta-4 (Scheinwerfer-Halter Runde 11, Lochbild geschätzt)
   * 4.43.0: Videos von GitHub in «Für alle › 🎬 Videos › Gus / Robi», Eigennamen in der Spracherkennung (Whisper-Hinweis,
     Korrektur, Regel Namen.md), ↻ Drehen / ⇋ Spiegeln auf jeder Kamera-Karte
   * 4.42.0: Claude Code auf dem Pi einrichten + Aufträge an den Pi-Claude (Code-Landkarte), Claude-Chat mit Kamera (nur auf
@@ -376,7 +376,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_43_1.zip"
-ZD_SHA256 = "23657202e1615bea3689d77dc883177600931bdac859613482d601778fef0670"
+ZD_SHA256 = "47d3f13befd8724163aa7460b064a5b123ebacb03148c2852ce9a3e010527d03"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -75719,8 +75719,8 @@ BAU3D_MODELLE_TRANSPORT = json.loads('[{"id":"kappe","gruppe":"base","aussen":fa
 
 
 
-GEH6_PIN = {'tag': 'geh6-beta-3', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 17160457, 'sha256': '1f04f9414ec44f4b4acc63abd7f9180d569c2e2773bb956c69f378de43f6d990', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-3/MoveEye_Gehaeuse_v6_Beta.zip'}
-GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 2567308, 'sha256': '0ecf62a57ebae9c6106ec000b12628800cb2e73ee1e2008453da9145b76ebf5f', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-3/gehaeuse_v6_beta.glb'}
+GEH6_PIN = {'tag': 'geh6-beta-4', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 17492631, 'sha256': 'ace93880e6002cc541c3f2d2063649a7a1d4a275f5cceb597b241d3c658bcff1', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-4/MoveEye_Gehaeuse_v6_Beta.zip'}
+GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 2694268, 'sha256': '2e55fb17697ffdf761bf6911e371dcacabddb2fea4ddd111f424a45c84d41878', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-4/gehaeuse_v6_beta.glb'}
 GEH6_BETA = json.loads(_zd('639vd_daten_v6_beta/GEH6_BETA', '{}'))
 GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 

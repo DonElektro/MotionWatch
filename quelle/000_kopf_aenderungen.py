@@ -652,7 +652,7 @@ Features
     infrared night picture - persons near the camera are now seen at night).
   * 4.43.1: Pi-Claude: «⬇ Claude Code installieren», Aufträge starten von selbst (ab Werk an, «Pausiert: ja»), «wartet auf
     Guthaben» / «wartet auf mehr Budget» mit «➕ Weiter», «↻ Nochmal starten», Update wartet auf laufenden Auftrag, Rettung nach
-    Neustart, Bericht auch bei Abbruch
+    Neustart, Bericht auch bei Abbruch; Gehäuse v6 Beta-4 (Scheinwerfer-Halter Runde 11, Lochbild geschätzt)
   * 4.43.0: Videos von GitHub in «Für alle › 🎬 Videos › Gus / Robi», Eigennamen in der Spracherkennung (Whisper-Hinweis,
     Korrektur, Regel Namen.md), ↻ Drehen / ⇋ Spiegeln auf jeder Kamera-Karte
   * 4.42.0: Claude Code auf dem Pi einrichten + Aufträge an den Pi-Claude (Code-Landkarte), Claude-Chat mit Kamera (nur auf
