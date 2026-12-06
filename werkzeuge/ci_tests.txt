@@ -137,6 +137,7 @@ live | 8  | -  | python3 werkzeuge/statusbox_test.py --datei "$MW" --bilder /tmp
 
 # ---------------------------------------------------------------------------------------------------- daten (Web)
 daten | 8 | -  | python3 werkzeuge/tausch_test.py --browser | Datentausch (Dateien, Texte mit Versionen, Chats, Rechte, Gäste, Grenzen, Hochladen in Stücken, Browser)
+daten | 6 | -  | python3 werkzeuge/dateimanager_test.py --browser | Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt: Auswählen + Leiste, Verschieben / Kopieren / Umbenennen / Ordner mit Inhalt, Für alle ⇄ Nur ich, Papierkorb 30 Tage mit Ablauf, Rückgängig, Namenskonflikt «(2)», Rechte, Pfad-Ausbruch, ZIP gestreamt, Ziehen & Ablegen, iPhone 390 px + PC)
 daten | 8 | -  | python3 werkzeuge/almanach_test.py --browser | Überlebens-Almanach (Knoten: Bild = Kreuzungsfolge, halbe Schläge sperren, Bildtexte; Koordinaten, Sonne / Mond; SOS-Lampe: Gäste, Grenzen, Erkennung; jede Seite bei 390 px)
 daten | 5 | -  | python3 werkzeuge/almanach_vorlesen_test.py --browser | 🔊 im Almanach mit der Piper-Stimme (Teil 639zzzzv_vorlesen_almanach – Adressen auch für Gäste, Rückfall ohne Piper / bei Fehler ohne alte Stimme, Zwischenspeicher; Browser 390 px: Ton über /almanach/vorlesen/ton, Leiste mit Laden / ⏸ / Stopp, Browser-Stimme mit Hinweis)
 daten | 6 | -  | python3 werkzeuge/bioclip_test.py --browser | «🌿 Bestimmen» im Datentausch (Ersatz-Modell, Rechte, Gäste, Laden mit Prüfsumme, Zwischenspeicher, besetzt, Browser)

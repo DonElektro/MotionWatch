@@ -87,6 +87,7 @@ TZ_MAX_OPEN_UPS = 6                                        # open uploads per pe
 TZ_STALE = 24 * 3600                                       # an upload without a piece for a day is thrown away
 TZ_PUSH_QUIET, TZ_PUSH_MAX = 90.0, 600.0                   # push: after 90 s without a new file, at the latest after 10 min
 TZ_GB = 1024 ** 3
+TZ_ACTIONS = {}                                            # more actions of POST /api/tausch: name -> fn(who, d, lang) -> (ok, error, extra) (639zzzzzzzt)
 TZ_MB = 1024 ** 2
 TZ = {"lock": threading.RLock(), "root": None, "files": None, "folders": None, "ups": {}, "rate": {}, "push": {},
       "thumbq": deque(), "thumb_run": False, "chats": {}, "waiters": {}, "waiting": 0, "push_run": False, "root_test": None, "pdftoppm": None}
@@ -1516,6 +1517,8 @@ def smalltv_routes(app, reply, body):                     # + 639zzc: /tausch, /
             ok, err, res = tausch_chat_post(who, str(d.get("id") or ""), d.get("text"), L)
         elif a in ("chat_edit", "chat_del"):
             ok, err = tausch_chat_change(who, str(d.get("id") or ""), _tz_int(d.get("n")), d.get("text") if a == "chat_edit" else None, L); res = {}
+        elif a in TZ_ACTIONS:                                # 639zzzzzzzt: move, copy, rename, trash, ZIP …
+            ok, err, res = TZ_ACTIONS[a](who, d, L)
         else:
             ok, err, res = False, tr("unknown action", L), {}
         return reply(dict(res, ok=ok, error=err or None), 200 if ok else 400)
@@ -1727,7 +1730,8 @@ if GUI_OK:                                                # the window: «📁 D
         f = _tz_tk_more_base(self, parent)
         skip = getattr(self, "_fk_more_row", None)       # 639zj: the full-width hint stays below the buttons
         i = len([w for w in f.grid_slaves() if w is not skip])
-        self._fbtn(f, "📁 " + tr("File exchange"), lambda: self._open_page("/tausch")).grid(row=i // 3, column=i % 3, sticky="ew", padx=(0, 6), pady=(0, 6))
+        self._fbtn(f, "📁 " + tr("File exchange") + " ↗", lambda: self._open_page("/tausch"),
+                   tip=tr("Opens in the browser: select, move, copy, rename, trash.")).grid(row=i // 3, column=i % 3, sticky="ew", padx=(0, 6), pady=(0, 6))
         return f
 
     # wraps: App._tk_more_bar (572, after 639w / 639zj)
@@ -1891,7 +1895,7 @@ Object.assign(I18N.de, /*TZDE*/{});
     else if (!S.jobs.some(x => x.err)) msg("");
     $("#tz-t-all").classList.toggle("on", S.area === "all"); $("#tz-t-mine").classList.toggle("on", S.area === "mine");
     const canUp = has("files_up") && j.on && !st.problem;
-    $("#tz-upb").hidden = !canUp; $("#tz-mkd").hidden = !(canUp && S.area === "all" && (!S.folder || (j.me && j.me.admin && tzClaude(S.folder)))); $("#tz-mkt").hidden = $("#tz-mkc").hidden = !canUp;
+    $("#tz-upb").hidden = !canUp; $("#tz-mkd").hidden = !(canUp && S.area === "all" && (!S.folder || (j.me && j.me.admin && tzClaude(S.folder)) || (j.subdirs && !tzClaude(S.folder)))); $("#tz-mkt").hidden = $("#tz-mkc").hidden = !canUp;
     $("#tz-hint").textContent = S.area === "mine" ? (j.me && j.me.admin ? "🔒 " + t("Only you see these files. As administrator you also see the private files of the others.") : "🔒 " + t("Only you (and the administrator) see these files."))
       : (canUp ? t("Everybody with access to MoveEye sees these files. Upload with the button or drag files onto the page.") : t("Everybody with access to MoveEye sees these files."));
     const cr = $("#tz-crumb"); cr.hidden = !S.folder; cr.textContent = "";
@@ -1913,14 +1917,16 @@ Object.assign(I18N.de, /*TZDE*/{});
       tx.append(el("div", "nm", S.folder && d.name.startsWith(S.folder + " › ") ? d.name.slice(S.folder.length + 3) : d.name), el("div", "mt", d.n + " " + t(d.n === 1 ? "file" : "files") + (d.n ? " · " + fmt(d.size) : "") + (d.by ? " · " + d.by : "")));
       it.append(th, tx); it.onclick = () => { S.folder = d.name; load(); };
       if (d.rm) { const ac = el("div", "ac"), b = el("button", "sec", "🗑"); b.type = "button"; b.title = t("Delete");
-        b.onclick = async ev => { ev.stopPropagation(); if (!confirm((d.n ? t("Delete the folder with all its files?") : t("Delete the folder?")) + "\n" + d.name)) return;
+        b.onclick = async ev => { ev.stopPropagation(); if (window.TZFM) return TZFM.del([], [d]); if (!confirm((d.n ? t("Delete the folder with all its files?") : t("Delete the folder?")) + "\n" + d.name)) return;
           const r = await post("/api/tausch", {action: "rmdir", name: d.name, force: !!d.n, lang: LANG}); if (!r.ok) msg("⚠ " + (r.error || "error"), true); load(); };
         ac.appendChild(b); it.appendChild(ac); }
+      if (window.TZFM) try { TZFM.item(it, d, true); } catch (e) {}       // 639zzzzzzzt: select, drag & drop
       g.appendChild(it);
     });
-    fs.forEach(f => g.appendChild(card(f)));
+    fs.forEach(f => { const it = card(f); if (window.TZFM) try { TZFM.item(it, f, false); } catch (e) {} g.appendChild(it); });   // 639zzzzzzzt
     const em = $("#tz-empty"); em.hidden = g.children.length > 0;
     em.textContent = (qq || kd) ? t("Nothing found.") : S.area === "mine" ? t("No private files yet.") : t("No files yet.") + (canUp ? " " + t("Upload the first one with «Upload».") : "");
+    if (window.TZFM) try { TZFM.painted(fs, qq || kd ? [] : (j.folders || [])); } catch (e) {}
     applyI18n();
   }
   function card(f) {
@@ -1936,7 +1942,7 @@ Object.assign(I18N.de, /*TZDE*/{});
     const ac = el("div", "ac");
     if (f.dl) { const a = el("a", "btn sec", "⬇"); a.href = "/tausch/dl/" + f.id; a.title = t("Download"); a.setAttribute("download", ""); ac.appendChild(a); }
     if (f.rm) { const b = el("button", "sec", "🗑"); b.type = "button"; b.title = t("Delete");
-      b.onclick = async () => { if (!confirm(t("Delete this file? It cannot be undone.") + "\n" + f.name)) return;
+      b.onclick = async () => { if (window.TZFM) return TZFM.del([f], []); if (!confirm(t("Delete this file? It cannot be undone.") + "\n" + f.name)) return;
         const r = await post("/api/tausch", {action: "delete", id: f.id, lang: LANG}); if (!r.ok) msg("⚠ " + (r.error || "error"), true); else toast("🗑 " + f.name); load(); };
       ac.appendChild(b); }
     if (window.tzCard) try { window.tzCard(f, it, tx, th); } catch (e) {}   // 639zzzzv: «🔊 Vorlesen»
@@ -2099,7 +2105,7 @@ Object.assign(I18N.de, /*TZDE*/{});
   $("#tz-mkt").onclick = async () => { const f = await mkFile("newtext", "Name of the new text (.txt or .md)", "Notes.txt"); if (f) openText(f); };
   $("#tz-mkc").onclick = async () => { const f = await mkFile("newchat", "Name of the new chat", ""); if (f) openChat(f); };
   /*TZEDIT*/
-  $("#tz-mkd").onclick = async () => { const sub = !!S.folder && tzClaude(S.folder); const n = prompt(t(sub ? "New subfolder" : "Name of the new folder")); if (!n) return;
+  $("#tz-mkd").onclick = async () => { const sub = !!S.folder && (tzClaude(S.folder) || !!(S.j && S.j.subdirs)); const n = prompt(t(sub ? "New subfolder" : "Name of the new folder")); if (!n) return;
     const r = await post("/api/tausch", Object.assign({action: "mkdir", name: n, lang: LANG}, sub ? {parent: S.folder} : {})); if (!r.ok) msg("⚠ " + (r.error || "error"), true); else { msg(""); load(); } };
   ["all", "mine"].forEach(a => { $("#tz-t-" + a).onclick = () => { S.area = a; S.folder = ""; load(); }; });
   ["#tz-q", "#tz-kind", "#tz-sort"].forEach(s => $(s).addEventListener("input", () => S.j && paint()));
@@ -2111,6 +2117,7 @@ Object.assign(I18N.de, /*TZDE*/{});
   addEventListener("dragleave", () => { dragN = Math.max(0, dragN - 1); if (!dragN) dz.classList.remove("on"); });
   addEventListener("drop", e => { dragN = 0; dz.classList.remove("on"); if (!canDrop(e)) return; e.preventDefault(); addFiles(e.dataTransfer.files); });
   addEventListener("beforeunload", e => { if (S.busy) { e.preventDefault(); e.returnValue = ""; } });
+  window.TZAPI = {S, load, paint, msg, fmt, when, has, KIC};                  // 639zzzzzzzt: the file manager uses these
   (async () => { await initAppearance(); document.querySelectorAll("[data-i18n-ph]").forEach(x => x.placeholder = t(x.dataset.i18nPh)); load(); })();
 })();
 /*ALERTS*/
@@ -2681,6 +2688,9 @@ _HX_TAUSCH = {
                                      "{who} ha scrit {n}× en «{chat}»"),
     "{who} have written {n}× in «{chat}»": ("{who} haben {n}× geschrieben in «{chat}»", "{who} ont écrit {n}× dans «{chat}»", "{who} hanno scritto {n}× in «{chat}»",
                                             "{who} han scrit {n}× en «{chat}»"),
+    "Opens in the browser: select, move, copy, rename, trash.": (
+        "Öffnet im Browser: auswählen, verschieben, kopieren, umbenennen, Papierkorb.", "S’ouvre dans le navigateur : sélectionner, déplacer, copier, renommer, corbeille.",
+        "Si apre nel browser: selezionare, spostare, copiare, rinominare, cestino.", "S’avra en il navigatur: tscherner, spustar, copiar, renumnar, chanaster."),
     "{who} uploaded {n} files": ("{who} hat {n} Dateien hochgeladen", "{who} a envoyé {n} fichiers", "{who} ha caricato {n} file", "{who} ha chargià si {n} datotecas"),
 }
 for _k, _v in _HX_TAUSCH.items():

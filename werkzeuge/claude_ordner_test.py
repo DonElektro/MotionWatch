@@ -89,7 +89,8 @@ ok(r[0] and r[2]["path"] == "ergebnisse/tabelle.csv" and any(m["folder"] == R + 
 # ---- the owner in the backpack
 ok(ns["tausch_mkdir"](admin, "Fotos", "de", parent=R)[0] and R + S + "Fotos" in names(), "Besitzer: Unterordner in «🤖 Claude»")
 ok(ns["tausch_mkdir"](admin, "Tief", "de", parent=R + S + "Fotos")[0] and R + S + "Fotos" + S + "Tief" in names(), "Besitzer: Unterordner im Unterordner")
-ok(not ns["tausch_mkdir"](admin, "x", "de", parent="Familie")[0], "Besitzer: Unterordner in anderem Ordner abgelehnt")
+ok(ns["tausch_mkdir"](admin, "x", "de", parent="Familie")[0] and "Familie" + S + "x" in names() and not ns["ccf_is_mine"]("Familie" + S + "x"),
+   "Unterordner auch in anderen Ordnern (Dateimanager 639zzzzzzzt), dort nicht im Bereich von Claude")
 ok(not ns["tausch_mkdir"](user, "y", "de", parent=R)[0], "Nicht-Administrator: kein Unterordner in «🤖 Claude»")
 ok(not ns["tausch_mkdir"](admin, "z", "de", parent=R + S + "gibtsnicht")[0], "Eltern-Ordner fehlt: abgelehnt")
 ok(not ns["tausch_mkdir"](admin, R + S + "trick", "de")[0] and not ns["tausch_mkdir"](admin, "a › b", "de")[0], "oben: Name mit «›» abgelehnt")
