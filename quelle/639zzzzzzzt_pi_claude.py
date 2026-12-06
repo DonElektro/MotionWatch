@@ -1280,7 +1280,18 @@ def pa_budget(t, name=None):
 
 def pa_auto():
     """«accept tasks myself»: {"on": bool} - no size limit (owner 06.12.2026), the budget of each task from auftrag.md"""
-    return {"on": pa_mem().get("auto", True) is not False}         # on by default (owner 06.12.2026), also without an own choice
+    d = pa_mem()
+    if d.get("auto") is False and not d.get("auto_on_4441"):        # 4.44.1 (owner 07.12.2026 00:05): switched off by hand during the
+        with PC["lock"]:                                             # trouble of 06.12. - on again once with this update, then the own
+            d = pa_mem()                                             # choice counts again
+            if not d.get("auto_on_4441"):
+                d["auto"], d["auto_on_4441"] = True, int(time.time())
+                pa_mem_put(d)
+        try:
+            log_event("sys", "Claude Code: accept tasks myself switched on again once with the update 4.44.1")
+        except Exception:
+            pass
+    return {"on": d.get("auto", True) is not False}                # on by default (owner 06.12.2026), also without an own choice
 
 
 def pa_auto_set(on):
