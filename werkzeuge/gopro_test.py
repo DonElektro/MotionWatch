@@ -400,11 +400,18 @@ def lauf(datei, art, mtx, ns, hook_url, bilder, browser):
         pruef(d.get("zustand") == "lost", "%s: Abbruch erkannt (%s)" % (art, d.get("zustand")))
         pruef("the live stream dropped out" in mw.log(), "%s: Abbruch im Protokoll" % art)
         t_ = time.time() + 20
-        while time.time() < t_ and not [h for h in Haken.got[n_hook:] if h.get("event") == "info"]:
+        # 4.41.0: wait for THE GoPro message - other info messages (e.g. the morning report «Nacht 20–07 Uhr» after 07:00)
+        # may come first and must not end the wait (CI red at 08:55)
+        def _gp_inf():
+            return [h for h in Haken.got[n_hook:] if h.get("event") == "info" and "GoPro" in json.dumps(h, ensure_ascii=False)]
+        while time.time() < t_ and not _gp_inf():
             time.sleep(0.5)
-        inf = [h for h in Haken.got[n_hook:] if h.get("event") == "info"]
-        pruef(bool(inf) and "GoPro" in json.dumps(inf, ensure_ascii=False) and not [h for h in Haken.got[n_hook:] if h.get("event") in ("person", "tamper")],
-              "%s: stille Meldung (Webhook event info, kein Alarm): %s" % (art, (inf[0].get("text") if inf else "")[:90]))
+        inf = _gp_inf()
+        alarm = [h for h in Haken.got[n_hook:] if h.get("event") in ("person", "tamper")]
+        pruef(bool(inf) and not alarm,
+              "%s: stille Meldung (Webhook event info, kein Alarm): %s%s" % (art, (inf[0].get("text") if inf else "")[:90],
+              (" – Alarm: %s" % json.dumps(alarm, ensure_ascii=False)[:300]) if alarm else
+              (" – andere: %s" % json.dumps([h.get("text") for h in Haken.got[n_hook:]], ensure_ascii=False)[:300]) if not inf else ""))
         pruef(d.get("start_qr") == "oW1mVr1080!W!GM" and d.get("aktiv"), "%s: Start-Code wird wieder gezeigt (Seite: aktiv, nicht «streaming»)" % art)
         if browser and art == "ffmpeg":
             seite(mw, bilder, "abbruch")
