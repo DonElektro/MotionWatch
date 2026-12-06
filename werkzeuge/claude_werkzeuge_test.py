@@ -186,7 +186,7 @@ exec(compile(src[:i], sys.argv[1], "exec"), ns)
 ok = K.ok
 C, TZ = ns["CFG"], ns["TZ"]
 cl = T.Cloud()
-C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-test-1", blinki_cloud_fmt="anthropic", tausch_on=True)
+C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-test-1", blinki_cloud_fmt="anthropic", tausch_on=True, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False)
 ns["CC"]["dir"] = os.path.join(os.environ["KI_TMP"], "cc")
 logs = []
 _lg = ns["log_event"]
@@ -453,7 +453,7 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.screenshot(path=os.path.join(bilder, "claude_code_%s.png" % name))
                     pg.evaluate("() => window.scrollTo(0, 0)")
                     pg.locator("#cc-tl > summary").click(); pg.wait_for_timeout(300)
-                    ok(pg.locator("#cc-tl .tg").count() == 5 and pg.locator("#cc-tl a[target=_blank]").count() == 2, "%s: «⚙️ Werkzeuge»: Ordner, Code, Internet, Regeln, Beschreibung, Kosten-Links" % name)
+                    ok(pg.locator("#cc-tl .tg:not([data-ccs])").count() == 5 and pg.locator("#cc-tl a[target=_blank]").count() == 2, "%s: «⚙️ Werkzeuge»: Ordner, Code, Internet, Regeln, Beschreibung, Kosten-Links" % name)
                     pg.locator("#cc-tl").scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "claude_werkzeuge_%s.png" % name))
                     w = pg.evaluate("() => document.documentElement.scrollWidth")

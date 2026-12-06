@@ -250,7 +250,7 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.evaluate("() => window.scrollTo(0, 0)")
                     pg.locator("#cc-tl > summary").click(); pg.wait_for_timeout(300)
                     txt = pg.evaluate("() => document.getElementById('cc-tl').textContent")
-                    ok(pg.locator("#cc-tl .tg").count() == 5 and "Regeln und Erinnerungen" in txt and "MoveEye-Beschreibung" in txt and "KB" in txt,
+                    ok(pg.locator("#cc-tl .tg:not([data-ccs])").count() == 5 and "Regeln und Erinnerungen" in txt and "MoveEye-Beschreibung" in txt and "KB" in txt,
                        "%s: «⚙️ Werkzeuge»: Schalter Regeln und Beschreibung" % name)
                     pg.locator("#cc-tl .tg").nth(3).scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "regeln_werkzeuge_%s.png" % name))

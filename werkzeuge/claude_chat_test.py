@@ -116,7 +116,7 @@ class Cloud:
 
 def start(datei, tmp, cl):
     cfg = {"blinki_cloud_on": False, "blinki_cloud_fmt": "anthropic", "blinki_cloud_url": cl.url, "blinki_cloud_model": "claude-test-1",
-           "blinki_cloud_key": KEY, "device_name": "Zeltplatz-Geheim-Name", "claude_files_on": False, "claude_code_on": False, "claude_web_on": False, "claude_mem_on": False, "claude_info_on": False,   # tools: claude_werkzeuge_test.py
+           "blinki_cloud_key": KEY, "device_name": "Zeltplatz-Geheim-Name", "claude_files_on": False, "claude_code_on": False, "claude_web_on": False, "claude_mem_on": False, "claude_info_on": False, "claude_cam_on": False, "claude_rec_on": False, "claude_remind_on": False, "claude_radio_on": False, "claude_ctl_on": False,   # tools: claude_werkzeuge_test.py
            "app_keys": [{"id": "abc123", "name": "test", "h": hashlib.sha256(("mw-appkey|" + APPKEY).encode()).hexdigest(), "scope": ""}]}
     return K.start_mw(datei, tmp, "ccfg", cfg, model=False)
 

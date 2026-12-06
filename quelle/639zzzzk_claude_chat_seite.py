@@ -84,7 +84,7 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 .cc-acts{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
 .cc-x{border:1px solid var(--line);border-radius:10px;background:var(--panel)}.cc-x>summary{cursor:pointer;padding:7px 10px;font-size:13px;color:var(--mut);min-height:34px}
 .cc-x .cc-xl{font-size:12px;color:var(--mut);padding:4px 10px 0}.cc-x pre{margin:2px 10px 8px;padding:8px 10px;overflow-x:auto;font-size:12.5px;background:rgba(0,0,0,.28);border-radius:8px;max-height:320px}
-.cc-x pre.err{color:var(--red)}.cc-xf{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.cc-xf.bad{color:var(--red)}.cc-xf a{color:var(--acc);font-weight:600}
+.cc-x pre.err{color:var(--red)}.cc-pin{width:7em;font:inherit;padding:2px 6px}.cc-xf{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.cc-xf.bad{color:var(--red)}.cc-xf a{color:var(--acc);font-weight:600}
 .cc-pvs{display:flex;flex-direction:column;gap:8px;margin:2px 0 8px}
 .cc-pv{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt);overflow:hidden;cursor:pointer;max-width:520px;text-align:left;font-size:14px;white-space:normal}
 .cc-pv:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -608,6 +608,13 @@ html.cc-live-on main{padding-bottom:340px}
           : "🌐 " + t("Page read") + (host ? ": " + host : "");
         b.ab.appendChild(E("div", "cc-xf" + (a.err ? " bad" : ""), txt + (a.err ? " · ⚠ " + t(WERR[a.err] || a.err) : "")));
       } else if (a.k === "info") { b.ab.appendChild(E("div", "cc-xf", "📖 " + t("MoveEye description read") + (a.title ? ": " + a.title : "")));
+      } else if (a.k === "dev") {                          // 639zzzzk_claude_zzz_steuern: camera, recordings, reminders, radio, control (text made by MoveEye)
+        const r = E("div", "cc-xf" + (a.ok ? "" : " bad"), (a.ok ? (a.ic || "🔦") + " " : "⚠ " + (a.ic || "") + " ") + String(a.t || "") + (a.msg ? " · " + t(a.msg) : ""));
+        if (a.op === "ask_pin" && a.ok) { const pi = E("input"); pi.type = "password"; pi.inputMode = "numeric"; pi.autocomplete = "off"; pi.placeholder = t("Protection PIN"); pi.className = "cc-pin";
+          const pb = E("button", "sec", t("Enter the PIN")); pb.type = "button";
+          pb.onclick = async () => { const j = await api("/api/claude/pin", {cid: cid, pin: pi.value}); pi.value = ""; hint(j.ok ? "✓ " + t("PIN noted - now write the phrase.") : "⚠ " + (j.error || "")); };
+          r.append(" ", pi, " ", pb); }
+        b.ab.appendChild(r);
       } else if (a.k === "note") { const n = E("div", "cc-note", "ℹ️ " + t(a.msg || "")); b.ab.appendChild(n);
         if (a.more) { const w = E("button", "sec", t("Continue") + " ›"); w.type = "button"; w.className = "sec cc-more";
           w.onclick = () => { if (cur) return; $i("cc-q").value = t("Continue"); send(); }; n.append(" ", w); } }
@@ -830,7 +837,7 @@ html.cc-live-on main{padding-bottom:340px}
     $i("cc-cx").title = T.code_ok ? t("Claude runs code in Anthropic’s sandbox (never on this device) and can make files (charts, CSV …) - they land in «🤖 Claude».") : t("Only with the format «Anthropic Messages».");
     const box = $i("cc-tl-in"); if (box.contains(document.activeElement)) return; box.textContent = "";
     const tg = (key, on, label, note, dis) => { const l = E("label", "tg"), i = E("input"); i.type = "checkbox"; i.checked = !!on; i.disabled = !!dis; i.onchange = () => setTool(key, i.checked);
-      l.append(i, E("span", "", label)); box.appendChild(l); if (note) box.appendChild(E("div", "mut", note)); };
+      l.append(i, E("span", "", label)); box.appendChild(l); if (note) box.appendChild(E("div", "mut", note)); return l; };
     tg("claude_files_on", T.files_on, "📁 " + t("Folder «🤖 Claude» in the digital backpack"), t("Claude may list and read the files there (also in subfolders), create new ones (.txt, .md, .csv, .svg, .json) and make subfolders. Overwriting, moving and deleting only after your phrase; deleted files go to the trash «🗑», only you empty it. No other folders, no data of MoveEye."));
     const row = E("div", "row"); const num = (key, val, label, lo, hi) => { const l = E("label"), i = E("input"); i.type = "number"; i.min = lo; i.max = hi; i.value = val;
       i.onchange = () => setTool(key, +i.value); l.append(E("span", "", label + " "), i); row.appendChild(l); };
@@ -854,6 +861,8 @@ html.cc-live-on main{padding-bottom:340px}
         + " · " + (T.mem_n || 0) + " " + t("files") + ", " + Math.round((T.mem_used || 0) / 100) / 10 + " / " + Math.round((T.mem_max || 20000) / 1000) + " KB " + t("sent with every message") : t("Needs the folder «🤖 Claude»."), !T.files_on);
       tg("claude_info_on", T.info_on, "📖 " + t("MoveEye description"), t("For questions about MoveEye, Claude reads the description of this version (menus, functions, settings, hardware, building) - without your data."));
     }
+    (T.more || []).forEach(x => { tg(x.key, x.on, x.ic + " " + t(x.label), t(x.note) + (x.extra ? " " + x.extra : ""), x.dis).dataset.ccs = x.key;   // 639zzzzk_claude_zzz_steuern
+      if (x.href) { const a = E("a", "", t(x.link) + " ›"); a.href = x.href; const d = E("div", "mut"); d.appendChild(a); box.appendChild(d); } });
     pdfRow(box);
   }
   $i("cc-code").onchange = () => setTool("claude_code_on", $i("cc-code").checked);
