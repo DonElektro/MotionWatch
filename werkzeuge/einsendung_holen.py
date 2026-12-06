@@ -49,7 +49,7 @@ def aus_einsendung(ordner):
     namen = [n for n in git("ls-tree", "-r", "--name-only", ref).split("\n") if n.startswith("eingang/")]
     pre = None
     for n in namen:
-        if n.endswith("/notiz.md") and n.count("/") == 2:
+        if n.endswith("_auftrag-%s/notiz.md" % ordner) and n.count("/") == 2:
             pre = n[:-len("notiz.md")]
     if not pre:
         print("Einsendung %s ohne notiz.md." % ref)
@@ -63,7 +63,7 @@ def aus_einsendung(ordner):
         if not n.startswith(pre):
             continue
         rel = n[len(pre):]
-        if rel == "notiz.md" or rel.startswith(("berichte/", "auftraege/")) or rel in ("LANDKARTE.md",) \
+        if rel == "notiz.md" or rel.startswith("berichte/") or (rel.startswith("auftraege/") and rel.count("/") >= 2 and not rel.startswith("auftraege/_vorlage/")) or rel in ("LANDKARTE.md",) \
                 or rel.startswith(("webcam_bewegung_", "moveeye_daten_")):
             continue
         schreiben(rel, git("show", "%s:%s" % (ref, n), binary=True))

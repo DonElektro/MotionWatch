@@ -2,6 +2,7 @@
 """CI-Läufer: führt die Tests einer Gruppe aus werkzeuge/ci_tests.txt nacheinander aus (Workflow .github/workflows/ci.yml).
 
   python3 werkzeuge/ci_lauf.py --gruppe kern        # alle Tests der Gruppe, Zeit je Test, Exit 1 wenn einer rot ist
+  python3 werkzeuge/ci_lauf.py --gruppe kern --themen web,push   # nur die Tests dieser Themen (im CI: Umgebung CI_THEMEN)
   python3 werkzeuge/ci_lauf.py --pruefen            # die Liste stimmt: jede werkzeuge/*_test.py steht drin, jede Datei gibt es
   python3 werkzeuge/ci_lauf.py --liste              # Gruppen und Tests anzeigen
 
@@ -9,6 +10,10 @@ Pro Test: eigenes Zeitlimit (danach Abbruch = rot), bei «1x» genau EIN zweiter
 wird als Warnung gemeldet, nie verschwiegen). Nach einem roten Test laufen die übrigen der Gruppe weiter, damit ein Lauf alle
 Fehler zeigt. Am Schluss eine Tabelle «Test · Dauer · Ergebnis» im Protokoll und in der Zusammenfassung des Laufs auf GitHub.
 Läuft auch lokal (ohne GitHub) genau gleich.
+
+Themen (Besitzer 06.12.2026): CI_THEMEN (oder --themen) = Komma-Liste der Themen, die die Änderung betrifft (Job «Auswahl»,
+werkzeuge/ci_auswahl.py). Leer oder «alle» = jeder Test der Gruppe (so auch lokal und wenn die Auswahl nicht weiss, was
+geändert ist). Die Gruppen basis / basis-2 laufen immer ganz. Übersprungene Tests stehen mit «übersprungen, weil …» in der Tabelle.
 """
 import argparse
 import glob
@@ -22,23 +27,34 @@ import time
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 LISTE = os.path.join(HIER, "ci_tests.txt")
-GRUPPEN = ["basis", "kern", "kern-2", "rechte", "live", "daten", "spiele-1", "spiele-2", "simlive", "pidienst", "hand"]
+GRUPPEN = ["basis", "basis-2", "kern", "kern-2", "kern-3", "kern-4", "kern-5", "rechte", "rechte-2", "live", "live-2",
+           "daten", "daten-2", "daten-3", "spiele-1", "spiele-2", "simlive", "pidienst", "hand"]
+IMMER = ["basis", "basis-2"]                                  # groups that always run whole (Grundprüfungen)
+# themes of the tests (column 4 of ci_tests.txt) - the meaning of each is in the head of ci_tests.txt
+THEMEN = ["basis", "programm", "web", "fenster", "erkennung", "hardware", "push", "medien", "wandern", "rechte", "funk", "karte",
+          "rucksack", "homepage", "blinki", "pi-claude", "gehaeuse", "update", "simulator", "sim-bewegung", "spiele", "pidienst",
+          "hp", "usb"]
 
 
 def lesen(pfad=LISTE):
-    """[{gruppe, limit (min), nochmal (bool), befehl, name, zeile}] - a broken line is an error, never ignored"""
+    """[{gruppe, limit (min), nochmal (bool), themen [..], befehl, name, zeile}] - a broken line is an error, never ignored"""
     out = []
     with open(pfad, encoding="utf-8") as f:
         for nr, ln in enumerate(f, 1):
             ln = ln.strip()
             if not ln or ln.startswith("#"):
                 continue
-            t = [x.strip() for x in ln.split(" | ", 4)]
-            if len(t) != 5 or t[0] not in GRUPPEN or t[2] not in ("1x", "-") or not t[3] or not t[4]:
-                sys.exit("%s Zeile %d: erwartet «Gruppe | Limit | Nochmal | Befehl | Name» (Gruppen: %s)" % (os.path.basename(pfad), nr, ", ".join(GRUPPEN)))
+            t = [x.strip() for x in ln.split(" | ", 5)]
+            if len(t) != 6 or t[0] not in GRUPPEN or t[2] not in ("1x", "-") or not t[3] or not t[4] or not t[5]:
+                sys.exit("%s Zeile %d: erwartet «Gruppe | Limit | Nochmal | Themen | Befehl | Name» (Gruppen: %s)" % (os.path.basename(pfad), nr, ", ".join(GRUPPEN)))
             if t[0] != "hand" and not re.fullmatch(r"\d{1,3}", t[1]):
                 sys.exit("%s Zeile %d: Limit in Minuten fehlt" % (os.path.basename(pfad), nr))
-            out.append({"gruppe": t[0], "limit": int(t[1]) if t[1].isdigit() else 0, "nochmal": t[2] == "1x", "befehl": t[3], "name": t[4], "zeile": nr})
+            themen = [] if t[3] == "-" else t[3].split(",")
+            falsch = [x for x in themen if x not in THEMEN]
+            if falsch or (t[0] != "hand" and not themen):
+                sys.exit("%s Zeile %d: Themen «%s» - erlaubt (durch Komma, ohne Leerzeichen): %s" % (os.path.basename(pfad), nr, t[3], ", ".join(THEMEN)))
+            out.append({"gruppe": t[0], "limit": int(t[1]) if t[1].isdigit() else 0, "nochmal": t[2] == "1x", "themen": themen,
+                        "befehl": t[4], "name": t[5], "zeile": nr})
     return out
 
 
@@ -63,6 +79,11 @@ def pruefen(tests):
         for m in re.finditer(r"werkzeuge/[\w./-]+\.(?:py|sh)", t["befehl"]):
             if not os.path.isfile(os.path.join(REPO, m.group(0))):
                 fehler.append("Zeile %d: %s gibt es nicht" % (t["zeile"], m.group(0)))
+    for t in tests:
+        if t["gruppe"] in IMMER and t["themen"] != ["basis"]:
+            fehler.append("Zeile %d: in «%s» ist das Thema immer «basis» (die Grundprüfungen laufen immer)" % (t["zeile"], t["gruppe"]))
+        elif t["gruppe"] not in IMMER and "basis" in t["themen"]:
+            fehler.append("Zeile %d: Thema «basis» nur in den Gruppen %s" % (t["zeile"], ", ".join(IMMER)))
     da = {t["gruppe"] for t in tests}
     for g in GRUPPEN:
         if g != "hand" and g not in da:
@@ -104,13 +125,25 @@ def dauer(s):
     return "%d:%02d" % (int(s) // 60, int(s) % 60)
 
 
-def gruppe_laufen(tests, gruppe):
+def themen_lesen(text):
+    """CI_THEMEN / --themen -> set of themes, None = all"""
+    w = [x for x in re.split(r"[\s,]+", text or "") if x]
+    return None if not w or "alle" in w else set(w)
+
+
+def gruppe_laufen(tests, gruppe, themen=None):
     gh = bool(os.environ.get("GITHUB_ACTIONS"))
     env = dict(os.environ, PYTHONUNBUFFERED="1", MW=neueste_datei())
     env.setdefault("CI_STRENG", "--streng" if os.environ.get("GITHUB_REF") == "refs/heads/main" else "")
     zeilen, rot = [], 0
     t_start = time.time()
+    weg = []
     for t in [x for x in tests if x["gruppe"] == gruppe]:
+        if themen is not None and gruppe not in IMMER and not (set(t["themen"]) & themen):
+            weg.append(t)
+            print("übersprungen  %s  (übersprungen, weil die Änderung keines seiner Themen betrifft: %s)" % (t["name"][:90], ",".join(t["themen"])), flush=True)
+            zeilen.append((t["name"], 0.0, "⏭️ übersprungen, weil kein Thema betroffen (%s)" % ",".join(t["themen"]), t["limit"]))
+            continue
         versuche, gesamt = 0, 0.0
         while True:
             versuche += 1
@@ -135,7 +168,9 @@ def gruppe_laufen(tests, gruppe):
         zeilen.append((t["name"], gesamt, "✅ grün" if ok and versuche == 1 else "⚠️ grün im 2. Versuch" if ok else "❌ rot (%s)" % grund, t["limit"]))
     if not zeilen:
         sys.exit("Gruppe «%s» hat keinen Test (werkzeuge/ci_tests.txt)" % gruppe)
-    kopf = "Gruppe «%s»: %d Tests, %s%s" % (gruppe, len(zeilen), dauer(time.time() - t_start), "" if not rot else " – %d ROT" % rot)
+    kopf = "Gruppe «%s»: %d Tests, %s%s%s" % (gruppe, len(zeilen) - len(weg), dauer(time.time() - t_start),
+                                             " (%d übersprungen, Themen: %s)" % (len(weg), ",".join(sorted(themen))) if weg else "",
+                                             "" if not rot else " – %d ROT" % rot)
     print("\n" + kopf)
     for name, sek, erg, _lim in zeilen:
         print("  %6s  %-24s %s" % (dauer(sek), erg, name))
@@ -154,6 +189,7 @@ def main():
     ap.add_argument("--gruppe", default="")
     ap.add_argument("--pruefen", action="store_true")
     ap.add_argument("--liste", action="store_true")
+    ap.add_argument("--themen", default=None, help="Komma-Liste (Standard: Umgebung CI_THEMEN; leer / «alle» = alles)")
     a = ap.parse_args()
     tests = lesen()
     if a.pruefen:
@@ -163,11 +199,12 @@ def main():
             print(g)
             for t in tests:
                 if t["gruppe"] == g:
-                    print("   %s%s  %s" % ("%2d min " % t["limit"] if t["limit"] else "       ", "1x" if t["nochmal"] else "  ", t["befehl"]))
+                    print("   %s%s  %-28s %s" % ("%2d min " % t["limit"] if t["limit"] else "       ", "1x" if t["nochmal"] else "  ", ",".join(t["themen"]) or "-", t["befehl"]))
         return 0
     if a.gruppe not in GRUPPEN or a.gruppe == "hand":
         sys.exit("unbekannte Gruppe «%s» (%s)" % (a.gruppe, ", ".join(g for g in GRUPPEN if g != "hand")))
-    return gruppe_laufen(tests, a.gruppe)
+    th = themen_lesen(a.themen if a.themen is not None else os.environ.get("CI_THEMEN", ""))
+    return gruppe_laufen(tests, a.gruppe, th)
 
 
 if __name__ == "__main__":

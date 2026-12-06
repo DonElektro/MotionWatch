@@ -11,7 +11,8 @@ Workflow .github/workflows/hp_helfer.yml (Push auf hp-test/** -> Lauf vom Stand 
 
 hp_test.txt (im Wurzelordner des gepushten Zweigs, eine Zeile pro Befehl, «#» = Kommentar, höchstens 40 Zeilen). Erlaubt
 ist NUR (keine Shell - die Zeile wird in Wörter zerlegt und ohne Shell gestartet):
-  python3 werkzeuge/ci_lauf.py --gruppe basis|kern|kern-2|rechte|live|daten|spiele-1|spiele-2   (auch --pruefen, --liste)
+  python3 werkzeuge/ci_lauf.py --gruppe <Gruppe> [--themen a,b]   (auch --pruefen, --liste; Gruppen: GRUPPEN_HP =
+          basis, basis-2, kern … kern-5, rechte, rechte-2, live, live-2, daten … daten-3, spiele-1, spiele-2)
   python3 [-W ignore] [-u] werkzeuge/<pfad>.py [Argumente]       (nicht werkzeuge/test_runner/)
   godot werkzeuge/<name>_test.gd                                  (Godot 4.3 headless wie im CI, Import vorher)
   davor erlaubt: Variablen MW_…=…, CI_…=…, SIM_…=…, TEST_…=…
@@ -29,8 +30,12 @@ import sys
 import threading
 import time
 
-GRUPPEN_HP = ["basis", "kern", "kern-2", "rechte", "live", "daten", "spiele-1", "spiele-2"]   # not simlive (needs a running sim), pidienst (sudo/systemd)
-WEB = ["kern", "kern-2", "rechte", "live", "daten", "spiele-1", "spiele-2"]
+# groups of werkzeuge/ci_tests.txt (ci_lauf.py GRUPPEN) - not simlive (needs a running sim), pidienst (sudo/systemd)
+BASIS = ["basis", "basis-2"]
+WEB = ["kern", "kern-2", "kern-3", "kern-4", "kern-5", "rechte", "rechte-2", "live", "live-2", "daten", "daten-2", "daten-3",
+       "spiele-1", "spiele-2"]
+GRUPPEN_HP = BASIS + WEB
+THEMEN_WERT = re.compile(r"[a-z][a-z,-]{0,300}")              # «--themen web,sim-bewegung» (ci_lauf.py THEMEN, «alle»)
 SICHER = re.compile(r"[A-Za-z0-9_.,=:/+@%-]+")
 VAR = re.compile(r"(MW|CI|SIM|TEST)_[A-Z0-9_]{1,40}=[A-Za-z0-9_.,:/+@%-]{0,200}")
 SKRIPT = re.compile(r"werkzeuge/[A-Za-z0-9_][A-Za-z0-9_-]*(/[A-Za-z0-9_][A-Za-z0-9_-]*)*\.py")
@@ -130,9 +135,10 @@ def zeile_pruefen(z):
     if skript == "werkzeuge/hp_helfer.py":
         return None, "hp_helfer.py nicht über sich selbst"
     if skript == "werkzeuge/ci_lauf.py":
-        ok = args in (["--pruefen"], ["--liste"]) or (len(args) == 2 and args[0] == "--gruppe" and args[1] in GRUPPEN_HP)
+        ok = args in (["--pruefen"], ["--liste"]) or (len(args) == 2 and args[0] == "--gruppe" and args[1] in GRUPPEN_HP) or \
+            (len(args) == 4 and args[0] == "--gruppe" and args[1] in GRUPPEN_HP and args[2] == "--themen" and THEMEN_WERT.fullmatch(args[3]))
         if not ok:
-            return None, "ci_lauf.py: nur --pruefen, --liste oder --gruppe %s (simlive, pidienst nicht auf dem HP)" % "|".join(GRUPPEN_HP)
+            return None, "ci_lauf.py: nur --pruefen, --liste oder --gruppe %s [--themen a,b] (simlive, pidienst nicht auf dem HP)" % "|".join(GRUPPEN_HP)
     return w, None
 
 
@@ -156,16 +162,19 @@ def liste_pruefen(text):
 
 
 def aus_auswahl(text):
-    """lines key=value of ci_auswahl.py --auswahl -> commands: list check, basis, then the selected web groups"""
+    """lines key=value of ci_auswahl.py --auswahl -> commands: list check, basis, basis-2, then the selected web groups with
+    the themes of the selection (06.12.2026: «--themen», «alle» / missing = every test of the group)"""
     werte = dict(ln.split("=", 1) for ln in text.splitlines() if "=" in ln)
     try:
         gruppen = json.loads(werte.get("gruppen", "null"))
     except ValueError:
         gruppen = None
     if not isinstance(gruppen, list):
-        gruppen = WEB[:5]                                   # selection broken: like ci.yml, every web group but the games
-    befehle = ["python3 werkzeuge/ci_lauf.py --pruefen", "python3 werkzeuge/ci_lauf.py --gruppe basis"]
-    befehle += ["python3 werkzeuge/ci_lauf.py --gruppe %s" % g for g in gruppen if g in WEB]
+        gruppen = [g for g in WEB if not g.startswith("spiele")]   # selection broken: every web group but the games (as before)
+    themen = werte.get("themen", "").strip()
+    zusatz = " --themen %s" % themen if themen and themen != "alle" and THEMEN_WERT.fullmatch(themen) else ""
+    befehle = ["python3 werkzeuge/ci_lauf.py --pruefen"] + ["python3 werkzeuge/ci_lauf.py --gruppe %s" % g for g in BASIS]
+    befehle += ["python3 werkzeuge/ci_lauf.py --gruppe %s%s" % (g, zusatz) for g in gruppen if g in WEB]
     return befehle
 
 
@@ -227,7 +236,7 @@ def argv_fuer(befehl, py, godot, stand):
         w = w[1:]
     if w[0] == "python3":
         return [py] + w[1:], env, stand
-    gd = os.path.join(stand, w[1])                         # godot werkzeuge/x_test.gd (like ci.yml «Simulator · <test>»)
+    gd = os.path.join(stand, w[1])                         # godot werkzeuge/x_test.gd (like ci.yml «Simulator · <Paket>»)
     return [godot, "--headless", "--path", ".", "-s", gd, "--", "--no-update", "--no-tour"], env, os.path.join(stand, "simulator3d")
 
 
@@ -411,6 +420,8 @@ def aufraeumen(a):
 # ------------------------------------------------------------------ Selbsttest
 def selbsttest():
     gut = ["python3 werkzeuge/ci_lauf.py --gruppe kern", "python3 werkzeuge/ci_lauf.py --gruppe kern-2", "python3 werkzeuge/ci_lauf.py --pruefen",
+           "python3 werkzeuge/ci_lauf.py --gruppe basis-2", "python3 werkzeuge/ci_lauf.py --gruppe daten-3",
+           "python3 werkzeuge/ci_lauf.py --gruppe live-2 --themen erkennung,sim-bewegung",
            "python3 -W ignore werkzeuge/karten_test.py", "python3 werkzeuge/bauen.py --pruefen",
            "MW_SELFTEST_NO_SIG=1 python3 werkzeuge/web_rauchtest.py --browser --url=http://127.0.0.1:8080/",
            "godot werkzeuge/gelenke_test.gd", "python3 -u werkzeuge/erkennungstest/bericht.py --x=1"]
@@ -418,6 +429,8 @@ def selbsttest():
                 "python3 werkzeuge/x.py $(id)", "python3 werkzeuge/x.py `id`", "python3 werkzeuge/x.py | sh",
                 "python3 werkzeuge/x.py > /etc/x", "python3 -c print(1)", "python3 werkzeuge/ci_lauf.py --gruppe pidienst",
                 "python3 werkzeuge/ci_lauf.py --gruppe simlive", "python3 werkzeuge/test_runner/dauer.py status",
+                "python3 werkzeuge/ci_lauf.py --gruppe kern --themen Web", "python3 werkzeuge/ci_lauf.py --gruppe kern --themen",
+                "python3 werkzeuge/ci_lauf.py --gruppe kern-9", "python3 werkzeuge/ci_lauf.py --gruppe kern --x web",
                 "PATH=/tmp python3 werkzeuge/x.py", "LD_PRELOAD=/tmp/x.so python3 werkzeuge/x.py",
                 "python3 werkzeuge/x.py 'a b'", "python3 werkzeuge/x.py ~/geheim", "godot --script /tmp/x.gd",
                 "godot werkzeuge/x.gd", "python3 /tmp/x.py", "python3 -m pip install x", "sudo python3 werkzeuge/x.py",
@@ -441,15 +454,26 @@ def selbsttest():
     if not liste_pruefen("# nur Kommentar\n")[1] or not liste_pruefen("\n".join(["python3 werkzeuge/a.py"] * 41))[1]:
         print("FEHLER: leere / zu lange Liste angenommen")
         fehler += 1
+    kopf = ["python3 werkzeuge/ci_lauf.py --pruefen", "python3 werkzeuge/ci_lauf.py --gruppe basis", "python3 werkzeuge/ci_lauf.py --gruppe basis-2"]
     std = aus_auswahl('web=true\ngruppen=["kern", "rechte", "live", "daten"]\nsim=true\n')
-    if std != ["python3 werkzeuge/ci_lauf.py --pruefen", "python3 werkzeuge/ci_lauf.py --gruppe basis"] + \
-            ["python3 werkzeuge/ci_lauf.py --gruppe %s" % g for g in ("kern", "rechte", "live", "daten")]:
+    if std != kopf + ["python3 werkzeuge/ci_lauf.py --gruppe %s" % g for g in ("kern", "rechte", "live", "daten")]:
         print("FEHLER: aus_auswahl", std)
         fehler += 1
-    if aus_auswahl('gruppen=["keine"]\n')[-1] != "python3 werkzeuge/ci_lauf.py --gruppe basis":
+    th = aus_auswahl('web=true\ngruppen=["kern-3", "live-2"]\nthemen=blinki,programm\n')
+    if th != kopf + ["python3 werkzeuge/ci_lauf.py --gruppe %s --themen blinki,programm" % g for g in ("kern-3", "live-2")]:
+        print("FEHLER: aus_auswahl mit Themen", th)
+        fehler += 1
+    if aus_auswahl('gruppen=["kern"]\nthemen=alle\n')[-1] != "python3 werkzeuge/ci_lauf.py --gruppe kern":
+        print("FEHLER: aus_auswahl themen=alle")
+        fehler += 1
+    if aus_auswahl('gruppen=["keine"]\n')[-1] != "python3 werkzeuge/ci_lauf.py --gruppe basis-2":
         print("FEHLER: aus_auswahl keine")
         fehler += 1
-    for z in std:
+    kaputt = aus_auswahl('gruppen=kaputt\n')
+    if "python3 werkzeuge/ci_lauf.py --gruppe daten-3" not in kaputt or any("spiele" in z for z in kaputt):
+        print("FEHLER: aus_auswahl kaputt", kaputt)
+        fehler += 1
+    for z in std + th:
         if zeile_pruefen(z)[1]:
             print("FEHLER: Standard-Befehl nicht erlaubt: " + z)
             fehler += 1

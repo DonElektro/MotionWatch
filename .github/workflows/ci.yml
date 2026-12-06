@@ -1,15 +1,21 @@
 # CI: die schweren Prüfungen auf GitHub statt auf dem lokalen Rechner (Nov. 2026). Lokal abfragen / warten:
 #   werkzeuge/ci_status.sh [zweig|commit] [--warten] [--fehler]
-#  - Push auf real-*: nur was die Änderung betrifft (Job «Auswahl», Regeln in werkzeuge/ci_auswahl.py), ohne Export
-#  - Push auf integration (und von Hand ohne Haken): dasselbe gegenüber main, dazu der Export; ist derselbe Commit schon auf
-#    main, nur die Grundprüfungen. ALLES nur bei Änderungen an den CI-Dateien, «[voll]» in der Commit-Nachricht oder dem Haken
+#  - Push auf real-* (Arbeitszweige): nur die Tests der THEMEN, die die Änderung betrifft (Besitzer 06.12.2026; Job «Auswahl»,
+#    Regeln in werkzeuge/ci_auswahl.py, Themen je Test in werkzeuge/ci_tests.txt), dazu immer die Grundprüfungen; ohne Export.
+#    Eine Datei ohne sichere Zuordnung, Kern-Teile von quelle/, CI-Dateien, «[voll]» in der Commit-Nachricht: ALLES
+#  - Push auf integration und auf den Release-Zweig real-integrator-mw: IMMER ALLES (integration dazu der Export); ist derselbe
+#    Commit schon auf main, nur die Grundprüfungen
 #  - Push auf main: IMMER ALLES, dazu Export Linux + Windows + Pi (ohne Signatur) als Artefakt; dazu jede Nacht ein voller Lauf
-#  - von Hand (Actions -> CI -> Run workflow): ab 22.11.2026 nach den Regeln (Haken «alles» setzen = alles), Export abwählbar;
+#  - von Hand (Actions -> CI -> Run workflow): nach den Regeln (Haken «alles» setzen = alles), Export abwählbar;
 #    «[export]» in der Commit-Nachricht: Export auch auf real-*
-# Aufbau: Auswahl -> parallel [MoveEye · Grundprüfungen | MoveEye · Web · <Gruppe> | Simulator … | HP-Update | USB-Installer | Pi-Dienst | Export]
+# Aufbau: Auswahl -> parallel [MoveEye · Grundprüfungen · basis/basis-2 | MoveEye · Web · <Gruppe> | Simulator · <Paket> |
+#         Simulator · läuft | HP-Update | USB-Installer | Pi-Dienst | Export]
 #         -> Ergebnis (Torwächter: rot, wenn etwas rot ist oder fehlt; auf main auch, wenn irgendetwas übersprungen wurde).
-# NEUER TEST: eine Zeile in werkzeuge/ci_tests.txt (Gruppe | Limit | Nochmal | Befehl | Name) - diese Datei hier bleibt wie sie ist.
-#   Godot-Tests (werkzeuge/*_test.gd) kommen von selbst dazu (Job «Simulator · Testliste»).
+# GitHub lässt (öffentliches Repo) nur ~20 Jobs gleichzeitig laufen: darum die Godot-Tests in Paketen von ~10 Min. (die
+# langen zuerst) statt einem Job je Test, und die Web-Gruppen je ~10-15 Min.
+# NEUER TEST: eine Zeile in werkzeuge/ci_tests.txt (Gruppe | Limit | Nochmal | Themen | Befehl | Name) - diese Datei hier
+#   bleibt wie sie ist. Godot-Tests (werkzeuge/*_test.gd) kommen von selbst dazu (Job «Simulator · Pakete»; Thema in
+#   ci_auswahl.py THEMA_GD, sonst «simulator»). Neue Gruppe: ci_lauf.py GRUPPEN, hier die Ersatzliste der Matrix «web».
 # Keine Geheimnisse: der Signierschlüssel kommt nie hierher (Signieren bleibt lokal), keine ntfy-Themen.
 name: CI
 on:
@@ -55,7 +61,9 @@ jobs:
     outputs:
       web: ${{ steps.a.outputs.web }}
       gruppen: ${{ steps.a.outputs.gruppen }}
+      themen: ${{ steps.a.outputs.themen }}
       sim: ${{ steps.a.outputs.sim }}
+      simlive: ${{ steps.a.outputs.simlive }}
       hp: ${{ steps.a.outputs.hp }}
       usb: ${{ steps.a.outputs.usb }}
       pidienst: ${{ steps.a.outputs.pidienst }}
@@ -77,10 +85,15 @@ jobs:
         run: python3 werkzeuge/ci_auswahl.py --auswahl
 
   # ---------------------------------------------------------------- MoveEye
+  # Grundprüfungen in zwei Gruppen (06.12.2026): laufen IMMER ganz, ohne Auswahl (CI_THEMEN gilt hier nicht)
   moveeye:
-    name: MoveEye · Grundprüfungen (bauen --pruefen, Selbsttest, Update)
+    name: MoveEye · Grundprüfungen · ${{ matrix.gruppe }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        gruppe: ["basis", "basis-2"]    # basis = ci_lauf.py IMMER (ci_auswahl.py --selbsttest prüft das)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -95,11 +108,15 @@ jobs:
         run: pip install -q "opencv-python-headless>=4.8,<5" numpy flask pillow cryptography
       - name: Testliste vollständig (jede werkzeuge/*_test.py steht in werkzeuge/ci_tests.txt)
         run: python3 werkzeuge/ci_lauf.py --pruefen
-      - name: Grundprüfungen (Gruppe «basis» aus werkzeuge/ci_tests.txt – Zeit je Test in der Zusammenfassung)
-        run: python3 werkzeuge/ci_lauf.py --gruppe basis
+      - name: Grundprüfungen (Gruppe «${{ matrix.gruppe }}» aus werkzeuge/ci_tests.txt – Zeit je Test in der Zusammenfassung)
+        env:
+          GRUPPE: ${{ matrix.gruppe }}
+        run: python3 werkzeuge/ci_lauf.py --gruppe "$GRUPPE"
 
-  # Die Web-Tests in parallelen Gruppen. Welche Gruppen laufen, bestimmt der Job «Auswahl»; die Tests jeder Gruppe stehen
-  # in werkzeuge/ci_tests.txt. Die Spiele-Gruppen (spiele-1, spiele-2) laufen nur bei Spiele-Änderungen - auf main immer.
+  # Die Web-Tests in parallelen Gruppen. Welche Gruppen laufen, bestimmt der Job «Auswahl» (nur Gruppen mit mindestens einem
+  # Test der betroffenen Themen); in der Gruppe überspringt ci_lauf.py die Tests ohne betroffenes Thema (CI_THEMEN) mit
+  # «übersprungen, weil …». Die Tests stehen in werkzeuge/ci_tests.txt und dürfen frei zwischen den Gruppen wandern (darum
+  # ffmpeg in jeder Web-Gruppe ausser den Spielen). Auf main / integration / im Nachtlauf immer alles.
   web:
     name: MoveEye · Web · ${{ matrix.gruppe }}
     needs: auswahl
@@ -110,7 +127,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gruppe: ${{ fromJSON(needs.auswahl.outputs.gruppen || '["kern","kern-2","rechte","live","daten","spiele-1","spiele-2"]') }}
+        gruppe: ${{ fromJSON(needs.auswahl.outputs.gruppen || '["kern","kern-2","kern-3","kern-4","kern-5","rechte","rechte-2","live","live-2","daten","daten-2","daten-3","spiele-1","spiele-2"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -148,20 +165,20 @@ jobs:
       # Offline-Karte (MapLibre, Stil, Schriften, Sprites) bauen die Karten-Tests nur einmal und legen es hier ab
       # (karten_test.web_gebaut); der Schlüssel folgt paket.py + stil.py - dann braucht kein Test mehr das Internet
       - name: Web-Paket der Offline-Karte (Cache)
-        if: ${{ matrix.gruppe == 'daten' }}
+        if: ${{ startsWith(matrix.gruppe, 'daten') }}
         uses: actions/cache@v4
         with:
           path: ~/.cache/moveeye/karte-web
           key: karte-web-${{ hashFiles('werkzeuge/karten/paket.py', 'werkzeuge/karten/stil.py') }}
       - name: ffmpeg (Cache)
-        if: ${{ startsWith(matrix.gruppe, 'kern') }}
+        if: ${{ !startsWith(matrix.gruppe, 'spiele') }}
         id: ffcache
         uses: actions/cache@v4
         with:
           path: ~/ffmpeg-static
           key: ffmpeg-static-btbn-gpl-1
-      - name: ffmpeg (nur «kern» / «kern-2» – radio_test.py, ki_test.py brauchen ein echtes ffmpeg, 3.99.0)
-        if: ${{ startsWith(matrix.gruppe, 'kern') }}
+      - name: ffmpeg (jede Web-Gruppe ausser den Spielen – radio_test.py, ki_test.py … brauchen ein echtes ffmpeg, 3.99.0)
+        if: ${{ !startsWith(matrix.gruppe, 'spiele') }}
         timeout-minutes: 15
         env:
           DEBIAN_FRONTEND: noninteractive
@@ -187,6 +204,7 @@ jobs:
       - name: Tests der Gruppe «${{ matrix.gruppe }}» (werkzeuge/ci_tests.txt – Zeit je Test in der Zusammenfassung)
         env:
           GRUPPE: ${{ matrix.gruppe }}
+          CI_THEMEN: ${{ needs.auswahl.outputs.themen }}     # leer (Auswahl kaputt) / «alle» = jeder Test der Gruppe
         run: python3 werkzeuge/ci_lauf.py --gruppe "$GRUPPE"
 
   # ---------------------------------------------------------------- Simulator
@@ -286,31 +304,37 @@ jobs:
       - name: hp_update_test.sh (echte Signaturen, Verfälschungen, Einspielen mit Test-Schlüssel)
         run: sudo bash werkzeuge/test_runner/hp_update_test.sh
 
+  # Godot-Tests (06.12.2026): Pakete von ~10 Min. statt einem Job je Test (77 Jobs stauten an der Grenze von ~20 gleichzeitigen
+  # Jobs - roboter_test startete erst nach Minute 29). Nur die Tests der betroffenen Themen (ci_auswahl.py THEMA_GD: roboter*,
+  # kit_*, frei_erkunden, person_tempo = sim-bewegung, werkstatt_* = gehaeuse, sonst simulator); die langen zuerst.
+  # Ohne Auswahl (kaputt) = jeder Test. Keine Pakete -> «Simulator · <Paket>» wird übersprungen.
   sim-liste:
-    name: Simulator · Testliste
+    name: Simulator · Pakete (welche Godot-Tests wo laufen)
     needs: auswahl
-    if: ${{ !cancelled() && needs.auswahl.outputs.sim != 'false' }}     # skipped -> the jobs «Simulator · <test>» are skipped with it
+    if: ${{ !cancelled() && needs.auswahl.outputs.sim != 'false' }}     # skipped -> the jobs «Simulator · <Paket>» are skipped with it
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     outputs:
-      tests: ${{ steps.l.outputs.tests }}
+      pakete: ${{ steps.l.outputs.pakete }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: werkzeuge
       - id: l
-        run: |
-          t=$(cd werkzeuge && ls *_test.gd | sed 's/\.gd$//' | python3 -c 'import json,sys; print(json.dumps(["parse"]+sys.stdin.read().split()))')
-          echo "tests=$t" >> "$GITHUB_OUTPUT"; echo "$t"
+        env:
+          CI_THEMEN: ${{ needs.auswahl.outputs.themen }}
+        run: python3 werkzeuge/ci_auswahl.py --gd-pakete
 
   sim:
-    name: Simulator · ${{ matrix.test }}
+    name: Simulator · ${{ matrix.paket.name }}
     needs: sim-liste
+    if: ${{ needs.sim-liste.outputs.pakete != '' && needs.sim-liste.outputs.pakete != '[]' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        test: ${{ fromJSON(needs.sim-liste.outputs.tests) }}
+        paket: ${{ fromJSON(needs.sim-liste.outputs.pakete) }}
     steps:
       - name: Startzeit (Zeitbudget der Versuche)
         run: echo "T_JOB=$(date +%s)" >> "$GITHUB_ENV"
@@ -338,65 +362,90 @@ jobs:
           export HOME="/tmp/ci_home_import"; mkdir -p "$HOME"
           timeout 900 "$GODOT_BIN" --headless --import --path simulator3d > "$RUNNER_TEMP/import.log" 2>&1 || true
           tail -5 "$RUNNER_TEMP/import.log"
-      - name: Test ${{ matrix.test }}
+      - name: Tests des Pakets ${{ matrix.paket.id }} (nacheinander)
         env:
-          TEST: ${{ matrix.test }}
+          TESTS: ${{ matrix.paket.tests }}
+          PAKET: ${{ matrix.paket.id }}
         run: |
-          export HOME="/tmp/ci_home_$TEST"; mkdir -p "$HOME"       # own test HOME under /tmp (hospiz_test insists), never a real one
-          log="$RUNNER_TEMP/$TEST.log"
+          # 06.12.2026: the tests of the package one after the other; a red test does not stop the others (one run shows all
+          # errors). Each test: own HOME under /tmp (hospiz_test insists), never a real one; up to 3 attempts (Godot tests are
+          # sometimes flaky on the runner, e.g. gelenke_test at 3.29.0); green = exit 0 and no SCRIPT ERROR. What the test reports
+          # (FEHL / FEHLT / FEHLER / SCRIPT ERROR) goes up as ::error:: right away (02.12.2026, kit_k5_test). Every attempt only
+          # gets the time left in the job (43 of the 45 min from T_JOB) - a test without time left is red, never silently skipped.
+          set +e
           cd simulator3d
-          if [ "$TEST" = "parse" ]; then
-            # main scene without picture: every script must load, schnittstelle.gd writes «Schnittstelle: OK …» after 2 s
-            ( timeout 180 "$GODOT_BIN" --headless --path . -- --no-update --no-tour --port 9447 > "$log" 2>&1 ) &
-            pid=$!
-            for i in $(seq 1 170); do
-              grep -qE "Schnittstelle: OK|SCRIPT ERROR" "$log" 2>/dev/null && break
-              kill -0 $pid 2>/dev/null || break
-              sleep 1
-            done
-            pkill -f "Godot_v4.3-stable_linux.x86_64 --headless --path . --" || true
-            wait $pid || true
-            grep -E "Schnittstelle|SCRIPT ERROR|Parse Error|Failed to load script" "$log" | head -40
-            if grep -qE "SCRIPT ERROR|Parse Error|Failed to load script" "$log"; then echo "::error::Skript-Fehler (siehe oben)"; exit 1; fi
-            grep -q "Schnittstelle: OK" "$log" || { tail -60 "$log"; echo "::error::kein «Schnittstelle: OK»"; exit 1; }
-            echo "Parse-Check OK"
-          else
-            # up to 3 attempts (Godot tests are sometimes flaky on the runner, e.g. gelenke_test at 3.29.0); green = exit 0 and no SCRIPT ERROR
-            # 02.12.2026: what the test reports (FEHL / FEHLT / FEHLER / SCRIPT ERROR) goes up as ::error:: right away, and each
-            # attempt only gets the time left in the 25 min of the job (from T_JOB) - before, kit_k5_test (10 min per attempt) was
-            # «cancelled» in the third attempt and its «FEHL …» lines were nowhere to be seen; now it ends red with its lines
-            ok=0; tries=0; rc=0
-            for try in 1 2 3; do
-              rest=$((23 * 60 - ($(date +%s) - ${T_JOB:-$(date +%s)})))
-              lim=$(( rest < 900 ? rest : 900 )); [ $lim -ge 60 ] || lim=60
-              if [ $try -gt 1 ] && [ $rest -lt 120 ]; then
-                echo "::warning::$TEST: kein weiterer Versuch (nur noch ${rest} s Zeit im Job)"; break
+          rot=0; tab=""
+          for TEST in $TESTS; do
+            export HOME="/tmp/ci_home_$TEST"; rm -rf "$HOME"; mkdir -p "$HOME"
+            log="$RUNNER_TEMP/$TEST.log"; t0=$(date +%s); ok=0; tries=0; rc=0
+            echo "::group::$TEST"
+            if [ "$TEST" = "parse" ]; then
+              # main scene without picture: every script must load, schnittstelle.gd writes «Schnittstelle: OK …» after 2 s
+              tries=1
+              ( timeout 180 "$GODOT_BIN" --headless --path . -- --no-update --no-tour --port 9447 > "$log" 2>&1 ) &
+              pid=$!
+              for i in $(seq 1 170); do
+                grep -qE "Schnittstelle: OK|SCRIPT ERROR" "$log" 2>/dev/null && break
+                kill -0 $pid 2>/dev/null || break
+                sleep 1
+              done
+              pkill -f "Godot_v4.3-stable_linux.x86_64 --headless --path . -- --no-update --no-tour --port 9447" || true
+              wait $pid
+              grep -E "Schnittstelle|SCRIPT ERROR|Parse Error|Failed to load script" "$log" | head -40
+              if grep -qE "SCRIPT ERROR|Parse Error|Failed to load script" "$log"; then
+                echo "::error title=parse::Skript-Fehler (siehe Protokoll)"
+              elif ! grep -q "Schnittstelle: OK" "$log"; then
+                tail -60 "$log"; echo "::error title=parse::kein «Schnittstelle: OK»"
+              else
+                ok=1; echo "Parse-Check OK"
               fi
-              tries=$try
-              rm -rf "$HOME"; mkdir -p "$HOME"
-              set +e
-              timeout $lim "$GODOT_BIN" --headless --path . -s "$PWD/../werkzeuge/$TEST.gd" -- --no-update --no-tour > "$log" 2>&1
-              rc=$?
-              set -e
-              if [ $rc -eq 0 ] && ! grep -q "SCRIPT ERROR" "$log"; then ok=1; break; fi
-              echo "::warning::$TEST: Versuch $try fehlgeschlagen (Exit-Code $rc$([ $rc -eq 124 ] && echo ", Zeit um nach ${lim} s"))"
-              # was der Test selbst meldet (die letzten 40 Zeilen sind beim Beenden oft nur Meldungen von Godot)
-              meld=$(grep -aE "^(FEHL|FEHLT|FEHLER)\b|FEHLER|SCRIPT ERROR" "$log" | head -40 || true)
-              echo "$meld"
-              if [ $try -eq 1 ] && [ -n "$meld" ]; then
-                echo "$meld" | head -8 | while IFS= read -r z; do echo "::error title=$TEST::${z:0:300}"; done
-              fi
+            else
+              for try in 1 2 3; do
+                rest=$((43 * 60 - ($(date +%s) - ${T_JOB:-$(date +%s)})))
+                if [ $try -gt 1 ] && [ $rest -lt 120 ]; then
+                  echo "::warning title=$TEST::kein weiterer Versuch (nur noch ${rest} s Zeit im Job)"; break
+                fi
+                if [ $rest -lt 60 ]; then
+                  echo "::error title=$TEST::nicht gestartet – keine Zeit mehr im Job (Paket zu lang?)"; rc=124; break
+                fi
+                lim=$(( rest < 900 ? rest : 900 ))
+                tries=$try
+                rm -rf "$HOME"; mkdir -p "$HOME"
+                timeout $lim "$GODOT_BIN" --headless --path . -s "$PWD/../werkzeuge/$TEST.gd" -- --no-update --no-tour > "$log" 2>&1
+                rc=$?
+                if [ $rc -eq 0 ] && ! grep -q "SCRIPT ERROR" "$log"; then ok=1; break; fi
+                echo "::warning::$TEST: Versuch $try fehlgeschlagen (Exit-Code $rc$([ $rc -eq 124 ] && echo ", Zeit um nach ${lim} s"))"
+                # was der Test selbst meldet (die letzten 40 Zeilen sind beim Beenden oft nur Meldungen von Godot)
+                meld=$(grep -aE "^(FEHL|FEHLT|FEHLER)\b|FEHLER|SCRIPT ERROR" "$log" | head -40)
+                echo "$meld"
+                if [ $try -eq 1 ] && [ -n "$meld" ]; then
+                  echo "$meld" | head -8 | while IFS= read -r z; do echo "::error title=$TEST::${z:0:300}"; done
+                fi
+                tail -40 "$log"
+              done
               tail -40 "$log"
-            done
-            tail -40 "$log"
-            [ $ok -eq 1 ] || { echo "::error::$TEST: $tries Versuch(e) fehlgeschlagen (Exit-Code $rc)"; exit 1; }
-            [ $tries -eq 1 ] || echo "::warning::$TEST: erst im Versuch $tries grün"
-          fi
+              pkill -f "werkzeuge/$TEST.gd" || true            # nothing of this test may run into the next one
+            fi
+            echo "::endgroup::"
+            s=$(( $(date +%s) - t0 ))
+            if [ $ok -eq 1 ]; then
+              erg="✅ grün"
+              if [ $tries -gt 1 ]; then erg="⚠️ grün im Versuch $tries"; echo "::warning::$TEST: erst im Versuch $tries grün"; fi
+              echo "OK      $((s / 60)):$(printf %02d $((s % 60)))  $TEST"
+            else
+              erg="❌ rot ($tries Versuch(e), Exit-Code $rc)"; rot=$((rot + 1))
+              echo "::error::$TEST: $tries Versuch(e) fehlgeschlagen (Exit-Code $rc)"
+              echo "FEHLER  $((s / 60)):$(printf %02d $((s % 60)))  $TEST"
+            fi
+            tab="$tab| $TEST | $((s / 60)):$(printf %02d $((s % 60))) | $erg |"$'\n'
+          done
+          { echo "### Simulator · Paket $PAKET"; echo; echo "| Test | Dauer | Ergebnis |"; echo "|---|---:|---|"; printf '%s' "$tab"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          [ $rot -eq 0 ]
       - name: Protokoll aufbewahren
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: log-${{ matrix.test }}
+          name: log-sim-${{ matrix.paket.id }}
           path: ${{ runner.temp }}/*.log
           retention-days: 7
 
@@ -404,7 +453,7 @@ jobs:
   sim-live:
     name: Simulator · läuft (SmallTV, Hospiz live)
     needs: auswahl
-    if: ${{ !cancelled() && needs.auswahl.outputs.sim != 'false' }}
+    if: ${{ !cancelled() && needs.auswahl.outputs.simlive != 'false' }}     # only with the theme «simulator»; on main always
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:

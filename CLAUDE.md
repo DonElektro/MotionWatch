@@ -214,25 +214,36 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
   --streng`, laute Warnung «VORSTUFE»); Geräte sehen nichts, sie folgen versions.json. Stufe 2 = Prüfsummen eintragen, neu bauen,
   signieren, `vorstufe.json` LÖSCHEN (bleibt sie liegen, läuft sie ab oder nennt sie eine andere Nummer: rot). Die alten
   Versions-Dateien bleiben in Stufe 1 liegen (`versionen.py --aufraeumen` erst mit dem signierten Eintrag).
-- **CI in Gruppen** (ab Nov. 2026): die Tests stehen in `werkzeuge/ci_tests.txt` – **neuer Test = eine Zeile dort**
-  (`Gruppe | Limit | Nochmal | Befehl | Name`), `ci.yml` bleibt wie es ist. Jede `werkzeuge/*_test.py` muss dort stehen
-  (in einer Gruppe oder in «hand» mit Grund), sonst ist `python3 werkzeuge/ci_lauf.py --pruefen` rot. Gruppen = parallele
-  Jobs: `basis` (ohne Browser, läuft immer), `kern`, `kern-2`, `rechte`, `live`, `daten`, `spiele-1`, `spiele-2`, `simlive` (gegen
-  einen laufenden Simulator). Lokal eine Gruppe wie im CI: `python3 werkzeuge/ci_lauf.py --gruppe live`. Was läuft,
-  entscheidet `werkzeuge/ci_auswahl.py` (Vergleich des ganzen Zweigs mit main; `--dateien …` / `--simulieren 20` zeigt es
-  lokal): **auf main immer alles**; sonst alles ausser den Spiele-Tests (nur bei Änderungen an `games/`, den Spiele-Teilen
-  in `quelle/` und den Spiele-Tests) und dem USB-Installer (nur bei `werkzeuge/usb_installer/`); nur Prüfstand-Ergebnisse /
-  `feedback/` → nur die Grundprüfungen; Änderungen an den CI-Dateien → alles. Übersprungenes steht mit «übersprungen,
-  weil …» in der Zusammenfassung des Laufs; der Job «Ergebnis» ist der eine Haken (auf main rot, sobald irgendetwas
-  übersprungen wurde). «1x» in der Liste = genau ein zweiter Versuch für Tests, die unter Last wackeln (wird als Warnung gemeldet).
+- **CI in Gruppen** (ab Nov. 2026, nach Thema ab 06.12.2026): die Tests stehen in `werkzeuge/ci_tests.txt` – **neuer Test =
+  eine Zeile dort** (`Gruppe | Limit | Nochmal | Themen | Befehl | Name`), `ci.yml` bleibt wie es ist. Jede `werkzeuge/*_test.py`
+  muss dort stehen (in einer Gruppe oder in «hand» mit Grund), sonst ist `python3 werkzeuge/ci_lauf.py --pruefen` rot.
+  **Themen** (Spalte 4, durch Komma, Liste im Kopf von ci_tests.txt / `ci_lauf.py THEMEN`): wofür der Test da ist (z. B.
+  `erkennung,hardware`); «programm» = läuft bei jeder Änderung in quelle/ (Rauchtest, deutsche Lücken).
+  Gruppen = parallele Jobs (je ~10–15 Min.): `basis`, `basis-2` (ohne Browser, laufen IMMER ganz), `kern` … `kern-5`, `rechte`,
+  `rechte-2`, `live`, `live-2`, `daten` … `daten-3`, `spiele-1`, `spiele-2`, `simlive` (gegen einen laufenden Simulator),
+  `pidienst`. Tests dürfen frei zwischen den Web-Gruppen wandern (ffmpeg gibt es in jeder ausser den Spielen); neue Gruppe =
+  Name in `ci_lauf.py GRUPPEN` und in der Ersatzliste der Matrix «web» in ci.yml (der Selbsttest prüft das), dazu
+  `hp_helfer.py GRUPPEN_HP`. Lokal eine Gruppe wie im CI: `python3 werkzeuge/ci_lauf.py --gruppe live [--themen erkennung]`.
+  **Was läuft**, entscheidet `werkzeuge/ci_auswahl.py` (Vergleich des ganzen Zweigs mit main; `--dateien …` zeigt es lokal):
+  jede geänderte Datei → Themen (quelle/ nach den Wörtern im Namen, `THEMA_WORT`; Kern-Teile wie 010/020/410/450/500/550/640
+  `KERN_QUELLE` = alles; `simulator3d/scripts`, Szenen, Modelle = simulator + sim-bewegung; `simulator3d/inhalte/gehaeuse/` und
+  `hardware/` = nur gehaeuse; `games/` = spiele; ein Test = die Themen seiner Zeile …). Es laufen nur die Web-Gruppen mit einem
+  Test dieser Themen, darin nur diese Tests (CI_THEMEN), die Godot-Tests der Themen (`THEMA_GD`: `roboter*`, `kit_*`,
+  `frei_erkunden`, `person_tempo` = sim-bewegung, `werkstatt_*` = gehaeuse, sonst simulator) in **Paketen von ~10 Min.**
+  (die langen zuerst, GitHub lässt nur ~20 Jobs gleichzeitig laufen), «Simulator · läuft» nur bei simulator. **Immer ALLES:**
+  main (auch Nachtlauf), `integration`, `real-integrator-mw`, Änderungen an den CI-Dateien (`ci.yml`, `werkzeuge/ci_*`),
+  «[voll]» in der Commit-Nachricht und **jede Datei ohne sichere Zuordnung**. Gebaute Datei, `moveeye_daten_*.zip`,
+  `LANDKARTE.md`, Prüfstand-Ergebnisse, `feedback/` lösen allein nichts aus (nur die Grundprüfungen). Wanduhr vorher /
+  nachher schätzen: `ci_auswahl.py --simulieren 20`, `--integration 10` (mit `werkzeuge/ci_dauer.json`). Übersprungenes steht
+  mit «übersprungen, weil …» in der Zusammenfassung des Laufs; der Job «Ergebnis» ist der eine Haken (auf main rot, sobald
+  irgendetwas übersprungen wurde). «1x» in der Liste = genau ein zweiter Versuch für Tests, die unter Last wackeln (wird als
+  Warnung gemeldet).
 - **Schnellere Releases ohne Qualitätsverlust** (Besitzer 22.11.2026, `ci_auswahl.py`):
   - **main:** jeder Push ALLES wie bisher, dazu **jede Nacht ein voller Lauf** (`schedule` 01:37 UTC, eigene concurrency-Gruppe,
     ersetzt nie einen wartenden Push-Lauf).
-  - **integration:** nicht mehr immer alles. Immer: Grundprüfungen (Bau, Selbsttest, Update, Versionen), `sim_texte.py`, Export.
-    Dazu die Gruppen, die der GANZE Unterschied integration ↔ main betrifft (dieselben Regeln wie oben, also meist ohne
-    Spiele / USB-Installer / Pi-Dienst). **ALLES** nur bei Änderungen an den CI-Dateien (`ci.yml`, `werkzeuge/ci_*`),
-    mit **«[voll]» in der Commit-Nachricht** (jeder Zweig) oder von Hand mit Haken «alles». Was übersprungen ist, prüft main
-    nach dem Merge und der Nachtlauf; die Zusammenfassung nennt es mit Grund.
+  - **integration** (und der Release-Zweig `real-integrator-mw`): ab 06.12.2026 wieder **immer ALLES** (Besitzer), dazu auf
+    integration der Export; ist derselbe Commit schon auf main, nur die Grundprüfungen. Die Auswahl nach Thema gilt für die
+    Arbeitszweige (siehe «CI in Gruppen»); «[voll]» in der Commit-Nachricht oder von Hand mit Haken «alles» = alles.
   - **Von Hand** (`werkzeuge/ci_status.sh --start`, Actions → Run workflow): ab jetzt nach den Regeln, der Haken «alles» ist ab
     Werk aus; alles = `werkzeuge/ci_status.sh <zweig> --start --voll`.
   - `kern` ist geteilt in **`kern` + `kern-2`** (allein 28 Min., bestimmte die Wanduhr; jetzt je ~14 Min., die Wanduhr ~20
