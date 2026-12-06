@@ -44,3 +44,7 @@ Fallen: `ci_auswahl.py` importiert `ci_lauf` und prüft `"kern-2" in WEB`; Teiln
 `python3 werkzeuge/ci_lauf.py --pruefen`, `python3 werkzeuge/ci_auswahl.py --selbsttest`, `--simulieren 20`, `--integration 10`;
 YAML prüfen (`python3 -c "import yaml,sys; yaml.safe_load(open('.github/workflows/ci.yml'))"`). Der echte Lauf passiert danach
 auf GitHub (Koordinator).
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_ci-thema` · Kosten $5.8676 · 06.12.2026 20:57

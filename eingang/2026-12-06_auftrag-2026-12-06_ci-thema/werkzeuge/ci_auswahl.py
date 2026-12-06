@@ -1,0 +1,974 @@
+#!/usr/bin/env python3
+"""CI-Auswahl: welche Teile des CI für einen Stand laufen müssen - und der Torwächter am Schluss.
+
+  python3 werkzeuge/ci_auswahl.py --auswahl               # im CI (Job «Auswahl»): schreibt die Ausgaben für ci.yml
+  python3 werkzeuge/ci_auswahl.py --ergebnis              # im CI (Job «Ergebnis»): Tabelle, rot wenn etwas fehlt
+  python3 werkzeuge/ci_auswahl.py --gd-pakete            # im CI (Job «Simulator · Pakete»): Godot-Tests in Pakete (CI_THEMEN)
+  python3 werkzeuge/ci_auswahl.py --dateien a b c         # lokal: was liefe bei genau diesen geänderten Dateien?
+  python3 werkzeuge/ci_auswahl.py --simulieren 20 [REF]   # lokal: die letzten 20 Commits (Standard origin/main), je ein Push
+                                                          #   auf einen Arbeitszweig - Wanduhr vorher / nachher (geschätzt)
+  python3 werkzeuge/ci_auswahl.py --integration 10        # lokal: die letzten 10 Stände von main, als wären sie auf integration
+                                                          #   geprüft worden - Wanduhr vorher / nachher (geschätzt)
+  python3 werkzeuge/ci_auswahl.py --selbsttest            # die Regeln an festen Beispielen
+  Auf GitHub von Hand (Run workflow, nicht auf main): Feld «probe» = Dateien -> der Lauf tut so, als wären nur sie geändert.
+
+Auswahl nach THEMA (Besitzer 06.12.2026, «CI-Lauf auf einem Arbeitszweig 15-25 Min. statt ~50»): jede geänderte Datei gehört
+zu Themen (THEMA_QUELLE für quelle/, THEMA_PFAD für alles andere, die Tests selbst über ihre Zeile in ci_tests.txt bzw.
+THEMA_GD); es laufen nur die Tests, deren Themen (Spalte 4 von ci_tests.txt) betroffen sind - dazu IMMER die Grundprüfungen
+(Gruppen basis / basis-2, sim_texte). Grundsatz bleibt: im Zweifel laufen lassen.
+
+  main (Push und Nachtlauf)       -> immer ALLES, nichts wird übersprungen (der Torwächter prüft das noch einmal)
+  integration, real-integrator-mw -> immer ALLES (Release-Zweige)
+  von Hand mit «alles» (Haken)    -> alles (von Hand ohne Haken = nach diesen Regeln)
+  «[voll]» in der Commit-Nachricht-> alles (jeder Zweig)
+  Änderung an den CI-Dateien      -> alles
+  eine Datei ohne sichere Zuordnung zu einem Thema -> alles
+  Kern-Teile von quelle/ (KERN_QUELLE, z. B. 010 020 410 450 500 550 640 - von vielen Teilen gebraucht) -> alles
+  gebaute Datei, moveeye_daten_*.zip, LANDKARTE.md, Ergebnisse / Notizen -> allein nichts (ändern sich bei jeder quelle-Änderung mit)
+  derselbe Commit läuft schon auf main -> nur die Grundprüfungen (der Lauf auf main prüft alles)
+
+Daraus: Web-Gruppen (nur die mit mindestens einem Test der Themen; in der Gruppe überspringt ci_lauf.py die anderen Tests mit
+«übersprungen, weil …»), Spiele-Gruppen (Thema spiele), Godot-Tests in Paketen von ~10 Min. (THEMA_GD: Bewegung, Gehäuse,
+sonst Simulator; die langen zuerst), «Simulator · läuft» (Thema simulator), HP-Update (hp), USB-Installer (usb), Pi-Dienst
+(pidienst). Verglichen wird der ganze Zweig mit main (nicht nur der letzte Push). Kann der Vergleich nicht gemacht werden
+(GitHub antwortet nicht, über 250 Dateien), läuft alles.
+"""
+import argparse
+import fnmatch
+import glob
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HIER)
+sys.path.insert(0, HIER)
+import ci_lauf  # noqa: E402  (groups and test list - one source for both)
+
+SPIELE = ["spiele-1", "spiele-2"]
+NICHT_WEB = ci_lauf.IMMER + SPIELE + ["simlive", "pidienst", "hand"]
+WEB = [g for g in ci_lauf.GRUPPEN if g not in NICHT_WEB]     # groups of werkzeuge/ci_tests.txt with a browser, one job each
+EINHEITEN = ["web", "spiele", "sim", "simlive", "hp", "usb", "pidienst"]   # what can be skipped (the basic checks never)
+NAME = {"web": "Web-Gruppen (%s)" % ", ".join(WEB), "spiele": "Spiele-Tests (%s)" % ", ".join(SPIELE),
+        "sim": "Simulator · Godot-Tests (in Paketen)", "simlive": "Simulator · läuft (SmallTV, Hospiz live)", "hp": "HP-Update",
+        "usb": "USB-Installer", "pidienst": "Pi-Dienst (echtes systemd, Bookworm-Pakete)"}
+IMMER_ALLES_ZWEIGE = ["refs/heads/main", "refs/heads/integration", "refs/heads/real-integrator-mw"]
+
+# ---- path classes (fnmatch, «*» also crosses «/») -----------------------------------------------------------------------
+CI_DATEIEN = [".github/workflows/ci.yml", "werkzeuge/ci_*"]
+# alone they trigger nothing (the built file, its data and the map change with every change in quelle/)
+NICHTS = ["webcam_bewegung_*.py", "moveeye_daten_*.zip", "LANDKARTE.md", "pruefstand/VERLAUF.md", "pruefstand/ergebnisse/*",
+          "feedback/*", "eingang/*", "auftraege/*", "CLAUDE_PI.md", "ki_training/*", "README.md",
+          ".github/workflows/*"]                             # other workflows (ci.yml is caught before)
+# Pi-Dienst (MoveEye unter echtem systemd wie auf dem Pi): parts for start, settings file, autostart / service, self-healing
+# restarts, update, power, web server, run guard -> theme «pidienst» too
+PIDIENST_QUELLE = r"(010|012|040|140|145|380|390|397|400|420|550|578|640)_"
+
+# ---- themes of quelle/ (Besitzer 06.12.2026) ---------------------------------------------------------------------------
+# KERN = everything: used by very many parts (LANDKARTE «genutzt von» >= ~20) or the frame of the program
+KERN_QUELLE = r"(010|012|020|030|040|050|060|070|072|090|110|120|130|135|141|180|250|285|290|300|340|390|410|415|420|450|500|510|550|552|570|578|639i|640)_"
+# a part = its name words (after the number); every known word adds its themes; no known word = everything.
+# Every part of quelle/ also has the theme «programm» (Rauchtest, deutsche Lücken).
+THEMA_WORT = {
+    "web": "uebersetzungen anleitung ergaenzungen guide guide2 menu struktur mehr stil favoriten erststart neuigkeiten deutsch "
+           "luecken klar bedienleiste ui abgleich angleichen angl schalter meine design logo schriftzug hauptseite werkzeugseite "
+           "animation hilfe neu links info web seite seiten symbole app makeover fehler sprache trailer",
+    "fenster": "fenster reiter tk",
+    "erkennung": "erkennung kamera kameras kamerawahl live live2 zonen waermebild glutwaechter weit weitwinkel ki personen "
+                 "tierarten modell nebel daemmerung entfernung gehtest verfolgung parcours groessen fehlperson feste kriechende "
+                 "lupe untersuchen bestimmen bildkopf objekte zeitfenster platz platzein blickwinkel referenz scan panorama "
+                 "gesichter verpixeln ruhebild wache waechter fehlalarm nacht videoquellen ansicht ansichten drehen doppelt "
+                 "sauber zoom assistent falearn training kisicher person entdecken zielen abschrecken sichtungen markier",
+    "hardware": "akku sparen servo servos planer diagnose teach punkte licht led rgb lade netz netzautomatik netzcheck wlan "
+                "zweites hotspot bevorzugen x1206 transportmodus i2c adressen relais wetter tracker apple home mikrofon schlaf "
+                "wecken ausschalten statusbox status hardware sensoren sms solar gps sturm controller pad2 padmap padview "
+                "bluetooth klatschen uhr tv mqtt usb geraete",
+    "push": "push pushes meldungen nachrichten alarm",
+    "medien": "aufnahme aufnahmen 8gb zeitraffer taeglich radio audio ton mehrton stimme piper vorlesen wecker videos holen "
+              "lautsprecher zeitleiste verlauf wochenbericht pdf bericht speicherkarte",
+    "wandern": "wandern gopro hero8 ble highlights zusatzkameras",
+    "rechte": "benutzer users zugang rechte pin ueberall schutz qr codes sicher sicher3 anmelden verschluesselt schluessel "
+              "dateimanager passwort markier",
+    "funk": "morse funk stego",
+    "karte": "karte karten offline touren orte ort eigene osm wildcamp bergtal ch",
+    "rucksack": "rucksack digitaler almanach plus packlisten datentausch io",
+    "homepage": "homepage produktbilder startbilder produktseite host labor feedback hp selbst",
+    "blinki": "blinki claude chat namen wissen plaudern steuern cloud kosten modelle regeln gesicht fuehrer internet vorschau "
+              "kihilfe einrichten sprache",
+    "pi-claude": "entwickler kopie dev testversion pi",
+    "gehaeuse": "gehaeuse bau3d v6 beta druck lage einzelteil fertig kaufen varianten sw",
+    "update": "updates nachladen zusatzdaten werkseinstellungen stand autostart selbstheilung start",
+    "simulator": "sim simulator simulator3d simwerte simzentrale simsperre simstopp simdopp simkompakt nopisim smalltv smalltv2 "
+                 "wechsel schnittstelle linse rechnet drei intern ei horror nachspielen uebungen echt stoerungen tagebuch link "
+                 "python trailer",
+    "spiele": "spiel spiel2 spielA spielB spiele spielecke spieltest spielbereich game fotaq iostest fertigspiele schach ordnen "
+              "online vergleich",
+}
+WORT_THEMEN = {}
+for _th, _w in THEMA_WORT.items():
+    for _x in _w.split():
+        WORT_THEMEN.setdefault(_x, set()).add(_th)
+# exceptions by part name (number prefix + first word is enough): themes instead of the word rule
+THEMA_TEIL = {
+    "000_kopf_aenderungen": {"programm"},                    # head + list of changes: text only, changes with every release
+}
+
+# ---- themes of everything else (fnmatch, first match wins) ---------------------------------------------------------------
+THEMA_PFAD = [
+    ("quelle/LIESMICH.md", set()),                           # list of the parts (landkarte_test in basis)
+    ("CLAUDE.md", set()),                                    # read by bauen.py / Grundprüfungen only
+    ("games/*", {"spiele"}),
+    ("werkzeuge/fotaq*", {"spiele"}), ("werkzeuge/fertigspiele*", {"spiele"}), ("werkzeuge/spiel_einbauen.py", {"spiele"}),
+    ("werkzeuge/usb_installer/*", {"usb"}),
+    ("werkzeuge/pi_dienst_test.py", {"pidienst"}), ("werkzeuge/pakete_bookworm.txt", {"pidienst"}),
+    ("hp", {"hp"}), ("werkzeuge/test_runner/*", {"hp"}), ("werkzeuge/linux_paket.sh", {"hp"}), ("werkzeuge/erkennungstest/*", {"hp"}),
+    ("simulator3d/beilagen_linux/*", {"hp", "simulator"}),
+    ("simulator3d/inhalte/gehaeuse/*", {"gehaeuse"}),         # Gehäuse-JSON: only the workshop tests, never the movement tests
+    ("hardware/*", {"gehaeuse"}),
+    ("werkzeuge/werkstatt*", {"gehaeuse"}), ("werkzeuge/gehaeuse*", {"gehaeuse"}), ("werkzeuge/bausatz*", {"gehaeuse"}),
+    ("simulator3d/scripts/*", {"simulator", "sim-bewegung"}),
+    ("simulator3d/*.tscn", {"simulator", "sim-bewegung"}),     # the scenes
+    ("simulator3d/project.godot", {"simulator", "sim-bewegung"}),
+    ("simulator3d/modelle/*", {"simulator", "sim-bewegung"}),  # models of the robot / figures (movement tests use them)
+    ("simulator3d/pakete/*", {"simulator", "update"}), ("simulator3d/version.json", {"simulator", "update"}),
+    ("simulator3d/*", {"simulator"}),                         # sounds, textures, shaders, texts, contents …
+    ("werkzeuge/karten/*", {"karte"}), ("werkzeuge/markier_karte/*", {"rechte", "erkennung"}),
+    ("funk/*", {"funk"}),
+    ("docs/*.md", {"rucksack"}),                              # rucksack_test reads README / Anleitung / docs/*.md
+    ("Anleitung.html", {"web", "rucksack"}),
+]
+# Godot tests (werkzeuge/<name>.gd, «parse» = main scene loads): theme by name, first match wins, otherwise «simulator»
+THEMA_GD = [
+    ("roboter*", {"sim-bewegung"}), ("kit_*", {"sim-bewegung"}), ("frei_erkunden*", {"sim-bewegung"}),
+    ("person_tempo*", {"sim-bewegung"}),
+    ("werkstatt_*", {"gehaeuse", "simulator"}),               # workshop scenes: Gehäuse files AND the simulator scripts
+]
+
+
+def passt(pfad, muster):
+    return any(fnmatch.fnmatchcase(pfad, m) for m in muster)
+
+
+def themen_quelle(pfad):
+    """themes of a part of quelle/ (set) or None = everything"""
+    name = os.path.basename(pfad)
+    if not name.endswith(".py"):
+        return None
+    name = name[:-3]
+    if re.match(KERN_QUELLE, name):
+        return None
+    if name in THEMA_TEIL:
+        return set(THEMA_TEIL[name])
+    th = set()
+    for w in name.split("_")[1:]:
+        th |= WORT_THEMEN.get(w, set())
+    if not th:
+        return None                                          # no known word: no safe assignment
+    th.add("programm")
+    if re.match(PIDIENST_QUELLE, name):
+        th.add("pidienst")
+    return th
+
+
+_TESTS = None
+
+
+def tests_liste():
+    global _TESTS
+    if _TESTS is None:
+        _TESTS = ci_lauf.lesen()
+    return _TESTS
+
+
+def themen_test(pfad):
+    """themes of the lines of ci_tests.txt that run this file (None = it is in no line). Always with «werkzeuge/» in front:
+    «fenster_test.py» must not hit «morse_fenster_test.py»."""
+    th, da = set(), False
+    for t in tests_liste():
+        if re.search(r"(?<![\w/])%s(?![\w.])" % re.escape(pfad), t["befehl"]):
+            da = True
+            th |= set(t["themen"]) - {"basis"}
+    return th if da else None
+
+
+def thema_gd(name):
+    for m, th in THEMA_GD:
+        if fnmatch.fnmatchcase(name, m):
+            return set(th)
+    return {"simulator"}
+
+
+def themen_datei(pfad):
+    """themes of one changed file: set (maybe empty = nothing extra) or None = no safe assignment -> everything"""
+    if passt(pfad, NICHTS):
+        return set()
+    if pfad.startswith("quelle/") and pfad.count("/") == 1 and pfad.endswith(".py"):
+        return themen_quelle(pfad)
+    for m, th in THEMA_PFAD:
+        if fnmatch.fnmatchcase(pfad, m):
+            return set(th)
+    m = re.fullmatch(r"werkzeuge/(\w+_test)\.gd", pfad)
+    if m:
+        return thema_gd(m.group(1))
+    if re.fullmatch(r"werkzeuge/\w+_test\.py", pfad):          # a test: the themes of its line(s) - other tools (bauen.py …)
+        return themen_test(pfad)                             # can change everything: only via THEMA_PFAD, else everything
+    return None
+
+
+def gd_tests():
+    """names of the Godot tests (werkzeuge/*_test.gd) and «parse»"""
+    return ["parse"] + sorted(os.path.basename(p)[:-3] for p in glob.glob(os.path.join(HIER, "*_test.gd")))
+
+
+# ---- the old rules (before 06.12.2026) - only for the comparison «vorher» in --simulieren / --integration ----------------
+USB = ["werkzeuge/usb_installer/*"]
+SPIELE_REIN = ["games/*", "werkzeuge/spiele_test.py", "werkzeuge/spiele_ordnen_test.py", "werkzeuge/spiel_einbauen.py",
+               "werkzeuge/schach_fern_test.py", "werkzeuge/fertigspiele*", ".github/workflows/fertigspiele.yml",
+               ".github/workflows/fotaq.yml", "werkzeuge/fotaq*"]
+PIDIENST_REIN = ["werkzeuge/pi_dienst_test.py", "werkzeuge/pakete_bookworm.txt"]
+SPIELE_QUELLE = [r"quelle/(32\d|33\d|34[0-3])[a-z]*_", r"quelle/639zz[ghnor]_", r"quelle/[^/]*(spiele|fertigspiele|fotaq|schach|wasnun)[^/]*$"]
+NICHTS_ALT = ["pruefstand/VERLAUF.md", "pruefstand/ergebnisse/*", "feedback/*", "eingang/*", "auftraege/*", "CLAUDE_PI.md",
+              "ki_training/*", "README.md", ".github/workflows/*"]
+
+
+def klasse(pfad):
+    if passt(pfad, CI_DATEIEN):
+        return "ci"
+    if passt(pfad, SPIELE_REIN):
+        return "spiele_rein"
+    if passt(pfad, PIDIENST_REIN):
+        return "pidienst_rein"
+    if any(re.match(m, pfad) for m in SPIELE_QUELLE):
+        return "spiele_quelle"
+    if passt(pfad, USB):
+        return "usb"
+    if passt(pfad, NICHTS_ALT):
+        return "nichts"
+    return "sonst"
+
+
+def entscheiden_alt(ref, dateien):
+    """the rules before 06.12.2026 (units web / spiele / sim / hp / usb / pidienst; sim = Godot + Simulator läuft) - for the
+    comparison only. main = everything; integration was compared with main like a work branch."""
+    if ref == "refs/heads/main" or dateien is None:
+        return {e: True for e in EINHEITEN}
+    kl = {klasse(d) for d in dateien}
+    if "ci" in kl:
+        return {e: True for e in EINHEITEN}
+    sonst = "sonst" in kl or "spiele_quelle" in kl
+    pid = "pidienst_rein" in kl or any(re.match("quelle/" + PIDIENST_QUELLE, d) for d in dateien)
+    return {"web": sonst, "sim": sonst, "simlive": sonst, "hp": sonst, "spiele": "spiele_rein" in kl or "spiele_quelle" in kl,
+            "usb": "usb" in kl, "pidienst": pid}
+
+
+VOLL = "[voll]"                                              # in the commit message: everything, on any branch
+
+
+def gruppe_tests(gruppe, themen):
+    """tests of a group of ci_tests.txt that run with these themes (None = all)"""
+    return [t for t in tests_liste() if t["gruppe"] == gruppe and (themen is None or set(t["themen"]) & themen)]
+
+
+def alles_ergebnis(kurz):
+    return einheiten(None, kurz, {})
+
+
+def einheiten(themen, kurz, grund_basis):
+    """themes (None = all) -> the full decision {"themen", "laeuft", "grund", "kurz", "gruppen", "weg_gruppen", "pakete"}"""
+    gruppen = [g for g in WEB + SPIELE if gruppe_tests(g, themen)]
+    weg = [g for g in WEB + SPIELE if g not in gruppen]
+    pakete = gd_pakete(themen)
+    t = themen
+    laeuft = {"web": any(g in WEB for g in gruppen), "spiele": any(g in SPIELE for g in gruppen), "sim": bool(pakete),
+              "simlive": t is None or "simulator" in t, "hp": t is None or "hp" in t, "usb": t is None or "usb" in t,
+              "pidienst": t is None or "pidienst" in t}
+    th = "keine" if not themen else ", ".join(sorted(themen))
+    nach = " – läuft auf main, integration und im Nachtlauf immer; ganz: «%s» in der Commit-Nachricht" % VOLL
+    fest = {"web": "kein Web-Test eines der betroffenen Themen hat (%s)" % th,
+            "spiele": "Thema «spiele» nicht betroffen (games/, Spiele-Teile in quelle/, Spiele-Tests)",
+            "sim": "kein Godot-Test eines der betroffenen Themen hat (%s)" % th,
+            "simlive": "Thema «simulator» nicht betroffen",
+            "hp": "Thema «hp» nicht betroffen (hp, werkzeuge/test_runner/, simulator3d/beilagen_linux/ …)",
+            "usb": "werkzeuge/usb_installer/ nicht geändert",
+            "pidienst": "weder Start, Update, Web-Server noch Dienst geändert (quelle/%s, werkzeuge/pi_dienst_test.py)"
+                        % " ".join(PIDIENST_QUELLE.strip("()_").split("|"))}
+    grund = {e: grund_basis.get(e, fest[e]) + nach for e in EINHEITEN if not laeuft[e]}
+    return {"themen": themen, "laeuft": laeuft, "grund": grund, "kurz": kurz, "gruppen": gruppen, "weg_gruppen": weg, "pakete": pakete}
+
+
+def entscheiden(ref, ereignis="push", alles=False, dateien=None, doppelt="", nachricht=""):
+    """-> {"themen": set|None, "laeuft": {einheit: bool}, "grund": {einheit: text}, "kurz": text, "gruppen": [..], "pakete": [..]}
+    dateien None = unknown (then everything runs); doppelt = address of the run of the same commit on main;
+    nachricht = commit message of the tested commit («[voll]» = everything)"""
+    if ref == "refs/heads/main":
+        return alles_ergebnis("main: immer alles" + (" (Nachtlauf)" if ereignis == "schedule" else ""))
+    if ereignis == "workflow_dispatch" and alles:
+        return alles_ergebnis("von Hand mit «alles»")
+    if VOLL in (nachricht or "").lower():
+        return alles_ergebnis("«%s» in der Commit-Nachricht: alles" % VOLL)
+    if doppelt:
+        g = "derselbe Commit läuft vollständig auf main (%s)" % doppelt
+        e = einheiten(set(), "gleicher Commit wie main", {x: g for x in EINHEITEN})
+        e["grund"] = {x: g for x in EINHEITEN}
+        return e
+    if ref in IMMER_ALLES_ZWEIGE:
+        return alles_ergebnis("%s: immer alles (Release-Zweig)" % ref.replace("refs/heads/", ""))
+    if dateien is None:
+        return alles_ergebnis("Vergleich mit main nicht möglich: alles")
+    ci = [d for d in dateien if passt(d, CI_DATEIEN)]
+    if ci:
+        return alles_ergebnis("CI-Dateien geändert (%s): alles" % ", ".join(ci[:3]))
+    themen, unklar, nichts = set(), [], []
+    for d in dateien:
+        th = themen_datei(d)
+        if th is None:
+            unklar.append(d)
+        elif not th:
+            nichts.append(d)
+        themen |= th or set()
+    n = len(dateien)
+    if unklar:
+        return alles_ergebnis("%d Dateien gegenüber main, ohne sichere Zuordnung zu einem Thema: %s%s – alles"
+                              % (n, ", ".join(unklar[:3]), " …" if len(unklar) > 3 else ""))
+    if not dateien:
+        gb = "keine Datei gegenüber main geändert"
+    elif not themen:
+        gb = "nur Dateien ohne eigenes Thema geändert (%s%s)" % (", ".join(nichts[:3]), " …" if len(nichts) > 3 else "")
+    else:
+        gb = None
+    kurz = ("%d Dateien gegenüber main, Themen: %s" % (n, ", ".join(sorted(themen)) or "keine")) if dateien else "keine Änderung gegenüber main"
+    return einheiten(themen, kurz, {x: gb for x in EINHEITEN} if gb else {})
+
+
+# ---- GitHub ------------------------------------------------------------------------------------------------------------
+def api(pfad):
+    req = urllib.request.Request("https://api.github.com/repos/%s/%s" % (os.environ["GITHUB_REPOSITORY"], pfad),
+                                 headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json",
+                                          "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "moveeye-ci"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read())
+
+
+def api_mehrmals(pfad, mal=3):
+    import time
+    for i in range(mal):
+        try:
+            return api(pfad)
+        except Exception as e:
+            print("GitHub antwortet nicht (%s): %s" % (pfad.split("?")[0], str(e)[:120]))
+            time.sleep(3 * (i + 1))
+    return None
+
+
+def geaendert_github(sha):
+    """(files changed between main and this commit, True when the commit is already in main) - (None, False) = unknown"""
+    d = api_mehrmals("compare/main...%s?per_page=1" % sha)
+    if not isinstance(d, dict) or "files" not in d:
+        return None, False
+    if d.get("status") in ("identical", "behind"):
+        return [], True
+    files = d.get("files") or []
+    if len(files) >= 250:                                    # the answer is cut at 300 files: do not trust a long list
+        return None, False
+    out = []
+    for f in files:
+        out.append(f["filename"])
+        if f.get("previous_filename"):
+            out.append(f["previous_filename"])
+    return out, False
+
+
+def lauf_auf_main(sha):
+    """address of a CI run of exactly this commit on main that is running or green ("" = none)"""
+    d = api_mehrmals("actions/workflows/ci.yml/runs?branch=main&head_sha=%s&per_page=20" % sha, mal=2)
+    for r in (d or {}).get("workflow_runs", []):
+        if str(r.get("id")) != os.environ.get("GITHUB_RUN_ID") and r.get("head_sha") == sha and \
+                (r.get("status") != "completed" or r.get("conclusion") == "success"):
+            return r.get("html_url") or ""
+    return ""
+
+
+def themen_text(themen):
+    """for CI_THEMEN / --themen of ci_lauf.py: «alle» or a comma list («keine» = no theme)"""
+    return "alle" if themen is None else (",".join(sorted(themen)) or "keine")
+
+
+def ausgeben(e):
+    l = e["laeuft"]
+    gruppen = e["gruppen"]
+    # (web groups longest first: GitHub starts the jobs of a matrix in this order)
+    gruppen = sorted(gruppen, key=lambda g: -gruppe_minuten(g, e["themen"]))
+    aus = {"web": "true" if gruppen else "false", "gruppen": json.dumps(gruppen or ["keine"]), "themen": themen_text(e["themen"]),
+           "sim": str(l["sim"]).lower(), "pakete": json.dumps(e["pakete"], separators=(",", ":")),
+           "simlive": str(l["simlive"]).lower(), "hp": str(l["hp"]).lower(), "usb": str(l["usb"]).lower(),
+           "pidienst": str(l["pidienst"]).lower(), "laeuft": json.dumps(l), "grund": json.dumps(e["grund"], ensure_ascii=False)}
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            for k, v in aus.items():
+                f.write("%s=%s\n" % (k, v))
+    zeilen = ["| Teil | läuft | |", "|---|---|---|",
+              "| Grundprüfungen (basis, basis-2: Bau, Selbsttest, Update, Versionen; Simulator-Texte) | ✅ ja | immer |"]
+    for x in EINHEITEN:
+        mehr = ""
+        if x in ("web", "spiele") and l[x]:
+            gx = [g for g in gruppen if (g in SPIELE) == (x == "spiele")]
+            wx = [g for g in e["weg_gruppen"] if (g in SPIELE) == (x == "spiele")]
+            mehr = "Gruppen: %s" % ", ".join(gx) + ("; übersprungen, weil keiner ihrer Tests ein betroffenes Thema hat: %s"
+                                                    % ", ".join(wx) if wx else "")
+        if x == "sim" and l[x]:
+            n = sum(len(p["tests"].split()) for p in e["pakete"])
+            mehr = "%d von %d Godot-Tests in %d Paketen" % (n, len(gd_tests()), len(e["pakete"])) + \
+                ("" if n == len(gd_tests()) else "; die anderen übersprungen, weil ihr Thema nicht betroffen ist")
+        zeilen.append("| %s | %s | %s |" % (NAME[x], "✅ ja" if l[x] else "⏭️ übersprungen",
+                                            mehr if l[x] else "übersprungen, weil " + e["grund"].get(x, "?")))
+    text = "## CI-Auswahl: %s\n\nThemen: **%s**\n\n%s\n" % (e["kurz"], themen_text(e["themen"]), "\n".join(zeilen))
+    w_alt, w_neu = schaetzen_alt(entscheiden_alt("refs/heads/real-x", None))[0], schaetzen(e)[0]
+    text += "\nGeschätzte Wanduhr (ci_dauer.json, höchstens %d Jobs gleichzeitig): %.0f Min. (alles wie vor dem 06.12.2026: %.0f Min.)\n" \
+        % (SLOTS, w_neu, w_alt)
+    print(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(text + "\n")
+    for x in EINHEITEN:
+        if not l[x] and os.environ.get("GITHUB_ACTIONS"):
+            print("::notice title=Übersprungen: %s::übersprungen, weil %s" % (NAME[x], e["grund"].get(x, "?")))
+    return aus
+
+
+def auswahl():
+    """job «Auswahl». Never fails on its own trouble: when something cannot be found out, everything runs."""
+    ref, ereignis, sha = os.environ.get("GITHUB_REF", ""), os.environ.get("GITHUB_EVENT_NAME", "push"), os.environ.get("GITHUB_SHA", "")
+    alles = os.environ.get("CI_ALLES", "false").lower() == "true"
+    nachricht = os.environ.get("CI_NACHRICHT", "")
+    dateien, doppelt = None, ""
+    probe = [x for x in re.split(r"[\s,]+", os.environ.get("CI_PROBE", "")) if x]
+    if probe and ereignis == "workflow_dispatch" and ref != "refs/heads/main":
+        # by hand, never on main: «as if only these files had changed» - to see / measure what a change would run
+        e = entscheiden(ref, ereignis, False, probe)
+        e["kurz"] = "PROBE (von Hand, als wären nur diese Dateien geändert): " + e["kurz"]
+        ausgeben(e)
+        return 0
+    try:
+        if ref != "refs/heads/main" and not nachricht and sha:  # by hand / schedule: no head_commit in the event -> ask GitHub
+            d = api_mehrmals("commits/%s" % sha, mal=2)
+            nachricht = str(((d or {}).get("commit") or {}).get("message") or "")
+        if ref != "refs/heads/main" and not (ereignis == "workflow_dispatch" and alles) and VOLL not in nachricht.lower():
+            dateien, in_main = geaendert_github(sha)
+            if in_main:
+                doppelt = lauf_auf_main(sha)
+                if not doppelt:
+                    dateien = None                           # in main, but no run there to lean on: everything
+    except Exception as e:
+        print("Auswahl: %s - es läuft alles" % str(e)[:200])
+        dateien, doppelt = None, ""
+    ausgeben(entscheiden(ref, ereignis, alles, dateien, doppelt, nachricht))
+    return 0
+
+
+# ---- gate ------------------------------------------------------------------------------------------------------------------
+JOB_EINHEIT = {"moveeye": "", "sim-texte": "", "web": "web+spiele", "sim-liste": "sim", "sim": "sim", "sim-live": "simlive",
+               "hp-update": "hp", "usb-installer": "usb", "pi-dienst": "pidienst", "export": "export"}
+
+
+def ergebnis():
+    """job «Ergebnis» (the one check a release waits for): red when a job is red, when a job was skipped that the
+    selection wanted, and on main when anything at all was skipped."""
+    needs = json.loads(os.environ.get("NEEDS") or "{}")
+    ref, ereignis = os.environ.get("GITHUB_REF", ""), os.environ.get("GITHUB_EVENT_NAME", "push")
+    aw = needs.get("auswahl", {})
+    try:
+        laeuft = json.loads((aw.get("outputs") or {}).get("laeuft") or "")
+        grund = json.loads((aw.get("outputs") or {}).get("grund") or "{}")
+    except ValueError:
+        laeuft, grund = {e: True for e in EINHEITEN}, {}     # no selection = everything had to run
+    main = ref == "refs/heads/main"
+    export_soll = main or ref == "refs/heads/integration" or (ereignis == "workflow_dispatch" and os.environ.get("CI_EXPORT", "true") != "false") \
+        or "[export]" in os.environ.get("CI_NACHRICHT", "")
+    fehler, zeilen = [], []
+    if aw.get("result") != "success":
+        fehler.append("Job «Auswahl» ist %s" % aw.get("result"))
+    for job, einheit in JOB_EINHEIT.items():
+        res = (needs.get(job) or {}).get("result", "fehlt")
+        if einheit == "":
+            soll = True
+        elif einheit == "web+spiele":
+            soll = laeuft.get("web") or laeuft.get("spiele")
+        elif einheit == "export":
+            soll = export_soll
+        else:
+            soll = bool(laeuft.get(einheit))
+        if res == "success":
+            text = "✅ grün"
+        elif res == "skipped" and not soll:
+            g = "Export nur auf integration / main / von Hand / «[export]»" if einheit == "export" else \
+                grund.get("web" if einheit == "web+spiele" else einheit, "nicht gewählt")
+            text = "⏭️ übersprungen, weil " + g
+        else:
+            text = "❌ %s" % {"failure": "rot", "cancelled": "abgebrochen", "skipped": "übersprungen, obwohl er laufen musste", "fehlt": "fehlt"}.get(res, res)
+            fehler.append("Job «%s»: %s" % (job, text[2:]))
+        zeilen.append("| %s | %s |" % (job, text))
+    teil = [NAME[e] for e in EINHEITEN if not laeuft.get(e)]
+    try:
+        gelaufen = json.loads((aw.get("outputs") or {}).get("gruppen") or "null")
+    except ValueError:
+        gelaufen = None
+    if isinstance(gelaufen, list) and (laeuft.get("web") or laeuft.get("spiele")):
+        weg = [g for g in WEB + SPIELE if g not in gelaufen]
+        if weg:
+            zeilen.append("| web: Gruppen %s | ⏭️ übersprungen, weil keiner ihrer Tests ein betroffenes Thema hat (Themen: %s) |"
+                          % (", ".join(weg), (aw.get("outputs") or {}).get("themen") or "?"))
+    if main and teil:
+        fehler.append("auf main darf nichts übersprungen sein, übersprungen: " + ", ".join(teil))
+    if main and any((needs.get(j) or {}).get("result") != "success" for j in JOB_EINHEIT):
+        if not fehler:
+            fehler.append("auf main müssen alle Jobs grün sein")
+    kopf = "## CI-Ergebnis: %s" % ("❌ ROT" if fehler else "✅ grün" + (" – mit übersprungenen Teilen (%s)" % ", ".join(teil) if teil else " – alles gelaufen"))
+    text = kopf + "\n\n| Job | Ergebnis |\n|---|---|\n" + "\n".join(zeilen) + "\n"
+    if fehler:
+        text += "\n" + "\n".join("- ❌ " + f for f in fehler) + "\n"
+    text += zeiten()
+    print(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(text + "\n")
+    for f in fehler:
+        print("::error title=CI-Ergebnis::" + f)
+    return 1 if fehler else 0
+
+
+def zeiten():
+    """table «job · waited · ran» of this run (best effort - no table when GitHub does not answer)"""
+    import datetime
+    try:
+        jobs, seite = [], 1
+        while seite <= 3:
+            d = api("actions/runs/%s/jobs?per_page=100&page=%d" % (os.environ["GITHUB_RUN_ID"], seite))
+            jobs += d.get("jobs", [])
+            if len(d.get("jobs", [])) < 100:
+                break
+            seite += 1
+        p = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        rows, summe, ende = [], 0.0, None
+        for j in jobs:
+            if not (j.get("started_at") and j.get("completed_at")) or j.get("conclusion") == "skipped":
+                continue
+            lauf = (p(j["completed_at"]) - p(j["started_at"])).total_seconds()
+            warte = max(0.0, (p(j["started_at"]) - p(j["created_at"])).total_seconds())
+            summe += lauf
+            ende = max(ende, p(j["completed_at"])) if ende else p(j["completed_at"])
+            rows.append((lauf, "| %s | %d:%02d | %d:%02d | %s |" % (j["name"], warte // 60, warte % 60, lauf // 60, lauf % 60, j.get("conclusion"))))
+        if not rows:
+            return ""
+        start = min(p(j["created_at"]) for j in jobs)
+        wand = (ende - start).total_seconds()
+        rows.sort(key=lambda r: -r[0])
+        return ("\n### Zeiten\n\nBis hierher %d:%02d (Wanduhr), Summe der Jobs %d:%02d.\n\n| Job | gewartet | gelaufen | |\n|---|---:|---:|---|\n" %
+                (wand // 60, wand % 60, summe // 60, summe % 60)) + "\n".join(r[1] for r in rows) + "\n"
+    except Exception as e:
+        return "\n(Zeiten: GitHub antwortet nicht – %s)\n" % str(e)[:100]
+
+
+# ---- local ------------------------------------------------------------------------------------------------------------------
+def zeigen(e):
+    l = e["laeuft"]
+    return " ".join(("+" if l[x] else "-") + x for x in EINHEITEN)
+
+
+# ---- durations, Godot packages, wall clock ------------------------------------------------------------------------------
+# werkzeuge/ci_dauer.json: seconds per test measured on GitHub ("web": command of ci_tests.txt -> s, "gd": Godot test -> s of the
+# whole job incl. Godot import). Only for estimates and the order / packing - a missing test gets a standard value.
+SLOTS = 20                    # GitHub: ~20 jobs at the same time for a public repository - the others wait
+GD_ZIEL_S = 600               # Godot package: ~10 min of tests
+GD_JOB_S = 25                 # part of a measured «gd» time that is the job itself (start, cache, import) - once per package
+GD_STANDARD_S = 120
+WEB_STANDARD_S = 120
+RUEST_MIN = {"basis": 1.5, "web": 3.0, "gd": 1.0, "simlive": 3.0}   # setup of a job (pip, Chromium, ffmpeg, Godot) in minutes
+JOB_START_MIN = 0.5           # a runner is given to a job (not in the measured job times) - every job, also in a package
+JOB_MIN = {"auswahl": 0.7, "sim-liste": 0.4, "sim-texte": 0.5, "hp": 5.0, "usb": 6.0, "pidienst": 8.0, "export": 15.0}
+WEB_ALT = ["kern", "kern-2", "rechte", "live", "daten"]   # the web groups before 06.12.2026 (for the comparison)
+_DAUER = None
+
+
+def dauer_daten():
+    global _DAUER
+    if _DAUER is None:
+        try:
+            with open(os.path.join(HIER, "ci_dauer.json"), encoding="utf-8") as f:
+                d = json.load(f)
+            _DAUER = {"web": dict(d.get("web") or {}), "gd": dict(d.get("gd") or {})}
+        except (OSError, ValueError):
+            _DAUER = {"web": {}, "gd": {}}
+    return _DAUER
+
+
+def test_sekunden(t):
+    return float(dauer_daten()["web"].get(t["befehl"], WEB_STANDARD_S))
+
+
+def gruppe_minuten(gruppe, themen):
+    """estimated minutes of a web / basis job with these themes"""
+    tests = gruppe_tests(gruppe, None if gruppe in ci_lauf.IMMER else themen)
+    return RUEST_MIN["basis" if gruppe in ci_lauf.IMMER else "web"] + sum(test_sekunden(t) for t in tests) / 60.0
+
+
+def gd_netto(name):
+    return max(10.0, float(dauer_daten()["gd"].get(name, GD_STANDARD_S)) - GD_JOB_S)
+
+
+def gd_pakete(themen):
+    """Godot tests of these themes (None = all) in packages of ~10 min, the long ones first:
+    [{"id": "p01", "name": "…", "tests": "a_test b_test", "s": seconds}] - [] = no Godot test to run"""
+    tests = [t for t in gd_tests() if themen is None or thema_gd(t) & themen]
+    if not tests:
+        return []
+    tests.sort(key=lambda t: (-gd_netto(t), t))
+    k = max(1, min(len(tests), int(math.ceil(sum(gd_netto(t) for t in tests) / GD_ZIEL_S))))
+    pakete = [[] for _ in range(k)]
+    last = [0.0] * k
+    for t in tests:                                          # longest first into the emptiest package (LPT)
+        i = min(range(k), key=lambda j: (last[j], j))
+        pakete[i].append(t)
+        last[i] += gd_netto(t)
+    reihe = sorted(range(k), key=lambda j: -last[j])
+    out = []
+    for n, j in enumerate(reihe, 1):
+        p = pakete[j]
+        name = "%s%s" % (p[0].replace("_test", ""), " +%d" % (len(p) - 1) if len(p) > 1 else "")
+        out.append({"id": "p%02d" % n, "name": "%02d · %s" % (n, name), "tests": " ".join(p), "s": int(round(last[j]))})
+    return out
+
+
+def gd_pakete_ausgeben(text):
+    """job «Simulator · Pakete»: output «pakete» (JSON for the matrix of «Simulator · <Paket>») and a table. Empty / «alle»
+    themes (also when the selection broke) = every Godot test."""
+    themen = ci_lauf.themen_lesen(text)
+    pk = gd_pakete(themen)
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write("pakete=%s\n" % json.dumps(pk, separators=(",", ":")))
+    n = sum(len(p["tests"].split()) for p in pk)
+    alle = len(gd_tests())
+    text = "### Godot-Tests: %d von %d in %d Paketen (Themen: %s)\n\n" % (n, alle, len(pk), themen_text(themen))
+    if n < alle:
+        text += "Übersprungen, weil ihr Thema nicht betroffen ist: %s\n\n" % ", ".join(
+            x for x in gd_tests() if x not in " ".join(p["tests"] for p in pk).split())
+    text += "| Paket | geschätzt | Tests |\n|---|---:|---|\n" + "\n".join(
+        "| %s | %d:%02d | %s |" % (p["id"], p["s"] // 60, p["s"] % 60, p["tests"].replace(" ", ", ")) for p in pk) + "\n"
+    print(text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(text + "\n")
+    return 0
+
+
+def wanduhr(jobs, slots=SLOTS, start_min=JOB_START_MIN):
+    """jobs [(ready minute, minutes)] in the order GitHub queues them -> minute the last one ends (at most «slots» at once)"""
+    frei = [0.0] * slots
+    ende = 0.0
+    for bereit, dauer in sorted(jobs, key=lambda j: j[0]):   # stable: same ready time keeps the order
+        i = min(range(slots), key=lambda s: frei[s])
+        start = max(bereit, frei[i])
+        frei[i] = start + dauer + start_min
+        ende = max(ende, frei[i])
+    return ende
+
+
+def jobs_neu(e, export=False):
+    """[(ready, minutes)] of the new structure for a decision"""
+    l, th = e["laeuft"], e["themen"]
+    a = JOB_MIN["auswahl"]
+    jobs = [(0.0, gruppe_minuten(g, th)) for g in ci_lauf.IMMER] + [(0.0, JOB_MIN["sim-texte"])]
+    jobs += [(a, gruppe_minuten(g, th)) for g in sorted(e["gruppen"], key=lambda g: -gruppe_minuten(g, th))]
+    jobs += [(a, JOB_MIN["usb"])] * (5 if l["usb"] else 0) + [(a, JOB_MIN[x]) for x in ("pidienst", "hp") if l[x]]
+    if l["sim"]:
+        jobs += [(a, JOB_MIN["sim-liste"])]
+        jobs += [(a + JOB_MIN["sim-liste"], RUEST_MIN["gd"] + p["s"] / 60.0) for p in e["pakete"]]
+    if l["simlive"]:
+        jobs += [(a, RUEST_MIN["simlive"] + sum(test_sekunden(t) for t in gruppe_tests("simlive", None)) / 60.0)]
+    if export:
+        jobs += [(0.0, JOB_MIN["export"])] * 3
+    return jobs
+
+
+def jobs_alt(l, export=False):
+    """[(ready, minutes)] of the structure before 06.12.2026 (one job per Godot test) for the old units"""
+    a = JOB_MIN["auswahl"]
+    # the same tests (same measured seconds) in the old groups: basis = basis + basis-2 in one job, the web tests in 5 jobs
+    basis = RUEST_MIN["basis"] + sum(test_sekunden(t) for g in ci_lauf.IMMER for t in gruppe_tests(g, None)) / 60.0
+    web = sum(test_sekunden(t) for g in WEB for t in gruppe_tests(g, None)) / 60.0
+    jobs = [(0.0, basis), (0.0, JOB_MIN["sim-texte"])]
+    jobs += [(a, RUEST_MIN["web"] + web / len(WEB_ALT))] * (len(WEB_ALT) if l["web"] else 0)
+    jobs += [(a, gruppe_minuten(g, None)) for g in (SPIELE if l["spiele"] else [])]
+    jobs += [(a, JOB_MIN["usb"])] * (5 if l["usb"] else 0) + [(a, JOB_MIN[x]) for x in ("pidienst", "hp") if l[x]]
+    if l["sim"]:
+        jobs += [(a, JOB_MIN["sim-liste"])]
+        jobs += [(a + JOB_MIN["sim-liste"], float(dauer_daten()["gd"].get(t, GD_STANDARD_S)) / 60.0) for t in gd_tests()]
+        jobs += [(a, RUEST_MIN["simlive"] + sum(test_sekunden(t) for t in gruppe_tests("simlive", None)) / 60.0)]
+    if export:
+        jobs += [(0.0, JOB_MIN["export"])] * 3
+    return jobs
+
+
+def schaetzen(e, export=False):
+    """(wall clock minutes, sum of job minutes) of a decision in the new structure"""
+    j = jobs_neu(e, export)
+    return wanduhr(j) + 0.5, sum(x[1] for x in j)            # + «Ergebnis»
+
+
+def schaetzen_alt(l, export=False):
+    j = jobs_alt(l, export)
+    return wanduhr(j) + 0.5, sum(x[1] for x in j)
+
+
+def geaendert_lokal(h):
+    d = subprocess.run(["git", "diff", "--name-only", h + "^1", h], capture_output=True, text=True)
+    return [x for x in d.stdout.splitlines() if x] if d.returncode == 0 else None
+
+
+def kurz_themen(e):
+    return "alle" if e["themen"] is None else (",".join(sorted(e["themen"])) or "-")
+
+
+def simulieren(n, ref):
+    """the last n commits of ref, each as if it had been pushed alone to a work branch (changes against its first parent):
+    what runs, and the wall clock before (old rules, one job per Godot test) / after (themes, packages) - estimated"""
+    r = subprocess.run(["git", "log", "--first-parent", "-%d" % n, "--format=%h %s", ref], capture_output=True, text=True, check=True)
+    zahl = {x: 0 for x in EINHEITEN}
+    sv = sn = 0.0
+    k = 0
+    print("%-9s %-50s %6s %6s  %s" % ("Commit", "läuft (+) / übersprungen (-)", "vorher", "nachher", "Themen · Titel"))
+    for ln in r.stdout.splitlines():
+        h, titel = ln.split(" ", 1)
+        dateien = geaendert_lokal(h)
+        e = entscheiden("refs/heads/real-x", "push", False, dateien)
+        wv, wn = schaetzen_alt(entscheiden_alt("refs/heads/real-x", dateien))[0], schaetzen(e)[0]
+        sv += wv; sn += wn; k += 1
+        for x in EINHEITEN:
+            zahl[x] += 1 if e["laeuft"][x] else 0
+        print("%-9s %-50s %6.0f %6.0f  %s · %s" % (h, zeigen(e), wv, wn, kurz_themen(e)[:40], titel[:40]))
+    if k:
+        print("\nvon %d Commits liefen: %s (Grundprüfungen: immer; auf main / integration: immer alles)"
+              % (k, ", ".join("%s %d" % (x, zahl[x]) for x in EINHEITEN)))
+        print("Wanduhr im Mittel (geschätzt, ci_dauer.json, höchstens %d Jobs gleichzeitig): vorher %.0f Min., nachher %.0f Min."
+              % (SLOTS, sv / k, sn / k))
+        alles = entscheiden("refs/heads/main")
+        print("alles: vorher %.0f Min., nachher %.0f Min. (Summe der Jobs vorher %.0f, nachher %.0f Min.)"
+              % (schaetzen_alt(entscheiden_alt("refs/heads/main", None))[0], schaetzen(alles)[0],
+                 schaetzen_alt(entscheiden_alt("refs/heads/main", None))[1], schaetzen(alles)[1]))
+    return 0
+
+
+def integration_simulieren(n, ref="origin/main"):
+    """the last n states of main (first parent), each as if integration had been tested against the main before it:
+    before = old rules (integration compared with main, one job per Godot test), after = integration always everything
+    (themes do not apply there) in the new structure - both with the export. Estimated."""
+    r = subprocess.run(["git", "log", "--first-parent", "-%d" % n, "--format=%h %s", ref], capture_output=True, text=True, check=True)
+    sv = sn = sa = 0.0
+    k = 0
+    print("%-9s %6s %6s %9s  %s" % ("Commit", "vorher", "nachher", "Arbeitsz.", "Themen · Titel"))
+    for ln in r.stdout.splitlines():
+        h, titel = ln.split(" ", 1)
+        dateien = geaendert_lokal(h)
+        m = subprocess.run(["git", "log", "-1", "--format=%B", h], capture_output=True, text=True).stdout
+        e = entscheiden("refs/heads/integration", "push", False, dateien, "", m)
+        alt = entscheiden_alt("refs/heads/integration", dateien)
+        if VOLL in m.lower():
+            alt = {x: True for x in EINHEITEN}
+        wv, wn = schaetzen_alt(alt, True)[0], schaetzen(e, True)[0]
+        ea = entscheiden("refs/heads/real-x", "push", False, dateien)
+        wa = schaetzen(ea)[0]
+        sv += wv; sn += wn; sa += wa; k += 1
+        print("%-9s %6.0f %6.0f %9.0f  %s · %s" % (h, wv, wn, wa, kurz_themen(ea)[:40], titel[:45]))
+    if k:
+        print("\nWanduhr im Mittel (geschätzt, höchstens %d Jobs gleichzeitig, mit Export): vorher %.0f Min., nachher %.0f Min. "
+              "(integration jetzt immer alles); dieselbe Änderung auf einem Arbeitszweig nach Thema: %.0f Min."
+              % (SLOTS, sv / k, sn / k, sa / k))
+    return 0
+
+
+def selbsttest():
+    f = []
+
+    def t(was, e, **soll):
+        ist = e["laeuft"]
+        if any(ist[k] != v for k, v in soll.items()):
+            f.append("%s: %s statt %s" % (was, ist, soll))
+    alle = {k: True for k in EINHEITEN}
+    keins = {k: False for k in EINHEITEN}
+    R = "refs/heads/real-x"
+    I = "refs/heads/integration"
+    E = lambda *d: entscheiden(R, "push", False, list(d))
+    # always everything: main, nightly run, integration, the release branch, by hand with the tick, [voll], CI files, unknown
+    t("main", entscheiden("refs/heads/main", "push", False, ["README.md"]), **alle)
+    t("main ohne Liste", entscheiden("refs/heads/main", "push", False, None), **alle)
+    t("main trotz doppelt", entscheiden("refs/heads/main", "push", False, [], "https://x"), **alle)
+    t("Nachtlauf main", entscheiden("refs/heads/main", "schedule", False, None), **alle)
+    t("Nachtlauf main ohne Änderung", entscheiden("refs/heads/main", "schedule", False, []), **alle)
+    t("integration Text", entscheiden(I, "push", False, ["quelle/560_uebersetzungen_de.py"]), **alle)
+    t("integration README", entscheiden(I, "push", False, ["README.md"]), **alle)
+    t("integration von Hand ohne Haken", entscheiden(I, "workflow_dispatch", False, ["README.md"]), **alle)
+    t("real-integrator-mw", entscheiden("refs/heads/real-integrator-mw", "push", False, ["games/a/b.js"]), **alle)
+    t("real-integrator-mw leer", entscheiden("refs/heads/real-integrator-mw", "push", False, []), **alle)
+    t("von Hand alles", entscheiden(R, "workflow_dispatch", True, ["README.md"]), **alle)
+    t("von Hand ohne alles", entscheiden(R, "workflow_dispatch", False, ["README.md"]), **keins)
+    t("unbekannt", entscheiden(R, "push", False, None), **alle)
+    t("[voll]", entscheiden(R, "push", False, ["README.md"], "", "Merge x [voll]"), **alle)
+    t("[VOLL] gross", entscheiden(R, "push", False, ["README.md"], "", "Release [VOLL]"), **alle)
+    t("voll ohne Klammern", entscheiden(R, "push", False, ["README.md"], "", "voll geprüft"), **keins)
+    t("CI", E(".github/workflows/ci.yml"), **alle)
+    t("CI-Liste", E("werkzeuge/ci_tests.txt"), **alle)
+    t("CI-Dauer", E("werkzeuge/ci_dauer.json", "games/a"), **alle)
+    t("unklar: Werkzeug ohne Test", E("werkzeuge/bauen.py"), **alle)
+    t("unklar: versions.json", E("versions.json"), **alle)
+    t("unklar: Prüfstand-Programm", E("pruefstand/pruefstand.py"), **alle)
+    t("unklar + klar", E("quelle/639zzz_morse.py", "requirements.txt"), **alle)
+    t("unklar: Teil ohne bekanntes Wort", E("quelle/639m_vorfuehrung.py"), **alle)
+    for q in ("quelle/010_grundlagen.py", "quelle/020_einstellungen.py", "quelle/410_motionwatch_kern.py", "quelle/450_web_gemeinsam.py",
+              "quelle/500_web_seitenbau.py", "quelle/550_web_server.py", "quelle/640_start.py", "quelle/290_simulator_verbindung.py"):
+        t("Kern " + q, E(q), **alle)
+    # nothing extra (only the basic checks)
+    t("Prüfstand-Ergebnis", E("pruefstand/VERLAUF.md", "pruefstand/ergebnisse/a.json"), **keins)
+    t("anderer Workflow", E(".github/workflows/pruefstand.yml"), **keins)
+    t("leer", E(), **keins)
+    t("doppelt", entscheiden(I, "push", False, [], "https://x"), **keins)
+    t("gebaute Datei allein", E("webcam_bewegung_4_44_0.py", "moveeye_daten_4_44_0.zip", "LANDKARTE.md"), **keins)
+    t("Basis-Test allein", E("werkzeuge/sigterm_test.py"), **keins)
+    t("CLAUDE.md", E("CLAUDE.md"), **keins)
+    # themes
+    e = E("quelle/560_uebersetzungen_de.py", "webcam_bewegung_4_44_0.py", "moveeye_daten_4_44_0.zip", "LANDKARTE.md")
+    t("Text in einem Teil", e, web=True, spiele=False, sim=False, simlive=False, hp=False, usb=False, pidienst=False)
+    if e["themen"] != {"web", "programm"}:
+        f.append("Text in einem Teil: Themen %s statt web, programm" % e["themen"])
+    if "kern" not in e["gruppen"] or "daten" in e["gruppen"]:
+        f.append("Text in einem Teil: Gruppen %s (kern ja, daten nein)" % e["gruppen"])
+    e = E("quelle/639zzz_morse.py")
+    if e["themen"] != {"funk", "programm"} or "rechte-2" not in e["gruppen"] or "live" in e["gruppen"]:
+        f.append("Morse: Themen %s, Gruppen %s" % (e["themen"], e["gruppen"]))
+    e = E("quelle/581_fenster_ansicht.py")
+    if not {"fenster", "programm"} <= (e["themen"] or set()):
+        f.append("Fenster-Teil: Themen %s" % e["themen"])
+    t("Spiel", E("games/wasnun/spiel.js", "games/MotionWatch_Spiele.zip"), web=False, spiele=True, sim=False, hp=False, usb=False, pidienst=False)
+    for q in ("quelle/320_spielecke.py", "quelle/343_spiel_vergleich_online.py", "quelle/639zzn_fertigspiele.py",
+              "quelle/639zzo_spiele_ordnen.py", "quelle/639zzr_schach_fern.py", "quelle/639zzg_fotaq.py"):
+        t(q, E(q), spiele=True, sim=False, usb=False)
+    for q in ("werkzeuge/spiele_test.py", "werkzeuge/spiel_einbauen.py", "werkzeuge/schach_fern_test.py", "werkzeuge/fertigspiele/paket.py",
+              "werkzeuge/fertigspiele_test.py", "games/schach/kachel.json"):
+        t(q, E(q), web=False, spiele=True, sim=False)
+    for q in ("quelle/140_autostart.py", "quelle/397_zusatzdaten_nachladen.py", "quelle/145_selbstheilung.py", "quelle/380_updates.py"):
+        t(q, E(q), pidienst=True, spiele=False, usb=False)
+    for q in ("werkzeuge/pi_dienst_test.py", "werkzeuge/pakete_bookworm.txt"):
+        t(q, E(q), web=False, sim=False, simlive=False, hp=False, spiele=False, usb=False, pidienst=True)
+    t("Spiel ohne Pi-Dienst", E("games/wasnun/spiel.js"), pidienst=False)
+    t("USB", E("werkzeuge/usb_installer/pruefen.sh"), web=False, usb=True, sim=False, hp=False, spiele=False)
+    t("HP", E("werkzeuge/test_runner/dauer.py"), hp=True, web=False, sim=False, usb=False)
+    t("Morse-Fenster-Test", E("werkzeuge/morse_fenster_test.py"), web=True, sim=False, spiele=False)
+    e = E("werkzeuge/fenster_test.py")                        # trap: must not take the themes of morse_fenster_test.py
+    if "funk" in (e["themen"] or set()) or "kern-2" not in e["gruppen"]:
+        f.append("fenster_test.py: Themen %s, Gruppen %s (ohne funk, mit kern-2)" % (e["themen"], e["gruppen"]))
+    # simulator: scripts -> movement tests; sounds -> no movement tests; Gehäuse -> only the workshop
+    bew = {p for p in gd_tests() if thema_gd(p) & {"sim-bewegung"}}
+    if not {"roboter_test", "kit_k5_test", "frei_erkunden_test", "person_tempo_test"} <= bew or "werkstatt_v6_test" in bew:
+        f.append("THEMA_GD Bewegung: %s" % sorted(bew)[:8])
+    e = E("simulator3d/scripts/main.gd")
+    t("Simulator-Skript", e, sim=True, simlive=True, web=True, spiele=False, usb=False, pidienst=False)
+    if "roboter_test" not in " ".join(p["tests"] for p in e["pakete"]).split():
+        f.append("Simulator-Skript ohne roboter_test")
+    e = E("simulator3d/klang/regen.ogg")
+    t("Simulator-Klang", e, sim=True, simlive=True, pidienst=False)
+    gd = " ".join(p["tests"] for p in e["pakete"]).split()
+    if any(thema_gd(x) == {"sim-bewegung"} for x in gd) or "parse" not in gd:
+        f.append("Simulator-Klang: Bewegungstests oder kein parse: %s" % gd[:6])
+    for q in ("hardware/gehaeuse/bau.json", "simulator3d/inhalte/gehaeuse/v6.json"):
+        e = E(q)
+        gd = " ".join(p["tests"] for p in e["pakete"]).split()
+        t("Gehäuse " + q, e, simlive=False, spiele=False, hp=False)
+        if e["themen"] != {"gehaeuse"} or any("sim-bewegung" in thema_gd(x) for x in gd) or not gd or \
+                not all(x.startswith("werkstatt_") for x in gd):
+            f.append("Gehäuse %s: Themen %s, Godot %s (nur werkstatt_*, keine Bewegung)" % (q, e["themen"], gd))
+        if "daten-3" not in e["gruppen"] or "kern" in e["gruppen"]:
+            f.append("Gehäuse %s: Gruppen %s" % (q, e["gruppen"]))
+    t("Doku", E("docs/Sensoren.md"), web=True, sim=False, spiele=False)
+    # every part of quelle/ has a decision; the parts that many others use must be «alles» (hint only: LANDKARTE changes)
+    for p in sorted(glob.glob(os.path.join(REPO, "quelle", "*.py"))):
+        th = themen_quelle(p)
+        if th is not None and "programm" not in th:
+            f.append("%s: ohne Thema «programm»" % os.path.basename(p))
+    # Godot packages: every test exactly once, the long ones first, about 20 jobs for everything
+    pk = gd_pakete(None)
+    alle_gd = " ".join(p["tests"] for p in pk).split()
+    if sorted(alle_gd) != sorted(gd_tests()) or not (10 <= len(pk) <= 24) or pk[0]["s"] < pk[-1]["s"]:
+        f.append("Godot-Pakete: %d Pakete, %d/%d Tests" % (len(pk), len(alle_gd), len(gd_tests())))
+    if gd_pakete(set()) != [] or gd_pakete({"spiele"}) != []:
+        f.append("Godot-Pakete ohne Thema nicht leer")
+    if wanduhr([(0, 10)] * 21, 20, 0) != 20 or wanduhr([(0, 5), (1, 3)], 20, 0) != 5 or wanduhr([(0, 5)], 20, 0.5) != 5.5:
+        f.append("Wanduhr falsch")
+    # reasons: every skipped unit says why, with «[voll]» and the nightly run
+    g = E("quelle/560_uebersetzungen_de.py")["grund"]
+    if not all("übersprungen" not in v and "[voll]" in v and "Nachtlauf" in v for v in g.values()) or \
+            set(g) != {"spiele", "sim", "simlive", "hp", "usb", "pidienst"}:
+        f.append("Grund ohne «[voll]» / Nachtlauf: %s" % g)
+    if "kern-2" not in WEB or "basis-2" in WEB or len(set(WEB + SPIELE)) != len(WEB + SPIELE):
+        f.append("Gruppen: %s" % WEB)
+    da = {x["gruppe"] for x in tests_liste()}
+    if set(WEB + SPIELE) - da:
+        f.append("Gruppen ohne Test in ci_tests.txt: %s" % sorted(set(WEB + SPIELE) - da))
+    try:                                                     # the HP test way knows the same groups
+        import hp_helfer
+        if set(hp_helfer.GRUPPEN_HP) != set(ci_lauf.GRUPPEN) - {"simlive", "pidienst", "hand"}:
+            f.append("hp_helfer.GRUPPEN_HP passt nicht zu ci_lauf.GRUPPEN: %s" % hp_helfer.GRUPPEN_HP)
+    except ImportError:
+        pass
+    # every theme of THEMA_WORT / THEMA_PFAD / THEMA_GD is a theme of ci_lauf.py
+    benutzt = set(THEMA_WORT) | {x for _m, th in THEMA_PFAD + THEMA_GD for x in th} | {"programm", "pidienst"}
+    if benutzt - set(ci_lauf.THEMEN):
+        f.append("Themen ohne Eintrag in ci_lauf.THEMEN: %s" % sorted(benutzt - set(ci_lauf.THEMEN)))
+    # ci.yml (when it is there): the fallback list of the web matrix = all web groups
+    yml = os.path.join(REPO, ".github", "workflows", "ci.yml")
+    if os.path.isfile(yml):
+        text = open(yml, encoding="utf-8").read()
+        m = re.search(r"needs\.auswahl\.outputs\.gruppen \|\| '(\[.*?\])'", text)
+        if not m or json.loads(m.group(1)) != WEB + SPIELE:
+            f.append("ci.yml: Ersatzliste der Web-Gruppen ist nicht %s" % json.dumps(WEB + SPIELE))
+        m = re.search(r"gruppe: (\[.*?\])\s*# basis", text)
+        if not m or json.loads(m.group(1)) != ci_lauf.IMMER:
+            f.append("ci.yml: Matrix «moveeye» ist nicht %s" % json.dumps(ci_lauf.IMMER))
+    for x in f:
+        print("FEHLER: " + x)
+    print("ci_auswahl Selbsttest: %s" % ("OK" if not f else "%d Fehler" % len(f)))
+    return 1 if f else 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--auswahl", action="store_true")
+    ap.add_argument("--ergebnis", action="store_true")
+    ap.add_argument("--selbsttest", action="store_true")
+    ap.add_argument("--dateien", nargs="*", default=None)
+    ap.add_argument("--simulieren", type=int, default=0)
+    ap.add_argument("--integration", type=int, default=0)
+    ap.add_argument("--gd-pakete", action="store_true")
+    ap.add_argument("--themen", default=None, help="für --gd-pakete (Standard: Umgebung CI_THEMEN; leer / «alle» = alles)")
+    ap.add_argument("ref", nargs="?", default="origin/main")
+    a = ap.parse_args()
+    if a.auswahl:
+        return auswahl()
+    if a.gd_pakete:
+        return gd_pakete_ausgeben(a.themen if a.themen is not None else os.environ.get("CI_THEMEN", ""))
+    if a.ergebnis:
+        return ergebnis()
+    if a.selbsttest:
+        return selbsttest()
+    if a.simulieren:
+        return simulieren(a.simulieren, a.ref)
+    if a.integration:
+        return integration_simulieren(a.integration, a.ref)
+    if a.dateien is not None:
+        ausgeben(entscheiden("refs/heads/real-x", "push", False, a.dateien))
+        return 0
+    ap.print_help()
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
