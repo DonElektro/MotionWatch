@@ -35,3 +35,7 @@ wurden aber als **«Ergebnis: fertig»** eingesandt – ohne eine geänderte Dat
 ## Wie testen
 
 `bauen.py --pruefen`, `ci_lauf.py --pruefen`, Selbsttest, `python3 werkzeuge/pi_claude_test.py --nur a`.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_nach-sperre-fix` · Kosten $0.0713 · 06.12.2026 23:19
