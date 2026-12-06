@@ -381,7 +381,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_40_0.zip"
-ZD_SHA256 = "87c66332fb70bc4d9f40ff0b67272b27cb711cc04c0d7ab630e356aef384ece7"
+ZD_SHA256 = "d2cd81e87376fd9bbdc0f4167a3289dab8874116dab7a16d62305dd64bf12f71"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -103386,6 +103386,57 @@ _CK_KEYS = {"cloud_budget_usd": 0.0, "cloud_budget_day": 1, "cloud_chf_rate": 0.
 USER_SETTINGS_DENY.update(_CK_KEYS); APPKEY_DENY_KEYS.update(_CK_KEYS)
 CLAUDE_KOSTEN_PY = _zd('639zzzzk_claude_zz_kosten/CLAUDE_KOSTEN_PY', "")
 zd_exec(CLAUDE_KOSTEN_PY, '639zzzzk_claude_zz_kosten.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_FUE_KEYS = {"fuehrer_on": True, "fuehrer_model": ""}
+USER_SETTINGS_DENY.update(_FUE_KEYS); APPKEY_DENY_KEYS.update(_FUE_KEYS)
+for _k, _v in _FUE_KEYS.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v)
+	if "FACTORY_CFG"in globals():
+		FACTORY_CFG.setdefault(_k,_v)
+WEB_UI_LOCAL.update({"mw-cgd-bpos", "mw-cgd-wpos"})
+TOGGLES.append(("Device & help", "fuehrer_on", "Claude guide 🤖 on every page (administrator, with the cloud)"))
+TEXTS.append(("Device & help", "fuehrer_model", "Claude guide: model (empty = the model of Blinki)", "str", None))
+TEXT_SPECS["fuehrer_model"] = ("str", None)
+for _k, _v in {"Claude guide 🤖 on every page (administrator, with the cloud)": (
+		"Claude-Führer 🤖 auf jeder Seite (Administrator, mit Cloud)", "Guide Claude 🤖 sur chaque page (administrateur, avec le cloud)",
+		"Guida Claude 🤖 su ogni pagina (amministratore, con il cloud)", "Guid Claude 🤖 sin mintga pagina (administratur, cun il cloud)"),
+		"Claude guide: model (empty = the model of Blinki)": (
+		"Claude-Führer: Modell (leer = Modell von Blinki)", "Guide Claude : modèle (vide = modèle de Blinki)",
+		"Guida Claude: modello (vuoto = modello di Blinki)", "Guid Claude: model (vid = model da Blinki)")}.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+SET_HELP["fuehrer_on"] = ("The 🤖 at the bottom right of every page: ask «Where do I set …?» and Claude shows the way (or changes a setting "
+					 "after «So sei es»). Only for the administrator and only with the cloud service of Blinki.", "On.")
+
+FUEHRER_JS = _zd('639zzzzk_claude_zzz_fuehrer/FUEHRER_JS', "")
+
+FUEHRER_PY = _zd('639zzzzk_claude_zzz_fuehrer/FUEHRER_PY', "")
+zd_exec(FUEHRER_PY, '639zzzzk_claude_zzz_fuehrer.py')
 
 
 
