@@ -30,3 +30,7 @@
 
 `python3 werkzeuge/bauen.py --pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`, `python3 werkzeuge/videos_holen_test.py`
 (nachgestellte API: dispatch 204, 403 ohne Recht, Liste «Bereits gemacht»), Selbsttest. Kein echter Start auf GitHub.
+
+## Ergebnis (MoveEye)
+
+- nicht fertig: time limit reached · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_video-starten` · Kosten $7.4253 · 06.12.2026 22:27
