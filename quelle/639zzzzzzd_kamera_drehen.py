@@ -41,6 +41,12 @@ _HX_CT = {
                                               "Specchia immagine termica (sinistra ↔ destra)", "Spievlar il maletg termic (sanester ↔ dretg)"),
     "Turn thermal picture": ("Wärmebild drehen", "Tourner l'image thermique", "Ruota immagine termica", "Volver il maletg termic"),
     "invalid value": ("ungültiger Wert", "valeur non valable", "valore non valido", "valur nunvalaivla"),
+    # 06.12.2026: the buttons on every camera card (Einstellungen › Kameras)
+    "Turn": ("Drehen", "Tourner", "Ruota", "Volver"),
+    "Mirror": ("Spiegeln", "Miroir", "Specchia", "Spievlar"),
+    "Turn the picture by 90° (each tap)": ("Bild um 90° drehen (je Tipp)", "Tourner l'image de 90° (à chaque appui)",
+                                           "Ruota l'immagine di 90° (a ogni tocco)", "Volver il maletg per 90° (mintga tip)"),
+    "Picture turned": ("Bild gedreht", "Image tournée", "Immagine ruotata", "Maletg vieut"),
 }
 for _k, _v in _HX_CT.items():
     DE.setdefault(_k, _v[0])
@@ -99,7 +105,7 @@ def cam_turn_set(spec, rot, mirror):
     if not re.fullmatch(r"[A-Za-z0-9:_./\-@]{1,200}", spec) or rot not in ("0", "90", "180", "270"):
         return False, "invalid value"
     mirror = bool(mirror)
-    if spec == str(CFG.get("source") or ""):
+    if cam_turn_is_main(spec):                             # also «auto» = pi:0 (the card on /cams says pi:0, 06.12.2026)
         CFG["cam_rotate"], CFG["cam_mirror"] = rot, mirror
     elif spec in ("thermal", "sim:thermal") or spec == str(CFG.get("thermal_source") or "-"):
         CFG["thermal_rotate"], CFG["thermal_mirror"] = rot, mirror
@@ -115,7 +121,9 @@ def cam_turn_set(spec, rot, mirror):
 
 
 def cam_turn_zones(spec):
-    """True when zones were drawn on the picture of this camera (the trigger zones of the overview, 639zw)"""
+    """True when zones were drawn on the picture of this camera (the main camera: its zones; the overview: its trigger zones, 639zw)"""
+    if cam_turn_is_main(spec):
+        return bool(ZONES)
     if str(CFG.get("kopf_ov") or "") != str(spec):
         return False
     sets = CFG.get("kopf_ov_zone_sets")
@@ -133,7 +141,18 @@ def cam_turn_list(lang=None):
         out.append({"spec": s, "label": source_label(s), "rot": r, "mirror": m, "zones": cam_turn_zones(s),
                     "ov": str(CFG.get("kopf_ov") or "") == s})
     ch = [("0", "not turned"), ("90", "90° to the right"), ("180", "upside down (180°)"), ("270", "90° to the left")]
-    return {"cams": out, "choices": [[k, tr(n, lang)] for k, n in ch]}
+    allc = []                                              # 06.12.2026: every camera card on /cams (main + extra + switched off)
+    try:
+        for c in cams_status():
+            s = str(c.get("id") or "")
+            if not s or any(x["spec"] == s for x in allc):
+                continue
+            r, m = cam_turn_get(None if c.get("n") == 0 else s)
+            allc.append({"spec": s, "n": c.get("n"), "main": c.get("n") == 0, "rot": r, "mirror": m,
+                         "zones": cam_turn_zones(None if c.get("n") == 0 else s)})
+    except Exception as e:
+        print(f"cam_turn_list: {e}")
+    return {"cams": out, "all": allc, "choices": [[k, tr(n, lang)] for k, n in ch]}
 
 
 _ct_sx_routes_before = sx_routes
@@ -150,7 +169,8 @@ def sx_routes(app, watch, reply, body):                    # + /api/camturn (cal
             if getattr(g_, "role", "admin") != "admin":
                 return reply({"ok": False, "error": "not allowed"}, 403)
             d = body(); lang = norm_lang(d.get("lang") or lang)
-            ok, err = cam_turn_set(d.get("spec"), d.get("rot"), d.get("mirror"))
+            sp = (CFG.get("source") or STATE.get("source_id") or "auto") if d.get("main") is True else d.get("spec")
+            ok, err = cam_turn_set(sp, d.get("rot"), d.get("mirror"))
             if not ok:
                 return reply({"ok": False, "error": tr(err, lang)}, 400)
         return reply(dict(cam_turn_list(lang), ok=True))
@@ -209,6 +229,88 @@ CT_KEYS = ["Turn picture: other cameras", "Extra camera", "Turn picture", "Mirro
 WEB_PAGE = WEB_PAGE.replace("</body>", CT_JS.replace("/*CTDE*/{}", json.dumps({k: DE.get(k, k) for k in CT_KEYS}, ensure_ascii=False), 1) + "</body>", 1)
 
 
+# ---- web: Einstellungen › Kameras (/cams) - «↻ Drehen» and «⇋ Spiegeln» on every camera card (Besitzer 06.12.2026) -----------
+# Each tap on ↻ = +90° clockwise, ⇋ = mirror on / off; saved at once (/api/camturn), the card's picture (/cam_snap) shows it
+# with the next frame. Expert view: the angle as a list too. The main camera writes cam_rotate / cam_mirror as before.
+CT_CAMS_JS = r"""
+<style>
+.ct-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 9px}
+.ct-row button{padding:5px 10px;font-size:14px}
+.ct-row button.on{background:var(--acc);color:#fff;border-color:transparent}
+.ct-row .ct-deg{font-size:12px;min-width:34px}
+.ct-row select{flex:1;min-width:140px}
+.ct-row .ct-hint{flex-basis:100%;font-size:12px}
+body.g2-simple .ct-row .ct-x{display:none}
+</style>
+<script>
+(function () {
+  try { const D = /*CTDE2*/{}; for (const k in D) if (!(k in I18N.de)) I18N.de[k] = D[k]; } catch (e) {}
+  const T = x => (typeof t === "function" ? t(x) : x);
+  const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const L = () => (typeof LANG !== "undefined" ? LANG : "en");
+  let F = null, busy = false, at = 0;
+  async function load(force) {
+    if (busy || (!force && F && Date.now() - at < 5000)) return;
+    busy = true;
+    try { const j = await (await fetch("/api/camturn?lang=" + L(), {cache: "no-store"})).json(); if (j && j.ok) { F = j; at = Date.now(); } } catch (e) {}
+    busy = false;
+  }
+  const info = (tile) => { if (!F) return null; const id = tile.dataset.id, main = tile === document.querySelector("#grid .tile");
+    return (F.all || []).find(c => main ? c.main : c.spec === id) || null; };
+  function paint(row, c) {
+    row._deg.textContent = c.rot + "°"; row._deg.title = T("Picture turned");
+    row._m.classList.toggle("on", !!c.mirror); row._m.setAttribute("aria-pressed", c.mirror ? "true" : "false");
+    row._r.classList.toggle("on", c.rot !== "0");
+    if (document.activeElement !== row._sel) row._sel.value = c.rot;
+  }
+  async function send(tile, row, rot, mirror) {
+    const c = info(tile); if (!c) return;
+    row.querySelectorAll("button,select").forEach(b => b.disabled = true);
+    const q = await post("/api/camturn", {spec: c.spec, main: !!c.main, rot: rot, mirror: mirror, lang: L()});
+    row.querySelectorAll("button,select").forEach(b => b.disabled = false);
+    if (q && q.ok) {
+      F = q; at = Date.now(); const c2 = info(tile) || Object.assign(c, {rot: rot, mirror: mirror}); paint(row, c2);
+      row._hint.hidden = !c2.zones;
+      toast("✓ " + T("Picture turned") + ": " + rot + "°" + (mirror ? " · ⇋" : ""));
+    } else toast("⚠ " + ((q && q.error) || "error"));
+  }
+  function decorate() {
+    if (!F) return;
+    document.querySelectorAll("#grid .tile").forEach(tile => {
+      const c = info(tile); let row = tile.querySelector(".ct-row");
+      if (!c) { if (row) row.remove(); return; }
+      if (!row) {
+        row = E("div", "ct-row");
+        const r = E("button", "sec", "↻ " + T("Turn")); r.type = "button"; r.title = T("Turn the picture by 90° (each tap)");
+        const m = E("button", "sec", "⇋ " + T("Mirror")); m.type = "button"; m.title = T("Mirror picture (left ↔ right)");
+        const deg = E("span", "mut ct-deg");
+        const sel = E("select", "ct-x"); sel.setAttribute("aria-label", T("Turn picture"));
+        (F.choices || []).forEach(([k, n]) => { const o = E("option", "", n); o.value = k; sel.appendChild(o); });
+        const hint = E("div", "mut ct-hint", "⚠ " + T("Zones drawn on this picture before turning no longer fit - check them.")); hint.hidden = true;
+        r.onclick = () => { const x = info(tile); if (x) send(tile, row, String((parseInt(x.rot, 10) + 90) % 360), !!x.mirror); };
+        m.onclick = () => { const x = info(tile); if (x) send(tile, row, x.rot, !x.mirror); };
+        sel.onchange = () => { const x = info(tile); if (x) send(tile, row, sel.value, !!x.mirror); };
+        row._r = r; row._m = m; row._deg = deg; row._sel = sel; row._hint = hint;
+        row.append(r, m, deg, sel, hint);
+        const hd = tile.querySelector(".th2"); if (hd) hd.after(row); else tile.appendChild(row);
+      }
+      paint(row, c);
+    });
+  }
+  async function tick() { if (document.hidden || !document.getElementById("grid")) return; await load(false); decorate(); }
+  const g = document.getElementById("grid");
+  if (g) new MutationObserver(() => { clearTimeout(tick._d); tick._d = setTimeout(() => { load(true).then(decorate); }, 120); }).observe(g, {childList: true});
+  setInterval(tick, 1500); setTimeout(tick, 300);
+})();
+</script>
+"""
+CT_CAMS_KEYS = ["Turn", "Mirror", "Turn the picture by 90° (each tap)", "Picture turned", "Turn picture", "Mirror picture (left ↔ right)",
+                "not turned", "90° to the right", "upside down (180°)", "90° to the left",
+                "Zones drawn on this picture before turning no longer fit - check them."]
+CAMS_PAGE = CAMS_PAGE.replace("</body>", CT_CAMS_JS.replace("/*CTDE2*/{}", json.dumps({k: DE.get(k, k) for k in CT_CAMS_KEYS}, ensure_ascii=False), 1)
+                              + "</body>", 1)
+
+
 # ---- Pi window: the same box under the field of view (Kamera / Servos) ------------------------------------------------------
 _ct_fov_box_582 = App._fov_box
 
@@ -244,6 +346,16 @@ def _ct_tk_box(parent):
                         else ("" if ok else "⚠ " + tr(err)))
         cb.bind("<<ComboboxSelected>>", send)
         ttk.Checkbutton(r, variable=v_m, text=tr("Mirror picture (left ↔ right)"), command=send).pack(anchor="w")
+        bt = ttk.Frame(r); bt.pack(anchor="w", pady=(2, 0))          # 06.12.2026: the same two buttons as on the camera cards (/cams)
+
+        def turn90(cb=cb, send=send):
+            i = cb.current()
+            cb.current(((i if isinstance(i, int) and i >= 0 else 0) + 1) % len(keys)); send()
+
+        def mirror(v_m=v_m, send=send):
+            v_m.set(not v_m.get()); send()
+        ttk.Button(bt, text="↻ " + tr("Turn"), command=turn90).pack(side="left")
+        ttk.Button(bt, text="⇋ " + tr("Mirror"), command=mirror).pack(side="left", padx=(6, 0))
         info.pack(anchor="w")
 
 
@@ -258,35 +370,45 @@ HELP_CT = {
           'Breite und Höhe des Blickwinkels). Hauptkamera: <i>Kamera / Servos → Bild drehen</i> und <i>Bild spiegeln</i>. Weitwinkel- und '
           'weitere Kameras: <i>Kamera / Servos → 🔄 Bild drehen: weitere Kameras</i> (unter «Blickwinkel der Kamera»). Wärmebild: '
           '<i>Wärmebild → Kamera und Ausrichtung → Wärmebild drehen / spiegeln</i>. Ab Werk nicht gedreht. Zonen, die vorher auf dieses '
-          'Bild gezeichnet wurden, danach prüfen.</p>',
+          'Bild gezeichnet wurden, danach prüfen. Am schnellsten: <i>Einstellungen › Kameras</i> – auf jeder Kamera-Karte '
+          'dreht <b>↻ Drehen</b> das Bild bei jedem Tipp um 90°, <b>⇋ Spiegeln</b> spiegelt es; gespeichert sofort, je Kamera einzeln '
+          '(auch nach einem Neustart). In der Experten-Ansicht gibt es dort zusätzlich die Auswahl des Winkels.</p>',
     "en": '<p id="ct-help"><b>🔄 Turn the picture – for every camera:</b> when a camera is mounted on its side or upside down, MoveEye '
           'turns its picture by 90° / 180° / 270° and mirrors it if you like – right after reading it, so detection, zones, recordings, '
           'snapshots, the live picture and the head steered by the wide-angle camera all use the upright picture (at 90° / 270° the width '
           'and height of the field of view change places too). Main camera: <i>Camera / Servos → Turn picture</i> and <i>Mirror picture</i>. '
           'Wide-angle and other cameras: <i>Camera / Servos → 🔄 Turn picture: other cameras</i> (below «Field of view of the camera»). '
           'Thermal camera: <i>Thermal camera → Camera and alignment → Turn / mirror thermal picture</i>. Not turned from the factory. '
-          'Check zones drawn on that picture before afterwards.</p>',
+          'Check zones drawn on that picture before afterwards. Quickest: <i>Settings › Cameras</i> – on every camera card '
+          '<b>↻ Turn</b> turns the picture by 90° with each tap and <b>⇋ Mirror</b> mirrors it; saved at once, for each camera on its '
+          'own (also after a restart). The Expert view also has a list of the angles there.</p>',
     "fr": '<p id="ct-help"><b>🔄 Tourner l\'image – pour chaque caméra :</b> si une caméra est montée de côté ou à l\'envers, MoveEye tourne '
           'son image de 90° / 180° / 270° et la met en miroir si tu veux – juste après la lecture, ainsi la détection, les zones, les '
           'enregistrements, les instantanés, l\'image en direct et la tête guidée par la caméra grand angle utilisent l\'image droite (à '
           '90° / 270°, la largeur et la hauteur du champ de vision s\'échangent aussi). Caméra principale : <i>Caméra / servos → Tourner '
           'l\'image</i> et <i>Miroir de l\'image</i>. Grand angle et autres caméras : <i>Caméra / servos → 🔄 Tourner l\'image : autres '
           'caméras</i>. Caméra thermique : <i>Caméra thermique → Caméra et alignement</i>. Par défaut non tournée. Vérifie ensuite les '
-          'zones dessinées avant sur cette image.</p>',
+          'zones dessinées avant sur cette image. Le plus rapide : <i>Réglages › Caméras</i> – sur chaque carte de caméra, '
+          '<b>↻ Tourner</b> tourne l\'image de 90° à chaque appui et <b>⇋ Miroir</b> la met en miroir ; enregistré tout de suite, '
+          'pour chaque caméra séparément (aussi après un redémarrage). La vue Expert propose aussi la liste des angles.</p>',
     "it": '<p id="ct-help"><b>🔄 Ruotare l\'immagine – per ogni telecamera:</b> se una telecamera è montata di lato o capovolta, MoveEye '
           'ruota la sua immagine di 90° / 180° / 270° e la specchia se vuoi – subito dopo la lettura, così rilevamento, zone, '
           'registrazioni, istantanee, immagine dal vivo e la testa guidata dalla telecamera grandangolare usano l\'immagine dritta (a '
           '90° / 270° si scambiano anche larghezza e altezza del campo visivo). Telecamera principale: <i>Telecamera / servo → Ruota '
           'immagine</i> e <i>Specchia immagine</i>. Grandangolo e altre telecamere: <i>Telecamera / servo → 🔄 Ruota immagine: altre '
           'telecamere</i>. Termocamera: <i>Termocamera → Telecamera e allineamento</i>. Di fabbrica non ruotata. Poi controlla le zone '
-          'disegnate prima su questa immagine.</p>',
+          'disegnate prima su questa immagine. Il modo più rapido: <i>Impostazioni › Telecamere</i> – su ogni scheda '
+          '<b>↻ Ruota</b> ruota l\'immagine di 90° a ogni tocco e <b>⇋ Specchia</b> la specchia; salvato subito, per ogni '
+          'telecamera separatamente (anche dopo un riavvio). La vista Esperto offre anche l\'elenco degli angoli.</p>',
     "rm": '<p id="ct-help"><b>🔄 Volver il maletg – per mintga camera:</b> sch\'ina camera è montada da la vart u cun il chau engiu, '
           'volva MoveEye ses maletg per 90° / 180° / 270° e al spievla sche ti vuls – directamain suenter il leger, uschia lavuran '
           'l\'identificaziun, las zonas, las registraziuns, ils fotos, il maletg live ed il chau manà da la camera da grond angul cun il '
           'maletg dretg (cun 90° / 270° sbarattan era la ladezza e l\'autezza dal champ da vista). Camera principala: <i>Camera / servos '
           '→ Volver il maletg</i> e <i>Spievlar il maletg</i>. Grond angul ed autras cameras: <i>Camera / servos → 🔄 Volver il maletg: '
           'autras cameras</i>. Camera termica: <i>Camera termica → Camera ed orientaziun</i>. Da fabrica betg vieut. Suenter controllar '
-          'las zonas dissegnadas avant sin quest maletg.</p>',
+          'las zonas dissegnadas avant sin quest maletg. Il pli spert: <i>Parameters › Cameras</i> – sin mintga carta da '
+          'camera volva <b>↻ Volver</b> il maletg per 90° cun mintga tip e <b>⇋ Spievlar</b> al spievla; memorisà immediatamain, '
+          'per mintga camera separadamain (era suenter ina reaviaziun). La vista Expert porscha là era la glista dals anguls.</p>',
 }
 
 
@@ -354,8 +476,21 @@ def cam_turn_selftest():
         L_ = cam_turn_list("de")
         assert L_["cams"][0]["rot"] == "90" and L_["cams"][0]["mirror"] and len(L_["choices"]) == 4
         assert all(TRX[L].get(k) for L in ("fr", "it", "rm") for k in _HX_CT), "texts fr / it / rm"
+        # 4. 06.12.2026: the main camera under its own name («auto» opened pi:0 - the card on /cams says pi:0) = cam_rotate
+        sid0 = STATE.get("source_id"); z0 = list(ZONES)
+        try:
+            CFG.update(source="auto", cam_rotate="0", cam_mirror=False, cam_turn={}); STATE["source_id"] = "pi:0"
+            assert cam_turn_is_main("pi:0") and not cam_turn_is_main("usb:7") and cam_turn_is_main("auto")
+            assert cam_turn_set("pi:0", "180", True)[0] and CFG["cam_rotate"] == "180" and CFG["cam_mirror"] is True
+            assert "pi:0" not in CFG["cam_turn"] and cam_turn_get("pi:0") == ("180", True) and cam_turn_get(None) == ("180", True)
+            ZONES[:] = [{"id": "z", "mode": "ignore", "points": [[0, 0], [1, 0], [1, 1]]}]
+            assert cam_turn_zones(None) and cam_turn_zones("pi:0"), "zones of the main camera: hint"
+            assert 'class="ct-row"' not in CAMS_PAGE and "ct-row" in CAMS_PAGE and "↻" in CAMS_PAGE, "buttons on the camera cards"
+            assert all(TRX[L].get(k) for L in ("fr", "it", "rm") for k in CT_CAMS_KEYS), "texts of the camera cards fr / it / rm"
+        finally:
+            STATE["source_id"] = sid0; ZONES[:] = z0
         assert 'id="ct-help"' in HELP_PAGE and HELP_PAGE.count('id="ct-help"') == 2, "manual de / en"
-        return "size 90/180/270, thermal 2-D, field of view swapped, direction overview → head at 0/90/180/270 ± mirrored"
+        return "size 90/180/270, thermal 2-D, field of view swapped, direction overview → head at 0/90/180/270 ± mirrored, main camera by name, card buttons"
     finally:
         globals()["save_settings"] = _save
         for k, v in sv.items():
