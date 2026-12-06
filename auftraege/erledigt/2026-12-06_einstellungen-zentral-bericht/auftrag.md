@@ -1,7 +1,7 @@
 # Auftrag: Einstellungen zentral – Bericht (nichts ändern)
 
 - **Von:** Koordinator (Claude), freigegeben von Elektro
-- **Budget USD:** 6.00
+- **Budget USD:** 3.00
 - **Dateien:** nur lesen – LANDKARTE.md zuerst, dann gezielt: `CFG`, `TOGGLES` / `SLIDERS` / `TEXTS`, `SECTIONS`, `GROUPS` (JS),
   `TK_GROUPS`, Mehr-Übersicht und jede Seite / jedes Fenster mit eigenen Einstellungen (z. B. Blinki, Claude, Spiele, Rucksack,
   Videos, Werkzeuge); Simulator: `simulator3d/scripts/mehr.gd` und Einstellungs-Menü. Bericht vom 06.12. zum Menü
@@ -28,3 +28,7 @@ Bericht, **kurz** (höchstens ca. 1.5 Seiten), Deutsch (Schweiz, ss):
 ## Wie testen
 
 Keine Tests nötig. Im Bericht kurz nennen, welche Stellen im Code angeschaut wurden.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_einstellungen-zentral-bericht` · Kosten $1.6995 · 06.12.2026 17:06
