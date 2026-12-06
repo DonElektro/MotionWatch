@@ -4,7 +4,7 @@ _Automatisch erzeugt von `werkzeuge/landkarte.py` bei jedem Bau (`python3 werkze
 
 Bearbeitet wird in `quelle/` (nie die gebaute Datei `webcam_bewegung_X_Y_Z.py`). Alle Teile sind zusammen *ein* Programm (gemeinsame Namen, keine Importe). Suchen: `grep -n "def name" quelle/*.py`. Regeln: `CLAUDE.md` (Pi-Claude: `CLAUDE_PI.md`), Teile-Liste mit Kurztext: `quelle/LIESMICH.md`.
 
-## quelle/ – 383 Teile
+## quelle/ – 384 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf.
 
@@ -31,12 +31,12 @@ CFG: alle Einstellungen mit Standardwerten.
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
 - genutzt von: 207 Teilen
 
-### `030_zonen_anwesenheit_zeitplaene.py` · 1097 Zeilen
+### `030_zonen_anwesenheit_zeitplaene.py` · 1101 Zeilen
 Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
 - Funktionen: `_num`, `_clean_zone`, `_cam_deg`, `sleep_to_ang`, `sleep_project`, `fixed_zones`, `anchored_zones`, `zone_here`, `sleep_zones`, `fixed_migrate`, `sleep_update`, `sleep_polys`, `_side`, `_segments_cross`, `zone_event`, `apply_privacy`, `point_in_poly`, `zone_allows`, `zone_box_ok`, `zones_set`, `presence_home`, `_ping`, `text_choice_pairs`, `_http_ok`, `_i2c_active`, `i2c_conflicts`, `text_value`, `set_text`, `web_texts`, `_clean_time`, `_day_ok`, `_clean_schedule`, `_mins`, `sun_times`, `_parse_skip`, `_is_skipped`, `_window_start`, `schedule_window_contains`, `presence_ok`, `schedule_active`, `days_text`, `_sched_forced`, `sched_manual_restore`, `_sched_manual_note`, `schedule_tick`, `sched_user_changed`, `schedule_add`, `schedule_save`, `schedule_remove`
 - Klassen: `ZoneWatch` (2 Methoden), `PresenceMonitor` (3 Methoden), `Scheduler` (2 Methoden)
 - Einstellungen: `notify_type`, `notify_url`, `telegram_token`, `pushover_user`, `msg_keyword_prefix`, `email_to`, `email_host`, `email_port`, `email_user`, `email_password`, `email_events`, `pushover_token`, `deter_person_act`, `deter_person_sound`, `deter_big_act`, `deter_big_sound`, `deter_small_act`, `deter_small_sound`, `deter_warm_act`, `deter_warm_sound`, `sms_numbers`, `sms_mode`, `sms_port`, `sms_hilink`, `mqtt_host`, `mqtt_port`, `mqtt_user`, `mqtt_password`, `mqtt_prefix`, `rec_marks`, `weekrep_day`, `backup_type`, `patrol_mode`, `backup_url`, `backup_user`, `backup_password`, `backup_folder`, `telegram_chat`, `public_url`, `thermal_source`, `thermal_map`, `device_name`, `msg_person_title`, `msg_person_text`, `msg_prealarm_title`, `msg_prealarm_text`, `msg_warm_title`, `msg_warm_text`, `msg_noise_title`, `msg_noise_text`, `audio_in`, `audio_out`, `siren_on`, `clap_2`, `clap_3`, `clap_4`, `sneeze_reply`, `tips_level`, `use_case`, `wake_time` … (+34)
-- nutzt: 130_scharf_profile_modi (arm_by_schedule, arm_tick, night_guard_tick, use_case_set); 240_audio (audio_choice_pairs, own_sounds, sound_choice_pairs); 250_klatschen_bluetooth_ton (clap_act_pairs, sneeze_reply_pairs, sound_stop); 020_einstellungen (manual_active, push_alert); 070_hardware_servos_licht (light_out_pairs, mover_choice_pairs); 285_simwerte (sim_now, sun_times_here); 290_simulator_verbindung (cam_fov, servo_half); 050_meldungen_push (msg_defaults) · +8 Teile
+- nutzt: 130_scharf_profile_modi (arm_by_schedule, arm_tick, night_guard_tick, use_case_set); 240_audio (audio_choice_pairs, own_sounds, sound_choice_pairs); 250_klatschen_bluetooth_ton (clap_act_pairs, sneeze_reply_pairs, sound_stop); 020_einstellungen (manual_active, push_alert); 070_hardware_servos_licht (light_out_pairs, mover_choice_pairs); 285_simwerte (sim_now, sun_times_here); 290_simulator_verbindung (cam_fov, servo_half); 050_meldungen_push (msg_defaults) · +9 Teile
 - genutzt von: 58 Teilen
 
 ### `040_speichern_passwort.py` · 653 Zeilen
@@ -56,7 +56,7 @@ Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einm
 Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 124 Teilen
+- genutzt von: 125 Teilen
 
 ### `060_sicherung_schutz_klima.py` · 1345 Zeilen
 Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier.
@@ -1284,7 +1284,7 @@ Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Men
 - Funktionen: `zd_exec`, `_play_file`, `play_state`, `play_for`, `play_story_pic`, `play_do`, `play_page`, `smalltv_routes`, `_tk_play_tab`, `_tk_play_poll`, `_tk_play_act`, `_tk_play_paint`, `play_selftest`, `_help_story`
 - Routen: `/play`, `/api/play (POST)`, `/sim/story_pic/<sid>.jpg`
 - nutzt: 579b_nacht_testlauf (_nacht_role, nacht_may); 589_blinki (blinki_js, blinki_tk_say); 290_simulator_verbindung (_sim_get)
-- genutzt von: 56 Teilen
+- genutzt von: 57 Teilen
 
 ### `639k_uebersetzungen_nebel.py` · 8 Zeilen
 Übersetzungen des Nebel-Modus (411): Hinweis im Licht-Chip der Seite und des Fensters.
@@ -1800,6 +1800,12 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - nutzt: 639zzzzd_radio (_radio_kill, _radio_prctl); 390_protokoll_bedienermodus (_upd_error); 639zzb_piper_stimme (piper_fetch)
 - genutzt von: 14 Teilen
 
+### `639zzzzk_blinki_namen.py` · 216 Zeilen
+Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, Blinki, Claude, Rucksack) und eine vorsichtige Korrektur danach («Movie», «Move Eye» → MoveEye, «Blinky» → Blinki, «Klaut» → Claude), erweiterbar im Experten-Modus.
+- Funktionen: `stn_check`, `stn_fix`, `stn_prompt`, `stn_rules`, `_stn_ctx`, `stn_is_prompt`, `stn_selftest`
+- Einstellungen: `stn_names`
+- genutzt von: 3 Teilen
+
 ### `639zzzzk_blinki_seite.py` · 482 Zeilen
 «Blinki fragen» – die Web-Seite /blinki (ein Literal: werkzeuge/bauen.py legt es in die Zusatz-ZIP; ohne ZIP zeigt /blinki «Zusatzdaten fehlen»).
 
@@ -1836,12 +1842,12 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - nutzt: 639zzzzk_blinki_kern (blinki_job_view, blinki_state); 076_teach_punkte (wp_name); 120_eigenes_wlan_uhr_ort (places_names); 425_zeitleiste (_tl_sightings); 639zzzzk_blinki_wissen (blinki_ask)
 - genutzt von: 3 Teilen
 
-### `639zzzzk_blinki_z_sprache.py` · 477 Zeilen
+### `639zzzzk_blinki_z_sprache.py` · 482 Zeilen
 «Blinki fragen» Stufe 3 – Sprechen: Handy 🎙 gedrückt halten (Aufnahme im Browser → /api/ki/stt), am Gerät nur nach einem Auslöser (2× klatschen, Knopf am Gerät, QR-Karte) einen Satz zuhören, Antwort über den Lautsprecher. Spracherkennung offline mit whisper.cpp (feste Prüfsumme), Cloud möglich.
 - Funktionen: `blinki_clap_listens`, `blinki_stt_path`, `blinki_stt_engine`, `blinki_stt_model_ok`, `blinki_stt_download`, `_bk_tmpdir`, `blinki_stt_pcm`, `blinki_cloud_stt`, `blinki_stt_upload`, `blinki_listen_block`, `blinki_listen`, `blinki_mic_feed`, `_blinki_listen_run`, `blinki_listen_busy`, `blinki_listen_stop`, `_blinki_soundevents_feed`, `qrk_make_param`, `qrk_what`, `blinki_state`, `smalltv_routes`
 - Routen: `/api/ki/stt (POST)`, `/api/ki/speech (POST)`
 - Einstellungen: `blinki_clap`, `blinki_btn`, `blinki_cloud_stt`
-- nutzt: 639zzzzk_blinki_y_cloud (_bk_cfg_model, blinki_cloud_fmt, blinki_cloud_ready, blinki_scrub); 250_klatschen_bluetooth_ton (SoundEvents, sound_play, tts_say); 639zzzzk_blinki_kern (blinki_dir, blinki_install, blinki_state); 639zzp_qr_karten (qrk_make_param, qrk_what); 639zzzzk_blinki_web (blinki_page_state, blinki_say); 163a_status_led (led_flash); 639zzb_piper_stimme (piper_fetch); 639zzz_morse (morse_on) · +4 Teile
+- nutzt: 639zzzzk_blinki_y_cloud (_bk_cfg_model, blinki_cloud_fmt, blinki_cloud_ready, blinki_scrub); 250_klatschen_bluetooth_ton (SoundEvents, sound_play, tts_say); 639zzzzk_blinki_kern (blinki_dir, blinki_install, blinki_state); 639zzzzk_blinki_namen (stn_fix, stn_is_prompt, stn_prompt); 639zzp_qr_karten (qrk_make_param, qrk_what); 639zzzzk_blinki_web (blinki_page_state, blinki_say); 163a_status_led (led_flash); 639zzb_piper_stimme (piper_fetch) · +5 Teile
 - genutzt von: 6 Teilen
 
 ### `639zzzzk_blinki_zz_plaudern.py` · 199 Zeilen
@@ -1899,9 +1905,9 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - nutzt: 639zzzzk_claude_werkzeuge (_ccf_code_acts, _ccf_collector, ccf_act, ccf_tool_defs …); 639zzzzk_claude_chat (_cc_call_once, cc_call); 639zzzzk_blinki_kern (BlinkiEngineError); 639zzzzk_blinki_y_cloud (blinki_cloud_fmt)
 - genutzt von: 1 Teilen
 
-### `639zzzzk_claude_z_regeln.py` · 747 Zeilen
+### `639zzzzk_claude_z_regeln.py` · 775 Zeilen
 «Chatten mit Claude» – Regeln und Erinnerungen (Ordner «🤖 Claude/📏 Regeln» und «🤖 Claude/🧠 Erinnerungen» im Rucksack, jedem Chat im Systemtext mitgegeben, als Daten markiert) und die MoveEye-Beschreibung für Claude (Werkzeug moveeye_info, aus vorhandenen Quellen erzeugt, kommt mit jeder Version mit).
-- Funktionen: `ccm_on`, `cci_on`, `ccm_ensure_dirs`, `ccf_ensure`, `ccm_files`, `ccm_collect`, `_ccm_esc`, `ccm_system`, `ccm_view`, `ccm_target`, `ccm_ask`, `ccm_run`, `cci_lang`, `cci_md`, `_cci_help`, `_cci_tr`, `_cci_menus`, `_cci_settings`, `_cci_l`, `_cci_hardware`, `_cci_build`, `cci_doc`, `cci_run`, `ccf_tool_defs`, `ccf_run_tool`, `cc_call`, `cc_ask`, `cc_delete`, `ccf_view`, `_help_ccm`, `ccm_selftest`
+- Funktionen: `ccm_on`, `cci_on`, `ccm_ensure_dirs`, `ccm_names_rule`, `ccf_ensure`, `ccm_files`, `ccm_collect`, `_ccm_esc`, `ccm_system`, `ccm_view`, `ccm_target`, `ccm_ask`, `ccm_run`, `cci_lang`, `cci_md`, `_cci_help`, `_cci_tr`, `_cci_menus`, `_cci_settings`, `_cci_l`, `_cci_hardware`, `_cci_build`, `cci_doc`, `cci_run`, `ccf_tool_defs`, `ccf_run_tool`, `cc_call`, `cc_ask`, `cc_delete`, `ccf_view`, `_help_ccm`, `ccm_selftest`
 - Einstellungen: `claude_mem_on`, `claude_info_on`
 - nutzt: 639zzzzk_claude_werkzeuge (_ccf_mkdirs, ccf_act, ccf_bin, ccf_confirm …); 639zzc_datentausch (_tz_load, tausch_clean_name, tausch_delete, tausch_ext); 639zzzzk_claude_chat (cc_ask, cc_call, cc_delete); 639zzzzk_blinki_zzz_steuern (bks_phrase_say)
 
@@ -1918,12 +1924,12 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - nutzt: 639zzzzk_blinki_kern (BlinkiEngineError, _blinki_stream, blinki_answer, blinki_job_new); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_ask, cc_cloud_ok); 130_scharf_profile_modi (arm); 639zzzzk_blinki_web (blinki_page_state); 639zzzzk_blinki_wissen (blinki_ask); 639zzzzk_blinki_y_cloud (blinki_cloud_ready); 639zzzzk_blinki_zzz_steuern (bks_cloud); 639zzzzk_claude_werkzeuge (ccf_phrase_ok)
 - genutzt von: 4 Teilen
 
-### `639zzzzk_claude_zzz_fuehrer.py` · 1107 Zeilen
+### `639zzzzk_claude_zzz_fuehrer.py` · 1110 Zeilen
 «Claude-Führer» 🤖 – schwebender Knopf auf jeder Web-Seite (nur Administrator, nur mit Cloud), kleines verschiebbares Fenster: Claude sucht in der Menü-Landkarte und zeigt den Weg (Seite öffnen, Gruppe aufklappen, Element hervorheben, «Weiter ›») oder stellt eine Einstellung ein (Rechteliste von Blinki + «So sei es»).
 - Funktionen: `fue_ready`, `fue_may`, `fue_phrase`, `_fue_norm`, `_fue_clean`, `fue_sections`, `fue_sec_title`, `fue_pages`, `fue_settings`, `fue_index`, `fue_can_set`, `fue_search`, `fue_overview`, `fue_target`, `fue_plan_set`, `fue_do_set`, `fue_tool_defs`, `fue_run_tool`, `_fue_once`, `fue_loop`, `_fue_run`, `_fue_job`, `fue_ask`, `fue_job_view`, `fue_ui_js`, `render_page`, `smalltv_routes`, `_help_fue`, `_fue_tk_more_bar`, `fue_selftest`
 - Routen: `/fuehrer/ui.js`, `/api/fuehrer/state`, `/api/fuehrer/ask (POST)`, `/api/fuehrer/job`, `/api/fuehrer/stop (POST)`
 - Einstellungen: `fuehrer_on`, `fuehrer_model`
-- nutzt: 639zzzzk_blinki_zzz_steuern (_bks_b, bks_choices, bks_confirm_ok, bks_norm …); 639zzzzk_blinki_y_cloud (blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_refused, blinki_scrub); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_cloud_ok); 639zzzzk_claude_werkzeuge (_ccf_collector, ccf_clean_blocks); 639zzzzk_claude_zz_kosten (ck_blocked, ck_out_msg); 030_zonen_anwesenheit_zeitplaene (set_text); 540_web_anleitung_aufnahmen (set_cfg); 639zzzzk_blinki_kern (BlinkiEngineError)
+- nutzt: 639zzzzk_blinki_zzz_steuern (_bks_b, bks_choices, bks_confirm_ok, bks_norm …); 639zzzzk_blinki_y_cloud (blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_refused, blinki_scrub); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_cloud_ok); 639zzzzk_claude_werkzeuge (_ccf_collector, ccf_clean_blocks); 639zzzzk_claude_zz_kosten (ck_blocked, ck_out_msg); 030_zonen_anwesenheit_zeitplaene (set_text); 540_web_anleitung_aufnahmen (set_cfg); 639zzzzk_blinki_kern (BlinkiEngineError) · +1 Teile
 
 ### `639zzzzk_claude_zzz_modelle.py` · 245 Zeilen
 «Chatten mit Claude» – Modell aus einer Liste wählen statt eintippen: die Modelle des Dienstes (GET /v1/models, 24 h gemerkt) mit Preis aus der Kostentabelle und ob Code / Internet geht; «Anderes …» für eine eigene Eingabe.
@@ -2364,6 +2370,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `morse_test.py` – Test und Prüfstand «Morse-Modus» (MoveEye Teil 639zzz) – ohne echte Kamera, ohne echte Lampe.
 - `werkzeuge/musik/` (Ordner)
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
+- `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
 - `orte_test.py` – MoveEye: Test «📌 Eigene Orte» auf der Offline-Karte (Teil 639zzzzo, mit 639zzx kt_parse und dem Digitalen Rucksack 639zzc).
 - `werkzeuge/osm_pakete/` (Ordner)
 - `packlisten_test.py` – Test «🎒 Packlisten» im Datentausch (Teil 639zzw) – ohne Kamera, ohne echten USB-Stick:

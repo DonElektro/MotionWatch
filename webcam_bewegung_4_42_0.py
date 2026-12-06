@@ -383,7 +383,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_42_0.zip"
-ZD_SHA256 = "7f79d6a4b5f0ab8dcf8bcaea5839739d2c25b208a5c87159dea4b3f1cb8efa2b"
+ZD_SHA256 = "cdf302f3815cb7ee0595eb89310544b786726073b926d4121c68354876340171"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -1822,6 +1822,8 @@ def set_text(key, value):
 			return False,"text too long or with control characters"
 		if key=="sneeze_texts"and(len(v)>200 or any(ord(c)<32 for c in v)):
 			return False,"text too long or with control characters"
+		if key=="stn_names"and stn_check(v):
+			return False,stn_check(v)
 		if key=="update_url"and not _upd_source_ok(v):
 			return False,"https://... address or a folder (/media/...) expected"
 		if key=="hotspot_ssid"and(not v or len(v.encode())>32 or any(ord(c)<32 for c in v)):
@@ -1846,6 +1848,8 @@ def web_texts(lang=None):
 			ph="MoveEye"
 		elif key=="backup_url":
 			ph="https://cloud.example.ch/remote.php/dav/files/USER/MotionWatch/"
+		elif key=="stn_names":
+			ph="MoveEye: Moovie; Zelti: Zeltie"
 		out.append({"section":sec,"key":key,"label":tr(label,lang),"placeholder":ph,
 					"kind":kind,"choices":[c for c,_l in text_choice_pairs(key)]if kind=="enum"else None,
 					"labels":{c:l for c,l in text_choice_pairs(key)}if kind=="enum"else None,
@@ -102954,6 +102958,70 @@ def zd_exec(src, name):
 
 BLINKI_KERN_PY = _zd('639zzzzk_blinki_kern/BLINKI_KERN_PY', "")
 zd_exec(BLINKI_KERN_PY, '639zzzzk_blinki_kern.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CFG.setdefault("stn_names", ""); DEFAULTS.setdefault("stn_names", "")
+if "FACTORY_CFG" in globals():
+	FACTORY_CFG.setdefault("stn_names","")
+USER_SETTINGS_DENY.add("stn_names"); APPKEY_DENY_KEYS.add("stn_names")
+TEXTS.append(("Microphone", "stn_names", "Speech recognition: own names (name: variant, variant; …)", "str", None))
+TEXT_SPECS["stn_names"] = ("str", None)
+STN_MAX = 600
+SET_HELP["stn_names"] = ("Speech recognition often mishears names. MoveEye already corrects «Movie», «Move Eye», «Mofa» … to MoveEye, «Blinky» to "
+						 "Blinki and «Klaut» to Claude when the sentence is about the device. Add your own: «name: variant, variant», several "
+						 "separated with «;», e.g. «MoveEye: Moovie; Zelti: Zeltie».", "Empty.")
+_HX_STN = _zd_hxk('639zzzzk_blinki_namen/HX_STN', [
+	('Speech recognition: own names (name: variant, variant; …)', 'Spracherkennung: eigene Namen (Name: Variante, Variante; …)'),
+	(SET_HELP['stn_names'][0], 'Die Spracherkennung verhört sich oft bei Namen. MoveEye macht schon aus «Movie», «Move Eye», «Mofa» … MoveEye, aus «Blinky» Blinki und aus «Klaut» Claude, wenn es im Satz um das Gerät geht. Eigene dazu: «Name: Variante, Variante», mehrere mit «;» getrennt, z. B. «MoveEye: Moovie; Zelti: Zeltie».'),
+	('Empty.', 'Leer.'),
+	('own names: «name: variant, variant», several with «;» (at most 600 characters)', 'eigene Namen: «Name: Variante, Variante», mehrere mit «;» (höchstens 600 Zeichen)'),
+])
+for _k, _v in _HX_STN.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+def stn_check(v):
+	""
+	v=str(v or "")
+	if len(v)>STN_MAX or any(ord(c)<32 for c in v):
+		return "own names: «name: variant, variant», several with «;» (at most 600 characters)"
+	for part in(p.strip()for p in v.split(";")):
+		if part and(part.count(":")!=1 or not part.split(":")[0].strip()or not part.split(":")[1].strip()):
+			return "own names: «name: variant, variant», several with «;» (at most 600 characters)"
+	return ""
+
+
+def stn_fix(text, lang=None):
+	return text
+
+
+def stn_prompt(lang=None):
+	return ""
+
+
+BLINKI_NAMEN_PY = _zd('639zzzzk_blinki_namen/BLINKI_NAMEN_PY', "")
+zd_exec(BLINKI_NAMEN_PY, '639zzzzk_blinki_namen.py')
 BLINKI_PAGE = _zd('639zzzzk_blinki_seite/BLINKI_PAGE', ZD_PAGE)
 
 
