@@ -21,3 +21,7 @@ Mit 2 gleichzeitigen Aufträgen reichen 45 Min. nicht (Auftrag «video-starten»
 
 `bauen.py --pruefen`, `ci_lauf.py --pruefen`, Selbsttest, `python3 werkzeuge/pi_claude_test.py --nur a` (neu: Zeile wird gelesen
 und begrenzt, Standard 120, am Limit «wartet auf mehr Zeit», Weiter verlängert). Grosse Tests laufen danach auf GitHub.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_mehr-zeit` · Kosten $2.1165 · 06.12.2026 23:14
