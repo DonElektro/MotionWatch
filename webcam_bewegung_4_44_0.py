@@ -373,7 +373,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_44_0.zip"
-ZD_SHA256 = "6ae3bc6530b15f044f531bccf99f2e5969604e2f068553191542905c36538604"
+ZD_SHA256 = "62c00ef7c7ed528c6ba8f15604f06b925d5fabe1dcbbb337873d7d5e7673391f"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -113251,6 +113251,10 @@ SELFTEST_EXTRA.append(("Developer copy: git clone of the repository for Claude C
 
 
 
+
+
+
+
 PC_PATHS = ("/api/piclaude",)
 APPKEY_DENY_PATHS.update(PC_PATHS)
 LOCK_DENY_PATHS.update(PC_PATHS)
@@ -113407,6 +113411,10 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'➕ Continue with more budget',
 	'Claude Code: task «{t}» reached the budget ${b} - continue with +50 %? (Settings → System → Developer copy: ➕ Continue with more budget)',
 	'paused',
+	'⏳ task waits for more time',
+	'➕ Continue with more time',
+	'Claude Code: task «{t}» reached the time limit of {m} min - continue? (Settings → System → Developer copy: ➕ Continue with more time)',
+	'from {von} · budget ${b} · time limit {m} min',
 	'task waits for API credit',
 	'no API credit',
 	'▶ Claude Code: task «{t}» with budget ${b} starts now.',

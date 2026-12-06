@@ -60,6 +60,14 @@ with open(os.environ["FAKE_CLAUDE_LOG"], "a") as f:
     f.write(json.dumps(log) + "\n")
 if "-p" not in a:
     sys.exit(0)
+if mode == "slow":                                       # works on until the time limit: a session, a partial state, then SIGINT
+    signal.signal(signal.SIGINT, lambda *x: sys.exit(130))
+    open("LIESMICH.md", "a").write("Zwischenstand Zeit\n")
+    open(".auftrag_bericht.md", "w").write("## Geändert\n- LIESMICH.md (Zwischenstand Zeit)\n")
+    print(json.dumps({"type": "system", "subtype": "init", "session_id": "sess-zeit"}), flush=True)
+    for _i in range(600):
+        time.sleep(0.1)
+    sys.exit(0)
 if mode == "sleep":
     signal.signal(signal.SIGINT, lambda *x: sys.exit(130))
     for _i in range(600):
@@ -413,6 +421,50 @@ ok(X.git(["status", "--porcelain"], COPY) == "" and X.git(["rev-parse", "--abbre
 ok(ns["pa_mem"]()["tasks"]["fuenfter"]["budget"] == 4.5, "Budget wieder × 1.5 ($4.50)")
 ok(not ns["pc_api"]({"action": "more", "name": "fuenfter"}, "de")["ok"], "fertig: kein «➕ Weiter»")
 ok(st()["t"]["more"] == "➕ Weiter mit mehr Budget", "Text «➕ Weiter mit mehr Budget»")
+# ---- 7c. time limit (owner 06.12.2026): default 120 min, «Zeitlimit Min.» 10-240, at the limit «waits for more time», «➕ Continue with more time»
+pp_ = ns["pa_parse"]
+ok(pp_("x", "")["mins"] == 120 and pp_("x", "- **Zeitlimit Min.:** 90")["mins"] == 90 and pp_("x", "- **Zeitlimit Min.:** 3")["mins"] == 10
+   and pp_("x", "- **Zeitlimit Min.:** 500")["mins"] == 240 and ns["PA_RUN_S"] == 7200, "Zeitlimit: Standard 120 Min., Zeile gelesen und auf 10-240 begrenzt")
+GH.tasks["sechster"] = "# Auftrag: Sechster\n- **Budget USD:** 1\n- **Zeitlimit Min.:** 90\n"
+PC["poll_manual"] = 0
+ns["pc_api"]({"action": "check", "wait": True}, "de")
+k6 = [t for t in st()["tasks"] if t["name"] == "sechster"][0]
+ok("Zeitlimit 90 Min." in k6["sub"] and "$1.00" in k6["sub"], "Liste: Zeitlimit neben dem Budget (%s)" % k6["sub"])
+ok("Zeitlimit 120 Min." in [t for t in st()["tasks"] if t["name"] == "fuenfter"][0]["sub"], "ohne Zeile: 120 Min. in der Liste")
+os.environ["MW_TEST_PA_RUN_S"] = "4"
+mode("slow"); np0 = len(pushes); ntree = len([q for q in GH.reqs if q["p"].endswith("/git/trees")])
+ns["pc_api"]({"action": "start", "name": "sechster"}, "de")
+t0 = time.time()
+while PC["runs"] and time.time() - t0 < 90: time.sleep(0.2)
+k6 = [t for t in st()["tasks"] if t["name"] == "sechster"][0]
+ok(k6["state"] == "time" and "wartet auf mehr Zeit" in k6["state_t"], "am Zeitlimit: «⏳ wartet auf mehr Zeit», kein Fehler (%s)" % k6["state_t"])
+ok(len([q for q in GH.reqs if q["p"].endswith("/git/trees")]) == ntree, "am Zeitlimit: noch keine Einsendung")
+ok(any("Zeitlimit 90 Min. erreicht" in p_ and "weiterführen" in p_ and "Weiter mit mehr Zeit" in p_ for p_ in pushes[np0:]), "Push «Zeitlimit 90 Min. erreicht – weiterführen?» (%s)" % pushes[np0:])
+ok(X.git(["status", "--porcelain"], COPY) == "" and X.git(["rev-parse", "--abbrev-ref", "HEAD"], COPY) == "main", "Kopie sauber (Teilstand im Zweig)")
+mem6 = ns["pa_mem"]()["tasks"]["sechster"]
+ok(mem6.get("resume_next", {}).get("session") == "sess-zeit" and mem6["resume_next"].get("branch") and mem6["resume_next"].get("why") == "time", "Sitzung und Zweig gemerkt (%s)" % mem6.get("resume_next"))
+ok(not ns["pc_api"]({"action": "more", "name": "sechster"}, "de")["ok"], "am Zeitlimit: kein «➕ Weiter mit mehr Budget»")
+nf0 = len(flog())
+r = ns["pc_api"]({"action": "moretime", "name": "sechster"}, "de")
+t0 = time.time()
+while PC["runs"] and time.time() - t0 < 90: time.sleep(0.2)
+runs = [x for x in flog()[nf0:] if "-p" in x["argv"]]
+a6 = runs[-1]["argv"] if runs else ["-p", ""]
+ok(r["ok"] and "--resume" in a6 and a6[a6.index("--resume") + 1] == "sess-zeit" and "Zeitlimit erreicht" in a6[a6.index("-p") + 1], "➕ Weiter mit mehr Zeit: dieselbe Sitzung (--resume)")
+ok(ns["pa_mem"]()["tasks"]["sechster"]["mins"] == 135, "Zeitlimit × 1.5 (135 Min.)")
+ok([t for t in st()["tasks"] if t["name"] == "sechster"][0]["state"] == "time", "nochmals am Zeitlimit: wartet wieder")
+os.environ.pop("MW_TEST_PA_RUN_S", None)
+mode("ok"); nf0 = len(flog())
+d_ = ns["pa_mem"](); d_["tasks"]["sechster"]["resume_next"]["session"] = ""; ns["pa_mem_put"](d_)
+r = ns["pc_api"]({"action": "moretime", "name": "sechster"}, "de")
+t0 = time.time()
+while PC["runs"] and time.time() - t0 < 90: time.sleep(0.2)
+runs = [x for x in flog()[nf0:] if "-p" in x["argv"]]
+a6 = runs[-1]["argv"] if runs else ["-p", ""]
+ok(r["ok"] and "--resume" not in a6 and "Weiterführung" in a6[a6.index("-p") + 1] and "Zeitlimit erreicht" in a6[a6.index("-p") + 1], "ohne Sitzung: neu, mit Hinweis auf den Teilstand")
+ok(ns["pa_mem"]()["tasks"]["sechster"]["mins"] == 203 and [t for t in st()["tasks"] if t["name"] == "sechster"][0]["state"] == "done", "danach fertig (Zeitlimit 203 Min.)")
+ok(not ns["pc_api"]({"action": "moretime", "name": "sechster"}, "de")["ok"], "fertig: kein «➕ Weiter mit mehr Zeit»")
+ok(st()["t"]["moretime"] == "➕ Weiter mit mehr Zeit", "Text «➕ Weiter mit mehr Zeit»")
 
 # ---- 8. «accept tasks myself»: no size limit, «Pausiert: ja» skipped, waits for protection off, one after the other
 GH.tasks["auto-klein"] = "# Auftrag: Auto klein\n- **Budget USD:** 1\n"

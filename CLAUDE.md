@@ -299,13 +299,15 @@ Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf mai
   Aufträge geben sie als Systemanweisung mit). Einrichten: Einstellungen › System › Entwickler-Kopie › «🤖 Claude Code einrichten»
   (Teil 639zzzzzzzt_pi_claude: Schlüssel von Blinki-Cloud nach `~/.config/claude-api/key`, 0600; normales `claude` bleibt beim Abo).
 - **Aufträge schreiben** (Koordinator oder Besitzer): je Auftrag ein Ordner `auftraege/<name>/` auf main (Name a-z 0-9 . _ -) mit
-  `auftrag.md` nach `auftraege/_vorlage/auftrag.md`: Titel, Von, **Budget USD** (Standard 1, höchstens 10; das Monatsbudget der
-  Cloud-Kosten gilt zusätzlich), Dateien, Was, Wie testen. **Klein und klar umrissen** (eine Sache, die betroffenen Teile genannt,
+  `auftrag.md` nach `auftraege/_vorlage/auftrag.md`: Titel, Von, **Budget USD** (Standard 5, höchstens 30; das Monatsbudget der
+  Cloud-Kosten gilt zusätzlich), **Zeitlimit Min.** (Standard 120, 10–240), Dateien, Was, Wie testen. **Klein und klar umrissen** (eine Sache, die betroffenen Teile genannt,
   was nicht angefasst werden soll, kleine Tests – der Pi ist langsam, grosse Tests laufen danach auf GitHub). `auftraege/` zählt
   in `ci_auswahl.py` wie `eingang/` (nur Grundprüfungen).
 - **Ablauf:** MoveEye schaut höchstens alle 15 Min. nach, zeigt neue Aufträge mit «▶ Starten» / «Ablehnen» und schickt einen Push.
   Gestartet wird **nur nach dem Klick des Administrators**, gearbeitet nur bei Schutz aus und ohne Alarm (`claude -p`, headless,
-  ohne Rückfragen, `--max-budget-usd`, Zeitlimit 45 Min., git push / signieren verboten).
+  ohne Rückfragen, `--max-budget-usd`, git push / signieren verboten). **Zeitlimit** Standard 120 Min., eigenes mit
+  `- **Zeitlimit Min.:** 90` in `auftrag.md` (10–240); angehaltene Zeit zählt nicht; am Limit kein Abbruch, sondern
+  «⏳ wartet auf mehr Zeit» + Push, «➕ Weiter mit mehr Zeit» (×1.5, dieselbe Sitzung mit `--resume`).
 - **Ergebnis kommt als Einsendung** `einsendung/<Datum>_auftrag-<name>` (Dateien unter `eingang/…`, `notiz.md` mit Bericht: was
   geändert, Tests, Kosten – auch bei Fehler oder Abbruch); in derselben Einsendung wandert der Auftrag nach
   `auftraege/erledigt/<name>/`. Weiter wie bei jeder Einsendung (Abschnitt «Eingang»): prüfen, CI, Release nur nach Freigabe des

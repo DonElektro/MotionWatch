@@ -2,7 +2,7 @@
 
 Hier legen der Koordinator (Claude) oder der Besitzer kleine, klar umrissene Aufträge für **Claude Code auf dem Pi** ab:
 je Auftrag ein Ordner `auftraege/<name>/` (Name: a-z 0-9 . _ -, z. B. `knopf-schutz-gross`) mit einer `auftrag.md` nach der
-Vorlage `_vorlage/auftrag.md` (Titel, Von, Budget USD, Pausiert, Nach, Dateien, Was, Wie testen).
+Vorlage `_vorlage/auftrag.md` (Titel, Von, Budget USD, Zeitlimit Min., Pausiert, Nach, Dateien, Was, Wie testen).
 
 - MoveEye (Einstellungen › System › Entwickler-Kopie) schaut höchstens alle 15 Min. nach, zeigt neue Aufträge und schickt
   einen Push. **«Aufträge selbst annehmen» ist ab Werk an** (Besitzer 06.12.2026): jeder neue Auftrag startet ohne Klick,
@@ -27,6 +27,10 @@ Vorlage `_vorlage/auftrag.md` (Titel, Von, Budget USD, Pausiert, Nach, Dateien, 
   Richtwerte: Bericht $6, kleine Korrektur $6, mittlere Funktion mit Tests $10, gross $15 (oder aufteilen).
 - Stoppt ein Auftrag trotzdem am Budget: Zustand «wartet auf mehr Budget» (kein Fehler) + Push; «➕ Weiter mit mehr Budget»
   führt ihn mit 1.5-fachem Budget fort (dieselbe Sitzung von Claude Code, wenn möglich, sonst neu auf dem Teilstand).
+- **Zeitlimit** (Besitzer 06.12.2026): Feld «Zeitlimit Min.» (Standard 120, 10 bis 240), in der Liste neben dem Budget.
+  Angehaltene Zeit (Alarm, Schutz an) zählt nicht. Am Zeitlimit wird nicht abgebrochen: Zustand «⏳ wartet auf mehr Zeit»
+  (kein Fehler, Teilstand im Zweig) + Push; «➕ Weiter mit mehr Zeit» führt ihn mit 1.5-fachem Zeitlimit fort (höchstens 240,
+  dieselbe Sitzung, wenn möglich, sonst neu auf dem Teilstand).
 - Ergebnis: eine Einsendung `einsendung/<Datum>_auftrag-<name>` (Dateien unter `eingang/…`, Bericht in `notiz.md`, auch bei
   Fehler / Abbruch). In derselben Einsendung wandert der Auftrag nach `auftraege/erledigt/<name>/` – nie direkt auf main.
 - Der Ordner wird nie gebaut, signiert oder verteilt; `ci_auswahl.py` zählt ihn wie `eingang/` (nur Grundprüfungen).
