@@ -76,8 +76,12 @@ TEILE_3D = {
     "pin": ("", "tilt", 0.5, "#c0c4c8", False, 140),
     "lens_w": ("", "tilt", 0.6, "#e8e8e8", False, 145),
     "lens_ir": ("", "tilt", 0.6, "#5a2a2a", False, 145),
-    "hs_w": ("", "tilt", 0.7, "#b0b4b8", False, 145),
-    "hs_ir": ("", "tilt", 0.7, "#b0b4b8", False, 145),
+    # 06.12.2026 Runde 11 (geh6-beta-4): Alu-Klotz 24 × 15 × 64 mit beiden geschraubten ILS-Sternen statt Becher + Fischer ICK,
+    # Deckel 19 des Schachts (Status-LED)
+    "klotz": ("", "tilt", 0.6, "#b0b4b8", False, 145),
+    "star_w": ("", "tilt", 0.5, "#f0f0f0", False, 147),
+    "star_ir": ("", "tilt", 0.5, "#f0f0f0", False, 147),
+    "lhdeckel": ("19", "tilt", 0.5, FARBE_ASA, True, 152),
     "tube": ("", "tilt", 0.5, "#c0c4c8", False, 135),
     "bearing2": ("", "pan", 0.5, "#b0b4b8", False, 105),
 }
@@ -98,7 +102,7 @@ def sha_datei(p):
 
 # ---------------------------------------------------------------------------------------------------------------- 3D-Modell
 def baue_modell(quelle):
-    """das vereinfachte Modell aus der v6-Quelle (Runde 9 = Bügel nach Skizze, 02.12.2026; Kopf in Grundstellung, Pan 180 wie die Bilder)"""
+    """das vereinfachte Modell aus der v6-Quelle (Runde 11 = Bügel nach Skizze + Alu-Klotz mit geschraubten Sternen, 06.12.2026; Kopf in Grundstellung, Pan 180 wie die Bilder)"""
     import time
     import numpy as np
     sys.path.insert(0, HIER)
@@ -106,7 +110,8 @@ def baue_modell(quelle):
     v6 = os.path.join(os.path.abspath(quelle), "v6")
     if not os.path.isfile(os.path.join(v6, "v6_druck.py")):
         sys.exit("v6-Quelle fehlt: %s/v6_druck.py (Zweig geh-v6-entwurf; z. B. git archive <commit> hardware/gehaeuse/Quellcode)" % v6)
-    os.environ["V6_RUNDE"] = "9"                                  # Runde 9: 04 Bügel rechts (yoke), 05 Bügel links + Mitte (arm2)
+    os.environ["V6_RUNDE"] = "11"                                 # Runde 9: 04 Bügel rechts (yoke), 05 Bügel links + Mitte (arm2);
+    #                                                               Runde 10 / 11: Schacht 08 + Deckel 19 + Alu-Klotz (geh6-beta-4)
     sys.path.insert(0, v6)
     import v6_druck as d                                         # noqa: E402
     e = d.e
@@ -153,7 +158,7 @@ def baue_modell(quelle):
     with open(GLB + ".import", "w") as fh:
         fh.write('[remap]\n\nimporter="keep"\n')
     unten = min(m["mitte"][1] - m["groesse"][1] / 2 for m in meta)   # tiefster Punkt (Halter Wand / Baum unter den Füssen)
-    man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 9, Zweig "
+    man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 11, Zweig "
                        "geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung "
                        "Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
            "glb_sha256": sha_datei(GLB), "dreiecke": sum(m["dreiecke"] for m in meta),
