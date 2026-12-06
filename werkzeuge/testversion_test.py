@@ -300,17 +300,18 @@ def bild_karte(w, bilder):
             pg.goto("http://127.0.0.1:%d/settings" % w.port, wait_until="domcontentloaded")
             try:
                 pg.wait_for_function("() => typeof window.testvPanel === 'function' && !!document.querySelector('#testvpanel')", timeout=30000)
-                pg.evaluate("() => { let e = document.getElementById('testvpanel'); while (e) { if (e.tagName === 'DETAILS') e.open = true; e = e.parentElement; } }")
+                pg.wait_for_selector('.mi[data-ms="sec:Developer copy"]', state="attached", timeout=30000)
                 row = pg.locator('.mi[data-ms="sec:Developer copy"]').first
                 if row.count():
                     row.scroll_into_view_if_needed(); row.click(); pg.wait_for_timeout(500)
-                pg.wait_for_function("() => /Port/.test((document.querySelector('#testvpanel') || {}).textContent || '')", timeout=20000)
+                pg.evaluate("() => { let e = document.getElementById('testvpanel'); while (e) { if (e.tagName === 'DETAILS') e.open = true; e = e.parentElement; } }")
+                pg.wait_for_function("() => { const b = document.getElementById('testvpanel'); return b && b.offsetParent !== null && /Testversion stoppen/.test(b.innerText); }", timeout=20000)
                 pg.locator("#testvpanel").scroll_into_view_if_needed(); pg.wait_for_timeout(500)
                 txt = pg.inner_text("#testvpanel")
-                ok("Testversion stoppen" in txt and "Auf Testversion wechseln" in txt and "Testversion öffnen" in txt, "%s: Karte Testversion (%s)" % (nm, txt[:160].replace("\n", " | ")))
+                ok("Testversion stoppen" in txt and "Auf Testversion wechseln" in txt and "Testversion öffnen" in txt, "%s: Karte Testversion (%s)" % (nm, txt[:300].replace("\n", " | ")))
                 pg.screenshot(path=os.path.join(bilder, "testversion_karte_%s.png" % nm))
             except Exception as e:
-                ok(False, "%s: Karte Testversion nicht gefunden (%s)" % (nm, str(e)[:100]))
+                ok(False, "%s: Karte Testversion nicht gefunden (%s)" % (nm, repr(e)[:300]))
             ok(pg.evaluate("() => document.documentElement.scrollWidth") <= vp["width"], "Karte %s: keine waagrechte Bildlaufleiste" % nm)
             ok(not errs, "Karte %s: keine JS-Fehler %s" % (nm, errs[:2]))
             ctx.close()
@@ -464,7 +465,7 @@ def main():
         rec = cfg.get("record_dir") or ""
         ok(not rec.startswith(w.base), "echter Aufnahme-Ordner nicht der Testversion (%s)" % rec)
         ok(not os.path.exists(os.path.join(w.data, "seite")) and not os.path.exists(os.path.join(w.data, "wechsel")), "nichts von der Testversion im echten Ordner")
-        if any(x in nur for x in "bcdefgh"):
+        if any(x in nur for x in "bcdefgh") and not FEHLER:
             ok(os.path.isfile(os.path.join(w.base, "wechsel", "motionwatch.log")), "die Testversion schrieb in ihre Kopie")
     finally:
         w.ende(zeigen=bool(FEHLER))
