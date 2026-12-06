@@ -1,0 +1,1295 @@
+#@ MoveEye – Teil 639zzzzzzzt_pi_claude: «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-Claude» (auftraege/ auf GitHub, ▶ Starten nur nach Klick, claude -p in der Entwickler-Kopie mit Budget, Ergebnis als Einsendung), in Einstellungen › System › Entwickler-Kopie (Web + Fenster, nur Administrator). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+# ----------------------------------------------------------------------------
+# Auftrag des Besitzers (05.12.2026, 4.45.0 «Weg A = Claude Code direkt auf dem Pi, Art 2» + Zusatz «Aufträge an den Pi-Claude»):
+#  Einrichten   Knopf «🤖 Claude Code einrichten» (nur Administrator, nur Pi / Linux, nicht auf dem Webspace): zeigt, ob `claude`
+#               installiert ist (sonst nur der offizielle Weg als Hinweis: curl -fsSL https://claude.ai/install.sh | bash – MoveEye lädt
+#               nichts herunter), übernimmt NACH Rückfrage den hinterlegten Anthropic-Schlüssel (blinki_cloud_key, nur wenn Blinki-Cloud
+#               «Anthropic Messages» bzw. api.anthropic.com ist) nach ~/.config/claude-api/key (Ordner 0700, Datei 0600) und legt
+#               ~/.local/bin/claude-api an: setzt ANTHROPIC_API_KEY nur für diesen Aufruf und gibt in einem Repository mit CLAUDE_PI.md
+#               diese Regeln mit (--append-system-prompt). Das normale `claude` bleibt beim Abo. ~/.bashrc wird nur ergänzt, wenn
+#               ~/.local/bin weder im PATH noch in ~/.profile / ~/.bashrc steht (ein markierter Block, nie doppelt). Ein fremdes
+#               ~/.local/bin/claude-api wird nie überschrieben. Der Schlüssel steht nie im Protokoll, in einer Antwort oder einer Seite.
+#  Aufträge     auftraege/<name>/auftrag.md auf GitHub main (Vorlage auftraege/_vorlage/auftrag.md). MoveEye schaut höchstens alle
+#               15 Min. nach (GitHub-API, Contents; nur mit Entwickler-Kopie, nicht ohne Netz), zeigt neue Aufträge (Karte + Balken oben
+#               + Push) mit «▶ Starten» / «Ablehnen». Gestartet wird NUR nach dem Klick des Administrators; gearbeitet nur, wenn der
+#               Schutz aus ist und kein Alarm läuft (sonst wartet der Auftrag, höchstens 24 h).
+#  Ablauf       Kopie auffrischen (muss sauber auf main sein) -> `claude -p` (headless, --bare: nur ANTHROPIC_API_KEY aus der Datei von
+#               «einrichten», keine Hooks des Repositorys) im Ordner der Kopie, Regeln = CLAUDE_PI.md (--append-system-prompt), Prompt =
+#               Auftrag + Verweis auf CLAUDE_PI.md und LANDKARTE.md; Budget aus dem Auftrag (Standard $1, höchstens $10, dazu der Rest
+#               des Monatsbudgets der Cloud-Kosten) über --max-budget-usd (mit Reserve, die Doku sagt: kann überschritten werden),
+#               dazu Zeitlimit 45 Min. und «⏹ Abbrechen» (SIGINT, dann SIGTERM). Gibt es --max-budget-usd nicht (zu alt), startet
+#               nichts. Kosten = total_cost_usd von Claude Code -> Cloud-Kosten (Quelle «code», Teil 639zzzzk_claude_zz_kosten).
+#  Ergebnis     immer eine Einsendung (auch bei Fehler / Abbruch): neuer Zweig einsendung/<Datum>_auftrag-<name> über die GitHub-API
+#               (wie «📤 Einsenden»): geänderte Dateien unter eingang/<Ordner>/ (ohne die gebaute Datei / ZIP / LANDKARTE.md), notiz.md
+#               mit Bericht (was geändert, Tests, Kosten, Bericht von Claude), und der Auftrag wandert in derselben Einsendung nach
+#               auftraege/erledigt/<name>/ (nie direkt auf main). Danach Push an den Besitzer und eine Zeile im Claude-Chat
+#               («🛠 Aufträge an Claude Code»). Die Änderungen bleiben in der Kopie im Zweig auftrag-<name>-<Zeit>, main wieder sauber.
+# Test: werkzeuge/pi_claude_test.py (nachgestelltes `claude` als Skript, nachgestelltes GitHub, HOME in einem Temp-Ordner).
+# ----------------------------------------------------------------------------
+PC_PATHS = ("/api/piclaude",)
+APPKEY_DENY_PATHS.update(PC_PATHS)
+LOCK_DENY_PATHS.update(PC_PATHS)
+_role_allows_pc = role_allows
+
+
+# wraps: role_allows
+def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzt_pi_claude: only the administrator
+    if role != "admin" and path in PC_PATHS:
+        return False
+    return _role_allows_pc(role, path, method, d, perms)
+
+
+PC_JS = r"""
+<script>
+(function () {
+  const L = () => (typeof LANG !== "undefined" ? LANG : "en");
+  const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  let TM = null;
+  const boxes = () => [...document.querySelectorAll(".pcbox")];       // the settings page can build the section more than once
+  const P = d => fetch("/api/piclaude", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: L()}, d))}).then(r => r.json());
+  function show(j) {
+    if (!j || !j.t) return;
+    boxes().forEach(B => { try { one(B, j); } catch (e) {} });
+    if (j.running || j.polling) wake(3000);
+  }
+  function one(BOX, j) {
+    const tt = j.t;
+    BOX.querySelector(".pc-h").textContent = "🤖 Claude Code";
+    BOX.querySelector(".pc-lines").textContent = (j.lines || []).join("\n");
+    const su = BOX.querySelector(".pc-setup"); su.textContent = tt.setup; su.hidden = !j.can; su.disabled = !!j.running;
+    const how = BOX.querySelector(".pc-how"); how.hidden = !j.setup || !j.setup.short;
+    BOX.querySelector(".pc-howl").textContent = tt.how; BOX.querySelector(".pc-cmd").textContent = j.cmd || "";
+    BOX.querySelector(".pc-th").textContent = tt.tasks;
+    BOX.querySelector(".pc-tnote").textContent = tt.tnote;
+    const ck = BOX.querySelector(".pc-check"); ck.textContent = tt.check; ck.disabled = !j.can || !!j.polling;
+    BOX.querySelector(".pc-last").textContent = j.last || "";
+    const TL = BOX.querySelector(".pc-tl"); TL.textContent = "";
+    if (!(j.tasks || []).length) TL.appendChild(E("div", "mut", tt.none));
+    (j.tasks || []).forEach(k => {
+      const w = E("div", "pc-task");
+      w.appendChild(E("b", "", k.title));
+      w.appendChild(E("div", "mut", k.sub));
+      if (k.state_t) w.appendChild(E("div", k.state === "failed" ? "err" : "mut", k.state_t));
+      const bb = E("div", "btns");
+      const b = (txt, cls, d) => { const x = E("button", cls, txt); x.type = "button"; x.onclick = () => act(d); bb.appendChild(x); return x; };
+      if (k.state === "new") { b(tt.start, "pc-start", {action: "start", name: k.name}).disabled = !j.can || !!j.running; b(tt.decline, "sec pc-decline", {action: "decline", name: k.name}); }
+      if (k.state === "waiting" || k.state === "running") b(tt.cancel, "sec pc-cancel", {action: "cancel", name: k.name});
+      if (bb.children.length) w.appendChild(bb);
+      if (k.link) { const a = E("a", "", k.link); a.href = k.link; a.target = "_blank"; a.rel = "noopener"; a.style.overflowWrap = "anywhere"; w.appendChild(a); }
+      TL.appendChild(w);
+    });
+    const st = BOX.querySelector(".pc-st");
+    st.textContent = (j.error || j.err) ? "⚠ " + (j.error || j.err) : j.msg ? "✓ " + j.msg : "";
+    st.className = "pc-st " + ((j.error || j.err) ? "err" : "mut");
+  }
+  const load = () => fetch("/api/piclaude?lang=" + L(), {cache: "no-store"}).then(r => r.json()).then(show).catch(() => {});
+  function wake(ms) { clearTimeout(TM); TM = setTimeout(() => { if (boxes().some(b => b.offsetParent !== null) && !document.hidden) load(); else wake(5000); }, ms); }
+  async function act(d) { try { show(await P(d)); } catch (e) {} wake(1500); }
+  function panel(d) {
+    if (d.querySelector("#pcpanel")) return;
+    const BOX = E("div", "auxbox pcbox"); BOX.id = "pcpanel"; BOX.style.marginTop = "10px";
+    const css = E("style");
+    css.textContent = "#pcpanel .pc-lines{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}#pcpanel .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}" +
+      "#pcpanel .btns button{flex:1 1 130px}#pcpanel code{overflow-wrap:anywhere;user-select:all}#pcpanel .pc-task{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;overflow-wrap:anywhere}" +
+      "#pcpanel .pc-st{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}#pcpanel .pc-th{margin-top:12px;font-weight:600}";
+    BOX.appendChild(css);
+    BOX.appendChild(E("div", "pc-h")); BOX.lastChild.style.fontWeight = "600";
+    BOX.appendChild(E("div", "pc-lines"));
+    const su = E("button", "pc-setup"); su.type = "button"; su.style.width = "100%";
+    su.onclick = async () => { let j = null; try { j = await (await fetch("/api/piclaude?lang=" + L(), {cache: "no-store"})).json(); } catch (e) {}
+      if (j && j.t && window.confirm(j.t.confirm)) act({action: "setup", confirm: true}); };
+    BOX.appendChild(su);
+    const how = E("div", "pc-how mut"); how.style.marginTop = "6px"; how.append(E("span", "pc-howl"), E("br"), E("code", "pc-cmd")); BOX.appendChild(how);
+    BOX.appendChild(E("div", "pc-th"));
+    BOX.appendChild(E("div", "mut pc-tnote"));
+    const row = E("div", "btns"), ck = E("button", "sec pc-check"); ck.type = "button"; ck.onclick = () => act({action: "check"});
+    row.appendChild(ck); BOX.appendChild(row);
+    BOX.appendChild(E("div", "mut pc-last"));
+    BOX.appendChild(E("div", "pc-tl"));
+    BOX.appendChild(E("div", "pc-st mut"));
+    d.appendChild(BOX); load();
+  }
+  setInterval(() => { if (!document.hidden && boxes().some(b => b.offsetParent !== null && !b.querySelector(".pc-h").textContent)) load(); }, 4000);   // a box built again (or a load lost): fill it
+  const old = window.dkPanel;
+  if (typeof old === "function") window.dkPanel = function (d) { old(d); try { panel(d); } catch (e) {} };
+  function bar() {
+    if (window.__pcbar) return; window.__pcbar = 1;
+    fetch("/api/piclaude?brief=1&lang=" + L(), {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || !j.text || document.getElementById("pc-bar")) return;
+      const b = E("a", "", "🤖 " + j.text); b.id = "pc-bar"; b.href = "/settings#sec:Developer%20copy";
+      b.style.cssText = "display:block;padding:8px 12px;margin:6px 8px;border-radius:10px;background:#1d3b6a;color:#fff;text-decoration:none;font-size:14px";
+      document.body.insertBefore(b, document.body.firstChild);
+    }).catch(() => {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar); else bar();
+})();
+</script>
+"""
+
+# Der Programmtext steht in EINEM Literal (Regel «Hauptdatei kleiner»): werkzeuge/bauen.py legt es in die Zusatz-ZIP, beim Start läuft
+# es hier an seinem Platz (zd_exec, Teil 639zzzzk_blinki_kern). Ohne ZIP gibt es «Claude Code einrichten» und die Aufträge nicht – sie
+# gehören nicht zu Start, Schutz, Alarm, Update oder Reparatur. Die Rechte (role_allows oben) gelten auch ohne ZIP.
+PI_CLAUDE_PY = r'''import signal as _pcsig
+
+PC_INSTALL = "curl -fsSL https://claude.ai/install.sh | bash"     # the official way (code.claude.com/docs/en/setup, 05.12.2026)
+PC_MARK = "# MoveEye: claude-api"
+PC_BASHRC_MARK = "# MoveEye: ~/.local/bin für claude-api"
+PA_DIR = "auftraege"
+PA_SKIP = {"_vorlage", "erledigt"}
+PA_NAME = re.compile(r"^[a-z0-9][a-z0-9._-]{0,59}$")
+PA_POLL_S = 900.0                       # look for new tasks at most every 15 minutes
+PA_MANUAL_S = 60.0                      # «Check now» at most once a minute
+PA_FIRST_S = 120.0                      # the first look after the start
+PA_RUN_S = 45 * 60.0                    # one task at most (then SIGINT / SIGTERM)
+PA_WAIT_S = 24 * 3600.0                 # a started task waits at most this long for «protection off, no alarm»
+PA_DEF_BUDGET = 1.0
+PA_MAX_BUDGET = 10.0
+PA_MIN_BUDGET = 0.05
+PA_HEADROOM = 0.85                      # --max-budget-usd = budget × this: «spend can pass the cap, leave headroom» (docs)
+PA_SKIP_FILES = re.compile(r"^(webcam_bewegung_\d+_\d+_\d+\.py|moveeye_daten_\d+_\d+_\d+\.zip|LANDKARTE\.md)$")
+PA_ALLOW = ("Read,Edit,Write,Glob,Grep,Bash(python3 werkzeuge/*),Bash(python3 -m py_compile *),Bash(git status *),Bash(git diff *),"
+            "Bash(git log *),Bash(git show *),Bash(ls *),Bash(grep *)")
+PA_DENY = ("Bash(git push *),Bash(git commit *),Bash(git reset *),Bash(git checkout *),Bash(git switch *),Bash(git stash *),Bash(git clean *),"
+           "Bash(*--signieren*),Bash(sudo *),Bash(curl *),Bash(wget *),WebFetch,WebSearch")
+PA_PROMPT = """Du arbeitest headless (niemand kann Rückfragen beantworten) in der Entwickler-Kopie von MoveEye an einem Auftrag.
+Es gelten die Regeln aus CLAUDE_PI.md (stehen auch in deiner Systemanweisung). Lies zuerst LANDKARTE.md (wo was steht), dann nur die
+betroffenen Teile. Unklares nicht raten: das Sichere tun und die Fragen in den Bericht schreiben.
+
+Auftrag «{name}» (Datei auftraege/{name}/auftrag.md):
+-----
+{text}
+-----
+
+Am Schluss ein kurzer Bericht auf Deutsch (Schweiz, ss) mit den Abschnitten «Geändert», «Tests», «Offen / Fragen».
+Nicht committen, nicht pushen, nicht signieren – MoveEye sendet das Ergebnis selbst ein."""
+PA_RULES_FALLBACK = ("Regeln für Claude Code auf dem Pi (MoveEye): nur quelle/, werkzeuge/, games/ und Texte bearbeiten, nie die gebaute "
+                     "Datei webcam_bewegung_X_Y_Z.py von Hand; python3 werkzeuge/bauen.py baut; nur kleine Tests; nie signieren, nie pushen.")
+PC = {"lock": threading.RLock(), "cli": {}, "msg": "", "err": "", "fmt": {}, "polling": False, "poll_t": 0.0, "poll_manual": 0.0,
+      "poll_ok": 0.0, "run": None, "cancel": False, "proc": None, "auto": False}
+
+
+# ---- where --------------------------------------------------------------------------------------------------------------------------
+def pc_paths():
+    h = dk_home()
+    return {"home": h, "kdir": os.path.join(h, ".config", "claude-api"), "key": os.path.join(h, ".config", "claude-api", "key"),
+            "bdir": os.path.join(h, ".local", "bin"), "bin": os.path.join(h, ".local", "bin", "claude-api"),
+            "bashrc": os.path.join(h, ".bashrc"), "profile": os.path.join(h, ".profile")}
+
+
+def pc_claude():
+    """the path of `claude` or "" (tests: only in MW_TEST_CLAUDE_PATH)"""
+    tp = os.environ.get("MW_TEST_CLAUDE_PATH")
+    if tp:
+        return shutil.which("claude", path=tp) or ""
+    h = dk_home()
+    extra = [os.path.join(h, ".local", "bin"), "/usr/local/bin", "/usr/bin", os.path.join(h, ".npm-global", "bin")]
+    return shutil.which("claude", path=os.pathsep.join([os.environ.get("PATH") or ""] + extra)) or ""
+
+
+def _pc_cli(arg):
+    """the output of `claude <arg>` (cached per binary + its time), "" when it does not answer within 20 s"""
+    c = pc_claude()
+    if not c:
+        return ""
+    try:
+        k = (c, os.stat(c).st_mtime, arg)
+    except OSError:
+        return ""
+    with PC["lock"]:
+        if k in PC["cli"]:
+            return PC["cli"][k]
+    try:
+        r = subprocess.run([c, arg], capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL,
+                           env=dict(os.environ, NO_COLOR="1", HOME=dk_home()))
+        out = (r.stdout or "") + (r.stderr or "") if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError, ValueError):
+        out = ""
+    with PC["lock"]:
+        PC["cli"][k] = out
+    return out
+
+
+def pc_version():
+    v = _pc_cli("--version").strip().splitlines()
+    return v[0].strip()[:60] if v else ""
+
+
+def pc_flags():
+    """the options this Claude Code knows (from `claude --help`, nothing guessed)"""
+    return set(re.findall(r"(--[a-z][a-z0-9-]+)", _pc_cli("--help")))
+
+
+def pc_mw_key():
+    """the Anthropic key stored in MoveEye (Blinki cloud) or "" - only when the cloud service is Anthropic"""
+    k = str(CFG.get("blinki_cloud_key") or "").strip()
+    if not k or len(k) > 400 or any(c.isspace() for c in k):
+        return ""
+    try:
+        from urllib.parse import urlsplit
+        host = (urlsplit(str(CFG.get("blinki_cloud_url") or "")).hostname or "").lower()
+    except ValueError:
+        host = ""
+    return k if (str(CFG.get("blinki_cloud_fmt") or "") == "anthropic" or host == "anthropic.com" or host.endswith(".anthropic.com")) else ""
+
+
+def pc_key_file():
+    """the key in ~/.config/claude-api/key or "" (only a file of 0600 counts)"""
+    p = pc_paths()["key"]
+    try:
+        st = os.stat(p)
+        if st.st_mode & 0o077:
+            return ""
+        with open(p, encoding="utf-8") as f:
+            return f.read().strip()
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def pc_short_ok():
+    p = pc_paths()["bin"]
+    try:
+        return os.access(p, os.X_OK) and PC_MARK in open(p, encoding="utf-8").read(4000)
+    except (OSError, UnicodeDecodeError):
+        return False
+
+
+def pc_path_ok():
+    P = pc_paths()
+    if P["bdir"] in (os.environ.get("PATH") or "").split(os.pathsep):
+        return True
+    for f in (P["profile"], P["bashrc"]):
+        try:
+            if ".local/bin" in open(f, encoding="utf-8", errors="replace").read():
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def pc_script():
+    return "\n".join(["#!/bin/sh", PC_MARK + " - Claude Code mit dem Anthropic-API-Schlüssel, nur für diesen Aufruf.",
+                      "# Angelegt von MoveEye (Einstellungen › System › Entwickler-Kopie › Claude Code einrichten). Das normale «claude» bleibt beim Abo.",
+                      'KEYFILE="$HOME/.config/claude-api/key"',
+                      'if [ ! -r "$KEYFILE" ]; then',
+                      '  echo "claude-api: kein Schlüssel in $KEYFILE - in MoveEye «Claude Code einrichten»." >&2',
+                      "  exit 1", "fi",
+                      'ANTHROPIC_API_KEY="$(cat "$KEYFILE")"', "export ANTHROPIC_API_KEY",
+                      'TOP="$(git rev-parse --show-toplevel 2>/dev/null)"',
+                      'if [ -n "$TOP" ] && [ -f "$TOP/CLAUDE_PI.md" ]; then',
+                      '  exec claude --append-system-prompt "$(cat "$TOP/CLAUDE_PI.md")" "$@"', "fi",
+                      'exec claude "$@"', ""])
+
+
+def _pc_write(path, data, mode):
+    tmp = path + ".mw-tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(data)
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+def pc_setup(confirm=False):
+    """(ok, English message / reason) - the key into ~/.config/claude-api/key and the shortcut ~/.local/bin/claude-api"""
+    why = dk_platform()
+    if why:
+        return False, why
+    if confirm is not True:
+        return False, "Please confirm first."
+    key = pc_mw_key()
+    if not key:
+        return False, "MoveEye has no Anthropic key - first enter it in «Ask Blinki» → ⚙️ Blinki settings (format «Anthropic Messages»)."
+    P = pc_paths()
+    if os.path.lexists(P["bin"]) and not pc_short_ok():
+        return False, "~/.local/bin/claude-api exists and was not made by MoveEye - nothing changed."
+    extra = []
+    try:
+        os.makedirs(P["kdir"], mode=0o700, exist_ok=True)
+        os.chmod(P["kdir"], 0o700)
+        _pc_write(P["key"], key + "\n", 0o600)
+        os.makedirs(P["bdir"], exist_ok=True)
+        _pc_write(P["bin"], pc_script(), 0o755)
+        if not pc_path_ok():
+            with open(P["bashrc"], "a", encoding="utf-8") as f:
+                f.write("\n" + PC_BASHRC_MARK + "\ncase \":$PATH:\" in *\":$HOME/.local/bin:\"*) ;; *) PATH=\"$HOME/.local/bin:$PATH\" ;; esac\n")
+            extra.append(1)
+    except OSError as e:
+        log_event("sys", "Claude Code: set up failed (%s)" % e.__class__.__name__)
+        return False, "Could not write the file - see the log."
+    log_event("sys", "Claude Code: the Anthropic key of MoveEye taken over into ~/.config/claude-api/key (0600), shortcut claude-api ready"
+              + (", ~/.bashrc extended" if extra else "") + " (by the administrator)")
+    PC["fmt"] = {}
+    return True, ("Set up: key taken over, shortcut claude-api ready. ~/.bashrc extended (~/.local/bin in PATH) - open a new terminal." if extra
+                  else "Set up: key taken over, shortcut claude-api ready.")
+
+
+# ---- tasks: what is on GitHub -------------------------------------------------------------------------------------------------------
+def _pa_file():
+    return os.path.join(DATA_DIR, "pi_auftraege.json")
+
+
+def pa_mem():
+    try:
+        with open(_pa_file(), encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict):
+            d.setdefault("tasks", {})
+            return d
+    except (OSError, ValueError):
+        pass
+    return {"tasks": {}}
+
+
+def pa_mem_put(d):
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        _pc_write(_pa_file(), json.dumps(d, ensure_ascii=False), 0o600)
+    except OSError:
+        pass
+
+
+def pa_task_set(name, **kw):
+    with PC["lock"]:
+        d = pa_mem()
+        t = d["tasks"].setdefault(name, {})
+        t.update(kw)
+        pa_mem_put(d)
+        return dict(t)
+
+
+def _pa_get(path):
+    """(status, json) of a GET on the GitHub API - with the key of the developer copy if there is one, otherwise without"""
+    import urllib.request as _ur, urllib.error as _ue
+    tok = str(CFG.get("devcopy_gh_token") or "").strip()
+    h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoveEye"}
+    if tok:
+        h["Authorization"] = "Bearer " + tok
+    try:
+        with _ur.urlopen(_ur.Request(dk_gh_api() + path, headers=h), timeout=DK_API_S) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else {})
+    except _ue.HTTPError as e:
+        return e.code, {}
+    except Exception:
+        return 0, {}
+
+
+def pa_parse(name, text):
+    """the fields of auftrag.md: title, budget (USD, default 1, at most 10), from, files"""
+    t = str(text or "")
+    m = re.search(r"^#\s*(?:Auftrag\s*:\s*)?(.+)$", t, re.M)
+    title = " ".join((m.group(1) if m else name).split())[:120] or name
+    m = re.search(r"\*\*Budget[^*]*\*\*\s*:?\s*(?:USD|\$)?\s*\$?\s*([0-9]+(?:[.,][0-9]+)?)", t, re.I)
+    try:
+        b = float(m.group(1).replace(",", ".")) if m else PA_DEF_BUDGET
+    except ValueError:
+        b = PA_DEF_BUDGET
+    b = PA_DEF_BUDGET if b <= 0 else min(PA_MAX_BUDGET, b)
+    m = re.search(r"\*\*Von[^*]*\*\*\s*:?\s*(.+)$", t, re.M | re.I)
+    von = " ".join(m.group(1).split())[:80] if m else "?"
+    m = re.search(r"\*\*Dateien[^*]*\*\*\s*:?\s*(.+)$", t, re.M | re.I)
+    return {"title": title, "budget": round(b, 2), "von": von, "files": " ".join(m.group(1).split())[:200] if m else ""}
+
+
+def pa_push(text):
+    try:
+        return dk_push(text)
+    except Exception:
+        return False
+
+
+def _pa_poll_work():
+    try:
+        c, lst = _pa_get("/repos/%s/contents/%s?ref=main" % (DK_REPO, PA_DIR))
+        if c == 404:
+            lst = []
+        elif c != 200 or not isinstance(lst, list):
+            PC.update(err="GitHub not reachable - try again later.", msg="", fmt={})
+            log_event("sys", "Claude Code tasks: GitHub HTTP %d" % c)
+            return
+        seen, new = set(), []
+        for e in sorted(lst, key=lambda x: str(x.get("name") or "")):
+            n = str(e.get("name") or "")
+            if e.get("type") != "dir" or n in PA_SKIP or not PA_NAME.match(n):
+                continue
+            seen.add(n)
+            have = pa_mem()["tasks"].get(n) or {}
+            if have.get("sha") == e.get("sha") and have.get("text"):
+                continue
+            if have and have.get("state") not in (None, "new"):
+                continue                                             # declined / started / done: never again by itself
+            c2, j = _pa_get("/repos/%s/contents/%s/%s/auftrag.md?ref=main" % (DK_REPO, PA_DIR, n))
+            if c2 != 200 or not isinstance(j, dict) or not j.get("content"):
+                continue
+            import base64
+            try:
+                text = base64.b64decode(j["content"]).decode("utf-8", "replace")[:20000]
+            except (ValueError, TypeError):
+                continue
+            f = pa_parse(n, text)
+            pa_task_set(n, state="new", sha=e.get("sha"), text=text, t_seen=have.get("t_seen") or int(time.time()), **f)
+            if not have.get("pushed"):
+                new.append((n, f))
+        with PC["lock"]:
+            d = pa_mem()
+            for n in [n for n, t in d["tasks"].items() if t.get("state") == "new" and n not in seen]:
+                d["tasks"].pop(n, None)                              # removed on GitHub before anybody started it
+            done = sorted((n for n, t in d["tasks"].items() if t.get("state") in ("done", "failed", "cancelled", "declined")),
+                          key=lambda n: -float(d["tasks"][n].get("t_end") or d["tasks"][n].get("t_seen") or 0))
+            for n in done[20:]:
+                d["tasks"].pop(n, None)
+            pa_mem_put(d)
+        L = cur_lang()
+        for n, f in new:
+            pa_push(trf("New task for Claude Code: «{t}» (budget ${b}) - Settings → System → Developer copy: ▶ Start or Decline.", L,
+                        t=f["title"], b="%.2f" % f["budget"]))
+            pa_task_set(n, pushed=True)
+            log_event("sys", "Claude Code: new task «%s» on GitHub (%s)" % (n, f["title"][:60]))
+        nopen = len([1 for t in pa_mem()["tasks"].values() if t.get("state") == "new"])
+        PC.update(poll_ok=time.time(), err="", msg="Checked: {n} open tasks.", fmt={"n": nopen})
+    except Exception as e:
+        log_event("sys", "Claude Code tasks: " + e.__class__.__name__)
+        PC.update(err="GitHub not reachable - try again later.", msg="", fmt={})
+    finally:
+        PC["polling"] = False
+
+
+def pa_poll(force=False, wait=False, now=None):
+    """look for new tasks: at most every 15 min (force: «Check now», at most once a minute); only with a developer copy"""
+    now = time.time() if now is None else now
+    if dk_platform():
+        return False, dk_platform()
+    if PC["polling"]:
+        return False, ""
+    path, why = dk_check_dir()
+    if why or not os.path.isdir(os.path.join(path, ".git")):
+        return False, why or "There is no copy in this folder yet - «Create developer copy» first."
+    if force:
+        if now - PC["poll_manual"] < PA_MANUAL_S:
+            return False, "Too many checks - wait a minute."
+        PC["poll_manual"] = now
+    elif now - PC["poll_t"] < PA_POLL_S or (STATE.get("net") or {}).get("online") is False:
+        return False, ""
+    PC.update(polling=True, poll_t=now)
+    if wait:
+        _pa_poll_work()
+    else:
+        threading.Thread(target=_pa_poll_work, daemon=True, name="pi-claude-poll").start()
+    return True, ""
+
+
+def _pa_poll_loop():
+    try:
+        first = float(os.environ.get("MW_TEST_PA_FIRST") or PA_FIRST_S)
+    except ValueError:
+        first = PA_FIRST_S
+    time.sleep(first)
+    while True:
+        try:
+            pa_poll()
+        except Exception as e:
+            log_event("sys", "Claude Code tasks: " + e.__class__.__name__)
+        time.sleep(30)
+
+
+# ---- tasks: start, wait, run ----------------------------------------------------------------------------------------------------------
+def pa_ready():
+    """"" = may work now, otherwise the English reason to wait"""
+    if CFG.get("armed"):
+        return "the protection is on"
+    if not dk_quiet():
+        return "an alarm is going on"
+    return ""
+
+
+def pa_check_start(t):
+    """"" or the English reason why the task cannot start (checked at the click and again just before the run)"""
+    why = dk_platform()
+    if why:
+        return why
+    if not pc_claude():
+        return "Claude Code is not installed - see above."
+    if "--max-budget-usd" not in pc_flags():
+        return "Claude Code is too old for tasks (no --max-budget-usd) - in a terminal: claude update"
+    if not pc_key_file():
+        return "First «Set up Claude Code» (the key)."
+    if not str(CFG.get("devcopy_gh_token") or "").strip():
+        return "No GitHub key yet - see the manual (4 steps)."
+    path, why = dk_check_dir()
+    if why or not os.path.isdir(os.path.join(path, ".git")):
+        return why or "There is no copy in this folder yet - «Create developer copy» first."
+    if pa_budget(t) < PA_MIN_BUDGET:
+        return "The cloud budget of this month is used up - the task does not start."
+    return ""
+
+
+def pa_budget(t):
+    b = float((t or {}).get("budget") or PA_DEF_BUDGET)
+    try:
+        st = ck_status()
+        if st.get("out"):
+            return 0.0
+        if st.get("left") is not None:
+            b = min(b, float(st["left"]))
+    except NameError:
+        pass
+    return round(max(0.0, b), 2)
+
+
+def pa_start(name):
+    t = pa_mem()["tasks"].get(str(name or ""))
+    if not t or t.get("state") != "new":
+        return False, "unknown task"
+    why = pa_check_start(t)
+    if why:
+        return False, why
+    with PC["lock"]:
+        t = pa_mem()["tasks"].get(str(name or ""))
+        if not t or t.get("state") != "new":
+            return False, "unknown task"
+        if PC["run"]:
+            return False, "Another task is running."
+        PC.update(run=name, cancel=False)
+        pa_task_set(name, state="waiting", t_start=int(time.time()), err="")
+    log_event("sys", "Claude Code: task «%s» started by the administrator (budget $%.2f)" % (name, pa_budget(t)))
+    threading.Thread(target=_pa_worker, args=(name,), daemon=True, name="pi-claude-task").start()
+    return True, "Task «{t}» started - it waits while the protection is on or an alarm runs."
+
+
+def pa_decline(name):
+    with PC["lock"]:
+        t = pa_mem()["tasks"].get(str(name or ""))
+        if not t or t.get("state") != "new":
+            return False, "unknown task"
+        pa_task_set(name, state="declined", t_end=int(time.time()))
+    log_event("sys", "Claude Code: task «%s» declined by the administrator" % name)
+    return True, "Task declined."
+
+
+def pa_cancel():
+    if not PC["run"]:
+        return False, "unknown task"
+    PC["cancel"] = True
+    p = PC.get("proc")
+    if p is not None and p.poll() is None:
+        try:
+            os.killpg(p.pid, _pcsig.SIGINT)
+        except OSError:
+            pass
+    log_event("sys", "Claude Code: task «%s» cancelled by the administrator" % PC["run"])
+    return True, "Cancelled."
+
+
+def _pa_rules(path):
+    try:
+        with open(os.path.join(path, "CLAUDE_PI.md"), encoding="utf-8") as f:
+            return f.read()[:30000]
+    except OSError:
+        return PA_RULES_FALLBACK
+
+
+def _pa_scrub(s, key):
+    s = str(s or "")
+    if key and len(key) >= 8:
+        s = s.replace(key, "•••")
+    return re.sub(r"(sk-ant-[A-Za-z0-9_\-]{2})[A-Za-z0-9_\-]{6,}", r"\1•••", s)
+
+
+def pa_run_claude(path, name, text, budget):
+    """one headless run of Claude Code in the copy -> {cost, subtype, is_error, result, turns, secs, why, rc}"""
+    key = pc_key_file()
+    fl = pc_flags()
+    cap = max(PA_MIN_BUDGET, round(budget * PA_HEADROOM, 2))
+    args = [pc_claude(), "-p", PA_PROMPT.format(name=name, text=text), "--output-format", "json", "--max-budget-usd", "%.2f" % cap]
+    for f_ in ("--bare", "--no-session-persistence"):
+        if f_ in fl:
+            args.append(f_)
+    args += ["--append-system-prompt", _pa_rules(path)]
+    if "--permission-mode" in fl:
+        args += ["--permission-mode", "acceptEdits"]
+    if "--permission-prompts" in fl:
+        args += ["--permission-prompts", "none"]
+    args += ["--allowedTools", PA_ALLOW, "--disallowedTools", PA_DENY]
+    env = {k: v for k, v in os.environ.items() if not re.search(r"(?i)token|secret|passw|api_key", k)}
+    env.update(ANTHROPIC_API_KEY=key, HOME=dk_home(), NO_COLOR="1", DISABLE_AUTOUPDATER="1",
+               PATH=os.pathsep.join([os.path.join(dk_home(), ".local", "bin"), env.get("PATH") or "/usr/bin:/bin"]))
+    od = os.path.join(DATA_DIR, "pi_claude")
+    os.makedirs(od, exist_ok=True)
+    out_p, err_p = os.path.join(od, name + ".out.json"), os.path.join(od, name + ".err.txt")
+    t0 = time.time()
+    res = {"cost": None, "subtype": "", "is_error": True, "result": "", "turns": 0, "secs": 0, "why": "", "rc": None}
+    try:
+        lim = float(os.environ.get("MW_TEST_PA_RUN_S") or PA_RUN_S)
+    except ValueError:
+        lim = PA_RUN_S
+    with open(out_p, "w", encoding="utf-8") as fo, open(err_p, "w", encoding="utf-8") as fe:
+        try:
+            p = subprocess.Popen(args, cwd=path, stdout=fo, stderr=fe, stdin=subprocess.DEVNULL, env=env, start_new_session=True)
+        except OSError as e:
+            res["why"] = "Claude Code did not start"
+            log_event("sys", "Claude Code: task «%s» did not start (%s)" % (name, e.__class__.__name__))
+            return res
+        PC["proc"] = p
+        sent = None
+        while p.poll() is None:
+            time.sleep(0.5)
+            over = time.time() - t0 > lim
+            if (PC["cancel"] or over) and sent is None:
+                res["why"] = "cancelled" if PC["cancel"] else "time limit reached"
+                sent = time.time()
+                try:
+                    os.killpg(p.pid, _pcsig.SIGINT)
+                except OSError:
+                    pass
+            elif sent is not None and time.time() - sent > 20:
+                try:
+                    os.killpg(p.pid, _pcsig.SIGTERM if time.time() - sent < 35 else _pcsig.SIGKILL)
+                except OSError:
+                    pass
+        res["rc"] = p.returncode
+        PC["proc"] = None
+    res["secs"] = int(time.time() - t0)
+    raw = open(out_p, encoding="utf-8", errors="replace").read()
+    j = None
+    for cand in [raw.strip()] + [x for x in reversed(raw.strip().splitlines()) if x.startswith("{")]:
+        try:
+            j = json.loads(cand)
+            if isinstance(j, dict):
+                break
+        except ValueError:
+            j = None
+    if isinstance(j, dict):
+        try:
+            res["cost"] = float(j.get("total_cost_usd")) if j.get("total_cost_usd") is not None else None
+        except (TypeError, ValueError):
+            res["cost"] = None
+        res.update(subtype=str(j.get("subtype") or "")[:60], is_error=bool(j.get("is_error")), turns=int(j.get("num_turns") or 0),
+                   result=_pa_scrub(j.get("result") or "", key)[:8000])
+        if "budget" in res["subtype"] and not res["why"]:
+            res["why"] = "budget reached"
+    if not res["why"]:
+        if j is None:
+            res["why"] = "no result from Claude Code"
+        elif res["is_error"] or res["rc"]:
+            res["why"] = "Claude Code reported an error"
+    if j is None:
+        tail = _pa_scrub(open(err_p, encoding="utf-8", errors="replace").read()[-600:], key)
+        res["result"] = tail.strip()
+    try:
+        os.chmod(out_p, 0o600); os.chmod(err_p, 0o600)
+    except OSError:
+        pass
+    return res
+
+
+def pa_cost(usd, name):
+    """the cost of one run -> the cloud costs (source «code»); without the module: only the log"""
+    if usd is None:
+        return
+    try:
+        day = time.strftime("%Y-%m-%d")
+        with CK["lock"]:
+            x = ck_load()["days"].setdefault(day, {}).setdefault("code", {}).setdefault("claude-code", {"n": 0, "usd": 0.0, "unk": 0})
+            x["n"] = int(x.get("n") or 0) + 1
+            x["usd"] = round(float(x.get("usd") or 0) + float(usd), 6)
+        ck_save()
+        ck_check_warn()
+    except NameError:
+        pass
+    except Exception as e:
+        log_event("sys", "Claude Code: cost not booked (%s)" % e.__class__.__name__)
+    log_event("sys", "Claude Code: task «%s» cost $%.4f (estimate of Claude Code)" % (name, float(usd)))
+
+
+def pa_chat(text):
+    """one line in the Claude chat (conversation «🛠 Aufträge an Claude Code»), only when the chat is there"""
+    try:
+        with CC["lock"]:
+            cid = pa_mem().get("chat") or ""
+            c = cc_load(cid) if cid else None
+            if c is None:
+                c, _w = cc_new("")
+                if c is None:
+                    return False
+                c["title"] = "🛠 Aufträge an Claude Code"
+                d = pa_mem(); d["chat"] = c["id"]; pa_mem_put(d)
+            if len(c["msgs"]) >= CC_MAX_MSGS - 1:
+                c["msgs"] = c["msgs"][-(CC_MAX_MSGS // 2):]
+            c["msgs"].append({"role": "assistant", "text": text, "t": time.time(), "model": "claude-code", "err": "", "stopped": False, "cut": False, "acts": []})
+            c["t"] = time.time()
+            return cc_save(c)[0]
+    except NameError:
+        return False
+    except Exception as e:
+        log_event("sys", "Claude Code: chat line not written (%s)" % e.__class__.__name__)
+        return False
+
+
+def pa_notiz(name, t, res, files, skipped, deleted, base_short, base_ct, budget):
+    st = "fertig" if not res.get("why") else {"cancelled": "abgebrochen (vom Administrator)", "time limit reached": "abgebrochen (Zeitlimit 45 Min.)",
+                                              "budget reached": "abgebrochen (Budget erreicht)"}.get(res["why"], "Fehler: " + res["why"])
+    cost = "$%.4f (Schätzung von Claude Code)" % res["cost"] if res.get("cost") is not None else "unbekannt"
+    L = ["# Einsendung: auftrag-" + name, "",
+         "- **Was:** Ergebnis des Auftrags «%s» (`auftraege/%s/auftrag.md`), bearbeitet von Claude Code auf dem Pi" % (t.get("title", name), name),
+         "- **Grundlage:** MoveEye %s · Entwickler-Kopie auf Commit %s (%s)" % (APP_VERSION, base_short, _dk_date(base_ct)),
+         "- **Ergebnis:** " + st,
+         "- **Kosten:** %s · Budget $%.2f · Dauer %d Min. · Runden %d" % (cost, budget, max(1, round(res.get("secs", 0) / 60.0)) if res.get("secs") else 0, res.get("turns", 0)),
+         "- **Getestet:** siehe Bericht von Claude Code unten",
+         "- **Wunsch an Claude:** prüfen, CI laufen lassen, nach Freigabe des Besitzers übernehmen; der Auftrag liegt danach in `auftraege/erledigt/%s/`" % name,
+         "", "## Dateien", ""]
+    L += ["- `%s`" % f for f in files] or ["- (keine Änderungen)"]
+    L += ["- `%s` (gelöscht – nicht mitgeschickt)" % f for f in deleted]
+    L += ["- `%s` (gebaut – nicht mitgeschickt, wird beim Übernehmen neu gebaut)" % f for f in skipped]
+    L += ["", "## Bericht von Claude Code", "", (res.get("result") or "–").strip(), "",
+          "_Eingesandt aus MoveEye (Aufträge an den Pi-Claude) am %s._" % time.strftime("%d.%m.%Y %H:%M"), ""]
+    return "\n".join(L)
+
+
+def pa_submit(path, name, t, res, ch, base_short, base_ct, budget):
+    """the result as a new branch einsendung/<date>_auftrag-<name>: files under eingang/<folder>/, notiz.md, the task moved to
+    auftraege/erledigt/<name>/ - only through the GitHub API, never main -> (ok, ref or English reason)"""
+    import base64
+    tok = str(CFG.get("devcopy_gh_token") or "").strip()
+    have = {x["path"]: x for x in ch}
+    skipped = sorted(p for p, x in have.items() if x["st"] != "deleted" and PA_SKIP_FILES.match(p))
+    files = sorted(p for p, x in have.items() if x["st"] != "deleted" and p not in skipped)
+    deleted = sorted(p for p, x in have.items() if x["st"] == "deleted")
+    if len(files) > DK_SUB_MAX_FILES or any(have[p]["size"] > DK_SUB_MAX_FILE for p in files) or sum(have[p]["size"] for p in files) > DK_SUB_MAX_ALL:
+        res = dict(res, result=(res.get("result") or "") + "\n\n(Zu viele oder zu grosse Dateien für eine Einsendung – nur der Bericht; die Änderungen liegen auf dem Pi im Zweig auftrag-%s-….)" % name)
+        files = []
+    notiz = pa_notiz(name, t, res, files, skipped, deleted, base_short, base_ct, budget)
+    c, j = _dk_gh("GET", "/repos/%s/git/ref/heads/main" % DK_REPO, tok)
+    main_sha = ((j or {}).get("object") or {}).get("sha", "")
+    if c != 200 or not main_sha:
+        return False, dk_gh_why(c)
+    day = time.strftime("%Y-%m-%d")
+    folder = ""
+    for k in range(1, 6):
+        f_ = "%s_auftrag-%s%s" % (day, name, "" if k == 1 else "-%d" % k)
+        c1, _j = _dk_gh("GET", "/repos/%s/git/ref/heads/einsendung/%s" % (DK_REPO, f_), tok)
+        c2, _j = _dk_gh("GET", "/repos/%s/contents/eingang/%s?ref=main" % (DK_REPO, f_), tok)
+        if c1 != 200 and c2 != 200:
+            folder = f_; break
+    if not folder:
+        return False, "This name is already taken today - choose another one."
+    c, j = _dk_gh("GET", "/repos/%s/git/commits/%s" % (DK_REPO, main_sha), tok)
+    base_tree = ((j or {}).get("tree") or {}).get("sha", "")
+    if c != 200 or not base_tree:
+        return False, dk_gh_why(c)
+    tree = []
+
+    def blob(dest, data):
+        ok_dest = dest.startswith("eingang/" + folder + "/") or dest.startswith(PA_DIR + "/erledigt/")
+        if not ok_dest or "/../" in "/" + dest + "/" or "//" in dest:
+            raise RuntimeError("GitHub could not do it")
+        c_, j_ = _dk_gh("POST", "/repos/%s/git/blobs" % DK_REPO, tok, {"content": base64.b64encode(data).decode(), "encoding": "base64"})
+        if c_ != 201 or not (j_ or {}).get("sha"):
+            raise RuntimeError(dk_gh_why(c_))
+        tree.append({"path": dest, "mode": "100644", "type": "blob", "sha": j_["sha"]})
+
+    try:
+        for rel in files:
+            with open(os.path.join(path, rel), "rb") as fh:
+                blob("eingang/%s/%s" % (folder, rel), fh.read())
+        blob("eingang/%s/notiz.md" % folder, notiz.encode("utf-8"))
+        # the task: auftraege/<name>/… -> auftraege/erledigt/<name>/… (in the same submission, never directly on main)
+        c, lst = _dk_gh("GET", "/repos/%s/contents/%s/%s?ref=main" % (DK_REPO, PA_DIR, name), tok)
+        if c == 200 and isinstance(lst, list):
+            c3, _j = _dk_gh("GET", "/repos/%s/contents/%s/erledigt/%s?ref=main" % (DK_REPO, PA_DIR, name), tok)
+            dn = name if c3 != 200 else "%s-%s" % (name, time.strftime("%Y%m%d-%H%M"))
+            ref_txt = "einsendung/" + folder
+            for e in lst:
+                if e.get("type") != "file" or not e.get("sha") or "/" in str(e.get("name") or "/"):
+                    continue
+                old = "%s/%s/%s" % (PA_DIR, name, e["name"])
+                new = "%s/erledigt/%s/%s" % (PA_DIR, dn, e["name"])
+                if e["name"] == "auftrag.md":
+                    body = str(t.get("text") or "").rstrip() + "\n\n## Ergebnis (MoveEye)\n\n- %s · Einsendung `%s` · Kosten %s · %s\n" % (
+                        "fertig" if not res.get("why") else "nicht fertig: " + res["why"], ref_txt,
+                        "$%.4f" % res["cost"] if res.get("cost") is not None else "unbekannt", time.strftime("%d.%m.%Y %H:%M"))
+                    blob(new, body.encode("utf-8"))
+                else:
+                    tree.append({"path": new, "mode": "100644", "type": "blob", "sha": e["sha"]})
+                tree.append({"path": old, "mode": "100644", "type": "blob", "sha": None})     # removed at the old place
+        c, j = _dk_gh("POST", "/repos/%s/git/trees" % DK_REPO, tok, {"base_tree": base_tree, "tree": tree})
+        if c != 201 or not (j or {}).get("sha"):
+            raise RuntimeError(dk_gh_why(c))
+        c, j = _dk_gh("POST", "/repos/%s/git/commits" % DK_REPO, tok, {"message": "Einsendung %s (Auftrag «%s», Claude Code auf dem Pi, MoveEye %s)"
+                                                                         % (folder, name, APP_VERSION), "tree": j["sha"], "parents": [main_sha]})
+        if c != 201 or not (j or {}).get("sha"):
+            raise RuntimeError(dk_gh_why(c))
+        full = "refs/heads/einsendung/" + folder
+        assert full.startswith("refs/heads/einsendung/") and full != "refs/heads/main"
+        c, _j = _dk_gh("POST", "/repos/%s/git/refs" % DK_REPO, tok, {"ref": full, "sha": j["sha"]})     # only a NEW branch
+        if c != 201:
+            raise RuntimeError("This name is already taken today - choose another one." if c == 422 else dk_gh_why(c))
+    except (RuntimeError, OSError) as e:
+        return False, str(e) if str(e) in _DK_REASONS_GH else "GitHub could not do it"
+    return True, "einsendung/" + folder
+
+
+def pa_park(path, name, base):
+    """the changes of the run stay in the copy in the branch auftrag-<name>-<time>; main goes back to where it was"""
+    br = "auftrag-%s-%s" % (name, time.strftime("%Y%m%d-%H%M%S"))
+    if dk_run(["switch", "-c", br], path)[0] != 0:
+        return ""
+    if dk_info(path).get("dirty"):
+        dk_run(["add", "-A"], path)
+        ident = [] if dk_run(["config", "user.email"], path)[0] == 0 else ["-c", "user.name=MoveEye", "-c", "user.email=moveeye@localhost"]
+        dk_run(ident + ["commit", "-q", "--no-verify", "-m", "Auftrag %s (Claude Code auf dem Pi, MoveEye %s)" % (name, APP_VERSION)], path)
+    dk_run(["switch", "main"], path)
+    dk_run(["reset", "--keep", base], path)
+    return br
+
+
+def _pa_finish(name, state, **kw):
+    pa_task_set(name, state=state, t_end=int(time.time()), **kw)
+    with DK["lock"]:
+        if DK.get("busy") == "task":
+            DK["busy"] = ""
+    PC.update(run=None, cancel=False, proc=None)
+
+
+def _pa_worker(name):
+    t = pa_mem()["tasks"].get(name) or {}
+    L = cur_lang()
+    try:
+        t0 = time.time()
+        while True:                                                  # wait: protection off, no alarm, the copy free
+            if PC["cancel"]:
+                return _pa_finish(name, "cancelled", err="cancelled")
+            w = pa_ready()
+            if not w and not DK["busy"] and not DK["rbusy"]:
+                break
+            if time.time() - t0 > PA_WAIT_S:
+                return _pa_finish(name, "failed", err="waited 24 hours - protection on or alarm the whole time")
+            pa_task_set(name, wait=w or "the developer copy is busy")
+            time.sleep(float(os.environ.get("MW_TEST_PA_WAIT_TICK") or 30))
+        why = pa_check_start(t)
+        if why:
+            return _pa_finish(name, "failed", err=why)
+        path, _w = dk_check_dir()
+        started, why = dk_start("refresh", wait=True)
+        i = dk_info(path)
+        if not started or DK.get("err") or i.get("branch") != "main" or i.get("dirty"):
+            return _pa_finish(name, "failed", err=why or "The developer copy has own changes - first submit or save them, then start the task.")
+        with DK["lock"]:
+            if DK["busy"] or DK["rbusy"]:
+                return _pa_finish(name, "failed", err="git is working on the copy …")
+            DK.update(busy="task", msg="", err="", fmt={})
+        base, base_short, base_ct = i.get("head", ""), i.get("short", "?"), i.get("ct", 0)
+        budget = pa_budget(t)
+        pa_task_set(name, state="running", wait="", budget_used=budget, t_run=int(time.time()))
+        log_event("sys", "Claude Code: task «%s» runs (budget $%.2f, Claude Code %s)" % (name, budget, pc_version() or "?"))
+        res = pa_run_claude(path, name, t.get("text", ""), budget)
+        pa_cost(res.get("cost"), name)
+        pa_task_set(name, state="sending", cost=res.get("cost"))
+        ch, _bs, _bc = dk_changes(path)
+        ok_, ref = pa_submit(path, name, t, res, ch, base_short, base_ct, budget)
+        br = pa_park(path, name, base)
+        link = "%s/%s/tree/%s" % (dk_gh_web(), DK_REPO, ref) if ok_ else ""
+        cost = "$%.2f" % res["cost"] if res.get("cost") is not None else "?"
+        if ok_ and not res.get("why"):
+            _pa_finish(name, "done", ref=ref, link=link, branch=br, err="")
+            msg = trf("Claude Code: task «{t}» done ({c}) - submission {ref}", L, t=t.get("title", name), c=cost, ref=ref)
+        else:
+            why = res.get("why") or ""
+            if not ok_:
+                why = (tr(why, L) + " · " if why else "") + tr("submission failed", L) + ": " + tr(ref, L)
+            else:
+                why = tr(why, L)
+            _pa_finish(name, "failed", ref=ref if ok_ else "", link=link, branch=br, err=why)
+            msg = trf("Claude Code: task «{t}» not finished ({why}, {c}) - {ref}", L, t=t.get("title", name), why=why, c=cost,
+                      ref=ref if ok_ else tr("the changes stay on the Pi in the branch", L) + " " + br)
+        log_event("sys", "Claude Code: task «%s» %s (cost %s, %d s, branch %s%s)" % (name, "done" if ok_ and not res.get("why") else "not finished: " + (res.get("why") or "submission failed"),
+                                                                             cost, res.get("secs", 0), br or "-", ", " + ref if ok_ else ""))
+        pa_push(msg + (" " + link if link else ""))
+        pa_chat("🛠 " + msg + (" · " + link if link else ""))
+    except Exception as e:
+        log_event("sys", "Claude Code: task «%s» broke off (%s)" % (name, e.__class__.__name__))
+        _pa_finish(name, "failed", err="Claude Code reported an error")
+        pa_push(trf("Claude Code: task «{t}» not finished ({why}, {c}) - {ref}", L, t=t.get("title", name), why=tr("Claude Code reported an error", L), c="?", ref="–"))
+    finally:
+        with DK["lock"]:
+            if DK.get("busy") == "task":
+                DK["busy"] = ""
+        PC.update(run=None, proc=None)
+
+
+# ---- one state for the web page and the window ----------------------------------------------------------------------------------------
+_PA_STATES = {"new": "task new", "declined": "task declined", "waiting": "task waiting", "running": "task running", "sending": "task sending",
+              "done": "task done", "failed": "task failed", "cancelled": "task cancelled"}
+
+
+def pc_state(lang=None):
+    L = norm_lang(lang) if lang else cur_lang()
+    plat = dk_platform()
+    s = {"claude": bool(pc_claude()) if not plat else False, "version": "", "key": False, "mwkey": bool(pc_mw_key()), "short": False, "path": False}
+    lines = []
+    if plat:
+        lines.append(tr(plat, L))
+    else:
+        if s["claude"]:
+            s["version"] = pc_version()
+            lines.append(trf("Claude Code: installed ({v})", L, v=s["version"] or "?"))
+        else:
+            lines.append(trf("Claude Code is not installed. Official way (in a terminal on the Pi): {cmd} - then open a new terminal and check with: claude --version", L, cmd=PC_INSTALL))
+        kf = pc_key_file()
+        s["key"] = bool(kf)
+        lines.append(tr("Key: taken over from MoveEye (~/.config/claude-api/key)", L) if kf and kf == pc_mw_key() else
+                     tr("Key: in ~/.config/claude-api/key (not the one of MoveEye)", L) if kf else
+                     tr("Key: not taken over yet", L) if s["mwkey"] else tr("Key: MoveEye has no Anthropic key (Blinki › Cloud, format «Anthropic Messages»)", L))
+        s["short"], s["path"] = pc_short_ok(), pc_path_ok()
+        lines.append(tr("Shortcut claude-api: ready", L) if s["short"] else tr("Shortcut claude-api: not there yet", L))
+    tasks = []
+    for n, t in sorted(pa_mem()["tasks"].items(), key=lambda kv: (kv[1].get("state") != "new", -float(kv[1].get("t_end") or kv[1].get("t_seen") or 0))):
+        st = t.get("state") or "new"
+        stt = tr(_PA_STATES.get(st, st), L)
+        if st == "waiting" and t.get("wait"):
+            stt += " (" + tr(t["wait"], L) + ")"
+        if t.get("cost") is not None and st in ("done", "failed", "sending"):
+            stt += " · " + trf("cost ${c}", L, c="%.2f" % float(t["cost"]))
+        if t.get("err") and st in ("failed", "cancelled"):
+            stt += " · " + tr(t["err"], L)
+        if t.get("ref"):
+            stt += " · " + t["ref"]
+        tasks.append({"name": n, "title": t.get("title") or n, "state": st, "state_t": stt, "link": t.get("link") or "",
+                      "sub": trf("from {von} · budget ${b}", L, von=t.get("von") or "?", b="%.2f" % float(t.get("budget") or PA_DEF_BUDGET))
+                      + (" · " + t["files"] if t.get("files") else "")})
+    path, _w = dk_check_dir()
+    raw = str(CFG.get("devcopy_dir") or "")
+    fmt = dict(PC.get("fmt") or {})
+    return {"ok": True, "can": not plat, "setup": s, "lines": lines, "tasks": tasks, "running": PC["run"] or "", "polling": PC["polling"],
+            "last": (trf("last checked: {t}", L, t=time.strftime("%H:%M", time.localtime(PC["poll_ok"]))) if PC["poll_ok"] else tr("not checked yet", L)),
+            "msg": _dk_t(PC["msg"], L, fmt) if PC["msg"] else "", "err": _dk_t(PC["err"], L, fmt) if PC["err"] else "",
+            "cmd": "cd " + (raw if raw.startswith("~") else path or raw) + " && claude-api",
+            "t": {k: tr(v, L) for k, v in (("setup", "🤖 Set up Claude Code"), ("how", "With the API key (costs go to the key, not to your subscription):"),
+                                           ("confirm", "Take over the Anthropic key stored in MoveEye into ~/.config/claude-api/key (only readable by you) and create the shortcut claude-api? Normal «claude» stays with your subscription."),
+                                           ("tasks", "📋 Tasks for Claude Code"), ("check", "🔄 Check now"), ("none", "No open tasks."), ("start", "▶ Start"),
+                                           ("decline", "Decline"), ("cancel", "⏹ Cancel"),
+                                           ("tnote", "Runs only after your click; only while the protection is off and there is no alarm (otherwise it waits). Claude Code works in the developer copy, the result comes as a submission (einsendung/…)."))}}
+
+
+def pc_api(d, lang=None):
+    """POST /api/piclaude and the window: setup / check / start / decline / cancel"""
+    a = str((d or {}).get("action") or "")
+    L = norm_lang(lang) if lang else cur_lang()
+    if a == "setup":
+        ok_, m = pc_setup((d or {}).get("confirm"))
+    elif a == "check":
+        ok_, m = pa_poll(force=True, wait=bool((d or {}).get("wait")))
+        ok_ = ok_ or not m
+    elif a == "start":
+        ok_, m = pa_start((d or {}).get("name"))
+    elif a == "decline":
+        ok_, m = pa_decline((d or {}).get("name"))
+    elif a == "cancel":
+        ok_, m = pa_cancel()
+    else:
+        ok_, m = False, "?"
+    if ok_ and m:
+        t = pa_mem()["tasks"].get(str((d or {}).get("name") or "")) or {}
+        PC.update(msg=m, err="", fmt={"t": t.get("title") or ""})
+    st = pc_state(L)
+    if not ok_:
+        st.update(ok=False, error=_dk_t(m, L, {}))
+    return st
+
+
+def pc_brief(lang=None):
+    L = norm_lang(lang) if lang else cur_lang()
+    new = sorted((t for t in pa_mem()["tasks"].values() if t.get("state") == "new"), key=lambda t: (str(t.get("title") or ""), float(t.get("t_seen") or 0)))
+    if not new:
+        return ""
+    return trf("New task for Claude Code: «{t}» - Settings → System → Developer copy.", L, t=new[0].get("title") or "?") + (" (+%d)" % (len(new) - 1) if len(new) > 1 else "")
+
+
+_smalltv_routes_pc = smalltv_routes
+
+
+def smalltv_routes(app, reply, body):                          # + 639zzzzzzzt_pi_claude: /api/piclaude (GET state, POST actions)
+    _smalltv_routes_pc(app, reply, body)
+    from flask import request, g
+
+    @app.route("/api/piclaude", methods=["GET", "POST"])
+    def api_piclaude():
+        d = body() if request.method == "POST" else {}
+        L = norm_lang(request.args.get("lang") or d.get("lang") or CFG.get("lang"))
+        if getattr(g, "role", "admin") != "admin" or getattr(g, "appkey", None) or CFG.get("lock_on"):
+            return reply({"ok": False, "error": tr("Only for the administrator", L)}, 403)
+        if request.method == "GET" and request.args.get("brief"):
+            return reply({"ok": True, "text": pc_brief(L)})
+        if request.method == "POST":
+            st = pc_api(d, L)
+            return reply(st, 200 if st.get("ok") else 400)
+        return reply(pc_state(L))
+
+    with PC["lock"]:                                            # a task that ran when MoveEye stopped: not finished
+        dd = pa_mem()
+        for n, t in dd["tasks"].items():
+            if t.get("state") in ("waiting", "running", "sending"):
+                t.update(state="failed", err="MoveEye was restarted during the task", t_end=int(time.time()))
+        pa_mem_put(dd)
+    if not PC["auto"] and not dk_on_host() and (os.environ.get("MW_TEST_PA_FIRST") or _is_pi() or os.path.isdir(os.path.join(dk_check_dir()[0] or "/nix", ".git"))):
+        PC["auto"] = True
+        threading.Thread(target=_pa_poll_loop, daemon=True, name="pi-claude-tasks").start()
+
+
+WEB_PAGE = WEB_PAGE.replace("</body>", PC_JS + "</body>", 1)
+
+
+# ---- window (Tkinter): the same under the developer copy -----------------------------------------------------------------------------
+_pc_tk_build_section_base = App._build_section
+
+
+def _pc_tk_build_section(self, sec, sbody, settings_parent=None):
+    _pc_tk_build_section_base(self, sec, sbody, settings_parent)
+    if sec != DK_SECTION:
+        return
+    try:
+        _pc_tk_panel(self, sbody)
+    except Exception as e:
+        log_event("sys", f"Window: Claude Code section: {e}"[:160])
+
+
+def _pc_tk_panel(app, sbody):
+    s0 = pc_state()
+    t = s0["t"]
+    box = ttk.Frame(sbody); box.pack(fill="x", pady=(10, 0))
+    ttk.Label(box, text="🤖 Claude Code").pack(anchor="w")
+    lines = ttk.Label(box, text="", wraplength=330, justify="left"); lines.pack(anchor="w")
+
+    def setup():
+        from tkinter import messagebox
+        if messagebox.askyesno("MoveEye", t["confirm"], parent=app.root):
+            paint(pc_api({"action": "setup", "confirm": True}))
+    W = {"setup": ttk.Button(box, text=t["setup"], command=setup)}
+    W["setup"].pack(fill="x", pady=(4, 0))
+    how = ttk.Label(box, text="", style="Mut.TLabel", wraplength=330, justify="left"); how.pack(anchor="w", pady=(4, 0))
+    ttk.Label(box, text=t["tasks"]).pack(anchor="w", pady=(8, 0))
+    ttk.Label(box, text=t["tnote"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w")
+    ttk.Button(box, text=t["check"], command=lambda: paint(pc_api({"action": "check"}))).pack(fill="x", pady=(4, 0))
+    tl = ttk.Frame(box); tl.pack(fill="x")
+    out = ttk.Label(box, text="", style="Mut.TLabel", wraplength=330, justify="left"); out.pack(anchor="w", pady=(4, 0))
+
+    def paint(j):
+        lines.config(text="\n".join(j["lines"]))
+        how.config(text=(j["t"]["how"] + "\n" + j["cmd"]) if j["setup"].get("short") else "")
+        W["setup"].state(["disabled"] if (not j["can"] or j["running"]) else ["!disabled"])
+        for w_ in tl.winfo_children():
+            w_.destroy()
+        if not j["tasks"]:
+            ttk.Label(tl, text=j["t"]["none"], style="Mut.TLabel").pack(anchor="w")
+        for k in j["tasks"]:
+            f = ttk.Frame(tl); f.pack(fill="x", pady=(4, 0))
+            ttk.Label(f, text=k["title"] + "\n" + k["sub"] + "\n" + k["state_t"], wraplength=330, justify="left").pack(anchor="w")
+            if k["state"] == "new":
+                b = ttk.Frame(f); b.pack(fill="x")
+                ttk.Button(b, text=j["t"]["start"], command=lambda n=k["name"]: paint(pc_api({"action": "start", "name": n}))).pack(side="left", expand=True, fill="x", padx=(0, 4))
+                ttk.Button(b, text=j["t"]["decline"], command=lambda n=k["name"]: paint(pc_api({"action": "decline", "name": n}))).pack(side="left", expand=True, fill="x")
+            elif k["state"] in ("waiting", "running"):
+                ttk.Button(f, text=j["t"]["cancel"], command=lambda: paint(pc_api({"action": "cancel"}))).pack(fill="x")
+        e = j.get("error") or j.get("err")
+        out.config(text=("⚠ " + e) if e else ("✓ " + j["msg"]) if j.get("msg") else j.get("last", ""))
+
+    def tick():
+        try:
+            if not lines.winfo_exists():
+                return
+            j = pc_state()
+            paint(j)
+            app.root.after(3000 if (j["running"] or j["polling"]) else 60000, tick)
+        except Exception:
+            pass
+    paint(s0)
+    app.root.after(500, tick)
+
+
+# wraps: App._build_section
+App._build_section = _pc_tk_build_section
+
+
+def pi_claude_selftest():
+    assert all(DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")) for k in _HX_PC), "texts in 5 languages"
+    assert not any("ß" in v[0] for v in _HX_PC.values()), "Swiss German: no ß"
+    for r in ("view", "family", "kid", "custom"):
+        assert not role_allows(r, "/api/piclaude", "POST", {}) and not role_allows(r, "/api/piclaude", "GET", {}), "only the administrator"
+    assert "/api/piclaude" in APPKEY_DENY_PATHS and "/api/piclaude" in LOCK_DENY_PATHS
+    assert "#pcpanel" in WEB_PAGE and HELP_PAGE.count('id="pc-help"') == 2, "web card + manual de / en"
+    p = pa_parse("x", "# Auftrag: Knopf grösser\n\n- **Von:** Koordinator\n- **Budget USD:** 2,50\n")
+    assert p["title"] == "Knopf grösser" and p["budget"] == 2.5 and p["von"] == "Koordinator"
+    assert pa_parse("x", "- **Budget USD:** 99")["budget"] == PA_MAX_BUDGET and pa_parse("x", "")["budget"] == PA_DEF_BUDGET
+    assert not PA_NAME.match("../x") and not PA_NAME.match("A b") and PA_NAME.match("knopf-2")
+    assert "Bash(git push *)" in PA_DENY and "Bash(*--signieren*)" in PA_DENY and pc_setup(False)[0] is False
+    return "only the administrator, never with an app key / in operator mode, setup only after confirmation, task fields, budget cap, git push / signing denied, texts"
+
+
+SELFTEST_EXTRA.append(("Claude Code on the Pi: set up + tasks (639zzzzzzzt_pi_claude)", pi_claude_selftest))
+'''
+zd_exec(PI_CLAUDE_PY, "639zzzzzzzt_pi_claude.py")
+
+
+# ---- the manual: one paragraph after the developer copy ------------------------------------------------------------------------------
+HELP_PC = {
+    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst den offiziellen Weg: im Terminal <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye lädt nichts selbst herunter), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nur, wenn der Schutz aus ist und kein Alarm läuft (sonst wartet er). Claude Code arbeitet dann in der Entwickler-Kopie (höchstens 45 Min., Budget aus dem Auftrag, Standard 1 US-Dollar, dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht.</p>',
+    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise the official way: in a terminal <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye downloads nothing itself), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and only while the protection is off and there is no alarm (otherwise it waits). Claude Code then works in the developer copy (at most 45 min, budget from the task, by default 1 US dollar, plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too.</p>',
+    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon la voie officielle : dans un terminal <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye ne télécharge rien lui-même), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et seulement si la protection est arrêtée et qu’il n’y a pas d’alarme (sinon elle attend). Claude Code travaille alors dans la copie de développement (45 min au plus, budget de la tâche, par défaut 1 dollar US, plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même.</p>',
+    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti la via ufficiale: in un terminale <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye non scarica nulla da sé), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e solo se la protezione è spenta e non c’è un allarme (altrimenti aspetta). Claude Code lavora allora nella copia per sviluppo (al massimo 45 min, budget dall’incarico, di default 1 dollaro USA, più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto.</p>',
+    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio la via uffiziala: en in terminal <code>curl -fsSL https://claude.ai/install.sh | bash</code> – MoveEye na chargia giu nagut sez), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mo sch’il protecziun è deactivà e nagin alarm va (uschiglio spetga ella). Claude Code lavura lura en la copia da svilup (maximalmain 45 min., budget da l’incumbensa, sco standard 1 dollar US, ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport.</p>',
+}
+
+
+def _help_pc(doc, lang):
+    if 'id="pc-help"' in doc:
+        return doc
+    i = doc.find('id="dk-help"')
+    if i < 0:
+        return doc
+    j = doc.find("</p>", i)
+    return doc[:j + 4] + HELP_PC[lang] + doc[j + 4:] if j >= 0 else doc
+
+
+_hp_en_pc = HELP_PAGE.find('<div lang="en">')
+if _hp_en_pc > 0:
+    HELP_PAGE = _help_pc(HELP_PAGE[:_hp_en_pc], "de") + _help_pc(HELP_PAGE[_hp_en_pc:], "en")
+for _L in ("fr", "it", "rm"):
+    if HELP_X.get(_L):
+        HELP_X[_L] = _help_pc(HELP_X[_L], _L)
+
+
+# ---- texts (de / fr / it / rm; the key is the English text) ---------------------------------------------------------------------
+_HX_PC = {
+    "Claude Code: installed ({v})": ("Claude Code: installiert ({v})", "Claude Code : installé ({v})", "Claude Code: installato ({v})", "Claude Code: installà ({v})"),
+    "Claude Code is not installed. Official way (in a terminal on the Pi): {cmd} - then open a new terminal and check with: claude --version": (
+        "Claude Code ist nicht installiert. Offizieller Weg (im Terminal auf dem Pi): {cmd} – danach ein neues Terminal öffnen und prüfen mit: claude --version",
+        "Claude Code n’est pas installé. Voie officielle (dans un terminal sur le Pi) : {cmd} – puis ouvrir un nouveau terminal et vérifier avec : claude --version",
+        "Claude Code non è installato. Via ufficiale (in un terminale sul Pi): {cmd} – poi apri un nuovo terminale e verifica con: claude --version",
+        "Claude Code n’è betg installà. Via uffiziala (en in terminal sin il Pi): {cmd} – lura avrir in nov terminal e controllar cun: claude --version"),
+    "Key: taken over from MoveEye (~/.config/claude-api/key)": ("Schlüssel: aus MoveEye übernommen (~/.config/claude-api/key)", "Clé : reprise de MoveEye (~/.config/claude-api/key)",
+        "Chiave: ripresa da MoveEye (~/.config/claude-api/key)", "Clav: surpigliada da MoveEye (~/.config/claude-api/key)"),
+    "Key: in ~/.config/claude-api/key (not the one of MoveEye)": ("Schlüssel: in ~/.config/claude-api/key (nicht der von MoveEye)",
+        "Clé : dans ~/.config/claude-api/key (pas celle de MoveEye)", "Chiave: in ~/.config/claude-api/key (non quella di MoveEye)",
+        "Clav: en ~/.config/claude-api/key (betg quella da MoveEye)"),
+    "Key: not taken over yet": ("Schlüssel: noch nicht übernommen", "Clé : pas encore reprise", "Chiave: non ancora ripresa", "Clav: anc betg surpigliada"),
+    "Key: MoveEye has no Anthropic key (Blinki › Cloud, format «Anthropic Messages»)": ("Schlüssel: MoveEye hat keinen Anthropic-Schlüssel (Blinki › Cloud, Format «Anthropic Messages»)",
+        "Clé : MoveEye n’a pas de clé Anthropic (Blinki › Cloud, format «Anthropic Messages»)", "Chiave: MoveEye non ha una chiave Anthropic (Blinki › Cloud, formato «Anthropic Messages»)",
+        "Clav: MoveEye n’ha nagina clav Anthropic (Blinki › Cloud, format «Anthropic Messages»)"),
+    "Shortcut claude-api: ready": ("Kurzbefehl claude-api: bereit", "Raccourci claude-api : prêt", "Comando breve claude-api: pronto", "Cumond curt claude-api: pront"),
+    "Shortcut claude-api: not there yet": ("Kurzbefehl claude-api: noch nicht da", "Raccourci claude-api : pas encore là", "Comando breve claude-api: non ancora presente",
+        "Cumond curt claude-api: anc betg qua"),
+    "🤖 Set up Claude Code": ("🤖 Claude Code einrichten", "🤖 Configurer Claude Code", "🤖 Configura Claude Code", "🤖 Configurar Claude Code"),
+    "Take over the Anthropic key stored in MoveEye into ~/.config/claude-api/key (only readable by you) and create the shortcut claude-api? Normal «claude» stays with your subscription.": (
+        "Den in MoveEye hinterlegten Anthropic-Schlüssel nach ~/.config/claude-api/key übernehmen (nur für dich lesbar) und den Kurzbefehl claude-api anlegen? Das normale «claude» bleibt bei deinem Abo.",
+        "Reprendre la clé Anthropic enregistrée dans MoveEye dans ~/.config/claude-api/key (lisible seulement par toi) et créer le raccourci claude-api ? Le «claude» normal reste avec ton abonnement.",
+        "Riprendere la chiave Anthropic salvata in MoveEye in ~/.config/claude-api/key (leggibile solo da te) e creare il comando breve claude-api? Il «claude» normale resta con il tuo abbonamento.",
+        "Surpigliar la clav Anthropic memorisada en MoveEye en ~/.config/claude-api/key (mo ti la pos leger) e crear il cumond curt claude-api? Il «claude» normal resta cun tes abunament."),
+    "Please confirm first.": ("Bitte zuerst bestätigen.", "Merci de confirmer d’abord.", "Per favore conferma prima.", "Per plaschair l’emprim confermar."),
+    "MoveEye has no Anthropic key - first enter it in «Ask Blinki» → ⚙️ Blinki settings (format «Anthropic Messages»).": (
+        "MoveEye hat keinen Anthropic-Schlüssel – zuerst unter «Blinki fragen» → ⚙️ Blinki-Einstellungen eingeben (Format «Anthropic Messages»).",
+        "MoveEye n’a pas de clé Anthropic – saisis-la d’abord sous «Demander à Blinki» → ⚙️ Réglages de Blinki (format «Anthropic Messages»).",
+        "MoveEye non ha una chiave Anthropic – inseriscila prima in «Chiedi a Blinki» → ⚙️ Impostazioni di Blinki (formato «Anthropic Messages»).",
+        "MoveEye n’ha nagina clav Anthropic – l’emprim endatar sut «Dumandar Blinki» → ⚙️ Parameters da Blinki (format «Anthropic Messages»)."),
+    "~/.local/bin/claude-api exists and was not made by MoveEye - nothing changed.": ("~/.local/bin/claude-api gibt es schon und stammt nicht von MoveEye – nichts geändert.",
+        "~/.local/bin/claude-api existe déjà et ne vient pas de MoveEye – rien n’a été modifié.", "~/.local/bin/claude-api esiste già e non viene da MoveEye – nulla è stato modificato.",
+        "~/.local/bin/claude-api exista gia e na deriva betg da MoveEye – nagut midà."),
+    "Could not write the file - see the log.": ("Die Datei konnte nicht geschrieben werden – siehe Protokoll.", "Le fichier n’a pas pu être écrit – voir le journal.",
+        "Non è stato possibile scrivere il file – vedi il protocollo.", "La datoteca n’ha betg pudì vegnir scritta – vesair il protocol."),
+    "Set up: key taken over, shortcut claude-api ready.": ("Eingerichtet: Schlüssel übernommen, Kurzbefehl claude-api bereit.", "Configuré : clé reprise, raccourci claude-api prêt.",
+        "Configurato: chiave ripresa, comando breve claude-api pronto.", "Configurà: clav surpigliada, cumond curt claude-api pront."),
+    "Set up: key taken over, shortcut claude-api ready. ~/.bashrc extended (~/.local/bin in PATH) - open a new terminal.": (
+        "Eingerichtet: Schlüssel übernommen, Kurzbefehl claude-api bereit. ~/.bashrc ergänzt (~/.local/bin im PATH) – ein neues Terminal öffnen.",
+        "Configuré : clé reprise, raccourci claude-api prêt. ~/.bashrc complété (~/.local/bin dans le PATH) – ouvre un nouveau terminal.",
+        "Configurato: chiave ripresa, comando breve claude-api pronto. ~/.bashrc completato (~/.local/bin nel PATH) – apri un nuovo terminale.",
+        "Configurà: clav surpigliada, cumond curt claude-api pront. ~/.bashrc cumplettà (~/.local/bin en il PATH) – avrir in nov terminal."),
+    "With the API key (costs go to the key, not to your subscription):": ("Mit dem API-Schlüssel (Kosten gehen auf den Schlüssel, nicht aufs Abo):",
+        "Avec la clé API (les coûts vont sur la clé, pas sur l’abonnement) :", "Con la chiave API (i costi vanno sulla chiave, non sull’abbonamento):",
+        "Cun la clav API (ils custs van sin la clav, betg sin l’abunament):"),
+    "📋 Tasks for Claude Code": ("📋 Aufträge für Claude Code", "📋 Tâches pour Claude Code", "📋 Incarichi per Claude Code", "📋 Incumbensas per Claude Code"),
+    "🔄 Check now": ("🔄 Jetzt prüfen", "🔄 Vérifier maintenant", "🔄 Controlla ora", "🔄 Controllar ussa"),
+    "No open tasks.": ("Keine offenen Aufträge.", "Aucune tâche ouverte.", "Nessun incarico aperto.", "Naginas incumbensas avertas."),
+    "▶ Start": ("▶ Starten", "▶ Démarrer", "▶ Avvia", "▶ Cumenzar"),
+    "Decline": ("Ablehnen", "Refuser", "Rifiuta", "Refusar"),
+    "⏹ Cancel": ("⏹ Abbrechen", "⏹ Annuler", "⏹ Interrompi", "⏹ Interrumper"),
+    "Runs only after your click; only while the protection is off and there is no alarm (otherwise it waits). Claude Code works in the developer copy, the result comes as a submission (einsendung/…).": (
+        "Läuft nur nach deinem Klick; nur wenn der Schutz aus ist und kein Alarm läuft (sonst wartet er). Claude Code arbeitet in der Entwickler-Kopie, das Ergebnis kommt als Einsendung (einsendung/…).",
+        "Ne démarre qu’après ton clic ; seulement si la protection est arrêtée et qu’il n’y a pas d’alarme (sinon elle attend). Claude Code travaille dans la copie de développement, le résultat arrive comme envoi (einsendung/…).",
+        "Parte solo dopo il tuo clic; solo se la protezione è spenta e non c’è un allarme (altrimenti aspetta). Claude Code lavora nella copia per sviluppo, il risultato arriva come invio (einsendung/…).",
+        "Va mo suenter tes clic; mo sch’il protecziun è deactivà e nagin alarm va (uschiglio spetga ella). Claude Code lavura en la copia da svilup, il resultat vegn sco tramessa (einsendung/…)."),
+    "last checked: {t}": ("zuletzt geprüft: {t}", "dernière vérification : {t}", "ultimo controllo: {t}", "controllà l’ultima giada: {t}"),
+    "not checked yet": ("noch nicht geprüft", "pas encore vérifié", "non ancora controllato", "anc betg controllà"),
+    "from {von} · budget ${b}": ("von {von} · Budget ${b}", "de {von} · budget ${b}", "da {von} · budget ${b}", "da {von} · budget ${b}"),
+    "cost ${c}": ("Kosten ${c}", "coût ${c}", "costo ${c}", "custs ${c}"),
+    "task new": ("neu", "nouvelle", "nuovo", "nova"),
+    "task declined": ("abgelehnt", "refusée", "rifiutato", "refusada"),
+    "task waiting": ("wartet", "en attente", "in attesa", "spetga"),
+    "task running": ("Claude Code arbeitet …", "Claude Code travaille …", "Claude Code sta lavorando …", "Claude Code lavura …"),
+    "task sending": ("Ergebnis wird eingesandt …", "envoi du résultat …", "invio del risultato …", "il resultat vegn tramess …"),
+    "task done": ("fertig", "terminée", "finito", "finì"),
+    "task failed": ("nicht fertig", "pas terminée", "non finito", "betg finì"),
+    "task cancelled": ("abgebrochen", "annulée", "interrotto", "interrut"),
+    "the protection is on": ("der Schutz ist an", "la protection est active", "la protezione è attiva", "il protecziun è activà"),
+    "an alarm is going on": ("ein Alarm läuft", "une alarme est en cours", "è in corso un allarme", "in alarm è en funcziun"),
+    "the developer copy is busy": ("die Entwickler-Kopie ist beschäftigt", "la copie de développement est occupée", "la copia per sviluppo è occupata", "la copia da svilup è occupada"),
+    "Claude Code is not installed - see above.": ("Claude Code ist nicht installiert – siehe oben.", "Claude Code n’est pas installé – voir ci-dessus.",
+        "Claude Code non è installato – vedi sopra.", "Claude Code n’è betg installà – vesair survart."),
+    "Claude Code is too old for tasks (no --max-budget-usd) - in a terminal: claude update": ("Claude Code ist zu alt für Aufträge (kein --max-budget-usd) – im Terminal: claude update",
+        "Claude Code est trop ancien pour les tâches (pas de --max-budget-usd) – dans un terminal : claude update",
+        "Claude Code è troppo vecchio per gli incarichi (manca --max-budget-usd) – in un terminale: claude update",
+        "Claude Code è memia vegl per incumbensas (nagin --max-budget-usd) – en in terminal: claude update"),
+    "First «Set up Claude Code» (the key).": ("Zuerst «Claude Code einrichten» (der Schlüssel).", "D’abord «Configurer Claude Code» (la clé).",
+        "Prima «Configura Claude Code» (la chiave).", "L’emprim «Configurar Claude Code» (la clav)."),
+    "The developer copy has own changes - first submit or save them, then start the task.": (
+        "Die Entwickler-Kopie hat eigene Änderungen – zuerst einsenden oder sichern, dann den Auftrag starten.",
+        "La copie de développement a des modifications propres – d’abord les envoyer ou les sauvegarder, puis démarrer la tâche.",
+        "La copia per sviluppo ha modifiche proprie – prima inviale o salvale, poi avvia l’incarico.",
+        "La copia da svilup ha atgnas midadas – l’emprim trametter u segirar, lura cumenzar l’incumbensa."),
+    "Another task is running.": ("Ein anderer Auftrag läuft.", "Une autre tâche est en cours.", "È in corso un altro incarico.", "Ina autra incumbensa è en funcziun."),
+    "The cloud budget of this month is used up - the task does not start.": ("Das Cloud-Budget dieses Monats ist aufgebraucht – der Auftrag startet nicht.",
+        "Le budget cloud de ce mois est épuisé – la tâche ne démarre pas.", "Il budget cloud di questo mese è esaurito – l’incarico non parte.",
+        "Il budget cloud da quest mais è consumà – l’incumbensa na cumenza betg."),
+    "unknown task": ("unbekannter Auftrag", "tâche inconnue", "incarico sconosciuto", "incumbensa nunenconuschenta"),
+    "Checked: {n} open tasks.": ("Geprüft: {n} offene Aufträge.", "Vérifié : {n} tâches ouvertes.", "Controllato: {n} incarichi aperti.", "Controllà: {n} incumbensas avertas."),
+    "GitHub not reachable - try again later.": ("GitHub nicht erreichbar – später nochmals versuchen.", "GitHub injoignable – réessaie plus tard.",
+        "GitHub non raggiungibile – riprova più tardi.", "GitHub betg cuntanschibel – emprova pli tard."),
+    "Too many checks - wait a minute.": ("Zu oft geprüft – eine Minute warten.", "Trop de vérifications – attends une minute.", "Troppi controlli – aspetta un minuto.",
+        "Memia savens controllà – spetgar ina minuta."),
+    "Task «{t}» started - it waits while the protection is on or an alarm runs.": ("Auftrag «{t}» gestartet – er wartet, solange der Schutz an ist oder ein Alarm läuft.",
+        "Tâche «{t}» démarrée – elle attend tant que la protection est active ou qu’une alarme est en cours.",
+        "Incarico «{t}» avviato – aspetta finché la protezione è attiva o c’è un allarme.",
+        "Incumbensa «{t}» cumenzada – ella spetga, uschè ditg ch’il protecziun è activà u ch’in alarm va."),
+    "Task declined.": ("Auftrag abgelehnt.", "Tâche refusée.", "Incarico rifiutato.", "Incumbensa refusada."),
+    "Cancelled.": ("Abgebrochen.", "Annulé.", "Interrotto.", "Interrut."),
+    "New task for Claude Code: «{t}» (budget ${b}) - Settings → System → Developer copy: ▶ Start or Decline.": (
+        "Neuer Auftrag für Claude Code: «{t}» (Budget ${b}) – Einstellungen → System → Entwickler-Kopie: ▶ Starten oder Ablehnen.",
+        "Nouvelle tâche pour Claude Code : «{t}» (budget ${b}) – Réglages → Système → Copie de développement : ▶ Démarrer ou Refuser.",
+        "Nuovo incarico per Claude Code: «{t}» (budget ${b}) – Impostazioni → Sistema → Copia per sviluppo: ▶ Avvia o Rifiuta.",
+        "Nova incumbensa per Claude Code: «{t}» (budget ${b}) – Parameters → Sistem → Copia da svilup: ▶ Cumenzar u Refusar."),
+    "New task for Claude Code: «{t}» - Settings → System → Developer copy.": ("Neuer Auftrag für Claude Code: «{t}» – Einstellungen → System → Entwickler-Kopie.",
+        "Nouvelle tâche pour Claude Code : «{t}» – Réglages → Système → Copie de développement.", "Nuovo incarico per Claude Code: «{t}» – Impostazioni → Sistema → Copia per sviluppo.",
+        "Nova incumbensa per Claude Code: «{t}» – Parameters → Sistem → Copia da svilup."),
+    "Claude Code: task «{t}» done ({c}) - submission {ref}": ("Claude Code: Auftrag «{t}» fertig ({c}) – Einsendung {ref}", "Claude Code : tâche «{t}» terminée ({c}) – envoi {ref}",
+        "Claude Code: incarico «{t}» finito ({c}) – invio {ref}", "Claude Code: incumbensa «{t}» finida ({c}) – tramessa {ref}"),
+    "Claude Code: task «{t}» not finished ({why}, {c}) - {ref}": ("Claude Code: Auftrag «{t}» nicht fertig ({why}, {c}) – {ref}",
+        "Claude Code : tâche «{t}» pas terminée ({why}, {c}) – {ref}", "Claude Code: incarico «{t}» non finito ({why}, {c}) – {ref}",
+        "Claude Code: incumbensa «{t}» betg finida ({why}, {c}) – {ref}"),
+    "the changes stay on the Pi in the branch": ("die Änderungen bleiben auf dem Pi im Zweig", "les modifications restent sur le Pi dans la branche",
+        "le modifiche restano sul Pi nel ramo", "las midadas restan sin il Pi en il rom"),
+    "submission failed": ("Einsenden fehlgeschlagen", "envoi échoué", "invio fallito", "tramessa betg reussida"),
+    "time limit reached": ("Zeitlimit erreicht", "limite de temps atteinte", "limite di tempo raggiunto", "limita da temp cuntanschida"),
+    "budget reached": ("Budget erreicht", "budget atteint", "budget raggiunto", "budget cuntanschì"),
+    "cancelled": ("abgebrochen", "annulé", "interrotto", "interrut"),
+    "Claude Code reported an error": ("Claude Code hat einen Fehler gemeldet", "Claude Code a signalé une erreur", "Claude Code ha segnalato un errore", "Claude Code ha annunzià ina errur"),
+    "no result from Claude Code": ("kein Ergebnis von Claude Code", "pas de résultat de Claude Code", "nessun risultato da Claude Code", "nagin resultat da Claude Code"),
+    "Claude Code did not start": ("Claude Code ist nicht gestartet", "Claude Code n’a pas démarré", "Claude Code non è partito", "Claude Code n’è betg partì"),
+    "MoveEye was restarted during the task": ("MoveEye wurde während des Auftrags neu gestartet", "MoveEye a redémarré pendant la tâche",
+        "MoveEye è stato riavviato durante l’incarico", "MoveEye è vegnì reaviada durant l’incumbensa"),
+    "waited 24 hours - protection on or alarm the whole time": ("24 Stunden gewartet – die ganze Zeit Schutz an oder Alarm",
+        "attendu 24 heures – protection active ou alarme tout le temps", "atteso 24 ore – protezione attiva o allarme per tutto il tempo",
+        "spetgà 24 uras – l’entir temp protecziun activà u alarm"),
+    "Claude Code is working on a task …": ("Claude Code arbeitet an einem Auftrag …", "Claude Code travaille sur une tâche …", "Claude Code sta lavorando a un incarico …",
+        "Claude Code lavura vi d’ina incumbensa …"),
+}
+for _k, _v in _HX_PC.items():
+    DE.setdefault(_k, _v[0])
+    for _i, _L in enumerate(("fr", "it", "rm")):
+        TRX[_L].setdefault(_k, _v[_i + 1])

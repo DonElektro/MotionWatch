@@ -197,16 +197,16 @@ def ck_period(today=None):
 
 def ck_sum(start, end):
     d = ck_load()
-    tot = {"chat": 0.0, "blinki": 0.0, "unk": 0, "n": 0}
+    tot = {"chat": 0.0, "blinki": 0.0, "code": 0.0, "unk": 0, "n": 0}        # code: Claude Code on the Pi (639zzzzzzzt_pi_claude)
     a, b = start.isoformat(), end.isoformat()
     with CK["lock"]:
         for day, srcs in d["days"].items():
             if a <= day < b:
                 for src, models in srcs.items():
                     for _m, x in models.items():
-                        tot[src if src in ("chat", "blinki") else "blinki"] += float(x.get("usd") or 0)
+                        tot[src if src in ("chat", "blinki", "code") else "blinki"] += float(x.get("usd") or 0)
                         tot["unk"] += int(x.get("unk") or 0); tot["n"] += int(x.get("n") or 0)
-    tot["all"] = tot["chat"] + tot["blinki"]
+    tot["all"] = tot["chat"] + tot["blinki"] + tot["code"]
     return tot
 
 
@@ -220,7 +220,7 @@ def ck_status(today=None):
     left = max(0.0, B - tot["all"]) if B > 0 else None
     pct = (100.0 * tot["all"] / B) if B > 0 else 0.0
     return {"budget": B, "day": int(CFG.get("cloud_budget_day") or 1), "start": s.isoformat(), "end": (e - _cktd(days=1)).isoformat(), "next": e.isoformat(),
-            "spent": {"chat": round(tot["chat"], 4), "blinki": round(tot["blinki"], 4), "all": round(tot["all"], 4)}, "unk": tot["unk"], "n": tot["n"],
+            "spent": {"chat": round(tot["chat"], 4), "blinki": round(tot["blinki"], 4), "code": round(tot["code"], 4), "all": round(tot["all"], 4)}, "unk": tot["unk"], "n": tot["n"],
             "left": None if left is None else round(left, 4), "pct": round(pct, 1), "warn": B > 0 and pct >= 80, "out": B > 0 and tot["all"] >= B,
             "armed": bool(arm), "rate": float(CFG.get("cloud_chf_rate") or 0)}
 
@@ -561,7 +561,7 @@ def ck_history(days=62):
     with CK["lock"]:
         for day in sorted((k for k in d["days"] if k >= keep), reverse=True):
             rows = []
-            for src in ("chat", "blinki"):
+            for src in ("chat", "blinki", "code"):
                 for m, x in sorted(d["days"][day].get(src, {}).items()):
                     rows.append({"src": src, "model": m, "n": int(x.get("n") or 0), "usd": round(float(x.get("usd") or 0), 4), "unk": int(x.get("unk") or 0),
                                  "in": int(x.get("in") or 0) + int(x.get("cw") or 0) + int(x.get("cr") or 0), "out": int(x.get("out") or 0),
@@ -572,7 +572,7 @@ def ck_history(days=62):
 
 def ck_models_unpriced():
     d = ck_load()
-    ms = {m for day in d["days"].values() for src in day.values() for m in src}
+    ms = {m for day in d["days"].values() for k, src in day.items() if k != "code" for m in src}    # code: the cost comes from Claude Code
     m0 = str(CFG.get("blinki_cloud_model") or "")
     if m0:
         ms.add(m0)
@@ -755,7 +755,7 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
         + " · " + t("full again on") + " " + dt(S.next)));
     }
     const sp = E("div", "ck-split");
-    [["💬 " + t("Chat with Claude"), S.spent.chat], ["🦉 Blinki", S.spent.blinki], ["Σ " + t("Total"), S.spent.all]].forEach(([n, x]) => {
+    [["💬 " + t("Chat with Claude"), S.spent.chat], ["🦉 Blinki", S.spent.blinki]].concat(S.spent.code ? [["🛠 Claude Code", S.spent.code]] : []).concat([["Σ " + t("Total"), S.spent.all]]).forEach(([n, x]) => {
       const d = E("div", "", n); d.appendChild(E("b", "", usd(x))); d.appendChild(E("span", "ck-mut", chf(x, S.rate))); sp.appendChild(d); });
     b.appendChild(sp);
     if (S.unk) b.appendChild(E("div", "ck-warn", "⚠ " + t("Requests with unknown cost") + ": " + S.unk + " – " + t("enter the price of the model below")));
@@ -776,7 +776,7 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
     const mx = Math.max(0.0001, ...V.hist.map(d => d.usd)), tb = E("table", "ck-tab");
     V.hist.forEach(d => {
       const tr = E("tr", "d"); tr.appendChild(E("td", "", dt(d.day))); const c = E("td", "r", usd(d.usd)); tr.appendChild(c); tb.appendChild(tr);
-      d.rows.forEach(r => { const x = E("tr"), a = E("td"); a.appendChild(E("span", "", (r.src === "chat" ? "💬 " : "🦉 ") + r.model));
+      d.rows.forEach(r => { const x = E("tr"), a = E("td"); a.appendChild(E("span", "", (r.src === "chat" ? "💬 " : r.src === "code" ? "🛠 " : "🦉 ") + r.model));
         a.appendChild(E("div", "m", r.n + " " + t("requests") + " · " + Math.round(r.in / 1000) + "k " + t("tokens in") + " · " + Math.round(r.out / 1000) + "k " + t("tokens out")
           + (r.ws ? " · 🌐 " + r.ws : "") + (r.cx ? " · 🧪 " + r.cx : "") + (r.unk ? " · ⚠ " + r.unk + " " + t("unknown") : "")));
         const hb = E("span", "ck-hb"); hb.style.width = Math.max(1, Math.round(100 * r.usd / mx)) + "%"; a.appendChild(hb);

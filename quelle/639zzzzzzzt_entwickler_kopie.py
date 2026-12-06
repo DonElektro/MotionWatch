@@ -563,7 +563,7 @@ def dk_state(lang=None, check=True):
         "busy": busy, "newer": newer, "dirty": info.get("dirty", 0) if info else 0, "short": info.get("short", "") if info else "",
         "lines": lines, "msg": msg, "err": err, "ask": bool(ask), "ask_text": ask_txt,
         "busy_text": tr({"create": "creating the copy … (a few minutes)", "refresh": "refreshing the copy …", "backup": "saving your changes and refreshing …",
-                         "submit": "sending to GitHub …"}.get(busy, ""), L) if busy else "",
+                         "submit": "sending to GitHub …", "task": "Claude Code is working on a task …"}.get(busy, ""), L) if busy else "",   # task: 639zzzzzzzt_pi_claude
         "token_set": bool(str(CFG.get("devcopy_gh_token") or "").strip()), "link": DK.get("link", ""),
         "token_update": bool(str(CFG.get("update_token") or "").strip()) and not str(CFG.get("devcopy_gh_token") or "").strip(),
         "t": {k: tr(v, L) for k, v in (("title", DK_SECTION), ("folder", "Folder"), ("save", "Save folder"), ("create", "📥 Create developer copy"),
