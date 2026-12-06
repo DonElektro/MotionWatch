@@ -146,7 +146,9 @@ C["lang"] = "de"; C["update_token"] = ""; C["devcopy_gh_token"] = ""; C["video_g
 api = lambda d: ns["vh_api"](d, "de")
 GUS, ROBI = "🎬 Videos › Gus", "🎬 Videos › Robi"
 def mine():
-    return sorted(m["folder"] + " / " + m["name"] for m in TZ["files"].values() if m["area"] == "all" and m["owner"] == "admin")
+    # only the videos: other parts (e.g. 639zzzzk_blinki_namen, «🤖 Claude › 📏 Regeln / Namen.md») put files of their own in «Für alle»
+    return sorted(m["folder"] + " / " + m["name"] for m in TZ["files"].values()
+                  if m["area"] == "all" and m["owner"] == "admin" and (m["folder"] or "").startswith("🎬 Videos"))
 GH.add_run(101, 1, "gus", "Der Regenschirm.mp4", b"\x00\x00\x00\x18ftypmp42" + b"A" * 5000)
 GH.add_run(102, 2, "robi", "Robi kocht.mp4", b"\x00\x00\x00\x18ftypmp42" + b"B" * 3000)
 GH.add_run(103, 3, "gus", "kaputt.mp4", b"x", concl="failure")
