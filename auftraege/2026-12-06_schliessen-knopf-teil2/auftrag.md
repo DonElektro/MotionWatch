@@ -1,7 +1,7 @@
 # Auftrag: Schliessen-Knopf – Teil 2 (Rest)
 
 - **Von:** Koordinator (Claude), freigegeben von Elektro
-- **Budget USD:** 3.00
+- **Budget USD:** 5.00
 - **Dateien:** wie im ersten Auftrag (auftraege/2026-12-06_schliessen-knopf/auftrag.md) – bitte zuerst lesen
 
 ## Was

@@ -1,7 +1,7 @@
 # Auftrag: Menü-Umbau im Web (nach Bericht vom 06.12.)
 
 - **Von:** Koordinator (Claude), freigegeben von Elektro
-- **Budget USD:** 4.00
+- **Budget USD:** 8.00
 - **Dateien:** siehe Bericht `berichte/menue_bericht_2026-12-06.md` (liegt in der Einsendung
   `einsendung/2026-12-06_auftrag-2026-12-06_menue-pruefen`, Abschnitt «Angeschaut»); vor allem `quelle/639zzzg_mehr_stil.py`,
   `quelle/639zzzb_klar.py` (MORE_GROUPS), `quelle/530_web_hauptseite.py` (GROUPS), `quelle/525_web_mehr_seite.py`,
