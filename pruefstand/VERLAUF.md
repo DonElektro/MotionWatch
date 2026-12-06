@@ -19,6 +19,7 @@ Spalten nah / mittel / weit: Personen nach Grösse im Bild (Höhe ≥ 100 Bildpu
 
 | Datum | Motion Watch | Simulator | Testlauf | Pushes richtig / falsch | Personen erkannt | Wärmebild | nah / mittel / weit | Reaktion | Tiere gemeldet | Flackern | Bilder/s | KI | Rechner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-06 14:58 | 4.43.0 | ? · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **3** / **0** | 8 / 9 (**89 %**) | 1 / 1 | 4/5 / 2/2 / 1/1 | 1.7 s | 3 / 3 | 2 | 1.9 | mit KI | GitHub (ubuntu, 4 Kerne) · Intel(R) Xeon(R) 6975P-C |
 | 2026-12-06 10:21 | 4.41.0 | 3.90.0 · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) ×3 · Zufall 1,2,3 | **9** / **0** (falsch 0 pro Lauf) | 26 / 30 (**87 %**) (80–100 %) | 5 / 5 | 16/16 / 4/6 / 1/3 | 2.4 s | 9 / 9 | 10 | 2.0 | mit KI | GitHub (ubuntu, 4 Kerne) · Intel(R) Xeon(R) 6975P-C |
 | 2026-12-06 10:21 | 4.41.0 | 3.90.0 · Aussehen neu · Tiere Modelle | Nacht ×3 · Zufall 1,2,3 | **12** / **1** (falsch 0–1 pro Lauf) | 21 / 21 (**100 %**) (100 %) | 15 / 15 | 6/6 / – / – | 2.2 s | 11 / 11 | 14 | 2.1 | mit KI | GitHub (ubuntu, 4 Kerne) · Intel(R) Xeon(R) 6975P-C |
 | 2026-12-06 10:21 | 4.41.0 | 3.90.0 · Aussehen neu · Tiere Modelle | Standard (Tag, Wind, Nacht, Regen) ×3 · Zufall 1,2,3 | **21** / **2** (falsch 0–1 pro Lauf) | 56 / 57 (**98 %**) (95–100 %) | 14 / 15 | 17/17 / 17/17 / 8/8 | 1.8 s | 21 / 24 | 23 | 2.4 | mit KI | GitHub (ubuntu, 4 Kerne) · Intel(R) Xeon(R) 6975P-C |
@@ -432,89 +433,10 @@ Spalten nah / mittel / weit: Personen nach Grösse im Bild (Höhe ≥ 100 Bildpu
 
 ## Einzelheiten pro Phase (letzter Lauf)
 
-**Kurz (Tag + Nacht)** – 2026-12-06 10:21, Motion Watch 4.41.0
+**Kurz (Tag + Nacht)** – 2026-12-06 14:58, Motion Watch 4.43.0
 
 | Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
 |---|---|---|---|---|---|---|---|
-| Tag, Wind | 2 / 0 | 4 / 6 | – | 3.1 s | 2 / 2 | 0 | 1× zu schnell, 2× zu klein / weit weg |
-| Nacht mit Infrarot | 1 / 0 | 4 / 4 | 2 / 2 | 2.7 s | 1 / 1 | 0 | – |
-
-**Nacht** – 2026-12-06 10:21, Motion Watch 4.41.0
-
-| Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
-|---|---|---|---|---|---|---|---|
-| Nacht, ohne Licht | 2 / 0 | 3 / 3 | 3 / 3 | 2.7 s | 0 / 0 | 0 | – |
-| Nacht, Infrarot an | 1 / 0 | 2 / 2 | – | 1.2 s | 3 / 3 | 5 | – |
-| Nacht, Regen | 1 / 0 | 2 / 2 | 2 / 2 | 3.0 s | 0 / 0 | 0 | – |
-
-**Standard (Tag, Wind, Nacht, Regen)** – 2026-12-06 10:21, Motion Watch 4.41.0
-
-| Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
-|---|---|---|---|---|---|---|---|
-| Tag, klar | 3 / 0 | 8 / 8 | – | 1.6 s | 4 / 4 | 1 | – |
-| Tag, Wind und Wolken | 2 / 0 | 6 / 6 | – | 3.2 s | 2 / 2 | 2 | – |
-| Nacht, klar (Insekten am Licht) | 1 / 1 | 2 / 3 | 2 / 3 | 1.5 s | 0 / 2 | 2 | 1× zu dunkel, 1× zu klein / weit weg |
-| Nacht, Regen | 1 / 0 | 2 / 2 | 2 / 2 | 3.1 s | 0 / 0 | 0 | – |
-
-**Ganze Nacht (20–6 Uhr, Zeitraffer)** – 2026-12-06 10:21, Motion Watch 4.41.0
-
-| Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
-|---|---|---|---|---|---|---|---|
-| Abend, Dämmerung | 1 / 0 | 1 / 1 | 1 / 1 | 0.0 s | 0 / 1 | 2 | – |
-| Nacht, Windböen | 0 / 0 | 0 / 0 | – | – | 0 / 0 | 0 | – |
-| Nacht, Regenschauer | 0 / 1 | 0 / 0 | – | – | 0 / 0 | 1 | – |
-| Mitternacht, nach dem Regen | 0 / 0 | 0 / 0 | – | – | 0 / 1 | 0 | – |
-| Tiefe Nacht | 0 / 1 | 0 / 0 | – | – | 0 / 0 | 1 | – |
-| Morgendämmerung | 0 / 2 | 0 / 0 | – | – | 2 / 2 | 4 | – |
-
-**Schwierige Bedingungen** – 2026-12-06 10:21, Motion Watch 4.41.0
-
-| Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
-|---|---|---|---|---|---|---|---|
-| Gegenlicht am Morgen | 1 / 0 | 2 / 2 | 2 / 2 | 1.8 s | 0 / 0 | 2 | – |
-| Nebel | 1 / 0 | 3 / 4 | – | 2.5 s | 2 / 2 | 1 | – |
-| Schnee | 1 / 0 | 4 / 4 | – | 6.4 s | 2 / 2 | 0 | – |
-| Tropfen auf der Linse | 2 / 0 | 4 / 4 | – | 2.4 s | 1 / 1 | 0 | – |
-| Spinnennetz, Nacht mit Infrarot | 1 / 0 | 4 / 4 | 2 / 2 | 0.8 s | 1 / 1 | 0 | – |
-| Scheinwerfer in der Nacht | 2 / 0 | 2 / 2 | 2 / 2 | 2.4 s | 0 / 0 | 1 | – |
-| Wolkenschatten und Wind | 1 / 0 | 4 / 4 | – | 1.7 s | 2 / 2 | 6 | – |
-
-**Voller Campingplatz** – 2026-12-06 10:21, Motion Watch 4.41.0
-
-| Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
-|---|---|---|---|---|---|---|---|
-| Nachmittag, Nachbarn kochen, Kinder spielen | 0 / 1 | 4 / 4 | – | 0.0 s | 0 / 0 | 1 | – |
-| Nacht mit Infrarot, Nachbarn gehen zum WC | 1 / 1 | 2 / 2 | – | 4.4 s | 0 / 0 | 3 | – |
-
-**Tarnen und Kriechen** – 2026-12-06 10:21, Motion Watch 4.41.0
-
-| Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
-|---|---|---|---|---|---|---|---|
-| Tag, Tarnkleidung und Robben | 2 / 0 | 6 / 6 | – | 0.4 s | 0 / 0 | 1 | – |
-| Dämmerung | 2 / 0 | 4 / 4 | 4 / 4 | 2.5 s | 0 / 0 | 0 | – |
-| Nacht mit Infrarot | 1 / 0 | 6 / 6 | 2 / 2 | 0.3 s | 0 / 0 | 0 | – |
-
-**Velodieb** – 2026-12-06 10:21, Motion Watch 4.41.0
-
-| Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
-|---|---|---|---|---|---|---|---|
-| Tag | 2 / 0 | 4 / 4 | – | 2.5 s | 0 / 0 | 3 | – |
-| Dämmerung | 1 / 0 | 2 / 2 | – | 5.1 s | 0 / 0 | 0 | – |
-| Nacht mit Infrarot | 1 / 0 | 4 / 4 | – | 1.4 s | 0 / 0 | 0 | – |
-
-**Gegenstände (Wind, Licht, Lockmittel)** – 2026-12-06 10:21, Motion Watch 4.41.0
-
-| Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
-|---|---|---|---|---|---|---|---|
-| Tag, Böen (Fahne, Plastiksack, Ballon, Wäsche, Tor, Obstbaum) | 3 / 0 | 4 / 4 | – | 7.7 s | 2 / 2 | 3 | – |
-| Dämmerung, Tiere am Lockmittel | 1 / 1 | 1 / 1 | 1 / 1 | 5.9 s | 1 / 1 | 3 | – |
-| Nacht mit Infrarot (Lampe mit Bewegungsmelder, Feuer, Kerze, Solarleuchten) | 0 / 2 | 3 / 3 | – | 1.4 s | 1 / 1 | 6 | – |
-
-**Fahrzeuge in der Nacht (Licht, Blendung, Parkieren)** – 2026-12-06 10:21, Motion Watch 4.41.0
-
-| Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
-|---|---|---|---|---|---|---|---|
-| Dämmerung, Abblendlicht, Velo mit Licht | 2 / 0 | 4 / 4 | 4 / 4 | 1.8 s | 0 / 0 | 0 | – |
-| Nacht mit Infrarot: Fernlicht, Scheinwerfer auf die Kamera, Töff | 2 / 0 | 1 / 1 | – | 2.5 s | 0 / 0 | 1 | – |
-| Nacht: Auto parkiert, Leute steigen aus, Wohnmobil, E-Trottinett | 2 / 0 | 4 / 4 | 1 / 1 | 1.2 s | 0 / 0 | 0 | – |
+| Tag, Wind | 2 / 0 | 5 / 6 | – | 1.7 s | 2 / 2 | 1 | – |
+| Nacht mit Infrarot | 1 / 0 | 3 / 3 | 1 / 1 | 1.7 s | 1 / 1 | 1 | – |
 
