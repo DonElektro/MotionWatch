@@ -1,6 +1,7 @@
 # Auftrag: Menü-Umbau im Web (nach Bericht vom 06.12.) (2. Anlauf)
 
 - **Von:** Koordinator (Claude), freigegeben von Elektro
+- **Pausiert:** ja (wartet auf den Bericht «Einstellungen zentral»; nur per Knopf starten)
 - **Budget USD:** 8.00
 - **Dateien:** siehe Bericht `berichte/menue_bericht_2026-12-06.md` (liegt in der Einsendung
   `einsendung/2026-12-06_auftrag-2026-12-06_menue-pruefen`, Abschnitt «Angeschaut»); vor allem `quelle/639zzzg_mehr_stil.py`,
