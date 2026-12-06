@@ -27,3 +27,7 @@ Unterabschnitte wie das Web – aus derselben Quelle (MENU_SUB / `subs` in ui_ge
 
 `bauen.py --pruefen`, `ci_lauf.py --pruefen`, Selbsttest, `menue_gruppen_test.py`, `menue_faustregel_test.py`; Fenster wenn möglich
 mit Xvfb kurz öffnen (sonst im Bericht sagen). Bildschirmtests laufen danach auf GitHub.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-06_auftrag-2026-12-06_menue-fenster` · Kosten $0.0618 · 06.12.2026 22:51
