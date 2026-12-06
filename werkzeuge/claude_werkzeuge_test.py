@@ -73,12 +73,40 @@ SCRIPT = {   # keyword in the first user message -> rounds; a round = [("text", 
     "SVGNEU": [[("tool", "backpack_write", {"path": "bild.svg", "content": "<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script><circle r='5'/></svg>"})],
                [("text", "Angelegt.")]],
     "SANDBOX": [[("tool", "backpack_to_sandbox", {"path": "notizen/einkauf.md"})], [("text", "In der Sandbox.")]],
+    # 4.40.x (Fehler beim Besitzer): .md lesen, in die Sandbox, Code (rc 0), noch ein Code-Schritt läuft -> pause_turn, die Fortsetzung bringt
+    # sein Ergebnis + ein weiteres Werkzeug; danach die Antwort. Die Ersatz-Cloud prüft die Paare wie die echte API (400 «messages.N: …»).
+    "PAARE": [[("tool", "backpack_read", {"path": "notizen/plan.md"})], [("tool", "backpack_to_sandbox", {"path": "notizen/plan.md"})],
+              [("srv", "bash_code_execution", {"command": "wc -l plan.md"}, {"type": "bash_code_execution_result", "stdout": "3 plan.md", "stderr": "",
+                                                                          "return_code": 0, "content": []}),
+               ("srvopen", "bash_code_execution", {"command": "python3 zaehle.py"}), ("stop", "pause_turn")],
+              [("srvres", {"type": "bash_code_execution_result", "stdout": "Woerter: 12", "stderr": "", "return_code": 0, "content": []}),
+               ("tool", "backpack_list", {"path": ""})],
+              [("text", "Fertig: plan.md hat 3 Zeilen und 12 Wörter.")]],
 }
+
+
+def pair_error(msgs):
+    """like the real API (12/2026): every server_tool_use needs its result in the SAME message (only the last, paused message may end open),
+    every tool_use a tool_result in the next message -> the error text or """""
+    for k, m in enumerate(msgs):
+        c = m.get("content")
+        if m.get("role") != "assistant" or not isinstance(c, list):
+            continue
+        res = {b.get("tool_use_id") for b in c if str(b.get("type", "")).endswith("_tool_result")}
+        for b in c:
+            if b.get("type") == "server_tool_use" and b.get("id") not in res and k != len(msgs) - 1:
+                return ("messages.%d: `%s` tool use with id `%s` was found without a corresponding `%s_tool_result` block"
+                        % (k, b.get("name"), b.get("id"), b.get("name")))
+            if b.get("type") == "tool_use":
+                nx = msgs[k + 1] if k + 1 < len(msgs) else {}
+                if not any(x.get("tool_use_id") == b.get("id") for x in (nx.get("content") if isinstance(nx.get("content"), list) else [])):
+                    return "messages.%d: `tool_use` ids were found without `tool_result` blocks immediately after: %s" % (k, b.get("id"))
+    return ""
 
 
 class Cloud:
     def __init__(self):
-        self.reqs, self.files, self.deleted, self.uploads = [], {}, [], []
+        self.reqs, self.files, self.deleted, self.uploads, self.pair_errors = [], {}, [], [], []
         self.refuse_new = False
         me = self
 
@@ -123,6 +151,17 @@ class Cloud:
                 q = msgs[qi].get("content") if msgs else ""
                 plan = next((v for k, v in SCRIPT.items() if k in str(q)), [[("text", "Hallo.")]])
                 rnd = sum(1 for m in msgs[qi + 1:] if m.get("role") == "assistant")
+                for m in msgs[qi + 1:]:                        # the round from the ids (a pause_turn continuation shares one message)
+                    for x in (m.get("content") if m.get("role") == "assistant" and isinstance(m.get("content"), list) else []):
+                        mm = re.match(r"^(?:srv)?toolu_(\d+)_\d+$", str(x.get("id") or ""))
+                        if mm:
+                            rnd = max(rnd, int(mm.group(1)) + 1)
+                pe = pair_error(msgs) if anth else ""
+                if pe:
+                    me.pair_errors.append(pe)
+                    return self.send_json(400, {"type": "error", "error": {"type": "invalid_request_error", "message": pe}})
+                opened = [x for x in (msgs[-1].get("content") if msgs and msgs[-1].get("role") == "assistant" and isinstance(msgs[-1].get("content"), list) else [])
+                          if x.get("type") == "server_tool_use"]
                 items = plan[min(rnd, len(plan) - 1)]
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Transfer-Encoding", "chunked"); self.end_headers()
 
@@ -153,6 +192,15 @@ class Cloud:
                                 ev({"type": "content_block_stop", "index": i}); i += 1
                             else:
                                 stop = "tool_use"
+                        elif it[0] == "srvopen":                 # a code step still running: no result in this message
+                            tid = "srvtoolu_%d_%d" % (rnd, i)
+                            ev({"type": "content_block_start", "index": i, "content_block": {"type": "server_tool_use", "id": tid, "name": it[1], "input": {}}})
+                            ev({"type": "content_block_delta", "index": i, "delta": {"type": "input_json_delta", "partial_json": json.dumps(it[2])}})
+                            ev({"type": "content_block_stop", "index": i}); i += 1
+                        elif it[0] == "srvres":                  # its result, at the start of the continuation
+                            ev({"type": "content_block_start", "index": i, "content_block": {"type": "bash_code_execution_tool_result",
+                                                                                             "tool_use_id": opened[-1]["id"] if opened else "srvtoolu_x", "content": it[1]}})
+                            ev({"type": "content_block_stop", "index": i}); i += 1
                         elif it[0] == "stop":
                             stop = it[1]
                     ev({"type": "message_delta", "delta": {"stop_reason": stop}})
@@ -305,6 +353,47 @@ last = [r for r in cl.reqs[n0:] if r["path"].endswith("/messages")][-1]["body"][
 ok(up and "anthropic-beta" not in up[0]["h"] and up[0]["h"].get("x-api-key") == T.KEY and b"# Neu" in cl.uploads[-1], "Upload über die Files API (ohne Beta-Kopf)")
 ok(any(c.get("type") == "container_upload" and c.get("file_id") == "file_up1" for c in last), "container_upload in der nächsten Nachricht")
 ok(cl.deleted == ["file_up1"], "eigener Upload nach der Antwort gelöscht: %s" % cl.deleted)
+# ---- 4.40.x (Besitzer, claude-sonnet-5-5): .md lesen -> Sandbox -> Code rc 0 -> pause_turn mitten im Code -> Fortsetzung -> Antwort.
+#      Vorher: Fortsetzung als zweite Assistenten-Nachricht = 400 «messages.N: `bash_code_execution` tool use … without a corresponding …»,
+#      MoveEye hielt das für «Code geht mit diesem Modell nicht», fiel zurück und brach mit dem 400 ab.
+ok(ns["ccf_write"]("notizen/plan.md", "# Plan\nZelt aufstellen\nFeuer machen\n")[0], "plan.md im Ordner")
+n0 = len(cl.reqs); cl.pair_errors.clear(); cl.deleted.clear()
+j, e = ask("PAARE: lies plan.md und zähle in der Sandbox")
+rq = [r for r in cl.reqs[n0:] if r["path"].endswith("/messages")]
+ok(j is not None and j["state"] == "done" and "Fertig: plan.md hat 3 Zeilen" in j["text"] and not j["err"], "Antwort kommt, kein Fehler: %r / %r" % ((j or {}).get("text"), (j or {}).get("err")))
+ok(not cl.pair_errors, "kein 400 zu fehlenden Ergebnissen: %s" % cl.pair_errors[:1])
+ok(not any(a.get("k") == "note" and "not available" in str(a.get("msg")) for a in j["acts"]), "kein falscher Hinweis «Code ausführen geht mit diesem Modell nicht»")
+ok(all([t.get("type") for t in r["body"].get("tools") or [] if "code" in str(t.get("type"))] == ["code_execution_20260521"] for r in rq),
+   "Werkzeug-Version bleibt die neueste (kein Rückfall)")
+codes = [a for a in j["acts"] if a["k"] == "code"]
+ok(len(codes) == 2 and codes[0]["rc"] == 0 and codes[1]["code"] == "python3 zaehle.py" and "12" in codes[1]["out"], "beide Code-Schritte im Chat (der zweite nach der Pause mit seinem Code): %s" % [(c["code"], c["rc"]) for c in codes])
+ms = rq[-1]["body"]["messages"]
+ok(sum(1 for m in ms if m["role"] == "assistant" and any(b.get("id") == "srvtoolu_2_2" for b in m["content"] if isinstance(m["content"], list))) == 1
+   and any(any(b.get("tool_use_id") == "srvtoolu_2_2" for b in m["content"]) for m in ms if m["role"] == "assistant" and isinstance(m["content"], list)
+           and any(b.get("id") == "srvtoolu_2_2" for b in m["content"])), "Fortsetzung in derselben Nachricht wie der pausierte Code-Schritt")
+ok(cl.deleted == ["file_up1"], "Upload danach gelöscht")
+# ---- the repair itself: a broken history (as old versions / a cut stream left it) -> valid, nothing lost as text
+fx = ns["ccx_fix_msgs"]
+bad = [{"role": "user", "content": "q"},
+       {"role": "assistant", "content": [{"type": "server_tool_use", "id": "s1", "name": "bash_code_execution", "input": {"command": "ls"}}]},
+       {"role": "assistant", "content": [{"type": "bash_code_execution_tool_result", "tool_use_id": "s1", "content": {"return_code": 0, "stdout": "a"}},
+                                          {"type": "server_tool_use", "id": "s2", "name": "bash_code_execution", "input": {"command": "cat x"}},
+                                          {"type": "tool_use", "id": "t1", "name": "backpack_list", "input": {}}]},
+       {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "ok"}, {"type": "tool_result", "tool_use_id": "zz", "content": "x"}]}]
+ok(fx(bad, {"code_execution"}) > 0 and T.pair_error(bad) == "" and len(bad) == 3 and "cat x" in json.dumps(bad) and len(bad[2]["content"]) == 1,
+   "kaputter Verlauf repariert: zusammengelegt, offener Schritt als Text, fremdes Ergebnis weg: %s" % T.pair_error(bad))
+old = [{"role": "user", "content": "q"}, {"role": "assistant", "content": [{"type": "server_tool_use", "id": "s1", "name": "bash_code_execution", "input": {"command": "ls"}},
+       {"type": "bash_code_execution_tool_result", "tool_use_id": "s1", "content": {"return_code": 0, "stdout": "a.txt"}}, {"type": "text", "text": "fertig"}]},
+       {"role": "user", "content": [{"type": "container_upload", "file_id": "f1"}, {"type": "text", "text": "weiter"}]}]
+fx(old, set())
+ok(not any(b.get("type") in ("server_tool_use", "bash_code_execution_tool_result", "container_upload") for m in old if isinstance(m["content"], list) for b in m["content"])
+   and "a.txt" in json.dumps(old), "ohne Code-Werkzeug: Code-Schritte als Text-Zusammenfassung, kein container_upload")
+pz = [{"role": "user", "content": "q"}, {"role": "assistant", "content": [{"type": "server_tool_use", "id": "s9", "name": "bash_code_execution", "input": {}}]}]
+ok(fx(pz, {"code_execution"}) == 0 and pz[1]["content"][0]["type"] == "server_tool_use", "pausierte letzte Nachricht bleibt unverändert (pause_turn)")
+ok(ns["ccx_refuses"]("messages.19: `bash_code_execution` tool use with id `srvtoolu_1` was found without a corresponding `bash_code_execution_tool_result` block",
+                     {"type": "code_execution_20260521"}, [{"type": "code_execution_20260521"}]) is False
+   and ns["ccx_refuses"]("tools.0: code_execution_20260521 is not supported for this model", {"type": "code_execution_20260521"}, [{"type": "code_execution_20260521"}]),
+   "Rückfall nur, wenn der Dienst das Werkzeug nennt")
 # ---- 4.39.0: text before the tools, code, then text + a new file - all in ONE answer; an answer without result: note + «Continue»
 ok(ns["ccf_write"]("gesicht.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")[0], "SVG im Ordner")
 n0 = len(cl.reqs)

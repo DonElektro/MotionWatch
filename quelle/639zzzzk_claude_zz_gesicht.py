@@ -232,6 +232,9 @@ window.MWFACE = window.MWFACE || (function () {
     document.documentElement.classList.toggle("cc-face-on", ON); $i("cc-face").hidden = !ON;
     if (b) { b.hidden = false; b.textContent = ON ? "💬" : "🙂"; b.setAttribute("aria-pressed", ON ? "true" : "false");
       b.title = T(ON ? "Show the chat" : "Show the face"); b.setAttribute("aria-label", b.title); }
+    const fi = $i("cc-face-in");                               // the same switch in the input row (between 🎙 and the text field)
+    if (fi) { fi.hidden = false; fi.textContent = ON ? "💬" : "🙂"; fi.setAttribute("aria-pressed", ON ? "true" : "false");
+      fi.title = T(ON ? "Show the chat" : "Show the face"); fi.setAttribute("aria-label", fi.title); }
     const rd = $i("cc-read");
     if (user && rd) {                                          // in the face mode the answers are read aloud (at least on the phone)
       if (ON && rd.value === "off") { LS.set("mw-cc-face-rd", "1"); rd.value = "phone"; rd.dispatchEvent(new Event("change")); }
@@ -254,6 +257,7 @@ window.MWFACE = window.MWFACE || (function () {
   function init() {
     hookVoice();
     const b = $i("cc-face-btn"); if (b && !b.__mf) { b.__mf = true; b.addEventListener("click", toggle); }
+    const fi = $i("cc-face-in"); if (fi && !fi.__mf) { fi.__mf = true; fi.addEventListener("click", toggle); }
     apply(false);
     setInterval(tick, 70); setTimeout(blink, 3000); POLL = setInterval(poll, 5000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden && ON) { poll(); tick(); } });

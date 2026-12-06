@@ -28,6 +28,18 @@
 #             derselben Antwort zurück (ccf_clean_blocks); fehlt einem Block etwas (abgebrochener Stream), gehen ALLE thinking-Blöcke
 #             dieser Nachricht weg (nie nur ein Teil), leere Text-Blöcke auch. Frühere Antworten gehen nur als Text mit (erlaubt).
 #             ccf_clean_msgs prüft vor jeder Anfrage alles, cc_load repariert gespeicherte Blöcke.
+#  Paare      (4.40.x, Fehler 400 beim Besitzer «messages.19: `bash_code_execution` tool use with id … was found without a corresponding
+#             result», davor «Code ausführen geht mit diesem Modell nicht» mit claude-sonnet-5-5): nach pause_turn kam die Fortsetzung
+#             als ZWEITE Assistenten-Nachricht in den Verlauf (der server_tool_use in der ersten, sein Ergebnis in der zweiten); die
+#             API verlangt beide in derselben Nachricht. Der Fehlertext enthält «code_execution» - darum hielt MoveEye ihn für «diese
+#             Werkzeug-Version geht nicht», fiel auf die ältere Version und dann ganz ohne Code zurück (falscher Hinweis), der Verlauf
+#             blieb kaputt. Jetzt: die Fortsetzung wird an die pausierte Nachricht angehängt (_ccx_add_assistant); vor JEDER Anfrage
+#             (_cc_call_once) prüft ccx_fix_msgs alle Paare: aufeinanderfolgende Assistenten-Nachrichten zusammen, server_tool_use ohne
+#             Ergebnis (ausser am Ende der letzten, pausierten Nachricht) und Ergebnisse ohne Aufruf -> kurzer Text, tool_use ohne
+#             tool_result in der nächsten Nachricht ebenso; Server-Werkzeug-Blöcke eines Werkzeugs, das nicht mehr mitgeht (Code / Web
+#             abgelehnt), oder nach einem Wechsel der Code-Version -> Text-Zusammenfassung. Zurückfallen nur, wenn der Dienst das
+#             Werkzeug selbst nennt (Typ «code_execution_…» oder «tools.N»); ein 400 zu fehlenden Ergebnissen = einmal reparieren
+#             und nochmals. cc_load repariert gespeicherte Blöcke ebenso.
 # Test: werkzeuge/claude_werkzeuge_test.py (Ersatz-Cloud mit tool_use / server_tool_use / *_tool_result / pause_turn, Files API),
 #       werkzeuge/claude_vorschau_test.py (thinking + tool_use, leere Blöcke = 400 wie die echte API).
 # ----------------------------------------------------------------------------
@@ -804,6 +816,176 @@ def ccf_clean_msgs(msgs):
     return n
 
 
+# ---- pairs: every server tool call with its result in the SAME message, every tool_use with its tool_result next ------------------------
+CCX_FAMILY = {"code_execution": "code_execution", "bash_code_execution": "code_execution", "text_editor_code_execution": "code_execution",
+              "web_search": "web_search", "web_fetch": "web_fetch"}
+CCX_NOCODE = set()                                          # models the service really refused code execution for (this run)
+
+
+def _ccx_fam(name):
+    n = str(name or "")
+    return CCX_FAMILY.get(n) or CCX_FAMILY.get(n.replace("_tool_result", "")) or n
+
+
+def _ccx_is_res(b):
+    ty = str(b.get("type") or "")
+    return ty.endswith("_tool_result") and ty != "tool_result"
+
+
+def _ccx_text(u, r):
+    """a server tool step as plain text (the API takes it back as text in any case)"""
+    name = str((u or {}).get("name") or str((r or {}).get("type") or "").replace("_tool_result", "") or "tool")
+    inp = (u or {}).get("input") or {}
+    what = str(inp.get("command") or inp.get("code") or inp.get("query") or inp.get("url") or inp.get("path") or "")[:600]
+    out = ""
+    c = (r or {}).get("content")
+    if isinstance(c, dict):
+        bits = []
+        if c.get("return_code") is not None:
+            bits.append("rc %s" % c.get("return_code"))
+        for k in ("stdout", "stderr", "content"):
+            if isinstance(c.get(k), str) and c[k].strip():
+                bits.append("%s: %s" % (k, c[k].strip()[:1500]))
+        if str(c.get("type") or "").endswith("_error"):
+            bits.append("error: %s" % (c.get("error_code") or "error"))
+        out = "\n".join(bits)
+    elif r is not None:
+        out = "result not kept"
+    return "[MoveEye: earlier step %s%s%s]" % (name, (" `%s`" % what) if what else "", (" -> " + out) if out else " -> no result")
+
+
+def ccx_fix_msgs(msgs, fams=None, flat=()):
+    """the history just before sending (Anthropic Messages): (1) consecutive assistant messages become one (a pause_turn continuation
+    belongs to the paused message); (2) a server_tool_use without its result in the same message (except at the end of the last,
+    paused message), a result without its call, a tool_use without tool_result in the next message, a tool_result without its call
+    -> plain text / left out; (3) server tool blocks of a family not sent any more (fams: the families of body_more["tools"]) or named
+    in flat -> plain text. -> how many changes (0 = nothing done)"""
+    n = 0
+    k = 1
+    while k < len(msgs):                                       # (1)
+        a, b = msgs[k - 1], msgs[k]
+        if a.get("role") == "assistant" and b.get("role") == "assistant":
+            ca = a["content"] if isinstance(a.get("content"), list) else ([{"type": "text", "text": a["content"]}] if a.get("content") else [])
+            cb = b["content"] if isinstance(b.get("content"), list) else ([{"type": "text", "text": b["content"]}] if b.get("content") else [])
+            a["content"] = ca + cb
+            del msgs[k]; n += 1
+            continue
+        k += 1
+    last = len(msgs) - 1
+    for k, m in enumerate(msgs):                               # (2) + (3) server tools
+        if m.get("role") != "assistant" or not isinstance(m.get("content"), list):
+            continue
+        bl = m["content"]
+        uses = {b.get("id"): b for b in bl if isinstance(b, dict) and b.get("type") == "server_tool_use"}
+        ress = {b.get("tool_use_id"): b for b in bl if isinstance(b, dict) and _ccx_is_res(b)}
+        out, ch = [], False
+        for i, b in enumerate(bl):
+            if not isinstance(b, dict):
+                ch = True; continue
+            if b.get("type") == "server_tool_use":
+                fam = _ccx_fam(b.get("name"))
+                gone = (fams is not None and fam not in fams) or fam in flat
+                open_end = k == last and b.get("id") not in ress and all(not (isinstance(x, dict) and x.get("type") in ("text", "tool_use")) for x in bl[i + 1:])
+                if gone or (b.get("id") not in ress and not open_end):
+                    out.append({"type": "text", "text": _ccx_text(b, ress.get(b.get("id")))}); ch = True
+                    continue
+            elif _ccx_is_res(b):
+                u = uses.get(b.get("tool_use_id"))
+                fam = _ccx_fam((u or {}).get("name") or b.get("type"))
+                if u is None or (fams is not None and fam not in fams) or fam in flat:
+                    if u is None:
+                        out.append({"type": "text", "text": _ccx_text(None, b)})
+                    ch = True
+                    continue
+            out.append(b)
+        if ch:
+            m["content"] = out or [{"type": "text", "text": "…"}]; n += 1
+    for k, m in enumerate(msgs):                               # (2) client tools: tool_use -> tool_result in the next message
+        if m.get("role") != "assistant" or not isinstance(m.get("content"), list):
+            continue
+        ids = [b.get("id") for b in m["content"] if isinstance(b, dict) and b.get("type") == "tool_use"]
+        if not ids:
+            continue
+        nx = msgs[k + 1] if k + 1 < len(msgs) else None
+        got = {b.get("tool_use_id") for b in (nx.get("content") if nx and nx.get("role") == "user" and isinstance(nx.get("content"), list) else [])
+               if isinstance(b, dict) and b.get("type") == "tool_result"}
+        miss = [i for i in ids if i not in got]
+        if miss:
+            m["content"] = [({"type": "text", "text": "[MoveEye: tool %s was not run]" % b.get("name")} if isinstance(b, dict) and b.get("type") == "tool_use"
+                             and b.get("id") in miss else b) for b in m["content"]]
+            n += 1
+    for k, m in enumerate(msgs):                               # tool_result without its tool_use just before
+        if m.get("role") != "user" or not isinstance(m.get("content"), list):
+            continue
+        pv = msgs[k - 1] if k > 0 else None
+        ids = {b.get("id") for b in (pv.get("content") if pv and pv.get("role") == "assistant" and isinstance(pv.get("content"), list) else [])
+               if isinstance(b, dict) and b.get("type") == "tool_use"}
+        c2 = [b for b in m["content"] if not (isinstance(b, dict) and b.get("type") == "tool_result" and b.get("tool_use_id") not in ids)]
+        if fams is not None and "code_execution" not in fams:
+            c2 = [b for b in c2 if not (isinstance(b, dict) and b.get("type") == "container_upload")]
+        if c2 != m["content"]:
+            m["content"] = c2 or [{"type": "text", "text": "…"}]; n += 1
+    return n
+
+
+def ccx_fix_blocks(blocks):
+    """one saved list of blocks: server tool calls only with their result, results only with their call"""
+    if not isinstance(blocks, list):
+        return blocks
+    tmp = [{"role": "assistant", "content": list(blocks)}, {"role": "user", "content": "."}]
+    ccx_fix_msgs(tmp)
+    return tmp[0]["content"]
+
+
+def _ccx_add_assistant(msgs, blocks):
+    """the blocks of one request into the history: a continuation after pause_turn goes into the paused message (one assistant turn)"""
+    if msgs and msgs[-1].get("role") == "assistant" and isinstance(msgs[-1].get("content"), list):
+        msgs[-1]["content"] = msgs[-1]["content"] + list(blocks)
+    else:
+        msgs.append({"role": "assistant", "content": list(blocks)})
+
+
+def _ccx_fams(j):
+    return {_ccx_fam(re.sub(r"_\d{8}$", "", str(t.get("type"))))
+            for t in ((j.get("body_more") or {}).get("tools") or []) if str(t.get("type") or "") not in ("", "custom")}
+
+
+def ccx_missing_pair(body):
+    """a 400 about the history (a call without its result) - never a reason to drop a tool"""
+    low = str(body or "").lower()
+    return "without a corresponding" in low or "corresponding `" in low or ("tool_use_id" in low and "found" in low) or "tool_result block" in low
+
+
+def ccx_refuses(body, cx, tools):
+    """the service really refuses THIS tool: it names its type or its place in «tools»"""
+    b = str(body or "")
+    if ccx_missing_pair(b):
+        return False
+    if cx.get("type") and cx["type"] in b:
+        return True
+    try:
+        i = tools.index(cx)
+    except ValueError:
+        return False
+    return re.search(r"\btools\.%d\b" % i, b) is not None
+
+
+_cc_call_once_ccx = _cc_call_once
+
+
+# wraps: _cc_call_once (639zzzzk_claude_chat) - every attempt (also the retries of 639zzzzk_claude_y_internet) with a repaired history
+def _cc_call_once(j, drop):                                    # + 639zzzzk_claude_werkzeuge
+    if callable(j.get("_ccf_reset")):
+        j["_ccf_reset"]()                                      # a retry starts a fresh collection (nothing of the refused try)
+    if blinki_cloud_fmt() == "anthropic" and j.get("body_more") is not None:
+        msgs = (j.get("messages") or {}).get("anthropic")
+        if isinstance(msgs, list):
+            fl = ("code_execution",) if j.get("_ccx_flat") else ()
+            if ccx_fix_msgs(msgs, _ccx_fams(j), fl):
+                log_event("sys", "Chat with Claude: tool steps without their partner repaired before sending")
+    return _cc_call_once_ccx(j, drop)
+
+
 _cc_load_ccf = cc_load
 
 
@@ -814,13 +996,13 @@ def cc_load(cid):                                              # + 639zzzzk_clau
         for m in c["msgs"]:
             for k in ("content", "blocks"):
                 if isinstance(m, dict) and isinstance(m.get(k), list):
-                    m[k] = ccf_clean_blocks(m[k])
+                    m[k] = ccx_fix_blocks(ccf_clean_blocks(m[k]))
     return c
 
 
 def _ccf_code_acts(j, blocks):
     """what the sandbox did: code, output, errors, files -> j["acts"]; -> [file_id] to fetch"""
-    uses, fids = {}, []
+    uses, fids = j.setdefault("_ccx_uses", {}), []
     for b in blocks:
         if b.get("type") == "server_tool_use":
             uses[b.get("id")] = b
@@ -865,7 +1047,7 @@ def _ccf_fetch(j, fids):
 
 def _ccf_round(j, fmt):
     """one request (with the refusal rules of cc_call): an old tool version / an expired container -> once more without"""
-    drop = {}
+    drop, fixed = {}, False
     for _n in range(6):
         try:
             return _cc_call_once(j, drop)
@@ -873,18 +1055,29 @@ def _ccf_round(j, fmt):
             body = str(e.body or "")
             bm = j.get("body_more") or {}
             if e.status == 400 and not j["stop"]:
+                if ccx_missing_pair(body):                     # the history, not the tool: repair once (all code steps as text), again
+                    if fixed:
+                        raise RuntimeError(blinki_cloud_err(e.status, e.body, j.get("lang")))
+                    fixed = True; j["_ccx_flat"] = True
+                    log_event("sys", "Chat with Claude: the service found a tool step without its result - history repaired, once more")
+                    continue
                 if bm.get("container") and "container" in body.lower():
                     bm.pop("container", None); j["_container_new"] = True; continue
                 tl = bm.get("tools") or []
                 cx = next((t for t in tl if str(t.get("type") or "").startswith("code_execution")), None)
-                if cx is not None and ("code_execution" in body or "tool" in body.lower()):
+                if cx is not None and ccx_refuses(body, cx, tl):     # only when the service names THIS tool (type or «tools.N»)
                     k = CCX_TOOL_TYPES.index(cx["type"]) + 1 if cx["type"] in CCX_TOOL_TYPES else len(CCX_TOOL_TYPES)
+                    j["_ccx_flat"] = True                      # other version / without code: earlier code steps go back as text
                     if k < len(CCX_TOOL_TYPES):
                         cx["type"] = CCX_TOOL_TYPES[k]
+                        log_event("sys", "Chat with Claude: the service refuses %s - %s" % (CCX_TOOL_TYPES[k - 1], cx["type"]))
                     else:
                         bm["tools"] = [t for t in tl if t is not cx]
+                        bm.pop("container", None)
                         if not bm["tools"]:
                             bm.pop("tools", None)
+                        CCX_NOCODE.add(str(j.get("model") or ""))
+                        log_event("sys", "Chat with Claude: the service refuses code execution for this model (%s)" % blinki_cloud_reason(body)[:120])
                         ccf_act(j, k="note", msg="code execution is not available for this model")
                     continue
                 k2 = blinki_cloud_refused(e.body, e.sent) if e.sent else ""
@@ -930,6 +1123,7 @@ def cc_call(j):                                                # + 639zzzzk_clau
         for _r in range(CCF_ROUNDS):
             st = {"blocks": {}, "order": [], "json": {}, "oa": {}, "container": ""}
             col = _ccf_collector(st)
+            j["_ccf_reset"] = lambda st=st: st.update(blocks={}, order=[], json={}, oa={}, done=set())
 
             def both(ev, col=col):
                 col(ev)
@@ -959,7 +1153,7 @@ def cc_call(j):                                                # + 639zzzzk_clau
                 if fids:
                     _ccf_fetch(j, fids)
                 if why == "pause_turn":
-                    msgs.append({"role": "assistant", "content": blocks})
+                    _ccx_add_assistant(msgs, blocks)          # the continuation comes into the SAME message (pairs stay together)
                     if j["text"] and not j["text"].endswith("\n"):
                         j["text"] += "\n\n"
                     continue
@@ -975,7 +1169,7 @@ def cc_call(j):                                                # + 639zzzzk_clau
                         r_["is_error"] = True
                     res.append(r_)
                 res += [{"type": "container_upload", "file_id": f} for f in j.pop("_cupload", [])]
-                msgs.append({"role": "assistant", "content": blocks})
+                _ccx_add_assistant(msgs, blocks)
                 msgs.append({"role": "user", "content": res})
             else:
                 calls = [st["oa"][k] for k in sorted(st["oa"]) if st["oa"][k]["name"]]
@@ -997,6 +1191,7 @@ def cc_call(j):                                                # + 639zzzzk_clau
         ccf_act(j, k="note", msg="too many steps - the answer stops here", more=True)
     finally:
         j["on_event"] = orig
+        j.pop("_ccf_reset", None); j.pop("_ccx_uses", None)
         for fid in j.pop("_uploads", []):                      # only the own uploads, after the answer
             ok_ = ccx_delete(fid)
             log_event("web", "Chat with Claude: sandbox upload %s" % ("deleted again" if ok_ else "could not be deleted"))
