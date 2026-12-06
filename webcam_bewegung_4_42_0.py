@@ -383,7 +383,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_42_0.zip"
-ZD_SHA256 = "32570e507d0141a8f3bb4203e4717bcb87116cb018b5010b701ffbe1e77f2c0c"
+ZD_SHA256 = "d110ed2d319a5bfe39ca4242a4876c56582ac8afbc7f21e9ac71c44594b0871c"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -113089,6 +113089,11 @@ SELFTEST_EXTRA.append(("Developer copy: git clone of the repository for Claude C
 
 
 
+
+
+
+
+
 PC_PATHS = ("/api/piclaude",)
 APPKEY_DENY_PATHS.update(PC_PATHS)
 LOCK_DENY_PATHS.update(PC_PATHS)
@@ -113225,6 +113230,15 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'The installation script reported an error - see the log.',
 	'Claude Code installed (version {v}) - {p}',
 	'Claude Code installed (version {v}) - {p}. The shortcut claude-api uses it.',
+	'New task for Claude Code: «{t}» (budget ${b}) - starts by itself when the protection is off and there is no alarm.',
+	'Accept tasks myself: on (up to ${b}).',
+	'Accept tasks myself: off.',
+	'▶ Task started: «{t}» (budget ${b}, accepted automatically)',
+	'🤖 Accept tasks myself',
+	'up to a budget of $',
+	'On: new tasks up to this budget start without your click as soon as the protection is off and there is no alarm, one after the other. More expensive ones still need «▶ Start». The monthly budget of the cloud costs applies. The result comes as before as a submission, push and chat line.',
+	'not started automatically',
+	'accepted automatically',
 )))
 for _k, _v in _HX_PC.items():
 	DE.setdefault(_k,_v[0])

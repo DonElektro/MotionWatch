@@ -69,6 +69,9 @@ open("LIESMICH.md", "a").write("Vom Pi-Claude geaendert\n")
 os.makedirs("quelle", exist_ok=True)
 open(os.path.join("quelle", "teil_neu.py"), "w").write("print('neu')\n")
 open("webcam_bewegung_9_9_9.py", "w").write("# gebaut\n")
+if mode == "ok":                                         # Claude may now commit locally (06.12.2026: allowed in the task run)
+    import subprocess
+    subprocess.run(["git", "-c", "user.name=Claude", "-c", "user.email=claude@localhost", "commit", "-qam", "LIESMICH"], capture_output=True)
 if mode == "budget":
     print(json.dumps({"type": "result", "subtype": "error_max_budget_usd", "is_error": True, "num_turns": 7, "total_cost_usd": 0.4567}))
     sys.exit(1)
@@ -272,6 +275,10 @@ ok(opt("--output-format") == "json" and 0.05 <= float(opt("--max-budget-usd") or
 ok("Regeln für Claude Code auf dem Pi" in (opt("--append-system-prompt") or ""), "Regeln = CLAUDE_PI.md der Kopie")
 pr_ = opt("-p") or ""
 ok("Den Knopf grösser machen." in pr_ and "LANDKARTE.md" in pr_ and "CLAUDE_PI.md" in pr_, "Prompt: Auftrag + Verweis auf CLAUDE_PI.md und LANDKARTE.md")
+al, de_ = (opt("--allowedTools") or "").split(","), (opt("--disallowedTools") or "").split(",")
+ok(all("Bash(git %s *)" % g in al for g in ("fetch", "merge", "checkout", "switch", "add", "commit", "status", "diff", "log")) and "Bash(python3 *)" in al
+   and not any(x in de_ for x in ("Bash(git commit *)", "Bash(git checkout *)", "Bash(git switch *)")), "erlaubt: python3, git fetch / merge / checkout / switch / add / commit")
+ok(all(x in de_ for x in ("Bash(git push *)", "Bash(git * push *)", "Bash(sudo *)", "Bash(rm *)", "Bash(git reset *)", "Bash(git clean *)")), "verboten: push (auch git -C . push), sudo, rm, reset, clean")
 ok("Bash(git push *)" in (opt("--disallowedTools") or "") and "signieren" in (opt("--disallowedTools") or "") and opt("--permission-prompts") == "none"
    and opt("--permission-mode") == "acceptEdits", "verboten: git push, signieren; niemand wird gefragt")
 folder = time.strftime("%Y-%m-%d") + "_auftrag-knopf-gross"
@@ -323,6 +330,42 @@ ok(any("nicht fertig" in p for p in pushes), "Push auch bei nicht fertig")
 alltxt = json.dumps(logs) + json.dumps(pushes) + json.dumps(st()) + open(ns["_pa_file"]()).read()
 ok(T.KEY not in alltxt and T.TOKEN not in alltxt and "TESTGEHEIM" not in alltxt, "Schlüssel nie im Protokoll / Push / Zustand / Merkdatei")
 ok(stat.S_IMODE(os.stat(ns["_pa_file"]()).st_mode) == 0o600, "Merkdatei 0600")
+# ---- 8. «accept tasks myself»: off by default, budget limit, waits for protection off, one after the other
+ok(ns["pa_auto"]() == {"on": False, "max": 3.0} and not st()["auto"], "Aufträge selbst annehmen: ab Werk aus, Grenze $3")
+GH.tasks["auto-klein"] = "# Auftrag: Auto klein\n- **Budget USD:** 1\n"
+GH.tasks["auto-zwei"] = "# Auftrag: Auto zwei\n- **Budget USD:** 0.5\n"
+GH.tasks["auto-gross"] = "# Auftrag: Auto gross\n- **Budget USD:** 5\n"
+PC["poll_manual"] = 0
+ns["pc_api"]({"action": "check", "wait": True}, "de")
+ok(ns["pa_auto_tick"]() == "" and [t["state"] for t in st()["tasks"] if t["name"] == "auto-klein"] == ["new"], "aus: nichts startet von selbst")
+r = ns["pc_api"]({"action": "auto", "on": True, "max": 3}, "de")
+ok(r["ok"] and r["auto"] and r["auto_max"] == 3.0 and "an (bis $3.00)" in r["msg"], "einschalten (%s)" % r.get("msg"))
+C["armed"] = True
+ok(ns["pa_auto_tick"]() == "" and not PC["run"], "Schutz an: wartet (startet nicht)")
+C["armed"] = False
+mode("sleep"); np0 = len(pushes)
+n1 = ns["pa_auto_tick"]()
+ok(n1 == "auto-klein" and PC["run"] == "auto-klein", "Schutz aus: der älteste passende Auftrag startet ohne Klick (%s)" % n1)
+ok(any("Auftrag gestartet: «Auto klein»" in p_ and "selbst angenommen" in p_ for p_ in pushes[np0:]), "Push «▶ Auftrag gestartet»")
+t0 = time.time()
+while time.time() - t0 < 20 and not any("-p" in x["argv"] and x["mode"] == "sleep" for x in flog()[-3:]): time.sleep(0.2)
+ok(ns["pa_auto_tick"]() == "", "nie zwei gleichzeitig")
+ns["pc_api"]({"action": "cancel"}, "de")
+t0 = time.time()
+while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+ok(any(p_.startswith("⚠ ") for p_ in pushes[np0:]), "Push «⚠ nicht fertig» nach Abbruch")
+mode("ok"); np0 = len(pushes)
+n2 = ns["pa_auto_tick"]()
+t0 = time.time()
+while PC["run"] and time.time() - t0 < 60: time.sleep(0.2)
+kk = [t for t in st()["tasks"] if t["name"] == "auto-zwei"][0]
+ok(n2 == "auto-zwei" and kk["state"] == "done" and "selbst angenommen" in kk["state_t"] and any(p_.startswith("✓ ") for p_ in pushes[np0:]),
+   "nächster Auftrag danach, fertig mit Push «✓» (%s)" % kk["state_t"])
+ok(ns["pa_auto_tick"]() == "" and [t["state"] for t in st()["tasks"] if t["name"] == "auto-gross"] == ["new"], "Budget über der Grenze: braucht weiter «▶ Starten»")
+r = ns["pc_api"]({"action": "auto", "on": True, "max": 99}, "de")
+ok(r["auto_max"] == 10.0, "Grenze höchstens $10")
+r = ns["pc_api"]({"action": "auto", "on": False}, "de")
+ok(not r["auto"] and "aus" in r["msg"], "ausschalten")
 ok(ns["pi_claude_selftest"](), "Selbsttest des Teils")
 print("RESULT " + json.dumps(K.FEHLER))
 '''
