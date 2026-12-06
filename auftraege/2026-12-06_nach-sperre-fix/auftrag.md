@@ -1,0 +1,32 @@
+# Auftrag: Fehler «Nach:»-Sperre und falsches «fertig» beheben
+
+- **Von:** Koordinator (Claude), freigegeben von Elektro
+- **Nach:** 2026-12-06_mehr-zeit
+- **Budget USD:** 8.00
+- **Zeitlimit Min.:** 90
+- **Dateien:** `quelle/639zzzzzzzt_pi_claude.py`, `werkzeuge/pi_claude_test.py`, ggf. `werkzeuge/einsendung_holen.py`, CLAUDE_PI.md.
+  NICHT: andere Teile.
+
+## Start (zuerst!)
+
+`python3 werkzeuge/einsendung_holen.py 2026-12-06_mehr-zeit` (bringt die Änderungen des vorigen Auftrags in deinen Arbeitsordner;
+Exit 1 → aufhören und nur berichten). Bericht früh anlegen (`auftraege/2026-12-06_nach-sperre-fix/bericht.md`).
+
+## Was (Fehler in 4.44.0, Besitzer 06.12.2026)
+
+Am 06.12. um 22:50 starteten `menue-web-2`, `menue-fenster`, `menue-simulator`, `ruhemodus-einfach`, obwohl ihr Vorgänger
+`menue-web-1` mit «abgebrochen (Zeitlimit 45 Min.)» eingesandt war. Sie hörten richtig nach 1 Min. auf (einsendung_holen Exit 1),
+wurden aber als **«Ergebnis: fertig»** eingesandt – ohne eine geänderte Datei.
+1. **«Nach:»-Sperre:** ein Auftrag startet nur, wenn **jeder** genannte Vorgänger als Einsendung mit «**Ergebnis:** fertig» vorliegt
+   (oder in `auftraege/erledigt/` auf main mit diesem Ergebnis). Abgebrochen / nicht fertig / wartet auf Budget oder Zeit /
+   «nichts geändert» → «⏸ wartet auf <ordner>». Ursache finden und im Bericht nennen.
+2. **Kein falsches «fertig»:** endet Claude Code ohne geänderte Datei und sagt der Bericht / die letzte Antwort, dass aufgehört wurde
+   (z. B. «Vorgänger nicht fertig», «Exit 1», «aufhören»), dann Ergebnis **«nicht fertig: <Grund>»**, nicht «fertig». Allgemein:
+   «fertig» nur, wenn Claude Code das ausdrücklich meldet; sonst «nicht fertig». Für reine Berichts-Aufträge zählt der neue Bericht
+   als Änderung.
+3. Tests in `pi_claude_test.py`: Vorgänger abgebrochen → wartet; Vorgänger «fertig» → startet; Auftrag ohne Änderung, der aufhört →
+   «nicht fertig».
+
+## Wie testen
+
+`bauen.py --pruefen`, `ci_lauf.py --pruefen`, Selbsttest, `python3 werkzeuge/pi_claude_test.py --nur a`.
