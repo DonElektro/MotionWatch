@@ -59,12 +59,24 @@ def cam_orient(frame):
     return frame
 
 
+def cam_turn_is_main(spec):
+    """True for the main camera under its own name: «auto» opens e.g. pi:0 - its card (/cams) and the camera choice say pi:0,
+    the picture is turned with cam_rotate / cam_mirror all the same (Besitzer 06.12.2026)"""
+    sp = str(spec or "")
+    if not sp:
+        return True
+    if sp == str(CFG.get("source") or ""):
+        return True
+    sid = str(STATE.get("source_id") or "")                # the camera that is open as the main one right now
+    return bool(sid) and sp == sid and sp not in (CFG.get("extra_cams") or [])
+
+
 def cam_turn_get(spec=None):
     """(turned "0" / "90" / "180" / "270" clockwise, mirrored) of ANY camera (Besitzer 28.11.2026, 639zzzzzzd):
     None / the main camera = cam_rotate / cam_mirror, the thermal camera = thermal_rotate / thermal_mirror,
     every other camera (wide-angle, USB, network, simulator) = CFG["cam_turn"][spec] = {"rot": "90", "mirror": True}"""
     sp = "" if spec is None else str(spec)
-    if not sp or sp == str(CFG.get("source") or ""):
+    if not sp or sp == str(CFG.get("source") or "") or cam_turn_is_main(sp):
         r, m = CFG.get("cam_rotate", "0"), CFG.get("cam_mirror")
     elif sp in ("thermal", "sim:thermal") or sp == str(CFG.get("thermal_source") or "-"):
         r, m = CFG.get("thermal_rotate", "0"), CFG.get("thermal_mirror")

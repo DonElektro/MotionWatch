@@ -873,7 +873,7 @@ def fake_whisper(argv):
         with open(logp, "a") as f:
             f.write(json.dumps({"argv": argv, "secs": round(x.size / 16000.0, 2)}) + "\n")
     loud = float(np.sqrt(np.mean(x * x))) if x.size else 0.0
-    print(" Wie laut ist die Sirene?" if loud > 0.01 else "[BLANK_AUDIO]")
+    print((os.environ.get("FAKE_WHISPER_SAY") or " Wie laut ist die Sirene?") if loud > 0.01 else "[BLANK_AUDIO]")
 
 
 def make_whisper(tmp):
