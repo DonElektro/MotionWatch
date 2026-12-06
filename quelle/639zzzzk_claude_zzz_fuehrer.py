@@ -119,6 +119,27 @@ html.cc-full #cgd-btn,html.cc-face-on #cgd-btn,html.cc-full #cgd-win,html.cc-fac
   // ------------------------------------------------------------- the button
   const btn = E("button", "", "🤖"); btn.id = "cgd-btn"; btn.type = "button"; btn.title = T("Claude guide"); btn.setAttribute("aria-label", T("Claude guide"));
   document.body.appendChild(btn); place(btn, "mw-cgd-bpos"); drag(btn, btn, "mw-cgd-bpos");
+  // the button must not cover a control that stays where it is (a fixed / sticky bar, the input of /claude or /blinki on a page
+  // that does not scroll): without an own place it moves up. Rows of a list that scrolls do not count (no jumping while scrolling).
+  const UI = 'button, a[href], input, textarea, select, [role="button"], summary, label';
+  const stays = e => {
+    for (let p = e; p && p !== document.body; p = p.parentElement) { const ps = getComputedStyle(p).position; if (ps === "fixed" || ps === "sticky") return true; }
+    const se = document.scrollingElement || document.documentElement; if (se.scrollHeight > window.innerHeight + 4) return false;
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowY;
+      if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 4) return false; }
+    return true; };
+  const covers = () => { const r = btn.getBoundingClientRect(); if (r.width < 2) return false;
+    const pts = [[r.left + 3, r.top + 3], [r.right - 3, r.top + 3], [r.left + 3, r.bottom - 3], [r.right - 3, r.bottom - 3], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]];
+    btn.style.pointerEvents = "none"; let hit = false;
+    try { hit = pts.some(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && e !== btn && !win.contains(e) && !!e.closest(UI) && stays(e); }); }
+    finally { btn.style.pointerEvents = ""; }
+    return hit; };
+  function dodge() {
+    if (LSg("mw-cgd-bpos", "")) return;
+    let b = 18; const set = () => { btn.style.bottom = "calc(" + b + "px + env(safe-area-inset-bottom,0px))"; }; set();
+    for (let k = 0; k < 14 && covers(); k++) { b += 44; set(); }
+  }
+  setTimeout(dodge, 0); setInterval(dodge, 1200); window.addEventListener("resize", dodge);
   btn.addEventListener("click", () => { if (btn._cgdDragged && Date.now() - btn._cgdDragged < 400) return; S.open ? close() : open(); });
 
   // ------------------------------------------------------------- the window
