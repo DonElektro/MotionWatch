@@ -17,6 +17,7 @@ quittieren» GPIO 26). Zeiten verkürzt: Bestätigung 25 s, Blick 1 s, 3 Fehlbli
   G  Taste «Alarm quittieren» 5 s gehalten -> zurück.
   H  Strom weg / Dienst neu (ganze Gruppe kill -9) während der Testversion: die Testversion endet von selbst, der nächste Start
      ist normal und meldet «neu gestartet».
+  I  Dienst gestoppt (SIGTERM an den Wächter): Ende mit Code 0, Testversion weg, nächster Start meldet «gestoppt».
 Am Ende: echte Daten unberührt (Merkdatei, Update-Schlüssel, nichts von der Testversion im echten Ordner).
 """
 import argparse
@@ -432,10 +433,25 @@ def teil_h(w, pid0):
     return pid1
 
 
+def teil_i(w, pid0):
+    print("I) Dienst gestoppt (SIGTERM an den Wächter)", flush=True)
+    k = wechsel(w, pid0)
+    os.kill(pid0, signal.SIGTERM)
+    try:
+        rc = w.p.wait(60)
+    except subprocess.TimeoutExpired:
+        rc = None
+    ok(rc == 0, "Wächter endet mit Code 0 (kein Rückweg in den Dienst hinein) (%s)" % rc)
+    ok(warte(lambda: not lebt(k), 30) is not None, "die Testversion ist beendet")
+    w.start()
+    s = w.state()
+    ok("gestoppt" in s.get("back", ""), "nächster Start normal, meldet «gestoppt» (%s)" % s.get("back"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datei", default="")
-    ap.add_argument("--nur", default="a,b,c,d,e,f,g,h")
+    ap.add_argument("--nur", default="a,b,c,d,e,f,g,h,i")
     ap.add_argument("--browser", action="store_true")
     ap.add_argument("--bilder", default=os.path.join(tempfile.gettempdir(), "testversion_bilder"))
     a = ap.parse_args()
@@ -457,6 +473,8 @@ def main():
                 f()
         if "h" in nur and not FEHLER:
             pid0 = teil_h(w, pid0)
+        if "i" in nur and not FEHLER:
+            teil_i(w, pid0)
         print("Echte Daten", flush=True)
         ok(open(os.path.join(w.data, "merkdatei.txt")).read() == "echt\n", "Merkdatei unverändert")
         cfg = json.load(open(os.path.join(w.data, "motionwatch_settings.json")))["cfg"]
@@ -465,7 +483,7 @@ def main():
         rec = cfg.get("record_dir") or ""
         ok(not rec.startswith(w.base), "echter Aufnahme-Ordner nicht der Testversion (%s)" % rec)
         ok(not os.path.exists(os.path.join(w.data, "seite")) and not os.path.exists(os.path.join(w.data, "wechsel")), "nichts von der Testversion im echten Ordner")
-        if any(x in nur for x in "bcdefgh") and not FEHLER:
+        if any(x in nur for x in "bcdefghi") and not FEHLER:
             ok(os.path.isfile(os.path.join(w.base, "wechsel", "motionwatch.log")), "die Testversion schrieb in ihre Kopie")
     finally:
         w.ende(zeigen=bool(FEHLER))

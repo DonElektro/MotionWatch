@@ -380,7 +380,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_39_1.zip"
-ZD_SHA256 = "355268c569f1f2461cbca272ed72b597e7040215a2bfee8b74602020acc03a14"
+ZD_SHA256 = "dc2ff735163a172a2fedeb34263d93d06d00eb4adc0562aeb1d50fbfc480289b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -113265,6 +113265,9 @@ def _testv_switch_work(path):
 		dk_push(tr("MoveEye: switched to the TEST VERSION (not signed). Confirm «Test version runs well» within 10 min, else it goes back by itself. Back: page of the test version, port {wport}, or hold «Acknowledge alarm» 5 s.",L).format(wport=W["wport"]))
 		RESTART["pending"]="testversion"
 		time.sleep(1.5)
+		end=time.time()+10.0
+		while time.time()<end and any("_dispatch"in t.name for t in threading.enumerate()):
+			time.sleep(0.2)
 		w=WATCH_REF.get("w")
 		end=time.time()+10.0
 		while w is not None and getattr(w,"writer",None)is not None and time.time()<end:
@@ -113492,9 +113495,10 @@ def _testv_watch_back(W, ST, reason):
 	""
 	try:
 		fmt={"rc":ST.get("rc","?"),"s":int(TESTV_FIRST_S),"m":max(1,round(TESTV_CONFIRM_S/60))}
-		_testv_json_write(testv_back_file(W.get("real_data")or DATA_DIR),{"reason":reason if reason in TESTV_REASONS else "error","t":int(time.time()),"fmt":fmt,
+		code="stopped"if reason=="TERM"else reason if reason in TESTV_REASONS else "error"
+		_testv_json_write(testv_back_file(W.get("real_data")or DATA_DIR),{"reason":code,"t":int(time.time()),"fmt":fmt,
 																	  "ver":W.get("ver","")})
-		log_event("sys","Test version: "+TESTV_REASONS.get(reason,TESTV_REASONS["error"]).format(**fmt))
+		log_event("sys","Test version: "+TESTV_REASONS[code].format(**fmt))
 	except Exception:
 		pass
 	try:
