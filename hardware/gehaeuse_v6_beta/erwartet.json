@@ -1,6 +1,7 @@
 {
  "_hinweis": "Erwartete Assets der Vorabversion (Workflow «Gehäuse Beta», .github/workflows/geh_beta.yml). Gleiche Werte wie der Pin in simulator3d/inhalte/gehaeuse/v6_beta.json «download» und GEH6_GLB in quelle/639vd_daten_v6_beta.py (signierte MoveEye). Nie latest, keine Nummer der Gehäuse-Spur. Eine Änderung dieser Datei auf main startet den Workflow von selbst (tag aus dem Feld «tag»; Release schon da = nichts zu tun).",
  "tag": "geh6-beta-4",
+ "release_hinweis": "**⚠ Lochbild der LED-Sterne GESCHÄTZT** (2 × M3 je Stern, 15 mm übereinander, nicht gemessen): **vor dem Druck an den eigenen Sternen messen** und erst dann den Alu-Klotz 24 × 15 × 64 fertigen lassen (Alu_Klotz/Alu_Klotz_Masse.md im ZIP). Runde 11: Alu-Klotz mit 4 Taschen, Sterne je 2 × M3 + Wärmeleitpad, Linse vor weiss und IR, Kabel durchs Rohr.",
  "dateien": [
   {
    "name": "MoveEye_Gehaeuse_v6_Beta.zip",

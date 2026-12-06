@@ -107,6 +107,11 @@ jobs:
             echo "**BETA – ungetestet.** Gehäuse v6 nur zum Ansehen und für einen Probedruck; Gehäuse 5.4 bleibt der Standard."
             echo "Vor dem Druck nachmessen: X1206-Höhe mit Akkus, Thermal-90-Platine, Lampen (siehe LIESMICH.md im ZIP)."
             echo
+            # eigener Hinweis dieser Vorabversion (Feld «release_hinweis» in erwartet.json, optional)
+            python3 -c "
+          import json
+          h = json.load(open('hardware/gehaeuse_v6_beta/erwartet.json', encoding='utf-8')).get('release_hinweis', '')
+          print(h + chr(10) if h else '')"
             python3 -c "
           import json
           for f in json.load(open('hardware/gehaeuse_v6_beta/erwartet.json'))['dateien']:
