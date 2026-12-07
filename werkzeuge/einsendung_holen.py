@@ -33,15 +33,26 @@ def schreiben(pfad, daten):
     print("  ←", pfad)
 
 
+def holen(zweig):
+    """fetch exactly this branch into refs/remotes/origin/<zweig> – also in a single-branch clone (Entwickler-Kopie on the Pi)"""
+    git("fetch", "-q", "origin", "+refs/heads/%s:refs/remotes/origin/%s" % (zweig, zweig))
+
+
 def aus_zweig(zweig, dateien):
-    git("fetch", "-q", "origin", zweig)
+    holen(zweig)
     for d in dateien:
         schreiben(d, git("show", "origin/%s:%s" % (zweig, d), binary=True))
 
 
 def aus_einsendung(ordner):
-    git("fetch", "-q", "origin")
-    refs = [r.strip() for r in git("branch", "-r", "--list", "origin/einsendung/*_auftrag-" + ordner).split("\n") if r.strip()]
+    namen = [z.split("refs/heads/", 1)[1] for z in git("ls-remote", "origin", "refs/heads/einsendung/*_auftrag-" + ordner).split("\n")
+             if "refs/heads/" in z]
+    if not namen:
+        print("Keine Einsendung für «%s» gefunden." % ordner)
+        return 1
+    for n in namen:
+        holen(n)
+    refs = ["origin/" + n for n in namen]
     if not refs:
         print("Keine Einsendung für «%s» gefunden." % ordner)
         return 1
@@ -63,7 +74,7 @@ def aus_einsendung(ordner):
         if not n.startswith(pre):
             continue
         rel = n[len(pre):]
-        if rel == "notiz.md" or rel.startswith("berichte/") or (rel.startswith("auftraege/") and rel.count("/") >= 2 and not rel.startswith("auftraege/_vorlage/")) or rel in ("LANDKARTE.md",) \
+        if rel == "notiz.md" or rel.startswith("berichte/") or (rel.startswith("auftraege/") and rel.count("/") >= 2 and not rel.startswith("auftraege/_vorlage/")) or rel in ("LANDKARTE.md", "moveeye_start.json", "moveeye_start.py") or rel.split("/")[-1].startswith(".") \
                 or rel.startswith(("webcam_bewegung_", "moveeye_daten_")):
             continue
         schreiben(rel, git("show", "%s:%s" % (ref, n), binary=True))
