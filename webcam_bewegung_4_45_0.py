@@ -348,7 +348,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_45_0.zip"
-ZD_SHA256 = "46fd22295690327842841ad3b8954cea69ad6164c23d069897e06ff6599e1518"
+ZD_SHA256 = "55e0989479aaa143ac89200f9c3db2b885c34bf1c5861fd469422cab4c8ff7c8"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -2150,6 +2150,10 @@ class Scheduler:
 				night_guard_tick()
 			except Exception as e:
 				log_event("sys",f"Scheduler error: {e}")
+			try:
+				rest_tick()
+			except Exception as e:
+				log_event("sys",f"Rest mode: {e}"[:150])
 			time.sleep(1.0)
 
 
@@ -33608,37 +33612,84 @@ def _base_args():
 
 
 PAUSE_CHOICES = (5, 15, 30, 60, 120, 240, 480, 720)
-TOOLMODE = {"until": 0.0, "by": "", "since": 0.0}
+TOOLMODE = {"until": 0.0, "by": "", "since": 0.0, "auto": False, "endless": False}
+REST_ENDLESS_S = 30 * 86400
+REST_AUTO_MIN = 300
 
 
 def toolmode_on():
 	return time.time()<TOOLMODE["until"]
 
 
-def toolmode_set(minutes, source="web"):
+def toolmode_set(minutes, source="web", auto=False):
 	"""
+
 """
-	try:
-		minutes=int(minutes)
-	except(TypeError,ValueError):
-		return False,"not a number"
-	if minutes<=0:
+	endless=minutes=="endless"
+	if not endless:
+		try:
+			minutes=int(minutes)
+		except(TypeError,ValueError):
+			return False,"not a number"
+	if not endless and minutes<=0:
 		if toolmode_on():
 			TOOLMODE["until"]=0.0
 			log_event("sys",f"Tool mode ended by {source} - monitoring runs again")
+		TOOLMODE.update(auto=False,endless=False)
 		return True,""
-	if minutes>720:
+	if not endless and minutes>720:
 		return False,"not a number"
 	was=toolmode_on()
-	TOOLMODE.update(until=time.time()+minutes*60,by=source,since=TOOLMODE["since"]if was else time.time())
-	log_event("sys",f"Tool mode for {minutes} min by {source}: monitoring paused until {datetime.fromtimestamp(TOOLMODE['until']).strftime('%H:%M')}")
+	TOOLMODE.update(until=time.time()+(REST_ENDLESS_S if endless else minutes*60),by=source,
+					since=TOOLMODE["since"]if was else time.time(),auto=bool(auto),endless=endless)
+	if endless:
+		log_event("sys",f"Tool mode by {source}: monitoring paused until it is ended")
+	else:
+		log_event("sys",f"Tool mode for {minutes} min by {source}: monitoring paused until {datetime.fromtimestamp(TOOLMODE['until']).strftime('%H:%M')}")
 	return True,""
 
 
 def toolmode_state():
 	on=toolmode_on()
 	return{"on":on,"until":TOOLMODE["until"]if on else 0,"since":TOOLMODE["since"]if on else 0,"cpu":STATE.get("cpu"),
-			"temp":STATE.get("cpu_temp"),"armed":bool(CFG["armed"])}
+			"temp":STATE.get("cpu_temp"),"armed":bool(CFG["armed"]),"by":TOOLMODE.get("by","")if on else "",
+			"auto":bool(on and TOOLMODE.get("auto")),"endless":bool(on and TOOLMODE.get("endless"))}
+
+
+REST_RT = {"batch": False, "armed": None, "lock": threading.Lock()}
+
+
+def rest_tick():
+	"""
+
+
+"""
+	if not REST_RT["lock"].acquire(False):
+		return
+	try:
+		armed=bool(CFG.get("armed"))
+		was,REST_RT["armed"]=REST_RT["armed"],armed
+		if armed and was is False and toolmode_on():
+			toolmode_set(0,"protection on")
+			log_event("sys","Rest mode ended: the protection was switched on")
+		pc=globals().get("PC")
+		runs=bool(isinstance(pc,dict)and pc.get("runs"))
+		if runs and not REST_RT["batch"]:
+			REST_RT["batch"]=True
+			if not armed and not toolmode_on():
+				toolmode_set(REST_AUTO_MIN,"task",auto=True)
+				log_event("sys","Rest mode because of a task: camera and detection pause until the task is done")
+				try:
+					WATCH_REF["w"].notifier.info("😴 "+tr("Rest mode because of a task: camera and detection pause until the task is done.",cur_lang()),title="MoveEye")
+				except Exception:
+					pass
+		elif not runs and REST_RT["batch"]:
+			REST_RT["batch"]=False
+			if toolmode_on()and TOOLMODE.get("auto"):
+				toolmode_set(0,"task done")
+				log_event("sys","Rest mode ended: no task runs any more")
+	finally:
+		REST_RT["lock"].release()
 
 
 def pause_program(minutes, source="web"):
@@ -35702,7 +35753,8 @@ class MotionWatch:
 	def toolmode_frame(self):
 		img=np.zeros((360,640,3),np.uint8)
 		cv2.putText(img,"|| TOOL MODE",(150,150),cv2.FONT_HERSHEY_SIMPLEX,1.1,(0,200,255),3)
-		cv2.putText(img,"monitoring paused until "+datetime.fromtimestamp(TOOLMODE["until"]).strftime("%H:%M"),(150,195),
+		cv2.putText(img,"monitoring paused until it is ended"if TOOLMODE.get("endless")else
+					"monitoring paused until "+datetime.fromtimestamp(TOOLMODE["until"]).strftime("%H:%M"),(150,195),
 					cv2.FONT_HERSHEY_SIMPLEX,0.7,(230,230,230),2)
 		cv2.putText(img,"all computing power for the tools",(150,230),cv2.FONT_HERSHEY_SIMPLEX,0.55,(200,200,200),1)
 		return img
@@ -52077,6 +52129,8 @@ class App:
 				self.badges["b_count"].bind("<Button-1>",lambda e:self._reset_count())
 			if "b_update"in self.badges:
 				self.badges["b_update"].bind("<Button-1>",lambda e:self._upd_new())
+			if "b_fps"in self.badges and callable(getattr(self,"_rest_hint",None)):
+				self.badges["b_fps"].bind("<Button-1>",lambda e:self._rest_hint());self.badges["b_fps"].config(cursor="hand2")
 			self.badge_f.bind("<Configure>",self._flow)
 			self.root.after(50,self._flow)
 		if getattr(self,"_kopf_folded",False):
@@ -52336,6 +52390,8 @@ class App:
 				sysf=self._card(mid,tr("SYSTEM · CPU"));sysf.grid(row=0,column=col,sticky="nsew",padx=(10 if col else 0,0))
 				mid.columnconfigure(col,weight=1)
 				self.l_cpu=ttk.Label(sysf,text="–",style="Stat.TLabel");self.l_cpu.pack(anchor="w")
+				if callable(getattr(self,"_rest_hint",None)):
+					self.l_cpu.bind("<Button-1>",lambda e:self._rest_hint());self.l_cpu.config(cursor="hand2")
 				self.p_cpu=ttk.Progressbar(sysf,maximum=100,style="CpuG.Horizontal.TProgressbar");self.p_cpu.pack(fill="x",pady=(2,4))
 				self.cpu_canvas=tk.Canvas(sysf,height=60,bg=C["field"],bd=0,highlightthickness=0);self.cpu_canvas.pack(fill="x")
 				self.l_cpu_info=ttk.Label(sysf,text="",style="Mut.TLabel");self.l_cpu_info.pack(anchor="w",pady=(4,0))
@@ -73542,7 +73598,13 @@ def _kopf_view_menu(self, x=None, y=None):
 	if self.tab=="live":
 		page.append(("◫",tr("View of the live page …"),self._tkv_dialog))
 	h3(mn["page"]);rows(page)
-	h3(mn["general"]);rows([("◐",tr("Light / dark / red light"),self.toggle_theme),("◉",tr("Show all"),self.show_all)])
+	gen=[("◐",tr("Light / dark / red light"),self.toggle_theme),("◉",tr("Show all"),self.show_all)]
+	if callable(getattr(self,"_rest_row",None)):
+		try:
+			gen.append(self._rest_row())
+		except Exception:
+			pass
+	h3(mn["general"]);rows(gen)
 
 	lists={lid:(sym,tr(en))for lid,sym,en in((b["id"],b["sym"],b["texts"]["en"])for b in MWK_KOPF["listen"])}
 	grp={lid:[]for lid in lists}
@@ -117401,6 +117463,267 @@ mf_selftest = _zd_fn('639zzzzzzzzzz_menue_fenster/mf_selftest()')
 
 
 SELFTEST_EXTRA.append(("Menu rebuild: the window like the web page (639zzzzzzzzzz)", mf_selftest))
+
+
+
+
+
+
+
+
+
+
+
+REST_CHOICES = (30, 60, 180, "endless")
+REST_PATHS = ("/api/rest",)
+APPKEY_DENY_PATHS.update(REST_PATHS)
+LOCK_DENY_PATHS.update(REST_PATHS)
+
+
+_HX_RUHE = _zd('639zzzzzzzzzzr_ruhemodus/HX_RUHE', _zd_hx_en((
+	'Rest mode',
+	'Watch again',
+	'Watch again now',
+	'30 min',
+	'1 h',
+	'3 h',
+	'until I end it',
+	'until you end it',
+	'Close',
+	'How long should MoveEye rest?',
+	'rest-what',
+	'rest-armed-q',
+	'MoveEye is resting until {time}.',
+	'MoveEye is resting until you end it.',
+	'MoveEye is resting because of a task – it watches again when the task is done.',
+	'The computer is very busy.',
+	'Rest mode because of a task: camera and detection pause until the task is done.',
+	'Only for the administrator',
+)))
+for _k, _v in _HX_RUHE.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+def rest_tx():
+	""
+	out={"de":{k:DE.get(k,k)for k in _HX_RUHE}}
+	for L in("fr","it","rm"):
+		out[L]={k:TRX[L].get(k)or(DE.get(k,k)if L=="rm"else k)for k in _HX_RUHE}
+	out["en"]={"rest-what":"Camera, detection and alarms rest – the computer gets free (e.g. for a task or the games). "
+							  "Afterwards MoveEye watches again by itself.",
+				 "rest-armed-q":"The protection is on – in rest mode there are no alarms. Switch it on anyway?"}
+	return out
+
+
+def rest_state():
+	st=toolmode_state()
+	st.update(ok=True,choices=list(REST_CHOICES))
+	return st
+
+
+def rest_api(d, source="web"):
+	""
+	m=(d or{}).get("minutes")
+	if m!="endless":
+		try:
+			m=int(m)
+		except(TypeError,ValueError):
+			return False,"not a number"
+		if m!=0 and m not in REST_CHOICES and not 5<=m<=720:
+			return False,"not a number"
+	return toolmode_set(m,source)
+
+
+_role_allows_rest = role_allows
+
+
+
+def role_allows(role, path, method, d, perms=None):
+	if role!="admin"and path in REST_PATHS:
+		return False
+	return _role_allows_rest(role,path,method,d,perms)
+
+
+_smalltv_routes_rest = smalltv_routes
+
+
+
+def smalltv_routes(app, reply, body):
+	_smalltv_routes_rest(app,reply,body)
+	from flask import request,g
+
+	@app.route("/api/rest",methods=["GET","POST"])
+	def api_rest():
+		d=body()if request.method=="POST"else{}
+		L=norm_lang(request.args.get("lang")or d.get("lang")or CFG.get("lang"))
+		if getattr(g,"role","admin")!="admin"or getattr(g,"appkey",None)or CFG.get("lock_on"):
+			return reply({"ok":False,"error":tr("Only for the administrator",L)},403)
+		if request.method=="POST":
+			ok,err=rest_api(d,"web "+(request.remote_addr or "?"))
+			st=rest_state()
+			st.update(ok=ok,error=tr_err(err,L)if err else None)
+			return reply(st,200 if ok else 400)
+		return reply(rest_state())
+
+
+RUHE_JS = _zd('639zzzzzzzzzzr_ruhemodus/RUHE_JS', "")
+
+_render_page_before_rest = render_page
+
+
+
+def render_page(page, active):
+	"""
+"""
+	out=_render_page_before_rest(page,active)
+	if 'class="hdr-ctl'not in out or 'id="mwr-js"'in out:
+		return out
+	tag=("<script>window.MWR_TX="+json.dumps(rest_tx(),ensure_ascii=False).replace("</","<\\/")+";</script>"+RUHE_JS)
+	i=out.rfind("</body>")
+	return out[:i]+tag+out[i:]if i>=0 else out+tag
+
+
+
+def _rest_tk_text():
+	st=toolmode_state()
+	if not st["on"]:
+		return ""
+	if st["auto"]:
+		return tr("MoveEye is resting because of a task – it watches again when the task is done.")
+	if st["endless"]:
+		return tr("MoveEye is resting until you end it.")
+	return trf("MoveEye is resting until {time}.",time=datetime.fromtimestamp(st["until"]).strftime("%H:%M"))
+
+
+def _rest_tk_set(self, minutes, win=None):
+	if minutes and CFG.get("armed")and not messagebox.askyesno("MoveEye",tr("rest-armed-q"),parent=win or self.root):
+		return
+	ok,err=rest_api({"minutes":minutes},"window")
+	try:
+		if win is not None:
+			win.destroy()
+	except Exception:
+		pass
+	try:
+		self._status(("😴 "+tr("Rest mode")if minutes else "👁 "+tr("Watch again"))if ok else tr(err or "?"))
+	except Exception:
+		pass
+
+
+def _rest_tk_dialog(self, hint=False):
+	""
+	if CFG.get("lock_on"):
+		try:
+			self._status(tr("Only for the administrator"))
+		except Exception:
+			pass
+		return None
+	st=toolmode_state()
+	w=tk.Toplevel(self.root);w.configure(bg=C["panel"]);w.transient(self.root)
+	w.title("👁 "+tr("Watch again")if st["on"]else "😴 "+tr("Rest mode"))
+	hd=tk.Frame(w,bg=C["panel"]);hd.pack(fill="x",padx=12,pady=(10,4))
+	tk.Label(hd,text=w.title(),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",12,"bold")).pack(side="left")
+	ttk.Button(hd,text="×",style="Sec.TButton",width=3,command=w.destroy).pack(side="right")
+	if hint:
+		cpu,temp=st.get("cpu"),st.get("temp")
+		hot=(cpu is not None and cpu>=85)or(temp is not None and temp>=80)
+		line=("CPU %.0f %%"%cpu if cpu is not None else "CPU –")+(" · %.0f °C"%temp if temp is not None else "")
+		tk.Label(w,text=line+("\n"+tr("The computer is very busy.")if hot else ""),bg=C["panel"],fg=C["red"]if hot else C["txt"],
+				 font=("DejaVu Sans",10,"bold"),justify="left").pack(anchor="w",padx=12)
+	if st["on"]:
+		tk.Label(w,text=_rest_tk_text(),bg=C["panel"],fg=C["txt"],wraplength=340,justify="left").pack(anchor="w",padx=12,pady=6)
+		ttk.Button(w,text="👁 "+tr("Watch again now"),command=lambda:_rest_tk_set(self,0,w)).pack(fill="x",padx=12,pady=(0,12))
+	else:
+		tk.Label(w,text=tr("rest-what"),bg=C["panel"],fg=C["mut"],wraplength=340,justify="left").pack(anchor="w",padx=12,pady=6)
+		tk.Label(w,text=tr("How long should MoveEye rest?"),bg=C["panel"],fg=C["txt"]).pack(anchor="w",padx=12)
+		g=tk.Frame(w,bg=C["panel"]);g.pack(fill="x",padx=12,pady=(6,12))
+		for i,(m,k)in enumerate(((30,"30 min"),(60,"1 h"),(180,"3 h"),("endless","until I end it"))):
+			ttk.Button(g,text=tr(k),command=lambda m=m:_rest_tk_set(self,m,w)).grid(row=i//2,column=i%2,sticky="ew",padx=3,pady=3)
+			g.columnconfigure(i%2,weight=1)
+	w.bind("<Escape>",lambda e:w.destroy())
+	return w
+
+
+def _rest_row(self):
+	""
+	on=toolmode_on()
+	return("👁"if on else "😴",tr("Watch again")if on else tr("Rest mode"),lambda:_rest_tk_dialog(self))
+
+
+App._rest_row = _rest_row
+App._rest_hint = lambda self: _rest_tk_dialog(self, hint=True)
+App._rest_dialog = _rest_tk_dialog
+
+
+
+HELP_RUHE = _zd('639zzzzzzzzzzr_ruhemodus/HELP_RUHE', _ZDDict())
+
+
+def _help_rest(doc, lang):
+	i=doc.find('<section id="system"')
+	if i<0 or 'id="rest-help"'in doc:
+		return doc
+	j=doc.find("</section>",i)
+	return doc[:j]+HELP_RUHE[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en_rest = HELP_PAGE.find('<div lang="en">')
+if _hp_en_rest > 0:
+	HELP_PAGE=_help_rest(HELP_PAGE[:_hp_en_rest],"de")+_help_rest(HELP_PAGE[_hp_en_rest:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_rest(HELP_X[_L],_L)
+
+
+rest_selftest = _zd_fn('639zzzzzzzzzzr_ruhemodus/rest_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Rest mode: duration, automatic with a Pi task, protection on ends it (639zzzzzzzzzzr)", rest_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

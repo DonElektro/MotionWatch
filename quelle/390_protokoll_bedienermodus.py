@@ -576,37 +576,84 @@ def _base_args():
 
 
 PAUSE_CHOICES = (5, 15, 30, 60, 120, 240, 480, 720)
-TOOLMODE = {"until": 0.0, "by": "", "since": 0.0}         # tool mode: camera, detection and AI rest - the tools get the computer
+TOOLMODE = {"until": 0.0, "by": "", "since": 0.0, "auto": False, "endless": False}   # tool mode = «😴 Ruhemodus»: camera, detection and AI rest - the tools get the computer
+REST_ENDLESS_S = 30 * 86400                                # 4.46 «until I end it»: 30 days (the clock guard 140 moves it like the other timers)
+REST_AUTO_MIN = 300                                        # 4.46 automatic rest for a Pi task: at most 5 h (the longest task limit is 4 h)
 
 
 def toolmode_on():
     return time.time() < TOOLMODE["until"]
 
 
-def toolmode_set(minutes, source="web"):
+def toolmode_set(minutes, source="web", auto=False):
     """minutes > 0: MoveEye rests (no camera, no detection, no alarms) and comes back by itself after the time.
-    0: back now. The web page and the tools keep running."""
-    try:
-        minutes = int(minutes)
-    except (TypeError, ValueError):
-        return False, "not a number"
-    if minutes <= 0:
+    "endless" (4.46): until somebody ends it (or the protection is switched on, 639zzzzzzzzzzr). 0: back now.
+    auto=True: switched on by the automatic of a Pi task (only that one ends it again by itself). The web page and the tools keep running."""
+    endless = minutes == "endless"
+    if not endless:
+        try:
+            minutes = int(minutes)
+        except (TypeError, ValueError):
+            return False, "not a number"
+    if not endless and minutes <= 0:
         if toolmode_on():
             TOOLMODE["until"] = 0.0
             log_event("sys", f"Tool mode ended by {source} - monitoring runs again")
+        TOOLMODE.update(auto=False, endless=False)
         return True, ""
-    if minutes > 720:
+    if not endless and minutes > 720:
         return False, "not a number"
     was = toolmode_on()
-    TOOLMODE.update(until=time.time() + minutes * 60, by=source, since=TOOLMODE["since"] if was else time.time())
-    log_event("sys", f"Tool mode for {minutes} min by {source}: monitoring paused until {datetime.fromtimestamp(TOOLMODE['until']).strftime('%H:%M')}")
+    TOOLMODE.update(until=time.time() + (REST_ENDLESS_S if endless else minutes * 60), by=source,
+                    since=TOOLMODE["since"] if was else time.time(), auto=bool(auto), endless=endless)
+    if endless:
+        log_event("sys", f"Tool mode by {source}: monitoring paused until it is ended")
+    else:
+        log_event("sys", f"Tool mode for {minutes} min by {source}: monitoring paused until {datetime.fromtimestamp(TOOLMODE['until']).strftime('%H:%M')}")
     return True, ""
 
 
 def toolmode_state():
     on = toolmode_on()
     return {"on": on, "until": TOOLMODE["until"] if on else 0, "since": TOOLMODE["since"] if on else 0, "cpu": STATE.get("cpu"),
-            "temp": STATE.get("cpu_temp"), "armed": bool(CFG["armed"])}
+            "temp": STATE.get("cpu_temp"), "armed": bool(CFG["armed"]), "by": TOOLMODE.get("by", "") if on else "",
+            "auto": bool(on and TOOLMODE.get("auto")), "endless": bool(on and TOOLMODE.get("endless"))}
+
+
+REST_RT = {"batch": False, "armed": None, "lock": threading.Lock()}
+
+
+def rest_tick():
+    """4.46 (owner 06.12.2026), once a second from the scheduler (030):
+    * protection switched on (off -> on) -> the rest mode ends at once (protection first; a task runs on throttled, 639zzzzzzzt)
+    * a Pi task starts while the protection is off and MoveEye watches -> rest mode by itself (log + push «Rest mode because of a task»)
+    * no task runs any more -> the rest mode ends - only when the automatic switched it on (a rest mode chosen by hand stays)"""
+    if not REST_RT["lock"].acquire(False):
+        return
+    try:
+        armed = bool(CFG.get("armed"))
+        was, REST_RT["armed"] = REST_RT["armed"], armed
+        if armed and was is False and toolmode_on():
+            toolmode_set(0, "protection on")
+            log_event("sys", "Rest mode ended: the protection was switched on")
+        pc = globals().get("PC")
+        runs = bool(isinstance(pc, dict) and pc.get("runs"))
+        if runs and not REST_RT["batch"]:
+            REST_RT["batch"] = True
+            if not armed and not toolmode_on():
+                toolmode_set(REST_AUTO_MIN, "task", auto=True)
+                log_event("sys", "Rest mode because of a task: camera and detection pause until the task is done")
+                try:
+                    WATCH_REF["w"].notifier.info("😴 " + tr("Rest mode because of a task: camera and detection pause until the task is done.", cur_lang()), title="MoveEye")
+                except Exception:
+                    pass
+        elif not runs and REST_RT["batch"]:
+            REST_RT["batch"] = False
+            if toolmode_on() and TOOLMODE.get("auto"):
+                toolmode_set(0, "task done")
+                log_event("sys", "Rest mode ended: no task runs any more")
+    finally:
+        REST_RT["lock"].release()
 
 
 def pause_program(minutes, source="web"):

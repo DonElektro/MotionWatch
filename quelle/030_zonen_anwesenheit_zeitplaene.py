@@ -1096,6 +1096,10 @@ class Scheduler:
                 night_guard_tick()                      # 2.98.9: «Heute Nacht bewachen» ends with the night time
             except Exception as e:                      # never let the scheduler thread die
                 log_event("sys", f"Scheduler error: {e}")
+            try:
+                rest_tick()                             # 4.46: rest mode - protection on ends it, a Pi task starts / ends it (390)
+            except Exception as e:
+                log_event("sys", f"Rest mode: {e}"[:150])
             time.sleep(1.0)
 
 
