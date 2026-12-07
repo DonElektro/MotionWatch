@@ -35,3 +35,7 @@
 ## Wie testen
 
 Wie Teil 1, dazu `python3 werkzeuge/menue_faustregel_test.py` und, wenn es nicht zu lange dauert, `python3 werkzeuge/web_rauchtest.py`.
+
+## Ergebnis (MoveEye)
+
+- nicht fertig: Nicht fertig: Teil 1 ist nicht fertig. Der erste Startschritt endete mit Exit 1 («Keine Einsendung für gefunden.»). Wie der Auftrag es verlangt, habe ich danach · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_menue-web-2` · Kosten $0.0969 · 07.12.2026 03:34
