@@ -1922,9 +1922,9 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Funktionen: `ccg_mood`, `ccg_split`, `ccg_req_face`, `cc_messages`, `cc_ask`, `cc_job_view`, `cc_conv_view`, `ccv_units`, `cc_state`, `render_page`, `_help_ccg`, `ccg_selftest`
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_conv_view, cc_job_view, cc_messages …); 639zzzzk_claude_sprache (ccv_block, ccv_units)
 
-### `639zzzzk_claude_zz_kosten.py` · 1085 Zeilen
+### `639zzzzk_claude_zz_kosten.py` · 1216 Zeilen
 Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Schlüssel): Kosten jeder Antwort aus «usage» und einer Preistabelle, Monatsbudget mit Stichtag, Warnung bei 80 %, Sperre bei 0 mit einmaligem Übersteuern durch den Administrator, Seite /claude/kosten.
-- Funktionen: `ck_file`, `ck_load`, `ck_save`, `ck_parse_prices`, `ck_prices`, `ck_price_for`, `ck_cost`, `ck_period`, `ck_sum`, `ck_status`, `ck_blocked`, `ck_ovr_here`, `ck_take_override`, `ck_out_msg`, `ck_date`, `ck_push`, `ck_check_warn`, `ck_record`, `ck_usage_body`, `_ck_more`, `_ck_block`, `_ck_oa`, `_ck_collector`, `_blinki_stream`, `ck_local_confirm`, `cc_ask`, `_cc_on_event`, `_cc_call_once`, `blinki_cloud_ready`, `blinki_ask`, `blinki_job_new`, `blinki_answer`, `bks_cloud`, `blinki_page_state`, `ck_brief`, `ck_history`, `ck_models_unpriced`, `ck_view`, `_ck_num`, `ck_set`, `ck_arm`, `ck_reason_tr`, `smalltv_routes`, `render_page`, `_ck_tk_more_bar`, `_help_ck`, `ck_selftest`
+- Funktionen: `ck_file`, `ck_load`, `ck_save`, `ck_parse_prices`, `ck_prices`, `ck_price_for`, `ck_cost`, `ck_period`, `ck_sum`, `ck_status`, `ck_blocked`, `ck_ovr_here`, `ck_take_override`, `ck_out_msg`, `ck_date`, `ck_push`, `ck_check_warn`, `ck_record`, `ck_usage_body`, `_ck_more`, `_ck_block`, `_ck_oa`, `_ck_collector`, `_blinki_stream`, `ck_local_confirm`, `cc_ask`, `_cc_on_event`, `_cc_call_once`, `blinki_cloud_ready`, `blinki_ask`, `blinki_job_new`, `blinki_answer`, `bks_cloud`, `blinki_page_state`, `ck_brief`, `ck_gauge`, `ck_history`, `ck_models_unpriced`, `ck_view`, `_ck_num`, `ck_set`, `ck_arm`, `ck_reason_tr`, `smalltv_routes`, `render_page`, `_ck_tk_more_bar`, `_help_ck`, `ck_selftest`
 - Routen: `/claude/kosten`, `/api/cloud/kosten (POST)`
 - Einstellungen: `cloud_budget_usd`, `cloud_budget_day`, `cloud_chf_rate`, `cloud_prices`, `cloud_ws_usd`, `cloud_cx_usd`
 - nutzt: 639zzzzk_blinki_kern (BlinkiEngineError, _blinki_stream, blinki_answer, blinki_job_new); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_ask, cc_cloud_ok); 130_scharf_profile_modi (arm); 639zzzzk_blinki_web (blinki_page_state); 639zzzzk_blinki_wissen (blinki_ask); 639zzzzk_blinki_y_cloud (blinki_cloud_ready); 639zzzzk_blinki_zzz_steuern (bks_cloud); 639zzzzk_claude_werkzeuge (ccf_phrase_ok)
@@ -2296,6 +2296,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `claude_chat_test.py` – Test «Chatten mit Claude» (Teil 639zzzzk_claude_chat) und «⚙️ Blinki einstellen» einklappbar – ohne echten Cloud-Dienst, ohne Internet.
 - `claude_fuehrer_test.py` – Test «Claude-Führer» 🤖 (Teil 639zzzzk_claude_zzz_fuehrer) – ohne echten Cloud-Dienst, ohne Internet. Eine Ersatz-Cloud (Anthropic
 - `claude_gesicht_test.py` – Test «Claude als Gesicht» (Teil 639zzzzk_claude_zz_gesicht) – Ersatz-Cloud, nie das echte Internet, Browser Handy 390 × 844.
+- `claude_guthaben_test.py` – Test Guthaben-Balken (Teil 639zzzzk_claude_zz_kosten, Besitzer 07.12.2026) – Ersatz-Cloud, nie das echte Internet.
 - `claude_internet_test.py` – Test «Chatten mit Claude»: Internetzugang (Teil 639zzzzk_claude_y_internet) – ohne echten Dienst, nie das echte Internet.
 - `claude_kosten_test.py` – Test Cloud-Kosten (Teil 639zzzzk_claude_zz_kosten) – mit Ersatz-Cloud, nie das echte Internet.
 - `claude_lesen_test.py` – Test «Chatten mit Claude»: Werkzeuge «nur lesen» (Teil 639zzzzk_claude_zzzz_lesen) – Ersatz-Cloud, nie das echte Internet.
