@@ -348,7 +348,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_46_0.zip"
-ZD_SHA256 = "82d26f68cc958af5fbf5a881fe0bc988fc191de6c2f898e033c4da7164e57043"
+ZD_SHA256 = "dd91975afa039ae5dce103fc52f05b3812767ff4683dcdc67ed43fc943cd5b36"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -114282,6 +114282,459 @@ for _k, _v in _HX_PC.items():
 	DE.setdefault(_k,_v[0])
 	for _i,_L in enumerate(("fr","it","rm")):
 		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TSC_TICK_S = 6 * 3600.0
+TSC_FIRST_S = 45.0
+TSC_RENEW_DAYS = 30
+TSC_PATHS = ("/api/ts_cert",)
+TSC = {"lock": threading.Lock(), "busy": False, "err": "", "t": 0.0, "name": "", "domains": None, "auto": False}
+APPKEY_DENY_PATHS.update(TSC_PATHS)
+LOCK_DENY_PATHS.update(TSC_PATHS)
+
+
+def tsc_files():
+	return os.path.join(DATA_DIR,"tailscale_cert.pem"),os.path.join(DATA_DIR,"tailscale_key.pem")
+
+
+def tsc_on():
+	if not CFG.get("ts_cert",True):
+		return False
+	try:
+		if HOST.get("on"):
+			return False
+	except NameError:
+		pass
+	return True
+
+
+def tsc_until(cert):
+	""
+	try:
+		import ssl
+		return float(ssl.cert_time_to_seconds(ssl._ssl._test_decode_cert(cert)["notAfter"]))
+	except Exception:
+		pass
+	try:
+		import datetime as _dt
+		from cryptography import x509
+		with open(cert,"rb")as f:
+			c=x509.load_pem_x509_certificate(f.read())
+		na=getattr(c,"not_valid_after_utc",None)or c.not_valid_after.replace(tzinfo=_dt.timezone.utc)
+		return na.timestamp()
+	except Exception:
+		return 0.0
+
+
+def tsc_name_of(cert):
+	""
+	try:
+		import ssl
+		d=ssl._ssl._test_decode_cert(cert)
+		return[v for k,v in d.get("subjectAltName",())if k=="DNS"]
+	except Exception:
+		return[]
+
+
+def tsc_valid(cert, key, min_s=86400.0):
+	""
+	if not(os.path.isfile(cert)and os.path.isfile(key)):
+		return False
+	if tsc_until(cert)-time.time()<min_s:
+		return False
+	try:
+		import ssl
+		ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(cert,key)
+		return True
+	except Exception:
+		return False
+
+
+def tsc_status_json():
+	""
+	exe=shutil.which("tailscale")
+	if not exe:
+		return "",None
+	rc,out,_e=_run([exe,"status","--json"],timeout=10)
+	try:
+		j=json.loads(out or "{}")
+	except ValueError:
+		return "",None
+	if rc!=0 or str(j.get("BackendState")or "")!="Running":
+		return "",None
+	name=str((j.get("Self")or{}).get("DNSName")or "").rstrip(".")[:120]
+	doms=j.get("CertDomains")
+	return name,[str(x).rstrip(".")for x in doms]if isinstance(doms,list)else[]
+
+
+_TSC_KEY_RE = r"-----BEGIN ([A-Z ]*)PRIVATE KEY-----.+?-----END \1PRIVATE KEY-----"
+
+
+def tsc_split_pem(out):
+	""
+	certs=re.findall(r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----",out or "",re.S)
+	km=re.search(_TSC_KEY_RE,out or "",re.S)
+	if not certs or not km:
+		return "",""
+	return "\n".join(certs)+"\n",km.group(0)+"\n"
+
+
+def _tsc_user():
+	try:
+		import getpass
+		return getpass.getuser()
+	except Exception:
+		return "USER"
+
+
+TSC_RIGHTS = "MoveEye has no rights for «tailscale cert» - once in a terminal: sudo tailscale set --operator="
+TSC_HTTPS = "In Tailscale switch on «HTTPS Certificates» (admin console → DNS)"
+
+
+def tsc_why(out):
+	""
+	low=(out or "").lower()
+	if any(x in low for x in("password is required","terminal is required","not in the sudoers","access denied","permission denied","operator")):
+		return TSC_RIGHTS+_tsc_user()
+	if "https"in low and("enable"in low or "support"in low or "not configured"in low):
+		return TSC_HTTPS
+	if low=="timeout":
+		return "Tailscale took too long - try again later"
+	return "Tailscale could not give a certificate"
+
+
+def _tsc_write(path, data):
+	tmp=path+".tmp"
+	fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+	with os.fdopen(fd,"w")as f:
+		f.write(data)
+	os.chmod(tmp,0o600)
+	os.replace(tmp,path)
+
+
+def tsc_fetch():
+	""
+	name,doms=tsc_status_json()
+	TSC.update(name=name,domains=doms)
+	if not name:
+		return False,"Tailscale is not installed or not connected"
+	if doms is not None and name not in doms:
+		return False,TSC_HTTPS
+	exe=shutil.which("tailscale")
+	args=[exe,"cert","--cert-file","-","--key-file","-",name]
+	root=hasattr(os,"geteuid")and os.geteuid()==0
+	last=""
+	for cmd in([args]if root else[args,[shutil.which("sudo")or "sudo","-n"]+args]):
+		rc,out,err=_run(cmd,timeout=120)
+		if rc==0:
+			cpem,kpem=tsc_split_pem(out)
+			if cpem:
+				cert,key=tsc_files()
+				os.makedirs(DATA_DIR,exist_ok=True)
+				tc,tk_=cert+".new",key+".new"
+				try:
+					_tsc_write(tc,cpem)
+					_tsc_write(tk_,kpem)
+					if not tsc_valid(tc,tk_,0):
+						return False,"Tailscale could not give a certificate"
+					os.replace(tk_,key)
+					os.replace(tc,cert)
+				finally:
+					for p in(tc,tk_):
+						try:
+							os.remove(p)
+						except OSError:
+							pass
+				return True,""
+			last="no certificate in the output"
+		else:
+			last="timeout"if rc==124 else(err or "")[-300:]
+	return False,tsc_why(last)
+
+
+def tsc_apply(cert, key):
+	""
+	n=0
+	for which,w in list(WEBSRV.items()):
+		srv=w.get("srv")
+		if srv is None or getattr(srv,"ssl_context",None)is None:
+			continue
+		try:
+			from werkzeug.serving import load_ssl_context
+			sc=load_ssl_context(cert,key)
+			try:
+				srv.socket.context=sc
+			except AttributeError:
+				pass
+			if getattr(srv.socket,"context",None)is not sc:
+				srv.socket._context=sc
+			if getattr(srv.socket,"context",None)is not sc:
+				raise RuntimeError("context not switched - takes effect at the next start")
+			srv.ssl_context=sc
+			w["ctx"]=(cert,key)
+			n+=1
+		except Exception as e:
+			log_event("web",f"Certificate could not be switched ({which}): {e}"[:200])
+	return n
+
+
+def tsc_using():
+	""
+	cert,_k=tsc_files()
+	return any(isinstance(w.get("ctx"),tuple)and w["ctx"][0]==cert for w in list(WEBSRV.values()))
+
+
+def tsc_check(force=False):
+	""
+	if not tsc_on()or WEB_OPTS.get("cert"):
+		return False,""
+	with TSC["lock"]:
+		if TSC["busy"]:
+			return False,"busy"
+		TSC["busy"]=True
+	try:
+		cert,key=tsc_files()
+		name=TSC["name"]or tsc_status_json()[0]
+		need=force or not tsc_valid(cert,key,TSC_RENEW_DAYS*86400.0)or bool(name and name not in tsc_name_of(cert))
+		ok,why=True,""
+		if need:
+			ok,why=tsc_fetch()
+			log_event("web","Tailscale certificate "+("fetched for https://"+TSC["name"]if ok else "not fetched: "+why))
+		if tsc_valid(cert,key)and(not TSC["name"]or TSC["name"]in tsc_name_of(cert)):
+			if not tsc_using()and tsc_apply(cert,key):
+				log_event("web","Secure page now uses the Tailscale certificate (no browser warning on https://"+(TSC["name"]or "?")+")")
+		elif tsc_using():
+			sc=_ensure_cert_tsc()
+			if sc and sc[0]:
+				tsc_apply(*sc)
+				log_event("web","Tailscale certificate no longer usable - back to the self-signed certificate")
+		TSC.update(err=""if ok else why,t=time.time())
+		return ok,why
+	except Exception as e:
+		TSC.update(err="Tailscale could not give a certificate",t=time.time())
+		log_event("web",f"Tailscale certificate: {e.__class__.__name__}")
+		return False,"Tailscale could not give a certificate"
+	finally:
+		TSC["busy"]=False
+
+
+def _tsc_worker():
+	time.sleep(TSC_FIRST_S)
+	while True:
+		try:
+			if tsc_on()and shutil.which("tailscale")and(WEB_OPTS.get("https")or CFG.get("https_extra",True)):
+				tsc_check()
+		except Exception:
+			pass
+		time.sleep(TSC_TICK_S)
+
+
+
+_ensure_cert_tsc = ensure_cert
+
+
+
+def ensure_cert():
+	if not(WEB_OPTS["cert"]and WEB_OPTS["key"]):
+		try:
+			if tsc_on():
+				cert,key=tsc_files()
+				if tsc_valid(cert,key):
+					return cert,key
+		except Exception:
+			pass
+	return _ensure_cert_tsc()
+
+
+
+def tsc_state(lang=None):
+	L=norm_lang(lang)if lang else cur_lang()
+	cert,key=tsc_files()
+	has=tsc_valid(cert,key,0)
+	until=tsc_until(cert)if has else 0
+	name=TSC["name"]or(tsc_name_of(cert)or[""])[0]
+	port=STATE.get("https_port")or(CFG.get("web_port")if WEB_OPTS.get("https")else None)
+	using=tsc_using()
+	url=f"https://{name}:{port}/"if name and port and using else ""
+	if using:
+		text=tr("Tailscale certificate (no browser warning)",L)+" · "+tr("valid until",L)+" "+time.strftime("%Y-%m-%d",time.localtime(until))
+	else:
+		text=tr("self-signed certificate (the browser warns)",L)
+	return{"ok":True,"using":using,"has":has,"name":name,"port":port,"url":url,"until":int(until),"busy":bool(TSC["busy"]),
+			"on":tsc_on(),"installed":bool(shutil.which("tailscale")),"text":text,"hint":""if using else tr(TSC_HTTPS,L),
+			"err":tr(TSC["err"],L)if TSC["err"]and not using else "",
+			"t":{"title":tr("Certificate",L),"btn":tr("🔄 Get certificate now",L),"addr":tr("Address without warning",L),
+				  "busy":tr("getting the certificate …",L),"copy":tr("Copy",L),"missing":tr("Tailscale is not installed or not connected",L)}}
+
+
+
+_role_allows_tsc = role_allows
+
+
+
+def role_allows(role, path, method, d, perms=None):
+	if role!="admin"and path in TSC_PATHS:
+		return False
+	return _role_allows_tsc(role,path,method,d,perms)
+
+
+_smalltv_routes_tsc = smalltv_routes
+
+
+
+def smalltv_routes(app, reply, body):
+	_smalltv_routes_tsc(app,reply,body)
+	from flask import request,g
+
+	@app.route("/api/ts_cert",methods=["GET","POST"])
+	def api_ts_cert():
+		d=body()if request.method=="POST"else{}
+		L=norm_lang(request.args.get("lang")or d.get("lang")or CFG.get("lang"))
+		if getattr(g,"role","admin")!="admin"or getattr(g,"appkey",None)or CFG.get("lock_on"):
+			return reply({"ok":False,"error":tr("Only for the administrator",L)},403)
+		if request.method=="POST"and not TSC["busy"]:
+			threading.Thread(target=tsc_check,args=(True,),daemon=True,name="ts-cert").start()
+			time.sleep(0.2)
+		return reply(tsc_state(L))
+
+	if not TSC["auto"]and tsc_on()and not os.environ.get("MW_NO_TS_CERT"):
+		TSC["auto"]=True
+		threading.Thread(target=_tsc_worker,daemon=True,name="ts-cert-auto").start()
+
+
+
+_HX_TSC = _zd_hxk('639zzzzzzzt_tailscale_zert/HX_TSC', [
+	('Certificate', 'Zertifikat'),
+	('Tailscale certificate (no browser warning)', 'Tailscale-Zertifikat (keine Warnung im Browser)'),
+	('valid until', 'gültig bis'),
+	('self-signed certificate (the browser warns)', 'selbst ausgestelltes Zertifikat (der Browser warnt)'),
+	(TSC_HTTPS, 'In Tailscale «HTTPS Certificates» einschalten (Verwaltung → DNS)'),
+	('🔄 Get certificate now', '🔄 Zertifikat jetzt holen'),
+	('Address without warning', 'Adresse ohne Warnung'),
+	('getting the certificate …', 'Zertifikat wird geholt …'),
+	('Tailscale is not installed or not connected', 'Tailscale ist nicht installiert oder nicht verbunden'),
+	('Tailscale took too long - try again later', 'Tailscale hat zu lange gebraucht – später nochmals versuchen'),
+	('Tailscale could not give a certificate', 'Tailscale konnte kein Zertifikat geben'),
+])
+_HX_TSC_RIGHTS = ("MoveEye hat keine Rechte für «tailscale cert» – einmal im Terminal: sudo tailscale set --operator=",
+				  "MoveEye n’a pas les droits pour «tailscale cert» – une fois dans un terminal : sudo tailscale set --operator=",
+				  "MoveEye non ha i permessi per «tailscale cert» – una volta in un terminale: sudo tailscale set --operator=",
+				  "MoveEye n’ha nagins dretgs per «tailscale cert» – ina giada en in terminal: sudo tailscale set --operator=")
+_HX_TSC[TSC_RIGHTS + _tsc_user()] = tuple(x + _tsc_user() for x in _HX_TSC_RIGHTS)
+for _k, _v in _HX_TSC.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+
+TSC_JS = _zd('639zzzzzzzt_tailscale_zert/TSC_JS', "")
+_TSC_SEC = 'if (sec.id === "Web stream") {'
+if _TSC_SEC in WEB_PAGE and "window.tscPanel) tscPanel(d)" not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace(_TSC_SEC,'if (sec.id === "Web stream" && window.tscPanel) tscPanel(d);   // 639zzzzzzzt_tailscale_zert\n    '+_TSC_SEC,1)
+if "window.tscPanel = function" not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace("</body>",TSC_JS+"</body>",1)
+
+
+
+_tsc_tk_build_section_base = App._build_section
+
+
+def _tsc_tk_build_section(self, sec, sbody, settings_parent=None):
+	_tsc_tk_build_section_base(self,sec,sbody,settings_parent)
+	if sec!="Web stream"or CFG.get("lock_on")or not tsc_on():
+		return
+	try:
+		ttk.Label(sbody,text="🔒 "+tr("Certificate"),style="Mut.TLabel").pack(anchor="w",pady=(10,0))
+		lab=ttk.Label(sbody,text="",wraplength=330,justify="left")
+		lab.pack(anchor="w")
+		addr=ttk.Entry(sbody)
+		addr.pack(fill="x",pady=(4,0))
+		hint=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left")
+		hint.pack(anchor="w",pady=(4,0))
+		btn=ttk.Button(sbody,text=tr("🔄 Get certificate now"),
+						 command=lambda:threading.Thread(target=tsc_check,args=(True,),daemon=True,name="ts-cert").start())
+		btn.pack(fill="x",pady=(4,0))
+
+		def paint():
+			if not lab.winfo_exists():
+				return
+			s=tsc_state()
+			lab.config(text=("⏳ "+s["t"]["busy"])if s["busy"]else(s["text"]if s["installed"]else s["t"]["missing"]))
+			addr.config(state="normal")
+			addr.delete(0,"end")
+			addr.insert(0,s["url"]or "–")
+			addr.config(state="readonly")
+			hint.config(text=("👉 "+s["hint"]if s["hint"]and s["installed"]else "")+(("\n⚠ "+s["err"])if s["err"]else ""))
+			btn.config(state="disabled"if s["busy"]or not s["installed"]else "normal")
+			lab.after(2000 if s["busy"]else 15000,paint)
+		paint()
+	except Exception as e:
+		log_event("sys",f"Window: Tailscale certificate: {e}"[:160])
+
+
+
+App._build_section = _tsc_tk_build_section
+
+
+
+HELP_TSC = _zd('639zzzzzzzt_tailscale_zert/HELP_TSC', _ZDDict())
+
+
+def _help_tsc(doc, lang):
+	i=doc.find('<section id="system"')
+	if i<0 or 'id="tsc-help"'in doc:
+		return doc
+	j=doc.find("</section>",i)
+	return doc[:j]+HELP_TSC[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en_tsc = HELP_PAGE.find('<div lang="en">')
+if _hp_en_tsc > 0:
+	HELP_PAGE=_help_tsc(HELP_PAGE[:_hp_en_tsc],"de")+_help_tsc(HELP_PAGE[_hp_en_tsc:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_tsc(HELP_X[_L],_L)
+
+
+
+tsc_selftest = _zd_fn('639zzzzzzzt_tailscale_zert/tsc_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Real https certificate over Tailscale (639zzzzzzzt_tailscale_zert)", tsc_selftest))
 
 
 
