@@ -30,3 +30,7 @@
 - `python3 werkzeuge/bauen.py --pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`
 - Neuer Browser-Test (Pfade ausserhalb abgelehnt, Nicht-Admin bekommt nichts, Karte → Antwort kommt an); Zeile in werkzeuge/ci_tests.txt.
 - Ergebnis in `notiz.md` mit «**Ergebnis:** fertig» oder «teilweise».
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_chat-bilder-fragen` · Kosten $10.2664 · 07.12.2026 22:52
