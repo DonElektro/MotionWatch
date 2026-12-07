@@ -22,3 +22,7 @@ Im Gespräch mit dem Roboter (Avatar, Stimme) gelten dieselben Werkzeuge wie im 
 - Mit dem echten Roboter auf diesem Pi (Besitzer hilft auf Rückfrage): ein Bild, ein Video, ein Fragebogen per Stimme und per Antippen.
 - `python3 werkzeuge/bauen.py --pruefen`; Test für das Erkennen der gesprochenen Antworten (Zahlen/Wörter in 5 Sprachen); Zeile in werkzeuge/ci_tests.txt.
 - Ergebnis in `notiz.md` mit «**Ergebnis:** fertig» oder «teilweise».
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_roboter-bilder-fragen` · Kosten $5.6901 · 07.12.2026 23:20
