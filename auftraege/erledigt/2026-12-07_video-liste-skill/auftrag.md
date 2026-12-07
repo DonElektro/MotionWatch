@@ -35,3 +35,7 @@ Der Workflow `video.yml` trägt neue Themen dort ein (`git add .claude/skills/*/
 
 `python3 werkzeuge/bauen.py`, `python3 werkzeuge/bauen.py --pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`,
 `python3 werkzeuge/videos_holen_test.py`.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_video-liste-skill` · Kosten $1.0751 · 07.12.2026 17:29
