@@ -84,6 +84,11 @@ TEILE_3D = {
     "lhdeckel": ("19", "tilt", 0.5, FARBE_ASA, True, 152),
     "tube": ("", "tilt", 0.5, "#c0c4c8", False, 135),
     "bearing2": ("", "pan", 0.5, "#b0b4b8", False, 105),
+    # 07.12.2026 Runde 12 (geh6-beta-5): Lüfter 30 × 30 × 7,5 des Besitzers statt Active Cooler («cooler» zeigt jetzt den
+    # Lüfter), Lüfterhalter 20 mit Klipsfüssen in den Kühler-Löchern des Pi 5, Luftkanal 21 zum Einlass rechts, Stecker an FAN
+    "fanholder": ("20", "base", 0.4, FARBE_ASA, False, 26),
+    "duct": ("21", "base", 0.6, FARBE_ASA, False, 34),
+    "fanplug": ("", "base", 0.5, "#e6e6e6", False, 22),
 }
 
 
@@ -102,7 +107,8 @@ def sha_datei(p):
 
 # ---------------------------------------------------------------------------------------------------------------- 3D-Modell
 def baue_modell(quelle):
-    """das vereinfachte Modell aus der v6-Quelle (Runde 11 = Bügel nach Skizze + Alu-Klotz mit geschraubten Sternen, 06.12.2026; Kopf in Grundstellung, Pan 180 wie die Bilder)"""
+    """das vereinfachte Modell aus der v6-Quelle (Runde 12 = Runde 11 [Bügel nach Skizze + Alu-Klotz mit geschraubten Sternen] + Lüfterhalter
+    und Luftkanal, 07.12.2026; Kopf in Grundstellung, Pan 180 wie die Bilder)"""
     import time
     import numpy as np
     sys.path.insert(0, HIER)
@@ -110,8 +116,9 @@ def baue_modell(quelle):
     v6 = os.path.join(os.path.abspath(quelle), "v6")
     if not os.path.isfile(os.path.join(v6, "v6_druck.py")):
         sys.exit("v6-Quelle fehlt: %s/v6_druck.py (Zweig geh-v6-entwurf; z. B. git archive <commit> hardware/gehaeuse/Quellcode)" % v6)
-    os.environ["V6_RUNDE"] = "11"                                 # Runde 9: 04 Bügel rechts (yoke), 05 Bügel links + Mitte (arm2);
-    #                                                               Runde 10 / 11: Schacht 08 + Deckel 19 + Alu-Klotz (geh6-beta-4)
+    os.environ["V6_RUNDE"] = "12"                                 # Runde 9: 04 Bügel rechts (yoke), 05 Bügel links + Mitte (arm2);
+    #                                                               Runde 10 / 11: Schacht 08 + Deckel 19 + Alu-Klotz (geh6-beta-4);
+    #                                                               Runde 12: Lüfterhalter 20 + Luftkanal 21 (geh6-beta-5)
     sys.path.insert(0, v6)
     import v6_druck as d                                         # noqa: E402
     e = d.e
@@ -158,7 +165,7 @@ def baue_modell(quelle):
     with open(GLB + ".import", "w") as fh:
         fh.write('[remap]\n\nimporter="keep"\n')
     unten = min(m["mitte"][1] - m["groesse"][1] / 2 for m in meta)   # tiefster Punkt (Halter Wand / Baum unter den Füssen)
-    man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 11, Zweig "
+    man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 12, Zweig "
                        "geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung "
                        "Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
            "glb_sha256": sha_datei(GLB), "dreiecke": sum(m["dreiecke"] for m in meta),

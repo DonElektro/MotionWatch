@@ -1,19 +1,19 @@
 {
  "_hinweis": "Erwartete Assets der Vorabversion (Workflow «Gehäuse Beta», .github/workflows/geh_beta.yml). Gleiche Werte wie der Pin in simulator3d/inhalte/gehaeuse/v6_beta.json «download» und GEH6_GLB in quelle/639vd_daten_v6_beta.py (signierte MoveEye). Nie latest, keine Nummer der Gehäuse-Spur. Eine Änderung dieser Datei auf main startet den Workflow von selbst (tag aus dem Feld «tag»; Release schon da = nichts zu tun).",
- "tag": "geh6-beta-4",
- "release_hinweis": "**⚠ Lochbild der LED-Sterne GESCHÄTZT** (2 × M3 je Stern, 15 mm übereinander, nicht gemessen): **vor dem Druck an den eigenen Sternen messen** und erst dann den Alu-Klotz 24 × 15 × 64 fertigen lassen (Alu_Klotz/Alu_Klotz_Masse.md im ZIP). Runde 11: Alu-Klotz mit 4 Taschen, Sterne je 2 × M3 + Wärmeleitpad, Linse vor weiss und IR, Kabel durchs Rohr.",
+ "tag": "geh6-beta-5",
+ "release_hinweis": "**Runde 12: Lüfterhalter (20) + Luftkanal (21)** für einen eigenen Axiallüfter 30 × 30 × 7,5 (statt Active Cooler): Klipsfüsse in die 2 Kühler-Löcher des Pi 5, Kanal vom Einlass rechts. **Vor dem Druck nachmessen:** Lage der Kühler-Löcher am eigenen Pi, Lüfter (Lochabstand 24, Ø3,3); zuerst nur Teil 20 drucken. **⚠ Lochbild der LED-Sterne weiter GESCHÄTZT** (vor dem Fertigen des Alu-Klotzes an den eigenen Sternen messen).",
  "dateien": [
   {
    "name": "MoveEye_Gehaeuse_v6_Beta.zip",
    "pfad": "hardware/gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip",
-   "groesse": 17492631,
-   "sha256": "ace93880e6002cc541c3f2d2063649a7a1d4a275f5cceb597b241d3c658bcff1"
+   "groesse": 19048404,
+   "sha256": "fe7b9205e97cb47d84ab2c585f075c19f9a76344ae35ca49bdf8803a7f648988"
   },
   {
    "name": "gehaeuse_v6_beta.glb",
    "pfad": "simulator3d/inhalte/gehaeuse/gehaeuse_v6_beta.glb",
-   "groesse": 2694268,
-   "sha256": "2e55fb17697ffdf761bf6911e371dcacabddb2fea4ddd111f424a45c84d41878"
+   "groesse": 2938244,
+   "sha256": "b967cfa31b3c954e4a7dcf4f80158bb64e81b392bdf499b4ee16ca6db4f18093"
   }
  ]
 }
