@@ -1185,7 +1185,7 @@ async function simOnOff() { const b = $("#s-on"); b.disabled = true; await mwSim
 async function saveUrl() { URLEDIT = false; const r = await post("/api/sim", {url: $("#s-url").value.trim(), lang: LANG}); toast(r.ok === false ? (r.error || t("not possible")) : t("Saved")); load(); }
 $("#s-url").addEventListener("input", () => URLEDIT = true);
 async function setKey(k, v) { const r = await post("/api/set", {key: k, value: v}); if (!r.ok) toast(r.error || t("not possible")); load(); }
-// 2.98.14 (Konzept): the settings of the section «Simulator» live here (no longer under Einstellungen → System) - all of
+// 2.98.14 (Konzept): the settings of the section «Simulator» live here (no longer under Einstellungen → System & Updates) - all of
 // them that have no own switch on this page yet
 const SIM_TILE_KEYS = ["train_night_on", "rover_alarm", "fa_learn_auto", "rehearsal_on_arm", "weekcheck_on"];
 async function simsetLoad() {

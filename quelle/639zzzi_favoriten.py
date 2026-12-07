@@ -282,7 +282,9 @@ FAV_JS = r"""<script>
     out.push({g: "Games (favourites)", items: CAT.games.map(p => ({k: p.k, i: p.i, l: p.n[L()] || p.n.en, h: p.h}))});
     return out;
   }
-  function find(k) { for (const g of catalog()) for (const x of g.items) if (x.k === k) return x; return null; }
+  function find(k) { for (const g of catalog()) for (const x of g.items) if (x.k === k) return x;
+    // 06.12.2026 (menu rebuild): a row that became a shortcut «→ …» has the id «@<old id>» (log, #pr-wt, sec:Recording) - old favourites find it
+    const m = /^row:(\w+):([^@].*)$/.exec(k); return m ? find("row:" + m[1] + ":@" + m[2]) : null; }
   // ---- protection: the same calls as the tab Schutz; «Off» with a PIN asks for it -------------------------------------------
   async function prLevel(k) {
     const P = (window.__lastState || {}).protect || {};

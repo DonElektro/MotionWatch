@@ -2,7 +2,8 @@ extends Node
 ## 3D-4.2x «Mehr» (Wunsch des Besitzers 30.10.2026): der Simulator übernimmt die Seite «Mehr» von MoveEye (525 / 584 / 516 / 586 /
 ## 589 / 510 / 578) – gleiche Namen, gleiche Reihenfolge, gleiches Aussehen:
 ##   Karte «Mehr» ganz unten im Bedienfeld: Hilfe · Rundgang mit Blinki · Selbstdiagnose · Protokoll · Updates (führt zur
-##   Karte System → Updates, keine zweite) · Ansicht Hell / Rotlicht / Dunkel · Rückmeldung an den Entwickler · Über den
+##   Karte System → Updates, keine zweite) · Hell / Dunkel / Rotlicht (Menü-Umbau 4/4, 07.12.2026: nur noch «→ System › Grafik»,
+##   die Wahl steht dort wie bei MoveEye unter Darstellung) · Rückmeldung an den Entwickler · Über den
 ##   Simulator (mit «Version und Status»). Dazu «Entwickler» (devtool.gd: Karte aller Orte, Sprung, Flugkamera, Reiter «Schalter» mit den Knöpfen der früheren Gruppe «Entwickler»; nur der Besitzer - das einzige «Entwickler» im Simulator). Das «?» der Leiste unten öffnet ein kleines Menü mit denselben Punkten, der Knopf
 ##   ◐ daneben schaltet Hell → Rotlicht → Dunkel (wie MoveEye). Die Teile: feedback.gd, tour.gd, diagnose.gd, protokoll.gd,
 ##   farbschema.gd, Symbole mehr_icons.gd. main.gd ruft nur build() auf, speichert keep() mit und gibt /control «mehr» weiter.
@@ -44,8 +45,8 @@ const ITEMS := [["help", "help", "Anleitung", "Maus, Tasten, Leiste – und die 
 		["tour", "tour", "Rundgang mit Blinki", "das Bedienfeld Schritt für Schritt"],
 		["diag", "steth", "Selbstdiagnose", "was läuft und was fehlt – mit einem Tipp, was zu tun ist"],
 		["log", "log", "Protokoll", "die letzten Ereignisse und Fehler – Filter, Kopieren"],
-		["updates", "update", "Updates", ""],
-		["theme", "theme", "Hell / Dunkel / Rotlicht", ""],         # Menüs A: «Ansicht» is the menu of the bar (like MoveEye), this is the colour scheme
+		["updates", "update", "Updates", ""],                       # Menü-Umbau 4/4 (07.12.2026): only a shortcut «→ System › Updates» (one place for Updates)
+		["theme", "theme", "Hell / Dunkel / Rotlicht", "→ System › Grafik"],   # Menü-Umbau 4/4: the choice is in System › Grafik (like MoveEye «Darstellung»), here the shortcut
 		["werkstatt", "wrench", "Bauen", "Alles zum Selberbauen: 3D, Teile, Einkauf, Drucken, Montage, Verkabeln, Software"],   # real-bauen (ui_gemeinsam.json «more»: build, früher «Werkstatt»)
 		["roboter", "robot", "Roboter", "Roboter-Labor: Segment-Roboter mit Physik, Gelenken und Posen (nur am PC)"],   # Besitzer 22.11.2026 (roboter_labor.gd; nur im Simulator)
 		["feedback", "chat", "Rückmeldung an den Entwickler", "Fehler, Wünsche, Lob, Fragen – anonym"],
@@ -138,10 +139,7 @@ func build(box_: VBoxContainer) -> void:
 	main.fold_bodies.append(body)
 	main.top_cards.append(card)
 	for it in ITEMS:
-		if it[0] == "theme":
-			body.add_child(_theme_row())
-			continue
-		var r := _row(it[0], it[1], it[2], it[3])
+		var r := _row(it[0], it[1], it[2], it[3])      # «theme»: a row «→ System › Grafik» (the old buttons: _theme_row, not used any more)
 		body.add_child(r)
 		if it[0] == "dev":
 			_dev_row = r
@@ -250,7 +248,7 @@ func _paint_rows() -> void:
 			b.add_theme_color_override("font_hover_color", Color.WHITE)
 	if _rows.has("updates"):
 		var ui := str(main.update_info)
-		_rows["updates"].text = "Version %s · %s" % [main.VERSION, ui if ui != "" else "zur Karte System → Updates"]
+		_rows["updates"].text = T.t("→ System › Updates") + " · " + ("Version %s" % main.VERSION) + ((" · " + ui) if ui != "" else "")
 	if _rows.has("tour"):
 		_rows["tour"].text = ("weiter bei Schritt %d – das Bedienfeld Schritt für Schritt" % (tour_step + 1)) if tour_state == "later" else "das Bedienfeld Schritt für Schritt"
 	if _rows.has("diag"):
@@ -274,7 +272,7 @@ func act(id: String) -> void:
 			close_window()
 			feedback.open("Mehr")
 		"theme":
-			theme_next()
+			open_grafik()                                # Menü-Umbau 4/4: shortcut to System › Grafik (◐ in the bar still switches)
 		"dev":
 			close_window()
 			dev.open()
@@ -333,21 +331,31 @@ func _scroll_to(c: Control) -> void:
 
 func open_updates() -> void:
 	"""no second update card: open System → Updates (switch to «Experte» if it is hidden in «Einfach»)"""
+	_open_sys_part("Updates", "Updates: Karte System nicht gefunden", "«Experte» eingeschaltet – die Updates stehen unter System.")
+
+
+func open_grafik() -> void:
+	"""Menü-Umbau 4/4 (07.12.2026): Hell / Dunkel / Rotlicht is in System → Grafik (like MoveEye: Darstellung) - open it there"""
+	_open_sys_part("Grafik", "Grafik: Karte System nicht gefunden", "«Experte» eingeschaltet – Hell / Dunkel / Rotlicht steht unter System → Grafik.")
+
+
+func _open_sys_part(part: String, msg_missing: String, msg_expert: String) -> void:
+	"""the card System open, its part «part» open and in view (switch to «Experte» if it is hidden in «Einfach»)"""
 	close_window()
 	main.show_panel(true)
 	var sysb: Control = main.group_bodies.get("System", null)
 	var upd: Control = null
 	for sb in main.sub_bodies:
-		if is_instance_valid(sb) and str(sb.get_meta("title", "")) == "Updates" and sysb != null and sysb.is_ancestor_of(sb):
+		if is_instance_valid(sb) and str(sb.get_meta("title", "")) == part and sysb != null and sysb.is_ancestor_of(sb):
 			upd = sb
 	if sysb == null:
-		toast("Updates: Karte System nicht gefunden")
+		toast(msg_missing)
 		return
 	if not sysb.get_meta("card").visible or (upd != null and not upd.get_meta("wrap").visible):
 		main.set_simple(false)
 		if main.simple_seg != null and main.simple_seg.has_meta("paint"):
 			main.simple_seg.get_meta("paint").call(true)
-		toast("«Experte» eingeschaltet – die Updates stehen unter System.")
+		toast(msg_expert)
 	UI.set_open(sysb, true)
 	if upd != null:
 		UI.set_sub_open(upd, true)

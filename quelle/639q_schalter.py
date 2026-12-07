@@ -38,7 +38,7 @@ SET_HELP["update_unsigned"] = ("Only for your own builds: MoveEye also installs 
 #   auto folgt dem Betriebssystem (prefers-reduced-motion), on / off überschreiben es (render_page unten, html.mwrm / html.mwrm0).
 # * «Stimme» (voice_mode on | off | subtitles, Licht & Ton → Lautsprecher): die Stimme im Browser (Trailer, Vorführung,
 #   Almanach, Spiele). Die Ansage beim Einschalten und «Gesundheit!» sind Lautsprecher-Funktionen und bleiben eigene Schalter.
-# * Rundgang, Tipp des Tages, Blinki: nur noch unter Einstellungen → System → Gerät & Hilfe; Einrichtung, Hilfe-Karte, Tipp-
+# * Rundgang, Tipp des Tages, Blinki: nur noch unter Einstellungen → System & Updates → Gerät & Hilfe; Einrichtung, Hilfe-Karte, Tipp-
 #   Fenster (Web 516, Fenster 585) zeigen einen Link dorthin.
 TEXTS.extend([
     ("Updates", "update_mode", "New versions", "enum", "update_modes"),
@@ -80,9 +80,9 @@ _HX_SCHALTER2 = {
     "Voice (narrator, demo, trailer, browser)": ("Stimme (Erzähler, Vorführung, Trailer, Browser)", "Voix (narrateur, démonstration, bande-annonce, navigateur)",
                                                  "Voce (narratore, dimostrazione, trailer, browser)", "Vusch (narratur, preschentaziun, trailer, navigatur)"),
     "only subtitles": ("nur Untertitel", "seulement les sous-titres", "solo sottotitoli", "mo sutitels"),
-    "⚙ Tour, tip of the day, Blinki: Settings → System → Device & help":
-        ("⚙ Rundgang, Tipp des Tages, Blinki: Einstellungen → System → Gerät & Hilfe", "⚙ Visite, astuce du jour, Blinki : Réglages → Système → Appareil et aide",
-         "⚙ Tour, consiglio del giorno, Blinki: Impostazioni → Sistema → Dispositivo e aiuto", "⚙ Gir, cussegl dal di, Blinki: Parameters → Sistem → Apparat & agid"),
+    "⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help":
+        ("⚙ Rundgang, Tipp des Tages, Blinki: Einstellungen → System & Updates → Gerät & Hilfe", "⚙ Visite, astuce du jour, Blinki : Réglages → Système et mises à jour → Appareil et aide",
+         "⚙ Tour, consiglio del giorno, Blinki: Impostazioni → Sistema e aggiornamenti → Dispositivo e aiuto", "⚙ Gir, cussegl dal di, Blinki: Parameters → Sistem ed actualisaziuns → Apparat & agid"),
     SET_HELP["update_mode"][0]:
         ("«Nur von Hand»: MoveEye schaut alle 3 Stunden nach und meldet eine neue Version; installiert wird mit «Jetzt aktualisieren». «Automatisch»: "
          "in der Update-Stunde, nur wenn der Schutz aus ist. «Entwicklungsphase»: schaut jede Minute nach und installiert sofort. Wie im Simulator.",
@@ -118,7 +118,7 @@ for _k, _v in _HX_SCHALTER2.items():
     DE.setdefault(_k, _v[0])
     for _i, _L in enumerate(("fr", "it", "rm")):
         TRX[_L].setdefault(_k, _v[_i + 1])
-G2_UI.append("⚙ Tour, tip of the day, Blinki: Settings → System → Device & help")
+G2_UI.append("⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help")
 
 _text_choice_pairs_639q = text_choice_pairs
 

@@ -109,7 +109,7 @@ for _k, _v in _HX_SMALLTV.items():
 _HELP_SMALLTV = {
     "de": ('<section id="smalltv" data-icon="🖼"><h2>Zusatz-Bildschirm (SmallTV)</h2>'
            '<p>Ein kleiner <b>GeekMagic SmallTV Ultra</b> (1,5", 240 × 240, WLAN, 5 V per USB) zeigt, was MoveEye tut – z. B. einer im Zelt und einer im Wohnwagen. '
-           'Einstellungen → Geräte &amp; Sensoren → <b>Zusatz-Bildschirm (SmallTV)</b> (auch im Fenster). Pro Bildschirm wählbar:</p><ul>'
+           'Einstellungen → Anzeigen &amp; Tasten → <b>Zusatz-Bildschirm (SmallTV)</b> (auch im Fenster). Pro Bildschirm wählbar:</p><ul>'
            '<li><b>Status:</b> Aus / Wachsam / Voll in der Farbe des Zustands, der Akku (der simulierte mit «SIM»), die letzte Meldung und «Stand» mit der Uhrzeit '
            '(die Uhrzeit nur alle 10 Minuten neu – das schont den Speicher des Geräts; einstellbar).</li>'
            '<li><b>Alarmbild:</b> bei einem Tier der Bildausschnitt mit «Fuchs · 91 % · 6 m» (Tierart, Sicherheit der KI, Abstand geschätzt), bei einer Person '
@@ -134,7 +134,7 @@ _HELP_SMALLTV = {
            'Schnittstelle; MoveEye nimmt ihn von selbst in die Liste, sein Bild steht als Kachel im Simulator-Fenster (Sensoren → Zusatz-Bildschirm).</p></section>\n'),
     "en": ('<section id="smalltv" data-icon="🖼"><h2>Extra display (SmallTV)</h2>'
            '<p>A small <b>GeekMagic SmallTV Ultra</b> (1.5", 240 × 240, Wi-Fi, 5 V over USB) shows what MoveEye does – e.g. one in the tent and one in the caravan. '
-           'Settings → Devices &amp; sensors → <b>Extra display (SmallTV)</b> (also in the window). Per display you choose:</p><ul>'
+           'Settings → Displays &amp; buttons → <b>Extra display (SmallTV)</b> (also in the window). Per display you choose:</p><ul>'
            '<li><b>Status:</b> Off / Watchful / Full in the colour of the state, the battery (the simulated one with «SIM»), the last message and «as of» with the time '
            '(the time only every 10 minutes – this spares the memory of the device; adjustable).</li>'
            '<li><b>Alarm picture:</b> for an animal the picture section with «fox · 91 % · 6 m» (species, certainty of the AI, estimated distance), for a person only '

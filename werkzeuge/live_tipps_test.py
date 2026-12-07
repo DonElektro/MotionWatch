@@ -115,8 +115,8 @@ def teil(pg, base, a, name):
     pg.wait_for_timeout(800)
     m = pg.evaluate("""() => { const f = id => { const a = document.getElementById(id); return a ? [a.closest('.mg') ? a.closest('.mg').querySelector('.mgh').textContent : '',
         a.querySelector('b').textContent, a.querySelector('small').textContent, !!a.getClientRects().length] : null; }; return {tips: f('m-tips'), walk: f('m-walk')}; }""")
-    pruef(m["tips"] == ["Hilfe & Drucken", "Tipps & Tricks", "Kurze Hilfen zur Live-Seite", True], "%s Mehr › Hilfe & Drucken › «Tipps & Tricks» (%s)" % (name, m["tips"]))
-    pruef(m["walk"] == ["Gerät", "Gehtest", "Wie weit sieht MoveEye dich?", True], "%s Mehr › Gerät › «Gehtest» (%s)" % (name, m["walk"]))
+    pruef(m["tips"] == ["Fragen & Assistenten", "Tipps & Tricks", "Kurze Hilfen zur Live-Seite", True], "%s Mehr › Fragen & Assistenten › «Tipps & Tricks» (%s)" % (name, m["tips"]))
+    pruef(m["walk"] == ["Werkzeuge & Gerät", "Gehtest", "→ Einstellungen › Erkennung", True], "%s Mehr › Werkzeuge & Gerät › «Gehtest» (Abkürzung, %s)" % (name, m["walk"]))
     if a.bilder:
         pg.screenshot(path=os.path.join(a.bilder, "mehr_%s.png" % name), full_page=True)
     pg.locator("#m-walk").click()
@@ -207,7 +207,7 @@ def main():
             pruef(bool(h) and "Aide pour cette page" in h["title"] and "Astuces pour cette page" in h["h3"], "Français: «Aide pour cette page» / «Astuces pour cette page» (%s)" % h)
             pg.goto(base + "/more", wait_until="domcontentloaded"); warte(pg, "() => !!document.getElementById('m-walk')"); pg.wait_for_timeout(1500)
             m = pg.evaluate("() => [document.querySelector('#m-tips small').textContent, document.querySelector('#m-walk small').textContent]")
-            pruef(m == ["Petites aides pour la page Direct", "Jusqu’où MoveEye te voit ?"], "Français: Mehr-Einträge übersetzt (%s)" % m)
+            pruef(m == ["Petites aides pour la page Direct", "→ Réglages › Détection"], "Français: Mehr-Einträge übersetzt (%s)" % m)
             pg.evaluate("() => langSet('de')"); pg.wait_for_timeout(2000)
             ctx.close()
             pruef(not jsf, "keine JavaScript-Fehler %s" % jsf[:3])

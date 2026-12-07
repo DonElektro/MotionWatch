@@ -801,7 +801,7 @@ def statusbox_raise_poll(root):
             pass
 
 
-# ---- the switch: Settings → System → Device & help (after «Small message on the Pi's desktop») -----------------------
+# ---- the switch: Settings → System & updates → Device & help (after «Small message on the Pi's desktop») -----------------------
 _SBOX_LABEL = "Status box on the Pi screen (always on top: running / web page not reachable, viewers, protection, details)"
 _sbox_i = max([i for i, x in enumerate(TOGGLES) if x[1] == "desktop_notice"] or [len(TOGGLES) - 1])
 TOGGLES.insert(_sbox_i + 1, (TOGGLES[_sbox_i][0], "status_box", _SBOX_LABEL))
@@ -819,7 +819,7 @@ _SBOX_HELP = {
        '(Browser, die gerade schauen), Schutz und Version. Darunter, einklappbar mit «▾»: CPU und Temperatur, RAM, Akku, freier Platz auf der '
        'SD-Karte, Netz (WLAN, IP, Tailscale), Kameras, Aufnahme, letzte Meldung und die Antwortzeit der Webseite. Das Kästchen ist ein eigenes '
        'kleines Programm und fragt die Webseite alle 5 Sekunden selbst – es zeigt also auch rot, wenn MoveEye hängt. Klick: MoveEye öffnen; '
-       'ziehen: verschieben; «▁»: nur ein Symbol. Ein- und ausschalten: Einstellungen → System → Gerät &amp; Hilfe.</p>'
+       'ziehen: verschieben; «▁»: nur ein Symbol. Ein- und ausschalten: Einstellungen → System & Updates → Gerät &amp; Hilfe.</p>'
        '<h3>Web-Wächter</h3><p>MoveEye fragt die eigene Webseite (und die sichere Seite https) alle 10 Sekunden. Antwortet sie 3-mal nacheinander '
        'nicht, schreibt MoveEye eine Diagnose ins Protokoll (und in den Ordner «diagnose») und startet <b>nur die Webseite</b> neu – Kamera, '
        'Alarm und Schutz laufen weiter. Hängt sie innert 10 Minuten wieder, startet sich MoveEye selbst neu (wie bei einem Update).</p>',
@@ -828,7 +828,7 @@ _SBOX_HELP = {
        '(browsers that watch right now), protection and version. Below, folded with «▾»: CPU and temperature, memory, battery, free space on the '
        'SD card, network (Wi-Fi, IP, Tailscale), cameras, recording, last message and the answer time of the web page. The box is a small program '
        'of its own and asks the web page itself every 5 seconds – so it shows red also when MoveEye hangs. Click: open MoveEye; drag: move; '
-       '«▁»: only a symbol. On and off: Settings → System → Device &amp; help.</p>'
+       '«▁»: only a symbol. On and off: Settings → System & updates → Device &amp; help.</p>'
        '<h3>Web watchdog</h3><p>MoveEye asks its own web page (and the secure page https) every 10 seconds. If it does not answer 3 times in a row, '
        'MoveEye writes a diagnosis into the log (and into the folder «diagnose») and starts <b>only the web page</b> afresh – camera, alarm '
        'and protection keep running. If it hangs again within 10 minutes, MoveEye restarts itself (like after an update).</p>',
@@ -837,7 +837,7 @@ _SBOX_HELP = {
        'spectateurs, la protection et la version. En dessous, repliable avec «▾» : CPU et température, mémoire, batterie, place libre sur la carte SD, '
        'réseau, caméras, enregistrement, dernier message et temps de réponse de la page web. La boîte est un petit programme à part et interroge la '
        'page web elle-même toutes les 5 secondes – elle passe donc au rouge même si MoveEye est bloqué. Clic : ouvrir MoveEye ; glisser : déplacer ; '
-       '«▁» : seulement un symbole. Activer / désactiver : Réglages → Système → Appareil &amp; aide.</p>'
+       '«▁» : seulement un symbole. Activer / désactiver : Réglages → Système et mises à jour → Appareil &amp; aide.</p>'
        '<h3>Surveillance web</h3><p>MoveEye interroge sa page web (et la page sécurisée https) toutes les 10 secondes. Sans réponse 3 fois de suite, '
        'MoveEye écrit un diagnostic dans le journal et redémarre <b>seulement la page web</b> – caméra, alarme et protection continuent. Si elle se '
        'bloque de nouveau dans les 10 minutes, MoveEye redémarre lui-même.</p>',
@@ -846,7 +846,7 @@ _SBOX_HELP = {
        'di spettatori, la protezione e la versione. Sotto, richiudibile con «▾»: CPU e temperatura, memoria, batteria, spazio libero sulla scheda SD, '
        'rete, telecamere, registrazione, ultimo messaggio e tempo di risposta della pagina web. Il riquadro è un piccolo programma a sé e interroga la '
        'pagina web ogni 5 secondi – diventa quindi rosso anche se MoveEye è bloccato. Clic: aprire MoveEye; trascinare: spostare; «▁»: solo un simbolo. '
-       'Attivare / disattivare: Impostazioni → Sistema → Dispositivo &amp; aiuto.</p>'
+       'Attivare / disattivare: Impostazioni → Sistema e aggiornamenti → Dispositivo &amp; aiuto.</p>'
        '<h3>Sorveglianza web</h3><p>MoveEye interroga la propria pagina web (e la pagina sicura https) ogni 10 secondi. Senza risposta 3 volte di '
        'fila, MoveEye scrive una diagnosi nel protocollo e riavvia <b>solo la pagina web</b> – telecamera, allarme e protezione continuano. Se si '
        'blocca di nuovo entro 10 minuti, MoveEye si riavvia da solo.</p>',
@@ -855,7 +855,7 @@ _SBOX_HELP = {
        'da spectaturs, la protecziun e la versiun. Sutvart, serrabel cun «▾»: CPU e temperatura, memoria, accu, plaz liber sin la carta SD, rait, '
        'cameras, registraziun, ultim messadi e temp da resposta da la pagina web. La stgatla è in agen pitschen program e dumonda la pagina web '
        'mintga 5 secundas – ella daventa pia cotschna er sche MoveEye penda. Clic: avrir MoveEye; trair: spustar; «▁»: mo in simbol. '
-       'Activar / deactivar: Parameters → Sistem → Apparat &amp; agid.</p>'
+       'Activar / deactivar: Parameters → Sistem ed actualisaziuns → Apparat &amp; agid.</p>'
        '<h3>Guardian web</h3><p>MoveEye dumonda l’atgna pagina web (e la pagina segira https) mintga 10 secundas. Sch’ella na respunda 3 giadas '
        'en cuntinuaziun betg, scriva MoveEye ina diagnosa en il protocol e reavia <b>mo la pagina web</b> – camera, alarm e protecziun '
        'funcziunan vinavant. Sch’ella penda puspè entaifer 10 minutas, sa reavia MoveEye sez.</p>',

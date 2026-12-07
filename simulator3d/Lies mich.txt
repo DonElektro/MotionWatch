@@ -494,6 +494,13 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.91.0
+3.91.0: Menü gleich wie MoveEye 4.45.0 – Hell / Rotlicht / Dunkel unter System › Grafik (in «Mehr» nur noch eine Abkürzung),
+Updates nur noch an einem Ort (System › Updates), klappbare Unterabschnitte «Name ▸» aus derselben Liste wie MoveEye
+(Lautsprecher › Stimme, Gerät & Hilfe › Tipps & Rundgänge; Besuch › Menschen / Tiere / Statisten, Wetter › Bergtal).
+So testest du: Einstellungen → System → Grafik: Hell, Rotlicht, Dunkel; Mehr → «→ System › Grafik» springt dorthin;
+Besuch → Verhalten: «Menschen ▸» und «Tiere ▸» auf- und zuklappen.
+
 NEU IN 3.90.0
 3.90.0: Bauen: ein Teil allein zeigen – «Nur dieses Teil», Doppeltipp aufs Teil, «Alle Teile» zurück (5.4 und v6 Beta).
 Gehäuse v6 Beta (geh6-beta-3): das 3D-Modell zeigt jetzt auch Pan-Servo, beide Servohörner, Kugeln, Lager 61800 und den

@@ -80,7 +80,7 @@ G2_UI = [
     "Quick (about 5 min.) or thorough?", "Quick", "about 5 minutes", "In depth", "about 20 to 30 minutes",
     "Basics, push messages to the phone, camera test and place, protection and walk test.",
     "Everything of «Quick» plus zones, night time, light and siren, head, AI model, thermal camera, battery, simulator - each step can be skipped.",
-    "Welcome to MoveEye", "Every step can be skipped. You can stop at any time and continue later (Settings → System → Setup & factory settings).",
+    "Welcome to MoveEye", "Every step can be skipped. You can stop at any time and continue later (Settings → System & updates → Setup & factory settings).",
     "Language", "Name of this device (optional)", "e.g. camper, garden", "Time and place", "Time on MoveEye", "on this device",
     "🕒 Take the time of this device", "📍 Location of this device", "Latitude", "Longitude", "Location: only on a secure page (https) - or type it.",
     "Password for this page", "Without a password everybody in the same network (and with the link) can watch and switch everything.",
@@ -141,7 +141,7 @@ G2_JS = r"""
   if (window._g2) return; window._g2 = true;
   const D = window.MW_G2D || {tx: {}, tours: {}, tt: {}, help: {}}, B = window.MW_G2B || {};
   const T = k => D.tx[k] || k;
-  const G2_SET_LINK = "⚙ Tour, tip of the day, Blinki: Settings → System → Device & help";
+  const G2_SET_LINK = "⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help";
   const PG = B.page || "";
   const LG = () => { try { return (typeof LANG !== "undefined" && LANG) || D.lang || "de"; } catch (e) { return D.lang || "de"; } };
   const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
@@ -382,7 +382,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     c.append(E("small", "", "☀ " + T("Tip of the day")), E("b", "", x.icon + " " + x.title), E("p", "", x.text));
     const gb = E("div", "gb"), close = () => { c.classList.remove("on"); setTimeout(() => c.remove(), 350); };
     const a = E("a", "btn", T("Show me") + " ›"); a.href = x.href;
-    gb.append(a, BT(T("Not now"), "sec", close), (() => { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; return k; })());   // 3.23: set only in Settings → System
+    gb.append(a, BT(T("Not now"), "sec", close), (() => { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; return k; })());   // 3.23: set only in Settings → System & updates
     c.appendChild(gb); (window.mwInline || (x => document.body.appendChild(x)))(c); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add("on")));
     P("/api/g2", {action: "tip_seen", id: x.id});
   }
@@ -461,7 +461,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     const STEP = {
       async choose(ctx) {
         const BK = window.MWBlinki && MWBlinki.on() ? MWBlinki : null; if (BK) BK.markHi();
-        H(ctx, "👋", T("Welcome to MoveEye"), T("Every step can be skipped. You can stop at any time and continue later (Settings → System → Setup & factory settings)."),
+        H(ctx, "👋", T("Welcome to MoveEye"), T("Every step can be skipped. You can stop at any time and continue later (Settings → System & updates → Setup & factory settings)."),
           BK ? [E("p", "bk-hi", BK.t("Hello, I am Blinki!")), E("p", "", BK.t("I am the eye of MoveEye. I show you everything step by step - and when I blink, all is well."))] : null);
         ctx.body.appendChild(E("p", "", T("Quick (about 5 min.) or thorough?")));
         const mk = (mode, ic, name, dur, text, cls) => { const b = BT("", "big " + cls); const bb = E("b", "", ic + " " + name + " · " + dur); b.append(bb, E("small", "", text));
@@ -668,7 +668,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
       },
       async tours(ctx) {
         H(ctx, "💡", titleOf("tours").title || "");
-        { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; k.target = "_blank"; const r0 = E("div", "row2"); r0.appendChild(k); ctx.body.appendChild(r0); }   // 3.23: tour / tip / Blinki only in Settings → System
+        { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; k.target = "_blank"; const r0 = E("div", "row2"); r0.appendChild(k); ctx.body.appendChild(r0); }   // 3.23: tour / tip / Blinki only in Settings → System & updates
         const l = E("label", "tg"), s = E("select"); s.style.width = "auto";
         ["off", "basic", "normal", "all"].forEach(k => { const o = E("option", "", T(k)); o.value = k; s.appendChild(o); });
         try { s.value = ["off", "basic", "normal", "all"][(window.MW_GUIDE || {}).level ?? 2]; } catch (e) {}
@@ -704,7 +704,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     const b = BT(T("↩ Back to the setup"), "", () => { location.href = "/?guide=1"; }); b.id = "g2-pill"; document.body.appendChild(b);
   }
 
-  // ---------------------------------------------------------------- factory reset (Mehr → System, Einstellungen → System)
+  // ---------------------------------------------------------------- factory reset (Mehr → System, Einstellungen → System & Updates)
   async function g2Factory() {
     const F = await J("/api/factory?lang=" + LG()); if (!F || F.ok === false) { alert(T("error")); return; }
     const {ov, wc} = modal("g2f"); const h = E("div", "wh"), b = E("div", "wb"), f = E("div", "wf"); wc.append(h, b, f);
@@ -740,7 +740,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     setTimeout(() => (pw || pin || w).focus(), 50);
   }
   window.g2Factory = g2Factory;
-  window.g2MoreCards = () => moreCards();              // 3.88: the cards are in Einstellungen → System (530 makes the place, then fills them)
+  window.g2MoreCards = () => moreCards();              // 3.88: the cards are in Einstellungen → System & Updates (530 makes the place, then fills them)
 
   // ---------------------------------------------------------------- Mehr: setup, tours, system
   async function moreCards() {
@@ -755,7 +755,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     start.href = "/?guide=1"; start.onclick = async e => { e.preventDefault(); if (g.finished || !g.mode) await P("/api/setup", {step: "again"}); else await gpost({action: "resume"}); location.href = "/?guide=1"; };
     const rs = BT(T("↺ Reset all tours"), "sec", async () => { await gpost({action: "tours_reset"}); LSset("mw-tours-seen", "[]"); rs.textContent = "✓ " + T("All tours will show again."); });
     bt.append(start, rs); box.appendChild(bt);
-    { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; const r0 = E("div", "btns"); r0.appendChild(k); box.appendChild(r0); }   // 3.23: tour / tip / Blinki only in Settings → System
+    { const k = E("a", "btn sec", T(G2_SET_LINK)); k.href = "/settings?open=sec%3ADevice%20%26%20help"; const r0 = E("div", "btns"); r0.appendChild(k); box.appendChild(r0); }   // 3.23: tour / tip / Blinki only in Settings → System & updates
     const sysb = document.getElementById("g2-sys"); if (!sysb) return;
     sysb.textContent = ""; sysb.className = "g2-card"; sysb.appendChild(E("h3", "", "⚙ " + T("System")));
     const sb = E("div", "btns"); sb.appendChild(BT(T("⚠ Reset to factory settings …"), "sec", g2Factory)); sysb.appendChild(sb);

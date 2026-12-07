@@ -23652,6 +23652,12 @@
   "it": "Grafica: ",
   "rm": "Grafica: "
  },
+ "Grafik: Karte System nicht gefunden": {
+  "en": "Graphics: card System not found",
+  "fr": "Graphisme : carte Système introuvable",
+  "it": "Grafica: scheda Sistema non trovata",
+  "rm": "Grafica: carta Sistem betg chattada"
+ },
  "Grafikkarte unbekannt": {
   "en": "graphics card unknown",
   "fr": "carte graphique inconnue",
@@ -46962,6 +46968,12 @@
   "it": "Tappe: %d giocate, %d in un taglio, %d forzate, %d aperte",
   "rm": "Staziuns: %d giugadas, %d en ina taglia, %d sforzadas, %d avertas"
  },
+ "Statisten": {
+  "en": "Extras",
+  "fr": "Figurants",
+  "it": "Comparse",
+  "rm": "Figurants"
+ },
  "Statisten (Leute im Hintergrund): wie viele, mit Zielen, Tätigkeiten und Gruppen": {
   "en": "Background people: how many, with goals, things to do and groups",
   "fr": "Figurants (gens à l’arrière-plan) : combien, avec buts, activités et groupes",
@@ -51709,6 +51721,12 @@
   "fr": "Déplacer",
   "it": "Spostare",
   "rm": "Spustar"
+ },
+ "Version %s": {
+  "en": "Version %s",
+  "fr": "Version %s",
+  "it": "Versione %s",
+  "rm": "Versiun %s"
  },
  "Version %s · %s": {
   "en": "Version %s · %s",
@@ -57304,6 +57322,12 @@
   "it": "«Esperto» attivato – gli aggiornamenti sono sotto Sistema.",
   "rm": "«Expert» activà – las actualisaziuns èn sut Sistem."
  },
+ "«Experte» eingeschaltet – Hell / Dunkel / Rotlicht steht unter System → Grafik.": {
+  "en": "«Expert» switched on – Light / dark / red light is under System → Graphics.",
+  "fr": "«Expert» activé – Clair / sombre / lumière rouge se trouve sous Système → Graphisme.",
+  "it": "«Esperto» attivato – Chiaro / scuro / luce rossa si trova sotto Sistema → Grafica.",
+  "rm": "«Expert» activà – Cler / stgir / glisch cotschna è sut Sistem → Grafica."
+ },
  "«Gegenstände» öffnen": {
   "en": "Open «Things»",
   "fr": "Ouvrir «Objets»",
@@ -58073,6 +58097,18 @@
   "fr": "→ Objets surveillés : enlever vélo, tente, table, glacière, gril – MoveEye remarque-t-il qu’il manque quelque chose ?",
   "it": "→ Oggetti sorvegliati: togliere bici, tenda, tavolo, borsa frigo, griglia – MoveEye si accorge che manca qualcosa?",
   "rm": "→ Objects survegliads: prender davent velo, tenda, maisa, chista da fraid, grill – remartga MoveEye ch’insatge manca?"
+ },
+ "→ System › Grafik": {
+  "en": "→ System › Graphics",
+  "fr": "→ Système › Graphisme",
+  "it": "→ Sistema › Grafica",
+  "rm": "→ Sistem › Grafica"
+ },
+ "→ System › Updates": {
+  "en": "→ System › Updates",
+  "fr": "→ Système › Mises à jour",
+  "it": "→ Sistema › Aggiornamenti",
+  "rm": "→ Sistem › Actualisaziuns"
  },
  "↶ Rückgängig": {
   "en": "↶ Undo",

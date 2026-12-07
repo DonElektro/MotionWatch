@@ -30,7 +30,7 @@ main{padding:16px;max-width:720px;margin:0 auto}
   <a class="mi" href="/help"><i>📖</i><span><b data-i18n="Manual">Manual</b><small data-i18n="Everything explained, with search">Everything explained, with search</small></span><span class="ar">›</span></a>
   <!-- 30.11.2026 (owner): «Tipps & Tricks» and «Gehtest» moved from the bottom of Live: the tips under the «?» of Live, the walk test under Einstellungen › Erkennung -->
   <a class="mi" href="/?tips=1" id="m-tips"><i>💡</i><span><b data-i18n="Tips & tricks">Tips & tricks</b><small data-i18n="Short help for the live page">Short help for the live page</small></span><span class="ar">›</span></a>
-  <a class="mi" href="/settings#s=%23wt-card" id="m-walk"><i>🚶</i><span><b data-i18n="Walk test">Walk test</b><small data-i18n="How far does MoveEye see you?">How far does MoveEye see you?</small></span><span class="ar">›</span></a>
+  <a class="mi" href="/settings#s=%23wt-card" id="m-walk"><i>🚶</i><span><b data-i18n="Walk test">Walk test</b><small data-i18n="→ Settings › Detection">→ Settings › Detection</small></span><span class="ar">›</span></a>
   <a class="mi" href="/quick"><i>📄</i><span><b data-i18n="Quick guide (1 page)">Quick guide (1 page)</b><small data-i18n="to print, with the QR codes">to print, with the QR codes</small></span><span class="ar">›</span></a>
   <a class="mi" href="/party"><i>🎲</i><span><b data-i18n="Game corner">Game corner</b><small data-i18n="Quiz, werewolf, connect four … for the campfire">Quiz, werewolf, connect four … for the campfire</small></span><span class="ar">›</span></a>
   <a class="mi" href="/tools"><i>🧰</i><span><b data-i18n="Tools">Tools</b><small data-i18n="Network test, diagnosis and more">Network test, diagnosis and more</small></span><span class="ar">›</span></a>
@@ -38,7 +38,7 @@ main{padding:16px;max-width:720px;margin:0 auto}
   <a class="mi" href="/almanach"><i>🌦</i><span><b data-i18n="Almanac">Almanac</b><small data-i18n="Sun, moon, weather">Sun, moon, weather</small></span><span class="ar">›</span></a>
   <button type="button" class="mi" id="m-fb" onclick="window.mwFeedback && mwFeedback()"><i>💬</i><span><b data-i18n="Feedback to the developer">Feedback to the developer</b><small data-i18n="Errors, wishes, praise, questions - anonymous">Errors, wishes, praise, questions - anonymous</small></span><span class="ar">›</span></button>
   <button type="button" class="mi" id="m-about" onclick="window.mwAbout && mwAbout()"><i>ℹ️</i><span><b data-i18n="About MoveEye">About MoveEye</b><small data-i18n="history, developer, numbers">history, developer, numbers</small></span><span class="ar">›</span></button>
-  <!-- 3.88 (Klar stage 1, owner): «Einrichtung» and «Auf Werkseinstellungen zurücksetzen» moved to Einstellungen → System -->
+  <!-- 3.88 (Klar stage 1, owner): «Einrichtung» and «Auf Werkseinstellungen zurücksetzen» moved to Einstellungen → System & Updates -->
 </main>
 <script>
 /*COMMON*/

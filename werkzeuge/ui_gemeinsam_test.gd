@@ -106,6 +106,7 @@ func _init() -> void:
 		sorted_.sort()
 		eq("Mehr: Reihenfolge wie MoveEye (%s)" % ",".join(order), seen, sorted_)
 		eq("Mehr: alle gemeinsamen Zeilen da", seen.has(-1), false)
+		_menue_umbau(d, Mehr)
 		_abgleich()
 		_neu_links(d, M)
 	if errs.is_empty():
@@ -114,6 +115,35 @@ func _init() -> void:
 	else:
 		printerr("SCRIPT ERROR: Menütest: " + " | ".join(errs))
 		quit(1)
+
+
+# ---- Menü-Umbau 4/4 (07.12.2026): sub-sections from «subs», Hell / Dunkel / Rotlicht in System › Grafik, «Updates» once ----------
+func _menue_umbau(d: Dictionary, Mehr) -> void:
+	var E = load("res://scripts/main_einstellungen.gd").new()
+	var subs: Dictionary = d.get("subs", {})
+	for sid in subs:
+		var sb: Dictionary = subs[sid]
+		if str((sb.get("names", {}) as Dictionary).get("de", "")) == "":
+			errs.append("subs %s: deutscher Name fehlt" % sid)
+		for simid in sb.get("sim", []):                     # every simulator id of «sim» exists in a script
+			var found := false
+			for f in DirAccess.get_files_at("res://scripts"):
+				if f.ends_with(".gd") and FileAccess.get_file_as_string("res://scripts/" + f).contains('"%s"' % str(simid)):
+					found = true
+					break
+			if not found:
+				errs.append("subs %s: Einstellung «%s» gibt es im Simulator nicht" % [sid, simid])
+			eq("Unterabschnitt von %s" % simid, (E._ug_sub(str(simid)) as Dictionary).get("id", ""), sid)
+	if subs.has("tips"):
+		eq("Unterabschnitt Rundgang (über shared)", (E._ug_sub("tour_auto") as Dictionary).get("id", ""), "tips")
+	eq("kein Unterabschnitt für scene", (E._ug_sub("scene") as Dictionary).is_empty(), true)
+	E.free()
+	var src := FileAccess.get_file_as_string("res://scripts/main_einstellungen.gd")
+	eq("Hell / Dunkel / Rotlicht in System › Grafik", src.contains('"ui_theme", "Hell / Dunkel / Rotlicht"') and src.contains('{"sub": "Grafik", "options": [["light", "Hell"]'), true)
+	eq("Updates nur einmal (dev_updates nach System)", src.contains('if c.id == "dev_updates":'), true)
+	for it in Mehr.ITEMS:
+		if str(it[0]) == "theme":
+			eq("Mehr: Hell / Dunkel / Rotlicht nur noch «→»", it[3], "→ System › Grafik")
 
 
 # ---- P2: the view shared with MoveEye (abgleich.gd) - a value changed on one side appears on the other (no picture) -----

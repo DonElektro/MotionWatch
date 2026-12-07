@@ -10,6 +10,18 @@ const Stimme = preload("res://scripts/abenteuer_stimme.gd")
 const T := preload("res://scripts/i18n.gd")
 const Versionen = preload("res://scripts/versionen.gd")
 const Worlds := preload("res://scripts/worlds.gd")
+const UG := preload("res://scripts/ui_gemeinsam.gd")
+# Menü-Umbau 4/4 (Besitzer 06.12.2026, Faustregel «Experte höchstens 12 pro Unterabschnitt»): sim-eigene Unterabschnitte «Name ▸»
+# INNERHALB eines Teils (wie die Unterabschnitte von MoveEye in einer Karte) - id -> Name. Bergtal-Abläufe: alle «bt_ev_*» /
+# «bt_aus_*» in Besuch und Wetter (nur im Bergtal sichtbar). Die Unterabschnitte von MoveEye selbst kommen aus ui_gemeinsam.json «subs».
+const SIM_SUBS := {"lamp_share": "Menschen", "look_at_light": "Menschen", "m_real": "Menschen", "m_kids": "Menschen", "m_groups": "Menschen",
+		"flee_light": "Tiere", "flee_sound": "Tiere", "anim_real": "Tiere", "leash_on": "Tiere", "lure_on": "Tiere",
+		"st_spiel": "Statisten", "st_abenteuer": "Statisten", "st_aufgabe": "Statisten", "st_maggie": "Statisten"}
+const SIM_SUB_BERGTAL := "Bergtal"
+# Menü-Umbau 4/4: also in «Einfach» (was always visible in «Mehr»)
+const SIMPLE_MORE := ["ui_theme"]
+var _ug_map := {}                     # sim control id -> {id, name, x} of a sub-section of ui_gemeinsam.json «subs»
+var _ug_ready := false
 
 
 func add_control(type: String, id: String, label: String, getter, setter, group: String, extra) -> void:
@@ -25,7 +37,47 @@ func _simple_ok(c: Dictionary) -> bool:
 	"""what «Einfach» shows (Menüs A: the list SIMPLE_IDS, about 60); everything else is «Experte»"""
 	if c.group == "Spiel":
 		return c.id in main.GAME_MAIN or c.id in main.DISC_SIMPLE
-	return c.id in main.SIMPLE_IDS or str(c.id).begins_with("welt_ort_")
+	return c.id in main.SIMPLE_IDS or c.id in SIMPLE_MORE or str(c.id).begins_with("welt_ort_")
+
+
+func _ug_sub(id: String) -> Dictionary:
+	"""Menü-Umbau 4/4: the sub-section «Name ▸» of MoveEye (ui_gemeinsam.json «subs») for a control of the simulator - {} = none.
+	A control belongs to it by «subs.<id>.sim» (ids of the simulator) or by «shared» (the same setting: «sim» = id here,
+	«mw» = "CFG <key>" - the key matched against «keys», «*» at the end = prefix; the first sub-section in «order» wins, like MoveEye)"""
+	if not _ug_ready:
+		_ug_ready = true
+		var d: Dictionary = UG.data()
+		var subs = d.get("subs", {})
+		if typeof(subs) != TYPE_DICTIONARY:
+			subs = {}
+		var mwkey := {}
+		var sh = d.get("shared", {})
+		if typeof(sh) == TYPE_DICTIONARY:
+			for k in sh.keys():
+				var se = sh[k]
+				if typeof(se) != TYPE_DICTIONARY or not str(se.get("mw", "")).begins_with("CFG "):
+					continue
+				var sim_id := str(se.get("sim", ""))
+				if sim_id != "" and not (" " in sim_id or "." in sim_id or "(" in sim_id):   # «Stimme.modus()», «i18n.gd Wahl»: no control id
+					mwkey[sim_id] = str(se["mw"]).substr(4).strip_edges()
+		var ids: Array = subs.keys()
+		ids.sort_custom(func(a, b): return float(subs[a].get("order", 999)) < float(subs[b].get("order", 999)))
+		for sid in ids:
+			var sb: Dictionary = subs[sid]
+			var hit := {"id": str(sid), "name": str((sb.get("names", {}) as Dictionary).get("de", sid)), "x": bool(sb.get("x", false))}
+			for simid in sb.get("sim", []):
+				if not _ug_map.has(str(simid)):
+					_ug_map[str(simid)] = hit
+			for simid in mwkey.keys():
+				if _ug_map.has(simid):
+					continue
+				var key: String = mwkey[simid]
+				for p in sb.get("keys", []):
+					var ps := str(p)
+					if ps == key or (ps.ends_with("*") and key.begins_with(ps.left(ps.length() - 1))):
+						_ug_map[simid] = hit
+						break
+	return _ug_map.get(id, {})
 
 
 func _order_controls() -> void:
@@ -59,8 +111,21 @@ func _order_controls() -> void:
 		c.group = main.GROUP_RENAME.get(c.group, c.group)       # 3D-4.21: names like MoveEye
 		if main.SUB_RENAME.has(str(c.extra.get("sub", ""))):
 			c.extra["sub"] = main.SUB_RENAME[str(c.extra.get("sub", ""))]
-		if c.id in main.DEV_IDS:
-			c.extra["sub"] = "Updates" if c.id == "dev_updates" else ""
+		if c.id == "dev_updates":                      # Menü-Umbau 4/4: «Updates» only once - System → Updates (no part «Updates» in «Entwickler»)
+			c.group = "System"
+			c.extra["sub"] = "Updates"
+		elif c.id in main.DEV_IDS:
+			c.extra["sub"] = ""
+		# Menü-Umbau 4/4: a sub-section «Name ▸» inside the part - the one of MoveEye (ui_gemeinsam.json «subs»), else the own ones
+		var us := _ug_sub(str(c.id))
+		if not us.is_empty():
+			c.extra["usub"] = us["name"]
+			if us["x"]:
+				c.extra["usub_x"] = true
+		elif SIM_SUBS.has(c.id):
+			c.extra["usub"] = SIM_SUBS[c.id]
+		elif c.group in ["Besuch", "Wetter"] and (str(c.id).begins_with("bt_ev_") or str(c.id).begins_with("bt_aus_")):
+			c.extra["usub"] = SIM_SUB_BERGTAL
 		if c.group == "Spiel":                            # 3D-4.7: only open / start / stop on the card, the rest in the assistant
 			if c.id in main.DISC_IDS:
 				c.extra["sub"] = "Entdecken"           # Erlebniswelt 20–23: its own part on the card
@@ -478,6 +543,12 @@ func _register_controls() -> void:
 	# «Automatisch leichter», Tiefenschärfe) nur unter «Experte»
 	main.add_control("select", "grafik_mode", "Grafik-Modus", func(): return main.grafik_mode, func(v): main.set_grafik_mode(str(v)), "Grafik",
 			{"options": preload("res://scripts/grafik_hoch.gd").modes(), "tip": "Hoch: Licht prallt von Flächen ab, Dunst, weiche Schatten, Spiegelungen auf Wasser und nassen Flächen, bessere Oberflächen. Braucht eine gute Grafikkarte (Vulkan); der Simulator startet dafür einmal neu."})
+	# Menü-Umbau 4/4 (07.12.2026): Hell / Dunkel / Rotlicht here (like MoveEye: Einstellungen › Darstellung), in «Mehr» only «→ System › Grafik»;
+	# the order of MoveEye (Hell → Rotlicht → Dunkel); saved by mehr.gd (ui_theme), stays on this PC (ui_gemeinsam.json «local»)
+	main.add_control("select", "ui_theme", "Hell / Dunkel / Rotlicht", func(): return main.mehr.theme_name if main.mehr != null else "dark",
+			func(v): if main.mehr != null: main.mehr.set_theme(str(v)), "System",
+			{"sub": "Grafik", "options": [["light", "Hell"], ["red", "Rotlicht"], ["dark", "Dunkel"]],
+			"tip": "Für das Bedienfeld und die Fenster – die 3D-Ansicht bleibt. Auch mit ◐ in der Leiste unten."})
 	main.add_control("select", "quality", "Grafik-Details (Schatten, Leuchten, Wolken)", func(): return main.quality, func(v): main._set_quality(v), "Grafik",
 			{"expert": true, "options": [["simple", "einfach (schnell)"], ["medium", "mittel"], ["nice", "schön (Schatten, Leuchten, Wolken)"],
 						 ["ultra", "ultra (für starke Grafikkarten; mit Vulkan noch mehr Effekte)"]]})

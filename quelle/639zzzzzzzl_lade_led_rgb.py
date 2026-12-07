@@ -480,7 +480,7 @@ _CLED_SIG_HELP = ("What the RGB charge LED shows, each line can be switched off:
                   "chip does not answer (red and blue in turn).")
 SET_HELP.update({
     "cled_on": ("A second colour LED for the battery, on the PCA9685 of the servos (channels 8 / 9 / 10 by default, common cathode or "
-                "anode). The green charge LED on GPIO 13 stays as it is (Settings → Power supply → Battery) - both may be on.", "Off (until it is wired)."),
+                "anode). The green charge LED on GPIO 13 stays as it is (Settings → Device & battery → Battery) - both may be on.", "Off (until it is wired)."),
     **{k: (_CLED_SIG_HELP, "On.") for k in ("cled_sig_level", "cled_sig_charging", "cled_sig_solar", "cled_sig_full", "cled_sig_mains",
                                             "cled_sig_shutdown", "cled_sig_fault")},
     "cled_tap_ack": ("Press «Acknowledge alarm» shortly when there is no alarm: the charge LED flashes 1-5 times in the battery colour "
@@ -842,8 +842,8 @@ _HX_BLINK = {
         "Quai che la LED da chargiar RGB mussa, mintga lingia stizzabla: stadi da l’accu (1 chametg mintga 10 s: verd sur 60 %, mellen 30–60 %, oranscha 15–30 %, cotschen sutvart), chargia (la colur da l’accu respira), chargia cun sulegl (turchis), plain vi da la rait (verd, stizzà suenter in minut), rait senza accu (blau), deconnectar smanatscha (cotschen svelt), memia chaud u il chip da l’accu na respunda betg (cotschen e blau en midada)."),
     SET_HELP["cled_on"][0]: (
         "Eine zweite Farb-LED für den Akku, am PCA9685 der Servos (ab Werk Kanal 8 / 9 / 10, gemeinsame Kathode oder Anode). Die grüne Lade-LED an GPIO 13 bleibt wie sie ist (Einstellungen → Strom → Akku) – beide dürfen an sein.",
-        "Une deuxième LED de couleur pour la batterie, sur le PCA9685 des servos (canaux 8 / 9 / 10 par défaut, cathode ou anode commune). La LED de charge verte sur le GPIO 13 reste telle quelle (Réglages → Alimentation → Batterie) – les deux peuvent être allumées.",
-        "Un secondo LED colorato per la batteria, sul PCA9685 dei servo (di base canali 8 / 9 / 10, catodo o anodo comune). Il LED di carica verde sul GPIO 13 resta com’è (Impostazioni → Alimentazione → Batteria) – possono essere accesi entrambi.",
+        "Une deuxième LED de couleur pour la batterie, sur le PCA9685 des servos (canaux 8 / 9 / 10 par défaut, cathode ou anode commune). La LED de charge verte sur le GPIO 13 reste telle quelle (Réglages → Appareil et batterie → Batterie) – les deux peuvent être allumées.",
+        "Un secondo LED colorato per la batteria, sul PCA9685 dei servo (di base canali 8 / 9 / 10, catodo o anodo comune). Il LED di carica verde sul GPIO 13 resta com’è (Impostazioni → Dispositivo e batteria → Batteria) – possono essere accesi entrambi.",
         "Ina segunda LED colurada per l’accu, al PCA9685 dals servos (da standard chanals 8 / 9 / 10, catoda u anoda cuminaivla). La LED da chargiar verda al GPIO 13 resta sco ch’ella è (Configuraziuns → Current → Accu) – omaduas dastgan esser envidadas."),
     SET_HELP["cled_tap_ack"][0]: (
         "«Alarm quittieren» kurz drücken, wenn kein Alarm ist: die Lade-LED blitzt 1–5 Mal in der Akkufarbe (je 20 %; ohne RGB-Lade-LED macht es die Status-LED). Mit Alarm quittiert die Taste wie immer. Während einer Wanderung setzt sie stattdessen die Tour-Marke.",

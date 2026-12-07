@@ -73,10 +73,10 @@ _HX_ALARM = {
                                            'La batteria dura fino alle {t} in {level}', 'L’accu tegna fin {t} cun {level}'),
     'tomorrow': ('morgen', 'demain', 'domani', 'damaun'),
     'sunrise {t}': ('Sonnenaufgang {t}', 'lever du soleil {t}', 'alba {t}', 'levada dal sulegl {t}'),
-    'Tip: switch on power saving (Settings → Power supply) - it lasts longer.': (
-        'Tipp: Stromsparen einschalten (Einstellungen → Stromversorgung) – dann reicht er länger.',
-        'Astuce : active l’économie d’énergie (Réglages → Alimentation) – elle tient plus longtemps.',
-        'Consiglio: attiva il risparmio energetico (Impostazioni → Alimentazione) – dura di più.',
+    'Tip: switch on power saving (Settings → Device & battery) - it lasts longer.': (
+        'Tipp: Stromsparen einschalten (Einstellungen → Gerät & Akku) – dann reicht er länger.',
+        'Astuce : active l’économie d’énergie (Réglages → Appareil et batterie) – elle tient plus longtemps.',
+        'Consiglio: attiva il risparmio energetico (Impostazioni → Dispositivo e batteria) – dura di più.',
         'Tip: envidar spargnar current (Parameters → Provediment da current) – lura tegna el pli ditg.'),
     # announcement
     'battery {pct} percent': ('Akku {pct} Prozent', 'batterie {pct} pour cent', 'batteria {pct} per cento', 'accu {pct} pertschient'),

@@ -535,7 +535,7 @@ def arm_forecast(lang=None):
     ok = bool(nf["enough"]) if nf else have_h >= 8
     if not ok and nf:
         text += " · " + trf("sunrise {t}", L, t=nf["sunrise"])
-    hint = "" if ok or CFG.get("eco_on") else tr("Tip: switch on power saving (Settings → Power supply) - it lasts longer.", L)
+    hint = "" if ok or CFG.get("eco_on") else tr("Tip: switch on power saving (Settings → Device & battery) - it lasts longer.", L)
     return {"text": text, "ok": ok, "hint": hint, "pct": pct}
 
 

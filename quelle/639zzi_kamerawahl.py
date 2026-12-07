@@ -13,7 +13,7 @@
 #   * Höchstens 3 Kacheln nebeneinander (Handy; ab 600 px Bildbreite 4, ab 900 px 5), die angeschlossenen zuerst; gibt es mehr,
 #     wird die letzte zu «⋯ Kameras +n» = kleines Menü mit allen Quellen (wie das Menü «Ansicht»).
 #   * Kopf / Weitwinkel / Wärmebild nicht angeschlossen: graue Kachel «nicht angeschlossen», nicht wählbar; antippen = kurzer
-#     Hinweis, wo man sie einrichtet (Einstellungen → Kameras & Kopf).
+#     Hinweis, wo man sie einrichtet (Einstellungen → Kamera & Kopf).
 #   * Im Simulator-Betrieb kommt nichts davon (Liste leer): dort bleibt alles wie bisher (639zt / 549 / 639zv).
 #   * Rechte: wie das Live-Bild (Recht «live», 040 PERM_GET); ohne dieses Recht keine Kacheln.
 # Schonung des Pi (CPU):
@@ -46,9 +46,9 @@ KW_LOCK = threading.Lock()
 WEB_UI_LOCAL.add("mw-kamwahl")                            # per device: which camera this phone shows big
 PERM_GET["live"] = tuple(PERM_GET.get("live", ())) + ("/cam_thumb/", "/cam_view/")
 
-KW_TRIO_HINT = {"head": "Check the camera under Settings → Cameras & head → Video source.",
-                "wide": "Add the wide-angle camera under Settings → Cameras & head (extra camera as overview).",
-                "thermal": "Choose the thermal camera under Settings → Cameras & head → Thermal camera."}
+KW_TRIO_HINT = {"head": "Check the camera under Settings → Camera & head → Video source.",
+                "wide": "Add the wide-angle camera under Settings → Camera & head (extra camera as overview).",
+                "thermal": "Choose the thermal camera under Settings → Camera & head → Thermal camera."}
 
 
 def kw_usb_cams():
@@ -430,18 +430,18 @@ _HX_KW = {   # English (key): Deutsch, Français, Italiano, Rumantsch
         "Tutgar: mussar questa camera grond (mo la vista – la detecziun ed ils parameters restan)"),
     "All cameras": ("Alle Kameras", "Toutes les caméras", "Tutte le telecamere", "Tut las cameras"),
     "No picture right now": ("Gerade kein Bild", "Pas d’image pour l’instant", "Al momento nessuna immagine", "Ussa nagin maletg"),
-    "Check the camera under Settings → Cameras & head → Video source.": (
-        "Kamera prüfen unter Einstellungen → Kameras & Kopf → Videoquelle.",
+    "Check the camera under Settings → Camera & head → Video source.": (
+        "Kamera prüfen unter Einstellungen → Kamera & Kopf → Videoquelle.",
         "Vérifier la caméra sous Réglages → Caméras & tête → Source vidéo.",
         "Controlla la telecamera in Impostazioni → Telecamere & testa → Sorgente video.",
         "Controllar la camera sut Parameters → Cameras & chau → Funtauna da video."),
-    "Add the wide-angle camera under Settings → Cameras & head (extra camera as overview).": (
-        "Weitwinkel-Kamera einrichten unter Einstellungen → Kameras & Kopf (Zusatzkamera als Übersicht).",
+    "Add the wide-angle camera under Settings → Camera & head (extra camera as overview).": (
+        "Weitwinkel-Kamera einrichten unter Einstellungen → Kamera & Kopf (Zusatzkamera als Übersicht).",
         "Ajouter la caméra grand angle sous Réglages → Caméras & tête (caméra supplémentaire comme vue d’ensemble).",
         "Aggiungi la telecamera grandangolare in Impostazioni → Telecamere & testa (telecamera aggiuntiva come panoramica).",
         "Agiuntar la camera da grond angul sut Parameters → Cameras & chau (camera supplementara sco survista)."),
-    "Choose the thermal camera under Settings → Cameras & head → Thermal camera.": (
-        "Wärmebildkamera wählen unter Einstellungen → Kameras & Kopf → Wärmebild.",
+    "Choose the thermal camera under Settings → Camera & head → Thermal camera.": (
+        "Wärmebildkamera wählen unter Einstellungen → Kamera & Kopf → Wärmebild.",
         "Choisir la caméra thermique sous Réglages → Caméras & tête → Caméra thermique.",
         "Scegli la termocamera in Impostazioni → Telecamere & testa → Termocamera.",
         "Tscherner la camera termica sut Parameters → Cameras & chau → Camera termica."),

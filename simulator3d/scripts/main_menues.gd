@@ -468,6 +468,7 @@ func _build_ui() -> void:
 	var groups := {}
 	var subs := {}
 	var fine_folds := {}
+	var usubs := {}                                       # Menü-Umbau 4/4: «Teil-Instanz/Name» -> the sub-section inside a part
 	for c in main.controls:
 		if c.extra.get("hide", false) or c.extra.get("wiz", false) or c.extra.get("devwin", false):
 			continue                                     # 3D-3.90: only for MoveEye (the web page), not in the window; 3D-4.7: «wiz» = only in the game assistant; «devwin»: in the window «Mehr → Entwickler» (tab «Schalter» / «Spieltest»)
@@ -520,8 +521,24 @@ func _build_ui() -> void:
 				subs[key] = main.UI.sub_fold(card_body, sub, sub in ["Vorlagen", "Menschen einzeln", "Wildtiere"])
 				main.sub_bodies.append(subs[key])
 			target = subs[key]
+		# Menü-Umbau 4/4 (Besitzer 06.12.2026): a sub-section «Name ▸» inside the part (extra «usub», main_einstellungen.gd: the
+		# ones of MoveEye from ui_gemeinsam.json «subs», else SIM_SUBS) - closed, no «Feineinstellungen» inside (one level only)
+		var us := str(c.extra.get("usub", ""))
+		if us != "":
+			var ukey := str(target.get_instance_id()) + "/" + us
+			if not usubs.has(ukey):
+				var ufold = main.UI.sub_fold(target, us, false)
+				if target != card_body:
+					ufold.set_meta("outer", target)
+				if c.extra.get("usub_x", false):
+					ufold.set_meta("expert_sub", true)       # «x» in ui_gemeinsam.json: only «Experte» (like MoveEye)
+				usubs[ukey] = ufold
+				main.sub_bodies.append(ufold)
+			target = usubs[ukey]
 		# 3D-4.21 (Menü 2, same rule as MoveEye): «Einfach» shows the main switches, the rest sits in a closed «Feineinstellungen»
-		var folded := false
+		var folded: bool = us != "" and to_fine and not c.extra.get("usub_x", false)   # in a closed sub-section: like «Feineinstellungen»
+		if us != "":
+			to_fine = false
 		if to_fine:
 			var fk := str(target.get_instance_id())
 			if not fine_folds.has(fk):

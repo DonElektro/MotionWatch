@@ -2,7 +2,7 @@
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (14.11.2026, freigegeben): eine neue gedruckte Kappe hält den Kopf beim Transport in der Grundstellung
 # (Kamera, Wärmebild und Lampen bleiben frei).
-#  Ein         nur der Administrator (Einstellungen → Kameras & Kopf → Kopf (Servos) → «Servo-Bewegung & Sicherheit», Pi-Fenster im selben Abschnitt, Knopf
+#  Ein         nur der Administrator (Einstellungen → Kamera & Kopf → Kopf (Servos) → «Servo-Bewegung & Sicherheit», Pi-Fenster im selben Abschnitt, Knopf
 #              «Beenden» im Band), vorher die Frage «Kopf fährt in Grundstellung. Danach Kappe aufsetzen.». Der Kopf fährt mit
 #              15 °/s in die Grundstellung (Planer 072, derselbe Weg wie «Not-Aus → parken»), danach bekommen die Servos keinen
 #              Puls mehr (Hardware 080 _servos_off: PCA9685-Kanal ganz aus, gpiozero detach, pigpio 0) - kein Haltemoment,

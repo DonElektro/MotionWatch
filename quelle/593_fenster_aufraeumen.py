@@ -3,14 +3,18 @@
 # aufr (Konzept-Check): the settings of the animal species (second AI model, part 180) stood scattered between the other
 #   switches of «KI-Erkennung» - now ONE framed group «🦊 Tierart» below «🧠 KI-Modell» (the web page: spGroup in 530).
 #   570 leaves the keys TK_SPECIES_KEYS out of its loops and calls App._tk_species_group.
+#   07.12.2026: a closed sub-section «Tierart ▸» (639c _menu_tk_fold, name from ui_gemeinsam.json «subs»), like the web page.
 # ----------------------------------------------------------------------------
 def _app_tk_species_group(self, parent, sec):
     keys = [k for k in TK_SPECIES_KEYS if not simple_hidden(k) and not (CFG["lock_on"] and k in LOCK_DENY_KEYS)]
     if not keys:
         return
-    box = tk.Frame(parent, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"], padx=8, pady=6)
-    box.pack(fill="x", pady=(10, 0))
-    tk.Label(box, text="🦊 " + tr("Animal species"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w").pack(fill="x")
+    if "_menu_tk_fold" in globals():                       # 07.12.2026: the sub-section «Tierart ▸» like the web page (ui_gemeinsam.json «subs»)
+        box = _menu_tk_fold(self, parent, tk_sub_name("species"), 0, "sub:" + sec + ":species", raw=True)
+    else:
+        box = tk.Frame(parent, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"], padx=8, pady=6)
+        box.pack(fill="x", pady=(10, 0))
+        tk.Label(box, text="🦊 " + tr("Animal species"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w").pack(fill="x")
     for s, key, label in TOGGLES:
         if s == sec and key in keys:
             tg = Toggle(box, tr(label), CFG[key], lambda val, k=key: self._set(k, val)); tg.pack(fill="x", pady=3)

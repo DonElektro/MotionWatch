@@ -557,7 +557,7 @@ body.zf-on #vcard .vtag{z-index:4}
 """
 
 ZF_JS = r"""
-window.zfPanel = function (d) {                       // 639zzzz: Einstellungen → Kameras & Kopf → Zeitfenster: what is stored
+window.zfPanel = function (d) {                       // 639zzzz: Einstellungen → Kamera & Kopf → Zeitfenster: what is stored
   if (!d || d.querySelector(".zf-p")) return;
   const st = el("div", "mut zf-p"); st.style.cssText = "font-size:13px;margin:4px 0 8px";
   const sum = d.querySelector("summary"); if (sum && sum.nextSibling) d.insertBefore(st, sum.nextSibling); else d.appendChild(st);
@@ -616,11 +616,11 @@ window.zfPanel = function (d) {                       // 639zzzz: Einstellungen 
     STOPS.forEach(([k, a]) => { const b = E("button", "", t(k)); b.type = "button"; b.dataset.a = a; b.onclick = () => { S.age = a; RNG.value = Math.round(a2v(a)); pick(); }; st.append(b); });
     const r = E("div", "zf-r");
     BM = E("button", "", "▢ " + t("Mark changes")); BM.type = "button"; BM.id = "zf-marks"; BM.onclick = () => { S.marks = !S.marks; S.dkey = ""; S.diff = null; paint(); diff(); };
-    const lb = E("label"); MASK = E("input"); MASK.type = "range"; MASK.min = 0; MASK.max = 80; MASK.step = 5; MV = E("span");
-    MASK.oninput = () => { MV.textContent = MASK.value + " %"; };
-    MASK.onchange = async () => { try { await fetch("/api/set", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key: "zf_mask_top", value: +MASK.value})}); } catch (e) {}
-      if (S.info) S.info.mask_top = +MASK.value; S.dkey = ""; diff(); };
-    lb.append(document.createTextNode(t("Ignore at the top (sky, trees)")), MASK, MV); r.append(BM, lb);
+    // 06.12.2026 (owner, menu rebuild): one place per setting - «Oben nicht beachten» lives under Einstellungen › Kamera & Kopf › Zeitfenster;
+    // here the value and «→ …» (MASK keeps the value for paint, it is a link now)
+    const lb = E("label"); MV = E("span"); MASK = E("a", "btn sec", t("→ Settings")); MASK.href = "/settings?setting=zf_mask_top";
+    MASK.style.cssText = "text-decoration:none;margin-left:6px;padding:2px 8px";
+    lb.append(document.createTextNode(t("Ignore at the top (sky, trees)") + ": "), MV, MASK); r.append(BM, lb);
     MSG = E("div", "zf-msg"); FIND = E("div", "zf-find"); FIND.hidden = true;
     P.append(h, RNG, st, r, MSG, FIND);
     W.parentNode.insertBefore(P, W.nextSibling);
@@ -712,7 +712,7 @@ window.zfPanel = function (d) {                       // 639zzzz: Einstellungen 
     const j = await get("?lang=" + LG());
     if (!j || !j.ok) return;
     const sig = j.items.map(x => x[1]).join(",");
-    S.info = j; if (document.activeElement !== MASK) { MASK.value = j.mask_top || 0; MV.textContent = MASK.value + " %"; }
+    S.info = j; MV.textContent = (j.mask_top || 0) + " %";
     if (sig !== S.sig) { S.sig = sig; S.items = j.items; pick(); } else if (!S.cur) pick();
   }
   function open() {
@@ -835,7 +835,7 @@ _ZF_SEC = 'if (sec.id === "Extra display" && window.stvPanel) stvPanel(d);'
 if _ZF_SEC in WEB_PAGE:
     WEB_PAGE = WEB_PAGE.replace(_ZF_SEC, _ZF_SEC + '\n    if (sec.id === "Window to the past" && window.zfPanel) zfPanel(d);   // 639zzzz', 1)
 
-# ---- the settings: Einstellungen → Kameras & Kopf → «Zeitfenster» (web and window read the same lists) ---------------------------
+# ---- the settings: Einstellungen → Kamera & Kopf → «Zeitfenster» (web and window read the same lists) ---------------------------
 TOGGLES.append((ZF_SECTION, "zf_on", "Collect pictures for «then / now»"))
 TEXTS.append((ZF_SECTION, "zf_still_min", "Picture while the head stands still", "enum", "zf_still"))
 TEXT_SPECS["zf_still_min"] = ("enum", "zf_still")
@@ -923,8 +923,8 @@ App._build_section = _zf_tk_build_section
 
 # ---- the manual: one point in «Ansichten» (views) ------------------------------------------------------------------------------
 HELP_ZF = {
-    "de": '<li id="zf-help"><b>⏪ Zeitfenster – Damals / Jetzt (nur Administrator):</b> Knopf ⏪ auf dem Live-Bild. Unter dem Bild wählst du, wie lange her (1 h · gestern · 1 Woche · 1 Monat · 1 Jahr oder frei schieben); links vom gelben Balken siehst du dieselbe Blickrichtung von damals, rechts das Live-Bild – den Balken ziehen. «Änderungen markieren» rahmt ein, was anders ist (Helligkeit zählt nicht, oben ein Band für Himmel / Bäume ausblenden); einen Rahmen antippen sucht, wann es sich geändert hat, mit Sprung in die Zeitleiste oder zur Aufnahme. Die Bilder sammelt MoveEye ohne zusätzliche Kopfbewegung: an den Halten der Runde, bei den Zeitraffer-Fotos und alle 1–60 Min. (Standard 60), wenn der Kopf still steht. Täglich ausgedünnt (24 h alles, bis 7 Tage 1 pro Stunde, dann 1 pro Tag), höchstens 5 GB (Einstellungen → Kameras & Kopf → Zeitfenster). Im Fenster am Pi: dort «⏪ Damals ansehen».</li>',
-    "en": '<li id="zf-help"><b>⏪ Window to the past – then / now (administrator only):</b> button ⏪ on the live picture. Under the picture choose how long ago (1 h · yesterday · 1 week · 1 month · 1 year or slide freely); left of the yellow bar the same direction back then, right the live picture – drag the bar. «Mark changes» frames what is different (brightness does not count, hide a band at the top for sky / trees); tap a frame to find when it changed, with a jump to the timeline or the recording. MoveEye collects the pictures without extra head movement: at the stops of the round, with the timelapse photos and every 1–60 min (default 60) while the head stands still. Thinned out daily (24 h all, until 7 days 1 per hour, then 1 per day), at most 5 GB (Settings → Cameras & head → Window to the past). In the window on the Pi: «⏪ Show then» there.</li>',
+    "de": '<li id="zf-help"><b>⏪ Zeitfenster – Damals / Jetzt (nur Administrator):</b> Knopf ⏪ auf dem Live-Bild. Unter dem Bild wählst du, wie lange her (1 h · gestern · 1 Woche · 1 Monat · 1 Jahr oder frei schieben); links vom gelben Balken siehst du dieselbe Blickrichtung von damals, rechts das Live-Bild – den Balken ziehen. «Änderungen markieren» rahmt ein, was anders ist (Helligkeit zählt nicht, oben ein Band für Himmel / Bäume ausblenden); einen Rahmen antippen sucht, wann es sich geändert hat, mit Sprung in die Zeitleiste oder zur Aufnahme. Die Bilder sammelt MoveEye ohne zusätzliche Kopfbewegung: an den Halten der Runde, bei den Zeitraffer-Fotos und alle 1–60 Min. (Standard 60), wenn der Kopf still steht. Täglich ausgedünnt (24 h alles, bis 7 Tage 1 pro Stunde, dann 1 pro Tag), höchstens 5 GB (Einstellungen → Kamera & Kopf → Zeitfenster). Im Fenster am Pi: dort «⏪ Damals ansehen».</li>',
+    "en": '<li id="zf-help"><b>⏪ Window to the past – then / now (administrator only):</b> button ⏪ on the live picture. Under the picture choose how long ago (1 h · yesterday · 1 week · 1 month · 1 year or slide freely); left of the yellow bar the same direction back then, right the live picture – drag the bar. «Mark changes» frames what is different (brightness does not count, hide a band at the top for sky / trees); tap a frame to find when it changed, with a jump to the timeline or the recording. MoveEye collects the pictures without extra head movement: at the stops of the round, with the timelapse photos and every 1–60 min (default 60) while the head stands still. Thinned out daily (24 h all, until 7 days 1 per hour, then 1 per day), at most 5 GB (Settings → Camera & head → Window to the past). In the window on the Pi: «⏪ Show then» there.</li>',
     "fr": '<li id="zf-help"><b>⏪ Fenêtre sur le passé – autrefois / maintenant (administrateur) :</b> bouton ⏪ sur l’image en direct. Sous l’image, choisis il y a combien de temps (1 h · hier · 1 semaine · 1 mois · 1 an ou librement) ; à gauche de la barre jaune la même direction autrefois, à droite l’image en direct. «Marquer les changements» encadre ce qui a changé ; toucher un cadre cherche quand cela a changé, avec un lien vers la chronologie. Les images sont prises sans mouvement de tête supplémentaire ; au maximum 5 Go.</li>',
     "it": '<li id="zf-help"><b>⏪ Finestra sul passato – allora / adesso (amministratore):</b> pulsante ⏪ sull’immagine dal vivo. Sotto l’immagine scegli quanto tempo fa (1 h · ieri · 1 settimana · 1 mese · 1 anno o liberamente); a sinistra della barra gialla la stessa direzione di allora, a destra l’immagine dal vivo. «Segnare i cambiamenti» incornicia ciò che è cambiato; toccare un riquadro cerca quando è cambiato, con un collegamento alla cronologia. Le immagini sono raccolte senza movimenti extra della testa; al massimo 5 GB.</li>',
     "rm": '<li id="zf-help"><b>⏪ Fanestra en il passà – lura / ussa (administratur):</b> buttun ⏪ sin il maletg live. Sut il maletg tschernas ti quant ditg (1 h · ier · 1 emna · 1 mais · 1 onn u liber); a sanestra da la trav gelga la medema direcziun da lura, a dretga il maletg live. «Marcar las midadas» enturnescha quai ch’è midà; tutgar in rom tschertga cura ch’i è sa midà, cun colliaziun a la lingia dal temp. Ils maletgs vegnan rimnads senza moviment supplementar dal chau; maximalmain 5 GB.</li>',

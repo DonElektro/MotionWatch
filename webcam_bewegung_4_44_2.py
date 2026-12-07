@@ -358,7 +358,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_44_2.zip"
-ZD_SHA256 = "78950a444d6c8e81d11d7a5ca3052763384f2f300f7de115db547cbb86e467d0"
+ZD_SHA256 = "dd453dd44a36f3787e50ea8f182d9e85512c18535b29733f1ee6d0c10e37f031"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -5533,7 +5533,7 @@ def arm_forecast(lang=None):
 	ok=bool(nf["enough"])if nf else have_h>=8
 	if not ok and nf:
 		text+=" · "+trf("sunrise {t}",L,t=nf["sunrise"])
-	hint=""if ok or CFG.get("eco_on")else tr("Tip: switch on power saving (Settings → Power supply) - it lasts longer.",L)
+	hint=""if ok or CFG.get("eco_on")else tr("Tip: switch on power saving (Settings → Device & battery) - it lasts longer.",L)
 	return{"text":text,"ok":ok,"hint":hint,"pct":pct}
 
 
@@ -41689,7 +41689,7 @@ G2_UI = [
 	"Quick (about 5 min.) or thorough?", "Quick", "about 5 minutes", "In depth", "about 20 to 30 minutes",
 	"Basics, push messages to the phone, camera test and place, protection and walk test.",
 	"Everything of «Quick» plus zones, night time, light and siren, head, AI model, thermal camera, battery, simulator - each step can be skipped.",
-	"Welcome to MoveEye", "Every step can be skipped. You can stop at any time and continue later (Settings → System → Setup & factory settings).",
+	"Welcome to MoveEye", "Every step can be skipped. You can stop at any time and continue later (Settings → System & updates → Setup & factory settings).",
 	"Language", "Name of this device (optional)", "e.g. camper, garden", "Time and place", "Time on MoveEye", "on this device",
 	"🕒 Take the time of this device", "📍 Location of this device", "Latitude", "Longitude", "Location: only on a secure page (https) - or type it.",
 	"Password for this page", "Without a password everybody in the same network (and with the link) can watch and switch everything.",
@@ -41848,6 +41848,8 @@ SIMTUN_JS = _zd('530_web_hauptseite/SIMTUN_JS', "")
 SIM_PAGE = SIM_PAGE.replace("/*SIMMAP*/", SIMMAP_JS + SIMTOOLS_JS + SIMTUN_JS)
 WEB_PAGE = WEB_PAGE.replace("/*SIMMAP*/", SIMMAP_JS)
 WEB_PAGE = WEB_PAGE.replace("/*KEEPSTREAM*/", KEEP_JS.rstrip("\n"), 1)
+
+
 
 
 
@@ -52714,6 +52716,8 @@ class App:
 		groups=[list(g)for g in TK_GROUPS]
 		groups[-1][2]=groups[-1][2]+[x for x in SECTIONS if x not in listed]
 		groups=[g for g in groups if TK_GROUP_TAB.get(g[0],"settings")==tab]if tab!="sim"else[list(g)for g in TK_SIM_GROUPS]
+		if getattr(self,"_tk_groups_view",None):
+			groups=self._tk_groups_view(tab,groups)
 		if getattr(self,"_ms_tk_rows",None)and self._ms_tk_rows(inner,tab,groups):
 			return
 		for gid,name,items in groups:
@@ -53062,9 +53066,12 @@ class App:
 			self.status_labels["Storage"]=ttk.Label(sbody,text=tr("now")+": "+rec_dir(),style="Mut.TLabel",wraplength=330,justify="left")
 			self.status_labels["Storage"].pack(anchor="w",pady=(2,0))
 		if sec=="AI detection":
-			sbody=tk.Frame(sbody,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"],padx=8,pady=6)
-			sbody.pack(fill="x",pady=(10,0))
-			tk.Label(sbody,text="🧠 "+tr("AI model"),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",10,"bold"),anchor="w").pack(fill="x")
+			if "_menu_tk_fold"in globals():
+				sbody=_menu_tk_fold(self,sbody,tk_sub_name("aimodel"),0,"sub:"+sec+":aimodel",raw=True)
+			else:
+				sbody=tk.Frame(sbody,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"],padx=8,pady=6)
+				sbody.pack(fill="x",pady=(10,0))
+				tk.Label(sbody,text="🧠 "+tr("AI model"),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",10,"bold"),anchor="w").pack(fill="x")
 			self._build_texts(sbody,sec,only=("ai_model",))
 		if sec=="AI detection"and not ai_model_paths()[0]:
 			ttk.Button(sbody,text=tr("Download AI model")+" (≈ 70 MB)",command=self._ai_dl).pack(fill="x",pady=(8,0))
@@ -59912,7 +59919,7 @@ def _g2_tk_wizard(self, force=False):
 		if c=="choose":
 			if not blinki_tk_say(body,"normal","👋 "+tr("Welcome to MoveEye"),tr("Hello, I am Blinki!")+" "+tr("I am the eye of MoveEye. I show you everything step by step - and when I blink, all is well.")):
 				lab("👋 "+tr("Welcome to MoveEye"),False,True)
-			lab(tr("Every step can be skipped. You can stop at any time and continue later (Settings → System → Setup & factory settings)."))
+			lab(tr("Every step can be skipped. You can stop at any time and continue later (Settings → System & updates → Setup & factory settings)."))
 			lab(tr("Quick (about 5 min.) or thorough?"),False)
 			for mode,ic,n,dur,txt in(("quick","⚡","Quick","about 5 minutes","Basics, push messages to the phone, camera test and place, protection and walk test."),
 										  ("full","🔬","In depth","about 20 to 30 minutes","Everything of «Quick» plus zones, night time, light and siren, head, AI model, thermal camera, battery, simulator - each step can be skipped.")):
@@ -60104,7 +60111,7 @@ def _g2_tk_wizard(self, force=False):
 				res.config(text=("✓ "+tr("Connecting …"))if ok else "⚠ "+tr_err(err))
 			r=row();self._fbtn(r,tr("🔌 Connect"),conn).pack(side="left")
 		elif c=="tours":
-			lab(tr("⚙ Tour, tip of the day, Blinki: Settings → System → Device & help"))
+			lab(tr("⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help"))
 			r=row();self._fbtn(r,tr("↺ Reset all tours"),lambda:g2_action({"action":"tours_reset"},"window")).pack(side="left")
 
 		def go_next():
@@ -60136,7 +60143,7 @@ def _g2_tk_tip(self):
 	bf=tk.Frame(w,bg=C["bg"]);bf.pack(fill="x",padx=14,pady=(0,12))
 	self._fbtn(bf,tr("Show me")+" ›",lambda:(w.destroy(),self._open_page(x["href"])),primary=True).pack(side="left")
 	self._fbtn(bf,tr("Not now"),w.destroy).pack(side="left",padx=(6,0))
-	tk.Label(w,text=tr("⚙ Tour, tip of the day, Blinki: Settings → System → Device & help"),bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),
+	tk.Label(w,text=tr("⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help"),bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),
 			 wraplength=380,justify="left",anchor="w").pack(fill="x",padx=14,pady=(0,10))
 
 
@@ -61962,13 +61969,17 @@ setattr(App, "_tk_gonl_card", _tk_gonl_card)
 
 
 
+
 def _app_tk_species_group(self, parent, sec):
 	keys=[k for k in TK_SPECIES_KEYS if not simple_hidden(k)and not(CFG["lock_on"]and k in LOCK_DENY_KEYS)]
 	if not keys:
 		return
-	box=tk.Frame(parent,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"],padx=8,pady=6)
-	box.pack(fill="x",pady=(10,0))
-	tk.Label(box,text="🦊 "+tr("Animal species"),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",10,"bold"),anchor="w").pack(fill="x")
+	if "_menu_tk_fold"in globals():
+		box=_menu_tk_fold(self,parent,tk_sub_name("species"),0,"sub:"+sec+":species",raw=True)
+	else:
+		box=tk.Frame(parent,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"],padx=8,pady=6)
+		box.pack(fill="x",pady=(10,0))
+		tk.Label(box,text="🦊 "+tr("Animal species"),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",10,"bold"),anchor="w").pack(fill="x")
 	for s,key,label in TOGGLES:
 		if s==sec and key in keys:
 			tg=Toggle(box,tr(label),CFG[key],lambda val,k=key:self._set(k,val));tg.pack(fill="x",pady=3)
@@ -65466,7 +65477,7 @@ _HX_ALARM = _zd('602_uebersetzungen_alarm/HX_ALARM', _zd_hx({
 	'Battery lasts until {t} at {level}': 'Akku reicht bis {t} bei {level}',
 	'tomorrow': 'morgen',
 	'sunrise {t}': 'Sonnenaufgang {t}',
-	'Tip: switch on power saving (Settings → Power supply) - it lasts longer.': 'Tipp: Stromsparen einschalten (Einstellungen → Stromversorgung) – dann reicht er länger.',
+	'Tip: switch on power saving (Settings → Device & battery) - it lasts longer.': 'Tipp: Stromsparen einschalten (Einstellungen → Gerät & Akku) – dann reicht er länger.',
 	'battery {pct} percent': 'Akku {pct} Prozent',
 	'the battery does not last the night': 'der Akku reicht nicht für die Nacht',
 	'own Wi-Fi on': 'eigenes WLAN an',
@@ -67334,7 +67345,7 @@ _HX_GUIDE2 = _zd('633_uebersetzungen_guide2/HX_GUIDE2', _zd_hx_en((
 	'about 20 to 30 minutes',
 	'Basics, push messages to the phone, camera test and place, protection and walk test.',
 	'Everything of «Quick» plus zones, night time, light and siren, head, AI model, thermal camera, battery, simulator - each step can be skipped.',
-	'Every step can be skipped. You can stop at any time and continue later (Settings → System → Setup & factory settings).',
+	'Every step can be skipped. You can stop at any time and continue later (Settings → System & updates → Setup & factory settings).',
 	'Name of this device (optional)',
 	'e.g. camper, garden',
 	'Time and place',
@@ -69581,7 +69592,7 @@ TK_GROUPS[:] = [
 	("theft", "Theft protection", ["Theft protection", "Reference scan", "Backup"]),
 	("sched", "Zones, schedule, presence", ["Schedule", "Night time", "Presence"]),
 	("detect", "Detection", ["Improve detection", "Detection", "AI detection", "Thermal camera", None, "Walking recognition", "Vehicle filter", "Rain", "Wind", "Low light", "Auto-tune"]),
-	("camera", "Cameras & head", ["Camera / Servos", "Patrol", "Video source", "Timelapse"]),
+	("camera", "Cameras & head", ["Camera / Servos", _KS, _SVS, "Patrol", "Video source", "Timelapse"]),
 	("mover", "Mover", ["Mover"]),
 	("lightsound", "Light & sound", ["Lights", "Loudspeaker", "Microphone", "Clap switch", "Bless you", "Wake-up alarm"]),
 	("extras", "Extra devices", ["Relays", "Extra sensors", "Storm warning", "GPS module", _STVS]),
@@ -69594,8 +69605,10 @@ TK_GROUPS[:] = [
 TK_GROUP_TAB.update({"alarm": "protect", "notify": "protect", "theft": "protect", "sched": "protect"})
 TK_GROUP_ICONS.update({"theft": "⚷", "mover": "⇕", "lightsound": "☀", "extras": "◉", "dev": "⚒"})
 TK_SUB_ICONS.update({"Night time": "☾", "Presence": "⌂", "Device warnings": "⚠", "Device & help": "?", "Developer": "⚒"})
-TK_MENU_MERGE = {"Camera / Servos": [_KS, _SVS]}
-TK_INSIDE = {_KS, _SVS, "Messages", "SMS (LTE stick)"}
+
+
+TK_MENU_MERGE = {}
+TK_INSIDE = {"Messages", "SMS (LTE stick)"}
 
 
 
@@ -69712,6 +69725,45 @@ def tr(text, lang=None):
 
 
 
+TK_SUB_SKIP = {"Notifications"}
+TK_SUB_BOX = {"aimodel", "species"}
+
+
+def tk_subs():
+	return(globals().get("UI_GEMEINSAM")or{}).get("subs")or{}
+
+
+def tk_sub_of(key):
+	""
+	ms=globals().get("MENU_SUB")
+	if ms:
+		return ms.get(key)or ""
+	for sid,s in sorted(tk_subs().items(),key=lambda kv:kv[1].get("order",99)):
+		for p in s.get("keys")or():
+			if p==key or(p.endswith("*")and key.startswith(p[:-1])):
+				return sid
+	return ""
+
+
+def tk_sub_name(sid, lang=None):
+	n=(tk_subs().get(sid)or{}).get("names")or{}
+	return n.get(cur_lang(lang))or n.get("en")or sid
+
+
+def tk_sub_keys(sec):
+	""
+	if sec in TK_SUB_SKIP or sec not in SECTIONS:
+		return{}
+	out={}
+	for x in TOGGLES+SLIDERS+TEXTS:
+		if x[0]==sec and not(CFG.get("lock_on")and x[1]in LOCK_DENY_KEYS):
+			sid=tk_sub_of(x[1])
+			if sid and sid not in TK_SUB_BOX:
+				out[x[1]]=sid
+	return out
+
+
+
 if GUI_OK:
 	_tk_sub_menu_base=App._sub
 	_tk_sidebar_menu_base=App._build_sidebar
@@ -69724,11 +69776,12 @@ if GUI_OK:
 			_MENU_TL.tk=False
 	_tk_build_section_menu_base=App._build_section
 
-	def _menu_tk_fold(self,parent,title,n,key):
-		""
+	def _menu_tk_fold(self,parent,title,n,key,raw=False):
+		"""
+"""
 		h=tk.Frame(parent,bg=C["panel"],cursor="hand2");h.pack(fill="x",pady=(8,0))
 		al=tk.Label(h,text="▸",bg=C["panel"],fg=C["acc"],font=("DejaVu Sans",9),cursor="hand2");al.pack(side="right")
-		tl=tk.Label(h,text=tr(title)+(f" ({n})"if n else ""),bg=C["panel"],fg=C["acc"],font=("DejaVu Sans",9,"bold"),
+		tl=tk.Label(h,text=(title if raw else tr(title))+(f" ({n})"if n else ""),bg=C["panel"],fg=C["acc"],font=("DejaVu Sans",9,"bold"),
 					  anchor="w",cursor="hand2")
 		tl.pack(side="left",fill="x",expand=True)
 		body=tk.Frame(parent,bg=C["panel"])
@@ -69772,8 +69825,11 @@ if GUI_OK:
 								  ("📈","Statistics & versions","/sim#c-hub"),("🩺","Diagnosis package","/tools#diag"),
 								  ("⚗","Settings of the simulation","/sim"),("🛠","Developer area","/dev")):
 				ttk.Button(sbody,text=ic+" "+tr(lab)+" ›",command=lambda p=path:self._open_page(p)).pack(fill="x",pady=(4,0))
+		subk=tk_sub_keys(sec)
+		hide=set(subk)
 		if sec=="Deterrence":
-			_MENU_TL.hide={f"deter_{g}_{w}"for g in("person","big","small","warm")for w in("act","sound")}
+			hide|={f"deter_{g}_{w}"for g in("person","big","small","warm")for w in("act","sound")}
+		_MENU_TL.hide=hide
 		try:
 			_tk_build_section_menu_base(self,sec,sbody,settings_parent)
 		finally:
@@ -69783,15 +69839,35 @@ if GUI_OK:
 			_menu_tk_deter(self,sp)
 		if sec=="Presence":
 			ttk.Button(sbody,text="📱 "+tr("Choose the phone")+" ›",command=lambda:self._open_page("/tools#pres")).pack(fill="x",pady=(6,0))
+		_menu_tk_subs(self,sp,sec,subk)
 		if not ui_simple_now()or sec in MENU_NO_FOLD or sec in("Notifications",)or sec not in SECTIONS:
 			return
 		fine=[x for x in TOGGLES+SLIDERS+TEXTS if x[0]==sec and menu_fine(x[1])and not(CFG["lock_on"]and x[1]in LOCK_DENY_KEYS)
+				and x[1]not in subk
 				and x[1]not in TK_AI_MODEL_KEYS+TK_SPECIES_KEYS and not(sec=="Deterrence"and x[1].startswith("deter_")and x[1][-4:]in("_act","ound"))]
 		if not fine:
 			return
 
 		fb=_menu_tk_fold(self,sp,"Fine-tuning",len(fine),sec)if len(fine)>2 and sec not in MENU_NO_FINE else sp
-		keys={x[1]for x in fine}
+		_menu_tk_keys(self,fb,sec,{x[1]for x in fine})
+
+	def _menu_tk_subs(self,sp,sec,subk):
+		""
+		if not subk:
+			return
+		S=tk_subs()
+		simple=ui_simple_now()
+		if simple and sec in MENU_NO_FOLD:
+			return
+		for sid in sorted(set(subk.values()),key=lambda s_:(S.get(s_)or{}).get("order",99)):
+			if simple and(S.get(sid)or{}).get("x"):
+				continue
+			keys={k for k,v in subk.items()if v==sid}
+			fb=_menu_tk_fold(self,sp,tk_sub_name(sid),len(keys),"sub:"+sec+":"+sid,raw=True)
+			_menu_tk_keys(self,fb,sec,keys)
+
+	def _menu_tk_keys(self,fb,sec,keys):
+		""
 		for s,key,label in TOGGLES:
 			if s==sec and key in keys:
 				tg=Toggle(fb,tr(label),CFG[key],lambda val,k=key:self._set(k,val));tg.pack(fill="x",pady=3)
@@ -69841,6 +69917,7 @@ if GUI_OK:
 
 
 menu_selftest = _zd_fn('639c_menu_struktur/menu_selftest()')
+
 
 
 
@@ -70372,6 +70449,8 @@ UI_GEMEINSAM = json.loads(r"""{
   "more": "Einträge der Seite «Mehr», die es in beiden Programmen gibt (real-gehaeuse, 01.11.2026): «mw.href» = Seite in MoveEye (Teil 525 / 639w), «sim.row» = Zeile in simulator3d/scripts/mehr.gd (ITEMS), «names» je Seite in de / en / fr / it / rm, «abweichung»: bewusst anderer Name, «alias»: alte IDs, «reiter»: gemeinsame Reiter in dieser Reihenfolge (real-bauen).",
   "bar": "Texte der Bedienleiste (Komponente aus Paket P0 «real-layout-leiste»): «en» = Schlüssel in MoveEye, «de» = Schlüssel im Simulator (T.t).",
   "shared": "Einstellungen, die beide Seiten gleich haben (Abgleich kommt mit P2; Entscheide Elektro 31.10.2026: E1 eine Einfach/Experte-Wahl, E2 eine Sprache, E3 Auf-/Zuklappen nicht teilen, E4 Sensoren -> Zusatzgeräte).",
+  "subs": "Unterabschnitte «Name ▸» innerhalb einer Karte (Besitzer 06.12.2026, Menüs übersichtlicher): id -> «order» (Reihenfolge in der Karte), «names» in de / en / fr / it / rm, «keys» = Einstellungen (Schlüssel, «*» am Ende = alle mit diesem Anfang; der erste Treffer in der Reihenfolge gilt), «x» = nur in «Experte». MoveEye: MENU_SUB (Teil 639zzzzzzzzz) und /api/schema «sub»; Fenster und Simulator sollen dieselben Unterabschnitte zeigen. Simulator (scripts/main_einstellungen.gd _ug_sub, Menü-Umbau 4/4): eine Einstellung des Simulators gehört dazu über «sim» (Kennungen von add_control) oder über «shared» («sim» = Kennung, «mw» = CFG-Schlüssel, der zu «keys» passt); sie erscheint dann als Unterabschnitt «Name ▸» in ihrem Teil.",
+  "einstellungen": "Die sichtbaren Gruppen der Seite Einstellungen (Mehr-Stil, MoveEye Web Teil 639zzzg MS_PAGES «settings», Besitzer 06.12.2026) in dieser Reihenfolge: «names» in 5 Sprachen, «cards» = Zeilen (sec:<Abschnitt>, grp:<Gruppe>, z:<Karte von /api/zentral>, #id / ~grp / @ = Web-eigen). Faustregel: Einfach höchstens 7 offene Einträge pro Karte, Experte höchstens 12 pro Unterabschnitt, höchstens 6 Karten pro Gruppe (werkzeuge/menue_faustregel_test.py, nur Warnung).",
   "local": "bleibt pro Gerät / Programm, wird nie geteilt",
   "kopf": "Der gemeinsame Kopf (Elektro 01.11.2026: «ein Kopf, überall gleich»): feste Knöpfe in dieser Reihenfolge auf jeder Web-Seite (Teil 639t), im Pi-Fenster (App._kopf_tk) und im Simulator (scripts/kopf.gd). «sym» = Zeichen im Web, «tk» = Zeichen im Pi-Fenster (DejaVu-Schrift), «draw» = gezeichnetes Symbol im Simulator, «texts» = Tooltip in de / en / fr / it / rm (en = Schlüssel in MoveEye, de = Schlüssel im Simulator). «schmal_ab»: auf schmalen Bildschirmen wandern dieser Knopf und alle danach ins ☰-Menü (gleiche Reihenfolge). «nur_besitzer»: nur mit Entwickler-Bereich und für den Besitzer. Seiteneigene Knöpfe kommen ins ☰-Menü (Abschnitt «Diese Seite»). «listen»: Gruppen der Ein-/Ausblenden-Listen (Chips mit Symbol, «alle an/aus»).",
   "features": "Feld «features» in /info des Simulators: was er kann (MoveEye richtet sich danach, ältere Simulatoren senden es nicht). MoveEye schickt seine eigenen im Zustand («state.features»). ui1 = Abgleich «ui», level1 = Zustand Aus / Wachsam / Voll, push1 = Push-Vorschau, diag1 = Diagnose gegenseitig, lock1 = Bedienermodus, ver1 = Versions-Paar.",
@@ -71747,6 +71826,643 @@ UI_GEMEINSAM = json.loads(r"""{
    "sim_einstellung": "update_mode"
   }
  },
+ "subs": {
+  "follow": {
+   "order": 10,
+   "names": {
+    "de": "Nachführen",
+    "en": "Following",
+    "fr": "Suivi",
+    "it": "Inseguimento",
+    "rm": "Suandar"
+   },
+   "keys": [
+    "track_*",
+    "manual_hold"
+   ]
+  },
+  "limits": {
+   "order": 20,
+   "names": {
+    "de": "Grenzen & Richtung",
+    "en": "Limits & direction",
+    "fr": "Limites et sens",
+    "it": "Limiti e direzione",
+    "rm": "Limits e direcziun"
+   },
+   "keys": [
+    "invert_pan",
+    "invert_tilt",
+    "pan_servo_range",
+    "pan_limit",
+    "tilt_limit",
+    "cont_set_mid",
+    "cont_dps"
+   ]
+  },
+  "ovcam": {
+   "order": 30,
+   "names": {
+    "de": "Übersichtskamera",
+    "en": "Overview camera",
+    "fr": "Caméra d’ensemble",
+    "it": "Telecamera panoramica",
+    "rm": "Camera da survista"
+   },
+   "keys": [
+    "kopf_ov*"
+   ]
+  },
+  "park": {
+   "order": 40,
+   "names": {
+    "de": "Ruhe & Rückkehr",
+    "en": "Rest & return",
+    "fr": "Repos et retour",
+    "it": "Riposo e ritorno",
+    "rm": "Pausa e return"
+   },
+   "keys": [
+    "kopf_return*",
+    "kopf_park*",
+    "kopf_home_point",
+    "kopf_night_*"
+   ]
+  },
+  "aimodel": {
+   "order": 50,
+   "names": {
+    "de": "KI-Modell",
+    "en": "AI model",
+    "fr": "Modèle IA",
+    "it": "Modello IA",
+    "rm": "Model IA"
+   },
+   "keys": [
+    "ai_model",
+    "ai_own_url",
+    "ai_own_auto"
+   ]
+  },
+  "species": {
+   "order": 60,
+   "names": {
+    "de": "Tierart",
+    "en": "Species",
+    "fr": "Espèce",
+    "it": "Specie",
+    "rm": "Spezia"
+   },
+   "keys": [
+    "species_*"
+   ]
+  },
+  "display": {
+   "order": 70,
+   "names": {
+    "de": "Anzeige",
+    "en": "Display",
+    "fr": "Affichage",
+    "it": "Visualizzazione",
+    "rm": "Visualisaziun"
+   },
+   "keys": [
+    "highlight_red",
+    "show_tracks",
+    "show_mask",
+    "show_hud",
+    "show_zones"
+   ]
+  },
+  "align": {
+   "order": 80,
+   "names": {
+    "de": "Ausrichtung",
+    "en": "Alignment",
+    "fr": "Alignement",
+    "it": "Allineamento",
+    "rm": "Orientaziun"
+   },
+   "keys": [
+    "thermal_mirror",
+    "thermal_zoom",
+    "thermal_dx",
+    "thermal_dy",
+    "thermal_rotate"
+   ]
+  },
+  "thresh": {
+   "order": 90,
+   "names": {
+    "de": "Schwellen",
+    "en": "Thresholds",
+    "fr": "Seuils",
+    "it": "Soglie",
+    "rm": "Limitas"
+   },
+   "keys": [
+    "thermal_hot",
+    "thermal_hot_pct",
+    "thermal_delta",
+    "thermal_min_area"
+   ]
+  },
+  "lighttimes": {
+   "order": 100,
+   "names": {
+    "de": "Zeiten",
+    "en": "Times",
+    "fr": "Durées",
+    "it": "Tempi",
+    "rm": "Temps"
+   },
+   "keys": [
+    "light_hold",
+    "light_max_min",
+    "light_pause_min",
+    "light_alarm_s",
+    "light_motion_s"
+   ]
+  },
+  "voice": {
+   "order": 110,
+   "names": {
+    "de": "Stimme (Piper)",
+    "en": "Voice (Piper)",
+    "fr": "Voix (Piper)",
+    "it": "Voce (Piper)",
+    "rm": "Vusch (Piper)"
+   },
+   "keys": [
+    "voice_mode",
+    "tts_*"
+   ],
+   "sim": [
+    "stimme_modus"
+   ]
+  },
+  "colours": {
+   "order": 120,
+   "names": {
+    "de": "Farben",
+    "en": "Colours",
+    "fr": "Couleurs",
+    "it": "Colori",
+    "rm": "Colurs"
+   },
+   "keys": [
+    "led_col_*",
+    "cled_col_*"
+   ]
+  },
+  "signals": {
+   "order": 130,
+   "names": {
+    "de": "Signale",
+    "en": "Signals",
+    "fr": "Signaux",
+    "it": "Segnali",
+    "rm": "Signals"
+   },
+   "keys": [
+    "led_sig_*",
+    "led_alarm_blink",
+    "led_fault_pulse",
+    "led_det_flash",
+    "led_seen_s",
+    "cled_sig_*",
+    "cled_level_s",
+    "cled_full_s"
+   ]
+  },
+  "channels": {
+   "order": 140,
+   "names": {
+    "de": "Kanäle & Anschluss",
+    "en": "Channels & connection",
+    "fr": "Canaux et raccordement",
+    "it": "Canali e collegamento",
+    "rm": "Chanals e colliaziun"
+   },
+   "keys": [
+    "led_ch_*",
+    "led_common",
+    "cled_ch_*",
+    "cled_common",
+    "cled_tap_gpio",
+    "btn_gpio_*"
+   ],
+   "x": true
+  },
+  "charging": {
+   "order": 150,
+   "names": {
+    "de": "Laden & Kälte",
+    "en": "Charging & cold",
+    "fr": "Charge et froid",
+    "it": "Carica e freddo",
+    "rm": "Chargiar e fraid"
+   },
+   "keys": [
+    "chg_*"
+   ]
+  },
+  "ups": {
+   "order": 160,
+   "names": {
+    "de": "USV",
+    "en": "UPS",
+    "fr": "ASI",
+    "it": "UPS",
+    "rm": "UPS"
+   },
+   "keys": [
+    "ups_*"
+   ]
+  },
+  "scanrange": {
+   "order": 170,
+   "names": {
+    "de": "Schwenkbereich",
+    "en": "Pan range",
+    "fr": "Plage de pivotement",
+    "it": "Campo di rotazione",
+    "rm": "Champ da rotaziun"
+   },
+   "keys": [
+    "refscan_pan_*",
+    "refscan_tilt_*"
+   ]
+  },
+  "tips": {
+   "order": 180,
+   "names": {
+    "de": "Tipps & Rundgänge",
+    "en": "Tips & tours",
+    "fr": "Astuces et visites",
+    "it": "Consigli e giri",
+    "rm": "Cussegls e visitas"
+   },
+   "keys": [
+    "tours_auto",
+    "tip_of_day",
+    "tips_level"
+   ]
+  },
+  "ntfy": {
+   "order": 190,
+   "names": {
+    "de": "ntfy",
+    "en": "ntfy",
+    "fr": "ntfy",
+    "it": "ntfy",
+    "rm": "ntfy"
+   },
+   "keys": [
+    "notify_url"
+   ]
+  },
+  "telegram": {
+   "order": 200,
+   "names": {
+    "de": "Telegram",
+    "en": "Telegram",
+    "fr": "Telegram",
+    "it": "Telegram",
+    "rm": "Telegram"
+   },
+   "keys": [
+    "telegram_*"
+   ]
+  },
+  "pushover": {
+   "order": 210,
+   "names": {
+    "de": "Pushover",
+    "en": "Pushover",
+    "fr": "Pushover",
+    "it": "Pushover",
+    "rm": "Pushover"
+   },
+   "keys": [
+    "pushover_*"
+   ]
+  },
+  "email": {
+   "order": 220,
+   "names": {
+    "de": "E-Mail",
+    "en": "E-mail",
+    "fr": "E-mail",
+    "it": "E-mail",
+    "rm": "E-mail"
+   },
+   "keys": [
+    "email_*"
+   ]
+  },
+  "webpush": {
+   "order": 230,
+   "names": {
+    "de": "Web-Push",
+    "en": "Web push",
+    "fr": "Push web",
+    "it": "Push web",
+    "rm": "Push web"
+   },
+   "keys": [
+    "webpush_on",
+    "browser_alarm"
+   ]
+  },
+  "when": {
+   "order": 240,
+   "names": {
+    "de": "Wann",
+    "en": "When",
+    "fr": "Quand",
+    "it": "Quando",
+    "rm": "Cura"
+   },
+   "keys": [
+    "quiet_*",
+    "notify_cooldown",
+    "prealarm_cooldown",
+    "push_bundle*"
+   ]
+  },
+  "advanced": {
+   "order": 250,
+   "names": {
+    "de": "Erweitert",
+    "en": "Advanced",
+    "fr": "Avancé",
+    "it": "Avanzate",
+    "rm": "Avanzà"
+   },
+   "keys": [
+    "msg_icons",
+    "msg_keyword_*",
+    "push_actions",
+    "public_url",
+    "push_clip*",
+    "sim_info_push",
+    "fp_spot_learn",
+    "push_zone_name",
+    "push_home_pics",
+    "notify_network",
+    "notify_remote"
+   ]
+  },
+  "files": {
+   "order": 260,
+   "names": {
+    "de": "Dateien & Internet",
+    "en": "Files & internet",
+    "fr": "Fichiers et internet",
+    "it": "File e internet",
+    "rm": "Datotecas ed internet"
+   },
+   "keys": [
+    "claude_files_*",
+    "claude_file_mb",
+    "claude_code_on",
+    "claude_web_*"
+   ]
+  },
+  "tools": {
+   "order": 270,
+   "names": {
+    "de": "Werkzeuge",
+    "en": "Tools",
+    "fr": "Outils",
+    "it": "Strumenti",
+    "rm": "Utensils"
+   },
+   "keys": [
+    "claude_mem_on",
+    "claude_info_on",
+    "claude_cam_on",
+    "claude_rec_*",
+    "claude_remind_on",
+    "claude_radio_on",
+    "claude_ctl_on"
+   ]
+  },
+  "costs": {
+   "order": 280,
+   "names": {
+    "de": "Kosten",
+    "en": "Costs",
+    "fr": "Coûts",
+    "it": "Costi",
+    "rm": "Custs"
+   },
+   "keys": [
+    "cloud_budget_*",
+    "cloud_chf_rate",
+    "cloud_ws_usd",
+    "cloud_cx_usd",
+    "cloud_prices"
+   ]
+  }
+ },
+ "einstellungen": [
+  {
+   "id": "camhead",
+   "names": {
+    "de": "Kamera & Kopf",
+    "en": "Camera & head",
+    "fr": "Caméra et tête",
+    "it": "Camera e testa",
+    "rm": "Camera e chau"
+   },
+   "cards": [
+    "source",
+    "@cams",
+    "sec:Camera / Servos",
+    "sec:Automatic head movement",
+    "sec:Servo motion & safety",
+    "sec:Patrol",
+    "grp:mover",
+    "sec:Timelapse",
+    "sec:Recording",
+    "sec:Window to the past",
+    "sec:QR command cards",
+    "sec:Marker cards",
+    "~grp:camera"
+   ]
+  },
+  {
+   "id": "detect",
+   "names": {
+    "de": "Erkennung",
+    "en": "Detection",
+    "fr": "Détection",
+    "it": "Rilevamento",
+    "rm": "Identificaziun"
+   },
+   "cards": [
+    "tune",
+    "sec:Detection profile",
+    "sec:Detection",
+    "#wt-card",
+    "sec:AI detection",
+    "sec:Thermal camera",
+    "th:alarm",
+    "th:view",
+    "th:cam",
+    "sec:Walking recognition",
+    "sec:Vehicle filter",
+    "sec:Rain",
+    "sec:Wind",
+    "sec:Low light",
+    "sec:Auto-tune"
+   ]
+  },
+  {
+   "id": "lightsound",
+   "names": {
+    "de": "Licht & Ton",
+    "en": "Light & sound",
+    "fr": "Lumière et son",
+    "it": "Luce e suono",
+    "rm": "Glisch e tun"
+   },
+   "cards": [
+    "sec:Lights",
+    "sec:Loudspeaker",
+    "sec:Microphone",
+    "sec:Clap switch",
+    "sec:Bless you",
+    "sec:Wake-up alarm"
+   ]
+  },
+  {
+   "id": "display",
+   "names": {
+    "de": "Anzeigen & Tasten",
+    "en": "Displays & buttons",
+    "fr": "Affichages et touches",
+    "it": "Indicatori e tasti",
+    "rm": "Indicaturs e tastas"
+   },
+   "cards": [
+    "sec:Status LED",
+    "sec:Buttons",
+    "sec:Charge LED",
+    "sec:Extra display",
+    "sec:Morse & radio"
+   ]
+  },
+  {
+   "id": "extras",
+   "names": {
+    "de": "Zusatzgeräte",
+    "en": "Extra devices",
+    "fr": "Appareils supplémentaires",
+    "it": "Dispositivi aggiuntivi",
+    "rm": "Apparats supplementars"
+   },
+   "cards": [
+    "relayset",
+    "sec:Extra sensors",
+    "sec:Storm warning",
+    "sec:GPS module",
+    "sec:Simulator"
+   ]
+  },
+  {
+   "id": "device",
+   "names": {
+    "de": "Gerät & Akku",
+    "en": "Device & battery",
+    "fr": "Appareil et batterie",
+    "it": "Dispositivo e batteria",
+    "rm": "Apparat ed accu"
+   },
+   "cards": [
+    "batt",
+    "sec:Power saving",
+    "sec:Solar panel",
+    "system",
+    "sec:Device warnings",
+    "sec:Setup"
+   ]
+  },
+  {
+   "id": "net",
+   "names": {
+    "de": "Netz & Zugang",
+    "en": "Network & access",
+    "fr": "Réseau et accès",
+    "it": "Rete e accesso",
+    "rm": "Rait ed access"
+   },
+   "cards": [
+    "wifi",
+    "sec:Web stream",
+    "guest",
+    "sec:Remote access",
+    "sec:MQTT / Home Assistant",
+    "applehome",
+    "grp:security"
+   ]
+  },
+  {
+   "id": "assist",
+   "names": {
+    "de": "Fragen & Assistenten",
+    "en": "Questions & assistants",
+    "fr": "Questions et assistants",
+    "it": "Domande e assistenti",
+    "rm": "Dumondas ed assistents"
+   },
+   "cards": [
+    "z:blinki",
+    "z:bsteuern",
+    "z:claude",
+    "sec:Guide",
+    "z:cloud"
+   ]
+  },
+  {
+   "id": "look",
+   "names": {
+    "de": "Darstellung & Sprache",
+    "en": "Display & language",
+    "fr": "Affichage et langue",
+    "it": "Aspetto e lingua",
+    "rm": "Preschentaziun e lingua"
+   },
+   "cards": [
+    "#mwb-icons-card",
+    "#fx-card",
+    "~grp:sys"
+   ]
+  },
+  {
+   "id": "system",
+   "names": {
+    "de": "System & Updates",
+    "en": "System & updates",
+    "fr": "Système et mises à jour",
+    "it": "Sistema e aggiornamenti",
+    "rm": "Sistem ed actualisaziuns"
+   },
+   "cards": [
+    "sec:Device & help",
+    "sec:Developer copy",
+    "sec:Videos from GitHub",
+    "sec:Updates",
+    "sec:File exchange",
+    "@log",
+    "g2:setup",
+    "z:homepage",
+    "grp:dev"
+   ]
+  }
+ ],
  "local": [
   "open",
   "hdr",
@@ -72011,7 +72727,7 @@ _HX_SCHALTER2 = _zd_hxk('639q_schalter/HX_SCHALTER2', [
 	('off: everything moves', 'aus: alles bewegt sich'),
 	('Voice (narrator, demo, trailer, browser)', 'Stimme (Erzähler, Vorführung, Trailer, Browser)'),
 	('only subtitles', 'nur Untertitel'),
-	('⚙ Tour, tip of the day, Blinki: Settings → System → Device & help', '⚙ Rundgang, Tipp des Tages, Blinki: Einstellungen → System → Gerät & Hilfe'),
+	('⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help', '⚙ Rundgang, Tipp des Tages, Blinki: Einstellungen → System & Updates → Gerät & Hilfe'),
 	(SET_HELP['update_mode'][0], '«Nur von Hand»: MoveEye schaut alle 3 Stunden nach und meldet eine neue Version; installiert wird mit «Jetzt aktualisieren». «Automatisch»: in der Update-Stunde, nur wenn der Schutz aus ist. «Entwicklungsphase»: schaut jede Minute nach und installiert sofort. Wie im Simulator.'),
 	('Automatically.', 'Automatisch.'),
 	(SET_HELP['reduce_motion'][0], 'Weniger Bewegung auf den Seiten: die gehende Person im Logo, das Radar-Symbol und Blinki stehen still. «Wie das Betriebssystem» folgt der Einstellung des Handys oder PCs (Bewegung / Animationen reduzieren).'),
@@ -72023,7 +72739,7 @@ for _k, _v in _HX_SCHALTER2.items():
 	DE.setdefault(_k,_v[0])
 	for _i,_L in enumerate(("fr","it","rm")):
 		TRX[_L].setdefault(_k,_v[_i+1])
-G2_UI.append("⚙ Tour, tip of the day, Blinki: Settings → System → Device & help")
+G2_UI.append("⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help")
 
 _text_choice_pairs_639q = text_choice_pairs
 
@@ -85923,7 +86639,7 @@ _HX_TAUSCH = _zd('639zzc_datentausch/HX_TAUSCH', _zd_hx_en((
 	'{n} free on the storage',
 	'Your files: {a} of {b}',
 	'The file exchange is switched off.',
-	'Switch it on under Settings → System → File exchange.',
+	'Switch it on under Settings → System & updates → File exchange.',
 	'The storage (USB stick / SSD) is not there - plug it in again.',
 	'The memory card is write-protected (overlay) - files would be lost at the next restart. Use a USB stick.',
 	'Not enough free space on the storage: MoveEye always keeps {n} free (for recordings and the system).',
@@ -88300,9 +89016,9 @@ KW_LOCK = threading.Lock()
 WEB_UI_LOCAL.add("mw-kamwahl")
 PERM_GET["live"] = tuple(PERM_GET.get("live", ())) + ("/cam_thumb/", "/cam_view/")
 
-KW_TRIO_HINT = {"head": "Check the camera under Settings → Cameras & head → Video source.",
-				"wide": "Add the wide-angle camera under Settings → Cameras & head (extra camera as overview).",
-				"thermal": "Choose the thermal camera under Settings → Cameras & head → Thermal camera."}
+KW_TRIO_HINT = {"head": "Check the camera under Settings → Camera & head → Video source.",
+				"wide": "Add the wide-angle camera under Settings → Camera & head (extra camera as overview).",
+				"thermal": "Choose the thermal camera under Settings → Camera & head → Thermal camera."}
 
 
 def kw_usb_cams():
@@ -88680,9 +89396,9 @@ _HX_KW = _zd('639zzi_kamerawahl/HX_KW', _zd_hx_en((
 	'Tap: show this camera big (only the view - detection and settings stay)',
 	'All cameras',
 	'No picture right now',
-	'Check the camera under Settings → Cameras & head → Video source.',
-	'Add the wide-angle camera under Settings → Cameras & head (extra camera as overview).',
-	'Choose the thermal camera under Settings → Cameras & head → Thermal camera.',
+	'Check the camera under Settings → Camera & head → Video source.',
+	'Add the wide-angle camera under Settings → Camera & head (extra camera as overview).',
+	'Choose the thermal camera under Settings → Camera & head → Thermal camera.',
 )))
 for _k, _v in _HX_KW.items():
 	DE.setdefault(_k,_v[0])
@@ -90442,7 +91158,7 @@ _HX_QRK = _zd('639zzp_qr_karten/HX_QRK', _zd_hx_en((
 	'Decoder',
 	'Last card',
 	'Last uses',
-	'Settings → Cameras & head → QR command cards',
+	'Settings → Camera & head → QR command cards',
 	'Open the card workshop',
 	'cards',
 	'Push message',
@@ -92355,7 +93071,7 @@ EN_SHOW.update({
 	"File exchange": "Digital backpack",
 	"File exchange on (Mehr → File exchange)": "Digital backpack on (More → Digital backpack)",
 	"The file exchange is switched off.": "The digital backpack is switched off.",
-	"Switch it on under Settings → System → File exchange.": "Switch it on under Settings → System → Digital backpack.",
+	"Switch it on under Settings → System & updates → File exchange.": "Switch it on under Settings → System & updates → Digital backpack.",
 	"Space for the file exchange in total (GB)": "Space for the digital backpack in total (GB)",
 	"All files of the file exchange together. Uploads stop with a clear message when it is full.":
 		"All files of the digital backpack together. Uploads stop with a clear message when it is full.",
@@ -92382,7 +93098,7 @@ def rucksack_alt_in(text):
 			continue
 		q=re.escape(k)
 		s=re.sub(r"""data-i18n(?:-ph)?=\\?["']"""+q+r"""\\?["']|\b(?:t|tt|tr|trf)\(\s*\\?["']"""+q+r"""\\?["']|\b(?:sec|title):\s*\\?["']"""
-				   +q+r"""\\?["']|\\?["']"""+q+r"""\\?["']\s*:"""," ",s)
+				   +q+r"""\\?["']|\\?["']"""+q+r"""\\?["']\s*:|\\?["']sec:"""+q+r"""\\?["']"""," ",s)
 	m=RUCKSACK_ALT.search(s)
 	return s[max(0,m.start()-40):m.end()+40]if m else ""
 
@@ -94284,6 +95000,7 @@ SELFTEST_EXTRA.append(("Morse mode: send, read, pause of the protection (639zzz)
 
 
 
+
 import unicodedata as _ud
 
 
@@ -94295,6 +95012,11 @@ _HX_KLAR = _zd('639zzzb_klar/HX_KLAR', _zd_hx_en((
 	'Games',
 	'Digital backpack',
 	'Setup, tours and factory settings: Settings › System',
+	'Setup, tours and factory settings: Settings › System & updates',
+	'Questions & assistants',
+	'Tools & device',
+	'More topics',
+	'→ Settings › Detection',
 	'Setup & factory settings',
 	'Only to look at (no download)',
 	'Filter',
@@ -94310,16 +95032,43 @@ for _k, _v in _HX_KLAR.items():
 		TRX[_L].setdefault(_k,_v[_i+1])
 
 MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & print", "Device", "Play area", "Games",
-														"Setup, tours and factory settings: Settings › System")}
+														"Setup, tours and factory settings: Settings › System",
+														"Setup, tours and factory settings: Settings › System & updates", "Questions & assistants",
+														"Tools & device", "More topics", "→ Settings › Detection")}
+
+
+
+
 
 
 
 MORE_GROUPS = (
 	("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
 	("play", "Play area", ('href="/play"', 'href="/party"')),
-	("help", "Help & print", ('href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-	("device", "Device", ('href="/tools"', 'id="m-walk"', 'href="/build"', 'id="m-fb"', 'id="m-about"')),
+	("ask", "Questions & assistants", ('href="/blinki"', 'href="/help"', 'id="m-tips"')),
+	("help", "Help & print", ('href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
+	("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/build"', 'href="/homepage"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
 )
+MORE_REST = ("other", "More topics")
+
+
+def more_unplaced(html):
+	""
+	marks=[mk for _g,_t,ms in MORE_GROUPS for mk in ms]
+	out=[]
+	for m in _MG_ITEM_RE.finditer(html):
+		head=m.group(0)[:m.group(0).find(">")+1]
+		if not any(mk in head for mk in marks):
+			out.append(head.strip())
+	return out
+
+
+def more_all_items():
+	"""
+"""
+	return MORE_PAGE+"\n".join(v for k,v in globals().items()if isinstance(v,str)and(k.endswith("_MORE_ITEM")or k.endswith("_MORE_ROW")))
+
+
 _MG_ITEM_RE = re.compile(r'[ \t]*<(a|button)\b[^>]*\bclass="mi"[^>]*>.*?</\1>[ \t]*\n?', re.S)
 _MG_SCRIPT_RE = re.compile(r'[ \t]*<script\b[^>]*>.*?</script>[ \t]*\n?', re.S)
 MORE_GROUP_CSS = _zd('639zzzb_klar/MORE_GROUP_CSS', "")
@@ -94347,21 +95096,21 @@ def more_grouped(html):
 	scripts=[m.group(0)for m in _MG_SCRIPT_RE.finditer(body)]
 	rest=_MG_SCRIPT_RE.sub("",_MG_ITEM_RE.sub("",body))
 	used,parts=set(),[]
-	for gid,title,marks in MORE_GROUPS:
+	for gid,title,marks in MORE_GROUPS+((MORE_REST[0],MORE_REST[1],()),):
 		mine=[]
 		for mk in marks:
 			for n,it in enumerate(items):
 				head=it[:it.find(">")+1]
 				if n not in used and mk in head:
 					used.add(n);mine.append(it)
-		if gid=="device":
+		if gid==MORE_REST[0]:
 			mine+=[it for n,it in enumerate(items)if n not in used]
 			used.update(range(len(items)))
 		if mine:
 			parts.append('<section class="mg mg-%s"><h2 class="mgh" data-i18n="%s">%s</h2><div class="mgl">\n%s</div></section>\n'
 						 %(gid,title,title,"".join(mine)))
-	hint=('<p class="mg-hint"><a href="/settings?open=g2:setup" data-i18n="Setup, tours and factory settings: Settings › System">'
-			'Setup, tours and factory settings: Settings › System</a></p>\n')
+	hint=('<p class="mg-hint"><a href="/settings?open=g2:setup" data-i18n="Setup, tours and factory settings: Settings › System & updates">'
+			'Setup, tours and factory settings: Settings › System &amp; updates</a></p>\n')
 	out=html[:i+6]+rest.rstrip()+"\n"+"".join(parts)+hint+"".join(scripts)+MORE_GROUP_JS+html[j:]
 	return out.replace("</head>",MORE_GROUP_CSS+"</head>",1)
 
@@ -94391,6 +95140,12 @@ def hud_tr(s):
 
 
 klar_selftest = _zd_fn('639zzzb_klar/klar_selftest()')
+
+
+
+
+
+
 
 
 
@@ -95911,6 +96666,14 @@ MS_TK_ST = {
 }
 
 
+TK_ROW_TITLES = {}
+TK_ROW_WORDS = {}
+
+
+def ms_tk_title(sec):
+	return tr(TK_ROW_TITLES.get(sec)or MENU_TITLES.get(sec,sec))
+
+
 def ms_tk_state(sec):
 	""
 	f=MS_TK_ST.get(sec)
@@ -95932,7 +96695,7 @@ def _ms_tk_rows(self, inner, tab, groups):
 		top=tk.Frame(card,bg=C["panel"]);top.pack(fill="x")
 		b=ttk.Button(top,text=tr("‹ Back"),command=lambda:self._ms_go(None));b.pack(side="left")
 		self._ms_back=b
-		tk.Label(top,text=tr(MENU_TITLES.get(cur,cur)),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",11,"bold"),anchor="w").pack(side="left",padx=10)
+		tk.Label(top,text=ms_tk_title(cur),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",11,"bold"),anchor="w").pack(side="left",padx=10)
 		body=tk.Frame(card,bg=C["panel"]);body.pack(fill="x",pady=(8,0))
 		self._build_section(cur,body)
 		self._ms_rows,self._ms_groups=[],[]
@@ -95955,7 +96718,7 @@ def _ms_fill(self, q):
 	for gid,name,secs in self._ms_groups:
 		hit=[]
 		for sec in secs:
-			words=" ".join([tr(name),tr(MENU_TITLES.get(sec,sec)),tr(sec)]+[tr(t_[2])for lst in(TOGGLES,SLIDERS,TEXTS)for t_ in lst if t_[0]==sec]).lower()
+			words=" ".join([tr(name),ms_tk_title(sec),tr(MENU_TITLES.get(sec,sec)),tr(sec)]+[tr(w_)for w_ in TK_ROW_WORDS.get(sec,())]+[tr(t_[2])for lst in(TOGGLES,SLIDERS,TEXTS)for t_ in lst if t_[0]==sec]).lower()
 			if not q or q in words:
 				hit.append(sec)
 		if not hit:
@@ -95969,7 +96732,7 @@ def _ms_fill(self, q):
 			ic=tk.Label(r,text=TK_SUB_ICONS.get(sec,"•"),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",12),width=2,cursor="hand2")
 			ar=tk.Label(r,text="›",bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",13),cursor="hand2")
 			st=tk.Label(r,text="",bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",9),cursor="hand2")
-			tl=tk.Label(r,text=tr(MENU_TITLES.get(sec,sec)),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",10,"bold"),anchor="w",cursor="hand2")
+			tl=tk.Label(r,text=ms_tk_title(sec),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",10,"bold"),anchor="w",cursor="hand2")
 			ic.pack(side="left");ar.pack(side="right");st.pack(side="right",padx=(6,6));tl.pack(side="left",fill="x",expand=True,padx=(6,0))
 			for w_ in(r,ic,ar,st,tl):
 				w_.bind("<Button-1>",lambda e,s=sec:self._ms_go(s))
@@ -110438,7 +111201,7 @@ _CLED_SIG_HELP = ("What the RGB charge LED shows, each line can be switched off:
 				  "chip does not answer (red and blue in turn).")
 SET_HELP.update({
 	"cled_on": ("A second colour LED for the battery, on the PCA9685 of the servos (channels 8 / 9 / 10 by default, common cathode or "
-				"anode). The green charge LED on GPIO 13 stays as it is (Settings → Power supply → Battery) - both may be on.", "Off (until it is wired)."),
+				"anode). The green charge LED on GPIO 13 stays as it is (Settings → Device & battery → Battery) - both may be on.", "Off (until it is wired)."),
 	**{k: (_CLED_SIG_HELP, "On.") for k in ("cled_sig_level", "cled_sig_charging", "cled_sig_solar", "cled_sig_full", "cled_sig_mains",
 											"cled_sig_shutdown", "cled_sig_fault")},
 	"cled_tap_ack": ("Press «Acknowledge alarm» shortly when there is no alarm: the charge LED flashes 1-5 times in the battery colour "
@@ -112444,8 +113207,8 @@ def dk_auto_tick():
 		dk_mem_set(ver=APP_VERSION)
 		a=dk_mem()["ask"]
 		L=cur_lang()
-		txt=(tr("Developer copy: you have own changes ({n} files) - nothing overwritten. Settings → System → Developer copy: save and refresh, keep or ask later.",L).format(n=a.get("n",0))
-			   if a.get("n")else tr("Developer copy: your copy has own commits - nothing overwritten. Settings → System → Developer copy.",L))
+		txt=(tr("Developer copy: you have own changes ({n} files) - nothing overwritten. Settings → System & updates → Developer copy: save and refresh, keep or ask later.",L).format(n=a.get("n",0))
+			   if a.get("n")else tr("Developer copy: your copy has own commits - nothing overwritten. Settings → System & updates → Developer copy.",L))
 		dk_push(txt)
 		return "asked"
 	if DK["err"]:
@@ -112854,7 +113617,7 @@ def smalltv_routes(app, reply, body):
 			return reply({"ok":False,"error":tr("Only for the administrator",L)},403)
 		if request.method=="GET"and request.args.get("brief"):
 			a=dk_ask()
-			return reply({"ok":True,"ask":bool(a),"text":_dk_t("Developer copy: you have own changes ({n} files) - not refreshed. Decide in Settings → System.",L,
+			return reply({"ok":True,"ask":bool(a),"text":_dk_t("Developer copy: you have own changes ({n} files) - not refreshed. Decide in Settings → System & updates.",L,
 																	 {"n":(a or{}).get("n",0)})if a else ""})
 		if request.method=="POST":
 			st=dk_api(d,L)
@@ -113106,9 +113869,9 @@ _HX_DK = _zd('639zzzzzzzt_entwickler_kopie/HX_DK', _zd_hx_en((
 	'Your changes are saved in the branch «{b}». The copy is now up to date: {sha} ({date}).',
 	'Kept - the copy was not refreshed.',
 	'I ask again later (in 24 hours or at the next start).',
-	'Developer copy: you have own changes ({n} files) - nothing overwritten. Settings → System → Developer copy: save and refresh, keep or ask later.',
-	'Developer copy: your copy has own commits - nothing overwritten. Settings → System → Developer copy.',
-	'Developer copy: you have own changes ({n} files) - not refreshed. Decide in Settings → System.',
+	'Developer copy: you have own changes ({n} files) - nothing overwritten. Settings → System & updates → Developer copy: save and refresh, keep or ask later.',
+	'Developer copy: your copy has own commits - nothing overwritten. Settings → System & updates → Developer copy.',
+	'Developer copy: you have own changes ({n} files) - not refreshed. Decide in Settings → System & updates.',
 	'sending to GitHub …',
 	'📤 Submit',
 	'Sends the chosen files with a note to GitHub as a new branch einsendung/<date>_<name> (only into the folder eingang/). The copy stays as it is.',
@@ -113360,8 +114123,8 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'Task «{t}» started - it waits while the protection is on or an alarm runs.',
 	'Task declined.',
 	'Cancelled.',
-	'New task for Claude Code: «{t}» (budget ${b}) - Settings → System → Developer copy: ▶ Start or Decline.',
-	'New task for Claude Code: «{t}» - Settings → System → Developer copy.',
+	'New task for Claude Code: «{t}» (budget ${b}) - Settings → System & updates → Developer copy: ▶ Start or Decline.',
+	'New task for Claude Code: «{t}» - Settings → System & updates → Developer copy.',
 	'Claude Code: task «{t}» done ({c}) - submission {ref}',
 	'Claude Code: task «{t}» not finished ({why}, {c}) - {ref}',
 	'the changes stay on the Pi in the branch',
@@ -113403,11 +114166,11 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'Accept tasks myself: on.',
 	'task waits for more budget',
 	'➕ Continue with more budget',
-	'Claude Code: task «{t}» reached the budget ${b} - continue with +50 %? (Settings → System → Developer copy: ➕ Continue with more budget)',
+	'Claude Code: task «{t}» reached the budget ${b} - continue with +50 %? (Settings → System & updates → Developer copy: ➕ Continue with more budget)',
 	'paused',
 	'⏳ task waits for more time',
 	'➕ Continue with more time',
-	'Claude Code: task «{t}» reached the time limit of {m} min - continue? (Settings → System → Developer copy: ➕ Continue with more time)',
+	'Claude Code: task «{t}» reached the time limit of {m} min - continue? (Settings → System & updates → Developer copy: ➕ Continue with more time)',
 	'from {von} · budget ${b} · time limit {m} min',
 	'task waits for API credit',
 	'no API credit',
@@ -116243,6 +117006,411 @@ vh_selftest = _zd_fn('639zzzzzzzzv_videos_holen/vh_selftest()')
 
 
 SELFTEST_EXTRA.append(("Videos from GitHub into the backpack (639zzzzzzzzv)", vh_selftest))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_MZ_MOVES = {"Buttons": ("btn_on", "btn_allow_arm", "btn_allow_disarm", "btn_allow_siren", "btn_allow_ack", "btn_notify_off", "btn_long_s",
+						 "btn_debounce_ms", "btn_gpio_protect", "btn_gpio_ack"),
+			 "Guide": ("fuehrer_on", "fuehrer_model")}
+for _ms, _mk in _MZ_MOVES.items():
+	for _lst in(TOGGLES,SLIDERS,TEXTS):
+		for _i,_x in enumerate(_lst):
+			if _x[1]in _mk:
+				_lst[_i]=(_ms,)+tuple(_x[1:])
+_MZ_NEW_T = [("Morse & radio", "morse_rx", "Morse: receive with the camera"), ("Morse & radio", "morse_rx_sound", "Morse: receive with the microphone"),
+			 ("Morse & radio", "morse_rx_live", "Morse: show what comes in live"), ("Morse & radio", "morse_rx_hist", "Morse: keep received messages with a picture"),
+			 ("Morse & radio", "morse_rx_push", "Morse: push for every received message"), ("Morse & radio", "morse_rx_say", "Morse: read received messages aloud"),
+			 ("Simulator", "nacht_auto_on", "Night test run by itself once a night")]
+_MZ_NEW_S = [("Morse & radio", "morse_minutes", "Morse mode: duration (minutes)", 1, 30, 1), ("Morse & radio", "morse_wpm", "Morse speed (words per minute)", 3, 25, 1),
+			 ("Loudspeaker", "radio_volume", "Radio: volume (%)", 0, 100, 5), ("Remote access", "game_funnel_hours", "Public game link (Funnel): at most (hours)", 1, 24, 1),
+			 ("Simulator", "nacht_auto_hour", "Night test run: start hour", 0, 23, 1)]
+for _x in _MZ_NEW_T:
+	if _x[1]in CFG and not any(t_[1]==_x[1]for t_ in TOGGLES):
+		TOGGLES.append(_x)
+for _x in _MZ_NEW_S:
+	if _x[1]in CFG and not any(t_[1]==_x[1]for t_ in SLIDERS):
+		SLIDERS.append(_x)
+_MZ_ADMIN = {"morse_rx", "morse_rx_sound", "morse_rx_live", "morse_rx_hist", "morse_rx_push", "morse_rx_say", "morse_minutes", "morse_wpm",
+			 "nacht_auto_on", "nacht_auto_hour", "game_funnel_hours"}
+USER_SETTINGS_DENY.update(_MZ_ADMIN); APPKEY_DENY_KEYS.update(_MZ_ADMIN); LOCK_DENY_KEYS.update(_MZ_ADMIN)
+TEXT_SPECS.update({k: (kind, extra) for s, k, l, kind, extra in TEXTS})
+for _s in ("Buttons", "Guide", "Morse & radio", "Remote access"):
+	if _s not in SECTIONS and any(x[0]==_s for lst in(TOGGLES,SLIDERS,TEXTS)for x in lst):
+		SECTIONS.append(_s)
+SIMPLE_SECTIONS.update({"Buttons"})
+MENU_TITLES.update({"Buttons": "Buttons", "Guide": "Guide"})
+SECTIONS_ON_SIM_PAGE = ()
+TK_SUB_ICONS.update({"Buttons": "◉", "Guide": "?", "Morse & radio": "≋", "Remote access": "⇄"})
+_MZ_TK = {"lightsound": (("Buttons", "Status LED"), ("Morse & radio", None)), "sys": (("Guide", "Device & help"),), "net": (("Remote access", None),)}
+for _g in TK_GROUPS:
+	for _s,_after in _MZ_TK.get(_g[0],()):
+		if _s in SECTIONS and _s not in _g[2]:
+			_g[2].insert(_g[2].index(_after)+1 if _after in _g[2]else len(_g[2]),_s)
+
+
+_MZ_GRP = (
+	('{sec: "Camera / Servos", title: "Head (servos)", ic: "🕹️", also: ["Automatic head movement", "Servo motion & safety"]}',
+	 '{sec: "Camera / Servos", title: "Head", ic: "🕹️"}, {sec: "Automatic head movement", title: "Automation", ic: "🪄"}, '
+	 '{sec: "Servo motion & safety", title: "Safety", ic: "🛑"}'),
+	('{sec: "Status LED", title: "Status LED & buttons", ic: "🔴"}, ',
+	 '{sec: "Status LED", title: "Status LED & buttons", ic: "🔴"}, {sec: "Buttons", title: "Buttons", ic: "🔘"}, {sec: "Morse & radio", title: "Morse & radio", ic: "📡"}, '),
+	('{sec: "Device & help", title: "Device & help", ic: "🧭"}, ', '{sec: "Device & help", title: "Device & help", ic: "🧭"}, {sec: "Guide", title: "Guide", ic: "🧑‍🏫"}, '),
+	('{card: "wifi", sec: "Wi-Fi / hotspot", ic: "📶"}, ', '{card: "wifi", sec: "Wi-Fi / hotspot", ic: "📶"}, {sec: "Remote access", title: "Remote access", ic: "🌐"}, '),
+	('{sec: "GPS module", ic: "🛰️"}, ', '{sec: "GPS module", ic: "🛰️"}, {sec: "Simulator", title: "Simulator", ic: "🧪"}, '),
+)
+for _a, _b in _MZ_GRP:
+	if _a in WEB_PAGE and _b not in WEB_PAGE:
+		WEB_PAGE=WEB_PAGE.replace(_a,_b,1)
+TK_MENU_MERGE.setdefault("Camera / Servos", [])
+
+
+MZ_PY = _zd('639zzzzzzzzz_menue_zentral/MZ_PY', "")
+zd_exec(MZ_PY, "639zzzzzzzzz_menue_zentral.py")
+
+MZ_JS = _zd('639zzzzzzzzz_menue_zentral/MZ_JS', "")
+
+MZ_LINK_JS = _zd('639zzzzzzzzz_menue_zentral/MZ_LINK_JS', "")
+
+
+
+
+
+
+
+
+
+MF_CARD = {"source": "Video source", "batt": "Battery", "wifi": "Wi-Fi / hotspot", "guest": "Guest access", "relayset": "Relays",
+		   "tune": "Improve detection", "system": "_System", "#wt-card": "_Walk test", "g2:setup": "_Setup", "#mwb-icons-card": "_Look",
+		   "#fx-card": "_Look", "@cams": "@cams", "@log": "@log", "applehome": "applehome"}
+MF_SKIP = ("th:",)
+MF_PAGES = {"@cams": ("Cameras", "▣", "/cams"), "@log": ("Log", "☰", "/log"), "applehome": ("Apple Home", "⌂", "/settings#s=applehome")}
+MF_Z = {"blinki": ("Blinki", "☺", "/blinki"), "bsteuern": ("Blinki: control", "⚙", "/blinki/steuern"), "claude": ("Claude", "✎", "/claude"),
+		"cloud": ("Cloud & model", "☁", "/claude/kosten"), "homepage": ("Homepage", "⌂", "/homepage")}
+MF_PSEUDO = {"_Walk test": ("Walk test", "➜"), "_Setup": ("Setup & factory settings", "⊕"), "_Look": ("Colours, language, symbols", "◐")}
+TK_PSEUDO.update(MF_PSEUDO)
+TK_PSEUDO.update(MF_PAGES)
+TK_PSEUDO.update("z:" + k for k in MF_Z)
+for _k, (_t, _ic) in MF_PSEUDO.items():
+	TK_ROW_TITLES[_k]=_t;TK_SUB_ICONS[_k]=_ic
+for _k, (_t, _ic, _p) in MF_PAGES.items():
+	TK_ROW_TITLES[_k]=_t;TK_SUB_ICONS[_k]=_ic
+for _k, (_t, _ic, _p) in MF_Z.items():
+	TK_ROW_TITLES["z:"+_k]=_t;TK_SUB_ICONS["z:"+_k]=_ic
+
+TK_ROW_TITLES.update({"Camera / Servos": "Head", "Automatic head movement": "Automation", "Servo motion & safety": "Safety"})
+_mf_tkg = {g[0]: [s for s in g[2] if s] for g in TK_GROUPS}
+for _gk, _its in (globals().get("MS_PAGES") or {}).get("settings") or []:
+	for _r in _its:
+		if len(_r)>4 and _r[4]:
+			_t=_r[0][1:]if _r[0].startswith("@")and _r[0][1:5]=="sec:"else _r[0]
+			if _t.startswith("sec:"):
+				TK_ROW_TITLES[_t[4:]]=_r[4]
+			elif _t.startswith("grp:")and len(_mf_tkg.get(_t[4:],[]))==1:
+				TK_ROW_TITLES[_mf_tkg[_t[4:]][0]]=_r[4]
+TK_SUB_ICONS.setdefault("Automatic head movement", "✱"); TK_SUB_ICONS.setdefault("Servo motion & safety", "⚠")
+for _it in globals().get("MZ_ITEMS") or []:
+	TK_ROW_WORDS.setdefault("z:"+_it["card"],[]).append(_it["label"])
+
+_HX_MF = _zd('639zzzzzzzzzz_menue_fenster/HX_MF', _zd_hx_en((
+	'Colours, language, symbols',
+	'This is set on the web page.',
+	'More settings in «Expert».',
+	'Apple Home',
+)))
+for _k, _v in _HX_MF.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+for _g in (globals().get("UI_GEMEINSAM") or {}).get("einstellungen") or []:
+	_n=_g.get("names")or{}
+	if _n.get("en"):
+		DE.setdefault(_n["en"],_n.get("de")or _n["en"])
+		for _L in("fr","it","rm"):
+			TRX[_L].setdefault(_n["en"],_n.get(_L)or _n["en"])
+
+
+_mf_ai = tuple(x[1] for x in TOGGLES + SLIDERS + TEXTS if x[0] == "AI detection" and tk_sub_of(x[1]) == "aimodel")
+_mf_sp = tuple(x[1] for x in TOGGLES + SLIDERS + TEXTS if x[0] == "AI detection" and tk_sub_of(x[1]) == "species")
+if _mf_ai:
+	TK_AI_MODEL_KEYS=_mf_ai
+if _mf_sp:
+	TK_SPECIES_KEYS=_mf_sp
+
+
+
+_HELP_MF = {
+	"de": "<li><b>Pi-Fenster:</b> die Einstellungen im Fenster haben dieselben Gruppen, Zeilen und Unterabschnitte «Name ▸» wie die Web-Seite. Blinki, "
+		  "Blinki steuern, Claude, Cloud &amp; Modell und Homepage stellst du dort auch ein (nur der Administrator); was nur im Browser geht (z. B. Rechte von "
+		  "Blinki, Preisliste, Apple Home), hat «🌐 Im Browser öffnen». Das Fenster «Blinki fragen» hat unten «⚙ Einstellungen».</li>",
+	"en": "<li><b>Pi window:</b> the settings in the window have the same groups, rows and sub-sections «Name ▸» as the web page. Blinki, Blinki control, "
+		  "Claude, cloud &amp; model and homepage can be set there too (only the administrator); what only works in the browser (e.g. the rights of Blinki, "
+		  "the price list, Apple Home) has «🌐 Open in the browser». The window «Ask Blinki» has «⚙ Settings» at the bottom.</li>",
+	"fr": "<li><b>Fenêtre du Pi :</b> les réglages de la fenêtre ont les mêmes groupes, lignes et sous-sections «Nom ▸» que la page web. Blinki, Claude, "
+		  "cloud et modèle et le site web s’y règlent aussi (seulement l’administrateur) ; ce qui ne marche que dans le navigateur a «🌐 Ouvrir dans le navigateur».</li>",
+	"it": "<li><b>Finestra del Pi:</b> le impostazioni nella finestra hanno gli stessi gruppi, righe e sottosezioni «Nome ▸» della pagina web. Blinki, Claude, "
+		  "cloud e modello e sito web si impostano anche lì (solo l’amministratore); ciò che funziona solo nel browser ha «🌐 Apri nel browser».</li>",
+	"rm": "<li><b>Fanestra dal Pi:</b> ils parameters en la fanestra han las medemas gruppas, lingias e sutsecziuns «Num ▸» sco la pagina web. Blinki, Claude, "
+		  "cloud e model e la pagina d’internet pon ins er reglar là (mo l’administratur); quai che va mo en il navigatur ha «🌐 Avrir en il navigatur».</li>",
+}
+
+
+def _help_mf(doc, lang):
+	i=doc.find('<section id="einstellungen-ort"')
+	j=doc.find("</ul></section>",i)if i>=0 else-1
+	if j<0 or _HELP_MF[lang][:30]in doc[i:j]:
+		return doc
+	return doc[:j]+_HELP_MF[lang]+doc[j:]
+
+
+_hp_en_mf = HELP_PAGE.find('<div lang="en">')
+if _hp_en_mf > 0:
+	HELP_PAGE=_help_mf(HELP_PAGE[:_hp_en_mf],"de")+_help_mf(HELP_PAGE[_hp_en_mf:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_mf(HELP_X[_L],_L)
+
+
+def mf_groups(tab, groups):
+	""
+	E=(globals().get("UI_GEMEINSAM")or{}).get("einstellungen")or[]
+	if tab!="settings"or not E:
+		return groups
+	tkg={g[0]:[s for s in g[2]if s]for g in TK_GROUPS}
+	simple=ui_simple_now()
+	zc=globals().get("MZ_CARDS")or{}
+	rows=[]
+	for g in E:
+		items=[]
+		for c in g.get("cards")or[]:
+			if c.startswith(MF_SKIP):
+				continue
+			if c.startswith("sec:"):
+				items.append(c[4:])
+			elif c.startswith("grp:"):
+				items+=tkg.get(c[4:],[])
+			elif c.startswith("~grp:"):
+				items.append(("~",c[5:]))
+			elif c.startswith("z:"):
+				if c[2:]in MF_Z and not(simple and c[2:]in zc and not zc[c[2:]][3]):
+					items.append(c)
+			elif c in MF_CARD:
+				items.append(MF_CARD[c])
+		rows.append((g,items))
+	used={s for _g,it in rows for s in it if isinstance(s,str)}
+	out=[]
+	for g,items in rows:
+		secs=[]
+		for s in items:
+			for x in(tkg.get(s[1],[])if isinstance(s,tuple)else[s]):
+				if(x not in used or not isinstance(s,tuple))and x not in secs:
+					secs.append(x)
+		out.append([g["id"],(g.get("names")or{}).get("en")or g["id"],secs])
+	placed={s for g in out for s in g[2]}
+	other={s for g in TK_GROUPS if TK_GROUP_TAB.get(g[0],"settings")!="settings"for s in g[2]if s}|set(TK_INSIDE)
+	rest=[s for s in SECTIONS if s not in placed and s not in other]
+	if rest and out:
+		out[-1][2]+=rest
+	return out
+
+
+def mf_open_row(app, sec):
+	""
+	if getattr(app,"tab",None)=="settings":
+		app._ms_go(sec)
+	else:
+		app._ms_next=sec
+		app._tab("settings")
+
+
+if GUI_OK:
+	_mf_build_section_base=App._build_section
+
+	def _mf_tk_note(sbody,text):
+		ttk.Label(sbody,text=text,style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(4,0))
+
+	def _mf_tk_browser(self,sbody,path,text=None):
+		ttk.Button(sbody,text="🌐 "+(text or tr("Open in the browser"))+" ›",command=lambda:self._open_page(path)).pack(fill="x",pady=(6,0))
+
+	def _mf_tk_item(self,parent,x,err):
+		""
+		k,kind,lab=x["key"],x["kind"],tr(x["label"])
+
+		def put(v):
+			ok_,why=mz_set(k,v)
+			err.config(text=""if ok_ else "⚠ "+(tr_err(why)if "tr_err"in globals()else tr(why)))
+			return ok_
+		if kind=="bool":
+			tg=Toggle(parent,lab,bool(CFG.get(k)),lambda val:(put(val),tg.set(bool(CFG.get(k)))))
+			tg.pack(fill="x",pady=3)
+			return
+		if kind=="enum":
+			pairs=[(a,tr(b))for a,b in x["extra"]]
+			back={l_:a for a,l_ in pairs}
+			ttk.Label(parent,text=lab,style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(8,0))
+			cb=ttk.Combobox(parent,values=[l_ for _a,l_ in pairs],state="readonly")
+			cb.set(dict(pairs).get(CFG.get(k),str(CFG.get(k)or "")));cb.pack(fill="x",pady=(2,0))
+			cb.bind("<<ComboboxSelected>>",lambda e:(self.root.focus_set(),put(back.get(cb.get(),cb.get()))))
+			return
+		if kind not in("num","int","text","secret"):
+			return
+		rng=(" (%s … %s)"%(x["extra"][0],x["extra"][1]))if kind in("num","int")and x.get("extra")else ""
+		ttk.Label(parent,text=lab+rng,style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(8,0))
+		var=tk.StringVar(value=""if kind=="secret"else str(CFG.get(k,"")))
+		row=ttk.Frame(parent);row.pack(fill="x",pady=(2,0))
+		ent=tk.Entry(row,textvariable=var,show="•"if kind=="secret"else "",bg=C["field"],fg=C["txt"],insertbackground=C["txt"],
+					   relief="flat",highlightthickness=1,highlightbackground=C["line"],highlightcolor=C["acc"])
+		ent.pack(side="left",fill="x",expand=True)
+
+		def save(_e=None):
+			v=var.get()
+			if kind=="secret":
+				if v.strip()and put(v.strip()):
+					var.set("");st.config(text="("+tr("set")+")")
+			elif v.strip()!=str(CFG.get(k,"")):
+				if not put(v.strip()):
+					var.set(str(CFG.get(k,"")))
+		for ev in("<Return>","<FocusOut>"):
+			ent.bind(ev,save)
+		st=ttk.Label(row,text=("("+tr("set")+")")if kind=="secret"and CFG.get(k)else "",style="Mut.TLabel")
+		st.pack(side="left",padx=4)
+
+	def _mf_tk_z(self,cid,sbody):
+		""
+		zc=(globals().get("MZ_CARDS")or{}).get(cid)
+		links=zc[4]if zc else[(MF_Z[cid][0],MF_Z[cid][2])]
+		if cid=="blinki"and getattr(self,"_blinki_win",None):
+			ttk.Button(sbody,text="💬 "+tr("Ask Blinki")+" …",command=self._blinki_win).pack(fill="x",pady=(2,0))
+		items=[x for x in(mz_items_here()if "mz_items_here"in globals()else[])if x["card"]==cid]
+		if CFG.get("lock_on"):
+			_mf_tk_note(sbody,"🔐 "+tr("only the administrator"))
+			items=[]
+		simple=ui_simple_now()
+		show=[x for x in items if x["kind"]in("bool","enum","num","int","text","secret")and(x["simple"]or not simple)]
+		err=ttk.Label(sbody,text="",style="Mut.TLabel",foreground=C["red"],wraplength=330,justify="left")
+		for x in show:
+			if not(x.get("sub")or tk_sub_of(x["key"])):
+				_mf_tk_item(self,sbody,x,err)
+		S=tk_subs()
+		subs=sorted({x.get("sub")or tk_sub_of(x["key"])for x in show}-{""},key=lambda s_:(S.get(s_)or{}).get("order",99))
+		for sid in subs:
+			its=[x for x in show if(x.get("sub")or tk_sub_of(x["key"]))==sid]
+			fb=_menu_tk_fold(self,sbody,tk_sub_name(sid),len(its),"sub:z:"+cid+":"+sid,raw=True)
+			for x in its:
+				_mf_tk_item(self,fb,x,err)
+		err.pack(anchor="w",pady=(4,0))
+		if simple and len(show)<len([x for x in items if x["kind"]!="local"]):
+			_mf_tk_note(sbody,tr("More settings in «Expert»."))
+		if not show:
+			_mf_tk_note(sbody,tr("This is set on the web page."))
+		for t_,p_ in links:
+			_mf_tk_browser(self,sbody,p_,tr(t_))
+
+	def _mf_tk_look(self,sbody):
+		""
+		ttk.Label(sbody,text=tr("Theme")).pack(anchor="w",pady=(2,2))
+		bf=ttk.Frame(sbody);bf.pack(fill="x")
+		for i_,(v_,l_)in enumerate((("dark","Dark"),("light","Light"))):
+			ttk.Button(bf,text=("● "if CFG.get("theme")==v_ else "")+tr(l_),
+					   command=lambda v_=v_:None if CFG.get("theme")==v_ else self.toggle_theme()).grid(row=0,column=i_,sticky="ew",padx=(0,4))
+			bf.columnconfigure(i_,weight=1)
+		ttk.Label(sbody,text=tr("Language")).pack(anchor="w",pady=(10,2))
+		cb=ttk.Combobox(sbody,state="readonly",values=[LANG_NAMES[k]for k in LANGS]);cb.set(LANG_NAMES.get(cur_lang(),cur_lang()));cb.pack(fill="x")
+		cb.bind("<<ComboboxSelected>>",lambda e:(self.root.focus_set(),self._set("lang",LANGS[cb.current()]),self._rebuild()))
+		ttk.Label(sbody,text=tr("Symbols")).pack(anchor="w",pady=(10,2))
+		sf=ttk.Frame(sbody);sf.pack(fill="x")
+		for i_,(v_,l_)in enumerate((("color","🎨 "+tr("Symbols coloured")),("plain","◯ "+tr("plain")))):
+			ttk.Button(sf,text=("● "if tk_icons()==v_ else "")+l_,command=lambda v_=v_:self._set_icons(v_)).grid(row=0,column=i_,sticky="ew",padx=(0,4))
+			sf.columnconfigure(i_,weight=1)
+		_mf_tk_browser(self,sbody,"/settings#s="+"%23fx-card",tr("Sub-pages"))
+
+	def _mf_build_section(self,sec,sbody,settings_parent=None):
+		if sec.startswith("z:")and sec[2:]in MF_Z:
+			return _mf_tk_z(self,sec[2:],sbody)
+		if sec in MF_PAGES:
+			_mf_tk_note(sbody,tr("This is set on the web page."))
+			return _mf_tk_browser(self,sbody,MF_PAGES[sec][2])
+		if sec=="_Look":
+			return _mf_tk_look(self,sbody)
+		if sec=="_Walk test":
+			return ttk.Button(sbody,text="🚶 "+tr("Walk test")+" – "+tr("How far does MoveEye see you?"),command=self._walktest).pack(fill="x",pady=(2,0))
+		if sec=="_Setup":
+			ttk.Button(sbody,text="🧭 "+tr("Setup"),command=self._tk_setup_again).pack(fill="x",pady=(2,0))
+			ttk.Button(sbody,text=tr("⚠ Reset to factory settings …"),command=self._g2_factory).pack(fill="x",pady=(6,0))
+			return None
+		return _mf_build_section_base(self,sec,sbody,settings_parent)
+
+	def _mf_groups_view(self,tab,groups):
+		return mf_groups(tab,groups)
+
+
+	App._build_section=_mf_build_section
+	App._tk_groups_view=_mf_groups_view
+
+	if getattr(App,"_blinki_win",None):
+		_mf_blinki_win_base=App._blinki_win
+
+		def _mf_blinki_win(self):
+			_mf_blinki_win_base(self)
+			w=getattr(self,"_blinki_top",None)
+			if w is not None and w.winfo_exists()and not getattr(w,"_mf_set",False):
+				w._mf_set=True
+				self._fbtn(w,"⚙ "+tr("Settings"),lambda:(w.destroy(),mf_open_row(self,"z:blinki"))).pack(side="bottom",anchor="w",padx=12,pady=(0,6))
+
+		App._blinki_win=_mf_blinki_win
+
+
+mf_selftest = _zd_fn('639zzzzzzzzzz_menue_fenster/mf_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Menu rebuild: the window like the web page (639zzzzzzzzzz)", mf_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

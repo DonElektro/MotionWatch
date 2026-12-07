@@ -891,10 +891,11 @@ function rsOptsPaint() {
   const C = (RS && RS.cfg) || {}, box = $("#rs-opts"); if (box.dataset.k === JSON.stringify(C)) return; box.dataset.k = JSON.stringify(C); box.textContent = "";
   RSOPT.forEach(([k, lb]) => { const l = el("label", "opt"); const i = document.createElement("input"); i.type = "checkbox"; i.className = "sw"; i.checked = !!C[k];
     i.onchange = () => rsSet(k, i.checked); l.append(el("span", "", t(lb)), i); box.appendChild(l); });
-  const l = el("label", "opt"); l.style.display = "block"; const top = el("div", "trow"); top.style.justifyContent = "space-between";
+  // 06.12.2026 (owner, menu rebuild): one place per setting - «Vergleichen alle …» lives under Einstellungen (Schutz › Referenz-Scan); here «→ …»
+  const l = el("div", "opt"); l.style.display = "block"; const top = el("div", "trow"); top.style.justifyContent = "space-between";
   top.append(el("span", "", t("Compare every (minutes while armed, 0 = off)")), el("b", "", String(C.refscan_every || 0)));
-  const i = document.createElement("input"); i.type = "range"; i.min = 0; i.max = 240; i.step = 5; i.value = C.refscan_every || 0; i.style.width = "100%";
-  i.oninput = () => { top.lastChild.textContent = i.value; }; i.onchange = () => rsSet("refscan_every", +i.value); l.append(top, i); box.appendChild(l);
+  const a = el("a", "btn sec", t("→ Settings")); a.href = "/settings?setting=refscan_every"; a.style.cssText = "display:inline-block;margin-top:4px;text-decoration:none";
+  l.append(top, a); box.appendChild(l);
 }
 async function rsLoad() {
   clearTimeout(RST);

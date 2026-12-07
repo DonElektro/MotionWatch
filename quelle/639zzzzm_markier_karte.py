@@ -736,9 +736,9 @@ MK_WORKSHOP_JS = r"""<script>
     try { J = await (await fetch("/api/mk?lang=" + encodeURIComponent(L()), {cache: "no-store"})).json(); } catch (e) { J = null; }
     if (!J || !J.ok) { $i("mk-sec").hidden = true; return; }
     const s = J.state, b = $i("mk-st"); b.textContent = ""; b.classList.toggle("on", s.on && !s.pause);
-    const lab = E("label", "qk-sw"), cb = E("input"); cb.type = "checkbox"; cb.checked = !!s.on;
-    cb.onchange = async () => { cb.disabled = true; try { await fetch("/api/set", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key: "mk_on", value: cb.checked})}); } catch (e) {} cb.disabled = false; load(); };
-    lab.append(cb, E("span", "", t("Marker cards (experimental)"))); b.appendChild(lab);
+    // 06.12.2026 (owner, menu rebuild): one place per setting - the switch is under Einstellungen › Kamera & Kopf › Markier-Karten; here «→ …»
+    const lab = E("div", "qk-sw"); lab.append(E("span", "", t("Marker cards (experimental)") + ": " + (s.on ? t("on") : t("off")) + " "));
+    const go = E("a", "btn sec", t("→ Settings")); go.href = "/settings?setting=mk_on"; go.style.textDecoration = "none"; lab.appendChild(go); b.appendChild(lab);
     let st = !s.aruco ? "⚠ " + t("OpenCV without ArUco") : !s.on ? t("Off – nothing is read.") : s.ses ? "▶ " + mt("Follows the card") + " «" + s.ses.card + "» · " + s.ses.marks + " " + mt("points")
       : s.pause ? "⏸ " + t("Pause") + ": " + s.pause_t : s.armed ? "⏸ " + t("Marker card only when the protection is off") : "▶ " + t("Looking for cards");
     b.appendChild(E("b", "", st));
@@ -770,7 +770,7 @@ MK_WORKSHOP_JS = r"""<script>
 if "639zzzzm" not in QRK_PAGE:
     QRK_PAGE = QRK_PAGE.replace("</body>", MK_WORKSHOP_JS + "</body>", 1)
 
-# ---- the settings: Einstellungen → Kameras & Kopf → «Markier-Karten» ----------------------------------------------------------------
+# ---- the settings: Einstellungen → Kamera & Kopf → «Markier-Karten» ----------------------------------------------------------------
 TOGGLES.extend([(MK_SECTION, "mk_on", "Marker cards (experimental)"), (MK_SECTION, "mk_beep", "Beep when the card is seen, a point is saved, the card is lost")])
 SECTIONS.append(MK_SECTION)
 SIMPLE_SECTIONS.add(MK_SECTION)
@@ -844,7 +844,7 @@ _HELP_MK = {
     "de": ('<section id="markierkarte" data-icon="📍"><h2>Markier-Karte (experimentell)</h2><ul>'
            '<li><b>Was:</b> eine gedruckte Karte mit einem grossen Marker (und einem kleinen QR-Code). MoveEye erkennt sie von weit her, piepst und folgt ihr mit dem Kopf. '
            'So gehst du über den Platz und speicherst unterwegs Stellen, die der Kopf später anfahren soll – ohne Joystick.</li>'
-           '<li><b>Einschalten und drucken:</b> Mehr → «▦ Karten-Werkstatt» → «📍 Markier-Karten»: Schalter ein, Name, A4 oder A5, «Karte erstellen», mit 100 % auf mattes Papier drucken. '
+           '<li><b>Einschalten und drucken:</b> einschalten unter Einstellungen → Kamera &amp; Kopf → Markier-Karten; dann Mehr → «▦ Karten-Werkstatt» → «📍 Markier-Karten»: Name, A4 oder A5, «Karte erstellen», mit 100 % auf mattes Papier drucken. '
            'Höchstens 10 Karten; jede Karte gilt nur für dieses MoveEye (eigene Marker-Nummern 40–49).</li>'
            '<li><b>Nur bei Schutz «Aus»:</b> bei Wachsam / Voll wird die Karte ignoriert (Hinweis im Live-Bild und im Protokoll). Ist der Kopf in «Aus» geparkt (Privatsphäre), '
            'ihn kurz mit dem Joystick bewegen – dann sucht MoveEye die Karte.</li>'
@@ -857,7 +857,7 @@ _HELP_MK = {
     "en": ('<section id="markierkarte" data-icon="📍"><h2>Marker card (experimental)</h2><ul>'
            '<li><b>What:</b> a printed card with a big marker (and a small QR code). MoveEye sees it from far away, beeps and follows it with the head. '
            'Walk over the place and save spots the head should look at later – without a joystick.</li>'
-           '<li><b>Switch on and print:</b> More → «▦ Card workshop» → «📍 Marker cards»: switch on, name, A4 or A5, «Make the card», print at 100 % on matt paper. '
+           '<li><b>Switch on and print:</b> switch on under Settings → Camera &amp; head → Marker cards; then More → «▦ Card workshop» → «📍 Marker cards»: name, A4 or A5, «Make the card», print at 100 % on matt paper. '
            'At most 10 cards; every card counts only for this MoveEye (own marker numbers 40–49).</li>'
            '<li><b>Only with the protection «Off»:</b> in Watchful / Full the card is ignored (a hint in the live picture and in the log). If the head is parked in «Off» (privacy), '
            'move it a little with the joystick – then MoveEye looks for the card.</li>'

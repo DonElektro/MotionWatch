@@ -1,16 +1,16 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9512 (Stellen: 13211)
-Übersetzt: en 9512, fr 9512, it 9512, rm 9512
+Texte gesamt: 9516 (Stellen: 13241)
+Übersetzt: en 9510, fr 9510, it 9510, rm 9510
 Unsicher markiert: 957
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 567 Stellen
-Nicht mehr im Code (noch in texte.json): 501
+Nicht mehr im Code (noch in texte.json): 503
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35504, schlüssel 28321, keine Wörter 18381, index 12511, technisch 4566, doc 3253, einheit 395, log 239, html 214, englisch 152, stringname 137, pfad 131, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35526, schlüssel 28340, keine Wörter 18398, index 12518, technisch 4568, doc 3256, einheit 395, log 239, html 214, englisch 152, stringname 137, pfad 131, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       551     4
-  main_einstellungen.gd    405    25
+  main_einstellungen.gd    413    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
@@ -39,9 +39,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   templates.gd              94     6
   toolbar.gd                89     3
   ferienpark.gd             89     0
+  mehr.gd                   87    13
   kit_k4_daten.gd           85     0
   maggie_hund.gd            85     0
-  mehr.gd                   84    13
   abenteuer_action.gd       83     1
   gameplus.gd               83     5
   erkunden_camp.gd          83     4
@@ -246,10 +246,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_ei.gd              3     0
   hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
+  ui_style.gd                3     0
   padtest.gd                 3     1
   roboter_start.gd           3     0
   roboter_symbole.gd         3     0
-  ui_style.gd                3     0
   abenteuer_bestenliste.gd     2     0
   web.gd                     2     2
   anim_mensch.gd             2     0
@@ -1388,44 +1388,44 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inhalte.gd:901  'an'
   kopf.gd:120  'an'
   kopf.gd:120  'aus'
-  main_einstellungen.gd:331  'an'
-  main_einstellungen.gd:331  'an'
-  main_einstellungen.gd:331  'aus'
-  main_einstellungen.gd:331  'aus'
-  main_einstellungen.gd:334  'an'
-  main_einstellungen.gd:334  'aus'
-  main_einstellungen.gd:335  'an'
-  main_einstellungen.gd:335  'aus'
-  main_einstellungen.gd:353  'an'
-  main_einstellungen.gd:353  'aus'
-  main_einstellungen.gd:438  'keine'
-  main_einstellungen.gd:464  'Wächter an MoveEye: '
-  main_einstellungen.gd:527  'immer'
-  main_einstellungen.gd:529  'aus'
-  main_einstellungen.gd:536  'aus'
-  main_einstellungen.gd:536  'aus'
-  main_einstellungen.gd:537  'immer'
-  main_einstellungen.gd:542  'aus'
-  main_einstellungen.gd:546  'aus'
-  main_einstellungen.gd:546  'aus'
-  main_einstellungen.gd:553  'ohne'
-  main_einstellungen.gd:555  'ohne'
-  main_einstellungen.gd:572  'aus'
-  main_einstellungen.gd:576  'aus'
-  main_einstellungen.gd:747  'Karte öffnen: '
-  mehr.gd:259  ' · Leistung: %d Bilder/s, Lite %s'
-  mehr.gd:259  'an'
-  mehr.gd:259  'aus'
-  mehr.gd:305  'Hell / Dunkel / Rotlicht: '
-  mehr.gd:596  'aus'
-  mehr.gd:596  'ein'
-  mehr.gd:598  ' · Tunnel %s:%d (%s)'
-  mehr.gd:599  ' · Update: '
-  mehr.gd:601  ' · virtuelle Maschine'
-  mehr.gd:605  'Simulator '
-  mehr.gd:605  'frei %s von %s · '
-  mehr.gd:606  ' (zuletzt %s)'
-  mehr.gd:606  'nicht verbunden'
+  main_einstellungen.gd:396  'an'
+  main_einstellungen.gd:396  'an'
+  main_einstellungen.gd:396  'aus'
+  main_einstellungen.gd:396  'aus'
+  main_einstellungen.gd:399  'an'
+  main_einstellungen.gd:399  'aus'
+  main_einstellungen.gd:400  'an'
+  main_einstellungen.gd:400  'aus'
+  main_einstellungen.gd:418  'an'
+  main_einstellungen.gd:418  'aus'
+  main_einstellungen.gd:503  'keine'
+  main_einstellungen.gd:529  'Wächter an MoveEye: '
+  main_einstellungen.gd:598  'immer'
+  main_einstellungen.gd:600  'aus'
+  main_einstellungen.gd:607  'aus'
+  main_einstellungen.gd:607  'aus'
+  main_einstellungen.gd:608  'immer'
+  main_einstellungen.gd:613  'aus'
+  main_einstellungen.gd:617  'aus'
+  main_einstellungen.gd:617  'aus'
+  main_einstellungen.gd:624  'ohne'
+  main_einstellungen.gd:626  'ohne'
+  main_einstellungen.gd:643  'aus'
+  main_einstellungen.gd:647  'aus'
+  main_einstellungen.gd:818  'Karte öffnen: '
+  mehr.gd:256  ' · Leistung: %d Bilder/s, Lite %s'
+  mehr.gd:256  'an'
+  mehr.gd:256  'aus'
+  mehr.gd:302  'Hell / Dunkel / Rotlicht: '
+  mehr.gd:603  'aus'
+  mehr.gd:603  'ein'
+  mehr.gd:605  ' · Tunnel %s:%d (%s)'
+  mehr.gd:606  ' · Update: '
+  mehr.gd:608  ' · virtuelle Maschine'
+  mehr.gd:612  'Simulator '
+  mehr.gd:612  'frei %s von %s · '
+  mehr.gd:613  ' (zuletzt %s)'
+  mehr.gd:613  'nicht verbunden'
   schnittstelle.gd:69  'Schnittstelle: '
   schnittstelle.gd:113  ' · Schutz '
   schnittstelle.gd:113  'an'
@@ -1714,7 +1714,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   maggie_modell.gd:169  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
   main_menues.gd:324  'Blinde Flecken: '
-  main_menues.gd:863  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
+  main_menues.gd:880  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:400  'Autostart: '
   main_start.gd:411  'Autologon: '
   main_steuerung.gd:459  'Dein Platz: '

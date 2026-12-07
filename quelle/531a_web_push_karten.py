@@ -5,12 +5,14 @@
 # handlers and the ctrl registry stay the same, nothing is built twice. Logic + /api/push: 579a; window: 571a; texts: 639a.
 #   Kopf       «Push senden», status line («2 Kanäle · Test ✓»), «Alle testen» (results below)
 #   Wohin      a card per channel (name, state, ▶ Test, switch; tap = its fields). Unused ones behind «+ Kanal hinzufügen».
+#              06.12.2026 (owner, menu rebuild): each card = the sub-section of its service (data-sub); at the start only the
+#              cards of the services that are on are open; ?setting=… and the search open the card of the field.
 #              SMS: the section «SMS (LTE-Stick)» moves into its card (regroup hook below).
 #   Was        level (segment), pre-alarm, pictures (segment)
 #   Wann       the two pauses, quiet hours (time windows, «Personen trotzdem melden»), night time of the night report
 #   Erweitert  keyword (one field), buttons, symbols, page address, info messages, the message texts (section «Nachrichten-
 #              texte» moves here, one row per message), iPhone shortcuts (#scbox of 530)
-#   Moved out  «Alarmton im Browser» → the bell 🔔 at the top (a switch in its panel); «Doppelte Bestätigung» → Erkennung,
+#   Moved out  «Alarmton im Browser»: switch in «Erweitert» (the one place, 06.12.2026), the bell 🔔 at the top shows the state + «→ …»; «Doppelte Bestätigung» → Erkennung,
 #              device name → System (both server side in 579a).
 # Fields: «Löschen» is a small ✕ inside the field (secret fields: after a confirmation).
 # ----------------------------------------------------------------------------
@@ -97,7 +99,7 @@ details.px-adv>summary::before{content:"▸ ";}details.px-adv[open]>summary::bef
   function hide(n) { if (n) n.classList.add("px-hidden"); }
 
   function card(id, d) {
-    const C = CH[id], c = el("div", "pxc"); c.dataset.ch = id;
+    const C = CH[id], c = el("div", "pxc"); c.dataset.ch = id; c.dataset.sub = id;   // 06.12.2026: one sub-section per service (ui_gemeinsam.json «subs»)
     const hd = el("div", "pxc-hd"), ar = el("span", "pxar", "▸"), ic = el("span", "pxic", C.ic), nm = el("span", "pxnm"), st = el("small", "", "");
     nm.append(document.createTextNode(t(C.nm)), st);
     const tb = el("button", "sec pxtest", "▶ " + t("Test")); tb.type = "button"; tb.title = t("Send a test message over this channel only");
@@ -120,8 +122,18 @@ details.px-adv>summary::before{content:"▸ ";}details.px-adv[open]>summary::bef
     if (MAIN.includes(id)) body.appendChild(el("div", "px-note", t("Only one of ntfy · Telegram · Webhook (the main channel, with repeats and the outbox).")));
     if (id === "webpush") { const wp = d.querySelector("#wp-box"); if (wp) body.appendChild(wp); }
     if (id === "email") body.appendChild(el("div", "px-note", t("The iPhone can start a shortcut from an e-mail (see Advanced → iPhone shortcuts).")));
-    c.append(hd, body); X.cards[id] = {c, sw, st, body, tb};
+    c.append(hd, body); X.cards[id] = {c, sw, st, body, tb, first: true};
     return c;
+  }
+  // a card opens by itself when ?setting=… or a search marks a field inside (keyOpen / reveal add «mw-hl», the search «s-hit»)
+  function pxOpen(id) { const K = X.cards[id]; if (!K || K.c.hidden && !X.added.has(id)) return; K.body.hidden = false; K.c.classList.add("open"); K.first = false; }
+  window.pxOpenMatching = q => {                            // the 🔍 of the settings (639zzzzzzzzz MZ_JS): open the cards that contain the words
+    const w = String(q || "").trim().toLowerCase(); if (!w || !X.root) return;
+    Object.keys(X.cards).forEach(id => { const K = X.cards[id]; if (!K.c.hidden && K.c.textContent.toLowerCase().includes(w)) pxOpen(id); }); };
+  function pxWatch(root) {
+    new MutationObserver(ms => ms.forEach(m => { const n = m.target;
+      if (!n.classList || !(n.classList.contains("mw-hl") || n.classList.contains("s-hit"))) return;
+      const c = n.closest && n.closest(".pxc"); if (c && root.contains(c)) pxOpen(c.dataset.ch); })).observe(root, {attributes: true, attributeFilter: ["class"], subtree: true});
   }
 
   function quietBox(d) {
@@ -200,13 +212,14 @@ details.px-adv>summary::before{content:"▸ ";}details.px-adv[open]>summary::bef
     hide(rowOf(d, "msg_keyword_on")); hide(rowOf(d, "msg_keyword_prefix"));
     ["webpush_on", "pushover_on", "email_on"].forEach(k => hide(rowOf(d, k)));     // = the switches of the cards
     ["push_actions", "msg_icons", "public_url", "notify_network", "sim_info_push", "notify_remote"].forEach(k => { const r_ = rowOf(d, k); if (r_) adv.appendChild(r_); });
-    const ba = rowOf(d, "browser_alarm"); if (ba) { hide(ba); adv.appendChild(ba); }      // moved to the bell 🔔 (below)
+    const ba = rowOf(d, "browser_alarm"); if (ba) adv.appendChild(ba);      // 06.12.2026 (owner): the one place of the switch; the bell 🔔 shows «→ …»
     X.msg = el("div", "px-msg"); adv.appendChild(X.msg);
     root.appendChild(adv);
     // anything left over of the section (a later version) stays below, nothing gets lost
     [...d.children].filter(c => c.tagName !== "SUMMARY" && c !== root && !c.classList.contains("px-hidden")).forEach(c => adv.appendChild(c));
     const sm = d.querySelector(":scope > summary"); d.insertBefore(root, sm ? sm.nextSibling : d.firstChild);
     root.querySelectorAll(".sl[data-key]").forEach(xField);
+    pxWatch(root);
     refreshP(); setInterval(() => { if (X.root && X.root.offsetParent) refreshP(); pxMoveSc(); }, 5000);
     setTimeout(pxMoveSc, 1500);
   };
@@ -224,7 +237,9 @@ details.px-adv>summary::before{content:"▸ ";}details.px-adv[open]>summary::bef
       if (K.sw !== document.activeElement) K.sw.checked = c.on;
       K.st.textContent = !c.on ? t("switched off") : c.ready ? "✓ " + (c.id === "webpush" ? c.info + " " + t("devices") : (c.info || t("ready"))) : "⚠ " + t(c.id === "webpush" ? "no device yet" : "not set up yet");
       K.st.className = !c.on ? "" : c.ready ? "ok" : "warn";
-      K.tb.hidden = !c.on; });
+      K.tb.hidden = !c.on;
+      if (K.first) { K.first = false; const op = !!(show && c.on);   // 06.12.2026 (owner): only the active services open
+        K.body.hidden = !op; K.c.classList.toggle("open", op); } });
     // the shared address field: in the card of the main channel (ntfy or Webhook)
     if (X.urlRow) { const tgt = X.cards[P.main === "webhook" ? "webhook" : "ntfy"]; if (tgt && X.urlRow.parentNode !== tgt.body) tgt.body.insertBefore(X.urlRow, tgt.body.firstChild);
       const lb = X.urlRow.querySelector(".row span"); if (lb) lb.textContent = t(P.main === "webhook" ? "Webhook address (JSON POST)" : "Address (server/topic)");
@@ -255,13 +270,13 @@ details.px-adv>summary::before{content:"▸ ";}details.px-adv[open]>summary::bef
   }
   try { const _rg = regroup; regroup = function () { try { pxRelocate(); } catch (e) {} return _rg.apply(this, arguments); }; } catch (e) {}
 
-  // ---- «Alarmton in geöffneten Browsern» in the panel of the bell 🔔 (moved out of the push messages) ----
+  // ---- «Alarmton in geöffneten Browsern» in the panel of the bell 🔔: the state and «→ …» (06.12.2026, owner: one place per setting -
+  //      the switch is in the push messages › Erweitert) ----
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
     if (!(n.classList && n.classList.contains("sndpop")) || n.querySelector(".px-bell")) return;
     const c = ctrl.browser_alarm; if (!c || !c.input) return;
-    const row = el("label", "row px-bell"); const cb = el("input"); cb.type = "checkbox"; cb.className = "sw"; cb.checked = c.input.checked;
-    cb.onchange = () => { c.input.checked = cb.checked; post("/api/set", {key: "browser_alarm", value: cb.checked}); };
-    row.append(el("span", "", t("Alarms to all open browsers (MoveEye)")), cb); n.appendChild(row);
+    const row = el("div", "row px-bell"), a = el("a", "btn sec", t("→ Settings")); a.href = "/settings?setting=browser_alarm"; a.style.textDecoration = "none";
+    row.append(el("span", "", t("Alarms to all open browsers (MoveEye)") + ": " + t(c.input.checked ? "on" : "off")), a); n.appendChild(row);
   }))).observe(document.body, {childList: true});
 })();
 </script>

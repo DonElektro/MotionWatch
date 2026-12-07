@@ -166,7 +166,7 @@ TRX['rm'].update({"Internet from the phone (USB cable)": "Internet dal telefonin
 _HELP_298 = {
   "de": '<section id="wake" data-icon="⏰"><h2>Wecker mit Schlafplatz</h2><ul>'
         '<li><b>Schlafplatz:</b> Kamera auf das Bett richten, unter Schutz → Zonen «+ Schlafplatz» einzeichnen. Er ist ab dann in <b>jedem</b> Bild schwarz – im Live-Bild, in Aufnahmen, Fotos, Push-Bildern, für Gäste und am TV –, auch wenn sich die Kamera dreht.</li>'
-        '<li><b>Nachts wegschauen:</b> Kamera z. B. zur Tür drehen, Einstellungen → Geräte &amp; Sensoren → Wecker → «Nachts hierhin schauen». Ab der eingestellten Zeit schaut MoveEye dorthin («Gute Nacht» = sofort).</li>'
+        '<li><b>Nachts wegschauen:</b> Kamera z. B. zur Tür drehen, Einstellungen → Licht &amp; Ton → Wecker → «Nachts hierhin schauen». Ab der eingestellten Zeit schaut MoveEye dorthin («Gute Nacht» = sofort).</li>'
         '<li><b>Wecken:</b> zur Weckzeit dreht sich die Kamera zum Bett, eine sanfte Melodie wird langsam lauter, das weisse Licht geht an.</li>'
         '<li><b>Gesten:</b> <b>winken</b> (Hand hin und her) = schlummern, <b>aufsitzen oder aufstehen</b> = Wecker aus. Auch auf dem Handy: Banner mit «Schlummern» und «Wecker aus». Das Bild vom Bett sieht nur die Gestenerkennung – klein, nur im Speicher, nie gespeichert.</li>'
         '<li>Ohne Reaktion hört der Wecker nach der eingestellten Zeit auf und schickt eine Nachricht.</li></ul></section>\n\n'
@@ -176,7 +176,7 @@ _HELP_298 = {
         '<li><b>Simulator-Spiel:</b> bis 12 Läufer (einstellbar im Simulator, Standard 6). Jeder Läufer ist ein eigenes 3D-Bild auf dem PC – Laptop etwa 4, PC mit Grafikkarte 6–8. Weitere Spieler schauen durch die Kamera zu und rücken nach, sobald ein Platz frei wird.</li></ul></section>\n\n',
   "en": '<section id="wake" data-icon="⏰"><h2>Wake-up alarm with the sleeping place</h2><ul>'
         '<li><b>Sleeping place:</b> point the camera at the bed and draw «+ Sleeping place» under Protection → Zones. From then on it is black in <b>every</b> picture – live, recordings, photos, push pictures, guests, TV – also when the camera turns.</li>'
-        '<li><b>Look away at night:</b> turn the camera e.g. to the door, Settings → Devices &amp; sensors → Wake-up alarm → «Look here at night». From the set time on MoveEye looks there («Good night» = now).</li>'
+        '<li><b>Look away at night:</b> turn the camera e.g. to the door, Settings → Light &amp; sound → Wake-up alarm → «Look here at night». From the set time on MoveEye looks there («Good night» = now).</li>'
         '<li><b>Waking up:</b> at the time the camera turns to the bed, a soft melody gets louder, the white light goes on.</li>'
         '<li><b>Gestures:</b> <b>wave</b> = snooze, <b>sit up or get up</b> = off. On the phone too: a banner with «Snooze» and «Alarm off». Only the gesture detection sees the bed – small, in memory, never stored.</li>'
         '<li>Without a reaction the alarm stops after the set time and sends a message.</li></ul></section>\n\n'

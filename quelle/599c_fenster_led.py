@@ -635,7 +635,7 @@ def led_selftest():
         finally:
             WATCH_REF["w"] = keep_w; SOUND["playing"] = keep_snd
         # the same switches in the web page and the window (schema), the acknowledge button in the alarm card / group «Schutz»
-        keys = {x[1] for x in TOGGLES if x[0] == _LEDS}
+        keys = {x[1] for x in TOGGLES if x[0] in (_LEDS, "Buttons")}   # 06.12.2026: btn_* in the own section «Buttons» (639zzzzzzzzz)
         assert {"btn_allow_arm", "btn_allow_disarm", "btn_allow_siren", "btn_allow_ack", "btn_notify_off"} <= keys, keys
         assert 'id = "chain-ack"' in WEB_PAGE and "!!(s.led && s.led.alarm)].join" in WEB_PAGE, "Alarm quittieren in the alarm card"
         assert tr("Protection switched off at the device", "de") == "Schutz am Gerät ausgeschaltet" and tr("Siren stopped at the device", "de") == "Sirene am Gerät gestoppt"

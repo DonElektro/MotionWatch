@@ -20,7 +20,7 @@ TK_G2_TOURS = {   # tab -> [(attribute or callable(self) -> widget, English titl
     "sim": [(lambda s: getattr(s, "right_f", None), "Simulator", "The 3D simulator on the PC: connection, «Improve detection», settings of the simulation."),
             (lambda s: s.tab_btns.get("sim"), "Simulator centre", "Tests, «Improve detection», training night - MoveEye learns without the real place.")],
     "more": [(lambda s: getattr(s, "h_text", None), "Self-check", "What works and what is missing - with a hint what to do."),
-             (lambda s: getattr(s, "_g2_more_bar", None), "Manual", "Everything explained, with a search - and a quick guide to print.")],   # 3.88: setup / factory reset: Settings → System
+             (lambda s: getattr(s, "_g2_more_bar", None), "Manual", "Everything explained, with a search - and a quick guide to print.")],   # 3.88: setup / factory reset: Settings → System & updates
 }
 
 
@@ -248,7 +248,7 @@ def _g2_tk_wizard(self, force=False):
         if c == "choose":
             if not blinki_tk_say(body, "normal", "👋 " + tr("Welcome to MoveEye"), tr("Hello, I am Blinki!") + " " + tr("I am the eye of MoveEye. I show you everything step by step - and when I blink, all is well.")):
                 lab("👋 " + tr("Welcome to MoveEye"), False, True)
-            lab(tr("Every step can be skipped. You can stop at any time and continue later (Settings → System → Setup & factory settings)."))
+            lab(tr("Every step can be skipped. You can stop at any time and continue later (Settings → System & updates → Setup & factory settings)."))
             lab(tr("Quick (about 5 min.) or thorough?"), False)
             for mode, ic, n, dur, txt in (("quick", "⚡", "Quick", "about 5 minutes", "Basics, push messages to the phone, camera test and place, protection and walk test."),
                                           ("full", "🔬", "In depth", "about 20 to 30 minutes", "Everything of «Quick» plus zones, night time, light and siren, head, AI model, thermal camera, battery, simulator - each step can be skipped.")):
@@ -440,7 +440,7 @@ def _g2_tk_wizard(self, force=False):
                 res.config(text=("✓ " + tr("Connecting …")) if ok else "⚠ " + tr_err(err))
             r = row(); self._fbtn(r, tr("🔌 Connect"), conn).pack(side="left")
         elif c == "tours":
-            lab(tr("⚙ Tour, tip of the day, Blinki: Settings → System → Device & help"))      # 3.23: set only there
+            lab(tr("⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help"))      # 3.23: set only there
             r = row(); self._fbtn(r, tr("↺ Reset all tours"), lambda: g2_action({"action": "tours_reset"}, "window")).pack(side="left")
 
         def go_next():
@@ -472,7 +472,7 @@ def _g2_tk_tip(self):
     bf = tk.Frame(w, bg=C["bg"]); bf.pack(fill="x", padx=14, pady=(0, 12))
     self._fbtn(bf, tr("Show me") + " ›", lambda: (w.destroy(), self._open_page(x["href"])), primary=True).pack(side="left")
     self._fbtn(bf, tr("Not now"), w.destroy).pack(side="left", padx=(6, 0))
-    tk.Label(w, text=tr("⚙ Tour, tip of the day, Blinki: Settings → System → Device & help"), bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8),
+    tk.Label(w, text=tr("⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help"), bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8),
              wraplength=380, justify="left", anchor="w").pack(fill="x", padx=14, pady=(0, 10))      # 3.23: set only there
 
 

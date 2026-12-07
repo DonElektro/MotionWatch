@@ -7,7 +7,7 @@
 #       fast  the battery is almost empty - the same limit as the warning «Battery almost empty» (100: BATT_LOW_PCT_UPS on the
 #             battery, BATT_LOW_PCT_BANK for the powerbank estimate)
 #       slow  full and power at the input (UPS HAT (E): «full»; INA219: on mains, no charge current, 98 % or more)
-#       off   otherwise, without a battery value, or switched off («charge_led_on», Settings → Power supply → Battery, expert)
+#       off   otherwise, without a battery value, or switched off («charge_led_on», Settings → Device & battery → Battery, expert)
 #   * brightness like the status LED (163a): led_bright by day; at night (is_dark) led_night «dim» = led_night_bright, «off» =
 #     dark, «normal» = as by day; while the battery saver runs (105) always dimmed (never off: the fast blink is the warning)
 #   * output: gpiozero PWMLED (lgpio on the Pi 5, like the buttons in 163a) in its own thread, 20 × a second. Only on a
@@ -241,7 +241,7 @@ def sim_state():                                          # + 639zi: «charge_le
     return d
 
 
-# ---- the switch: Settings → Power supply → Battery (expert: not in SIMPLE_KEYS) ------------------------------------------------
+# ---- the switch: Settings → Device & battery → Battery (expert: not in SIMPLE_KEYS) ------------------------------------------------
 _CL_LABEL = "Charge LED: on while charging, blinks slowly when full, fast when the battery is almost empty"
 _bi = max([i for i, x in enumerate(TOGGLES) if x[0] == "Battery"] or [len(TOGGLES) - 1])
 TOGGLES.insert(_bi + 1, ("Battery", "charge_led_on", _CL_LABEL))

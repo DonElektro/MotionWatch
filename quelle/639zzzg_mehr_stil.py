@@ -503,6 +503,66 @@ MS_TEXT_JS = r"""{
 "Sous-pages",
 "Sottopagine",
 "Sutpaginas"
+],
+"Displays & buttons": [
+"Anzeigen & Tasten",
+"Affichages et touches",
+"Indicatori e tasti",
+"Indicaturs e tastas"
+],
+"Questions & assistants": [
+"Fragen & Assistenten",
+"Questions et assistants",
+"Domande e assistenti",
+"Dumondas ed assistents"
+],
+"System & updates": [
+"System & Updates",
+"Système et mises à jour",
+"Sistema e aggiornamenti",
+"Sistem ed actualisaziuns"
+],
+"Password & users": [
+"Passwort & Benutzer",
+"Mot de passe et utilisateurs",
+"Password e utenti",
+"Pled-clav ed utilisaders"
+],
+"Warnings": [
+"Warnungen",
+"Avertissements",
+"Avvisi",
+"Avertiments"
+],
+"Status LED": [
+"Status-LED",
+"LED d’état",
+"LED di stato",
+"LED da status"
+],
+"Log": [
+"Protokoll",
+"Journal",
+"Registro",
+"Protocol"
+],
+"Head": [
+"Kopf",
+"Tête",
+"Testa",
+"Chau"
+],
+"Automation": [
+"Automatik",
+"Automatisme",
+"Automatismo",
+"Automatica"
+],
+"Safety": [
+"Sicherheit",
+"Sécurité",
+"Sicurezza",
+"Segirezza"
 ]
 },
 "dx": {
@@ -884,6 +944,12 @@ MS_TEXT_JS = r"""{
 "Sei qui o via?",
 "Es ti qua u davent?"
 ],
+"d:guests": [
+"Gäste kommen: kein Alarm, Licht führt",
+"Des invités arrivent : pas d’alarme, la lumière guide",
+"Arrivano ospiti: nessun allarme, la luce guida",
+"Giasts vegnan: nagin alarm, la glisch maina"
+],
 "d:camping": [
 "Einschalten, eigenes WLAN",
 "Mise en marche, Wi-Fi propre",
@@ -1039,6 +1105,150 @@ MS_TEXT_JS = r"""{
 "Par-dessus la page ou en page entière",
 "Sopra la pagina o a pagina intera",
 "Sur la pagina u sco pagina entira"
+],
+"d:head": [
+"Drehen, Grenzen, Grundstellung, folgen",
+"Rotation, limites, position de base, suivre",
+"Rotazione, limiti, posizione base, seguire",
+"Volver, cunfins, posiziun da basa, suandar"
+],
+"d:auto": [
+"Umschauen, Ruhestellung, Übersichtskamera",
+"Regarder autour, position de repos, caméra d’ensemble",
+"Guardarsi intorno, posizione di riposo, telecamera panoramica",
+"Guardar enturn, posiziun da pausa, camera da survista"
+],
+"d:safety": [
+"Tempo, Not-Halt, Wächter",
+"Vitesse, arrêt d’urgence, surveillance",
+"Velocità, arresto d’emergenza, sorveglianza",
+"Sveltezza, stop d’urgenza, guardian"
+],
+"d:marker": [
+"Karten, die MoveEye einen Ort zeigen",
+"Cartes qui montrent un endroit à MoveEye",
+"Carte che mostrano un luogo a MoveEye",
+"Cartas che mussan in lieu a MoveEye"
+],
+"d:ledonly": [
+"Farben, Signale, Helligkeit",
+"Couleurs, signaux, luminosité",
+"Colori, segnali, luminosità",
+"Colurs, signals, clerezza"
+],
+"d:buttons": [
+"Taste Schutz, Quittieren, lang drücken",
+"Touche protection, acquitter, appui long",
+"Tasto protezione, conferma, pressione lunga",
+"Tasta protecziun, quittar, smatgar ditg"
+],
+"d:cled": [
+"Akkustand als Farbe",
+"Niveau de batterie en couleur",
+"Livello della batteria come colore",
+"Stadi da l’accu sco colur"
+],
+"d:morse": [
+"Dauer, Tempo, Empfang",
+"Durée, vitesse, réception",
+"Durata, velocità, ricezione",
+"Durada, sveltezza, retschavida"
+],
+"d:sim": [
+"Nacht-Testlauf, Trainings-Nacht, Rover",
+"Test de nuit, nuit d’entraînement, rover",
+"Test notturno, notte di allenamento, rover",
+"Test da notg, notg da trenament, rover"
+],
+"d:remote": [
+"Tailscale, öffentlicher Spiel-Link",
+"Tailscale, lien de jeu public",
+"Tailscale, link di gioco pubblico",
+"Tailscale, link da gieu public"
+],
+"d:applehome": [
+"Apple Home (HomeKit)",
+"Apple Home (HomeKit)",
+"Apple Home (HomeKit)",
+"Apple Home (HomeKit)"
+],
+"d:blinki": [
+"Auslöser, Vorlesen, Kerne",
+"Déclencheurs, lecture, cœurs",
+"Attivatori, lettura, core",
+"Activaders, leger ad aut, cores"
+],
+"d:bsteuern": [
+"Was Blinki darf, Bestätigung",
+"Ce que Blinki peut faire, confirmation",
+"Cosa può fare Blinki, conferma",
+"Tge che Blinki dastga, confermaziun"
+],
+"d:claude": [
+"Werkzeuge, Dateien, Internet, Sprechen",
+"Outils, fichiers, internet, parler",
+"Strumenti, file, internet, parlare",
+"Utensils, datotecas, internet, discurrer"
+],
+"d:guide": [
+"Claude-Führer auf jeder Seite",
+"Guide Claude sur chaque page",
+"Guida Claude su ogni pagina",
+"Guid Claude sin mintga pagina"
+],
+"d:cloud": [
+"Dienst, Modell, Schlüssel, Kosten",
+"Service, modèle, clé, coûts",
+"Servizio, modello, chiave, costi",
+"Servetsch, model, clav, custs"
+],
+"d:homepage": [
+"Webspace, was hochgeht, automatisch",
+"Hébergement, ce qui est envoyé, automatique",
+"Spazio web, cosa viene caricato, automatico",
+"Spazi web, tge che vegn chargià, automatic"
+],
+"d:dev": [
+"Entwickler-Werkzeuge, Servo-Treiber",
+"Outils de développement, pilote servo",
+"Strumenti per sviluppatori, driver servo",
+"Utensils da svilup, driver servo"
+],
+"d:to:walktest": [
+"→ Einstellungen › Erkennung",
+"→ Réglages › Détection",
+"→ Impostazioni › Rilevamento",
+"→ Parameters › Identificaziun"
+],
+"d:to:rec": [
+"→ Einstellungen › Kamera & Kopf",
+"→ Réglages › Caméra et tête",
+"→ Impostazioni › Camera e testa",
+"→ Parameters › Camera e chau"
+],
+"d:to:zones": [
+"→ Schutz › Zonen",
+"→ Protection › Zones",
+"→ Protezione › Zone",
+"→ Protecziun › Zonas"
+],
+"d:to:cams": [
+"→ Einstellungen › Kameras",
+"→ Réglages › Caméras",
+"→ Impostazioni › Telecamere",
+"→ Parameters › Cameras"
+],
+"d:to:log": [
+"→ Verlauf › Protokoll",
+"→ Historique › Journal",
+"→ Cronologia › Registro",
+"→ Istorgia › Protocol"
+],
+"d:to:setup": [
+"→ Gerät & Akku › Ort & Uhr",
+"→ Appareil et batterie › Lieu et heure",
+"→ Dispositivo e batteria › Luogo e ora",
+"→ Apparat ed accu › Lieu ed ura"
 ]
 },
 "en": {
@@ -1105,6 +1315,7 @@ MS_TEXT_JS = r"""{
 "d:sched": "On / off at fixed times",
 "d:night": "When it is night",
 "d:presence": "Are you here or away?",
+"d:guests": "Guests come: no alarm, the light guides",
 "d:camping": "Switching on, own Wi-Fi",
 "d:tools": "Assistant, test the protection, PIN",
 "d:siren": "Siren after … s, phone gone = on",
@@ -1130,7 +1341,31 @@ MS_TEXT_JS = r"""{
 "d:zf": "Collect pictures for «then / now»",
 "d:tips": "Short help for this page",
 "d:icons": "Coloured or plain, green dot = on",
-"d:sheet": "Over the page or as a full page"
+"d:sheet": "Over the page or as a full page",
+"d:head": "Turning, limits, home position, follow",
+"d:auto": "Look around, rest position, overview camera",
+"d:safety": "Speed, emergency stop, watchdog",
+"d:marker": "Cards that mark a place for MoveEye",
+"d:ledonly": "Colours, signals, brightness",
+"d:buttons": "Protection button, acknowledge, long press",
+"d:cled": "Battery level as a colour",
+"d:morse": "Duration, speed, receiving",
+"d:sim": "Night test run, training night, rover",
+"d:remote": "Tailscale, public game link",
+"d:applehome": "Apple Home (HomeKit)",
+"d:blinki": "Triggers, reading aloud, cores",
+"d:bsteuern": "What Blinki may do, confirmation",
+"d:claude": "Tools, files, internet, speaking",
+"d:guide": "Claude guide on every page",
+"d:cloud": "Service, model, key, costs",
+"d:homepage": "Web space, what goes up, automatically",
+"d:dev": "Developer tools, servo driver",
+"d:to:walktest": "→ Settings › Detection",
+"d:to:rec": "→ Settings › Camera & head",
+"d:to:zones": "→ Protection › Zones",
+"d:to:cams": "→ Settings › Cameras",
+"d:to:log": "→ History › Log",
+"d:to:setup": "→ Device & battery › Place & clock"
 },
 "pages": {
 "settings": [
@@ -1144,7 +1379,7 @@ MS_TEXT_JS = r"""{
 ],
 [
 "@cams",
-"d:cams",
+"d:to:cams",
 "cams",
 "📷",
 "Cameras",
@@ -1152,8 +1387,24 @@ MS_TEXT_JS = r"""{
 ],
 [
 "sec:Camera / Servos",
-"d:servo",
-"servo"
+"d:head",
+"servo",
+"🕹️",
+"Head"
+],
+[
+"sec:Automatic head movement",
+"d:auto",
+"",
+"🪄",
+"Automation"
+],
+[
+"sec:Servo motion & safety",
+"d:safety",
+"",
+"🛑",
+"Safety"
 ],
 [
 "sec:Patrol",
@@ -1183,6 +1434,11 @@ MS_TEXT_JS = r"""{
 [
 "sec:QR command cards",
 "d:qr",
+""
+],
+[
+"sec:Marker cards",
+"d:marker",
 ""
 ],
 [
@@ -1283,11 +1539,6 @@ MS_TEXT_JS = r"""{
 "lights"
 ],
 [
-"sec:Status LED",
-"d:led",
-""
-],
-[
 "sec:Loudspeaker",
 "d:spk",
 "spk"
@@ -1315,6 +1566,38 @@ MS_TEXT_JS = r"""{
 ]
 ],
 [
+"Displays & buttons",
+[
+[
+"sec:Status LED",
+"d:ledonly",
+"",
+"🔴",
+"Status LED"
+],
+[
+"sec:Buttons",
+"d:buttons",
+""
+],
+[
+"sec:Charge LED",
+"d:cled",
+""
+],
+[
+"sec:Extra display",
+"d:smalltv",
+""
+],
+[
+"sec:Morse & radio",
+"d:morse",
+""
+]
+]
+],
+[
 "Extra devices",
 [
 [
@@ -1338,9 +1621,9 @@ MS_TEXT_JS = r"""{
 "gps"
 ],
 [
-"sec:Extra display",
-"d:smalltv",
-""
+"sec:Simulator",
+"d:sim",
+"simconn"
 ]
 ]
 ],
@@ -1370,7 +1653,9 @@ MS_TEXT_JS = r"""{
 [
 "sec:Device warnings",
 "d:warn",
-""
+"",
+"🌡",
+"Warnings"
 ],
 [
 "sec:Setup",
@@ -1398,14 +1683,56 @@ MS_TEXT_JS = r"""{
 "guest"
 ],
 [
+"sec:Remote access",
+"d:remote",
+""
+],
+[
 "sec:MQTT / Home Assistant",
 "d:mqtt",
 "mqtt"
 ],
 [
+"applehome",
+"d:applehome",
+""
+],
+[
 "grp:security",
 "d:security",
-"security"
+"security",
+"🔐",
+"Password & users"
+]
+]
+],
+[
+"Questions & assistants",
+[
+[
+"z:blinki",
+"d:blinki",
+""
+],
+[
+"z:bsteuern",
+"d:bsteuern",
+""
+],
+[
+"z:claude",
+"d:claude",
+""
+],
+[
+"sec:Guide",
+"d:guide",
+""
+],
+[
+"z:cloud",
+"d:cloud",
+""
 ]
 ]
 ],
@@ -1427,11 +1754,6 @@ MS_TEXT_JS = r"""{
 "Sub-pages"
 ],
 [
-"sec:Device & help",
-"d:devhelp",
-""
-],
-[
 "~grp:sys",
 "d:appicon",
 ""
@@ -1439,12 +1761,12 @@ MS_TEXT_JS = r"""{
 ]
 ],
 [
-"Data & updates",
+"System & updates",
 [
 [
-"sec:File @XC",
-"d:rucksack",
-"rucksack"
+"sec:Device & help",
+"d:devhelp",
+""
 ],
 [
 "sec:Updates",
@@ -1452,13 +1774,31 @@ MS_TEXT_JS = r"""{
 "updates"
 ],
 [
-"log",
-"d:log",
-""
+"sec:File @XC",
+"d:rucksack",
+"rucksack"
+],
+[
+"@log",
+"d:to:log",
+"",
+"📜",
+"Log",
+"/log"
 ],
 [
 "g2:setup",
 "d:factory",
+""
+],
+[
+"z:homepage",
+"d:homepage",
+""
+],
+[
+"grp:dev",
+"d:dev",
 ""
 ]
 ]
@@ -1486,9 +1826,12 @@ MS_TEXT_JS = r"""{
 "deter"
 ],
 [
-"sec:Recording",
-"d:rec",
-"rec"
+"@sec:Recording",
+"d:to:rec",
+"rec",
+"⏺",
+"Recording",
+"/settings#s=sec%3ARecording"
 ],
 [
 "report",
@@ -1522,7 +1865,7 @@ MS_TEXT_JS = r"""{
 [
 [
 "@zones",
-"d:zones",
+"d:to:zones",
 "",
 "🗺",
 "Zones",
@@ -1542,6 +1885,13 @@ MS_TEXT_JS = r"""{
 "sec:Presence",
 "d:presence",
 "presence"
+],
+[
+"sec:Guests expected",
+"d:guests",
+"",
+"🔦",
+"Guests expected"
 ]
 ]
 ],
@@ -1575,11 +1925,12 @@ MS_TEXT_JS = r"""{
 "Device: tamper and backup"
 ],
 [
-"#pr-wt",
-"d:walktest",
+"@#pr-wt",
+"d:to:walktest",
 "",
 "🚶",
-"Walk test"
+"Walk test",
+"/settings#s=%23wt-card"
 ],
 [
 "#pl-card",
@@ -1855,7 +2206,11 @@ MS_JS = r"""<script>
     const g = document.querySelector('[data-view="' + gv + '"]'); if (!g) return null;
     return [...g.querySelectorAll(":scope > details.sub")].find(d => !d.dataset.view) || null;
   }
-  const target = id => id.startsWith("?") ? $(id.slice(1)) : id.startsWith("[") ? $(id) : id.startsWith("#") ? $(id) : (id.startsWith("~") ? virtFine(id.slice(1)) : (id.startsWith("@") ? null : document.querySelector('[data-view="' + id + '"]')));
+  // 06.12.2026: a group with only one topic shows it directly (530 regroup, data-main) - the row finds it there (before: «Weitere»)
+  const byView = id => document.querySelector('[data-view="' + id + '"]') || document.querySelector('details.grp[data-main="' + id + '"]');
+  const target = id => id.startsWith("?") ? $(id.slice(1)) : id.startsWith("[") ? $(id) : id.startsWith("#") ? $(id) : (id.startsWith("~") ? virtFine(id.slice(1)) : (id.startsWith("@") ? null : byView(id)));
+  // a shortcut «→ …» (href, id «@<part>»): the part lives at its main place - here it counts as shown, nothing lands under «Weitere»
+  const covers = x => { try { return x.href ? (x.id.length > 1 && x.id[0] === "@" ? target(x.id.slice(1)) : null) : target(x.id); } catch (e) { return null; } };
   function iconOf(el) {
     const sm = el && (el.querySelector(":scope > summary") || el.querySelector(":scope > h2, :scope > h3"));
     const ie = sm && sm.querySelector(".gi .ie, .ie, svg"); if (ie) return ie.cloneNode(true);
@@ -1895,7 +2250,7 @@ MS_JS = r"""<script>
     // nothing gets lost: every group / topic of this tab that no row shows gets a row under «More topics»
     if (PAGE === "settings" || PAGE === "protect") {
       const mine = el => ((el.closest(".grp") || el).dataset.tabOf || "settings") === PAGE;
-      const covered = el => rows.some(x => { const t_ = x.href ? null : target(x.id); return t_ && (t_ === el || t_.contains(el) || el.contains(t_)); });
+      const covered = el => rows.some(x => { const t_ = covers(x); return t_ && (t_ === el || t_.contains(el) || el.contains(t_)); });
       const extra = [...document.querySelectorAll("#settings details.grp, #settings details.grp > details.sub")].filter(d => mine(d) && !covered(d)
         && !(d.classList.contains("grp") && d.querySelector(":scope > details.sub")) && d.id !== "pr-card");
       if (extra.length) { const sec = E("section", "mg"); sec.append(E("h2", "mgh", tr("More topics"))); const box = E("div", "mgl"); sec.appendChild(box); list.appendChild(sec);
@@ -1997,6 +2352,7 @@ MS_JS = r"""<script>
   }
   function openId(v, push) {
     let r = rowFor(v); if (r && !r.href && !target(r.id)) r = null;   // the row's part is not on the page («Einfach»)
+    if (!r) { const sc = rows.find(x => x.href && x.id === "@" + v); if (sc) { location.href = sc.href; return true; } }   // 06.12.2026: a shortcut «→ …»
     if (!r) {                                              // a whole group (grp:sys …): show its first row in the list and mark it
       const g = viewEls(v).find(e => e.classList.contains("grp")); if (!g) return false;
       const fr = rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && g.contains(t_) && !x.r.hidden; }); if (!fr) return false;
@@ -2046,6 +2402,8 @@ MS_JS = r"""<script>
         qs.forEach(q => { const x = pb.querySelector(":scope > " + q); if (x) { virt[k].appendChild(x); if (x.tagName === "DETAILS") { x.open = true; x.firstChild.style.display = "none"; } } }); });
     const ps = $("#pr-state"); [ps && ps.parentNode, $("#pr-disarm") && $("#pr-disarm").parentNode, $("#pr-time"), $("#pr-gps"), $("#pr-env")]
       .forEach(x => { if (x && x.closest("#pr-card")) virt.where.appendChild(x); });
+    if (!$("#sk-to-setup")) { const a = E("a", "btn sec", "⚙ " + tr("d:to:setup")); a.id = "sk-to-setup"; a.href = "/settings#s=sec%3ASetup";   // 06.12.2026: one main place
+      a.style.cssText = "display:inline-block;margin-top:8px"; virt.where.appendChild(a); }
     [$("#pl-card"), $("#pr-wt"), $("#hcard"), $("#alarm-chain")].forEach(x => { if (x && !x.closest("#ms-hide, #ms-page")) hideBox.appendChild(x); });
     skPaint();
   }
@@ -2252,6 +2610,14 @@ MS_TK_ST = {
 }
 
 
+TK_ROW_TITLES = {}                                             # 07.12.2026: topic -> English title of its row (the same as the web row, filled by 639zzzzzzzzzz)
+TK_ROW_WORDS = {}                                              # topic -> more English words for the 🔍 search (cards without TOGGLES, e.g. Blinki)
+
+
+def ms_tk_title(sec):
+    return tr(TK_ROW_TITLES.get(sec) or MENU_TITLES.get(sec, sec))
+
+
 def ms_tk_state(sec):
     """(text, level) of a topic in the window, or ("", "") when it has no state; a group never has one"""
     f = MS_TK_ST.get(sec)
@@ -2273,7 +2639,7 @@ def _ms_tk_rows(self, inner, tab, groups):
         top = tk.Frame(card, bg=C["panel"]); top.pack(fill="x")
         b = ttk.Button(top, text=tr("‹ Back"), command=lambda: self._ms_go(None)); b.pack(side="left")
         self._ms_back = b
-        tk.Label(top, text=tr(MENU_TITLES.get(cur, cur)), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11, "bold"), anchor="w").pack(side="left", padx=10)
+        tk.Label(top, text=ms_tk_title(cur), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11, "bold"), anchor="w").pack(side="left", padx=10)
         body = tk.Frame(card, bg=C["panel"]); body.pack(fill="x", pady=(8, 0))
         self._build_section(cur, body)
         self._ms_rows, self._ms_groups = [], []
@@ -2296,7 +2662,7 @@ def _ms_fill(self, q):
     for gid, name, secs in self._ms_groups:
         hit = []
         for sec in secs:
-            words = " ".join([tr(name), tr(MENU_TITLES.get(sec, sec)), tr(sec)] + [tr(t_[2]) for lst in (TOGGLES, SLIDERS, TEXTS) for t_ in lst if t_[0] == sec]).lower()
+            words = " ".join([tr(name), ms_tk_title(sec), tr(MENU_TITLES.get(sec, sec)), tr(sec)] + [tr(w_) for w_ in TK_ROW_WORDS.get(sec, ())] + [tr(t_[2]) for lst in (TOGGLES, SLIDERS, TEXTS) for t_ in lst if t_[0] == sec]).lower()
             if not q or q in words:
                 hit.append(sec)
         if not hit:
@@ -2310,7 +2676,7 @@ def _ms_fill(self, q):
             ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12), width=2, cursor="hand2")
             ar = tk.Label(r, text="›", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 13), cursor="hand2")
             st = tk.Label(r, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9), cursor="hand2")
-            tl = tk.Label(r, text=tr(MENU_TITLES.get(sec, sec)), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w", cursor="hand2")
+            tl = tk.Label(r, text=ms_tk_title(sec), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w", cursor="hand2")
             ic.pack(side="left"); ar.pack(side="right"); st.pack(side="right", padx=(6, 6)); tl.pack(side="left", fill="x", expand=True, padx=(6, 0))
             for w_ in (r, ic, ar, st, tl):
                 w_.bind("<Button-1>", lambda e, s=sec: self._ms_go(s))

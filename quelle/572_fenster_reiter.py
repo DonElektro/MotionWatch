@@ -26,7 +26,7 @@ def _tk_setup_again(self):
 
 def _tk_more_bar(self, parent):
     # 3.88 (Klar stage 1, owner): «Einrichtung», «Alle Rundgänge zurücksetzen» and «Auf Werkseinstellungen zurücksetzen» are in
-    # Einstellungen → System → Gerät & Hilfe (570 _build_section), like on the web page
+    # Einstellungen → System & Updates → Gerät & Hilfe (570 _build_section), like on the web page
     f = self._tk_bar(parent, [("? " + tr("Manual"), self._open_help), ("🎲 " + tr("Game corner"), lambda: self._open_page("/party")),
                               ("⭐ " + tr("Play area"), lambda: self._open_page("/play")),   # 639i: «Spielen» under «Mehr» (2.98.85)
                               ("🛠 " + tr("Tools"), lambda: self._open_page("/tools")), ("💬 " + tr("Feedback to the developer"), self._feedback),

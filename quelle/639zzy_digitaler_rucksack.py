@@ -19,7 +19,7 @@ EN_SHOW.update({
     "File exchange": "Digital backpack",
     "File exchange on (Mehr → File exchange)": "Digital backpack on (More → Digital backpack)",
     "The file exchange is switched off.": "The digital backpack is switched off.",
-    "Switch it on under Settings → System → File exchange.": "Switch it on under Settings → System → Digital backpack.",
+    "Switch it on under Settings → System & updates → File exchange.": "Switch it on under Settings → System & updates → Digital backpack.",
     "Space for the file exchange in total (GB)": "Space for the digital backpack in total (GB)",
     "All files of the file exchange together. Uploads stop with a clear message when it is full.":
         "All files of the digital backpack together. Uploads stop with a clear message when it is full.",
@@ -46,7 +46,7 @@ def rucksack_alt_in(text):
             continue
         q = re.escape(k)
         s = re.sub(r"""data-i18n(?:-ph)?=\\?["']""" + q + r"""\\?["']|\b(?:t|tt|tr|trf)\(\s*\\?["']""" + q + r"""\\?["']|\b(?:sec|title):\s*\\?["']"""
-                   + q + r"""\\?["']|\\?["']""" + q + r"""\\?["']\s*:""", " ", s)
+                   + q + r"""\\?["']|\\?["']""" + q + r"""\\?["']\s*:|\\?["']sec:""" + q + r"""\\?["']""", " ", s)   # + card ids "sec:<section>" (ui_gemeinsam.json)
     m = RUCKSACK_ALT.search(s)
     return s[max(0, m.start() - 40):m.end() + 40] if m else ""
 

@@ -48,7 +48,7 @@ TK_GROUPS[:] = [
     ("theft", "Theft protection", ["Theft protection", "Reference scan", "Backup"]),
     ("sched", "Zones, schedule, presence", ["Schedule", "Night time", "Presence"]),
     ("detect", "Detection", ["Improve detection", "Detection", "AI detection", "Thermal camera", None, "Walking recognition", "Vehicle filter", "Rain", "Wind", "Low light", "Auto-tune"]),
-    ("camera", "Cameras & head", ["Camera / Servos", "Patrol", "Video source", "Timelapse"]),
+    ("camera", "Cameras & head", ["Camera / Servos", _KS, _SVS, "Patrol", "Video source", "Timelapse"]),   # 07.12.2026: «Kopf» in 3 parts (like the web)
     ("mover", "Mover", ["Mover"]),
     ("lightsound", "Light & sound", ["Lights", "Loudspeaker", "Microphone", "Clap switch", "Bless you", "Wake-up alarm"]),
     ("extras", "Extra devices", ["Relays", "Extra sensors", "Storm warning", "GPS module", _STVS]),
@@ -61,8 +61,10 @@ TK_GROUPS[:] = [
 TK_GROUP_TAB.update({"alarm": "protect", "notify": "protect", "theft": "protect", "sched": "protect"})
 TK_GROUP_ICONS.update({"theft": "⚷", "mover": "⇕", "lightsound": "☀", "extras": "◉", "dev": "⚒"})
 TK_SUB_ICONS.update({"Night time": "☾", "Presence": "⌂", "Device warnings": "⚠", "Device & help": "?", "Developer": "⚒"})
-TK_MENU_MERGE = {"Camera / Servos": [_KS, _SVS]}
-TK_INSIDE = {_KS, _SVS, "Messages", "SMS (LTE stick)"}      # window: inside «Kopf (Servos)» / «Push-Nachrichten»          # «Kopf (Servos)»: one part, the two others in its «Feineinstellungen»
+# 07.12.2026 (task menue-fenster, owner 06.12.): «Kopf» in three parts like the web page (Kopf / Automatik / Sicherheit) - nothing merged
+# any more; TK_MENU_MERGE stays as the place for a part shown inside another one (_menu_tk_sub)
+TK_MENU_MERGE = {}
+TK_INSIDE = {"Messages", "SMS (LTE stick)"}                # window: inside «Push-Nachrichten» (571a)
 
 
 # ---- «Simple»: developer sections only with dev_area; folded fine-tuning --------------------------------------------
@@ -178,6 +180,45 @@ def tr(text, lang=None):                                    # + 639c: English of
     return _tr_menu_base(text, lang)
 
 
+# ---- sub-sections «Name ▸» (07.12.2026): ONE source - simulator3d/ui_gemeinsam.json «subs» (web: MENU_SUB, 639zzzzzzzzz) ----------
+TK_SUB_SKIP = {"Notifications"}                            # the push panel of the window has its own cards (571a)
+TK_SUB_BOX = {"aimodel", "species"}                        # «KI-Modell» / «Tierart»: their own fold with the download buttons (570, 593)
+
+
+def tk_subs():
+    return (globals().get("UI_GEMEINSAM") or {}).get("subs") or {}
+
+
+def tk_sub_of(key):
+    """the sub-section id of a setting ('' = none): MENU_SUB of the web page, without the zip the same rule from the file"""
+    ms = globals().get("MENU_SUB")
+    if ms:
+        return ms.get(key) or ""
+    for sid, s in sorted(tk_subs().items(), key=lambda kv: kv[1].get("order", 99)):
+        for p in s.get("keys") or ():
+            if p == key or (p.endswith("*") and key.startswith(p[:-1])):
+                return sid
+    return ""
+
+
+def tk_sub_name(sid, lang=None):
+    n = (tk_subs().get(sid) or {}).get("names") or {}
+    return n.get(cur_lang(lang)) or n.get("en") or sid
+
+
+def tk_sub_keys(sec):
+    """{key: sub id} of the settings of a part that the window shows in a sub-section (not the ones with their own box)"""
+    if sec in TK_SUB_SKIP or sec not in SECTIONS:
+        return {}
+    out = {}
+    for x in TOGGLES + SLIDERS + TEXTS:
+        if x[0] == sec and not (CFG.get("lock_on") and x[1] in LOCK_DENY_KEYS):
+            sid = tk_sub_of(x[1])
+            if sid and sid not in TK_SUB_BOX:
+                out[x[1]] = sid
+    return out
+
+
 # ---- window: «Kopf (Servos)», folded fine-tuning, deterrence as a table, developer part ------------------------------
 if GUI_OK:
     _tk_sub_menu_base = App._sub
@@ -191,11 +232,12 @@ if GUI_OK:
             _MENU_TL.tk = False
     _tk_build_section_menu_base = App._build_section
 
-    def _menu_tk_fold(self, parent, title, n, key):
-        """a closed line «Feineinstellungen (n) ▸» with its body (the state is kept like the parts)"""
+    def _menu_tk_fold(self, parent, title, n, key, raw=False):
+        """a closed line «Feineinstellungen (n) ▸» with its body (the state is kept like the parts); raw: title already translated
+        (the names of the sub-sections come in 5 languages from ui_gemeinsam.json)"""
         h = tk.Frame(parent, bg=C["panel"], cursor="hand2"); h.pack(fill="x", pady=(8, 0))
         al = tk.Label(h, text="▸", bg=C["panel"], fg=C["acc"], font=("DejaVu Sans", 9), cursor="hand2"); al.pack(side="right")
-        tl = tk.Label(h, text=tr(title) + (f" ({n})" if n else ""), bg=C["panel"], fg=C["acc"], font=("DejaVu Sans", 9, "bold"),   # 3.88: normal case
+        tl = tk.Label(h, text=(title if raw else tr(title)) + (f" ({n})" if n else ""), bg=C["panel"], fg=C["acc"], font=("DejaVu Sans", 9, "bold"),   # 3.88: normal case
                       anchor="w", cursor="hand2")
         tl.pack(side="left", fill="x", expand=True)
         body = tk.Frame(parent, bg=C["panel"])
@@ -239,8 +281,11 @@ if GUI_OK:
                                   ("📈", "Statistics & versions", "/sim#c-hub"), ("🩺", "Diagnosis package", "/tools#diag"),
                                   ("⚗", "Settings of the simulation", "/sim"), ("🛠", "Developer area", "/dev")):
                 ttk.Button(sbody, text=ic + " " + tr(lab) + " ›", command=lambda p=path: self._open_page(p)).pack(fill="x", pady=(4, 0))
+        subk = tk_sub_keys(sec)                     # 07.12.2026: the settings of the sub-sections «Name ▸» come after the part (below)
+        hide = set(subk)
         if sec == "Deterrence":                     # 4 classes × reaction + sound as a small table (like the web page)
-            _MENU_TL.hide = {f"deter_{g}_{w}" for g in ("person", "big", "small", "warm") for w in ("act", "sound")}
+            hide |= {f"deter_{g}_{w}" for g in ("person", "big", "small", "warm") for w in ("act", "sound")}
+        _MENU_TL.hide = hide
         try:
             _tk_build_section_menu_base(self, sec, sbody, settings_parent)
         finally:
@@ -250,15 +295,35 @@ if GUI_OK:
             _menu_tk_deter(self, sp)
         if sec == "Presence":
             ttk.Button(sbody, text="📱 " + tr("Choose the phone") + " ›", command=lambda: self._open_page("/tools#pres")).pack(fill="x", pady=(6, 0))
+        _menu_tk_subs(self, sp, sec, subk)
         if not ui_simple_now() or sec in MENU_NO_FOLD or sec in ("Notifications",) or sec not in SECTIONS:
             return
         fine = [x for x in TOGGLES + SLIDERS + TEXTS if x[0] == sec and menu_fine(x[1]) and not (CFG["lock_on"] and x[1] in LOCK_DENY_KEYS)
+                and x[1] not in subk
                 and x[1] not in TK_AI_MODEL_KEYS + TK_SPECIES_KEYS and not (sec == "Deterrence" and x[1].startswith("deter_") and x[1][-4:] in ("_act", "ound"))]
         if not fine:
             return
         # 3.88 (owner): one or two settings stay in their part (no extra fold level «Feineinstellungen» for them)
         fb = _menu_tk_fold(self, sp, "Fine-tuning", len(fine), sec) if len(fine) > 2 and sec not in MENU_NO_FINE else sp
-        keys = {x[1] for x in fine}
+        _menu_tk_keys(self, fb, sec, {x[1] for x in fine})
+
+    def _menu_tk_subs(self, sp, sec, subk):
+        """07.12.2026: one closed line «Name ▸» per sub-section (same ids, names and order as the web page; «x» = only «Expert»)"""
+        if not subk:
+            return
+        S = tk_subs()
+        simple = ui_simple_now()
+        if simple and sec in MENU_NO_FOLD:
+            return
+        for sid in sorted(set(subk.values()), key=lambda s_: (S.get(s_) or {}).get("order", 99)):
+            if simple and (S.get(sid) or {}).get("x"):
+                continue
+            keys = {k for k, v in subk.items() if v == sid}
+            fb = _menu_tk_fold(self, sp, tk_sub_name(sid), len(keys), "sub:" + sec + ":" + sid, raw=True)
+            _menu_tk_keys(self, fb, sec, keys)
+
+    def _menu_tk_keys(self, fb, sec, keys):
+        """the switches, sliders and text fields of these settings of a part (also the ones «Simple» hides)"""
         for s, key, label in TOGGLES:
             if s == sec and key in keys:
                 tg = Toggle(fb, tr(label), CFG[key], lambda val, k=key: self._set(k, val)); tg.pack(fill="x", pady=3)
@@ -318,7 +383,8 @@ def menu_selftest():
     for s in SECTIONS:
         if s in SECTIONS_ON_SIM_PAGE:
             continue
-        assert ('sec: "' + s + '"') in page or ("also: [" in page and '"' + s + '"' in page), f"section not in the web GROUPS: {s}"
+        assert ('sec: "' + s + '"') in page or ("also: [" in page and '"' + s + '"' in page) \
+            or ('title: "' + s + '"') in page, f"section not in the web GROUPS: {s}"   # 06.12.2026: a card with this title (e.g. «guest»)
     old = CFG.get("dev_area")
     try:
         CFG["dev_area"] = False

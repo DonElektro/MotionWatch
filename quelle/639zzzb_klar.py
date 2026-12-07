@@ -1,4 +1,4 @@
-#@ MoveEye – Teil 639zzzb: Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in vier Gruppen (Unterwegs · Spielen · Hilfe & Drucken · Gerät), Statuszeile im Live-Bild übersetzt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639zzzb: Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hilfe & Drucken · Werkzeuge & Gerät), Statuszeile im Live-Bild übersetzt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ----------------------------------------------------------------------------
 # Besitzer (13.11.2026): «Das Design wirkt auf einigen Seiten sehr unübersichtlich» -> Richtung A «Klar», in Etappen. Etappe 1 =
 # die Schnellgewinne aus dem Vorschlag (scratchpad design/): die Bausteine selbst sind in ihren Teilen geändert (639o Leiste und
@@ -6,9 +6,10 @@
 # Karten in der Seite, 540 Verlauf «Filter», 520 / 639zzc / 639zzw / 639zzx eine Leiste für die Gäste-Seiten, 572 / 570 Fenster).
 # Hier: was mehrere Teile brauchen und was neu ist:
 #   * _HX_KLAR: die neuen Texte (Englisch = Schlüssel; Deutsch, Französisch, Italienisch, Rätoromanisch).
-#   * more_grouped(): die Seite «Mehr» (525) in vier Gruppen; die Einträge, die andere Teile einfügen (Karte, Morse,
-#     Karten-Werkstatt, QR-Codes, Rucksack, Bauen, Spielecke …), finden ihren Platz über die Adresse. Unbekanntes kommt ans Ende
-#     von «Gerät». «Einrichtung» und «Werkseinstellungen» stehen unter Einstellungen → System (530, Besitzer: verschieben ok).
+#   * more_grouped(): die Seite «Mehr» (525) in Gruppen; die Einträge, die andere Teile einfügen (Karte, Morse,
+#     Karten-Werkstatt, QR-Codes, Rucksack, Bauen, Spielecke, Homepage …), finden ihren Platz über die Adresse. Unbekanntes kommt
+#     unter «Weitere» (06.12.2026, vorher ans Ende von «Gerät») - der Selbsttest und werkzeuge/menue_gruppen_test.py sind dann rot.
+#     «Einrichtung» und «Werkseinstellungen» stehen unter Einstellungen → System & Updates (530 / 639zzzg, Besitzer: verschieben ok).
 #   * hud_tr(): die Zeile oben im Kamerabild (410: «No rain | Wind … | Persons …») in der Sprache des Geräts - nur ASCII, weil
 #     OpenCV keine Umlaute zeichnen kann (ä -> ae, é -> e).
 # ----------------------------------------------------------------------------
@@ -25,6 +26,16 @@ _HX_KLAR = {
     "Setup, tours and factory settings: Settings › System": (
         "Einrichtung, Rundgänge und Werkseinstellungen: Einstellungen › System", "Configuration, visites et réglages d’usine : Réglages › Système",
         "Configurazione, giri e impostazioni di fabbrica: Impostazioni › Sistema", "Configuraziun, visitas e parameters da fabrica: Parameters › Sistem"),
+    # 06.12.2026 (owner, menu rebuild web): Einstellungen › «System & Updates»; «Mehr» › «Fragen & Assistenten», «Werkzeuge & Gerät»
+    "Setup, tours and factory settings: Settings › System & updates": (
+        "Einrichtung, Rundgänge und Werkseinstellungen: Einstellungen › System & Updates",
+        "Configuration, visites et réglages d’usine : Réglages › Système et mises à jour",
+        "Configurazione, giri e impostazioni di fabbrica: Impostazioni › Sistema e aggiornamenti",
+        "Configuraziun, visitas e parameters da fabrica: Parameters › Sistem ed actualisaziuns"),
+    "Questions & assistants": ("Fragen & Assistenten", "Questions et assistants", "Domande e assistenti", "Dumondas ed assistents"),
+    "Tools & device": ("Werkzeuge & Gerät", "Outils et appareil", "Strumenti e apparecchio", "Utensils ed apparat"),
+    "More topics": ("Weitere", "Autres sujets", "Altri argomenti", "Ulteriurs temas"),
+    "→ Settings › Detection": ("→ Einstellungen › Erkennung", "→ Réglages › Détection", "→ Impostazioni › Rilevamento", "→ Parameters › Identificaziun"),
     "Setup & factory settings": ("Einrichtung & Werkseinstellungen", "Configuration et réglages d’usine", "Configurazione e impostazioni di fabbrica",
                                  "Configuraziun e parameters da fabrica"),
     "Only to look at (no download)": ("Nur ansehen (kein Download)", "Seulement à regarder (pas de téléchargement)", "Solo da guardare (nessun download)",
@@ -44,16 +55,43 @@ for _k, _v in _HX_KLAR.items():
         TRX[_L].setdefault(_k, _v[_i + 1])
 # the German of the page «Mehr» (its own list, 525 more_page)
 MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & print", "Device", "Play area", "Games",
-                                                        "Setup, tours and factory settings: Settings › System")}
+                                                        "Setup, tours and factory settings: Settings › System",
+                                                        "Setup, tours and factory settings: Settings › System & updates", "Questions & assistants",
+                                                        "Tools & device", "More topics", "→ Settings › Detection")}
 
-# ---- «Mehr» in four groups ----------------------------------------------------------------------------------------------------------
+# ---- «Mehr» in groups ---------------------------------------------------------------------------------------------------------------
 # (id, English title, the marks of the entries in this group in their order)
+# 06.12.2026 (owner, menu rebuild web, decisions 3-4): new group «Fragen & Assistenten» (Blinki fragen, Anleitung, Tipps); «Gerät» ->
+# «Werkzeuge & Gerät» with the homepage rows by name; «Chatten mit Claude» stays in «Unterwegs» (639zzzzk_claude_chat adds its mark
+# there). The ids stay (travel / play / help / device) - favourites, links and other parts use them; «ask» is new. EVERY entry needs
+# a mark here: an entry without one lands under «Weitere» (MORE_REST) - klar_selftest and werkzeuge/menue_gruppen_test.py are red then.
 MORE_GROUPS = (
     ("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
     ("play", "Play area", ('href="/play"', 'href="/party"')),
-    ("help", "Help & print", ('href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-    ("device", "Device", ('href="/tools"', 'id="m-walk"', 'href="/build"', 'id="m-fb"', 'id="m-about"')),
+    ("ask", "Questions & assistants", ('href="/blinki"', 'href="/help"', 'id="m-tips"')),
+    ("help", "Help & print", ('href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
+    ("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/build"', 'href="/homepage"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
 )
+MORE_REST = ("other", "More topics")                       # the place of entries without a mark (before 06.12.2026: the end of «Gerät»)
+
+
+def more_unplaced(html):
+    """the entries (a.mi / button.mi) of a page «Mehr» that no mark of MORE_GROUPS places - they would land under «Weitere»"""
+    marks = [mk for _g, _t, ms in MORE_GROUPS for mk in ms]
+    out = []
+    for m in _MG_ITEM_RE.finditer(html):
+        head = m.group(0)[:m.group(0).find(">") + 1]
+        if not any(mk in head for mk in marks):
+            out.append(head.strip())
+    return out
+
+
+def more_all_items():
+    """the template of «Mehr» and every entry other parts may put into it (…_MORE_ITEM / …_MORE_ROW, also the ones that show only
+    with a switch, e.g. the homepage rows)"""
+    return MORE_PAGE + "\n".join(v for k, v in globals().items() if isinstance(v, str) and (k.endswith("_MORE_ITEM") or k.endswith("_MORE_ROW")))
+
+
 _MG_ITEM_RE = re.compile(r'[ \t]*<(a|button)\b[^>]*\bclass="mi"[^>]*>.*?</\1>[ \t]*\n?', re.S)
 _MG_SCRIPT_RE = re.compile(r'[ \t]*<script\b[^>]*>.*?</script>[ \t]*\n?', re.S)
 MORE_GROUP_CSS = r"""<style id="mg-css">
@@ -94,21 +132,21 @@ def more_grouped(html):
     scripts = [m.group(0) for m in _MG_SCRIPT_RE.finditer(body)]
     rest = _MG_SCRIPT_RE.sub("", _MG_ITEM_RE.sub("", body))
     used, parts = set(), []
-    for gid, title, marks in MORE_GROUPS:
+    for gid, title, marks in MORE_GROUPS + ((MORE_REST[0], MORE_REST[1], ()),):
         mine = []
         for mk in marks:
             for n, it in enumerate(items):
                 head = it[:it.find(">") + 1]
                 if n not in used and mk in head:
                     used.add(n); mine.append(it)
-        if gid == "device":
+        if gid == MORE_REST[0]:                            # nothing gets lost: an entry without a mark - under «Weitere» (a test is red then)
             mine += [it for n, it in enumerate(items) if n not in used]
             used.update(range(len(items)))
         if mine:
             parts.append('<section class="mg mg-%s"><h2 class="mgh" data-i18n="%s">%s</h2><div class="mgl">\n%s</div></section>\n'
                          % (gid, title, title, "".join(mine)))
-    hint = ('<p class="mg-hint"><a href="/settings?open=g2:setup" data-i18n="Setup, tours and factory settings: Settings › System">'
-            'Setup, tours and factory settings: Settings › System</a></p>\n')
+    hint = ('<p class="mg-hint"><a href="/settings?open=g2:setup" data-i18n="Setup, tours and factory settings: Settings › System & updates">'
+            'Setup, tours and factory settings: Settings › System &amp; updates</a></p>\n')
     out = html[:i + 6] + rest.rstrip() + "\n" + "".join(parts) + hint + "".join(scripts) + MORE_GROUP_JS + html[j:]
     return out.replace("</head>", MORE_GROUP_CSS + "</head>", 1)
 
@@ -147,6 +185,12 @@ def klar_selftest():
     out = more_grouped(page)
     assert out.find('href="/tausch"') < out.find('href="/help"') < out.find('href="/qr"') < out.find('id="m-fb"') < out.find('href="/neu"'), out
     assert 'href="/play"' not in out and out.count('class="mi"') == 5 and out.index("<script>x()</script>") > out.index('href="/neu"') and 'id="g2-tt"' in out and "mg-css" in out
+    assert out.find('class="mg mg-other"') < out.find('href="/neu"') and more_unplaced(page) == ['<a class="mi" href="/neu">'], more_unplaced(page)
+    # 06.12.2026: every entry of «Mehr» (also the ones other parts add) has its group - none under «Weitere»
+    assert not more_unplaced(more_all_items()), "639zzzb: «Mehr» entries without a group: %s" % more_unplaced(more_all_items())
+    _g = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)
+    assert {'href="/blinki"', 'href="/help"', 'id="m-tips"'} <= set(_g["ask"]) and 'href="/claude"' not in _g["ask"], "639zzzb: «Fragen & Assistenten»"
+    assert {'href="/homepage"', 'href="/hp-selbst"'} <= set(_g["device"]), "639zzzb: homepage rows in «Werkzeuge & Gerät»"
     assert MORE_PAGE.count('class="mi"') >= 8 and 'id="g2-more"' not in MORE_PAGE, "639zzb: «Mehr» template"
     assert all('"sec:%s"' % s in WEB_PAGE.split("const MN_NO_FINE = [", 1)[1].split("]", 1)[0] for s in MENU_NO_FINE), "639zzzb: MN_NO_FINE (530) = MENU_NO_FINE (639c)"
     keep = CFG.get("lang")
@@ -157,7 +201,7 @@ def klar_selftest():
         assert hud_tr("storm") == "tempete" and all(ord(c) < 128 for c in hud_tr("RAIN MODE"))
     finally:
         CFG["lang"] = keep; _HUD_TR.clear()
-    return "texts in 5 languages, «Mehr» in 4 groups, picture line translated (ASCII)"
+    return "texts in 5 languages, «Mehr» in its groups (none under «Weitere»), picture line translated (ASCII)"
 
 
 SELFTEST_EXTRA.append(("Design «Klar» stage 1 (639zzzb)", klar_selftest))

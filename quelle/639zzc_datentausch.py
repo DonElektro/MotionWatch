@@ -17,7 +17,7 @@
 #   * Eigene Dateien darf der Besitzer immer herunterladen und löschen; fremde löscht nur files_admin / der Admin.
 #   * Gäste (Gast-Link /g/<token>, Ablauf wie das Live-Bild): nur «Für alle», nur Vorschaubilder (neu gerechnet), kein Download,
 #     kein Hochladen, keine Namen der Hochlader. Schalter tausch_guest.
-#   * Grenzen (Einstellungen → System → Datentausch, nur der Admin): gesamt 5 GB, pro Datei 200 MB, pro Benutzer 1 GB, auf dem
+#   * Grenzen (Einstellungen → System & Updates → Datentausch, nur der Admin): gesamt 5 GB, pro Datei 200 MB, pro Benutzer 1 GB, auf dem
 #     Speicher bleiben immer mindestens 2 GB frei. Platz wird beim Start eines Uploads reserviert (zwei gleichzeitige Uploads
 #     können die Grenze nicht überlisten), bei jedem Stück wird der freie Speicher nochmals geprüft.
 #   * Sicherheit: Namen bereinigt (nur der letzte Teil eines Pfads, NFC, keine Steuer- / Richtungszeichen, keine versteckten
@@ -1678,7 +1678,7 @@ def smalltv_routes(app, reply, body):                     # + 639zzc: /tausch, /
         return thumb(fid, True, None)
 
 
-# ---- settings (web: Einstellungen → System → Datentausch, window: the same group) ---------------------------------------------------
+# ---- settings (web: Einstellungen → System & Updates → Datentausch, window: the same group) ---------------------------------------------------
 _TZS = "File exchange"
 TOGGLES.extend([
     (_TZS, "tausch_on", "File exchange on (Mehr → File exchange)"),
@@ -1888,7 +1888,7 @@ Object.assign(I18N.de, /*TZDE*/{});
     $("#tz-qt1").textContent = t("{a} of {b} used").replace("{a}", fmt(q.used || 0)).replace("{b}", fmt(q.total || 0));
     $("#tz-qt2").textContent = t("at most {n} per file").replace("{n}", fmt(q.file_max || 0)) + (q.free !== undefined ? " · " + t("{n} free on the storage").replace("{n}", fmt(q.free || 0)) : "");
     const q3 = $("#tz-qt3"); q3.hidden = !q.user_max; if (q.user_max) q3.textContent = t("Your files: {a} of {b}").replace("{a}", fmt(q.user_used || 0)).replace("{b}", fmt(q.user_max));
-    if (!j.on) msg("⏸ " + t("The file exchange is switched off.") + (j.me && j.me.is_admin ? " " + t("Switch it on under Settings → System → File exchange.") : ""), false);
+    if (!j.on) msg("⏸ " + t("The file exchange is switched off.") + (j.me && j.me.is_admin ? " " + t("Switch it on under Settings → System & updates → File exchange.") : ""), false);
     else if (st.problem === "missing") msg("⚠ " + t("The storage (USB stick / SSD) is not there - plug it in again."), true);
     else if (st.problem === "ro") msg("⚠ " + t("The memory card is write-protected (overlay) - files would be lost at the next restart. Use a USB stick."), true);
     else if (q.free !== undefined && q.free < q.min_free) msg("⚠ " + t("Not enough free space on the storage: MoveEye always keeps {n} free (for recordings and the system).").replace("{n}", fmt(q.min_free)), true);
@@ -2430,9 +2430,9 @@ _HX_TAUSCH = {
     "Your files: {a} of {b}": ("Deine Dateien: {a} von {b}", "Tes fichiers : {a} sur {b}", "I tuoi file: {a} di {b}", "Tias datotecas: {a} da {b}"),
     "The file exchange is switched off.": ("Der Digitale Rucksack ist ausgeschaltet.", "Le sac à dos numérique est désactivé.", "Lo zaino digitale è disattivato.",
                                            "Il satgados digital è deactivà."),
-    "Switch it on under Settings → System → File exchange.": (
-        "Einschalten unter Einstellungen → System → Digitaler Rucksack.", "L’activer sous Réglages → Système → Sac à dos numérique.",
-        "Attivarlo in Impostazioni → Sistema → Zaino digitale.", "L’activar sut Configuraziuns → Sistem → Satgados digital."),
+    "Switch it on under Settings → System & updates → File exchange.": (
+        "Einschalten unter Einstellungen → System & Updates → Digitaler Rucksack.", "L’activer sous Réglages → Système et mises à jour → Sac à dos numérique.",
+        "Attivarlo in Impostazioni → Sistema e aggiornamenti → Zaino digitale.", "L’activar sut Configuraziuns → Sistem → Satgados digital."),
     "The storage (USB stick / SSD) is not there - plug it in again.": (
         "Der Speicher (USB-Stick / SSD) fehlt – bitte wieder einstecken.", "Le support (clé USB / SSD) manque – rebranche-le.",
         "Il supporto (chiavetta USB / SSD) manca – ricollegalo.", "La memoria (stick USB / SSD) manca – la tacar puspè."),
@@ -2707,7 +2707,7 @@ _HELP_TZ = {
            '<li><b>Hochladen</b> mit dem Knopf oder Dateien auf die Seite ziehen. Grosse Dateien gehen in Stücken; bricht die Verbindung ab, wähle dieselbe Datei nochmals – es geht dort weiter.</li>'
            '<li><b>Rechte</b> (Einstellungen → Sicherheit → Benutzer): Familie darf ansehen, herunterladen und hochladen; Freund und «Nur ansehen» ansehen und herunterladen; Kind nichts. Bei «Eigene Rechte» einzeln ankreuzen.</li>'
            '<li><b>Gäste</b> mit dem Gast-Link sehen «Für alle» nur als Vorschaubilder – kein Download, kein Hochladen; endet mit dem Gast-Link.</li>'
-           '<li><b>Grenzen</b> (Einstellungen → System → Digitaler Rucksack): gesamt 5 GB, 200 MB pro Datei, 1 GB pro Benutzer; auf dem Speicher bleiben immer 2 GB frei. Programme und Skripte werden abgelehnt.</li>'
+           '<li><b>Grenzen</b> (Einstellungen → System & Updates → Digitaler Rucksack): gesamt 5 GB, 200 MB pro Datei, 1 GB pro Benutzer; auf dem Speicher bleiben immer 2 GB frei. Programme und Skripte werden abgelehnt.</li>'
            '<li><b>Speicher:</b> liegen die Aufnahmen auf einem USB-Stick / einer SSD, dann dort im Ordner <code>MotionWatch/tausch</code>, sonst auf der Speicherkarte. Die Dateien bleiben bei Updates und Werkseinstellungen; sie sind in <i>keiner</i> Sicherung.</li>'
            '<li>Lädt jemand Dateien hoch, bekommst du eine Push-Nachricht (gebündelt, nur Name und Anzahl).</li>'
            '<li><b>📝 Texte</b> (.txt, .md bis 1 MB) direkt im Browser bearbeiten (.md mit Vorschau). Hat inzwischen jemand anderes gespeichert, zeigt MoveEye «Inzwischen hat … etwas geändert» mit Unterschieden, Überschreiben oder «Meine als Kopie speichern». Die letzten 20 Versionen bleiben (🕘, Wiederherstellen).</li><li><b>💬 Chats</b> («Neuer Chat»): Nachrichten mit Name und Zeit, neue erscheinen bei allen von selbst. Eigene Nachrichten 5 Minuten lang ändern oder löschen. Wer im Chat geschrieben hat, bekommt eine Push-Nachricht («Anna hat 2× geschrieben in «Ferienplanung»») – ohne Inhalt.</li></ul></section>\n'),
@@ -2717,7 +2717,7 @@ _HELP_TZ = {
            '<li><b>Upload</b> with the button or drag files onto the page. Big files go in pieces; if the connection breaks, choose the same file again – it continues.</li>'
            '<li><b>Rights</b> (Settings → Security → Users): family may see, download and upload; friend and «View only» see and download; child nothing. With «Own rights» tick them one by one.</li>'
            '<li><b>Guests</b> with the guest link see «For everyone» as previews only – no download, no upload; it ends with the guest link.</li>'
-           '<li><b>Limits</b> (Settings → System → Digital backpack): 5 GB in total, 200 MB per file, 1 GB per user; 2 GB always stay free on the storage. Programs and scripts are refused.</li>'
+           '<li><b>Limits</b> (Settings → System & updates → Digital backpack): 5 GB in total, 200 MB per file, 1 GB per user; 2 GB always stay free on the storage. Programs and scripts are refused.</li>'
            '<li><b>Storage:</b> when the recordings are on a USB stick / SSD, there in the folder <code>MotionWatch/tausch</code>, else on the memory card. The files stay through updates and factory settings; they are in <i>no</i> backup.</li>'
            '<li>When somebody uploads files you get a push message (bundled, only name and number).</li>'
            '<li><b>📝 Texts</b> (.txt, .md up to 1 MB) are edited right in the browser (.md with preview). If somebody else saved meanwhile, MoveEye says «Meanwhile … has changed something» with the differences, overwrite or «Save mine as a copy». The last 20 versions stay (🕘, restore).</li><li><b>💬 Chats</b> («New chat»): messages with name and time, new ones appear for everybody by themselves. Change or delete your own messages for 5 minutes. Who wrote in a chat gets a push message («Anna wrote 2× in «Holiday plan»») – without the content.</li></ul></section>\n'),
