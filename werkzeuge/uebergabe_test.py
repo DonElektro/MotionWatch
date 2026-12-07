@@ -1,0 +1,439 @@
+#!/usr/bin/env python3
+"""Übergaben («Handshakes») – Tests, die je eine Schwachstelle nachstellen (Auftrag des Besitzers 07.12.2026,
+Bericht: docs/Uebergaben_Pruefung.md). Nur Standardbibliothek + git, alles in Wegwerf-Ordnern, kein Netz (ausser --netz).
+
+  python3 werkzeuge/uebergabe_test.py                 # alle Fälle
+  python3 werkzeuge/uebergabe_test.py --nur E1,R3     # nur diese
+  python3 werkzeuge/uebergabe_test.py --liste         # Fälle zeigen
+  python3 werkzeuge/uebergabe_test.py --netz          # dazu S1 (Branch-Schutz von main über gh api)
+
+Jeder Fall prüft das GEWÜNSCHTE Verhalten. «SCHWACHSTELLE» = der Fall ist heute nachgestellt (rot), «ok» = abgesichert.
+Exit 1, solange eine Schwachstelle besteht – darum in ci_tests.txt unter «hand», bis die Pakete aus dem Bericht behoben
+sind; dann den Fall hier grün sehen und die Zeile in eine Gruppe schieben.
+"""
+import argparse
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import contextlib
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HIER)
+FAELLE = []
+
+
+def fall(kurz, titel):
+    def deko(fn):
+        FAELLE.append((kurz, titel, fn))
+        return fn
+    return deko
+
+
+def run(cmd, cwd=None, env=None, ok=True):
+    r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
+    if ok and r.returncode != 0:
+        raise RuntimeError("%s: %s" % (" ".join(cmd), (r.stdout + r.stderr).strip()[-400:]))
+    return r
+
+
+def git(cwd, *a, ok=True):
+    return run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false",
+                "-c", "init.defaultBranch=main"] + list(a), cwd=cwd, ok=ok)
+
+
+def schreiben(pfad, text):
+    os.makedirs(os.path.dirname(pfad), exist_ok=True)
+    with open(pfad, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def lesen(pfad):
+    with open(pfad, encoding="utf-8") as f:
+        return f.read()
+
+
+def sha(p):
+    return hashlib.sha256(open(p, "rb").read()).hexdigest()
+
+
+def neuester_programm():
+    m = re.compile(r"^webcam_bewegung_(\d+)_(\d+)_(\d+)\.py$")
+    best = max(((tuple(int(x) for x in mm.groups()), n) for n in os.listdir(REPO) for mm in [m.match(n)] if mm), default=None)
+    return best[1] if best else ""
+
+
+# ------------------------------------------------------------------ Einsendung (Pi -> Koordinator / Kette)
+NOTIZ = """# Einsendung: auftrag-{name}
+
+- **Was:** Ergebnis des Auftrags «Test» (`auftraege/{name}/auftrag.md`), bearbeitet von Claude Code auf dem Pi
+- **Grundlage:** MoveEye 0.0.0 · Entwickler-Kopie auf Commit {base} (07.12.2026 10:00)
+- **Ergebnis:** {ergebnis}
+- **Wunsch an Claude:** prüfen, CI laufen lassen, nach Freigabe des Besitzers übernehmen
+
+## Bericht von Claude Code
+
+{bericht}
+"""
+
+
+class Einsendungs_Welt:
+    """origin (bare) mit main; ein Pi-Klon schickt Einsendungen (Zweig einsendung/<datum>_auftrag-<name>, Dateien unter eingang/…);
+    «arbeit» ist der Arbeitsordner, in dem werkzeuge/einsendung_holen.py läuft (eine Kopie des echten Werkzeugs)"""
+
+    def __init__(self, tmp):
+        self.tmp = tmp
+        self.origin = os.path.join(tmp, "origin.git")
+        git(tmp, "init", "-q", "--bare", self.origin)
+        self.main = os.path.join(tmp, "main")
+        git(tmp, "clone", "-q", self.origin, self.main)
+        git(self.main, "checkout", "-q", "-b", "main")
+        zeilen = "".join("zeile %d\n" % i for i in range(1, 21))
+        schreiben(os.path.join(self.main, "quelle/x.py"), zeilen)
+        schreiben(os.path.join(self.main, "quelle/alt.py"), "alt\n")
+        git(self.main, "add", "-A")
+        git(self.main, "commit", "-q", "-m", "Grundlage")
+        git(self.main, "push", "-q", "origin", "main")
+        self.base = git(self.main, "rev-parse", "HEAD").stdout.strip()
+
+    def einsendung(self, name, dateien, ergebnis="fertig", bericht="Alles erledigt."):
+        """ein Zweig ab der Grundlage mit eingang/2026-12-07_auftrag-<name>/… (wie der Pi ihn hochlädt)"""
+        pi = os.path.join(self.tmp, "pi-" + name)
+        git(self.tmp, "clone", "-q", self.origin, pi)
+        git(pi, "checkout", "-q", "-b", "e", self.base)
+        pre = "eingang/2026-12-07_auftrag-%s/" % name
+        for rel, text in dateien.items():
+            schreiben(os.path.join(pi, pre + rel), text)
+        schreiben(os.path.join(pi, pre + "notiz.md"), NOTIZ.format(name=name, base=self.base[:7], ergebnis=ergebnis, bericht=bericht))
+        git(pi, "add", "-A")
+        git(pi, "commit", "-q", "-m", "Einsendung " + name)
+        git(pi, "push", "-q", "origin", "HEAD:refs/heads/einsendung/2026-12-07_auftrag-" + name)
+
+    def main_aendern(self, aenderung):
+        aenderung(self.main)
+        git(self.main, "add", "-A")
+        git(self.main, "commit", "-q", "-m", "parallel auf main")
+        git(self.main, "push", "-q", "origin", "main")
+
+    def holen(self, name):
+        arbeit = os.path.join(self.tmp, "arbeit-" + name)
+        git(self.tmp, "clone", "-q", self.origin, arbeit)
+        os.makedirs(os.path.join(arbeit, "werkzeuge"), exist_ok=True)
+        shutil.copy(os.path.join(HIER, "einsendung_holen.py"), os.path.join(arbeit, "werkzeuge", "einsendung_holen.py"))
+        r = run([sys.executable, "-I", os.path.join(arbeit, "werkzeuge", "einsendung_holen.py"), name], cwd=arbeit, ok=False)
+        return arbeit, r
+
+
+@fall("E1", "einsendung_holen: parallele Änderung auf main bleibt erhalten (3-Wege mit der Grundlage statt ganze Datei)")
+def e1(tmp):
+    w = Einsendungs_Welt(tmp)
+    pi_text = lesen(os.path.join(w.main, "quelle/x.py")).replace("zeile 3\n", "zeile 3 PI\n")
+    w.einsendung("e1", {"quelle/x.py": pi_text})
+
+    def parallel(d):                                        # nach der Grundlage: ein anderer Helfer ändert Zeile 18
+        p = os.path.join(d, "quelle/x.py")
+        schreiben(p, lesen(p).replace("zeile 18\n", "zeile 18 MAIN\n"))
+    w.main_aendern(parallel)
+    arbeit, r = w.holen("e1")
+    if r.returncode != 0:
+        return None, "einsendung_holen Exit %d: %s" % (r.returncode, r.stdout.strip()[-200:])
+    t = lesen(os.path.join(arbeit, "quelle/x.py"))
+    if "zeile 3 PI" in t and "zeile 18 MAIN" in t:
+        return False, "beide Änderungen da"
+    return True, "die parallele Änderung «zeile 18 MAIN» ist weg (Datei ganz überschrieben, Grundlage %s nicht benutzt)" % w.base[:7]
+
+
+@fall("E2", "einsendung_holen: eine auf main inzwischen gelöschte Datei kommt nicht still zurück")
+def e2(tmp):
+    w = Einsendungs_Welt(tmp)
+    w.einsendung("e2", {"quelle/alt.py": "alt, vom Pi geändert\n"})
+    w.main_aendern(lambda d: os.remove(os.path.join(d, "quelle/alt.py")))
+    arbeit, r = w.holen("e2")
+    da = os.path.isfile(os.path.join(arbeit, "quelle/alt.py"))
+    if da and r.returncode == 0 and "gelöscht" not in (r.stdout + r.stderr).lower():
+        return True, "quelle/alt.py (auf main gelöscht) ist ohne Warnung wieder da"
+    return False, "Warnung oder Abbruch"
+
+
+@fall("E3", "Kette: «Ergebnis: fertig» zählt nur im Kopf der notiz.md, nicht im Bericht")
+def e3(tmp):
+    w = Einsendungs_Welt(tmp)
+    w.einsendung("e3", {"quelle/x.py": "neu\n"}, ergebnis="nicht fertig: Vorgänger fehlt",
+                 bericht="Laut Auftrag: Mit «**Ergebnis:** fertig» oder «teilweise» abschliessen. Ich habe aufgehört.")
+    _arbeit, r = w.holen("e3")
+    if r.returncode == 0:
+        return True, "Kopf «nicht fertig», aber einsendung_holen nimmt sie (findet «**Ergebnis:** fertig» im zitierten Bericht)"
+    return False, "angehalten (Exit %d)" % r.returncode
+
+
+@fall("E4", "Kette: Kopf «fertig», Bericht «teilweise» – die Kette hält an")
+def e4(tmp):
+    w = Einsendungs_Welt(tmp)
+    w.einsendung("e4", {"quelle/x.py": "neu\n"}, ergebnis="fertig",
+                 bericht="**Ergebnis:** teilweise – Punkte 1 und 2 erledigt, 3 und 4 offen.")
+    _arbeit, r = w.holen("e4")
+    pi = lesen(os.path.join(REPO, "quelle", "639zzzzzzzt_pi_claude.py"))
+    hart = re.search(r'^PA_STOP_HARD = re\.compile\((r"[^\n]*?"), re\.I\)', pi, re.M)
+    pi_erkennt = bool(hart and re.compile(eval(hart.group(1)), re.I).search("Ergebnis: teilweise – 3 und 4 offen"))
+    teile = []
+    if r.returncode == 0:
+        teile.append("einsendung_holen nimmt sie")
+    if not pi_erkennt:
+        teile.append("MoveEye (PA_STOP_HARD, pa_verdict) erkennt «teilweise» nicht und schreibt «fertig» in den Kopf")
+    return (True, "; ".join(teile)) if teile else (False, "angehalten")
+
+
+# ------------------------------------------------------------------ Helfer -> Koordinator (Bau)
+def bauen_modul():
+    spec = importlib.util.spec_from_file_location("bauen_uebergabe", os.path.join(HIER, "bauen.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def bau_welt(tmp):
+    """ein Ordner wie das Repository mit einer veröffentlichten 9.9.9 (Eintrag in versions.json mit ihrer Prüfsumme);
+    bauen.py so umgelenkt, dass ein Bau «neu gebaut aus quelle/» schreibt (quelle/ hat sich seit dem Release geändert)"""
+    b = bauen_modul()
+    fn = "webcam_bewegung_9_9_9.py"
+    schreiben(os.path.join(tmp, fn), "VERÖFFENTLICHT = 1\n")
+    json.dump({"versions": [{"version": "9.9.9", "file": fn, "sha256": sha(os.path.join(tmp, fn))}]},
+              open(os.path.join(tmp, "versions.json"), "w"))
+    b.REPO = tmp
+    b.version = lambda text=None: "9.9.9"
+    b.zusammensetzen_klein = lambda zd_sha=None: ("NEU_AUS_QUELLE = 1\n", [], "9.9.9", [])
+    for n in ("doppelte_melden", "ui_gemeinsam_einbetten", "fehler_katalog_einbetten", "groesse_pruefen", "landkarte"):
+        setattr(b, n, lambda *a, **k: True)
+    b.groessen_bericht = lambda *a, **k: None
+
+    class Sub:                                                # make_manifest / self-test of --signieren: not run here
+        @staticmethod
+        def run(cmd, **k):
+            if "-m" in cmd and "py_compile" in cmd:
+                return subprocess.run(cmd, **k)
+            return subprocess.CompletedProcess(cmd, 0, "signiert (Attrappe)\n", "")
+    b.subprocess = Sub
+    return b, os.path.join(tmp, fn)
+
+
+@fall("H1", "bauen.py: ein Bau ohne --neue-version (auch --signieren) überschreibt keine veröffentlichte Datei")
+def h1(tmp):
+    schwach = []
+    for i, args in enumerate(([], ["--signieren", os.path.join(tmp, "attrappe.txt")])):
+        d = os.path.join(tmp, "w%d" % i)
+        os.makedirs(d)
+        b, f = bau_welt(d)
+        alt = sha(f)
+        sys.argv = ["bauen.py"] + args
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = b.main()
+        if os.path.isfile(f) and sha(f) != alt:
+            schwach.append("«bauen.py %s» (Exit %s) hat die veröffentlichte 9.9.9 neu gebaut%s" % (
+                " ".join(args[:1]) or "(ohne Argumente)", rc, " und SIGNIERT" if args[:1] == ["--signieren"] else ""))
+    # Gegenprobe: --neue-version bricht ab, wenn die veröffentlichte Datei schon verändert ist (der heutige Schutz)
+    d = os.path.join(tmp, "gegenprobe")
+    os.makedirs(d)
+    b, f = bau_welt(d)
+    schreiben(f, "SCHON NEU GEBAUT = 1\n")
+    b.neue_version = lambda *a, **k: ("9.9.9", "9.9.10")
+    sys.argv = ["bauen.py", "--neue-version", "Test"]
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = b.main()
+    gegen = "Gegenprobe --neue-version: %s" % ("bricht ab (Schutz wirkt)" if rc == 1 else "läuft durch (Exit %s)!" % rc)
+    return (True, "; ".join(schwach) + " – veroeffentlichte_veraendert() gilt nur für --neue-version; " + gegen) if schwach \
+        else (False, "alle Wege geschützt; " + gegen)
+
+
+@fall("H2", "Arbeitszweig-CI wird rot, wenn eine veröffentlichte Programmdatei neu gebaut ist (nicht erst main --streng)")
+def h2(tmp):
+    neu = neuester_programm()
+    if not neu or not os.path.isfile(os.path.join(REPO, "versions.json")):
+        return None, "kein Stand im Repository"
+    ordner = os.path.join(tmp, "stand")
+    os.makedirs(ordner)
+    for n in os.listdir(REPO):
+        if n == "versions.json" or re.match(r"^(webcam_bewegung_\d+_\d+_\d+\.py|moveeye_daten_\d+_\d+_\d+\.zip)$", n):
+            os.symlink(os.path.join(REPO, n), os.path.join(ordner, n))
+    os.remove(os.path.join(ordner, neu))
+    with open(os.path.join(REPO, neu), encoding="utf-8") as f:   # «neu gebaut»: same number, other content
+        schreiben(os.path.join(ordner, neu), f.read() + "\n# von einem Helfer-Zweig neu gebaut\n")
+    r = run([sys.executable, os.path.join(HIER, "update_uebergang_test.py"), "--nur", "stand", "--ohne-netz", "--ordner", ordner],
+            ok=False)
+    if r.returncode == 0:
+        return True, "update_uebergang_test --nur stand (ohne --streng, wie auf real-*/integration) ist GRÜN mit neu gebauter %s " \
+                     "– nur ein Hinweis «Arbeitsstand»; rot wird es erst auf main, nach dem Merge" % neu
+    return False, "rot (Exit %d)" % r.returncode
+
+
+# ------------------------------------------------------------------ Release -> Geräte
+def manifest(programm, ordner, key):
+    return run([sys.executable, programm, "--make-manifest", ordner, "--sign-key", key], cwd=ordner, ok=False)
+
+
+def mf_eintraege(ordner):
+    return {e["version"]: e for e in json.load(open(os.path.join(ordner, "versions.json")))["versions"]}
+
+
+def rel_welt(tmp):
+    neu = neuester_programm()
+    if not neu:
+        return None
+    o = os.path.join(tmp, "rel")
+    os.makedirs(o)
+    shutil.copy(os.path.join(REPO, neu), o)
+    z = "moveeye_daten_" + neu[len("webcam_bewegung_"):-3] + ".zip"
+    if os.path.isfile(os.path.join(REPO, z)):
+        os.symlink(os.path.join(REPO, z), os.path.join(o, z))
+    key = os.path.join(tmp, "wegwerf_schluessel.txt")       # throwaway key, never the real one
+    schreiben(key, os.urandom(32).hex())
+    return o, neu, key
+
+
+@fall("R1", "Signieren: eine schon veröffentlichte Nummer wird nicht still mit anderem Inhalt neu signiert")
+def r1(tmp):
+    w = rel_welt(tmp)
+    if not w:
+        return None, "keine Programmdatei"
+    o, neu, key = w
+    prog = os.path.join(o, neu)
+    r = manifest(prog, o, key)
+    if r.returncode:
+        return None, "make-manifest: " + (r.stdout + r.stderr)[-200:]
+    v, alt = next(iter(mf_eintraege(o).items()))
+    with open(prog, "a", encoding="utf-8") as f:               # merged helper branch rebuilt the published file
+        f.write("\n# neu gebaut\n")
+    r = manifest(prog, o, key)
+    e = mf_eintraege(o)[v]
+    warn = re.search(r"(?i)veröffentlicht|already|changed|anders|refus|abbruch", r.stdout + r.stderr)
+    if r.returncode == 0 and e["sha256"] != alt["sha256"] and e.get("sig") and not warn:
+        return True, "%s: neue Prüfsumme %s… ohne Warnung signiert (vorher %s…) – Geräte mit dem alten Inhalt und neue Geräte " \
+                     "haben verschiedene Programme unter derselben Nummer" % (v, e["sha256"][:10], alt["sha256"][:10])
+    return False, "verweigert oder gewarnt"
+
+
+@fall("R2", "Signieren: eine fremde Programmdatei im Ordner (z. B. aus einem Helfer-Zweig) wird nicht mitsigniert")
+def r2(tmp):
+    w = rel_welt(tmp)
+    if not w:
+        return None, "keine Programmdatei"
+    o, neu, key = w
+    txt = lesen(os.path.join(REPO, neu))
+    m = re.search(r'^APP_VERSION = "(\d+)\.(\d+)\.(\d+)"', txt, re.M)
+    if not m:
+        return None, "APP_VERSION nicht gefunden"
+    fremd_v = "%s.%d.0" % (m.group(1), int(m.group(2)) + 50)
+    fremd = "webcam_bewegung_%s.py" % fremd_v.replace(".", "_")
+    schreiben(os.path.join(o, fremd), txt.replace(m.group(0), 'APP_VERSION = "%s"' % fremd_v, 1))
+    r = manifest(os.path.join(o, neu), o, key)
+    e = mf_eintraege(o)
+    if r.returncode == 0 and fremd_v in e and e[fremd_v].get("sig"):
+        return True, "%s (nicht aus quelle/ gebaut, nicht die Release-Nummer) steht signiert als neueste Version in versions.json" % fremd_v
+    return False, "nicht signiert"
+
+
+@fall("R3", "ci_status.sh --warten wartet auf den Lauf DES gepushten Commits (nicht den neusten des Zweigs)")
+def r3(tmp):
+    binv = os.path.join(tmp, "bin")
+    os.makedirs(binv)
+    log = os.path.join(tmp, "gh.log")
+    # a fake gh: the branch has ONE finished green run (old commit aaaa…); the run of the just pushed commit bbbb… is not
+    # listed yet (GitHub needs some seconds, or is «queued» / «startup_failure» during an outage)
+    schreiben(os.path.join(binv, "gh"), """#!/bin/sh
+echo "$*" >> "%s"
+case "$*" in
+  "run list"*"-q"*) echo 111 ;;
+  "run list"*) printf 'completed   success   aaaaaaa push              07.12. 10:00  #111  alt\\n' ;;
+  "run watch"*) exit 0 ;;
+  "run view"*) echo "Ergebnis: success" ;;
+esac
+exit 0
+""" % log)
+    os.chmod(os.path.join(binv, "gh"), 0o755)
+    env = dict(os.environ, PATH=binv + os.pathsep + os.environ.get("PATH", ""))
+    r = run(["bash", os.path.join(HIER, "ci_status.sh"), "real-test", "--warten"], env=env, ok=False)
+    gesehen = lesen(log) if os.path.isfile(log) else ""
+    if r.returncode == 0 and "run watch 111" in gesehen and "headSha" not in gesehen.split("run watch")[0].split("-q")[-1]:
+        return True, "Exit 0 (grün) mit dem alten Lauf #111 – der eben gepushte Commit ist nie geprüft worden"
+    return False, "Exit %d" % r.returncode
+
+
+# ------------------------------------------------------------------ Rechte
+@fall("S2", "Pi-Aufträge: die Herkunft eines Auftrags auf main wird geprüft (Commit-Autor / Signatur / Liste)")
+def s2(tmp):
+    pi = lesen(os.path.join(REPO, "quelle", "639zzzzzzzt_pi_claude.py"))
+    m = re.search(r"^def _pa_poll_work\(\):\n(.*?)^def ", pi, re.M | re.S)
+    body = m.group(1) if m else ""
+    if not body:
+        return None, "_pa_poll_work nicht gefunden"
+    if not re.search(r"verification|verified|author|committer|/commits|signature|herkunft", body, re.I):
+        return True, "_pa_poll_work nimmt jeden Ordner unter auftraege/ auf main (contents-API) – wer auf main schreiben kann " \
+                     "(jeder Schlüssel mit Contents: write, auch der des Pi), startet Claude Code auf dem Pi (python3 erlaubt)"
+    return False, "Herkunft geprüft"
+
+
+@fall("S1", "main ist geschützt (Branch-Schutz oder Ruleset) – nur mit --netz")
+def s1(tmp):
+    if not ARGS.netz:
+        return None, "nur mit --netz"
+    if not shutil.which("gh"):
+        return None, "gh fehlt"
+    r = run(["gh", "api", "repos/DonElektro/MotionWatch/branches/main"], ok=False)
+    try:
+        prot = json.loads(r.stdout).get("protected")
+    except ValueError:
+        return None, "GitHub antwortet nicht (%s)" % (r.stderr.strip()[:80])
+    if prot is False:
+        return True, "main ist nicht geschützt: jeder Push-Schlüssel (Helfer, Pi «Contents: write», Workflows mit contents: write) " \
+                     "kann direkt auf main schreiben – und damit Pi-Aufträge auslösen"
+    return False, "geschützt"
+
+
+ARGS = None
+
+
+def main():
+    global ARGS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--nur", default="")
+    ap.add_argument("--liste", action="store_true")
+    ap.add_argument("--netz", action="store_true")
+    ARGS = ap.parse_args()
+    if ARGS.liste:
+        for k, t, _f in FAELLE:
+            print("%-3s %s" % (k, t))
+        return 0
+    nur = {x.strip().upper() for x in ARGS.nur.split(",") if x.strip()}
+    schwach, uebersprungen = [], []
+    argv = list(sys.argv)
+    for k, t, fn in FAELLE:
+        if nur and k not in nur:
+            continue
+        tmp = tempfile.mkdtemp(prefix="uebergabe_%s_" % k.lower())
+        try:
+            res, detail = fn(tmp)
+        except Exception as e:                               # a broken case is a finding of its own, never «ok»
+            res, detail = None, "Fehler im Test: %s: %s" % (e.__class__.__name__, str(e)[:300])
+        finally:
+            sys.argv = argv
+            shutil.rmtree(tmp, ignore_errors=True)
+        if res is True:
+            schwach.append(k)
+            print("SCHWACHSTELLE %s  %s\n                 → %s" % (k, t, detail))
+        elif res is False:
+            print("ok            %s  %s (%s)" % (k, t, detail))
+        else:
+            uebersprungen.append(k)
+            print("übersprungen  %s  %s (%s)" % (k, t, detail))
+    print("\n%d Schwachstelle(n) nachgestellt: %s%s" % (len(schwach), ", ".join(schwach) or "-",
+                                                        ("; übersprungen: " + ", ".join(uebersprungen)) if uebersprungen else ""))
+    return 1 if schwach else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
