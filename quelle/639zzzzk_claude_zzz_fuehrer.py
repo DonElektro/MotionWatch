@@ -76,7 +76,7 @@ FUEHRER_JS = r"""
 #cgd-btn{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:262;width:52px;height:52px;min-height:0!important;padding:0!important;border-radius:50%!important;
  font-size:26px;line-height:1;background:var(--panel,#111822)!important;color:var(--txt,#e8eef5)!important;border:2px solid var(--acc,#3d8bff)!important;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #cgd-btn.on{background:var(--acc,#3d8bff)!important}
-#cgd-win{position:fixed;right:10px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:263;width:min(360px,calc(100vw - 16px));max-height:min(72vh,560px);max-height:min(72dvh,560px);display:flex;flex-direction:column;
+#cgd-win{position:fixed;right:10px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:263;width:min(360px,calc(100vw - 16px));max-height:min(72vh,560px);max-height:min(72dvh,560px);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
  background:var(--panel,#111822);color:var(--txt,#e8eef5);border:1px solid var(--line,#1f2b3a);border-left:4px solid var(--acc,#3d8bff);border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55);box-sizing:border-box;font-size:14px;line-height:1.4}
 #cgd-win[hidden]{display:none!important}
 html.cc-full #cgd-btn,html.cc-face-on #cgd-btn,html.cc-full #cgd-win,html.cc-face-on #cgd-win,html.cc-full #cgd-ring,html.cc-face-on #cgd-ring{display:none!important}
