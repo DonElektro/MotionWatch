@@ -31,3 +31,7 @@
 
 `python3 werkzeuge/bauen.py --pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`, `python3 webcam_bewegung_*.py --self-test .`
 (Signaturfehler der neu gebauten Datei ist normal), `python3 werkzeuge/menue_gruppen_test.py`. Grosse Tests laufen danach auf GitHub.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_menue-web-1` · Kosten $0.7797 · 07.12.2026 03:33
