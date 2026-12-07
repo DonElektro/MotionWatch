@@ -213,7 +213,7 @@
   "charging": {"order": 150, "names": {"de": "Laden & Kälte", "en": "Charging & cold", "fr": "Charge et froid", "it": "Carica e freddo", "rm": "Chargiar e fraid"}, "keys": ["chg_*"]},
   "ups": {"order": 160, "names": {"de": "USV", "en": "UPS", "fr": "ASI", "it": "UPS", "rm": "UPS"}, "keys": ["ups_*"]},
   "scanrange": {"order": 170, "names": {"de": "Schwenkbereich", "en": "Pan range", "fr": "Plage de pivotement", "it": "Campo di rotazione", "rm": "Champ da rotaziun"}, "keys": ["refscan_pan_*", "refscan_tilt_*"]},
-  "tips": {"order": 180, "names": {"de": "Tipps & Rundgänge", "en": "Tips & tours", "fr": "Astuces et visites", "it": "Consigli e giri", "rm": "Cussegls e visitas"}, "keys": ["tours_auto", "tip_of_day", "tips_level"]},
+  "tips": {"order": 180, "names": {"de": "Tipps & Rundgänge", "en": "Tips & tours", "fr": "Astuces et visites", "it": "Consigli e giri", "rm": "Cussegls e visitas"}, "keys": ["tours_auto", "tip_of_day", "tips_level", "tips_cards"]},
   "ntfy": {"order": 190, "names": {"de": "ntfy", "en": "ntfy", "fr": "ntfy", "it": "ntfy", "rm": "ntfy"}, "keys": ["notify_url"]},
   "telegram": {"order": 200, "names": {"de": "Telegram", "en": "Telegram", "fr": "Telegram", "it": "Telegram", "rm": "Telegram"}, "keys": ["telegram_*"]},
   "pushover": {"order": 210, "names": {"de": "Pushover", "en": "Pushover", "fr": "Pushover", "it": "Pushover", "rm": "Pushover"}, "keys": ["pushover_*"]},
