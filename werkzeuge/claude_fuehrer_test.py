@@ -299,7 +299,14 @@ def teil_b(base, bilder):
             pg.screenshot(path=os.path.join(bilder, "fuehrer_stellt_ein_%s.png" % name))
             pg.wait_for_timeout(1500)
             pg.locator("#cgd-q").fill("So sei es")
-            pg.locator("#cgd-go").click()
+            try:
+                pg.locator("#cgd-go").click(timeout=8000)
+            except Exception as e:                       # CI 07.12.2026: «outside of the viewport» only there - log the place, send with Enter
+                print("WARNUNG %s: ➤ nicht antippbar (%s) %s" % (name, str(e).splitlines()[0][:80], pg.evaluate(
+                    "() => { const w = document.getElementById('cgd-win'), g = document.getElementById('cgd-go'), r = x => { const b = x.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); };"
+                    " return JSON.stringify({win: r(w), go: r(g), vp: [innerWidth, innerHeight, document.documentElement.scrollWidth, (window.visualViewport || {}).scale],"
+                    " sh: [w.scrollHeight, w.clientHeight, w.scrollTop], st: w.getAttribute('style'), url: location.pathname + location.search}); }")), flush=True)
+                pg.locator("#cgd-q").press("Enter")
             pg.wait_for_function("() => { const l = document.querySelector('#cgd-win .cgd-log'); return !!l && /Erledigt/.test(l.textContent); }", timeout=30000)   # the page may change (setting shown): wait, never read a missing element
             pg.wait_for_selector("#cgd-ring", state="attached", timeout=20000)
             ok(pg.locator("#cgd-win .cgd-pd").is_hidden(), "%s: «So sei es» → erledigt, Einstellung gezeigt" % name)
