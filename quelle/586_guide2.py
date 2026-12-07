@@ -16,13 +16,15 @@
 #     copy of the old settings is kept first (motionwatch_settings.before_reset_<time>.json, downloadable).
 # ----------------------------------------------------------------------------
 G2_DEF = {"mode": "", "step": "", "done": [], "skipped": [], "paused": False, "finished": False, "t": 0.0}
-for _k, _v in (("guide2", G2_DEF), ("tours_auto", True), ("tip_of_day", True), ("tip_day_last", "")):
+for _k, _v in (("guide2", G2_DEF), ("tours_auto", True), ("tip_of_day", True), ("tip_day_last", ""), ("tips_cards", True)):
     CFG.setdefault(_k, json.loads(json.dumps(_v))); DEFAULTS.setdefault(_k, json.loads(json.dumps(_v)))
 TOGGLES.extend([
     ("Setup", "tours_auto", "Tour of a page on its first visit (dims the screen and shows the controls one after another)"),
     ("Setup", "tip_of_day", "Tip of the day (a function you have not used yet)"),
+    # 07.12.2026 (owner): the cards «💡 Tips & tricks» on top of the pages can be hidden (✕ on the card = off on every page and device)
+    ("Setup", "tips_cards", "Cards «Tips & tricks» on the pages"),
 ])
-SIMPLE_KEYS.update({"tours_auto", "tip_of_day"})
+SIMPLE_KEYS.update({"tours_auto", "tip_of_day", "tips_cards"})
 VIEW_GET = VIEW_GET + ("/g2/",)                       # the script of the tours / tips also for viewers (only texts)
 
 # ---- the steps of the guide ------------------------------------------------------------------------------------------
@@ -218,6 +220,7 @@ SET_HELP = {
     "use_case": ("What MoveEye is for - «Simple» then shows only the settings that fit.", "Choose it in the guide."),
     "tours_auto": ("Every page shows its tour once on the first visit. The «?» at the top starts it again.", "On while you get to know MoveEye."),
     "tip_of_day": ("Once a day a tip about a function you have not used yet.", "On."),
+    "tips_cards": ("The card «💡 Tips & tricks» on top of the pages. The ✕ on the card hides it on all pages and devices; «Explanations the first time something is opened» = «Off» hides it too.", "On while you get to know MoveEye."),
     "tamper_on": ("Alarm when the camera is covered, turned away or the device is moved.", "On."),
     "rec_keep_days": ("Recordings older than this are deleted by themselves (0 = keep until the memory is full).", "14 to 30 days."),
     "push_pics": ("A picture in the push message.", "On - you see at once what it is."),
