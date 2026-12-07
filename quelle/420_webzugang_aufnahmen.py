@@ -586,11 +586,21 @@ def ext_links(host=None):
     return out
 
 
+def mediamtx_paths():
+    """ONE search for mediamtx (RTSP here, Apple Home 639zzzo, GoPro receiver 639zzzzzze; 07.12.2026): the own choice
+    (CFG gopro_mtx), the installation of the button «Install mediamtx» (DATA_DIR/gopro/bin), PATH, the older places"""
+    return (str(CFG.get("gopro_mtx") or ""), os.path.join(DATA_DIR, "gopro", "bin", "mediamtx"), shutil.which("mediamtx") or "",
+            os.path.join(DATA_DIR, "mediamtx", "mediamtx"), os.path.expanduser("~/mediamtx/mediamtx"), "/usr/local/bin/mediamtx")
+
+
 def _mediamtx_bin():
-    for p in (shutil.which("mediamtx"), os.path.join(DATA_DIR, "mediamtx", "mediamtx"), os.path.expanduser("~/mediamtx/mediamtx"), "/usr/local/bin/mediamtx"):
+    for p in mediamtx_paths():
         if p and os.path.isfile(p) and os.access(p, os.X_OK):
             return p
     return None
+
+
+MTX_MISSING_MSG = "mediamtx is not installed - button «Install mediamtx» under Apple Home or GoPro (manual: RTSP)"
 
 
 def rtsp_stop():
@@ -617,7 +627,7 @@ def rtsp_start():
     """mediamtx serves RTSP (reading needs the secret, publishing only from this Pi); ffmpeg turns the MJPEG into H.264."""
     mtx = _mediamtx_bin()
     if not mtx:
-        EXT["msg"] = "mediamtx is not installed (see the manual: RTSP)"; return
+        EXT["msg"] = MTX_MISSING_MSG; return
     if not shutil.which("ffmpeg"):
         EXT["msg"] = "ffmpeg is missing (sudo apt install ffmpeg)"; return
     tok = ext_token(); port = int(CFG["rtsp_port"])

@@ -348,7 +348,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_47_0.zip"
-ZD_SHA256 = "d6daac8418458c1e154d13da9da48731f42f5828230392e877b5a77a74a27a65"
+ZD_SHA256 = "927588ef15972d9ece2e76bbcb61f247ea967c1ba5431f441a4dbee85d97286b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -39599,11 +39599,21 @@ def ext_links(host=None):
 	return out
 
 
+def mediamtx_paths():
+	"""
+"""
+	return(str(CFG.get("gopro_mtx")or ""),os.path.join(DATA_DIR,"gopro","bin","mediamtx"),shutil.which("mediamtx")or "",
+			os.path.join(DATA_DIR,"mediamtx","mediamtx"),os.path.expanduser("~/mediamtx/mediamtx"),"/usr/local/bin/mediamtx")
+
+
 def _mediamtx_bin():
-	for p in(shutil.which("mediamtx"),os.path.join(DATA_DIR,"mediamtx","mediamtx"),os.path.expanduser("~/mediamtx/mediamtx"),"/usr/local/bin/mediamtx"):
+	for p in mediamtx_paths():
 		if p and os.path.isfile(p)and os.access(p,os.X_OK):
 			return p
 	return None
+
+
+MTX_MISSING_MSG = "mediamtx is not installed - button «Install mediamtx» under Apple Home or GoPro (manual: RTSP)"
 
 
 def rtsp_stop():
@@ -39630,7 +39640,7 @@ def rtsp_start():
 	""
 	mtx=_mediamtx_bin()
 	if not mtx:
-		EXT["msg"]="mediamtx is not installed (see the manual: RTSP)";return
+		EXT["msg"]=MTX_MISSING_MSG;return
 	if not shutil.which("ffmpeg"):
 		EXT["msg"]="ffmpeg is missing (sudo apt install ffmpeg)";return
 	tok=ext_token();port=int(CFG["rtsp_port"])
@@ -64115,7 +64125,7 @@ _HX16 = _zd('600_uebersetzungen_rm/HX16', _zd_hx_en((
 	'Copied',
 	'Keep these addresses secret: whoever has them sees the picture without a password.',
 	'Make a new secret address? The old one stops working (other programs need the new one).',
-	'mediamtx is not installed (see the manual: RTSP)',
+	'mediamtx is not installed - button «Install mediamtx» under Apple Home or GoPro (manual: RTSP)',
 )))
 for _k, _v in _HX16.items():
 	DE.setdefault(_k,_v[0])

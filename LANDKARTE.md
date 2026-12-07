@@ -603,12 +603,12 @@ KI-Zoom für weite Bewegung (Reichweite im Wald).
 - nutzt: 190_relais_wetter_tracker (iou)
 - genutzt von: 2 Teilen
 
-### `420_webzugang_aufnahmen.py` · 697 Zeilen
+### `420_webzugang_aufnahmen.py` · 707 Zeilen
 Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme.
-- Funktionen: `ensure_cert`, `_cert_python`, `service_text`, `install_service`, `_ffmpeg_enc_ok`, `_ffmpeg_hw_ok`, `_rec_enc_chosen`, `open_writer`, `_mounts`, `_dev_kind`, `_mount_of`, `storage_candidates`, `rec_limit_gb`, `storage_info`, `storage_apply`, `storage_set`, `loop_dir`, `loop_day`, `rtsp_wanted`, `ext_token`, `ext_new_token`, `ext_links`, `_mediamtx_bin`, `rtsp_stop`, `rtsp_restart`, `rtsp_start`, `rtsp_watch`, `mem_info`, `rec_dir`
+- Funktionen: `ensure_cert`, `_cert_python`, `service_text`, `install_service`, `_ffmpeg_enc_ok`, `_ffmpeg_hw_ok`, `_rec_enc_chosen`, `open_writer`, `_mounts`, `_dev_kind`, `_mount_of`, `storage_candidates`, `rec_limit_gb`, `storage_info`, `storage_apply`, `storage_set`, `loop_dir`, `loop_day`, `rtsp_wanted`, `ext_token`, `ext_new_token`, `ext_links`, `mediamtx_paths`, `_mediamtx_bin`, `rtsp_stop`, `rtsp_restart`, `rtsp_start`, `rtsp_watch`, `mem_info`, `rec_dir`
 - Klassen: `_ExpiringSet` (2 Methoden), `FfmpegWriter` (5 Methoden), `LoopRecorder` (6 Methoden)
 - nutzt: 140_autostart (_unit_path, autostart_unit, beat, start_launcher_ensure …); 110_netz_wlan (page_address); 430_pdf_bericht (parse_stamp); 440_zusatzkameras (_is_live)
-- genutzt von: 30 Teilen
+- genutzt von: 31 Teilen
 
 ### `425_zeitleiste.py` · 224 Zeilen
 Zeitleiste der Nacht – alles einer Nacht auf einer Zeitachse (Aufnahmen, Nachrichten, Tiere, Alarme, Akku, Temperatur, Wetter).
@@ -1730,9 +1730,9 @@ ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von
 - nutzt: 639zzc_datentausch (_tz_folders_save, _tz_load, _tz_unique, _tz_write_json …); 574_anmelden_verschluesselt (seclogin_plain, seclogin_url); 110_netz_wlan (local_ip); 140_autostart (_is_root); 639zzzzzzzt_dateimanager (dm_trash_file)
 - genutzt von: 1 Teilen
 
-### `639zzzo_apple_home.py` · 1420 Zeilen
+### `639zzzo_apple_home.py` · 1492 Zeilen
 «🏠 Apple Home» – Homebridge auf dem Pi als eigener Dienst: Kamera (Live-Bild aus dem RTSP-Strom, Foto), Bewegungsmelder bei Alarm, Schalter «Schutz», Kopf-Positionen und -Taster, «Patrouille», «Folgen», Licht weiss / Infrarot. Nur der Admin, ab Werk aus.
-- Funktionen: `hk_cam_name`, `homekit_on_alert`, `zd_exec`, `hk_sys`, `hk_step`, `_hk_dir`, `_hk_write600`, `hk_state`, `hk_state_set`, `hk_new_code`, `hk_new_identity`, `hk_setup_uri`, `hk_setup_load`, `hk_setup_new`, `_hk_hash`, `hk_quality_eff`, `hk_base`, `hk_config`, `hk_unit_text`, `_hk_pkg_have`, `_hk_node_ok`, `hk_cmds`, `hk_cmds_off`, `_hk_files_local`, `hk_install`, `_hk_key_new`, `hk_rtsp_sync`, `hk_write_config`, `hk_service`, `hk_apply`, `hk_repair`, `hk_uninstall`, `hk_bg`, `hk_active`, `hk_status`, `hk_action`, `_hk_name`, `_hk_clean`, `_hk_light`, `hk_items`, `_hk_why`, `hk_head_block`, `hk_refuse`, `hk_do`, `hk_items_on`, `_hk_local`, `_hk_vpw_ok`, `_hk_rate`, `smalltv_routes`, `_hk_tk_build_section`, `apple_home_selftest`
+- Funktionen: `hk_cam_name`, `homekit_on_alert`, `zd_exec`, `hk_sys`, `hk_step`, `_hk_dir`, `_hk_write600`, `hk_state`, `hk_state_set`, `hk_new_code`, `hk_new_identity`, `hk_setup_uri`, `hk_setup_load`, `hk_setup_new`, `_hk_hash`, `hk_quality_eff`, `hk_base`, `hk_config`, `hk_unit_text`, `_hk_pkg_have`, `_hk_node_ok`, `hk_cmds`, `hk_cmds_off`, `_hk_files_local`, `hk_install`, `_hk_key_new`, `hk_rtsp_sync`, `hk_write_config`, `hk_service`, `hk_apply`, `hk_repair`, `hk_uninstall`, `hk_bg`, `hk_active`, `hk_status`, `hk_mtx`, `hk_mtx_install`, `hk_action`, `_hk_name`, `_hk_clean`, `_hk_light`, `hk_items`, `_hk_why`, `hk_head_block`, `hk_refuse`, `hk_do`, `hk_items_on`, `_hk_local`, `_hk_vpw_ok`, `_hk_rate`, `smalltv_routes`, `_hk_tk_build_section`, `apple_home_selftest`
 - Routen: `/k/hk/<action> (POST)`, `/api/homekit (POST)`
 - Einstellungen: `hk_on`, `hk_quality`, `hk_step`, `hk_disarm_nopin`, `hk_st`
 - nutzt: 573_app_schluessel (appkey_create, appkey_entries, appkey_find, appkey_revoke …); 072_servo_planer (servo_blocked, servo_driver_note, servo_goto); 162_kopf_auto (kopf_claims, kopf_game_hand, kopf_pct_per_deg); 639zzzn_rucksack_netz (smb_lan, smb_sys, smb_tr); 076_teach_punkte (teach_goto, teach_list); 130_scharf_profile_modi (arm, disarm); 135_schutz (protect_cancel_escalation, protect_siren_sync); 420_webzugang_aufnahmen (_mediamtx_bin, rtsp_restart) · +6 Teile
@@ -2115,11 +2115,11 @@ Offline-Pakete aus OpenStreetMap auf der Karte (/karte, Schweiz + Liechtenstein)
 - Einstellungen: `thermal_rotate`, `thermal_mirror`
 - nutzt: 200_erkennung_videoquellen (cam_turn_frame, cam_turn_get, cam_turn_is_main, source_label); 162_kopf_auto (kopf_ov_deg, kopf_ov_fov); 230_waermebild (ThermalCam); 318_blickwinkel (cam_fov_hv); 440_zusatzkameras (cams_status); 578_sicher (sx_routes)
 
-### `639zzzzzze_gopro_kern.py` · 1521 Zeilen
+### `639zzzzzze_gopro_kern.py` · 1542 Zeilen
 GoPro als Zusatzkamera – Grundgerüst (GOPRO, gopro_register_weg, gopro_quelle) und HERO8 über GoPro Labs (QR-Codes + RTMP-Live-Strom, Empfänger mediamtx).
-- Funktionen: `gopro_cfg_dev`, `open_source`, `source_label`, `gopro_register_weg`, `_gp_weg_info`, `_gp_weg_ok`, `gopro_sync`, `gopro_dev`, `gopro_quelle`, `gopro_status`, `gopro_open`, `_gp_save`, `gopro_add`, `_gp_set`, `gopro_remove`, `gopro_start`, `gopro_stop`, `gopro_wache_an`, `_gp_wache`, `gopro_tick`, `gopro_meldung`, `_gp_hinweis`, `gopro_lan_ssid`, `gopro_netze`, `gopro_rtmp_path`, `gopro_rtmp_url`, `gopro_qr_text`, `_rx_dir`, `rx_arch`, `rx_mtx_exe`, `rx_ports`, `_rx_paths`, `rx_conf_text`, `_rx_local_url`, `rx_stop`, `_rx_manage`, `_rx_log_tail`, `_rx_popen`, `_rx_start_mtx`, `_rx_start_ff`, `_rx_ff_read`, `_rx_api`, `_rtmp_start`, `_rtmp_stop`, `_rtmp_status`, `rx_install`, `_rx_install_run`, `_gp_req`, `_rx_fetch`, `gopro_state`, `smalltv_routes`, `_gp_app_source_box`, `_gp_tk_qr`, `gopro_tk_dialog`, `_help_gp`, `gopro_selftest`
+- Funktionen: `gopro_cfg_dev`, `open_source`, `source_label`, `gopro_register_weg`, `_gp_weg_info`, `_gp_weg_ok`, `gopro_sync`, `gopro_dev`, `gopro_quelle`, `gopro_status`, `gopro_open`, `_gp_save`, `gopro_add`, `_gp_set`, `gopro_remove`, `gopro_start`, `gopro_stop`, `gopro_wache_an`, `_gp_wache`, `gopro_tick`, `gopro_meldung`, `_gp_hinweis`, `gopro_lan_ssid`, `gopro_netze`, `gopro_rtmp_path`, `gopro_rtmp_url`, `gopro_qr_text`, `_rx_dir`, `rx_arch`, `rx_mtx_exe`, `rx_ports`, `_rx_paths`, `rx_conf_text`, `_rx_local_url`, `rx_stop`, `_rx_manage`, `_rx_log_tail`, `_rx_popen`, `_rx_start_mtx`, `_rx_start_ff`, `_rx_ff_read`, `_rx_api`, `_rtmp_start`, `_rtmp_stop`, `_rtmp_status`, `rx_install_block`, `rx_install`, `_rx_install_run`, `_gp_req`, `_rx_fetch`, `mtx_info`, `gopro_state`, `smalltv_routes`, `_gp_app_source_box`, `_gp_tk_qr`, `gopro_tk_dialog`, `_help_gp`, `gopro_selftest`
 - Routen: `/gopro`, `/api/gopro (POST)`, `/api/gopro/qr (POST)`
-- nutzt: 110_netz_wlan (local_ip, qr_png, qr_svg, wifi_ip); 440_zusatzkameras (cams_add, cams_remove, cams_status); 200_erkennung_videoquellen (_open_url, source_label); 639zzzzd_radio (_radio_prctl, _radio_pre); 040_speichern_passwort (settings_data); 210_demo (open_source)
+- nutzt: 110_netz_wlan (local_ip, qr_png, qr_svg, wifi_ip); 440_zusatzkameras (cams_add, cams_remove, cams_status); 200_erkennung_videoquellen (_open_url, source_label); 639zzzzd_radio (_radio_prctl, _radio_pre); 040_speichern_passwort (settings_data); 210_demo (open_source); 420_webzugang_aufnahmen (_mediamtx_bin)
 - genutzt von: 3 Teilen
 
 ### `639zzzzzzf_gopro_ble.py` · 1822 Zeilen

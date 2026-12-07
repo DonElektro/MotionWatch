@@ -208,6 +208,7 @@ def aufbau(datei):
     fk = Falsch(root)
     ns["hk_sys"] = fk.run
     ns["smb_lan"] = lambda now=None: [("wlan0", "192.168.1.20/24"), ("eth0", "10.0.0.5/24")]
+    ns["_MTX_ECHT"] = ns["_mediamtx_bin"]                                     # the real search (A8b)
     ns["_mediamtx_bin"] = lambda: "/usr/local/bin/mediamtx"
     RS = {"n": 0}
     ns["rtsp_restart"] = lambda: RS.__setitem__("n", RS["n"] + 1)
@@ -231,6 +232,102 @@ def aufbau(datei):
 def lies(p):
     with open(p, encoding="utf-8") as f:
         return f.read()
+
+
+def teil_a_mtx(ns, api, cp, RS):
+    """A8b) mediamtx: eine Suche (auch der GoPro-Ordner), Knopf «mediamtx installieren» auf der Karte (nachgestellt mit file://,
+    gleiche Funktion und gleiche Pins wie die GoPro-Seite), nur Admin, nie während Alarm, nie auf dem Host"""
+    print("A8b) mediamtx: gemeinsame Suche, Knopf auf der Karte, Installation nachgestellt", flush=True)
+    import tarfile
+    CFG, RX, MTX = ns["CFG"], ns["RX"], ns["MTX"]
+    D = ns["DATA_DIR"]
+    exe = os.path.join(D, "gopro", "bin", "mediamtx")
+    andere = [p for p in ("/usr/local/bin/mediamtx", os.path.expanduser("~/mediamtx/mediamtx")) if os.path.exists(p)]
+    path0, pins0, url0 = os.environ.get("PATH", ""), dict(MTX["pins"]), MTX["url"]
+    ns["_mediamtx_bin"] = ns["_MTX_ECHT"]
+    os.environ["PATH"] = os.path.join(D, "leer")                                   # no mediamtx from PATH in this test
+    try:
+        ok(ns["rx_mtx_exe"] is not None and ns["mediamtx_paths"]()[1] == exe, "eine Suche: GoPro-Ordner gehört dazu")
+        ns["LED"]["alarm"] = False                                                # A6 left the red blinking on (nobody acknowledged)
+        if andere:
+            print("  übersprungen: «fehlt» (mediamtx liegt schon unter %s)" % andere[0])
+        else:
+            code, j = api()
+            m = j.get("mtx") or {}
+            ok(j.get("quality_eff") == "720p" and m.get("have") is False and m.get("can") is True,
+               f"ohne mediamtx: Hinweis + Knopf möglich: {j.get('quality_eff')} {m}")
+            api("admin", {"action": "retry"})                                       # Apple Home runs with 720p now (no mediamtx)
+            vc = json.loads(lies(cp))["platforms"][0]["cameras"][0]["videoConfig"]
+            ok(vc["vcodec"] == "libx264" and "homekit" not in ns["RTSP_LOCAL"], "ohne mediamtx läuft Apple Home mit 720p")
+            ok('"hk-mtx-install"' in ns["WEB_PAGE"] and 'action: "install"' not in ns["WEB_PAGE"].split("hkPanel", 1)[1][:200] and
+               "mtx_install" in ns["WEB_PAGE"], "Karte: Knopf «mediamtx installieren» mit Rückfrage")
+            ok(ns["tr"]("Install mediamtx", "de") == "mediamtx installieren" and all(ns["tr"](k, L) != k for L in ("fr", "it", "rm")
+               for k in ("Install mediamtx", "needs mediamtx", "Load and install mediamtx now (about 10 MB from github.com)?")),
+               "Texte des Knopfs in 5 Sprachen")
+            code, j = api("Anna", {"action": "mtx_install"})
+            ok(code == 403 and not RX["install"]["running"], f"Benutzer: kein Installieren ({code})")
+            ns["LED"]["alarm"] = True
+            try:
+                code, j = api("admin", {"action": "mtx_install"})
+                ok(code == 400 and "Alarm" in (j.get("error") or "") and not RX["install"]["running"], f"nie während Alarm: {code} {j.get('error')}")
+                ok((j.get("mtx") or {}).get("can") is False and (j.get("mtx") or {}).get("block"), "während Alarm: kein Knopf, Grund steht da")
+            finally:
+                ns["LED"]["alarm"] = False
+            ns["HOST"]["on"] = True
+            try:
+                okk, err = ns["hk_action"]({"action": "mtx_install"})
+                ok(not okk and "host" in err and ns["mtx_info"]("de")["can"] is False, f"nie auf dem Webspace / Host: {err}")
+            finally:
+                ns["HOST"]["on"] = False
+            # the package as GitHub would deliver it, from file:// - the same rx_install, the same pin check
+            arch = ns["rx_arch"]()
+            src = tempfile.mkdtemp(prefix="mw_hk_mtx_")
+            HOMES.append(src)
+            v = MTX["version"]
+            os.makedirs(os.path.join(src, v))
+            prog = os.path.join(src, "mediamtx")
+            with open(prog, "w") as f:
+                f.write("#!/bin/sh\necho mediamtx-test\n")
+            pkg = os.path.join(src, v, f"mediamtx_{v}_linux_{arch}.tar.gz")
+            with tarfile.open(pkg, "w:gz") as tf:
+                tf.add(prog, arcname="mediamtx")
+            data = open(pkg, "rb").read()
+            MTX["url"] = "file://" + src + "/"
+            MTX["pins"][arch] = {"sha256": hashlib.sha256(b"falsch").hexdigest(), "size": len(data)}
+            code, j = api("admin", {"action": "mtx_install"})
+            t0 = time.time()
+            while RX["install"]["running"] and time.time() - t0 < 20:
+                time.sleep(0.05)
+            ok(not os.path.exists(exe) and "checksum" in RX["install"]["msg"], f"falsche Prüfsumme: nicht installiert ({RX['install']['msg']})")
+            MTX["pins"][arch] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+            n0 = RS["n"]
+            code, j = api("admin", {"action": "mtx_install"})
+            ok(code == 200, f"Installieren gestartet ({code} {j.get('error')})")
+            t0 = time.time()
+            while (RX["install"]["running"] or "homekit" not in ns["RTSP_LOCAL"] or ns["HK"]["busy"]
+                   or '"copy"' not in lies(cp)) and time.time() - t0 < 30:
+                time.sleep(0.05)
+            ok(os.access(exe, os.X_OK) and ns["_mediamtx_bin"]() == exe and ns["rx_mtx_exe"]() == exe,
+               "nach der Installation: Apple Home und GoPro finden dasselbe Programm")
+            code, j = api()
+            m = j.get("mtx") or {}
+            ok(j.get("quality_eff") == "copy" and m.get("have") is True and m.get("can") is False, f"Videostrom kopieren möglich, Hinweis weg: {m}")
+            vc = json.loads(lies(cp))["platforms"][0]["cameras"][0]["videoConfig"]
+            ok(vc["vcodec"] == "copy" and "rtsp://homekit:" in vc["source"] and "homekit" in ns["RTSP_LOCAL"] and RS["n"] > n0,
+               "laufendes Apple Home übernimmt «kopieren» (Einstellungen neu, RTSP neu)")
+            alt = os.path.join(D, "eigen-mtx")
+            with open(alt, "w") as f:
+                f.write("#!/bin/sh\n")
+            os.chmod(alt, 0o755)
+            CFG["gopro_mtx"] = alt
+            ok(ns["_mediamtx_bin"]() == alt, "eigene Wahl (gopro_mtx) zuerst, wie bei GoPro")
+            CFG["gopro_mtx"] = ""
+            ok("mediamtx installieren" in ns["tr"](ns["MTX_MISSING_MSG"], "de") and all(ns["tr"](ns["MTX_MISSING_MSG"], L) != ns["MTX_MISSING_MSG"]
+               for L in ("fr", "it", "rm")), "RTSP-Meldung verweist auf den Knopf (5 Sprachen)")
+    finally:
+        os.environ["PATH"] = path0
+        MTX["pins"].clear(); MTX["pins"].update(pins0); MTX["url"] = url0
+        ns["_mediamtx_bin"] = lambda: "/usr/local/bin/mediamtx"
 
 
 # ---------------------------------------------------------------------------------------------------------------------- A
@@ -503,6 +600,7 @@ def teil_a(datei):
     code, j = api()
     ok(j.get("quality") == "copy" and j.get("quality_eff") == "720p", "ohne mediamtx: automatisch neu kodiert")
     ns["_mediamtx_bin"] = lambda: "/usr/local/bin/mediamtx"
+    teil_a_mtx(ns, api, cp, RS)
     for L, w in (("de", "erstes Einrichten"), ("en", "Beta"), ("fr", "Bêta"), ("it", "Beta"), ("rm", "Beta")):
         ok(ns["tr"]("hk-beta", L).startswith(("Beta", "Bêta")) and (L != "de" or w in ns["tr"]("hk-beta", L)), f"{L}: Zeile «Beta»")
         ok(all(ns["tr"](k, L) != k for k in ("hk-beta", "hk-intro", "hk-howto", "hk-note")), f"{L}: keine rohen Schlüssel")

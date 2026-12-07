@@ -737,7 +737,7 @@ def hk_status(lang=None):
     else:
         state, why = "run", tr("starting …", lang)
     out = {"ok": True, "on": on, "state": state, "why": why, "need_confirm": bool(HK["want"]) and not on, "cmds": list(HK["cmds"]),
-           "quality": CFG.get("hk_quality", "copy"), "quality_eff": hk_quality_eff(), "mediamtx": bool(_mediamtx_bin()),
+           "quality": CFG.get("hk_quality", "copy"), "quality_eff": hk_quality_eff(), "mediamtx": bool(_mediamtx_bin()), "mtx": hk_mtx(lang),
            "step": int(CFG.get("hk_step") or 15), "steps": list(HK_STEPS_OK), "pin": bool(CFG.get("protect_pin")),
            "nopin": bool(CFG.get("hk_disarm_nopin")), "cpu": {k: tr(v, lang) for k, v in HK_CPU.items()}, "items": [x["name"] for x in hk_items(lang)] if on else [],
            "log": [{"t": t, "name": n, "why": _hk_why(w, lang)} for t, n, w in HK["log"]], "port": HK_PORT}
@@ -748,9 +748,52 @@ def hk_status(lang=None):
     return out
 
 
+def hk_mtx(lang=None):
+    """mediamtx for «Copy the stream»: the one installation of the GoPro part (639zzzzzze mtx_info / rx_install: same pins, same
+    progress); without that part only «there or not»"""
+    f = globals().get("mtx_info")
+    if callable(f):
+        try:
+            return f(lang)
+        except Exception as e:
+            log_event("sys", f"Apple Home: mediamtx: {e.__class__.__name__}"[:160])
+    return {"have": bool(_mediamtx_bin()), "can": False, "running": False, "msg": "", "pct": None, "block": "", "host": False}
+
+
+def hk_mtx_install():
+    """«⬇ Install mediamtx» on the card (the page asked first): the GoPro installation; afterwards a running Apple Home takes
+    «Copy the stream» over - the same clean restart as a change of «Camera quality» (hk_apply)"""
+    f = globals().get("rx_install")
+    if not callable(f):
+        return False, "not available"
+    if _mediamtx_bin():
+        return True, ""
+    ok, err = f()
+    if not ok:
+        return ok, err
+
+    def after():
+        t0 = time.time()
+        while RX["install"]["running"] and time.time() - t0 < 900:
+            time.sleep(1)
+        while HK["busy"] and time.time() - t0 < 1800:   # Homebridge still installing: its own hk_apply comes after
+            time.sleep(2)
+        if not _mediamtx_bin():
+            return
+        log_event("sys", "Apple Home: mediamtx installed - «Copy the stream» possible")
+        if CFG.get("hk_on") and hk_state().get("installed") and CFG.get("hk_quality", "copy") == "copy":
+            hk_bg("writing the settings …", lambda: hk_apply("mediamtx installed: copy the stream"))
+        else:
+            hk_rtsp_sync()
+    threading.Thread(target=after, daemon=True, name="hk-mtx").start()
+    return True, ""
+
+
 def hk_action(d):
     """POST /api/homekit -> (ok, english error)"""
     a = str(d.get("action") or "")
+    if a == "mtx_install":                                    # also while Homebridge is busy: hk_mtx_install waits for it
+        return hk_mtx_install()
     if HK["busy"] and a not in ("quality", "step", "nopin"):
         return False, "busy - try again"
     if a == "setup":
@@ -1183,12 +1226,19 @@ HK_PANEL_JS = r"""
       // settings
       const set = E("div"); set.style.marginTop = "10px";
       const qs = E("select"); qs.id = "hk-quality";
-      [["copy", T("Copy the stream (little CPU)")], ["720p", T("720p, encoded again (more CPU)")]].forEach(([v, n]) => { const o = E("option", "", n); o.value = v; qs.appendChild(o); });
+      const mx = j.mtx || {have: !!j.mediamtx};
+      [["copy", T("Copy the stream (little CPU)") + (mx.have ? "" : " – " + T("needs mediamtx"))], ["720p", T("720p, encoded again (more CPU)")]].forEach(([v, n]) => { const o = E("option", "", n); o.value = v; qs.appendChild(o); });
       qs.value = j.quality; qs.onchange = () => act("quality", {value: qs.value});
       const ql = E("label", "row"); ql.style.cssText = "gap:8px;align-items:center;flex-wrap:wrap"; ql.append(E("span", "", T("Camera quality")), qs); set.appendChild(ql);
       const cpu = E("div", "mut", T("CPU") + ": " + (j.quality === "720p" ? j.cpu["720p"] : j.cpu.copy) + " · Homebridge " + j.cpu.idle);
       cpu.style.fontSize = "12px"; set.appendChild(cpu);
-      if (j.quality === "copy" && j.quality_eff !== "copy") { const w = E("div", "mut", "ℹ " + T("mediamtx is missing - the camera is encoded again (720p)")); w.style.fontSize = "12px"; set.appendChild(w); }
+      if (j.quality === "copy" && j.quality_eff !== "copy") { const w = E("div", "mut", "ℹ " + T("mediamtx is missing - the camera is encoded again (720p)")); w.id = "hk-mtx-hint"; w.style.fontSize = "12px"; set.appendChild(w);
+        if (mx.can || mx.running) { const r = E("div", "hk-row"), b = btn("⬇ " + T("Install mediamtx"), "sec", async () => {
+            if (!confirm(T("Load and install mediamtx now (about 10 MB from github.com)?"))) return; b.disabled = true;
+            const q = await act("mtx_install"); if (q && q.ok && typeof toast === "function") toast("⬇ …"); }, "hk-mtx-install");
+          b.disabled = !!mx.running; r.appendChild(b); set.appendChild(r); }
+        else if (mx.block) { const w2 = E("div", "mut", mx.block); w2.style.fontSize = "12px"; set.appendChild(w2); } }
+      if (mx.running || (mx.msg && !mx.have)) { const p = E("div", "mut", mx.running ? "⬇ mediamtx … " + (mx.pct != null ? mx.pct + " %" : "") : mx.msg); p.id = "hk-mtx-msg"; p.style.fontSize = "12px"; set.appendChild(p); }
       const ss = E("select"); ss.id = "hk-step"; (j.steps || []).forEach(v => { const o = E("option", "", v + "°"); o.value = v; ss.appendChild(o); });
       ss.value = String(j.step); ss.onchange = () => act("step", {value: parseInt(ss.value, 10)});
       const sl = E("label", "row"); sl.style.cssText = "gap:8px;align-items:center;margin-top:6px"; sl.append(E("span", "", T("Head step (left / right / up / down)")), ss); set.appendChild(sl);
@@ -1207,7 +1257,7 @@ HK_PANEL_JS = r"""
         if (ask === "uninstall") bx.appendChild(confirmBox(T("Remove Homebridge and everything MoveEye installed for Apple Home? The devices disappear from the Home app."), T("Switch off / uninstall"), () => act("uninstall"), "hk-ask"));
       }
       const nt = E("div", "mut", T("hk-note")); nt.style.cssText = "font-size:12px;margin-top:10px"; bx.appendChild(nt);
-      if (j.state === "busy" || (j.state === "run" && j.why)) timer = setTimeout(load, j.state === "busy" ? 1500 : 4000);
+      if (j.state === "busy" || (j.state === "run" && j.why) || mx.running) timer = setTimeout(load, j.state === "busy" || mx.running ? 1500 : 4000);
     }
     load(); const s = sub(); if (s) s.addEventListener("toggle", () => { if (s.open) load(); });
   };
@@ -1269,6 +1319,12 @@ _HX_HK = {
     "720p, encoded again (more CPU)": ("720p, neu kodiert (mehr Rechenzeit)", "720p, réencodé (plus de CPU)", "720p, ricodificato (più CPU)",
                                        "720p, codà da nov (dapli CPU)"),
     "CPU": ("Rechenzeit", "CPU", "CPU", "CPU"),
+    "needs mediamtx": ("braucht mediamtx", "nécessite mediamtx", "richiede mediamtx", "basegna mediamtx"),
+    "Install mediamtx": ("mediamtx installieren", "Installer mediamtx", "Installa mediamtx", "Installar mediamtx"),
+    "Load and install mediamtx now (about 10 MB from github.com)?": ("mediamtx jetzt laden und installieren (etwa 10 MB von github.com)?",
+                                                                     "Charger et installer mediamtx maintenant (environ 10 Mo depuis github.com) ?",
+                                                                     "Caricare e installare mediamtx ora (circa 10 MB da github.com)?",
+                                                                     "Chargiar ed installar ussa mediamtx (circa 10 MB da github.com)?"),
     "mediamtx is missing - the camera is encoded again (720p)": ("mediamtx fehlt – die Kamera wird neu kodiert (720p)",
                                                                  "mediamtx manque – la caméra est réencodée (720p)",
                                                                  "manca mediamtx – la videocamera viene ricodificata (720p)",
@@ -1381,6 +1437,22 @@ if GUI_OK:
                    "busy": tr("working …")}.get(s["state"], tr("Error") + " – " + s["why"])
             ttk.Label(sbody, text="🏠 Apple Home: " + txt, style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(8, 0))
             ttk.Button(sbody, text=tr("Apple Home: set up in the browser"), command=lambda: self._open_page("/settings")).pack(fill="x", pady=(4, 0))
+            if CFG.get("hk_quality", "copy") == "copy" and hk_quality_eff() != "copy":   # 07.12.2026: the same button as on the page
+                mx = hk_mtx()
+                ttk.Label(sbody, text="ℹ " + tr("mediamtx is missing - the camera is encoded again (720p)"), style="Mut.TLabel",
+                          wraplength=330, justify="left").pack(anchor="w", pady=(6, 0))
+                ml = ttk.Label(sbody, text=mx.get("block") or "", style="Mut.TLabel", wraplength=330, justify="left")
+                if mx.get("can") or mx.get("running"):
+                    def inst(ml=ml):
+                        if not messagebox.askyesno("MoveEye", tr("Load and install mediamtx now (about 10 MB from github.com)?")):
+                            return
+                        ok, err = hk_mtx_install()
+                        ml.config(text="⬇ mediamtx …" if ok else "⚠ " + tr_err(err))
+                    b = ttk.Button(sbody, text="⬇ " + tr("Install mediamtx"), command=inst)
+                    b.pack(fill="x", pady=(4, 0))
+                    if mx.get("running"):
+                        b.state(["disabled"])
+                ml.pack(anchor="w")
         except Exception as e:
             log_event("sys", f"Window: Apple Home: {e}"[:160])
 
