@@ -442,11 +442,11 @@ def padpi_find(base="/sys/class/input"):
 def _padpi_open(found):
     path, nm, sysd = found
     try:
-        fd = os.open(path, os.O_RDWR | os.O_NONBLOCK)
+        fd = os.open(path, os.O_RDWR | os.O_NONBLOCK | getattr(os, "O_NOCTTY", 0))   # never our controlling terminal (a tty would send SIGHUP)
         ff = True
     except PermissionError:
         try:
-            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK); ff = False
+            fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOCTTY", 0)); ff = False
         except OSError:
             PADPI["err"] = "No permission to read the controller (group «input»)."
             return False
