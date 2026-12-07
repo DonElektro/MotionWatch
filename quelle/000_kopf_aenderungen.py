@@ -650,7 +650,7 @@ Features
     share buttons). 3D simulator 3D-3.32: the mover stick sits next to the control panel instead of under it.
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
-  * 4.48.0: Gehäuse v6 Beta 5: Lüfterhalter (Teil 20) und Luftkanal (Teil 21) für einen 30-mm-Lüfter in der Werkstatt «Bauen»
+  * 4.48.0: Gehäuse v6 Beta 5: Lüfterhalter (Teil 20) und Luftkanal (Teil 21) für einen 30-mm-Lüfter in der Werkstatt «Bauen»; Apple Home: Kamera erscheint wieder in der Home-App (Homebridge lud das Kamera-Plugin nicht), Warnung wenn die Kamera fehlt, Bewegungsmelder über localhost
   * 4.47.2: Apple Home: mediamtx-Knopf und GoPro-mediamtx; Videos: Meldung «Kein Zugriff» statt «kein Abschnitt»; Rucksack:
     Videos/Bilder auf dem iPhone mit Namen und Typ (Video sichern)
   * 4.47.1: Videos: Liste «Bereits gemacht» aus den Skill-Dateien von Gus und Robi (Claude-Chat und Video-Seite)

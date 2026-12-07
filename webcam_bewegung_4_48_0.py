@@ -23,7 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.48.0: Gehäuse v6 Beta 5: Lüfterhalter (Teil 20) und Luftkanal (Teil 21) für einen 30-mm-Lüfter in der Werkstatt «Bauen»
+  * 4.48.0: Gehäuse v6 Beta 5: Lüfterhalter (Teil 20) und Luftkanal (Teil 21) für einen 30-mm-Lüfter in der Werkstatt «Bauen»; Apple Home: Kamera erscheint wieder in der Home-App (Homebridge lud das Kamera-Plugin nicht), Warnung wenn die Kamera fehlt, Bewegungsmelder über localhost
   * 4.47.2: Apple Home: mediamtx-Knopf und GoPro-mediamtx; Videos: Meldung «Kein Zugriff» statt «kein Abschnitt»; Rucksack:
     Videos/Bilder auf dem iPhone mit Namen und Typ (Video sichern)
   * 4.47.1: Videos: Liste «Bereits gemacht» aus den Skill-Dateien von Gus und Robi (Claude-Chat und Video-Seite)
@@ -323,7 +323,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_48_0.zip"
-ZD_SHA256 = "8aa582d3444df366968cfcdf45cda4cd804c2da42ca81ae81e574b266c68daa9"
+ZD_SHA256 = "4dc5512080cec68753e86455343d2033c5cc9db14063a7e889a29b8cfb86115d"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -99532,6 +99532,9 @@ zd_exec(SMB_PY and "\n" * 61 + SMB_PY, "639zzzn_rucksack_netz.py")
 
 
 
+
+
+
 HK_DEF = {"hk_on": False, "hk_quality": "copy", "hk_step": 15, "hk_disarm_nopin": False, "hk_st": {}}
 for _k, _v in HK_DEF.items():
 	CFG.setdefault(_k,json.loads(json.dumps(_v)));DEFAULTS.setdefault(_k,json.loads(json.dumps(_v)))
@@ -99550,7 +99553,8 @@ HK_KEY_NAME = "Apple Home (Homebridge)"
 HK_PKGS = ("nodejs", "npm", "ffmpeg")
 HK = {"opt": "/opt/moveeye-homebridge", "var": "/var/lib/moveeye-homebridge", "unit": "/etc/systemd/system/moveeye-homebridge.service",
 	  "lock": threading.RLock(), "busy": "", "err": "", "cmds": [], "want": False, "seen": 0.0, "paired": None, "active": (0.0, False),
-	  "log": deque(maxlen=8), "t_head": 0.0, "rl": deque(maxlen=40), "bad": {}, "motion_t": 0.0, "rtsp_h": ""}
+	  "log": deque(maxlen=8), "t_head": 0.0, "rl": deque(maxlen=40), "bad": {}, "motion_t": 0.0, "rtsp_h": "",
+	  "cam": None}
 HK_CPU = {"copy": "about 1–3 % of one core to copy + 15–25 % for the encoder of MoveEye, only while somebody watches",
 		  "720p": "about 25–40 % of one core, only while somebody watches", "idle": "about 1 % and 80 MB of memory"}
 HK_STEPS_OK = (5, 10, 15, 20, 30, 45)
@@ -99575,7 +99579,8 @@ def homekit_on_alert(kind):
 		if now-HK["motion_t"]<5:
 			return False
 		HK["motion_t"]=now
-		url=f"http://127.0.0.1:{HK_MOTION_PORT}/motion?"+urllib.parse.quote(hk_cam_name())
+
+		url=f"http://localhost:{HK_MOTION_PORT}/motion?"+urllib.parse.quote(hk_cam_name())
 
 		def go():
 			try:
@@ -99603,7 +99608,7 @@ if "zd_exec" not in globals():
 
 
 HK_PY = _zd('639zzzo_apple_home/HK_PY', "")
-zd_exec(HK_PY and "\n" * 125 + HK_PY, "639zzzo_apple_home.py")
+zd_exec(HK_PY and "\n" * 130 + HK_PY, "639zzzo_apple_home.py")
 
 
 
