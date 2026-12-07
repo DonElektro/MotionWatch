@@ -6,6 +6,9 @@ Messages, Stream, tool_use) spielt Claude: menu_search → show_steps, change_se
      Anfrage an die Cloud: Werkzeuge menu_overview / menu_search / show_steps, change_setting nur im Modus «stellt ein», kurze
      Antwort (max_tokens), Ergebnis von menu_search enthält die Nachtzeit; erfundene Ziele fallen weg; «So sei es» nur als NÄCHSTE
      Nachricht (ein «ja» bricht ab), ändert dann die Einstellung + Zeile im Protokoll; im Modus «Zeigen» nie eine Änderung.
+     Knopf ausblenden: menu_search «Knopf ausblenden» findet «Claude-Führer» (fuehrer_on), «So sei es» schaltet ihn aus, die Seite
+     hat dann den Eintrag ☰ «Claude-Führer einblenden»; /api/fuehrer/show und /hide, Gast ohne Eintrag, Zeile im Protokoll.
+     (Browser: langes Drücken → Menü mit ×, «Verschieben zurücksetzen», «🙈 Knopf ausblenden» im Fenster, ☰ blendet wieder ein.)
   B) --browser: Handy 390 × 844 und PC 1280 × 900: 🤖 sichtbar, Fenster öffnet / × schliesst (bleibt nach Neuladen zu), Frage →
      MoveEye wechselt die Seite, klappt auf und umrandet das Element (Ring über dem Element), «Weiter ›» → nächster Schritt
      auf einer anderen Seite (Fenster bleibt offen), Modus «Claude stellt ein» mit Rückfrage-Karte, erst «So sei es» ändert;
@@ -72,6 +75,10 @@ class Cloud:
                     plan = [("text", "Ich stelle es auf 7."), ("tool", "change_setting", {"key": KEY, "value": 7}),
                             ("tool", "show_steps", {"steps": [{"target": "setting:" + KEY, "text": "Diese Einstellung."}]})] if rnd == 0 \
                         else [("text", "Nur zeigen geht.")]
+                elif "AUSBLENDEN" in q:
+                    plan = [("tool", "menu_search", {"query": "Knopf ausblenden"})] if rnd == 0 else \
+                        [("text", "Ich schalte ihn aus."), ("tool", "change_setting", {"key": "fuehrer_on", "value": False}),
+                         ("tool", "show_steps", {"steps": [{"target": "setting:fuehrer_on", "text": "Der Schalter «Claude-Führer»."}]})]
                 elif "PASSWORT" in q:
                     plan = [("tool", "change_setting", {"key": "web_password", "value": "x"})] if rnd == 0 else [("text", "Das darf ich nicht.")]
                 else:
@@ -197,6 +204,28 @@ def teil_a(op, base, cl):
     ok(c == 200 and not j.get("pending"), "Passwort: change_setting abgelehnt")
     c, _r = K.http_api(op, base, "/api/fuehrer/ask", {"sid": "nicht-gueltig", "q": "x", "mode": "show"})
     ok(c == 400, "ungültige Sitzung: 400")
+    # hide the button (Auftrag «Führer ausblenden»): the search finds the switch, «So sei es» switches it off, ☰ shows it again
+    n0 = len(cl.reqs)
+    c, j = ask(op, base, sid, "Kann ich den Knopf unten rechts AUSBLENDEN?", "set")
+    res = json.dumps(cl.reqs[n0 + 1]["messages"][-1]["content"], ensure_ascii=False) if len(cl.reqs) > n0 + 1 else ""
+    ok("setting:fuehrer_on" in res and "can_set" in res, "menu_search «Knopf ausblenden» findet den Schalter «Claude-Führer» (%s …)" % res[:160])
+    ok(c == 200 and (j.get("pending") or {}).get("label", "").endswith("Claude-Führer 🤖 auf jeder Seite (Administrator, mit Cloud)")
+       and (j.get("steps") or [{}])[0].get("href", "").startswith("/settings?setting=fuehrer_on"), "Rückfrage zum Ausschalten %s" % j.get("pending"))
+    c, j = ask(op, base, sid, "So sei es", "set")
+    _c, html = raw(op, base, "/settings")
+    ok(c == 200 and j.get("ok_set") and 'id="cgd-loader"' not in html and 'id="cgd-show-js"' in html and "Claude-Führer einblenden" in html,
+       "«So sei es»: Führer aus, Seite ohne 🤖, mit Eintrag ☰ «Claude-Führer einblenden»")
+    c, r = K.http_api(op, base, "/api/fuehrer/show", {})
+    _c, html = raw(op, base, "/settings")
+    ok(c == 200 and r.get("on") is True and 'id="cgd-loader"' in html and "cgd-show-js" not in html, "☰ einblenden: /api/fuehrer/show → 🤖 wieder da")
+    c, r = K.http_api(op, base, "/api/fuehrer/hide", {})
+    _c, html = raw(op, base, "/settings")
+    ok(c == 200 and r.get("on") is False and 'id="cgd-loader"' not in html, "🙈 /api/fuehrer/hide → aus")
+    c1, _t = raw(op, base, "/settings", "gast", "gast-pw-123")
+    ok("cgd-show-js" not in _t, "Gast: kein Eintrag ☰ zum Einblenden")
+    K.http_api(op, base, "/api/fuehrer/show", {})
+    _c, t = raw(op, base, "/api/log?limit=100&q=" + urllib.request.quote("fuehrer_on"))
+    ok("Claude guide button" in t, "Ein- / Ausblenden im Protokoll")
     K.http_api(op, base, "/api/fuehrer/ask", {"sid": sid, "q": "STELLEIN", "mode": "set"})   # leave nothing open for B
     time.sleep(1.0)
     K.http_api(op, base, "/api/fuehrer/ask", {"sid": sid, "q": "nein", "mode": "show"})
@@ -291,6 +320,35 @@ def teil_b(base, bilder):
             # full-screen chat: no button
             pg.goto(base + "/claude/voll", wait_until="domcontentloaded"); pg.wait_for_timeout(2500)
             ok(pg.locator("#cgd-btn").count() == 1 and pg.locator("#cgd-btn").is_hidden(), "%s: im Vollbild-Chat ausgeblendet" % name)
+            # long press (~0.8 s, no moving): the small menu with ×, not the window, not dragging; «Verschieben zurücksetzen»
+            pg.goto(base + "/settings", wait_until="domcontentloaded"); pg.wait_for_selector("#cgd-btn", state="visible", timeout=30000)
+            K.weg(pg); pg.wait_for_timeout(300)
+            b = pg.locator("#cgd-btn").bounding_box()
+            pg.mouse.move(b["x"] + 26, b["y"] + 26); pg.mouse.down(); pg.wait_for_timeout(1100); pg.mouse.up(); pg.wait_for_timeout(300)
+            b2 = pg.locator("#cgd-btn").bounding_box()
+            ok(pg.locator("#cgd-lp").is_visible() and pg.locator("#cgd-lp-x").is_visible() and pg.locator("#cgd-win").is_hidden()
+               and abs(b2["x"] - b["x"]) < 2 and abs(b2["y"] - b["y"]) < 2, "%s: langes Drücken → Menü mit ×, kein Fenster, nicht verschoben" % name)
+            pg.screenshot(path=os.path.join(bilder, "fuehrer_lang_druecken_%s.png" % name))
+            pg.locator("#cgd-lp-reset").click(); pg.wait_for_timeout(300)
+            b3 = pg.locator("#cgd-btn").bounding_box()
+            ok(pg.locator("#cgd-lp").is_hidden() and b3["x"] + b3["width"] > vp["width"] - 40, "%s: Verschieben zurücksetzen → wieder unten rechts %s" % (name, b3))
+            # «🙈 Knopf ausblenden» in the window: question, then gone (also after reload)
+            pg.locator("#cgd-btn").click(); pg.wait_for_selector("#cgd-win", state="visible", timeout=5000)
+            pg.locator("#cgd-hide").click()
+            pg.wait_for_selector("#cgd-lp-yes", state="visible", timeout=5000)
+            ok("Wieder einblenden" in pg.locator("#cgd-lp").text_content(), "%s: Rückfrage mit dem Weg zurück" % name)
+            pg.locator("#cgd-lp-yes").click()
+            pg.wait_for_function("() => !document.getElementById('cgd-btn') && !document.getElementById('cgd-win')", timeout=10000)
+            pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(1500); K.weg(pg)
+            ok(pg.locator("#cgd-btn").count() == 0, "%s: ausgeblendet, auch nach Neuladen" % name)
+            # ☰ «🤖 Claude-Führer einblenden»
+            pg.locator("#btn-view:visible, #mwk-menu-btn:visible").first.click()
+            row = pg.locator(".mwk-row", has_text="Claude-Führer einblenden").first
+            row.wait_for(state="visible", timeout=5000)
+            pg.screenshot(path=os.path.join(bilder, "fuehrer_menue_einblenden_%s.png" % name))
+            row.click()
+            pg.wait_for_selector("#cgd-btn", state="visible", timeout=30000)
+            ok(True, "%s: ☰ «Claude-Führer einblenden» → 🤖 wieder da" % name)
             ok(not errs, "%s: keine JS-Fehler %s" % (name, errs[:2]))
             ctx.close()
         br.close()

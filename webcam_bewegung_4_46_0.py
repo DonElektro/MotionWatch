@@ -348,7 +348,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_46_0.zip"
-ZD_SHA256 = "ac0330c2b0d1b71717a859c0a20c579f18d046334157722d10ee3ea4bdeb4572"
+ZD_SHA256 = "d050dccfd9736126caa0982e581e7d59d4616f47edb4b09cada89c50dd9b4e52"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -104345,7 +104345,12 @@ for _k, _v in {"Claude guide 🤖 on every page (administrator, with the cloud)"
 	for _i,_L in enumerate(("fr","it","rm")):
 		TRX[_L].setdefault(_k,_v[_i+1])
 SET_HELP["fuehrer_on"] = ("The 🤖 at the bottom right of every page: ask «Where do I set …?» and Claude shows the way (or changes a setting "
-					 "after «So sei es»). Only for the administrator and only with the cloud service of Blinki.", "On.")
+					 "after «So sei es»). Only for the administrator and only with the cloud service of Blinki. Hide it quickly: "
+					 "«🙈 Hide button» in its window or press 🤖 long; back: here or the menu ☰.", "On.")
+
+
+if isinstance(KOPF_JS, str) and KOPF_JS.count('const GENERAL = ["btn-theme", "fbx-b"') == 1 and '"cgd-show"' not in KOPF_JS:
+	KOPF_JS=KOPF_JS.replace('const GENERAL = ["btn-theme", "fbx-b"','const GENERAL = ["btn-theme", "fbx-b", "cgd-show"',1)
 
 FUEHRER_JS = _zd('639zzzzk_claude_zzz_fuehrer/FUEHRER_JS', "")
 
