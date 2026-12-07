@@ -42,6 +42,7 @@ GOOD = "github_pat_VIDEOSLESEN_1234567890abcdef"
 NOACC = "github_pat_NURMOTIONWATCH_0987654321"
 BAD = "github_pat_FALSCH_000000000000"
 NOWRITE = "github_pat_NURLESEN_VIDEOS_5555555555"      # 639zzzzzzzzw: reads Videos, but no «Actions: Read and write»
+NOCONT = "github_pat_OHNECONTENTS_7777777777"        # 08.12.2026: sees Videos, Actions read + write, but no «Contents» (the case of the owner)
 WF = """name: Video erstellen
 on:
   workflow_dispatch:
@@ -122,6 +123,8 @@ class FakeGitHub:
         self.dispatches = []    # 639zzzzzzzzw: started runs {ref, inputs, auth}
         self.probes = 0
         self.files = {".github/workflows/video.yml": WF, "themen/bereits_gemacht.md": LISTE}
+        self.big = set()        # paths answered like a file over 1 MB (encoding none)
+        self.nocont_code = 403
         class H(http.server.BaseHTTPRequestHandler):
             def log_message(self, *a): pass
             def _send(self, code, obj, extra=None):
@@ -138,7 +141,7 @@ class FakeGitHub:
                     self.send_response(200); self.send_header("Content-Type", "application/zip"); self.send_header("Content-Length", str(len(b)))
                     self.end_headers(); self.wfile.write(b); return
                 a = self.headers.get("Authorization")
-                if a not in ("Bearer " + GOOD, "Bearer " + NOACC, "Bearer " + NOWRITE):
+                if a not in ("Bearer " + GOOD, "Bearer " + NOACC, "Bearer " + NOWRITE, "Bearer " + NOCONT):
                     return self._send(401, {"message": "Bad credentials"})
                 pre = "/repos/DonElektro/Videos"
                 if not self.path.startswith(pre) or a == "Bearer " + NOACC:
@@ -149,6 +152,15 @@ class FakeGitHub:
                 if p_ == "/contents" or p_.startswith("/contents/"):
                     import base64, urllib.parse
                     path = urllib.parse.unquote(p_[len("/contents"):].lstrip("/"))
+                    me.reqs[-1]["accept"] = self.headers.get("Accept")
+                    if a == "Bearer " + NOCONT:                  # GitHub: a fine-grained key without «Contents» (403, or 404 = hidden)
+                        return self._send(me.nocont_code, {"message": "Resource not accessible by personal access token" if me.nocont_code == 403 else "Not Found"})
+                    if path in me.big:                           # over 1 MB: the Contents API sends no «content» (encoding none) - only «raw» has it
+                        if (self.headers.get("Accept") or "") == "application/vnd.github.raw":
+                            b = me.files[path].encode(); self.send_response(200); self.send_header("Content-Type", "application/vnd.github.raw")
+                            self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
+                        return self._send(200, {"type": "file", "path": path, "name": path.split("/")[-1], "encoding": "none", "content": "",
+                                                "size": len(me.files[path].encode())})
                     if path in me.files:
                         return self._send(200, {"type": "file", "path": path, "name": path.split("/")[-1],
                                                 "content": base64.encodebytes(me.files[path].encode()).decode()})
@@ -183,7 +195,7 @@ class FakeGitHub:
                     d = {}
                 a = self.headers.get("Authorization")
                 me.reqs.append({"p": "POST " + self.path, "auth": a})
-                if a not in ("Bearer " + GOOD, "Bearer " + NOACC, "Bearer " + NOWRITE):
+                if a not in ("Bearer " + GOOD, "Bearer " + NOACC, "Bearer " + NOWRITE, "Bearer " + NOCONT):
                     return self._send(401, {"message": "Bad credentials"})
                 if self.path != "/repos/DonElektro/Videos/actions/workflows/video.yml/dispatches" or a == "Bearer " + NOACC:
                     return self._send(404, {"message": "Not Found"})
@@ -402,6 +414,47 @@ ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None)
 lst = ns["vs_list_get"](True)
 e = T_(lst.get("err"), {})
 ok(not lst["ok"] and "Keine Liste «Bereits gemacht» in DonElektro/Videos" in e and ".claude/skills/gus-videos/SKILL.md" in e, "nichts gefunden: klare Meldung (%s)" % e)
+# 08.12.2026 (owner: «Keine Liste … gefunden», although gus-videos/SKILL.md has the section): the key sees the repository and may
+# start runs, but has no «Contents» -> GitHub answers 403 (or 404) for every file; MoveEye said «no section» - now «no access (HTTP …)»
+GH.files = {".github/workflows/video.yml": X.WF, SG: X.SKILL_GUS, SR: "# Robi-Videos\n## Regeln\n- kurz\n"}
+GH.big = {SG}
+ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None)
+n_req = len(GH.reqs)
+lst = ns["vs_list_get"](True)
+raw_ = [r for r in GH.reqs[n_req:] if r.get("accept") == "application/vnd.github.raw" and r["p"].endswith("gus-videos/SKILL.md")]
+ok(lst["ok"] and lst["path"] == SG and len(lst["items"]) == 2 and raw_, "Skill-Datei über 1 MB (encoding none, ohne content): nochmals als «raw» geholt (%s)" % lst.get("path"))
+GH.big = set()
+for code_ in (403, 404):
+    GH.nocont_code = code_
+    C["video_gh_token"] = X.NOCONT
+    r = api({"action": "check"})
+    ok(r["ok"] and r["vs"]["start_ok"] is True, "Schlüssel ohne Contents (HTTP %d): Zugriff geprüft, Videos starten erlaubt" % code_)
+    ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None)
+    lst = ns["vs_list_get"](True)
+    e = T_(lst.get("err"), {"code": lst.get("code")})
+    ok(not lst["ok"] and lst.get("code") == code_ and "Kein Zugriff" in e and "HTTP %d" % code_ in e and "Contents: Read-only" in e and "kein Abschnitt" not in e,
+       "kein Recht «Contents» (HTTP %d): Meldung «Kein Zugriff …» statt «kein Abschnitt» (%s)" % (code_, e[:120]))
+    ok(lst["t"] == 0, "Fehler wird nicht 10 Min. gemerkt (der nächste Aufruf fragt GitHub wieder)")
+    s_ = ns["vh_state"]("de")
+    ok("HTTP %d" % code_ in s_["vs"]["list"]["err"] and "Kein Zugriff" in s_["vs"]["list"]["err"], "Seite: Meldung mit HTTP %d (%s)" % (code_, s_["vs"]["list"]["err"][:80]))
+    if "ccvs_run" in ns:                                    # the way of the chat tool video_starten (action list)
+        jx = {"lang": "de", "acts": []}
+        out, bad = ns["ccvs_run"](jx, {"action": "list"})
+        ok(bad and out.startswith("FAILED: No access") and "HTTP %d" % code_ in out and "Contents: Read-only" in out
+           and any("Kein Zugriff" in a_.get("msg", "") and "HTTP %d" % code_ in a_.get("msg", "") for a_ in jx["acts"]),
+           "Chat-Werkzeug: «No access … (HTTP %d)» an Claude, «Kein Zugriff» in der Zeile (%s)" % (code_, out[:100]))
+ok(not any(X.NOCONT in str(r_.get("p")) for r_ in GH.reqs), "Schlüssel nie in einer Adresse")
+GH.nocont_code = 403
+C["video_gh_token"] = X.GOOD
+api({"action": "check"})
+GH.files = {".github/workflows/video.yml": X.WF, SG: X.SKILL_GUS}
+ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None)
+lst = ns["vs_list_get"](True)
+ok(lst["ok"] and len(lst["items"]) == 2, "Recht wieder da: Liste sofort gelesen (kein gemerkter Fehler)")
+GH.files[SG] = "# Gus\n"
+lst = ns["vs_list_get"](True)
+e = T_(lst.get("err"), {"code": lst.get("code")})
+ok(not lst["ok"] and "kein Abschnitt" in e and "Kein Zugriff" not in e, "Datei lesbar, Abschnitt fehlt: weiter «kein Abschnitt» (%s)" % e[:80])
 GH.files ={".github/workflows/video.yml": X.WF, "themen/bereits_gemacht.md": X.LISTE}
 ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None); ns["vs_list_get"](True)
 # suggestions over the cloud (nachgestellt)
@@ -512,7 +565,7 @@ ok(not r["ok"] and C["video_fetch_repo"] == "DonElektro/Videos", "Unsinn als Rep
 r = api({"action": "repo", "repo": "https://github.com/DonElektro/Andere"})
 ok(r["ok"] and C["video_fetch_repo"] == "DonElektro/Andere" and not r["checked"] and not C["video_fetch_on"], "anderes Repository: neu prüfen, Schalter aus")
 blob = json.dumps(logs) + json.dumps(ns["vh_state"]("de")) + json.dumps(r)
-ok(not any(t in blob for t in (X.GOOD, X.NOACC, X.BAD, X.NOWRITE, "VIDEOSLESEN", "NURMOTIONWATCH", "NURLESEN")), "Schlüssel nie im Protokoll / in Antworten")
+ok(not any(t in blob for t in (X.GOOD, X.NOACC, X.BAD, X.NOWRITE, X.NOCONT, "OHNECONTENTS", "VIDEOSLESEN", "NURMOTIONWATCH", "NURLESEN")), "Schlüssel nie im Protokoll / in Antworten")
 for L_ in ("fr", "it", "rm", "en"):
     s = ns["vh_state"](L_)
     ok(s["t"]["check"] and s["t"]["guide"], "Texte %s da" % L_)
