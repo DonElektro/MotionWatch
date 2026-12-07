@@ -328,7 +328,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_47_2.zip"
-ZD_SHA256 = "fea666129e0572bb2e23b1cfd5bc860294d77caceff33da7e5c2cc1c7ec410e0"
+ZD_SHA256 = "c46a2730e4ad5f2e4e561d8acbb1ff2c2bffe4481ee0bf90f6cad9166523fec4"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -41717,9 +41717,7 @@ def guide_js(active):
 			"ui":GUIDE_UI}
 	g2={"page":g2_page_key(active),"tourAuto":bool(CFG.get("tours_auto",True)),"tourPages":sorted(G2_TOURS),
 		  "setupDone":bool(CFG["setup_done"]),"guide":{k:(CFG.get("guide2")or{}).get(k)for k in("mode","paused","finished","step")},
-		  "simple":bool(CFG.get("ui_simple")),"lock":bool(CFG.get("lock_on")),
-
-		  "ttCards":bool(CFG.get("tips_cards",True))and(CFG.get("tips_level")or "normal")!="off"}
+		  "simple":bool(CFG.get("ui_simple")),"lock":bool(CFG.get("lock_on"))}
 	return("window.MW_GUIDE="+json.dumps(data,ensure_ascii=False).replace("</","<\\/")+";\n"
 			+"window.MW_G2B="+json.dumps(g2,ensure_ascii=False).replace("</","<\\/")+";\n"+GUIDE_JS+G2_LOADER_JS)
 
@@ -41840,7 +41838,6 @@ G2_UI = [
 	"These are deleted:", "all recordings and photos, the animal diary, the log", "First a copy of the old settings is saved - you can download it below.",
 	"Your password", "Your PIN", "Type {w} to confirm", "Reset now", "Reset done.", "Copy of the old settings:", "Start the setup",
 	"error", "Setup assistant", "Help", "on", "optional", "ok", "Saved",
-	"Hide the tips", "Tips hidden – bring them back under Device & help",
 ]
 
 
@@ -60325,15 +60322,13 @@ for _n, _f in (("_g2_tk_widget", _g2_tk_widget), ("_g2_tour", _g2_tk_tour), ("_g
 
 
 G2_DEF = {"mode": "", "step": "", "done": [], "skipped": [], "paused": False, "finished": False, "t": 0.0}
-for _k, _v in (("guide2", G2_DEF), ("tours_auto", True), ("tip_of_day", True), ("tip_day_last", ""), ("tips_cards", True)):
+for _k, _v in (("guide2", G2_DEF), ("tours_auto", True), ("tip_of_day", True), ("tip_day_last", "")):
 	CFG.setdefault(_k,json.loads(json.dumps(_v)));DEFAULTS.setdefault(_k,json.loads(json.dumps(_v)))
 TOGGLES.extend([
 	("Setup", "tours_auto", "Tour of a page on its first visit (dims the screen and shows the controls one after another)"),
 	("Setup", "tip_of_day", "Tip of the day (a function you have not used yet)"),
-
-	("Setup", "tips_cards", "Cards «Tips & tricks» on the pages"),
 ])
-SIMPLE_KEYS.update({"tours_auto", "tip_of_day", "tips_cards"})
+SIMPLE_KEYS.update({"tours_auto", "tip_of_day"})
 VIEW_GET = VIEW_GET + ("/g2/",)
 
 
@@ -60529,7 +60524,6 @@ SET_HELP = {
 	"use_case": ("What MoveEye is for - «Simple» then shows only the settings that fit.", "Choose it in the guide."),
 	"tours_auto": ("Every page shows its tour once on the first visit. The «?» at the top starts it again.", "On while you get to know MoveEye."),
 	"tip_of_day": ("Once a day a tip about a function you have not used yet.", "On."),
-	"tips_cards": ("The card «💡 Tips & tricks» on top of the pages. The ✕ on the card hides it on all pages and devices; «Explanations the first time something is opened» = «Off» hides it too.", "On while you get to know MoveEye."),
 	"tamper_on": ("Alarm when the camera is covered, turned away or the device is moved.", "On."),
 	"rec_keep_days": ("Recordings older than this are deleted by themselves (0 = keep until the memory is full).", "14 to 30 days."),
 	"push_pics": ("A picture in the push message.", "On - you see at once what it is."),
@@ -67809,10 +67803,6 @@ _HX_GUIDE2 = _zd('633_uebersetzungen_guide2/HX_GUIDE2', _zd_hx_en((
 	'no battery',
 	'Powerbank capacity',
 	'🔋 Charged full now',
-	'Cards «Tips & tricks» on the pages',
-	'The card «💡 Tips & tricks» on top of the pages. The ✕ on the card hides it on all pages and devices; «Explanations the first time something is opened» = «Off» hides it too.',
-	'Hide the tips',
-	'Tips hidden – bring them back under Device & help',
 	'Quick',
 )))
 for _k, _v in _HX_GUIDE2.items():
@@ -69710,7 +69700,7 @@ _MENU_MOVES = {
 	"Presence": ("presence_auto", "presence_hosts", "presence_back", "back_hold_s", "away_after"),
 	"Setup": ("time_from_browser",),
 	"Device warnings": ("temp_alarm_on", "env_on", "temp_hot", "temp_cold", "env_offset", "temp_warn", "disk_warn_mb"),
-	"Device & help": ("device_name", "use_case", "tips_level", "tips_cards", "tours_auto", "tip_of_day", "blinki_on", "desktop_notice", "log_keep_days", "dev_area"),
+	"Device & help": ("device_name", "use_case", "tips_level", "tours_auto", "tip_of_day", "blinki_on", "desktop_notice", "log_keep_days", "dev_area"),
 	"Developer": ("log_status_min", "update_unsigned"),
 }
 for _ms, _mk in _MENU_MOVES.items():
@@ -72255,8 +72245,7 @@ UI_GEMEINSAM = json.loads(r"""{
    "keys": [
     "tours_auto",
     "tip_of_day",
-    "tips_level",
-    "tips_cards"
+    "tips_level"
    ]
   },
   "ntfy": {
