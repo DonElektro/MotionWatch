@@ -5,6 +5,8 @@ extends RefCounted
 ## Daten: res://inhalte/gehaeuse/v6_beta.json (5 Sprachen, dieselbe Datei bettet MoveEye als Teil 639vd ein), Modell
 ## gehaeuse_v6_beta.glb + gehaeuse_v6_beta_modell.json (werkzeuge/gehaeuse_v6_beta.py --modell). Das Modell wird erst geladen,
 ## wenn v6 gewählt ist; die 5.x-Teile sind dann ausgeblendet.
+## mw-v6standard (Besitzer 07.12.2026, VORBEREITET): steht in bau.json «gehaeuse_standard» id v6 (werkstatt_daten.gd BAU), ist v6
+## ab Werk gewählt («v6 (Standard)» vorne, «5.4 (ältere Version)» daneben); eine eigene Wahl in «Mein Bau» gilt weiter (std()).
 ## Download: EIN Beta-ZIP (Release-Asset «geh6-beta-N»), nur genau die Datei mit Grösse + SHA-256 aus v6_beta.json «download»;
 ## eine andere Datei wird verworfen. Ablage im Ordner «Downloads» (sonst user://). Die Wahl merkt «Mein Bau» (user://bau_mein.json, «geh»).
 
@@ -14,6 +16,7 @@ const GH = preload("res://scripts/gehaeuse.gd")
 const EINZEL = preload("res://scripts/werkstatt_einzel.gd")   # fit_fov: the single part fits into the picture
 const DIR := "res://inhalte/gehaeuse/"
 const DRUCK_ALPHA := 0.16
+const DATEN := preload("res://scripts/werkstatt_daten.gd")
 
 var w                              # werkstatt.gd
 var on := false
@@ -44,6 +47,12 @@ static func _json(n: String) -> Dictionary:
 		return {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(p))
 	return d if typeof(d) == TYPE_DICTIONARY else {}
+
+
+static func std() -> bool:
+	"""mw-v6standard (Besitzer 07.12.2026): v6 is the standard case when bau.json «gehaeuse_standard» says so (werkstatt_daten.gd);
+	then v6 is chosen by default and called «v6 (Standard)», 5.4 «5.4 (ältere Version)». Without it: as before (5.4 standard, v6 beta)."""
+	return str((DATEN.BAU.get("gehaeuse_standard", {}) as Dictionary).get("id", "")) == "v6"
 
 
 func ok() -> bool:
@@ -98,9 +107,12 @@ func build_ui(v: VBoxContainer) -> void:
 	r.add_theme_constant_override("separation", 4)
 	v.add_child(r)
 	var g := ButtonGroup.new()
-	for k in ["v5", "v6"]:
+	for k in (["v6", "v5"] if std() else ["v5", "v6"]):
 		var b := Button.new()
-		b.text = T.t("5.4 (Standard)") if k == "v5" else T.t("v6 Beta (ungetestet)")
+		if std():
+			b.text = T.t("5.4 (ältere Version)") if k == "v5" else T.t("v6 (Standard)")
+		else:
+			b.text = T.t("5.4 (Standard)") if k == "v5" else T.t("v6 Beta (ungetestet)")
 		b.toggle_mode = true
 		b.button_group = g
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -321,7 +333,7 @@ func paint() -> void:
 	var n := steps().size()
 	if step == 0:
 		(W["snr"] as Label).text = T.t("%d Schritte") % n
-		(W["stitle"] as Label).text = T.t("Montage v6 Beta – kurz")
+		(W["stitle"] as Label).text = T.t("Montage v6 – kurz") if std() else T.t("Montage v6 Beta – kurz")
 		(W["stext"] as Label).text = T.t("Schritt antippen: seine Teile leuchten im 3D.")
 		(W["next"] as Button).text = T.t("Montage starten") + " ▶"
 	else:
@@ -386,7 +398,7 @@ func banner(pv: VBoxContainer) -> void:
 func page(pv: VBoxContainer, tab: String) -> bool:
 	match tab:
 		"teile":
-			pv.add_child(UI.heading(T.t("Druckteile v6 Beta")))
+			pv.add_child(UI.heading(T.t("Druckteile v6") if std() else T.t("Druckteile v6 Beta")))
 			for t in D.get("teile", []):
 				var r := HBoxContainer.new()
 				pv.add_child(r)
@@ -401,7 +413,7 @@ func page(pv: VBoxContainer, tab: String) -> bool:
 				r.add_child(b)
 			return true
 		"einkauf":
-			pv.add_child(UI.heading(T.t("Einkauf v6 Beta (nur was neu ist)")))
+			pv.add_child(UI.heading(T.t("Einkauf v6 (Gehäuseteile; Elektronik wie 5.4)") if std() else T.t("Einkauf v6 Beta (nur was neu ist)")))
 			w._lbl(pv, tx(D.get("einkauf_hinweis")), UI.MUT)
 			var sum := 0.0
 			for b in D.get("einkauf", []):
@@ -413,12 +425,12 @@ func page(pv: VBoxContainer, tab: String) -> bool:
 			w._lbl(pv, T.t("Gesamt (Schätzung)") + ": ≈ %.2f" % sum, UI.TXT, true)
 			return true
 		"drucken":
-			pv.add_child(UI.heading(T.t("Druckdateien v6 Beta")))
+			pv.add_child(UI.heading(T.t("Druckdateien v6") if std() else T.t("Druckdateien v6 Beta")))
 			var br := HBoxContainer.new()
 			br.add_theme_constant_override("separation", 8)
 			pv.add_child(br)
 			var db := Button.new()
-			db.text = "⬇ " + T.t("Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)") % mb(pin().get("groesse", 0))
+			db.text = "⬇ " + (T.t("Alle Druckdaten v6 herunterladen (ZIP, %s MB)") if std() else T.t("Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)")) % mb(pin().get("groesse", 0))
 			UI.primary(db)
 			db.pressed.connect(download)
 			br.add_child(db)

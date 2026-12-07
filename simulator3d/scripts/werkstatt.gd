@@ -87,7 +87,13 @@ func _ready() -> void:
 	_mein_load()
 	einzel = EINZEL.new(self)
 	v6 = V6.new(self)
-	v6.on = str(mein.get("geh", "")) == "v6" and v6.ok()     # «Mein Bau»: the choice 5.4 / v6 beta of this computer
+	v6.on = _v6_ab_werk()
+
+
+func _v6_ab_werk() -> bool:
+	"""«Mein Bau»: the choice 5.4 / v6 of this computer («» = none: the standard; mw-v6standard: v6 when bau.json says so)"""
+	var gw := str(mein.get("geh", ""))
+	return (gw == "v6" or (gw == "" and V6.std())) and v6 != null and v6.ok()
 
 
 func is_open() -> bool:
@@ -754,7 +760,7 @@ func _title_text() -> String:
 	"""Modellname (v5.1 / v5.2) und automatisch «Stand MoveEye X.Y.Z» aus der laufenden Version (main.VERSION, Wunsch des Besitzers)"""
 	var t := T.t("Bauen – Gehäuse v%s") % ("5.3" if v53 else "5.2" if v52 else DATA.VERSION)
 	if v6 != null and v6.on:
-		t = T.t("Bauen – Gehäuse v6 Beta (ungetestet)")
+		t = T.t("Bauen – Gehäuse v6") if V6.std() else T.t("Bauen – Gehäuse v6 Beta (ungetestet)")
 	var ver := str(main.get("VERSION")) if main != null and main.get("VERSION") != null else ""
 	return t + ("  ·  " + T.t("Stand MoveEye %s") % ver if ver != "" else "")
 
@@ -811,6 +817,7 @@ func set_case(k: String) -> void:
 	if einzel != null and einzel.mode != "" and is_open():
 		einzel.set_mode("")
 	mein["geh"] = "v6" if k == "v6" else "v5"
+	mein["geh_gewaehlt"] = true                              # mw-v6standard: only an own choice wins over the standard
 	_mein_save()
 	v6.set_on(k == "v6")
 	sel = ""
@@ -981,6 +988,10 @@ func _mein_load() -> void:
 			mein["var"] = d.get("var", {}) if d.get("var", {}) is Dictionary else {}
 			mein["done"] = d.get("done", []) if d.get("done", []) is Array else []
 			mein["geh"] = "v6" if str(d.get("geh", "")) == "v6" else "v5"   # mw-werkstatt-v6-beta: 5.4 (standard) or v6 beta
+			# mw-v6standard: before, every save wrote «v5» even without a choice - only an own choice (geh_gewaehlt) counts
+			mein["geh_gewaehlt"] = bool(d.get("geh_gewaehlt", false))
+			if not mein["geh_gewaehlt"]:
+				mein["geh"] = "" if V6.std() else mein["geh"]
 
 
 func _mein_save() -> void:

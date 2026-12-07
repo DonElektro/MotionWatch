@@ -1,6 +1,6 @@
 extends SceneTree
 ## Test «Gehäuse v6 Beta» in «Bauen» im Simulator (ohne Bild, mw-werkstatt-v6-beta 01.12.2026, wie MoveEye 639wd):
-## ab Werk 5.4 (die 5.x-Teile, kein Beta-Hinweis), «v6 Beta» zeigt das eigene Modell, den Hinweis zum Nachmessen, Teile /
+## ab Werk 5.4 (die 5.x-Teile, kein Beta-Hinweis; mw-v6standard: ab Werk v6, wenn bau.json es sagt), «v6 Beta» zeigt das eigene Modell, den Hinweis zum Nachmessen, Teile /
 ## Einkauf / Drucken / Montage von v6 und blendet die 5.x-Teile aus; Teil anklicken, Schritt, zurück auf 5.4 (5.x unverändert);
 ## Download nur mit genau der Grösse + SHA-256 des Pins (eine veränderte Datei gilt nicht, ein Fehler lässt nichts liegen).
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/werkstatt_v6_test.gd"   (absoluter Pfad nötig)
@@ -79,14 +79,21 @@ func _teil1() -> void:
 	if FileAccess.file_exists(W.MEIN_PFAD):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(W.MEIN_PFAD))
 	W.mein = {"var": {}, "done": []}
-	W.v6.on = false
+	W.v6.on = W._v6_ab_werk()                         # mw-v6standard: what a computer without an own choice gets
 	W.set_meta("no_shell", true)
 	W.open()
 	var i: Dictionary = W.info()
-	eq("ab Werk 5.4", i["v6"]["on"], false)
-	yes("ab Werk 5.4: 5.x-Teile sichtbar (%d)" % int(i["visible"]), int(i["visible"]) > 20)
-	eq("ab Werk kein Beta-Hinweis", i["v6"]["warn"], false)
-	eq("Version 5.x", str(W.DATA.VERSION).begins_with("5."), true)
+	var std: bool = W.V6.std()
+	eq("ab Werk " + ("v6 (Standard)" if std else "5.4"), i["v6"]["on"], std)
+	eq("Gehäuse-Spur " + ("6.x" if std else "5.x"), str(W.DATA.VERSION).begins_with("6." if std else "5."), true)
+	if std:
+		eq("Standard v6: Hinweis sichtbar", i["v6"]["warn"], true)
+		eq("Standard v6: ältere Version 5.4 in den Daten", str((W.DATA.BAU.get("gehaeuse_standard", {}) as Dictionary).get("aeltere", {}).get("version", "")).begins_with("5.4"), true)
+		yes("Standard v6: Titel ohne «Beta»", str((W._w["title"] as Label).text).find("Beta") < 0 and str((W._w["title"] as Label).text).find("v6") >= 0)
+		i = W.control({"do": "case", "value": "v5"})
+		eq("5.4 (ältere Version) wählbar", i["v6"]["on"], false)
+	yes("5.4: 5.x-Teile sichtbar (%d)" % int(i["visible"]), int(i["visible"]) > 20)
+	eq("5.4: kein v6-Hinweis", i["v6"]["warn"], false)
 	var v5 := int(i["visible"])
 	i = W.control({"do": "case", "value": "v6"})
 	eq("v6 gewählt", i["v6"]["on"], true)
@@ -170,6 +177,16 @@ func _teil2() -> void:
 	eq("Wahl v6 bleibt in «Mein Bau»", str(W.mein.get("geh", "")), "v6")
 	W.control({"do": "case", "value": "v5"})
 	W.close()
+	# mw-v6standard: an old «Mein Bau» wrote «v5» with every save, also without a choice - only an own choice counts
+	for gw in [false, true]:
+		var f := FileAccess.open(W.MEIN_PFAD, FileAccess.WRITE)
+		f.store_string(JSON.stringify({"var": {}, "done": [], "geh": "v5", "geh_gewaehlt": gw}))
+		f.close()
+		W.mein = {"var": {}, "done": []}
+		W._mein_load()
+		var want := "v5" if (gw or not W.V6.std()) else ""
+		eq("alte «Mein Bau» (geh v5, gewählt %s)" % str(gw), str(W.mein.get("geh", "")), want)
+		eq("alte «Mein Bau»: ab Werk v6 nur ohne eigene Wahl (%s)" % str(gw), W._v6_ab_werk(), W.V6.std() and not gw)
 	for fn in [str(W.v6.pin()["datei"]), str(W.v6.pin()["datei"]) + ".part"]:
 		if FileAccess.file_exists(tmp.path_join(fn)):
 			DirAccess.remove_absolute(tmp.path_join(fn))
