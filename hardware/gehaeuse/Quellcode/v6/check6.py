@@ -8,6 +8,7 @@ kollision  – bewegte Teile (Kopf, Halter, Bügel links / rechts, Drehteller) g
 wand       – kleinste Wandstärke je Teil (Methode druckcheck52.thickness, grob: Raster 0,25 / 0,5 mm), Grenze 1,6 mm.
 wand_fein  – dieselben Stellen mit echten Sehnen (Schritt 0,1 mm, höchstens 8000 Stellen je Teil) nachgemessen, dünne Wände von Kanten getrennt.
 ueberhang  – je Teil in Druckrichtung: Inseln (Teile, die in der Luft beginnen) und Flächen ohne Auflage (> 4 mm²).
+luefter    – Runde 12: Lüfterhalter, Luftkanal und Lüfter gegen Unterteil, Deckel, Pi-5-Bauteile (Zeichnung) und Innenleben.
 passung    – Lager, Rohr, Stift, Einsätze, Schrauben: Bohrung im Modell gemessen gegen das Sollmass.
 bauraum    – Grösse jedes Teils in Druckrichtung gegen 220 × 220 mm (Ziel des Besitzers) und 256 × 256 (X2D).
 Ergebnis zusätzlich in ../../Druckdateien_v6_Test/Pruefung_v6.txt
@@ -24,7 +25,7 @@ sys.path.insert(0, HERE)
 import v6_druck as d                       # noqa: E402
 import v6_entwurf as e                     # noqa: E402
 import csg                                 # noqa: E402
-from csg import R, T, U, box               # noqa: E402
+from csg import I, R, T, U, box            # noqa: E402
 import pantilt as pt                       # noqa: E402
 
 LOG = []
@@ -288,11 +289,58 @@ def passung():
     out("  Kabel-Durchlass Rohr 10 × 1: Ø8 (Lampen 2 × 2 Litzen + LED 2–4 Litzen AWG 24–26: ca. 9 mm² von 50 mm²)")
 
 
+# ------------------------------------------------------------------ Runde 12: Lüfterhalter + Luftkanal
+def luefter(drucken=True, step=0.4):
+    """Runde 12: Abstände von Lüfterhalter (20), Luftkanal (21) und Lüfter zu allem Festen in der Nähe (Unterteil, Deckel,
+    Bauteile des Pi 5 nach der Zeichnung, Innenleben-Dummies). Punkte im Material (Raster step), KD-Baum; negativ = Überschneidung.
+    Gewollte Berührungen (Lüfter liegt an der Platte, Stifte in den Löchern, Klipsfüsse in der Platine, Schürze an der Platte)
+    werden nicht geprüft. -> {Paar: Abstand mm}"""
+    if e.V6_RUNDE < 12:
+        return {}
+    g = e.l12_geo()
+    ii = e.internals_r3()
+    hu = e.pi_huellen_r12()
+    reg = box(55, 140, 65, 140, 44, 95)                      # Bereich um Pi, Lüfter und Einlass
+    neu = {"20 Halter": d.teil_luefterhalter() if hasattr(d, "teil_luefterhalter") else e.part_luefterhalter_r12(),
+           "21 Kanal": e.part_luftkanal_r12(), "Lüfter": ii["cooler"]}
+    fest = {"Unterteil": I(d.teil_unterteil(), reg), "Deckel": I(d.teil_deckel(), reg)}
+    fest.update({"Pi " + k: v for k, v in hu.items()})
+    for k in ("gpio", "csi", "pi_ports", "hub", "pca", "fanplug"):
+        fest["Dummy " + k] = I(ii[k], reg)
+    # Platine selbst: nur ausserhalb der Klipsfüsse (die stecken gewollt darin)
+    pcb = e.box(e.R3_PI_X0, e.R3_PI_X0 + e.PI_L, e.R3_PI_Y0, e.R3_PI_Y0 + e.PI_W, e.R3_PI_Z, e.R3_PI_Z + e.PI5_PCB_T)
+    fest["Pi Platine"] = e.D(pcb, *[e.cyl_z(x, y, e.R3_PI_Z - 1, e.R3_PI_Z + 3, 5.0) for x, y in g["posts"]])
+    ohne = {("Lüfter", "Pi Platine")}
+    pts = {k: surf(v, step) for k, v in neu.items()}
+    res = {}
+    for a, Pa in pts.items():
+        for b, nb in fest.items():
+            if (a, b) in ohne or not len(Pa):
+                continue
+            Pb = surf(nb, step if not b.startswith(("Unterteil", "Deckel")) else 0.6)
+            if not len(Pb):
+                continue
+            dd = float(cKDTree(Pb).query(Pa)[0].min())
+            depth = float(-nb.sdf(Pa).min())
+            res[f"{a} ↔ {b}"] = round(-depth if depth > 0.15 else dd, 1)
+    # Kanal ↔ Lüfter (Schürze reicht über den Lüfterrand), Halter-Stifte ↔ Lüfter sind gewollt
+    res["21 Kanal ↔ Lüfter"] = round(float(cKDTree(pts["Lüfter"]).query(pts["21 Kanal"])[0].min()), 1)
+    res["Lüfter unten ↔ SoC oben"] = round(g["fb"] - (g["pz"] + e.PI5_SOC_H), 1)
+    res["Kanal oben ↔ Deckel innen"] = round(e.R3_TOPZ - g["zt"], 1)
+    if drucken:
+        out("== Runde 12: Lüfterhalter / Luftkanal / Lüfter gegen Gehäuse, Pi 5 (Zeichnung) und Innenleben (Raster %.1f mm,"
+            " negativ = Überschneidung; Soll ≥ 0,5, Mündung ↔ Unterteil gewollt 0,5)" % step)
+        for k, v in sorted(res.items(), key=lambda r: r[1]):
+            flag = "OK" if v >= 0.5 else ("knapp" if v >= 0.0 else "ÜBERSCHNEIDUNG")
+            out(f"  {v:6.1f}  {k:42s} {flag}")
+    return res
+
+
 if __name__ == "__main__":
-    sel = sys.argv[1:] or ["passung", "bauraum", "kollision", "wand_fein", "ueberhang"]
+    sel = sys.argv[1:] or ["passung", "bauraum", "kollision", "luefter", "wand_fein", "ueberhang"]
     t0 = time.time()
     for s in sel:
-        {"kollision": kollision, "wand": wand, "wand_fein": wand_fein, "ueberhang": ueberhang, "passung": passung, "bauraum": bauraum}[s]()
+        {"kollision": kollision, "luefter": luefter, "wand": wand, "wand_fein": wand_fein, "ueberhang": ueberhang, "passung": passung, "bauraum": bauraum}[s]()
     out("fertig in %.0f s" % (time.time() - t0))
     os.makedirs(d.OUT, exist_ok=True)
     with open(os.path.join(d.OUT, "Pruefung_v6.txt"), "a", encoding="utf-8") as fh:

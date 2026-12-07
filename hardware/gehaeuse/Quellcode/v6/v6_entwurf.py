@@ -1070,7 +1070,7 @@ R3_OUT_W, R3_OUT_D = R3_OUT_X1 - R3_OUT_X0, R3_LY + 2 * R3_WALL
 # Bereich der bewegten Teile: huelle_r4() (Pan ±90°, Neigung ±70°, bis 55 mm über dem Deckel). Der Lampenhalter reicht bei
 # Pan ±90° nach hinten (r 76 mm um die Pan-Achse); die Klemme liegt darum ≥ 86 mm hinter der Achse.
 # Runde 3 bleibt erzeugbar mit V6_RUNDE=3.
-V6_RUNDE = int(os.environ.get("V6_RUNDE", "11"))
+V6_RUNDE = int(os.environ.get("V6_RUNDE", "12"))   # Runde 12: Lüfterhalter + Luftkanal (07.12.2026)
 HOEHE_RESERVE = 8.0                      # Reserve über der ANGENOMMENEN Höhe X1206 + Akkus (28 mm): Pi sitzt 8 mm höher
 PAN_LIMIT_R4 = 90.0                      # Standard pan_limit (MoveEye) – die Klemme passt auch bei ±135° (geprüft)
 R4_LOOP_HOOK = (157.5, 44.0)             # Kabelhaken an einem kurzen Arm am Drehteller (r 34 -> 44): Winkel (Pan-Koord.), Radius
@@ -1850,6 +1850,165 @@ if V6_RUNDE >= 10:
     LH_TOP = kl_geo()["zt"] + 3.0
 
 
+# ======================= RUNDE 12: LÜFTERHALTER + LUFTKANAL (Besitzer 07.12.2026 ✅) =============
+# Der Besitzer hat nur einen Axiallüfter 30 × 30 × 7,5 (Lochabstand 24, Löcher Ø3,3, 4-polig an FAN des Pi 5) – kein Active
+# Cooler, kein Kühlkörper. Zwei neue Druckteile, das Gehäuse (alle bestehenden Teile) bleibt unverändert:
+#   20 Lüfterhalter: Platte ÜBER dem Lüfter (Lüfter hängt darunter, bläst nach unten auf den SoC), 4 Klipsstifte durch die
+#      Lüfterlöcher, 2 Arme mit Klipsfüssen (Push-Pins) in die 2 Löcher des Active Coolers – alle Stifte zeigen nach unten,
+#      darum druckt das Teil umgedreht (Platte auf dem Bett) ohne Stützen.
+#   21 Luftkanal: von oben auf die Platte gesteckt (Schürze mit 2 Rastnasen, abziehbar), führt Frischluft vom bestehenden
+#      Einlass R3_IN (rechte Wand, Regendach) zur Ansaugseite. Warme Luft geht unter dem Lüfter frei zum Auslass links.
+# Pi-Koordinaten (xp, yp) wie die offizielle Zeichnung: Ursprung Ecke USB-C/HDMI-Kante × microSD-Kante, +xp zu Ethernet/USB,
+# +yp zur GPIO-Leiste; z ab Oberkante Platine. Im Gehäuse liegt der Pi mit den Buchsen nach vorne (−x), GPIO links (−y):
+#   x = R3_PI_X0 + 85 − xp,  y = R3_PI_Y0 + 56 − yp.
+# QUELLE der Masse: Raspberry Pi 5 mechanical drawing (Raspberry Pi Ltd, RP-008347-DS-1): Platine 85 × 56, Löcher Ø2,7 auf
+# 58 × 49, Kühler-Löcher Ø3 je 6 mm innen neben Loch 1 und Loch 4 -> (3,5 / 9,5) und (61,5 / 46,5). Lage SoC und der Stecker
+# (FAN, CAM/DISP, GPIO …) aus der Auswertung der Zeichnung + des offiziellen STEP-Modells in github.com/59psi/SporePrint
+# (models/lib/pi5_dims.scad). Höhe SoC 2,0: ANNAHME (Abstand Lüfter ↔ SoC ca. 3 mm).
+R12 = V6_RUNDE >= 12
+PI5_KUEHL_LOECHER = [(3.5, 9.5), (61.5, 46.5)]   # Zeichnung: Ø3, 6 mm innen neben den Befestigungslöchern 1 und 4
+PI5_KUEHL_D = 3.0
+PI5_SOC = (33.05, 24.01)                         # BCM2712 Mitte (17 × 14,5)
+PI5_SOC_H = 2.0                                  # ANNAHME: Oberkante SoC über der Platine
+PI5_PCB_T = 1.6                                  # wie das Modell (echt 1,34–1,41: Klipsfuss hat dann 0,2–0,3 Spiel)
+PI5_OBEN = {                                     # Hüllen auf der Platine (xp0, xp1, yp0, yp1, h) – nur für die Prüfung
+    "usbc": (6.80, 15.60, -1.35, 6.00, 3.2), "hdmi0": (22.50, 29.10, -1.70, 6.90, 3.4), "hdmi1": (35.90, 42.50, -1.70, 6.90, 3.4),
+    "rtc_bat": (16.96, 20.98, 3.30, 6.20, 4.4), "uart": (29.64, 34.96, 2.30, 5.50, 4.4),
+    "cam_disp0": (47.19, 50.15, 0.70, 16.20, 4.1), "cam_disp1": (53.39, 56.31, 0.70, 16.20, 4.1),
+    "poe": (59.0, 64.0, 7.0, 12.0, 8.5), "gpio": (7.08, 57.82, 49.96, 54.93, 8.56), "fan_hdr": (65.30, 69.70, 40.30, 47.70, 4.3),
+    "j_tr": (65.20, 68.30, 49.0, 55.0, 4.5), "led": (0.0, 1.8, 11.7, 14.9, 1.5), "button": (0.4, 3.05, 16.1, 20.7, 3.3),
+    "pcie_fpc": (1.24, 5.40, 24.74, 35.24, 4.1), "ethernet": (66.37, 88.05, 2.22, 18.22, 13.88),
+    "usb3": (70.47, 88.30, 21.74, 36.33, 16.42), "usb2": (70.33, 88.30, 39.67, 54.25, 16.42),
+    "soc": (33.05 - 8.5, 33.05 + 8.5, 24.01 - 7.25, 24.01 + 7.25, 2.0)}
+FAN_W, FAN_H, FAN_LOCH, FAN_LOCH_D = 30.0, 7.5, 24.0, 3.3   # Lüfter des Besitzers
+FAN_C_PI = (31.0, 24.0)                          # Lüftermitte (xp, yp): über dem SoC, 2 mm Richtung microSD (Klipsstift
+#                                                  unten weg vom Stecker CAM/DISP 0)
+FAN_LUFT_SOC = 3.0                               # Lüfter-Unterseite ↔ SoC
+LH12_PL = 34.0                                   # Platte über dem Lüfter (quadratisch), 2 dick, Öffnung Ø28
+LH12_T = 2.0
+LH12_OEFF = 28.0
+LH12_ARM_B = 5.0                                 # Arme zu den Klipsfüssen
+LH12_POST_D, LH12_FUSS_D, LH12_FUSS_H = 5.5, 4.2, 2.0   # Säule, unten schmaler Fuss (Platz neben LED / Stecker)
+STIFT_D, STIFT_RAST_D, STIFT_RAST_H, STIFT_SPITZE, STIFT_SCHLITZ = 3.0, 3.7, 0.8, 1.0, 0.6   # Klipsstifte Lüfter (Loch Ø3,3)
+KF_D, KF_RAST_D, KF_RAST_H, KF_SPITZE, KF_SCHLITZ = 2.8, 3.6, 0.8, 1.2, 0.6   # Klipsfüsse Pi (Loch Ø3,0)
+LK12_W = 1.6                                     # Wand Luftkanal
+LK12_SPIEL = 0.2                                 # Schürze innen 34,4 über der Platte 34
+LK12_RAST = 0.35                                 # Rastnasen innen an der Schürze (rasten unter der Platte ein)
+LK12_MUND_X = (85.0, 117.7)                      # Mündung an der rechten Wand (aussen): Deckelschraube (80 / 128,5) bleibt 1 mm frei
+LK12_WAND_LUFT = 0.5                             # Mündung ↔ Innenseite rechte Wand
+
+
+def pi2w(xp, yp):
+    """Pi-Koordinaten (Zeichnung) -> Gehäuse x, y"""
+    return R3_PI_X0 + PI_L - xp, R3_PI_Y0 + PI_W - yp
+
+
+def l12_geo():
+    pz = R3_PI_Z + PI5_PCB_T                      # Oberkante Platine
+    fb = pz + PI5_SOC_H + FAN_LUFT_SOC            # Lüfter unten
+    ft = fb + FAN_H
+    cx, cy = pi2w(*FAN_C_PI)
+    posts = [pi2w(*h) for h in PI5_KUEHL_LOECHER]
+    zt = R3_IN[3] + 1.0                           # Kanal innen bis 1 mm über den Einlass
+    return dict(pz=pz, pb=R3_PI_Z, fb=fb, ft=ft, pl0=ft, pl1=ft + LH12_T, cx=cx, cy=cy, posts=posts,
+                zt_in=zt, zt=zt + LK12_W, boden0=ft + LH12_T + 0.5, boden1=ft + LH12_T + 0.5 + LK12_W,
+                y_wand=R3_LY - LK12_WAND_LUFT)
+
+
+def _klipsstift(x, y, z_oben, d, rast_d, rast_z, rast_h, spitze, schlitz, schlitz_oben, winkel=0.0):
+    """Stift nach unten: Schaft Ø d von z_oben bis zur Rastnase (Fangkante bei rast_z, oben waagrecht), Nase rast_h hoch,
+    dann Spitze (Kegel). Schlitz von der Spitze bis schlitz_oben (federt beim Einstecken)."""
+    z_n1 = rast_z - rast_h
+    z_tip = z_n1 - spitze
+    body = U(cyl_z(x, y, rast_z - 0.01, z_oben, d, fn=32),
+             cyl_z(x, y, z_n1, rast_z, rast_d, fn=32),
+             T([x, y, z_tip], Cyl(spitze + 0.01, r1=d / 2 - 0.35, r2=rast_d / 2, fn=32)))
+    sl = T([x, y, 0], R([0, 0, winkel], box(-rast_d, rast_d, -schlitz / 2, schlitz / 2, z_tip - 1, schlitz_oben)))
+    return body, sl
+
+
+def _arm(p, q, b, z0, z1):
+    """gerader Arm Breite b von p nach q (x, y), z0..z1"""
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    L = math.hypot(dx, dy)
+    return T([p[0], p[1], 0], R([0, 0, math.degrees(math.atan2(dy, dx))], box(0, L, -b / 2, b / 2, z0, z1)))
+
+
+def part_luefterhalter_r12():
+    """20 Lüfterhalter (Gehäuse-Koordinaten): Platte über dem Lüfter, 4 Klipsstifte durch den Lüfter, 2 Säulen mit
+    Klipsfüssen in die Kühler-Löcher des Pi 5."""
+    g = l12_geo()
+    cx, cy, pl0, pl1 = g["cx"], g["cy"], g["pl0"], g["pl1"]
+    plate = T([cx, cy, pl0], RBox(LH12_PL, LH12_PL, LH12_T, 3.0))
+    add, cut = [plate], [cyl_z(cx, cy, pl0 - 1, pl1 + 1, LH12_OEFF)]
+    for (px, py) in g["posts"]:
+        add.append(_arm((cx, cy), (px, py), LH12_ARM_B, pl0, pl1))
+        add.append(cyl_z(px, py, g["pz"] + LH12_FUSS_H, pl1, LH12_POST_D, fn=40))
+        add.append(cyl_z(px, py, g["pz"], g["pz"] + LH12_FUSS_H + 0.01, LH12_FUSS_D, fn=40))
+        b, s = _klipsstift(px, py, g["pz"] + 0.01, KF_D, KF_RAST_D, g["pb"] - 0.05, KF_RAST_H, KF_SPITZE, KF_SCHLITZ,
+                           g["pz"] + 1.0, winkel=math.degrees(math.atan2(cy - py, cx - px)) + 90.0)
+        add.append(b); cut.append(s)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = cx + sx * FAN_LOCH / 2, cy + sy * FAN_LOCH / 2
+            b, s = _klipsstift(x, y, pl0 + 0.01, STIFT_D, STIFT_RAST_D, g["fb"] - 0.15, STIFT_RAST_H, STIFT_SPITZE, STIFT_SCHLITZ,
+                               g["fb"] + 4.5, winkel=45.0 * sx * sy)
+            add.append(b); cut.append(s)
+    body = U(*add)
+    # Öffnung nur in der Platte (die Arme führen bis in die Mitte und werden dort mit ausgeschnitten)
+    return D(body, *cut)
+
+
+def _l12_arm_kerben(g, dz0, dz1, extra=0.5):
+    return [_arm((g["cx"], g["cy"]), p, LH12_ARM_B + 2 * extra, dz0, dz1) for p in g["posts"]]
+
+
+def part_luftkanal_r12():
+    """21 Luftkanal (Gehäuse-Koordinaten): Haube über der Platte (Schürze rastet unter der Platte ein) + Kanal zur Mündung an
+    der rechten Wand vor dem Einlass R3_IN. Unten offen über der Ansaugseite, Boden nur im Kanal."""
+    g = l12_geo()
+    cx, cy = g["cx"], g["cy"]
+    hi = LH12_PL / 2 + LK12_SPIEL                 # Schürze innen (halbe Breite)
+    ho = hi + LK12_W
+    z_s0 = g["pl0"] - 1.5                         # Schürze reicht 1,5 unter die Platte (über den Lüfterrand)
+    mx0, mx1 = LK12_MUND_X
+    hood = box(cx - ho, cx + ho, cy - ho, cy + ho, z_s0, g["zt"])
+    chan = box(mx0, mx1, cy, g["y_wand"], g["boden0"], g["zt"])
+    cut = [box(cx - hi, cx + hi, cy - hi, cy + hi, z_s0 - 1, g["zt_in"]),
+           box(mx0 + LK12_W, mx1 - LK12_W, cy - hi + 6.0, g["y_wand"] + 1, g["boden1"], g["zt_in"])]
+    cut += _l12_arm_kerben(g, z_s0 - 1, g["pl1"] + 0.3)
+    body = D(U(hood, chan), *cut)
+    nasen = []                                    # Rastnasen an den Seiten ±x (Arme gehen über die Ecken weg)
+    for sx in (-1, 1):
+        x0 = cx + sx * hi
+        nasen.append(box(*sorted([x0, x0 - sx * LK12_RAST]), cy - 6.0, cy + 6.0, g["pl0"] - 1.0, g["pl0"] - 0.2))
+    return U(body, *nasen)
+
+
+def luefter_dummies_r12():
+    """Lüfter 30 × 30 × 7,5 (hängt am Halter) + Stecker an FAN – nur zum Ansehen / für die Prüfung"""
+    g = l12_geo()
+    cx, cy = g["cx"], g["cy"]
+    fan = D(T([cx, cy, g["fb"]], RBox(FAN_W, FAN_W, FAN_H, 1.5)), cyl_z(cx, cy, g["fb"] + 0.8, g["ft"] + 1, 28.0),
+            *[cyl_z(cx + sx * FAN_LOCH / 2, cy + sy * FAN_LOCH / 2, g["fb"] - 1, g["ft"] + 1, FAN_LOCH_D) for sx in (-1, 1) for sy in (-1, 1)])
+    fan = U(fan, cyl_z(cx, cy, g["fb"] + 0.8, g["ft"] - 0.3, 13.0),
+            *[_arm((cx, cy), (cx + 14.0 * math.cos(math.radians(a)), cy + 14.0 * math.sin(math.radians(a))), 2.0, g["fb"], g["fb"] + 0.8)
+              for a in (45, 135, 225, 315)])
+    x0, x1, y0, y1, h = PI5_OBEN["fan_hdr"]
+    (ax, ay), (bx, by) = pi2w(x0, y0), pi2w(x1, y1)
+    plug = box(min(ax, bx), max(ax, bx), min(ay, by), max(ay, by), g["pz"], g["pz"] + 6.0)
+    return {"fan": fan, "fanplug": plug}
+
+
+def pi_huellen_r12():
+    """Hüllen der Bauteile auf dem Pi 5 nach der Zeichnung (für die Prüfung der Lüfterteile)"""
+    pz = R3_PI_Z + PI5_PCB_T
+    out = {}
+    for k, (x0, x1, y0, y1, h) in PI5_OBEN.items():
+        (ax, ay), (bx, by) = pi2w(x0, y0), pi2w(x1, y1)
+        out[k] = box(min(ax, bx), max(ax, bx), min(ay, by), max(ay, by), pz, pz + h)
+    return out
+
 
 def festigkeit_r7(n_sturz=300.0):
     """Runde 7: Halter zwischen zwei Lagern (innen Rohr 10 × 1 / 61800, aussen Stift Ø5 / 685 in der Stütze).
@@ -2053,6 +2212,12 @@ def internals_r3():
     d["gpio"] = U(box(px + 25, px + 83, py + 1, py + 6, pt_, pt_ + 8.5),                                 # Stiftleiste (FOTO)
                   box(px + 25, px + 83, py + 1, py + 6, pt_ + 8.5, pt_ + 20))                             # Dupont-Stecker + Kabel
     d["cooler"] = box(px + 46, px + 84, py + 9, py + 48, pt_, R3_COOL_TOP)                               # FOTO (Lüfter hinten)
+    if V6_RUNDE >= 12:                       # Runde 12: kein Active Cooler, sondern Lüfter 30 × 30 im Halter 20 + Luftkanal 21
+        ld = luefter_dummies_r12()
+        d["cooler"] = ld["fan"]
+        d["fanplug"] = ld["fanplug"]
+        d["fanholder"] = part_luefterhalter_r12()
+        d["duct"] = part_luftkanal_r12()
     d["csi"] = U(box(px + 24, px + 34, py + 52, py + PI_W, pt_, pt_ + 3),                                 # CAM/DISP 0 / 1 (FOTO)
                  box(px + 22, px + 36, py + PI_W, R3_LY - 1.0, pt_, pt_ + 0.6),                         # Flachkabel nach rechts …
                  box(px + 22, px + 36, R3_LY - 2.0, R3_LY - 1.4, pt_, R3_TOPZ - 2))                       # … an der Wand hoch

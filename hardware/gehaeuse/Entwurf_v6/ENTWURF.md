@@ -1,4 +1,4 @@
-# Gehäuse v6 – Entwurf Runde 1–11 und Druckfassung Beta (30.11. – 06.12.2026)
+# Gehäuse v6 – Entwurf Runde 1–12 und Druckfassung Beta (30.11. – 07.12.2026)
 
 **Entwurf + Beta-Druckfassung (ungetestet).** Kein Release, `bau.json` und die Bau-Infos von v5 bleiben unverändert (Bau-Infos v6 ab Runde 11 nachgezogen); die Beta-STL
 liegen in [`../Druckdateien_v6_Test/`](../Druckdateien_v6_Test/LIESMICH.md).
@@ -7,11 +7,56 @@ lesend; für die neue Kamera-Lage setzt sie zwei Werte von pantilt nur während 
 
 > Name: Im Archiv gibt es schon ein altes «PanTilt v6» (22.10.2026, ältere Linie). «v6» ist hier nur ein Arbeitsname.
 
-Im Ordner `Quellcode/v6/`: Standard ist jetzt Runde 11 (`V6_RUNDE=11`, Runde 10 mit `V6_RUNDE=10`, Runde 9 mit `V6_RUNDE=9`, Runde 8 mit `V6_RUNDE=8`); die Bilder der Runde 7 mit
+Im Ordner `Quellcode/v6/`: Standard ist jetzt Runde 12 (`V6_RUNDE=12`, Runde 11 mit `V6_RUNDE=11`, Runde 10 mit `V6_RUNDE=10`, Runde 9 mit `V6_RUNDE=9`, Runde 8 mit `V6_RUNDE=8`); die Bilder der Runde 7 mit
 `V6_RUNDE=7 V6_OUT=<ordner> python3 v6_entwurf.py bilder` (ca. 8 Min.; ältere Runden mit `V6_RUNDE=6 / 5 / 4 … bilder`), `… festigkeit` (Rohr / Nabe / Lager), Runde 3 mit `V6_RUNDE=3 … bilder_r3`), `… kabel` (Abstände Klemme / Schlaufe ↔ Kopf und Halter), `… bilder_r2`,
 `… bilder_r1`; `python3 v6_entwurf.py masse_r3` (Schwerpunkt + Haltemoment Runde 3), `… kopf` (passen die Platinen in den
 Kopf?), `… masse` / `… balance` (Runde 1 / 2). Runde 3 rechnet mit dem Kopf 66 × 64; `bilder_r1`, `bilder_r2`, `masse`
 wählen den alten Kopf 58 × 58 selbst (sonst `V6_KOPF=v5`).
+
+## Runde 12 (07.12.2026): Lüfterhalter + Luftkanal für den Lüfter 30 × 30
+
+**Auftrag des Besitzers (✅ 07.12.2026):** Er hat nur einen **Axiallüfter 30 × 30 × 7,5** (Lochabstand 24, Löcher Ø3,3, 4-polig
+an der Buchse FAN des Pi 5, der Pi regelt) – kein Active Cooler, kein Kühlkörper. Zwei neue Druckteile, **das Gehäuse und alle
+bestehenden Teile bleiben unverändert** (Teile 01–19 Runde 11 ↔ 12 geometrisch verglichen: gleich). Quelle: `v6_entwurf.py`
+Abschnitt «RUNDE 12» (`R12`, `PI5_…`, `FAN_…`, `LH12_…`, `LK12_…`), Bilder / Zahlen `python3 v6_luefter12.py bilder | zahlen`,
+Prüfung `python3 check6.py luefter`.
+
+| ![](luefter12/luefter12_1_Gesamtansicht.png) | 1 · Gesamtansicht: Lüfter im Halter (20), Luftkanal (21) zum Einlass |
+|---|---|
+| ![](luefter12/luefter12_2_Draufsicht_Masse.png) | 2 · Draufsicht Pi 5 mit Massen (Koordinaten der offiziellen Zeichnung) und Abständen |
+| ![](luefter12/luefter12_3_Schnitt_Luftweg.png) | 3 · Schnitt: Luftweg Einlass → Kanal → Lüfter → SoC |
+| ![](luefter12/luefter12_4_Druckteile.png) | 4 · Teile 20 + 21 in Druckrichtung (beide umgedreht, ohne Stützen) |
+
+- **Masse des Pi 5 (Quelle):** Raspberry Pi 5 mechanical drawing (Raspberry Pi Ltd, RP-008347-DS-1, «Ø3, 6 mm innen neben
+  Loch 1 und Loch 4»): Kühler-Löcher **Ø3 bei (3,5 / 9,5) und (61,5 / 46,5)** (Ursprung Ecke USB-C-Kante × microSD-Kante, x zu
+  Ethernet / USB, y zur GPIO-Leiste). Lage SoC (33,05 / 24,01, 17 × 14,5), Stecker FAN, CAM/DISP, GPIO usw. aus der Auswertung
+  der Zeichnung und des offiziellen STEP-Modells in github.com/59psi/SporePrint (`models/lib/pi5_dims.scad`). Die
+  Pi-Zeichnung selbst konnte hier nicht geladen werden (Netz gesperrt); die Zahlen der Zeichnung (Ø2,7, Ø3, 6, 6, 58, 49 …)
+  stimmen mit dieser Auswertung überein. **ANNAHME:** Höhe SoC 2,0 mm, Platine 1,6 (echt 1,34–1,41).
+- **20 Lüfterhalter** (ASA oder PETG, 100 %, ca. 2,4 g): Platte 34 × 34 × 2 mit Öffnung Ø28 **über** dem Lüfter; der Lüfter
+  hängt darunter und bläst nach unten auf den SoC. **4 Klipsstifte** Ø3,0 (Schlitz 0,6, Rastnase Ø3,7) durch die Lüfterlöcher
+  Ø3,3 – rasten unter dem Lüfter ein, ohne Werkzeug. **2 Arme** zu Säulen Ø5,5 (unten Fuss Ø4,2, 2 mm hoch: Platz neben LED und
+  USB-C) mit **Klipsfüssen** Ø2,8 (Schlitz 0,6, Rastnase Ø3,6, Spitze) in die 2 Kühler-Löcher Ø3. Lüfter-Unterseite 5,0 mm über
+  der Platine = **3 mm über dem SoC**. Lüftermitte (31 / 24): über dem SoC, 2 mm Richtung microSD, damit der Klipsstift unten
+  rechts 2,2 mm vom Stecker CAM/DISP 0 wegbleibt. Alle Stifte zeigen nach unten: **umgedreht gedruckt** (Platte auf dem Bett),
+  ohne Stützen, keine Überhänge.
+- **21 Luftkanal** (ASA oder PETG, ca. 7 g): Haube mit Schürze **von oben auf die Platte gesteckt** (2 Rastnasen 0,35 rasten unter
+  der Platte ein, Kerben für die Arme) – abziehbar, dann sind Pi und SD frei. Kanal zur Mündung x 85–117,7 an der rechten Wand
+  (0,5 mm Luft) vor dem bestehenden Einlass `R3_IN` (mit Regendach): 5 der 7 Schlitze ganz, einer halb (die Deckelschraube bei
+  x 80 lässt links keinen Platz). Kanalboden 1,6 über dem Arm, innen 7,8 hoch, oben z 76,6 → **14,4 mm frei** bis zum Deckel.
+  Gedruckt **umgedreht** (Dach auf dem Bett), der Kanalboden ist eine Brücke von 30 mm (ohne Stützen).
+- **Luftweg:** Frischluft durch den Einlass → Kanal → Lüfter → auf den SoC; die warme Luft geht unter dem Lüfter seitlich weg und
+  frei zum Auslass links (`R3_OUT`). Der Einlass hat ca. 5 × 2,8 × 8 ≈ 110 mm² im Kanal – kleiner als die Lüfterfläche; reicht
+  für den geregelten Lüfter vermutlich, sonst Kanal nur aufstecken ohne Dichtung an der Wand (zieht dann auch Innenluft).
+- **Prüfung** (`check6.py luefter`, Raster 0,4): kleinste Abstände Halter ↔ Platine 0,6 (Fuss steht gewollt auf), Kanal ↔
+  Unterteil 1,0 (Mündung), Halter ↔ LED 1,2, ↔ Stecker FAN / Dupont-GPIO 1,5, Lüfter ↔ CAM/DISP 0 2,2, Kanal ↔ Lüfter 2,6,
+  Lüfter ↔ SoC 3,0; keine Überschneidung. Wand / Überhang: siehe `Pruefung_v6.txt` (dünn sind nur die geschlitzten Stifte und
+  die Rastnasen – gewollt).
+- **Material:** ASA (oder PETG) wegen der Wärme über der CPU, **nicht PLA**. Neu zu kaufen: nichts (Lüfter vorhanden).
+- **Nicht geprüft:** nichts gedruckt; Rastung der Stifte (Schlitz 0,6 – je nach Drucker zu streng / zu locker), Halt der
+  Klipsfüsse in der echten Platine (1,34–1,41 statt 1,6: 0,2–0,3 mm Spiel nach oben), Kühlleistung nicht gemessen.
+  **Nachmessen:** Lage der 2 Kühler-Löcher am eigenen Pi (Abstand zu den Befestigungslöchern 6 mm), Lüfter (30 × 30 × 7,5,
+  Lochabstand 24, Ø3,3, gehen die Löcher ganz durch?), Länge des Lüfterkabels bis FAN (ca. 45 mm Luftlinie).
 
 ## Runde 11 (06.12.2026): Sterne geschraubt, Linse auch vor IR, Klotz mit Taschen, Bau-Infos v6 nachgezogen
 
@@ -199,7 +244,9 @@ Platten, Bilder), Prüfung `../Quellcode/v6/check6.py` (Kollision, Wandstärke f
 Druckplatten (3MF) und Bilder nur im Beta-ZIP «MoveEye_Gehaeuse_v6_Beta.zip» (für die MoveEye-Werkstatt «Bauen», nicht im
 Repository): 42 Dateien, 17'160'457 Bytes, SHA-256 `1f04f9414ec44f4b4acc63abd7f9180d569c2e2773bb956c69f378de43f6d990`
 (Stand Runde 9). · **geh6-beta-4 (Runde 11, Stand 49fd9c8b):** 49 Dateien (dazu Teil 19, Bilder Runde 11, Ordner `Alu_Klotz/`),
-17'492'631 Bytes, SHA-256 `ace93880e6002cc541c3f2d2063649a7a1d4a275f5cceb597b241d3c658bcff1` (Zweig `geh6-beta4-daten`, kommt mit MoveEye 4.44.0).
+17'492'631 Bytes, SHA-256 `ace93880e6002cc541c3f2d2063649a7a1d4a275f5cceb597b241d3c658bcff1` (Zweig `geh6-beta4-daten`, kommt mit MoveEye 4.44.0). · **geh6-beta-5 (Runde 12, Zweig `geh-v6-luefter`):** 55 Dateien (dazu
+Teile 20 + 21, Platte D neu, Bilder Runde 12), 19'048'404 Bytes, SHA-256
+`fe7b9205e97cb47d84ab2c585f075c19f9a76344ae35ca49bdf8803a7f648988` (Daten-Zweig `real-v6-luefter`, kommt mit dem nächsten MoveEye-Release).
 
 Ergebnis `check6.py` (Kasten innen 175; Abstände über Punkte IM Material, Raster 1 mm, ca. ± 1 mm):
 

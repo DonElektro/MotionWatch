@@ -13,6 +13,13 @@
 4. **Vorne:** Weitwinkel-Kamera mit 4 × M2 × 4 an die Dome hinter dem Trichter, IR-Modul 120°, PIR und Mikrofon wie v5.2;
    Lautsprecher in den Ring über dem Gitter. USB-Soundkarte / Mikrofon mit Winkeladaptern vorne am Pi.
 5. **Kamera-Flachkabel** rechts neben dem Pi hoch, unter dem Deckel nach hinten zur Kammklemme.
+5a. **Lüfter (Runde 12, Teile 20 + 21):** Lüfter 30 × 30 × 7,5 mit der Blasrichtung nach unten (Seite mit Aufkleber /
+   Streben meist unten) von unten auf die 4 Klipsstifte des **Lüfterhalters (20)** drücken, bis alle 4 einrasten. Halter mit
+   den 2 Klipsfüssen über die 2 Kühler-Löcher Ø3 neben dem SoC setzen (einer bei microSD / USB-C, einer bei USB 2 / GPIO) und
+   gleichmässig eindrücken, bis es klickt – die Füsse stehen auf der Platine, der Lüfter bleibt 3 mm über dem SoC.
+   **Lüfterstecker an FAN** (4-polig, neben der GPIO-Leiste bei den USB-Buchsen; der Pi regelt die Drehzahl), Kabel nicht unter
+   den Lüfter. **Luftkanal (21)** von oben auf die Platte stecken, bis die 2 Nasen einrasten, Mündung zum Einlass an der rechten
+   Wand. Zum Abnehmen (Pi / SD): Kanal abziehen; Halter: Pi vom X1206 nehmen und die Spitzen der Klipsfüsse unten zusammendrücken (nicht hebeln).
 6. **Kopf (06):** Camera Module 3 oben (Linse oben links von vorne gesehen), Thermal-90 darunter, Linsen genau
    übereinander; Tilt-Servo wie v5. Kabel hinten unten aus dem Kabelschlitz.
 7. **Lampen (Runde 11: Alu-Klotz, Schacht 08 + Deckel 19):**

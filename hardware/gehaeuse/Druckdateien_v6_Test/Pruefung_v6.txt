@@ -1,5 +1,6 @@
-MoveEye Gehäuse v6 – Prüfung der Beta-Druckfassung (Runde 11: Sterne geschraubt M3 + Wärmeleitpad, Linse auch vor IR, Alu-Klotz mit 4 Taschen hinten, Klotz-Mitte x −8,4; Schacht 08 + Deckel 19; Bügel nach Skizze, Kasten innen 160), check6.py, 05.12.2026
-Neu gerechnet: Passungen, Bauraum, Kollision (alle Teile), Wand und Überhang der geänderten Teile 08, 19; Wand und Überhang der übrigen Teile unverändert aus Runde 10 / 9 (Teile nicht geändert, siehe Git-Geschichte).
+MoveEye Gehäuse v6 – Prüfung der Beta-Druckfassung (Runde 12: Lüfterhalter 20 + Luftkanal 21 für den Lüfter 30 × 30 × 7,5; Runde 11: Sterne geschraubt M3 + Wärmeleitpad, Alu-Klotz, Schacht 08 + Deckel 19; Bügel nach Skizze, Kasten innen 160), check6.py, 07.12.2026
+Neu gerechnet (Runde 12): Passungen, Bauraum, Lüfter (Abstände 20 / 21 / Lüfter zu Gehäuse, Pi 5 nach Zeichnung und Innenleben), Wand und Überhang der neuen Teile 20, 21. Die Teile 01–19 sind in Runde 12 unverändert (Vergleich der Geometrie Runde 11 ↔ 12): Kollision, Wand und Überhang unten aus Runde 11 (05.12.2026).
+Hinweise 20 / 21: dünne Stellen 1,0 mm = die geschlitzten Klipsstifte (gewollt, federn); 21: 0,7 mm = Rastnasen; «Insel» 3,6 mm² = Rastnasen 0,35 (kleiner Absatz), Überhang 524 mm² = Kanalboden als Brücke 30 mm (ohne Stützen druckbar).
 == Passungen (Bohrung im Modell, Mittel über 8 Richtungen; gedruckte Löcher werden meist 0,1–0,2 mm kleiner;
    Lagersitze in Teil 05 mit Tropfen-Dach oben -> Mittel etwas grösser als der Kreis Ø19,1 / Ø11,1)
   Lager 61800 (Ø19) in der mittleren Lasche  gemessen Ø19.39  (Normteil Ø19; Soll Pressitz Ø19,1)
@@ -42,6 +43,94 @@ Neu gerechnet: Passungen, Bauraum, Kollision (alle Teile), Wand und Überhang de
   17 Fuss_4x                        14.0 ×   14.0 ×   7.7 mm  OK
   18 Halter_Wand_Baum              173.5 ×  152.0 ×  58.0 mm  OK
   19 Lampenhalter_Deckel            35.5 ×   31.4 ×   6.0 mm  OK
+  20 Luefterhalter                  63.5 ×   42.5 ×  18.1 mm  OK
+  21 Luftkanal                      40.5 ×   52.3 ×  15.0 mm  OK
+== Runde 12: Lüfterhalter / Luftkanal / Lüfter gegen Gehäuse, Pi 5 (Zeichnung) und Innenleben (Raster 0.4 mm, negativ = Überschneidung; Soll ≥ 0,5, Mündung ↔ Unterteil gewollt 0,5)
+     0.6  20 Halter ↔ Pi Platine                     OK
+     1.0  21 Kanal ↔ Unterteil                       OK
+     1.2  20 Halter ↔ Pi led                         OK
+     1.5  20 Halter ↔ Pi fan_hdr                     OK
+     1.5  20 Halter ↔ Dummy gpio                     OK
+     1.5  20 Halter ↔ Dummy fanplug                  OK
+     2.2  Lüfter ↔ Pi cam_disp0                      OK
+     2.4  20 Halter ↔ Pi j_tr                        OK
+     2.6  21 Kanal ↔ Lüfter                          OK
+     2.7  20 Halter ↔ Pi usbc                        OK
+     2.7  20 Halter ↔ Pi cam_disp0                   OK
+     2.9  20 Halter ↔ Pi gpio                        OK
+     3.0  Lüfter unten ↔ SoC oben                    OK
+     3.6  Lüfter ↔ Pi hdmi0                          OK
+     3.6  Lüfter ↔ Pi hdmi1                          OK
+     3.8  Lüfter ↔ Pi soc                            OK
+     3.9  Lüfter ↔ Pi rtc_bat                        OK
+     4.0  20 Halter ↔ Pi hdmi1                       OK
+     4.1  Lüfter ↔ Pi uart                           OK
+     4.2  20 Halter ↔ Pi soc                         OK
+     4.3  20 Halter ↔ Pi button                      OK
+     4.7  20 Halter ↔ Pi rtc_bat                     OK
+     4.7  Lüfter ↔ Pi usbc                           OK
+     4.9  20 Halter ↔ Pi hdmi0                       OK
+     6.2  20 Halter ↔ Dummy pi_ports                 OK
+     6.9  20 Halter ↔ Pi usb2                        OK
+     7.0  21 Kanal ↔ Pi rtc_bat                      OK
+     7.0  21 Kanal ↔ Pi uart                         OK
+     7.0  21 Kanal ↔ Pi cam_disp0                    OK
+     7.6  21 Kanal ↔ Dummy csi                       OK
+     7.8  21 Kanal ↔ Pi usbc                         OK
+     7.8  21 Kanal ↔ Pi hdmi0                        OK
+     7.8  21 Kanal ↔ Pi hdmi1                        OK
+     7.8  21 Kanal ↔ Dummy gpio                      OK
+     8.0  Lüfter ↔ Pi cam_disp1                      OK
+     8.1  21 Kanal ↔ Pi cam_disp1                    OK
+     8.2  21 Kanal ↔ Pi gpio                         OK
+     8.7  20 Halter ↔ Pi uart                        OK
+     8.9  20 Halter ↔ Pi cam_disp1                   OK
+     8.9  Lüfter ↔ Dummy csi                         OK
+    10.1  21 Kanal ↔ Pi poe                          OK
+    10.2  21 Kanal ↔ Deckel                          OK
+    10.3  20 Halter ↔ Dummy csi                      OK
+    10.3  21 Kanal ↔ Pi pcie_fpc                     OK
+    11.0  21 Kanal ↔ Pi Platine                      OK
+    11.4  20 Halter ↔ Pi usb3                        OK
+    11.5  Lüfter ↔ Pi gpio                           OK
+    11.5  Lüfter ↔ Pi pcie_fpc                       OK
+    11.6  Lüfter ↔ Dummy gpio                        OK
+    12.0  21 Kanal ↔ Pi soc                          OK
+    12.2  20 Halter ↔ Pi poe                         OK
+    12.5  20 Halter ↔ Pi pcie_fpc                    OK
+    12.6  21 Kanal ↔ Pi button                       OK
+    13.6  Lüfter ↔ Pi poe                            OK
+    13.9  Lüfter ↔ Pi button                         OK
+    14.4  Kanal oben ↔ Deckel innen                  OK
+    14.6  21 Kanal ↔ Pi led                          OK
+    14.9  20 Halter ↔ Unterteil                      OK
+    15.2  Lüfter ↔ Pi led                            OK
+    16.8  21 Kanal ↔ Dummy fanplug                   OK
+    17.0  21 Kanal ↔ Dummy pi_ports                  OK
+    17.1  21 Kanal ↔ Pi ethernet                     OK
+    17.4  21 Kanal ↔ Pi fan_hdr                      OK
+    18.0  Lüfter ↔ Unterteil                         OK
+    18.6  20 Halter ↔ Pi ethernet                    OK
+    18.8  21 Kanal ↔ Pi j_tr                         OK
+    19.8  Lüfter ↔ Dummy fanplug                     OK
+    19.9  Lüfter ↔ Pi fan_hdr                        OK
+    20.8  Lüfter ↔ Dummy pi_ports                    OK
+    20.9  Lüfter ↔ Pi ethernet                       OK
+    21.3  21 Kanal ↔ Pi usb3                         OK
+    21.3  21 Kanal ↔ Pi usb2                         OK
+    22.9  Lüfter ↔ Pi j_tr                           OK
+    24.0  20 Halter ↔ Deckel                         OK
+    25.1  Lüfter ↔ Pi usb3                           OK
+    25.2  Lüfter ↔ Pi usb2                           OK
+    26.8  Lüfter ↔ Deckel                            OK
+== Wandstärke fein (Sehnen durch die Mittelfläche; Grenze 1.6 mm; Gruppen ≥ 4 mm² gelten als dünne Wand)
+  20 Luefterhalter                min Sehne 0.80 mm; dünne Wände: 7 mm² ab 1.00 mm bei [108.0, 110.0, 56.0] (Ausdehnung [3.0, 3.0, 5.5]); 7 mm² ab 1.00 mm bei [108.0, 86.0, 56.0] (Ausdehnung [3.0, 3.0, 5.5]); 7 mm² ab 1.00 mm bei [84.0, 110.0, 56.0] (Ausdehnung [3.0, 3.0, 5.5]); 7 mm² ab 1.00 mm bei [84.0, 86.0, 56.0] (Ausdehnung [3.0, 3.0, 5.5]); Kanten / Spitzen < 1.6: 1
+  21 Luftkanal                    min Sehne 0.70 mm; dünne Wände: 4 mm² ab 0.70 mm bei [113.0, 98.0, 63.0] (Ausdehnung [0.0, 3.0, 0.2]); Kanten / Spitzen < 1.6: 4
+== Überhänge / Inseln in Druckrichtung (Fläche ohne Auflage je Schicht > 4 mm²)
+  20 Luefterhalter                Auflage    703 mm², Inseln keine, grösste Überhänge keine  -> Stützen laut Tabelle: nein
+  21 Luftkanal                    Auflage   1937 mm², Inseln [(13.7, 3.6)], grösste Überhänge [(524, 9.5)]  -> Stützen laut Tabelle: nein (Kanalboden = Brücke 30 mm)
+
+---- unverändert aus Runde 11 (05.12.2026) ----
 == Kollision (Pan 180 ± 90°, Neigung ± 70°, Schritt 5°; Abstand mm, bei Pan / Neigung)  2213s
      1.8  Kopf       ↔ Bügel rechts    Pan   +0 Neigung  +70   (Soll ≥ 0.3) OK
      1.8  Halter     ↔ Bügel links     Pan   +0 Neigung  -30   (Soll ≥ 0.3) OK

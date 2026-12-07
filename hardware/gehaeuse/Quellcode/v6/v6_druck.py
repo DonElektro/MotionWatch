@@ -17,7 +17,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ.setdefault("V6_RUNDE", "11")
+os.environ.setdefault("V6_RUNDE", "12")
 import v6_entwurf as e                     # noqa: E402  (setzt auch den Pfad auf Quellcode/)
 from csg import *                          # noqa: E402,F401,F403
 import csg                                 # noqa: E402
@@ -271,12 +271,18 @@ if e.V6_RUNDE >= 10:
     TEILE["19"] = ("Lampenhalter_Deckel", teil_lampendeckel, 0.15, [0, 0, 0], 1, "ASA (Wärme), nicht PLA", "40 %, 4 Wände",
                    "JA (Baumstützen unter der Platte, Unterseite verdeckt)", "Zapfen unten; Status-LED + Diffusor oben")
 
+if e.V6_RUNDE >= 12:                       # Runde 12 (Besitzer 07.12.2026): Lüfter 30 × 30 × 7,5 statt Active Cooler
+    TEILE["20"] = ("Luefterhalter", e.part_luefterhalter_r12, 0.12, [180, 0, 0], 1, "ASA oder PETG, nicht PLA (Wärme über der CPU)",
+                   "100 %", "nein", "umgedreht (Platte auf dem Bett), alle Stifte zeigen nach oben")
+    TEILE["21"] = ("Luftkanal", e.part_luftkanal_r12, 0.2, [180, 0, 0], 1, "ASA oder PETG, nicht PLA",
+                   "20 %, 3 Wände", "nein (Kanalboden = Brücke 30 mm)", "umgedreht (Dach auf dem Bett)")
+
 # Druckplatten (Bambu Lab X2D, 256 × 256, Vorschlag; Bauraum-Ziel des Besitzers ca. 220 × 220)
 PLATTEN = {
     "A_Unterteil": ["01"],
     "B_Deckel": ["02"],
     "C_Kopf_Gabel": ["03", "04", "05", "06", "07", "15"],
-    "D_Halter_ASA": ["08", "14"] + (["19"] if e.V6_RUNDE >= 10 else []),
+    "D_Halter_ASA": ["08", "14"] + (["19"] if e.V6_RUNDE >= 10 else []) + (["20", "21"] if e.V6_RUNDE >= 12 else []),
     "E_Kleinteile_PETG": ["10", "11", "16", "17"],
     "F_TPU": ["12", "13"],
     "G_Halter_Wand_Baum": ["18"],

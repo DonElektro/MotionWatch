@@ -26,7 +26,9 @@
 | 17 | Fuss | 4 | TPU / PETG | 5 | 1,0 |
 | 18 | Halter Wand / Baum | 1 | PETG | 128 | 10,8 |
 | 19 | Deckel des Lampenhalters (Status-LED) | 1 | ASA | 3 | 0,3 |
-| | **Summe** | | | **ca. 495 g** | **ca. 44 h** |
+| 20 | Lüfterhalter (Runde 12) | 1 | ASA / PETG | 2 | 0,4 |
+| 21 | Luftkanal (Runde 12) | 1 | ASA / PETG | 7 | 0,8 |
+| | **Summe** | | | **ca. 505 g** | **ca. 45 h** |
 
 ## Einkauf (neu für v6)
 
@@ -47,9 +49,10 @@
 | Moosgummi EPDM 8 mm, selbstklebend (Innenhalter) | 1 Streifen | | ca. 6 (Schätzung) |
 | Spiralband 6 mm (Kabelschlaufe ca. 190 mm) | 1 m | | ca. 4 (Schätzung) |
 | Schraube 1/4"-20 × 16 mit Rändelkopf (Halter -> Stativmutter) | 1 | | ca. 3 (Schätzung) |
+| Axiallüfter 30 × 30 × 7,5 mm, 5 V, 4-polig (Stecker für FAN des Pi 5), Lochabstand 24, Löcher Ø3,3 – **vorhanden** (beim Besitzer), sonst optional; ersetzt den Active Cooler, kein Kühlkörper nötig | 1 | vorhanden | – |
 | **Summe (ohne Filament, ohne Elektronik aus v5.3)** | | | **ca. 125** (Runde 10: ca. 140 mit Fischer ICK) |
 
-Dazu Filament: PETG ca. 0,44 kg (davon Halter Wand / Baum 0,13 kg), ASA ca. 45 g, TPU 95A ca. 10 g (eigene Rollen). Stativmutter 1/4" und Füsse wie v5.3.
+Dazu Filament: PETG ca. 0,44 kg (davon Halter Wand / Baum 0,13 kg), ASA ca. 55 g (mit Lüfterhalter + Luftkanal), TPU 95A ca. 10 g (eigene Rollen). Stativmutter 1/4" und Füsse wie v5.3.
 
 ## Kleinteile und wohin sie kommen
 
@@ -69,4 +72,7 @@ Dazu Filament: PETG ca. 0,44 kg (davon Halter Wand / Baum 0,13 kg), ASA ca. 45 g
 | Lager 61800 | in die mittlere Lasche (Teil 05) einpressen |
 | Lager 685 | in die linke Lasche (Teil 05) einpressen |
 | Rohr 10 × 1, 25 mm | in den Seitendeckel kleben (2K-Kleber), durch das Lager in die Nabe des Halters |
+| Lüfter 30 × 30 × 7,5 | von unten auf die 4 Klipsstifte des Lüfterhalters (20) drücken, bis sie einrasten (Aufkleber / Blasrichtung nach unten) |
+| Lüfterhalter (20) | 2 Klipsfüsse in die 2 Kühler-Löcher Ø3 des Pi 5 drücken; Lüfterstecker an FAN |
+| Luftkanal (21) | von oben auf die Platte des Halters stecken, bis die 2 Nasen einrasten; Mündung an den Einlass rechts |
 | Stift Ø5 × 18 | von aussen durch das Lager 685 in die Aussenwand des Schachts (08), kleben (2K / Loctite 638) |
