@@ -174,6 +174,12 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
   - **Veröffentlichtes nie neu bauen** (Besitzer 07.12.2026): `bauen.py --neue-version` bricht ab, wenn eine Datei aus
     versions.json (Programmdatei oder Zusatz-ZIP) nicht mehr zu ihrer signierten Prüfsumme passt – meist hat ein gemergter
     Helfer-Zweig die damals aktuelle Version neu gebaut; dann `git checkout origin/main -- <dateien>` und neu starten.
+    **Ab Übergaben P2 (07.12.2026) überall:** jeder Bau (`bauen.py` ohne Argumente, `--signieren`, `--neue-version`) schreibt
+    nie eine Datei aus versions.json mit anderem Inhalt (Abbruch, nichts geschrieben); `--signieren` / `--nur-signieren`
+    signieren nur Nummern aus versions.json (unverändert) und `APP_VERSION`, Name = Nummer, sonst Abbruch vor
+    `--make-manifest`; `bauen.py --pruefen` und `update_uebergang_test.py --nur stand` sind auf **jedem** Zweig rot, wenn
+    eine veröffentlichte Datei abweicht. Folge für Helfer: Änderungen in `quelle/` brauchen eine **neue Nummer**
+    (`--neue-version`), nie einen Neubau der veröffentlichten Datei. Ausnahme nur bewusst: `MW_BAU_VEROEFFENTLICHT=1` (laut).
   - **CI an den Commit binden** (Übergaben P3, 07.12.2026): `ci_status.sh <commit> --warten` zählt nur den Lauf GENAU
     dieses Commits (Zweig = sein Kopf auf origin, `--sha` bindet fest); kein Lauf innert `--frist` (5 Min.) → Exit 2, hängt
     über `--max-min` (90) → Exit 3, `startup_failure` → rot. Vor dem Signieren: nach dem letzten `git merge origin/main`

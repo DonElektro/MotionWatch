@@ -201,7 +201,7 @@ def bauen_modul():
     return m
 
 
-def bau_welt(tmp):
+def bau_welt(tmp, gleich=False):
     """ein Ordner wie das Repository mit einer veröffentlichten 9.9.9 (Eintrag in versions.json mit ihrer Prüfsumme);
     bauen.py so umgelenkt, dass ein Bau «neu gebaut aus quelle/» schreibt (quelle/ hat sich seit dem Release geändert)"""
     b = bauen_modul()
@@ -211,16 +211,21 @@ def bau_welt(tmp):
               open(os.path.join(tmp, "versions.json"), "w"))
     b.REPO = tmp
     b.version = lambda text=None: "9.9.9"
-    b.zusammensetzen_klein = lambda zd_sha=None: ("NEU_AUS_QUELLE = 1\n", [], "9.9.9", [])
+    neu_text = "VERÖFFENTLICHT = 1\n" if gleich else "NEU_AUS_QUELLE = 1\n"     # gleich: quelle/ = the published state
+    b.zusammensetzen_klein = lambda zd_sha=None: (neu_text, [], "9.9.9", [])
     for n in ("doppelte_melden", "ui_gemeinsam_einbetten", "fehler_katalog_einbetten", "groesse_pruefen", "landkarte"):
         setattr(b, n, lambda *a, **k: True)
     b.groessen_bericht = lambda *a, **k: None
 
     class Sub:                                                # make_manifest / self-test of --signieren: not run here
+        signiert = []
+
         @staticmethod
         def run(cmd, **k):
             if "-m" in cmd and "py_compile" in cmd:
                 return subprocess.run(cmd, **k)
+            if "--make-manifest" in cmd:
+                Sub.signiert.append(cmd)
             return subprocess.CompletedProcess(cmd, 0, "signiert (Attrappe)\n", "")
     b.subprocess = Sub
     return b, os.path.join(tmp, fn)
@@ -250,6 +255,16 @@ def h1(tmp):
     with contextlib.redirect_stdout(io.StringIO()):
         rc = b.main()
     gegen = "Gegenprobe --neue-version: %s" % ("bricht ab (Schutz wirkt)" if rc == 1 else "läuft durch (Exit %s)!" % rc)
+    # --nur-signieren (Sim-/Gehäuse-Release) must not sign a published file that was rebuilt in the meantime
+    d = os.path.join(tmp, "nur")
+    os.makedirs(d)
+    b, f = bau_welt(d)
+    schreiben(f, "SCHON NEU GEBAUT = 1\n")
+    sys.argv = ["bauen.py", "--nur-signieren", os.path.join(tmp, "attrappe.txt")]
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc = b.main()
+    if rc != 1:
+        schwach.append("«bauen.py --nur-signieren» signiert eine neu gebaute veröffentlichte Datei (Exit %s)" % rc)
     return (True, "; ".join(schwach) + " – veroeffentlichte_veraendert() gilt nur für --neue-version; " + gegen) if schwach \
         else (False, "alle Wege geschützt; " + gegen)
 
@@ -299,8 +314,54 @@ def rel_welt(tmp):
     return o, neu, key
 
 
-@fall("R1", "Signieren: eine schon veröffentlichte Nummer wird nicht still mit anderem Inhalt neu signiert")
+def bau_signieren(b, args):
+    sys.argv = ["bauen.py"] + args
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        rc = b.main()
+    return rc, bool(b.subprocess.signiert), out.getvalue()
+
+
+@fall("R1", "Signieren (bauen.py --signieren / --nur-signieren): eine veröffentlichte Nummer wird nie mit anderem Inhalt neu signiert")
 def r1(tmp):
+    schwach = []
+    for art in ("--signieren", "--nur-signieren"):
+        d = os.path.join(tmp, art.strip("-"))
+        os.makedirs(d)
+        b, f = bau_welt(d, gleich=True)
+        schreiben(f, "IM ZWEIG NEU GEBAUT = 1\n")            # merged helper branch rebuilt the published file
+        rc, sig, out = bau_signieren(b, [art, os.path.join(tmp, "attrappe.txt")])
+        if sig or rc == 0:
+            schwach.append("«bauen.py %s» signiert die neu gebaute veröffentlichte 9.9.9 (Exit %s)" % (art, rc))
+    d = os.path.join(tmp, "gegen")
+    os.makedirs(d)
+    b, f = bau_welt(d, gleich=True)
+    rc, sig, out = bau_signieren(b, ["--signieren", os.path.join(tmp, "attrappe.txt")])
+    if rc != 0 or not sig:
+        schwach.append("Gegenprobe (nichts verändert): --signieren Exit %s, signiert: %s – %s" % (rc, sig, out.strip()[-150:]))
+    return (True, "; ".join(schwach)) if schwach else (False, "Abbruch vor make_manifest; unveränderter Stand wird signiert")
+
+
+@fall("R2", "Signieren (bauen.py): eine fremde Programmdatei im Ordner (z. B. aus einem Helfer-Zweig) wird nicht mitsigniert")
+def r2(tmp):
+    schwach = []
+    faelle = (("fremd", "webcam_bewegung_9_59_0.py", 'APP_VERSION = "9.59.0"\n'),
+              ("name", "webcam_bewegung_9_9_10.py", 'APP_VERSION = "9.9.11"\n'))   # Nr 20: name and number differ
+    for name, fn, inhalt in faelle:
+        for art in ("--signieren", "--nur-signieren"):
+            d = os.path.join(tmp, name + art)
+            os.makedirs(d)
+            b, _f = bau_welt(d, gleich=True)
+            schreiben(os.path.join(d, fn), inhalt)
+            rc, sig, out = bau_signieren(b, [art, os.path.join(tmp, "attrappe.txt")])
+            if sig or rc == 0:
+                schwach.append("«bauen.py %s» mit %s im Ordner: signiert (Exit %s)" % (art, fn, rc))
+            elif fn not in out:
+                schwach.append("«bauen.py %s»: Abbruch ohne den Namen %s" % (art, fn))
+    return (True, "; ".join(schwach)) if schwach else (False, "fremde Nummer und Name ≠ Nummer: Abbruch vor make_manifest")
+
+
+@fall("R1p", "Programm --make-manifest (Teil 390) selbst: veröffentlichte Nummer nicht still mit anderem Inhalt neu signieren")
+def r1p(tmp):
     w = rel_welt(tmp)
     if not w:
         return None, "keine Programmdatei"
@@ -321,8 +382,8 @@ def r1(tmp):
     return False, "verweigert oder gewarnt"
 
 
-@fall("R2", "Signieren: eine fremde Programmdatei im Ordner (z. B. aus einem Helfer-Zweig) wird nicht mitsigniert")
-def r2(tmp):
+@fall("R2p", "Programm --make-manifest (Teil 390) selbst: fremde Programmdatei im Ordner nicht mitsignieren")
+def r2p(tmp):
     w = rel_welt(tmp)
     if not w:
         return None, "keine Programmdatei"
@@ -485,7 +546,7 @@ def main():
     schwach, uebersprungen = [], []
     argv = list(sys.argv)
     for k, t, fn in FAELLE:
-        if nur and k not in nur:
+        if nur and k.upper() not in nur:
             continue
         tmp = tempfile.mkdtemp(prefix="uebergabe_%s_" % k.lower())
         try:
