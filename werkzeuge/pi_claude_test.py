@@ -11,8 +11,9 @@ Ersatz-Repository (file://). HOME ist ein eigener Temp-Ordner.
      claude-api nie überschrieben; Aufträge: Nachschauen (Push einmal), Ablehnen, Start nur mit allem Nötigen (zu alt, kein
      GitHub-Schlüssel, Monatsbudget), wartet bei Schutz an, Lauf mit Budget / Regeln / Verboten, Einsendung (eingang/…, notiz.md,
      Auftrag nach auftraege/erledigt/, nie main), Kopie danach sauber (Zweig auftrag-…), Kosten, Push, Chat-Zeile; Abbrechen und
-     Budget-Ende mit Bericht; Schlüssel nie im Protokoll / Zustand.
-  B) über HTTP (+ --browser): Rechte (Gast / Kind / App-Schlüssel 403), Karte unter der Entwickler-Kopie (Handy 390 px + PC).
+     Budget-Ende mit Bericht; Schlüssel nie im Protokoll / Zustand; Ausblenden beendeter Aufträge (Knopf, ×, 24 h, Ordner verschoben).
+  B) über HTTP (+ --browser): Rechte (Gast / Kind / App-Schlüssel 403), Karte unter der Entwickler-Kopie (Handy 390 px + PC),
+     «🧹 Erledigte ausblenden», ×, «N ausgeblendet · anzeigen».
 
   python3 werkzeuge/pi_claude_test.py [--datei X.py] [--browser] [--bilder ORDNER] [--nur a,b]
 """
@@ -802,6 +803,54 @@ n_ = ns["pa_auto_tick"]()
 ok(n_ == "nur-bericht" and wait_for(lambda: not PC["runs"], 60) and kst("nur-bericht")["state"] == "done", "reiner Berichts-Auftrag: Bericht zählt als Änderung, fertig (%s)" % kst("nur-bericht")["state_t"])
 ns["pc_api"]({"action": "auto", "on": False}, "de")
 mode("ok")
+# ---- 12. hide finished tasks (owner 07.12.2026): «🧹 Hide finished», «×», «done» after 24 h, not finished + folder moved -> hidden
+def hst(n):
+    return ([t for t in st()["tasks"] if t["name"] == n] or [{"state": "-", "hidden": None, "ended": None}])[0]
+now_ = int(time.time()) + 600                                    # the newest finished ones (never trimmed away in this test)
+HX = {"h-fertig": "done", "h-fehl": "failed", "h-fehl2": "failed", "h-abbr": "cancelled", "h-abgel": "declined",
+      "h-budget": "budget", "h-zeit": "time", "h-geld": "credit", "h-neu": "new"}
+d_ = mem()
+for n_, s_ in HX.items():
+    tx_ = "# Auftrag: %s\n- **Budget USD:** 1\n" % n_
+    GH.tasks[n_] = tx_
+    d_["tasks"][n_] = {"state": s_, "t_end": now_, "t_seen": now_, "title": n_.upper(), "sha": hashlib.sha1(tx_.encode()).hexdigest(), "text": tx_, "budget": 1.0}
+ns["pa_mem_put"](d_)
+ok(all(hst(n_)["state"] == s_ and not hst(n_)["hidden"] for n_, s_ in HX.items()), "Ausblenden: zuerst alle sichtbar")
+ok([n_ for n_ in HX if hst(n_)["ended"]] == ["h-fertig", "h-fehl", "h-fehl2", "h-abbr", "h-abgel"], "× nur bei beendeten (fertig, nicht fertig, abgebrochen, abgelehnt)")
+rq0 = len(GH.reqs)
+r = ns["pc_api"]({"action": "hide", "name": "h-abbr"}, "de")
+ok(r["ok"] and "ausgeblendet" in r["msg"] and hst("h-abbr")["hidden"] and not hst("h-fehl")["hidden"] and r["nhid"] >= 1, "× blendet genau einen aus (%s)" % r.get("msg"))
+for n_ in ("h-budget", "h-neu", "h-geld"):
+    r = ns["pc_api"]({"action": "hide", "name": n_}, "de")
+    ok(not r["ok"] and "Nur beendete" in r["error"] and not hst(n_)["hidden"], "× bei «%s»: abgelehnt" % HX[n_])
+# 24 h: «done» hides itself (time set back)
+d_ = mem(); d_["tasks"]["h-fertig"]["t_end"] = int(time.time()) - 24 * 3600 - 60; d_["tasks"]["h-fehl"]["t_end"] = int(time.time()) - 48 * 3600; ns["pa_mem_put"](d_)
+ok(hst("h-fertig")["hidden"] and not hst("h-fehl")["hidden"], "«fertig» nach 24 h von selbst ausgeblendet, «nicht fertig» nicht nach Zeit")
+d_ = mem(); d_["tasks"]["h-fertig"]["t_end"] = now_; d_["tasks"]["h-fehl"]["t_end"] = now_; ns["pa_mem_put"](d_)
+ok(not hst("h-fertig")["hidden"], "«fertig» vor 24 h: sichtbar")
+# not finished, its folder moved to auftraege/erledigt/ on main (e.g. a newer run «-b»): hidden at the next check
+GH.tasks.pop("h-fehl2"); GH.erledigt["h-fehl2"] = "# Auftrag: h-fehl2\n\n## Ergebnis (MoveEye)\n\n- nicht fertig: x\n"
+GH.tasks["h-fehl2-b"] = "# Auftrag: h-fehl2 b\n- **Budget USD:** 1\n"
+poll()
+ok(mem()["tasks"]["h-fehl2"].get("hid") == "moved" and hst("h-fehl2")["hidden"] and not hst("h-fehl")["hidden"] and hst("h-fehl2-b")["state"] == "new",
+   "nicht fertig + Ordner nach erledigt/: beim Prüfen ausgeblendet, der neue Lauf «-b» ist neu")
+ok(all(not hst(n_)["hidden"] and hst(n_)["state"] == HX[n_] for n_ in ("h-fertig", "h-fehl", "h-abgel", "h-budget", "h-zeit", "h-geld", "h-neu")), "die übrigen unverändert")
+# «🧹 Hide finished»: only the finished ones
+r = ns["pc_api"]({"action": "hide_done"}, "de")
+ok(r["ok"] and "Erledigte ausgeblendet" in r["msg"] and r["nend"] == 0 and all(hst(n_)["hidden"] for n_ in ("h-fertig", "h-fehl", "h-abgel")),
+   "«🧹 Erledigte ausblenden»: alle beendeten weg (%s)" % r.get("msg"))
+ok(all(not hst(n_)["hidden"] for n_ in ("h-budget", "h-zeit", "h-geld", "h-neu", "h-fehl2-b")), "wartende (Budget, Zeit, Guthaben) und neue bleiben")
+ok(not [k for k in r["tasks"] if not k["hidden"] and k["state"] in ("done", "failed", "cancelled", "declined")] and r["nhid"] >= 5
+   and r["t"]["nhid_t"] == "%d ausgeblendet" % r["nhid"] and r["t"]["hideall"] == "🧹 Erledigte ausblenden", "Zeile «N ausgeblendet» (%s)" % r["t"]["nhid_t"])
+# hidden ones never come back as «new»: checked again, also after the list was trimmed
+pn0 = len(pushes)
+poll()
+ok(all(hst(n_)["hidden"] and hst(n_)["state"] == HX[n_] for n_ in ("h-fertig", "h-fehl", "h-abbr", "h-abgel")), "nochmals geprüft: bleiben ausgeblendet, nicht «neu»")
+d_ = mem(); [d_["tasks"].pop(n_) for n_ in ("h-abgel", "h-abbr")]; ns["pa_mem_put"](d_)
+poll()
+ok("h-abgel" not in mem()["tasks"] and "h-abbr" not in mem()["tasks"] and "h-abgel" in mem()["seen"] and len(pushes) == pn0,
+   "ausgeblendet und aus der Liste gekürzt: kommt nicht als «neu» zurück, kein Push")
+ok(not [q["m"] + " " + q["p"] for q in GH.reqs[rq0:] if q["m"] != "GET"], "Ausblenden ändert nichts auf GitHub (nur GET)")
 # 4. commands one at a time
 ok("kein cd" in ns["PA_PROMPT"] and "Here-Docs" in ns["PA_PROMPT"] and "Bash(cd *)" not in ns["PA_ALLOW"], "Prompt: jeder Befehl einzeln, kein cd / && / Here-Doc")
 ok(ns["pi_claude_selftest"](), "Selbsttest des Teils")
@@ -897,6 +946,47 @@ def teil_b(datei, tmp, browser, bilder):
                        "%s: Karte Claude Code unter der Entwickler-Kopie (%s)" % (name, txt[:200].replace("\n", " | ")))
                     pg.locator("#pcpanel").scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "pi_claude_%s.png" % name))
+                    # hide finished tasks (owner 07.12.2026): button above the list, × per finished entry, «N hidden · show»
+                    nw_ = int(time.time())
+                    fx = {"pb-fertig": "done", "pb-fehl": "failed", "pb-abgel": "declined", "pb-budget": "budget", "pb-neu": "new"}
+                    with open(os.path.join(tmp, "bcfg", "pi_auftraege.json"), "w") as f_:
+                        json.dump({"tasks": {n_: {"state": s_, "t_end": nw_, "t_seen": nw_, "title": "Auftrag " + n_[3:], "von": "Test", "budget": 2.0}
+                                             for n_, s_ in fx.items()}}, f_)
+                    VB = "(%s)" % vis
+                    pg.goto(base + "/settings#sec:Developer%20copy", wait_until="domcontentloaded")    # opens the section (on the phone as a sheet)
+                    pg.reload(wait_until="domcontentloaded")                                            # (a new hash alone loads nothing)
+                    K.weg(pg)
+                    pg.wait_for_function("() => { const b = %s; return b && b.querySelector('.pc-check'); }" % VB, timeout=30000)
+                    pg.evaluate("() => %s.querySelector('.pc-check').click()" % VB)
+                    pg.wait_for_function("() => %s.querySelectorAll('.pc-task').length === 5" % VB, timeout=20000)
+                    hx = pg.evaluate("() => { const b = %s; const h = b.querySelector('.pc-hideall'); return [!h.hidden, h.textContent, b.querySelectorAll('.pc-x').length,"
+                                     " [...b.querySelectorAll('.pc-task')].filter(t => t.querySelector('.pc-x')).map(t => t.dataset.name).sort()] }" % VB)
+                    ok(hx[0] and "Erledigte ausblenden" in hx[1] and hx[2] == 3 and hx[3] == ["pb-abgel", "pb-fehl", "pb-fertig"],
+                       "%s: Knopf «🧹 Erledigte ausblenden» und × nur bei beendeten (%s)" % (name, hx))
+                    def shot(fn_):                                      # the list in view (inside the sheet), then the picture
+                        pg.evaluate("() => { const b = %s; let a = b; while (a) { if (a.tagName === 'DETAILS') a.open = true; a = a.parentElement; } }" % VB)
+                        pg.wait_for_timeout(800)
+                        pg.evaluate("() => %s.querySelector('.pc-hideall:not([hidden]), .pc-nhid:not([hidden]), .pc-tl').scrollIntoView({block: 'center'})" % VB)
+                        pg.wait_for_timeout(300)
+                        pg.screenshot(path=os.path.join(bilder, fn_ % name))
+                    shot("pi_claude_ausblenden_%s.png")
+                    pg.evaluate("() => %s.querySelector('.pc-task[data-name=\"pb-fehl\"] .pc-x').click()" % VB)
+                    pg.wait_for_function("() => !%s.querySelector('.pc-task[data-name=\"pb-fehl\"]')" % VB, timeout=20000)
+                    ok(pg.evaluate("() => %s.querySelectorAll('.pc-task').length" % VB) == 4, "%s: × blendet einen Eintrag aus" % name)
+                    pg.evaluate("() => %s.querySelector('.pc-hideall').click()" % VB)
+                    pg.wait_for_function("() => %s.querySelectorAll('.pc-task').length === 2" % VB, timeout=20000)
+                    left = pg.evaluate("() => { const b = %s; return [[...b.querySelectorAll('.pc-task')].map(t => t.dataset.name).sort(), b.querySelector('.pc-hideall').hidden,"
+                                       " b.querySelector('.pc-nhid').hidden, b.querySelector('.pc-nhid').textContent] }" % VB)
+                    ok(left[0] == ["pb-budget", "pb-neu"] and left[1] and not left[2] and "3 ausgeblendet" in left[3] and "anzeigen" in left[3],
+                       "%s: «Erledigte ausblenden»: nur wartende / neue bleiben, Zeile «3 ausgeblendet · anzeigen» (%s)" % (name, left))
+                    shot("pi_claude_ausgeblendet_%s.png")
+                    pg.evaluate("() => %s.querySelector('.pc-showhid').click()" % VB)
+                    pg.wait_for_function("() => %s.querySelectorAll('.pc-task').length === 5" % VB, timeout=20000)
+                    sh = pg.evaluate("() => { const b = %s; return [b.querySelectorAll('.pc-hid').length, b.querySelectorAll('.pc-x').length, b.querySelectorAll('.pc-retry').length,"
+                                     " b.querySelector('.pc-showhid').textContent] }" % VB)
+                    ok(sh[0] == 3 and sh[1] == 0 and sh[2] == 0 and "wieder ausblenden" in sh[3], "%s: «anzeigen» zeigt sie gedämpft, ohne × und ohne «↻ Nochmal» (%s)" % (name, sh))
+                    pg.evaluate("() => %s.querySelector('.pc-showhid').click()" % VB)
+                    os.remove(os.path.join(tmp, "bcfg", "pi_auftraege.json"))         # the next view starts empty again
                     w = pg.evaluate("() => document.documentElement.scrollWidth")
                     ok(w <= vp["width"], "%s: keine waagrechte Bildlaufleiste (%d)" % (name, w))
                     ok(not errs, "%s: keine JS-Fehler %s" % (name, errs[:2]))
