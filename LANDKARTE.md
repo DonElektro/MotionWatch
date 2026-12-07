@@ -2210,9 +2210,9 @@ Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fens
 - Funktionen: `_help_mf`, `mf_groups`, `mf_open_row`, `_mf_tk_note`, `_mf_tk_browser`, `_mf_tk_item`, `_mf_tk_z`, `_mf_tk_look`, `_mf_build_section`, `_mf_groups_view`, `_mf_blinki_win`, `mf_selftest`
 - nutzt: 639c_menu_struktur (_menu_tk_fold, tk_sub_name, tk_sub_of, tk_subs); 570_fenster (Toggle, tk_icons); 639zzzzzzzzz_menue_zentral (mz_items_here, mz_set); 586_guide2 (ui_simple_now)
 
-### `639zzzzzzzzzzr_ruhemodus.py` · 416 Zeilen
+### `639zzzzzzzzzzr_ruhemodus.py` · 426 Zeilen
 «😴 Ruhemodus» eigenständig und einfach erreichbar (Besitzer 06.12.2026, Auftrag ruhemodus-einfach): wählbare Dauer (30 Min., 1 h, 3 h, bis ich es beende), im ☰-Menü unter «Allgemein» und beim Tippen auf die Status-Anzeige (CPU / °C / FPS), Web und Fenster.
-- Funktionen: `rest_tx`, `rest_state`, `rest_api`, `role_allows`, `smalltv_routes`, `render_page`, `_rest_tk_text`, `_rest_tk_set`, `_rest_tk_dialog`, `_rest_row`, `_help_rest`, `rest_selftest`
+- Funktionen: `rest_tx`, `rest_state`, `rest_api`, `role_allows`, `smalltv_routes`, `rest_page_ok`, `render_page`, `_rest_tk_text`, `_rest_tk_set`, `_rest_tk_dialog`, `_rest_row`, `_help_rest`, `rest_selftest`
 - Routen: `/api/rest (POST)`
 - nutzt: 390_protokoll_bedienermodus (rest_tick, toolmode_on, toolmode_set, toolmode_state)
 

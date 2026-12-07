@@ -148,6 +148,9 @@ def main():
         main_ = c.get("/", headers=HA).get_data(as_text=True)
         ok('id="mwr-js"' in page and 'id="mwr-js"' in main_ and "window.MWR_TX" in main_, "Hilfe- und Hauptseite haben das Skript")
         ok(main_.count('id="mwr-js"') == 1, "Skript nur einmal")
+        fam = c.get("/", headers=HF).get_data(as_text=True)
+        ok('id="mwr-js"' not in fam and 'id="mwr-js"' not in c.get("/help", headers=HF).get_data(as_text=True),
+           "Familie: kein Skript (keine 403 in der Konsole)")
         ok('"mwk-rest"' in ns["KOPF_JS"], "☰ «Allgemein» kennt #mwk-rest")
         ok('id="b-cpu"' in main_ and 'id="b-fps"' in main_, "Hauptseite: Status-Anzeige CPU / FPS")
         js = ns["RUHE_JS"].split(">", 1)[1].rsplit("</script>", 1)[0]

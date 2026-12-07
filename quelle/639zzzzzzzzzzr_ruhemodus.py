@@ -218,15 +218,25 @@ RUHE_JS = r"""<script id="mwr-js">
 })();
 </script>"""
 
+def rest_page_ok():
+    """the script only for the administrator (others would only get a 403 / 401 from /api/rest - a red line in the console)"""
+    try:
+        from flask import g, has_request_context
+        if not has_request_context():
+            return False
+        return getattr(g, "role", "admin") == "admin" and not getattr(g, "appkey", None) and not CFG.get("lock_on")
+    except Exception:
+        return False
+
+
 _render_page_before_rest = render_page
 
 
 # wraps: render_page
 def render_page(page, active):
-    """+ 639zzzzzzzzzzr: every page with the one header gets the 😴 button for ☰ «Allgemein» (the script asks /api/rest:
-    only the administrator sees it)"""
+    """+ 639zzzzzzzzzzr: every page with the one header gets the 😴 button for ☰ «Allgemein» - only for the administrator"""
     out = _render_page_before_rest(page, active)
-    if 'class="hdr-ctl' not in out or 'id="mwr-js"' in out:
+    if 'class="hdr-ctl' not in out or 'id="mwr-js"' in out or not rest_page_ok():
         return out
     tag = ("<script>window.MWR_TX=" + json.dumps(rest_tx(), ensure_ascii=False).replace("</", "<\\/") + ";</script>" + RUHE_JS)
     i = out.rfind("</body>")

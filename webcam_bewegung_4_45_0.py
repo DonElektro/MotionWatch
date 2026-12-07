@@ -348,7 +348,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_45_0.zip"
-ZD_SHA256 = "55e0989479aaa143ac89200f9c3db2b885c34bf1c5861fd469422cab4c8ff7c8"
+ZD_SHA256 = "ceb94fe6cedb3852833c9ca00c5a2647d89627010a66a70b33529d743482db3f"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -117570,15 +117570,25 @@ def smalltv_routes(app, reply, body):
 
 RUHE_JS = _zd('639zzzzzzzzzzr_ruhemodus/RUHE_JS', "")
 
+def rest_page_ok():
+	""
+	try:
+		from flask import g,has_request_context
+		if not has_request_context():
+			return False
+		return getattr(g,"role","admin")=="admin"and not getattr(g,"appkey",None)and not CFG.get("lock_on")
+	except Exception:
+		return False
+
+
 _render_page_before_rest = render_page
 
 
 
 def render_page(page, active):
-	"""
-"""
+	""
 	out=_render_page_before_rest(page,active)
-	if 'class="hdr-ctl'not in out or 'id="mwr-js"'in out:
+	if 'class="hdr-ctl'not in out or 'id="mwr-js"'in out or not rest_page_ok():
 		return out
 	tag=("<script>window.MWR_TX="+json.dumps(rest_tx(),ensure_ascii=False).replace("</","<\\/")+";</script>"+RUHE_JS)
 	i=out.rfind("</body>")
