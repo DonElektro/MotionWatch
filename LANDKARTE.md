@@ -1359,7 +1359,7 @@ Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite
 3D-Werkstatt im Browser – three.js r160 (MIT, werkzeuge/three/) und das Gehäuse-Modell gehaeuse.glb (simulator3d/inhalte/gehaeuse/), gzip + base64. Erzeugt von werkzeuge/gehaeuse_bauen.py --texte – NICHT VON HAND ÄNDERN.
 
 ### `639vd_daten_v6_beta.py` · 11 Zeilen
-Daten Gehäuse v6 BETA (ungetestet) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON HAND ÄNDERN.
+Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON HAND ÄNDERN.
 
 ### `639w_gehaeuse.py` · 1631 Zeilen
 Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Einkauf · Drucken · Montage · Verkabeln · Software · Inbetriebnahme · Fehlersuche · Wartung, 3D-Werkstatt im Browser (three.js lokal, ohne Simulator), Varianten, «Mein Bau» pro Benutzer (/api/bau), Druckdateien (/build/datei, alle als ZIP), Knopf «Im Sim…
@@ -1378,9 +1378,9 @@ Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (
 - Routen: `/build/platten.zip`
 - nutzt: 639w_gehaeuse (_geh_bg_fetch, geh_base_name, geh_dl_page, geh_druck_dir …)
 
-### `639wd_gehaeuse_v6_beta.py` · 665 Zeilen
+### `639wd_gehaeuse_v6_beta.py` · 729 Zeilen
 Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP.
-- Funktionen: `zd_exec`, `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `_geh_page_v6`, `smalltv_routes`, `_help6`, `geh6_selftest`
+- Funktionen: `zd_exec`, `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_std`, `_geh_page_v6`, `smalltv_routes`, `_help6`, `geh6_selftest`
 - Routen: `/build/gehaeuse_v6_beta.glb`, `/api/v6beta`, `/build/v6beta.zip`, `/build/v6beta/datei/<path:name>`
 - nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 639zzb_piper_stimme (piper_check_file)
 

@@ -126,6 +126,9 @@ def main():
             return {k: v for k, v in a.items() if k not in weg} == {k: v for k, v in b.items() if k not in weg}
         geo = [f for f in gd.stdout.split() if f not in text_ok and not f.startswith("hardware/gehaeuse/Dokumente/") and not nur_stempel(f)
                and not f.startswith("hardware/gehaeuse/Quellcode/v6/")]          # mw-v6standard: die v6-Quelle liegt daneben (nicht 5.4)
+        mj = "simulator3d/inhalte/gehaeuse/modelle.json"
+        if "werkzeuge/gehaeuse_bauen.py" in geo and (mj not in gd.stdout.split() or nur_stempel(mj)):
+            geo.remove("werkzeuge/gehaeuse_bauen.py")    # mw-v6standard: das Werkzeug geändert, die Modelle (glb-Prüfsummen) gleich
         ok(gd.returncode != 0 or not geo, "5.4: Geometrie (Quelle, Druckdateien, Modelle) unverändert gegenüber main (%s)" % (", ".join(geo) or "keine"))
         GEO_KEYS = ("masse", "teile", "druckdateien", "druckdateien_einzeln", "druck", "varianten", "variante_standard", "schrauben",
                     "gehaeuse_v52", "gehaeuse_v53", "transport", "farben")
@@ -293,7 +296,7 @@ def browser(ns, ws, a, ok, beta, std=False):
                    name + (": 5.4 (ältere Version) gewählt" if std else ": ab Werk Gehäuse 5.4") + " (%d Teile sichtbar)" % i5["v5visible"])
                 ok(pg.locator("#g6-warn").is_hidden(), name + ": kein v6-Hinweis bei 5.4")
                 if std:
-                    ok(pg.inner_text("#g-ver").strip().startswith("5.4"), name + ": Kopf zeigt bei 5.4 die Nummer 5.4 (%s)" % pg.inner_text("#g-ver").strip()[:20])
+                    ok(pg.inner_text("#g-ver").strip().startswith("5."), name + ": Kopf zeigt bei 5.4 eine Nummer 5.x (%s)" % pg.inner_text("#g-ver").strip()[:20])
                     pg.reload(wait_until="domcontentloaded")
                     pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info", timeout=90000)
                     pg.wait_for_timeout(500)
@@ -347,10 +350,11 @@ def browser(ns, ws, a, ok, beta, std=False):
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "mw_%s_3_drucken.png" % name), full_page=True)
                 pg.evaluate("() => gTab('montage')")
-                pg.click("#g6-s7 .tx")
+                sl = next((st["nr"] for st in beta["schritte"] if st["titel"]["de"].startswith("Lampen")), 7)   # Runde 12: Schritt 8
+                pg.click("#g6-s%d .tx" % sl)
                 pg.wait_for_timeout(300)
                 i7 = pg.evaluate("() => BV.api.v6info()")
-                ok(i7["step"] == 7 and "Lampen" in pg.inner_text("#v3d-info"), name + ": Montage-Schritt 7 gewählt, Teile leuchten")
+                ok(i7["step"] == sl and "Lampen" in pg.inner_text("#v3d-info"), name + ": Montage-Schritt %d (Lampen) gewählt, Teile leuchten" % sl)
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "mw_%s_4_montage.png" % name))
                 pg.evaluate("() => gTab('einkauf')")

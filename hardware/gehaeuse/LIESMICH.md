@@ -1,4 +1,22 @@
-# MoveEye Gehäuse v5.1
+# MoveEye Gehäuse
+
+> **Ab Gehäuse 6.0.0 ist v6 der Standard** (Auftrag des Besitzers 07.12.2026 – auf dem Zweig `real-v6standard` VORBEREITET,
+> noch nicht veröffentlicht; Plan und offene Fragen: [docs/v6_Standard_Plan.md](../../docs/v6_Standard_Plan.md)).
+>
+> | Gehäuse v6 (Standard) | Wo |
+> |---|---|
+> | Teile, Platten, Einkauf, Montage, Nachmessen (5 Sprachen) | [simulator3d/inhalte/gehaeuse/v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json) (`bau.json` «gehaeuse_standard» zeigt dorthin) |
+> | Parametrisches Modell v6 (Python, Runde 12) | [Quellcode/v6/](Quellcode/v6/) |
+> | Druckdaten (STL, Platten 3MF, Anleitungen, Alu-Klotz) | ein ZIP: [../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip](../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip), Release `geh6-beta-N`; im Bausatz `2_MoveEye_v6_Druck_X.Y.Z/` |
+>
+> **Noch kein Teil von v6 ist gedruckt:** vor dem Druck X1206-Höhe, Thermal-90-Platine, Lochbild der LED-Sterne und die
+> Kühler-Löcher am Pi nachmessen. Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung gelten für v6 und 5.4
+> gleich (bau.json).
+>
+> Alles darunter beschreibt das **ältere Gehäuse 5.x** (v5.1 / v5.2 / v5.3, Stand 5.4.1): es bleibt vollständig erhalten und
+> wählbar (MoveEye und Simulator «Bauen»: «5.4 (ältere Version)»; Bausatz: `5_Aeltere_Version_v5-3_Druck_X.Y.Z/`).
+
+## Gehäuse v5.1 (ältere Version)
 
 Das 3D-Gehäuse für MoveEye (früher MotionWatch): Raspberry Pi 5 mit Schwenk-/Neigekopf (2 × MG90S), Camera Module 3 NoIR,
 Thermal-90, Akku Geekworm X1206 V2.0 mit 4 × 21700 (früher UPS HAT (E), siehe unten), Lampen weiss + IR, Lautsprecher, PIR, Mikrofon. Stand 30.10.2026.

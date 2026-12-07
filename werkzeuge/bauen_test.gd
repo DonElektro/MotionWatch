@@ -82,6 +82,7 @@ func _process(_dt: float) -> bool:
 	if FileAccess.file_exists(W.MEIN_PFAD):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(W.MEIN_PFAD))
 	W.mein = {"var": {}, "done": []}
+	W.v6.on = false                                   # mw-v6standard: v6 can be the standard - this test is about 5.x (5.4)
 	W.open()
 	eq("offen", W.is_open(), true)
 	for td in W.TABS:
