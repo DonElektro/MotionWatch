@@ -260,7 +260,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     }
     d.textContent = "";
     const sm = E("summary"), x = BT("✕", "g2-ttx");
-    x.title = T("Hide the tips"); x.setAttribute("aria-label", T("Hide the tips"));
+    x.title = T("Hide the tips"); x.setAttribute("aria-label", T("Hide the tips")); x.setAttribute("data-kein-zurueck", "1");   // not a way back (schliessen_alle_test)
     x.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); hideTT(); });   // not the open / close of the card
     sm.append(E("span", "g2-ttt", "💡 " + T("Tips & tricks") + " (" + items.length + ")"), x); d.appendChild(sm);
     const ul = E("ul"); items.forEach(x => ul.appendChild(E("li", x.l === "e" ? "e" : "", x.x))); d.appendChild(ul);
