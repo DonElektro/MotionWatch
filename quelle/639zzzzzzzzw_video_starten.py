@@ -38,7 +38,7 @@ VS_EARLY_S = (15 * 60.0, 25 * 60.0)      # one fetch out of turn after a start (
 VS_LIST_TTL = 600.0
 VS_WF_TTL = 3600.0
 VS_LIST_MAX = 400
-VS_FILE_MAX = 512 * 1024
+VS_FILE_MAX = 2 * 1024 * 1024
 VS_IDEAS_N = 3
 VS_WF_PATH = ".github/workflows/" + VH_WORKFLOW
 # Names of the inputs of video.yml (assumption 07.12.2026 - the workflow could not be read: private repository). ONE place to change
@@ -61,6 +61,11 @@ VS_SKILL_PATH = ".claude/skills/%s-videos/SKILL.md"
 VS_SKILL_HEAD_RE = re.compile(r"bereits\s+gemacht|already\s+made", re.I)
 VS_LIST_NONE = ("No list «already made» found in {repo}: no section «Bereits gemacht» in .claude/skills/gus-videos/SKILL.md or "
                 "robi-videos/SKILL.md and no own file.")
+# 08.12.2026: «no access» is not «no section» - GitHub answers 401 / 403 / 404 when the key may not read files (Contents)
+VS_LIST_NOACC = ("No access to the list «already made» in {repo} (HTTP {code}) - the key may not read files there: it needs "
+                 "«Contents: Read-only». On GitHub: Settings → Developer settings → Fine-grained tokens → your key → Edit → Permissions "
+                 "«Contents: Read-only» → Update. Then «Check access» again.")
+VS_LIST_NET = "GitHub could not be reached for the list «already made» (HTTP {code}) - try again later."
 VS = {"lock": threading.Lock(), "busy": False, "msg": "", "err": "", "fmt": {}, "wf": {}, "list": {}, "list_busy": False,
       "ideas": {"busy": False, "items": [], "err": "", "t": 0}}
 VS_NO_RIGHT = ("The key may not start videos in {repo}. On GitHub: Settings → Developer settings → Fine-grained tokens → your key → Edit → "
@@ -125,8 +130,27 @@ def _vs_path_ok(p):
     return bool(re.fullmatch(r"[A-Za-z0-9_./ äöüÄÖÜ-]{0,200}", p)) and ".." not in p and not p.startswith("/")
 
 
+def _vs_raw(repo, tok, path):
+    """(status, bytes or None): one file as it is (media type «raw») - for files the Contents API sends without «content»
+    (over 1 MB: «encoding: none»); the key only in the header, at most VS_FILE_MAX bytes"""
+    import urllib.request as _ur, urllib.error as _ue
+    from urllib.parse import quote
+    rq = _ur.Request(vh_api_base() + "/repos/%s/contents/%s" % (repo, quote(path, safe="/")),
+                     headers={"Authorization": "Bearer " + tok, "Accept": "application/vnd.github.raw",
+                              "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "MoveEye"})
+    try:
+        with _ur.urlopen(rq, timeout=VH_API_S) as r:
+            return r.status, r.read(VS_FILE_MAX)
+    except _ue.HTTPError as e:
+        return e.code, None
+    except Exception:
+        return 0, None
+
+
 def _vs_content(repo, tok, path):
-    """(status, text or None): one file of the repository over the Contents API (at most VS_FILE_MAX)"""
+    """(status, text or None): one file of the repository over the Contents API (at most VS_FILE_MAX). Status: the answer of
+    GitHub (401 / 403 / 404 = no access or no file, 0 = not reachable); a file without «content» (over 1 MB, «encoding: none»)
+    comes again as «raw» (08.12.2026)"""
     import base64
     from urllib.parse import quote
     if not path or not _vs_path_ok(path):
@@ -136,10 +160,16 @@ def _vs_content(repo, tok, path):
         return c, None
     if not isinstance(j, dict) or j.get("type") != "file":
         return 404, None
-    try:
-        raw = base64.b64decode(re.sub(r"\s+", "", str(j.get("content") or "")))
-    except (ValueError, TypeError):
-        return 422, None
+    b64 = re.sub(r"\s+", "", str(j.get("content") or ""))
+    if not b64 and (str(j.get("encoding") or "") == "none" or int(j.get("size") or 0) > 0):
+        c, raw = _vs_raw(repo, tok, path)
+        if c != 200 or raw is None:
+            return c or 0, None
+    else:
+        try:
+            raw = base64.b64decode(b64)
+        except (ValueError, TypeError):
+            return 422, None
     return 200, raw[:VS_FILE_MAX].decode("utf-8", "replace")
 
 
@@ -556,18 +586,42 @@ def vs_parse_section(text, reihe):
     return rows or points
 
 
-def vs_skill_lists(repo, tok):
-    """(paths, items) - the lists «already made» in the skill files of the series (one per series, see VS_SKILL_PATH);
-    paths = the files that have the section (also when it is empty), [] = none -> the old search (own file)"""
-    paths, items = [], []
+def vs_skill_read(repo, tok):
+    """(paths, items, codes) - the lists «already made» in the skill files of the series (one per series, see VS_SKILL_PATH);
+    paths = the files that have the section (also when it is empty), [] = none -> the old search (own file);
+    codes = the answer of GitHub per file (200, 403, 404, 0 …) - to tell «no access» from «no section»"""
+    paths, items, codes = [], [], []
     for r in VS_REIHEN:
         p = vs_skill_path(r)
-        _st, txt = _vs_content(repo, tok, p)
+        st, txt = _vs_content(repo, tok, p)
+        codes.append(int(st or 0))
         got = vs_parse_section(txt, r) if txt is not None else None
         if got is not None:
             paths.append(p)
             items += got
-    return paths, items
+    return paths, items, codes
+
+
+def vs_skill_lists(repo, tok):
+    """(paths, items) - see vs_skill_read"""
+    return vs_skill_read(repo, tok)[:2]
+
+
+def vs_list_why(codes):
+    """(message, code) when nothing was found: «no access» (401 / 403, or 404 everywhere - also video.yml, which is there:
+    GitHub hides files from a key without «Contents»), «not reachable» (0, 429, 5xx), otherwise «no section»"""
+    cs = [int(c or 0) for c in codes]
+    if 200 in cs:
+        return VS_LIST_NONE, 200
+    for c in cs:
+        if c in (401, 403):
+            return VS_LIST_NOACC, c
+    if cs and all(c == 404 for c in cs):
+        return VS_LIST_NOACC, 404
+    for c in cs:
+        if c == 0 or c == 429 or c >= 500:
+            return VS_LIST_NET, c
+    return VS_LIST_NONE, (cs[0] if cs else 0)
 
 
 def vs_find_list(repo, tok, wf_text=""):
@@ -614,7 +668,7 @@ def vs_list_get(force=False):
     lst = VS["list"]
     if not force and lst.get("fp") == fp and time.time() - lst.get("t", 0) < VS_LIST_TTL:
         return lst
-    spaths, sitems = vs_skill_lists(repo, tok)
+    spaths, sitems, scodes = vs_skill_read(repo, tok)
     if spaths:
         seen, out = set(), []
         for it in sitems:
@@ -625,10 +679,14 @@ def vs_list_get(force=False):
         lst = {"ok": True, "path": ", ".join(spaths), "items": out[:VS_LIST_MAX], "err": "", "t": time.time(), "fp": fp}
         VS["list"] = lst
         return lst
-    wf = vs_workflow(repo, tok)
+    wf = vs_workflow(repo, tok, force=force)
     path, txt = vs_find_list(repo, tok, wf.get("text") or "")
     if txt is None:
-        lst = {"ok": False, "path": "", "items": [], "err": VS_LIST_NONE, "t": time.time(), "fp": fp}
+        # 08.12.2026: tell «no access» from «no section»; a failure is not kept (t = 0): the next call asks GitHub again
+        why, code = vs_list_why(scodes + [wf.get("code", 0)])
+        lst = {"ok": False, "path": "", "items": [], "err": why, "code": code, "t": 0, "fp": fp}
+        log_event("sys", "Videos from GitHub: list «already made» not read in %s (HTTP %s per file: %s)" % (
+            repo, code, ", ".join(str(c) for c in scodes + [wf.get("code", 0)])))
     else:
         m = vh_mem().get("vs_list_path")
         m = m if isinstance(m, dict) else {}
@@ -839,8 +897,8 @@ def vs_state(L):
     mem = vh_mem()
     so = vs_start_ok()
     why = vs_can_start()
-    fmt = dict(VS.get("fmt") or {}, repo=vh_repo() or "?")
     lst = VS["list"] if VS["list"].get("fp") == vh_fp() else {}
+    fmt = dict(VS.get("fmt") or {}, repo=vh_repo() or "?", code=lst.get("code", "?"))
     I = VS["ideas"]
     lines = []
     if vh_checked():
@@ -1213,6 +1271,22 @@ _HX_VS = {
                    "o robi-videos/SKILL.md e nessun file proprio.",
                    "Nagina glista «Gia fatg» chattada en {repo}: nagin chapitel «Bereits gemacht» en .claude/skills/gus-videos/SKILL.md "
                    "u robi-videos/SKILL.md e nagina datoteca atgna."),
+    VS_LIST_NOACC: ("Kein Zugriff auf die Liste «Bereits gemacht» in {repo} (HTTP {code}) – der Schlüssel darf dort keine Dateien lesen: er braucht "
+                    "«Contents: Read-only». Auf GitHub: Settings → Developer settings → Fine-grained tokens → dein Schlüssel → Edit → Permissions "
+                    "«Contents: Read-only» → Update. Danach nochmals «Zugriff prüfen».",
+                    "Pas d’accès à la liste «Déjà fait» dans {repo} (HTTP {code}) – la clé ne peut pas y lire de fichiers : elle a besoin de "
+                    "«Contents: Read-only». Sur GitHub : Settings → Developer settings → Fine-grained tokens → ta clé → Edit → Permissions "
+                    "«Contents: Read-only» → Update. Puis de nouveau «Vérifier l’accès».",
+                    "Nessun accesso all’elenco «Già fatto» in {repo} (HTTP {code}) – la chiave non può leggervi file: le serve "
+                    "«Contents: Read-only». Su GitHub: Settings → Developer settings → Fine-grained tokens → la tua chiave → Edit → Permissions "
+                    "«Contents: Read-only» → Update. Poi di nuovo «Verifica accesso».",
+                    "Nagin access a la glista «Gia fatg» en {repo} (HTTP {code}) – la clav na dastga leger naginas datotecas là: ella dovra "
+                    "«Contents: Read-only». Sin GitHub: Settings → Developer settings → Fine-grained tokens → tia clav → Edit → Permissions "
+                    "«Contents: Read-only» → Update. Lura anc ina giada «Controllar l’access»."),
+    VS_LIST_NET: ("GitHub war für die Liste «Bereits gemacht» nicht erreichbar (HTTP {code}) – später nochmals versuchen.",
+                  "GitHub n’était pas joignable pour la liste «Déjà fait» (HTTP {code}) – réessaie plus tard.",
+                  "GitHub non era raggiungibile per l’elenco «Già fatto» (HTTP {code}) – riprova più tardi.",
+                  "GitHub n’era betg cuntanschibel per la glista «Gia fatg» (HTTP {code}) – empruvar pli tard anc ina giada."),
     "List: {path} · {n} topics": ("Liste: {path} · {n} Themen", "Liste : {path} · {n} thèmes", "Elenco: {path} · {n} temi", "Glista: {path} · {n} temas"),
     "Suggestions need the cloud (Blinki / Chat with Claude) - set it up first.": ("Vorschläge brauchen die Cloud (Blinki / Chatten mit Claude) – zuerst einrichten.",
         "Les propositions ont besoin du cloud (Blinki / Chat avec Claude) – configure-le d’abord.", "Le proposte hanno bisogno del cloud (Blinki / Chat con Claude) – configuralo prima.",
@@ -1264,6 +1338,9 @@ def vs_selftest():
     assert [x["thema"] for x in got] == ["Robi kocht", "Robi tanzt", "Robi schläft"] and all(x["reihe"] == "robi" for x in got), got
     assert vs_parse_section("## Stil\n- x\n", "gus") is None and vs_parse_section("## Bereits gemacht\n", "gus") == []
     assert vs_skill_path("gus") == ".claude/skills/gus-videos/SKILL.md" and _vs_path_ok(vs_skill_path("robi"))
+    assert vs_list_why([403, 403, 403]) == (VS_LIST_NOACC, 403) and vs_list_why([404, 404, 404]) == (VS_LIST_NOACC, 404)
+    assert vs_list_why([200, 404, 200]) == (VS_LIST_NONE, 200) and vs_list_why([404, 404, 200])[0] == VS_LIST_NONE
+    assert vs_list_why([0, 0, 0]) == (VS_LIST_NET, 0) and "{code}" in VS_LIST_NOACC and "Contents" in VS_LIST_NOACC
     ide = vs_parse_ideas('{"gus": [{"thema": "Der Regenschirm"}, {"thema": "Gus und der Mond", "details": "x"}], "robi": ["Robi tanzt"]}', lst)
     assert [i["thema"] for i in ide] == ["Gus und der Mond", "Robi tanzt"], ide
     return "start over the API (inputs from video.yml), list «already made» (skill files + own file), suggestions without done topics, admin only, manual, texts"

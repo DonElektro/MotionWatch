@@ -659,7 +659,7 @@ Web: App-Symbol, Seiten zusammensetzen.
 - nutzt: 090_system_fern_sichtungen (is_remote_ip)
 - genutzt von: 12 Teilen
 
-### `510_web_kopf_alarm.py` · 706 Zeilen
+### `510_web_kopf_alarm.py` · 727 Zeilen
 Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript.
 - Funktionen: `i18n_loader`, `i18n_js`, `render_page`
 - nutzt: 500_web_seitenbau (app_icon_id, app_title, apple_icon_link, host_variant); 470_web_simulatorseite (nav_html, ui_seed_script); 138_makeover_design (makeover_head); 144_logo_schriftzug (wordmark_h1); 515_web_guide (guide_js)
@@ -1956,7 +1956,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Einstellungen: `claude_log_on`, `claude_alm_on`, `claude_map_on`, `claude_diag_on`, `claude_pack_on`
 - nutzt: 639zzx_karten_touren (kt_fmt_min, kt_hike_minutes, kt_load, kt_round5 …); 639zzzzk_claude_werkzeuge (ccf_bin, ccf_run_tool, ccf_tool_defs, ccf_view); 060_sicherung_schutz_klima (moon_phase, weather_day, wmo_text); 639zzt_almanach_plus (_alm_hm, alm_nacht, alm_wetter); 390_protokoll_bedienermodus (log_dir, log_lines); 639zzc_datentausch (_tz_load, tausch_ext); 639zzq_offline_karten (kq_on, kq_search); 639zzzzk_claude_zzz_steuern (ccs_act, ccs_dt) · +7 Teile
 
-### `639zzzzk_claude_zzzz_video.py` · 275 Zeilen
+### `639zzzzk_claude_zzzz_video.py` · 276 Zeilen
 «Chatten mit Claude» – Werkzeug «🎬 Videos starten» (video_starten): Liste «Bereits gemacht» lesen, Themen vorschlagen und nach der Formel («So sei es») ein Video beim Workflow video.yml starten (Funktionen aus Teil 639zzzzzzzzw).
 - Funktionen: `ccvs_on`, `ccvs_ready`, `ccvs_act`, `ccvs_why`, `ccvs_budget`, `ccvs_what`, `ccvs_phrase`, `ccvs_run`, `ccf_tool_defs`, `ccf_run_tool`, `cc_call`, `cc_ask`, `cc_delete`, `ccf_view`, `_help_ccvs`, `ccvs_selftest`
 - Einstellungen: `claude_video_on`
@@ -2223,9 +2223,9 @@ echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für 
 - nutzt: 639zzc_datentausch (_tz_extra_room, _tz_folders_save, _tz_load, _tz_unique …); 639zzzh_homepage (hp_quiet)
 - genutzt von: 2 Teilen
 
-### `639zzzzzzzzw_video_starten.py` · 1274 Zeilen
+### `639zzzzzzzzw_video_starten.py` · 1351 Zeilen
 «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Bereits gemacht» aus dem Repository, «💡 3 Vorschläge» über die Cloud; Web + Fenster, nur Administrator.
-- Funktionen: `_vs_clean`, `_vs_norm`, `_vs_reihe_of`, `vs_reihe_name`, `_vs_gh_send`, `_vs_path_ok`, `_vs_content`, `_vs_dir`, `_vs_yval`, `vs_parse_inputs`, `vs_workflow`, `vs_map`, `vs_inputs_for`, `vs_check_input`, `vs_can_read`, `vs_can_start`, `vs_start_ok`, `vs_probe`, `vh_check`, `vs_start`, `_vs_start`, `_vs_md_clean`, `_vs_item`, `_vs_json_items`, `vs_parse_list`, `vs_skill_path`, `vs_parse_section`, `vs_skill_lists`, `vs_find_list`, `vs_list_get`, `vs_cloud_ready`, `vs_cloud_ask`, `vs_parse_ideas`, `vs_ideas`, `_vs_bg`, `vs_start_bg`, `vs_list_bg`, `vs_ideas_bg`, `_vs_early`, `vh_due`, `_vh_work`, `vs_state`, `vh_state`, `vh_api`, `_vh_tk_panel`, `_vs_tk_panel`, `_help_vs`, `vs_selftest`
+- Funktionen: `_vs_clean`, `_vs_norm`, `_vs_reihe_of`, `vs_reihe_name`, `_vs_gh_send`, `_vs_path_ok`, `_vs_raw`, `_vs_content`, `_vs_dir`, `_vs_yval`, `vs_parse_inputs`, `vs_workflow`, `vs_map`, `vs_inputs_for`, `vs_check_input`, `vs_can_read`, `vs_can_start`, `vs_start_ok`, `vs_probe`, `vh_check`, `vs_start`, `_vs_start`, `_vs_md_clean`, `_vs_item`, `_vs_json_items`, `vs_parse_list`, `vs_skill_path`, `vs_parse_section`, `vs_skill_read`, `vs_skill_lists`, `vs_list_why`, `vs_find_list`, `vs_list_get`, `vs_cloud_ready`, `vs_cloud_ask`, `vs_parse_ideas`, `vs_ideas`, `_vs_bg`, `vs_start_bg`, `vs_list_bg`, `vs_ideas_bg`, `_vs_early`, `vh_due`, `_vh_work`, `vs_state`, `vh_state`, `vh_api`, `_vh_tk_panel`, `_vs_tk_panel`, `_help_vs`, `vs_selftest`
 - nutzt: 639zzzzzzzzv_videos_holen (_vh_gh, _vh_t, _vh_tk_panel, _vh_when …); 639zzzzk_blinki_y_cloud (blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_refused, blinki_scrub); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_cloud_ok); 639zzzzk_claude_zz_kosten (ck_blocked, ck_out_msg); 639zzzzk_blinki_kern (BlinkiEngineError)
 - genutzt von: 1 Teilen
 

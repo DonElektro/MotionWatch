@@ -73,8 +73,9 @@ def ccvs_run(j, a):
     if act == "list":
         lst = vs_list_get()
         if not lst.get("ok"):
-            ccvs_act(j, "vid_list", tr("Videos: list «already made»", L), False, ccvs_why(lst.get("err") or "", {}, L), "list of videos not read")
-            return "FAILED: " + _vh_t(lst.get("err") or "", "en", {"repo": vh_repo() or "?"}), True
+            fmt = {"code": lst.get("code", "?")}                # 08.12.2026: «no access (HTTP 403)» vs. «no section»
+            ccvs_act(j, "vid_list", tr("Videos: list «already made»", L), False, ccvs_why(lst.get("err") or "", fmt, L), "list of videos not read")
+            return "FAILED: " + _vh_t(lst.get("err") or "", "en", dict(fmt, repo=vh_repo() or "?")), True
         items = lst.get("items") or []
         ccvs_act(j, "vid_list", trf("Videos: list «already made» read ({n})", L, n=len(items)), True, "", "read the list of videos already made (%d)" % len(items))
         lines = ["%s: %s" % (vs_reihe_name(x["reihe"]) if x["reihe"] else "?", x["thema"]) for x in items[-300:]]

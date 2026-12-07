@@ -67,18 +67,39 @@ def render_page(page, active):
 APP_DL_JS = r"""// app mode (home screen): a download opens a page without "back" - instead the file goes to the share sheet (Save to Files)
 (function () {
 const app = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-if (!app || window.__mwAppDl) return; window.__mwAppDl = 1;
+// 08.12.2026: also in Safari on the iPhone / iPad: files of the backpack go to the share sheet - only there iOS offers
+// «Save Video» / «Save Image» (a plain download lands in «Files»); other downloads in Safari stay as they are
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (!(app || (ios && navigator.canShare)) || window.__mwAppDl) return; window.__mwAppDl = 1;
+const MT = {mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", "3gp": "video/3gpp", jpg: "image/jpeg", jpeg: "image/jpeg",
+  png: "image/png", gif: "image/gif", webp: "image/webp", heic: "image/heic", heif: "image/heif", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav",
+  pdf: "application/pdf", txt: "text/plain", csv: "text/csv", json: "application/json", zip: "application/zip"};
+window.mwDlName = h => {           // Content-Disposition -> file name («filename*=UTF-8''…» wins over «filename=…»)
+  if (!h) return "";
+  let m = /filename\*\s*=\s*([^']*)'[^']*'([^;]+)/i.exec(h);
+  if (m) { try { return decodeURIComponent(m[2].trim().replace(/^"|"$/g, "")); } catch (e) {} }
+  m = /filename\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;]+))/i.exec(h);
+  return m ? (m[1] !== undefined ? m[1].replace(/\\(.)/g, "$1") : m[2]).trim() : "";
+};
+window.mwDlType = (ty, name) => {  // the type of the answer, or from the extension when it is missing / octet-stream
+  ty = String(ty || "").split(";")[0].trim().toLowerCase();
+  const e = (String(name || "").match(/\.([a-z0-9]{1,5})$/i) || [])[1];
+  return ty && ty !== "application/octet-stream" ? ty : (MT[(e || "").toLowerCase()] || "application/octet-stream");
+};
 document.addEventListener("click", async e => {
   const a = e.target.closest && e.target.closest("a[download], a[href*='dl=1'], a[href^='/api/settings/export']");
   if (!a || !a.href || a.href.startsWith("blob:")) return;
+  if (!app && !(a.getAttribute("href") || "").startsWith("/tausch/dl/")) return;
   e.preventDefault();
   try {
     const r = await fetch(a.href); if (!r.ok) throw new Error("HTTP " + r.status);
     const bl = await r.blob();
-    const name = a.getAttribute("download") || decodeURIComponent((a.href.split("/").pop() || "file").split("?")[0]);
-    const f = new File([bl], name, {type: bl.type || "application/octet-stream"});
-    if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: name}); return; }
-    const u = URL.createObjectURL(bl), x = document.createElement("a"); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove();
+    // 08.12.2026: an empty «download» -> the name from the server (Content-Disposition, filename* first) - «/tausch/dl/<id>» gave the
+    // id without an extension: iOS showed «6c34600f9a11afc7 · Datei» and no «Save Video»; the type from the extension if missing
+    const name = (a.getAttribute("download") || mwDlName(r.headers.get("Content-Disposition")) || decodeURIComponent((a.href.split("/").pop() || "file").split("?")[0])).split(/[\\/]/).pop() || "file";
+    const f = new File([bl], name, {type: mwDlType(bl.type, name)});
+    if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f]}); return; }  // only the file: then iOS offers «Save Video» / «Save Image»
+    const u = URL.createObjectURL(f), x = document.createElement("a"); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove();
     setTimeout(() => URL.revokeObjectURL(u), 10000);
   } catch (err) { if (!(err && err.name === "AbortError")) alert("⚠ " + (err.message || err)); }
 }, true);

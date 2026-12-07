@@ -147,6 +147,16 @@ def teil_a(datei):
     ok(r.headers.get("Content-Disposition", "").startswith("attachment") and r.headers.get("X-Content-Type-Options") == "nosniff"
        and "sandbox" in r.headers.get("Content-Security-Policy", ""), f"Download-Kopfzeilen {dict(r.headers)}")
     ok(c.get(f"/tausch/dl/{fid}").status_code == 401, "Download ohne Anmeldung -> 401")
+    # 08.12.2026 (iPhone: «6c34600f9a11afc7 · Datei» statt «Gus_AdventTraditions · Video»): name + type of a video / a picture with umlauts
+    for nm_, data_, mt_ in (("Gus_AdventTraditions.mp4", b"\x00\x00\x00\x18ftypmp42" + b"V" * 3000, "video/mp4"),
+                            ("Füchse am Zelt «Nacht».jpg", jpg, "image/jpeg")):
+        code, j = upload("Anna", nm_, data_)
+        r = c.get(f"/tausch/dl/{j.get('file', {}).get('id', '')}", headers=H["Anna"])
+        cd = r.headers.get("Content-Disposition", "")
+        from urllib.parse import quote as _q
+        ok(r.status_code == 200 and r.mimetype == mt_ and cd.startswith("attachment") and
+           (f"filename={nm_}" in cd or f"filename*=UTF-8''{_q(nm_)}" in cd),
+           f"Download {nm_}: Content-Type {r.mimetype}, Content-Disposition mit Namen ({cd})")
     r = c.get("/api/users", headers=H["admin"])
     uu = {u["name"]: u["perms"] for u in r.get_json()["users"]}
     ok({"files_view", "files_down", "files_up"} <= set(uu["Anna"]) and "files_admin" not in uu["Anna"], f"Benutzerliste Familie {uu['Anna']}")
@@ -643,6 +653,30 @@ def teil_b(datei, bilder):
                 pg.wait_for_timeout(400)
                 pg.screenshot(path=os.path.join(bilder, f"tausch_chat_{name}.png"))
                 ok(not errs, f"{name}: JavaScript-Fehler {errs}")
+                ctx.close()
+            # 08.12.2026: «⬇ Herunterladen» in the home-screen app / Safari on the iPhone -> share sheet with the real name + type
+            # (before: the id from the address «/tausch/dl/<id>», no extension -> iOS «Datei» and no «Video sichern»)
+            for modus, init_ in (("App-Modus", "Object.defineProperty(navigator, 'standalone', {get: () => true});"), ("Safari iPhone", "")):
+                ua = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
+                ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, user_agent=ua, locale="de-CH",
+                                     http_credentials={"username": "Anna", "password": "anna-pass-1"})
+                ctx.add_init_script(init_ + """window.__geteilt = []; navigator.canShare = () => true;
+                  navigator.share = d => { window.__geteilt.push({keys: Object.keys(d), files: (d.files || []).map(f => [f.name, f.type, f.size])}); return Promise.resolve(); };""")
+                pg = ctx.new_page(); errs = []
+                pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+                pg.goto(base + "/tausch#dateien"); pg.wait_for_selector(".tz-it img", timeout=15000); pg.wait_for_timeout(800)
+                n_ = pg.evaluate("""() => { const it = [...document.querySelectorAll('.tz-it')].find(e => e.textContent.includes('Fuchs_in_der_Nacht.mp4'));
+                  const a = it && it.querySelector('a[href^="/tausch/dl/"]'); if (!a) return 0; a.click(); return 1; }""")
+                pg.wait_for_function("() => window.__geteilt.length > 0", timeout=15000) if n_ else None
+                g = pg.evaluate("() => window.__geteilt")
+                f0 = (g[0]["files"] or [[]])[0] if g else []
+                ok(n_ and pg.url.endswith("/tausch#dateien") and f0[:2] == ["Fuchs_in_der_Nacht.mp4", "video/mp4"] and f0[2] > 1000 and g[0]["keys"] == ["files"],
+                   f"{modus}: «⬇» -> Teilen-Blatt mit «Fuchs_in_der_Nacht.mp4» · video/mp4, nur die Datei (für «Video sichern») ({g})")
+                nm = pg.evaluate("""() => [mwDlName("attachment; filename=Gus_AdventTraditions.mp4"),
+                  mwDlName("attachment; filename=\\"Fuchse am Zelt Nacht.jpg\\"; filename*=UTF-8''F%C3%BCchse%20am%20Zelt%20%C2%ABNacht%C2%BB.jpg"),
+                  mwDlType("", "a.MP4"), mwDlType("application/octet-stream", "b.jpg"), mwDlType("image/png", "c.jpg")]""")
+                ok(nm == ["Gus_AdventTraditions.mp4", "Füchse am Zelt «Nacht».jpg", "video/mp4", "image/jpeg", "image/png"], f"{modus}: Name aus Content-Disposition (filename* zuerst), Typ ({nm})")
+                ok(not errs, f"{modus}: keine JavaScript-Fehler {errs}")
                 ctx.close()
             iphone_upload(pw, br, base, tmp, bilder, req)
             ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, locale="de-CH")
