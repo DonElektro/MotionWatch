@@ -357,7 +357,7 @@ function gBuy() {
 }
 function gCsv() {
   const q = s => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"', H = GB.haendler || {};
-  const rows = [["MoveEye – " + t("Case") + " v" + (isV52() ? "5.2" : GB.version) + (GEH_VER ? " · " + fmt(t("as of MoveEye %s"), GEH_VER) : "")],
+  const rows = [["MoveEye – " + t("Case") + " v" + (isV52() ? "5.2" : (GB.version_v5 || GB.version)) + (GEH_VER ? " · " + fmt(t("as of MoveEye %s"), GEH_VER) : "")],
                 [t("done"), t("Qty"), t("Name"), t("Part number"), t("Price") + " CHF", t("Alternative"), t("Shop"), t("Search link"), t("optional")]];
   (GB.bom || []).filter(b => ok(b.wenn)).forEach(b => { const h = H[b.haendler] || {};
     rows.push([G.done.has("e:" + b.id) ? "x" : "", b.menge, gx(b.name), b.nr || "", b.preis != null ? chf(b.preis) : "", gx(b.alt), h.name || "", h.suche ? h.suche.replace("{q}", encodeURIComponent(b.suche || "")) : "", b.optional ? "x" : ""]); });
@@ -544,8 +544,8 @@ async function gSim(step) {
   const r = await post("/api/case", {do: "sim", step: step || 0});
   m.textContent = r && r.ok ? t("Opened in the simulator.") : (r && r.offline ? t("Simulator not connected – start it and connect it on the page Simulator.") : ((r && r.error) || "error"));
 }
-function gRender() {
-  document.getElementById("g-ver").textContent = GB.version || ""; document.getElementById("g-masse").textContent = gx(GB.masse || "");
+function gRender() {   // mw-v6standard: 5.x shows its own number (version_v5; 6.x = v6, 639wd)
+  document.getElementById("g-ver").textContent = GB.version_v5 || GB.version || ""; document.getElementById("g-masse").textContent = gx(GB.masse || "");
   BV.v52 = isV52(); BV.v53 = isV53(); BV.dev = G.var.akku === "entwicklung"; bv("paint");
   if (BV.v52) document.getElementById("g-ver").textContent = GVT();
   document.getElementById("g-stand").textContent = GEH_VER ? "· " + fmt(t("as of MoveEye %s"), GEH_VER) : "";
@@ -1417,7 +1417,7 @@ def geh_selftest():
         assert not t_.get("schritt") or 1 <= t_["schritt"] <= 14, t_["id"]
     vals = {o["id"] for v in B["varianten"] for o in v["werte"]}
     T_ = {t_["id"]: t_ for t_ in B["teile"]}
-    assert (B.get("variante_standard") or {}).get("gehaeuse") == "v53" and {"v51", "v52"} <= vals, "real-gehaeuse-v53: v5.3 is the standard (released 02.11.2026), v5.2 and v5.1 stay"
+    assert (B.get("variante_standard") or {}).get("gehaeuse") == "v53" and {"v51", "v52"} <= vals, "real-gehaeuse-v53: v5.3 is the standard within 5.x (released 02.11.2026; from case 6.0.0 v6 is the standard, 639wd), v5.2 and v5.1 stay"
     for t_ in B["teile"]:                         # the parts of a variant are in the assembly steps, at the step of the part they replace
         if t_.get("art") in ("v52", "v53", "dev"):
             assert t_.get("schritt"), ("step", t_["id"])

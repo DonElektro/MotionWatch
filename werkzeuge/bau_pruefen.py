@@ -10,6 +10,9 @@ Geprüft wird:
      (Quellcode/*.py, Übergabe / Materialliste / Montage, Einrichtung des Pi, 3MF-Dateien).
   3. Teileliste: jeder Eintrag der Materialliste hat Preis und Händler, jedes Druckteil seine Druckangaben und seine 3MF,
      die Fehlersuche zeigt nur Kennungen aus simulator3d/fehler_katalog.json.
+  4. mw-v6standard (07.12.2026): ist v6 der Standard (bau.json «gehaeuse_standard»), zählt auch die v6-Quelle
+     (Quellcode/v6/*.py, Schlüssel «v6/<datei>») zum festgehaltenen Stand, und die v6-Daten (v6_beta.json, Modell, 639vd) müssen
+     zusammenpassen (werkzeuge/gehaeuse_v6_beta.py --pruefen); Nummer 6.x und Standard v6 gehören zusammen.
 
     python3 werkzeuge/bau_pruefen.py               # Bericht (Exit 0, auch mit Warnungen)
     python3 werkzeuge/bau_pruefen.py --ci          # dazu «::warning::»-Zeilen für GitHub Actions
@@ -86,11 +89,46 @@ def sha(rel):
         return hashlib.sha256(f.read()).hexdigest()
 
 
+def ist_v6(bau):
+    """mw-v6standard: is v6 the standard case (bau.json «gehaeuse_standard» id v6)?"""
+    return (bau.get("gehaeuse_standard") or {}).get("id") == "v6"
+
+
+def v6_pruefen(bau):
+    """mw-v6standard: v6 data, model and 639vd fit together; number 6.x <-> standard v6; the v6 source is there"""
+    w = []
+    v6 = ist_v6(bau)
+    if v6 != str(bau.get("version", "")).startswith("6."):
+        w.append("Nummer %s passt nicht zum Standard-Gehäuse (%s)" % (bau.get("version"), "v6" if v6 else "5.x"))
+    if not v6:
+        return w
+    gs = bau["gehaeuse_standard"]
+    if not os.path.isfile(os.path.join(REPO, gs.get("daten", ""))):
+        w.append("v6-Daten %s fehlen" % gs.get("daten"))
+    if not glob.glob(os.path.join(GEH, "Quellcode", "v6", "*.py")):
+        w.append("v6-Quelle hardware/gehaeuse/Quellcode/v6/ fehlt")
+    if not str(bau.get("version_v5", "")).startswith("5.") or (gs.get("aeltere") or {}).get("version") != bau.get("version_v5"):
+        w.append("ältere Version 5.x: «version_v5» und «gehaeuse_standard.aeltere.version» stimmen nicht")
+    try:
+        sys.path.insert(0, os.path.join(REPO, "werkzeuge"))
+        import gehaeuse_v6_beta as g6
+        D = g6.lade(g6.DATEN)
+        M = g6.lade(g6.MODELL) if os.path.isfile(g6.MODELL) else None
+        w += ["v6: " + x for x in g6.pruefe_daten(D, M)]
+        if os.path.isfile(g6.MW_OUT) and open(g6.MW_OUT, encoding="utf-8").read() != g6.mw_text():
+            w.append("v6: quelle/639vd_daten_v6_beta.py passt nicht zu v6_beta.json – gehaeuse_v6_beta.py --daten")
+    except Exception as e:                                # noqa: BLE001 - a report, never a crash
+        w.append("v6-Daten nicht prüfbar: %s" % e)
+    return w
+
+
 def stand_jetzt(bau):
     """was festgehalten wird: Prüfsummen der Quelle, der Doku und der Druckdateien, die Teile und die Prüfwerte"""
     dd = "hardware/gehaeuse/Druckdateien/"
     return {
-        "quellcode": {os.path.basename(p): sha(os.path.relpath(p, REPO)) for p in sorted(glob.glob(os.path.join(GEH, "Quellcode", "*.py")))},
+        "quellcode": {os.path.relpath(p, os.path.join(GEH, "Quellcode")).replace(os.sep, "/"): sha(os.path.relpath(p, REPO))
+                      for p in sorted(glob.glob(os.path.join(GEH, "Quellcode", "*.py")) + (glob.glob(os.path.join(GEH, "Quellcode", "v6", "*.py"))
+                                                                                          if ist_v6(bau) else []))},
         "doku": {d: sha(d) for d in DOKU},
         "druckdateien": {n: sha(dd + n) for n in list(bau.get("druckdateien") or []) + list(bau.get("druckdateien_einzeln") or [])
                          + list((bau.get("transport") or {}).get("dateien") or [])},
@@ -147,6 +185,7 @@ def pruefen():
         alle = [n for _r, _d, fs in os.walk(dd) for n in fs]          # auch Unterordner (v5-2/)
         if not os.path.isfile(os.path.join(dd, "MoveEye_v5-1_" + d + ".3mf")) and not any(d in n for n in alle):
             warn.append(f"Drucken: keine 3MF für {d}")
+    warn += v6_pruefen(bau)                                # 4. mw-v6standard
     fk = os.path.join(REPO, "simulator3d", "fehler_katalog.json")
     if os.path.isfile(fk):
         with open(fk, encoding="utf-8") as f:

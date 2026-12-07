@@ -3,8 +3,8 @@ extends RefCounted
 ## hardware/gehaeuse/bau.json. NICHT VON HAND ÄNDERN (Texte dort ändern, dann «gehaeuse_bauen.py --texte»).
 ## Texte deutsch (T.t übersetzt sie, Übersetzungen kommen aus bau.json in i18n/texte.json).
 
-const QUELLE_SHA := "adc0843be9730500695c3e853edbf65cf534f8a0ce09fc822cc6e139b8d263c6"
-const VERSION := "5.4.1"
+const QUELLE_SHA := "a6ad55c2bf0b6bf996b84ed92b346240f573584afe0e97da981e21f28834cfa5"
+const VERSION := "6.0.0"
 const KOPF_FARBE := "#f59a4a"   # Kopfteil (dreht / neigt) in MoveEye-Orange
 const KOPF_TEILE := ["turntable", "yoke", "arm2", "head", "side", "lamp1", "lamp2", "head52"]
 const GRAU := "#9a9ea3"   # Unterteil, Deckel, Zwischenboden, Füsse, Stopfen
@@ -211,7 +211,7 @@ const BAU := {
 				},
 				{
 					"id": "v53",
-					"name": "v5.3 (Standard): v5.2 + Gewindeeinsätze, Akkuklappe, Halter, Luftkanal, Zugentlastung"
+					"name": "v5.3 / 5.4 (ältere Version): v5.2 + Gewindeeinsätze, Akkuklappe, Halter, Luftkanal, Zugentlastung"
 				}
 			]
 		},
@@ -1588,6 +1588,19 @@ const BAU := {
 		"micplug": "#9a9ea3",
 		"llplug": "#9a9ea3"
 	},
+	"version_v5": "5.4.1",
+	"gehaeuse_standard": {
+		"id": "v6",
+		"daten": "simulator3d/inhalte/gehaeuse/v6_beta.json",
+		"quelle": "hardware/gehaeuse/Quellcode/v6/",
+		"name": "v6 (Standard)",
+		"aeltere": {
+			"id": "v5",
+			"version": "5.4.1",
+			"name": "5.4 (ältere Version)",
+			"hinweis": "Gehäuse 5.4 (v5.3 mit Akku X1206) ist die ältere Version: weiter vollständig beschrieben und druckbar, aber nicht mehr der Standard. Neu bauen: Gehäuse v6."
+		}
+	},
 	"bom_extra": {
 		"pi5": {
 			"preis": 85,
@@ -2092,5 +2105,5 @@ const BAU := {
 # Gehäuse-Varianten: id -> {name, teile, ersetzt, druckdateien, anleitung, hinweis, nachmessen (deutsch, T.t übersetzt)}
 const GEHAEUSE_VARIANTEN := {
 	"v52": {"name": "Variante v5.2: Weitwinkel-Kamera im Unterteil", "teile": ["tub52", "wide", "irled", "mosfet52", "cable_cam1", "cable_cam0_52", "buttons", "sled", "plug52", "sdplug", "head52", "diff52", "resplug", "lampdrv", "fuseh"], "ersetzt": {"tub52": "tub", "mosfet52": "mosfet", "cable_cam0_52": "cable_cam", "plug52": "plug", "head52": "head"}, "druckdateien": ["v5-2/MotionWatch_v5-2_Platte_A_Unterteil.3mf", "v5-2/MotionWatch_v5-2_Platte_B_Deckel_Kopf.3mf"], "anleitung": "Dokumente/LIESMICH_Montage_v5-2.md", "hinweis": "Platte A und B v5.2 ersetzen die Platten v5.1 (Unterteil mit Weitwinkel-Fenster, Service-Fenster HDMI/USB-C, SD-Schlitz; Kopf mit Status-LED). Vor dem Druck die Liste «Nachmessen» prüfen.", "nachmessen": ["IR-Modul: Ø 18,8 mm, Länge 14 mm, Linse vorne Ø 17 mm (IRW_MOD_D, IRW_MOD_L, IRW_LENS_D)", "Weitwinkel-Kamera: Linsenhöhe 11,4 mm ab Platine, Linsenmitte 9,5 mm unter der Platinen-Oberkante, Frontlinse Ø 6 mm (WC_LENS_H, WC_LENS_FROM_TOP, WC_R0)", "Lage der Buchsen CAM/DISP 0 und 1 am Pi 5 (Kabelkamm FPC_X0, PI_CAM0_XY, PI_CAM1_XY)", "Abstände: IR-Modul–Kamera-Fenster (Steg 3,2 mm, Trennsteg 2 mm vor der Wand), IR-Modul–Lautsprecher 11 mm, Kabel–Lüfter 4 mm / Ansaugung 8 mm, Kabel–Lüftungsschlitze 9 mm", "Geekworm X1206 mit Akkus (108 × 85 mm Platine; Modell noch UPS HAT (E): 90 × 80 × 26 mm)", "Service-Fenster: Lage USB-C (x 85) und HDMI am Pi 5; SD: microSD-Verlängerung mit Einbau-Kartenhalter (Lochabstand 18 mm, Platine ca. 22 × 15 mm)", "Lampentreiber: noch unbekannt – Feld 30 × 20 mit 2 Domen M2,5 ist ein Platzhalter (DRV_HOLES); Sicherungshalter 30 × 13 × 10 (FUSE_*)"]},
-	"v53": {"name": "Variante v5.3: v5.2 mit Einsätzen, Akkuklappe, Halter, Luftkanal", "teile": ["tub53", "lid53", "hatch", "duct", "holder", "feet53", "feet53_2", "feet53_3", "feet53_4", "cable_cam1_53", "cable_cam0_53"], "ersetzt": {"tub53": "tub52", "lid53": "lid", "feet53": "feet", "feet53_2": "feet2", "feet53_3": "feet3", "feet53_4": "feet4", "cable_cam1_53": "cable_cam1", "cable_cam0_53": "cable_cam0_52"}, "druckdateien": ["v5-3/MotionWatch_v5-3_Platte_A_Unterteil.3mf", "v5-3/MotionWatch_v5-3_Platte_B_Deckel_Kopf.3mf", "v5-3/MotionWatch_v5-3_Platte_C_Halter.3mf"], "anleitung": "Dokumente/LIESMICH_Montage_v5-3.md", "hinweis": "Platten A, B und C v5.3 ersetzen die Platten v5.2 (Unterteil mit Einsätzen, Akkuklappe, Lufteinlass und Ösen; Deckel mit Öse; Halter und Akkuklappe auf Platte C). v5.3 ist Standard (Freigabe Elektro 02.11.2026); v5.2 und v5.1 bleiben wählbar. Vor dem Druck die Liste «Nachmessen» prüfen.", "nachmessen": ["Geekworm X1206: Höhe mit Akkus, Lage des Akkuhalters, Löcher für den Pi, Buchsenseite? Platine 108 × 85 mm – grösser als der Akku-Zaun (v5.BAT_*, OPEN_*)", "Gewindeeinsatz: Bohrung Ø 4,0 / Länge 5,7 nach Herstellerangabe (ruthex M3 × 5,7) – bei anderem Einsatz INS_D / INS_L anpassen", "Active Cooler: Oberkante z 55,5, Ansaugöffnung 23 × 24 mm, Ausblasrichtung der Rippen (COOL_*, FAN_IN)", "Füsse v5.3 in den Ecken: Gerät steht stabil, Halter-Mulden passen (FEET53)", "Halter: Gurt 25 mm passt durch die Schlitze 4 × 28 mm, Wandschrauben Ø 5"]},
+	"v53": {"name": "Variante v5.3: v5.2 mit Einsätzen, Akkuklappe, Halter, Luftkanal", "teile": ["tub53", "lid53", "hatch", "duct", "holder", "feet53", "feet53_2", "feet53_3", "feet53_4", "cable_cam1_53", "cable_cam0_53"], "ersetzt": {"tub53": "tub52", "lid53": "lid", "feet53": "feet", "feet53_2": "feet2", "feet53_3": "feet3", "feet53_4": "feet4", "cable_cam1_53": "cable_cam1", "cable_cam0_53": "cable_cam0_52"}, "druckdateien": ["v5-3/MotionWatch_v5-3_Platte_A_Unterteil.3mf", "v5-3/MotionWatch_v5-3_Platte_B_Deckel_Kopf.3mf", "v5-3/MotionWatch_v5-3_Platte_C_Halter.3mf"], "anleitung": "Dokumente/LIESMICH_Montage_v5-3.md", "hinweis": "Platten A, B und C v5.3 ersetzen die Platten v5.2 (Unterteil mit Einsätzen, Akkuklappe, Lufteinlass und Ösen; Deckel mit Öse; Halter und Akkuklappe auf Platte C). v5.3 war ab 02.11.2026 der Standard von Gehäuse 5.x; ab Gehäuse 6.0.0 ist v6 der Standard, v5.3, v5.2 und v5.1 bleiben als ältere Versionen wählbar. Vor dem Druck die Liste «Nachmessen» prüfen.", "nachmessen": ["Geekworm X1206: Höhe mit Akkus, Lage des Akkuhalters, Löcher für den Pi, Buchsenseite? Platine 108 × 85 mm – grösser als der Akku-Zaun (v5.BAT_*, OPEN_*)", "Gewindeeinsatz: Bohrung Ø 4,0 / Länge 5,7 nach Herstellerangabe (ruthex M3 × 5,7) – bei anderem Einsatz INS_D / INS_L anpassen", "Active Cooler: Oberkante z 55,5, Ansaugöffnung 23 × 24 mm, Ausblasrichtung der Rippen (COOL_*, FAN_IN)", "Füsse v5.3 in den Ecken: Gerät steht stabil, Halter-Mulden passen (FEET53)", "Halter: Gurt 25 mm passt durch die Schlitze 4 × 28 mm, Wandschrauben Ø 5"]},
 }

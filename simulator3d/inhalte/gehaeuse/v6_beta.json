@@ -1,5 +1,5 @@
 {
- "_hinweis": "Gehäuse v6 BETA (ungetestet) für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Gehäuse 5.4 (bau.json) bleibt der Standard und unverändert; das ist KEINE neue Nummer der Gehäuse-Spur.",
+ "_hinweis": "Gehäuse v6 (ab Gehäuse 6.0.0 der Standard, mw-v6standard 07.12.2026; bis dahin «Beta») für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Die Nummer der Gehäuse-Spur steht in hardware/gehaeuse/bau.json («version», ab 6.0.0 = v6; «gehaeuse_standard» zeigt hierher); das ältere Gehäuse 5.4 bleibt dort beschrieben. Interne Namen (v6_beta.json, geh6-beta-N, 639vd) bleiben vorerst.",
  "id": "v6beta",
  "stand": "07.12.2026",
  "quelle_commit": "3aa69f5e",
@@ -12,25 +12,25 @@
   "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-5/MoveEye_Gehaeuse_v6_Beta.zip"
  },
  "titel": {
-  "de": "Gehäuse v6 (Beta – ungetestet)",
-  "en": "Case v6 (beta – untested)",
-  "fr": "Boîtier v6 (bêta – non testé)",
-  "it": "Custodia v6 (beta – non testata)",
-  "rm": "Chascha v6 (beta – betg testada)"
+  "de": "Gehäuse v6 (Standard)",
+  "en": "Case v6 (standard)",
+  "fr": "Boîtier v6 (standard)",
+  "it": "Custodia v6 (standard)",
+  "rm": "Chascha v6 (standard)"
  },
  "hinweis": {
-  "de": "BETA – ungetestet. Noch kein Teil ist gedruckt oder zusammengebaut. Zum Ansehen und für einen Probedruck; Gehäuse 5.4 bleibt der Standard. Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Runde 12: Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen).",
-  "en": "BETA – untested. No part has been printed or assembled yet. For looking at it and for a test print; case 5.4 stays the standard. Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Round 12: fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi).",
-  "fr": "BÊTA – non testé. Aucune pièce n'a encore été imprimée ni assemblée. Pour regarder et pour une impression d'essai ; le boîtier 5.4 reste le standard. Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Tour 12 : support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi).",
-  "it": "BETA – non testata. Nessun pezzo è ancora stato stampato o montato. Per guardarla e per una stampa di prova; la custodia 5.4 resta lo standard. Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Giro 12: supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi).",
-  "rm": "BETA – betg testada. Anc nagina part n'è stampada u muntada. Per guardar e per ina stampa d'emprova; la chascha 5.4 resta il standard. Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Runda 12: tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi)."
+  "de": "Gehäuse v6 ist der Standard. Noch kein Teil ist gedruckt oder zusammengebaut – zuerst ein Probestück drucken (z. B. Teil 05). Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen). Das ältere Gehäuse 5.4 bleibt wählbar.",
+  "en": "Case v6 is the standard. No part has been printed or assembled yet – print a test piece first (e.g. part 05). Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi). The older case 5.4 stays selectable.",
+  "fr": "Le boîtier v6 est le standard. Aucune pièce n'a encore été imprimée ni assemblée – imprimer d'abord une pièce d'essai (p. ex. pièce 05). Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi). L'ancien boîtier 5.4 reste disponible.",
+  "it": "La custodia v6 è lo standard. Nessun pezzo è ancora stato stampato o montato – stampare prima un pezzo di prova (p. es. pezzo 05). Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi). La custodia precedente 5.4 resta selezionabile.",
+  "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi). La chascha pli veglia 5.4 resta tschernibla."
  },
  "ersetzt_nicht": {
-  "de": "Elektronik wie Gehäuse 5.3 (Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren). Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung gelten wie bei 5.4.",
-  "en": "Electronics as in case 5.3 (Pi 5, X1206, cameras, servos, PCA9685, speaker, sensors). Wiring, software, commissioning, troubleshooting and maintenance are the same as for 5.4.",
-  "fr": "Électronique comme le boîtier 5.3 (Pi 5, X1206, caméras, servos, PCA9685, haut-parleur, capteurs). Câblage, logiciel, mise en service, dépannage et entretien comme pour 5.4.",
-  "it": "Elettronica come la custodia 5.3 (Pi 5, X1206, fotocamere, servo, PCA9685, altoparlante, sensori). Cablaggio, software, messa in servizio, ricerca guasti e manutenzione come per la 5.4.",
-  "rm": "Electronica sco la chascha 5.3 (Pi 5, X1206, cameras, servos, PCA9685, autpledader, sensors). Cablar, software, messa en funcziun, tschertga da sbagls e mantegniment sco per 5.4."
+  "de": "Elektronik wie Gehäuse 5.3 / 5.4 (Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren). Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung gelten für v6 und 5.4 gleich.",
+  "en": "Electronics as in case 5.3 / 5.4 (Pi 5, X1206, cameras, servos, PCA9685, speaker, sensors). Wiring, software, commissioning, troubleshooting and maintenance are the same for v6 and 5.4.",
+  "fr": "Électronique comme le boîtier 5.3 / 5.4 (Pi 5, X1206, caméras, servos, PCA9685, haut-parleur, capteurs). Câblage, logiciel, mise en service, dépannage et entretien sont les mêmes pour v6 et 5.4.",
+  "it": "Elettronica come la custodia 5.3 / 5.4 (Pi 5, X1206, fotocamere, servo, PCA9685, altoparlante, sensori). Cablaggio, software, messa in servizio, ricerca guasti e manutenzione sono uguali per v6 e 5.4.",
+  "rm": "Electronica sco la chascha 5.3 / 5.4 (Pi 5, X1206, cameras, servos, PCA9685, autpledader, sensors). Cablar, software, messa en funcziun, tschertga da sbagls e mantegniment èn medem per v6 e 5.4."
  },
  "masse": {
   "de": "Unterteil aussen 180,5 × 137 × 94 mm (ohne Kopf), Kopf 66 × 64 mm, Bauraum aller Teile ≤ 220 × 220 mm",

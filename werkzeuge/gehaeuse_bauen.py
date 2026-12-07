@@ -66,7 +66,8 @@ TR_JSON = os.path.join(TR_DIR, "gehaeuse_transport.json")
 THREE = os.path.join(HIER, "three")
 WEB3D_FILES = ("three.module.min.js", "loaders/GLTFLoader.js", "controls/OrbitControls.js", "utils/BufferGeometryUtils.js")
 BAU_KEYS = ("varianten", "variante_standard", "haendler", "druck", "werkzeug", "schrauben", "sicherheit", "verkabelung", "software",
-            "inbetriebnahme", "fehlersuche", "wartung", "extra_schritte", "druckdateien_einzeln", "farben")
+            "inbetriebnahme", "fehlersuche", "wartung", "extra_schritte", "druckdateien_einzeln", "farben",
+            "version_v5", "gehaeuse_standard")       # mw-v6standard (07.12.2026): v6 ist der Standard, 5.x die ältere Version
 import re as _re
 ID_RE = _re.compile(r"^[a-z0-9_.\-:/#+%]*$")
 
@@ -493,7 +494,7 @@ def baue_sim(nur=None):
             fh.write('[remap]\n\nimporter="keep"\n')
     man = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_bauen.py aus hardware/gehaeuse/ – nicht von Hand ändern. "
                        "Koordinaten: Meter, Ursprung Kippachse (main.head_pitch), Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
-           "version": bau["version"], "quelle_sha256": quelle_sha(),
+           "version": bau.get("version_v5") or bau["version"], "quelle_sha256": quelle_sha(),   # mw-v6standard: this is the 5.x model
            "dateien": {fn: sha_datei(os.path.join(SIMDIR, fn)) for fn in ("gehaeuse.glb", "gehaeuse_lite.glb")},
            "dreiecke": sum(e["dreiecke"] for e in meta), "dreiecke_aussen": sum(e["dreiecke"] for e in meta if e["aussen"]),
            "dreiecke_lite": sum(e.get("dreiecke_lite", 0) for e in meta),

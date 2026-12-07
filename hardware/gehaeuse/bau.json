@@ -1,7 +1,39 @@
 {
- "_hinweis": "Eine Quelle für die Texte zum Gehäuse v5.1: Teile, Materialliste (Menge, Bezeichnung) und Montageschritte, in de / en / fr / it / rm (ein einzelner Text = in allen Sprachen gleich). werkzeuge/gehaeuse_bauen.py macht daraus simulator3d/scripts/werkstatt_daten.gd, die Übersetzungen in simulator3d/i18n/texte.json und quelle/639v_daten_gehaeuse.py. Ausführlich (mit Hinweisen und Bestellliste): Dokumente/Materialliste.md und Dokumente/LIESMICH_Montage_v5-1.md.",
- "version": "5.4.1",
- "stand": "02.12.2026",
+ "_hinweis": "Eine Quelle für die Texte zum Gehäuse (ab 6.0.0: v6 ist der Standard, siehe «gehaeuse_standard»; die v6-Daten stehen in simulator3d/inhalte/gehaeuse/v6_beta.json): hier Teile, Materialliste (Menge, Bezeichnung) und Montageschritte des älteren Gehäuses 5.x (v5.1 / v5.2 / v5.3, Stand «version_v5») und alles, was v6 und 5.x teilen, in de / en / fr / it / rm (ein einzelner Text = in allen Sprachen gleich). werkzeuge/gehaeuse_bauen.py macht daraus simulator3d/scripts/werkstatt_daten.gd, die Übersetzungen in simulator3d/i18n/texte.json und quelle/639v_daten_gehaeuse.py. Ausführlich (mit Hinweisen und Bestellliste): Dokumente/Materialliste.md und Dokumente/LIESMICH_Montage_v5-1.md.",
+ "version": "6.0.0",
+ "version_v5": "5.4.1",
+ "stand": "07.12.2026",
+ "gehaeuse_standard": {
+  "_hinweis": "Gehäuse v6 ist der Standard (Auftrag des Besitzers 07.12.2026, VORBEREITET auf real-v6standard, noch nicht veröffentlicht). Die Daten von v6 (Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pin des Druck-ZIP) stehen in EINER Quelle: «daten» (5 Sprachen, auch vom Simulator gelesen; MoveEye bettet sie als Teil 639vd ein). Dieses bau.json bleibt die Quelle für alles, was v6 und 5.x teilen (Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche, Wartung, Sicherheit, Händler) und für das ältere Gehäuse 5.x (Teile, Druck, Montage, Varianten v5.1 / v5.2 / v5.3) – «aeltere» nennt dessen Stand. «variante_standard» (v53) gilt nur noch innerhalb von 5.x. Interne Namen (v6_beta.json, 639vd / 639wd, geh6-beta-N) bleiben vorerst.",
+  "id": "v6",
+  "daten": "simulator3d/inhalte/gehaeuse/v6_beta.json",
+  "quelle": "hardware/gehaeuse/Quellcode/v6/",
+  "name": {
+   "de": "v6 (Standard)",
+   "en": "v6 (standard)",
+   "fr": "v6 (standard)",
+   "it": "v6 (standard)",
+   "rm": "v6 (standard)"
+  },
+  "aeltere": {
+   "id": "v5",
+   "version": "5.4.1",
+   "name": {
+    "de": "5.4 (ältere Version)",
+    "en": "5.4 (older version)",
+    "fr": "5.4 (version précédente)",
+    "it": "5.4 (versione precedente)",
+    "rm": "5.4 (versiun pli veglia)"
+   },
+   "hinweis": {
+    "de": "Gehäuse 5.4 (v5.3 mit Akku X1206) ist die ältere Version: weiter vollständig beschrieben und druckbar, aber nicht mehr der Standard. Neu bauen: Gehäuse v6.",
+    "en": "Case 5.4 (v5.3 with the X1206 battery) is the older version: still fully described and printable, but no longer the standard. For a new build: case v6.",
+    "fr": "Le boîtier 5.4 (v5.3 avec la batterie X1206) est la version précédente : toujours entièrement décrit et imprimable, mais ce n'est plus le standard. Pour une nouvelle construction : boîtier v6.",
+    "it": "La custodia 5.4 (v5.3 con la batteria X1206) è la versione precedente: sempre descritta completamente e stampabile, ma non è più lo standard. Per una nuova costruzione: custodia v6.",
+    "rm": "La chascha 5.4 (v5.3 cun l'accu X1206) è la versiun pli veglia: anc adina descritta cumplettamain e stampabla, ma betg pli il standard. Per ina nova construcziun: chascha v6."
+   }
+  }
+ },
  "masse": {
   "de": "Unterteil 183 × 97 × 71,5 mm (mit Füssen 77,5 mm), Gesamthöhe ca. 161 mm, Kopf 58 × 58 mm",
   "en": "Lower part 183 × 97 × 71.5 mm (77.5 mm with feet), total height about 161 mm, head 58 × 58 mm",
@@ -3573,11 +3605,11 @@
     {
      "id": "v53",
      "name": {
-      "de": "v5.3 (Standard): v5.2 + Gewindeeinsätze, Akkuklappe, Halter, Luftkanal, Zugentlastung",
-      "en": "v5.3 (standard): v5.2 + threaded inserts, battery hatch, holder, air duct, strain relief",
-      "fr": "v5.3 (standard) : v5.2 + inserts filetés, trappe batterie, support, conduit d'air, serre-câbles",
-      "it": "v5.3 (standard): v5.2 + inserti filettati, sportello batteria, supporto, condotto d'aria, fermacavi",
-      "rm": "v5.3 (standard): v5.2 + inserts da filet, portina da l'accu, tegnider, canal d'aria, distensiun dals cabels"
+      "de": "v5.3 / 5.4 (ältere Version): v5.2 + Gewindeeinsätze, Akkuklappe, Halter, Luftkanal, Zugentlastung",
+      "en": "v5.3 / 5.4 (older version): v5.2 + threaded inserts, battery hatch, holder, air duct, strain relief",
+      "fr": "v5.3 / 5.4 (version précédente) : v5.2 + inserts filetés, trappe batterie, support, conduit d'air, serre-câbles",
+      "it": "v5.3 / 5.4 (versione precedente): v5.2 + inserti filettati, sportello batteria, supporto, condotto d'aria, fermacavi",
+      "rm": "v5.3 / 5.4 (versiun pli veglia): v5.2 + inserts da filet, portina da l'accu, tegnider, canal d'aria, distensiun dals cabels"
      }
     }
    ]
@@ -7430,11 +7462,11 @@
   ],
   "anleitung": "Dokumente/LIESMICH_Montage_v5-3.md",
   "hinweis": {
-   "de": "Platten A, B und C v5.3 ersetzen die Platten v5.2 (Unterteil mit Einsätzen, Akkuklappe, Lufteinlass und Ösen; Deckel mit Öse; Halter und Akkuklappe auf Platte C). v5.3 ist Standard (Freigabe Elektro 02.11.2026); v5.2 und v5.1 bleiben wählbar. Vor dem Druck die Liste «Nachmessen» prüfen.",
-   "en": "Plates A, B and C v5.3 replace the v5.2 plates (lower part with inserts, battery hatch, air inlet and tie mounts; lid with tie mount; holder and battery hatch on plate C). v5.3 is the standard (released by Elektro 02.11.2026); v5.2 and v5.1 stay selectable. Check the «measure first» list before printing.",
-   "fr": "Les plateaux A, B et C v5.3 remplacent les plateaux v5.2 (partie inférieure avec inserts, trappe, entrée d'air et œillets ; couvercle avec œillet ; support et trappe sur le plateau C). v5.3 est le standard (validé par Elektro le 02.11.2026) ; v5.2 et v5.1 restent disponibles. Vérifier la liste « à mesurer » avant l'impression.",
-   "it": "I piatti A, B e C v5.3 sostituiscono i piatti v5.2 (parte inferiore con inserti, sportello, presa d'aria e occhielli; coperchio con occhiello; supporto e sportello sul piatto C). v5.3 è lo standard (approvata da Elektro il 02.11.2026); v5.2 e v5.1 restano selezionabili. Prima di stampare controllare l'elenco «da misurare».",
-   "rm": "Las plattas A, B e C v5.3 remplazzan las plattas v5.2 (part sut cun inserts, portina, entrada d'aria ed ögls; viertgel cun ögl; tegnider e portina sin la platta C). v5.3 è standard (approvà dad Elektro ils 02.11.2026); v5.2 e v5.1 restan tschernibels. Avant la stampa controllar la glista «mesirar»."
+   "de": "Platten A, B und C v5.3 ersetzen die Platten v5.2 (Unterteil mit Einsätzen, Akkuklappe, Lufteinlass und Ösen; Deckel mit Öse; Halter und Akkuklappe auf Platte C). v5.3 war ab 02.11.2026 der Standard von Gehäuse 5.x; ab Gehäuse 6.0.0 ist v6 der Standard, v5.3, v5.2 und v5.1 bleiben als ältere Versionen wählbar. Vor dem Druck die Liste «Nachmessen» prüfen.",
+   "en": "Plates A, B and C v5.3 replace the v5.2 plates (lower part with inserts, battery hatch, air inlet and tie mounts; lid with tie mount; holder and battery hatch on plate C). v5.3 was the standard of case 5.x from 02.11.2026; from case 6.0.0 v6 is the standard, v5.3, v5.2 and v5.1 stay selectable as older versions. Check the «measure first» list before printing.",
+   "fr": "Les plateaux A, B et C v5.3 remplacent les plateaux v5.2 (partie inférieure avec inserts, trappe, entrée d'air et œillets ; couvercle avec œillet ; support et trappe sur le plateau C). v5.3 était le standard du boîtier 5.x dès le 02.11.2026 ; dès le boîtier 6.0.0, v6 est le standard, v5.3, v5.2 et v5.1 restent disponibles comme versions précédentes. Vérifier la liste « à mesurer » avant l'impression.",
+   "it": "I piatti A, B e C v5.3 sostituiscono i piatti v5.2 (parte inferiore con inserti, sportello, presa d'aria e occhielli; coperchio con occhiello; supporto e sportello sul piatto C). v5.3 era lo standard della custodia 5.x dal 02.11.2026; dalla custodia 6.0.0 lo standard è v6, v5.3, v5.2 e v5.1 restano selezionabili come versioni precedenti. Prima di stampare controllare l'elenco «da misurare».",
+   "rm": "Las plattas A, B e C v5.3 remplazzan las plattas v5.2 (part sut cun inserts, portina, entrada d'aria ed ögls; viertgel cun ögl; tegnider e portina sin la platta C). v5.3 era dals 02.11.2026 il standard da la chascha 5.x; a partir da la chascha 6.0.0 è v6 il standard, v5.3, v5.2 e v5.1 restan tschernibels sco versiuns pli veglias. Avant la stampa controllar la glista «mesirar»."
   },
   "nachmessen": [
    {

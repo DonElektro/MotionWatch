@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Gehäuse v6 BETA in der Werkstatt «Bauen» (MoveEye /build und Simulator Mehr → Bauen), Auftrag des Besitzers 01.12.2026:
 v6 daneben als «Gehäuse v6 (Beta – ungetestet)», 5.4 bleibt der Standard und unverändert.
+mw-v6standard (Besitzer 07.12.2026, VORBEREITET): v6 wird der Standard (bau.json «version» 6.0.0, «gehaeuse_standard» zeigt auf
+v6_beta.json), 5.4 bleibt als ältere Version wählbar. Interne Namen (Datei, Tag geh6-beta-N, 639vd / 639wd) bleiben vorerst.
 
 Eine Quelle für beide: simulator3d/inhalte/gehaeuse/v6_beta.json (von Hand, 5 Sprachen: Hinweis, Nachmessen, Teile, Platten,
 Einkauf, Montage, Download-Pin) + das vereinfachte 3D-Modell gehaeuse_v6_beta.glb / gehaeuse_v6_beta_modell.json (aus der
@@ -181,7 +183,7 @@ def pruefe_daten(D, M=None):
     p = []
     dl = D.get("download") or {}
     if not TAG_RE.match(str(dl.get("tag", ""))):
-        p.append("download.tag muss geh6-beta-N sein (kein geh-X.Y.Z: die Gehäuse-Spur 5.4 bleibt)")
+        p.append("download.tag muss geh6-beta-N sein (kein geh-X.Y.Z: das ist der Release des Bausatzes)")
     if dl.get("url") != "https://github.com/DonElektro/MotionWatch/releases/download/%s/%s" % (dl.get("tag"), dl.get("datei")):
         p.append("download.url muss genau …/releases/download/<tag>/<datei> sein")
     if not (isinstance(dl.get("groesse"), int) and 0 < dl["groesse"] <= 64 * 1024 * 1024):
@@ -283,7 +285,7 @@ def mw_text():
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     dl = D["download"]
     glb_url = dl["url"].rsplit("/", 1)[0] + "/" + os.path.basename(GLB)
-    return ("#@ MoveEye – Teil 639vd: Daten Gehäuse v6 BETA (ungetestet) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, "
+    return ("#@ MoveEye – Teil 639vd: Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, "
             "Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von "
             "werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON "
             "HAND ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.\n"
@@ -291,7 +293,7 @@ def mw_text():
             "# GEH6_PIN / GEH6_GLB stehen AUSSERHALB der Zusatz-ZIP in der signierten Hauptdatei (Grösse + SHA-256 + Adresse): MoveEye\n"
             "# nimmt nur genau diese Dateien. Das Modell (2,4 MB) liegt NICHT in der Zusatz-ZIP (Ablage: das Repository soll pro Version\n"
             "# kaum wachsen) – MoveEye holt es beim ersten Mal vom selben Release wie das ZIP (im Repository: die Datei daneben).\n"
-            "# GEH6_BETA: v6_beta.json ohne Kommentare. Gehäuse 5.4 (bau.json, 639v, 639vb) bleibt der Standard und unverändert.\n"
+            "# GEH6_BETA: v6_beta.json ohne Kommentare. v6 ist der Standard (bau.json «gehaeuse_standard»), 5.4 (bau.json, 639v, 639vb) die ältere Version.\n"
             "# ----------------------------------------------------------------------------\n"
             "GEH6_PIN = " + repr({k: dl[k] for k in ("tag", "datei", "groesse", "sha256", "url")}) + "\n"
             "GEH6_GLB = " + repr({"datei": os.path.basename(GLB), "groesse": os.path.getsize(GLB), "sha256": M["glb_sha256"], "url": glb_url}) + "\n"
@@ -331,11 +333,11 @@ def main():
         if p:
             sys.exit("\n".join(p))
         dl = D["download"]
-        print("# Vorabversion, nie «latest» (der Bausatz-Link releases/latest bleibt bei Gehäuse 5.x); dazu das 3D-Modell:")
+        print("# Vorabversion, nie «latest» (der Bausatz-Link releases/latest gehört dem Release geh-X.Y.Z des Bausatzes); dazu das 3D-Modell:")
         print("gh release create %s %s %s -R DonElektro/MotionWatch --prerelease --latest=false --title %s --notes %s" % (
-            dl["tag"], a.release_befehl, os.path.relpath(GLB, REPO), json.dumps("MoveEye Gehäuse v6 – BETA, ungetestet"),
+            dl["tag"], a.release_befehl, os.path.relpath(GLB, REPO), json.dumps("MoveEye Gehäuse v6 – Druckdaten (noch nicht gedruckt)"),
             json.dumps("Nur zum Ansehen und für einen Probedruck. Vor dem Druck nachmessen: X1206-Höhe mit Akkus, Thermal-90-Platine, "
-                       "Lampen. Gehäuse 5.4 bleibt der Standard. SHA-256 " + dl["sha256"])))
+                       "Lampen. SHA-256 " + dl["sha256"])))
     if a.pruefen:
         D = lade(DATEN)
         M = lade(MODELL) if os.path.isfile(MODELL) else None

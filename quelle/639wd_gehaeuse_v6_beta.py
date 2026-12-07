@@ -5,6 +5,9 @@
 # daneben als «Gehäuse v6 (Beta – ungetestet)» mit dem Hinweis zum Nachmessen. Dieselben Daten zeigt der Simulator
 # (simulator3d/inhalte/gehaeuse/v6_beta.json, werkstatt_v6.gd) – gleiche Auswahl, gleiche Reiter.
 #   * Auswahl: «5.4 (Standard)» ab Werk; die Wahl merkt nur dieser Browser (localStorage «mwbau-geh»), «Mein Bau» bleibt 5.x.
+#   * mw-v6standard (Besitzer 07.12.2026, VORBEREITET): steht in bau.json «gehaeuse_standard» id «v6» (GEH_BAU, 639v), ist v6 ab Werk
+#     gewählt und heisst «v6 (Standard)», 5.4 «5.4 (ältere Version)»; eine gemerkte Wahl dieses Browsers gilt weiter. Ohne den Block
+#     (bau.json 5.x) bleibt alles wie oben – der Wechsel steht nur in den Daten.
 #   * /build/gehaeuse_v6_beta.glb: das vereinfachte Modell, erst geladen, wenn v6 gewählt ist. NICHT in der Zusatz-ZIP (Ablage):
 #     im Repository die Datei in simulator3d/inhalte/gehaeuse/, sonst einmal vom Release (GEH6_GLB: Grösse + SHA-256), Cache.
 #   * /build/v6beta.zip: das Beta-ZIP. MoveEye holt es beim ersten Mal selbst von GitHub (GEH6_SRC, Release «geh6-beta-N»),
@@ -39,6 +42,16 @@ GEH6_PY = r'''
 GEH6_TX = {   # English key: (de, fr, it, rm)
     "5.4 (standard)": ("5.4 (Standard)", "5.4 (standard)", "5.4 (standard)", "5.4 (standard)"),
     "v6 beta (untested)": ("v6 Beta (ungetestet)", "v6 bêta (non testé)", "v6 beta (non testata)", "v6 beta (betg testada)"),
+    "v6 (standard)": ("v6 (Standard)", "v6 (standard)", "v6 (standard)", "v6 (standard)"),
+    "5.4 (older version)": ("5.4 (ältere Version)", "5.4 (version précédente)", "5.4 (versione precedente)", "5.4 (versiun pli veglia)"),
+    "Print files v6": ("Druckdateien v6", "Fichiers d'impression v6", "File di stampa v6", "Datotecas da stampa v6"),
+    "All print data v6 (ZIP, %s MB)": ("Alle Druckdaten v6 (ZIP, %s MB)", "Toutes les données d'impression v6 (ZIP, %s Mo)",
+                                       "Tutti i dati di stampa v6 (ZIP, %s MB)", "Tut las datas da stampa v6 (ZIP, %s MB)"),
+    "Shopping v6 (case parts; electronics as 5.4)": ("Einkauf v6 (Gehäuseteile; Elektronik wie 5.4)", "Achats v6 (pièces du boîtier ; électronique comme 5.4)",
+                                                     "Acquisti v6 (parti della custodia; elettronica come 5.4)", "Cumpras v6 (parts da la chascha; electronica sco 5.4)"),
+    "Assembly v6 – short": ("Montage v6 – kurz", "Montage v6 – court", "Montaggio v6 – breve", "Muntascha v6 – curt"),
+    "Print parts v6": ("Druckteile v6", "Pièces imprimées v6", "Pezzi stampati v6", "Parts stampadas v6"),
+    "not printed yet": ("noch nicht gedruckt", "pas encore imprimé", "non ancora stampata", "anc betg stampà"),
     "Measure before printing": ("Vor dem Druck nachmessen", "Mesurer avant d'imprimer", "Misurare prima di stampare", "Mesirar avant che stampar"),
     "Print files v6 beta": ("Druckdateien v6 Beta", "Fichiers d'impression v6 bêta", "File di stampa v6 beta", "Datotecas da stampa v6 beta"),
     "All print data v6 beta (ZIP, %s MB)": ("Alle Druckdaten v6 Beta (ZIP, %s MB)", "Toutes les données d'impression v6 bêta (ZIP, %s Mo)",
@@ -276,7 +289,9 @@ if (!S || GEH_OFF) return;                               // the offline file has
 Object.assign(I18N.de, S.de);
 const D = S.beta, PIN = S.pin, E6 = {}; (S.m3.teile || []).forEach(e => E6[e.id] = e);
 B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
-try { B.v6 = localStorage.getItem("mwbau-geh") === "v6"; } catch (e) {}
+B.v6 = !!S.std;                                           // mw-v6standard: bau.json «gehaeuse_standard» = v6 -> v6 ab Werk
+try { const g = localStorage.getItem("mwbau-geh"); if (g === "v5" || g === "v6") B.v6 = g === "v6"; } catch (e) {}
+const V6T = (std, beta) => t(S.std ? std : beta);
 const mb = n => (Math.round(n / 1e5) / 10).toFixed(1).replace(".", gL() === "en" ? "." : ",");
 const pname = id => { const p = (D.teile || []).find(x => x.modell === id); return p ? p.nr + " " + gx(p.name) : gx((D.modell_namen || {})[id]) || id; };
 const durl = f => "/build/v6beta/datei/" + f.split("/").map(encodeURIComponent).join("/");
@@ -294,7 +309,7 @@ function g6Choice() {
   if (!r) { r = el("div", "vrow noprint"); r.id = "g-case"; const vd = document.getElementById("g-vd"); vd.parentNode.insertBefore(r, vd); }
   r.textContent = ""; r.appendChild(el("b", "", t("Case")));
   const sg = el("span", "seg");
-  [["v5", t("5.4 (standard)")], ["v6", t("v6 beta (untested)")]].forEach(([k, n]) => { const b = el("button", (k === "v6") === B.v6 ? "on" : "", n); b.type = "button"; b.id = "g-case-" + k;
+  (S.std ? [["v6", t("v6 (standard)")], ["v5", t("5.4 (older version)")]] : [["v5", t("5.4 (standard)")], ["v6", t("v6 beta (untested)")]]).forEach(([k, n]) => { const b = el("button", (k === "v6") === B.v6 ? "on" : "", n); b.type = "button"; b.id = "g-case-" + k;
     b.onclick = () => g6Set(k === "v6"); sg.appendChild(b); });
   r.appendChild(sg);
 }
@@ -315,7 +330,7 @@ function g6Warn() {
 function g6Sum() {
   const c = card("p-uebersicht", "g6-sum"), s = el("div", "sum");
   const g = (D.teile || []).reduce((a, p) => a + p.g * p.stueck, 0), h = (D.teile || []).reduce((a, p) => a + p.h, 0), chf = (D.einkauf || []).reduce((a, b) => a + (b.preis || 0), 0);
-  [["teile", (D.teile || []).length, t("Print parts v6 beta")], ["einkauf", "≈ CHF " + Math.round(chf), t("Shopping")], ["drucken", fmt(t("about %s h"), Math.round(h)) + " · " + Math.round(g) + " g", t("Print time")],
+  [["teile", (D.teile || []).length, V6T("Print parts v6", "Print parts v6 beta")], ["einkauf", "≈ CHF " + Math.round(chf), t("Shopping")], ["drucken", fmt(t("about %s h"), Math.round(h)) + " · " + Math.round(g) + " g", t("Print time")],
    ["montage", (D.schritte || []).length, t("Steps")]].forEach(([tab, v, k]) => { const b = el("button"); b.type = "button"; b.append(el("b", "", String(v)), el("small", "", k)); b.onclick = () => gTab(tab); s.appendChild(b); });
   c.appendChild(s);
 }
@@ -327,13 +342,13 @@ function partRow(p, withDl) {
   return [tr, nm, c3, null];
 }
 function g6Parts() {
-  const c = card("p-teile", "g6-teile"); c.appendChild(el("h2", "", t("Print parts v6 beta")));
+  const c = card("p-teile", "g6-teile"); c.appendChild(el("h2", "", V6T("Print parts v6", "Print parts v6 beta")));
   const tb = el("table", "gb"), hd = el("tr"); [t("No."), t("Part"), t("pcs"), t("Material"), ""].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
   (D.teile || []).forEach(p => { const [tr, nm, c3] = partRow(p, false); tr.append(el("td", "q", p.nr), nm, el("td", "q", "× " + p.stueck), el("td", "q", p.material), c3); tb.appendChild(tr); });
   c.appendChild(tb); c.appendChild(el("div", "mut", gx(D.ersetzt_nicht)));
 }
 function g6Buy() {
-  const c = card("p-einkauf", "g6-einkauf"); c.appendChild(el("h2", "", t("Shopping v6 beta (only what is new)")));
+  const c = card("p-einkauf", "g6-einkauf"); c.appendChild(el("h2", "", V6T("Shopping v6 (case parts; electronics as 5.4)", "Shopping v6 beta (only what is new)")));
   c.appendChild(el("div", "mut", gx(D.einkauf_hinweis)));
   const tb = el("table", "gb"), hd = el("tr"); [t("Qty"), t("Name"), t("Price")].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
   let sum = 0;
@@ -343,8 +358,8 @@ function g6Buy() {
   c.appendChild(tb); c.appendChild(el("div", "mut", t("≈ estimate")));
 }
 function g6Print() {
-  const c = card("p-drucken", "g6-druck"); c.classList.add("lk"); c.appendChild(el("h2", "", t("Print files v6 beta")));
-  const big = el("a", "big", "⬇ " + fmt(t("All print data v6 beta (ZIP, %s MB)"), mb(PIN.groesse))); big.href = "/build/v6beta.zip"; big.id = "g6-zip"; c.appendChild(big);
+  const c = card("p-drucken", "g6-druck"); c.classList.add("lk"); c.appendChild(el("h2", "", V6T("Print files v6", "Print files v6 beta")));
+  const big = el("a", "big", "⬇ " + fmt(V6T("All print data v6 (ZIP, %s MB)", "All print data v6 beta (ZIP, %s MB)"), mb(PIN.groesse))); big.href = "/build/v6beta.zip"; big.id = "g6-zip"; c.appendChild(big);
   const s = el("div", "mut", g6StText()); s.id = "g6-st"; c.appendChild(s);
   c.appendChild(el("code", "", PIN.datei + " · SHA-256 " + PIN.sha256));
   c.appendChild(el("div", "mut", gx(D.druck_hinweis)));
@@ -360,7 +375,7 @@ function g6Print() {
   g6State();
 }
 function g6Steps() {
-  const c = card("p-montage", "g6-montage"); c.appendChild(el("h2", "", t("Assembly v6 beta – short"))); c.appendChild(el("div", "mut", t("Tap a step: its parts light up in 3D.")));
+  const c = card("p-montage", "g6-montage"); c.appendChild(el("h2", "", V6T("Assembly v6 – short", "Assembly v6 beta – short"))); c.appendChild(el("div", "mut", t("Tap a step: its parts light up in 3D.")));
   const ol = el("ol", "gs");
   (D.schritte || []).forEach(s => { const li = el("li", "c6" + (B.step6 === s.nr ? " cur" : "")), tx = el("span", "tx"); li.id = "g6-s" + s.nr;
     tx.append(el("b", "", gx(s.titel)), el("small", "", gx(s.text))); li.append(el("span", "nr", String(s.nr)), tx);
@@ -419,9 +434,9 @@ function g6Render() {
   document.body.classList.toggle("v6", B.v6); g6Choice(); g6Warn();
   const mein = document.getElementById("g-prog").parentNode.parentNode; mein.classList.add("g5");   // «Mein Bau» counts the 5.x checklist
   if (B.v6) {
-    document.getElementById("g-ver").textContent = "6 Beta";
+    document.getElementById("g-ver").textContent = S.std ? (GB.version || "6") : "6 Beta";
     document.getElementById("g-masse").textContent = gx(D.masse);
-    document.getElementById("g-ver").appendChild(el("span", "tag b6", "BETA"));
+    document.getElementById("g-ver").appendChild(el("span", "tag b6", S.std ? t("not printed yet") : "BETA"));
   }
   g6Sum(); g6Parts(); g6Buy(); g6Print(); g6Steps(); g6Ui();
 }
@@ -521,9 +536,14 @@ B.api.select6 = id => { B.sel6 = id || ""; B.step6 = 0; B.onSelect6 && B.onSelec
 """
 
 
+def geh6_std():
+    """mw-v6standard: is v6 the standard case (bau.json «gehaeuse_standard», id «v6»)?"""
+    return ((GEH_BAU.get("gehaeuse_standard") or {}).get("id") == "v6")
+
+
 def _geh_page_v6(*a, **k):                               # geh_page(off=…) (offline file) passes through; v6 stays out there
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")},
+    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "std": geh6_std(),
             "de": {k_: DE.get(k_, k_) for k_ in GEH6_KEYS}}
     off = (a[0] if a else None) or k.get("off")
     js = GEH6_JS.replace("/*GEH6DATA*/null", "null" if off else J(data), 1)
@@ -604,6 +624,44 @@ _HELP6 = {
 }
 
 
+# mw-v6standard (07.12.2026): the same paragraph when v6 is the standard (bau.json «gehaeuse_standard»)
+_HELP6_STD = {
+    "de": "<b>Gehäuse v6 (Standard):</b> Bauen zeigt ab Werk das Gehäuse v6 im 3D, dazu Teile, Einkauf, Drucken und Montage. Noch kein Teil "
+          "ist gedruckt: zuerst ein Probestück drucken und vor dem Druck die Höhe des X1206 mit Akkus, die Thermal-90-Platine, die Lampen "
+          "(Lochbild der LED-Sterne) und die Kühler-Löcher am Pi nachmessen. Die Druckdaten sind ein ZIP (ca. 19 MB): MoveEye holt es beim "
+          "ersten Mal von GitHub und nimmt nur genau diese Datei (Prüfsumme SHA-256). Das ältere Gehäuse 5.4 bleibt wählbar: oben in Bauen "
+          "«v6 (Standard) · 5.4 (ältere Version)». Ein Teil allein ansehen (v6 und 5.4): Teil antippen → «Nur dieses Teil zeigen» oder "
+          "Doppeltipp auf das Teil; «Alle Teile» bringt alles zurück.",
+    "en": "<b>Case v6 (standard):</b> Build shows the case v6 in 3D by default, with parts, shopping, printing and assembly. No part has been "
+          "printed yet: print a test piece first and, before printing, measure the height of the X1206 with its cells, the Thermal-90 board, the "
+          "lamps (hole pattern of the LED stars) and the cooler holes on the Pi. The print data are one ZIP (about 19 MB): MoveEye fetches it "
+          "from GitHub the first time and only accepts exactly this file (checksum SHA-256). The older case 5.4 stays selectable: at the top of "
+          "Build «v6 (standard) · 5.4 (older version)». To look at one part alone (v6 and 5.4): tap it → «Show only this part» or double-tap "
+          "the part; «All parts» brings everything back.",
+    "fr": "<b>Boîtier v6 (standard) :</b> Construire montre par défaut le boîtier v6 en 3D, avec pièces, achats, impression et montage. Aucune "
+          "pièce n'est encore imprimée : imprimer d'abord une pièce d'essai et, avant l'impression, mesurer la hauteur du X1206 avec ses accus, "
+          "la carte Thermal-90, les lampes (entraxe des trous des étoiles LED) et les trous du refroidisseur sur le Pi. Les données d'impression "
+          "sont un ZIP (env. 19 Mo) : MoveEye le télécharge depuis GitHub la première fois et n'accepte qu'exactement ce fichier (somme de "
+          "contrôle SHA-256). L'ancien boîtier 5.4 reste disponible : en haut de Construire «v6 (standard) · 5.4 (version précédente)». Voir "
+          "une pièce seule (v6 et 5.4) : toucher la pièce → «Afficher seulement cette pièce» ou la toucher deux fois ; «Toutes les pièces» "
+          "ramène tout.",
+    "it": "<b>Custodia v6 (standard):</b> Costruire mostra di base la custodia v6 in 3D, con pezzi, acquisti, stampa e montaggio. Nessun pezzo è "
+          "ancora stampato: stampare prima un pezzo di prova e, prima di stampare, misurare l'altezza dell'X1206 con le batterie, la scheda "
+          "Thermal-90, le lampade (interasse dei fori delle stelle LED) e i fori del dissipatore sul Pi. I dati di stampa sono uno ZIP (circa "
+          "19 MB): MoveEye lo scarica da GitHub la prima volta e accetta solo esattamente questo file (checksum SHA-256). La custodia precedente "
+          "5.4 resta selezionabile: in alto in Costruire «v6 (standard) · 5.4 (versione precedente)». Vedere un pezzo da solo (v6 e 5.4): "
+          "toccarlo → «Mostra solo questo pezzo» o toccarlo due volte; «Tutti i pezzi» riporta tutto.",
+    "rm": "<b>Chascha v6 (standard):</b> Construir mussa da standard la chascha v6 en 3D, cun parts, cumpras, stampar e muntascha. Anc nagina "
+          "part n'è stampada: l'emprim stampar in toc d'emprova e avant la stampa mesirar l'autezza dal X1206 cun ils accus, la platina "
+          "Thermal-90, las lampas (distanza da las rusnas da las stailas LED) e las rusnas dal sfradentader sin il Pi. Las datas da stampa èn in "
+          "ZIP (circa 19 MB): MoveEye al chargia l'emprima giada da GitHub e accepta mo exactamain questa datoteca (summa da controlla SHA-256). "
+          "La chascha pli veglia 5.4 resta tschernibla: sura en Construir «v6 (standard) · 5.4 (versiun pli veglia)». Guardar ina part "
+          "sulettamain (v6 e 5.4): tutgar la part → «Mussar mo questa part» u tutgar duas giadas; «Tut las parts» porta enavos tut.",
+}
+if (GEH_BAU.get("gehaeuse_standard") or {}).get("id") == "v6":
+    _HELP6 = _HELP6_STD
+
+
 def _help6(doc, lang):
     i = doc.find('<section id="case"')
     if i < 0 or 'id="case-v6"' in doc:
@@ -626,7 +684,12 @@ def geh6_selftest():
     assert B.get("download") and all(B["download"][k_] == GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256", "url")), "pin = data"
     assert re.fullmatch(r"geh6-beta-\d{1,3}", GEH6_PIN["tag"]) and GEH6_PIN["url"] == "https://github.com/DonElektro/MotionWatch/releases/download/%s/%s" % (GEH6_PIN["tag"], GEH6_PIN["datei"]), "release address"
     assert re.fullmatch(r"[0-9a-f]{64}", GEH6_PIN["sha256"]) and 0 < GEH6_PIN["groesse"] < 64 << 20, "pin"
-    assert GEH_BAU.get("version") != "6.0.0" and not str(GEH_BAU.get("version", "")).startswith("6"), "case 5.x stays the standard"
+    # mw-v6standard: bau.json says which case is the standard; the number of the case track follows it (6.x = v6, 5.x = 5.4)
+    assert geh6_std() == str(GEH_BAU.get("version", "")).startswith("6."), "case track number and standard case (bau.json) fit together"
+    if geh6_std():
+        _a = GEH_BAU["gehaeuse_standard"].get("aeltere") or {}
+        assert _a.get("id") == "v5" and str(_a.get("version", "")).startswith("5.") and _a.get("version") == GEH_BAU.get("version_v5"), "5.4 stays as the older version"
+        assert all(str((_a.get("name") or {}).get(L_, "")).strip() for L_ in ("de", "en", "fr", "it", "rm")), "older version: 5 languages"
     assert re.fullmatch(r"[0-9a-f]{64}", GEH6_GLB["sha256"]) and GEH6_GLB["url"] == GEH6_PIN["url"].rsplit("/", 1)[0] + "/" + GEH6_GLB["datei"], "model pin"
     ids = {e["id"] for e in GEH6_M3["teile"]}
     assert {t_["modell"] for t_ in B["teile"]} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
@@ -657,7 +720,8 @@ def geh6_selftest():
             alt.append("gehaeuse_v6_beta.glb")
     if alt:
         return "WARNING – case v6 beta: %s differ from 639vd – werkzeuge/gehaeuse_v6_beta.py --daten (comes with the next MoveEye release)" % ", ".join(alt)
-    return "Build: case v6 beta next to 5.4 (%d print parts, %d steps, ZIP %s pinned with SHA-256)" % (len(B["teile"]), len(B["schritte"]), GEH6_PIN["tag"])
+    return "Build: case v6 %s (%d print parts, %d steps, ZIP %s pinned with SHA-256)" % ("standard, 5.4 older version" if geh6_std() else "beta next to 5.4",
+                                                                                         len(B["teile"]), len(B["schritte"]), GEH6_PIN["tag"])
 
 
 SELFTEST_EXTRA.append(("Build: case v6 beta (data, model, pinned ZIP, page)", geh6_selftest))

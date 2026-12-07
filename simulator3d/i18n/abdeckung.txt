@@ -1,15 +1,15 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9516 (Stellen: 13241)
-Übersetzt: en 9510, fr 9510, it 9510, rm 9510
+Texte gesamt: 9525 (Stellen: 13252)
+Übersetzt: en 9525, fr 9525, it 9525, rm 9525
 Unsicher markiert: 957
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 567 Stellen
-Nicht mehr im Code (noch in texte.json): 503
+Nicht mehr im Code (noch in texte.json): 505
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35526, schlüssel 28340, keine Wörter 18398, index 12518, technisch 4568, doc 3256, einheit 395, log 239, html 214, englisch 152, stringname 137, pfad 131, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35530, schlüssel 28351, keine Wörter 18409, index 12523, technisch 4569, doc 3258, einheit 395, log 239, html 214, englisch 152, stringname 137, pfad 132, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
-  werkstatt_daten.gd       551     4
+  werkstatt_daten.gd       554     4
   main_einstellungen.gd    413    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
@@ -46,8 +46,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   gameplus.gd               83     5
   erkunden_camp.gd          83     4
   kit_k1_daten.gd           82     0
+  werkstatt.gd              81     1
   objects.gd                81     0
-  werkstatt.gd              80     1
   objekte_neu.gd            80     0
   maggie_gefahr.gd          79     0
   maggie_zwei.gd            78     0
@@ -84,6 +84,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   mwpc.gd                   46    12
   gamerules.gd              45     4
   horror_raetsel.gd         44     0
+  werkstatt_v6.gd           44     2
   symbole.gd                44     1
   ferienpark_leben.gd       43     2
   geo.gd                    43     9
@@ -106,7 +107,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   hp_kiosk.gd               38     3
   trailer_buehne.gd         38     0
   fotomodus.gd              38     0
-  werkstatt_v6.gd           37     2
   mikrofon.gd               37     0
   simreal.gd                37     0
   gamemore.gd               36     1
@@ -1413,19 +1413,19 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_einstellungen.gd:643  'aus'
   main_einstellungen.gd:647  'aus'
   main_einstellungen.gd:818  'Karte öffnen: '
-  mehr.gd:256  ' · Leistung: %d Bilder/s, Lite %s'
-  mehr.gd:256  'an'
-  mehr.gd:256  'aus'
-  mehr.gd:302  'Hell / Dunkel / Rotlicht: '
-  mehr.gd:603  'aus'
-  mehr.gd:603  'ein'
-  mehr.gd:605  ' · Tunnel %s:%d (%s)'
-  mehr.gd:606  ' · Update: '
-  mehr.gd:608  ' · virtuelle Maschine'
-  mehr.gd:612  'Simulator '
-  mehr.gd:612  'frei %s von %s · '
-  mehr.gd:613  ' (zuletzt %s)'
-  mehr.gd:613  'nicht verbunden'
+  mehr.gd:257  ' · Leistung: %d Bilder/s, Lite %s'
+  mehr.gd:257  'an'
+  mehr.gd:257  'aus'
+  mehr.gd:303  'Hell / Dunkel / Rotlicht: '
+  mehr.gd:604  'aus'
+  mehr.gd:604  'ein'
+  mehr.gd:606  ' · Tunnel %s:%d (%s)'
+  mehr.gd:607  ' · Update: '
+  mehr.gd:609  ' · virtuelle Maschine'
+  mehr.gd:613  'Simulator '
+  mehr.gd:613  'frei %s von %s · '
+  mehr.gd:614  ' (zuletzt %s)'
+  mehr.gd:614  'nicht verbunden'
   schnittstelle.gd:69  'Schnittstelle: '
   schnittstelle.gd:113  ' · Schutz '
   schnittstelle.gd:113  'an'
@@ -1537,14 +1537,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:146  ' · Version '
   diagnose.gd:158  'MoveEye: '
   diagnose.gd:217  ' · QR'
-  werkstatt.gd:1242  'keine'
+  werkstatt.gd:1253  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:679  '&lang='
-  werkstatt_v6.gd:302  'keine'
-  werkstatt_v6.gd:443  'keine'
+  werkstatt_v6.gd:314  'keine'
+  werkstatt_v6.gd:455  'keine'
   bergtal_aussicht.gd:485  'von'
   bergtal_aussicht.gd:664  'von'
   bergtal_aussicht.gd:1287  'Abzeichen: '

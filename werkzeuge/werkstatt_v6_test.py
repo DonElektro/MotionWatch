@@ -6,6 +6,8 @@
 A) ohne Browser (MoveEye im Prozess, temporärer Datenordner):
    - Selbsttest 639wd (Pin = Daten, Modell, Seite, Offline-Datei ohne v6) und 639wc; werkzeuge/gehaeuse_v6_beta.py --pruefen
    - 5.4 bleibt der Standard: bau.json / GEH_BAU «version» 5.x, /api/case wie bisher, bau.json und 639v/639vb unverändert
+     mw-v6standard (07.12.2026): steht in bau.json «gehaeuse_standard» id v6, gilt umgekehrt: «version» 6.x, v6 ab Werk gewählt,
+     5.4 (ältere Version) bleibt wählbar; die 5.x-Geometrie bleibt gleich (nur Bau-Infos / Beschriftung geändert)
    - Download über einen lokalen Server (Ersatz-ZIP mit dem Aufbau des echten): veränderte Datei abgelehnt und nichts liegen
      gelassen, zu grosse Datei abgelehnt, richtige Datei genommen (Grösse + SHA-256), /build/v6beta.zip liefert genau sie,
      einzelne Dateien aus dem ZIP, unbekannte Namen 404, Pfad-Tricks 404, /api/v6beta, eine Datei, die danach verändert wird,
@@ -39,6 +41,18 @@ PW = "Werkstatt-" + base64.b16encode(os.urandom(4)).decode().lower()
 def neueste_datei():
     c = sorted(glob.glob(os.path.join(REPO, "webcam_bewegung_*.py")), key=lambda p: [int(x) for x in re.findall(r"\d+", os.path.basename(p))])
     return c[-1]
+
+
+def ohne_text(v):
+    """mw-v6standard: for the geometry comparison only the structure counts, not the texts in 5 languages (names, hints: the
+    variant v5.3 is called «older version» now)"""
+    if isinstance(v, dict) and set(v) >= {"de", "en", "fr", "it", "rm"}:
+        return "<text>"
+    if isinstance(v, dict):
+        return {k: ohne_text(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [ohne_text(x) for x in v]
+    return v
 
 
 def fake_zip(beta):
@@ -84,7 +98,13 @@ def main():
         ok(isinstance(st, str) and not st.startswith("WARNING"), "Selbsttest 639wd: " + str(st))
         ok(not str(ns["geh_einzel_selftest"]()).startswith("WARNING"), "Selbsttest 639wc (Einzelteil, Platten) unverändert")
         bau = json.load(open(os.path.join(REPO, "hardware", "gehaeuse", "bau.json"), encoding="utf-8"))
-        ok(str(bau["version"]).startswith("5.") and ns["GEH_BAU"]["version"] == bau["version"], "Gehäuse-Spur bleibt %s (bau.json = 639v)" % bau["version"])
+        std = (bau.get("gehaeuse_standard") or {}).get("id") == "v6"
+        if std:
+            ok(str(bau["version"]).startswith("6.") and ns["GEH_BAU"]["version"] == bau["version"] and str(bau.get("version_v5", "")).startswith("5.4"),
+               "v6 ist der Standard: Gehäuse-Spur %s, ältere Version %s (bau.json = 639v)" % (bau["version"], bau.get("version_v5")))
+            ok(ns["geh6_std"]() is True, "639wd erkennt v6 als Standard")
+        else:
+            ok(str(bau["version"]).startswith("5.") and ns["GEH_BAU"]["version"] == bau["version"], "Gehäuse-Spur bleibt %s (bau.json = 639v)" % bau["version"])
         # 5.4: die Geometrie bleibt gegenüber main gleich (CAD-Quelle, Druckdateien, Modelle, 3D-Daten); die Bau-Infos (bau.json-Texte:
         # Teileliste, Schritte, Verkabeln, Inbetriebnahme …, Dokumente, LIESMICH, daraus 639v / werkstatt_daten.gd) dürfen sich ändern
         # (Integrator 02.12.2026, Gehäuse 5.4.1: RGB-Lade-LED nur in den Bau-Infos)
@@ -104,7 +124,8 @@ def main():
                 return False
             weg = ("version", "quelle_sha256")
             return {k: v for k, v in a.items() if k not in weg} == {k: v for k, v in b.items() if k not in weg}
-        geo = [f for f in gd.stdout.split() if f not in text_ok and not f.startswith("hardware/gehaeuse/Dokumente/") and not nur_stempel(f)]
+        geo = [f for f in gd.stdout.split() if f not in text_ok and not f.startswith("hardware/gehaeuse/Dokumente/") and not nur_stempel(f)
+               and not f.startswith("hardware/gehaeuse/Quellcode/v6/")]          # mw-v6standard: die v6-Quelle liegt daneben (nicht 5.4)
         ok(gd.returncode != 0 or not geo, "5.4: Geometrie (Quelle, Druckdateien, Modelle) unverändert gegenüber main (%s)" % (", ".join(geo) or "keine"))
         GEO_KEYS = ("masse", "teile", "druckdateien", "druckdateien_einzeln", "druck", "varianten", "variante_standard", "schrauben",
                     "gehaeuse_v52", "gehaeuse_v53", "transport", "farben")
@@ -114,8 +135,8 @@ def main():
         except (subprocess.CalledProcessError, ValueError):
             bau_main = None
         if bau_main is not None:
-            geo_b = [k for k in GEO_KEYS if bau.get(k) != bau_main.get(k)]
-            ok(not geo_b and str(bau["version"]).startswith("5.4"), "5.4: bau.json nur Bau-Infos geändert, Geometrie gleich (%s)" % (", ".join(geo_b) or "keine"))
+            geo_b = [k for k in GEO_KEYS if ohne_text(bau.get(k)) != ohne_text(bau_main.get(k))]
+            ok(not geo_b and (std or str(bau["version"]).startswith("5.4")), "5.4: bau.json nur Bau-Infos geändert, Geometrie gleich (%s)" % (", ".join(geo_b) or "keine"))
         try:
             import re
             q = subprocess.run(["git", "-C", REPO, "show", "origin/main:quelle/639v_daten_gehaeuse.py"], capture_output=True, text=True, check=True).stdout
@@ -123,7 +144,7 @@ def main():
         except (subprocess.CalledProcessError, ValueError, AttributeError):
             gb_main = None
         if gb_main is not None:
-            geo_g = [k for k in GEO_KEYS if ns["GEH_BAU"].get(k) != gb_main.get(k)]
+            geo_g = [k for k in GEO_KEYS if ohne_text(ns["GEH_BAU"].get(k)) != ohne_text(gb_main.get(k))]
             ok(not geo_g, "5.4: 639v (GEH_BAU) in allen Geometrie-Teilen gleich wie auf main (%s)" % (", ".join(geo_g) or "keine"))
         beta = ns["GEH6_BETA"]
         ok(beta == {k: v for k, v in json.load(open(os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse", "v6_beta.json"), encoding="utf-8")).items()
@@ -224,14 +245,14 @@ def main():
                     ok(False, "fehlt im echten ZIP: " + n)
             ok(True, "alle %d angebotenen Dateien im echten ZIP" % len(ns["geh6_namen"]()))
         if not a.ohne_browser:
-            browser(ns, ws, a, ok, beta)
+            browser(ns, ws, a, ok, beta, std)
     finally:
         shutil.rmtree(home, ignore_errors=True)
     print("Werkstatt v6 Beta: " + ("OK" if not fehler else "FEHLGESCHLAGEN (%d)" % len(fehler)))
     return 1 if fehler else 0
 
 
-def browser(ns, ws, a, ok, beta):
+def browser(ns, ws, a, ok, beta, std=False):
     from werkzeug.serving import make_server
     httpd = make_server("127.0.0.1", 0, ws.app, threaded=True)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -255,21 +276,43 @@ def browser(ns, ws, a, ok, beta):
                     with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                         pg.evaluate("k => { langSet(k); }", "de")
                     pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info && LANG === 'de'", timeout=90000)
+                if std:                                            # mw-v6standard: v6 ab Werk, 5.4 als ältere Version wählbar
+                    pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)
+                    i6s = pg.evaluate("() => BV.api.v6info()")
+                    ok(pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case-v6.on").count() == 1 and i6s["v5visible"] == 0,
+                       name + ": ab Werk Gehäuse v6 (Standard), %d Teile" % len(i6s["visible"]))
+                    ok("Standard" in pg.inner_text("#g-case-v6") and "ältere Version" in pg.inner_text("#g-case-v5"), name + ": Auswahl «v6 (Standard) · 5.4 (ältere Version)»")
+                    ok(pg.evaluate("() => { const a = document.getElementById('g-case-v6'), b = document.getElementById('g-case-v5'); return !!(a.compareDocumentPosition(b) & 4); }"),
+                       name + ": v6 steht vorne")
+                    if a.bilder:
+                        pg.screenshot(path=os.path.join(a.bilder, "mw_%s_0_standard_v6.png" % name))
+                    pg.click("#g-case-v5")
+                    pg.wait_for_timeout(500)
                 i5 = pg.evaluate("() => BV.api.v6info()")
-                ok(not pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case-v5.on").count() == 1 and i5["v5visible"] > 5 and i5["loaded"] == 0,
-                   name + ": ab Werk Gehäuse 5.4 (%d Teile sichtbar, v6 nicht geladen)" % i5["v5visible"])
-                ok(pg.locator("#g6-warn").is_hidden(), name + ": kein Beta-Hinweis bei 5.4")
+                ok(not pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case-v5.on").count() == 1 and i5["v5visible"] > 5 and (std or i5["loaded"] == 0),
+                   name + (": 5.4 (ältere Version) gewählt" if std else ": ab Werk Gehäuse 5.4") + " (%d Teile sichtbar)" % i5["v5visible"])
+                ok(pg.locator("#g6-warn").is_hidden(), name + ": kein v6-Hinweis bei 5.4")
+                if std:
+                    ok(pg.inner_text("#g-ver").strip().startswith("5.4"), name + ": Kopf zeigt bei 5.4 die Nummer 5.4 (%s)" % pg.inner_text("#g-ver").strip()[:20])
+                    pg.reload(wait_until="domcontentloaded")
+                    pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info", timeout=90000)
+                    pg.wait_for_timeout(500)
+                    ok(not pg.evaluate("document.body.classList.contains('v6')"), name + ": Wahl 5.4 bleibt nach dem Neuladen (dieser Browser)")
                 if a.bilder:
-                    pg.screenshot(path=os.path.join(a.bilder, "mw_%s_1_standard_5-4.png" % name))
+                    pg.screenshot(path=os.path.join(a.bilder, "mw_%s_1_5-4.png" % name))
                 pg.click("#g-case-v6")
                 pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)
                 pg.wait_for_timeout(400)
                 i6 = pg.evaluate("() => BV.api.v6info()")
                 ok(i6["v5visible"] == 0 and len(i6["visible"]) >= 17, name + ": v6 Beta – eigenes Modell (%d Teile), 5.x-Teile ausgeblendet" % len(i6["visible"]))
                 w = pg.locator("#g6-warn")
-                ok(w.is_visible() and "ungetestet" in w.inner_text() and "nachmessen" in w.inner_text() and "X1206" in w.inner_text(),
-                   name + ": Hinweis «Beta – ungetestet» mit Nachmessen sichtbar")
-                ok("6 Beta" in pg.inner_text("#g-ver"), name + ": Kopf zeigt «6 Beta»")
+                ok(w.is_visible() and ("Standard" if std else "ungetestet") in w.inner_text() and "nachmessen" in w.inner_text() and "X1206" in w.inner_text(),
+                   name + ": Hinweis mit Nachmessen sichtbar")
+                if std:
+                    gv = pg.inner_text("#g-ver")
+                    ok(gv.startswith("6.") and "noch nicht gedruckt" in gv and "BETA" not in gv, name + ": Kopf zeigt die Nummer 6.x und «noch nicht gedruckt» (%s)" % gv.replace("\n", " ")[:40])
+                else:
+                    ok("6 Beta" in pg.inner_text("#g-ver"), name + ": Kopf zeigt «6 Beta»")
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "mw_%s_2_v6_beta.png" % name))
                     pg.locator("#v3d").scroll_into_view_if_needed()
@@ -330,7 +373,7 @@ def browser(ns, ws, a, ok, beta):
                         pg.wait_for_timeout(300)
                         lab = pg.inner_text("#g-case-v6")
                         wt = pg.inner_text("#g6-warn")
-                        want = {"fr": "bêta", "it": "beta", "rm": "betg testada", "en": "untested", "de": "ungetestet"}[L]
+                        want = "standard" if std else {"fr": "bêta", "it": "beta", "rm": "betg testada", "en": "untested", "de": "ungetestet"}[L]
                         ok(want in lab.lower() and beta["hinweis"][L][:12] in wt, "%s: Auswahl und Hinweis in der Sprache (%s)" % (L, lab))
                         if a.bilder and L in ("fr", "rm"):
                             pg.screenshot(path=os.path.join(a.bilder, "mw_handy_sprache_%s.png" % L))

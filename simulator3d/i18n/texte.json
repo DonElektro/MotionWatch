@@ -3369,6 +3369,12 @@
   "it": "5.4 (standard)",
   "rm": "5.4 (standard)"
  },
+ "5.4 (ältere Version)": {
+  "en": "5.4 (older version)",
+  "fr": "5.4 (version précédente)",
+  "it": "5.4 (versione precedente)",
+  "rm": "5.4 (versiun pli veglia)"
+ },
  "6 Segmente": {
   "en": "6 segments",
   "fr": "6 segments",
@@ -4258,6 +4264,12 @@
   "fr": "Télécharger toutes les données d'impression v6 bêta (ZIP, %s Mo)",
   "it": "Scarica tutti i dati di stampa v6 beta (ZIP, %s MB)",
   "rm": "Telechargiar tut las datas da stampa v6 beta (ZIP, %s MB)"
+ },
+ "Alle Druckdaten v6 herunterladen (ZIP, %s MB)": {
+  "en": "Download all print data v6 (ZIP, %s MB)",
+  "fr": "Télécharger toutes les données d'impression v6 (ZIP, %s Mo)",
+  "it": "Scarica tutti i dati di stampa v6 (ZIP, %s MB)",
+  "rm": "Telechargiar tut las datas da stampa v6 (ZIP, %s MB)"
  },
  "Alle eingebauten Szenen. Klick = Szene laden (Besucher kommen von selbst). Grün = neu.": {
   "en": "All built-in scenes. Click = load scene (visitors come by themselves). Green = new.",
@@ -7362,6 +7374,12 @@
   "fr": "Construire – boîtier v%s",
   "it": "Costruire – custodia v%s",
   "rm": "Construir – chascha v%s"
+ },
+ "Bauen – Gehäuse v6": {
+  "en": "Build – case v6",
+  "fr": "Construire – boîtier v6",
+  "it": "Costruire – custodia v6",
+  "rm": "Construir – chascha v6"
  },
  "Bauen – Gehäuse v6 Beta (ungetestet)": {
   "en": "Build – case v6 beta (untested)",
@@ -15537,6 +15555,12 @@
   "it": "mancano i file v5.2",
   "rm": "datotecas v5.2 mancan"
  },
+ "Druckdateien v6": {
+  "en": "Print files v6",
+  "fr": "Fichiers d'impression v6",
+  "it": "File di stampa v6",
+  "rm": "Datotecas da stampa v6"
+ },
  "Druckdateien v6 Beta": {
   "en": "Print files v6 beta",
   "fr": "Fichiers d'impression v6 bêta",
@@ -15566,6 +15590,12 @@
   "fr": "Pièce imprimée",
   "it": "Pezzo stampato",
   "rm": "Part stampada"
+ },
+ "Druckteile v6": {
+  "en": "Print parts v6",
+  "fr": "Pièces imprimées v6",
+  "it": "Pezzi stampati v6",
+  "rm": "Parts stampadas v6"
  },
  "Druckteile v6 Beta": {
   "en": "Print parts v6 beta",
@@ -17970,6 +18000,12 @@
   "fr": "Achats",
   "it": "Acquisti",
   "rm": "Cumpras"
+ },
+ "Einkauf v6 (Gehäuseteile; Elektronik wie 5.4)": {
+  "en": "Shopping v6 (case parts; electronics as 5.4)",
+  "fr": "Achats v6 (pièces du boîtier ; électronique comme 5.4)",
+  "it": "Acquisti v6 (parti della custodia; elettronica come 5.4)",
+  "rm": "Cumpras v6 (parts da la chascha; electronica sco 5.4)"
  },
  "Einkauf v6 Beta (nur was neu ist)": {
   "en": "Shopping v6 beta (only what is new)",
@@ -22292,6 +22328,12 @@
   "fr": "Boîtier",
   "it": "Custodia",
   "rm": "Chascha"
+ },
+ "Gehäuse 5.4 (v5.3 mit Akku X1206) ist die ältere Version: weiter vollständig beschrieben und druckbar, aber nicht mehr der Standard. Neu bauen: Gehäuse v6.": {
+  "en": "Case 5.4 (v5.3 with the X1206 battery) is the older version: still fully described and printable, but no longer the standard. For a new build: case v6.",
+  "fr": "Le boîtier 5.4 (v5.3 avec la batterie X1206) est la version précédente : toujours entièrement décrit et imprimable, mais ce n'est plus le standard. Pour une nouvelle construction : boîtier v6.",
+  "it": "La custodia 5.4 (v5.3 con la batteria X1206) è la versione precedente: sempre descritta completamente e stampabile, ma non è più lo standard. Per una nuova costruzione: custodia v6.",
+  "rm": "La chascha 5.4 (v5.3 cun l'accu X1206) è la versiun pli veglia: anc adina descritta cumplettamain e stampabla, ma betg pli il standard. Per ina nova construcziun: chascha v6."
  },
  "Gehäuse durchsichtig": {
   "en": "Case see-through",
@@ -35624,6 +35666,12 @@
   "it": "Montaggio v6 beta – breve",
   "rm": "Muntascha v6 beta – curt"
  },
+ "Montage v6 – kurz": {
+  "en": "Assembly v6 – short",
+  "fr": "Montage v6 – court",
+  "it": "Montaggio v6 – breve",
+  "rm": "Muntascha v6 – curt"
+ },
  "Montage: Schritt %d – %s": {
   "en": "Assembly: step %d – %s",
   "fr": "Montage : étape %d – %s",
@@ -40904,6 +40952,12 @@
   "fr": "Les plateaux A, B et C v5.3 remplacent les plateaux v5.2 (partie inférieure avec inserts, trappe, entrée d'air et œillets ; couvercle avec œillet ; support et trappe sur le plateau C). v5.3 est le standard (validé par Elektro le 02.11.2026) ; v5.2 et v5.1 restent disponibles. Vérifier la liste « à mesurer » avant l'impression.",
   "it": "I piatti A, B e C v5.3 sostituiscono i piatti v5.2 (parte inferiore con inserti, sportello, presa d'aria e occhielli; coperchio con occhiello; supporto e sportello sul piatto C). v5.3 è lo standard (approvata da Elektro il 02.11.2026); v5.2 e v5.1 restano selezionabili. Prima di stampare controllare l'elenco «da misurare».",
   "rm": "Las plattas A, B e C v5.3 remplazzan las plattas v5.2 (part sut cun inserts, portina, entrada d'aria ed ögls; viertgel cun ögl; tegnider e portina sin la platta C). v5.3 è standard (approvà dad Elektro ils 02.11.2026); v5.2 e v5.1 restan tschernibels. Avant la stampa controllar la glista «mesirar»."
+ },
+ "Platten A, B und C v5.3 ersetzen die Platten v5.2 (Unterteil mit Einsätzen, Akkuklappe, Lufteinlass und Ösen; Deckel mit Öse; Halter und Akkuklappe auf Platte C). v5.3 war ab 02.11.2026 der Standard von Gehäuse 5.x; ab Gehäuse 6.0.0 ist v6 der Standard, v5.3, v5.2 und v5.1 bleiben als ältere Versionen wählbar. Vor dem Druck die Liste «Nachmessen» prüfen.": {
+  "en": "Plates A, B and C v5.3 replace the v5.2 plates (lower part with inserts, battery hatch, air inlet and tie mounts; lid with tie mount; holder and battery hatch on plate C). v5.3 was the standard of case 5.x from 02.11.2026; from case 6.0.0 v6 is the standard, v5.3, v5.2 and v5.1 stay selectable as older versions. Check the «measure first» list before printing.",
+  "fr": "Les plateaux A, B et C v5.3 remplacent les plateaux v5.2 (partie inférieure avec inserts, trappe, entrée d'air et œillets ; couvercle avec œillet ; support et trappe sur le plateau C). v5.3 était le standard du boîtier 5.x dès le 02.11.2026 ; dès le boîtier 6.0.0, v6 est le standard, v5.3, v5.2 et v5.1 restent disponibles comme versions précédentes. Vérifier la liste « à mesurer » avant l'impression.",
+  "it": "I piatti A, B e C v5.3 sostituiscono i piatti v5.2 (parte inferiore con inserti, sportello, presa d'aria e occhielli; coperchio con occhiello; supporto e sportello sul piatto C). v5.3 era lo standard della custodia 5.x dal 02.11.2026; dalla custodia 6.0.0 lo standard è v6, v5.3, v5.2 e v5.1 restano selezionabili come versioni precedenti. Prima di stampare controllare l'elenco «da misurare».",
+  "rm": "Las plattas A, B e C v5.3 remplazzan las plattas v5.2 (part sut cun inserts, portina, entrada d'aria ed ögls; viertgel cun ögl; tegnider e portina sin la platta C). v5.3 era dals 02.11.2026 il standard da la chascha 5.x; a partir da la chascha 6.0.0 è v6 il standard, v5.3, v5.2 e v5.1 restan tschernibels sco versiuns pli veglias. Avant la stampa controllar la glista «mesirar»."
  },
  "Plattform %s": {
   "en": "platform %s",
@@ -51203,11 +51257,23 @@
   "it": "v5.3 (standard): v5.2 + inserti filettati, sportello batteria, supporto, condotto d'aria, fermacavi",
   "rm": "v5.3 (standard): v5.2 + inserts da filet, portina da l'accu, tegnider, canal d'aria, distensiun dals cabels"
  },
+ "v5.3 / 5.4 (ältere Version): v5.2 + Gewindeeinsätze, Akkuklappe, Halter, Luftkanal, Zugentlastung": {
+  "en": "v5.3 / 5.4 (older version): v5.2 + threaded inserts, battery hatch, holder, air duct, strain relief",
+  "fr": "v5.3 / 5.4 (version précédente) : v5.2 + inserts filetés, trappe batterie, support, conduit d'air, serre-câbles",
+  "it": "v5.3 / 5.4 (versione precedente): v5.2 + inserti filettati, sportello batteria, supporto, condotto d'aria, fermacavi",
+  "rm": "v5.3 / 5.4 (versiun pli veglia): v5.2 + inserts da filet, portina da l'accu, tegnider, canal d'aria, distensiun dals cabels"
+ },
  "v5.3: Einschmelzspitze M3 für den Lötkolben (z. B. ruthex), 220–230 °C für PETG": {
   "en": "v5.3: heat-set tip M3 for the soldering iron (e.g. ruthex), 220–230 °C for PETG",
   "fr": "v5.3 : panne d'insertion M3 pour le fer à souder (p. ex. ruthex), 220–230 °C pour le PETG",
   "it": "v5.3: punta per inserti M3 per il saldatore (p. es. ruthex), 220–230 °C per il PETG",
   "rm": "v5.3: piz per inserts M3 per il fier da lotar (p.ex. ruthex), 220–230 °C per PETG"
+ },
+ "v6 (Standard)": {
+  "en": "v6 (standard)",
+  "fr": "v6 (standard)",
+  "it": "v6 (standard)",
+  "rm": "v6 (standard)"
  },
  "v6 Beta (ungetestet)": {
   "en": "v6 beta (untested)",
