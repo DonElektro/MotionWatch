@@ -35,3 +35,7 @@
 ## Wie testen
 
 Wie Teil 1, dazu `python3 werkzeuge/menue_faustregel_test.py` und, wenn es nicht zu lange dauert, `python3 werkzeuge/web_rauchtest.py`.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_menue-web-2-b` · Kosten $6.2341 · 07.12.2026 05:21

@@ -1,0 +1,207 @@
+[107:30:48.048700227] [941050]  INFO Camera camera_manager.cpp:340 libcamera v0.8.0+rpt20261104
+[107:30:48.064934813] [941378]  INFO RPI pisp.cpp:725 libpisp version v1.8.0 04-11-2026 (13:34:35)
+[107:30:48.065604403] [941378] ERROR V4L2 v4l2_device.cpp:410 'imx708_wide_noir': Unable to set controls: Device or resource busy
+[107:30:48.065876198] [941378]  WARN CameraSensorProperties camera_sensor_properties.cpp:626 No static properties available for 'imx708_wide_noir'
+[107:30:48.065883902] [941378]  WARN CameraSensorProperties camera_sensor_properties.cpp:628 Please consider updating the camera sensor properties database
+[107:30:48.075491995] [941378]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/pisp/imx708_wide_noir.json
+[107:30:48.082240339] [941378]  WARN CameraSensor camera_sensor_legacy.cpp:518 'imx708_wide_noir': No sensor delays found in static properties. Assuming unverified defaults.
+[107:30:48.082646115] [941378]  INFO Camera camera_manager.cpp:223 Adding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/imx708@1a' for pipeline handler rpi/pisp
+[107:30:48.082654837] [941378]  INFO RPI pisp.cpp:1186 Registered camera /base/axi/pcie@1000120000/rp1/i2c@88000/imx708@1a to CFE device /dev/media0 and ISP device /dev/media2 using PiSP variant BCM2712_D0
+[107:30:48.082688689] [941378]  INFO RPI pisp.cpp:725 libpisp version v1.8.0 04-11-2026 (13:34:35)
+[107:30:48.083176317] [941378] ERROR V4L2 v4l2_device.cpp:410 'imx708_noir': Unable to set controls: Device or resource busy
+[107:30:48.083285224] [941378]  WARN CameraSensorProperties camera_sensor_properties.cpp:626 No static properties available for 'imx708_noir'
+[107:30:48.083290502] [941378]  WARN CameraSensorProperties camera_sensor_properties.cpp:628 Please consider updating the camera sensor properties database
+[107:30:48.084161221] [941378]  INFO IPAProxy ipa_proxy.cpp:184 Using tuning file /usr/share/libcamera/ipa/rpi/pisp/imx708_noir.json
+[107:30:48.094467736] [941378]  WARN CameraSensor camera_sensor_legacy.cpp:518 'imx708_noir': No sensor delays found in static properties. Assuming unverified defaults.
+[107:30:48.095409214] [941378]  INFO Camera camera_manager.cpp:223 Adding camera '/base/axi/pcie@1000120000/rp1/i2c@80000/imx708@1a' for pipeline handler rpi/pisp
+[107:30:48.095474529] [941378]  INFO RPI pisp.cpp:1186 Registered camera /base/axi/pcie@1000120000/rp1/i2c@80000/imx708@1a to CFE device /dev/media1 and ISP device /dev/media4 using PiSP variant BCM2712_D0
+✓ Ed25519 (RFC 8032 test vector)
+✓ QR codes (encode + decode)
+✓ Tunnel to the simulator (lines, GO, pipe, flush)
+✓ Own AI model: YOLO decoder + NMS (fake output)
+✓ Web push encryption (RFC 8291)
+✓ Settings schema – 2 labels without German text
+✓ Web pages (render + JavaScript) – JavaScript not checked (node missing)
+✓ Timeline, weekly report, blur faces when sharing – detector: +persons
+✓ One weekly report, return of the phone, auto-tuner ±20 % (migrations)
+✓ Off in the push only with the PIN, push after a power cut, recordings by age, push without picture
+✓ Old settings only for taking over (MIGRATE_ONLY) – 8 old keys only for taking over: back_ask, shortcut_token, simweek_on, update_auto, update_fast, update_install, update_install_armed, zf_hourly
+✓ Translations fr / it / rm (texts in use) – 5218 texts, all translated
+✓ Autostart: one unit for user and system service, starter moveeye_start.py (140) – user + system unit alike, starter ok
+✓ Deterrence turns light / siren to the person or the tent (162) – aim at the person (else the tent), once in 20 s, not while following; game round: following paused
+✓ Data file (moveeye_daten zip: checksum, all literals, source), bridge update – 599 literals from moveeye_daten_4_44_2.zip (20405 KB), program file 3871 KB
+✓ Low-light mode: hysteresis, back fast after a light (410) – back to low light within 10 s after a long light (night 30 / 45 / 55), dusk switches once, a cloud not
+✓ Fog mode (contrast, no «camera turned»), dusk / wind: person after hits in a row (411)
+✓ Tracking parcours: look ahead, auto-tuning sets, A/B (416)
+✓ Thermal picture: animal or person from the foot point (232)
+✓ Thermal picture: no «animal» without an AI check, «Person?» instead (232, M3) – flat warm body: animal only after an AI check, else «Person?» (AI off, PC helper without weak boxes)
+✓ Still «person» = thing, a person who walked in stays one, animal before person (418)
+✓ Crawling at night: «something big at the ground», then «Person?» (418k)
+✓ AI magnifier: far movement, camera pixels, 2 x 2 tiles (418z)
+✓ Home-screen icon inline for iOS (500, 3.69.1) – 180 px, 6318 bytes inline (data: URI, cached per icon and address)
+✓ Set up the place (directions, plan, items) – directions, 360° seam, plan, items, public path = zone «only report» (migration, alarm)
+✓ Field of view per camera (cam_fov_h) – own value, models, picamera2 names
+✓ One controller mapping (MWPad = simulator padmap.gd) – 6 modes, same as the simulator
+✓ Version numbers: order, file names, bridge for old simulators, minimum of the other track (3 tracks) – MoveEye 4.44.2 · Sim 3.67.2 (old simulators read 3D-5.67.2) · needs Sim ≥ 3.55.0, Sim needs MoveEye ≥ 3.55.0 · newest simulator 3.90.0 as Release asset
+✓ Simulator checksums from the signed versions.json (3 tracks, 300) – signed «sim» entry taken; changed, unsigned, other key / file, older refused; asset entry («anhang») only signed with its own address (test key)
+✓ KI-Hilfe in «Team gegen MoveEye» (542) – help off: head stays, clean picture; KI zielt: head follows; hand: waits; after the round: off
+✓ Loudspeaker in the simulator: siren also in test-inbox mode, own sound ignored (554)
+✓ Servo faults of the simulator: under-voltage, PCA9685 reset, I2C, blocked (555)
+✓ Thermal alignment with a warm hand: fit, hot spot, moving hand, page (557) – zoom 65 %, shift 4 / -3 % from 30 points
+✓ One field list MoveEye ↔ simulator (simulator3d/schnittstelle.json) – 42 answer fields, 41 state fields, 11 info fields, 42 actions - same on both sides
+✓ Ports MoveEye ↔ simulator (schnittstelle.json «_ports») – ports of MoveEye and the simulator fit together (schnittstelle.json «_ports»)
+✓ Simulator lens dirty -> hint «Clean lens» (558l) – lens of the simulator: hint and «Clean lens» (558l)
+✓ Listening in the 3D simulator: made-up sound as loud as its microphone (558p) – listening in the simulator: -30.0 dB (want -30), background -62.1 dB (want -62)
+✓ Replay in 3D from the timeline and the recordings (559) – recording by name, alarm by time, one button on timeline / recordings / simulator page
+✓ App keys (hash only, no security changes)
+✓ Log in only encrypted (https rules)
+✓ Push messages as cards: levels, quiet hours, old settings (579a) – levels, quiet hours (sim clock), migration, channels, keyword, pictures
+✓ Night test run: matching, owner only, options (579b)
+✓ Automatic head movement (180 / 360° servos, smart round, one mover)
+✓ Feedback from everywhere, «About MoveEye» – 671 versions, 117182 lines, 385 parts (JavaScript not checked)
+✓ QR codes (ntfy link, gallery, helper)
+✓ Servo motion planner (ramps, limits) – trapezoid: no overshoot, limited, exact landing, synchronised, limits
+✓ Servo fault memory and maintenance hints – fault memory (counted up), maintenance hints, CSV export
+✓ Taught points (teach-in) – taught points: add, unique names, rename, order, park, delete, in the round
+✓ Servo page and Not-Aus on the live page – page /servo (positions, test, diagnosis), live page script, one Tools entry
+✓ Blinki (guide figure: web script, window picture)
+✓ Wide camera of the simulator: mount, overview by itself, head direction (163 / 591)
+✓ Extra display SmallTV: pictures, plan, device with firmware quirks (552)
+✓ SmallTV live picture and rotation, alarm GIF, pictures a day (553)
+✓ Status LED and buttons: priority, night, heartbeat, debounce, PCA9685 5-7, simulator (163a / 599c) – priority, night, heartbeat, buttons (GPIO 12 / 26, may do everything, each switchable, push at disarm / siren stop), PCA9685 channels 5-7, simulator buttons, acknowledge in the alarm card
+✓ Card «ignore it?» in the window = web (599f / 418)
+✓ Users: rights, time window, push filter
+✓ Clean-up round (aufr): one place per thing – 34 texts, servo entry, zone kinds, ☰ per device, almanac theme
+✓ Play test messages of the 3D simulator (635a) – play test messages: only with the switch (the simulator only switches off), pause 60 s + 20 an hour, state to the simulator
+✓ Short push messages, only alarms in the simulation (635b) – one short form (title with symbol, one line), [SIM], only alarms in the simulation, webhook with an ntfy address
+✓ «Protection on» only once (arm_tick from several threads, 130) – 12 threads at the end of the countdown: one «Protection on»
+✓ Theft alarm: the map link complete on every channel (635b, H1) – the map link of the theft alarm complete on ntfy (Click + line), Telegram, Pushover, web push, SMS, webhook
+✓ No Wi-Fi name (SSID) in push messages (635c)
+✓ Menu structure 2 (groups, Simple, developer, short labels) – 165 short labels, 48 German labels still over 44 characters
+✓ Align MoveEye / simulator (developer switch, «Strom», System) – dev_area to the simulator, window part «System», «Strom»
+✓ Play area: tab «Spielen» (web, window, simulator spielbereich.gd) – tab Play: nav, offline state, page, translations, window
+✓ Vorführung «Maggie» (page /sim/vorfuehrung, owner only) – Vorführung: page, owner only, commands to the simulator, translations, entries
+✓ Trailer der Geschichten (page /sim/trailer, owner only) – Trailer: page, owner only, commands to the simulator, entries in the developer area
+✓ Header folds and bar (639o)
+✓ One menu file MoveEye ↔ simulator (simulator3d/ui_gemeinsam.json: groups, symbols, texts) – 14 groups MoveEye, 12 simulator, 6 on both sides, 7 texts of the bar - same as the file
+✓ Switches tidied up (639q) – test inbox always on in the simulation, login always encrypted, unsigned versions 24 h, updates one choice, reduce motion + voice on the pages, no basic simulator
+✓ My view (639r)
+✓ Long press on the logo = developer area (639s) – long press on the logo: developer area + owner only, texts, manual
+✓ One header (639t) – 8 buttons, 6 list groups
+✓ Error help with QR code (simulator3d/fehler_katalog.json, /hilfe/fehler/<ID>) – 33 errors, 15 with «Fix now», 5 languages
+✓ Build (page /build, 3D in the browser, My build, models = source, build infos) – Build: page /build (10 tabs, 3D without simulator), My build per user, models = source, build infos fit the code
+✓ Build print files (fetched without the repository, cache, ZIP of the case) – Print files without the repository: fetched, cached (ETag), base name, path tricks refused, ZIP of the case
+✓ Build: single part view, print plates (orientation from the 3MF, ZIP with short guide) – Build: single part view and print plates (38 parts with orientation, plates v5.2 2 / v5.1 2 / v5.3 3)
+✓ Build: case v6 beta (data, model, pinned ZIP, page) – Build: case v6 beta next to 5.4 (18 print parts, 16 steps, ZIP geh6-beta-4 pinned with SHA-256)
+✓ Calm picture while the simulator starts / updates / is not reachable (639y)
+✓ A secret of the simulator (heart over the live picture) – heart over the live picture: rules, forwarding to the simulator, same belly pattern
+✓ Health list with a connected simulator (639zb) – health list with a connected simulator: a dict with its lines and counts
+✓ View shared with the simulator (ui, 639zb) – view shared both ways (simple, icons, lang, motion, voice, tours, blinki, news, news_links), MoveEye wins the same packet, PIN, one language, one Simple / Expert
+✓ «Mehr» in the same order MoveEye ↔ simulator (ui_gemeinsam.json «more», 639zb) – 5 entries of «Mehr» in both programs in the same order: help · build · feedback · about · werk
+✓ Links to what is new («Neu in …», ui_gemeinsam.json «neu_ziele», 639zc) – 9 targets, default on (projekt_veroeffentlicht = false)
+✓ I2C addresses: no conflict with the standard values (639zh) – thermal 0x40 · PCA9685 0x41 · solar INA219 0x44 · UPS INA219 0x42 / UPS HAT (E) 0x2D · mover 0x60: no conflict
+✓ Solar meter: shunt 0.01 Ohm, old standard taken over once (639zh) – standard 0.01 Ohm (Gravity INA219); old 0.1 changed once when solar was never on; the operator's value stays; texts in 5 languages
+✓ Charge LED on its GPIO: charging / full / almost empty, night, simulator (639zi) – on / slow / fast / off from made-up UPS HAT (E), INA219 and powerbank values, limits 20 / 15 %, night and saver, blinking, GPIO 13 (setting), simulator
+✓ Ready-made device: hint on /build, order over the feedback (639zj) – Ready-made: hint on /build, order in the feedback (package, contact needed, not in the log), the same texts as the simulator
+✓ Variants without all parts: servo fallback, thermal not found, relay 1 off, mover own drive (639zs) – servos, thermal, relay 1, mover, 5 languages
+✓ Sim view: live screen in simulator operation, one-tap games, touch pad (639zt) – Sim-Ansicht: live page in simulator operation, game choice, pad, translations
+✓ Three camera views: head / thermal / wide, picture in picture, frame of the head (639zv) – Drei Ansichten: views, frame of the head, page, window, translations
+✓ Wide camera as guard: light AI classes, trigger zones, night thermal fusion (639zw) – Weitwinkel-Wache: classes, zones per mount (head = directions), thermal confirmation by direction + time window, update notice
+✓ Simulator intern on the Pi (639zx) – Simulator intern: page, package, command, translations
+✓ False alarms and pushes: spots, wind protection, bundling, zone name, clip, pictures at home (639zy) – Fehlalarme und Pushes: spots (3 in 7 days, once, yes/no), wind protection, bundle «+N in M min» + strip, zone name, clip limit, pictures at home
+✓ Objects and profiles: profiles by schedule / battery, vehicles per type, parcel / left / gone, energy (639zz) – profiles by time / battery, vehicles per type, parcel / left behind / gone, energy per profile, push words
+✓ Piper voice: pinned voices, fallback to the old voice, cache, browser announcement (639zzb) – 5 voices (4 pinned), engine onnxruntime==1.20.1, old voice: espeak-ng
+✓ Digital backpack (files): names, rights, limits, pieces, push (639zzc) – names, programs, rights per role, pieces, limits, 2 GB free, push «Anna hat 3 Dateien hochgeladen», delete rules, text versions, chat
+✓ Species identification «🌿 Bestimmen» (BioCLIP, 639zzd) – pins, result «Gemeiner Löwenzahn – Taraxacum officinale – 87 %», plant / insect, genus when unsure, cache key, hooks, rights, species card («essbar» only with the warning)
+✓ Examine a snapshot «🔍 Untersuchen» (639zze) – region / tap, kinds, result JSON (place, objects), rights, page hooks, texts
+✓ Picture size from the file head (639zzf) – JPEG SOF / PNG IHDR / WebP VP8 VP8L VP8X read from the head; bombs (> 60 MP, > 20000 px a side, unreadable) refused without decoding
+✓ Flight of the Amazon Queen in the game corner (ScummVM, 639zzg)
+✓ Game tiles: pictures from the same origin (639zzh, 3.69.2) – tile pictures from the same origin (/party, /spiele, /p/<key>) - no http:// picture on an https page; only thumb.svg / thumb.png
+✓ Camera tiles in the live picture: every source, view only (639zzi) – tiles of every camera: list, no network address, rights, simulator unchanged, view only
+✓ Live picture clean: buttons and tiles after a tap (639zzj) – live picture clean by default, tap = 4 s, switch per browser, USB prefix translated
+✓ Rights and protection: check of 10.11.2026 (639zzk) – rights exact (factory, audio/live, tunnel, protect), PIN for everything the web switches off, level -> siren, schedule note
+✓ German gaps of the web pages (639zzl) – German gaps: every page gets the German it lacks (tabs, menu «Mehr», group titles)
+✓ Ready-made free games in the game corner (639zzn)
+✓ Games under «Mehr»: one entry point (639zzo)
+✓ QR command cards «▦ Karten-Werkstatt» (639zzp) – check number (own / changed / other device), text on the device / in the code, read a code, cooldown, revoke, new key, no secrets on a card, rights, page hooks
+✓ Offline map of Switzerland (639zzq)
+✓ Chess for two phones: relay and rules (639zzr) – chess for two phones: rules (perft start 400, Kiwipete 2039, mate), rights «games», games port address only /schachfern/
+✓ Almanac: knots from their crossing sequence, coordinates, SOS lamp, sky (639zzt) – 8 knots, 35 pictures, 58 articles, LV95, SOS, sky
+✓ Flight of the Amazon Queen: iPhone test next to the game (639zzv)
+✓ Packing lists: import, merge, rights, export (639zzw) – weights, lines, CSV (cp1252, decimal comma), xlsx + bombs refused, two phones merged, rights, CSV out and in, escaping
+✓ Tours on the offline map (639zzx) – tours: reader KML / GPX, hiking time, rights, export, page
+✓ Digitaler Rucksack: the new name of the file area everywhere, keys and addresses unchanged (639zzy) – «Digitaler Rucksack» in 5 languages, 11 English names beside their keys, no text with the old name
+✓ Morse mode: send, read, pause of the protection (639zzz) – table, timing, speed limits per output, one entry for web and window (rights, PIN), mode pauses and ends by itself (never longer than the maximum), one transmission, light as before, received text cleaned, by sound, test signal of the other MoveEye
+✓ Design «Klar» stage 1 (639zzzb) – texts in 5 languages, «Mehr» in its groups (none under «Weitere»), picture line translated (ASCII)
+✓ Design «Klar» stage 2: header (639zzzc) – 6 tabs with symbols, short names fit (≤ 7 letters), 7 window symbols
+✓ Animations and the CPU chip (639zzze) – boxes fade in, zone frame flashes once, off with «reduce motion»; CPU and battery chips in «Controls», compass on Live
+✓ Morse: own protocol of the owner, phone radio (639zzzf) – 39 signs, V2 (vectors, wrong key, changed sign, new nonce), every character without / with key, noise, audio file, his decoder in the page, key never in the state
+✓ «Mehr» style on all pages (639zzzg) – rows with one state function each, one page per topic, 🔍 over all rows; Schutz on top; TV view under «Mehr»
+✓ Homepage: web space upload, check of the public addresses, texts (639zzzh)
+✓ Missing microphone = info, not a problem (639zzzh) – no microphone plugged in = grey info; red only when a function needs it (and names it)
+✓ ★ Favourites (639zzzi) – ★ tab, favourites per user (/api/fav), tiles with the same functions, ☆ on the rows
+✓ Mehrton (MFSK): frames, error correction, key, Baukasten (639zzzi) – CRC, packing, Viterbi, vectors, every preset / FEC with and without key, wrong key, Baukasten, noise
+✓ Magnifier «🔍 Lupe» in the live picture (639zzzl) – region bounds, world shift, rate, rights, page hooks, camera wrappers, texts
+✓ One sensor = one camera entry, the cameras after the simulation (639zzzm) – sensor not name, main camera first, duplicate removed / switched off, sim keeps the real sensor, texts
+✓ Digital backpack in the network: Samba file, rules, texts (639zzzn) – SMB2+, no guest, one user, LAN only, dot files hidden; off by default, admin only; 5 languages
+✓ Apple Home (Homebridge): setup code, config, card (639zzzo) – setup URI, config (LAN bind, local trigger, no PIN), hardened unit, off by default, admin only; 5 languages
+✓ Transport mode «🧳» (639zzzt) – home at 15 °/s, released, targets refused, no alarms, back as before, page hooks, texts
+✓ Timelapse: every day a video automatically (639zzzv) – night window, busy waits, yesterday once, battery low, catch-up 7 days, off, migration once, notice, texts
+✓ Fire watch «🔥 Glut-Wächter» (639zzzw) – teach region, measure, new hot spot in 2 pictures, page hooks, texts
+✓ Window to the past «⏪ Damals / Jetzt» (639zzzz) – compare (object, light, sky band), direction, paths, never moves the head, page hooks, rights, texts
+✓ Push button «📷 Live öffnen» (639zzzzb) – Live link only for alarms / motion / test, without user / query, ntfy first button, Telegram row, 5 languages
+✓ Botschaft im Bild: hide/read, encryption, capacity, wrong key, Python↔JS vector (639zzzzc) – «Botschaft im Bild»: Verstecken/Lesen (AES-256-GCM, LSB, schlüssel-abhängige Ordnung), 5 Sprachen, Python↔JS bitgleich
+✓ Radio: stations, play lists, ICY, priority, rights (639zzzzd) – Pilatus by name (no guessed address), addresses, play lists, ICY titles, priority / pause, rights, wake-up sound, texts, back-off
+✓ Product page: own pictures (16:9, without EXIF, back to the example) (639zzzze)
+✗ Start page: own pictures (A / B, focus, without EXIF, Startbilder/ on the web space) (639zzzzf) – ValueError: substring not found
+✓ Speech recognition: names MoveEye / Blinki / Claude (639zzzzk_blinki_namen) – names: hint for whisper, careful correction, own names, texts in 5 languages
+✓ Blinki fragen: pins, search, rights (639zzzzk) – pins, search, rights, fix only with OK, stream pieces, texts, chat
+✓ Blinki steuert: phrase, rights, tools (639zzzzk) – phrase, bye, settings without secrets, no delete / access tools, rights floor, admin only, texts
+✓ Chat with Claude: rights, request, attachments, conversations (639zzzzk_claude_chat) – only the administrator, no tools, no MoveEye data, attachments checked, history shortened, conversations saved / deleted, texts
+✓ Chat with Claude by voice: rights, reading aloud, QR card, alarm first (639zzzzk_claude_sprache) – only the administrator, Markdown for the voice (tables, code, stable pieces), «Bye Claude», QR card C, alarm first, texts
+✓ Chat with Claude: folder «🤖 Claude» and code in the sandbox (639zzzzk_claude_werkzeuge) – only the administrator, paths strictly inside «🤖 Claude» (no .., no absolute, no other folder), delete only into the trash, texts
+✓ Chat with Claude: preview and big view of files (639zzzzk_claude_x_vorschau) – only the administrator, only «🤖 Claude», types by extension (HTML only as text), texts
+✓ Chat with Claude: internet (web_search, web_fetch) (639zzzzk_claude_y_internet) – domains checked, sources only http(s), texts and error codes in 5 languages
+✓ Chat with Claude: rules, memories and the MoveEye description (639zzzzk_claude_z_regeln) – rules and memories (data, 20 KB, phrase), description with the version 4.44.2, texts
+✓ Chat with Claude as a face: mood tag, page, texts (639zzzzk_claude_zz_gesicht) – mood tag only in the face mode, removed from the page / the voice, visible text only grows, 13 moods, texts, manual
+✓ Cloud costs: prices, budget, 80 %, used up, override (639zzzzk_claude_zz_kosten) – prices, period, 80 %, used up, override once, private file, texts, only the administrator
+✓ Claude guide: map, targets, rights (639zzzzk_claude_zzz_fuehrer) – only the administrator, menu map (search, targets), rights list for changes, texts, manual
+✓ Chat with Claude: list of models (639zzzzk_claude_zzz_modelle) – names, prices, page, texts
+✓ Chat with Claude: camera, recordings, reminders, radio, control (639zzzzk_claude_zzz_steuern) – camera only on request, recordings (pictures off), reminders, radio, control with the rights list of Blinki, texts
+✓ Marker card «📍 Markier-Karte» (639zzzzm) – ArUco ArucoDetector, own numbers only, protection off only, follow, mark (turned 1.2 s), no point when hidden 0.4 s, rename, lost / end, rights, page hooks
+✓ Own places on the map (639zzzzo) – own places: GeoJSON / GPX / KML reader, export, pages, rights
+✓ Push pause (639zzzzp) – times, own time, exempt messages, counts, rights, 5 languages, manual
+✓ Simulator connect is no power event (639zzzzq) – simulator connected / left: device messages 60 s only in the log, alarms as always, switch «no push»
+✓ Backpack for import / export: export list, private, script (639zzzzr)
+✓ Geekworm X1206: model, GPIO 6 / 16 locked, charge LED / button GPIO (639zzzzu) – model «x12», GPIO 6 / 16 locked only with an X1206, new devices 13 / 12, older settings keep 6 / 16, texts in 5 languages
+✓ Read aloud and file view in the Digital backpack (639zzzzv) – sentences, chapters, Markdown, epub HTML, priority (siren / alarm / announcement), rights, texts, pages
+✓ Almanac reads aloud with the Piper voice, browser voice as fallback (639zzzzv_vorlesen_almanach) – 58 articles, Piper ready
+✓ Homepage (host): signed packages straight into the homepage folder, write check, texts (639zzzzw_hp_selbst)
+✓ Sub-pages as a window (639zzzzx)
+✓ Prefer my phone hotspot (639zzzzy)
+✓ Battery gaps X1206: charging control, learning (639zzzzz) – cold block with hysteresis, override 1 h, emergency below 10 %, protect 80 / 75 %, no block without a BME280, SOC rate, 5 languages
+✓ Sleep and wake up with the RTC of the Pi 5 (639zzzzz) – fixed times over midnight, only at the change into the window, armed blocks, RTC + clean poweroff, sun, low battery, 5 languages, guide
+✓ Guests expected «🔦 guide light» (639zzzzzg) – ground point, 2 m ahead, turn back, target -> off -> farewell, lost, head rank, schedule, page, texts
+✓ Bergtal map (639zzzzzt) – Bergtal map: frame, files, secrets only from the simulator, hooks, rights, texts
+✓ Wildcamp (639zzzzzw) – Wildcamp: periods, index, texts, hooks, rights, manual
+✓ OSM packages (639zzzzzwt) – OSM packages: pins, distance, direction, texts, hooks, rights, manual
+✓ Thermal camera check: config.txt, start errors in clear words, pins, tools page (639zzzzzx)
+✓ Map of Switzerland in 3D (639zzzzzz) – 3D map: terrarium, LV95, rights, texts, hook
+✓ Turn the picture of every camera (639zzzzzzd) – size 90/180/270, thermal 2-D, field of view swapped, direction overview → head at 0/90/180/270 ± mirrored, main camera by name, card buttons
+✓ GoPro as extra camera (639zzzzzze) – Labs codes (Wi-Fi, address, start 480/720/1080 + copy), password never saved / logged, receiver only LAN, way interface, drop-out + one message
+✓ GoPro over Bluetooth: packets, protobuf, answers (639zzzzzzf)
+✓ GoPro Hero 8 over Bluetooth (639zzzzzzg)
+✓ Hiking / tour (639zzzzzzw)
+✓ Tour video: highlights and cut (639zzzzzzx) – features, track, sound, combine, plan 30/60/120/180 s, overlay, texts, rights
+✓ Blink language of both LEDs, RGB charge LED, battery level on request (163a / 639zzzzzzzl) – ≤ 3 flashes a second, status LED priorities and 7 new signals, night per LED, RGB charge LED (level / charging / solar / full / mains / shutdown / fault), battery level on «Acknowledge» / own button / clap / QR, PCA9685 8-10 without conflict
+✓ PDF reading: poppler-utils for Claude and «Read aloud» (639zzzzzzzp) – only the administrator, never with an app key / in operator mode, apt messages, line in the self-check, texts
+✓ Status box on the Pi screen and web watchdog (639zzzzzzzs, 145) – texts in 5 languages, box red / green / yellow, watchdog: web page first, then MoveEye
+✓ File manager in the digital backpack (639zzzzzzzt) – subfolders, rename «(2)», move folders (never into itself), undo, visibility, trash + groups + 30 days, copy, ZIP, Claude folders
+✓ Developer copy: git clone of the repository for Claude Code (639zzzzzzzt) – only the administrator, never with an app key / in operator mode, strict folder, menu web + window, manual, texts
+✓ Claude Code on the Pi: set up + tasks (639zzzzzzzt_pi_claude) – only the administrator, never with an app key / in operator mode, setup / install only after confirmation, only the official install script, task fields, budget cap, git push / signing denied, texts
+✓ Test version next to MoveEye / switch with watcher (639zzzzzzzu) – only the administrator, secrets emptied, login kept, fixed settings, locks for programs / devices, texts, manual
+✓ Light at most 5 min at a time, then a cooling pause (639zzzzzzzzl) – 5 min on -> pause 5 (at least the setting), alarm 30 s extends it, flashing counts, own timer per light, off = no limit; infrared at night when something moves (+60 s, at most 5 min), migration of «the whole night», 5 languages
+✓ Videos from GitHub into the backpack (639zzzzzzzzv) – only the administrator, never with an app key / in operator mode, off by default, menu web + window, manual, texts
+✓ Menu rebuild: settings in one place, sub-sections (639zzzzzzzzz) – 28 sub-sections, 43 central settings in 5 cards (Blinki, Claude, cloud, homepage), «Kopf» in three cards
+✗ versions.json signatures – AssertionError: bad checksum / signature: ['4.44.2', '4.44.2 (data file)']
+Self-test FAILED (MoveEye 4.44.2)
