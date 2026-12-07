@@ -1201,6 +1201,8 @@ class App:
                 self.badges["b_count"].bind("<Button-1>", lambda e: self._reset_count())
             if "b_update" in self.badges:
                 self.badges["b_update"].bind("<Button-1>", lambda e: self._upd_new())
+            if "b_fps" in self.badges and callable(getattr(self, "_rest_hint", None)):      # 4.46: tap on the status -> 😴 Ruhemodus
+                self.badges["b_fps"].bind("<Button-1>", lambda e: self._rest_hint()); self.badges["b_fps"].config(cursor="hand2")
             self.badge_f.bind("<Configure>", self._flow)
             self.root.after(50, self._flow)
         if getattr(self, "_kopf_folded", False):          # 639t: header folded - the tabs only behind ▼
@@ -1460,6 +1462,8 @@ class App:
                 sysf = self._card(mid, tr("SYSTEM · CPU")); sysf.grid(row=0, column=col, sticky="nsew", padx=(10 if col else 0, 0))
                 mid.columnconfigure(col, weight=1)
                 self.l_cpu = ttk.Label(sysf, text="–", style="Stat.TLabel"); self.l_cpu.pack(anchor="w")
+                if callable(getattr(self, "_rest_hint", None)):                          # 4.46: tap on the CPU -> 😴 Ruhemodus
+                    self.l_cpu.bind("<Button-1>", lambda e: self._rest_hint()); self.l_cpu.config(cursor="hand2")
                 self.p_cpu = ttk.Progressbar(sysf, maximum=100, style="CpuG.Horizontal.TProgressbar"); self.p_cpu.pack(fill="x", pady=(2, 4))
                 self.cpu_canvas = tk.Canvas(sysf, height=60, bg=C["field"], bd=0, highlightthickness=0); self.cpu_canvas.pack(fill="x")
                 self.l_cpu_info = ttk.Label(sysf, text="", style="Mut.TLabel"); self.l_cpu_info.pack(anchor="w", pady=(4, 0))

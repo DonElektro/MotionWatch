@@ -733,7 +733,8 @@ class MotionWatch:
     def toolmode_frame(self):
         img = np.zeros((360, 640, 3), np.uint8)
         cv2.putText(img, "|| TOOL MODE", (150, 150), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (0, 200, 255), 3)
-        cv2.putText(img, "monitoring paused until " + datetime.fromtimestamp(TOOLMODE["until"]).strftime("%H:%M"), (150, 195),
+        cv2.putText(img, "monitoring paused until it is ended" if TOOLMODE.get("endless") else
+                    "monitoring paused until " + datetime.fromtimestamp(TOOLMODE["until"]).strftime("%H:%M"), (150, 195),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.7, (230, 230, 230), 2)
         cv2.putText(img, "all computing power for the tools", (150, 230), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (200, 200, 200), 1)
         return img

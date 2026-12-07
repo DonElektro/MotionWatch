@@ -385,7 +385,7 @@ Object.assign(I18N.de, {"Leisure": "Freizeit", "Game corner": "Spielecke",
   "rest-note": "Ruhemodus: Kamera, Erkennung und Alarme pausieren, der Pi hat die ganze Leistung für die Spiele. Endet von selbst, wenn die Spielecke schliesst.",
   "rest-note-on": "Kamera, Erkennung und Alarme pausieren. Endet von selbst mit der Spielecke.",
   "Watch again now": "Jetzt wieder überwachen", "Rest mode: only game server": "Ruhemodus: nur Spiele-Server",
-  "rest-armed": "Der Schutz von MoveEye ist an. Im Ruhemodus gibt es keine Alarme. Trotzdem einschalten?", "until": "bis", "USB devices": "USB-Geräte", "Read again": "Neu einlesen",
+  "rest-armed": "Der Schutz von MoveEye ist an. Im Ruhemodus gibt es keine Alarme. Trotzdem einschalten?", "until": "bis", "until you end it": "bis du ihn beendest", "USB devices": "USB-Geräte", "Read again": "Neu einlesen",
   "usb-note": "Alles, was am USB steckt: Hersteller, Modell, Geschwindigkeit, Strombedarf und was der Pi daraus macht (WLAN-Karte, Laufwerk, Kamera …). Neu eingesteckte Geräte werden markiert.",
   "devices": "Geräte", "power need together": "Strombedarf zusammen", "usb-power": "der Pi gibt an allen USB-Buchsen zusammen etwa 1,2 A ab (Pi 5 mit kleinem Netzteil nur 0,6 A).",
   "No USB device plugged in.": "Kein USB-Gerät eingesteckt.", "No USB information on this computer.": "Auf diesem Computer gibt es keine USB-Angaben.",
@@ -567,7 +567,7 @@ function partyPaint() {
   const rh = el("div", "adp-h"); rh.append(el("b", "", R.on ? "😴 " + t("MoveEye is resting – only the game server runs") : "👁 " + t("MoveEye is watching")),
     el("span", "mut", R.cpu != null ? "CPU " + Math.round(R.cpu) + " %" + (R.temp != null ? " · " + Math.round(R.temp) + " °C" : "") : ""));
   rr.appendChild(rh);
-  rr.appendChild(el("div", "mut", R.on ? t("until") + " " + new Date(R.until * 1000).toLocaleTimeString(LOCALE || undefined, {hour: "2-digit", minute: "2-digit"}) + " · " + t("rest-note-on") : t("rest-note")));
+  rr.appendChild(el("div", "mut", R.on ? (R.endless ? t("until you end it") : t("until") + " " + new Date(R.until * 1000).toLocaleTimeString(LOCALE || undefined, {hour: "2-digit", minute: "2-digit"})) + " · " + t("rest-note-on") : t("rest-note")));
   const rb = el("button", R.on ? "" : "sec", R.on ? "👁 " + t("Watch again now") : "😴 " + t("Rest mode: only game server")); rb.type = "button"; rb.style.marginTop = "8px";
   rb.onclick = () => { if (!R.on && R.armed && !confirm(t("rest-armed"))) return; const hs = box.querySelector("select"); partyDo({action: "rest", on: !R.on, hours: hs ? +hs.value : 6}); };
   rr.appendChild(rb); if (!P.no_rest) box.appendChild(rr);          // 639zzzzw: not on the host
@@ -1081,7 +1081,7 @@ function drawTm() {
   const M = S.toolmode || {}; $("#tm").classList.toggle("on", !!M.on); $("#tm-off").hidden = !!M.on; $("#tm-on").hidden = !M.on;
   $("#tm-cpu").textContent = M.cpu != null ? "CPU " + Math.round(M.cpu) + " %" + (M.temp != null ? " · " + Math.round(M.temp) + " °C" : "") : "";
   $("#tm-note").textContent = M.on ? t("Camera, detection and alarms are paused - they come back by themselves.") : t("tm-note");
-  if (M.on) $("#tm-until").textContent = t("paused until") + " " + new Date(M.until * 1000).toLocaleTimeString(LOCALE || undefined, {hour: "2-digit", minute: "2-digit"});
+  if (M.on) $("#tm-until").textContent = M.endless ? t("until you end it") : t("paused until") + " " + new Date(M.until * 1000).toLocaleTimeString(LOCALE || undefined, {hour: "2-digit", minute: "2-digit"});
 }
 // second Wi-Fi adapter + guard
 async function dualSet(key, value) { const r = await post("/api/tools", {action: "dual", key, value}); if (!r.ok) toast(r.error || t("not possible")); setTimeout(load, 800); }
