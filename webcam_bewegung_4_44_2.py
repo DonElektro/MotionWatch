@@ -358,7 +358,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_44_2.zip"
-ZD_SHA256 = "78950a444d6c8e81d11d7a5ca3052763384f2f300f7de115db547cbb86e467d0"
+ZD_SHA256 = "ac955ef18a275e14c45aa008501954ce0c77b19eff79f01c92e270a178208d57"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -113436,6 +113436,14 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'▶ Claude Code: task «{t}» runs throttled - the protection is on.',
 	'Not enough free space for a work folder of the task.',
 	'The work folder of the task could not be made - see the log.',
+	'🧹 Hide finished',
+	'Hide this finished task',
+	'{n} hidden',
+	'show',
+	'hide again',
+	'Only finished tasks can be hidden.',
+	'Task «{t}» hidden.',
+	'Finished tasks hidden: {k}.',
 )))
 for _k, _v in _HX_PC.items():
 	DE.setdefault(_k,_v[0])
