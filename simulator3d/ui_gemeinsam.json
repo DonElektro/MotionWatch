@@ -222,7 +222,7 @@
   "when": {"order": 240, "names": {"de": "Wann", "en": "When", "fr": "Quand", "it": "Quando", "rm": "Cura"}, "keys": ["quiet_*", "notify_cooldown", "prealarm_cooldown", "push_bundle*"]},
   "advanced": {"order": 250, "names": {"de": "Erweitert", "en": "Advanced", "fr": "Avancé", "it": "Avanzate", "rm": "Avanzà"}, "keys": ["msg_icons", "msg_keyword_*", "push_actions", "public_url", "push_clip*", "sim_info_push", "fp_spot_learn", "push_zone_name", "push_home_pics", "notify_network", "notify_remote"]},
   "files": {"order": 260, "names": {"de": "Dateien & Internet", "en": "Files & internet", "fr": "Fichiers et internet", "it": "File e internet", "rm": "Datotecas ed internet"}, "keys": ["claude_files_*", "claude_file_mb", "claude_code_on", "claude_web_*"]},
-  "tools": {"order": 270, "names": {"de": "Werkzeuge", "en": "Tools", "fr": "Outils", "it": "Strumenti", "rm": "Utensils"}, "keys": ["claude_mem_on", "claude_info_on", "claude_cam_on", "claude_rec_*", "claude_remind_on", "claude_radio_on", "claude_ctl_on"]},
+  "tools": {"order": 270, "names": {"de": "Werkzeuge", "en": "Tools", "fr": "Outils", "it": "Strumenti", "rm": "Utensils"}, "keys": ["claude_mem_on", "claude_info_on", "claude_cam_on", "claude_rec_*", "claude_remind_on", "claude_radio_on", "claude_ctl_on", "claude_video_on"]},
   "costs": {"order": 280, "names": {"de": "Kosten", "en": "Costs", "fr": "Coûts", "it": "Costi", "rm": "Custs"}, "keys": ["cloud_budget_*", "cloud_chf_rate", "cloud_ws_usd", "cloud_cx_usd", "cloud_prices"]}
  },
  "einstellungen": [

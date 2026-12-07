@@ -8,6 +8,10 @@ Weiterleitung (wie bei GitHub: 302 auf eine Speicher-Adresse, die den Schlüssel
      «Zugriff prüfen», neue Läufe geholt (MP4 + Bericht in «Für alle › 🎬 Videos › Gus / Robi», Name aus dem MP4), Push + Protokoll,
      nochmals holen -> nichts doppelt, neuer Lauf -> nur dieser, abgelaufenes Artefakt übersprungen, Platz zu klein -> Meldung
      und später nochmals, während eines Alarms nicht, Webspace nur Hinweis, Schlüssel nie im Protokoll / in Antworten.
+     639zzzzzzzzw «🎬 Neues Video»: «Zugriff prüfen» prüft das Starten ohne Lauf (Probe 422), dispatch 204 mit Standard-Zweig und
+     den Eingaben aus video.yml, Alarm / falsche Eingaben -> kein Start, Abruf ausser der Reihe nach 15 Min., Schlüssel ohne
+     «Actions: Read and write» -> 403 mit den Schritten, Liste «Bereits gemacht» (Pfad aus video.yml / gesucht), 3 Vorschläge
+     ohne gemachte Themen (Cloud nachgestellt), Claude-Werkzeug video_starten nur nach «So sei es».
   B) über HTTP (+ --browser): Rechte (Gast / Kind / App-Schlüssel 403), Karte unter Einstellungen › System (390 px + PC).
 
   python3 werkzeuge/videos_holen_test.py [--datei X.py] [--browser] [--bilder ORDNER]
@@ -37,6 +41,38 @@ APPKEY = "me_vhtest_0123456789abcdef"
 GOOD = "github_pat_VIDEOSLESEN_1234567890abcdef"
 NOACC = "github_pat_NURMOTIONWATCH_0987654321"
 BAD = "github_pat_FALSCH_000000000000"
+NOWRITE = "github_pat_NURLESEN_VIDEOS_5555555555"      # 639zzzzzzzzw: reads Videos, but no «Actions: Read and write»
+WF = """name: Video erstellen
+on:
+  workflow_dispatch:
+    inputs:
+      reihe:
+        description: "Gus oder Robi"
+        type: choice
+        options:
+          - gus
+          - robi
+      thema:
+        required: true
+        type: string
+      details:
+        required: false
+        default: ""
+      budget:
+        default: "2"   # USD
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "- $THEMA" >> themen/bereits_gemacht.md
+"""
+LISTE = """# Bereits gemacht
+## Gus
+- 2026-12-01 Der Regenschirm
+- Gus und der Schneemann
+## Robi
+- Robi kocht
+"""
 
 
 def make_zip(mp4_name, mp4_bytes, with_report=True):
@@ -59,6 +95,9 @@ class FakeGitHub:
         self.arts = {}          # run id -> [{id, name, size_in_bytes, expired}]
         self.zips = {}          # artifact id -> bytes
         self.blob_auth = []
+        self.dispatches = []    # 639zzzzzzzzw: started runs {ref, inputs, auth}
+        self.probes = 0
+        self.files = {".github/workflows/video.yml": WF, "themen/bereits_gemacht.md": LISTE}
         class H(http.server.BaseHTTPRequestHandler):
             def log_message(self, *a): pass
             def _send(self, code, obj, extra=None):
@@ -75,14 +114,25 @@ class FakeGitHub:
                     self.send_response(200); self.send_header("Content-Type", "application/zip"); self.send_header("Content-Length", str(len(b)))
                     self.end_headers(); self.wfile.write(b); return
                 a = self.headers.get("Authorization")
-                if a not in ("Bearer " + GOOD, "Bearer " + NOACC):
+                if a not in ("Bearer " + GOOD, "Bearer " + NOACC, "Bearer " + NOWRITE):
                     return self._send(401, {"message": "Bad credentials"})
                 pre = "/repos/DonElektro/Videos"
                 if not self.path.startswith(pre) or a == "Bearer " + NOACC:
                     return self._send(404, {"message": "Not Found"})
                 p_ = self.path[len(pre):]
                 if p_ == "":
-                    return self._send(200, {"full_name": "DonElektro/Videos", "private": True})
+                    return self._send(200, {"full_name": "DonElektro/Videos", "private": True, "default_branch": "main"})
+                if p_ == "/contents" or p_.startswith("/contents/"):
+                    import base64, urllib.parse
+                    path = urllib.parse.unquote(p_[len("/contents"):].lstrip("/"))
+                    if path in me.files:
+                        return self._send(200, {"type": "file", "path": path, "name": path.split("/")[-1],
+                                                "content": base64.encodebytes(me.files[path].encode()).decode()})
+                    pre_ = path + "/" if path else ""
+                    kids = sorted({(k[len(pre_):].split("/")[0], "/" in k[len(pre_):]) for k in me.files if k.startswith(pre_)})
+                    if not kids:
+                        return self._send(404, {"message": "Not Found"})
+                    return self._send(200, [{"name": n, "path": pre_ + n, "type": "dir" if d else "file"} for n, d in kids])
                 if p_.startswith("/actions/workflows/video.yml/runs"):
                     runs = [dict(r, status="completed") for r in me.runs]
                     if "status=success" in p_:
@@ -101,6 +151,32 @@ class FakeGitHub:
                         return self._send(410, {"message": "Artifact has expired"})
                     return self._send(302, {}, {"Location": "%s/blob/%d?sig=abc" % (me.url, aid)})
                 return self._send(404, {})
+            def do_POST(self):                                   # 639zzzzzzzzw: workflow_dispatch
+                n = int(self.headers.get("Content-Length") or 0)
+                try:
+                    d = json.loads(self.rfile.read(n) or b"{}")
+                except ValueError:
+                    d = {}
+                a = self.headers.get("Authorization")
+                me.reqs.append({"p": "POST " + self.path, "auth": a})
+                if a not in ("Bearer " + GOOD, "Bearer " + NOACC, "Bearer " + NOWRITE):
+                    return self._send(401, {"message": "Bad credentials"})
+                if self.path != "/repos/DonElektro/Videos/actions/workflows/video.yml/dispatches" or a == "Bearer " + NOACC:
+                    return self._send(404, {"message": "Not Found"})
+                if getattr(me, "post_code", 0):                  # e.g. 404: the key sees the repository, but not the workflow
+                    return self._send(me.post_code, {"message": "Not Found"})
+                if a == "Bearer " + NOWRITE:
+                    return self._send(403, {"message": "Resource not accessible by personal access token"})
+                if str(d.get("ref") or "").startswith("moveeye-probe-"):
+                    me.probes += 1
+                    return self._send(422, {"message": "No ref found for: " + str(d.get("ref"))})
+                if d.get("ref") != "main":
+                    return self._send(422, {"message": "No ref found for: " + str(d.get("ref"))})
+                bad = [k for k in (d.get("inputs") or {}) if k not in ("reihe", "thema", "details", "budget")]
+                if bad:
+                    return self._send(422, {"message": "Unexpected inputs provided: " + json.dumps(bad)})
+                me.dispatches.append({"ref": d.get("ref"), "inputs": d.get("inputs"), "auth": a})
+                self.send_response(204); self.end_headers()
         self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
         self.url = "http://127.0.0.1:%d" % self.httpd.server_address[1]
         th.Thread(target=self.httpd.serve_forever, daemon=True).start()
@@ -225,6 +301,100 @@ s = ns["vh_state"]("de")
 ok(GH.zip_gets() == n0 and len(mine()) == 4 and not pushes and s["msg"] == "Nichts Neues.", "nochmals holen: nichts doppelt (%s)" % s["msg"])
 ok(not ns["vh_due"](), "nach dem Holen 15 Min. nicht fällig")
 ok(ns["vh_due"](time.time() + 16 * 60), "nach 15 Min. wieder fällig")
+# ---- 639zzzzzzzzw: start a new video (dispatch), rights, list «already made», suggestions
+T_ = lambda m, f: ns["_vh_t"](m, "de", dict(f or {}, repo="DonElektro/Videos"))
+v = ns["vh_state"]("de")["vs"]
+ok(v["start_ok"] is True and any("Videos starten: erlaubt" in l for l in v["lines"]) and GH.probes == 1 and not GH.dispatches,
+   "Zugriff prüfen: Starten erlaubt, geprüft ohne Lauf (Probe auf einen fehlenden Zweig) (%s)" % v["lines"])
+r = api({"action": "vs_start", "reihe": "gus", "thema": "x"})
+ok(not r["ok"] and "Thema: 2 bis 120" in r.get("error", "") and not GH.dispatches, "Thema zu kurz: Meldung (%s)" % r.get("error"))
+r = api({"action": "vs_start", "reihe": "gus", "thema": "Gus fliegt", "budget": "50"})
+ok(not r["ok"] and "Budget" in r.get("error", ""), "Budget ausserhalb 0.5–10: Meldung")
+QUIET["alarm"] = True
+ok1, m, f = ns["vs_start"]({"reihe": "gus", "thema": "Gus und der Mond"})
+ok(not ok1 and "Alarms" in T_(m, f) and not GH.dispatches and not ns["vh_state"]("de")["vs"]["can"], "während eines Alarms kein Start (%s)" % T_(m, f))
+QUIET["alarm"] = False
+C["video_fetch_on"] = False                       # the early fetch comes also with «Fetch automatically» off
+ok1, m, f = ns["vs_start"]({"reihe": "gus", "thema": "Gus und der Mond", "details": "Gus fliegt zum Mond.", "budget": ""})
+d = GH.dispatches[-1] if GH.dispatches else {}
+ok(ok1 and d.get("ref") == "main" and d.get("inputs") == {"reihe": "gus", "thema": "Gus und der Mond", "details": "Gus fliegt zum Mond.", "budget": "2"}
+   and d.get("auth") == "Bearer " + X.GOOD, "dispatch 204: Standard-Zweig + Eingaben aus video.yml, Budget ab Werk 2 (%s)" % d)
+ok("10–20 Min." in T_(m, f), "Hinweis «gestartet – kommt in ca. 10–20 Min.» (%s)" % T_(m, f))
+ok(not ns["vh_due"]() and ns["vh_due"](time.time() + 16 * 60) and not ns["vh_due"](time.time() + 5 * 60), "ein Abruf ausser der Reihe nach 15 Min. (auch mit «Automatisch holen» aus)")
+s = ns["vh_state"]("de")
+ok(any("Zuletzt gestartet" in l and "Gus und der Mond" in l for l in s["vs"]["lines"]) and any("Nächster Abruf" in l for l in s["vs"]["lines"]), "Zeilen: zuletzt gestartet, nächster Abruf")
+ok(any("new video started by admin - Gus «Gus und der Mond»" in l for l in logs), "Protokollzeile zum Start")
+r = api({"action": "vs_start", "reihe": "robi", "thema": "Robi im Schnee"})
+t0 = time.time()
+while time.time() - t0 < 20 and (ns["VS"]["busy"] or ns["VS"].get("pend")):
+    time.sleep(0.05)
+s = ns["vh_state"]("de")
+ok(r["ok"] and s["vs"]["msg"].startswith("Gestartet") and GH.dispatches[-1]["inputs"]["reihe"] == "robi", "«▶ Erstellen» über die Seite (im Hintergrund): gestartet (%s %s)" % (s["vs"]["msg"], s["vs"]["err"]))
+C["video_fetch_on"] = True
+# list «already made»: path named in video.yml
+lst = ns["vs_list_get"](True)
+ok(lst["ok"] and lst["path"] == "themen/bereits_gemacht.md" and {"reihe": "gus", "thema": "Der Regenschirm"} in lst["items"]
+   and {"reihe": "robi", "thema": "Robi kocht"} in lst["items"] and len(lst["items"]) == 3, "Liste «Bereits gemacht» gelesen (Pfad aus video.yml): %s" % lst)
+r = api({"action": "vs_list"})
+t0 = time.time()
+while time.time() - t0 < 20 and ns["VS"]["list_busy"]:
+    time.sleep(0.05)
+s = ns["vh_state"]("de")
+ok(s["vs"]["list"]["loaded"] and len(s["vs"]["list"]["items"]) == 3 and "3 Themen" in s["vs"]["list"]["line"], "Liste auf der Seite (%s)" % s["vs"]["list"].get("line"))
+# … and searched when video.yml does not name it
+GH.files = {".github/workflows/video.yml": X.WF.replace("themen/bereits_gemacht.md", "$GITHUB_STEP_SUMMARY"), "daten/bereits_gemacht.md": X.LISTE + "- Robi tanzt\n"}
+ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None)
+lst = ns["vs_list_get"](True)
+ok(lst["ok"] and lst["path"] == "daten/bereits_gemacht.md" and len(lst["items"]) == 4, "Liste im Repository gesucht (Contents-API): %s" % lst.get("path"))
+GH.files = {".github/workflows/video.yml": X.WF, "themen/bereits_gemacht.md": X.LISTE}
+ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None); ns["vs_list_get"](True)
+# suggestions over the cloud (nachgestellt)
+asked = []
+ns["cc_cloud_ok"] = lambda: True
+ns["vs_cloud_ask"] = lambda system, prompt, L: (asked.append(prompt), json.dumps({"gus": [{"thema": "Der Regenschirm", "details": "alt"}, {"thema": "Gus am Meer", "details": "Gus baut eine Sandburg."},
+    {"thema": "Gus und die Eule"}, {"thema": "Gus im Zoo"}, {"thema": "Gus zu viel"}], "robi": ["Robi kocht", "Robi repariert das Velo"]}))[1]
+items, why = ns["vs_ideas"]("de")
+ok(not why and [i["thema"] for i in items] == ["Gus am Meer", "Gus und die Eule", "Gus im Zoo", "Robi repariert das Velo"] and items[0]["details"] == "Gus baut eine Sandburg.",
+   "3 Vorschläge je Reihe, keine aus «Bereits gemacht»: %s" % [i["thema"] for i in items])
+ok(asked and "Der Regenschirm" in asked[-1] and "DATA" in asked[-1], "die Liste geht als Daten an die Cloud")
+r = api({"action": "vs_ideas"})
+t0 = time.time()
+while time.time() - t0 < 20 and ns["VS"]["ideas"]["busy"]:
+    time.sleep(0.05)
+s = ns["vh_state"]("de")
+ok(len(s["vs"]["ideas"]["items"]) == 4 and s["vs"]["ideas"]["items"][0]["name"] == "Gus", "Vorschläge auf der Seite (zum Antippen)")
+# the Claude tool video_starten (only when the data zip with the Claude parts is there)
+if "ccvs_run" in ns:
+    ns["CC"]["dir"] = os.path.join(os.environ["KI_TMP"], "cc")
+    C.update(blinki_cloud_url="http://127.0.0.1:9", blinki_cloud_key="sk-test-123", blinki_cloud_model="claude-test", blinki_cloud_fmt="anthropic")
+    ok(C.get("claude_video_on") is True and "claude_video_on" in ns["USER_SETTINGS_DENY"], "Claude-Werkzeug ab Werk an, nur Administrator")
+    ok(any(t.get("name") == "video_starten" for t in ns["ccf_tool_defs"]("anthropic")), "Werkzeug video_starten in der Liste")
+    ok(any(x.get("key") == "claude_video_on" for x in ns["ccf_view"]().get("more") or []), "Schalter unter ⚙️ Werkzeuge")
+    conv, _e = ns["cc_new"]("claude-test")
+    cid = conv["id"]
+    j = {"cid": cid, "lang": "de", "acts": []}
+    out, bad = ns["ccf_run_tool"](j, "video_starten", {"action": "list"}, "anthropic")
+    ok(not bad and "Der Regenschirm" in out and "DATA" in out, "Claude liest die Liste (als Daten)")
+    nd0 = len(GH.dispatches)
+    j = {"cid": cid, "lang": "de", "acts": []}
+    out, bad = ns["ccf_run_tool"](j, "video_starten", {"action": "start", "reihe": "robi", "thema": "Robi pflanzt Tomaten", "budget": 3}, "anthropic")
+    ok(not bad and out.startswith("NEEDS CONFIRMATION") and len(GH.dispatches) == nd0 and any(a.get("op") == "vid_ask" and "schreib" in a.get("t", "") for a in j["acts"]),
+       "Claude: Start nur mit Rückfrage, noch nichts gestartet (%s)" % out[:80])
+    out2, bad2 = ns["ccf_run_tool"](j, "video_starten", {"action": "start", "reihe": "gus", "thema": "Noch eins"}, "anthropic")
+    ok(bad2 and "one confirmation" in out2, "nur eine Rückfrage aufs Mal")
+    jj, e = ns["cc_ask"](cid, "So sei es", None, "", "de")
+    ok(jj is not None and "gestartet" in jj["text"] and len(GH.dispatches) == nd0 + 1 and GH.dispatches[-1]["inputs"] == {"reihe": "robi", "thema": "Robi pflanzt Tomaten", "budget": "3"},
+       "nach «So sei es»: genau dieses Video gestartet (%s)" % ((jj or {}).get("text") or e))
+    j = {"cid": cid, "lang": "de", "acts": []}
+    ns["ccf_run_tool"](j, "video_starten", {"action": "start", "reihe": "gus", "thema": "Gus wartet"}, "anthropic")
+    ns["cc_delete"](cid)
+    ok(not ns["CCVS"]["pending"].get(cid) and len(GH.dispatches) == nd0 + 1, "Gespräch gelöscht: Rückfrage weg, nichts gestartet")
+    C["claude_video_on"] = False
+    out, bad = ns["ccf_run_tool"]({"cid": "x", "lang": "de", "acts": []}, "video_starten", {"action": "list"}, "anthropic")
+    ok(bad and "switched off" in out and not any(t.get("name") == "video_starten" for t in ns["ccf_tool_defs"]("anthropic")), "Schalter aus: Werkzeug fehlt und wird abgelehnt")
+    C["claude_video_on"] = True
+else:
+    print("  (Claude-Teile ohne Zusatzdatei nicht geladen - Werkzeug video_starten nicht geprüft)")
 # a new run + an expired one
 GH.add_run(104, 4, "robi", "Robi tanzt.mp4", b"\x00\x00\x00\x18ftypmp42" + b"C" * 100)
 GH.add_run(105, 5, "gus", "alt.mp4", b"\x00\x00\x00\x18ftypmp42", expired=True)
@@ -232,6 +402,44 @@ ns["vh_fetch"](manual=True, wait=True)
 ok(len(mine()) == 6 and ROBI + " / Robi tanzt.mp4" in mine() and pushes == ["🎬 Video im Rucksack: Robi tanzt"] and GH.zip_gets() == n0 + 1,
    "neuer Lauf: nur dieser geholt, abgelaufener übersprungen (%s)" % pushes)
 ok(ns["vh_done"]("DonElektro/Videos") == {101, 102, 104, 105}, "abgelaufener Lauf gemerkt (nicht immer wieder gefragt)")
+ok(not ns["vh_mem"]().get("vs_early"), "ein Video kam: kein Abruf ausser der Reihe mehr")
+# 639zzzzzzzzw: a key that reads Videos but may not start runs (403)
+C["video_gh_token"] = X.NOWRITE
+r = api({"action": "check"})
+ok(r["ok"] and r["vs"]["start_ok"] is False and any("nicht erlaubt" in l for l in r["vs"]["lines"]), "Schlüssel ohne «Actions: Read and write»: «Zugriff prüfen» zeigt «nicht erlaubt» (%s)" % r["vs"]["lines"])
+nd = len(GH.dispatches)
+ok1, m, f = ns["vs_start"]({"reihe": "robi", "thema": "Robi baut ein Haus"})
+ok(not ok1 and "Actions: Read and write" in T_(m, f) and "Fine-grained tokens" in T_(m, f) and len(GH.dispatches) == nd, "Start ohne Recht (403): Meldung mit den Schritten auf GitHub (%s)" % T_(m, f)[:90])
+C["video_gh_token"] = X.GOOD
+api({"action": "check"})
+# video.yml not readable: exactly the names of VS_INPUT_NAMES (one place); another name there -> GitHub 422 -> clear message
+GH.files = {"themen/bereits_gemacht.md": X.LISTE}
+ns["VS"]["wf"] = {}
+nd = len(GH.dispatches)
+ok1, m, f = ns["vs_start"]({"reihe": "gus", "thema": "Gus ohne Workflow-Datei", "budget": "1.5"})
+ok(ok1 and len(GH.dispatches) == nd + 1 and GH.dispatches[-1]["inputs"] == {"reihe": "gus", "thema": "Gus ohne Workflow-Datei", "details": "", "budget": "1.5"},
+   "video.yml nicht lesbar: Eingaben nach VS_INPUT_NAMES (%s)" % (GH.dispatches[-1] if len(GH.dispatches) > nd else T_(m, f)))
+ns["VS_INPUT_NAMES"]["thema"] = "topic"
+ns["VS"]["wf"] = {}
+ok1, m, f = ns["vs_start"]({"reihe": "gus", "thema": "Gus mit falschem Namen"})
+ok(not ok1 and len(GH.dispatches) == nd + 1 and "GitHub hat den Start abgelehnt" in T_(m, f) and "Unexpected inputs" in T_(m, f) and X.GOOD not in T_(m, f),
+   "anderer Eingabe-Name in VS_INPUT_NAMES geht an GitHub; 422 -> klare Meldung ohne Schlüssel (%s)" % T_(m, f))
+ns["VS_INPUT_NAMES"]["thema"] = "thema"
+GH.files = {".github/workflows/video.yml": X.WF, "themen/bereits_gemacht.md": X.LISTE}
+ns["VS"]["wf"] = {}
+ns["vh_mem_set"](vs_early=None)
+# GitHub answers the start with 404 (the key sees the repository, but may not start / see the workflow): the same clear message
+GH.post_code = 404
+GH404 = len(GH.dispatches)
+ok1, m, f = ns["vs_start"]({"reihe": "robi", "thema": "Robi und der 404"})
+ok(not ok1 and "Actions: Read and write" in T_(m, f) and "Fine-grained tokens" in T_(m, f) and len(GH.dispatches) == GH404 and ns["vs_start_ok"]() is False,
+   "Start mit 404: dieselbe Meldung mit den Schritten, «nicht erlaubt» gemerkt (%s)" % T_(m, f)[:80])
+GH.post_code = 0
+api({"action": "check"})
+ok(ns["vs_start_ok"]() is True, "nach dem Beheben: «Zugriff prüfen» zeigt wieder «erlaubt»")
+# the switch of the tool in the central settings (Menü-Umbau 639zzzzzzzzz)
+if "MZ_ITEMS" in ns:
+    ok(any(x["key"] == "claude_video_on" and x["sub"] == "tools" for x in ns["MZ_ITEMS"]), "Schalter «Videos starten» in Einstellungen › Claude › Werkzeuge")
 # the key changed -> check again
 C["video_gh_token"] = X.BAD
 s = ns["vh_state"]("de")
@@ -248,7 +456,7 @@ ok(not r["ok"] and C["video_fetch_repo"] == "DonElektro/Videos", "Unsinn als Rep
 r = api({"action": "repo", "repo": "https://github.com/DonElektro/Andere"})
 ok(r["ok"] and C["video_fetch_repo"] == "DonElektro/Andere" and not r["checked"] and not C["video_fetch_on"], "anderes Repository: neu prüfen, Schalter aus")
 blob = json.dumps(logs) + json.dumps(ns["vh_state"]("de")) + json.dumps(r)
-ok(not any(t in blob for t in (X.GOOD, X.NOACC, X.BAD, "VIDEOSLESEN", "NURMOTIONWATCH")), "Schlüssel nie im Protokoll / in Antworten")
+ok(not any(t in blob for t in (X.GOOD, X.NOACC, X.BAD, X.NOWRITE, "VIDEOSLESEN", "NURMOTIONWATCH", "NURLESEN")), "Schlüssel nie im Protokoll / in Antworten")
 for L_ in ("fr", "it", "rm", "en"):
     s = ns["vh_state"](L_)
     ok(s["t"]["check"] and s["t"]["guide"], "Texte %s da" % L_)
@@ -326,6 +534,10 @@ def teil_b(datei, tmp, browser, bilder):
                     ok("Zugriff prüfen" in txt and "Jetzt holen" in txt and "Automatisch holen" in txt and "Actions: Read-only" in txt,
                        "%s: Karte «Videos von GitHub» (Zeile im Menü: %s) %s" % (name, found, txt[:200].replace("\n", " | ")))
                     ok(pg.is_disabled("#vhpanel .vh-on") and pg.is_disabled("#vhpanel .vh-fetch"), "%s: Schalter + Jetzt holen gesperrt bis zur Prüfung" % name)
+                    pg.wait_for_function("() => /Erstellen/.test((document.querySelector('#vhpanel .vs-go') || {}).textContent || '')", timeout=30000)
+                    vt = pg.inner_text("#vhpanel .vs-box")
+                    ok("Neues Video" in vt and "Reihe" in vt and "Thema" in vt and "Budget" in vt and "Bereits gemacht" in vt and pg.is_disabled("#vhpanel .vs-go")
+                       and pg.input_value("#vhpanel .vs-budget") == "2", "%s: Feld «🎬 Neues Video» (Erstellen gesperrt bis zur Prüfung, Budget 2)" % name)
                     pg.locator("#vhpanel").scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "videos_holen_%s.png" % name))
                     w = pg.evaluate("() => document.documentElement.scrollWidth")

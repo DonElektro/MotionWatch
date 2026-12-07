@@ -1821,7 +1821,8 @@ UI_GEMEINSAM = json.loads(r"""{
     "claude_rec_*",
     "claude_remind_on",
     "claude_radio_on",
-    "claude_ctl_on"
+    "claude_ctl_on",
+    "claude_video_on"
    ]
   },
   "costs": {
