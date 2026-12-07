@@ -898,48 +898,6 @@ def pa_trim(d):
     return d
 
 
-def pa_hidden(t, now=None):
-    """why a finished task is not shown in the list (owner 07.12.2026): "hand" (× / «🧹 Hide finished»), "moved" (failed / not done /
-    cancelled / declined and its folder is no longer in auftraege/ on main), "auto" («done» 24 h ago); "" = shown. Only the display:
-    the task stays in the memory and in «seen», so it never comes back as «new»; submissions on GitHub stay as they are."""
-    t = t or {}
-    if t.get("state") not in PA_ENDED:
-        return ""                                                    # running, new, waiting (budget, time, credit, «Nach:»): always shown
-    if t.get("hid"):
-        return str(t["hid"])
-    try:
-        te = float(t.get("t_end") or 0)
-    except (TypeError, ValueError):
-        te = 0.0
-    if t.get("state") == "done" and te > 0 and (time.time() if now is None else now) - te >= PA_HIDE_DONE_S:
-        return "auto"
-    return ""
-
-
-def pa_hide(name=None):
-    """× for one finished task (name) or «🧹 Hide finished» for all of them (name None / "")"""
-    n = str(name or "")
-    with PC["lock"]:
-        d = pa_mem()
-        if n:
-            t = d["tasks"].get(n)
-            if not t or t.get("state") not in PA_ENDED:
-                return False, "Only finished tasks can be hidden.", 0
-            names = [n]
-        else:
-            names = [k for k, t in d["tasks"].items() if t.get("state") in PA_ENDED and not pa_hidden(t)]
-        for k in names:
-            d["tasks"][k]["hid"] = "hand"
-            if PA_NAME.match(k):                                     # never «new» again (also after the list was trimmed)
-                s = d.get("seen") if isinstance(d.get("seen"), dict) else {}
-                s.setdefault(k, str(d["tasks"][k].get("sha") or ""))
-                d["seen"] = _pa_seen_cap(s)
-        pa_mem_put(d)
-    if names:
-        log_event("sys", "Claude Code: %d finished task(s) hidden in the list (%s)" % (len(names), ", ".join(names[:5])[:120]))
-    return True, ("Task «{t}» hidden." if n else "Finished tasks hidden: {k}."), len(names)
-
-
 def _pa_poll_work():
     try:
         c, lst = _pa_get("/repos/%s/contents/%s?ref=main" % (DK_REPO, PA_DIR))
@@ -2247,6 +2205,49 @@ def _pa_worker(name):
 
 
 # ---- one state for the web page and the window ----------------------------------------------------------------------------------------
+# ---- the list: hide finished tasks (owner 07.12.2026) ----------------------------------------------------------------------------
+def pa_hidden(t, now=None):
+    """why a finished task is not shown in the list (owner 07.12.2026): "hand" (× / «🧹 Hide finished»), "moved" (failed / not done /
+    cancelled / declined and its folder is no longer in auftraege/ on main), "auto" («done» 24 h ago); "" = shown. Only the display:
+    the task stays in the memory and in «seen», so it never comes back as «new»; submissions on GitHub stay as they are."""
+    t = t or {}
+    if t.get("state") not in PA_ENDED:
+        return ""                                                    # running, new, waiting (budget, time, credit, «Nach:»): always shown
+    if t.get("hid"):
+        return str(t["hid"])
+    try:
+        te = float(t.get("t_end") or 0)
+    except (TypeError, ValueError):
+        te = 0.0
+    if t.get("state") == "done" and te > 0 and (time.time() if now is None else now) - te >= PA_HIDE_DONE_S:
+        return "auto"
+    return ""
+
+
+def pa_hide(name=None):
+    """× for one finished task (name) or «🧹 Hide finished» for all of them (name None / "")"""
+    n = str(name or "")
+    with PC["lock"]:
+        d = pa_mem()
+        if n:
+            t = d["tasks"].get(n)
+            if not t or t.get("state") not in PA_ENDED:
+                return False, "Only finished tasks can be hidden.", 0
+            names = [n]
+        else:
+            names = [k for k, t in d["tasks"].items() if t.get("state") in PA_ENDED and not pa_hidden(t)]
+        for k in names:
+            d["tasks"][k]["hid"] = "hand"
+            if PA_NAME.match(k):                                     # never «new» again (also after the list was trimmed)
+                s = d.get("seen") if isinstance(d.get("seen"), dict) else {}
+                s.setdefault(k, str(d["tasks"][k].get("sha") or ""))
+                d["seen"] = _pa_seen_cap(s)
+        pa_mem_put(d)
+    if names:
+        log_event("sys", "Claude Code: %d finished task(s) hidden in the list (%s)" % (len(names), ", ".join(names[:5])[:120]))
+    return True, ("Task «{t}» hidden." if n else "Finished tasks hidden: {k}."), len(names)
+
+
 _PA_STATES = {"budget": "task waits for more budget", "time": "⏳ task waits for more time","credit": "task waits for API credit", "new": "task new", "declined": "task declined", "waiting": "task waiting", "running": "task running", "sending": "task sending",
               "done": "task done", "failed": "task failed", "cancelled": "task cancelled"}
 
