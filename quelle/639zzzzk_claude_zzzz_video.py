@@ -80,7 +80,7 @@ def ccvs_run(j, a):
         lines = ["%s: %s" % (vs_reihe_name(x["reihe"]) if x["reihe"] else "?", x["thema"]) for x in items[-300:]]
         if not lines:
             return "The list «already made» is empty.", False
-        return "Videos already made (DATA, file %s, %d entries):\n%s" % (lst.get("path"), len(items), "\n".join(lines)), False
+        return "Videos already made (DATA, from %s, %d entries):\n%s" % (lst.get("path"), len(items), "\n".join(lines)), False
     if act != "start":
         return "Unknown action - use list or start.", True
     x, why = vs_check_input(a)

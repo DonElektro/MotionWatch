@@ -10,7 +10,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1815 Zeilen
+### `000_kopf_aenderungen.py` · 1816 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 
 ### `010_grundlagen.py` · 149 Zeilen
@@ -2223,9 +2223,9 @@ echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für 
 - nutzt: 639zzc_datentausch (_tz_extra_room, _tz_folders_save, _tz_load, _tz_unique …); 639zzzh_homepage (hp_quiet)
 - genutzt von: 2 Teilen
 
-### `639zzzzzzzzw_video_starten.py` · 1176 Zeilen
+### `639zzzzzzzzw_video_starten.py` · 1274 Zeilen
 «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Bereits gemacht» aus dem Repository, «💡 3 Vorschläge» über die Cloud; Web + Fenster, nur Administrator.
-- Funktionen: `_vs_clean`, `_vs_norm`, `_vs_reihe_of`, `vs_reihe_name`, `_vs_gh_send`, `_vs_path_ok`, `_vs_content`, `_vs_dir`, `_vs_yval`, `vs_parse_inputs`, `vs_workflow`, `vs_map`, `vs_inputs_for`, `vs_check_input`, `vs_can_read`, `vs_can_start`, `vs_start_ok`, `vs_probe`, `vh_check`, `vs_start`, `_vs_start`, `_vs_md_clean`, `_vs_item`, `_vs_json_items`, `vs_parse_list`, `vs_find_list`, `vs_list_get`, `vs_cloud_ready`, `vs_cloud_ask`, `vs_parse_ideas`, `vs_ideas`, `_vs_bg`, `vs_start_bg`, `vs_list_bg`, `vs_ideas_bg`, `_vs_early`, `vh_due`, `_vh_work`, `vs_state`, `vh_state`, `vh_api`, `_vh_tk_panel`, `_vs_tk_panel`, `_help_vs`, `vs_selftest`
+- Funktionen: `_vs_clean`, `_vs_norm`, `_vs_reihe_of`, `vs_reihe_name`, `_vs_gh_send`, `_vs_path_ok`, `_vs_content`, `_vs_dir`, `_vs_yval`, `vs_parse_inputs`, `vs_workflow`, `vs_map`, `vs_inputs_for`, `vs_check_input`, `vs_can_read`, `vs_can_start`, `vs_start_ok`, `vs_probe`, `vh_check`, `vs_start`, `_vs_start`, `_vs_md_clean`, `_vs_item`, `_vs_json_items`, `vs_parse_list`, `vs_skill_path`, `vs_parse_section`, `vs_skill_lists`, `vs_find_list`, `vs_list_get`, `vs_cloud_ready`, `vs_cloud_ask`, `vs_parse_ideas`, `vs_ideas`, `_vs_bg`, `vs_start_bg`, `vs_list_bg`, `vs_ideas_bg`, `_vs_early`, `vh_due`, `_vh_work`, `vs_state`, `vh_state`, `vh_api`, `_vh_tk_panel`, `_vs_tk_panel`, `_help_vs`, `vs_selftest`
 - nutzt: 639zzzzzzzzv_videos_holen (_vh_gh, _vh_t, _vh_tk_panel, _vh_when …); 639zzzzk_blinki_y_cloud (blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_refused, blinki_scrub); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_cloud_ok); 639zzzzk_claude_zz_kosten (ck_blocked, ck_out_msg); 639zzzzk_blinki_kern (BlinkiEngineError)
 - genutzt von: 1 Teilen
 

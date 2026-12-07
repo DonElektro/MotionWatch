@@ -66,6 +66,30 @@ jobs:
     steps:
       - run: echo "- $THEMA" >> themen/bereits_gemacht.md
 """
+SKILL_GUS = """---
+name: gus-videos
+---
+# Gus-Videos
+## Stil
+- Gus spricht Englisch
+## Bereits gemacht (nicht wiederholen)
+| Titel | Zähler | Pointe |
+|---|---|---|
+| What if you actually read the Terms and Conditions? | PAGES READ | Accept. |
+| What if your fridge could talk? | DAYS | Close the door. |
+
+## Ablauf
+| Schritt | Was |
+|---|---|
+| 1 | Skript |
+"""
+SKILL_ROBI = """# Robi-Videos
+## Bereits gemacht (nicht wiederholen)
+- Robi repairs the toaster
+- Robi learns to dance
+## Regeln
+- nie länger als 60 Sekunden
+"""
 LISTE = """# Bereits gemacht
 ## Gus
 - 2026-12-01 Der Regenschirm
@@ -346,7 +370,39 @@ GH.files = {".github/workflows/video.yml": X.WF.replace("themen/bereits_gemacht.
 ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None)
 lst = ns["vs_list_get"](True)
 ok(lst["ok"] and lst["path"] == "daten/bereits_gemacht.md" and len(lst["items"]) == 4, "Liste im Repository gesucht (Contents-API): %s" % lst.get("path"))
-GH.files = {".github/workflows/video.yml": X.WF, "themen/bereits_gemacht.md": X.LISTE}
+try:
+    _st = ns["vs_selftest"]()
+    ok(bool(_st), "Selbsttest des Teils 639zzzzzzzzw (%s)" % _st[:60])
+except AssertionError as _e:
+    ok(False, "Selbsttest des Teils 639zzzzzzzzw: %s" % str(_e)[:200])
+# 07.12.2026: the list is a section in the skill files .claude/skills/<reihe>-videos/SKILL.md (read first, the own file is the fallback)
+SG, SR = ".claude/skills/gus-videos/SKILL.md", ".claude/skills/robi-videos/SKILL.md"
+GH.files = {".github/workflows/video.yml": X.WF, "themen/bereits_gemacht.md": X.LISTE, SG: X.SKILL_GUS, SR: X.SKILL_ROBI}
+ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None)
+lst = ns["vs_list_get"](True)
+ok(lst["ok"] and lst["path"] == SG + ", " + SR and lst["items"] == [
+    {"reihe": "gus", "thema": "What if you actually read the Terms and Conditions?"}, {"reihe": "gus", "thema": "What if your fridge could talk?"},
+    {"reihe": "robi", "thema": "Robi repairs the toaster"}, {"reihe": "robi", "thema": "Robi learns to dance"}],
+   "Liste aus den Skill-Dateien: Tabelle (erste Spalte, ohne Kopf/Trennzeile/Ablauf) + Listenpunkte bei Robi: %s" % lst)
+r = api({"action": "vs_list"})
+t0 = time.time()
+while time.time() - t0 < 20 and ns["VS"]["list_busy"]:
+    time.sleep(0.05)
+s = ns["vh_state"]("de")
+ok(s["vs"]["list"]["loaded"] and len(s["vs"]["list"]["items"]) == 4 and s["vs"]["list"]["items"][0]["reihe"] == "Gus" and "gus-videos" in s["vs"]["list"]["line"]
+   and "4 Themen" in s["vs"]["list"]["line"], "Skill-Liste auf der Seite (%s)" % s["vs"]["list"].get("line"))
+GH.files[SR] = "# Robi-Videos\n## Regeln\n- kurz\n"
+lst = ns["vs_list_get"](True)
+ok(lst["ok"] and lst["path"] == SG and len(lst["items"]) == 2, "Robi ohne Abschnitt: nur die Liste von Gus (%s)" % lst.get("path"))
+GH.files[SG] = "# Gus-Videos\n## Stil\n- x\n"
+lst = ns["vs_list_get"](True)
+ok(lst["ok"] and lst["path"] == "themen/bereits_gemacht.md" and len(lst["items"]) == 3, "kein Abschnitt «Bereits gemacht»: Rückfall auf die eigene Datei (%s)" % lst.get("path"))
+GH.files = {".github/workflows/video.yml": X.WF.replace("themen/bereits_gemacht.md", "$GITHUB_STEP_SUMMARY"), SG: "# Gus\n"}
+ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None)
+lst = ns["vs_list_get"](True)
+e = T_(lst.get("err"), {})
+ok(not lst["ok"] and "Keine Liste «Bereits gemacht» in DonElektro/Videos" in e and ".claude/skills/gus-videos/SKILL.md" in e, "nichts gefunden: klare Meldung (%s)" % e)
+GH.files ={".github/workflows/video.yml": X.WF, "themen/bereits_gemacht.md": X.LISTE}
 ns["VS"]["wf"] = {}; ns["vh_mem_set"](vs_list_path=None); ns["vs_list_get"](True)
 # suggestions over the cloud (nachgestellt)
 asked = []

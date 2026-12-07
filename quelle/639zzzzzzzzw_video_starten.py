@@ -15,7 +15,9 @@
 #              «🔑 Zugriff prüfen» prüft zusätzlich, ob Starten erlaubt ist, OHNE einen Lauf zu starten: ein dispatch auf einen
 #              Zweig, den es nicht gibt (moveeye-probe-<zufall>): 422 = die Berechtigung reicht (GitHub prüft das Recht vor dem
 #              Zweig), 403/404 = nicht erlaubt, sonst «unbekannt, zeigt sich beim ersten Start».
-#   Themen     Liste «Bereits gemacht»: Datei, die der Workflow nachführt – Pfad zuerst aus dem Text von video.yml (Dateiname mit
+#   Themen     Liste «Bereits gemacht» (07.12.2026): zuerst aus den Skill-Dateien .claude/skills/<reihe>-videos/SKILL.md, Abschnitt
+#              mit «Bereits gemacht» bis zur nächsten «## »-Überschrift (Tabelle -> erste Spalte, sonst Listenpunkte).
+#              Rückfall: eigene Datei, die der Workflow nachführt – Pfad zuerst aus dem Text von video.yml (Dateiname mit
 #              bereits / gemacht / themen / done …), sonst im Repository gesucht (Wurzel + Ordner wie themen / data / docs),
 #              gemerkt pro Repository. Auf der Seite zusammengeklappt, geladen erst beim Aufklappen (10 Min. gemerkt).
 #              «💡 3 Vorschläge»: die vorhandene Cloud (Adresse / Schlüssel von Blinki, wie der Claude-Chat; über _cc_call_once,
@@ -53,6 +55,12 @@ VS_LIST_NAME_RE = re.compile(r"(bereits|gemacht|erledigt|done|themen|topics|hist
 VS_LIST_BEST_RE = re.compile(r"(bereits|gemacht|erledigt|done)", re.I)
 VS_LIST_EXT = (".md", ".txt", ".json", ".yml", ".yaml", ".csv")
 VS_LIST_DIRS = ("themen", "daten", "data", "docs", "topics", "state", "meta", "liste", "listen", "out")
+# 07.12.2026: the list is no own file - it is a table in the skill file of each series, section «## Bereits gemacht (nicht wiederholen)»
+# (video.yml adds new topics there: git add .claude/skills/*/SKILL.md). Read first; the old search (own file) stays as fallback.
+VS_SKILL_PATH = ".claude/skills/%s-videos/SKILL.md"
+VS_SKILL_HEAD_RE = re.compile(r"bereits\s+gemacht|already\s+made", re.I)
+VS_LIST_NONE = ("No list «already made» found in {repo}: no section «Bereits gemacht» in .claude/skills/gus-videos/SKILL.md or "
+                "robi-videos/SKILL.md and no own file.")
 VS = {"lock": threading.Lock(), "busy": False, "msg": "", "err": "", "fmt": {}, "wf": {}, "list": {}, "list_busy": False,
       "ideas": {"busy": False, "items": [], "err": "", "t": 0}}
 VS_NO_RIGHT = ("The key may not start videos in {repo}. On GitHub: Settings → Developer settings → Fine-grained tokens → your key → Edit → "
@@ -497,6 +505,71 @@ def vs_parse_list(text, path=""):
     return out[:VS_LIST_MAX]
 
 
+def vs_skill_path(reihe):
+    return VS_SKILL_PATH % reihe
+
+
+def vs_parse_section(text, reihe):
+    """a skill file (.claude/skills/<reihe>-videos/SKILL.md) -> [{reihe, thema}] or None (no section «Bereits gemacht»).
+    The section starts at a heading with «Bereits gemacht» and ends at the next heading of the same or a higher level
+    («## …»); table rows -> the first column (header + separator left out), otherwise list items «- …»"""
+    lines = str(text or "").splitlines()
+    start, level = -1, 0
+    for i, line in enumerate(lines):
+        h = re.match(r"^\s{0,3}(#{1,6})\s*(.+)$", line)
+        if h and VS_SKILL_HEAD_RE.search(h.group(2)):
+            start, level = i + 1, len(h.group(1))
+            break
+    if start < 0:
+        return None
+    rows, points, fence = [], [], False
+    sec = []
+    for line in lines[start:]:
+        s = line.strip()
+        if s.startswith("```"):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        h = re.match(r"^(#{1,6})\s", s)
+        if h and len(h.group(1)) <= level:
+            break
+        sec.append(s)
+    sep = lambda s: s.startswith("|") and all(re.fullmatch(r":?-{1,}:?", c.strip()) for c in s.strip().strip("|").split("|") if c.strip())
+    for i, s in enumerate(sec):
+        if s.startswith("|"):
+            if sep(s) or (i + 1 < len(sec) and sep(sec[i + 1])):
+                continue                                         # separator row / header row (the row above a separator)
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            first = next((c for c in cells if c and not re.fullmatch(r"[\d\s.:/#()\-]+", c)), "")
+            if _vs_norm(first) in ("titel", "title", "thema", "topic"):
+                continue                                         # header without a separator row
+            it = _vs_item(first, reihe) if first else None
+            if it:
+                rows.append(dict(it, reihe=reihe))
+            continue
+        m = re.match(r"^(?:[-*+]|\d{1,4}[.)])\s+(.+)$", s)
+        if m:
+            it = _vs_item(m.group(1), reihe)
+            if it:
+                points.append(dict(it, reihe=reihe))
+    return rows or points
+
+
+def vs_skill_lists(repo, tok):
+    """(paths, items) - the lists «already made» in the skill files of the series (one per series, see VS_SKILL_PATH);
+    paths = the files that have the section (also when it is empty), [] = none -> the old search (own file)"""
+    paths, items = [], []
+    for r in VS_REIHEN:
+        p = vs_skill_path(r)
+        _st, txt = _vs_content(repo, tok, p)
+        got = vs_parse_section(txt, r) if txt is not None else None
+        if got is not None:
+            paths.append(p)
+            items += got
+    return paths, items
+
+
 def vs_find_list(repo, tok, wf_text=""):
     """(path, text) of the file «already made»: remembered path, a file named in video.yml, otherwise searched"""
     mem = vh_mem().get("vs_list_path")
@@ -541,10 +614,21 @@ def vs_list_get(force=False):
     lst = VS["list"]
     if not force and lst.get("fp") == fp and time.time() - lst.get("t", 0) < VS_LIST_TTL:
         return lst
+    spaths, sitems = vs_skill_lists(repo, tok)
+    if spaths:
+        seen, out = set(), []
+        for it in sitems:
+            k = (it["reihe"], _vs_norm(it["thema"]))
+            if k[1] and k not in seen:
+                seen.add(k)
+                out.append(it)
+        lst = {"ok": True, "path": ", ".join(spaths), "items": out[:VS_LIST_MAX], "err": "", "t": time.time(), "fp": fp}
+        VS["list"] = lst
+        return lst
     wf = vs_workflow(repo, tok)
     path, txt = vs_find_list(repo, tok, wf.get("text") or "")
     if txt is None:
-        lst = {"ok": False, "path": "", "items": [], "err": "No list «already made» found in {repo}.", "t": time.time(), "fp": fp}
+        lst = {"ok": False, "path": "", "items": [], "err": VS_LIST_NONE, "t": time.time(), "fp": fp}
     else:
         m = vh_mem().get("vs_list_path")
         m = m if isinstance(m, dict) else {}
@@ -1121,8 +1205,14 @@ _HX_VS = {
     "Not during an alarm - start the video later.": ("Nicht während eines Alarms – das Video später starten.", "Pas pendant une alarme – démarre la vidéo plus tard.",
                                                      "Non durante un allarme – avvia il video più tardi.", "Betg durant in alarm – aviar il video pli tard."),
     "A video is being started …": ("Ein Video wird gerade gestartet …", "Une vidéo est en cours de démarrage …", "Un video è in fase di avvio …", "In video vegn gist avià …"),
-    "No list «already made» found in {repo}.": ("Keine Liste «Bereits gemacht» in {repo} gefunden.", "Aucune liste «Déjà fait» trouvée dans {repo}.",
-                                                "Nessun elenco «Già fatto» trovato in {repo}.", "Nagina glista «Gia fatg» chattada en {repo}."),
+    VS_LIST_NONE: ("Keine Liste «Bereits gemacht» in {repo} gefunden: kein Abschnitt «Bereits gemacht» in .claude/skills/gus-videos/SKILL.md "
+                   "oder robi-videos/SKILL.md und keine eigene Datei.",
+                   "Aucune liste «Déjà fait» trouvée dans {repo} : pas de section «Bereits gemacht» dans .claude/skills/gus-videos/SKILL.md "
+                   "ou robi-videos/SKILL.md et pas de fichier propre.",
+                   "Nessun elenco «Già fatto» trovato in {repo}: nessuna sezione «Bereits gemacht» in .claude/skills/gus-videos/SKILL.md "
+                   "o robi-videos/SKILL.md e nessun file proprio.",
+                   "Nagina glista «Gia fatg» chattada en {repo}: nagin chapitel «Bereits gemacht» en .claude/skills/gus-videos/SKILL.md "
+                   "u robi-videos/SKILL.md e nagina datoteca atgna."),
     "List: {path} · {n} topics": ("Liste: {path} · {n} Themen", "Liste : {path} · {n} thèmes", "Elenco: {path} · {n} temi", "Glista: {path} · {n} temas"),
     "Suggestions need the cloud (Blinki / Chat with Claude) - set it up first.": ("Vorschläge brauchen die Cloud (Blinki / Chatten mit Claude) – zuerst einrichten.",
         "Les propositions ont besoin du cloud (Blinki / Chat avec Claude) – configure-le d’abord.", "Le proposte hanno bisogno del cloud (Blinki / Chat con Claude) – configuralo prima.",
@@ -1166,9 +1256,17 @@ def vs_selftest():
     assert vs_check_input({"reihe": "gus", "thema": "ab", "budget": "99"})[1] and vs_check_input({"reihe": "gus", "thema": "ab", "budget": "nan"})[1]
     lst = vs_parse_list("# Bereits gemacht\n## Gus\n- Der Regenschirm\n- 2026-12-01: Der Drache\n## Robi\n* Robi kocht\n", "themen/bereits_gemacht.md")
     assert lst == [{"reihe": "gus", "thema": "Der Regenschirm"}, {"reihe": "gus", "thema": "Der Drache"}, {"reihe": "robi", "thema": "Robi kocht"}], lst
+    sk = ("# Gus\n## Stil\n- kein Thema\n## Bereits gemacht (nicht wiederholen)\n| Titel | Zähler | Pointe |\n|---|---|---|\n"
+          "| What if you actually read the Terms and Conditions? | PAGES READ | Accept. |\n| **Gus und der Mond** | 3 | x |\n\n- Notiz\n## Regeln\n| Nie | x |\n")
+    got = vs_parse_section(sk, "gus")
+    assert got == [{"reihe": "gus", "thema": "What if you actually read the Terms and Conditions?"}, {"reihe": "gus", "thema": "Gus und der Mond"}], got
+    got = vs_parse_section("## Bereits gemacht\n- Robi kocht\n* Robi tanzt\n### Mehr\n- Robi schläft\n## Andere\n- nein\n", "robi")
+    assert [x["thema"] for x in got] == ["Robi kocht", "Robi tanzt", "Robi schläft"] and all(x["reihe"] == "robi" for x in got), got
+    assert vs_parse_section("## Stil\n- x\n", "gus") is None and vs_parse_section("## Bereits gemacht\n", "gus") == []
+    assert vs_skill_path("gus") == ".claude/skills/gus-videos/SKILL.md" and _vs_path_ok(vs_skill_path("robi"))
     ide = vs_parse_ideas('{"gus": [{"thema": "Der Regenschirm"}, {"thema": "Gus und der Mond", "details": "x"}], "robi": ["Robi tanzt"]}', lst)
     assert [i["thema"] for i in ide] == ["Gus und der Mond", "Robi tanzt"], ide
-    return "start over the API (inputs from video.yml), list «already made», suggestions without done topics, admin only, manual, texts"
+    return "start over the API (inputs from video.yml), list «already made» (skill files + own file), suggestions without done topics, admin only, manual, texts"
 
 
 SELFTEST_EXTRA.append(("Videos from GitHub: start a new video (639zzzzzzzzw)", vs_selftest))

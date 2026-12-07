@@ -23,6 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.47.1: Videos: Liste «Bereits gemacht» aus den Skill-Dateien von Gus und Robi (Claude-Chat und Video-Seite)
   * 4.47.0: Pi-Einsendungen: echtes https-Zertifikat über Tailscale, Claude-Werkzeuge «nur lesen» (Protokoll, Almanach, Karte,
     Selbstdiagnose, Rucksack), Claude-Führer-Knopf ausblenden, Schliessen-Knopf überall, Anleitung «Was mitgeht» im Claude-Chat;
     Besucherseite: alle 473 Funktionen aufklappbar in 5 Sprachen
@@ -147,15 +148,6 @@ Features
   * 4.26.0: Wärmebild: Meldungen der Thermal-90 in allen Sprachen; neuer Knopf «Treiber installieren» lädt den
     Waveshare-Treiber pysenxor von der offiziellen Waveshare-Seite und installiert fehlende Systempakete mit apt (mit
     Rückfrage, rückgängig machbar).
-  * 4.25.0: Wärmebild prüfen und reparieren (Mehr → Werkzeuge, nur Administrator): MoveEye prüft config.txt, SPI, I2C, Treiber
-    pysenxor, Python-Pakete, Pins, Kopf- und Wärmebild und repariert, was geht (mit Rückfrage und Rückgängig). Die Thermal-90
-    nennt beim Start den genauen Grund, wenn sie nicht geht, schliesst danach alle Pins wieder und versucht es neu; das Kopfbild
-    läuft immer weiter. Pins CS, nRESET und D_READY sind einstellbar.
-  * 4.25.0: Das Bild lässt sich jetzt bei jeder Kamera drehen und spiegeln – auch bei der Weitwinkel-Kamera, weiteren Kameras
-    und der Wärmebildkamera.
-  * 4.25.0: Der 🔊-Knopf im Überlebens-Almanach liest jetzt mit der Piper-Stimme wie das Vorlesen im Digitalen Rucksack
-    (Leiste mit Laden-Anzeige, Pause und Stopp); fehlt die Stimme oder antwortet sie nicht, liest die Browser-Stimme mit kurzem
-    Hinweis.
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -164,10 +156,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_47_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_47_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_47_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_47_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_47_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_47_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -214,7 +206,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.47.0"
+APP_VERSION = "4.47.1"
 
 
 def default_data_dir():
@@ -347,8 +339,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_47_0.zip"
-ZD_SHA256 = "d6daac8418458c1e154d13da9da48731f42f5828230392e877b5a77a74a27a65"
+ZD_FILE = "moveeye_daten_4_47_1.zip"
+ZD_SHA256 = "ed7809b3d55c762b646427bb78cdbdad35815c6d0d1a711eb8795a8524d3743f"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51804,7 +51796,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.47.0")
+		self.root.title("MoveEye 4.47.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52191,7 +52183,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.47.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.47.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -117674,6 +117666,8 @@ vh_selftest = _zd_fn('639zzzzzzzzv_videos_holen/vh_selftest()')
 
 
 SELFTEST_EXTRA.append(("Videos from GitHub into the backpack (639zzzzzzzzv)", vh_selftest))
+
+
 
 
 
