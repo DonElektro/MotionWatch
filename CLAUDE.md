@@ -168,6 +168,9 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
   letzten Release geändert sind, die Nummer aber nicht. Tests: `werkzeuge/versionen_spuren_test.py`, `werkzeuge/sim_manifest_test.py`.
 - **Release-Ablauf** (nur der Integrator, Schlüssel nur beim Besitzer; Werkzeuge ausserhalb des Repositorys: `rel_mw.sh`,
   `rel_sim.sh`, `rel_geh.sh`, `pub.sh`; die alte `rel_kette.sh` nur noch mit `ALTE_KETTE=1`):
+  - **Veröffentlichtes nie neu bauen** (Besitzer 07.12.2026): `bauen.py --neue-version` bricht ab, wenn eine Datei aus
+    versions.json (Programmdatei oder Zusatz-ZIP) nicht mehr zu ihrer signierten Prüfsumme passt – meist hat ein gemergter
+    Helfer-Zweig die damals aktuelle Version neu gebaut; dann `git checkout origin/main -- <dateien>` und neu starten.
   - 📷 **MoveEye allein:** `bauen.py --version X.Y.Z --neue-version "Was neu ist"` (bettet den aktuellen Simulator als
     Rückfall ein), `versionen.py --pruefen`, `bauen.py --signieren …` (schreibt auch den Block `sim`), Selbsttest, Rauchtest,
     committen, pushen. Kein Sim-Export, kein Bausatz.
