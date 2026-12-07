@@ -265,8 +265,8 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.evaluate("() => window.scrollTo(0, 0)")
                     pg.locator("#cc-tl > summary").click(); pg.wait_for_timeout(300)
                     txt = pg.evaluate("() => document.getElementById('cc-tl').textContent")
-                    ok(pg.locator("#cc-tl .tg[data-ccs]").count() == 6 and "Kamerabild ansehen" in txt and "Bilder aus Aufnahmen an Claude" in txt
-                       and "MoveEye steuern" in txt and pg.locator('#cc-tl a[href="/blinki/kann"]').count() == 1, "%s: «⚙️ Werkzeuge»: 6 Schalter + Rechte-Liste" % name)
+                    ok(pg.locator("#cc-tl .tg[data-ccs]").count() == 7 and "Kamerabild ansehen" in txt and "Videos starten" in txt and "Bilder aus Aufnahmen an Claude" in txt
+                       and "MoveEye steuern" in txt and pg.locator('#cc-tl a[href="/blinki/kann"]').count() == 1, "%s: «⚙️ Werkzeuge»: 7 Schalter (mit 🎬 Videos starten, 639zzzzk_claude_zzzz_video) + Rechte-Liste" % name)
                     ok(not pg.locator('#cc-tl .tg[data-ccs="claude_rec_pics"] input').is_checked(), "%s: Bilder aus Aufnahmen ab Werk aus" % name)
                     pg.locator("#cc-tl .tg[data-ccs]").last.scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "steuern_werkzeuge_%s.png" % name))
