@@ -1,0 +1,1797 @@
+Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
+
+Texte gesamt: 9516 (Stellen: 13241)
+Übersetzt: en 9510, fr 9510, it 9510, rm 9510
+Unsicher markiert: 957
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 567 Stellen
+Nicht mehr im Code (noch in texte.json): 503
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 35526, schlüssel 28340, keine Wörter 18398, index 12518, technisch 4568, doc 3256, einheit 395, log 239, html 214, englisch 152, stringname 137, pfad 131, klasse 57, shader 6
+
+Pro Datei (Texte / davon dynamische Stellen):
+  werkstatt_daten.gd       551     4
+  main_einstellungen.gd    413    25
+  bergtal_abenteuer.gd     285     7
+  gamewiz.gd               254    15
+  kit_k6_daten.gd          253     0
+  abenteuer_figuren_daten.gd   238     0
+  main.gd                  214    10
+  game.gd                  211    32
+  bergtal_abenteuer_daten.gd   197     0
+  bergtal.gd               190     5
+  roboter_labor.gd         182     1
+  bergtal_horror.gd        160     3
+  kit_k5_daten.gd          148     0
+  abenteuer_raetsel.gd     145     2
+  maggie_story.gd          114     2
+  zwei_bausteine.gd        113     2
+  abenteuer_moveeye.gd     110    14
+  roboter_steuerung.gd     110     0
+  bergtal_orte.gd          108     0
+  bib_objekte.gd           108     0
+  kit_k2_daten.gd          107     0
+  main_menues.gd           106     2
+  einbruch.gd              102     0
+  spieltest.gd              99    20
+  kit_k3_daten.gd           96     0
+  bergtal_aussicht.gd       96     4
+  testrun.gd                94     3
+  templates.gd              94     6
+  toolbar.gd                89     3
+  ferienpark.gd             89     0
+  mehr.gd                   87    13
+  kit_k4_daten.gd           85     0
+  maggie_hund.gd            85     0
+  abenteuer_action.gd       83     1
+  gameplus.gd               83     5
+  erkunden_camp.gd          83     4
+  kit_k1_daten.gd           82     0
+  objects.gd                81     0
+  werkstatt.gd              80     1
+  objekte_neu.gd            80     0
+  maggie_gefahr.gd          79     0
+  maggie_zwei.gd            78     0
+  diagnose.gd               76    10
+  kids.gd                   74     1
+  explore.gd                73     4
+  pruefstand.gd             72     8
+  feedback.gd               69    18
+  geschichten.gd            68     0
+  abenteuer_zweit.gd        66     0
+  bib_berg.gd               64     0
+  spielbereich.gd           63     0
+  parcours.gd               63    10
+  kit_abenteuer.gd          62     2
+  bergtal_erleben_a.gd      62     0
+  erlebniswelt.gd           62     0
+  erkunden_sachen.gd        61     1
+  abenteuer_geheim.gd       60     0
+  abenteuer_figuren.gd      58     5
+  abenteuer_zwei_team.gd    57     0
+  entdecken.gd              57     0
+  handy.gd                  56     2
+  quick.gd                  55     2
+  bergtal_erleben_b.gd      55     0
+  erkunden_tasten.gd        52     0
+  roboter_ki_gang.gd        51     0
+  kit_k6.gd                 51     0
+  erkunden_gestalten.gd     50     3
+  karte.gd                  49    10
+  abenteuer_rucksack.gd     48     3
+  draco.gd                  47     0
+  scenes.gd                 47     0
+  maggie_zwei_team.gd       46     0
+  mwpc.gd                   46    12
+  gamerules.gd              45     4
+  horror_raetsel.gd         44     0
+  symbole.gd                44     1
+  ferienpark_leben.gd       43     2
+  geo.gd                    43     9
+  testkanal.gd              43     0
+  protokoll.gd              42    16
+  update.gd                 42     4
+  werkstatt_einzel.gd       42     5
+  sicherung.gd              42     1
+  pir.gd                    41     0
+  statisten.gd              41     7
+  simint.gd                 41     6
+  kit_hud.gd                41     0
+  localplay.gd              41    13
+  inventar.gd               41     4
+  gamecompare.gd            40     6
+  maggie_welt.gd            40     0
+  erkunden_camp_daten.gd    39     8
+  kitrain.gd                39     9
+  gamejaeger.gd             38     1
+  hp_kiosk.gd               38     3
+  trailer_buehne.gd         38     0
+  fotomodus.gd              38     0
+  werkstatt_v6.gd           37     2
+  mikrofon.gd               37     0
+  simreal.gd                37     0
+  gamemore.gd               36     1
+  maggie_vorfuehrung.gd     35     7
+  erkunden_hund.gd          35     2
+  fenster.gd                34     0
+  gameziele.gd              34     0
+  devtool_notizen.gd        34     1
+  gametools.gd              33     2
+  tour.gd                   31     1
+  horror_spiel.gd           30     0
+  bergtal_wegweiser.gd      30     0
+  b3d.gd                    29     5
+  zwilling.gd               29     3
+  roboter_ki_lernen.gd      29     0
+  gamemission.gd            29     0
+  news.gd                   29     1
+  padmap.gd                 28    19
+  power.gd                  28    10
+  main_status.gd            27    12
+  devtool_spieltest.gd      27     0
+  inhalte.gd                26    13
+  jahreszeiten.gd           26     1
+  wetter.gd                 26     0
+  umgebung.gd               25     0
+  gameshutter.gd            25     5
+  werk.gd                   24     0
+  figur_paket.gd            24     6
+  worlds.gd                 23     0
+  licht.gd                  23     1
+  devtool_ebenen.gd         23     0
+  kompakt_festival.gd       23     0
+  erkunden_rucksack.gd      22     0
+  mini.gd                   22     1
+  dataset.gd                22     3
+  statusled.gd              22     0
+  devtool.gd                21     0
+  roboter_feedback.gd       21     0
+  kit_k3.gd                 21     0
+  kit_k5.gd                 20     2
+  phone.gd                  20     4
+  klang.gd                  20     0
+  patrol.gd                 20     0
+  trailer.gd                19     7
+  erkunden_figur.gd         19     1
+  devtool_kapitel.gd        19     0
+  roboter_bewegung.gd       19     0
+  tv.gd                     19     8
+  surprise.gd               19     1
+  kompakt_dorf.gd           18     0
+  devtool_vorfuehrung.gd    18     0
+  kompakt_pfadi.gd          18     0
+  planner.gd                18     0
+  thermsensor.gd            18     0
+  gamelearn.gd              18     0
+  grafik_hoch.gd            18     1
+  quality.gd                17     1
+  kompakt_hof.gd            17     0
+  szenenplus.gd             17     1
+  maggie_spiel.gd           17     0
+  gameturnier.gd            17     0
+  kit_figur.gd              17     0
+  kit_k4.gd                 16     3
+  weitwinkel.gd             16     0
+  main_start.gd             16     2
+  menschen.gd               16     0
+  gamesneak.gd              15     0
+  roboter_gelaende.gd       15     0
+  abenteuer_blinki.gd       14     0
+  home_editor.gd            14     3
+  zimmertiere.gd            14     0
+  abenteuer_inventar.gd     13     0
+  bedienleiste.gd           13     0
+  life.gd                   13     0
+  fahrzeuge.gd              13     1
+  roboter_klassisch_bewegung.gd    13     0
+  tasten.gd                 13     0
+  explore_person.gd         13     0
+  gamekihilfe.gd            13     4
+  gameturm.gd               13     0
+  devtool_kontakt.gd        12     0
+  maggie_modell.gd          12     3
+  geschichten_faden.gd      12     0
+  roboter_klassisch_modell.gd    12     0
+  replay.gd                 11     1
+  bergtal_ziele.gd          11     0
+  objekte_plus.gd           11     0
+  smalltv.gd                11     4
+  gamenacht.gd              11     0
+  recorder.gd               11     2
+  schnittstelle.gd          10     7
+  hund_tricks.gd            10     0
+  headpad.gd                10     2
+  kit_k6_bib.gd              9     0
+  fassaden.gd                9     0
+  tier_modell.gd             9     1
+  gameschwitzen.gd           9     0
+  padroles.gd                9     1
+  gamekiwaechter.gd          8     4
+  realism.gd                 8     0
+  camphys.gd                 8     1
+  maggie_helfer.gd           8     0
+  web_moveeye.gd             7     5
+  abgleich.gd                7     4
+  tunnel.gd                  7     2
+  servo.gd                   7     0
+  erkunden_begleiter.gd      7     0
+  tiere.gd                   7     0
+  gamexp.gd                  7     0
+  nachtlauf.gd               7     0
+  figur_pflicht.gd           6     2
+  fenster_waechter.gd        6     2
+  kopf.gd                    6     2
+  devtool_extra.gd           6     0
+  devtool_schalter.gd        6     0
+  erkunden_touch.gd          6     0
+  gamewatch.gd               6     0
+  kit_k6_gelaende.gd         6     0
+  autostart.gd               5     0
+  visitlog.gd                5     0
+  figur.gd                   5     0
+  wege.gd                    5     0
+  bergkarte.gd               4     0
+  erkunden_extras.gd         4     0
+  gras.gd                    4     0
+  device.gd                  4     2
+  main_steuerung.gd          4     1
+  rover_pad.gd               4     0
+  gamebots.gd                4     0
+  legende.gd                 4     0
+  liveview.gd                4     0
+  overlay3d.gd               4     0
+  waerme_welt.gd             4     0
+  abenteuer_stimme.gd        3     8
+  gelaende.gd                3     0
+  wind_fx.gd                 3     0
+  bergtal_ei.gd              3     0
+  hund_beissziele.gd         3     0
+  erkunden_ruhe.gd           3     0
+  ui_style.gd                3     0
+  padtest.gd                 3     1
+  roboter_start.gd           3     0
+  roboter_symbole.gd         3     0
+  abenteuer_bestenliste.gd     2     0
+  web.gd                     2     2
+  anim_mensch.gd             2     0
+  figur_haltung.gd           2     0
+  kidaten.gd                 2     0
+  versionen.gd               2     0
+  grossvater_web.gd          1     0
+  spielstand.gd              1     0
+  blindmap.gd                1     0
+  devtool_kamera.gd          1     0
+  devzugang.gd               1     0
+  gaeste.gd                  1     0
+  hund_rad.gd                1     0
+  k6_frei.gd                 1     0
+  markierkarte.gd            1     0
+  minimap.gd                 1     0
+  net.gd                     1     1
+
+Unsicher:
+  'Neuer Spielmodus (Probe)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Als eigene Figur spielen (Kapitel 2, Probe)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Wer bist du? (14–16 Jahre)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Enkelin': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Enkel': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Tochter': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Sohn': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Probe starten ›': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'PIR Zelt': Sensorname an MoveEye (/info) – nicht umhüllen
+  'Zum versteckten Tal: Kapitel 6, in der Kammer am Gangende': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
+  'Zum versteckten Tal': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
+  'Die Karte des Grossvaters: direkt an den Anfang von Kapitel 6 (Kammer am Gangende, normale Sicht)': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
+  'Aufstehen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Dieselbe Runde zweimal: zuerst bewacht ein Mensch (Wächter mit Auslöser – oder der Bot-Wächter), dann die echte Erkennung von MoveEye – mit genau denselben Wegen der Schleicher und denselben Kamerabildern. Am Schluss: Wer hat mehr erwischt? Was der Mensch sah und MoveEye verpasste, wird ein Lernbild und ein Prüfstand-Weg.': rm: Formulierung prüfen
+  'Nachts: lass den Lichtkegel über den Platz wandern («Schwenken»).': rm: Sguazzar = schwenken?
+  'Er schwebt auf Kopfhöhe. «Steigen» lässt ihn hochsteigen.': rm: Steigen
+  'Schwenken': rm: Schwenken
+  'Steigen': rm: Steigen
+  'Schwärmen': rm: Schwärmen
+  'Lockvögel': rm: Lockvogel
+  '🦆 Lockvogel erlaubt': rm: Lockvogel
+  '🦆 Lockvogel: Wer will, wählt auf dem Handy «Lockvogel». Er lässt sich absichtlich sehen, lockt die Kamera weg und holt Teampunkte.': rm: Lockvogel
+  "🦊 So geht's: Jeder wählt auf dem Handy einen Lockvogel und bewegt ihn vor der Kamera. Der Pfeil zeigt zur Kamera 📷. Die Dinge haben einen eigenen Knopf (Windstoss, Schwenken, Steigen, Fallen, Schwärmen).": rm: Lockvogel/Schwenken
+  'Welche Lockvögel sind erlaubt?': rm: Lockvogel
+  '▶ Ganzes Spiel ab Kapitel 1': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Kapitel um Kapitel, mit deiner Figur. Am Ende jedes Kapitels geht es nach 5 s weiter.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Der alte Ablauf (Rucksack, Tour auf der Karte)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Kamera von MoveEye': rm automatisch
+  'Fenster ausblenden': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
+  'Fenster zeigen': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
+  'PS5-Controller per Bluetooth koppeln, Liste mit Akku, Trennen, Vergessen': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Öffnet den Browser über dem Simulator. Der Simulator hält solange an. Zurück: Leiste oben oder Ctrl+Alt+Z': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Herunterfahren, neu starten oder neu starten ins BIOS – mit Rückfrage': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Am Simulator-PC läuft gerade ein Test. Der Browser öffnet jetzt nicht – sonst wird das Ergebnis verfälscht. Bitte später noch einmal.': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Auf diesem PC ist kein Browser installiert (Firefox oder Chromium). Einmal im normalen Desktop (Ctrl+Alt+D) installieren: sudo apt install firefox': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Ausschalten aus dem Simulator ist an diesem PC noch nicht eingerichtet (kommt mit dem nächsten Update des Simulator-PCs). Bis dahin: den Einschaltknopf am Gehäuse kurz drücken.': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Herunterfahren': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Neu starten': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Neu starten ins BIOS': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Wirklich herunterfahren?': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Wirklich neu starten?': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Wirklich neu starten ins BIOS?': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Der laufende Test wird abgebrochen. Was schon fertig gerechnet ist, bleibt; der Rest wird beim nächsten Lauf nachgeholt.': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Der PC startet neu und zeigt die Einstellungen der Hauptplatine (BIOS). Dort «Exit» wählen, um normal zu starten.': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Ja, herunterfahren': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Ja, neu starten': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Der PC fährt herunter …': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Der PC startet neu …': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Der PC startet neu ins BIOS …': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
+  'Ein kühler Luftzug kommt aus der Kluft …': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Karte des Grossvaters (neu)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Das Bergtal fehlt – das Abenteuer braucht die Szene Bergtal.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Folge dem Bach durch die Schlucht': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Du spielst: %s (%s)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ganzes Spiel ab Kapitel 1': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Held wählen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ende von Kapitel 2 – Fortsetzung folgt.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Hängst du fest? Der leuchtende Punkt zeigt den Weg – oder im Pausenmenü: «Zum nächsten Abschnitt springen».': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Schau auf den Kompass: die gelbe Marke zeigt zum Ziel.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Folge dem leuchtenden Punkt.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Gefangen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Kindermodus an': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Kindermodus aus': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Greifen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Kapitel %d geschafft – weiter mit Kapitel %d …': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Platsch! Nasse Füsse … zurück zum letzten Punkt.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Terrier können keine Leitern. – Wuff! – Gut, dann eben doch.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Maggie, such!': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Wähle': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Hier ist nichts zu sehen … im normalen Licht.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Abzeichen: %s': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Controller: linker Stick gehen · rechter Stick umschauen · A springen / greifen · X Aktion · R2 rennen · Start Pause': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Du steuerst jetzt Maggie': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Hopp!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Drüben! Maggie läuft zum Riegel.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Hoppla! Nochmal, Maggie – rauf auf den Sims.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'MoveEye: IR-Licht an.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Normale Sicht': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
+  'Foto im Rucksack (Tagebuch)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'kein Kapitelwähler': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'kein Knopf ': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Kit läuft nicht': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'keine Szene ': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'keine Wahl offen': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'kein Kapitel 3': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'keine Maggie': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Springen: von Stein zu Stein.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Hochklettern': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Leiter': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Balancieren': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Seil packen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Maggie hochheben': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Aufheben': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Springen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Kartenstück hochhalten': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'IR-Licht ein / aus': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Aktion': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Hochziehen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Jetzt springen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Hoch / runter': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Gleichgewicht halten': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Hoppla!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Zu spät – nochmals!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'II': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Pause (Esc)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Springen/\nGreifen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Ducken': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Foto mit MoveEye (P)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Zum letzten Checkpoint': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Steuerung': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Kindermodus an / aus': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Abenteuer beenden': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  '⏭ Zum nächsten Abschnitt springen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'PC: W A S D gehen · Shift rennen · Leertaste springen / greifen · E Aktion · Maus ziehen umschauen · Rad näher / weiter · Esc Pause': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Weiter in %d s': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Normale Sicht (N)': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
+  'Leertaste': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Tippen oder halten: hochziehen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Gleichgewicht: gegensteuern (A / D, Stick)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Kriechen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Dreh dich, bis die Linie auf der Karte zur Landschaft passt': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Packen': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'passt!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'weiter nach links': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'weiter nach rechts': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Zurück zum Menü': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Karte': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Ende von Kapitel 1 – weiter mit Kapitel 2 «Wo der Bach zweimal fällt».': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Grossvater': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Vater': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  '{name}': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  '{bezug}': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Toni': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Lia': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Stöberer': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Auf dem Dachboden alles gefunden – auch das Mäusenest.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Blechdose': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Eine alte Blechdose unter einem losen Brett. Darin: eine halbe Karte.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Alter Skischuh': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Leder, Grösse 44. Riecht nach 1974.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Mäusenest': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Aus Zeitungspapier. Die Zeitung ist von {jahr}.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Kartenecke': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Die fehlende Ecke der Karte – Maggie hat sie im Holzstapel gefunden.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Apotheke': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Ankunft im Regen': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Die Alp Tschuggen. Regen seit Mittag.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Niederschlag: viel. Laune von Maggie: trotzdem gut.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Geh zur Hütte': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Offen. Und drinnen ist es kälter als draussen.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Kalte Stube': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Mach Feuer im Ofen (Aktion)': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Rauch: viel. Wärme: noch wenig. Klappe am Ofenrohr: zu. Ich sage ja nur.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  '… jetzt ist sie offen.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Der {bezug} hat erzählt, auf dem Dachboden liege noch etwas von ihm.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Der Dachboden': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Steig die Leiter auf den Dachboden': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Die Leiter steht hinten rechts, neben dem Ofen.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Stockdunkel hier oben.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Schalte die Stirnlampe ein (Aktion)': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Such im Licht der Stirnlampe nach der Blechdose': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Leuchte langsam herum: was im Licht glänzt, kann man nehmen.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Ganz hinten links, unter einem losen Brett.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Die halbe Karte': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Eine Karte. Halb. Jemand hat sie mittendurch gerissen.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Massstab 1:25 000. Eine Linie mit Bleistift. Und am Rand: «G+T».': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  '{jahr}. Am selben Tisch.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Wenn einer von uns nicht zurückkommt, holt der andere die Dose.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Wir kommen beide zurück, Toni. Versprochen.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Morgen geht es los. Drei Sachen passen noch in den Rucksack.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Rucksack packen: wähle 3 Sachen': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Gute Wahl. Wahrscheinlich. Ich hätte die Batterien genommen.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Nachtwache': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Der Regen hört auf. Es wird Nacht.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Geh hinaus und stell MoveEye beim Weg auf (Aktion)': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'MoveEye ist wach. Infrarot an. Ich sehe: Gras. Viel Gras.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Dann sind wir ja sicher.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Etwas am Fenster': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Bewegung am Fenster! Grösse: klein. Gefahr: … flauschig.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Ein Murmeltier. Maggie, das ist kein Einbrecher.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Wuff! (Doch.)': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Die Karte ist an der Ecke abgerissen. Vielleicht liegt das Stück noch hier irgendwo …': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Geh mit Maggie zum Holzstapel und lass sie suchen (Aktion)': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Der Holzstapel liegt neben der Hütte, auf der Seite des Ofens.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Warte, bis Maggie etwas bringt': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Brave Maggie! Die Ecke passt.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Die Linie führt hinunter in die Schlucht. Zum Bach. Und weiter.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Sterne': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Später. Der Himmel ist klar. Unten rauscht der Bach.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Was hast du hier oben versteckt, {bezug}?': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Schlafenszeit. Ich wache. MoveEye wacht. Maggie … schnarcht.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Am Morgen.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Die Linie zeigt in die Bachschlucht. Gehen wir, Maggie.': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
+  'Wuff!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Wo der Bach zweimal fällt': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Karabiner «G+T {jahr_kurz}»': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Trockene Füsse': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Die Schlucht ohne einen Fuss im Wasser geschafft.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Brücken-Sprinter': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Über die Hängebrücke, bevor sie einstürzt – ohne anzuhalten.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Maggies Held': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Maggie gefangen, als die Brücke fiel.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Alle Funde': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Karabiner, Foto und Tagebuchfetzen gefunden.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Zeichen im Fels': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Ein eingeritztes Zeichen, nur im Infrarot zu sehen: zwei Linien und ein Kreuz.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Ein alter Stahlkarabiner. Jemand hat «G+T {jahr_kurz}» hineingeritzt.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Altes Foto': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Zwei junge Bergführer auf dem Grat, lachend. Auf der Rückseite: «Toni und ich, {jahr}».': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Tagebuchfetzen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  '«… der Sturm kam schneller als gedacht. Ich habe es ihm versprochen.»': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Sturm am Grat': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Der Grat. Sturm. Und nur noch eine Hand am Fels.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Halt durch … halt durch!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Zieh dich hoch! (Springen/Greifen mehrmals tippen)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Drei Tage vorher.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Die Schlucht': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Die Karte des {bezug}s führt in die Bachschlucht unter der Alp.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Luftfeuchtigkeit 94 Prozent. Rutschgefahr: hoch. Stimmung: abenteuerlich.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Steine im Wasser … mit einem Sprung von Stein zu Stein.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Spring über die Steine (Springen)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Klettere die Felsstufe hoch (Aktion)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Maggies Weg': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Ein Gatter. Und der Riegel ist auf der anderen Seite.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Analyse: Dort oben ist ein Spalt. Zu klein für dich. Genau richtig für einen Terrier.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Heb Maggie auf den Felssims (Aktion)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Hopp, Maggie! Durch den Spalt – und zieh am Riegel!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Steuere Maggie durch den Spalt zum Riegel': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Links in der Wand – das kleine Loch!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Maggie zuerst durch das Loch auf dem Felssims. Drüben läuft sie selbst zum Riegel am Gatter.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Brave Maggie!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Geh durch das Gatter': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Am Wasserfall': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Wo der Bach zum ersten Mal fällt.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Balanciere über den Baumstamm': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Klettere über den Absatz und die Leiter hoch': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Schwing dich am Seil über den Spalt (Aktion, dann Springen)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Der Karabiner': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Da glitzert etwas im Fels': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Ein Karabiner. Da ist etwas eingeritzt: «G+T {jahr_kurz}».': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'G wie {bezug}. T wie … unbekannt. Ich lege eine Akte an.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Die Hängebrücke': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Eine Hängebrücke. Alt. Sehr alt.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Tragfähigkeit: unbekannt. Empfehlung: zügig gehen. Nicht hüpfen.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Geh über die Hängebrücke – zügig!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Der Brückenkopf ist rechts, bei den Pfosten mit den Laternen.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Folge dem Plattenweg zur Laterne – nicht über die Kante zum Wasserfall.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Maggie – spring!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Okay. Zurück geht es jedenfalls nicht mehr.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Der Steinmann': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Untersuche den Steinmann': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Ein Steinmann – genau wie auf dem Kartenstück! Ich halte die Karte über die Landschaft …': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Halte das Kartenstück über die Landschaft (Aktion am Steinmann, dann umschauen)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Die Linie auf der Karte … sie zeigt zum Seeblock!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Richtung gespeichert. Ich hätte es auch gefunden. Wahrscheinlich.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  '{jahr}': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  '{jahr}. Genau hier.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Wer zuerst oben ist, zahlt den Kaffee!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Dann such schon mal dein Portemonnaie, Toni.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Toni … T wie Toni.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Foto und Tagebuch': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Maggie schnüffelt am Fels. Sie hat etwas!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Folge Maggies Spur': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Ein Foto … {bezug} und Toni. Beide lachen.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Da liegt noch etwas zwischen den Steinen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  '«Ich habe es ihm versprochen.» – Was hat er versprochen?': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Geh zum zweiten Wasserfall': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Na? Auch auf der Suche nach dem Schatz von deinem {bezug}?': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Wer bist du?': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Lia. Lia Arnold. Toni war mein {bezug}. Und du: zu langsam. ;-)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Arnold. Wie T. Ich aktualisiere die Akte.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Am Abend. Oben am Rand der Schlucht.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'MoveEye wacht. Ich wache auch. Aber MoveEye hat die bessere Kamera.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Schalte bei MoveEye das IR-Licht ein (Aktion am Lager)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Bewegung! Ein Fuchs. Harmlos. Maggie sieht das anders.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Da – am Felsen leuchtet etwas im IR-Licht!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Untersuche das Zeichen am Felsen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Ein eingeritztes Zeichen … nur im Infrarot zu sehen. Wie hat er das gemacht?': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Mach ein Foto mit MoveEye (Foto-Knopf oder P)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Das leere Zelt': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Was ist mit Lias Zelt?': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Lia? … Das Zelt ist leer.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Tonis Notizbuch. Aufgeschlagen.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  '«Er hat mich zurückgelassen.»': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Drei Stämme. Genug für ein kleines Floss.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Dafür brauche ich noch mehr Holz.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Such, Maggie! … Da lang!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Spur verloren! Drück die Aktion – Maggie schnüffelt neu.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Zu früh! Warte, bis der Balken fast voll ist.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Vom Kurs abgekommen – zurück zur letzten Boje.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Böe von links!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Böe von rechts!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Gleich: Aktion – Stange einstemmen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Gehalten!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Böe schiebt das Floss!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Unter dem Moos: «%s» – und daneben «%s».': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Kiste: drei Rädchen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '←/→ Rädchen · ↑/↓ Zeichen · Enter öffnen · Esc zurück': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Klick. Nichts. Die Zeichen am Fels haben Nummern.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Zuerst I, dann II, dann III.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Der Seeblock': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ende von Kapitel 3 – Fortsetzung folgt.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'III': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Maggies Duftspur bis zum Bach – ohne sie ein einziges Mal zu verlieren.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Kapitän': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Mit dem Floss zum Seeblock – auf Kurs geblieben und jede Böe gehalten.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Treibholz': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ein langer, gerader Stamm – angeschwemmt und trocken.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ein zweiter Stamm, etwas krumm, aber stark.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Der dritte Stamm. Mit dem Seil aus dem Rucksack wird das ein Floss.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Zweites Kartenstück': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die fehlende Hälfte der Karte: der Weg vom See hinauf zum Biwak.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Notiz «Treffpunkt Biwak»': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '«Treffpunkt Biwak. Wer zuerst da ist, macht Tee. – G.» ({jahr})': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Der Morgen danach': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Am Morgen. Lias Zelt steht noch da – leer.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Keine Lia. Kein Notizbuch. Aber Fussspuren. Ich liebe Fussspuren.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Sieh dir die Spuren hinter dem Zelt an': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ihre Schuhe. Sie ist Richtung Norden gegangen … zum Gumpisee.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Linie auf der Karte zeigt auch dorthin. Zum Seeblock. Los, Maggie!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Maggies Nase': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Eine Stunde später. Am Ufer des Gumpisees.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Da draussen im See – der grosse Felsblock. Das muss der Seeblock sein.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Lias Spur ist hier zu Ende. Für Augen. Nicht für Nasen.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Maggie hat Lias Duft. Folge den Duftwolken – sie verblassen schnell!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Folge Maggies Nase: von Duftwolke zu Duftwolke': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Verloren? Drück die Aktion – dann schnüffelt Maggie die Spur neu.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Spur geht über den Bach. Lia ist hier rübergesprungen.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Das Blockfeld': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Spring von Stein zu Stein über den Bach': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Lauf auf den ersten Stein zu und spring (Leertaste / Springen) – der nächste Stein ist nah.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Klettere über die Felsblöcke (Aktion an der Kante)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'An der hellen Kante: Aktion zum Hochklettern. Der zweite Block ist nur eine Stufe höher.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Von hier oben sieht man den ganzen See. Und da drüben – Treibholz!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ein Floss': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Sammle drei Stämme Treibholz am Ufer': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Stämme liegen am Ufer verstreut – der leuchtende Punkt zeigt den nächsten.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Bau am Ufer das Floss (Aktion)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Drei Stämme, das Seil aus dem Rucksack … fertig!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Schwimmfähigkeit: wahrscheinlich. Maggie ist skeptisch.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Wuff.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Wind auf dem See': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Mit der Stange staken: in die Richtung lenken, in die es gehen soll. Bei einer Böe: Aktion – Stange einstemmen!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Stake das Floss zum Seeblock': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Folge den Bojen: der leuchtende Punkt zeigt die nächste.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Der Seeblock. Von Nahem ist er riesig.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Da ist ein Riss im Fels. Erinnert dich das an etwas?': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Vergleiche den Riss mit dem Zeichen aus der Schlucht (Aktion)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Zwei Linien und ein Kreuz – genau wie das Zeichen im Infrarot!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Übereinstimmung: hundert Prozent. Ich bin beeindruckt. Von mir.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Kiste': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Unter dem Riss: eine alte Kiste in einer Nische. Mit drei Rädchen statt einem Schlüssel.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Lies die drei eingeritzten Zeichen am Fels (Aktion)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Zeichen sind links und rechts der Kiste in den Fels geritzt.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Öffne die Kiste mit den drei Zeichen (Aktion)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Zeichen am Fels haben Nummern: I, II, III. In dieser Reihenfolge.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Das zweite Stück': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Das zweite Kartenstück! Und ein Zettel …': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '«Treffpunkt Biwak. Wer zuerst da ist, macht Tee.»': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Karte ist ganz. Der Weg geht hinauf zum Biwak.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ich war schneller. Schon wieder.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Und trotzdem hast du die Kiste nicht aufgekriegt.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Zeichen waren unter dem Moos. Ich hatte keine Zeit.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Dein {bezug} hat meinen im Sturm zurückgelassen. Das weisst du, oder?': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Das stimmt nicht! … Ich weiss nicht, was damals passiert ist.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Vorschlag: Waffenstillstand. Zwei Leute, eine Karte, ein Hund.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Na gut. Bis zum Biwak. Dann sehen wir weiter.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '{jahr}. Am selben Ufer.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Versprich mir was. Wenn einer von uns nicht weiterkann …': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '… bringt der andere die Karte zu Ende. Versprochen. Bis zum Sonnenaufgang auf dem Grat.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Und wer zuerst oben ist –': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '– zahlt den Kaffee. Ich weiss, Toni.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Am Feuer': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Am Abend. Ein Feuer am Ufer.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Das hier hat Toni geschrieben. Lies.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Vielleicht war es anders, als es aussieht.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Toni lebt noch, weisst du. Er redet nur nicht darüber. Nie.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Dann finden wir es raus. Am Biwak.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Neue Akte: «Team». Mitglieder: drei. Plus ich.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'WÄRMEBILD · MoveEye': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'BIWAK': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Halt dich fest! – Lia hält das Seil.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Kurs %d° · du gehst %d°': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Umgehängt. Weiter.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Wärmebild an – Aktion schaltet zurück': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Eingehängt!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Eingehängt! Ich sichere.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Erst umhängen! Aktion am Anker.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Danke! Das war knapp.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Au! … Nur ein Kratzer. Nächstes Mal ruf bitte.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Biwakbuch · {jahr}': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '«Sturm seit Mittag. Toni verletzt, bleibt hier. Ich steige ab und hole Hilfe. – G.»': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '«Zwei Tage nach dem Sturm. Biwak leer. Toni nicht mehr da. Keine Spur. – Bergrettung»': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Nebel im Couloir': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ende von Kapitel 4 – Fortsetzung folgt.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Zwei warme Flecken, weiter oben im Couloir. Geh darauf zu.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ohne Wärmebild siehst du sie nicht. Aktion: Wärmebild an.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Das war Maggie – weiter oben im Couloir. Geh dem Bellen nach.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Kompass: Kurs {kurs}°. Halte die gelbe Marke in der Mitte – das Couloir hinauf.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Maggie hat die Spur! Geh ihr nach – sie wartet auf dich.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Ich leuchte dir den Weg. Folge meinem kleinen Licht.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Hier bist du aus dem Couloir hinaus. Zurück – die Steinmannli zeigen den Weg.': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Wuff! Wuff!': rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)
+  'Seilschaft': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Am Stahlseil über den Spalt ohne Sturz – und Lia vor dem Steinschlag gewarnt.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Biwakbuch {jahr}': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Das alte Buch des Biwaks. Die letzte Seite von {jahr} ist voller Regenflecken.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Am Morgen. Das Couloir über dem Gumpisee. Nebel.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ich geh schon mal vor. Maggie kommt mit, die kennt den Weg.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Lia? … Maggie? Ich sehe keine drei Meter weit!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Augen: nutzlos. Wärmebild: nicht nutzlos. MoveEye hat eins.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Schalte das Wärmebild von MoveEye ein (Aktion)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Im Wärmebild leuchtet, was warm ist: Menschen, Hunde – nicht der Nebel.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Finde Lia und Maggie im Nebel (Wärmebild)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Na endlich. Ich dachte schon, du gehst im Nebel verloren.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Du bist einfach abgehauen!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ich war fünf Meter vor dir. In Nebel-Metern sind das viele.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Auf Kurs': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Karte zeigt eine Linie durchs Couloir. Mit dem Kompass finden wir sie – auch ohne Sicht.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Geh auf Kurs durch den Nebel – nur nach dem Kompass': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Hier wird es steil. Felsstufen – und alte Bohrhaken!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ab hier seilen wir uns an. Ich sichere dich.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'An jedem Haken: erst einhängen, dann klettern. Sonst bleibst du am Seil hängen.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ich hänge mich nirgends ein. Ich schwebe.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Häng das Seil in den Haken und klettere die Stufen hinauf (Aktion)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Am Haken: Aktion = einhängen. Danach an der Kante: Aktion = hochklettern.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Gut gemacht. Jetzt kommt der Spalt – da hilft nur das Stahlseil an der Wand.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Am Stahlseil': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Quere am Stahlseil über den Spalt – an jedem Anker umhängen (Aktion)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Der schmale Absatz an der linken Wand. Vor jedem Anker: Aktion, dann weiter.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Geschafft! Und kein Blick nach unten.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Steinschlag! – Warnen!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Achtung – oben löst sich Fels!': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Maggie im Rucksack': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Maggie mag nicht mehr. Na komm – rein in den Rucksack.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Zusatzgewicht: sieben Komma vier Kilo. Moral der Truppe: steigend.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Wuff. (Bequem.)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Steig mit Maggie im Rucksack hinauf zur Schulter': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Das Biwak': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Das alte Biwak. Seit {jahr} hat sich hier wenig verändert.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Hier haben sie übernachtet. Toni und dein {bezug}.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Such im Biwak das alte Biwakbuch': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Drinnen, auf dem Brett an der hinteren Wand.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '{jahr}. Der Sturm kam schneller als gedacht.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Mein Knöchel … ich komme nicht weiter.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Bleib im Biwak, Toni. Ich steige ab und hole Hilfe. Ich komme zurück. Versprochen.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Ich warte. Wohin sollte ich auch gehen …': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Der Eintrag': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die letzte Seite. Ein anderer Name … die Bergrettung.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  '«Zwei Tage nach dem Sturm. Biwak leer. Toni nicht mehr da. Keine Spur.»': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Er ist nicht abgehauen. Er hat Hilfe geholt – und Toni war schon weg.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Und Toni dachte die ganze Zeit, er hätte ihn zurückgelassen.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Still': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Lia sagt lange nichts.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Witz zur Auflockerung: Was macht ein Biwak bei Nebel? … Nichts. Es steht da.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Verstanden. Ich bin dann mal still.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'So lange hat er geglaubt, er sei allein gelassen worden.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Zum Grat': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Nacht kommt. Über dem Biwak die Sterne.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Karte endet oben am Grat. Beim Sonnenaufgang.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Dann gehen wir in der Nacht. Mit Stirnlampen. Zusammen.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Die Böe hat dich erwischt! Zieh dich hoch (Springen tippen)!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ducken (C) oder festhalten (Aktion)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Böe!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Tippen! Immer wieder Springen / Greifen – nicht loslassen!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eins …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zwei …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Drei …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Jetzt!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zu spät – nochmal. Aktion, und dann genau beim «Jetzt!».': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Gipfelbox · {jahr}': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Für G.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  '«Sturm. Allein. Ich warte auf Toni.» – G., {jahr}': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Gipfelbuch Tschingelspitz': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Blechdose zwischen den Kristallen': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Grat beim Sonnenaufgang': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das Versprechen': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ende von Kapitel 5 – Fortsetzung folgt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Sturmfest': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Über den Grat im Wind, ohne dass dich eine Böe vom Fels gerissen hat.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Kristallkluft zusammen mit Lia geöffnet – wie es versprochen war.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zeichen am Steinmann': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zwei Linien und ein Kreuz, nur im Infrarot zu sehen – wie in der Schlucht.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Drittes Kartenstück': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das letzte Stück der Karte. Die Linie endet an der Gipfelbox.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Brief an Toni': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ein Brief des {bezug}s an Toni, {jahr} in die Gipfelbox gelegt. Darunter: Tonis Antwort.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Toni,': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'ich habe dich nicht zurückgelassen. Ich bin hinunter, um Hilfe zu holen – und als wir kamen, warst du fort.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Kluft habe ich verschlossen. Ich öffne sie nur mit dir. Das habe ich versprochen, und ich halte es.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wenn du das liest: Komm hinauf. Ich warte beim Steinmann. – G.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'ich habe deinen Brief gefunden, viele Jahre zu spät. Ich war zu stolz, und dann zu alt für den Grat.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Allein mache ich sie nicht auf. Das war unser Versprechen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Vielleicht schaffen es unsere Kinder. – Toni': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Für Toni und mich – und für die, die nach uns kommen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Nehmt nichts mit ausser dem Blick.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Geschichte für MoveEye Sim': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Mit {name}, Lia Arnold, Maggie und Blinki': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Und mit dem {bezug} – und Toni': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Musik: freie Stücke (Mehr › Über den Simulator › Musik und Stimmen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Stimmen: Piper (Thorsten, Kerstin)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Danke fürs Spielen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Nachtaufstieg': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Drei Uhr in der Nacht. Der Südgrat zum Tschingelspitz.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Hier sind sie hinauf, dein {bezug} und Toni. Im Sturm.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wetter: klar. Noch. Wind: zunehmend. Mein Vertrauen in «noch»: gering.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Steig über den Grat hinauf – die Stirnlampe zeigt den Weg': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Felsstufe. Da muss ich hoch.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Vor der Stufe: Aktion = hochklettern.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Grat im Wind': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Spürst du den Wind? Wenn eine Böe kommt: runter in die Hocke – oder halt dich am Fels fest.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ducken: C oder ✚ ↓. Festhalten: Aktion. Fliegen: nicht empfohlen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Geh über den Grat – bei jeder Böe ducken (C) oder festhalten (Aktion)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Kommt die Warnung, duck dich (C) oder halt dich fest (Aktion), bis die Böe vorbei ist.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Scharte. Nur ein paar Felszähne ragen heraus.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Spring über die Felszähne (Springen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Im Rhythmus: Springen, landen, gleich wieder springen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Weiter über den Grat – der Wind wird stärker': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Messerschneide. Einer nach dem anderen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Balanciere über die Messerschneide (Aktion)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Am Anfang der Schneide: Aktion. Dann vorwärts und mit links / rechts das Gleichgewicht halten.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Weiter zum Steinmann': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Halt dich fest! (Springen/Greifen immer wieder tippen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Lia packt zu': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ich hab dich! Ich lass nicht los!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Du … hast mich gehalten.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Diesmal lässt niemand jemanden zurück.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Puls: hoch. Seilschaft: bestätigt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Schutz beim Steinmann': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Da vorne – der Steinmann! Dahinter ist Schutz!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Duck dich zum Steinmann – dort ist Schutz vor dem Sturm': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Hinter dem Steinmann. Der Sturm tobt über den Grat.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Gewitterzelle zieht nach Osten ab. Noch zwanzig Minuten. Dann: Sterne.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Hier hat er gewartet, oder? Nach dem Sturm. Auf Toni.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  '{jahr}. Am Morgen nach dem Sturm.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Toni ist fort. Aber das Versprechen bleibt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das letzte Stück der Karte lege ich hierher. Wer es findet, findet auch den Weg.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das dritte Kartenstück': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zwei Linien und ein Kreuz. Sein Zeichen sieht man nur im Infrarot.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Schalte das IR-Licht von MoveEye ein (Aktion beim Steinmann)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Untersuche das Zeichen am Fuss des Steinmanns': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Da – hinter dem Stein ist ein Spalt. Zu eng für meine Hand.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Lass Maggie suchen (Aktion beim Zeichen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Maggie hat die bessere Nase – und die kleineren Pfoten.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das dritte Stück! Jetzt ist die Karte ganz.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Linie endet nicht am Gipfel … sie führt zur Gipfelbox.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ziel gespeichert. Gipfel: 55 Höhenmeter. Licht: in einer Stunde.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Gipfelbox': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Steig hinauf zum Gipfel': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Zwei Felsstufen noch – Aktion an der Kante.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Der Tschingelspitz. Zweitausendzweihundertzweiundfünfzig Meter. Noch ist es dunkel.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Gipfelbox. Mach du sie auf.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Öffne die Gipfelbox beim Kreuz': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Toni, ich habe dich nicht zurückgelassen. Ich bin hinunter, um Hilfe zu holen – und als wir kamen, warst du fort.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Kluft habe ich verschlossen. Ich öffne sie nur mit dir. Das habe ich versprochen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wenn du das liest: Komm hinauf. Ich warte beim Steinmann.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Da ist noch ein Umschlag. «Für G.» – andere Schrift.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das ist Tonis Schrift. Er war hier. Viele Jahre später.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  '«Allein mache ich sie nicht auf. Das war unser Versprechen. Vielleicht schaffen es unsere Kinder.»': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Er hat es nie jemandem erzählt. Nicht einmal mir.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ich sage jetzt nichts. Das ist mein Beitrag.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Warten aufs Licht': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Im Osten wird der Himmel blau. Noch eine halbe Stunde.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Setz dich zu Lia und warte aufs Licht (X oder ✚ ←: sitzen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Neben Lia, mit Blick nach Osten. Sitzen: X (Controller ✚ ←).': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Toni hat immer gesagt, auf einem Gipfel redet man nicht. Man wartet.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Mein {bezug} hat genau das Gleiche gesagt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Vielleicht haben sie es voneinander.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  '(Maggie legt den Kopf auf deine Knie.)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Sonnenaufgang': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Und dann kommt das Licht.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Siehst du? Genau dafür sind sie hier hinauf.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Sonnenaufgang. Ich habe ihn aufgezeichnet. Für alle Fälle.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Schreibt euren Eintrag ins Gipfelbuch (Aktion bei der Gipfelbox)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Unter seinen Eintrag schreiben wir unseren.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'G plus T. Und darunter: L plus {name}.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Mach ein Gipfelfoto mit MoveEye (Foto-Knopf oder P)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Maggie, komm her. Das hier hat Toni als junger Bergführer bekommen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Für die tapferste Bergführerin vom ganzen Grat.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wuff! (Sehr stolz.)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Und jetzt: die Kluft. Zusammen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Kristallkluft': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Geht hinunter in die Westflanke – dorthin zeigt die Karte': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Eine Felsrippe – und ein Spalt, zugemauert. Mit Steinen, ganz genau gesetzt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das hat er gemacht. Damit es keiner allein öffnet.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Unten in der Mauer ist ein Loch. Zu klein für euch. Genau richtig für einen Terrier.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Steuere Maggie durch das Loch in der Mauer': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Unten in der Mauer, in der Mitte – das kleine Loch!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Drinnen bellt Maggie. Es hallt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Echo: acht Meter mal fünf. Ein Hohlraum. Und Maggie bringt … einen Kristall.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Dann machen wir sie jetzt auf. Zusammen. Auf drei.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Öffnet die Mauer zusammen: Aktion, wenn Lia «Jetzt!» ruft': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Vor der Mauer: Aktion – und dann genau beim «Jetzt!» noch einmal.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Die Steine fallen. Und das erste Licht des Tages fällt in die Kluft.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Oh …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Der Schatz': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Geh in die Kristallkluft': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Kristalle. Hunderte. Klar wie Eis, und im Morgenlicht golden.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Für Toni und mich – und für die, die nach uns kommen. Nehmt nichts mit ausser dem Blick.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das ist der Schatz. Nicht die Kristalle. Dass sie es beide gehalten haben.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Das Versprechen.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Maggie schnüffelt an der hinteren Wand. Ihr Fell bewegt sich.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Luftzug aus der Wand. Drei Grad kälter. Dahinter ist kein Berg.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ein Gang. Ganz hinten … ist Licht.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Ich bleibe hier. Mit dem Schatz. Und diesmal warte ich wirklich.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Wechseln': rm: Kapitel 6 30.11.2026 (Korrekturlesen)
+  'Fotografieren': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Figur / Maggie': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
+  'Figur / Maggie wechseln (H)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Du bist Maggie · «Wechseln» = zurück · Aktion = holen / festbeissen': rm: Kapitel 6 30.11.2026 (Korrekturlesen)
+  'Du bist Maggie · H / «Wechseln» = zurück · Aktion = holen / festbeissen · Leertaste = springen · C = schnüffeln': rm: Kapitel 6 30.11.2026 (Korrekturlesen)
+  'Maggie zuerst – sie passt besser durch.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu niedrig. Kriechen! (C – zweimal; Handy: Ducken)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu eng. Seitwärts durchzwängen (Aktion).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu kurz gesprungen! … zurück.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Lücke! Nur mit einem Sprung (Leertaste).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu breit zum Springen. Das Brett liegt drüben.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hier ist der Vorhang dünn. Ducken (C) – dann an der Wand entlang.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Brrr! Da ist der Vorhang dick. Klatschnass – zurück.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Grün und glatt! … zurück. Nur die hellen Steine.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinmannli %d / 12': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Gefunden! Maggie hat die Dose.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Festbeissen, Maggie – und ziehen!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Grrr – sie hat das Seil! Sie zieht!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tier-Album: %s (%d / 12)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu schnell – das Tier ist weg. Es kommt wieder, wenn du leise bist.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Skizze · Seite 4': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ducken und still sein …': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da – eine Hirschkuh mit Kalb. Und ein Fuchs, der Mäuse springt. Foto!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kalte Luft. Und darüber – sein Zeichen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Sackgasse. Nach einem Meter ist Schluss.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Viel zu eng. Maggie schnuppert – und kommt mit einem Spinnennetz auf der Nase zurück.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Steine und oben ein Zeiger. Das ist seins.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rund und unordentlich. Einfach Schutt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hopp – runter mit dir.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie, such die Spur!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '%s Armlängen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ducken, Maggie bei Fuss, und ganz still sein. Zwanzig Sekunden.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Komm, Maggie. Ich trag dich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie – hol das Seil!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hallo! … hallo … hallo …': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Dreh dich, bis die Skizze passt – und such den Platz': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Einfach sitzen. Und schauen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Warten. Die Sonne wandert zum Riedspitz.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Noch nicht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Mein Infrarot ist ratlos. Das ist neu.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Nur Fels. Schöner Fels. Aber nur Fels.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Foto: %s': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das versteckte Tal': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ende von Kapitel 6 – Fortsetzung folgt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Wärmebild ein / aus': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Diesen Riss nehmen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Stirnlampe ein / aus': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seitwärts durchzwängen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinmannli ansehen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie hinunterheben': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Baum umarmen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Still sein und schauen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie, hol das Seil!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie auf den Arm nehmen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Laut rufen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Skizze hochhalten': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Auf die Steinbank sitzen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Warten, bis die Sonne den Riedspitz berührt': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Wand untersuchen': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Leise Pfoten': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kein Tier aufgescheucht – nie gerannt, wenn Tiere nah waren.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinmannli-Leser': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Alle 12 Steinmannli des {bezug}s gefunden.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinter dem Vorhang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Durch den Zweiten Fall, ohne nass zu werden.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Trockene Pfoten': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'In der Schlucht kein Fuss und keine Pfote im Wasser.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Talhüter': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Alles fotografiert, nichts mitgenommen. Das Tal bleibt, wie es ist.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 1': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'In einer Blechdose in der Ritze. Maggie hat sie geholt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 2': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Unter dem Steinmannli auf der Kanzel.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 3': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Unter den Wurzeln der dicksten Arve.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 4': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinter dem Wasserfall, in der trockenen Nische.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die letzte Tagebuchseite': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Rastplatz, unter dem überhängenden Block.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«{jahr}. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo. Ich bin dem Zug nachgekrochen. Was ich gefunden habe, schreibe ich nicht auf. Ich zeichne nur mein Zeichen – und Steinmannli, wie nur ich sie baue: drei Steine, und oben ein kleiner Zeiger.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Ein Jahr nach {jahr}. Ich bin wieder hier. Ich habe niemandem davon erzählt, nicht einmal Toni hätte ich es erzählt, glaube ich. Ein Ort, den keiner kennt, gehört den Tieren. Wenn ich ihn verrate, kommen Wege. Dann Bänke. Dann Leute. Dann gehen die Tiere. Also schweige ich – und schaue.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rückseite: «Mein Zeichen ist in der dicksten Arve, auf meiner Augenhöhe. Sie wird wachsen – mein Zeichen nicht.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Diese Arve war schon alt, als mein Grossvater geboren wurde. Der Tannenhäher pflanzt sie, ohne es zu wissen: er versteckt die Nüsschen und vergisst ein paar. Hundert Jahre später steht ein Baum. Ich habe gelernt: die besten Dinge hier hat niemand geplant. Darum plane ich hier nichts.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Rand: «In der Schlucht: nur auf die hellen Steine. Die dunklen sind grün und glatt.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Hinter dem Wasser ist es so laut, dass man nichts mehr denkt. Hier sitze ich manchmal eine Stunde. Ich habe an Toni gedacht. Ich hätte ihm dieses Tal so gern gezeigt. Aber ein Versprechen ist ein Versprechen – und ein Geheimnis ist ein Geheimnis. Ich glaube, er hätte es verstanden. Ich hoffe es.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rückseite: eine Bleistiftskizze – der Talschluss, der dünne Wasserfall genau zwischen zwei Zacken, links vorne ein grosser Block.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Wer das hier liest, hat meine Karte, meine Steinmannli und meine Dose gefunden. Dann bist es du, {name}. Ich habe dieses Tal nie jemandem gezeigt. Nicht, weil ich es für mich wollte – sondern weil es niemandem gehört. Ich habe hier nie etwas mitgenommen: keinen Kristall, keine Blume, keinen Stein. Nur Bilder im Kopf. Mach es auch so. Schau, so lange du willst. Und dann geh leise wieder. Am Ende des Tals habe ich etwas gefunden, das ich nicht verstehe. Vielleicht verstehst du es. Geh hin, wenn die Sonne den Riedspitz berührt. – Dein {bezug}»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rauchquarz': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Druse mit Rauchquarz. Sie bleibt, wo sie ist. Wir nehmen nur das Bild mit.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Gemsband-Kanzel': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da unten die Klamm. Da kommt niemand herein. Darum ist das Tal leer.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Arvenzapfen mit Tannenhäher-Loch': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Tannenhäher war schneller.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Vorratskammer einer Maus': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Arvennüsschen, ordentlich gestapelt. Ordentlicher als mein Speicher.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Moosblock': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Lichtung unter dem Moosblock. Ein guter Platz zum Schauen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steg-Brett mit Seil': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Brett des {bezug}s. Das Seil hat er selbst geknüpft.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Kristallader. Sie glitzert nur, wenn die Sonne in die Schlucht scheint.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Aussicht über die Wiese': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Von hier oben: Murmeltiere überall. Und keiner von ihnen hat uns bemerkt. Glaube ich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ammonit': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Ammonit im Kalk. Hier war einmal Meer.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seelilien-Stielglieder': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kleine Steinscheiben im Bachkies: Seelilien. Noch mehr Meer.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Blechbecher': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Sein Becher. Am Haken, wo er ihn hingehängt hat.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kerben im Fels': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Dreiundzwanzig Striche. Dreiundzwanzig Sommer.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Talschluss': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das ganze Tal im Abendlicht. Kein Weg, kein Dach, kein Zaun.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Fluorit': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein grüner Fluorit im Blockschutt. Schön. Und er bleibt hier.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinbock (weiss)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tannenhäher': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Rothirsch': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Wasseramsel': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Kluft': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Morgen nach dem Sonnenaufgang. Die Kristallkluft. Das Versprechen ist eingelöst.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da hinten zieht es. Spürst du das?': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Luftzug, 3 Grad kälter. Hinter dieser Wand ist kein Berg. Da ist … draussen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Geh du. Es ist die Karte von deinem {bezug}. Ich bleibe hier – und diesmal warte ich wirklich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Und wenn ich nicht zurückkomme?': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Dann komme ich dich holen. Zu langsam bist du ja.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Luftzug': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Risse, alle gleich dunkel. Aber nur einer führt irgendwohin.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Welcher Riss ist der Gang? Wärmebild und IR-Licht von MoveEye helfen (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kalte Luft ist im Wärmebild dunkel. Und der {bezug} hat immer ein Zeichen hinterlassen – im IR-Licht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der mittlere Riss. Dunkel im Wärmebild, und darüber zwei Linien und ein Kreuz.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der hier. Kalte Luft – und sein Zeichen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Breite: vierzig Zentimeter. Für dich knapp. Für Maggie: eine Autobahn.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie zuerst': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie zuerst: schick sie in den Riss (Aktion) – oder steuere sie selbst (H / Pfote)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Riss: Aktion = «Maggie, such!». Oder Taste H (Handy: Pfote) – dann steuerst du Maggie selbst.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Blechdose! Gut gemacht, Maggie.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '{jahr}. Als ich die Kluft verschlossen habe, hat die Kerze geflackert. Luft, die von hinten kommt, kommt von irgendwo.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Was ich gefunden habe, schreibe ich nicht auf. Ich zeichne nur mein Zeichen – und Steinmannli, wie nur ich sie baue: drei Steine, und oben ein kleiner Zeiger.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Gang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Stirnlampe an. Und wo es niedrig wird: kriechen (C, Handy: Ducken).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kriech durch den Gang nach Westen – zur hellen Stelle': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu niedrig zum Gehen: zweimal C (Handy: Ducken, dann Kriechen).': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seitwärts durch den Spalt hinaus (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Ende: Aktion = seitwärts durchzwängen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Draussen. Und so still.': rm: K6 ohne Nebel 02.12.2026 (Korrekturlesen)
+  'Sonne, kein Wind, kein Netz. Perfektes Wetter, um verloren zu gehen.': rm: K6 ohne Nebel 02.12.2026 (Korrekturlesen)
+  'Jemand war hier. Jemand mit vier Beinen und keiner Stirnlampe.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Folge den Steinmannli dem Felsband entlang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Steine und ein Zeiger. Der Zeiger zeigt, wohin es geht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Welches Steinmannli?': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Steinhaufen. Nur einer ist von ihm.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Welches Steinmannli ist vom {bezug}? Sieh sie dir an (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Tagebuchseite 1: drei Steine, und oben ein kleiner Zeiger.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das vorne am Hang. Genau drei Steine, oben der längliche.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Steine und ein Zeiger. Er zeigt das Band hinunter.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Weiter, wohin der Zeiger zeigt': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der erste Blick': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie … schau dir das an.': rm: K6 ohne Nebel 02.12.2026 (Korrekturlesen)
+  'Unten ein grünes Tal. Dunkler Arvenwald, ein silberner Bach, Wasserfälle, eine Wiese voller Blumen. Kein Weg, kein Dach, kein Zaun.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Und da steht er. Weiss wie Schnee. Er rennt nicht weg.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein weisser Steinbock. Wahrscheinlichkeit: sehr klein. Ich mache ein Foto, bevor er es sich anders überlegt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Unter dem Steinmannli auf der Kanzel liegt etwas': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Dose unter dem Steinmannli, ganz vorne auf der Kanzel.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Jahr nach {jahr}. Ich bin wieder hier. Ich habe niemandem davon erzählt, nicht einmal Toni hätte ich es erzählt, glaube ich.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Ort, den keiner kennt, gehört den Tieren. Wenn ich ihn verrate, kommen Wege. Dann Bänke. Dann Leute. Dann gehen die Tiere. Also schweige ich – und schaue.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Er hat es geheim gehalten. Nicht für sich. Für die Tiere.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Stufe': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steig das Band hinunter bis zur hohen Felsstufe': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zu hoch für Maggie.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Heb Maggie die hohe Stufe hinunter (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ganz vorne an der Kante: Aktion = «Maggie hinunterheben».': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Spring selbst hinunter (Leertaste)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Gemsband': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Band ist abgebrochen. Der Steinbock wartet, bis man ihm folgt – dann geht er voraus, über ein schmales Gemsband.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da? Das ist ja kaum breiter als mein Fuss.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steinböcke haben vier Füsse. Du hast zwei und mich. Ich helfe beim Zuschauen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Lass Maggie die Spur des Steinbocks suchen (Aktion – oder als Maggie: C schnüffeln)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Nah am Bruch: Aktion = «Maggie, such die Spur!».': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Folge der Spur – über die Lücke springen (Leertaste)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Langsam an die Kante. Dann ein kleiner Sprung über die Lücke.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Geschafft. Und unten: Wald.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinunter zum Wald': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Moos wie ein Teppich. Stämme wie Brücken. Arven, älter als jede Karte.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Lautstärke: null Komma nichts. Ich flüstere ab jetzt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Balanciere über den liegenden Stamm': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Stamm: Aktion = balancieren. Gegensteuern mit A / D.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Finde die dickste Arve – miss sie mit «Baum umarmen» (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seite 2, Rückseite: in der dicksten Arve. Umarme jede – zähl die Armlängen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Bäume wachsen oben. Unten werden sie nur dicker. Ich habe das nachgeschlagen. Die Bäume nicht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die grosse Arve unten am Waldrand.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Vier Armlängen. Die dickste. Und auf meiner Augenhöhe … unter dem Moos: sein Zeichen!': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie, such unter den Wurzeln! (Aktion an der Arve)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie gräbt, wenn du sie lässt – Aktion an der Arve, oder steuere sie selbst.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Diese Arve war schon alt, als mein Grossvater geboren wurde. Der Tannenhäher pflanzt sie, ohne es zu wissen: er versteckt die Nüsschen und vergisst ein paar.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hundert Jahre später steht ein Baum. Ich habe gelernt: die besten Dinge hier hat niemand geplant. Darum plane ich hier nichts.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Waldrand': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Weiter zum Waldrand': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Auf dem Moosblock kann man still sein und schauen – wenn du willst.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Fels steht er wieder und schaut zurück. Als wollte er sagen: hier entlang.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Brett': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Schlucht. Türkise Gumpen, Gischt, Moos. Um Mittag scheint die Sonne bis auf den Grund.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Spalt. Und drüben liegt ein Brett – mit einem Seil dran.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Anderthalb Meter. Für Maggie ein Hüpfer. Für das Brett: ein Problem.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie springt hinüber und holt das Brett am Seil (Aktion – oder als Maggie: springen, dann Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Spalt: Aktion = «Maggie, hol das Seil!». Als Maggie: Leertaste über den Spalt, dann am Seil Aktion.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Über das Brett': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Steg': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Gumpe von Wand zu Wand. Nur ein Brett an der Wand. Maggie traut sich nicht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Nimm Maggie auf den Arm (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Trag Maggie über den Steg – langsam, im Gleichgewicht': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Brett: Aktion = balancieren. Gegensteuern mit A / D.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Helle Steine': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Seite 3, am Rand: nur auf die hellen Steine. Die dunklen sind grün und glatt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Über die Gumpe – nur auf die hellen Steine (Leertaste)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hell, hell, hell, hell. Die dunklen sind voller Algen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Erste Fall': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Erste Fall. Kein Weg daneben – nur das Band an der Felsrippe.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Steig an der Felsrippe neben dem Fall hinauf': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Links, das schmale Band an der Wand. Immer an der Wand bleiben.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Oben. Und Maggie – natürlich schon da.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Weiter die Schlucht hinauf': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Wer hoch in der Wand einen warmen Fleck sucht: Wärmebild. Nur zum Schauen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Vorhang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kein Weg links. Kein Weg rechts.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Da kommt der Steinbock über die nassen Felsen herunter – und verschwindet im Wasserfall.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Drei Sekunden später steht er oben am Rand, tropfnass, und schaut herunter.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Er hat es uns vorgemacht. Ich mache es nicht nach. Ich bin nicht wasserdicht. Ich bin im Rucksack.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Wo ist der Vorhang dünn? Das Wärmebild zeigt den Hohlraum (Aktion) – dann geduckt hindurch': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Im Wärmebild: der dunkle, kühle Streifen. Dort ist hinter dem Wasser Luft.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Band rechts hinauf, ganz am Ende ducken und an der Wand entlang hinter das Wasser.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinter dem Wasser: eine trockene Nische. Ein Steinmannli, das seit Jahren kein Mensch gesehen hat.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'In der Nische liegt eine Dose': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hinter dem Wasser ist es so laut, dass man nichts mehr denkt. Hier sitze ich manchmal eine Stunde. Ich habe an Toni gedacht.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ich hätte ihm dieses Tal so gern gezeigt. Aber ein Versprechen ist ein Versprechen – und ein Geheimnis ist ein Geheimnis. Ich glaube, er hätte es verstanden. Ich hoffe es.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Durch die Rinne neben der Astleiter hinauf auf die Talstufe': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Links in der Rinne hinauf – die Äste an der Wand hat der {bezug} gebaut.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Alpwiese': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Eine Wiese, die noch nie gemäht wurde. Murmeltiere. Gämsen ganz nah. Hinten der Talschluss, ein dünner Wasserfall aus grosser Höhe.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ich schlage eine Pause vor. Und dann die Skizze von Seite 4.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Such den Platz, an dem die Skizze passt (Aktion: Skizze hochhalten)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Wasserfall genau zwischen zwei Zacken – und links vorne ein grosser Block.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Maggie riecht etwas. Alten Rauch. Folg ihr.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Hier passt es! Und der Block da vorne – darunter ist etwas.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zum Block mit dem Überhang': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ein Feuerring, lange kalt. Ein Blechbecher an einem Haken. Eine Steinbank. Kerben im Fels – ein Strich für jedes Jahr.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Fünfzehn Meter. Er liegt im Gras und käut wieder. Bitte jetzt niemand rennen.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Unter dem Überhang: die letzte Dose': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '«Wer das hier liest, hat meine Karte, meine Steinmannli und meine Dose gefunden. Dann bist es du, {name}.»': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ich habe dieses Tal nie jemandem gezeigt. Nicht, weil ich es für mich wollte – sondern weil es niemandem gehört.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Ich habe hier nie etwas mitgenommen: keinen Kristall, keine Blume, keinen Stein. Nur Bilder im Kopf. Mach es auch so. Schau, so lange du willst. Und dann geh leise wieder.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Ende des Tals habe ich etwas gefunden, das ich nicht verstehe. Vielleicht verstehst du es. Geh hin, wenn die Sonne den Riedspitz berührt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Vor vielen Jahren. Der {bezug} als junger Mann, ein Stück Käse, die Bank.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Zwanzig Meter weiter steht ein junger weisser Steinbock. Er macht kein Foto. Er schaut nur.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Setz dich auf die Steinbank (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Die Steinbank am Feuerring: Aktion = sitzen. Maggie legt sich hin.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Talende': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Am Ende des Tals. Wenn die Sonne den Riedspitz berührt.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Über den Blockschutt zum letzten Steinmannli vor der Wand': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das Steinmannli vor der hellen Kalkwand, am Seeli.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Warte hier, bis die Sonne den Riedspitz berührt (Aktion)': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Aktion = warten. Die Zeit läuft schneller.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das letzte Licht streift flach über die Wand.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Und Linien erscheinen, die vorher niemand gesehen hat. Ein Kreis, drei Punkte, ein Strich nach oben.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Das ist nicht von ihm.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Daneben, klein, eine Kerbe: «G». Er war hier. Aber das Zeichen ist nicht von seiner Hand.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Kein Treffer in meinen Daten. Kein Treffer im Internet. Kein Internet.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der Steinbock steigt über ein Band in der Wand hinauf. Auf halber Höhe bleibt er stehen, schaut zurück – und ist weg.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Der {bezug} hatte recht. Manche Dinge versteht man nicht an einem Tag.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  '<%d Bytes %s>': technisch (Log)
+  'request %d': technisch (Log)
+  'KI-Trainingsdaten': GitHub-Release-Titel – nicht umhüllen
+  'Trainingspakete aus dem Simulator (YOLO-ZIP). Das Training (Actions → KI-Modell) holt alle ZIPs von hier.': GitHub-Release-Text – nicht umhüllen
+  'Schau auf den Pfeil oben: er zeigt dir, wohin es weitergeht.': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
+  'Hängst du fest? Im Pausenmenü (Esc) kannst du zum nächsten Ziel springen.': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
+  'Zum nächsten Ziel springen': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
+  'Head camera (NoIR)': Kameraname an MoveEye (/info) – nicht umhüllen
+  'Wohnwagen-Tür': Sensorname an MoveEye (/info) – nicht umhüllen
+  'Gas Wohnwagen': Sensorname an MoveEye (/info) – nicht umhüllen
+  'Lockvogel erlaubt (lockt die Kamera weg, Teampunkte)': rm: Lockvogel
+  'Stimmen: Piper (MIT) mit der Stimme «Thorsten» (Thorsten-Voice, CC0)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Musik und Stimmen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n': technisch (HTTP) – nicht umhüllen
+  '&vo=1': technisch – nicht umhüllen
+  'Browser (WebGL 2)': rm automatisch
+  'kein Fortschritt': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'zu schwer': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Geländestufe': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Lernen: aus': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Lernen: wartet auf ein Hindernis': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  '%d gemerkt': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Versuch %d': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'neu aufstellen': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Bestes: noch kein Erfolg': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Bestes: %s · %.1f s · %.2f Wh · Kipp-Reserve %d %%': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Zu schwer: nach %d Versuchen wird es umgangen': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Letzter Versuch: %s': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Stillstand': rm: «fermà» (Korrekturlesen)
+  '%s: «%s» wird gesendet, steht aber nicht in schnittstelle.json': Entwickler-Meldung (Log) – nicht umhüllen
+  '%s: «%s» steht in schnittstelle.json, wird aber nicht gesendet': Entwickler-Meldung (Log) – nicht umhüllen
+  'control: MoveEye braucht «%s», main.gd _control kennt es nicht': Entwickler-Meldung (Log) – nicht umhüllen
+  'Schnittstelle: OK (%d Antwort-Felder, %d Info-Felder, %d Aktionen wie in schnittstelle.json)': Log-Zeile, die Tests suchen («Schnittstelle: OK») – nicht umhüllen
+  'Schnittstelle: ': Log-Zeile – nicht umhüllen
+  '-Servo blockiert': dynamisch angehängt («Schwenk»+…) – Phase 2: ganze Vorlage
+  'kein JSON': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'falscher Kanal': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Commit fehlt': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'keine Dateien': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Datei-Eintrag': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Dateiname %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Prüfsumme %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Grösse %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Plattform %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Datei fehlt': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'falsche Grösse': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Prüfsumme stimmt nicht': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Testversion: %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Testkanal aktiv – normale Updates erst nach «Zur letzten Version zurück».': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  '🧪 Testversion – nicht signiert, nur zum Ausprobieren': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Den Testkanal gibt es nur für Windows und Linux (PC).': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Hole die Angaben der Testversion …': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Die Anfrage liess sich nicht starten.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Keine Testversion gefunden (GitHub antwortet %s).': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Die Angaben der Testversion sind ungültig (%s).': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Für dieses System gibt es keine Testversion.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Diese Testversion läuft schon (%s).': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Testversion %s\nZweig: %s · Commit: %s\nGebaut: %s\nGrösse: %.1f MB\n\nNicht signiert – nur zum Ausprobieren. Die jetzige Version bleibt als Sicherung («⏪ Zur letzten Version zurück»).': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Installieren': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Der Download liess sich nicht starten.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Lade die Testversion …': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Download abgebrochen (%s / %s).': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Prüfe Grösse und Prüfsumme …': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Die Datei wurde nicht benutzt: %s.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Installieren ging nicht: %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Die Sicherung der jetzigen Version liess sich nicht anlegen.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Es gibt keine Sicherung einer früheren Version.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Zurück zur Version vor der Testversion? Der Simulator startet danach neu.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Die laufende Datei lässt sich nicht ersetzen. Läuft der Simulator zweimal?': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Die Sicherung lässt sich nicht zurücklegen.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  '🧪 Neuste Testversion holen': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Testversion – nicht signiert, nur zum Ausprobieren': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  '⏪ Zur letzten Version zurück': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'läuft: %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  '🧪 Testversionen: oben «Experte» wählen.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  'Im Browser: die Seite bringt die neue Version': rm automatisch
+  '!Download liess sich nicht starten.': «!» am Anfang ist ein Fehler-Merker (behalten)
+  'MoveEye Sim · 3D %s': Gerätename an MoveEye (/info) – nicht umhüllen
+  'Wide camera (NoIR Wide)': Kameraname an MoveEye (/info) – nicht umhüllen
+
+Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {name} machen:
+  abenteuer_action.gd:365  'fertig'
+  abenteuer_figuren.gd:700  'fertig'
+  abenteuer_figuren.gd:785  'nein'
+  abenteuer_figuren.gd:795  'nein'
+  abenteuer_figuren.gd:808  'ja'
+  abenteuer_figuren.gd:808  'nein'
+  ferienpark_leben.gd:925  'fertig'
+  ferienpark_leben.gd:992  'fertig'
+  figur_pflicht.gd:76  'fertig'
+  figur_pflicht.gd:195  'fertig'
+  kit_k5.gd:617  'fertig'
+  kit_k5.gd:668  'fertig'
+  maggie_story.gd:412  'fertig'
+  maggie_story.gd:1298  'Mit'
+  maggie_vorfuehrung.gd:594  'fertig'
+  maggie_vorfuehrung.gd:962  'ja'
+  maggie_vorfuehrung.gd:962  'nein'
+  maggie_vorfuehrung.gd:1514  'ja'
+  maggie_vorfuehrung.gd:1514  'nein'
+  maggie_vorfuehrung.gd:1549  'Vorführung «Maggie und der Bergkristall» – %s – %s\n'
+  maggie_vorfuehrung.gd:1552  '\nBLOCKIERT:\n'
+  protokoll.gd:72  'aus'
+  protokoll.gd:73  'Tunnel: '
+  protokoll.gd:73  'aus'
+  protokoll.gd:75  'Szene: '
+  protokoll.gd:77  'Wetter: '
+  protokoll.gd:79  'Testlauf zu Ende · '
+  protokoll.gd:84  'Spielrunde: '
+  protokoll.gd:84  'fertig'
+  protokoll.gd:84  'läuft'
+  protokoll.gd:86  'Update: '
+  protokoll.gd:90  'Grafik: '
+  protokoll.gd:92  'Kinder-Modus '
+  protokoll.gd:92  'aus'
+  protokoll.gd:92  'ein'
+  protokoll.gd:128  'Godot: '
+  protokoll.gd:131  'Godot: '
+  spieltest.gd:146  'aus'
+  spieltest.gd:271  'aus'
+  spieltest.gd:367  'fertig'
+  spieltest.gd:506  'fertig'
+  spieltest.gd:544  'fertig'
+  spieltest.gd:568  'fertig'
+  spieltest.gd:616  'fertig'
+  spieltest.gd:648  'fertig'
+  spieltest.gd:984  'fertig'
+  spieltest.gd:1197  ' (%d× Programm zu)'
+  spieltest.gd:1198  ' → Anfang oder diese Stelle anschauen'
+  spieltest.gd:1281  '# Spieltest-Bericht MoveEye-Simulator\n\n'
+  spieltest.gd:1282  'Erstellt %s · Simulator %s%s · %d Runden · beobachtet seit %s\n\n'
+  spieltest.gd:1283  ' · Lite'
+  spieltest.gd:1284  'Nur dieser PC. Keine Passwörter, keine Spielernamen, keine Einstellungen. Zeiten = aktive Zeit.\n\n'
+  spieltest.gd:1286  '## %s (%d Runden)\n\n'
+  spieltest.gd:1288  '- Noch nichts Auffälliges.\n'
+  spieltest.gd:1291  '\n| Start | Einheit | Min. | Ergebnis | Tipps | Falsch | Umwege | Erwischt | Fest | Kreis | Ruckeln s | Bewertung |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n'
+  spieltest.gd:1306  'Noch keine Runden notiert.\n\n'
+  spieltest.gd:1323  'Spieltest-Daten aus dem MoveEye-Simulator (Mehr → Entwickler → Spieltest).\nbericht.md = Zusammenfassung mit Vorschlägen, runden/ = Rohdaten (JSON pro Runde).\nVersion %s.\n'
+  trailer.gd:455  'an'
+  trailer.gd:500  'fertig'
+  trailer.gd:592  'fertig'
+  trailer.gd:872  'fertig'
+  trailer.gd:905  'fertig'
+  trailer.gd:1036  'fertig'
+  trailer.gd:1116  'fertig'
+  zwei_bausteine.gd:617  'fertig'
+  zwei_bausteine.gd:1435  ' %.1f kg'
+  gamewiz.gd:63  ' (wird hingestellt)'
+  gamewiz.gd:66  'keine'
+  gamewiz.gd:71  'aus'
+  gamewiz.gd:471  ' ⚠ Nur Simulator: braucht einen drehbaren Kopf oder den Mover.'
+  gamewiz.gd:473  ' ⚠ MoveEye ist gerade nicht verbunden.'
+  gamewiz.gd:522  ' – 💡 Licht und 📢 Sirene'
+  gamewiz.gd:552  'nein'
+  gamewiz.gd:553  'nein'
+  gamewiz.gd:554  'nein'
+  gamewiz.gd:566  ' (mit den Spielern, die jetzt dabei sind)'
+  gamewiz.gd:581  'ja'
+  gamewiz.gd:581  'nein'
+  gamewiz.gd:784  '⚠ Nicht übernommen: '
+  gamewiz.gd:1128  'Wie letztes Mal: '
+  gamewiz.gd:1227  ' Regeln (%d)'
+  web_moveeye.gd:24  'aus'
+  web_moveeye.gd:88  'aus'
+  web_moveeye.gd:88  'nein'
+  web_moveeye.gd:134  'aus'
+  web_moveeye.gd:136  'aus'
+  karte.gd:250  ' – ist der PC mit dem Internet verbunden?'
+  karte.gd:250  'Karte: '
+  karte.gd:335  'Nichts gefunden'
+  karte.gd:403  ' (beim ersten Mal etwa eine Minute, danach ist der Ort gespeichert)'
+  karte.gd:480  '3D-Gebäude von swisstopo: '
+  karte.gd:481  'aus'
+  karte.gd:481  'nicht geladen – '
+  karte.gd:506  'Dazu kommen: '
+  karte.gd:514  'ja'
+  karte.gd:514  'keine'
+  web.gd:33  'an'
+  web.gd:33  'ja'
+  abenteuer_moveeye.gd:136  'offen'
+  abenteuer_moveeye.gd:142  'offen'
+  abenteuer_moveeye.gd:251  'offen'
+  abenteuer_moveeye.gd:253  'offen'
+  abenteuer_moveeye.gd:255  'offen'
+  abenteuer_moveeye.gd:264  'offen'
+  abenteuer_moveeye.gd:324  'offen'
+  abenteuer_moveeye.gd:386  'offen'
+  abenteuer_moveeye.gd:1062  'offen'
+  abenteuer_moveeye.gd:1101  'offen'
+  abenteuer_moveeye.gd:1129  'offen'
+  abenteuer_moveeye.gd:1307  'offen'
+  abenteuer_moveeye.gd:1308  'offen'
+  abenteuer_moveeye.gd:1308  'offen'
+  bergtal_horror.gd:53  'offen'
+  bergtal_horror.gd:72  'offen'
+  bergtal_horror.gd:1294  'Fertig'
+  erkunden_hund.gd:1096  'offen'
+  erkunden_hund.gd:1128  'offen'
+  abenteuer_raetsel.gd:880  'Neu: '
+  abenteuer_raetsel.gd:889  'Gegenstände: '
+  abenteuer_rucksack.gd:218  'keine Wunschliste: '
+  abenteuer_rucksack.gd:424  ' und '
+  abenteuer_rucksack.gd:480  'Fertig'
+  quality.gd:113  ' und '
+  erkunden_gestalten.gd:140  'Fertig'
+  erkunden_gestalten.gd:181  'an'
+  erkunden_gestalten.gd:181  'aus'
+  fenster_waechter.gd:14  'Fertig'
+  fenster_waechter.gd:14  'Zu'
+  tour.gd:188  'Fertig'
+  werkstatt_daten.gd:195  'Fertig'
+  werkstatt_daten.gd:195  'Fertig'
+  werkstatt_daten.gd:241  'ohne'
+  werkstatt_daten.gd:254  'ohne'
+  abenteuer_stimme.gd:32  'an'
+  abenteuer_stimme.gd:32  'aus'
+  abenteuer_stimme.gd:34  'an'
+  abenteuer_stimme.gd:34  'aus'
+  abenteuer_stimme.gd:38  'an'
+  abenteuer_stimme.gd:38  'aus'
+  abenteuer_stimme.gd:55  'an'
+  abenteuer_stimme.gd:55  'aus'
+  abgleich.gd:30  'an'
+  abgleich.gd:30  'aus'
+  abgleich.gd:31  'an'
+  abgleich.gd:31  'aus'
+  inhalte.gd:28  'an'
+  inhalte.gd:29  'aus'
+  inhalte.gd:43  'an'
+  inhalte.gd:95  'an'
+  inhalte.gd:95  'aus'
+  inhalte.gd:107  'aus'
+  inhalte.gd:161  'an'
+  inhalte.gd:161  'an'
+  inhalte.gd:161  'aus'
+  inhalte.gd:323  ' · Godot: startet nicht'
+  inhalte.gd:329  ' · Godot: %s / HTTP %s'
+  inhalte.gd:371  'Paket: '
+  inhalte.gd:901  'an'
+  kopf.gd:120  'an'
+  kopf.gd:120  'aus'
+  main_einstellungen.gd:396  'an'
+  main_einstellungen.gd:396  'an'
+  main_einstellungen.gd:396  'aus'
+  main_einstellungen.gd:396  'aus'
+  main_einstellungen.gd:399  'an'
+  main_einstellungen.gd:399  'aus'
+  main_einstellungen.gd:400  'an'
+  main_einstellungen.gd:400  'aus'
+  main_einstellungen.gd:418  'an'
+  main_einstellungen.gd:418  'aus'
+  main_einstellungen.gd:503  'keine'
+  main_einstellungen.gd:529  'Wächter an MoveEye: '
+  main_einstellungen.gd:598  'immer'
+  main_einstellungen.gd:600  'aus'
+  main_einstellungen.gd:607  'aus'
+  main_einstellungen.gd:607  'aus'
+  main_einstellungen.gd:608  'immer'
+  main_einstellungen.gd:613  'aus'
+  main_einstellungen.gd:617  'aus'
+  main_einstellungen.gd:617  'aus'
+  main_einstellungen.gd:624  'ohne'
+  main_einstellungen.gd:626  'ohne'
+  main_einstellungen.gd:643  'aus'
+  main_einstellungen.gd:647  'aus'
+  main_einstellungen.gd:818  'Karte öffnen: '
+  mehr.gd:256  ' · Leistung: %d Bilder/s, Lite %s'
+  mehr.gd:256  'an'
+  mehr.gd:256  'aus'
+  mehr.gd:302  'Hell / Dunkel / Rotlicht: '
+  mehr.gd:603  'aus'
+  mehr.gd:603  'ein'
+  mehr.gd:605  ' · Tunnel %s:%d (%s)'
+  mehr.gd:606  ' · Update: '
+  mehr.gd:608  ' · virtuelle Maschine'
+  mehr.gd:612  'Simulator '
+  mehr.gd:612  'frei %s von %s · '
+  mehr.gd:613  ' (zuletzt %s)'
+  mehr.gd:613  'nicht verbunden'
+  schnittstelle.gd:69  'Schnittstelle: '
+  schnittstelle.gd:113  ' · Schutz '
+  schnittstelle.gd:113  'an'
+  schnittstelle.gd:113  'aus'
+  schnittstelle.gd:117  'AN'
+  schnittstelle.gd:117  'aus'
+  schnittstelle.gd:119  ' · Relais '
+  bergtal_abenteuer.gd:419  'Start: '
+  bergtal_abenteuer.gd:1048  ' auf der Bank mit Aussicht'
+  bergtal_abenteuer.gd:2248  'Wird frei: '
+  bergtal_abenteuer.gd:2517  'aus'
+  bergtal_abenteuer.gd:2518  'keine'
+  bergtal_abenteuer.gd:2573  '  · %.1f kg'
+  bergtal_abenteuer.gd:2669  ' - Bank'
+  erkunden_camp.gd:719  'aus'
+  erkunden_camp.gd:811  'aus'
+  erkunden_camp.gd:1222  'Zu'
+  erkunden_camp.gd:1253  'aus'
+  erkunden_camp_daten.gd:138  'aus'
+  erkunden_camp_daten.gd:168  'aus'
+  erkunden_camp_daten.gd:206  'aus'
+  erkunden_camp_daten.gd:217  'aus'
+  erkunden_camp_daten.gd:226  'aus'
+  erkunden_camp_daten.gd:237  'aus'
+  erkunden_camp_daten.gd:276  'aus'
+  erkunden_camp_daten.gd:277  'aus'
+  gamekiwaechter.gd:100  ' · 🤖 gegen die KI – eigene Liste, zählt nicht für die Rangliste'
+  gamekiwaechter.gd:147  'aus'
+  gamekiwaechter.gd:147  'ein'
+  gamekiwaechter.gd:147  '🤖 MoveEye als KI-Wächter: '
+  gamemore.gd:23  'aus'
+  hp_kiosk.gd:69  'aus'
+  hp_kiosk.gd:157  'aus'
+  hp_kiosk.gd:197  'aus'
+  kit_k4.gd:411  'aus'
+  kit_k4.gd:412  'aus'
+  kit_k4.gd:413  'aus'
+  licht.gd:42  'aus'
+  main.gd:802  ' (Port %d)'
+  main.gd:1734  '  %.0f Mbit/s'
+  main.gd:2394  ' (von MoveEye)'
+  main.gd:2427  'Der Simulator ist belegt: '
+  main.gd:3299  'aus'
+  main.gd:3299  'ein'
+  main.gd:3376  'Sabotage-Test: '
+  main.gd:3376  'aus'
+  main.gd:3430  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3433  '\n🚨 Bewacht und weg: '
+  main_status.gd:14  'Echt-Abgleich: '
+  main_status.gd:24  'Trainingspaket: '
+  main_status.gd:33  ' · %d offen · %.1f MB'
+  main_status.gd:33  'Ziel: %s:%d (Port von MoveEye) · '
+  main_status.gd:42  'Verbindung · '
+  main_status.gd:42  'aus'
+  main_status.gd:46  ' (Port %d war besetzt – sendet auf Port %d; MoveEye findet ihn von selbst, der Tunnel auch.)'
+  main_status.gd:46  'Sendet: MoveEye findet den Simulator im Netz und bekommt die Bilder.'
+  main_status.gd:49  ' – versucht es weiter (gleich auf einem freien Port)'
+  main_status.gd:63  ' · schaut nur zu: '
+  main_status.gd:66  ' · Treffer %d von %d Schüssen, %d Punkte'
+  main_status.gd:67  ' · Update: '
+  mini.gd:212  'aus'
+  padmap.gd:64  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
+  padmap.gd:86  'Browser'
+  padmap.gd:492  'Licht '
+  padmap.gd:492  'aus'
+  padmap.gd:492  'ein'
+  padmap.gd:496  'IR-Licht '
+  padmap.gd:496  'aus'
+  padmap.gd:496  'ein'
+  padmap.gd:502  'Folgen '
+  padmap.gd:502  'aus'
+  padmap.gd:502  'ein'
+  padmap.gd:519  'Ansicht: '
+  padmap.gd:522  'Ansicht: '
+  padmap.gd:526  'Livebild '
+  padmap.gd:526  'aus'
+  padmap.gd:526  'ein'
+  padmap.gd:529  'Ansicht: '
+  padmap.gd:543  'Foto gespeichert: '
+  padmap.gd:595  'Zu'
+  quick.gd:155  ' · Vorlagen'
+  quick.gd:164  'aus'
+  statisten.gd:37  'aus'
+  statisten.gd:38  'aus'
+  statisten.gd:38  'aus'
+  statisten.gd:101  'aus'
+  statisten.gd:101  'keine'
+  statisten.gd:111  'aus'
+  statisten.gd:111  'keine'
+  tunnel.gd:17  'aus'
+  tunnel.gd:37  'aus'
+  b3d.gd:66  '3D-Gebäude: '
+  b3d.gd:127  'Kacheln nicht geladen ('
+  b3d.gd:128  'Kacheln nicht lesbar'
+  b3d.gd:221  'Verzeichnis nicht lesbar: '
+  b3d.gd:244  'Kachel fehlt: '
+  bergtal.gd:265  'Aussicht: '
+  bergtal.gd:274  'Schlafplatz: '
+  bergtal.gd:276  'Aussicht: '
+  bergtal.gd:2592  'Schlafplatz: '
+  bergtal.gd:2594  'Aussicht: '
+  diagnose.gd:32  ' · virtuelle Maschine'
+  diagnose.gd:34  ' · Fenster klein / versteckt'
+  diagnose.gd:72  ' · Ersatz-Port, 8765 war besetzt'
+  diagnose.gd:76  'wartet auf MoveEye · '
+  diagnose.gd:107  'unbekannt · '
+  diagnose.gd:128  'keine'
+  diagnose.gd:141  'kein'
+  diagnose.gd:146  ' · Version '
+  diagnose.gd:158  'MoveEye: '
+  diagnose.gd:217  ' · QR'
+  werkstatt.gd:1242  'keine'
+  werkstatt_einzel.gd:481  ': PETG'
+  werkstatt_einzel.gd:485  '  ·  Brim: '
+  werkstatt_einzel.gd:485  'keine'
+  werkstatt_einzel.gd:485  'keine'
+  werkstatt_einzel.gd:679  '&lang='
+  werkstatt_v6.gd:302  'keine'
+  werkstatt_v6.gd:443  'keine'
+  bergtal_aussicht.gd:485  'von'
+  bergtal_aussicht.gd:664  'von'
+  bergtal_aussicht.gd:1287  'Abzeichen: '
+  bergtal_aussicht.gd:1288  'von'
+  camphys.gd:153  ' · %.1f Blenden zu dunkel'
+  dataset.gd:54  'Spiel: '
+  dataset.gd:319  ' · Vielfalt hoch'
+  dataset.gd:434  ' · alte KI-Daten gelöscht: %d (%.0f MB)'
+  device.gd:95  ' (Port belegt!)'
+  device.gd:307  ' · Gerät 2'
+  devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
+  erkunden_sachen.gd:640  'Zu'
+  erkunden_figur.gd:18  'Ohne'
+  explore.gd:959  ' (automatisch von oben)'
+  explore.gd:966  ' (automatisch von oben)'
+  explore.gd:966  ' · schnell'
+  explore.gd:1082  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
+  fahrzeuge.gd:90  'nie'
+  jahreszeiten.gd:52  'nie'
+  roboter_labor.gd:1461  'nie'
+  feedback.gd:386  ' · TESTMODUS: geht nur an '
+  feedback.gd:402  '\nLetzter Fehler · %s: %s'
+  feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'
+  feedback.gd:440  '\n\nKontakt: '
+  feedback.gd:442  '\n\nZufriedenheit: '
+  feedback.gd:443  '\n\n— 3D-Simulator %s · ohne MoveEye · Seite: %s'
+  feedback.gd:446  '\n\n--- Technik ---\nSimulator %s · Godot %s · %s · %s · Grafik %s · Laufzeit %d h'
+  feedback.gd:457  'MoveEye – '
+  feedback.gd:469  '\n\n+ ein Bild als zweite Nachricht (JPEG, höchstens 350 KB)'
+  feedback.gd:509  ' (Testmodus)'
+  feedback.gd:606  '=?UTF-8?B?'
+  feedback.gd:652  'Tags: '
+  feedback.gd:652  'Title: '
+  feedback.gd:663  ' · Bildschirmfoto'
+  feedback.gd:663  'Title: '
+  feedback.gd:664  'Bildschirmfoto zur Rückmeldung von '
+  feedback.gd:664  'Message: '
+  feedback.gd:679  ' – Testmodus: '
+  smalltv.gd:276  ' · Macken'
+  smalltv.gd:276  ' · vor %d s'
+  smalltv.gd:360  ' · Uhr (kein Fotoalbum)'
+  smalltv.gd:360  'SmallTV (virtuell)'
+  figur_paket.gd:123  'Paket lässt sich nicht öffnen: '
+  figur_paket.gd:141  'Datei im Paket kaputt: '
+  figur_paket.gd:207  'Skeleton3D:'
+  figur_paket.gd:1098  ' – Fehler: '
+  figur_paket.gd:1102  ' – Fehler: '
+  figur_paket.gd:1129  '%s ist schon da: '
+  game.gd:1462  ' · 🏆 alle gefunden'
+  game.gd:1466  'Wächter · '
+  game.gd:1492  ' · 🦆 %d s beobachtet'
+  game.gd:1498  ' · ✅ Aufgabe (+%d)'
+  game.gd:1501  ' · 🙈 %d s unerkannt (+%d)'
+  game.gd:1503  ' · %d× erwischt'
+  game.gd:1505  ' · %d× befreit'
+  game.gd:1515  ' · NEU: '
+  game.gd:1526  ' · 🧠 %d gelernt'
+  game.gd:1536  ' · ⬆ Stufe %d!'
+  game.gd:1536  ' · ⭐ +%d XP'
+  game.gd:1537  ' Neu: '
+  game.gd:1553  'Wächter an MoveEye · '
+  game.gd:1557  'Bot-Wächter · '
+  game.gd:1597  ' (mehr Punkte)'
+  game.gd:1629  ' (%d× derselbe nochmals – zählt weniger)'
+  game.gd:1630  ' · %d× Fehlalarm: %d · nicht im Ziel %d/%d: +%d = %d Punkte'
+  game.gd:2050  ' von %s'
+  game.gd:2282  '🔊 Geräusch '
+  game.gd:2360  '❌ Fehlalarm von MoveEye'
+  game.gd:2389  '❌ Fehlschuss von MoveEye – Fehlalarm'
+  game.gd:2402  ' · 🎯 Auslöser %d× Treffer, %d× daneben'
+  game.gd:2621  ' · Ziel: '
+  game.gd:2628  ' – ausgeschieden'
+  game.gd:2628  ' – im Ziel'
+  game.gd:2629  ' – Wächter'
+  game.gd:2630  ' · getrennt'
+  game.gd:2634  'Rangliste: '
+  game.gd:3453  ' – Vorsicht, Scheinwerfer!'
+  game.gd:3453  ' – der Motor übertönt die Schritte'
+  game.gd:3453  '🚗 Ein Auto fährt vorbei'
+  game.gd:3612  '🎯 Aufgabe dieser Runde: '
+  gamecompare.gd:134  'Vergleich '
+  gamecompare.gd:138  '⚖ Mensch gegen KI: '
+  gamecompare.gd:525  '\n%s: %s %d · MoveEye %d – %s'
+  gamecompare.gd:528  '\n\nFehlalarme: %s %d · MoveEye %d'
+  gamecompare.gd:530  '\n🧠 Mensch sah, MoveEye nicht: %d× → %d Lernbilder, %d Prüfstand-Wege'
+  gamecompare.gd:571  ' ⚠ MoveEye ist gerade nicht verbunden.'
+  gamejaeger.gd:200  ' – MoveEye lernt daraus'
+  gamekihilfe.gd:78  'unbekannte KI-Hilfe: '
+  gamekihilfe.gd:89  ' – die Runde zählt nicht für die Rangliste'
+  gamekihilfe.gd:91  ' – Runde zählt nicht für die Rangliste'
+  gamekihilfe.gd:402  ' · 🤖 mit KI-Hilfe (%s) – zählt nicht für Rangliste und Abzeichen'
+  gameplus.gd:272  ' · Nacht'
+  gameplus.gd:272  ' · Tag'
+  gameplus.gd:509  ' – die Bilder lernt es jetzt'
+  gameplus.gd:684  ' (Richtung %d von %d)'
+  gameplus.gd:990  '%s %s dabei – schnell zum AUSGANG! '
+  gamerules.gd:41  ' (nur Simulator)'
+  gamerules.gd:181  ' und einen 🤖 Bot-Helfer an der Weitwinkel-Kamera'
+  gamerules.gd:549  '  ·  %d Punkte'
+  gamerules.gd:583  'Rangliste des Abends: '
+  gameshutter.gd:220  ' (%d. Mal – zählt %d %%)'
+  gameshutter.gd:451  'Licht und Sirene, '
+  gameshutter.gd:709  ' · Pause %d s'
+  gameshutter.gd:711  ' (Weitwinkel-Kamera)'
+  gameshutter.gd:713  ' · Sim-KI'
+  gametools.gd:343  'Licht '
+  gametools.gd:346  'Energie ['
+  geo.gd:211  'Ortssuche: '
+  geo.gd:309  'way[landuse];relation[landuse~"forest|orchard"];way[waterway];node[natural=tree];way[barrier];way[leisure~"pitch|swimming_pool|park"];way[amenity=parking];);out geom;'
+  geo.gd:330  ' – Internet da?'
+  geo.gd:330  'Laden nicht möglich: '
+  geo.gd:420  '3D-Gebäude nicht geladen ('
+  geo.gd:430  ' geladen (Höhen: '
+  geo.gd:627  ': 3D-Gebäude von swisstopo nicht geladen ('
+  geo.gd:1585  ' (Fluss)'
+  geo.gd:1681  'Ort: %s (%.5f, %.5f)\n%s\n'
+  grafik_hoch.gd:310  'Hoch gewählt, aber aus: '
+  handy.gd:541  '● MoveEye (Demo) · '
+  handy.gd:545  '● MoveEye · '
+  headpad.gd:117  '\nAuslöser: Bildmitte (Kreis) auf einen Spieler, dann der runde Knopf im Bild oder R2 am Controller.'
+  headpad.gd:119  '\nController: '
+  toolbar.gd:188  '\nController: '
+  toolbar.gd:458  'Ansicht: '
+  toolbar.gd:460  'Patrouille: '
+  home_editor.gd:103  ' – Anfang'
+  home_editor.gd:103  ' – Ende'
+  home_editor.gd:103  '. Rechtsklick auf ein Ding = weg. Nochmals drücken = nichts setzen.'
+  inventar.gd:290  'läuft'
+  inventar.gd:306  ' – anklicken und in die Welt klicken, oder hineinziehen'
+  inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
+  inventar.gd:332  'KI: '
+  kids.gd:338  ' Du hast jetzt %d Sterne.'
+  kit_abenteuer.gd:2597  'kein Knopf '
+  kit_abenteuer.gd:2633  'keine Szene '
+  kitrain.gd:93  '1/3 Paket: '
+  kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
+  kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'
+  kitrain.gd:225  ' (gleicher Name schon da)'
+  kitrain.gd:225  'ZIP hochladen'
+  kitrain.gd:231  'Simulator: '
+  kitrain.gd:245  '✅ Paket %s hochgeladen, Training gestartet (dauert etwa 30 Minuten bis 2 Stunden). '
+  kitrain.gd:246  '\nLauf: '
+  kitrain.gd:247  'KI-Training gestartet: '
+  localplay.gd:492  ' · Start in %d'
+  localplay.gd:494  ' · erwischt %d%s'
+  localplay.gd:496  ' · Kristalle %d'
+  localplay.gd:504  ' · %d× erwischt · %s'
+  localplay.gd:508  ' · KAMERA SCHAUT HER'
+  localplay.gd:508  ' · Lärm '
+  localplay.gd:508  ' · im Schatten'
+  localplay.gd:536  'Controller: '
+  localplay.gd:591  ' · %d Punkte'
+  localplay.gd:602  ' – ansehen'
+  localplay.gd:651  ' · als Nächstes: '
+  localplay.gd:657  ' · Beste: '
+  localplay.gd:696  'Tarnung: '
+  tv.gd:239  'Gewählt: '
+  tv.gd:259  'Mitspielen: QR-Code mit dem Handy scannen\n(gleiches WLAN)\n'
+  tv.gd:276  '  letzte Minute!'
+  tv.gd:290  'MoveEye hat %d erwischt'
+  tv.gd:292  'Mitspielen: QR-Code scannen\n(gleiches WLAN)\n'
+  tv.gd:305  ' · %d Punkte'
+  tv.gd:305  ' · %d×'
+  tv.gd:319  'Mehr über MoveEye:\nQR-Code scannen\n'
+  maggie_modell.gd:50  'Modell fehlt: '
+  maggie_modell.gd:168  'BackUpperLeg.'
+  maggie_modell.gd:169  'BackLowerLeg.'
+  tier_modell.gd:123  'Modell fehlt: '
+  main_menues.gd:324  'Blinde Flecken: '
+  main_menues.gd:880  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
+  main_start.gd:400  'Autostart: '
+  main_start.gd:411  'Autologon: '
+  main_steuerung.gd:459  'Dein Platz: '
+  mwpc.gd:22  'Aus'
+  mwpc.gd:75  'MoveEye hat sich beendet. Protokoll: '
+  mwpc.gd:107  ' · %d Bilder erkannt, %d ms'
+  mwpc.gd:107  ' · wartet auf den Pi'
+  mwpc.gd:119  'Aus'
+  mwpc.gd:183  'MoveEye hat sich gleich wieder beendet. Protokoll: '
+  mwpc.gd:189  'Die Webseite von MoveEye antwortet nicht. Protokoll: '
+  mwpc.gd:265  'Godot: '
+  mwpc.gd:317  'Python liess sich nicht auspacken: '
+  mwpc.gd:331  'Für MoveEye fehlen Python-Pakete: '
+  mwpc.gd:340  'Die Pakete liessen sich nicht installieren: '
+  mwpc.gd:365  'Unerwartete Datei in versions.json: '
+  symbole.gd:27  'Aus'
+  net.gd:445  '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n'
+  news.gd:258  'MOVEEYE SIM · '
+  padroles.gd:129  'Spiel am PC – '
+  padtest.gd:44  '  roh %.2f / %.2f'
+  parcours.gd:269  'Simulator beschäftigt: '
+  parcours.gd:845  'Simulator beschäftigt: '
+  parcours.gd:1014  ' · Nacht (IR)'
+  parcours.gd:1088  ' · Nacht mit IR'
+  parcours.gd:1089  ' · ⚠ MoveEye nicht verbunden'
+  parcours.gd:1102  ' (Nacht)'
+  parcours.gd:1104  ' · %d× Wechsel'
+  parcours.gd:1115  ' · Kabel ±%.0f°'
+  parcours.gd:1138  ' (Bot)'
+  parcours.gd:1177  'Verfolgungs-Parcours: '
+  phone.gd:189  'Browser liess sich nicht starten: '
+  phone.gd:314  ' · Vollbild'
+  phone.gd:340  'lädt '
+  phone.gd:381  ' · Vollbild'
+  power.gd:195  '🔋 USV-Akku: %d %% · %.2f V · '
+  power.gd:197  '⚡ Akkubetrieb · ca. %s übrig · %.1f W'
+  power.gd:200  ' · ☀ Solar %.1f W'
+  power.gd:202  '\n2 × %d mAh (von MoveEye)'
+  power.gd:206  ' · ❄ Kälte: nur %d %% nutzbar'
+  power.gd:208  '\n⏻ Akku leer – das Gerät wäre jetzt aus'
+  power.gd:210  '\nAkku nicht simuliert – MoveEye nimmt seine eigenen Werte'
+  power.gd:211  '\n🌡 Pi %.0f °C'
+  power.gd:211  ' (Lüftung blockiert)'
+  power.gd:213  ' – Simulator-Test: Push-Nachrichten warten und werden nachgeschickt'
+  pruefstand.gd:361  'Messung '
+  pruefstand.gd:389  'Testlauf startet nicht: '
+  pruefstand.gd:433  'Datei '
+  pruefstand.gd:471  'Gespeichert: '
+  pruefstand.gd:472  ' (automatisch nach dem Update von MoveEye)'
+  pruefstand.gd:472  'Fertig.'
+  pruefstand.gd:478  ' – «Ergebnis senden» legt es auf den Schreibtisch.'
+  pruefstand.gd:478  'Gespeichert: '
+  recorder.gd:140  '▶ Wiedergabe: '
+  recorder.gd:222  ' (wiederholen)'
+  replay.gd:180  '  ·  %dx schneller'
+  sicherung.gd:363  '*.zip ; '
+  simint.gd:494  ' · am PC %s'
+  simint.gd:495  '\n⚡ 5-V-Schiene %.2f V%s'
+  simint.gd:495  ' · ⚠ Unterspannung (Servos schwach)'
+  simint.gd:498  ' · Servos %.2f A (Spitze %.2f A)'
+  simint.gd:500  ' · Servosignal schwach (Kopf zittert)'
+  simint.gd:507  '-Servo blockiert'
+  surprise.gd:113  'Überraschung: '
+  szenenplus.gd:768  'Spiel zur Szene: '
+  templates.gd:266  'Lizenz: '
+  templates.gd:338  'Datei nicht lesbar: '
+  templates.gd:342  'Kann nicht speichern: '
+  templates.gd:350  'Datei nicht lesbar: '
+  templates.gd:359  'Umwandeln ging nicht: '
+  templates.gd:364  'Datei enthält kein 3D-Modell: '
+  zwilling.gd:104  'Bild nicht lesbar: '
+  zwilling.gd:114  'Kann nicht speichern: '
+  zwilling.gd:180  'Foto fehlt: '
+  testrun.gd:775  ' (nur Wärmebild)'
+  testrun.gd:900  ' (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug).'
+  testrun.gd:951  'FALSCH: '
+  update.gd:123  '\n\n(Im Godot-Editor wird nicht aktualisiert.)'
+  update.gd:127  '\n\nDer Simulator startet nach dem Update neu. Läuft MoveEye auf diesem PC, danach bitte wieder starten.'
+  update.gd:139  '\n\nWird in %d s automatisch installiert, danach startet der Simulator neu.'
+  update.gd:324  'Update hat nicht geklappt: '
