@@ -33,3 +33,7 @@ abgelehnt). Python-Skripte so: `python3 werkzeuge/<name>.py <argumente>`. Berich
 
 `python3 werkzeuge/bauen.py`, `python3 werkzeuge/bauen.py --pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`,
 `python3 werkzeuge/pi_claude_test.py --nur a`.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_auftrag-fix` · Kosten $4.3006 · 07.12.2026 01:28
