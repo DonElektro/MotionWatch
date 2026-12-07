@@ -106,7 +106,7 @@ class Einsendungs_Welt:
         git(self.main, "push", "-q", "origin", "main")
         self.base = git(self.main, "rev-parse", "HEAD").stdout.strip()
 
-    def einsendung(self, name, dateien, ergebnis="fertig", bericht="Alles erledigt."):
+    def einsendung(self, name, dateien, ergebnis="fertig", bericht="Alles erledigt.", ohne_grundlage=False):
         """ein Zweig ab der Grundlage mit eingang/2026-12-07_auftrag-<name>/… (wie der Pi ihn hochlädt)"""
         pi = os.path.join(self.tmp, "pi-" + name)
         git(self.tmp, "clone", "-q", self.origin, pi)
@@ -114,7 +114,10 @@ class Einsendungs_Welt:
         pre = "eingang/2026-12-07_auftrag-%s/" % name
         for rel, text in dateien.items():
             schreiben(os.path.join(pi, pre + rel), text)
-        schreiben(os.path.join(pi, pre + "notiz.md"), NOTIZ.format(name=name, base=self.base[:7], ergebnis=ergebnis, bericht=bericht))
+        nz = NOTIZ.format(name=name, base=self.base[:7], ergebnis=ergebnis, bericht=bericht)
+        if ohne_grundlage:
+            nz = re.sub(r"(?m)^- \*\*Grundlage:\*\*.*\n", "", nz)
+        schreiben(os.path.join(pi, pre + "notiz.md"), nz)
         git(pi, "add", "-A")
         git(pi, "commit", "-q", "-m", "Einsendung " + name)
         git(pi, "push", "-q", "origin", "HEAD:refs/heads/einsendung/2026-12-07_auftrag-" + name)
@@ -182,15 +185,79 @@ def e4(tmp):
     w.einsendung("e4", {"quelle/x.py": "neu\n"}, ergebnis="fertig",
                  bericht="**Ergebnis:** teilweise – Punkte 1 und 2 erledigt, 3 und 4 offen.")
     _arbeit, r = w.holen("e4")
+    if r.returncode == 0:
+        return True, "einsendung_holen nimmt sie"
+    if "teilweise" not in r.stdout:
+        return True, "angehalten, aber ohne «teilweise» zu melden: " + r.stdout.strip()[-150:]
+    # head «teilweise» (once the Pi writes it): also stops
+    w.einsendung("e4b", {"quelle/x.py": "neu\n"}, ergebnis="teilweise – 3 und 4 offen")
+    _arbeit, r = w.holen("e4b")
+    if r.returncode == 0 or "teilweise" not in r.stdout:
+        return True, "Kopf «teilweise»: Exit %d" % r.returncode
+    return False, "angehalten und «teilweise» gemeldet (Kopf und Bericht)"
+
+
+@fall("E4p", "Pi-Seite: MoveEye (PA_STOP_HARD / pa_verdict) schreibt bei «teilweise» im Bericht nicht «fertig» in den Kopf (→ Pi)")
+def e4p(tmp):
     pi = lesen(os.path.join(REPO, "quelle", "639zzzzzzzt_pi_claude.py"))
     hart = re.search(r'^PA_STOP_HARD = re\.compile\((r"[^\n]*?"), re\.I\)', pi, re.M)
-    pi_erkennt = bool(hart and re.compile(eval(hart.group(1)), re.I).search("Ergebnis: teilweise – 3 und 4 offen"))
-    teile = []
+    if hart and re.compile(eval(hart.group(1)), re.I).search("Ergebnis: teilweise – 3 und 4 offen"):
+        return False, "PA_STOP_HARD erkennt «teilweise»"
+    return True, "MoveEye (PA_STOP_HARD, pa_verdict) erkennt «teilweise» nicht und schreibt «fertig» in den Kopf"
+
+
+@fall("E5", "einsendung_holen: bei Konflikt Exit 1 mit Liste – und NICHTS geschrieben (auch keine konfliktfreie Datei)")
+def e5(tmp):
+    w = Einsendungs_Welt(tmp)
+    pi_text = lesen(os.path.join(w.main, "quelle/x.py")).replace("zeile 3\n", "zeile 3 PI\n")
+    w.einsendung("e5", {"quelle/x.py": pi_text, "quelle/neu.py": "neu vom Pi\n"})
+    w.main_aendern(lambda d: schreiben(os.path.join(d, "quelle/x.py"), lesen(os.path.join(d, "quelle/x.py")).replace(
+        "zeile 3\n", "zeile 3 MAIN\n")))
+    arbeit, r = w.holen("e5")
+    x = lesen(os.path.join(arbeit, "quelle/x.py"))
     if r.returncode == 0:
-        teile.append("einsendung_holen nimmt sie")
-    if not pi_erkennt:
-        teile.append("MoveEye (PA_STOP_HARD, pa_verdict) erkennt «teilweise» nicht und schreibt «fertig» in den Kopf")
-    return (True, "; ".join(teile)) if teile else (False, "angehalten")
+        return True, "Exit 0 trotz Konflikt in quelle/x.py"
+    if "quelle/x.py" not in r.stdout:
+        return True, "Konflikt nicht in der Liste: " + r.stdout.strip()[-150:]
+    if os.path.exists(os.path.join(arbeit, "quelle/neu.py")) or "zeile 3 MAIN" not in x or "<<<<" in x:
+        return True, "halb geschrieben (neu.py oder Konfliktmarken im Arbeitsstand)"
+    return False, "Exit %d, Liste, Arbeitsstand unverändert" % r.returncode
+
+
+@fall("E6", "einsendung_holen: ohne «Grundlage … Commit» in notiz.md wird nichts übernommen (Hinweis)")
+def e6(tmp):
+    w = Einsendungs_Welt(tmp)
+    w.einsendung("e6", {"quelle/x.py": "neu\n"}, ohne_grundlage=True)
+    arbeit, r = w.holen("e6")
+    if r.returncode == 0 or lesen(os.path.join(arbeit, "quelle/x.py")) == "neu\n":
+        return True, "ohne Grundlage übernommen (Exit %d)" % r.returncode
+    return False, "abgebrochen: " + (r.stdout.strip().splitlines() or ["-"])[0][:100]
+
+
+@fall("E7", "einsendung_holen --zweig: nur einsendung/… und real-…, nie .github/; einsendung/<zweig> mit 3 Wegen")
+def e7(tmp):
+    w = Einsendungs_Welt(tmp)
+    arbeit = os.path.join(tmp, "arbeit-e7")
+    git(tmp, "clone", "-q", w.origin, arbeit)
+    os.makedirs(os.path.join(arbeit, "werkzeuge"), exist_ok=True)
+    shutil.copy(os.path.join(HIER, "einsendung_holen.py"), os.path.join(arbeit, "werkzeuge", "einsendung_holen.py"))
+    wz = os.path.join(arbeit, "werkzeuge", "einsendung_holen.py")
+    schwach = []
+    for args in (["--zweig", "main", "quelle/x.py"], ["--zweig", "real-x", ".github/workflows/ci.yml"]):
+        r = run([sys.executable, "-I", wz] + args, cwd=arbeit, ok=False)
+        if r.returncode == 0:
+            schwach.append(" ".join(args))
+    # a whole submission branch by name (what merge3.sh did): 3 ways as well
+    pi_text = lesen(os.path.join(w.main, "quelle/x.py")).replace("zeile 3\n", "zeile 3 PI\n")
+    w.einsendung("e7", {"quelle/x.py": pi_text})
+    w.main_aendern(lambda d: schreiben(os.path.join(d, "quelle/x.py"), lesen(os.path.join(d, "quelle/x.py")).replace(
+        "zeile 18\n", "zeile 18 MAIN\n")))
+    git(arbeit, "pull", "-q", "origin", "main")
+    r = run([sys.executable, "-I", wz, "einsendung/2026-12-07_auftrag-e7"], cwd=arbeit, ok=False)
+    x = lesen(os.path.join(arbeit, "quelle/x.py"))
+    if r.returncode != 0 or "zeile 3 PI" not in x or "zeile 18 MAIN" not in x:
+        schwach.append("ganzer Zweig einsendung/…: Exit %d, 3 Wege %s" % (r.returncode, "ok" if "zeile 18 MAIN" in x else "nicht"))
+    return (True, "; ".join(schwach)) if schwach else (False, "fremde Zweige / .github/ abgelehnt; ganzer Zweig mit 3 Wegen")
 
 
 # ------------------------------------------------------------------ Helfer -> Koordinator (Bau)
