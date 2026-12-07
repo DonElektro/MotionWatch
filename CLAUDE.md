@@ -60,6 +60,9 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
 - **Nur die Hauptversionen** im Repository behalten: pro Hauptversion X.Y nur die neueste Datei (z. B. 2.58.2 statt 2.58.0/2.58.1),
   höchstens die letzten 10 Hauptversionen. Danach Manifest neu signieren. Ältere Versionen bleiben
   in der Git-Geschichte.
+- **Schliessen-Knopf überall** (Besitzer 05.12.2026): der Besitzer nutzt einen Vollbild-Browser ohne Zurück-Taste. Jede Seite,
+  jedes Fenster, jede Vorschau / Ansicht (auch SVG, Bild, PDF, Text, die direkt im Browser geöffnet werden) braucht einen
+  sichtbaren «×» oder «‹ Zurück». Prüfung: `werkzeuge/schliessen_alle_test.py`.
 - **Webseite und Desktop-Fenster immer beide anpassen**, zweisprachig DE/EN:
   - Web (Flask, Handy zuerst): Seiten-Vorlagen `WEB_PAGE`, `CAMS_PAGE`, `ZONES_PAGE`, `REC_PAGE`, `DIARY_PAGE`, `HELP_PAGE`, `GUEST_PAGE`;
     gemeinsame Teile `/*BASECSS*/`, `/*COMMON*/` (COMMON_JS), `<!--NAV-->`, `/*ALERTS*/` (HEADER_JS + ALERT_JS) über `render_page()`.
