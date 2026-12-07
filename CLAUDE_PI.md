@@ -12,6 +12,15 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
    weiterarbeiten, nur berichten). Ein Auftrag läuft in einem eigenen Arbeitsordner (git worktree `…/auftraege-arbeit/<name>/`,
    eigener Zweig), evtl. neben anderen Aufträgen und gedrosselt (Schutz an) – nur in diesem Ordner arbeiten.
    Den Bericht früh in `.auftrag_bericht.md` anlegen und laufend nachführen (bei Abbruch kommt dieser Stand in die Einsendung).
+   Hörst du auf, ohne den Auftrag zu erledigen (Vorgänger fehlt, Exit 1 …), schreib ausdrücklich «nicht fertig: <Grund>» in den
+   Bericht – MoveEye sendet dann «nicht fertig» ein, nie «fertig».
+
+## Befehle (headless: jeder einzeln)
+
+- Im Auftrag kann niemand Befehle freigeben. Erlaubt sind nur einzelne Befehle wie `python3 …`, `git status`, `git diff`, `ls`,
+  `grep`. **Jeden Befehl einzeln aufrufen: kein `cd`, kein `&&`, kein `;`, kein `|`, keine Here-Docs (`<<`), kein `$( )`** – sonst
+  wird er abgelehnt. Du bist schon im richtigen Ordner.
+- Python-Skripte so: `python3 werkzeuge/<name>.py <argumente>`. Dateien mit Read / Edit / Write schreiben, nicht mit `echo` / `cat`.
 
 ## Fragen
 

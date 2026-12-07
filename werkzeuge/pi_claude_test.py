@@ -73,6 +73,15 @@ if mode == "sleep":
     for _i in range(600):
         time.sleep(0.1)
     sys.exit(0)
+if mode == "quit":                                       # stops at once, nothing changed (06.12.2026: was submitted as «fertig»)
+    print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "num_turns": 2, "total_cost_usd": 0.01,
+                      "result": "einsendung_holen.py meldet Exit 1: der Vorgänger ist nicht da. Ich höre hier auf."}))
+    sys.exit(0)
+if mode == "bericht":                                    # a report-only task: the report file is the change
+    open("bericht.md", "w").write("# Bericht\nAlles geprüft.\n")
+    print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "num_turns": 3, "total_cost_usd": 0.02,
+                      "result": "## Geändert\n- bericht.md\n## Offen / Fragen\n- keine"}))
+    sys.exit(0)
 open("LIESMICH.md", "a").write("Vom Pi-Claude geaendert\n")
 os.makedirs("quelle", exist_ok=True)
 open(os.path.join("quelle", "teil_neu.py"), "w").write("print('neu')\n")
@@ -107,15 +116,41 @@ class FakeGH(X.FakeGitHub):
         super().__init__()
         self.tasks = {}                                       # name -> text of auftrag.md
         self.extra = {}                                       # name -> {file: text}
+        self.erledigt = {}                                    # name -> text of auftraege/erledigt/<name>/auftrag.md on main
+        self.subs = {}                                        # folder -> notiz.md of einsendung/<folder> (made by the test)
+        self.refs_fail = False                                # matching-refs answers 500
         H = self.httpd.RequestHandlerClass
         me = self
         old = H._do
 
+        def notiz(folder):
+            if folder in me.subs:
+                return me.subs[folder]
+            sha = me.refs.get("heads/einsendung/" + folder)
+            ts_ = (me.commits.get(sha) or {}).get("tree")
+            tr_ = ((me.trees.get(ts_) if isinstance(ts_, str) else None) or {}).get("tree") or []
+            b_ = [x["sha"] for x in tr_ if x["path"] == "eingang/%s/notiz.md" % folder and x["sha"]]
+            return me.blobs[b_[0]].decode() if b_ else None
+
         def _do(h, method):
             pre = "/repos/DonElektro/MotionWatch/contents/"
+            if method == "GET" and h.path == "/repos/DonElektro/MotionWatch/git/matching-refs/heads/einsendung/":
+                me.reqs.append({"m": method, "p": h.path, "auth": h.headers.get("Authorization"), "body": None})
+                if me.refs_fail:
+                    return h._send(500, {})
+                return h._send(200, [{"ref": "refs/" + r} for r in sorted(me.refs) if r.startswith("heads/einsendung/")]
+                               + [{"ref": "refs/heads/einsendung/" + f} for f in sorted(me.subs) if "heads/einsendung/" + f not in me.refs])
             if method == "GET" and h.path.startswith(pre):
                 me.reqs.append({"m": method, "p": h.path, "auth": h.headers.get("Authorization"), "body": None})
-                p = h.path[len(pre):].split("?")[0]
+                p, _q, q = h.path[len(pre):].partition("?")
+                parts = p.split("/")
+                if len(parts) == 3 and parts[0] == "eingang" and parts[2] == "notiz.md" and q == "ref=einsendung/" + parts[1]:
+                    nz = notiz(parts[1])
+                    return h._send(200, {"content": base64.b64encode(nz.encode()).decode(), "encoding": "base64"}) if nz is not None else h._send(404, {})
+                if p == "auftraege/erledigt":
+                    return h._send(200, [{"name": n, "type": "dir"} for n in sorted(me.erledigt)]) if me.erledigt else h._send(404, {})
+                if len(parts) == 4 and parts[:2] == ["auftraege", "erledigt"] and parts[2] in me.erledigt and parts[3] == "auftrag.md":
+                    return h._send(200, {"content": base64.b64encode(me.erledigt[parts[2]].encode()).decode(), "encoding": "base64"})
                 if p == "auftraege":
                     return h._send(200, [{"name": n, "type": "dir", "path": "auftraege/" + n, "sha": hashlib.sha1(t.encode()).hexdigest()}
                                          for n, t in sorted(me.tasks.items())] + [{"name": "_vorlage", "type": "dir", "sha": "v"},
@@ -678,6 +713,97 @@ ok(n_ == "kette", "danach startet die Kette (%s)" % n_)
 ok(wait_for(lambda: not PC["runs"], 60) and kst("kette")["state"] == "done", "Kette fertig")
 ok("wartet auf p-eins" in kst("kette2")["state_t"] and ns["pa_auto_tick"]() == "", "abgebrochener Vorgänger: «⏸ wartet auf p-eins» (kein Fehler)")
 ns["pc_api"]({"action": "auto", "on": False}, "de")
+
+# ---- 11. errors of 06.12.2026 (task 2026-12-07_auftrag-fix): old tasks never again, «Nach:» only after «fertig», no false «fertig»
+def poll():
+    PC["poll_manual"] = 0
+    return ns["pc_api"]({"action": "check", "wait": True}, "de")
+def mem():
+    return ns["pa_mem"]()
+# 1. the list was trimmed (only the newest 20 finished stay): the folder is still in auftraege/ on main -> not «new» again
+d_ = mem(); ok("knopf-gross" in (d_.get("seen") or {}) and d_["tasks"]["knopf-gross"]["state"] == "done", "«seen»: jeder gesehene Ordner gemerkt")
+d_["tasks"].pop("knopf-gross"); ns["pa_mem_put"](d_)
+poll()
+ok("knopf-gross" not in mem()["tasks"], "gekürzte Liste: erledigter Auftrag kommt nicht wieder als «neu»")
+d_ = mem(); d_["seen"].pop("knopf-gross"); d_["tasks"].pop("knopf-gross", None); ns["pa_mem_put"](d_)
+nl0 = len(logs)
+poll()
+ok("knopf-gross" not in mem()["tasks"] and "knopf-gross" in mem()["seen"] and any("knopf-gross" in x and "done before" in x for x in logs[nl0:]),
+   "Zustand vergessen, Einsendung einsendung/…_auftrag-knopf-gross vorhanden: nicht «neu»")
+GH.tasks["alt-erledigt"] = "# Auftrag: Alt erledigt\n"
+GH.erledigt["alt-erledigt"] = "# Auftrag: Alt erledigt\n\n## Ergebnis (MoveEye)\n\n- fertig · Einsendung `einsendung/x`\n"
+poll()
+ok("alt-erledigt" not in mem()["tasks"], "Ordner auch in auftraege/erledigt/: nicht «neu»")
+GH.tasks["neu-spaet"] = "# Auftrag: Neu spät\n"
+GH.refs_fail = True
+poll()
+ok("neu-spaet" not in mem()["tasks"], "GitHub antwortet nicht (Einsendungen unbekannt): nicht «neu» auf Verdacht")
+GH.refs_fail = False
+poll()
+ok(kst("neu-spaet")["state"] == "new", "danach: ein wirklich neuer Auftrag erscheint")
+ns["pc_api"]({"action": "decline", "name": "neu-spaet"}, "de")
+d_ = mem()
+for i in range(25):
+    d_["tasks"]["alt-%02d" % i] = {"state": "done", "t_end": i + 1, "sha": "s%d" % i, "text": "# Auftrag: alt"}
+    GH.tasks["alt-%02d" % i] = "# Auftrag: alt %d\n" % i
+ns["pa_mem_put"](d_)
+poll()
+d_ = mem()
+ok(not [n for n, t in d_["tasks"].items() if n.startswith("alt-0") and t.get("state") == "new"] and all("alt-%02d" % i in d_["seen"] for i in range(25))
+   and len([n for n in d_["tasks"] if n.startswith("alt-")]) < 25, "25 alte fertige: Liste gekürzt, keiner wieder «neu»")
+# 2. «Nach:» - a state like 4.43.1 wrote it (no field «nach»), a predecessor stopped at the time limit
+W1, W2, W3 = "2026-12-06_web-1", "2026-12-06_web-2", "2026-12-06_web-3"
+t2 = "# Auftrag: Web 2\n- **Nach:** %s\n- **Budget USD:** 1\n" % W1
+t3 = "# Auftrag: Web 3\n- **Nach:** %s\n" % W2
+GH.tasks[W2], GH.tasks[W3] = t2, t3
+d_ = mem()
+d_["tasks"][W1] = {"state": "failed", "err": "time limit reached", "t_end": int(time.time()), "title": "Web 1"}
+d_["tasks"][W2] = {"state": "new", "sha": hashlib.sha1(t2.encode()).hexdigest(), "text": t2, "title": "Web 2", "budget": 1.0, "t_seen": 1}
+d_["tasks"][W3] = {"state": "new", "sha": hashlib.sha1(t3.encode()).hexdigest(), "text": t3, "title": "Web 3", "nach": [], "t_seen": 2}
+d_["remote_done"] = [W1, W2]                                     # 4.44.x: found with the old (too weak) check - not used any more
+ns["pa_mem_put"](d_)
+ok(ns["pa_deps_missing"](mem()["tasks"][W2]) == [W1] and ns["pa_deps_missing"](mem()["tasks"][W3]) == [W2],
+   "Zustand ohne «nach» (4.43.1) / mit leerem «nach»: aus dem Text gelesen, wartet")
+f1 ="2026-12-06_auftrag-" + W1
+GH.subs[f1] = ("# Einsendung: auftrag-%s\n\n- **Ergebnis:** abgebrochen (Zeitlimit 45 Min.)\n\n## Bericht von Claude Code\n\n"
+               "Regel: startet nur mit\n- **Ergebnis:** fertig\n" % W1)
+GH.subs[f1 + "-2"] = "# Einsendung: auftrag-%s-2\n\n- **Ergebnis:** fertig\n" % W1        # another task «…web-1-2», not web-1
+poll()
+ns["pc_api"]({"action": "auto", "on": True}, "de")
+ok(ns["pa_auto_tick"]() == "" and W1 not in (mem().get("remote_fertig") or []) and "wartet auf " + W1 in kst(W2)["state_t"],
+   "Vorgänger abgebrochen («fertig» nur im Bericht, «-2» gehört einem anderen Auftrag): wartet (%s)" % kst(W2)["state_t"])
+r = ns["pc_api"]({"action": "start", "name": W2}, "de")
+ok(not r["ok"] and "Wartet auf" in r["error"], "auch «▶ Starten» wartet")
+ns["pc_api"]({"action": "decline", "name": "kette2"}, "de")
+GH.subs["2026-12-07_auftrag-" + W1] = "# Einsendung: auftrag-%s\n\n- **Ergebnis:** fertig\n\n## Dateien\n" % W1
+poll()
+ok(W1 in (mem().get("remote_fertig") or []) and not ns["pa_deps_missing"](mem()["tasks"][W2]), "Vorgänger als Einsendung «fertig»: nicht mehr blockiert")
+# 3. no false «fertig»: it stops at once without a change (06.12.: «Exit 1» -> was «fertig»)
+mode("quit"); np0 = len(pushes); ntree = len([q for q in GH.reqs if q["p"].endswith("/git/trees")])
+n_ = ns["pa_auto_tick"]()
+ok(n_ == W2, "danach startet web-2 von selbst (%s)" % n_)
+ok(wait_for(lambda: not PC["runs"], 60), "web-2 beendet")
+k2 = kst(W2)
+trees = [q["body"]["tree"] for q in GH.reqs if q["p"].endswith("/git/trees")][ntree:]
+nz2 = "".join(GH.blobs[x["sha"]].decode() for tr_ in trees for x in tr_ if x["path"].endswith("/notiz.md") and x["sha"])
+er2 = "".join(GH.blobs[x["sha"]].decode() for tr_ in trees for x in tr_ if x["path"] == "auftraege/erledigt/%s/auftrag.md" % W2 and x["sha"])
+ok(k2["state"] == "failed" and "Exit 1" in k2["state_t"], "ohne Änderung aufgehört: nicht fertig (%s)" % k2["state_t"])
+ok("- **Ergebnis:** nicht fertig: " in nz2 and "Exit 1" in nz2 and not ns["pa_fertig_notiz"](nz2), "notiz.md: «Ergebnis: nicht fertig: <Grund>»")
+ok("- nicht fertig: " in er2 and not ns["pa_fertig_erledigt"](er2), "erledigt/…/auftrag.md: nicht fertig")
+ok(any(p_.startswith("⚠ ") and "nicht fertig" in p_ for p_ in pushes[np0:]) and not any(p_.startswith("✓ ") for p_ in pushes[np0:]), "Push «⚠ nicht fertig»")
+ok(W2 not in (mem().get("done_names") or []) and ns["pa_deps_missing"](mem()["tasks"][W3]) == [W2] and ns["pa_auto_tick"]() == "",
+   "Nachfolger von web-2 wartet weiter")
+# a report-only task: the report is the change -> «fertig»
+GH.tasks["nur-bericht"] = "# Auftrag: Nur Bericht\n- **Budget USD:** 1\n"
+poll()
+mode("bericht")
+ns["pc_api"]({"action": "decline", "name": W3}, "de")
+n_ = ns["pa_auto_tick"]()
+ok(n_ == "nur-bericht" and wait_for(lambda: not PC["runs"], 60) and kst("nur-bericht")["state"] == "done", "reiner Berichts-Auftrag: Bericht zählt als Änderung, fertig (%s)" % kst("nur-bericht")["state_t"])
+ns["pc_api"]({"action": "auto", "on": False}, "de")
+mode("ok")
+# 4. commands one at a time
+ok("kein cd" in ns["PA_PROMPT"] and "Here-Docs" in ns["PA_PROMPT"] and "Bash(cd *)" not in ns["PA_ALLOW"], "Prompt: jeder Befehl einzeln, kein cd / && / Here-Doc")
 ok(ns["pi_claude_selftest"](), "Selbsttest des Teils")
 print("RESULT " + json.dumps(K.FEHLER))
 '''

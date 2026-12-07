@@ -59,6 +59,14 @@
 #               pro Arbeitsordner (Zweig …-abgebrochen). Das Monatsbudget gilt für alle zusammen (die Budgets der laufenden sind reserviert).
 #  Ketten       «- **Nach:** a, b» in auftrag.md: startet erst, wenn a und b als Einsendung mit «Ergebnis: fertig» vorliegen (hier
 #               fertig, oder auf GitHub: auftraege/erledigt/<a>/ auf main bzw. Zweig einsendung/…_auftrag-<a>); sonst «⏸ wartet auf a».
+#  Zuverlässig  (Fehler vom 06.12.2026, Auftrag 2026-12-07_auftrag-fix): (1) jeder je gesehene Ordner bleibt in «seen» (Name -> sha,
+#               höchstens 2000), auch wenn die Liste auf die 20 neusten beendeten gekürzt wird; ein unbekannter Ordner mit einer
+#               Einsendung einsendung/*_auftrag-<ordner> oder in auftraege/erledigt/ gilt nie als «neu» (antwortet GitHub nicht: nicht
+#               «neu» auf Verdacht). (2) «Nach:»: immer auch aus dem Text gelesen (Zustand älterer Versionen), «fertig» nur im Kopf der
+#               notiz.md bzw. im letzten «## Ergebnis (MoveEye)», «-2»-Endungen nur mit passender Kopfzeile, kurz vor dem Lauf nochmals
+#               geprüft. Wahrscheinliche Ursache am 06.12.: der Pi lief noch mit 4.43.1 (ohne «Nach:»), das Update wartete auf den
+#               laufenden Auftrag. (3) «fertig» nur, wenn Bericht / Antwort nicht «nicht fertig» / «aufgehört» sagen und – ohne
+#               geänderte Datei – nicht von Abbruch reden (pa_verdict); sonst «nicht fertig: <Grund>». (4) Prompt: jeder Befehl einzeln.
 #  Schutz an    höchstens 1 Auftrag, gedrosselt (nice 19, ionice -c3, ein Kern; Push «▶ läuft gedrosselt»). Laufen beim Einschalten
 #               mehrere: der älteste läuft gedrosselt weiter, die anderen werden angehalten (SIGSTOP) und laufen nach dem Ausschalten weiter
 #               (SIGCONT). Bei Alarm werden alle angehalten und danach fortgesetzt; angehaltene Zeit zählt nicht ans Zeitlimit.
@@ -253,6 +261,13 @@ Auftrag «{name}» (Datei auftraege/{name}/auftrag.md):
 {text}
 -----
 
+Befehle: jeden Befehl EINZELN aufrufen – kein cd, kein &&, kein ;, kein |, keine Here-Docs (<<), keine $( ) – sonst wird er
+ohne Freigabe abgelehnt (niemand kann freigeben). Du bist schon im richtigen Ordner; Python-Skripte so: python3 werkzeuge/<name>.py <argumente>.
+Dateien mit Read / Edit / Write schreiben, nicht mit echo / cat.
+
+Ergebnis: hörst du auf, ohne den Auftrag zu erledigen (z. B. ein Vorgänger fehlt, Exit 1), schreib im Bericht ausdrücklich
+«nicht fertig: <Grund>» – MoveEye sendet ihn dann als nicht fertig ein.
+
 Bericht früh anlegen und laufend nachführen: lege gleich zu Beginn die Datei {report} (im Hauptordner der Kopie) an und
 ergänze sie nach jedem Schritt (Abschnitte «Geändert», «Tests», «Offen / Fragen») – endet der Lauf vorzeitig (Budget, Zeitlimit),
 kommt dieser Stand in die Einsendung. Am Schluss denselben kurzen Bericht auf Deutsch (Schweiz, ss) auch als Antwort.
@@ -264,6 +279,14 @@ PA_GO_ON_NEW = """Weiterführung: ein früherer Lauf dieses Auftrags hat das {wh
 (Zweig {branch}, Bericht in {report}). Nicht von vorne beginnen: zuerst {report} und git log / git diff ansehen, dann dort weitermachen."""
 PA_RULES_FALLBACK = ("Regeln für Claude Code auf dem Pi (MoveEye): nur quelle/, werkzeuge/, games/ und Texte bearbeiten, nie die gebaute "
                      "Datei webcam_bewegung_X_Y_Z.py von Hand; python3 werkzeuge/bauen.py baut; nur kleine Tests; nie signieren, nie pushen.")
+PA_SEEN_MAX = 2000                      # every task folder ever seen (name -> sha): never «new» again by itself (07.12.2026)
+PA_KEEP_DONE = 20                       # finished tasks kept in full in the list (older: only in «seen»)
+# «fertig» only when nothing says otherwise (07.12.2026: runs that stopped after 1 min with «Exit 1» were submitted as «fertig»):
+# HARD always means not done, SOFT only without a changed file. Text in «…», `…`, "…" (quotes) does not count.
+PA_STOP_HARD = re.compile(r"\bnicht\s+fertig\b|\baufgeh[öo]rt\b|\bnot\s+finished\b|\bgave\s+up\b|\bstopped\s+early\b", re.I)
+PA_STOP_SOFT = re.compile(r"\bexit(?:[- ]?code)?\s*[:=]?\s*1\b|\bh[öo]re\s+(?:hier\s+|jetzt\s+|sofort\s+)?auf\b|\baufh[öo]ren\b|\babgebrochen\b"
+                          r"|\bnichts\s+ge[äa]ndert\b|\bkeine\s+[äa]nderungen\b|\bvorg[äa]nger\b[^\n]{0,80}\bnicht\b|\bstopped\b"
+                          r"|\bnothing\s+changed\b|\bno\s+changes\b", re.I)
 PA_PAR_DEF = 2                          # «Tasks at the same time» (owner 06.12.2026): 1-4, default 2
 PA_PAR_MAX = 4
 PA_WT_DIR = "auftraege-arbeit"          # the work folders of the tasks: next to the developer copy (…/Claude/auftraege-arbeit/<name>/)
@@ -828,6 +851,38 @@ def pa_push(text):
         return False
 
 
+def _pa_seen_cap(s):
+    while len(s) > PA_SEEN_MAX:                                      # the oldest first (a dict keeps its order, JSON too)
+        s.pop(next(iter(s)))
+    return s
+
+
+def pa_seen_add(name, sha):
+    """remember a task folder for good (name -> sha), also after the list was trimmed"""
+    with PC["lock"]:
+        d = pa_mem()
+        s = d.get("seen") if isinstance(d.get("seen"), dict) else {}
+        s.pop(name, None)
+        s[name] = str(sha or "")
+        d["seen"] = _pa_seen_cap(s)
+        pa_mem_put(d)
+
+
+def pa_trim(d):
+    """only the newest PA_KEEP_DONE finished tasks stay in the list - every task that ever left «new» stays in «seen» (before
+    07.12.2026 a trimmed task came back as «new» on the next check and «accept tasks myself» ran it again)"""
+    s = d.get("seen") if isinstance(d.get("seen"), dict) else {}
+    for n, t in d["tasks"].items():
+        if n not in s and PA_NAME.match(n):
+            s[n] = str(t.get("sha") or "")
+    done = sorted((n for n, t in d["tasks"].items() if t.get("state") in ("done", "failed", "cancelled", "declined")),
+                  key=lambda n: -float(d["tasks"][n].get("t_end") or d["tasks"][n].get("t_seen") or 0))
+    for n in done[PA_KEEP_DONE:]:
+        d["tasks"].pop(n, None)
+    d["seen"] = _pa_seen_cap(s)
+    return d
+
+
 def _pa_poll_work():
     try:
         c, lst = _pa_get("/repos/%s/contents/%s?ref=main" % (DK_REPO, PA_DIR))
@@ -837,17 +892,31 @@ def _pa_poll_work():
             PC.update(err="GitHub not reachable - try again later.", msg="", fmt={})
             log_event("sys", "Claude Code tasks: GitHub HTTP %d" % c)
             return
-        seen, new = set(), []
+        seen, new, refs, erl = set(), [], {}, None
         for e in sorted(lst, key=lambda x: str(x.get("name") or "")):
             n = str(e.get("name") or "")
             if e.get("type") != "dir" or n in PA_SKIP or not PA_NAME.match(n):
                 continue
             seen.add(n)
-            have = pa_mem()["tasks"].get(n) or {}
+            mem = pa_mem()
+            have = mem["tasks"].get(n) or {}
+            if not have and n in (mem.get("seen") or {}):
+                continue                                             # known before (the list was trimmed): never «new» again
             if have.get("sha") == e.get("sha") and have.get("text"):
                 continue
             if have and have.get("state") not in (None, "new"):
                 continue                                             # declined / started / done: never again by itself
+            if not have:                                             # unknown here: done before this Pi remembered it?
+                if erl is None:
+                    erl = _pa_erledigt()
+                old = _pa_subs(n, refs, strict=False)
+                if erl is None or not refs.get("ok"):
+                    continue                                         # GitHub did not answer: not «new» on a guess, next check
+                if n in erl or old:
+                    pa_seen_add(n, e.get("sha"))
+                    log_event("sys", "Claude Code: task «%s» was done before (%s) - not new again («↻ Start again» only by hand)"
+                              % (n, "einsendung/" + old[0] if old else PA_DIR + "/erledigt"))
+                    continue
             c2, j = _pa_get("/repos/%s/contents/%s/%s/auftrag.md?ref=main" % (DK_REPO, PA_DIR, n))
             if c2 != 200 or not isinstance(j, dict) or not j.get("content"):
                 continue
@@ -858,16 +927,15 @@ def _pa_poll_work():
                 continue
             f = pa_parse(n, text)
             pa_task_set(n, state="new", sha=e.get("sha"), text=text, t_seen=have.get("t_seen") or int(time.time()), **f)
+            pa_seen_add(n, e.get("sha"))
             if not have.get("pushed"):
                 new.append((n, f))
         with PC["lock"]:
             d = pa_mem()
             for n in [n for n, t in d["tasks"].items() if t.get("state") == "new" and n not in seen]:
                 d["tasks"].pop(n, None)                              # removed on GitHub before anybody started it
-            done = sorted((n for n, t in d["tasks"].items() if t.get("state") in ("done", "failed", "cancelled", "declined")),
-                          key=lambda n: -float(d["tasks"][n].get("t_end") or d["tasks"][n].get("t_seen") or 0))
-            for n in done[20:]:
-                d["tasks"].pop(n, None)
+                (d.get("seen") or {}).pop(n, None)                   # (put back later: new again)
+            pa_trim(d)
             pa_mem_put(d)
         L = cur_lang()
         au = pa_auto()
@@ -887,7 +955,7 @@ def _pa_poll_work():
             if got:
                 with PC["lock"]:
                     d = pa_mem()
-                    d["remote_done"] = (list(d.get("remote_done") or []) + got)[-200:]
+                    d["remote_fertig"] = (list(d.get("remote_fertig") or []) + got)[-500:]
                     pa_mem_put(d)
                 log_event("sys", "Claude Code: done on GitHub (for «Nach:»): " + ", ".join(got))
         nopen =len([1 for t in pa_mem()["tasks"].values() if t.get("state") == "new"])
@@ -1034,38 +1102,99 @@ def pa_want(name):
 def pa_deps_missing(t):
     """the tasks of «Nach:» that are not done yet (done = a submission with «Ergebnis: fertig», here or seen on GitHub)"""
     t = t or {}
-    nach = t.get("nach")
-    if nach is None:
-        nach = pa_parse("", t.get("text") or "")["nach"]
+    nach = [x for x in (t.get("nach") if isinstance(t.get("nach"), list) else []) if isinstance(x, str)]
+    for x in pa_parse("", t.get("text") or "")["nach"]:           # always from the text too: a state written by an older version
+        if x not in nach:                                            # (4.43.1 knew no «Nach:») or parsed before an update
+            nach.append(x)
     d = pa_mem()
-    done = set(d.get("done_names") or []) | set(d.get("remote_done") or [])
+    # «remote_done» of 4.44.x is not used: it was found with a check that also counted «**Ergebnis:** fertig» in the report text
+    done = set(d.get("done_names") or []) | set(d.get("remote_fertig") or [])
     return [x for x in nach if x not in done and (d["tasks"].get(x) or {}).get("state") != "done"]
 
 
-def _pa_remote_done(name, refs):
-    """on GitHub: auftraege/erledigt/<name>/auftrag.md on main says «fertig», or a branch einsendung/<date>_auftrag-<name> has a
-    notiz.md with «Ergebnis: fertig» (refs: the list of einsendung branches, fetched once per check)"""
+def _pa_b64(j):
     import base64
+    try:
+        return base64.b64decode(j["content"]).decode("utf-8", "replace") if isinstance(j, dict) and j.get("content") else ""
+    except (ValueError, TypeError):
+        return ""
 
-    def txt(j):
-        try:
-            return base64.b64decode(j["content"]).decode("utf-8", "replace") if isinstance(j, dict) and j.get("content") else ""
-        except (ValueError, TypeError):
-            return ""
-    c, j = _pa_get("/repos/%s/contents/%s/erledigt/%s/auftrag.md?ref=main" % (DK_REPO, PA_DIR, name))
-    if c == 200 and re.search(r"## Ergebnis \(MoveEye\)\s*\n\s*- fertig\b", txt(j)):
-        return True
+
+def _pa_refs(refs):
+    """the folders of all branches einsendung/… on GitHub, fetched once per check (refs["ok"]: GitHub answered)"""
     if "l" not in refs:
         c, lst = _pa_get("/repos/%s/git/matching-refs/heads/einsendung/" % DK_REPO)
-        refs["l"] = [str((e or {}).get("ref") or "") for e in lst] if c == 200 and isinstance(lst, list) else []
-    pat = re.compile(r"^refs/heads/einsendung/(\d{4}-\d{2}-\d{2}_auftrag-%s(?:-\d)?)$" % re.escape(name))
-    for r in reversed(refs["l"][-500:]):
-        m = pat.match(r)
-        if m:
-            c, j = _pa_get("/repos/%s/contents/eingang/%s/notiz.md?ref=einsendung/%s" % (DK_REPO, m.group(1), m.group(1)))
-            if c == 200 and "**Ergebnis:** fertig" in txt(j):
-                return True
-    return False
+        pre = "refs/heads/einsendung/"
+        refs["ok"] = c == 200 and isinstance(lst, list)
+        refs["l"] = [str((e or {}).get("ref") or "")[len(pre):] for e in (lst if refs["ok"] else []) if str((e or {}).get("ref") or "").startswith(pre)]
+    return refs["l"]
+
+
+def _pa_notiz_of(folder, refs):
+    """notiz.md of the submission einsendung/<folder> (None: not readable)"""
+    nz = refs.setdefault("n", {})
+    if folder not in nz:
+        c, j = _pa_get("/repos/%s/contents/eingang/%s/notiz.md?ref=einsendung/%s" % (DK_REPO, folder, folder))
+        nz[folder] = _pa_b64(j) if c == 200 else None
+    return nz[folder]
+
+
+def pa_notiz_head(nz):
+    """the head of a notiz.md (up to the first «## …»): only there «Ergebnis» counts, never in the report of Claude below"""
+    return re.split(r"\n##\s", str(nz or ""), maxsplit=1)[0]
+
+
+def _pa_subs(name, refs, strict=True):
+    """the submissions of one task: einsendung/<date>_auftrag-<name>[-<k>]. «x-2» can be the second submission of «x» or the
+    task «x-2»: with a «-<k>» ending (or a name that ends like that) only when notiz.md says «# Einsendung: auftrag-<name>».
+    strict=False (is it known?): a notiz that cannot be read counts (the safe side: not «new» again)"""
+    pat = re.compile(r"^\d{4}-\d{2}-\d{2}_auftrag-%s(-\d)?$" % re.escape(name))
+    head = re.compile(r"^#\s*Einsendung:\s*auftrag-%s\s*$" % re.escape(name))
+    out = []
+    for f in reversed(_pa_refs(refs)[-3000:]):
+        m = pat.match(f)
+        if not m:
+            continue
+        if strict or m.group(1) or re.search(r"-\d$", name):
+            nz = _pa_notiz_of(f, refs)
+            if nz is None:
+                if strict:
+                    continue
+            elif not head.match((nz.splitlines() or [""])[0]):
+                continue
+        out.append(f)
+    return out
+
+
+def _pa_erledigt():
+    """the folders in auftraege/erledigt/ on main (a set; None: GitHub did not answer)"""
+    c, lst = _pa_get("/repos/%s/contents/%s/erledigt?ref=main" % (DK_REPO, PA_DIR))
+    if c == 404:
+        return set()
+    if c != 200 or not isinstance(lst, list):
+        return None
+    return {str((e or {}).get("name") or "") for e in lst if (e or {}).get("type") == "dir"}
+
+
+def pa_fertig_erledigt(text):
+    """auftraege/erledigt/<name>/auftrag.md: the LAST «## Ergebnis (MoveEye)» says «- fertig» (the text of the task before it can
+    quote such a line)"""
+    parts = re.split(r"^## Ergebnis \(MoveEye\)\s*$", str(text or ""), flags=re.M)
+    return len(parts) > 1 and bool(re.match(r"\s*- fertig\b", parts[-1]))
+
+
+def pa_fertig_notiz(nz):
+    """notiz.md of a submission: «- **Ergebnis:** fertig» in its head (not «nicht fertig», not in the report below)"""
+    return bool(re.search(r"^- \*\*Ergebnis:\*\*\s*fertig\s*$", pa_notiz_head(nz), re.M))
+
+
+def _pa_remote_done(name, refs):
+    """«Nach:» on GitHub: auftraege/erledigt/<name>/auftrag.md on main ends with «fertig», or a submission einsendung/<date>_auftrag-<name>
+    of THIS task has «Ergebnis: fertig» in the head of its notiz.md (refs: the einsendung branches, fetched once per check)"""
+    c, j = _pa_get("/repos/%s/contents/%s/erledigt/%s/auftrag.md?ref=main" % (DK_REPO, PA_DIR, name))
+    if c == 200 and pa_fertig_erledigt(_pa_b64(j)):
+        return True
+    return any(pa_fertig_notiz(_pa_notiz_of(f, refs)) for f in _pa_subs(name, refs, strict=True))
 
 
 def _pa_git_free(name, wait_s=300.0):
@@ -1680,8 +1809,42 @@ def pa_chat(text):
         return False
 
 
+def _pa_unquote(s):
+    """the text without what is quoted («…», „…“, "…", `…`, code blocks): a report that names «nicht fertig» is not one"""
+    s = re.sub(r"```.*?```", " ", str(s or ""), flags=re.S)
+    return re.sub(r"«[^«»\n]*»|„[^„“\n]*“|\"[^\"\n]*\"|`[^`\n]*`", " ", s)
+
+
+def pa_verdict(res, files):
+    """"" = «fertig», otherwise the reason (one line of the report). Claude Code ended without an error - but: the report / the last
+    answer says «nicht fertig» / «aufgehört» (always), or nothing was changed (files: the changed files without the running report and
+    the built ones; a report file like auftraege/<name>/bericht.md counts) and it says it stopped (Exit 1, Vorgänger nicht …), or
+    nothing was changed and there is no report at all"""
+    txt = "\n".join(str(res.get(k) or "") for k in ("result", "report", "last"))
+    plain = _pa_unquote(txt)
+
+    def line(m):
+        a = plain.rfind("\n", 0, m.start()) + 1
+        b = plain.find("\n", m.end())
+        return " ".join(plain[a:b if b >= 0 else len(plain)].replace("*", "").split()).strip(" -#:")[:160] or m.group(0)
+    m = PA_STOP_HARD.search(plain)
+    if m:
+        return line(m)
+    if files:
+        return ""
+    m = PA_STOP_SOFT.search(plain)
+    if m:
+        return line(m)
+    if not txt.strip():
+        return "nothing changed, no report"
+    return ""
+
+
 def pa_notiz(name, t, res, files, skipped, deleted, base_short, base_ct, budget):
-    st = "fertig" if not res.get("why") else {"cancelled": "abgebrochen (vom Administrator)", "time limit reached": "abgebrochen (Zeitlimit %d Min.)" % pa_mins(t),
+    if res.get("why") == "not finished":
+        st = "nicht fertig: " + (" ".join(str(DE.get(res.get("why_txt"), res.get("why_txt")) or "?").split())[:160])
+    else:
+        st = "fertig" if not res.get("why") else {"cancelled": "abgebrochen (vom Administrator)", "time limit reached": "abgebrochen (Zeitlimit %d Min.)" % pa_mins(t),
                                               "budget reached": "abgebrochen (Budget erreicht)"}.get(res["why"], "Fehler: " + res["why"])
     cost = "$%.4f (Schätzung von Claude Code)" % res["cost"] if res.get("cost") is not None else "unbekannt"
     L = ["# Einsendung: auftrag-" + name, "",
@@ -1777,7 +1940,7 @@ def pa_submit(path, name, t, res, ch, base_short, base_ct, budget):
                 new = "%s/erledigt/%s/%s" % (PA_DIR, dn, e["name"])
                 if e["name"] == "auftrag.md":
                     body = str(t.get("text") or "").rstrip() + "\n\n## Ergebnis (MoveEye)\n\n- %s · Einsendung `%s` · Kosten %s · %s\n" % (
-                        "fertig" if not res.get("why") else "nicht fertig: " + res["why"], ref_txt,
+                        "fertig" if not res.get("why") else "nicht fertig: " + " ".join(str(DE.get(res.get("why_txt") or res["why"], res.get("why_txt") or res["why"])).split())[:160], ref_txt,
                         "$%.4f" % res["cost"] if res.get("cost") is not None else "unbekannt", time.strftime("%d.%m.%Y %H:%M"))
                     blob(new, body.encode("utf-8"))
                 else:
@@ -1868,7 +2031,7 @@ def _pa_finish(name, state, **kw):
     if state == "done":                                              # for «Nach:» - also after the list was trimmed
         with PC["lock"]:
             d = pa_mem()
-            d["done_names"] = ([x for x in (d.get("done_names") or []) if x != name] + [name])[-200:]
+            d["done_names"] = ([x for x in (d.get("done_names") or []) if x != name] + [name])[-PA_SEEN_MAX:]
             pa_mem_put(d)
     _pa_git_done(name)
 
@@ -1906,6 +2069,11 @@ def _pa_worker(name):
                 return _pa_finish(name, "failed", err="waited 24 hours - protection on or alarm the whole time")
             pa_task_set(name, wait=w)
             time.sleep(float(os.environ.get("MW_TEST_PA_WAIT_TICK") or 30))
+        miss = pa_deps_missing(pa_mem()["tasks"].get(name) or t)
+        if miss:                                                     # «Nach:» once more just before the run: back to «new» (waits)
+            pa_task_set(name, state="new", wait="", t_start=0)
+            log_event("sys", "Claude Code: task «%s» not started - waits for %s («Nach:»)" % (name, ", ".join(miss)))
+            return
         why = pa_check_start(t, name)
         if why:
             return _pa_finish(name, "failed", err=why)
@@ -1974,6 +2142,11 @@ def _pa_worker(name):
             return
         pa_task_set(name, state="sending", cost=res.get("cost"))
         ch, _bs, _bc = dk_changes(wt)
+        if not res.get("why"):                                       # «fertig» only when nothing says otherwise (07.12.2026)
+            grund = pa_verdict(res, [x["path"] for x in ch if x["path"] != PA_REPORT and not PA_SKIP_FILES.match(x["path"])])
+            if grund:
+                res = dict(res, why="not finished", why_txt=grund)
+                log_event("sys", "Claude Code: task «%s» ended without being done: %s" % (name, grund[:120]))
         ok_, ref = pa_submit(wt, name, t, res, ch, base_short, base_ct, budget)
         br = _pa_park_wt(path, wt, name)
         link = "%s/%s/tree/%s" % (dk_gh_web(), DK_REPO, ref) if ok_ else ""
@@ -1983,6 +2156,8 @@ def _pa_worker(name):
             msg = trf("Claude Code: task «{t}» done ({c}) - submission {ref}", L, t=t.get("title", name), c=cost, ref=ref)
         else:
             why = res.get("why") or ""
+            if why == "not finished":                               # the reason in the words of Claude Code (one line of its report)
+                why = " ".join(str(res.get("why_txt") or "").split())[:160] or why
             if not ok_:
                 why = (tr(why, L) + " · " if why else "") + tr("submission failed", L) + ": " + tr(ref, L)
             else:
@@ -2323,6 +2498,18 @@ def pi_claude_selftest():
     assert PA_RUN_S == 7200 and pa_parse("x", "")["mins"] == 120 and pa_parse("x", "- **Zeitlimit Min.:** 90")["mins"] == 90, "time limit: default 120"
     assert pa_parse("x", "- **Zeitlimit Min.:** 5")["mins"] == 10 and pa_parse("x", "- **Zeitlimit Min.:** 999")["mins"] == 240 and pa_mins({}) == 120
     assert "pc-moretime" in WEB_PAGE and pa_more_time("nix")[0] is False and "time" in _PA_STATES, "«➕ Continue with more time»"
+    assert pa_verdict({"result": "Teil 1 nicht fertig (Exit 1) - aufgehört"}, ["quelle/x.py"]), "«nicht fertig» in the report: not done"
+    assert pa_verdict({"result": "Exit 1: Vorgänger fehlt"}, []) and not pa_verdict({"result": "Exit 1"}, ["quelle/x.py"]), "stopped without a change"
+    assert not pa_verdict({"result": "## Geändert\n- neu: Ergebnis «nicht fertig: <Grund>»"}, ["quelle/x.py"]), "quoted text does not count"
+    assert pa_verdict({}, []) == "nothing changed, no report" and not pa_verdict({"report": "## Geändert\n- bericht.md"}, ["auftraege/a/bericht.md"])
+    assert pa_fertig_notiz("# Einsendung: auftrag-a\n\n- **Ergebnis:** fertig\n\n## Bericht") and not pa_fertig_notiz(
+        "# Einsendung: auftrag-a\n\n- **Ergebnis:** abgebrochen (Zeitlimit 45 Min.)\n\n## Bericht\n\n- **Ergebnis:** fertig\n"), "«fertig» only in the head of notiz.md"
+    assert pa_fertig_erledigt("x\n\n## Ergebnis (MoveEye)\n\n- fertig · Einsendung") and not pa_fertig_erledigt(
+        "## Ergebnis (MoveEye)\n\n- fertig\n\n## Ergebnis (MoveEye)\n\n- nicht fertig: x"), "erledigt: the last result counts"
+    d_ = {"tasks": {"t%02d" % i: {"state": "done", "t_end": i} for i in range(PA_KEEP_DONE + 5)}}
+    pa_trim(d_)
+    assert len(d_["tasks"]) == PA_KEEP_DONE and len(d_["seen"]) == PA_KEEP_DONE + 5, "trimmed tasks stay in «seen»"
+    assert "kein cd" in PA_PROMPT and "einzeln" in PA_PROMPT.lower() and "Bash(cd *)" not in PA_ALLOW, "commands one at a time"
     return "only the administrator, never with an app key / in operator mode, setup / install only after confirmation, only the official install script, task fields, budget cap, git push / signing denied, texts"
 
 
@@ -2333,11 +2520,11 @@ zd_exec(PI_CLAUDE_PY, "639zzzzzzzt_pi_claude.py")
 
 # ---- the manual: one paragraph after the developer copy ------------------------------------------------------------------------------
 HELP_PC = {
-    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nie während eines Alarms. Mit «🤖 Aufträge selbst annehmen» (ab Werk an) starten neue Aufträge ohne Klick, solange kein Alarm läuft (nicht mit «Pausiert: ja» in der auftrag.md); Push bei Start und Ende, «wartet auf Guthaben», wenn das API-Guthaben fehlt. Claude Code arbeitet dann in einem eigenen Arbeitsordner (Zeitlimit aus dem Auftrag, Standard 120 Min., 10 bis 240, angehaltene Zeit zählt nicht; am Zeitlimit gestoppt: «⏳ wartet auf mehr Zeit» und «➕ Weiter mit mehr Zeit» (×1.5); Budget aus dem Auftrag, Standard 5, höchstens 30 US-Dollar; am Budget gestoppt: «wartet auf mehr Budget» und «➕ Weiter mit mehr Budget» (×1.5), dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht. <b>Gleichzeitig:</b> «Aufträge gleichzeitig» 1–4 (Standard 2); jeder Auftrag arbeitet in einem eigenen Arbeitsordner neben der Entwickler-Kopie (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), die Kopie bleibt für dich frei. Ist der Schutz an, läuft höchstens einer, gedrosselt (niedrigste Priorität, ein Kern; Push «▶ läuft gedrosselt»), die anderen werden angehalten und laufen nach dem Ausschalten weiter; bei einem Alarm werden alle angehalten und danach fortgesetzt. «Nach: &lt;ordner&gt;» in der auftrag.md: startet erst, wenn dieser Auftrag fertig eingesandt ist («⏸ wartet auf …»). Das Monatsbudget gilt für alle zusammen.</p>',
-    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and never during an alarm. With «🤖 Accept tasks myself» (on by default) new tasks start without a click as long as there is no alarm (not with «Pausiert: ja» in auftrag.md); a push at start and end, «waits for API credit» when the API credit is missing. Claude Code then works in its own work folder (time limit from the task, by default 120 min, 10 to 240, held time does not count; stopped at the time limit: «⏳ waits for more time» and «➕ Continue with more time» (×1.5); budget from the task, by default 5, at most 30 US dollars; stopped at the budget: «waits for more budget» and «➕ Continue with more budget» (×1.5), plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too. <b>At the same time:</b> «Tasks at the same time» 1–4 (default 2); each task works in its own work folder next to the developer copy (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), the copy stays free for you. While the protection is on at most one runs, slowed down (lowest priority, one core; push «▶ runs throttled»), the others are held and continue after it is switched off; during an alarm all are held and continue afterwards. «Nach: &lt;folder&gt;» in auftrag.md: starts only when that task has been submitted as done («⏸ waits for …»). The monthly budget applies to all together.</p>',
-    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et jamais pendant une alarme. Avec «🤖 Accepter les tâches soi-même» (activé par défaut), les nouvelles tâches démarrent sans clic tant qu’il n’y a pas d’alarme (pas avec «Pausiert: ja» dans auftrag.md) ; notification au début et à la fin, «attend du crédit API» si le crédit manque. Claude Code travaille alors dans son propre dossier de travail (limite de temps de la tâche, par défaut 120 min, de 10 à 240, le temps en pause ne compte pas ; arrêtée à la limite de temps : «⏳ attend plus de temps» et «➕ Continuer avec plus de temps» (×1,5) ; budget de la tâche, par défaut 5, au plus 30 dollars US ; arrêtée au budget : «attend plus de budget» et «➕ Continuer avec plus de budget» (×1,5), plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même. <b>En même temps :</b> «Tâches en même temps» 1–4 (par défaut 2) ; chaque tâche travaille dans son propre dossier de travail à côté de la copie de développement (<code>auftraege-arbeit/&lt;nom&gt;</code>, git worktree), la copie reste libre pour toi. Si la protection est active, une seule tourne au plus, ralentie (priorité la plus basse, un cœur ; notification «▶ tourne ralentie»), les autres sont mises en pause et continuent après l’arrêt ; pendant une alarme, toutes sont mises en pause puis reprennent. «Nach: &lt;dossier&gt;» dans auftrag.md : démarre seulement quand cette tâche a été envoyée comme terminée («⏸ attend …»). Le budget mensuel vaut pour toutes ensemble.</p>',
-    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e mai durante un allarme. Con «🤖 Accettare gli incarichi da solo» (attivo di fabbrica) i nuovi incarichi partono senza clic finché non c’è un allarme (non con «Pausiert: ja» in auftrag.md); notifica all’inizio e alla fine, «aspetta credito API» se manca il credito. Claude Code lavora allora nella propria cartella di lavoro (limite di tempo dall’incarico, di default 120 min, da 10 a 240, il tempo in pausa non conta; fermato al limite di tempo: «⏳ aspetta più tempo» e «➕ Continua con più tempo» (×1,5); budget dall’incarico, di default 5, al massimo 30 dollari USA; fermato al budget: «aspetta più budget» e «➕ Continua con più budget» (×1,5), più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto. <b>Contemporaneamente:</b> «Incarichi contemporaneamente» 1–4 (di default 2); ogni incarico lavora in una propria cartella di lavoro accanto alla copia per sviluppo (<code>auftraege-arbeit/&lt;nome&gt;</code>, git worktree), la copia resta libera per te. Se la protezione è attiva ne gira al massimo uno, rallentato (priorità minima, un core; notifica «▶ gira rallentato»), gli altri vengono fermati e continuano dopo lo spegnimento; durante un allarme vengono fermati tutti e poi ripresi. «Nach: &lt;cartella&gt;» in auftrag.md: parte solo quando quell’incarico è stato inviato come finito («⏸ aspetta …»). Il budget mensile vale per tutti insieme.</p>',
-    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mai durant in alarm. Cun «🤖 Acceptar incumbensas sez» (activà da fabrica) cumenzan novas incumbensas senza clic, uschè ditg che nagin alarm va (betg cun «Pausiert: ja» en auftrag.md); push al cumenzament ed a la fin, «spetga sin credit API» sch’il credit manca. Claude Code lavura lura en ses atgen ordinatur da lavur (limita da temp da l’incumbensa, sco standard 120 min., 10 fin 240, il temp fermà na quinta betg; fermada a la limita da temp: «⏳ spetga sin dapli temp» e «➕ Cuntinuar cun dapli temp» (×1,5); budget da l’incumbensa, sco standard 5, maximalmain 30 dollars US; fermada al budget: «spetga sin dapli budget» e «➕ Cuntinuar cun dapli budget» (×1,5), ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport. <b>A medem temp:</b> «Incumbensas a medem temp» 1–4 (sco standard 2); mintga incumbensa lavura en in atgen ordinatur da lavur sper la copia da svilup (<code>auftraege-arbeit/&lt;num&gt;</code>, git worktree), la copia resta libra per tai. Sch’il protecziun è activà, va maximalmain ina, plaunsieu (prioritad la pli bassa, in nucleus; push «▶ va plaunsieu»), las autras vegnan fermadas e cuntinueschan suenter la deactivaziun; durant in alarm vegnan tut fermadas e cuntinueschan suenter. «Nach: &lt;ordinatur&gt;» en auftrag.md: cumenza pir cura che questa incumbensa è tramessa sco finida («⏸ spetga sin …»). Il budget mensil vala per tut ensemen.</p>',
+    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nie während eines Alarms. Mit «🤖 Aufträge selbst annehmen» (ab Werk an) starten neue Aufträge ohne Klick, solange kein Alarm läuft (nicht mit «Pausiert: ja» in der auftrag.md); Push bei Start und Ende, «wartet auf Guthaben», wenn das API-Guthaben fehlt. Claude Code arbeitet dann in einem eigenen Arbeitsordner (Zeitlimit aus dem Auftrag, Standard 120 Min., 10 bis 240, angehaltene Zeit zählt nicht; am Zeitlimit gestoppt: «⏳ wartet auf mehr Zeit» und «➕ Weiter mit mehr Zeit» (×1.5); Budget aus dem Auftrag, Standard 5, höchstens 30 US-Dollar; am Budget gestoppt: «wartet auf mehr Budget» und «➕ Weiter mit mehr Budget» (×1.5), dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht. <b>Gleichzeitig:</b> «Aufträge gleichzeitig» 1–4 (Standard 2); jeder Auftrag arbeitet in einem eigenen Arbeitsordner neben der Entwickler-Kopie (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), die Kopie bleibt für dich frei. Ist der Schutz an, läuft höchstens einer, gedrosselt (niedrigste Priorität, ein Kern; Push «▶ läuft gedrosselt»), die anderen werden angehalten und laufen nach dem Ausschalten weiter; bei einem Alarm werden alle angehalten und danach fortgesetzt. «Nach: &lt;ordner&gt;» in der auftrag.md: startet erst, wenn dieser Auftrag fertig eingesandt ist («⏸ wartet auf …»). «fertig» gibt es nur, wenn der Bericht nicht «nicht fertig» sagt und – ohne geänderte Datei – nicht von Abbruch spricht; sonst «nicht fertig: Grund». Ein Auftrag, den MoveEye einmal gesehen hat, startet nie mehr von selbst (nochmal nur mit «↻ Nochmal starten»). Das Monatsbudget gilt für alle zusammen.</p>',
+    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and never during an alarm. With «🤖 Accept tasks myself» (on by default) new tasks start without a click as long as there is no alarm (not with «Pausiert: ja» in auftrag.md); a push at start and end, «waits for API credit» when the API credit is missing. Claude Code then works in its own work folder (time limit from the task, by default 120 min, 10 to 240, held time does not count; stopped at the time limit: «⏳ waits for more time» and «➕ Continue with more time» (×1.5); budget from the task, by default 5, at most 30 US dollars; stopped at the budget: «waits for more budget» and «➕ Continue with more budget» (×1.5), plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too. <b>At the same time:</b> «Tasks at the same time» 1–4 (default 2); each task works in its own work folder next to the developer copy (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), the copy stays free for you. While the protection is on at most one runs, slowed down (lowest priority, one core; push «▶ runs throttled»), the others are held and continue after it is switched off; during an alarm all are held and continue afterwards. «Nach: &lt;folder&gt;» in auftrag.md: starts only when that task has been submitted as done («⏸ waits for …»). «done» only when the report does not say «not finished» and – without a changed file – does not speak of stopping; otherwise «not finished: reason». A task MoveEye has seen once never starts by itself again (again only with «↻ Start again»). The monthly budget applies to all together.</p>',
+    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et jamais pendant une alarme. Avec «🤖 Accepter les tâches soi-même» (activé par défaut), les nouvelles tâches démarrent sans clic tant qu’il n’y a pas d’alarme (pas avec «Pausiert: ja» dans auftrag.md) ; notification au début et à la fin, «attend du crédit API» si le crédit manque. Claude Code travaille alors dans son propre dossier de travail (limite de temps de la tâche, par défaut 120 min, de 10 à 240, le temps en pause ne compte pas ; arrêtée à la limite de temps : «⏳ attend plus de temps» et «➕ Continuer avec plus de temps» (×1,5) ; budget de la tâche, par défaut 5, au plus 30 dollars US ; arrêtée au budget : «attend plus de budget» et «➕ Continuer avec plus de budget» (×1,5), plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même. <b>En même temps :</b> «Tâches en même temps» 1–4 (par défaut 2) ; chaque tâche travaille dans son propre dossier de travail à côté de la copie de développement (<code>auftraege-arbeit/&lt;nom&gt;</code>, git worktree), la copie reste libre pour toi. Si la protection est active, une seule tourne au plus, ralentie (priorité la plus basse, un cœur ; notification «▶ tourne ralentie»), les autres sont mises en pause et continuent après l’arrêt ; pendant une alarme, toutes sont mises en pause puis reprennent. «Nach: &lt;dossier&gt;» dans auftrag.md : démarre seulement quand cette tâche a été envoyée comme terminée («⏸ attend …»). «terminé» seulement si le rapport ne dit pas «pas terminé» et – sans fichier modifié – ne parle pas d’arrêt ; sinon «pas terminé : raison». Une tâche que MoveEye a vue une fois ne redémarre jamais d’elle-même (seulement avec «↻ Relancer»). Le budget mensuel vaut pour toutes ensemble.</p>',
+    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e mai durante un allarme. Con «🤖 Accettare gli incarichi da solo» (attivo di fabbrica) i nuovi incarichi partono senza clic finché non c’è un allarme (non con «Pausiert: ja» in auftrag.md); notifica all’inizio e alla fine, «aspetta credito API» se manca il credito. Claude Code lavora allora nella propria cartella di lavoro (limite di tempo dall’incarico, di default 120 min, da 10 a 240, il tempo in pausa non conta; fermato al limite di tempo: «⏳ aspetta più tempo» e «➕ Continua con più tempo» (×1,5); budget dall’incarico, di default 5, al massimo 30 dollari USA; fermato al budget: «aspetta più budget» e «➕ Continua con più budget» (×1,5), più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto. <b>Contemporaneamente:</b> «Incarichi contemporaneamente» 1–4 (di default 2); ogni incarico lavora in una propria cartella di lavoro accanto alla copia per sviluppo (<code>auftraege-arbeit/&lt;nome&gt;</code>, git worktree), la copia resta libera per te. Se la protezione è attiva ne gira al massimo uno, rallentato (priorità minima, un core; notifica «▶ gira rallentato»), gli altri vengono fermati e continuano dopo lo spegnimento; durante un allarme vengono fermati tutti e poi ripresi. «Nach: &lt;cartella&gt;» in auftrag.md: parte solo quando quell’incarico è stato inviato come finito («⏸ aspetta …»). «finito» solo se il rapporto non dice «non finito» e – senza file modificati – non parla di interruzione; altrimenti «non finito: motivo». Un incarico che MoveEye ha visto una volta non riparte mai da solo (solo con «↻ Riavvia»). Il budget mensile vale per tutti insieme.</p>',
+    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mai durant in alarm. Cun «🤖 Acceptar incumbensas sez» (activà da fabrica) cumenzan novas incumbensas senza clic, uschè ditg che nagin alarm va (betg cun «Pausiert: ja» en auftrag.md); push al cumenzament ed a la fin, «spetga sin credit API» sch’il credit manca. Claude Code lavura lura en ses atgen ordinatur da lavur (limita da temp da l’incumbensa, sco standard 120 min., 10 fin 240, il temp fermà na quinta betg; fermada a la limita da temp: «⏳ spetga sin dapli temp» e «➕ Cuntinuar cun dapli temp» (×1,5); budget da l’incumbensa, sco standard 5, maximalmain 30 dollars US; fermada al budget: «spetga sin dapli budget» e «➕ Cuntinuar cun dapli budget» (×1,5), ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport. <b>A medem temp:</b> «Incumbensas a medem temp» 1–4 (sco standard 2); mintga incumbensa lavura en in atgen ordinatur da lavur sper la copia da svilup (<code>auftraege-arbeit/&lt;num&gt;</code>, git worktree), la copia resta libra per tai. Sch’il protecziun è activà, va maximalmain ina, plaunsieu (prioritad la pli bassa, in nucleus; push «▶ va plaunsieu»), las autras vegnan fermadas e cuntinueschan suenter la deactivaziun; durant in alarm vegnan tut fermadas e cuntinueschan suenter. «Nach: &lt;ordinatur&gt;» en auftrag.md: cumenza pir cura che questa incumbensa è tramessa sco finida («⏸ spetga sin …»). «finì» dat i mo, sch’il rapport na di betg «betg finì» e – senza datoteca midada – na discurra betg d’interrumper; uschiglio «betg finì: motiv». Ina incumbensa che MoveEye ha vis ina giada na cumenza mai pli sezza (mo cun «↻ Cumenzar danovamain»). Il budget mensil vala per tut ensemen.</p>',
 }
 
 
@@ -2472,6 +2659,7 @@ _HX_PC = {
     "the changes stay on the Pi in the branch": ("die Änderungen bleiben auf dem Pi im Zweig", "les modifications restent sur le Pi dans la branche",
         "le modifiche restano sul Pi nel ramo", "las midadas restan sin il Pi en il rom"),
     "submission failed": ("Einsenden fehlgeschlagen", "envoi échoué", "invio fallito", "tramessa betg reussida"),
+    "nothing changed, no report": ("nichts geändert, kein Bericht", "rien modifié, pas de rapport", "nulla modificato, nessun rapporto", "nagut midà, nagin rapport"),
     "time limit reached": ("Zeitlimit erreicht", "limite de temps atteinte", "limite di tempo raggiunto", "limita da temp cuntanschida"),
     "budget reached": ("Budget erreicht", "budget atteint", "budget raggiunto", "budget cuntanschì"),
     "cancelled": ("abgebrochen", "annulé", "interrotto", "interrut"),

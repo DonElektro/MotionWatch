@@ -33,4 +33,15 @@ Vorlage `_vorlage/auftrag.md` (Titel, Von, Budget USD, Zeitlimit Min., Pausiert,
   dieselbe Sitzung, wenn möglich, sonst neu auf dem Teilstand).
 - Ergebnis: eine Einsendung `einsendung/<Datum>_auftrag-<name>` (Dateien unter `eingang/…`, Bericht in `notiz.md`, auch bei
   Fehler / Abbruch). In derselben Einsendung wandert der Auftrag nach `auftraege/erledigt/<name>/` – nie direkt auf main.
+- **«fertig» nur, wenn es stimmt** (seit 07.12.2026): sagt der Bericht oder die Schlussantwort «nicht fertig» / «aufgehört»,
+  oder endet der Lauf ohne geänderte Datei und spricht von Abbruch («Exit 1», «höre auf», «Vorgänger … nicht»), sendet MoveEye
+  «**Ergebnis:** nicht fertig: <Grund>» ein. Für reine Berichts-Aufträge zählt die Berichtsdatei (z. B.
+  `auftraege/<name>/bericht.md`) als Änderung. Text in «…» oder `…` zählt nicht (Zitate).
+- **Einmal ist einmal:** jeder Ordner, den MoveEye einmal gesehen hat, startet nie mehr von selbst (auch nicht, wenn die Liste
+  gekürzt wurde oder der Zustand fehlt und es schon eine Einsendung `einsendung/*_auftrag-<name>` bzw. einen Ordner in
+  `auftraege/erledigt/` gibt). Nochmal nur mit «↻ Nochmal starten» – oder als neuer Ordner mit neuem Namen.
+- **Befehle im Auftrag:** Claude Code läuft headless – jeder Befehl muss einzeln stehen, **kein `cd`, `&&`, `;`, `|`, keine
+  Here-Docs**, sonst wird er ohne Freigabe abgelehnt. Im Auftrag Befehle so schreiben: `python3 werkzeuge/<name>.py <argumente>`.
+- **Neue Felder erst nach dem Update:** eine ältere MoveEye-Version kennt neue Zeilen (z. B. «Nach:» vor 4.44.0) nicht und startet
+  den Auftrag trotzdem. Ketten erst ablegen, wenn der Pi die passende Version hat – sonst `- **Pausiert:** ja` setzen.
 - Der Ordner wird nie gebaut, signiert oder verteilt; `ci_auswahl.py` zählt ihn wie `eingang/` (nur Grundprüfungen).

@@ -23,6 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.44.2: Pi-Claude: Aufträge zuverlässig – erledigte Aufträge starten nie mehr von selbst, «Nach:» verlangt «fertig», kein
+    falsches «fertig», jeder Befehl einzeln
   * 4.44.1: Pi-Claude: Zeitlimit pro Auftrag (Standard 120 Min., Zeile «Zeitlimit Min.:», bis 240), am Limit «wartet auf mehr
     Zeit» mit «➕ Weiter mit mehr Zeit»
   * 4.44.0: Pi-Claude: mehrere Aufträge gleichzeitig (1–4, Standard 2, je eigener Arbeitsordner), Ketten mit «Nach:», bei Schutz
@@ -164,16 +166,6 @@ Features
     Roboter-Labor (ab Sim 3.80.0).
   * 4.23.0: CI: wackelnde Tests behoben (Erkunden, Teilpaket im HP-Dauertest, Karten-Tests ohne Internet – das Web-Paket der
     Karte kommt aus dem Cache).
-  * 4.22.0: Besucherseite /info/ neu gestaltet – feine Radar-Ringe mit langsamem Strahl im Hintergrund, Erkennungs-Ecken,
-    Abschnittsleiste am PC, hell oder dunkel wie das Gerät. «Alle Funktionen» mit Suchfeld (Name und Satz, mit Anzahl) und einer
-    Kachel mit der Anzahl Funktionen. Schwenkbereich ±135°. «Eine Nacht» spielt jeden Zeitpunkt ganz ab. Akku: Geekworm X1206
-    V2.0 als Standard, Waveshare UPS HAT (E) auch möglich. Die Fussnote nennt die Nummer dieser MoveEye.
-  * 4.22.0: Karte (Mehr → Übersicht → Karte, Schweiz und Bergtal): Knopf «⛶» unter Zoom und Kompass zeigt den
-    Kartenausschnitt im Vollbild – mit allen Knöpfen und der Leiste «📌 Setzen»; «✕» oder Esc schliesst es wieder. Auf dem
-    iPhone füllt die Karte den ganzen Bildschirm über der Seite, auch quer.
-  * 4.22.0: Interne Änderung: Der Programmtext von 18 Teilen, die ohne Zusatzdaten nicht gebraucht werden (u. a. Packlisten,
-    Touren, Offline-Karte, Homepage, Apple Home, Simulator intern, Gehäuse, Spielbereich), steht neu in der Zusatz-ZIP; die
-    Hauptdatei ist rund 410 KiB kleiner. Keine sichtbare Änderung.
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -182,10 +174,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_44_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_44_2.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_44_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_44_1.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_44_2.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_44_2.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -232,7 +224,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.44.1"
+APP_VERSION = "4.44.2"
 
 
 def default_data_dir():
@@ -365,8 +357,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_44_1.zip"
-ZD_SHA256 = "0cfa458735f6ea7c6afdf0d4bb6aff0a647bbadb92bc96109bc92d5a2a256d40"
+ZD_FILE = "moveeye_daten_4_44_2.zip"
+ZD_SHA256 = "78950a444d6c8e81d11d7a5ca3052763384f2f300f7de115db547cbb86e467d0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51669,7 +51661,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.44.1")
+		self.root.title("MoveEye 4.44.2")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52056,7 +52048,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.44.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.44.2 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -113248,6 +113240,14 @@ SELFTEST_EXTRA.append(("Developer copy: git clone of the repository for Claude C
 
 
 
+
+
+
+
+
+
+
+
 PC_PATHS = ("/api/piclaude",)
 APPKEY_DENY_PATHS.update(PC_PATHS)
 LOCK_DENY_PATHS.update(PC_PATHS)
@@ -113366,6 +113366,7 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'Claude Code: task «{t}» not finished ({why}, {c}) - {ref}',
 	'the changes stay on the Pi in the branch',
 	'submission failed',
+	'nothing changed, no report',
 	'time limit reached',
 	'budget reached',
 	'cancelled',
