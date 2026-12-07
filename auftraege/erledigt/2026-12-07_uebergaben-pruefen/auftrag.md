@@ -34,3 +34,7 @@ Mit «**Ergebnis:** fertig» oder «teilweise» – und den Kopf so setzen, wie 
 
 - `python3 werkzeuge/bauen.py --pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`
 - neue Tests einmal laufen lassen (dürfen rot sein, wenn sie eine echte Schwachstelle zeigen – dann im Bericht so vermerken und in «hand» mit Grund eintragen).
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_uebergaben-pruefen` · Kosten $1.7222 · 07.12.2026 23:23
