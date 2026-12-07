@@ -348,7 +348,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_45_0.zip"
-ZD_SHA256 = "46fd22295690327842841ad3b8954cea69ad6164c23d069897e06ff6599e1518"
+ZD_SHA256 = "59935393e81ba292d9cc1c17ee85ab44992e7c4f561902a984d1136abe527705"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -72236,7 +72236,8 @@ UI_GEMEINSAM = json.loads(r"""{
     "claude_rec_*",
     "claude_remind_on",
     "claude_radio_on",
-    "claude_ctl_on"
+    "claude_ctl_on",
+    "claude_video_on"
    ]
   },
   "costs": {
@@ -104360,6 +104361,23 @@ zd_exec(CLAUDE_STEUERN_PY, '639zzzzk_claude_zzz_steuern.py')
 
 
 
+_CCVS_KEYS = {"claude_video_on": True}
+USER_SETTINGS_DENY.update(_CCVS_KEYS); APPKEY_DENY_KEYS.update(_CCVS_KEYS)
+CLAUDE_VIDEO_PY = _zd('639zzzzk_claude_zzzz_video/CLAUDE_VIDEO_PY', "")
+zd_exec(CLAUDE_VIDEO_PY, '639zzzzk_claude_zzzz_video.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -116996,6 +117014,37 @@ vh_selftest = _zd_fn('639zzzzzzzzv_videos_holen/vh_selftest()')
 
 
 SELFTEST_EXTRA.append(("Videos from GitHub into the backpack (639zzzzzzzzv)", vh_selftest))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+VIDEO_STARTEN_PY = _zd('639zzzzzzzzw_video_starten/VIDEO_STARTEN_PY', "")
+zd_exec(VIDEO_STARTEN_PY, '639zzzzzzzzw_video_starten.py')
 
 
 
