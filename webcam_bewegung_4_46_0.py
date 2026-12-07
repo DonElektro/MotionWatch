@@ -348,7 +348,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_46_0.zip"
-ZD_SHA256 = "1ccff3e4919e50b16fd33ac43b1df2fe71b8c4a4a8fac47b5c038ec7d02e5107"
+ZD_SHA256 = "ac0330c2b0d1b71717a859c0a20c579f18d046334157722d10ee3ea4bdeb4572"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -104410,6 +104410,33 @@ _CCS_KEYS = {"claude_cam_on": True, "claude_rec_on": True, "claude_rec_pics": Fa
 USER_SETTINGS_DENY.update(_CCS_KEYS); APPKEY_DENY_KEYS.update(_CCS_KEYS)
 CLAUDE_STEUERN_PY = _zd('639zzzzk_claude_zzz_steuern/CLAUDE_STEUERN_PY', "")
 zd_exec(CLAUDE_STEUERN_PY, '639zzzzk_claude_zzz_steuern.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CCL_KEYS = {"claude_log_on": True, "claude_alm_on": True, "claude_map_on": True, "claude_diag_on": True, "claude_pack_on": True}
+USER_SETTINGS_DENY.update(_CCL_KEYS); APPKEY_DENY_KEYS.update(_CCL_KEYS)
+CLAUDE_LESEN_PY = _zd('639zzzzk_claude_zzzz_lesen/CLAUDE_LESEN_PY', "")
+zd_exec(CLAUDE_LESEN_PY, '639zzzzk_claude_zzzz_lesen.py')
 
 
 

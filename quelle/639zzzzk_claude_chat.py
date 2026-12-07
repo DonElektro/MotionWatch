@@ -990,12 +990,12 @@ def cc_selftest():
     _cc_live(_j, {"type": "content_block_stop", "index": 1})
     assert _j["live"]["done"]
     assert 'id="cc-full"' in CLAUDE_CHAT_PAGE and "/claude/voll" in CC_PATHS and json.loads(cc_full_manifest_json())["start_url"] == "/claude/voll"
-    old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt", "claude_files_on", "claude_code_on", "claude_web_on", "claude_mem_on", "claude_info_on", "claude_cam_on", "claude_rec_on", "claude_remind_on", "claude_radio_on", "claude_ctl_on")}
+    old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt", "claude_files_on", "claude_code_on", "claude_web_on", "claude_mem_on", "claude_info_on", "claude_cam_on", "claude_rec_on", "claude_remind_on", "claude_radio_on", "claude_ctl_on", "claude_log_on", "claude_alm_on", "claude_map_on", "claude_diag_on", "claude_pack_on")}
     tmp = _tf.mkdtemp(prefix="mw_cc_selftest_")
     try:
         CC["dir"] = tmp
         CFG.update(blinki_cloud_url="https://api.anthropic.com", blinki_cloud_key="sk-selftest-0123456789", blinki_cloud_model="test-model", blinki_cloud_fmt="anthropic",
-                   claude_files_on=False, claude_code_on=False, claude_web_on=False, claude_mem_on=False, claude_info_on=False, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False)   # the tools (639zzzzk_claude_werkzeuge) switched off: then never «tools»
+                   claude_files_on=False, claude_code_on=False, claude_web_on=False, claude_mem_on=False, claude_info_on=False, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False, claude_log_on=False, claude_alm_on=False, claude_map_on=False, claude_diag_on=False, claude_pack_on=False)   # the tools (639zzzzk_claude_werkzeuge) switched off: then never «tools»
         c, why = cc_new()
         assert c and c["model"] == "test-model" and cc_list()[0]["id"] == c["id"], why
         assert oct(os.stat(os.path.join(tmp, c["id"] + ".json")).st_mode & 0o777) == "0o600" and oct(os.stat(tmp).st_mode & 0o777) == "0o700", "private files"
