@@ -1166,7 +1166,7 @@ Anleitung: Ergänzungen in allen Sprachen.
 ### `619_uebersetzungen_simdopp.py` · 11 Zeilen
 Übersetzungen der Aufräum-Punkte «Spiel-Karte schlank», «Dinge wegnehmen zusammenlegen», «Sim-Schalter nur einmal», «Unsichtbar-Trank» (2.98.24).
 
-### `620_daten_produktseite.py` · 26852 Zeilen
+### `620_daten_produktseite.py` · 26598 Zeilen
 Daten: Produktseite für Gäste (/info/).
 - Funktionen: `info_html`
 - genutzt von: 2 Teilen

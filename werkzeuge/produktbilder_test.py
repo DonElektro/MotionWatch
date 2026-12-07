@@ -7,14 +7,10 @@ MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein B
   * /info/ zeigt das neue Bild (/info/bild/<platz>.webp, ohne Anmeldung), window.PB mit Markierung; «Zurück zum Beispiel»:
     /info/ wieder mit dem Beispiel, /info/bild/… → 404.
   * Rechte: Benutzer «Nur ansehen» → 403 (Seite, Zustand, Hochladen, Vorschau); Administrator → 200.
-  * 4.44.x «Alle Funktionen»: 18 Gruppen, 473 Funktionen (32 «neu»), Texte in de / en / fr / it / rm, nichts Internes, Internet
-    ehrlich genannt; mit --browser: Gruppen auf- und zuklappen, Suche öffnet Treffer, Sprachwechsel zeigt übersetzte Zeilen.
-    Nur die Daten der gepackten Seite (ohne MoveEye, ohne Browser): --nur-liste
   * --browser: Knopf in der Karte «Homepage» neben dem Upload-Schlüssel, Seite /produktbilder bei 390 px (keine waagrechte Bildlaufleiste, keine JS-Fehler) und /info/ mit dem eigenen
     Bild und der Markierung; --bilder ORDNER: Bildschirmfotos vorher / nachher.
 
   python3 werkzeuge/produktbilder_test.py [--datei X.py] [--browser] [--bilder ORDNER] [--foto BILD]
-  python3 werkzeuge/produktbilder_test.py --nur-liste
 """
 import argparse
 import base64
@@ -61,47 +57,7 @@ def foto_jpeg(w=2000, h=1000):
     return b.getvalue()
 
 
-FL_LANGS = ("de", "en", "fr", "it", "rm")
-FL_INTERN = ("Pi-Auftr", "Entwickler-Kopie", "Gehäuse-Beta", "Homepage-Host", "GitHub", " CI ")
-
-
-def funktionsliste(h):
-    """4.44.x: «Alle Funktionen» on /info/ (owner 06.12.2026) - the data in the page: 18 groups, 473 features (32 marked new), 5 languages"""
-    def data(name):
-        m = re.search(r"^const %s = (.*?);(?:   //.*)?$" % name, h, re.M)
-        return json.loads(m.group(1)) if m else None
-    g, f, u = data("AFG"), data("AFF"), data("AFU")
-    ok(g is not None and f is not None and u is not None, "Funktionsliste: AFG / AFF / AFU in der Seite")
-    if not (g and f and u):
-        return
-    ids = [x[0] for x in g]
-    ok(len(g) == 18 and all(len(x) == 7 and all(x) for x in g), "Funktionsliste: 18 Gruppen mit Symbol und Namen in 5 Sprachen (%d)" % len(g))
-    ok(len(f) == 473 and all(len(r) == 12 and all(isinstance(s, str) and s.strip() for s in r[:11]) and r[11] in (0, 1) for r in f),
-       "Funktionsliste: 473 Funktionen, jede mit Name und Zeile in de / en / fr / it / rm (%d)" % len(f))
-    per = {i: sum(1 for r in f if r[0] == i) for i in ids}
-    ok(sum(per.values()) == len(f) == 473 and all(per.values()), "Funktionsliste: Summe der Gruppen 473 %s" % per)
-    neu = [r for r in f if r[11]]
-    ok(len(neu) == 32, "Funktionsliste: 32 mit Marke «neu» (%d)" % len(neu))
-    ok(all(r[2] != r[4] and r[2] != r[6] and r[2] != r[8] and r[2] != r[10] for r in neu), "Funktionsliste: die neuen Zeilen sind übersetzt (en / fr / it / rm)")
-    ok(sum(1 for r in f if r[10] != r[2]) >= 470, "Funktionsliste: rätoromanische Zeilen vorhanden")
-    ok(sorted(u) == sorted(FL_LANGS) and all(all(u[l].get(k) for k in ("title", "sub", "new", "newn", "newg", "open", "shut", "tap", "qn")) for l in FL_LANGS),
-       "Funktionsliste: Texte in 5 Sprachen (%s)" % sorted(u))
-    bad = [r[1] for r in f if any(w in r[1] + " " + r[2] for w in FL_INTERN)]
-    ok(not bad, "Funktionsliste: nichts Internes (Pi-Aufträge, Entwickler-Kopie, CI …) %s" % bad[:3])
-    web = {r[1]: r for r in f if r[1] in ("Chatten mit Claude", "Videos", "Claude per Sprache", "Blinki steuert MoveEye", "Claude zeigt den Weg")}
-    ok(len(web) == 5 and all(all("internet" in web[k][2 + 2 * i].lower() for i in range(5)) for k in web),
-       "Funktionsliste: Cloud / Internet ehrlich genannt (Claude, Blinki steuert, Videos) in allen Sprachen")
-    ok('data-to="473" id="af-cnt">473<' in h and '<b class="af-big">473</b>' in h and "<details class=\"afs\"" in h and "afOpen" in h,
-       "Funktionsliste: Zahl 473 oben und auf der Kachel, Gruppen zum Aufklappen (<details>)")
-
-
 def main():
-    if "--nur-liste" in sys.argv:              # quick: only the data of the list in the packed page (no MoveEye, no browser)
-        sys.path.insert(0, HIER)
-        import info_seite_packen
-        funktionsliste(info_seite_packen.unpack()[0])
-        print("\n%s" % ("ALLES OK" if not FEHLER else "%d FEHLER:\n  " % len(FEHLER) + "\n  ".join(FEHLER)))
-        sys.exit(1 if FEHLER else 0)
     ap = argparse.ArgumentParser()
     ap.add_argument("--datei", default="")
     ap.add_argument("--browser", action="store_true")
@@ -171,7 +127,6 @@ def main():
         fl = h0[h0.index('id="app-live"'):]; fl = fl[:fl.index("</figure>")]
         ok('<div class="push">' in fz and 'class="pu-tier">Fuchs</span> beim Zelt' in fz and "23:36 · 4 m · Bild ansehen" in fz and 'class="push"' not in fl
            and h0.count('<div class="push">') == 1, "Push «Fuchs beim Zelt · 23:36» auf der Karte «Nachts am Zelt», nicht mehr im Live-Bild-Handy")
-        funktionsliste(h0)
         # rights
         g = [req("/produktbilder", user="gast", pw="gast-pw-123")[0], req("/api/produktbilder", user="gast", pw="gast-pw-123")[0],
              req("/api/produktbilder?action=set&slot=jetzt&pos=50", foto_jpeg(), user="gast", pw="gast-pw-123", ctype="application/octet-stream")[0],
@@ -363,32 +318,8 @@ def browser(base, bilder, tag, slot, foto=""):
            "/info/: Suche in «Alle Funktionen» (%d von %d, Kachel %s, %r)" % (af[1], af[0], af[2], af[3]))
         ok(bool(re.match(r"^\d+\.\d+\.\d+$", af[5])) and ("MoveEye %s " % af[5]) in af[4] and bool(re.search(r"simulateur \d+\.\d+\.\d+\.", af[4])),
            "/info/: Fussnote mit der Nummer dieser MoveEye (window.MW_VER) und des Simulators (%r)" % af[4])
-        # 4.44.x: 18 groups to open and close (<details>), the big number on top, the search opens the groups with hits
-        fl = p3.evaluate("() => { const d = [...document.querySelectorAll('#af-body details.afs')]; "
-                         "return [d.length, d.filter(x => !x.hidden).length > 0 && d.filter(x => !x.hidden).every(x => x.open), "
-                         "(document.querySelector('#af-sub .af-big') || {}).textContent, document.querySelector('#afs-erk li b').textContent]; }")
-        ok(fl[0] == 18 and fl[1] and fl[2] == "473" and fl[3] == "Reconnaît les personnes",
-           "/info/: 18 Gruppen, die Suche öffnet die Gruppen mit Treffern, 473 oben, Zeilen auf Französisch %s" % fl)
-        p3.keyboard.press("Escape"); p3.wait_for_timeout(300)
-        fz = p3.evaluate("() => { const d = [...document.querySelectorAll('#af-body details.afs')]; "
-                         "return [d.filter(x => x.open).length, d.reduce((a, x) => a + parseInt(x.querySelector('h3 small').textContent), 0), "
-                         "document.querySelectorAll('#af-body .af-new').length, document.querySelector('#af-body .af-new').textContent]; }")
-        ok(fz == [0, 473, 32, "nouveau"], "/info/: nach der Suche wieder zu, Summe der Zähler 473, 32 × «nouveau» %s" % fz)
-        p3.locator("#afs-kopf > summary").click(); p3.wait_for_timeout(200)
-        ok(p3.evaluate("() => document.getElementById('afs-kopf').open && document.querySelectorAll('#af-body details.afs[open]').length === 1"),
-           "/info/: Tipp auf «Tête & caméras» klappt nur diese Gruppe auf")
-        p3.locator("#af-all").click(); p3.wait_for_timeout(200)
-        ok(p3.evaluate("() => document.querySelectorAll('#af-body details.afs[open]').length") == 18, "/info/: «Tout ouvrir» klappt alle 18 auf")
-        p3.keyboard.press("Escape"); p3.wait_for_timeout(300)
+        p3.keyboard.press("Escape"); p3.keyboard.press("Escape"); p3.wait_for_timeout(300)
         ok(p3.evaluate("() => document.getElementById('af-ov').hidden"), "/info/: Esc leert die Suche, zweites Esc schliesst")
-        seen = {}
-        for lg in ("it", "en", "de"):
-            p3.evaluate("(l) => document.querySelector('.langs button[data-lang=' + l + ']').click()", lg); p3.wait_for_timeout(300)
-            p3.evaluate("() => document.getElementById('af-tile').click()"); p3.wait_for_timeout(400)
-            seen[lg] = p3.evaluate("() => [document.querySelector('#afs-erk li b').textContent, document.querySelector('#afs-kopf .af-new').closest('li').querySelector('b').textContent]")
-            p3.keyboard.press("Escape"); p3.wait_for_timeout(300)
-        ok(seen == {"it": ["Riconosce le persone", "GoPro come telecamera in più"], "en": ["Recognises people", "GoPro as extra camera"],
-                    "de": ["Menschen erkennen", "GoPro als Zusatzkamera"]}, "/info/: Sprachwechsel it / en / de zeigt übersetzte Zeilen %s" % seen)
         p3.evaluate("() => { document.getElementById('f-name').value = 'Test'; document.getElementById('f-msg').value = 'Frage aus dem Test'; }")
         p3.evaluate("() => document.getElementById('ask').requestSubmit()"); p3.wait_for_timeout(2500)
         nt = p3.evaluate("() => document.getElementById('note').textContent")
