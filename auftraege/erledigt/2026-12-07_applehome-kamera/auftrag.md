@@ -30,3 +30,7 @@ In der Home-App hat die Bridge «MoveEye» aber nur **1 Gerät** (Schalter Schut
 - `python3 werkzeuge/bauen.py --pruefen`
 - `python3 werkzeuge/apple_home_test.py` (neuer Teil, der den gefundenen Fall nachstellt)
 - Ergebnis in `notiz.md` mit «**Ergebnis:** fertig» oder «teilweise» und kurzer Ursache.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_applehome-kamera` · Kosten $3.2143 · 07.12.2026 21:18
