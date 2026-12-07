@@ -32,3 +32,7 @@ Regeln:
 - `python3 werkzeuge/bauen.py --pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`
 - Neuer Test (Eingaben über ein nachgestelltes evdev-Gerät / uinput oder Ersatz): Belegung, Vorrang, «Schutz nie», Grenzen; Zeile in werkzeuge/ci_tests.txt.
 - Ergebnis in `notiz.md` mit «**Ergebnis:** fertig» oder «teilweise».
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-07_auftrag-2026-12-07_controller-pi` · Kosten $5.4933 · 07.12.2026 21:52
