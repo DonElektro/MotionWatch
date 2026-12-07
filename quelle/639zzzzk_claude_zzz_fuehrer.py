@@ -87,7 +87,8 @@ html.cc-full #cgd-btn,html.cc-face-on #cgd-btn,html.cc-full #cgd-win,html.cc-fac
 #cgd-win .cgd-m button{flex:1;min-height:34px!important;padding:4px 6px!important;font-size:13px;border-radius:999px!important;background:transparent!important;color:var(--txt,#e8eef5)!important;border:1px solid var(--line,#2a3646)!important;box-shadow:none!important}
 #cgd-win .cgd-m button.on{background:var(--acc,#3d8bff)!important;color:#fff!important;border-color:var(--acc,#3d8bff)!important}
 #cgd-win .cgd-note{padding:4px 12px 0;font-size:12px;color:var(--mut,#9fb0c3)}
-#cgd-win .cgd-log{flex:1;overflow-y:auto;padding:8px 12px;min-height:40px}
+#cgd-win .cgd-log{flex:1 1 auto;overflow-y:auto;padding:8px 12px;min-height:0}
+#cgd-win>:not(.cgd-log){flex-shrink:0}
 #cgd-win .cgd-log p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
 #cgd-win .cgd-log p.u{color:var(--mut,#9fb0c3);text-align:right}
 #cgd-win .cgd-log p.e{color:var(--red,#ff5d5d)}#cgd-win .cgd-log p.i{color:var(--grn,#3ecf8e)}
