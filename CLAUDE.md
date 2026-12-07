@@ -316,8 +316,8 @@ Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf mai
   «⏳ wartet auf mehr Zeit» + Push, «➕ Weiter mit mehr Zeit» (×1.5, dieselbe Sitzung mit `--resume`).
 - **Ergebnis kommt als Einsendung** `einsendung/<Datum>_auftrag-<name>` (Dateien unter `eingang/…`, `notiz.md` mit Bericht: was
   geändert, Tests, Kosten – auch bei Fehler oder Abbruch); in derselben Einsendung wandert der Auftrag nach
-  `auftraege/erledigt/<name>/`. Weiter wie bei jeder Einsendung (Abschnitt «Eingang»): prüfen, CI, Release nur nach Freigabe des
-  Besitzers. Bei «St» und vor jedem Release auch neue `einsendung/…auftrag-…`-Zweige unter «Wartet auf dich» melden.
+  `auftraege/erledigt/<name>/`. Weiter wie bei jeder Einsendung (Abschnitt «Eingang»): prüfen, CI, Release. **Ab 07.12.2026 ohne Freigabe** (Besitzer):
+  der Koordinator holt Einsendungen selbst ab, kontrolliert, integriert und veröffentlicht bei ganz grünem CI. Bei «St» und vor jedem Release auch neue `einsendung/…auftrag-…`-Zweige unter «Wartet auf dich» melden.
 
 ## Hardware
 
