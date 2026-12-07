@@ -10,7 +10,7 @@
     4. Antippen: Taste «Alarm quittieren» ohne Alarm (ab Werk), mit Alarm quittiert sie nur; eigene Taste; Klatschen; QR-Karte;
        ohne RGB-Lade-LED zeigt die Status-LED; während einer Wanderung die Tour-Marke.
     5. Kanäle: Servos 0 / 1, Licht 2 / 3, Weitwinkel-IR 4, Status-LED 5-7, Lade-LED 8-10 – Konflikte gemeldet, Licht-Auswahl ohne 8-10.
-  Teil B (--browser): MoveEye (Demo, eigener Datenordner) – Einstellungen → Licht & Ton → «Status-LED & Tasten» und «Lade-LED»,
+  Teil B (--browser): MoveEye (Demo, eigener Datenordner) – Einstellungen → Anzeigen & Tasten → «Status-LED» und «Lade-LED» (Unterabschnitte «Name ▸» aufgeklappt),
     Handy 390 px und PC 1280 px, keine JS-Fehler, keine waagrechte Bildlaufleiste, Knöpfe «Akkustand zeigen» / «Lade-LED testen»,
     5 Sprachen; Bilder nach --bilder.
   Teil C (Pi-Fenster mit Tkinter-Ersatz, nur Rauchtest): Abschnitt «Lade-LED» baut, Knöpfe da.
@@ -255,8 +255,15 @@ def teil_b(datei, tmp, bilder):
                                   e.scrollTop = k * e.clientHeight * 0.85; break; } }""", [sec, k])
                             pg.wait_for_timeout(300)
                             pg.screenshot(path=os.path.join(bilder, f"{bild}_{tag}_{k + 1}.png"))
+                        # Menü-Umbau 06.12.2026 (Entscheid D): lange Karten in Unterabschnitte «Name ▸» geteilt (Farben, Signale, Kanäle) - wie
+                        # ein Tippen aufklappen, dann müssen die Zeilen sichtbar dastehen (inner_text liest nur Sichtbares)
+                        nsub = pg.evaluate("""s => { const v = document.querySelector('[data-view="sec:' + s + '"]'); let n = 0;
+                            v.querySelectorAll('details.msub').forEach(d => { if (!d.open) { const sm = d.querySelector(':scope > summary'); if (sm) sm.click(); else d.open = true; } n++; });
+                            return n; }""", sec)
+                        pg.wait_for_timeout(400)
                         v.screenshot(path=os.path.join(bilder, f"{bild}_{tag}.png"))
                         body = v.inner_text()
+                        ok(nsub >= 2, f"{tag}: {sec} in Unterabschnitten «Name ▸» ({nsub})")
                         if sec == "Status LED":
                             ok("«Ich sehe dich»" in body and "Update läuft" in body and "Farbe «Gäste erwartet»" in body, f"{tag}: neue Zeilen der Status-LED")
                             ok(pg.evaluate("""() => [...document.querySelectorAll('select')].some(s => [...s.options].some(o => o.value === 'important'))"""),

@@ -49,7 +49,7 @@ SIMPLE_SECTIONS.update({"Buttons"})
 MENU_TITLES.update({"Buttons": "Buttons", "Guide": "Guide"})
 SECTIONS_ON_SIM_PAGE = ()                                  # 06.12.2026 (owner): the section «Simulator» also under Einstellungen › Zusatzgeräte
 TK_SUB_ICONS.update({"Buttons": "◉", "Guide": "?", "Morse & radio": "≋", "Remote access": "⇄"})
-_MZ_TK = {"lightsound": (("Buttons", "Status LED"), ("Morse & radio", None)), "sys": (("Guide", "Device & help"),), "net": (("Remote access", None),)}
+_MZ_TK = {"lightsound": (("Buttons", "Charge LED"), ("Morse & radio", None)), "sys": (("Guide", "Device & help"),), "net": (("Remote access", None),)}
 for _g in TK_GROUPS:                                       # the window: the new sections in its groups (the window follows later, task «menue-fenster»)
     for _s, _after in _MZ_TK.get(_g[0], ()):
         if _s in SECTIONS and _s not in _g[2]:
@@ -681,7 +681,11 @@ MZ_LINK_JS = r"""<script id="mz-link">
   const go = () => { if (document.getElementById("mz-set")) return; const sb = document.querySelector("#c-simset .fb");   // page Simulator: in its card
     if (sb) { sb.insertBefore(a, sb.firstChild); return; }
     const m = document.querySelector("main") || document.body;
-    const h = m.querySelector("h1, h2"); if (h && h.parentNode) h.after(a); else m.insertBefore(a, m.firstChild); };
+    const h = m.querySelector("h1, h2"); if (h && h.parentNode) h.after(a); else m.insertBefore(a, m.firstChild);
+    // 07.12.2026: in a row of buttons (chat head of /claude) only «⚙ ›» - the word as title; in the chat's full screen (no menu bars) not at all
+    if (a.parentNode && getComputedStyle(a.parentNode).display.includes("flex")) {
+      a.textContent = "⚙ ›"; a.title = W[L] || W.de; a.setAttribute("aria-label", a.title); a.style.margin = "0"; a.style.flex = "none"; a.style.whiteSpace = "nowrap"; }
+    const st = document.createElement("style"); st.textContent = "html.cc-full #mz-set{display:none!important}"; document.head.appendChild(st); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 </script>"""

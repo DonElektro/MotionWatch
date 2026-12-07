@@ -1924,9 +1924,9 @@ UI_GEMEINSAM = json.loads(r"""{
    },
    "cards": [
     "sec:Status LED",
-    "sec:Buttons",
     "sec:Charge LED",
     "sec:Extra display",
+    "sec:Buttons",
     "sec:Morse & radio"
    ]
   },

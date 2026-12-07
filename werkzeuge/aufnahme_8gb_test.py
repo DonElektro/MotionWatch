@@ -104,8 +104,10 @@ ns["CFG"]["ui_simple"] = True
 for k in ("record_max_gb", "rec_keep_days", "timelapse_max_gb"):
     sec = "Timelapse" if k == "timelapse_max_gb" else "Recording"
     ok(k in ns["SIMPLE_KEYS"] and sec in ns["SIMPLE_SECTIONS"], "%s auch in «Einfach»" % k)
-ok('"sec:Recording"' in json.dumps(ns["MS_PAGES"]["settings"]) and '"sec:Recording"' in json.dumps(ns["MS_PAGES"]["protect"]),
-   "Einstellungen haben die Zeile «Aufnahme» (Ursache des Suchfehlers)")
+# Menü-Umbau 06.12.2026: die Aufnahme hat ihren Hauptort unter Einstellungen (Zeile «sec:Recording»), Schutz nur die Abkürzung «→ …» dorthin
+_rec_sc = [r for g in ns["MS_PAGES"]["protect"] for r in g[1] if r[0] == "@sec:Recording"]
+ok('"sec:Recording"' in json.dumps(ns["MS_PAGES"]["settings"]) and len(_rec_sc) == 1 and _rec_sc[0][-1].startswith("/settings#s=sec%3ARecording"),
+   "Einstellungen haben die Zeile «Aufnahme», Schutz die Abkürzung dorthin (Ursache des Suchfehlers)")
 page = ns.get("REC_PAGE", "")
 ok('id="b-disk" href="/settings?setting=record_max_gb"' in page, "Chip «… MB / … GB» führt zur Einstellung")
 print("ERG " + json.dumps(erg))

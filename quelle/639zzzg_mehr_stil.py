@@ -1576,11 +1576,6 @@ MS_TEXT_JS = r"""{
 "Status LED"
 ],
 [
-"sec:Buttons",
-"d:buttons",
-""
-],
-[
 "sec:Charge LED",
 "d:cled",
 ""
@@ -1588,6 +1583,11 @@ MS_TEXT_JS = r"""{
 [
 "sec:Extra display",
 "d:smalltv",
+""
+],
+[
+"sec:Buttons",
+"d:buttons",
 ""
 ],
 [
@@ -2367,6 +2367,7 @@ MS_JS = r"""<script>
   window.msOpen = v => openId(v, true);
   window.msFind = v => !!rowFor(v);
   const tabOf = d => { if (d && d.closest("#ms-page")) return document.body.dataset.tab;   // already on this page's subpage
+    if (d && (PAGE === "settings" || PAGE === "protect") && rowOf([d])) return document.body.dataset.tab;   // 07.12.2026: a row of this page shows it (Aufnahme: Einstellungen › Kamera & Kopf)
     const g = d && (d.closest(".grp") || d); return g ? (g.dataset.tabOf || "settings") : ""; };
   if (typeof tabOpen === "function") { const o = tabOpen; tabOpen = function (v) {
     const d = viewEls(v).find(e => e.closest("#settings, #ms-page"));
@@ -2378,7 +2379,10 @@ MS_JS = r"""<script>
     if (!r_) return ko.apply(this, arguments);
     const row = r_.closest(".row, .sl, label") || r_, tab = tabOf(row);
     if (tab && tab !== document.body.dataset.tab) { location.href = "/" + tab + "?setting=" + encodeURIComponent(k); return true; }
-    const rr = rowOf([row]); if (!rr) return ko.apply(this, arguments);
+    const rr = rowOf([row]);
+    if (!rr) { const sc = rows.find(x => { if (!x.href || x.id.length < 2 || x.id[0] !== "@") return false; const t_ = target(x.id.slice(1)); return t_ && (t_ === row || t_.contains(row)); });
+      if (sc) { location.href = sc.href.split("#")[0].split("?")[0] + "?setting=" + encodeURIComponent(k); return true; }   // 07.12.2026: only a shortcut «→ …» here - to its main place
+      return ko.apply(this, arguments); }
     if (cur !== rr) open(rr, true);
     if (!again) reveal(row, true); else setTimeout(() => row.scrollIntoView({behavior: "auto", block: "center"}), 60);
     return true; }; }
@@ -2427,11 +2431,19 @@ MS_JS = r"""<script>
     if (PAGE === "sim" || PAGE === "history" || PAGE === "cams" || PAGE === "live") rows.forEach(x => { const el = x.href ? null : target(x.id);   // the cards of the rows: out of sight, at hand for their page
       if (el && x !== cur && !el.closest("#ms-hide, #ms-page")) { const m = document.createComment("ms-home"); el.before(m); x.home = m; hideBox.appendChild(el); } });
     paint(); }
+  // 07.12.2026: #s=<topic> that only «Experte» shows (Morse & Funk, Simulator, Claude, Cloud, Homepage …): switch there first - like ?open= / ?setting= (530)
+  function expertFor(v) {
+    if (!window.MWB || !document.querySelector("#settings [data-key]")) return;
+    const sec = /^sec:/.test(v) ? v.slice(4) : "", z = /^z:/.test(v) ? v.slice(2) : "";
+    const sw = ok => { if (ok && !cur && !openId(v, false)) MWB.setSimple(false); };   // setSimple(false) does nothing when «Experte» is on already
+    if (sec) fetch("/api/schema?simple=0&lang=en", {cache: "no-store"}).then(r => r.json()).then(j => sw((j || []).some(x => x && x.id === sec))).catch(() => {});
+    else if (z) fetch("/api/zentral", {cache: "no-store"}).then(r => r.json()).then(j => sw(!!(j && j.ok && (j.cards || []).some(c => c.id === z)))).catch(() => {});
+  }
   let started = false;
   const go = () => { tick(); if (!list || started) return; started = true;
     const h = decodeURIComponent((location.hash.match(/^#s=(.+)$/) || [])[1] || "");
     // 30.11.2026: a part made late by its script (#wt-card after the first /api/walktest) - try for a few seconds (links from Live / Mehr)
-    if (h) { let n_ = 0; const tryS = () => { if (cur || openId(h, false) || ++n_ >= 12) return; setTimeout(tryS, 400); }; tryS(); return; }
+    if (h) { let n_ = 0; const tryS = () => { if (cur || openId(h, false) || ++n_ >= 12) return; if (n_ === 3) expertFor(h); setTimeout(tryS, 400); }; tryS(); return; }
     // 4.x (tote Links): old anchors (/sim#c-hub, /protect#sec:Notifications, /protect#sched-list …) open their subpage
     let a_ = ""; try { a_ = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
     if (!a_ || /[=&]/.test(a_)) return;

@@ -348,7 +348,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_45_0.zip"
-ZD_SHA256 = "e9fbee77b6a5d92c4a44b4addacaddf121648a07cb48c0bae5d887317eb476e9"
+ZD_SHA256 = "46fd22295690327842841ad3b8954cea69ad6164c23d069897e06ff6599e1518"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -72339,9 +72339,9 @@ UI_GEMEINSAM = json.loads(r"""{
    },
    "cards": [
     "sec:Status LED",
-    "sec:Buttons",
     "sec:Charge LED",
     "sec:Extra display",
+    "sec:Buttons",
     "sec:Morse & radio"
    ]
   },
@@ -117046,7 +117046,7 @@ SIMPLE_SECTIONS.update({"Buttons"})
 MENU_TITLES.update({"Buttons": "Buttons", "Guide": "Guide"})
 SECTIONS_ON_SIM_PAGE = ()
 TK_SUB_ICONS.update({"Buttons": "◉", "Guide": "?", "Morse & radio": "≋", "Remote access": "⇄"})
-_MZ_TK = {"lightsound": (("Buttons", "Status LED"), ("Morse & radio", None)), "sys": (("Guide", "Device & help"),), "net": (("Remote access", None),)}
+_MZ_TK = {"lightsound": (("Buttons", "Charge LED"), ("Morse & radio", None)), "sys": (("Guide", "Device & help"),), "net": (("Remote access", None),)}
 for _g in TK_GROUPS:
 	for _s,_after in _MZ_TK.get(_g[0],()):
 		if _s in SECTIONS and _s not in _g[2]:

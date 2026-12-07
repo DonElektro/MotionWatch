@@ -61,7 +61,8 @@ FLIPS = [
     ("settings", "sec:Storm warning", "set", "storm_on", [(False, r"^aus$"), (True, r"^(an|kein Fühler)$")]),
     ("settings", "sec:Updates", "text", "update_mode", [("auto", r"^automatisch( · keine Quelle)?$"), ("off", r"^von Hand( · keine Quelle)?$"),
                                                          ("dev", r"^Entwickler( · keine Quelle)?$")]),
-    ("protect", "sec:Recording", "set", "record", [(False, r"^aus$"), (True, r"^an$")]),
+    # Menü-Umbau 06.12.2026: Hauptort der Aufnahme = Einstellungen › Kamera & Kopf (Schutz: nur «→ …», Zeile @sec:Recording, Prüfung unten)
+    ("settings", "sec:Recording", "set", "record", [(False, r"^aus$"), (True, r"^an$")]),
     ("protect", "report", "set", "report_on", [(False, r"^aus$"), (True, r"^an$")]),
     ("protect", "sec:Theft protection", "set", "tamper_on", [(False, r"^aus$"), (True, r"^an$")]),
     ("protect", "sec:Notifications", "set", "notify_on", [(False, r"^aus$"), (True, r"^(an|nicht eingerichtet|pausiert|Ruhezeit)$")]),
@@ -165,6 +166,26 @@ def teil_web(pg, base, a):
     s = pg.evaluate("() => [document.body.classList.contains('ms-sub'), !!document.querySelector('#ms-page #wt-card'), !!document.querySelector('#ms-page #wt-body button')]")
     pruef(all(s), "Einstellungen: «Gehtest» öffnet seine Unterseite mit dem Start-Knopf (%s)" % s)
     pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
+    # Menü-Umbau 06.12.2026: ein Hauptort - Schutz zeigt «Aufnahme» nur als Abkürzung «→ …»; Tippen = Einstellungen, Unterseite «Aufnahme» offen,
+    # ?setting=record_max_gb (Anleitung, Chip im Verlauf) bleibt auf Einstellungen und zeigt den Regler dort
+    laden(pg, base + "/protect")
+    pg.locator('#ms-list .mi[data-ms="@sec:Recording"]').click()
+    s = [False]
+    for _w in range(30):
+        pg.wait_for_timeout(300)
+        try:
+            s = pg.evaluate("() => [location.pathname === '/settings', document.body.classList.contains('ms-sub'), "
+                            "!!document.querySelector('#ms-page [data-view=\"sec:Recording\"]')]")
+        except Exception:
+            continue
+        if all(s):
+            break
+    pruef(all(s), "Schutz: «→ Aufnahme» führt zu Einstellungen › Aufnahme (%s)" % s)
+    laden(pg, base + "/settings?setting=record_max_gb")
+    pg.wait_for_timeout(1500)
+    s = pg.evaluate("() => { const e = document.querySelector('#ms-page [data-key=\"record_max_gb\"]'); return [location.pathname, "
+                    "document.body.classList.contains('ms-sub'), !!(e && e.getClientRects().length)]; }")
+    pruef(s[0] == "/settings" and s[1] and s[2], "?setting=record_max_gb: bleibt auf Einstellungen, Regler in der Unterseite (%s)" % s)
 
 
 def teil_zustand(pg, base, req):
