@@ -38,7 +38,9 @@ GRENZE_MB = 1.0                     # growth per version in the pack (measured 0
 # Ausnahmen, je an EINE Version gebunden (Entscheid Besitzer/Koordinator 22.11.2026) - die Grenze bleibt für alle anderen 1.0 MB
 AUSNAHMEN = {"4.20.0": (3.5, "neue Produktseite /info/ (Bildsatz B, Sim-Clip), einmalig"),
              "4.22.0": (3.5, "Besucherseite /info/ v16 neu gepackt («Radar», Suche, Akku X1206), einmalig"),
-             "4.23.0": (3.5, "Besucherseite /info/: Bildplätze für alle App-Karten (Beispielbilder), einmalig")}
+             "4.23.0": (3.5, "Besucherseite /info/: Bildplätze für alle App-Karten (Beispielbilder), einmalig"),
+             # VORSCHLAG Helfer 07.12.2026 (Einsendung funktionsliste-homepage) - gilt erst nach Freigabe Besitzer/Koordinator
+             "4.47.0": (3.5, "Besucherseite /info/: «Alle Funktionen» 473 Funktionen neu gepackt, einmalig")}
 GERAETE_MAX = 64 * 1024 * 1024      # ZD_MAX_BYTES in part 397 since the first data zip (926d265)
 
 

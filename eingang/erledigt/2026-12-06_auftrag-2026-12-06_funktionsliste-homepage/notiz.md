@@ -91,4 +91,4 @@ _Eingesandt aus MoveEye (Aufträge an den Pi-Claude) am 06.12.2026 22:15._
 
 ## Übernahme (07.12.2026, Helfer)
 
-**Noch nicht in real-einsendungen:** die neu gepackte Seite (gzip + base64) lässt die Zusatzdatei im Repository um +2.84 MB wachsen; werkzeuge/ablage_test.py erlaubt 1.0 MB, Ausnahmen nur einmalig pro Version mit Entscheid Besitzer/Koordinator (wie 4.20.0 / 4.22.0 / 4.23.0). Fertig eingearbeitet (Teil 620 + produktbilder_test.py, lokal ALLES OK mit Browser) auf Zweig real-einsendungen-fl, dort mit vorgeschlagener Ausnahme «4.47.0» in ablage_test.py.
+**Übernommen** auf Zweig real-einsendungen-fl (für MoveEye 4.47.0, nach Freigabe): quelle/620_daten_produktseite.py und werkzeuge/produktbilder_test.py (main hatte beide seit der Basis f177fb8 nicht geändert), .arbeit_fl/ nicht. produktbilder_test.py --browser lokal ALLES OK. Die neu gepackte Seite lässt die Zusatzdatei um +2.84 MB wachsen: Vorschlag Ausnahme «4.47.0» (3.5 MB) in werkzeuge/ablage_test.py – Entscheid Besitzer/Koordinator; greift erst mit der Nummer 4.47.0 (vorher bleibt «Ablage» rot).
