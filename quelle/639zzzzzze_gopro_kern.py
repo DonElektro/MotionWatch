@@ -798,11 +798,7 @@ def rx_arch():
 
 
 def rx_mtx_exe():
-    for p in (str(CFG.get("gopro_mtx") or ""), os.path.join(DATA_DIR, "gopro", "bin", "mediamtx"), shutil.which("mediamtx") or "",
-              "/usr/local/bin/mediamtx"):
-        if p and os.path.isfile(p) and os.access(p, os.X_OK):
-            return p
-    return ""
+    return _mediamtx_bin() or ""                          # one search for everybody (420 mediamtx_paths: own choice, gopro/bin, PATH, ...)
 
 
 def rx_ports():
@@ -1000,10 +996,24 @@ gopro_register_weg("rtmp", start=_rtmp_start, stop=_rtmp_stop, status=_rtmp_stat
 
 
 # ---- install mediamtx (only after the question on the page / in the window) ------------------------------------------------
+def rx_install_block():
+    """why mediamtx can not be installed now ("" = it can): never on the host (web space), never during an alarm"""
+    if (globals().get("HOST") or {}).get("on"):
+        return globals().get("HOST_NA") or "not available on the host"
+    q = globals().get("hp_quiet")
+    if not (q() if callable(q) else not LED.get("alarm")):
+        return "Not during an alarm - try again in a few minutes."
+    return ""
+
+
 def rx_install(wait=False):
+    """«Install mediamtx» - the one installation for the GoPro page, Apple Home and RTSP (same pins, same progress RX["install"])"""
     I = RX["install"]
     if I["running"]:
         return False, "already running"
+    b = rx_install_block()
+    if b:
+        return False, b
     arch = rx_arch()
     if not arch:
         return False, "no package for this computer"
@@ -1077,6 +1087,17 @@ def _rx_fetch(url, dest, pin):
     if h.hexdigest() != pin["sha256"]:
         os.remove(dest + ".part"); raise ValueError("wrong checksum")
     os.replace(dest + ".part", dest)
+
+
+def mtx_info(lang=None):
+    """mediamtx for other pages (Apple Home 639zzzo): there? can the button install it? the progress of the one installation"""
+    I = dict(RX["install"])
+    exe = rx_mtx_exe()
+    blk = rx_install_block()
+    pct = int(100 * I["got"] / I["total"]) if I.get("running") and I.get("total") else None
+    return {"have": bool(exe), "version": MTX["version"], "arch_ok": bool(rx_arch()), "running": bool(I["running"]),
+            "msg": I["msg"] if I["msg"] != "…" else "", "pct": pct, "host": bool((globals().get("HOST") or {}).get("on")),
+            "block": tr_err(blk, lang) if blk else "", "can": not exe and bool(rx_arch()) and not I["running"] and not blk}
 
 
 # ---- state for the page and the window ------------------------------------------------------------------------------------
@@ -1365,7 +1386,7 @@ HELP_GP = {
           'Live-Bild in der Kamerawahl und «Bild drehen» wie bei jeder Zusatzkamera. Empfänger ist <i>mediamtx</i> (eigener Port 19350, Senden nur '
           'aus dem lokalen Netz; «mediamtx installieren» lädt nach Rückfrage die feste Fassung von GitHub und prüft sie), ohne mediamtx ein einfacher '
           'Empfänger mit ffmpeg für eine GoPro. Bricht der Strom ab, kommt eine stille Meldung (kein Alarm) und die Seite zeigt wieder den Start-Code. '
-          'Nur der Administrator richtet GoPros ein. Beenden: an der GoPro den Live-Strom beenden oder sie ausschalten; «Stopp» in MoveEye nimmt sie aus den Kameras.</p>',
+          'Dasselbe mediamtx nutzen auch Apple Home («Videostrom kopieren») und «RTSP-Video»; unter Apple Home gibt es denselben Knopf. Nur der Administrator richtet GoPros ein. Beenden: an der GoPro den Live-Strom beenden oder sie ausschalten; «Stopp» in MoveEye nimmt sie aus den Kameras.</p>',
     "en": '<p id="gp-help"><b>📹 GoPro as extra camera (HERO8 and newer, GoPro Labs):</b> once before, pair the GoPro with the GoPro app (Quik) – '
           'otherwise it sends no live stream – and install the <i>GoPro Labs</i> firmware (free, gopro.com/labs). Then under <i>Cameras → 📹 Add GoPro</i> '
           '(in the Pi window: video source → «Add GoPro …») add the GoPro and show it three QR codes: <b>1. Wi-Fi</b> (you type name and password only '
@@ -1375,7 +1396,7 @@ HELP_GP = {
           '(print it if you like). The picture comes as an extra camera: motion detection, recordings, live picture in the camera choice and «Turn '
           'picture» like every extra camera. The receiver is <i>mediamtx</i> (own port 19350, sending only from the local network; «Install mediamtx» '
           'loads the fixed version from GitHub after a question and checks it); without mediamtx a simple receiver with ffmpeg for one GoPro. When the '
-          'stream drops out a quiet message comes (no alarm) and the page shows the start code again. Only the administrator sets up GoPros. To end: '
+          'stream drops out a quiet message comes (no alarm) and the page shows the start code again. Only the administrator sets up GoPros. The same mediamtx also serves Apple Home («Copy the stream») and «RTSP video»; Apple Home has the same button. To end: '
           'end the live stream on the GoPro or switch it off; «Stop» in MoveEye takes it out of the cameras.</p>',
     "fr": '<p id="gp-help"><b>📹 GoPro comme caméra supplémentaire (HERO8 et plus récentes, GoPro Labs) :</b> une fois avant, associe la GoPro à l\'app '
           'GoPro (Quik) – sinon elle n\'envoie pas de flux – et installe le firmware <i>GoPro Labs</i> (gratuit, gopro.com/labs). Puis sous <i>Caméras → '
@@ -1385,7 +1406,7 @@ HELP_GP = {
           'La GoPro mémorise Wi-Fi et adresse ; ensuite le code de démarrage suffit. L\'image arrive comme caméra supplémentaire (détection de mouvement, '
           'enregistrements, image en direct, « Tourner l\'image »). Récepteur : <i>mediamtx</i> (port 19350, envoi seulement depuis le réseau local), '
           'sinon un récepteur simple avec ffmpeg pour une GoPro. Si le flux s\'interrompt : message discret (pas d\'alarme) et le code de démarrage '
-          'réapparaît. Seul l\'administrateur configure les GoPro.</p>',
+          'réapparaît. Le même mediamtx sert aussi à Apple Home (« Copier le flux ») et à « Vidéo RTSP » ; Apple Home a le même bouton. Seul l\'administrateur configure les GoPro.</p>',
     "it": '<p id="gp-help"><b>📹 GoPro come telecamera aggiuntiva (HERO8 e successive, GoPro Labs):</b> una volta prima associa la GoPro all\'app '
           'GoPro (Quik) – altrimenti non invia lo streaming – e installa il firmware <i>GoPro Labs</i> (gratuito, gopro.com/labs). Poi in <i>Telecamere → '
           '📹 Aggiungi GoPro</i> (finestra del Pi: sorgente video → «Aggiungi GoPro …») aggiungi la GoPro e mostrale tre codici QR: <b>1. Wi-Fi</b> '
@@ -1393,7 +1414,7 @@ HELP_GP = {
           '<b>2. Indirizzo</b> (dove la GoPro invia l\'immagine, già compilato) e <b>3. Avvio</b> a 480p / 720p / 1080p. La GoPro memorizza Wi-Fi e '
           'indirizzo; poi basta il codice di avvio. L\'immagine arriva come telecamera aggiuntiva (rilevamento movimento, registrazioni, immagine dal '
           'vivo, «Ruota immagine»). Ricevitore: <i>mediamtx</i> (porta 19350, invio solo dalla rete locale), altrimenti un ricevitore semplice con '
-          'ffmpeg per una GoPro. Se lo streaming si interrompe: messaggio discreto (nessun allarme) e il codice di avvio ricompare. Solo '
+          'ffmpeg per una GoPro. Se lo streaming si interrompe: messaggio discreto (nessun allarme) e il codice di avvio ricompare. Lo stesso mediamtx serve anche ad Apple Home («Copia il flusso») e a «Video RTSP»; Apple Home ha lo stesso pulsante. Solo '
           'l\'amministratore configura le GoPro.</p>',
     "rm": '<p id="gp-help"><b>📹 GoPro sco camera supplementara (HERO8 e pli novas, GoPro Labs):</b> ina giada avant colliar la GoPro cun l\'app '
           'GoPro (Quik) – uschiglio na trametta ella nagin stream – ed installar il firmware <i>GoPro Labs</i> (gratuit, gopro.com/labs). Lura sut '
@@ -1403,7 +1424,7 @@ HELP_GP = {
           '1080p. La GoPro memorisescha WLAN ed adressa; suenter tanscha il code d\'aviament. Il maletg arriva sco camera supplementara (identificaziun '
           'da moviment, registraziuns, maletg live, «Volver il maletg»). Retschavider: <i>mediamtx</i> (port 19350, trametter mo da la rait locala), '
           'uschiglio in retschavider simpel cun ffmpeg per ina GoPro. Sch\'il stream vegn interrut: in messadi quiet (nagin alarm) ed il code '
-          'd\'aviament cumpara puspè. Mo l\'administratur endrizza GoPros.</p>',
+          'd\'aviament cumpara puspè. Il medem mediamtx servescha er ad Apple Home («Copiar il flux») ed a «Video RTSP»; Apple Home ha il medem buttun. Mo l\'administratur endrizza GoPros.</p>',
 }
 
 
