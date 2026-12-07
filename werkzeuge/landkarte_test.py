@@ -56,7 +56,7 @@ def main():
            and "nutzt:" in blk and "hp_quiet" in blk, "Teil 639zzzzzzzt: Thema, Funktionen, Route, Einstellungen, Aufrufe")
         i = a.find("### `639zzzzzzzt_pi_claude.py`")
         blk = a[i:a.find("\n### ", i + 5)]
-        ok(i > 0 and "`pa_run_claude`" in blk and "/api/piclaude (POST)" in blk, "Funktionen aus dem Programmtext-Literal …_PY und Routen darin")
+        ok(i > 0 and "`pa_start`" in blk and "/api/piclaude (POST)" in blk, "Funktionen aus dem Programmtext-Literal …_PY und Routen darin")
         i = a.find("### `020_einstellungen.py`")
         ok("- Einstellungen: `" in a[i:a.find("\n### ", i + 5)], "Einstellungs-Schlüssel aus CFG")
         ok("## werkzeuge/" in a and "`landkarte.py` – Test der" not in a and "`landkarte.py` –" in a and "## simulator3d/" in a, "Kurzübersicht werkzeuge/ und simulator3d/")
