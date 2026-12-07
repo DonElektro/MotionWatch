@@ -1236,6 +1236,24 @@ def landkarte(nur_pruefen=False):
     return ok_
 
 
+def veroeffentlichte_veraendert():
+    """files of versions.json (program file + data zip) that exist here but no longer match their signed sha256
+    (owner 07.12.2026: a merged helper branch had rebuilt the published 4.44.2 / 4.45.0 three times – a new version
+    is only started from the published state)"""
+    out = []
+    try:
+        d = json.load(open(os.path.join(REPO, "versions.json"), encoding="utf-8"))
+    except Exception:
+        return out
+    for e in d.get("versions", []):
+        for ent in (e, e.get("data") or {}):
+            fn, sha = ent.get("file"), ent.get("sha256")
+            p = os.path.join(REPO, fn or "")
+            if fn and sha and os.path.isfile(p) and hashlib.sha256(open(p, "rb").read()).hexdigest() != sha:
+                out.append(fn)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description="Motion Watch aus quelle/ zusammensetzen")
     ap.add_argument("--pruefen", action="store_true", help="nur prüfen, ob die Datei im Repository zu quelle/ passt")
@@ -1290,6 +1308,14 @@ def main():
         groessen_bericht(text, mit_literalen=False)
         return 0
     if a.neue_version is not None:
+        falsch = veroeffentlichte_veraendert()
+        if falsch and os.environ.get("MW_BAU_VEROEFFENTLICHT") != "1":
+            print("ABBRUCH: schon signiert veröffentlichte Dateien sind verändert (passen nicht mehr zu versions.json):")
+            for x in falsch:
+                print("  " + x)
+            print("  Meist hat ein Helfer-Zweig die damals aktuelle Version neu gebaut. Zurückholen und neu starten:\n"
+                  "  git checkout origin/main -- " + " ".join(falsch) + "\n  (nur für Notfälle: MW_BAU_VEROEFFENTLICHT=1)")
+            return 1
         if not groesse_pruefen(zusammensetzen_klein("")[0]):   # vor dem Hochzählen: nichts ändern, wenn es zu gross wird
             return 1
         alt, neu = neue_version(a.neue_version, a.version, a.stufe)
