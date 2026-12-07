@@ -31204,7 +31204,7 @@ def sim_set(on, who="web", confirm=False):
 import urllib.parse
 WB_GROUPS = (("/tausch/pack", "/tausch/packlisten"), ("/tausch", "/tausch"), ("/rec/", "/recordings"), ("/timelapse/", "/recordings"),
 			 ("/karte", "/karte"), ("/wandern", "/wandern"), ("/touren", "/karte"), ("/diary", "/diary"), ("/build", "/build"),
-			 ("/bau3d", "/build"), ("/hilfe/", "/help"), ("/refscan", "/refscan"), ("/place", "/place"), ("/api/claude/", "/claude"),
+			 ("/bau3d/", "/build"), ("/hilfe/", "/help"), ("/refscan", "/refscan"), ("/place", "/place"), ("/api/claude/", "/claude"),
 			 ("/api/log/", "/log"), ("/api/messages/", "/messages"), ("/api/nacht/", "/nacht"), ("/info", "/info"),
 			 ("/almanach", "/almanach"), ("/spiele", "/spiele"), ("/nt/", "/nt/"), ("/vorlesen", "/vorlesen"), ("/qr/", "/qr"))
 WB_GUEST = ("/g/", "/p/", "/x/", "/k/", "/tv/", "/game/", "/l/", "/na/")
