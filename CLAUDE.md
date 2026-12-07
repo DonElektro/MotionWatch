@@ -174,6 +174,10 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
   - **Veröffentlichtes nie neu bauen** (Besitzer 07.12.2026): `bauen.py --neue-version` bricht ab, wenn eine Datei aus
     versions.json (Programmdatei oder Zusatz-ZIP) nicht mehr zu ihrer signierten Prüfsumme passt – meist hat ein gemergter
     Helfer-Zweig die damals aktuelle Version neu gebaut; dann `git checkout origin/main -- <dateien>` und neu starten.
+  - **CI an den Commit binden** (Übergaben P3, 07.12.2026): `ci_status.sh <commit> --warten` zählt nur den Lauf GENAU
+    dieses Commits (Zweig = sein Kopf auf origin, `--sha` bindet fest); kein Lauf innert `--frist` (5 Min.) → Exit 2, hängt
+    über `--max-min` (90) → Exit 3, `startup_failure` → rot. Vor dem Signieren: nach dem letzten `git merge origin/main`
+    pushen und auf genau diesen Commit warten. Übernommen wird nur der gemeldete Commit (`git merge <sha>`), nicht der Zweigkopf.
   - 📷 **MoveEye allein:** `bauen.py --version X.Y.Z --neue-version "Was neu ist"` (bettet den aktuellen Simulator als
     Rückfall ein), `versionen.py --pruefen`, `bauen.py --signieren …` (schreibt auch den Block `sim`), Selbsttest, Rauchtest,
     committen, pushen. Kein Sim-Export, kein Bausatz.

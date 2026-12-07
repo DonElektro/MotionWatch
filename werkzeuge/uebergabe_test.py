@@ -36,8 +36,12 @@ def fall(kurz, titel):
     return deko
 
 
-def run(cmd, cwd=None, env=None, ok=True):
-    r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
+def run(cmd, cwd=None, env=None, ok=True, timeout=None):
+    try:
+        r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired as e:                    # a hanging tool is a finding, not a hanging test
+        return subprocess.CompletedProcess(cmd, 124, (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes)
+                                           else (e.stdout or ""), "Zeitgrenze %ss" % timeout)
     if ok and r.returncode != 0:
         raise RuntimeError("%s: %s" % (" ".join(cmd), (r.stdout + r.stderr).strip()[-400:]))
     return r
@@ -337,30 +341,99 @@ def r2(tmp):
     return False, "nicht signiert"
 
 
+FAKE_GH = r"""#!/usr/bin/env python3
+# fake gh for ci_status.sh: runs from $FAKE_GH_RUNS (JSON list); «states» = sequence of [status, conclusion] per «run view»
+import json, os, sys
+a = sys.argv[1:]
+open(os.environ["FAKE_GH_LOG"], "a").write(" ".join(a) + "\n")
+runs = json.load(open(os.environ["FAKE_GH_RUNS"]))
+def opt(n):
+    return a[a.index(n) + 1] if n in a else None
+def zustand(r):
+    zf = os.environ["FAKE_GH_RUNS"] + ".%s" % r["databaseId"]
+    n = int(open(zf).read()) if os.path.exists(zf) else 0
+    st = r["states"][min(n, len(r["states"]) - 1)]
+    open(zf, "w").write(str(n + 1))
+    return st
+if a[:2] == ["run", "list"]:
+    c = opt("--commit")
+    sel = [dict(r, status=r["states"][-1][0], conclusion=r["states"][-1][1]) for r in runs if not c or r["headSha"] == c]
+    if "-t" in a or "-q" in a:
+        for r in sel:
+            print(r["status"], r["conclusion"], r["headSha"][:7], "#%s" % r["databaseId"])
+    else:
+        print(json.dumps(sel))
+elif a[:2] == ["run", "view"]:
+    r = [x for x in runs if str(x["databaseId"]) == a[2]][0]
+    if "--log-failed" in a:
+        print("PROTOKOLL")
+    elif "-t" in a:
+        print("Ergebnis: %s" % r["states"][-1][1])
+    else:
+        st, co = zustand(r)
+        print(json.dumps({"status": st, "conclusion": co}))
+"""
+
+
 @fall("R3", "ci_status.sh --warten wartet auf den Lauf DES gepushten Commits (nicht den neusten des Zweigs)")
 def r3(tmp):
+    origin = os.path.join(tmp, "origin.git")
+    klon = os.path.join(tmp, "klon")
+    git(tmp, "init", "-q", "--bare", origin)
+    git(tmp, "clone", "-q", origin, klon)
+    schreiben(os.path.join(klon, "a.txt"), "a\n")
+    git(klon, "add", "-A")
+    git(klon, "commit", "-q", "-m", "alt")
+    alt = git(klon, "rev-parse", "HEAD").stdout.strip()
+    git(klon, "push", "-q", "origin", "HEAD:refs/heads/real-test")
+    schreiben(os.path.join(klon, "a.txt"), "b\n")
+    git(klon, "commit", "-q", "-am", "neu")
+    neu = git(klon, "rev-parse", "HEAD").stdout.strip()
+    git(klon, "push", "-q", "origin", "HEAD:refs/heads/real-test")
     binv = os.path.join(tmp, "bin")
     os.makedirs(binv)
-    log = os.path.join(tmp, "gh.log")
-    # a fake gh: the branch has ONE finished green run (old commit aaaa…); the run of the just pushed commit bbbb… is not
-    # listed yet (GitHub needs some seconds, or is «queued» / «startup_failure» during an outage)
-    schreiben(os.path.join(binv, "gh"), """#!/bin/sh
-echo "$*" >> "%s"
-case "$*" in
-  "run list"*"-q"*) echo 111 ;;
-  "run list"*) printf 'completed   success   aaaaaaa push              07.12. 10:00  #111  alt\\n' ;;
-  "run watch"*) exit 0 ;;
-  "run view"*) echo "Ergebnis: success" ;;
-esac
-exit 0
-""" % log)
+    schreiben(os.path.join(binv, "gh"), FAKE_GH)
     os.chmod(os.path.join(binv, "gh"), 0o755)
-    env = dict(os.environ, PATH=binv + os.pathsep + os.environ.get("PATH", ""))
-    r = run(["bash", os.path.join(HIER, "ci_status.sh"), "real-test", "--warten"], env=env, ok=False)
-    gesehen = lesen(log) if os.path.isfile(log) else ""
-    if r.returncode == 0 and "run watch 111" in gesehen and "headSha" not in gesehen.split("run watch")[0].split("-q")[-1]:
-        return True, "Exit 0 (grün) mit dem alten Lauf #111 – der eben gepushte Commit ist nie geprüft worden"
-    return False, "Exit %d" % r.returncode
+
+    def lauf(name, runs, args, **umg):
+        d = os.path.join(tmp, name)
+        os.makedirs(d)
+        rj = os.path.join(d, "runs.json")
+        json.dump([dict(r, workflowName=r.get("workflowName", "CI"), createdAt=r.get("createdAt", "2026-12-07T10:00:00Z"))
+                   for r in runs], open(rj, "w"))
+        env = dict(os.environ, PATH=binv + os.pathsep + os.environ.get("PATH", ""), FAKE_GH_RUNS=rj,
+                   FAKE_GH_LOG=os.path.join(d, "gh.log"), CI_FRIST_S="2", CI_SUCH_INTERVALL="1", CI_INTERVALL="0",
+                   CI_MAX_S="3", **umg)
+        r = run(["bash", os.path.join(HIER, "ci_status.sh")] + args, cwd=klon, env=env, ok=False, timeout=40)
+        return r.returncode, r.stdout + r.stderr
+
+    gruen_alt = {"databaseId": 111, "headSha": alt, "states": [["completed", "success"]]}
+    schwach = []
+    rc, out = lauf("a", [gruen_alt], ["real-test", "--warten"])          # run of the new commit not listed (yet)
+    if rc == 0 or "kein Lauf zu %s" % neu[:12] not in out:
+        schwach.append("Zweig, nur alter grüner Lauf: Exit %d (%s)" % (rc, out.strip().splitlines()[-1:] or "-"))
+    rc, out = lauf("b", [gruen_alt], [neu[:7], "--warten"])
+    if rc == 0 or "kein Lauf zu" not in out:
+        schwach.append("kurzer Commit, nur alter grüner Lauf: Exit %d" % rc)
+    rc, out = lauf("c", [gruen_alt, {"databaseId": 222, "headSha": neu,
+                                     "states": [["queued", ""], ["completed", "startup_failure"]]}], ["real-test", "--warten"])
+    if rc == 0 or "startup_failure" not in out:
+        schwach.append("startup_failure: Exit %d ohne Meldung" % rc)
+    rc, out = lauf("d", [gruen_alt, {"databaseId": 222, "headSha": neu, "states": [["queued", ""]]}], ["real-test", "--warten"])
+    if rc != 3 or "hängt" not in out:
+        schwach.append("hängender Lauf: Exit %d statt 3 «hängt»" % rc)
+    rc, out = lauf("e", [{"databaseId": 333, "headSha": alt, "states": [["completed", "failure"]],
+                          "createdAt": "2026-12-07T11:00:00Z"},
+                         {"databaseId": 222, "headSha": neu, "states": [["in_progress", ""], ["completed", "success"]]}],
+                   ["real-test", "--warten"])
+    if rc != 0 or "#222" not in out:
+        schwach.append("Gegenprobe (grüner Lauf des neuen Commits, neuerer roter eines alten): Exit %d" % rc)
+    rc, out = lauf("f", [gruen_alt], ["real-test", "--warten", "--sha", alt])
+    if rc != 0:
+        schwach.append("Gegenprobe --sha <alter Commit>: Exit %d" % rc)
+    if schwach:
+        return True, "; ".join(schwach)
+    return False, "nur der Lauf des Commits zählt; kein Lauf → Exit 2, startup_failure → 1, hängt → 3"
 
 
 # ------------------------------------------------------------------ Rechte
