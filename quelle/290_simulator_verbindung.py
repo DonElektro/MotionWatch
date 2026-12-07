@@ -171,7 +171,7 @@ PREVIEW_PAGE = r'''<!doctype html><html lang="de"><head><meta charset="utf-8"><m
 <title>MoveEye – Handy / Tablet</title><style>
 :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--txt:#c9d1d9;--mut:#8b949e;--acc:#388bfd}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
-.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:3}
 .bar b{margin-right:8px}.bar button{background:#21262d;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;cursor:pointer}
 .bar button.on{background:var(--acc);border-color:var(--acc);color:#fff}.bar .sp{flex:1}.bar .mut{color:var(--mut)}
 #stage{position:absolute;top:var(--top,58px);left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -207,6 +207,7 @@ function fit() {
   ["b-ph", "b-tb", "b-po", "b-la", "b-fs"].forEach(id => $(id).classList.toggle("on",
     {"b-ph": S.dev === "phone", "b-tb": S.dev === "tablet", "b-po": !S.land, "b-la": S.land, "b-fs": S.fs}[id]));
   try { localStorage.setItem("mwprev", JSON.stringify(S)); } catch (e) {}
+  if (!fit.again && document.querySelector(".bar").offsetHeight + "px" !== st.style.top) { fit.again = 1; fit(); fit.again = 0; }   // the size text can wrap the bar once more (✕ under the stage)
 }
 function load() { $("fr").src = url(); fit(); }
 $("b-ph").onclick = () => { S.dev = "phone"; fit(); };

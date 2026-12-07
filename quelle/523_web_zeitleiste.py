@@ -55,6 +55,7 @@ main{padding:12px 16px 48px;max-width:820px;margin:0 auto}
 #viewer .vt{color:#fff;font-weight:700;font-size:16px;margin:10px 0 2px}#viewer .vs{color:#cbd5e1;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
 #viewer .vn{color:#cbd5e1;font-size:13px;margin:8px 0}
 #viewer .vbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#viewer #vx{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:12px;z-index:2;min-width:44px;min-height:44px;padding:0;font-size:20px;border-radius:22px}
 #wr{margin-top:18px}
 #wr .ln{padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 #wr .tip{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--field);border:1px solid var(--line)}
@@ -93,7 +94,7 @@ main{padding:12px 16px 48px;max-width:820px;margin:0 auto}
     <div id="wr-body" style="margin-top:8px"><div class="mut" data-i18n="loading …">loading …</div></div>
   </details>
 </main>
-<div id="viewer" hidden><div class="vb" id="vb"></div></div>
+<div id="viewer" hidden><button type="button" class="sec" id="vx" onclick="vClose()" title="Close" aria-label="Close">✕</button><div class="vb" id="vb"></div></div>
 <script>
 /*COMMON*/
 Object.assign(I18N.de, __TLDE__);
@@ -258,6 +259,7 @@ function vBtns(btns) {
 async function openIt(it) {
   var vb = document.getElementById("vb"), tok = ++VTOK, day = iso(new Date(it.t * 1000));
   document.getElementById("viewer").hidden = false;
+  var vx = document.getElementById("vx"); vx.title = t("Close"); vx.setAttribute("aria-label", t("Close"));   // 341: fixed, always visible ✕
   if (it.type === "rec") {
     var media = it.kind === "image" ? '<img alt="" src="/rec/file/' + enc(it.name) + '">' : '<div id="vmedia"><img alt="" src="/rec/thumb/' + enc(it.name) + '"></div>';
     vb.innerHTML = media + '<div class="vt">' + esc(hm(it.t) + " · " + t(it.kind === "video" ? "Video" : "Picture")) + "</div>" +

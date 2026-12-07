@@ -952,7 +952,9 @@ def qrk_print_page(card, size="card", lang=None, auto=False):
             '.cv{display:flex;justify-content:center}.cv svg{max-width:100%;height:auto}'
             '@media print{.bar,.m{display:none}body{padding:0}.cv svg{width:' + str(W) + 'mm;height:' + str(H) + 'mm;max-width:none}}'
             '</style></head><body><div class="bar"><button type="button" onclick="print()">🖨 ' + T("Print") + '</button>' + links
-            + '<button type="button" onclick="history.length>1?history.back():close()">' + T("Close") + '</button></div>'
+            # a new tab without history: history.back() and close() do nothing there -> back to the start page (like PAGE_EXIT, 340)
+            + '<button type="button" onclick="var l=0;addEventListener(\'pagehide\',function(){l=1});function r(){if(!l)location.href=\'/\'}'
+            'if(history.length>1){history.back();setTimeout(r,700)}else{try{close()}catch(e){}setTimeout(r,300)}">' + T("Close") + '</button></div>'
             '<div class="m">' + T("Print at 100 % (no «fit to page»). Cut along the dashed line. Card and phone screen work the same.") + '</div>'
             '<div class="cv">' + qrk_card_svg(card, size, L) + '</div>'
             + ('<script>addEventListener("load",function(){setTimeout(function(){try{print();}catch(e){}},300);});</script>' if auto else "")

@@ -4,7 +4,7 @@ _Automatisch erzeugt von `werkzeuge/landkarte.py` bei jedem Bau (`python3 werkze
 
 Bearbeitet wird in `quelle/` (nie die gebaute Datei `webcam_bewegung_X_Y_Z.py`). Alle Teile sind zusammen *ein* Programm (gemeinsame Namen, keine Importe). Suchen: `grep -n "def name" quelle/*.py`. Regeln: `CLAUDE.md` (Pi-Claude: `CLAUDE_PI.md`), Teile-Liste mit Kurztext: `quelle/LIESMICH.md`.
 
-## quelle/ – 392 Teile
+## quelle/ – 393 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf.
 
@@ -56,7 +56,7 @@ Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einm
 Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 132 Teilen
+- genutzt von: 133 Teilen
 
 ### `060_sicherung_schutz_klima.py` · 1345 Zeilen
 Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier.
@@ -400,7 +400,7 @@ Simulator-Werte (Akku, Uhrzeit, Ort, Wetter, Pi-Wärme, Netz-Ausfall) aus dem 3D
 - nutzt: 030_zonen_anwesenheit_zeitplaene (schedule_active, sun_times); 141_makeover_uebungen (drill_active, sandbox_active); 060_sicherung_schutz_klima (outbox_add); 065_nachrichten (msglog_add); 280_sms_sensoren_sturm_gps_solar (sim_sensor); 635b_push_kurz (push_with_map)
 - genutzt von: 29 Teilen
 
-### `290_simulator_verbindung.py` · 372 Zeilen
+### `290_simulator_verbindung.py` · 373 Zeilen
 Verbindung zum Simulator.
 - Funktionen: `sim_base`, `_sim_get`, `cam_fov`, `servo_half`, `_sim_refscan_info`, `_simtask_now`, `sim_state`, `viewers_now`, `qs_arrange`, `qs_layout_clean`, `qs_layout_set`, `_dir_mb`, `project_info`, `_project_scan`, `sim_control`, `sim_upload`, `sim_eco_now`, `sim_cam_fps`
 - Klassen: `SimThermalSource` (5 Methoden)
@@ -467,11 +467,16 @@ USB-Geräte, Spielesammlung, Seite verlassen (✕ Zurück).
 - nutzt: 090_system_fern_sichtungen (is_remote_ip)
 - genutzt von: 4 Teilen
 
-### `340_spiele_seiten.py` · 926 Zeilen
+### `340_spiele_seiten.py` · 932 Zeilen
 Extras: Seiten der Spielecke und des Spieleabends.
 - Funktionen: `games_server_start`, `page_exit_inject`, `games_inject_back`, `games_url`, `_game_icon`, `spiele_page`, `games_list`, `games_installed_version`, `games_install`, `games_file`, `_simgame_fetch`, `sim_game`, `sim_picture_ok`, `sim_live`, `sim_status`, `simprof_keys`, `_simprof_file`, `_simprof_save`, `_simprof_load`, `simprof_on`, `simprof_off`, `simprof_ignore`, `simprof_answer`, `simprof_state`, `sim_set`
-- nutzt: 300_werkzeuge_simulator3d (sim3d_ready, sim_found, sim_stats, sim_versions); 320_spielecke (games_dir, party_on); 440_zusatzkameras (cams_apply, cams_dedupe); 130_scharf_profile_modi (disarm); 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base); 330_usb_geraete (lan_guest_ip); 390_protokoll_bedienermodus (_upd_request)
+- nutzt: 300_werkzeuge_simulator3d (sim3d_ready, sim_found, sim_stats, sim_versions); 320_spielecke (games_dir, party_on); 440_zusatzkameras (cams_apply, cams_dedupe); 130_scharf_profile_modi (disarm); 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base); 330_usb_geraete (lan_guest_ip); 341_schliessen_ansicht (way_home) · +1 Teile
 - genutzt von: 21 Teilen
+
+### `341_schliessen_ansicht.py` · 144 Zeilen
+Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück-Taste): eine Datei, die direkt im Browser geöffnet wird (Bild, SVG, PDF, Text, Ton, Video, Bildstrom), kommt in einer kleinen Ansicht «‹ Zurück · Name · ⬇»; Fehlerseiten bekommen «‹ Zurück»; Startseite der Gruppe ohne Geschichte.
+- Funktionen: `way_home`, `way_back_kind`, `way_back_view`
+- genutzt von: 3 Teilen
 
 ### `343_spiel_vergleich_online.py` · 463 Zeilen
 Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ zur Handy-Seite des Spiels (nur das Spiel), Ratenbremse, Spielerzahl, Protokoll.
@@ -680,7 +685,7 @@ Web: Kameras, Zonen, Tagebuch, Gast, Protokoll.
 ### `522_web_nachrichten.py` · 117 Zeilen
 Web-Seite «Nachrichten» (Reiter Verlauf) – die Push-Nachrichten in einer Liste.
 
-### `523_web_zeitleiste.py` · 356 Zeilen
+### `523_web_zeitleiste.py` · 358 Zeilen
 Web-Seite «Zeitleiste» (Reiter Verlauf) – eine Nacht auf einer Zeitachse, dazu der Wochenbericht.
 - Funktionen: `tl_page_html`, `timeline_routes`
 - Routen: `/timeline`, `/api/timeline`, `/api/weekreport (POST)`
@@ -774,12 +779,12 @@ Web: «🤖 MoveEye als KI-Wächter» in der Karte «Spiel» der Seite Simulator
 ### `549_web_sim_kompakt.py` · 564 Zeilen
 Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, die Kamera als Bild im Bild (antippen = tauschen), darunter Kopf- und Rover-Stick am Rand und die Simulator-Kacheln dazwischen.
 
-### `550_web_server.py` · 3386 Zeilen
+### `550_web_server.py` · 3402 Zeilen
 Web: der Server (alle Adressen).
 - Funktionen: `web_make_server`, `web_serve`
 - Klassen: `WebStream` (5 Methoden)
 - Routen: `/api/seclogin`, `/api/trusted (POST)`, `/api/species (POST)`, `/api/sim (POST)`, `/api/qs (POST)`, `/api/simtest (POST)`, `/p/<key>/`, `/p/<key>/join (POST)`, `/p/<key>/s`, `/p/<key>/a (POST)`, `/p/<key>/g/<game>/`, `/p/<key>/g/<game>/<path:fn>`, `/api/usb`, `/api/dataset.zip`, `/almanach`, `/almanach/`, `/api/refscan (POST)`, `/refscan`, `/refscan/file/<path:fp>`, `/api/helper (POST)`, `/info`, `/info/`, `/info/ask (POST)`, `/api/info (POST)`, `/nt/`, `/nt/walk/`, `/nt/walk/points`, `/nt/walk/point (POST)`, `/nt/ping`, `/nt/down`, `/nt/up (POST)`, `/nt/report (POST)`, `/api/nettest (POST)`, `/tv/<key>/`, `/tv/<key>/data`, `/tv/<key>/view.jpg`, `/api/tv (POST)`, `/spiele`, `/spiele/`, `/spiele/g/<game>/` … (+186)
-- nutzt: 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 180_ki_tierarten_helfer_tunnel (alarm_tracks_list, alarm_tracks_load, dset_run, dset_state …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 090_system_fern_sichtungen (diary_action, diary_dir, diary_items, diary_thumb …); 040_speichern_passwort (_trust_hash, import_settings, save_settings_now, settings_data …) · +76 Teile
+- nutzt: 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 180_ki_tierarten_helfer_tunnel (alarm_tracks_list, alarm_tracks_load, dset_run, dset_state …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 090_system_fern_sichtungen (diary_action, diary_dir, diary_items, diary_thumb …); 040_speichern_passwort (_trust_hash, import_settings, save_settings_now, settings_data …) · +77 Teile
 - genutzt von: 4 Teilen
 
 ### `551_uebersetzungen_szenen.py` · 48 Zeilen
@@ -999,11 +1004,11 @@ Guide 2 – ein System für Einrichtung (schnell / ausgiebig), Rundgänge, Einfa
 - nutzt: 040_speichern_passwort (pw_check, save_settings_now, settings_data, web_pw_active …); 415_entfernung_gehtest (_walk_load, walktest_on, walktest_stop); 130_scharf_profile_modi (disarm, use_case_set); 020_einstellungen (default_relays); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 120_eigenes_wlan_uhr_ort (sync_time_from_client); 135_schutz (protect_pin_ok); 250_klatschen_bluetooth_ton (out_selected) · +7 Teile
 - genutzt von: 12 Teilen
 
-### `587_qr_codes.py` · 627 Zeilen
+### `587_qr_codes.py` · 631 Zeilen
 QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie» und Druckseite.
 - Funktionen: `ntfy_app_url`, `qr_items`, `qr_items_json`, `qr_js_tx`, `qr_js`, `render_page`, `qr_print_page`, `qr_routes`, `qr_tk_dialog`, `qr_tk_gallery`, `_qr_hint`, `_qr_tk_btn`, `_qr_tk_build_section`, `qr_selftest`
 - Routen: `/api/qr (POST)`, `/api/qr/items`, `/qr`, `/qr/print`
-- nutzt: 110_netz_wlan (page_address, qr_png, qr_svg, setup_addresses …); 050_meldungen_push (tailscale_https_url); 090_system_fern_sichtungen (guest_info); 150_zweites_wlan_tv_netzcheck (tv_url); 180_ki_tierarten_helfer_tunnel (tunnel_code); 320_spielecke (party_on); 420_webzugang_aufnahmen (ext_links)
+- nutzt: 110_netz_wlan (page_address, qr_png, qr_svg, setup_addresses …); 050_meldungen_push (tailscale_https_url); 090_system_fern_sichtungen (guest_info); 150_zweites_wlan_tv_netzcheck (tv_url); 180_ki_tierarten_helfer_tunnel (tunnel_code); 320_spielecke (party_on); 341_schliessen_ansicht (way_home); 420_webzugang_aufnahmen (ext_links)
 - genutzt von: 5 Teilen
 
 ### `588_fenster_servo.py` · 330 Zeilen
@@ -1023,7 +1028,7 @@ Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servo
 ### `590_uebersetzungen_it.py` · 1398 Zeilen
 Übersetzungen Italienisch.
 
-### `591_web_weitwinkel.py` · 185 Zeilen
+### `591_web_weitwinkel.py` · 188 Zeilen
 Weitwinkel-Kamera des Simulators auf den Seiten (Kachel in der Simulator-Zentrale und in Sim-Kompakt, Bild antippen = gross, Montage wählen), Zustand an den Simulator (IR-Licht breit), Selbsttest von Teil 163.
 - Funktionen: `sim_state`, `sim_hub`, `sim_hub_do`, `open_source`, `source_label`, `simhub_head`, `weit_selftest`
 - Einstellungen: `light_ir_wide`
@@ -1571,7 +1576,7 @@ Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dor
 - Funktionen: `zd_exec`, `nav_html`, `play_page`, `_so_help`, `spiele_ordnen_selftest`
 - nutzt: 470_web_simulatorseite (nav_html); 639i_spielbereich (play_page)
 
-### `639zzp_qr_karten.py` · 1803 Zeilen
+### `639zzp_qr_karten.py` · 1805 Zeilen
 «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEye liest den Code und führt den Befehl darin aus. Nur eigene Karten gelten (Prüfnummer HMAC mit einem Schlüssel dieses Geräts), Karten sperren, «Karten-Werkstatt» im Web.
 - Funktionen: `_qrk_b32`, `qrk_key`, `qrk_key_fp`, `qrk_mac`, `qrk_in_code`, `qrk_payload`, `qrk_parse`, `qrk_cards`, `qrk_card`, `qrk_check`, `qrk_qr_size`, `qrk_range`, `qrk_secret_hit`, `qrk_points`, `qrk_modes`, `qrk_make_param`, `qrk_what`, `qrk_create`, `qrk_save_now`, `qrk_edit`, `qrk_set_text`, `qrk_rotate`, `qrk_decoder_name`, `qrk_detector`, `qrk_decode`, `qrk_cams`, `qrk_grab`, `qrk_pause_reason`, `qrk_tick`, `qrk_loop`, `qrk_start`, `qrk_show`, `qrk_seen`, `qrk_spawn`, `qrk_feedback`, `_qrk_jpg`, `qrk_photo`, `qrk_exec`, `qrk_run`, `_qrk_label_img`, `qrk_draw`, `walktest_draw`, `weit_ki_frame`, `qrk_card_json`, `qrk_state`, `qrk_choices`, `_qrk_wrap`, `qrk_card_svg`, `qrk_card_png`, `qrk_print_page`, `qrk_admin_ok`, `smalltv_routes`, `render_page`, `set_cfg`, `text_choice_pairs`, `_qrk_tk_build_section`, `_help_qrk`, `qrk_selftest`
 - Routen: `/api/qrk (POST)`, `/api/qrk/card/<cid>.<ext>`, `/karten`, `/karten/print`
@@ -2468,6 +2473,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `ruhebild_start_bauen.py` – Ruhebild (MoveEye 639y): das Startbild des Simulators (simulator3d/ruhebild_start.png, project.godot
 - `ruhemodus_test.py` – Test «😴 Ruhemodus» (MoveEye Teil 639zzzzzzzzzzr + 390 rest_tick) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
 - `schach_fern_test.py` – Test «Schach zu zweit mit je einem Handy» (MoveEye Teil 639zzr + games/schach/fern.js).
+- `schliessen_alle_test.py` – Schliessen-Knopf überall (Besitzer 05.12.2026): am Handy läuft MoveEye oft in einem Vollbild-Browser OHNE Zurück-Taste.
 - `schliessen_test.py` – Test «jede Seite hat einen Weg zurück» (Besitzer 15.11.2026: «Fenster, das ich nicht mehr zukriege»).
 - `schriftzug_erzeugen.py` – –
 - `servo270_test.py` – Test Schwenk-Servo 270° (MoveEye, Einstellung pan_servo_range = 270): alles rechnet mit ±135° statt ±90°.

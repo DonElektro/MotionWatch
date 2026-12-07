@@ -348,7 +348,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_46_0.zip"
-ZD_SHA256 = "d050dccfd9736126caa0982e581e7d59d4616f47edb4b09cada89c50dd9b4e52"
+ZD_SHA256 = "a0ab61a5ba90a8322fd9c80631400c323934bb58d843adea509562785c4022d6"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -30800,11 +30800,15 @@ PAGE_EXIT = """<script>(function () {
     var own = d.querySelector("[data-mw-exit]");
     if (own) { own.addEventListener("click", go, true); return; }          // the page has its own button: it now always works
     if (d.getElementById("mw-back") || d.querySelector("nav.nav")) return;  // games have one, the pages of the app have the tabs
-    var en = (d.documentElement.lang || "de").slice(0, 2) !== "de";
+    var lg = ""; try { lg = localStorage.getItem("mw-lang") || ""; } catch (e) {}       // 341: five languages
+    lg = (lg || d.documentElement.lang || "de").slice(0, 2);
+    var LB = {de: ["Zurück", "Diesen Tab schliessen oder die App wegwischen."], en: ["Back", "Close this tab or swipe the app away."],
+              fr: ["Retour", "Fermez cet onglet ou balayez l'app."], it: ["Indietro", "Chiudi questa scheda o scorri via l'app."],
+              rm: ["Enavos", "Serra quest tab u stritgai davent l'app."]}[lg] || ["Zurück", "Diesen Tab schliessen oder die App wegwischen."];
     var w = d.createElement("div");
     w.style.cssText = "position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483647;font:600 15px system-ui,sans-serif";
-    w.innerHTML = '<button type="button" id="mw-exit" style="background:rgba(14,22,33,.88);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:9px 14px;font:inherit;cursor:pointer;min-height:40px">✕ ' + (en ? "Back" : "Zurück") + '</button>'
-      + '<div id="mw-exit-t" hidden style="margin-top:6px;background:#eef3fa;color:#0b1220;border-radius:10px;padding:8px 11px;max-width:260px;font-weight:600">' + (en ? "Close this tab or swipe the app away." : "Diesen Tab schliessen oder die App wegwischen.") + '</div>';
+    w.innerHTML = '<button type="button" id="mw-exit" style="background:rgba(14,22,33,.88);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:9px 14px;font:inherit;cursor:pointer;min-height:40px">✕ ' + LB[0] + '</button>'
+      + '<div id="mw-exit-t" hidden style="margin-top:6px;background:#eef3fa;color:#0b1220;border-radius:10px;padding:8px 11px;max-width:260px;font-weight:600">' + LB[1] + '</div>';
     d.body.appendChild(w); d.getElementById("mw-exit").addEventListener("click", go);
   }
   if (d.body) setup(); else d.addEventListener("DOMContentLoaded", setup);
@@ -30813,11 +30817,13 @@ PAGE_EXIT = """<script>(function () {
 PAGE_EXIT_GUEST = ("/x/", "/k/", "/p/", "/spiele", "/nt/", "/info", "/almanach")
 
 
-def page_exit_inject(path, txt):
-	""
-	if path=="/"or path.startswith(("/tv/","/api/","/g/"))or "window.__mwExit"in txt:
+def page_exit_inject(path, txt, error=False):
+	"""
+"""
+	if "window.__mwExit"in txt or(not error and(path=="/"or path.startswith(("/tv/","/api/","/g/")))):
 		return None
-	home=""if path.startswith(PAGE_EXIT_GUEST)else "/"
+	guest=path.startswith(PAGE_EXIT_GUEST+WB_GUEST)
+	home=way_home(path)if guest else "/"
 	btn=PAGE_EXIT.replace("__HOME__",json.dumps(home))
 	i=txt.lower().rfind("</body>")
 	return txt[:i]+btn+txt[i:]if i>=0 else txt+btn
@@ -31182,6 +31188,83 @@ def sim_set(on, who="web", confirm=False):
 	return True,""
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+import urllib.parse
+WB_GROUPS = (("/tausch/pack", "/tausch/packlisten"), ("/tausch", "/tausch"), ("/rec/", "/recordings"), ("/timelapse/", "/recordings"),
+			 ("/karte", "/karte"), ("/wandern", "/wandern"), ("/touren", "/karte"), ("/diary", "/diary"), ("/build", "/build"),
+			 ("/bau3d", "/build"), ("/hilfe/", "/help"), ("/refscan", "/refscan"), ("/place", "/place"), ("/api/claude/", "/claude"),
+			 ("/api/log/", "/log"), ("/api/messages/", "/messages"), ("/api/nacht/", "/nacht"), ("/info", "/info"),
+			 ("/almanach", "/almanach"), ("/spiele", "/spiele"), ("/nt/", "/nt/"), ("/vorlesen", "/vorlesen"), ("/qr/", "/qr"))
+WB_GUEST = ("/g/", "/p/", "/x/", "/k/", "/tv/", "/game/", "/l/", "/na/")
+WB_TEXT = ("application/json", "application/javascript", "application/xml", "application/manifest+json", "application/geo+json")
+
+
+def way_home(path):
+	""
+	p=path or "/"
+	m=re.match(r"^/(g|p|tv|game)/([^/]+)",p)
+	if m:
+		return "/%s/%s"%(m.group(1),m.group(2))+("/"if m.group(1)!="g"else "")
+	if p.startswith(WB_GUEST):
+		return ""
+	for a,h in WB_GROUPS:
+		if p.startswith(a):
+			return h
+	return "/"
+
+
+def way_back_kind(mimetype, status, cd):
+	""
+	mt=(mimetype or "").lower()
+	if(cd or "").lower().startswith("attachment")or mt=="text/html":
+		return ""
+	if status>=400:
+		return "error"if status!=401 else ""
+	if status not in(200,206):
+		return ""
+	if mt.startswith("image/")or mt=="multipart/x-mixed-replace":
+		return "img"
+	if mt.startswith("video/"):
+		return "video"
+	if mt.startswith("audio/"):
+		return "audio"
+	if mt=="application/pdf":
+		return "pdf"
+	if mt.startswith("text/")or mt in WB_TEXT or mt.endswith("+json"):
+		return "text"
+	return ""
+
+
+def way_back_view(path, url, mimetype, status, cd="", msg=""):
+	""
+	kind=way_back_kind(mimetype,status,cd)
+	if not kind or "__FV__"not in FILE_VIEW_HTML:
+		return None
+	name=""
+	m=re.search(r"filename\*?=(?:UTF-8'')?\"?([^\";]+)",cd or "")
+	if m:
+		name=urllib.parse.unquote(m.group(1))
+	if not name:
+		name=urllib.parse.unquote(path.rstrip("/").rsplit("/",1)[-1]or "MoveEye")
+	raw=url+("&"if "?"in url else "?")+"_roh=1"
+	fv={"kind":kind,"url":url,"dl":""if kind=="error"or mimetype=="multipart/x-mixed-replace"else raw,
+		  "name":name[:120],"home":way_home(path),"status":status,"msg":(msg or "")[:400],"lang":norm_lang(CFG.get("lang"))}
+	return FILE_VIEW_HTML.replace("__FV__",json.dumps(fv,ensure_ascii=False).replace("</","<\\/").replace("<!--","<\\!--"))
+
+
+FILE_VIEW_HTML = _zd('341_schliessen_ansicht/FILE_VIEW_HTML', ZD_PAGE)
 
 
 
@@ -43416,9 +43499,25 @@ class WebStream:
 		@app.after_request
 		def page_exit(resp):
 			try:
-				if(resp.status_code==200 and resp.mimetype=="text/html"and not resp.direct_passthrough and not resp.is_streamed
-						and request.method=="GET"):
-					new=page_exit_inject(request.path,resp.get_data(as_text=True))
+				page=request.headers.get("Sec-Fetch-Dest","")=="document"and not request.args.get("_roh")
+				if(request.method=="GET"and not page and resp.mimetype!="text/html"
+						and way_back_kind(resp.mimetype,resp.status_code,resp.headers.get("Content-Disposition",""))not in("","error")):
+					resp.vary.add("Sec-Fetch-Dest")
+				if request.method=="GET"and page and resp.mimetype!="text/html":
+					msg=""
+					if resp.status_code>=400 and not resp.direct_passthrough and not resp.is_streamed:
+						msg=resp.get_data(as_text=True)[:400]if(resp.mimetype or "").startswith("text/")else ""
+					url=request.full_path if request.query_string else request.path
+					html_=way_back_view(request.path,url,resp.mimetype,resp.status_code,resp.headers.get("Content-Disposition",""),msg)
+					if html_ is not None:
+						resp.close()
+						return Response(html_,resp.status_code if resp.status_code>=400 else 200,mimetype="text/html",
+										headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",
+												 "Content-Security-Policy":"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+												 "img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"})
+				if(resp.mimetype=="text/html"and not resp.direct_passthrough and not resp.is_streamed and request.method=="GET"
+						and(resp.status_code==200 or(page and resp.status_code>=400 and resp.status_code!=401))):
+					new=page_exit_inject(request.path,resp.get_data(as_text=True),resp.status_code>=400)
 					if new is not None:
 						resp.set_data(new)
 			except Exception:
@@ -61000,7 +61099,11 @@ def qr_print_page(lang=None, host=None, secrets=False, auto=False):
 			'</style></head><body><h1>▦ '+name+' – '+html_escape(T("QR codes"))+'</h1>'
 			'<div class="m">'+html_escape(datetime.now().strftime("%d.%m.%Y %H:%M"))+' · '+html_escape(T("Scan with the phone camera."))+'</div>'
 			'<div class="bar"><button type="button" onclick="print()">🖨 '+html_escape(T("Print"))+'</button>'
-			'<button type="button" onclick="history.length>1?history.back():close()">'+html_escape(T("Close"))+'</button></div>'
+			'<button type="button" id="qp-close" onclick="qpClose()">'+html_escape(T("Close"))+'</button></div>'
+
+			'<script>function qpClose(){var left=false;addEventListener("pagehide",function(){left=true;});'
+			'function rest(){if(left)return;try{close();}catch(e){}setTimeout(function(){if(!left)location.href='+json.dumps(way_home("/qr/print"))+';},300);}'
+			'if(history.length>1){history.back();setTimeout(rest,700);}else rest();}</script>'
 			+('<div class="m np">🔒 '+html_escape(T("Secret codes are on this page - keep the paper safe."))+'</div>'if secrets else "")
 			+'<div class="grid">'+("".join(cards)or "<p>"+html_escape(T("No codes right now."))+"</p>")+'</div>'
 			+('<script>addEventListener("load",function(){setTimeout(function(){try{print();}catch(e){}},300);});</script>'if auto else "")
@@ -90934,7 +91037,9 @@ def qrk_print_page(card, size="card", lang=None, auto=False):
 			'.cv{display:flex;justify-content:center}.cv svg{max-width:100%;height:auto}'
 			'@media print{.bar,.m{display:none}body{padding:0}.cv svg{width:'+str(W)+'mm;height:'+str(H)+'mm;max-width:none}}'
 			'</style></head><body><div class="bar"><button type="button" onclick="print()">🖨 '+T("Print")+'</button>'+links
-			+'<button type="button" onclick="history.length>1?history.back():close()">'+T("Close")+'</button></div>'
+
+			+'<button type="button" onclick="var l=0;addEventListener(\'pagehide\',function(){l=1});function r(){if(!l)location.href=\'/\'}'
+			'if(history.length>1){history.back();setTimeout(r,700)}else{try{close()}catch(e){}setTimeout(r,300)}">'+T("Close")+'</button></div>'
 			'<div class="m">'+T("Print at 100 % (no «fit to page»). Cut along the dashed line. Card and phone screen work the same.")+'</div>'
 			'<div class="cv">'+qrk_card_svg(card,size,L)+'</div>'
 			+('<script>addEventListener("load",function(){setTimeout(function(){try{print();}catch(e){}},300);});</script>'if auto else "")

@@ -182,11 +182,15 @@ PAGE_EXIT = """<script>(function () {
     var own = d.querySelector("[data-mw-exit]");
     if (own) { own.addEventListener("click", go, true); return; }          // the page has its own button: it now always works
     if (d.getElementById("mw-back") || d.querySelector("nav.nav")) return;  // games have one, the pages of the app have the tabs
-    var en = (d.documentElement.lang || "de").slice(0, 2) !== "de";
+    var lg = ""; try { lg = localStorage.getItem("mw-lang") || ""; } catch (e) {}       // 341: five languages
+    lg = (lg || d.documentElement.lang || "de").slice(0, 2);
+    var LB = {de: ["Zurück", "Diesen Tab schliessen oder die App wegwischen."], en: ["Back", "Close this tab or swipe the app away."],
+              fr: ["Retour", "Fermez cet onglet ou balayez l'app."], it: ["Indietro", "Chiudi questa scheda o scorri via l'app."],
+              rm: ["Enavos", "Serra quest tab u stritgai davent l'app."]}[lg] || ["Zurück", "Diesen Tab schliessen oder die App wegwischen."];
     var w = d.createElement("div");
     w.style.cssText = "position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483647;font:600 15px system-ui,sans-serif";
-    w.innerHTML = '<button type="button" id="mw-exit" style="background:rgba(14,22,33,.88);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:9px 14px;font:inherit;cursor:pointer;min-height:40px">✕ ' + (en ? "Back" : "Zurück") + '</button>'
-      + '<div id="mw-exit-t" hidden style="margin-top:6px;background:#eef3fa;color:#0b1220;border-radius:10px;padding:8px 11px;max-width:260px;font-weight:600">' + (en ? "Close this tab or swipe the app away." : "Diesen Tab schliessen oder die App wegwischen.") + '</div>';
+    w.innerHTML = '<button type="button" id="mw-exit" style="background:rgba(14,22,33,.88);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:9px 14px;font:inherit;cursor:pointer;min-height:40px">✕ ' + LB[0] + '</button>'
+      + '<div id="mw-exit-t" hidden style="margin-top:6px;background:#eef3fa;color:#0b1220;border-radius:10px;padding:8px 11px;max-width:260px;font-weight:600">' + LB[1] + '</div>';
     d.body.appendChild(w); d.getElementById("mw-exit").addEventListener("click", go);
   }
   if (d.body) setup(); else d.addEventListener("DOMContentLoaded", setup);
@@ -195,11 +199,13 @@ PAGE_EXIT = """<script>(function () {
 PAGE_EXIT_GUEST = ("/x/", "/k/", "/p/", "/spiele", "/nt/", "/info", "/almanach")
 
 
-def page_exit_inject(path, txt):
-    """2.95.56: add the «✕ Zurück» button to an HTML page (not the main page, not the TV, not the games themselves)"""
-    if path == "/" or path.startswith(("/tv/", "/api/", "/g/")) or "window.__mwExit" in txt:
+def page_exit_inject(path, txt, error=False):
+    """2.95.56: add the «✕ Zurück» button to an HTML page (not the main page, not the TV, not the games themselves);
+    341: also to an error page opened as a page (error=True, every address), back to the start page of the group"""
+    if "window.__mwExit" in txt or (not error and (path == "/" or path.startswith(("/tv/", "/api/", "/g/")))):
         return None
-    home = "" if path.startswith(PAGE_EXIT_GUEST) else "/"    # guests may not open the main page: there they close the tab
+    guest = path.startswith(PAGE_EXIT_GUEST + WB_GUEST)          # guests may not open the main page
+    home = way_home(path) if guest else "/"                 # 341: a guest goes to the start of its group (/p/<key>/, /spiele …)
     btn = PAGE_EXIT.replace("__HOME__", json.dumps(home))
     i = txt.lower().rfind("</body>")
     return txt[:i] + btn + txt[i:] if i >= 0 else txt + btn

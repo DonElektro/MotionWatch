@@ -378,7 +378,11 @@ def qr_print_page(lang=None, host=None, secrets=False, auto=False):
             '</style></head><body><h1>▦ ' + name + ' – ' + html_escape(T("QR codes")) + '</h1>'
             '<div class="m">' + html_escape(datetime.now().strftime("%d.%m.%Y %H:%M")) + ' · ' + html_escape(T("Scan with the phone camera.")) + '</div>'
             '<div class="bar"><button type="button" onclick="print()">🖨 ' + html_escape(T("Print")) + '</button>'
-            '<button type="button" onclick="history.length>1?history.back():close()">' + html_escape(T("Close")) + '</button></div>'
+            '<button type="button" id="qp-close" onclick="qpClose()">' + html_escape(T("Close")) + '</button></div>'
+            # 341: back, else close the tab, else the gallery /qr (a new tab without history: close() alone did nothing)
+            '<script>function qpClose(){var left=false;addEventListener("pagehide",function(){left=true;});'
+            'function rest(){if(left)return;try{close();}catch(e){}setTimeout(function(){if(!left)location.href=' + json.dumps(way_home("/qr/print")) + ';},300);}'
+            'if(history.length>1){history.back();setTimeout(rest,700);}else rest();}</script>'
             + ('<div class="m np">🔒 ' + html_escape(T("Secret codes are on this page - keep the paper safe.")) + '</div>' if secrets else "")
             + '<div class="grid">' + ("".join(cards) or "<p>" + html_escape(T("No codes right now.")) + "</p>") + '</div>'
             + ('<script>addEventListener("load",function(){setTimeout(function(){try{print();}catch(e){}},300);});</script>' if auto else "")

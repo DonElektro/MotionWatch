@@ -690,7 +690,7 @@ body{font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;paddin
 @media print{.bar,.m{display:none}body{padding:0}.cv svg{box-shadow:none;max-width:none}}
 </style></head><body><div class="bar"><button type="button" onclick="print()">🖨 {PRINT}</button><a href="?id={ID}&amp;size=a4">A4</a><a href="?id={ID}&amp;size=a5">A5</a>
 <a href="?id={ID}&amp;size={SIZE}&amp;svg=1">⬇ SVG</a>
-<button type="button" onclick="history.length>1?history.back():close()">{CLOSE}</button></div><div class="m">{NOTE}</div>
+<button type="button" onclick="var l=0;addEventListener('pagehide',function(){l=1});function r(){if(!l)location.href='/'}if(history.length>1){history.back();setTimeout(r,700)}else{try{close()}catch(e){}setTimeout(r,300)}">{CLOSE}</button></div><div class="m">{NOTE}</div>
 <div class="cv">{CARD}</div><script>window.__mwExit = true;
 document.querySelectorAll(".bar a").forEach(a => { if (a.search.indexOf("size={SIZE}") > 0 && a.search.indexOf("svg") < 0) a.className = "on"; });</script></body></html>"""
 

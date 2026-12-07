@@ -392,10 +392,26 @@ class WebStream:
 
         @app.after_request
         def page_exit(resp):                        # 2.95.56: a way back on every page (home-screen app, full screen)
-            try:
-                if (resp.status_code == 200 and resp.mimetype == "text/html" and not resp.direct_passthrough and not resp.is_streamed
-                        and request.method == "GET"):
-                    new = page_exit_inject(request.path, resp.get_data(as_text=True))
+            try:                                    # 341 (05.12.2026): also files / errors opened as a page (full-screen browser)
+                page = request.headers.get("Sec-Fetch-Dest", "") == "document" and not request.args.get("_roh")
+                if (request.method == "GET" and not page and resp.mimetype != "text/html"
+                        and way_back_kind(resp.mimetype, resp.status_code, resp.headers.get("Content-Disposition", "")) not in ("", "error")):
+                    resp.vary.add("Sec-Fetch-Dest")     # 341: the raw file (e.g. <img> in the view, max-age) must not come from the cache when opened as a page
+                if request.method == "GET" and page and resp.mimetype != "text/html":
+                    msg = ""
+                    if resp.status_code >= 400 and not resp.direct_passthrough and not resp.is_streamed:
+                        msg = resp.get_data(as_text=True)[:400] if (resp.mimetype or "").startswith("text/") else ""
+                    url = request.full_path if request.query_string else request.path
+                    html_ = way_back_view(request.path, url, resp.mimetype, resp.status_code, resp.headers.get("Content-Disposition", ""), msg)
+                    if html_ is not None:
+                        resp.close()                # a stream (camera) ends here; the view loads it again as <img>
+                        return Response(html_, resp.status_code if resp.status_code >= 400 else 200, mimetype="text/html",
+                                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+                                                 "Content-Security-Policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                                                 "img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"})
+                if (resp.mimetype == "text/html" and not resp.direct_passthrough and not resp.is_streamed and request.method == "GET"
+                        and (resp.status_code == 200 or (page and resp.status_code >= 400 and resp.status_code != 401))):
+                    new = page_exit_inject(request.path, resp.get_data(as_text=True), resp.status_code >= 400)
                     if new is not None:
                         resp.set_data(new)
             except Exception:

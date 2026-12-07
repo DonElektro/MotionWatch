@@ -137,6 +137,7 @@ Zurzeit **377 Teile** (Stand 05.12.2026). Die genaue Liste mit Funktionen, Route
 | `330_usb_geraete.py` | USB-Geräte, Spielesammlung, Seite verlassen (✕ Zurück) | 172 |
 | `343_spiel_vergleich_online.py` | Spiel «Mensch gegen KI» (Start / Stand über /api/game_compare, Simulator gamecompare.gd) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ (nur das Spiel des Simulators, Seite + WebSocket, auch durch den Tunnel), Ratenbremse, Spielerzahl, Protokoll, /api/game_invite | 420 |
 | `340_spiele_seiten.py` | Extras: Seiten der Spielecke und des Spieleabends | 655 |
+| `341_schliessen_ansicht.py` | Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück): Datei direkt als Seite geöffnet (Bild, SVG nur als `<img>`, PDF, Text/JSON, Ton, Video, Bildstrom) → Ansicht «‹ Zurück · Name · ⬇» in 5 Sprachen, Text-Fehler ebenso; `way_home()` = Startseite der Gruppe ohne Geschichte (auch für «✕ Zurück» von 340 und /qr/print). Haken in 550 `page_exit` (mit `Vary: Sec-Fetch-Dest`). Test: `werkzeuge/schliessen_alle_test.py` | 145 |
 | `350_simulator_link.py` | Verbindung zum Simulator (Schleife) | 87 |
 | `355_simulator_tagebuch.py` | Simulator-Tagebuch (alle Besuche im Simulator, Auswertung). | 86 |
 | `360_daten_simulator_python.py` | Ordner des früheren Basis-Simulators (`sim_dir`), SMS über einen LTE-Stick (3.23: der alte Python-Simulator ist entfernt) | 140 |
