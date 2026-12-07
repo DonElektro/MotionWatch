@@ -23,7 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.48.0: Gehäuse v6 Beta 5: Lüfterhalter (Teil 20) und Luftkanal (Teil 21) für einen 30-mm-Lüfter in der Werkstatt «Bauen»; Apple Home: Kamera erscheint wieder in der Home-App (Homebridge lud das Kamera-Plugin nicht), Warnung wenn die Kamera fehlt, Bewegungsmelder über localhost; Karten «Tipps & Tricks» mit ✕ ausblendbar (alle Seiten, zurück unter Gerät & Hilfe; auch bei «Erklärungen: Aus»)
+  * 4.48.0: Gehäuse v6 Beta 5: Lüfterhalter (Teil 20) und Luftkanal (Teil 21) für einen 30-mm-Lüfter in der Werkstatt «Bauen»; Apple Home: Kamera erscheint wieder in der Home-App (Homebridge lud das Kamera-Plugin nicht), Warnung wenn die Kamera fehlt, Bewegungsmelder über localhost; Karten «Tipps & Tricks» mit ✕ ausblendbar (alle Seiten, zurück unter Gerät & Hilfe; auch bei «Erklärungen: Aus»); 🎮 PS5-Controller direkt am Pi (Kopf, Licht/IR, Foto/Video, Folgen/Patrouille, Belegung frei einstellbar, kein Schutz)
   * 4.47.2: Apple Home: mediamtx-Knopf und GoPro-mediamtx; Videos: Meldung «Kein Zugriff» statt «kein Abschnitt»; Rucksack:
     Videos/Bilder auf dem iPhone mit Namen und Typ (Video sichern)
   * 4.47.1: Videos: Liste «Bereits gemacht» aus den Skill-Dateien von Gus und Robi (Claude-Chat und Video-Seite)
@@ -323,7 +323,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_48_0.zip"
-ZD_SHA256 = "9b024f37184e552be8d34d992d3c43d5f2b214a717662e73bd236d1c3eb6027a"
+ZD_SHA256 = "dbbaf026aca561d3ba4f4d1242e2a68f464996b0d15f2e1191e18095c82b94cf"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -72498,6 +72498,7 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Charge LED",
     "sec:Extra display",
     "sec:Buttons",
+    "sec:Game controller",
     "sec:Morse & radio"
    ]
   },
@@ -117708,6 +117709,32 @@ SELFTEST_EXTRA.append(("Videos from GitHub into the backpack (639zzzzzzzzv)", vh
 
 VIDEO_STARTEN_PY = _zd('639zzzzzzzzw_video_starten/VIDEO_STARTEN_PY', "")
 zd_exec(VIDEO_STARTEN_PY, '639zzzzzzzzw_video_starten.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PADPI_DEF = {"padpi_on": True, "padpi_rumble": True, "padpi_led": True, "padpi_speed": 40.0, "padpi_map": ""}
+for _k, _v in PADPI_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.update(PADPI_DEF); APPKEY_DENY_KEYS.update(PADPI_DEF); LOCK_DENY_KEYS.update(PADPI_DEF)
+PADPI_PATHS = ("/api/padpi",)
+APPKEY_DENY_PATHS.update(PADPI_PATHS)
+LOCK_DENY_PATHS.update(PADPI_PATHS)
+
+PADPI_PY = _zd('639zzzzzzzzx_controller_pi/PADPI_PY', "")
+zd_exec(PADPI_PY, "639zzzzzzzzx_controller_pi.py")
 
 
 

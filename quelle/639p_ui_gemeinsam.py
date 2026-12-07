@@ -1929,6 +1929,7 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Charge LED",
     "sec:Extra display",
     "sec:Buttons",
+    "sec:Game controller",
     "sec:Morse & radio"
    ]
   },
