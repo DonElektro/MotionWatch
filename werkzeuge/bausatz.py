@@ -28,7 +28,8 @@ mw-v6standard (Besitzer 07.12.2026, VORBEREITET): nennt bau.json «gehaeuse_stan
   5_Aeltere_Version_v5-3_Druck_X.Y.Z/  die 3MF von Gehäuse 5.4 (v5.3) wie bisher (ältere Version, bleibt im Paket)
   Anleitung: Kapitel «Gehäuse v6 (Standard)» (Hinweis, Nachmessen, Druckteile, Platten, Einkauf, Montage aus v6_beta.json,
   5 Sprachen) vorne; Drucken / Montage 5.4 bleiben als «ältere Version»; Elektronik, Verkabeln, Software usw. gelten für beide.
-  3_Bestellliste: dazu MoveEye_Bestellliste_v6_Gehaeuse_X.Y.Z.csv (Gehäuseteile v6, zusätzlich zur Elektronik der Pakete).
+  3_Bestellliste: die Pakete für v6 (Grundliste ohne v6_beta.json «einkauf_ohne» + v6-Zeilen, Entscheid F8 08.12.2026) unter
+                  dem gewohnten Namen, die Listen 5.4 als MoveEye_Bestellliste_<Paket>_5-4_X.Y.Z.csv.
 
 Quellen (eine Quelle, nichts doppelt): hardware/gehaeuse/bau.json (Teile, Materialliste, Pakete, Schritte, Verkabelung,
 Software, Inbetriebnahme, Wartung, Sicherheit), simulator3d/fehler_katalog.json (Fehlersuche),
@@ -454,19 +455,29 @@ def chf(n):
     return "%.2f" % (round(n * 20) / 20)
 
 
-def paket_zeilen(B, p):
+def paket_zeilen(B, p, D6=None):
+    """Zeilen eines Pakets (Summe) und optionale Extras. D6 (mw-v6standard, Entscheid F8 08.12.2026): die Liste für Gehäuse v6 =
+    Grundliste ohne v6_beta.json «einkauf_ohne» + die v6-Zeilen «einkauf» (Gruppe «v6»)"""
     BOM = {b["id"]: b for b in B.get("bom") or []}
-    return [BOM[i] for i in p.get("bom") or [] if i in BOM], [BOM[i] for i in p.get("extras") or [] if i in BOM]
+    z, x = [BOM[i] for i in p.get("bom") or [] if i in BOM], [BOM[i] for i in p.get("extras") or [] if i in BOM]
+    if D6:
+        ohne = set(D6.get("einkauf_ohne") or [])
+        z = [b for b in z if b["id"] not in ohne] + [dict(b, id="v6_" + b["id"], gruppe="v6") for b in D6.get("einkauf") or []]
+        x = [b for b in x if b["id"] not in ohne]
+    return z, x
 
 
-def csv_paket(B, p, L="de", ver=""):
+GRUPPE_V6 = {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"}
+
+
+def csv_paket(B, p, L="de", ver="", D6=None):
     s = io.StringIO()
     w = csv.writer(s, delimiter=";", quoting=csv.QUOTE_MINIMAL, lineterminator="\r\n")
     if ver:
-        w.writerow(["MoveEye – Bestellliste %s · Gehäuse v5.3 · Stand MoveEye %s" % (lx(p["name"], L), ver)])
+        w.writerow(["MoveEye – Bestellliste %s · Gehäuse %s · Stand MoveEye %s" % (lx(p["name"], L), "v6" if D6 else "v5.3", ver)])
     w.writerow(["Paket", "Gruppe", "Teil", "Menge", "Artikel-Nr.", "Händler", "Suchbegriff", "Link (Suche)", "Preis CHF (geschätzt)", "optional", "Alternative"])
-    zeilen, extras = paket_zeilen(B, p)
-    G = B.get("bom_gruppen") or {}
+    zeilen, extras = paket_zeilen(B, p, D6)
+    G = dict(B.get("bom_gruppen") or {}, v6=GRUPPE_V6)
     for opt, liste in ((False, zeilen), (True, extras)):
         for b in liste:
             hn, url = such_link(B, b)
@@ -601,7 +612,7 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
         a("<p><b>%s:</b> %s</p>" % (T("Masse"), X(B.get("masse"))))
     a('<h3>%s</h3><table><tr><th>%s</th><th>%s</th><th class="z">%s</th></tr>' % (T("Die drei Pakete"), T("Paket"), T("Was drin ist"), T("Summe (geschätzt)")))
     for p in pakete:
-        z, _x = paket_zeilen(B, p)
+        z, _x = paket_zeilen(B, p, D6 if v6 else None)
         a('<tr><td><b>%s</b></td><td>%s</td><td class="z">CHF %s</td></tr>' % (X(p["name"]), X(p.get("text")), chf(sum(b.get("preis") or 0 for b in z))))
     a("</table>")
     if "explosion" in bilder:
@@ -617,8 +628,11 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
     a("</ul></section>")
     # -- Einkauf
     a('<section id="einkauf"><h2>%s</h2><p class="mut">%s</p>' % (T("Bestellliste"), T("Alle Preise sind Schätzungen in CHF ohne Versand (Stand %s) – im Shop prüfen. Die Links sind Suchlinks beim Händler.", (B.get("pakete") or {}).get("stand", ""))))
+    if v6:                                              # F8: die Pakete für Gehäuse v6 (Grundliste ohne «einkauf_ohne» + v6-Zeilen)
+        G = dict(G, v6=GRUPPE_V6)
+        a('<div class="kasten">%s</div>' % X(D6.get("einkauf_hinweis")))
     for n, p in enumerate(pakete):
-        zeilen, extras = paket_zeilen(B, p)
+        zeilen, extras = paket_zeilen(B, p, D6 if v6 else None)
         a('<h3%s>%s %s</h3><p class="mut klein">%s</p>' % (' style="break-before:page"' if n else "", T("Paket"), X(p["name"]), X(p.get("text"))))
         a('<table><tr><th>%s</th><th class="z">%s</th><th>%s</th><th class="z">%s</th></tr>' % (U("Part"), U("Qty"), T("Händler / Suchbegriff"), T("Preis CHF")))
         gr = None
@@ -887,17 +901,6 @@ def v6_html(D, L, T, X, ordner):
     return "".join(o)
 
 
-def csv_v6(D, ver, L="de"):
-    s = io.StringIO()
-    w = csv.writer(s, delimiter=";", quoting=csv.QUOTE_MINIMAL, lineterminator="\r\n")
-    w.writerow(["MoveEye – Bestellliste Gehäuse v6 (Gehäuseteile, zusätzlich zur Elektronik der Pakete) · Stand MoveEye %s" % ver])
-    w.writerow(["Teil", "Menge", "Artikel-Nr.", "Preis CHF", "Schätzung"])
-    for b in D.get("einkauf") or []:
-        w.writerow([lx(b.get("name"), L), b.get("menge", ""), b.get("nr", ""), chf(b.get("preis") or 0), "x" if b.get("schaetzung") else ""])
-    w.writerow(["Summe (geschätzt, ohne Versand)", "", "", chf(sum(b.get("preis") or 0 for b in D.get("einkauf") or [])), ""])
-    return "\ufeff" + s.getvalue()
-
-
 def liesmich(ver, sprachen, signiert, B=None):
     v6 = B is not None and v6_std(B)
     return "\r\n".join([
@@ -905,7 +908,7 @@ def liesmich(ver, sprachen, signiert, B=None):
         "1_Anleitung      Bauanleitung (PDF): MoveEye_Bauanleitung_%s_de.pdf" % ver + ("; dazu " + ", ".join(s for s in sprachen if s != "de") if len(sprachen) > 1 else ""),
         ] + (["%s   3D-Druck Gehäuse v6 (Standard): STL, Platten 3MF, LIESMICH.md, Montage_v6.md – vor dem Druck nachmessen" % druck_ordner_v6(ver)] if v6 else []) + [
         "%s   3D-Druck Gehäuse v5.3 (3MF), Kurzanleitung LIESMICH_Druck.txt" % druck_ordner(ver, B) + (" – ältere Version 5.4" if v6 else ""),
-        "3_Bestellliste   Teile je Paket (Basis / Komplett / Autark) als CSV, Preise geschätzt",
+        "3_Bestellliste   Teile je Paket (Basis / Komplett / Autark) als CSV, Preise geschätzt" + (" – für v6; *_5-4_*.csv für die ältere Version 5.4" if v6 else ""),
         "MoveEye_Werkstatt_%s.html   die Werkstatt «Bauen» mit 3D (Doppelklick, offline im Browser)" % ver,
         "4_Software       MoveEye für den Raspberry Pi 5 (%s), Anleitung INSTALLATION.txt" % ("signiert" if signiert else "NICHT signiert, Testpaket"),
         "", "Anfangen: Anleitung lesen, Paket wählen, Teile bestellen, drucken, bauen, Software einrichten.",
@@ -960,12 +963,17 @@ def main():
                         continue
                     z.writestr(name + "/" + druck_ordner_v6(ver) + "/" + zi.filename[len(top):], z6.read(zi.filename),
                                compress_type=zipfile.ZIP_STORED if zi.filename.endswith((".3mf", ".png", ".zip")) else zipfile.ZIP_DEFLATED)
-            w("3_Bestellliste/MoveEye_Bestellliste_v6_Gehaeuse_%s.csv" % ver, csv_v6(D6, ver))
         for f in druck:
             if f.startswith("v5-3/") and os.path.isfile(os.path.join(GEH, "Druckdateien", f)):
                 z.write(os.path.join(GEH, "Druckdateien", f), name + "/" + dd + "/" + f[5:], compress_type=zipfile.ZIP_STORED)
         w(dd + "/LIESMICH_Druck.txt", druck_liesmich(B, ver))
         for p in (B.get("pakete") or {}).get("liste") or []:
+            if v6_std(B):                               # F8: die Pakete für v6 unter dem gewohnten Namen, 5.4 mit «_5-4»
+                c, _s = csv_paket(B, p, ver=ver, D6=D6)
+                w("3_Bestellliste/MoveEye_Bestellliste_%s_%s.csv" % (lx(p["name"], "de"), ver), c)
+                c, _s = csv_paket(B, p, ver=ver)
+                w("3_Bestellliste/MoveEye_Bestellliste_%s_5-4_%s.csv" % (lx(p["name"], "de"), ver), c)
+                continue
             c, _s = csv_paket(B, p, ver=ver)
             w("3_Bestellliste/MoveEye_Bestellliste_%s_%s.csv" % (lx(p["name"], "de"), ver), c)
         sw = name + "/4_Software/"

@@ -1040,23 +1040,118 @@
   {
    "id": "luefter",
    "menge": "1",
-   "preis": 0,
-   "vorhanden": true,
+   "preis": 8,
    "name": {
-    "de": "Axiallüfter 30 × 30 × 7,5, 5 V, 4-polig an FAN des Pi 5 (Lochabstand 24, Ø3,3) – vorhanden, sonst optional; kein Active Cooler / Kühlkörper nötig",
-    "en": "Axial fan 30 × 30 × 7.5, 5 V, 4-pin on FAN of the Pi 5 (hole spacing 24, Ø3.3) – already there, otherwise optional; no Active Cooler / heatsink needed",
-    "fr": "Ventilateur axial 30 × 30 × 7,5, 5 V, 4 broches sur FAN du Pi 5 (entraxe 24, Ø3,3) – déjà là, sinon facultatif ; pas d'Active Cooler / dissipateur nécessaire",
-    "it": "Ventola assiale 30 × 30 × 7,5, 5 V, 4 pin su FAN del Pi 5 (interasse 24, Ø3,3) – già presente, altrimenti facoltativa; non servono Active Cooler / dissipatore",
-    "rm": "Ventilatur axial 30 × 30 × 7,5, 5 V, 4 pins sin FAN dal Pi 5 (distanza da las rusnas 24, Ø3,3) – gia avant maun, uschiglio facultativ; nagin Active Cooler / sfradentader necessari"
+    "de": "Axiallüfter 30 × 30 × 7,5, 5 V, 4-polig an FAN des Pi 5 (Lochabstand 24, Ø3,3) – nur wenn nicht vorhanden",
+    "en": "Axial fan 30 × 30 × 7.5, 5 V, 4-pin to FAN of the Pi 5 (holes 24 apart, Ø3.3) – only if you do not have one",
+    "fr": "Ventilateur axial 30 × 30 × 7,5, 5 V, 4 broches sur FAN du Pi 5 (entraxe 24, Ø3,3) – seulement si vous n'en avez pas",
+    "it": "Ventola assiale 30 × 30 × 7,5, 5 V, 4 pin su FAN del Pi 5 (interasse 24, Ø3,3) – solo se non ce l'hai",
+    "rm": "Ventilatur axial 30 × 30 × 7,5, 5 V, 4 pols vi da FAN dal Pi 5 (distanza 24, Ø3,3) – mo sch'el n'è betg avant maun"
+   },
+   "schaetzung": true,
+   "wenn_nicht_vorhanden": true
+  },
+  {
+   "id": "hohlbuchse",
+   "menge": "1",
+   "preis": 5,
+   "schaetzung": true,
+   "name": {
+    "de": "Hohlstecker-Einbaubuchse 5,5 / 2,1 mm mit Mutter und Gummikappe, ≥ 3 A (statt GX16; in die Bohrfläche hinten)",
+    "en": "Panel DC jack 5.5 / 2.1 mm with nut and rubber cap, ≥ 3 A (instead of GX16; into the drilling area at the back)",
+    "fr": "Embase jack DC 5,5 / 2,1 mm avec écrou et capuchon caoutchouc, ≥ 3 A (au lieu du GX16 ; dans la zone de perçage arrière)",
+    "it": "Presa jack DC da pannello 5,5 / 2,1 mm con dado e cappuccio in gomma, ≥ 3 A (invece del GX16; nella zona da forare dietro)",
+    "rm": "Bischla DC da montar 5,5 / 2,1 mm cun mutter e chapitscha da gumma, ≥ 3 A (empè dal GX16; en la surfatscha da forar davos)"
+   }
+  },
+  {
+   "id": "taster3",
+   "menge": "3",
+   "preis": 18,
+   "schaetzung": true,
+   "name": {
+    "de": "Taster 12 mm, IP67, Schliesser: Ein/Aus (PSW des X1206), «Schutz» (GPIO 12), Reserve – in die Bohrfläche hinten",
+    "en": "Push button 12 mm, IP67, normally open: on/off (PSW of the X1206), «Protection» (GPIO 12), spare – into the drilling area at the back",
+    "fr": "Bouton-poussoir 12 mm, IP67, à fermeture : marche/arrêt (PSW du X1206), « Protection » (GPIO 12), réserve – dans la zone de perçage arrière",
+    "it": "Pulsante 12 mm, IP67, normalmente aperto: acceso/spento (PSW dell'X1206), «Protezione» (GPIO 12), riserva – nella zona da forare dietro",
+    "rm": "Buttun 12 mm, IP67, serrader: en/ora (PSW dal X1206), «Protecziun» (GPIO 12), reserva – en la surfatscha da forar davos"
+   }
+  },
+  {
+   "id": "rgbled",
+   "menge": "1",
+   "preis": 5,
+   "schaetzung": true,
+   "name": {
+    "de": "RGB-Lade-LED 5 mm diffus, gemeinsame Kathode + Vorwiderstände 150 / 47 / 47 Ω (statt Lade-LED 3 mm)",
+    "en": "RGB charge LED 5 mm diffused, common cathode + series resistors 150 / 47 / 47 Ω (instead of the 3 mm charge LED)",
+    "fr": "LED de charge RVB 5 mm diffuse, cathode commune + résistances 150 / 47 / 47 Ω (au lieu de la LED de charge 3 mm)",
+    "it": "LED di carica RGB 5 mm diffuso, catodo comune + resistenze 150 / 47 / 47 Ω (invece del LED di carica 3 mm)",
+    "rm": "LED da chargiar RGB 5 mm diffusa, catoda cuminaivla + resistenzas 150 / 47 / 47 Ω (empè da la LED da chargiar 3 mm)"
+   }
+  },
+  {
+   "id": "vorwid",
+   "menge": "2",
+   "preis": 2,
+   "schaetzung": true,
+   "name": {
+    "de": "Vorwiderstand für die LED-Sterne (weiss, IR) – Wert nach Stern-Datenblatt (noch offen)",
+    "en": "Series resistor for the LED stars (white, IR) – value after the star data sheet (still open)",
+    "fr": "Résistance série pour les étoiles LED (blanc, IR) – valeur selon la fiche technique de l'étoile (encore ouvert)",
+    "it": "Resistenza in serie per le stelle LED (bianca, IR) – valore secondo la scheda tecnica della stella (ancora aperto)",
+    "rm": "Resistenza en seria per las stailas LED (alva, IR) – valur tenor la fegl da datas da la staila (anc avert)"
+   }
+  },
+  {
+   "id": "spk6",
+   "menge": "1",
+   "nr": "Reichelt VIS SC 4.7ND-4 · RS 431-8715",
+   "preis": 9,
+   "schaetzung": true,
+   "name": {
+    "de": "Lautsprecher Visaton SC 4.7 ND, 4 Ω (70,5 × 41,5 × 27,5 mm) – Reichelt, sonst RS",
+    "en": "Loudspeaker Visaton SC 4.7 ND, 4 Ω (70.5 × 41.5 × 27.5 mm) – Reichelt, otherwise RS",
+    "fr": "Haut-parleur Visaton SC 4.7 ND, 4 Ω (70,5 × 41,5 × 27,5 mm) – Reichelt, sinon RS",
+    "it": "Altoparlante Visaton SC 4.7 ND, 4 Ω (70,5 × 41,5 × 27,5 mm) – Reichelt, altrimenti RS",
+    "rm": "Autpledader Visaton SC 4.7 ND, 4 Ω (70,5 × 41,5 × 27,5 mm) – Reichelt, uschiglio RS"
+   }
+  },
+  {
+   "id": "asa",
+   "menge": "~55 g",
+   "preis": 25,
+   "schaetzung": true,
+   "wenn_nicht_vorhanden": true,
+   "name": {
+    "de": "ASA-Filament (Lampenhalter, Deckel des Halters, Diffusor) – vorhanden? dann weglassen",
+    "en": "ASA filament (lamp holder, holder lid, diffuser) – already have it? then leave it out",
+    "fr": "Filament ASA (support des lampes, couvercle du support, diffuseur) – déjà disponible ? alors ne pas commander",
+    "it": "Filamento ASA (portalampade, coperchio del supporto, diffusore) – già disponibile? allora tralasciarlo",
+    "rm": "Filament ASA (tegnider da las lampas, cuvercle dal tegnider, diffusur) – gia avant maun? lura laschar davent"
+   }
+  },
+  {
+   "id": "tpu",
+   "menge": "~10 g",
+   "preis": 25,
+   "schaetzung": true,
+   "wenn_nicht_vorhanden": true,
+   "name": {
+    "de": "TPU-Filament 95A (Dichtung, Streifen der Kammklemme, Füsse) – vorhanden? dann weglassen",
+    "en": "TPU filament 95A (gasket, strip of the comb clamp, feet) – already have it? then leave it out",
+    "fr": "Filament TPU 95A (joint, bande du serre-câbles, pieds) – déjà disponible ? alors ne pas commander",
+    "it": "Filamento TPU 95A (guarnizione, striscia del morsetto, piedini) – già disponibile? allora tralasciarlo",
+    "rm": "Filament TPU 95A (stagnadira, strivla da la clamma, peis) – gia avant maun? lura laschar davent"
    }
   }
  ],
  "einkauf_hinweis": {
-  "de": "Nur was für v6 neu oder anders ist; Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). Dazu Filament (PETG ca. 0,44 kg, ASA ca. 55 g, TPU ca. 10 g).",
-  "en": "Only what is new or different for v6; prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). Plus filament (PETG about 0.44 kg, ASA about 55 g, TPU about 10 g).",
-  "fr": "Seulement ce qui est nouveau ou différent pour v6 ; prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). Plus le filament (PETG env. 0,44 kg, ASA env. 55 g, TPU env. 10 g).",
-  "it": "Solo ciò che è nuovo o diverso per la v6; prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). Più il filamento (PETG circa 0,44 kg, ASA circa 55 g, TPU circa 10 g).",
-  "rm": "Mo quai ch'è nov u auter per v6; pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). Ultra da quai filament (PETG circa 0,44 kg, ASA circa 55 g, TPU circa 10 g)."
+  "de": "Für v6: diese Liste zusätzlich zur Grundliste (Elektronik) bestellen. Aus der Grundliste bei v6 NICHT bestellen: Scheinwerfer-Module Ø 18,8 und ihre Vorwiderstände, Active Cooler, GX16-Buchse, Lade-LED 3 mm, Ein/Aus-Taster und die 2 Taster v5.2 (hier 3 Taster), MPU-6050, BME280, Relais + M12-Verschraubung, microSD-Verlängerung, IR-LED 5 mm, Gewindeeinsätze, Stativschraube, Moosgummi und Schraubensatz von 5.x (hier die v6-Zeilen), Lautsprecher (hier mit Bezugsquelle). Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). PETG ca. 0,44 kg (Grundliste).",
+  "en": "For v6: order this list in addition to the basic list (electronics). Do NOT order from the basic list for v6: spotlight modules Ø 18.8 and their series resistors, Active Cooler, GX16 socket, 3 mm charge LED, on/off button and the 2 buttons of v5.2 (here 3 buttons), MPU-6050, BME280, relay + M12 cable gland, microSD extension, 5 mm IR LED, threaded inserts, tripod screw, foam rubber and screw set of 5.x (here the v6 lines), loudspeaker (here with source). Prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). PETG about 0.44 kg (basic list).",
+  "fr": "Pour v6 : commander cette liste en plus de la liste de base (électronique). NE PAS commander de la liste de base pour v6 : modules projecteur Ø 18,8 et leurs résistances, Active Cooler, embase GX16, LED de charge 3 mm, bouton marche/arrêt et les 2 boutons de la v5.2 (ici 3 boutons), MPU-6050, BME280, relais + presse-étoupe M12, rallonge microSD, LED IR 5 mm, inserts filetés, vis de trépied, caoutchouc mousse et jeu de vis de 5.x (ici les lignes v6), haut-parleur (ici avec source). Prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). PETG env. 0,44 kg (liste de base).",
+  "it": "Per la v6: ordinare questa lista in aggiunta alla lista di base (elettronica). NON ordinare dalla lista di base per la v6: moduli faro Ø 18,8 e le loro resistenze, Active Cooler, presa GX16, LED di carica 3 mm, pulsante acceso/spento e i 2 pulsanti della v5.2 (qui 3 pulsanti), MPU-6050, BME280, relè + pressacavo M12, prolunga microSD, LED IR 5 mm, inserti filettati, vite per treppiede, gomma espansa e set di viti della 5.x (qui le righe v6), altoparlante (qui con fornitore). Prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). PETG circa 0,44 kg (lista di base).",
+  "rm": "Per v6: empustar questa glista ultra da la glista da basa (electronica). Betg empustar da la glista da basa per v6: moduls da reflectur Ø 18,8 e lur resistenzas, Active Cooler, bischla GX16, LED da chargiar 3 mm, buttun en/ora ed ils 2 buttuns da la v5.2 (qua 3 buttuns), MPU-6050, BME280, relais + passacabel M12, prolungaziun microSD, LED IR 5 mm, inserts da filet, scrauv da stativ, gumma da spema e set da scrauvs da 5.x (qua las lingias v6), autpledader (qua cun funtauna). Pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). PETG circa 0,44 kg (glista da basa)."
  },
  "schritte": [
   {
@@ -1442,5 +1537,28 @@
     "rm": "Mover plaun pan / tilt sur l'entir champ, lampas al pli 5 min. a la lunga en funcziun, lura ina pausa (bloc tiev, sut circa 55 °C). Notar las differenzas."
    }
   }
- ]
+ ],
+ "einkauf_ohne": [
+  "ledw",
+  "ledir",
+  "res",
+  "cooler",
+  "gx16",
+  "chled",
+  "cled",
+  "psw",
+  "taster",
+  "mpu",
+  "bme",
+  "relay",
+  "m12",
+  "sdext",
+  "irled5",
+  "insert",
+  "tripodscrew",
+  "ductfoam",
+  "schrauben",
+  "spk"
+ ],
+ "_einkauf_ohne_hinweis": "Entscheid des Besitzers 08.12.2026 (F8): Einträge der Grundliste (bau.json «bom»), die bei v6 NICHT bestellt werden (ersetzt durch eine Zeile in «einkauf» oder bei v6 nicht gebraucht). Die 5.4-Liste bleibt unverändert."
 }

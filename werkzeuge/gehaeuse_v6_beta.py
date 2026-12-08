@@ -218,6 +218,19 @@ def pruefe_daten(D, M=None):
     for b in D.get("einkauf") or []:
         if not all(str((b.get("name") or {}).get(L, "")).strip() for L in LANGS):
             p.append("einkauf %s: Sprache fehlt" % b.get("id"))
+    eids = [b.get("id") for b in D.get("einkauf") or []]
+    if len(eids) != len(set(eids)):
+        p.append("einkauf: doppelte id")
+    # F8 (Besitzer 08.12.2026): «einkauf_ohne» = Einträge der Grundliste (bau.json bom), die bei v6 nicht bestellt werden
+    try:
+        bom = {b["id"] for b in json.load(open(os.path.join(REPO, "hardware", "gehaeuse", "bau.json"), encoding="utf-8")).get("bom") or []}
+    except (OSError, ValueError):
+        bom = set()
+    for i in D.get("einkauf_ohne") or []:
+        if bom and i not in bom:
+            p.append("einkauf_ohne: %s steht nicht in bau.json «bom»" % i)
+    if not all(str((D.get("einkauf_hinweis") or {}).get(L, "")).strip() for L in LANGS):
+        p.append("einkauf_hinweis: nicht in allen 5 Sprachen")
     if [s["nr"] for s in D.get("schritte") or []] != list(range(1, len(D.get("schritte") or []) + 1)):
         p.append("schritte: Nummern 1..N")
     if M is not None:

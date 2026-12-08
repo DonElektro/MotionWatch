@@ -106,6 +106,14 @@ und Tests lesen das. Ohne den Block (und mit `version` 5.x) ist alles wieder wie
 - A (vorbereitet): v6-Gehäuseteile als eigene CSV zusätzlich; die Pakete enthalten weiter Teile, die nur 5.4 braucht (z. B. LED-Module Ø 18,8, deren MOSFET-/Vorwiderstands-Zeilen, Licht-Gruppe «an der Gabel»).
 - **B (Empfehlung, nächster Schritt):** in `v6_beta.json` pro Einkauf «ersetzt» die bau.json-Einträge nennen, die bei v6 wegfallen; dann rechnen Pakete, Bausatz und «Bauen» die v6-Liste richtig. Braucht eine Klärung pro Teil (Fragebogen).
 
+**F8 – umgesetzt (Besitzer 08.12.2026 11:40):** `v6_beta.json` «einkauf» neu: Hohlstecker-Einbaubuchse 5,5/2,1, 3 × Taster 12 mm
+(Ein/Aus, Schutz, Reserve), RGB-Lade-LED, Vorwiderstand der Sterne (Platzhalter «Wert nach Stern-Datenblatt»), Lautsprecher
+Visaton SC 4.7 ND 4 Ω (Reichelt VIS SC 4.7ND-4, sonst RS 431-8715), ASA / TPU und Lüfter «wenn nicht vorhanden». «einkauf_ohne»
+nennt die Zeilen der Grundliste, die bei v6 nicht bestellt werden (ledw, ledir, res, cooler, gx16, chled, cled, psw, taster, mpu,
+bme, relay, m12, sdext, irled5, insert, tripodscrew, ductfoam, schrauben, spk). Bausatz: Pakete für v6 unter dem gewohnten
+Namen, 5.4 als `*_5-4_*.csv`; die 5.4-Liste (bau.json) ist unverändert. **Offen:** Lautsprecher passt nach dem Modell nicht in den
+Ring (siehe Bericht); «Netzteil 12 V mit GX16-Stecker» und «Solar-Regler … GX16» in der Grundliste nennen für v6 noch GX16.
+
 **F9 – Bilder von v6 im Bausatz, Offline-Werkstatt, Szene**
 - **A (Empfehlung, Folgeauftrag):** Titel- und Explosionsbild im Bausatz-PDF aus `gehaeuse_v6_beta.glb` rendern; die Offline-Datei `MoveEye_Werkstatt.html` (Release-Asset) bekommt v6 (heute fehlt v6 dort ganz); Szene «Echtes Gehäuse am Gerät» im Simulator mit v6.
 - B (vorbereitet): so lassen – Bildunterschrift «Bild: älteres Gehäuse 5.4».
