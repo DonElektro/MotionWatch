@@ -650,7 +650,7 @@ Features
     share buttons). 3D simulator 3D-3.32: the mover stick sits next to the control panel instead of under it.
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
-  * 4.52.0: Chat mit Claude: Vollbild-Knopf unten, breite Textzeile
+  * 4.52.0: Chat mit Claude: Vollbild-Knopf unten, breite Textzeile; Guthaben-Balken: 100 % = Monatsbudget
   * 4.51.0: Gehäuse v6 ist der Standard (6.0.0): Werkstatt «Bauen» zeigt v6 ab Werk, 5.4 als ältere Version wählbar; neue
     v6-Bestellliste (Hohlstecker statt GX16, 3 Taster, RGB-Lade-LED, ASA/TPU, Lüfter); Bausatz mit v6-Druckdaten
   * 4.50.0: Übergaben sicherer: Pi-Aufträge starten nur von erlaubten Absendern (sonst «Herkunft unbekannt – trotzdem starten» +

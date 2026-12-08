@@ -1922,7 +1922,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Funktionen: `ccg_mood`, `ccg_split`, `ccg_req_face`, `cc_messages`, `cc_ask`, `cc_job_view`, `cc_conv_view`, `ccv_units`, `cc_state`, `render_page`, `_help_ccg`, `ccg_selftest`
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_conv_view, cc_job_view, cc_messages …); 639zzzzk_claude_sprache (ccv_block, ccv_units)
 
-### `639zzzzk_claude_zz_kosten.py` · 1216 Zeilen
+### `639zzzzk_claude_zz_kosten.py` · 1196 Zeilen
 Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Schlüssel): Kosten jeder Antwort aus «usage» und einer Preistabelle, Monatsbudget mit Stichtag, Warnung bei 80 %, Sperre bei 0 mit einmaligem Übersteuern durch den Administrator, Seite /claude/kosten.
 - Funktionen: `ck_file`, `ck_load`, `ck_save`, `ck_parse_prices`, `ck_prices`, `ck_price_for`, `ck_cost`, `ck_period`, `ck_sum`, `ck_status`, `ck_blocked`, `ck_ovr_here`, `ck_take_override`, `ck_out_msg`, `ck_date`, `ck_push`, `ck_check_warn`, `ck_record`, `ck_usage_body`, `_ck_more`, `_ck_block`, `_ck_oa`, `_ck_collector`, `_blinki_stream`, `ck_local_confirm`, `cc_ask`, `_cc_on_event`, `_cc_call_once`, `blinki_cloud_ready`, `blinki_ask`, `blinki_job_new`, `blinki_answer`, `bks_cloud`, `blinki_page_state`, `ck_brief`, `ck_gauge`, `ck_history`, `ck_models_unpriced`, `ck_view`, `_ck_num`, `ck_set`, `ck_arm`, `ck_reason_tr`, `smalltv_routes`, `render_page`, `_ck_tk_more_bar`, `_help_ck`, `ck_selftest`
 - Routen: `/claude/kosten`, `/api/cloud/kosten (POST)`

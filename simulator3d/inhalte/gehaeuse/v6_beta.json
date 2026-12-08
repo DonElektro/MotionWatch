@@ -1106,17 +1106,16 @@
   {
    "id": "spk6",
    "menge": "1",
-   "nr": "Reichelt VIS SC 4.7ND-4 · RS 431-8715",
-   "preis": 9,
+   "nr": "Reichelt / Conrad (runder Lautsprecher Ø 40 mm)",
+   "preis": 6,
    "schaetzung": true,
    "name": {
-    "de": "Lautsprecher – wird noch geklärt, noch nicht bestellen (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm passt nach dem Modell nicht in den Ring Ø41,6; Reichelt VIS SC 4.7ND-4, sonst RS)",
-    "en": "Loudspeaker – still being clarified, do not order yet (Visaton SC 4.7 ND, 4 Ω, 70.5 × 41.5 × 27.5 mm does not fit the Ø41.6 ring according to the model; Reichelt VIS SC 4.7ND-4, otherwise RS)",
-    "fr": "Haut-parleur – encore à clarifier, ne pas encore commander (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm n'entre pas dans l'anneau Ø41,6 selon le modèle ; Reichelt VIS SC 4.7ND-4, sinon RS)",
-    "it": "Altoparlante – ancora da chiarire, non ordinare ancora (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm secondo il modello non entra nell'anello Ø41,6; Reichelt VIS SC 4.7ND-4, altrimenti RS)",
-    "rm": "Autpledader – vegn anc sclerì, anc betg empustar (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm na va tenor il model betg en il rinch Ø41,6; Reichelt VIS SC 4.7ND-4, uschiglio RS)"
-   },
-   "noch_offen": true
+    "de": "Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)",
+    "en": "Round loudspeaker Ø 40 mm, 4 Ω, 3 W (e.g. XLY)",
+    "fr": "Haut-parleur rond Ø 40 mm, 4 Ω, 3 W (p. ex. XLY)",
+    "it": "Altoparlante rotondo Ø 40 mm, 4 Ω, 3 W (p. es. XLY)",
+    "rm": "Autpledader radund Ø 40 mm, 4 Ω, 3 W (p. ex. XLY)"
+   }
   },
   {
    "id": "asa",

@@ -23,7 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.52.0: Chat mit Claude: Vollbild-Knopf unten, breite Textzeile
+  * 4.52.0: Chat mit Claude: Vollbild-Knopf unten, breite Textzeile; Guthaben-Balken: 100 % = Monatsbudget
   * 4.51.0: Gehäuse v6 ist der Standard (6.0.0): Werkstatt «Bauen» zeigt v6 ab Werk, 5.4 als ältere Version wählbar; neue
     v6-Bestellliste (Hohlstecker statt GX16, 3 Taster, RGB-Lade-LED, ASA/TPU, Lüfter); Bausatz mit v6-Druckdaten
   * 4.50.0: Übergaben sicherer: Pi-Aufträge starten nur von erlaubten Absendern (sonst «Herkunft unbekannt – trotzdem starten» +
@@ -303,7 +303,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_52_0.zip"
-ZD_SHA256 = "010897c4a3d5f42fb632dff8fd5a7a118190d0b004c641585e4eea5ac331a4b4"
+ZD_SHA256 = "1040b903a53e516d04f535b67d186c0567b87b0132ec3448f3eb53b57f7b20ec"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
