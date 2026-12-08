@@ -3,7 +3,7 @@
 - **Von:** Koordinator (Claude), Fragebogen des Besitzers 08.12.2026 (Wer = Pi)
 - **Budget USD:** 10.00
 - **Zeitlimit Min.:** 120
-- **Pausiert:** ja
+- **Pausiert:** nein
 - **Nach:** 2026-12-08_roboter-gesicht
 - **Dateien:** quelle/639zzb_piper_stimme.py, Vorlesen im Chat / Roboter (639zzzzk_claude_*), 510 (Abspielen im Browser), werkzeuge/piper_test.py
 
@@ -24,3 +24,7 @@ Nichts entfernen. Texte 5 Sprachen falls neu. Keine Versionsnummer, nicht signie
 - Auf diesem Pi: langer Chat-Text vorlesen lassen (Chat und Roboter), Pausen messen.
 - `python3 werkzeuge/piper_test.py`, `python3 werkzeuge/bauen.py --pruefen`; Test für Warteschlange/Abbruch; Zeile in werkzeuge/ci_tests.txt.
 - Ergebnis in `notiz.md` mit «**Ergebnis:** fertig» oder «teilweise».
+
+## Ergebnis (MoveEye)
+
+- nicht fertig: Die längste Pause (248 ms) ist die erste: Nach dem sehr kurzen ersten Satz ist der zweite noch nicht fertig geschrieben und gerechnet. · Einsendung `einsendung/2026-12-08_auftrag-2026-12-08_roboter-stimme` · Kosten $6.9294 · 08.12.2026 21:16
