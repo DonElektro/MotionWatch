@@ -25,3 +25,7 @@
 - Auf diesem Pi im echten Roboter-Gespräch: Gefühle durchgehen, Bild zeigen lassen (Wechsel zu C), Sprechen.
 - `python3 werkzeuge/bauen.py --pruefen`, `python3 werkzeuge/ci_lauf.py --pruefen`; Browser-Test (Gefühl wechselt, Anordnung C bei Bild, kein Überlauf 390×844); Zeile in werkzeuge/ci_tests.txt. Bildschirmfotos in den Bericht (berichte/).
 - Ergebnis in `notiz.md` mit «**Ergebnis:** fertig» oder «teilweise».
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-08_auftrag-2026-12-08_roboter-gesicht` · Kosten $8.3574 · 08.12.2026 20:43
