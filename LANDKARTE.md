@@ -1882,7 +1882,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 ### `639zzzzk_claude_chat_seite.py` · 978 Zeilen
 «Chatten mit Claude» – die Web-Seite /claude (ein Literal: werkzeuge/bauen.py legt es in die Zusatz-ZIP). Handy zuerst (390 px), am PC links die Gespräche. 📎 öffnet das Datei-Feld ohne Knopf daneben: mit Rucksack fragt 639zzzzr «Von diesem Gerät / Aus dem Rucksack». Markdown wird nur mit createElement / textContent gebaut (nie HTML aus der Antwort), Links nur http(s), keine fremden Bilder.
 
-### `639zzzzk_claude_sprache.py` · 948 Zeilen
+### `639zzzzk_claude_sprache.py` · 952 Zeilen
 «Chatten mit Claude» per Sprache – am Gerät eine Sprach-Sitzung (Admin-QR-Karte «🤖 Gespräch mit Claude»: Mikrofon → Spracherkennung wie Blinki → Claude-Chat → Antwort mit Piper aus dem Lautsprecher → wieder zuhören), am Handy 🎙 im Chat und «Antwort vorlesen: aus / Handy / MoveEye-Lautsprecher». Unterbrechen mit «Alarm quittieren» oder 2× klatschen; Alarm hat Vorrang.
 - Funktionen: `ccv_norm`, `ccv_idle`, `ccv_clean`, `_ccv_closed`, `ccv_cut`, `ccv_line`, `_ccv_cells`, `ccv_table`, `ccv_pieces`, `ccv_units`, `ccv_block`, `_ccv_hush_own`, `claude_voice_cut`, `_ccv_ahead`, `ccv_say_job`, `ccv_say_text`, `ccv_clap_feed`, `_ccv_soundevents_feed`, `ccv_stt_ok`, `ccv_listen_once`, `claude_voice_start`, `claude_voice_end`, `claude_voice_qr`, `_ccv_wait_quiet`, `_ccv_loop`, `blinki_listen`, `blinki_session_start`, `qrk_make_param`, `qrk_what`, `ccv_view`, `cc_state`, `ccv_text_of`, `ccv_phone_piece`, `smalltv_routes`, `_help_ccv`, `ccv_selftest`
 - Routen: `/api/claude/say (POST)`, `/api/claude/hush (POST)`, `/api/claude/voice (POST)`
@@ -2600,7 +2600,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 
 ## simulator3d/ – MoveEye Sim (Godot)
 
-Ordner: `anhang/`, `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, `modelle/`, `pakete/`, `pruefnaechte/`, `schrift/`, `scripts/`, `shaders/`, `spielwege/`, `texturen/`
+Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, `modelle/`, `pakete/`, `pruefnaechte/`, `schrift/`, `scripts/`, `shaders/`, `spielwege/`, `texturen/`
 
 ### simulator3d/scripts/
 

@@ -123,6 +123,24 @@ IOS_JS = r'''(() => {
     if (mark) this.__ok = true;
     return P.call(this);
   };
+  // Web Audio (ab 4.55.0 spielt die Antwort darüber, Auftrag «Roboter-Stimme flüssiger»): dieselbe Safari-Regel - der AudioContext läuft
+  // nur, wenn er in einem Tippen entsteht oder resume() in einem Tippen kommt ("noauto": auch das zählt nicht, schlimmster Fall);
+  // jedes gestartete Stück steht in __plays wie ein Element-play (ok = der Kontext war wirklich frei)
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) {
+    class SafariAC extends AC {
+      constructor(...a) { super(...a); this.__run = G && MODE === "ios"; if (!this.__run) { const p = super.suspend(); if (p && p.catch) p.catch(() => {}); } }
+      get state() { return this.__run ? super.state : "suspended"; }
+      resume() { if (G && MODE === "ios") { this.__run = true; return super.resume(); } return Promise.resolve(); }
+    }
+    window.AudioContext = SafariAC; if (window.webkitAudioContext) window.webkitAudioContext = SafariAC;
+    const ST = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...a) {
+      if (this.buffer && this.buffer.length > 1)
+        window.__plays.push({data: false, ok: this.context.state === "running", tap: G, t: Math.round(performance.now()), src: "webaudio"});
+      return ST.apply(this, a);
+    };
+  }
   const said = window.__said = [];
   window.SpeechSynthesisUtterance = function (t) { this.text = t; this.lang = ""; this.volume = 1; };
   const SS = {speaking: false, pending: false, getVoices: () => [{lang: "de-CH", name: "Test"}], addEventListener() {}, cancel() {},

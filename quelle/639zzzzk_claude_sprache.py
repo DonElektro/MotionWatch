@@ -87,6 +87,7 @@ def ccv_clean(t, L, head=True):
 # (zwischen 40 und CCV_LONG Zeichen) geschnitten, ein zu langer an einem Leerzeichen. Alles hängt nur vom Text DAVOR ab: mehr Text
 # ändert ein Stück nie (es kann schon gesprochen sein) - so beginnt das Sprechen mit dem ersten fertigen Satz.
 CCV_LONG = 110
+CCV_COLON = 30          # «:» / «;» schneidet erst, wenn davor ein ganzer Satzteil steht (nicht nach «Fragebogen:», «Zum Garten:»)
 _CCV_BOUND = re.compile(r"[.!?:;…][\"'»«“”’)\]]*(\s+)")
 
 
@@ -144,6 +145,8 @@ def ccv_line(l, L, done=True):
         t = ccv_clean(seg, L, first)
         if not re.search(r"[^\W\d_]", t):
             continue
+        if m.group(0)[0] in ":;" and len(t) < CCV_COLON:
+            continue                                       # «Fragebogen: Ferien.» bleibt ein Satz (kurzes Wort vor «:» / «;»)
         out += ccv_cut(t); start = m.end(); first = False
     rest = l[start:]
     if done:
@@ -923,6 +926,7 @@ def ccv_selftest():
         part = ccv_units(lng[:k], False, "de")
         assert part == u2[:len(part)], (k, part)
     assert ccv_units("**1. Punkt** gut", True, "de") == ["Punkt gut"] and ccv_units("Es ist 3. Dezember.", True, "de")
+    assert ccv_units("Fragebogen: Ferien. Runden: 2, Fragen: 4.", True, "de") == ["Fragebogen: Ferien.", "Runden: 2, Fragen: 4."], "short word before «:»"
     assert CCV_BYE.match(ccv_norm("Tschüss, Claude!")) and CCV_BYE.match(ccv_norm("Ciao Claude")) and not CCV_BYE.match(ccv_norm("Tschüss Claude, und das Licht"))
     old = {k: globals()[k] for k in ("tts_say", "blinki_listen_block")}
     said = []
