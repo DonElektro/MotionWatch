@@ -780,7 +780,7 @@ html.cc-live-on main{padding-bottom:340px}
   const MV = window.MWVoice;
   const unlock = () => { try { MV.unlock(); } catch (e) {} };
   const hushBtn = () => { $i("cc-hush").hidden = !SAY; };
-  function sayStop() { const s = SAY; SAY = null; hushBtn(); if (!s) return; s.stop = true; MV.stop(); if (s.pi) api("/api/claude/hush", {}); }
+  function sayStop() { const s = SAY; SAY = null; hushBtn(); if (!s) return; s.stop = true; MV.stop(); if (s.pi) api("/api/claude/hush", {}); else if (s.wa) api("/api/claude/hush", {ahead: 1}); }
   function blockedBtn(b, src, n, again) {
     hint("🔇 " + t("The phone blocked the sound - tap «Listen to the answer»."));
     if (!b || !b.it) return; const old = b.it.querySelector(".cc-listen"); if (old) old.remove();
@@ -789,9 +789,37 @@ html.cc-live-on main{padding-bottom:340px}
     b.it.appendChild(x); window.MWCC.blocked = (window.MWCC.blocked || 0) + 1;
   }
   const count = (r, ok) => { if (r === "ok") window.MWCC[ok ? "played" : "spoken"] = (window.MWCC[ok ? "played" : "spoken"] || 0) + 1; };
+  // Web Audio (Auftrag 08.12.2026): the next pieces are asked for and decoded while one plays (up to 3 in the line), played without a
+  // gap; MoveEye computes them ahead too (piper_ahead). Without a running Web Audio (no tap yet, old browser): one piece after the other
+  async function sayWA(s, b, src) {
+    const line = [], LINE = 3, halt = r => r === "blocked" || r === "stopped";
+    let last = "ok", bad = null;
+    const take = async () => { const x = line.shift(), r = await x.p; if (halt(r) && !bad) bad = x; return r; };
+    while (!s.stop) {
+      while (line.length >= LINE && !s.stop && !halt(last)) last = await take();
+      if (s.stop || halt(last)) break;
+      const j = await api("/api/claude/say", Object.assign({n: s.n}, src)); if (s.stop) break;
+      if (j.wait) { await new Promise(r => setTimeout(r, line.length ? 150 : 250)); continue; }
+      if (j.end) break;
+      if (!j.ok) {                                                // MoveEye has no voice: the phone's own, after the line
+        while (line.length && !s.stop && !halt(last)) last = await take();
+        if (s.stop || halt(last)) break;
+        if (j.plain && MV.canSpeak()) { const r = await MV.speak(j.plain, L()); count(r, false); if (halt(r)) { last = r; bad = {n: s.n, plain: j.plain}; break; } }
+        else { hint("⚠ " + (j.error || t("No connection to MoveEye."))); break; }
+        s.n++; if (j.more === false) break; continue;
+      }
+      const url = "/api/ki/voice/" + j.sid + ".wav", n = s.n;
+      line.push({n: n, url: url, p: MV.queue(url, j.say || "").then(r => { count(r, true); return r; })});
+      s.n++;
+    }
+    while (line.length && !s.stop && !halt(last)) last = await take();
+    if (last === "blocked" && !s.stop) { const x = bad || {n: s.n - 1, url: ""}; blockedBtn(b, src, x.n, () => x.url ? MV.play(x.url) : MV.speak(x.plain || "", L())); }
+    return last;
+  }
   async function sayPhone(src, b, n0, first) {
     const s = SAY = Object.assign({n: n0 || 0, stop: false}, {src: src}); hushBtn();
     if (first) { const r = await first; count(r, true); if (r !== "ok") s.stop = true; }
+    if (!s.stop && MV.queue && MV.wa && MV.wa()) { s.wa = true; await sayWA(s, b, src); if (SAY === s) { SAY = null; hushBtn(); } return; }
     while (!s.stop) {
       const j = await api("/api/claude/say", Object.assign({n: s.n}, src)); if (s.stop) break;
       if (j.wait) { await new Promise(r => setTimeout(r, 400)); continue; }

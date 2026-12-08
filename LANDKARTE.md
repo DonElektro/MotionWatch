@@ -10,7 +10,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1831 Zeilen
+### `000_kopf_aenderungen.py` · 1832 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 
 ### `010_grundlagen.py` · 149 Zeilen
@@ -43,7 +43,7 @@ Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
 Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay); 200_erkennung_videoquellen (_clean_ip_sources) · +10 Teile
-- genutzt von: 159 Teilen
+- genutzt von: 160 Teilen
 
 ### `041_benutzer_zugang.py` · 434 Zeilen
 Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einmal-Link), Push pro Benutzer, Geräte pro Benutzer.
@@ -659,7 +659,7 @@ Web: App-Symbol, Seiten zusammensetzen.
 - nutzt: 090_system_fern_sichtungen (is_remote_ip)
 - genutzt von: 12 Teilen
 
-### `510_web_kopf_alarm.py` · 727 Zeilen
+### `510_web_kopf_alarm.py` · 731 Zeilen
 Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript.
 - Funktionen: `i18n_loader`, `i18n_js`, `render_page`
 - nutzt: 500_web_seitenbau (app_icon_id, app_title, apple_icon_link, host_variant); 470_web_simulatorseite (nav_html, ui_seed_script); 138_makeover_design (makeover_head); 144_logo_schriftzug (wordmark_h1); 515_web_guide (guide_js)
@@ -888,7 +888,7 @@ Fenster auf dem Pi / PC (Tkinter).
 - Klassen: `tk` (0 Methoden), `Toggle` (5 Methoden), `Tip` (4 Methoden), `StickPad` (7 Methoden), `MoverPad` (6 Methoden), `Seg` (3 Methoden), `App` (168 Methoden)
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
 - nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, pause_program, update_check …) · +52 Teile
-- genutzt von: 90 Teilen
+- genutzt von: 91 Teilen
 
 ### `571_alarm_einstellungen.py` · 15 Zeilen
 Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster.
@@ -1493,12 +1493,12 @@ Objekte und Profile – Erkennungsprofile (🏕️ Nacht am Zelt, 🌳 Garten ta
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, apply_privacy, point_in_poly, schedule_active …); 195_ki_eigenes_modell (own_ai_classmap, own_ai_paths, own_ai_switched); 180_ki_tierarten_helfer_tunnel (AIDetector, species_for); 579a_push_logik (_px_held, push_allowed); 635b_push_kurz (_pk_cut, push_kind); 020_einstellungen (manual_active); 170_ki_personen (ai_model_dirs); 190_relais_wetter_tracker (iou) · +3 Teile
 - genutzt von: 3 Teilen
 
-### `639zzb_piper_stimme.py` · 1269 Zeilen
+### `639zzb_piper_stimme.py` · 1409 Zeilen
 Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test und «Gesundheit!»: Stimme pro Sprache, Tempo, Lautstärke, «Stimme testen», Laden mit fester Prüfsumme, Ersatz pico2wave / espeak-ng; zu hören am Lautsprecher, im Browser, im Pi-Fenster und im Simulator.
-- Funktionen: `piper_dir`, `piper_cache_dir`, `piper_paths`, `piper_pin_ok`, `piper_pinned`, `piper_installed`, `piper_runtime`, `piper_voice_for`, `piper_ready`, `piper_key`, `piper_cache_path`, `piper_cache_put`, `piper_cache_trim`, `piper_wav_seconds`, `_piper_reader`, `piper_worker_start`, `piper_worker_stop`, `_piper_idle_watch`, `piper_synth`, `piper_warm`, `tts_make`, `tts_engine`, `speech_alert`, `speech_to_sim`, `_announce_file_id`, `sound_play`, `piper_url`, `piper_check_file`, `piper_fetch`, `piper_download`, `piper_delete`, `piper_espeak_install`, `piper_install`, `piper_test`, `piper_engine_label`, `piper_state`, `piper_text`, `text_choice_pairs`, `smalltv_routes`, `piper_tk_box`, `_help_piper`, `_piper_boot_warm`, `piper_selftest`
+- Funktionen: `piper_dir`, `piper_cache_dir`, `piper_paths`, `piper_pin_ok`, `piper_pinned`, `piper_installed`, `piper_runtime`, `piper_voice_for`, `piper_ready`, `piper_key`, `piper_cache_path`, `piper_cache_put`, `piper_cache_trim`, `piper_wav_seconds`, `_piper_reader`, `piper_worker_start`, `piper_worker_stop`, `_piper_idle_watch`, `piper_synth`, `piper_warm`, `tts_make`, `piper_cached`, `piper_ahead`, `_piper_ahead_run`, `piper_ahead_wait`, `piper_ahead_clear`, `_settings_migrations`, `piper_speed_migrate`, `tts_engine`, `speech_alert`, `speech_to_sim`, `_announce_file_id`, `sound_play`, `piper_url`, `piper_check_file`, `piper_fetch`, `piper_download`, `piper_delete`, `piper_espeak_install`, `piper_install`, `piper_test`, `piper_engine_label`, `piper_state`, `piper_text`, `text_choice_pairs`, `smalltv_routes`, `piper_tk_box`, `_help_piper`, `_piper_boot_warm`, `piper_selftest`
 - Routen: `/api/piper (POST)`, `/api/tts_audio/<name>`
 - Einstellungen: `tts_speed`, `tts_volume`
-- nutzt: 250_klatschen_bluetooth_ton (sound_play, tts_engine, tts_make, tts_say); 390_protokoll_bedienermodus (_upd_error, _upd_request); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 240_audio (sounds_dir); 290_simulator_verbindung (sim_base); 554_sim_lautsprecher (sim_speaker)
+- nutzt: 250_klatschen_bluetooth_ton (sound_play, tts_engine, tts_make, tts_say); 390_protokoll_bedienermodus (_upd_error, _upd_request); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 040_speichern_passwort (_settings_migrations); 240_audio (sounds_dir); 290_simulator_verbindung (sim_base); 554_sim_lautsprecher (sim_speaker)
 - genutzt von: 12 Teilen
 
 ### `639zzc_datentausch.py` · 2850 Zeilen
@@ -1812,7 +1812,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Einstellungen: `stn_names`
 - genutzt von: 3 Teilen
 
-### `639zzzzk_blinki_seite.py` · 482 Zeilen
+### `639zzzzk_blinki_seite.py` · 530 Zeilen
 «Blinki fragen» – die Web-Seite /blinki (ein Literal: werkzeuge/bauen.py legt es in die Zusatz-ZIP; ohne ZIP zeigt /blinki «Zusatzdaten fehlen»).
 
 ### `639zzzzk_blinki_texte.py` · 486 Zeilen
@@ -1879,15 +1879,15 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - nutzt: 639zzzzk_blinki_y_cloud (_bk_cfg_model, blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_reason …); 500_web_seitenbau (app_manifest, app_title, host_variant); 639zzzzk_blinki_kern (BlinkiEngineError, _blinki_stream); 639zzzb_klar (more_grouped)
 - genutzt von: 17 Teilen
 
-### `639zzzzk_claude_chat_seite.py` · 950 Zeilen
+### `639zzzzk_claude_chat_seite.py` · 978 Zeilen
 «Chatten mit Claude» – die Web-Seite /claude (ein Literal: werkzeuge/bauen.py legt es in die Zusatz-ZIP). Handy zuerst (390 px), am PC links die Gespräche. 📎 öffnet das Datei-Feld ohne Knopf daneben: mit Rucksack fragt 639zzzzr «Von diesem Gerät / Aus dem Rucksack». Markdown wird nur mit createElement / textContent gebaut (nie HTML aus der Antwort), Links nur http(s), keine fremden Bilder.
 
-### `639zzzzk_claude_sprache.py` · 796 Zeilen
+### `639zzzzk_claude_sprache.py` · 948 Zeilen
 «Chatten mit Claude» per Sprache – am Gerät eine Sprach-Sitzung (Admin-QR-Karte «🤖 Gespräch mit Claude»: Mikrofon → Spracherkennung wie Blinki → Claude-Chat → Antwort mit Piper aus dem Lautsprecher → wieder zuhören), am Handy 🎙 im Chat und «Antwort vorlesen: aus / Handy / MoveEye-Lautsprecher». Unterbrechen mit «Alarm quittieren» oder 2× klatschen; Alarm hat Vorrang.
-- Funktionen: `ccv_norm`, `ccv_idle`, `ccv_clean`, `_ccv_cells`, `ccv_table`, `ccv_pieces`, `ccv_units`, `ccv_block`, `_ccv_hush_own`, `claude_voice_cut`, `ccv_say_job`, `ccv_say_text`, `ccv_clap_feed`, `_ccv_soundevents_feed`, `ccv_stt_ok`, `ccv_listen_once`, `claude_voice_start`, `claude_voice_end`, `claude_voice_qr`, `_ccv_wait_quiet`, `_ccv_loop`, `blinki_listen`, `blinki_session_start`, `qrk_make_param`, `qrk_what`, `ccv_view`, `cc_state`, `ccv_text_of`, `ccv_phone_piece`, `smalltv_routes`, `_help_ccv`, `ccv_selftest`
+- Funktionen: `ccv_norm`, `ccv_idle`, `ccv_clean`, `_ccv_closed`, `ccv_cut`, `ccv_line`, `_ccv_cells`, `ccv_table`, `ccv_pieces`, `ccv_units`, `ccv_block`, `_ccv_hush_own`, `claude_voice_cut`, `_ccv_ahead`, `ccv_say_job`, `ccv_say_text`, `ccv_clap_feed`, `_ccv_soundevents_feed`, `ccv_stt_ok`, `ccv_listen_once`, `claude_voice_start`, `claude_voice_end`, `claude_voice_qr`, `_ccv_wait_quiet`, `_ccv_loop`, `blinki_listen`, `blinki_session_start`, `qrk_make_param`, `qrk_what`, `ccv_view`, `cc_state`, `ccv_text_of`, `ccv_phone_piece`, `smalltv_routes`, `_help_ccv`, `ccv_selftest`
 - Routen: `/api/claude/say (POST)`, `/api/claude/hush (POST)`, `/api/claude/voice (POST)`
 - Einstellungen: `claude_voice_idle`
-- nutzt: 639zzzzk_claude_chat (cc_ask, cc_cloud_ok, cc_load, cc_new …); 250_klatschen_bluetooth_ton (SoundEvents, out_selected, sound_stop, tts_make …); 639zzzzk_blinki_z_sprache (blinki_listen, blinki_listen_block, blinki_stt_engine, blinki_stt_pcm); 639zzp_qr_karten (qrk_make_param, qrk_what); 639zzb_piper_stimme (piper_cache_path); 639zzzzk_blinki_kern (blinki_dir); 639zzzzk_blinki_y_cloud (blinki_cloud_ready); 639zzzzk_blinki_zzz_steuern (blinki_session_start)
+- nutzt: 639zzzzk_claude_chat (cc_ask, cc_cloud_ok, cc_load, cc_new …); 250_klatschen_bluetooth_ton (SoundEvents, out_selected, sound_stop, tts_make …); 639zzzzk_blinki_z_sprache (blinki_listen, blinki_listen_block, blinki_stt_engine, blinki_stt_pcm); 639zzb_piper_stimme (piper_ahead, piper_ahead_clear, piper_cache_path); 639zzp_qr_karten (qrk_make_param, qrk_what); 639zzzzk_blinki_kern (blinki_dir); 639zzzzk_blinki_y_cloud (blinki_cloud_ready); 639zzzzk_blinki_zzz_steuern (blinki_session_start)
 - genutzt von: 6 Teilen
 
 ### `639zzzzk_claude_werkzeuge.py` · 1687 Zeilen
@@ -1917,7 +1917,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Einstellungen: `claude_mem_on`, `claude_info_on`
 - nutzt: 639zzzzk_claude_werkzeuge (_ccf_mkdirs, ccf_act, ccf_bin, ccf_confirm …); 639zzc_datentausch (_tz_load, tausch_clean_name, tausch_delete, tausch_ext); 639zzzzk_claude_chat (cc_ask, cc_call, cc_delete); 639zzzzk_blinki_zzz_steuern (bks_phrase_say)
 
-### `639zzzzk_claude_zz_gesicht.py` · 703 Zeilen
+### `639zzzzk_claude_zz_gesicht.py` · 708 Zeilen
 «Chatten mit Claude» als sprechendes Gesicht (nur Handy / Browser): Umschalter 🙂 ⇄ 💬 im Chat-Kopf, Bildschirm-Roboter (v3: Rahmen, Bildschirm, Antennen-Lampe, Seitenlichter, Ober- / Unterlider, bewegliche Brauen), 19 Gefühle aus einer Wertetabelle (Claude wählt sie mit einer Markierung am Antwortanfang, MoveEye entfernt sie), weiche Übergänge, Blinzeln, Equalizer-Mund beim Sprechen, Untertitel.
 - Funktionen: `ccg_mood`, `ccg_split`, `ccg_req_face`, `cc_messages`, `cc_ask`, `cc_job_view`, `cc_conv_view`, `ccv_units`, `cc_state`, `render_page`, `_help_ccg`, `ccg_selftest`
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_conv_view, cc_job_view, cc_messages …); 639zzzzk_claude_sprache (ccv_block, ccv_units)
@@ -2329,6 +2329,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `claude_roboter_test.py` – Test «Claude als Gesicht» mit Bildern und Fragebogen per Stimme (Teil 639zzzzk_claude_zzzzzz_roboter) – Ersatz-Cloud, nie das echte
 - `claude_sprache_test.py` – Test «Chatten mit Claude» per Sprache (Teil 639zzzzk_claude_sprache) – ohne echten Cloud-Dienst, ohne Mikrofon, ohne Lautsprecher.
 - `claude_steuern_test.py` – Test «Chatten mit Claude»: Kamera, Aufnahmen, Erinnerungen, Radio, MoveEye steuern (Teil 639zzzzk_claude_zzz_steuern) – Ersatz-Cloud, nie das echte Internet.
+- `claude_stimme_test.py` – Test «Roboter-/Chat-Stimme flüssiger» (Teile 639zzb_piper_stimme + 639zzzzk_claude_sprache, Auftrag 08.12.2026) – ohne echte
 - `claude_vollbild_test.py` – Test «Chatten mit Claude» im Vollbild, ohne Auto-Blättern, mit Live-Vorschau (Teil 639zzzzk_claude_chat / _seite) – ohne echten
 - `claude_vorschau_test.py` – Test «Chatten mit Claude»: thinking in der Werkzeug-Schleife (Teil 639zzzzk_claude_werkzeuge) und Vorschau / grosse Ansicht der
 - `claude_werkzeuge_test.py` – Test «Chatten mit Claude»: Rucksack-Ordner «🤖 Claude» und Code-Ausführung (Teil 639zzzzk_claude_werkzeuge) – ohne echten Dienst.

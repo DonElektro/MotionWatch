@@ -472,17 +472,21 @@ ALERT_JS = r"""
   ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, () => { if (S.on || S.speak) { audio(); setTimeout(paint, 200); } }, {passive: true}));
 
   // ---- 639zzb: announcements (Piper / old voice) in the browser: /api/tts_audio/<id>.wav over Web Audio (iPhone: after a tap) ----
+  // several announcements in a row (Claude reads sentence by sentence on the loudspeaker): one after the other on the time line,
+  // in the order they came, never on top of each other (Auftrag «Roboter-Stimme flüssiger», 08.12.2026)
   const said = new Set();
+  let sayEnd = 0, sayChain = Promise.resolve();
   async function speak(id, force) {
     if (!id || said.has(id) || (!S.speak && !force) || muted()) return;
     said.add(id); if (said.size > 50) said.delete(said.values().next().value);
     const c = audio(); if (!c) return;
-    try {
-      const buf = await (await fetch("/api/tts_audio/" + id + ".wav")).arrayBuffer();
-      const ab = await new Promise((ok, no) => { const p = c.decodeAudioData(buf, ok, no); if (p && p.then) p.then(ok, no); });
+    const dec = fetch("/api/tts_audio/" + id + ".wav").then(r => r.arrayBuffer())
+      .then(buf => new Promise((ok, no) => { const p = c.decodeAudioData(buf, ok, no); if (p && p.then) p.then(ok, no); }));
+    sayChain = sayChain.then(() => dec).then(ab => {
       const src = c.createBufferSource(), g = c.createGain(); g.gain.value = Math.max(0.05, S.vol);
-      src.buffer = ab; src.connect(g); g.connect(c.destination); src.start();
-    } catch (e) {}
+      const t0 = Math.max(c.currentTime + 0.02, sayEnd); sayEnd = t0 + ab.duration;
+      src.buffer = ab; src.connect(g); g.connect(c.destination); src.start(t0);
+    }).catch(() => {});
   }
   window.mwSpeak = id => speak(id, false);
   window.mwSpeechOn = () => !!S.speak;

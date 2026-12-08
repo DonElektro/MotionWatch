@@ -182,7 +182,10 @@ window.MWFACE = window.MWFACE || (function () {
         ss.speak = function (u) { try { if (u && String(u.text || "").trim()) { const f = () => { SPK.tb = Date.now(); SPK.nb++; };
           if (u.addEventListener) u.addEventListener("boundary", f); else u.onboundary = f; } } catch (e) {} return o(u); }; } } catch (e) {}
   }
-  function level(now) {                                      // the voice's level 0..1: WAV of Piper > word boundaries of the phone voice > a simple movement
+  // Web Audio (sentences one after the other without a gap, 639zzzzk_blinki_seite MWVoice.queue): the mouth follows the real sound
+  const waOn = () => { const MV = window.MWVoice; return !!(MV && MV.speaking && MV.speaking()); };
+  function level(now) {                                      // the voice's level 0..1: real sound (Web Audio) > WAV of Piper > word boundaries > a simple movement
+    if (waOn()) { const v = window.MWVoice.level(); if (v !== null && v !== undefined) return v; }
     if (SPK.on && SPK.env) { const i = Math.floor((now - SPK.t0 - 150) / 40); return i >= 0 && i < SPK.env.length ? SPK.env[i] : 0; }
     if (SPK.on && SPK.nb) { const d = now - SPK.tb; return d < 260 ? 1 - d / 260 : 0.06; }
     return 0.45 + 0.4 * Math.sin(now / 95) * Math.sin(now / 41 + 1);
@@ -206,7 +209,7 @@ window.MWFACE = window.MWFACE || (function () {
     if (!BUILT) return;
     FR++;
     const dt = Math.min(.05, Math.max(0, (now - (A.last || now)) / 1000)); A.last = now; A.T += dt;
-    const Tt = A.T, calm = STILL || RM.matches, mot = calm ? 0 : 1, speak = SPK.on || PITALK, tp = tg(CUR.m || "calm"), ms = Date.now();
+    const Tt = A.T, calm = STILL || RM.matches, mot = calm ? 0 : 1, speak = SPK.on || PITALK || waOn(), tp = tg(CUR.m || "calm"), ms = Date.now();
     const k = STILL ? 1 : 1 - Math.pow(.004, dt);               // soft change of mood: ~90 % in 0.4 s (also with reduced motion: no jumps)
     KEYS.forEach(x => { S[x] = ease(S[x], tp[x], k); });
     // yawn before falling asleep (mouth and eyes: also with reduced motion)
@@ -295,6 +298,7 @@ window.MWFACE = window.MWFACE || (function () {
   function state(now) {
     if (ALARM) return "alarm";
     if (SPK.on || PITALK) return "talk";
+    if (waOn()) { LAST = now; return "talk"; }
     const go = $i("cc-go"); if (go && go.classList.contains("stop")) return now - TOOLT < 4000 ? "tool" : "think";
     const mic = $i("cc-mic"); if (mic && mic.classList.contains("rec")) return "listen";
     return now - LAST > SLEEP_MS ? "sleep" : "idle";
@@ -312,7 +316,8 @@ window.MWFACE = window.MWFACE || (function () {
     if (col !== CUR.col) { CUR.col = col; set(EL.ball, "fill", col); set(EL.glow, "fill", col); $i("mf-st-i").style.background = col; $i("mf-svg").setAttribute("data-ant", col); }
     const cm = $i("cc-mic"), mm = $i("mf-mic");
     if (cm && mm) { mm.hidden = cm.hidden; mm.classList.toggle("rec", cm.classList.contains("rec")); $i("mf-hint").textContent = cm.hidden ? T("No speech recognition here - type your message below.") : ""; }
-    const sb = $i("mf-sub"), s = SPK.on && SPK.plain ? SPK.plain : TXT.length > 400 ? "… " + TXT.slice(-400) : TXT;
+    const wt = waOn() ? String(window.MWVoice.text() || "") : "";
+    const sb = $i("mf-sub"), s = SPK.on && SPK.plain ? SPK.plain : wt ? wt : TXT.length > 400 ? "… " + TXT.slice(-400) : TXT;
     sb.hidden = !SUB || !s.trim(); if (SUB && sb.textContent !== s) { sb.textContent = s; sb.scrollTop = sb.scrollHeight; }
     kick();
   }
@@ -406,7 +411,7 @@ window.MWFACE = window.MWFACE || (function () {
   const now1 = () => { tick(); if (BUILT && ON) frame(performance.now()); };
   return {on: () => ON, job: job, moods: MOODS, toggle: toggle,
           show: m => { MOOD = MOODS.includes(m) ? m : "calm"; GOT = true; LAST = Date.now(); now1(); },
-          info: () => ({st: CUR.st, mood: CUR.m, on: ON, speak: SPK.on, env: !!SPK.env, boundary: SPK.nb, txt: TXT, ant: CUR.col, frames: FR, eq: n1(A.eq),
+          info: () => ({st: CUR.st, mood: CUR.m, on: ON, speak: SPK.on || waOn(), env: !!SPK.env || waOn(), wa: waOn(), boundary: SPK.nb, txt: TXT, ant: CUR.col, frames: FR, eq: n1(A.eq),
                         lid: n1(S.lt), side: A.slc,
                         rm: !!RM.matches, head: A.head, gaze: [n1(A.gx), n1(A.gy)], look: !!(A.look && Date.now() < A.look.until), yawn: !!A.yawn, blinks: A.nb}),
           test: o => { if ("alarm" in o) ALARM = !!o.alarm; if ("idle" in o) LAST = Date.now() - o.idle; if ("still" in o) STILL = !!o.still;

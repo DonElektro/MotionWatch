@@ -81,7 +81,10 @@ PIPER_ENGINES = (("auto", "Piper (else the old voice)"), ("piper", "only Piper (
                  ("old", "old voice (pico2wave / espeak-ng)"))
 _PIPER_ID_RE = re.compile(r"^[0-9a-f]{20}$")
 
-for _k, _v in {"tts_engine": "auto", "tts_speed": 1.0, "tts_volume": 80,
+# Tempo ab Werk 1.15 (Auftrag «Roboter-Stimme flüssiger», 08.12.2026); tts_speed_v = 2: der Wert ist schon nach der neuen Regel
+# (ältere Einstellungen mit genau 1.0 = dem alten Wert ab Werk bekommen einmal 1.15, eine eigene Wahl bleibt: piper_speed_migrate).
+PIPER_SPEED_DEFAULT = 1.15
+for _k, _v in {"tts_engine": "auto", "tts_speed": PIPER_SPEED_DEFAULT, "tts_speed_v": 2, "tts_volume": 80,
                **{"tts_voice_" + _L: PIPER_DEFAULT[_L] for _L in LANGS}}.items():
     CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)   # 636 took its copy before this part
 
@@ -426,6 +429,13 @@ def tts_make(text, lang, path):                           # + 639zzb: Piper with
                 return True, ""
         except OSError:
             pass
+        if piper_ahead_wait(sid):                         # the ahead thread was computing exactly this sentence: take it from there
+            try:
+                shutil.copyfile(cp, path); os.utime(cp, None)
+                TTS.update(id=sid, engine="piper")
+                return True, ""
+            except OSError:
+                pass
         if piper_ready(L):
             ok, err, _i = piper_synth(text, vid, path)
             if ok and os.path.isfile(path) and os.path.getsize(path) > 100:
@@ -443,6 +453,120 @@ def tts_make(text, lang, path):                           # + 639zzb: Piper with
         if piper_cache_put(sid, path):
             TTS.update(id=sid, engine="old")
     return ok, err
+
+
+# ---- vorausrechnen (Auftrag «Roboter-Stimme flüssiger», 08.12.2026): während ein Satz spielt, rechnet EIN Faden die nächsten -----
+# in den Zwischenspeicher (der Reihe nach, derselbe Rechen-Prozess, derselbe Schlüssel wie tts_make). tts_make nimmt den Satz dann
+# aus dem Zwischenspeicher; rechnet der Faden gerade genau diesen Satz, wartet tts_make darauf statt ihn doppelt zu rechnen.
+# piper_ahead_clear (Stopp / Abbrechen) leert die Warteschlange sofort (ein Satz, der schon rechnet, landet nur im Zwischenspeicher).
+PIPER_AHEAD = {"cond": threading.Condition(), "q": [], "busy": "", "run": False, "gen": 0, "made": 0, "waited": 0}
+
+
+def piper_cached(sid):
+    try:
+        cp = piper_cache_path(sid)
+        return os.path.isfile(cp) and os.path.getsize(cp) > 100
+    except OSError:
+        return False
+
+
+def piper_ahead(texts, lang=None):
+    """the next sentences into the line (in this order) -> how many are new in the line; only with a ready Piper voice"""
+    L = norm_lang(lang or CFG.get("lang"))
+    vid = piper_voice_for(L)
+    if not vid or str(CFG.get("tts_engine") or "auto") == "old" or not piper_ready(L):
+        return 0
+    n, C = 0, PIPER_AHEAD["cond"]
+    with C:
+        for t in texts or []:
+            text = re.sub(r"[\x00-\x1f]", " ", str(t or "")).strip()[:400]    # the same text as tts_make (key)
+            if not text:
+                continue
+            sid = piper_key("piper", vid, CFG.get("tts_speed", 1.0), text)
+            if sid == PIPER_AHEAD["busy"] or any(x[0] == sid for x in PIPER_AHEAD["q"]) or piper_cached(sid):
+                continue
+            PIPER_AHEAD["q"].append((sid, vid, text)); n += 1
+        if n and not PIPER_AHEAD["run"]:
+            PIPER_AHEAD["run"] = True
+            threading.Thread(target=_piper_ahead_run, daemon=True, name="piper-ahead").start()
+        C.notify_all()
+    return n
+
+
+def _piper_ahead_run():
+    C = PIPER_AHEAD["cond"]
+    while True:
+        with C:
+            if not PIPER_AHEAD["q"]:
+                PIPER_AHEAD.update(run=False, busy=""); C.notify_all()
+                return
+            sid, vid, text = PIPER_AHEAD["q"].pop(0)
+            PIPER_AHEAD["busy"] = sid
+        tmp = os.path.join(piper_dir(), "ahead-%s.wav" % sid)
+        try:
+            if not piper_cached(sid):
+                ok, _err, _i = piper_synth(text, vid, tmp)
+                if ok and os.path.isfile(tmp) and os.path.getsize(tmp) > 100 and piper_cache_put(sid, tmp):
+                    PIPER_AHEAD["made"] += 1
+        except Exception:
+            pass
+        finally:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+            with C:
+                PIPER_AHEAD["busy"] = ""; C.notify_all()
+
+
+def piper_ahead_wait(sid, timeout=PIPER_TIMEOUT_S):
+    """tts_make needs the sentence sid now: out of the line (tts_make computes it itself, first); is the ahead thread computing it
+    right now, wait for it -> True when it is in the cache now"""
+    C = PIPER_AHEAD["cond"]
+    t_end = time.time() + timeout
+    with C:
+        PIPER_AHEAD["q"] = [x for x in PIPER_AHEAD["q"] if x[0] != sid]
+        if PIPER_AHEAD["busy"] != sid:
+            return False
+        PIPER_AHEAD["waited"] += 1
+        while PIPER_AHEAD["busy"] == sid and time.time() < t_end:
+            C.wait(0.2)
+    return piper_cached(sid)
+
+
+def piper_ahead_clear():
+    """Stop / cancel: the line is empty at once -> how many sentences were taken out"""
+    with PIPER_AHEAD["cond"]:
+        n = len(PIPER_AHEAD["q"])
+        PIPER_AHEAD["q"] = []; PIPER_AHEAD["gen"] += 1
+        PIPER_AHEAD["cond"].notify_all()
+    return n
+
+
+_settings_migrations_before_piper = _settings_migrations
+
+
+# wraps: _settings_migrations
+def _settings_migrations(cfg_in):                         # + 639zzb: Tempo ab Werk 1.0 -> 1.15 (eine eigene Wahl bleibt)
+    _settings_migrations_before_piper(cfg_in)
+    try:
+        if piper_speed_migrate(cfg_in):
+            log_event("sys", "Settings of an older version taken over: speech speed 1.15 (the new factory value)")
+    except Exception as e:
+        log_event("sys", f"Settings migration (639zzb): {e}"[:150])
+
+
+def piper_speed_migrate(cfg_in):
+    """older settings (without tts_speed_v) with exactly the old factory value 1.0 get the new one once; others stay"""
+    did = False
+    if isinstance(cfg_in, dict) and "tts_speed" in cfg_in and "tts_speed_v" not in cfg_in:
+        try:
+            if abs(float(cfg_in.get("tts_speed")) - 1.0) < 0.001:
+                CFG["tts_speed"] = PIPER_SPEED_DEFAULT; did = True
+        except (TypeError, ValueError):
+            pass
+    CFG["tts_speed_v"] = 2
+    return did
 
 
 _tts_engine_639zzb = tts_engine
@@ -827,7 +951,7 @@ SET_HELP.update({
     "tts_engine": ("Piper is a natural offline voice (about 60 MB per voice, loaded once from Hugging Face and checked). "
                    "«Automatic» speaks with Piper and takes the old voice (pico2wave / espeak-ng) while Piper is missing or fails.",
                    "Piper (else the old voice)"),
-    "tts_speed": ("1.0 = normal; smaller = slower, larger = faster (Piper only).", "1.0."),
+    "tts_speed": ("1.0 = normal; smaller = slower, larger = faster (Piper only).", "1.15 (a bit faster than normal, more fluent)."),
 })
 
 _text_choice_pairs_639zzb = text_choice_pairs
@@ -1007,6 +1131,8 @@ _HX_PIPER = {
         "1.0 = normal; kleiner = langsamer, grösser = schneller (nur Piper).", "1.0 = normal ; plus petit = plus lent, plus grand = plus rapide (Piper seulement).",
         "1.0 = normale; più piccolo = più lento, più grande = più veloce (solo Piper).", "1.0 = normal; pli pitschen = pli plaun, pli grond = pli svelt (mo Piper)."),
     "1.0.": ("1.0.", "1.0.", "1.0.", "1.0."),
+    "1.15 (a bit faster than normal, more fluent).": ("1,15 (etwas schneller als normal, flüssiger).", "1,15 (un peu plus rapide que la normale, plus fluide).",
+                                                      "1,15 (un po’ più veloce del normale, più fluido).", "1,15 (in pau pli svelt che normal, pli fluid)."),
 }
 for _k, _v in _HX_PIPER.items():
     DE.setdefault(_k, _v[0])
@@ -1258,6 +1384,20 @@ def piper_selftest():
         assert not js or ("piperBox" in js and "piperBox()" in js), "the card «Piper voice» is missing on the main page"
         assert not ALERT_JS.strip() or "mwSpeak" in ALERT_JS, "ALERT_JS: the speech player is missing"
         assert HELP_PAGE.count('<section id="piper"') in (0, 2)
+        assert DEFAULTS["tts_speed"] == FACTORY_CFG["tts_speed"] == PIPER_SPEED_DEFAULT == 1.15, "speech speed 1.15 by default"
+        ks_ = {k: CFG.get(k) for k in ("tts_speed", "tts_speed_v")}
+        try:
+            assert piper_speed_migrate({"tts_speed": 1.0}) and CFG["tts_speed"] == 1.15, "old factory value -> 1.15"
+            CFG["tts_speed"] = 0.9
+            assert not piper_speed_migrate({"tts_speed": 0.9}) and CFG["tts_speed"] == 0.9, "an own choice stays"
+            CFG["tts_speed"] = 1.0
+            assert not piper_speed_migrate({"tts_speed": 1.0, "tts_speed_v": 2}) and CFG["tts_speed"] == 1.0, "1.0 chosen after the change stays"
+        finally:
+            CFG.update(ks_)
+        with PIPER_AHEAD["cond"]:
+            PIPER_AHEAD["q"].append(("0" * 20, "x", "x"))
+        assert piper_ahead_clear() >= 1 and not PIPER_AHEAD["q"], "stop empties the line"
+        assert piper_ahead(["Eins."], "de") == 0, "no Piper (old voice): nothing computed ahead"
     finally:
         G["DATA_DIR"] = keep_dir; G["_tts_make_639zzb"] = keep_make; G["log_event"] = keep_log
         CFG.update(keep)

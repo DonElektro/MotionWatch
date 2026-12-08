@@ -21,6 +21,9 @@
 #              sonst eine Sirene abbrechen).
 #  Nie         keine Werkzeuge, keine MoveEye-Daten (wie der Text-Chat: cc_ask), Aufnahmen nie gespeichert (wie Blinki), nur Cloud, nur
 #              Administrator. Neben einem Blinki-Gespräch (BLINKI_SES) gibt es keine Claude-Sitzung und umgekehrt.
+#  Flüssig     (Auftrag 08.12.2026) jeder Satz ein Stück, schon aus der Zeile, die Claude noch schreibt (ccv_line); während ein Satz
+#              spielt, rechnet Piper die nächsten (639zzb piper_ahead); am Handy Web Audio ohne Lücke (MWVoice.queue, 639zzzzk_blinki_seite);
+#              Stopp leert die Warteschlange (piper_ahead_clear); gemessen in CCV_STAT (voice.stat). Test: werkzeuge/claude_stimme_test.py.
 # Test: werkzeuge/claude_sprache_test.py (Ersatz-Cloud, Ersatz-Spracherkennung / -Stimme; Browser 390 px + PC).
 # ----------------------------------------------------------------------------
 # In der Hauptdatei bleibt nur CLAUDE_VOICE (die Status-LED und die Taste in 163a fragen danach) und der Geheimnis-Schutz des Schalters;
@@ -33,7 +36,7 @@ CCV.update(lock=threading.RLock(), src="", who="", cid="", L="de", t0=0.0, t_las
            heard="", n_said=0, say=0)
 CCV_IDLE_MIN, CCV_IDLE_MAX = 20, 600
 CCV_LISTEN_MAX_S, CCV_LISTEN_WAIT_S, CCV_LISTEN_END_S = 20.0, 6.0, 1.2
-CCV_MAX_PIECES = 80                                       # spoken pieces of one answer at most (the rest stays in the chat)
+CCV_MAX_PIECES = 160                                      # spoken pieces of one answer at most (the rest stays in the chat; 08.12.2026: one sentence per piece)
 CCV_PIECE = 180                                           # characters of one piece (tts_say takes 200)
 CCV_ALARMS = ("alarm", "siren", "wake", "morse", "radio")
 CCV_PATHS = ("/api/claude/say", "/api/claude/hush", "/api/claude/voice")
@@ -63,7 +66,8 @@ def ccv_idle():
 
 
 # ---- the answer for the voice: Markdown made simple ------------------------------------------------------------------------------
-def ccv_clean(t, L):
+def ccv_clean(t, L, head=True):
+    """head=False: a later sentence of a line (the marks of a list / heading are only at the start of the line)"""
     t = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", str(t or ""))
     t = re.sub(r"\[([^\]]+)\]\((?:[^()\s]|\([^()\s]*\))+\)", r"\1", t)
     t = re.sub(r"https?://\S+", tr("(link in the chat)", L), t)
@@ -71,9 +75,87 @@ def ccv_clean(t, L):
     t = re.sub(r"`[^`]+`", tr("(code in the chat)", L), t)
     t = re.sub(r"<[^>]{1,200}>", " ", t)
     t = re.sub(r"\*+|~~|(?<!\w)_+|_+(?!\w)", "", t)
-    t = re.sub(r"^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d{1,3}[.)]\s+)", "", t)
+    if head:
+        t = re.sub(r"^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d{1,3}[.)]\s+)", "", t)
     t = re.sub(r"\s+", " ", t).strip()
     return t if re.search(r"\w", t) else ""
+
+
+# ---- früher anfangen (Auftrag «Roboter-Stimme flüssiger», 08.12.2026): Satz für Satz, auch aus der Zeile, die Claude noch schreibt ----
+# Eine Zeile wird an Satzgrenzen (. ! ? : ; … und Leerraum) geschnitten, aber nur, wo nichts offen ist (Link [..](..), `Code`) und
+# der Satz Buchstaben hat («1.» allein ist kein Satz). Jeder Satz ist ein eigenes Stück; ein langer Satz wird nach einem Komma
+# (zwischen 40 und CCV_LONG Zeichen) geschnitten, ein zu langer an einem Leerzeichen. Alles hängt nur vom Text DAVOR ab: mehr Text
+# ändert ein Stück nie (es kann schon gesprochen sein) - so beginnt das Sprechen mit dem ersten fertigen Satz.
+CCV_LONG = 110
+_CCV_BOUND = re.compile(r"[.!?:;…][\"'»«“”’)\]]*(\s+)")
+
+
+def _ccv_closed(t):
+    """nothing open in t: no link [..](..) and no `code` half done"""
+    sq = lk = 0
+    code = False
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if c == "`":
+            code = not code
+        elif not code:
+            if c == "[":
+                sq += 1
+            elif c == "]":
+                sq = max(0, sq - 1)
+                if t[i + 1:i + 2] == "(":
+                    lk += 1; i += 1
+            elif c == "(" and lk:
+                lk += 1
+            elif c == ")" and lk:
+                lk -= 1
+        i += 1
+    return sq == 0 and lk == 0 and not code
+
+
+def ccv_cut(s, done=True, n=CCV_PIECE):
+    """one sentence -> pieces (long: after a comma, too long: at a space). done=False: the sentence is not finished - only the
+    pieces that more text can no longer change"""
+    out, s = [], str(s or "").strip()
+    while len(s) > CCV_LONG:
+        k = s.find(", ", 40, CCV_LONG)
+        if k > 0:
+            k += 1
+        elif len(s) > n:
+            k = s.rfind(" ", 0, n)
+            k = k if k > 40 else n
+        else:
+            break
+        out.append(s[:k].strip()); s = s[k:].strip()
+    if done and s:
+        out.append(s)
+    return [x for x in out if x]
+
+
+def ccv_line(l, L, done=True):
+    """one line of text -> spoken pieces; done=False: the line Claude is still writing (only finished sentences)"""
+    head = bool(re.match(r"^\s{0,3}#{1,6}\s", l))
+    out, start, first = [], 0, True
+    for m in _CCV_BOUND.finditer(l):
+        seg = l[start:m.end()]
+        if not _ccv_closed(seg):
+            continue
+        t = ccv_clean(seg, L, first)
+        if not re.search(r"[^\W\d_]", t):
+            continue
+        out += ccv_cut(t); start = m.end(); first = False
+    rest = l[start:]
+    if done:
+        t = ccv_clean(rest, L, first)
+        if t and head and not re.search(r"[.!?:;]$", t):
+            t += "."
+        out += ccv_cut(t)
+    else:
+        k = max(rest.rfind(" "), rest.rfind("\t"))
+        if k > 0 and _ccv_closed(rest[:k]):
+            out += ccv_cut(ccv_clean(rest[:k], L, first), False)
+    return out
 
 
 def _ccv_cells(l):
@@ -118,21 +200,25 @@ def ccv_pieces(text, n=CCV_PIECE):
 
 def ccv_units(md, final=True, L="de"):
     """the Markdown of an answer -> [spoken pieces]. Not final: only complete lines and complete tables - more text never changes
-    the pieces before (they may already have been spoken)"""
+    the pieces before (they may already have been spoken). Not final, the line still being written gives its finished sentences
+    too (ccv_line) - the voice starts with the first sentence, not the first line"""
     s = str(md or "").replace("\r\n", "\n").replace("\r", "\n")
+    tail = ""
     if not final:
         k = s.rfind("\n")
+        tail = s[k + 1:]
         s = s[:k] if k >= 0 else ""
     lines = s.split("\n") if s else []
-    units, i = [], 0
+    out, i, open_ = [], 0, False
     while i < len(lines):
         l = lines[i]
         m = _CCV_FENCE.match(l)
         if m:
-            units.append(tr("Code - see the chat.", L))
+            out += ccv_pieces(tr("Code - see the chat.", L))
             i += 1
             while i < len(lines) and not re.match(r"^\s*" + re.escape(m.group(1)[0]) + "{%d,}\\s*$" % len(m.group(1)), lines[i]):
                 i += 1
+            open_ = i >= len(lines)                        # the code block is not closed yet
             i += 1
             continue
         if "|" in l and i + 1 < len(lines) and _CCV_SEP.match(lines[i + 1]) and "-" in lines[i + 1]:
@@ -140,24 +226,22 @@ def ccv_units(md, final=True, L="de"):
             while j < len(lines) and "|" in lines[j] and lines[j].strip():
                 j += 1
             if j >= len(lines) and not final:
+                open_ = True
                 break                                      # the table is still coming
-            units.append(ccv_table(l, lines[i + 2:j], L))
+            out += ccv_pieces(ccv_table(l, lines[i + 2:j], L))
             i = j
             continue
         if "|" in l and i + 1 >= len(lines) and not final:
+            open_ = True
             break                                          # maybe the head of a table
         if re.match(r"^\s{0,3}([-*_])(\s*\1){2,}\s*$", l):
             i += 1
             continue
-        t = ccv_clean(l, L)
-        if t:
-            if re.match(r"^\s{0,3}#{1,6}\s", l) and not re.search(r"[.!?:;]$", t):
-                t += "."
-            units.append(t)
+        out += ccv_line(l, L, True)
         i += 1
-    out = []
-    for u in units:
-        out += ccv_pieces(u)
+    t0 = tail.lstrip()
+    if tail and not open_ and "|" not in tail and not t0.startswith(("`", "~")):
+        out += ccv_line(tail, L, False)
     return out
 
 
@@ -179,6 +263,10 @@ def _ccv_hush_own():
 
 def claude_voice_cut(why="button"):
     """the button «acknowledge» (hook in 163a), 2× clapping or the page: Claude stops speaking (the answer stays in the chat)"""
+    try:
+        piper_ahead_clear()                                    # the sentences computed ahead are not needed any more
+    except NameError:
+        pass
     with CCV["lock"]:
         if not CCV.get("talking"):
             return False
@@ -188,14 +276,27 @@ def claude_voice_cut(why="button"):
     return True
 
 
+CCV_AHEAD = 2                                             # sentences computed ahead while one plays (Piper, 639zzb piper_ahead)
+CCV_STAT = {"first_ms": None, "gaps_ms": [], "n": 0}      # measured at the device: time to the first sound, pauses between sentences
+
+
+def _ccv_ahead(units, n, L):
+    try:
+        return piper_ahead(units[n:min(len(units), CCV_MAX_PIECES, n + CCV_AHEAD)], L)
+    except NameError:                                      # without the part 639zzb
+        return 0
+
+
 def ccv_say_job(j, L, sid=None):
     """read an answer aloud on the loudspeaker of the device, piece by piece as it comes; stops at a cut, an alarm or the end of
-    the session (sid). -> number of pieces spoken"""
+    the session (sid). While a piece plays, the next ones are computed (piper_ahead). -> number of pieces spoken"""
     with CCV["lock"]:
         CCV["gen"] += 1; gen = CCV["gen"]
         CCV["say"] += 1; me = CCV["say"]
         CCV.update(talking=True, cut=False, say_err="")
     n, t0 = 0, time.time()
+    t_end = None                                           # when the last piece stopped playing (for the pause to the next)
+    stat = {"first_ms": None, "gaps_ms": [], "n": 0}
 
     def gone():
         return CCV["cut"] or CCV["gen"] != gen or (sid is not None and (not CCV["on"] or CCV["sid"] != sid)) or bool(ccv_block())
@@ -209,24 +310,43 @@ def ccv_say_job(j, L, sid=None):
                 if not ok_:
                     CCV["msg"] = CCV["say_err"] = str(e)[:120]
                     log_event("sys", "Claude: reading aloud on the loudspeaker failed: %s" % CCV["msg"]); break
+                _ccv_ahead(units, n, L)                    # the next sentences while this one plays
                 t1 = time.time()
                 while time.time() - t1 < 0.4 and not SOUND.get("playing") and not gone():
-                    time.sleep(0.05)
+                    time.sleep(0.02)
+                t_on = time.time()
+                if stat["first_ms"] is None:
+                    stat["first_ms"] = int((t_on - float(j.get("t_first") or t0)) * 1000)   # from the first text of Claude
+                elif t_end is not None:
+                    stat["gaps_ms"].append(int((t_on - t_end) * 1000))
+                stat["n"] = n
+                tk = time.time()
                 while SOUND.get("playing") and time.time() - t1 < 60:
                     if gone():
                         _ccv_hush_own(); break
-                    time.sleep(0.05)
+                    if not fin and time.time() - tk > 0.12:    # Claude still writes: new sentences are computed ahead too
+                        tk = time.time(); fin = bool(j.get("fin"))
+                        _ccv_ahead(ccv_units(j.get("text") or "", fin, L), n, L)
+                    time.sleep(0.02)
+                t_end = time.time()
                 continue
             if fin:
                 break
-            time.sleep(0.15)
+            time.sleep(0.05)
         if ccv_block():
             _ccv_hush_own()
     finally:
+        if gone():
+            try:
+                piper_ahead_clear()
+            except NameError:
+                pass
         with CCV["lock"]:
             if CCV["say"] == me:
                 CCV["talking"] = False
         CCV["n_said"] = n
+        if stat["n"]:
+            CCV_STAT.update(stat)
     return n
 
 
@@ -494,7 +614,8 @@ def ccv_view():
     return {"on": bool(CCV["on"]), "phase": CCV["phase"] if CCV["on"] else "", "cid": CCV["cid"] if CCV["on"] else "", "talking": bool(CCV["talking"]),
             "left": max(0, int(ccv_idle() - (now - CCV["t_last"]))) if CCV["on"] else 0, "idle": ccv_idle(), "stt": ccv_stt_ok(),
             "who": CCV["who"] if CCV["on"] else "", "block": ccv_block(), "blinki": bool((globals().get("BLINKI_SES") or {}).get("on")),
-            "qr": bool(CFG.get("qrk_on")), "say_err": tr_err(CCV.get("say_err") or "", CFG.get("lang")) if CCV.get("say_err") else ""}
+            "qr": bool(CFG.get("qrk_on")), "say_err": tr_err(CCV.get("say_err") or "", CFG.get("lang")) if CCV.get("say_err") else "",
+            "stat": {"first_ms": CCV_STAT["first_ms"], "gaps_ms": list(CCV_STAT["gaps_ms"][-20:]), "n": CCV_STAT["n"]}}
 
 
 _cc_state_ccv = cc_state
@@ -536,7 +657,8 @@ def ccv_phone_piece(text, fin, n, L):
         # no voice on the device (no Piper, no old voice): the plain piece, the phone reads it with its own voice (MWVoice.speak)
         return False, err or "speech failed", {"plain": units[n], "more": n + 1 < len(units) or not fin, "n": len(units)}
     BLINKI["voices"].append(sid)
-    return True, "", {"sid": sid, "more": n + 1 < len(units) or not fin, "n": len(units)}
+    _ccv_ahead(units, n + 1, L)                            # the phone asks for the next ones at once: they are being computed already
+    return True, "", {"sid": sid, "more": n + 1 < len(units) or not fin, "n": len(units), "say": units[n]}
 
 
 _smalltv_routes_ccv = smalltv_routes
@@ -585,6 +707,12 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         no = guard(L)
         if no is not None:
             return no
+        if d.get("ahead"):                                     # the phone stops reading: only the line of sentences computed ahead
+            try:
+                piper_ahead_clear()
+            except NameError:
+                pass
+            return reply({"ok": True})
         claude_voice_cut("phone")
         return reply({"ok": True})
 
@@ -698,6 +826,9 @@ _HELP_CCV = {
            '<li><b>Unterbrechen:</b> während Claude spricht, Taste «Alarm quittieren» (ohne Alarm) oder 2× klatschen. Ein Alarm hat immer Vorrang: '
            'das Gespräch endet sofort, der Lautsprecher ist frei.</li>'
            '<li>Wie im Text-Chat: nur Cloud, nur Administrator, keine Werkzeuge, keine Daten von MoveEye; Aufnahmen werden nie gespeichert.</li>'
+           '<li><b>Flüssig:</b> Claude beginnt zu sprechen, sobald der erste Satz fertig geschrieben ist. Während ein Satz spielt, sind die nächsten '
+           'schon berechnet; am Handy laufen sie ohne Pause hintereinander, der Mund des Gesichts folgt dem echten Ton. Stopp leert die Warteschlange '
+           'sofort. Das Tempo der Stimme ist ab Werk 1,15 (Lautsprecher → Sprechtempo).</li>'
            '</ul></section>\n'),
     "en": ('<section id="claude-sprache" data-icon="🎙"><h2>Talk to Claude</h2><ul>'
            '<li><b>On the phone:</b> hold 🎙 in the chat and speak (like Blinki; iPhone only over https). «🔊 Read the answer aloud: off · phone · MoveEye '
@@ -710,6 +841,9 @@ _HELP_CCV = {
            '<li><b>Interrupt:</b> while Claude speaks, button «Acknowledge alarm» (without an alarm) or clap twice. An alarm always comes first: the '
            'conversation ends at once, the loudspeaker is free.</li>'
            '<li>As in the text chat: cloud only, administrator only, no tools, no data of MoveEye; recordings are never stored.</li>'
+           '<li><b>Fluent:</b> Claude starts speaking as soon as the first sentence is written. While one sentence plays, the next ones are already '
+           'computed; on the phone they play one after the other without a pause, the mouth of the face follows the real sound. Stop empties the '
+           'line at once. The speed of the voice is 1.15 by default (Loudspeaker → Speech speed).</li>'
            '</ul></section>\n'),
     "fr": ('<section id="claude-sprache" data-icon="🎙"><h2>Parler avec Claude</h2><ul>'
            '<li>Téléphone : maintenir 🎙 dans la discussion et parler (iPhone seulement en https). «🔊 Lire la réponse : désactivé · téléphone · haut-parleur '
@@ -718,6 +852,8 @@ _HELP_CCV = {
            'le haut-parleur, puis MoveEye écoute à nouveau (LED bleue qui respire). Fin : silence (60 s), «Salut Claude» ou le bouton.</li>'
            '<li>Lecture simplifiée : pas de code, grands tableaux «voir la discussion» ; le texte complet reste dans la discussion. Interrompre : touche '
            '«Acquitter l’alarme» (sans alarme) ou taper 2× des mains. Une alarme a toujours la priorité. Pas d’outils, aucune donnée de MoveEye.</li>'
+           '<li>Fluide : Claude parle dès que la première phrase est écrite ; les phrases suivantes sont calculées à l’avance et jouées sans pause, '
+           'la bouche du visage suit le vrai son. Stop vide la file aussitôt. Vitesse de la voix par défaut : 1,15.</li>'
            '</ul></section>\n'),
     "it": ('<section id="claude-sprache" data-icon="🎙"><h2>Parlare con Claude</h2><ul>'
            '<li>Telefono: tieni premuto 🎙 nella chat e parla (iPhone solo con https). «🔊 Leggi la risposta: spento · telefono · altoparlante MoveEye», '
@@ -726,6 +862,8 @@ _HELP_CCV = {
            'risponde dall’altoparlante, poi MoveEye ascolta di nuovo (LED blu che respira). Fine: silenzio (60 s), «Ciao Claude» o il pulsante.</li>'
            '<li>Lettura semplificata: niente codice, tabelle grandi «vedi la chat»; il testo completo resta nella chat. Interrompere: tasto «Conferma '
            'allarme» (senza allarme) o battere 2× le mani. Un allarme ha sempre la precedenza. Nessuno strumento, nessun dato di MoveEye.</li>'
+           '<li>Fluido: Claude parla appena la prima frase è scritta; le frasi seguenti sono calcolate in anticipo e suonano senza pausa, la bocca '
+           'del volto segue il suono vero. Stop svuota subito la coda. Velocità della voce di fabbrica: 1,15.</li>'
            '</ul></section>\n'),
     "rm": ('<section id="claude-sprache" data-icon="🎙"><h2>Discurrer cun Claude</h2><ul>'
            '<li>Telefonin: tegnair smatgà 🎙 en il chat e discurrer (iPhone mo cun https). «🔊 Leger la resposta: deactivà · telefonin · autpledader '
@@ -734,6 +872,8 @@ _HELP_CCV = {
            'l’autpledader, lura taidla MoveEye puspè (LED blau che respira). Fin: silenzi (60 s), «Adia Claude» u il buttun.</li>'
            '<li>Lectura simplifitgada: nagin code, grondas tabellas «guarda il chat»; l’entir text resta en il chat. Interrumper: tasta «Quittar l’alarm» '
            '(senza alarm) u 2× batter las mauns. In alarm ha adina la precedenza. Nagins utensils, naginas datas da MoveEye.</li>'
+           '<li>Fluid: Claude cumenza a discurrer uschespert che l’emprima frasa è scritta; las proximas frasas èn gia calculadas e tunan senza '
+           'pausa, la bucca da la fatscha suonda il tun vair. Stop svida la colonna immediat. Tempo da la vusch da fabrica: 1,15.</li>'
            '</ul></section>\n'),
 }
 
@@ -771,6 +911,18 @@ def ccv_selftest():
     for k in range(1, len(md)):                                # stable: a piece that was spoken never changes
         part = ccv_units(md[:k], False, "de")
         assert part == u[:len(part)], (k, part)
+    # early start: the line Claude still writes gives its finished sentences, every sentence one piece, long ones after a comma
+    lng = ("Hallo! Heute scheint die Sonne, morgen regnet es. Siehe [die Karte. Gross](https://x.example/a.b) und `a. b` hier. "
+           "1. Mal: Das ist ein ziemlich langer Satz mit vielen Wörtern, der nach einem Komma geschnitten wird, damit die Stimme "
+           "früher anfangen kann und nicht so lange wartet, bis alles fertig ist; danach geht es weiter.")
+    u2 = ccv_units(lng, True, "de")
+    assert u2[:3] == ["Hallo!", "Heute scheint die Sonne, morgen regnet es.", "Siehe die Karte. Gross und a. b hier."], u2
+    assert all(len(x) <= CCV_PIECE for x in u2) and any(x.endswith(",") for x in u2), u2
+    assert ccv_units("Hallo! Heute", False, "de") == ["Hallo!"], "the first sentence before the end of the line"
+    for k in range(1, len(lng)):
+        part = ccv_units(lng[:k], False, "de")
+        assert part == u2[:len(part)], (k, part)
+    assert ccv_units("**1. Punkt** gut", True, "de") == ["Punkt gut"] and ccv_units("Es ist 3. Dezember.", True, "de")
     assert CCV_BYE.match(ccv_norm("Tschüss, Claude!")) and CCV_BYE.match(ccv_norm("Ciao Claude")) and not CCV_BYE.match(ccv_norm("Tschüss Claude, und das Licht"))
     old = {k: globals()[k] for k in ("tts_say", "blinki_listen_block")}
     said = []
@@ -780,7 +932,7 @@ def ccv_selftest():
         globals()["blinki_listen_block"] = lambda: ""
         SOUND["playing"] = False
         n = ccv_say_text("Eins. Zwei. Drei.", "de")
-        assert n == 1 and said == ["Eins. Zwei. Drei."], said
+        assert n == 3 and said == ["Eins.", "Zwei.", "Drei."], said
         said.clear()
         globals()["blinki_listen_block"] = lambda: "alarm"
         assert ccv_say_text("Nicht sprechen.", "de") == 0 and not said, "an alarm comes first"

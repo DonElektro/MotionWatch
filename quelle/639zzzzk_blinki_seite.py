@@ -443,11 +443,58 @@ window.MWVoice = window.MWVoice || (function () {
   const SS = () => { try { return window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null; } catch (e) { return null; } };
   const loadVoices = () => { try { const s = SS(); if (s) VOICES = s.getVoices() || []; } catch (e) {} };
   loadVoices(); try { const s = SS(); if (s && s.addEventListener) s.addEventListener("voiceschanged", loadVoices); } catch (e) {}
+  // ---- Web Audio (Auftrag «Roboter-Stimme flüssiger», 08.12.2026): the pieces are fetched + decoded at once (ahead) and played one
+  // after the other on ONE time line - no gap between the sentences; an analyser gives the real level of the voice (the mouth of the face)
+  let CTX = null, AN = null, GN = null, TEND = 0, SRCS = [], CHAIN = Promise.resolve(), QG = 0, CUR = "", PEAK = 0.05, LV = null;
+  function ctx() {
+    if (!CTX) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+      try { CTX = new A(); AN = CTX.createAnalyser(); AN.fftSize = 1024; GN = CTX.createGain(); GN.connect(AN); AN.connect(CTX.destination); LV = new Uint8Array(AN.fftSize); }
+      catch (e) { CTX = null; return null; } }
+    if (CTX.state === "suspended") { try { const p = CTX.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    return CTX;
+  }
+  function waUnlock() {                                       // in a tap: the context runs from now on (iPhone: also with the ring switch off)
+    try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) {}
+    const c = ctx(); if (!c) return;
+    try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) {}
+  }
+  // older iPhones (no navigator.audioSession): Web Audio is silent with the ring switch off - there the audio element stays
+  const IOS_OLD = /iPad|iPhone|iPod/.test(navigator.userAgent || "") && !navigator.audioSession;
+  const waOk = () => !IOS_OLD && !!(CTX && CTX.state === "running");
+  // one piece into the line: fetched + decoded at once, played right after the piece before -> "ok" | "blocked" | "error" | "stopped"
+  function queue(url, text) {
+    const c = ctx(), g = QG; if (!c) return Promise.resolve("error");
+    const dec = fetch(url).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); }));
+    let done;
+    const end = new Promise(r => { done = r; });
+    const sched = CHAIN.then(() => dec).then(ab => {
+      if (g !== QG) { done("stopped"); return; }
+      if (c.state !== "running") { st.blocked++; done("blocked"); return; }
+      const s = c.createBufferSource(), it = {s: s, done: done}; s.buffer = ab; s.connect(GN);
+      const t0 = Math.max(c.currentTime + 0.02, TEND); TEND = t0 + ab.duration; SRCS.push(it);
+      const tm = setTimeout(() => { if (g === QG) { CUR = String(text || ""); st.wa = true; } }, Math.max(0, (t0 - c.currentTime) * 1000));
+      s.onended = () => { clearTimeout(tm); SRCS = SRCS.filter(x => x !== it); if (!SRCS.length) { st.wa = false; CUR = ""; } if (g === QG) st.played++; done(g === QG ? "ok" : "stopped"); };
+      try { s.start(t0); } catch (e) { SRCS = SRCS.filter(x => x !== it); done("error"); }
+    }, () => { done(g === QG ? "error" : "stopped"); });
+    CHAIN = sched.catch(() => {});
+    return end;
+  }
+  function level() {                                          // the real level of the voice 0..1 (null: nothing plays over Web Audio)
+    if (!st.wa || !AN || !LV) return null;
+    AN.getByteTimeDomainData(LV); let s = 0;
+    for (let k = 0; k < LV.length; k++) { const x = (LV[k] - 128) / 128; s += x * x; }
+    const r = Math.sqrt(s / LV.length); PEAK = Math.max(r, PEAK * 0.995, 0.02);
+    return Math.min(1, r / PEAK * 1.2);
+  }
+  function waStop() { QG++; const ss = SRCS; SRCS = []; TEND = 0; CUR = ""; st.wa = false; CHAIN = Promise.resolve();
+    ss.forEach(it => { try { it.s.onended = null; it.s.stop(); } catch (e) {} it.done("stopped"); }); }
   // call it synchronously in a tap / click / key handler: the element (and the phone's voice) may play later, after a fetch
   function unlock() {
     const a = el();
     if (!FIN && (a.paused || a.ended)) { try { a.src = SILENT; const p = a.play(); if (p && p.then) p.then(() => { st.unlocked = true; }, () => {}); else st.unlocked = true; } catch (e) {} }
     const s = SS(); if (s && !st.ss) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; s.speak(u); st.ss = true; } catch (e) {} }
+    waUnlock();
   }
   ["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, unlock, {capture: true, passive: true}));
   // play one piece -> "ok" | "blocked" (the browser wants a tap) | "error" | "stopped"
@@ -476,7 +523,8 @@ window.MWVoice = window.MWVoice || (function () {
       setTimeout(() => { if (FIN === fin && !s.speaking && !s.pending && Date.now() - t0 > 2900) fin("blocked"); }, 3000);   // Safari: nothing starts without a tap
     });
   }
-  function stop() { const f = FIN; if (AU) { try { AU.pause(); } catch (e) {} } const s = SS(); if (s) { try { s.cancel(); } catch (e) {} } if (f) f("stopped"); }
-  return {unlock: unlock, play: play, speak: speak, stop: stop, st: st, canSpeak: () => !!SS()};
+  function stop() { const f = FIN; if (AU) { try { AU.pause(); } catch (e) {} } const s = SS(); if (s) { try { s.cancel(); } catch (e) {} } if (f) f("stopped"); waStop(); }
+  return {unlock: unlock, play: play, speak: speak, stop: stop, st: st, canSpeak: () => !!SS(),
+          queue: queue, wa: waOk, level: level, speaking: () => !!st.wa, text: () => CUR};
 })();
 """
