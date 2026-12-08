@@ -9,7 +9,8 @@
      Scope des Schlüssels (nur /k/hk/, nur von 127.0.0.1), Alarm → Bewegungsmelder, Schalter «Schutz» (PIN → abgelehnt,
      ausdrückliche Erlaubnis), Kopf-Positionen / -Taster (Transportmodus, Not-Aus, Alarm hat Vorrang, zu schnell), Patrouille /
      Folgen, Licht (an / aus / automatisch), «Kamera-Qualität», «Neu koppeln», ohne Rechte → Befehle, Deinstallieren entfernt
-     nur die eigenen Dateien.
+     nur die eigenen Dateien. 07.12.2026: Plugin-Suche von Homebridge 1.8 nachgestellt (nur EIN -P; Fall 4.47.2: Kamera-Plugin
+     nie geladen, nur «Schutz» in der Home-App) und das Nachziehen alter Installationen; Status meldet «Kamera nicht veröffentlicht».
   B) das Plugin «homebridge-moveeye» in Node mit einer falschen Homebridge-API gegen den echten Server (Zufallsport):
      Geräte angelegt / entfernt, wenn sich die Positionen ändern, Taster gehen nach ~1 s von selbst aus, «Schutz» aus mit PIN
      springt zurück, Licht-Zustand kommt nach, «gekoppelt» aus persist, Schlüssel nie im Homebridge-Protokoll.
@@ -154,9 +155,17 @@ class Falsch:
                 os.makedirs(os.path.join(self._in(pre), "node_modules", n), exist_ok=True)
             os.makedirs(os.path.join(pre, ".npm-tmp", "x"), exist_ok=True)
             return 0, "added 120 packages"
+        if c0 == "ln":                                       # ln -sfn TARGET LINK
+            tgt, link = cmd[-2], self._in(cmd[-1])
+            if os.path.islink(link) or os.path.isfile(link):
+                os.remove(link)
+            os.symlink(tgt, link)
+            return 0, ""
         if c0 == "rm":
             p = self._in(cmd[-1])
-            if os.path.isdir(p):
+            if os.path.islink(p):
+                os.remove(p)
+            elif os.path.isdir(p):
                 shutil.rmtree(p)
             elif os.path.exists(p):
                 os.remove(p)
@@ -185,6 +194,23 @@ class Falsch:
 
     def argv(self):
         return "\n".join(" ".join(c) for c, _r in self.calls)
+
+
+def hb_plugins(unit):
+    """07.12.2026: which plugins Homebridge 1.8.5 finds with this unit - as lib/cli.js (option -P keeps ONE path: the last one
+    wins) and lib/pluginManager.js (--strict-plugin-resolution: only that path; directories, also through a link, named
+    homebridge-*). The case of 4.47.2: two -P -> only {opt}/plugins -> homebridge-camera-ffmpeg never loaded."""
+    line = next(x for x in unit.splitlines() if x.startswith("ExecStart="))
+    a = line.split()
+    custom = None
+    for i, w in enumerate(a):
+        if w in ("-P", "--plugin-path") and i + 1 < len(a):
+            custom = a[i + 1]                                # commander: path => customPluginPath = path
+    if "--strict-plugin-resolution" not in a or not custom:
+        return None                                          # would also search other folders: not ours to test
+    if not os.path.isdir(custom):
+        return []
+    return sorted(n for n in os.listdir(custom) if re.fullmatch(r"homebridge-[\w-]+", n) and os.path.isdir(os.path.join(custom, n)))
 
 
 def warte(HK, s=20.0):
@@ -330,6 +356,22 @@ def teil_a_mtx(ns, api, cp, RS):
         ns["_mediamtx_bin"] = lambda: "/usr/local/bin/mediamtx"
 
 
+def teil_a_alt(ns, HK, unit, link):
+    """A2b) der Fall von 4.47.2 nachgestellt: Unit mit zwei -P, kein Verweis -> Homebridge findet nur homebridge-moveeye
+    (in der Home-App nur «Schutz»). Nach dem Update zieht MoveEye beim Start einmal nach (hk_unit_update)."""
+    print("A2b) Fall 4.47.2: zwei -P, Kamera-Plugin nie geladen → wird nachgezogen", flush=True)
+    alt = unit.replace(f"-P {HK['opt']}/plugins", f"-P {HK['opt']}/node_modules -P {HK['opt']}/plugins")
+    with open(HK["unit"], "w", encoding="utf-8") as f:
+        f.write(alt)
+    os.remove(link)
+    ok(hb_plugins(alt) == ["homebridge-moveeye"], f"nachgestellt: nur das eigene Plugin lädt: {hb_plugins(alt)}")
+    ok(ns["hk_unit_update"]() is True, "veraltete Unit erkannt → im Hintergrund neu anwenden")
+    warte(HK)
+    neu = lies(HK["unit"])
+    ok(neu == unit and os.path.islink(link) and "homebridge-camera-ffmpeg" in (hb_plugins(neu) or []), "nachgezogen: Unit neu, Kamera-Plugin gefunden")
+    ok(ns["hk_unit_update"]() is False, "danach nichts mehr zu tun")
+
+
 # ---------------------------------------------------------------------------------------------------------------------- A
 def teil_a(datei):
     ns, app, fk, tmp, root, RS, MOVES = aufbau(datei)
@@ -378,13 +420,25 @@ def teil_a(datei):
     npm = next((cc for cc, _ in fk.calls if os.path.basename(cc[0]) == "npm"), [])
     ok("--ignore-scripts" in npm and "homebridge@1.8.5" in npm and "homebridge-camera-ffmpeg@3.1.4" in npm and "--omit=dev" in npm, f"npm: {npm}")
     ok(not os.path.exists(os.path.join(HK["opt"], ".npm-tmp")), "npm-Zwischenspeicher wieder weg")
-    ok("moveeye-hb" in fk.users, "eigener Systembenutzer")
+    try:                                                        # 07.12.2026: on a Pi with the real Apple Home the user exists already
+        import pwd
+        echt = pwd.getpwnam("moveeye-hb").pw_uid < 1000
+    except (ImportError, KeyError):
+        echt = False
+    ok("moveeye-hb" in fk.users or echt, "eigener Systembenutzer")
     unit = lies(HK["unit"])
     for w in ("User=moveeye-hb", "ProtectSystem=strict", "NoNewPrivileges=yes", f"ReadWritePaths={HK['var']}", "--strict-plugin-resolution",
               f"-P {HK['opt']}/plugins"):
         ok(w in unit, f"Unit: «{w}»")
     pl = os.path.join(HK["opt"], "plugins/homebridge-moveeye/index.js")
     ok(os.path.exists(pl) and "registerPlatform" in lies(pl), "Plugin installiert")
+    # 07.12.2026: «Kamera fehlt in der Home-App» - Homebridge muss BEIDE Plugins finden
+    found = hb_plugins(unit) or []
+    ok(unit.count(" -P ") == 1, "Unit: nur ein -P (Homebridge merkt sich nur einen)")
+    ok("homebridge-camera-ffmpeg" in found and "homebridge-moveeye" in found, f"Homebridge findet Kamera-Plugin und eigenes Plugin: {found}")
+    link = os.path.join(HK["opt"], "plugins/homebridge-camera-ffmpeg")
+    ok(os.path.islink(link) and os.readlink(link) == "../node_modules/homebridge-camera-ffmpeg", "Verweis auf das Kamera-Plugin")
+    teil_a_alt(ns, HK, unit, link)
     ok(oct(os.stat(HK["var"]).st_mode & 0o777) == "0o700" and fk.owner.get(HK["var"]) == "moveeye-hb", "Speicher 700, Besitzer moveeye-hb")
 
     print("A3) config.json", flush=True)
@@ -463,6 +517,25 @@ def teil_a(datei):
     rp = c.get("/k/hk/photo.jpg?t=" + vpw)
     ok(rp.status_code in (200, 503), f"Foto mit Geheimnis ({rp.status_code})")
     ok(c.get("/k/hk/photo.jpg?t=" + vpw, environ_base={"REMOTE_ADDR": "192.168.1.50"}).status_code == 404, "Foto aus dem LAN → 404")
+
+    print("A4b) Status: Kamera an der Bridge oder nicht (X-HK-Cam vom eigenen Plugin)", flush=True)
+    code, j = api()
+    ok(j.get("cam") is None and "hk-cam" in ns["WEB_PAGE"], f"noch unbekannt: {j.get('cam')}")
+    c.get("/k/hk/state", headers=dict(K, **{"X-HK-Cam": "0", "X-HK-Paired": "1"}))
+    code, j = api()
+    ok(j.get("cam") is False and "Kamera-Plugin" in (j.get("cam_why") or ""), f"Homebridge veröffentlicht die Kamera nicht → Meldung: {j.get('cam_why')}")
+    for L in ("en", "fr", "it", "rm"):
+        code, jl = api("admin", None, L)
+        ok(jl.get("cam_why") and jl["cam_why"] != (j.get("cam_why") or ""), f"{L}: Meldung übersetzt")
+    ok('"hk-cam-retry"' in ns["WEB_PAGE"] and "j.cam === false" in ns["WEB_PAGE"], "Karte: Warnung statt «Kamera mit Live-Bild», Knopf neu einrichten")
+    for k in ("Set up Homebridge again", "not confirmed by Homebridge yet"):
+        ok(all(ns["tr"](k, L) != k for L in ("de", "fr", "it", "rm")), f"Text in 5 Sprachen: {k}")
+    c.get("/k/hk/state", headers=dict(K, **{"X-HK-Cam": "1", "X-HK-Paired": "1"}))
+    code, j = api()
+    ok(j.get("cam") is True and not j.get("cam_why"), "Kamera an der Bridge → keine Warnung")
+    c.get("/k/hk/state", headers=K)                             # older plugin without the header: stays as it was
+    ok(HK["cam"] is True, "ohne Kopfzeile: unverändert")
+    HK["rl"].clear()
 
     def do(i, on):
         r = c.post("/k/hk/do", json={"id": i, "on": on}, headers=K)
@@ -716,6 +789,10 @@ def teil_b(datei):
     pc = dict(pc, base=f"http://127.0.0.1:{port}", poll=1)
     persist = os.path.join(d, "persist")
     os.makedirs(persist)
+    os.makedirs(os.path.join(d, "accessories"))               # as Homebridge writes it when the camera plugin registered the camera
+    with open(os.path.join(d, "accessories", "cachedAccessories"), "w") as f:
+        json.dump([{"plugin": "homebridge-camera-ffmpeg", "platform": "Camera-ffmpeg", "displayName": "Garten Cam", "UUID": "x"}], f)
+    HK["cam"] = None
     with open(os.path.join(d, "cfg.json"), "w") as f:
         json.dump(pc, f)
     with open(os.path.join(d, "harness.js"), "w") as f:
@@ -759,6 +836,7 @@ def teil_b(datei):
     lt = res.get("light") or {}
     ok(lt.get("now") is False and CFG["light_white"] == "off", f"Licht: kam als «an» nach, aus in Home = aus: {lt} {CFG['light_white']}")
     ok(HK["paired"] is True, "gekoppelt (persist) kommt bei MoveEye an")
+    ok(HK["cam"] is True, f"Kamera an der Bridge (accessories/cachedAccessories) kommt bei MoveEye an: {HK['cam']}")
     ok(key not in r.stdout + r.stderr, "Schlüssel nie im Homebridge-Protokoll")
     shutil.rmtree(tmp, ignore_errors=True)
 

@@ -1,7 +1,7 @@
 {
- "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 11, Zweig geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
- "glb_sha256": "2e55fb17697ffdf761bf6911e371dcacabddb2fea4ddd111f424a45c84d41878",
- "dreiecke": 112857,
+ "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 12, Zweig geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
+ "glb_sha256": "b967cfa31b3c954e4a7dcf4f80158bb64e81b392bdf499b4ee16ca6db4f18093",
+ "dreiecke": 122393,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -492,21 +492,21 @@
    "farbe": "#30343a",
    "aussen": false,
    "druck": false,
-   "dreiecke": 1246,
+   "dreiecke": 767,
    "mitte": [
-    0.0285,
-    -0.0927,
-    0.067
+    0.032,
+    -0.092,
+    0.0561
    ],
    "groesse": [
-    0.039,
-    0.016,
-    0.038
+    0.03,
+    0.0078,
+    0.0298
    ],
    "explosion": [
-    0.01,
+    0.0112,
     0.022,
-    0.0094
+    0.0056
    ]
   },
   {
@@ -987,6 +987,78 @@
     0.035,
     0.105,
     0.0
+   ]
+  },
+  {
+   "id": "fanholder",
+   "nr": "20",
+   "gruppe": "base",
+   "farbe": "#5d6670",
+   "aussen": false,
+   "druck": true,
+   "dreiecke": 4709,
+   "mitte": [
+    0.028,
+    -0.0953,
+    0.0545
+   ],
+   "groesse": [
+    0.0425,
+    0.0182,
+    0.0635
+   ],
+   "explosion": [
+    0.0098,
+    0.026,
+    0.005
+   ]
+  },
+  {
+   "id": "duct",
+   "nr": "21",
+   "gruppe": "base",
+   "farbe": "#5d6670",
+   "aussen": false,
+   "druck": true,
+   "dreiecke": 5130,
+   "mitte": [
+    0.0394,
+    -0.0823,
+    0.0574
+   ],
+   "groesse": [
+    0.0523,
+    0.0152,
+    0.0406
+   ],
+   "explosion": [
+    0.0138,
+    0.034,
+    0.006
+   ]
+  },
+  {
+   "id": "fanplug",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#e6e6e6",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 176,
+   "mitte": [
+    0.012,
+    -0.0977,
+    0.0195
+   ],
+   "groesse": [
+    0.0074,
+    0.006,
+    0.0044
+   ],
+   "explosion": [
+    0.0042,
+    0.022,
+    -0.0072
    ]
   }
  ]
