@@ -11,7 +11,7 @@ for _g in TK_GROUPS:
             if _s in _g[2]:
                 _g[2].remove(_s)
 
-_PX_TK_CH = {"ntfy": ("📲", "ntfy", ("notify_url",)), "webpush": ("🌐", "Web push (this device)", ()),
+_PX_TK_CH = {"ntfy": ("📲", "ntfy", ("notify_url", "ntfy_topics_on", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude")),   # 635d "webpush": ("🌐", "Web push (this device)", ()),
              "telegram": ("✈", "Telegram", ("telegram_token", "telegram_chat")), "pushover": ("🔔", "Pushover", ("pushover_user", "pushover_token", "pushover_emergency")),
              "email": ("✉", "E-mail", ("email_to",)), "webhook": ("🔗", "Webhook", ("notify_url",)), "sms": ("📱", "SMS", ())}
 _PX_TK_ORDER = ("ntfy", "webpush", "telegram", "pushover", "email", "webhook", "sms")
@@ -140,6 +140,9 @@ def _px_tk_card(app, parent, ch, err, S):
             _px_tk_toggle(app, body, k)
     if ch in ("ntfy", "webhook"):
         S["url_" + ch] = body
+    if ch == "ntfy":                                        # 635d: the card «Subscribe topics» (links, QR) is in the browser
+        ttk.Button(body, text="📬 " + tr("Subscribe topics (browser)"),
+                   command=lambda: app._open_page("/protect#sec:Notifications")).pack(fill="x", pady=(6, 0))
     if ch in ("ntfy", "telegram", "webhook"):
         ttk.Label(body, text=tr("Only one of ntfy · Telegram · Webhook (the main channel, with repeats and the outbox)."), style="Mut.TLabel",
                   wraplength=320, justify="left").pack(anchor="w", pady=(6, 0))

@@ -287,9 +287,9 @@ def dk_ask(now=None):
     return a
 
 
-def dk_push(text):
+def dk_push(text, topic="claude"):
     try:
-        WATCH_REF["w"].notifier.info(text, title="MoveEye")
+        WATCH_REF["w"].notifier.info(text, title="MoveEye", topic=topic)      # 635d: ntfy topic «Claude» (test version: «Gerät»)
         return True
     except Exception:
         return False

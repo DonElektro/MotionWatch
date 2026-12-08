@@ -2500,17 +2500,17 @@ _alert_before_fx = Notifier.alert
 _info_before_fx = Notifier.info
 
 
-def _fx_alert(self, title, text, frame=None):
+def _fx_alert(self, title, text, frame=None, topic=""):
     try:
         e = fx_for_text(title, text)
         if e is not None:
             text = str(text or "") + fx_push_line(e)
     except Exception:
         pass
-    return _alert_before_fx(self, title, text, frame)
+    return _alert_before_fx(self, title, text, frame, topic=topic)         # 635d: the ntfy topic goes along
 
 
-def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg"):
+def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg", topic=""):
     try:
         e = fx_for_text(title, text)
         if e is not None:
@@ -2518,7 +2518,7 @@ def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg"):
             link = link or fx_url(e["id"])
     except Exception:
         pass
-    return _info_before_fx(self, text, link, title, jpg, fname)
+    return _info_before_fx(self, text, link, title, jpg, fname, topic=topic)
 
 
 # wraps: Notifier.alert

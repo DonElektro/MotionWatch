@@ -644,7 +644,7 @@ def rest_tick():
                 toolmode_set(REST_AUTO_MIN, "task", auto=True)
                 log_event("sys", "Rest mode because of a task: camera and detection pause until the task is done")
                 try:
-                    WATCH_REF["w"].notifier.info("😴 " + tr("Rest mode because of a task: camera and detection pause until the task is done.", cur_lang()), title="MoveEye")
+                    WATCH_REF["w"].notifier.info("😴 " + tr("Rest mode because of a task: camera and detection pause until the task is done.", cur_lang()), title="MoveEye", topic="claude")   # 635d
                 except Exception:
                     pass
         elif not runs and REST_RT["batch"]:

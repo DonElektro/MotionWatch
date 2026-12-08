@@ -131,7 +131,7 @@ def vh_done_add(repo, run_id):
 
 def vh_push(text):
     try:
-        WATCH_REF["w"].notifier.info(text, title="MoveEye")
+        WATCH_REF["w"].notifier.info(text, title="MoveEye", topic="claude")      # 635d
         return True
     except Exception:
         return False
