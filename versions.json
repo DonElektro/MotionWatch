@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-08 11:29",
+ "generated": "2026-12-08 13:59",
  "versions": [
+  {
+   "version": "4.51.0",
+   "file": "webcam_bewegung_4_51_0.py",
+   "url": "",
+   "sha256": "e92a5fed5dc6f71caaaf37749e643492a266f90da24cb4b319ce497806269cc3",
+   "date": "2026-12-08 13:57",
+   "notes": "Gehäuse v6 ist der Standard (6.0.0): Werkstatt «Bauen» zeigt v6 ab Werk, 5.4 als ältere Version wählbar; neue v6-Bestellliste (Hohlstecker statt GX16, 3 Taster, RGB-Lade-LED, ASA/TPU, Lüfter); Bausatz mit v6-Druckdaten",
+   "size": 4007249,
+   "sig": "d67c96e7c99955dc43274a999939f028ac09f2b869b339189ff626108339aec8edd3125c73acdb1505d82994059c043de71edfbafb16a8542955554ebf026406",
+   "data": {
+    "file": "moveeye_daten_4_51_0.zip",
+    "url": "",
+    "sha256": "239d7a3e3f4d850f8f35ff025e6620c28fe7d36058d7698e65c2d16371c8287f",
+    "size": 21456575,
+    "sig": "0913c8abc4744189658ee007586ac3949d61a94324d8f8ca8c99c587bf370dbc42cb07fc0a5b39a268c120f46f230f544d329ec10b2e8e2559f22fe68154af02"
+   }
+  },
   {
    "version": "4.50.0",
    "file": "webcam_bewegung_4_50_0.py",
@@ -136,23 +153,6 @@
     "sha256": "47d3f13befd8724163aa7460b064a5b123ebacb03148c2852ce9a3e010527d03",
     "size": 20766701,
     "sig": "cd67e5fc365e170e4b38ad96161fc64da0c1d7b083a7bbf3a6aa77466c436fa9f87e8db5dd6bcf551a7bee58a8c46d4b0f6552aa37551f799805bf403051870b"
-   }
-  },
-  {
-   "version": "4.42.0",
-   "file": "webcam_bewegung_4_42_0.py",
-   "url": "",
-   "sha256": "dbc3569228306ba81264d9a991e8a7d739305c4af7fae287ebdbd189f00facb1",
-   "date": "2026-12-07 19:55",
-   "notes": "Claude Code auf dem Pi einrichten + Aufträge an den Pi-Claude (Code-Landkarte), Claude-Chat mit Kamera (nur auf Frage), Aufnahmen, Erinnerungen, Radio und MoveEye steuern (Blinki-Rechteliste), Claude-Führer 🤖 auf jeder Seite (Weg zeigen oder einstellen)",
-   "size": 3909153,
-   "sig": "3fbc8fd987b6008913fa742ad2a02761a897e4e68e3042f2bcbfa8bb7bde4ed32d317fc308869d37114738bc73a0687909a9f423add19c5202f98181c7f9d402",
-   "data": {
-    "file": "moveeye_daten_4_42_0.zip",
-    "url": "",
-    "sha256": "7f79d6a4b5f0ab8dcf8bcaea5839739d2c25b208a5c87159dea4b3f1cb8efa2b",
-    "size": 20621057,
-    "sig": "ec24046a880432ba1cf52b2dab38dd15821a5b55b18f23c106fbc98ed84fe198dc97e88a1fca0477fc67a2e08b216e7d5fa74aa2d2b00d0d502d2bda1d3faf09"
    }
   },
   {
