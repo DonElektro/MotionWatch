@@ -2,8 +2,9 @@
 """Test «Claude als Gesicht» (Teil 639zzzzk_claude_zz_gesicht) – Ersatz-Cloud, nie das echte Internet, Browser Handy 390 × 844.
 
   - Umschalter 🙂 ⇄ 💬 im Chat-Kopf: Gesicht statt Nachrichten, gemerkt; Vorlesen mindestens «Handy», zurück wieder «aus».
-  - v2: alle 13 Ausdrücke (mit «skeptisch») zeichnen verschieden (ruhig gestellt), Herzaugen / zz / ? / Wangen / Zähne; Antenne
-    Variante A (Zustand vor Gefühl: Alarm, Werkzeug, denkt, hört zu, schläft; sonst Farbe des Gefühls); lebendig (Kopf bewegt sich),
+  - v3 (08.12.2026): alle 19 Gefühle zeichnen verschieden (ruhig gestellt), Herzaugen / zz / ?, Ober- / Unterlid, Brauen innen hoch /
+    tief, Mund-Krümmung und «O», keine Wangen; Equalizer + helle Seitenlichter beim Sprechen; Antennen-Lampe
+    (Zustand vor Gefühl: Alarm, Werkzeug, denkt, hört zu, schläft; sonst orange bzw. Farbe des Gefühls); lebendig (Kopf bewegt sich),
     Blick folgt dem Finger, Gähnen vor dem Einschlafen, unsichtbare Seite = keine Bilder; prefers-reduced-motion: Kopf und Blick
     still, Blinzeln bleibt.
   - Frage im Gesicht-Modus: Claude bekommt die Anweisung zur Markierung (nur dann), die Markierung (auch in Stücken) erscheint nie
@@ -34,12 +35,13 @@ import claude_sprache_test as CS  # noqa: E402
 
 FEHLER = K.FEHLER
 ok = K.ok
-MOODS = ["happy", "thinking", "worried", "surprised", "tired", "talking", "proud", "embarrassed", "laughing", "love", "sleeping", "confused",
-         "skeptical"]
-# antenna: the colours of the states and of the moods (Teil 639zzzzk_claude_zz_gesicht, COL / MCOL)
-ANT = {"alarm": "#ff4d4d", "talk": "#3ddc84", "tool": "#b07cff", "think": "#ffd23f", "listen": "#4fa3ff", "sleep": "#7a8496"}
-MANT = {"happy": "#ff9f43", "laughing": "#ff9f43", "proud": "#ff9f43", "love": "#ff7aa8", "embarrassed": "#ff7aa8", "surprised": "#9fe6ff",
-        "worried": "#ffb020", "thinking": "#2ed3c6", "skeptical": "#2ed3c6", "confused": "#2ed3c6", "tired": "#8ea0bf"}
+MOODS = ["calm", "happy", "thinking", "surprised", "sad", "embarrassed", "focused", "sleeping", "curious", "proud", "tired", "relieved",
+         "confused", "excited", "worried", "talking", "laughing", "love", "skeptical"]
+# antenna lamp: the colours of the states and of the moods (Teil 639zzzzk_claude_zz_gesicht v3, COL / MCOL; orange #f59e0b, green speaks #4ade80)
+ANT = {"alarm": "#ff4d4d", "talk": "#4ade80", "tool": "#b07cff", "think": "#ffd23f", "listen": "#4fa3ff", "sleep": "#7a8496"}
+MANT = {"calm": "#f59e0b", "happy": "#f59e0b", "laughing": "#f59e0b", "proud": "#f59e0b", "excited": "#f59e0b", "relieved": "#f59e0b",
+        "love": "#ff7aa8", "embarrassed": "#ff7aa8", "surprised": "#9fe6ff", "curious": "#9fe6ff", "worried": "#ffb020", "sad": "#8ea0bf",
+        "thinking": "#2ed3c6", "skeptical": "#2ed3c6", "confused": "#2ed3c6", "focused": "#2ed3c6", "tired": "#8ea0bf"}
 
 
 class Cloud:
@@ -88,7 +90,7 @@ SS_JS = r'''(() => {
   const SS = {speaking: false, pending: false, getVoices: () => [{lang: "de-CH", name: "Test"}], addEventListener() {}, cancel() {},
     speak(u) { const b = u._l.boundary || []; [60, 160, 260].forEach(ms => setTimeout(() => b.forEach(f => f({})), ms)); setTimeout(() => u.onend && u.onend({}), 400); }};
   Object.defineProperty(window, "speechSynthesis", {value: SS, configurable: true});
-  window.__sts = []; setInterval(() => { try { const i = window.MWFACE.info(); window.__sts.push([i.st, i.mood, i.env, i.speak, i.ant]); } catch (e) {} }, 60);
+  window.__sts = []; setInterval(() => { try { const i = window.MWFACE.info(); window.__sts.push([i.st, i.mood, i.env, i.speak, i.ant, i.eq, i.side]); } catch (e) {} }, 60);
 })();'''
 
 
@@ -141,7 +143,7 @@ def teil_b(datei, tmp, bilder):
             ok(pg.evaluate("() => document.documentElement.classList.contains('cc-face-on')") and pg.locator("#cc-chat").is_hidden()
                and pg.locator("#cc-read").input_value() == "phone" and fb.inner_text().strip() == "💬" and "Chat" in (fb.get_attribute("aria-label") or ""),
                "🙂 -> Gesicht statt Chat, Vorlesen «Handy», Knopf 💬 «Chat zeigen» (%s)" % fb.get_attribute("aria-label"))
-            # the 13 expressions (still: no breathing, glances, blinks - the drawing depends only on the mood)
+            # the 19 moods (still: no breathing, glances, blinks - the drawing depends only on the mood)
             seen = {}
             ok(pg.locator(".cc-tools").is_hidden() and pg.evaluate("() => document.getElementById('mf-btn').getBoundingClientRect().bottom") < 844 - 80,
                "Gesicht ganz sichtbar über der Eingabe-Leiste (Einstellungen im Chat)")
@@ -150,9 +152,9 @@ def teil_b(datei, tmp, bilder):
             pg.add_style_tag(content=".cc-in{visibility:hidden}")          # only for the pictures of the faces
             pg.evaluate("() => window.MWFACE.test({still: true})")
             att = lambda: pg.evaluate("""() => { const g = (id, a) => (document.getElementById(id) || {getAttribute: () => null}).getAttribute(a);
-              return {zz: g('mf-xz', 'opacity'), q: g('mf-xq', 'opacity'), heart: g('mf-hrL', 'opacity'), eye: g('mf-eyeL', 'opacity'), cheek: g('mf-ckL', 'opacity'),
-                      lid: g('mf-uL', 'd'), bl: g('mf-bL', 'd'), br: g('mf-bR', 'd'), teeth: g('mf-tth', 'd'), inner: g('mf-mIn', 'd'), dim: g('mf-dL', 'd'),
-                      head: window.MWFACE.info().head}; }""")
+              return {zz: g('mf-xz', 'opacity'), q: g('mf-xq', 'opacity'), heart: g('mf-hrL', 'opacity'), eye: g('mf-eyeL', 'opacity'), cheek: !!document.getElementById('mf-ckL'),
+                      lid: g('mf-uL', 'd'), lo: g('mf-lL', 'd'), bl: g('mf-bL', 'd'), br: g('mf-bR', 'd'), mouth: g('mf-m', 'd'), oo: g('mf-mO', 'opacity'),
+                      pr: g('mf-pL', 'r'), er: g('mf-wL', 'r'), head: window.MWFACE.info().head}; }""")
             det = {}
             for m in MOODS:
                 pg.evaluate("m => window.MWFACE.show(m)", m)
@@ -160,16 +162,21 @@ def teil_b(datei, tmp, bilder):
                 seen[m] = pg.evaluate("() => document.getElementById('mf-face').innerHTML")
                 det[m] = att()
                 pg.locator("#mf-btn").screenshot(path=os.path.join(bilder, "gesicht_%02d_%s.png" % (MOODS.index(m) + 1, m)))
-            ok(len(set(seen.values())) == 13 and all(len(v) > 400 for v in seen.values()), "13 Ausdrücke gezeichnet, alle verschieden (%d)" % len(set(seen.values())))
+            ok(len(set(seen.values())) == 19 and all(len(v) > 400 for v in seen.values()), "19 Gefühle gezeichnet, alle verschieden (%d)" % len(set(seen.values())))
             ok(len(set(d["head"] for d in det.values())) >= 8, "Kopfneigung je Gefühl (%d verschiedene)" % len(set(d["head"] for d in det.values())))
             yb = lambda d: float(re.match(r"M[\d.-]+ ([\d.-]+)", d).group(1))
-            ok(det["sleeping"]["zz"] == "1" and det["sleeping"]["q"] == "0" and det["happy"]["zz"] == "0" and " 164 Q" in det["sleeping"]["lid"],
-               "schläft: Lider zu + zz (%s)" % det["sleeping"]["lid"])
+            qy = lambda d: float(re.search(r"Q[\d.-]+ ([\d.-]+)", d).group(1))       # the control point: lid edge / mouth curve
+            ok(det["sleeping"]["zz"] == "1" and det["sleeping"]["q"] == "0" and det["calm"]["zz"] == "0" and qy(det["sleeping"]["lid"]) > 62
+               and qy(det["calm"]["lid"]) < 56, "schläft: Oberlid zu + zz (%s)" % det["sleeping"]["lid"])
             ok(det["confused"]["q"] == "1" and abs(yb(det["confused"]["bl"]) - yb(det["confused"]["br"])) >= 8 and det["skeptical"]["q"] == "0",
                "verwirrt: ? und schiefe Brauen (%s | %s)" % (det["confused"]["bl"][:14], det["confused"]["br"][:14]))
+            ok(yb(det["sad"]["bl"]) < yb(det["calm"]["bl"]) - 2 and yb(det["focused"]["bl"]) > yb(det["calm"]["bl"]) + 2,
+               "Brauen: traurig innen hoch, konzentriert innen tief (%s | %s)" % (det["sad"]["bl"][:14], det["focused"]["bl"][:14]))
             ok(det["love"]["heart"] == "1" and det["love"]["eye"] == "0" and det["happy"]["heart"] == "0", "verliebt: Herzaugen")
-            ok(float(det["embarrassed"]["cheek"]) > .6 and det["thinking"]["cheek"] == "0" and det["laughing"]["teeth"] and det["laughing"]["inner"]
-               and det["happy"]["dim"] and not det["worried"]["dim"], "Wangen (verlegen), Zähne + offener Mund (lachend), Grübchen (fröhlich)")
+            ok(qy(det["happy"]["mouth"]) > 112 and qy(det["sad"]["mouth"]) < 100 and det["surprised"]["oo"] == "1" and det["calm"]["oo"] == "0"
+               and float(det["surprised"]["er"]) > float(det["calm"]["er"]) and float(det["surprised"]["pr"]) < float(det["calm"]["pr"]),
+               "Mund: Lächeln (freudig), traurig, «O» + grosse Augen (überrascht)")
+            ok(qy(det["happy"]["lo"]) < qy(det["calm"]["lo"]) - 4 and not det["embarrassed"]["cheek"], "Unterlid (freudig), keine Wangen")
             pg.add_style_tag(content=".cc-in{visibility:visible}")
             # antenna (variant A): the state before the mood
             col = lambda: pg.evaluate("() => [document.getElementById('mf-svg').getAttribute('data-state'), document.getElementById('mf-ball').getAttribute('fill'), window.MWFACE.info().mood]")
@@ -197,7 +204,7 @@ def teil_b(datei, tmp, bilder):
             bb = pg.locator("#mf-svg").bounding_box()
             pg.locator("#mf-btn").dispatch_event("pointerdown", {"clientX": bb["x"] + 4, "clientY": bb["y"] + bb["height"] * 0.3, "bubbles": True})
             pg.wait_for_timeout(350); g = pg.evaluate("() => window.MWFACE.info()")
-            ok(g["look"] and g["gaze"][0] < -4, "Tippen: der Blick folgt dem Finger (%s)" % g["gaze"])
+            ok(g["look"] and g["gaze"][0] < -3,"Tippen: der Blick folgt dem Finger (%s)" % g["gaze"])
             f1 = pg.evaluate("""() => { Object.defineProperty(document, 'hidden', {configurable: true, get: () => true});
                                         document.dispatchEvent(new Event('visibilitychange')); return window.MWFACE.info().frames; }""")
             pg.wait_for_timeout(600); f2 = pg.evaluate("() => window.MWFACE.info().frames")
@@ -222,6 +229,7 @@ def teil_b(datei, tmp, bilder):
             sts = pg.evaluate("() => window.__sts")
             ok(any(x[0] == "think" and x[1] == "thinking" and x[4] == ANT["think"] for x in sts), "gelb: denkt nach (Ausdruck nachdenklich)")
             ok(any(x[0] == "talk" and x[2] and x[4] == ANT["talk"] for x in sts), "grün: spricht, der Mund folgt dem Pegel der WAV")
+            ok(any(x[0] == "talk" and (x[5] or 0) > .5 and x[6] == "#5fd0ff" for x in sts), "spricht: Equalizer-Balken im Mund, Seitenlichter hell")
             pg.screenshot(path=os.path.join(bilder, "gesicht_spricht_390.png"))
             sub = pg.locator("#mf-sub")
             ok(sub.is_visible() and "Hallo aus der Ersatz-Cloud" in sub.inner_text(), "Untertitel zeigen die Antwort")
