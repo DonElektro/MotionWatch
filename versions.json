@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-07 20:26",
+ "generated": "2026-12-08 06:30",
  "versions": [
+  {
+   "version": "4.48.0",
+   "file": "webcam_bewegung_4_48_0.py",
+   "url": "",
+   "sha256": "5541f31af94ef2d1ee1bfaca6b1234dade9d2900af7d5bdde3685420438240f0",
+   "date": "2026-12-08 06:27",
+   "notes": "Gehäuse v6 Beta 5: Lüfterhalter (Teil 20) und Luftkanal (Teil 21) für einen 30-mm-Lüfter in der Werkstatt «Bauen»; Apple Home: Kamera erscheint wieder in der Home-App (Homebridge lud das Kamera-Plugin nicht), Warnung wenn die Kamera fehlt, Bewegungsmelder über localhost; Karten «Tipps & Tricks» mit ✕ ausblendbar (alle Seiten, zurück unter Gerät & Hilfe; auch bei «Erklärungen: Aus»); 🎮 PS5-Controller direkt am Pi (Kopf, Licht/IR, Foto/Video, Folgen/Patrouille, Belegung frei einstellbar, kein Schutz)",
+   "size": 4007547,
+   "sig": "ad301838431d82d88d78f3adee8218dacdc0c5334eb59df43172fae5449f2d727ebaeed499cc7a6915267f58d5bbabce1b0e03a323db071c256897b3a8c26708",
+   "data": {
+    "file": "moveeye_daten_4_48_0.zip",
+    "url": "",
+    "sha256": "c488b8257271b9de1c07799d712d0fe43797f1a2cc6f2e10fe91bac8f335d2bb",
+    "size": 21288290,
+    "sig": "6b33bce05da6ac799aaf02fdd370de9509bc73031026f6d45f19f0aef9aed645bd31599978eaf52df6390124d5aa163c0d28d39e227a598beef9c1b61d80a504"
+   }
+  },
   {
    "version": "4.47.2",
    "file": "webcam_bewegung_4_47_2.py",
    "url": "",
    "sha256": "fde7cbf95b7b88bdc1c751b92eace31e5ff29de086f5b357f2364ac1d68b3f44",
-   "date": "2026-12-07 20:24",
+   "date": "2026-12-07 21:57",
    "notes": "Apple Home: mediamtx-Knopf und GoPro-mediamtx; Videos: Meldung «Kein Zugriff» statt «kein Abschnitt»; Rucksack: Videos/Bilder auf dem iPhone mit Namen und Typ (Video sichern)",
    "size": 4006210,
    "sig": "97850a99c61426fbf1ef3554f105ed7bca981daa2f14de2751f7aed5e382fed9c629412517f66c65d060cfb7f24315125071ea5c7fdafad4f8f18f1452dc2f00",
@@ -136,23 +153,6 @@
     "sha256": "87c66332fb70bc4d9f40ff0b67272b27cb711cc04c0d7ab630e356aef384ece7",
     "size": 20037136,
     "sig": "283e8db8b254b1767ecebcb3e53e1ad1448ca8f0c874f1117ce4c4dbca3c5d194b0d857122ddc9da7a274bd0b07dbf7c329ec1f0f08b84206ae7cf3607904c0d"
-   }
-  },
-  {
-   "version": "4.39.1",
-   "file": "webcam_bewegung_4_39_1.py",
-   "url": "",
-   "sha256": "1d4587f082d95c5638c7278b748608cb15f03c716cb60be99b8d28549ec61b54",
-   "date": "2026-12-07 19:55",
-   "notes": "Claude-Chat: Antworten nach Code und Werkzeugen nicht mehr abgeschnitten; bleibt eine Antwort ohne Ergebnis, erscheint «Weiter ›»; SVG/JSON liest Claude direkt statt über die Sandbox.",
-   "size": 3791492,
-   "sig": "4cc3f5784a8bd0c3f1ccbb36e73c39a3011a86006edee78608cbf22b2f32df08320040289fd196c4807d5fcc571586fac3e7ae0681b16d00bedebcb519263b0d",
-   "data": {
-    "file": "moveeye_daten_4_39_1.zip",
-    "url": "",
-    "sha256": "b4e85c04ae42f5e57a3d762ff9b2ebbc611008d139462e0c8509caada88a9b8c",
-    "size": 19827553,
-    "sig": "63122a43e36b6af2bf988997a41f12391ead02f07027f4ce62608b8768765724a4caaf7a368499e5b65c13e6d009e6b970b9474b6e8bf482ad36794314e1fd0f"
    }
   },
   {
