@@ -3,7 +3,7 @@ extends RefCounted
 ## hardware/gehaeuse/bau.json. NICHT VON HAND ÄNDERN (Texte dort ändern, dann «gehaeuse_bauen.py --texte»).
 ## Texte deutsch (T.t übersetzt sie, Übersetzungen kommen aus bau.json in i18n/texte.json).
 
-const QUELLE_SHA := "caf21b06ab38cce7ca22c132c76468fd89da0607bdca22550422d263527b314c"
+const QUELLE_SHA := "941238cf978dfcfe0db9402af71ac05b1bb4f3858c37225313760505b4196023"
 const VERSION := "6.0.1"
 const KOPF_FARBE := "#f59a4a"   # Kopfteil (dreht / neigt) in MoveEye-Orange
 const KOPF_TEILE := ["turntable", "yoke", "arm2", "head", "side", "lamp1", "lamp2", "head52"]
@@ -760,7 +760,7 @@ const BAU := {
 		},
 		{
 			"thema": "strom",
-			"text": "Die Ladebuchse GX16 hat keinen Verpolungsschutz: Polung des Steckers vor dem ersten Einstecken mit dem Multimeter messen. Die Sicherung 5 A direkt hinter die Buchse."
+			"text": "Die Ladebuchse (Hohlstecker 5,5 / 2,1) hat keinen Verpolungsschutz: Polung des Steckers (meist Plus innen) vor dem ersten Einstecken mit dem Multimeter messen. Die Sicherung 5 A direkt hinter die Buchse."
 		},
 		{
 			"thema": "strom",
@@ -787,7 +787,7 @@ const BAU := {
 	"verkabelung": {
 		"knoten": {
 			"gx16": {
-				"name": "Ladebuchse GX16",
+				"name": "Ladebuchse (Hohlstecker 5,5 / 2,1)",
 				"x": 4,
 				"y": 12
 			},

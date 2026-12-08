@@ -1,7 +1,7 @@
 {
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_bauen.py aus hardware/gehaeuse/ – nicht von Hand ändern. Koordinaten: Meter, Ursprung Kippachse (main.head_pitch), Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
  "version": "5.4.1",
- "quelle_sha256": "caf21b06ab38cce7ca22c132c76468fd89da0607bdca22550422d263527b314c",
+ "quelle_sha256": "941238cf978dfcfe0db9402af71ac05b1bb4f3858c37225313760505b4196023",
  "dateien": {
   "gehaeuse.glb": "729cfca1c223840d3eb759cc6e2a701fcd2000f844f27ce0c3342c801a13ac42",
   "gehaeuse_lite.glb": "2d482068f77f1f456f34260c2769d86aba0196da665a663479bc4691b91c01d8"

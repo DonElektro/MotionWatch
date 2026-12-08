@@ -13795,6 +13795,12 @@
   "it": "la borsa frigo",
   "rm": "la chista da fraid"
  },
+ "Die Ladebuchse (Hohlstecker 5,5 / 2,1) hat keinen Verpolungsschutz: Polung des Steckers (meist Plus innen) vor dem ersten Einstecken mit dem Multimeter messen. Die Sicherung 5 A direkt hinter die Buchse.": {
+  "en": "The charging socket (DC jack 5.5 / 2.1) has no reverse polarity protection: measure the plug polarity (usually centre positive) with the multimeter before plugging in. Put the 5 A fuse right behind the socket.",
+  "fr": "La prise de charge (jack DC 5,5 / 2,1) n'a pas de protection contre l'inversion : mesurer la polarité de la fiche (en général plus au centre) avant de brancher. Le fusible 5 A juste derrière la prise.",
+  "it": "La presa di ricarica (jack DC 5,5 / 2,1) non ha protezione contro l'inversione: misurare la polarità della spina (di solito positivo al centro) prima di collegare. Il fusibile 5 A subito dietro la presa.",
+  "rm": "La bischla da chargiar (stecker DC 5,5 / 2,1) n'ha nagina protecziun cunter polaritad faussa: mesirar la polaritad (savens plus en il center) avant che attaccar. La segirezza 5 A directamain davos la bischla."
+ },
  "Die Ladebuchse GX16 hat keinen Verpolungsschutz: Polung des Steckers vor dem ersten Einstecken mit dem Multimeter messen. Die Sicherung 5 A direkt hinter die Buchse.": {
   "en": "The GX16 charging socket has no reverse polarity protection: measure the plug polarity with the multimeter before plugging in. Put the 5 A fuse right behind the socket.",
   "fr": "La prise GX16 n'a pas de protection contre l'inversion : mesurer la polarité de la fiche avant de brancher. Le fusible 5 A juste derrière la prise.",
@@ -31933,6 +31939,12 @@
   "fr": "LED de charge : attend MoveEye",
   "it": "LED di carica: attende MoveEye",
   "rm": "LED da chargiar: spetga MoveEye"
+ },
+ "Ladebuchse (Hohlstecker 5,5 / 2,1)": {
+  "en": "Charging socket (DC jack 5.5 / 2.1)",
+  "fr": "Prise de charge (jack DC 5,5 / 2,1)",
+  "it": "Presa di ricarica (jack DC 5,5 / 2,1)",
+  "rm": "Bischla da chargiar (DC 5,5 / 2,1)"
  },
  "Ladebuchse GX16": {
   "en": "Charging socket GX16",
