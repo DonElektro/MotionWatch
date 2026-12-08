@@ -494,6 +494,11 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.92.0
+3.92.0: Gehäuse v6 ist der Standard (wie MoveEye 4.51.0) – «Mein Bau» und die Werkstatt zeigen v6 ab Werk, 5.4 bleibt als
+ältere Version wählbar (eine früher gewählte 5.4 wird einmal auf v6 umgestellt); Lüfterhalter und Luftkanal im v6-Modell.
+So testest du: Werkstatt öffnen → v6 (Standard) ist gewählt; «5.4 (ältere Version)» wählen, Simulator neu starten → bleibt 5.4.
+
 NEU IN 3.91.0
 3.91.0: Menü gleich wie MoveEye 4.45.0 – Hell / Rotlicht / Dunkel unter System › Grafik (in «Mehr» nur noch eine Abkürzung),
 Updates nur noch an einem Ort (System › Updates), klappbare Unterabschnitte «Name ▸» aus derselben Liste wie MoveEye
