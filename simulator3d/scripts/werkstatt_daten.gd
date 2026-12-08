@@ -3,7 +3,7 @@ extends RefCounted
 ## hardware/gehaeuse/bau.json. NICHT VON HAND ÄNDERN (Texte dort ändern, dann «gehaeuse_bauen.py --texte»).
 ## Texte deutsch (T.t übersetzt sie, Übersetzungen kommen aus bau.json in i18n/texte.json).
 
-const QUELLE_SHA := "a6ad55c2bf0b6bf996b84ed92b346240f573584afe0e97da981e21f28834cfa5"
+const QUELLE_SHA := "3865f668a35d36b2da316cedf7a44a637e29ccf7fe437e3afe4c10a2ac13ec41"
 const VERSION := "6.0.0"
 const KOPF_FARBE := "#f59a4a"   # Kopfteil (dreht / neigt) in MoveEye-Orange
 const KOPF_TEILE := ["turntable", "yoke", "arm2", "head", "side", "lamp1", "lamp2", "head52"]
@@ -41,7 +41,7 @@ const BOM := {
 	"ledir": ["1×", "Scheinwerfer-Modul Infrarot 850 nm", "Ø 18,8 mm, 850 nm", "Licht an der Gabel"],
 	"mosfet": ["2×", "MOSFET-Modul 1-Kanal (2 × AOD4184 parallel), Logic-Level", "Bastelgarage 420985", "Licht an der Gabel"],
 	"res": ["2×", "Vorwiderstand 2 W für die LEDs", "", "Licht an der Gabel"],
-	"spk": ["1×", "Lautsprecher 41 mm, 4 Ω", "Visaton SC 4.7 ND", "Audio"],
+	"spk": ["1×", "Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)", "", "Audio"],
 	"pam": ["1×", "Verstärkermodul PAM8403", "PAM8403", "Audio"],
 	"sound": ["1×", "USB-Soundkarte", "C-Media CM108", "Audio"],
 	"mic": ["1×", "USB-Mikrofon (Mini)", "", "Audio"],
@@ -94,7 +94,7 @@ const TEILE := [
 	["feet3", "druck", "11 Fuss (3 von 4)", "petg", 2, "11_Fuss_4x", ""],
 	["feet4", "druck", "11 Fuss (4 von 4)", "petg", 2, "11_Fuss_4x", ""],
 	["tripod", "teil", "Stativmutter 1/4\"", "", 2, "", ""],
-	["speaker", "teil", "Lautsprecher 41 mm, 4 Ω", "spk", 2, "", ""],
+	["speaker", "teil", "Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)", "spk", 2, "", ""],
 	["pca", "teil", "PCA9685 16-Kanal-PWM-Modul", "pca", 3, "", ""],
 	["elko", "teil", "Elko 470 µF / 10 V", "elko", 3, "", ""],
 	["pir", "teil", "Mini-PIR AS312", "pir", 3, "", ""],
@@ -1596,10 +1596,233 @@ const BAU := {
 		"name": "v6 (Standard)",
 		"aeltere": {
 			"id": "v5",
+			"angeboten": false,
 			"version": "5.4.1",
 			"name": "5.4 (ältere Version)",
 			"hinweis": "Gehäuse 5.4 (v5.3 mit Akku X1206) ist die ältere Version: weiter vollständig beschrieben und druckbar, aber nicht mehr der Standard. Neu bauen: Gehäuse v6."
 		}
+	},
+	"pakete": {
+		"stand": "02.11.2026",
+		"liste": [
+			{
+				"id": "basis",
+				"name": "Basis",
+				"text": "Kopf + Wärmebild: Pi 5, Kopfkamera NoIR, Thermal-90, Schwenk-/Neigekopf, Licht weiss + IR, PIR, Lagesensor, Tasten, Status-LED; Unterteil v5.3 mit Stopfen, 12-V-Netzteil",
+				"variante": {
+					"gehaeuse": "v53",
+					"akku": "netz",
+					"mover": "ohne"
+				},
+				"bom": [
+					"pi5",
+					"cooler",
+					"sd",
+					"cam",
+					"camcable",
+					"therm",
+					"servo",
+					"pca",
+					"elko",
+					"bbs",
+					"fett",
+					"charger",
+					"buck",
+					"gx16",
+					"fuse",
+					"usbc",
+					"psu12",
+					"ledw",
+					"ledir",
+					"mosfet",
+					"res",
+					"pir",
+					"mpu",
+					"petg",
+					"litze",
+					"hdmi",
+					"schrauben",
+					"sdext",
+					"taster",
+					"sled",
+					"insert",
+					"tripodscrew",
+					"ties",
+					"ductfoam"
+				],
+				"extras": [
+					"lte",
+					"strap",
+					"wallscrew"
+				],
+				"stopfen": [
+					"12_Blindstopfen_Weitwinkel",
+					"19_Stopfen_IR_Modul",
+					"20_Stopfen_DS18B20",
+					"21_Stopfen_Relais",
+					"23_Stopfen_Mikrofon",
+					"24_Stopfen_Lichtleiter"
+				],
+				"preis_chf": 473.75
+			},
+			{
+				"id": "komplett",
+				"name": "Komplett",
+				"text": "v5.3 mit Weitwinkel-Kamera und IR-Modul 120°, Ton (Lautsprecher, Mikrofon), Sensoren (DS18B20, BME280), Relais; 12-V-Netzteil",
+				"variante": {
+					"gehaeuse": "v53",
+					"akku": "netz",
+					"mover": "ohne"
+				},
+				"bom": [
+					"pi5",
+					"cooler",
+					"sd",
+					"cam",
+					"camcable",
+					"therm",
+					"servo",
+					"pca",
+					"elko",
+					"bbs",
+					"fett",
+					"charger",
+					"buck",
+					"gx16",
+					"fuse",
+					"usbc",
+					"psu12",
+					"ledw",
+					"ledir",
+					"mosfet",
+					"res",
+					"pir",
+					"mpu",
+					"petg",
+					"litze",
+					"hdmi",
+					"schrauben",
+					"sdext",
+					"taster",
+					"sled",
+					"camwide",
+					"camcable2",
+					"m2",
+					"irmod",
+					"mosfet3",
+					"res_ir",
+					"spk",
+					"pam",
+					"sound",
+					"mic",
+					"usbext",
+					"foam",
+					"hub",
+					"ds18",
+					"bme",
+					"relay",
+					"m12",
+					"insert",
+					"tripodscrew",
+					"ties",
+					"ductfoam"
+				],
+				"extras": [
+					"lte",
+					"strap",
+					"wallscrew"
+				],
+				"stopfen": [],
+				"preis_chf": 616.75
+			},
+			{
+				"id": "autark",
+				"name": "Autark",
+				"text": "Komplett mit Akku (Geekworm X1206, 4 × 21700) und Ladequelle (12-V-Netzteil an der GX16, 9–18 V; Solar über Regler als Extra)",
+				"variante": {
+					"gehaeuse": "v53",
+					"akku": "ups",
+					"mover": "ohne"
+				},
+				"bom": [
+					"pi5",
+					"cooler",
+					"sd",
+					"cam",
+					"camcable",
+					"therm",
+					"servo",
+					"pca",
+					"elko",
+					"bbs",
+					"fett",
+					"gx16",
+					"fuse",
+					"ledw",
+					"ledir",
+					"mosfet",
+					"res",
+					"pir",
+					"mpu",
+					"petg",
+					"litze",
+					"hdmi",
+					"schrauben",
+					"sdext",
+					"taster",
+					"sled",
+					"camwide",
+					"camcable2",
+					"m2",
+					"irmod",
+					"mosfet3",
+					"res_ir",
+					"spk",
+					"pam",
+					"sound",
+					"mic",
+					"usbext",
+					"foam",
+					"hub",
+					"ds18",
+					"bme",
+					"relay",
+					"m12",
+					"ups",
+					"cells",
+					"fuse2",
+					"dcplug",
+					"xhkabel",
+					"psw",
+					"chled",
+					"lader12",
+					"insert",
+					"tripodscrew",
+					"ties",
+					"ductfoam"
+				],
+				"extras": [
+					"ina",
+					"solar",
+					"solarreg",
+					"lte",
+					"strap",
+					"wallscrew"
+				],
+				"stopfen": [],
+				"preis_chf": 782.07
+			}
+		],
+		"spaeter": [
+			{
+				"id": "solo",
+				"name": "Solo"
+			},
+			{
+				"id": "mobil",
+				"name": "Mobil"
+			}
+		]
 	},
 	"bom_extra": {
 		"pi5": {
@@ -1802,9 +2025,9 @@ const BAU := {
 			"gruppe": "licht"
 		},
 		"spk": {
-			"preis": 8.9,
+			"preis": 6,
 			"haendler": "bastelgarage",
-			"suche": "Lautsprecher 4 Ohm 40mm",
+			"suche": "Lautsprecher rund 40mm 4 Ohm",
 			"gruppe": "audio"
 		},
 		"pam": {

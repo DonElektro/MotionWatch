@@ -162,6 +162,12 @@ TX = {
         "fr": "Image : ancien boîtier 5.4 – images de v6 : dans l'atelier « Construire » (MoveEye, simulateur).",
         "it": "Immagine: custodia precedente 5.4 – immagini della v6: nell'officina «Costruire» (MoveEye, simulatore).",
         "rm": "Maletg: chascha pli veglia 5.4 – maletgs da v6: en l'ufficina «Construir» (MoveEye, simulatur)."},
+    "Alles für ein Gerät mit Gehäuse v6: Kapitel «Bestellliste» (je Paket mit Gesamtpreis).": {
+        "en": "Everything for a device with case v6: chapter «Order list» (per package with the total price).",
+        "fr": "Tout pour un appareil avec le boîtier v6 : chapitre « Liste de commande » (par kit avec le prix total).",
+        "it": "Tutto per un apparecchio con la custodia v6: capitolo «Lista d'ordine» (per pacchetto con il prezzo totale).",
+        "rm": "Tut per in apparat cun la chascha v6: chapitel «Glista da cumanda» (per pachet cun il pretsch total)."},
+    "Gehäuse v6": {"en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"},
     "Druckteile v6": {"en": "Print parts v6", "fr": "Pièces imprimées v6", "it": "Pezzi stampati v6", "rm": "Parts stampadas v6"},
     "Druckplatten v6 (3MF)": {"en": "Print plates v6 (3MF)", "fr": "Plateaux v6 (3MF)", "it": "Piatti di stampa v6 (3MF)", "rm": "Plattas da stampa v6 (3MF)"},
     "Einkauf v6 (Gehäuseteile, zusätzlich zur Elektronik)": {"en": "Shopping v6 (case parts, in addition to the electronics)", "fr": "Achats v6 (pièces du boîtier, en plus de l'électronique)",
@@ -598,10 +604,13 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
     v6 = v6_std(B)                                      # mw-v6standard: v6 vorne, 5.4 als ältere Version
     if v6:
         D6, _zp = lade_v6(B)
-        kap.insert(1, ("v6", T("Gehäuse v6 (Standard)")))
+        kap.insert(1, ("v6", T("Gehäuse v6") if v6_nur(B) else T("Gehäuse v6 (Standard)")))
         kap = [(i, n + (" – " + T("Gehäuse 5.4 (ältere Version)") if i in ("drucken", "montage") else "")) for i, n in kap]
+    nur = v6_nur(B)
+    if nur:                                             # 08.12.2026: nur v6
+        kap = [(i, n) for i, n in kap if i not in ("drucken", "montage", "anhang")]
     a('<section class="first titel"><h1>%s</h1><div class="ver">%s · %s · %s · %s %s</div>' % (
-        T("MoveEye – Bauanleitung"), T("Selbstbau-Paket"), T("Gehäuse v6 (Standard)") if v6 else T("Gehäuse v5.3 (Standard)"), esc(T("Stand MoveEye %s") % ver), T("Stand"), datum))
+        T("MoveEye – Bauanleitung"), T("Selbstbau-Paket"), (T("Gehäuse v6") if nur else T("Gehäuse v6 (Standard)")) if v6 else T("Gehäuse v5.3 (Standard)"), esc(T("Stand MoveEye %s") % ver), T("Stand"), datum))
     if "gesamt" in bilder:
         a('<img class="gross" src="%s" alt="">' % bilder["gesamt"])
         if v6:                                          # mw-v6standard: die 3D-Bilder zeigen noch das Modell 5.4 (offen: v6-Bilder)
@@ -609,7 +618,7 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
     a('<h3>%s</h3><ol class="inhalt">%s</ol>' % (T("Inhalt"), "".join('<li><a href="#%s">%s</a></li>' % (i, n) for i, n in kap)))
     a('<div class="kasten"><b>%s:</b> %s</div></section>' % (T("Nicht geprüft"), T("Gehäuse v6 ist berechnet und am Modell geprüft, aber noch nicht gedruckt und nicht mit echten Teilen zusammengebaut. Masse mit «Nachmessen» vor dem Druck prüfen.") if v6 else T("Gehäuse v5.3 ist berechnet und am Modell geprüft, aber noch nicht gedruckt und nicht mit echten Teilen zusammengebaut. Masse mit «Nachmessen» vor dem Druck prüfen.")))
     if v6:
-        a(v6_html(D6, L, T, X, druck_ordner_v6(ver)))
+        a(v6_html(D6, L, T, X, druck_ordner_v6(ver), nur))
     # -- Übersicht
     a('<section id="uebersicht"><h2>%s</h2>' % U("Overview"))
     if v6:
@@ -621,7 +630,7 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
     a('<h3>%s</h3><table><tr><th>%s</th><th>%s</th><th class="z">%s</th></tr>' % (T("Die drei Pakete"), T("Paket"), T("Was drin ist"), T("Summe (geschätzt)")))
     for p in pakete:
         z, _x = paket_zeilen(B, p, D6 if v6 else None)
-        a('<tr><td><b>%s</b></td><td>%s</td><td class="z">CHF %s</td></tr>' % (X(p["name"]), X(p.get("text")), chf(sum(b.get("preis") or 0 for b in z))))
+        a('<tr><td><b>%s</b></td><td>%s</td><td class="z">CHF %s</td></tr>' % (X(p["name"]), X(paket_text(B, p, D6 if v6 else None)), chf(sum(b.get("preis") or 0 for b in z))))
     a("</table>")
     if "explosion" in bilder:
         a("<h3>%s</h3>%s" % (T("Übersicht (zerlegt)"), img(bilder, "explosion")))
@@ -641,7 +650,7 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
         a('<div class="kasten">%s</div>' % X(D6.get("einkauf_hinweis")))
     for n, p in enumerate(pakete):
         zeilen, extras = paket_zeilen(B, p, D6 if v6 else None)
-        a('<h3%s>%s %s</h3><p class="mut klein">%s</p>' % (' style="break-before:page"' if n else "", T("Paket"), X(p["name"]), X(p.get("text"))))
+        a('<h3%s>%s %s</h3><p class="mut klein">%s</p>' % (' style="break-before:page"' if n else "", T("Paket"), X(p["name"]), X(paket_text(B, p, D6 if v6 else None))))
         a('<table><tr><th>%s</th><th class="z">%s</th><th>%s</th><th class="z">%s</th></tr>' % (U("Part"), U("Qty"), T("Händler / Suchbegriff"), T("Preis CHF")))
         gr = None
         for b in sorted(zeilen, key=lambda b: list(G).index(b["gruppe"]) if b.get("gruppe") in G else 99):
@@ -660,6 +669,7 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
                 "%s (CHF %s)" % (X(b.get("name")), chf(b.get("preis") or 0)) for b in extras)))
     a("</section>")
     # -- Drucken
+    i_5x = len(D)                                       # 08.12.2026: von hier bis Verkabeln = 5.4 (fällt bei «nur v6» weg)
     dt = druckteile52(B)
     a('<section id="drucken"><h2>%s</h2>' % (U("Printing") + (" – " + T("Gehäuse 5.4 (ältere Version)") if v6 else "")))
     if v6:
@@ -712,6 +722,8 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
             X(s.get("titel")), ' <span class="tag">%s</span>' % T("für Basis und Komplett (ohne Akku)") if w == "netz" else "", esc(txt),
             '<div class="tag u">%s</div>' % X(s["unklar"]) if s.get("unklar") else ""))
     a("</section>")
+    if nur:
+        del D[i_5x:]
     # -- Verkabeln
     V = B.get("verkabelung") or {}
     Kn = V.get("knoten") or {}
@@ -770,6 +782,7 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
             a("<tr><td>%s%s</td><td>%s</td><td>%s</td></tr>" % (X(w.get("teil")), ' <span class="tag">%s</span>' % esc(t) if t else "", X(w.get("wann")), X(w.get("was"))))
     a("</table></section>")
     # -- Anhang Entwicklung
+    i_anh = len(D)
     a('<section id="anhang"><h2>%s</h2><p>%s</p>' % (T("Anhang: Entwicklungs-Variante ohne Akku"), T("Für Tests am Schreibtisch: Sockel 13 statt UPS HAT (E) und Akkus, der Pi läuft an seinem eigenen Netzteil.")))
     for s in B.get("extra_schritte") or []:
         if s.get("wenn") == "entwicklung":
@@ -782,6 +795,8 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
     sc = [x for x in B.get("schrauben") or [] if x.get("wenn") == "entwicklung"]
     a('<p><b>%s:</b> %s%s</p></section>' % (T("Zusätzlich drucken"), esc(", ".join("%s (%s)" % (teil_name(B, p["datei"], L), druck_datei52(p["datei"])) for p in dev)),
                                           (" · " + U("Screws") + ": " + esc(", ".join("%s %s" % (x["menge"], lx(x["was"], L)) for x in sc))) if sc else ""))
+    if nur:
+        del D[i_anh:]
     return '<!doctype html><html lang="%s"><head><meta charset="utf-8"><title>%s</title><style>%s</style></head><body>%s</body></html>' % (
         L, T("MoveEye – Bauanleitung"), CSS, "".join(D))
 
@@ -871,6 +886,18 @@ def v6_std(B):
     return (B.get("gehaeuse_standard") or {}).get("id") == "v6"
 
 
+def v6_nur(B):
+    """08.12.2026 (Besitzer): nur v6 – 5.4 wird nicht mehr angeboten (bau.json «gehaeuse_standard.aeltere.angeboten» false):
+    kein Ordner 5_Aeltere_Version…, keine *_5-4_*.csv, in der Anleitung kein Drucken / Montage / Anhang von 5.4, keine Bilder
+    des 5.4-Modells, keine Offline-Werkstatt (sie kennt nur 5.4). Die 5.4-Daten bleiben im Repository."""
+    return v6_std(B) and ((B.get("gehaeuse_standard") or {}).get("aeltere") or {}).get("angeboten") is False
+
+
+def paket_text(B, p, D6=None):
+    """der Text eines Pakets (für v6 aus v6_beta.json «pakete_text»)"""
+    return ((D6 or {}).get("pakete_text") or {}).get(p["id"]) or p.get("text")
+
+
 def lade_v6(B):
     """die v6-Daten (bau.json «gehaeuse_standard» «daten») und das Druck-ZIP aus dem Repository, gegen den Pin geprüft"""
     D = json.load(open(os.path.join(R, B["gehaeuse_standard"]["daten"]), encoding="utf-8"))
@@ -882,9 +909,9 @@ def lade_v6(B):
     return D, zp
 
 
-def v6_html(D, L, T, X, ordner):
+def v6_html(D, L, T, X, ordner, nur=False):
     """das Kapitel «Gehäuse v6 (Standard)» der Anleitung"""
-    o = ['<section id="v6"><h2>%s</h2>' % T("Gehäuse v6 (Standard)"), '<div class="kasten"><b>⚠</b> %s</div>' % X(D.get("hinweis")),
+    o = ['<section id="v6"><h2>%s</h2>' % (T("Gehäuse v6") if nur else T("Gehäuse v6 (Standard)")), '<div class="kasten"><b>⚠</b> %s</div>' % X(D.get("hinweis")),
          "<p><b>%s:</b> %s</p>" % (T("Masse"), X(D.get("masse"))), '<p class="mut">%s</p>' % X(D.get("ersetzt_nicht")),
          '<div class="kasten"><b>%s</b><ul>%s</ul></div>' % (T("Vor dem Druck nachmessen"), "".join("<li>%s</li>" % X(n) for n in D.get("nachmessen") or [])),
          "<h3>%s</h3><p>%s</p><p>%s</p>" % (T("Druckteile v6"), X(D.get("druck_hinweis")), esc(tx("Druckdateien v6: Ordner %s (STL, Platten 3MF, Anleitungen).", L, ordner))),
@@ -896,8 +923,10 @@ def v6_html(D, L, T, X, ordner):
             T("ja") if t.get("stuetzen") else T("nein"), X(t.get("liegt"))))
     o.append("</table><h3>%s</h3><ul>%s</ul>" % (T("Druckplatten v6 (3MF)"), "".join(
         "<li><b>%s</b> %s – %s (%s)</li>" % (esc(p["id"]), esc(p["datei"].split("/")[-1]), esc(", ".join(p.get("teile") or [])), esc(p.get("material", ""))) for p in D.get("platten") or [])))
-    o.append('<h3>%s</h3><p class="mut klein">%s</p><table>' % (T("Einkauf v6 (Gehäuseteile, zusätzlich zur Elektronik)"), X(D.get("einkauf_hinweis"))))
-    for b in D.get("einkauf") or []:
+    if nur:                                             # 08.12.2026: die ganze Liste steht im Kapitel Bestellliste (je Paket)
+        o.append("<h3>%s</h3><p>%s</p>" % (T("Bestellliste"), T("Alles für ein Gerät mit Gehäuse v6: Kapitel «Bestellliste» (je Paket mit Gesamtpreis).")))
+    o.append('<h3>%s</h3><p class="mut klein">%s</p><table>' % (T("Einkauf v6 (Gehäuseteile, zusätzlich zur Elektronik)"), X(D.get("einkauf_hinweis"))) if not nur else "<table hidden>")
+    for b in ([] if nur else D.get("einkauf") or []):
         o.append('<tr><td>%s%s</td><td class="z">%s</td><td class="z">%s%s</td></tr>' % (
             X(b.get("name")), ' <span class="mut">(%s)</span>' % esc(b["nr"]) if b.get("nr") else "", esc(b.get("menge", "")),
             "≈ " if b.get("schaetzung") else "", chf(b.get("preis") or 0)))
@@ -911,13 +940,14 @@ def v6_html(D, L, T, X, ordner):
 
 def liesmich(ver, sprachen, signiert, B=None):
     v6 = B is not None and v6_std(B)
+    nur = B is not None and v6_nur(B)
     return "\r\n".join([
         "MoveEye %s – Selbstbau-Paket" % ver + (" · Gehäuse v6 (Standard)" if v6 else ""), "",
         "1_Anleitung      Bauanleitung (PDF): MoveEye_Bauanleitung_%s_de.pdf" % ver + ("; dazu " + ", ".join(s for s in sprachen if s != "de") if len(sprachen) > 1 else ""),
         ] + (["%s   3D-Druck Gehäuse v6 (Standard): STL, Platten 3MF, LIESMICH.md, Montage_v6.md – vor dem Druck nachmessen" % druck_ordner_v6(ver)] if v6 else []) + [
-        "%s   3D-Druck Gehäuse v5.3 (3MF), Kurzanleitung LIESMICH_Druck.txt" % druck_ordner(ver, B) + (" – ältere Version 5.4" if v6 else ""),
-        "3_Bestellliste   Teile je Paket (Basis / Komplett / Autark) als CSV, Preise geschätzt" + (" – für v6; *_5-4_*.csv für die ältere Version 5.4" if v6 else ""),
-        "MoveEye_Werkstatt_%s.html   die Werkstatt «Bauen» mit 3D (Doppelklick, offline im Browser)" % ver,
+        ] + ([] if nur else ["%s   3D-Druck Gehäuse v5.3 (3MF), Kurzanleitung LIESMICH_Druck.txt" % druck_ordner(ver, B) + (" – ältere Version 5.4" if v6 else "")]) + [
+        "3_Bestellliste   Teile je Paket (Basis / Komplett / Autark) als CSV, Preise geschätzt" + (" – alles für ein Gerät mit Gehäuse v6" if nur else " – für v6; *_5-4_*.csv für die ältere Version 5.4" if v6 else ""),
+        ] + ([] if nur else ["MoveEye_Werkstatt_%s.html   die Werkstatt «Bauen» mit 3D (Doppelklick, offline im Browser)" % ver]) + [
         "4_Software       MoveEye für den Raspberry Pi 5 (%s), Anleitung INSTALLATION.txt" % ("signiert" if signiert else "NICHT signiert, Testpaket"),
         "", "Anfangen: Anleitung lesen, Paket wählen, Teile bestellen, drucken, bauen, Software einrichten.",
         "Projekt: https://github.com/DonElektro/MotionWatch", ""])
@@ -945,7 +975,7 @@ def main():
     pdfs = {}
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-        bilder = {} if a.ohne_bilder else bilder_rendern(B, M, br)
+        bilder = {} if a.ohne_bilder or v6_nur(B) else bilder_rendern(B, M, br)   # die Bilder zeigen das 5.4-Modell
         print("  Bilder: %d (%.0f s)" % (len(bilder), time.time() - t0))
         for L in sprachen:
             ziel = os.path.join(a.aus, "MoveEye_Bauanleitung_%s_%s.pdf" % (ver, L))
@@ -971,16 +1001,18 @@ def main():
                         continue
                     z.writestr(name + "/" + druck_ordner_v6(ver) + "/" + zi.filename[len(top):], z6.read(zi.filename),
                                compress_type=zipfile.ZIP_STORED if zi.filename.endswith((".3mf", ".png", ".zip")) else zipfile.ZIP_DEFLATED)
-        for f in druck:
+        for f in ([] if v6_nur(B) else druck):          # 08.12.2026: nur v6 – keine 3MF von 5.4
             if f.startswith("v5-3/") and os.path.isfile(os.path.join(GEH, "Druckdateien", f)):
                 z.write(os.path.join(GEH, "Druckdateien", f), name + "/" + dd + "/" + f[5:], compress_type=zipfile.ZIP_STORED)
-        w(dd + "/LIESMICH_Druck.txt", druck_liesmich(B, ver))
+        if not v6_nur(B):
+            w(dd + "/LIESMICH_Druck.txt", druck_liesmich(B, ver))
         for p in (B.get("pakete") or {}).get("liste") or []:
             if v6_std(B):                               # F8: die Pakete für v6 unter dem gewohnten Namen, 5.4 mit «_5-4»
                 c, _s = csv_paket(B, p, ver=ver, D6=D6)
                 w("3_Bestellliste/MoveEye_Bestellliste_%s_%s.csv" % (lx(p["name"], "de"), ver), c)
-                c, _s = csv_paket(B, p, ver=ver)
-                w("3_Bestellliste/MoveEye_Bestellliste_%s_5-4_%s.csv" % (lx(p["name"], "de"), ver), c)
+                if not v6_nur(B):
+                    c, _s = csv_paket(B, p, ver=ver)
+                    w("3_Bestellliste/MoveEye_Bestellliste_%s_5-4_%s.csv" % (lx(p["name"], "de"), ver), c)
                 continue
             c, _s = csv_paket(B, p, ver=ver)
             w("3_Bestellliste/MoveEye_Bestellliste_%s_%s.csv" % (lx(p["name"], "de"), ver), c)
@@ -992,6 +1024,8 @@ def main():
         z.write(os.path.join(R, "docs", "Einrichtung_Raspberry_Pi.md"), sw + "Einrichtung_Raspberry_Pi.md")
         w("4_Software/INSTALLATION.txt", installation_txt(B, ver, os.path.basename(py), os.path.basename(zd), signiert))
         try:                                            # real-werkstatt-standalone: die Werkstatt «Bauen» als eine HTML-Datei
+            if v6_nur(B):                               # 08.12.2026: die Offline-Datei kennt nur 5.4 – bis sie v6 hat, nicht beilegen
+                raise RuntimeError("Offline-Werkstatt kennt nur Gehäuse 5.4 (nur v6 angeboten) – nicht beigelegt")
             sys.path.insert(0, os.path.join(R, "werkzeuge"))
             import werkstatt_html
             wv, wh = werkstatt_html.bauen(py)

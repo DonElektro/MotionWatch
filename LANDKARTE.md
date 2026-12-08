@@ -10,7 +10,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1826 Zeilen
+### `000_kopf_aenderungen.py` · 1828 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 
 ### `010_grundlagen.py` · 149 Zeilen
@@ -1361,7 +1361,7 @@ Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite
 ### `639vd_daten_v6_beta.py` · 11 Zeilen
 Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON HAND ÄNDERN.
 
-### `639w_gehaeuse.py` · 1631 Zeilen
+### `639w_gehaeuse.py` · 1630 Zeilen
 Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Einkauf · Drucken · Montage · Verkabeln · Software · Inbetriebnahme · Fehlersuche · Wartung, 3D-Werkstatt im Browser (three.js lokal, ohne Simulator), Varianten, «Mein Bau» pro Benutzer (/api/bau), Druckdateien (/build/datei, alle als ZIP), Knopf «Im Sim…
 - Funktionen: `zd_exec`, `geh_fk`, `geh_m3`, `geh_page`, `geh_render_off`, `geh_offline_html`, `geh_do`, `bau_var_clean`, `bau_mein_get`, `bau_mein_set`, `geh_preview`, `geh_druck_dir`, `geh_druck_namen`, `geh_transport_namen`, `geh_cache_dir`, `geh_cache_file`, `_geh_meta`, `geh_base_name`, `geh_druck_holen`, `geh_var_namen`, `geh_var_std`, `geh_zip_name`, `_gx_py`, `geh_liesmich`, `_geh_bg_fetch`, `geh_transport_liesmich`, `geh_alle_zip`, `geh_dl_page`, `geh_alle_name`, `bau3d_bytes`, `smalltv_routes`, `_help_geh`, `_geh_tk_more_bar`, `geh_quelle_sha`, `geh_check`, `bau_infos_veraltet`, `geh_selftest`, `geh_dl_selftest`
 - Routen: `/build`, `/case`, `/case/preview.png`, `/build/preview.png`, `/bau3d/<path:p>`, `/build/gehaeuse.glb`, `/build/gehaeuse_transport.glb`, `/build/qr.svg`, `/build/datei/<path:name>`, `/build/transport.zip`, `/build/alle.zip`, `/api/bau (POST)`, `/api/case (POST)`
@@ -1378,9 +1378,9 @@ Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (
 - Routen: `/build/platten.zip`
 - nutzt: 639w_gehaeuse (_geh_bg_fetch, geh_base_name, geh_dl_page, geh_druck_dir …)
 
-### `639wd_gehaeuse_v6_beta.py` · 734 Zeilen
+### `639wd_gehaeuse_v6_beta.py` · 847 Zeilen
 Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP.
-- Funktionen: `zd_exec`, `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_std`, `_geh_page_v6`, `smalltv_routes`, `_help6`, `geh6_selftest`
+- Funktionen: `zd_exec`, `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_nur`, `geh6_pakete`, `geh6_std`, `_geh_page_v6`, `smalltv_routes`, `_help6`, `geh6_selftest`
 - Routen: `/build/gehaeuse_v6_beta.glb`, `/api/v6beta`, `/build/v6beta.zip`, `/build/v6beta/datei/<path:name>`
 - nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 639zzb_piper_stimme (piper_check_file)
 

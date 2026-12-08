@@ -1947,6 +1947,12 @@
   "it": "%s · %s – %d min",
   "rm": "%s · %s – %d min."
  },
+ "%s · CHF %.2f": {
+  "en": "%s · CHF %.2f",
+  "fr": "%s · CHF %.2f",
+  "it": "%s · CHF %.2f",
+  "rm": "%s · CHF %.2f"
+ },
  "%s · KI: %s · %s": {
   "en": "%s · AI: %s · %s",
   "fr": "%s · IA : %s · %s",
@@ -6950,6 +6956,12 @@
   "it": "Belvederi",
   "rm": "Puncts da vista"
  },
+ "Autark": {
+  "en": "Autonomous",
+  "fr": "Autonome",
+  "it": "Autonomo",
+  "rm": "Autarc"
+ },
  "Auto": {
   "en": "Auto",
   "fr": "Auto",
@@ -7313,6 +7325,12 @@
   "fr": "Batte de baseball",
   "it": "Mazza da baseball",
   "rm": "Bastun da baseball"
+ },
+ "Basis": {
+  "en": "Basic",
+  "fr": "Base",
+  "it": "Base",
+  "rm": "Basa"
  },
  "Bastelgarage 420032": {
   "en": "Bastelgarage 420032",
@@ -18013,6 +18031,12 @@
   "it": "Acquisti v6 beta (solo ciò che è nuovo)",
   "rm": "Cumpras v6 beta (mo quai ch'è nov)"
  },
+ "Einkauf v6 – alles für ein Gerät": {
+  "en": "Shopping v6 – everything for one device",
+  "fr": "Achats v6 – tout pour un appareil",
+  "it": "Acquisti v6 – tutto per un apparecchio",
+  "rm": "Cumpras v6 – tut per in apparat"
+ },
  "Einklappen / aufklappen": {
   "en": "Collapse / expand",
   "fr": "Replier / déplier",
@@ -22346,6 +22370,12 @@
   "fr": "Boîtier v5.1 en 3D : tourner, éclater, montage pas à pas",
   "it": "Custodia v5.1 in 3D: ruotare, esplodere, montaggio passo per passo",
   "rm": "Chascha v5.1 en 3D: rotar, decumponer, muntadi pass per pass"
+ },
+ "Gehäuse v6": {
+  "en": "Case v6",
+  "fr": "Boîtier v6",
+  "it": "Custodia v6",
+  "rm": "Chascha v6"
  },
  "Geisterläufer: der eigene beste Weg läuft als Geist mit": {
   "en": "Ghost runner: your own best path runs along as a ghost",
@@ -31035,6 +31065,18 @@
   "rm": "Cumpass: curs {kurs}°. Tegna la marca melna en il mez – si per il couloir.",
   "?": "rm: Nebel-Hilfe 29.11.2026 (Korrekturlesen)"
  },
+ "Komplett": {
+  "en": "Complete",
+  "fr": "Complet",
+  "it": "Completo",
+  "rm": "Cumplet"
+ },
+ "Komplett mit Akku (Geekworm X1206, 4 × 21700) und Ladequelle (12-V-Netzteil an der GX16, 9–18 V; Solar über Regler als Extra)": {
+  "en": "Complete with battery (Geekworm X1206, 4 × 21700) and charging source (12 V power supply at the GX16, 9–18 V; solar via a controller as an extra)",
+  "fr": "Complet avec batterie (Geekworm X1206, 4 × 21700) et source de charge (alimentation 12 V sur la GX16, 9–18 V ; solaire via régulateur en option)",
+  "it": "Completo con batteria (Geekworm X1206, 4 × 21700) e fonte di ricarica (alimentatore 12 V alla GX16, 9–18 V; solare tramite regolatore come extra)",
+  "rm": "Cumplet cun accu (Geekworm X1206, 4 × 21700) e funtauna da chargiar (alimentaziun 12 V a la GX16, 9–18 V; solar via regulatur sco extra)"
+ },
  "Konnte die Firewall-Freigabe nicht starten.": {
   "en": "Could not start the firewall rule.",
   "fr": "Impossible de lancer l’autorisation du pare-feu.",
@@ -31088,6 +31130,12 @@
   "fr": "Tête tournée de %d°",
   "it": "Testa girata di %d°",
   "rm": "Chau volvì %d°"
+ },
+ "Kopf + Wärmebild: Pi 5, Kopfkamera NoIR, Thermal-90, Schwenk-/Neigekopf, Licht weiss + IR, PIR, Lagesensor, Tasten, Status-LED; Unterteil v5.3 mit Stopfen, 12-V-Netzteil": {
+  "en": "Head + thermal: Pi 5, head camera NoIR, Thermal-90, pan/tilt head, white + IR light, PIR, motion sensor, buttons, status LED; lower part v5.3 with plugs, 12 V power supply",
+  "fr": "Tête + thermique : Pi 5, caméra NoIR de la tête, Thermal-90, tête pan/tilt, lumière blanche + IR, PIR, capteur de position, boutons, LED d'état ; partie inférieure v5.3 avec bouchons, alimentation 12 V",
+  "it": "Testa + termocamera: Pi 5, telecamera NoIR della testa, Thermal-90, testa pan/tilt, luce bianca + IR, PIR, sensore di posizione, pulsanti, LED di stato; parte inferiore v5.3 con tappi, alimentatore 12 V",
+  "rm": "Chau + camera termica: Pi 5, camera NoIR dal chau, Thermal-90, chau pan/tilt, glisch alva + IR, PIR, sensur da posiziun, buttuns, LED da status; part sut v5.3 cun tappuns, alimentaziun 12 V"
  },
  "Kopf dreht zu Verdächtigem, der Mover fährt dann langsamer": {
   "en": "Head turns to suspicious things, the mover then drives slower",
@@ -32298,6 +32346,12 @@
   "fr": "Haut-parleur 41 mm, 4 Ω",
   "it": "Altoparlante 41 mm, 4 Ω",
   "rm": "Autpledader 41 mm, 4 Ω"
+ },
+ "Lautsprecher rund 40mm 4 Ohm": {
+  "en": "Lautsprecher rund 40mm 4 Ohm",
+  "fr": "Lautsprecher rund 40mm 4 Ohm",
+  "it": "Lautsprecher rund 40mm 4 Ohm",
+  "rm": "Lautsprecher rund 40mm 4 Ohm"
  },
  "Lautstärke am PC": {
   "en": "Volume on the PC",
@@ -35527,6 +35581,12 @@
   "fr": "Cercle de tir moyen, 100 ⚡ d’énergie (0.4 ⚡ par seconde).",
   "it": "Cerchio di tiro medio, 100 ⚡ di energia (0.4 ⚡ al secondo).",
   "rm": "Rintg da tutgar mesaun, 100 ⚡ energia (0.4 ⚡ per secunda)."
+ },
+ "Mobil": {
+  "en": "Mobile",
+  "fr": "Mobile",
+  "it": "Mobile",
+  "rm": "Mobil"
  },
  "Modell": {
   "en": "Model",
@@ -39963,6 +40023,12 @@
   "it": "OpenStreetMap non raggiungibile: mancano strade, bosco, acqua e recinzioni (nuovo tentativo al prossimo caricamento).",
   "rm": "OpenStreetMap betg cuntanschibel: vias, guaud, aua e saivs mancan (nov emprova cun il proxim chargiar)."
  },
+ "Optional (nicht in der Summe)": {
+  "en": "Optional (not in the total)",
+  "fr": "En option (hors total)",
+  "it": "Opzionale (non nel totale)",
+  "rm": "Opziunal (betg en il total)"
+ },
  "Options": {
   "en": "Options",
   "fr": "Options",
@@ -42935,6 +43001,12 @@
   "fr": "Tour :",
   "it": "Giro:",
   "rm": "Runda:"
+ },
+ "Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)": {
+  "en": "Round loudspeaker Ø 40 mm, 4 Ω, 3 W (e.g. XLY)",
+  "fr": "Haut-parleur rond Ø 40 mm, 4 Ω, 3 W (p. ex. XLY)",
+  "it": "Altoparlante rotondo Ø 40 mm, 4 Ω, 3 W (p. es. XLY)",
+  "rm": "Autpledader radund Ø 40 mm, 4 Ω, 3 W (p. ex. XLY)"
  },
  "Rundgang fertig – jederzeit wieder unter Mehr.": {
   "en": "Tour finished – any time again under More.",
@@ -45927,6 +45999,12 @@
   "fr": "Tu veux que je te montre un jour comment on assure ?",
   "it": "Vuoi che un giorno ti mostri come si assicura?",
   "rm": "Duai jau ta mussar ina giada co ch'ins assicurescha?"
+ },
+ "Solo": {
+  "en": "Solo",
+  "fr": "Solo",
+  "it": "Solo",
+  "rm": "Solo"
  },
  "Sommer": {
   "en": "Summer",
@@ -51262,6 +51340,12 @@
   "fr": "v5.3 / 5.4 (version précédente) : v5.2 + inserts filetés, trappe batterie, support, conduit d'air, serre-câbles",
   "it": "v5.3 / 5.4 (versione precedente): v5.2 + inserti filettati, sportello batteria, supporto, condotto d'aria, fermacavi",
   "rm": "v5.3 / 5.4 (versiun pli veglia): v5.2 + inserts da filet, portina da l'accu, tegnider, canal d'aria, distensiun dals cabels"
+ },
+ "v5.3 mit Weitwinkel-Kamera und IR-Modul 120°, Ton (Lautsprecher, Mikrofon), Sensoren (DS18B20, BME280), Relais; 12-V-Netzteil": {
+  "en": "v5.3 with wide-angle camera and IR module 120°, sound (speaker, microphone), sensors (DS18B20, BME280), relay; 12 V power supply",
+  "fr": "v5.3 avec caméra grand-angle et module IR 120°, son (haut-parleur, micro), capteurs (DS18B20, BME280), relais ; alimentation 12 V",
+  "it": "v5.3 con telecamera grandangolare e modulo IR 120°, audio (altoparlante, microfono), sensori (DS18B20, BME280), relè; alimentatore 12 V",
+  "rm": "v5.3 cun camera grondangul e modul IR 120°, tun (autpledader, microfon), sensors (DS18B20, BME280), relais; alimentaziun 12 V"
  },
  "v5.3: Einschmelzspitze M3 für den Lötkolben (z. B. ruthex), 220–230 °C für PETG": {
   "en": "v5.3: heat-set tip M3 for the soldering iron (e.g. ruthex), 220–230 °C for PETG",

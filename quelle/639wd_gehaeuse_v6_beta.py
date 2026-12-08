@@ -52,6 +52,10 @@ GEH6_TX = {   # English key: (de, fr, it, rm)
                                                      "Acquisti v6 (parti della custodia; elettronica come 5.4)", "Cumpras v6 (parts da la chascha; electronica sco 5.4)"),
     "Assembly v6 – short": ("Montage v6 – kurz", "Montage v6 – court", "Montaggio v6 – breve", "Muntascha v6 – curt"),
     "Print parts v6": ("Druckteile v6", "Pièces imprimées v6", "Pezzi stampati v6", "Parts stampadas v6"),
+    "Shopping v6 – everything for one device": ("Einkauf v6 – alles für ein Gerät", "Achats v6 – tout pour un appareil", "Acquisti v6 – tutto per un apparecchio",
+                                                "Cumpras v6 – tut per in apparat"),
+    "Optional (not in the total)": ("Optional (nicht in der Summe)", "En option (hors total)", "Opzionale (non nel totale)", "Opziunal (betg en il total)"),
+    "Case v6": ("Gehäuse v6", "Boîtier v6", "Custodia v6", "Chascha v6"),
     "not printed yet": ("noch nicht gedruckt", "pas encore imprimé", "non ancora stampata", "anc betg stampà"),
     "Measure before printing": ("Vor dem Druck nachmessen", "Mesurer avant d'imprimer", "Misurare prima di stampare", "Mesirar avant che stampar"),
     "Print files v6 beta": ("Druckdateien v6 Beta", "Fichiers d'impression v6 bêta", "File di stampa v6 beta", "Datotecas da stampa v6 beta"),
@@ -296,6 +300,7 @@ try {                                                     // F7 (Besitzer 08.12.
   if (S.std && localStorage.getItem("mwbau-geh-v6std") !== "1") { localStorage.setItem("mwbau-geh-v6std", "1"); if (g) localStorage.setItem("mwbau-geh", "v6"); }
   else if (g === "v5" || g === "v6") B.v6 = g === "v6";
 } catch (e) {}
+if (S.nur) { B.v6 = true; try { localStorage.setItem("mwbau-geh", "v6"); } catch (e) {} }   // 08.12.2026: 5.4 is not offered any more
 const V6T = (std, beta) => t(S.std ? std : beta);
 const mb = n => (Math.round(n / 1e5) / 10).toFixed(1).replace(".", gL() === "en" ? "." : ",");
 const pname = id => { const p = (D.teile || []).find(x => x.modell === id); return p ? p.nr + " " + gx(p.name) : gx((D.modell_namen || {})[id]) || id; };
@@ -311,6 +316,7 @@ function card(pane, id) {
 }
 function g6Choice() {
   let r = document.getElementById("g-case");
+  if (S.nur) { if (r) r.remove(); return; }                // 08.12.2026: only v6 - no choice
   if (!r) { r = el("div", "vrow noprint"); r.id = "g-case"; const vd = document.getElementById("g-vd"); vd.parentNode.insertBefore(r, vd); }
   r.textContent = ""; r.appendChild(el("b", "", t("Case")));
   const sg = el("span", "seg");
@@ -319,6 +325,7 @@ function g6Choice() {
   r.appendChild(sg);
 }
 function g6Set(on) {
+  if (S.nur && !on) return;                                // 08.12.2026: 5.4 is not offered any more
   B.v6 = !!on; B.sel6 = ""; B.step6 = 0; B.solo6 = "";
   try { localStorage.setItem("mwbau-geh", on ? "v6" : "v5"); } catch (e) {}
   if (on && B.mode) bv("mode", [""]);                    // 639wc: back to the whole model
@@ -353,6 +360,7 @@ function g6Parts() {
   c.appendChild(tb); c.appendChild(el("div", "mut", gx(D.ersetzt_nicht)));
 }
 function g6Buy() {
+  if (S.pak && S.pak.length) return g6BuyAll();
   const c = card("p-einkauf", "g6-einkauf"); c.appendChild(el("h2", "", V6T("Shopping v6 (case parts; electronics as 5.4)", "Shopping v6 beta (only what is new)")));
   c.appendChild(el("div", "mut", gx(D.einkauf_hinweis)));
   const tb = el("table", "gb"), hd = el("tr"); [t("Qty"), t("Name"), t("Price")].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
@@ -360,6 +368,34 @@ function g6Buy() {
   (D.einkauf || []).forEach(b => { sum += b.preis || 0; const tr = el("tr"), nm = el("td"); nm.appendChild(el("span", "", gx(b.name))); if (b.nr) nm.appendChild(el("div", "mut", b.nr));
     tr.append(el("td", "q", b.menge), nm, el("td", "r", (b.schaetzung ? "≈ " : "") + (Math.round(b.preis * 20) / 20).toFixed(2))); tb.appendChild(tr); });
   const tr = el("tr", "gh"), a = el("td", "", t("Total (estimate)")); a.colSpan = 2; tr.append(a, el("td", "r", "≈ CHF " + (Math.round(sum * 20) / 20).toFixed(2))); tb.appendChild(tr);
+  c.appendChild(tb); c.appendChild(el("div", "mut", t("≈ estimate")));
+}
+// 08.12.2026 (Besitzer): ONE complete list for a v6 device per package (basic list without «einkauf_ohne» + the v6 lines),
+// the same as the build kit (bausatz.py paket_zeilen) - computed by geh6_pakete() on the server
+function g6BuyAll() {
+  const c = card("p-einkauf", "g6-einkauf"); c.appendChild(el("h2", "", t("Shopping v6 – everything for one device")));
+  c.appendChild(el("div", "mut", gx(D.einkauf_hinweis)));
+  let k = ""; try { k = localStorage.getItem("mwbau-pak6") || ""; } catch (e) {}
+  const P = S.pak.find(p => p.id === k) || S.pak.find(p => p.id === "komplett") || S.pak[0];
+  const r = el("div", "vrow"), sg = el("span", "seg"); r.id = "g6-pak"; sg.style.cssText = "display:flex;max-width:100%";
+  S.pak.forEach(p => { const b = el("button", p.id === P.id ? "on" : "", gx(p.name) + " · CHF " + chf(p.summe)); b.type = "button"; b.id = "g6-pak-" + p.id; b.style.cssText = "flex:1 1 30%;white-space:normal;min-width:0";
+    b.onclick = () => { try { localStorage.setItem("mwbau-pak6", p.id); } catch (e) {} g6BuyAll(); }; sg.appendChild(b); });
+  r.appendChild(sg); c.appendChild(r); c.appendChild(el("div", "mut", gx(P.text)));
+  const G6 = Object.assign({}, GB.bom_gruppen || {}, {v6: S.grp6});
+  const tb = el("table", "gb"), hd = el("tr"); [t("Qty"), t("Name"), t("Price"), t("Search at")].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
+  tb.style.cssText = "width:100%;max-width:100%";
+  const row = (b, grp) => {
+    if (grp.g !== b.gruppe) { grp.g = b.gruppe; const tr = el("tr", "gh"), td = el("td", "", gx(G6[b.gruppe] || b.gruppe)); td.colSpan = 4; tr.appendChild(td); tb.appendChild(tr); }
+    const tr = el("tr"), nm = el("td"); nm.appendChild(el("span", "", gx(b.name))); if (b.nr) nm.appendChild(el("div", "mut", b.nr));
+    if (b.alt) nm.appendChild(el("div", "mut", t("Alternative") + ": " + gx(b.alt)));
+    const sl = el("td"); if (b.haendler) sl.appendChild(shopLinks(b));
+    nm.style.overflowWrap = sl.style.overflowWrap = "anywhere";     // Handy: lange Namen / Nummern umbrechen
+    tr.append(el("td", "q", b.menge), nm, el("td", "r", b.preis != null ? (b.schaetzung ? "≈ " : "") + chf(b.preis) : ""), sl); tb.appendChild(tr);
+  };
+  const g1 = {g: ""}; P.zeilen.forEach(b => row(b, g1));
+  const tr = el("tr", "gh"), a = el("td", "", t("Total (estimate)") + " · " + gx(P.name)); a.colSpan = 2; tr.append(a, el("td", "r", "≈ CHF " + chf(P.summe)), el("td")); tb.appendChild(tr);
+  if (P.extras.length) { const h = el("tr", "gh"), td = el("td", "", t("Optional (not in the total)")); td.colSpan = 4; h.appendChild(td); tb.appendChild(h);
+    const g2 = {g: "-"}; P.extras.forEach(b => { g2.g = b.gruppe; row(b, g2); }); }
   c.appendChild(tb); c.appendChild(el("div", "mut", t("≈ estimate")));
 }
 function g6Print() {
@@ -541,6 +577,39 @@ B.api.select6 = id => { B.sel6 = id || ""; B.step6 = 0; B.onSelect6 && B.onSelec
 """
 
 
+def geh6_nur():
+    """08.12.2026 (Besitzer): only v6 is offered (bau.json «gehaeuse_standard.aeltere.angeboten» false)"""
+    return geh6_std() and ((GEH_BAU.get("gehaeuse_standard") or {}).get("aeltere") or {}).get("angeboten") is False
+
+
+def geh6_pakete():
+    """08.12.2026 (Besitzer): the complete v6 list per package = the basic list of the package (bau.json «bom», «pakete») without
+    v6_beta.json «einkauf_ohne» + the v6 lines «einkauf» («ersetzt»: only where the replaced line is, «noch_offen»: not in the
+    total). The same as werkzeuge/bausatz.py paket_zeilen(B, p, D6) and werkstatt_v6.gd pakete()."""
+    BOM = {b_["id"]: b_ for b_ in GEH_BAU.get("bom") or []}
+    ohne = set(GEH6_BETA.get("einkauf_ohne") or [])
+    keys = ("id", "menge", "name", "nr", "preis", "schaetzung", "gruppe", "haendler", "suche", "alt", "optional")
+    out = []
+    for p_ in (GEH_BAU.get("pakete") or {}).get("liste") or []:
+        z_ = [BOM[i] for i in p_.get("bom") or [] if i in BOM]
+        x_ = [BOM[i] for i in p_.get("extras") or [] if i in BOM]
+        zi, xi = {b_["id"] for b_ in z_}, {b_["id"] for b_ in x_}
+        nz, nx = [], []
+        for e_ in GEH6_BETA.get("einkauf") or []:
+            r_ = e_.get("ersetzt")
+            if r_ and r_ not in zi | xi:
+                continue
+            e_ = dict(e_, id="v6_" + e_["id"], gruppe="v6")
+            (nx if e_.get("noch_offen") or (r_ and r_ in xi) else nz).append(e_)
+        z_ = [b_ for b_ in z_ if b_["id"] not in ohne] + nz
+        x_ = [b_ for b_ in x_ if b_["id"] not in ohne] + nx
+        cut = lambda L_: [{k_: b_[k_] for k_ in keys if k_ in b_} for b_ in L_]
+        out.append({"id": p_["id"], "name": p_.get("name"), "text": (GEH6_BETA.get("pakete_text") or {}).get(p_["id"]) or p_.get("text"),
+                    "zeilen": cut(z_), "extras": cut(x_),
+                    "summe": round(sum(b_.get("preis") or 0 for b_ in z_), 2)})
+    return out
+
+
 def geh6_std():
     """mw-v6standard: is v6 the standard case (bau.json «gehaeuse_standard», id «v6»)?"""
     return ((GEH_BAU.get("gehaeuse_standard") or {}).get("id") == "v6")
@@ -548,7 +617,8 @@ def geh6_std():
 
 def _geh_page_v6(*a, **k):                               # geh_page(off=…) (offline file) passes through; v6 stays out there
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "std": geh6_std(),
+    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "std": geh6_std(), "nur": geh6_nur(), "pak": geh6_pakete() if geh6_std() else [],
+            "grp6": {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"},
             "de": {k_: DE.get(k_, k_) for k_ in GEH6_KEYS}}
     off = (a[0] if a else None) or k.get("off")
     js = GEH6_JS.replace("/*GEH6DATA*/null", "null" if off else J(data), 1)
@@ -663,8 +733,43 @@ _HELP6_STD = {
           "La chascha pli veglia 5.4 resta tschernibla: sura en Construir «v6 (standard) · 5.4 (versiun pli veglia)». Guardar ina part "
           "sulettamain (v6 e 5.4): tutgar la part → «Mussar mo questa part» u tutgar duas giadas; «Tut las parts» porta enavos tut.",
 }
+# 08.12.2026 (Besitzer): only v6 is offered - without the sentences about 5.4, with the complete shopping list
+_HELP6_NUR = {
+    "de": "<b>Gehäuse v6:</b> Bauen zeigt das Gehäuse v6 im 3D, dazu Teile, Einkauf (eine vollständige Liste für ein Gerät, je Paket "
+          "Basis / Komplett / Autark mit Gesamtpreis), Drucken und Montage. Noch kein Teil ist gedruckt: zuerst ein Probestück drucken und vor "
+          "dem Druck die Höhe des X1206 mit Akkus, die Thermal-90-Platine, die Lampen (Lochbild der LED-Sterne) und die Kühler-Löcher am Pi "
+          "nachmessen. Die Druckdaten sind ein ZIP (ca. 19 MB): MoveEye holt es beim ersten Mal von GitHub und nimmt nur genau diese Datei "
+          "(Prüfsumme SHA-256). Ein Teil allein ansehen: Teil antippen → «Nur dieses Teil zeigen» oder Doppeltipp auf das Teil; «Alle Teile» "
+          "bringt alles zurück.",
+    "en": "<b>Case v6:</b> Build shows the case v6 in 3D, with parts, shopping (one complete list for a device, per package Basic / "
+          "Complete / Autonomous with the total price), printing and assembly. No part has been printed yet: print a test piece first and, "
+          "before printing, measure the height of the X1206 with its cells, the Thermal-90 board, the lamps (hole pattern of the LED stars) and "
+          "the cooler holes on the Pi. The print data are one ZIP (about 19 MB): MoveEye fetches it from GitHub the first time and only accepts "
+          "exactly this file (checksum SHA-256). To look at one part alone: tap it → «Show only this part» or double-tap the part; «All parts» "
+          "brings everything back.",
+    "fr": "<b>Boîtier v6 :</b> Construire montre le boîtier v6 en 3D, avec pièces, achats (une liste complète pour un appareil, par kit "
+          "Base / Complet / Autonome avec le prix total), impression et montage. Aucune pièce n'est encore imprimée : imprimer d'abord une "
+          "pièce d'essai et, avant l'impression, mesurer la hauteur du X1206 avec ses accus, la carte Thermal-90, les lampes (entraxe des "
+          "trous des étoiles LED) et les trous du refroidisseur sur le Pi. Les données d'impression sont un ZIP (env. 19 Mo) : MoveEye le "
+          "télécharge depuis GitHub la première fois et n'accepte qu'exactement ce fichier (somme de contrôle SHA-256). Voir une pièce seule : "
+          "toucher la pièce → «Afficher seulement cette pièce» ou la toucher deux fois ; «Toutes les pièces» ramène tout.",
+    "it": "<b>Custodia v6:</b> Costruire mostra la custodia v6 in 3D, con pezzi, acquisti (una lista completa per un apparecchio, per "
+          "pacchetto Base / Completo / Autonomo con il prezzo totale), stampa e montaggio. Nessun pezzo è ancora stampato: stampare prima un "
+          "pezzo di prova e, prima di stampare, misurare l'altezza dell'X1206 con le batterie, la scheda Thermal-90, le lampade (interasse dei "
+          "fori delle stelle LED) e i fori del dissipatore sul Pi. I dati di stampa sono uno ZIP (circa 19 MB): MoveEye lo scarica da GitHub la "
+          "prima volta e accetta solo esattamente questo file (checksum SHA-256). Vedere un pezzo da solo: toccarlo → «Mostra solo questo "
+          "pezzo» o toccarlo due volte; «Tutti i pezzi» riporta tutto.",
+    "rm": "<b>Chascha v6:</b> Construir mussa la chascha v6 en 3D, cun parts, cumpras (ina glista cumpletta per in apparat, per pachet "
+          "Basa / Cumplet / Autarc cun il pretsch total), stampar e muntascha. Anc nagina part n'è stampada: l'emprim stampar in toc d'emprova "
+          "e avant la stampa mesirar l'autezza dal X1206 cun ils accus, la platina Thermal-90, las lampas (distanza da las rusnas da las "
+          "stailas LED) e las rusnas dal sfradentader sin il Pi. Las datas da stampa èn in ZIP (circa 19 MB): MoveEye al chargia l'emprima "
+          "giada da GitHub e accepta mo exactamain questa datoteca (summa da controlla SHA-256). Guardar ina part sulettamain: tutgar la part "
+          "→ «Mussar mo questa part» u tutgar duas giadas; «Tut las parts» porta enavos tut.",
+}
 if (GEH_BAU.get("gehaeuse_standard") or {}).get("id") == "v6":
     _HELP6 = _HELP6_STD
+    if ((GEH_BAU.get("gehaeuse_standard") or {}).get("aeltere") or {}).get("angeboten") is False:
+        _HELP6 = _HELP6_NUR
 
 
 def _help6(doc, lang):
@@ -695,6 +800,14 @@ def geh6_selftest():
         _a = GEH_BAU["gehaeuse_standard"].get("aeltere") or {}
         assert _a.get("id") == "v5" and str(_a.get("version", "")).startswith("5.") and _a.get("version") == GEH_BAU.get("version_v5"), "5.4 stays as the older version"
         assert all(str((_a.get("name") or {}).get(L_, "")).strip() for L_ in ("de", "en", "fr", "it", "rm")), "older version: 5 languages"
+        # 08.12.2026: the complete v6 list per package (no line twice, every line priced, the total = the lines)
+        for p_ in geh6_pakete():
+            ids_ = [b_["id"] for b_ in p_["zeilen"] + p_["extras"]]
+            assert len(ids_) == len(set(ids_)) and not set(ids_) & set(B.get("einkauf_ohne") or []), ("package", p_["id"])
+            assert all(isinstance(b_.get("preis"), (int, float)) for b_ in p_["zeilen"]), ("price", p_["id"])
+            assert abs(p_["summe"] - sum(b_["preis"] for b_ in p_["zeilen"])) < 0.01 and any(b_["id"] == "pi5" for b_ in p_["zeilen"]), ("total", p_["id"])
+        if geh6_nur():
+            assert "S.nur" in GEH6_JS and 'id="case-v6"' in HELP_PAGE and "5.4" not in _HELP6["de"], "only v6 offered"
     assert re.fullmatch(r"[0-9a-f]{64}", GEH6_GLB["sha256"]) and GEH6_GLB["url"] == GEH6_PIN["url"].rsplit("/", 1)[0] + "/" + GEH6_GLB["datei"], "model pin"
     ids = {e["id"] for e in GEH6_M3["teile"]}
     assert {t_["modell"] for t_ in B["teile"]} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
@@ -725,7 +838,7 @@ def geh6_selftest():
             alt.append("gehaeuse_v6_beta.glb")
     if alt:
         return "WARNING – case v6 beta: %s differ from 639vd – werkzeuge/gehaeuse_v6_beta.py --daten (comes with the next MoveEye release)" % ", ".join(alt)
-    return "Build: case v6 %s (%d print parts, %d steps, ZIP %s pinned with SHA-256)" % ("standard, 5.4 older version" if geh6_std() else "beta next to 5.4",
+    return "Build: case v6 %s (%d print parts, %d steps, ZIP %s pinned with SHA-256)" % ("only (5.4 not offered)" if geh6_nur() else "standard, 5.4 older version" if geh6_std() else "beta next to 5.4",
                                                                                          len(B["teile"]), len(B["schritte"]), GEH6_PIN["tag"])
 
 

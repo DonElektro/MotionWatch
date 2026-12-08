@@ -1248,35 +1248,34 @@ _HELP_GEH = {
     "de": ('<section id="case" data-icon="🛠"><h2>Bauen</h2><p>Alles, um MoveEye selbst zu bauen, steht unter Mehr → <a href="/build"><b>Bauen</b></a> '
            '(früher «Gehäuse &amp; Bau»), in Reitern: Übersicht mit der <b>3D-Werkstatt</b> (drehen, zoomen, Explosion, durchsichtig, Innenleben, '
            'Teil antippen – läuft im Browser, ohne Simulator und ohne Internet), Teile, Einkauf (Preis-Schätzung, Händler-Suche, CSV, Drucken), '
-           'Drucken (pro Teil, Druckdateien einzeln oder alle), Montage (14 Schritte, animiert), Verkabeln (Plan mit Pins und Kanälen), Software, '
-           'Inbetriebnahme, Fehlersuche und Wartung. Oben die Variante (v5.1 / v5.2 / v5.3, mit / ohne Akku, mit / ohne Mover) und <b>«Mein Bau»</b>: '
+           'Drucken (pro Teil, Druckdateien einzeln oder alle), Montage (Schritt für Schritt), Verkabeln (Plan mit Pins und Kanälen), Software, '
+           'Inbetriebnahme, Fehlersuche und Wartung. <b>«Mein Bau»</b>: '
            'deine Checkliste, für dich auf dem Pi gespeichert. Mit verbundenem Simulator öffnet «Im Simulator ansehen» dasselbe im Simulator '
-           '(Mehr → Bauen). Vor dem Druck des Unterteils die Masse des UPS HAT (E) mit Akkus nachmessen.</p></section>\n'),
+           '(Mehr → Bauen).</p></section>\n'),
     "en": ('<section id="case" data-icon="🛠"><h2>Build</h2><p>Everything to build MoveEye yourself is under More → <a href="/build"><b>Build</b></a> '
            '(formerly «Case &amp; build»), in tabs: Overview with the <b>3D workshop</b> (turn, zoom, explode, see through, inside, tap a part – '
            'runs in the browser, no simulator and no internet needed), Parts, Shopping (price estimate, shop search, CSV, print), Printing (per part, '
-           'print files one by one or all), Assembly (14 steps, animated), Wiring (plan with pins and channels), Software, Commissioning, '
-           'Troubleshooting and Maintenance. At the top the variant (v5.1 / v5.2 / v5.3, with / without battery, with / without mover) and <b>«My build»</b>: '
-           'your checklist, saved for you on the Pi. With a connected simulator «View in the simulator» opens the same there (More → Build). '
-           'Before printing the lower part, measure the UPS HAT (E) with its cells.</p></section>\n'),
+           'print files one by one or all), Assembly (step by step), Wiring (plan with pins and channels), Software, Commissioning, '
+           'Troubleshooting and Maintenance. <b>«My build»</b>: '
+           'your checklist, saved for you on the Pi. With a connected simulator «View in the simulator» opens the same there (More → Build).</p></section>\n'),
     "fr": ('<section id="case" data-icon="🛠"><h2>Construire</h2><p>Tout pour construire MoveEye soi-même se trouve sous Plus → <a href="/build"><b>Construire</b></a> '
            '(avant «Boîtier et construction»), en onglets : Aperçu avec l\'<b>atelier 3D</b> (tourner, zoomer, éclater, transparent, intérieur, toucher '
            'une pièce – dans le navigateur, sans simulateur ni internet), Pièces, Achats (prix estimés, recherche, CSV, impression), Impression, '
-           'Montage (14 étapes animées), Câblage (plan avec broches et canaux), Logiciel, Mise en service, Dépannage et Entretien. En haut la '
-           'variante et <b>«Ma construction»</b> : ta liste, gardée pour toi sur le Pi. Avec un simulateur connecté, «Voir dans le simulateur» '
-           'ouvre la même chose (Plus → Construire). Avant d\'imprimer la partie inférieure, mesurer l\'UPS HAT (E) avec ses accus.</p></section>\n'),
+           'Montage (étape par étape), Câblage (plan avec broches et canaux), Logiciel, Mise en service, Dépannage et Entretien. '
+           '<b>«Ma construction»</b> : ta liste, gardée pour toi sur le Pi. Avec un simulateur connecté, «Voir dans le simulateur» '
+           'ouvre la même chose (Plus → Construire).</p></section>\n'),
     "it": ('<section id="case" data-icon="🛠"><h2>Costruire</h2><p>Tutto per costruire MoveEye da sé si trova in Altro → <a href="/build"><b>Costruire</b></a> '
            '(prima «Custodia e costruzione»), in schede: Panoramica con l\'<b>officina 3D</b> (ruotare, zoomare, esploso, trasparente, interno, '
            'toccare un pezzo – nel browser, senza simulatore né internet), Pezzi, Acquisti (prezzi stimati, ricerca, CSV, stampa), Stampa, '
-           'Montaggio (14 passi animati), Cablaggio (schema con pin e canali), Software, Messa in funzione, Risoluzione problemi e Manutenzione. '
-           'In alto la variante e <b>«La mia costruzione»</b>: la tua lista, salvata per te sul Pi. Con un simulatore collegato «Vedere nel '
-           'simulatore» apre lo stesso (Altro → Costruire). Prima di stampare la parte inferiore misurare l\'UPS HAT (E) con le batterie.</p></section>\n'),
+           'Montaggio (passo per passo), Cablaggio (schema con pin e canali), Software, Messa in funzione, Risoluzione problemi e Manutenzione. '
+           '<b>«La mia costruzione»</b>: la tua lista, salvata per te sul Pi. Con un simulatore collegato «Vedere nel '
+           'simulatore» apre lo stesso (Altro → Costruire).</p></section>\n'),
     "rm": ('<section id="case" data-icon="🛠"><h2>Construir</h2><p>Tut per construir sez MoveEye è sut Dapli → <a href="/build"><b>Construir</b></a> '
            '(pli baud «Chascha e construcziun»), en tabs: Survista cun l\'<b>ufficina 3D</b> (rotar, zoomar, explosiun, transparent, intern, '
            'tutgar ina part – en il navigatur, senza simulatur ed internet), Parts, Cumpras (pretschs stimads, tschertga, CSV, stampar), Stampar, '
-           'Muntadi (14 pass animads), Cablar (plan cun pins e chanals), Software, Messa en funcziun, Tschertgar sbagls e Mantegniment. '
-           'Sura la variante e <b>«Mia construcziun»</b>: tia glista, memorisada per tai sin il Pi. Cun in simulatur connectà avra «Guardar en il '
-           'simulatur» il medem (Dapli → Construir). Avant che stampar la part sut mesirar l\'UPS HAT (E) cun ils accus.</p></section>\n'),
+           'Muntadi (pass per pass), Cablar (plan cun pins e chanals), Software, Messa en funcziun, Tschertgar sbagls e Mantegniment. '
+           '<b>«Mia construcziun»</b>: tia glista, memorisada per tai sin il Pi. Cun in simulatur connectà avra «Guardar en il '
+           'simulatur» il medem (Dapli → Construir).</p></section>\n'),
 }
 
 

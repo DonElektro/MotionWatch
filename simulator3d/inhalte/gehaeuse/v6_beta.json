@@ -19,18 +19,18 @@
   "rm": "Chascha v6 (standard)"
  },
  "hinweis": {
-  "de": "Gehäuse v6 ist der Standard. Noch kein Teil ist gedruckt oder zusammengebaut – zuerst ein Probestück drucken (z. B. Teil 05). Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen). Das ältere Gehäuse 5.4 bleibt wählbar.",
-  "en": "Case v6 is the standard. No part has been printed or assembled yet – print a test piece first (e.g. part 05). Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi). The older case 5.4 stays selectable.",
-  "fr": "Le boîtier v6 est le standard. Aucune pièce n'a encore été imprimée ni assemblée – imprimer d'abord une pièce d'essai (p. ex. pièce 05). Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi). L'ancien boîtier 5.4 reste disponible.",
-  "it": "La custodia v6 è lo standard. Nessun pezzo è ancora stato stampato o montato – stampare prima un pezzo di prova (p. es. pezzo 05). Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi). La custodia precedente 5.4 resta selezionabile.",
-  "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi). La chascha pli veglia 5.4 resta tschernibla."
+  "de": "Gehäuse v6 ist der Standard. Noch kein Teil ist gedruckt oder zusammengebaut – zuerst ein Probestück drucken (z. B. Teil 05). Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen).",
+  "en": "Case v6 is the standard. No part has been printed or assembled yet – print a test piece first (e.g. part 05). Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi).",
+  "fr": "Le boîtier v6 est le standard. Aucune pièce n'a encore été imprimée ni assemblée – imprimer d'abord une pièce d'essai (p. ex. pièce 05). Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi).",
+  "it": "La custodia v6 è lo standard. Nessun pezzo è ancora stato stampato o montato – stampare prima un pezzo di prova (p. es. pezzo 05). Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi).",
+  "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi)."
  },
  "ersetzt_nicht": {
-  "de": "Elektronik wie Gehäuse 5.3 / 5.4 (Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren). Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung gelten für v6 und 5.4 gleich.",
-  "en": "Electronics as in case 5.3 / 5.4 (Pi 5, X1206, cameras, servos, PCA9685, speaker, sensors). Wiring, software, commissioning, troubleshooting and maintenance are the same for v6 and 5.4.",
-  "fr": "Électronique comme le boîtier 5.3 / 5.4 (Pi 5, X1206, caméras, servos, PCA9685, haut-parleur, capteurs). Câblage, logiciel, mise en service, dépannage et entretien sont les mêmes pour v6 et 5.4.",
-  "it": "Elettronica come la custodia 5.3 / 5.4 (Pi 5, X1206, fotocamere, servo, PCA9685, altoparlante, sensori). Cablaggio, software, messa in servizio, ricerca guasti e manutenzione sono uguali per v6 e 5.4.",
-  "rm": "Electronica sco la chascha 5.3 / 5.4 (Pi 5, X1206, cameras, servos, PCA9685, autpledader, sensors). Cablar, software, messa en funcziun, tschertga da sbagls e mantegniment èn medem per v6 e 5.4."
+  "de": "Elektronik wie Gehäuse 5.3 / 5.4 (Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren). Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung: die Reiter in Bauen.",
+  "en": "Electronics as in case 5.3 / 5.4 (Pi 5, X1206, cameras, servos, PCA9685, speaker, sensors). Wiring, software, commissioning, troubleshooting and maintenance: the tabs in Build.",
+  "fr": "Électronique comme le boîtier 5.3 / 5.4 (Pi 5, X1206, caméras, servos, PCA9685, haut-parleur, capteurs). Câblage, logiciel, mise en service, dépannage et entretien : les onglets de Construire.",
+  "it": "Elettronica come la custodia 5.3 / 5.4 (Pi 5, X1206, fotocamere, servo, PCA9685, altoparlante, sensori). Cablaggio, software, messa in servizio, ricerca guasti e manutenzione: le schede in Costruire.",
+  "rm": "Electronica sco la chascha 5.3 / 5.4 (Pi 5, X1206, cameras, servos, PCA9685, autpledader, sensors). Cablar, software, messa en funcziun, tschertga da sbagls e mantegniment: ils registers en Construir."
  },
  "masse": {
   "de": "Unterteil aussen 180,5 × 137 × 94 mm (ohne Kopf), Kopf 66 × 64 mm, Bauraum aller Teile ≤ 220 × 220 mm",
@@ -1049,7 +1049,8 @@
     "rm": "Ventilatur axial 30 × 30 × 7,5, 5 V, 4 pols vi da FAN dal Pi 5 (distanza 24, Ø3,3) – mo sch'el n'è betg avant maun"
    },
    "schaetzung": true,
-   "wenn_nicht_vorhanden": true
+   "wenn_nicht_vorhanden": true,
+   "ersetzt": "cooler"
   },
   {
    "id": "hohlbuchse",
@@ -1062,7 +1063,8 @@
     "fr": "Embase jack DC 5,5 / 2,1 mm avec écrou et capuchon caoutchouc, ≥ 3 A (au lieu du GX16 ; dans la zone de perçage arrière)",
     "it": "Presa jack DC da pannello 5,5 / 2,1 mm con dado e cappuccio in gomma, ≥ 3 A (invece del GX16; nella zona da forare dietro)",
     "rm": "Bischla DC da montar 5,5 / 2,1 mm cun mutter e chapitscha da gumma, ≥ 3 A (empè dal GX16; en la surfatscha da forar davos)"
-   }
+   },
+   "ersetzt": "gx16"
   },
   {
    "id": "taster3",
@@ -1075,7 +1077,8 @@
     "fr": "Bouton-poussoir 12 mm, IP67, à fermeture : marche/arrêt (PSW du X1206), « Protection » (GPIO 12), réserve – dans la zone de perçage arrière",
     "it": "Pulsante 12 mm, IP67, normalmente aperto: acceso/spento (PSW dell'X1206), «Protezione» (GPIO 12), riserva – nella zona da forare dietro",
     "rm": "Buttun 12 mm, IP67, serrader: en/ora (PSW dal X1206), «Protecziun» (GPIO 12), reserva – en la surfatscha da forar davos"
-   }
+   },
+   "ersetzt": "taster"
   },
   {
    "id": "rgbled",
@@ -1088,7 +1091,8 @@
     "fr": "LED de charge RVB 5 mm diffuse, cathode commune + résistances 150 / 47 / 47 Ω (au lieu de la LED de charge 3 mm)",
     "it": "LED di carica RGB 5 mm diffuso, catodo comune + resistenze 150 / 47 / 47 Ω (invece del LED di carica 3 mm)",
     "rm": "LED da chargiar RGB 5 mm diffusa, catoda cuminaivla + resistenzas 150 / 47 / 47 Ω (empè da la LED da chargiar 3 mm)"
-   }
+   },
+   "ersetzt": "chled"
   },
   {
    "id": "vorwid",
@@ -1101,22 +1105,23 @@
     "fr": "Résistance série pour les étoiles LED (blanc, IR) – valeur selon la fiche technique de l'étoile (encore ouvert)",
     "it": "Resistenza in serie per le stelle LED (bianca, IR) – valore secondo la scheda tecnica della stella (ancora aperto)",
     "rm": "Resistenza en seria per las stailas LED (alva, IR) – valur tenor la fegl da datas da la staila (anc avert)"
-   }
+   },
+   "ersetzt": "res"
   },
   {
    "id": "spk6",
    "menge": "1",
-   "nr": "Reichelt VIS SC 4.7ND-4 · RS 431-8715",
-   "preis": 9,
+   "nr": "Reichelt / Conrad (runder Lautsprecher Ø 40 mm)",
+   "preis": 6,
    "schaetzung": true,
    "name": {
-    "de": "Lautsprecher – wird noch geklärt, noch nicht bestellen (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm passt nach dem Modell nicht in den Ring Ø41,6; Reichelt VIS SC 4.7ND-4, sonst RS)",
-    "en": "Loudspeaker – still being clarified, do not order yet (Visaton SC 4.7 ND, 4 Ω, 70.5 × 41.5 × 27.5 mm does not fit the Ø41.6 ring according to the model; Reichelt VIS SC 4.7ND-4, otherwise RS)",
-    "fr": "Haut-parleur – encore à clarifier, ne pas encore commander (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm n'entre pas dans l'anneau Ø41,6 selon le modèle ; Reichelt VIS SC 4.7ND-4, sinon RS)",
-    "it": "Altoparlante – ancora da chiarire, non ordinare ancora (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm secondo il modello non entra nell'anello Ø41,6; Reichelt VIS SC 4.7ND-4, altrimenti RS)",
-    "rm": "Autpledader – vegn anc sclerì, anc betg empustar (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm na va tenor il model betg en il rinch Ø41,6; Reichelt VIS SC 4.7ND-4, uschiglio RS)"
+    "de": "Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)",
+    "en": "Round loudspeaker Ø 40 mm, 4 Ω, 3 W (e.g. XLY)",
+    "fr": "Haut-parleur rond Ø 40 mm, 4 Ω, 3 W (p. ex. XLY)",
+    "it": "Altoparlante rotondo Ø 40 mm, 4 Ω, 3 W (p. es. XLY)",
+    "rm": "Autpledader radund Ø 40 mm, 4 Ω, 3 W (p. ex. XLY)"
    },
-   "noch_offen": true
+   "ersetzt": "spk"
   },
   {
    "id": "asa",
@@ -1190,11 +1195,11 @@
   }
  ],
  "einkauf_hinweis": {
-  "de": "Für v6: diese Liste zusätzlich zur Grundliste (Elektronik) bestellen. Aus der Grundliste bei v6 NICHT bestellen: Scheinwerfer-Module Ø 18,8 und ihre Vorwiderstände, Active Cooler, GX16-Buchse, Lade-LED 3 mm, Ein/Aus-Taster und die 2 Taster v5.2 (hier 3 Taster), MPU-6050, BME280, Relais + M12-Verschraubung, microSD-Verlängerung, IR-LED 5 mm, Gewindeeinsätze, Stativschraube, Moosgummi und Schraubensatz von 5.x (hier die v6-Zeilen), Lautsprecher (hier mit Bezugsquelle). Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). PETG ca. 0,44 kg (Grundliste). Netzteil 12 V / Ladequelle und Solar-Regler mit Hohlstecker 5,5 / 2,1 statt GX16 (hier die v6-Zeilen). Lautsprecher: wird noch geklärt.",
-  "en": "For v6: order this list in addition to the basic list (electronics). Do NOT order from the basic list for v6: spotlight modules Ø 18.8 and their series resistors, Active Cooler, GX16 socket, 3 mm charge LED, on/off button and the 2 buttons of v5.2 (here 3 buttons), MPU-6050, BME280, relay + M12 cable gland, microSD extension, 5 mm IR LED, threaded inserts, tripod screw, foam rubber and screw set of 5.x (here the v6 lines), loudspeaker (here with source). Prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). PETG about 0.44 kg (basic list). 12 V power supply / charging source and solar controller with DC plug 5.5 / 2.1 instead of GX16 (here the v6 lines). Loudspeaker: still being clarified.",
-  "fr": "Pour v6 : commander cette liste en plus de la liste de base (électronique). NE PAS commander de la liste de base pour v6 : modules projecteur Ø 18,8 et leurs résistances, Active Cooler, embase GX16, LED de charge 3 mm, bouton marche/arrêt et les 2 boutons de la v5.2 (ici 3 boutons), MPU-6050, BME280, relais + presse-étoupe M12, rallonge microSD, LED IR 5 mm, inserts filetés, vis de trépied, caoutchouc mousse et jeu de vis de 5.x (ici les lignes v6), haut-parleur (ici avec source). Prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). PETG env. 0,44 kg (liste de base). Alimentation 12 V / source de charge et régulateur solaire avec jack DC 5,5 / 2,1 au lieu du GX16 (ici les lignes v6). Haut-parleur : encore à clarifier.",
-  "it": "Per la v6: ordinare questa lista in aggiunta alla lista di base (elettronica). NON ordinare dalla lista di base per la v6: moduli faro Ø 18,8 e le loro resistenze, Active Cooler, presa GX16, LED di carica 3 mm, pulsante acceso/spento e i 2 pulsanti della v5.2 (qui 3 pulsanti), MPU-6050, BME280, relè + pressacavo M12, prolunga microSD, LED IR 5 mm, inserti filettati, vite per treppiede, gomma espansa e set di viti della 5.x (qui le righe v6), altoparlante (qui con fornitore). Prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). PETG circa 0,44 kg (lista di base). Alimentatore 12 V / fonte di ricarica e regolatore solare con jack DC 5,5 / 2,1 invece del GX16 (qui le righe v6). Altoparlante: ancora da chiarire.",
-  "rm": "Per v6: empustar questa glista ultra da la glista da basa (electronica). Betg empustar da la glista da basa per v6: moduls da reflectur Ø 18,8 e lur resistenzas, Active Cooler, bischla GX16, LED da chargiar 3 mm, buttun en/ora ed ils 2 buttuns da la v5.2 (qua 3 buttuns), MPU-6050, BME280, relais + passacabel M12, prolungaziun microSD, LED IR 5 mm, inserts da filet, scrauv da stativ, gumma da spema e set da scrauvs da 5.x (qua las lingias v6), autpledader (qua cun funtauna). Pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). PETG circa 0,44 kg (glista da basa). Alimentaziun 12 V / funtauna da chargiar e regulatur solar cun stecker DC 5,5 / 2,1 empè dal GX16 (qua las lingias v6). Autpledader: vegn anc sclerì."
+  "de": "Alles für ein Gerät mit Gehäuse v6 in einer Liste: Elektronik und Gehäuseteile, je Paket (Basis / Komplett / Autark). Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). Filament: PETG ca. 0,44 kg, dazu ASA und TPU.",
+  "en": "Everything for a device with case v6 in one list: electronics and case parts, per package (Basic / Complete / Autonomous). Prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). Filament: PETG about 0.44 kg, plus ASA and TPU.",
+  "fr": "Tout pour un appareil avec le boîtier v6 en une liste : électronique et pièces du boîtier, par kit (Base / Complet / Autonome). Prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). Filament : PETG env. 0,44 kg, plus ASA et TPU.",
+  "it": "Tutto per un apparecchio con la custodia v6 in una lista: elettronica e parti della custodia, per pacchetto (Base / Completo / Autonomo). Prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). Filamento: PETG circa 0,44 kg, più ASA e TPU.",
+  "rm": "Tut per in apparat cun la chascha v6 en ina glista: electronica e parts da la chascha, per pachet (Basa / Cumplet / Autarc). Pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). Filament: PETG circa 0,44 kg, ultra da quai ASA e TPU."
  },
  "schritte": [
   {
@@ -1606,5 +1611,28 @@
   "lader12",
   "solarreg"
  ],
- "_einkauf_ohne_hinweis": "Entscheid des Besitzers 08.12.2026 (F8): Einträge der Grundliste (bau.json «bom»), die bei v6 NICHT bestellt werden (ersetzt durch eine Zeile in «einkauf» oder bei v6 nicht gebraucht). Die 5.4-Liste bleibt unverändert. «ersetzt» an einer einkauf-Zeile: sie steht nur in den Paketen, die den ersetzten Eintrag haben, an seiner Stelle (z. B. Netzteil nur ohne Akku, Ladequelle und Solar-Regler nur mit Akku; Besitzer 08.12.2026 12:15). «noch_offen»: nicht in der Summe (noch nicht bestellen)."
+ "_einkauf_ohne_hinweis": "Entscheid des Besitzers 08.12.2026 (F8): Einträge der Grundliste (bau.json «bom»), die bei v6 NICHT bestellt werden (ersetzt durch eine Zeile in «einkauf» oder bei v6 nicht gebraucht). Die 5.4-Liste bleibt unverändert. «ersetzt» an einer einkauf-Zeile: sie steht nur in den Paketen, die den ersetzten Eintrag haben, an seiner Stelle (z. B. Netzteil nur ohne Akku, Ladequelle und Solar-Regler nur mit Akku; Besitzer 08.12.2026 12:15). «noch_offen»: nicht in der Summe (noch nicht bestellen).",
+ "pakete_text": {
+  "basis": {
+   "de": "Kopf + Wärmebild: Pi 5, Kopfkamera NoIR, Thermal-90, Schwenk-/Neigekopf, Scheinwerfer weiss + IR (Alu-Klotz), PIR, 3 Tasten, Status-LED; Gehäuse v6, 12-V-Netzteil",
+   "en": "Head + thermal camera: Pi 5, head camera NoIR, Thermal-90, pan/tilt head, spotlights white + IR (aluminium block), PIR, 3 buttons, status LED; case v6, 12 V power supply",
+   "fr": "Tête + caméra thermique : Pi 5, caméra de tête NoIR, Thermal-90, tête pan/tilt, projecteurs blanc + IR (bloc alu), PIR, 3 boutons, LED d'état ; boîtier v6, alimentation 12 V",
+   "it": "Testa + termocamera: Pi 5, fotocamera di testa NoIR, Thermal-90, testa pan/tilt, fari bianco + IR (blocco in alluminio), PIR, 3 pulsanti, LED di stato; custodia v6, alimentatore 12 V",
+   "rm": "Chau + camera termica: Pi 5, camera dal chau NoIR, Thermal-90, chau pan/tilt, reflecturs alv + IR (bloc d'alu), PIR, 3 buttuns, LED da status; chascha v6, alimentaziun 12 V"
+  },
+  "komplett": {
+   "de": "Basis + Weitwinkel-Kamera und IR-Modul 120°, Ton (Lautsprecher, Mikrofon), Temperaturfühler DS18B20; 12-V-Netzteil",
+   "en": "Basic + wide-angle camera and IR module 120°, sound (speaker, microphone), temperature probe DS18B20; 12 V power supply",
+   "fr": "Base + caméra grand angle et module IR 120°, son (haut-parleur, microphone), sonde de température DS18B20 ; alimentation 12 V",
+   "it": "Base + fotocamera grandangolare e modulo IR 120°, audio (altoparlante, microfono), sonda di temperatura DS18B20; alimentatore 12 V",
+   "rm": "Basa + camera da gronda vista e modul IR 120°, tun (autpledader, microfon), sonda da temperatura DS18B20; alimentaziun 12 V"
+  },
+  "autark": {
+   "de": "Komplett mit Akku (Geekworm X1206, 4 × 21700), RGB-Lade-LED und Ladequelle (12-V-Netzteil am Hohlstecker, 9–18 V; Solar über Regler als Extra)",
+   "en": "Complete with battery (Geekworm X1206, 4 × 21700), RGB charge LED and charging source (12 V power supply at the DC jack, 9–18 V; solar via a controller as an extra)",
+   "fr": "Complet avec batterie (Geekworm X1206, 4 × 21700), LED de charge RVB et source de charge (alimentation 12 V au jack DC, 9–18 V ; solaire via régulateur en option)",
+   "it": "Completo con batteria (Geekworm X1206, 4 × 21700), LED di carica RGB e fonte di ricarica (alimentatore 12 V al jack DC, 9–18 V; solare tramite regolatore come extra)",
+   "rm": "Cumplet cun accu (Geekworm X1206, 4 × 21700), LED da chargiar RGB e funtauna da chargiar (alimentaziun 12 V a la bischla DC, 9–18 V; solar via regulatur sco extra)"
+  }
+ }
 }

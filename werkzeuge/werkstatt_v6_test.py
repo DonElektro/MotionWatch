@@ -99,6 +99,7 @@ def main():
         ok(not str(ns["geh_einzel_selftest"]()).startswith("WARNING"), "Selbsttest 639wc (Einzelteil, Platten) unverändert")
         bau = json.load(open(os.path.join(REPO, "hardware", "gehaeuse", "bau.json"), encoding="utf-8"))
         std = (bau.get("gehaeuse_standard") or {}).get("id") == "v6"
+        nur = std and ((bau.get("gehaeuse_standard") or {}).get("aeltere") or {}).get("angeboten") is False   # 08.12.2026
         if std:
             ok(str(bau["version"]).startswith("6.") and ns["GEH_BAU"]["version"] == bau["version"] and str(bau.get("version_v5", "")).startswith("5.4"),
                "v6 ist der Standard: Gehäuse-Spur %s, ältere Version %s (bau.json = 639v)" % (bau["version"], bau.get("version_v5")))
@@ -152,6 +153,17 @@ def main():
         beta = ns["GEH6_BETA"]
         ok(beta == {k: v for k, v in json.load(open(os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse", "v6_beta.json"), encoding="utf-8")).items()
                     if not k.startswith("_")}, "MoveEye und Simulator haben dieselben v6-Daten")
+        if std:                                            # 08.12.2026: dieselbe vollständige v6-Liste wie der Bausatz (bausatz.py)
+            import bausatz
+            D6 = json.load(open(os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse", "v6_beta.json"), encoding="utf-8"))
+            mw = {p_["id"]: p_ for p_ in ns["geh6_pakete"]()}
+            for p_ in bau["pakete"]["liste"]:
+                z_, x_ = bausatz.paket_zeilen(bau, p_, D6)
+                m_ = mw.get(p_["id"]) or {}
+                ok([b_["id"] for b_ in z_] == [b_["id"] for b_ in m_.get("zeilen", [])] and [b_["id"] for b_ in x_] == [b_["id"] for b_ in m_.get("extras", [])]
+                   and abs(sum(b_.get("preis") or 0 for b_ in z_) - m_.get("summe", -1)) < 0.01,
+                   "Paket %s: MoveEye = Bausatz (%d Zeilen, CHF %.2f)" % (p_["id"], len(z_), m_.get("summe", -1)))
+                ok(not {b_["id"] for b_ in z_ + x_} & set(D6.get("einkauf_ohne") or []), "Paket %s: keine für v6 gestrichenen Teile" % p_["id"])
         CFG = ns["CFG"]
         CFG.update(https_extra=False, lang="de", tausch_free_gb=0.05, setup_done=True)
         assert ns["web_pw_set"](PW)[0]
@@ -248,14 +260,14 @@ def main():
                     ok(False, "fehlt im echten ZIP: " + n)
             ok(True, "alle %d angebotenen Dateien im echten ZIP" % len(ns["geh6_namen"]()))
         if not a.ohne_browser:
-            browser(ns, ws, a, ok, beta, std)
+            browser(ns, ws, a, ok, beta, std, nur)
     finally:
         shutil.rmtree(home, ignore_errors=True)
     print("Werkstatt v6 Beta: " + ("OK" if not fehler else "FEHLGESCHLAGEN (%d)" % len(fehler)))
     return 1 if fehler else 0
 
 
-def browser(ns, ws, a, ok, beta, std=False):
+def browser(ns, ws, a, ok, beta, std=False, nur=False):
     from werkzeug.serving import make_server
     httpd = make_server("127.0.0.1", 0, ws.app, threaded=True)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -279,7 +291,22 @@ def browser(ns, ws, a, ok, beta, std=False):
                     with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                         pg.evaluate("k => { langSet(k); }", "de")
                     pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info && LANG === 'de'", timeout=90000)
-                if std:                                            # mw-v6standard: v6 ab Werk, 5.4 als ältere Version wählbar
+                if nur:                                            # 08.12.2026: nur v6 – keine Auswahl, eine alte Wahl 5.4 wird v6
+                    pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)
+                    i6n = pg.evaluate("() => BV.api.v6info()")
+                    ok(pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case").count() == 0 and i6n["v5visible"] == 0,
+                       name + ": nur v6, keine Auswahl 5.4 / v6 (%d Teile)" % len(i6n["visible"]))
+                    pg.evaluate("() => { localStorage.setItem('mwbau-geh', 'v5'); localStorage.setItem('mwbau-geh-v6std', '1'); }")
+                    pg.reload(wait_until="domcontentloaded")
+                    pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)
+                    ok(pg.evaluate("document.body.classList.contains('v6')") and pg.evaluate("() => localStorage.getItem('mwbau-geh') === 'v6'"),
+                       name + ": gemerkte Wahl 5.4 wird v6")
+                    pg.evaluate("() => g6Set(false)")
+                    pg.wait_for_timeout(300)
+                    ok(pg.evaluate("document.body.classList.contains('v6')"), name + ": 5.4 lässt sich nicht mehr wählen")
+                    if a.bilder:
+                        pg.screenshot(path=os.path.join(a.bilder, "mw_%s_0_nur_v6.png" % name))
+                elif std:                                          # mw-v6standard: v6 ab Werk, 5.4 als ältere Version wählbar
                     pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)
                     i6s = pg.evaluate("() => BV.api.v6info()")
                     ok(pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case-v6.on").count() == 1 and i6s["v5visible"] == 0,
@@ -292,10 +319,10 @@ def browser(ns, ws, a, ok, beta, std=False):
                     pg.click("#g-case-v5")
                     pg.wait_for_timeout(500)
                 i5 = pg.evaluate("() => BV.api.v6info()")
-                ok(not pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case-v5.on").count() == 1 and i5["v5visible"] > 5 and (std or i5["loaded"] == 0),
+                ok(nur or not pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case-v5.on").count() == 1 and i5["v5visible"] > 5 and (std or i5["loaded"] == 0),
                    name + (": 5.4 (ältere Version) gewählt" if std else ": ab Werk Gehäuse 5.4") + " (%d Teile sichtbar)" % i5["v5visible"])
-                ok(pg.locator("#g6-warn").is_hidden(), name + ": kein v6-Hinweis bei 5.4")
-                if std:
+                ok(nur or pg.locator("#g6-warn").is_hidden(), name + ": kein v6-Hinweis bei 5.4")
+                if std and not nur:
                     ok(pg.inner_text("#g-ver").strip().startswith("5."), name + ": Kopf zeigt bei 5.4 eine Nummer 5.x (%s)" % pg.inner_text("#g-ver").strip()[:20])
                     pg.reload(wait_until="domcontentloaded")
                     pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info", timeout=90000)
@@ -309,9 +336,10 @@ def browser(ns, ws, a, ok, beta, std=False):
                        name + ": alte Wahl 5.4 einmal auf v6 umgestellt")
                     pg.click("#g-case-v5")
                     pg.wait_for_timeout(500)
-                if a.bilder:
+                if a.bilder and not nur:
                     pg.screenshot(path=os.path.join(a.bilder, "mw_%s_1_5-4.png" % name))
-                pg.click("#g-case-v6")
+                if not nur:
+                    pg.click("#g-case-v6")
                 pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)
                 pg.wait_for_timeout(400)
                 i6 = pg.evaluate("() => BV.api.v6info()")
@@ -367,13 +395,27 @@ def browser(ns, ws, a, ok, beta, std=False):
                     pg.screenshot(path=os.path.join(a.bilder, "mw_%s_4_montage.png" % name))
                 pg.evaluate("() => gTab('einkauf')")
                 ok(pg.locator("#g6-einkauf tr").count() >= len(beta["einkauf"]) and pg.locator("#g-buy").is_hidden(), name + ": Einkauf v6 statt 5.4")
+                if nur:                                            # 08.12.2026: EINE vollständige Liste je Paket mit Gesamtpreis
+                    pak = ns["geh6_pakete"]()
+                    ok(pg.locator("#g6-pak button").count() == len(pak) == 3, name + ": Einkauf: 3 Pakete zur Wahl")
+                    for p_ in pak:
+                        pg.click("#g6-pak-" + p_["id"])
+                        pg.wait_for_timeout(200)
+                        txt = pg.inner_text("#g6-einkauf")
+                        want = ("%.2f" % (round(p_["summe"] * 20) / 20))   # chf() rundet auf 5 Rappen
+                        ok(want in txt and "Raspberry Pi 5" in txt and "Hohlstecker" in txt and "BME280" not in txt and "GX16 4-polig" not in txt
+                           and pg.locator("#g6-einkauf tr").count() > 30,
+                           name + ": Paket %s – ganze Liste (%d Zeilen), Gesamt CHF %s" % (p_["id"], pg.locator("#g6-einkauf tr").count(), want))
+                    if a.bilder:
+                        pg.screenshot(path=os.path.join(a.bilder, "mw_%s_5_einkauf.png" % name), full_page=True)
                 pg.reload(wait_until="domcontentloaded")
                 pg.wait_for_function("() => window.BV_V6 > 10", timeout=90000)
                 ok(pg.evaluate("document.body.classList.contains('v6')"), name + ": Wahl bleibt nach dem Neuladen (dieser Browser)")
-                pg.click("#g-case-v5")
-                pg.wait_for_timeout(500)
-                i5b = pg.evaluate("() => BV.api.v6info()")
-                ok(not pg.evaluate("document.body.classList.contains('v6')") and i5b["v5visible"] > 5 and not i5b["visible"], name + ": zurück auf 5.4")
+                if not nur:
+                    pg.click("#g-case-v5")
+                    pg.wait_for_timeout(500)
+                    i5b = pg.evaluate("() => BV.api.v6info()")
+                    ok(not pg.evaluate("document.body.classList.contains('v6')") and i5b["v5visible"] > 5 and not i5b["visible"], name + ": zurück auf 5.4")
                 if name == "handy":
                     sw = pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                     ok(sw <= 1, name + ": Seite nicht breiter als das Handy (%d)" % sw)
@@ -381,15 +423,17 @@ def browser(ns, ws, a, ok, beta, std=False):
                         with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                             pg.evaluate("k => { langSet(k); }", L)
                         pg.wait_for_function("k => window.BV_READY > 0 && LANG === k", arg=L, timeout=90000)
-                        pg.click("#g-case-v6")
+                        if not nur:
+                            pg.click("#g-case-v6")
                         pg.wait_for_timeout(300)
-                        lab = pg.inner_text("#g-case-v6")
+                        lab = "standard" if nur else pg.inner_text("#g-case-v6")
                         wt = pg.inner_text("#g6-warn")
                         want = "standard" if std else {"fr": "bêta", "it": "beta", "rm": "betg testada", "en": "untested", "de": "ungetestet"}[L]
                         ok(want in lab.lower() and beta["hinweis"][L][:12] in wt, "%s: Auswahl und Hinweis in der Sprache (%s)" % (L, lab))
                         if a.bilder and L in ("fr", "rm"):
                             pg.screenshot(path=os.path.join(a.bilder, "mw_handy_sprache_%s.png" % L))
-                    pg.click("#g-case-v5")
+                    if not nur:
+                        pg.click("#g-case-v5")
                 ok(not fe, name + ": keine JS-Fehler" + (" – " + " | ".join(fe[:3]) if fe else ""))
                 ctx.close()
             br.close()

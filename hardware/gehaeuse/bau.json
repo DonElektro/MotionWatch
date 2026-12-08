@@ -4,7 +4,7 @@
  "version_v5": "5.4.1",
  "stand": "07.12.2026",
  "gehaeuse_standard": {
-  "_hinweis": "Gehäuse v6 ist der Standard (Auftrag des Besitzers 07.12.2026, VORBEREITET auf real-v6standard, noch nicht veröffentlicht). Die Daten von v6 (Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pin des Druck-ZIP) stehen in EINER Quelle: «daten» (5 Sprachen, auch vom Simulator gelesen; MoveEye bettet sie als Teil 639vd ein). Dieses bau.json bleibt die Quelle für alles, was v6 und 5.x teilen (Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche, Wartung, Sicherheit, Händler) und für das ältere Gehäuse 5.x (Teile, Druck, Montage, Varianten v5.1 / v5.2 / v5.3) – «aeltere» nennt dessen Stand. «variante_standard» (v53) gilt nur noch innerhalb von 5.x. Interne Namen (v6_beta.json, 639vd / 639wd, geh6-beta-N) bleiben vorerst.",
+  "_hinweis": "Gehäuse v6 ist der Standard (Auftrag des Besitzers 07.12.2026, VORBEREITET auf real-v6standard, noch nicht veröffentlicht). Die Daten von v6 (Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pin des Druck-ZIP) stehen in EINER Quelle: «daten» (5 Sprachen, auch vom Simulator gelesen; MoveEye bettet sie als Teil 639vd ein). Dieses bau.json bleibt die Quelle für alles, was v6 und 5.x teilen (Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche, Wartung, Sicherheit, Händler) und für das ältere Gehäuse 5.x (Teile, Druck, Montage, Varianten v5.1 / v5.2 / v5.3) – «aeltere» nennt dessen Stand. «variante_standard» (v53) gilt nur noch innerhalb von 5.x. «aeltere.angeboten» false (Besitzer 08.12.2026): 5.4 wird in «Bauen» (MoveEye, Simulator) und im Bausatz nicht mehr angeboten; die Daten bleiben (Grundliste, Quelle, Druckdateien). Interne Namen (v6_beta.json, 639vd / 639wd, geh6-beta-N) bleiben vorerst.",
   "id": "v6",
   "daten": "simulator3d/inhalte/gehaeuse/v6_beta.json",
   "quelle": "hardware/gehaeuse/Quellcode/v6/",
@@ -17,6 +17,7 @@
   },
   "aeltere": {
    "id": "v5",
+   "angeboten": false,
    "version": "5.4.1",
    "name": {
     "de": "5.4 (ältere Version)",
@@ -699,16 +700,16 @@
    "gruppe": "audio",
    "menge": "1×",
    "name": {
-    "de": "Lautsprecher 41 mm, 4 Ω",
-    "en": "Loudspeaker 41 mm, 4 Ω",
-    "fr": "Haut-parleur 41 mm, 4 Ω",
-    "it": "Altoparlante 41 mm, 4 Ω",
-    "rm": "Autpledader 41 mm, 4 Ω"
+    "de": "Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)",
+    "en": "Round loudspeaker Ø 40 mm, 4 Ω, 3 W (e.g. XLY)",
+    "fr": "Haut-parleur rond Ø 40 mm, 4 Ω, 3 W (p. ex. XLY)",
+    "it": "Altoparlante rotondo Ø 40 mm, 4 Ω, 3 W (p. es. XLY)",
+    "rm": "Autpledader radund Ø 40 mm, 4 Ω, 3 W (p. ex. XLY)"
    },
-   "nr": "Visaton SC 4.7 ND",
-   "preis": 8.9,
+   "nr": "",
+   "preis": 6,
    "haendler": "bastelgarage",
-   "suche": "Lautsprecher 4 Ohm 40mm"
+   "suche": "Lautsprecher rund 40mm 4 Ohm"
   },
   {
    "id": "pam",

@@ -177,37 +177,40 @@ def browser(ws, a, ok):
                     with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                         pg.evaluate("k => { langSet(k); }", "de")
                     pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info && LANG === 'de'", timeout=90000)
-                if pg.evaluate("() => document.body.classList.contains('v6')"):
-                    pg.click("#g-case-v5")
-                    pg.wait_for_timeout(300)
-                # ---- 5.4
-                n0 = pg.evaluate("() => BV.api.v6info().v5visible")
-                pg.evaluate("() => BV.api.select('servo1')")
-                pg.wait_for_timeout(200)
-                ok(pg.locator("#v-solo").is_visible() and "Doppeltipp" in pg.inner_text("#v3d-info"), name + ": 5.4 Pan-Servo angetippt – Knopf «Nur dieses Teil zeigen» + Hinweis Doppeltipp")
-                pg.click("#v-solo")
-                pg.wait_for_timeout(400)
-                e = pg.evaluate("() => BV.api.einzel()")
-                ok(e["mode"] == "teil" and e["visible"] == ["servo1"], name + ": 5.4 nur dieses Teil sichtbar (%s)" % e["visible"])
-                ok(pg.locator("#v-whole").is_visible() and "Alle Teile" in pg.inner_text("#v-whole") and "Alle Teile" in pg.inner_text("#v3d-info"),
-                   name + ": 5.4 Knopf «Alle Teile» bei der Ansicht und unter dem Bild")
-                bild(pg, a, "mw_%s_1_5-4_nur_pan-servo" % name)
-                pg.click("#v-whole")
-                pg.wait_for_timeout(400)
-                e = pg.evaluate("() => BV.api.einzel()")
-                n1 = pg.evaluate("() => BV.api.v6info().v5visible")
-                ok(e["mode"] == "" and n1 == n0 and n1 > 20, name + ": 5.4 «Alle Teile» – wieder alle %d Teile" % n1)
-                pt = treffer(pg, name, "() => !!BV.sel")
-                ok(pt is not None, name + ": 5.4 Tippen ins Bild trifft ein Teil")
-                if pt:
-                    s5 = pg.evaluate("() => BV.sel")
-                    dtap(pg, name, *pt)
+                nur = pg.evaluate("() => !!(window.G6 && G6.nur)")   # 08.12.2026: nur v6 – 5.4 wird nicht mehr angeboten (kein 5.4-Teil)
+                if not nur:
+                    if pg.evaluate("() => document.body.classList.contains('v6')"):
+                        pg.click("#g-case-v5")
+                        pg.wait_for_timeout(300)
+                    # ---- 5.4
+                    n0 = pg.evaluate("() => BV.api.v6info().v5visible")
+                    pg.evaluate("() => BV.api.select('servo1')")
+                    pg.wait_for_timeout(200)
+                    ok(pg.locator("#v-solo").is_visible() and "Doppeltipp" in pg.inner_text("#v3d-info"), name + ": 5.4 Pan-Servo angetippt – Knopf «Nur dieses Teil zeigen» + Hinweis Doppeltipp")
+                    pg.click("#v-solo")
+                    pg.wait_for_timeout(400)
                     e = pg.evaluate("() => BV.api.einzel()")
-                    ok(e["mode"] == "teil" and len(e["visible"]) == 1, name + ": 5.4 Doppeltipp – nur dieses Teil (%s, angetippt %s)" % (e["visible"], s5))
+                    ok(e["mode"] == "teil" and e["visible"] == ["servo1"], name + ": 5.4 nur dieses Teil sichtbar (%s)" % e["visible"])
+                    ok(pg.locator("#v-whole").is_visible() and "Alle Teile" in pg.inner_text("#v-whole") and "Alle Teile" in pg.inner_text("#v3d-info"),
+                       name + ": 5.4 Knopf «Alle Teile» bei der Ansicht und unter dem Bild")
+                    bild(pg, a, "mw_%s_1_5-4_nur_pan-servo" % name)
                     pg.click("#v-whole")
-                    pg.wait_for_timeout(300)
+                    pg.wait_for_timeout(400)
+                    e = pg.evaluate("() => BV.api.einzel()")
+                    n1 = pg.evaluate("() => BV.api.v6info().v5visible")
+                    ok(e["mode"] == "" and n1 == n0 and n1 > 20, name + ": 5.4 «Alle Teile» – wieder alle %d Teile" % n1)
+                    pt = treffer(pg, name, "() => !!BV.sel")
+                    ok(pt is not None, name + ": 5.4 Tippen ins Bild trifft ein Teil")
+                    if pt:
+                        s5 = pg.evaluate("() => BV.sel")
+                        dtap(pg, name, *pt)
+                        e = pg.evaluate("() => BV.api.einzel()")
+                        ok(e["mode"] == "teil" and len(e["visible"]) == 1, name + ": 5.4 Doppeltipp – nur dieses Teil (%s, angetippt %s)" % (e["visible"], s5))
+                        pg.click("#v-whole")
+                        pg.wait_for_timeout(300)
                 # ---- v6 beta
-                pg.click("#g-case-v6")
+                if not nur:
+                    pg.click("#g-case-v6")
                 pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)
                 pg.evaluate("() => { BV.inner = true; document.getElementById('v-inner').checked = true; BV.explode = 1; document.getElementById('v-exp').value = 1; bv('paint'); }")
                 pg.wait_for_timeout(300)
@@ -262,8 +265,9 @@ def browser(ws, a, ok):
                         if L == "rm":
                             bild(pg, a, "mw_handy_4_v6_rm")
                         pg.evaluate("() => g6Solo('')")
-                pg.click("#g-case-v5")
-                pg.wait_for_timeout(300)
+                if not nur:
+                    pg.click("#g-case-v5")
+                    pg.wait_for_timeout(300)
                 ok(not fe, name + ": keine JS-Fehler" + (" – " + " | ".join(fe[:3]) if fe else ""))
                 ctx.close()
             br.close()

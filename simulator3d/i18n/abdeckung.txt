@@ -1,15 +1,15 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9525 (Stellen: 13252)
-Übersetzt: en 9525, fr 9525, it 9525, rm 9525
+Texte gesamt: 9536 (Stellen: 13267)
+Übersetzt: en 9536, fr 9536, it 9536, rm 9536
 Unsicher markiert: 957
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 567 Stellen
-Nicht mehr im Code (noch in texte.json): 505
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 570 Stellen
+Nicht mehr im Code (noch in texte.json): 508
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35530, schlüssel 28351, keine Wörter 18409, index 12523, technisch 4569, doc 3258, einheit 395, log 239, html 214, englisch 152, stringname 137, pfad 132, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35721, schlüssel 28408, keine Wörter 18443, index 12548, technisch 4577, doc 3262, einheit 397, log 239, html 214, englisch 152, stringname 137, pfad 132, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
-  werkstatt_daten.gd       554     4
+  werkstatt_daten.gd       561     7
   main_einstellungen.gd    413    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
@@ -77,6 +77,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k6.gd                 51     0
   erkunden_gestalten.gd     50     3
   karte.gd                  49    10
+  werkstatt_v6.gd           48     2
   abenteuer_rucksack.gd     48     3
   draco.gd                  47     0
   scenes.gd                 47     0
@@ -84,7 +85,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   mwpc.gd                   46    12
   gamerules.gd              45     4
   horror_raetsel.gd         44     0
-  werkstatt_v6.gd           44     2
   symbole.gd                44     1
   ferienpark_leben.gd       43     2
   geo.gd                    43     9
@@ -1361,6 +1361,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   werkstatt_daten.gd:195  'Fertig'
   werkstatt_daten.gd:241  'ohne'
   werkstatt_daten.gd:254  'ohne'
+  werkstatt_daten.gd:1615  'ohne'
+  werkstatt_daten.gd:1675  'ohne'
+  werkstatt_daten.gd:1745  'ohne'
   abenteuer_stimme.gd:32  'an'
   abenteuer_stimme.gd:32  'aus'
   abenteuer_stimme.gd:34  'an'
@@ -1537,14 +1540,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:146  ' · Version '
   diagnose.gd:158  'MoveEye: '
   diagnose.gd:217  ' · QR'
-  werkstatt.gd:1253  'keine'
+  werkstatt.gd:1264  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:679  '&lang='
-  werkstatt_v6.gd:314  'keine'
-  werkstatt_v6.gd:455  'keine'
+  werkstatt_v6.gd:383  'keine'
+  werkstatt_v6.gd:577  'keine'
   bergtal_aussicht.gd:485  'von'
   bergtal_aussicht.gd:664  'von'
   bergtal_aussicht.gd:1287  'Abzeichen: '
