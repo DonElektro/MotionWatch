@@ -11,7 +11,9 @@ for _g in TK_GROUPS:
             if _s in _g[2]:
                 _g[2].remove(_s)
 
-_PX_TK_CH = {"ntfy": ("📲", "ntfy", ("notify_url", "ntfy_topics_on", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude")),   # 635d "webpush": ("🌐", "Web push (this device)", ()),
+# 635d: + the switch and the own names of the ntfy topics in the card ntfy
+_PX_TK_CH = {"ntfy": ("📲", "ntfy", ("notify_url", "ntfy_topics_on", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude")),
+             "webpush": ("🌐", "Web push (this device)", ()),
              "telegram": ("✈", "Telegram", ("telegram_token", "telegram_chat")), "pushover": ("🔔", "Pushover", ("pushover_user", "pushover_token", "pushover_emergency")),
              "email": ("✉", "E-mail", ("email_to",)), "webhook": ("🔗", "Webhook", ("notify_url",)), "sms": ("📱", "SMS", ())}
 _PX_TK_ORDER = ("ntfy", "webpush", "telegram", "pushover", "email", "webhook", "sms")

@@ -292,7 +292,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_57_0.zip"
-ZD_SHA256 = "9fe5f57724017c90c1e301498e866f2deda62f95a7e16e63d37e3bc2640625e7"
+ZD_SHA256 = "fb2151a42a20f369aa6b38fab71673aa1af9bf6d55e6062984d676486a26f9ec"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -54872,7 +54872,9 @@ for _g in TK_GROUPS:
 			if _s in _g[2]:
 				_g[2].remove(_s)
 
+
 _PX_TK_CH = {"ntfy": ("📲", "ntfy", ("notify_url", "ntfy_topics_on", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude")),
+			 "webpush": ("🌐", "Web push (this device)", ()),
 			 "telegram": ("✈", "Telegram", ("telegram_token", "telegram_chat")), "pushover": ("🔔", "Pushover", ("pushover_user", "pushover_token", "pushover_emergency")),
 			 "email": ("✉", "E-mail", ("email_to",)), "webhook": ("🔗", "Webhook", ("notify_url",)), "sms": ("📱", "SMS", ())}
 _PX_TK_ORDER = ("ntfy", "webpush", "telegram", "pushover", "email", "webhook", "sms")

@@ -212,6 +212,7 @@ def main():
         page = ns["WEB_PAGE"]
         ok("/api/ntfythemen" in page and "Subscribe topics" in page and "ntfy_topic_geraet" in page, "Seite: Karte «Themen abonnieren»")
         ok(any(t[1] == "ntfy_topics_on" for t in ns["TOGGLES"]) and "ntfy_topics_on" in ns["_PX_TK_CH"]["ntfy"][2], "Fenster: Schalter in der Karte ntfy")
+        ok(set(ns["_PX_TK_ORDER"]) <= set(ns["_PX_TK_CH"]), "Fenster: alle Karten der Kanäle noch da")
         ok(CFG.get("ntfy_topics_on") is True and ns["DEFAULTS"].get("ntfy_topics_on") is True, "ab Werk an")
         # ---- 5. never a topic in the log -----------------------------------------------------------------------------------
         CFG["notify_url"] = "http://127.0.0.1:1/" + TOPIC                     # nobody listens: the error path
