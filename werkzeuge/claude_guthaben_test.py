@@ -84,6 +84,7 @@ def main():
                 ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme=scheme,
                                      http_credentials={"username": user, "password": upw}, locale="de-CH")
                 ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
+                ctx.add_init_script("try{localStorage.setItem('mw-cc-top-open','1')}catch(e){}")   # 4.55: the upper block of the chat open (closed by default)
                 # the coach-mark tour (516, #g2-ov over everything) can start after K.weg() and would catch the taps: seen from the start
                 ctx.add_init_script("try{localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"guest\",\"settings\",\"rec\",\"history\","
                                     "\"sim\",\"protect\",\"zones\",\"cams\",\"place\",\"tools\"]')}catch(e){}")

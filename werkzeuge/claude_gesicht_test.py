@@ -96,6 +96,7 @@ def ctx_for(br, reduced=False):
     ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme="dark",
                          http_credentials={"username": "admin", "password": K.PW}, locale="de-CH", reduced_motion="reduce" if reduced else "no-preference")
     ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
+    ctx.add_init_script("try{localStorage.setItem('mw-cc-top-open','1')}catch(e){}")   # 4.55: the upper block of the chat open (closed by default)
     ctx.add_init_script(SS_JS)
     pg = ctx.new_page(); errs, dialogs = [], []
     pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -133,7 +134,7 @@ def teil_b(datei, tmp, bilder):
             ctx, pg, errs, dialogs = ctx_for(br)
             open_claude(pg, base)
             pg.locator("#cc-new").tap()
-            fb = pg.locator("#cc-face-btn")
+            fb = pg.locator("#cc-face-in")
             ok(fb.is_visible() and pg.locator("#cc-face").is_hidden() and pg.locator("#cc-read").input_value() == "off",
                "Umschalter 🙂 sichtbar, ab Werk Chat, Vorlesen aus")
             fb.tap()
@@ -247,7 +248,7 @@ def teil_b(datei, tmp, bilder):
             pg.reload(wait_until="domcontentloaded")
             pg.wait_for_selector("#cc-face", state="visible")
             ok(True, "nach dem Neuladen wieder das Gesicht (gemerkt)")
-            pg.locator("#cc-face-btn").tap()
+            pg.locator("#cc-face-in").tap()
             ok(pg.locator("#cc-face").is_hidden() and pg.locator("#cc-chat").is_visible() and pg.locator("#cc-read").input_value() == "off",
                "💬 -> wieder der Chat, Vorlesen wieder «aus»")
             n1 = len(cl.reqs)
@@ -261,7 +262,7 @@ def teil_b(datei, tmp, bilder):
             # reduced motion: only blinking and the mouth
             ctx, pg, errs, dialogs = ctx_for(br, reduced=True)
             open_claude(pg, base)
-            pg.locator("#cc-face-btn").tap()
+            pg.locator("#cc-face-in").tap()
             pg.wait_for_selector("#cc-face", state="visible", timeout=15000)
             pg.wait_for_timeout(300)
             i1 = pg.evaluate("() => window.MWFACE.info()"); pg.wait_for_timeout(3500); i2 = pg.evaluate("() => window.MWFACE.info()")
