@@ -281,6 +281,10 @@ def teil_b(datei, tmp, browser, bilder):
     p, base, op = K.start_mw(datei, tmp, "bcfg", cfg, model=False)
     try:
         api = lambda path, d=None, u="admin", pw=K.PW: K.http_api(op, base, path, d, u, pw)
+        # the recordings folder MoveEye really uses (storage_path / demo mode decide it, not record_dir): the alarm photo goes there too
+        rd = (api("/api/storage")[1] or {}).get("rec_dir") or rec
+        if os.path.abspath(rd) != os.path.abspath(rec):
+            os.makedirs(rd, exist_ok=True); shutil.copy(os.path.join(rec, REC), os.path.join(rd, REC))
         # ---- the video of the owner's example
         c, r = api("/api/claude/ask", {"q": "Kannst du mir das Video hier im Chat zur Verfügung stellen?"})
         cid_v = r.get("cid")
@@ -317,11 +321,11 @@ def teil_b(datei, tmp, browser, bilder):
         n0 = len(cl.reqs)
         c, r = api("/api/claude/form", {"cid": cid, "id": f[-1]["id"], "answer": {"sel": [[1], [0, 1], [0]], "own": ["", "", ""]}})
         conv = wait_job(api, cid); f = forms(conv)
-        ok(c == 200 and user_sent(cl, n0, "Wo zelten? → Am Fluss") and f[-1]["stage"] == "questions" and f[-1]["round"] == 2, "Runde 1 kam an, Runde 2 als Karte")
+        ok(c == 200 and user_sent(cl, n0, "Wo zelten? → Am Fluss") and f[-1]["stage"] == "questions" and f[-1]["round"] == 2, "Runde 1 kam an, Runde 2 als Karte (%d %s %s)" % (c, r.get("error"), [(x.get("stage"), x.get("round"), bool(x.get("ans"))) for x in f or []]))
         n0 = len(cl.reqs)
         c, r = api("/api/claude/form", {"cid": cid, "id": f[-1]["id"], "answer": {"sel": [[]], "own": ["Am Freitag"]}})
         conv = wait_job(api, cid); f = forms(conv)
-        ok(c == 200 and user_sent(cl, n0, "✏️ Am Freitag") and f[-1]["stage"] == "final", "eigene Antwort kam an, Schlussfrage als Karte")
+        ok(c == 200 and user_sent(cl, n0, "✏️ Am Freitag") and f[-1]["stage"] == "final", "eigene Antwort kam an, Schlussfrage als Karte (%d %s %s)" % (c, r.get("error"), [(x.get("stage"), x.get("round"), bool(x.get("ans"))) for x in f or []]))
         n0 = len(cl.reqs)
         c, r = api("/api/claude/form", {"cid": cid, "id": f[-1]["id"], "answer": {"v": "more", "note": ""}})
         ok(c == 400, "✏️ Ergänzen ohne Text abgelehnt")
@@ -340,6 +344,10 @@ def teil_b(datei, tmp, browser, bilder):
         cl.httpd.shutdown()
 
 
+# Claude has finished the answer (➤ instead of ⏹): the card stands already while the answer still runs, a tap then only says «wait»
+FERTIG = "!document.getElementById('cc-go').classList.contains('stop')"
+
+
 def browser_teil(base, api, cl, cid_v, bilder):
     from playwright.sync_api import sync_playwright
     os.makedirs(bilder, exist_ok=True)
@@ -353,36 +361,41 @@ def browser_teil(base, api, cl, cid_v, bilder):
             ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
             pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.add_init_script("try { localStorage.setItem('mw-cc-cur', %s); localStorage.setItem('mw-sheet', 'full'); } catch (e) {}" % json.dumps(cid_v))
+            # the open conversation (mw-cc-cur) is kept on the Pi too (/api/ui, ui_seed_script in Teil 470 writes it into the page first):
+            # set it there, else the conversation of the last page (handy) or a late send of the old page wins
+            api("/api/ui", {"set": {"mw-cc-cur": cid_v}})
+            pg.add_init_script("try { localStorage.setItem('mw-sheet', 'full'); } catch (e) {}")
             pg.goto(base + "/claude", wait_until="domcontentloaded")
-            pg.wait_for_selector(".ccx-one video", timeout=30000)
+            # only the chat: the robot (639zzzzk_claude_zzzzzz_roboter) mirrors the newest pictures / cards into #mf-x (hidden outside the face mode)
+            pg.wait_for_selector("#cc-chat .ccx-one video", timeout=30000)
             K.weg(pg)
-            info = pg.evaluate("""() => { const v = document.querySelector('.ccx-one video');
-              return {src: v.getAttribute('src'), pi: v.hasAttribute('playsinline'), tiles: document.querySelectorAll('.ccx-grid .ccx-tile').length,
-                      shows: document.querySelectorAll('.ccx-show').length, scripts: document.querySelectorAll('#cc-chat script, #cc-chat iframe').length}; }""")
+            info = pg.evaluate("""() => { const v = document.querySelector('#cc-chat .ccx-one video');
+              return {src: v.getAttribute('src'), pi: v.hasAttribute('playsinline'), tiles: document.querySelectorAll('#cc-chat .ccx-grid .ccx-tile').length,
+                      shows: document.querySelectorAll('#cc-chat .ccx-show').length, scripts: document.querySelectorAll('#cc-chat script, #cc-chat iframe').length}; }""")
             ok(info["src"] == "/tausch/view/" + VID and info["pi"] and info["tiles"] == 3 and info["shows"] == 2 and info["scripts"] == 0,
                "%s: Video mit playsinline, Galerie 3 Kacheln, nichts aus «XBAD» (%s)" % (name, info))
-            pg.locator(".ccx-one").first.scroll_into_view_if_needed()
+            pg.locator("#cc-chat .ccx-one").first.scroll_into_view_if_needed()
             pg.screenshot(path=os.path.join(bilder, "zeigen_video_%s.png" % name))
-            pg.locator(".ccx-grid .ccx-tile").first.click()
+            pg.locator("#cc-chat .ccx-grid .ccx-tile").first.click()
             pg.wait_for_function("() => !document.getElementById('cc-view').hidden && document.querySelector('#cc-vbody img')", timeout=10000)
             ok(pg.evaluate("() => document.getElementById('cc-vname').textContent") == "See.jpg", "%s: Kachel antippen = gross" % name)
-            pg.click("#cc-vback"); pg.wait_for_timeout(300)
-            pg.locator(".ccx-grid").first.scroll_into_view_if_needed()
+            pg.click("#cc-vback")                                   # «Back» goes history.back(): wait for it, else it lands after the reload below
+            pg.wait_for_function("() => document.getElementById('cc-view').hidden && !(history.state && history.state.ccv)", timeout=10000)
+            pg.locator("#cc-chat .ccx-grid").first.scroll_into_view_if_needed()
             pg.screenshot(path=os.path.join(bilder, "zeigen_galerie_%s.png" % name))
             # ---- the questionnaire in the browser
-            pg.evaluate("(id) => localStorage.setItem('mw-cc-cur', id)", cid)
+            api("/api/ui", {"set": {"mw-cc-cur": cid}})
             pg.reload(wait_until="domcontentloaded")
-            pg.wait_for_selector(".ccq .ccq-go", timeout=30000)
+            pg.wait_for_selector("#cc-chat .ccq .ccq-go", timeout=30000)
             pg.screenshot(path=os.path.join(bilder, "fragen_ankuendigen_%s.png" % name))
             n0 = len(cl.reqs)
-            pg.click(".ccq .ccq-go")
-            pg.wait_for_selector(".ccq[data-stage=questions]:not(.done) .ccq-send", timeout=30000)
-            ok(pg.evaluate("() => document.querySelector('.ccq[data-stage=announce]').classList.contains('done')") and user_sent(cl, n0, "📋 Los"),
+            pg.click("#cc-chat .ccq .ccq-go")
+            pg.wait_for_function("() => document.querySelector('#cc-chat .ccq[data-stage=questions]:not(.done) .ccq-send') && " + FERTIG, timeout=30000)
+            ok(pg.evaluate("() => document.querySelector('#cc-chat .ccq[data-stage=announce]').classList.contains('done')") and user_sent(cl, n0, "📋 Los"),
                "%s: «Los» → Karte grau, Antwort kam an" % name)
-            pg.locator(".ccq[data-stage=questions]:not(.done) .ccq-send").scroll_into_view_if_needed()
+            pg.locator("#cc-chat .ccq[data-stage=questions]:not(.done) .ccq-send").scroll_into_view_if_needed()
             pg.screenshot(path=os.path.join(bilder, "fragen_runde1_%s.png" % name))
-            card = pg.locator(".ccq[data-stage=questions]:not(.done)")
+            card = pg.locator("#cc-chat .ccq[data-stage=questions]:not(.done)")
             card.locator(".ccq-send").click()                     # nothing chosen: a hint, nothing sent
             pg.wait_for_timeout(300)
             ok("Bitte jede Frage" in pg.evaluate("() => document.getElementById('cc-hint').textContent"), "%s: ohne Antwort ein Hinweis" % name)
@@ -392,21 +405,22 @@ def browser_teil(base, api, cl, cid_v, bilder):
             card.locator("fieldset").nth(2).locator("input.own").fill("Mein Bruder")
             n0 = len(cl.reqs)
             card.locator(".ccq-send").click()
-            pg.wait_for_function("() => document.querySelectorAll('.ccq[data-stage=questions]').length >= 2 && document.querySelector('.ccq[data-stage=questions]:not(.done)')", timeout=30000)
+            pg.wait_for_function("() => document.querySelectorAll('#cc-chat .ccq[data-stage=questions]').length >= 2 && document.querySelector('#cc-chat .ccq[data-stage=questions]:not(.done)') && "
+                                 + FERTIG, timeout=30000)
             ok(user_sent(cl, n0, "Wo zelten? → Am See") and user_sent(cl, n0, "Kocher; Karte") and user_sent(cl, n0, "✏️ Mein Bruder"), "%s: Runde 1 kam an" % name)
-            card = pg.locator(".ccq[data-stage=questions]:not(.done)")
+            card = pg.locator("#cc-chat .ccq[data-stage=questions]:not(.done)")
             card.locator("label.opt").nth(0).click(); card.locator(".ccq-send").click()
-            pg.wait_for_selector(".ccq[data-stage=final]:not(.done) .ccq-ok", timeout=30000)
-            pg.locator(".ccq[data-stage=final]").scroll_into_view_if_needed()
+            pg.wait_for_function("() => document.querySelector('#cc-chat .ccq[data-stage=final]:not(.done) .ccq-ok') && " + FERTIG, timeout=30000)
+            pg.locator("#cc-chat .ccq[data-stage=final]").scroll_into_view_if_needed()
             pg.screenshot(path=os.path.join(bilder, "fragen_schluss_%s.png" % name))
             n0 = len(cl.reqs)
-            pg.click(".ccq[data-stage=final] .ccq-ok")
-            pg.wait_for_function("() => document.querySelector('.ccq[data-stage=final]').classList.contains('done')", timeout=30000)
+            pg.click("#cc-chat .ccq[data-stage=final] .ccq-ok")
+            pg.wait_for_function("() => document.querySelector('#cc-chat .ccq[data-stage=final]').classList.contains('done')", timeout=30000)
             pg.wait_for_function("() => [...document.querySelectorAll('.cc-ai .cc-md')].some(x => x.textContent.includes('baue ich'))", timeout=30000)
-            ok(user_sent(cl, n0, "✅ OK") and pg.evaluate("() => document.querySelectorAll('.ccq:not(.done)').length") == 0, "%s: ✅ OK kam an, alle Karten grau" % name)
+            ok(user_sent(cl, n0, "✅ OK") and pg.evaluate("() => document.querySelectorAll('#cc-chat .ccq:not(.done)').length") == 0, "%s: ✅ OK kam an, alle Karten grau" % name)
             pg.reload(wait_until="domcontentloaded")
-            pg.wait_for_selector(".ccq", timeout=30000)
-            ok(pg.evaluate("() => document.querySelectorAll('.ccq').length === document.querySelectorAll('.ccq.done').length"), "%s: nach dem Neuladen bleiben die Karten beantwortet" % name)
+            pg.wait_for_selector("#cc-chat .ccq", timeout=30000)
+            ok(pg.evaluate("() => document.querySelectorAll('#cc-chat .ccq').length === document.querySelectorAll('#cc-chat .ccq.done').length"), "%s: nach dem Neuladen bleiben die Karten beantwortet" % name)
             w = pg.evaluate("() => document.documentElement.scrollWidth")
             ok(w <= vp["width"], "%s: keine waagrechte Bildlaufleiste (%d)" % (name, w))
             ok(not errs, "%s: keine JS-Fehler %s" % (name, errs[:2]))
