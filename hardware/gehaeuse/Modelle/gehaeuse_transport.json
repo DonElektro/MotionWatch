@@ -1,6 +1,6 @@
 {
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_bauen.py --sim – nicht von Hand ändern. Transportsicherung (bau.json «transport»): eigenes Modell, Koordinaten wie gehaeuse.glb; MoveEye BAU3D_GLB_TRANSPORT.",
- "quelle_sha256": "f94e0d5367bc4300cae9878f5b5f3da4aa4fbf6487213f7669350caef4f3dde3",
+ "quelle_sha256": "4043d91f3bd951f8ed3e8b327cbe4158729708a4d65aafff33643db7e86fadbd",
  "glb_sha256": "cad9511f3e3269fa99243bb2523b766e88334a820b89372dd55f1fcd43dc14c8",
  "teile": [
   {

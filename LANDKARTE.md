@@ -2054,7 +2054,7 @@ Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die 
 - Funktionen: `labfb_norm`, `labfb_origin_ok`, `labfb_visitor`, `labfb_rate_ok`, `labfb_clean`, `labfb_take`, `labfb_routes`, `_labfb_host_routes`
 - nutzt: 370_rueckmeldung_teilen_abschreckung (feedback_send); 639zzzzw_host_demo (host_routes)
 
-### `639zzzzx_fenster.py` · 487 Zeilen
+### `639zzzzx_fenster.py` · 491 Zeilen
 Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt.
 - Funktionen: `uf_tx`, `uf_help`, `render_page`, `_uf_selftest`
 
@@ -2596,7 +2596,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 
 ## simulator3d/ – MoveEye Sim (Godot)
 
-Ordner: `anhang/`, `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, `modelle/`, `pakete/`, `pruefnaechte/`, `schrift/`, `scripts/`, `shaders/`, `spielwege/`, `texturen/`
+Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, `modelle/`, `pakete/`, `pruefnaechte/`, `schrift/`, `scripts/`, `shaders/`, `spielwege/`, `texturen/`
 
 ### simulator3d/scripts/
 

@@ -149,7 +149,11 @@ UF_JS = r"""<script>
     bar.addEventListener("pointerdown", e => {
       if (!cur || cur.win !== w || e.button || e.target.closest("button,a,input,select,textarea")) return;
       s = {x: e.clientX, y: e.clientY, t: Date.now(), d: 0, id: e.pointerId}; try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+      // a text selection that reaches the title row (e.g. after dragging in the content) would turn this into a native drag of the
+      // text (dragstart -> pointercancel): the window would only spring back. Clear it; the title row is never dragged as text.
+      try { const sel = window.getSelection(); if (sel && !sel.isCollapsed) sel.removeAllRanges(); } catch (_) {}
     });
+    bar.addEventListener("dragstart", e => { if (!e.target.closest || !e.target.closest("a,input,textarea")) e.preventDefault(); });
     bar.addEventListener("pointermove", e => {
       if (!s || e.pointerId !== s.id) return; const side = w.classList.contains("fx-side");
       const d = Math.max(0, side ? e.clientX - s.x : e.clientY - s.y); if (!s.d && d < 4) return;
