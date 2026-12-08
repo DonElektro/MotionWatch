@@ -93,6 +93,8 @@ func _ready() -> void:
 func _v6_ab_werk() -> bool:
 	"""«Mein Bau»: the choice 5.4 / v6 of this computer («» = none: the standard; mw-v6standard: v6 when bau.json says so)"""
 	var gw := str(mein.get("geh", ""))
+	if V6.nur():                                       # 08.12.2026 (Besitzer): only v6 is offered
+		return v6 != null and v6.ok()
 	return (gw == "v6" or (gw == "" and V6.std())) and v6 != null and v6.ok()
 
 
@@ -816,6 +818,8 @@ func set_case(k: String) -> void:
 	"""mw-werkstatt-v6-beta: «v5» = Gehäuse 5.4 (Standard) | «v6» = Gehäuse v6 Beta (ungetestet); remembered in «Mein Bau»"""
 	if einzel != null and einzel.mode != "" and is_open():
 		einzel.set_mode("")
+	if V6.nur():                                       # 08.12.2026 (Besitzer): 5.4 is not offered any more - always v6
+		k = "v6"
 	mein["geh"] = "v6" if k == "v6" else "v5"
 	if V6.std():
 		mein["geh_v6std"] = true                         # mw-v6standard: the one-time switch to v6 is done (an own choice stays)
@@ -995,6 +999,9 @@ func _mein_load() -> void:
 			if V6.std() and not mein["geh_v6std"]:
 				mein["geh"] = ""                                # «» = the standard (v6)
 				mein["geh_v6std"] = true
+				_mein_save()
+			if V6.nur() and str(mein.get("geh", "")) == "v5":   # 08.12.2026 (Besitzer): 5.4 is not offered - a remembered 5.4 becomes v6
+				mein["geh"] = "v6"
 				_mein_save()
 
 

@@ -84,6 +84,7 @@ func _teil1() -> void:
 	W.open()
 	var i: Dictionary = W.info()
 	var std: bool = W.V6.std()
+	var nur: bool = W.V6.nur()
 	eq("ab Werk " + ("v6 (Standard)" if std else "5.4"), i["v6"]["on"], std)
 	eq("Gehäuse-Spur " + ("6.x" if std else "5.x"), str(W.DATA.VERSION).begins_with("6." if std else "5."), true)
 	if std:
@@ -91,10 +92,20 @@ func _teil1() -> void:
 		eq("Standard v6: ältere Version 5.4 in den Daten", str((W.DATA.BAU.get("gehaeuse_standard", {}) as Dictionary).get("aeltere", {}).get("version", "")).begins_with("5.4"), true)
 		yes("Standard v6: Titel ohne «Beta»", str((W._w["title"] as Label).text).find("Beta") < 0 and str((W._w["title"] as Label).text).find("v6") >= 0)
 		i = W.control({"do": "case", "value": "v5"})
-		eq("5.4 (ältere Version) wählbar", i["v6"]["on"], false)
-	yes("5.4: 5.x-Teile sichtbar (%d)" % int(i["visible"]), int(i["visible"]) > 20)
-	eq("5.4: kein v6-Hinweis", i["v6"]["warn"], false)
-	var v5 := int(i["visible"])
+		eq("5.4 (ältere Version) wählbar" if not nur else "nur v6: 5.4 lässt sich nicht wählen", i["v6"]["on"], nur)
+	if nur:                                           # 08.12.2026 (Besitzer): 5.4 wird nicht mehr angeboten
+		eq("nur v6: keine Auswahl 5.4 / v6", (W.v6._ui["case_row"] as Control).visible, false)
+		var pk: Array = W.v6.pakete()
+		eq("nur v6: 3 Pakete", pk.size(), 3)
+		for p in pk:
+			var ids := []
+			for b in p["zeilen"]:
+				ids.append(b["id"])
+			yes("Paket %s: ganze Liste mit Pi 5 und Gehäuse v6 (%d Zeilen, CHF %.2f)" % [p["id"], ids.size(), p["summe"]],
+				"pi5" in ids and "v6_klotz" in ids and not ("bme" in ids) and not ("gx16" in ids) and float(p["summe"]) > 300.0)
+	else:
+		yes("5.4: 5.x-Teile sichtbar (%d)" % int(i["visible"]), int(i["visible"]) > 20)
+		eq("5.4: kein v6-Hinweis", i["v6"]["warn"], false)
 	i = W.control({"do": "case", "value": "v6"})
 	eq("v6 gewählt", i["v6"]["on"], true)
 	yes("v6: Modell geladen (%d)" % int(i["v6"]["loaded"]), int(i["v6"]["loaded"]) >= 30)
@@ -163,6 +174,9 @@ func _teil1() -> void:
 
 
 func _teil2() -> void:
+	if W.V6.nur():                                    # 08.12.2026: nur v6 – 5.4 nicht wählbar, eine gemerkte Wahl 5.4 wird v6
+		_teil2_nur()
+		return
 	var i: Dictionary = W.control({"do": "case", "value": "v5"})
 	eq("zurück auf 5.4", i["v6"]["on"], false)
 	yes("5.4: 5.x-Teile wieder sichtbar (%d)" % int(i["visible"]), int(i["visible"]) > 20)
@@ -197,6 +211,26 @@ func _teil2() -> void:
 		W._mein_load()
 		eq("danach eigene Wahl 5.4 bleibt", str(W.mein.get("geh", "")), "v5")
 		eq("danach eigene Wahl 5.4: nicht v6", W._v6_ab_werk(), false)
+	for fn in [str(W.v6.pin()["datei"]), str(W.v6.pin()["datei"]) + ".part"]:
+		if FileAccess.file_exists(tmp.path_join(fn)):
+			DirAccess.remove_absolute(tmp.path_join(fn))
+	DirAccess.remove_absolute(tmp)
+	if FileAccess.file_exists(W.MEIN_PFAD):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(W.MEIN_PFAD))
+
+
+func _teil2_nur() -> void:
+	var i: Dictionary = W.control({"do": "case", "value": "v5"})
+	eq("nur v6: Befehl case v5 bleibt bei v6", i["v6"]["on"], true)
+	eq("nur v6: «Mein Bau» bleibt v6", str(W.mein.get("geh", "")), "v6")
+	W.close()
+	for d0 in [{"geh": "v5"}, {"geh": "v5", "geh_v6std": true}]:
+		var f := FileAccess.open(W.MEIN_PFAD, FileAccess.WRITE)
+		f.store_string(JSON.stringify((d0 as Dictionary).merged({"var": {}, "done": []})))
+		f.close()
+		W.mein = {"var": {}, "done": []}
+		W._mein_load()
+		yes("nur v6: gemerkte Wahl 5.4 (%s) wird v6" % JSON.stringify(d0), str(W.mein.get("geh", "")) != "v5" and W._v6_ab_werk())
 	for fn in [str(W.v6.pin()["datei"]), str(W.v6.pin()["datei"]) + ".part"]:
 		if FileAccess.file_exists(tmp.path_join(fn)):
 			DirAccess.remove_absolute(tmp.path_join(fn))
