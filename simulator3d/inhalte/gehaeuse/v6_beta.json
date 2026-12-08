@@ -1110,12 +1110,13 @@
    "preis": 9,
    "schaetzung": true,
    "name": {
-    "de": "Lautsprecher Visaton SC 4.7 ND, 4 Ω (70,5 × 41,5 × 27,5 mm) – Reichelt, sonst RS",
-    "en": "Loudspeaker Visaton SC 4.7 ND, 4 Ω (70.5 × 41.5 × 27.5 mm) – Reichelt, otherwise RS",
-    "fr": "Haut-parleur Visaton SC 4.7 ND, 4 Ω (70,5 × 41,5 × 27,5 mm) – Reichelt, sinon RS",
-    "it": "Altoparlante Visaton SC 4.7 ND, 4 Ω (70,5 × 41,5 × 27,5 mm) – Reichelt, altrimenti RS",
-    "rm": "Autpledader Visaton SC 4.7 ND, 4 Ω (70,5 × 41,5 × 27,5 mm) – Reichelt, uschiglio RS"
-   }
+    "de": "Lautsprecher – wird noch geklärt, noch nicht bestellen (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm passt nach dem Modell nicht in den Ring Ø41,6; Reichelt VIS SC 4.7ND-4, sonst RS)",
+    "en": "Loudspeaker – still being clarified, do not order yet (Visaton SC 4.7 ND, 4 Ω, 70.5 × 41.5 × 27.5 mm does not fit the Ø41.6 ring according to the model; Reichelt VIS SC 4.7ND-4, otherwise RS)",
+    "fr": "Haut-parleur – encore à clarifier, ne pas encore commander (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm n'entre pas dans l'anneau Ø41,6 selon le modèle ; Reichelt VIS SC 4.7ND-4, sinon RS)",
+    "it": "Altoparlante – ancora da chiarire, non ordinare ancora (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm secondo il modello non entra nell'anello Ø41,6; Reichelt VIS SC 4.7ND-4, altrimenti RS)",
+    "rm": "Autpledader – vegn anc sclerì, anc betg empustar (Visaton SC 4.7 ND, 4 Ω, 70,5 × 41,5 × 27,5 mm na va tenor il model betg en il rinch Ø41,6; Reichelt VIS SC 4.7ND-4, uschiglio RS)"
+   },
+   "noch_offen": true
   },
   {
    "id": "asa",
@@ -1144,14 +1145,56 @@
     "it": "Filamento TPU 95A (guarnizione, striscia del morsetto, piedini) – già disponibile? allora tralasciarlo",
     "rm": "Filament TPU 95A (stagnadira, strivla da la clamma, peis) – gia avant maun? lura laschar davent"
    }
+  },
+  {
+   "id": "psu12_6",
+   "ersetzt": "psu12",
+   "menge": "1×",
+   "preis": 20,
+   "schaetzung": true,
+   "name": {
+    "de": "Netzteil 12 V, mind. 3 A, mit Hohlstecker 5,5 / 2,1 (Plus innen) – nur ohne Akku",
+    "en": "Power supply 12 V, at least 3 A, with DC plug 5.5 / 2.1 (centre positive) – only without battery",
+    "fr": "Alimentation 12 V, au moins 3 A, avec fiche jack DC 5,5 / 2,1 (plus au centre) – seulement sans batterie",
+    "it": "Alimentatore 12 V, almeno 3 A, con spina jack DC 5,5 / 2,1 (positivo al centro) – solo senza batteria",
+    "rm": "Alimentaziun 12 V, almain 3 A, cun stecker DC 5,5 / 2,1 (plus en il center) – mo senza accu"
+   }
+  },
+  {
+   "id": "lader12_6",
+   "ersetzt": "lader12",
+   "menge": "1×",
+   "preis": 20,
+   "schaetzung": true,
+   "name": {
+    "de": "Ladequelle: Netzteil 12 V, mind. 3 A, mit Hohlstecker 5,5 / 2,1 (Plus innen; lädt über den DC-Eingang des X1206, 9–18 V) – mit Akku",
+    "en": "Charging source: power supply 12 V, at least 3 A, with DC plug 5.5 / 2.1 (centre positive; charges via the DC input of the X1206, 9–18 V) – with battery",
+    "fr": "Source de charge : alimentation 12 V, au moins 3 A, avec fiche jack DC 5,5 / 2,1 (plus au centre ; charge par l'entrée DC du X1206, 9–18 V) – avec batterie",
+    "it": "Fonte di ricarica: alimentatore 12 V, almeno 3 A, con spina jack DC 5,5 / 2,1 (positivo al centro; carica tramite l'ingresso DC dell'X1206, 9–18 V) – con batteria",
+    "rm": "Funtauna da chargiar: alimentaziun 12 V, almain 3 A, cun stecker DC 5,5 / 2,1 (plus en il center; chargia via l'entrada DC dal X1206, 9–18 V) – cun accu"
+   }
+  },
+  {
+   "id": "solarreg_6",
+   "ersetzt": "solarreg",
+   "menge": "1×",
+   "preis": 15,
+   "schaetzung": true,
+   "name": {
+    "de": "Solar-Regler (MPPT) zwischen Panel und Hohlstecker-Buchse 5,5 / 2,1: Eingang 18 V, Ausgang 12 V konstant (höchstens 18 V), mind. 2 A – mit Akku, optional",
+    "en": "Solar controller (MPPT) between panel and DC jack 5.5 / 2.1: input 18 V, constant output 12 V (at most 18 V), at least 2 A – with battery, optional",
+    "fr": "Régulateur solaire (MPPT) entre panneau et embase jack DC 5,5 / 2,1 : entrée 18 V, sortie constante 12 V (au plus 18 V), au moins 2 A – avec batterie, en option",
+    "it": "Regolatore solare (MPPT) tra pannello e presa jack DC 5,5 / 2,1: ingresso 18 V, uscita costante 12 V (al massimo 18 V), almeno 2 A – con batteria, opzionale",
+    "rm": "Regulatur solar (MPPT) tranter panel e bischla DC 5,5 / 2,1: entrada 18 V, sortida constanta 12 V (maximalmain 18 V), almain 2 A – cun accu, opziunal"
+   }
   }
  ],
  "einkauf_hinweis": {
-  "de": "Für v6: diese Liste zusätzlich zur Grundliste (Elektronik) bestellen. Aus der Grundliste bei v6 NICHT bestellen: Scheinwerfer-Module Ø 18,8 und ihre Vorwiderstände, Active Cooler, GX16-Buchse, Lade-LED 3 mm, Ein/Aus-Taster und die 2 Taster v5.2 (hier 3 Taster), MPU-6050, BME280, Relais + M12-Verschraubung, microSD-Verlängerung, IR-LED 5 mm, Gewindeeinsätze, Stativschraube, Moosgummi und Schraubensatz von 5.x (hier die v6-Zeilen), Lautsprecher (hier mit Bezugsquelle). Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). PETG ca. 0,44 kg (Grundliste).",
-  "en": "For v6: order this list in addition to the basic list (electronics). Do NOT order from the basic list for v6: spotlight modules Ø 18.8 and their series resistors, Active Cooler, GX16 socket, 3 mm charge LED, on/off button and the 2 buttons of v5.2 (here 3 buttons), MPU-6050, BME280, relay + M12 cable gland, microSD extension, 5 mm IR LED, threaded inserts, tripod screw, foam rubber and screw set of 5.x (here the v6 lines), loudspeaker (here with source). Prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). PETG about 0.44 kg (basic list).",
-  "fr": "Pour v6 : commander cette liste en plus de la liste de base (électronique). NE PAS commander de la liste de base pour v6 : modules projecteur Ø 18,8 et leurs résistances, Active Cooler, embase GX16, LED de charge 3 mm, bouton marche/arrêt et les 2 boutons de la v5.2 (ici 3 boutons), MPU-6050, BME280, relais + presse-étoupe M12, rallonge microSD, LED IR 5 mm, inserts filetés, vis de trépied, caoutchouc mousse et jeu de vis de 5.x (ici les lignes v6), haut-parleur (ici avec source). Prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). PETG env. 0,44 kg (liste de base).",
-  "it": "Per la v6: ordinare questa lista in aggiunta alla lista di base (elettronica). NON ordinare dalla lista di base per la v6: moduli faro Ø 18,8 e le loro resistenze, Active Cooler, presa GX16, LED di carica 3 mm, pulsante acceso/spento e i 2 pulsanti della v5.2 (qui 3 pulsanti), MPU-6050, BME280, relè + pressacavo M12, prolunga microSD, LED IR 5 mm, inserti filettati, vite per treppiede, gomma espansa e set di viti della 5.x (qui le righe v6), altoparlante (qui con fornitore). Prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). PETG circa 0,44 kg (lista di base).",
-  "rm": "Per v6: empustar questa glista ultra da la glista da basa (electronica). Betg empustar da la glista da basa per v6: moduls da reflectur Ø 18,8 e lur resistenzas, Active Cooler, bischla GX16, LED da chargiar 3 mm, buttun en/ora ed ils 2 buttuns da la v5.2 (qua 3 buttuns), MPU-6050, BME280, relais + passacabel M12, prolungaziun microSD, LED IR 5 mm, inserts da filet, scrauv da stativ, gumma da spema e set da scrauvs da 5.x (qua las lingias v6), autpledader (qua cun funtauna). Pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). PETG circa 0,44 kg (glista da basa)."
+  "de": "Für v6: diese Liste zusätzlich zur Grundliste (Elektronik) bestellen. Aus der Grundliste bei v6 NICHT bestellen: Scheinwerfer-Module Ø 18,8 und ihre Vorwiderstände, Active Cooler, GX16-Buchse, Lade-LED 3 mm, Ein/Aus-Taster und die 2 Taster v5.2 (hier 3 Taster), MPU-6050, BME280, Relais + M12-Verschraubung, microSD-Verlängerung, IR-LED 5 mm, Gewindeeinsätze, Stativschraube, Moosgummi und Schraubensatz von 5.x (hier die v6-Zeilen), Lautsprecher (hier mit Bezugsquelle). Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). PETG ca. 0,44 kg (Grundliste). Netzteil 12 V / Ladequelle und Solar-Regler mit Hohlstecker 5,5 / 2,1 statt GX16 (hier die v6-Zeilen). Lautsprecher: wird noch geklärt.",
+  "en": "For v6: order this list in addition to the basic list (electronics). Do NOT order from the basic list for v6: spotlight modules Ø 18.8 and their series resistors, Active Cooler, GX16 socket, 3 mm charge LED, on/off button and the 2 buttons of v5.2 (here 3 buttons), MPU-6050, BME280, relay + M12 cable gland, microSD extension, 5 mm IR LED, threaded inserts, tripod screw, foam rubber and screw set of 5.x (here the v6 lines), loudspeaker (here with source). Prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). PETG about 0.44 kg (basic list). 12 V power supply / charging source and solar controller with DC plug 5.5 / 2.1 instead of GX16 (here the v6 lines). Loudspeaker: still being clarified.",
+  "fr": "Pour v6 : commander cette liste en plus de la liste de base (électronique). NE PAS commander de la liste de base pour v6 : modules projecteur Ø 18,8 et leurs résistances, Active Cooler, embase GX16, LED de charge 3 mm, bouton marche/arrêt et les 2 boutons de la v5.2 (ici 3 boutons), MPU-6050, BME280, relais + presse-étoupe M12, rallonge microSD, LED IR 5 mm, inserts filetés, vis de trépied, caoutchouc mousse et jeu de vis de 5.x (ici les lignes v6), haut-parleur (ici avec source). Prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). PETG env. 0,44 kg (liste de base). Alimentation 12 V / source de charge et régulateur solaire avec jack DC 5,5 / 2,1 au lieu du GX16 (ici les lignes v6). Haut-parleur : encore à clarifier.",
+  "it": "Per la v6: ordinare questa lista in aggiunta alla lista di base (elettronica). NON ordinare dalla lista di base per la v6: moduli faro Ø 18,8 e le loro resistenze, Active Cooler, presa GX16, LED di carica 3 mm, pulsante acceso/spento e i 2 pulsanti della v5.2 (qui 3 pulsanti), MPU-6050, BME280, relè + pressacavo M12, prolunga microSD, LED IR 5 mm, inserti filettati, vite per treppiede, gomma espansa e set di viti della 5.x (qui le righe v6), altoparlante (qui con fornitore). Prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). PETG circa 0,44 kg (lista di base). Alimentatore 12 V / fonte di ricarica e regolatore solare con jack DC 5,5 / 2,1 invece del GX16 (qui le righe v6). Altoparlante: ancora da chiarire.",
+  "rm": "Per v6: empustar questa glista ultra da la glista da basa (electronica). Betg empustar da la glista da basa per v6: moduls da reflectur Ø 18,8 e lur resistenzas, Active Cooler, bischla GX16, LED da chargiar 3 mm, buttun en/ora ed ils 2 buttuns da la v5.2 (qua 3 buttuns), MPU-6050, BME280, relais + passacabel M12, prolungaziun microSD, LED IR 5 mm, inserts da filet, scrauv da stativ, gumma da spema e set da scrauvs da 5.x (qua las lingias v6), autpledader (qua cun funtauna). Pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). PETG circa 0,44 kg (glista da basa). Alimentaziun 12 V / funtauna da chargiar e regulatur solar cun stecker DC 5,5 / 2,1 empè dal GX16 (qua las lingias v6). Autpledader: vegn anc sclerì."
  },
  "schritte": [
   {
@@ -1558,7 +1601,10 @@
   "tripodscrew",
   "ductfoam",
   "schrauben",
-  "spk"
+  "spk",
+  "psu12",
+  "lader12",
+  "solarreg"
  ],
- "_einkauf_ohne_hinweis": "Entscheid des Besitzers 08.12.2026 (F8): Einträge der Grundliste (bau.json «bom»), die bei v6 NICHT bestellt werden (ersetzt durch eine Zeile in «einkauf» oder bei v6 nicht gebraucht). Die 5.4-Liste bleibt unverändert."
+ "_einkauf_ohne_hinweis": "Entscheid des Besitzers 08.12.2026 (F8): Einträge der Grundliste (bau.json «bom»), die bei v6 NICHT bestellt werden (ersetzt durch eine Zeile in «einkauf» oder bei v6 nicht gebraucht). Die 5.4-Liste bleibt unverändert. «ersetzt» an einer einkauf-Zeile: sie steht nur in den Paketen, die den ersetzten Eintrag haben, an seiner Stelle (z. B. Netzteil nur ohne Akku, Ladequelle und Solar-Regler nur mit Akku; Besitzer 08.12.2026 12:15). «noch_offen»: nicht in der Summe (noch nicht bestellen)."
 }

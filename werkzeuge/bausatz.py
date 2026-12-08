@@ -462,8 +462,16 @@ def paket_zeilen(B, p, D6=None):
     z, x = [BOM[i] for i in p.get("bom") or [] if i in BOM], [BOM[i] for i in p.get("extras") or [] if i in BOM]
     if D6:
         ohne = set(D6.get("einkauf_ohne") or [])
-        z = [b for b in z if b["id"] not in ohne] + [dict(b, id="v6_" + b["id"], gruppe="v6") for b in D6.get("einkauf") or []]
-        x = [b for b in x if b["id"] not in ohne]
+        zi, xi = {b["id"] for b in z}, {b["id"] for b in x}
+        neu_z, neu_x = [], []
+        for e in D6.get("einkauf") or []:
+            r = e.get("ersetzt")                        # 08.12.2026: an der Stelle des ersetzten Eintrags, nur in seinen Paketen
+            if r and r not in zi | xi:
+                continue
+            e = dict(e, id="v6_" + e["id"], gruppe="v6")
+            (neu_x if e.get("noch_offen") or (r and r in xi) else neu_z).append(e)   # «noch_offen»: nicht in der Summe
+        z = [b for b in z if b["id"] not in ohne] + neu_z
+        x = [b for b in x if b["id"] not in ohne] + neu_x
     return z, x
 
 
@@ -893,7 +901,7 @@ def v6_html(D, L, T, X, ordner):
         o.append('<tr><td>%s%s</td><td class="z">%s</td><td class="z">%s%s</td></tr>' % (
             X(b.get("name")), ' <span class="mut">(%s)</span>' % esc(b["nr"]) if b.get("nr") else "", esc(b.get("menge", "")),
             "≈ " if b.get("schaetzung") else "", chf(b.get("preis") or 0)))
-    o.append('<tr class="summe"><td colspan="2">%s</td><td class="z">CHF %s</td></tr></table>' % (T("Summe (geschätzt)"), chf(sum(b.get("preis") or 0 for b in D.get("einkauf") or []))))
+    o.append('<tr class="summe"><td colspan="2">%s</td><td class="z">CHF %s</td></tr></table>' % (T("Summe (geschätzt)"), chf(sum(b.get("preis") or 0 for b in D.get("einkauf") or [] if not b.get("noch_offen")))))   # «noch_offen»: noch nicht bestellen
     o.append("<h3>%s</h3>" % T("Montage v6"))
     for st in D.get("schritte") or []:
         o.append('<div class="schritt"><div class="nr">%d</div><div><b>%s</b><div>%s</div></div></div>' % (st["nr"], X(st.get("titel")), X(st.get("text"))))

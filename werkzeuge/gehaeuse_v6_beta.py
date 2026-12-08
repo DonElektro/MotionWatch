@@ -229,6 +229,9 @@ def pruefe_daten(D, M=None):
     for i in D.get("einkauf_ohne") or []:
         if bom and i not in bom:
             p.append("einkauf_ohne: %s steht nicht in bau.json «bom»" % i)
+    for b in D.get("einkauf") or []:
+        if b.get("ersetzt") and (b["ersetzt"] not in (D.get("einkauf_ohne") or []) or (bom and b["ersetzt"] not in bom)):
+            p.append("einkauf %s: «ersetzt» %s muss in bau.json «bom» und in «einkauf_ohne» stehen" % (b.get("id"), b["ersetzt"]))
     if not all(str((D.get("einkauf_hinweis") or {}).get(L, "")).strip() for L in LANGS):
         p.append("einkauf_hinweis: nicht in allen 5 Sprachen")
     if [s["nr"] for s in D.get("schritte") or []] != list(range(1, len(D.get("schritte") or []) + 1)):
