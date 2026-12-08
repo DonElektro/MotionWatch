@@ -3,7 +3,7 @@ extends RefCounted
 ## hardware/gehaeuse/bau.json. NICHT VON HAND ÄNDERN (Texte dort ändern, dann «gehaeuse_bauen.py --texte»).
 ## Texte deutsch (T.t übersetzt sie, Übersetzungen kommen aus bau.json in i18n/texte.json).
 
-const QUELLE_SHA := "a6ad55c2bf0b6bf996b84ed92b346240f573584afe0e97da981e21f28834cfa5"
+const QUELLE_SHA := "f94e0d5367bc4300cae9878f5b5f3da4aa4fbf6487213f7669350caef4f3dde3"
 const VERSION := "6.0.0"
 const KOPF_FARBE := "#f59a4a"   # Kopfteil (dreht / neigt) in MoveEye-Orange
 const KOPF_TEILE := ["turntable", "yoke", "arm2", "head", "side", "lamp1", "lamp2", "head52"]
@@ -41,7 +41,7 @@ const BOM := {
 	"ledir": ["1×", "Scheinwerfer-Modul Infrarot 850 nm", "Ø 18,8 mm, 850 nm", "Licht an der Gabel"],
 	"mosfet": ["2×", "MOSFET-Modul 1-Kanal (2 × AOD4184 parallel), Logic-Level", "Bastelgarage 420985", "Licht an der Gabel"],
 	"res": ["2×", "Vorwiderstand 2 W für die LEDs", "", "Licht an der Gabel"],
-	"spk": ["1×", "Lautsprecher 41 mm, 4 Ω", "Visaton SC 4.7 ND", "Audio"],
+	"spk": ["1×", "Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)", "", "Audio"],
 	"pam": ["1×", "Verstärkermodul PAM8403", "PAM8403", "Audio"],
 	"sound": ["1×", "USB-Soundkarte", "C-Media CM108", "Audio"],
 	"mic": ["1×", "USB-Mikrofon (Mini)", "", "Audio"],
@@ -94,7 +94,7 @@ const TEILE := [
 	["feet3", "druck", "11 Fuss (3 von 4)", "petg", 2, "11_Fuss_4x", ""],
 	["feet4", "druck", "11 Fuss (4 von 4)", "petg", 2, "11_Fuss_4x", ""],
 	["tripod", "teil", "Stativmutter 1/4\"", "", 2, "", ""],
-	["speaker", "teil", "Lautsprecher 41 mm, 4 Ω", "spk", 2, "", ""],
+	["speaker", "teil", "Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)", "spk", 2, "", ""],
 	["pca", "teil", "PCA9685 16-Kanal-PWM-Modul", "pca", 3, "", ""],
 	["elko", "teil", "Elko 470 µF / 10 V", "elko", 3, "", ""],
 	["pir", "teil", "Mini-PIR AS312", "pir", 3, "", ""],
@@ -1802,9 +1802,9 @@ const BAU := {
 			"gruppe": "licht"
 		},
 		"spk": {
-			"preis": 8.9,
+			"preis": 6,
 			"haendler": "bastelgarage",
-			"suche": "Lautsprecher 4 Ohm 40mm",
+			"suche": "Lautsprecher rund 40mm 4 Ohm",
 			"gruppe": "audio"
 		},
 		"pam": {

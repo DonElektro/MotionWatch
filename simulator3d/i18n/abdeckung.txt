@@ -1,15 +1,15 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9525 (Stellen: 13252)
-Übersetzt: en 9525, fr 9525, it 9525, rm 9525
+Texte gesamt: 9524 (Stellen: 13251)
+Übersetzt: en 9524, fr 9524, it 9524, rm 9524
 Unsicher markiert: 957
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 567 Stellen
-Nicht mehr im Code (noch in texte.json): 505
+Nicht mehr im Code (noch in texte.json): 508
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35530, schlüssel 28351, keine Wörter 18409, index 12523, technisch 4569, doc 3258, einheit 395, log 239, html 214, englisch 152, stringname 137, pfad 132, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35530, schlüssel 28351, keine Wörter 18410, index 12523, technisch 4569, doc 3258, einheit 395, log 239, html 214, englisch 152, stringname 137, pfad 132, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
-  werkstatt_daten.gd       554     4
+  werkstatt_daten.gd       553     4
   main_einstellungen.gd    413    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
@@ -1537,7 +1537,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:146  ' · Version '
   diagnose.gd:158  'MoveEye: '
   diagnose.gd:217  ' · QR'
-  werkstatt.gd:1253  'keine'
+  werkstatt.gd:1257  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
   werkstatt_einzel.gd:485  'keine'
