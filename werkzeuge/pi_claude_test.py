@@ -120,6 +120,8 @@ class FakeGH(X.FakeGitHub):
         self.erledigt = {}                                    # name -> text of auftraege/erledigt/<name>/auftrag.md on main
         self.subs = {}                                        # folder -> notiz.md of einsendung/<folder> (made by the test)
         self.refs_fail = False                                # matching-refs answers 500
+        self.authors = {}                                     # name -> (author name, e-mail, login) of the last commit of auftrag.md (P4)
+        self.commits_fail = False                             # the commits API answers 500
         H = self.httpd.RequestHandlerClass
         me = self
         old = H._do
@@ -135,6 +137,23 @@ class FakeGH(X.FakeGitHub):
 
         def _do(h, method):
             pre = "/repos/DonElektro/MotionWatch/contents/"
+            if method == "GET" and h.path.startswith("/repos/DonElektro/MotionWatch/commits?"):
+                import urllib.parse as _up
+                me.reqs.append({"m": method, "p": h.path, "auth": h.headers.get("Authorization"), "body": None})
+                if me.commits_fail:
+                    return h._send(500, {})
+                q = dict(_up.parse_qsl(h.path.split("?", 1)[1]))
+                pth = q.get("path", "")
+                dflt = ("Koordinator", "koord@example.invalid", "koord")
+                if pth == "auftraege/erledigt":
+                    who = [dflt]
+                else:
+                    parts = pth.split("/")
+                    if len(parts) != 3 or parts[0] != "auftraege" or parts[1] not in me.tasks:
+                        return h._send(200, [])
+                    who = [me.authors.get(parts[1], dflt)]
+                return h._send(200, [{"sha": "c%d" % i, "commit": {"author": {"name": a, "email": e}}, "author": {"login": l}}
+                                     for i, (a, e, l) in enumerate(who)])
             if method == "GET" and h.path == "/repos/DonElektro/MotionWatch/git/matching-refs/heads/einsendung/":
                 me.reqs.append({"m": method, "p": h.path, "auth": h.headers.get("Authorization"), "body": None})
                 if me.refs_fail:
@@ -851,6 +870,49 @@ poll()
 ok("h-abgel" not in mem()["tasks"] and "h-abbr" not in mem()["tasks"] and "h-abgel" in mem()["seen"] and len(pushes) == pn0,
    "ausgeblendet und aus der Liste gekürzt: kommt nicht als «neu» zurück, kein Push")
 ok(not [q["m"] + " " + q["p"] for q in GH.reqs[rq0:] if q["m"] != "GET"], "Ausblenden ändert nichts auf GitHub (nur GET)")
+# ---- 13. Herkunft (P4, owner 08.12.2026): only tasks of an allowed sender start; others wait for «▶ trotzdem starten»
+ok(C["pa_senders"] == "koord@example.invalid" and mem().get("senders_t"), "erlaubte Absender ab Werk aus den erledigten Aufträgen (%r)" % C["pa_senders"])
+for n_ in [n_ for n_, t_ in mem()["tasks"].items() if t_.get("state") == "new"]:
+    ns["pc_api"]({"action": "decline", "name": n_}, "de")
+GH.authors["fremd-a"] = ("Mallory", "mallory@example.invalid", "mallory")
+GH.tasks["fremd-a"] = "# Auftrag: Fremd A\n- **Budget USD:** 1\n"
+GH.tasks["erlaubt-b"] = "# Auftrag: Erlaubt B\n- **Budget USD:** 1\n"
+ns["pc_api"]({"action": "auto", "on": True}, "de")
+mode("ok"); np0 = len(pushes)
+r = poll()
+fa, eb = hst("fremd-a"), hst("erlaubt-b")
+ok(fa["state"] == "new" and fa.get("origin_bad") and "Herkunft unbekannt" in fa["state_t"] and "Mallory" in fa["state_t"] and not eb.get("origin_bad"),
+   "fremder Absender: «Herkunft unbekannt» (%s)" % fa["state_t"][:90])
+ok("mallory@example.invalid" not in json.dumps(r), "keine E-Mail des Absenders in der Antwort an die Seite")
+ok(any("unbekannten Absender" in p_ and "Fremd A" in p_ and "trotzdem starten" in p_ for p_ in pushes[np0:]), "Push-Hinweis bei fremder Herkunft")
+ok(r["t"]["anyway"] == "Herkunft unbekannt – ▶ trotzdem starten" and "erlaubten Absender" in r["t"]["anyconfirm"], "Knopf und Rückfrage (de)")
+n_ = ns["pa_auto_tick"]()
+ok(n_ == "erlaubt-b" and wait_for(lambda: not PC["runs"], 60) and hst("erlaubt-b")["state"] == "done", "erlaubter Absender: startet von selbst (%s)" % n_)
+ok(ns["pa_auto_tick"]() == "" and hst("fremd-a")["state"] == "new", "fremder Absender: startet nie von selbst")
+r = ns["pc_api"]({"action": "start", "name": "fremd-a"}, "de")
+ok(not r["ok"] and "Herkunft unbekannt" in r["error"] and hst("fremd-a")["state"] == "new", "«▶ Starten» reicht nicht (%s)" % r.get("error"))
+nl0 = len(logs)
+r = ns["pc_api"]({"action": "start_anyway", "name": "fremd-a"}, "de")
+ok(r["ok"] and wait_for(lambda: not PC["runs"], 60) and hst("fremd-a")["state"] == "done", "«▶ trotzdem starten» (Klick des Administrators) startet ihn")
+ok(any("started anyway" in x_ and "Mallory" in x_ for x_ in logs[nl0:]), "Protokoll: trotzdem gestartet, mit Absender")
+# GitHub does not answer the commits API: not checked = not started by itself
+GH.commits_fail = True
+GH.tasks["fremd-c"] = "# Auftrag: Fremd C\n- **Budget USD:** 1\n"; GH.authors["fremd-c"] = ("Mallory", "mallory@example.invalid", "mallory")
+poll()
+ok(hst("fremd-c").get("origin_bad") and "nicht geprüft" in hst("fremd-c")["state_t"] and ns["pa_auto_tick"]() == "", "GitHub antwortet nicht: wartet (%s)" % hst("fremd-c")["state_t"][:70])
+GH.commits_fail = False
+r = ns["pc_api"]({"action": "senders", "text": "\n".join("x%d" % i for i in range(51))}, "de")
+ok(not r["ok"] and "Höchstens 50" in r["error"] and C["pa_senders"] == "koord@example.invalid", "zu viele Absender: abgelehnt, nichts geändert")
+r = ns["pc_api"]({"action": "senders", "text": "koord@example.invalid\nMallory, mallory"}, "de")
+ok(r["ok"] and "gespeichert: 3" in r["msg"] and r["senders"] == "koord@example.invalid\nMallory\nmallory", "Absender speichern (%s)" % r.get("msg"))
+poll()
+ok(not hst("fremd-c").get("origin_bad"), "nach dem Speichern: Mallory erlaubt, beim nächsten Prüfen frei")
+ns["pc_api"]({"action": "decline", "name": "fremd-c"}, "de")
+r = ns["pc_api"]({"action": "senders", "text": ""}, "de")
+poll()
+ok(r["ok"] and C["pa_senders"] == "", "Liste geleert: wird nicht von selbst neu abgeleitet")
+ns["pc_api"]({"action": "senders", "text": "koord@example.invalid"}, "de")
+ns["pc_api"]({"action": "auto", "on": False}, "de")
 # 4. commands one at a time
 ok("kein cd" in ns["PA_PROMPT"] and "Here-Docs" in ns["PA_PROMPT"] and "Bash(cd *)" not in ns["PA_ALLOW"], "Prompt: jeder Befehl einzeln, kein cd / && / Here-Doc")
 ok(ns["pi_claude_selftest"](), "Selbsttest des Teils")
