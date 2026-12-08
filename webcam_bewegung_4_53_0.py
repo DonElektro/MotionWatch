@@ -25,6 +25,7 @@ Features
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.53.0: Gehäuse v6: «Bauen» und Bausatz bieten nur noch v6 an (5.4 bleibt als Daten im Repository), Einkauf v6 als eine
     vollständige Liste je Paket (Basis / Komplett / Autark) mit Gesamtpreis, runder Lautsprecher Ø 40 mm
+  * 4.52.0: Chat mit Claude: Vollbild-Knopf unten, breite Textzeile; Guthaben-Balken: 100 % = Monatsbudget
   * 4.51.0: Gehäuse v6 ist der Standard (6.0.0): Werkstatt «Bauen» zeigt v6 ab Werk, 5.4 als ältere Version wählbar; neue
     v6-Bestellliste (Hohlstecker statt GX16, 3 Taster, RGB-Lade-LED, ASA/TPU, Lüfter); Bausatz mit v6-Druckdaten
   * 4.50.0: Übergaben sicherer: Pi-Aufträge starten nur von erlaubten Absendern (sonst «Herkunft unbekannt – trotzdem starten» +
@@ -105,13 +106,6 @@ Features
   * 4.32.1: Behoben: «Bauen» → Gehäuse v6 Beta zeigt jetzt den neuen Bügel (Runde 9): 3D-Modell, Teile 03–05, Montage und
     Einkauf passen zum Beta-ZIP; «Druckdaten herunterladen» holt das neue ZIP (Release geh6-beta-2, geprüft mit Grösse und
     SHA-256).
-  * 4.32.0: Bauen: Gehäuse v6 als Beta (ungetestet) neben 5.4 – 3D-Ansicht der Teile, Teile, Einkauf, Drucken, Montage, Hinweis
-    zum Nachmessen; Druckdaten als ein ZIP, nur mit geprüfter Prüfsumme (SHA-256). Gehäuse 5.4 bleibt der Standard.
-    Status-Anzeige am Pi-Bildschirm (immer obenauf: läuft / Web nicht erreichbar / startet, Zuschauer, Schutz, Details
-    einklappbar); Web-Wächter startet bei Hängern zuerst nur die Webseite neu (mit Diagnose); behoben: die sichere Seite (https)
-    konnte an einer einzigen stummen Verbindung hängen bleiben. Gehtest & Tipps weg von Live: Gehtest unter Einstellungen →
-    Erkennung (und Mehr → Gerät), Tipps zur Live-Seite unter dem «?» oben (und Mehr → Hilfe & Drucken). Homepage: Startseite
-    wieder nur mit Text, die Zeile «Ansicht» ist ausgeblendet (Symbole nur noch in der Admin-Vorschau).
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -304,7 +298,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_53_0.zip"
-ZD_SHA256 = "8d4c4f9f60889c627ac250d55ede3f9f189123c94dd6bcabdd473ec21e328918"
+ZD_SHA256 = "c49d11d75da2e8bb4457329b3847e63c8c692d660e72a19829c74fd23cf2150e"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -76526,7 +76520,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '3865f668a35d36b2da316cedf7a44a637e29ccf7fe437e3afe4c10a2ac13ec41'
+GEH_QUELLE_SHA = 'caf21b06ab38cce7ca22c132c76468fd89da0607bdca22550422d263527b314c'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76537,7 +76531,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '3865f668a35d36b2da316cedf7a44a637e29ccf7fe437e3afe4c10a2ac13ec41'
+BAU3D_QUELLE_SHA = 'caf21b06ab38cce7ca22c132c76468fd89da0607bdca22550422d263527b314c'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 

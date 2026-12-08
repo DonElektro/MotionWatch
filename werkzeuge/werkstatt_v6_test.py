@@ -127,6 +127,17 @@ def main():
             return {k: v for k, v in a.items() if k not in weg} == {k: v for k, v in b.items() if k not in weg}
         geo = [f for f in gd.stdout.split() if f not in text_ok and not f.startswith("hardware/gehaeuse/Dokumente/") and not nur_stempel(f)
                and not f.startswith("hardware/gehaeuse/Quellcode/v6/")]          # mw-v6standard: die v6-Quelle liegt daneben (nicht 5.4)
+        def nur_kommentar(f):
+            """08.12.2026 (Lautsprecher-Text): eine Quelle, die sich nur in Kommentaren ändert, ist keine Geometrie-Änderung"""
+            if not (f.startswith("hardware/gehaeuse/Quellcode/") and f.endswith(".py")):
+                return False
+            try:
+                import ast
+                alt = subprocess.run(["git", "-C", REPO, "show", "origin/main:" + f], capture_output=True, text=True, check=True).stdout
+                return ast.dump(ast.parse(alt)) == ast.dump(ast.parse(open(os.path.join(REPO, f), encoding="utf-8").read()))
+            except (OSError, SyntaxError, subprocess.CalledProcessError):
+                return False
+        geo = [f for f in geo if not nur_kommentar(f)]
         mj = "simulator3d/inhalte/gehaeuse/modelle.json"
         if "werkzeuge/gehaeuse_bauen.py" in geo and (mj not in gd.stdout.split() or nur_stempel(mj)):
             geo.remove("werkzeuge/gehaeuse_bauen.py")    # mw-v6standard: das Werkzeug geändert, die Modelle (glb-Prüfsummen) gleich

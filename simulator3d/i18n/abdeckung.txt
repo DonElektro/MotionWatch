@@ -6,7 +6,7 @@ Unsicher markiert: 957
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 570 Stellen
 Nicht mehr im Code (noch in texte.json): 508
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35721, schlüssel 28408, keine Wörter 18443, index 12548, technisch 4577, doc 3262, einheit 397, log 239, html 214, englisch 152, stringname 137, pfad 132, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35721, schlüssel 28408, keine Wörter 18443, index 12549, technisch 4577, doc 3262, einheit 397, log 239, html 214, englisch 152, stringname 137, pfad 132, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       561     7
@@ -1546,8 +1546,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:679  '&lang='
-  werkstatt_v6.gd:383  'keine'
-  werkstatt_v6.gd:577  'keine'
+  werkstatt_v6.gd:384  'keine'
+  werkstatt_v6.gd:578  'keine'
   bergtal_aussicht.gd:485  'von'
   bergtal_aussicht.gd:664  'von'
   bergtal_aussicht.gd:1287  'Abzeichen: '
