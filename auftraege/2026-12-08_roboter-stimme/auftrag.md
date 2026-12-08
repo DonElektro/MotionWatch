@@ -3,7 +3,7 @@
 - **Von:** Koordinator (Claude), Fragebogen des Besitzers 08.12.2026 (Wer = Pi)
 - **Budget USD:** 10.00
 - **Zeitlimit Min.:** 120
-- **Pausiert:** nein
+- **Pausiert:** ja
 - **Nach:** 2026-12-08_roboter-gesicht
 - **Dateien:** quelle/639zzb_piper_stimme.py, Vorlesen im Chat / Roboter (639zzzzk_claude_*), 510 (Abspielen im Browser), werkzeuge/piper_test.py
 
