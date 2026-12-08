@@ -16,7 +16,13 @@ Vorlage `_vorlage/auftrag.md` (Titel, Von, Budget USD, Zeitlimit Min., Pausiert,
 - **Ketten:** die Zeile `- **Nach:** <ordner>[, <ordner>]` lässt den Auftrag erst starten, wenn alle genannten Aufträge als
   Einsendung mit «Ergebnis: fertig» vorliegen; sonst steht er als «⏸ wartet auf <ordner>» in der Liste (kein Fehler).
   Im Auftrag selbst holt `python3 werkzeuge/einsendung_holen.py <ordner>` das Ergebnis des Vorgängers in den Arbeitsordner
-  (Exit 1, wenn es fehlt oder nicht fertig ist – dann nicht weiterarbeiten, nur berichten).
+  (Exit 1, wenn es fehlt oder nicht fertig ist – dann nicht weiterarbeiten, nur berichten). Ab 07.12.2026 (Übergaben P1):
+  «fertig» zählt nur im Kopf der notiz.md, «teilweise» (Kopf oder Ergebnis-Zeile im Bericht) hält an; übernommen wird mit
+  3 Wegen über den Commit aus «Grundlage» – bei Konflikt, fehlender Grundlage oder einer im Arbeitsstand gelöschten Datei
+  Exit 1 mit Liste, nichts geschrieben.
+- **Herkunft (ab MoveEye 4.50.0, Übergaben P4):** ein Auftrag startet nur, wenn der letzte Commit an seiner `auftrag.md` auf main
+  von einem erlaubten Absender stammt (Liste nur auf dem Pi: Einstellungen → Entwickler-Kopie → «Erlaubte Absender», ab Werk
+  aus den Commits von `auftraege/erledigt/`). Sonst «Herkunft unbekannt – ▶ trotzdem starten» (nur Klick des Administrators) + Push.
 - **Pausiert:** die Zeile `- **Pausiert:** ja (Grund)` in `auftrag.md` hält den Auftrag an: er erscheint als «⏸ pausiert»
   und startet nur mit «▶ Starten». Ändert man die Zeile auf GitHub (z. B. «nein»), gilt das beim nächsten Nachschauen.
 - Fehlt API-Guthaben (Anthropic «credit balance too low»): Zustand «wartet auf Guthaben» (kein Fehler, nicht von selbst

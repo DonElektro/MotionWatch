@@ -234,7 +234,7 @@ exec(compile(src[:i], sys.argv[1], "exec"), ns)
 ok = K.ok
 C, TZ = ns["CFG"], ns["TZ"]
 cl = T.Cloud()
-C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-test-1", blinki_cloud_fmt="anthropic", tausch_on=True, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False, claude_log_on=False, claude_alm_on=False, claude_map_on=False, claude_diag_on=False, claude_pack_on=False)
+C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-test-1", blinki_cloud_fmt="anthropic", tausch_on=True, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False, claude_log_on=False, claude_alm_on=False, claude_map_on=False, claude_diag_on=False, claude_pack_on=False, claude_show_on=False, claude_form_on=False)
 ns["CC"]["dir"] = os.path.join(os.environ["KI_TMP"], "cc")
 logs = []
 _lg = ns["log_event"]

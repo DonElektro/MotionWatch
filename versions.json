@@ -1,7 +1,41 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-08 06:30",
+ "generated": "2026-12-08 11:29",
  "versions": [
+  {
+   "version": "4.50.0",
+   "file": "webcam_bewegung_4_50_0.py",
+   "url": "",
+   "sha256": "23b22df8627717dfe273a16ecd84278a726b6dcf298c2afb69d062e0189c1f98",
+   "date": "2026-12-08 11:27",
+   "notes": "Übergaben sicherer: Pi-Aufträge starten nur von erlaubten Absendern (sonst «Herkunft unbekannt – trotzdem starten» + Push); Einstellung «Erlaubte Absender»",
+   "size": 4007439,
+   "sig": "3ef008f2f5678cb9d4e6ce384dfb98fd00f4769b1a0fb4cc23c78d91815c52fcbe5e6b6c61d8094f107d6ab597f867852930a46e8d93ca292d592ed2c496d404",
+   "data": {
+    "file": "moveeye_daten_4_50_0.zip",
+    "url": "",
+    "sha256": "93ac44c9781e377ca3f74c33d43d3e24538e3afb076a8b988af5d6455c3e8d36",
+    "size": 21427098,
+    "sig": "93f9d921e6ac224f488c4a7928115d47c5a2b97a645534a32e508561eabe93ca7d67fb679c8aea22f79a0523ee3705d16f6c083aa5baf86103de6c11833fe808"
+   }
+  },
+  {
+   "version": "4.49.0",
+   "file": "webcam_bewegung_4_49_0.py",
+   "url": "",
+   "sha256": "33e406a404c9094548d1fdfc367c13d994edb8eba63683f7ee869c3e2781c0e3",
+   "date": "2026-12-08 09:51",
+   "notes": "Chat mit Claude: Bilder und Videos direkt im Chat (Rucksack, Ordner Claude, Aufnahmen, Kamera), Fragebogen-Karte mit Auswahl, Los und Schlussfrage; Roboter: zeigt Bilder und stellt Fragen, Antwort per Stimme oder Antippen; Guthaben-Balken im Chat und in der Statusleiste",
+   "size": 4007306,
+   "sig": "244fe9a8f308eaffbb031ed457da6ae020a5a46cb44602dfe88f7ee0d3c53b05c7fa289b7fe2b14e470656d9df3ed4d92b8c6f82edaa61e3c230b0907b26720d",
+   "data": {
+    "file": "moveeye_daten_4_49_0.zip",
+    "url": "",
+    "sha256": "4e75a66e190f39e189fc648c5e14eb70b9a47846c7b3d761a1bf6710c813f182",
+    "size": 21409265,
+    "sig": "56fd4737ab5b07ab57157a6b156eec47986159a5d2aef00e29026572acf0f0a3b0bcb0063c510d6c0f73b8bf5c0e3c19864d68ac8a98086e303fdbb12aeb7f0a"
+   }
+  },
   {
    "version": "4.48.0",
    "file": "webcam_bewegung_4_48_0.py",
@@ -119,40 +153,6 @@
     "sha256": "7f79d6a4b5f0ab8dcf8bcaea5839739d2c25b208a5c87159dea4b3f1cb8efa2b",
     "size": 20621057,
     "sig": "ec24046a880432ba1cf52b2dab38dd15821a5b55b18f23c106fbc98ed84fe198dc97e88a1fca0477fc67a2e08b216e7d5fa74aa2d2b00d0d502d2bda1d3faf09"
-   }
-  },
-  {
-   "version": "4.41.0",
-   "file": "webcam_bewegung_4_41_0.py",
-   "url": "",
-   "sha256": "7ea0e86eb7d79fc45e4e41c61a77feaa0b8f246d798446fe6327b7354aeb4bd7",
-   "date": "2026-12-07 19:55",
-   "notes": "Claude-Chat: Fehler 400 nach Code behoben, Modell-Liste mit Preisen, 🙂 in der Eingabezeile; Gesicht lebendiger (Brauen, Lider, Blick, 13 Ausdrücke, Gähnen); Entwickler-Kopie mit 📤 Einsenden und 🧪 Testversion (auch «Auf Testversion wechseln» mit Wächter); Dateimanager im Rucksack (Auswahl, Verschieben, Kopieren, Umbenennen, Papierkorb 30 Tage, ZIP, Rückgängig); Licht höchstens 5 Min. am Stück mit Abkühlpause, IR «Auto: nachts bei Bewegung»",
-   "size": 3902729,
-   "sig": "78d5e1a4b82d1c7b3227ce6349bb1295b21e00d59afd7eb0248e237157da590c89ddcef57719fbd287811e6ae833e7f1e6f260b070b7980f50a0da95ec903b05",
-   "data": {
-    "file": "moveeye_daten_4_41_0.zip",
-    "url": "",
-    "sha256": "b4d26352090059218cb3f8d2b2275888e338e6e4c611063d2be303b1e3c8ee21",
-    "size": 20373346,
-    "sig": "36b197eff7f84b03df03ad0d40e1eb271b50c4b22acf58312b3049574319f359b145732a6efcbab03bb0758f3c791130ea96a6f1e488719faec79492eb488a0c"
-   }
-  },
-  {
-   "version": "4.40.0",
-   "file": "webcam_bewegung_4_40_0.py",
-   "url": "",
-   "sha256": "a2ddc17c3933887b6b75516c68412bfc3fdea8ddfc82a35eb1a9340045b035f0",
-   "date": "2026-12-07 19:55",
-   "notes": "Claude-Chat: Papierkorb und Verschieben/Löschen nach «So sei es», SVG-Vorschau im Rucksack; Regeln 📏 und Erinnerungen 🧠, Werkzeug moveeye_info; ⛶ Vollbild (/claude/voll), «Unterwegs» nach «Karte», kein Auto-Blättern, 👁 Live-Vorschau SVG/HTML; sprechendes Gesicht 🙂; 💰 Cloud-Kosten mit Budget, 80 %-Warnung und Sperre",
-   "size": 3793152,
-   "sig": "45445f6337b5421526a1a9fd17f65d9e3f8cc645f50acb645699c6166f28fc45c3aaedc82747c566d36cb0373db9f75aa6659b199d2efae68f7fcbcf353e3a07",
-   "data": {
-    "file": "moveeye_daten_4_40_0.zip",
-    "url": "",
-    "sha256": "87c66332fb70bc4d9f40ff0b67272b27cb711cc04c0d7ab630e356aef384ece7",
-    "size": 20037136,
-    "sig": "283e8db8b254b1767ecebcb3e53e1ad1448ca8f0c874f1117ce4c4dbca3c5d194b0d857122ddc9da7a274bd0b07dbf7c329ec1f0f08b84206ae7cf3607904c0d"
    }
   },
   {

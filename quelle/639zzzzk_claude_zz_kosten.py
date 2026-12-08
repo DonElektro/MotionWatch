@@ -548,8 +548,49 @@ def blinki_page_state(lang=None, role="admin", perms=None):    # + 639zzzzk_clau
 
 def ck_brief(s=None):
     s = s or ck_status()
-    return {"budget": s["budget"], "left": s["left"], "spent": s["spent"]["all"], "pct": s["pct"], "warn": s["warn"], "out": s["out"], "unk": s["unk"],
-            "armed": s["armed"], "rate": s["rate"]}
+    b = {"budget": s["budget"], "left": s["left"], "spent": s["spent"]["all"], "pct": s["pct"], "warn": s["warn"], "out": s["out"], "unk": s["unk"],
+         "armed": s["armed"], "rate": s["rate"]}
+    try:
+        b.update(ck_gauge(s["left"]))
+    except Exception:
+        pass
+    return b
+
+
+# ---- the credit gauge (Besitzer 07.12.2026): 100 % = the credit after the last top-up -------------------------------------------
+# MoveEye notices a top-up itself: the credit (budget left) rises clearly over the last value (new period, a higher budget) -> the
+# new value is 100 %; the first value is 100 %. Kept in cloud_kosten.json («full», on the device, kept at updates; not VOLATILE).
+CK_TOPUP_USD = 0.50                                        # «clearly»: at least 50 cents ...
+CK_TOPUP_PART = 0.02                                       # ... and at least 2 % of the old 100 %
+
+
+def ck_gauge(left, now=None):
+    """the credit -> {"full": USD of 100 % (None without a budget), "gpct": 0-100, "lvl": "g" (>= 30 %) / "y" (< 30 %) / "r" (< 10 %)}"""
+    if left is None:
+        return {"full": None, "gpct": None, "lvl": ""}
+    x = round(max(0.0, float(left)), 4)
+    ch = False
+    with CK["lock"]:
+        d = ck_load()
+        g = d.get("full") if isinstance(d.get("full"), dict) else None
+        try:
+            full, last = float(g["usd"]), float(g.get("last", g["usd"]))
+        except (TypeError, KeyError, ValueError):
+            full = last = None
+        if full is None or full <= 0:
+            g = {"usd": x, "last": x, "t": int(now or time.time())}; ch = True
+        else:
+            if x > last + max(CK_TOPUP_USD, CK_TOPUP_PART * full) or x > full:
+                g = dict(g, usd=x, t=int(now or time.time())); ch = True
+            if abs(x - last) >= 0.0001:
+                g = dict(g, last=x); ch = True
+        d["full"] = g
+        full = float(g["usd"])
+    if ch:
+        ck_save()
+    p = int(round(100.0 * x / full)) if full > 0 else 0
+    p = max(0, min(100, p))
+    return {"full": round(full, 4), "gpct": p, "lvl": "r" if p < 10 else "y" if p < 30 else "g"}
 
 
 # ---- history and settings ----------------------------------------------------------------------------------------------------------
@@ -810,7 +851,14 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
 """
 
 # ---- the head of the chat (/claude) and the page /blinki: a short display ------------------------------------------------------------
-CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head{display:inline-flex;align-items:center;justify-content:center}</style>
+CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head{display:inline-flex;align-items:center;justify-content:center}
+#ck-chip{color:var(--txt);text-decoration:none;font-size:15px;font-weight:600}
+#ck-chip.ck-g{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:1 1 100%;box-sizing:border-box;border-radius:14px;padding:8px 12px;
+  background:var(--panel);font-size:17px}
+#ck-chip .ck-gb{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+#ck-chip .ck-gb b{display:block;height:100%;border-radius:6px;background:var(--grn);min-width:2px}
+#ck-chip.y{border-color:var(--yel)}#ck-chip.y .ck-gb b{background:var(--yel)}#ck-chip.r{border-color:var(--red)}#ck-chip.r .ck-gb b{background:var(--red)}
+#ck-chip .ck-gw{font-size:13px;color:var(--red)}</style>
 <script>
 /*CKDE*/
 (function () {
@@ -820,16 +868,23 @@ CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head{display:inlin
     let j = null; try { j = await (await fetch("/api/cloud/kosten?kurz=1", {cache: "no-store"})).json(); } catch (e) {}
     const anchor = document.getElementById("cc-chip");
     if (j && j.ok && anchor) {
-      const c = j.ck;
-      if (!el) { el = document.createElement("a"); el.id = "ck-chip"; el.className = "cc-chip"; el.href = "/claude/kosten"; el.style.textDecoration = "none"; anchor.after(el); }
-      el.textContent = c.out ? "⛔ " + t("Budget used up") + (c.armed ? " · ✓ 1×" : "")
-        : c.budget > 0 ? (c.warn ? "⚠ " : "💰 ") + usd(c.left) + " " + t("left") : "💰 " + usd(c.spent) + " " + t("this month");
-      el.style.color = c.out || c.warn ? "var(--red)" : ""; el.title = t("Cloud costs");
+      const c = j.ck, gauge = c.budget > 0 && c.left != null && c.full != null, lv = gauge ? c.lvl : "";
+      if (!el) { el = document.createElement("a"); el.id = "ck-chip"; el.href = "/claude/kosten"; anchor.after(el); }
+      // credit gauge (07.12.2026): «💰 $79.71 of $100.00 · 80 %» and a bar; 100 % = the credit after the last top-up
+      const txt = (c.out ? "⛔ " + t("Budget used up") + (c.armed ? " · ✓ 1×" : "") + " · " : "")
+        + (gauge ? (c.out ? "" : "💰 ") + usd(c.left) + " " + t("of") + " " + usd(c.full) + " · " + c.gpct + " %" : c.out ? "" : "💰 " + usd(c.spent) + " " + t("this month"));
+      el.className = "cc-chip" + (gauge ? " ck-g " + lv : "");
+      el.textContent = ""; const ln = document.createElement("span"); ln.className = "ck-gt"; ln.textContent = txt.replace(/ · $/, ""); el.appendChild(ln);
+      if (gauge) { const bar = document.createElement("span"), f = document.createElement("b"); bar.className = "ck-gb"; f.style.width = c.gpct + "%"; bar.appendChild(f); el.appendChild(bar);
+        bar.setAttribute("role", "meter"); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100"); bar.setAttribute("aria-valuenow", String(c.gpct)); }
+      if (lv === "r" && c.warn && !c.out) { const w = document.createElement("span"); w.className = "ck-gw"; w.textContent = "⚠ " + t("Over 80 % of the budget used."); el.appendChild(w); }
+      el.style.color = !gauge && (c.out || c.warn) ? "var(--red)" : ""; el.title = t("Cloud costs");
+      const hot = c.out || c.warn || lv === "r", col = hot ? "var(--red)" : lv === "y" ? "var(--yel)" : "";
       let hb = document.getElementById("ck-head"), fb = document.getElementById("cc-full");   // ⛶ full screen: 💰 in the head (the tools are hidden)
       if (!hb && fb) { hb = document.createElement("button"); hb.type = "button"; hb.className = "sec"; hb.id = "ck-head";
         hb.onclick = () => { location.href = "/claude/kosten"; }; fb.before(hb); }
-      if (hb) { hb.textContent = c.out ? "⛔" : "💰"; hb.title = el.textContent; hb.setAttribute("aria-label", t("Cloud costs") + ": " + el.textContent);
-        hb.style.color = c.out || c.warn ? "var(--red)" : ""; hb.style.borderColor = c.out || c.warn ? "var(--red)" : ""; }
+      if (hb) { hb.textContent = c.out ? "⛔" : "💰"; hb.title = ln.textContent; hb.setAttribute("aria-label", t("Cloud costs") + ": " + ln.textContent);
+        hb.style.color = col; hb.style.borderColor = col; }
     }
     setTimeout(tick, document.hidden ? 60000 : 15000);
   }
@@ -859,6 +914,63 @@ if "ck-chip" not in CLAUDE_CHAT_PAGE and CLAUDE_CHAT_PAGE.count("</body>") == 1:
     CLAUDE_CHAT_PAGE = CLAUDE_CHAT_PAGE.replace("</body>", CK_CHAT_JS + "</body>", 1)
 if "ck-bk-hint" not in BLINKI_PAGE and BLINKI_PAGE.count("</body>") == 1:
     BLINKI_PAGE = BLINKI_PAGE.replace("</body>", CK_BLINKI_JS + "</body>", 1)
+
+# ---- the status bar of the main page (07.12.2026): «💰 80 %» with a mini bar, only the administrator, only with a known credit ----
+CK_HEAD_CHIP = ('<span class="badge" id="b-ck" data-view="b-ck" data-vgroup="Header" data-vlabel="API credit" hidden role="link" tabindex="0" '
+                'style="cursor:pointer">💰</span>')
+CK_HEAD_JS = """<style>#b-ck{align-items:center;gap:5px;white-space:nowrap}#b-ck:not([hidden]){display:inline-flex}
+#b-ck .ck-mb{display:inline-block;width:24px;height:6px;border-radius:3px;background:rgba(128,128,128,.35);overflow:hidden;flex:none}
+#b-ck .ck-mb b{display:block;height:100%;background:currentColor;min-width:1px}
+#b-ck.ck-g{color:var(--grn);border-color:var(--grn)}#b-ck.ck-y{color:var(--yel);border-color:var(--yel)}#b-ck.ck-r{color:var(--red);border-color:var(--red)}
+@media(max-width:760px){header>.chips>#b-ck{order:3}
+  body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck:not([hidden]):not(.vh){display:inline-flex!important;min-height:44px;box-sizing:border-box;border-radius:14px;
+    padding:0 .45rem;gap:3px;font-size:.75rem}
+  body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck .ck-mb{width:16px}}
+@media(max-width:430px){body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck .ck-n{display:none}}   /* narrow phone, one status line: 💰 + bar, the summary keeps its room */</style>
+<script>
+(function () {
+  try { Object.assign(I18N.de, /*CKHDE*/{}); } catch (e) {}
+  const usd = x => "$" + (x > 0 && x < 0.01 ? x.toFixed(4) : x.toFixed(2));
+  let C = null, at = 0, busy = false, adm = false;
+  async function load() {
+    if (busy) return; busy = true; at = Date.now();
+    try { const j = await (await fetch("/api/cloud/kosten?kurz=1", {cache: "no-store"})).json(); C = j && j.ok ? j.ck : null; } catch (e) { C = null; }
+    busy = false; paint();
+  }
+  function paint() {
+    const b = document.getElementById("b-ck"); if (!b) return;
+    const c = adm ? C : null, show = !!(c && c.budget > 0 && c.left != null && c.full != null);
+    b.hidden = !show || (typeof HIDDEN !== "undefined" && HIDDEN.has("b-ck"));
+    if (!show) return;
+    b.className = "badge ck-" + (c.lvl || "g");                // own colours (not red / yel): no «hint» in the summary line, green >= 30 %, yellow < 30 %, red < 10 %
+    b.textContent = "💰";                                       // «💰 80 %» (narrow spaces) and the mini bar
+    const n = document.createElement("span"), m = document.createElement("i"), f = document.createElement("b"); n.className = "ck-n"; n.textContent = "\u202f" + c.gpct + "\u202f%";
+    m.className = "ck-mb"; f.style.width = c.gpct + "%"; m.appendChild(f); b.append(n, m);
+    b.title = t("API credit") + ": " + usd(c.left) + " " + t("of") + " " + usd(c.full) + " · " + c.gpct + " %";
+    b.setAttribute("aria-label", b.title);
+  }
+  function go() { location.href = "/claude"; }
+  function head(s) {
+    adm = !!(s && s.me && s.me.role === "admin" && !(s.lock && s.lock.on));
+    if (adm && Date.now() - at > 30000) load();
+    paint();
+  }
+  function hook() {
+    const b = document.getElementById("b-ck");
+    if (b && !b.dataset.ck) { b.dataset.ck = "1"; b.onclick = go; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; }
+    const base = window.tidyHeader;
+    if (typeof base !== "function" || base.ck) return;
+    const w = function (s, c) { try { head(s); } catch (e) {} return base.apply(this, arguments); };
+    w.ck = true; window.tidyHeader = w;
+  }
+  hook();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook);
+})();
+</script>
+"""
+_CK_OK_CHIP = '<span class="badge grn" id="b-ok" hidden style="cursor:pointer">✓ ok</span>'
+if 'id="b-ck"' not in WEB_PAGE and WEB_PAGE.count(_CK_OK_CHIP) == 1 and WEB_PAGE.count("</body>") == 1:
+    WEB_PAGE = WEB_PAGE.replace(_CK_OK_CHIP, _CK_OK_CHIP + "\n  " + CK_HEAD_CHIP, 1).replace("</body>", CK_HEAD_JS + "</body>", 1)
 
 _render_page_ck = render_page
 
@@ -969,6 +1081,7 @@ CK_TX = {
         "Budget dal cloud: {pct} % consumà (${spent} da ${budget}), ${left} restant fin ils {day}."),
     "No connection to MoveEye.": ("Keine Verbindung zu MoveEye.", "Pas de connexion à MoveEye.", "Nessuna connessione a MoveEye.", "Nagina connexiun cun MoveEye."),
     "Chat with Claude": ("Chatten mit Claude", "Discuter avec Claude", "Chatta con Claude", "Chattar cun Claude"),
+    "API credit": ("API-Guthaben", "Crédit API", "Credito API", "Credit API"),
 }
 for _k, _v in CK_TX.items():
     DE.setdefault(_k, _v[0])
@@ -976,6 +1089,7 @@ for _k, _v in CK_TX.items():
         TRX[_L].setdefault(_k, _v[_i + 1])
 _CK_DE = {_k: DE.get(_k, _k) for _k in CK_TX}
 _CK_DE.update({k: DE[k] for k in ("More",) if DE.get(k)})
+WEB_PAGE = WEB_PAGE.replace("/*CKHDE*/{}", json.dumps({_k: _CK_DE[_k] for _k in ("API credit", "of")}, ensure_ascii=False).replace("</", "<\\/"), 1)
 
 # ---- the manual: a section after «Chat with Claude» -----------------------------------------------------------------------------------
 _HELP_CK = {
@@ -983,8 +1097,11 @@ _HELP_CK = {
            '<li><b>Was:</b> Chatten mit Claude und Blinki in der Cloud nutzen denselben Schlüssel und kosten Geld. MoveEye rechnet jede Antwort aus den '
            'Token-Zahlen des Dienstes («usage») und einer Preistabelle aus – getrennt Chat / Blinki und gesamt, pro Tag und Modell. Geschätzt: massgebend '
            'ist die Rechnung des Dienstes. Spracherkennung in der Cloud wird nicht gezählt.</li>'
-           '<li><b>Wo:</b> im Chat-Kopf «💰 $3.20 übrig» (antippen) oder Mehr → «💰 Cloud-Kosten» im Fenster; die Seite zeigt verbraucht / Rest in USD und ungefähr CHF '
+           '<li><b>Wo:</b> im Chat-Kopf «💰 $3.20 von $10.00 · 32 %» (antippen) oder Mehr → «💰 Cloud-Kosten» im Fenster; die Seite zeigt verbraucht / Rest in USD und ungefähr CHF '
            'und den Verlauf. Nur der Administrator.</li>'
+           '<li><b>Guthaben-Balken:</b> mit Budget zeigt der Chat «💰 $79.71 von $100.00 · 80 %» mit Balken, die Statusleiste oben «💰 80 %» (antippen öffnet '
+           'den Chat; nur der Administrator). 100 % = Guthaben nach der letzten Aufladung: steigt das Guthaben deutlich (neuer Zeitraum, höheres Budget), gilt der '
+           'neue Wert als 100 %. Grün ab 30 %, gelb unter 30 %, rot unter 10 %. Ohne Budget kein Balken.</li>'
            '<li><b>Budget:</b> pro Monat in USD (0 = ohne Grenze, ab Werk), Stichtag 1–28: ab diesem Tag ist es wieder voll. Bei 80 % eine Push-Nachricht und der '
            'Chat-Kopf wird rot; bei 0 schicken Chat und Blinki nichts mehr in die Cloud (Blinki antwortet offline oder mit der Anleitung). «⏭ Eine Anfrage '
            'erlauben» gilt für die nächste Frage (10 Min.) und steht im Protokoll.</li>'
@@ -997,8 +1114,11 @@ _HELP_CK = {
            '<li><b>What:</b> Chat with Claude and Blinki in the cloud use the same key and cost money. MoveEye works out every answer from the token counts of the '
            'service («usage») and a price list – Chat / Blinki apart and in total, per day and model. An estimate: the bill of the service counts. Speech '
            'recognition in the cloud is not counted.</li>'
-           '<li><b>Where:</b> in the head of the chat «💰 $3.20 left» (tap it) or More → «💰 Cloud costs» in the window; the page shows used / left in USD and '
+           '<li><b>Where:</b> in the head of the chat «💰 $3.20 of $10.00 · 32 %» (tap it) or More → «💰 Cloud costs» in the window; the page shows used / left in USD and '
            'roughly CHF and the history. Administrator only.</li>'
+           '<li><b>Credit bar:</b> with a budget the chat shows «💰 $79.71 of $100.00 · 80 %» with a bar, the status bar at the top «💰 80 %» (tap it to open '
+           'the chat; administrator only). 100 % = the credit after the last top-up: when the credit rises clearly (new period, higher budget), the new value is '
+           '100 %. Green from 30 %, yellow below 30 %, red below 10 %. Without a budget no bar.</li>'
            '<li><b>Budget:</b> per month in USD (0 = no limit, the default), budget day 1–28: from this day it is full again. At 80 % a push message and the head '
            'of the chat turns red; at 0 Chat and Blinki send nothing more to the cloud (Blinki answers offline or with the manual). «⏭ Allow one more request» '
            'is for the next question (10 min) and is logged.</li>'
@@ -1013,6 +1133,8 @@ _HELP_CK = {
            '<li>Budget par mois en USD (0 = sans limite), jour de référence 1–28. À 80 % un message push ; à 0 plus aucune requête au cloud (Blinki répond hors ligne). '
            'L’administrateur peut autoriser une requête (10 min, journalisé). Prix standard d’Anthropic (5.12.2026) – à vérifier ; sans prix : «inconnu», jamais 0.</li>'
            '<li>Données seulement sur l’appareil, conservées lors des mises à jour. Administrateur seulement.</li>'
+           '<li>Barre du crédit : avec un budget, la discussion montre «💰 $79.71 sur $100.00 · 80 %» avec une barre, la barre d’état en haut «💰 80 %» (toucher '
+           'ouvre la discussion). 100 % = crédit après la dernière recharge (s’il monte nettement, la nouvelle valeur vaut 100 %). Vert dès 30 %, jaune sous 30 %, rouge sous 10 %.</li>'
            '</ul></section>\n'),
     "it": ('<section id="cloud-kosten" data-icon="💰"><h2>Costi del cloud e budget</h2><ul>'
            '<li>La chat con Claude e Blinki nel cloud usano la stessa chiave e costano denaro. MoveEye stima ogni risposta dai token («usage») e da un listino – '
@@ -1020,6 +1142,8 @@ _HELP_CK = {
            '<li>Budget al mese in USD (0 = senza limite), giorno di riferimento 1–28. All’80 % un messaggio push; a 0 nessuna richiesta al cloud (Blinki risponde offline). '
            'L’amministratore può consentire una richiesta (10 min, registrata). Prezzi standard di Anthropic (5.12.2026) – da verificare; senza prezzo: «sconosciuto», mai 0.</li>'
            '<li>Dati solo sul dispositivo, conservati negli aggiornamenti. Solo amministratore.</li>'
+           '<li>Barra del credito: con un budget la chat mostra «💰 $79.71 di $100.00 · 80 %» con una barra, la barra di stato in alto «💰 80 %» (toccare apre '
+           'la chat). 100 % = credito dopo l’ultima ricarica (se sale nettamente, il nuovo valore vale 100 %). Verde da 30 %, giallo sotto 30 %, rosso sotto 10 %.</li>'
            '</ul></section>\n'),
     "rm": ('<section id="cloud-kosten" data-icon="💰"><h2>Custs dal cloud e budget</h2><ul>'
            '<li>Il chat cun Claude e Blinki en il cloud dovran la medema clav e custan daners. MoveEye stima mintga resposta a basa dals tokens («usage») e d’ina glista '
@@ -1027,6 +1151,8 @@ _HELP_CK = {
            '<li>Budget per mais en USD (0 = senza limit), di da referenza 1–28. Tar 80 % in messadi push; tar 0 nagins dumondas pli al cloud (Blinki respunda offline). '
            'L’administratur po permetter ina dumonda (10 min, protocollà). Pretschs standard dad Anthropic (5.12.2026) – controllar; senza pretsch: «nunenconuschent», mai 0.</li>'
            '<li>Datas mo sin l’apparat, restan tar actualisaziuns. Mo administratur.</li>'
+           '<li>Barra dal credit: cun in budget mussa il chat «💰 $79.71 da $100.00 · 80 %» cun ina barra, la barra da status sura «💰 80 %» (tutgar avra il '
+           'chat). 100 % = credit suenter l’ultima chargiada (sch’el crescha cleramain, vala la nova valur sco 100 %). Verd a partir da 30 %, mellen sut 30 %, cotschen sut 10 %.</li>'
            '</ul></section>\n'),
 }
 
@@ -1062,6 +1188,11 @@ def ck_selftest():
         CK.update(file=os.path.join(tmp, "k.json"), data=None, armed=None)
         CFG.update({k: v for k, v in CK_DEF.items()})
         CFG.update(cloud_budget_usd=1.0, cloud_budget_day=15)
+        g = ck_gauge(50.0)
+        assert g["full"] == 50 and g["gpct"] == 100 and g["lvl"] == "g", "credit gauge: the first value is 100 %"
+        assert ck_gauge(12.0)["lvl"] == "y" and ck_gauge(4.0)["lvl"] == "r" and ck_gauge(4.3)["full"] == 50, "credit gauge: colours, a small rise is no top-up"
+        assert ck_gauge(80.0) == {"full": 80, "gpct": 100, "lvl": "g"} and ck_gauge(None)["full"] is None, "credit gauge: a top-up is the new 100 %"
+        assert "b-ck" in WEB_PAGE and "API credit" in _CK_DE, "credit gauge in the status bar"
         usd, _n, _t = ck_cost("claude-opus-5-5-20261201", {"seen": True, "input_tokens": 100000, "output_tokens": 10000, "cache_read_input_tokens": 1000000,
                                                         "web_search_requests": 2})
         assert abs(usd - (0.4 + 0.2 + 0.2 + 0.02)) < 1e-9, usd

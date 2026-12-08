@@ -1254,6 +1254,110 @@ def veroeffentlichte_veraendert():
     return out
 
 
+def veroeffentlicht_shas():
+    """{file name: signed sha256} of every file in versions.json (program files and data zips) - published, never rebuilt"""
+    out = {}
+    try:
+        d = json.load(open(os.path.join(REPO, "versions.json"), encoding="utf-8"))
+    except Exception:
+        return out
+    for e in d.get("versions", []) if isinstance(d, dict) else []:
+        for ent in (e, (e.get("data") or {}) if isinstance(e, dict) else {}):
+            if isinstance(ent, dict) and ent.get("file") and ent.get("sha256"):
+                out[os.path.basename(str(ent["file"]))] = str(ent["sha256"])
+    return out
+
+
+AUSNAHME = "MW_BAU_VEROEFFENTLICHT"
+
+
+def ausnahme():
+    """the deliberate exception (owner: emergencies only) - loud, never silent"""
+    if os.environ.get(AUSNAHME) == "1":
+        print("WARNUNG: %s=1 – der Schutz für veröffentlichte Dateien ist für diesen Lauf AUS" % AUSNAHME)
+        return True
+    return False
+
+
+def schutz_veraendert(wozu):
+    """abort (False) when a published file already differs from versions.json (P2, Übergaben Nr 2/6)"""
+    falsch = veroeffentlichte_veraendert()
+    if not falsch or ausnahme():
+        return True
+    print("ABBRUCH (%s): schon signiert veröffentlichte Dateien sind verändert (passen nicht mehr zu versions.json):" % wozu)
+    for x in falsch:
+        print("  " + x)
+    print("  Meist hat ein Helfer-Zweig die damals aktuelle Version neu gebaut. Zurückholen und neu starten:\n"
+          "  git checkout origin/main -- " + " ".join(falsch) + "\n  (nur für Notfälle: %s=1)" % AUSNAHME)
+    return False
+
+
+def schutz_neu(neu):
+    """neu = {path: bytes to write}: abort (False) when one of them is a published file and would get other content"""
+    pub = veroeffentlicht_shas()
+    falsch = [os.path.basename(pf) for pf, data in neu.items()
+              if os.path.basename(pf) in pub and hashlib.sha256(data).hexdigest() != pub[os.path.basename(pf)]]
+    if not falsch or ausnahme():
+        return True
+    print("ABBRUCH: %s ist schon signiert veröffentlicht (versions.json) – ein Bau aus quelle/ würde den Inhalt ändern:" % " + ".join(falsch))
+    print("  Geräte hätten sonst unter derselben Nummer verschiedene Programme. Änderungen in quelle/ brauchen eine NEUE\n"
+          "  Nummer: python3 werkzeuge/bauen.py --neue-version \"Was neu ist\" (Integrator). Nichts geschrieben.\n"
+          "  (nur für Notfälle: %s=1)" % AUSNAHME)
+    return False
+
+
+def signier_pruefung(app_v):
+    """before «--make-manifest» (Teil 390 signs EVERY webcam_bewegung_X_Y_Z.py of the folder): only numbers that already stand
+    in versions.json - with exactly their signed content - or the APP_VERSION from quelle/; file name and APP_VERSION in the
+    file agree (Übergaben P2, Nr 3 / 7 / 20). -> list of problems (empty = ok)"""
+    pub = {}
+    try:
+        for e in json.load(open(os.path.join(REPO, "versions.json"), encoding="utf-8")).get("versions", []):
+            if isinstance(e, dict):
+                pub[str(e.get("version"))] = e
+    except Exception:
+        pass
+    fehler, geaendert = [], []
+    for n in sorted(os.listdir(REPO)):
+        m = re.match(r"^webcam_bewegung_(\d{1,3})_(\d{1,3})_(\d{1,3})\.py$", n)
+        if not m:
+            continue
+        p = os.path.join(REPO, n)
+        nv = ".".join(m.groups())                          # as local_versions (380) names it
+        with open(p, encoding="utf-8", errors="replace") as fh:
+            mv = re.search(r'^APP_VERSION = "(\d+\.\d+\.\d+)"', fh.read(400000), re.M)
+        if mv and mv.group(1) != nv:
+            fehler.append("%s: im Namen %s, in der Datei APP_VERSION %s (Name und Nummer müssen gleich sein)" % (n, nv, mv.group(1)))
+            continue
+        if nv in pub:
+            e = pub[nv]
+            if os.path.basename(str(e.get("file"))) != n:
+                fehler.append("%s: versions.json nennt für %s die Datei %s" % (n, nv, e.get("file")))
+            elif hashlib.sha256(open(p, "rb").read()).hexdigest() != str(e.get("sha256")):
+                geaendert.append("%s: veröffentlicht mit anderer Prüfsumme – würde mit neuem Inhalt NEU signiert" % n)
+            zd = e.get("data") if isinstance(e.get("data"), dict) else {}
+            zp = os.path.join(REPO, os.path.basename(str(zd.get("file") or "")))
+            if zd.get("sha256") and os.path.isfile(zp) and hashlib.sha256(open(zp, "rb").read()).hexdigest() != str(zd["sha256"]):
+                geaendert.append("%s: veröffentlicht mit anderer Prüfsumme – würde mit neuem Inhalt NEU signiert" % zd.get("file"))
+        elif nv != app_v:
+            fehler.append("%s: fremde Nummer – weder in versions.json noch APP_VERSION %s aus quelle/ (aus einem anderen Zweig?)"
+                          % (n, app_v))
+    if geaendert and not ausnahme():
+        fehler += geaendert
+    return fehler
+
+
+def signier_abbruch(app_v):
+    """True (= abort) when the folder holds something make_manifest must not sign; prints why"""
+    fehler = signier_pruefung(app_v)
+    if fehler:
+        print("ABBRUCH vor dem Signieren (nichts signiert, versions.json unverändert):")
+        for x in fehler:
+            print("  " + x)
+        print("  Veröffentlichte Dateien: git checkout origin/main -- <datei>; fremde Dateien aus dem Ordner nehmen.")
+    return bool(fehler)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Motion Watch aus quelle/ zusammensetzen")
     ap.add_argument("--pruefen", action="store_true", help="nur prüfen, ob die Datei im Repository zu quelle/ passt")
@@ -1267,6 +1371,8 @@ def main():
                     help="Drei Spuren: nicht bauen, nur versions.json (mit «sim») mit der vorhandenen Datei signieren, Selbsttest")
     a = ap.parse_args()
     if a.nur_signieren:
+        if not schutz_veraendert("--nur-signieren"):
+            return 1
         f = dateiname(version())
         if not os.path.isfile(f):
             print("FEHLT: %s – zuerst die MoveEye-Spur veröffentlichen" % os.path.basename(f))
@@ -1275,6 +1381,8 @@ def main():
         if open(f, encoding="utf-8", newline="").read() != zusammensetzen_klein(sha)[0]:
             print("Hinweis: quelle/ ist weiter als %s (unveröffentlichte MoveEye-Änderungen) – signiert wird die Datei, wie sie ist"
                   % os.path.basename(f))
+        if signier_abbruch(version()):
+            return 1
         for cmd in ([sys.executable, f, "--make-manifest", ".", "--sign-key", a.nur_signieren], [sys.executable, f, "--self-test", "."]):
             r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
             print((r.stdout + r.stderr).strip().splitlines()[-1] if (r.stdout + r.stderr).strip() else "")
@@ -1291,6 +1399,12 @@ def main():
         if not os.path.isfile(f):
             print("FEHLT: %s – zuerst bauen" % os.path.basename(f))
             return 1
+        falsch = veroeffentlichte_veraendert()             # P2 / Nr 6: red on every branch, not only on main
+        if falsch:
+            print("UNTERSCHIED: veröffentlichte Datei(en) passen nicht mehr zu versions.json (neu gebaut?): %s\n"
+                  "  zurückholen: git checkout origin/main -- %s – Änderungen in quelle/ brauchen eine neue Nummer"
+                  % (", ".join(falsch), " ".join(falsch)))
+            return 1
         sha = hashlib.sha256(open(zf, "rb").read()).hexdigest() if os.path.isfile(zf) else ""
         text, ents, _v, zeilen = zusammensetzen_klein(sha)
         if not groesse_pruefen(text):                      # the program file (without the data zip) counts
@@ -1299,7 +1413,11 @@ def main():
             print("UNTERSCHIED: %s fehlt oder passt nicht zu quelle/ – werkzeuge/bauen.py laufen lassen" % os.path.basename(zf))
             return 1
         if open(f, encoding="utf-8", newline="").read() != text:
-            print("UNTERSCHIED: %s passt nicht zu quelle/ – werkzeuge/bauen.py laufen lassen (nie die grosse Datei von Hand ändern)" % os.path.basename(f))
+            if os.path.basename(f) in veroeffentlicht_shas():
+                print("UNTERSCHIED: %s passt nicht zu quelle/ – und %s ist schon veröffentlicht: Änderungen in quelle/ brauchen "
+                      "eine neue Nummer (bauen.py --neue-version), nie einen Neubau der veröffentlichten Datei" % (os.path.basename(f), v))
+            else:
+                print("UNTERSCHIED: %s passt nicht zu quelle/ – werkzeuge/bauen.py laufen lassen (nie die grosse Datei von Hand ändern)" % os.path.basename(f))
             return 1
         print("ok: %s = quelle/ (%d Teile)%s" % (os.path.basename(f), len(teile()),
                                               (" + %s (%d Literale)" % (os.path.basename(zf), len(ents))) if ents else ""))
@@ -1307,15 +1425,9 @@ def main():
             return 1
         groessen_bericht(text, mit_literalen=False)
         return 0
+    if not schutz_veraendert("--neue-version" if a.neue_version is not None else "--signieren" if a.signieren else "Bau"):
+        return 1                                           # every way that writes (P2): not only --neue-version
     if a.neue_version is not None:
-        falsch = veroeffentlichte_veraendert()
-        if falsch and os.environ.get("MW_BAU_VEROEFFENTLICHT") != "1":
-            print("ABBRUCH: schon signiert veröffentlichte Dateien sind verändert (passen nicht mehr zu versions.json):")
-            for x in falsch:
-                print("  " + x)
-            print("  Meist hat ein Helfer-Zweig die damals aktuelle Version neu gebaut. Zurückholen und neu starten:\n"
-                  "  git checkout origin/main -- " + " ".join(falsch) + "\n  (nur für Notfälle: MW_BAU_VEROEFFENTLICHT=1)")
-            return 1
         if not groesse_pruefen(zusammensetzen_klein("")[0]):   # vor dem Hochzählen: nichts ändern, wenn es zu gross wird
             return 1
         alt, neu = neue_version(a.neue_version, a.version, a.stufe)
@@ -1333,14 +1445,24 @@ def main():
     v = version()
     f, zf = dateiname(v), zd_pfad(v)
     text, ents, _v, zeilen = zusammensetzen_klein("")
+    zneu = None
     if ents:
         if zd_inhalt(zf) != zd_json(v, ents, zeilen):      # only a changed content gives a new zip (stable checksum)
-            with open(zf, "wb") as fh:
-                fh.write(zd_bytes(v, ents, zeilen))
-        sha = hashlib.sha256(open(zf, "rb").read()).hexdigest()
+            zneu = zd_bytes(v, ents, zeilen)
+            sha = hashlib.sha256(zneu).hexdigest()
+        else:
+            sha = hashlib.sha256(open(zf, "rb").read()).hexdigest()
         text, ents, _v, zeilen = zusammensetzen_klein(sha)
     if not groesse_pruefen(text):
         return 1
+    neu = {f: text.encode("utf-8")}
+    if zneu is not None:
+        neu[zf] = zneu
+    if not schutz_neu(neu):                                # P2: a published file is never written with other content
+        return 1
+    if zneu is not None:
+        with open(zf, "wb") as fh:
+            fh.write(zneu)
     with open(f, "w", encoding="utf-8", newline="") as fh:
         fh.write(text)
     r = subprocess.run([sys.executable, "-m", "py_compile", f], capture_output=True, text=True)
@@ -1354,6 +1476,8 @@ def main():
     groessen_bericht(text)
     landkarte()
     if a.signieren:
+        if signier_abbruch(v):
+            return 1
         for cmd in ([sys.executable, f, "--make-manifest", ".", "--sign-key", a.signieren], [sys.executable, f, "--self-test", "."]):
             r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
             print((r.stdout + r.stderr).strip().splitlines()[-1] if (r.stdout + r.stderr).strip() else "")

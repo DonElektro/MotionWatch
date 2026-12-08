@@ -3,8 +3,13 @@
 #   werkzeuge/ci_status.sh                    # aktueller Zweig: letzte Läufe
 #   werkzeuge/ci_status.sh real-xyz           # ein Zweig
 #   werkzeuge/ci_status.sh 1a2b3c4            # ein Commit (kurz oder lang)
-#   werkzeuge/ci_status.sh real-xyz --warten  # auf den neusten Lauf warten (Exit 0 = grün, 1 = rot)
+#   werkzeuge/ci_status.sh 1a2b3c4 --warten   # auf den Lauf GENAU dieses Commits warten (Exit 0 = grün, 1 = rot)
+#   werkzeuge/ci_status.sh real-xyz --warten  # auf den Lauf des Commits warten, auf dem der Zweig auf origin steht
 #   werkzeuge/ci_status.sh --warten --fehler  # warten, bei Rot die Protokolle der fehlgeschlagenen Schritte zeigen
+#   ... --warten --sha <commit>               # Zweig angeben, aber an diesen Commit binden
+#   ... --warten --frist 5 --max-min 90       # Lauf muss innert 5 Min. erscheinen; nach 90 Min. aufhören (Exit 3 «hängt»; 0 = ohne Grenze)
+#   Exit: 0 grün · 1 rot (auch startup_failure) · 2 kein Lauf zum Commit / Commit unbekannt · 3 hängt (Zeitgrenze, nicht grün)
+#   Nie zählt ein Lauf eines älteren Commits (Übergaben-Prüfung Nr 5, 13, 14 – P3).
 #   werkzeuge/ci_status.sh --start            # Lauf von Hand auf dem Zweig starten (workflow_dispatch, mit Export) - ab
 #                                             # 22.11.2026 nach den Regeln von ci_auswahl.py (nicht mehr immer alles)
 #   werkzeuge/ci_status.sh --start --voll     # dasselbe, aber ALLES (Haken «alles»; auf main läuft ohnehin alles)
@@ -14,14 +19,26 @@ set -u
 REPO="${CI_REPO:-DonElektro/MotionWatch}"
 WF="${CI_WORKFLOW:-ci.yml}"      # file (for --start)
 NAME="${CI_NAME:-CI}"           # workflow name (list / wait: also works before ci.yml is on main)
-ziel="" warten=0 fehler=0 start=0 voll_lauf=0
+ziel="" warten=0 fehler=0 start=0 voll_lauf=0 soll="${CI_SHA:-}" naechst=""
+frist_s=${CI_FRIST_S:-$(( ${CI_FRIST_MIN:-5} * 60 ))} max_s=${CI_MAX_S:-$(( ${CI_MAX_MIN:-90} * 60 ))}   # *_S: tests
 for a in "$@"; do
+  if [ -n "$naechst" ]; then
+    case "$naechst" in
+      sha) soll="$a" ;;
+      frist) frist_s=$(( a * 60 )) ;;
+      max) max_s=$(( a * 60 )) ;;
+    esac
+    naechst=""; continue
+  fi
   case "$a" in
+    --sha) naechst=sha ;;
+    --frist) naechst=frist ;;
+    --max-min) naechst=max ;;
     --warten|-w) warten=1 ;;
     --fehler|-f) fehler=1 ;;
     --start) start=1 ;;
     --voll) voll_lauf=1 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
     *) ziel="$a" ;;
   esac
 done
@@ -81,6 +98,7 @@ fi
 
 if [ $start -eq 1 ]; then
   [ "$art" = "Zweig" ] || { echo "--start braucht einen Zweig"; exit 2; }
+  ab=$(date -u -d '-60 sec' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)   # only the run started now (not an earlier push run)
   gh workflow run "$WF" -R "$REPO" --ref "$ziel" -f alles="$([ $voll_lauf -eq 1 ] && echo true || echo false)" || exit 1
   echo "gestartet auf $ziel ($([ $voll_lauf -eq 1 ] && echo "alles" || echo "nach den Regeln - alles: --voll"))"; sleep 5; warten=1
 fi
@@ -91,18 +109,86 @@ gh run list -R "$REPO" "${sel[@]}" -L 40 \
   -t '{{range .}}{{if eq .workflowName "'"$NAME"'"}}{{printf "%-11s %-9s %.7s %-17s %s  #%.0f  %.50s\n" .status .conclusion .headSha .event (timefmt "02.01. 15:04" .createdAt) .databaseId .displayTitle}}{{end}}{{end}}' || exit 1
 
 [ $warten -eq 1 ] || exit 0
-id=""
-for _ in $(seq 1 24); do                     # just pushed: the run appears after a few seconds
-  id=$(gh run list -R "$REPO" "${sel[@]}" -L 40 --json databaseId,workflowName \
-       -q "[.[] | select(.workflowName == \"$NAME\")][0].databaseId // empty" 2>/dev/null)
+
+# ---- wait for the run of exactly one commit (never the newest run of the branch: that may belong to an older commit)
+if [ "$art" = "Commit" ]; then
+  [ -n "$soll" ] || soll="$ziel"
+elif [ -z "$soll" ]; then                    # branch: the commit it stands on at origin (what was pushed)
+  soll=$(timeout 30 git ls-remote origin "refs/heads/$ziel" 2>/dev/null | cut -f1 | head -n 1)
+  [ -n "$soll" ] || soll=$(git rev-parse --verify -q "refs/remotes/origin/$ziel^{commit}" 2>/dev/null)
+fi
+[ -n "$soll" ] || { echo "Zweig $ziel: Commit unbekannt (nicht auf origin?) – nichts geprüft. Gezielt: $0 <commit> --warten"; exit 2; }
+[[ "$soll" =~ ^[0-9a-f]{7,40}$ ]] || { echo "kein Commit: $soll"; exit 2; }
+echo "warte auf den Lauf «$NAME» zu Commit ${soll:0:12} (ältere Läufe zählen nicht)"
+INT="${CI_INTERVALL:-20}" SUCH="${CI_SUCH_INTERVALL:-5}"
+csel=(-L 100); [ ${#soll} -eq 40 ] && csel=(--commit "$soll" -L 40)
+
+lauf_suchen() {   # -> "<id>" of the newest run of workflow NAME whose headSha starts with $soll (and not older than $ab)
+  gh run list -R "$REPO" "${csel[@]}" --json databaseId,workflowName,headSha,status,conclusion,createdAt 2>/dev/null |
+    python3 -c '
+import json, sys
+soll, name, ab = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    runs = json.load(sys.stdin)
+except ValueError:
+    sys.exit(0)
+runs = [r for r in runs if r.get("workflowName") == name and str(r.get("headSha", "")).startswith(soll)
+        and (not ab or str(r.get("createdAt", "")) >= ab)]
+runs.sort(key=lambda r: str(r.get("createdAt", "")), reverse=True)
+if runs:
+    print(runs[0]["databaseId"])
+' "$soll" "$NAME" "${ab:-}"
+}
+lauf_zustand() {  # -> "<status> <conclusion>"
+  gh run view "$1" -R "$REPO" --json status,conclusion 2>/dev/null |
+    python3 -c 'import json,sys
+try:
+    d = json.load(sys.stdin)
+except ValueError:
+    d = {}
+print(d.get("status") or "unbekannt", d.get("conclusion") or "-")'
+}
+
+id="" t0=$SECONDS
+while :; do
+  id=$(lauf_suchen)
   [ -n "$id" ] && break
-  sleep 5
+  if [ $((SECONDS - t0)) -ge "$frist_s" ]; then
+    echo "kein Lauf zu ${soll:0:12} innert $((frist_s / 60)) Min. (Workflow «$NAME») – NICHT grün."
+    echo "  Gepusht? Zweig enthält ci.yml? GitHub-Störung (https://www.githubstatus.com)? Von Hand: $0 <zweig> --start"
+    exit 2
+  fi
+  sleep "$SUCH"
 done
-[ -n "$id" ] || { echo "kein Lauf gefunden (noch nicht gepusht?)"; exit 2; }
 echo "warte auf Lauf #$id  (https://github.com/$REPO/actions/runs/$id)"
-gh run watch "$id" -R "$REPO" -i 20 --exit-status >/dev/null
-rc=$?
+t1=$SECONDS gemeldet="" schlange_warn=0 st="" co=""
+while :; do
+  read -r st co <<< "$(lauf_zustand "$id")"
+  [ "$st" = completed ] && break
+  if [ "$st" != "$gemeldet" ]; then echo "  Zustand: $st"; gemeldet="$st"; fi
+  case "$st" in
+    queued|waiting|pending|requested)
+      if [ $schlange_warn -eq 0 ] && [ $((SECONDS - t1)) -ge "${CI_SCHLANGE_S:-1800}" ]; then
+        echo "  Lauf #$id wartet seit $(( (SECONDS - t1) / 60 )) Min. in der Schlange – GitHub-Störung? (https://www.githubstatus.com)"
+        schlange_warn=1
+      fi ;;
+  esac
+  if [ "$max_s" -gt 0 ] && [ $((SECONDS - t1)) -ge "$max_s" ]; then
+    echo "Lauf #$id hängt (Zustand «$st» nach $((max_s / 60)) Min.) – aufgehört, Ergebnis UNKLAR, nicht grün."
+    echo "  Später nochmals: $0 ${soll:0:12} --warten"
+    exit 3
+  fi
+  sleep "$INT"
+done
 gh run view "$id" -R "$REPO" --json jobs,conclusion \
   -t '{{range .jobs}}{{printf "  %-9s %s\n" .conclusion .name}}{{end}}Ergebnis: {{.conclusion}}{{"\n"}}'
-if [ $rc -ne 0 ] && [ $fehler -eq 1 ]; then gh run view "$id" -R "$REPO" --log-failed | tail -120; fi
-[ $rc -eq 0 ]
+case "$co" in
+  success) exit 0 ;;
+  startup_failure)
+    echo "GitHub konnte den Lauf #$id nicht starten (startup_failure) – meist eine Störung bei GitHub oder ein Fehler in der"
+    echo "  Workflow-Datei. Nicht grün. Neu starten: gh run rerun $id -R $REPO (oder $0 <zweig> --start)"
+    exit 1 ;;
+  cancelled) echo "Lauf #$id abgebrochen (cancelled; z. B. durch einen neueren Push ersetzt) – nicht grün." ;;
+esac
+[ $fehler -eq 1 ] && gh run view "$id" -R "$REPO" --log-failed | tail -120
+exit 1

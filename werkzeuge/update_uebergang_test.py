@@ -37,9 +37,10 @@ Teil «stand» (der veröffentlichte Stand, mit dem ECHTEN öffentlichen Schlüs
      die Zusatzdatei liegt dort, wo die Geräte sie suchen (neben der Programmdatei UND neben versions.json); der
      Brücken-Eintrag ist da; jede Programmdatei trägt den echten öffentlichen Schlüssel.
   S2 das älteste Gerät und die Brücke (unverändert, echter Schlüssel) holen die neueste Version aus genau diesem Stand.
-  Ohne --streng (Arbeitszweige): ist die neueste Programmdatei nach dem letzten Release neu gebaut (anderer Inhalt als in
-  versions.json), wird NUR dieser eine Eintrag übersprungen und das laut gemeldet. Mit --streng (CI auf main) ist das ein
-  Fehler - auf main gibt es kein «grün durch Überspringen».
+  Ohne --streng (Arbeitszweige): steht die neueste Programmdatei noch nicht in versions.json (neue Nummer) oder fehlt die
+  Datei des neuesten Eintrags, wird das laut gemeldet und übersprungen. Ist eine VERÖFFENTLICHTE Datei neu gebaut (anderer
+  Inhalt als in versions.json), ist das ab 07.12.2026 auch auf Arbeitszweigen ein Fehler (Übergaben P2 / Nr 6). Mit
+  --streng (CI auf main) ist jeder Arbeitsstand ein Fehler - auf main gibt es kein «grün durch Überspringen».
   Eine Ausnahme, laut und befristet: «vorstufe.json» neben versions.json ({"version": "X.Y.Z", "grund": "…", "bis":
   "JJJJ-MM-TT"}, höchstens 3 Tage voraus) erlaubt GENAU den Fall «die neueste Programmdatei X.Y.Z steht noch nicht in
   versions.json» - für Releases in zwei Stufen (erst Quelle + Workflow auf main, der Workflow baut Release-Dateien, deren
@@ -693,6 +694,7 @@ def stand_pruefen(a, tmp, ordner, ents, progs, ca, ctx, base):
         grund = "die Datei %s des neuesten Eintrags fehlt" % tf
     elif os.path.isfile(lokal) and sha(lesen(lokal)) != str(top.get("sha256")):
         grund = "%s hat einen anderen Inhalt als in versions.json (nach dem Release neu gebaut)" % tf
+    neu_gebaut = bool(grund) and os.path.isfile(lokal) and sha(lesen(lokal)) != str(top.get("sha256"))
     aus = set()
     vor, vor_fehler = vorstufe_lesen(ordner)
     vor_gilt = bool(vor and not vor_fehler and neueste_datei and vkey(neueste_datei) > vkey(tv) and vor.get("version") == neueste_datei
@@ -704,8 +706,11 @@ def stand_pruefen(a, tmp, ordner, ents, progs, ca, ctx, base):
     if grund and vor_gilt:
         hinweis("VORSTUFE auf main (vorstufe.json, bis %s): %s. Geräte sehen davon nichts - versions.json nennt weiter %s, und "
                 "jeder Eintrag dort wird unten ganz geprüft. Grund: %s" % (vor.get("bis"), grund, tv, vor.get("grund")))
-    elif grund and a.streng:
-        ok(False, "veröffentlichter Stand stimmt: " + grund)
+    elif grund and (a.streng or neu_gebaut):
+        # P2 / Nr 6: a published file rebuilt with other content is red on EVERY branch (not only on main after the merge) -
+        # a work state may only add a NEW number; the published files stay byte for byte
+        ok(False, "veröffentlichter Stand stimmt: " + grund + ("" if a.streng else " – auch auf Arbeitszweigen ein Fehler: "
+           "git checkout origin/main -- %s, Änderungen in quelle/ brauchen eine neue Nummer" % tf))
     elif grund:
         if not (neueste_datei and vkey(neueste_datei) > vkey(tv) and os.path.isfile(lokal) and sha(lesen(lokal)) == str(top.get("sha256"))):
             aus.add(tv)
