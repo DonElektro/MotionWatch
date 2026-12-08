@@ -187,7 +187,8 @@ C["blinki_rights"] = {}; C["light_white"] = "off"
 n0 = len(cl.reqs); j, e = ask("XTAINT suche und Licht")
 ok(C["light_white"] == "off" and "BLOCKED" in json.dumps(last_result(n0)), "nach gelesenen Daten in derselben Antwort: keine Aktion")
 # ---- switches, OpenAI
-for k in ("claude_cam_on", "claude_rec_on", "claude_remind_on", "claude_radio_on", "claude_ctl_on", "claude_log_on", "claude_alm_on", "claude_map_on", "claude_diag_on", "claude_pack_on"):
+for k in ("claude_cam_on", "claude_rec_on", "claude_remind_on", "claude_radio_on", "claude_ctl_on", "claude_log_on", "claude_alm_on", "claude_map_on", "claude_diag_on", "claude_pack_on",
+          "claude_show_on", "claude_form_on"):
     C[k] = False
 n0 = len(cl.reqs); ask("Hallo ohne alles")
 ok("tools" not in cl.reqs[n0]["body"], "alle Schalter aus: keine Werkzeuge")
@@ -265,8 +266,10 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.evaluate("() => window.scrollTo(0, 0)")
                     pg.locator("#cc-tl > summary").click(); pg.wait_for_timeout(300)
                     txt = pg.evaluate("() => document.getElementById('cc-tl').textContent")
-                    ok(pg.locator("#cc-tl .tg[data-ccs]").count() == 12 and "Kamerabild ansehen" in txt and "Videos starten" in txt and "Bilder aus Aufnahmen an Claude" in txt
-                       and "MoveEye steuern" in txt and pg.locator('#cc-tl a[href="/blinki/kann"]').count() == 1, "%s: «⚙️ Werkzeuge»: 12 Schalter (mit 🎬 Videos starten, 639zzzzk_claude_zzzz_video, und 5 «nur lesen», 639zzzzk_claude_zzzz_lesen) + Rechte-Liste" % name)
+                    ok(pg.locator("#cc-tl .tg[data-ccs]").count() == 14 and "Kamerabild ansehen" in txt and "Videos starten" in txt and "Bilder aus Aufnahmen an Claude" in txt
+                       and "MoveEye steuern" in txt and "Fragebogen-Karten" in txt and pg.locator('#cc-tl a[href="/blinki/kann"]').count() == 1,
+                       "%s: «⚙️ Werkzeuge»: 14 Schalter (mit 🎬 Videos starten, 639zzzzk_claude_zzzz_video, 5 «nur lesen», 639zzzzk_claude_zzzz_lesen, "
+                       "🖼 zeigen + 📋 Fragebogen, 639zzzzk_claude_zzzzz_zeigen) + Rechte-Liste" % name)
                     ok(not pg.locator('#cc-tl .tg[data-ccs="claude_rec_pics"] input').is_checked(), "%s: Bilder aus Aufnahmen ab Werk aus" % name)
                     pg.locator("#cc-tl .tg[data-ccs]").last.scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "steuern_werkzeuge_%s.png" % name))

@@ -256,7 +256,7 @@ C["claude_web_max"] = 5; C["claude_web_block"] = ""
 # ---- off / OpenAI / other tools off / voice
 C["claude_web_on"] = False; n0 = len(cl.reqs); ask("Hallo ohne Web")
 ok(not webtools(cl.reqs[n0]["body"]) and "search the web" not in cl.reqs[n0]["body"].get("system", ""), "Schalter aus: keine Web-Werkzeuge")
-C["claude_web_on"] = True; C.update(claude_files_on=False, claude_code_on=False, claude_info_on=False, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False, claude_log_on=False, claude_alm_on=False, claude_map_on=False, claude_diag_on=False, claude_pack_on=False); n0 = len(cl.reqs); ask("Hallo nur Web")
+C["claude_web_on"] = True; C.update(claude_files_on=False, claude_code_on=False, claude_info_on=False, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False, claude_log_on=False, claude_alm_on=False, claude_map_on=False, claude_diag_on=False, claude_pack_on=False, claude_show_on=False, claude_form_on=False); n0 = len(cl.reqs); ask("Hallo nur Web")
 ok(sorted(webtools(cl.reqs[n0]["body"])) == ["web_fetch", "web_search"] and len(cl.reqs[n0]["body"]["tools"]) == 2, "nur Web an: genau die zwei Werkzeuge")
 C.update(claude_files_on=True, claude_code_on=True, claude_info_on=True)
 C["blinki_cloud_fmt"] = "openai"

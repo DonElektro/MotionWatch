@@ -205,6 +205,7 @@ html.cc-live-on main{padding-bottom:340px}
 /*CCHATDE*/
 /*MWVOICE*/
 /*CCFACE*/
+/*CCZEIGEN*/
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const $i = id => document.getElementById(id);
@@ -392,6 +393,7 @@ html.cc-live-on main{padding-bottom:340px}
   $i("cc-view").addEventListener("keydown", e => { if (e.key !== "Tab") return; const fo = [...$i("cc-view").querySelectorAll("button,a[href]:not([hidden]),audio,video")].filter(x => !x.hidden && x.offsetParent !== null);
     if (!fo.length) return; const a = fo[0], z = fo[fo.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
   window.MWCC.view = view; window.MWCC.fileInfo = fileInfo;
+  const CX = {view: f => view(f), hint: s => hint(s), ask: (p, x) => askVia(p, x), busy: () => !!cur};   // the helpers for MWCCX (639zzzzk_claude_zzzzz_zeigen)
   // ---- the page ----------------------------------------------------------------------------------------------------------------
   const hint = s => { $i("cc-hint").textContent = s || ""; };
   function labels() {
@@ -644,6 +646,7 @@ html.cc-live-on main{padding-bottom:340px}
     });
     if (pvf.length) { const box = E("div", "cc-pvs"); b.ab.appendChild(box);
       pvf.slice(-10).forEach(fid => { const ph = E("div"); box.appendChild(ph); fileInfo(fid).then(f => { if (f) ph.replaceWith(pvCard(f)); else ph.remove(); }); }); }
+    if (window.MWCCX) { try { MWCCX.acts(b, list, CX); } catch (e) { console.error(e); } }   // 639zzzzk_claude_zzzzz_zeigen: pictures / videos, question cards
   }
   function finish(b, v) {
     b.wait.textContent = ""; actsBox(b, v.acts); md(b.txt, b.text);
@@ -723,14 +726,25 @@ html.cc-live-on main{padding-bottom:340px}
     const j = await api("/api/claude/ask", {cid: cid, q: q, model: model, voice: !!voiceQ, face: !!(window.MWFACE && MWFACE.on()), files: files.map(a => ({name: a.name, type: a.type, data: a.data}))});
     $i("cc-go").disabled = false;
     if (!j.ok) { hint("⚠ " + j.error); return; }
-    if (model) LS.set("mw-cc-model", model);
     $i("cc-q").value = ""; grow(); ATT = []; att();
+    started(j, q, files, model, voiceQ);
+  }
+  // an answer has started: the own message, the bubble of Claude (also for the answer of a question card, 639zzzzk_claude_zzzzz_zeigen)
+  function started(j, q, files, model, voiceQ) {
+    if (model) LS.set("mw-cc-model", model);
     if (j.cid !== cid) { cid = j.cid; LS.set("mw-cc-cur", cid); $i("cc-chat").textContent = ""; $i("cc-title").textContent = ((j.convs || []).find(c => c.id === cid) || {}).title || t("Chat with Claude"); }
     S.convs = j.convs || S.convs; list();
     meBubble(q, files.map(a => ({name: a.name, kind: a.thumb ? "image" : "text", size: Math.round(a.data.length * 3 / 4), thumb: a.thumb ? a.thumb.split(",")[1] : "", local: a})));
     const b = aiBubble(); b.job = j.job.id; b.cid = cid; b.wait.textContent = t("Claude writes …"); cur = b; goBtn();
     liveReset(); toEnd(false); follow(b);
     if (LS.get("mw-cc-read", "off") !== "off") readOut({job: b.job}, false, b);
+  }
+  async function askVia(path, extra) {                        // 639zzzzk_claude_zzzzz_zeigen: a question card answers through MoveEye (checked there)
+    if (cur) { hint("⚠ " + t("Wait until Claude has answered.")); return null; }
+    unlock(); hint(""); const model = $i("cc-model").value.trim();
+    const j = await api(path, Object.assign({cid: cid, model: model}, extra || {}));
+    if (!j.ok) { hint("⚠ " + j.error); return null; }
+    started(j, String(j.q || ""), [], model, false); return j;
   }
   $i("cc-model").onchange = async () => { const m = $i("cc-model").value.trim(); if (!m) return; LS.set("mw-cc-model", m); MOTHER = false; mpaint();
     if (cid) { const j = await api("/api/claude/conv", {action: "model", id: cid, model: m}); if (!j.ok) hint("⚠ " + j.error); else { S.convs = j.convs; list(); } } };
