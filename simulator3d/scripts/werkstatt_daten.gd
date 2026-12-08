@@ -3,7 +3,7 @@ extends RefCounted
 ## hardware/gehaeuse/bau.json. NICHT VON HAND ÄNDERN (Texte dort ändern, dann «gehaeuse_bauen.py --texte»).
 ## Texte deutsch (T.t übersetzt sie, Übersetzungen kommen aus bau.json in i18n/texte.json).
 
-const QUELLE_SHA := "4043d91f3bd951f8ed3e8b327cbe4158729708a4d65aafff33643db7e86fadbd"
+const QUELLE_SHA := "941238cf978dfcfe0db9402af71ac05b1bb4f3858c37225313760505b4196023"
 const VERSION := "6.0.1"
 const KOPF_FARBE := "#f59a4a"   # Kopfteil (dreht / neigt) in MoveEye-Orange
 const KOPF_TEILE := ["turntable", "yoke", "arm2", "head", "side", "lamp1", "lamp2", "head52"]
@@ -760,7 +760,7 @@ const BAU := {
 		},
 		{
 			"thema": "strom",
-			"text": "Die Ladebuchse GX16 hat keinen Verpolungsschutz: Polung des Steckers vor dem ersten Einstecken mit dem Multimeter messen. Die Sicherung 5 A direkt hinter die Buchse."
+			"text": "Die Ladebuchse (Hohlstecker 5,5 / 2,1) hat keinen Verpolungsschutz: Polung des Steckers (meist Plus innen) vor dem ersten Einstecken mit dem Multimeter messen. Die Sicherung 5 A direkt hinter die Buchse."
 		},
 		{
 			"thema": "strom",
@@ -787,7 +787,7 @@ const BAU := {
 	"verkabelung": {
 		"knoten": {
 			"gx16": {
-				"name": "Ladebuchse GX16",
+				"name": "Ladebuchse (Hohlstecker 5,5 / 2,1)",
 				"x": 4,
 				"y": 12
 			},
@@ -1596,10 +1596,233 @@ const BAU := {
 		"name": "v6 (Standard)",
 		"aeltere": {
 			"id": "v5",
+			"angeboten": false,
 			"version": "5.4.1",
 			"name": "5.4 (ältere Version)",
 			"hinweis": "Gehäuse 5.4 (v5.3 mit Akku X1206) ist die ältere Version: weiter vollständig beschrieben und druckbar, aber nicht mehr der Standard. Neu bauen: Gehäuse v6."
 		}
+	},
+	"pakete": {
+		"stand": "02.11.2026",
+		"liste": [
+			{
+				"id": "basis",
+				"name": "Basis",
+				"text": "Kopf + Wärmebild: Pi 5, Kopfkamera NoIR, Thermal-90, Schwenk-/Neigekopf, Licht weiss + IR, PIR, Lagesensor, Tasten, Status-LED; Unterteil v5.3 mit Stopfen, 12-V-Netzteil",
+				"variante": {
+					"gehaeuse": "v53",
+					"akku": "netz",
+					"mover": "ohne"
+				},
+				"bom": [
+					"pi5",
+					"cooler",
+					"sd",
+					"cam",
+					"camcable",
+					"therm",
+					"servo",
+					"pca",
+					"elko",
+					"bbs",
+					"fett",
+					"charger",
+					"buck",
+					"gx16",
+					"fuse",
+					"usbc",
+					"psu12",
+					"ledw",
+					"ledir",
+					"mosfet",
+					"res",
+					"pir",
+					"mpu",
+					"petg",
+					"litze",
+					"hdmi",
+					"schrauben",
+					"sdext",
+					"taster",
+					"sled",
+					"insert",
+					"tripodscrew",
+					"ties",
+					"ductfoam"
+				],
+				"extras": [
+					"lte",
+					"strap",
+					"wallscrew"
+				],
+				"stopfen": [
+					"12_Blindstopfen_Weitwinkel",
+					"19_Stopfen_IR_Modul",
+					"20_Stopfen_DS18B20",
+					"21_Stopfen_Relais",
+					"23_Stopfen_Mikrofon",
+					"24_Stopfen_Lichtleiter"
+				],
+				"preis_chf": 473.75
+			},
+			{
+				"id": "komplett",
+				"name": "Komplett",
+				"text": "v5.3 mit Weitwinkel-Kamera und IR-Modul 120°, Ton (Lautsprecher, Mikrofon), Sensoren (DS18B20, BME280), Relais; 12-V-Netzteil",
+				"variante": {
+					"gehaeuse": "v53",
+					"akku": "netz",
+					"mover": "ohne"
+				},
+				"bom": [
+					"pi5",
+					"cooler",
+					"sd",
+					"cam",
+					"camcable",
+					"therm",
+					"servo",
+					"pca",
+					"elko",
+					"bbs",
+					"fett",
+					"charger",
+					"buck",
+					"gx16",
+					"fuse",
+					"usbc",
+					"psu12",
+					"ledw",
+					"ledir",
+					"mosfet",
+					"res",
+					"pir",
+					"mpu",
+					"petg",
+					"litze",
+					"hdmi",
+					"schrauben",
+					"sdext",
+					"taster",
+					"sled",
+					"camwide",
+					"camcable2",
+					"m2",
+					"irmod",
+					"mosfet3",
+					"res_ir",
+					"spk",
+					"pam",
+					"sound",
+					"mic",
+					"usbext",
+					"foam",
+					"hub",
+					"ds18",
+					"bme",
+					"relay",
+					"m12",
+					"insert",
+					"tripodscrew",
+					"ties",
+					"ductfoam"
+				],
+				"extras": [
+					"lte",
+					"strap",
+					"wallscrew"
+				],
+				"stopfen": [],
+				"preis_chf": 616.75
+			},
+			{
+				"id": "autark",
+				"name": "Autark",
+				"text": "Komplett mit Akku (Geekworm X1206, 4 × 21700) und Ladequelle (12-V-Netzteil an der GX16, 9–18 V; Solar über Regler als Extra)",
+				"variante": {
+					"gehaeuse": "v53",
+					"akku": "ups",
+					"mover": "ohne"
+				},
+				"bom": [
+					"pi5",
+					"cooler",
+					"sd",
+					"cam",
+					"camcable",
+					"therm",
+					"servo",
+					"pca",
+					"elko",
+					"bbs",
+					"fett",
+					"gx16",
+					"fuse",
+					"ledw",
+					"ledir",
+					"mosfet",
+					"res",
+					"pir",
+					"mpu",
+					"petg",
+					"litze",
+					"hdmi",
+					"schrauben",
+					"sdext",
+					"taster",
+					"sled",
+					"camwide",
+					"camcable2",
+					"m2",
+					"irmod",
+					"mosfet3",
+					"res_ir",
+					"spk",
+					"pam",
+					"sound",
+					"mic",
+					"usbext",
+					"foam",
+					"hub",
+					"ds18",
+					"bme",
+					"relay",
+					"m12",
+					"ups",
+					"cells",
+					"fuse2",
+					"dcplug",
+					"xhkabel",
+					"psw",
+					"chled",
+					"lader12",
+					"insert",
+					"tripodscrew",
+					"ties",
+					"ductfoam"
+				],
+				"extras": [
+					"ina",
+					"solar",
+					"solarreg",
+					"lte",
+					"strap",
+					"wallscrew"
+				],
+				"stopfen": [],
+				"preis_chf": 782.07
+			}
+		],
+		"spaeter": [
+			{
+				"id": "solo",
+				"name": "Solo"
+			},
+			{
+				"id": "mobil",
+				"name": "Mobil"
+			}
+		]
 	},
 	"bom_extra": {
 		"pi5": {

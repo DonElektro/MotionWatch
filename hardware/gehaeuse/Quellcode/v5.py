@@ -27,7 +27,7 @@ BAT_L, BAT_W, BAT_H = 90.0, 80.0, 26.0   # Länge (x), Breite (y), Höhe
 FENCE_H, FENCE_T = 8.0, 1.6
 PI_Z_ABOVE_FLOOR = 37.0                  # Unterseite Pi-Platine über Innenboden (geschätzt)
 
-SPK_X, SPK_D = 30.0, 41.0                # Visaton SC 4.7 ND: Ø41, 27 tief
+SPK_X, SPK_D = 30.0, 41.0                # Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY), Ring Ø41 (Höhe nachmessen)
 TRIPOD_XY = (62.0, 36.0)                 # 1/4"-Stativmutter
 
 # PCA9685 (Adafruit-Format), stehend an der -y-Wand

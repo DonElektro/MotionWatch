@@ -1,11 +1,11 @@
 # MoveEye Gehäuse
 
-> **Ab Gehäuse 6.0.0 ist v6 der Standard** (Auftrag des Besitzers 07.12.2026 – auf dem Zweig `real-v6standard` VORBEREITET,
-> noch nicht veröffentlicht; Plan und offene Fragen: [docs/v6_Standard_Plan.md](../../docs/v6_Standard_Plan.md)).
+> **Ab Gehäuse 6.0.0 ist v6 der Standard** (Auftrag des Besitzers 07.12.2026, Plan: [docs/v6_Standard_Plan.md](../../docs/v6_Standard_Plan.md)).
+> **Ab 08.12.2026 wird nur noch v6 angeboten** (MoveEye und Simulator «Bauen», Bausatz); `bau.json` «gehaeuse_standard.aeltere.angeboten» = false.
 >
 > | Gehäuse v6 (Standard) | Wo |
 > |---|---|
-> | Teile, Platten, Einkauf, Montage, Nachmessen (5 Sprachen) | [simulator3d/inhalte/gehaeuse/v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json) (`bau.json` «gehaeuse_standard» zeigt dorthin) |
+> | Teile, Platten, Einkauf (eine vollständige Liste je Paket: Grundliste ohne «einkauf_ohne» + v6-Zeilen), Montage, Nachmessen (5 Sprachen) | [simulator3d/inhalte/gehaeuse/v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json) (`bau.json` «gehaeuse_standard» zeigt dorthin) |
 > | Parametrisches Modell v6 (Python, Runde 12) | [Quellcode/v6/](Quellcode/v6/) |
 > | Druckdaten (STL, Platten 3MF, Anleitungen, Alu-Klotz) | ein ZIP: [../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip](../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip), Release `geh6-beta-N`; im Bausatz `2_MoveEye_v6_Druck_X.Y.Z/` |
 >
@@ -13,8 +13,8 @@
 > Kühler-Löcher am Pi nachmessen. Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung gelten für v6 und 5.4
 > gleich (bau.json).
 >
-> Alles darunter beschreibt das **ältere Gehäuse 5.x** (v5.1 / v5.2 / v5.3, Stand 5.4.1): es bleibt vollständig erhalten und
-> wählbar (MoveEye und Simulator «Bauen»: «5.4 (ältere Version)»; Bausatz: `5_Aeltere_Version_v5-3_Druck_X.Y.Z/`).
+> Alles darunter beschreibt das **ältere Gehäuse 5.x** (v5.1 / v5.2 / v5.3, Stand 5.4.1): die Dateien bleiben im Repository
+> (Quelle, Druckdateien, `bau.json` als Grundliste der Elektronik), werden aber nicht mehr angeboten.
 
 ## Gehäuse v5.1 (ältere Version)
 

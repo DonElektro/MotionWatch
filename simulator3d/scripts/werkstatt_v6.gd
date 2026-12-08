@@ -31,6 +31,7 @@ var solo := ""                     # mw-werkstatt-solo: only this part (the othe
 var _ui := {}
 var dl := {"state": "", "got": 0, "msg": "", "path": ""}   # state: "" | load | ok | err
 var _http: HTTPRequest = null
+var pak := "komplett"              # 08.12.2026: the package of the complete v6 shopping list (Basis / Komplett / Autark)
 
 
 func _init(werk) -> void:
@@ -53,6 +54,73 @@ static func std() -> bool:
 	"""mw-v6standard (Besitzer 07.12.2026): v6 is the standard case when bau.json «gehaeuse_standard» says so (werkstatt_daten.gd);
 	then v6 is chosen by default and called «v6 (Standard)», 5.4 «5.4 (ältere Version)». Without it: as before (5.4 standard, v6 beta)."""
 	return str((DATEN.BAU.get("gehaeuse_standard", {}) as Dictionary).get("id", "")) == "v6"
+
+
+static func nur() -> bool:
+	"""08.12.2026 (Besitzer): only v6 is offered (bau.json «gehaeuse_standard.aeltere.angeboten» false): no choice 5.4 / v6 in
+	«Bauen», «Mein Bau» always v6. The 5.4 data stay (werkstatt_daten.gd, gehaeuse.glb), they are only not offered."""
+	var a = (DATEN.BAU.get("gehaeuse_standard", {}) as Dictionary).get("aeltere", {})
+	return std() and a is Dictionary and a.has("angeboten") and not bool(a["angeboten"])
+
+
+func pakete() -> Array:
+	"""08.12.2026 (Besitzer): the complete v6 list per package = the basic list of the package (bau.json bom, pakete) without
+	v6_beta.json «einkauf_ohne» + the v6 lines «einkauf» («ersetzt»: only where the replaced line is, «noch_offen»: not in the
+	total). The same as MoveEye 639wd geh6_pakete() and werkzeuge/bausatz.py paket_zeilen(B, p, D6)."""
+	var out := []
+	var ohne: Array = D.get("einkauf_ohne", [])
+	for p in (DATEN.BAU.get("pakete", {}) as Dictionary).get("liste", []):
+		var z := []
+		var x := []
+		for i in p.get("bom", []):
+			if DATEN.BOM.has(i):
+				z.append(_bom(str(i)))
+		for i in p.get("extras", []):
+			if DATEN.BOM.has(i):
+				x.append(_bom(str(i)))
+		var zi := []
+		for b in z:
+			zi.append(b["id"])
+		var xi := []
+		for b in x:
+			xi.append(b["id"])
+		var nz := []
+		var nx := []
+		for e in D.get("einkauf", []):
+			var r := str(e.get("ersetzt", ""))
+			if r != "" and not (r in zi) and not (r in xi):
+				continue
+			var e2: Dictionary = (e as Dictionary).duplicate()
+			e2["id"] = "v6_" + str(e["id"])
+			e2["gruppe"] = "v6"
+			if bool(e.get("noch_offen", false)) or (r != "" and r in xi):
+				nx.append(e2)
+			else:
+				nz.append(e2)
+		var z2 := []
+		for b in z:
+			if not (b["id"] in ohne):
+				z2.append(b)
+		var x2 := []
+		for b in x:
+			if not (b["id"] in ohne):
+				x2.append(b)
+		z2.append_array(nz)
+		x2.append_array(nx)
+		var sum := 0.0
+		for b in z2:
+			sum += float(b.get("preis", 0.0))
+		out.append({"id": str(p.get("id", "")), "name": str(p.get("name", "")), "text": (D.get("pakete_text", {}) as Dictionary).get(str(p.get("id", "")), p.get("text", "")),
+			"zeilen": z2, "extras": x2, "summe": snappedf(sum, 0.01)})
+	return out
+
+
+func _bom(i: String) -> Dictionary:
+	"""a line of the basic list (texts German, T.t translates; «de» marks it)"""
+	var b: Array = DATEN.BOM[i]
+	var e: Dictionary = (DATEN.BAU.get("bom_extra", {}) as Dictionary).get(i, {})
+	return {"id": i, "de": true, "menge": str(b[0]), "name": str(b[1]), "nr": str(b[2]), "grp": str(b[3]), "preis": float(e.get("preis", 0.0)),
+		"alt": str(e.get("alt", "")), "gruppe": str(e.get("gruppe", ""))}
 
 
 func ok() -> bool:
@@ -106,6 +174,8 @@ func build_ui(v: VBoxContainer) -> void:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 4)
 	v.add_child(r)
+	r.visible = not nur()                                # 08.12.2026: only v6 - no choice 5.4 / v6
+	_ui["case_row"] = r
 	var g := ButtonGroup.new()
 	for k in (["v6", "v5"] if std() else ["v5", "v6"]):
 		var b := Button.new()
@@ -395,6 +465,56 @@ func banner(pv: VBoxContainer) -> void:
 	wp.add_child(l)
 
 
+func _einkauf_alle(pv: VBoxContainer) -> void:
+	"""08.12.2026 (Besitzer): ONE complete list for a v6 device, per package with the total (like MoveEye 639wd g6BuyAll)"""
+	pv.add_child(UI.heading(T.t("Einkauf v6 – alles für ein Gerät")))
+	w._lbl(pv, tx(D.get("einkauf_hinweis")), UI.MUT)
+	var all := pakete()
+	var P: Dictionary = all[0] if all.size() > 0 else {}
+	for p in all:
+		if p["id"] == pak:
+			P = p
+	var br := HBoxContainer.new()
+	br.add_theme_constant_override("separation", 4)
+	pv.add_child(br)
+	var g := ButtonGroup.new()
+	for p in all:
+		var b := Button.new()
+		b.text = "%s · CHF %.2f" % [T.t(str(p["name"])), float(p["summe"])]
+		b.toggle_mode = true
+		b.button_group = g
+		b.button_pressed = p["id"] == P.get("id", "")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
+		var pid: String = p["id"]
+		b.pressed.connect(func():
+			pak = pid
+			w.set_tab("einkauf"))
+		br.add_child(b)
+		_ui["pak_" + pid] = b
+	if P.is_empty():
+		return
+	w._lbl(pv, tx(P["text"]), UI.MUT)
+	for part in [["zeilen", ""], ["extras", T.t("Optional (nicht in der Summe)")]]:
+		if (P[part[0]] as Array).is_empty():
+			continue
+		if part[1] != "":
+			pv.add_child(UI.heading(part[1]))
+		var grp := "-"
+		for b in P[part[0]]:
+			var gn: String = T.t("Gehäuse v6") if b["gruppe"] == "v6" else T.t(str(b.get("grp", "")))
+			if gn != grp:
+				grp = gn
+				w._lbl(pv, gn, UI.TXT, true)
+			var v: VBoxContainer = w._card(pv)
+			var nm: String = T.t(str(b["name"])) if bool(b.get("de", false)) else tx(b["name"])
+			w._lbl(v, "%s  %s  –  %s%.2f" % [T.t(str(b["menge"])) if bool(b.get("de", false)) else str(b["menge"]), nm,
+				"≈ " if bool(b.get("schaetzung", false)) else "", float(b.get("preis", 0.0))])
+			if str(b.get("nr", "")) != "":
+				w._lbl(v, T.t(str(b["nr"])) if bool(b.get("de", false)) else str(b["nr"]), UI.MUT)
+	w._lbl(pv, T.t("Gesamt (Schätzung)") + " · %s: ≈ %.2f" % [T.t(str(P["name"])), float(P["summe"])], UI.TXT, true)
+
+
 func page(pv: VBoxContainer, tab: String) -> bool:
 	match tab:
 		"teile":
@@ -413,6 +533,9 @@ func page(pv: VBoxContainer, tab: String) -> bool:
 				r.add_child(b)
 			return true
 		"einkauf":
+			if std() and not (DATEN.BAU.get("pakete", {}) as Dictionary).is_empty():
+				_einkauf_alle(pv)
+				return true
 			pv.add_child(UI.heading(T.t("Einkauf v6 (Gehäuseteile; Elektronik wie 5.4)") if std() else T.t("Einkauf v6 Beta (nur was neu ist)")))
 			w._lbl(pv, tx(D.get("einkauf_hinweis")), UI.MUT)
 			var sum := 0.0

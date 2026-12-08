@@ -54,7 +54,7 @@ Status aus der abhakbaren Liste: ✅ vorhanden · 🚚 bestellt · ☐ fehlt. Oh
 
 | | Menge | Teil | Teilenummer / Bestellnummer | Hinweis |
 |---|---|---|---|---|
-| ☐ | 1× | Lautsprecher 41 mm, 4 Ω, 2 W | Visaton SC 4.7 ND 4 Ω, RS 431-8715 | 27 mm tief. Strahlt nach unten durch das Bodengitter. [Link](https://de.rs-online.com/web/p/einbau-lautsprecher/4318715) |
+| ☐ | 1× | Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY) | Reichelt / Conrad (rund Ø 40 mm) | Strahlt nach unten durch das Bodengitter (Ring Ø 41); Höhe vor dem Einbau nachmessen. |
 | ☐ | 1× | Verstärkermodul PAM8403 (5 V, 2 × 3 W) | PAM8403 Modul |  |
 | ☐ | 1× | USB-Soundkarte | C-Media CM108 |  |
 | ☐ | 1× | USB-Mikrofon (Mini) | Mini-USB-Mikrofon |  |

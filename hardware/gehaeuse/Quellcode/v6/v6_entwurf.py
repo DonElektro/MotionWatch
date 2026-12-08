@@ -105,7 +105,7 @@ WALL, FLOOR, LID_T = 2.5, 2.5, 3.0
 R_EDGE = 6.0                             # alle Aussenkanten gerundet
 LID_SKIRT = 8.0                          # Deckel als flache Kappe mit 8 mm Rand (Trennfuge rundum auf einer Höhe)
 AX, AY = 40.0, 46.0                      # Pan-Achse (wie v5)
-SPK_X, SPK_D = 30.0, 41.0                # Lautsprecher Visaton SC 4.7 ND nach unten (wie v5)
+SPK_X, SPK_D = 30.0, 41.0                # Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY) nach unten (wie v5)
 TRIPOD_XY = (62.0, 36.0)                 # 1/4"-Stativmutter (wie v5 -> Halter v5.3 passt vermutlich, prüfen)
 FEET = [(6.0, 6.0), (172.0, 6.0), (6.0, 86.0), (172.0, 86.0)]   # wie v5.3 (Mulden im Halter)
 

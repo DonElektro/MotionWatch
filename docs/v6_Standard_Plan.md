@@ -108,11 +108,10 @@ und Tests lesen das. Ohne den Block (und mit `version` 5.x) ist alles wieder wie
 
 **F8 – umgesetzt (Besitzer 08.12.2026 11:40):** `v6_beta.json` «einkauf» neu: Hohlstecker-Einbaubuchse 5,5/2,1, 3 × Taster 12 mm
 (Ein/Aus, Schutz, Reserve), RGB-Lade-LED, Vorwiderstand der Sterne (Platzhalter «Wert nach Stern-Datenblatt»), Lautsprecher
-Visaton SC 4.7 ND 4 Ω (Reichelt VIS SC 4.7ND-4, sonst RS 431-8715), ASA / TPU und Lüfter «wenn nicht vorhanden». «einkauf_ohne»
+«Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)» (08.12.2026; vorher Visaton-Rechteck, passte nicht in den Ring), ASA / TPU und Lüfter «wenn nicht vorhanden». «einkauf_ohne»
 nennt die Zeilen der Grundliste, die bei v6 nicht bestellt werden (ledw, ledir, res, cooler, gx16, chled, cled, psw, taster, mpu,
 bme, relay, m12, sdext, irled5, insert, tripodscrew, ductfoam, schrauben, spk). Bausatz: Pakete für v6 unter dem gewohnten
-Namen, 5.4 als `*_5-4_*.csv`; die 5.4-Liste (bau.json) ist unverändert. **Offen:** Lautsprecher passt nach dem Modell nicht in den
-Ring (siehe Bericht); «Netzteil 12 V mit GX16-Stecker» und «Solar-Regler … GX16» in der Grundliste nennen für v6 noch GX16.
+Namen, 5.4 als `*_5-4_*.csv`; die 5.4-Liste (bau.json) ist unverändert. **Erledigt 08.12.2026:** runder Lautsprecher Ø 40 mm statt Visaton-Rechteck (passte nicht in den Ring); «Netzteil 12 V mit GX16-Stecker» und «Solar-Regler … GX16» in der Grundliste nennen für v6 noch GX16.
 
 **F9 – Bilder von v6 im Bausatz, Offline-Werkstatt, Szene**
 - **A (Empfehlung, Folgeauftrag):** Titel- und Explosionsbild im Bausatz-PDF aus `gehaeuse_v6_beta.glb` rendern; die Offline-Datei `MoveEye_Werkstatt.html` (Release-Asset) bekommt v6 (heute fehlt v6 dort ganz); Szene «Echtes Gehäuse am Gerät» im Simulator mit v6.
@@ -150,3 +149,16 @@ Ebenso startet eine Änderung von `hardware/gehaeuse_v6_beta/erwartet.json` auf 
 
 **Rückweg** (falls nötig): in `bau.json` den Block `gehaeuse_standard` entfernen und `version` wieder 5.x – MoveEye, Simulator,
 Bausatz und Tests verhalten sich dann wie vor diesem Umbau (beide Fälle sind getestet).
+
+---
+
+## Nachtrag 08.12.2026 (Besitzer, Fragebogen 18:05): nur noch v6, eine vollständige Einkaufsliste
+
+- `bau.json` «gehaeuse_standard.aeltere.angeboten» = false: MoveEye «Bauen» ohne Auswahl 5.4 / v6 (`geh6_nur()`, 639wd), Simulator
+  ebenso (`werkstatt_v6.gd nur()`), eine gemerkte Wahl 5.4 wird v6. Bausatz ohne `5_Aeltere_Version_…`, ohne `*_5-4_*.csv`, ohne
+  Drucken / Montage / Anhang und Bilder von 5.4 in der Anleitung, ohne Offline-Werkstatt (sie kennt nur 5.4, F9). Die 5.4-Dateien
+  bleiben im Repository.
+- Einkauf v6 = EINE Liste je Paket (Basis / Komplett / Autark) mit Gesamtpreis: Grundliste des Pakets ohne «einkauf_ohne» + die
+  v6-Zeilen (`ersetzt`: nur in den Paketen des ersetzten Eintrags). Dieselbe Rechnung in MoveEye (`geh6_pakete`), Simulator
+  (`pakete()`) und Bausatz (`paket_zeilen`); `werkstatt_v6_test.py` vergleicht MoveEye und Bausatz. Texte der Pakete für v6:
+  v6_beta.json «pakete_text». Lautsprecher: «Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY)» (wie real-chatlayout).

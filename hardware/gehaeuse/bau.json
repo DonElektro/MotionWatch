@@ -4,7 +4,7 @@
  "version_v5": "5.4.1",
  "stand": "07.12.2026",
  "gehaeuse_standard": {
-  "_hinweis": "Gehäuse v6 ist der Standard (Auftrag des Besitzers 07.12.2026, VORBEREITET auf real-v6standard, noch nicht veröffentlicht). Die Daten von v6 (Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pin des Druck-ZIP) stehen in EINER Quelle: «daten» (5 Sprachen, auch vom Simulator gelesen; MoveEye bettet sie als Teil 639vd ein). Dieses bau.json bleibt die Quelle für alles, was v6 und 5.x teilen (Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche, Wartung, Sicherheit, Händler) und für das ältere Gehäuse 5.x (Teile, Druck, Montage, Varianten v5.1 / v5.2 / v5.3) – «aeltere» nennt dessen Stand. «variante_standard» (v53) gilt nur noch innerhalb von 5.x. Interne Namen (v6_beta.json, 639vd / 639wd, geh6-beta-N) bleiben vorerst.",
+  "_hinweis": "Gehäuse v6 ist der Standard (Auftrag des Besitzers 07.12.2026, VORBEREITET auf real-v6standard, noch nicht veröffentlicht). Die Daten von v6 (Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pin des Druck-ZIP) stehen in EINER Quelle: «daten» (5 Sprachen, auch vom Simulator gelesen; MoveEye bettet sie als Teil 639vd ein). Dieses bau.json bleibt die Quelle für alles, was v6 und 5.x teilen (Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche, Wartung, Sicherheit, Händler) und für das ältere Gehäuse 5.x (Teile, Druck, Montage, Varianten v5.1 / v5.2 / v5.3) – «aeltere» nennt dessen Stand. «variante_standard» (v53) gilt nur noch innerhalb von 5.x. «aeltere.angeboten» false (Besitzer 08.12.2026): 5.4 wird in «Bauen» (MoveEye, Simulator) und im Bausatz nicht mehr angeboten; die Daten bleiben (Grundliste, Quelle, Druckdateien). Interne Namen (v6_beta.json, 639vd / 639wd, geh6-beta-N) bleiben vorerst.",
   "id": "v6",
   "daten": "simulator3d/inhalte/gehaeuse/v6_beta.json",
   "quelle": "hardware/gehaeuse/Quellcode/v6/",
@@ -17,6 +17,7 @@
   },
   "aeltere": {
    "id": "v5",
+   "angeboten": false,
    "version": "5.4.1",
    "name": {
     "de": "5.4 (ältere Version)",
@@ -4557,11 +4558,11 @@
   {
    "thema": "strom",
    "text": {
-    "de": "Die Ladebuchse GX16 hat keinen Verpolungsschutz: Polung des Steckers vor dem ersten Einstecken mit dem Multimeter messen. Die Sicherung 5 A direkt hinter die Buchse.",
-    "en": "The GX16 charging socket has no reverse polarity protection: measure the plug polarity with the multimeter before plugging in. Put the 5 A fuse right behind the socket.",
-    "fr": "La prise GX16 n'a pas de protection contre l'inversion : mesurer la polarité de la fiche avant de brancher. Le fusible 5 A juste derrière la prise.",
-    "it": "La presa GX16 non ha protezione contro l'inversione: misurare la polarità della spina prima di collegare. Il fusibile 5 A subito dietro la presa.",
-    "rm": "La bischla GX16 n'ha nagina protecziun cunter polaritad faussa: mesirar la polaritad avant che attaccar. La segirezza 5 A directamain davos la bischla."
+    "de": "Die Ladebuchse (Hohlstecker 5,5 / 2,1) hat keinen Verpolungsschutz: Polung des Steckers (meist Plus innen) vor dem ersten Einstecken mit dem Multimeter messen. Die Sicherung 5 A direkt hinter die Buchse.",
+    "en": "The charging socket (DC jack 5.5 / 2.1) has no reverse polarity protection: measure the plug polarity (usually centre positive) with the multimeter before plugging in. Put the 5 A fuse right behind the socket.",
+    "fr": "La prise de charge (jack DC 5,5 / 2,1) n'a pas de protection contre l'inversion : mesurer la polarité de la fiche (en général plus au centre) avant de brancher. Le fusible 5 A juste derrière la prise.",
+    "it": "La presa di ricarica (jack DC 5,5 / 2,1) non ha protezione contro l'inversione: misurare la polarità della spina (di solito positivo al centro) prima di collegare. Il fusibile 5 A subito dietro la presa.",
+    "rm": "La bischla da chargiar (stecker DC 5,5 / 2,1) n'ha nagina protecziun cunter polaritad faussa: mesirar la polaritad (savens plus en il center) avant che attaccar. La segirezza 5 A directamain davos la bischla."
    }
   },
   {
@@ -4621,11 +4622,11 @@
   "knoten": {
    "gx16": {
     "name": {
-     "de": "Ladebuchse GX16",
-     "en": "Charging socket GX16",
-     "fr": "Prise GX16",
-     "it": "Presa GX16",
-     "rm": "Bischla GX16"
+     "de": "Ladebuchse (Hohlstecker 5,5 / 2,1)",
+     "en": "Charging socket (DC jack 5.5 / 2.1)",
+     "fr": "Prise de charge (jack DC 5,5 / 2,1)",
+     "it": "Presa di ricarica (jack DC 5,5 / 2,1)",
+     "rm": "Bischla da chargiar (DC 5,5 / 2,1)"
     },
     "x": 4,
     "y": 12

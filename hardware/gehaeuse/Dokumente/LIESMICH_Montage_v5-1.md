@@ -38,7 +38,7 @@ Einige Bauteile hatte ich nicht in der Hand. Die Werte unten sind geschätzt und
 |---|---|---|
 | UPS HAT (E) mit Akkus: Länge × Breite × Höhe | 90 × 80 × 26 mm | `BAT_L, BAT_W, BAT_H` |
 | Höhe der Pi-Unterseite über dem Gehäuseboden (Stapel UPS + Pi) | 37 mm | `PI_Z_ABOVE_FLOOR` |
-| Lautsprecher Visaton SC 4.7 ND | Ø 41 mm | `SPK_D` |
+| Runder Lautsprecher Ø 40 mm, 4 Ω, 3 W (z. B. XLY) | Ø 40 mm (Ring Ø 41) | `SPK_D` |
 
 Das Unterteil ist der grösste Druck (viele Stunden). Kopf, Seitendeckel, Drehteller, Gabel, Arm 2 und Lampenhalter hängen nicht von diesen Massen ab und können sofort gedruckt werden.
 
