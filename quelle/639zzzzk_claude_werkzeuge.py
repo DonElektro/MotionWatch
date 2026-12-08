@@ -71,7 +71,7 @@ CCX_PRICE_URL = "https://platform.claude.com/docs/en/agents-and-tools/tool-use/c
 _CCX_FID = re.compile(r"^[A-Za-z0-9_\-]{6,120}$")
 CCF = {"lock": threading.RLock(), "pending": {}}
 CCF_SYS = (" You have tools for ONE folder of the user's digital backpack, «🤖 Claude» (list, read, create new text files, create subfolders; "
-           "move / rename and delete; paths like «notes/2026/list.md»). You cannot see other folders and you cannot control MoveEye. Overwriting, "
+           "move / rename and delete; paths like «notes/2026/list.md»). These tools reach no other folder (other tools may read more, if switched on) and cannot control MoveEye. Overwriting, "
            "moving and deleting happen only after the user confirms with a phrase in the next message; deleted files go to the trash «🗑» "
            "(you can restore them with backpack_move, but never empty the trash). Read text files (also SVG, JSON, HTML, code) "
            "directly with backpack_read. After using tools, always finish the SAME answer with the actual result - never stop after only "

@@ -215,6 +215,7 @@ html.cc-live-on main{padding-bottom:340px}
 /*CCFACE*/
 /*CCZEIGEN*/
 /*CCROBO*/
+/*CCRUCKSACK*/
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const $i = id => document.getElementById(id);
@@ -664,6 +665,7 @@ html.cc-live-on main{padding-bottom:340px}
     if (pvf.length) { const box = E("div", "cc-pvs"); b.ab.appendChild(box);
       pvf.slice(-10).forEach(fid => { const ph = E("div"); box.appendChild(ph); fileInfo(fid).then(f => { if (f) ph.replaceWith(pvCard(f)); else ph.remove(); }); }); }
     if (window.MWCCX) { try { MWCCX.acts(b, list, CX); } catch (e) { console.error(e); } }   // 639zzzzk_claude_zzzzz_zeigen: pictures / videos, question cards
+    if (window.MWRKW) { try { MWRKW.acts(b, list, CX); } catch (e) { console.error(e); } }   // 639zzzzk_claude_zzzzzzz_rucksack: «write in the backpack?» cards
   }
   function finish(b, v) {
     b.wait.textContent = ""; actsBox(b, v.acts); md(b.txt, b.text);

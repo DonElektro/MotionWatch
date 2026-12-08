@@ -61,7 +61,7 @@ C, TZ = ns["CFG"], ns["TZ"]
 cl = T.Cloud()
 C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-sonnet-5-5", blinki_cloud_fmt="anthropic", tausch_on=True,
          claude_web_on=False, claude_code_on=False, claude_files_on=False, claude_mem_on=False, claude_info_on=False, claude_cam_on=False,
-         claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=True, blinki_rights={}, light_white="off")
+         claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=True, blinki_rights={}, light_white="off", claude_pack_all=False)   # 639zzzzk_claude_zzzzzzz_rucksack: here the old «For everyone» tools
 ns["CC"]["dir"] = os.path.join(os.environ["KI_TMP"], "cc")
 logs = []
 _le = ns["log_event"]
