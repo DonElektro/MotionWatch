@@ -338,9 +338,14 @@ def h1(tmp):
 
 @fall("H2", "Arbeitszweig-CI wird rot, wenn eine veröffentlichte Programmdatei neu gebaut ist (nicht erst main --streng)")
 def h2(tmp):
-    neu = neuester_programm()
-    if not neu or not os.path.isfile(os.path.join(REPO, "versions.json")):
+    if not os.path.isfile(os.path.join(REPO, "versions.json")):
         return None, "kein Stand im Repository"
+    pub = {e.get("file") for e in json.load(open(os.path.join(REPO, "versions.json")))["versions"]}
+    m_ = re.compile(r"^webcam_bewegung_(\d+)_(\d+)_(\d+)\.py$")    # the newest PUBLISHED file (a branch may hold a newer one)
+    neu = max(((tuple(int(x) for x in mm.groups()), n) for n in os.listdir(REPO) for mm in [m_.match(n)] if mm and n in pub),
+              default=(None, ""))[1]
+    if not neu:
+        return None, "keine veröffentlichte Programmdatei im Ordner"
     ordner = os.path.join(tmp, "stand")
     os.makedirs(ordner)
     for n in os.listdir(REPO):
@@ -572,10 +577,19 @@ def s2(tmp):
     body = m.group(1) if m else ""
     if not body:
         return None, "_pa_poll_work nicht gefunden"
-    if not re.search(r"verification|verified|author|committer|/commits|signature|herkunft", body, re.I):
-        return True, "_pa_poll_work nimmt jeden Ordner unter auftraege/ auf main (contents-API) – wer auf main schreiben kann " \
-                     "(jeder Schlüssel mit Contents: write, auch der des Pi), startet Claude Code auf dem Pi (python3 erlaubt)"
-    return False, "Herkunft geprüft"
+    def fn(name):
+        mm = re.search(r"^def %s\(.*?\):\n(.*?)^def " % name, pi, re.M | re.S)
+        return mm.group(1) if mm else ""
+    fehlt = []
+    if "pa_origin(" not in body or "/commits?path=" not in fn("pa_origin"):
+        fehlt.append("_pa_poll_work prüft den letzten Commit von auftrag.md nicht (pa_origin)")
+    if "origin_ok" not in fn("pa_auto_tick"):
+        fehlt.append("pa_auto_tick startet auch Aufträge fremder Herkunft")
+    if "origin_ok" not in fn("pa_start"):
+        fehlt.append("pa_start (▶ Starten) startet auch Aufträge fremder Herkunft")
+    if fehlt:
+        return True, "; ".join(fehlt) + " – wer auf main schreiben kann, startet Claude Code auf dem Pi (python3 erlaubt)"
+    return False, "Herkunft geprüft (Verhalten: pi_claude_test.py Teil 13)"
 
 
 @fall("S1", "main ist geschützt (Branch-Schutz oder Ruleset) – nur mit --netz")

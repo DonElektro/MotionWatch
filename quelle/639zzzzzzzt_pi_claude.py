@@ -100,6 +100,13 @@ def update_wait_reason():                                        # + 639zzzzzzzt
         return ""
 
 
+# P4 (Übergaben, Besitzer 08.12.2026): erlaubte Absender der Aufträge – nur eine Einstellung auf dem Gerät (Namen, E-Mails oder
+# GitHub-Namen, eine Zeile pro Eintrag; ab Werk aus den Commits von auftraege/erledigt/ abgeleitet), nie im Repository.
+PA_SENDERS_DEF = {"pa_senders": ""}
+for _k, _v in PA_SENDERS_DEF.items():
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
+USER_SETTINGS_DENY.update(PA_SENDERS_DEF); APPKEY_DENY_KEYS.update(PA_SENDERS_DEF); LOCK_DENY_KEYS.update(PA_SENDERS_DEF)
+
 PC_JS = r"""
 <script>
 (function () {
@@ -131,6 +138,9 @@ PC_JS = r"""
     if (ps.options.length !== (j.par_max || 4)) { ps.textContent = ""; for (let i = 1; i <= (j.par_max || 4); i++) { const o = E("option", "", String(i)); o.value = String(i); ps.appendChild(o); } }
     if (document.activeElement !== ps) ps.value = String(j.par || 2); ps.disabled = !j.can;
     const ck = BOX.querySelector(".pc-check"); ck.textContent = tt.check; ck.disabled = !j.can || !!j.polling;
+    BOX.querySelector(".pc-sendl").textContent = tt.senders; BOX.querySelector(".pc-sendn").textContent = tt.sendnote;
+    const sx = BOX.querySelector(".pc-send"); if (document.activeElement !== sx && !sx.dataset.dirty) sx.value = j.senders || ""; sx.disabled = !j.can;
+    const sv = BOX.querySelector(".pc-sendsave"); sv.textContent = tt.ssave; sv.disabled = !j.can;
     BOX.querySelector(".pc-last").textContent = j.last || "";
     const ha = BOX.querySelector(".pc-hideall"); ha.textContent = tt.hideall; ha.hidden = !j.nend; ha.disabled = !j.can;
     const nh = BOX.querySelector(".pc-nhid"); nh.hidden = !j.nhid;
@@ -147,8 +157,10 @@ PC_JS = r"""
       w.appendChild(E("div", "mut", k.sub));
       if (k.state_t) w.appendChild(E("div", k.state === "failed" ? "err" : "mut", k.state_t));
       const bb = E("div", "btns");
-      const b = (txt, cls, d) => { const x = E("button", cls, txt); x.type = "button"; x.onclick = () => act(d); bb.appendChild(x); return x; };
-      if (k.state === "new") { b(tt.start, "pc-start", {action: "start", name: k.name}).disabled = !j.can || !!j.full || !!(k.deps || []).length; b(tt.decline, "sec pc-decline", {action: "decline", name: k.name}); }
+      const b = (txt, cls, d) => { const x = E("button", cls, txt); x.type = "button"; if (d) x.onclick = () => act(d); bb.appendChild(x); return x; };
+      if (k.state === "new" && k.origin_bad) { const x = b(tt.anyway, "pc-anyway", null); x.onclick = () => { if (window.confirm(tt.anyconfirm)) act({action: "start_anyway", name: k.name}); };
+        x.disabled = !j.can || !!j.full || !!(k.deps || []).length; b(tt.decline, "sec pc-decline", {action: "decline", name: k.name}); }
+      else if (k.state === "new") { b(tt.start, "pc-start", {action: "start", name: k.name}).disabled = !j.can || !!j.full || !!(k.deps || []).length; b(tt.decline, "sec pc-decline", {action: "decline", name: k.name}); }
       if (k.state === "budget") b(tt.more, "pc-more", {action: "more", name: k.name}).disabled = !j.can || !!j.full;
       if (k.state === "time") b(tt.moretime, "pc-moretime", {action: "moretime", name: k.name}).disabled = !j.can || !!j.full;
       if ((k.state === "failed" || k.state === "cancelled" || k.state === "credit") && !k.hidden) b(tt.retry, "pc-retry", {action: "retry", name: k.name}).disabled = !j.can || !!j.full;
@@ -197,6 +209,12 @@ PC_JS = r"""
     ps.onchange = () => act({action: "par", n: parseInt(ps.value, 10)});
     const row = E("div", "btns"), ck = E("button", "sec pc-check"); ck.type = "button"; ck.onclick = () => act({action: "check"});
     row.appendChild(ck); BOX.appendChild(row);
+    const sl = E("label", "pc-sendl"); sl.style.cssText = "display:block;margin-top:8px"; BOX.appendChild(sl);
+    const sx = E("textarea", "pc-send"); sx.rows = 3; sx.style.cssText = "width:100%;box-sizing:border-box"; sx.spellcheck = false;
+    sx.oninput = () => { sx.dataset.dirty = "1"; }; sl.appendChild(sx);
+    BOX.appendChild(E("div", "mut pc-sendn"));
+    const sr = E("div", "btns"), sv = E("button", "sec pc-sendsave"); sv.type = "button";
+    sv.onclick = () => { delete sx.dataset.dirty; act({action: "senders", text: sx.value}); }; sr.appendChild(sv); BOX.appendChild(sr);
     BOX.appendChild(E("div", "mut pc-last"));
     const ha = E("button", "sec pc-hideall"); ha.type = "button"; ha.hidden = true; ha.onclick = () => act({action: "hide_done"}); BOX.appendChild(ha);
     const nh = E("div", "mut pc-nhid"); nh.hidden = true; const shb = E("button", "pc-showhid"); shb.type = "button";
@@ -866,6 +884,72 @@ def pa_push(text):
         return False
 
 
+def pa_senders():
+    """the allowed senders of tasks (device setting pa_senders, P4): names, e-mails or GitHub logins, lower case"""
+    return [x for x in (s.strip().lower() for s in re.split(r"[\n,;]+", str(CFG.get("pa_senders") or ""))) if x]
+
+
+def pa_senders_set(text):
+    """«Save senders» (administrator): one entry per line (or comma), at most 50 entries of at most 120 characters"""
+    lst = list(dict.fromkeys(x for x in (s.strip() for s in re.split(r"[\n,;]+", str(text or ""))) if x))
+    if len(lst) > 50 or any(len(x) > 120 for x in lst):
+        return False, "At most 50 senders of at most 120 characters each.", 0
+    CFG["pa_senders"] = "\n".join(lst)
+    save_settings()
+    with PC["lock"]:
+        d = pa_mem()
+        d["senders_t"] = int(time.time())                        # chosen by hand: never derived again by itself
+        for t in d["tasks"].values():
+            if t.get("state") == "new":
+                t.pop("origin_ok", None)                         # checked again on the next look
+        pa_mem_put(d)
+    log_event("sys", "Claude Code: allowed senders of tasks changed by the administrator (%d)" % len(lst))
+    return True, "Allowed senders saved: {k} - open tasks are checked again on the next look (🔄 Check now).", len(lst)
+
+
+def _pa_commit_who(c):
+    """(name, keys) of one commit of the GitHub API: keys = author name, author e-mail and GitHub login, lower case"""
+    cm = (c or {}).get("commit") if isinstance(c, dict) else {}
+    au = (cm or {}).get("author") or {}
+    login = (((c or {}).get("author") or {}) if isinstance(c, dict) else {}).get("login") or ""
+    keys = {str(x).strip().lower() for x in (au.get("name"), au.get("email"), login) if x and str(x).strip()}
+    return str(au.get("name") or login or "?").strip()[:60], keys
+
+
+def pa_senders_init():
+    """factory setting (once, while the list is empty and was never set by hand): the authors of the commits of auftraege/erledigt/
+    on main - the tasks taken over so far. Only finished tasks count: a new task never makes its own sender allowed."""
+    if pa_senders() or pa_mem().get("senders_t"):
+        return
+    c, lst = _pa_get("/repos/%s/commits?path=%s/erledigt&sha=main&per_page=100" % (DK_REPO, PA_DIR))
+    if c != 200 or not isinstance(lst, list):
+        return                                                   # GitHub did not answer: next look
+    out = []
+    for cm in lst:
+        au = ((cm or {}).get("commit") or {}).get("author") or {} if isinstance(cm, dict) else {}
+        x = str(au.get("email") or au.get("name") or "").strip()
+        if x and x.lower() not in [o.lower() for o in out]:
+            out.append(x)
+    if not out:
+        return
+    CFG["pa_senders"] = "\n".join(out[:50])
+    save_settings()
+    with PC["lock"]:
+        d = pa_mem()
+        d["senders_t"] = int(time.time())
+        pa_mem_put(d)
+    log_event("sys", "Claude Code: allowed senders of tasks derived from the finished tasks (%d)" % len(out[:50]))
+
+
+def pa_origin(name):
+    """Herkunft (P4): who changed auftraege/<name>/auftrag.md last on main -> {"ok", "who", "err"}; ok only for an allowed sender"""
+    c, lst = _pa_get("/repos/%s/commits?path=%s/%s/auftrag.md&sha=main&per_page=1" % (DK_REPO, PA_DIR, name))
+    if c != 200 or not isinstance(lst, list) or not lst:
+        return {"ok": False, "who": "?", "err": "GitHub did not answer"}
+    who, keys = _pa_commit_who(lst[0])
+    return {"ok": bool(keys & set(pa_senders())), "who": who, "err": ""}
+
+
 def _pa_seen_cap(s):
     while len(s) > PA_SEEN_MAX:                                      # the oldest first (a dict keeps its order, JSON too)
         s.pop(next(iter(s)))
@@ -908,6 +992,7 @@ def _pa_poll_work():
             log_event("sys", "Claude Code tasks: GitHub HTTP %d" % c)
             return
         seen, new, refs, erl = set(), [], {}, None
+        pa_senders_init()                                            # Herkunft (P4): the allowed senders, once from the finished tasks
         for e in sorted(lst, key=lambda x: str(x.get("name") or "")):
             n = str(e.get("name") or "")
             if e.get("type") != "dir" or n in PA_SKIP or not PA_NAME.match(n):
@@ -917,8 +1002,8 @@ def _pa_poll_work():
             have = mem["tasks"].get(n) or {}
             if not have and n in (mem.get("seen") or {}):
                 continue                                             # known before (the list was trimmed): never «new» again
-            if have.get("sha") == e.get("sha") and have.get("text"):
-                continue
+            if have.get("sha") == e.get("sha") and have.get("text") and "origin_ok" in have and not have.get("origin_err"):
+                continue                                             # (Herkunft not checked yet / GitHub did not answer: again)
             if have and have.get("state") not in (None, "new"):
                 continue                                             # declined / started / done: never again by itself
             if not have:                                             # unknown here: done before this Pi remembered it?
@@ -941,10 +1026,14 @@ def _pa_poll_work():
             except (ValueError, TypeError):
                 continue
             f = pa_parse(n, text)
-            pa_task_set(n, state="new", sha=e.get("sha"), text=text, t_seen=have.get("t_seen") or int(time.time()), **f)
+            o = pa_origin(n)                                         # Herkunft: the last commit of auftrag.md on main (P4)
+            pa_task_set(n, state="new", sha=e.get("sha"), text=text, t_seen=have.get("t_seen") or int(time.time()),
+                        origin_ok=o["ok"], origin=o["who"], origin_err=o["err"], **f)
             pa_seen_add(n, e.get("sha"))
-            if not have.get("pushed"):
-                new.append((n, f))
+            if not o["ok"]:
+                log_event("sys", "Claude Code: task «%s»: origin %s (%s) - waits for «Start anyway»" % (n, "not checked" if o["err"] else "unknown", o["who"]))
+            if not have.get("pushed") or (not o["ok"] and not o["err"] and not have.get("pushed_origin")):
+                new.append((n, dict(f, origin_ok=o["ok"], origin=o["who"], origin_err=o["err"])))
         with PC["lock"]:
             d = pa_mem()
             for n in [n for n, t in d["tasks"].items() if t.get("state") == "new" and n not in seen]:
@@ -958,6 +1047,12 @@ def _pa_poll_work():
         L = cur_lang()
         au = pa_auto()
         for n, f in new:
+            if not f.get("origin_ok") and not f.get("origin_err"):
+                pa_push(trf("⚠ New task «{t}» from an unknown sender ({w}) - does not start by itself. Settings → System & updates → Developer copy: «Origin unknown – ▶ Start anyway» or Decline.", L,
+                            t=f["title"], w=f.get("origin") or "?"))
+                pa_task_set(n, pushed=True, pushed_origin=True)
+                log_event("sys", "Claude Code: new task «%s» on GitHub (%s) - origin unknown" % (n, f["title"][:60]))
+                continue
             if au["on"] and not f.get("paused"):
                 pa_push(trf("New task for Claude Code: «{t}» (budget ${b}) - starts by itself when the protection is off and there is no alarm.", L,
                             t=f["title"], b="%.2f" % f["budget"]))
@@ -1459,7 +1554,7 @@ def pa_auto_tick():
     if not a["on"] or len(PC["runs"]) >= pa_limit() or pa_ready() or PC["inst"].get("state") == "running" or DK.get("busy") or DK.get("rbusy"):
         return ""
     new = sorted(((n, t) for n, t in pa_mem()["tasks"].items() if t.get("state") == "new" and not t.get("auto_skip") and not t.get("paused")
-                  and not pa_deps_missing(t)), key=lambda kv: (float(kv[1].get("t_seen") or 0), kv[0]))
+                  and (t.get("origin_ok") or t.get("anyway")) and not pa_deps_missing(t)), key=lambda kv: (float(kv[1].get("t_seen") or 0), kv[0]))
     for n, t in new[:1]:
         ok_, why = pa_start(n, auto=True)
         if not ok_ and why == "The cloud budget of this month is used up - the task does not start.":
@@ -1472,10 +1567,12 @@ def pa_auto_tick():
     return ""
 
 
-def pa_start(name, auto=False):
+def pa_start(name, auto=False, anyway=False):
     t = pa_mem()["tasks"].get(str(name or ""))
     if not t or t.get("state") != "new":
         return False, "unknown task"
+    if not t.get("origin_ok") and not t.get("anyway") and (auto or not anyway):
+        return False, "Origin unknown: not from an allowed sender - only «▶ Start anyway» (your click) starts it."
     if pa_deps_missing(t):
         return False, "Waits for {x} («Nach:») - it starts when they are done."
     why = pa_check_start(t, name)
@@ -1489,8 +1586,9 @@ def pa_start(name, auto=False):
             return False, pa_busy_msg()
         PC["runs"][name] = {"cancel": False, "proc": None, "slot": False, "t_slot": 0.0, "held": "", "held_t": 0.0, "held_s": 0.0,
                             "thr": False, "budget": 0.0, "wt": ""}
-        pa_task_set(name, state="waiting", t_start=int(time.time()), err="", auto=bool(auto))
-    log_event("sys", "Claude Code: task «%s» started %s (budget $%.2f)" % (name, "automatically (accept tasks myself)" if auto else "by the administrator", pa_budget(t, name)))
+        pa_task_set(name, state="waiting", t_start=int(time.time()), err="", auto=bool(auto), **({"anyway": True} if anyway and not t.get("origin_ok") else {}))
+    log_event("sys", "Claude Code: task «%s» started %s (budget $%.2f)%s" % (name, "automatically (accept tasks myself)" if auto else "by the administrator", pa_budget(t, name),
+                                                                       " - origin unknown (%s), started anyway" % t.get("origin", "?") if anyway and not t.get("origin_ok") else ""))
     if auto:
         pa_push(trf("▶ Task started: «{t}» (budget ${b}, accepted automatically)", cur_lang(), t=t.get("title") or name, b="%.2f" % float(t.get("budget") or PA_DEF_BUDGET)))
     threading.Thread(target=_pa_worker, args=(name,), daemon=True, name="pi-claude-task").start()
@@ -2300,12 +2398,16 @@ def pc_state(lang=None):
             stt = "⏸ " + tr("paused", L) + " (" + t["paused"] + ")"
         elif miss:
             stt = "⏸ " + trf("waits for {x}", L, x=", ".join(miss))
+        bad = st == "new" and not t.get("origin_ok") and not t.get("anyway")
+        if bad:
+            stt = "⚠ " + (tr("origin not checked yet (GitHub did not answer)", L) if t.get("origin_err") or "origin_ok" not in t else
+                          trf("Origin unknown: last changed by {w} - not an allowed sender", L, w=t.get("origin") or "?")) + " · " + stt
         if st == "new" and t.get("auto_skip"):
             stt += " · " + tr("not started automatically", L) + ": " + tr(t["auto_skip"], L)
         elif t.get("auto") and st != "new":
             stt += " · " + tr("accepted automatically", L)
         nach = t.get("nach") or []
-        tasks.append({"name": n, "title": t.get("title") or n, "state": st, "state_t": stt, "link": t.get("link") or "", "deps": miss,
+        tasks.append({"name": n, "title": t.get("title") or n, "state": st, "state_t": stt, "link": t.get("link") or "", "deps": miss, "origin_bad": bad,
                       "ended": st in PA_ENDED, "hidden": bool(pa_hidden(t, now_)),
                       "sub": trf("from {von} · budget ${b} · time limit {m} min", L, von=t.get("von") or "?", b="%.2f" % float(t.get("budget") or PA_DEF_BUDGET), m=pa_mins(t))
                       + (" · " + trf("after: {x}", L, x=", ".join(nach)) if nach else "") + (" · " + t["files"] if t.get("files") else "")})
@@ -2317,7 +2419,7 @@ def pc_state(lang=None):
     au = pa_auto()
     nhid = len([1 for k in tasks if k["hidden"]])
     return {"ok": True, "can": not plat, "can_install": can_i, "nhid": nhid, "nend": len([1 for k in tasks if k["ended"] and not k["hidden"]]), "auto": au["on"], "installing": inst, "setup": s, "lines": lines, "tasks": tasks,
-            "running": ", ".join(PC["runs"]), "full": pa_full(), "par": pa_par(), "par_max": PA_PAR_MAX, "polling": PC["polling"],
+            "running": ", ".join(PC["runs"]), "full": pa_full(), "senders": str(CFG.get("pa_senders") or ""), "par": pa_par(), "par_max": PA_PAR_MAX, "polling": PC["polling"],
             "last": (trf("last checked: {t}", L, t=time.strftime("%H:%M", time.localtime(PC["poll_ok"]))) if PC["poll_ok"] else tr("not checked yet", L)),
             "msg": _dk_t(PC["msg"], L, fmt) if PC["msg"] else "", "err": _dk_t(PC["err"], L, fmt) if PC["err"] else "",
             "cmd": "cd " + (raw if raw.startswith("~") else path or raw) + " && claude-api",
@@ -2327,7 +2429,11 @@ def pc_state(lang=None):
                                            ("decline", "Decline"), ("cancel", "⏹ Cancel"), ("install", "⬇ Install Claude Code"), ("retry", "↻ Start again"), ("more", "➕ Continue with more budget"), ("moretime", "➕ Continue with more time"),("auto", "🤖 Accept tasks myself"),
                                            ("anote", PA_ANOTE), ("par", "Tasks at the same time"),
                                            ("tnote", PA_TNOTE), ("hideall", "🧹 Hide finished"), ("hide1", "Hide this finished task"),
-                                           ("show", "show"), ("unshow", "hide again"))}
+                                           ("show", "show"), ("unshow", "hide again"), ("anyway", "Origin unknown – ▶ Start anyway"),
+                                           ("anyconfirm", "This task does not come from an allowed sender. Start it anyway? Claude Code then works with your keys on this Pi - only if you know where the task comes from."),
+                                           ("senders", "Allowed senders of tasks (one per line: name, e-mail or GitHub name)"),
+                                           ("sendnote", "Only their tasks start by themselves (who changed auftrag.md last on GitHub). Others wait for «▶ Start anyway». Stays on this device."),
+                                           ("ssave", "💾 Save senders"))}
                   | {"nhid_t": trf("{n} hidden", L, n=nhid)}
                   | {"iconfirm": trf("Install Claude Code? MoveEye loads the official installation script from claude.ai (https://claude.ai/install.sh) and runs it as user {u}, without sudo (at most 10 minutes).", L, u=pc_user())}}
 
@@ -2348,6 +2454,10 @@ def pc_api(d, lang=None):
         ok_ = ok_ or not m
     elif a == "start":
         ok_, m = pa_start((d or {}).get("name"))
+    elif a == "start_anyway":
+        ok_, m = pa_start((d or {}).get("name"), anyway=True)
+    elif a == "senders":
+        ok_, m, nk = pa_senders_set((d or {}).get("text"))
     elif a == "auto":
         ok_, m = pa_auto_set((d or {}).get("on"))
     elif a == "more":
@@ -2368,7 +2478,7 @@ def pc_api(d, lang=None):
         ok_, m = False, "?"
     if ok_ and m:
         t = pa_mem()["tasks"].get(str((d or {}).get("name") or "")) or {}
-        PC.update(msg=m, err="", fmt={"t": t.get("title") or "", "n": pa_par(), "k": nk if a in ("hide", "hide_done") else 0})
+        PC.update(msg=m, err="", fmt={"t": t.get("title") or "", "n": pa_par(), "k": nk if a in ("hide", "hide_done", "senders") else 0})
     st = pc_state(L)
     if not ok_:
         t = pa_mem()["tasks"].get(str((d or {}).get("name") or "")) or {}
@@ -2472,6 +2582,12 @@ def _pc_tk_panel(app, sbody):
     pcb.pack(side="left", padx=(8, 0))
     pcb.bind("<<ComboboxSelected>>", lambda _e: paint(pc_api({"action": "par", "n": int(pv.get() or 2)})))
     ttk.Button(box, text=t["check"], command=lambda: paint(pc_api({"action": "check"}))).pack(fill="x", pady=(4, 0))
+    ttk.Label(box, text=t["senders"], wraplength=330, justify="left").pack(anchor="w", pady=(8, 0))      # Herkunft (P4)
+    stx = tk.Text(box, height=3, width=40)
+    stx.insert("1.0", s0.get("senders") or "")
+    stx.pack(fill="x")
+    ttk.Label(box, text=t["sendnote"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w")
+    ttk.Button(box, text=t["ssave"], command=lambda: paint(pc_api({"action": "senders", "text": stx.get("1.0", "end")}))).pack(fill="x", pady=(4, 0))
     hrow = ttk.Frame(box); hrow.pack(fill="x", pady=(4, 0))              # «🧹 Hide finished» + «N hidden · show» (owner 07.12.2026)
     hab = ttk.Button(hrow, text=t["hideall"], command=lambda: paint(pc_api({"action": "hide_done"})))
     SH = {"on": False}
@@ -2521,7 +2637,14 @@ def _pc_tk_panel(app, sbody):
                       style="Mut.TLabel" if k.get("hidden") else "TLabel").pack(side="left", anchor="w")
             if k["state"] == "new":
                 b = ttk.Frame(f); b.pack(fill="x")
-                sb = ttk.Button(b, text=j["t"]["start"], command=lambda n=k["name"]: paint(pc_api({"action": "start", "name": n})))
+                if k.get("origin_bad"):
+                    def anyway(n=k["name"]):
+                        from tkinter import messagebox
+                        if messagebox.askyesno("MoveEye", j["t"]["anyconfirm"], parent=app.root):
+                            paint(pc_api({"action": "start_anyway", "name": n}))
+                    sb = ttk.Button(b, text=j["t"]["anyway"], command=anyway)
+                else:
+                    sb = ttk.Button(b, text=j["t"]["start"], command=lambda n=k["name"]: paint(pc_api({"action": "start", "name": n})))
                 sb.pack(side="left", expand=True, fill="x", padx=(0, 4))
                 if not j["can"] or j.get("full") or k.get("deps"):
                     sb.state(["disabled"])
@@ -2617,11 +2740,11 @@ zd_exec(PI_CLAUDE_PY, "639zzzzzzzt_pi_claude.py")
 
 # ---- the manual: one paragraph after the developer copy ------------------------------------------------------------------------------
 HELP_PC = {
-    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System & Updates → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nie während eines Alarms. Mit «🤖 Aufträge selbst annehmen» (ab Werk an) starten neue Aufträge ohne Klick, solange kein Alarm läuft (nicht mit «Pausiert: ja» in der auftrag.md); Push bei Start und Ende, «wartet auf Guthaben», wenn das API-Guthaben fehlt. Claude Code arbeitet dann in einem eigenen Arbeitsordner (Zeitlimit aus dem Auftrag, Standard 120 Min., 10 bis 240, angehaltene Zeit zählt nicht; am Zeitlimit gestoppt: «⏳ wartet auf mehr Zeit» und «➕ Weiter mit mehr Zeit» (×1.5); Budget aus dem Auftrag, Standard 5, höchstens 30 US-Dollar; am Budget gestoppt: «wartet auf mehr Budget» und «➕ Weiter mit mehr Budget» (×1.5), dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht. <b>Gleichzeitig:</b> «Aufträge gleichzeitig» 1–4 (Standard 2); jeder Auftrag arbeitet in einem eigenen Arbeitsordner neben der Entwickler-Kopie (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), die Kopie bleibt für dich frei. Ist der Schutz an, läuft höchstens einer, gedrosselt (niedrigste Priorität, ein Kern; Push «▶ läuft gedrosselt»), die anderen werden angehalten und laufen nach dem Ausschalten weiter; bei einem Alarm werden alle angehalten und danach fortgesetzt. «Nach: &lt;ordner&gt;» in der auftrag.md: startet erst, wenn dieser Auftrag fertig eingesandt ist («⏸ wartet auf …»). «fertig» gibt es nur, wenn der Bericht nicht «nicht fertig» sagt und – ohne geänderte Datei – nicht von Abbruch spricht; sonst «nicht fertig: Grund». Ein Auftrag, den MoveEye einmal gesehen hat, startet nie mehr von selbst (nochmal nur mit «↻ Nochmal starten»). Das Monatsbudget gilt für alle zusammen. <b>Ausblenden:</b> «🧹 Erledigte ausblenden» über der Liste (oder «×» bei einem Eintrag) blendet beendete Aufträge aus (fertig, nicht fertig, abgebrochen, abgelehnt); laufende, neue und wartende bleiben. Von selbst: «fertig» nach 24 Stunden, nicht fertige sofort, sobald ihr Ordner auf main nicht mehr unter <code>auftraege/</code> liegt (nach <code>erledigt/</code> verschoben). «N ausgeblendet · anzeigen» zeigt sie wieder (nur die Anzeige). Ausgeblendete kommen nie mehr als «neu» zurück; die Einsendungen auf GitHub bleiben.</p>',
-    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System & updates → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and never during an alarm. With «🤖 Accept tasks myself» (on by default) new tasks start without a click as long as there is no alarm (not with «Pausiert: ja» in auftrag.md); a push at start and end, «waits for API credit» when the API credit is missing. Claude Code then works in its own work folder (time limit from the task, by default 120 min, 10 to 240, held time does not count; stopped at the time limit: «⏳ waits for more time» and «➕ Continue with more time» (×1.5); budget from the task, by default 5, at most 30 US dollars; stopped at the budget: «waits for more budget» and «➕ Continue with more budget» (×1.5), plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too. <b>At the same time:</b> «Tasks at the same time» 1–4 (default 2); each task works in its own work folder next to the developer copy (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), the copy stays free for you. While the protection is on at most one runs, slowed down (lowest priority, one core; push «▶ runs throttled»), the others are held and continue after it is switched off; during an alarm all are held and continue afterwards. «Nach: &lt;folder&gt;» in auftrag.md: starts only when that task has been submitted as done («⏸ waits for …»). «done» only when the report does not say «not finished» and – without a changed file – does not speak of stopping; otherwise «not finished: reason». A task MoveEye has seen once never starts by itself again (again only with «↻ Start again»). The monthly budget applies to all together. <b>Hide:</b> «🧹 Hide finished» above the list (or «×» on an entry) hides finished tasks (done, not finished, cancelled, declined); running, new and waiting ones stay. By itself: «done» after 24 hours, not finished ones at once when their folder on main is no longer under <code>auftraege/</code> (moved to <code>erledigt/</code>). «N hidden · show» shows them again (only the display). Hidden tasks never come back as «new»; the submissions on GitHub stay.</p>',
-    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système et mises à jour → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et jamais pendant une alarme. Avec «🤖 Accepter les tâches soi-même» (activé par défaut), les nouvelles tâches démarrent sans clic tant qu’il n’y a pas d’alarme (pas avec «Pausiert: ja» dans auftrag.md) ; notification au début et à la fin, «attend du crédit API» si le crédit manque. Claude Code travaille alors dans son propre dossier de travail (limite de temps de la tâche, par défaut 120 min, de 10 à 240, le temps en pause ne compte pas ; arrêtée à la limite de temps : «⏳ attend plus de temps» et «➕ Continuer avec plus de temps» (×1,5) ; budget de la tâche, par défaut 5, au plus 30 dollars US ; arrêtée au budget : «attend plus de budget» et «➕ Continuer avec plus de budget» (×1,5), plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même. <b>En même temps :</b> «Tâches en même temps» 1–4 (par défaut 2) ; chaque tâche travaille dans son propre dossier de travail à côté de la copie de développement (<code>auftraege-arbeit/&lt;nom&gt;</code>, git worktree), la copie reste libre pour toi. Si la protection est active, une seule tourne au plus, ralentie (priorité la plus basse, un cœur ; notification «▶ tourne ralentie»), les autres sont mises en pause et continuent après l’arrêt ; pendant une alarme, toutes sont mises en pause puis reprennent. «Nach: &lt;dossier&gt;» dans auftrag.md : démarre seulement quand cette tâche a été envoyée comme terminée («⏸ attend …»). «terminé» seulement si le rapport ne dit pas «pas terminé» et – sans fichier modifié – ne parle pas d’arrêt ; sinon «pas terminé : raison». Une tâche que MoveEye a vue une fois ne redémarre jamais d’elle-même (seulement avec «↻ Relancer»). Le budget mensuel vaut pour toutes ensemble. <b>Masquer :</b> «🧹 Masquer les terminées» au-dessus de la liste (ou «×» sur une entrée) masque les tâches terminées (terminée, pas terminée, annulée, refusée) ; celles en cours, nouvelles et en attente restent. D’elles-mêmes : «terminée» après 24 heures, celles pas terminées tout de suite dès que leur dossier sur main n’est plus sous <code>auftraege/</code> (déplacé dans <code>erledigt/</code>). «N masquée(s) · afficher» les montre à nouveau (seulement l’affichage). Les tâches masquées ne reviennent jamais comme «nouvelles» ; les envois sur GitHub restent.</p>',
-    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema e aggiornamenti → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e mai durante un allarme. Con «🤖 Accettare gli incarichi da solo» (attivo di fabbrica) i nuovi incarichi partono senza clic finché non c’è un allarme (non con «Pausiert: ja» in auftrag.md); notifica all’inizio e alla fine, «aspetta credito API» se manca il credito. Claude Code lavora allora nella propria cartella di lavoro (limite di tempo dall’incarico, di default 120 min, da 10 a 240, il tempo in pausa non conta; fermato al limite di tempo: «⏳ aspetta più tempo» e «➕ Continua con più tempo» (×1,5); budget dall’incarico, di default 5, al massimo 30 dollari USA; fermato al budget: «aspetta più budget» e «➕ Continua con più budget» (×1,5), più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto. <b>Contemporaneamente:</b> «Incarichi contemporaneamente» 1–4 (di default 2); ogni incarico lavora in una propria cartella di lavoro accanto alla copia per sviluppo (<code>auftraege-arbeit/&lt;nome&gt;</code>, git worktree), la copia resta libera per te. Se la protezione è attiva ne gira al massimo uno, rallentato (priorità minima, un core; notifica «▶ gira rallentato»), gli altri vengono fermati e continuano dopo lo spegnimento; durante un allarme vengono fermati tutti e poi ripresi. «Nach: &lt;cartella&gt;» in auftrag.md: parte solo quando quell’incarico è stato inviato come finito («⏸ aspetta …»). «finito» solo se il rapporto non dice «non finito» e – senza file modificati – non parla di interruzione; altrimenti «non finito: motivo». Un incarico che MoveEye ha visto una volta non riparte mai da solo (solo con «↻ Riavvia»). Il budget mensile vale per tutti insieme. <b>Nascondere:</b> «🧹 Nascondi i conclusi» sopra l’elenco (o «×» su una voce) nasconde gli incarichi conclusi (finito, non finito, interrotto, rifiutato); quelli in corso, nuovi e in attesa restano. Da soli: «finito» dopo 24 ore, quelli non finiti subito appena la loro cartella su main non è più in <code>auftraege/</code> (spostata in <code>erledigt/</code>). «N nascosti · mostra» li mostra di nuovo (solo la visualizzazione). Gli incarichi nascosti non tornano mai come «nuovi»; gli invii su GitHub restano.</p>',
-    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem ed actualisaziuns → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mai durant in alarm. Cun «🤖 Acceptar incumbensas sez» (activà da fabrica) cumenzan novas incumbensas senza clic, uschè ditg che nagin alarm va (betg cun «Pausiert: ja» en auftrag.md); push al cumenzament ed a la fin, «spetga sin credit API» sch’il credit manca. Claude Code lavura lura en ses atgen ordinatur da lavur (limita da temp da l’incumbensa, sco standard 120 min., 10 fin 240, il temp fermà na quinta betg; fermada a la limita da temp: «⏳ spetga sin dapli temp» e «➕ Cuntinuar cun dapli temp» (×1,5); budget da l’incumbensa, sco standard 5, maximalmain 30 dollars US; fermada al budget: «spetga sin dapli budget» e «➕ Cuntinuar cun dapli budget» (×1,5), ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport. <b>A medem temp:</b> «Incumbensas a medem temp» 1–4 (sco standard 2); mintga incumbensa lavura en in atgen ordinatur da lavur sper la copia da svilup (<code>auftraege-arbeit/&lt;num&gt;</code>, git worktree), la copia resta libra per tai. Sch’il protecziun è activà, va maximalmain ina, plaunsieu (prioritad la pli bassa, in nucleus; push «▶ va plaunsieu»), las autras vegnan fermadas e cuntinueschan suenter la deactivaziun; durant in alarm vegnan tut fermadas e cuntinueschan suenter. «Nach: &lt;ordinatur&gt;» en auftrag.md: cumenza pir cura che questa incumbensa è tramessa sco finida («⏸ spetga sin …»). «finì» dat i mo, sch’il rapport na di betg «betg finì» e – senza datoteca midada – na discurra betg d’interrumper; uschiglio «betg finì: motiv». Ina incumbensa che MoveEye ha vis ina giada na cumenza mai pli sezza (mo cun «↻ Cumenzar danovamain»). Il budget mensil vala per tut ensemen. <b>Zuppentar:</b> «🧹 Zuppentar las terminadas» sur la glista (u «×» tar ina endataziun) zuppenta incumbensas terminadas (finì, betg finì, interrutta, refusada); quellas che van, novas e quellas che spetgan restan. Sezzas: «finì» suenter 24 uras, quellas betg finidas immediat, uschè spert che lur ordinatur sin main n’è betg pli sut <code>auftraege/</code> (spustà en <code>erledigt/</code>). «N zuppentadas · mussar» las mussa puspè (mo la visualisaziun). Incumbensas zuppentadas na returnan mai sco «novas»; las tramessas sin GitHub restan.</p>',
+    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System & Updates → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nie während eines Alarms. Mit «🤖 Aufträge selbst annehmen» (ab Werk an) starten neue Aufträge ohne Klick, solange kein Alarm läuft (nicht mit «Pausiert: ja» in der auftrag.md); Push bei Start und Ende, «wartet auf Guthaben», wenn das API-Guthaben fehlt. Claude Code arbeitet dann in einem eigenen Arbeitsordner (Zeitlimit aus dem Auftrag, Standard 120 Min., 10 bis 240, angehaltene Zeit zählt nicht; am Zeitlimit gestoppt: «⏳ wartet auf mehr Zeit» und «➕ Weiter mit mehr Zeit» (×1.5); Budget aus dem Auftrag, Standard 5, höchstens 30 US-Dollar; am Budget gestoppt: «wartet auf mehr Budget» und «➕ Weiter mit mehr Budget» (×1.5), dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht. <b>Gleichzeitig:</b> «Aufträge gleichzeitig» 1–4 (Standard 2); jeder Auftrag arbeitet in einem eigenen Arbeitsordner neben der Entwickler-Kopie (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), die Kopie bleibt für dich frei. Ist der Schutz an, läuft höchstens einer, gedrosselt (niedrigste Priorität, ein Kern; Push «▶ läuft gedrosselt»), die anderen werden angehalten und laufen nach dem Ausschalten weiter; bei einem Alarm werden alle angehalten und danach fortgesetzt. «Nach: &lt;ordner&gt;» in der auftrag.md: startet erst, wenn dieser Auftrag fertig eingesandt ist («⏸ wartet auf …»). «fertig» gibt es nur, wenn der Bericht nicht «nicht fertig» sagt und – ohne geänderte Datei – nicht von Abbruch spricht; sonst «nicht fertig: Grund». Ein Auftrag, den MoveEye einmal gesehen hat, startet nie mehr von selbst (nochmal nur mit «↻ Nochmal starten»). Das Monatsbudget gilt für alle zusammen. <b>Ausblenden:</b> «🧹 Erledigte ausblenden» über der Liste (oder «×» bei einem Eintrag) blendet beendete Aufträge aus (fertig, nicht fertig, abgebrochen, abgelehnt); laufende, neue und wartende bleiben. Von selbst: «fertig» nach 24 Stunden, nicht fertige sofort, sobald ihr Ordner auf main nicht mehr unter <code>auftraege/</code> liegt (nach <code>erledigt/</code> verschoben). «N ausgeblendet · anzeigen» zeigt sie wieder (nur die Anzeige). Ausgeblendete kommen nie mehr als «neu» zurück; die Einsendungen auf GitHub bleiben. <b>Herkunft:</b> Ein Auftrag startet nur, wenn der letzte Commit an seiner <code>auftrag.md</code> auf GitHub von einem erlaubten Absender stammt (Liste «Erlaubte Absender» auf diesem Gerät, ab Werk aus den erledigten Aufträgen). Sonst wartet er mit «Herkunft unbekannt – ▶ trotzdem starten» (nur auf deinen Klick) und MoveEye schickt einen Hinweis.</p>',
+    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System & updates → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and never during an alarm. With «🤖 Accept tasks myself» (on by default) new tasks start without a click as long as there is no alarm (not with «Pausiert: ja» in auftrag.md); a push at start and end, «waits for API credit» when the API credit is missing. Claude Code then works in its own work folder (time limit from the task, by default 120 min, 10 to 240, held time does not count; stopped at the time limit: «⏳ waits for more time» and «➕ Continue with more time» (×1.5); budget from the task, by default 5, at most 30 US dollars; stopped at the budget: «waits for more budget» and «➕ Continue with more budget» (×1.5), plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too. <b>At the same time:</b> «Tasks at the same time» 1–4 (default 2); each task works in its own work folder next to the developer copy (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), the copy stays free for you. While the protection is on at most one runs, slowed down (lowest priority, one core; push «▶ runs throttled»), the others are held and continue after it is switched off; during an alarm all are held and continue afterwards. «Nach: &lt;folder&gt;» in auftrag.md: starts only when that task has been submitted as done («⏸ waits for …»). «done» only when the report does not say «not finished» and – without a changed file – does not speak of stopping; otherwise «not finished: reason». A task MoveEye has seen once never starts by itself again (again only with «↻ Start again»). The monthly budget applies to all together. <b>Hide:</b> «🧹 Hide finished» above the list (or «×» on an entry) hides finished tasks (done, not finished, cancelled, declined); running, new and waiting ones stay. By itself: «done» after 24 hours, not finished ones at once when their folder on main is no longer under <code>auftraege/</code> (moved to <code>erledigt/</code>). «N hidden · show» shows them again (only the display). Hidden tasks never come back as «new»; the submissions on GitHub stay. <b>Origin:</b> a task only starts when the last commit of its <code>auftrag.md</code> on GitHub comes from an allowed sender (list «Allowed senders» on this device, by default from the finished tasks). Otherwise it waits with «Origin unknown – ▶ Start anyway» (only on your click) and MoveEye sends a notice.</p>',
+    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système et mises à jour → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et jamais pendant une alarme. Avec «🤖 Accepter les tâches soi-même» (activé par défaut), les nouvelles tâches démarrent sans clic tant qu’il n’y a pas d’alarme (pas avec «Pausiert: ja» dans auftrag.md) ; notification au début et à la fin, «attend du crédit API» si le crédit manque. Claude Code travaille alors dans son propre dossier de travail (limite de temps de la tâche, par défaut 120 min, de 10 à 240, le temps en pause ne compte pas ; arrêtée à la limite de temps : «⏳ attend plus de temps» et «➕ Continuer avec plus de temps» (×1,5) ; budget de la tâche, par défaut 5, au plus 30 dollars US ; arrêtée au budget : «attend plus de budget» et «➕ Continuer avec plus de budget» (×1,5), plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même. <b>En même temps :</b> «Tâches en même temps» 1–4 (par défaut 2) ; chaque tâche travaille dans son propre dossier de travail à côté de la copie de développement (<code>auftraege-arbeit/&lt;nom&gt;</code>, git worktree), la copie reste libre pour toi. Si la protection est active, une seule tourne au plus, ralentie (priorité la plus basse, un cœur ; notification «▶ tourne ralentie»), les autres sont mises en pause et continuent après l’arrêt ; pendant une alarme, toutes sont mises en pause puis reprennent. «Nach: &lt;dossier&gt;» dans auftrag.md : démarre seulement quand cette tâche a été envoyée comme terminée («⏸ attend …»). «terminé» seulement si le rapport ne dit pas «pas terminé» et – sans fichier modifié – ne parle pas d’arrêt ; sinon «pas terminé : raison». Une tâche que MoveEye a vue une fois ne redémarre jamais d’elle-même (seulement avec «↻ Relancer»). Le budget mensuel vaut pour toutes ensemble. <b>Masquer :</b> «🧹 Masquer les terminées» au-dessus de la liste (ou «×» sur une entrée) masque les tâches terminées (terminée, pas terminée, annulée, refusée) ; celles en cours, nouvelles et en attente restent. D’elles-mêmes : «terminée» après 24 heures, celles pas terminées tout de suite dès que leur dossier sur main n’est plus sous <code>auftraege/</code> (déplacé dans <code>erledigt/</code>). «N masquée(s) · afficher» les montre à nouveau (seulement l’affichage). Les tâches masquées ne reviennent jamais comme «nouvelles» ; les envois sur GitHub restent. <b>Origine :</b> une tâche ne démarre que si le dernier commit de son <code>auftrag.md</code> sur GitHub vient d’un expéditeur autorisé (liste «Expéditeurs autorisés» sur cet appareil, par défaut tirée des tâches terminées). Sinon elle attend avec «Origine inconnue – ▶ Démarrer quand même» (seulement sur ton clic) et MoveEye envoie un avis.</p>',
+    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema e aggiornamenti → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e mai durante un allarme. Con «🤖 Accettare gli incarichi da solo» (attivo di fabbrica) i nuovi incarichi partono senza clic finché non c’è un allarme (non con «Pausiert: ja» in auftrag.md); notifica all’inizio e alla fine, «aspetta credito API» se manca il credito. Claude Code lavora allora nella propria cartella di lavoro (limite di tempo dall’incarico, di default 120 min, da 10 a 240, il tempo in pausa non conta; fermato al limite di tempo: «⏳ aspetta più tempo» e «➕ Continua con più tempo» (×1,5); budget dall’incarico, di default 5, al massimo 30 dollari USA; fermato al budget: «aspetta più budget» e «➕ Continua con più budget» (×1,5), più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto. <b>Contemporaneamente:</b> «Incarichi contemporaneamente» 1–4 (di default 2); ogni incarico lavora in una propria cartella di lavoro accanto alla copia per sviluppo (<code>auftraege-arbeit/&lt;nome&gt;</code>, git worktree), la copia resta libera per te. Se la protezione è attiva ne gira al massimo uno, rallentato (priorità minima, un core; notifica «▶ gira rallentato»), gli altri vengono fermati e continuano dopo lo spegnimento; durante un allarme vengono fermati tutti e poi ripresi. «Nach: &lt;cartella&gt;» in auftrag.md: parte solo quando quell’incarico è stato inviato come finito («⏸ aspetta …»). «finito» solo se il rapporto non dice «non finito» e – senza file modificati – non parla di interruzione; altrimenti «non finito: motivo». Un incarico che MoveEye ha visto una volta non riparte mai da solo (solo con «↻ Riavvia»). Il budget mensile vale per tutti insieme. <b>Nascondere:</b> «🧹 Nascondi i conclusi» sopra l’elenco (o «×» su una voce) nasconde gli incarichi conclusi (finito, non finito, interrotto, rifiutato); quelli in corso, nuovi e in attesa restano. Da soli: «finito» dopo 24 ore, quelli non finiti subito appena la loro cartella su main non è più in <code>auftraege/</code> (spostata in <code>erledigt/</code>). «N nascosti · mostra» li mostra di nuovo (solo la visualizzazione). Gli incarichi nascosti non tornano mai come «nuovi»; gli invii su GitHub restano. <b>Provenienza:</b> un incarico parte solo se l’ultimo commit del suo <code>auftrag.md</code> su GitHub viene da un mittente consentito (elenco «Mittenti consentiti» su questo dispositivo, di default dagli incarichi conclusi). Altrimenti aspetta con «Provenienza sconosciuta – ▶ Avvia comunque» (solo con il tuo clic) e MoveEye invia un avviso.</p>',
+    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem ed actualisaziuns → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mai durant in alarm. Cun «🤖 Acceptar incumbensas sez» (activà da fabrica) cumenzan novas incumbensas senza clic, uschè ditg che nagin alarm va (betg cun «Pausiert: ja» en auftrag.md); push al cumenzament ed a la fin, «spetga sin credit API» sch’il credit manca. Claude Code lavura lura en ses atgen ordinatur da lavur (limita da temp da l’incumbensa, sco standard 120 min., 10 fin 240, il temp fermà na quinta betg; fermada a la limita da temp: «⏳ spetga sin dapli temp» e «➕ Cuntinuar cun dapli temp» (×1,5); budget da l’incumbensa, sco standard 5, maximalmain 30 dollars US; fermada al budget: «spetga sin dapli budget» e «➕ Cuntinuar cun dapli budget» (×1,5), ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport. <b>A medem temp:</b> «Incumbensas a medem temp» 1–4 (sco standard 2); mintga incumbensa lavura en in atgen ordinatur da lavur sper la copia da svilup (<code>auftraege-arbeit/&lt;num&gt;</code>, git worktree), la copia resta libra per tai. Sch’il protecziun è activà, va maximalmain ina, plaunsieu (prioritad la pli bassa, in nucleus; push «▶ va plaunsieu»), las autras vegnan fermadas e cuntinueschan suenter la deactivaziun; durant in alarm vegnan tut fermadas e cuntinueschan suenter. «Nach: &lt;ordinatur&gt;» en auftrag.md: cumenza pir cura che questa incumbensa è tramessa sco finida («⏸ spetga sin …»). «finì» dat i mo, sch’il rapport na di betg «betg finì» e – senza datoteca midada – na discurra betg d’interrumper; uschiglio «betg finì: motiv». Ina incumbensa che MoveEye ha vis ina giada na cumenza mai pli sezza (mo cun «↻ Cumenzar danovamain»). Il budget mensil vala per tut ensemen. <b>Zuppentar:</b> «🧹 Zuppentar las terminadas» sur la glista (u «×» tar ina endataziun) zuppenta incumbensas terminadas (finì, betg finì, interrutta, refusada); quellas che van, novas e quellas che spetgan restan. Sezzas: «finì» suenter 24 uras, quellas betg finidas immediat, uschè spert che lur ordinatur sin main n’è betg pli sut <code>auftraege/</code> (spustà en <code>erledigt/</code>). «N zuppentadas · mussar» las mussa puspè (mo la visualisaziun). Incumbensas zuppentadas na returnan mai sco «novas»; las tramessas sin GitHub restan. <b>Derivanza:</b> Ina incumbensa cumenza mo, sch’il davos commit da sia <code>auftrag.md</code> sin GitHub deriva d’in speditur permess (glista «Spediturs permess» sin quest apparat, sco standard da las incumbensas terminadas). Uschiglio spetga ella cun «Derivanza nunenconuschenta – ▶ Tuttina cumenzar» (mo sin tes clic) e MoveEye trametta in avis.</p>',
 }
 
 
@@ -2645,6 +2768,44 @@ for _L in ("fr", "it", "rm"):
 
 # ---- texts (de / fr / it / rm; the key is the English text) ---------------------------------------------------------------------
 _HX_PC = {
+    "Origin unknown – ▶ Start anyway": ("Herkunft unbekannt – ▶ trotzdem starten", "Origine inconnue – ▶ Démarrer quand même", "Provenienza sconosciuta – ▶ Avvia comunque",
+        "Derivanza nunenconuschenta – ▶ Tuttina cumenzar"),
+    "This task does not come from an allowed sender. Start it anyway? Claude Code then works with your keys on this Pi - only if you know where the task comes from.": (
+        "Dieser Auftrag stammt nicht von einem erlaubten Absender. Trotzdem starten? Claude Code arbeitet dann mit deinen Schlüsseln auf diesem Pi – nur, wenn du weisst, woher der Auftrag kommt.",
+        "Cette tâche ne vient pas d’un expéditeur autorisé. La démarrer quand même ? Claude Code travaille alors avec tes clés sur ce Pi – seulement si tu sais d’où vient la tâche.",
+        "Questo incarico non viene da un mittente consentito. Avviarlo comunque? Claude Code lavora poi con le tue chiavi su questo Pi – solo se sai da dove viene l’incarico.",
+        "Questa incumbensa na deriva betg d’in speditur permess. Tuttina cumenzar? Claude Code lavura lura cun tias clavs sin quest Pi – mo sche ti sas, danunder che l’incumbensa vegn."),
+    "Allowed senders of tasks (one per line: name, e-mail or GitHub name)": ("Erlaubte Absender von Aufträgen (eine Zeile pro Eintrag: Name, E-Mail oder GitHub-Name)",
+        "Expéditeurs autorisés des tâches (un par ligne : nom, e-mail ou nom GitHub)", "Mittenti consentiti degli incarichi (uno per riga: nome, e-mail o nome GitHub)",
+        "Spediturs permess d’incumbensas (ina lingia per endataziun: num, e-mail u num GitHub)"),
+    "Only their tasks start by themselves (who changed auftrag.md last on GitHub). Others wait for «▶ Start anyway». Stays on this device.": (
+        "Nur deren Aufträge starten von selbst (wer auftrag.md auf GitHub zuletzt geändert hat). Andere warten auf «▶ trotzdem starten». Bleibt auf diesem Gerät.",
+        "Seules leurs tâches démarrent toutes seules (qui a modifié auftrag.md en dernier sur GitHub). Les autres attendent «▶ Démarrer quand même». Reste sur cet appareil.",
+        "Solo i loro incarichi partono da soli (chi ha modificato auftrag.md per ultimo su GitHub). Gli altri aspettano «▶ Avvia comunque». Resta su questo dispositivo.",
+        "Mo lur incumbensas cumenzan da sasezzas (tgi che ha midà l’ultima giada auftrag.md sin GitHub). Autras spetgan sin «▶ Tuttina cumenzar». Resta sin quest apparat."),
+    "💾 Save senders": ("💾 Absender speichern", "💾 Enregistrer les expéditeurs", "💾 Salva i mittenti", "💾 Memorisar ils spediturs"),
+    "Allowed senders saved: {k} - open tasks are checked again on the next look (🔄 Check now).": (
+        "Erlaubte Absender gespeichert: {k} – offene Aufträge werden beim nächsten Prüfen neu geprüft (🔄 Jetzt prüfen).",
+        "Expéditeurs autorisés enregistrés : {k} – les tâches ouvertes sont revérifiées à la prochaine vérification (🔄 Vérifier maintenant).",
+        "Mittenti consentiti salvati: {k} – gli incarichi aperti vengono ricontrollati al prossimo controllo (🔄 Controlla ora).",
+        "Spediturs permess memorisads: {k} – incumbensas avertas vegnan controlladas danovamain la proxima giada (🔄 Controllar ussa)."),
+    "At most 50 senders of at most 120 characters each.": ("Höchstens 50 Absender mit je höchstens 120 Zeichen.", "Au plus 50 expéditeurs de 120 caractères au plus chacun.",
+        "Al massimo 50 mittenti di al massimo 120 caratteri ciascuno.", "Maximalmain 50 spediturs cun mintgamai maximalmain 120 caracters."),
+    "Origin unknown: not from an allowed sender - only «▶ Start anyway» (your click) starts it.": (
+        "Herkunft unbekannt: nicht von einem erlaubten Absender – nur «▶ trotzdem starten» (dein Klick) startet ihn.",
+        "Origine inconnue : pas d’un expéditeur autorisé – seul «▶ Démarrer quand même» (ton clic) la démarre.",
+        "Provenienza sconosciuta: non da un mittente consentito – solo «▶ Avvia comunque» (il tuo clic) lo avvia.",
+        "Derivanza nunenconuschenta: betg d’in speditur permess – mo «▶ Tuttina cumenzar» (tes clic) la cumenza."),
+    "origin not checked yet (GitHub did not answer)": ("Herkunft noch nicht geprüft (GitHub antwortete nicht)", "origine pas encore vérifiée (GitHub n’a pas répondu)",
+        "provenienza non ancora controllata (GitHub non ha risposto)", "derivanza anc betg controllada (GitHub n’ha betg respundì)"),
+    "Origin unknown: last changed by {w} - not an allowed sender": ("Herkunft unbekannt: zuletzt geändert von {w} – kein erlaubter Absender",
+        "Origine inconnue : modifiée en dernier par {w} – pas un expéditeur autorisé", "Provenienza sconosciuta: modificato per ultimo da {w} – non è un mittente consentito",
+        "Derivanza nunenconuschenta: l’ultima giada midà da {w} – nagin speditur permess"),
+    "⚠ New task «{t}» from an unknown sender ({w}) - does not start by itself. Settings → System & updates → Developer copy: «Origin unknown – ▶ Start anyway» or Decline.": (
+        "⚠ Neuer Auftrag «{t}» von einem unbekannten Absender ({w}) – startet nicht von selbst. Einstellungen → System & Updates → Entwickler-Kopie: «Herkunft unbekannt – ▶ trotzdem starten» oder Ablehnen.",
+        "⚠ Nouvelle tâche «{t}» d’un expéditeur inconnu ({w}) – ne démarre pas toute seule. Réglages → Système et mises à jour → Copie de développement : «Origine inconnue – ▶ Démarrer quand même» ou Refuser.",
+        "⚠ Nuovo incarico «{t}» da un mittente sconosciuto ({w}) – non parte da solo. Impostazioni → Sistema e aggiornamenti → Copia per sviluppo: «Provenienza sconosciuta – ▶ Avvia comunque» o Rifiuta.",
+        "⚠ Nova incumbensa «{t}» d’in speditur nunenconuschent ({w}) – na cumenza betg da sasezza. Parameters → Sistem ed actualisaziuns → Copia da svilup: «Derivanza nunenconuschenta – ▶ Tuttina cumenzar» u Refusar."),
     "Claude Code: installed ({v})": ("Claude Code: installiert ({v})", "Claude Code : installé ({v})", "Claude Code: installato ({v})", "Claude Code: installà ({v})"),
     "Claude Code is not installed. Official way (in a terminal on the Pi): {cmd} - then open a new terminal and check with: claude --version": (
         "Claude Code ist nicht installiert. Offizieller Weg (im Terminal auf dem Pi): {cmd} – danach ein neues Terminal öffnen und prüfen mit: claude --version",
