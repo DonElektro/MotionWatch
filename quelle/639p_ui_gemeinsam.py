@@ -1681,7 +1681,8 @@ UI_GEMEINSAM = json.loads(r"""{
    "keys": [
     "tours_auto",
     "tip_of_day",
-    "tips_level"
+    "tips_level",
+    "tips_cards"
    ]
   },
   "ntfy": {
@@ -1928,6 +1929,7 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Charge LED",
     "sec:Extra display",
     "sec:Buttons",
+    "sec:Game controller",
     "sec:Morse & radio"
    ]
   },

@@ -23,6 +23,9 @@
 #              «RTSP für andere Programme» läuft dieser Kodierer nur, solange jemand in der Home-App zuschaut (mediamtx
 #              runOnDemand, nur 127.0.0.1). «720p» = das Kamera-Plugin kodiert selbst aus dem MJPEG (auch ohne mediamtx; fehlt
 #              mediamtx, gilt das automatisch). Foto: /k/hk/photo.jpg.
+#              07.12.2026: Homebridge 1.8 nimmt nur EINEN «-P» – die Unit hat nur {opt}/plugins, dort ein Verweis auf
+#              homebridge-camera-ffmpeg (bis 4.47.2 lud das Kamera-Plugin nie). Das eigene Plugin meldet (X-HK-Cam aus
+#              accessories/cachedAccessories), ob die Kamera an der Bridge hängt; sonst warnt die Karte statt «Kamera mit Live-Bild».
 #  Bewegung    Bei einem Alarm (push_alert, 020: Person, Wärme, Geräusch – nur wenn scharf, nie in Simulation / Transportmodus)
 #              ruft MoveEye http://127.0.0.1:<HK_MOTION_PORT>/motion?<Kamera> auf; der Melder geht nach 30 s von selbst zurück.
 #  Schalter    «Schutz»: ein = Wachsam (arm, mit dem normalen Countdown), aus = Aus. Ist eine PIN fürs Ausschalten gesetzt, lehnt
@@ -71,12 +74,13 @@ HK_KEY_NAME = "Apple Home (Homebridge)"
 HK_PKGS = ("nodejs", "npm", "ffmpeg")
 HK = {"opt": "/opt/moveeye-homebridge", "var": "/var/lib/moveeye-homebridge", "unit": "/etc/systemd/system/moveeye-homebridge.service",
       "lock": threading.RLock(), "busy": "", "err": "", "cmds": [], "want": False, "seen": 0.0, "paired": None, "active": (0.0, False),
-      "log": deque(maxlen=8), "t_head": 0.0, "rl": deque(maxlen=40), "bad": {}, "motion_t": 0.0, "rtsp_h": ""}
+      "log": deque(maxlen=8), "t_head": 0.0, "rl": deque(maxlen=40), "bad": {}, "motion_t": 0.0, "rtsp_h": "",
+      "cam": None}                                        # 07.12.2026: camera at the bridge? True / False / None = not known (X-HK-Cam)
 HK_CPU = {"copy": "about 1–3 % of one core to copy + 15–25 % for the encoder of MoveEye, only while somebody watches",
           "720p": "about 25–40 % of one core, only while somebody watches", "idle": "about 1 % and 80 MB of memory"}
 HK_STEPS_OK = (5, 10, 15, 20, 30, 45)
 
-# Programmtext in der ZIP (Hauptdatei kleiner, 22.11.2026; Muster 639zzzzk / 639zzzzm): ab Zeile 127 steht der Teil in EINEM
+# Programmtext in der ZIP (Hauptdatei kleiner, 22.11.2026; Muster 639zzzzk / 639zzzzm): ab Zeile 132 steht der Teil in EINEM
 # Literal HK_PY - bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie
 # in dieser Datei). Keine Start-, Schutz-, Alarm-, Update- oder Reparatur-Funktion: ohne ZIP fehlt der Teil einfach. Was ohne
 # ZIP gelten muss (Einstellungen, Sperrlisten, Rückfall-Funktionen für andere Teile), steht oben ausserhalb des Literals.
@@ -96,7 +100,8 @@ def homekit_on_alert(kind):
         if now - HK["motion_t"] < 5:
             return False
         HK["motion_t"] = now
-        url = f"http://127.0.0.1:{HK_MOTION_PORT}/motion?" + urllib.parse.quote(hk_cam_name())
+        # «localhost», not 127.0.0.1 (07.12.2026): the camera plugin listens on «localhost» (localhttp), Node 18+ often takes ::1
+        url = f"http://localhost:{HK_MOTION_PORT}/motion?" + urllib.parse.quote(hk_cam_name())
 
         def go():
             try:
@@ -276,7 +281,7 @@ User={user}
 Group={user}
 Environment=HOME={var}
 Environment=NODE_ENV=production
-ExecStart=/usr/bin/node {opt}/node_modules/homebridge/bin/homebridge -U {var} -P {opt}/node_modules -P {opt}/plugins --strict-plugin-resolution -C -Q
+ExecStart=/usr/bin/node {opt}/node_modules/homebridge/bin/homebridge -U {var} -P {opt}/plugins --strict-plugin-resolution -C -Q
 Restart=on-failure
 RestartSec=10
 Nice=5
@@ -305,7 +310,20 @@ def hk_unit_text():
     return HK_UNIT_TEXT.format(user=HK_USER, var=HK["var"], opt=HK["opt"])
 
 
-HK_PLUGIN_PKG = json.dumps({"name": "homebridge-moveeye", "version": "1.0.0", "description": "MoveEye switches, head and lights (written by MoveEye)",
+# 07.12.2026 (Auftrag «Kamera fehlt in der Home-App»): Homebridge 1.8 merkt sich nur EINEN «-P» (lib/cli.js: der letzte gilt) und
+# sucht mit --strict-plugin-resolution nur dort. Bis 4.47.2 standen zwei -P in der Unit -> nur {opt}/plugins wurde durchsucht,
+# homebridge-camera-ffmpeg (in {opt}/node_modules) lud nie, in der Home-App fehlte die Kamera. Jetzt: ein -P ({opt}/plugins) und
+# dort ein Verweis auf das Kamera-Plugin (Node löst seine Abhängigkeiten über den echten Pfad in node_modules auf).
+HK_CAM_PLUGIN = "homebridge-camera-ffmpeg"
+HK_CAM_MISSING = "Homebridge does not publish the camera (the camera plugin is not loaded) - press «Set up Homebridge again»"
+
+
+def hk_cam_link():
+    """(target, link) of the camera plugin in the one plugin folder of our Homebridge"""
+    return "../node_modules/" + HK_CAM_PLUGIN, HK["opt"] + "/plugins/" + HK_CAM_PLUGIN
+
+
+HK_PLUGIN_PKG = json.dumps({"name": "homebridge-moveeye", "version": "1.1.0", "description": "MoveEye switches, head and lights (written by MoveEye)",
                             "main": "index.js", "license": "UNLICENSED", "private": True, "keywords": ["homebridge-plugin"],
                             "engines": {"homebridge": ">=1.6.0", "node": ">=18"}}, indent=1)
 
@@ -333,12 +351,21 @@ class MoveEyePlatform {
       return Object.keys(j.pairedClients || {}).length > 0;
     } catch (e) { return false; }
   }
+  cam() {   // is the camera really at the bridge? Homebridge writes accessories/cachedAccessories at every registration
+    if (!this.ticks) return '';                                   // the first look may still see the cache of the run before
+    try {
+      const u = this.api.user, dir = u.cachedAccessoryPath ? u.cachedAccessoryPath() : path.join(path.dirname(u.persistPath()), 'accessories');
+      const list = JSON.parse(fs.readFileSync(path.join(dir, 'cachedAccessories'), 'utf8'));
+      if (!Array.isArray(list)) return '';
+      return list.some(a => a && a.plugin === 'homebridge-camera-ffmpeg') ? '1' : '0';
+    } catch (e) { return ''; }
+  }
   req(action, body) {
     return new Promise((resolve) => {
       const u = new URL(this.base + '/k/hk/' + action), lib = u.protocol === 'https:' ? https : http;
       const data = body ? JSON.stringify(body) : null;
       const r = lib.request(u, {method: data ? 'POST' : 'GET', timeout: 8000, rejectUnauthorized: false,   // only 127.0.0.1 (own certificate)
-        headers: Object.assign({'X-MoveEye-Key': this.key, 'X-HK-Paired': this.paired() ? '1' : '0', 'Accept': 'application/json'},
+        headers: Object.assign({'X-MoveEye-Key': this.key, 'X-HK-Paired': this.paired() ? '1' : '0', 'X-HK-Cam': this.cam(), 'Accept': 'application/json'},
           data ? {'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data)} : {})}, (res) => {
         let b = ''; res.setEncoding('utf8'); res.on('data', c => { if (b.length < 200000) b += c; });
         res.on('end', () => { let j = null; try { j = JSON.parse(b); } catch (e) { j = null; } resolve({code: res.statusCode, j: j || {}}); });
@@ -357,7 +384,7 @@ class MoveEyePlatform {
         return;
       }
       this.fails = 0; this.sync(j.items);
-    } finally { this.busy = false; }
+    } finally { this.busy = false; this.ticks = (this.ticks || 0) + 1; }
   }
   uuid(id) { return this.hap.uuid.generate('moveeye:' + id); }
   sync(items) {
@@ -424,6 +451,7 @@ def hk_cmds():
             f"sudo install -d -m 755 {o} {o}/plugins/homebridge-moveeye && sudo install -d -m 700 -o {u} -g {u} {v}",
             f"sudo npm install --prefix {o} --omit=dev --ignore-scripts --no-audit --no-fund --cache {o}/.npm-tmp {pk} && sudo rm -rf {o}/.npm-tmp",
             f"sudo install -m 644 '{d}/plugin/package.json' '{d}/plugin/index.js' {o}/plugins/homebridge-moveeye/",
+            "sudo ln -sfn %s %s" % hk_cam_link(),
             f"sudo install -m 600 -o {u} -g {u} '{d}/config.pending.json' {v}/config.json && rm -f '{d}/config.pending.json'",
             f"sudo install -m 644 '{d}/{HK_SVC}.service' {HK['unit']}",
             f"sudo systemctl daemon-reload && sudo systemctl enable --now {HK_SVC}"]
@@ -578,7 +606,10 @@ def hk_write_config(new_setup=False):
 def hk_service(on):
     if on:
         d = _hk_files_local()
-        e = (hk_step(["install", "-m", "644", "-o", "root", "-g", "root", d + "/" + HK_SVC + ".service", HK["unit"]], "install unit")
+        e = (hk_step(["install", "-m", "644", "-o", "root", "-g", "root", d + "/plugin/package.json", d + "/plugin/index.js",
+                      HK["opt"] + "/plugins/homebridge-moveeye/"], "install plugin")          # also an older installation gets it
+             or hk_step(["ln", "-sfn"] + list(hk_cam_link()), "ln camera plugin")         # the one plugin folder (HK_CAM_PLUGIN)
+             or hk_step(["install", "-m", "644", "-o", "root", "-g", "root", d + "/" + HK_SVC + ".service", HK["unit"]], "install unit")
              or hk_step(["systemctl", "daemon-reload"], "systemctl daemon-reload")
              or hk_step(["systemctl", "enable", HK_SVC], "systemctl enable")
              or hk_step(["systemctl", "restart", HK_SVC], "systemctl restart"))
@@ -586,6 +617,7 @@ def hk_service(on):
             st = hk_state()
             hk_state_set(mine=dict(st.get("mine") or {}, unit=True))
         HK["active"] = (0.0, False)
+        HK["cam"] = None                                   # restarted: the plugin tells again
         return e
     if os.path.exists(HK["unit"]):
         return hk_step(["systemctl", "disable", "--now", HK_SVC], "systemctl disable")
@@ -740,7 +772,10 @@ def hk_status(lang=None):
            "quality": CFG.get("hk_quality", "copy"), "quality_eff": hk_quality_eff(), "mediamtx": bool(_mediamtx_bin()), "mtx": hk_mtx(lang),
            "step": int(CFG.get("hk_step") or 15), "steps": list(HK_STEPS_OK), "pin": bool(CFG.get("protect_pin")),
            "nopin": bool(CFG.get("hk_disarm_nopin")), "cpu": {k: tr(v, lang) for k, v in HK_CPU.items()}, "items": [x["name"] for x in hk_items(lang)] if on else [],
-           "log": [{"t": t, "name": n, "why": _hk_why(w, lang)} for t, n, w in HK["log"]], "port": HK_PORT}
+           "log": [{"t": t, "name": n, "why": _hk_why(w, lang)} for t, n, w in HK["log"]], "port": HK_PORT,
+           "cam": HK["cam"] if on and state in ("run", "paired") else None}
+    if out["cam"] is False:                                # 07.12.2026: say so instead of «Camera with live picture»
+        out["cam_why"] = tr(HK_CAM_MISSING, lang)
     s = hk_setup_load() if on and state == "run" and st.get("installed") else None
     if s:
         uri = hk_setup_uri(s["code"], s["sid"])
@@ -1135,6 +1170,11 @@ def smalltv_routes(app, reply, body):                     # + 639zzzo
         appkey_seen(ke, ip)
         HK["seen"] = time.time()
         HK["paired"] = request.headers.get("X-HK-Paired") == "1"
+        hc = request.headers.get("X-HK-Cam")                 # '' = the plugin does not know yet (or an older plugin: no header)
+        if hc in ("0", "1"):
+            if hc == "0" and HK["cam"] is not False:          # once per change, not every 5 s
+                log_event("sys", "Apple Home: Homebridge does not publish the camera (camera plugin not loaded)")
+            HK["cam"] = hc == "1"
         if action == "state":
             return reply({"ok": True, "items": hk_items(), "device": CFG.get("device_name") or "MoveEye"})
         if request.method != "POST":
@@ -1156,6 +1196,22 @@ def smalltv_routes(app, reply, body):                     # + 639zzzo
 
     if CFG.get("hk_on"):                                   # after a start: the picture reader for RTSP again (no root step)
         hk_rtsp_sync()
+        hk_unit_update()
+
+
+def hk_unit_update():
+    """07.12.2026: an installation up to 4.47.2 has the unit with two «-P» (camera plugin never loaded): after the update apply
+    once in the background (plugin, link to the camera plugin, unit, restart) -> True if started"""
+    try:
+        st = hk_state()
+        if not (CFG.get("hk_on") and st.get("installed") and (st.get("mine") or {}).get("unit")) or not os.path.exists(HK["unit"]):
+            return False
+        with open(HK["unit"], encoding="utf-8") as f:
+            if f.read() == hk_unit_text():
+                return False
+    except OSError:
+        return False
+    return hk_bg("writing the settings …", lambda: hk_apply("Homebridge start updated (camera plugin)"))
 
 
 # ---- the card (530 Settings → Network & access) -------------------------------------------------------------------------------
@@ -1215,7 +1271,13 @@ HK_PANEL_JS = r"""
       }
       if (j.on && (j.items || []).length) {
         const h = E("div", "mut", T("In the Home app") + ":"); h.style.marginTop = "10px"; bx.appendChild(h);
-        bx.appendChild(E("div", "hk-li", "📷 " + T("Camera with live picture and motion sensor")));
+        if (j.cam === false) {   // 07.12.2026: Homebridge does not publish the camera - say so, do not promise a live picture
+          const w = E("div", "err hk-li", "⚠ 📷 " + (j.cam_why || "")); w.id = "hk-cam"; bx.appendChild(w);
+          const r = E("div", "hk-row"); r.append(btn(T("Set up Homebridge again"), "sec", () => act("retry"), "hk-cam-retry")); bx.appendChild(r);
+        } else {
+          const w = E("div", "hk-li", "📷 " + T("Camera with live picture and motion sensor") + (j.cam ? "" : " – " + T("not confirmed by Homebridge yet")));
+          w.id = "hk-cam"; bx.appendChild(w);
+        }
         bx.appendChild(E("div", "hk-li", "🔘 " + j.items.join(" · ")));
       }
       if ((j.log || []).length) { const c = E("div", "mut", T("Refused from the Home app:")); c.style.marginTop = "8px"; bx.appendChild(c);
@@ -1312,6 +1374,14 @@ _HX_HK = {
     "In the Home app": ("In der Home-App", "Dans l’app Maison", "Nell’app Casa", "En l’app Chasa"),
     "Camera with live picture and motion sensor": ("Kamera mit Live-Bild und Bewegungsmelder", "Caméra avec image en direct et détecteur de mouvement",
                                                    "Videocamera con immagine dal vivo e sensore di movimento", "Camera cun maletg live e sensor da moviment"),
+    "Homebridge does not publish the camera (the camera plugin is not loaded) - press «Set up Homebridge again»": (
+        "Homebridge zeigt die Kamera nicht an (das Kamera-Plugin ist nicht geladen) – «Homebridge neu einrichten» drücken",
+        "Homebridge ne publie pas la caméra (le plugin caméra n’est pas chargé) – appuie sur «Reconfigurer Homebridge»",
+        "Homebridge non pubblica la videocamera (il plugin della videocamera non è caricato) – premi «Riconfigura Homebridge»",
+        "Homebridge na publitgescha betg la camera (il plugin da la camera n’è betg chargià) – smatgar «Endrizzar Homebridge da nov»"),
+    "Set up Homebridge again": ("Homebridge neu einrichten", "Reconfigurer Homebridge", "Riconfigura Homebridge", "Endrizzar Homebridge da nov"),
+    "not confirmed by Homebridge yet": ("von Homebridge noch nicht bestätigt", "pas encore confirmé par Homebridge",
+                                        "non ancora confermato da Homebridge", "anc betg confermà da Homebridge"),
     "Refused from the Home app:": ("Aus der Home-App abgelehnt:", "Refusé depuis l’app Maison :", "Rifiutato dall’app Casa:", "Refusà da l’app Chasa:"),
     "Done – check again": ("Erledigt – nochmals prüfen", "Fait – vérifier à nouveau", "Fatto – controlla di nuovo", "Fatg – controllar anc ina giada"),
     "Camera quality": ("Kamera-Qualität", "Qualité de la caméra", "Qualità della videocamera", "Qualitad da la camera"),
@@ -1436,6 +1506,9 @@ if GUI_OK:
             txt = {"off": tr("off"), "run": tr("running – not paired yet"), "paired": tr("running – paired with the Home app"),
                    "busy": tr("working …")}.get(s["state"], tr("Error") + " – " + s["why"])
             ttk.Label(sbody, text="🏠 Apple Home: " + txt, style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(8, 0))
+            if s.get("cam") is False:                          # 07.12.2026: the same warning + button as on the page
+                ttk.Label(sbody, text="⚠ 📷 " + s.get("cam_why", ""), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(4, 0))
+                ttk.Button(sbody, text=tr("Set up Homebridge again"), command=lambda: hk_action({"action": "retry"})).pack(fill="x", pady=(4, 0))
             ttk.Button(sbody, text=tr("Apple Home: set up in the browser"), command=lambda: self._open_page("/settings")).pack(fill="x", pady=(4, 0))
             if CFG.get("hk_quality", "copy") == "copy" and hk_quality_eff() != "copy":   # 07.12.2026: the same button as on the page
                 mx = hk_mtx()
@@ -1478,6 +1551,8 @@ def apple_home_selftest():
     assert cf["platforms"][1]["base"].startswith(("http://127.0.0.1:", "https://127.0.0.1:")) and "/k/hk/photo.jpg?t=" in t
     assert "protect_pin" not in t and "web_password" not in t
     assert "--ignore-scripts" in " ".join(hk_cmds()) and "User=" + HK_USER in hk_unit_text() and "ProtectSystem=strict" in hk_unit_text()
+    assert hk_unit_text().count(" -P ") == 1 and f" -P {HK['opt']}/plugins " in hk_unit_text(), "Homebridge takes only one -P"
+    assert hk_cam_link()[1] == HK["opt"] + "/plugins/" + cf["plugins"][0] and ("sudo ln -sfn %s %s" % hk_cam_link()) in hk_cmds()
     assert DEFAULTS["hk_on"] is False and "hk_on" in USER_SETTINGS_DENY and "hkPanel" in WEB_PAGE and "/*HKDE*/" not in WEB_PAGE
     assert '{card: "applehome"' in WEB_PAGE.replace(" ", "").replace('{card:"applehome"', '{card: "applehome"')
     assert all(tr(k, "en") == v for k, v in HK_EN.items()) and "/*HKEN*/" not in WEB_PAGE
@@ -1489,4 +1564,4 @@ def apple_home_selftest():
 
 SELFTEST_EXTRA.append(("Apple Home (Homebridge): setup code, config, card (639zzzo)", apple_home_selftest))
 '''
-zd_exec(HK_PY and "\n" * 125 + HK_PY, "639zzzo_apple_home.py")   # line 1 of HK_PY = line 126: the line numbers are those of this file
+zd_exec(HK_PY and "\n" * 130 + HK_PY, "639zzzo_apple_home.py")   # line 1 of HK_PY = line 131: the line numbers are those of this file

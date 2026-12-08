@@ -4,13 +4,13 @@ _Automatisch erzeugt von `werkzeuge/landkarte.py` bei jedem Bau (`python3 werkze
 
 Bearbeitet wird in `quelle/` (nie die gebaute Datei `webcam_bewegung_X_Y_Z.py`). Alle Teile sind zusammen *ein* Programm (gemeinsame Namen, keine Importe). Suchen: `grep -n "def name" quelle/*.py`. Regeln: `CLAUDE.md` (Pi-Claude: `CLAUDE_PI.md`), Teile-Liste mit Kurztext: `quelle/LIESMICH.md`.
 
-## quelle/ – 393 Teile
+## quelle/ – 394 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf.
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1818 Zeilen
+### `000_kopf_aenderungen.py` · 1819 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 
 ### `010_grundlagen.py` · 149 Zeilen
@@ -29,7 +29,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Funktionen: `wp_text`, `wp_add`, `default_relays`, `quick_rec`, `quick_photo`, `patrol_status_text`, `quick_patrol`, `manual_active`, `move_camera`, `stick_camera`, `push_alert`, `log_important`, `log_event`
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+420)
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 213 Teilen
+- genutzt von: 214 Teilen
 
 ### `030_zonen_anwesenheit_zeitplaene.py` · 1105 Zeilen
 Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
@@ -43,7 +43,7 @@ Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
 Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay); 200_erkennung_videoquellen (_clean_ip_sources) · +10 Teile
-- genutzt von: 157 Teilen
+- genutzt von: 158 Teilen
 
 ### `041_benutzer_zugang.py` · 434 Zeilen
 Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einmal-Link), Push pro Benutzer, Geräte pro Benutzer.
@@ -56,7 +56,7 @@ Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einm
 Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 133 Teilen
+- genutzt von: 134 Teilen
 
 ### `060_sicherung_schutz_klima.py` · 1345 Zeilen
 Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier.
@@ -95,7 +95,7 @@ Servos, PCA9685, Mover, Licht, Disco-Licht.
 - Funktionen: `pca_present`, `mover_own_motion`, `mover_drive`, `_mover_pose`, `mover_sim_wake`, `mover_choice_pairs`, `disco_set`, `_disco_white`, `disco_state`, `is_dark`, `light_alarm`, `light_pct`, `lights_tick`, `light_set`, `light_out_pairs`, `thermal_gpios`
 - Klassen: `PCA9685` (9 Methoden), `MoverControl` (7 Methoden)
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sun_times); 080_waermebild_modul (senxor_pins)
-- genutzt von: 37 Teilen
+- genutzt von: 38 Teilen
 
 ### `072_servo_planer.py` · 633 Zeilen
 Servo-Bewegung wie bei einem Industrieroboter: ein Bewegungsplaner (Rampen, beide Achsen gemeinsam), sichere Zustände (Not-Aus, Freigeben, Grenzen ganz unten, Störung, Unterspannung) und Watchdog.
@@ -360,14 +360,14 @@ Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe.
 - Funktionen: `clap_act_pairs`, `sneeze_reply_pairs`, `sev_beep`, `clap_action`, `sim_sound_events`, `yamnet_runtime`, `yamnet_path`, `yamnet_fetch`, `yamnet_interpreter`, `yamnet_scores`, `sneeze_count`, `sneeze_reply`, `sneeze_upload`, `sneeze_install`, `soundev_state`, `soundev_text`, `audio_mux`, `bt_available`, `_btctl`, `bt_info`, `bt_list`, `bt_scan`, `bt_connected`, `bt_connect`, `bt_disconnect`, `bt_keeper`, `_bt_sink`, `out_cmd`, `out_selected`, `_smooth`, `sound_samples`, `sound_play`, `tts_engine`, `tts_make`, `tts_say`, `sound_stop`, `siren_quiet`, `siren_alarm`
 - Klassen: `SoundEvents` (6 Methoden), `AudioMonitor` (16 Methoden)
 - nutzt: 554_sim_lautsprecher (own_sound_ignored, own_sound_now, sim_sound_play, sim_speaker …); 240_audio (_db, audio_scan, own_sounds, sounds_dir); 020_einstellungen (push_alert, quick_photo, quick_rec); 120_eigenes_wlan_uhr_ort (gps_iso6709, gps_now); 130_scharf_profile_modi (arm, disarm); 255_wecker (wake_clap_listens, wake_snooze); 639zzzzk_blinki_z_sprache (blinki_clap_listens, blinki_listen); 070_hardware_servos_licht (light_set) · +9 Teile
-- genutzt von: 43 Teilen
+- genutzt von: 44 Teilen
 
 ### `255_wecker.py` · 425 Zeilen
 Wecker mit Schlafplatz und Gesten (2.98.7).
 - Funktionen: `_hm`, `wake_next`, `wake_sleep_from`, `bed_zone`, `_pct`, `bed_view`, `away_view`, `wake_clap_listens`, `wake_hold`, `_look`, `_light`, `_ring_sound`, `wake_ring`, `wake_snooze`, `wake_stop`, `wake_sleep_now`, `wake_tick`, `wake_state`, `wake_feed`, `wake_text`, `wake_away_here`, `wake_action`
 - Klassen: `WakeGestures` (6 Methoden)
 - nutzt: 250_klatschen_bluetooth_ton (out_selected, sound_play, sound_stop); 030_zonen_anwesenheit_zeitplaene (sleep_project, sleep_zones); 639zzzzd_radio (radio_wake_end, radio_wake_sound); 020_einstellungen (manual_active); 070_hardware_servos_licht (light_set); 290_simulator_verbindung (servo_half)
-- genutzt von: 8 Teilen
+- genutzt von: 9 Teilen
 
 ### `258_entwickler.py` · 385 Zeilen
 Entwickler-Bereich (2.98.7).
@@ -490,7 +490,7 @@ Verbindung zum Simulator (Schleife).
 - Funktionen: `follow_set`
 - Klassen: `SimLink` (4 Methoden)
 - nutzt: 290_simulator_verbindung (_sim_get, sim_base, sim_cam_fps, sim_eco_now …); 280_sms_sensoren_sturm_gps_solar (sens_clean, sens_event, sens_seen); 070_hardware_servos_licht (_mover_pose, light_set); 315_referenz_scan (refscan_start, refscan_stop); 635a_spieltest (spieltest_feed, spieltest_set); 020_einstellungen (move_camera); 030_zonen_anwesenheit_zeitplaene (sched_user_changed); 143_makeover_lernen (fa_game_box) · +13 Teile
-- genutzt von: 8 Teilen
+- genutzt von: 9 Teilen
 
 ### `355_simulator_tagebuch.py` · 86 Zeilen
 Simulator-Tagebuch (alle Besuche im Simulator, Auswertung).
@@ -526,7 +526,7 @@ Protokoll, Bedienermodus, Pause, Update-Wächter.
 - Funktionen: `log_dir`, `log_rotate`, `log_purge`, `log_archive`, `log_lines`, `status_line`, `preload_events`, `_pin_hash`, `lock_pin_ok`, `lock_snapshot`, `lock_restore`, `lock_info`, `lock_set`, `lock_allows`, `_upd_request`, `_upd_error`, `update_check`, `_verify_program`, `update_wait_reason`, `update_install`, `_close_fds_on_exec`, `_base_args`, `toolmode_on`, `toolmode_set`, `toolmode_state`, `rest_tick`, `pause_program`, `run_paused`, `_guard_file`, `_run_file`, `_run_write`, `run_guard_start`, `start_guard`, `update_restart`, `self_test`, `sim_manifest_check`, `make_manifest`, `sim_manifest_block`
 - Klassen: `LogKeeper` (2 Methoden), `_SafeRedirect` (1 Methoden), `UpdateWatcher` (5 Methoden)
 - nutzt: 380_updates (_ed25519_impl, _installable, _restart_mark, _sig_msg …); 040_speichern_passwort (apply_settings, pw_check, save_settings_now, settings_data …); 050_meldungen_push (_b64u, _webpush_encrypt, webpush_supported); 140_autostart (beat, sd_notify, start_pointer_set); 180_ki_tierarten_helfer_tunnel (_tun_pipe, _tun_take, tunnel_flush); 300_werkzeuge_simulator3d (sim_anhang_url, sim_manifest_take, sim_manifest_verify); 397_zusatzdaten_nachladen (_zd_name_of, update_pick, zusatz_mitholen); 110_netz_wlan (qr_png, wifi_qr_text) · +9 Teile
-- genutzt von: 39 Teilen
+- genutzt von: 40 Teilen
 
 ### `395_code_pflege.py` · 87 Zeilen
 Code-Pflege im Selbsttest – fehlende Übersetzungen (fr / it / rm), alte Einstellungen nur zum Übernehmen (MIGRATE_ONLY).
@@ -665,14 +665,14 @@ Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript.
 - nutzt: 500_web_seitenbau (app_icon_id, app_title, apple_icon_link, host_variant); 470_web_simulatorseite (nav_html, ui_seed_script); 138_makeover_design (makeover_head); 144_logo_schriftzug (wordmark_h1); 515_web_guide (guide_js)
 - genutzt von: 57 Teilen
 
-### `515_web_guide.py` · 246 Zeilen
+### `515_web_guide.py` · 248 Zeilen
 Guide – Erklärungen beim ersten Öffnen, Markierungen «neu / noch nie geöffnet» (2.98.9).
 - Funktionen: `guide_seen`, `guide_level`, `guide_tip_for`, `guide_mark_seen`, `guide_js`
 - Einstellungen: `web_ui`
 - nutzt: 516_web_guide2 (g2_page_key)
 - genutzt von: 3 Teilen
 
-### `516_web_guide2.py` · 803 Zeilen
+### `516_web_guide2.py` · 827 Zeilen
 Web: Guide 2 – Einrichtung schnell / ausgiebig, Rundgänge mit Sprechblasen, Einfach/Experte pro Seite, «Tipps & Tricks», «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen (Skript /g2/ui.js für alle Seiten).
 - Funktionen: `g2_page_key`, `g2_js`
 - nutzt: 586_guide2 (g2_help)
@@ -739,7 +739,7 @@ Bergtal · Horror-Modus des 3D-Simulators – seine «Aufnahmen» kommen in den 
 Web: Anleitung, Aufnahmen.
 - Funktionen: `web_specs`, `schema_for_admin`, `web_schema`, `set_cfg`, `_set_cfg_sim`
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sched_user_changed, web_texts); 130_scharf_profile_modi (simple_hidden); 141_makeover_uebungen (sim_ready); 545_simulator_updates (simupd_push)
-- genutzt von: 8 Teilen
+- genutzt von: 9 Teilen
 
 ### `541_web_servo.py` · 389 Zeilen
 Webseite «Servos» (/servo): Not-Aus / Freigeben, wer den Kopf steuert, Teach-in-Positionen, Diagnose mit Export; dazu Not-Aus und «wer steuert» auf der Live-Seite und der Eintrag unter Mehr → Werkzeuge.
@@ -796,7 +796,7 @@ Zusatz-Bildschirm GeekMagic SmallTV Ultra (Status, Alarmbild, Spiel-Anzeige, Nac
 - Klassen: `StvDev` (6 Methoden)
 - Routen: `/api/smalltv (POST)`, `/api/smalltv/img/<sid>.jpg`
 - nutzt: 285_simwerte (sim_now, simval_live, simvals_take); 415_entfernung_gehtest (dist_round, person_dist_m, walktest_on); 065_nachrichten (msglog_add, msglog_list); 180_ki_tierarten_helfer_tunnel (species_for, species_update); 553_smalltv_wechsel (stv_render_alarm_gif, stv_rot_plan); 066_alarm_extras (alarm_ctx_note); 070_hardware_servos_licht (is_dark); 110_netz_wlan (wifi_ip) · +5 Teile
-- genutzt von: 78 Teilen
+- genutzt von: 79 Teilen
 
 ### `553_smalltv_wechsel.py` · 324 Zeilen
 SmallTV «Live-Bild und Wechsel» (Entscheide Besitzer 30.10.2026 Abend): tagsüber alle 30 s Live-Bild ↔ Akku und Strom, Alarm als animiertes GIF (60 s), danach das Standbild 5 min, Bilder pro Tag.
@@ -855,7 +855,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 ### `560_uebersetzungen_de.py` · 501 Zeilen
 Übersetzungen Deutsch.
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`
-- genutzt von: 221 Teilen
+- genutzt von: 222 Teilen
 
 ### `561_uebersetzungen_funnel.py` · 143 Zeilen
 Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN für «Online-Spiel über Tailscale Funnel» (Teil 556, Web 544, Fenster 592).
@@ -888,7 +888,7 @@ Fenster auf dem Pi / PC (Tkinter).
 - Klassen: `tk` (0 Methoden), `Toggle` (5 Methoden), `Tip` (4 Methoden), `StickPad` (7 Methoden), `MoverPad` (6 Methoden), `Seg` (3 Methoden), `App` (168 Methoden)
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
 - nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, pause_program, update_check …) · +52 Teile
-- genutzt von: 89 Teilen
+- genutzt von: 90 Teilen
 
 ### `571_alarm_einstellungen.py` · 15 Zeilen
 Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster.
@@ -996,11 +996,11 @@ Fenster: Guide 2 – Einrichtung schnell / ausgiebig, Rundgang pro Reiter (Rahme
 - Funktionen: `_g2_tk_widget`, `_g2_tk_tour`, `_g2_tk_q`, `_g2_tk_factory`, `_g2_tk_wizard`, `_g2_tk_first`, `_g2_tk_tip`, `_g2_tk_tab`, `_g2_tk_run`
 - nutzt: 586_guide2 (factory_backups, factory_check, factory_reset, factory_word …); 040_speichern_passwort (web_pw_active, web_pw_set, web_ui_update); 415_entfernung_gehtest (walktest_start, walktest_state, walktest_stop); 589_blinki (blinki_tk_image, blinki_tk_label, blinki_tk_say); 250_klatschen_bluetooth_ton (sound_play, sound_stop); 020_einstellungen (move_camera); 030_zonen_anwesenheit_zeitplaene (set_text); 070_hardware_servos_licht (light_set) · +4 Teile
 
-### `586_guide2.py` · 586 Zeilen
+### `586_guide2.py` · 589 Zeilen
 Guide 2 – ein System für Einrichtung (schnell / ausgiebig), Rundgänge, Einfach/Experte pro Seite, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tages und «Auf Werkseinstellungen zurücksetzen».
 - Funktionen: `g2_hw`, `g2_steps`, `g2_state`, `g2_action`, `page_modes`, `page_simple`, `ui_simple_now`, `_g2_default_txt`, `g2_help`, `_g2_seen`, `_g2_place_done`, `_g2_walk_done`, `_g2_refscan`, `g2_tip_today`, `g2_tip_seen`, `factory_word`, `factory_backup_when`, `factory_backups`, `factory_admin`, `factory_backup_path`, `factory_info`, `factory_check`, `_g2_rm_tree_files`, `factory_reset`, `g2_routes`
 - Routen: `/g2/ui.js`, `/api/g2 (POST)`, `/api/factory (POST)`, `/api/factory/backup/<name>`
-- Einstellungen: `mode`, `step`, `done`, `skipped`, `paused`, `finished`, `tours_auto`, `tip_of_day`
+- Einstellungen: `mode`, `step`, `done`, `skipped`, `paused`, `finished`, `tours_auto`, `tip_of_day`, `tips_cards`
 - nutzt: 040_speichern_passwort (pw_check, save_settings_now, settings_data, web_pw_active …); 415_entfernung_gehtest (_walk_load, walktest_on, walktest_stop); 130_scharf_profile_modi (disarm, use_case_set); 020_einstellungen (default_relays); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 120_eigenes_wlan_uhr_ort (sync_time_from_client); 135_schutz (protect_pin_ok); 250_klatschen_bluetooth_ton (out_selected) · +7 Teile
 - genutzt von: 12 Teilen
 
@@ -1214,7 +1214,7 @@ Extras: Überlebens-Almanach.
 Übersetzungen der Aufräum-Runde (Servos an einem Ort, Kurzbefehl-Schlüssel = App-Schlüssel, Zonen «nur melden» / «bleibt am Platz», Abschrecken mit Ziel, Tierart-Gruppe …).
 - Funktionen: `aufr_selftest`
 
-### `633_uebersetzungen_guide2.py` · 458 Zeilen
+### `633_uebersetzungen_guide2.py` · 475 Zeilen
 Übersetzungen Guide 2 (Einrichtung schnell / ausgiebig, Rundgänge, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen).
 - Funktionen: `_help_guide2`
 
@@ -1290,7 +1290,7 @@ Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Men
 - Funktionen: `zd_exec`, `_play_file`, `play_state`, `play_for`, `play_story_pic`, `play_do`, `play_page`, `smalltv_routes`, `_tk_play_tab`, `_tk_play_poll`, `_tk_play_act`, `_tk_play_paint`, `play_selftest`, `_help_story`
 - Routen: `/play`, `/api/play (POST)`, `/sim/story_pic/<sid>.jpg`
 - nutzt: 579b_nacht_testlauf (_nacht_role, nacht_may); 589_blinki (blinki_js, blinki_tk_say); 290_simulator_verbindung (_sim_get)
-- genutzt von: 61 Teilen
+- genutzt von: 62 Teilen
 
 ### `639k_uebersetzungen_nebel.py` · 8 Zeilen
 Übersetzungen des Nebel-Modus (411): Hinweis im Licht-Chip der Seite und des Fensters.
@@ -1317,7 +1317,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Funktionen: `mwb_tx`, `mwb_help`, `render_page`, `_mwb_selftest`
 - genutzt von: 1 Teilen
 
-### `639p_ui_gemeinsam.py` · 2240 Zeilen
+### `639p_ui_gemeinsam.py` · 2242 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Funktionen: `ui_gem_tr`, `ui_gem_text`, `ui_gem_gid`, `ui_gem_groups`, `sim_features`, `sim_status`, `ui_gem_check`, `ui_gem_selftest`
 - nutzt: 012_zusatzdaten (zd_source); 340_spiele_seiten (sim_status)
@@ -1730,9 +1730,9 @@ ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von
 - nutzt: 639zzc_datentausch (_tz_folders_save, _tz_load, _tz_unique, _tz_write_json …); 574_anmelden_verschluesselt (seclogin_plain, seclogin_url); 110_netz_wlan (local_ip); 140_autostart (_is_root); 639zzzzzzzt_dateimanager (dm_trash_file)
 - genutzt von: 1 Teilen
 
-### `639zzzo_apple_home.py` · 1492 Zeilen
+### `639zzzo_apple_home.py` · 1567 Zeilen
 «🏠 Apple Home» – Homebridge auf dem Pi als eigener Dienst: Kamera (Live-Bild aus dem RTSP-Strom, Foto), Bewegungsmelder bei Alarm, Schalter «Schutz», Kopf-Positionen und -Taster, «Patrouille», «Folgen», Licht weiss / Infrarot. Nur der Admin, ab Werk aus.
-- Funktionen: `hk_cam_name`, `homekit_on_alert`, `zd_exec`, `hk_sys`, `hk_step`, `_hk_dir`, `_hk_write600`, `hk_state`, `hk_state_set`, `hk_new_code`, `hk_new_identity`, `hk_setup_uri`, `hk_setup_load`, `hk_setup_new`, `_hk_hash`, `hk_quality_eff`, `hk_base`, `hk_config`, `hk_unit_text`, `_hk_pkg_have`, `_hk_node_ok`, `hk_cmds`, `hk_cmds_off`, `_hk_files_local`, `hk_install`, `_hk_key_new`, `hk_rtsp_sync`, `hk_write_config`, `hk_service`, `hk_apply`, `hk_repair`, `hk_uninstall`, `hk_bg`, `hk_active`, `hk_status`, `hk_mtx`, `hk_mtx_install`, `hk_action`, `_hk_name`, `_hk_clean`, `_hk_light`, `hk_items`, `_hk_why`, `hk_head_block`, `hk_refuse`, `hk_do`, `hk_items_on`, `_hk_local`, `_hk_vpw_ok`, `_hk_rate`, `smalltv_routes`, `_hk_tk_build_section`, `apple_home_selftest`
+- Funktionen: `hk_cam_name`, `homekit_on_alert`, `zd_exec`, `hk_sys`, `hk_step`, `_hk_dir`, `_hk_write600`, `hk_state`, `hk_state_set`, `hk_new_code`, `hk_new_identity`, `hk_setup_uri`, `hk_setup_load`, `hk_setup_new`, `_hk_hash`, `hk_quality_eff`, `hk_base`, `hk_config`, `hk_unit_text`, `hk_cam_link`, `_hk_pkg_have`, `_hk_node_ok`, `hk_cmds`, `hk_cmds_off`, `_hk_files_local`, `hk_install`, `_hk_key_new`, `hk_rtsp_sync`, `hk_write_config`, `hk_service`, `hk_apply`, `hk_repair`, `hk_uninstall`, `hk_bg`, `hk_active`, `hk_status`, `hk_mtx`, `hk_mtx_install`, `hk_action`, `_hk_name`, `_hk_clean`, `_hk_light`, `hk_items`, `_hk_why`, `hk_head_block`, `hk_refuse`, `hk_do`, `hk_items_on`, `_hk_local`, `_hk_vpw_ok`, `_hk_rate`, `smalltv_routes`, `hk_unit_update`, `_hk_tk_build_section`, `apple_home_selftest`
 - Routen: `/k/hk/<action> (POST)`, `/api/homekit (POST)`
 - Einstellungen: `hk_on`, `hk_quality`, `hk_step`, `hk_disarm_nopin`, `hk_st`
 - nutzt: 573_app_schluessel (appkey_create, appkey_entries, appkey_find, appkey_revoke …); 072_servo_planer (servo_blocked, servo_driver_note, servo_goto); 162_kopf_auto (kopf_claims, kopf_game_hand, kopf_pct_per_deg); 639zzzn_rucksack_netz (smb_lan, smb_sys, smb_tr); 076_teach_punkte (teach_goto, teach_list); 130_scharf_profile_modi (arm, disarm); 135_schutz (protect_cancel_escalation, protect_siren_sync); 420_webzugang_aufnahmen (_mediamtx_bin, rtsp_restart) · +6 Teile
@@ -2229,6 +2229,14 @@ echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für 
 - nutzt: 639zzzzzzzzv_videos_holen (_vh_gh, _vh_t, _vh_tk_panel, _vh_when …); 639zzzzk_blinki_y_cloud (blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_refused, blinki_scrub); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_cloud_ok); 639zzzzk_claude_zz_kosten (ck_blocked, ck_out_msg); 639zzzzk_blinki_kern (BlinkiEngineError)
 - genutzt von: 1 Teilen
 
+### `639zzzzzzzzx_controller_pi.py` · 1140 Zeilen
+«🎮 Game-Controller» – ein PS5-Controller (DualSense) per Bluetooth direkt am Pi (Besitzer 07.12.2026, Auftrag controller-pi): Kopf drehen, Kopf zur Mitte, Licht weiss, Infrarot, Foto, Video, Folgen, Patrouille – ohne Browser, Belegung frei einstellbar (Web + Fenster), Koppeln / Entkoppeln, Akku, Vibration, Lichtleiste.
+- Funktionen: `_padpi_eviocgabs`, `_padpi_t`, `padpi_btn_ok`, `padpi_map`, `_padpi_map_save`, `padpi_set_map`, `padpi_reset_map`, `padpi_action_of`, `_padpi_light`, `padpi_do`, `_padpi_norm`, `_padpi_press`, `padpi_event`, `padpi_feed`, `padpi_stick`, `padpi_tick`, `padpi_is_pad`, `padpi_find`, `_padpi_open`, `_padpi_close`, `padpi_rumble`, `padpi_led_dir`, `padpi_led_state`, `padpi_led_tick`, `padpi_battery`, `_padpi_loop`, `padpi_start`, `rest_tick`, `_padpi_bt_pads`, `_padpi_msg`, `_padpi_pair_work`, `padpi_pair`, `padpi_unpair`, `padpi_speed_name`, `padpi_state`, `padpi_api`, `role_allows`, `smalltv_routes`, `_padpi_tk_build_section`, `_padpi_tk_panel`, `_help_padpi`, `padpi_selftest`
+- Klassen: `_PadFFTrigger` (0 Methoden), `_PadFFReplay` (0 Methoden), `_PadFFEnvelope` (0 Methoden), `_PadFFPeriodic` (0 Methoden), `_PadFFRumble` (0 Methoden), `_PadFFUnion` (0 Methoden), `_PadFFEffect` (0 Methoden)
+- Routen: `/api/padpi (POST)`
+- Einstellungen: `padpi_on`, `padpi_rumble`, `padpi_led`, `padpi_speed`, `padpi_map`
+- nutzt: 020_einstellungen (manual_active, move_camera, quick_photo, quick_rec …); 250_klatschen_bluetooth_ton (_btctl, bt_available, bt_info, bt_list …); 070_hardware_servos_licht (light_set); 255_wecker (_pct); 350_simulator_link (follow_set); 390_protokoll_bedienermodus (rest_tick); 540_web_anleitung_aufnahmen (set_cfg)
+
 ### `639zzzzzzzzz_menue_zentral.py` · 692 Zeilen
 Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten», Blinki / Claude / Führer / Cloud & Modell / Homepage / Morse & Funk / Fernzugriff / Simulator), klappbare Unterabschnitte «Name ▸» aus EINER Quelle (ui_gemeinsam.json «subs»), Kopf in drei Karten, «⚙ Einstellungen» an den alten Orten.
 - Funktionen: `mz_subs`, `mz_sub_of`, `mz_fill_sub`, `web_schema`, `_mz_bool`, `_mz_blinki`, `_mz_bks`, `_mz_ccf`, `_mz_voice`, `_mz_ck`, `_mz_hp`, `_mz_hs`, `mz_items_here`, `mz_view`, `mz_set`, `mz_admin`, `smalltv_routes`, `render_page`, `_help_mz`, `mz_selftest`
@@ -2307,6 +2315,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `claude_vollbild_test.py` – Test «Chatten mit Claude» im Vollbild, ohne Auto-Blättern, mit Live-Vorschau (Teil 639zzzzk_claude_chat / _seite) – ohne echten
 - `claude_vorschau_test.py` – Test «Chatten mit Claude»: thinking in der Werkzeug-Schleife (Teil 639zzzzk_claude_werkzeuge) und Vorschau / grosse Ansicht der
 - `claude_werkzeuge_test.py` – Test «Chatten mit Claude»: Rucksack-Ordner «🤖 Claude» und Code-Ausführung (Teil 639zzzzk_claude_werkzeuge) – ohne echten Dienst.
+- `controller_pi_test.py` – Test «🎮 Game-Controller direkt am Pi» (MoveEye Teil 639zzzzzzzzx) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
 - `dateimanager_test.py` – Test Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt) – ohne Kamera, ohne echten USB-Stick:
 - `demo_start_test.py` – Test für demo_start.py («MoveEye beim Host», Teil 639zzzzw) – ohne Netz, ohne Browser, mit einem Wegwerf-Schlüssel.
 - `deutsch_luecken_test.py` – Test «deutsche Lücken» (Teil 639zzl): keine englischen Texte im deutschen Web, wo es den deutschen Text gibt.
@@ -2525,6 +2534,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `tier_bilder.gd` – Vorher/Nachher-Bilder der Tiere (Paket 3 «Tiere echt»), ohne Fenster unter Xvfb aus dem Quelltext:
 - `tier_fps.sh` – Bilder/s mit Tieren (Flora Paket 3) auf dem HP: Normal und Hoch, je mit den Grundformen (MW_TIERE=alt) und den Modellen
 - `tier_modelle.py` – Tier-Modelle mit Skelett und Bewegungen für den Simulator («Flora und Fauna»; Paket 3 «Tiere echt»).
+- `tipps_ausblenden_test.py` – Test «Tipps & Tricks ausblenden» (Besitzer 07.12.2026).
 - `tote_links_test.py` – Tote Links (Besitzer 29.11.2026: «Bei MoveEye führen viele Klicks ins Leere, seit die Menüs umgestellt wurden»).
 - `touren_test.py` – MoveEye: Test «🥾 Touren» auf der Offline-Karte (Teil 639zzx, werkzeuge/karten/hoehe.py).
 - `trailer_aufnehmen.sh` – Trailer der Geschichten als Videodatei (MP4, H.264) aufnehmen – Besitzer 31.10.2026, Simulator: scripts/trailer.gd.

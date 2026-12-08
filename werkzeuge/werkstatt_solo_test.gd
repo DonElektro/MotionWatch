@@ -148,14 +148,15 @@ func _teil_v6() -> void:
 		i = W.control({"do": "dtap", "x": p.x, "y": p.y})
 		eq("v6: Doppeltipp – 1 Teil", (i["v6"]["visible"] as Array).size(), 1)
 		yes("v6: Doppeltipp – solo", str(i["v6"]["solo"]) != "")
-	var sp := 11                                      # the step with the pan servo (Runde 12: 12, after the fan step)
-	for k in W.v6.steps().size():
-		if "servo1" in (W.v6.steps()[k]["teile"] as Array):
-			sp = k + 1
+	# the pan step (11 until Beta 4, 12 since the fan step 6 in Beta 5): look it up instead of a fixed number
+	var n_pan := 0
+	for st in W.v6.steps():
+		if "servo1" in (st["teile"] as Array):
+			n_pan = int(st["nr"])
 			break
-	i = W.control({"do": "step", "n": sp})
+	yes("v6: ein Montage-Schritt nennt den Pan-Servo", n_pan > 0)
+	i = W.control({"do": "step", "n": n_pan if n_pan > 0 else 11})
 	eq("v6: Montage-Schritt beendet «Nur dieses Teil»", i["v6"]["solo"], "")
-	yes("v6: Schritt %d nennt den Pan-Servo" % sp, "servo1" in (W.v6.steps()[sp - 1]["teile"] as Array))
 	W.control({"do": "solo", "id": "head"})
 	eq("v6: Befehl solo", W.info()["v6"]["visible"], ["head"])
 	W.control({"do": "whole"})

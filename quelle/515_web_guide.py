@@ -146,7 +146,9 @@ def guide_js(active):
             "ui": GUIDE_UI}
     g2 = {"page": g2_page_key(active), "tourAuto": bool(CFG.get("tours_auto", True)), "tourPages": sorted(G2_TOURS),
           "setupDone": bool(CFG["setup_done"]), "guide": {k: (CFG.get("guide2") or {}).get(k) for k in ("mode", "paused", "finished", "step")},
-          "simple": bool(CFG.get("ui_simple")), "lock": bool(CFG.get("lock_on"))}
+          "simple": bool(CFG.get("ui_simple")), "lock": bool(CFG.get("lock_on")),
+          # 07.12.2026 (owner): the cards «Tips & tricks» - off with the switch tips_cards (✕ on the card) or tips_level «off»
+          "ttCards": bool(CFG.get("tips_cards", True)) and (CFG.get("tips_level") or "normal") != "off"}
     return ("window.MW_GUIDE=" + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + ";\n"
             + "window.MW_G2B=" + json.dumps(g2, ensure_ascii=False).replace("</", "<\\/") + ";\n" + GUIDE_JS + G2_LOADER_JS)
 
@@ -190,7 +192,7 @@ GUIDE_JS = r"""
     else if (m) m.insertBefore(c, m.firstChild); else document.body.insertBefore(c, document.body.firstChild);
   };
   const queue = []; let busy = false;
-  function setLevel(v) { fetch("/api/text", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key: "tips_level", value: v})}).catch(() => {}); }
+  function setLevel(v) { fetch("/api/text", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key: "tips_level", value: v})}).catch(() => {}); if (v === "off" && window.g2TipsCards) window.g2TipsCards(false); }
   function showNext() {
     if (busy || !queue.length) return;
     if (window.MWQ && MWQ.busy()) { setTimeout(showNext, 1200); return; }      // 639zzs: never over a dialog or the tour

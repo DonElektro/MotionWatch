@@ -73,7 +73,9 @@ def regel_rx(rule):
 
 
 # ---------------------------------------------------------------------------------------------------------- 1. ohne Browser
-LIT = re.compile(r"""(?<![\w.])(["'`])(/(?:[a-z0-9][a-z0-9_\-.]*/?)*)((?:\?[^"'`#\s<>]*)?)((?:#[^"'`<>\\]*)?)\1""")
+# path: segments separated by exactly one «/» - unambiguous, so a long path that does not end in a quote ("/sys/…-*/x")
+# costs linear time (the old «(?:[a-z0-9][…]*/?)*» backtracked exponentially: 20-min limit in CI with 4.48.0)
+LIT = re.compile(r"""(?<![\w.])(["'`])(/(?:[a-z0-9][a-z0-9_\-.]*(?:/[a-z0-9][a-z0-9_\-.]*)*/?)?)((?:\?[^"'`#\s<>]*)?)((?:#[^"'`<>\\]*)?)\1""")
 SPRUNG = re.compile(r"""\b(tabOpen|msOpen|keyOpen|newsGo)\(\s*["']([^"'\s][^"']*)["']""")
 
 

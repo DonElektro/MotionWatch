@@ -326,6 +326,7 @@ ZAEHLT_JS = r"""
     const txt = (e.innerText || e.value || e.textContent || "").trim().slice(0, 40);
     const lab = ((e.getAttribute("aria-label") || "") + " " + (e.getAttribute("title") || "")).trim();
     if (e.dataset && (e.dataset.d || e.dataset.dir)) return 0;
+    if (e.hasAttribute && e.hasAttribute("data-kein-zurueck")) return 0;   // ✕ that hides a card, no way back (e.g. «Tipps & Tricks» 516)
     if (NICHT.test(txt + " " + lab) && !WORT.test(txt)) return 0;
     if (PFEIL.test(txt)) return !lab ? 1 : WORT.test(lab) ? 2 : 0;
     if (R.test(txt)) return 1;

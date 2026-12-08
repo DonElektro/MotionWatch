@@ -350,11 +350,11 @@ def browser(ns, ws, a, ok, beta, std=False):
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "mw_%s_3_drucken.png" % name), full_page=True)
                 pg.evaluate("() => gTab('montage')")
-                sl = next((st["nr"] for st in beta["schritte"] if st["titel"]["de"].startswith("Lampen")), 7)   # Runde 12: Schritt 8
-                pg.click("#g6-s%d .tx" % sl)
+                nl = next(x["nr"] for x in beta["schritte"] if "klotz" in x["teile"])   # the lamp step (7 until Beta 4, 8 since the fan step)
+                pg.click("#g6-s%d .tx" % nl)
                 pg.wait_for_timeout(300)
                 i7 = pg.evaluate("() => BV.api.v6info()")
-                ok(i7["step"] == sl and "Lampen" in pg.inner_text("#v3d-info"), name + ": Montage-Schritt %d (Lampen) gewählt, Teile leuchten" % sl)
+                ok(i7["step"] == nl and "Lampen" in pg.inner_text("#v3d-info"), name + ": Montage-Schritt %d (Lampen) gewählt, Teile leuchten" % nl)
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "mw_%s_4_montage.png" % name))
                 pg.evaluate("() => gTab('einkauf')")

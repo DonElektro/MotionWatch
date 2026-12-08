@@ -114,6 +114,7 @@ G2_UI = [
     "These are deleted:", "all recordings and photos, the animal diary, the log", "First a copy of the old settings is saved - you can download it below.",
     "Your password", "Your PIN", "Type {w} to confirm", "Reset now", "Reset done.", "Copy of the old settings:", "Start the setup",
     "error", "Setup assistant", "Help", "on", "optional", "ok", "Saved",
+    "Hide the tips", "Tips hidden – bring them back under Device & help",
 ]
 
 
@@ -173,7 +174,11 @@ G2_JS = r"""
 #g2-hs .btns{display:flex;gap:8px;flex-wrap:wrap}#g2-hs .btns>*{min-height:44px}
 details.g2-tt{margin:0 0 12px;border:1px solid var(--line,#1f2b3a);border-radius:14px;background:var(--panel,#111822);padding:0 14px}
 details.g2-tt>summary{cursor:pointer;padding:11px 0;font-weight:700;list-style:none}details.g2-tt>summary::-webkit-details-marker{display:none}
-details.g2-tt>summary::after{content:"▸";float:right;color:var(--mut,#9fb0c3)}details.g2-tt[open]>summary::after{content:"▾"}
+details.g2-tt>summary{display:flex;align-items:center;gap:6px;padding:4px 0}details.g2-tt>summary .g2-ttt{flex:1;padding:7px 0}
+details.g2-tt>summary::after{content:"▸";order:1;color:var(--mut,#9fb0c3)}details.g2-tt[open]>summary::after{content:"▾"}
+details.g2-tt>summary .g2-ttx{order:2;flex:none;min-width:44px!important;min-height:44px!important;margin:0 -10px 0 2px;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--mut,#9fb0c3)!important;font-size:18px!important;line-height:1;border-radius:10px!important;cursor:pointer}
+details.g2-tt>summary .g2-ttx:hover,details.g2-tt>summary .g2-ttx:focus-visible{color:var(--txt,#e8eef5)!important;background:var(--line,#1f2b3a)!important}
+#g2-ttmsg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:250;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;background:var(--panel,#111822);color:var(--txt,#e8eef5);border:1px solid var(--line,#1f2b3a);border-left:4px solid var(--acc,#3d8bff);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:14px}
 details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0;line-height:1.4;font-size:14px}details.g2-tt li.e::marker{content:"◆ ";color:var(--acc,#3d8bff)}
 .g2-modebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--mut,#9fb0c3)}
 .g2-seg{display:inline-flex;border:1px solid var(--line,#2a3646);border-radius:999px;overflow:hidden}
@@ -225,10 +230,26 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
   function paintMode() { const o = document.getElementById("g2-modebar"); if (o) o.replaceWith(modeBar()); document.body.classList.toggle("g2-simple", simpleHere()); }
 
   // ---------------------------------------------------------------- Tipps & Tricks
+  // 07.12.2026 (owner): the cards can be hidden - ✕ on the card = switch tips_cards off (on the Pi: every page, every device);
+  // «Explanations the first time something is opened» = «Off» (tips_level) hides them too. Back: Settings → Device & help.
+  const ttOn = () => B.ttCards !== false;
+  function ttToast(text) {
+    let t = document.getElementById("g2-ttmsg"); if (t) t.remove();
+    t = E("div", "", text); t.id = "g2-ttmsg"; t.setAttribute("role", "status"); document.body.appendChild(t);
+    setTimeout(() => { if (t.isConnected) t.remove(); }, 5000);
+  }
+  async function hideTT() {
+    const j = await P("/api/set", {key: "tips_cards", value: false});
+    if (j && j.ok === false) { ttToast("⚠ " + (j.error || T("error"))); return; }
+    B.ttCards = false; const d = document.getElementById("g2-tt"); if (d) d.remove();
+    ttToast("💡 " + T("Tips hidden – bring them back under Device & help"));
+  }
+  window.g2TipsCards = on => { B.ttCards = !!on; paintTT(); };
   function paintTT() {
     if (PG === "live") return;                        // 30.11.2026 (owner): no card on Live - its tips are under the «?» on top (helpSheet)
     const list = D.tt[PG]; if (!list || !list.length) return;
     let d = document.getElementById("g2-tt");
+    if (!ttOn()) { if (d) d.remove(); return; }
     const simple = PG === "live" ? !!B.simple : simpleHere();
     const items = list.filter(x => x.l === "s" || !simple);
     if (!d) {
@@ -238,7 +259,10 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
       place(d);
     }
     d.textContent = "";
-    d.appendChild(E("summary", "", "💡 " + T("Tips & tricks") + " (" + items.length + ")"));
+    const sm = E("summary"), x = BT("✕", "g2-ttx");
+    x.title = T("Hide the tips"); x.setAttribute("aria-label", T("Hide the tips")); x.setAttribute("data-kein-zurueck", "1");   // not a way back (schliessen_alle_test)
+    x.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); hideTT(); });   // not the open / close of the card
+    sm.append(E("span", "g2-ttt", "💡 " + T("Tips & tricks") + " (" + items.length + ")"), x); d.appendChild(sm);
     const ul = E("ul"); items.forEach(x => ul.appendChild(E("li", x.l === "e" ? "e" : "", x.x))); d.appendChild(ul);
   }
   function place(node) {
@@ -672,7 +696,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
         const l = E("label", "tg"), s = E("select"); s.style.width = "auto";
         ["off", "basic", "normal", "all"].forEach(k => { const o = E("option", "", T(k)); o.value = k; s.appendChild(o); });
         try { s.value = ["off", "basic", "normal", "all"][(window.MW_GUIDE || {}).level ?? 2]; } catch (e) {}
-        s.onchange = () => P("/api/text", {key: "tips_level", value: s.value}); l.append(E("span", "", T("Explanations the first time something is opened")), s); ctx.body.appendChild(l);
+        s.onchange = () => { P("/api/text", {key: "tips_level", value: s.value}); if (s.value === "off") window.g2TipsCards(false); }; l.append(E("span", "", T("Explanations the first time something is opened")), s); ctx.body.appendChild(l);
         const r = E("div", "row2"); r.appendChild(BT(T("↺ Reset all tours"), "sec", async () => { await gpost({action: "tours_reset"}); LSset("mw-tours-seen", "[]"); ctx.err.textContent = ""; r.appendChild(E("span", "ok", "✓ " + T("All tours will show again."))); })); ctx.body.appendChild(r);
       },
       async done(ctx) {
