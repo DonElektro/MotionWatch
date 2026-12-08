@@ -170,6 +170,8 @@ func _teil2() -> void:
 	eq("5.4: kein Beta-Hinweis", i["v6"]["warn"], false)
 	eq("5.4: Varianten wieder da", (W._w["var_head"] as Control).visible, true)
 	eq("Wahl gemerkt", str(W.mein.get("geh", "")), "v5")
+	if W.V6.std():
+		eq("eigene Wahl: Umstellung auf v6 gilt als erledigt", bool(W.mein.get("geh_v6std", false)), true)
 	W.control({"do": "case", "value": "v6"})
 	W.close()
 	W.mein = {"var": {}, "done": []}
@@ -177,16 +179,24 @@ func _teil2() -> void:
 	eq("Wahl v6 bleibt in «Mein Bau»", str(W.mein.get("geh", "")), "v6")
 	W.control({"do": "case", "value": "v5"})
 	W.close()
-	# mw-v6standard: an old «Mein Bau» wrote «v5» with every save, also without a choice - only an own choice counts
-	for gw in [false, true]:
-		var f := FileAccess.open(W.MEIN_PFAD, FileAccess.WRITE)
-		f.store_string(JSON.stringify({"var": {}, "done": [], "geh": "v5", "geh_gewaehlt": gw}))
+	# mw-v6standard (F7, 08.12.2026): a remembered 5.4 switches ONCE to v6; afterwards an own choice 5.4 stays
+	var f := FileAccess.open(W.MEIN_PFAD, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"var": {}, "done": [], "geh": "v5"}))
+	f.close()
+	W.mein = {"var": {}, "done": []}
+	W._mein_load()
+	var std: bool = W.V6.std()
+	eq("alte «Mein Bau» mit 5.4: einmal auf " + ("v6" if std else "5.4"), W._v6_ab_werk(), std)
+	if std:
+		var d = JSON.parse_string(FileAccess.get_file_as_string(W.MEIN_PFAD))
+		eq("Umstellung gemerkt (geh_v6std)", bool((d as Dictionary).get("geh_v6std", false)), true)
+		f = FileAccess.open(W.MEIN_PFAD, FileAccess.WRITE)      # what set_case("v5") stores after the switch
+		f.store_string(JSON.stringify({"var": {}, "done": [], "geh": "v5", "geh_v6std": true}))
 		f.close()
 		W.mein = {"var": {}, "done": []}
 		W._mein_load()
-		var want := "v5" if (gw or not W.V6.std()) else ""
-		eq("alte «Mein Bau» (geh v5, gewählt %s)" % str(gw), str(W.mein.get("geh", "")), want)
-		eq("alte «Mein Bau»: ab Werk v6 nur ohne eigene Wahl (%s)" % str(gw), W._v6_ab_werk(), W.V6.std() and not gw)
+		eq("danach eigene Wahl 5.4 bleibt", str(W.mein.get("geh", "")), "v5")
+		eq("danach eigene Wahl 5.4: nicht v6", W._v6_ab_werk(), false)
 	for fn in [str(W.v6.pin()["datei"]), str(W.v6.pin()["datei"]) + ".part"]:
 		if FileAccess.file_exists(tmp.path_join(fn)):
 			DirAccess.remove_absolute(tmp.path_join(fn))

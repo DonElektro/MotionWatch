@@ -817,7 +817,8 @@ func set_case(k: String) -> void:
 	if einzel != null and einzel.mode != "" and is_open():
 		einzel.set_mode("")
 	mein["geh"] = "v6" if k == "v6" else "v5"
-	mein["geh_gewaehlt"] = true                              # mw-v6standard: only an own choice wins over the standard
+	if V6.std():
+		mein["geh_v6std"] = true                         # mw-v6standard: the one-time switch to v6 is done (an own choice stays)
 	_mein_save()
 	v6.set_on(k == "v6")
 	sel = ""
@@ -988,10 +989,13 @@ func _mein_load() -> void:
 			mein["var"] = d.get("var", {}) if d.get("var", {}) is Dictionary else {}
 			mein["done"] = d.get("done", []) if d.get("done", []) is Array else []
 			mein["geh"] = "v6" if str(d.get("geh", "")) == "v6" else "v5"   # mw-werkstatt-v6-beta: 5.4 (standard) or v6 beta
-			# mw-v6standard: before, every save wrote «v5» even without a choice - only an own choice (geh_gewaehlt) counts
-			mein["geh_gewaehlt"] = bool(d.get("geh_gewaehlt", false))
-			if not mein["geh_gewaehlt"]:
-				mein["geh"] = "" if V6.std() else mein["geh"]
+			# mw-v6standard (Besitzer 08.12.2026, F7): when v6 becomes the standard, every computer switches ONCE to v6 (also a
+			# remembered 5.4); afterwards 5.4 can be chosen again and stays (geh_v6std marks that the switch is done)
+			mein["geh_v6std"] = bool(d.get("geh_v6std", false))
+			if V6.std() and not mein["geh_v6std"]:
+				mein["geh"] = ""                                # «» = the standard (v6)
+				mein["geh_v6std"] = true
+				_mein_save()
 
 
 func _mein_save() -> void:
