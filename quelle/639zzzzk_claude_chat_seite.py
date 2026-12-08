@@ -1,12 +1,12 @@
 #@ MoveEye – Teil 639zzzzk_claude_chat_seite: «Chatten mit Claude» – die Web-Seite /claude (ein Literal: werkzeuge/bauen.py legt es in die Zusatz-ZIP). Handy zuerst (390 px), am PC links die Gespräche. 📎 öffnet das Datei-Feld ohne Knopf daneben: mit Rucksack fragt 639zzzzr «Von diesem Gerät / Aus dem Rucksack». Markdown wird nur mit createElement / textContent gebaut (nie HTML aus der Antwort), Links nur http(s), keine fremden Bilder. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 CLAUDE_CHAT_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="referrer" content="no-referrer">
 <title>MoveEye - Claude</title>
 <style>
 /*BASECSS*/
-main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
+main{padding:12px 14px calc(var(--cc-inh,120px) + 36px);max-width:1100px;margin:0 auto}
 .cc-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
 .cc-top{display:flex;gap:10px;align-items:center;margin:2px 0 8px}
 .cc-top h2{margin:0;font-size:21px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -62,9 +62,16 @@ main{padding:12px 14px 150px;max-width:1100px;margin:0 auto}
 .cc-att span{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:3px 4px 3px 8px;max-width:100%;overflow-wrap:anywhere;background:var(--panel)}
 .cc-att img{width:32px;height:32px;object-fit:cover;border-radius:6px}.cc-att button{min-height:30px;width:30px;padding:0;border-radius:8px}
 .cc-hint{font-size:13px;color:var(--red);margin:0 0 6px}.cc-hint:empty{display:none}
-.cc-in form{display:flex;gap:8px;align-items:flex-end}
-.cc-in textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;min-height:48px;max-height:180px;border-radius:24px;padding:12px 16px;background:var(--field);color:var(--txt);border:1px solid var(--line)}
+/* input (owner 08.12.2026): the text line has its own row in full width, the buttons below (📎 🎙 🙂 ⛶ … ➤); the line grows up to 5 lines,
+   then it scrolls inside; above the iPhone keyboard (visualViewport, --cc-kb) */
+.cc-in form{display:flex;flex-direction:column;gap:6px}
+.cc-in textarea{display:block;width:100%;box-sizing:border-box;min-width:0;resize:none;font:inherit;font-size:16px;line-height:22px;height:48px;min-height:48px;max-height:136px;overflow-y:hidden;
+  border-radius:24px;padding:12px 16px;background:var(--field);color:var(--txt);border:1px solid var(--line)}
+.cc-in .cc-row{display:flex;gap:8px;align-items:center;min-width:0}.cc-in .cc-sp{flex:1;min-width:0}
 .cc-in button{flex:none;width:48px;height:48px;border-radius:50%;font-size:20px;padding:0;display:grid;place-items:center}
+.cc-in #cc-full-in[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
+.cc-in{transform:translateY(calc(-1 * var(--cc-kb,0px)))}html.cc-kb .cc-in{padding-bottom:8px}
+@media (max-height:500px){.cc-in{padding-top:6px}.cc-in form{gap:4px}.cc-in button{width:42px;height:42px;font-size:18px}.cc-in textarea{height:44px;min-height:44px;padding:10px 16px}}
 .cc-in #cc-go.stop{background:var(--red);color:#fff}.cc-in #cc-face-in[aria-pressed="true"]{border-color:var(--blu);color:var(--blu)}
 @media (max-width:360px){.cc-in form{gap:6px}.cc-in button{width:44px;height:44px}}
 .cc-in #cc-mic{touch-action:none;-webkit-user-select:none;user-select:none}.cc-in #cc-mic.rec{background:var(--red);color:#fff;animation:ccrec 1s infinite}
@@ -142,7 +149,7 @@ html.cc-full .cc-in-w{max-width:1400px}
 /* no automatic scrolling (owner 05.12.2026): «↓ New answer» while there is something new below; the live preview of a picture
    (SVG / HTML) while Claude writes it - both in one dock above the input line */
 .cc-top #cc-live-btn[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
-.cc-dock{position:fixed;left:0;right:0;bottom:var(--cc-inh,66px);z-index:19;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px 8px}
+.cc-dock{position:fixed;left:0;right:0;bottom:calc(var(--cc-inh,120px) + var(--cc-kb,0px));z-index:19;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px 8px}
 .cc-dock>*{pointer-events:auto}
 #cc-newbtn{min-height:40px;border-radius:999px;padding:0 16px;font-size:14px;font-weight:700;background:var(--acc);color:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #cc-newbtn[hidden],#cc-live[hidden]{display:none}
@@ -197,8 +204,9 @@ html.cc-live-on main{padding-bottom:340px}
   <div class="cc-live" id="cc-live" hidden><div class="cc-live-h"><b id="cc-live-t"></b><small id="cc-live-s"></small><button type="button" class="sec" id="cc-live-x">×</button></div>
   <div class="cc-live-b" id="cc-live-b" data-n="0" data-final="0"></div></div></div>
 <div class="cc-in"><div class="cc-in-w"><button type="button" class="sec" id="cc-hush" hidden>🔇 Stop reading</button><div class="cc-hint" id="cc-hint"></div><div class="cc-att" id="cc-att"></div>
-  <form id="cc-form"><button type="button" class="sec" id="cc-clip">📎</button><button type="button" class="sec" id="cc-mic" hidden>🎙</button><button type="button" class="sec" id="cc-face-in" aria-pressed="false" hidden>🙂</button><textarea id="cc-q" rows="1" maxlength="20000" enterkeyhint="send"></textarea>
-    <button type="submit" id="cc-go">➤</button></form>
+  <form id="cc-form"><textarea id="cc-q" rows="1" maxlength="20000" enterkeyhint="send"></textarea>
+    <div class="cc-row" id="cc-row"><button type="button" class="sec" id="cc-clip">📎</button><button type="button" class="sec" id="cc-mic" hidden>🎙</button><button type="button" class="sec" id="cc-face-in" aria-pressed="false" hidden>🙂</button><button type="button" class="sec" id="cc-full-in" aria-pressed="false">⛶</button><span class="cc-sp"></span>
+    <button type="submit" id="cc-go">➤</button></div></form>
   <input type="file" id="cc-file" multiple hidden accept="image/jpeg,image/png,image/gif,image/webp,text/*,.txt,.md,.csv,.json,.log,.xml,.yaml,.yml,.ini,.toml,.conf,.cfg,.py,.js,.ts,.html,.css,.sh,.gd,.gpx,.kml,.sql,.tsv"></div></div>
 <script>
 /*COMMON*/
@@ -473,7 +481,8 @@ html.cc-live-on main{padding-bottom:340px}
   let fsMine = false;
   function fullPaint() { const on = HTML.classList.contains("cc-full"), b = $i("cc-full"), x = $i("cc-full-x");
     b.setAttribute("aria-pressed", on ? "true" : "false"); b.title = on ? t("Leave full screen") : t("Full screen"); b.setAttribute("aria-label", b.title);
-    x.title = t("Leave full screen"); x.setAttribute("aria-label", x.title); }
+    x.title = t("Leave full screen"); x.setAttribute("aria-label", x.title);
+    const bi = $i("cc-full-in"); if (bi) { bi.setAttribute("aria-pressed", on ? "true" : "false"); bi.title = b.title; bi.setAttribute("aria-label", b.title); } }
   function full(on) {
     if (on && window.top !== window) { try { window.top.location.href = "/claude/voll"; return; } catch (e) {} }   // in the small window of «Mehr»: the whole tab
     HTML.classList.toggle("cc-full", on);
@@ -489,6 +498,7 @@ html.cc-live-on main{padding-bottom:340px}
   document.addEventListener("fullscreenchange", fsOff); document.addEventListener("webkitfullscreenchange", fsOff);
   $i("cc-full").onclick = () => full(!HTML.classList.contains("cc-full"));
   $i("cc-full-x").onclick = () => full(false);
+  $i("cc-full-in").onclick = () => full(!HTML.classList.contains("cc-full"));   // the same ⛶ in the row below (no scrolling up)
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && HTML.classList.contains("cc-full") && !VW) { e.preventDefault(); full(false); } });
   if (VOLL) HTML.classList.add("cc-full");
   fullPaint();
@@ -502,6 +512,12 @@ html.cc-live-on main{padding-bottom:340px}
   addEventListener("scroll", () => { if (pend && !below()) pend = false; newPaint(); }, {passive: true});
   $i("cc-newbtn").onclick = () => toEnd(true);
   try { new ResizeObserver(() => document.documentElement.style.setProperty("--cc-inh", document.querySelector(".cc-in").offsetHeight + "px")).observe(document.querySelector(".cc-in")); } catch (e) {}
+  // iPhone: the keyboard covers the bottom of the page (the layout stays) - lift the input over it (visualViewport); Android shrinks the page itself
+  function kbFix(vv) { vv = vv || window.visualViewport; if (!vv) return 0;
+    const kb = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)), on = kb > 40;
+    HTML.style.setProperty("--cc-kb", (on ? kb : 0) + "px"); HTML.classList.toggle("cc-kb", on); return on ? kb : 0; }
+  if (window.visualViewport) { visualViewport.addEventListener("resize", () => kbFix()); visualViewport.addEventListener("scroll", () => kbFix()); }
+  window.MWCC.kbFix = kbFix;
   // ---- 👁 live preview: a picture (SVG / HTML) grows while Claude writes it - from the file tool (its input as it comes, j.live) or
   // from a ```svg / ```html block of the text. Only as <img> of a blob (SVG: no scripts, nothing from outside) or in an iframe with
   // sandbox="" (HTML: no scripts); never innerHTML of Claude's text ----
@@ -749,7 +765,11 @@ html.cc-live-on main{padding-bottom:340px}
   }
   $i("cc-model").onchange = async () => { const m = $i("cc-model").value.trim(); if (!m) return; LS.set("mw-cc-model", m); MOTHER = false; mpaint();
     if (cid) { const j = await api("/api/claude/conv", {action: "model", id: cid, model: m}); if (!j.ok) hint("⚠ " + j.error); else { S.convs = j.convs; list(); } } };
-  const grow = () => { const a = $i("cc-q"); a.style.height = "auto"; a.style.height = Math.min(180, a.scrollHeight) + "px"; };
+  const grow = () => { const a = $i("cc-q"), cs = getComputedStyle(a), lh = parseFloat(cs.lineHeight) || 22,   // up to 5 lines, then it scrolls inside
+      ex = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0),
+      mx = Math.round(lh * 5 + ex); a.style.height = "auto"; const h = a.scrollHeight + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    a.style.height = Math.min(mx, h) + "px"; a.style.maxHeight = mx + "px"; a.style.overflowY = h > mx + 1 ? "auto" : "hidden"; };
+  window.MWCC.grow = grow;
   $i("cc-q").addEventListener("input", grow);
   $i("cc-q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && innerWidth >= 900) { e.preventDefault(); send(); } });
   $i("cc-form").onsubmit = e => { e.preventDefault(); send(); };
