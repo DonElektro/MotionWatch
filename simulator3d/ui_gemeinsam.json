@@ -140,7 +140,7 @@
    },
    "pakete": [
     {"id": "basis", "names": {"de": "Basis", "en": "Basic", "fr": "Base", "it": "Base", "rm": "Basa"}, "desc": {"de": "Kopf + Wärmebild", "en": "Head + thermal camera", "fr": "Tête + caméra thermique", "it": "Testa + termocamera", "rm": "Chau + camera termica"}},
-    {"id": "komplett", "names": {"de": "Komplett", "en": "Complete", "fr": "Complet", "it": "Completo", "rm": "Cumplet"}, "desc": {"de": "v5.2 mit Weitwinkel, Ton, Sensoren", "en": "v5.2 with wide angle, sound, sensors", "fr": "v5.2 avec grand angle, son, capteurs", "it": "v5.2 con grandangolo, audio, sensori", "rm": "v5.2 cun grond angul, tun, sensurs"}},
+    {"id": "komplett", "names": {"de": "Komplett", "en": "Complete", "fr": "Complet", "it": "Completo", "rm": "Cumplet"}, "desc": {"de": "mit Weitwinkel, Ton, Sensoren", "en": "with wide angle, sound, sensors", "fr": "avec grand angle, son, capteurs", "it": "con grandangolo, audio, sensori", "rm": "cun grond angul, tun, sensurs"}},
     {"id": "autark", "names": {"de": "Autark", "en": "Self-sufficient", "fr": "Autonome", "it": "Autonomo", "rm": "Autarc"}, "desc": {"de": "mit Akku und Ladequelle", "en": "with battery and charging source", "fr": "avec batterie et source de recharge", "it": "con batteria e fonte di ricarica", "rm": "cun accu e funtauna da chargiar"}}
    ]
   },

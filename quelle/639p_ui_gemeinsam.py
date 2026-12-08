@@ -1032,11 +1032,11 @@ UI_GEMEINSAM = json.loads(r"""{
      "rm": "Cumplet"
     },
     "desc": {
-     "de": "v5.2 mit Weitwinkel, Ton, Sensoren",
-     "en": "v5.2 with wide angle, sound, sensors",
-     "fr": "v5.2 avec grand angle, son, capteurs",
-     "it": "v5.2 con grandangolo, audio, sensori",
-     "rm": "v5.2 cun grond angul, tun, sensurs"
+     "de": "mit Weitwinkel, Ton, Sensoren",
+     "en": "with wide angle, sound, sensors",
+     "fr": "avec grand angle, son, capteurs",
+     "it": "con grandangolo, audio, sensori",
+     "rm": "cun grond angul, tun, sensurs"
     }
    },
    {

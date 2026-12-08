@@ -110,6 +110,7 @@ TX = {
     "für Basis und Komplett (ohne Akku)": {"en": "for Basic and Complete (without battery)", "fr": "pour Base et Complet (sans batterie)", "it": "per Base e Completo (senza batteria)", "rm": "per Basa e Cumplet (senza accu)"},
     "nur mit Akku (Autark)": {"en": "only with battery (Autonomous)", "fr": "seulement avec batterie (Autonome)", "it": "solo con batteria (Autonomo)", "rm": "mo cun accu (Autarc)"},
     "nur ohne Akku (Basis, Komplett)": {"en": "only without battery (Basic, Complete)", "fr": "seulement sans batterie (Base, Complet)", "it": "solo senza batteria (Base, Completo)", "rm": "mo senza accu (Basa, Cumplet)"},
+    "nur mit dem Teil (Komplett, Autark)": {"en": "only with the part (Complete, Autonomous)", "fr": "seulement avec la pièce (Complet, Autonome)", "it": "solo con il pezzo (Completo, Autonomo)", "rm": "mo cun la part (Cumplet, Autarc)"},
     "nur v5.2 mit dem Teil (Komplett, Autark)": {"en": "only v5.2 with the part (Complete, Autonomous)", "fr": "seulement v5.2 avec la pièce (Complet, Autonome)", "it": "solo v5.2 con il pezzo (Completo, Autonomo)", "rm": "mo v5.2 cun la part (Cumplet, Autarc)"},
     "unklar": {"en": "unclear", "fr": "pas clair", "it": "non chiaro", "rm": "nunclera"},
     "Verbindung": {"en": "Connection", "fr": "Connexion", "it": "Collegamento", "rm": "Colliaziun"},
@@ -474,14 +475,19 @@ def paket_zeilen(B, p, D6=None):
             r = e.get("ersetzt")                        # 08.12.2026: an der Stelle des ersetzten Eintrags, nur in seinen Paketen
             if r and r not in zi | xi:
                 continue
-            e = dict(e, id="v6_" + e["id"], gruppe="v6")
+            e = dict(e, id="v6_" + e["id"], gruppe=e.get("gruppe") or "v6")   # 09.12.2026: v6-Zeilen in ihrer Gruppe
             (neu_x if e.get("noch_offen") or (r and r in xi) else neu_z).append(e)   # «noch_offen»: nicht in der Summe
-        z = [b for b in z if b["id"] not in ohne] + neu_z
-        x = [b for b in x if b["id"] not in ohne] + neu_x
+        an_stelle = lambda L_, N_: [y for b in L_ for y in [b] + [n for n in N_ if n.get("ersetzt") == b["id"]]] + [  # noqa: E731
+            n for n in N_ if not n.get("ersetzt") or n["ersetzt"] not in {b["id"] for b in L_}]   # 09.12.2026: an der Stelle des ersetzten Eintrags
+        z, x, neu_z, neu_x = an_stelle(z, neu_z), an_stelle(x, neu_x), [], []
+        gi = list(B.get("bom_gruppen") or {})           # 09.12.2026 (Besitzer): nach Gruppen geordnet (wie MoveEye geh6_pakete)
+        so = lambda L_: sorted(L_, key=lambda b: gi.index(b.get("gruppe")) if b.get("gruppe") in gi else len(gi))  # noqa: E731
+        z = so([b for b in z if b["id"] not in ohne] + neu_z)
+        x = so([b for b in x if b["id"] not in ohne] + neu_x)
     return z, x
 
 
-GRUPPE_V6 = {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"}
+GRUPPE_V6 = {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"}   # Rückfall; Name aus bau.json «bom_gruppen» v6
 
 
 def csv_paket(B, p, L="de", ver="", D6=None):
@@ -491,7 +497,7 @@ def csv_paket(B, p, L="de", ver="", D6=None):
         w.writerow(["MoveEye – Bestellliste %s · Gehäuse %s · Stand MoveEye %s" % (lx(p["name"], L), "v6" if D6 else "v5.3", ver)])
     w.writerow(["Paket", "Gruppe", "Teil", "Menge", "Artikel-Nr.", "Händler", "Suchbegriff", "Link (Suche)", "Preis CHF (geschätzt)", "optional", "Alternative"])
     zeilen, extras = paket_zeilen(B, p, D6)
-    G = dict(B.get("bom_gruppen") or {}, v6=GRUPPE_V6)
+    G = dict(B.get("bom_gruppen") or {}); G.setdefault("v6", GRUPPE_V6)
     for opt, liste in ((False, zeilen), (True, extras)):
         for b in liste:
             hn, url = such_link(B, b)
@@ -646,7 +652,7 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
     # -- Einkauf
     a('<section id="einkauf"><h2>%s</h2><p class="mut">%s</p>' % (T("Bestellliste"), T("Alle Preise sind Schätzungen in CHF ohne Versand (Stand %s) – im Shop prüfen. Die Links sind Suchlinks beim Händler.", (B.get("pakete") or {}).get("stand", ""))))
     if v6:                                              # F8: die Pakete für Gehäuse v6 (Grundliste ohne «einkauf_ohne» + v6-Zeilen)
-        G = dict(G, v6=GRUPPE_V6)
+        G = dict(G, v6=GRUPPE_V6) if "v6" not in G else G
         a('<div class="kasten">%s</div>' % X(D6.get("einkauf_hinweis")))
     for n, p in enumerate(pakete):
         zeilen, extras = paket_zeilen(B, p, D6 if v6 else None)
@@ -734,7 +740,7 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
         w = v.get("wenn")
         if w not in STANDARD_WENN:
             continue
-        tg = wenn_tag(w, L) or (tx("nur v5.2 mit dem Teil (Komplett, Autark)", L) if w == "v52" else "")
+        tg = wenn_tag(w, L) or ((tx("nur mit dem Teil (Komplett, Autark)", L) if nur else tx("nur v5.2 mit dem Teil (Komplett, Autark)", L)) if w == "v52" else "")
         a('<tr><td><i style="display:inline-block;width:2.6mm;height:2.6mm;border-radius:.8mm;background:%s;margin-right:1mm"></i><b>%s → %s</b>%s</td><td>%s%s</td></tr>' % (
             ART_COL.get(v["art"], "#888"), X((Kn.get(v["von"]) or {}).get("name")), X((Kn.get(v["nach"]) or {}).get("name")),
             ' <span class="tag">%s</span>' % esc(tg) if tg else "", X(v.get("pins")),
@@ -777,7 +783,7 @@ def anleitung_html(B, K, ver, bilder, L, signiert, py_name, zd_name):
     a('<section id="wartung"><h2>%s</h2><p class="mut">%s</p><table><tr><th>%s</th><th>%s</th><th>%s</th></tr>' % (
         U("Maintenance"), U("What wears out and when to check"), T("Teil"), T("Wann"), T("Was tun")))
     for w in B.get("wartung") or []:
-        if w.get("wenn") in STANDARD_WENN:
+        if w.get("wenn") in STANDARD_WENN and not (nur and w.get("nicht_v6")):   # 09.12.2026: nur 5.x (Akkuklappe) nicht bei «nur v6»
             t = wenn_tag(w.get("wenn"), L)
             a("<tr><td>%s%s</td><td>%s</td><td>%s</td></tr>" % (X(w.get("teil")), ' <span class="tag">%s</span>' % esc(t) if t else "", X(w.get("wann")), X(w.get("was"))))
     a("</table></section>")

@@ -26,11 +26,11 @@
   "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi)."
  },
  "ersetzt_nicht": {
-  "de": "Elektronik wie Gehäuse 5.3 / 5.4 (Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren). Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung: die Reiter in Bauen.",
-  "en": "Electronics as in case 5.3 / 5.4 (Pi 5, X1206, cameras, servos, PCA9685, speaker, sensors). Wiring, software, commissioning, troubleshooting and maintenance: the tabs in Build.",
-  "fr": "Électronique comme le boîtier 5.3 / 5.4 (Pi 5, X1206, caméras, servos, PCA9685, haut-parleur, capteurs). Câblage, logiciel, mise en service, dépannage et entretien : les onglets de Construire.",
-  "it": "Elettronica come la custodia 5.3 / 5.4 (Pi 5, X1206, fotocamere, servo, PCA9685, altoparlante, sensori). Cablaggio, software, messa in servizio, ricerca guasti e manutenzione: le schede in Costruire.",
-  "rm": "Electronica sco la chascha 5.3 / 5.4 (Pi 5, X1206, cameras, servos, PCA9685, autpledader, sensors). Cablar, software, messa en funcziun, tschertga da sbagls e mantegniment: ils registers en Construir."
+  "de": "Elektronik: Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren. Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung: die Reiter in Bauen.",
+  "en": "Electronics: Pi 5, X1206, cameras, servos, PCA9685, speaker, sensors. Wiring, software, commissioning, troubleshooting and maintenance: the tabs in Build.",
+  "fr": "Électronique : Pi 5, X1206, caméras, servos, PCA9685, haut-parleur, capteurs. Câblage, logiciel, mise en service, dépannage et entretien : les onglets de Construire.",
+  "it": "Elettronica: Pi 5, X1206, fotocamere, servo, PCA9685, altoparlante, sensori. Cablaggio, software, messa in servizio, ricerca guasti e manutenzione: le schede in Costruire.",
+  "rm": "Electronica: Pi 5, X1206, cameras, servos, PCA9685, autpledader, sensors. Cablar, software, messa en funcziun, tschertga da sbagls e mantegniment: ils registers en Construir."
  },
  "masse": {
   "de": "Unterteil aussen 180,5 × 137 × 94 mm (ohne Kopf), Kopf 66 × 64 mm, Bauraum aller Teile ≤ 220 × 220 mm",
@@ -484,11 +484,11 @@
     "rm": "Pe"
    },
    "liegt": {
-    "de": "wie v5",
-    "en": "as in v5",
-    "fr": "comme v5",
-    "it": "come v5",
-    "rm": "sco v5"
+    "de": "Zapfen nach oben",
+    "en": "pin up",
+    "fr": "tenon en haut",
+    "it": "perno in alto",
+    "rm": "tschep ensi"
    }
   },
   {
@@ -852,7 +852,8 @@
     "fr": "Projecteur blanc ILS ILH-ON01-STWH-SC211-WIR200 (étoile Ø20, 5700 K)",
     "it": "Faretto bianco ILS ILH-ON01-STWH-SC211-WIR200 (stella Ø20, 5700 K)",
     "rm": "Reflectur alv ILS ILH-ON01-STWH-SC211-WIR200 (staila Ø20, 5700 K)"
-   }
+   },
+   "gruppe": "licht"
   },
   {
    "id": "led_ir",
@@ -865,7 +866,8 @@
     "fr": "Projecteur IR 850 nm ILS ILH-IN01-85SL-SC211-WIR200 (50°)",
     "it": "Faretto IR 850 nm ILS ILH-IN01-85SL-SC211-WIR200 (50°)",
     "rm": "Reflectur IR 850 nm ILS ILH-IN01-85SL-SC211-WIR200 (50°)"
-   }
+   },
+   "gruppe": "licht"
   },
   {
    "id": "linse",
@@ -879,7 +881,8 @@
     "fr": "Lentille Carclo 10196 (Ø20 × 10, 35°), paquet de 3 – 2 nécessaires : devant le blanc et l'IR",
     "it": "Lente Carclo 10196 (Ø20 × 10, 35°), confezione da 3 – ne servono 2: davanti al bianco e all'IR",
     "rm": "Lentilla Carclo 10196 (Ø20 × 10, 35°), pachet da 3 – 2 necessarias: davant alv ed IR"
-   }
+   },
+   "gruppe": "licht"
   },
   {
    "id": "klotz",
@@ -892,7 +895,8 @@
     "fr": "Bloc alu 24 × 15 × 64 (EN AW-6060 / 6082) pour les deux étoiles, à faire fabriquer selon Alu_Klotz/Alu_Klotz_Masse.md (env. 25–40) – entraxe des trous des étoiles ESTIMÉ, le mesurer d'abord sur vos propres étoiles",
     "it": "Blocco in alluminio 24 × 15 × 64 (EN AW-6060 / 6082) per entrambe le stelle, da far fabbricare secondo Alu_Klotz/Alu_Klotz_Masse.md (circa 25–40) – interasse dei fori delle stelle STIMATO, misurarlo prima sulle proprie stelle",
     "rm": "Bloc d'alu 24 × 15 × 64 (EN AW-6060 / 6082) per las duas stailas, laschar fabritgar tenor Alu_Klotz/Alu_Klotz_Masse.md (circa 25–40) – distanza da las rusnas da las stailas ESTIMADA, l'emprim la mesirar vi da las agens stailas"
-   }
+   },
+   "gruppe": "licht"
   },
   {
    "id": "pad",
@@ -905,7 +909,8 @@
     "fr": "Pad thermique 0,25 mm (1–3 W/mK), Ø20 ou 20 × 20, entre l'étoile et le bloc",
     "it": "Pad termico 0,25 mm (1–3 W/mK), Ø20 o 20 × 20, tra stella e blocco",
     "rm": "Pad termic 0,25 mm (1–3 W/mK), Ø20 u 20 × 20, tranter staila e bloc"
-   }
+   },
+   "gruppe": "licht"
   },
   {
    "id": "scheibe",
@@ -918,7 +923,8 @@
     "fr": "Rondelles plastique M3 (polyamide, 0,5 mm) pour les vis des étoiles (isoler l'étoile)",
     "it": "Rondelle in plastica M3 (poliammide, 0,5 mm) per le viti delle stelle (isolare la stella)",
     "rm": "Rundellas da plastic M3 (poliamid, 0,5 mm) per ils scrauvs da las stailas (isolar la staila)"
-   }
+   },
+   "gruppe": "licht"
   },
   {
    "id": "lager1",
@@ -931,7 +937,8 @@
     "fr": "Roulement à billes 61800-2RS (10 × 19 × 5)",
     "it": "Cuscinetto a sfere 61800-2RS (10 × 19 × 5)",
     "rm": "Cuschinet a ballas 61800-2RS (10 × 19 × 5)"
-   }
+   },
+   "gruppe": "kopf"
   },
   {
    "id": "lager2",
@@ -944,7 +951,8 @@
     "fr": "Roulement à billes 685-2RS (5 × 11 × 5)",
     "it": "Cuscinetto a sfere 685-2RS (5 × 11 × 5)",
     "rm": "Cuschinet a ballas 685-2RS (5 × 11 × 5)"
-   }
+   },
+   "gruppe": "kopf"
   },
   {
    "id": "rohr",
@@ -957,7 +965,8 @@
     "fr": "Tube inox 1.4301, 10 × 1 mm (25 mm nécessaires)",
     "it": "Tubo inox 1.4301, 10 × 1 mm (servono 25 mm)",
     "rm": "Bischen d'atschal inoxidabel 1.4301, 10 × 1 mm (25 mm necessari)"
-   }
+   },
+   "gruppe": "kopf"
   },
   {
    "id": "stift",
@@ -970,7 +979,8 @@
     "fr": "Goupille cylindrique ISO 2338 Ø5 h8 × 18",
     "it": "Spina cilindrica ISO 2338 Ø5 h8 × 18",
     "rm": "Pivel cilindric ISO 2338 Ø5 h8 × 18"
-   }
+   },
+   "gruppe": "kopf"
   },
   {
    "id": "einsatz",
@@ -983,7 +993,8 @@
     "fr": "Inserts filetés M3 × 5,7",
     "it": "Inserti filettati M3 × 5,7",
     "rm": "Inserts da filetta M3 × 5,7"
-   }
+   },
+   "gruppe": "v6"
   },
   {
    "id": "schrauben",
@@ -996,7 +1007,8 @@
     "fr": "Vis M3 / M2 inox A2 (liste dans le texte de montage) – nouveau : 4 × M3 × 6 tête bombée (étoiles), 2 × M3 × 8 (bloc), 3 × M2 × 8 (couvercle 19)",
     "it": "Viti M3 / M2 inox A2 (elenco nel testo di montaggio) – nuovo: 4 × M3 × 6 testa bombata (stelle), 2 × M3 × 8 (blocco), 3 × M2 × 8 (coperchio 19)",
     "rm": "Scrauvs M3 / M2 inox A2 (glista en il text da muntascha) – nov: 4 × M3 × 6 chau radund (stailas), 2 × M3 × 8 (bloc), 3 × M2 × 8 (cuvercle 19)"
-   }
+   },
+   "gruppe": "v6"
   },
   {
    "id": "moos",
@@ -1009,7 +1021,8 @@
     "fr": "Caoutchouc mousse EPDM 8 mm, autocollant",
     "it": "Gomma espansa EPDM 8 mm, autoadesiva",
     "rm": "Gumma da spema EPDM 8 mm, sezza tatgenta"
-   }
+   },
+   "gruppe": "v6"
   },
   {
    "id": "spiral",
@@ -1022,7 +1035,8 @@
     "fr": "Gaine spirale 6 mm (boucle de câbles)",
     "it": "Guaina a spirale 6 mm (ansa dei cavi)",
     "rm": "Bindel spiral 6 mm (cuntrasch da cabels)"
-   }
+   },
+   "gruppe": "v6"
   },
   {
    "id": "stativ",
@@ -1035,7 +1049,8 @@
     "fr": "Vis 1/4\"-20 × 16 à tête moletée (support → écrou de trépied)",
     "it": "Vite 1/4\"-20 × 16 a testa zigrinata (supporto → dado del treppiede)",
     "rm": "Scrauv 1/4\"-20 × 16 cun chau striada (tegnider → mutra da stativ)"
-   }
+   },
+   "gruppe": "befestigung"
   },
   {
    "id": "luefter",
@@ -1050,7 +1065,8 @@
    },
    "schaetzung": true,
    "wenn_nicht_vorhanden": true,
-   "ersetzt": "cooler"
+   "ersetzt": "cooler",
+   "gruppe": "rechner"
   },
   {
    "id": "hohlbuchse",
@@ -1064,7 +1080,8 @@
     "it": "Presa jack DC da pannello 5,5 / 2,1 mm con dado e cappuccio in gomma, ≥ 3 A (invece del GX16; nella zona da forare dietro)",
     "rm": "Bischla DC da montar 5,5 / 2,1 mm cun mutter e chapitscha da gumma, ≥ 3 A (empè dal GX16; en la surfatscha da forar davos)"
    },
-   "ersetzt": "gx16"
+   "ersetzt": "gx16",
+   "gruppe": "strom"
   },
   {
    "id": "taster3",
@@ -1078,7 +1095,8 @@
     "it": "Pulsante 12 mm, IP67, normalmente aperto: acceso/spento (PSW dell'X1206), «Protezione» (GPIO 12), riserva – nella zona da forare dietro",
     "rm": "Buttun 12 mm, IP67, serrader: en/ora (PSW dal X1206), «Protecziun» (GPIO 12), reserva – en la surfatscha da forar davos"
    },
-   "ersetzt": "taster"
+   "ersetzt": "taster",
+   "gruppe": "strom"
   },
   {
    "id": "rgbled",
@@ -1092,7 +1110,8 @@
     "it": "LED di carica RGB 5 mm diffuso, catodo comune + resistenze 150 / 47 / 47 Ω (invece del LED di carica 3 mm)",
     "rm": "LED da chargiar RGB 5 mm diffusa, catoda cuminaivla + resistenzas 150 / 47 / 47 Ω (empè da la LED da chargiar 3 mm)"
    },
-   "ersetzt": "chled"
+   "ersetzt": "chled",
+   "gruppe": "strom"
   },
   {
    "id": "vorwid",
@@ -1106,7 +1125,8 @@
     "it": "Resistenza in serie per le stelle LED (bianca, IR) – valore secondo la scheda tecnica della stella (ancora aperto)",
     "rm": "Resistenza en seria per las stailas LED (alva, IR) – valur tenor la fegl da datas da la staila (anc avert)"
    },
-   "ersetzt": "res"
+   "ersetzt": "res",
+   "gruppe": "licht"
   },
   {
    "id": "spk6",
@@ -1121,7 +1141,8 @@
     "it": "Altoparlante rotondo Ø 40 mm, 4 Ω, 3 W (p. es. XLY)",
     "rm": "Autpledader radund Ø 40 mm, 4 Ω, 3 W (p. ex. XLY)"
    },
-   "ersetzt": "spk"
+   "ersetzt": "spk",
+   "gruppe": "audio"
   },
   {
    "id": "asa",
@@ -1135,7 +1156,8 @@
     "fr": "Filament ASA (support des lampes, couvercle du support, diffuseur) – déjà disponible ? alors ne pas commander",
     "it": "Filamento ASA (portalampade, coperchio del supporto, diffusore) – già disponibile? allora tralasciarlo",
     "rm": "Filament ASA (tegnider da las lampas, cuvercle dal tegnider, diffusur) – gia avant maun? lura laschar davent"
-   }
+   },
+   "gruppe": "kabel"
   },
   {
    "id": "tpu",
@@ -1149,7 +1171,8 @@
     "fr": "Filament TPU 95A (joint, bande du serre-câbles, pieds) – déjà disponible ? alors ne pas commander",
     "it": "Filamento TPU 95A (guarnizione, striscia del morsetto, piedini) – già disponibile? allora tralasciarlo",
     "rm": "Filament TPU 95A (stagnadira, strivla da la clamma, peis) – gia avant maun? lura laschar davent"
-   }
+   },
+   "gruppe": "kabel"
   },
   {
    "id": "psu12_6",
@@ -1163,7 +1186,8 @@
     "fr": "Alimentation 12 V, au moins 3 A, avec fiche jack DC 5,5 / 2,1 (plus au centre) – seulement sans batterie",
     "it": "Alimentatore 12 V, almeno 3 A, con spina jack DC 5,5 / 2,1 (positivo al centro) – solo senza batteria",
     "rm": "Alimentaziun 12 V, almain 3 A, cun stecker DC 5,5 / 2,1 (plus en il center) – mo senza accu"
-   }
+   },
+   "gruppe": "strom"
   },
   {
    "id": "lader12_6",
@@ -1177,7 +1201,8 @@
     "fr": "Source de charge : alimentation 12 V, au moins 3 A, avec fiche jack DC 5,5 / 2,1 (plus au centre ; charge par l'entrée DC du X1206, 9–18 V) – avec batterie",
     "it": "Fonte di ricarica: alimentatore 12 V, almeno 3 A, con spina jack DC 5,5 / 2,1 (positivo al centro; carica tramite l'ingresso DC dell'X1206, 9–18 V) – con batteria",
     "rm": "Funtauna da chargiar: alimentaziun 12 V, almain 3 A, cun stecker DC 5,5 / 2,1 (plus en il center; chargia via l'entrada DC dal X1206, 9–18 V) – cun accu"
-   }
+   },
+   "gruppe": "strom"
   },
   {
    "id": "solarreg_6",
@@ -1191,7 +1216,8 @@
     "fr": "Régulateur solaire (MPPT) entre panneau et embase jack DC 5,5 / 2,1 : entrée 18 V, sortie constante 12 V (au plus 18 V), au moins 2 A – avec batterie, en option",
     "it": "Regolatore solare (MPPT) tra pannello e presa jack DC 5,5 / 2,1: ingresso 18 V, uscita costante 12 V (al massimo 18 V), almeno 2 A – con batteria, opzionale",
     "rm": "Regulatur solar (MPPT) tranter panel e bischla DC 5,5 / 2,1: entrada 18 V, sortida constanta 12 V (maximalmain 18 V), almain 2 A – cun accu, opziunal"
-   }
+   },
+   "gruppe": "strom"
   }
  ],
  "einkauf_hinweis": {
@@ -1282,11 +1308,11 @@
     "rm": "Davant: cameras, sensors, autpledader"
    },
    "text": {
-    "de": "Weitwinkel-Kamera mit 4 × M2 × 4, IR-Modul 120°, PIR und Mikrofon wie v5.2; Lautsprecher in den Ring über dem Gitter.",
-    "en": "Wide-angle camera with 4 × M2 × 4, IR module 120°, PIR and microphone as in v5.2; speaker into the ring above the grille.",
-    "fr": "Caméra grand angle avec 4 × M2 × 4, module IR 120°, PIR et micro comme v5.2 ; haut-parleur dans l'anneau au-dessus de la grille.",
-    "it": "Fotocamera grandangolare con 4 × M2 × 4, modulo IR 120°, PIR e microfono come v5.2; altoparlante nell'anello sopra la griglia.",
-    "rm": "Camera da gronda vista cun 4 × M2 × 4, modul IR 120°, PIR e microfon sco v5.2; autpledader en il rinch sur la grada."
+    "de": "Weitwinkel-Kamera mit 4 × M2 × 4; IR-Modul 120° von innen in die Hülse (Madenschraube M3), PIR von innen in die Hülse, Mikrofon mit Schaumstoff zwischen die Rippen; Lautsprecher in den Ring über dem Gitter.",
+    "en": "Wide-angle camera with 4 × M2 × 4; IR module 120° from inside into its sleeve (grub screw M3), PIR from inside into its sleeve, microphone with foam between the ribs; speaker into the ring above the grille.",
+    "fr": "Caméra grand angle avec 4 × M2 × 4 ; module IR 120° par l'intérieur dans sa douille (vis sans tête M3), PIR par l'intérieur dans sa douille, micro avec mousse entre les nervures ; haut-parleur dans l'anneau au-dessus de la grille.",
+    "it": "Fotocamera grandangolare con 4 × M2 × 4; modulo IR 120° dall'interno nella sua bussola (grano M3), PIR dall'interno nella sua bussola, microfono con gommapiuma tra le nervature; altoparlante nell'anello sopra la griglia.",
+    "rm": "Camera da gronda vista cun 4 × M2 × 4; modul IR 120° da l'intern en sia avertura (scrauva senza chau M3), PIR da l'intern en sia avertura, microfon cun material da spima tranter las costas; autpledader en il rinch sur la grada."
    }
   },
   {
@@ -1349,11 +1375,11 @@
     "rm": "Equipar il chau"
    },
    "text": {
-    "de": "Camera Module 3 oben, Thermal-90 darunter, Linsen genau übereinander; Tilt-Servo wie v5. Kabel hinten unten aus dem Schlitz.",
-    "en": "Camera Module 3 on top, Thermal-90 below, lenses exactly one above the other; tilt servo as in v5. Cables out of the slot at the back bottom.",
-    "fr": "Camera Module 3 en haut, Thermal-90 dessous, lentilles exactement l'une au-dessus de l'autre ; servo d'inclinaison comme v5. Câbles par la fente en bas à l'arrière.",
-    "it": "Camera Module 3 sopra, Thermal-90 sotto, lenti esattamente una sopra l'altra; servo di inclinazione come v5. Cavi fuori dalla fessura in basso dietro.",
-    "rm": "Camera Module 3 sura, Thermal-90 sutvart, lentillas exactamain ina sur l'autra; servo da pender sco v5. Cabels or da la fessa davos sut."
+    "de": "Camera Module 3 oben, Thermal-90 darunter, Linsen genau übereinander; Tilt-Servo auf Mitte (1500 µs) einsetzen. Kabel hinten unten aus dem Schlitz.",
+    "en": "Camera Module 3 on top, Thermal-90 below, lenses exactly one above the other; tilt servo in centre position (1500 µs). Cables out of the slot at the back bottom.",
+    "fr": "Camera Module 3 en haut, Thermal-90 dessous, lentilles exactement l'une au-dessus de l'autre ; servo d'inclinaison en position centrale (1500 µs). Câbles par la fente en bas à l'arrière.",
+    "it": "Camera Module 3 sopra, Thermal-90 sotto, lenti esattamente una sopra l'altra; servo di inclinazione in posizione centrale (1500 µs). Cavi fuori dalla fessura in basso dietro.",
+    "rm": "Camera Module 3 sura, Thermal-90 sutvart, lentillas exactamain ina sur l'autra; servo da pender en la posiziun dal center (1500 µs). Cabels or da la fessa davos sut."
    }
   },
   {
