@@ -211,7 +211,7 @@ PC_JS = r"""
     row.appendChild(ck); BOX.appendChild(row);
     const sl = E("label", "pc-sendl"); sl.style.cssText = "display:block;margin-top:8px"; BOX.appendChild(sl);
     const sx = E("textarea", "pc-send"); sx.rows = 3; sx.style.cssText = "width:100%;box-sizing:border-box"; sx.spellcheck = false;
-    sx.oninput = () => { sx.dataset.dirty = "1"; }; sl.appendChild(sx);
+    sx.oninput = () => { sx.dataset.dirty = "1"; }; sx.id = "pc-send"; sl.htmlFor = "pc-send"; BOX.appendChild(sx);   // not inside the label (its text is set)
     BOX.appendChild(E("div", "mut pc-sendn"));
     const sr = E("div", "btns"), sv = E("button", "sec pc-sendsave"); sv.type = "button";
     sv.onclick = () => { delete sx.dataset.dirty; act({action: "senders", text: sx.value}); }; sr.appendChild(sv); BOX.appendChild(sr);
