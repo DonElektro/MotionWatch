@@ -137,14 +137,18 @@ window.MWCCX = window.MWCCX || (function () {
   }
   // ---- question cards -------------------------------------------------------------------------------------------------------------
   const lock = (c, on) => c.querySelectorAll("button,input,textarea").forEach(x => { x.disabled = on; });
+  const CARDS = {};                               // id -> card: the same card may stand twice (chat + at the robot, 639zzzzk_claude_zzzzzz_roboter)
+  function redraw(a, keep) { document.querySelectorAll(".ccq").forEach(x => { if (x.dataset.id === String(a.id) && x !== keep) x.replaceWith(card(a)); }); }
+  function mark(id, ans) { const a = CARDS[id]; if (!a || a.ans) return false; a.ans = ans; redraw(a, null); return true; }   // answered by voice
   async function answer(a, v, c) {
     if (X.busy()) { X.hint("⚠ " + T("Wait until Claude has answered.")); return; }
     lock(c, true);
-    const j = await X.ask("/api/claude/form", {id: a.id, answer: v});
+    const j = await X.ask("/api/claude/form", {id: a.id, answer: v, face: !!(window.MWFACE && MWFACE.on && MWFACE.on())});
     if (!j) { lock(c, false); return; }
-    a.ans = j.ans || {text: ""}; c.replaceWith(card(a));
+    a.ans = j.ans || {text: ""}; const n = card(a); c.replaceWith(n); redraw(a, n);
   }
   function card(a) {
+    if (a && a.id) CARDS[String(a.id)] = a;
     const done = !!a.ans, st = a.stage, title = String(a.title || ""), c = E("div", "ccq" + (done ? " done" : "")); c.dataset.id = String(a.id || ""); c.dataset.stage = String(st || "");
     if (st === "announce") {
       c.append(E("h4", "", "📋 " + T("Questionnaire: {title}").replace("{title}", title)),
@@ -197,7 +201,7 @@ window.MWCCX = window.MWCCX || (function () {
     (list || []).forEach(a => { if (a && a.k === "show") b.xb.appendChild(show(a)); else if (a && a.k === "form" && a.ok !== false) b.xb.appendChild(card(a)); });
     b.xb.hidden = !b.xb.childNodes.length;
   }
-  return {acts: acts, okU: okU};
+  return {acts: acts, okU: okU, show: show, card: card, mark: mark};
 })();
 """
 CLAUDE_ZEIGEN_PY = r'''
@@ -446,7 +450,8 @@ def ccz_show(j, a):
     names = [it["path"] if it.get("path") else it["name"] for it in got]
     ccf_act(j, k="show", items=got, cap=_ccz_clean(a.get("caption"), 200), ok=True, en="showed in the chat: " + ", ".join(names)[:300])
     log_event("web", "Chat with Claude: %d picture(s) / video(s) shown in the chat" % len(got))
-    msg = "Shown in the chat (the user sees %s; you do not see the pictures): %s." % ("it big" if len(got) == 1 else "a gallery of %d" % len(got), "; ".join(names))
+    kinds = ["%s (%s)" % (n, "video" if it.get("kind") == "video" else "camera picture now" if it.get("src") == "cam" else "picture") for n, it in zip(names, got)]
+    msg = "Shown in the chat (the user sees %s; you do not see the pictures): %s." % ("it big" if len(got) == 1 else "a gallery of %d" % len(got), "; ".join(kinds))
     if bad:
         msg += " Not shown: " + "; ".join(bad)[:400]
     return msg, False
