@@ -1378,7 +1378,7 @@ Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (
 - Routen: `/build/platten.zip`
 - nutzt: 639w_gehaeuse (_geh_bg_fetch, geh_base_name, geh_dl_page, geh_druck_dir …)
 
-### `639wd_gehaeuse_v6_beta.py` · 729 Zeilen
+### `639wd_gehaeuse_v6_beta.py` · 734 Zeilen
 Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP.
 - Funktionen: `zd_exec`, `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_std`, `_geh_page_v6`, `smalltv_routes`, `_help6`, `geh6_selftest`
 - Routen: `/build/gehaeuse_v6_beta.glb`, `/api/v6beta`, `/build/v6beta.zip`, `/build/v6beta/datei/<path:name>`

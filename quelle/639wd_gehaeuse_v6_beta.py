@@ -6,7 +6,8 @@
 # (simulator3d/inhalte/gehaeuse/v6_beta.json, werkstatt_v6.gd) – gleiche Auswahl, gleiche Reiter.
 #   * Auswahl: «5.4 (Standard)» ab Werk; die Wahl merkt nur dieser Browser (localStorage «mwbau-geh»), «Mein Bau» bleibt 5.x.
 #   * mw-v6standard (Besitzer 07.12.2026, VORBEREITET): steht in bau.json «gehaeuse_standard» id «v6» (GEH_BAU, 639v), ist v6 ab Werk
-#     gewählt und heisst «v6 (Standard)», 5.4 «5.4 (ältere Version)»; eine gemerkte Wahl dieses Browsers gilt weiter. Ohne den Block
+#     gewählt und heisst «v6 (Standard)», 5.4 «5.4 (ältere Version)»; eine früher gemerkte Wahl 5.4 wird EINMAL auf v6 umgestellt
+#     (F7, Besitzer 08.12.2026; localStorage «mwbau-geh-v6std»), danach gilt eine neue Wahl 5.4 wieder. Ohne den Block
 #     (bau.json 5.x) bleibt alles wie oben – der Wechsel steht nur in den Daten.
 #   * /build/gehaeuse_v6_beta.glb: das vereinfachte Modell, erst geladen, wenn v6 gewählt ist. NICHT in der Zusatz-ZIP (Ablage):
 #     im Repository die Datei in simulator3d/inhalte/gehaeuse/, sonst einmal vom Release (GEH6_GLB: Grösse + SHA-256), Cache.
@@ -290,7 +291,11 @@ Object.assign(I18N.de, S.de);
 const D = S.beta, PIN = S.pin, E6 = {}; (S.m3.teile || []).forEach(e => E6[e.id] = e);
 B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
 B.v6 = !!S.std;                                           // mw-v6standard: bau.json «gehaeuse_standard» = v6 -> v6 ab Werk
-try { const g = localStorage.getItem("mwbau-geh"); if (g === "v5" || g === "v6") B.v6 = g === "v6"; } catch (e) {}
+try {                                                     // F7 (Besitzer 08.12.2026): a remembered 5.4 switches ONCE to v6,
+  const g = localStorage.getItem("mwbau-geh");            // afterwards an own choice 5.4 stays («mwbau-geh-v6std» = done)
+  if (S.std && localStorage.getItem("mwbau-geh-v6std") !== "1") { localStorage.setItem("mwbau-geh-v6std", "1"); if (g) localStorage.setItem("mwbau-geh", "v6"); }
+  else if (g === "v5" || g === "v6") B.v6 = g === "v6";
+} catch (e) {}
 const V6T = (std, beta) => t(S.std ? std : beta);
 const mb = n => (Math.round(n / 1e5) / 10).toFixed(1).replace(".", gL() === "en" ? "." : ",");
 const pname = id => { const p = (D.teile || []).find(x => x.modell === id); return p ? p.nr + " " + gx(p.name) : gx((D.modell_namen || {})[id]) || id; };

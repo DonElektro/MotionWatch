@@ -67,7 +67,7 @@ und Tests lesen das. Ohne den Block (und mit `version` 5.x) ist alles wieder wie
 
 ---
 
-## 2. Offene Entscheide für den Besitzer
+## 2. Entscheide des Besitzers (08.12.2026: F1 A, F2 A, F3 6.0.0, F4 A – Sim-Nummer setzt der Koordinator, F5 A, F6 A, F7 B, F8 Fragebogen, F9 Folgeauftrag, F10 bleibt)
 
 **F1 – Was passiert mit v5 in der Werkstatt?**
 - **A (vorbereitet, Empfehlung):** Weiche bleibt; v6 vorne «v6 (Standard)», daneben «5.4 (ältere Version)» – alles von 5.4 (3D, Teile, Drucken, Montage, Varianten v5.1/5.2/5.3) bleibt ein Tippen entfernt.
@@ -97,9 +97,10 @@ und Tests lesen das. Ohne den Block (und mit `version` 5.x) ist alles wieder wie
 - **A (vorbereitet, Empfehlung):** wie jetzt: Vorabversion `geh6-beta-5` (gepinnt in MoveEye / Sim) – der Bausatz `geh-6.0.0` (latest) enthält denselben Inhalt.
 - B: eigener Tag (z. B. `geh6-6.0.0` oder Assets am Release `geh-6.0.0`) – dann Pin-Regel (`TAG_RE`, Selbsttest 639wd, Workflow «Gehäuse Beta») anpassen.
 
-**F7 – Wer früher «5.4» angetippt hat …**
-- **A (vorbereitet, Empfehlung):** bleibt auf 5.4 (eigene Wahl gilt; Browser `mwbau-geh`, Sim «Mein Bau» mit `geh_gewaehlt`). Wer nie gewählt hat, sieht v6.
-- B: einmalig alle auf v6 (neuer Schlüssel), danach gilt die neue Wahl.
+**F7 – Wer früher «5.4» angetippt hat …** → **entschieden 08.12.2026: B, umgesetzt**
+- A: bleibt auf 5.4.
+- **B (umgesetzt):** einmalig alle auf v6, danach darf man wieder 5.4 wählen und es bleibt. MoveEye: Browser-Merker
+  `mwbau-geh-v6std`; Simulator: «Mein Bau» `geh_v6std` (die frühere Zwischenlösung `geh_gewaehlt` ist ersetzt).
 
 **F8 – Bestelllisten der Pakete (Basis / Komplett / Autark)**
 - A (vorbereitet): v6-Gehäuseteile als eigene CSV zusätzlich; die Pakete enthalten weiter Teile, die nur 5.4 braucht (z. B. LED-Module Ø 18,8, deren MOSFET-/Vorwiderstands-Zeilen, Licht-Gruppe «an der Gabel»).

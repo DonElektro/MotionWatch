@@ -301,6 +301,14 @@ def browser(ns, ws, a, ok, beta, std=False):
                     pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info", timeout=90000)
                     pg.wait_for_timeout(500)
                     ok(not pg.evaluate("document.body.classList.contains('v6')"), name + ": Wahl 5.4 bleibt nach dem Neuladen (dieser Browser)")
+                    # F7 (Besitzer 08.12.2026): eine ALTE gemerkte Wahl 5.4 (vor dem Umstellen) wird einmal auf v6 umgestellt
+                    pg.evaluate("() => { localStorage.removeItem('mwbau-geh-v6std'); localStorage.setItem('mwbau-geh', 'v5'); }")
+                    pg.reload(wait_until="domcontentloaded")
+                    pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info", timeout=90000)
+                    ok(pg.evaluate("document.body.classList.contains('v6')") and pg.evaluate("() => localStorage.getItem('mwbau-geh') === 'v6' && localStorage.getItem('mwbau-geh-v6std') === '1'"),
+                       name + ": alte Wahl 5.4 einmal auf v6 umgestellt")
+                    pg.click("#g-case-v5")
+                    pg.wait_for_timeout(500)
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "mw_%s_1_5-4.png" % name))
                 pg.click("#g-case-v6")
