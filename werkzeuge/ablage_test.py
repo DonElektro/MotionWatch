@@ -40,7 +40,10 @@ AUSNAHMEN = {"4.20.0": (3.5, "neue Produktseite /info/ (Bildsatz B, Sim-Clip), e
              "4.22.0": (3.5, "Besucherseite /info/ v16 neu gepackt («Radar», Suche, Akku X1206), einmalig"),
              "4.23.0": (3.5, "Besucherseite /info/: Bildplätze für alle App-Karten (Beispielbilder), einmalig"),
              # VORSCHLAG Helfer 07.12.2026 (Einsendung funktionsliste-homepage) - gilt erst nach Freigabe Besitzer/Koordinator
-             "4.47.0": (3.5, "Besucherseite /info/: «Alle Funktionen» 473 Funktionen neu gepackt, einmalig")}
+             "4.47.0": (3.5, "Besucherseite /info/: «Alle Funktionen» 473 Funktionen neu gepackt, einmalig"),
+             # Koordinator 08.12.2026: neues 3D-Modell Gehäuse v6 (glb als base64 in der Zusatzdatei), je einmalig
+             "4.48.0": (3.5, "Gehäuse v6 Beta 5: 3D-Modell mit Lüfterhalter neu, einmalig"),
+             "4.51.0": (3.5, "Gehäuse v6 als Standard: 3D-Modell v6 neu, einmalig")}
 GERAETE_MAX = 64 * 1024 * 1024      # ZD_MAX_BYTES in part 397 since the first data zip (926d265)
 
 
