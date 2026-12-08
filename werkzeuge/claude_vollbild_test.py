@@ -10,7 +10,9 @@ SVG über das Datei-Werkzeug (backpack_write, input_json_delta in Stücken), ein
      × / ⛶ / Esc zurück, Neuladen bleibt im Vollbild; /claude/voll startet im Vollbild, × führt zu /claude; Mehr-Zeile in
      «Unterwegs» nach «Karte»; keine JS-Fehler. Kein Auto-Blättern: nur das eigene Senden springt ans Ende, «↓ Neue Antwort»
      solange unten Neues ist (auch im Vollbild). 👁 Live-Vorschau: das SVG wächst Stück für Stück (Werkzeug und ```svg), am Ende
-     das fertige Bild, nur als <img> aus einem Blob (kein Skript), HTML nur im iframe sandbox="", 👁 aus = gemerkt. --bilder ORDNER.
+     das fertige Bild, nur als <img> aus einem Blob (kein Skript), HTML nur im iframe sandbox="", 👁 aus = gemerkt. Eingabe
+     (Besitzer 08.12.2026): Textzeile in voller Breite über der Knopfreihe 📎 🎙 🙂 ⛶ … ➤, wächst bis 5 Zeilen, dann blättert sie;
+     ⛶ unten schaltet Vollbild; über der iPhone-Tastatur (visualViewport); Roboter (Gesicht-Modus) gleich. --bilder ORDNER.
 
   python3 werkzeuge/claude_vollbild_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
@@ -240,6 +242,78 @@ def blaettern(pg, name):
     ok(pg.evaluate("() => document.getElementById('cc-newbtn').hidden"), "%s: unten = kein Knopf" % name)
 
 
+def eingabe_mass(pg):
+    return pg.evaluate("""() => { const v = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
+        const q = document.getElementById('cc-q'), row = document.getElementById('cc-row'), w = document.querySelector('.cc-in-w'), cin = document.querySelector('.cc-in');
+        const qr = q.getBoundingClientRect(), rr = row.getBoundingClientRect(), wr = w.getBoundingClientRect(), cs = getComputedStyle(w), ir = cin.getBoundingClientRect();
+        const btn = [...row.querySelectorAll('button')].filter(v).map(b => b.id), fi = document.getElementById('cc-full-in');
+        const inner = wr.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        return {btn: btn, qw: Math.round(qr.width), inner: Math.round(inner), rw: Math.round(rr.width), qbot: Math.round(qr.bottom), rtop: Math.round(rr.top),
+                qh: Math.round(qr.height), ov: getComputedStyle(q).overflowY, sh: q.scrollHeight, ch: q.clientHeight, fin: v(fi), inrow: !!fi && fi.parentNode === row,
+                fip: fi ? fi.getAttribute('aria-pressed') : '', fit: fi ? fi.title : '', fil: fi ? fi.getAttribute('aria-label') : '',
+                inb: Math.round(ir.bottom), inr: Math.round(ir.right), h: innerHeight, w: innerWidth, sw: document.documentElement.scrollWidth,
+                full: document.documentElement.classList.contains('cc-full'), face: document.documentElement.classList.contains('cc-face-on')}; }""")
+
+
+def eingabe(pg, name, bilder, wo):
+    """the input (owner 08.12.2026): text line in its own row in full width above the buttons 📎 🎙 🙂 ⛶ … ➤; grows up to 5 lines"""
+    m = eingabe_mass(pg)
+    b = m["btn"]
+    ok(m["fin"] and m["inrow"] and b and b[0] == "cc-clip" and b[-1] == "cc-go" and b[-2] == "cc-full-in"
+       and b == [x for x in ("cc-clip", "cc-mic", "cc-face-in", "cc-full-in", "cc-go") if x in b],
+       "%s %s: Knopfreihe unten 📎 🎙 🙂 ⛶ … ➤ %s" % (name, wo, b))
+    ok(abs(m["qw"] - m["inner"]) <= 2 and abs(m["rw"] - m["inner"]) <= 2 and m["qbot"] <= m["rtop"],
+       "%s %s: Textzeile in voller Breite über der Knopfreihe %s" % (name, wo, m))
+    ok(m["sw"] <= m["w"] and m["inr"] <= m["w"] and abs(m["inb"] - m["h"]) <= 2, "%s %s: kein Überlauf, Eingabe unten %s" % (name, wo, m))
+    hs = []
+    for n in (1, 2, 3, 5, 9):
+        pg.locator("#cc-q").fill("\n".join("Zeile %d" % k for k in range(1, n + 1)))
+        pg.wait_for_timeout(80)
+        hs.append(eingabe_mass(pg))
+    h = [x["qh"] for x in hs]
+    ok(h[0] <= 50 and h[0] < h[1] < h[2] < h[3] and abs(h[4] - h[3]) <= 2 and hs[3]["ov"] == "hidden",
+       "%s %s: Textzeile wächst bis 5 Zeilen %s" % (name, wo, h))
+    ok(hs[4]["ov"] == "auto" and hs[4]["sh"] > hs[4]["ch"] + 20, "%s %s: ab 6 Zeilen blättert man im Feld %s" % (name, wo, hs[4]))
+    ok(hs[4]["qbot"] <= hs[4]["rtop"] and abs(hs[4]["inb"] - hs[4]["h"]) <= 2, "%s %s: die grosse Textzeile bleibt über den Knöpfen" % (name, wo))
+    pg.screenshot(path=os.path.join(bilder, "claude_eingabe_%s_%s_5zeilen.png" % (name, wo)))
+    pg.locator("#cc-q").fill("")
+    pg.wait_for_timeout(80)
+    ok(eingabe_mass(pg)["qh"] == h[0], "%s %s: leer = wieder eine Zeile" % (name, wo))
+    # iPhone keyboard (visualViewport, as far as testable): the input stays above it
+    r = pg.evaluate("""() => { const kb = MWCC.kbFix({height: innerHeight - 300, offsetTop: 0}), a = document.querySelector('.cc-in').getBoundingClientRect().bottom;
+        const k0 = MWCC.kbFix({height: innerHeight, offsetTop: 0}), b = document.querySelector('.cc-in').getBoundingClientRect().bottom;
+        return {kb: kb, a: Math.round(a), k0: k0, b: Math.round(b), h: innerHeight}; }""")
+    ok(r["kb"] == 300 and abs(r["a"] - (r["h"] - 300)) <= 2 and r["k0"] == 0 and abs(r["b"] - r["h"]) <= 2,
+       "%s %s: über der Tastatur (visualViewport) %s" % (name, wo, r))
+
+
+def eingabe_alle(pg, name, bilder):
+    """normal, ⛶ below = full screen, robot (face mode): the same layout"""
+    pg.evaluate("() => window.scrollTo(0, 0)")
+    eingabe(pg, name, bilder, "normal")
+    pg.screenshot(path=os.path.join(bilder, "claude_eingabe_%s_normal.png" % name))
+    pg.locator("#cc-full-in").click(); pg.wait_for_timeout(500)
+    m = eingabe_mass(pg)
+    ok(m["full"] and m["fip"] == "true" and m["fit"] == "Vollbild verlassen" and m["fil"] == "Vollbild verlassen"
+       and pg.locator("#cc-full").get_attribute("aria-pressed") == "true", "%s: ⛶ unten → Vollbild, «Vollbild verlassen» %s" % (name, m))
+    eingabe(pg, name, bilder, "voll")
+    pg.screenshot(path=os.path.join(bilder, "claude_eingabe_%s_vollbild.png" % name))
+    pg.locator("#cc-full-in").click(); pg.wait_for_timeout(500)
+    m = eingabe_mass(pg)
+    ok(not m["full"] and m["fip"] == "false" and m["fit"] == "Vollbild", "%s: ⛶ unten nochmals → zurück %s" % (name, m))
+    pg.wait_for_function("() => !document.getElementById('cc-face-in').hidden", timeout=10000)
+    pg.locator("#cc-face-in").click(); pg.wait_for_timeout(700)
+    ok(eingabe_mass(pg)["face"], "%s: 🙂 → Roboter (Gesicht-Modus)" % name)
+    eingabe(pg, name, bilder, "roboter")
+    pg.screenshot(path=os.path.join(bilder, "claude_eingabe_%s_roboter.png" % name))
+    pg.locator("#cc-full-in").click(); pg.wait_for_timeout(500)
+    ok(eingabe_mass(pg)["full"], "%s: Roboter – ⛶ unten schaltet Vollbild" % name)
+    pg.screenshot(path=os.path.join(bilder, "claude_eingabe_%s_roboter_vollbild.png" % name))
+    pg.locator("#cc-full-in").click(); pg.wait_for_timeout(400)
+    pg.locator("#cc-face-in").click(); pg.wait_for_timeout(500)
+    ok(not eingabe_mass(pg)["face"] and not eingabe_mass(pg)["full"], "%s: zurück zum Chat" % name)
+
+
 bilder_g = [""]
 
 
@@ -262,6 +336,7 @@ def teil_b(base, cl, bilder):
             K.weg(pg)
             z = zustand(pg)
             ok(not z["full"] and z["hdr"] and z["fb"] and not z["x"] and z["title"] == "Vollbild", "%s: normal mit Kopf, ⛶ «Vollbild» %s" % (name, z))
+            eingabe_alle(pg, name, bilder)
             pg.locator("#cc-full").click(); pg.wait_for_timeout(500)
             z = zustand(pg)
             ok(z["full"] and not z["hdr"] and not z["back"] and not z["tools"] and z["x"] and z["pressed"] == "true",

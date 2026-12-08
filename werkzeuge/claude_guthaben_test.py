@@ -3,7 +3,8 @@
 
   Chat «Chatten mit Claude»: «💰 $3.20 von $4.00 · 80 %» mit Balken, gut lesbar (Schrift = Textfarbe, nicht Link-Blau) in Hell und Dunkel.
   Statusleiste der Hauptseite: Feld «💰 80 %» mit Mini-Balken, antippen öffnet den Chat, nur für den Administrator, ohne Budget nicht da.
-  Farben: grün ≥ 30 %, gelb < 30 %, rot < 10 % (bei 80 / 25 / 5 %); Aufladen (Guthaben steigt deutlich) setzt 100 % neu.
+  100 % = Monatsbudget (Besitzer 08.12.2026): «$3.20 von $4.00 übrig · 80 %»; Farben: grün ≥ 30 %, gelb < 30 %, rot < 10 %
+  (80 / 30 / 29 / 10 / 9 %); höheres Budget = Balken folgt sofort (keine «Aufladung» mehr). 61.42 von 190 = 32 %: Selbsttest von ck_gauge.
   Handy 390 × 844: kein waagrechter Überlauf.
 
   python3 werkzeuge/claude_guthaben_test.py [--datei X.py] [--bilder ORDNER]
@@ -68,7 +69,11 @@ def main():
         ok(abs(v["ck"]["spent"] - 0.8) < 1e-6 and v["ck"]["full"] is None, "ohne Budget: kein Guthaben bekannt (%s)" % v.get("ck"))
         budget(4.8)
         v = api("/api/cloud/kosten?kurz=1")[1]["ck"]
-        ok(v["full"] == 4.0 and v["gpct"] == 100 and v["lvl"] == "g", "erster Wert = 100 %% (%s)" % v)
+        ok(v["full"] == 4.8 and v["gpct"] == 83 and v["lvl"] == "g", "100 %% = Budget: $4.00 von $4.80 = 83 %% (%s)" % v)
+        for b, pct, lv in ((0.8 / 0.7, 30, "g"), (0.8 / 0.71, 29, "y"), (0.8 / 0.9, 10, "y"), (0.8 / 0.91, 9, "r")):
+            budget(round(b, 4))
+            v = api("/api/cloud/kosten?kurz=1")[1]["ck"]
+            ok(v["gpct"] == pct and v["lvl"] == lv and v["full"] == round(b, 4), "Grenze %d %% → %s (%s)" % (pct, lv, v))
         c, g = api("/api/cloud/kosten?kurz=1", None, "gast", "gast-pw-123")
         ok(c == 403 and "full" not in g, "Gast: Guthaben gesperrt (%d)" % c)
         from playwright.sync_api import sync_playwright
@@ -99,13 +104,13 @@ def main():
                 return pg.evaluate(JS_HEAD)
 
             ctx, pg, errs = ctx_for("admin", K.PW)
-            # 80 % (green), 25 % (yellow), 5 % (red): the budget goes down, the 100 % (4.00) stays
-            for b, left, pct, lv, cls in ((4.0, "$3.20", 80, "grn", "badge ck-g"), (1.8, "$1.00", 25, "yel", "badge ck-y"), (1.0, "$0.20", 5, "red", "badge ck-r")):
+            # 80 % (green), 20 % (yellow), 9 % (red): 100 % = the budget per month, 0.80 spent
+            for b, left, pct, lv, cls in ((4.0, "$3.20", 80, "grn", "badge ck-g"), (1.0, "$0.20", 20, "yel", "badge ck-y"), (0.88, "$0.08", 9, "red", "badge ck-r")):
                 budget(b)
-                x = chat(pg, "%s von $4.00 · %d %%" % (left, pct))
+                x = chat(pg, "%s von $%.2f übrig · %d %%" % (left, b, pct))
                 ok(x["bar"] == "%d%%" % pct and x["bg"] == x[lv] and x["fg"] == x["want"] and x["href"] == "/claude/kosten" and x["sw"] <= 390,
                    "Chat %d %%: «%s», Balken %s, Farbe %s, Schrift = Textfarbe" % (pct, x["txt"][:60], x["bar"], lv))
-                if pct == 5:
+                if pct == 9:
                     ok("Über 80 %" in x["txt"], "rot: bestehende Warnung «Über 80 % des Budgets verbraucht» dabei")
                 if pct == 80:
                     pg.screenshot(path=os.path.join(a.bilder, "guthaben_chat_handy_dunkel.png"))
@@ -113,10 +118,10 @@ def main():
                     y = pg.evaluate(JS_CHIP)
                     ok(y["fg"] == y["want"] and y["fg"] != x["fg"], "Hell: Schrift = Textfarbe (%s)" % y["fg"])
                     pg.screenshot(path=os.path.join(a.bilder, "guthaben_chat_handy_hell.png"))
-                if pct == 5:
+                if pct == 9:
                     pg.screenshot(path=os.path.join(a.bilder, "guthaben_chat_handy_rot.png"))
                 h = head(pg, "💰\u202f%d\u202f%%" % pct)
-                ok(h["vis"] and h["cls"].startswith(cls) and h["fg"] == h[lv] and h["bar"] == "%d%%" % pct and "$4.00" in h["title"] and h["sw"] <= 390
+                ok(h["vis"] and h["cls"].startswith(cls) and h["fg"] == h[lv] and h["bar"] == "%d%%" % pct and ("$%.2f übrig" % b) in h["title"] and h["sw"] <= 390
                    and h["right"] <= 390 and h["chipsH"] < 70,
                    "Statusleiste %d %%: «%s» %s, Mini-Balken %s, kein Überlauf (%d px) %s" % (pct, h["txt"].strip(), h["cls"], h["bar"], h["sw"], {k: h[k] for k in ("fg", lv, "right", "chipsH", "vis")}))
                 if pct == 80:
@@ -130,13 +135,13 @@ def main():
                         pg.click("#mwb-sum"); pg.wait_for_function("() => !document.body.classList.contains('mwb-sum-open')", timeout=5000)
                     pg.click("#b-ck"); pg.wait_for_url("**/claude", timeout=10000)
                     ok(True, "Statusleiste: antippen öffnet den Chat")
-            # top-up: the credit rises clearly -> the new value is 100 %
+            # a higher budget: the bar follows at once (no «top-up» any more)
             budget(10.8)
-            x = chat(pg, "$10.00 von $10.00 · 100 %")
-            ok(x["bar"] == "100%" and x["bg"] == x["grn"], "Aufladen: neuer Wert = 100 %% grün («%s»)" % x["txt"][:50])
-            budget(10.2)
-            x = chat(pg, "$9.40 von $10.00 · 94 %")
-            ok(True, "danach gilt $10.00 als 100 %% («%s»)" % x["txt"][:50])
+            x = chat(pg, "$10.00 von $10.80 übrig · 93 %")
+            ok(x["bar"] == "93%" and x["bg"] == x["grn"], "höheres Budget: 93 %% grün («%s»)" % x["txt"][:50])
+            budget(1.0)
+            x = chat(pg, "$0.20 von $1.00 übrig · 20 %")
+            ok(x["bar"] == "20%" and x["bg"] == x["yel"], "tieferes Budget: 20 %% gelb, nichts gemerkt («%s»)" % x["txt"][:50])
             # no budget -> no known credit: no field in the status bar, no bar in the chat
             budget(0)
             pg.goto(base + "/", wait_until="domcontentloaded")

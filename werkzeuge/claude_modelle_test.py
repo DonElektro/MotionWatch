@@ -8,7 +8,7 @@ POST /v1/messages (Stream, merkt das Modell). Auf Wunsch antwortet /v1/models mi
      zweite Anfrage), Datei 0600 ohne Schlüssel, nach 24 h neu, Ausfall -> alte Liste bzw. bekannte Namen (Kostentabelle), anderer
      Schlüssel = neu holen, OpenAI-Format, Texte 5 Sprachen.
   B) über HTTP (+ --browser 390 px / PC): Auswahl im Chat mit Preis, Wahl pro Gespräch, «Anderes …» -> eigenes Textfeld, neues
-     Gespräch = Modell der Einstellungen, die Frage geht mit dem gewählten Modell; Eingabezeile: 🙂 zwischen 🎙 und Textfeld schaltet
+     Gespräch = Modell der Einstellungen, die Frage geht mit dem gewählten Modell; Eingabezeile: 🙂 zwischen 🎙 und ⛶ (Textzeile darüber, 08.12.2026) schaltet
      das Gesicht (synchron mit 🙂 im Kopf), 390 px ohne Überlauf; keine JS-Fehler.
 
   python3 werkzeuge/claude_modelle_test.py [--datei X.py] [--browser] [--bilder ORDNER]
@@ -221,15 +221,15 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.reload(wait_until="domcontentloaded")
                     pg.wait_for_function("() => document.querySelectorAll('#cc-model-sel option').length >= 5", timeout=30000); K.weg(pg)
                     pg.screenshot(path=os.path.join(bilder, "modelle_%s.png" % name))
-                    # ---- 🙂 in the input row: between 🎙 and the text field, synchronous with 🙂 in the head, no overflow at 390 px
+                    # ---- 🙂 in the row of buttons below the text line (08.12.2026): between 🎙 and ⛶, synchronous with 🙂 in the head, no overflow at 390 px
                     pg.evaluate("() => { document.getElementById('cc-mic').hidden = false; }")
-                    row = pg.evaluate("""() => { const f = document.getElementById('cc-form'), ids = [...f.children].filter(e => !e.hidden && getComputedStyle(e).display !== 'none').map(e => e.id);
+                    row = pg.evaluate("""() => { const f = document.getElementById('cc-row'), ids = [...f.children].filter(e => !e.hidden && getComputedStyle(e).display !== 'none').map(e => e.id);
                         const q = document.getElementById('cc-q').getBoundingClientRect(), b = document.getElementById('cc-face-in').getBoundingClientRect(),
                               c = document.getElementById('cc-clip').getBoundingClientRect();
                         return {ids: ids, qw: q.width, bw: b.width, bh: b.height, cw: c.width, ch: c.height, right: Math.max(...[...f.children].map(e => e.getBoundingClientRect().right)),
                                 fr: f.getBoundingClientRect().right, sw: document.documentElement.scrollWidth}; }""")
-                    ok(row["ids"][:4] == ["cc-clip", "cc-mic", "cc-face-in", "cc-q"] and abs(row["bw"] - row["cw"]) < 1 and abs(row["bh"] - row["ch"]) < 1,
-                       "%s: 🙂 zwischen 🎙 und Textfeld, gleich gross wie 📎: %s" % (name, row))
+                    ok(row["ids"][:4] == ["cc-clip", "cc-mic", "cc-face-in", "cc-full-in"] and abs(row["bw"] - row["cw"]) < 1 and abs(row["bh"] - row["ch"]) < 1,
+                       "%s: 🙂 zwischen 🎙 und ⛶, gleich gross wie 📎: %s" % (name, row))
                     ok(row["right"] <= row["fr"] + 1 and row["sw"] <= vp["width"] and row["qw"] >= 100, "%s: Zeile ohne Überlauf, Textfeld %d px" % (name, row["qw"]))
                     pg.click("#cc-face-in")
                     pg.wait_for_function("() => document.documentElement.classList.contains('cc-face-on')", timeout=5000)

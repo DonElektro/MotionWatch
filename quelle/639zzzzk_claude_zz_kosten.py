@@ -551,46 +551,26 @@ def ck_brief(s=None):
     b = {"budget": s["budget"], "left": s["left"], "spent": s["spent"]["all"], "pct": s["pct"], "warn": s["warn"], "out": s["out"], "unk": s["unk"],
          "armed": s["armed"], "rate": s["rate"]}
     try:
-        b.update(ck_gauge(s["left"]))
+        b.update(ck_gauge(s["left"], s["budget"]))
     except Exception:
         pass
     return b
 
 
-# ---- the credit gauge (Besitzer 07.12.2026): 100 % = the credit after the last top-up -------------------------------------------
-# MoveEye notices a top-up itself: the credit (budget left) rises clearly over the last value (new period, a higher budget) -> the
-# new value is 100 %; the first value is 100 %. Kept in cloud_kosten.json («full», on the device, kept at updates; not VOLATILE).
-CK_TOPUP_USD = 0.50                                        # «clearly»: at least 50 cents ...
-CK_TOPUP_PART = 0.02                                       # ... and at least 2 % of the old 100 %
-
-
-def ck_gauge(left, now=None):
-    """the credit -> {"full": USD of 100 % (None without a budget), "gpct": 0-100, "lvl": "g" (>= 30 %) / "y" (< 30 %) / "r" (< 10 %)}"""
-    if left is None:
+# ---- the credit gauge (Besitzer 07.12.2026, 100 % = budget: Besitzer 08.12.2026): 100 % = the budget per month of «Cloud costs»,
+# the bar = left / budget (like the page «Cloud costs»). Without a budget (0 = no limit) no bar. The old «top-up» logic (100 % = the
+# credit after the last top-up) is gone; an old «full» in cloud_kosten.json is simply not read any more.
+def ck_gauge(left, budget=None):
+    """the credit -> {"full": USD of 100 % = budget (None without a budget), "gpct": 0-100, "lvl": "g" (>= 30 %) / "y" (< 30 %) / "r" (< 10 %)}"""
+    try:
+        B = float(budget if budget is not None else CFG.get("cloud_budget_usd") or 0)
+    except (TypeError, ValueError):
+        B = 0.0
+    if left is None or B <= 0:
         return {"full": None, "gpct": None, "lvl": ""}
-    x = round(max(0.0, float(left)), 4)
-    ch = False
-    with CK["lock"]:
-        d = ck_load()
-        g = d.get("full") if isinstance(d.get("full"), dict) else None
-        try:
-            full, last = float(g["usd"]), float(g.get("last", g["usd"]))
-        except (TypeError, KeyError, ValueError):
-            full = last = None
-        if full is None or full <= 0:
-            g = {"usd": x, "last": x, "t": int(now or time.time())}; ch = True
-        else:
-            if x > last + max(CK_TOPUP_USD, CK_TOPUP_PART * full) or x > full:
-                g = dict(g, usd=x, t=int(now or time.time())); ch = True
-            if abs(x - last) >= 0.0001:
-                g = dict(g, last=x); ch = True
-        d["full"] = g
-        full = float(g["usd"])
-    if ch:
-        ck_save()
-    p = int(round(100.0 * x / full)) if full > 0 else 0
-    p = max(0, min(100, p))
-    return {"full": round(full, 4), "gpct": p, "lvl": "r" if p < 10 else "y" if p < 30 else "g"}
+    x = max(0.0, float(left))
+    p = max(0, min(100, int(round(100.0 * x / B))))
+    return {"full": round(B, 4), "gpct": p, "lvl": "r" if p < 10 else "y" if p < 30 else "g"}
 
 
 # ---- history and settings ----------------------------------------------------------------------------------------------------------
@@ -870,9 +850,9 @@ CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head{display:inlin
     if (j && j.ok && anchor) {
       const c = j.ck, gauge = c.budget > 0 && c.left != null && c.full != null, lv = gauge ? c.lvl : "";
       if (!el) { el = document.createElement("a"); el.id = "ck-chip"; el.href = "/claude/kosten"; anchor.after(el); }
-      // credit gauge (07.12.2026): «💰 $79.71 of $100.00 · 80 %» and a bar; 100 % = the credit after the last top-up
+      // credit gauge (07.12.2026, 08.12.2026): «💰 $61.42 of $190.00 left · 32 %» and a bar; 100 % = the budget per month
       const txt = (c.out ? "⛔ " + t("Budget used up") + (c.armed ? " · ✓ 1×" : "") + " · " : "")
-        + (gauge ? (c.out ? "" : "💰 ") + usd(c.left) + " " + t("of") + " " + usd(c.full) + " · " + c.gpct + " %" : c.out ? "" : "💰 " + usd(c.spent) + " " + t("this month"));
+        + (gauge ? (c.out ? "" : "💰 ") + usd(c.left) + " " + t("of") + " " + usd(c.full) + " " + t("left") + " · " + c.gpct + " %" : c.out ? "" : "💰 " + usd(c.spent) + " " + t("this month"));
       el.className = "cc-chip" + (gauge ? " ck-g " + lv : "");
       el.textContent = ""; const ln = document.createElement("span"); ln.className = "ck-gt"; ln.textContent = txt.replace(/ · $/, ""); el.appendChild(ln);
       if (gauge) { const bar = document.createElement("span"), f = document.createElement("b"); bar.className = "ck-gb"; f.style.width = c.gpct + "%"; bar.appendChild(f); el.appendChild(bar);
@@ -946,7 +926,7 @@ CK_HEAD_JS = """<style>#b-ck{align-items:center;gap:5px;white-space:nowrap}#b-ck
     b.textContent = "💰";                                       // «💰 80 %» (narrow spaces) and the mini bar
     const n = document.createElement("span"), m = document.createElement("i"), f = document.createElement("b"); n.className = "ck-n"; n.textContent = "\u202f" + c.gpct + "\u202f%";
     m.className = "ck-mb"; f.style.width = c.gpct + "%"; m.appendChild(f); b.append(n, m);
-    b.title = t("API credit") + ": " + usd(c.left) + " " + t("of") + " " + usd(c.full) + " · " + c.gpct + " %";
+    b.title = t("API credit") + ": " + usd(c.left) + " " + t("of") + " " + usd(c.full) + " " + t("left") + " · " + c.gpct + " %";
     b.setAttribute("aria-label", b.title);
   }
   function go() { location.href = "/claude"; }
@@ -1099,9 +1079,9 @@ _HELP_CK = {
            'ist die Rechnung des Dienstes. Spracherkennung in der Cloud wird nicht gezählt.</li>'
            '<li><b>Wo:</b> im Chat-Kopf «💰 $3.20 von $10.00 · 32 %» (antippen) oder Mehr → «💰 Cloud-Kosten» im Fenster; die Seite zeigt verbraucht / Rest in USD und ungefähr CHF '
            'und den Verlauf. Nur der Administrator.</li>'
-           '<li><b>Guthaben-Balken:</b> mit Budget zeigt der Chat «💰 $79.71 von $100.00 · 80 %» mit Balken, die Statusleiste oben «💰 80 %» (antippen öffnet '
-           'den Chat; nur der Administrator). 100 % = Guthaben nach der letzten Aufladung: steigt das Guthaben deutlich (neuer Zeitraum, höheres Budget), gilt der '
-           'neue Wert als 100 %. Grün ab 30 %, gelb unter 30 %, rot unter 10 %. Ohne Budget kein Balken.</li>'
+           '<li><b>Guthaben-Balken:</b> mit Budget zeigt der Chat «💰 $79.71 von $100.00 übrig · 80 %» mit Balken, die Statusleiste oben «💰 80 %» (antippen öffnet '
+           'den Chat; nur der Administrator). 100 % = Monatsbudget (Einstellung «Budget»), z. B. «$61.42 von $190.00 übrig · 32 %» – '
+           'gleich wie die Seite «Cloud-Kosten». Grün ab 30 %, gelb unter 30 %, rot unter 10 %. Ohne Budget kein Balken.</li>'
            '<li><b>Budget:</b> pro Monat in USD (0 = ohne Grenze, ab Werk), Stichtag 1–28: ab diesem Tag ist es wieder voll. Bei 80 % eine Push-Nachricht und der '
            'Chat-Kopf wird rot; bei 0 schicken Chat und Blinki nichts mehr in die Cloud (Blinki antwortet offline oder mit der Anleitung). «⏭ Eine Anfrage '
            'erlauben» gilt für die nächste Frage (10 Min.) und steht im Protokoll.</li>'
@@ -1116,9 +1096,9 @@ _HELP_CK = {
            'recognition in the cloud is not counted.</li>'
            '<li><b>Where:</b> in the head of the chat «💰 $3.20 of $10.00 · 32 %» (tap it) or More → «💰 Cloud costs» in the window; the page shows used / left in USD and '
            'roughly CHF and the history. Administrator only.</li>'
-           '<li><b>Credit bar:</b> with a budget the chat shows «💰 $79.71 of $100.00 · 80 %» with a bar, the status bar at the top «💰 80 %» (tap it to open '
-           'the chat; administrator only). 100 % = the credit after the last top-up: when the credit rises clearly (new period, higher budget), the new value is '
-           '100 %. Green from 30 %, yellow below 30 %, red below 10 %. Without a budget no bar.</li>'
+           '<li><b>Credit bar:</b> with a budget the chat shows «💰 $79.71 of $100.00 left · 80 %» with a bar, the status bar at the top «💰 80 %» (tap it to open '
+           'the chat; administrator only). 100 % = the budget per month (setting «Budget»), e.g. «$61.42 of $190.00 left · 32 %» – '
+           'the same as the page «Cloud costs». Green from 30 %, yellow below 30 %, red below 10 %. Without a budget no bar.</li>'
            '<li><b>Budget:</b> per month in USD (0 = no limit, the default), budget day 1–28: from this day it is full again. At 80 % a push message and the head '
            'of the chat turns red; at 0 Chat and Blinki send nothing more to the cloud (Blinki answers offline or with the manual). «⏭ Allow one more request» '
            'is for the next question (10 min) and is logged.</li>'
@@ -1133,8 +1113,8 @@ _HELP_CK = {
            '<li>Budget par mois en USD (0 = sans limite), jour de référence 1–28. À 80 % un message push ; à 0 plus aucune requête au cloud (Blinki répond hors ligne). '
            'L’administrateur peut autoriser une requête (10 min, journalisé). Prix standard d’Anthropic (5.12.2026) – à vérifier ; sans prix : «inconnu», jamais 0.</li>'
            '<li>Données seulement sur l’appareil, conservées lors des mises à jour. Administrateur seulement.</li>'
-           '<li>Barre du crédit : avec un budget, la discussion montre «💰 $79.71 sur $100.00 · 80 %» avec une barre, la barre d’état en haut «💰 80 %» (toucher '
-           'ouvre la discussion). 100 % = crédit après la dernière recharge (s’il monte nettement, la nouvelle valeur vaut 100 %). Vert dès 30 %, jaune sous 30 %, rouge sous 10 %.</li>'
+           '<li>Barre du crédit : avec un budget, la discussion montre «💰 $79.71 sur $100.00 restant · 80 %» avec une barre, la barre d’état en haut «💰 80 %» (toucher '
+           'ouvre la discussion). 100 % = budget mensuel (p. ex. « $61.42 sur $190.00 restant · 32 % »). Vert dès 30 %, jaune sous 30 %, rouge sous 10 %.</li>'
            '</ul></section>\n'),
     "it": ('<section id="cloud-kosten" data-icon="💰"><h2>Costi del cloud e budget</h2><ul>'
            '<li>La chat con Claude e Blinki nel cloud usano la stessa chiave e costano denaro. MoveEye stima ogni risposta dai token («usage») e da un listino – '
@@ -1142,8 +1122,8 @@ _HELP_CK = {
            '<li>Budget al mese in USD (0 = senza limite), giorno di riferimento 1–28. All’80 % un messaggio push; a 0 nessuna richiesta al cloud (Blinki risponde offline). '
            'L’amministratore può consentire una richiesta (10 min, registrata). Prezzi standard di Anthropic (5.12.2026) – da verificare; senza prezzo: «sconosciuto», mai 0.</li>'
            '<li>Dati solo sul dispositivo, conservati negli aggiornamenti. Solo amministratore.</li>'
-           '<li>Barra del credito: con un budget la chat mostra «💰 $79.71 di $100.00 · 80 %» con una barra, la barra di stato in alto «💰 80 %» (toccare apre '
-           'la chat). 100 % = credito dopo l’ultima ricarica (se sale nettamente, il nuovo valore vale 100 %). Verde da 30 %, giallo sotto 30 %, rosso sotto 10 %.</li>'
+           '<li>Barra del credito: con un budget la chat mostra «💰 $79.71 di $100.00 rimanenti · 80 %» con una barra, la barra di stato in alto «💰 80 %» (toccare apre '
+           'la chat). 100 % = budget mensile (p. es. «$61.42 di $190.00 rimanenti · 32 %»). Verde da 30 %, giallo sotto 30 %, rosso sotto 10 %.</li>'
            '</ul></section>\n'),
     "rm": ('<section id="cloud-kosten" data-icon="💰"><h2>Custs dal cloud e budget</h2><ul>'
            '<li>Il chat cun Claude e Blinki en il cloud dovran la medema clav e custan daners. MoveEye stima mintga resposta a basa dals tokens («usage») e d’ina glista '
@@ -1151,8 +1131,8 @@ _HELP_CK = {
            '<li>Budget per mais en USD (0 = senza limit), di da referenza 1–28. Tar 80 % in messadi push; tar 0 nagins dumondas pli al cloud (Blinki respunda offline). '
            'L’administratur po permetter ina dumonda (10 min, protocollà). Pretschs standard dad Anthropic (5.12.2026) – controllar; senza pretsch: «nunenconuschent», mai 0.</li>'
            '<li>Datas mo sin l’apparat, restan tar actualisaziuns. Mo administratur.</li>'
-           '<li>Barra dal credit: cun in budget mussa il chat «💰 $79.71 da $100.00 · 80 %» cun ina barra, la barra da status sura «💰 80 %» (tutgar avra il '
-           'chat). 100 % = credit suenter l’ultima chargiada (sch’el crescha cleramain, vala la nova valur sco 100 %). Verd a partir da 30 %, mellen sut 30 %, cotschen sut 10 %.</li>'
+           '<li>Barra dal credit: cun in budget mussa il chat «💰 $79.71 da $100.00 restant · 80 %» cun ina barra, la barra da status sura «💰 80 %» (tutgar avra il '
+           'chat). 100 % = budget mensil (p. ex. «$61.42 da $190.00 restant · 32 %»). Verd a partir da 30 %, mellen sut 30 %, cotschen sut 10 %.</li>'
            '</ul></section>\n'),
 }
 
@@ -1188,10 +1168,10 @@ def ck_selftest():
         CK.update(file=os.path.join(tmp, "k.json"), data=None, armed=None)
         CFG.update({k: v for k, v in CK_DEF.items()})
         CFG.update(cloud_budget_usd=1.0, cloud_budget_day=15)
-        g = ck_gauge(50.0)
-        assert g["full"] == 50 and g["gpct"] == 100 and g["lvl"] == "g", "credit gauge: the first value is 100 %"
-        assert ck_gauge(12.0)["lvl"] == "y" and ck_gauge(4.0)["lvl"] == "r" and ck_gauge(4.3)["full"] == 50, "credit gauge: colours, a small rise is no top-up"
-        assert ck_gauge(80.0) == {"full": 80, "gpct": 100, "lvl": "g"} and ck_gauge(None)["full"] is None, "credit gauge: a top-up is the new 100 %"
+        assert ck_gauge(61.42, 190.0) == {"full": 190.0, "gpct": 32, "lvl": "g"}, "credit gauge: 100 % = the budget (61.42 of 190 = 32 %)"
+        assert ck_gauge(56.0, 190.0)["lvl"] == "y" and ck_gauge(19.0, 190.0)["lvl"] == "y" and ck_gauge(18.0, 190.0)["lvl"] == "r", "credit gauge: colours"
+        assert ck_gauge(190.0, 190.0)["gpct"] == 100 and ck_gauge(0.0, 190.0)["gpct"] == 0, "credit gauge: full / empty"
+        assert ck_gauge(None, 190.0)["full"] is None and ck_gauge(5.0, 0.0) == {"full": None, "gpct": None, "lvl": ""}, "credit gauge: no budget, no bar"
         assert "b-ck" in WEB_PAGE and "API credit" in _CK_DE, "credit gauge in the status bar"
         usd, _n, _t = ck_cost("claude-opus-5-5-20261201", {"seen": True, "input_tokens": 100000, "output_tokens": 10000, "cache_read_input_tokens": 1000000,
                                                         "web_search_requests": 2})
