@@ -23,6 +23,28 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.54.0: Roboter: neues Gesicht (bewegliche Brauen und Lider, 13 Gefühle, Claude wählt das Gefühl, weiche Übergänge,
+    Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden
+  * 4.53.0: Gehäuse v6: «Bauen» und Bausatz bieten nur noch v6 an (5.4 bleibt als Daten im Repository), Einkauf v6 als eine
+    vollständige Liste je Paket (Basis / Komplett / Autark) mit Gesamtpreis, runder Lautsprecher Ø 40 mm
+  * 4.52.0: Chat mit Claude: Vollbild-Knopf unten, breite Textzeile; Guthaben-Balken: 100 % = Monatsbudget
+  * 4.51.0: Gehäuse v6 ist der Standard (6.0.0): Werkstatt «Bauen» zeigt v6 ab Werk, 5.4 als ältere Version wählbar; neue
+    v6-Bestellliste (Hohlstecker statt GX16, 3 Taster, RGB-Lade-LED, ASA/TPU, Lüfter); Bausatz mit v6-Druckdaten
+  * 4.50.0: Übergaben sicherer: Pi-Aufträge starten nur von erlaubten Absendern (sonst «Herkunft unbekannt – trotzdem starten» +
+    Push); Einstellung «Erlaubte Absender»
+  * 4.49.0: Chat mit Claude: Bilder und Videos direkt im Chat (Rucksack, Ordner Claude, Aufnahmen, Kamera), Fragebogen-Karte mit
+    Auswahl, Los und Schlussfrage; Roboter: zeigt Bilder und stellt Fragen, Antwort per Stimme oder Antippen; Guthaben-Balken im
+    Chat und in der Statusleiste
+  * 4.48.0: Gehäuse v6 Beta 5: Lüfterhalter (Teil 20) und Luftkanal (Teil 21) für einen 30-mm-Lüfter in der Werkstatt «Bauen»; Apple Home: Kamera erscheint wieder in der Home-App (Homebridge lud das Kamera-Plugin nicht), Warnung wenn die Kamera fehlt, Bewegungsmelder über localhost; Karten «Tipps & Tricks» mit ✕ ausblendbar (alle Seiten, zurück unter Gerät & Hilfe; auch bei «Erklärungen: Aus»); 🎮 PS5-Controller direkt am Pi (Kopf, Licht/IR, Foto/Video, Folgen/Patrouille, Belegung frei einstellbar, kein Schutz)
+  * 4.47.2: Apple Home: mediamtx-Knopf und GoPro-mediamtx; Videos: Meldung «Kein Zugriff» statt «kein Abschnitt»; Rucksack:
+    Videos/Bilder auf dem iPhone mit Namen und Typ (Video sichern)
+  * 4.47.1: Videos: Liste «Bereits gemacht» aus den Skill-Dateien von Gus und Robi (Claude-Chat und Video-Seite)
+  * 4.47.0: Pi-Einsendungen: echtes https-Zertifikat über Tailscale, Claude-Werkzeuge «nur lesen» (Protokoll, Almanach, Karte,
+    Selbstdiagnose, Rucksack), Claude-Führer-Knopf ausblenden, Schliessen-Knopf überall, Anleitung «Was mitgeht» im Claude-Chat;
+    Besucherseite: alle 473 Funktionen aufklappbar in 5 Sprachen
+  * 4.46.0: Videos: «🎬 Neues Video» direkt aus MoveEye starten (Video-Seite und Claude-Chat, Themen-Vorschläge); 😴 Ruhemodus
+    eigenständig im ☰-Menü und an der CPU-Anzeige, automatisch bei Pi-Aufträgen; Pi-Aufträge: «🧹 Erledigte ausblenden» und × pro
+    Eintrag
   * 4.45.0: Menü-Umbau: neue Gruppen «System & Updates», «Anzeigen & Tasten», «Fragen & Assistenten»; alle Einstellungen zentral
     (Blinki, Claude, Führer, Kosten, Homepage, Morse, Radio); klappbare Unterabschnitte «▸», Kopf in 3 Karten, Push je Dienst;
     Faustregel-Test; Fenster und Simulator gleich
@@ -83,79 +105,6 @@ Features
     «nur Wichtiges»; Akkustand antippen über «Alarm quittieren» ohne Alarm. Demo: ein «Aus» gleich nach dem Start bleibt aus
     (der Demo-Start schaltete 3 s später wieder ein). Bau-Infos (Gehäuse 5.4.1): RGB-Lade-LED in Teileliste, Verkabeln und
     Inbetriebnahme («LEDs testen»).
-  * 4.32.1: Behoben: «Bauen» → Gehäuse v6 Beta zeigt jetzt den neuen Bügel (Runde 9): 3D-Modell, Teile 03–05, Montage und
-    Einkauf passen zum Beta-ZIP; «Druckdaten herunterladen» holt das neue ZIP (Release geh6-beta-2, geprüft mit Grösse und
-    SHA-256).
-  * 4.32.0: Bauen: Gehäuse v6 als Beta (ungetestet) neben 5.4 – 3D-Ansicht der Teile, Teile, Einkauf, Drucken, Montage, Hinweis
-    zum Nachmessen; Druckdaten als ein ZIP, nur mit geprüfter Prüfsumme (SHA-256). Gehäuse 5.4 bleibt der Standard.
-    Status-Anzeige am Pi-Bildschirm (immer obenauf: läuft / Web nicht erreichbar / startet, Zuschauer, Schutz, Details
-    einklappbar); Web-Wächter startet bei Hängern zuerst nur die Webseite neu (mit Diagnose); behoben: die sichere Seite (https)
-    konnte an einer einzigen stummen Verbindung hängen bleiben. Gehtest & Tipps weg von Live: Gehtest unter Einstellungen →
-    Erkennung (und Mehr → Gerät), Tipps zur Live-Seite unter dem «?» oben (und Mehr → Hilfe & Drucken). Homepage: Startseite
-    wieder nur mit Text, die Zeile «Ansicht» ist ausgeblendet (Symbole nur noch in der Admin-Vorschau).
-  * 4.31.0: Homepage: «Die Karte des Grossvaters» hat den Knopf «Kapitel 6» («Das versteckte Tal»), sobald der veröffentlichte
-    Simulator Kapitel 6 kennt (Sim 3.87.0).
-  * 4.30.0: 🔄 Homepage (Host): Die MoveEye beim Webhost hält die Homepage ohne Pi aktuell. Sie schaut stündlich in die signierte
-    versions.json und schreibt neue Pakete (MoveEye, Simulator Windows / Linux / Pi, Browser-Simulator, Roboter-Labor,
-    Grossvater, Kartenpakete) nur mit richtiger Signatur, Prüfsumme und Adresse direkt in den Homepage-Ordner. Der Weg über den
-    Pi bleibt, die neuere gültige Version gewinnt.
-  * 4.29.0: 🥾 Neuer Modus «Wandern / Tour» (neben «Eigene Einstellungen»): ruhig wie «Transport / Ruhe» – kein Alarm, keine
-    Abschreckung. Beim Start der Tour die Kameras wählen (GoPro, Kopfkamera, Weitwinkel, Wärmebild); MoveEye nimmt einen
-    Zeitraffer der ganzen Tour und Clips bei Ereignissen auf, die GoPro filmt auf ihrer eigenen Karte und MoveEye holt nur die
-    Highlight-Abschnitte; dazu eine Standort- und Höhenspur.
-  * 4.29.0: 🎬 Tour-Video: Am Ende einer Tour im Modus «Wandern / Tour» sucht MoveEye die Highlights (Weitblick, Sonnenauf-
-    und -untergang, Gipfel und Pause am Gipfel, von Hand markierte Momente, Lachen und Jubeln, Wasser, schnelle Bewegung),
-    bewertet sie mit Punkten, schneidet einen Vorschlag und meldet «Video fertig». Unter Mehr → Tour-Video lassen sich die
-    Highlights als Kacheln ein- und ausschalten, ordnen und kürzen – kurz (30–60 s, 9:16, der Ausschnitt folgt dem Geschehen)
-    oder mittel (2–3 Min., 16:9), wahlweise mit Route, Höhenprofil und Uhrzeit; Einstieg mit Zeitraffer, schlichte Übergänge,
-    keine Musik. Geschnitten wird im Hintergrund, nie während eines Alarms.
-  * 4.29.0: Homepage: «Die Karte des Grossvaters» hat den Knopf «Kapitel 5», sobald der veröffentlichte Simulator Kapitel 5
-    kennt (Sim 3.85.0).
-  * 4.28.0: «💧 Trinkwasser» und «🏕 Draussen» auf der Karte – zwei Offline-Pakete aus OpenStreetMap für die Schweiz und
-    Liechtenstein: Trinkwasser (Trinkwasser / kein Trinkwasser / unklar) und Draussen (Übernachten, Rast, Versorgung,
-    Sicherheit, Unterwegs), Gruppen schaltbar, Antippen zeigt Name, Saisonal, Zugang, Höhe und Bemerkung, «Nächstes Trinkwasser»
-    und «Nächste Übernachtung» mit Distanz, Richtung und Linie; Angaben ohne Gewähr – im Zweifel abkochen.
-  * 4.28.0: «Die Karte des Grossvaters» gibt es als eigene Seite im Browser (Grossvater/ auf der Homepage): «▶ Ganzes Spiel»
-    und die Kapitel 1–4 auf der Startseite öffnen das Spiel direkt, ohne zuerst den ganzen Simulator zu laden; der Spielstand
-    bleibt im Browser.
-  * 4.28.0: Klicks ins Leere behoben: Links auf eine Einstellung (z. B. aus «Neu in …», Radio → Weckton, Speicher-Anzeige im
-    Verlauf), der «Tipp des Tages», alte Sprünge auf Schutz und Simulator sowie das «?» auf Bauen, Rucksack und anderen
-    Seiten öffnen wieder die richtige Unterseite; ein neuer Test prüft alle internen Links.
-  * 4.27.0: Die Kacheln der Homepage-Startseite zeigen kleine Bewegungs-Skizzen als Symbole; ein Schalter wählt «Text», «Symbol
-    + Text» (ab Werk) oder «Nur Symbol».
-  * 4.27.0: Das Roboter-Labor hat eine eigene Seite auf der Homepage (Ordner Roboter/). Die Kachel «🤖 Roboter-Labor» öffnet
-    es direkt, ohne zuerst den ganzen Simulator zu laden (rund 39 statt 87 MB), und die eine Anmeldung der Startseite genügt.
-  * 4.27.0: Roboter-Labor im Browser: neuer Knopf «Feedback» – Fehler, Wünsche, Lob und Fragen mit Sternen, freiwilligem
-    Kontakt und Bildschirmfoto gehen über die MoveEye beim Host anonym an den Entwickler.
-  * 4.26.0: GoPro als Zusatzkamera: HERO8 und neuer über GoPro Labs – drei QR-Codes (WLAN, Adresse, Start mit 480p / 720p /
-    1080p), Live-Bild mit Bewegungserkennung, Aufnahme und Drehen wie jede Zusatzkamera; Empfänger mediamtx (Installation nach
-    Rückfrage, feste Prüfsumme) oder einfach mit ffmpeg; bricht der Strom ab, kommt eine stille Meldung und der Start-Code
-    erscheint wieder (Kameras → GoPro hinzufügen, auch im Pi-Fenster).
-  * 4.26.0: GoPro HERO9 und neuer über Bluetooth (Open GoPro): suchen und koppeln, ein- und ausschalten, Akku, Livestream
-    über das eigene WLAN von MoveEye oder das Heim-WLAN (das Passwort geht nur einmal an die Kamera und wird nie
-    gespeichert), ab HERO12 COHN im Heimnetz; MoveEye hält die Kamera wach und startet einen abgebrochenen Strom selbst neu.
-  * 4.26.0: GoPro HERO8 über Bluetooth (inoffiziell): MoveEye weckt die HERO8, schaltet ihr WLAN ein und holt das
-    Vorschaubild über einen 2. WLAN-Stick (das Heim-WLAN bleibt); die Seite zeigt, welcher Stick gefunden wurde; Aufnahme,
-    Modus und Piepsen über Bluetooth; das WLAN-Passwort bleibt nur im Speicher; bricht das Bild ab, startet MoveEye es neu.
-    Kann nach einem Firmware-Update der GoPro nicht mehr gehen.
-  * 4.26.0: Wärmebild: Meldungen der Thermal-90 in allen Sprachen; neuer Knopf «Treiber installieren» lädt den
-    Waveshare-Treiber pysenxor von der offiziellen Waveshare-Seite und installiert fehlende Systempakete mit apt (mit
-    Rückfrage, rückgängig machbar).
-  * 4.25.0: Wärmebild prüfen und reparieren (Mehr → Werkzeuge, nur Administrator): MoveEye prüft config.txt, SPI, I2C, Treiber
-    pysenxor, Python-Pakete, Pins, Kopf- und Wärmebild und repariert, was geht (mit Rückfrage und Rückgängig). Die Thermal-90
-    nennt beim Start den genauen Grund, wenn sie nicht geht, schliesst danach alle Pins wieder und versucht es neu; das Kopfbild
-    läuft immer weiter. Pins CS, nRESET und D_READY sind einstellbar.
-  * 4.25.0: Das Bild lässt sich jetzt bei jeder Kamera drehen und spiegeln – auch bei der Weitwinkel-Kamera, weiteren Kameras
-    und der Wärmebildkamera.
-  * 4.25.0: Der 🔊-Knopf im Überlebens-Almanach liest jetzt mit der Piper-Stimme wie das Vorlesen im Digitalen Rucksack
-    (Leiste mit Laden-Anzeige, Pause und Stopp); fehlt die Stimme oder antwortet sie nicht, liest die Browser-Stimme mit kurzem
-    Hinweis.
-  * 4.24.0: Schweizer Karte in 3D: Schalter «2D | 3D» auf der Karte (Mehr → Karte), Gelände zum Neigen und Drehen, auch im
-    Vollbild; Höhen aus dem Relief der Topo-Karte oder aus den Höhendaten Schweiz (MoveEye rechnet die Höhen-Kacheln selbst und
-    speichert höchstens 256 MB).
-  * 4.23.1: Besucherseite /info/: Die Push-Nachricht in «Ein Blick in die App» erscheint jetzt beim Bild «Nachts am Zelt» –
-    «MoveEye · Fuchs beim Zelt, 23:36». Hast du dort ein eigenes Bild mit einer beschrifteten Markierung, nennt die Nachricht
-    diesen Text statt «Fuchs».
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -164,10 +113,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_45_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_54_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_45_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_45_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_54_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_54_0.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -214,7 +163,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.45.0"
+APP_VERSION = "4.54.0"
 
 
 def default_data_dir():
@@ -347,8 +296,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_45_0.zip"
-ZD_SHA256 = "46fd22295690327842841ad3b8954cea69ad6164c23d069897e06ff6599e1518"
+ZD_FILE = "moveeye_daten_4_54_0.zip"
+ZD_SHA256 = "7e2a3c48270e0e1769cf93a42a8e07a49a81382ac5783e0a2841f6fbf7a73f2c"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -2150,6 +2099,10 @@ class Scheduler:
 				night_guard_tick()
 			except Exception as e:
 				log_event("sys",f"Scheduler error: {e}")
+			try:
+				rest_tick()
+			except Exception as e:
+				log_event("sys",f"Rest mode: {e}"[:150])
 			time.sleep(1.0)
 
 
@@ -30796,11 +30749,15 @@ PAGE_EXIT = """<script>(function () {
     var own = d.querySelector("[data-mw-exit]");
     if (own) { own.addEventListener("click", go, true); return; }          // the page has its own button: it now always works
     if (d.getElementById("mw-back") || d.querySelector("nav.nav")) return;  // games have one, the pages of the app have the tabs
-    var en = (d.documentElement.lang || "de").slice(0, 2) !== "de";
+    var lg = ""; try { lg = localStorage.getItem("mw-lang") || ""; } catch (e) {}       // 341: five languages
+    lg = (lg || d.documentElement.lang || "de").slice(0, 2);
+    var LB = {de: ["Zurück", "Diesen Tab schliessen oder die App wegwischen."], en: ["Back", "Close this tab or swipe the app away."],
+              fr: ["Retour", "Fermez cet onglet ou balayez l'app."], it: ["Indietro", "Chiudi questa scheda o scorri via l'app."],
+              rm: ["Enavos", "Serra quest tab u stritgai davent l'app."]}[lg] || ["Zurück", "Diesen Tab schliessen oder die App wegwischen."];
     var w = d.createElement("div");
     w.style.cssText = "position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483647;font:600 15px system-ui,sans-serif";
-    w.innerHTML = '<button type="button" id="mw-exit" style="background:rgba(14,22,33,.88);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:9px 14px;font:inherit;cursor:pointer;min-height:40px">✕ ' + (en ? "Back" : "Zurück") + '</button>'
-      + '<div id="mw-exit-t" hidden style="margin-top:6px;background:#eef3fa;color:#0b1220;border-radius:10px;padding:8px 11px;max-width:260px;font-weight:600">' + (en ? "Close this tab or swipe the app away." : "Diesen Tab schliessen oder die App wegwischen.") + '</div>';
+    w.innerHTML = '<button type="button" id="mw-exit" style="background:rgba(14,22,33,.88);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:9px 14px;font:inherit;cursor:pointer;min-height:40px">✕ ' + LB[0] + '</button>'
+      + '<div id="mw-exit-t" hidden style="margin-top:6px;background:#eef3fa;color:#0b1220;border-radius:10px;padding:8px 11px;max-width:260px;font-weight:600">' + LB[1] + '</div>';
     d.body.appendChild(w); d.getElementById("mw-exit").addEventListener("click", go);
   }
   if (d.body) setup(); else d.addEventListener("DOMContentLoaded", setup);
@@ -30809,11 +30766,13 @@ PAGE_EXIT = """<script>(function () {
 PAGE_EXIT_GUEST = ("/x/", "/k/", "/p/", "/spiele", "/nt/", "/info", "/almanach")
 
 
-def page_exit_inject(path, txt):
-	""
-	if path=="/"or path.startswith(("/tv/","/api/","/g/"))or "window.__mwExit"in txt:
+def page_exit_inject(path, txt, error=False):
+	"""
+"""
+	if "window.__mwExit"in txt or(not error and(path=="/"or path.startswith(("/tv/","/api/","/g/")))):
 		return None
-	home=""if path.startswith(PAGE_EXIT_GUEST)else "/"
+	guest=path.startswith(PAGE_EXIT_GUEST+WB_GUEST)
+	home=way_home(path)if guest else "/"
 	btn=PAGE_EXIT.replace("__HOME__",json.dumps(home))
 	i=txt.lower().rfind("</body>")
 	return txt[:i]+btn+txt[i:]if i>=0 else txt+btn
@@ -31178,6 +31137,83 @@ def sim_set(on, who="web", confirm=False):
 	return True,""
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+import urllib.parse
+WB_GROUPS = (("/tausch/pack", "/tausch/packlisten"), ("/tausch", "/tausch"), ("/rec/", "/recordings"), ("/timelapse/", "/recordings"),
+			 ("/karte", "/karte"), ("/wandern", "/wandern"), ("/touren", "/karte"), ("/diary", "/diary"), ("/build", "/build"),
+			 ("/bau3d/", "/build"), ("/hilfe/", "/help"), ("/refscan", "/refscan"), ("/place", "/place"), ("/api/claude/", "/claude"),
+			 ("/api/log/", "/log"), ("/api/messages/", "/messages"), ("/api/nacht/", "/nacht"), ("/info", "/info"),
+			 ("/almanach", "/almanach"), ("/spiele", "/spiele"), ("/nt/", "/nt/"), ("/vorlesen", "/vorlesen"), ("/qr/", "/qr"))
+WB_GUEST = ("/g/", "/p/", "/x/", "/k/", "/tv/", "/game/", "/l/", "/na/")
+WB_TEXT = ("application/json", "application/javascript", "application/xml", "application/manifest+json", "application/geo+json")
+
+
+def way_home(path):
+	""
+	p=path or "/"
+	m=re.match(r"^/(g|p|tv|game)/([^/]+)",p)
+	if m:
+		return "/%s/%s"%(m.group(1),m.group(2))+("/"if m.group(1)!="g"else "")
+	if p.startswith(WB_GUEST):
+		return ""
+	for a,h in WB_GROUPS:
+		if p.startswith(a):
+			return h
+	return "/"
+
+
+def way_back_kind(mimetype, status, cd):
+	""
+	mt=(mimetype or "").lower()
+	if(cd or "").lower().startswith("attachment")or mt=="text/html":
+		return ""
+	if status>=400:
+		return "error"if status!=401 else ""
+	if status not in(200,206):
+		return ""
+	if mt.startswith("image/")or mt=="multipart/x-mixed-replace":
+		return "img"
+	if mt.startswith("video/"):
+		return "video"
+	if mt.startswith("audio/"):
+		return "audio"
+	if mt=="application/pdf":
+		return "pdf"
+	if mt.startswith("text/")or mt in WB_TEXT or mt.endswith("+json"):
+		return "text"
+	return ""
+
+
+def way_back_view(path, url, mimetype, status, cd="", msg=""):
+	""
+	kind=way_back_kind(mimetype,status,cd)
+	if not kind or "__FV__"not in FILE_VIEW_HTML:
+		return None
+	name=""
+	m=re.search(r"filename\*?=(?:UTF-8'')?\"?([^\";]+)",cd or "")
+	if m:
+		name=urllib.parse.unquote(m.group(1))
+	if not name:
+		name=urllib.parse.unquote(path.rstrip("/").rsplit("/",1)[-1]or "MoveEye")
+	raw=url+("&"if "?"in url else "?")+"_roh=1"
+	fv={"kind":kind,"url":url,"dl":""if kind=="error"or mimetype=="multipart/x-mixed-replace"else raw,
+		  "name":name[:120],"home":way_home(path),"status":status,"msg":(msg or "")[:400],"lang":norm_lang(CFG.get("lang"))}
+	return FILE_VIEW_HTML.replace("__FV__",json.dumps(fv,ensure_ascii=False).replace("</","<\\/").replace("<!--","<\\!--"))
+
+
+FILE_VIEW_HTML = _zd('341_schliessen_ansicht/FILE_VIEW_HTML', ZD_PAGE)
 
 
 
@@ -33608,37 +33644,84 @@ def _base_args():
 
 
 PAUSE_CHOICES = (5, 15, 30, 60, 120, 240, 480, 720)
-TOOLMODE = {"until": 0.0, "by": "", "since": 0.0}
+TOOLMODE = {"until": 0.0, "by": "", "since": 0.0, "auto": False, "endless": False}
+REST_ENDLESS_S = 30 * 86400
+REST_AUTO_MIN = 300
 
 
 def toolmode_on():
 	return time.time()<TOOLMODE["until"]
 
 
-def toolmode_set(minutes, source="web"):
+def toolmode_set(minutes, source="web", auto=False):
 	"""
+
 """
-	try:
-		minutes=int(minutes)
-	except(TypeError,ValueError):
-		return False,"not a number"
-	if minutes<=0:
+	endless=minutes=="endless"
+	if not endless:
+		try:
+			minutes=int(minutes)
+		except(TypeError,ValueError):
+			return False,"not a number"
+	if not endless and minutes<=0:
 		if toolmode_on():
 			TOOLMODE["until"]=0.0
 			log_event("sys",f"Tool mode ended by {source} - monitoring runs again")
+		TOOLMODE.update(auto=False,endless=False)
 		return True,""
-	if minutes>720:
+	if not endless and minutes>720:
 		return False,"not a number"
 	was=toolmode_on()
-	TOOLMODE.update(until=time.time()+minutes*60,by=source,since=TOOLMODE["since"]if was else time.time())
-	log_event("sys",f"Tool mode for {minutes} min by {source}: monitoring paused until {datetime.fromtimestamp(TOOLMODE['until']).strftime('%H:%M')}")
+	TOOLMODE.update(until=time.time()+(REST_ENDLESS_S if endless else minutes*60),by=source,
+					since=TOOLMODE["since"]if was else time.time(),auto=bool(auto),endless=endless)
+	if endless:
+		log_event("sys",f"Tool mode by {source}: monitoring paused until it is ended")
+	else:
+		log_event("sys",f"Tool mode for {minutes} min by {source}: monitoring paused until {datetime.fromtimestamp(TOOLMODE['until']).strftime('%H:%M')}")
 	return True,""
 
 
 def toolmode_state():
 	on=toolmode_on()
 	return{"on":on,"until":TOOLMODE["until"]if on else 0,"since":TOOLMODE["since"]if on else 0,"cpu":STATE.get("cpu"),
-			"temp":STATE.get("cpu_temp"),"armed":bool(CFG["armed"])}
+			"temp":STATE.get("cpu_temp"),"armed":bool(CFG["armed"]),"by":TOOLMODE.get("by","")if on else "",
+			"auto":bool(on and TOOLMODE.get("auto")),"endless":bool(on and TOOLMODE.get("endless"))}
+
+
+REST_RT = {"batch": False, "armed": None, "lock": threading.Lock()}
+
+
+def rest_tick():
+	"""
+
+
+"""
+	if not REST_RT["lock"].acquire(False):
+		return
+	try:
+		armed=bool(CFG.get("armed"))
+		was,REST_RT["armed"]=REST_RT["armed"],armed
+		if armed and was is False and toolmode_on():
+			toolmode_set(0,"protection on")
+			log_event("sys","Rest mode ended: the protection was switched on")
+		pc=globals().get("PC")
+		runs=bool(isinstance(pc,dict)and pc.get("runs"))
+		if runs and not REST_RT["batch"]:
+			REST_RT["batch"]=True
+			if not armed and not toolmode_on():
+				toolmode_set(REST_AUTO_MIN,"task",auto=True)
+				log_event("sys","Rest mode because of a task: camera and detection pause until the task is done")
+				try:
+					WATCH_REF["w"].notifier.info("😴 "+tr("Rest mode because of a task: camera and detection pause until the task is done.",cur_lang()),title="MoveEye")
+				except Exception:
+					pass
+		elif not runs and REST_RT["batch"]:
+			REST_RT["batch"]=False
+			if toolmode_on()and TOOLMODE.get("auto"):
+				toolmode_set(0,"task done")
+				log_event("sys","Rest mode ended: no task runs any more")
+	finally:
+		REST_RT["lock"].release()
 
 
 def pause_program(minutes, source="web"):
@@ -35702,7 +35785,8 @@ class MotionWatch:
 	def toolmode_frame(self):
 		img=np.zeros((360,640,3),np.uint8)
 		cv2.putText(img,"|| TOOL MODE",(150,150),cv2.FONT_HERSHEY_SIMPLEX,1.1,(0,200,255),3)
-		cv2.putText(img,"monitoring paused until "+datetime.fromtimestamp(TOOLMODE["until"]).strftime("%H:%M"),(150,195),
+		cv2.putText(img,"monitoring paused until it is ended"if TOOLMODE.get("endless")else
+					"monitoring paused until "+datetime.fromtimestamp(TOOLMODE["until"]).strftime("%H:%M"),(150,195),
 					cv2.FONT_HERSHEY_SIMPLEX,0.7,(230,230,230),2)
 		cv2.putText(img,"all computing power for the tools",(150,230),cv2.FONT_HERSHEY_SIMPLEX,0.55,(200,200,200),1)
 		return img
@@ -39464,11 +39548,21 @@ def ext_links(host=None):
 	return out
 
 
+def mediamtx_paths():
+	"""
+"""
+	return(str(CFG.get("gopro_mtx")or ""),os.path.join(DATA_DIR,"gopro","bin","mediamtx"),shutil.which("mediamtx")or "",
+			os.path.join(DATA_DIR,"mediamtx","mediamtx"),os.path.expanduser("~/mediamtx/mediamtx"),"/usr/local/bin/mediamtx")
+
+
 def _mediamtx_bin():
-	for p in(shutil.which("mediamtx"),os.path.join(DATA_DIR,"mediamtx","mediamtx"),os.path.expanduser("~/mediamtx/mediamtx"),"/usr/local/bin/mediamtx"):
+	for p in mediamtx_paths():
 		if p and os.path.isfile(p)and os.access(p,os.X_OK):
 			return p
 	return None
+
+
+MTX_MISSING_MSG = "mediamtx is not installed - button «Install mediamtx» under Apple Home or GoPro (manual: RTSP)"
 
 
 def rtsp_stop():
@@ -39495,7 +39589,7 @@ def rtsp_start():
 	""
 	mtx=_mediamtx_bin()
 	if not mtx:
-		EXT["msg"]="mediamtx is not installed (see the manual: RTSP)";return
+		EXT["msg"]=MTX_MISSING_MSG;return
 	if not shutil.which("ffmpeg"):
 		EXT["msg"]="ffmpeg is missing (sudo apt install ffmpeg)";return
 	tok=ext_token();port=int(CFG["rtsp_port"])
@@ -41592,7 +41686,9 @@ def guide_js(active):
 			"ui":GUIDE_UI}
 	g2={"page":g2_page_key(active),"tourAuto":bool(CFG.get("tours_auto",True)),"tourPages":sorted(G2_TOURS),
 		  "setupDone":bool(CFG["setup_done"]),"guide":{k:(CFG.get("guide2")or{}).get(k)for k in("mode","paused","finished","step")},
-		  "simple":bool(CFG.get("ui_simple")),"lock":bool(CFG.get("lock_on"))}
+		  "simple":bool(CFG.get("ui_simple")),"lock":bool(CFG.get("lock_on")),
+
+		  "ttCards":bool(CFG.get("tips_cards",True))and(CFG.get("tips_level")or "normal")!="off"}
 	return("window.MW_GUIDE="+json.dumps(data,ensure_ascii=False).replace("</","<\\/")+";\n"
 			+"window.MW_G2B="+json.dumps(g2,ensure_ascii=False).replace("</","<\\/")+";\n"+GUIDE_JS+G2_LOADER_JS)
 
@@ -41713,6 +41809,7 @@ G2_UI = [
 	"These are deleted:", "all recordings and photos, the animal diary, the log", "First a copy of the old settings is saved - you can download it below.",
 	"Your password", "Your PIN", "Type {w} to confirm", "Reset now", "Reset done.", "Copy of the old settings:", "Start the setup",
 	"error", "Setup assistant", "Help", "on", "optional", "ok", "Saved",
+	"Hide the tips", "Tips hidden – bring them back under Device & help",
 ]
 
 
@@ -43364,9 +43461,25 @@ class WebStream:
 		@app.after_request
 		def page_exit(resp):
 			try:
-				if(resp.status_code==200 and resp.mimetype=="text/html"and not resp.direct_passthrough and not resp.is_streamed
-						and request.method=="GET"):
-					new=page_exit_inject(request.path,resp.get_data(as_text=True))
+				page=request.headers.get("Sec-Fetch-Dest","")=="document"and not request.args.get("_roh")
+				if(request.method=="GET"and not page and resp.mimetype!="text/html"
+						and way_back_kind(resp.mimetype,resp.status_code,resp.headers.get("Content-Disposition",""))not in("","error")):
+					resp.vary.add("Sec-Fetch-Dest")
+				if request.method=="GET"and page and resp.mimetype!="text/html":
+					msg=""
+					if resp.status_code>=400 and not resp.direct_passthrough and not resp.is_streamed:
+						msg=resp.get_data(as_text=True)[:400]if(resp.mimetype or "").startswith("text/")else ""
+					url=request.full_path if request.query_string else request.path
+					html_=way_back_view(request.path,url,resp.mimetype,resp.status_code,resp.headers.get("Content-Disposition",""),msg)
+					if html_ is not None:
+						resp.close()
+						return Response(html_,resp.status_code if resp.status_code>=400 else 200,mimetype="text/html",
+										headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",
+												 "Content-Security-Policy":"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+												 "img-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"})
+				if(resp.mimetype=="text/html"and not resp.direct_passthrough and not resp.is_streamed and request.method=="GET"
+						and(resp.status_code==200 or(page and resp.status_code>=400 and resp.status_code!=401))):
+					new=page_exit_inject(request.path,resp.get_data(as_text=True),resp.status_code>=400)
 					if new is not None:
 						resp.set_data(new)
 			except Exception:
@@ -51653,7 +51766,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.45.0")
+		self.root.title("MoveEye 4.54.0")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52040,7 +52153,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.45.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.54.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -52077,6 +52190,8 @@ class App:
 				self.badges["b_count"].bind("<Button-1>",lambda e:self._reset_count())
 			if "b_update"in self.badges:
 				self.badges["b_update"].bind("<Button-1>",lambda e:self._upd_new())
+			if "b_fps"in self.badges and callable(getattr(self,"_rest_hint",None)):
+				self.badges["b_fps"].bind("<Button-1>",lambda e:self._rest_hint());self.badges["b_fps"].config(cursor="hand2")
 			self.badge_f.bind("<Configure>",self._flow)
 			self.root.after(50,self._flow)
 		if getattr(self,"_kopf_folded",False):
@@ -52336,6 +52451,8 @@ class App:
 				sysf=self._card(mid,tr("SYSTEM · CPU"));sysf.grid(row=0,column=col,sticky="nsew",padx=(10 if col else 0,0))
 				mid.columnconfigure(col,weight=1)
 				self.l_cpu=ttk.Label(sysf,text="–",style="Stat.TLabel");self.l_cpu.pack(anchor="w")
+				if callable(getattr(self,"_rest_hint",None)):
+					self.l_cpu.bind("<Button-1>",lambda e:self._rest_hint());self.l_cpu.config(cursor="hand2")
 				self.p_cpu=ttk.Progressbar(sysf,maximum=100,style="CpuG.Horizontal.TProgressbar");self.p_cpu.pack(fill="x",pady=(2,4))
 				self.cpu_canvas=tk.Canvas(sysf,height=60,bg=C["field"],bd=0,highlightthickness=0);self.cpu_canvas.pack(fill="x")
 				self.l_cpu_info=ttk.Label(sysf,text="",style="Mut.TLabel");self.l_cpu_info.pack(anchor="w",pady=(4,0))
@@ -59260,7 +59377,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 387
+INFO_PARTS = 396
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -60177,13 +60294,15 @@ for _n, _f in (("_g2_tk_widget", _g2_tk_widget), ("_g2_tour", _g2_tk_tour), ("_g
 
 
 G2_DEF = {"mode": "", "step": "", "done": [], "skipped": [], "paused": False, "finished": False, "t": 0.0}
-for _k, _v in (("guide2", G2_DEF), ("tours_auto", True), ("tip_of_day", True), ("tip_day_last", "")):
+for _k, _v in (("guide2", G2_DEF), ("tours_auto", True), ("tip_of_day", True), ("tip_day_last", ""), ("tips_cards", True)):
 	CFG.setdefault(_k,json.loads(json.dumps(_v)));DEFAULTS.setdefault(_k,json.loads(json.dumps(_v)))
 TOGGLES.extend([
 	("Setup", "tours_auto", "Tour of a page on its first visit (dims the screen and shows the controls one after another)"),
 	("Setup", "tip_of_day", "Tip of the day (a function you have not used yet)"),
+
+	("Setup", "tips_cards", "Cards «Tips & tricks» on the pages"),
 ])
-SIMPLE_KEYS.update({"tours_auto", "tip_of_day"})
+SIMPLE_KEYS.update({"tours_auto", "tip_of_day", "tips_cards"})
 VIEW_GET = VIEW_GET + ("/g2/",)
 
 
@@ -60379,6 +60498,7 @@ SET_HELP = {
 	"use_case": ("What MoveEye is for - «Simple» then shows only the settings that fit.", "Choose it in the guide."),
 	"tours_auto": ("Every page shows its tour once on the first visit. The «?» at the top starts it again.", "On while you get to know MoveEye."),
 	"tip_of_day": ("Once a day a tip about a function you have not used yet.", "On."),
+	"tips_cards": ("The card «💡 Tips & tricks» on top of the pages. The ✕ on the card hides it on all pages and devices; «Explanations the first time something is opened» = «Off» hides it too.", "On while you get to know MoveEye."),
 	"tamper_on": ("Alarm when the camera is covered, turned away or the device is moved.", "On."),
 	"rec_keep_days": ("Recordings older than this are deleted by themselves (0 = keep until the memory is full).", "14 to 30 days."),
 	"push_pics": ("A picture in the push message.", "On - you see at once what it is."),
@@ -60944,7 +61064,11 @@ def qr_print_page(lang=None, host=None, secrets=False, auto=False):
 			'</style></head><body><h1>▦ '+name+' – '+html_escape(T("QR codes"))+'</h1>'
 			'<div class="m">'+html_escape(datetime.now().strftime("%d.%m.%Y %H:%M"))+' · '+html_escape(T("Scan with the phone camera."))+'</div>'
 			'<div class="bar"><button type="button" onclick="print()">🖨 '+html_escape(T("Print"))+'</button>'
-			'<button type="button" onclick="history.length>1?history.back():close()">'+html_escape(T("Close"))+'</button></div>'
+			'<button type="button" id="qp-close" onclick="qpClose()">'+html_escape(T("Close"))+'</button></div>'
+
+			'<script>function qpClose(){var left=false;addEventListener("pagehide",function(){left=true;});'
+			'function rest(){if(left)return;try{close();}catch(e){}setTimeout(function(){if(!left)location.href='+json.dumps(way_home("/qr/print"))+';},300);}'
+			'if(history.length>1){history.back();setTimeout(rest,700);}else rest();}</script>'
 			+('<div class="m np">🔒 '+html_escape(T("Secret codes are on this page - keep the paper safe."))+'</div>'if secrets else "")
 			+'<div class="grid">'+("".join(cards)or "<p>"+html_escape(T("No codes right now."))+"</p>")+'</div>'
 			+('<script>addEventListener("load",function(){setTimeout(function(){try{print();}catch(e){}},300);});</script>'if auto else "")
@@ -63956,7 +64080,7 @@ _HX16 = _zd('600_uebersetzungen_rm/HX16', _zd_hx_en((
 	'Copied',
 	'Keep these addresses secret: whoever has them sees the picture without a password.',
 	'Make a new secret address? The old one stops working (other programs need the new one).',
-	'mediamtx is not installed (see the manual: RTSP)',
+	'mediamtx is not installed - button «Install mediamtx» under Apple Home or GoPro (manual: RTSP)',
 )))
 for _k, _v in _HX16.items():
 	DE.setdefault(_k,_v[0])
@@ -67654,6 +67778,10 @@ _HX_GUIDE2 = _zd('633_uebersetzungen_guide2/HX_GUIDE2', _zd_hx_en((
 	'no battery',
 	'Powerbank capacity',
 	'🔋 Charged full now',
+	'Cards «Tips & tricks» on the pages',
+	'The card «💡 Tips & tricks» on top of the pages. The ✕ on the card hides it on all pages and devices; «Explanations the first time something is opened» = «Off» hides it too.',
+	'Hide the tips',
+	'Tips hidden – bring them back under Device & help',
 	'Quick',
 )))
 for _k, _v in _HX_GUIDE2.items():
@@ -69551,7 +69679,7 @@ _MENU_MOVES = {
 	"Presence": ("presence_auto", "presence_hosts", "presence_back", "back_hold_s", "away_after"),
 	"Setup": ("time_from_browser",),
 	"Device warnings": ("temp_alarm_on", "env_on", "temp_hot", "temp_cold", "env_offset", "temp_warn", "disk_warn_mb"),
-	"Device & help": ("device_name", "use_case", "tips_level", "tours_auto", "tip_of_day", "blinki_on", "desktop_notice", "log_keep_days", "dev_area"),
+	"Device & help": ("device_name", "use_case", "tips_level", "tips_cards", "tours_auto", "tip_of_day", "blinki_on", "desktop_notice", "log_keep_days", "dev_area"),
 	"Developer": ("log_status_min", "update_unsigned"),
 }
 for _ms, _mk in _MENU_MOVES.items():
@@ -72096,7 +72224,8 @@ UI_GEMEINSAM = json.loads(r"""{
    "keys": [
     "tours_auto",
     "tip_of_day",
-    "tips_level"
+    "tips_level",
+    "tips_cards"
    ]
   },
   "ntfy": {
@@ -72236,7 +72365,8 @@ UI_GEMEINSAM = json.loads(r"""{
     "claude_rec_*",
     "claude_remind_on",
     "claude_radio_on",
-    "claude_ctl_on"
+    "claude_ctl_on",
+    "claude_video_on"
    ]
   },
   "costs": {
@@ -72342,6 +72472,7 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Charge LED",
     "sec:Extra display",
     "sec:Buttons",
+    "sec:Game controller",
     "sec:Morse & radio"
    ]
   },
@@ -73542,7 +73673,13 @@ def _kopf_view_menu(self, x=None, y=None):
 	if self.tab=="live":
 		page.append(("◫",tr("View of the live page …"),self._tkv_dialog))
 	h3(mn["page"]);rows(page)
-	h3(mn["general"]);rows([("◐",tr("Light / dark / red light"),self.toggle_theme),("◉",tr("Show all"),self.show_all)])
+	gen=[("◐",tr("Light / dark / red light"),self.toggle_theme),("◉",tr("Show all"),self.show_all)]
+	if callable(getattr(self,"_rest_row",None)):
+		try:
+			gen.append(self._rest_row())
+		except Exception:
+			pass
+	h3(mn["general"]);rows(gen)
 
 	lists={lid:(sym,tr(en))for lid,sym,en in((b["id"],b["sym"],b["texts"]["en"])for b in MWK_KOPF["listen"])}
 	grp={lid:[]for lid in lists}
@@ -76382,7 +76519,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = 'adc0843be9730500695c3e853edbf65cf534f8a0ce09fc822cc6e139b8d263c6'
+GEH_QUELLE_SHA = '0b1a523fc2faa9bdf34c4f9699bfb92a934c14283ce85dffe650710e922f5ebe'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76393,7 +76530,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = 'adc0843be9730500695c3e853edbf65cf534f8a0ce09fc822cc6e139b8d263c6'
+BAU3D_QUELLE_SHA = '0b1a523fc2faa9bdf34c4f9699bfb92a934c14283ce85dffe650710e922f5ebe'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
@@ -76407,8 +76544,8 @@ BAU3D_MODELLE_TRANSPORT = json.loads('[{"id":"kappe","gruppe":"base","aussen":fa
 
 
 
-GEH6_PIN = {'tag': 'geh6-beta-4', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 17492631, 'sha256': 'ace93880e6002cc541c3f2d2063649a7a1d4a275f5cceb597b241d3c658bcff1', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-4/MoveEye_Gehaeuse_v6_Beta.zip'}
-GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 2694268, 'sha256': '2e55fb17697ffdf761bf6911e371dcacabddb2fea4ddd111f424a45c84d41878', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-4/gehaeuse_v6_beta.glb'}
+GEH6_PIN = {'tag': 'geh6-beta-5', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 19048404, 'sha256': 'fe7b9205e97cb47d84ab2c585f075c19f9a76344ae35ca49bdf8803a7f648988', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-5/MoveEye_Gehaeuse_v6_Beta.zip'}
+GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 2938244, 'sha256': 'b967cfa31b3c954e4a7dcf4f80158bb64e81b392bdf499b4ee16ca6db4f18093', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-5/gehaeuse_v6_beta.glb'}
 GEH6_BETA = json.loads(_zd('639vd_daten_v6_beta/GEH6_BETA', '{}'))
 GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 
@@ -76518,6 +76655,10 @@ if "zd_exec" not in globals():
 
 GEHE_PY = _zd('639wc_einzelteil/GEHE_PY', "")
 zd_exec(GEHE_PY and "\n" * 35 + GEHE_PY, "639wc_einzelteil.py")
+
+
+
+
 
 
 
@@ -90871,7 +91012,9 @@ def qrk_print_page(card, size="card", lang=None, auto=False):
 			'.cv{display:flex;justify-content:center}.cv svg{max-width:100%;height:auto}'
 			'@media print{.bar,.m{display:none}body{padding:0}.cv svg{width:'+str(W)+'mm;height:'+str(H)+'mm;max-width:none}}'
 			'</style></head><body><div class="bar"><button type="button" onclick="print()">🖨 '+T("Print")+'</button>'+links
-			+'<button type="button" onclick="history.length>1?history.back():close()">'+T("Close")+'</button></div>'
+
+			+'<button type="button" onclick="var l=0;addEventListener(\'pagehide\',function(){l=1});function r(){if(!l)location.href=\'/\'}'
+			'if(history.length>1){history.back();setTimeout(r,700)}else{try{close()}catch(e){}setTimeout(r,300)}">'+T("Close")+'</button></div>'
 			'<div class="m">'+T("Print at 100 % (no «fit to page»). Cut along the dashed line. Card and phone screen work the same.")+'</div>'
 			'<div class="cv">'+qrk_card_svg(card,size,L)+'</div>'
 			+('<script>addEventListener("load",function(){setTimeout(function(){try{print();}catch(e){}},300);});</script>'if auto else "")
@@ -99379,6 +99522,9 @@ zd_exec(SMB_PY and "\n" * 61 + SMB_PY, "639zzzn_rucksack_netz.py")
 
 
 
+
+
+
 HK_DEF = {"hk_on": False, "hk_quality": "copy", "hk_step": 15, "hk_disarm_nopin": False, "hk_st": {}}
 for _k, _v in HK_DEF.items():
 	CFG.setdefault(_k,json.loads(json.dumps(_v)));DEFAULTS.setdefault(_k,json.loads(json.dumps(_v)))
@@ -99397,7 +99543,8 @@ HK_KEY_NAME = "Apple Home (Homebridge)"
 HK_PKGS = ("nodejs", "npm", "ffmpeg")
 HK = {"opt": "/opt/moveeye-homebridge", "var": "/var/lib/moveeye-homebridge", "unit": "/etc/systemd/system/moveeye-homebridge.service",
 	  "lock": threading.RLock(), "busy": "", "err": "", "cmds": [], "want": False, "seen": 0.0, "paired": None, "active": (0.0, False),
-	  "log": deque(maxlen=8), "t_head": 0.0, "rl": deque(maxlen=40), "bad": {}, "motion_t": 0.0, "rtsp_h": ""}
+	  "log": deque(maxlen=8), "t_head": 0.0, "rl": deque(maxlen=40), "bad": {}, "motion_t": 0.0, "rtsp_h": "",
+	  "cam": None}
 HK_CPU = {"copy": "about 1–3 % of one core to copy + 15–25 % for the encoder of MoveEye, only while somebody watches",
 		  "720p": "about 25–40 % of one core, only while somebody watches", "idle": "about 1 % and 80 MB of memory"}
 HK_STEPS_OK = (5, 10, 15, 20, 30, 45)
@@ -99422,7 +99569,8 @@ def homekit_on_alert(kind):
 		if now-HK["motion_t"]<5:
 			return False
 		HK["motion_t"]=now
-		url=f"http://127.0.0.1:{HK_MOTION_PORT}/motion?"+urllib.parse.quote(hk_cam_name())
+
+		url=f"http://localhost:{HK_MOTION_PORT}/motion?"+urllib.parse.quote(hk_cam_name())
 
 		def go():
 			try:
@@ -99450,7 +99598,7 @@ if "zd_exec" not in globals():
 
 
 HK_PY = _zd('639zzzo_apple_home/HK_PY', "")
-zd_exec(HK_PY and "\n" * 125 + HK_PY, "639zzzo_apple_home.py")
+zd_exec(HK_PY and "\n" * 130 + HK_PY, "639zzzo_apple_home.py")
 
 
 
@@ -104208,6 +104356,15 @@ zd_exec(CLAUDE_REGELN_PY, '639zzzzk_claude_z_regeln.py')
 
 
 
+
+
+
+
+
+
+
+
+
 CLAUDE_FACE_JS = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_FACE_JS', "")
 CLAUDE_GESICHT_PY = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_GESICHT_PY', "")
 zd_exec(CLAUDE_GESICHT_PY, '639zzzzk_claude_zz_gesicht.py')
@@ -104282,7 +104439,12 @@ for _k, _v in {"Claude guide 🤖 on every page (administrator, with the cloud)"
 	for _i,_L in enumerate(("fr","it","rm")):
 		TRX[_L].setdefault(_k,_v[_i+1])
 SET_HELP["fuehrer_on"] = ("The 🤖 at the bottom right of every page: ask «Where do I set …?» and Claude shows the way (or changes a setting "
-					 "after «So sei es»). Only for the administrator and only with the cloud service of Blinki.", "On.")
+					 "after «So sei es»). Only for the administrator and only with the cloud service of Blinki. Hide it quickly: "
+					 "«🙈 Hide button» in its window or press 🤖 long; back: here or the menu ☰.", "On.")
+
+
+if isinstance(KOPF_JS, str) and KOPF_JS.count('const GENERAL = ["btn-theme", "fbx-b"') == 1 and '"cgd-show"' not in KOPF_JS:
+	KOPF_JS=KOPF_JS.replace('const GENERAL = ["btn-theme", "fbx-b"','const GENERAL = ["btn-theme", "fbx-b", "cgd-show"',1)
 
 FUEHRER_JS = _zd('639zzzzk_claude_zzz_fuehrer/FUEHRER_JS', "")
 
@@ -104347,6 +104509,105 @@ _CCS_KEYS = {"claude_cam_on": True, "claude_rec_on": True, "claude_rec_pics": Fa
 USER_SETTINGS_DENY.update(_CCS_KEYS); APPKEY_DENY_KEYS.update(_CCS_KEYS)
 CLAUDE_STEUERN_PY = _zd('639zzzzk_claude_zzz_steuern/CLAUDE_STEUERN_PY', "")
 zd_exec(CLAUDE_STEUERN_PY, '639zzzzk_claude_zzz_steuern.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CCL_KEYS = {"claude_log_on": True, "claude_alm_on": True, "claude_map_on": True, "claude_diag_on": True, "claude_pack_on": True}
+USER_SETTINGS_DENY.update(_CCL_KEYS); APPKEY_DENY_KEYS.update(_CCL_KEYS)
+CLAUDE_LESEN_PY = _zd('639zzzzk_claude_zzzz_lesen/CLAUDE_LESEN_PY', "")
+zd_exec(CLAUDE_LESEN_PY, '639zzzzk_claude_zzzz_lesen.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CCVS_KEYS = {"claude_video_on": True}
+USER_SETTINGS_DENY.update(_CCVS_KEYS); APPKEY_DENY_KEYS.update(_CCVS_KEYS)
+CLAUDE_VIDEO_PY = _zd('639zzzzk_claude_zzzz_video/CLAUDE_VIDEO_PY', "")
+zd_exec(CLAUDE_VIDEO_PY, '639zzzzk_claude_zzzz_video.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CCZ_KEYS = {"claude_show_on": True, "claude_form_on": True}
+USER_SETTINGS_DENY.update(_CCZ_KEYS); APPKEY_DENY_KEYS.update(_CCZ_KEYS)
+
+CLAUDE_ZEIGEN_JS = _zd('639zzzzk_claude_zzzzz_zeigen/CLAUDE_ZEIGEN_JS', "")
+CLAUDE_ZEIGEN_PY = _zd('639zzzzk_claude_zzzzz_zeigen/CLAUDE_ZEIGEN_PY', "")
+zd_exec(CLAUDE_ZEIGEN_PY, '639zzzzk_claude_zzzzz_zeigen.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLAUDE_ROBO_JS = _zd('639zzzzk_claude_zzzzzz_roboter/CLAUDE_ROBO_JS', "")
+CLAUDE_ROBO_PY = _zd('639zzzzk_claude_zzzzzz_roboter/CLAUDE_ROBO_PY', "")
+zd_exec(CLAUDE_ROBO_PY, '639zzzzk_claude_zzzzzz_roboter.py')
 
 
 
@@ -114029,6 +114290,13 @@ def update_wait_reason():
 		return ""
 
 
+
+
+PA_SENDERS_DEF = {"pa_senders": ""}
+for _k, _v in PA_SENDERS_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.update(PA_SENDERS_DEF); APPKEY_DENY_KEYS.update(PA_SENDERS_DEF); LOCK_DENY_KEYS.update(PA_SENDERS_DEF)
+
 PC_JS = _zd('639zzzzzzzt_pi_claude/PC_JS', "")
 
 
@@ -114062,6 +114330,17 @@ for _L in ("fr", "it", "rm"):
 
 
 _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
+	'Origin unknown – ▶ Start anyway',
+	'This task does not come from an allowed sender. Start it anyway? Claude Code then works with your keys on this Pi - only if you know where the task comes from.',
+	'Allowed senders of tasks (one per line: name, e-mail or GitHub name)',
+	'Only their tasks start by themselves (who changed auftrag.md last on GitHub). Others wait for «▶ Start anyway». Stays on this device.',
+	'💾 Save senders',
+	'Allowed senders saved: {k} - open tasks are checked again on the next look (🔄 Check now).',
+	'At most 50 senders of at most 120 characters each.',
+	'Origin unknown: not from an allowed sender - only «▶ Start anyway» (your click) starts it.',
+	'origin not checked yet (GitHub did not answer)',
+	'Origin unknown: last changed by {w} - not an allowed sender',
+	'⚠ New task «{t}» from an unknown sender ({w}) - does not start by itself. Settings → System & updates → Developer copy: «Origin unknown – ▶ Start anyway» or Decline.',
 	'Claude Code: installed ({v})',
 	'Claude Code is not installed. Official way (in a terminal on the Pi): {cmd} - then open a new terminal and check with: claude --version',
 	'Key: taken over from MoveEye (~/.config/claude-api/key)',
@@ -114189,11 +114468,472 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'▶ Claude Code: task «{t}» runs throttled - the protection is on.',
 	'Not enough free space for a work folder of the task.',
 	'The work folder of the task could not be made - see the log.',
+	'🧹 Hide finished',
+	'Hide this finished task',
+	'{n} hidden',
+	'show',
+	'hide again',
+	'Only finished tasks can be hidden.',
+	'Task «{t}» hidden.',
+	'Finished tasks hidden: {k}.',
 )))
 for _k, _v in _HX_PC.items():
 	DE.setdefault(_k,_v[0])
 	for _i,_L in enumerate(("fr","it","rm")):
 		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TSC_TICK_S = 6 * 3600.0
+TSC_FIRST_S = 45.0
+TSC_RENEW_DAYS = 30
+TSC_PATHS = ("/api/ts_cert",)
+TSC = {"lock": threading.Lock(), "busy": False, "err": "", "t": 0.0, "name": "", "domains": None, "auto": False}
+APPKEY_DENY_PATHS.update(TSC_PATHS)
+LOCK_DENY_PATHS.update(TSC_PATHS)
+
+
+def tsc_files():
+	return os.path.join(DATA_DIR,"tailscale_cert.pem"),os.path.join(DATA_DIR,"tailscale_key.pem")
+
+
+def tsc_on():
+	if not CFG.get("ts_cert",True):
+		return False
+	try:
+		if HOST.get("on"):
+			return False
+	except NameError:
+		pass
+	return True
+
+
+def tsc_until(cert):
+	""
+	try:
+		import ssl
+		return float(ssl.cert_time_to_seconds(ssl._ssl._test_decode_cert(cert)["notAfter"]))
+	except Exception:
+		pass
+	try:
+		import datetime as _dt
+		from cryptography import x509
+		with open(cert,"rb")as f:
+			c=x509.load_pem_x509_certificate(f.read())
+		na=getattr(c,"not_valid_after_utc",None)or c.not_valid_after.replace(tzinfo=_dt.timezone.utc)
+		return na.timestamp()
+	except Exception:
+		return 0.0
+
+
+def tsc_name_of(cert):
+	""
+	try:
+		import ssl
+		d=ssl._ssl._test_decode_cert(cert)
+		return[v for k,v in d.get("subjectAltName",())if k=="DNS"]
+	except Exception:
+		return[]
+
+
+def tsc_valid(cert, key, min_s=86400.0):
+	""
+	if not(os.path.isfile(cert)and os.path.isfile(key)):
+		return False
+	if tsc_until(cert)-time.time()<min_s:
+		return False
+	try:
+		import ssl
+		ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(cert,key)
+		return True
+	except Exception:
+		return False
+
+
+def tsc_status_json():
+	""
+	exe=shutil.which("tailscale")
+	if not exe:
+		return "",None
+	rc,out,_e=_run([exe,"status","--json"],timeout=10)
+	try:
+		j=json.loads(out or "{}")
+	except ValueError:
+		return "",None
+	if rc!=0 or str(j.get("BackendState")or "")!="Running":
+		return "",None
+	name=str((j.get("Self")or{}).get("DNSName")or "").rstrip(".")[:120]
+	doms=j.get("CertDomains")
+	return name,[str(x).rstrip(".")for x in doms]if isinstance(doms,list)else[]
+
+
+_TSC_KEY_RE = r"-----BEGIN ([A-Z ]*)PRIVATE KEY-----.+?-----END \1PRIVATE KEY-----"
+
+
+def tsc_split_pem(out):
+	""
+	certs=re.findall(r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----",out or "",re.S)
+	km=re.search(_TSC_KEY_RE,out or "",re.S)
+	if not certs or not km:
+		return "",""
+	return "\n".join(certs)+"\n",km.group(0)+"\n"
+
+
+def _tsc_user():
+	try:
+		import getpass
+		return getpass.getuser()
+	except Exception:
+		return "USER"
+
+
+TSC_RIGHTS = "MoveEye has no rights for «tailscale cert» - once in a terminal: sudo tailscale set --operator="
+TSC_HTTPS = "In Tailscale switch on «HTTPS Certificates» (admin console → DNS)"
+
+
+def tsc_why(out):
+	""
+	low=(out or "").lower()
+	if any(x in low for x in("password is required","terminal is required","not in the sudoers","access denied","permission denied","operator")):
+		return TSC_RIGHTS+_tsc_user()
+	if "https"in low and("enable"in low or "support"in low or "not configured"in low):
+		return TSC_HTTPS
+	if low=="timeout":
+		return "Tailscale took too long - try again later"
+	return "Tailscale could not give a certificate"
+
+
+def _tsc_write(path, data):
+	tmp=path+".tmp"
+	fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600)
+	with os.fdopen(fd,"w")as f:
+		f.write(data)
+	os.chmod(tmp,0o600)
+	os.replace(tmp,path)
+
+
+def tsc_fetch():
+	""
+	name,doms=tsc_status_json()
+	TSC.update(name=name,domains=doms)
+	if not name:
+		return False,"Tailscale is not installed or not connected"
+	if doms is not None and name not in doms:
+		return False,TSC_HTTPS
+	exe=shutil.which("tailscale")
+	args=[exe,"cert","--cert-file","-","--key-file","-",name]
+	root=hasattr(os,"geteuid")and os.geteuid()==0
+	last=""
+	for cmd in([args]if root else[args,[shutil.which("sudo")or "sudo","-n"]+args]):
+		rc,out,err=_run(cmd,timeout=120)
+		if rc==0:
+			cpem,kpem=tsc_split_pem(out)
+			if cpem:
+				cert,key=tsc_files()
+				os.makedirs(DATA_DIR,exist_ok=True)
+				tc,tk_=cert+".new",key+".new"
+				try:
+					_tsc_write(tc,cpem)
+					_tsc_write(tk_,kpem)
+					if not tsc_valid(tc,tk_,0):
+						return False,"Tailscale could not give a certificate"
+					os.replace(tk_,key)
+					os.replace(tc,cert)
+				finally:
+					for p in(tc,tk_):
+						try:
+							os.remove(p)
+						except OSError:
+							pass
+				return True,""
+			last="no certificate in the output"
+		else:
+			last="timeout"if rc==124 else(err or "")[-300:]
+	return False,tsc_why(last)
+
+
+def tsc_apply(cert, key):
+	""
+	n=0
+	for which,w in list(WEBSRV.items()):
+		srv=w.get("srv")
+		if srv is None or getattr(srv,"ssl_context",None)is None:
+			continue
+		try:
+			from werkzeug.serving import load_ssl_context
+			sc=load_ssl_context(cert,key)
+			try:
+				srv.socket.context=sc
+			except AttributeError:
+				pass
+			if getattr(srv.socket,"context",None)is not sc:
+				srv.socket._context=sc
+			if getattr(srv.socket,"context",None)is not sc:
+				raise RuntimeError("context not switched - takes effect at the next start")
+			srv.ssl_context=sc
+			w["ctx"]=(cert,key)
+			n+=1
+		except Exception as e:
+			log_event("web",f"Certificate could not be switched ({which}): {e}"[:200])
+	return n
+
+
+def tsc_using():
+	""
+	cert,_k=tsc_files()
+	return any(isinstance(w.get("ctx"),tuple)and w["ctx"][0]==cert for w in list(WEBSRV.values()))
+
+
+def tsc_check(force=False):
+	""
+	if not tsc_on()or WEB_OPTS.get("cert"):
+		return False,""
+	with TSC["lock"]:
+		if TSC["busy"]:
+			return False,"busy"
+		TSC["busy"]=True
+	try:
+		cert,key=tsc_files()
+		name=TSC["name"]or tsc_status_json()[0]
+		need=force or not tsc_valid(cert,key,TSC_RENEW_DAYS*86400.0)or bool(name and name not in tsc_name_of(cert))
+		ok,why=True,""
+		if need:
+			ok,why=tsc_fetch()
+			log_event("web","Tailscale certificate "+("fetched for https://"+TSC["name"]if ok else "not fetched: "+why))
+		if tsc_valid(cert,key)and(not TSC["name"]or TSC["name"]in tsc_name_of(cert)):
+			if not tsc_using()and tsc_apply(cert,key):
+				log_event("web","Secure page now uses the Tailscale certificate (no browser warning on https://"+(TSC["name"]or "?")+")")
+		elif tsc_using():
+			sc=_ensure_cert_tsc()
+			if sc and sc[0]:
+				tsc_apply(*sc)
+				log_event("web","Tailscale certificate no longer usable - back to the self-signed certificate")
+		TSC.update(err=""if ok else why,t=time.time())
+		return ok,why
+	except Exception as e:
+		TSC.update(err="Tailscale could not give a certificate",t=time.time())
+		log_event("web",f"Tailscale certificate: {e.__class__.__name__}")
+		return False,"Tailscale could not give a certificate"
+	finally:
+		TSC["busy"]=False
+
+
+def _tsc_worker():
+	time.sleep(TSC_FIRST_S)
+	while True:
+		try:
+			if tsc_on()and shutil.which("tailscale")and(WEB_OPTS.get("https")or CFG.get("https_extra",True)):
+				tsc_check()
+		except Exception:
+			pass
+		time.sleep(TSC_TICK_S)
+
+
+
+_ensure_cert_tsc = ensure_cert
+
+
+
+def ensure_cert():
+	if not(WEB_OPTS["cert"]and WEB_OPTS["key"]):
+		try:
+			if tsc_on():
+				cert,key=tsc_files()
+				if tsc_valid(cert,key):
+					return cert,key
+		except Exception:
+			pass
+	return _ensure_cert_tsc()
+
+
+
+def tsc_state(lang=None):
+	L=norm_lang(lang)if lang else cur_lang()
+	cert,key=tsc_files()
+	has=tsc_valid(cert,key,0)
+	until=tsc_until(cert)if has else 0
+	name=TSC["name"]or(tsc_name_of(cert)or[""])[0]
+	port=STATE.get("https_port")or(CFG.get("web_port")if WEB_OPTS.get("https")else None)
+	using=tsc_using()
+	url=f"https://{name}:{port}/"if name and port and using else ""
+	if using:
+		text=tr("Tailscale certificate (no browser warning)",L)+" · "+tr("valid until",L)+" "+time.strftime("%Y-%m-%d",time.localtime(until))
+	else:
+		text=tr("self-signed certificate (the browser warns)",L)
+	return{"ok":True,"using":using,"has":has,"name":name,"port":port,"url":url,"until":int(until),"busy":bool(TSC["busy"]),
+			"on":tsc_on(),"installed":bool(shutil.which("tailscale")),"text":text,"hint":""if using else tr(TSC_HTTPS,L),
+			"err":tr(TSC["err"],L)if TSC["err"]and not using else "",
+			"t":{"title":tr("Certificate",L),"btn":tr("🔄 Get certificate now",L),"addr":tr("Address without warning",L),
+				  "busy":tr("getting the certificate …",L),"copy":tr("Copy",L),"missing":tr("Tailscale is not installed or not connected",L)}}
+
+
+
+_role_allows_tsc = role_allows
+
+
+
+def role_allows(role, path, method, d, perms=None):
+	if role!="admin"and path in TSC_PATHS:
+		return False
+	return _role_allows_tsc(role,path,method,d,perms)
+
+
+_smalltv_routes_tsc = smalltv_routes
+
+
+
+def smalltv_routes(app, reply, body):
+	_smalltv_routes_tsc(app,reply,body)
+	from flask import request,g
+
+	@app.route("/api/ts_cert",methods=["GET","POST"])
+	def api_ts_cert():
+		d=body()if request.method=="POST"else{}
+		L=norm_lang(request.args.get("lang")or d.get("lang")or CFG.get("lang"))
+		if getattr(g,"role","admin")!="admin"or getattr(g,"appkey",None)or CFG.get("lock_on"):
+			return reply({"ok":False,"error":tr("Only for the administrator",L)},403)
+		if request.method=="POST"and not TSC["busy"]:
+			threading.Thread(target=tsc_check,args=(True,),daemon=True,name="ts-cert").start()
+			time.sleep(0.2)
+		return reply(tsc_state(L))
+
+	if not TSC["auto"]and tsc_on()and not os.environ.get("MW_NO_TS_CERT"):
+		TSC["auto"]=True
+		threading.Thread(target=_tsc_worker,daemon=True,name="ts-cert-auto").start()
+
+
+
+_HX_TSC = _zd_hxk('639zzzzzzzt_tailscale_zert/HX_TSC', [
+	('Certificate', 'Zertifikat'),
+	('Tailscale certificate (no browser warning)', 'Tailscale-Zertifikat (keine Warnung im Browser)'),
+	('valid until', 'gültig bis'),
+	('self-signed certificate (the browser warns)', 'selbst ausgestelltes Zertifikat (der Browser warnt)'),
+	(TSC_HTTPS, 'In Tailscale «HTTPS Certificates» einschalten (Verwaltung → DNS)'),
+	('🔄 Get certificate now', '🔄 Zertifikat jetzt holen'),
+	('Address without warning', 'Adresse ohne Warnung'),
+	('getting the certificate …', 'Zertifikat wird geholt …'),
+	('Tailscale is not installed or not connected', 'Tailscale ist nicht installiert oder nicht verbunden'),
+	('Tailscale took too long - try again later', 'Tailscale hat zu lange gebraucht – später nochmals versuchen'),
+	('Tailscale could not give a certificate', 'Tailscale konnte kein Zertifikat geben'),
+])
+_HX_TSC_RIGHTS = ("MoveEye hat keine Rechte für «tailscale cert» – einmal im Terminal: sudo tailscale set --operator=",
+				  "MoveEye n’a pas les droits pour «tailscale cert» – une fois dans un terminal : sudo tailscale set --operator=",
+				  "MoveEye non ha i permessi per «tailscale cert» – una volta in un terminale: sudo tailscale set --operator=",
+				  "MoveEye n’ha nagins dretgs per «tailscale cert» – ina giada en in terminal: sudo tailscale set --operator=")
+_HX_TSC[TSC_RIGHTS + _tsc_user()] = tuple(x + _tsc_user() for x in _HX_TSC_RIGHTS)
+for _k, _v in _HX_TSC.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+
+TSC_JS = _zd('639zzzzzzzt_tailscale_zert/TSC_JS', "")
+_TSC_SEC = 'if (sec.id === "Web stream") {'
+if _TSC_SEC in WEB_PAGE and "window.tscPanel) tscPanel(d)" not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace(_TSC_SEC,'if (sec.id === "Web stream" && window.tscPanel) tscPanel(d);   // 639zzzzzzzt_tailscale_zert\n    '+_TSC_SEC,1)
+if "window.tscPanel = function" not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace("</body>",TSC_JS+"</body>",1)
+
+
+
+_tsc_tk_build_section_base = App._build_section
+
+
+def _tsc_tk_build_section(self, sec, sbody, settings_parent=None):
+	_tsc_tk_build_section_base(self,sec,sbody,settings_parent)
+	if sec!="Web stream"or CFG.get("lock_on")or not tsc_on():
+		return
+	try:
+		ttk.Label(sbody,text="🔒 "+tr("Certificate"),style="Mut.TLabel").pack(anchor="w",pady=(10,0))
+		lab=ttk.Label(sbody,text="",wraplength=330,justify="left")
+		lab.pack(anchor="w")
+		addr=ttk.Entry(sbody)
+		addr.pack(fill="x",pady=(4,0))
+		hint=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left")
+		hint.pack(anchor="w",pady=(4,0))
+		btn=ttk.Button(sbody,text=tr("🔄 Get certificate now"),
+						 command=lambda:threading.Thread(target=tsc_check,args=(True,),daemon=True,name="ts-cert").start())
+		btn.pack(fill="x",pady=(4,0))
+
+		def paint():
+			if not lab.winfo_exists():
+				return
+			s=tsc_state()
+			lab.config(text=("⏳ "+s["t"]["busy"])if s["busy"]else(s["text"]if s["installed"]else s["t"]["missing"]))
+			addr.config(state="normal")
+			addr.delete(0,"end")
+			addr.insert(0,s["url"]or "–")
+			addr.config(state="readonly")
+			hint.config(text=("👉 "+s["hint"]if s["hint"]and s["installed"]else "")+(("\n⚠ "+s["err"])if s["err"]else ""))
+			btn.config(state="disabled"if s["busy"]or not s["installed"]else "normal")
+			lab.after(2000 if s["busy"]else 15000,paint)
+		paint()
+	except Exception as e:
+		log_event("sys",f"Window: Tailscale certificate: {e}"[:160])
+
+
+
+App._build_section = _tsc_tk_build_section
+
+
+
+HELP_TSC = _zd('639zzzzzzzt_tailscale_zert/HELP_TSC', _ZDDict())
+
+
+def _help_tsc(doc, lang):
+	i=doc.find('<section id="system"')
+	if i<0 or 'id="tsc-help"'in doc:
+		return doc
+	j=doc.find("</section>",i)
+	return doc[:j]+HELP_TSC[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en_tsc = HELP_PAGE.find('<div lang="en">')
+if _hp_en_tsc > 0:
+	HELP_PAGE=_help_tsc(HELP_PAGE[:_hp_en_tsc],"de")+_help_tsc(HELP_PAGE[_hp_en_tsc:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_tsc(HELP_X[_L],_L)
+
+
+
+tsc_selftest = _zd_fn('639zzzzzzzt_tailscale_zert/tsc_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Real https certificate over Tailscale (639zzzzzzzt_tailscale_zert)", tsc_selftest))
 
 
 
@@ -117014,6 +117754,65 @@ SELFTEST_EXTRA.append(("Videos from GitHub into the backpack (639zzzzzzzzv)", vh
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+VIDEO_STARTEN_PY = _zd('639zzzzzzzzw_video_starten/VIDEO_STARTEN_PY', "")
+zd_exec(VIDEO_STARTEN_PY, '639zzzzzzzzw_video_starten.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+PADPI_DEF = {"padpi_on": True, "padpi_rumble": True, "padpi_led": True, "padpi_speed": 40.0, "padpi_map": ""}
+for _k, _v in PADPI_DEF.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.update(PADPI_DEF); APPKEY_DENY_KEYS.update(PADPI_DEF); LOCK_DENY_KEYS.update(PADPI_DEF)
+PADPI_PATHS = ("/api/padpi",)
+APPKEY_DENY_PATHS.update(PADPI_PATHS)
+LOCK_DENY_PATHS.update(PADPI_PATHS)
+
+PADPI_PY = _zd('639zzzzzzzzx_controller_pi/PADPI_PY', "")
+zd_exec(PADPI_PY, "639zzzzzzzzx_controller_pi.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 _MZ_MOVES = {"Buttons": ("btn_on", "btn_allow_arm", "btn_allow_disarm", "btn_allow_siren", "btn_allow_ack", "btn_notify_off", "btn_long_s",
 						 "btn_debounce_ms", "btn_gpio_protect", "btn_gpio_ack"),
 			 "Guide": ("fuehrer_on", "fuehrer_model")}
@@ -117401,6 +118200,277 @@ mf_selftest = _zd_fn('639zzzzzzzzzz_menue_fenster/mf_selftest()')
 
 
 SELFTEST_EXTRA.append(("Menu rebuild: the window like the web page (639zzzzzzzzzz)", mf_selftest))
+
+
+
+
+
+
+
+
+
+
+
+REST_CHOICES = (30, 60, 180, "endless")
+REST_PATHS = ("/api/rest",)
+APPKEY_DENY_PATHS.update(REST_PATHS)
+LOCK_DENY_PATHS.update(REST_PATHS)
+
+
+_HX_RUHE = _zd('639zzzzzzzzzzr_ruhemodus/HX_RUHE', _zd_hx_en((
+	'Rest mode',
+	'Watch again',
+	'Watch again now',
+	'30 min',
+	'1 h',
+	'3 h',
+	'until I end it',
+	'until you end it',
+	'Close',
+	'How long should MoveEye rest?',
+	'rest-what',
+	'rest-armed-q',
+	'MoveEye is resting until {time}.',
+	'MoveEye is resting until you end it.',
+	'MoveEye is resting because of a task – it watches again when the task is done.',
+	'The computer is very busy.',
+	'Rest mode because of a task: camera and detection pause until the task is done.',
+	'Only for the administrator',
+)))
+for _k, _v in _HX_RUHE.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+
+def rest_tx():
+	""
+	out={"de":{k:DE.get(k,k)for k in _HX_RUHE}}
+	for L in("fr","it","rm"):
+		out[L]={k:TRX[L].get(k)or(DE.get(k,k)if L=="rm"else k)for k in _HX_RUHE}
+	out["en"]={"rest-what":"Camera, detection and alarms rest – the computer gets free (e.g. for a task or the games). "
+							  "Afterwards MoveEye watches again by itself.",
+				 "rest-armed-q":"The protection is on – in rest mode there are no alarms. Switch it on anyway?"}
+	return out
+
+
+def rest_state():
+	st=toolmode_state()
+	st.update(ok=True,choices=list(REST_CHOICES))
+	return st
+
+
+def rest_api(d, source="web"):
+	""
+	m=(d or{}).get("minutes")
+	if m!="endless":
+		try:
+			m=int(m)
+		except(TypeError,ValueError):
+			return False,"not a number"
+		if m!=0 and m not in REST_CHOICES and not 5<=m<=720:
+			return False,"not a number"
+	return toolmode_set(m,source)
+
+
+_role_allows_rest = role_allows
+
+
+
+def role_allows(role, path, method, d, perms=None):
+	if role!="admin"and path in REST_PATHS:
+		return False
+	return _role_allows_rest(role,path,method,d,perms)
+
+
+_smalltv_routes_rest = smalltv_routes
+
+
+
+def smalltv_routes(app, reply, body):
+	_smalltv_routes_rest(app,reply,body)
+	from flask import request,g
+
+	@app.route("/api/rest",methods=["GET","POST"])
+	def api_rest():
+		d=body()if request.method=="POST"else{}
+		L=norm_lang(request.args.get("lang")or d.get("lang")or CFG.get("lang"))
+		if getattr(g,"role","admin")!="admin"or getattr(g,"appkey",None)or CFG.get("lock_on"):
+			return reply({"ok":False,"error":tr("Only for the administrator",L)},403)
+		if request.method=="POST":
+			ok,err=rest_api(d,"web "+(request.remote_addr or "?"))
+			st=rest_state()
+			st.update(ok=ok,error=tr_err(err,L)if err else None)
+			return reply(st,200 if ok else 400)
+		return reply(rest_state())
+
+
+RUHE_JS = _zd('639zzzzzzzzzzr_ruhemodus/RUHE_JS', "")
+
+def rest_page_ok():
+	""
+	try:
+		from flask import g,has_request_context
+		if not has_request_context():
+			return False
+		return getattr(g,"role","admin")=="admin"and not getattr(g,"appkey",None)and not CFG.get("lock_on")
+	except Exception:
+		return False
+
+
+_render_page_before_rest = render_page
+
+
+
+def render_page(page, active):
+	""
+	out=_render_page_before_rest(page,active)
+	if 'class="hdr-ctl'not in out or 'id="mwr-js"'in out or not rest_page_ok():
+		return out
+	tag=("<script>window.MWR_TX="+json.dumps(rest_tx(),ensure_ascii=False).replace("</","<\\/")+";</script>"+RUHE_JS)
+	i=out.rfind("</body>")
+	return out[:i]+tag+out[i:]if i>=0 else out+tag
+
+
+
+def _rest_tk_text():
+	st=toolmode_state()
+	if not st["on"]:
+		return ""
+	if st["auto"]:
+		return tr("MoveEye is resting because of a task – it watches again when the task is done.")
+	if st["endless"]:
+		return tr("MoveEye is resting until you end it.")
+	return trf("MoveEye is resting until {time}.",time=datetime.fromtimestamp(st["until"]).strftime("%H:%M"))
+
+
+def _rest_tk_set(self, minutes, win=None):
+	if minutes and CFG.get("armed")and not messagebox.askyesno("MoveEye",tr("rest-armed-q"),parent=win or self.root):
+		return
+	ok,err=rest_api({"minutes":minutes},"window")
+	try:
+		if win is not None:
+			win.destroy()
+	except Exception:
+		pass
+	try:
+		self._status(("😴 "+tr("Rest mode")if minutes else "👁 "+tr("Watch again"))if ok else tr(err or "?"))
+	except Exception:
+		pass
+
+
+def _rest_tk_dialog(self, hint=False):
+	""
+	if CFG.get("lock_on"):
+		try:
+			self._status(tr("Only for the administrator"))
+		except Exception:
+			pass
+		return None
+	st=toolmode_state()
+	w=tk.Toplevel(self.root);w.configure(bg=C["panel"]);w.transient(self.root)
+	w.title("👁 "+tr("Watch again")if st["on"]else "😴 "+tr("Rest mode"))
+	hd=tk.Frame(w,bg=C["panel"]);hd.pack(fill="x",padx=12,pady=(10,4))
+	tk.Label(hd,text=w.title(),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",12,"bold")).pack(side="left")
+	ttk.Button(hd,text="×",style="Sec.TButton",width=3,command=w.destroy).pack(side="right")
+	if hint:
+		cpu,temp=st.get("cpu"),st.get("temp")
+		hot=(cpu is not None and cpu>=85)or(temp is not None and temp>=80)
+		line=("CPU %.0f %%"%cpu if cpu is not None else "CPU –")+(" · %.0f °C"%temp if temp is not None else "")
+		tk.Label(w,text=line+("\n"+tr("The computer is very busy.")if hot else ""),bg=C["panel"],fg=C["red"]if hot else C["txt"],
+				 font=("DejaVu Sans",10,"bold"),justify="left").pack(anchor="w",padx=12)
+	if st["on"]:
+		tk.Label(w,text=_rest_tk_text(),bg=C["panel"],fg=C["txt"],wraplength=340,justify="left").pack(anchor="w",padx=12,pady=6)
+		ttk.Button(w,text="👁 "+tr("Watch again now"),command=lambda:_rest_tk_set(self,0,w)).pack(fill="x",padx=12,pady=(0,12))
+	else:
+		tk.Label(w,text=tr("rest-what"),bg=C["panel"],fg=C["mut"],wraplength=340,justify="left").pack(anchor="w",padx=12,pady=6)
+		tk.Label(w,text=tr("How long should MoveEye rest?"),bg=C["panel"],fg=C["txt"]).pack(anchor="w",padx=12)
+		g=tk.Frame(w,bg=C["panel"]);g.pack(fill="x",padx=12,pady=(6,12))
+		for i,(m,k)in enumerate(((30,"30 min"),(60,"1 h"),(180,"3 h"),("endless","until I end it"))):
+			ttk.Button(g,text=tr(k),command=lambda m=m:_rest_tk_set(self,m,w)).grid(row=i//2,column=i%2,sticky="ew",padx=3,pady=3)
+			g.columnconfigure(i%2,weight=1)
+	w.bind("<Escape>",lambda e:w.destroy())
+	return w
+
+
+def _rest_row(self):
+	""
+	on=toolmode_on()
+	return("👁"if on else "😴",tr("Watch again")if on else tr("Rest mode"),lambda:_rest_tk_dialog(self))
+
+
+App._rest_row = _rest_row
+App._rest_hint = lambda self: _rest_tk_dialog(self, hint=True)
+App._rest_dialog = _rest_tk_dialog
+
+
+
+HELP_RUHE = _zd('639zzzzzzzzzzr_ruhemodus/HELP_RUHE', _ZDDict())
+
+
+def _help_rest(doc, lang):
+	i=doc.find('<section id="system"')
+	if i<0 or 'id="rest-help"'in doc:
+		return doc
+	j=doc.find("</section>",i)
+	return doc[:j]+HELP_RUHE[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en_rest = HELP_PAGE.find('<div lang="en">')
+if _hp_en_rest > 0:
+	HELP_PAGE=_help_rest(HELP_PAGE[:_hp_en_rest],"de")+_help_rest(HELP_PAGE[_hp_en_rest:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_rest(HELP_X[_L],_L)
+
+
+rest_selftest = _zd_fn('639zzzzzzzzzzr_ruhemodus/rest_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Rest mode: duration, automatic with a Pi task, protection on ends it (639zzzzzzzzzzr)", rest_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
