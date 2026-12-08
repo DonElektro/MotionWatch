@@ -3,7 +3,7 @@
 - **Von:** Koordinator (Claude), Fragebogen des Besitzers 08.12.2026 (Wer = Pi)
 - **Budget USD:** 20.00
 - **Zeitlimit Min.:** 240
-- **Pausiert:** ja
+- **Pausiert:** nein
 - **Nach:** –
 - **Dateien:** Roboter-/Avatar-Ansicht im Chat (quelle/639zzzzk_claude_zzzzzz_roboter.py und das Gesicht-Zeichnen im Web-JS des Chats), Texte 5 Sprachen, werkzeuge/…_test.py
 

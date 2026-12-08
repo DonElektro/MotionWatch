@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-08 14:43",
+ "generated": "2026-12-08 20:01",
  "versions": [
+  {
+   "version": "4.52.0",
+   "file": "webcam_bewegung_4_52_0.py",
+   "url": "",
+   "sha256": "ab4afa6afe4c981c74dc50919c0631a34bc2b495bf19c12a60f548e2be0fad62",
+   "date": "2026-12-08 19:59",
+   "notes": "Chat mit Claude: Vollbild-Knopf unten, breite Textzeile; Guthaben-Balken: 100 % = Monatsbudget",
+   "size": 4007178,
+   "sig": "0184605b1073a102cc9decfa2141aa34a31463343a317f31c0e06dfb495dbb9818bfd509aee1712d5b954cbe0ca23a47c41cef55e5ecf2ace24971b382d7f805",
+   "data": {
+    "file": "moveeye_daten_4_52_0.zip",
+    "url": "",
+    "sha256": "3dca983a00e2484c16d7d59906f50981cd1ae1f1f3595e704ae3c4c82ff9cf11",
+    "size": 21459408,
+    "sig": "abf8f361421c4cfb8f73956720e65ae527b3aa3e5589be7a9472aed7d7b191ae55daf412c29c885fc4842bb9239bca55a27fb56f24d4169d61235c8f7c577409"
+   }
+  },
   {
    "version": "4.51.0",
    "file": "webcam_bewegung_4_51_0.py",
@@ -136,23 +153,6 @@
     "sha256": "78950a444d6c8e81d11d7a5ca3052763384f2f300f7de115db547cbb86e467d0",
     "size": 20822657,
     "sig": "b3dc4ccaf8d1252324be64d6008f8c08d4b49266a14d9b94b68add740d500de0c2c05dd67b33c606beb5d3c33fb4cc97394da36abe47ed65724dfea9275e6b07"
-   }
-  },
-  {
-   "version": "4.43.1",
-   "file": "webcam_bewegung_4_43_1.py",
-   "url": "",
-   "sha256": "3769fec6cbbce9c8a28159030f2a2f51a71ef4fa7fdc1bed0cfc3250fa70b060",
-   "date": "2026-12-07 19:55",
-   "notes": "Pi-Claude: «⬇ Claude Code installieren», Aufträge starten von selbst (ab Werk an, «Pausiert: ja»), «wartet auf Guthaben» / «wartet auf mehr Budget» mit «➕ Weiter», «↻ Nochmal starten», Update wartet auf laufenden Auftrag, Rettung nach Neustart, Bericht auch bei Abbruch; Gehäuse v6 Beta-4 (Scheinwerfer-Halter Runde 11, Lochbild geschätzt)",
-   "size": 3947966,
-   "sig": "ad11b3b1a05fee4a58e69bba6c994cffdc79db71410b5ea2434bd33acfbcbb2fda428b7b18a9a0ace3bec977a9d513486e5fe75f1f33f7f39dd0fc3f69bfcb07",
-   "data": {
-    "file": "moveeye_daten_4_43_1.zip",
-    "url": "",
-    "sha256": "47d3f13befd8724163aa7460b064a5b123ebacb03148c2852ce9a3e010527d03",
-    "size": 20766701,
-    "sig": "cd67e5fc365e170e4b38ad96161fc64da0c1d7b083a7bbf3a6aa77466c436fa9f87e8db5dd6bcf551a7bee58a8c46d4b0f6552aa37551f799805bf403051870b"
    }
   },
   {
