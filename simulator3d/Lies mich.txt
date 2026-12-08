@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.93.0
+3.93.0: Werkstatt-Daten nachgezogen (wie MoveEye 4.52.0 / Gehäuse 6.0.1): runder Lautsprecher Ø 40 mm, 4 Ω, 3 W statt Visaton SC 4.7 ND.
+So testest du: Werkstatt → Einkauf → Lautsprecher-Zeile zeigt «Runder Lautsprecher Ø 40 mm …».
+
 NEU IN 3.92.0
 3.92.0: Gehäuse v6 ist der Standard (wie MoveEye 4.51.0) – «Mein Bau» und die Werkstatt zeigen v6 ab Werk, 5.4 bleibt als
 ältere Version wählbar (eine früher gewählte 5.4 wird einmal auf v6 umgestellt); Lüfterhalter und Luftkanal im v6-Modell.

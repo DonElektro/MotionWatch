@@ -652,6 +652,7 @@ Features
     infrared night picture - persons near the camera are now seen at night).
   * 4.53.0: Gehäuse v6: «Bauen» und Bausatz bieten nur noch v6 an (5.4 bleibt als Daten im Repository), Einkauf v6 als eine
     vollständige Liste je Paket (Basis / Komplett / Autark) mit Gesamtpreis, runder Lautsprecher Ø 40 mm
+  * 4.52.0: Chat mit Claude: Vollbild-Knopf unten, breite Textzeile; Guthaben-Balken: 100 % = Monatsbudget
   * 4.51.0: Gehäuse v6 ist der Standard (6.0.0): Werkstatt «Bauen» zeigt v6 ab Werk, 5.4 als ältere Version wählbar; neue
     v6-Bestellliste (Hohlstecker statt GX16, 3 Taster, RGB-Lade-LED, ASA/TPU, Lüfter); Bausatz mit v6-Druckdaten
   * 4.50.0: Übergaben sicherer: Pi-Aufträge starten nur von erlaubten Absendern (sonst «Herkunft unbekannt – trotzdem starten» +
