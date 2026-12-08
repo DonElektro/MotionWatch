@@ -1,4 +1,4 @@
-#@ MoveEye – Teil 639zzzzk_claude_zz_gesicht: «Chatten mit Claude» als sprechendes Gesicht (nur Handy / Browser): Umschalter 🙂 ⇄ 💬 im Chat-Kopf, Bildschirm-Roboter «A» mit Antenne, 13 Ausdrücke (Claude wählt sie mit einer Markierung am Antwortanfang, MoveEye entfernt sie), Mund im Takt der Sprachausgabe, lebendige Mimik (v2), Untertitel. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639zzzzk_claude_zz_gesicht: «Chatten mit Claude» als sprechendes Gesicht (nur Handy / Browser): Umschalter 🙂 ⇄ 💬 im Chat-Kopf, Bildschirm-Roboter (v3: Rahmen, Bildschirm, Antennen-Lampe, Seitenlichter, Ober- / Unterlider, bewegliche Brauen), 19 Gefühle aus einer Wertetabelle (Claude wählt sie mit einer Markierung am Antwortanfang, MoveEye entfernt sie), weiche Übergänge, Blinzeln, Equalizer-Mund beim Sprechen, Untertitel. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 04.12.2026 23:50, Skizzen 05.12.2026, Vorschlag A; zum Bauen freigegeben 05.12.2026):
 #  Wo         nur die Seite /claude im Browser / am Handy: Knopf 🙂 im Kopf schaltet vom Chat zum Gesicht, 💬 zurück (pro Browser
@@ -33,14 +33,24 @@
 #             verliebt / verlegen rosa, überrascht hellblau mit kurzem Aufblitzen, besorgt bernstein, nachdenklich / skeptisch / verwirrt
 #             türkis, müde grau-blau). prefers-reduced-motion (ersetzt die Zeile oben): nur Blinzeln und Mund, kein Wiegen, keine
 #             Blicksprünge. Seite unsichtbar: keine Bilder (Akku).
-# Test: werkzeuge/claude_gesicht_test.py (Ersatz-Cloud, Handy 390 × 844: 13 Ausdrücke, Umschalter, Markierung weg, Antennen-Farben, Mund,
+#  v3         Auftrag «2026-12-08_roboter-gesicht» (Fragebogen des Besitzers 08.12.2026, Vorlage des Koordinators): neues Gesicht – Rahmen
+#             #1b2030, Bildschirm #0b0f19 mit blauem Rand #3b82f6, kleine Antenne mit Lampe (orange #f59e0b, grün #4ade80 beim Sprechen;
+#             Alarm / Werkzeug / denkt / hört zu / schläft wie bisher), Seitenlichter links / rechts (blau, beim Sprechen hell #5fd0ff),
+#             KEINE Wangen (auch keine Grübchen, Zähne, Zunge). Augen #dff4ff mit blauer Pupille #1e88e5 und Glanzpunkt, Ober- und Unterlid
+#             (dunkel, Lidlinie #5fd0ff), bewegliche Brauen (Lage, Neigung innen hoch / tief, Krümmung). Mund: weiche Linie (Krümmung),
+#             «O» bei überrascht; beim Sprechen 6 Equalizer-Balken nach dem Pegel. 19 Gefühle in EINER Tabelle (EX): ruhig, freudig,
+#             nachdenklich, überrascht, traurig, verlegen, konzentriert, schlafend, neugierig, stolz, müde, erleichtert, verwirrt, aufgeregt
+#             und die bisherigen besorgt, spricht, lachend, verliebt, skeptisch. Ohne Markierung: ruhig (bisher fröhlich), Fehler: traurig.
+#             Übergänge ~0.4 s, Blinzeln alle 2,5–6 s (manchmal doppelt), kleine Blicksprünge (beim Zuhören öfter).
+# Test: werkzeuge/claude_gesicht_test.py (Ersatz-Cloud, Handy 390 × 844: 19 Gefühle, Umschalter, Markierung weg, Antennen-Farben, Equalizer,
 #       Untertitel, letzte Antwort, keine JS-Fehler; Bildschirmfotos mit --bilder).
 # ----------------------------------------------------------------------------
 # Seite: ein Literal (Zusatz-ZIP), eingesetzt an /*CCFACE*/ der Seite /claude (Teil 639zzzzk_claude_chat_seite). Programmtext: ein Literal
 # (zd_exec) - ohne ZIP gibt es den Chat nicht; nichts davon gehört zu Start, Schutz, Alarm, Update oder Reparatur.
 CLAUDE_FACE_JS = r"""// MWFACE (639zzzzk_claude_zz_gesicht): the talking face instead of the chat - only phone / browser. Static SVG of our own, never HTML of an answer.
-// v2 «more human» (4.41): one parametric face (brows, lids, iris, mouth, cheeks …), 13 moods as parameter sets with soft transitions,
-// always alive (breathing, swaying, glances, irregular / double blinks), speaking with syllable shapes and a slight nod.
+// v3 (owner 08.12.2026): new robot head - dark frame, screen with a blue edge, small antenna with a lamp, side lights; round light eyes with a
+// blue pupil and a glint, upper and lower lids with a light lid line, movable brows (height, inner end up / down, arch); a soft mouth line
+// («O» when surprised), equalizer bars while speaking. 19 moods as ONE table of values, soft transitions (~0.4 s), natural blinks, glances.
 window.MWFACE = window.MWFACE || (function () {
   const $i = id => document.getElementById(id);
   const T = s => { try { return t(s); } catch (e) { return s; } };
@@ -48,66 +58,76 @@ window.MWFACE = window.MWFACE || (function () {
               set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} }};
   const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)"); } catch (e) { return {matches: false}; } })();
   const R = Math.random, n1 = v => Math.round(v * 10) / 10, cl = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (a, b, k) => a + (b - a) * k;
-  const MOODS = ["happy", "thinking", "worried", "surprised", "tired", "talking", "proud", "embarrassed", "laughing", "love", "sleeping", "confused", "skeptical"];
-  const MNAME = {happy: "happy", thinking: "thoughtful", worried: "worried", surprised: "surprised", tired: "tired", talking: "talking", proud: "proud",
-                 embarrassed: "embarrassed", laughing: "laughing", love: "in love", sleeping: "asleep", confused: "confused", skeptical: "skeptical"};
-  // antenna (variant A): the state wins over the mood - alarm > speaks > internet / tool > thinks > listens > asleep; otherwise the mood's colour
-  const COL = {alarm: "#ff4d4d", talk: "#3ddc84", tool: "#b07cff", think: "#ffd23f", listen: "#4fa3ff", sleep: "#7a8496"};
-  const MCOL = {happy: "#ff9f43", laughing: "#ff9f43", proud: "#ff9f43", talking: "#ff9f43", love: "#ff7aa8", embarrassed: "#ff7aa8",
-                surprised: "#9fe6ff", worried: "#ffb020", thinking: "#2ed3c6", skeptical: "#2ed3c6", confused: "#2ed3c6", tired: "#8ea0bf", sleeping: "#7a8496"};
+  const MOODS = ["calm", "happy", "thinking", "surprised", "sad", "embarrassed", "focused", "sleeping", "curious", "proud", "tired", "relieved",
+                 "confused", "excited", "worried", "talking", "laughing", "love", "skeptical"];
+  const MNAME = {calm: "calm", happy: "happy", thinking: "thoughtful", surprised: "surprised", sad: "sad", embarrassed: "embarrassed", focused: "focused",
+                 sleeping: "asleep", curious: "curious", proud: "proud", tired: "tired", relieved: "relieved", confused: "confused", excited: "excited",
+                 worried: "worried", talking: "talking", laughing: "laughing", love: "in love", skeptical: "skeptical"};
+  // antenna lamp: the state wins over the mood - alarm > speaks (green) > internet / tool > thinks > listens > asleep; otherwise the mood's colour
+  const OR = "#f59e0b", COL = {alarm: "#ff4d4d", talk: "#4ade80", tool: "#b07cff", think: "#ffd23f", listen: "#4fa3ff", sleep: "#7a8496"};
+  const MCOL = {calm: OR, happy: OR, laughing: OR, proud: OR, talking: OR, excited: OR, relieved: OR, love: "#ff7aa8", embarrassed: "#ff7aa8",
+                surprised: "#9fe6ff", curious: "#9fe6ff", worried: "#ffb020", sad: "#8ea0bf", thinking: "#2ed3c6", skeptical: "#2ed3c6", confused: "#2ed3c6",
+                focused: "#2ed3c6", tired: "#8ea0bf", sleeping: "#7a8496"};
   const SNAME = {listen: "Claude listens", think: "Claude thinks", tool: "Claude uses the internet or a tool", talk: "Claude speaks", alarm: "Alarm!",
                  sleep: "Claude sleeps", idle: "Claude is ready"};
-  const SLEEP_MS = 120000, YAWN_MS = 3200, C = "#7fd4ff", PINK = "#ff7aa8", SCR = "#0d1320";
-  // ---- the moods as parameters: bIn / bOut brow inner / outer raise (+ up), bAsym right brow, up upper lid 0..1, lo lower lid (smile), mc mouth
-  //      corners (+ up), mw half width, mo open, cur curve, cAsym crooked mouth, tilt head (deg), lx / ly look, ck cheeks, dim dimples, mx mouth shift;
-  //      extras 0..1: hz zz, hq ?, hh heart eyes, hs spark, hw sweat drop, hd thought dots, ht tears of laughter
-  const P0 = {bIn: 0, bOut: 0, bAsym: 0, up: 0, lo: 0, mc: 0, mw: 20, mo: 0, cur: 0, cAsym: 0, tilt: 0, lx: 0, ly: 0, ck: 0, dim: 0, mx: 0,
-              hz: 0, hq: 0, hh: 0, hs: 0, hw: 0, hd: 0, ht: 0};
+  const SLEEP_MS = 120000, YAWN_MS = 3200, C = "#5fd0ff", PINK = "#ff7aa8", SCR = "#0b0f19", FRAME = "#1b2030", BLUE = "#3b82f6", WHITE = "#dff4ff",
+        PUP = "#1e88e5";
+  const EY = 62, MY = 104, EYES = [[48, "L", -1], [92, "R", 1]];   // the face (screen) 140 × 140: eyes at (48, 62) / (92, 62) r 13, mouth at y 104
+  // ---- the moods: ONE table of values. by brows dy (- = up), ba brow angle in degrees (+ = inner end up), bc brow arch; bly / bla and bry / bra
+  //      extra for the left / right brow; lt upper lid 0..1, lb lower lid 0..1; er eye radius; px / py pupil shift, pr pupil radius; mc mouth curve
+  //      (+ = smile), mw half width, mx shift, mt crooked, mo «O» 0..1; tilt head (deg), bnc bouncing;
+  //      extras 0..1: hz zz, hq ?, hh heart eyes, hs spark, hw sweat drop, hd thought dots, ht tears of laughter. No cheeks (owner 08.12.2026).
+  const P0 = {by: 0, ba: 0, bc: 2, bly: 0, bla: 0, bry: 0, bra: 0, lt: .12, lb: 0, er: 13, px: 0, py: 0, pr: 6, mc: 4, mw: 14, mx: 0, mt: 0, mo: 0,
+              tilt: 0, bnc: 0, hz: 0, hq: 0, hh: 0, hs: 0, hw: 0, hd: 0, ht: 0};
   const KEYS = Object.keys(P0);
   const EX = {
-    happy: {bIn: 2, bOut: 3, up: .08, lo: .18, mc: 7, mw: 30, mo: 2, cur: 9, tilt: 2, ck: .45, dim: 1},
-    thinking: {bIn: -1, bOut: 6, bAsym: 6, up: .25, lo: .05, mc: -1, mw: 18, cur: -1, tilt: -5, lx: 7, ly: -7, mx: 6, hd: 1},
-    worried: {bIn: 9, bOut: -5, up: .12, mc: -5, mw: 24, mo: 1, cur: -5, tilt: -2, ly: 2, hw: 1},
-    surprised: {bIn: 12, bOut: 11, up: -.05, mw: 10, mo: 16, tilt: 3, ly: -1},
-    tired: {bIn: 1, bOut: -4, up: .55, lo: .05, mc: -1, mw: 20, cur: 1, tilt: 4, ly: 3},
-    talking: {bIn: 3, bOut: 3, up: .06, lo: .12, mc: 4, mw: 24, mo: 9, cur: 4, ck: .2},
-    proud: {bIn: -2, bOut: 3, up: .32, lo: .22, mc: 7, mw: 26, cur: 6, cAsym: -4, tilt: -6, ly: -2, ck: .25, dim: 1, hs: 1},
-    embarrassed: {bIn: 5, up: .35, lo: .2, mc: 3, mw: 16, cur: 4, tilt: 7, lx: -8, ly: 6, ck: 1, mx: -5},
-    laughing: {bIn: 4, bOut: 4, up: .2, lo: .45, mc: 10, mw: 36, mo: 15, cur: 12, tilt: -4, ck: .8, dim: 1, ht: 1},
-    love: {bIn: 4, bOut: 3, up: .05, lo: .2, mc: 7, mw: 26, mo: 2, cur: 8, tilt: 5, ck: .7, dim: 1, hh: 1},
-    sleeping: {bOut: -3, up: 1, lo: .1, mw: 10, mo: 3, tilt: 6, ly: 4, hz: 1},
-    confused: {bIn: -3, bOut: 3, bAsym: 11, up: .15, mc: -1, mw: 18, cur: -1, cAsym: 4, tilt: 8, lx: 5, ly: -4, hq: 1},
-    skeptical: {bIn: -4, bAsym: -9, up: .3, lo: .15, mw: 22, cur: 2, cAsym: 5, tilt: -3, lx: -4}
+    calm:        {lt: .15, mc: 4},
+    happy:       {by: -5, bc: 6, lt: .05, lb: .42, mc: 14, mw: 16},
+    thinking:    {bly: -9, bla: -6, lt: .28, px: -4, py: -5, mc: 1, mw: 7, mx: 8, mt: 1.5, tilt: -3, hd: 1},
+    surprised:   {by: -10, bc: 4, lt: 0, er: 15, pr: 4, mo: 1, mw: 8, mc: 0},
+    sad:         {ba: 16, lt: .38, py: 4, mc: -10, mw: 13, tilt: 2},
+    embarrassed: {ba: 8, lt: .42, lb: .18, px: 5, py: 5, mc: 3, mw: 9, mx: -3, tilt: 5},
+    focused:     {by: 3, ba: -14, bc: 0, lt: .45, lb: .15, mc: 0, mw: 11},
+    sleeping:    {by: 3, bc: 1, lt: 1, lb: .1, mc: 2, mw: 8, tilt: 6, hz: 1},
+    curious:     {bly: -9, bla: 4, bry: -2, lt: 0, er: 14, px: 3, py: -2, mc: 5, mw: 9, mt: -2, tilt: 7},
+    proud:       {by: -2, ba: -5, bc: 3, lt: .35, lb: .22, py: -2, mc: 11, mw: 15, mt: -2.5, tilt: -5, hs: 1},
+    tired:       {by: 3, ba: -3, bc: 1, lt: .6, lb: .1, py: 2, mc: 0, mw: 11, tilt: 4},
+    relieved:    {by: -3, ba: 9, bc: 4, lt: .38, lb: .25, py: -1, mc: 9, mw: 15},
+    confused:    {bly: -10, bla: -4, bry: 2, bra: 8, lt: .15, px: 3, py: -2, mc: -2, mw: 10, mt: 3.5, tilt: 8, hq: 1},
+    excited:     {by: -8, bc: 6, lt: 0, lb: .2, er: 14.5, pr: 6.5, mc: 18, mw: 18, bnc: 1, hs: 1},
+    worried:     {by: -2, ba: 12, lt: .2, py: 2, mc: -5, mw: 12, hw: 1},
+    talking:     {by: -2, lt: .1, lb: .1, mc: 6, mw: 14},
+    laughing:    {by: -6, bc: 6, lt: .1, lb: .6, mc: 20, mw: 18, tilt: -4, ht: 1},
+    love:        {by: -4, bc: 5, lb: .3, mc: 12, mw: 14, tilt: 5.5, hh: 1},
+    skeptical:   {bly: 3, bla: -8, bry: -8, bra: -2, lt: .3, lb: .15, px: -3, mc: 0, mw: 11, mt: 3.5, tilt: -3}
   };
-  const tg = m => Object.assign({}, P0, EX[m] || EX.happy);
+  const tg = m => Object.assign({}, P0, EX[m] || EX.calm);
   const ln = (id, w) => '<path id="' + id + '" fill="none" stroke="' + C + '" stroke-width="' + w + '" stroke-linecap="round"/>';
-  const eye = (s, x) => '<g id="mf-eye' + s + '" clip-path="url(#mf-c' + s + ')"><rect x="' + (x - 30) + '" y="110" width="60" height="70" fill="#d8f3ff"/>' +
-    '<circle id="mf-i' + s + '" r="11" fill="#3aa9e0"/><circle id="mf-p' + s + '" r="5.5" fill="#06101c"/><circle id="mf-h' + s + '" r="2.6" fill="#fff"/>' +
-    '</g><g clip-path="url(#mf-k' + s + ')"><path id="mf-u' + s + '" fill="' + SCR + '"/><path id="mf-l' + s + '" fill="' + SCR + '"/></g>';   // lids: a bit larger (no bright edge)
-  const SVG = '<defs><clipPath id="mf-scr"><rect x="44" y="66" width="192" height="196" rx="28"/></clipPath>' +
-    '<clipPath id="mf-cL"><ellipse cx="100" cy="142" rx="21" ry="22"/></clipPath><clipPath id="mf-cR"><ellipse cx="180" cy="142" rx="21" ry="22"/></clipPath>' +
-    '<clipPath id="mf-kL"><ellipse cx="100" cy="142" rx="22.5" ry="23.5"/></clipPath><clipPath id="mf-kR"><ellipse cx="180" cy="142" rx="22.5" ry="23.5"/></clipPath>' +
-    '<clipPath id="mf-cM"><path id="mf-mclip" d="M0 0Z"/></clipPath></defs>' +
-    '<g id="mf-head"><line x1="140" y1="44" x2="140" y2="24" stroke="#3a4760" stroke-width="5" stroke-linecap="round"/>' +
-    '<circle id="mf-glow" cx="140" cy="16" r="15" opacity=".35"/><circle id="mf-ball" cx="140" cy="16" r="8"/>' +
-    '<rect x="9" y="130" width="15" height="64" rx="7" fill="#1b2333"/><rect x="256" y="130" width="15" height="64" rx="7" fill="#1b2333"/>' +
-    '<rect x="20" y="44" width="240" height="240" rx="34" fill="#1b2333"/>' +
-    '<rect x="44" y="66" width="192" height="196" rx="28" fill="' + SCR + '" stroke="#4f8cff" stroke-width="3"/>' +
-    '<g clip-path="url(#mf-scr)"><g id="mf-face">' +
-    '<path id="mf-bL" fill="' + C + '"/><path id="mf-bR" fill="' + C + '"/>' + eye("L", 100) + eye("R", 180) +
-    '<path id="mf-hrL" fill="' + PINK + '" d="M0 16 C-26 -2 -15 -24 0 -10 C15 -24 26 -2 0 16 Z" opacity="0"/>' +
-    '<path id="mf-hrR" fill="' + PINK + '" d="M0 16 C-26 -2 -15 -24 0 -10 C15 -24 26 -2 0 16 Z" opacity="0"/>' +
-    ln("mf-eUL", 3) + ln("mf-eUR", 3) + ln("mf-lnL", 2.4) + ln("mf-lnR", 2.4) +
-    '<ellipse id="mf-ckL" cx="78" cy="186" rx="13" ry="6.5" fill="#ff8fa3" opacity="0"/><ellipse id="mf-ckR" cx="202" cy="186" rx="13" ry="6.5" fill="#ff8fa3" opacity="0"/>' +
-    '<path id="mf-mIn" fill="#3b1220"/><g clip-path="url(#mf-cM)"><path id="mf-tng" fill="#e26a7d"/><path id="mf-tth" fill="#eef7ff"/></g>' +
-    ln("mf-mUp", 4.5) + ln("mf-mLo", 4.5) + ln("mf-dL", 2) + ln("mf-dR", 2) +
-    '<g id="mf-xz" opacity="0"><text class="tx" x="196" y="112" font-size="16">z</text><text class="tx" x="207" y="98" font-size="20">z</text><text class="tx" x="218" y="84" font-size="24">Z</text></g>' +
-    '<text id="mf-xq" class="tx" x="204" y="110" font-size="34" opacity="0">?</text>' +
-    '<path id="mf-xs" d="M66 86 L69 94 L77 97 L69 100 L66 108 L63 100 L55 97 L63 94 Z" fill="' + C + '" opacity="0"/>' +
-    '<path id="mf-xw" d="M218 104 Q210 118 218 123 Q226 118 218 104 Z" fill="' + C + '" opacity="0"/>' +
-    '<g id="mf-xd" fill="' + C + '" opacity="0"><circle cx="198" cy="104" r="3"/><circle cx="209" cy="94" r="4"/><circle cx="221" cy="83" r="5"/></g>' +
-    '<g id="mf-xt" fill="' + C + '" opacity="0"><path d="M70 160 Q65 170 70 175 Q75 170 70 160 Z"/><path d="M210 160 Q205 170 210 175 Q215 170 210 160 Z"/></g>' +
-    '</g></g></g>';
+  const eye = (s, x) => '<g id="mf-eye' + s + '"><circle id="mf-w' + s + '" cx="' + x + '" cy="' + EY + '" r="13" fill="' + WHITE + '"/>' +
+    '<circle id="mf-p' + s + '" cx="' + x + '" cy="' + EY + '" r="6" fill="' + PUP + '"/><circle id="mf-h' + s + '" r="2" fill="#fff"/></g>' +
+    '<g id="mf-lid' + s + '" clip-path="url(#mf-k' + s + ')"><path id="mf-u' + s + '" fill="' + SCR + '"/><path id="mf-l' + s + '" fill="' + SCR + '"/>' +
+    ln("mf-eU" + s, 2) + ln("mf-eD" + s, 1.6) + '</g>';
+  const heart = s => '<path id="mf-hr' + s + '" fill="' + PINK + '" d="M0 16 C-26 -2 -15 -24 0 -10 C15 -24 26 -2 0 16 Z" opacity="0"/>';
+  const SVG = '<defs><clipPath id="mf-scr"><rect x="30" y="54" width="140" height="140" rx="20"/></clipPath>' +
+    '<clipPath id="mf-kL"><circle id="mf-kcL" cx="48" cy="' + EY + '" r="14"/></clipPath><clipPath id="mf-kR"><circle id="mf-kcR" cx="92" cy="' + EY + '" r="14"/></clipPath></defs>' +
+    '<g id="mf-head"><line x1="100" y1="41" x2="100" y2="24" stroke="#2a3245" stroke-width="4" stroke-linecap="round"/>' +
+    '<circle id="mf-glow" cx="100" cy="18" r="11" opacity=".35"/><circle id="mf-ball" cx="100" cy="18" r="6"/>' +
+    '<rect x="6" y="98" width="13" height="52" rx="6" fill="' + FRAME + '"/><rect x="181" y="98" width="13" height="52" rx="6" fill="' + FRAME + '"/>' +
+    '<rect id="mf-slL" x="9" y="106" width="6" height="36" rx="3" fill="' + BLUE + '" opacity=".55"/>' +
+    '<rect id="mf-slR" x="185" y="106" width="6" height="36" rx="3" fill="' + BLUE + '" opacity=".55"/>' +
+    '<rect x="16" y="40" width="168" height="168" rx="30" fill="' + FRAME + '"/>' +
+    '<rect x="30" y="54" width="140" height="140" rx="20" fill="' + SCR + '" stroke="' + BLUE + '" stroke-width="2.5"/>' +
+    '<g clip-path="url(#mf-scr)"><g transform="translate(30 54)"><g id="mf-face">' +
+    ln("mf-bL", 4) + ln("mf-bR", 4) + eye("L", 48) + eye("R", 92) + heart("L") + heart("R") +
+    ln("mf-m", 3.5) + '<path id="mf-mO" fill="' + SCR + '" stroke="' + C + '" stroke-width="3" opacity="0"/>' +
+    '<g id="mf-eq" opacity="0">' + [0, 1, 2, 3, 4, 5].map(i => '<rect id="mf-q' + i + '" width="3.6" height="2" rx="1.8" fill="' + C + '"/>').join("") + '</g>' +
+    '<g id="mf-xz" opacity="0"><text class="tx" x="104" y="32" font-size="10">z</text><text class="tx" x="111" y="23" font-size="13">z</text><text class="tx" x="119" y="13" font-size="16">Z</text></g>' +
+    '<text id="mf-xq" class="tx" x="114" y="36" font-size="22" opacity="0">?</text>' +
+    '<path id="mf-xs" d="M18 12 L20 18 L26 20 L20 22 L18 28 L16 22 L10 20 L16 18 Z" fill="' + C + '" opacity="0"/>' +
+    '<path id="mf-xw" d="M120 24 Q115 33 120 36 Q125 33 120 24 Z" fill="' + C + '" opacity="0"/>' +
+    '<g id="mf-xd" fill="' + C + '" opacity="0"><circle cx="106" cy="32" r="2"/><circle cx="113" cy="24" r="2.6"/><circle cx="121" cy="15" r="3.2"/></g>' +
+    '<g id="mf-xt" fill="' + C + '" opacity="0"><path d="M30 74 Q27 80 30 83 Q33 80 30 74 Z"/><path d="M110 74 Q107 80 110 83 Q113 80 110 74 Z"/></g>' +
+    '</g></g></g></g>';
   const CSS = "#cc-face{display:flex;flex-direction:column;align-items:center;gap:10px;padding:2px 0 12px}#cc-face[hidden]{display:none}" +
     "html.cc-face-on #cc-chat,html.cc-face-on #cc-intro,html.cc-face-on .cc-tools,html.cc-face-on #cc-vc,html.cc-face-on #cc-tl{display:none!important}" +
     ".mf-btn{all:unset;cursor:pointer;display:block;width:min(66vw,34vh,340px);-webkit-tap-highlight-color:transparent;border-radius:28px}" +
@@ -123,12 +143,12 @@ window.MWFACE = window.MWFACE || (function () {
     "#mf-text{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#mf-text[hidden]{display:none}" +
     "#mf-text>div{background:var(--panel);color:var(--txt);width:100%;max-width:720px;max-height:80vh;overflow:auto;border-radius:18px 18px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box}" +
     ".mf-th{display:flex;align-items:center;gap:8px;margin:0 0 8px}.mf-th b{flex:1}.mf-th button{min-height:44px;min-width:44px;border-radius:12px}";
-  let ON = LS.get("mw-cc-face", "0") === "1", SUB = LS.get("mw-cc-face-sub", "1") === "1", MOOD = "happy", GOT = true, JID = "", ACTN = 0, TOOLT = 0,
+  let ON = LS.get("mw-cc-face", "0") === "1", SUB = LS.get("mw-cc-face-sub", "1") === "1", MOOD = "calm", GOT = true, JID = "", ACTN = 0, TOOLT = 0,
       LAST = Date.now(), TXT = "", ALARM = false, PITALK = false, CUR = {st: "", m: "", col: ""}, POLL = 0, BUILT = false, STILL = false, RAF = 0, FR = 0;
   const SPK = {on: false, gen: 0, env: null, t0: 0, tb: 0, nb: 0, plain: ""};
   // the living face: S = current parameters (eased towards the mood), A = motion (time, glances, blinks, syllables, yawn, finger)
-  const S = tg("happy"), A = {T: 0, last: 0, bt: 1.5, dbl: false, nb: 0, sac: 0, sx: 0, sy: 0, gx: 0, gy: 0, mv: 0, vis: .5, sylT: 0, nod: 0,
-                                yawn: 0, yawned: false, look: null, flash: 0, head: ""};
+  const S = tg("calm"), A = {T: 0, last: 0, bt: 1.5, dbl: false, nb: 0, sac: 0, sx: 0, sy: 0, gx: 0, gy: 0, mv: 0, nod: 0, eq: 0, q: [0, 0, 0, 0, 0, 0],
+                               slc: "", yawn: 0, yawned: false, look: null, flash: 0, head: ""};
   let EL = {};
   const plain = s => String(s || "").replace(/```[\s\S]*?(```|$)/g, " ").replace(/\[([^\]\n]*)\]\([^)\s]*\)/g, "$1").replace(/[*_`#>|~]+/g, "").replace(/[ \t]+/g, " ");
   // ---- speech: hooks on MWVoice (639zzzzk_blinki_seite) - the chat calls the same object -----------------------------------------
@@ -169,108 +189,109 @@ window.MWFACE = window.MWFACE || (function () {
   }
   // ---- drawing: one frame of the living face ----
   const set = (e, a, v) => { if (e) e.setAttribute(a, v); };
-  function brow(x0, side, bi, bo, asym) {
-    const yIn = 108 - bi - (side > 0 ? asym : 0), yOut = 110 - bo, xi = x0 - 17 * side, xo = x0 + 20 * side, mid = (yIn + yOut) / 2 - 5;
-    return "M" + n1(xi) + " " + n1(yIn) + " Q" + x0 + " " + n1(mid - 4) + " " + xo + " " + n1(yOut) + " Q" + (x0 + 2 * side) + " " + n1(mid + 3) + " " + xi + " " + n1(yIn + 5.5) + " Z";
+  function brow(cx, side, dy, ang, cu, r) {                 // side -1 left / +1 right; ang + = the inner end higher; cu + = arched
+    const a = ang * Math.PI / 180, h = 11, yc = EY - r - 9 + dy, dx = Math.cos(a) * h, dz = Math.sin(a) * h;
+    return "M" + n1(cx - side * dx) + " " + n1(yc - dz) + " Q" + cx + " " + n1(yc - cu * 2) + " " + n1(cx + side * dx) + " " + n1(yc + dz);
   }
-  function lidUp(cx, cy, c) { const top = cy - 24, y = n1(top + c * 46); return "M" + (cx - 26) + " " + (top - 4) + " L" + (cx + 26) + " " + (top - 4) + " L" + (cx + 26) + " " + y + " Q" + cx + " " + n1(y + 8 * (1 - c)) + " " + (cx - 26) + " " + y + " Z"; }
-  function lidLo(cx, cy, c) { const bot = cy + 24, y = n1(bot - c * 30); return "M" + (cx - 26) + " " + (bot + 4) + " L" + (cx + 26) + " " + (bot + 4) + " L" + (cx + 26) + " " + y + " Q" + cx + " " + n1(y - 7 * c - 2) + " " + (cx - 26) + " " + y + " Z"; }
+  function lids(cx, side, r, up, lo, sl) {                   // -> [upper lid, its line, lower lid, its line, closed 0..1]; sl + = the inner end higher
+    const top = EY - r - 2, meet = EY + r * .3, lo0 = EY + r + 1 - lo * r * 1.3, cls = cl((up - .6) / .4, 0, 1);
+    const yl = n1(lo0 > meet ? lo0 - (lo0 - meet) * cls * cls : lo0), yu = top + up * (Math.min(lo0, meet) - top), s = sl * (1 - cls);
+    const xa = n1(cx - r - 3), xb = n1(cx + r + 3), ya = n1(yu - side * s), yb = n1(yu + side * s), ku = n1(yu + 3 + 3 * up), kl = n1(yl - 2 - lo * 10);
+    return ["M" + xa + " " + n1(top - 6) + " L" + xb + " " + n1(top - 6) + " L" + xb + " " + yb + " Q" + cx + " " + ku + " " + xa + " " + ya + " Z",
+            "M" + xa + " " + ya + " Q" + cx + " " + ku + " " + xb + " " + yb,
+            "M" + xa + " " + n1(EY + r + 6) + " L" + xb + " " + n1(EY + r + 6) + " L" + xb + " " + yl + " Q" + cx + " " + kl + " " + xa + " " + yl + " Z",
+            "M" + xa + " " + yl + " Q" + cx + " " + kl + " " + xb + " " + yl, cls];
+  }
   function frame(now) {
     if (!BUILT) return;
     FR++;
     const dt = Math.min(.05, Math.max(0, (now - (A.last || now)) / 1000)); A.last = now; A.T += dt;
-    const Tt = A.T, calm = STILL || RM.matches, mot = calm ? 0 : 1, speak = SPK.on || PITALK, tp = tg(CUR.m || "happy"), ms = Date.now();
-    const k = calm ? 1 : 1 - Math.pow(.02, dt);
+    const Tt = A.T, calm = STILL || RM.matches, mot = calm ? 0 : 1, speak = SPK.on || PITALK, tp = tg(CUR.m || "calm"), ms = Date.now();
+    const k = STILL ? 1 : 1 - Math.pow(.004, dt);               // soft change of mood: ~90 % in 0.4 s (also with reduced motion: no jumps)
     KEYS.forEach(x => { S[x] = ease(S[x], tp[x], k); });
     // yawn before falling asleep (mouth and eyes: also with reduced motion)
     let Y = 0;
     if (A.yawn && !STILL) { const p = (ms - A.yawn) / YAWN_MS; if (p >= 1) A.yawn = 0; else Y = Math.pow(Math.sin(Math.PI * p), .7); }
     // head: breathing + slow swaying + tilt by mood + nodding while speaking
-    A.nod = calm ? 0 : ease(A.nod, speak ? Math.sin(Tt * 2.2) * 2.2 + Math.sin(Tt * 5.3) * .8 : 0, speak ? .2 : .05);
-    const tilt = S.tilt * .6 + mot * (Math.sin(Tt * .43) * 1.1 + Math.sin(Tt * .17) * .7) - Y * 5 * mot;
-    const bx = mot * Math.sin(Tt * .31) * 2.5, by = mot * Math.sin(Tt * 1.1) * 1.6 + A.nod - Y * 3 * mot, sc = 1 + mot * Math.sin(Tt * 1.1) * .006;
-    A.head = "translate(" + n1(bx) + " " + n1(by) + ") rotate(" + n1(tilt) + " 140 160) scale(" + sc.toFixed(4) + ")";
+    A.nod = calm ? 0 : ease(A.nod, speak ? Math.sin(Tt * 2.2) * 1.6 + Math.sin(Tt * 5.3) * .6 : 0, speak ? .2 : .05);
+    const tilt = S.tilt * .6 + mot * (Math.sin(Tt * .43) * 1.1 + Math.sin(Tt * .17) * .7) - Y * 4 * mot;
+    const bx = mot * Math.sin(Tt * .31) * 1.8, by = mot * (Math.sin(Tt * 1.1) * 1.2 - S.bnc * Math.abs(Math.sin(Tt * 6)) * 2.5) + A.nod - Y * 2 * mot;
+    A.head = "translate(" + n1(bx) + " " + n1(by) + ") rotate(" + n1(tilt) + " 100 124)";
     set(EL.head, "transform", A.head);
-    // glances: quick jumps, then hold; while speaking more often to the viewer; a tap: a short look at the finger
-    let tx = S.lx, ty = S.ly;
+    // glances: quick jumps, then hold; while listening small and often, while speaking more to the viewer; a tap: a short look at the finger
+    let tx = 0, ty = 0;
     if (!calm) {
       if (A.look && ms < A.look.until) { tx = A.look.x; ty = A.look.y; }
       else { A.look = null;
-        if (Tt > A.sac) { A.sac = Tt + (speak ? .6 : .9) + R() * (speak ? 1.2 : 2.4); const r = speak ? 3 : 6, c = speak ? .3 : 1;
-          A.sx = S.lx * c + (R() * 2 - 1) * r; A.sy = S.ly * c + (R() * 2 - 1) * r * .6; }
+        const lis = CUR.st === "listen";
+        if (Tt > A.sac) { A.sac = Tt + (speak ? .6 : lis ? .45 : .9) + R() * (speak ? 1.2 : lis ? 1 : 2.4); const r = speak ? 1.2 : lis ? 1.6 : 2.6;
+          A.sx = (R() * 2 - 1) * r; A.sy = (R() * 2 - 1) * r * .6; }
         tx = A.sx; ty = A.sy; }
     }
     const kg = calm ? 1 : 1 - Math.pow(.0005, dt);
     A.gx = ease(A.gx, tx, kg); A.gy = ease(A.gy, ty, kg);
-    // blinking: irregular, sometimes twice (also with reduced motion; not in the test pictures, not asleep)
+    // blinking: every 2.5-6 s, sometimes twice (also with reduced motion; not in the test pictures, not asleep)
     let bl = 0;
     if (!STILL && CUR.m !== "sleeping") {
-      if (Tt > A.bt) { const p = (Tt - A.bt) / .18;
+      if (Tt > A.bt) { const p = (Tt - A.bt) / .16;
         if (p < 1) bl = Math.sin(p * Math.PI);
-        else { A.nb++; if (A.dbl) { A.dbl = false; A.bt = Tt + .12; } else { A.bt = Tt + 2 + R() * 4.5; A.dbl = R() < .18; } } }
+        else { A.nb++; if (A.dbl) { A.dbl = false; A.bt = Tt + .14; } else { A.bt = Tt + 2.5 + R() * 3.5; A.dbl = R() < .2; } } }
     }
-    [[100, "L", -1], [180, "R", 1]].forEach(([cx, s, side]) => {
-      const cy = 142, gx = A.gx, gy = A.gy;
-      set(EL["i" + s], "cx", n1(cx + gx)); set(EL["i" + s], "cy", n1(cy + gy)); set(EL["p" + s], "cx", n1(cx + gx * 1.05)); set(EL["p" + s], "cy", n1(cy + gy * 1.05));
-      set(EL["h" + s], "cx", n1(cx + gx * .7 + 4)); set(EL["h" + s], "cy", n1(cy + gy * .7 - 4));
-      const up = cl(S.up + bl * (1 - S.up) + (gy > 3 ? .08 : 0) + Y * .6, -.05, 1);
-      set(EL["u" + s], "d", lidUp(cx, cy, up));
-      const y = cy - 24 + Math.max(0, up) * 46;
-      set(EL["eU" + s], "d", up > .02 ? "M" + (cx - 21) + " " + n1(y + 1) + " Q" + cx + " " + n1(y + 9 * (1 - up) + (up > .9 ? 6 : 0)) + " " + (cx + 21) + " " + n1(y + 1)
-                                     : "M" + (cx - 19) + " " + (cy - 14) + " Q" + cx + " " + (cy - 27) + " " + (cx + 19) + " " + (cy - 14));
-      set(EL["l" + s], "d", lidLo(cx, cy, Math.min(1, S.lo + bl * .15)));
-      set(EL["b" + s], "d", brow(cx, side, S.bIn - bl * 1.5 + Y * 4 + (speak && !calm ? Math.sin(Tt * 3) * 1.2 : 0), S.bOut, side > 0 ? S.bAsym : 0));
-      set(EL["ln" + s], "d", S.lo > .15 ? "M" + (cx - 12) + " " + (cy + 28) + " Q" + cx + " " + n1(cy + 32 + S.lo * 4) + " " + (cx + 12) + " " + (cy + 28) : "");
-      set(EL["ln" + s], "opacity", n1(Math.min(1, S.lo * 2)));
-      set(EL["eye" + s], "opacity", n1(Math.min(1 - S.hh, cl((1 - up) * 25, 0, 1))));   // closed: no thin ring of the white (edge smoothing)
+    const sp = speak && !calm ? Math.sin(Tt * 3) * .8 : 0;
+    EYES.forEach(([cx, s, side]) => {
+      const r = S.er + Y * .5, up = cl(S.lt + bl * (1 - S.lt) + (A.gy > 1.5 ? .06 : 0) + Y * .5, 0, 1), lo = cl(S.lb + bl * .1, 0, 1);
+      set(EL["w" + s], "r", n1(r)); set(EL["kc" + s], "r", n1(r + 1.2));
+      let ox = S.px + A.gx, oy = S.py + A.gy; const lim = Math.max(0, r - S.pr - 1.5), d = Math.hypot(ox, oy);
+      if (d > lim) { ox *= lim / d; oy *= lim / d; }
+      set(EL["p" + s], "cx", n1(cx + ox)); set(EL["p" + s], "cy", n1(EY + oy)); set(EL["p" + s], "r", n1(S.pr));
+      set(EL["h" + s], "cx", n1(cx + ox + S.pr * .4)); set(EL["h" + s], "cy", n1(EY + oy - S.pr * .45)); set(EL["h" + s], "r", n1(Math.max(1.3, S.pr * .33)));
+      const L = lids(cx, side, r, up, lo, S.ba * .18 + (side < 0 ? S.bla : S.bra) * .12);
+      set(EL["u" + s], "d", L[0]); set(EL["eU" + s], "d", L[1]); set(EL["l" + s], "d", L[2]); set(EL["eD" + s], "d", L[3]);
+      set(EL["eD" + s], "opacity", n1(Math.min(1, lo * 5) * (1 - L[4])));
+      set(EL["b" + s], "d", brow(cx, side, S.by + (side < 0 ? S.bly : S.bry) - bl * 1.2 - Y * 3 + sp, S.ba + (side < 0 ? S.bla : S.bra), S.bc, r));
+      set(EL["eye" + s], "opacity", n1(1 - S.hh)); set(EL["lid" + s], "opacity", n1(1 - S.hh));
       set(EL["hr" + s], "opacity", n1(S.hh));
-      set(EL["hr" + s], "transform", "translate(" + cx + " " + cy + ") scale(" + (.9 + mot * .07 * Math.max(0, Math.sin(Tt * 7))).toFixed(3) + ")");
+      set(EL["hr" + s], "transform", "translate(" + cx + " " + EY + ") scale(" + (.5 + mot * .04 * Math.max(0, Math.sin(Tt * 7))).toFixed(3) + ")");
     });
-    const cko = n1(S.ck * (.75 + mot * Math.sin(Tt * 1.7) * .12));
-    set(EL.ckL, "opacity", cko); set(EL.ckR, "opacity", cko);
-    // mouth: the mood; speaking: opens with the voice's level, syllable shapes (wide / round), teeth and tongue
-    let mo = S.mo, mw = S.mw, cur = S.cur;
-    if (speak) {
-      if (!STILL && ms > A.sylT) { A.sylT = ms + 70 + R() * 130; A.vis = R(); }
-      A.mv = ease(A.mv, cl(level(ms), 0, 1), .45);
-      mo = Math.max(mo, 1.5 + A.mv * 14); mw = mw + (A.vis < .3 ? 6 : A.vis > .75 ? -7 : 0) * Math.min(1, A.mv * 2);
-    } else A.mv = ease(A.mv, 0, .3);
-    if (Y) { mo = Math.max(mo, 24 * Y); mw = ease(mw, 13, Y); cur *= 1 - Y; }
-    const cx = 140 + S.mx, cy = 206, ca = S.cAsym, lx = cx - mw, rx = cx + mw, ly = cy - S.mc + ca, ry = cy - S.mc - ca;
-    const upY = cy - S.mc * .2 - mo * .25, loY = cy + cur * .6 + mo, lc = loY + (cur > 0 ? cur * .6 : cur * .9);
-    const oo = mo > 8 && mw < 16, rr = mw + 2, oy = cy + mo * .3;
-    if (oo) { set(EL.mUp, "d", "M" + n1(cx - rr) + " " + n1(oy) + " A" + n1(rr) + " " + n1(mo * .75) + " 0 0 1 " + n1(cx + rr) + " " + n1(oy));
-              set(EL.mLo, "d", "M" + n1(cx - rr) + " " + n1(oy) + " A" + n1(rr) + " " + n1(mo * .75) + " 0 0 0 " + n1(cx + rr) + " " + n1(oy)); }
-    else { set(EL.mUp, "d", "M" + n1(lx) + " " + n1(ly) + " Q" + n1(cx) + " " + n1(upY - (cur > 0 ? cur * .15 : 0)) + " " + n1(rx) + " " + n1(ry));
-           set(EL.mLo, "d", "M" + n1(lx) + " " + n1(ly) + " Q" + n1(cx) + " " + n1(lc) + " " + n1(rx) + " " + n1(ry)); }
-    const inner = oo ? "M" + n1(cx - rr) + " " + n1(oy) + " A" + n1(rr) + " " + n1(mo * .75) + " 0 1 1 " + n1(cx + rr) + " " + n1(oy) + " A" + n1(rr) + " " + n1(mo * .75) + " 0 1 1 " + n1(cx - rr) + " " + n1(oy) + "Z"
-      : mo > 1.5 ? "M" + n1(lx) + " " + n1(ly) + " Q" + n1(cx) + " " + n1(upY) + " " + n1(rx) + " " + n1(ry) + " Q" + n1(cx) + " " + n1(lc) + " " + n1(lx) + " " + n1(ly) + " Z" : "";
-    set(EL.mIn, "d", inner); set(EL.mclip, "d", inner || "M0 0Z");
-    set(EL.tth, "d", mo > 6 ? "M" + n1(cx - mw * .55) + " " + n1(upY + 1.5) + " Q" + n1(cx) + " " + n1(upY + 5) + " " + n1(cx + mw * .55) + " " + n1(upY + 1.5) + " L" + n1(cx + mw * .5) + " " + n1(upY + .5) + " Q" + n1(cx) + " " + n1(upY + 2.5) + " " + n1(cx - mw * .5) + " " + n1(upY + .5) + "Z" : "");
-    set(EL.tng, "d", mo > 8 ? "M" + n1(cx - mw * .4) + " " + n1(loY + cur * .5 - 2) + " Q" + n1(cx) + " " + n1(loY + cur * .5 - mo * .45) + " " + n1(cx + mw * .4) + " " + n1(loY + cur * .5 - 2) + " Z" : "");
-    const dm = S.dim > .3 && !oo;
-    set(EL.dL, "d", dm ? "M" + n1(lx - 3) + " " + n1(ly - 5) + " Q" + n1(lx - 6) + " " + n1(ly) + " " + n1(lx - 3) + " " + n1(ly + 5) : "");
-    set(EL.dR, "d", dm ? "M" + n1(rx + 3) + " " + n1(ry - 5) + " Q" + n1(rx + 6) + " " + n1(ry) + " " + n1(rx + 3) + " " + n1(ry + 5) : "");
+    // mouth: a soft line (curve: smile / sad), «O» when surprised (and when yawning); speaking: 6 equalizer bars dance with the voice's level
+    A.eq = STILL ? (speak ? 1 : 0) : ease(A.eq, speak ? 1 : 0, 1 - Math.pow(.002, dt));
+    A.mv = speak ? ease(A.mv, cl(level(ms), 0, 1), .45) : ease(A.mv, 0, .3);
+    const mx = 70 + S.mx, my = MY + 2 * Y, mw = S.mw * (1 - .4 * Y), mo = Math.max(S.mo, Y);
+    set(EL.m, "d", "M" + n1(mx - mw) + " " + n1(my + S.mt) + " Q" + n1(mx) + " " + n1(my + S.mc * (1 - Y)) + " " + n1(mx + mw) + " " + n1(my - S.mt));
+    set(EL.m, "opacity", n1((1 - mo) * (1 - A.eq)));
+    const orx = 5 + S.mw * .12 + 2 * Y, ory = 6 + 4 * Y;
+    set(EL.mO, "d", "M" + n1(mx - orx) + " " + n1(my) + " A" + n1(orx) + " " + n1(ory) + " 0 1 0 " + n1(mx + orx) + " " + n1(my) + " A" + n1(orx) + " " + n1(ory) + " 0 1 0 " + n1(mx - orx) + " " + n1(my) + " Z");
+    set(EL.mO, "opacity", n1(mo * (1 - A.eq)));
+    set(EL.eq, "opacity", n1(A.eq));
+    if (A.eq > .01) for (let i = 0; i < 6; i++) {
+      const env = [.6, .85, 1, 1, .85, .6][i], jit = calm ? .75 : .45 + .55 * Math.abs(Math.sin(Tt * (5.2 + i * 1.7) + i * 1.3));
+      A.q[i] = ease(A.q[i], 2.5 + 17 * A.mv * env * jit * (calm ? .6 : 1), calm ? .25 : .45);
+      set(EL["q" + i], "x", n1(mx - 16.8 + i * 6)); set(EL["q" + i], "y", n1(my - A.q[i] / 2)); set(EL["q" + i], "height", n1(A.q[i]));
+    }
+    // side lights: blue, while speaking bright and with the voice
+    const slc = speak ? C : BLUE, slo = n1(speak ? .75 + .25 * A.mv : .55 + mot * .08 * Math.sin(Tt * 1.3));
+    if (A.slc !== slc) { A.slc = slc; set(EL.slL, "fill", slc); set(EL.slR, "fill", slc); }
+    set(EL.slL, "opacity", slo); set(EL.slR, "opacity", slo);
     // extras: zz, ?, spark, sweat, thought dots, tears of laughter
-    set(EL.xz, "opacity", n1(S.hz)); set(EL.xz, "transform", "translate(0 " + n1(-mot * ((Tt * 4) % 6)) + ")");
-    set(EL.xq, "opacity", n1(S.hq)); set(EL.xq, "transform", "rotate(" + n1(mot * Math.sin(Tt * 1.6) * 8) + " 214 98)");
+    set(EL.xz, "opacity", n1(S.hz)); set(EL.xz, "transform", "translate(0 " + n1(-mot * ((Tt * 3) % 4)) + ")");
+    set(EL.xq, "opacity", n1(S.hq)); set(EL.xq, "transform", "rotate(" + n1(mot * Math.sin(Tt * 1.6) * 8) + " 120 28)");
     set(EL.xs, "opacity", n1(S.hs * (.75 + mot * .25 * Math.sin(Tt * 4))));
     set(EL.xw, "opacity", n1(S.hw * .8)); set(EL.xd, "opacity", n1(S.hd * .85)); set(EL.xt, "opacity", n1(S.ht * .75));
-    // antenna: pulsing red alarm, blinking yellow thinking, a short flash when surprised (the colour: tick)
-    let gr = 15, go = .35, bo = 1;
+    // antenna lamp: pulsing red alarm, blinking yellow thinking, a short flash when surprised (the colour: tick)
+    let gr = 11, go = .35, bo = 1;
     const st = CUR.st;
     if (!calm) {
-      if (st === "alarm") { const p = .5 + .5 * Math.sin(ms / 130); gr = 13 + p * 8; go = .2 + p * .55; }
+      if (st === "alarm") { const p = .5 + .5 * Math.sin(ms / 130); gr = 9 + p * 6; go = .2 + p * .55; }
       else if (st === "think") { bo = Math.floor(ms / 450) % 2 ? .35 : 1; go = .35 * bo; }
-      else if (st === "talk") { gr = 14 + A.mv * 5; }
-      else if (st === "idle" && CUR.m === "surprised" && ms - A.flash < 900) { const p = 1 - (ms - A.flash) / 900; gr = 15 + p * 10; go = .35 + p * .6; }
+      else if (st === "talk") { gr = 10 + A.mv * 4; }
+      else if (st === "idle" && CUR.m === "surprised" && ms - A.flash < 900) { const p = 1 - (ms - A.flash) / 900; gr = 11 + p * 7; go = .35 + p * .6; }
       else go = .27 + .08 * Math.sin(ms / 600);
     }
     set(EL.glow, "r", n1(gr)); set(EL.glow, "opacity", n1(go)); set(EL.ball, "opacity", bo);
   }
   function loop() { RAF = 0; if (!ON || document.hidden || !BUILT) return; frame(performance.now()); RAF = requestAnimationFrame(loop); }
   function kick() { if (!RAF && ON && !document.hidden && BUILT) RAF = requestAnimationFrame(loop); }
-  function label() { const b = $i("mf-btn"); if (b) b.setAttribute("aria-label", T("Claude's face") + ": " + T(MNAME[CUR.m] || "happy") + " · " + T(SNAME[CUR.st] || "Claude is ready") + " · " + T("Tap to read the last answer")); }
+  function label() { const b = $i("mf-btn"); if (b) b.setAttribute("aria-label", T("Claude's face") + ": " + T(MNAME[CUR.m] || "calm") + " · " + T(SNAME[CUR.st] || "Claude is ready") + " · " + T("Tap to read the last answer")); }
   function state(now) {
     if (ALARM) return "alarm";
     if (SPK.on || PITALK) return "talk";
@@ -287,7 +308,7 @@ window.MWFACE = window.MWFACE || (function () {
     const m = st === "sleep" ? "sleeping" : st === "alarm" ? "worried" : (st === "think" || st === "tool") && !GOT ? "thinking" : MOOD;
     if (m !== CUR.m) { if (m === "surprised") A.flash = now; CUR.m = m; A.sac = 0; $i("mf-svg").setAttribute("data-mood", m); label(); }
     if (st !== CUR.st) { CUR.st = st; $i("mf-svg").setAttribute("data-state", st); $i("mf-st-t").textContent = T(SNAME[st]); label(); }
-    const col = st === "idle" ? MCOL[m] || MCOL.happy : COL[st];
+    const col = st === "idle" ? MCOL[m] || OR : COL[st];
     if (col !== CUR.col) { CUR.col = col; set(EL.ball, "fill", col); set(EL.glow, "fill", col); $i("mf-st-i").style.background = col; $i("mf-svg").setAttribute("data-ant", col); }
     const cm = $i("cc-mic"), mm = $i("mf-mic");
     if (cm && mm) { mm.hidden = cm.hidden; mm.classList.toggle("rec", cm.classList.contains("rec")); $i("mf-hint").textContent = cm.hidden ? T("No speech recognition here - type your message below.") : ""; }
@@ -311,21 +332,21 @@ window.MWFACE = window.MWFACE || (function () {
   function lookAt(e) {                                       // a tap on the face: the eyes follow the finger for a moment
     if (RM.matches) return;
     const sv = $i("mf-svg"), r = sv && sv.getBoundingClientRect(); if (!r || !r.width) return;
-    const x = (e.clientX - r.left) / r.width * 280, y = (e.clientY - r.top) / r.height * 300;
-    A.look = {x: cl((x - 140) / 8, -9, 9), y: cl((y - 142) / 8, -6, 6), until: Date.now() + 1200};
+    const x = (e.clientX - r.left) / r.width * 200, y = (e.clientY - r.top) / r.height * 214;
+    A.look = {x: cl((x - 100) / 10, -5, 5), y: cl((y - 116) / 10, -3.5, 3.5), until: Date.now() + 1200};
   }
   function build() {
     if (BUILT || !$i("cc-chat")) return BUILT;
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     const s = document.createElement("section"); s.id = "cc-face"; s.hidden = true;
-    s.innerHTML = '<button type="button" class="mf-btn" id="mf-btn"><svg id="mf-svg" viewBox="0 0 280 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + SVG + '</svg></button>' +
+    s.innerHTML = '<button type="button" class="mf-btn" id="mf-btn"><svg id="mf-svg" viewBox="0 0 200 214"xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + SVG + '</svg></button>' +
       '<span class="mf-st"><i id="mf-st-i"></i><span id="mf-st-t"></span></span>' +
       '<div class="mf-row"><button type="button" class="mf-mic sec" id="mf-mic">🎙</button><button type="button" class="sec" id="mf-subbtn">📝 <span data-i18n="Subtitles">Subtitles</span></button></div>' +
       '<p class="mf-hint" id="mf-hint"></p><div class="mf-sub" id="mf-sub" aria-live="polite" hidden></div>';
     const chat = $i("cc-chat"); chat.parentNode.insertBefore(s, chat);
-    EL = {head: $i("mf-head"), ball: $i("mf-ball"), glow: $i("mf-glow"), mclip: $i("mf-mclip")};
-    ["bL", "bR", "eyeL", "eyeR", "iL", "iR", "pL", "pR", "hL", "hR", "uL", "uR", "lL", "lR", "hrL", "hrR", "eUL", "eUR", "lnL", "lnR", "ckL", "ckR",
-     "mIn", "tng", "tth", "mUp", "mLo", "dL", "dR", "xz", "xq", "xs", "xw", "xd", "xt"].forEach(k => { EL[k] = $i("mf-" + k); });
+    EL = {head: $i("mf-head"), ball: $i("mf-ball"), glow: $i("mf-glow")};
+    ["bL", "bR", "eyeL", "eyeR", "wL", "wR", "kcL", "kcR", "pL", "pR", "hL", "hR", "uL", "uR", "lL", "lR", "eUL", "eUR", "eDL", "eDR", "lidL", "lidR",
+     "hrL", "hrR", "m", "mO", "eq", "q0", "q1", "q2", "q3", "q4", "q5", "slL", "slR", "xz", "xq", "xs", "xw", "xd", "xt"].forEach(k => { EL[k] = $i("mf-" + k); });
     const ov = document.createElement("div"); ov.id = "mf-text"; ov.hidden = true; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
     ov.innerHTML = '<div><div class="mf-th"><b data-i18n="Last answer">Last answer</b><button type="button" class="sec" id="mf-text-x">✕</button></div><div class="cc-md" id="mf-text-b"></div></div>';
     document.body.appendChild(ov);
@@ -366,11 +387,11 @@ window.MWFACE = window.MWFACE || (function () {
     if (!v || typeof v !== "object") return;
     LAST = Date.now();
     if (v.id && v.id !== JID) { JID = v.id; GOT = false; ACTN = 0; TXT = ""; TOOLT = 0; }
-    if (typeof v.face === "string" && v.face) { MOOD = MOODS.includes(v.face) ? v.face : "happy"; GOT = true; }
+    if (typeof v.face === "string" && v.face) { MOOD = MOODS.includes(v.face) ? v.face : "calm"; GOT = true; }
     const n = (v.acts || []).filter(a => a && a.k !== "src").length; if (n > ACTN) { ACTN = n; TOOLT = Date.now(); }
     if (v.text) TXT += plain(v.text);
     if (ON) requestAnimationFrame(() => { if (scrollY > 0) scrollTo(0, 0); });   // the chat scrolls down to its (hidden) end - the face stays in view
-    if (v.state && !["think", "write"].includes(v.state)) { if (!GOT) MOOD = v.state === "error" ? "worried" : "happy"; GOT = true; }
+    if (v.state && !["think", "write"].includes(v.state)) { if (!GOT) MOOD = v.state === "error" ? "sad" : "calm"; GOT = true; }
   }
   function init() {
     hookVoice();
@@ -384,24 +405,31 @@ window.MWFACE = window.MWFACE || (function () {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   const now1 = () => { tick(); if (BUILT && ON) frame(performance.now()); };
   return {on: () => ON, job: job, moods: MOODS, toggle: toggle,
-          show: m => { MOOD = MOODS.includes(m) ? m : "happy"; GOT = true; LAST = Date.now(); now1(); },
-          info: () => ({st: CUR.st, mood: CUR.m, on: ON, speak: SPK.on, env: !!SPK.env, boundary: SPK.nb, txt: TXT, ant: CUR.col, frames: FR,
+          show: m => { MOOD = MOODS.includes(m) ? m : "calm"; GOT = true; LAST = Date.now(); now1(); },
+          info: () => ({st: CUR.st, mood: CUR.m, on: ON, speak: SPK.on, env: !!SPK.env, boundary: SPK.nb, txt: TXT, ant: CUR.col, frames: FR, eq: n1(A.eq),
+                        lid: n1(S.lt), side: A.slc,
                         rm: !!RM.matches, head: A.head, gaze: [n1(A.gx), n1(A.gy)], look: !!(A.look && Date.now() < A.look.until), yawn: !!A.yawn, blinks: A.nb}),
           test: o => { if ("alarm" in o) ALARM = !!o.alarm; if ("idle" in o) LAST = Date.now() - o.idle; if ("still" in o) STILL = !!o.still;
                        if ("tool" in o) TOOLT = o.tool ? Date.now() : 0; CUR.st = ""; CUR.col = ""; now1(); }};
 })();
 """
-CLAUDE_GESICHT_PY = r'''CCG_MOODS = ("happy", "thinking", "worried", "surprised", "tired", "talking", "proud", "embarrassed", "laughing", "love", "sleeping", "confused",
-             "skeptical")
-CCG_ALIAS = {"froh": "happy", "fröhlich": "happy", "frohlich": "happy", "nachdenklich": "thinking", "denkt": "thinking", "besorgt": "worried",
-             "überrascht": "surprised", "ueberrascht": "surprised", "müde": "tired", "muede": "tired", "spricht": "talking", "stolz": "proud",
-             "verlegen": "embarrassed", "lachend": "laughing", "lacht": "laughing", "verliebt": "love", "schläft": "sleeping", "schlaeft": "sleeping",
-             "verwirrt": "confused", "joy": "happy", "smile": "happy", "think": "thinking", "sad": "worried", "sleepy": "tired", "laugh": "laughing",
-             "shy": "embarrassed", "in love": "love", "asleep": "sleeping", "sleep": "sleeping", "speaking": "talking",
-             "skeptisch": "skeptical", "sceptical": "skeptical", "doubtful": "skeptical", "zweifelnd": "skeptical"}
+CLAUDE_GESICHT_PY = r'''CCG_MOODS = ("calm", "happy", "thinking", "surprised", "sad", "embarrassed", "focused", "sleeping", "curious", "proud", "tired", "relieved",
+             "confused", "excited", "worried", "talking", "laughing", "love", "skeptical")
+CCG_ALIAS = {"froh": "happy", "fröhlich": "happy", "frohlich": "happy", "freudig": "happy", "nachdenklich": "thinking", "denkt": "thinking",
+             "besorgt": "worried", "überrascht": "surprised", "ueberrascht": "surprised", "müde": "tired", "muede": "tired", "spricht": "talking",
+             "stolz": "proud", "verlegen": "embarrassed", "lachend": "laughing", "lacht": "laughing", "verliebt": "love", "schläft": "sleeping",
+             "schlaeft": "sleeping", "schlafend": "sleeping", "verwirrt": "confused", "joy": "happy", "smile": "happy", "think": "thinking",
+             "sleepy": "tired", "laugh": "laughing", "shy": "embarrassed", "in love": "love", "asleep": "sleeping", "sleep": "sleeping",
+             "speaking": "talking", "skeptisch": "skeptical", "sceptical": "skeptical", "doubtful": "skeptical", "zweifelnd": "skeptical",
+             "ruhig": "calm", "neutral": "calm", "gelassen": "calm", "relaxed": "calm", "traurig": "sad", "unhappy": "sad", "konzentriert": "focused",
+             "fokussiert": "focused", "concentrated": "focused", "neugierig": "curious", "erleichtert": "relieved", "aufgeregt": "excited",
+             "begeistert": "excited", "thrilled": "excited"}
 CC_FACE_SYS = ("The user sees you as an animated robot face and hears your answer. Begin every answer with exactly one mood tag in square brackets, "
-               "e.g. [face:happy], chosen from: happy, thinking, worried, surprised, tired, talking, proud, embarrassed, laughing, love, sleeping, "
-               "confused, skeptical - the one that fits your answer best. The tag is removed before the user sees or hears the answer; never mention it.")
+               "e.g. [face:happy], chosen from: calm, happy, thinking, surprised, sad, embarrassed, focused, sleeping, curious, proud, tired, relieved, "
+               "confused, excited, worried, talking, laughing, love, skeptical - the one that fits your answer best (e.g. happy for a success or good "
+               "news, sad for an error, an alarm or bad news, worried for a risk, thinking while you weigh options, curious when you ask back, relieved "
+               "when a problem is solved, focused for exact steps, calm otherwise). The tag is removed before the user sees or hears the answer; "
+               "never mention it.")
 CCG_HOLD = 48                                   # at most this many characters held back while the beginning may still become a tag
 _CCG_RX = re.compile(r"\s*\[\s*(?:face|gesicht|mood)\s*:\s*([^\]\n]{1,24}?)\s*\]\s*", re.I)
 _CCG_PART = re.compile(r"\s*(?:\[\s*[a-z]{0,7}\s*(?::[^\]\n]{0,24})?)?", re.I)
@@ -409,10 +437,10 @@ _CCG_TL = threading.local()
 
 
 def ccg_mood(w):
-    """a mood word (English or German) -> one of CCG_MOODS; unknown: «happy»"""
+    """a mood word (English or German) -> one of CCG_MOODS; unknown: «calm»"""
     w = str(w or "").strip().lower()
     w = CCG_ALIAS.get(w, w)
-    return w if w in CCG_MOODS else "happy"
+    return w if w in CCG_MOODS else "calm"
 
 
 def ccg_split(raw, final=True):
@@ -479,7 +507,7 @@ def cc_job_view(j, start=0, *a, **k):                          # + 639zzzzk_clau
     if mood:
         v["face"] = mood
     elif j.get("fin") and j.get("face"):
-        v["face"] = "happy"                                     # no tag: happy
+        v["face"] = "calm"                                      # no tag: calm (v3; before: happy)
     return v
 
 
@@ -562,6 +590,12 @@ CCG_TX = {
     "asleep": ("schläft", "dort", "dorme", "dorma"),
     "confused": ("verwirrt", "perplexe", "confuso", "confus"),
     "skeptical": ("skeptisch", "sceptique", "scettico", "sceptic"),
+    "calm": ("ruhig", "calme", "calmo", "ruassaivel"),
+    "sad": ("traurig", "triste", "triste", "trist"),
+    "focused": ("konzentriert", "concentré", "concentrato", "concentrà"),
+    "curious": ("neugierig", "curieux", "curioso", "curius"),
+    "relieved": ("erleichtert", "soulagé", "sollevato", "levgià"),
+    "excited": ("aufgeregt", "excité", "emozionato", "agità"),
     "Claude is ready": ("Claude ist bereit", "Claude est prêt", "Claude è pronto", "Claude è pront"),
 }
 for _k, _v in CCG_TX.items():
@@ -577,37 +611,46 @@ _HELP_CCG = {
            'Werkzeuge stellst du im Chat ein). Nur am Handy / im Browser; das Gerät merkt sich die Wahl.</li>'
            '<li><b>Sprechen:</b> 🎙 unter dem Gesicht gedrückt halten (wie im Chat), oder unten tippen. Claude antwortet kurz und liest vor '
            '(Vorlesen mindestens «Handy»); der Mund bewegt sich im Takt. Tippen aufs Gesicht zeigt die letzte Antwort als Text, 📝 blendet Untertitel ein.</li>'
-           '<li><b>Ausdruck:</b> Claude wählt ihn selbst (fröhlich, nachdenklich, besorgt, überrascht, müde, spricht, stolz, verlegen, lachend, verliebt, '
-           'schläft, verwirrt, skeptisch) – Augen, Brauen, Mund und Kopf bewegen sich wie bei einem Menschen. <b>Antenne:</b> rot Alarm, grün spricht, '
-           'violett Internet / Werkzeug, gelb denkt nach, blau hört zu, grau schläft; sonst die Farbe des Gefühls (z. B. orange fröhlich, rosa verliebt, '
-           'türkis nachdenklich).</li>'
+           '<li><b>Gefühl:</b> Claude wählt es passend zur Antwort (ruhig, freudig, nachdenklich, überrascht, traurig, verlegen, konzentriert, schläft, '
+           'neugierig, stolz, müde, erleichtert, verwirrt, aufgeregt, besorgt, spricht, lachend, verliebt, skeptisch) – z. B. freudig bei Erfolg, traurig '
+           'bei einem Fehler. Ohne Angabe bleibt der Roboter ruhig. Augen mit Ober- und Unterlid, Brauen und Mund wechseln weich; der Roboter blinzelt '
+           'und schaut sich um. Beim Sprechen tanzen Balken im Mund (Equalizer) und die Seitenlichter leuchten hell. <b>Antennen-Lampe:</b> grün spricht, '
+           'rot Alarm, violett Internet / Werkzeug, gelb denkt nach, blau hört zu, grau schläft; sonst orange (oder die Farbe des Gefühls).</li>'
            '</ul></section>\n'),
     "en": ('<section id="claude-face" data-icon="🙂"><h2>Claude as a face</h2><ul>'
            '<li><b>Switch:</b> 🙂 in the row of buttons below the chat – a talking robot instead of the messages; 💬 switches back (model, reading aloud and tools are set in the chat). '
            'Only on the phone / in the browser; the device remembers the choice.</li>'
            '<li><b>Talk:</b> hold 🎙 below the face (as in the chat), or type below. Claude answers briefly and reads aloud (reading at least «Phone»); '
            'the mouth moves with the voice. Tap the face to read the last answer, 📝 shows subtitles.</li>'
-           '<li><b>Expression:</b> Claude chooses it (happy, thoughtful, worried, surprised, tired, talking, proud, embarrassed, laughing, in love, asleep, '
-           'confused, skeptical) – eyes, brows, mouth and head move like a person’s. <b>Antenna:</b> red alarm, green speaks, violet internet / tool, '
-           'yellow thinks, blue listens, grey asleep; otherwise the colour of the mood (e.g. orange happy, pink in love, turquoise thoughtful).</li>'
+           '<li><b>Mood:</b> Claude chooses it to fit the answer (calm, happy, thoughtful, surprised, sad, embarrassed, focused, asleep, curious, proud, '
+           'tired, relieved, confused, excited, worried, talking, laughing, in love, skeptical) – e.g. happy for a success, sad for an error. Without one '
+           'the robot stays calm. Eyes with upper and lower lids, brows and mouth change softly; the robot blinks and looks around. While speaking, bars '
+           'dance in the mouth (equalizer) and the side lights shine bright. <b>Antenna lamp:</b> green speaks, red alarm, violet internet / tool, yellow '
+           'thinks, blue listens, grey asleep; otherwise orange (or the colour of the mood).</li>'
            '</ul></section>\n'),
     "fr": ('<section id="claude-face" data-icon="🙂"><h2>Claude en visage</h2><ul>'
            '<li>🙂 en bas de la discussion (rangée de boutons) : un robot qui parle à la place des messages ; 💬 pour revenir. Seulement sur le téléphone / le navigateur.</li>'
            '<li>Maintenir 🎙 sous le visage ou écrire en bas ; Claude répond brièvement et lit à voix haute, la bouche bouge avec la voix. Toucher le visage '
            'affiche la dernière réponse, 📝 les sous-titres.</li>'
-           '<li>Claude choisit l’expression. Antenne : rouge alarme, vert parle, violet internet / outil, jaune réfléchit, bleu écoute, gris dort ; sinon la couleur de l’humeur.</li>'
+           '<li>Claude choisit l’humeur selon la réponse (p. ex. joyeux après un succès, triste après une erreur ; sinon calme). Paupières, sourcils et '
+           'bouche changent en douceur ; en parlant, des barres dansent dans la bouche et les lumières latérales s’allument. Lampe de l’antenne : vert '
+           'parle, rouge alarme, violet internet / outil, jaune réfléchit, bleu écoute, gris dort ; sinon orange (ou la couleur de l’humeur).</li>'
            '</ul></section>\n'),
     "it": ('<section id="claude-face" data-icon="🙂"><h2>Claude come volto</h2><ul>'
            '<li>🙂 in basso nella chat (fila dei pulsanti): un robot che parla al posto dei messaggi; 💬 per tornare. Solo sul telefono / nel browser.</li>'
            '<li>Tieni premuto 🎙 sotto il volto o scrivi in basso; Claude risponde in breve e legge ad alta voce, la bocca si muove con la voce. Tocca il '
            'volto per l’ultima risposta, 📝 per i sottotitoli.</li>'
-           '<li>Claude sceglie l’espressione. Antenna: rosso allarme, verde parla, viola internet / strumento, giallo riflette, blu ascolta, grigio dorme; altrimenti il colore dell’umore.</li>'
+           '<li>Claude sceglie l’umore secondo la risposta (p. es. allegro dopo un successo, triste dopo un errore; altrimenti calmo). Palpebre, '
+           'sopracciglia e bocca cambiano dolcemente; parlando, delle barre danzano nella bocca e le luci laterali si accendono. Lampada dell’antenna: '
+           'verde parla, rosso allarme, viola internet / strumento, giallo riflette, blu ascolta, grigio dorme; altrimenti arancione (o il colore dell’umore).</li>'
            '</ul></section>\n'),
     "rm": ('<section id="claude-face" data-icon="🙂"><h2>Claude sco fatscha</h2><ul>'
            '<li>🙂 sut en il chat (retscha da buttuns): in robot che discurra empè dals messadis; 💬 per turnar. Mo sin il telefonin / en il navigatur.</li>'
            '<li>Tegnair smatgà 🎙 sut la fatscha u scriver sutvart; Claude respunda curt e legia avant, la bucca sa mova cun la vusch. Tutgar la fatscha '
            'mussa l’ultima resposta, 📝 ils suttitels.</li>'
-           '<li>Claude tscherna l’expressiun. Antenna: cotschen alarm, verd discurra, violet internet / utensil, mellen pensa, blau taidla, grisch dorma; uschiglio la colur da l’umur.</li>'
+           '<li>Claude tscherna l’umur tenor la resposta (p. ex. legher suenter in success, trist suenter in sbagl; uschiglio ruassaivel). Palpiera, '
+           'survraglias e bucca sa midan plaunsieu; cun discurrer sautan travs en la bucca e las glischs da la vart s’envidan. Lampa da l’antenna: '
+           'verd discurra, cotschen alarm, violet internet / utensil, mellen pensa, blau taidla, grisch dorma; uschiglio oransch (u la colur da l’umur).</li>'
            '</ul></section>\n'),
 }
 
@@ -634,8 +677,12 @@ def ccg_selftest():
     out = render_page(CLAUDE_CHAT_PAGE, "more")
     assert "window.MWFACE" in out and "/*CCFACE*/" not in out and all(("'" + m + "'") in CLAUDE_FACE_JS or ('"' + m + '"') in CLAUDE_FACE_JS for m in CCG_MOODS)
     assert ccg_split("[face:proud] Hallo") == ("proud", "Hallo") and ccg_split("  [Gesicht: Verlegen]\n\nJa") == ("embarrassed", "Ja")
-    assert ccg_split("[gesicht:skeptisch] Na ja") == ("skeptical", "Na ja") and len(CCG_MOODS) == 13
-    assert ccg_split("[face:xyz] A") == ("happy", "A") and ccg_split("Hallo [face:proud]") == ("", "Hallo [face:proud]")
+    assert ccg_split("[gesicht:skeptisch] Na ja") == ("skeptical", "Na ja") and len(CCG_MOODS) == 19 == len(set(CCG_MOODS))
+    assert ccg_split("[gesicht:traurig] Schade") == ("sad", "Schade") and ccg_mood("Neugierig") == "curious" and ccg_mood("ruhig") == "calm"
+    assert ccg_split("[face:xyz] A") == ("calm", "A") and ccg_split("Hallo [face:proud]") == ("", "Hallo [face:proud]")
+    assert all(v in CCG_MOODS for v in CCG_ALIAS.values()), "aliases point to moods"
+    assert all(("'" + m + "'") in CLAUDE_FACE_JS or ('"' + m + '"') in CLAUDE_FACE_JS or (" " + m + ": {") in CLAUDE_FACE_JS for m in CCG_MOODS)
+    assert "Wangen" not in CLAUDE_FACE_JS and "mf-ck" not in CLAUDE_FACE_JS, "no cheeks (owner 08.12.2026)"
     assert ccg_split("[fa", False) == ("", "") and ccg_split("[fa", True) == ("", "[fa") and ccg_split("[Link](https://x) y", False)[1].startswith("[Link]")
     raw = "[face:laughing] Ha ha, das ist lustig."
     seen = [ccg_split(raw[:k], False)[1] for k in range(len(raw) + 1)]
@@ -648,7 +695,7 @@ def ccg_selftest():
     assert v["text"] == "Schön." and v["face"] == "love" and v["n"] == 6
     assert ccv_units("[face:tired] Ich bin müde.", True, "de") == _ccv_units_ccg("Ich bin müde.", True, "de")
     assert "[face:happy]" in CC_FACE_SYS and all(m in CC_FACE_SYS for m in CCG_MOODS)
-    return "mood tag only in the face mode, removed from the page / the voice, visible text only grows, 13 moods, texts, manual"
+    return "mood tag only in the face mode, removed from the page / the voice, visible text only grows, 19 moods, texts, manual"
 
 
 SELFTEST_EXTRA.append(("Chat with Claude as a face: mood tag, page, texts (639zzzzk_claude_zz_gesicht)", ccg_selftest))

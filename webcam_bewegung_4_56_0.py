@@ -23,7 +23,9 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.55.0: Chat: Knöpfe aufgeräumt, Bereich einklappbar, Profile
+  * 4.56.0: Chat: Knöpfe aufgeräumt, Bereich einklappbar, Profile
+  * 4.54.0: Roboter: neues Gesicht (bewegliche Brauen und Lider, 13 Gefühle, Claude wählt das Gefühl, weiche Übergänge,
+    Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden
   * 4.53.0: Gehäuse v6: «Bauen» und Bausatz bieten nur noch v6 an (5.4 bleibt als Daten im Repository), Einkauf v6 als eine
     vollständige Liste je Paket (Basis / Komplett / Autark) mit Gesamtpreis, runder Lautsprecher Ø 40 mm
   * 4.52.0: Chat mit Claude: Vollbild-Knopf unten, breite Textzeile; Guthaben-Balken: 100 % = Monatsbudget
@@ -98,12 +100,6 @@ Features
     Bauen: ein Teil allein zeigen – «Nur dieses Teil», Doppeltipp aufs Teil, «Alle Teile» zurück (5.4 und v6 Beta; auf dem Handy
     wird das Teil nicht mehr abgeschnitten). Gehäuse v6 Beta (geh6-beta-3): das 3D-Modell zeigt jetzt auch Pan-Servo, beide
     Servohörner, Kugeln, Lager 61800 und den Stift.
-  * 4.33.0: Blinksprache für Status- und Lade-LED (nie über 3 Blitze/s); Status-LED zeigt neu Ich sehe dich, Gäste erwartet,
-    Licht geht gleich an, Aufnahme, Folgen/Patrouille, kein Internet und Update (einzeln ein/aus, Farbe wählbar); RGB-Lade-LED
-    an PCA9685 8/9/10 (Akkustand, lädt, Solar, voll, Netz ohne Akku, Abschalten droht, Fehler); Nachtverhalten pro LED inkl.
-    «nur Wichtiges»; Akkustand antippen über «Alarm quittieren» ohne Alarm. Demo: ein «Aus» gleich nach dem Start bleibt aus
-    (der Demo-Start schaltete 3 s später wieder ein). Bau-Infos (Gehäuse 5.4.1): RGB-Lade-LED in Teileliste, Verkabeln und
-    Inbetriebnahme («LEDs testen»).
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -112,10 +108,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_55_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_56_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_55_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_55_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_56_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_56_0.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -162,7 +158,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.55.0"
+APP_VERSION = "4.56.0"
 
 
 def default_data_dir():
@@ -295,8 +291,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_55_0.zip"
-ZD_SHA256 = "737b549cf4dd2d8a21a577e24ea9f7cf957940213f7c2972fbdc58d2fd7eb8d9"
+ZD_FILE = "moveeye_daten_4_56_0.zip"
+ZD_SHA256 = "e11ccf936b7eab793a313066b46e54c9ab41aa998627b9931fc34065ae9bfd32"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51765,7 +51761,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.55.0")
+		self.root.title("MoveEye 4.56.0")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52152,7 +52148,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.55.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.56.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -104355,6 +104351,15 @@ zd_exec(CLAUDE_REGELN_PY, '639zzzzk_claude_z_regeln.py')
 
 
 
+
+
+
+
+
+
+
+
+
 CLAUDE_FACE_JS = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_FACE_JS', "")
 CLAUDE_GESICHT_PY = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_GESICHT_PY', "")
 zd_exec(CLAUDE_GESICHT_PY, '639zzzzk_claude_zz_gesicht.py')
@@ -104569,6 +104574,10 @@ USER_SETTINGS_DENY.update(_CCZ_KEYS); APPKEY_DENY_KEYS.update(_CCZ_KEYS)
 CLAUDE_ZEIGEN_JS = _zd('639zzzzk_claude_zzzzz_zeigen/CLAUDE_ZEIGEN_JS', "")
 CLAUDE_ZEIGEN_PY = _zd('639zzzzk_claude_zzzzz_zeigen/CLAUDE_ZEIGEN_PY', "")
 zd_exec(CLAUDE_ZEIGEN_PY, '639zzzzk_claude_zzzzz_zeigen.py')
+
+
+
+
 
 
 
