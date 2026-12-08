@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-08 22:04",
+ "generated": "2026-12-08 22:56",
  "versions": [
+  {
+   "version": "4.54.0",
+   "file": "webcam_bewegung_4_54_0.py",
+   "url": "",
+   "sha256": "7096dbd1a9e979151493304cde316b3b760e439e071b2a0b248136a469685424",
+   "date": "2026-12-08 22:54",
+   "notes": "Roboter: neues Gesicht (bewegliche Brauen und Lider, 13 Gefühle, Claude wählt das Gefühl, weiche Übergänge, Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden",
+   "size": 4006481,
+   "sig": "3615c2ca1e2a132f82666ee65ccbd4557a7423617f35e2f08fa0d6db1d0b4929c673572db23905655e0969c64cc50bd31ba4fc1c602fd61437d89cc9c9832c02",
+   "data": {
+    "file": "moveeye_daten_4_54_0.zip",
+    "url": "",
+    "sha256": "7e2a3c48270e0e1769cf93a42a8e07a49a81382ac5783e0a2841f6fbf7a73f2c",
+    "size": 21483976,
+    "sig": "e3075f3a6fabcaf55c7240a771cb9aff32538aedaec66f285cfb310fdde352f0f0853898b5239b82150c4787ee1a9a91282b3378f454a2652ce67aa5e07e200e"
+   }
+  },
   {
    "version": "4.53.0",
    "file": "webcam_bewegung_4_53_0.py",
@@ -136,23 +153,6 @@
     "sha256": "82d26f68cc958af5fbf5a881fe0bc988fc191de6c2f898e033c4da7164e57043",
     "size": 21044092,
     "sig": "6444fffa2b2dd54d319644eac2d5c136e2eb0adc71ad891193b0430f54ce6b93a55c6ea5d4a97b857ece7631fbe9af73f4f73881a774c77d15fba5a6d3b5f60e"
-   }
-  },
-  {
-   "version": "4.45.0",
-   "file": "webcam_bewegung_4_45_0.py",
-   "url": "",
-   "sha256": "afdd72efa65f901bdf17acbb0f6fb87bb39c78d648ae216e8ffbfdb1cd2db778",
-   "date": "2026-12-07 19:55",
-   "notes": "Menü-Umbau: neue Gruppen «System & Updates», «Anzeigen & Tasten», «Fragen & Assistenten»; alle Einstellungen zentral (Blinki, Claude, Führer, Kosten, Homepage, Morse, Radio); klappbare Unterabschnitte «▸», Kopf in 3 Karten, Push je Dienst; Faustregel-Test; Fenster und Simulator gleich",
-   "size": 3979135,
-   "sig": "07ddc0b0d115b3f9d3a37c60da0b52316f406480424cb60d39ac6a5602d150735c31c5c4236f31cf90cd985a6158b7fb6df1b629d3231243ff259f863af9e604",
-   "data": {
-    "file": "moveeye_daten_4_45_0.zip",
-    "url": "",
-    "sha256": "46fd22295690327842841ad3b8954cea69ad6164c23d069897e06ff6599e1518",
-    "size": 20910653,
-    "sig": "de1cb4156edcc3718b6f88810b82bf26a33002dcc3b8350891dffcb8841312e4ae99c5ebc9ba3145331d0dd3a1568441b0a9f8dbd8c35abd7c5ccfd50cb33e0c"
    }
   },
   {
