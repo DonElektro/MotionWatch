@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-09 04:01",
+ "generated": "2026-12-09 04:11",
  "versions": [
+  {
+   "version": "4.61.0",
+   "file": "webcam_bewegung_4_61_0.py",
+   "url": "",
+   "sha256": "e507e73f2ce6e322e5ffb07c267313a68ef9b3c7b1faa244b6e088ffdbb20524",
+   "date": "2026-12-09 04:09",
+   "notes": "Roboter- und Chat-Stimme flüssiger: Sätze vorausrechnen, früher sprechen, Tempo 1,15, Stopp leert sofort (Pi)",
+   "size": 4022341,
+   "sig": "364fba5611bbab10138790ccf0f916f787c8e35aeae32f2871b96c77b14b6cc7785072feca1f5a3304ca633b7dca5811ba17d8ac41f8c97d42ee4cc714eaba0d",
+   "data": {
+    "file": "moveeye_daten_4_61_0.zip",
+    "url": "",
+    "sha256": "2c1463732c5da978edc66c2ca94628e66a8b4ef9c6f0ec2c31dfec90b2b7f633",
+    "size": 21654086,
+    "sig": "847e941af72a43ca6c9f9ca76f16c462edaa329503691343b13b9eff4f6d9594c30671c449a68d9d66c33b014c08d59caa0cb970943816ed9b77826070cde10e"
+   }
+  },
   {
    "version": "4.60.0",
    "file": "webcam_bewegung_4_60_0.py",
    "url": "",
    "sha256": "aad0a08085774ced4e2a060dfee41890e795f94cadcb5323b9a523b74aad1c87",
-   "date": "2026-12-09 03:58",
+   "date": "2026-12-09 04:02",
    "notes": "Werkstatt: nur noch Gehäuse v6 sichtbar (v5-Reste entfernt), Einkaufsliste nach Rechner / Kopf / Vorne / Licht … geordnet",
    "size": 4019367,
    "sig": "a251e97d5bcddd3c04ba744a505ab52f05d0bd79e1a444d95ccfccf7e001396f762d0766532b126dfa6c848abe4dd3d2d7aca8443c734e3d3f02b56c4bf65102",
@@ -24,7 +41,7 @@
    "file": "webcam_bewegung_4_59_0.py",
    "url": "",
    "sha256": "af557e4471e55d6ae4a5fe1f97b46d49ed548ba1dc8d63556bc48e9b0a3242d8",
-   "date": "2026-12-09 03:53",
+   "date": "2026-12-09 04:02",
    "notes": "Claude im Chat: ganzer Rucksack lesbar, Schreiben nach Rückfrage",
    "size": 4019588,
    "sig": "304e9bbc29271533426e267bd4bb130adf5e006101a6131b65e87e4f56179b5f49d393678462d9553379746ddb76df34f1def4c8afc95461f37a38fc0c0c1004",
@@ -41,7 +58,7 @@
    "file": "webcam_bewegung_4_58_0.py",
    "url": "",
    "sha256": "23bcc94bca1c3e7ced1aafaac5b7ed7320c077d982cda47c3c917d28bfa967c7",
-   "date": "2026-12-09 03:53",
+   "date": "2026-12-09 04:02",
    "notes": "Push: Nachrichten nach Themen sortiert (Alarm, Info, Gerät, Claude)",
    "size": 4019369,
    "sig": "a25350d8fceac60ab6a0f13aa6adb933736b5d6705762ce81c15d8a025ab67e608043d9268dc401bff10781ffb19e0674220da9b66789dcc39c3028fec12cd04",
@@ -136,23 +153,6 @@
     "sha256": "239d7a3e3f4d850f8f35ff025e6620c28fe7d36058d7698e65c2d16371c8287f",
     "size": 21456575,
     "sig": "0913c8abc4744189658ee007586ac3949d61a94324d8f8ca8c99c587bf370dbc42cb07fc0a5b39a268c120f46f230f544d329ec10b2e8e2559f22fe68154af02"
-   }
-  },
-  {
-   "version": "4.50.0",
-   "file": "webcam_bewegung_4_50_0.py",
-   "url": "",
-   "sha256": "23b22df8627717dfe273a16ecd84278a726b6dcf298c2afb69d062e0189c1f98",
-   "date": "2026-12-08 11:27",
-   "notes": "Übergaben sicherer: Pi-Aufträge starten nur von erlaubten Absendern (sonst «Herkunft unbekannt – trotzdem starten» + Push); Einstellung «Erlaubte Absender»",
-   "size": 4007439,
-   "sig": "3ef008f2f5678cb9d4e6ce384dfb98fd00f4769b1a0fb4cc23c78d91815c52fcbe5e6b6c61d8094f107d6ab597f867852930a46e8d93ca292d592ed2c496d404",
-   "data": {
-    "file": "moveeye_daten_4_50_0.zip",
-    "url": "",
-    "sha256": "93ac44c9781e377ca3f74c33d43d3e24538e3afb076a8b988af5d6455c3e8d36",
-    "size": 21427098,
-    "sig": "93f9d921e6ac224f488c4a7928115d47c5a2b97a645534a32e508561eabe93ca7d67fb679c8aea22f79a0523ee3705d16f6c083aa5baf86103de6c11833fe808"
    }
   },
   {
