@@ -19,7 +19,7 @@
 #             Handy-Stimme (speechSynthesis): bei jedem Wort («boundary») auf; sonst eine einfache Bewegung, solange gesprochen wird.
 #             Vorlesen «MoveEye-Lautsprecher»: einfache Bewegung, solange das Gerät spricht. Im Gesicht-Modus ist Vorlesen mindestens
 #             «Handy» (war es «aus», kommt es beim Zurückschalten wieder auf «aus»).
-#  Bedienung  🎙 gross unter dem Gesicht = die 🎙 des Chats (gedrückt halten, gleiche Aufnahme, gleiche iPhone-Freischaltung im Tippen);
+#  Bedienung  🎙 neben dem Gesicht (Anordnung C, Teil 639zzzzk_claude_zzzzzz_roboter) = die 🎙 des Chats (gedrückt halten, gleiche Aufnahme, gleiche iPhone-Freischaltung im Tippen);
 #             Tippen aufs Gesicht zeigt die letzte Antwort als Text (aus dem Chat kopiert, nie HTML der Antwort); 📝 Untertitel ein / aus.
 #             Im Gesicht-Modus ausgeblendet: Modell / Vorlesen / Werkzeuge / Sprache am Gerät (Einstellen im Chat).
 #             prefers-reduced-motion: kein Wiegen, kein Blinzeln, keine schwebenden zz.
@@ -614,7 +614,7 @@ _HELP_CCG = {
     "de": ('<section id="claude-face" data-icon="🙂"><h2>Claude als Gesicht</h2><ul>'
            '<li><b>Umschalten:</b> im Chat unten in der Knopfreihe 🙂 – statt der Nachrichten erscheint ein sprechender Roboter; 💬 schaltet zurück (Modell, Vorlesen und '
            'Werkzeuge stellst du im Chat ein). Nur am Handy / im Browser; das Gerät merkt sich die Wahl.</li>'
-           '<li><b>Sprechen:</b> 🎙 unter dem Gesicht gedrückt halten (wie im Chat), oder unten tippen. Claude antwortet kurz und liest vor '
+           '<li><b>Sprechen:</b> 🎙 neben dem Gesicht gedrückt halten (wie im Chat), oder unten tippen. Claude antwortet kurz und liest vor '
            '(Vorlesen mindestens «Handy»); der Mund bewegt sich im Takt. Tippen aufs Gesicht zeigt die letzte Antwort als Text, 📝 blendet Untertitel ein.</li>'
            '<li><b>Gefühl:</b> Claude wählt es passend zur Antwort (ruhig, freudig, nachdenklich, überrascht, traurig, verlegen, konzentriert, schläft, '
            'neugierig, stolz, müde, erleichtert, verwirrt, aufgeregt, besorgt, spricht, lachend, verliebt, skeptisch) – z. B. freudig bei Erfolg, traurig '
@@ -625,7 +625,7 @@ _HELP_CCG = {
     "en": ('<section id="claude-face" data-icon="🙂"><h2>Claude as a face</h2><ul>'
            '<li><b>Switch:</b> 🙂 in the row of buttons below the chat – a talking robot instead of the messages; 💬 switches back (model, reading aloud and tools are set in the chat). '
            'Only on the phone / in the browser; the device remembers the choice.</li>'
-           '<li><b>Talk:</b> hold 🎙 below the face (as in the chat), or type below. Claude answers briefly and reads aloud (reading at least «Phone»); '
+           '<li><b>Talk:</b> hold 🎙 beside the face (as in the chat), or type below. Claude answers briefly and reads aloud (reading at least «Phone»); '
            'the mouth moves with the voice. Tap the face to read the last answer, 📝 shows subtitles.</li>'
            '<li><b>Mood:</b> Claude chooses it to fit the answer (calm, happy, thoughtful, surprised, sad, embarrassed, focused, asleep, curious, proud, '
            'tired, relieved, confused, excited, worried, talking, laughing, in love, skeptical) – e.g. happy for a success, sad for an error. Without one '
@@ -635,7 +635,7 @@ _HELP_CCG = {
            '</ul></section>\n'),
     "fr": ('<section id="claude-face" data-icon="🙂"><h2>Claude en visage</h2><ul>'
            '<li>🙂 en bas de la discussion (rangée de boutons) : un robot qui parle à la place des messages ; 💬 pour revenir. Seulement sur le téléphone / le navigateur.</li>'
-           '<li>Maintenir 🎙 sous le visage ou écrire en bas ; Claude répond brièvement et lit à voix haute, la bouche bouge avec la voix. Toucher le visage '
+           '<li>Maintenir 🎙 à côté du visage ou écrire en bas ; Claude répond brièvement et lit à voix haute, la bouche bouge avec la voix. Toucher le visage '
            'affiche la dernière réponse, 📝 les sous-titres.</li>'
            '<li>Claude choisit l’humeur selon la réponse (p. ex. joyeux après un succès, triste après une erreur ; sinon calme). Paupières, sourcils et '
            'bouche changent en douceur ; en parlant, des barres dansent dans la bouche et les lumières latérales s’allument. Lampe de l’antenne : vert '
@@ -643,7 +643,7 @@ _HELP_CCG = {
            '</ul></section>\n'),
     "it": ('<section id="claude-face" data-icon="🙂"><h2>Claude come volto</h2><ul>'
            '<li>🙂 in basso nella chat (fila dei pulsanti): un robot che parla al posto dei messaggi; 💬 per tornare. Solo sul telefono / nel browser.</li>'
-           '<li>Tieni premuto 🎙 sotto il volto o scrivi in basso; Claude risponde in breve e legge ad alta voce, la bocca si muove con la voce. Tocca il '
+           '<li>Tieni premuto 🎙 accanto al volto o scrivi in basso; Claude risponde in breve e legge ad alta voce, la bocca si muove con la voce. Tocca il '
            'volto per l’ultima risposta, 📝 per i sottotitoli.</li>'
            '<li>Claude sceglie l’umore secondo la risposta (p. es. allegro dopo un successo, triste dopo un errore; altrimenti calmo). Palpebre, '
            'sopracciglia e bocca cambiano dolcemente; parlando, delle barre danzano nella bocca e le luci laterali si accendono. Lampada dell’antenna: '
@@ -651,7 +651,7 @@ _HELP_CCG = {
            '</ul></section>\n'),
     "rm": ('<section id="claude-face" data-icon="🙂"><h2>Claude sco fatscha</h2><ul>'
            '<li>🙂 sut en il chat (retscha da buttuns): in robot che discurra empè dals messadis; 💬 per turnar. Mo sin il telefonin / en il navigatur.</li>'
-           '<li>Tegnair smatgà 🎙 sut la fatscha u scriver sutvart; Claude respunda curt e legia avant, la bucca sa mova cun la vusch. Tutgar la fatscha '
+           '<li>Tegnair smatgà 🎙 sper la fatscha u scriver sutvart; Claude respunda curt e legia avant, la bucca sa mova cun la vusch. Tutgar la fatscha '
            'mussa l’ultima resposta, 📝 ils suttitels.</li>'
            '<li>Claude tscherna l’umur tenor la resposta (p. ex. legher suenter in success, trist suenter in sbagl; uschiglio ruassaivel). Palpiera, '
            'survraglias e bucca sa midan plaunsieu; cun discurrer sautan travs en la bucca e las glischs da la vart s’envidan. Lampa da l’antenna: '

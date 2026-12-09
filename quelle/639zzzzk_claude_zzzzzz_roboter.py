@@ -3,7 +3,7 @@
 # Auftrag «2026-12-07_roboter-bilder-fragen» (Fragebogen des Besitzers 07.12.2026, Wer = Pi; baut auf «2026-12-07_chat-bilder-fragen»):
 #  Wo         nur der Gesicht-Modus der Seite /claude (Teil 639zzzzk_claude_zz_gesicht, Handy / Browser); der Chat darunter bleibt wie er ist.
 #             Das Pi-Fenster hat keinen eigenen Chat (Mehr → «🤖 Chatten mit Claude» öffnet die Web-Seite).
-#  Zeigen     die Bilder / Videos und Karten der neuesten Antwort erscheinen im Kasten #mf-x unter dem Roboter (ab 980 px daneben) –
+#  Zeigen     die Bilder / Videos und Karten der neuesten Antwort erscheinen im Kasten #mf-x unter dem Roboter (Handy quer / ab 980 px daneben) –
 #             dieselben Elemente wie im Chat (MWCCX.show / MWCCX.card, nur aus Text gebaut, Adressen aus der festen Liste). ✕ schliesst.
 #             Claude bekommt im Gesicht-Modus den Satz CCR_SYS: in einem kurzen Satz sagen, WAS es zeigt (Name, Ordner, Datum, Art –
 #             Claude sieht die Bilder nicht, nichts davon geht an die Cloud), nichts erfinden.
@@ -16,10 +16,10 @@
 #             ccq_answer + ccq_mark (Karte grau) als Nachricht an Claude. Unklar → MoveEye fragt selbst kurz nach (ccf_local, keine
 #             Cloud, keine Kosten). Lange Sätze bei der Ankündigung und «abbrechen / stopp» gehen unverändert an Claude.
 #             Antippen im Gesicht-Modus schickt «face» mit (/api/claude/form) – die nächste Antwort bleibt kurz und mit Ausdruck.
-#  Anordnung C  Auftrag «2026-12-08_roboter-gesicht» (Besitzer 08.12.2026): ohne Bilder / Karten der Kopf gross wie bisher; sobald #mf-x etwas
-#             zeigt (Klasse mf-has-x), am Handy hoch der Kopf klein (~30 % Breite) links oben, daneben der Untertitel als Sprechblase (spitze
+#  Anordnung C  Auftrag «2026-12-08_roboter-gesicht» (Besitzer 08.12.2026), ab 4.61.1 IMMER (gewählt war «C immer»; das Umschalten
+#             «ohne Bilder Kopf gross» ist weg, auch ohne Inhalt bleibt der Platz darunter frei): am Handy hoch der Kopf klein (~30 % Breite) links oben, daneben der Untertitel als Sprechblase (spitze
 #             Ecke zum Kopf), Zustand und 🎙, darunter der Inhalt in voller Breite; Handy quer und PC: Kopf, Blase, 🎙 links, Inhalt rechts.
-#             Weicher Wechsel (Breite 0.45 s, Inhalt blendet ein; prefers-reduced-motion: ohne). Nur CSS – die Eingabe-Leiste bleibt wie in 4.52.
+#             Erscheint Inhalt (Klasse mf-has-x), blendet er weich ein (0.45 s; prefers-reduced-motion: ohne). Nur CSS – die Eingabe-Leiste bleibt wie in 4.52.
 #  Rechte     wie der ganze Chat: nur Administrator (CC_PATHS, kein App-Schlüssel, nicht im Bedienermodus); Schalter claude_show_on /
 #             claude_form_on (Teil 639zzzzk_claude_zzzzz_zeigen) gelten auch hier. Keine neue Adresse, keine neue Einstellung.
 # Test: werkzeuge/claude_roboter_test.py (A: Erkennen der gesprochenen Antworten in 5 Sprachen, nur dieser Teil; B: Ersatz-Cloud).
@@ -31,36 +31,40 @@ window.MWROBO = window.MWROBO || (function () {
   const $i = id => document.getElementById(id);
   const T = s => { try { return t(s); } catch (e) { return s; } };
   const X = window.MWCCX, F = window.MWFACE;
-  if (!X || !X.show || !X.card || X.__robo) return {};
-  X.__robo = true;
   const CSS = "#mf-x{width:100%;max-width:620px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;margin:0}#mf-x[hidden]{display:none}" +
     "#mf-x .ccx{margin:0}#mf-x .ccx-one,#mf-x .ccx-grid{max-width:none}" +
     ".mf-xh{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);min-height:40px}.mf-xh span{flex:1;min-width:0;overflow-wrap:anywhere}" +
     ".mf-xh button{min-height:40px;min-width:40px;border-radius:10px;padding:0 10px;flex:none}" +
-    // arrangement C (owner 08.12.2026): with pictures / videos / cards the head gets small, the subtitle becomes a speech bubble, the content below
+    // arrangement C always (owner 08.12.2026, «C immer» 09.12.2026): the head is small, the subtitle a speech bubble beside it, the content
+    // (pictures / videos / cards) below - also without content (then the space stays free); no switching of the head size any more.
+    // #cc-face:not([hidden]) = the face while shown (the hidden face keeps display:none; one class more so the order of the style sheets does not matter)
     "#cc-face .mf-btn{transition:width .45s ease}#cc-face.mf-has-x>#mf-x{animation:mfxin .45s ease both}" +
-    "#cc-face.mf-has-x>.mf-sub{text-align:left;max-width:none;max-height:7.4em;font-size:16px;border-radius:4px 16px 16px 16px;animation:mfxin .45s ease both}" +
+    "#cc-face:not([hidden])>.mf-sub{text-align:left;max-width:none;max-height:7.4em;font-size:16px;border-radius:4px 16px 16px 16px}" +
     "@keyframes mfxin{from{opacity:0;transform:translateY(10px)}}" +
-    // phone upright (and narrow windows): head ~30 % top left, the bubble, state and 🎙 beside it, the content below in full width
-    "@media (max-width:979px) and (orientation:portrait){#cc-face.mf-has-x{display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);" +
+    // phone upright (and narrow windows): head ~30 % top left, the bubble, state, 🎙 and 📝 beside it, the content below in full width
+    "@media (max-width:979px) and (orientation:portrait){#cc-face:not([hidden]){display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);" +
     "column-gap:12px;row-gap:8px;align-items:start;justify-items:stretch}" +
-    "#cc-face.mf-has-x>.mf-btn{grid-column:1;grid-row:1/span 3;width:100%}#cc-face.mf-has-x>.mf-sub{grid-column:2;grid-row:1}" +
-    "#cc-face.mf-has-x>.mf-st{grid-column:2;grid-row:2;font-size:13px}#cc-face.mf-has-x>.mf-row{grid-column:2;grid-row:3;justify-content:flex-start}" +
-    "#cc-face.mf-has-x .mf-mic{width:56px;height:56px;font-size:26px}" +
-    "#cc-face.mf-has-x>.mf-hint,#cc-face.mf-has-x>#mf-x{grid-column:1/-1;max-width:none}}" +
+    "#cc-face:not([hidden])>.mf-btn{grid-column:1;grid-row:1/span 3;width:100%}#cc-face:not([hidden])>.mf-sub{grid-column:2;grid-row:1}" +
+    "#cc-face:not([hidden])>.mf-st{grid-column:2;grid-row:2;font-size:13px}#cc-face:not([hidden])>.mf-row{grid-column:2;grid-row:3;justify-content:flex-start}" +
+    "#cc-face:not([hidden]) .mf-mic{width:56px;height:56px;font-size:26px}" +
+    "#cc-face:not([hidden])>.mf-hint,#cc-face:not([hidden])>#mf-x{grid-column:1/-1;max-width:none}}" +
     // phone sideways and PC: head, bubble and 🎙 on the left, the content on the right
-    "@media (min-width:980px),(orientation:landscape) and (min-width:560px){#cc-face.mf-has-x{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);" +
+    "@media (min-width:980px),(orientation:landscape) and (min-width:560px){#cc-face:not([hidden]){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);" +
     "column-gap:24px;align-items:start;justify-items:center}" +
-    "#cc-face.mf-has-x>*{grid-column:1}#cc-face.mf-has-x>#mf-x{grid-column:2;grid-row:1/span 8;align-self:start;max-width:none}" +
-    "#cc-face.mf-has-x>.mf-btn{grid-row:1}#cc-face.mf-has-x>.mf-sub{grid-row:2;max-height:4.6em}#cc-face.mf-has-x>.mf-st{grid-row:3}" +
-    "#cc-face.mf-has-x>.mf-row{grid-row:4}#cc-face.mf-has-x>.mf-hint{grid-row:5}}" +
-    "@media (orientation:landscape) and (max-height:500px){#cc-face.mf-has-x .mf-mic{width:52px;height:52px;font-size:24px}}" +
-    "@media (prefers-reduced-motion:reduce){#cc-face .mf-btn{transition:none}#cc-face.mf-has-x>#mf-x,#cc-face.mf-has-x>.mf-sub{animation:none}}";
+    "#cc-face:not([hidden])>*{grid-column:1}#cc-face:not([hidden])>#mf-x{grid-column:2;grid-row:1/span 8;align-self:start;max-width:none}" +
+    "#cc-face:not([hidden])>.mf-btn{grid-row:1}#cc-face:not([hidden])>.mf-sub{grid-row:2;max-height:4.6em}#cc-face:not([hidden])>.mf-st{grid-row:3}" +
+    "#cc-face:not([hidden])>.mf-row{grid-row:4}#cc-face:not([hidden])>.mf-hint{grid-row:5}}" +
+    "@media (orientation:landscape) and (max-height:500px){#cc-face:not([hidden]) .mf-mic{width:52px;height:52px;font-size:24px}}" +
+    "@media (prefers-reduced-motion:reduce){#cc-face .mf-btn{transition:none}#cc-face.mf-has-x>#mf-x{animation:none}}";
+  function css() { if (!$i("mf-x-css")) { const s = document.createElement("style"); s.id = "mf-x-css"; s.textContent = CSS; document.head.appendChild(s); } }
+  css();                                            // arrangement C from the start, not only with content
+  if (!X || !X.show || !X.card || X.__robo) return {};
+  X.__robo = true;
   let BOX = null, JID = "";
   function box(make) {
     if (BOX && BOX.isConnected) return BOX;
     const f = $i("cc-face"); if (!f || !make) return null;
-    if (!$i("mf-x-css")) { const s = document.createElement("style"); s.id = "mf-x-css"; s.textContent = CSS; document.head.appendChild(s); }
+    css();
     BOX = document.createElement("section"); BOX.id = "mf-x"; BOX.hidden = true; BOX.setAttribute("aria-live", "polite"); f.appendChild(BOX);
     return BOX;
   }
@@ -595,29 +599,29 @@ for _k, _v in CCR_TX.items():
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCR_TX})
 
 _HELP_CCR = {
-    "de": ('<li><b>Bilder und Fragebogen beim Gesicht:</b> zeigt Claude Bilder oder Videos (🖼) oder eine Fragebogen-Karte (📋), wird der Roboter '
-           'klein (links oben), der Untertitel steht als Sprechblase daneben und der Inhalt darunter in voller Breite (Handy quer / PC: rechts '
+    "de": ('<li><b>Bilder und Fragebogen beim Gesicht:</b> der Roboter steht immer klein links oben, der Untertitel als Sprechblase daneben; '
+           'zeigt Claude Bilder oder Videos (🖼) oder eine Fragebogen-Karte (📋), erscheinen sie darunter in voller Breite (Handy quer / PC: rechts '
            'daneben) – Bild antippen = gross, Video mit ▶; ✕ schliesst. Claude sagt kurz, was es zeigt (es sieht '
            'die Bilder selbst nicht). Den Fragebogen liest der Roboter vor (Ankündigung, Fragen, Möglichkeiten). Antworten per Stimme (🎙 halten): '
            '«Los», «Noch nicht», «die erste», «zwei», «die letzte», «eins und drei» (wenn mehrere gehen), bei mehreren Fragen der Reihe nach mit '
            '«dann» («die erste, dann zwei»), «OK», «nicht OK», «ergänzen: …» oder ein eigener Satz – oder antippen. Versteht MoveEye die Antwort '
            'nicht, fragt es kurz nach (ohne Cloud).</li>'),
-    "en": ('<li><b>Pictures and questionnaires at the face:</b> when Claude shows pictures or videos (🖼) or a question card (📋), the robot gets '
-           'small (top left), the subtitle stands beside it as a speech bubble and the content below in full width (phone sideways / PC: on the '
+    "en": ('<li><b>Pictures and questionnaires at the face:</b> the robot always stands small at the top left, the subtitle beside it as a speech bubble; '
+           'when Claude shows pictures or videos (🖼) or a question card (📋), they appear below in full width (phone sideways / PC: on the '
            'right) – tap a picture = big, video with ▶; ✕ closes. Claude says briefly what it shows (it does not see '
            'the pictures itself). The robot reads the questionnaire aloud (announcement, questions, options). Answer by voice (hold 🎙): «Go», '
            '«Not yet», «the first», «two», «the last», «one and three» (when several are allowed), several questions in turn with «then» («the '
            'first, then two»), «OK», «not OK», «add: …» or a sentence of your own – or tap. If MoveEye does not understand, it asks again briefly '
            '(without the cloud).</li>'),
-    "fr": ('<li>Images et questionnaires avec le visage : images, vidéos et cartes de questions : le robot devient petit (en haut à gauche), '
-           'le sous-titre s’affiche en bulle à côté et le contenu dessous (téléphone couché / PC : à droite). Le robot lit le questionnaire ; répondre à la voix («C’est parti», «Pas encore», «la première», «deux», «un et trois», '
+    "fr": ('<li>Images et questionnaires avec le visage : le robot reste toujours petit (en haut à gauche), '
+           'le sous-titre en bulle à côté ; images, vidéos et cartes de questions s’affichent dessous (téléphone couché / PC : à droite). Le robot lit le questionnaire ; répondre à la voix («C’est parti», «Pas encore», «la première», «deux», «un et trois», '
            '«la première, puis deux», «OK», «pas OK», une phrase à toi) ou en touchant. Si MoveEye ne comprend pas, il redemande.</li>'),
-    "it": ('<li>Immagini e questionari con il volto: immagini, video e schede di domande: il robot diventa piccolo (in alto a sinistra), il '
-           'sottotitolo appare accanto come fumetto e il contenuto sotto (telefono orizzontale / PC: a destra). '
+    "it": ('<li>Immagini e questionari con il volto: il robot resta sempre piccolo (in alto a sinistra), il '
+           'sottotitolo accanto come fumetto; immagini, video e schede di domande appaiono sotto (telefono orizzontale / PC: a destra). '
            'Il robot legge il questionario; rispondi a voce («Via», «Non ancora», «la prima», «due», «uno e tre», «la prima, poi due», «OK», '
            '«non OK», una frase tua) o toccando. Se MoveEye non capisce, chiede di nuovo.</li>'),
-    "rm": ('<li>Maletgs e questiunaris cun la fatscha: maletgs, videos e cartas da dumondas: il robot vegn pitschen (sura a sanestra), il '
-           'suttitel cumpara sco bulla sper el ed il cuntegn sutvart (telefonin per traviers / PC: a dretga). Il robot legia il questiunari; respunda cun la vusch («Vinavant», «Anc betg», «l’emprima», «dus», «in e trais», '
+    "rm": ('<li>Maletgs e questiunaris cun la fatscha: il robot è adina pitschen (sura a sanestra), il '
+           'suttitel sco bulla sper el; maletgs, videos e cartas da dumondas cumparan sutvart (telefonin per traviers / PC: a dretga). Il robot legia il questiunari; respunda cun la vusch («Vinavant», «Anc betg», «l’emprima», «dus», «in e trais», '
            '«l’emprima, lura dus», «OK», «betg OK», ina atgna frasa) u tutga. Sch’el na chapescha betg, dumonda MoveEye anc ina giada.</li>'),
 }
 
