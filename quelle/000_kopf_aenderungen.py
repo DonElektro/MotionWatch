@@ -652,6 +652,8 @@ Features
     infrared night picture - persons near the camera are now seen at night).
   * 4.60.0: Werkstatt: nur noch Gehäuse v6 sichtbar (v5-Reste entfernt), Einkaufsliste nach Rechner / Kopf / Vorne / Licht …
     geordnet
+  * 4.59.0: Claude im Chat: ganzer Rucksack lesbar, Schreiben nach Rückfrage
+  * 4.58.0: Push: Nachrichten nach Themen sortiert (Alarm, Info, Gerät, Claude)
   * 4.56.0: Chat: Knöpfe aufgeräumt, Bereich einklappbar, Profile
   * 4.54.0: Roboter: neues Gesicht (bewegliche Brauen und Lider, 13 Gefühle, Claude wählt das Gefühl, weiche Übergänge,
     Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden

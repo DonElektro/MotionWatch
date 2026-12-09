@@ -57,7 +57,7 @@ TESTV_SKIP = {"motionwatch.log", "update_guard.json", "update_bad.json", "run_st
            "testversion_zurueck.json.old", "feedback_outbox.json", "motionwatch_settings.backup.json",
            "motionwatch_settings.before_import.json", "motionwatch_settings.json"}
 TESTV_LOGIN_KEYS = {"web_pw_hash", "users", "trusted", "app_keys", "guest_token", "ext_token", "shortcut_token", "lock_pin", "protect_pin"}
-TESTV_PUSH_KEYS = {"telegram_token", "pushover_token", "email_password", "notify_url"}
+TESTV_PUSH_KEYS = {"telegram_token", "pushover_token", "email_password", "notify_url", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude"}
 TESTV_SECRET_RE = re.compile(r"(token|api_key|apikey|cloud_key|secret|password|_pass$|_pw$|(^|_)key$)")
 TESTV_NO_MODULES = ("RPi", "gpiozero", "lgpio", "pigpio", "smbus", "smbus2", "spidev", "picamera2", "libcamera", "senxor", "pysenxor",
                  "board", "busio", "digitalio", "bluetooth", "dbus", "pydbus", "serial", "usb", "evdev", "pyaudio", "sounddevice",
@@ -495,7 +495,7 @@ def _testv_switch_work(path):
                   "this MoveEye pauses completely; back by itself without «runs well» within %d min, on a crash or without an answer"
                   % (W["ver"], data, round(TESTV_CONFIRM_S / 60)))
         L = cur_lang()
-        dk_push(tr("MoveEye: switched to the TEST VERSION (not signed). Confirm «Test version runs well» within 10 min, else it goes back by itself. Back: page of the test version, port {wport}, or hold «Acknowledge alarm» 5 s.", L).format(wport=W["wport"]))
+        dk_push(tr("MoveEye: switched to the TEST VERSION (not signed). Confirm «Test version runs well» within 10 min, else it goes back by itself. Back: page of the test version, port {wport}, or hold «Acknowledge alarm» 5 s.", L).format(wport=W["wport"]), topic="geraet")
         RESTART["pending"] = "testversion"
         time.sleep(1.5)                                   # the page and the push get out first (the push: at most 10 s more)
         end = time.time() + 10.0
@@ -1111,7 +1111,7 @@ def testv_after_start():
                     break
                 time.sleep(1.0)
             time.sleep(5.0)
-            dk_push("MoveEye: " + txt)
+            dk_push("MoveEye: " + txt, topic="geraet")
         threading.Thread(target=tell, daemon=True, name="testv-back").start()
 
 

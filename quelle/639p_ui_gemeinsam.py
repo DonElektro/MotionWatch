@@ -1695,7 +1695,8 @@ UI_GEMEINSAM = json.loads(r"""{
     "rm": "ntfy"
    },
    "keys": [
-    "notify_url"
+    "notify_url",
+    "ntfy_topic*"
    ]
   },
   "telegram": {
