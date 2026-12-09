@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-09 01:22",
+ "generated": "2026-12-09 03:40",
  "versions": [
+  {
+   "version": "4.58.0",
+   "file": "webcam_bewegung_4_58_0.py",
+   "url": "",
+   "sha256": "23bcc94bca1c3e7ced1aafaac5b7ed7320c077d982cda47c3c917d28bfa967c7",
+   "date": "2026-12-09 03:38",
+   "notes": "Push: Nachrichten nach Themen sortiert (Alarm, Info, Gerät, Claude)",
+   "size": 4019369,
+   "sig": "a25350d8fceac60ab6a0f13aa6adb933736b5d6705762ce81c15d8a025ab67e608043d9268dc401bff10781ffb19e0674220da9b66789dcc39c3028fec12cd04",
+   "data": {
+    "file": "moveeye_daten_4_58_0.zip",
+    "url": "",
+    "sha256": "91b9b390076e627d8d8a57ebcc323fff96693144c7e59909e18ec3f129de5120",
+    "size": 21561749,
+    "sig": "abc912e28b886f12a79978952033c3a18f3fb8ee79ec3d1d6645fcd0b6e0c3db39eb2a2edf8bb817b9493ab8ad22b2220a0db17cfeae00ee8fb9e9444fe52f0e"
+   }
+  },
   {
    "version": "4.56.0",
    "file": "webcam_bewegung_4_56_0.py",
@@ -136,23 +153,6 @@
     "sha256": "c488b8257271b9de1c07799d712d0fe43797f1a2cc6f2e10fe91bac8f335d2bb",
     "size": 21288290,
     "sig": "6b33bce05da6ac799aaf02fdd370de9509bc73031026f6d45f19f0aef9aed645bd31599978eaf52df6390124d5aa163c0d28d39e227a598beef9c1b61d80a504"
-   }
-  },
-  {
-   "version": "4.47.2",
-   "file": "webcam_bewegung_4_47_2.py",
-   "url": "",
-   "sha256": "fde7cbf95b7b88bdc1c751b92eace31e5ff29de086f5b357f2364ac1d68b3f44",
-   "date": "2026-12-07 21:57",
-   "notes": "Apple Home: mediamtx-Knopf und GoPro-mediamtx; Videos: Meldung «Kein Zugriff» statt «kein Abschnitt»; Rucksack: Videos/Bilder auf dem iPhone mit Namen und Typ (Video sichern)",
-   "size": 4006210,
-   "sig": "97850a99c61426fbf1ef3554f105ed7bca981daa2f14de2751f7aed5e382fed9c629412517f66c65d060cfb7f24315125071ea5c7fdafad4f8f18f1452dc2f00",
-   "data": {
-    "file": "moveeye_daten_4_47_2.zip",
-    "url": "",
-    "sha256": "c46a2730e4ad5f2e4e561d8acbb1ff2c2bffe4481ee0bf90f6cad9166523fec4",
-    "size": 21194216,
-    "sig": "0feada9408003ba01f95c8f9030bbf777f9024fe88ada05ca76b21184788e63ab0905779da9ae4fa72412a6613b25ce1fe8998251cf249b79a884a58a605e908"
    }
   },
   {
