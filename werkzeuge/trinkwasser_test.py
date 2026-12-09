@@ -393,7 +393,13 @@ def teil_b(datei, pk_data, web, bilder):
                         break
                     time.sleep(0.5)
                 ok(st_.get("on"), f"{pk}: über den Knopf geladen (Grösse + sha256 geprüft)")
-                pg.wait_for_timeout(1500)
+                # the box reloads the page once it sees the package «on» (poll every 1.2 s): wait for THAT state, not a fixed
+                # time - under load the reload came only after the next tap and swallowed it (CI 09.12.2026, daten-2)
+                try:
+                    pg.wait_for_selector("#op-on-" + pk, timeout=60000)
+                    pg.wait_for_load_state("load")
+                except Exception:
+                    ok(False, f"{pk}: Seite zeigt das geladene Paket (Knopf «Anzeigen»)")
             ok(not errs, "Laden: keine JS-Fehler" + (": " + " | ".join(errs[:3]) if errs else ""))
             ctx.close()
             for mob, name in ((True, "390"), (False, "pc")):
