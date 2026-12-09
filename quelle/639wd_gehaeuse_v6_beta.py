@@ -93,6 +93,13 @@ GEH6_TX = {   # English key: (de, fr, it, rm)
     "Electronics, wiring and software: as case 5.4.": ("Elektronik, Verkabeln und Software: wie Gehäuse 5.4.", "Électronique, câblage et logiciel : comme le boîtier 5.4.",
                                                        "Elettronica, cablaggio e software: come la custodia 5.4.", "Electronica, cablar e software: sco la chascha 5.4."),
     "Steps": ("Schritte", "Étapes", "Passi", "Pass"),
+    # real-haube-v6 (Besitzer 09.12.2026): two toggle buttons next to the view controls, both off when the page opens
+    "Hood": ("Haube", "Capot", "Cappuccio", "Chapitscha"),
+    "Mounting bracket": ("Halterung", "Support", "Supporto", "Tegnider"),
+    "Show or hide the transport hood (34, 35)": ("Transport-Haube (34, 35) ein- oder ausblenden", "Afficher ou masquer le capot de transport (34, 35)",
+                                                 "Mostrare o nascondere il cappuccio di trasporto (34, 35)", "Mussar u zuppentar la chapitscha da transport (34, 35)"),
+    "Show or hide the holder (rear, 37)": ("Halter (hinten, 37) ein- oder ausblenden", "Afficher ou masquer le support (arrière, 37)",
+                                           "Mostrare o nascondere il supporto (posteriore, 37)", "Mussar u zuppentar il tegnider (davos, 37)"),
     "Print part": ("Druckteil", "Pièce imprimée", "Pezzo stampato", "Part stampada"),
     "STL (this part)": ("STL (dieses Teil)", "STL (cette pièce)", "STL (questo pezzo)", "STL (questa part)"),
     "The v6 model comes from GitHub the first time – no connection? The lists work without it.": (
@@ -273,6 +280,7 @@ def geh6_pending(retry):
 GEH6_CSS = (".g6{display:none}body.v6 .g6{display:block}body.v6 .g5,body.v6 #g-vd,body.v6 #g-sum,body.v6 #p-uebersicht>.gc.warn,"
             "body.v6 #p-teile>.gc:not(.g6),body.v6 #p-einkauf>.gc:not(.g6),body.v6 #p-drucken>.gc:not(.g6),body.v6 #p-montage>.gc:not(:first-child):not(.g6),"
             "body.v6 #p-montage>.gc>.vctl,body.v6 #v-plates,body.v6 #v-trans-l,body.v6 #v-trans-w{display:none!important}"
+            "#v6-tg{display:none}body.v6 #v6-tg{display:inline-flex}"
             "#g6-warn{border-left:4px solid #d97706;background:color-mix(in srgb,#d97706 12%,var(--panel))}#g6-warn b{display:block;margin-bottom:4px}"
             "#g6-warn ul{margin:6px 0 0;padding-left:18px}#g6-warn li{margin:2px 0;font-size:13px}"
             ".tag.b6{background:#d97706;color:#fff;font-weight:700}#g-case{margin:6px 0 2px}"
@@ -293,7 +301,8 @@ const S = window.G6 = /*GEH6DATA*/null, B = BV;
 if (!S || GEH_OFF) return;                               // the offline file has no v6 model: no choice there
 Object.assign(I18N.de, S.de);
 const D = S.beta, PIN = S.pin, E6 = {}; (S.m3.teile || []).forEach(e => E6[e.id] = e);
-B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
+B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";
+B.tg6 = {haube: false, halterung: false};                 // real-haube-v6: «Haube» / «Halterung» - both off when the page opens          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
 B.v6 = !!S.std;                                           // mw-v6standard: bau.json «gehaeuse_standard» = v6 -> v6 ab Werk
 try {                                                     // F7 (Besitzer 08.12.2026): a remembered 5.4 switches ONCE to v6,
   const g = localStorage.getItem("mwbau-geh");            // afterwards an own choice 5.4 stays («mwbau-geh-v6std» = done)
@@ -439,6 +448,26 @@ function g6Ui() {                                         // the button «All pa
   const w = document.getElementById("v-whole");
   if (w) { w.hidden = !B.solo6; const ws = w.querySelector("span"); if (ws) { ws.dataset.i18n = "All parts"; ws.textContent = t("All parts"); } }
   ["v-exp", "v-xray", "v-inner"].forEach(i => { const e = document.getElementById(i); if (e) e.disabled = !!B.solo6; });
+  g6Toggles();
+}
+// real-haube-v6 (Besitzer 09.12.2026): «In der Werkstatt von MoveEye möchte ich die Haube und auch die Halterung separat ein und
+// ausblenden lassen können in der Übersicht» - two toggle buttons «Haube» and «Halterung» next to the view controls (like the
+// segment buttons, active = blue), both off when the page opens (not remembered). The same in the simulator (werkstatt_v6.gd).
+function g6Toggles() {
+  let sg = document.getElementById("v6-tg");
+  if (!sg) {
+    const ctl = document.getElementById("v3d-ctl"); if (!ctl) return;
+    sg = el("span", "seg noprint"); sg.id = "v6-tg"; sg.setAttribute("role", "group");
+    const at = document.getElementById("v-inner"), lab = at && at.closest("label");
+    if (lab && lab.parentNode === ctl) lab.after(sg); else ctl.prepend(sg);
+  }
+  sg.textContent = "";
+  [["haube", "Hood", "Show or hide the transport hood (34, 35)"], ["halterung", "Mounting bracket", "Show or hide the holder (rear, 37)"]].forEach(([k, n, tip]) => {
+    const on = !!B.tg6[k], b = el("button", on ? "on" : "", t(n)); b.type = "button"; b.id = "v6-tg-" + k; b.title = t(tip);
+    b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = !!B.solo6;
+    b.onclick = () => { B.tg6[k] = !B.tg6[k]; g6Toggles(); bv("paint"); };
+    sg.appendChild(b);
+  });
 }
 const _gW = window.gWhole;
 window.gWhole = () => { if (B.v6) g6Solo(""); else if (_gW) _gW(); };
@@ -497,6 +526,8 @@ GEH6_3D = r"""
 // ---- 639wd: case v6 beta – own model (gehaeuse_v6_beta.glb), loaded only when v6 is chosen; the 5.x parts are hidden then
 {
 const S6 = window.G6, M6 = S6 ? S6.m3 : {teile: []}, E6 = {}, P6 = {}, g6 = new THREE.Group(); g6.visible = false; scene.add(g6);
+const TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}, TGP = {};   // real-haube-v6: part -> its toggle (werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
+for (const k in TG6) TG6[k].forEach(i => TGP[i] = k);
 (M6.teile || []).forEach(e => E6[e.id] = e);
 const bench0 = bench.position.y;
 let l6 = 0, solo6 = "";                                   // solo6: the part the camera frames (mw-werkstatt-solo)
@@ -527,7 +558,7 @@ function paint6() {
       mat.transparent = false; mat.opacity = 1; mat.depthWrite = true; mat.emissive.set(0x000000); mat.emissiveIntensity = 0; continue;
     }
     const m = P6[id], e = E6[id] || {}, ex = e.explosion || [0, 0, 0], on = cur.includes(id), k = B.explode;
-    m.visible = !!e.druck || B.inner || on;
+    m.visible = (!!e.druck || B.inner || on) && (!TGP[id] || !!(B.tg6 || {})[TGP[id]] || on || id === B.sel6);   // hood / holder: only with their button (or in the step, chosen)
     m.position.set(ex[0] * k, ex[1] * k, ex[2] * k);
     const see = B.xray && e.druck && !on, mat = m.material;
     mat.transparent = see; mat.opacity = see ? DRUCK_ALPHA : 1; mat.depthWrite = !see;
@@ -568,7 +599,7 @@ renderer.domElement.addEventListener("pointerup", ev => {
 });
 B.api.paint = paint;
 B.api.v6 = () => { if (B.v6 && l6 === 3) l6 = 0; if (B.v6) view(145, 22, 0.56); else view(145, 24, 0.5); paint(); };
-B.api.v6info = () => ({loaded: l6, parts: Object.keys(P6).length, visible: g6.visible ? Object.values(P6).filter(m => m.visible).map(m => m.name) : [],
+B.api.v6info = () => ({tg: Object.assign({}, B.tg6 || {}), loaded: l6, parts: Object.keys(P6).length, visible: g6.visible ? Object.values(P6).filter(m => m.visible).map(m => m.name) : [],
   v5visible: Object.values(parts).filter(p => p.mesh.visible).length, sel: B.sel6, step: B.step6, solo: solo6, dist: cam.position.distanceTo(ctl.target)});
 const _reset6 = B.api.reset;
 B.api.reset = () => { if (B.v6 && solo6) frame6(); else _reset6(); };
@@ -775,6 +806,20 @@ if (GEH_BAU.get("gehaeuse_standard") or {}).get("id") == "v6":
     _HELP6 = _HELP6_STD
     if ((GEH_BAU.get("gehaeuse_standard") or {}).get("aeltere") or {}).get("angeboten") is False:
         _HELP6 = _HELP6_NUR
+# real-haube-v6 (09.12.2026): the two toggle buttons «Haube» / «Halterung» (both off when «Build» opens)
+_HELP6_TG = {
+    "de": " Die Knöpfe «Haube» und «Halterung» bei den Ansicht-Knöpfen blenden die Transport-Haube (34, 35; noch nicht erprobt) und "
+          "den Halter hinten (37, Standard) im 3D ein oder aus – beim Öffnen sind beide aus. Den seitlichen Halter (18) zeigt die Teileliste («im 3D zeigen»).",
+    "en": " The buttons «Hood» and «Mounting bracket» next to the view controls show or hide the transport hood (34, 35; not yet tried out) "
+          "and the rear holder (37, standard) in 3D – both are off when the page opens. The side holder (18) is shown from the parts list («show in 3D»).",
+    "fr": " Les boutons «Capot» et «Support» à côté des commandes de vue affichent ou masquent le capot de transport (34, 35 ; pas encore "
+          "testé) et le support arrière (37, standard) en 3D – les deux sont désactivés à l'ouverture. Le support latéral (18) s'affiche depuis la liste des pièces.",
+    "it": " I pulsanti «Cappuccio» e «Supporto» accanto ai comandi della vista mostrano o nascondono il cappuccio di trasporto (34, 35; non "
+          "ancora provato) e il supporto posteriore (37, standard) in 3D – all'apertura sono entrambi spenti. Il supporto laterale (18) si mostra dall'elenco dei pezzi.",
+    "rm": " Ils buttuns «Chapitscha» e «Tegnider» sper ils buttuns da la vista mussan u zuppentan la chapitscha da transport (34, 35; anc "
+          "betg empruvada) ed il tegnider davos (37, standard) en 3D – cun avrir èn omadus deactivads. Il tegnider lateral (18) mussa la glista da las parts.",
+}
+_HELP6 = {L_: _HELP6[L_] + _HELP6_TG[L_] for L_ in _HELP6}
 
 
 def _help6(doc, lang):
@@ -815,6 +860,8 @@ def geh6_selftest():
             assert "S.nur" in GEH6_JS and 'id="case-v6"' in HELP_PAGE and "5.4" not in _HELP6["de"], "only v6 offered"
     assert re.fullmatch(r"[0-9a-f]{64}", GEH6_GLB["sha256"]) and GEH6_GLB["url"] == GEH6_PIN["url"].rsplit("/", 1)[0] + "/" + GEH6_GLB["datei"], "model pin"
     ids = {e["id"] for e in GEH6_M3["teile"]}
+    assert {"haube", "stopfen", "halter", "halter_hinten"} <= ids and 'TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}' in GEH6_3D, "toggles: hood + holder in the model"
+    assert "B.tg6 = {haube: false, halterung: false}" in GEH6_JS and "v6-tg-" in GEH6_JS, "toggles off when the page opens"
     assert {t_["modell"] for t_ in B["teile"]} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
     for k_ in GEH6_TX:
         assert DE.get(k_) and all(TRX[L_].get(k_) for L_ in ("fr", "it", "rm")), k_

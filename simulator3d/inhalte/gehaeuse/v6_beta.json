@@ -1,15 +1,15 @@
 {
- "_hinweis": "Gehäuse v6 (ab Gehäuse 6.0.0 der Standard, mw-v6standard 07.12.2026; bis dahin «Beta») für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Die Nummer der Gehäuse-Spur steht in hardware/gehaeuse/bau.json («version», ab 6.0.0 = v6; «gehaeuse_standard» zeigt hierher); das ältere Gehäuse 5.4 bleibt dort beschrieben. Interne Namen (v6_beta.json, geh6-beta-N, 639vd) bleiben vorerst.",
+ "_hinweis": "Gehäuse v6 (ab Gehäuse 6.0.0 der Standard, mw-v6standard 07.12.2026; bis dahin «Beta») für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Die Nummer der Gehäuse-Spur steht in hardware/gehaeuse/bau.json («version», ab 6.0.0 = v6; «gehaeuse_standard» zeigt hierher); das ältere Gehäuse 5.4 bleibt dort beschrieben. Interne Namen (v6_beta.json, geh6-beta-N, 639vd) bleiben vorerst. 09.12.2026 (real-haube-v6): Transport-Haube 34 + Stopfen 35 + TPU-Streifen 36 (Quellcode/v6/haube6.py, im Modell mit werkzeuge/gehaeuse_v6_beta.py --haube), Platten H und I, Montage-Schritt 18; Beta-ZIP und Modell als geh6-beta-6. 2. Runde (09.12.2026): Band in der Mitte (y -40, Rille im Dach, runde Leisten an den Seiten), Laschen als Brücke übers Regendach, vordere Auflage-Klötze bei x ±60. Halter «hinten» (37, Standard; Quellcode/v6/halter_hinten.py, Zweig real-halter-v6), Platte J, Montage-Schritt 19, Einkauf Spannset 35 mm statt Spanngurt 25 mm; «halter_varianten»: hinten (Standard) / seitlich (18).",
  "id": "v6beta",
- "stand": "07.12.2026",
+ "stand": "09.12.2026",
  "quelle_commit": "3aa69f5e",
  "zip_ordner": "MoveEye_Gehaeuse_v6_Beta",
  "download": {
-  "tag": "geh6-beta-5",
+  "tag": "geh6-beta-6",
   "datei": "MoveEye_Gehaeuse_v6_Beta.zip",
-  "groesse": 19048404,
-  "sha256": "fe7b9205e97cb47d84ab2c585f075c19f9a76344ae35ca49bdf8803a7f648988",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-5/MoveEye_Gehaeuse_v6_Beta.zip"
+  "groesse": 22654999,
+  "sha256": "00a1e32921fafbc84a06a8ecd4eb3307eb54247cf6c74a4f33328343f3c2cbe0",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/MoveEye_Gehaeuse_v6_Beta.zip"
  },
  "titel": {
   "de": "Gehäuse v6 (Standard)",
@@ -19,11 +19,11 @@
   "rm": "Chascha v6 (standard)"
  },
  "hinweis": {
-  "de": "Gehäuse v6 ist der Standard. Noch kein Teil ist gedruckt oder zusammengebaut – zuerst ein Probestück drucken (z. B. Teil 05). Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen).",
-  "en": "Case v6 is the standard. No part has been printed or assembled yet – print a test piece first (e.g. part 05). Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi).",
-  "fr": "Le boîtier v6 est le standard. Aucune pièce n'a encore été imprimée ni assemblée – imprimer d'abord une pièce d'essai (p. ex. pièce 05). Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi).",
-  "it": "La custodia v6 è lo standard. Nessun pezzo è ancora stato stampato o montato – stampare prima un pezzo di prova (p. es. pezzo 05). Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi).",
-  "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi)."
+  "de": "Gehäuse v6 ist der Standard. Noch kein Teil ist gedruckt oder zusammengebaut – zuerst ein Probestück drucken (z. B. Teil 05). Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen). Neu: Transport-Haube 34 mit Stopfen 35 und TPU-Streifen 36 – noch nicht gedruckt und nicht erprobt. Halter: «hinten» (37) ist der Standard, «seitlich» (18) bleibt wählbar; beim Halter hinten den Schwenkbereich auf 270° stellen (Montage-Schritt 19).",
+  "en": "Case v6 is the standard. No part has been printed or assembled yet – print a test piece first (e.g. part 05). Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi). New: transport hood 34 with plug 35 and TPU strips 36 – not yet printed or tried out. Holder: «rear» (37) is the standard, «side» (18) stays available; with the rear holder set the pan range to 270° (assembly step 19).",
+  "fr": "Le boîtier v6 est le standard. Aucune pièce n'a encore été imprimée ni assemblée – imprimer d'abord une pièce d'essai (p. ex. pièce 05). Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi). Nouveau : capot de transport 34 avec bouchon 35 et bandes TPU 36 – pas encore imprimé ni testé. Support : « arrière » (37) est le standard, « latéral » (18) reste au choix ; avec le support arrière, régler la plage de rotation sur 270° (étape de montage 19).",
+  "it": "La custodia v6 è lo standard. Nessun pezzo è ancora stato stampato o montato – stampare prima un pezzo di prova (p. es. pezzo 05). Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi). Nuovo: cappuccio di trasporto 34 con tappo 35 e strisce TPU 36 – non ancora stampato né provato. Supporto: «posteriore» (37) è lo standard, «laterale» (18) resta a scelta; con il supporto posteriore impostare il campo di brandeggio a 270° (passo di montaggio 19).",
+  "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi). Nov: chapitscha da transport 34 cun zaffun 35 e strivlas TPU 36 – anc betg stampada ed anc betg empruvada. Tegnider: «davos» (37) è il standard, «lateral» (18) resta a tscherna; cun il tegnider davos metter il champ da sviar sin 270° (pass da muntascha 19)."
  },
  "ersetzt_nicht": {
   "de": "Elektronik: Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren. Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung: die Reiter in Bauen.",
@@ -88,7 +88,9 @@
   "Teile_und_Einkauf_v6.md",
   "Montage_v6.md",
   "Pruefung_v6.txt",
-  "Alu_Klotz/Alu_Klotz_Masse.md"
+  "Alu_Klotz/Alu_Klotz_Masse.md",
+  "LIESMICH_Haube_v6.md",
+  "LIESMICH_Halter_hinten.md"
  ],
  "teile": [
   {
@@ -502,11 +504,11 @@
    "g": 128,
    "h": 10.8,
    "name": {
-    "de": "Halter Wand / Baum",
-    "en": "Wall / tree holder",
-    "fr": "Support mur / arbre",
-    "it": "Supporto parete / albero",
-    "rm": "Tegnider paraid / planta"
+    "de": "Halter Wand / Baum – seitlich (Variante, wählbar)",
+    "en": "Wall / tree holder – side (variant, optional)",
+    "fr": "Support mur / arbre – latéral (variante, au choix)",
+    "it": "Supporto parete / albero – laterale (variante, a scelta)",
+    "rm": "Tegnider paraid / planta – lateral (varianta, a tscherna)"
    },
    "liegt": {
     "de": "Plattform unten",
@@ -589,6 +591,106 @@
     "fr": "à l'envers : toit sur le plateau, fond du conduit en pont ; ASA ou PETG, pas de PLA",
     "it": "capovolto: tetto sul piano, fondo del condotto come ponte; ASA o PETG, non PLA",
     "rm": "volvì: tetg sin il letg, fund dal chanal sco punt; ASA u PETG, betg PLA"
+   }
+  },
+  {
+   "nr": "34",
+   "modell": "haube",
+   "datei": "STL/MoveEye_v6-Test_34_Haube.stl",
+   "stueck": 1,
+   "material": "PETG",
+   "fuellung": "15 %, 4",
+   "stuetzen": false,
+   "g": 260,
+   "h": 9.0,
+   "name": {
+    "de": "Transport-Haube (ein Stück, oben R 10 abgerundet, Rand übers Unterteil)",
+    "en": "Transport hood (one piece, rounded R 10 on top, rim over the lower part)",
+    "fr": "Capot de transport (une pièce, arrondi R 10 en haut, bord sur la partie inférieure)",
+    "it": "Cappuccio di trasporto (un pezzo, arrotondato R 10 in alto, bordo sopra la parte inferiore)",
+    "rm": "Chapitscha da transport (in toc, sisura rundada R 10, ur sur la part sut)"
+   },
+   "liegt": {
+    "de": "Dach unten, ohne Stützen (Rundung am Bett, Rille als Brücke 12 mm, Fensterkante als Brücke 55 mm)",
+    "en": "roof down, no supports (rounding at the bed, groove as a 12 mm bridge, window edge as a 55 mm bridge)",
+    "fr": "toit en bas, sans supports (arrondi au plateau, rainure en pont de 12 mm, bord de la fenêtre en pont de 55 mm)",
+    "it": "tetto in basso, senza supporti (arrotondamento sul piano, scanalatura come ponte di 12 mm, bordo della finestra come ponte di 55 mm)",
+    "rm": "tetg sut, senza sustegns (rundaziun sin il letg, foppa sco punt da 12 mm, ur da la fanestra sco punt da 55 mm)"
+   }
+  },
+  {
+   "nr": "35",
+   "modell": "stopfen",
+   "datei": "STL/MoveEye_v6-Test_35_Stopfen.stl",
+   "stueck": 1,
+   "material": "PETG",
+   "fuellung": "40 %, 4",
+   "stuetzen": false,
+   "g": 23,
+   "h": 0.8,
+   "name": {
+    "de": "Stopfen fürs Sichtfenster der Haube (mit Griffmulde)",
+    "en": "Plug for the window of the hood (with finger recess)",
+    "fr": "Bouchon pour la fenêtre du capot (avec creux de préhension)",
+    "it": "Tappo per la finestra del cappuccio (con incavo di presa)",
+    "rm": "Zaffun per la fanestra da la chapitscha (cun cavitad da prender)"
+   },
+   "liegt": {
+    "de": "Flansch unten",
+    "en": "flange down",
+    "fr": "bride en bas",
+    "it": "flangia in basso",
+    "rm": "flansch sut"
+   }
+  },
+  {
+   "nr": "36",
+   "modell": "haube",
+   "datei": "STL/MoveEye_v6-Test_36_TPU_Streifen_4x.stl",
+   "stueck": 4,
+   "material": "TPU 95A",
+   "fuellung": "100 %",
+   "stuetzen": false,
+   "g": 6,
+   "h": 0.3,
+   "name": {
+    "de": "TPU-Streifen für den Rand der Haube (2 × 149 + 2 × 121 mm, innen einkleben)",
+    "en": "TPU strips for the rim of the hood (2 × 149 + 2 × 121 mm, glue in on the inside)",
+    "fr": "Bandes TPU pour le bord du capot (2 × 149 + 2 × 121 mm, à coller à l'intérieur)",
+    "it": "Strisce TPU per il bordo del cappuccio (2 × 149 + 2 × 121 mm, da incollare all'interno)",
+    "rm": "Strivlas TPU per l'ur da la chapitscha (2 × 149 + 2 × 121 mm, encollar dadens)"
+   },
+   "liegt": {
+    "de": "flach",
+    "en": "flat",
+    "fr": "à plat",
+    "it": "piatto",
+    "rm": "plat"
+   }
+  },
+  {
+   "nr": "37",
+   "modell": "halter_hinten",
+   "datei": "STL/MoveEye_v6-Test_37_Halter_hinten.stl",
+   "stueck": 1,
+   "material": "ASA",
+   "fuellung": "25 %, 4",
+   "stuetzen": false,
+   "g": 250,
+   "h": 13.0,
+   "name": {
+    "de": "Halter hinten (Baum / Wand, Rückwand zum Baum)",
+    "en": "Rear holder (tree / wall, rear wall towards the tree)",
+    "fr": "Support arrière (arbre / mur, paroi arrière vers l'arbre)",
+    "it": "Supporto posteriore (albero / parete, parete posteriore verso l'albero)",
+    "rm": "Tegnider davos (planta / paraid, paraid davos vers la planta)"
+   },
+   "liegt": {
+    "de": "Boden unten (wie am Baum); Brücken: Fenster oben 100 mm, Rinne unten 10 mm; ASA, nicht PLA",
+    "en": "floor down (as on the tree); bridges: top of the window 100 mm, groove underneath 10 mm; ASA, not PLA",
+    "fr": "fond en bas (comme sur l'arbre) ; ponts : haut de la fenêtre 100 mm, rainure dessous 10 mm ; ASA, pas de PLA",
+    "it": "fondo in basso (come sull'albero); ponti: bordo superiore della finestra 100 mm, scanalatura sotto 10 mm; ASA, non PLA",
+    "rm": "fund sut (sco vi da la planta); punts: sura da la fanestra 100 mm, chanal sut 10 mm; ASA, betg PLA"
    }
   }
  ],
@@ -831,6 +933,31 @@
     "18"
    ],
    "material": "PETG"
+  },
+  {
+   "id": "H",
+   "datei": "Platten/MoveEye_v6-Test_Platte_H_Haube_PETG.3mf",
+   "teile": [
+    "34",
+    "35"
+   ],
+   "material": "PETG"
+  },
+  {
+   "id": "I",
+   "datei": "Platten/MoveEye_v6-Test_Platte_I_Haube_TPU.3mf",
+   "teile": [
+    "36"
+   ],
+   "material": "TPU 95A"
+  },
+  {
+   "id": "J",
+   "datei": "Platten/MoveEye_v6-Test_Platte_J_Halter_hinten_ASA.3mf",
+   "teile": [
+    "37"
+   ],
+   "material": "ASA"
   }
  ],
  "druck_hinweis": {
@@ -1218,6 +1345,21 @@
     "rm": "Regulatur solar (MPPT) tranter panel e bischla DC 5,5 / 2,1: entrada 18 V, sortida constanta 12 V (maximalmain 18 V), almain 2 A – cun accu, opziunal"
    },
    "gruppe": "strom"
+  },
+  {
+   "id": "spannset35",
+   "ersetzt": "strap",
+   "menge": "1×",
+   "preis": 15,
+   "schaetzung": true,
+   "gruppe": "befestigung",
+   "name": {
+    "de": "Spannset 35 mm (Ratsche oder Klemmschloss), Länge je nach Baum (Ø50 cm → mind. 2 m) – für den Halter seitlich (18) ein Spanngurt 25 mm",
+    "en": "Ratchet strap 35 mm (ratchet or cam buckle), length to suit the tree (Ø50 cm → at least 2 m) – for the side holder (18) a lashing strap 25 mm",
+    "fr": "Sangle 35 mm (cliquet ou boucle à came), longueur selon l'arbre (Ø50 cm → au moins 2 m) – pour le support latéral (18) une sangle de 25 mm",
+    "it": "Cinghia 35 mm (cricchetto o fibbia a camma), lunghezza secondo l'albero (Ø50 cm → almeno 2 m) – per il supporto laterale (18) una cinghia da 25 mm",
+    "rm": "Tschinta 35 mm (cricchet u fibla), lunghezza tenor la planta (Ø50 cm → almain 2 m) – per il tegnider lateral (18) ina tschinta da 25 mm"
+   }
   }
  ],
  "einkauf_hinweis": {
@@ -1610,6 +1752,47 @@
     "it": "Muovere lentamente pan / tilt su tutta la corsa, lampade accese al massimo 5 min di fila, poi una pausa (blocco tiepido, sotto circa 55 °C). Annotare le differenze.",
     "rm": "Mover plaun pan / tilt sur l'entir champ, lampas al pli 5 min. a la lunga en funcziun, lura ina pausa (bloc tiev, sut circa 55 °C). Notar las differenzas."
    }
+  },
+  {
+   "nr": 18,
+   "teile": [
+    "haube",
+    "stopfen"
+   ],
+   "titel": {
+    "de": "Transport-Haube (nur für den Transport)",
+    "en": "Transport hood (only for transport)",
+    "fr": "Capot de transport (seulement pour le transport)",
+    "it": "Cappuccio di trasporto (solo per il trasporto)",
+    "rm": "Chapitscha da transport (mo per il transport)"
+   },
+   "text": {
+    "de": "Noch nicht erprobt. MoveEye ausschalten, den Kopf in Grundstellung (Transportmodus). TPU-Streifen 36 innen unten in den Rand kleben. Haube 34 senkrecht von oben aufsetzen, bis sie auf den Klötzen auf dem Deckel aufliegt: der Rand greift übers Unterteil, nichts verdreht oder verrutscht. Stopfen 35 ins Sichtfenster drücken (abnehmen an der Griffmulde unten). Gummiband ca. 10 mm quer über die Mitte: auf dem Dach in die Rille, an den Seiten zwischen den Leisten hinunter, über die Laschen (Brücke übers Regendach des Lüfters) und unter dem Boden durch. Vor dem Einschalten abnehmen.",
+    "en": "Not yet tried out. Switch MoveEye off, head in the home position (transport mode). Glue TPU strips 36 into the bottom of the rim on the inside. Put hood 34 on straight from above until it rests on the blocks on the lid: the rim reaches over the lower part, nothing twists or slips. Press plug 35 into the window (remove it at the finger recess below). Elastic band about 10 mm across the middle: into the groove on the roof, down the sides between the ridges, over the tabs (bridge over the rain cover of the fan) and under the bottom. Remove before switching on.",
+    "fr": "Pas encore testé. Éteindre MoveEye, tête en position de base (mode transport). Coller les bandes TPU 36 en bas à l'intérieur du bord. Poser le capot 34 bien droit par le haut jusqu'à ce qu'il repose sur les plots du couvercle : le bord passe sur la partie inférieure, rien ne tourne ni ne glisse. Enfoncer le bouchon 35 dans la fenêtre (le retirer par le creux de préhension en bas). Élastique d'env. 10 mm en travers au milieu : dans la rainure du toit, sur les côtés entre les nervures vers le bas, par-dessus les languettes (pont au-dessus de l'auvent du ventilateur) et sous le fond. Retirer avant la mise sous tension.",
+    "it": "Non ancora provato. Spegnere MoveEye, testa in posizione di base (modalità trasporto). Incollare le strisce TPU 36 in basso all'interno del bordo. Appoggiare il cappuccio 34 dritto dall'alto finché poggia sui blocchetti del coperchio: il bordo passa sopra la parte inferiore, niente si gira o scivola. Premere il tappo 35 nella finestra (toglierlo dall'incavo di presa in basso). Elastico di circa 10 mm di traverso al centro: nella scanalatura del tetto, ai lati tra le nervature verso il basso, sopra le linguette (ponte sopra il tettuccio della ventola) e sotto il fondo. Togliere prima di accendere.",
+    "rm": "Anc betg empruvà. Stizzar MoveEye, il chau en la posiziun da basa (modus da transport). Encollar las strivlas TPU 36 dadens giusut en l'ur. Metter la chapitscha 34 dretg dad sura, fin ch'ella è sin ils blocs sin il viertgel: l'ur tanscha sur la part sut, nagut na sa volva u sa splatscha. Smatgar il zaffun 35 en la fanestra (prender davent vi da la cavitad da prender sut). Elastic da circa 10 mm a traviers en il mez: en la foppa dal tetg, da las varts tranter las listas giu, sur las lingias (punt sur il tetgin dal ventilatur) e sut il fund tras. Prender davent avant che metter en funcziun."
+   }
+  },
+  {
+   "nr": 19,
+   "teile": [
+    "halter_hinten"
+   ],
+   "titel": {
+    "de": "Halter hinten am Baum",
+    "en": "Rear holder on the tree",
+    "fr": "Support arrière sur l'arbre",
+    "it": "Supporto posteriore sull'albero",
+    "rm": "Tegnider davos vi da la planta"
+   },
+   "text": {
+    "de": "Spannset 35 mm um den Stamm, beide Enden aussen an den Auflagen entlang durch die Schlitze der Streben, im Spalt zwischen Platte und Gerät quer; festziehen, bis die Auflagen anliegen. Gerät in die Wanne (Füsse in die Mulden), von unten Schraube 1/4\" in die Stativmutter. In MoveEye: Kamera / Servos › Drehbereich 270, Schwenk-Grenze 135, Mitte nach vorne. Transport: Gummiband 10 mm quer über die Mitte der Haube, seitlich zwischen den Leisten, unten durch die Rinne.",
+    "en": "Ratchet strap 35 mm around the trunk, both ends along the outside of the pads through the slots in the struts, across in the gap between plate and device; tighten until the pads sit firmly. Device into the tray (feet into the recesses), 1/4\" screw from below into the tripod nut. In MoveEye: Camera / Servos › turning range 270, pan limit 135, middle facing forward. Transport: rubber band 10 mm across the middle of the cover, at the sides between the ridges, underneath through the groove.",
+    "fr": "Sangle à cliquet 35 mm autour du tronc, les deux bouts le long de l'extérieur des appuis à travers les fentes des entretoises, en travers dans l'espace entre plaque et appareil ; serrer jusqu'à ce que les appuis portent bien. Appareil dans le bac (pieds dans les creux), vis 1/4\" par le dessous dans l'écrou de trépied. Dans MoveEye : Caméra / servos › plage de rotation 270, limite panoramique 135, milieu vers l'avant. Transport : élastique 10 mm en travers du milieu du capot, sur les côtés entre les nervures, dessous dans la rainure.",
+    "it": "Cinghia a cricchetto 35 mm attorno al tronco, entrambe le estremità lungo l'esterno degli appoggi attraverso le fessure dei puntoni, di traverso nello spazio tra piastra e apparecchio; stringere finché gli appoggi aderiscono. Apparecchio nella vaschetta (piedini nelle conche), vite 1/4\" da sotto nel dado del treppiede. In MoveEye: Telecamera / servo › campo di rotazione 270, limite brandeggio 135, centro in avanti. Trasporto: elastico 10 mm di traverso al centro della calotta, ai lati tra le nervature, sotto nella scanalatura.",
+    "rm": "Tschinta da tensiun 35 mm enturn il bist, omadus fins ordaifer lung ils pozs tras las fessas dals sustegns, a travers en la fessa tranter platta ed apparat; trair, fin che ils pozs èn bain a la planta. Apparat en la vasca (peis en las fossas), da sut la stgaffa 1/4\" en la mutra dal stativ. En MoveEye: Camera / servos › champ da rotaziun 270, limita da panorama 135, center vers davant. Transport: bindel da gomma 10 mm a travers il center da la cuverta, da las varts tranter las listas, sut tras il chanal."
+   }
   }
  ],
  "einkauf_ohne": [
@@ -1635,7 +1818,8 @@
   "spk",
   "psu12",
   "lader12",
-  "solarreg"
+  "solarreg",
+  "strap"
  ],
  "_einkauf_ohne_hinweis": "Entscheid des Besitzers 08.12.2026 (F8): Einträge der Grundliste (bau.json «bom»), die bei v6 NICHT bestellt werden (ersetzt durch eine Zeile in «einkauf» oder bei v6 nicht gebraucht). Die 5.4-Liste bleibt unverändert. «ersetzt» an einer einkauf-Zeile: sie steht nur in den Paketen, die den ersetzten Eintrag haben, an seiner Stelle (z. B. Netzteil nur ohne Akku, Ladequelle und Solar-Regler nur mit Akku; Besitzer 08.12.2026 12:15). «noch_offen»: nicht in der Summe (noch nicht bestellen).",
  "pakete_text": {
@@ -1659,6 +1843,48 @@
    "fr": "Complet avec batterie (Geekworm X1206, 4 × 21700), LED de charge RVB et source de charge (alimentation 12 V au jack DC, 9–18 V ; solaire via régulateur en option)",
    "it": "Completo con batteria (Geekworm X1206, 4 × 21700), LED di carica RGB e fonte di ricarica (alimentatore 12 V al jack DC, 9–18 V; solare tramite regolatore come extra)",
    "rm": "Cumplet cun accu (Geekworm X1206, 4 × 21700), LED da chargiar RGB e funtauna da chargiar (alimentaziun 12 V a la bischla DC, 9–18 V; solar via regulatur sco extra)"
+  }
+ },
+ "halter_varianten": {
+  "id": "halter",
+  "standard": "hinten",
+  "werte": [
+   {
+    "id": "hinten",
+    "teil": "37",
+    "name": {
+     "de": "hinten (Rückwand zum Baum, Standard)",
+     "en": "rear (rear wall towards the tree, standard)",
+     "fr": "arrière (paroi arrière vers l'arbre, standard)",
+     "it": "posteriore (parete posteriore verso l'albero, standard)",
+     "rm": "davos (paraid davos vers la planta, standard)"
+    },
+    "text": {
+     "de": "Der tote Bereich (90°) des Schwenkbereichs zeigt zum Stamm – die Kamera nutzt die übrigen 270°.",
+     "en": "The dead zone (90°) of the pan range points at the trunk – the camera uses the other 270°.",
+     "fr": "La zone morte (90°) de la plage de rotation est tournée vers le tronc – la caméra utilise les 270° restants.",
+     "it": "La zona morta (90°) del campo di brandeggio è rivolta al tronco – la fotocamera usa i restanti 270°.",
+     "rm": "La zona morta (90°) dal champ da sviar mussa vers il bist – la camera nizzegia ils ulteriurs 270°."
+    }
+   },
+   {
+    "id": "seitlich",
+    "teil": "18",
+    "name": {
+     "de": "seitlich (Teil 18, wie bisher)",
+     "en": "side (part 18, as before)",
+     "fr": "latéral (pièce 18, comme avant)",
+     "it": "laterale (pezzo 18, come prima)",
+     "rm": "lateral (part 18, sco fin ussa)"
+    }
+   }
+  ],
+  "hinweis_schwenk": {
+   "de": "Schwenkbereich: Einstellungen › Kamera / Servos › «Schwenk-Servo: Drehbereich» 270 und «Schwenk-Grenze: max. Grad aus der Mitte» 135 (bestehende Eingabefelder pan_servo_range / pan_limit).",
+   "en": "Pan range: Settings › Camera / Servos › «Pan servo: turning range» 270 and «Pan limit: max. degrees from the middle» 135 (existing fields pan_servo_range / pan_limit).",
+   "fr": "Plage de rotation : Réglages › Caméra / servos › « Servo panoramique : plage de rotation » 270 et « Limite panoramique : degrés max. depuis le centre » 135 (champs existants pan_servo_range / pan_limit).",
+   "it": "Campo di brandeggio: Impostazioni › Telecamera / servo › «Servo panoramica: campo di rotazione» 270 e «Limite brandeggio: gradi max. dal centro» 135 (campi esistenti pan_servo_range / pan_limit).",
+   "rm": "Champ da sviar: Parameters › Camera / servos › «Servo da sviar: champ da rotaziun» 270 e «Limita da panorama: grads max. dal center» 135 (champs existents pan_servo_range / pan_limit)."
   }
  }
 }

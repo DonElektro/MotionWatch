@@ -32,6 +32,10 @@ var _ui := {}
 var dl := {"state": "", "got": 0, "msg": "", "path": ""}   # state: "" | load | ok | err
 var _http: HTTPRequest = null
 var pak := "komplett"              # 08.12.2026: the package of the complete v6 shopping list (Basis / Komplett / Autark)
+# real-haube-v6 (Besitzer 09.12.2026): «Haube» und «Halterung» separat ein- und ausblenden, beide aus beim Öffnen (wie MoveEye 639wd
+# TG6, werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
+const TG := {"haube": ["haube", "stopfen"], "halterung": ["halter_hinten"], "seitlich": ["halter"]}   # seitlich: ohne Knopf (nur gewählt / im Schritt)
+var tg := {"haube": false, "halterung": false}
 
 
 func _init(werk) -> void:
@@ -205,6 +209,7 @@ func steps() -> Array:
 # ---- the side panel: the choice and the beta hint -----------------------------------------------------------------------
 func build_ui(v: VBoxContainer) -> void:
 	_ui = {}
+	tg = {"haube": false, "halterung": false}             # real-haube-v6: both off when the workshop opens
 	if not ok():
 		return
 	v.add_child(UI.heading(T.t("Gehäuse")))
@@ -256,9 +261,50 @@ func build_ui(v: VBoxContainer) -> void:
 	apply_ui()
 
 
+func build_toggles(v: VBoxContainer) -> void:
+	"""real-haube-v6: two toggle buttons «Haube» / «Halterung» under «Ansicht» (like MoveEye #v6-tg; pressed = blue), only for v6"""
+	if not ok():
+		return
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 4)
+	v.add_child(r)
+	_ui["tg_row"] = r
+	for k in ["haube", "halterung"]:
+		var b := Button.new()
+		b.text = T.t("Haube") if k == "haube" else T.t("Halterung")
+		b.tooltip_text = T.t("Transport-Haube (34, 35) ein- oder ausblenden") if k == "haube" else T.t("Halter (hinten, 37) ein- oder ausblenden")
+		b.toggle_mode = true
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
+		var kk: String = k
+		b.toggled.connect(func(p_on: bool): set_toggle(kk, p_on))
+		r.add_child(b)
+		_ui["tg_" + k] = b
+	r.visible = on
+
+
+func set_toggle(k: String, v: bool) -> void:
+	if not tg.has(k):
+		return
+	tg[k] = v
+	if on:
+		w._paint()
+
+
+func _hidden_by_toggle(id: String) -> bool:
+	for k in TG:
+		if id in TG[k]:
+			return not bool(tg.get(k, false))
+	return false
+
+
 func apply_ui() -> void:
 	"""show / hide what belongs to v6 or to 5.x in the window"""
 	if _ui.is_empty():
+		return
+	if _ui.has("tg_row") and is_instance_valid(_ui["tg_row"]):
+		(_ui["tg_row"] as Control).visible = on
+	if not _ui.has("case_v5"):
 		return
 	(_ui["case_v5"] as Button).set_pressed_no_signal(not on)
 	(_ui["case_v6"] as Button).set_pressed_no_signal(on)
@@ -387,7 +433,7 @@ func paint() -> void:
 			ms.albedo_color = Color(p["base"], 1.0)
 			ms.emission_enabled = false
 			continue
-		mi.visible = bool(e.get("druck", false)) or w.inner or hit
+		mi.visible = (bool(e.get("druck", false)) or w.inner or hit) and (not _hidden_by_toggle(id) or hit or id == sel)
 		var ev: Array = e.get("explosion", [0, 0, 0])
 		mi.position = Vector3(float(ev[0]), float(ev[1]), float(ev[2])) * w.explode
 		var m: StandardMaterial3D = p["mat"]
@@ -406,6 +452,10 @@ func paint() -> void:
 	(W["explode"] as HSlider).editable = solo == ""        # the view controls rest while one part is shown alone
 	(W["xray"] as BaseButton).disabled = solo != ""
 	(W["inner"] as BaseButton).disabled = solo != ""
+	for k in tg:                                          # real-haube-v6: the toggle buttons show the state, rest while one part is alone
+		if _ui.has("tg_" + k) and is_instance_valid(_ui["tg_" + k]):
+			(_ui["tg_" + k] as Button).set_pressed_no_signal(bool(tg[k]))
+			(_ui["tg_" + k] as Button).disabled = solo != ""
 	(W["solo_btn"] as Control).visible = sel != "" and solo == ""
 	(W["solo_hint"] as Control).visible = sel != "" and solo == ""
 	(W["all_btn"] as Control).visible = solo != ""
@@ -721,7 +771,7 @@ func info() -> Dictionary:
 	for id in P:
 		if (P[id]["mi"] as MeshInstance3D).visible and root != null and root.visible:
 			vis.append(id)
-	return {"on": on, "ok": ok(), "loaded": P.size(), "visible": vis, "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
+	return {"on": on, "ok": ok(), "loaded": P.size(), "visible": vis, "tg": tg.duplicate(), "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
 			"dist": w.dist if w != null else 0.0,
 			"teile": (D.get("teile", []) as Array).size(), "download": dl.duplicate(), "pin": pin().duplicate(),
 			"warn": on and _ui.has("warn") and is_instance_valid(_ui["warn"]) and (_ui["warn"] as Control).visible}

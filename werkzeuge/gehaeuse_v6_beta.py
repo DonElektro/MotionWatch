@@ -14,6 +14,8 @@ releases/latest/download/MoveEye_Bausatz.zip bleibt beim Gehäuse 5.x). Grösse 
 damit in der signierten MoveEye-Hauptdatei (639vd): MoveEye und der Simulator nehmen nur genau diese Datei.
 
     python3 werkzeuge/gehaeuse_v6_beta.py --modell [--quelle DIR]   # 3D-Modell neu (DIR = Quellcode mit v6/, ca. 3–6 min)
+    python3 werkzeuge/gehaeuse_v6_beta.py --haube                   # nur die Transport-Haube (34 + 35, Quellcode/v6/haube6.py) im
+                                                                    #   Modell neu, alle anderen Teile bleiben Byte für Byte (Sekunden)
     python3 werkzeuge/gehaeuse_v6_beta.py --daten                   # quelle/639vd_daten_v6_beta.py neu (schnell)
     python3 werkzeuge/gehaeuse_v6_beta.py --pruefen                 # passt 639vd zu den Quellen? Pin + Daten stimmig? (Exit 1)
     python3 werkzeuge/gehaeuse_v6_beta.py --zip DATEI               # das Beta-ZIP gegen den Pin und die Dateiliste prüfen
@@ -92,6 +94,19 @@ TEILE_3D = {
     "duct": ("21", "base", 0.6, FARBE_ASA, False, 34),
     "fanplug": ("", "base", 0.5, "#e6e6e6", False, 22),
 }
+# 09.12.2026 (Besitzer, «real-haube-v6»): Transport-Haube aus einem Stück (34) + Stopfen fürs Sichtfenster (35) aus
+# Quellcode/v6/haube6.py (manifold3d, kein SDF: darum eigene Liste, gleiche Felder). In der Werkstatt ab Werk ausgeblendet
+# (Knopf «Haube»), ebenso der Halter Wand / Baum (18, Knopf «Halterung»): UMSCHALT_TEILE.
+TEILE_HAUBE = {
+    "haube": ("34", "base", 0.0, "#5b7fa6", True, 190),
+    "stopfen": ("35", "base", 0.0, "#5b7fa6", True, 200),
+    # 09.12.2026 (Besitzer «Beide anbieten»): Halter «hinten» (37, Standard, Quellcode/v6/halter_hinten.py, Zweig real-halter-v6);
+    # der seitliche Halter 18 bleibt als wählbare Variante. Feinheit fürs Vereinfachen 1,3 mm wie Teil 18.
+    "halter_hinten": ("37", "base", 1.3, "#7d8288", True, -45),
+}
+# Knopf «Halterung» zeigt den Standard-Halter «hinten»; «seitlich» (18) nur gewählt oder im Montage-Schritt (keine eigene Taste)
+UMSCHALT_TEILE = {"haube": ["haube", "stopfen"], "halterung": ["halter_hinten"]}
+VARIANTE_TEILE = {"seitlich": ["halter"]}
 
 
 def lade(p):
@@ -157,6 +172,9 @@ def baue_modell(quelle):
                      "mitte": [round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
                      "groesse": [round(float(x), 4) for x in g.max(0) - g.min(0)], "_lvl": lvl})
         print(f"  {i:10s} {len(f):7d} -> {len(gf):6d} Dreiecke  {time.time() - t0:5.1f}s", flush=True)
+    for t_, m_ in haube_teile():                                   # 34 Haube + 35 Stopfen (haube6.py)
+        teile.append(t_)
+        meta.append(m_)
     tub = next(m for m in meta if m["id"] == "tub")["mitte"]
     for m in meta:                                               # Explosion: Höhe + etwas vom Mittelpunkt weg (wie 5.x)
         ax = [0.0, 0.0, tub[2]] if m["gruppe"] == "base" else [0.0, 0.0, 0.0]
@@ -175,6 +193,91 @@ def baue_modell(quelle):
     with open(MODELL, "w", encoding="utf-8") as fh:
         fh.write(json.dumps(man, ensure_ascii=False, indent=1) + "\n")
     print(f"v6 Beta: {man['dreiecke']} Dreiecke, {os.path.getsize(GLB) // 1024} KB, {time.time() - t_all:.0f}s")
+
+
+def haube_teile():
+    """34 Haube + 35 Stopfen aus Quellcode/v6/haube6.py, 37 Halter hinten aus Quellcode/v6/halter_hinten.py ->
+    [((id, v, n, f, farbe), meta mit «_lvl»)] in Godot-Koordinaten (mm, x quer, y vorne, z oben -> glb x = x, y = z, z = -y,
+    Meter; wie das Modell, Ursprung Kippachse)"""
+    import numpy as np
+    sys.path.insert(0, HIER)
+    import gehaeuse_bauen as gb                                  # nur lesend: normalen
+    q = os.path.join(REPO, "hardware", "gehaeuse", "Quellcode")
+    sys.path.insert(0, os.path.join(q, "v6"))
+    sys.path.insert(0, q)
+    os.environ.setdefault("HAUBE6_GLB", GLB)
+    import haube6                                                # noqa: E402
+    import halter_hinten                                         # noqa: E402
+    from decimate import cluster_qem                             # noqa: E402
+    T, _band = haube6.teile()
+    T["halter_hinten"] = halter_hinten.halter()
+    out = []
+    for i, (nr, grp, h, col, aussen, lvl) in TEILE_HAUBE.items():
+        me = T[i].to_mesh()
+        v = np.array(me.vert_properties, dtype=np.float64)[:, :3]
+        f = np.array(me.tri_verts, dtype=np.int64)
+        if h:                                                    # gross (Halter): vereinfachen wie die Teile aus der v6-Quelle
+            v, f = cluster_qem(v, f, h * 3.0)
+        g = (np.column_stack([v[:, 0], v[:, 2], -v[:, 1]]) / 1000.0).astype(np.float32)
+        gv, gn, gf = gb.normalen(g, f)
+        out.append(((i, gv, gn, gf, col),
+                    {"id": i, "nr": nr, "gruppe": grp, "farbe": col, "aussen": aussen, "druck": bool(nr), "dreiecke": int(len(gf)),
+                     "mitte": [round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
+                     "groesse": [round(float(x), 4) for x in g.max(0) - g.min(0)], "_lvl": lvl}))
+    return out
+
+
+def lies_glb(pfad):
+    """ein GLB von gehaeuse_bauen.schreibe_glb zurück in [(name, v, n, f, farbe)] (gleiche Reihenfolge, Bytes unverändert)"""
+    import struct
+    import numpy as np
+    b = open(pfad, "rb").read()
+    jl = struct.unpack_from("<I", b, 12)[0]
+    gl = json.loads(b[20:20 + jl])
+    bl = struct.unpack_from("<I", b, 20 + jl)[0]
+    binb = b[28 + jl:28 + jl + bl]
+    typ = {5126: np.float32, 5123: np.uint16, 5125: np.uint32}
+
+    def acc(i):
+        a = gl["accessors"][i]
+        vw = gl["bufferViews"][a["bufferView"]]
+        x = np.frombuffer(binb, dtype=typ[a["componentType"]], count=a["count"] * (3 if a["type"] == "VEC3" else 1), offset=vw["byteOffset"])
+        return x.reshape(-1, 3) if a["type"] == "VEC3" else x
+    out = []
+    for nd in gl["nodes"]:
+        me = gl["meshes"][nd["mesh"]]
+        pr = me["primitives"][0]
+        c = gl["materials"][pr["material"]]["pbrMetallicRoughness"]["baseColorFactor"]
+        col = "#%02x%02x%02x" % tuple(int(round(x * 255)) for x in c[:3])
+        out.append((nd["name"], acc(pr["attributes"]["POSITION"]), acc(pr["attributes"]["NORMAL"]),
+                    acc(pr["indices"]).reshape(-1, 3).astype(np.int64), col))
+    return out
+
+
+def baue_haube():
+    """nur 34 Haube + 35 Stopfen im Modell neu (die anderen Teile Byte für Byte aus dem bestehenden GLB, gleiche Explosion)"""
+    sys.path.insert(0, HIER)
+    import gehaeuse_bauen as gb                                  # nur lesend: schreibe_glb
+    M = lade(MODELL)
+    alt = [t for t in lies_glb(GLB) if t[0] not in TEILE_HAUBE]
+    meta = [m for m in M["teile"] if m["id"] not in TEILE_HAUBE]
+    if [t[0] for t in alt] != [m["id"] for m in meta]:
+        sys.exit("gehaeuse_v6_beta.glb und gehaeuse_v6_beta_modell.json passen nicht zusammen (zuerst --modell)")
+    neu = haube_teile()
+    tub = next(m for m in meta if m["id"] == "tub")["mitte"]
+    for t_, m_ in neu:                                           # Explosion wie in baue_modell (Gruppe base)
+        lvl = m_.pop("_lvl")
+        m_["explosion"] = [round((m_["mitte"][0]) * 0.35, 4), round(lvl / 1000.0, 4), round((m_["mitte"][2] - tub[2]) * 0.35, 4)]
+        alt.append(t_)
+        meta.append(m_)
+        print(f"  {t_[0]:10s} {m_['dreiecke']:6d} Dreiecke, Grösse {' × '.join('%.1f' % (x * 1000) for x in m_['groesse'])} mm")
+    gb.schreibe_glb(GLB, alt)
+    M["teile"] = meta
+    M["dreiecke"] = sum(m["dreiecke"] for m in meta)
+    M["glb_sha256"] = sha_datei(GLB)
+    with open(MODELL, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(M, ensure_ascii=False, indent=1) + "\n")
+    print(f"v6 + Haube: {M['dreiecke']} Dreiecke, {os.path.getsize(GLB) // 1024} KB, SHA-256 {M['glb_sha256'][:12]}…")
 
 
 # ---------------------------------------------------------------------------------------------------------------- Prüfungen
@@ -208,7 +311,7 @@ def pruefe_daten(D, M=None):
         if not all(str((t.get("liegt") or {}).get(L, "")).strip() for L in LANGS):
             p.append("teil %s: liegt" % t["nr"])
     for pl in D.get("platten") or []:
-        if not re.fullmatch(r"Platten/MoveEye_v6-Test_Platte_[A-G]_[A-Za-z_]+\.3mf", pl.get("datei", "")):
+        if not re.fullmatch(r"Platten/MoveEye_v6-Test_Platte_[A-Z]_[A-Za-z_]+\.3mf", pl.get("datei", "")):
             p.append("platte " + str(pl.get("id")))
         if not set(pl.get("teile") or []) <= nrs:
             p.append("platte %s: unbekannte Teile" % pl.get("id"))
@@ -254,6 +357,10 @@ def pruefe_daten(D, M=None):
         for i, n in (D.get("modell_namen") or {}).items():
             if not all(str(n.get(L, "")).strip() for L in LANGS):
                 p.append("modell_namen %s: Sprache fehlt" % i)
+        for k, l in list(UMSCHALT_TEILE.items()) + list(VARIANTE_TEILE.items()):                       # Knöpfe «Haube» / «Halterung» der Werkstatt (639wd, werkstatt_v6.gd)
+            for i in l:
+                if i not in ids:
+                    p.append("Knopf %s: Modell-Teil %s fehlt" % (k, i))
         if os.path.isfile(GLB) and sha_datei(GLB) != M.get("glb_sha256"):
             p.append("gehaeuse_v6_beta.glb passt nicht zu gehaeuse_v6_beta_modell.json (--modell)")
     # 02.12.2026: Workflow «Gehäuse Beta» (geh_beta.yml) lädt genau die Dateien aus erwartet.json hoch - gleiche Werte wie der Pin
@@ -331,6 +438,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--modell", action="store_true")
     ap.add_argument("--quelle", default=os.path.join(REPO, "hardware", "gehaeuse", "Quellcode"))
+    ap.add_argument("--haube", action="store_true")
     ap.add_argument("--daten", action="store_true")
     ap.add_argument("--pruefen", action="store_true")
     ap.add_argument("--zip")
@@ -338,6 +446,8 @@ def main():
     a = ap.parse_args()
     if a.modell:
         baue_modell(a.quelle)
+    if a.haube:
+        baue_haube()
     if a.daten:
         schreibe_mw()
     if a.zip:
@@ -372,7 +482,7 @@ def main():
         print("\n".join(p) if p else "v6 Beta: Daten, Modell und 639vd passen zusammen")
         if p:
             sys.exit(1)
-    if not (a.modell or a.daten or a.zip or a.pruefen or a.release_befehl):
+    if not (a.modell or a.haube or a.daten or a.zip or a.pruefen or a.release_befehl):
         ap.print_help()
 
 

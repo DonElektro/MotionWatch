@@ -275,6 +275,7 @@ func _build_ui() -> void:
 	_w["explode"] = sl
 	_w["xray"] = _check(v, T.t("Gehäuse durchsichtig"), func(on): set_xray(on))
 	_w["inner"] = _check(v, T.t("Innenleben zeigen"), func(on): set_inner(on))
+	v6.build_toggles(v)                                 # real-haube-v6: «Haube» · «Halterung» (only v6, both off when opened)
 	_w["v52"] = _check(v, T.t("Variante v5.2 zeigen (Weitwinkel, IR-LED, Tasten, Status-LED)"), func(on): set_v52(on))
 	_w["real"] = _check(v, T.t("Echtes Gehäuse am Gerät in der Szene"), func(on): set_real_case(on))
 	var rb := Button.new()
