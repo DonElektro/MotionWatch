@@ -1,19 +1,19 @@
 {
  "_hinweis": "Erwartete Assets der Vorabversion (Workflow «Gehäuse Beta», .github/workflows/geh_beta.yml). Gleiche Werte wie der Pin in simulator3d/inhalte/gehaeuse/v6_beta.json «download» und GEH6_GLB in quelle/639vd_daten_v6_beta.py (signierte MoveEye). Nie latest, keine Nummer der Gehäuse-Spur. Eine Änderung dieser Datei auf main startet den Workflow von selbst (tag aus dem Feld «tag»; Release schon da = nichts zu tun).",
- "tag": "geh6-beta-5",
- "release_hinweis": "**Runde 12: Lüfterhalter (20) + Luftkanal (21)** für einen eigenen Axiallüfter 30 × 30 × 7,5 (statt Active Cooler): Klipsfüsse in die 2 Kühler-Löcher des Pi 5, Kanal vom Einlass rechts. **Vor dem Druck nachmessen:** Lage der Kühler-Löcher am eigenen Pi, Lüfter (Lochabstand 24, Ø3,3); zuerst nur Teil 20 drucken. **⚠ Lochbild der LED-Sterne weiter GESCHÄTZT** (vor dem Fertigen des Alu-Klotzes an den eigenen Sternen messen).",
+ "tag": "geh6-beta-6",
+ "release_hinweis": "**Transport-Haube v6 (Testdruck 1):** Teile 34 Haube (ein Stück, oben R 10 abgerundet, Rand übers Unterteil, PETG), 35 Stopfen fürs Sichtfenster (Griffmulde), 36 TPU-Streifen 4 ×; Platten H (PETG) und I (TPU), Anleitung `LIESMICH_Haube_v6.md`. **Noch nicht gedruckt und nicht erprobt** (gerechnet: keine Kollision, Sperre nach 2–3°). Sonst wie geh6-beta-5 (Runde 12: Lüfterhalter 20 + Luftkanal 21). **⚠ Lochbild der LED-Sterne weiter GESCHÄTZT.**",
  "dateien": [
   {
    "name": "MoveEye_Gehaeuse_v6_Beta.zip",
    "pfad": "hardware/gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip",
-   "groesse": 19048404,
-   "sha256": "fe7b9205e97cb47d84ab2c585f075c19f9a76344ae35ca49bdf8803a7f648988"
+   "groesse": 19410036,
+   "sha256": "a215327e89f79370f23ee082d55bdc43bedb66c13a7a6bee2d47703e9e265796"
   },
   {
    "name": "gehaeuse_v6_beta.glb",
    "pfad": "simulator3d/inhalte/gehaeuse/gehaeuse_v6_beta.glb",
-   "groesse": 2938244,
-   "sha256": "b967cfa31b3c954e4a7dcf4f80158bb64e81b392bdf499b4ee16ca6db4f18093"
+   "groesse": 3100680,
+   "sha256": "f542771f37a866ad805e7ad07b8c394f3e95e4b5dc372141deaeb71922e304a7"
   }
  ]
 }

@@ -1,8 +1,8 @@
 {
  "_hinweis": "Eine Quelle für die Texte zum Gehäuse (ab 6.0.0: v6 ist der Standard, siehe «gehaeuse_standard»; die v6-Daten stehen in simulator3d/inhalte/gehaeuse/v6_beta.json): hier Teile, Materialliste (Menge, Bezeichnung) und Montageschritte des älteren Gehäuses 5.x (v5.1 / v5.2 / v5.3, Stand «version_v5») und alles, was v6 und 5.x teilen, in de / en / fr / it / rm (ein einzelner Text = in allen Sprachen gleich). werkzeuge/gehaeuse_bauen.py macht daraus simulator3d/scripts/werkstatt_daten.gd, die Übersetzungen in simulator3d/i18n/texte.json und quelle/639v_daten_gehaeuse.py. Ausführlich (mit Hinweisen und Bestellliste): Dokumente/Materialliste.md und Dokumente/LIESMICH_Montage_v5-1.md.",
- "version": "6.1.1",
+ "version": "6.2.0",
  "version_v5": "5.4.1",
- "stand": "07.12.2026",
+ "stand": "09.12.2026",
  "gehaeuse_standard": {
   "_hinweis": "Gehäuse v6 ist der Standard (Auftrag des Besitzers 07.12.2026, VORBEREITET auf real-v6standard, noch nicht veröffentlicht). Die Daten von v6 (Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pin des Druck-ZIP) stehen in EINER Quelle: «daten» (5 Sprachen, auch vom Simulator gelesen; MoveEye bettet sie als Teil 639vd ein). Dieses bau.json bleibt die Quelle für alles, was v6 und 5.x teilen (Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche, Wartung, Sicherheit, Händler) und für das ältere Gehäuse 5.x (Teile, Druck, Montage, Varianten v5.1 / v5.2 / v5.3) – «aeltere» nennt dessen Stand. «variante_standard» (v53) gilt nur noch innerhalb von 5.x. «aeltere.angeboten» false (Besitzer 08.12.2026): 5.4 wird in «Bauen» (MoveEye, Simulator) und im Bausatz nicht mehr angeboten; die Daten bleiben (Grundliste, Quelle, Druckdateien). Interne Namen (v6_beta.json, 639vd / 639wd, geh6-beta-N) bleiben vorerst.",
   "id": "v6",

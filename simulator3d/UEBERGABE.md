@@ -1,8 +1,16 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 08.12.2026 · Version **3.94.0** · MoveEye **4.53.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 09.12.2026 · Version **3.95.0** · MoveEye **4.65.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.95.0 (real-haube-v6, 09.12.2026): Transport-Haube v6 + Knöpfe «Haube» / «Halterung» in der Werkstatt
+
+- `werkstatt_v6.gd`: `TG` / `tg` (beide aus beim Öffnen, `build_ui`), `build_toggles()` (von `werkstatt.gd` unter «Ansicht» nach
+  «Innenleben zeigen» aufgerufen, nur bei v6 sichtbar), `set_toggle()`, `info()["tg"]`. Haube + Stopfen (34, 35) und Halter (18)
+  nur mit ihrem Knopf sichtbar – oder im Montage-Schritt / als gewähltes Teil. Gleich wie MoveEye 639wd (`#v6-tg`, `TG6`).
+- Modell: `gehaeuse_v6_beta.glb` mit Haube und Stopfen (`werkzeuge/gehaeuse_v6_beta.py --haube`), Daten `v6_beta.json`
+  (Teile 34–36, Platten H / I, Schritt 18, Pin `geh6-beta-6`). Test: `werkzeuge/werkstatt_haube_test.gd`.
 
 ## NEU (Branch sim-kamerabild, Nummer setzt der Integrator): Tropfen auf der Linse unscharf, «Linse verschmutzt» an MoveEye
 

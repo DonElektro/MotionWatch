@@ -1,15 +1,15 @@
 {
- "_hinweis": "Gehäuse v6 (ab Gehäuse 6.0.0 der Standard, mw-v6standard 07.12.2026; bis dahin «Beta») für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Die Nummer der Gehäuse-Spur steht in hardware/gehaeuse/bau.json («version», ab 6.0.0 = v6; «gehaeuse_standard» zeigt hierher); das ältere Gehäuse 5.4 bleibt dort beschrieben. Interne Namen (v6_beta.json, geh6-beta-N, 639vd) bleiben vorerst.",
+ "_hinweis": "Gehäuse v6 (ab Gehäuse 6.0.0 der Standard, mw-v6standard 07.12.2026; bis dahin «Beta») für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Die Nummer der Gehäuse-Spur steht in hardware/gehaeuse/bau.json («version», ab 6.0.0 = v6; «gehaeuse_standard» zeigt hierher); das ältere Gehäuse 5.4 bleibt dort beschrieben. Interne Namen (v6_beta.json, geh6-beta-N, 639vd) bleiben vorerst. 09.12.2026 (real-haube-v6): Transport-Haube 34 + Stopfen 35 + TPU-Streifen 36 (Quellcode/v6/haube6.py, im Modell mit werkzeuge/gehaeuse_v6_beta.py --haube), Platten H und I, Montage-Schritt 18; Beta-ZIP und Modell als geh6-beta-6.",
  "id": "v6beta",
- "stand": "07.12.2026",
+ "stand": "09.12.2026",
  "quelle_commit": "3aa69f5e",
  "zip_ordner": "MoveEye_Gehaeuse_v6_Beta",
  "download": {
-  "tag": "geh6-beta-5",
+  "tag": "geh6-beta-6",
   "datei": "MoveEye_Gehaeuse_v6_Beta.zip",
-  "groesse": 19048404,
-  "sha256": "fe7b9205e97cb47d84ab2c585f075c19f9a76344ae35ca49bdf8803a7f648988",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-5/MoveEye_Gehaeuse_v6_Beta.zip"
+  "groesse": 19410036,
+  "sha256": "a215327e89f79370f23ee082d55bdc43bedb66c13a7a6bee2d47703e9e265796",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/MoveEye_Gehaeuse_v6_Beta.zip"
  },
  "titel": {
   "de": "Gehäuse v6 (Standard)",
@@ -19,11 +19,11 @@
   "rm": "Chascha v6 (standard)"
  },
  "hinweis": {
-  "de": "Gehäuse v6 ist der Standard. Noch kein Teil ist gedruckt oder zusammengebaut – zuerst ein Probestück drucken (z. B. Teil 05). Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen).",
-  "en": "Case v6 is the standard. No part has been printed or assembled yet – print a test piece first (e.g. part 05). Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi).",
-  "fr": "Le boîtier v6 est le standard. Aucune pièce n'a encore été imprimée ni assemblée – imprimer d'abord une pièce d'essai (p. ex. pièce 05). Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi).",
-  "it": "La custodia v6 è lo standard. Nessun pezzo è ancora stato stampato o montato – stampare prima un pezzo di prova (p. es. pezzo 05). Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi).",
-  "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi)."
+  "de": "Gehäuse v6 ist der Standard. Noch kein Teil ist gedruckt oder zusammengebaut – zuerst ein Probestück drucken (z. B. Teil 05). Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen). Neu: Transport-Haube 34 mit Stopfen 35 und TPU-Streifen 36 – noch nicht gedruckt und nicht erprobt.",
+  "en": "Case v6 is the standard. No part has been printed or assembled yet – print a test piece first (e.g. part 05). Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi). New: transport hood 34 with plug 35 and TPU strips 36 – not yet printed or tried out.",
+  "fr": "Le boîtier v6 est le standard. Aucune pièce n'a encore été imprimée ni assemblée – imprimer d'abord une pièce d'essai (p. ex. pièce 05). Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi). Nouveau : capot de transport 34 avec bouchon 35 et bandes TPU 36 – pas encore imprimé ni testé.",
+  "it": "La custodia v6 è lo standard. Nessun pezzo è ancora stato stampato o montato – stampare prima un pezzo di prova (p. es. pezzo 05). Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi). Nuovo: cappuccio di trasporto 34 con tappo 35 e strisce TPU 36 – non ancora stampato né provato.",
+  "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi). Nov: chapitscha da transport 34 cun zaffun 35 e strivlas TPU 36 – anc betg stampada ed anc betg empruvada."
  },
  "ersetzt_nicht": {
   "de": "Elektronik: Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren. Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung: die Reiter in Bauen.",
@@ -88,7 +88,8 @@
   "Teile_und_Einkauf_v6.md",
   "Montage_v6.md",
   "Pruefung_v6.txt",
-  "Alu_Klotz/Alu_Klotz_Masse.md"
+  "Alu_Klotz/Alu_Klotz_Masse.md",
+  "LIESMICH_Haube_v6.md"
  ],
  "teile": [
   {
@@ -590,6 +591,81 @@
     "it": "capovolto: tetto sul piano, fondo del condotto come ponte; ASA o PETG, non PLA",
     "rm": "volvì: tetg sin il letg, fund dal chanal sco punt; ASA u PETG, betg PLA"
    }
+  },
+  {
+   "nr": "34",
+   "modell": "haube",
+   "datei": "STL/MoveEye_v6-Test_34_Haube.stl",
+   "stueck": 1,
+   "material": "PETG",
+   "fuellung": "15 %, 4",
+   "stuetzen": false,
+   "g": 260,
+   "h": 9.0,
+   "name": {
+    "de": "Transport-Haube (ein Stück, oben R 10 abgerundet, Rand übers Unterteil)",
+    "en": "Transport hood (one piece, rounded R 10 on top, rim over the lower part)",
+    "fr": "Capot de transport (une pièce, arrondi R 10 en haut, bord sur la partie inférieure)",
+    "it": "Cappuccio di trasporto (un pezzo, arrotondato R 10 in alto, bordo sopra la parte inferiore)",
+    "rm": "Chapitscha da transport (in toc, sisura rundada R 10, ur sur la part sut)"
+   },
+   "liegt": {
+    "de": "Dach unten, ohne Stützen (Rundung am Bett und Fensterkante als Brücke 55 mm)",
+    "en": "roof down, no supports (rounding at the bed and window edge as a 55 mm bridge)",
+    "fr": "toit en bas, sans supports (arrondi au plateau et bord de la fenêtre en pont de 55 mm)",
+    "it": "tetto in basso, senza supporti (arrotondamento sul piano e bordo della finestra come ponte di 55 mm)",
+    "rm": "tetg sut, senza sustegns (rundaziun sin il letg ed ur da la fanestra sco punt da 55 mm)"
+   }
+  },
+  {
+   "nr": "35",
+   "modell": "stopfen",
+   "datei": "STL/MoveEye_v6-Test_35_Stopfen.stl",
+   "stueck": 1,
+   "material": "PETG",
+   "fuellung": "40 %, 4",
+   "stuetzen": false,
+   "g": 23,
+   "h": 0.8,
+   "name": {
+    "de": "Stopfen fürs Sichtfenster der Haube (mit Griffmulde)",
+    "en": "Plug for the window of the hood (with finger recess)",
+    "fr": "Bouchon pour la fenêtre du capot (avec creux de préhension)",
+    "it": "Tappo per la finestra del cappuccio (con incavo di presa)",
+    "rm": "Zaffun per la fanestra da la chapitscha (cun cavitad da prender)"
+   },
+   "liegt": {
+    "de": "Flansch unten",
+    "en": "flange down",
+    "fr": "bride en bas",
+    "it": "flangia in basso",
+    "rm": "flansch sut"
+   }
+  },
+  {
+   "nr": "36",
+   "modell": "haube",
+   "datei": "STL/MoveEye_v6-Test_36_TPU_Streifen_4x.stl",
+   "stueck": 4,
+   "material": "TPU 95A",
+   "fuellung": "100 %",
+   "stuetzen": false,
+   "g": 6,
+   "h": 0.3,
+   "name": {
+    "de": "TPU-Streifen für den Rand der Haube (2 × 149 + 2 × 121 mm, innen einkleben)",
+    "en": "TPU strips for the rim of the hood (2 × 149 + 2 × 121 mm, glue in on the inside)",
+    "fr": "Bandes TPU pour le bord du capot (2 × 149 + 2 × 121 mm, à coller à l'intérieur)",
+    "it": "Strisce TPU per il bordo del cappuccio (2 × 149 + 2 × 121 mm, da incollare all'interno)",
+    "rm": "Strivlas TPU per l'ur da la chapitscha (2 × 149 + 2 × 121 mm, encollar dadens)"
+   },
+   "liegt": {
+    "de": "flach",
+    "en": "flat",
+    "fr": "à plat",
+    "it": "piatto",
+    "rm": "plat"
+   }
   }
  ],
  "modell_namen": {
@@ -831,6 +907,23 @@
     "18"
    ],
    "material": "PETG"
+  },
+  {
+   "id": "H",
+   "datei": "Platten/MoveEye_v6-Test_Platte_H_Haube_PETG.3mf",
+   "teile": [
+    "34",
+    "35"
+   ],
+   "material": "PETG"
+  },
+  {
+   "id": "I",
+   "datei": "Platten/MoveEye_v6-Test_Platte_I_Haube_TPU.3mf",
+   "teile": [
+    "36"
+   ],
+   "material": "TPU 95A"
   }
  ],
  "druck_hinweis": {
@@ -1609,6 +1702,27 @@
     "fr": "Parcourir lentement toute la plage pan / tilt, lampes allumées au plus 5 min d'affilée, puis une pause (bloc tiède, sous env. 55 °C). Noter les écarts.",
     "it": "Muovere lentamente pan / tilt su tutta la corsa, lampade accese al massimo 5 min di fila, poi una pausa (blocco tiepido, sotto circa 55 °C). Annotare le differenze.",
     "rm": "Mover plaun pan / tilt sur l'entir champ, lampas al pli 5 min. a la lunga en funcziun, lura ina pausa (bloc tiev, sut circa 55 °C). Notar las differenzas."
+   }
+  },
+  {
+   "nr": 18,
+   "teile": [
+    "haube",
+    "stopfen"
+   ],
+   "titel": {
+    "de": "Transport-Haube (nur für den Transport)",
+    "en": "Transport hood (only for transport)",
+    "fr": "Capot de transport (seulement pour le transport)",
+    "it": "Cappuccio di trasporto (solo per il trasporto)",
+    "rm": "Chapitscha da transport (mo per il transport)"
+   },
+   "text": {
+    "de": "Noch nicht erprobt. MoveEye ausschalten, den Kopf in Grundstellung (Transportmodus). TPU-Streifen 36 innen unten in den Rand kleben. Haube 34 senkrecht von oben aufsetzen, bis sie auf den Klötzen auf dem Deckel aufliegt: der Rand greift übers Unterteil, nichts verdreht oder verrutscht. Stopfen 35 ins Sichtfenster drücken (abnehmen an der Griffmulde unten). Gummiband ca. 10 mm quer über den Absatz oben auf der Schräge, an den Seiten zwischen den Leisten hinunter und unter dem Boden durch. Vor dem Einschalten abnehmen.",
+    "en": "Not yet tried out. Switch MoveEye off, head in the home position (transport mode). Glue TPU strips 36 into the bottom of the rim on the inside. Put hood 34 on straight from above until it rests on the blocks on the lid: the rim reaches over the lower part, nothing twists or slips. Press plug 35 into the window (remove it at the finger recess below). Elastic band about 10 mm across over the step at the top of the slope, down the sides between the ridges and under the bottom. Remove before switching on.",
+    "fr": "Pas encore testé. Éteindre MoveEye, tête en position de base (mode transport). Coller les bandes TPU 36 en bas à l'intérieur du bord. Poser le capot 34 bien droit par le haut jusqu'à ce qu'il repose sur les plots du couvercle : le bord passe sur la partie inférieure, rien ne tourne ni ne glisse. Enfoncer le bouchon 35 dans la fenêtre (le retirer par le creux de préhension en bas). Élastique d'env. 10 mm en travers sur le ressaut en haut de la pente, sur les côtés entre les nervures vers le bas et sous le fond. Retirer avant la mise sous tension.",
+    "it": "Non ancora provato. Spegnere MoveEye, testa in posizione di base (modalità trasporto). Incollare le strisce TPU 36 in basso all'interno del bordo. Appoggiare il cappuccio 34 dritto dall'alto finché poggia sui blocchetti del coperchio: il bordo passa sopra la parte inferiore, niente si gira o scivola. Premere il tappo 35 nella finestra (toglierlo dall'incavo di presa in basso). Elastico di circa 10 mm di traverso sul gradino in alto sulla parte inclinata, ai lati tra le nervature verso il basso e sotto il fondo. Togliere prima di accendere.",
+    "rm": "Anc betg empruvà. Stizzar MoveEye, il chau en la posiziun da basa (modus da transport). Encollar las strivlas TPU 36 dadens giusut en l'ur. Metter la chapitscha 34 dretg dad sura, fin ch'ella è sin ils blocs sin il viertgel: l'ur tanscha sur la part sut, nagut na sa volva u sa splatscha. Smatgar il zaffun 35 en la fanestra (prender davent vi da la cavitad da prender sut). Elastic da circa 10 mm a traviers sur il scalin sisum la spunda, da las varts tranter las listas giu e sut il fund tras. Prender davent avant che metter en funcziun."
    }
   }
  ],

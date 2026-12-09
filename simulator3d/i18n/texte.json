@@ -24680,11 +24680,23 @@
   "it": "Tieni d'occhio l'immagine termica (in alto a destra). Con «Esplora» puoi girare con la lampada frontale.",
   "rm": "Tegna en egl il maletg termic (si a dretga). Cun «Explorar» pos ti ir enturn cun la lampa da frunt."
  },
+ "Halter Wand / Baum (18) ein- oder ausblenden": {
+  "en": "Show or hide the wall / tree holder (18)",
+  "fr": "Afficher ou masquer le support mur / arbre (18)",
+  "it": "Mostrare o nascondere il supporto parete / albero (18)",
+  "rm": "Mussar u zuppentar il tegnider paraid / planta (18)"
+ },
  "Halter: Gurt 25 mm passt durch die Schlitze 4 × 28 mm, Wandschrauben Ø 5": {
   "en": "Holder: 25 mm strap fits through the 4 × 28 mm slots, wall screws Ø 5",
   "fr": "Support : la sangle 25 mm passe dans les fentes 4 × 28 mm, vis murales Ø 5",
   "it": "Supporto: la cinghia 25 mm passa nelle fessure 4 × 28 mm, viti a muro Ø 5",
   "rm": "Tegnider: la tschinta 25 mm passa tras las fessas 4 × 28 mm, scrauvs da paraid Ø 5"
+ },
+ "Halterung": {
+  "en": "Mounting bracket",
+  "fr": "Support",
+  "it": "Supporto",
+  "rm": "Tegnider"
  },
  "Haltung": {
   "en": "Posture",
@@ -24862,6 +24874,12 @@
   "fr": "A la boussole et du flair : connaît les relèvements et les indices. X = flairer (traces visibles, localiser les bruits).",
   "it": "Ha la bussola e il fiuto: conosce gli azimut e gli indizi. X = fiutare (tracce visibili, localizzare i rumori).",
   "rm": "Ha la bussola ed il nas fin: enconuscha direcziuns ed indizis. X = fastizar (fastizs visibels, chattar canera)."
+ },
+ "Haube": {
+  "en": "Hood",
+  "fr": "Capot",
+  "it": "Cappuccio",
+  "rm": "Chapitscha"
  },
  "Hauptbühne": {
   "en": "Main stage",
@@ -50144,6 +50162,12 @@
   "fr": "Trampoline",
   "it": "Trampolino",
   "rm": "Trampolin"
+ },
+ "Transport-Haube (34, 35) ein- oder ausblenden": {
+  "en": "Show or hide the transport hood (34, 35)",
+  "fr": "Afficher ou masquer le capot de transport (34, 35)",
+  "it": "Mostrare o nascondere il cappuccio di trasporto (34, 35)",
+  "rm": "Mussar u zuppentar la chapitscha da transport (34, 35)"
  },
  "Trauben": {
   "en": "Grapes",

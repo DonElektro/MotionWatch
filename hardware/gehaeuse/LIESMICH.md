@@ -13,8 +13,44 @@
 > Kühler-Löcher am Pi nachmessen. Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung gelten für v6 und 5.4
 > gleich (bau.json).
 >
-> Alles darunter beschreibt das **ältere Gehäuse 5.x** (v5.1 / v5.2 / v5.3, Stand 5.4.1): die Dateien bleiben im Repository
-> (Quelle, Druckdateien, `bau.json` als Grundliste der Elektronik), werden aber nicht mehr angeboten.
+> Alles darunter (ab «Gehäuse v5.1») beschreibt das **ältere Gehäuse 5.x** (v5.1 / v5.2 / v5.3, Stand 5.4.1): die Dateien bleiben
+> im Repository (Quelle, Druckdateien, `bau.json` als Grundliste der Elektronik), werden aber nicht mehr angeboten.
+
+## Transport-Haube v6 (Gehäuse 6.2.0, 09.12.2026) – Nicht getestet
+
+> **Noch nicht gedruckt und nicht erprobt.** Testdruck 1 nach den Entscheiden des Besitzers vom 09.12.2026: Haube aus einem
+> Stück, oben R 10 mm abgerundet (keine scharfen Kanten), Rand greift unten übers Gehäuse (Verdrehsicherung im Rucksack),
+> PETG + TPU-Streifen, Gummiband ca. 10 mm quer darüber, vorne Kamera und Öffnungen frei, hinten mehr Luft fürs Kabel,
+> Stopfen mit Griffmulde, Wand 2,0 mm.
+
+| Nr | Teil | Material | Druck |
+|---|---|---|---|
+| 34 | Haube (ein Stück) | PETG | Dach unten, ohne Stützen, ca. 150 × 173 × 125 mm, ca. 205 cm³ ≈ 260 g |
+| 35 | Stopfen fürs Sichtfenster, mit Griffmulde | PETG | Flansch unten |
+| 36 | TPU-Streifen 4 × (2 × 149 mm, 2 × 121 mm), 7,2 × 1,2 mm | TPU 95A | flach |
+
+- **Was sie macht:** Kopf, Lampenschacht und Bügel-Laschen bleiben in Grundstellung; Rippen von oben sperren Neigen und
+  Schwenken (gerechnet nach ca. 2–3°). Der Rand greift ca. 6,7 mm übers Unterteil (0,6 mm Luft + TPU-Streifen), darum verdreht
+  und verrutscht nichts. Hinten fällt die Schräge mit 50° bis über die Kammklemme ab; hinter dem Kopf keine Rippen, damit das
+  Kabel frei ist (über dem Kabelbogen ca. 35 mm Luft, Bogen geschätzt). Das Gummiband läuft quer über den Absatz im oberen
+  Drittel der Schräge, an den Seiten zwischen zwei Leisten hinunter und unter dem Boden durch. Vorne bleiben Weitwinkel,
+  IR-Modul, PIR, Mikrofon und Lautsprecher frei (Rand 7 mm über der höchsten Öffnung); das Sichtfenster für Kamera und Wärmebild
+  deckt der Stopfen 35 ab.
+- **Montage:** TPU-Streifen innen unten in den Rand kleben · Kopf in Grundstellung (Transportmodus) · Haube senkrecht von oben
+  aufsetzen, bis sie auf den 10 Klötzen auf dem Deckel aufliegt · Stopfen eindrücken (abnehmen an der Griffmulde) · Gummiband
+  quer über den Absatz, seitlich zwischen den Leisten, unter dem Boden durch · vor dem Einschalten abnehmen.
+- **Gerechnet:** keine Kollision mit dem v6-Modell (kleinste Luft Bügel links 0,6 mm, Kopf 0,8 mm), Sperre nach 2–3°, überhängend
+  nur die Rundung am Bett (erste ~3 mm) und die Fensterkante (55 mm Brücke).
+- **Nicht getestet / geschätzt:** Höhe des Kabelbogens, Spiel der Sperre, Rastnasen des Stopfens (0,45 mm), Fensterkante
+  (Brücke), Gewicht und Druckzeit.
+- **Dateien:** im Beta-ZIP [../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip](../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip)
+  (Release `geh6-beta-6`): `STL/MoveEye_v6-Test_34_Haube.stl`, `…_35_Stopfen.stl`, `…_36_TPU_Streifen_4x.stl`,
+  `Platten/MoveEye_v6-Test_Platte_H_Haube_PETG.3mf`, `…_Platte_I_Haube_TPU.3mf`, Anleitung `LIESMICH_Haube_v6.md`, Bilder.
+  Daten (Teile, Platten, Montage-Schritt 18, 5 Sprachen): [v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json).
+- **Quelle und Prüfung** im Ordner [Quellcode/v6/](Quellcode/v6/): `haube6.py` (STL), `haube6_check.py` (Kollision + Sperre),
+  `haube6_druck.py` (Druckrichtung, Überhänge). Ins 3D-Modell der Werkstatt: `python3 werkzeuge/gehaeuse_v6_beta.py --haube`
+  (nur Haube + Stopfen neu, alle anderen Teile bleiben). In der Werkstatt (MoveEye und Simulator) sind Haube und Halterung
+  (Halter Wand / Baum, Teil 18) ab Werk ausgeblendet: Knöpfe «Haube» und «Halterung» bei den Ansicht-Knöpfen.
 
 ## Gehäuse v5.1 (ältere Version)
 

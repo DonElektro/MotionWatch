@@ -1,7 +1,7 @@
 {
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 12, Zweig geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
- "glb_sha256": "b967cfa31b3c954e4a7dcf4f80158bb64e81b392bdf499b4ee16ca6db4f18093",
- "dreiecke": 122393,
+ "glb_sha256": "f542771f37a866ad805e7ad07b8c394f3e95e4b5dc372141deaeb71922e304a7",
+ "dreiecke": 126887,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -1059,6 +1059,54 @@
     0.0042,
     0.022,
     -0.0072
+   ]
+  },
+  {
+   "id": "haube",
+   "nr": "34",
+   "gruppe": "base",
+   "farbe": "#5b7fa6",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 3918,
+   "mitte": [
+    0.0,
+    -0.0075,
+    0.0403
+   ],
+   "groesse": [
+    0.1498,
+    0.125,
+    0.1731
+   ],
+   "explosion": [
+    0.0,
+    0.19,
+    0.0
+   ]
+  },
+  {
+   "id": "stopfen",
+   "nr": "35",
+   "gruppe": "base",
+   "farbe": "#5b7fa6",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 576,
+   "mitte": [
+    -0.0175,
+    0.0035,
+    -0.0469
+   ],
+   "groesse": [
+    0.063,
+    0.065,
+    0.0048
+   ],
+   "explosion": [
+    -0.0061,
+    0.2,
+    -0.0305
    ]
   }
  ]
