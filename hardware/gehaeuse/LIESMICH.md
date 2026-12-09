@@ -21,34 +21,40 @@
 > **Noch nicht gedruckt und nicht erprobt.** Testdruck 1 nach den Entscheiden des Besitzers vom 09.12.2026: Haube aus einem
 > Stück, oben R 10 mm abgerundet (keine scharfen Kanten), Rand greift unten übers Gehäuse (Verdrehsicherung im Rucksack),
 > PETG + TPU-Streifen, Gummiband ca. 10 mm quer darüber, vorne Kamera und Öffnungen frei, hinten mehr Luft fürs Kabel,
-> Stopfen mit Griffmulde, Wand 2,0 mm.
+> Stopfen mit Griffmulde, Wand 2,0 mm. **2. Runde (09.12.2026):** Band in der Mitte der Haube, Laschen als Brücke übers Regendach
+> des Lüfters (beidseits gleich).
 
 | Nr | Teil | Material | Druck |
 |---|---|---|---|
-| 34 | Haube (ein Stück) | PETG | Dach unten, ohne Stützen, ca. 150 × 173 × 125 mm, ca. 205 cm³ ≈ 260 g |
+| 34 | Haube (ein Stück, mit Laschen) | PETG | Dach unten, ohne Stützen, ca. 158 × 173 × 145 mm, ca. 207 cm³ ≈ 260 g |
 | 35 | Stopfen fürs Sichtfenster, mit Griffmulde | PETG | Flansch unten |
 | 36 | TPU-Streifen 4 × (2 × 149 mm, 2 × 121 mm), 7,2 × 1,2 mm | TPU 95A | flach |
 
 - **Was sie macht:** Kopf, Lampenschacht und Bügel-Laschen bleiben in Grundstellung; Rippen von oben sperren Neigen und
   Schwenken (gerechnet nach ca. 2–3°). Der Rand greift ca. 6,7 mm übers Unterteil (0,6 mm Luft + TPU-Streifen), darum verdreht
   und verrutscht nichts. Hinten fällt die Schräge mit 50° bis über die Kammklemme ab; hinter dem Kopf keine Rippen, damit das
-  Kabel frei ist (über dem Kabelbogen ca. 35 mm Luft, Bogen geschätzt). Das Gummiband läuft quer über den Absatz im oberen
-  Drittel der Schräge, an den Seiten zwischen zwei Leisten hinunter und unter dem Boden durch. Vorne bleiben Weitwinkel,
+  Kabel frei ist (über dem Kabelbogen ca. 35 mm Luft, Bogen geschätzt). Das Gummiband läuft quer über die Mitte der Haube
+  (y −40): auf dem Dach in einer Rille (12 × 2 mm, darunter das Dach innen 2 mm dicker), an den Seiten zwischen zwei runden
+  Leisten hinunter, unter dem Rand über je eine Lasche (2 mm, bis z −90, Innenfläche |x| 75) und unter dem Boden durch. Die
+  Lasche rechts hält das Band vom Regendach des Lüfter-Einlasses fern (gemessen bis x 73,0 bei z −71,7 … −73,7), links ist sie
+  gleich (Lüftungsschlitze bleiben frei). Vorne bleiben Weitwinkel,
   IR-Modul, PIR, Mikrofon und Lautsprecher frei (Rand 7 mm über der höchsten Öffnung); das Sichtfenster für Kamera und Wärmebild
   deckt der Stopfen 35 ab.
 - **Montage:** TPU-Streifen innen unten in den Rand kleben · Kopf in Grundstellung (Transportmodus) · Haube senkrecht von oben
   aufsetzen, bis sie auf den 10 Klötzen auf dem Deckel aufliegt · Stopfen eindrücken (abnehmen an der Griffmulde) · Gummiband
-  quer über den Absatz, seitlich zwischen den Leisten, unter dem Boden durch · vor dem Einschalten abnehmen.
-- **Gerechnet:** keine Kollision mit dem v6-Modell (kleinste Luft Bügel links 0,6 mm, Kopf 0,8 mm), Sperre nach 2–3°, überhängend
-  nur die Rundung am Bett (erste ~3 mm) und die Fensterkante (55 mm Brücke).
+  quer über die Mitte in die Rille, seitlich zwischen den Leisten, über die Laschen, unter dem Boden durch · vor dem Einschalten abnehmen.
+- **Gerechnet:** keine Kollision mit dem v6-Modell (kleinste Luft Bügel links 0,6 mm, Kopf 0,8 mm), Sperre nach 2–3°; Laschen
+  2,0 mm vom Regendach (links 2,6 mm vom Unterteil); senkrecht von oben aufsetzbar, nichts bleibt hängen (die vorderen
+  Auflage-Klötze liegen dafür bei x ±60); überhängend nur die Rundung am Bett (erste ~3 mm), die Rille (12 mm Brücke) und die
+  Fensterkante (55 mm Brücke).
 - **Nicht getestet / geschätzt:** Höhe des Kabelbogens, Spiel der Sperre, Rastnasen des Stopfens (0,45 mm), Fensterkante
   (Brücke), Gewicht und Druckzeit.
 - **Dateien:** im Beta-ZIP [../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip](../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip)
   (Release `geh6-beta-6`): `STL/MoveEye_v6-Test_34_Haube.stl`, `…_35_Stopfen.stl`, `…_36_TPU_Streifen_4x.stl`,
   `Platten/MoveEye_v6-Test_Platte_H_Haube_PETG.3mf`, `…_Platte_I_Haube_TPU.3mf`, Anleitung `LIESMICH_Haube_v6.md`, Bilder.
   Daten (Teile, Platten, Montage-Schritt 18, 5 Sprachen): [v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json).
-- **Quelle und Prüfung** im Ordner [Quellcode/v6/](Quellcode/v6/): `haube6.py` (STL), `haube6_check.py` (Kollision + Sperre),
-  `haube6_druck.py` (Druckrichtung, Überhänge). Ins 3D-Modell der Werkstatt: `python3 werkzeuge/gehaeuse_v6_beta.py --haube`
+- **Quelle und Prüfung** im Ordner [Quellcode/v6/](Quellcode/v6/): `haube6.py` (STL), `haube6_check.py` (Kollision, Sperre,
+  Abstand der Laschen, Aufsetzen von oben), `haube6_druck.py` (Druckrichtung, Überhänge, Druckdateien 34 / 35 und Platte H). Ins 3D-Modell der Werkstatt: `python3 werkzeuge/gehaeuse_v6_beta.py --haube`
   (nur Haube + Stopfen neu, alle anderen Teile bleiben). In der Werkstatt (MoveEye und Simulator) sind Haube und Halterung
   (Halter Wand / Baum, Teil 18) ab Werk ausgeblendet: Knöpfe «Haube» und «Halterung» bei den Ansicht-Knöpfen.
 

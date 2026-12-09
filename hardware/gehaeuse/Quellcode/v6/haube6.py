@@ -1,8 +1,9 @@
 """MoveEye v6 – Transport-Haube aus einem Stück (Entwurf 1, Testdruck 1, 09.12.2026; Teile 34 Haube, 35 Stopfen, 36 TPU-Streifen).
 
 Entscheide des Besitzers (09.12.2026): oben R 10 mm abgerundet, keine scharfen Kanten; ein Stück statt zwei Hälften; Rand greift
-unten übers Gehäuse (Verdrehsicherung im Rucksack); PETG + TPU-Streifen; Gummiband ca. 10 mm quer darüber, Absatz im oberen
-Drittel der Schräge; vorne bleiben Kamera und Öffnungen frei; hinten mehr Luft fürs Kabel (geht hinten beim Kopf rein);
+unten übers Gehäuse (Verdrehsicherung im Rucksack); PETG + TPU-Streifen; Gummiband ca. 10 mm quer darüber – ab der 2. Runde
+(09.12.2026) in der Mitte der Haube (y -40), mit Laschen als Brücke über das Regendach des Lüfters (beidseits gleich); vorne
+bleiben Kamera und Öffnungen frei; hinten mehr Luft fürs Kabel (geht hinten beim Kopf rein);
 Stopfen fürs Sichtfenster mit Griffmulde; Wand 2,0 mm. NOCH NICHT GEDRUCKT UND NICHT ERPROBT.
 
 Koordinaten wie gehaeuse_v6_beta.glb, umgerechnet in mm: x quer (links -, rechts +), y vorne +, z oben (glb: x, -z, y).
@@ -10,8 +11,8 @@ Pan-Achse x = y = 0, Kippachse parallel x bei y = 0, z = 5. Deckel-Oberfläche z
 
 Aufbau: Haube senkrecht von oben aufsetzen. Rand greift 6,7 mm übers Unterteil (TPU-Streifen innen), Auflage-Pads auf
 dem Deckel, Rippen von oben mit dem «Schatten» von Kopf / Lampenschacht / Bügel (1,2 mm Luft) sperren Neigen und
-Schwenken. Hinten Schräge 50° über Kammklemme und Kabelbogen. Gummiband 10 mm quer, zwischen zwei Leisten im oberen
-Drittel der Schräge und an den Seiten. Fenster vorne für Kamera + Wärmebild mit Stopfen (Griffmulde).
+Schwenken. Hinten Schräge 50° über Kammklemme und Kabelbogen. Gummiband 10 mm quer bei y -40: auf dem Dach in einer Rille
+(12 × 2 mm), an den Seiten zwischen zwei runden Leisten, unter dem Rand über je eine Lasche (bis z -90, 2 mm vom Regendach). Fenster vorne für Kamera + Wärmebild mit Stopfen (Griffmulde).
 Druck: Dach unten, ohne Stützen.
 
 Die bewegten Teile kommen aus dem 3D-Modell der Werkstatt (simulator3d/inhalte/gehaeuse/gehaeuse_v6_beta.glb, ohne die Haube
@@ -68,8 +69,18 @@ SL_Y0, SL_ANG, Z_BACK = -64.0, 50.0, -20.0     # Schräge: beginnt oben bei y -6
 LID_TOP = -57.3
 RIB_T, RIB_GAP = 2.0, 0.8
 WIN = (-46.0, 11.0, -26.0, 33.0, 4.0)          # Fenster x0, x1, z0, z1, Eckradius
-BAND_W, LEISTE_H = 10.0, 2.5                   # Band 10 mm; Leisten 2,5 hoch, 45°-Flanken
-BAND_FRAC = 1 / 3                              # Lage auf der Schräge (von oben)
+BAND_W = 10.0                                  # Gummiband ca. 10 mm breit
+# Besitzer 09.12.2026 (2. Runde): «hätte ich das Gummiband lieber in der Mitte der Haube» -> Bandebene quer bei y = -40
+# (Ebene normal zu y), die frühere Stufe auf der Schräge entfällt. Je Seite 1 mm Luft neben dem Band.
+BAND_Y, BAND_LUFT = -40.0, 1.0
+RILLE_T = 2.0            # Dach: Rille 12 mm breit, 2 mm tief (statt aufgesetzter Leisten: mit Dach unten ohne Stützen druckbar),
+#                          darunter das Dach innen um 2 mm verstärkt; Kanten R 1
+LEISTE_R = 1.25          # Seiten: runde Leisten (Ø 2,5, stehen 2 mm vor), Band dazwischen
+# «B ja Brücke…»: das Band läuft unter dem Rand weiter übers Unterteil; rechts liegt das Regendach des Lüfter-Einlasses
+# (gemessen im v6-Modell: bis x 73,0 bei z -71,7 … -73,7, x 69,9 bei z ≈ -77, y -81,5 … -34), links bei z -91 … -98 ein
+# Vorsprung bis x -73,4 (y -56 … -6). Laschen beidseits («möglichst symmetrisch»): Innenfläche |x| = 75,0 (≥ 2 mm vom
+# Regendach, ≥ 6 mm vom Unterteil), 2 mm Wand, bis z -90, Breite Band + 2 × 4,5 mm, alle Kanten gerundet.
+LASCHE_X, LASCHE_T, LASCHE_Z, LASCHE_RAND = 75.0, 2.0, -90.0, 4.5
 
 
 def rounded(poly, r):
@@ -107,12 +118,17 @@ def slope_pts(off):
 def outer_solid(off=0.0, zb=Z_BOT, r=R):
     yb = slope_pts(0)
     yz = Polygon([(YFO, zb - 50), (YFO, Z_TOP), (SL_Y0, Z_TOP), (yb, Z_BACK), (YBO, Z_BACK), (YBO, zb - 50)])
+    rille_aus = off == 0.0
     xz = Polygon([(-XO, zb - 50), (XO, zb - 50), (XO, Z_TOP), (-XO, Z_TOP)])
     xy = sbox(-XO, YBO, XO, YFO)
     if off:
         yz, xz, xy = yz.buffer(-off, join_style=2), xz.buffer(-off, join_style=2), xy.buffer(-off, join_style=2)
         r = max(r - off, 0.6)
     yz, xz, xy = rounded(yz, r), rounded(xz, r), rounded(xy, r)
+    if rille_aus:                                              # Rille fürs Band quer übers Dach, Kanten R 1 (öffnen + schliessen)
+        yz = yz.difference(rille()[0])
+        yz = yz.buffer(-1.0, join_style=1, resolution=8).buffer(1.0, join_style=1, resolution=8)
+        yz = yz.buffer(1.0, join_style=1, resolution=8).buffer(-1.0, join_style=1, resolution=8)
     big = 400
     s = ext_x(yz, -big, big) ^ ext_y(xz, -big, big) ^ ext_z(xy, zb - 60, Z_TOP + 20)
     return s
@@ -218,34 +234,59 @@ def _profile_to_solid(us, prof, c, axis):
     return sol
 
 
+def _kapsel(a, b, r):
+    """runde Leiste: Hülle zweier Kugeln (keine scharfen Kanten, Enden halbrund)"""
+    return mf.Manifold.batch_hull([mf.Manifold.sphere(r, 24).translate(list(a)), mf.Manifold.sphere(r, 24).translate(list(b))])
+
+
+def rille():
+    """-> (Schnitt, Verstärkung): Rille quer übers Dach bei BAND_Y (12 × 2 mm, Kanten R 1) und darunter innen 2 mm mehr Dach
+    (Flanken 45°, mit Dach unten druckbar)"""
+    w = BAND_W / 2 + BAND_LUFT
+    cut = Polygon([(BAND_Y - w, Z_TOP - RILLE_T), (BAND_Y + w, Z_TOP - RILLE_T), (BAND_Y + w, Z_TOP + 20), (BAND_Y - w, Z_TOP + 20)])
+    zi = Z_TOP - WALL                                          # Dach innen
+    plus = Polygon([(BAND_Y - w - 2 - RILLE_T, zi + 0.5), (BAND_Y + w + 2 + RILLE_T, zi + 0.5),
+                    (BAND_Y + w + 2, zi - RILLE_T), (BAND_Y - w - 2, zi - RILLE_T)])
+    return cut, ext_x(plus, -200, 200)
+
+
 def leisten():
-    """Zwei Leisten (Dreieck, 45°) quer über die Schräge und senkrecht an beiden Seiten; Band liegt dazwischen."""
-    t = np.tan(np.radians(SL_ANG)); yb = slope_pts(0)
-    L = np.hypot(SL_Y0 - yb, Z_TOP - Z_BACK)
-    s = BAND_FRAC * L
-    a = np.radians(SL_ANG)
-    yc, zc = SL_Y0 - s * np.cos(a), Z_TOP - s * np.sin(a)
-    nrm = np.array([-np.sin(a), np.cos(a)])          # Normale der Schräge nach aussen (y, z)
-    tng = np.array([-np.cos(a), -np.sin(a)])         # entlang der Schräge nach unten
+    """Seiten: je zwei runde, senkrechte Leisten bei BAND_Y ± (5 + 1 + R) von der Dachrundung bis zum Rand, schräg über den
+    Übergang auf die Lasche und auf ihr bis unten. -> (Liste Manifold, Bandmitte (y, z))"""
     sols = []
-    # Schräge: nur EIN Absatz oberhalb des Bands (das Band will nach oben rutschen). Vorne eine Rampe mit 5° zur Schräge
-    # (= 45° zur Waagrechten, druckbar mit Dach unten), dahinter die Haltekante senkrecht zur Schräge.
-    s0 = s - (BAND_W / 2 + 0.5)                        # Haltekante (Abstand von oben entlang der Schräge)
-    H_A, RAMPE = 2.0, 2.0 / np.tan(np.radians(5.0))
-    def P(sv, h):
-        q = np.array([SL_Y0, Z_TOP]) + tng * sv + nrm * h
-        return (float(q[0]), float(q[1]))
-    wedge = Polygon([P(s0 - RAMPE, -1.0), P(s0, -1.0), P(s0, H_A), P(s0 - RAMPE, 0.0)])
-    sols.append(ext_x(wedge, -XO + R, XO - R))
-    # Seiten: zwei senkrechte Leisten (Dreieck), Band dazwischen
+    lx = LASCHE_X + LASCHE_T                                   # Aussenfläche der Lasche
     for sgn in (-1, 1):
-        y0 = yc + sgn * (BAND_W / 2 + 0.8 + LEISTE_H)
+        y0 = BAND_Y + sgn * (BAND_W / 2 + BAND_LUFT + LEISTE_R)
         for side in (-1, 1):
-            xw = side * XO
-            tri2 = Polygon([(xw - side * 1.0, y0 - LEISTE_H), (xw - side * 1.0, y0 + LEISTE_H), (xw + side * LEISTE_H, y0)])
-            zt = slope_z(max(y0, yc)) - R
-            sols.append(ext_z(tri2, Z_BOT + 3, zt))
-    return sols, (yc, zc)
+            xw = side * (XO + 0.75)
+            xl = side * (lx + 0.75)
+            pts = [(xw, y0, Z_TOP - R - 2.0), (xw, y0, Z_BOT + 9.0), (xl, y0, Z_BOT + 2.0), (xl, y0, LASCHE_Z + 2.0)]
+            for a_, b_ in zip(pts[:-1], pts[1:]):
+                sols.append(_kapsel(a_, b_, LEISTE_R))
+    return sols, (BAND_Y, Z_TOP - RILLE_T)
+
+
+def laschen():
+    """Brücke fürs Band unter dem Rand (beide Seiten gleich): Platte 2 mm bei |x| 75 … 77, z bis -90, Breite Band + 2 × 4,5;
+    oben mit 45° an die Wand der Haube (Hülle aus Kugeln R 1: alle Kanten rund, ohne Stützen druckbar)"""
+    out = []
+    r = 1.0
+    w = BAND_W / 2 + LASCHE_RAND
+    xm = LASCHE_X + LASCHE_T / 2
+    for side in (-1, 1):
+        platte, joch = [], []                                  # zwei Hüllen: sonst schneidet die Hülle die Ecke zum Regendach ab
+        for y in (BAND_Y - w + 3.0, BAND_Y + w - 3.0):        # untere Ecken R 3: Kugeln auf einem Viertelkreis
+            c = -1 if y < BAND_Y else 1
+            for k in range(6):
+                a = np.radians(90 * k / 5)
+                platte.append((side * xm, y + c * 2.0 * np.sin(a), LASCHE_Z + r + 2.0 - 2.0 * np.cos(a)))
+        zj = Z_BOT + 3.0 + (xm - XI - r) + 1.0                 # dort beginnt die 45°-Verbindung an der Wand
+        for y in (BAND_Y - w + r, BAND_Y + w - r):
+            platte.append((side * xm, y, Z_BOT + 3.0))                    # oben auf der Lasche
+            joch += [(side * xm, y, Z_BOT + 3.0), (side * xm, y, Z_BOT + 1.0), (side * (XI + r), y, zj), (side * (XO - r), y, zj)]
+        for P_ in (platte, joch):
+            out.append(mf.Manifold.batch_hull([mf.Manifold.sphere(r, 16).translate(list(p_)) for p_ in P_]))
+    return out
 
 
 def pads():
@@ -256,8 +297,10 @@ def pads():
         x_in = side * (XI - 10.0)
         prof = Polygon([(x_in, LID_TOP + 0.1), (side * XI, LID_TOP + 0.1), (side * XI, LID_TOP + 10.2)])
         sols.append(ext_y(prof, y - 4, y + 4))
-    for y0, d in [(YFI, -1), (YBI, 1)]:
-        for x in (-45, 45):
+    for y0, d, xs in [(YFI, -1, (-60, 60)), (YBI, 1, (-45, 45))]:
+        # vorne bei x ±60 statt ±45 (2. Runde, haube6_check «Aufsetzen»): bei ±45 streifte der Klotz links beim senkrechten
+        # Aufsetzen die vordere Ecke des Kopfs (Kopf bis y 37, x -54 … 9)
+        for x in xs:
             prof = Polygon([(y0, LID_TOP + 0.1), (y0 + d * 10.0, LID_TOP + 0.1), (y0, LID_TOP + 10.2)])
             sols.append(ext_x(prof, x - 4, x + 4))
     return sols
@@ -278,9 +321,11 @@ def build():
     ls, band = leisten()
     lst = mf.Manifold.batch_boolean(ls, mf.OpType.Add) - inner
     pd = mf.Manifold.batch_boolean(pads(), mf.OpType.Add) ^ inner
-    h = shell + rb + lst + pd
+    plus = rille()[1] ^ outer                                  # Dach unter der Rille 2 mm dicker (innen)
+    h = shell + plus + rb + pd
     h = h - window_cut()
     h = h ^ box3(-200, 200, -200, 200, Z_BOT, 200)
+    h = h + mf.Manifold.batch_boolean(laschen(), mf.OpType.Add) + lst   # Laschen und Leisten reichen unter den Rand
     return h, band
 
 

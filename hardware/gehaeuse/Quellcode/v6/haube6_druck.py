@@ -5,6 +5,8 @@
 Haube: Dach unten (z gespiegelt), Stopfen: Flansch auf dem Bett. Meldet Kollisionen mit dem v6-Modell (soll «keine») und die
 Fläche, die mehr als 45° überhängt und nicht auf dem Bett liegt; schreibt haube_druck.stl und stopfen_druck.stl.
 Ergebnis 09.12.2026: überhängend nur die Rundung am Bett (erste ~3 mm) und die Fensterkante (55 mm Brücke). Nicht gedruckt.
+Dazu die Druckdateien fürs Beta-ZIP (wie Testdruck 1 verteilt: Haube bei x / y 5 mm, Stopfen 8 mm daneben):
+MoveEye_v6-Test_34_Haube.stl, MoveEye_v6-Test_35_Stopfen.stl, MoveEye_v6-Test_Platte_H_Haube_PETG.3mf.
 """
 import os
 import sys
@@ -39,3 +41,16 @@ if __name__ == "__main__":
         down = (n[:, 2] < -np.cos(np.radians(45))) & (zc > 0.6)   # mehr als 45° überhängend, nicht auf dem Bett
         print(name, 'Grösse', np.round(m.extents, 1), 'Fläche >45° überhängend: %.0f mm² (von %.0f)' % (a[down].sum(), a.sum()))
         m.export(os.path.join(OUT, f'{name}_druck.stl'))
+    # Platte H (X2D, 256 × 256): Haube links vorne, Stopfen daneben
+    h = trimesh.load(os.path.join(OUT, 'haube_druck.stl'))
+    st = trimesh.load(os.path.join(OUT, 'stopfen_druck.stl'))
+    h.apply_translation([5 - h.bounds[0][0], 5 - h.bounds[0][1], 0])
+    st.apply_translation([h.bounds[1][0] + 8 - st.bounds[0][0], 5 - st.bounds[0][1], 0])
+    assert max(h.bounds[1][:2].max(), st.bounds[1][:2].max()) < 251, "Platte H: passt nicht auf 256 × 256"
+    h.export(os.path.join(OUT, 'MoveEye_v6-Test_34_Haube.stl'))
+    st.export(os.path.join(OUT, 'MoveEye_v6-Test_35_Stopfen.stl'))
+    sc = trimesh.Scene()
+    sc.add_geometry(h, node_name='Haube', geom_name='haube_druck.stl')
+    sc.add_geometry(st, node_name='Stopfen', geom_name='stopfen_druck.stl')
+    sc.export(os.path.join(OUT, 'MoveEye_v6-Test_Platte_H_Haube_PETG.3mf'))
+    print('Platte H: Haube %s, Stopfen %s mm' % (np.round(h.bounds, 1).tolist(), np.round(st.bounds, 1).tolist()))

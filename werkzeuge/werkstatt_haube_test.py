@@ -55,7 +55,9 @@ def daten(ok):
     ok(T.get("haube", {}).get("nr") == "34" and T.get("stopfen", {}).get("nr") == "35" and T.get("halter", {}).get("nr") == "18",
        "Modell-Daten: Haube 34, Stopfen 35, Halter 18")
     h = T.get("haube", {}).get("groesse") or [0, 0, 0]
-    ok(0.14 < h[0] < 0.16 and 0.12 < h[1] < 0.13 and 0.165 < h[2] < 0.18, "Haube ca. 150 × 125 × 173 mm (%s)" % h)
+    ok(0.15 < h[0] < 0.165 and 0.14 < h[1] < 0.15 and 0.165 < h[2] < 0.18, "Haube ca. 158 × 145 × 173 mm mit Laschen (%s)" % h)
+    m3 = T.get("haube", {}).get("mitte") or [0, 0, 0]
+    ok(abs((m3[1] - h[1] / 2) + 0.090) < 0.002, "Laschen fürs Band reichen bis z -90 mm (2. Runde)")
     nrs = {t["nr"]: t for t in D["teile"]}
     ok(all(n in nrs for n in ("34", "35", "36")), "Daten: Teile 34, 35, 36")
     ok(nrs.get("34", {}).get("material") == "PETG" and "TPU" in nrs.get("36", {}).get("material", ""), "Material: Haube PETG, Streifen TPU")

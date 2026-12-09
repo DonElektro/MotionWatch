@@ -1,5 +1,5 @@
 {
- "_hinweis": "Gehäuse v6 (ab Gehäuse 6.0.0 der Standard, mw-v6standard 07.12.2026; bis dahin «Beta») für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Die Nummer der Gehäuse-Spur steht in hardware/gehaeuse/bau.json («version», ab 6.0.0 = v6; «gehaeuse_standard» zeigt hierher); das ältere Gehäuse 5.4 bleibt dort beschrieben. Interne Namen (v6_beta.json, geh6-beta-N, 639vd) bleiben vorerst. 09.12.2026 (real-haube-v6): Transport-Haube 34 + Stopfen 35 + TPU-Streifen 36 (Quellcode/v6/haube6.py, im Modell mit werkzeuge/gehaeuse_v6_beta.py --haube), Platten H und I, Montage-Schritt 18; Beta-ZIP und Modell als geh6-beta-6.",
+ "_hinweis": "Gehäuse v6 (ab Gehäuse 6.0.0 der Standard, mw-v6standard 07.12.2026; bis dahin «Beta») für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Die Nummer der Gehäuse-Spur steht in hardware/gehaeuse/bau.json («version», ab 6.0.0 = v6; «gehaeuse_standard» zeigt hierher); das ältere Gehäuse 5.4 bleibt dort beschrieben. Interne Namen (v6_beta.json, geh6-beta-N, 639vd) bleiben vorerst. 09.12.2026 (real-haube-v6): Transport-Haube 34 + Stopfen 35 + TPU-Streifen 36 (Quellcode/v6/haube6.py, im Modell mit werkzeuge/gehaeuse_v6_beta.py --haube), Platten H und I, Montage-Schritt 18; Beta-ZIP und Modell als geh6-beta-6. 2. Runde (09.12.2026): Band in der Mitte (y -40, Rille im Dach, runde Leisten an den Seiten), Laschen als Brücke übers Regendach, vordere Auflage-Klötze bei x ±60.",
  "id": "v6beta",
  "stand": "09.12.2026",
  "quelle_commit": "3aa69f5e",
@@ -7,8 +7,8 @@
  "download": {
   "tag": "geh6-beta-6",
   "datei": "MoveEye_Gehaeuse_v6_Beta.zip",
-  "groesse": 19410036,
-  "sha256": "a215327e89f79370f23ee082d55bdc43bedb66c13a7a6bee2d47703e9e265796",
+  "groesse": 19344919,
+  "sha256": "97b492ff310020049805e5272881efe8d51f819cd8904b2b5815449031694cd7",
   "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/MoveEye_Gehaeuse_v6_Beta.zip"
  },
  "titel": {
@@ -610,11 +610,11 @@
     "rm": "Chapitscha da transport (in toc, sisura rundada R 10, ur sur la part sut)"
    },
    "liegt": {
-    "de": "Dach unten, ohne Stützen (Rundung am Bett und Fensterkante als Brücke 55 mm)",
-    "en": "roof down, no supports (rounding at the bed and window edge as a 55 mm bridge)",
-    "fr": "toit en bas, sans supports (arrondi au plateau et bord de la fenêtre en pont de 55 mm)",
-    "it": "tetto in basso, senza supporti (arrotondamento sul piano e bordo della finestra come ponte di 55 mm)",
-    "rm": "tetg sut, senza sustegns (rundaziun sin il letg ed ur da la fanestra sco punt da 55 mm)"
+    "de": "Dach unten, ohne Stützen (Rundung am Bett, Rille als Brücke 12 mm, Fensterkante als Brücke 55 mm)",
+    "en": "roof down, no supports (rounding at the bed, groove as a 12 mm bridge, window edge as a 55 mm bridge)",
+    "fr": "toit en bas, sans supports (arrondi au plateau, rainure en pont de 12 mm, bord de la fenêtre en pont de 55 mm)",
+    "it": "tetto in basso, senza supporti (arrotondamento sul piano, scanalatura come ponte di 12 mm, bordo della finestra come ponte di 55 mm)",
+    "rm": "tetg sut, senza sustegns (rundaziun sin il letg, foppa sco punt da 12 mm, ur da la fanestra sco punt da 55 mm)"
    }
   },
   {
@@ -1718,11 +1718,11 @@
     "rm": "Chapitscha da transport (mo per il transport)"
    },
    "text": {
-    "de": "Noch nicht erprobt. MoveEye ausschalten, den Kopf in Grundstellung (Transportmodus). TPU-Streifen 36 innen unten in den Rand kleben. Haube 34 senkrecht von oben aufsetzen, bis sie auf den Klötzen auf dem Deckel aufliegt: der Rand greift übers Unterteil, nichts verdreht oder verrutscht. Stopfen 35 ins Sichtfenster drücken (abnehmen an der Griffmulde unten). Gummiband ca. 10 mm quer über den Absatz oben auf der Schräge, an den Seiten zwischen den Leisten hinunter und unter dem Boden durch. Vor dem Einschalten abnehmen.",
-    "en": "Not yet tried out. Switch MoveEye off, head in the home position (transport mode). Glue TPU strips 36 into the bottom of the rim on the inside. Put hood 34 on straight from above until it rests on the blocks on the lid: the rim reaches over the lower part, nothing twists or slips. Press plug 35 into the window (remove it at the finger recess below). Elastic band about 10 mm across over the step at the top of the slope, down the sides between the ridges and under the bottom. Remove before switching on.",
-    "fr": "Pas encore testé. Éteindre MoveEye, tête en position de base (mode transport). Coller les bandes TPU 36 en bas à l'intérieur du bord. Poser le capot 34 bien droit par le haut jusqu'à ce qu'il repose sur les plots du couvercle : le bord passe sur la partie inférieure, rien ne tourne ni ne glisse. Enfoncer le bouchon 35 dans la fenêtre (le retirer par le creux de préhension en bas). Élastique d'env. 10 mm en travers sur le ressaut en haut de la pente, sur les côtés entre les nervures vers le bas et sous le fond. Retirer avant la mise sous tension.",
-    "it": "Non ancora provato. Spegnere MoveEye, testa in posizione di base (modalità trasporto). Incollare le strisce TPU 36 in basso all'interno del bordo. Appoggiare il cappuccio 34 dritto dall'alto finché poggia sui blocchetti del coperchio: il bordo passa sopra la parte inferiore, niente si gira o scivola. Premere il tappo 35 nella finestra (toglierlo dall'incavo di presa in basso). Elastico di circa 10 mm di traverso sul gradino in alto sulla parte inclinata, ai lati tra le nervature verso il basso e sotto il fondo. Togliere prima di accendere.",
-    "rm": "Anc betg empruvà. Stizzar MoveEye, il chau en la posiziun da basa (modus da transport). Encollar las strivlas TPU 36 dadens giusut en l'ur. Metter la chapitscha 34 dretg dad sura, fin ch'ella è sin ils blocs sin il viertgel: l'ur tanscha sur la part sut, nagut na sa volva u sa splatscha. Smatgar il zaffun 35 en la fanestra (prender davent vi da la cavitad da prender sut). Elastic da circa 10 mm a traviers sur il scalin sisum la spunda, da las varts tranter las listas giu e sut il fund tras. Prender davent avant che metter en funcziun."
+    "de": "Noch nicht erprobt. MoveEye ausschalten, den Kopf in Grundstellung (Transportmodus). TPU-Streifen 36 innen unten in den Rand kleben. Haube 34 senkrecht von oben aufsetzen, bis sie auf den Klötzen auf dem Deckel aufliegt: der Rand greift übers Unterteil, nichts verdreht oder verrutscht. Stopfen 35 ins Sichtfenster drücken (abnehmen an der Griffmulde unten). Gummiband ca. 10 mm quer über die Mitte: auf dem Dach in die Rille, an den Seiten zwischen den Leisten hinunter, über die Laschen (Brücke übers Regendach des Lüfters) und unter dem Boden durch. Vor dem Einschalten abnehmen.",
+    "en": "Not yet tried out. Switch MoveEye off, head in the home position (transport mode). Glue TPU strips 36 into the bottom of the rim on the inside. Put hood 34 on straight from above until it rests on the blocks on the lid: the rim reaches over the lower part, nothing twists or slips. Press plug 35 into the window (remove it at the finger recess below). Elastic band about 10 mm across the middle: into the groove on the roof, down the sides between the ridges, over the tabs (bridge over the rain cover of the fan) and under the bottom. Remove before switching on.",
+    "fr": "Pas encore testé. Éteindre MoveEye, tête en position de base (mode transport). Coller les bandes TPU 36 en bas à l'intérieur du bord. Poser le capot 34 bien droit par le haut jusqu'à ce qu'il repose sur les plots du couvercle : le bord passe sur la partie inférieure, rien ne tourne ni ne glisse. Enfoncer le bouchon 35 dans la fenêtre (le retirer par le creux de préhension en bas). Élastique d'env. 10 mm en travers au milieu : dans la rainure du toit, sur les côtés entre les nervures vers le bas, par-dessus les languettes (pont au-dessus de l'auvent du ventilateur) et sous le fond. Retirer avant la mise sous tension.",
+    "it": "Non ancora provato. Spegnere MoveEye, testa in posizione di base (modalità trasporto). Incollare le strisce TPU 36 in basso all'interno del bordo. Appoggiare il cappuccio 34 dritto dall'alto finché poggia sui blocchetti del coperchio: il bordo passa sopra la parte inferiore, niente si gira o scivola. Premere il tappo 35 nella finestra (toglierlo dall'incavo di presa in basso). Elastico di circa 10 mm di traverso al centro: nella scanalatura del tetto, ai lati tra le nervature verso il basso, sopra le linguette (ponte sopra il tettuccio della ventola) e sotto il fondo. Togliere prima di accendere.",
+    "rm": "Anc betg empruvà. Stizzar MoveEye, il chau en la posiziun da basa (modus da transport). Encollar las strivlas TPU 36 dadens giusut en l'ur. Metter la chapitscha 34 dretg dad sura, fin ch'ella è sin ils blocs sin il viertgel: l'ur tanscha sur la part sut, nagut na sa volva u sa splatscha. Smatgar il zaffun 35 en la fanestra (prender davent vi da la cavitad da prender sut). Elastic da circa 10 mm a traviers en il mez: en la foppa dal tetg, da las varts tranter las listas giu, sur las lingias (punt sur il tetgin dal ventilatur) e sut il fund tras. Prender davent avant che metter en funcziun."
    }
   }
  ],
