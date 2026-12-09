@@ -1,0 +1,138 @@
+{
+ "masse": {
+  "aussen_mm": [
+   164.0,
+   233.9,
+   102.0
+  ],
+  "volumen_cm3": 373.4,
+  "gramm_voll_asa": 400,
+  "gramm_druck_asa_ca": 281,
+  "bett": [
+   -82.0,
+   82.0,
+   -187.4,
+   46.5
+  ]
+ },
+ "bauraum": {
+  "aussen": [
+   164.0,
+   233.9,
+   102.0
+  ]
+ },
+ "kollision": {
+  "tub": {
+   "abstand_min": 1.03,
+   "eindringen_max": 0.0
+  },
+  "lid": {
+   "abstand_min": 18.29,
+   "eindringen_max": 0.0
+  },
+  "feet": {
+   "abstand_min": 0.0,
+   "eindringen_max": 0.31
+  },
+  "rand_luft": 1.02
+ },
+ "bewegt": {
+  "radius_bewegt": 64.3,
+  "z_unten_bewegt": -49.2
+ },
+ "haube": {
+  "gemeinsam_mm3": 0.0,
+  "abstand": 12.3
+ },
+ "baeume": {
+  "Baum Ø15 cm": {
+   "beruehrt": [
+    "innen_links",
+    "innen_rechts"
+   ],
+   "platte_frei_mm": 4.5,
+   "spalt": {
+    "aussen": 17.3,
+    "innen": 0.0
+   }
+  },
+  "Baum Ø30 cm": {
+   "beruehrt": [
+    "innen_links",
+    "innen_rechts"
+   ],
+   "platte_frei_mm": 9.9,
+   "spalt": {
+    "aussen": 3.8,
+    "innen": 0.0
+   }
+  },
+  "Baum Ø40 cm": {
+   "beruehrt": [
+    "aussen_links",
+    "aussen_rechts",
+    "innen_links",
+    "innen_rechts"
+   ],
+   "platte_frei_mm": 11.2,
+   "spalt": {
+    "aussen": 0.0,
+    "innen": 0.0
+   }
+  },
+  "Baum Ø50 cm": {
+   "beruehrt": [
+    "aussen_links",
+    "aussen_rechts"
+   ],
+   "platte_frei_mm": 14.4,
+   "spalt": {
+    "aussen": 0.0,
+    "innen": 2.4
+   }
+  },
+  "Wand (flach)": {
+   "beruehrt": [
+    "aussen_links",
+    "aussen_rechts"
+   ],
+   "platte_frei_mm": 26.4,
+   "spalt": {
+    "aussen": 0.0,
+    "innen": 11.4
+   }
+  }
+ },
+ "ueberhang": {
+  "Fenster oben (Brücke 100 mm)": 460.9,
+  "Schlitz oben (Bogen R2,5)": 49.2,
+  "übrige": 22.5,
+  "übrige_lage": [
+   [
+    -42.8,
+    -166.9,
+    -69.3
+   ],
+   [
+    -37.2,
+    -161.1,
+    -64.6
+   ]
+  ],
+  "brücke_fenster_mm": 100.0
+ },
+ "oeffnungen": true,
+ "festigkeit": {
+  "last_N": 58.9,
+  "moment_Nm": 6.77,
+  "biegung_strebe_MPa": 0.24,
+  "schub_quer_zu_schichten_MPa": 0.036,
+  "gurtkraft_noetig_N": 129.0,
+  "asa_MPa": {
+   "in_schicht": 35,
+   "quer_zu_schichten": 15
+  }
+ },
+ "fehler": []
+}
