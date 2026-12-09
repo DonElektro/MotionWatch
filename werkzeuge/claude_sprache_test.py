@@ -374,6 +374,7 @@ def teil_browser(base, cl, bilder):
             ctx = br.new_context(viewport=vp, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob, color_scheme="dark",
                                  http_credentials={"username": "admin", "password": K.PW}, locale="de-CH", permissions=["microphone"])
             ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
+            ctx.add_init_script("try{localStorage.setItem('mw-cc-top-open','1')}catch(e){}")   # 4.55: the upper block of the chat open (closed by default)
             pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(base + "/claude", wait_until="domcontentloaded")

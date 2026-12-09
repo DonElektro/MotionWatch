@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-08 22:56",
+ "generated": "2026-12-09 01:22",
  "versions": [
+  {
+   "version": "4.56.0",
+   "file": "webcam_bewegung_4_56_0.py",
+   "url": "",
+   "sha256": "6886dbd1557dc4f0210bb8d93f549550fc7b8a14f946d591f102462dfe1be209",
+   "date": "2026-12-09 01:19",
+   "notes": "Chat: Knöpfe aufgeräumt, Bereich einklappbar, Profile",
+   "size": 4006038,
+   "sig": "8d709638528648a1bd176ca1d4845b00c76ba788837f57f719f7aa3b44a72e77aaf117b0baf3be5bbb8d848979ddb9a36fa2db3fc5d4571a5671492276739a04",
+   "data": {
+    "file": "moveeye_daten_4_56_0.zip",
+    "url": "",
+    "sha256": "e11ccf936b7eab793a313066b46e54c9ab41aa998627b9931fc34065ae9bfd32",
+    "size": 21528360,
+    "sig": "db07664997b293a628e661aadf2eaa538bddce49f6f67f2660bc47a39bcfde909f33c89de407771d92400ae7525855b7005331405c57e9d4e5d4197d532bcb0a"
+   }
+  },
   {
    "version": "4.54.0",
    "file": "webcam_bewegung_4_54_0.py",
@@ -136,23 +153,6 @@
     "sha256": "c46a2730e4ad5f2e4e561d8acbb1ff2c2bffe4481ee0bf90f6cad9166523fec4",
     "size": 21194216,
     "sig": "0feada9408003ba01f95c8f9030bbf777f9024fe88ada05ca76b21184788e63ab0905779da9ae4fa72412a6613b25ce1fe8998251cf249b79a884a58a605e908"
-   }
-  },
-  {
-   "version": "4.46.0",
-   "file": "webcam_bewegung_4_46_0.py",
-   "url": "",
-   "sha256": "50fdf8e31aad4d933cdcbb806642a09e1f92cc4b255ef52e120d3953bdd5ace5",
-   "date": "2026-12-07 19:55",
-   "notes": "Videos: «🎬 Neues Video» direkt aus MoveEye starten (Video-Seite und Claude-Chat, Themen-Vorschläge); 😴 Ruhemodus eigenständig im ☰-Menü und an der CPU-Anzeige, automatisch bei Pi-Aufträgen; Pi-Aufträge: «🧹 Erledigte ausblenden» und × pro Eintrag",
-   "size": 3989116,
-   "sig": "0ade0b794fe0562e2e184351c64b5b0813af67a794ad54bf0ac21e0e5f832a02ca9ff95bc25aeb95801239c63f9de7f86bfd58282ab4d93e525e29da53379404",
-   "data": {
-    "file": "moveeye_daten_4_46_0.zip",
-    "url": "",
-    "sha256": "82d26f68cc958af5fbf5a881fe0bc988fc191de6c2f898e033c4da7164e57043",
-    "size": 21044092,
-    "sig": "6444fffa2b2dd54d319644eac2d5c136e2eb0adc71ad891193b0430f54ce6b93a55c6ea5d4a97b857ece7631fbe9af73f4f73881a774c77d15fba5a6d3b5f60e"
    }
   },
   {

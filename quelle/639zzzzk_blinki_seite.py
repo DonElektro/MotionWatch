@@ -456,7 +456,7 @@ window.MWVoice = window.MWVoice || (function () {
     return new Promise(res => {
       const fin = FIN = v => { if (FIN !== fin) return; FIN = null; a.onended = a.onerror = null; if (v === "ok") st.played++; if (v === "blocked") st.blocked++; res(v); };
       a.onended = () => fin("ok"); a.onerror = () => fin("error");
-      try { a.src = url; const p = a.play(); if (p && p.catch) p.catch(e => fin(e && e.name === "NotAllowedError" ? "blocked" : e && e.name === "AbortError" ? "stopped" : "error")); }
+      try { const r = rate(); a.defaultPlaybackRate = r; a.src = url; a.playbackRate = r; const p = a.play(); if (p && p.catch) p.catch(e => fin(e && e.name === "NotAllowedError" ? "blocked" : e && e.name === "AbortError" ? "stopped" : "error")); }
       catch (e) { fin(e && e.name === "NotAllowedError" ? "blocked" : "error"); }
     });
   }
@@ -466,7 +466,7 @@ window.MWVoice = window.MWVoice || (function () {
     stop(); if (!VOICES.length) loadVoices();
     return new Promise(res => {
       const u = new SpeechSynthesisUtterance(String(text)), L = String(lang || "de").slice(0, 2).toLowerCase();
-      u.lang = {de: "de-CH", fr: "fr-CH", it: "it-CH", rm: "de-CH", en: "en-GB"}[L] || L;
+      u.lang = {de: "de-CH", fr: "fr-CH", it: "it-CH", rm: "de-CH", en: "en-GB"}[L] || L; u.rate = rate();
       const vo = VOICES.find(x => (x.lang || "").toLowerCase().replace("_", "-") === u.lang.toLowerCase()) || VOICES.find(x => (x.lang || "").toLowerCase().startsWith(L === "rm" ? "de" : L));
       if (vo) u.voice = vo;
       let t0 = Date.now();
@@ -476,7 +476,10 @@ window.MWVoice = window.MWVoice || (function () {
       setTimeout(() => { if (FIN === fin && !s.speaking && !s.pending && Date.now() - t0 > 2900) fin("blocked"); }, 3000);   // Safari: nothing starts without a tap
     });
   }
+  // speed of reading aloud (639zzzzk_claude_zzzzzzz_profile: «tempo» of the profile), 0.5-2.0, 1 = normal
+  function rate() { const r = Number(API.rate); return r >= 0.5 && r <= 2 ? r : 1; }
   function stop() { const f = FIN; if (AU) { try { AU.pause(); } catch (e) {} } const s = SS(); if (s) { try { s.cancel(); } catch (e) {} } if (f) f("stopped"); }
-  return {unlock: unlock, play: play, speak: speak, stop: stop, st: st, canSpeak: () => !!SS()};
+  const API = {unlock: unlock, play: play, speak: speak, stop: stop, st: st, canSpeak: () => !!SS(), rate: 1};
+  return API;
 })();
 """
