@@ -8,8 +8,8 @@
   "material": "ASA",
   "fuellung": "25 %, 4",
   "stuetzen": false,
-  "g": 280,
-  "h": 14.0,
+  "g": 250,
+  "h": 13.0,
   "name": {
    "de": "Halter hinten (Baum / Wand, Rückwand zum Baum)",
    "en": "Rear holder (tree / wall, rear wall towards the tree)",
@@ -113,9 +113,10 @@
    243.1,
    102.0
   ],
-  "volumen_cm3": 354.6,
-  "g_voll_asa": 379,
-  "g_druck_ca": 280,
-  "g_vergleichbar_teil18": 240
+  "volumen_cm3": 307.8,
+  "g_voll_asa": 329,
+  "g_druck_ca": 248,
+  "g_vergleichbar_teil18": 215,
+  "boden_oeffnungen_cm2": 92
  }
 }

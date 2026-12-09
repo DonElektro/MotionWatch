@@ -1,8 +1,8 @@
-OK      dicht und geschlossen (104382 Dreiecke)
+OK      dicht und geschlossen (127760 Dreiecke)
 OK      Bauraum X2D 230 × 249: Teil 164.0 × 243.1 × 102.0 mm
 OK      tub: keine Kollision (kleinster Abstand 1.03 mm, Berührung bis 0.00 mm durch das vereinfachte Modell)
 OK      lid: keine Kollision (kleinster Abstand 18.29 mm, Berührung bis 0.00 mm durch das vereinfachte Modell)
-OK      feet: keine Kollision (kleinster Abstand 0.01 mm, Berührung bis 0.57 mm durch das vereinfachte Modell)
+OK      feet: keine Kollision (kleinster Abstand 0.01 mm, Berührung bis 0.72 mm durch das vereinfachte Modell)
 OK      Füsse stehen auf dem Muldenboden (z -157.32)
 OK      Rand: Luft zum Unterteil mindestens 1.02 mm (Rand 10 mm hoch, bis z -144.3)
 OK      Schwenken 360°: bewegte Teile bis Radius 64.3 mm, Platte innen bei 155.0 mm (Luft 90.7)
@@ -22,6 +22,8 @@ OK      Band y -46 … -34: an der Seite nichts ausser dem Rand (aussen x 72.6, 
 OK      Band unter dem Boden in der Rinne (1.2 tief, 12 mm breit, über die ganze Breite, Boden darüber voll)
 OK      Führungsleisten aussen an beiden Seiten, 2.0 mm hoch
 OK      symmetrisch zu x = 0 bis auf die Bodenlöcher (Lautsprecher, DS18B20, Stativ): Unterschied 4.6 cm³
-OK      Festigkeit grob (1,2 kg × 5 = 59 N): Biegung Strebe 0.24 MPa, Schub quer zu den Schichten 0.036 MPa (ASA ca. 35 / 15 MPa); Spannset muss 141 N halten (beide Seiten zusammen, Faktor 5 drin)
-Masse: {"aussen_mm": [164.0, 243.1, 102.0], "volumen_cm3": 354.6, "gramm_voll_asa": 379, "gramm_druck_asa_ca": 279, "bett": [-82.0, 82.0, -196.6, 46.5]}
+OK      Boden: Öffnungen 92 cm² in 6 Stück, symmetrisch (Abweichung 0.1 mm²), Stege mindestens Mulden 6.0, Rinne 6.0, Lautsprecher 6.0, Stativ 8.0, Rand 8.0
+OK      Boden unter allen 4 Fussmulden voll, nur am Rand vom Ablaufloch angeschnitten (Gerät liegt sicher auf)
+OK      Festigkeit grob (1,2 kg × 5 = 59 N): Biegung Strebe 0.24 MPa, Schub quer zu den Schichten 0.036 MPa, Boden-Ring um eine Mulde 2.9 MPa (ASA ca. 35 / 15 MPa); Spannset muss 141 N halten (beide Seiten zusammen, Faktor 5 drin)
+Masse: {"aussen_mm": [164.0, 243.1, 102.0], "volumen_cm3": 307.8, "gramm_voll_asa": 329, "gramm_druck_asa_ca": 248, "bett": [-82.0, 82.0, -196.6, 46.5]}
 FERTIG: 0 Fehler

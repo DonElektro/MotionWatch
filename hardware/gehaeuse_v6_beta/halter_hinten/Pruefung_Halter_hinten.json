@@ -5,9 +5,9 @@
    243.1,
    102.0
   ],
-  "volumen_cm3": 354.6,
-  "gramm_voll_asa": 379,
-  "gramm_druck_asa_ca": 279,
+  "volumen_cm3": 307.8,
+  "gramm_voll_asa": 329,
+  "gramm_druck_asa_ca": 248,
   "bett": [
    -82.0,
    82.0,
@@ -33,7 +33,7 @@
   },
   "feet": {
    "abstand_min": 0.01,
-   "eindringen_max": 0.57
+   "eindringen_max": 0.72
   },
   "rand_luft": 1.02
  },
@@ -134,11 +134,22 @@
   "rinne_mm": 160.5,
   "asymmetrie_cm3": 4.6
  },
+ "boden": {
+  "oeffnungen_cm2": 92.0,
+  "stege_mm": {
+   "Mulden": 6.0,
+   "Rinne": 6.0,
+   "Lautsprecher": 6.0,
+   "Stativ": 8.0,
+   "Rand": 8.0
+  }
+ },
  "festigkeit": {
   "last_N": 58.9,
   "moment_Nm": 6.77,
   "biegung_strebe_MPa": 0.24,
   "schub_quer_zu_schichten_MPa": 0.036,
+  "boden_ring_MPa": 2.94,
   "gurtkraft_noetig_N": 141.0,
   "asa_MPa": {
    "in_schicht": 35,

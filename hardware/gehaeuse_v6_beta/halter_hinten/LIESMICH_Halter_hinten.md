@@ -25,9 +25,9 @@ Bilder). Neu erzeugen: `python3 halter_hinten.py --bilder`, prüfen: `python3 ha
 ## Masse
 
 - Aussen 164 × 243 × 102 mm (passt auf die X2D, 230 × 249; das Teil liegt mit 243 mm in der langen Richtung – 6 mm Luft)
-- Volumen 355 cm³ → voll gedruckt ca. 380 g ASA; mit 4 Wänden und 25 % Füllung **ca. 280 g** nach meiner groben Formel.
-  Dieselbe Formel ergibt für Teil 18 148 g (angegeben 128 g) → vergleichbar **ca. 240 g**. Die Aussparungen in den Streben
-  sparen ca. 50 g; die tieferen Auflagen (Entscheid «B») kosten ca. 25 g mehr.
+- Volumen 308 cm³ → voll gedruckt ca. 330 g ASA; mit 4 Wänden und 25 % Füllung **ca. 250 g** nach meiner groben Formel.
+  Dieselbe Formel ergibt für Teil 18 148 g (angegeben 128 g) → vergleichbar **ca. 215 g**. Gespart: Aussparungen in den
+  Streben ca. 50 g, Öffnungen im Boden ca. 30 g; die tieferen Auflagen (Entscheid «B») kosten ca. 25 g mehr.
 - **Symmetrisch** zu x = 0 – nur die Löcher im Boden (Lautsprecher, DS18B20, Stativschraube) folgen dem Gerät.
 - Wanne: Boden 5 mm, **Rand 10 mm** rundum, 1 mm Luft zum Unterteil, 4 Mulden für die Füsse (Ø14,8, 3 tief)
 - **Platte** 6 mm, 32 mm hinter der Rückwand (Spalt), oben bündig mit dem Deckel (z −57,3) – die Transport-Haube passt weiter
@@ -39,6 +39,9 @@ Bilder). Neu erzeugen: `python3 halter_hinten.py --bilder`, prüfen: `python3 ha
   **zwei Auflagen am Baum** (36 mm hinter der Platte, auch die Auflage hat ein Fenster mit Spitzdach)
 - **Zwei innere Auflagen** bei x ±56, **28 mm hoch**, auf ganzer Höhe durchgehend
 - **Schlitze 38 × 5** (runde Enden) für das Spannset 35 mm – je einer in der linken und rechten Strebe, direkt vor der Platte
+- **Öffnungen im Wannenboden** (92 cm², 6 Stück, Ecken R4, oben Fase 1, unten 0,6): Wasser läuft auch schräg montiert ab.
+  Voll bleiben ein Ring von 6 mm um jede Fussmulde, der Streifen der Bandrinne (y −52 … −28), Ringe um Lautsprecher-,
+  DS18B20- und Stativloch (auch gespiegelt, damit alles symmetrisch bleibt), 8 mm am Rand und die Rippen x 0 / ±40 hinten.
 - **4 Ablauflöcher Ø6** in den Ecken der Wanne (schneiden je eine Mulde an: auch dort kein Wasser); im Spalt ist der Boden offen
 - **Gummiband der Haube** (10 mm) quer bei **y −40** (Mitte der Haube): aussen an der Wanne je **zwei Leisten** (2 mm hoch,
   12 mm Platz dazwischen), unter dem Boden eine **Rinne** 12 × 1,2 mm quer über die ganze Breite. Die Streben enden vorne
@@ -98,8 +101,8 @@ Nichts Neues nötig – die Grenzen stehen schon in den Einstellungen: **Einstel
 - Brücke 100 mm in ASA (Durchhang), Passung der Mulden (Ø14,8 für Füsse Ø14), Rand 1 mm Luft.
 - Festigkeit nur grob: Gerät 1,2 kg (Schätzung ca. 1,0 kg) × 5 = 59 N → Biegung in der Strebe an der Platte ca. 0,24 MPa,
   im Bereich der Aussparung ca. 1,5 MPa, quer zu den Schichten ca. 0,04 MPa (ASA ca. 35 / 15 MPa). Das Spannset muss gegen
-  Kippen ca. 140 N halten (beide Seiten zusammen,
-  Faktor 5 schon drin) – jede Ratsche schafft das. Wie fest man das Spannset anziehen darf, ist nicht geprüft.
+  Kippen ca. 140 N halten (beide Seiten zusammen, Faktor 5 schon drin) – jede Ratsche schafft das. Boden: der Ring um
+  eine Fussmulde ca. 2,9 MPa (Boden mit Öffnungen trägt kaum, das Gerät steht auf den Füssen direkt am Rand). Wie fest man das Spannset anziehen darf, ist nicht geprüft.
 - Gummiband: Lage, Spannung und ob die 2-mm-Leisten reichen, nicht ausprobiert.
 - Wasser bei schräger Montage: nur die Lage der Löcher ist gerechnet, nicht ausprobiert.
 - Dass der Stamm bei Grenze 135° nicht ins Bild kommt: hängt vom Bildwinkel der Kamera ab – ausprobieren.

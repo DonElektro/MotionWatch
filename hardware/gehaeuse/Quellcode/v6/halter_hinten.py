@@ -17,6 +17,7 @@ Aufbau (Entscheide des Besitzers 09.12.2026, Skizze 4):
 - Gummiband der Haube (10 mm) quer bei y -40: je zwei Leisten aussen an der Wanne, Rinne unter dem Boden; die Streben
   enden vorne bei y -51 (Band läuft frei). Ganzer Halter symmetrisch zu x = 0 (ausser den Löchern für das Gerät).
   (Entscheide 09.12.2026 21:02–21:14)
+- Öffnungen im Wannenboden (22:09): symmetrisch, Ringe um Mulden / Löcher und die Bandrinne bleiben voll, Wasser läuft ab.
 - Spannset 35 mm: Schlitz 38 × 5 in jeder Strebe, direkt vor der Platte. Gurtweg: um den Stamm, aussen an der Auflage entlang,
   durch den Schlitz links, im Spalt zwischen Platte und Gerät quer, durch den Schlitz rechts, zurück um den Stamm.
 - Rundungen: Aussenkanten R3 (dünnere Wände: halbe Wanddicke), Innenecken R2, Fensterecken R5, Schlitze / Löcher mit runden
@@ -89,6 +90,9 @@ FUSS_Y = BAND_FREI[0] - LEISTE_T - 3.5  # Streben und Seitenblöcke enden vorne 
 RIPPEN_X = (0.0, -40.0, 40.0)           # Rippen im Spalt (Boden offen: Wasser läuft ab)
 RIPPE_B = 6.0
 ABLAUF_D = 6.0
+BODEN_STEG = 6.0                        # Öffnungen im Wannenboden (Besitzer 09.12. 22:09): Steg zu Rand / Mulden / Löchern / Rinne
+BODEN_RIPPEN_X = (0.0, -40.0, 40.0)     # Rippen im Boden hinten = Verlängerung der Rippen im Spalt (Kraftweg Platte -> Wanne)
+BODEN_RIPPE_B = 6.0
 ABLAUF = [(sx * (XI - 3.6), y) for sx in (-1, 1) for y in (YFI - 3.5, YBI + 3.5)]
 R_AUSSEN, R_INNEN, FASE = 3.0, 2.0, 0.6
 SEG = 32                                # Kreissegmente (Kugeln / Bögen)
@@ -219,6 +223,35 @@ def kehle_wanne():
     return ext_z(band, Z_FT - 0.5, Z_FT + R_INNEN) - rohr
 
 
+def boden_oeffnungen():
+    """Öffnungen im Wannenboden (2D, symmetrisch zu x = 0): leichter, Wasser läuft auch schräg ab. Voll bleiben: Ring um
+    jede Fussmulde, Streifen der Bandrinne (y -40), Ringe um Lautsprecher, DS18B20 und Stativschraube (auch gespiegelt,
+    damit der Boden symmetrisch bleibt), ein Steg am Rand entlang und die Rippen x 0 / ±40 hinten."""
+    st = BODEN_STEG
+    frei = rr(-XI, XI, YBI, YFI, 3.0).buffer(-st - R_INNEN, resolution=16)
+    voll = [Point(fx, fy).buffer(7.4 + st, resolution=24) for fx, fy in FEET]
+    voll.append(sbox(-XO, BAND_FREI[0] - st, XO, BAND_FREI[1] + st))
+    for sx in (1, -1):
+        voll.append(Point(sx * SPEAKER[0], SPEAKER[1]).buffer(SPEAKER[2] / 2 + st, resolution=32))
+        voll.append(Point(sx * TRIPOD[0], TRIPOD[1]).buffer(3.4 + st + 2.0, resolution=24))
+        voll.append(sbox(sx * DS_BOX[0], DS_BOX[2], sx * DS_BOX[1], DS_BOX[3]).buffer(st, resolution=16) if sx > 0 else
+                    sbox(-DS_BOX[1], DS_BOX[2], -DS_BOX[0], DS_BOX[3]).buffer(st, resolution=16))
+    for x in BODEN_RIPPEN_X:
+        voll.append(sbox(x - BODEN_RIPPE_B / 2, YBO, x + BODEN_RIPPE_B / 2, BAND_FREI[0]))
+    p = frei.difference(unary_union(voll))
+    p = p.buffer(-4.0, resolution=16).buffer(4.0, resolution=16)             # Ecken R4, Zipfel weg
+    return unary_union([g for g in getattr(p, "geoms", [p]) if g.area > 60.0])
+
+
+def boden_oeffnungen_3d(fase=1.0):
+    """durch den Boden, oben Fase 1 × 45° (unten macht bett_fase die 0,6)"""
+    p = boden_oeffnungen()
+    loch = ext_z(p, Z_BED - 1.0, Z_FT + 1.0)
+    kegel = mf.Manifold.cylinder(fase + 1.0, 0.001, fase + 1.0, 16)          # 45°
+    trichter = ext_z(p, Z_FT - fase - 0.005, Z_FT - fase + 0.005).minkowski_sum(kegel)
+    return loch + trichter
+
+
 def halter(bett=True):
     teile = []
     # Wanne: Boden + Rand (mit Seitenblöcken unter den Streben)
@@ -277,6 +310,7 @@ def halter(bett=True):
     weg.append(ext_x(rin, -XO - LEISTE_H - 2, XO + LEISTE_H + 2))
     for x, y, d in [(TRIPOD[0], TRIPOD[1], 6.8), (SPEAKER[0], SPEAKER[1], SPEAKER[2])]:
         weg.append(mf.Manifold.cylinder(1.0, d / 2, d / 2 + 1.0, SEG * 2).translate([x, y, Z_FT - 0.5]))
+    weg.append(boden_oeffnungen_3d())
     m = m - mf.Manifold.batch_boolean(weg, mf.OpType.Add)
     if bett:
         m = bett_fase(m)

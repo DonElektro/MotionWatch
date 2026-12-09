@@ -232,6 +232,28 @@ def band(m, me):
     return {"seite_max_x": round(float(np.abs(s[:, 0]).max()), 2), "rinne_mm": round(float(unten - h.Z_BED), 2), "asymmetrie_cm3": round(diff, 1)}
 
 
+def boden(m):
+    """Öffnungen im Wannenboden: Fläche, symmetrisch, Stege zu Mulden / Rinne / Löchern / Rand; Boden unter den Füssen voll"""
+    from shapely.geometry import Point
+    from shapely.affinity import scale
+    p = h.boden_oeffnungen()
+    sym = p.symmetric_difference(scale(p, xfact=-1, origin=(0, 0))).area
+    st = h.BODEN_STEG - 0.05
+    abst = {"Mulden": min(p.distance(Point(fx, fy).buffer(7.4)) for fx, fy in h.FEET),
+            "Rinne": p.distance(Point(0, h.BAND_Y).buffer(0.01).union(
+                __import__("shapely.geometry", fromlist=["box"]).box(-h.XO, h.BAND_FREI[0], h.XO, h.BAND_FREI[1]))),
+            "Lautsprecher": p.distance(Point(h.SPEAKER[0], h.SPEAKER[1]).buffer(h.SPEAKER[2] / 2)),
+            "Stativ": p.distance(Point(*h.TRIPOD).buffer(3.4)),
+            "Rand": p.distance(h.rr(-h.XO, h.XO, h.YBO, h.YFO, 6.0).difference(h.rr(-h.XI, h.XI, h.YBI, h.YFI, 3.0)))}
+    ok(sym < 1.0 and all(v >= st for v in abst.values()),
+       "Boden: Öffnungen %.0f cm² in %d Stück, symmetrisch (Abweichung %.1f mm²), Stege mindestens %s"
+       % (p.area / 100, len(getattr(p, "geoms", [p])), sym, ", ".join("%s %.1f" % (k, v) for k, v in abst.items())))
+    # Boden unter den Füssen voll (Muldenboden): Punkte in jeder Mulde 1 mm über dem Bett sind im Halter
+    pts = np.array([[fx + dx, fy + dy, h.Z_BED + 1.0] for fx, fy in h.FEET for dx in (-3, 0, 3) for dy in (-3, 0, 3)])   # Ablaufloch schneidet den Rand an
+    ok(drinnen(m, pts).all(), "Boden unter allen 4 Fussmulden voll, nur am Rand vom Ablaufloch angeschnitten (Gerät liegt sicher auf)")
+    return {"oeffnungen_cm2": round(p.area / 100, 1), "stege_mm": {k: round(v, 1) for k, v in abst.items()}}
+
+
 def festigkeit():
     """grob: Gerät 1,2 kg (Schätzung ~1,0 kg: Druckteile ~0,39 kg + Akkus 4 × 21700 ~0,27 kg + Pi/X1206/Servos/Kameras/
     Alu-Klotz/Kabel ~0,3 kg), Faktor 5. Schwerpunkt Mitte Unterteil (y -40, z -105)."""
@@ -249,11 +271,16 @@ def festigkeit():
     # Schlitz-Steg: Gurt drückt auf den Rand vor der Platte (in der Schicht-Ebene), 3,5 mm + Platte dahinter
     # Boden: Gerät auf 4 Füssen, Wanne trägt über die Seitenblöcke; Schicht-Haftung senkrecht: Querkraft in der Strebe
     tau = (F / 2) / (W * hh)
+    # Boden mit Öffnungen: das Gerät steht auf 4 Füssen in den Mulden direkt am Rand; der Boden trägt kaum (Rand 10 × 3 und
+    # Seitenblöcke tragen). Schlechtester Fall: eine Fussmulde hängt nur am Ring (Steg 6 mm, 5 dick) an zwei Seiten am Rand
+    ring = (F / 4) * 10.0 / (2 * 6.0 * 5.0 ** 2 / 6)    # Last je Fuss, Hebel 10 mm, zwei Stege 6 × 5
+
     res = {"last_N": round(F, 1), "moment_Nm": round(M / 1000, 2), "biegung_strebe_MPa": round(sig, 2),
-           "schub_quer_zu_schichten_MPa": round(tau, 3), "gurtkraft_noetig_N": round(T, 0),
+           "schub_quer_zu_schichten_MPa": round(tau, 3), "boden_ring_MPa": round(ring, 2), "gurtkraft_noetig_N": round(T, 0),
            "asa_MPa": {"in_schicht": 35, "quer_zu_schichten": 15}}
-    ok(sig < 3.0 and tau < 1.0, "Festigkeit grob (1,2 kg × 5 = %.0f N): Biegung Strebe %.2f MPa, Schub quer zu den Schichten %.3f MPa "
-       "(ASA ca. 35 / 15 MPa); Spannset muss %.0f N halten (beide Seiten zusammen, Faktor 5 drin)" % (F, sig, tau, T))
+    ok(sig < 3.0 and tau < 1.0 and ring < 5.0, "Festigkeit grob (1,2 kg × 5 = %.0f N): Biegung Strebe %.2f MPa, Schub quer zu den Schichten %.3f MPa, "
+       "Boden-Ring um eine Mulde %.1f MPa (ASA ca. 35 / 15 MPa); Spannset muss %.0f N halten (beide Seiten zusammen, Faktor 5 drin)"
+       % (F, sig, tau, ring, T))
     return res
 
 
@@ -376,7 +403,7 @@ def main():
     me = h.to_trimesh(m)
     dev = h.geraet()
     erg = {"masse": h.masse(m), "bauraum": bauraum(me), "kollision": kollision(m, me, dev), "bewegt": bewegt(dev),
-           "haube": haube(m, hpfad), "baeume": baeume(me), "ueberhang": ueberhang(me), "oeffnungen": oeffnungen(me), "band": band(m, me),
+           "haube": haube(m, hpfad), "baeume": baeume(me), "ueberhang": ueberhang(me), "oeffnungen": oeffnungen(me), "band": band(m, me), "boden": boden(m),
            "festigkeit": festigkeit(), "fehler": FEHLER}
     print("Masse:", json.dumps(erg["masse"], ensure_ascii=False))
     if "--json" in args:
