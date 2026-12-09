@@ -1,13 +1,30 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-09 03:50",
+ "generated": "2026-12-09 04:01",
  "versions": [
+  {
+   "version": "4.60.0",
+   "file": "webcam_bewegung_4_60_0.py",
+   "url": "",
+   "sha256": "aad0a08085774ced4e2a060dfee41890e795f94cadcb5323b9a523b74aad1c87",
+   "date": "2026-12-09 03:58",
+   "notes": "Werkstatt: nur noch Gehäuse v6 sichtbar (v5-Reste entfernt), Einkaufsliste nach Rechner / Kopf / Vorne / Licht … geordnet",
+   "size": 4019367,
+   "sig": "a251e97d5bcddd3c04ba744a505ab52f05d0bd79e1a444d95ccfccf7e001396f762d0766532b126dfa6c848abe4dd3d2d7aca8443c734e3d3f02b56c4bf65102",
+   "data": {
+    "file": "moveeye_daten_4_60_0.zip",
+    "url": "",
+    "sha256": "c2a90527b55fac748bf8616e204bbcfe43c29c03ce65235201f114d8454220aa",
+    "size": 21633101,
+    "sig": "75e6757f69073ea882005fa9790eae5843e45079f40e9466680b49da58a9e5890eae0ae1364767b870eeaedf1bc0b128388bbe7f5e90f21286573f6d60492308"
+   }
+  },
   {
    "version": "4.59.0",
    "file": "webcam_bewegung_4_59_0.py",
    "url": "",
    "sha256": "af557e4471e55d6ae4a5fe1f97b46d49ed548ba1dc8d63556bc48e9b0a3242d8",
-   "date": "2026-12-09 03:47",
+   "date": "2026-12-09 03:53",
    "notes": "Claude im Chat: ganzer Rucksack lesbar, Schreiben nach Rückfrage",
    "size": 4019588,
    "sig": "304e9bbc29271533426e267bd4bb130adf5e006101a6131b65e87e4f56179b5f49d393678462d9553379746ddb76df34f1def4c8afc95461f37a38fc0c0c1004",
@@ -24,7 +41,7 @@
    "file": "webcam_bewegung_4_58_0.py",
    "url": "",
    "sha256": "23bcc94bca1c3e7ced1aafaac5b7ed7320c077d982cda47c3c917d28bfa967c7",
-   "date": "2026-12-09 03:42",
+   "date": "2026-12-09 03:53",
    "notes": "Push: Nachrichten nach Themen sortiert (Alarm, Info, Gerät, Claude)",
    "size": 4019369,
    "sig": "a25350d8fceac60ab6a0f13aa6adb933736b5d6705762ce81c15d8a025ab67e608043d9268dc401bff10781ffb19e0674220da9b66789dcc39c3028fec12cd04",
@@ -136,23 +153,6 @@
     "sha256": "93ac44c9781e377ca3f74c33d43d3e24538e3afb076a8b988af5d6455c3e8d36",
     "size": 21427098,
     "sig": "93f9d921e6ac224f488c4a7928115d47c5a2b97a645534a32e508561eabe93ca7d67fb679c8aea22f79a0523ee3705d16f6c083aa5baf86103de6c11833fe808"
-   }
-  },
-  {
-   "version": "4.49.0",
-   "file": "webcam_bewegung_4_49_0.py",
-   "url": "",
-   "sha256": "33e406a404c9094548d1fdfc367c13d994edb8eba63683f7ee869c3e2781c0e3",
-   "date": "2026-12-08 09:51",
-   "notes": "Chat mit Claude: Bilder und Videos direkt im Chat (Rucksack, Ordner Claude, Aufnahmen, Kamera), Fragebogen-Karte mit Auswahl, Los und Schlussfrage; Roboter: zeigt Bilder und stellt Fragen, Antwort per Stimme oder Antippen; Guthaben-Balken im Chat und in der Statusleiste",
-   "size": 4007306,
-   "sig": "244fe9a8f308eaffbb031ed457da6ae020a5a46cb44602dfe88f7ee0d3c53b05c7fa289b7fe2b14e470656d9df3ed4d92b8c6f82edaa61e3c230b0907b26720d",
-   "data": {
-    "file": "moveeye_daten_4_49_0.zip",
-    "url": "",
-    "sha256": "4e75a66e190f39e189fc648c5e14eb70b9a47846c7b3d761a1bf6710c813f182",
-    "size": 21409265,
-    "sig": "56fd4737ab5b07ab57157a6b156eec47986159a5d2aef00e29026572acf0f0a3b0bcb0063c510d6c0f73b8bf5c0e3c19864d68ac8a98086e303fdbb12aeb7f0a"
    }
   },
   {
