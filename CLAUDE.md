@@ -71,6 +71,15 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
   - Einstellungen sind schema-basiert: `CFG` (Standardwerte) + `TOGGLES` / `SLIDERS` / `TEXTS` + Abschnitt in `SECTIONS`,
     Web-Gruppen in `GROUPS` (JS), Fenster-Gruppen in `TK_GROUPS`. Übersetzungen im Python-Wörterbuch `DE` (Fenster + Server).
   - Einstellungen bleiben bei neuen Versionen erhalten (`~/.config/motionwatch/`); `VOLATILE` wird nie geladen.
+  - **Untermenüs: eine Hülle** (Besitzer 09.12.2026): Jedes neue Untermenü/Unterseite im Web nutzt die gemeinsame
+    Unterseiten-Hülle (Einstellung «Unterseiten»: Ganze Seite / Von unten / Mitte / Von der Seite) mit Symbol + Titel oben links
+    und rundem × oben rechts; keine eigene Hülle, kein eigenes Vollbild, kein «‹ Zurück» als Ersatz. Vollbild nur bei «Ganze
+    Seite». Im Code: `window.MWFX` in Teil 639zzzzx (`UF_JS`): Zeilen in Mehr und ihren Seiten (`a.mi`, `a.tli`, `a.tz-row`,
+    `a.tz-card`, Links eine Ebene tiefer) öffnen von selbst im Rahmen; Bereiche in einer Seite mit
+    `MWFX.level(el, {ic, title, back, hide})` (in einem offenen Fenster eine Ebene, × = ein Schritt zurück; sonst wird `el`
+    selbst zum Fenster); Inhalt auf Abruf mit `MWFX.panel({ic, title})`; Einstellungs-Abschnitte über `#ms-page` (Teil 639zzzg).
+    Der Test `werkzeuge/untermenues_wie_radio_test.py` prüft jedes Untermenü (sammelt sie selbst: Zeilen `.mi`, `.tli`,
+    `.tz-row`, `a.tz-card` und jeder Knopf / Link mit «›» am Ende).
 - Anleitung (`HELP_PAGE`, Abschnitte `<section id=…>` DE und EN) bei neuen Funktionen ergänzen.
 
 ## Versionierung: drei Spuren (Entscheid des Besitzers 03.11.2026, gilt bis zum Zusammenführen)

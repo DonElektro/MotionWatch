@@ -8,6 +8,8 @@ TOOLS_PAGE = r"""<!doctype html>
 main.tools{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;max-width:1240px;margin:0 auto;padding:20px 16px 40px;align-items:start}
 main.tools.solo{grid-template-columns:minmax(0,1fr);max-width:900px}main.tools.solo .tlist,main.tools.solo .thd .back{display:none!important}
 main.tools.solo .tpane{display:block!important}
+main.tools.fx-lv{display:block;max-width:720px}main.tools.fx-lv .tlist{position:static;max-height:none;overflow:visible}
+main.tools.fx-lv .tpane{display:block!important;height:0;overflow:visible}main.tools.fx-lv section.tool:not(.fx-win){display:none!important}
 .tlist{position:sticky;top:76px;display:flex;flex-direction:column;gap:1px;max-height:calc(100vh - 96px);overflow:auto;padding-right:2px}
 .tm{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px;background:var(--panel)}
 .tm.on{border-color:var(--yel)}
@@ -1030,26 +1032,37 @@ Object.assign(I18N.de, {"Reference scan": "Referenz-Scan", "Set up": "Aufstellen
   "No report yet - press «Compare now».": "Noch kein Bericht – «Jetzt vergleichen» drücken.", "by hand": "von Hand", "night test": "Nacht-Test", "armed": "beim Einschalten des Schutzes", "simulator": "vom Simulator", "window": "im Fenster",
   "reference saved": "Referenz gespeichert", "report ready": "Bericht fertig", "stopped": "abgebrochen", "no picture from the camera": "kein Bild von der Kamera",
   "a scan is already running": "es läuft schon ein Scan", "no camera": "keine Kamera", "no reference yet - scan first": "noch keine Referenz – zuerst scannen"});
+// 09.12.2026 (owner, «alle Untermenüs wie Radio»): a tool opens in the shell of 639zzzzx (MWFX.level) - symbol + title top left,
+// the round ✕ top right, the style of «Unterseiten»; the list stays (no side-by-side panes any more). Without the shell: as before.
+let TLV = null;
+const tlvOn = () => !window.MW_SOLO && !!(window.MWFX && MWFX.level);
+function tlvShut() { if (TLV) { const o = TLV; TLV = null; o.close(); } }
 function pick(k, push) {
   if (!document.getElementById("c-" + k)) k = "net";
   if (SEL === "focus" && k !== "focus" && FON) focusToggle();
   SEL = k;
   document.querySelectorAll("section.tool").forEach(x => x.hidden = x.dataset.k !== k);
   document.querySelectorAll(".tli").forEach(x => x.classList.toggle("on", x.dataset.k === k));
-  document.body.classList.add("picked");
+  if (tlvOn()) {
+    document.querySelector("main.tools").classList.add("fx-lv"); tlvShut();
+    const sec = document.getElementById("c-" + k), row = document.querySelector('.tli[data-k="' + k + '"]'), h = sec.querySelector(".tht h2");
+    TLV = MWFX.level(sec, {ic: (row && row.querySelector("svg.tico")) || (sec.querySelector(".tht svg.tico")) || "🧰", title: h ? h.textContent.trim() : (row ? row.textContent.trim() : k),
+                           back: () => showList(), hide: [sec.querySelector(".thd .back"), sec.querySelector(".tht")], ret: row});
+  } else document.body.classList.add("picked");
   if (window.MW_SOLO) return;
   try { localStorage.setItem("mw-tool-sel", k); } catch (e) {}
   if (push !== false && location.hash !== "#" + k) history.pushState(null, "", "#" + k);
-  if (matchMedia("(max-width:760px)").matches) scrollTo(0, 0);
+  if (!TLV && matchMedia("(max-width:760px)").matches) scrollTo(0, 0);
 }
-function showList() { document.body.classList.remove("picked"); if (location.hash) history.pushState(null, "", location.pathname); }
-addEventListener("popstate", () => { const h = location.hash.slice(1); if (h) pick(h, false); else document.body.classList.remove("picked"); });
+function showList() { tlvShut(); document.body.classList.remove("picked"); if (location.hash) history.pushState(null, "", location.pathname); }
+addEventListener("popstate", () => { const h = location.hash.slice(1); if (h) pick(h, false); else { tlvShut(); document.body.classList.remove("picked"); } });
 fetch("/api/dev", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok && j.dev && j.dev.on) { const e = document.getElementById("t-dev"); if (e) e.style.display = ""; } }).catch(() => {});
 (function () { let k = location.hash.slice(1);
   if (window.MW_SOLO) { pick(window.MW_SOLO, false); return; }
   if (k === "party") { location.replace("/party"); return; }               // the game corner has its own tab now
   if (k === "party" || !k) { try { k = localStorage.getItem("mw-tool-sel") || ""; } catch (e) {} if (k === "party") k = ""; }
-  if (location.hash || !matchMedia("(max-width:760px)").matches) pick(k || "net", false);
+  if (location.hash) addEventListener("DOMContentLoaded", () => pick(k || "net", false));   // (after the shell script of 639zzzzx)
+  else if (!matchMedia("(max-width:760px)").matches) addEventListener("DOMContentLoaded", () => { if (!tlvOn()) pick(k || "net", false); else document.querySelector("main.tools").classList.add("fx-lv"); });
   else { SEL = k || "net"; document.querySelectorAll("section.tool").forEach(x => x.hidden = x.dataset.k !== SEL); } })();
 function sum(k, text, cls) { const e = $("#s-" + k); if (!e) return; e.textContent = PLAIN(text); const d = $("#d-" + k); if (d) d.className = "tdot" + (cls ? " " + cls : ""); }
 function drawSums() {

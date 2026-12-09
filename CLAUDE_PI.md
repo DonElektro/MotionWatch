@@ -40,6 +40,9 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
 - Bauen: `python3 werkzeuge/bauen.py` (setzt `quelle/` zusammen, schreibt auch `LANDKARTE.md`). **Keine neue Nummer**
   (`--neue-version`) – das macht der Integrator beim Release.
 - Webseite **und** Fenster (Tkinter) anpassen, wenn es beide gibt; gleiches Aussehen wie im Simulator, wo es das Element dort gibt.
+- Jedes neue Untermenü im Web nutzt die gemeinsame Unterseiten-Hülle (`MWFX`, Teil 639zzzzx: `MWFX.level` / `MWFX.panel`,
+  Zeilen `.mi` / `.tli` / `.tz-row`): Symbol + Titel oben links, rundes × oben rechts, Stil nach «Unterseiten»; kein eigenes
+  Vollbild, kein «‹ Zurück» als Ersatz (Test `werkzeuge/untermenues_wie_radio_test.py`).
 
 ## Sprachen und Schreibweise
 

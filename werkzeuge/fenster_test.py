@@ -8,7 +8,8 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13, 
   3. Wischen: «Von unten» Titelzeile nach unten = zu, im Inhalt nicht; «Von der Seite» nach rechts = zu; «Mitte» am Titel nach unten
   4. tabOpen bei offenem Fenster: der Inhalt wechselt, kein zweites Fenster (kein neuer Eintrag im Verlauf, Zurück = zu)
   5. die Wahl: Einstellungen → Darstellung & Sprache → «Unterseiten» (Zustand, vier Knöpfe, gemerkt pro Gerät, das offene Fenster
-     wechselt sofort); «Ganze Seite» = wie bisher
+     wechselt sofort); «Ganze Seite» = über den ganzen Bildschirm wie das Radio (Besitzer 09.12.2026, «alle Untermenüs wie Radio»;
+     jedes Untermenü prüft werkzeuge/untermenues_wie_radio_test.py)
   6. Schutz und Verlauf: Fenster; Live: keine Zeilen (Gehtest unter Einstellungen → Erkennung: Fenster)
   7. Mehr → Radio: Rahmen mit ?fenster=1, ohne Kopf / «‹ Mehr» / doppelten Titel, #f=…; ✕, Zurück; ein Link, der die Seite verlässt,
      öffnet in der Hauptseite; /radio direkt = ganze Seite; /more#f=/radio öffnet das Fenster; spielt Ton, bleibt der Rahmen beim
@@ -56,7 +57,7 @@ FR = """() => { const w = document.getElementById('fx-frame'), f = w && w.queryS
     i = {src: f.contentWindow.location.pathname + f.contentWindow.location.search, cls: d.documentElement.classList.contains('mw-fenster'),
          header: v(d.querySelector('header')), back: v(d.querySelector('main a[href="/more"]')), h2: v(d.querySelector('main h2'))}; } catch (e) {}
   return {open: !!(w && w.classList.contains('fx-win')), cls: w ? [...w.classList].filter(c => /^fx-(bottom|mid|side|full)$/.test(c)).join('') : '',
-          title: w ? (w.querySelector('.fx-bar b') || {}).textContent : '', hash: location.hash, path: location.pathname, inner: i,
+          title: w ? (((w.querySelector('.fx-bar .fx-ic') || {}).textContent || '') + ' ' + ((w.querySelector('.fx-bar b') || {}).textContent || '')).trim() : '', hash: location.hash, path: location.pathname, inner: i,
           parked: !!document.querySelector('.fx-park'), dim: !!document.getElementById('fx-dim')}; }"""
 
 
@@ -224,8 +225,9 @@ def main():
             pruef(st == "Von unten" and pg.evaluate("() => MWFX.mode()") == "bottom", "nach dem Neuladen: «Von unten» (%s)" % st)
             pruef('"mw-sheet"' in get("/settings"), "pro Gerät: mw-sheet in der Liste der Geräte-Schlüssel (wird nicht auf den Pi kopiert)")
             setze("full"); zeile("sec:Updates"); w = W()
-            pruef(not w["win"] and w["pg"] and w["sub"] and not w["dim"] and w["x"].startswith("‹"), "«Ganze Seite»: wie bisher (%s)" % w)
+            pruef(w["win"] and w["cls"] == "fx-full" and w["sub"] and w["x"] == "✕", "«Ganze Seite»: das Fenster über den ganzen Bildschirm wie das Radio (%s)" % w)
             pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
+            pruef(not W()["win"], "«Ganze Seite»: ✕ schliesst")
             setze("mid")
             # 6. Schutz, Verlauf: window; Live: as before
             for path, name in (("/protect", "Schutz"), ("/recordings", "Verlauf")):

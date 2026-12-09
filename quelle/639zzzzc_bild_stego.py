@@ -641,11 +641,25 @@ STEGO_UI = r"""
     var q1 = $("#tz-qt1"); if (q1 && q1.textContent && q1.textContent !== "…") rowFiles._sub.textContent = q1.textContent;
   }).observe(subFiles, {subtree: true, childList: true, characterData: true});
   // --- Ansichten umschalten (Hash hält alte Tiefenlinks am Leben) ---
-  function show(v) { hub.hidden = v !== ""; subFiles.hidden = v !== "dateien"; subMsg.hidden = v !== "botschaft";
-    try { window.scrollTo(0, 0); } catch (e) {} }
-  function go(v) { if ((location.hash.slice(1) || "") === v) show(v); else location.hash = v ? "#" + v : "#"; }
+  // 09.12.2026 (owner, «alle Untermenüs wie Radio»): «Dateien» / «Botschaft im Bild» open in the shell of 639zzzzx (MWFX.level):
+  // symbol + title top left, the round ✕ top right, the style of «Unterseiten»; «‹ Zurück» only without the shell
+  var lvl = null, lvlV = "";
+  function shell(v) {
+    if (!window.MWFX || !MWFX.level) return;
+    if (lvl && lvlV !== v) { var o = lvl; lvl = null; lvlV = ""; o.close(); }
+    if (!v || lvl) return;
+    var el = v === "dateien" ? subFiles : subMsg;
+    lvl = MWFX.level(el, {ic: v === "dateien" ? "📁" : "🔏", title: v === "dateien" ? key("Files") : key("Message in a picture"),
+                          back: function () { go(""); }, hide: [el.querySelector(":scope > .tz-back")]});
+    lvlV = lvl ? v : "";
+  }
+  function show(v) { subFiles.hidden = v !== "dateien"; subMsg.hidden = v !== "botschaft"; shell(v);
+    var own = !!(lvl && lvl.body);                              // its own window over the hub: the hub stays behind it
+    hub.hidden = v !== "" && !own; if (!own) { try { window.scrollTo(0, 0); } catch (e) {} } }
+  function go(v) { if ((location.hash.slice(1) || "") === v) show(v); else if (window !== window.top) location.replace(location.pathname + location.search + "#" + v); else location.hash = v ? "#" + v : "#"; }   // (in a window: no steps in the history)
   function applyHash() { var v = (location.hash || "").replace(/^#/, ""); show(v === "dateien" || v === "botschaft" ? v : ""); }
   window.addEventListener("hashchange", applyHash);
+  window.addEventListener("load", function () { if (location.hash.length > 1 && !lvl) applyHash(); });   // (the shell script comes later)
   // beim Ziehen von Dateien automatisch zur Unterseite «Dateien»
   ["dragenter", "dragover"].forEach(function (ev) { window.addEventListener(ev, function () { if (subFiles.hidden) go("dateien"); }); });
   // --- die Seite «🔏 Botschaft im Bild» ---

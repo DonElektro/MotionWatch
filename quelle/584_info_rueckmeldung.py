@@ -197,8 +197,12 @@ FBX_JS = r"""
   const BOX = "background:var(--panel,#111822);color:var(--txt,#e8eef5);border:1px solid var(--line,#1f2b3a);border-radius:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:16px;box-sizing:border-box";
   const FIELD = "width:100%;box-sizing:border-box;background:var(--field,#0c121a);color:var(--txt,#e8eef5);border:1px solid var(--line,#1f2b3a);border-radius:10px;padding:10px;font:inherit";
   const MUT = "color:var(--mut,#8b9bb0);font-size:13px;line-height:1.45";
-  function overlay(id) {
+  function overlay(id, ic, title) {
     let ov = document.getElementById(id); if (ov) ov.remove();
+    // 09.12.2026 (owner, «alle Untermenüs wie Radio»): in the shell of 639zzzzx (symbol + title top left, round ✕ top right,
+    // the style of «Unterseiten»); without it (or with another window open) the dialog as before
+    const P = ic && window.MWFX && MWFX.panel ? MWFX.panel({ic: ic, title: title}) : null;
+    if (P) { const pb = E("div", "padding:2px 0 8px"); pb.id = id; P.body.appendChild(pb); return [{remove: () => P.close()}, pb, true]; }
     ov = E("div", "position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px");
     ov.id = id; ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); });
     const b = E("div", BOX); b.setAttribute("role", "dialog"); b.setAttribute("aria-modal", "true"); ov.appendChild(b); document.body.appendChild(ov);
@@ -216,11 +220,11 @@ FBX_JS = r"""
   // ---- A) the one feedback dialog ----
   window.mwFeedback = function (opt) {
     opt = opt || {};
-    const [ov, c] = overlay("fbx-ov");
+    const [ov, c, inShell] = overlay("fbx-ov", "💬", T("Feedback to the developer"));
     const ord = opt.kind === "order" && FK && FK.texts;
     let kind = opt.kind === "order" && !ord ? "idea" : (opt.kind || "idea"), stars = 0, pkg = PK(opt.pkg).id;
-    c.append(E("h3", "margin:0 0 4px", "💬 " + T("Feedback to the developer")),
-             E("div", MUT, T("Errors, wishes, praise, questions - everything helps. The message is sent anonymously: no name, no address, unless you write one.")));
+    if (!inShell) c.append(E("h3", "margin:0 0 4px", "💬 " + T("Feedback to the developer")));
+    c.append(E("div", MUT, T("Errors, wishes, praise, questions - everything helps. The message is sent anonymously: no name, no address, unless you write one.")));
     const kinds = [["bug", "🐞 " + T("Error")], ["idea", "💡 " + T("Wish")], ["praise", "⭐ " + T("Praise")], ["question", "❓ " + T("Question")]];
     if (ord) kinds.push(["order", (FK.emoji || "🛒") + " " + FT("topic")]);   // only when opened from «Fertig bestellen (Anfrage)»
     c.appendChild(seg(kinds, kind, v => { kind = v; paintOrd(); }));
@@ -282,7 +286,7 @@ FBX_JS = r"""
   };
   // ---- B) «About MoveEye» ----
   window.mwAbout = async function () {
-    const [ov, c] = overlay("fbx-about");
+    const [ov, c] = overlay("fbx-about", "ℹ️", T("About MoveEye"));
     c.appendChild(E("div", MUT, "…"));
     let j = null; try { j = await (await fetch("/api/about?lang=" + L(), {cache: "no-store"})).json(); } catch (e) {}
     c.textContent = ""; if (!j || !j.ok) { c.appendChild(E("div", MUT, "⚠")); return; }

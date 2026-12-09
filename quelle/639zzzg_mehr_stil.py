@@ -2297,8 +2297,9 @@ MS_JS = r"""<script>
   }
   // ---- one page per topic: the part moves into #ms-page and back to its place ---------------------------------------------
   let mark = null;
-  // 639zzzzx (owner 15.11.2026): with «From below / Middle / From the side» #ms-page is a window over the list (Live and Sim: page)
-  const fxOn = () => PAGE !== "live" && PAGE !== "sim" && !!(window.MWFX && MWFX.on && MWFX.on());
+  // 639zzzzx (owner 15.11.2026): #ms-page is a window over the list; 09.12.2026 (owner, «alle Untermenüs wie Radio»): in every style,
+  // «Ganze Seite» = the whole screen, also on the Sim tab - symbol + title top left, the round ✕ top right (Live: no rows)
+  const fxOn = () => PAGE !== "live" && !!(window.MWFX && MWFX.on && MWFX.on());
   function open(row, push) {
     const el = row.href ? null : target(row.id); if (!el) return;
     const was = !!cur, fx = fxOn() || page.classList.contains("fx-win");
@@ -2307,6 +2308,7 @@ MS_JS = r"""<script>
     if (page.parentNode !== host) host.appendChild(page); if (hideBox.parentNode !== host) host.appendChild(hideBox);
     cur = row; mark = document.createComment("ms"); el.before(mark);
     page.lastChild.appendChild(el); page.querySelector("#ms-bar b").textContent = row.b.textContent || titleOf(el);
+    if (window.MWFX && MWFX.head) MWFX.head(page.querySelector("#ms-bar"), row.i.firstChild || iconOf(el), null);
     if (el.tagName === "DETAILS") { el.dataset.msWasOpen = el.open ? "1" : ""; el.open = true; }
     el.hidden = false; document.body.classList.add("ms-sub");
     if (fx) MWFX.show(page, {bar: page.querySelector("#ms-bar"), x: page.querySelector("#ms-back"), ret: row.r, close: () => page.querySelector("#ms-back").onclick()});

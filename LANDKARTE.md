@@ -10,7 +10,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1837 Zeilen
+### `000_kopf_aenderungen.py` · 1839 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 
 ### `010_grundlagen.py` · 149 Zeilen
@@ -639,7 +639,7 @@ zusätzliche Kameras.
 ### `450_web_gemeinsam.py` · 246 Zeilen
 Web: gemeinsames Aussehen (CSS), Bluetooth-Teil.
 
-### `460_web_werkzeugseite.py` · 1173 Zeilen
+### `460_web_werkzeugseite.py` · 1186 Zeilen
 Web: Seite Werkzeuge.
 
 ### `470_web_simulatorseite.py` · 1616 Zeilen
@@ -984,7 +984,7 @@ Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Ser
 - Einstellungen: `kopf_on`, `kopf_alarm`, `kopf_deter_aim`, `kopf_return`, `kopf_park`, `kopf_glance`, `kopf_save`, `kopf_walk`, `kopf_tamper_look`, `kopf_ov_on`, `kopf_ov_calib`, `cont_set_mid`, `kopf_round_dwell`, `kopf_return_s`, `kopf_park_pan`, `kopf_park_tilt`, `kopf_glance_min`, `kopf_night_from`, `kopf_night_to`, `kopf_wild_photo_s`, `kopf_ov_offset`, `kopf_ov_fov`, `cont_dps`, `kopf_wild`, `kopf_ov`, `servo_kind`, `kopf_round`
 - nutzt: 162_kopf_auto (kopf_ignored, kopf_may, kopf_pan_add, kopf_patrol_plan …); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 200_erkennung_videoquellen (source_label); 536_web_live_ansicht (live_has_head)
 
-### `584_info_rueckmeldung.py` · 565 Zeilen
+### `584_info_rueckmeldung.py` · 569 Zeilen
 Rückmeldung von überall (💬 auf jeder Seite, Fenster, Simulator; Art, Sterne, Bildschirmfoto) und «Über MoveEye» (Geschichte, Entwickler, Zeitleiste, Zahlen).
 - Funktionen: `info_numbers`, `_fbx_n`, `about_info`, `_fbx_jpg`, `feedback_shot`, `fbx_web_shot`, `render_page`, `_fbx_esc`, `fbx_tx`, `fbx_ui_js`, `fbx_routes`, `_fbx_tk_feedback`, `_fbx_tk_about`, `_fbx_tk_ver_tap`, `fbx_selftest`
 - Routen: `/fbx/ui.js`, `/api/about`, `/api/fbx/status`, `/api/fbx/flush (POST)`, `/api/fbx/test (POST)`, `/api/fbx/shot.jpg`
@@ -1686,7 +1686,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - nutzt: 639zzz_morse (MorseAudio, _morse_audio_chunk, morse_beep_chunks, morse_clean …); 250_klatschen_bluetooth_ton (AudioMonitor); 639zzzi_mehrton (mfsk_clean)
 - genutzt von: 4 Teilen
 
-### `639zzzg_mehr_stil.py` · 2762 Zeilen
+### `639zzzg_mehr_stil.py` · 2764 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Funktionen: `ms_tx`, `_sk_tv_de`, `render_page`, `ms_selftest`, `_mst`, `_ms_tk_servo`, `_ms_tk_batt`, `_ms_tk_updates`, `_ms_tk_push`, `ms_tk_title`, `ms_tk_state`, `_ms_tk_rows`, `_ms_fill`, `_ms_paint`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
 - nutzt: 130_scharf_profile_modi (simple_hidden)
@@ -1781,7 +1781,7 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - nutzt: 066_alarm_extras (alx_base, alx_ntfy_actions, alx_telegram_markup)
 - genutzt von: 2 Teilen
 
-### `639zzzzc_bild_stego.py` · 880 Zeilen
+### `639zzzzc_bild_stego.py` · 894 Zeilen
 «🔏 Botschaft im Bild» im «Digitalen Rucksack» – Steganographie: einen geheimen Text in ein Foto legen (verschlüsselt, als LSB in den RGB-Kanälen, Pixel-Reihenfolge vom Schlüssel abhängig). Gleiche Rechnung wie das Modul funk/stego.js.
 - Funktionen: `_bild_pbkdf2`, `_bild_sub_nonce`, `_bild_mac_keys`, `_bild_keystream`, `_bild_hmac_enc`, `_bild_hmac_dec`, `_bild_pack`, `_bild_unpack`, `_bild_positions`, `_bild_slot_count`, `bild_capacity`, `_bild_embed`, `_bild_reader`, `_bild_load_rgba`, `_bild_save_png`, `bild_hide_image`, `bild_reveal_image`, `bild_selftest`
 - Klassen: `BildCapacity` (1 Methoden), `_BildPrng` (3 Methoden)
@@ -2079,7 +2079,7 @@ Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die 
 - Funktionen: `labfb_norm`, `labfb_origin_ok`, `labfb_visitor`, `labfb_rate_ok`, `labfb_clean`, `labfb_take`, `labfb_routes`, `_labfb_host_routes`
 - nutzt: 370_rueckmeldung_teilen_abschreckung (feedback_send); 639zzzzw_host_demo (host_routes)
 
-### `639zzzzx_fenster.py` · 491 Zeilen
+### `639zzzzx_fenster.py` · 585 Zeilen
 Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt.
 - Funktionen: `uf_tx`, `uf_help`, `render_page`, `_uf_selftest`
 
@@ -2593,6 +2593,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `trinkwasser_test.py` – MoveEye: Test der OSM-Pakete «💧 Trinkwasser» und «🏕 Draussen» (Teil 639zzzzzwt, werkzeuge/osm_pakete/paket.py).
 - `uebergabe_test.py` – Übergaben («Handshakes») – Tests, die je eine Schwachstelle nachstellen (Auftrag des Besitzers 07.12.2026,
 - `ui_gemeinsam_test.gd` – Test der gemeinsamen Menü-Datei im Simulator (P1, ohne Bild): res://ui_gemeinsam.json gegen main.gd (Gruppen, IDs,
+- `untermenues_wie_radio_test.py` – Alle Untermenüs wie Radio (Besitzer 09.12.2026): EINE Hülle für jedes Untermenü im Web.
 - `untersuchen_test.py` – Test «🔍 Untersuchen» (MoveEye Teil 639zze) – ohne Kamera, ohne echte Modelle:
 - `update_neustart_test.py` – Update und Neustart: kommt die Webseite nach dem Update wieder? (Besitzer 13.11.2026: «Seit den letzten zwei Updates ist
 - `update_uebergang_test.py` – Übergangs-Test: ein Gerät mit einer alten MoveEye holt die neue Version über eine lokale HTTPS-Update-Quelle
@@ -2629,7 +2630,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 
 ## simulator3d/ – MoveEye Sim (Godot)
 
-Ordner: `anhang/`, `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, `modelle/`, `pakete/`, `pruefnaechte/`, `schrift/`, `scripts/`, `shaders/`, `spielwege/`, `texturen/`
+Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, `modelle/`, `pakete/`, `pruefnaechte/`, `schrift/`, `scripts/`, `shaders/`, `spielwege/`, `texturen/`
 
 ### simulator3d/scripts/
 

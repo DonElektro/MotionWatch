@@ -1,6 +1,10 @@
 #@ MoveEye – Teil 639zzzzx: Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (15.11.2026):
+#   - 09.12.2026 (Besitzer, «alle Untermenüs wie Radio»): EINE Hülle für jedes Untermenü - Symbol + Titel oben links, rundes ✕
+#     oben rechts; «Ganze Seite» = der ganze Bildschirm über den Leisten (wie das Radio), sonst der gewählte Stil. Bereiche in einer
+#     Seite: MWFX.level (Ebene des offenen Fensters, ✕ = ein Schritt zurück), Inhalte auf Abruf: MWFX.panel; Prüfung:
+#     werkzeuge/untermenues_wie_radio_test.py.
 #   - Stil wählbar: «Von unten» (Blatt mit Griff, oben bleibt die Seite sichtbar), «Mitte» (Fenster, ringsum die Seite), «Von der
 #     Seite» (von rechts, links ein Streifen der Seite) und «Ganze Seite» (wie bisher). Ab Werk «Mitte». Pro Gerät (mw-sheet,
 #     WEB_UI_LOCAL): auf dem Handy passt anderes als am PC.
@@ -40,7 +44,7 @@ html.fx-lock,html.fx-lock>body{overflow:hidden!important;overscroll-behavior:non
 .fx-win.fx-bottom.fx-out{animation:fx-down-out .2s ease-in forwards}.fx-win.fx-mid.fx-out{animation:fx-pop-out .18s ease-in forwards}
 .fx-win.fx-side.fx-out{animation:fx-right-out .2s ease-in forwards}
 .fx-win.fx-full{inset:0;border:0;border-radius:0;box-shadow:none;animation:fx-fade .15s ease-out}.fx-win.fx-full.fx-out{animation:fx-fade-out .15s ease-in forwards}
-.fx-win.fx-full>.fx-bar{padding-top:max(8px,env(safe-area-inset-top,0px))}.fx-win.fx-drag{animation:none!important;transition:none!important}
+.fx-win.fx-full>.fx-bar,.fx-win.fx-full>#ms-bar{padding-top:max(8px,env(safe-area-inset-top,0px))}.fx-win.fx-drag{animation:none!important;transition:none!important}
 .fx-win.fx-back{transition:transform .2s ease-out}
 @keyframes fx-fade{from{opacity:0}}@keyframes fx-fade-out{to{opacity:0}}
 @keyframes fx-up{from{transform:translateY(100%)}}@keyframes fx-down-out{to{transform:translateY(100%)}}
@@ -53,6 +57,8 @@ html.fx-lock,html.fx-lock>body{overflow:hidden!important;overscroll-behavior:non
 .fx-win.fx-bottom>.fx-bar,.fx-win.fx-bottom>#ms-bar{padding-top:20px}
 .fx-win.fx-side>.fx-bar,.fx-win.fx-side>#ms-bar{padding-top:max(8px,env(safe-area-inset-top,0px))}
 .fx-win .fx-grab{display:none}.fx-win.fx-bottom .fx-grab{display:block;position:absolute;top:7px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:3px;background:var(--mut);opacity:.55}
+.fx-win>.fx-bar>.fx-ic,.fx-win>#ms-bar>.fx-ic{order:1;flex:none;display:flex;align-items:center;justify-content:center;min-width:24px;font-style:normal;font-size:21px;line-height:1}
+.fx-win .fx-ic svg{width:22px;height:22px}.fx-win .fx-ic:empty,.fx-ic:empty{display:none}.fx-lvh{display:none!important}
 .fx-win>.fx-bar>b,.fx-win>#ms-bar>b{order:2;flex:1;min-width:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-win .fx-x{order:3;flex:none;width:44px;height:44px;min-width:44px;min-height:44px!important;padding:0!important;margin:0 0 0 auto;border-radius:50%;
   border:0;background:rgba(127,140,160,.18);color:var(--txt);font-size:18px;line-height:44px;box-shadow:none;cursor:pointer}
@@ -80,7 +86,10 @@ UF_JS = r"""<script>
     let u; try { u = new URL(a.href, location.href); } catch (_) { return; }
     if (u.origin === location.origin && PLAYER.test(u.pathname) && location.pathname !== u.pathname) { e.preventDefault(); T.MWFX.radio(a, u.pathname + u.search); }
   });
-  if (T && /[?&]fenster=1/.test(location.search)) { window.MWFX = {frame: true, on: () => false}; return; }   // a sub-page in a window opens nothing of its own
+  // a sub-page in a window opens nothing of its own; its own sub-menus (MWFX.level) become a level of the window around it
+  if (T && /[?&]fenster=1/.test(location.search)) { const fe = window.frameElement;
+    window.MWFX = {frame: true, on: () => false, head: () => {}, panel: () => null,
+                   level: (el, o) => { try { return T.MWFX.level(el, o, fe); } catch (e) { return null; } }}; return; }
   const TX = /*FXTX*/{};
   const B = document.body, D = document.documentElement;
   const L = () => { try { return (typeof LANG !== "undefined" && LANG) || localStorage.getItem("mw-lang") || D.lang || "de"; } catch (e) { return "de"; } };
@@ -88,13 +97,23 @@ UF_JS = r"""<script>
   const lsg = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const lss = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+  // 09.12.2026 (owner: «alle Untermenüs wie Radio»): ONE shell for every sub-menu - the title row with symbol + title top left and the
+  // round ✕ top right; the style follows «Unterseiten» (Ganze Seite = the whole screen, over the tabs, like the radio).
+  const PICT = /^\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u20E3|\u200D\p{Extended_Pictographic}\uFE0F?)*)\s*/u;
+  const splitIc = s => { s = String(s || "").replace(/\s*›\s*$/, "").trim(); const m = PICT.exec(s); return m ? [m[1], s.slice(m[0].length).trim()] : ["", s]; };
+  function head(bar, ic, title) {                             // the symbol (text or a copy of an <svg>) and the title of a title row
+    if (!bar) return; let i = bar.querySelector(":scope > .fx-ic");
+    if (!i) { i = E("i", "fx-ic"); i.setAttribute("aria-hidden", "true"); const b = bar.querySelector(":scope > b"); if (b) b.before(i); else bar.prepend(i); }
+    if (ic != null) { i.textContent = ""; if (typeof ic === "string") i.textContent = ic; else if (ic.cloneNode) i.appendChild(ic.cloneNode(true)); }
+    if (title != null) { const b = bar.querySelector(":scope > b"); if (b && b.textContent !== title) b.textContent = title; }
+  }
   const MODES = ["full", "bottom", "mid", "side"], NAMES = {full: "Full page", bottom: "From below", mid: "Middle", side: "From the side"};
   const mode = () => { const v = lsg("mw-sheet", "mid"); return MODES.includes(v) ? v : "mid"; };
   // where: the tabs Schutz, Verlauf, Einstellungen, Mehr (Live and the simulator page stay as they are)
   const navHrefs = () => [...document.querySelectorAll("header nav.nav a[href], header nav.subnav a[href]")].map(a => new URL(a.href, location.href).pathname);
   const topTab = () => { const a = document.querySelector("header nav.nav a.on"); return a ? new URL(a.href, location.href).pathname : ""; };
-  const here = () => ["/protect", "/recordings", "/settings", "/more"].includes(topTab());
-  const on = () => here() && mode() !== "full";
+  const here = () => ["/protect", "/recordings", "/settings", "/more", "/sim"].includes(topTab());
+  const on = () => here();                                     // 09.12.2026: also «Ganze Seite» opens the shell (the whole screen)
   const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   let dim = null, cur = null;                                  // cur = {win, o, ret, done, timer}
   // the style: the chosen one; «Full page» (only the radio while it plays, a page while the radio plays) = the whole screen
@@ -133,7 +152,7 @@ UF_JS = r"""<script>
   function keys(e) {
     if (!cur) return;
     if (dialog() || overlay(e.target)) return;                // Esc / Tab belong to the dialog on top
-    if (e.key === "Escape") { e.preventDefault(); cur.o.close(); return; }
+    if (e.key === "Escape") { e.preventDefault(); back1(); return; }
     if (e.key !== "Tab") return;
     const f = [...cur.win.querySelectorAll(FOC)].filter(x => x.getClientRects().length && !x.closest("[hidden],#ms-hide"));
     if (!f.length) { e.preventDefault(); cur.win.focus(); return; }
@@ -160,7 +179,7 @@ UF_JS = r"""<script>
       s.d = d; w.classList.add("fx-drag"); w.classList.remove("fx-back"); w.style.transform = side ? "translateX(" + d + "px)" : "translateY(" + d + "px)";
     });
     const end = e => { if (!s || (e && e.pointerId !== s.id)) return; const d = s.d, v = d / Math.max(1, Date.now() - s.t); s = null; w.classList.remove("fx-drag");
-      if (d > 90 || (d > 30 && v > 0.6)) { if (cur && cur.win === w) cur.o.close(); return; }
+      if (d > 90 || (d > 30 && v > 0.6)) { if (cur && cur.win === w) back1(); return; }
       w.classList.add("fx-back"); w.style.transform = ""; setTimeout(() => w.classList.remove("fx-back"), 250); };
     bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end); bar.addEventListener("lostpointercapture", () => end());
   }
@@ -168,20 +187,23 @@ UF_JS = r"""<script>
   function show(w, o) {
     if (cur && cur.win === w) { clearTimeout(cur.timer); if (cur.done) { cur.done = null; w.classList.remove("fx-out"); if (dim) dim.classList.remove("fx-out"); } cur.o = o; return; }
     if (cur) finish(true);
-    if (!dim) { dim = E("div"); dim.id = "fx-dim"; dim.addEventListener("click", () => { if (cur) cur.o.close(); }); }
+    if (!dim) { dim = E("div"); dim.id = "fx-dim"; dim.addEventListener("click", () => { if (cur) back1(); }); }
     dim.classList.remove("fx-out"); if (!o.solo) B.appendChild(dim); else dim.remove();   // (a whole page over it: no dim)
     w.classList.remove("fx-out", "fx-drag", "fx-back", "fx-park"); w.style.transform = ""; w.classList.add("fx-win"); variant(w);
     w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.tabIndex = -1;
     const bar = o.bar; if (bar) { if (!bar.querySelector(".fx-grab")) bar.prepend(E("i", "fx-grab")); drag(w, bar);
       const t = bar.querySelector("b"); if (t) { if (!t.id) t.id = "fx-t-" + (w.id || "w"); w.setAttribute("aria-labelledby", t.id); } }
-    const x = o.x; if (x) { if (x.dataset.fxTxt == null) x.dataset.fxTxt = x.textContent; x.textContent = "✕"; x.classList.add("fx-x"); x.title = tr("Close"); x.setAttribute("aria-label", tr("Close")); }
-    cur = {win: w, o, x, ret: o.ret || document.activeElement, done: null, timer: 0};
+    const x = o.x; if (x) { if (x.dataset.fxTxt == null) x.dataset.fxTxt = x.textContent; x.textContent = "✕"; x.classList.add("fx-x"); x.title = tr("Close"); x.setAttribute("aria-label", tr("Close"));
+      if (!x.dataset.fxLv) { x.dataset.fxLv = "1";                // ✕ with a level open: one step back (where you came from)
+        x.addEventListener("click", e => { if (cur && cur.x === x && cur.lv.length) { e.preventDefault(); e.stopImmediatePropagation(); back1(); } }, true); } }
+    cur = {win: w, o, x, ret: o.ret || document.activeElement, done: null, timer: 0, lv: [], base: null};
     D.classList.add("fx-lock"); B.classList.add("fx-open");
     document.addEventListener("keydown", keys, true); document.addEventListener("focusin", focusIn); watch();
     setTimeout(() => { try { (x || w).focus({preventScroll: true}); } catch (_) {} }, 30);
   }
   function finish(quick) {
     if (!cur) return; const c = cur; cur = null; clearTimeout(c.timer);
+    c.lv.forEach(L => lvHide(L.o.hide, false)); c.lv = [];
     document.removeEventListener("keydown", keys, true); document.removeEventListener("focusin", focusIn); unwatch();
     const w = c.win; w.classList.remove("fx-win", "fx-out", "fx-bottom", "fx-mid", "fx-side", "fx-full", "fx-drag", "fx-back"); w.style.transform = "";
     w.removeAttribute("role"); w.removeAttribute("aria-modal"); w.removeAttribute("aria-labelledby");
@@ -189,6 +211,7 @@ UF_JS = r"""<script>
     if (dim) { dim.classList.remove("fx-out"); dim.remove(); }
     D.classList.remove("fx-lock"); B.classList.remove("fx-open");
     if (c.done) { const d = c.done; c.done = null; d(); }
+    if (c.o.end) { try { c.o.end(); } catch (e) {} }
     if (!quick && c.ret && c.ret.isConnected) { try { c.ret.focus({preventScroll: true}); } catch (_) {} }
   }
   // close with the animation; done() runs at the end (the part goes back to its place)
@@ -198,8 +221,49 @@ UF_JS = r"""<script>
     if (still() || !w.getClientRects().length) { finish(); return; }
     w.classList.add("fx-out"); if (dim) dim.classList.add("fx-out"); cur.timer = setTimeout(() => finish(), 210);
   }
+  // ---- 1b. levels and own windows: MWFX.level(el, {ic, title, back, hide}) - THE way for a sub-menu inside a page -----------
+  // * the part sits in an open window (also a page in the frame of a window): a level - the title row shows its symbol + title,
+  //   ✕ / Esc / dragging go one step back (o.back(): the page shows its list again and calls close()); o.hide: the page's own
+  //   «‹ Zurück» (hidden while the level is open)
+  // * otherwise the part itself becomes a window (like #ms-page) with its own title row; close() when the page leaves it
+  // MWFX.panel({ic, title}) -> {body, close}: a new window for content built on demand (About, Feedback …); null = none (old dialog)
+  const lvHide = (L, on_) => (L || []).forEach(el => { if (el && el.classList) el.classList.toggle("fx-lvh", on_); });
+  function lvPaint(c) { const t = c.lv.length ? c.lv[c.lv.length - 1] : c.base; if (t && c.o.bar) head(c.o.bar, t.ic, t.title); }
+  function push(c, o) {
+    if (!c.lv.length) { const bar = c.o.bar, i = bar && bar.querySelector(":scope > .fx-ic"), b = bar && bar.querySelector(":scope > b");
+      c.base = {ic: i ? (i.firstElementChild ? i.firstElementChild.cloneNode(true) : i.textContent) : "", title: b ? b.textContent : ""}; }
+    const L = {o, ic: o.ic || "", title: o.title || ""}; c.lv.push(L); lvHide(o.hide, true); lvPaint(c);
+    return {close: () => { const k = c.lv.indexOf(L); if (k < 0) return; c.lv.splice(k, 1); lvHide(o.hide, false); if (cur === c) lvPaint(c); },
+            retitle: (ic, t) => { if (ic != null) L.ic = ic; if (t != null) L.title = t; if (cur === c) lvPaint(c); }, level: L};
+  }
+  function back1() {                                          // ✕ / Esc / dim / drag: the top level back, else the window closes
+    if (!cur) return; const c = cur;
+    if (!c.lv.length) { c.o.close(); return; }
+    const L = c.lv[c.lv.length - 1]; try { L.o.back(); } catch (e) {}
+    const k = c.lv.indexOf(L); if (k >= 0) { c.lv.splice(k, 1); lvHide(L.o.hide, false); if (cur === c) lvPaint(c); }
+  }
+  function wrap(el, o) {
+    const bar = E("div", "fx-bar"), x = E("button", "sec"); x.type = "button"; bar.append(E("b"), x); el.prepend(bar); head(bar, o.ic || "", o.title || "");
+    lvHide(o.hide, true); let open = true;
+    const done = () => { bar.remove(); lvHide(o.hide, false); if (o.drop) el.remove(); };
+    const back = () => { if (open) { try { o.back(); } catch (e) {} } };
+    x.onclick = back;
+    show(el, {bar, x, ret: o.ret, close: back, end: () => { if (open) { open = false; done(); back(); } else done(); }});
+    return {close: () => { if (!open) return; open = false; hide(el, done); }, retitle: (ic, t) => head(bar, ic, t), body: el};
+  }
+  function level(el, o, fe) {
+    if (!el || !o) return null; if (typeof o.back !== "function") o.back = () => {};
+    const h = fe || el; if (cur && cur.win !== el && cur.win.contains(h)) return push(cur, o);
+    return fe ? null : wrap(el, o);
+  }
+  function panel(o) {
+    if (cur) return null; o = o || {};
+    const w = E("div", "fx-panel"), body = E("div", "fx-body"); w.appendChild(body); B.appendChild(w);
+    let h = null; h = wrap(w, {ic: o.ic, title: o.title, ret: o.ret, drop: true, back: () => { if (h) h.close(); if (o.back) o.back(); }});
+    return {body, close: () => h.close(), retitle: h.retitle};
+  }
   // ---- 2. a page of «Mehr» in the window: a frame -------------------------------------------------------------------------
-  const FRAME_CSS = "header,#mwbar,.mwb-grip,#g2-ov,#g2-spot,#g2-bub,#ra-frame,.fx-hide{display:none!important}body{padding-top:0!important}main{margin-top:0!important;padding-top:10px!important}";
+  const FRAME_CSS = ".fx-lvh{display:none!important}header,#mwbar,.mwb-grip,#g2-ov,#g2-spot,#g2-bub,#ra-frame,.fx-hide{display:none!important}body{padding-top:0!important}main{margin-top:0!important;padding-top:10px!important}";
   const SKIP = /^\/(tv|k|g|p|x|na|l|game|spiele|api|static)\//;
   let fr = null, parked = null;                               // fr = {win, f, path, url, title}
   const clean = s => String(s || "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
@@ -210,28 +274,40 @@ UF_JS = r"""<script>
     return u;
   }
   function frameHref(u, kind) { const v = new URL(u.href); if (kind !== "page") v.searchParams.set("fenster", "1"); v.hash = ""; return v.pathname + v.search; }
-  function prep(w, f, title, path) {                          // inside the frame: no header / tabs / «‹ Mehr», the same title once
+  function prep(w, f, n) {                                    // inside the frame: no header / tabs / «‹ Mehr», the same title once
     let d; try { d = f.contentDocument; } catch (e) { return false; }
+    const path = n.paths[n.paths.length - 1];
     if (!d || !d.documentElement || (f.contentWindow.location.href || "").startsWith("about:")) return false;
     if (d.documentElement.classList.contains("mw-fenster")) return true;
     d.documentElement.classList.add("mw-fenster");
+    try { const fw = f.contentWindow, rs = fw.history.replaceState.bind(fw.history); fw.history.pushState = (a_, b_, c_) => rs(a_, b_, c_); } catch (e) {}   // levels instead of history steps
     const s = d.createElement("style"); s.textContent = FRAME_CSS; (d.head || d.documentElement).appendChild(s);
     const tidy = () => {
-      const nav = new Set(navHrefs());
+      const nav = new Set(navHrefs().concat(n.paths));
       d.querySelectorAll("main a[href]").forEach(a => { try { if (/^\s*‹/.test(a.textContent) && nav.has(new URL(a.href, d.baseURI).pathname)) a.classList.add("fx-hide"); } catch (e) {} });
-      const h = d.querySelector("main h1, main h2"); if (h && clean(h.textContent) && clean(h.textContent) === clean(title)) h.classList.add("fx-hide");
+      // the title row: symbol + title (a level opened by a link without a symbol takes the one of the page's heading)
+      const c = cur && cur.win === w ? cur : null, L = c && c.lv.length ? c.lv[c.lv.length - 1] : null, top = L && L.o.page ? L : null;
+      const h = d.querySelector("main h1, main h2"), hs = h ? splitIc(h.textContent) : ["", ""];
+      if (top) { if (!top.ic) { top.ic = hs[0] || "📄"; lvPaint(c); } }
+      else if (!L && !n.ic) { n.ic = hs[0] || "📄"; head(n.bar, n.ic, null); }
+      const want = top ? top.title : n.title;
+      if (h && clean(h.textContent) && (clean(h.textContent) === clean(want) || clean(hs[1]) === clean(want))) h.classList.add("fx-hide");
       w.classList.add("fx-ok");
     };
     if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", tidy); else tidy();
     setTimeout(() => w.classList.add("fx-ok"), 1500);
-    d.addEventListener("keydown", e => { if (e.key === "Escape" && cur && cur.win === w) { e.preventDefault(); cur.o.close(); } });
+    d.addEventListener("keydown", e => { if (e.key === "Escape" && cur && cur.win === w) { e.preventDefault(); back1(); } });
     d.addEventListener("click", e => {                         // a link that leaves the page: in the main page (the opener itself = close)
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const a = e.target.closest && e.target.closest("a[href]"); if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       let u; try { u = new URL(a.href, d.baseURI); } catch (_) { return; }
       if (u.origin === location.origin && u.pathname === path) return;
       if (/^(javascript|mailto|tel|sms):/i.test(u.protocol)) return;
-      e.preventDefault(); leave(u);
+      e.preventDefault();
+      if (u.origin === location.origin && PLAYER.test(u.pathname)) { radio(null, u.pathname + u.search); return; }
+      // 09.12.2026: a further page of the sub-menu (not a tab): a level in the same window - ✕ goes back to the page before
+      if (u.origin === location.origin && cur && cur.win === w && fr === n && !navHrefs().includes(u.pathname) && !SKIP.test(u.pathname + "/")) { deeper(n, u, a); return; }
+      leave(u);
     });
     return true;
   }
@@ -241,12 +317,27 @@ UF_JS = r"""<script>
     if (radioOn() && u.origin === location.origin) { openFrame(u, "", null, true, "page"); return; }   // no reload while the radio plays here
     location.href = u.href;
   }
+  function linkTitle(a) {                                      // [symbol, title] of a row / link (its <i>, .ri, <svg> or a leading emoji)
+    const b = a.querySelector("b"), raw = (b ? b.textContent : a.textContent).trim().split("\n")[0].trim();
+    let [ic, t] = splitIc(raw);
+    if (!ic) ic = splitIc(a.textContent)[0];
+    if (!ic) { const ie = a.querySelector(":scope > i, :scope > .ri, :scope > svg, :scope > .ic, :scope > span > i, .ri, i, svg");
+      if (ie) { const sv = ie.matches("svg") ? ie : ie.querySelector("svg"); ic = sv || splitIc(ie.textContent)[0] || ie.textContent.trim().slice(0, 4); } }
+    return [ic, (t || raw).slice(0, 60)];
+  }
+  function deeper(n, u, a) {
+    const f = n.f; let prev = ""; try { prev = f.contentWindow.location.pathname + f.contentWindow.location.search + f.contentWindow.location.hash; } catch (e) { prev = n.url; }
+    const [ic, t] = linkTitle(a); n.paths.push(u.pathname); let gone = false;
+    const go = h => { try { f.contentWindow.location.replace(h); } catch (e) { f.src = h; } };
+    const hd = push(cur, {ic, title: t, page: true, back: () => { if (gone) return; gone = true; hd.close(); n.paths.pop(); go(prev); }});
+    const v = new URL(u.href); v.searchParams.set("fenster", "1"); go(v.pathname + v.search + v.hash);
+  }
   function playing(f) {                                       // (the radio itself plays in the main page: mwRadioHost, 639zzzzd)
     try { return [...f.contentDocument.querySelectorAll("audio,video")].some(m => !m.paused); } catch (e) { return false; }
   }
   // kind: "sub" (a page of «Mehr»), "radio" (📻 / a link to /radio, on every page), "page" (any other page while the radio plays:
   // the whole screen with its own header - the main page does not reload, so the radio plays on)
-  function openFrame(u, title, ret, push, kind) {
+  function openFrame(u, title, ret, push_, kind, ic) {
     kind = kind || "sub"; const key = kind === "page" || kind === "radio" ? u.pathname + u.search : u.pathname;
     if (fr && fr.key === key) return;
     if (fr) { const o = fr; fr = null; finish(true); park(o); }
@@ -256,21 +347,22 @@ UF_JS = r"""<script>
       const w = E("div", "fx-fr"); w.id = "fx-frame"; const bar = E("div", "fx-bar"), t = E("b"), x = E("button", "sec");
       x.type = "button"; bar.append(t, x); const f = E("iframe"); f.title = title; f.setAttribute("allow", "autoplay; fullscreen; geolocation; clipboard-write");
       f.src = frameHref(u, kind); if (kind === "page") { w.classList.add("fx-page"); w.append(f); } else w.append(bar, f); B.appendChild(w);
-      n = {win: w, f, bar, t, x, path: kind === "page" ? key : u.pathname, key, url: u.href, title, first: true, kind};
+      n = {win: w, f, bar, t, x, path: kind === "page" ? key : u.pathname, key, url: u.href, title, first: true, kind, ic: ic || ""}; n.paths = [n.path];
       f.addEventListener("load", () => {
         let p = null; try { p = f.contentWindow.location; } catch (e) {}
         if (n.kind === "page") { w.classList.add("fx-ok"); if (p && fr === n) { try { history.replaceState(history.state, "", "#p=" + encodeURIComponent(p.pathname + p.search)); } catch (e) {} } return; }
-        if (p && n.first) { n.first = false; prep(w, f, n.title, n.path); return; }
-        if (!p || p.pathname !== n.path || !/[?&]fenster=1/.test(p.search)) { if (fr === n) leave(new URL(p ? p.href : location.href)); return; }
-        prep(w, f, n.title, n.path);
+        if (p && n.first) { n.first = false; prep(w, f, n); return; }
+        if (!p || !n.paths.includes(p.pathname) || !/[?&]fenster=1/.test(p.search)) { if (fr === n) leave(new URL(p ? p.href : location.href)); return; }
+        prep(w, f, n);
       });
-      if (kind !== "page") { const poll = setInterval(() => { if (!w.isConnected || prep(w, f, n.title, n.path)) clearInterval(poll); }, 25);
+      if (kind !== "page") { const poll = setInterval(() => { if (!w.isConnected || prep(w, f, n)) clearInterval(poll); }, 25);
         setTimeout(() => clearInterval(poll), 15000); }
     }
-    n.t.textContent = title; n.title = title; n.x.onclick = () => closeFrame(); fr = n;
-    if (kind === "page" || mode() === "full") n.win.dataset.fxForce = "full"; else delete n.win.dataset.fxForce;
+    if (ic) n.ic = ic; head(n.bar, n.ic || "", title); n.title = title; n.x.onclick = () => closeFrame(); fr = n;
+    if (kind === "page") n.win.dataset.fxForce = "full"; else delete n.win.dataset.fxForce;   // (the style: «Unterseiten»)
     show(n.win, kind === "page" ? {close: () => closeFrame(), ret, solo: true} : {bar: n.bar, x: n.x, ret, close: () => closeFrame()});
-    if (push) { const h = u.pathname + u.search; try { history.pushState({fx: h, k: kind}, "", (kind === "page" ? "#p=" : "#f=") + encodeURIComponent(h)); } catch (e) {} }
+    if (push_) { const h = u.pathname + u.search; try { history.pushState({fx: h, k: kind}, "", (kind === "page" ? "#p=" : "#f=") + encodeURIComponent(h)); } catch (e) {} }
+    n.h0 = history.length;
   }
   function park(n) {                                          // still playing: keep the page alive, out of sight
     if (playing(n.f)) { if (parked && parked !== n) parked.win.remove(); n.win.classList.add("fx-park"); n.win.id = "fx-parked"; parked = n; }
@@ -278,19 +370,19 @@ UF_JS = r"""<script>
   }
   function closeFrame(fromHistory) {
     if (!fr) return;
-    if (!fromHistory && history.state && history.state.fx) { history.back(); return; }
+    // (a page in the frame may still have added steps to the history, e.g. location.hash: back over them too)
+    if (!fromHistory && history.state && history.state.fx) { const k = Math.max(1, history.length - (fr.h0 || history.length) + 1); if (k > 1) history.go(-k); else history.back(); return; }
     const n = fr; fr = null;
     hide(n.win, () => park(n));
     if (/^#[fp]=/.test(location.hash)) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
   }
-  function rowTitle(a) {
-    const b = a.querySelector("b"), i = a.querySelector(":scope > i");
-    const t = (b ? b.textContent : a.textContent).trim().split("\n")[0].trim().slice(0, 60);
-    const ic = i && !i.querySelector("svg") ? i.textContent.trim() : "";
-    return {text: t, full: (ic && ic.length <= 4 ? ic + " " : "") + t};
-  }
-  const RADIO = "📻 Radio", ptitle = h => /^\/vorlesen/.test(h) ? "📖 " + tr("Read aloud") : RADIO;
-  function radio(a, h) { h = h || "/radio"; openFrame(new URL(h, location.href), ptitle(h), a || document.activeElement, true, "radio"); }
+  function rowTitle(a) { const [ic, t] = linkTitle(a); return {text: t, ic}; }
+  const ptitle = h => /^\/vorlesen/.test(h) ? ["📖", tr("Read aloud")] : ["📻", "Radio"];
+  function radio(a, h) { h = h || "/radio"; const p = ptitle(h); openFrame(new URL(h, location.href), p[1], a || document.activeElement, true, "radio", p[0]); }
+  // the rows that open a sub-menu (Mehr and its pages: Übersicht, Spielen, Werkzeuge, Rucksack …) and links one level deeper
+  const ROWS = "main a.mi[href], main a.tli[href], main a.tz-row[href], main a.tz-card[href]";
+  const arrowRow = a => !!a.closest("main") && /\S\s*›\s*$/.test(a.textContent);   // «… ›» = opens a sub-menu (e.g. 🎲 Spielecke on Spielen)
+  const deeperLink = (a, u) => !!a.closest("main") && u.pathname.startsWith(location.pathname.replace(/\/+$/, "") + "/");
   document.addEventListener("click", e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.closest(".fx-win") || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
@@ -298,24 +390,25 @@ UF_JS = r"""<script>
     if (u.origin !== location.origin || /^(javascript|mailto|tel|sms):/i.test(u.protocol)) return;
     // 📻 in the header / any link to the radio: its window (also on Live - a window over it, the page itself stays)
     if (PLAYER.test(u.pathname) && location.pathname !== u.pathname) { e.preventDefault(); radio(a, u.pathname + u.search); return; }
-    if (on() && topTab() === "/more" && a.matches("main a.mi[href]") && eligible(a)) { e.preventDefault(); const t = rowTitle(a); openFrame(u, t.full, a, true); return; }
+    if (on() && eligible(a) && ((topTab() === "/more" && (a.matches(ROWS) || arrowRow(a))) || deeperLink(a, u))) { e.preventDefault(); const t = rowTitle(a); openFrame(u, t.text, a, true, "sub", t.ic); return; }
     // the radio plays in this page: no reload - the other page opens over it (whole screen, with its own header)
     if (radioOn() && (u.pathname !== location.pathname || u.search !== location.search) && !SKIP.test(u.pathname + "/")) { e.preventDefault(); openFrame(u, "", a, true, "page"); }
   });
   window.addEventListener("popstate", e => {
     const s = e.state && e.state.fx, k = (e.state && e.state.k) || "sub";
-    if (s) { const u = new URL(s, location.href); const a = [...document.querySelectorAll("main a.mi[href]")].find(x => eligible(x) && eligible(x).pathname === u.pathname);
-      if (k !== "sub" || on()) openFrame(u, k === "radio" ? ptitle(u.pathname) : (a ? rowTitle(a).full : u.pathname.slice(1)), a, false, k); return; }
+    if (s) { const u = new URL(s, location.href); const a = [...document.querySelectorAll(ROWS)].find(x => eligible(x) && eligible(x).pathname === u.pathname);
+      const t = k === "radio" ? ptitle(u.pathname) : (a ? [rowTitle(a).ic, rowTitle(a).text] : ["", u.pathname.slice(1)]);
+      if (k !== "sub" || on()) openFrame(u, t[1], a, false, k, t[0]); return; }
     if (fr) closeFrame(true);
   });
   function deep() {                                           // /more#f=/radio: the window over «Mehr»
     if (location.hash.startsWith("#p=")) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} return; }   // (the radio stopped with the reload)
     const m = location.hash.match(/^#f=(.+)$/); if (!m) return;
     let u; try { u = new URL(decodeURIComponent(m[1]), location.href); } catch (e) { return; }
-    const a = [...document.querySelectorAll("main a.mi[href]")].find(x => eligible(x) && eligible(x).pathname === u.pathname);
+    const a = [...document.querySelectorAll(ROWS)].find(x => eligible(x) && eligible(x).pathname === u.pathname);
     if (!PLAYER.test(u.pathname) && (!a || !on())) return;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-    if (PLAYER.test(u.pathname)) radio(a, u.pathname + u.search); else openFrame(u, rowTitle(a).full, a, true);
+    if (PLAYER.test(u.pathname)) radio(a, u.pathname + u.search); else { const t = rowTitle(a); openFrame(u, t.text, a, true, "sub", t.ic); }
   }
   // ---- 3. the choice: Einstellungen → Darstellung & Sprache → «Unterseiten» (the card for the row of 639zzzg) -------------
   const ICON = {full: '<rect x="4.5" y="3.5" width="13" height="23" rx="1.5"/>', bottom: '<rect x="4.5" y="11" width="13" height="15.5" rx="2"/>',
@@ -329,7 +422,7 @@ UF_JS = r"""<script>
   }
   function set(v) {
     if (!MODES.includes(v)) return; lss("mw-sheet", v); paintCard();
-    if (cur && v !== "full" && !cur.win.dataset.fxForce) variant(cur.win);   // the open window shows the new style at once (full page: next time)
+    if (cur && !cur.win.dataset.fxForce) variant(cur.win);   // the open window shows the new style at once
   }
   function placeCard() {
     const S = document.getElementById("settings"); if (!S || topTab() !== "/settings") return;
@@ -342,7 +435,8 @@ UF_JS = r"""<script>
       e.preventDefault(); const v = MODES[(i + d + MODES.length) % MODES.length]; set(v); g.querySelector('[data-v="' + v + '"]').focus(); });
     card.append(E("h3"), g, E("p", "mut")); S.appendChild(card); paintCard();
   }
-  window.MWFX = {on, mode, set, label: () => tr(NAMES[mode()]), show, hide, finish, open: () => !!cur, frame: false, radio,
+  window.MWFX = {on, mode, set, label: () => tr(NAMES[mode()]), show, hide, finish, open: () => !!cur, frame: false, radio, head, level, panel, splitIc,
+                 levels: () => (cur ? cur.lv.length : 0), back: () => back1(),
                  openFrame: (href, title) => { const u = new URL(href, location.href); openFrame(u, title || u.pathname.slice(1), document.activeElement, true); }};
   placeCard(); setTimeout(deep, 0);
   setInterval(() => { placeCard(); paintCard(); }, 1500);      // late #settings, another language
@@ -424,11 +518,11 @@ def uf_tx():
 
 # the manual: one paragraph in «Tipps & Tricks» (HELP_PAGE de / en of 540, HELP_X fr / it / rm of 600) - one JSON literal (data zip)
 UF_HELP_JS = r"""{
-"de": "<p><b>🪟 Unterseiten als Fenster:</b> Tippst du in Einstellungen, Schutz, Verlauf oder Mehr auf eine Zeile, öffnet sich die Unterseite als Fenster über der Seite – die Seite bleibt dahinter sichtbar. Wie, wählst du in Einstellungen → Darstellung &amp; Sprache → Unterseiten: Von unten, Mitte (ab Werk), Von der Seite oder Ganze Seite (wie früher). Jedes Gerät merkt sich das selbst. Schliessen: ✕, neben das Fenster tippen, Esc oder Zurück; oder die Titelzeile nach unten ziehen (Von der Seite: nach rechts). Live bleibt, wie es ist. Ein Radio im Fenster spielt weiter, wenn du das Fenster schliesst.</p>",
-"en": "<p><b>🪟 Sub-pages as a window:</b> tap a row in Settings, Protection, History or More and the sub-page opens as a window over the page – the page stays visible behind it. Choose how in Settings → Display &amp; language → Sub-pages: From below, Middle (default), From the side or Full page (as before). Every device remembers it by itself. Close: ✕, tap beside the window, Esc or back; or drag the title row down (From the side: to the right). Live stays as it is. A radio in the window keeps playing when you close the window.</p>",
-"fr": "<p><b>🪟 Sous-pages en fenêtre :</b> touche une ligne dans Réglages, Protection, Historique ou Plus et la sous-page s’ouvre en fenêtre par-dessus la page – la page reste visible derrière. Choisis comment dans Réglages → Affichage et langue → Sous-pages : Par le bas, Au milieu (par défaut), Par le côté ou Page entière (comme avant). Chaque appareil s’en souvient. Fermer : ✕, toucher à côté de la fenêtre, Échap ou retour ; ou tirer la ligne de titre vers le bas (Par le côté : vers la droite). Direct reste tel quel. Une radio dans la fenêtre continue de jouer quand tu fermes la fenêtre.</p>",
-"it": "<p><b>🪟 Sottopagine in una finestra:</b> tocca una riga in Impostazioni, Protezione, Cronologia o Altro e la sottopagina si apre in una finestra sopra la pagina – la pagina resta visibile dietro. Scegli come in Impostazioni → Aspetto e lingua → Sottopagine: Dal basso, Al centro (predefinito), Dal lato o Pagina intera (come prima). Ogni dispositivo se lo ricorda. Chiudere: ✕, toccare accanto alla finestra, Esc o indietro; oppure trascinare la riga del titolo in basso (Dal lato: a destra). Live resta com’è. Una radio nella finestra continua a suonare quando chiudi la finestra.</p>",
-"rm": "<p><b>🪟 Sutpaginas sco fanestra:</b> tutga ina lingia en Parameters, Protecziun, Cronologia u Dapli e la sutpagina s’avra sco fanestra sur la pagina – la pagina resta visibla davos. Tscherna co en Parameters → Preschentaziun e lingua → Sutpaginas: Da sut, Amez (da fabrica), Da la vart u Pagina entira (sco pli baud). Mintga apparat sa regorda da quai. Serrar: ✕, tutgar sper la fanestra, Esc u enavos; u trair la lingia dal titel engiu (Da la vart: a dretga). Live resta sco ch’el è. In radio en la fanestra suna vinavant, sche ti serras la fanestra.</p>"
+"de": "<p><b>🪟 Unterseiten als Fenster:</b> Tippst du in Einstellungen, Schutz, Verlauf oder Mehr auf eine Zeile, öffnet sich die Unterseite als Fenster über der Seite – die Seite bleibt dahinter sichtbar. Wie, wählst du in Einstellungen → Darstellung &amp; Sprache → Unterseiten: Von unten, Mitte (ab Werk), Von der Seite oder Ganze Seite (über den ganzen Bildschirm, wie das Radio). Jedes Untermenü – auch Bereiche wie «Dateien» im Rucksack oder ein Werkzeug – öffnet so, immer mit Symbol und Titel oben links und dem runden ✕ oben rechts; ✕ geht einen Schritt zurück. Jedes Gerät merkt sich das selbst. Schliessen: ✕, neben das Fenster tippen, Esc oder Zurück; oder die Titelzeile nach unten ziehen (Von der Seite: nach rechts). Live bleibt, wie es ist. Ein Radio im Fenster spielt weiter, wenn du das Fenster schliesst.</p>",
+"en": "<p><b>🪟 Sub-pages as a window:</b> tap a row in Settings, Protection, History or More and the sub-page opens as a window over the page – the page stays visible behind it. Choose how in Settings → Display &amp; language → Sub-pages: From below, Middle (default), From the side or Full page (the whole screen, like the radio). Every sub-menu – also parts like «Files» in the backpack or a tool – opens this way, always with symbol and title top left and the round ✕ top right; ✕ goes one step back. Every device remembers it by itself. Close: ✕, tap beside the window, Esc or back; or drag the title row down (From the side: to the right). Live stays as it is. A radio in the window keeps playing when you close the window.</p>",
+"fr": "<p><b>🪟 Sous-pages en fenêtre :</b> touche une ligne dans Réglages, Protection, Historique ou Plus et la sous-page s’ouvre en fenêtre par-dessus la page – la page reste visible derrière. Choisis comment dans Réglages → Affichage et langue → Sous-pages : Par le bas, Au milieu (par défaut), Par le côté ou Page entière (tout l’écran, comme la radio). Chaque sous-menu – aussi les parties comme «Fichiers» dans le sac à dos ou un outil – s’ouvre ainsi, toujours avec symbole et titre en haut à gauche et le ✕ rond en haut à droite ; ✕ revient d’un pas. Chaque appareil s’en souvient. Fermer : ✕, toucher à côté de la fenêtre, Échap ou retour ; ou tirer la ligne de titre vers le bas (Par le côté : vers la droite). Direct reste tel quel. Une radio dans la fenêtre continue de jouer quand tu fermes la fenêtre.</p>",
+"it": "<p><b>🪟 Sottopagine in una finestra:</b> tocca una riga in Impostazioni, Protezione, Cronologia o Altro e la sottopagina si apre in una finestra sopra la pagina – la pagina resta visibile dietro. Scegli come in Impostazioni → Aspetto e lingua → Sottopagine: Dal basso, Al centro (predefinito), Dal lato o Pagina intera (tutto lo schermo, come la radio). Ogni sottomenu – anche parti come «File» nello zaino o uno strumento – si apre così, sempre con simbolo e titolo in alto a sinistra e la ✕ rotonda in alto a destra; ✕ torna indietro di un passo. Ogni dispositivo se lo ricorda. Chiudere: ✕, toccare accanto alla finestra, Esc o indietro; oppure trascinare la riga del titolo in basso (Dal lato: a destra). Live resta com’è. Una radio nella finestra continua a suonare quando chiudi la finestra.</p>",
+"rm": "<p><b>🪟 Sutpaginas sco fanestra:</b> tutga ina lingia en Parameters, Protecziun, Cronologia u Dapli e la sutpagina s’avra sco fanestra sur la pagina – la pagina resta visibla davos. Tscherna co en Parameters → Preschentaziun e lingua → Sutpaginas: Da sut, Amez (da fabrica), Da la vart u Pagina entira (l’entir visur, sco il radio). Mintga sutmenu – er parts sco «Datotecas» en il satgados u in utensil – s’avra uschia, adina cun simbol e titel sura a sanestra e la ✕ radunda sura a dretga; ✕ va in pass enavos. Mintga apparat sa regorda da quai. Serrar: ✕, tutgar sper la fanestra, Esc u enavos; u trair la lingia dal titel engiu (Da la vart: a dretga). Live resta sco ch’el è. In radio en la fanestra suna vinavant, sche ti serras la fanestra.</p>"
 }"""
 try:
     UF_HELP = json.loads(UF_HELP_JS)
