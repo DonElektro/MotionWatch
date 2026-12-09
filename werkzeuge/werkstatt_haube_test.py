@@ -32,7 +32,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 GEH = os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse")
 PW = "Werkstatt-" + base64.b16encode(os.urandom(4)).decode().lower()
-UMSCHALT = {"haube": ["haube", "stopfen"], "halterung": ["halter"]}
+UMSCHALT = {"haube": ["haube", "stopfen"], "halterung": ["halter_hinten"], "seitlich": ["halter"]}   # seitlich: ohne Knopf
 
 
 def neueste_datei():
@@ -50,19 +50,22 @@ def daten(ok):
     D = json.load(open(os.path.join(GEH, "v6_beta.json"), encoding="utf-8"))
     M = json.load(open(os.path.join(GEH, "gehaeuse_v6_beta_modell.json"), encoding="utf-8"))
     names = glb_namen(os.path.join(GEH, "gehaeuse_v6_beta.glb"))
-    ok(all(i in names for l in UMSCHALT.values() for i in l), "Modell (glb) mit Haube, Stopfen und Halter")
+    ok(all(i in names for l in UMSCHALT.values() for i in l), "Modell (glb) mit Haube, Stopfen, Halter hinten und seitlich")
     T = {m["id"]: m for m in M["teile"]}
-    ok(T.get("haube", {}).get("nr") == "34" and T.get("stopfen", {}).get("nr") == "35" and T.get("halter", {}).get("nr") == "18",
-       "Modell-Daten: Haube 34, Stopfen 35, Halter 18")
+    ok(T.get("haube", {}).get("nr") == "34" and T.get("stopfen", {}).get("nr") == "35" and T.get("halter", {}).get("nr") == "18"
+       and T.get("halter_hinten", {}).get("nr") == "37", "Modell-Daten: Haube 34, Stopfen 35, Halter seitlich 18, Halter hinten 37")
     h = T.get("haube", {}).get("groesse") or [0, 0, 0]
     ok(0.15 < h[0] < 0.165 and 0.14 < h[1] < 0.15 and 0.165 < h[2] < 0.18, "Haube ca. 158 × 145 × 173 mm mit Laschen (%s)" % h)
     m3 = T.get("haube", {}).get("mitte") or [0, 0, 0]
     ok(abs((m3[1] - h[1] / 2) + 0.090) < 0.002, "Laschen fürs Band reichen bis z -90 mm (2. Runde)")
     nrs = {t["nr"]: t for t in D["teile"]}
-    ok(all(n in nrs for n in ("34", "35", "36")), "Daten: Teile 34, 35, 36")
+    ok(all(n in nrs for n in ("34", "35", "36", "37")), "Daten: Teile 34, 35, 36, 37")
+    hv = D.get("halter_varianten") or {}
+    ok(hv.get("standard") == "hinten" and [w["teil"] for w in hv.get("werte", [])] == ["37", "18"], "Halter: «hinten» (37) Standard, «seitlich» (18) wählbar")
+    ok(any("halter_hinten" in s["teile"] for s in D["schritte"]) and any(e["id"] == "spannset35" for e in D["einkauf"]), "Halter hinten: Montage-Schritt, Einkauf Spannset 35 mm")
     ok(nrs.get("34", {}).get("material") == "PETG" and "TPU" in nrs.get("36", {}).get("material", ""), "Material: Haube PETG, Streifen TPU")
     ok(any(set(s["teile"]) >= {"haube", "stopfen"} for s in D["schritte"]), "Montage-Schritt mit Haube und Stopfen")
-    ok({p["id"] for p in D["platten"]} >= {"H", "I"}, "Platten H (PETG) und I (TPU)")
+    ok({p["id"] for p in D["platten"]} >= {"H", "I", "J"}, "Platten H (PETG), I (TPU), J (Halter hinten, ASA)")
     E = json.load(open(os.path.join(REPO, "hardware", "gehaeuse_v6_beta", "erwartet.json"), encoding="utf-8"))
     ok(E["tag"] == D["download"]["tag"] and re.fullmatch(r"geh6-beta-\d+", E["tag"]) and E["tag"] != "geh6-beta-5",
        "neuer Tag für ZIP + Modell mit der Haube (%s)" % E["tag"])
@@ -70,8 +73,8 @@ def daten(ok):
     if os.path.isfile(z):
         ns = set(zipfile.ZipFile(z).namelist())
         top = D["zip_ordner"] + "/"
-        want = [t["datei"] for t in D["teile"] if t["nr"] in ("34", "35", "36")] + [p["datei"] for p in D["platten"] if p["id"] in ("H", "I")] + ["LIESMICH_Haube_v6.md"]
-        ok(all(top + w in ns for w in want), "Beta-ZIP enthält Haube, Stopfen, Streifen, Platten H / I, Anleitung")
+        want = [t["datei"] for t in D["teile"] if t["nr"] in ("34", "35", "36", "37")] + [p["datei"] for p in D["platten"] if p["id"] in ("H", "I", "J")] + ["LIESMICH_Haube_v6.md", "LIESMICH_Halter_hinten.md"]
+        ok(all(top + w in ns for w in want), "Beta-ZIP enthält Haube, Stopfen, Streifen, Halter hinten, Platten H / I / J, Anleitungen")
 
 
 def main():
@@ -167,7 +170,7 @@ def browser(ws, a, ok):
                 ok("on" not in (bh.get_attribute("class") or "") and "on" not in (bk.get_attribute("class") or "")
                    and bh.get_attribute("aria-pressed") == "false", name + ": beim Öffnen beide aus")
                 v = pg.evaluate(VIS)
-                ok(not set(v) & {"haube", "stopfen", "halter"} and "tub" in v and "head" in v, name + ": beim Öffnen Haube, Stopfen, Halter ausgeblendet (%d Teile)" % len(v))
+                ok(not set(v) & {"haube", "stopfen", "halter", "halter_hinten"} and "tub" in v and "head" in v, name + ": beim Öffnen Haube, Stopfen, Halter ausgeblendet (%d Teile)" % len(v))
                 ok(pg.evaluate("() => BV.api.v6info().tg") == {"haube": False, "halterung": False}, name + ": Zustand beide aus")
                 bild(pg, a, name + "_1_beide_aus")
                 bh.click()
@@ -177,19 +180,23 @@ def browser(ws, a, ok):
                 acc = pg.evaluate("() => { const d = document.createElement('i'); d.style.color = 'var(--acc)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }")
                 ok("on" in (bh.get_attribute("class") or "") and bh.get_attribute("aria-pressed") == "true" and on_bg == acc and on_bg != off_bg,
                    name + ": «Haube» ein = blau wie die anderen aktiven Knöpfe (%s)" % on_bg)
-                ok({"haube", "stopfen"} <= set(v) and "halter" not in v, name + ": Haube + Stopfen sichtbar, Halter weiter aus")
+                ok({"haube", "stopfen"} <= set(v) and not {"halter", "halter_hinten"} & set(v), name + ": Haube + Stopfen sichtbar, Halter weiter aus")
                 bk.click()
                 pg.wait_for_timeout(250)
                 v = pg.evaluate(VIS)
-                ok({"haube", "stopfen", "halter"} <= set(v), name + ": «Halterung» ein – Halter sichtbar")
+                ok({"haube", "stopfen", "halter_hinten"} <= set(v) and "halter" not in v, name + ": «Halterung» ein – Halter hinten (Standard) sichtbar, seitlich nicht")
                 bild(pg, a, name + "_2_beide_ein")
                 bh.click()
                 pg.wait_for_timeout(200)
                 v = pg.evaluate(VIS)
-                ok(not set(v) & {"haube", "stopfen"} and "halter" in v, name + ": «Haube» aus – weg, Halter bleibt")
+                ok(not set(v) & {"haube", "stopfen"} and "halter_hinten" in v, name + ": «Haube» aus – weg, Halter bleibt")
                 bk.click()
                 pg.wait_for_timeout(200)
-                ok("halter" not in pg.evaluate(VIS), name + ": «Halterung» aus – weg")
+                ok("halter_hinten" not in pg.evaluate(VIS), name + ": «Halterung» aus – weg")
+                pg.evaluate("() => G6 && window.g6Select && g6Select('halter')")
+                pg.wait_for_timeout(200)
+                ok("halter" in pg.evaluate(VIS), name + ": Halter seitlich (18) aus der Teileliste gewählt – sichtbar")
+                pg.evaluate("() => window.g6Select && g6Select('')")
                 sn = pg.evaluate("() => (G6.beta.schritte.find(s => s.teile.includes('haube')) || {}).nr || 0")
                 pg.evaluate("n => { BV.step6 = n; bv('paint'); }", sn)
                 pg.wait_for_timeout(200)

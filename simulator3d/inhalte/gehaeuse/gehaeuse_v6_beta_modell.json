@@ -1,7 +1,7 @@
 {
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 12, Zweig geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
- "glb_sha256": "d79d8db733c9884793d95bc026f44260d10651c32e7eb5d51deaaac87fa3aed1",
- "dreiecke": 130529,
+ "glb_sha256": "8946a9a64cca4da1b8e8a8d055e0bdf529f347d1cfe5b09422989cfeeab18581",
+ "dreiecke": 133300,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -1107,6 +1107,30 @@
     -0.0061,
     0.2,
     -0.0305
+   ]
+  },
+  {
+   "id": "halter_hinten",
+   "nr": "37",
+   "gruppe": "base",
+   "farbe": "#7d8288",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 2771,
+   "mitte": [
+    0.0,
+    -0.1077,
+    0.075
+   ],
+   "groesse": [
+    0.164,
+    0.1031,
+    0.2429
+   ],
+   "explosion": [
+    0.0,
+    -0.045,
+    0.0122
    ]
   }
  ]

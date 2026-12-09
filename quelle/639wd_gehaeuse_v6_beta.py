@@ -98,8 +98,8 @@ GEH6_TX = {   # English key: (de, fr, it, rm)
     "Mounting bracket": ("Halterung", "Support", "Supporto", "Tegnider"),
     "Show or hide the transport hood (34, 35)": ("Transport-Haube (34, 35) ein- oder ausblenden", "Afficher ou masquer le capot de transport (34, 35)",
                                                  "Mostrare o nascondere il cappuccio di trasporto (34, 35)", "Mussar u zuppentar la chapitscha da transport (34, 35)"),
-    "Show or hide the wall / tree holder (18)": ("Halter Wand / Baum (18) ein- oder ausblenden", "Afficher ou masquer le support mur / arbre (18)",
-                                                 "Mostrare o nascondere il supporto parete / albero (18)", "Mussar u zuppentar il tegnider paraid / planta (18)"),
+    "Show or hide the holder (rear, 37)": ("Halter (hinten, 37) ein- oder ausblenden", "Afficher ou masquer le support (arrière, 37)",
+                                           "Mostrare o nascondere il supporto (posteriore, 37)", "Mussar u zuppentar il tegnider (davos, 37)"),
     "Print part": ("Druckteil", "Pièce imprimée", "Pezzo stampato", "Part stampada"),
     "STL (this part)": ("STL (dieses Teil)", "STL (cette pièce)", "STL (questo pezzo)", "STL (questa part)"),
     "The v6 model comes from GitHub the first time – no connection? The lists work without it.": (
@@ -462,7 +462,7 @@ function g6Toggles() {
     if (lab && lab.parentNode === ctl) lab.after(sg); else ctl.prepend(sg);
   }
   sg.textContent = "";
-  [["haube", "Hood", "Show or hide the transport hood (34, 35)"], ["halterung", "Mounting bracket", "Show or hide the wall / tree holder (18)"]].forEach(([k, n, tip]) => {
+  [["haube", "Hood", "Show or hide the transport hood (34, 35)"], ["halterung", "Mounting bracket", "Show or hide the holder (rear, 37)"]].forEach(([k, n, tip]) => {
     const on = !!B.tg6[k], b = el("button", on ? "on" : "", t(n)); b.type = "button"; b.id = "v6-tg-" + k; b.title = t(tip);
     b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = !!B.solo6;
     b.onclick = () => { B.tg6[k] = !B.tg6[k]; g6Toggles(); bv("paint"); };
@@ -526,7 +526,7 @@ GEH6_3D = r"""
 // ---- 639wd: case v6 beta – own model (gehaeuse_v6_beta.glb), loaded only when v6 is chosen; the 5.x parts are hidden then
 {
 const S6 = window.G6, M6 = S6 ? S6.m3 : {teile: []}, E6 = {}, P6 = {}, g6 = new THREE.Group(); g6.visible = false; scene.add(g6);
-const TG6 = {haube: ["haube", "stopfen"], halterung: ["halter"]}, TGP = {};   // real-haube-v6: part -> its toggle (werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
+const TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}, TGP = {};   // real-haube-v6: part -> its toggle (werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
 for (const k in TG6) TG6[k].forEach(i => TGP[i] = k);
 (M6.teile || []).forEach(e => E6[e.id] = e);
 const bench0 = bench.position.y;
@@ -809,15 +809,15 @@ if (GEH_BAU.get("gehaeuse_standard") or {}).get("id") == "v6":
 # real-haube-v6 (09.12.2026): the two toggle buttons «Haube» / «Halterung» (both off when «Build» opens)
 _HELP6_TG = {
     "de": " Die Knöpfe «Haube» und «Halterung» bei den Ansicht-Knöpfen blenden die Transport-Haube (34, 35; noch nicht erprobt) und "
-          "den Halter Wand / Baum (18) im 3D ein oder aus – beim Öffnen sind beide aus.",
+          "den Halter hinten (37, Standard) im 3D ein oder aus – beim Öffnen sind beide aus. Den seitlichen Halter (18) zeigt die Teileliste («im 3D zeigen»).",
     "en": " The buttons «Hood» and «Mounting bracket» next to the view controls show or hide the transport hood (34, 35; not yet tried out) "
-          "and the wall / tree holder (18) in 3D – both are off when the page opens.",
+          "and the rear holder (37, standard) in 3D – both are off when the page opens. The side holder (18) is shown from the parts list («show in 3D»).",
     "fr": " Les boutons «Capot» et «Support» à côté des commandes de vue affichent ou masquent le capot de transport (34, 35 ; pas encore "
-          "testé) et le support mur / arbre (18) en 3D – les deux sont désactivés à l'ouverture.",
+          "testé) et le support arrière (37, standard) en 3D – les deux sont désactivés à l'ouverture. Le support latéral (18) s'affiche depuis la liste des pièces.",
     "it": " I pulsanti «Cappuccio» e «Supporto» accanto ai comandi della vista mostrano o nascondono il cappuccio di trasporto (34, 35; non "
-          "ancora provato) e il supporto parete / albero (18) in 3D – all'apertura sono entrambi spenti.",
+          "ancora provato) e il supporto posteriore (37, standard) in 3D – all'apertura sono entrambi spenti. Il supporto laterale (18) si mostra dall'elenco dei pezzi.",
     "rm": " Ils buttuns «Chapitscha» e «Tegnider» sper ils buttuns da la vista mussan u zuppentan la chapitscha da transport (34, 35; anc "
-          "betg empruvada) ed il tegnider paraid / planta (18) en 3D – cun avrir èn omadus deactivads.",
+          "betg empruvada) ed il tegnider davos (37, standard) en 3D – cun avrir èn omadus deactivads. Il tegnider lateral (18) mussa la glista da las parts.",
 }
 _HELP6 = {L_: _HELP6[L_] + _HELP6_TG[L_] for L_ in _HELP6}
 
@@ -860,7 +860,7 @@ def geh6_selftest():
             assert "S.nur" in GEH6_JS and 'id="case-v6"' in HELP_PAGE and "5.4" not in _HELP6["de"], "only v6 offered"
     assert re.fullmatch(r"[0-9a-f]{64}", GEH6_GLB["sha256"]) and GEH6_GLB["url"] == GEH6_PIN["url"].rsplit("/", 1)[0] + "/" + GEH6_GLB["datei"], "model pin"
     ids = {e["id"] for e in GEH6_M3["teile"]}
-    assert {"haube", "stopfen", "halter"} <= ids and 'TG6 = {haube: ["haube", "stopfen"], halterung: ["halter"]}' in GEH6_3D, "toggles: hood + holder in the model"
+    assert {"haube", "stopfen", "halter", "halter_hinten"} <= ids and 'TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}' in GEH6_3D, "toggles: hood + holder in the model"
     assert "B.tg6 = {haube: false, halterung: false}" in GEH6_JS and "v6-tg-" in GEH6_JS, "toggles off when the page opens"
     assert {t_["modell"] for t_ in B["teile"]} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
     for k_ in GEH6_TX:

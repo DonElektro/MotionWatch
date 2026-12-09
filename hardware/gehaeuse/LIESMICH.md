@@ -58,6 +58,34 @@
   (nur Haube + Stopfen neu, alle anderen Teile bleiben). In der Werkstatt (MoveEye und Simulator) sind Haube und Halterung
   (Halter Wand / Baum, Teil 18) ab Werk ausgeblendet: Knöpfe «Haube» und «Halterung» bei den Ansicht-Knöpfen.
 
+## Halter «hinten» v6 (Teil 37, Gehäuse 6.2.0, 09.12.2026) – Nicht getestet
+
+> **Noch nicht gedruckt und nicht am Baum ausprobiert.** Entscheid des Besitzers 09.12.2026: «Beide anbieten» – neu
+> **«hinten» ist der Standard**, **«seitlich»** (Teil 18 «Halter Wand / Baum») bleibt wählbar. In der Werkstatt zeigt der Knopf
+> «Halterung» den Halter hinten; den seitlichen zeigt die Teileliste («im 3D zeigen»).
+
+- **Was er macht:** Das Gerät steht in einer Wanne (Boden 5 mm, Rand 10 mm, 1 mm Luft, Mulden für die Füsse, Schraube 1/4" in die
+  Stativmutter wie Teil 18), die **Rückwand zeigt zum Baum**. So zeigt der tote Bereich (90°) des Schwenkbereichs von 270°
+  (±135° um vorne) zum Stamm. Platte 32 mm hinter der Rückwand mit Fenster 100 × 48 mittig, Streben 50° mit Aussparungen und
+  Auflagen am Baum (innen x ±56, aussen), Schlitze 38 × 5 für ein **Spannset 35 mm**. Aussen 164 × 243 × 102 mm, ca. 250 g ASA.
+- **Schwenkbereich:** Einstellungen › Kamera / Servos › «Schwenk-Servo: Drehbereich» **270** und «Schwenk-Grenze» **135**,
+  die Mitte nach vorne (weg vom Baum) – bestehende Felder, nichts Neues in MoveEye.
+- **Mit der Transport-Haube:** Das Gummiband liegt bei Haube und Halter in derselben Ebene (y −40): Rille im Dach, Leisten an den
+  Seiten, Laschen der Haube, Leisten aussen an der Wanne, Rinne unter dem Boden. Gerechnet: Haube und Halter berühren sich
+  nicht (kleinster Abstand 12,9 mm).
+- **Einkauf:** Spannset 35 mm (Ratsche oder Klemmschloss, ab ca. 2 m) statt des Spanngurts 25 mm (für den Halter seitlich bleibt
+  der Gurt 25 mm); Preis geschätzt.
+- **Dateien:** im Beta-ZIP (Release `geh6-beta-6`): `STL/MoveEye_v6-Test_37_Halter_hinten.stl`,
+  `Platten/MoveEye_v6-Test_Platte_J_Halter_hinten_ASA.3mf`, Anleitung `LIESMICH_Halter_hinten.md`, `Pruefung_Halter_hinten.txt`,
+  Bilder. Arbeitsordner mit allen Dateien: [../gehaeuse_v6_beta/halter_hinten/](../gehaeuse_v6_beta/halter_hinten/).
+  Daten (Teil 37, Platte J, Montage-Schritt «Halter hinten am Baum», Einkauf, «halter_varianten»):
+  [v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json).
+- **Quelle und Prüfung:** [Quellcode/v6/halter_hinten.py](Quellcode/v6/halter_hinten.py) (STL, 3MF),
+  `halter_hinten_pruefen.py` (Kollision, Haube, Bäume, Überhang, Bauraum, Festigkeit); ins Werkstatt-Modell mit
+  `python3 werkzeuge/gehaeuse_v6_beta.py --haube` (Haube, Stopfen und Halter hinten neu, alle anderen Teile bleiben).
+- **Nicht getestet:** Brücke 100 mm in ASA, Passung der Mulden, Festigkeit (nur grob gerechnet), Spannset, Gummiband auf den
+  Leisten, Wasserablauf, ob der Stamm bei Grenze 135° ins Bild kommt.
+
 ## Gehäuse v5.1 (ältere Version)
 
 Das 3D-Gehäuse für MoveEye (früher MotionWatch): Raspberry Pi 5 mit Schwenk-/Neigekopf (2 × MG90S), Camera Module 3 NoIR,

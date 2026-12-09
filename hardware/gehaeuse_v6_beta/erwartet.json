@@ -1,19 +1,19 @@
 {
  "_hinweis": "Erwartete Assets der Vorabversion (Workflow «Gehäuse Beta», .github/workflows/geh_beta.yml). Gleiche Werte wie der Pin in simulator3d/inhalte/gehaeuse/v6_beta.json «download» und GEH6_GLB in quelle/639vd_daten_v6_beta.py (signierte MoveEye). Nie latest, keine Nummer der Gehäuse-Spur. Eine Änderung dieser Datei auf main startet den Workflow von selbst (tag aus dem Feld «tag»; Release schon da = nichts zu tun).",
  "tag": "geh6-beta-6",
- "release_hinweis": "**Transport-Haube v6 (Testdruck 1):** Teile 34 Haube (ein Stück, oben R 10 abgerundet, Rand übers Unterteil, Gummiband in der Mitte mit Rille und Laschen als Brücke übers Regendach, PETG), 35 Stopfen fürs Sichtfenster (Griffmulde), 36 TPU-Streifen 4 ×; Platten H (PETG) und I (TPU), Anleitung `LIESMICH_Haube_v6.md`. **Noch nicht gedruckt und nicht erprobt** (gerechnet: keine Kollision, Sperre nach 2–3°). Sonst wie geh6-beta-5 (Runde 12: Lüfterhalter 20 + Luftkanal 21). **⚠ Lochbild der LED-Sterne weiter GESCHÄTZT.**",
+ "release_hinweis": "**Transport-Haube v6 (Testdruck 1):** Teile 34 Haube (ein Stück, oben R 10 abgerundet, Rand übers Unterteil, Gummiband in der Mitte mit Rille und Laschen als Brücke übers Regendach, PETG), 35 Stopfen fürs Sichtfenster (Griffmulde), 36 TPU-Streifen 4 ×; Platten H (PETG) und I (TPU), Anleitung `LIESMICH_Haube_v6.md`. **Noch nicht gedruckt und nicht erprobt** (gerechnet: keine Kollision, Sperre nach 2–3°). **Halter «hinten» (37, Standard, ASA, Platte J)** für Baum / Wand, Rückwand zum Baum, Spannset 35 mm; Schwenkbereich 270° einstellen; «seitlich» (18) bleibt wählbar. Sonst wie geh6-beta-5 (Runde 12: Lüfterhalter 20 + Luftkanal 21). **⚠ Lochbild der LED-Sterne weiter GESCHÄTZT.**",
  "dateien": [
   {
    "name": "MoveEye_Gehaeuse_v6_Beta.zip",
    "pfad": "hardware/gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip",
-   "groesse": 19344919,
-   "sha256": "97b492ff310020049805e5272881efe8d51f819cd8904b2b5815449031694cd7"
+   "groesse": 22654999,
+   "sha256": "00a1e32921fafbc84a06a8ecd4eb3307eb54247cf6c74a4f33328343f3c2cbe0"
   },
   {
    "name": "gehaeuse_v6_beta.glb",
    "pfad": "simulator3d/inhalte/gehaeuse/gehaeuse_v6_beta.glb",
-   "groesse": 3177108,
-   "sha256": "d79d8db733c9884793d95bc026f44260d10651c32e7eb5d51deaaac87fa3aed1"
+   "groesse": 3272552,
+   "sha256": "8946a9a64cca4da1b8e8a8d055e0bdf529f347d1cfe5b09422989cfeeab18581"
   }
  ]
 }

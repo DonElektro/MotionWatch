@@ -23,9 +23,9 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.65.0: Werkstatt Gehäuse v6: Transport-Haube (Teile 34 Haube, 35 Stopfen, 36 TPU-Streifen; noch nicht erprobt; Gehäuse
-    6.2.0) und zwei Knöpfe «Haube» und «Halterung» bei den Ansicht-Knöpfen – blenden die Haube und den Halter Wand / Baum ein
-    oder aus, beim Öffnen beide aus.
+  * 4.65.0: Werkstatt Gehäuse v6: Transport-Haube (Teile 34 Haube, 35 Stopfen, 36 TPU-Streifen) und Halter «hinten» (Teil 37,
+    neuer Standard, «seitlich» 18 bleibt wählbar), beide noch nicht erprobt (Gehäuse 6.2.0); zwei Knöpfe «Haube» und
+    «Halterung» bei den Ansicht-Knöpfen – blenden die Haube und den Halter hinten ein oder aus, beim Öffnen beide aus.
   * 4.64.0: Alle Untermenüs in einer Hülle wie das Radio: Symbol + Titel oben links, rundes × oben rechts, Stil nach
     «Unterseiten» (Ganze Seite = ganzer Bildschirm über den Leisten) – auch Rucksack-Bereiche, Werkzeuge, Tour-Video, Über
     MoveEye, Rückmeldung
@@ -277,7 +277,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_65_0.zip"
-ZD_SHA256 = "a373bfe57dd75313a3b48e5103f8509e7e8951c1cb3faae99431161a13f31b8b"
+ZD_SHA256 = "98679cee0883bbfcba43cb7db60103a0e8d9506258f15fa67ab4c8fed93c4ae7"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -77010,8 +77010,8 @@ BAU3D_MODELLE_TRANSPORT = json.loads('[{"id":"kappe","gruppe":"base","aussen":fa
 
 
 
-GEH6_PIN = {'tag': 'geh6-beta-6', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 19344919, 'sha256': '97b492ff310020049805e5272881efe8d51f819cd8904b2b5815449031694cd7', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/MoveEye_Gehaeuse_v6_Beta.zip'}
-GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 3177108, 'sha256': 'd79d8db733c9884793d95bc026f44260d10651c32e7eb5d51deaaac87fa3aed1', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/gehaeuse_v6_beta.glb'}
+GEH6_PIN = {'tag': 'geh6-beta-6', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 22654999, 'sha256': '00a1e32921fafbc84a06a8ecd4eb3307eb54247cf6c74a4f33328343f3c2cbe0', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/MoveEye_Gehaeuse_v6_Beta.zip'}
+GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 3272552, 'sha256': '8946a9a64cca4da1b8e8a8d055e0bdf529f347d1cfe5b09422989cfeeab18581', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/gehaeuse_v6_beta.glb'}
 GEH6_BETA = json.loads(_zd('639vd_daten_v6_beta/GEH6_BETA', '{}'))
 GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 

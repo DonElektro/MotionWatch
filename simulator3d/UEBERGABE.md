@@ -8,9 +8,10 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 
 - `werkstatt_v6.gd`: `TG` / `tg` (beide aus beim Öffnen, `build_ui`), `build_toggles()` (von `werkstatt.gd` unter «Ansicht» nach
   «Innenleben zeigen» aufgerufen, nur bei v6 sichtbar), `set_toggle()`, `info()["tg"]`. Haube + Stopfen (34, 35) und Halter (18)
-  nur mit ihrem Knopf sichtbar – oder im Montage-Schritt / als gewähltes Teil. Gleich wie MoveEye 639wd (`#v6-tg`, `TG6`).
-- Modell: `gehaeuse_v6_beta.glb` mit Haube und Stopfen (`werkzeuge/gehaeuse_v6_beta.py --haube`), Daten `v6_beta.json`
-  (Teile 34–36, Platten H / I, Schritt 18, Pin `geh6-beta-6`). Test: `werkzeuge/werkstatt_haube_test.gd`.
+  nur mit ihrem Knopf sichtbar – oder im Montage-Schritt / als gewähltes Teil. Der Knopf «Halterung» zeigt den Halter «hinten»
+  (37, Standard); den seitlichen (18) gibt es nur gewählt oder im Schritt (`TG["seitlich"]`, ohne Knopf). Gleich wie MoveEye 639wd (`#v6-tg`, `TG6`).
+- Modell: `gehaeuse_v6_beta.glb` mit Haube, Stopfen und Halter hinten (`werkzeuge/gehaeuse_v6_beta.py --haube`), Daten `v6_beta.json`
+  (Teile 34–37, Platten H / I / J, Schritte 18 / 19, `halter_varianten`, Pin `geh6-beta-6`). Test: `werkzeuge/werkstatt_haube_test.gd`.
 
 ## NEU (Branch sim-kamerabild, Nummer setzt der Integrator): Tropfen auf der Linse unscharf, «Linse verschmutzt» an MoveEye
 

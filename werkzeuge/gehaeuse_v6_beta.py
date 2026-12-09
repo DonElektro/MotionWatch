@@ -100,8 +100,13 @@ TEILE_3D = {
 TEILE_HAUBE = {
     "haube": ("34", "base", 0.0, "#5b7fa6", True, 190),
     "stopfen": ("35", "base", 0.0, "#5b7fa6", True, 200),
+    # 09.12.2026 (Besitzer «Beide anbieten»): Halter «hinten» (37, Standard, Quellcode/v6/halter_hinten.py, Zweig real-halter-v6);
+    # der seitliche Halter 18 bleibt als wählbare Variante. Feinheit fürs Vereinfachen 1,3 mm wie Teil 18.
+    "halter_hinten": ("37", "base", 1.3, "#7d8288", True, -45),
 }
-UMSCHALT_TEILE = {"haube": ["haube", "stopfen"], "halterung": ["halter"]}
+# Knopf «Halterung» zeigt den Standard-Halter «hinten»; «seitlich» (18) nur gewählt oder im Montage-Schritt (keine eigene Taste)
+UMSCHALT_TEILE = {"haube": ["haube", "stopfen"], "halterung": ["halter_hinten"]}
+VARIANTE_TEILE = {"seitlich": ["halter"]}
 
 
 def lade(p):
@@ -191,20 +196,28 @@ def baue_modell(quelle):
 
 
 def haube_teile():
-    """34 Haube + 35 Stopfen aus Quellcode/v6/haube6.py -> [((id, v, n, f, farbe), meta mit «_lvl»)] in Godot-Koordinaten
-    (haube6: mm, x quer, y vorne, z oben -> glb x = x, y = z, z = -y, Meter; wie das Modell, Ursprung Kippachse)"""
+    """34 Haube + 35 Stopfen aus Quellcode/v6/haube6.py, 37 Halter hinten aus Quellcode/v6/halter_hinten.py ->
+    [((id, v, n, f, farbe), meta mit «_lvl»)] in Godot-Koordinaten (mm, x quer, y vorne, z oben -> glb x = x, y = z, z = -y,
+    Meter; wie das Modell, Ursprung Kippachse)"""
     import numpy as np
     sys.path.insert(0, HIER)
     import gehaeuse_bauen as gb                                  # nur lesend: normalen
-    sys.path.insert(0, os.path.join(REPO, "hardware", "gehaeuse", "Quellcode", "v6"))
+    q = os.path.join(REPO, "hardware", "gehaeuse", "Quellcode")
+    sys.path.insert(0, os.path.join(q, "v6"))
+    sys.path.insert(0, q)
     os.environ.setdefault("HAUBE6_GLB", GLB)
     import haube6                                                # noqa: E402
+    import halter_hinten                                         # noqa: E402
+    from decimate import cluster_qem                             # noqa: E402
     T, _band = haube6.teile()
+    T["halter_hinten"] = halter_hinten.halter()
     out = []
-    for i, (nr, grp, _h, col, aussen, lvl) in TEILE_HAUBE.items():
+    for i, (nr, grp, h, col, aussen, lvl) in TEILE_HAUBE.items():
         me = T[i].to_mesh()
         v = np.array(me.vert_properties, dtype=np.float64)[:, :3]
         f = np.array(me.tri_verts, dtype=np.int64)
+        if h:                                                    # gross (Halter): vereinfachen wie die Teile aus der v6-Quelle
+            v, f = cluster_qem(v, f, h * 3.0)
         g = (np.column_stack([v[:, 0], v[:, 2], -v[:, 1]]) / 1000.0).astype(np.float32)
         gv, gn, gf = gb.normalen(g, f)
         out.append(((i, gv, gn, gf, col),
@@ -344,7 +357,7 @@ def pruefe_daten(D, M=None):
         for i, n in (D.get("modell_namen") or {}).items():
             if not all(str(n.get(L, "")).strip() for L in LANGS):
                 p.append("modell_namen %s: Sprache fehlt" % i)
-        for k, l in UMSCHALT_TEILE.items():                       # Knöpfe «Haube» / «Halterung» der Werkstatt (639wd, werkstatt_v6.gd)
+        for k, l in list(UMSCHALT_TEILE.items()) + list(VARIANTE_TEILE.items()):                       # Knöpfe «Haube» / «Halterung» der Werkstatt (639wd, werkstatt_v6.gd)
             for i in l:
                 if i not in ids:
                     p.append("Knopf %s: Modell-Teil %s fehlt" % (k, i))

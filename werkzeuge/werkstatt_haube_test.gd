@@ -76,7 +76,7 @@ func _test() -> void:
 	var nrs := []
 	for t in D["teile"]:
 		nrs.append(str(t["nr"]))
-	yes("Daten: Teile 34, 35, 36", "34" in nrs and "35" in nrs and "36" in nrs)
+	yes("Daten: Teile 34, 35, 36, 37", "34" in nrs and "35" in nrs and "36" in nrs and "37" in nrs)
 	var hs := false
 	for s in D["schritte"]:
 		if "haube" in (s["teile"] as Array) and "stopfen" in (s["teile"] as Array):
@@ -88,7 +88,7 @@ func _test() -> void:
 	W.control({"do": "case", "value": "v6"})
 	var i: Dictionary = W.info()
 	eq("v6 gewählt", i["v6"]["on"], true)
-	for id in ["haube", "stopfen", "halter"]:
+	for id in ["haube", "stopfen", "halter", "halter_hinten"]:
 		yes("Modell hat %s" % id, W.v6.P.has(id))
 	yes("Knöpfe da", _btn("haube") != null and _btn("halterung") != null)
 	if _btn("haube") == null or _btn("halterung") == null:
@@ -101,22 +101,26 @@ func _test() -> void:
 	eq("beim Öffnen: Halterung aus", _btn("halterung").button_pressed, false)
 	eq("beim Öffnen: Zustand", i["v6"]["tg"], {"haube": false, "halterung": false})
 	var v := _vis()
-	yes("beim Öffnen: Haube, Stopfen und Halter ausgeblendet (%s)" % str(v), not ("haube" in v) and not ("stopfen" in v) and not ("halter" in v))
+	yes("beim Öffnen: Haube, Stopfen und Halter ausgeblendet (%s)" % str(v), not ("haube" in v) and not ("stopfen" in v) and not ("halter" in v) and not ("halter_hinten" in v))
 	yes("beim Öffnen: das Gehäuse ist da (%d Teile)" % v.size(), v.size() >= 17 and "tub" in v and "head" in v)
 	_btn("haube").button_pressed = true                  # like a click: emits «toggled»
 	v = _vis()
 	yes("Haube ein: Haube + Stopfen sichtbar", "haube" in v and "stopfen" in v)
-	yes("Haube ein: Halter weiter aus", not ("halter" in v))
+	yes("Haube ein: Halter weiter aus", not ("halter" in v) and not ("halter_hinten" in v))
 	eq("Haube ein: Knopf gedrückt (blau)", _btn("haube").button_pressed, true)
 	_btn("halterung").button_pressed = true
 	v = _vis()
-	yes("Halterung ein: Halter sichtbar", "halter" in v and "haube" in v)
+	yes("Halterung ein: Halter hinten (Standard) sichtbar", "halter_hinten" in v and "haube" in v)
+	yes("Halterung ein: Halter seitlich (18) nicht", not ("halter" in v))
 	_btn("haube").button_pressed = false
 	v = _vis()
-	yes("Haube aus: weg, Halter bleibt", not ("haube" in v) and not ("stopfen" in v) and "halter" in v)
+	yes("Haube aus: weg, Halter bleibt", not ("haube" in v) and not ("stopfen" in v) and "halter_hinten" in v)
 	_btn("halterung").button_pressed = false
 	v = _vis()
-	yes("Halterung aus: weg", not ("halter" in v))
+	yes("Halterung aus: weg", not ("halter_hinten" in v))
+	W.control({"do": "pick", "id": "halter"})
+	yes("Halter seitlich (18) gewählt: sichtbar", "halter" in _vis())
+	W.control({"do": "pick", "id": ""})
 	var sn := 0
 	for s in W.v6.steps():
 		if "haube" in (s["teile"] as Array):
@@ -138,9 +142,9 @@ func _test() -> void:
 	eq("wieder geöffnet: beide aus", W.info()["v6"]["tg"], {"haube": false, "halterung": false})
 	eq("wieder geöffnet: Knopf Haube aus", _btn("haube").button_pressed, false)
 	v = _vis()
-	yes("wieder geöffnet: Haube und Halter ausgeblendet", not ("haube" in v) and not ("halter" in v))
+	yes("wieder geöffnet: Haube und Halter ausgeblendet", not ("haube" in v) and not ("halter_hinten" in v))
 	var tx = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/texte.json"))
-	for k in ["Haube", "Halterung", "Transport-Haube (34, 35) ein- oder ausblenden", "Halter Wand / Baum (18) ein- oder ausblenden"]:
+	for k in ["Haube", "Halterung", "Transport-Haube (34, 35) ein- oder ausblenden", "Halter (hinten, 37) ein- oder ausblenden"]:
 		for L in ["en", "fr", "it", "rm"]:
 			yes("Text «%s» %s" % [k, L], tx.has(k) and str((tx[k] as Dictionary).get(L, "")) != "")
 	W.close()

@@ -650,9 +650,9 @@ Features
     share buttons). 3D simulator 3D-3.32: the mover stick sits next to the control panel instead of under it.
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
-  * 4.65.0: Werkstatt Gehäuse v6: Transport-Haube (Teile 34 Haube, 35 Stopfen, 36 TPU-Streifen; noch nicht erprobt; Gehäuse
-    6.2.0) und zwei Knöpfe «Haube» und «Halterung» bei den Ansicht-Knöpfen – blenden die Haube und den Halter Wand / Baum ein
-    oder aus, beim Öffnen beide aus.
+  * 4.65.0: Werkstatt Gehäuse v6: Transport-Haube (Teile 34 Haube, 35 Stopfen, 36 TPU-Streifen) und Halter «hinten» (Teil 37,
+    neuer Standard, «seitlich» 18 bleibt wählbar), beide noch nicht erprobt (Gehäuse 6.2.0); zwei Knöpfe «Haube» und
+    «Halterung» bei den Ansicht-Knöpfen – blenden die Haube und den Halter hinten ein oder aus, beim Öffnen beide aus.
   * 4.64.0: Alle Untermenüs in einer Hülle wie das Radio: Symbol + Titel oben links, rundes × oben rechts, Stil nach
     «Unterseiten» (Ganze Seite = ganzer Bildschirm über den Leisten) – auch Rucksack-Bereiche, Werkzeuge, Tour-Video, Über
     MoveEye, Rückmeldung

@@ -34,7 +34,7 @@ var _http: HTTPRequest = null
 var pak := "komplett"              # 08.12.2026: the package of the complete v6 shopping list (Basis / Komplett / Autark)
 # real-haube-v6 (Besitzer 09.12.2026): «Haube» und «Halterung» separat ein- und ausblenden, beide aus beim Öffnen (wie MoveEye 639wd
 # TG6, werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
-const TG := {"haube": ["haube", "stopfen"], "halterung": ["halter"]}
+const TG := {"haube": ["haube", "stopfen"], "halterung": ["halter_hinten"], "seitlich": ["halter"]}   # seitlich: ohne Knopf (nur gewählt / im Schritt)
 var tg := {"haube": false, "halterung": false}
 
 
@@ -272,7 +272,7 @@ func build_toggles(v: VBoxContainer) -> void:
 	for k in ["haube", "halterung"]:
 		var b := Button.new()
 		b.text = T.t("Haube") if k == "haube" else T.t("Halterung")
-		b.tooltip_text = T.t("Transport-Haube (34, 35) ein- oder ausblenden") if k == "haube" else T.t("Halter Wand / Baum (18) ein- oder ausblenden")
+		b.tooltip_text = T.t("Transport-Haube (34, 35) ein- oder ausblenden") if k == "haube" else T.t("Halter (hinten, 37) ein- oder ausblenden")
 		b.toggle_mode = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
@@ -294,7 +294,7 @@ func set_toggle(k: String, v: bool) -> void:
 func _hidden_by_toggle(id: String) -> bool:
 	for k in TG:
 		if id in TG[k]:
-			return not bool(tg[k])
+			return not bool(tg.get(k, false))
 	return false
 
 
