@@ -62,7 +62,7 @@ main{padding:12px 14px calc(var(--cc-inh,120px) + 36px);max-width:1100px;margin:
 .cc-att span{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:3px 4px 3px 8px;max-width:100%;overflow-wrap:anywhere;background:var(--panel)}
 .cc-att img{width:32px;height:32px;object-fit:cover;border-radius:6px}.cc-att button{min-height:30px;width:30px;padding:0;border-radius:8px}
 .cc-hint{font-size:13px;color:var(--red);margin:0 0 6px}.cc-hint:empty{display:none}
-/* input (owner 08.12.2026): the text line has its own row in full width, the buttons below (📎 🎙 🙂 ⛶ … ➤); the line grows up to 5 lines,
+/* input (owner 08.12.2026): the text line has its own row in full width, the buttons below (📎 🎙 🙂 👁 ⛶ … ➤); the line grows up to 5 lines,
    then it scrolls inside; above the iPhone keyboard (visualViewport, --cc-kb) */
 .cc-in form{display:flex;flex-direction:column;gap:6px}
 .cc-in textarea{display:block;width:100%;box-sizing:border-box;min-width:0;resize:none;font:inherit;font-size:16px;line-height:22px;height:48px;min-height:48px;max-height:136px;overflow-y:hidden;
@@ -171,7 +171,8 @@ html.cc-face-on #cc-sum{display:none}
 html.cc-full .cc-sumrow{margin-top:0}
 /* no automatic scrolling (owner 05.12.2026): «↓ New answer» while there is something new below; the live preview of a picture
    (SVG / HTML) while Claude writes it - both in one dock above the input line */
-.cc-top #cc-live-btn[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
+/* 👁 in the row below, right of 🙂 (owner 09.12.2026, was in the head); active blue as before */
+.cc-in #cc-live-btn[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
 .cc-dock{position:fixed;left:0;right:0;bottom:calc(var(--cc-inh,120px) + var(--cc-kb,0px));z-index:19;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 10px 8px}
 .cc-dock>*{pointer-events:auto}
 #cc-newbtn{min-height:40px;border-radius:999px;padding:0 16px;font-size:14px;font-weight:700;background:var(--acc);color:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -204,7 +205,6 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
     <button type="button" class="sec" id="cc-list-btn" aria-expanded="false">☰</button>
     <button type="button" class="sec" id="cc-new">＋</button>
     <h2 id="cc-title">Chat with Claude</h2>
-    <button type="button" class="sec" id="cc-live-btn" aria-pressed="true">👁</button>
     <button type="button" class="sec" id="cc-full-x">×</button>
   </div>
   <div class="cc-sumrow" id="cc-sumrow"><button type="button" class="cc-sum" id="cc-sum" aria-expanded="false"><span class="ar">▸</span><span class="cc-sum-o" id="cc-sum-o">Chat settings</span><span class="cc-sum-m" id="cc-sum-m"></span><span class="cc-sum-k" id="cc-sum-k" hidden><span class="ck-n"></span><i class="ck-mb"><b></b></i></span></button>
@@ -230,7 +230,7 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
   <div class="cc-live-b" id="cc-live-b" data-n="0" data-final="0"></div></div></div>
 <div class="cc-in"><div class="cc-in-w"><button type="button" class="sec" id="cc-hush" hidden>🔇 Stop reading</button><div class="cc-hint" id="cc-hint"></div><div class="cc-att" id="cc-att"></div>
   <form id="cc-form"><textarea id="cc-q" rows="1" maxlength="20000" enterkeyhint="send"></textarea>
-    <div class="cc-row" id="cc-row"><button type="button" class="sec" id="cc-clip">📎</button><button type="button" class="sec" id="cc-mic" hidden>🎙</button><button type="button" class="sec" id="cc-face-in" aria-pressed="false" hidden>🙂</button><button type="button" class="sec" id="cc-full-in" aria-pressed="false">⛶</button><span class="cc-sp"></span>
+    <div class="cc-row" id="cc-row"><button type="button" class="sec" id="cc-clip">📎</button><button type="button" class="sec" id="cc-mic" hidden>🎙</button><button type="button" class="sec" id="cc-face-in" aria-pressed="false" hidden>🙂</button><button type="button" class="sec" id="cc-live-btn" aria-pressed="true">👁</button><button type="button" class="sec" id="cc-full-in" aria-pressed="false">⛶</button><span class="cc-sp"></span>
     <button type="submit" id="cc-go">➤</button></div></form>
   <input type="file" id="cc-file" multiple hidden accept="image/jpeg,image/png,image/gif,image/webp,text/*,.txt,.md,.csv,.json,.log,.xml,.yaml,.yml,.ini,.toml,.conf,.cfg,.py,.js,.ts,.html,.css,.sh,.gd,.gpx,.kml,.sql,.tsv"></div></div>
 <script>

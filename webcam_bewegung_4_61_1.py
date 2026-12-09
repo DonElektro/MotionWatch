@@ -23,7 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.61.1: Roboter-Gespräch: Anordnung C immer (Kopf klein links oben, Sprechblase daneben), wie gewählt
+  * 4.61.1: Roboter-Gespräch: Anordnung C immer (Kopf klein links oben, Sprechblase daneben), wie gewählt; 👁 (Live-Vorschau) aus dem Chat-Kopf in die Knopfreihe unten, direkt rechts neben 🙂
   * 4.61.0: Roboter- und Chat-Stimme flüssiger: Sätze vorausrechnen, früher sprechen, Tempo 1,15, Stopp leert sofort (Pi)
   * 4.60.0: Werkstatt: nur noch Gehäuse v6 sichtbar (v5-Reste entfernt), Einkaufsliste nach Rechner / Kopf / Vorne / Licht …
     geordnet
@@ -281,7 +281,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_61_1.zip"
-ZD_SHA256 = "7898c804beade70419570aa5c2a57641c9e7bbfea2f93d9fec3d5cc6f282faf6"
+ZD_SHA256 = "f53272a73e2471ab405e841f5725f873a44c7b6909e9891fb647703291a8bdaa"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 

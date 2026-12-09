@@ -11,7 +11,7 @@ SVG über das Datei-Werkzeug (backpack_write, input_json_delta in Stücken), ein
      «Unterwegs» nach «Karte»; keine JS-Fehler. Kein Auto-Blättern: nur das eigene Senden springt ans Ende, «↓ Neue Antwort»
      solange unten Neues ist (auch im Vollbild). 👁 Live-Vorschau: das SVG wächst Stück für Stück (Werkzeug und ```svg), am Ende
      das fertige Bild, nur als <img> aus einem Blob (kein Skript), HTML nur im iframe sandbox="", 👁 aus = gemerkt. Eingabe
-     (Besitzer 08.12.2026): Textzeile in voller Breite über der Knopfreihe 📎 🎙 🙂 ⛶ … ➤, wächst bis 5 Zeilen, dann blättert sie;
+     (Besitzer 08.12.2026): Textzeile in voller Breite über der Knopfreihe 📎 🎙 🙂 👁 ⛶ … ➤, wächst bis 5 Zeilen, dann blättert sie;
      ⛶ unten schaltet Vollbild; über der iPhone-Tastatur (visualViewport); Roboter (Gesicht-Modus) gleich. --bilder ORDNER.
 
   python3 werkzeuge/claude_vollbild_test.py [--datei X.py] [--browser] [--bilder ORDNER]
@@ -257,12 +257,17 @@ def eingabe_mass(pg):
 
 
 def eingabe(pg, name, bilder, wo):
-    """the input (owner 08.12.2026): text line in its own row in full width above the buttons 📎 🎙 🙂 ⛶ … ➤; grows up to 5 lines"""
+    """the input (owner 08.12.2026): text line in its own row in full width above the buttons 📎 🎙 🙂 👁 ⛶ … ➤; grows up to 5 lines"""
     m = eingabe_mass(pg)
     b = m["btn"]
-    ok(m["fin"] and m["inrow"] and b and b[0] == "cc-clip" and b[-1] == "cc-go" and b[-2] == "cc-full-in"
-       and b == [x for x in ("cc-clip", "cc-mic", "cc-face-in", "cc-full-in", "cc-go") if x in b],
-       "%s %s: Knopfreihe unten 📎 🎙 🙂 ⛶ … ➤ %s" % (name, wo, b))
+    ok(m["fin"] and m["inrow"] and b and b[0] == "cc-clip" and b[-1] == "cc-go" and b[-2] == "cc-full-in" and b[-3] == "cc-live-btn"
+       and b == [x for x in ("cc-clip", "cc-mic", "cc-face-in", "cc-live-btn", "cc-full-in", "cc-go") if x in b],
+       "%s %s: Knopfreihe unten 📎 🎙 🙂 👁 ⛶ … ➤ (👁 direkt rechts neben 🙂, ab 4.61.1) %s" % (name, wo, b))
+    lv = pg.evaluate("""() => { const b = document.getElementById('cc-live-btn'), f = document.getElementById('cc-face-in');
+        return {inrow: !!b.closest('#cc-row'), prev: (b.previousElementSibling || {}).id, top: !!document.querySelector('.cc-top #cc-live-btn'),
+                vis: !!b.offsetParent, on: b.getAttribute('aria-pressed'), bg: getComputedStyle(b).backgroundColor,
+                blu: getComputedStyle(document.documentElement).getPropertyValue('--blu').trim()}; }""")
+    ok(lv["inrow"] and lv["prev"] == "cc-face-in" and not lv["top"] and lv["vis"], "%s %s: 👁 unten zwischen 🙂 und ⛶, oben weg %s" % (name, wo, lv))
     ok(abs(m["qw"] - m["inner"]) <= 2 and abs(m["rw"] - m["inner"]) <= 2 and m["qbot"] <= m["rtop"],
        "%s %s: Textzeile in voller Breite über der Knopfreihe %s" % (name, wo, m))
     ok(m["sw"] <= m["w"] and m["inr"] <= m["w"] and abs(m["inb"] - m["h"]) <= 2, "%s %s: kein Überlauf, Eingabe unten %s" % (name, wo, m))
@@ -341,7 +346,7 @@ def teil_b(base, cl, bilder):
             pg.locator("#cc-full-in").click(); pg.wait_for_timeout(500)
             z = zustand(pg)
             ok(z["full"] and not z["hdr"] and not z["back"] and not z["tools"] and z["x"] and z["pressed"] == "true"
-               and "⛶" not in z["topbtn"] and "🙂" not in z["topbtn"], "%s: ⛶ → Vollbild ohne Menüleisten, × da, oben kein ⛶ / 🙂 %s" % (name, z))
+               and "⛶" not in z["topbtn"] and "🙂" not in z["topbtn"] and "👁" not in z["topbtn"], "%s: ⛶ → Vollbild ohne Menüleisten, × da, oben kein ⛶ / 🙂 / 👁 %s" % (name, z))
             ok(z["top"] <= 2 and abs(z["inb"] - z["h"]) <= 2 and z["sw"] <= z["w"], "%s: Chat-Kopf oben, Eingabe unten, keine waagrechte Bildlaufleiste %s" % (name, z))
             pg.locator("#cc-q").fill("Bitte MARKDOWN zeigen")
             pg.locator("#cc-go").click()
@@ -397,6 +402,8 @@ def teil_b(base, cl, bilder):
                 ok(True, "pc: 👁 wieder an – das Bild ist da")
                 pg.locator("#cc-live-x").click(); pg.wait_for_timeout(200)
                 ok(pg.locator("#cc-live").is_hidden() and pg.locator("#cc-live-btn").get_attribute("aria-pressed") == "true", "pc: × schliesst die Vorschau, 👁 bleibt an")
+                bg = pg.evaluate("() => [getComputedStyle(document.getElementById('cc-live-btn')).backgroundColor, getComputedStyle(document.getElementById('cc-clip')).backgroundColor]")
+                ok(bg[0] != bg[1], "pc: 👁 an = blau hervorgehoben (unten in der Reihe) %s" % bg)
                 pg.locator("#cc-full-x").click(); pg.wait_for_timeout(300)
             if name == "quer":
                 live(pg, "werkzeug", "SVGWERKZEUG quer", bilder, name)
