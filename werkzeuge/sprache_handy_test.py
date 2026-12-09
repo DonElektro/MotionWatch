@@ -153,6 +153,7 @@ def ctx_for(br, mode):
     ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme="dark",
                          http_credentials={"username": "admin", "password": K.PW}, locale="de-CH")
     ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
+    ctx.add_init_script("try{localStorage.setItem('mw-cc-top-open','1')}catch(e){}")   # 4.55: the upper block of the chat open (closed by default)
     ctx.add_init_script(IOS_JS % json.dumps(mode))
     pg = ctx.new_page(); errs, dialogs = [], []
     pg.on("pageerror", lambda e: errs.append(str(e)))

@@ -878,7 +878,7 @@ _HELP_CC = {
            'Zugänge und Passwörter. Alles läuft über deinen API-Schlüssel – siehe «💰 Cloud-Kosten».</li>'
            '<li><b>Gespräche:</b> ☰ zeigt die Liste – neu, umbenennen, einzeln löschen. Gespeichert nur auf dem Gerät (höchstens 40 Gespräche zu je 4 MB; '
            'ältere Bilder bleiben nur als Vorschau), nicht im Diagnose-Paket und nicht im Protokoll. ⏹ stoppt eine Antwort, 📋 kopiert sie.</li>'
-           '<li><b>Vollbild:</b> ⛶ oben im Chat oder unten in der Knopfreihe (📎 🎙 🙂 ⛶ … ➤) zeigt nur noch den Chat, ohne Menüleisten (Handy hoch und quer, PC); ⛶, × oder Esc führt zurück. Eigene Adresse <code>/claude/voll</code> – startet gleich im Vollbild, gut als Lesezeichen oder auf dem Home-Bildschirm (nur Administrator). Alarme kommen weiter als Meldung, Ton und Vibration.</li>'
+           '<li><b>Vollbild:</b> ⛶ unten in der Knopfreihe (📎 🎙 🙂 ⛶ … ➤) zeigt nur noch den Chat, ohne Menüleisten (Handy hoch und quer, PC); ⛶, × oder Esc führt zurück. Eigene Adresse <code>/claude/voll</code> – startet gleich im Vollbild, gut als Lesezeichen oder auf dem Home-Bildschirm (nur Administrator). Alarme kommen weiter als Meldung, Ton und Vibration.</li>'
            '<li><b>Eingabe:</b> Die Textzeile hat eine eigene Zeile in voller Breite über den Knöpfen; sie wächst beim Schreiben bis 5 Zeilen, danach blättert man im Feld. Auf dem iPhone bleibt sie über der Tastatur.</li>'
            '<li><b>Blättern und Live-Vorschau:</b> Die Ansicht springt nur beim eigenen Senden ans Ende; kommt danach Neues, bleibt sie stehen und «↓ Neue Antwort» führt hin. 👁 im Chat-Kopf zeigt Bilder, die Claude gerade schreibt (SVG-Datei oder ```svg / ```html im Text), schon beim Entstehen – nur als Bild bzw. ohne Skripte; 👁 nochmals = aus (pro Gerät gemerkt), × schliesst die Vorschau.</li>'
            '</ul></section>\n'),
@@ -898,7 +898,7 @@ _HELP_CC = {
            'passwords. Everything runs on your API key – see «💰 Cloud costs».</li>'
            '<li><b>Conversations:</b> ☰ shows the list – new, rename, delete one by one. Stored only on the device (at most 40 conversations of 4 MB each; '
            'older pictures stay only as a preview), not in the diagnosis package and not in the log. ⏹ stops an answer, 📋 copies it.</li>'
-           '<li><b>Full screen:</b> ⛶ at the top of the chat or below in the row of buttons (📎 🎙 🙂 ⛶ … ➤) shows only the chat, without menu bars (phone upright and sideways, PC); ⛶, × or Esc goes back. Own address <code>/claude/voll</code> – starts in full screen, good as a bookmark or on the home screen (administrator only). Alarms still come as a message, sound and vibration.</li>'
+           '<li><b>Full screen:</b> ⛶ below in the row of buttons (📎 🎙 🙂 ⛶ … ➤) shows only the chat, without menu bars (phone upright and sideways, PC); ⛶, × or Esc goes back. Own address <code>/claude/voll</code> – starts in full screen, good as a bookmark or on the home screen (administrator only). Alarms still come as a message, sound and vibration.</li>'
            '<li><b>Input:</b> The text line has its own row in full width above the buttons; it grows while you write up to 5 lines, then it scrolls inside. On the iPhone it stays above the keyboard.</li>'
            '<li><b>Scrolling and live preview:</b> the view jumps to the end only when you send; when something new arrives after that it stays put and «↓ New answer» takes you there. 👁 at the top of the chat shows pictures Claude is writing (SVG file or ```svg / ```html in the text) while they are made – only as a picture or without scripts; 👁 again = off (kept per device), × closes the preview.</li>'
            '</ul></section>\n'),
@@ -911,7 +911,7 @@ _HELP_CC = {
            'Claude peut utiliser les outils sous «⚙️ Outils» (dossier, code, Internet, caméra, enregistrements, rappels, radio, piloter MoveEye avec la liste '
            'des droits de Blinki et «So sei es») ; jamais : supprimer des enregistrements, accès et mots de passe. Tout passe par ta clé API, voir «💰 Coûts du cloud». Pièces jointes : jusqu’à 4, images (3 Mo) et fichiers texte (100 Ko).</li>'
            '<li>☰ conversations : nouvelle, renommer, supprimer. Enregistrées seulement sur l’appareil (40 au maximum), ni dans le paquet de diagnostic ni dans le journal.</li>'
-           '<li>⛶ plein écran (en haut ou en bas, à côté de 📎) : seulement la discussion, sans barres de menu ; ⛶, × ou Échap pour revenir. Adresse propre <code>/claude/voll</code> (favori, écran d’accueil ; administrateur seulement).</li>'
+           '<li>⛶ plein écran (en bas, à côté de 📎) : seulement la discussion, sans barres de menu ; ⛶, × ou Échap pour revenir. Adresse propre <code>/claude/voll</code> (favori, écran d’accueil ; administrateur seulement).</li>'
            '<li>Saisie : la ligne de texte occupe toute la largeur au-dessus des boutons ; elle s’agrandit jusqu’à 5 lignes, puis défile.</li>'
            '<li>La vue ne descend que quand tu envoies ; «↓ Nouvelle réponse» mène au nouveau. 👁 : aperçu en direct des images (SVG / HTML) pendant que Claude les écrit, sans scripts.</li>'
            '</ul></section>\n'),
@@ -924,7 +924,7 @@ _HELP_CC = {
            'Claude può usare gli strumenti sotto «⚙️ Strumenti» (cartella, codice, Internet, telecamera, registrazioni, promemoria, radio, comandare MoveEye con '
            'l’elenco dei diritti di Blinki e «So sei es»); mai: eliminare registrazioni, accessi e password. Tutto passa dalla tua chiave API, vedi «💰 Costi del cloud». Allegati: fino a 4, immagini (3 MB) e file di testo (100 KB).</li>'
            '<li>☰ conversazioni: nuova, rinomina, elimina. Salvate solo sul dispositivo (al massimo 40), né nel pacchetto di diagnosi né nel registro.</li>'
-           '<li>⛶ schermo intero (in alto o in basso, accanto a 📎): solo la chat, senza barre dei menu; ⛶, × o Esc per tornare. Indirizzo proprio <code>/claude/voll</code> (segnalibro, schermata home; solo amministratore).</li>'
+           '<li>⛶ schermo intero (in basso, accanto a 📎): solo la chat, senza barre dei menu; ⛶, × o Esc per tornare. Indirizzo proprio <code>/claude/voll</code> (segnalibro, schermata home; solo amministratore).</li>'
            '<li>Inserimento: la riga di testo occupa tutta la larghezza sopra i pulsanti; cresce fino a 5 righe, poi scorre.</li>'
            '<li>La vista scende solo quando invii; «↓ Nuova risposta» porta al nuovo. 👁: anteprima dal vivo delle immagini (SVG / HTML) mentre Claude le scrive, senza script.</li>'
            '</ul></section>\n'),
@@ -937,7 +937,7 @@ _HELP_CC = {
            'Claude po duvrar ils utensils sut «⚙️ Utensils» (ordinatur, code, internet, camera, registraziuns, promemorias, radio, manar MoveEye cun la glista '
            'dals dretgs da Blinki e «So sei es»); mai: stizzar registraziuns, access e pleds-clav. Tut passa sur tia clav API, guarda «💰 Custs dal cloud». Agiuntas: fin 4, maletgs (3 MB) e datotecas da text (100 KB).</li>'
            '<li>☰ discurs: nov, renumnar, stizzar. Memorisads mo sin l’apparat (maximalmain 40), ni en il pachet da diagnosa ni en il protocol.</li>'
-           '<li>⛶ visualisaziun cumpletta (sura u sut, sper 📎): mo il chat, senza tavlas da menu; ⛶, × u Esc per turnar. Atgna adressa <code>/claude/voll</code> (segnapagina, visur da partenza; mo administratur).</li>'
+           '<li>⛶ visualisaziun cumpletta (sut, sper 📎): mo il chat, senza tavlas da menu; ⛶, × u Esc per turnar. Atgna adressa <code>/claude/voll</code> (segnapagina, visur da partenza; mo administratur).</li>'
            '<li>Endataziun: la lingia da text ha tut la ladezza sur ils buttuns; ella crescha fin 5 lingias, lura va ella a rodlar.</li>'
            '<li>La vista va giu mo cura che ti trametas; «↓ Nova resposta» maina tar il nov. 👁: prevista live da maletgs (SVG / HTML) durant che Claude als scriva, senza scripts.</li>'
            '</ul></section>\n'),
@@ -994,7 +994,7 @@ def cc_selftest():
     assert _j["live"]["json"] == '{"path": "a.svg", "content": "<svg' and not _j["live"]["done"], _j
     _cc_live(_j, {"type": "content_block_stop", "index": 1})
     assert _j["live"]["done"]
-    assert 'id="cc-full"' in CLAUDE_CHAT_PAGE and "/claude/voll" in CC_PATHS and json.loads(cc_full_manifest_json())["start_url"] == "/claude/voll"
+    assert 'id="cc-full-in"' in CLAUDE_CHAT_PAGE and "/claude/voll" in CC_PATHS and json.loads(cc_full_manifest_json())["start_url"] == "/claude/voll"
     old_dir, old_cfg = CC["dir"], {k: CFG.get(k) for k in ("blinki_cloud_url", "blinki_cloud_key", "blinki_cloud_model", "blinki_cloud_fmt", "claude_files_on", "claude_code_on", "claude_web_on", "claude_mem_on", "claude_info_on", "claude_cam_on", "claude_rec_on", "claude_remind_on", "claude_radio_on", "claude_ctl_on", "claude_log_on", "claude_alm_on", "claude_map_on", "claude_diag_on", "claude_pack_on", "claude_show_on", "claude_form_on")}
     tmp = _tf.mkdtemp(prefix="mw_cc_selftest_")
     try:

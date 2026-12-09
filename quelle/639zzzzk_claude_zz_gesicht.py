@@ -612,7 +612,7 @@ _CCG_DE = {_k: DE.get(_k, _k) for _k in CCG_TX}
 # ---- the manual: a short section after «Chatten mit Claude» ----------------------------------------------------------------------
 _HELP_CCG = {
     "de": ('<section id="claude-face" data-icon="🙂"><h2>Claude als Gesicht</h2><ul>'
-           '<li><b>Umschalten:</b> im Chat oben 🙂 – statt der Nachrichten erscheint ein sprechender Roboter; 💬 schaltet zurück (Modell, Vorlesen und '
+           '<li><b>Umschalten:</b> im Chat unten in der Knopfreihe 🙂 – statt der Nachrichten erscheint ein sprechender Roboter; 💬 schaltet zurück (Modell, Vorlesen und '
            'Werkzeuge stellst du im Chat ein). Nur am Handy / im Browser; das Gerät merkt sich die Wahl.</li>'
            '<li><b>Sprechen:</b> 🎙 unter dem Gesicht gedrückt halten (wie im Chat), oder unten tippen. Claude antwortet kurz und liest vor '
            '(Vorlesen mindestens «Handy»); der Mund bewegt sich im Takt. Tippen aufs Gesicht zeigt die letzte Antwort als Text, 📝 blendet Untertitel ein.</li>'
@@ -623,7 +623,7 @@ _HELP_CCG = {
            'rot Alarm, violett Internet / Werkzeug, gelb denkt nach, blau hört zu, grau schläft; sonst orange (oder die Farbe des Gefühls).</li>'
            '</ul></section>\n'),
     "en": ('<section id="claude-face" data-icon="🙂"><h2>Claude as a face</h2><ul>'
-           '<li><b>Switch:</b> 🙂 at the top of the chat – a talking robot instead of the messages; 💬 switches back (model, reading aloud and tools are set in the chat). '
+           '<li><b>Switch:</b> 🙂 in the row of buttons below the chat – a talking robot instead of the messages; 💬 switches back (model, reading aloud and tools are set in the chat). '
            'Only on the phone / in the browser; the device remembers the choice.</li>'
            '<li><b>Talk:</b> hold 🎙 below the face (as in the chat), or type below. Claude answers briefly and reads aloud (reading at least «Phone»); '
            'the mouth moves with the voice. Tap the face to read the last answer, 📝 shows subtitles.</li>'
@@ -634,7 +634,7 @@ _HELP_CCG = {
            'thinks, blue listens, grey asleep; otherwise orange (or the colour of the mood).</li>'
            '</ul></section>\n'),
     "fr": ('<section id="claude-face" data-icon="🙂"><h2>Claude en visage</h2><ul>'
-           '<li>🙂 en haut de la discussion : un robot qui parle à la place des messages ; 💬 pour revenir. Seulement sur le téléphone / le navigateur.</li>'
+           '<li>🙂 en bas de la discussion (rangée de boutons) : un robot qui parle à la place des messages ; 💬 pour revenir. Seulement sur le téléphone / le navigateur.</li>'
            '<li>Maintenir 🎙 sous le visage ou écrire en bas ; Claude répond brièvement et lit à voix haute, la bouche bouge avec la voix. Toucher le visage '
            'affiche la dernière réponse, 📝 les sous-titres.</li>'
            '<li>Claude choisit l’humeur selon la réponse (p. ex. joyeux après un succès, triste après une erreur ; sinon calme). Paupières, sourcils et '
@@ -642,7 +642,7 @@ _HELP_CCG = {
            'parle, rouge alarme, violet internet / outil, jaune réfléchit, bleu écoute, gris dort ; sinon orange (ou la couleur de l’humeur).</li>'
            '</ul></section>\n'),
     "it": ('<section id="claude-face" data-icon="🙂"><h2>Claude come volto</h2><ul>'
-           '<li>🙂 in alto nella chat: un robot che parla al posto dei messaggi; 💬 per tornare. Solo sul telefono / nel browser.</li>'
+           '<li>🙂 in basso nella chat (fila dei pulsanti): un robot che parla al posto dei messaggi; 💬 per tornare. Solo sul telefono / nel browser.</li>'
            '<li>Tieni premuto 🎙 sotto il volto o scrivi in basso; Claude risponde in breve e legge ad alta voce, la bocca si muove con la voce. Tocca il '
            'volto per l’ultima risposta, 📝 per i sottotitoli.</li>'
            '<li>Claude sceglie l’umore secondo la risposta (p. es. allegro dopo un successo, triste dopo un errore; altrimenti calmo). Palpebre, '
@@ -650,7 +650,7 @@ _HELP_CCG = {
            'verde parla, rosso allarme, viola internet / strumento, giallo riflette, blu ascolta, grigio dorme; altrimenti arancione (o il colore dell’umore).</li>'
            '</ul></section>\n'),
     "rm": ('<section id="claude-face" data-icon="🙂"><h2>Claude sco fatscha</h2><ul>'
-           '<li>🙂 sura en il chat: in robot che discurra empè dals messadis; 💬 per turnar. Mo sin il telefonin / en il navigatur.</li>'
+           '<li>🙂 sut en il chat (retscha da buttuns): in robot che discurra empè dals messadis; 💬 per turnar. Mo sin il telefonin / en il navigatur.</li>'
            '<li>Tegnair smatgà 🎙 sut la fatscha u scriver sutvart; Claude respunda curt e legia avant, la bucca sa mova cun la vusch. Tutgar la fatscha '
            'mussa l’ultima resposta, 📝 ils suttitels.</li>'
            '<li>Claude tscherna l’umur tenor la resposta (p. ex. legher suenter in success, trist suenter in sbagl; uschiglio ruassaivel). Palpiera, '
@@ -678,7 +678,7 @@ for _L in ("fr", "it", "rm"):
 def ccg_selftest():
     assert all(DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")) for k in CCG_TX), "texts in 5 languages"
     assert not any("ß" in v[0] for v in CCG_TX.values()), "Swiss German: no ß"
-    assert "/*CCFACE*/" in CLAUDE_CHAT_PAGE and 'id="cc-face-btn"' in CLAUDE_CHAT_PAGE and 'id="claude-face"' in HELP_PAGE
+    assert "/*CCFACE*/" in CLAUDE_CHAT_PAGE and 'id="cc-face-in"' in CLAUDE_CHAT_PAGE and 'id="claude-face"' in HELP_PAGE
     out = render_page(CLAUDE_CHAT_PAGE, "more")
     assert "window.MWFACE" in out and "/*CCFACE*/" not in out and all(("'" + m + "'") in CLAUDE_FACE_JS or ('"' + m + '"') in CLAUDE_FACE_JS for m in CCG_MOODS)
     assert ccg_split("[face:proud] Hallo") == ("proud", "Hallo") and ccg_split("  [Gesicht: Verlegen]\n\nJa") == ("embarrassed", "Ja")
