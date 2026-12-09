@@ -23,7 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.58.0: Claude im Chat: ganzer Rucksack lesbar, Schreiben nach Rückfrage
+  * 4.59.0: Claude im Chat: ganzer Rucksack lesbar, Schreiben nach Rückfrage
+  * 4.56.0: Chat: Knöpfe aufgeräumt, Bereich einklappbar, Profile
   * 4.54.0: Roboter: neues Gesicht (bewegliche Brauen und Lider, 13 Gefühle, Claude wählt das Gefühl, weiche Übergänge,
     Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden
   * 4.53.0: Gehäuse v6: «Bauen» und Bausatz bieten nur noch v6 an (5.4 bleibt als Daten im Repository), Einkauf v6 als eine
@@ -95,11 +96,6 @@ Features
     nach «So sei es», Schutz aus nur mit PIN; Protokoll, Push, Status-LED atmet blau.
   * 4.34.1: Blinki-Cloud: Anthropic Messages ohne temperature (neue Modelle), bei api.anthropic.com gilt das Format
     automatisch, klare Fehlermeldungen mit Hinweis (Schlüssel, Format/Adresse, Guthaben, Störung) in 5 Sprachen.
-  * 4.34.0: 🔄 Homepage (Host) findet den Homepage-Ordner selbst – über die MoveEye-Startseite oder den Simulator im Browser
-    (Sim/); MW_HP_ORDNER braucht es nicht mehr. Genau ein Treffer wird von selbst genommen, sonst wählt der Admin unter Mehr.
-    Bauen: ein Teil allein zeigen – «Nur dieses Teil», Doppeltipp aufs Teil, «Alle Teile» zurück (5.4 und v6 Beta; auf dem Handy
-    wird das Teil nicht mehr abgeschnitten). Gehäuse v6 Beta (geh6-beta-3): das 3D-Modell zeigt jetzt auch Pan-Servo, beide
-    Servohörner, Kugeln, Lager 61800 und den Stift.
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -108,10 +104,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_58_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_59_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_58_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_58_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_59_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_59_0.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -158,7 +154,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.58.0"
+APP_VERSION = "4.59.0"
 
 
 def default_data_dir():
@@ -291,8 +287,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_58_0.zip"
-ZD_SHA256 = "bc59c79872d47d05ce43653fd8f1a74e3b898abd4a8f5f4e2cb91f3b099d54c9"
+ZD_FILE = "moveeye_daten_4_59_0.zip"
+ZD_SHA256 = "72484d3c2464092e7e362c28dcba0ea8cfc0293c28ba0bc55b62ff7d48abe08f"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51761,7 +51757,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.58.0")
+		self.root.title("MoveEye 4.59.0")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52148,7 +52144,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.58.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.59.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -59372,7 +59368,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 397
+INFO_PARTS = 398
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -104603,6 +104599,28 @@ zd_exec(CLAUDE_ZEIGEN_PY, '639zzzzk_claude_zzzzz_zeigen.py')
 CLAUDE_ROBO_JS = _zd('639zzzzk_claude_zzzzzz_roboter/CLAUDE_ROBO_JS', "")
 CLAUDE_ROBO_PY = _zd('639zzzzk_claude_zzzzzz_roboter/CLAUDE_ROBO_PY', "")
 zd_exec(CLAUDE_ROBO_PY, '639zzzzk_claude_zzzzzz_roboter.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CLAUDE_PROFILE_PY = _zd('639zzzzk_claude_zzzzzzz_profile/CLAUDE_PROFILE_PY', "")
+zd_exec(CLAUDE_PROFILE_PY, '639zzzzk_claude_zzzzzzz_profile.py')
 
 
 

@@ -282,6 +282,7 @@ def teil_b(datei, tmp, browser, bilder):
                     ctx = br.new_context(viewport=vp, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob, color_scheme="dark",
                                          http_credentials={"username": "admin", "password": K.PW}, locale="de-CH")
                     ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
+                    ctx.add_init_script("try{localStorage.setItem('mw-cc-top-open','1')}catch(e){}")   # 4.55: the upper block of the chat open (closed by default)
                     pg = ctx.new_page(); errs = []
                     pg.on("pageerror", lambda e: errs.append(str(e)))
                     pg.goto(base + "/claude/kosten", wait_until="domcontentloaded")
@@ -295,9 +296,8 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.goto(base + "/claude", wait_until="domcontentloaded")
                     pg.wait_for_function("() => document.getElementById('ck-chip') && / von \\$/.test(document.getElementById('ck-chip').textContent)", timeout=30000)
                     ok(pg.evaluate("() => document.getElementById('ck-chip').getAttribute('href')") == "/claude/kosten", "%s: Chat «$0.20 von $1.00» führt zur Seite" % name)
-                    # ⛶ full screen (4.40): 💰 in the head next to ⛶ 🙂 👁, nothing runs out of the row (also with the face button shown)
-                    pg.click("#cc-full"); pg.wait_for_function("() => document.documentElement.classList.contains('cc-full')", timeout=5000)
-                    pg.evaluate("() => { const f = document.getElementById('cc-face-btn'); if (f) f.hidden = false; }")
+                    # ⛶ full screen (4.40; 4.55: ⛶ and 🙂 only in the row below): 💰 in the head before ×, nothing runs out of the row
+                    pg.click("#cc-full-in"); pg.wait_for_function("() => document.documentElement.classList.contains('cc-full')", timeout=5000)
                     kopf = pg.evaluate("""() => { const top = document.querySelector('.cc-top').getBoundingClientRect(), h = document.getElementById('ck-head');
                         const bs = [...document.querySelectorAll('.cc-top > *')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect());
                         return {vis: !!h && getComputedStyle(h).display !== 'none', txt: h ? h.textContent : '', right: Math.max(...bs.map(r => r.right)), w: top.right,

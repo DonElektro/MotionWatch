@@ -135,9 +135,8 @@ html.cc-vopen,html.cc-vopen>body{overflow:hidden}
 }
 /* ⛶ full screen (owner 05.12.2026): only the chat - no menu bars; ⛶ or × back. /claude/voll starts like this (bookmark, home screen).
    Alarms still come as a toast / sound / vibration (they live on <body>, not in the hidden header). */
-.cc-top #cc-full[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
 .cc-top #cc-full-x{display:none;font-size:20px}
-html.cc-full header,html.cc-full #cc-back,html.cc-full .cc-tools,html.cc-full #cc-vc,html.cc-full #cc-tl{display:none!important}
+html.cc-full header,html.cc-full #cc-back{display:none!important}
 html.cc-full .cc-top #cc-full-x{display:block}
 html.cc-full main{padding-top:0;max-width:1400px}
 html.cc-full .cc-top{position:sticky;top:0;z-index:15;margin:0 -14px 10px;padding:calc(6px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left));
@@ -146,6 +145,30 @@ html.cc-full .cc-in-w{max-width:1400px}
 @media(max-width:899px){html.cc-full .cc-top{gap:6px}html.cc-full .cc-top h2{font-size:18px}}
 @media(min-width:900px){html.cc-full .cc-side{position:sticky;top:72px;max-height:calc(100vh - 170px)}}
 @media(max-width:480px){.cc-top{gap:6px}.cc-top button{min-width:40px;padding:0 9px}}
+/* the upper block (owner 08.12.2026): model, voice, tools, credit … fold away with the arrow, closed by default (remembered per browser);
+   closed: «▸ 🧠 Sonnet 5.5 · 💰 24 %» (mini bar in the colour of the credit). Beside it the profile (🎭 name ▾ → list). */
+.cc-sumrow{display:flex;gap:6px;align-items:center;margin:0 0 10px;min-width:0}
+.cc-sum{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;min-height:44px;border-radius:12px;padding:0 10px;font:inherit;font-size:13px;
+  background:var(--btn2);color:var(--txt);border:1px solid var(--line);cursor:pointer;text-align:left;overflow:hidden;white-space:nowrap}
+.cc-sum .ar{flex:none;color:var(--mut);transition:transform .15s}.cc-sum[aria-expanded="true"] .ar{transform:rotate(90deg)}
+.cc-sum-o{display:none;color:var(--mut)}.cc-sum[aria-expanded="true"] .cc-sum-o{display:inline}.cc-sum[aria-expanded="true"] .cc-sum-m,.cc-sum[aria-expanded="true"] .cc-sum-k{display:none!important}
+.cc-sum-m{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cc-sum-k{flex:none;display:inline-flex;align-items:center;gap:4px;font-weight:600;margin-left:auto}.cc-sum-k[hidden]{display:none}
+.cc-sum-k .ck-mb{display:inline-block;width:20px;height:6px;border-radius:3px;background:rgba(128,128,128,.35);overflow:hidden;flex:none}
+.cc-sum-k .ck-mb b{display:block;height:100%;background:currentColor;min-width:1px}
+.cc-sum-k.ck-g{color:var(--grn)}.cc-sum-k.ck-y{color:var(--yel)}.cc-sum-k.ck-r{color:var(--red)}
+.cc-pbtn{flex:0 1 auto;min-width:0;max-width:46%;min-height:44px;border-radius:12px;padding:0 10px;font-size:13px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cc-pbtn>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}.cc-pbtn .ar{color:var(--mut);flex:none}
+html.cc-tz .cc-tools,html.cc-tz #cc-vc,html.cc-tz #cc-tl{display:none!important}
+html.cc-face-on #cc-sum{display:none}
+.cc-plist{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:6px 8px 8px;margin:-4px 0 12px}.cc-plist[hidden]{display:none}
+.cc-plist-h{display:flex;align-items:center;gap:8px;padding:0 0 4px 6px}.cc-plist-h b{flex:1;font-size:14px}.cc-plist-h button{min-height:40px;min-width:40px;border-radius:10px;padding:0}
+.cc-pi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;min-height:48px;border-radius:10px;padding:6px 10px;margin:2px 0;
+  background:none;border:1px solid transparent;color:var(--txt);font:inherit;cursor:pointer}
+.cc-pi b{font-size:15px;font-weight:600}.cc-pi small{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.cc-pi[aria-checked="true"]{border-color:var(--blu);background:var(--btn2)}.cc-pi[aria-checked="true"] b::after{content:" ✓";color:var(--blu)}
+.cc-plist-n{margin:6px 6px 0;font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+html.cc-full .cc-sumrow{margin-top:0}
 /* no automatic scrolling (owner 05.12.2026): «↓ New answer» while there is something new below; the live preview of a picture
    (SVG / HTML) while Claude writes it - both in one dock above the input line */
 .cc-top #cc-live-btn[aria-pressed="true"]{background:var(--blu);color:#fff;border-color:var(--blu)}
@@ -164,7 +187,8 @@ html.cc-live-on main{padding-bottom:340px}
 @media(min-width:900px){.cc-dock{align-items:flex-end;padding-right:max(14px,calc((100vw - 1100px) / 2))}.cc-dock #cc-newbtn{align-self:center}
   .cc-live{width:380px}.cc-live-b{height:260px}html.cc-live-on main{padding-bottom:400px}}
 </style>
-<script>try { if (location.pathname === "/claude/voll" || sessionStorage.getItem("mw-cc-full") === "1") document.documentElement.classList.add("cc-full"); } catch (e) {}</script>
+<script>try { if (location.pathname === "/claude/voll" || sessionStorage.getItem("mw-cc-full") === "1") document.documentElement.classList.add("cc-full"); } catch (e) {}
+try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentElement.classList.add("cc-tz"); } catch (e) { document.documentElement.classList.add("cc-tz"); }</script>
 </head><body>
 <header>
   <h1>MoveEye</h1>
@@ -178,13 +202,14 @@ html.cc-live-on main{padding-bottom:340px}
   <a class="cc-back" href="/more" id="cc-back">‹ More</a>
   <div class="cc-top">
     <button type="button" class="sec" id="cc-list-btn" aria-expanded="false">☰</button>
-    <h2 id="cc-title">Chat with Claude</h2>
-    <button type="button" class="sec" id="cc-face-btn" aria-pressed="false" hidden>🙂</button>
     <button type="button" class="sec" id="cc-new">＋</button>
+    <h2 id="cc-title">Chat with Claude</h2>
     <button type="button" class="sec" id="cc-live-btn" aria-pressed="true">👁</button>
-    <button type="button" class="sec" id="cc-full" aria-pressed="false">⛶</button>
     <button type="button" class="sec" id="cc-full-x">×</button>
   </div>
+  <div class="cc-sumrow" id="cc-sumrow"><button type="button" class="cc-sum" id="cc-sum" aria-expanded="false"><span class="ar">▸</span><span class="cc-sum-o" id="cc-sum-o">Chat settings</span><span class="cc-sum-m" id="cc-sum-m"></span><span class="cc-sum-k" id="cc-sum-k" hidden><span class="ck-n"></span><i class="ck-mb"><b></b></i></span></button>
+    <button type="button" class="sec cc-pbtn" id="cc-prof-btn" aria-haspopup="true" aria-expanded="false" aria-controls="cc-plist"><span id="cc-prof-n">🎭 …</span><span class="ar">▾</span></button></div>
+  <div class="cc-plist" id="cc-plist" hidden><div class="cc-plist-h"><b id="cc-plist-t">Profile</b><button type="button" class="sec" id="cc-plist-x">×</button></div><div id="cc-plist-in"></div><p class="cc-plist-n" id="cc-plist-n"></p></div>
   <div class="cc-tools"><label class="cc-ml">🧠 <span id="cc-model-l">Model</span><select id="cc-model-sel"></select><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80" hidden></label>
     <datalist id="cc-models"></datalist><label class="cc-rd">🔊 <select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label><label class="cc-cx" id="cc-cx"><input type="checkbox" id="cc-code"><span id="cc-code-l">🧪 Run code</span></label><label class="cc-cx" id="cc-wx"><input type="checkbox" id="cc-web"><span id="cc-web-l">🌐 Search the internet</span></label><span class="cc-chip" id="cc-chip"><i></i><span id="cc-chip-t">…</span></span></div>
   <div class="cc-wrap">
@@ -413,7 +438,7 @@ html.cc-live-on main{padding-bottom:340px}
     fullPaint(); liveBtnPaint(); $i("cc-newbtn").textContent = "↓ " + t("New answer"); $i("cc-live-x").title = t("Close the preview");
     $i("cc-live-x").setAttribute("aria-label", t("Close the preview")); livePaint();
     $i("cc-clip").title = t("Attach a picture or a text file"); $i("cc-clip").setAttribute("aria-label", t("Attach a picture or a text file"));
-    $i("cc-q").placeholder = t("Message to Claude …"); goBtn();
+    $i("cc-q").placeholder = t("Message to Claude …"); goBtn(); sumPaint(); pPaint(); if (!$i("cc-plist").hidden) pListPaint();
     $i("cc-intro-p").textContent = t("Ask anything – Claude answers in detail. Only what you write and attach goes to the cloud service: no data of MoveEye, no camera picture.");
     $i("cc-intro-q").textContent = t("Stored only on this device. Claude cannot switch anything in MoveEye.");
     $i("cc-nc-t").textContent = "☁ " + t("No cloud service set up");
@@ -432,7 +457,7 @@ html.cc-live-on main{padding-bottom:340px}
     $i("cc-chip-t").textContent = c.ready ? "☁ " + t("Sent to") + " " + (c.name || t("Cloud")) : t("No cloud service set up");
     $i("cc-nocloud").hidden = !!c.ready; $i("cc-q").disabled = !c.ready; $i("cc-clip").disabled = !c.ready;
     const dl = $i("cc-models"); dl.textContent = ""; (S.models || []).forEach(m => { const o = E("option"); o.value = m; dl.appendChild(o); });
-    mpaint(); voice(); tools();
+    mpaint(); voice(); tools(); pPaint();
   }
   // ---- «🧠 Model»: a list (639zzzzk_claude_zzz_modelle: models of the service, price, 🧪 / 🌐), «Other …» = the text field ----
   var MOTHER = false, MWAIT = 0;
@@ -451,6 +476,7 @@ html.cc-live-on main{padding-bottom:340px}
     sel.setAttribute("aria-label", t("Model"));
     sel.title = (S.msrc === "api" || S.msrc === "old" ? t("Models of the service (updated every 24 h)") : t("Known models - the service gave no list")) +
       " · " + t("Price per 1 million tokens (input/output) · 🧪 code · 🌐 internet");
+    sumPaint();
     if (S.msrc === "wait" && MWAIT < 3) { MWAIT++; setTimeout(async () => { const st = await get("/api/claude/state?lang=" + L()); if (st && st.state) { S = st.state; mpaint(); } }, 2500); }
   }
   $i("cc-model-sel").onchange = () => { const sel = $i("cc-model-sel"), inp = $i("cc-model");
@@ -480,10 +506,9 @@ html.cc-live-on main{padding-bottom:340px}
   // ---- ⛶ full screen: only the chat (no menu bars); ⛶ / × / Esc back. /claude/voll starts in it; the browser's own full screen where it can ----
   const VOLL = location.pathname === "/claude/voll", HTML = document.documentElement;
   let fsMine = false;
-  function fullPaint() { const on = HTML.classList.contains("cc-full"), b = $i("cc-full"), x = $i("cc-full-x");
-    b.setAttribute("aria-pressed", on ? "true" : "false"); b.title = on ? t("Leave full screen") : t("Full screen"); b.setAttribute("aria-label", b.title);
+  function fullPaint() { const on = HTML.classList.contains("cc-full"), x = $i("cc-full-x"), bi = $i("cc-full-in");   // ⛶ only in the row below (owner 08.12.2026)
     x.title = t("Leave full screen"); x.setAttribute("aria-label", x.title);
-    const bi = $i("cc-full-in"); if (bi) { bi.setAttribute("aria-pressed", on ? "true" : "false"); bi.title = b.title; bi.setAttribute("aria-label", b.title); } }
+    bi.setAttribute("aria-pressed", on ? "true" : "false"); bi.title = on ? t("Leave full screen") : t("Full screen"); bi.setAttribute("aria-label", bi.title); }
   function full(on) {
     if (on && window.top !== window) { try { window.top.location.href = "/claude/voll"; return; } catch (e) {} }   // in the small window of «Mehr»: the whole tab
     HTML.classList.toggle("cc-full", on);
@@ -497,9 +522,8 @@ html.cc-live-on main{padding-bottom:340px}
   }
   const fsOff = () => { if (fsMine && !(document.fullscreenElement || document.webkitFullscreenElement)) { fsMine = false; if (HTML.classList.contains("cc-full")) full(false); } };
   document.addEventListener("fullscreenchange", fsOff); document.addEventListener("webkitfullscreenchange", fsOff);
-  $i("cc-full").onclick = () => full(!HTML.classList.contains("cc-full"));
   $i("cc-full-x").onclick = () => full(false);
-  $i("cc-full-in").onclick = () => full(!HTML.classList.contains("cc-full"));   // the same ⛶ in the row below (no scrolling up)
+  $i("cc-full-in").onclick = () => full(!HTML.classList.contains("cc-full"));   // ⛶ in the row below (no scrolling up)
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && HTML.classList.contains("cc-full") && !VW) { e.preventDefault(); full(false); } });
   if (VOLL) HTML.classList.add("cc-full");
   fullPaint();
@@ -593,7 +617,8 @@ html.cc-live-on main{padding-bottom:340px}
   }
   window.MWCC.live = LV;
   function fresh() { liveReset(); cid = ""; conv = null; LS.set("mw-cc-cur", ""); $i("cc-chat").textContent = ""; $i("cc-intro").hidden = false;
-    $i("cc-title").textContent = t("Chat with Claude"); $i("cc-model").value = (S && S.model) || LS.get("mw-cc-model", "") || ""; MOTHER = false; mpaint(); if (S) list(); }
+    $i("cc-title").textContent = t("Chat with Claude"); $i("cc-model").value = (S && S.model) || LS.get("mw-cc-model", "") || ""; MOTHER = false; mpaint(); if (S) list();
+    pFresh(); }
   $i("cc-new").onclick = () => { if (cur) stop(); fresh(); side(false); $i("cc-q").focus(); };
   async function openConv(id) {
     const j = await api("/api/claude/conv", {action: "get", id: id});
@@ -602,6 +627,7 @@ html.cc-live-on main{padding-bottom:340px}
     if (conv && conv.id !== j.conv.id) liveReset();
     conv = j.conv; cid = conv.id; LS.set("mw-cc-cur", cid); $i("cc-title").textContent = conv.title || t("Chat with Claude");
     $i("cc-model").value = conv.model || (S && S.model) || ""; MOTHER = false; mpaint(); const box = $i("cc-chat"); box.textContent = ""; $i("cc-intro").hidden = true;
+    PF.cur = conv.profile == null ? "" : conv.profile; pApply(pFind(PF.cur), false); pPaint();
     let q = null;
     conv.msgs.forEach((m, mi) => { if (m.role === "user") { q = m; meBubble(m.text, m.files, mi); } else { const b = aiBubble(); b.text = m.text; b.mi = mi; finish(b, {state: m.stopped ? "stopped" : m.err ? "error" : "done", err: m.err, cut: m.cut, model: m.model, acts: m.acts}); } });
     if (conv.job) { const b = aiBubble(); b.job = conv.job; b.cid = cid; cur = b; goBtn(); follow(b); }
@@ -742,7 +768,7 @@ html.cc-live-on main{padding-bottom:340px}
     const q = $i("cc-q").value.trim(); if (!q && !ATT.length) return;
     const files = ATT.slice(), model = $i("cc-model").value.trim();
     hint(""); $i("cc-go").disabled = true;
-    const j = await api("/api/claude/ask", {cid: cid, q: q, model: model, voice: !!voiceQ, face: !!(window.MWFACE && MWFACE.on()), files: files.map(a => ({name: a.name, type: a.type, data: a.data}))});
+    const j = await api("/api/claude/ask", {cid: cid, q: q, model: model, voice: !!voiceQ, face: !!(window.MWFACE && MWFACE.on()), profile: pCur(), files: files.map(a => ({name: a.name, type: a.type, data: a.data}))});
     $i("cc-go").disabled = false;
     if (!j.ok) { hint("⚠ " + j.error); return; }
     $i("cc-q").value = ""; grow(); ATT = []; att();
@@ -761,7 +787,7 @@ html.cc-live-on main{padding-bottom:340px}
   async function askVia(path, extra) {                        // 639zzzzk_claude_zzzzz_zeigen: a question card answers through MoveEye (checked there)
     if (cur) { hint("⚠ " + t("Wait until Claude has answered.")); return null; }
     unlock(); hint(""); const model = $i("cc-model").value.trim();
-    const j = await api(path, Object.assign({cid: cid, model: model}, extra || {}));
+    const j = await api(path, Object.assign({cid: cid, model: model, profile: pCur()}, extra || {}));
     if (!j.ok) { hint("⚠ " + j.error); return null; }
     started(j, String(j.q || ""), [], model, false); return j;
   }
@@ -940,6 +966,74 @@ html.cc-live-on main{padding-bottom:340px}
     if (v.on && v.cid === cid && !cur) { const it = (S.convs || []).find(c => c.id === cid); if (it && conv && it.n !== conv.msgs.length) openConv(cid); }
     vcN = v.on || v.talking ? 1 : -1;
   }, 1500);
+  // ---- the upper block folds away (owner 08.12.2026): closed by default, remembered per browser; closed: «▸ 🧠 Sonnet 5.5 · 💰 24 %» ----
+  var CKS = null;
+  function topOpen(on, save) { HTML.classList.toggle("cc-tz", !on); $i("cc-sum").setAttribute("aria-expanded", on ? "true" : "false");
+    if (save) LS.set("mw-cc-top-open", on ? "1" : "0"); sumPaint(); }
+  $i("cc-sum").onclick = () => topOpen(HTML.classList.contains("cc-tz"), true);
+  function mName(id) { const e = ((S && S.mlist) || []).find(m => m.id === id); let n = e && e.name ? e.name : String(id || "");
+    const m = /^claude-([a-z]+)((?:-\d{1,2})*)(?:-\d{8})?$/.exec(n); if (m) n = m[1][0].toUpperCase() + m[1].slice(1) + " " + m[2].split("-").filter(x => x).join(".");
+    return n.replace(/^Claude /, "").trim(); }
+  function sumPaint() { const sm = $i("cc-sum"); if (!sm) return; const o = sm.getAttribute("aria-expanded") === "true";
+    $i("cc-sum-o").textContent = t("Chat settings");
+    const mn = mName(($i("cc-model").value || "").trim() || (S && S.model) || ""); $i("cc-sum-m").textContent = mn || t("Model");
+    const k = $i("cc-sum-k"), c = CKS, g = !!(c && c.budget > 0 && c.left != null && c.full != null && c.gpct != null);
+    k.hidden = !c || (!g && !c.out);
+    if (c) { k.className = "cc-sum-k" + (c.out ? " ck-r" : g ? " ck-" + (c.lvl || "g") : ""); k.querySelector(".ck-n").textContent = (c.out ? "⛔" : "💰") + (g ? " " + c.gpct + " %" : "");
+      k.querySelector(".ck-mb").hidden = !g; k.querySelector(".ck-mb b").style.width = (g ? c.gpct : 0) + "%"; }
+    sm.title = o ? t("Fold away") : t("Show model, voice, tools and credit");
+    sm.setAttribute("aria-label", sm.title + (o ? "" : " · " + t("Model") + " " + $i("cc-sum-m").textContent + (k.hidden ? "" : " · " + k.textContent))); }
+  async function ckTick() { try { const r = await fetch("/api/cloud/kosten?kurz=1", {cache: "no-store"}); const j = await r.json(); CKS = j && j.ok && j.ck ? j.ck : null; } catch (e) {}
+    sumPaint(); setTimeout(ckTick, document.hidden ? 60000 : 30000); }
+  topOpen(!HTML.classList.contains("cc-tz"), false); ckTick();
+  // ---- profiles (owner 08.12.2026, 639zzzzk_claude_zzzzzzz_profile): rule text + model + voice / speed, files in «🤖 Claude/📏 Regeln/Profile»;
+  // chosen per conversation (🎭 name ▾ → list); a new conversation takes the last one (in the face mode: «Sprechen») ----
+  var PF = {cur: null};
+  const PDE = {"Wie Claude hier": "Like Claude here", "Unterwegs": "On the go", "Sprechen": "Speaking"};
+  const VN = {off: "off", phone: "Phone", pi: "MoveEye loudspeaker"};
+  const pLabel = n => n ? (PDE[n] ? t(PDE[n]) : n) : t("No profile");
+  const faceOn = () => { try { return !!(window.MWFACE && MWFACE.on && MWFACE.on()); } catch (e) { return false; } };
+  const pList = () => (S && S.profiles && S.profiles.list) || [];
+  const pFind = n => n ? pList().find(p => p.name === n) || null : null;
+  function pDefault() { const P = (S && S.profiles) || {}; return faceOn() ? (P.last_face != null ? P.last_face : "Sprechen") : (P.last != null ? P.last : "Wie Claude hier"); }
+  function pCur() { return PF.cur == null ? pDefault() : PF.cur; }
+  function pApply(p, all) {                                   // speed always; model and voice when chosen / for a new conversation
+    try { if (window.MWVoice) MWVoice.rate = p && p.tempo ? p.tempo : 1; } catch (e) {}
+    if (!all || !p) return;
+    if (p.model && p.model !== ($i("cc-model").value || "").trim()) { $i("cc-model").value = p.model; MOTHER = false; if (cid) $i("cc-model").onchange(); else { LS.set("mw-cc-model", p.model); mpaint(); } }
+    if (p.voice && $i("cc-read").value !== p.voice) { $i("cc-read").value = p.voice; $i("cc-read").dispatchEvent(new Event("change")); }
+  }
+  function pFresh() { PF.cur = pDefault(); pApply(pFind(PF.cur), true); pPaint(); }
+  function pPaint() {
+    const n = pCur(), b = $i("cc-prof-btn"); $i("cc-prof-n").textContent = "🎭 " + pLabel(n) + (n && S && S.profiles && !pFind(n) ? " ?" : "");
+    b.title = t("Profile") + ": " + pLabel(n); b.setAttribute("aria-label", t("Choose the profile") + " · " + pLabel(n));
+    $i("cc-plist-t").textContent = "🎭 " + t("Choose the profile"); $i("cc-plist-x").title = t("Close"); $i("cc-plist-x").setAttribute("aria-label", t("Close"));
+  }
+  function pListPaint() {
+    const box = $i("cc-plist-in"), n = pCur(), P = (S && S.profiles) || {}; box.textContent = "";
+    [...pList(), {name: ""}].forEach(p => { const b = E("button", "cc-pi"); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.dataset.name = p.name;
+      b.setAttribute("aria-checked", p.name === n ? "true" : "false"); b.appendChild(E("b", "", (p.name ? "🎭 " : "") + pLabel(p.name)));
+      const d = []; if (p.model) d.push("🧠 " + mName(p.model)); if (p.voice) d.push("🔊 " + t(VN[p.voice] || p.voice)); if (p.tempo && p.tempo !== 1) d.push("⏩ " + t("Reading speed") + " " + p.tempo);
+      if (!p.name) d.push(t("Only the general rules")); else if (p.desc) d.push(p.desc);
+      if (d.length) b.appendChild(E("small", "", d.join(" · "))); b.onclick = () => pChoose(p.name); box.appendChild(b); });
+    $i("cc-plist-n").textContent = (P.list ? (P.on === false ? "⚠ " + t("The rule text of a profile goes to Claude only with «📏 Rules and memories» (⚙️ Tools).") + " " : "")
+      + t("Your own profiles: a .md file in the backpack «🤖 Claude/📏 Regeln/Profile» (head: modell, stimme, tempo, then ---, then the rules). Files directly in «📏 Regeln» apply to all profiles.")
+      : t("Profiles need the folder «🤖 Claude» in the digital backpack."));
+  }
+  function pShow(on) { const l = $i("cc-plist"); l.hidden = !on; $i("cc-prof-btn").setAttribute("aria-expanded", on ? "true" : "false"); if (on) pListPaint(); }
+  async function pChoose(n) {
+    const j = await api("/api/claude/profile", {action: "set", cid: cid, name: n, face: faceOn()});
+    if (!j.ok) { hint("⚠ " + j.error); return; }
+    hint(""); if (j.profiles) S.profiles = j.profiles; PF.cur = n; if (conv && conv.id === cid) conv.profile = n;
+    pShow(false); pApply(pFind(n), true); pPaint(); $i("cc-prof-btn").focus();
+  }
+  $i("cc-prof-btn").onclick = async () => { if (!$i("cc-plist").hidden) { pShow(false); return; } pShow(true);
+    const j = await get("/api/claude/profile?lang=" + L()); if (j && j.ok && j.profiles && S) { S.profiles = j.profiles; pPaint(); } };
+  $i("cc-plist-x").onclick = () => { pShow(false); $i("cc-prof-btn").focus(); };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$i("cc-plist").hidden && !VW) { e.preventDefault(); e.stopPropagation(); pShow(false); } }, true);
+  try { let fo = HTML.classList.contains("cc-face-on");                 // face on / off with a new conversation: its profile («Sprechen»)
+    new MutationObserver(() => { const f = HTML.classList.contains("cc-face-on"); if (f === fo) return; fo = f; if (!cid && S) pFresh(); }).observe(HTML, {attributes: true, attributeFilter: ["class"]}); } catch (e) {}
+  window.MWCC.prof = () => ({cur: pCur(), list: pList().map(p => p.name), rate: window.MWVoice ? MWVoice.rate : null});
   labels();
   const st = await get("/api/claude/state?lang=" + L());
   if (!st || !st.state) { hint("⚠ " + ((st && st.error) || t("No connection to MoveEye."))); return; }

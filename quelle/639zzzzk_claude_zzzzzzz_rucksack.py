@@ -820,7 +820,7 @@ def ccf_run_tool(j, name, args, fmt):                          # + 639zzzzk_clau
 _cc_call_ccb = cc_call
 
 
-# wraps: cc_call (639zzzzk_claude_zzzzz_zeigen): Claude knows that it sees the whole backpack
+# wraps: cc_call (… 639zzzzk_claude_zzzzzzz_profile): Claude knows that it sees the whole backpack
 def cc_call(j):                                                # + 639zzzzk_claude_zzzzzzz_rucksack
     try:
         if ccb_on() and CCB_SYS not in j["system"]:
