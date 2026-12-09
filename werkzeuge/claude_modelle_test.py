@@ -8,7 +8,7 @@ POST /v1/messages (Stream, merkt das Modell). Auf Wunsch antwortet /v1/models mi
      zweite Anfrage), Datei 0600 ohne Schlüssel, nach 24 h neu, Ausfall -> alte Liste bzw. bekannte Namen (Kostentabelle), anderer
      Schlüssel = neu holen, OpenAI-Format, Texte 5 Sprachen.
   B) über HTTP (+ --browser 390 px / PC): Auswahl im Chat mit Preis, Wahl pro Gespräch, «Anderes …» -> eigenes Textfeld, neues
-     Gespräch = Modell der Einstellungen, die Frage geht mit dem gewählten Modell; Eingabezeile: 🙂 zwischen 🎙 und ⛶ (Textzeile darüber, 08.12.2026) schaltet
+     Gespräch = Modell der Einstellungen, die Frage geht mit dem gewählten Modell; Eingabezeile: 🙂 zwischen 🎙 und 👁 ⛶ (Textzeile darüber, 08.12.2026; 👁 ab 4.61.1) schaltet
      das Gesicht (synchron mit 🙂 im Kopf), 390 px ohne Überlauf; keine JS-Fehler.
 
   python3 werkzeuge/claude_modelle_test.py [--datei X.py] [--browser] [--bilder ORDNER]
@@ -229,8 +229,8 @@ def teil_b(datei, tmp, browser, bilder):
                               c = document.getElementById('cc-clip').getBoundingClientRect();
                         return {ids: ids, qw: q.width, bw: b.width, bh: b.height, cw: c.width, ch: c.height, right: Math.max(...[...f.children].map(e => e.getBoundingClientRect().right)),
                                 fr: f.getBoundingClientRect().right, sw: document.documentElement.scrollWidth}; }""")
-                    ok(row["ids"][:4] == ["cc-clip", "cc-mic", "cc-face-in", "cc-full-in"] and abs(row["bw"] - row["cw"]) < 1 and abs(row["bh"] - row["ch"]) < 1,
-                       "%s: 🙂 zwischen 🎙 und ⛶, gleich gross wie 📎: %s" % (name, row))
+                    ok(row["ids"][:5] == ["cc-clip", "cc-mic", "cc-face-in", "cc-live-btn", "cc-full-in"] and abs(row["bw"] - row["cw"]) < 1 and abs(row["bh"] - row["ch"]) < 1,
+                       "%s: 🙂 zwischen 🎙 und 👁 ⛶ (👁 ab 4.61.1 rechts neben 🙂), gleich gross wie 📎: %s" % (name, row))
                     ok(row["right"] <= row["fr"] + 1 and row["sw"] <= vp["width"] and row["qw"] >= 100, "%s: Zeile ohne Überlauf, Textfeld %d px" % (name, row["qw"]))
                     pg.click("#cc-face-in")
                     pg.wait_for_function("() => document.documentElement.classList.contains('cc-face-on')", timeout=5000)
