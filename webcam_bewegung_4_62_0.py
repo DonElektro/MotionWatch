@@ -25,6 +25,7 @@ Features
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.62.0: Alle Untermenüs in einer Hülle wie das Radio: Symbol + Titel oben links, rundes × oben rechts, Stil nach «Unterseiten»
     (Ganze Seite = ganzer Bildschirm über den Leisten) – auch Rucksack-Bereiche, Werkzeuge, Tour-Video, Über MoveEye, Rückmeldung
+  * 4.61.1: Roboter-Gespräch: Anordnung C immer (Kopf klein links oben, Sprechblase daneben), wie gewählt; 👁 (Live-Vorschau) aus dem Chat-Kopf in die Knopfreihe unten, direkt rechts neben 🙂
   * 4.61.0: Roboter- und Chat-Stimme flüssiger: Sätze vorausrechnen, früher sprechen, Tempo 1,15, Stopp leert sofort (Pi)
   * 4.60.0: Werkstatt: nur noch Gehäuse v6 sichtbar (v5-Reste entfernt), Einkaufsliste nach Rechner / Kopf / Vorne / Licht …
     geordnet
@@ -85,11 +86,6 @@ Features
     Zuhören-Test ohne Popup.
   * 4.38.1: Updates: in der Entwicklungsphase konnte MoveEye an einer alten Versionsliste hängen bleiben (neue Version nicht
     sichtbar); jetzt nimmt es immer die neuere Liste von GitHub.
-  * 4.38.0: PDF lesen einrichten: fehlt pdftotext (poppler-utils), sagt Claude es und im Chat sowie in der Selbstdiagnose
-    erscheint der Knopf «PDF-Lesen einrichten» (nur Administrator, installiert mit apt, nie während eines Alarms); nach einem
-    Update versucht MoveEye es einmal still im Hintergrund. Auf dem Webspace nur ein Hinweis. Chatten mit Claude: kein «Fehler
-    400 … thinking» mehr nach mehreren Werkzeug-Runden; «Öffnen ›» zeigt die Datei in einer Ansicht mit «‹ Zurück» und «⬇
-    Herunterladen» statt eines schwarzen Bildes; Vorschau direkt im Chat (Bild, PDF, Text/Markdown, CSV, JSON, Ton, Video).
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -282,7 +278,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_62_0.zip"
-ZD_SHA256 = "39da4e1456aacdc084ee7ddfff59f740e0e9888a506829569b32429a53358379"
+ZD_SHA256 = "6a9cb53c430bc548e5766bca6355ed564651dbba74988de792c6771690fd0c0b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 

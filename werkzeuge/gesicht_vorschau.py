@@ -151,14 +151,14 @@ def main():
                 hd, sb, bx = m.get("head") or {}, m.get("sub") or {}, m.get("x") or {}
                 ok(not m.get("err"), "%s: keine JS-Fehler %s" % (name, m.get("err")))
                 ok(bool(m) and m.get("sw", 9999) <= w, "%s: kein waagrechter Überlauf (%s)" % (name, m.get("sw")))
-                if not mit:
-                    ok("mf-has-x" not in m.get("cls", "") and hd.get("w", 0) >= min(w * .3, 120), "%s: ohne Bild Kopf gross (%s)" % (name, hd))
+                if not mit and w >= h:                                     # ab 4.61.1 Anordnung C immer: quer / PC Kopf links
+                    ok("mf-has-x" not in m.get("cls", "") and hd.get("x", 999) + hd.get("w", 0) <= w * .45, "%s: ohne Bild Kopf links (%s)" % (name, hd))
                 elif w < h:
-                    ok("mf-has-x" in m.get("cls", "") and .22 * w <= hd.get("w", 0) <= .34 * w and hd.get("x", 99) < 30,
+                    ok(("mf-has-x" in m.get("cls", "")) == mit and .22 * w <= hd.get("w", 0) <= .34 * w and hd.get("x", 99) < 30,
                        "%s: Kopf klein links oben (%s)" % (name, hd))
                     ok(sb.get("x", 0) >= hd.get("x", 0) + hd.get("w", 0) and sb.get("y", 999) < hd.get("y", 0) + hd.get("h", 0),
                        "%s: Sprechblase neben dem Kopf (%s)" % (name, sb))
-                    ok(bx.get("y", 0) >= hd.get("y", 0) + hd.get("h", 0) - 2 and bx.get("w", 0) >= w * .85, "%s: Inhalt darunter, volle Breite (%s)" % (name, bx))
+                    ok(not mit or bx.get("y", 0) >= hd.get("y", 0) + hd.get("h", 0) - 2 and bx.get("w", 0) >= w * .85, "%s: Inhalt darunter, volle Breite (%s)" % (name, bx))
                 else:
                     ok("mf-has-x" in m.get("cls", "") and bx.get("x", 0) > hd.get("x", 0) + hd.get("w", 0), "%s: Kopf links, Inhalt rechts (%s | %s)" % (name, hd, bx))
         print("Bilder: " + a.bilder)

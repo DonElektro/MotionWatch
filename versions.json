@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-09 04:11",
+ "generated": "2026-12-09 14:00",
  "versions": [
   {
-   "version": "4.61.0",
-   "file": "webcam_bewegung_4_61_0.py",
+   "version": "4.61.1",
+   "file": "webcam_bewegung_4_61_1.py",
    "url": "",
-   "sha256": "e507e73f2ce6e322e5ffb07c267313a68ef9b3c7b1faa244b6e088ffdbb20524",
-   "date": "2026-12-09 04:09",
-   "notes": "Roboter- und Chat-Stimme flüssiger: Sätze vorausrechnen, früher sprechen, Tempo 1,15, Stopp leert sofort (Pi)",
-   "size": 4022341,
-   "sig": "364fba5611bbab10138790ccf0f916f787c8e35aeae32f2871b96c77b14b6cc7785072feca1f5a3304ca633b7dca5811ba17d8ac41f8c97d42ee4cc714eaba0d",
+   "sha256": "86792fbb297fa16f49fb6d7418212e20750d9dde765d5e67706d9dd295041097",
+   "date": "2026-12-09 13:56",
+   "notes": "Roboter-Gespräch: Anordnung C immer (Kopf klein links oben, Sprechblase daneben), wie gewählt; 👁 (Live-Vorschau) aus dem Chat-Kopf in die Knopfreihe unten, direkt rechts neben 🙂",
+   "size": 4022023,
+   "sig": "868afc355ac21b5f3348f72886ffc948a899b9deea8b30d8b918a9d37b9e6d236c14f6237c40e955f9d01d0b679fcccc29c106bc0eaf79ca0463a3a5515a830c",
    "data": {
-    "file": "moveeye_daten_4_61_0.zip",
+    "file": "moveeye_daten_4_61_1.zip",
     "url": "",
-    "sha256": "2c1463732c5da978edc66c2ca94628e66a8b4ef9c6f0ec2c31dfec90b2b7f633",
-    "size": 21654086,
-    "sig": "847e941af72a43ca6c9f9ca76f16c462edaa329503691343b13b9eff4f6d9594c30671c449a68d9d66c33b014c08d59caa0cb970943816ed9b77826070cde10e"
+    "sha256": "f53272a73e2471ab405e841f5725f873a44c7b6909e9891fb647703291a8bdaa",
+    "size": 21654696,
+    "sig": "ccf32c37a66fac0dadf03fb0d52255d8b08baca3364c8532e3e568652459f75197c36804ef3cb354a996e0cb5e8ac3b9682218f8ab2f0d9d5d4e5c41e86b3404"
    }
   },
   {

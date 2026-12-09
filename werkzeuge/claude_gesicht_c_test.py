@@ -2,8 +2,9 @@
 """Test «Roboter-Gespräch: Anordnung C» (Teil 639zzzzk_claude_zzzzzz_roboter, Gesicht v3 aus 639zzzzk_claude_zz_gesicht) – Ersatz-Cloud
 (dieselbe wie claude_zeigen_test.py: show_media mit Rucksack-Foto, Aufnahme, Kamerabild), nie das echte Internet.
 
-  - Handy hoch 390 × 844: ohne Bilder Kopf gross; mit Bildern (Galerie der letzten Antwort) Kopf klein (~30 %) links oben, Untertitel
-    als Sprechblase daneben, Inhalt darunter in voller Breite; kein waagrechter Überlauf; ✕ schliesst -> Kopf wieder gross.
+  - Handy hoch 390 × 844: Anordnung C immer (ab 4.61.1): mit Bildern (Galerie der letzten Antwort) Kopf klein (~30 %) links oben,
+    Untertitel als Sprechblase daneben, Inhalt darunter in voller Breite; kein waagrechter Überlauf; ✕ schliesst -> Kopf bleibt klein,
+    Sprechblase daneben (kein Umschalten), auch quer / PC ohne Inhalt kein Überlauf und gleicher Kopf.
   - Gefühl wechselt (MWFACE.show: traurig, freudig) – data-mood und Brauen ändern sich.
   - Handy quer 844 × 390 und PC 1280 × 800: Kopf links, Inhalt rechts, kein Überlauf. Keine JS-Fehler. Bildschirmfotos mit --bilder.
 
@@ -81,10 +82,17 @@ def teil_b(datei, tmp, bilder):
                     pg.evaluate("() => window.MWFACE.show('sad')"); pg.wait_for_timeout(700); s1 = pg.evaluate(MASS)
                     pg.evaluate("() => window.MWFACE.show('happy')"); pg.wait_for_timeout(700); s2 = pg.evaluate(MASS)
                     ok(s1["mood"] == "sad" and s2["mood"] == "happy" and len({b0, s1["bl"], s2["bl"]}) == 3, "Gefühl wechselt: traurig, freudig (Brauen bewegen sich)")
-                    pg.locator("#mf-x .mf-x-close").click()
-                    pg.wait_for_timeout(900)
-                    m2 = pg.evaluate(MASS)
-                    ok("mf-has-x" not in m2["cls"] and (m2["head"] or {}).get("w", 0) > .5 * w, "✕: Bilder weg, Kopf wieder gross (%s)" % m2["head"])
+                pg.locator("#mf-x .mf-x-close").click()                # ab 4.61.1: C immer – ohne Inhalt bleibt der Kopf klein
+                pg.wait_for_timeout(900)
+                m2 = pg.evaluate(MASS)
+                h2, s2b = m2["head"] or {}, m2["sub"] or {}
+                ok("mf-has-x" not in m2["cls"] and not m2["x"] and m2["sw"] <= w, "%s ✕: Inhalt weg, kein waagrechter Überlauf (%d)" % (name, m2["sw"]))
+                ok(abs(h2.get("w", 0) - hd.get("w", 0)) <= 2 and abs(h2.get("x", 0) - hd.get("x", 0)) <= 2,
+                   "%s ✕: Kopf bleibt gleich (kein Umschalten: %s -> %s)" % (name, hd, h2))
+                if name == "handy":
+                    ok(.22 * w <= h2.get("w", 0) <= .34 * w and h2.get("x", 99) < 30 and h2.get("y", 9999) < .5 * vp["height"],
+                       "handy ✕: Anordnung C auch ohne Inhalt, Kopf klein links oben (%s)" % h2)
+                    ok(s2b and s2b["x"] >= h2["x"] + h2["w"] and s2b["y"] < h2["y"] + h2["h"], "handy ✕: Sprechblase weiter daneben (%s)" % s2b)
                     pg.screenshot(path=os.path.join(bilder, "anordnung_c_handy_zu.png"))
                 ok(not errs, "%s: keine JS-Fehler %s" % (name, errs[:2]))
                 ctx.close()
