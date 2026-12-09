@@ -232,6 +232,19 @@ def teil_a(op, base, cl):
     time.sleep(1.0)
 
 
+
+def ruhig(pg, sel="#cgd-btn"):
+    """Lage des Knopfs, sobald sie sich 3× hintereinander (je 150 ms) nicht mehr ändert"""
+    b, n = None, 0
+    for _i in range(60):
+        x = pg.locator(sel).bounding_box()
+        n = n + 1 if (b and x and abs(x["x"] - b["x"]) < 0.5 and abs(x["y"] - b["y"]) < 0.5) else 0
+        b = x
+        if n >= 3:
+            break
+        pg.wait_for_timeout(150)
+    return b
+
 def teil_b(base, bilder):
     print("B) Browser: Handy 390 × 844 und PC", flush=True)
     from playwright.sync_api import sync_playwright
@@ -308,7 +321,11 @@ def teil_b(base, bilder):
                     " sh: [w.scrollHeight, w.clientHeight, w.scrollTop], st: w.getAttribute('style'), url: location.pathname + location.search}); }")), flush=True)
                 pg.locator("#cgd-q").press("Enter")
             pg.wait_for_function("() => { const l = document.querySelector('#cgd-win .cgd-log'); return !!l && /Erledigt/.test(l.textContent); }", timeout=30000)   # the page may change (setting shown): wait, never read a missing element
-            pg.wait_for_selector("#cgd-ring", state="attached", timeout=20000)
+            try:
+                pg.wait_for_selector("#cgd-ring", state="attached", timeout=20000)
+            except Exception:
+                print("DEBUG", pg.evaluate("() => JSON.stringify({u: location.pathname + location.search, s: (window.MWCGD && MWCGD.state()) || null})")[:1500], flush=True)
+                raise
             ok(pg.locator("#cgd-win .cgd-pd").is_hidden(), "%s: «So sei es» → erledigt, Einstellung gezeigt" % name)
             pg.locator("#cgd-win .cgd-m button[data-m='show']").click()
             # × closes, stays closed after reload
@@ -317,11 +334,11 @@ def teil_b(base, bilder):
             pg.reload(); pg.wait_for_selector("#cgd-btn", state="visible", timeout=30000); pg.wait_for_timeout(500)
             ok(pg.locator("#cgd-win").is_hidden(), "%s: nach Neuladen zu" % name)
             # drag the button: the position stays
-            b = pg.locator("#cgd-btn").bounding_box()
+            b = ruhig(pg)
             pg.mouse.move(b["x"] + 20, b["y"] + 20); pg.mouse.down(); pg.mouse.move(b["x"] - 100, b["y"] - 150, steps=8); pg.mouse.up()
             pg.wait_for_timeout(200)
-            pg.reload(); pg.wait_for_selector("#cgd-btn", state="visible", timeout=30000); pg.wait_for_timeout(300)
-            b2 = pg.locator("#cgd-btn").bounding_box()
+            pg.reload(); pg.wait_for_selector("#cgd-btn", state="visible", timeout=30000)
+            b2 = ruhig(pg)
             ok(abs(b2["x"] - (b["x"] - 120)) < 12 and abs(b2["y"] - (b["y"] - 170)) < 12 and pg.locator("#cgd-win").is_hidden(),
                "%s: Knopf verschoben, Position bleibt, Ziehen öffnet nicht %s → %s" % (name, b, b2))
             # full-screen chat: no button
@@ -329,9 +346,14 @@ def teil_b(base, bilder):
             ok(pg.locator("#cgd-btn").count() == 1 and pg.locator("#cgd-btn").is_hidden(), "%s: im Vollbild-Chat ausgeblendet" % name)
             # long press (~0.8 s, no moving): the small menu with ×, not the window, not dragging; «Verschieben zurücksetzen»
             pg.goto(base + "/settings", wait_until="domcontentloaded"); pg.wait_for_selector("#cgd-btn", state="visible", timeout=30000)
-            K.weg(pg); pg.wait_for_timeout(300)
-            b = pg.locator("#cgd-btn").bounding_box()
-            pg.mouse.move(b["x"] + 26, b["y"] + 26); pg.mouse.down(); pg.wait_for_timeout(1100); pg.mouse.up(); pg.wait_for_timeout(300)
+            K.weg(pg)
+            b = ruhig(pg)                                # die Seite kann den Knopf beim Laden noch setzen: erst messen, wenn er ruhig steht
+            pg.mouse.move(b["x"] + 26, b["y"] + 26); pg.mouse.down(); pg.wait_for_timeout(1100)
+            try:                                         # unter Last laufen die Zeitgeber der Seite später: halten, bis das Menü da ist
+                pg.wait_for_selector("#cgd-lp", state="visible", timeout=5000)
+            except Exception:
+                pass
+            pg.mouse.up(); pg.wait_for_timeout(300)
             b2 = pg.locator("#cgd-btn").bounding_box()
             ok(pg.locator("#cgd-lp").is_visible() and pg.locator("#cgd-lp-x").is_visible() and pg.locator("#cgd-win").is_hidden()
                and abs(b2["x"] - b["x"]) < 2 and abs(b2["y"] - b["y"]) < 2, "%s: langes Drücken → Menü mit ×, kein Fenster, nicht verschoben" % name)

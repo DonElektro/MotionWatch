@@ -505,8 +505,13 @@ def teil_b(datei, tmp, browser, bilder):
                     fr.wait_for_function("() => !document.getElementById('cc-view').hidden && document.querySelector('#cc-vbody img') && document.querySelector('#cc-vbody img').naturalWidth > 0", timeout=10000)
                     ok(pg.url == u0 and "/tausch/dl" not in pg.url, "Fenster: «Öffnen ›» bleibt im Fenster (kein schwarzes Bild): %s" % pg.url)
                     pg.screenshot(path=os.path.join(bilder, "fenster_ansicht_handy.png"))
-                    fr.evaluate("() => document.getElementById('cc-vback').click()"); pg.wait_for_timeout(500)
-                    ok(fr.evaluate("() => document.getElementById('cc-view').hidden") and any(f.url.split("?")[0].endswith("/claude") for f in pg.frames),
+                    fr.evaluate("() => document.getElementById('cc-vback').click()")
+                    try:                                         # auf den Zustand warten statt fester 500 ms (wackelte unter Last)
+                        fr.wait_for_function("() => document.getElementById('cc-view').hidden", timeout=10000)
+                        zu = True
+                    except Exception as e:                       # Rahmen weg = ‹ Zurück hat das ganze Fenster geschlossen
+                        zu = False; print("    (%s)" % str(e).splitlines()[0][:160])
+                    ok(zu and any(f.url.split("?")[0].endswith("/claude") for f in pg.frames),
                        "Fenster: ‹ Zurück schliesst nur die Ansicht, der Chat bleibt offen")
                     pg.screenshot(path=os.path.join(bilder, "fenster_chat_handy.png"))
                 ok(not errs, "Fenster: keine JS-Fehler %s" % errs[:2])

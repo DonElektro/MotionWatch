@@ -358,7 +358,7 @@ def browser(base, bilder, req):
         pg.goto(base + "/", wait_until="domcontentloaded")
         pg.wait_for_function("() => { const b = document.getElementById('tp-band'); return b && !b.hidden; }", timeout=30000)
         weg(); pg.wait_for_timeout(600)
-        pg.wait_for_function("() => (document.getElementById('b-arm') || {}).textContent.includes('Transport')", timeout=10000)
+        pg.wait_for_function("() => ((document.getElementById('b-arm') || {}).textContent || '').includes('Transport')", timeout=10000)
         r = pg.evaluate("""() => { const b = document.getElementById('tp-band'), c = document.getElementById('b-arm'), m = document.getElementById('mwb-sum');
             return {band: b.textContent, chip: (c ? c.textContent : '') + ' | ' + (m ? m.textContent : ''), w: document.documentElement.scrollWidth}; }""")
         pruef("Transportmodus aktiv" in r["band"] and "filmen geht weiter" in r["band"], "Live: Band «%s»" % r["band"][:90])

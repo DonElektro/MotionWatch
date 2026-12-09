@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import threading
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -204,7 +205,13 @@ def teil_b(datei, tmp, browser, bilder):
                     ok(any(v == "claude-sonnet-5-5" and t_.startswith("Sonnet 5.5 · $2/$10 · 🧪🌐 · Standard") for v, t_ in o) and sel == "claude-sonnet-5-5",
                        "%s: Auswahl «Sonnet 5.5 · $2/$10 · 🧪🌐 · Standard», gewählt: %s" % (name, o[:2]))
                     ok(o[-1][1] == "Anderes …" and pg.evaluate("() => document.getElementById('cc-model').hidden"), "%s: «Anderes …» am Schluss, Textfeld versteckt" % name)
-                    pg.select_option("#cc-model-sel", "claude-opus-5-5")
+                    try:
+                        pg.select_option("#cc-model-sel", "claude-opus-5-5", timeout=15000)
+                    except Exception:
+                        print("DEBUG", pg.evaluate("""() => { const h = []; for (let e = document.getElementById('cc-model-sel'); e; e = e.parentElement) {
+                            const cs = getComputedStyle(e); if (e.hidden || cs.display === 'none' || cs.visibility === 'hidden') h.push((e.id || e.tagName) + '.' + e.className); }
+                            return JSON.stringify({html: document.documentElement.className, hid: h, ls: localStorage.getItem('mw-cc-top-open')}); }"""), flush=True)
+                        raise
                     n0 = len(cl.reqs)
                     pg.fill("#cc-q", "Hallo"); pg.click("#cc-go")
                     pg.wait_for_function("() => /Antwort von/.test(document.getElementById('cc-chat').textContent)", timeout=30000)
@@ -241,6 +248,13 @@ def teil_b(datei, tmp, browser, bilder):
                     s2 = pg.evaluate("() => [document.getElementById('cc-face-in').getAttribute('aria-pressed'), document.getElementById('cc-face-in').textContent]")
                     ok(s1 == ["true", "💬"] and s2 == ["false", "🙂"] and pg.locator("#cc-face-btn").count() == 0, "%s: 🙂 unten schaltet das Gesicht (4.55: oben keiner mehr) %s %s" % (name, s1, s2))
                     ok(not errs, "%s: keine JS-Fehler %s" % (name, errs[:2]))
+                    # «mw-cc-face» geht (wie alle mw-…-Schlüssel ausser WEB_UI_LOCAL) nach 0.7 s an /api/ui und wird jeder Seite
+                    # beim Laden mitgegeben. Erst schliessen, wenn das letzte «0» angekommen ist - sonst blieb unter Last das «1»
+                    # vom Einschalten stehen und die PC-Seite startete im Gesicht (Chat-Knöpfe versteckt, 09.12.2026)
+                    t0 = time.time()
+                    while time.time() - t0 < 20 and api("/api/ui")[1].get("mw-cc-face") != "0":
+                        time.sleep(0.2)
+                    ok(api("/api/ui")[1].get("mw-cc-face") == "0", "%s: Gesicht aus ist gespeichert" % name)
                     ctx.close()
                 br.close()
     finally:

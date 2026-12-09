@@ -226,7 +226,9 @@ def main():
     try:
         env = dict(X.env_a(tmp, "i"), MW_TEST_CLAUDE_HOME_ONLY="1", PYTHONPATH=HIER, INST_MODE=os.path.join(tmp, "mode"),
                    INST_LOG=os.path.join(tmp, "inst.log"), CLAUDE_RUNLOG=os.path.join(tmp, "run.log"), INST_PID=os.path.join(tmp, "pid"),
-                   NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
+                   NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost",
+                   TMPDIR=os.path.join(tmp, "tmpdir"))       # eigener Temp-Ordner: «aufgeräumt» sieht nur die Ordner dieses Laufs
+        os.makedirs(env["TMPDIR"], exist_ok=True)              # (im gemeinsamen /tmp sah er die eines anderen Tests, der gleichzeitig lief)
         for k in ("MW_TEST_CLAUDE_PATH", "http_proxy", "HTTP_PROXY"):
             env.pop(k, None)
         p = subprocess.run([sys.executable, "-c", TEIL, datei], capture_output=True, text=True, env=env, cwd=tmp, timeout=600)

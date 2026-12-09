@@ -120,8 +120,18 @@ def main():
             def laden(path, sel="#ms-list .mi"):
                 pg.goto(base + path, wait_until="domcontentloaded"); pg.wait_for_selector(sel, timeout=20000); pg.wait_for_timeout(1200)
 
-            def zeile(ms):
-                pg.locator('#ms-list .mi[data-ms="%s"]' % ms).click(); pg.wait_for_timeout(700)
+            def zeile(ms):                                # auf das offene, ruhige Fenster warten statt fester 700 ms (unter Last
+                pg.locator('#ms-list .mi[data-ms="%s"]' % ms).click()   # lief das Ziehen sonst in die Öffne-Animation: 12/2026)
+                pg.wait_for_function("""() => { const p = document.getElementById('ms-page');
+                    return !!p && p.classList.contains('fx-win') && !p.getAnimations().some(a => a.playState === 'running'); }""", timeout=15000)
+                pg.wait_for_timeout(150)
+
+            def zu():                                     # geschlossen: auf den Zustand warten (die Schliess-Animation braucht unter Last länger)
+                try:
+                    pg.wait_for_function("() => { const p = document.getElementById('ms-page'); return !(p && p.classList.contains('fx-win')); }", timeout=10000)
+                except Exception:
+                    pass
+                return not W()["win"]
 
             def setze(v):
                 pg.evaluate("v => MWFX.set(v)", v)
@@ -143,11 +153,11 @@ def main():
             pruef(w["focus"] == "sec:Updates", "Fokus zurück auf die Zeile (%s)" % w["focus"])
             # 2. ✕, background, back / forward
             zeile("sec:Updates"); pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
-            pruef(not W()["win"] and not W()["hash"], "✕ schliesst")
+            pruef(zu() and not W()["hash"], "✕ schliesst")
             zeile("sec:Updates"); pg.mouse.click(4, 420); pg.wait_for_timeout(600)
-            pruef(not W()["win"], "Tipp auf den Hintergrund schliesst")
+            pruef(zu(), "Tipp auf den Hintergrund schliesst")
             zeile("sec:Updates"); pg.go_back(); pg.wait_for_timeout(700)
-            pruef(not W()["win"] and pg.evaluate("() => location.pathname") == "/settings", "Zurück des Browsers schliesst (bleibt auf Einstellungen)")
+            pruef(zu() and pg.evaluate("() => location.pathname") == "/settings", "Zurück des Browsers schliesst (bleibt auf Einstellungen)")
             pg.go_forward(); pg.wait_for_timeout(700)
             pruef(W()["win"] and W()["title"] == "Updates", "Vorwärts öffnet das Fenster wieder")
             pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
@@ -161,17 +171,17 @@ def main():
                 pg.mouse.up(); pg.wait_for_timeout(700)
             # 3. swipe
             zeile("sec:Updates"); zieh(0, 220)
-            pruef(not W()["win"], "«Mitte»: Titel nach unten ziehen schliesst")
+            pruef(zu(), "«Mitte»: Titel nach unten ziehen schliesst")
             setze("bottom"); zeile("sec:Updates"); pruef(W()["cls"] == "fx-bottom", "«Von unten» gewählt")
             bild(pg, "einstellungen_von_unten")
             b = pg.locator("#ms-page .ms-body").bounding_box()
             zieh(0, 200, at=(b["x"] + 40, b["y"] + 60)); pruef(W()["win"], "«Von unten»: im Inhalt ziehen schliesst nicht")
             zieh(0, 30); pruef(W()["win"], "«Von unten»: kurz ziehen = federt zurück")
-            zieh(0, 220); pruef(not W()["win"], "«Von unten»: Titelzeile nach unten ziehen schliesst")
+            zieh(0, 220); pruef(zu(), "«Von unten»: Titelzeile nach unten ziehen schliesst")
             setze("side"); zeile("sec:Updates"); pruef(W()["cls"] == "fx-side", "«Von der Seite» gewählt")
             bild(pg, "einstellungen_von_der_seite")
             zieh(0, 220); pruef(W()["win"], "«Von der Seite»: nach unten ziehen schliesst nicht")
-            zieh(200, 0); pruef(not W()["win"], "«Von der Seite»: nach rechts ziehen schliesst")
+            zieh(200, 0); pruef(zu(), "«Von der Seite»: nach rechts ziehen schliesst")
             setze("mid")
             # 4. tabOpen while open: the content changes, one window, no new history entry
             zeile("sec:Updates"); n0 = pg.evaluate("() => history.length")
@@ -227,7 +237,7 @@ def main():
             setze("full"); zeile("sec:Updates"); w = W()
             pruef(w["win"] and w["cls"] == "fx-full" and w["sub"] and w["x"] == "✕", "«Ganze Seite»: das Fenster über den ganzen Bildschirm wie das Radio (%s)" % w)
             pg.locator("#ms-back").click(); pg.wait_for_timeout(600)
-            pruef(not W()["win"], "«Ganze Seite»: ✕ schliesst")
+            pruef(zu(), "«Ganze Seite»: ✕ schliesst")
             setze("mid")
             # 6. Schutz, Verlauf: window; Live: as before
             for path, name in (("/protect", "Schutz"), ("/recordings", "Verlauf")):
@@ -305,8 +315,9 @@ def main():
             pg.goto(base + "/more", wait_until="domcontentloaded"); pg.wait_for_timeout(1500)
             # 📻 / a link to /radio on Live: the radio window over Live (Live itself stays as it is)
             laden("/", "#video")                                       # Live has no rows (30.11.2026)
-            pg.evaluate("() => { let a = document.getElementById('mwk-radio'); if (a) a.hidden = false; else { a = document.createElement('a'); a.id = 'mwk-radio'; a.href = '/radio'; a.textContent = '📻'; document.querySelector('header').appendChild(a); } }")
-            pg.locator("#mwk-radio").click(); pg.wait_for_timeout(2200); f = pg.evaluate(FR)
+            pg.evaluate("() => { let a = document.getElementById('mwk-radio'); if (a) a.hidden = false; else { a = document.createElement('a'); a.id = 'mwk-radio'; a.href = '/radio'; a.textContent = '📻'; document.querySelector('header').appendChild(a); } a.click(); }")
+            # (in einem Zug: Live blendet die Kopfzeile nach ein paar Sekunden ohne Tippen aus - unter Last kam der Klick sonst zu spät)
+            pg.wait_for_timeout(2200); f = pg.evaluate(FR)
             pruef(f["open"] and f["path"] == "/" and f["title"] == "📻 Radio" and f["hash"] == "#f=%2Fradio", "Live: 📻 öffnet das Radio-Fenster über Live (%s)" % {k: f[k] for k in ("open", "path", "hash")})
             bild(pg, "live_radio_mitte")
             pg.go_back(); pg.wait_for_timeout(700)

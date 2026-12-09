@@ -201,8 +201,7 @@ def teil_b(datei, tmp, bilder):
             ok(pg.locator(".cc-listen").count() == 0, "/claude: kein «Antwort anhören» nötig")
             pg.screenshot(path=os.path.join(bilder, "sprache_handy_claude_vorlesen.png"))
             pg.wait_for_selector(".cc-ai .cc-act", timeout=40000)            # the answer is complete (one job at a time)
-            if pg.locator("#cc-hush").is_visible():
-                pg.locator("#cc-hush").tap()
+            pg.evaluate("() => { const b = document.getElementById('cc-hush'); if (b && b.offsetParent) b.click(); }")   # nur wenn noch sichtbar: das Vorlesen kann zwischen Prüfen und Klick enden (dann wartete der Klick 30 s auf einen versteckten Knopf)
             ok(not errs and not dialogs, "/claude: keine JS-Fehler, kein Popup %s %s" % (errs[:2], dialogs[:2]))
             ctx.close()
             # 2) worst case: unlocking does not count -> «🔊 Listen to the answer» at the message, a tap plays it
@@ -275,7 +274,7 @@ def teil_b(datei, tmp, bilder):
                 pg.locator("#bk-sp-msg").scroll_into_view_if_needed()
                 pg.screenshot(path=os.path.join(bilder, "sprache_handy_blinki_laeuft_schon.png"))
                 pg.locator("#bk-sp-stop").tap()
-                pg.wait_for_function("() => (document.getElementById('bk-sp-msg') || {}).textContent.includes('Zuhören beendet')", timeout=10000)
+                pg.wait_for_function("() => ((document.getElementById('bk-sp-msg') || {}).textContent || '').includes('Zuhören beendet')", timeout=10000)
                 ok(True, "/blinki: «⏹ Zuhören beenden» -> «Zuhören beendet.»")
             w = pg.evaluate("() => document.documentElement.scrollWidth")
             ok(w <= 390, "/blinki: keine waagrechte Bildlaufleiste (%d)" % w)
