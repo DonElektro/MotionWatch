@@ -24,6 +24,7 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.59.0: Claude im Chat: ganzer Rucksack lesbar, Schreiben nach Rückfrage
+  * 4.58.0: Push: Nachrichten nach Themen sortiert (Alarm, Info, Gerät, Claude)
   * 4.56.0: Chat: Knöpfe aufgeräumt, Bereich einklappbar, Profile
   * 4.54.0: Roboter: neues Gesicht (bewegliche Brauen und Lider, 13 Gefühle, Claude wählt das Gefühl, weiche Übergänge,
     Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden
@@ -94,8 +95,6 @@ Features
   * 4.35.0: Blinki steuert MoveEye: Im Gespräch (QR-Karte «Gespräch mit Blinki» oder Knopf auf der Seite Blinki, nur
     Administrator) schaltet Blinki Licht, Kopf, Schutz, Aufnahmen und Einstellungen – nach einer Rechte-Liste; Wichtiges erst
     nach «So sei es», Schutz aus nur mit PIN; Protokoll, Push, Status-LED atmet blau.
-  * 4.34.1: Blinki-Cloud: Anthropic Messages ohne temperature (neue Modelle), bei api.anthropic.com gilt das Format
-    automatisch, klare Fehlermeldungen mit Hinweis (Schlüssel, Format/Adresse, Guthaben, Störung) in 5 Sprachen.
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -288,7 +287,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_59_0.zip"
-ZD_SHA256 = "72484d3c2464092e7e362c28dcba0ea8cfc0293c28ba0bc55b62ff7d48abe08f"
+ZD_SHA256 = "8c5566aa76f3c7c5aa2364ea83edf217b95b909eedf1dd2bbc5c77cb3442ef5f"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -1705,6 +1704,8 @@ def set_text(key, value):
 				return False,"invalid URL (http:// or https:// expected)"
 			if key=="wake_time"and not _HM_RE.match(v):
 				return False,"a time like 07:00"
+			if key.startswith("ntfy_topic_")and not re.fullmatch(r"[A-Za-z0-9_\-]{1,64}",v):
+				return False,"ntfy: a topic (6 to 64 letters, digits, - _) or https://server/topic"
 			if key=="msg_keyword_prefix"and not re.fullmatch(r"[A-Za-z0-9]{1,12}",v):
 				return False,"1 to 12 letters or digits"
 			if key=="email_to"and not _EMAIL_RE.fullmatch(v):
@@ -4521,7 +4522,7 @@ class Notifier:
 		threading.Thread(target=self._dispatch,args=(payload,jpg,"tamper.jpg"),daemon=True).start()
 		return True
 
-	def alert(self,title,text,frame=None):
+	def alert(self,title,text,frame=None,topic=""):
 		""
 		if not(self.configured()and CFG["notify_on"]):
 			return False
@@ -4531,17 +4532,22 @@ class Notifier:
 		pub=CFG["public_url"].strip().rstrip("/")
 		payload={"event":"tamper","persons":0,"time":datetime.now().isoformat(timespec="seconds"),"text":text,"info_title":title,
 				   "snapshot":None,"rain":False,"wind":"","source":STATE["source_label"],"link":pub+"/"if pub else ""}
+		if topic:
+			payload["topic"]=topic
 		threading.Thread(target=self._dispatch,args=(payload,jpg,"alarm.jpg"),daemon=True).start()
 		return True
 
-	def info(self,text,link="",title="",jpg=None,fname="info.jpg"):
-		""
+	def info(self,text,link="",title="",jpg=None,fname="info.jpg",topic=""):
+		"""
+"""
 		if not(self.configured()and CFG["notify_on"]):
 			return False
 		if jpg is None and push_kind({"event":"info","text":text,"info_title":title}).get("pic"):
 			jpg=push_frame_jpg();fname="info.jpg"
 		payload={"event":"info","persons":0,"time":datetime.now().isoformat(timespec="seconds"),"text":text,"info_title":title,
 				   "snapshot":None,"rain":False,"wind":"","source":STATE["source_label"],"link":link}
+		if topic:
+			payload["topic"]=topic
 		threading.Thread(target=self._dispatch,args=(payload,jpg,fname if jpg else ""),daemon=True).start()
 		return True
 
@@ -4608,6 +4614,7 @@ class Notifier:
 			except Exception as e:
 				msg=str(e).replace(secret,"***")if secret else str(e)
 				msg=msg.replace(CFG["notify_url"].strip(),_url_host(CFG["notify_url"]))if CFG["notify_url"].strip()else msg
+				msg=ntfy_mask(msg)
 				STATE["notify_status"]=f"error: {msg}"[:200]
 				log_event("web",f"Notification failed (attempt {k_ + 1}/{tries}): {msg}"[:200])
 				try:
@@ -4631,10 +4638,10 @@ class Notifier:
 		if kind=="telegram":
 			return self._telegram(p,jpg,fname),"Telegram"
 		if kind=="ntfy":
-			return self._ntfy(p,jpg,fname),"ntfy "+_url_host(CFG["notify_url"])
+			return self._ntfy(p,jpg,fname),"ntfy "+_url_host(CFG["notify_url"])+ntfy_where(p)
 		url=CFG["notify_url"].strip()
 		if push_url_is_ntfy(url):
-			return self._ntfy(p,jpg,fname),"ntfy "+_url_host(url)
+			return self._ntfy(p,jpg,fname),"ntfy "+_url_host(url)+ntfy_where(p)
 		body_=dict(p,title=self._title(p),text=self._text(p),info_title=self._title(p)if p.get("info_title")else "",
 					 text_full=push_long(p),map=push_map(p))
 		req=urllib.request.Request(url,data=json.dumps(body_,ensure_ascii=False).encode(),
@@ -4702,6 +4709,7 @@ class Notifier:
 			for sec_ in(CFG["telegram_token"],CFG["pushover_token"],CFG["pushover_user"],CFG.get("email_password",""),CFG["notify_url"].strip()):
 				if sec_ and isinstance(msg,str):
 					msg=msg.replace(sec_,"***")
+			msg=ntfy_mask(msg)if isinstance(msg,str)else msg
 			res.append({"ch":name,"ok":bool(ok),"msg":str(msg)[:160]})
 		if self.main_configured():
 			def main_():
@@ -4755,11 +4763,12 @@ class Notifier:
 		text=self._text(p)
 		if mp_:
 			text+=(" · "if jpg else "\n")+push_map_line()
+		url=ntfy_topic_url(p)
 		if jpg:
 			h["Filename"]=fname;h["Message"]=_hdr(text);h["Content-Type"]="image/jpeg"
-			req=urllib.request.Request(CFG["notify_url"].strip(),data=jpg,headers=h,method="PUT")
+			req=urllib.request.Request(url,data=jpg,headers=h,method="PUT")
 		else:
-			req=urllib.request.Request(CFG["notify_url"].strip(),data=text.encode(),headers=h,method="POST")
+			req=urllib.request.Request(url,data=text.encode(),headers=h,method="POST")
 		with urllib.request.urlopen(req,timeout=15)as r:
 			return r.status
 
@@ -33703,7 +33712,7 @@ def rest_tick():
 				toolmode_set(REST_AUTO_MIN,"task",auto=True)
 				log_event("sys","Rest mode because of a task: camera and detection pause until the task is done")
 				try:
-					WATCH_REF["w"].notifier.info("😴 "+tr("Rest mode because of a task: camera and detection pause until the task is done.",cur_lang()),title="MoveEye")
+					WATCH_REF["w"].notifier.info("😴 "+tr("Rest mode because of a task: camera and detection pause until the task is done.",cur_lang()),title="MoveEye",topic="claude")
 				except Exception:
 					pass
 		elif not runs and REST_RT["batch"]:
@@ -54858,7 +54867,9 @@ for _g in TK_GROUPS:
 			if _s in _g[2]:
 				_g[2].remove(_s)
 
-_PX_TK_CH = {"ntfy": ("📲", "ntfy", ("notify_url",)), "webpush": ("🌐", "Web push (this device)", ()),
+
+_PX_TK_CH = {"ntfy": ("📲", "ntfy", ("notify_url", "ntfy_topics_on", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude")),
+			 "webpush": ("🌐", "Web push (this device)", ()),
 			 "telegram": ("✈", "Telegram", ("telegram_token", "telegram_chat")), "pushover": ("🔔", "Pushover", ("pushover_user", "pushover_token", "pushover_emergency")),
 			 "email": ("✉", "E-mail", ("email_to",)), "webhook": ("🔗", "Webhook", ("notify_url",)), "sms": ("📱", "SMS", ())}
 _PX_TK_ORDER = ("ntfy", "webpush", "telegram", "pushover", "email", "webhook", "sms")
@@ -54987,6 +54998,9 @@ def _px_tk_card(app, parent, ch, err, S):
 			_px_tk_toggle(app,body,k)
 	if ch in("ntfy","webhook"):
 		S["url_"+ch]=body
+	if ch=="ntfy":
+		ttk.Button(body,text="📬 "+tr("Subscribe topics (browser)"),
+				   command=lambda:app._open_page("/protect#sec:Notifications")).pack(fill="x",pady=(6,0))
 	if ch in("ntfy","telegram","webhook"):
 		ttk.Label(body,text=tr("Only one of ntfy · Telegram · Webhook (the main channel, with repeats and the outbox)."),style="Mut.TLabel",
 				  wraplength=320,justify="left").pack(anchor="w",pady=(6,0))
@@ -68969,6 +68983,417 @@ push_no_ssid_selftest = _zd_fn('635c_push_ohne_wlan/push_no_ssid_selftest()')
 
 SELFTEST_EXTRA.append(("No Wi-Fi name (SSID) in push messages (635c)", push_no_ssid_selftest))
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+NT_CATS = ("alarm", "info", "geraet", "claude")
+NT_SUFFIX = {"info": "-info", "geraet": "-geraet", "claude": "-claude"}
+NT_ICON = {"alarm": "🚨", "info": "ℹ️", "geraet": "🔋", "claude": "🛠", "feedback": "💡"}
+NT_NAMES = {"alarm": {"de": "Alarm", "en": "Alarm", "fr": "Alarme", "it": "Allarme", "rm": "Alarm"},
+			"info": {"de": "Info", "en": "Info", "fr": "Info", "it": "Info", "rm": "Info"},
+			"geraet": {"de": "Gerät", "en": "Device", "fr": "Appareil", "it": "Dispositivo", "rm": "Apparat"},
+			"claude": {"de": "Claude", "en": "Claude", "fr": "Claude", "it": "Claude", "rm": "Claude"},
+			"feedback": {"de": "Feedback", "en": "Feedback", "fr": "Feedback", "it": "Feedback", "rm": "Feedback"}}
+_NT_TOPIC_RE = re.compile(r"[A-Za-z0-9_\-]{1,64}")
+_NT_URL_RE = re.compile(r"(https?://[^/\s?#]+)/([A-Za-z0-9_\-]{1,64})/?")
+
+CFG.setdefault("ntfy_topics_on", True)
+DEFAULTS.setdefault("ntfy_topics_on", True)
+for _k in ("ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude"):
+	CFG.setdefault(_k,"")
+	DEFAULTS.setdefault(_k,"")
+TOGGLES.append(("Notifications", "ntfy_topics_on", "Sort push messages by topic (ntfy: Alarm, Info, Device, Claude)"))
+TEXTS.append(("Notifications", "ntfy_topic_info", "ntfy topic «Info» (empty = automatic)", "str", None))
+TEXTS.append(("Notifications", "ntfy_topic_geraet", "ntfy topic «Device» (empty = automatic)", "str", None))
+TEXTS.append(("Notifications", "ntfy_topic_claude", "ntfy topic «Claude» (empty = automatic)", "str", None))
+for _k in ("ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude"):
+	TEXT_SPECS[_k]=("str",None)
+USER_SETTINGS_DENY.update({"ntfy_topics_on", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude"})
+SIMPLE_KEYS.add("ntfy_topics_on")
+NT_HELP = ("ntfy only: alarms stay in your topic, the other messages go to three more topics of the same server (topic-info, "
+		   "topic-geraet, topic-claude), so the app shows them apart. Subscribe to them under ntfy → «Subscribe topics». Off: "
+		   "everything goes to one topic as before.")
+NT_REC = "On: alarms are not lost among battery and update notes."
+SET_HELP["ntfy_topics_on"] = (NT_HELP, NT_REC)
+
+
+NT_TITLES = {
+
+	"line": "alarm", "dwell area": "alarm", "Something big at the ground": "alarm", "TAMPER ALARM": "alarm", "THEFT ALARM": "alarm",
+	"Is it you?": "alarm", "Wi-Fi jamming attack": "alarm", "Quick look at the valuables": "alarm", "new device in the network": "alarm",
+	"unknown tracker nearby": "alarm", "Fire watch": "alarm", "TEMPERATURE ALARM": "alarm", "Camera lost": "alarm", "Wake-up alarm": "alarm",
+
+	"power": "geraet", "battery": "geraet", "Battery": "geraet", "battery saver": "geraet", "memory": "geraet", "temperature": "geraet",
+	"Temperature": "geraet", "Update": "geraet", "Self-healing": "geraet", "safe start": "geraet", "Back on": "geraet", "Servos": "geraet",
+	"Problem": "geraet", "Camera loop disturbed": "geraet", "Web page": "geraet", "Sleep": "geraet", "GoPro": "geraet", "network": "geraet",
+	"Network": "geraet", "Lens fogged or dirty": "geraet",
+
+	"night report": "info", "Weekly detection report": "info", "STORM WARNING": "info", "Missing things": "info", "Reference scan": "info",
+	"remote access": "info", "Mode": "info", "Buttons on the device": "info", "Protection": "info", "question from the product page": "info",
+	"Training night": "info", "Night test run (simulation)": "info", "Weekly check": "info", "Test run": "info", "Play test": "info",
+	"Guest arriving": "info", "Tour": "info", "Video ready": "info", "Only report": "info", "Online game public": "info", "Blinki": "info",
+
+	"Cloud costs": "claude", "Claude": "claude",
+}
+
+NT_TEXTS = [
+	("MoveEye is online ({net}): {addr}", "geraet"), ("Fixed again", "geraet"),
+	("Power cut – running on the battery ({pct} %)", "geraet"), ("Power back – battery {pct} %", "geraet"),
+	("Automatic update to version {v} – the program restarts (about 20 s)", "geraet"),
+	("New version {v} available - tap «Update now» on the page", "geraet"),
+	("Internet was gone for {min} min - it is back ({net})", "geraet"),
+	("Simulation switched on automatically (a simulator is online)", "info"), ("Disarmed via MQTT / Home Assistant", "info"),
+]
+_NT_ALARM_EV = ("person", "prealarm", "warm", "noise", "test")
+_NT_LANGS = ("de", "en", "fr", "it", "rm")
+
+
+def _nt_variants(key):
+	out=[key]
+	for L in _NT_LANGS:
+		try:
+			v=tr(key,L)
+		except Exception:
+			v=key
+		if v and v not in out:
+			out.append(v)
+	return out
+
+
+def ntfy_cat(p):
+	""
+	c=str((p or{}).get("topic")or "")
+	if c in NT_CATS:
+		return c
+	ev=Notifier._event(p)
+	raw=re.sub(r"^\{name\}\s*:\s*","",str(p.get("info_title")or "")).strip()
+	raw=re.sub(r"^\[Test\]\s*","",raw)
+	raw=re.sub(r"^[^\w«]+","",raw).strip()
+	hit=""
+	if raw:
+		for key,cat in NT_TITLES.items():
+			if any(raw==k_ or raw.startswith(k_+" ")for k_ in _nt_variants(key)):
+				hit=cat
+				break
+	if ev in _NT_ALARM_EV:
+		return "alarm"
+	if ev=="tamper":
+		return hit if hit in("geraet","claude")else "alarm"
+	if hit:
+		return hit
+	text=str(p.get("text")or "").strip()
+	for key,cat in NT_TEXTS:
+		for k_ in _nt_variants(key):
+			pre=k_.split("{")[0].strip()
+			if len(pre)>=8 and text.startswith(pre):
+				return cat
+	try:
+		cls=push_kind(p).get("cls")
+	except Exception:
+		cls=""
+	if cls in("hw","hw_batt"):
+		return "geraet"
+	if cls=="alarm":
+		return "alarm"
+	return "info"
+
+
+def ntfy_base():
+	""
+	m=_NT_URL_RE.fullmatch(str(CFG.get("notify_url")or "").strip())
+	return(m.group(1),m.group(2))if m else None
+
+
+def ntfy_topics_active():
+	return bool(CFG.get("ntfy_topics_on",True))and ntfy_base()is not None
+
+
+def ntfy_topic_name(cat):
+	""
+	b=ntfy_base()
+	if b is None:
+		return ""
+	if cat not in NT_SUFFIX:
+		return b[1]
+	own=str(CFG.get("ntfy_topic_"+cat)or "").strip()
+	if own and _NT_TOPIC_RE.fullmatch(own):
+		return own
+	suf=NT_SUFFIX[cat]
+	return b[1][:64-len(suf)]+suf
+
+
+def ntfy_topic_url(p):
+	""
+	url=str(CFG.get("notify_url")or "").strip()
+	if not ntfy_topics_active():
+		return url
+	return ntfy_base()[0]+"/"+ntfy_topic_name(ntfy_cat(p))
+
+
+def ntfy_where(p):
+	""
+	if not ntfy_topics_active():
+		return ""
+	return " · "+NT_NAMES[ntfy_cat(p)]["en"]
+
+
+def ntfy_mask(msg):
+	""
+	s=str(msg or "")
+	b=ntfy_base()
+	if b is None:
+		return s
+	names=sorted({ntfy_topic_name(c)for c in NT_CATS}|{b[1]},key=len,reverse=True)
+	for n in names:
+		if n:
+			s=s.replace(b[0]+"/"+n,b[0].split("://")[-1]).replace(n,"***")
+	return s
+
+
+def ntfy_display(cat, lang=None):
+	""
+	L=norm_lang(lang)
+	dev=str(CFG.get("device_name")or "").strip()or "MoveEye"
+	return f"{dev[:24]} {NT_ICON[cat]} {NT_NAMES[cat].get(L) or NT_NAMES[cat]['en']}"
+
+
+def _nt_links(server, topic, display):
+	from urllib.parse import quote
+	host=server.split("://",1)[-1]
+	app=f"ntfy://{host}/{topic}?display={quote(display)}"+("&secure=false"if server.startswith("http://")else "")
+	return{"https":f"{server}/{topic}","app":app}
+
+
+def ntfy_topics_info(lang=None):
+	""
+	L=norm_lang(lang)
+	b=ntfy_base()
+	out={"ok":True,"on":bool(CFG.get("ntfy_topics_on",True)),"ready":b is not None,"topics":[],
+		   "ntfy":CFG.get("notify_type")=="ntfy"or push_url_is_ntfy(str(CFG.get("notify_url")or ""))}
+	if b is not None:
+		for cat in NT_CATS:
+			t_=ntfy_topic_name(cat)
+			d=ntfy_display(cat,L)
+			out["topics"].append(dict({"id":cat,"ic":NT_ICON[cat],"name":NT_NAMES[cat].get(L)or NT_NAMES[cat]["en"],"display":d,
+									   "topic":t_,"own":bool(cat in NT_SUFFIX and str(CFG.get("ntfy_topic_"+cat)or "").strip())},
+									  **_nt_links(b[0],t_,d)))
+	try:
+		fb_on=dev_available()
+	except NameError:
+		fb_on=False
+	if fb_on:
+		try:
+			m=_NT_URL_RE.fullmatch(_fb_urls()[0])
+		except Exception:
+			m=None
+		if m:
+			d=ntfy_display("feedback",L)
+			out["topics"].append(dict({"id":"feedback","ic":NT_ICON["feedback"],"name":NT_NAMES["feedback"].get(L)or "Feedback",
+									   "display":d,"topic":m.group(2),"own":False},**_nt_links(m.group(1),m.group(2),d)))
+	return out
+
+
+def ntfy_test_all(lang=None):
+	""
+	L=norm_lang(lang)
+	b=ntfy_base()
+	if b is None:
+		return[]
+	res=[]
+	for cat in NT_CATS:
+		url=b[0]+"/"+ntfy_topic_name(cat)
+		title=ntfy_display(cat,L)+" · "+tr("Test",L)
+		h={"Title":_hdr(title),"Priority":"high"if cat=="alarm"else "default"}
+		try:
+			req=urllib.request.Request(url,data=tr("Test of the topics: this topic works.",L).encode(),headers=h,method="POST")
+			with urllib.request.urlopen(req,timeout=15)as r:
+				res.append({"id":cat,"ok":200<=r.status<300,"msg":f"HTTP {r.status}"})
+		except Exception as e:
+			res.append({"id":cat,"ok":False,"msg":ntfy_mask(str(e))[:140]})
+	log_event("web","Test of the ntfy topics: "+", ".join(f"{NT_NAMES[r['id']]['en']} {'ok' if r['ok'] else 'FAILED'}"for r in res))
+	return res
+
+
+
+def ntfy_topics_routes(app, reply, body):
+	from flask import request,g as g_
+
+	@app.route("/api/ntfythemen",methods=["GET","POST"])
+	def api_ntfythemen():
+		d=(body()or{})if request.method=="POST"else{}
+		lang=norm_lang(request.args.get("lang")or(d.get("lang")if isinstance(d,dict)else None))
+		if getattr(g_,"role","admin")!="admin"or getattr(g_,"appkey",None):
+			return reply({"ok":False,"error":tr("Only for the administrator",lang)},403)
+		if request.method=="POST":
+			if not isinstance(d,dict)or d.get("action")!="test":
+				return reply({"ok":False,"error":"unknown action"},400)
+			if ntfy_base()is None:
+				return reply({"ok":False,"error":tr("First enter the ntfy address (server/topic).",lang)},400)
+			return reply(dict(ntfy_topics_info(lang),results=ntfy_test_all(lang)))
+		resp=reply(ntfy_topics_info(lang))
+		try:
+			resp.headers["Cache-Control"]="no-store"
+		except Exception:
+			pass
+		return resp
+
+
+_sx_routes_before_nt = sx_routes
+
+
+def sx_routes(app, watch, reply, body):
+	_sx_routes_before_nt(app,watch,reply,body)
+	ntfy_topics_routes(app,reply,body)
+
+
+
+NT_CARD_JS = _zd('635d_ntfy_themen/NT_CARD_JS', "")
+
+_HX_NT = _zd_hxk('635d_ntfy_themen/HX_NT', [
+	('Sort push messages by topic (ntfy: Alarm, Info, Device, Claude)', 'Pushes nach Themen sortieren (ntfy: Alarm, Info, Gerät, Claude)'),
+	('ntfy topic «Info» (empty = automatic)', 'ntfy-Thema «Info» (leer = automatisch)'),
+	('ntfy topic «Device» (empty = automatic)', 'ntfy-Thema «Gerät» (leer = automatisch)'),
+	('ntfy topic «Claude» (empty = automatic)', 'ntfy-Thema «Claude» (leer = automatisch)'),
+	(NT_HELP, 'Nur ntfy: Alarme bleiben in deinem Thema, die anderen Meldungen gehen an drei weitere Themen desselben Servers (Thema-info, Thema-geraet, Thema-claude) – so zeigt die App sie getrennt. Abonnieren unter ntfy → «Themen abonnieren». Aus: alles wie bisher an ein Thema.'),
+	(NT_REC, 'An: Alarme gehen nicht zwischen Akku- und Update-Meldungen unter.'),
+	('Subscribe topics', 'Themen abonnieren'),
+	('Each kind of message has its own topic: subscribe to all of them in the ntfy app (tap «Open in the app» on the phone, or scan the QR code).', 'Jede Art Meldung hat ihr eigenes Thema: alle in der ntfy-App abonnieren (auf dem Handy «In der App öffnen» tippen oder den QR-Code scannen).'),
+	('The switch «Sort push messages by topic» is off: everything goes to the alarm topic.', 'Der Schalter «Pushes nach Themen sortieren» ist aus: alles geht an das Alarm-Thema.'),
+	('First enter the ntfy address (server/topic).', 'Zuerst die ntfy-Adresse (Server/Thema) eintragen.'),
+	('Open in the app', 'In der App öffnen'),
+	('Test to all 4 topics', 'Test an alle 4 Themen'),
+	('Test of the topics: this topic works.', 'Test der Themen: dieses Thema funktioniert.'),
+	('Tip: in the app you can rename the existing alarm topic (long press → display name), e.g. «MoveEye 🚨 Alarm».', 'Tipp: in der App kannst du das bestehende Alarm-Thema umbenennen (lange drücken → Anzeigename), z. B. «MoveEye 🚨 Alarm».'),
+	('Subscribe topics (browser)', 'Themen abonnieren (Browser)'),
+	('Copied', 'Kopiert'),
+	('Copy', 'Kopieren'),
+	('Only for the administrator', 'Nur für den Administrator'),
+	('Test', 'Test'),
+	('testing …', 'teste …'),
+])
+for _k, _v in _HX_NT.items():
+	DE.setdefault(_k,_v[0])
+	for _i,_L in enumerate(("fr","it","rm")):
+		TRX[_L].setdefault(_k,_v[_i+1])
+
+WEB_PAGE = WEB_PAGE.replace("</body>", NT_CARD_JS.replace("/*NTDE*/{}", json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_NT.items()},
+																					 ensure_ascii=False), 1) + "</body>", 1)
+
+
+HELP_NT = _zd('635d_ntfy_themen/HELP_NT', _ZDDict())
+
+
+def _help_nt(doc, lang):
+	i=doc.find('<section id="notify"')
+	if i<0 or 'id="nt-help"'in doc:
+		return doc
+	j=doc.find("</section>",i)
+	return doc[:j]+HELP_NT[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en_nt = HELP_PAGE.find('<div lang="en">')
+if _hp_en_nt > 0:
+	HELP_PAGE=_help_nt(HELP_PAGE[:_hp_en_nt],"de")+_help_nt(HELP_PAGE[_hp_en_nt:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_nt(HELP_X[_L],_L)
+
+
+
+ntfy_topics_selftest = _zd_fn('635d_ntfy_themen/ntfy_topics_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("ntfy topics: Alarm, Info, Device, Claude (635d)", ntfy_topics_selftest))
+
 import copy as _copy_g2
 FACTORY_CFG = _copy_g2.deepcopy(CFG)
 _HX_SERVO = _zd('637_uebersetzungen_servo/HX_SERVO', _zd_hx_en((
@@ -72229,7 +72654,8 @@ UI_GEMEINSAM = json.loads(r"""{
     "rm": "ntfy"
    },
    "keys": [
-    "notify_url"
+    "notify_url",
+    "ntfy_topic*"
    ]
   },
   "telegram": {
@@ -76241,17 +76667,17 @@ _alert_before_fx = Notifier.alert
 _info_before_fx = Notifier.info
 
 
-def _fx_alert(self, title, text, frame=None):
+def _fx_alert(self, title, text, frame=None, topic=""):
 	try:
 		e=fx_for_text(title,text)
 		if e is not None:
 			text=str(text or "")+fx_push_line(e)
 	except Exception:
 		pass
-	return _alert_before_fx(self,title,text,frame)
+	return _alert_before_fx(self,title,text,frame,topic=topic)
 
 
-def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg"):
+def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg", topic=""):
 	try:
 		e=fx_for_text(title,text)
 		if e is not None:
@@ -76259,7 +76685,7 @@ def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg"):
 			link=link or fx_url(e["id"])
 	except Exception:
 		pass
-	return _info_before_fx(self,text,link,title,jpg,fname)
+	return _info_before_fx(self,text,link,title,jpg,fname,topic=topic)
 
 
 
@@ -113301,9 +113727,9 @@ def dk_ask(now=None):
 	return a
 
 
-def dk_push(text):
+def dk_push(text, topic="claude"):
 	try:
-		WATCH_REF["w"].notifier.info(text,title="MoveEye")
+		WATCH_REF["w"].notifier.info(text,title="MoveEye",topic=topic)
 		return True
 	except Exception:
 		return False
@@ -115036,7 +115462,7 @@ TESTV_SKIP = {"motionwatch.log", "update_guard.json", "update_bad.json", "run_st
 		   "testversion_zurueck.json.old", "feedback_outbox.json", "motionwatch_settings.backup.json",
 		   "motionwatch_settings.before_import.json", "motionwatch_settings.json"}
 TESTV_LOGIN_KEYS = {"web_pw_hash", "users", "trusted", "app_keys", "guest_token", "ext_token", "shortcut_token", "lock_pin", "protect_pin"}
-TESTV_PUSH_KEYS = {"telegram_token", "pushover_token", "email_password", "notify_url"}
+TESTV_PUSH_KEYS = {"telegram_token", "pushover_token", "email_password", "notify_url", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude"}
 TESTV_SECRET_RE = re.compile(r"(token|api_key|apikey|cloud_key|secret|password|_pass$|_pw$|(^|_)key$)")
 TESTV_NO_MODULES = ("RPi", "gpiozero", "lgpio", "pigpio", "smbus", "smbus2", "spidev", "picamera2", "libcamera", "senxor", "pysenxor",
 				 "board", "busio", "digitalio", "bluetooth", "dbus", "pydbus", "serial", "usb", "evdev", "pyaudio", "sounddevice",
@@ -115474,7 +115900,7 @@ def _testv_switch_work(path):
 				  "this MoveEye pauses completely; back by itself without «runs well» within %d min, on a crash or without an answer"
 				  %(W["ver"],data,round(TESTV_CONFIRM_S/60)))
 		L=cur_lang()
-		dk_push(tr("MoveEye: switched to the TEST VERSION (not signed). Confirm «Test version runs well» within 10 min, else it goes back by itself. Back: page of the test version, port {wport}, or hold «Acknowledge alarm» 5 s.",L).format(wport=W["wport"]))
+		dk_push(tr("MoveEye: switched to the TEST VERSION (not signed). Confirm «Test version runs well» within 10 min, else it goes back by itself. Back: page of the test version, port {wport}, or hold «Acknowledge alarm» 5 s.",L).format(wport=W["wport"]),topic="geraet")
 		RESTART["pending"]="testversion"
 		time.sleep(1.5)
 		end=time.time()+10.0
@@ -116064,7 +116490,7 @@ def testv_after_start():
 					break
 				time.sleep(1.0)
 			time.sleep(5.0)
-			dk_push("MoveEye: "+txt)
+			dk_push("MoveEye: "+txt,topic="geraet")
 		threading.Thread(target=tell,daemon=True,name="testv-back").start()
 
 
@@ -117002,7 +117428,7 @@ def vh_done_add(repo, run_id):
 
 def vh_push(text):
 	try:
-		WATCH_REF["w"].notifier.info(text,title="MoveEye")
+		WATCH_REF["w"].notifier.info(text,title="MoveEye",topic="claude")
 		return True
 	except Exception:
 		return False
