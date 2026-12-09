@@ -10,7 +10,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1840 Zeilen
+### `000_kopf_aenderungen.py` · 1842 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 
 ### `010_grundlagen.py` · 149 Zeilen
@@ -521,9 +521,9 @@ Updates.
 - Funktionen: `_restart_file`, `restart_est`, `restart_measure`, `_restart_mark`, `_ed25519_impl`, `_sig_msg`, `sig_ok`, `_installable`, `update_unsigned_ok`, `_vkey`, `file_version`, `file_notes`, `local_versions`, `_upd_source_ok`
 - genutzt von: 10 Teilen
 
-### `390_protokoll_bedienermodus.py` · 1438 Zeilen
+### `390_protokoll_bedienermodus.py` · 1497 Zeilen
 Protokoll, Bedienermodus, Pause, Update-Wächter.
-- Funktionen: `log_dir`, `log_rotate`, `log_purge`, `log_archive`, `log_lines`, `status_line`, `preload_events`, `_pin_hash`, `lock_pin_ok`, `lock_snapshot`, `lock_restore`, `lock_info`, `lock_set`, `lock_allows`, `_upd_request`, `_upd_error`, `update_check`, `_verify_program`, `update_wait_reason`, `update_install`, `_close_fds_on_exec`, `_base_args`, `toolmode_on`, `toolmode_set`, `toolmode_state`, `rest_tick`, `pause_program`, `run_paused`, `_guard_file`, `_run_file`, `_run_write`, `run_guard_start`, `start_guard`, `update_restart`, `self_test`, `sim_manifest_check`, `make_manifest`, `sim_manifest_block`
+- Funktionen: `log_dir`, `log_rotate`, `log_purge`, `log_archive`, `log_lines`, `status_line`, `preload_events`, `_pin_hash`, `lock_pin_ok`, `lock_snapshot`, `lock_restore`, `lock_info`, `lock_set`, `lock_allows`, `_upd_request`, `_upd_error`, `update_check`, `_verify_program`, `update_wait_reason`, `update_install`, `_close_fds_on_exec`, `_base_args`, `toolmode_on`, `toolmode_set`, `toolmode_state`, `rest_tick`, `pause_program`, `run_paused`, `_guard_file`, `_run_file`, `_run_write`, `run_guard_start`, `start_guard`, `update_restart`, `self_test`, `sim_manifest_check`, `make_manifest`, `manifest_refusals`, `sim_manifest_block`
 - Klassen: `LogKeeper` (2 Methoden), `_SafeRedirect` (1 Methoden), `UpdateWatcher` (5 Methoden)
 - nutzt: 380_updates (_ed25519_impl, _installable, _restart_mark, _sig_msg …); 040_speichern_passwort (apply_settings, pw_check, save_settings_now, settings_data …); 050_meldungen_push (_b64u, _webpush_encrypt, webpush_supported); 140_autostart (beat, sd_notify, start_pointer_set); 180_ki_tierarten_helfer_tunnel (_tun_pipe, _tun_take, tunnel_flush); 300_werkzeuge_simulator3d (sim_anhang_url, sim_manifest_take, sim_manifest_verify); 397_zusatzdaten_nachladen (_zd_name_of, update_pick, zusatz_mitholen); 110_netz_wlan (qr_png, wifi_qr_text) · +9 Teile
 - genutzt von: 40 Teilen
@@ -2079,7 +2079,7 @@ Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die 
 - Funktionen: `labfb_norm`, `labfb_origin_ok`, `labfb_visitor`, `labfb_rate_ok`, `labfb_clean`, `labfb_take`, `labfb_routes`, `_labfb_host_routes`
 - nutzt: 370_rueckmeldung_teilen_abschreckung (feedback_send); 639zzzzw_host_demo (host_routes)
 
-### `639zzzzx_fenster.py` · 585 Zeilen
+### `639zzzzx_fenster.py` · 584 Zeilen
 Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt.
 - Funktionen: `uf_tx`, `uf_help`, `render_page`, `_uf_selftest`
 
@@ -2220,17 +2220,17 @@ Dateimanager im Digitalen Rucksack – Auswählen (Antippen, am PC Shift / Strg)
 - nutzt: 639zzc_datentausch (_tz_extra_room, _tz_folders_save, _tz_load, _tz_meta_ok …); 639zzzzv_vorlesen (vl_forget, vl_stop); 639zzzzk_claude_werkzeuge (ccf_is_mine)
 - genutzt von: 1 Teilen
 
-### `639zzzzzzzt_entwickler_kopie.py` · 1449 Zeilen
+### `639zzzzzzzt_entwickler_kopie.py` · 1492 Zeilen
 «Entwickler-Kopie» – eine Kopie des ganzen Repositorys (git clone) für eigene Änderungen mit Claude Code, Einstellungen › System & Updates (Web + Fenster, nur Administrator); auffrischen nie überschreibend, nach einem MoveEye-Update von selbst, mit Frage bei eigenen Änderungen.
-- Funktionen: `dk_url`, `dk_git`, `dk_home`, `dk_on_host`, `dk_platform`, `dk_quiet`, `dk_free`, `dk_min_free`, `_dk_fmt`, `_dk_inside`, `dk_check_dir`, `_dk_env`, `dk_run`, `dk_why`, `_dk_same_url`, `dk_info`, `_dk_date`, `dk_newer`, `_dk_remote_work`, `dk_remote_tick`, `_dk_file`, `dk_mem`, `dk_mem_set`, `dk_ask`, `dk_push`, `_dk_done`, `_dk_create`, `_dk_fetch`, `_dk_refresh`, `_dk_work`, `dk_start`, `dk_choice`, `dk_auto_due`, `dk_auto_tick`, `_dk_auto_worker`, `_dk_t`, `dk_state`, `dk_set_dir`, `dk_api`, `dk_gh_api`, `dk_gh_web`, `dk_changes`, `dk_sub_name`, `_dk_gh`, `dk_gh_why`, `dk_token_set`, `dk_token_test`, `dk_notiz`, `_dk_submit_work`, `dk_submit`, `role_allows`, `smalltv_routes`, `_dk_tk_build_section`, `_dk_tk_panel`, `_dk_tk_submit`, `_help_dk`, `dk_selftest`
+- Funktionen: `dk_url`, `dk_git`, `dk_home`, `dk_on_host`, `dk_platform`, `dk_quiet`, `dk_free`, `dk_min_free`, `_dk_fmt`, `_dk_inside`, `dk_check_dir`, `_dk_env`, `dk_run`, `dk_why`, `_dk_same_url`, `dk_info`, `_dk_date`, `dk_newer`, `_dk_remote_work`, `dk_remote_tick`, `_dk_file`, `dk_mem`, `dk_mem_set`, `dk_ask`, `dk_push`, `_dk_done`, `_dk_create`, `_dk_fetch`, `_dk_refresh`, `_dk_work`, `dk_start`, `dk_choice`, `dk_auto_due`, `dk_auto_tick`, `_dk_auto_worker`, `_dk_t`, `dk_state`, `dk_set_dir`, `dk_api`, `dk_secret_values`, `dk_secret_hit`, `dk_gh_api`, `dk_gh_web`, `dk_changes`, `dk_sub_name`, `_dk_gh`, `dk_gh_why`, `dk_token_set`, `dk_token_test`, `dk_notiz`, `_dk_submit_work`, `dk_submit`, `role_allows`, `smalltv_routes`, `_dk_tk_build_section`, `_dk_tk_panel`, `_dk_tk_submit`, `_help_dk`, `dk_selftest`
 - Routen: `/api/devcopy (POST)`
 - Einstellungen: `devcopy_dir`, `devcopy_gh_token`
 - nutzt: 639zzc_datentausch (tausch_fmt, tausch_limits); 210_demo (_is_pi); 639zzzh_homepage (hp_quiet)
 - genutzt von: 2 Teilen
 
-### `639zzzzzzzt_pi_claude.py` · 3095 Zeilen
+### `639zzzzzzzt_pi_claude.py` · 3421 Zeilen
 «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-Claude» (auftraege/ auf GitHub, ▶ Starten nur nach Klick, claude -p in der Entwickler-Kopie mit Budget, Ergebnis als Einsendung), in Einstellungen › System & Updates › Entwickler-Kopie (Web + Fenster, nur Administrator).
-- Funktionen: `role_allows`, `update_wait_reason`, `_help_pc`, `pc_paths`, `pc_home_dirs`, `_pc_exe`, `pc_login_claude`, `pc_claude`, `_pc_cli`, `pc_version`, `pc_flags`, `pc_mw_key`, `pc_key_file`, `pc_short_ok`, `pc_path_ok`, `pc_script`, `_pc_write`, `pc_setup`, `pc_inst_url`, `pc_user`, `pc_other_install`, `pc_inst_why`, `pc_scrub`, `pc_inst_path`, `_pc_inst_fetch`, `_pc_inst_work`, `pc_api_target`, `pc_api_sync`, `pc_install`, `_pa_file`, `pa_mem`, `pa_mem_put`, `pa_task_set`, `_pa_get`, `pa_parse`, `pa_mins`, `pa_push`, `pa_senders`, `pa_senders_set`, `_pa_commit_who`, `pa_senders_init`, `pa_origin`, `_pa_seen_cap`, `pa_seen_add`, `pa_trim`, `_pa_poll_work`, `pa_poll`, `_pa_poll_loop`, `pa_update_wait`, `pa_ready`, `pa_par`, `pa_par_set`, `pa_limit`, `pa_full`, `pa_busy_msg`, `_pa_take_slot`, `pa_oldest`, `pa_want`, `pa_deps_missing`, `_pa_b64`, `_pa_refs`, `_pa_notiz_of`, `pa_notiz_head`, `_pa_subs`, `_pa_erledigt`, `pa_fertig_erledigt`, `pa_fertig_notiz`, `_pa_remote_done`, `_pa_git_free`, `_pa_git_done`, `_pa_ident`, `pa_wt_path`, `_pa_wt_mine`, `pa_wt_remove`, `pa_wt_add`, `pa_wt_park`, `_pa_pids`, `pa_throttle`, `pa_check_start`, `pa_budget` … (+32)
+- Funktionen: `role_allows`, `update_wait_reason`, `_help_pc`, `pc_paths`, `pc_home_dirs`, `_pc_exe`, `pc_login_claude`, `pc_claude`, `_pc_cli`, `pc_version`, `pc_flags`, `pc_mw_key`, `pc_key_file`, `pc_short_ok`, `pc_path_ok`, `pc_script`, `_pc_write`, `pc_setup`, `pc_inst_url`, `pc_user`, `pc_other_install`, `pc_inst_why`, `pc_scrub`, `pc_inst_path`, `_pc_inst_fetch`, `_pc_inst_work`, `pc_api_target`, `pc_api_sync`, `pc_install`, `_pa_file`, `pa_mem`, `pa_mem_put`, `pa_task_set`, `_pa_get`, `pa_parse`, `pa_mins`, `pa_push`, `pa_senders`, `pa_senders_set`, `_pa_commit_who`, `pa_senders_init`, `pa_origin`, `_pa_seen_cap`, `pa_seen_add`, `pa_trim`, `_pa_poll_work`, `pa_poll`, `_pa_poll_loop`, `pa_update_wait`, `pa_ready`, `pa_par`, `pa_par_set`, `pa_limit`, `pa_full`, `pa_busy_msg`, `_pa_take_slot`, `pa_oldest`, `pa_want`, `pa_deps_missing`, `_pa_b64`, `_pa_refs`, `_pa_notiz_of`, `pa_notiz_head`, `_pa_subs`, `_pa_erledigt`, `pa_fertig_erledigt`, `pa_fertig_notiz`, `_pa_remote_done`, `_pa_git_free`, `_pa_git_done`, `_pa_ident`, `pa_git_ident`, `pa_wt_path`, `_pa_wt_mine`, `pa_wt_remove`, `pa_wt_add`, `pa_wt_park`, `_pa_pids`, `pa_throttle`, `pa_check_start` … (+42)
 - Routen: `/api/piclaude (POST)`
 - Einstellungen: `pa_senders`
 - nutzt: 639zzzzzzzt_entwickler_kopie (_dk_date, _dk_fetch, _dk_gh, _dk_inside …); 639zzzzk_claude_zz_kosten (ck_check_warn, ck_load, ck_save, ck_status); 639zzzzk_claude_chat (cc_load, cc_new, cc_save); 210_demo (_is_pi); 390_protokoll_bedienermodus (update_wait_reason)
@@ -2403,6 +2403,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gebaeude_bilder.gd` – Vorher/Nachher-Bilder und Messwerte für «Ort von der Karte» mit den 3D-Gebäuden von swisstopo (3.65.0),
 - `gehaeuse_bauen.py` – Gehäuse v5.1 – eine Quelle (hardware/gehaeuse/) für Druckdateien, Simulator-Modelle, Vorschaubilder und Texte.
 - `gehaeuse_v6_beta.py` – Gehäuse v6 BETA in der Werkstatt «Bauen» (MoveEye /build und Simulator Mehr → Bauen), Auftrag des Besitzers 01.12.2026:
+- `geheimnis_scan.py` – Geheimnis-Scan (Übergaben Nr 15, docs/Uebergaben_Pruefung.md): kein Schlüssel im Repository.
 - `gelenke_test.gd` – Test «Gelenke» (actor.gd): Figuren aus Grundformen (Grafik «einfach», wie auf dem Pi und in den Erkennungstests) gehen
 - `geraet_test.gd` – Test «Echtes Gerät» (sim-echte-kamera, Idee 4): das Gerät in der Szene ist das echte Gehäuse v5.x (gehaeuse.gd) und folgt den
 - `gesicht_vorschau.py` – Vorschau «Claude als Gesicht» (Teile 639zzzzk_claude_zz_gesicht + 639zzzzk_claude_zzzzzz_roboter) – ohne MoveEye, ohne Playwright.
@@ -2511,6 +2512,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `qr_karten_test.py` – Test «▦ QR-Befehls-Karten» (MoveEye Teil 639zzp) – ohne echte Kamera:
 - `radio_test.py` – Test «📻 Radio» (MoveEye Teil 639zzzzd) – ohne das echte Internet, ohne Lautsprecher.
 - `rechte_schutz_test.py` – Test «Rechte und Schutz» (Korrekturen der Prüfung vom 10.11.2026; Teile 040, 135, 130, 030, 550, 586, 639zzk).
+- `release_pruefen.py` – Tor vor dem Push auf main (Übergaben Nr 11 / 12 / 13, docs/Uebergaben_Pruefung.md) – ersetzt die Prüfungen, die bisher nur in
 - `roboter23_test.gd` – Test «Roboter-Labor, 3 und 2 Segmente» (Besitzer 28.11.2026 14:40): 6 bzw. 4 Beine, gleiche Masse wie der 8er. Ohne Bild.
 - `roboter4_test.gd` – Test «Roboter-Labor, 4 Segmente» (Besitzer 22.11.2026 21:33): die zweite Variante neben der mit 8 Segmenten. Ohne Bild.
 - `roboter_feedback_test.gd` – Test «Feedback im Roboter-Labor» (Besitzer 29.11.2026, roboter_feedback.gd): die eigene Labor-Seite (labor.tscn) mit dem
@@ -2627,6 +2629,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `zeitraffer_taeglich_test.py` – Test «Jeden Tag automatisch ein Video» (MoveEye Teil 639zzzv, Zeitraffer Teil 220).
 - `zerlegen.py` – Einmalig (und bei Bedarf wieder): zerlegt eine fertige webcam_bewegung_X.py in die Teile in quelle/.
 - `zusatzdaten_test.py` – Test der Zusatzdatei moveeye_daten_X_Y_Z.zip und der schlanken Hauptdatei (Paket «Schlank», für 3.59.0).
+- `zweig_uebernehmen.py` – Ergebnis eines Helfers übernehmen – genau den GEMELDETEN Commit (Übergaben Nr 17, docs/Uebergaben_Pruefung.md).
 
 ## simulator3d/ – MoveEye Sim (Godot)
 

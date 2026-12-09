@@ -139,7 +139,7 @@ UF_JS = r"""<script>
   }
   function watch() {
     base = new Set([...cands()].filter(el => !mine(el) && seen(el))); up = [];
-    mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(lift); });
+    mo = new MutationObserver(() => lift());                   // (at once: a dialog is on top before anyone can tap it)
     mo.observe(B, {childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden", "open"]});
   }
   function unwatch() {
@@ -280,7 +280,6 @@ UF_JS = r"""<script>
     if (!d || !d.documentElement || (f.contentWindow.location.href || "").startsWith("about:")) return false;
     if (d.documentElement.classList.contains("mw-fenster")) return true;
     d.documentElement.classList.add("mw-fenster");
-    try { const fw = f.contentWindow, rs = fw.history.replaceState.bind(fw.history); fw.history.pushState = (a_, b_, c_) => rs(a_, b_, c_); } catch (e) {}   // levels instead of history steps
     const s = d.createElement("style"); s.textContent = FRAME_CSS; (d.head || d.documentElement).appendChild(s);
     const tidy = () => {
       const nav = new Set(navHrefs().concat(n.paths));

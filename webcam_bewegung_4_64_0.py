@@ -23,8 +23,10 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.62.0: Alle Untermenüs in einer Hülle wie das Radio: Symbol + Titel oben links, rundes × oben rechts, Stil nach «Unterseiten»
-    (Ganze Seite = ganzer Bildschirm über den Leisten) – auch Rucksack-Bereiche, Werkzeuge, Tour-Video, Über MoveEye, Rückmeldung
+  * 4.64.0: Alle Untermenüs in einer Hülle wie das Radio: Symbol + Titel oben links, rundes × oben rechts, Stil nach
+    «Unterseiten» (Ganze Seite = ganzer Bildschirm über den Leisten) – auch Rucksack-Bereiche, Werkzeuge, Tour-Video, Über
+    MoveEye, Rückmeldung
+  * 4.63.0: Pi-Claude: Git-Name und Browser-Tests; Einsendungen sicher übernehmen; offene Punkte der Übergaben-Prüfung
   * 4.61.1: Roboter-Gespräch: Anordnung C immer (Kopf klein links oben, Sprechblase daneben), wie gewählt; 👁 (Live-Vorschau) aus dem Chat-Kopf in die Knopfreihe unten, direkt rechts neben 🙂
   * 4.61.0: Roboter- und Chat-Stimme flüssiger: Sätze vorausrechnen, früher sprechen, Tempo 1,15, Stopp leert sofort (Pi)
   * 4.60.0: Werkstatt: nur noch Gehäuse v6 sichtbar (v5-Reste entfernt), Einkaufsliste nach Rechner / Kopf / Vorne / Licht …
@@ -84,8 +86,6 @@ Features
     und du im Rucksack), Code-Ergebnisse in Unterordner, SVG/JSON/Code lesen, SVG/JSON anlegen, Meldungen übersetzt, gelesene
     Dateien nur als Zeile mit Symbol; Sprache am iPhone: Vorlesen nach Tippen freigeschaltet, Knopf «Antwort anhören»,
     Zuhören-Test ohne Popup.
-  * 4.38.1: Updates: in der Entwicklungsphase konnte MoveEye an einer alten Versionsliste hängen bleiben (neue Version nicht
-    sichtbar); jetzt nimmt es immer die neuere Liste von GitHub.
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -94,10 +94,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_62_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_64_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_62_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_62_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_64_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_64_0.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -144,7 +144,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.62.0"
+APP_VERSION = "4.64.0"
 
 
 def default_data_dir():
@@ -277,8 +277,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_62_0.zip"
-ZD_SHA256 = "6a9cb53c430bc548e5766bca6355ed564651dbba74988de792c6771690fd0c0b"
+ZD_FILE = "moveeye_daten_4_64_0.zip"
+ZD_SHA256 = "1848c9e4152e4144af3c04c3e9a099d872506258126d72964c210e08d280e324"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -33537,7 +33537,17 @@ def update_install(version):
 	UPD_PROG.update(phase="download",got=0,size=int(it.get("size")or 0),t0=time.time(),tp=time.time())
 	try:
 		dst=os.path.join(HERE,it["file"])
-		if not it.get("installed"):
+		local=bool(it.get("installed"))
+		if local and it.get("signed")and it.get("sha256")and it.get("url"):
+			try:
+				with open(dst,"rb")as f:
+					same=hashlib.sha256(f.read(UPD_MAX_BYTES+1)).hexdigest()==it["sha256"]
+			except OSError:
+				same=False
+			if not same:
+				local=False
+				log_event("sys",f"Version {version}: the file here differs from the signed one - fetched again")
+		if not local:
 			if it.get("url"):
 				req=_upd_request(it["url"])
 				with urllib.request.urlopen(req,timeout=60)as r:
@@ -34375,7 +34385,17 @@ def make_manifest(folder, base_url, sign_key=""):
 		if _ED[0](seed).hex()!=UPDATE_PUBKEY:
 			print("Note: this key does not belong to the public key built into this program - devices will not accept the signatures.")
 	out=[]
-	for it in sorted(local_versions(folder),key=lambda x:_vkey(x["version"]),reverse=True):
+	items=sorted(local_versions(folder),key=lambda x:_vkey(x["version"]),reverse=True)
+	bad=manifest_refusals(folder,items)
+	if bad:
+		print("Refused - versions.json NOT written (docs/Uebergaben_Pruefung.md, R1p / R2p):")
+		for b_ in bad:
+			print("  - "+b_)
+		print("  A published number is never signed again with other content; a file that is neither in versions.json nor this "
+			  "program's version (and newer than it) is not signed. Restore the published file (git checkout origin/main -- <file>) "
+			  "or take the foreign file out of the folder.")
+		return 1
+	for it in items:
 		with open(it["path"],"rb")as f:
 			sha=hashlib.sha256(f.read()).hexdigest()
 		e={"version":it["version"],"file":it["file"],"url":base+it["file"]if base_url else "","sha256":sha,
@@ -34404,6 +34424,45 @@ def make_manifest(folder, base_url, sign_key=""):
 		json.dump(man,f,indent=1,ensure_ascii=False)
 	print(f"{p}: {len(out)} version(s)"+(f", simulator {sim['ver']}"if sim else "")+(", signed"if seed else ", NOT signed"))
 	return 0
+
+
+def manifest_refusals(folder, items):
+	"""
+
+
+
+"""
+	old={}
+	try:
+		with open(os.path.join(folder,"versions.json"),encoding="utf-8")as f:
+			for e in(json.load(f).get("versions")or[]):
+				if isinstance(e,dict)and e.get("version"):
+					old[str(e["version"])]=e
+	except(OSError,ValueError,AttributeError):
+		old={}
+	bad=[]
+	for it in items:
+		v,fn=it["version"],it["file"]
+		m=VFILE_RE.match(fn)
+		if m and ".".join(m.groups())!=v:
+			bad.append("%s: the file says version %s - name and number differ"%(fn,v))
+			continue
+		e=old.get(v)
+		if e:
+			with open(it["path"],"rb")as f:
+				sha=hashlib.sha256(f.read()).hexdigest()
+			if e.get("sha256")and e.get("sha256")!=sha:
+				bad.append("%s: %s is published with SHA-256 %s..., this file has %s... (rebuilt?)"%(fn,v,str(e["sha256"])[:12],sha[:12]))
+			zd=e.get("data")if isinstance(e.get("data"),dict)else{}
+			zp=os.path.join(folder,str(zd.get("file")or ""))
+			if zd.get("file")and zd.get("sha256")and os.path.isfile(zp):
+				with open(zp,"rb")as f:
+					zsha=hashlib.sha256(f.read()).hexdigest()
+				if zsha!=zd["sha256"]:
+					bad.append("%s: the data zip of the published %s has changed (SHA-256 %s... instead of %s...)"%(zd["file"],v,zsha[:12],str(zd["sha256"])[:12]))
+		elif v!=APP_VERSION and _vkey(v)>_vkey(APP_VERSION):
+			bad.append("%s: foreign number %s - not in versions.json and newer than this program (%s)"%(fn,v,APP_VERSION))
+	return bad
 
 
 def sim_manifest_block(folder, seed=b""):
@@ -51757,7 +51816,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.62.0")
+		self.root.title("MoveEye 4.64.0")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52144,7 +52203,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.62.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.64.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -114230,6 +114289,39 @@ DK_REPO = "DonElektro/MotionWatch"
 DK_SUB_MAX_FILES = 100
 DK_SUB_MAX_FILE = 10 * 1024 * 1024
 DK_SUB_MAX_ALL = 30 * 1024 * 1024
+
+
+DK_SECRET_RE = re.compile(rb"github_pat_[A-Za-z0-9]{22}_[A-Za-z0-9]{59}|\bgh[pousr]_[A-Za-z0-9]{36}\b|sk-ant-[a-z]{3,6}\d{2}-[A-Za-z0-9_-]{80,}"
+						  rb"|-----BEGIN [A-Z ]*PRIVATE KEY-----\s*[A-Za-z0-9+/=\s]{100,}")
+DK_SECRET_WHY = "A file contains a key or a private push topic - nothing was sent. Take it out and try again."
+
+
+def dk_secret_values():
+	""
+	out=[]
+	for k,v in list(CFG.items()):
+		if not isinstance(v,str)or not re.search(r"token|_key$|topic|notify_url|secret|passw",k):
+			continue
+		v=v.strip()
+		if v.startswith(("http://","https://")):
+			v=v.rstrip("/").rsplit("/",1)[-1].split("?",1)[0]
+		if len(v)>=16 and " "not in v:
+			out.append(v.encode("utf-8"))
+	try:
+		with open(os.path.join(dk_home(),".config","claude-api","key"),"rb")as f:
+			k_=f.read(400).strip()
+			if len(k_)>=16:
+				out.append(k_)
+	except OSError:
+		pass
+	return out
+
+
+def dk_secret_hit(data):
+	""
+	if DK_SECRET_RE.search(data or b""):
+		return True
+	return any(v in(data or b"")for v in dk_secret_values())
 DK_API_S = 60
 
 
@@ -114379,6 +114471,9 @@ def _dk_submit_work(path, folder, files, notiz, push):
 			if data is None:
 				with open(os.path.join(path,rel),"rb")as fh:
 					data=fh.read()
+			if dk_secret_hit(data):
+				log_event("sys","Developer copy: submission %s stopped - %s holds a key or private topic"%(folder,rel))
+				raise RuntimeError(DK_SECRET_WHY)
 			dest="eingang/%s/%s"%(folder,rel)
 			if not dest.startswith("eingang/"+folder+"/")or "/../"in "/"+dest+"/":
 				raise RuntimeError("GitHub could not do it")
@@ -114681,91 +114776,92 @@ for _L in ("fr", "it", "rm"):
 
 
 
-_HX_DK = _zd('639zzzzzzzt_entwickler_kopie/HX_DK', _zd_hx_en((
-	'Developer copy',
-	'Folder',
-	'Save folder',
-	'📥 Create developer copy',
-	'🔄 Refresh copy',
-	'💾 Save own changes and refresh',
-	'✋ Keep (do not refresh)',
-	'⏰ Ask later',
-	'A copy of the whole MoveEye repository from GitHub for your own changes with Claude Code. It never runs by itself and never replaces this MoveEye; after an update of MoveEye it is refreshed by itself (never over your own changes).',
-	'Start Claude Code there:',
-	'not created yet',
-	'State of the copy',
-	'own changes: {n} files',
-	'GitHub main is newer than the copy - «Refresh copy» fetches it.',
-	'On the web space MoveEye makes no developer copy - only on the Raspberry Pi or a Linux computer with git.',
-	'Only on the Raspberry Pi or a Linux computer with git.',
-	'git is missing - in a terminal: sudo apt install git',
-	'Folder: enter a path like ~/Desktop/Claude/MotionWatch',
-	'Folder: only inside your home folder',
-	'Folder: no hidden folders (starting with a dot)',
-	'Folder: never the folder of the running MoveEye or its data',
-	'Folder: there are other files in it - choose an empty or new folder',
-	'The copy is already there - «Refresh copy» brings it up to date.',
-	'There is no copy in this folder yet - «Create developer copy» first.',
-	'This folder is a different git repository - nothing changed.',
-	'Not enough free space: the copy needs about {need}, free are {free}.',
-	'Not enough free space for the copy.',
-	'The copy is on another branch ({b}) - switch back to main; nothing overwritten.',
-	'You have own changes ({n} files) - nothing overwritten.',
-	'Your copy has own commits - nothing overwritten (only a fast-forward is allowed).',
-	'You have own changes ({n} files) - nothing overwritten. What should happen?',
-	'Your copy has own commits - nothing overwritten. What should happen?',
-	'git took too long - try again later',
-	'no internet or GitHub not reachable - try again with internet',
-	'git could not do it',
-	'git is working on the copy …',
-	'creating the copy … (a few minutes)',
-	'refreshing the copy …',
-	'saving your changes and refreshing …',
-	'Copy created: {sha} ({date}).',
-	'Copy refreshed: {sha} ({date}).',
-	'The copy was already up to date: {sha} ({date}).',
-	'Your changes are saved in the branch «{b}». The copy is now up to date: {sha} ({date}).',
-	'Kept - the copy was not refreshed.',
-	'I ask again later (in 24 hours or at the next start).',
-	'Developer copy: you have own changes ({n} files) - nothing overwritten. Settings → System & updates → Developer copy: save and refresh, keep or ask later.',
-	'Developer copy: your copy has own commits - nothing overwritten. Settings → System & updates → Developer copy.',
-	'Developer copy: you have own changes ({n} files) - not refreshed. Decide in Settings → System & updates.',
-	'sending to GitHub …',
-	'📤 Submit',
-	'Sends the chosen files with a note to GitHub as a new branch einsendung/<date>_<name> (only into the folder eingang/). The copy stays as it is.',
-	'file changed',
-	'file new',
-	'file deleted',
-	'Short name',
-	'What / why',
-	'Wish to Claude',
-	'Push message to me',
-	'📤 Send',
-	'Files (changed or new)',
-	'No changed files.',
-	'GitHub key (fine-grained token)',
-	'set',
-	'not set',
-	'Save key',
-	'Test key',
-	'Use the existing GitHub key (from Updates)',
-	'Taken over - now «Test key» shows whether it may write.',
-	'The key may only read - make a new one with «Contents: Read and write» (manual, 4 steps).',
-	'Cancel',
-	'No GitHub key yet - see the manual (4 steps).',
-	'That does not look like a GitHub key.',
-	'The key works.',
-	'Enter a short name (letters, digits, -).',
-	'Choose at least one file.',
-	'Too many or too big files (at most 100 files, 10 MB each, 30 MB together).',
-	'GitHub does not accept the key (wrong or expired) - make a new one.',
-	'The key has no write access to MotionWatch (Contents: read and write, only this repository).',
-	'GitHub refused it - try another name.',
-	'GitHub could not do it',
-	'This name is already taken today - choose another one.',
-	'Sent: the branch «{b}» on GitHub ({n} files) - {link}',
-	'Developer copy: a new submission is on GitHub:',
-)))
+_HX_DK = _zd_hxk('639zzzzzzzt_entwickler_kopie/HX_DK', [
+	('Developer copy', 'Entwickler-Kopie'),
+	('Folder', 'Ordner'),
+	('Save folder', 'Ordner speichern'),
+	('📥 Create developer copy', '📥 Entwickler-Kopie anlegen'),
+	('🔄 Refresh copy', '🔄 Kopie auffrischen'),
+	('💾 Save own changes and refresh', '💾 Eigene Änderungen sichern und auffrischen'),
+	('✋ Keep (do not refresh)', '✋ Behalten (nicht auffrischen)'),
+	('⏰ Ask later', '⏰ Später fragen'),
+	('A copy of the whole MoveEye repository from GitHub for your own changes with Claude Code. It never runs by itself and never replaces this MoveEye; after an update of MoveEye it is refreshed by itself (never over your own changes).', 'Eine Kopie des ganzen MoveEye-Repositorys von GitHub für eigene Änderungen mit Claude Code. Sie läuft nie von selbst und ersetzt nie dieses MoveEye; nach einem Update von MoveEye wird sie von selbst aufgefrischt (nie über deine eigenen Änderungen).'),
+	('Start Claude Code there:', 'Claude Code dort starten:'),
+	('not created yet', 'noch nicht angelegt'),
+	('State of the copy', 'Stand'),
+	('own changes: {n} files', 'eigene Änderungen: {n} Dateien'),
+	('GitHub main is newer than the copy - «Refresh copy» fetches it.', 'GitHub main ist neuer als die Kopie – «Kopie auffrischen» holt es.'),
+	('On the web space MoveEye makes no developer copy - only on the Raspberry Pi or a Linux computer with git.', 'Auf dem Webspace legt MoveEye keine Entwickler-Kopie an – nur auf dem Raspberry Pi oder einem Linux-Rechner mit git.'),
+	('Only on the Raspberry Pi or a Linux computer with git.', 'Nur auf dem Raspberry Pi oder einem Linux-Rechner mit git.'),
+	('git is missing - in a terminal: sudo apt install git', 'git fehlt – im Terminal: sudo apt install git'),
+	('Folder: enter a path like ~/Desktop/Claude/MotionWatch', 'Ordner: einen Pfad wie ~/Desktop/Claude/MotionWatch eingeben'),
+	('Folder: only inside your home folder', 'Ordner: nur innerhalb deines Home-Ordners'),
+	('Folder: no hidden folders (starting with a dot)', 'Ordner: keine versteckten Ordner (mit Punkt am Anfang)'),
+	('Folder: never the folder of the running MoveEye or its data', 'Ordner: nie der Ordner des laufenden MoveEye oder seiner Daten'),
+	('Folder: there are other files in it - choose an empty or new folder', 'Ordner: darin liegen schon andere Dateien – einen leeren oder neuen Ordner wählen'),
+	('The copy is already there - «Refresh copy» brings it up to date.', 'Die Kopie ist schon da – «Kopie auffrischen» bringt sie auf den neusten Stand.'),
+	('There is no copy in this folder yet - «Create developer copy» first.', 'In diesem Ordner ist noch keine Kopie – zuerst «Entwickler-Kopie anlegen».'),
+	('This folder is a different git repository - nothing changed.', 'Dieser Ordner ist ein anderes git-Repository – nichts geändert.'),
+	('Not enough free space: the copy needs about {need}, free are {free}.', 'Zu wenig freier Platz: die Kopie braucht etwa {need}, frei sind {free}.'),
+	('Not enough free space for the copy.', 'Zu wenig freier Platz für die Kopie.'),
+	('The copy is on another branch ({b}) - switch back to main; nothing overwritten.', 'Die Kopie ist auf einem anderen Zweig ({b}) – zurück auf main wechseln; nichts überschrieben.'),
+	('You have own changes ({n} files) - nothing overwritten.', 'Du hast eigene Änderungen ({n} Dateien) – nicht überschrieben.'),
+	('Your copy has own commits - nothing overwritten (only a fast-forward is allowed).', 'Deine Kopie hat eigene Commits – nichts überschrieben (nur ein Vorspulen ist erlaubt).'),
+	('You have own changes ({n} files) - nothing overwritten. What should happen?', 'Du hast eigene Änderungen ({n} Dateien) – nichts überschrieben. Was soll geschehen?'),
+	('Your copy has own commits - nothing overwritten. What should happen?', 'Deine Kopie hat eigene Commits – nichts überschrieben. Was soll geschehen?'),
+	('git took too long - try again later', 'git hat zu lange gebraucht – später nochmals versuchen'),
+	('no internet or GitHub not reachable - try again with internet', 'kein Internet oder GitHub nicht erreichbar – mit Internet nochmals versuchen'),
+	('git could not do it', 'git konnte es nicht ausführen'),
+	('git is working on the copy …', 'git arbeitet gerade an der Kopie …'),
+	('creating the copy … (a few minutes)', 'Kopie wird angelegt … (einige Minuten)'),
+	('refreshing the copy …', 'Kopie wird aufgefrischt …'),
+	('saving your changes and refreshing …', 'deine Änderungen werden gesichert, dann aufgefrischt …'),
+	('Copy created: {sha} ({date}).', 'Kopie angelegt: {sha} ({date}).'),
+	('Copy refreshed: {sha} ({date}).', 'Kopie aufgefrischt: {sha} ({date}).'),
+	('The copy was already up to date: {sha} ({date}).', 'Die Kopie war schon auf dem neusten Stand: {sha} ({date}).'),
+	('Your changes are saved in the branch «{b}». The copy is now up to date: {sha} ({date}).', 'Deine Änderungen sind im Zweig «{b}» gesichert. Die Kopie ist jetzt auf dem neusten Stand: {sha} ({date}).'),
+	('Kept - the copy was not refreshed.', 'Behalten – die Kopie wurde nicht aufgefrischt.'),
+	('I ask again later (in 24 hours or at the next start).', 'Ich frage später nochmals (in 24 Stunden oder beim nächsten Start).'),
+	('Developer copy: you have own changes ({n} files) - nothing overwritten. Settings → System & updates → Developer copy: save and refresh, keep or ask later.', 'Entwickler-Kopie: du hast eigene Änderungen ({n} Dateien) – nichts überschrieben. Einstellungen → System & Updates → Entwickler-Kopie: sichern und auffrischen, behalten oder später fragen.'),
+	('Developer copy: your copy has own commits - nothing overwritten. Settings → System & updates → Developer copy.', 'Entwickler-Kopie: deine Kopie hat eigene Commits – nichts überschrieben. Einstellungen → System & Updates → Entwickler-Kopie.'),
+	('Developer copy: you have own changes ({n} files) - not refreshed. Decide in Settings → System & updates.', 'Entwickler-Kopie: du hast eigene Änderungen ({n} Dateien) – nicht aufgefrischt. Entscheide unter Einstellungen → System & Updates.'),
+	('sending to GitHub …', 'wird an GitHub gesendet …'),
+	('📤 Submit', '📤 Einsenden'),
+	('Sends the chosen files with a note to GitHub as a new branch einsendung/<date>_<name> (only into the folder eingang/). The copy stays as it is.', 'Schickt die gewählten Dateien mit einer Notiz als neuen Zweig einsendung/<Datum>_<Name> an GitHub (nur in den Ordner eingang/). Die Kopie bleibt, wie sie ist.'),
+	('file changed', 'geändert'),
+	('file new', 'neu'),
+	('file deleted', 'gelöscht'),
+	('Short name', 'Kurzer Name'),
+	('What / why', 'Was / warum'),
+	('Wish to Claude', 'Wunsch an Claude'),
+	('Push message to me', 'Push-Nachricht an mich'),
+	('📤 Send', '📤 Senden'),
+	('Files (changed or new)', 'Dateien (geändert oder neu)'),
+	('No changed files.', 'Keine geänderten Dateien.'),
+	('GitHub key (fine-grained token)', 'GitHub-Schlüssel (fein eingeschränkter Token)'),
+	('set', 'gesetzt'),
+	('not set', 'nicht gesetzt'),
+	('Save key', 'Schlüssel speichern'),
+	('Test key', 'Schlüssel testen'),
+	('Use the existing GitHub key (from Updates)', 'Vorhandenen GitHub-Schlüssel verwenden (aus «Updates»)'),
+	('Taken over - now «Test key» shows whether it may write.', 'Übernommen – jetzt zeigt «Schlüssel testen», ob er schreiben darf.'),
+	('The key may only read - make a new one with «Contents: Read and write» (manual, 4 steps).', 'Der Schlüssel darf nur lesen – einen neuen mit «Contents: Read and write» machen (Anleitung, 4 Schritte).'),
+	('Cancel', 'Abbrechen'),
+	('No GitHub key yet - see the manual (4 steps).', 'Noch kein GitHub-Schlüssel – siehe Anleitung (4 Schritte).'),
+	('That does not look like a GitHub key.', 'Das sieht nicht wie ein GitHub-Schlüssel aus.'),
+	('The key works.', 'Der Schlüssel funktioniert.'),
+	('Enter a short name (letters, digits, -).', 'Einen kurzen Namen eingeben (Buchstaben, Ziffern, -).'),
+	('Choose at least one file.', 'Mindestens eine Datei wählen.'),
+	('Too many or too big files (at most 100 files, 10 MB each, 30 MB together).', 'Zu viele oder zu grosse Dateien (höchstens 100 Dateien, je 10 MB, zusammen 30 MB).'),
+	('GitHub does not accept the key (wrong or expired) - make a new one.', 'GitHub nimmt den Schlüssel nicht an (falsch oder abgelaufen) – einen neuen machen.'),
+	('The key has no write access to MotionWatch (Contents: read and write, only this repository).', 'Der Schlüssel darf in MotionWatch nicht schreiben (Contents: Read and write, nur dieses Repository).'),
+	('GitHub refused it - try another name.', 'GitHub hat es abgelehnt – einen anderen Namen versuchen.'),
+	(DK_SECRET_WHY, 'Eine Datei enthält einen Schlüssel oder ein privates Push-Thema – nichts gesendet. Herausnehmen und nochmals versuchen.'),
+	('GitHub could not do it', 'GitHub konnte es nicht ausführen'),
+	('This name is already taken today - choose another one.', 'Dieser Name ist heute schon vergeben – einen anderen wählen.'),
+	('Sent: the branch «{b}» on GitHub ({n} files) - {link}', 'Gesendet: Zweig «{b}» auf GitHub ({n} Dateien) – {link}'),
+	('Developer copy: a new submission is on GitHub:', 'Entwickler-Kopie: eine neue Einsendung ist auf GitHub:'),
+])
 _DK_REASONS = {"git took too long - try again later", "git is missing - in a terminal: sudo apt install git",
 			   "no internet or GitHub not reachable - try again with internet", "Not enough free space for the copy.", "git could not do it"}
 for _k, _v in _HX_DK.items():
@@ -114778,10 +114874,13 @@ WEB_PAGE = WEB_PAGE.replace("/*DKDE*/{}", "/*DKDE*/" + json.dumps({_k: DE.get(_k
 _DK_REASONS_GH = {"GitHub does not accept the key (wrong or expired) - make a new one.",
 				  "The key has no write access to MotionWatch (Contents: read and write, only this repository).",
 				  "GitHub refused it - try another name.", "no internet or GitHub not reachable - try again with internet", "GitHub could not do it",
-				  "This name is already taken today - choose another one."}
+				  "This name is already taken today - choose another one.", DK_SECRET_WHY}
 
 
 dk_selftest = _zd_fn('639zzzzzzzt_entwickler_kopie/dk_selftest()')
+
+
+
 
 
 
@@ -115083,6 +115182,30 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'Only finished tasks can be hidden.',
 	'Task «{t}» hidden.',
 	'Finished tasks hidden: {k}.',
+	'🌐 Set up browser tests',
+	'🌐 Set up browser tests again',
+	'Set up browser tests for the Pi-Claude? MoveEye makes an own Python folder (~/.local/share/moveeye/pw-venv), installs Playwright with pip and loads Chromium (about 400 MB, can take 10-30 minutes) - as your user, without sudo. The system Python stays unchanged.',
+	'🌐 Setting up browser tests … ({step}, {s} s)',
+	'own Python folder',
+	'Playwright',
+	'Chromium (large download)',
+	'start probe',
+	'preparing',
+	'Browser tests: ready (Chromium {v})',
+	'Browser tests: not set up (tasks run without browser tests)',
+	'MoveEye runs as root - the browser tests would belong to root. Set them up as your user.',
+	'Browser tests need a 64-bit system (Raspberry Pi OS 64-bit) - Playwright has no Chromium for 32-bit ARM.',
+	'The browser tests are being set up …',
+	'Not enough free space for the browser tests (at least 1.2 GB needed).',
+	'python3 -m venv failed - in a terminal once: sudo apt install python3-venv',
+	'pip could not install Playwright (internet? space?) - see the log.',
+	'Playwright could not load Chromium (internet? space?) - see the log.',
+	'Chromium does not start: system libraries are missing. Once in a terminal: sudo {py} -m playwright install-deps chromium',
+	'Chromium does not start - see the log.',
+	'A step took too long - stopped. Try again later.',
+	'Setting up the browser tests failed - see the log.',
+	'Browser tests ready (Chromium {v}). Tasks of the Pi-Claude run the browser tests now.',
+	'Setting up the browser tests …',
 )))
 for _k, _v in _HX_PC.items():
 	DE.setdefault(_k,_v[0])

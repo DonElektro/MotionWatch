@@ -881,7 +881,11 @@ def teil_b(datei, bilder):
             ok(pg.inner_text("#tz-pack").startswith(("📋", "🎒")) and "Packlisten" in pg.inner_text("#tz-pack") and "Gewicht" in pg.inner_text("#tz-pack"), f"Kachel im Datentausch (deutsch): {pg.inner_text('#tz-pack')!r}")
             bild(pg, "00_datentausch_kachel.png")
             tippbar(pg, "#tz-pack", "Kachel")
-            pg.click("#tz-pack"); pg.wait_for_selector(".pl-card", timeout=15000); pg.wait_for_timeout(600)
+            # 4.64.0 (Besitzer 09.12.2026, «alle Untermenüs wie Radio»): die Kachel öffnet die Packlisten in der Unterseiten-Hülle
+            # (Rahmen, Symbol + Titel, ×; jedes Untermenü prüft untermenues_wie_radio_test.py) - die Seite selbst wird hier direkt geprüft
+            pg.click("#tz-pack"); pg.wait_for_selector(".fx-win iframe[src*='/tausch/packlisten']", timeout=15000)
+            ok(pg.inner_text(".fx-win .fx-bar b") == "Packlisten", "Kachel öffnet die Packlisten in der Hülle: %r" % pg.inner_text(".fx-win .fx-bar b"))
+            pg.goto(base + "/tausch/packlisten"); pg.wait_for_selector(".pl-card", timeout=15000); pg.wait_for_timeout(600)
             txt = pg.inner_text("#pl-lists")
             ok("Zeltnacht im Jura" in txt and "Tagestour Chasseral" in txt and "Geschenke (geheim)" in txt and "Carls Privates" not in txt and "6 von 28 gepackt" in txt and "Ziel 11 kg" in txt, f"Übersicht: {txt[:200]!r}")
             schmal(pg, "Übersicht"); tippbar(pg, ".pl-card, #pl-new, #pl-imp, .pl-back", "Übersicht")

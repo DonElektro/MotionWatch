@@ -57,6 +57,12 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
 - Selbsttest: `python3 webcam_bewegung_X_Y_Z.py --self-test .` (dauert; nur wenn nötig).
 - Einzelne Tests aus `werkzeuge/` (Liste in `werkzeuge/ci_tests.txt`), nur die, die deine Änderung betreffen.
   Nie den Prüfstand, nie Browser-Tests mit vielen Bildern, nie mehrere schwere Tests gleichzeitig.
+- **Browser-Tests** (ab 4.63.0): hat der Besitzer «🌐 Browser-Tests einrichten» gemacht, ist in Aufträgen `MW_PI_BROWSER=1`
+  gesetzt und `python3` kennt Playwright mit Chromium. Dann die Tests, die deine Änderung betreffen, mit `--browser` laufen
+  lassen (einzeln, nacheinander). Ohne `MW_PI_BROWSER` (oder `import playwright` scheitert): ohne `--browser` testen und im
+  Bericht «Browser-Tests: nicht verfügbar» schreiben – nicht selbst installieren.
+- **Committen:** der git-Name der Kopie ist eingetragen («MoveEye Pi-Claude», Adresse ohne Postfach); einfach
+  `git commit -m "…"` – kein `git -c …`, kein `git config` (beides braucht eine Freigabe, die niemand geben kann).
 
 ## Nie
 

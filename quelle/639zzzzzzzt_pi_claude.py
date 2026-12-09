@@ -118,7 +118,7 @@ PC_JS = r"""
   function show(j) {
     if (!j || !j.t) return;
     boxes().forEach(B => { try { one(B, j); } catch (e) {} });
-    if (j.running || j.polling || j.installing) wake(3000);
+    if (j.running || j.polling || j.installing || j.pw_running) wake(3000);
   }
   function one(BOX, j) {
     const tt = j.t;
@@ -126,6 +126,8 @@ PC_JS = r"""
     BOX.querySelector(".pc-lines").textContent = (j.lines || []).join("\n");
     const ib = BOX.querySelector(".pc-inst"); ib.textContent = tt.install; ib.hidden = !(j.can_install || j.installing); ib.disabled = !!j.installing || !j.can_install;
     const su = BOX.querySelector(".pc-setup"); su.textContent = tt.setup; su.hidden = !j.can; su.disabled = !!j.running;
+    const pw = BOX.querySelector(".pc-pw"); pw.textContent = j.pw_ready ? tt.pwagain : tt.pw; pw.hidden = !(j.can_pw || j.pw_running); pw.disabled = !!j.pw_running || !j.can_pw || !!j.running;
+    pw.className = j.pw_ready ? "sec pc-pw" : "pc-pw";
     const how = BOX.querySelector(".pc-how"); how.hidden = !j.setup || !j.setup.short;
     BOX.querySelector(".pc-howl").textContent = tt.how; BOX.querySelector(".pc-cmd").textContent = j.cmd || "";
     BOX.querySelector(".pc-th").textContent = tt.tasks;
@@ -198,6 +200,10 @@ PC_JS = r"""
       if (j && j.t && j.can_install && window.confirm(j.t.iconfirm)) act({action: "install", confirm: true}); };
     BOX.appendChild(ib);
     BOX.appendChild(su);
+    const pw = E("button", "pc-pw"); pw.type = "button"; pw.style.cssText = "width:100%;margin-top:6px"; pw.hidden = true;   // browser tests (09.12.2026)
+    pw.onclick = async () => { let j = null; try { j = await (await fetch("/api/piclaude?lang=" + L(), {cache: "no-store"})).json(); } catch (e) {}
+      if (j && j.t && j.can_pw && window.confirm(j.t.pwconfirm)) act({action: "pw", confirm: true}); };
+    BOX.appendChild(pw);
     const how = E("div", "pc-how mut"); how.style.marginTop = "6px"; how.append(E("span", "pc-howl"), E("br"), E("code", "pc-cmd")); BOX.appendChild(how);
     BOX.appendChild(E("div", "pc-th"));
     BOX.appendChild(E("div", "mut pc-tnote"));
@@ -303,7 +309,9 @@ Bericht früh anlegen und laufend nachführen: lege gleich zu Beginn die Datei {
 ergänze sie nach jedem Schritt (Abschnitte «Geändert», «Tests», «Offen / Fragen») – endet der Lauf vorzeitig (Budget, Zeitlimit),
 kommt dieser Stand in die Einsendung. Am Schluss denselben kurzen Bericht auf Deutsch (Schweiz, ss) auch als Antwort.
 Lokal committen (nicht auf main) und git fetch / merge sind erlaubt; nicht pushen, nicht signieren, nichts löschen ausserhalb der
-Kopie – MoveEye sendet das Ergebnis selbst ein."""
+Kopie – MoveEye sendet das Ergebnis selbst ein. Der git-Name ist eingetragen: einfach «git commit -m …» (ohne -c, ohne git config).
+Browser-Tests: ist die Umgebungsvariable MW_PI_BROWSER=1 gesetzt (python3 -c "import playwright" geht), die betroffenen Tests mit
+--browser laufen lassen (einzeln, Handy 390 px reicht); sonst ohne --browser und im Bericht «Browser-Tests: nicht verfügbar»."""
 PA_GO_ON = """Weiter mit demselben Auftrag: der letzte Lauf hat das {what} erreicht, jetzt gibt es mehr. Dein Teilstand liegt in der Kopie.
 Lies {report}, mach dort weiter, führe den Bericht nach, und schliesse mit dem kurzen Bericht ab (Geändert / Tests / Offen / Fragen)."""
 PA_GO_ON_NEW = """Weiterführung: ein früherer Lauf dieses Auftrags hat das {what} erreicht. Sein Teilstand liegt bereits in dieser Kopie
@@ -316,7 +324,9 @@ PA_ENDED = ("done", "failed", "cancelled", "declined")   # finished: can be hidd
 PA_HIDE_DONE_S = 24 * 3600.0           # «done» is hidden by itself after this long
 # «fertig» only when nothing says otherwise (07.12.2026: runs that stopped after 1 min with «Exit 1» were submitted as «fertig»):
 # HARD always means not done, SOFT only without a changed file. Text in «…», `…`, "…" (quotes) does not count.
-PA_STOP_HARD = re.compile(r"\bnicht\s+fertig\b|\baufgeh[öo]rt\b|\bnot\s+finished\b|\bgave\s+up\b|\bstopped\s+early\b", re.I)
+PA_STOP_HARD = re.compile(r"\bnicht\s+fertig\b|\baufgeh[öo]rt\b|\bnot\s+finished\b|\bgave\s+up\b|\bstopped\s+early\b"
+                          r"|\b(?:ergebnis|result)\W{0,8}(?:nur\s+)?(?:teilweise|partial(?:ly)?)\b", re.I)   # Übergaben Nr 9 (E4p): «teilweise»
+PA_PARTIAL = re.compile(r"\bteilweise\b|\bpartial(?:ly)?\b", re.I)    # the reason says «teilweise»: head «teilweise: …» (not «fertig»)
 PA_STOP_SOFT = re.compile(r"\bexit(?:[- ]?code)?\s*[:=]?\s*1\b|\bh[öo]re\s+(?:hier\s+|jetzt\s+|sofort\s+)?auf\b|\baufh[öo]ren\b|\babgebrochen\b"
                           r"|\bnichts\s+ge[äa]ndert\b|\bkeine\s+[äa]nderungen\b|\bvorg[äa]nger\b[^\n]{0,80}\bnicht\b|\bstopped\b"
                           r"|\bnothing\s+changed\b|\bno\s+changes\b", re.I)
@@ -332,7 +342,7 @@ PA_ANOTE = ("On (default): every new task starts without your click as long as t
             "The monthly budget of the cloud costs applies to all together. The result comes as a submission, push and chat line.")
 PC = {"lock": threading.RLock(), "cli": {}, "msg": "", "err": "", "fmt": {}, "polling": False, "poll_t": 0.0, "poll_manual": 0.0,
       "poll_ok": 0.0, "runs": {}, "gitown": "", "auto": False,
-      "inst": {"state": "", "step": "", "t0": 0.0}, "inst_bin": ""}
+      "inst": {"state": "", "step": "", "t0": 0.0}, "inst_bin": "", "pw": {"state": "", "step": "", "t0": 0.0}}
 
 
 # ---- where --------------------------------------------------------------------------------------------------------------------------
@@ -1335,6 +1345,28 @@ def _pa_ident(path):
     return [] if dk_run(["config", "user.email"], path)[0] == 0 else ["-c", "user.name=MoveEye", "-c", "user.email=moveeye@localhost"]
 
 
+PA_GIT_NAME = "MoveEye Pi-Claude"                # «roboter-stimme» 08.12.2026: git commit failed - no name; «git -c …» needs an approval
+PA_GIT_MAIL = "pi-claude@moveeye.invalid"        # never a real address (.invalid: RFC 2606)
+
+
+def pa_git_ident(path):
+    """git commit must work for Claude Code without «git -c» / «git config» (both need an approval nobody can give): when the copy
+    (or the global config) has no user.name / user.email, write them into the copy's OWN config (--local, shared by the work
+    folders of the tasks) - never the global one, never the owner's name. -> True when a name is there afterwards"""
+    if not path or not os.path.isdir(path):
+        return False
+    ok_ = True
+    for k, v in (("user.name", PA_GIT_NAME), ("user.email", PA_GIT_MAIL)):
+        rc, o = dk_run(["config", k], path)
+        if rc == 0 and o.strip():
+            continue
+        if dk_run(["config", "--local", k, v], path)[0] != 0:
+            ok_ = False
+        else:
+            log_event("sys", "Claude Code: git %s set for the developer copy (%s)" % (k, v))
+    return ok_
+
+
 def pa_wt_path(name, path=None):
     """the work folder of one task: next to the developer copy, …/auftraege-arbeit/<name> (never inside the copy)"""
     path = path or dk_check_dir()[0]
@@ -1391,6 +1423,7 @@ def pa_wt_add(path, name, branch, start):
     if rc != 0:
         log_event("sys", "Claude Code: task «%s»: git worktree add failed (%s)" % (name, o[-160:]))
         return "", "The work folder of the task could not be made - see the log."
+    pa_git_ident(wt)                                                # «git commit» works in the run without a question
     return wt, ""
 
 
@@ -1732,8 +1765,14 @@ def pa_run_claude(path, name, text, budget, resume=None, title="", mins=None):
         args += ["--permission-prompts", "none"]
     args += ["--allowedTools", PA_ALLOW, "--disallowedTools", PA_DENY]
     env = {k: v for k, v in os.environ.items() if not re.search(r"(?i)token|secret|passw|api_key", k)}
+    if not pa_git_ident(path):                                     # the config could not be written: name only for this run
+        env.update(GIT_AUTHOR_NAME=PA_GIT_NAME, GIT_AUTHOR_EMAIL=PA_GIT_MAIL, GIT_COMMITTER_NAME=PA_GIT_NAME, GIT_COMMITTER_EMAIL=PA_GIT_MAIL)
+    pw = pa_pw_env()                                                # browser tests: Playwright from «🌐 Set up browser tests»
     env.update(ANTHROPIC_API_KEY=key, HOME=dk_home(), NO_COLOR="1", DISABLE_AUTOUPDATER="1",
-               PATH=os.pathsep.join([os.path.join(dk_home(), ".local", "bin"), env.get("PATH") or "/usr/bin:/bin"]))
+               PATH=os.pathsep.join(([pw["PW_BIN"]] if pw else []) + [os.path.join(dk_home(), ".local", "bin"), env.get("PATH") or "/usr/bin:/bin"]))
+    if pw:
+        env["PLAYWRIGHT_BROWSERS_PATH"] = pw["PLAYWRIGHT_BROWSERS_PATH"]
+        env["MW_PI_BROWSER"] = "1"                                   # CLAUDE_PI.md: browser tests may run
     od = os.path.join(DATA_DIR, "pi_claude")
     os.makedirs(od, exist_ok=True)
     out_p, err_p = os.path.join(od, name + ".out.json"), os.path.join(od, name + ".err.txt")
@@ -1958,7 +1997,8 @@ def pa_verdict(res, files):
 
 def pa_notiz(name, t, res, files, skipped, deleted, base_short, base_ct, budget):
     if res.get("why") == "not finished":
-        st = "nicht fertig: " + (" ".join(str(DE.get(res.get("why_txt"), res.get("why_txt")) or "?").split())[:160])
+        why_ = " ".join(str(DE.get(res.get("why_txt"), res.get("why_txt")) or "?").split())[:160]
+        st = ("teilweise: " if PA_PARTIAL.search(why_) else "nicht fertig: ") + why_      # einsendung_holen holds the chain at both
     else:
         st = "fertig" if not res.get("why") else {"cancelled": "abgebrochen (vom Administrator)", "time limit reached": "abgebrochen (Zeitlimit %d Min.)" % pa_mins(t),
                                               "budget reached": "abgebrochen (Budget erreicht)"}.get(res["why"], "Fehler: " + res["why"])
@@ -1969,7 +2009,7 @@ def pa_notiz(name, t, res, files, skipped, deleted, base_short, base_ct, budget)
          "- **Ergebnis:** " + st,
          "- **Kosten:** %s · Budget $%.2f · Dauer %d Min. · Runden %d" % (cost, budget, max(1, round(res.get("secs", 0) / 60.0)) if res.get("secs") else 0, res.get("turns", 0)),
          "- **Getestet:** siehe «Automatisch erfasst» und den Bericht von Claude Code unten",
-         "- **Wunsch an Claude:** prüfen, CI laufen lassen, nach Freigabe des Besitzers übernehmen; der Auftrag liegt danach in `auftraege/erledigt/%s/`" % name,
+         "- **Wunsch an Claude:** prüfen, volles CI laufen lassen, bei Grün übernehmen (ohne Freigabe, Regel des Besitzers ab 07.12.2026); der Auftrag liegt danach in `auftraege/erledigt/%s/`" % name,
          "", "## Dateien", ""]
     files, deleted, skipped = (list(dict.fromkeys(x)) for x in (files, deleted, skipped))     # each file once
     L += ["- `%s`" % f for f in files] or ["- (keine Änderungen)"]
@@ -2033,6 +2073,9 @@ def pa_submit(path, name, t, res, ch, base_short, base_ct, budget):
         ok_dest = dest.startswith("eingang/" + folder + "/") or dest.startswith(PA_DIR + "/erledigt/")
         if not ok_dest or "/../" in "/" + dest + "/" or "//" in dest:
             raise RuntimeError("GitHub could not do it")
+        if dk_secret_hit(data):                                      # Übergaben Nr 15: never a key / private topic on GitHub
+            log_event("sys", "Claude Code: submission %s stopped - %s holds a key or private topic" % (folder, dest))
+            raise RuntimeError(DK_SECRET_WHY)
         c_, j_ = _dk_gh("POST", "/repos/%s/git/blobs" % DK_REPO, tok, {"content": base64.b64encode(data).decode(), "encoding": "base64"})
         if c_ != 201 or not (j_ or {}).get("sha"):
             raise RuntimeError(dk_gh_why(c_))
@@ -2350,6 +2393,180 @@ _PA_STATES = {"budget": "task waits for more budget", "time": "⏳ task waits fo
               "done": "task done", "failed": "task failed", "cancelled": "task cancelled"}
 
 
+# ---- browser tests for the Pi-Claude: Playwright + Chromium (owner 09.12.2026: «Playwright und Git-Name auf dem Pi, damit Einsendungen
+# getestet kommen»). Optional, only after a question, as the MoveEye user, without sudo: an own venv (--system-site-packages: it sees
+# cv2 / numpy / flask of the system, nothing of the system is changed - no --break-system-packages), pip install playwright, the
+# Chromium of Playwright (~/.cache/ms-playwright), then a start probe. The runs of the tasks get its bin/ first in PATH: «python3 …»
+# of Claude Code is then this python and the «--browser» tests can run. Missing system libraries need root once - only a hint.
+PW_FREE = 1200 * 1024 * 1024           # pip + Chromium (arm64 about 400 MB unpacked) + headroom
+PW_STEP_S = {"venv": 300.0, "pip": 900.0, "browser": 1500.0, "probe": 120.0}
+PW_PROBE = ("import sys\nfrom playwright.sync_api import sync_playwright\nwith sync_playwright() as p:\n"
+            "    b = p.chromium.launch()\n    pg = b.new_page()\n    pg.set_content('<p id=x>ok</p>')\n"
+            "    print('PW-OK', pg.inner_text('#x'), b.version)\n    b.close()\n")
+
+
+def pw_dir():
+    return os.path.join(dk_home(), ".local", "share", "moveeye", "pw-venv")
+
+
+def pw_python():
+    return os.path.join(pw_dir(), "bin", "python3")
+
+
+def pw_ready():
+    """the venv is there and its start probe passed (mark file) -> the Chromium version, "" otherwise"""
+    try:
+        with open(os.path.join(pw_dir(), ".moveeye_pw_ok"), encoding="utf-8") as f:
+            v = f.read(80).strip()
+    except OSError:
+        return ""
+    return v if v and _pc_exe(pw_python()) else ""
+
+
+def pa_pw_env():
+    """for the runs of the tasks: this venv first in PATH (python3 = the one with Playwright) - {} when not set up"""
+    if not pw_ready():
+        return {}
+    return {"PW_BIN": os.path.join(pw_dir(), "bin"), "PLAYWRIGHT_BROWSERS_PATH": os.path.join(dk_home(), ".cache", "ms-playwright")}
+
+
+def pw_arch_ok():
+    import platform
+    m = (platform.machine() or "").lower()
+    return m in ("aarch64", "arm64", "x86_64", "amd64") or bool(os.environ.get("MW_TEST_PW_PY"))
+
+
+def pw_why():
+    """"" = may set up the browser tests now, otherwise the English reason"""
+    why = dk_platform()
+    if why:
+        return why
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        return "MoveEye runs as root - the browser tests would belong to root. Set them up as your user."
+    if not pw_arch_ok():
+        return "Browser tests need a 64-bit system (Raspberry Pi OS 64-bit) - Playwright has no Chromium for 32-bit ARM."
+    if PC["pw"].get("state") == "running":
+        return "The browser tests are being set up …"
+    if PC["runs"]:
+        return "Another task is running."
+    if not dk_quiet():
+        return "Not during an alarm - try again in a few minutes."
+    if PC["inst"].get("state") == "running" or pc_other_install():
+        return "Another installation is running - try again in a few minutes."
+    if (STATE.get("net") or {}).get("online") is False:
+        return "No internet - try again with internet."
+    if dk_free(dk_home()) < PW_FREE:
+        return "Not enough free space for the browser tests (at least 1.2 GB needed)."
+    return ""
+
+
+def _pw_cmd(args, step, log, env):
+    """one step with its time limit (the whole process group is stopped at the limit) -> exit code (124 = time limit)"""
+    PC["pw"]["step"] = step
+    with open(log, "ab") as lf:
+        lf.write(("\n### %s: %s\n" % (step, " ".join(args[:4]))).encode("utf-8"))
+        lf.flush()
+        try:
+            pr = subprocess.Popen(args, cwd=dk_home(), env=env, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
+        except OSError:
+            return 127
+        try:
+            return pr.wait(timeout=PW_STEP_S.get(step, 600.0))
+        except subprocess.TimeoutExpired:
+            for sg in (_pcsig.SIGTERM, _pcsig.SIGKILL):
+                try:
+                    os.killpg(pr.pid, sg)
+                except OSError:
+                    pass
+                try:
+                    pr.wait(timeout=10)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+            return 124
+
+
+def _pw_work():
+    W = PC["pw"]
+    t0 = time.time()
+    od = os.path.join(DATA_DIR, "pi_claude")
+    os.makedirs(od, exist_ok=True)
+    log = os.path.join(od, "browser_tests.log.txt")
+    open(log, "w").close()
+    env = {k: v for k, v in os.environ.items() if not re.search(r"KEY|TOKEN|SECRET|PASS", k, re.I)}
+    env.update(HOME=dk_home(), NO_COLOR="1", TERM="dumb", PIP_DISABLE_PIP_VERSION_CHECK="1",
+               PLAYWRIGHT_BROWSERS_PATH=os.path.join(dk_home(), ".cache", "ms-playwright"))
+    base = os.environ.get("MW_TEST_PW_PY") or "python3"       # tests: a stand-in for python3 (venv / pip / playwright / probe)
+    py = pw_python()
+    why, ok_, ver = "", False, ""
+    try:
+        os.remove(os.path.join(pw_dir(), ".moveeye_pw_ok"))
+    except OSError:
+        pass
+    try:
+        os.makedirs(os.path.dirname(pw_dir()), exist_ok=True)
+        rc = 0 if _pc_exe(py) else _pw_cmd([base, "-m", "venv", "--system-site-packages", pw_dir()], "venv", log, env)
+        if rc != 0 or not _pc_exe(py):
+            why = "python3 -m venv failed - in a terminal once: sudo apt install python3-venv"
+        else:
+            rc = _pw_cmd([py, "-m", "pip", "install", "--upgrade", "playwright"], "pip", log, env)
+            if rc != 0:
+                why = "pip could not install Playwright (internet? space?) - see the log."
+            else:
+                rc = _pw_cmd([py, "-m", "playwright", "install", "chromium"], "browser", log, env)
+                if rc != 0:
+                    why = "Playwright could not load Chromium (internet? space?) - see the log."
+                else:
+                    pf = os.path.join(od, "pw_probe.py")
+                    with open(pf, "w", encoding="utf-8") as f:
+                        f.write(PW_PROBE)
+                    rc = _pw_cmd([py, pf], "probe", log, env)
+                    out = open(log, encoding="utf-8", errors="replace").read()[-4000:]
+                    m = re.search(r"PW-OK ok (\S+)", out)
+                    if rc == 0 and m:
+                        ok_, ver = True, m.group(1)[:40]
+                    elif re.search(r"(?i)missing (system )?(libraries|dependencies)|install-deps|error while loading shared libraries", out):
+                        why = "Chromium does not start: system libraries are missing. Once in a terminal: sudo {py} -m playwright install-deps chromium"
+                    else:
+                        why = "Chromium does not start - see the log."
+        if rc == 124:
+            why = "A step took too long - stopped. Try again later."
+    except Exception as e:
+        why = "Setting up the browser tests failed - see the log."
+        log_event("sys", "Claude Code: browser tests: %s" % e.__class__.__name__)
+    secs = int(time.time() - t0)
+    if ok_:
+        with open(os.path.join(pw_dir(), ".moveeye_pw_ok"), "w", encoding="utf-8") as f:
+            f.write(ver + "\n")
+        log_event("sys", "Claude Code: browser tests set up (Playwright, Chromium %s, %d s, by the administrator)" % (ver, secs))
+        W.update(state="done", step="", t_end=time.time())
+        PC.update(msg="Browser tests ready (Chromium {v}). Tasks of the Pi-Claude run the browser tests now.", err="", fmt={"v": ver})
+    else:
+        tail = " | ".join(pc_scrub(x) for x in open(log, encoding="utf-8", errors="replace").read().strip().splitlines()[-3:] if x.strip())[:400] if os.path.isfile(log) else ""
+        log_event("sys", "Claude Code: browser tests not set up: %s (%d s)%s" % (why, secs, (" - " + tail) if tail else ""))
+        W.update(state="failed", step="", t_end=time.time())
+        PC.update(msg="", err=why, fmt={"py": py.replace(dk_home(), "~", 1)})
+    return ok_
+
+
+def pw_install(confirm=False, wait=False):
+    """«🌐 Set up browser tests»: -> (started, English message / reason)"""
+    if confirm is not True:
+        return False, "Please confirm first."
+    with PC["lock"]:
+        why = pw_why()
+        if why:
+            return False, why
+        PC["pw"] = {"state": "running", "step": "", "t0": time.time()}
+        PC.update(msg="", err="")
+    log_event("sys", "Claude Code: setting up browser tests (Playwright + Chromium in %s, user %s, by the administrator)" % (pw_dir(), pc_user()))
+    if wait:
+        _pw_work()
+    else:
+        threading.Thread(target=_pw_work, daemon=True, name="pi-claude-browser").start()
+    return True, "Setting up the browser tests …"
+
+
 def pc_state(lang=None):
     L = norm_lang(lang) if lang else cur_lang()
     plat = dk_platform()
@@ -2376,6 +2593,14 @@ def pc_state(lang=None):
             pc_api_sync()
         s["short"], s["path"] = pc_short_ok(), pc_path_ok()
         lines.append(tr("Shortcut claude-api: ready", L) if s["short"] else tr("Shortcut claude-api: not there yet", L))
+        W_ = PC["pw"]
+        if W_.get("state") == "running":
+            lines.append(trf("🌐 Setting up browser tests … ({step}, {s} s)", L, step=tr({"venv": "own Python folder", "pip": "Playwright", "browser": "Chromium (large download)",
+                                                                                  "probe": "start probe"}.get(W_.get("step"), "preparing"), L),
+                             s=int(time.time() - float(W_.get("t0") or time.time()))))
+        else:
+            pv_ = pw_ready()
+            lines.append(trf("Browser tests: ready (Chromium {v})", L, v=pv_) if pv_ else tr("Browser tests: not set up (tasks run without browser tests)", L))
     tasks, now_ = [], time.time()
     for n, t in sorted(pa_mem()["tasks"].items(), key=lambda kv: (kv[1].get("state") != "new", -float(kv[1].get("t_end") or kv[1].get("t_seen") or 0))):
         st = t.get("state") or "new"
@@ -2416,9 +2641,11 @@ def pc_state(lang=None):
     fmt = dict(PC.get("fmt") or {})
     inst = PC["inst"].get("state") == "running"
     can_i = not plat and not s["claude"] and not inst and not (hasattr(os, "geteuid") and os.geteuid() == 0)
+    pw_run = PC["pw"].get("state") == "running"
     au = pa_auto()
     nhid = len([1 for k in tasks if k["hidden"]])
-    return {"ok": True, "can": not plat, "can_install": can_i, "nhid": nhid, "nend": len([1 for k in tasks if k["ended"] and not k["hidden"]]), "auto": au["on"], "installing": inst, "setup": s, "lines": lines, "tasks": tasks,
+    return {"ok": True, "can": not plat, "can_install": can_i, "pw_ready": bool(pw_ready()) if not plat else False, "pw_running": pw_run,
+            "can_pw": not plat and not pw_run and pw_arch_ok() and not (hasattr(os, "geteuid") and os.geteuid() == 0), "nhid": nhid, "nend": len([1 for k in tasks if k["ended"] and not k["hidden"]]), "auto": au["on"], "installing": inst, "setup": s, "lines": lines, "tasks": tasks,
             "running": ", ".join(PC["runs"]), "full": pa_full(), "senders": str(CFG.get("pa_senders") or ""), "par": pa_par(), "par_max": PA_PAR_MAX, "polling": PC["polling"],
             "last": (trf("last checked: {t}", L, t=time.strftime("%H:%M", time.localtime(PC["poll_ok"]))) if PC["poll_ok"] else tr("not checked yet", L)),
             "msg": _dk_t(PC["msg"], L, fmt) if PC["msg"] else "", "err": _dk_t(PC["err"], L, fmt) if PC["err"] else "",
@@ -2433,7 +2660,8 @@ def pc_state(lang=None):
                                            ("anyconfirm", "This task does not come from an allowed sender. Start it anyway? Claude Code then works with your keys on this Pi - only if you know where the task comes from."),
                                            ("senders", "Allowed senders of tasks (one per line: name, e-mail or GitHub name)"),
                                            ("sendnote", "Only their tasks start by themselves (who changed auftrag.md last on GitHub). Others wait for «▶ Start anyway». Stays on this device."),
-                                           ("ssave", "💾 Save senders"))}
+                                           ("ssave", "💾 Save senders"), ("pw", "🌐 Set up browser tests"), ("pwagain", "🌐 Set up browser tests again"),
+                                           ("pwconfirm", "Set up browser tests for the Pi-Claude? MoveEye makes an own Python folder (~/.local/share/moveeye/pw-venv), installs Playwright with pip and loads Chromium (about 400 MB, can take 10-30 minutes) - as your user, without sudo. The system Python stays unchanged."))}
                   | {"nhid_t": trf("{n} hidden", L, n=nhid)}
                   | {"iconfirm": trf("Install Claude Code? MoveEye loads the official installation script from claude.ai (https://claude.ai/install.sh) and runs it as user {u}, without sudo (at most 10 minutes).", L, u=pc_user())}}
 
@@ -2448,6 +2676,10 @@ def pc_api(d, lang=None):
     elif a == "install":
         ok_, m = pc_install((d or {}).get("confirm"), wait=bool((d or {}).get("wait")) and bool(os.environ.get("MW_TEST_PC_INSTALL_URL")))
         if ok_ and PC["inst"].get("state") != "running":           # finished in this thread (tests): the result stays
+            m = ""
+    elif a == "pw":
+        ok_, m = pw_install((d or {}).get("confirm"), wait=bool((d or {}).get("wait")) and bool(os.environ.get("MW_TEST_PW_PY")))
+        if ok_ and PC["pw"].get("state") != "running":             # finished in this thread (tests): the result stays
             m = ""
     elif a == "check":
         ok_, m = pa_poll(force=True, wait=bool((d or {}).get("wait")))
@@ -2563,9 +2795,16 @@ def _pc_tk_panel(app, sbody):
         j = pc_state()
         if j.get("can_install") and messagebox.askyesno("MoveEye", j["t"]["iconfirm"], parent=app.root):
             paint(pc_api({"action": "install", "confirm": True}))
-    W = {"inst": ttk.Button(box, text=t["install"], command=install), "setup": ttk.Button(box, text=t["setup"], command=setup)}
+    def pwset():
+        from tkinter import messagebox
+        j = pc_state()
+        if j.get("can_pw") and messagebox.askyesno("MoveEye", j["t"]["pwconfirm"], parent=app.root):
+            paint(pc_api({"action": "pw", "confirm": True}))
+    W = {"inst": ttk.Button(box, text=t["install"], command=install), "setup": ttk.Button(box, text=t["setup"], command=setup),
+         "pw": ttk.Button(box, text=t["pw"], command=pwset)}
     W["inst"].pack(fill="x", pady=(4, 0))
     W["setup"].pack(fill="x", pady=(4, 0))
+    W["pw"].pack(fill="x", pady=(4, 0))
     how = ttk.Label(box, text="", style="Mut.TLabel", wraplength=330, justify="left"); how.pack(anchor="w", pady=(4, 0))
     ttk.Label(box, text=t["tasks"]).pack(anchor="w", pady=(8, 0))
     ttk.Label(box, text=t["tnote"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w")
@@ -2613,6 +2852,8 @@ def _pc_tk_panel(app, sbody):
             W["inst"].pack(fill="x", pady=(4, 0), before=W["setup"])
         else:
             W["inst"].pack_forget()
+        W["pw"].config(text=j["t"]["pwagain"] if j.get("pw_ready") else j["t"]["pw"])
+        W["pw"].state(["!disabled"] if (j.get("can_pw") and not j.get("pw_running") and not j["running"]) else ["disabled"])
         for w_ in tl.winfo_children():
             w_.destroy()
         for w_ in (hab, nhl, shb):
@@ -2714,6 +2955,27 @@ def pi_claude_selftest():
     assert pa_parse("x", "- **Zeitlimit Min.:** 5")["mins"] == 10 and pa_parse("x", "- **Zeitlimit Min.:** 999")["mins"] == 240 and pa_mins({}) == 120
     assert "pc-moretime" in WEB_PAGE and pa_more_time("nix")[0] is False and "time" in _PA_STATES, "«➕ Continue with more time»"
     assert pa_verdict({"result": "Teil 1 nicht fertig (Exit 1) - aufgehört"}, ["quelle/x.py"]), "«nicht fertig» in the report: not done"
+    assert pa_verdict({"result": "**Ergebnis:** teilweise – 3 und 4 offen"}, ["quelle/x.py"]) and PA_PARTIAL.search(
+        pa_verdict({"result": "Result: partially done"}, ["quelle/x.py"])), "«teilweise» in the report: head «teilweise», not «fertig» (E4p)"
+    assert not pa_verdict({"result": "Ich habe die Datei teilweise umgebaut, alles erledigt."}, ["quelle/x.py"]), "«teilweise» alone is not a result"
+    assert PA_GIT_MAIL.endswith(".invalid") and "Bash(git config *)" in PA_DENY and "git commit" in PA_PROMPT, "git name without a question"
+    import tempfile as _tf
+    _g = _tf.mkdtemp(prefix="mw-pa-git-")
+    try:
+        if dk_git() and dk_run(["init", "-q"], _g)[0] == 0:
+            _e = dict(os.environ)
+            for _v in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM"):
+                os.environ[_v] = "/dev/null" if _v == "GIT_CONFIG_GLOBAL" else "1"
+            try:
+                assert pa_git_ident(_g) and dk_run(["config", "user.name"], _g)[1].strip() == PA_GIT_NAME, "git name set in the copy"
+                dk_run(["config", "--local", "user.name", "Eigener Name"], _g)
+                assert pa_git_ident(_g) and dk_run(["config", "user.name"], _g)[1].strip() == "Eigener Name", "an own name stays"
+            finally:
+                os.environ.clear()
+                os.environ.update(_e)
+    finally:
+        shutil.rmtree(_g, ignore_errors=True)
+    assert pa_pw_env() == {} or pw_ready(), "browser tests only when set up"
     assert pa_verdict({"result": "Exit 1: Vorgänger fehlt"}, []) and not pa_verdict({"result": "Exit 1"}, ["quelle/x.py"]), "stopped without a change"
     assert not pa_verdict({"result": "## Geändert\n- neu: Ergebnis «nicht fertig: <Grund>»"}, ["quelle/x.py"]), "quoted text does not count"
     assert pa_verdict({}, []) == "nothing changed, no report" and not pa_verdict({"report": "## Geändert\n- bericht.md"}, ["auftraege/a/bericht.md"])
@@ -2740,11 +3002,11 @@ zd_exec(PI_CLAUDE_PY, "639zzzzzzzt_pi_claude.py")
 
 # ---- the manual: one paragraph after the developer copy ------------------------------------------------------------------------------
 HELP_PC = {
-    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System & Updates → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nie während eines Alarms. Mit «🤖 Aufträge selbst annehmen» (ab Werk an) starten neue Aufträge ohne Klick, solange kein Alarm läuft (nicht mit «Pausiert: ja» in der auftrag.md); Push bei Start und Ende, «wartet auf Guthaben», wenn das API-Guthaben fehlt. Claude Code arbeitet dann in einem eigenen Arbeitsordner (Zeitlimit aus dem Auftrag, Standard 120 Min., 10 bis 240, angehaltene Zeit zählt nicht; am Zeitlimit gestoppt: «⏳ wartet auf mehr Zeit» und «➕ Weiter mit mehr Zeit» (×1.5); Budget aus dem Auftrag, Standard 5, höchstens 30 US-Dollar; am Budget gestoppt: «wartet auf mehr Budget» und «➕ Weiter mit mehr Budget» (×1.5), dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht. <b>Gleichzeitig:</b> «Aufträge gleichzeitig» 1–4 (Standard 2); jeder Auftrag arbeitet in einem eigenen Arbeitsordner neben der Entwickler-Kopie (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), die Kopie bleibt für dich frei. Ist der Schutz an, läuft höchstens einer, gedrosselt (niedrigste Priorität, ein Kern; Push «▶ läuft gedrosselt»), die anderen werden angehalten und laufen nach dem Ausschalten weiter; bei einem Alarm werden alle angehalten und danach fortgesetzt. «Nach: &lt;ordner&gt;» in der auftrag.md: startet erst, wenn dieser Auftrag fertig eingesandt ist («⏸ wartet auf …»). «fertig» gibt es nur, wenn der Bericht nicht «nicht fertig» sagt und – ohne geänderte Datei – nicht von Abbruch spricht; sonst «nicht fertig: Grund». Ein Auftrag, den MoveEye einmal gesehen hat, startet nie mehr von selbst (nochmal nur mit «↻ Nochmal starten»). Das Monatsbudget gilt für alle zusammen. <b>Ausblenden:</b> «🧹 Erledigte ausblenden» über der Liste (oder «×» bei einem Eintrag) blendet beendete Aufträge aus (fertig, nicht fertig, abgebrochen, abgelehnt); laufende, neue und wartende bleiben. Von selbst: «fertig» nach 24 Stunden, nicht fertige sofort, sobald ihr Ordner auf main nicht mehr unter <code>auftraege/</code> liegt (nach <code>erledigt/</code> verschoben). «N ausgeblendet · anzeigen» zeigt sie wieder (nur die Anzeige). Ausgeblendete kommen nie mehr als «neu» zurück; die Einsendungen auf GitHub bleiben. <b>Herkunft:</b> Ein Auftrag startet nur, wenn der letzte Commit an seiner <code>auftrag.md</code> auf GitHub von einem erlaubten Absender stammt (Liste «Erlaubte Absender» auf diesem Gerät, ab Werk aus den erledigten Aufträgen). Sonst wartet er mit «Herkunft unbekannt – ▶ trotzdem starten» (nur auf deinen Klick) und MoveEye schickt einen Hinweis.</p>',
-    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System & updates → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and never during an alarm. With «🤖 Accept tasks myself» (on by default) new tasks start without a click as long as there is no alarm (not with «Pausiert: ja» in auftrag.md); a push at start and end, «waits for API credit» when the API credit is missing. Claude Code then works in its own work folder (time limit from the task, by default 120 min, 10 to 240, held time does not count; stopped at the time limit: «⏳ waits for more time» and «➕ Continue with more time» (×1.5); budget from the task, by default 5, at most 30 US dollars; stopped at the budget: «waits for more budget» and «➕ Continue with more budget» (×1.5), plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too. <b>At the same time:</b> «Tasks at the same time» 1–4 (default 2); each task works in its own work folder next to the developer copy (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), the copy stays free for you. While the protection is on at most one runs, slowed down (lowest priority, one core; push «▶ runs throttled»), the others are held and continue after it is switched off; during an alarm all are held and continue afterwards. «Nach: &lt;folder&gt;» in auftrag.md: starts only when that task has been submitted as done («⏸ waits for …»). «done» only when the report does not say «not finished» and – without a changed file – does not speak of stopping; otherwise «not finished: reason». A task MoveEye has seen once never starts by itself again (again only with «↻ Start again»). The monthly budget applies to all together. <b>Hide:</b> «🧹 Hide finished» above the list (or «×» on an entry) hides finished tasks (done, not finished, cancelled, declined); running, new and waiting ones stay. By itself: «done» after 24 hours, not finished ones at once when their folder on main is no longer under <code>auftraege/</code> (moved to <code>erledigt/</code>). «N hidden · show» shows them again (only the display). Hidden tasks never come back as «new»; the submissions on GitHub stay. <b>Origin:</b> a task only starts when the last commit of its <code>auftrag.md</code> on GitHub comes from an allowed sender (list «Allowed senders» on this device, by default from the finished tasks). Otherwise it waits with «Origin unknown – ▶ Start anyway» (only on your click) and MoveEye sends a notice.</p>',
-    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système et mises à jour → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et jamais pendant une alarme. Avec «🤖 Accepter les tâches soi-même» (activé par défaut), les nouvelles tâches démarrent sans clic tant qu’il n’y a pas d’alarme (pas avec «Pausiert: ja» dans auftrag.md) ; notification au début et à la fin, «attend du crédit API» si le crédit manque. Claude Code travaille alors dans son propre dossier de travail (limite de temps de la tâche, par défaut 120 min, de 10 à 240, le temps en pause ne compte pas ; arrêtée à la limite de temps : «⏳ attend plus de temps» et «➕ Continuer avec plus de temps» (×1,5) ; budget de la tâche, par défaut 5, au plus 30 dollars US ; arrêtée au budget : «attend plus de budget» et «➕ Continuer avec plus de budget» (×1,5), plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même. <b>En même temps :</b> «Tâches en même temps» 1–4 (par défaut 2) ; chaque tâche travaille dans son propre dossier de travail à côté de la copie de développement (<code>auftraege-arbeit/&lt;nom&gt;</code>, git worktree), la copie reste libre pour toi. Si la protection est active, une seule tourne au plus, ralentie (priorité la plus basse, un cœur ; notification «▶ tourne ralentie»), les autres sont mises en pause et continuent après l’arrêt ; pendant une alarme, toutes sont mises en pause puis reprennent. «Nach: &lt;dossier&gt;» dans auftrag.md : démarre seulement quand cette tâche a été envoyée comme terminée («⏸ attend …»). «terminé» seulement si le rapport ne dit pas «pas terminé» et – sans fichier modifié – ne parle pas d’arrêt ; sinon «pas terminé : raison». Une tâche que MoveEye a vue une fois ne redémarre jamais d’elle-même (seulement avec «↻ Relancer»). Le budget mensuel vaut pour toutes ensemble. <b>Masquer :</b> «🧹 Masquer les terminées» au-dessus de la liste (ou «×» sur une entrée) masque les tâches terminées (terminée, pas terminée, annulée, refusée) ; celles en cours, nouvelles et en attente restent. D’elles-mêmes : «terminée» après 24 heures, celles pas terminées tout de suite dès que leur dossier sur main n’est plus sous <code>auftraege/</code> (déplacé dans <code>erledigt/</code>). «N masquée(s) · afficher» les montre à nouveau (seulement l’affichage). Les tâches masquées ne reviennent jamais comme «nouvelles» ; les envois sur GitHub restent. <b>Origine :</b> une tâche ne démarre que si le dernier commit de son <code>auftrag.md</code> sur GitHub vient d’un expéditeur autorisé (liste «Expéditeurs autorisés» sur cet appareil, par défaut tirée des tâches terminées). Sinon elle attend avec «Origine inconnue – ▶ Démarrer quand même» (seulement sur ton clic) et MoveEye envoie un avis.</p>',
-    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema e aggiornamenti → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e mai durante un allarme. Con «🤖 Accettare gli incarichi da solo» (attivo di fabbrica) i nuovi incarichi partono senza clic finché non c’è un allarme (non con «Pausiert: ja» in auftrag.md); notifica all’inizio e alla fine, «aspetta credito API» se manca il credito. Claude Code lavora allora nella propria cartella di lavoro (limite di tempo dall’incarico, di default 120 min, da 10 a 240, il tempo in pausa non conta; fermato al limite di tempo: «⏳ aspetta più tempo» e «➕ Continua con più tempo» (×1,5); budget dall’incarico, di default 5, al massimo 30 dollari USA; fermato al budget: «aspetta più budget» e «➕ Continua con più budget» (×1,5), più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto. <b>Contemporaneamente:</b> «Incarichi contemporaneamente» 1–4 (di default 2); ogni incarico lavora in una propria cartella di lavoro accanto alla copia per sviluppo (<code>auftraege-arbeit/&lt;nome&gt;</code>, git worktree), la copia resta libera per te. Se la protezione è attiva ne gira al massimo uno, rallentato (priorità minima, un core; notifica «▶ gira rallentato»), gli altri vengono fermati e continuano dopo lo spegnimento; durante un allarme vengono fermati tutti e poi ripresi. «Nach: &lt;cartella&gt;» in auftrag.md: parte solo quando quell’incarico è stato inviato come finito («⏸ aspetta …»). «finito» solo se il rapporto non dice «non finito» e – senza file modificati – non parla di interruzione; altrimenti «non finito: motivo». Un incarico che MoveEye ha visto una volta non riparte mai da solo (solo con «↻ Riavvia»). Il budget mensile vale per tutti insieme. <b>Nascondere:</b> «🧹 Nascondi i conclusi» sopra l’elenco (o «×» su una voce) nasconde gli incarichi conclusi (finito, non finito, interrotto, rifiutato); quelli in corso, nuovi e in attesa restano. Da soli: «finito» dopo 24 ore, quelli non finiti subito appena la loro cartella su main non è più in <code>auftraege/</code> (spostata in <code>erledigt/</code>). «N nascosti · mostra» li mostra di nuovo (solo la visualizzazione). Gli incarichi nascosti non tornano mai come «nuovi»; gli invii su GitHub restano. <b>Provenienza:</b> un incarico parte solo se l’ultimo commit del suo <code>auftrag.md</code> su GitHub viene da un mittente consentito (elenco «Mittenti consentiti» su questo dispositivo, di default dagli incarichi conclusi). Altrimenti aspetta con «Provenienza sconosciuta – ▶ Avvia comunque» (solo con il tuo clic) e MoveEye invia un avviso.</p>',
-    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem ed actualisaziuns → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mai durant in alarm. Cun «🤖 Acceptar incumbensas sez» (activà da fabrica) cumenzan novas incumbensas senza clic, uschè ditg che nagin alarm va (betg cun «Pausiert: ja» en auftrag.md); push al cumenzament ed a la fin, «spetga sin credit API» sch’il credit manca. Claude Code lavura lura en ses atgen ordinatur da lavur (limita da temp da l’incumbensa, sco standard 120 min., 10 fin 240, il temp fermà na quinta betg; fermada a la limita da temp: «⏳ spetga sin dapli temp» e «➕ Cuntinuar cun dapli temp» (×1,5); budget da l’incumbensa, sco standard 5, maximalmain 30 dollars US; fermada al budget: «spetga sin dapli budget» e «➕ Cuntinuar cun dapli budget» (×1,5), ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport. <b>A medem temp:</b> «Incumbensas a medem temp» 1–4 (sco standard 2); mintga incumbensa lavura en in atgen ordinatur da lavur sper la copia da svilup (<code>auftraege-arbeit/&lt;num&gt;</code>, git worktree), la copia resta libra per tai. Sch’il protecziun è activà, va maximalmain ina, plaunsieu (prioritad la pli bassa, in nucleus; push «▶ va plaunsieu»), las autras vegnan fermadas e cuntinueschan suenter la deactivaziun; durant in alarm vegnan tut fermadas e cuntinueschan suenter. «Nach: &lt;ordinatur&gt;» en auftrag.md: cumenza pir cura che questa incumbensa è tramessa sco finida («⏸ spetga sin …»). «finì» dat i mo, sch’il rapport na di betg «betg finì» e – senza datoteca midada – na discurra betg d’interrumper; uschiglio «betg finì: motiv». Ina incumbensa che MoveEye ha vis ina giada na cumenza mai pli sezza (mo cun «↻ Cumenzar danovamain»). Il budget mensil vala per tut ensemen. <b>Zuppentar:</b> «🧹 Zuppentar las terminadas» sur la glista (u «×» tar ina endataziun) zuppenta incumbensas terminadas (finì, betg finì, interrutta, refusada); quellas che van, novas e quellas che spetgan restan. Sezzas: «finì» suenter 24 uras, quellas betg finidas immediat, uschè spert che lur ordinatur sin main n’è betg pli sut <code>auftraege/</code> (spustà en <code>erledigt/</code>). «N zuppentadas · mussar» las mussa puspè (mo la visualisaziun). Incumbensas zuppentadas na returnan mai sco «novas»; las tramessas sin GitHub restan. <b>Derivanza:</b> Ina incumbensa cumenza mo, sch’il davos commit da sia <code>auftrag.md</code> sin GitHub deriva d’in speditur permess (glista «Spediturs permess» sin quest apparat, sco standard da las incumbensas terminadas). Uschiglio spetga ella cun «Derivanza nunenconuschenta – ▶ Tuttina cumenzar» (mo sin tes clic) e MoveEye trametta in avis.</p>',
+    "de": '<p id="pc-help"><b>🤖 Claude Code auf dem Pi (Einstellungen → System & Updates → Entwickler-Kopie, nur Administrator):</b> «Claude Code einrichten» zeigt, ob Claude Code installiert ist (sonst installiert «⬇ Claude Code installieren» es nach einer Rückfrage auf dem offiziellen Weg <code>curl -fsSL https://claude.ai/install.sh | bash</code>: Skript von claude.ai, als dein Benutzer, ohne sudo, höchstens 10 Min., nie während eines Alarms oder neben einer anderen Installation), übernimmt nach einer Rückfrage den in MoveEye hinterlegten Anthropic-Schlüssel (Blinki fragen → Cloud, Format «Anthropic Messages») nach <code>~/.config/claude-api/key</code> (nur für dich lesbar) und legt den Kurzbefehl <code>claude-api</code> an: er setzt den Schlüssel nur für diesen Aufruf und gibt in der Entwickler-Kopie die Regeln <code>CLAUDE_PI.md</code> mit. Das normale <code>claude</code> bleibt bei deinem Abo. <b>📋 Aufträge:</b> Liegt auf GitHub ein neuer Auftrag unter <code>auftraege/</code>, zeigt MoveEye ihn hier (und als Push). Er läuft nur nach deinem Klick auf «▶ Starten» und nie während eines Alarms. Mit «🤖 Aufträge selbst annehmen» (ab Werk an) starten neue Aufträge ohne Klick, solange kein Alarm läuft (nicht mit «Pausiert: ja» in der auftrag.md); Push bei Start und Ende, «wartet auf Guthaben», wenn das API-Guthaben fehlt. Claude Code arbeitet dann in einem eigenen Arbeitsordner (Zeitlimit aus dem Auftrag, Standard 120 Min., 10 bis 240, angehaltene Zeit zählt nicht; am Zeitlimit gestoppt: «⏳ wartet auf mehr Zeit» und «➕ Weiter mit mehr Zeit» (×1.5); Budget aus dem Auftrag, Standard 5, höchstens 30 US-Dollar; am Budget gestoppt: «wartet auf mehr Budget» und «➕ Weiter mit mehr Budget» (×1.5), dazu das Monatsbudget der Cloud-Kosten), danach kommt das Ergebnis mit Bericht und Kosten als Einsendung <code>einsendung/…</code> auf GitHub, als Push und als Zeile im Claude-Chat. «⏹ Abbrechen» hält ihn an; auch dann kommt ein Bericht. <b>Gleichzeitig:</b> «Aufträge gleichzeitig» 1–4 (Standard 2); jeder Auftrag arbeitet in einem eigenen Arbeitsordner neben der Entwickler-Kopie (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), die Kopie bleibt für dich frei. Ist der Schutz an, läuft höchstens einer, gedrosselt (niedrigste Priorität, ein Kern; Push «▶ läuft gedrosselt»), die anderen werden angehalten und laufen nach dem Ausschalten weiter; bei einem Alarm werden alle angehalten und danach fortgesetzt. «Nach: &lt;ordner&gt;» in der auftrag.md: startet erst, wenn dieser Auftrag fertig eingesandt ist («⏸ wartet auf …»). «fertig» gibt es nur, wenn der Bericht nicht «nicht fertig» sagt und – ohne geänderte Datei – nicht von Abbruch spricht; sonst «nicht fertig: Grund». Ein Auftrag, den MoveEye einmal gesehen hat, startet nie mehr von selbst (nochmal nur mit «↻ Nochmal starten»). Das Monatsbudget gilt für alle zusammen. <b>Ausblenden:</b> «🧹 Erledigte ausblenden» über der Liste (oder «×» bei einem Eintrag) blendet beendete Aufträge aus (fertig, nicht fertig, abgebrochen, abgelehnt); laufende, neue und wartende bleiben. Von selbst: «fertig» nach 24 Stunden, nicht fertige sofort, sobald ihr Ordner auf main nicht mehr unter <code>auftraege/</code> liegt (nach <code>erledigt/</code> verschoben). «N ausgeblendet · anzeigen» zeigt sie wieder (nur die Anzeige). Ausgeblendete kommen nie mehr als «neu» zurück; die Einsendungen auf GitHub bleiben. <b>Herkunft:</b> Ein Auftrag startet nur, wenn der letzte Commit an seiner <code>auftrag.md</code> auf GitHub von einem erlaubten Absender stammt (Liste «Erlaubte Absender» auf diesem Gerät, ab Werk aus den erledigten Aufträgen). Sonst wartet er mit «Herkunft unbekannt – ▶ trotzdem starten» (nur auf deinen Klick) und MoveEye schickt einen Hinweis. <b>🌐 Browser-Tests:</b> «🌐 Browser-Tests einrichten» (nach einer Rückfrage, als dein Benutzer, ohne sudo) legt einen eigenen Python-Ordner <code>~/.local/share/moveeye/pw-venv</code> mit Playwright und Chromium an (rund 400 MB, nur 64-Bit-System); danach laufen in den Aufträgen auch die Browser-Tests. Das System-Python bleibt unverändert. <b>Git-Name:</b> Hat die Entwickler-Kopie keinen git-Namen, trägt MoveEye «MoveEye Pi-Claude» mit einer Adresse ohne Postfach (<code>pi-claude@moveeye.invalid</code>) nur für diese Kopie ein – so kann Claude Code ohne Rückfrage committen.</p>',
+    "en": '<p id="pc-help"><b>🤖 Claude Code on the Pi (Settings → System & updates → Developer copy, administrator only):</b> «Set up Claude Code» shows whether Claude Code is installed (otherwise «⬇ Install Claude Code» installs it after a question the official way <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script from claude.ai, as your user, without sudo, at most 10 min, never during an alarm or next to another installation), takes over after a question the Anthropic key stored in MoveEye (Ask Blinki → Cloud, format «Anthropic Messages») into <code>~/.config/claude-api/key</code> (readable only by you) and creates the shortcut <code>claude-api</code>: it sets the key only for this call and passes the rules <code>CLAUDE_PI.md</code> in the developer copy. Normal <code>claude</code> stays with your subscription. <b>📋 Tasks:</b> when there is a new task under <code>auftraege/</code> on GitHub, MoveEye shows it here (and as a push). It runs only after your click on «▶ Start» and never during an alarm. With «🤖 Accept tasks myself» (on by default) new tasks start without a click as long as there is no alarm (not with «Pausiert: ja» in auftrag.md); a push at start and end, «waits for API credit» when the API credit is missing. Claude Code then works in its own work folder (time limit from the task, by default 120 min, 10 to 240, held time does not count; stopped at the time limit: «⏳ waits for more time» and «➕ Continue with more time» (×1.5); budget from the task, by default 5, at most 30 US dollars; stopped at the budget: «waits for more budget» and «➕ Continue with more budget» (×1.5), plus the monthly budget of the cloud costs); afterwards the result with report and cost comes as a submission <code>einsendung/…</code> on GitHub, as a push and as a line in the Claude chat. «⏹ Cancel» stops it; a report comes then too. <b>At the same time:</b> «Tasks at the same time» 1–4 (default 2); each task works in its own work folder next to the developer copy (<code>auftraege-arbeit/&lt;name&gt;</code>, git worktree), the copy stays free for you. While the protection is on at most one runs, slowed down (lowest priority, one core; push «▶ runs throttled»), the others are held and continue after it is switched off; during an alarm all are held and continue afterwards. «Nach: &lt;folder&gt;» in auftrag.md: starts only when that task has been submitted as done («⏸ waits for …»). «done» only when the report does not say «not finished» and – without a changed file – does not speak of stopping; otherwise «not finished: reason». A task MoveEye has seen once never starts by itself again (again only with «↻ Start again»). The monthly budget applies to all together. <b>Hide:</b> «🧹 Hide finished» above the list (or «×» on an entry) hides finished tasks (done, not finished, cancelled, declined); running, new and waiting ones stay. By itself: «done» after 24 hours, not finished ones at once when their folder on main is no longer under <code>auftraege/</code> (moved to <code>erledigt/</code>). «N hidden · show» shows them again (only the display). Hidden tasks never come back as «new»; the submissions on GitHub stay. <b>Origin:</b> a task only starts when the last commit of its <code>auftrag.md</code> on GitHub comes from an allowed sender (list «Allowed senders» on this device, by default from the finished tasks). Otherwise it waits with «Origin unknown – ▶ Start anyway» (only on your click) and MoveEye sends a notice. <b>🌐 Browser tests:</b> «🌐 Set up browser tests» (after a question, as your user, without sudo) makes an own Python folder <code>~/.local/share/moveeye/pw-venv</code> with Playwright and Chromium (about 400 MB, 64-bit system only); afterwards the tasks run the browser tests too. The system Python stays unchanged. <b>Git name:</b> when the developer copy has no git name, MoveEye sets «MoveEye Pi-Claude» with an address without a mailbox (<code>pi-claude@moveeye.invalid</code>) for this copy only – so Claude Code can commit without a question.</p>',
+    "fr": '<p id="pc-help"><b>🤖 Claude Code sur le Pi (Réglages → Système et mises à jour → Copie de développement, administrateur seulement) :</b> «Configurer Claude Code» montre si Claude Code est installé (sinon «⬇ Installer Claude Code» l’installe après confirmation par la voie officielle <code>curl -fsSL https://claude.ai/install.sh | bash</code> : script de claude.ai, avec ton utilisateur, sans sudo, 10 min au plus, jamais pendant une alarme ni à côté d’une autre installation), reprend après confirmation la clé Anthropic enregistrée dans MoveEye (Demander à Blinki → Cloud, format «Anthropic Messages») dans <code>~/.config/claude-api/key</code> (lisible seulement par toi) et crée le raccourci <code>claude-api</code> : il fixe la clé seulement pour cet appel et transmet dans la copie de développement les règles <code>CLAUDE_PI.md</code>. Le <code>claude</code> normal reste avec ton abonnement. <b>📋 Tâches :</b> s’il y a une nouvelle tâche sous <code>auftraege/</code> sur GitHub, MoveEye la montre ici (et par notification). Elle ne démarre qu’après ton clic sur «▶ Démarrer» et jamais pendant une alarme. Avec «🤖 Accepter les tâches soi-même» (activé par défaut), les nouvelles tâches démarrent sans clic tant qu’il n’y a pas d’alarme (pas avec «Pausiert: ja» dans auftrag.md) ; notification au début et à la fin, «attend du crédit API» si le crédit manque. Claude Code travaille alors dans son propre dossier de travail (limite de temps de la tâche, par défaut 120 min, de 10 à 240, le temps en pause ne compte pas ; arrêtée à la limite de temps : «⏳ attend plus de temps» et «➕ Continuer avec plus de temps» (×1,5) ; budget de la tâche, par défaut 5, au plus 30 dollars US ; arrêtée au budget : «attend plus de budget» et «➕ Continuer avec plus de budget» (×1,5), plus le budget mensuel des coûts cloud) ; ensuite le résultat avec rapport et coûts arrive comme envoi <code>einsendung/…</code> sur GitHub, par notification et comme ligne dans le chat Claude. «⏹ Annuler» l’arrête ; un rapport arrive quand même. <b>En même temps :</b> «Tâches en même temps» 1–4 (par défaut 2) ; chaque tâche travaille dans son propre dossier de travail à côté de la copie de développement (<code>auftraege-arbeit/&lt;nom&gt;</code>, git worktree), la copie reste libre pour toi. Si la protection est active, une seule tourne au plus, ralentie (priorité la plus basse, un cœur ; notification «▶ tourne ralentie»), les autres sont mises en pause et continuent après l’arrêt ; pendant une alarme, toutes sont mises en pause puis reprennent. «Nach: &lt;dossier&gt;» dans auftrag.md : démarre seulement quand cette tâche a été envoyée comme terminée («⏸ attend …»). «terminé» seulement si le rapport ne dit pas «pas terminé» et – sans fichier modifié – ne parle pas d’arrêt ; sinon «pas terminé : raison». Une tâche que MoveEye a vue une fois ne redémarre jamais d’elle-même (seulement avec «↻ Relancer»). Le budget mensuel vaut pour toutes ensemble. <b>Masquer :</b> «🧹 Masquer les terminées» au-dessus de la liste (ou «×» sur une entrée) masque les tâches terminées (terminée, pas terminée, annulée, refusée) ; celles en cours, nouvelles et en attente restent. D’elles-mêmes : «terminée» après 24 heures, celles pas terminées tout de suite dès que leur dossier sur main n’est plus sous <code>auftraege/</code> (déplacé dans <code>erledigt/</code>). «N masquée(s) · afficher» les montre à nouveau (seulement l’affichage). Les tâches masquées ne reviennent jamais comme «nouvelles» ; les envois sur GitHub restent. <b>Origine :</b> une tâche ne démarre que si le dernier commit de son <code>auftrag.md</code> sur GitHub vient d’un expéditeur autorisé (liste «Expéditeurs autorisés» sur cet appareil, par défaut tirée des tâches terminées). Sinon elle attend avec «Origine inconnue – ▶ Démarrer quand même» (seulement sur ton clic) et MoveEye envoie un avis. <b>🌐 Tests navigateur :</b> «🌐 Configurer les tests navigateur» (après confirmation, avec ton utilisateur, sans sudo) crée un dossier Python propre <code>~/.local/share/moveeye/pw-venv</code> avec Playwright et Chromium (environ 400 Mo, système 64 bits seulement) ; ensuite les tâches exécutent aussi les tests navigateur. Le Python du système reste inchangé. <b>Nom git :</b> si la copie de développement n’a pas de nom git, MoveEye inscrit «MoveEye Pi-Claude» avec une adresse sans boîte aux lettres (<code>pi-claude@moveeye.invalid</code>) pour cette copie seulement – ainsi Claude Code peut faire des commits sans question.</p>',
+    "it": '<p id="pc-help"><b>🤖 Claude Code sul Pi (Impostazioni → Sistema e aggiornamenti → Copia per sviluppo, solo amministratore):</b> «Configura Claude Code» mostra se Claude Code è installato (altrimenti «⬇ Installa Claude Code» lo installa dopo conferma per la via ufficiale <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, con il tuo utente, senza sudo, al massimo 10 min, mai durante un allarme o accanto a un’altra installazione), riprende dopo conferma la chiave Anthropic salvata in MoveEye (Chiedi a Blinki → Cloud, formato «Anthropic Messages») in <code>~/.config/claude-api/key</code> (leggibile solo da te) e crea il comando breve <code>claude-api</code>: imposta la chiave solo per questa chiamata e passa nella copia per sviluppo le regole <code>CLAUDE_PI.md</code>. Il <code>claude</code> normale resta con il tuo abbonamento. <b>📋 Incarichi:</b> se su GitHub c’è un nuovo incarico in <code>auftraege/</code>, MoveEye lo mostra qui (e con una notifica). Parte solo dopo il tuo clic su «▶ Avvia» e mai durante un allarme. Con «🤖 Accettare gli incarichi da solo» (attivo di fabbrica) i nuovi incarichi partono senza clic finché non c’è un allarme (non con «Pausiert: ja» in auftrag.md); notifica all’inizio e alla fine, «aspetta credito API» se manca il credito. Claude Code lavora allora nella propria cartella di lavoro (limite di tempo dall’incarico, di default 120 min, da 10 a 240, il tempo in pausa non conta; fermato al limite di tempo: «⏳ aspetta più tempo» e «➕ Continua con più tempo» (×1,5); budget dall’incarico, di default 5, al massimo 30 dollari USA; fermato al budget: «aspetta più budget» e «➕ Continua con più budget» (×1,5), più il budget mensile dei costi cloud); poi il risultato con rapporto e costi arriva come invio <code>einsendung/…</code> su GitHub, come notifica e come riga nella chat Claude. «⏹ Interrompi» lo ferma; anche allora arriva un rapporto. <b>Contemporaneamente:</b> «Incarichi contemporaneamente» 1–4 (di default 2); ogni incarico lavora in una propria cartella di lavoro accanto alla copia per sviluppo (<code>auftraege-arbeit/&lt;nome&gt;</code>, git worktree), la copia resta libera per te. Se la protezione è attiva ne gira al massimo uno, rallentato (priorità minima, un core; notifica «▶ gira rallentato»), gli altri vengono fermati e continuano dopo lo spegnimento; durante un allarme vengono fermati tutti e poi ripresi. «Nach: &lt;cartella&gt;» in auftrag.md: parte solo quando quell’incarico è stato inviato come finito («⏸ aspetta …»). «finito» solo se il rapporto non dice «non finito» e – senza file modificati – non parla di interruzione; altrimenti «non finito: motivo». Un incarico che MoveEye ha visto una volta non riparte mai da solo (solo con «↻ Riavvia»). Il budget mensile vale per tutti insieme. <b>Nascondere:</b> «🧹 Nascondi i conclusi» sopra l’elenco (o «×» su una voce) nasconde gli incarichi conclusi (finito, non finito, interrotto, rifiutato); quelli in corso, nuovi e in attesa restano. Da soli: «finito» dopo 24 ore, quelli non finiti subito appena la loro cartella su main non è più in <code>auftraege/</code> (spostata in <code>erledigt/</code>). «N nascosti · mostra» li mostra di nuovo (solo la visualizzazione). Gli incarichi nascosti non tornano mai come «nuovi»; gli invii su GitHub restano. <b>Provenienza:</b> un incarico parte solo se l’ultimo commit del suo <code>auftrag.md</code> su GitHub viene da un mittente consentito (elenco «Mittenti consentiti» su questo dispositivo, di default dagli incarichi conclusi). Altrimenti aspetta con «Provenienza sconosciuta – ▶ Avvia comunque» (solo con il tuo clic) e MoveEye invia un avviso. <b>🌐 Test del browser:</b> «🌐 Configura i test del browser» (dopo conferma, con il tuo utente, senza sudo) crea una propria cartella Python <code>~/.local/share/moveeye/pw-venv</code> con Playwright e Chromium (circa 400 MB, solo sistema a 64 bit); poi gli incarichi eseguono anche i test del browser. Il Python di sistema resta invariato. <b>Nome git:</b> se la copia per sviluppo non ha un nome git, MoveEye imposta «MoveEye Pi-Claude» con un indirizzo senza casella (<code>pi-claude@moveeye.invalid</code>) solo per questa copia – così Claude Code può fare commit senza domande.</p>',
+    "rm": '<p id="pc-help"><b>🤖 Claude Code sin il Pi (Parameters → Sistem ed actualisaziuns → Copia da svilup, mo administratur):</b> «Configurar Claude Code» mussa, sche Claude Code è installà (uschiglio installescha «⬇ Installar Claude Code» el suenter ina dumonda sin la via uffiziala <code>curl -fsSL https://claude.ai/install.sh | bash</code>: script da claude.ai, sco tes utilisader, senza sudo, maximalmain 10 min., mai durant in alarm u sper in’autra installaziun), surpiglia suenter ina dumonda la clav Anthropic memorisada en MoveEye (Dumandar Blinki → Cloud, format «Anthropic Messages») en <code>~/.config/claude-api/key</code> (mo ti la pos leger) e creescha il cumond curt <code>claude-api</code>: el metta la clav mo per quest clom e dat en la copia da svilup las reglas <code>CLAUDE_PI.md</code>. Il <code>claude</code> normal resta cun tes abunament. <b>📋 Incumbensas:</b> sch’i dat sin GitHub ina nova incumbensa sut <code>auftraege/</code>, la mussa MoveEye qua (ed sco push). Ella va mo suenter tes clic sin «▶ Cumenzar» e mai durant in alarm. Cun «🤖 Acceptar incumbensas sez» (activà da fabrica) cumenzan novas incumbensas senza clic, uschè ditg che nagin alarm va (betg cun «Pausiert: ja» en auftrag.md); push al cumenzament ed a la fin, «spetga sin credit API» sch’il credit manca. Claude Code lavura lura en ses atgen ordinatur da lavur (limita da temp da l’incumbensa, sco standard 120 min., 10 fin 240, il temp fermà na quinta betg; fermada a la limita da temp: «⏳ spetga sin dapli temp» e «➕ Cuntinuar cun dapli temp» (×1,5); budget da l’incumbensa, sco standard 5, maximalmain 30 dollars US; fermada al budget: «spetga sin dapli budget» e «➕ Cuntinuar cun dapli budget» (×1,5), ultra il budget mensil dals custs cloud); suenter vegn il resultat cun rapport e custs sco tramessa <code>einsendung/…</code> sin GitHub, sco push e sco lingia en il chat Claude. «⏹ Interrumper» al ferma; er lura vegn in rapport. <b>A medem temp:</b> «Incumbensas a medem temp» 1–4 (sco standard 2); mintga incumbensa lavura en in atgen ordinatur da lavur sper la copia da svilup (<code>auftraege-arbeit/&lt;num&gt;</code>, git worktree), la copia resta libra per tai. Sch’il protecziun è activà, va maximalmain ina, plaunsieu (prioritad la pli bassa, in nucleus; push «▶ va plaunsieu»), las autras vegnan fermadas e cuntinueschan suenter la deactivaziun; durant in alarm vegnan tut fermadas e cuntinueschan suenter. «Nach: &lt;ordinatur&gt;» en auftrag.md: cumenza pir cura che questa incumbensa è tramessa sco finida («⏸ spetga sin …»). «finì» dat i mo, sch’il rapport na di betg «betg finì» e – senza datoteca midada – na discurra betg d’interrumper; uschiglio «betg finì: motiv». Ina incumbensa che MoveEye ha vis ina giada na cumenza mai pli sezza (mo cun «↻ Cumenzar danovamain»). Il budget mensil vala per tut ensemen. <b>Zuppentar:</b> «🧹 Zuppentar las terminadas» sur la glista (u «×» tar ina endataziun) zuppenta incumbensas terminadas (finì, betg finì, interrutta, refusada); quellas che van, novas e quellas che spetgan restan. Sezzas: «finì» suenter 24 uras, quellas betg finidas immediat, uschè spert che lur ordinatur sin main n’è betg pli sut <code>auftraege/</code> (spustà en <code>erledigt/</code>). «N zuppentadas · mussar» las mussa puspè (mo la visualisaziun). Incumbensas zuppentadas na returnan mai sco «novas»; las tramessas sin GitHub restan. <b>Derivanza:</b> Ina incumbensa cumenza mo, sch’il davos commit da sia <code>auftrag.md</code> sin GitHub deriva d’in speditur permess (glista «Spediturs permess» sin quest apparat, sco standard da las incumbensas terminadas). Uschiglio spetga ella cun «Derivanza nunenconuschenta – ▶ Tuttina cumenzar» (mo sin tes clic) e MoveEye trametta in avis. <b>🌐 Tests dal navigatur:</b> «🌐 Configurar ils tests dal navigatur» (suenter ina dumonda, sco tes utilisader, senza sudo) creescha in agen ordinatur Python <code>~/.local/share/moveeye/pw-venv</code> cun Playwright e Chromium (circa 400 MB, mo sistem da 64 bit); suenter fan las incumbensas er ils tests dal navigatur. Il Python dal sistem resta nunmidà. <b>Num git:</b> sche la copia da svilup n’ha nagin num git, inscriva MoveEye «MoveEye Pi-Claude» cun ina adressa senza chascha da brevs (<code>pi-claude@moveeye.invalid</code>) mo per questa copia – uschia po Claude Code far commits senza dumonda.</p>',
 }
 
 
@@ -3088,6 +3350,70 @@ _HX_PC = {
     "Task «{t}» hidden.": ("Auftrag «{t}» ausgeblendet.", "Tâche «{t}» masquée.", "Incarico «{t}» nascosto.", "Incumbensa «{t}» zuppentada."),
     "Finished tasks hidden: {k}.": ("Erledigte ausgeblendet: {k}.", "Tâches terminées masquées : {k}.", "Incarichi conclusi nascosti: {k}.",
         "Incumbensas terminadas zuppentadas: {k}."),
+    "🌐 Set up browser tests": ("🌐 Browser-Tests einrichten", "🌐 Configurer les tests navigateur", "🌐 Configura i test del browser", "🌐 Configurar ils tests dal navigatur"),
+    "🌐 Set up browser tests again": ("🌐 Browser-Tests neu einrichten", "🌐 Reconfigurer les tests navigateur", "🌐 Configura di nuovo i test del browser",
+        "🌐 Configurar danovamain ils tests dal navigatur"),
+    "Set up browser tests for the Pi-Claude? MoveEye makes an own Python folder (~/.local/share/moveeye/pw-venv), installs Playwright with pip and loads Chromium (about 400 MB, can take 10-30 minutes) - as your user, without sudo. The system Python stays unchanged.": (
+        "Browser-Tests für den Pi-Claude einrichten? MoveEye legt einen eigenen Python-Ordner an (~/.local/share/moveeye/pw-venv), installiert Playwright mit pip und lädt Chromium (rund 400 MB, kann 10–30 Minuten dauern) – als dein Benutzer, ohne sudo. Das System-Python bleibt unverändert.",
+        "Configurer les tests navigateur pour le Pi-Claude ? MoveEye crée son propre dossier Python (~/.local/share/moveeye/pw-venv), installe Playwright avec pip et télécharge Chromium (environ 400 Mo, peut prendre 10 à 30 minutes) – avec ton utilisateur, sans sudo. Le Python du système reste inchangé.",
+        "Configurare i test del browser per il Pi-Claude? MoveEye crea una propria cartella Python (~/.local/share/moveeye/pw-venv), installa Playwright con pip e scarica Chromium (circa 400 MB, può durare 10–30 minuti) – con il tuo utente, senza sudo. Il Python di sistema resta invariato.",
+        "Configurar ils tests dal navigatur per il Pi-Claude? MoveEye creescha in agen ordinatur Python (~/.local/share/moveeye/pw-venv), installescha Playwright cun pip e chargia giu Chromium (circa 400 MB, po durar 10–30 minutas) – sco tes utilisader, senza sudo. Il Python dal sistem resta nunmidà."),
+    "🌐 Setting up browser tests … ({step}, {s} s)": ("🌐 Browser-Tests werden eingerichtet … ({step}, {s} s)", "🌐 Configuration des tests navigateur … ({step}, {s} s)",
+        "🌐 Configurazione dei test del browser … ({step}, {s} s)", "🌐 Ils tests dal navigatur vegnan configurads … ({step}, {s} s)"),
+    "own Python folder": ("eigener Python-Ordner", "dossier Python propre", "cartella Python propria", "agen ordinatur Python"),
+    "Playwright": ("Playwright", "Playwright", "Playwright", "Playwright"),
+    "Chromium (large download)": ("Chromium (grosser Download)", "Chromium (gros téléchargement)", "Chromium (download grande)", "Chromium (grond download)"),
+    "start probe": ("Startprobe", "test de démarrage", "prova di avvio", "prova da partenza"),
+    "preparing": ("Vorbereitung", "préparation", "preparazione", "preparaziun"),
+    "Browser tests: ready (Chromium {v})": ("Browser-Tests: bereit (Chromium {v})", "Tests navigateur : prêts (Chromium {v})", "Test del browser: pronti (Chromium {v})",
+        "Tests dal navigatur: pronts (Chromium {v})"),
+    "Browser tests: not set up (tasks run without browser tests)": ("Browser-Tests: nicht eingerichtet (Aufträge laufen ohne Browser-Tests)",
+        "Tests navigateur : pas configurés (les tâches tournent sans tests navigateur)", "Test del browser: non configurati (gli incarichi girano senza test del browser)",
+        "Tests dal navigatur: betg configurads (las incumbensas van senza tests dal navigatur)"),
+    "MoveEye runs as root - the browser tests would belong to root. Set them up as your user.": (
+        "MoveEye läuft als root – die Browser-Tests gehörten root. Als dein Benutzer einrichten.",
+        "MoveEye tourne en root – les tests navigateur appartiendraient à root. Configure-les avec ton utilisateur.",
+        "MoveEye gira come root – i test del browser apparterrebbero a root. Configurali con il tuo utente.",
+        "MoveEye va sco root – ils tests dal navigatur appartegnessan a root. Als configurar sco tes utilisader."),
+    "Browser tests need a 64-bit system (Raspberry Pi OS 64-bit) - Playwright has no Chromium for 32-bit ARM.": (
+        "Browser-Tests brauchen ein 64-Bit-System (Raspberry Pi OS 64-Bit) – Playwright hat kein Chromium für 32-Bit-ARM.",
+        "Les tests navigateur demandent un système 64 bits (Raspberry Pi OS 64 bits) – Playwright n’a pas de Chromium pour ARM 32 bits.",
+        "I test del browser richiedono un sistema a 64 bit (Raspberry Pi OS 64 bit) – Playwright non ha Chromium per ARM a 32 bit.",
+        "Ils tests dal navigatur basegnan in sistem da 64 bit (Raspberry Pi OS 64 bit) – Playwright n’ha nagin Chromium per ARM da 32 bit."),
+    "The browser tests are being set up …": ("Die Browser-Tests werden eingerichtet …", "Les tests navigateur sont en cours de configuration …",
+        "I test del browser sono in configurazione …", "Ils tests dal navigatur vegnan configurads …"),
+    "Not enough free space for the browser tests (at least 1.2 GB needed).": ("Zu wenig freier Platz für die Browser-Tests (mindestens 1,2 GB nötig).",
+        "Pas assez d’espace libre pour les tests navigateur (au moins 1,2 Go nécessaires).", "Spazio libero insufficiente per i test del browser (servono almeno 1,2 GB).",
+        "Memia plaz liber per ils tests dal navigatur (almain 1,2 GB necessaris)."),
+    "python3 -m venv failed - in a terminal once: sudo apt install python3-venv": ("python3 -m venv ging nicht – einmal im Terminal: sudo apt install python3-venv",
+        "python3 -m venv a échoué – une fois dans un terminal : sudo apt install python3-venv", "python3 -m venv non è riuscito – una volta in un terminale: sudo apt install python3-venv",
+        "python3 -m venv n’è betg reussì – ina giada en in terminal: sudo apt install python3-venv"),
+    "pip could not install Playwright (internet? space?) - see the log.": ("pip konnte Playwright nicht installieren (Internet? Platz?) – siehe Protokoll.",
+        "pip n’a pas pu installer Playwright (internet ? espace ?) – voir le journal.", "pip non ha potuto installare Playwright (internet? spazio?) – vedi il protocollo.",
+        "pip n’ha betg pudì installar Playwright (internet? plaz?) – vesair il protocol."),
+    "Playwright could not load Chromium (internet? space?) - see the log.": ("Playwright konnte Chromium nicht laden (Internet? Platz?) – siehe Protokoll.",
+        "Playwright n’a pas pu télécharger Chromium (internet ? espace ?) – voir le journal.", "Playwright non ha potuto scaricare Chromium (internet? spazio?) – vedi il protocollo.",
+        "Playwright n’ha betg pudì chargiar giu Chromium (internet? plaz?) – vesair il protocol."),
+    "Chromium does not start: system libraries are missing. Once in a terminal: sudo {py} -m playwright install-deps chromium": (
+        "Chromium startet nicht: es fehlen System-Bibliotheken. Einmal im Terminal: sudo {py} -m playwright install-deps chromium",
+        "Chromium ne démarre pas : des bibliothèques système manquent. Une fois dans un terminal : sudo {py} -m playwright install-deps chromium",
+        "Chromium non parte: mancano librerie di sistema. Una volta in un terminale: sudo {py} -m playwright install-deps chromium",
+        "Chromium na parta betg: i mancan bibliotecas dal sistem. Ina giada en in terminal: sudo {py} -m playwright install-deps chromium"),
+    "Chromium does not start - see the log.": ("Chromium startet nicht – siehe Protokoll.", "Chromium ne démarre pas – voir le journal.", "Chromium non parte – vedi il protocollo.",
+        "Chromium na parta betg – vesair il protocol."),
+    "A step took too long - stopped. Try again later.": ("Ein Schritt dauerte zu lange – angehalten. Später nochmals versuchen.",
+        "Une étape a pris trop de temps – arrêtée. Réessaie plus tard.", "Un passo è durato troppo – fermato. Riprova più tardi.",
+        "In pass ha durà memia ditg – fermà. Empruvar pli tard danovamain."),
+    "Setting up the browser tests failed - see the log.": ("Einrichten der Browser-Tests fehlgeschlagen – siehe Protokoll.",
+        "La configuration des tests navigateur a échoué – voir le journal.", "Configurazione dei test del browser non riuscita – vedi il protocollo.",
+        "La configuraziun dals tests dal navigatur n’è betg reussida – vesair il protocol."),
+    "Browser tests ready (Chromium {v}). Tasks of the Pi-Claude run the browser tests now.": (
+        "Browser-Tests bereit (Chromium {v}). Aufträge des Pi-Claude führen jetzt auch die Browser-Tests aus.",
+        "Tests navigateur prêts (Chromium {v}). Les tâches du Pi-Claude exécutent maintenant aussi les tests navigateur.",
+        "Test del browser pronti (Chromium {v}). Gli incarichi del Pi-Claude eseguono ora anche i test del browser.",
+        "Tests dal navigatur pronts (Chromium {v}). Las incumbensas dal Pi-Claude fan ussa er ils tests dal navigatur."),
+    "Setting up the browser tests …": ("Browser-Tests werden eingerichtet …", "Configuration des tests navigateur …", "Configurazione dei test del browser …",
+        "Ils tests dal navigatur vegnan configurads …"),
 }
 for _k, _v in _HX_PC.items():
     DE.setdefault(_k, _v[0])

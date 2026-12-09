@@ -577,7 +577,9 @@ def teil_b(datei, tmp, bilder, extra=None):
                 pg.goto(base + "/more", wait_until="domcontentloaded"); pg.wait_for_timeout(1500); weg(pg)
                 row = pg.locator("#m-blinki")
                 ok(row.count() == 1 and "Blinki fragen" in row.inner_text(), "%s: Mehr → Zeile «%s»" % (name, row.inner_text().replace("\n", " · ") if row.count() else "-"))
-                row.click()
+                # 4.64.0 (Besitzer 09.12.2026): auch «Ganze Seite» öffnet die Zeile in der Unterseiten-Hülle (untermenues_wie_radio_test.py);
+                # hier wird die Seite selbst geprüft - direkt aufgerufen (das Fenster prüft b_extra)
+                pg.goto(base + row.get_attribute("href"), wait_until="domcontentloaded")
                 pg.wait_for_function("() => (document.getElementById('bk-chip-t') || {}).textContent.includes('Offline')", timeout=30000)
                 weg(pg)
                 ok(pg.locator("#bk-face .bk").count() == 1 and pg.locator("#bk-modes button").count() >= 2, "%s: Blinki-Figur und die Arten" % name)

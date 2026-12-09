@@ -97,8 +97,12 @@ def main():
             ok("Spiele freigeben" in t.inner_text() and "Vier gewinnt" in t.inner_text(), "Kachel deutsch beschriftet")
             b = t.bounding_box()
             ok(b["height"] >= 56 and b["width"] >= min(vp["width"], 720) - 40, f"Kachel gut sichtbar ({round(b['width'])} × {round(b['height'])})")
-            (t.tap if mobil else t.click)(); pg.wait_for_url("**/party"); pg.wait_for_timeout(2500)
-            ok(pg.url.endswith("/party"), "Kachel öffnet /party")
+            # 4.64.0 (Besitzer 09.12.2026, «alle Untermenüs wie Radio»): die Kachel öffnet die Spielecke in der Unterseiten-Hülle
+            # (Rahmen, 🎲 + Titel oben links, × oben rechts; jedes Untermenü prüft untermenues_wie_radio_test.py) - danach die Seite direkt
+            (t.tap if mobil else t.click)(); pg.wait_for_selector(".fx-win iframe[src*='/party']", timeout=15000)
+            ok(pg.inner_text(".fx-win .fx-bar .fx-ic") == "🎲" and pg.inner_text(".fx-win .fx-bar b") == "Spielecke", "Kachel öffnet /party in der Hülle (🎲 Spielecke, ×)")
+            pg.goto(base + "/party", wait_until="load"); pg.wait_for_timeout(2500)
+            ok(pg.url.endswith("/party"), "/party direkt")
             ok(pg.evaluate("() => [...document.querySelectorAll('nav.subnav a.on')].map(a => a.getAttribute('href'))") == ["/play"], "auf /party leuchtet der Unterreiter «Spielen»")
             fb = pg.locator("#party-box button", has_text="Spiele freigeben")
             ok(fb.is_visible() and pg.evaluate("() => { const b = [...document.querySelectorAll('#party-box button')][0]; return b && b.textContent; }").strip().endswith("Spiele freigeben"),
