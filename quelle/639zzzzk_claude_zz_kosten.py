@@ -860,7 +860,7 @@ CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head{display:inlin
       if (lv === "r" && c.warn && !c.out) { const w = document.createElement("span"); w.className = "ck-gw"; w.textContent = "⚠ " + t("Over 80 % of the budget used."); el.appendChild(w); }
       el.style.color = !gauge && (c.out || c.warn) ? "var(--red)" : ""; el.title = t("Cloud costs");
       const hot = c.out || c.warn || lv === "r", col = hot ? "var(--red)" : lv === "y" ? "var(--yel)" : "";
-      let hb = document.getElementById("ck-head"), fb = document.getElementById("cc-full");   // ⛶ full screen: 💰 in the head (the tools are hidden)
+      let hb = document.getElementById("ck-head"), fb = document.getElementById("cc-full-x");   // ⛶ full screen: 💰 in the head, before × (4.55: ⛶ only below)
       if (!hb && fb) { hb = document.createElement("button"); hb.type = "button"; hb.className = "sec"; hb.id = "ck-head";
         hb.onclick = () => { location.href = "/claude/kosten"; }; fb.before(hb); }
       if (hb) { hb.textContent = c.out ? "⛔" : "💰"; hb.title = ln.textContent; hb.setAttribute("aria-label", t("Cloud costs") + ": " + ln.textContent);
