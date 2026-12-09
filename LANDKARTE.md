@@ -31,13 +31,13 @@ CFG: alle Einstellungen mit Standardwerten.
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
 - genutzt von: 218 Teilen
 
-### `030_zonen_anwesenheit_zeitplaene.py` · 1105 Zeilen
+### `030_zonen_anwesenheit_zeitplaene.py` · 1107 Zeilen
 Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
 - Funktionen: `_num`, `_clean_zone`, `_cam_deg`, `sleep_to_ang`, `sleep_project`, `fixed_zones`, `anchored_zones`, `zone_here`, `sleep_zones`, `fixed_migrate`, `sleep_update`, `sleep_polys`, `_side`, `_segments_cross`, `zone_event`, `apply_privacy`, `point_in_poly`, `zone_allows`, `zone_box_ok`, `zones_set`, `presence_home`, `_ping`, `text_choice_pairs`, `_http_ok`, `_i2c_active`, `i2c_conflicts`, `text_value`, `set_text`, `web_texts`, `_clean_time`, `_day_ok`, `_clean_schedule`, `_mins`, `sun_times`, `_parse_skip`, `_is_skipped`, `_window_start`, `schedule_window_contains`, `presence_ok`, `schedule_active`, `days_text`, `_sched_forced`, `sched_manual_restore`, `_sched_manual_note`, `schedule_tick`, `sched_user_changed`, `schedule_add`, `schedule_save`, `schedule_remove`
 - Klassen: `ZoneWatch` (2 Methoden), `PresenceMonitor` (3 Methoden), `Scheduler` (2 Methoden)
 - Einstellungen: `notify_type`, `notify_url`, `telegram_token`, `pushover_user`, `msg_keyword_prefix`, `email_to`, `email_host`, `email_port`, `email_user`, `email_password`, `email_events`, `pushover_token`, `deter_person_act`, `deter_person_sound`, `deter_big_act`, `deter_big_sound`, `deter_small_act`, `deter_small_sound`, `deter_warm_act`, `deter_warm_sound`, `sms_numbers`, `sms_mode`, `sms_port`, `sms_hilink`, `mqtt_host`, `mqtt_port`, `mqtt_user`, `mqtt_password`, `mqtt_prefix`, `rec_marks`, `weekrep_day`, `backup_type`, `patrol_mode`, `backup_url`, `backup_user`, `backup_password`, `backup_folder`, `telegram_chat`, `public_url`, `thermal_source`, `thermal_map`, `device_name`, `msg_person_title`, `msg_person_text`, `msg_prealarm_title`, `msg_prealarm_text`, `msg_warm_title`, `msg_warm_text`, `msg_noise_title`, `msg_noise_text`, `audio_in`, `audio_out`, `siren_on`, `clap_2`, `clap_3`, `clap_4`, `sneeze_reply`, `tips_level`, `use_case`, `wake_time` … (+34)
 - nutzt: 130_scharf_profile_modi (arm_by_schedule, arm_tick, night_guard_tick, use_case_set); 240_audio (audio_choice_pairs, own_sounds, sound_choice_pairs); 250_klatschen_bluetooth_ton (clap_act_pairs, sneeze_reply_pairs, sound_stop); 020_einstellungen (manual_active, push_alert); 070_hardware_servos_licht (light_out_pairs, mover_choice_pairs); 285_simwerte (sim_now, sun_times_here); 290_simulator_verbindung (cam_fov, servo_half); 050_meldungen_push (msg_defaults) · +10 Teile
-- genutzt von: 58 Teilen
+- genutzt von: 59 Teilen
 
 ### `040_speichern_passwort.py` · 653 Zeilen
 Einstellungen speichern, Web-Passwort.
@@ -58,12 +58,12 @@ Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
 - genutzt von: 138 Teilen
 
-### `060_sicherung_schutz_klima.py` · 1345 Zeilen
+### `060_sicherung_schutz_klima.py` · 1353 Zeilen
 Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier.
 - Funktionen: `_dav_request`, `_shrink_video`, `backup_copy`, `temp_check`, `climate_dir`, `climate_log`, `climate_day`, `wmo_text`, `weather_dir`, `weather_fetch`, `weather_store`, `weather_day`, `weather_loop`, `moon_phase`, `day_summary`, `msg_keyword`, `email_ready`, `email_send`, `pushover_ready`, `_url_host`, `_outbox_dir`, `outbox_add`, `outbox_count`, `outbox_loop`
 - Klassen: `Backup` (5 Methoden), `TamperGuard` (8 Methoden), `LensCheck` (3 Methoden), `EnvSensor` (7 Methoden), `Notifier` (21 Methoden)
-- nutzt: 635b_push_kurz (push_frame_jpg, push_kind, push_long, push_map …); 285_simwerte (sim_net_down, sim_now, sim_place, sim_weather_day …); 050_meldungen_push (_hdr, webpush_all, webpush_subs); 141_makeover_uebungen (sandbox_active, sandbox_add, sandbox_lets_through); 411_nebel_daemmerung (fog_on, fog_tamper_quiet, fog_weather); 041_benutzer_zugang (push_cat, users_push_dispatch); 066_alarm_extras (alx_ntfy_actions, alx_telegram_markup); 070_hardware_servos_licht (is_dark, mover_own_motion) · +16 Teile
-- genutzt von: 31 Teilen
+- nutzt: 635b_push_kurz (push_frame_jpg, push_kind, push_long, push_map …); 285_simwerte (sim_net_down, sim_now, sim_place, sim_weather_day …); 050_meldungen_push (_hdr, webpush_all, webpush_subs); 141_makeover_uebungen (sandbox_active, sandbox_add, sandbox_lets_through); 411_nebel_daemmerung (fog_on, fog_tamper_quiet, fog_weather); 635d_ntfy_themen (ntfy_mask, ntfy_topic_url, ntfy_where); 041_benutzer_zugang (push_cat, users_push_dispatch); 066_alarm_extras (alx_ntfy_actions, alx_telegram_markup) · +17 Teile
+- genutzt von: 32 Teilen
 
 ### `065_nachrichten.py` · 135 Zeilen
 Nachrichten – alle Push-Nachrichten (ntfy / Telegram / Webhook) in einer Liste, auch vom ntfy-Server.
@@ -373,7 +373,7 @@ Wecker mit Schlafplatz und Gesten (2.98.7).
 Entwickler-Bereich (2.98.7).
 - Funktionen: `dev_available`, `dev_pin_ok`, `dev_pin_set`, `dev_unlocked`, `dev_unlock`, `dev_token_ok`, `dev_lock`, `_dev_note`, `_rev_dns`, `_dev_proc_map`, `_hx_ip`, `dev_connections`, `dev_dns`, `dev_ifaces`, `dev_state`, `dev_page`
 - nutzt: 260_mehrere_geraete (device_uid); 390_protokoll_bedienermodus (_pin_hash)
-- genutzt von: 3 Teilen
+- genutzt von: 4 Teilen
 
 ### `260_mehrere_geraete.py` · 244 Zeilen
 mehrere Motion-Watch-Geräte.
@@ -508,7 +508,7 @@ Rückmeldung, Teilen, Abschreckung, Gegensprechen.
 - Funktionen: `_fb_file`, `feedback_send`, `_fb_shot_dir`, `_fb_shots_tidy`, `_fb_load`, `_fb_save`, `_fb_urls`, `_fb_host`, `_fb_req`, `feedback_flush`, `feedback_status`, `feedback_test`, `platform_model`, `feedback_loop`, `_font`, `brand_strip`, `brand_image`, `brand_jpg`, `jpg_without_exif`, `share_jpg`, `exif_gps_bytes`, `share_video`, `brand_video`, `talk_chunk`, `_talk_watch`, `talk_stop`
 - Klassen: `Deterrence` (3 Methoden)
 - nutzt: 250_klatschen_bluetooth_ton (out_cmd, out_selected, sound_play, sound_stop); 120_eigenes_wlan_uhr_ort (exif_gps, exif_read_gps); 375_gesichter_verpixeln (faces_blur_jpg, faces_blur_video); 050_meldungen_push (_hdr); 163a_status_led (led_event); 420_webzugang_aufnahmen (rec_dir); 500_web_seitenbau (app_icon_png); 639zj_fertig_kaufen (fertig_paket) · +1 Teile
-- genutzt von: 24 Teilen
+- genutzt von: 25 Teilen
 
 ### `375_gesichter_verpixeln.py` · 277 Zeilen
 Gesichter verpixeln beim Teilen (nur die geteilte Kopie, das Original bleibt).
@@ -894,7 +894,7 @@ Fenster auf dem Pi / PC (Tkinter).
 Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster.
 - Einstellungen: `push_actions`, `alarm_confirm2`, `arm_announce`, `presence_auto`, `report_strip`, `back_hold_s`
 
-### `571a_fenster_push.py` · 453 Zeilen
+### `571a_fenster_push.py` · 458 Zeilen
 Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a).
 - Funktionen: `_px_tk_label`, `_px_tk_hide`, `_px_tk_field`, `_px_tk_toggle`, `_px_tk_slider`, `_px_tk_head`, `_px_tk_card`, `_px_tk_test`, `_px_tk_quiet`, `_px_tk_msg_dialog`, `_px_tk_msgpaint`, `_px_tk_paint`, `_px_tk_add`, `_px_tk_panel`, `_px_tk_build_section`
 - Klassen: `_PxSeg` (3 Methoden)
@@ -942,7 +942,7 @@ Nachlauf zum Konzept-Check – ein Wochenbericht, Rückkehr des Handys, Akku-Sch
 - Funktionen: `_sx_put_after`, `text_choice_pairs`, `sx_push_jpg`, `sx_off_mode`, `sx_off_check`, `sx_off_form`, `sx_req_lang`, `sx_page`, `sx_wants_html`, `sx_err`, `sx_fmt_dur`, `sx_unclean_info`, `sx_unclean_text`, `_sx_unclean_tell`, `run_guard_start`, `_sx_rec_groups`, `_sx_live`, `_sx_fav`, `_sx_remove`, `sx_rec_prune`, `sx_rec_wipe`, `sx_rec_counts`, `sx_housekeeping_start`, `sx_routes`, `sx_ui_tx`, `sx_ui_js_text`, `render_page`, `apply_theme`, `tk_theme_step`, `tk_theme_tip`, `_sx_tk_toggle_theme`, `_sx_tk_update_video`, `_sx_tk_build_section`, `_sx_tk_wipe`, `sicher_selftest`
 - Routen: `/sx/ui.js`, `/api/sx/recwipe (POST)`
 - nutzt: 390_protokoll_bedienermodus (_pin_hash, _run_file, run_guard_start); 040_speichern_passwort (user_login, web_pw_active); 135_schutz (protect_label, protect_pin_ok); 430_pdf_bericht (_read_sidecar, rec_purge_extras); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 074_servo_diagnose (_h); 250_klatschen_bluetooth_ton (siren_alarm); 420_webzugang_aufnahmen (rec_dir) · +1 Teile
-- genutzt von: 24 Teilen
+- genutzt von: 25 Teilen
 
 ### `579_ki_modell_auto_schalter.py` · 4 Zeilen
 Schalter «Eigenes Modell von selbst aktualisieren» (Teil 196) für Web und Fenster.
@@ -1237,13 +1237,21 @@ Kurze Push-Nachrichten (Paket «Handy-Mitteilungen kurz», Besitzer 31.10.2026):
 - Funktionen: `push_map`, `_pk_nomap`, `push_map_line`, `push_with_map`, `push_sms_text`, `push_url_is_ntfy`, `pk_line`, `pk_tr`, `pk_trf`, `_pk_tpl`, `_pk_match`, `_pk_fill`, `_pk_cut`, `push_kind`, `push_show_name`, `push_long`, `push_protect_on`, `push_short`, `push_frame_jpg`, `push_sim_hold`, `push_kurz_selftest`, `arm_once_selftest`, `push_map_selftest`
 - Einstellungen: `sim_info_push`
 - nutzt: 050_meldungen_push (msg_template, render_msg); 280_sms_sensoren_sturm_gps_solar (gps_map_link, osm_link); 060_sicherung_schutz_klima (Notifier); 130_scharf_profile_modi (arm_tick); 138_makeover_design (ev_icon); 635c_push_ohne_wlan (push_net_label)
-- genutzt von: 10 Teilen
+- genutzt von: 11 Teilen
 
 ### `635c_push_ohne_wlan.py` · 100 Zeilen
 Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Test-Postfach zeigen statt der SSID nur einen Platzhalter («bekanntes WLAN»).
 - Funktionen: `push_net_label`, `push_ssids`, `push_no_ssid`, `push_no_ssid_selftest`
 - nutzt: 635b_push_kurz (pk_tr, push_long); 060_sicherung_schutz_klima (Notifier)
 - genutzt von: 6 Teilen
+
+### `635d_ntfy_themen.py` · 537 Zeilen
+ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige Thema), Info, Gerät, Claude – je ein eigenes ntfy-Thema, damit die App sie getrennt zeigt; Schalter «Pushes nach Themen sortieren» (ab Werk an), eigene Namen optional, Karte «Themen abonnieren» (nur Administrator).
+- Funktionen: `_nt_variants`, `ntfy_cat`, `ntfy_base`, `ntfy_topics_active`, `ntfy_topic_name`, `ntfy_topic_url`, `ntfy_where`, `ntfy_mask`, `ntfy_display`, `_nt_links`, `ntfy_topics_info`, `ntfy_test_all`, `ntfy_topics_routes`, `sx_routes`, `_help_nt`, `ntfy_topics_selftest`
+- Routen: `/api/ntfythemen (POST)`
+- Einstellungen: `ntfy_topics_on`, `ntfy_topic_info`, `ntfy_topic_geraet`, `ntfy_topic_claude`
+- nutzt: 635b_push_kurz (push_kind, push_url_is_ntfy); 030_zonen_anwesenheit_zeitplaene (set_text); 050_meldungen_push (_hdr); 060_sicherung_schutz_klima (Notifier); 258_entwickler (dev_available); 370_rueckmeldung_teilen_abschreckung (_fb_urls); 578_sicher (sx_routes)
+- genutzt von: 1 Teilen
 
 ### `636_werkseinstellungen_stand.py` · 4 Zeilen
 Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Einstellungen geladen werden (für «Auf Werkseinstellungen zurücksetzen», 586).
@@ -1317,7 +1325,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Funktionen: `mwb_tx`, `mwb_help`, `render_page`, `_mwb_selftest`
 - genutzt von: 1 Teilen
 
-### `639p_ui_gemeinsam.py` · 2242 Zeilen
+### `639p_ui_gemeinsam.py` · 2243 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Funktionen: `ui_gem_tr`, `ui_gem_text`, `ui_gem_gid`, `ui_gem_groups`, `sim_features`, `sim_status`, `ui_gem_check`, `ui_gem_selftest`
 - nutzt: 012_zusatzdaten (zd_source); 340_spiele_seiten (sim_status)
@@ -2479,6 +2487,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/musik/` (Ordner)
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
 - `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
+- `ntfy_themen_test.py` – Test ntfy-Themen (MoveEye Teil 635d, 060, 571a, 531a): Pushes nach Themen Alarm / Info / Gerät / Claude.
 - `orte_test.py` – MoveEye: Test «📌 Eigene Orte» auf der Offline-Karte (Teil 639zzzzo, mit 639zzx kt_parse und dem Digitalen Rucksack 639zzc).
 - `werkzeuge/osm_pakete/` (Ordner)
 - `packlisten_test.py` – Test «🎒 Packlisten» im Datentausch (Teil 639zzw) – ohne Kamera, ohne echten USB-Stick:

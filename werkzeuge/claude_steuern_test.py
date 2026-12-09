@@ -69,7 +69,7 @@ class N:
     @staticmethod
     def configured():
         return True
-    def info(self, text, title=""):
+    def info(self, text, title="", **k):
         pushes.append((title, text))
 ns["WATCH_REF"]["w"] = types.SimpleNamespace(notifier=N(), frame_out=None, frame_raw=None, rec_name="")
 ns["blinki_cloud_image"] = lambda: "QUJDRA=="

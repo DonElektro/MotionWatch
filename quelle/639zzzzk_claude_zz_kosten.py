@@ -269,7 +269,7 @@ def ck_push(text):
     try:
         w = WATCH_REF.get("w")
         if w is not None and getattr(w, "notifier", None) is not None:
-            w.notifier.info(text, title="{name}: " + tr("Cloud costs"))
+            w.notifier.info(text, title="{name}: " + tr("Cloud costs"), topic="claude")      # 635d
     except Exception as e:
         log_event("sys", "Cloud costs: push failed (%s)" % type(e).__name__)
 

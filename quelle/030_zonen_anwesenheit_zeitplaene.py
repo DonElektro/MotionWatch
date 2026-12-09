@@ -711,6 +711,8 @@ def set_text(key, value):
                 return False, "invalid URL (http:// or https:// expected)"
             if key == "wake_time" and not _HM_RE.match(v):
                 return False, "a time like 07:00"
+            if key.startswith("ntfy_topic_") and not re.fullmatch(r"[A-Za-z0-9_\-]{1,64}", v):    # 635d: own ntfy topic (name only)
+                return False, "ntfy: a topic (6 to 64 letters, digits, - _) or https://server/topic"
             if key == "msg_keyword_prefix" and not re.fullmatch(r"[A-Za-z0-9]{1,12}", v):
                 return False, "1 to 12 letters or digits"
             if key == "email_to" and not _EMAIL_RE.fullmatch(v):

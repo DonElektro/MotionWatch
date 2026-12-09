@@ -137,7 +137,7 @@ def lg(kind, text):
 ns["log_event"] = lg
 class N:
     def configured(self): return True
-    def info(self, text, link="", title="", jpg=None, fname=""): pushes.append(text); return True
+    def info(self, text, link="", title="", jpg=None, fname="", **k): pushes.append(text); return True
 ns["WATCH_REF"]["w"] = types.SimpleNamespace(notifier=N(), frame_out=np.zeros((48, 64, 3), np.uint8), frame_raw=np.zeros((48, 64, 3), np.uint8), writer=None)
 ns["power_action"] = lambda action, delay=3.0, source="": (power.append((action, source)), (True, ""))[1]
 ns["tts_say"] = lambda t, L=None, save=False: (said.append(t), (True, ""))[1]

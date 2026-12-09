@@ -357,7 +357,7 @@ def ccs_push(text, title):
     n = getattr(w, "notifier", None) if w is not None else None
     if n is None or not n.configured():
         return False
-    n.info(text, title=title)
+    n.info(text, title=title, topic="claude")      # 635d
     return True
 
 

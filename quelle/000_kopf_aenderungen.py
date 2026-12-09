@@ -651,6 +651,7 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 4.59.0: Claude im Chat: ganzer Rucksack lesbar, Schreiben nach Rückfrage
+  * 4.58.0: Push: Nachrichten nach Themen sortiert (Alarm, Info, Gerät, Claude)
   * 4.56.0: Chat: Knöpfe aufgeräumt, Bereich einklappbar, Profile
   * 4.54.0: Roboter: neues Gesicht (bewegliche Brauen und Lider, 13 Gefühle, Claude wählt das Gefühl, weiche Übergänge,
     Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden
