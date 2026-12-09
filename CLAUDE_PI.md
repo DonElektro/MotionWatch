@@ -67,6 +67,7 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
 ## Nie
 
 - Nie signieren (`--signieren`, `--nur-signieren`), nie einen Schlüssel suchen, lesen oder in Dateien schreiben.
+- Nie veröffentlichen: `werkzeuge/release.py` (der einzige Weg zu einem Release) startet nur der Integrator.
 - Nie `git push`, nie auf main committen, nie `git stash`, `git reset --hard`, `git clean`; nichts ausserhalb der Kopie löschen.
 - Keine Passwörter, Schlüssel, ntfy-Themen, Kontaktdaten oder echten Fotos in Dateien, Protokolle oder den Bericht.
 - Nichts installieren (`sudo`, `apt`, `pip install`), nichts aus dem Internet laden.

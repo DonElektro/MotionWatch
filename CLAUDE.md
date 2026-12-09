@@ -180,6 +180,14 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
   letzten Release geändert sind, die Nummer aber nicht. Tests: `werkzeuge/versionen_spuren_test.py`, `werkzeuge/sim_manifest_test.py`.
 - **Release-Ablauf** (nur der Integrator, Schlüssel nur beim Besitzer; Werkzeuge ausserhalb des Repositorys: `rel_mw.sh`,
   `rel_sim.sh`, `rel_geh.sh`, `pub.sh`; die alte `rel_kette.sh` nur noch mit `ALTE_KETTE=1`):
+  - **Veröffentlichen NUR über `werkzeuge/release.py`** (Besitzer 09.12.2026 17:30, alle drei Spuren; die `rel_*.sh` /
+    `pub.sh` nicht mehr direkt): `python3 werkzeuge/release.py --zweig real-x --commit <gemeldeter Commit> --schluessel <Datei>`
+    (Sim dazu `--notiz "…"`, Gehäuse ohne Schlüssel), vorher `--probe` (schreibt nichts, zeigt jeden Schritt und was rot wäre).
+    Hält beim ersten Rot hart an: Geheimnis-Scan des Commits → Spur + «nur eine Version unterwegs» → **volles** CI genau dieses
+    Commits (Lauf mit «Themen: alle»; fehlt er, startet es `--start --voll`) → main nur per fast-forward → Signieren (danach nur
+    `versions.json`, Sim auch `simulator3d/version.json` geändert) → `release_pruefen.py --ohne-ci` → Push → CI des
+    Signier-Commits auf main beobachten (Rot = laut, Exit 4; blockiert nicht, weil der Inhalt voll grün war) → «Zuletzt
+    veröffentlicht: MoveEye … · Sim … · Gehäuse …». Nie Befehle mit «;» an einen Push hängen. Test: `release_skript_test.py`.
   - **Veröffentlichtes nie neu bauen** (Besitzer 07.12.2026): `bauen.py --neue-version` bricht ab, wenn eine Datei aus
     versions.json (Programmdatei oder Zusatz-ZIP) nicht mehr zu ihrer signierten Prüfsumme passt – meist hat ein gemergter
     Helfer-Zweig die damals aktuelle Version neu gebaut; dann `git checkout origin/main -- <dateien>` und neu starten.

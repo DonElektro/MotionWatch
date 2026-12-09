@@ -3,6 +3,7 @@
 
     python3 werkzeuge/geheimnis_scan.py            # alle Dateien, die git kennt (git grep, schnell) – so läuft es im CI «basis»
     python3 werkzeuge/geheimnis_scan.py --zweig X  # nur die Dateien, die der ausgecheckte Stand gegenüber main ändert (X = Zweig)
+    python3 werkzeuge/geheimnis_scan.py --commit SHA   # alle Dateien GENAU dieses Commits (ohne Auschecken; release.py)
     python3 werkzeuge/geheimnis_scan.py --selbsttest
 
 Sucht nur ECHTE Formate (GitHub-Schlüssel github_pat_ / ghp_ …, Anthropic sk-ant-…, private Schlüssel-Blöcke mit Inhalt,
@@ -33,8 +34,12 @@ def git(*a, ok=(0,)):
     return r.stdout
 
 
-def privater_block_mit_inhalt(datei, zeile):
+def privater_block_mit_inhalt(datei, zeile, commit=None):
     """a «BEGIN … PRIVATE KEY» line counts only when real base64 follows (not «CCC» or «…» in a test)"""
+    if commit:
+        r = subprocess.run(["git", "-C", ROOT, "show", "%s:%s" % (commit, datei)], capture_output=True)
+        z = r.stdout.decode("utf-8", "replace").splitlines() if r.returncode == 0 else []
+        return len(re.sub(r"[^A-Za-z0-9+/=]", "", "".join(z[zeile:zeile + 4]).strip())) >= 100
     try:
         with open(os.path.join(ROOT, datei), encoding="utf-8", errors="replace") as f:
             z = f.read().splitlines()
@@ -44,16 +49,19 @@ def privater_block_mit_inhalt(datei, zeile):
     return len(re.sub(r"[^A-Za-z0-9+/=]", "", rest)) >= 100
 
 
-def scan(dateien=None):
+def scan(dateien=None, commit=None):
+    """commit = scan exactly this commit (git grep in its tree, nothing checked out); otherwise the checked-out files"""
     funde = []
     for name, m in MUSTER:
-        args = ["grep", "-n", "-I", "-E", "-e", m, "--"] + (dateien or ["."]) + [":!*.zip"]
+        args = ["grep", "-n", "-I", "-E", "-e", m] + ([commit] if commit else []) + ["--"] + (dateien or ["."]) + [":!*.zip"]
         for z in git(*args, ok=(0, 1)).splitlines():
+            if commit:
+                z = z[len(commit) + 1:] if z.startswith(commit + ":") else z
             datei, nr = z.split(":", 2)[:2]
-            if name == "privater Schlüssel" and not privater_block_mit_inhalt(datei, int(nr)):
+            if name == "privater Schlüssel" and not privater_block_mit_inhalt(datei, int(nr), commit):
                 continue
             funde.append("%s:%s: %s" % (datei, nr, name))
-    for d in (dateien or git("ls-files").splitlines()):
+    for d in (dateien or (git("ls-tree", "-r", "--name-only", commit) if commit else git("ls-files")).splitlines()):
         if DATEI_VERBOTEN.search(d):
             funde.append("%s: Datei darf nie ins Repository (Signier- / privater Schlüssel)" % d)
     return funde
@@ -82,6 +90,13 @@ def selbsttest():
         dateien = {x.split(":", 1)[0] for x in f}
         assert dateien == {"a.py", "b.py", "d.pem", "MotionWatch_Signierschluessel.txt"}, f
         assert not any("x9x9" in x or "A1A1" in x for x in f), "never print the value"
+        subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"], check=True)
+        sha = git("rev-parse", "HEAD").strip()
+        for n in teile:                                   # the commit counts, not the (now empty) checkout
+            os.remove(os.path.join(tmp, n))
+        fc = scan(commit=sha)
+        assert {x.split(":", 1)[0] for x in fc} == dateien, fc
+        assert not any("x9x9" in x or "A1A1" in x or sha in x for x in fc), fc
     finally:
         ROOT = alt
         shutil.rmtree(tmp, ignore_errors=True)
@@ -93,6 +108,16 @@ def main(argv):
     if argv[:1] == ["--selbsttest"]:
         return selbsttest()
     dateien = None
+    if argv[:1] == ["--commit"] and len(argv) == 2:
+        sha = git("rev-parse", "--verify", argv[1] + "^{commit}").strip()
+        funde = scan(commit=sha)
+        if funde:
+            print("GEHEIMNIS-VERDACHT in Commit %s (%d) – nie veröffentlichen:" % (sha[:10], len(funde)))
+            for x in funde:
+                print("  ✗ " + x)
+            return 1
+        print("geheimnis_scan: kein Schlüssel gefunden (Commit %s)" % sha[:10])
+        return 0
     if argv[:1] == ["--zweig"] and len(argv) == 2:
         dateien = [d for d in git("diff", "--name-only", "--diff-filter=AM", "origin/main..." + argv[1]).splitlines() if d]
         if not dateien:
