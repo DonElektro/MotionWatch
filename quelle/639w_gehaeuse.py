@@ -285,7 +285,7 @@ function chk(id) {
 }
 function tags(o) {
   const s = el("span");
-  if (o.wenn) s.appendChild(el("span", "tag", "⚑ " + vname(o.wenn)));
+  if (o.wenn && !BV.v6) s.appendChild(el("span", "tag", "⚑ " + vname(o.wenn)));   // nur v6 (09.12.2026): keine Variante 5.x nennen
   if (o.optional) s.appendChild(el("span", "tag o", t("optional")));
   if (o.unklar) { const u = el("span", "tag u", "⚠ " + t("unclear")); u.title = gx(o.unklar); s.appendChild(u); s.appendChild(el("small", "mut", " " + gx(o.unklar))); }
   return s;
@@ -520,7 +520,7 @@ function gFix() {
 }
 function gWart() {
   const tb = document.getElementById("g-wart"); tb.textContent = "";
-  (GB.wartung || []).filter(w => ok(w.wenn)).forEach(w => { const tr = el("tr"); tr.append(el("td", "", gx(w.teil)), el("td", "q", gx(w.wann)), el("td", "n", gx(w.was))); tb.appendChild(tr); });
+  (GB.wartung || []).filter(w => ok(w.wenn) && !(BV.v6 && w.nicht_v6)).forEach(w => { const tr = el("tr"); tr.append(el("td", "", gx(w.teil)), el("td", "q", gx(w.wann)), el("td", "n", gx(w.was))); tb.appendChild(tr); });
 }
 // ---- the part info (3D)
 function gInfo() {

@@ -3,8 +3,8 @@ extends RefCounted
 ## hardware/gehaeuse/bau.json. NICHT VON HAND ÄNDERN (Texte dort ändern, dann «gehaeuse_bauen.py --texte»).
 ## Texte deutsch (T.t übersetzt sie, Übersetzungen kommen aus bau.json in i18n/texte.json).
 
-const QUELLE_SHA := "0b1a523fc2faa9bdf34c4f9699bfb92a934c14283ce85dffe650710e922f5ebe"
-const VERSION := "6.1.0"
+const QUELLE_SHA := "4594e2a4a87588398894e7d30b3b336fe20d7f636fbc908158c2e6880bdbe5f7"
+const VERSION := "6.1.1"
 const KOPF_FARBE := "#f59a4a"   # Kopfteil (dreht / neigt) in MoveEye-Orange
 const KOPF_TEILE := ["turntable", "yoke", "arm2", "head", "side", "lamp1", "lamp2", "head52"]
 const GRAU := "#9a9ea3"   # Unterteil, Deckel, Zwischenboden, Füsse, Stopfen
@@ -12,17 +12,17 @@ const GRAU_TEILE := ["tub", "tub52", "lid", "shelf", "feet", "plug", "plug52", "
 const MASSE := "Unterteil 183 × 97 × 71,5 mm (mit Füssen 77,5 mm), Gesamthöhe ca. 161 mm, Kopf 58 × 58 mm"
 # Materialliste: id -> [Menge, Bezeichnung, Teilenummer, Gruppe]
 const BOM := {
-	"pi5": ["1×", "Raspberry Pi 5", "SC1112 (8 GB), SC1111 (4 GB)", "Rechner & Kameras"],
-	"cooler": ["1×", "Raspberry Pi Active Cooler (Lüfter)", "SC1148", "Rechner & Kameras"],
-	"sd": ["1×", "microSD 64 GB, A2", "SanDisk Extreme SDSQXAH-064G-GN6MA", "Rechner & Kameras"],
-	"cam": ["1×", "Camera Module 3 NoIR", "SC0873", "Rechner & Kameras"],
-	"camcable": ["1×", "Kamerakabel Pi 5, 500 mm (22→15-polig)", "SC1130", "Rechner & Kameras"],
-	"therm": ["1×", "Waveshare Thermal-90 Camera Module", "Waveshare SKU 31941", "Rechner & Kameras"],
-	"servo": ["2×", "Servo MG90S (Metallgetriebe)", "TowerPro MG90S", "Schwenk-/Neigekopf"],
-	"pca": ["1×", "PCA9685 16-Kanal-PWM-Modul", "Adafruit 815", "Schwenk-/Neigekopf"],
-	"elko": ["1×", "Elko 470 µF / 10 V", "470 µF ≥10 V", "Schwenk-/Neigekopf"],
-	"bbs": ["~30×", "Softair-Kugeln 6 mm (0,20 g)", "BB 6 mm 0,20 g", "Schwenk-/Neigekopf"],
-	"fett": ["1×", "Silikon- oder Lagerfett", "", "Schwenk-/Neigekopf"],
+	"pi5": ["1×", "Raspberry Pi 5", "SC1112 (8 GB), SC1111 (4 GB)", "Rechner"],
+	"cooler": ["1×", "Raspberry Pi Active Cooler (Lüfter)", "SC1148", "Rechner"],
+	"sd": ["1×", "microSD 64 GB, A2", "SanDisk Extreme SDSQXAH-064G-GN6MA", "Rechner"],
+	"cam": ["1×", "Camera Module 3 NoIR", "SC0873", "Kopf: Kameras, Schwenken / Neigen"],
+	"camcable": ["1×", "Kamerakabel Pi 5, 500 mm (22→15-polig)", "SC1130", "Kopf: Kameras, Schwenken / Neigen"],
+	"therm": ["1×", "Waveshare Thermal-90 Camera Module", "Waveshare SKU 31941", "Kopf: Kameras, Schwenken / Neigen"],
+	"servo": ["2×", "Servo MG90S (Metallgetriebe)", "TowerPro MG90S", "Kopf: Kameras, Schwenken / Neigen"],
+	"pca": ["1×", "PCA9685 16-Kanal-PWM-Modul", "Adafruit 815", "Kopf: Kameras, Schwenken / Neigen"],
+	"elko": ["1×", "Elko 470 µF / 10 V", "470 µF ≥10 V", "Kopf: Kameras, Schwenken / Neigen"],
+	"bbs": ["~30×", "Softair-Kugeln 6 mm (0,20 g)", "BB 6 mm 0,20 g", "Kopf: Kameras, Schwenken / Neigen"],
+	"fett": ["1×", "Silikon- oder Lagerfett", "", "Kopf: Kameras, Schwenken / Neigen"],
 	"ups": ["1×", "Geekworm X1206 V2.0 (4 × 21700 parallel, 5,1 V / 6 A)", "Geekworm X1206 V2.0", "Strom"],
 	"cells": ["4×", "Li-Ion-Akku 21700, Flat Top, ungeschützt", "Samsung INR21700-50E", "Strom"],
 	"charger": ["1×", "Pololu D36V50F5 (nur ohne Akku: 12–40 V → 5 V an den Pi)", "Pololu #4091", "Strom"],
@@ -47,28 +47,28 @@ const BOM := {
 	"mic": ["1×", "USB-Mikrofon (Mini)", "", "Audio"],
 	"usbext": ["1×", "USB-A-Verlängerung, ca. 15 cm", "", "Audio"],
 	"foam": ["1×", "Schaumstoff für das Mikrofon", "", "Audio"],
-	"pir": ["1×", "Mini-PIR AS312", "Bastelgarage 420448", "Sensoren"],
+	"pir": ["1×", "Mini-PIR AS312", "Bastelgarage 420448", "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR"],
 	"mpu": ["1×", "Lagesensor MPU-6050", "GY-521", "Sensoren"],
 	"petg": ["~1 kg", "PETG-Filament", "Bambu PETG HF", "Kabel, Druck, Notfall"],
 	"litze": ["1×", "Litze 0,5 mm², Dupont-/JST-Kabel, Schrumpfschlauch", "20 AWG", "Kabel, Druck, Notfall"],
 	"hdmi": ["1×", "Micro-HDMI-auf-HDMI-Kabel", "", "Kabel, Druck, Notfall"],
-	"hub": ["1×", "USB-Hub, 4 Anschlüsse, kompakt", "max. 56 × 22 × 14 mm", "Neu in v5.1"],
-	"ds18": ["1×", "Temperaturfühler DS18B20 wasserdicht", "DS18B20 Ø 6 mm", "Neu in v5.1"],
-	"bme": ["1×", "Luftdrucksensor BME280", "0x76 / 0x77", "Neu in v5.1"],
-	"relay": ["1×", "Relaismodul 1-Kanal, 5 V", "", "Neu in v5.1"],
-	"m12": ["1×", "Kabelverschraubung M12 (Relais-Ausgang)", "Bastelgarage 420032", "Neu in v5.1"],
-	"ina": ["1×", "Strommesser INA219 (optional, Solar)", "0x44", "Neu in v5.1"],
+	"hub": ["1×", "USB-Hub, 4 Anschlüsse, kompakt", "max. 56 × 22 × 14 mm", "Audio"],
+	"ds18": ["1×", "Temperaturfühler DS18B20 wasserdicht", "DS18B20 Ø 6 mm", "Sensoren"],
+	"bme": ["1×", "Luftdrucksensor BME280", "0x76 / 0x77", "Sensoren"],
+	"relay": ["1×", "Relaismodul 1-Kanal, 5 V", "", "Sensoren"],
+	"m12": ["1×", "Kabelverschraubung M12 (Relais-Ausgang)", "Bastelgarage 420032", "Sensoren"],
+	"ina": ["1×", "Strommesser INA219 (optional, Solar)", "0x44", "Strom"],
 	"lte": ["1×", "USB-Stick LTE/GPS", "", "Später"],
-	"camwide": ["1×", "Camera Module 3 Wide NoIR", "SC0874", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
-	"irmod": ["1×", "IR-LED-Modul 850 nm mit 120°-Linse (Ø ca. 18,8 mm, nachmessen)", "850 nm, 120°", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
-	"m2": ["4×", "Schraube M2 × 6, selbstschneidend (Weitwinkel-Kamera)", "M2 × 6", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
-	"sdext": ["1×", "microSD-Verlängerung 15 cm mit Einbau-Kartenhalter (Platine ca. 22 × 15 mm, 2 Löcher M2,5 im Abstand 18 mm)", "15 cm", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
-	"mosfet3": ["1×", "3. MOSFET-Modul (AOD4184) für das IR-Modul 120° (bzw. die IR-LED 5 mm), Kanal 4", "Bastelgarage 420985", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
+	"camwide": ["1×", "Camera Module 3 Wide NoIR", "SC0874", "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR"],
+	"irmod": ["1×", "IR-LED-Modul 850 nm mit 120°-Linse (Ø ca. 18,8 mm, nachmessen)", "850 nm, 120°", "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR"],
+	"m2": ["4×", "Schraube M2 × 6, selbstschneidend (Weitwinkel-Kamera)", "M2 × 6", "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR"],
+	"sdext": ["1×", "microSD-Verlängerung 15 cm mit Einbau-Kartenhalter (Platine ca. 22 × 15 mm, 2 Löcher M2,5 im Abstand 18 mm)", "15 cm", "Rechner"],
+	"mosfet3": ["1×", "3. MOSFET-Modul (AOD4184) für das IR-Modul 120° (bzw. die IR-LED 5 mm), Kanal 4", "Bastelgarage 420985", "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR"],
 	"irled5": ["1×", "IR-LED 5 mm, 850 nm", "", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
-	"res_ir": ["1×", "Vorwiderstand 2 W für das IR-Modul 120°", "", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
-	"taster": ["2×", "Taster 12 mm, IP67", "", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
-	"sled": ["1×", "RGB-LED 5 mm mit Diffusor «Blinki-Auge»", "", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
-	"camcable2": ["1×", "Kamerakabel Pi 5, 200 mm (CAM1)", "SC1129", "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)"],
+	"res_ir": ["1×", "Vorwiderstand 2 W für das IR-Modul 120°", "", "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR"],
+	"taster": ["2×", "Taster 12 mm, IP67", "", "Strom"],
+	"sled": ["1×", "RGB-LED 5 mm mit Diffusor «Blinki-Auge»", "", "Licht an der Gabel"],
+	"camcable2": ["1×", "Kamerakabel Pi 5, 200 mm (CAM1)", "SC1129", "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR"],
 	"psu12": ["1×", "Netzteil 12 V, mind. 3 A, mit GX16-Stecker verlötet", "", "Strom"],
 	"psu12_dev": ["1×", "Netzteil 12 V, mind. 3 A, mit GX16-Stecker verlötet – Entwicklung", "", "Strom"],
 	"lader12": ["1×", "Ladequelle: Netzteil 12 V, mind. 3 A, mit GX16-Stecker verlötet (lädt über den DC-Eingang des X1206, 9–18 V)", "", "Strom"],
@@ -78,12 +78,12 @@ const BOM := {
 	"chassis": ["1×", "Kettenfahrwerk mit 2 DC-Motoren", "", "Mover"],
 	"schrauben": ["1 Set", "Schraubensatz M2 / M2,5 / M3 mit Muttern und Scheiben", "", "Kabel, Druck, Notfall"],
 	"psu_pi": ["1×", "Raspberry Pi 27-W-USB-C-Netzteil (Entwicklung)", "SC1153", "Strom"],
-	"insert": ["12× (Pack 50–100)", "Gewindeeinsätze M3 × 5,7 aus Messing (Heat-Set), z. B. ruthex RX-M3x5.7 – 6 Deckel, 2 Zwischenboden, 4 Akkuklappe; Bohrung Ø 4,0 nach Herstellerangabe", "ruthex RX-M3x5.7", "Variante v5.3 (Einsätze, Akkuklappe, Halter, Luftkanal)"],
-	"tripodscrew": ["1×", "Rändelschraube 1/4\"-20 × 16 mm (Halter → Stativmutter)", "1/4\"-20 × 16", "Variante v5.3 (Einsätze, Akkuklappe, Halter, Luftkanal)"],
-	"strap": ["1×", "Spanngurt 25 mm, ca. 1,5 m (Baum; Klemmschloss)", "25 mm", "Variante v5.3 (Einsätze, Akkuklappe, Halter, Luftkanal)"],
-	"wallscrew": ["4×", "Schrauben 4–5 mm mit Dübeln (Wand)", "4–5 mm", "Variante v5.3 (Einsätze, Akkuklappe, Halter, Luftkanal)"],
-	"ties": ["1 Pack", "Kabelbinder 2,5–3,6 mm (Zugentlastung an Kabelkamin, GX16, Relais)", "≤ 3,6 mm", "Variante v5.3 (Einsätze, Akkuklappe, Halter, Luftkanal)"],
-	"ductfoam": ["1×", "Moosgummi-Streifen 3 × 10 mm, selbstklebend (Luftkanal auf dem Kühler, Pad unter dem Deckel)", "3 × 10 mm", "Variante v5.3 (Einsätze, Akkuklappe, Halter, Luftkanal)"],
+	"insert": ["12× (Pack 50–100)", "Gewindeeinsätze M3 × 5,7 aus Messing (Heat-Set), z. B. ruthex RX-M3x5.7 – 6 Deckel, 2 Zwischenboden, 4 Akkuklappe; Bohrung Ø 4,0 nach Herstellerangabe", "ruthex RX-M3x5.7", "Gehäuse: Lager, Schrauben, Einsätze, Dichtung"],
+	"tripodscrew": ["1×", "Rändelschraube 1/4\"-20 × 16 mm (Halter → Stativmutter)", "1/4\"-20 × 16", "Befestigung (Stativ, Wand, Baum)"],
+	"strap": ["1×", "Spanngurt 25 mm, ca. 1,5 m (Baum; Klemmschloss)", "25 mm", "Befestigung (Stativ, Wand, Baum)"],
+	"wallscrew": ["4×", "Schrauben 4–5 mm mit Dübeln (Wand)", "4–5 mm", "Befestigung (Stativ, Wand, Baum)"],
+	"ties": ["1 Pack", "Kabelbinder 2,5–3,6 mm (Zugentlastung der Kabel)", "≤ 3,6 mm", "Kabel, Druck, Notfall"],
+	"ductfoam": ["1×", "Moosgummi-Streifen 3 × 10 mm, selbstklebend (Luftkanal auf dem Kühler, Pad unter dem Deckel)", "3 × 10 mm", "Rechner"],
 }
 # Teile: [id, Art (druck | teil | kabel | v52), Name, Materialliste-id, Montageschritt (0 = keiner), Druckdatei,
 #         ersetzt (v5.2: dieses Teil von v5.1, sonst "")]
@@ -667,7 +667,7 @@ const BAU := {
 		"Heissklebepistole, Schrumpfschlauch und Heissluft (oder Feuerzeug)",
 		"Kabelbinder, Klettband, doppelseitiges Schaumklebeband, Moosgummi-Dichtband",
 		"Schutzbrille, gut gelüfteter Platz",
-		"v5.3: Einschmelzspitze M3 für den Lötkolben (z. B. ruthex), 220–230 °C für PETG"
+		"Einschmelzspitze M3 für den Lötkolben (z. B. ruthex), 220–230 °C für PETG"
 	],
 	"schrauben": [
 		{
@@ -1016,7 +1016,7 @@ const BAU := {
 				"art": "strom",
 				"pins": "12 V nach der Sicherung → Step-Down → 5 V an V+ des PCA9685",
 				"wenn": "netz",
-				"unklar": "Variante ohne Akku ist im Gehäuse v5.1 nicht beschrieben (Vorschlag)"
+				"unklar": "Variante ohne Akku: Aufbau im Gehäuse nicht beschrieben (Vorschlag)"
 			},
 			{
 				"id": "licht_w",
@@ -1056,7 +1056,7 @@ const BAU := {
 				"von": "pca",
 				"nach": "irled",
 				"art": "pwm",
-				"pins": "Kanal 4 → 3. MOSFET-Modul (AOD4184, 1 Kanal) → 5 V über Vorwiderstand 2 W → IR-Modul 120° 850 nm («IR-Licht breit»); nur bei IR_TYP «5mm» (v52.py): 47 Ω / 0,5 W → IR-LED 5 mm (ca. 70 mA)",
+				"pins": "Kanal 4 → 3. MOSFET-Modul (AOD4184, 1 Kanal) → 5 V über Vorwiderstand 2 W → IR-Modul 120° 850 nm («IR-Licht breit»); nur bei IR_TYP «5mm»: 47 Ω / 0,5 W → IR-LED 5 mm (ca. 70 mA)",
 				"code": "weit_ir_ch",
 				"wert": "4",
 				"wenn": "v52",
@@ -1133,7 +1133,7 @@ const BAU := {
 				"nach": "cam0",
 				"art": "csi",
 				"pins": "CAM0, Kabel 22→15-polig 500 mm, Kontakte zur Platine",
-				"unklar": "Anschluss CAM0 nur aus der Doku v5.2 abgeleitet (Weitwinkel = CAM1)"
+				"unklar": "Anschluss CAM0 nur aus der Doku abgeleitet (Weitwinkel = CAM1)"
 			},
 			{
 				"id": "cam1",
@@ -1422,7 +1422,8 @@ const BAU := {
 			"wenn": "v53",
 			"teil": "Akkus (v5.3)",
 			"wann": "bei Bedarf",
-			"was": "Gerät ausschalten, Akkuklappe unten öffnen (4 × M3), Zellen tauschen – Polung wie im Halter, 4 gleiche Zellen. Deckel und Pi bleiben drin."
+			"was": "Gerät ausschalten, Akkuklappe unten öffnen (4 × M3), Zellen tauschen – Polung wie im Halter, 4 gleiche Zellen. Deckel und Pi bleiben drin.",
+			"nicht_v6": true
 		}
 	],
 	"extra_schritte": [
@@ -1824,6 +1825,23 @@ const BAU := {
 			}
 		]
 	},
+	"bom_gruppen": {
+		"rechner": "Rechner",
+		"kopf": "Kopf: Kameras, Schwenken / Neigen",
+		"vorne": "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR",
+		"licht": "Licht an der Gabel",
+		"strom": "Strom",
+		"audio": "Audio",
+		"sensor": "Sensoren",
+		"kabel": "Kabel, Druck, Notfall",
+		"v6": "Gehäuse: Lager, Schrauben, Einsätze, Dichtung",
+		"befestigung": "Befestigung (Stativ, Wand, Baum)",
+		"neu51": "Neu in v5.1",
+		"spaeter": "Später",
+		"v52": "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)",
+		"mover": "Mover",
+		"v53": "Variante v5.3 (Einsätze, Akkuklappe, Halter, Luftkanal)"
+	},
 	"bom_extra": {
 		"pi5": {
 			"preis": 85,
@@ -1850,20 +1868,20 @@ const BAU := {
 			"preis": 30,
 			"haendler": "pishop",
 			"suche": "Camera Module 3 NoIR",
-			"gruppe": "rechner"
+			"gruppe": "kopf"
 		},
 		"camcable": {
 			"preis": 5,
 			"haendler": "pishop",
 			"suche": "Raspberry Pi 5 Kamerakabel 500mm",
-			"gruppe": "rechner"
+			"gruppe": "kopf"
 		},
 		"therm": {
 			"preis": 70,
 			"haendler": "pishop",
 			"suche": "Waveshare Thermal Camera",
 			"alt": "SKU 31941 ausgelaufen – Nachfolger bei Pi-Shop.ch",
-			"gruppe": "rechner"
+			"gruppe": "kopf"
 		},
 		"servo": {
 			"preis": 15.8,
@@ -2065,7 +2083,7 @@ const BAU := {
 			"preis": 5.9,
 			"haendler": "bastelgarage",
 			"suche": "Micro PIR AS312",
-			"gruppe": "sensor"
+			"gruppe": "vorne"
 		},
 		"mpu": {
 			"preis": 10.9,
@@ -2096,40 +2114,40 @@ const BAU := {
 			"preis": 12,
 			"haendler": "galaxus",
 			"suche": "USB Hub 4 Port kompakt",
-			"gruppe": "neu51"
+			"gruppe": "audio"
 		},
 		"ds18": {
 			"preis": 5.9,
 			"haendler": "bastelgarage",
 			"suche": "DS18B20 wasserdicht",
 			"alt": "+ Widerstand 4,7 kΩ",
-			"gruppe": "neu51"
+			"gruppe": "sensor"
 		},
 		"bme": {
 			"preis": 17.9,
 			"haendler": "bastelgarage",
 			"suche": "Gravity BME280",
-			"gruppe": "neu51"
+			"gruppe": "sensor"
 		},
 		"relay": {
 			"preis": 5.5,
 			"haendler": "bastelgarage",
 			"suche": "1-Kanal Relais Modul",
-			"gruppe": "neu51"
+			"gruppe": "sensor"
 		},
 		"m12": {
 			"preis": 1.5,
 			"haendler": "bastelgarage",
 			"suche": "Kabelverschraubung M12",
 			"alt": "GX12-3P",
-			"gruppe": "neu51"
+			"gruppe": "sensor"
 		},
 		"ina": {
 			"preis": 12.9,
 			"haendler": "bastelgarage",
 			"suche": "Gravity INA219",
 			"optional": true,
-			"gruppe": "neu51"
+			"gruppe": "strom"
 		},
 		"lte": {
 			"preis": 50,
@@ -2143,28 +2161,28 @@ const BAU := {
 			"haendler": "pishop",
 			"suche": "Camera Module 3 Wide NoIR",
 			"wenn": "v52",
-			"gruppe": "v52"
+			"gruppe": "vorne"
 		},
 		"irmod": {
 			"preis": 8,
 			"haendler": "bastelgarage",
 			"suche": "IR LED 850nm 3W Linse 120",
 			"wenn": "v52",
-			"gruppe": "v52"
+			"gruppe": "vorne"
 		},
 		"m2": {
 			"preis": 3,
 			"haendler": "bastelgarage",
 			"suche": "Schraube M2x6 Kunststoff selbstschneidend",
 			"wenn": "v52",
-			"gruppe": "v52"
+			"gruppe": "vorne"
 		},
 		"sdext": {
 			"preis": 8,
 			"haendler": "galaxus",
 			"suche": "microSD Verlängerungskabel 15cm Einbau",
 			"wenn": "v52",
-			"gruppe": "v52"
+			"gruppe": "rechner"
 		},
 		"mosfet3": {
 			"preis": 4.9,
@@ -2172,7 +2190,7 @@ const BAU := {
 			"suche": "MOSFET AOD4184",
 			"alt": "dazu Vorwiderstand 47 Ω / 0,5 W; oder ein kleiner Logic-Level-MOSFET (AO3400)",
 			"wenn": "v52",
-			"gruppe": "v52"
+			"gruppe": "vorne"
 		},
 		"irled5": {
 			"preis": 1,
@@ -2188,28 +2206,28 @@ const BAU := {
 			"haendler": "bastelgarage",
 			"suche": "Widerstand 2W",
 			"wenn": "v52",
-			"gruppe": "v52"
+			"gruppe": "vorne"
 		},
 		"taster": {
 			"preis": 12,
 			"haendler": "bastelgarage",
 			"suche": "Taster 12mm IP67",
 			"wenn": "v52",
-			"gruppe": "v52"
+			"gruppe": "strom"
 		},
 		"sled": {
 			"preis": 1,
 			"haendler": "bastelgarage",
 			"suche": "RGB LED 5mm",
 			"wenn": "v52",
-			"gruppe": "v52"
+			"gruppe": "licht"
 		},
 		"camcable2": {
 			"preis": 4,
 			"haendler": "pishop",
 			"suche": "Raspberry Pi 5 Kamerakabel 200mm",
 			"wenn": "v52",
-			"gruppe": "v52"
+			"gruppe": "vorne"
 		},
 		"psu12": {
 			"preis": 20,
@@ -2284,14 +2302,14 @@ const BAU := {
 			"haendler": "galaxus",
 			"suche": "ruthex Gewindeeinsatz M3",
 			"wenn": "v53",
-			"gruppe": "v53"
+			"gruppe": "v6"
 		},
 		"tripodscrew": {
 			"preis": 4,
 			"haendler": "galaxus",
 			"suche": "Stativschraube 1/4 Zoll 16mm",
 			"wenn": "v53",
-			"gruppe": "v53"
+			"gruppe": "befestigung"
 		},
 		"strap": {
 			"preis": 8,
@@ -2299,7 +2317,7 @@ const BAU := {
 			"suche": "Spanngurt 25mm Klemmschloss",
 			"wenn": "v53",
 			"optional": true,
-			"gruppe": "v53"
+			"gruppe": "befestigung"
 		},
 		"wallscrew": {
 			"preis": 3,
@@ -2307,21 +2325,21 @@ const BAU := {
 			"suche": "Schrauben Dübel Set 5mm",
 			"wenn": "v53",
 			"optional": true,
-			"gruppe": "v53"
+			"gruppe": "befestigung"
 		},
 		"ties": {
 			"preis": 3,
 			"haendler": "galaxus",
 			"suche": "Kabelbinder 2.5mm",
 			"wenn": "v53",
-			"gruppe": "v53"
+			"gruppe": "kabel"
 		},
 		"ductfoam": {
 			"preis": 4,
 			"haendler": "galaxus",
 			"suche": "Moosgummi Streifen selbstklebend 10mm",
 			"wenn": "v53",
-			"gruppe": "v53"
+			"gruppe": "rechner"
 		}
 	}
 }

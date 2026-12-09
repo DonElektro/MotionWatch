@@ -5860,6 +5860,12 @@
   "it": "Sulla riva del Gumpisee",
   "rm": "A la riva dal Gumpisee"
  },
+ "Anschluss CAM0 nur aus der Doku abgeleitet (Weitwinkel = CAM1)": {
+  "en": "port CAM0 only derived from the docs (wide angle = CAM1)",
+  "fr": "port CAM0 seulement déduit de la doc (grand-angle = CAM1)",
+  "it": "porta CAM0 dedotta solo dalla doc (grandangolo = CAM1)",
+  "rm": "port CAM0 mo deducì da la documentaziun (grondangul = CAM1)"
+ },
  "Anschluss CAM0 nur aus der Doku v5.2 abgeleitet (Weitwinkel = CAM1)": {
   "en": "port CAM0 only derived from the v5.2 docs (wide angle = CAM1)",
   "fr": "port CAM0 seulement déduit de la doc v5.2 (grand-angle = CAM1)",
@@ -7561,6 +7567,12 @@
   "fr": "Buisson de baies",
   "it": "Cespuglio di bacche",
   "rm": "Chaglia da bacas"
+ },
+ "Befestigung (Stativ, Wand, Baum)": {
+  "en": "Mounting (tripod, wall, tree)",
+  "fr": "Fixation (trépied, mur, arbre)",
+  "it": "Fissaggio (treppiede, muro, albero)",
+  "rm": "Fixaziun (stativ, paraid, planta)"
  },
  "Befreien (Erwischte warten in der Zelle)": {
   "en": "Freeing (caught players wait in the cell)",
@@ -18122,6 +18134,12 @@
   "it": "Valle solitaria 2 × 2 km: alpe, lago, passo, ghiacciaio – tenda o materassino, posto a scelta",
   "rm": "Val solitaria 2 × 2 km: alp, lai, pass, glatscher – tenda u matratscha, plazza libra da tscherner"
  },
+ "Einschmelzspitze M3 für den Lötkolben (z. B. ruthex), 220–230 °C für PETG": {
+  "en": "Heat-set tip M3 for the soldering iron (e.g. ruthex), 220–230 °C for PETG",
+  "fr": "Panne d'insertion M3 pour le fer à souder (p. ex. ruthex), 220–230 °C pour le PETG",
+  "it": "Punta per inserti M3 per il saldatore (p. es. ruthex), 220–230 °C per il PETG",
+  "rm": "Piz per inserts M3 per il fier da lotar (p.ex. ruthex), 220–230 °C per PETG"
+ },
  "Einst.": {
   "en": "Sett.",
   "fr": "Régl.",
@@ -22382,6 +22400,12 @@
   "fr": "Boîtier v6",
   "it": "Custodia v6",
   "rm": "Chascha v6"
+ },
+ "Gehäuse: Lager, Schrauben, Einsätze, Dichtung": {
+  "en": "Case: bearings, screws, inserts, seal",
+  "fr": "Boîtier : roulements, vis, inserts, joint",
+  "it": "Custodia: cuscinetti, viti, inserti, guarnizione",
+  "rm": "Chascha: cuschinets, scrauvas, inserts, guarnizun"
  },
  "Geisterläufer: der eigene beste Weg läuft als Geist mit": {
   "en": "Ghost runner: your own best path runs along as a ghost",
@@ -28797,6 +28821,12 @@
   "it": "Fascette 2,5–3,6 mm (fermacavi camino, GX16, relè)",
   "rm": "Ligiaders da cabels 2,5–3,6 mm (distensiun chamin, GX16, relais)"
  },
+ "Kabelbinder 2,5–3,6 mm (Zugentlastung der Kabel)": {
+  "en": "Cable ties 2.5–3.6 mm (strain relief for the cables)",
+  "fr": "Colliers 2,5–3,6 mm (serre-câbles)",
+  "it": "Fascette 2,5–3,6 mm (fermacavi)",
+  "rm": "Ligiaders da cabels 2,5–3,6 mm (distensiun dals cabels)"
+ },
  "Kabelbinder 2.5mm": {
   "en": "Kabelbinder 2.5mm",
   "fr": "Kabelbinder 2.5mm",
@@ -29256,6 +29286,12 @@
   "fr": "canal 4 → 3e module MOSFET (AOD4184, 1 canal) → 5 V par une résistance série 2 W → module IR 120° 850 nm («IR large») ; seulement avec IR_TYP «5mm» (v52.py) : 47 Ω / 0,5 W → LED IR 5 mm (env. 70 mA)",
   "it": "canale 4 → 3° modulo MOSFET (AOD4184, 1 canale) → 5 V tramite resistenza in serie 2 W → modulo IR 120° 850 nm («IR ampio»); solo con IR_TYP «5mm» (v52.py): 47 Ω / 0,5 W → LED IR 5 mm (ca. 70 mA)",
   "rm": "chanal 4 → 3. modul MOSFET (AOD4184, 1 chanal) → 5 V tras ina resistenza en seria 2 W → modul IR 120° 850 nm («glisch IR largia»); mo cun IR_TYP «5mm» (v52.py): 47 Ω / 0,5 W → LED IR 5 mm (ca. 70 mA)"
+ },
+ "Kanal 4 → 3. MOSFET-Modul (AOD4184, 1 Kanal) → 5 V über Vorwiderstand 2 W → IR-Modul 120° 850 nm («IR-Licht breit»); nur bei IR_TYP «5mm»: 47 Ω / 0,5 W → IR-LED 5 mm (ca. 70 mA)": {
+  "en": "channel 4 → 3rd MOSFET module (AOD4184, 1 channel) → 5 V through a series resistor 2 W → IR module 120° 850 nm («wide IR light»); only with IR_TYP «5mm»: 47 Ω / 0.5 W → IR LED 5 mm (approx. 70 mA)",
+  "fr": "canal 4 → 3e module MOSFET (AOD4184, 1 canal) → 5 V par une résistance série 2 W → module IR 120° 850 nm («IR large») ; seulement avec IR_TYP «5mm» : 47 Ω / 0,5 W → LED IR 5 mm (env. 70 mA)",
+  "it": "canale 4 → 3° modulo MOSFET (AOD4184, 1 canale) → 5 V tramite resistenza in serie 2 W → modulo IR 120° 850 nm («IR ampio»); solo con IR_TYP «5mm»: 47 Ω / 0,5 W → LED IR 5 mm (ca. 70 mA)",
+  "rm": "chanal 4 → 3. modul MOSFET (AOD4184, 1 chanal) → 5 V tras ina resistenza en seria 2 W → modul IR 120° 850 nm («glisch IR largia»); mo cun IR_TYP «5mm»: 47 Ω / 0,5 W → LED IR 5 mm (ca. 70 mA)"
  },
  "Kanal 4 → MOSFET → IR-LED 5 mm 850 nm («IR-Licht breit»)": {
   "en": "channel 4 → MOSFET → IR LED 5 mm 850 nm («wide IR light»)",
@@ -31196,6 +31232,12 @@
   "fr": "Tête au centre",
   "it": "Testa al centro",
   "rm": "Chau al center"
+ },
+ "Kopf: Kameras, Schwenken / Neigen": {
+  "en": "Head: cameras, pan / tilt",
+  "fr": "Tête : caméras, pan / tilt",
+  "it": "Testa: fotocamere, pan / tilt",
+  "rm": "Chau: cameras, pan / tilt"
  },
  "Kopfbedeckung": {
   "en": "Headwear",
@@ -41911,6 +41953,12 @@
   "it": "Realismo: MG90S %.0f°/s · servo realistici · campo di rotazione %.0f°%s · immagine con ritardo · simulatore %.0f immagini/s",
   "rm": "Realissem: MG90S %.0f°/s · servos sco vairs · sectur da volver %.0f°%s · maletg cun retard · simulatur %.0f maletgs/s"
  },
+ "Rechner": {
+  "en": "Computer",
+  "fr": "Ordinateur",
+  "it": "Computer",
+  "rm": "Computer"
+ },
  "Rechner & Kameras": {
   "en": "Computer & cameras",
   "fr": "Ordinateur et caméras",
@@ -51383,6 +51431,12 @@
   "it": "la variante senza batteria non è descritta per la custodia v5.1 (proposta)",
   "rm": "la variante senza accu n'è betg descritta per la chascha v5.1 (proposta)"
  },
+ "Variante ohne Akku: Aufbau im Gehäuse nicht beschrieben (Vorschlag)": {
+  "en": "variant without battery: layout in the case not described (proposal)",
+  "fr": "variante sans batterie : disposition dans le boîtier non décrite (proposition)",
+  "it": "variante senza batteria: disposizione nella custodia non descritta (proposta)",
+  "rm": "variante senza accu: disposiziun en la chascha betg descritta (proposta)"
+ },
  "Variante v5.2": {
   "en": "Variant v5.2",
   "fr": "Variante v5.2",
@@ -52575,6 +52629,12 @@
   "fr": "Relever l'avant",
   "it": "Alzare la parte anteriore",
   "rm": "Auzar davant"
+ },
+ "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR": {
+  "en": "Front of the lower part: wide-angle camera, IR module, PIR",
+  "fr": "Avant de la partie inférieure : caméra grand angle, module IR, PIR",
+  "it": "Davanti nella parte inferiore: fotocamera grandangolare, modulo IR, PIR",
+  "rm": "Davant en la part sut: camera da gronda vista, modul IR, PIR"
  },
  "Vorne malen": {
   "en": "Paint in front",

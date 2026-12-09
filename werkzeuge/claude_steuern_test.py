@@ -69,7 +69,7 @@ class N:
     @staticmethod
     def configured():
         return True
-    def info(self, text, title=""):
+    def info(self, text, title="", **k):
         pushes.append((title, text))
 ns["WATCH_REF"]["w"] = types.SimpleNamespace(notifier=N(), frame_out=None, frame_raw=None, rec_name="")
 ns["blinki_cloud_image"] = lambda: "QUJDRA=="
@@ -267,9 +267,9 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.evaluate("() => window.scrollTo(0, 0)")
                     pg.locator("#cc-tl > summary").click(); pg.wait_for_timeout(300)
                     txt = pg.evaluate("() => document.getElementById('cc-tl').textContent")
-                    ok(pg.locator("#cc-tl .tg[data-ccs]").count() == 14 and "Kamerabild ansehen" in txt and "Videos starten" in txt and "Bilder aus Aufnahmen an Claude" in txt
+                    ok(pg.locator("#cc-tl .tg[data-ccs]").count() == 15 and "Kamerabild ansehen" in txt and "Zugriff auf ganzen Rucksack" in txt and "Videos starten" in txt and "Bilder aus Aufnahmen an Claude" in txt
                        and "MoveEye steuern" in txt and "Fragebogen-Karten" in txt and pg.locator('#cc-tl a[href="/blinki/kann"]').count() == 1,
-                       "%s: «⚙️ Werkzeuge»: 14 Schalter (mit 🎬 Videos starten, 639zzzzk_claude_zzzz_video, 5 «nur lesen», 639zzzzk_claude_zzzz_lesen, "
+                       "%s: «⚙️ Werkzeuge»: 15 Schalter (mit 🎒 ganzer Rucksack, 639zzzzk_claude_zzzzzzz_rucksack, 🎬 Videos starten, 639zzzzk_claude_zzzz_video, 5 «nur lesen», 639zzzzk_claude_zzzz_lesen, "
                        "🖼 zeigen + 📋 Fragebogen, 639zzzzk_claude_zzzzz_zeigen) + Rechte-Liste" % name)
                     ok(not pg.locator('#cc-tl .tg[data-ccs="claude_rec_pics"] input').is_checked(), "%s: Bilder aus Aufnahmen ab Werk aus" % name)
                     pg.locator("#cc-tl .tg[data-ccs]").last.scroll_into_view_if_needed()

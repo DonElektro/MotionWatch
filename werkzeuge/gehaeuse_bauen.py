@@ -67,7 +67,7 @@ THREE = os.path.join(HIER, "three")
 WEB3D_FILES = ("three.module.min.js", "loaders/GLTFLoader.js", "controls/OrbitControls.js", "utils/BufferGeometryUtils.js")
 BAU_KEYS = ("varianten", "variante_standard", "haendler", "druck", "werkzeug", "schrauben", "sicherheit", "verkabelung", "software",
             "inbetriebnahme", "fehlersuche", "wartung", "extra_schritte", "druckdateien_einzeln", "farben",
-            "version_v5", "gehaeuse_standard", "pakete")   # pakete: 08.12.2026 v6-Einkauf je Paket (639wd, werkstatt_v6.gd)       # mw-v6standard (07.12.2026): v6 ist der Standard, 5.x die ältere Version
+            "version_v5", "gehaeuse_standard", "pakete", "bom_gruppen")   # pakete: 08.12.2026 v6-Einkauf je Paket (639wd, werkstatt_v6.gd)       # mw-v6standard (07.12.2026): v6 ist der Standard, 5.x die ältere Version
 import re as _re
 ID_RE = _re.compile(r"^[a-z0-9_.\-:/#+%]*$")
 

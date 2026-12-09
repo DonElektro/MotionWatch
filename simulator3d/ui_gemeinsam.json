@@ -140,7 +140,7 @@
    },
    "pakete": [
     {"id": "basis", "names": {"de": "Basis", "en": "Basic", "fr": "Base", "it": "Base", "rm": "Basa"}, "desc": {"de": "Kopf + Wärmebild", "en": "Head + thermal camera", "fr": "Tête + caméra thermique", "it": "Testa + termocamera", "rm": "Chau + camera termica"}},
-    {"id": "komplett", "names": {"de": "Komplett", "en": "Complete", "fr": "Complet", "it": "Completo", "rm": "Cumplet"}, "desc": {"de": "v5.2 mit Weitwinkel, Ton, Sensoren", "en": "v5.2 with wide angle, sound, sensors", "fr": "v5.2 avec grand angle, son, capteurs", "it": "v5.2 con grandangolo, audio, sensori", "rm": "v5.2 cun grond angul, tun, sensurs"}},
+    {"id": "komplett", "names": {"de": "Komplett", "en": "Complete", "fr": "Complet", "it": "Completo", "rm": "Cumplet"}, "desc": {"de": "mit Weitwinkel, Ton, Sensoren", "en": "with wide angle, sound, sensors", "fr": "avec grand angle, son, capteurs", "it": "con grandangolo, audio, sensori", "rm": "cun grond angul, tun, sensurs"}},
     {"id": "autark", "names": {"de": "Autark", "en": "Self-sufficient", "fr": "Autonome", "it": "Autonomo", "rm": "Autarc"}, "desc": {"de": "mit Akku und Ladequelle", "en": "with battery and charging source", "fr": "avec batterie et source de recharge", "it": "con batteria e fonte di ricarica", "rm": "cun accu e funtauna da chargiar"}}
    ]
   },
@@ -214,7 +214,7 @@
   "ups": {"order": 160, "names": {"de": "USV", "en": "UPS", "fr": "ASI", "it": "UPS", "rm": "UPS"}, "keys": ["ups_*"]},
   "scanrange": {"order": 170, "names": {"de": "Schwenkbereich", "en": "Pan range", "fr": "Plage de pivotement", "it": "Campo di rotazione", "rm": "Champ da rotaziun"}, "keys": ["refscan_pan_*", "refscan_tilt_*"]},
   "tips": {"order": 180, "names": {"de": "Tipps & Rundgänge", "en": "Tips & tours", "fr": "Astuces et visites", "it": "Consigli e giri", "rm": "Cussegls e visitas"}, "keys": ["tours_auto", "tip_of_day", "tips_level", "tips_cards"]},
-  "ntfy": {"order": 190, "names": {"de": "ntfy", "en": "ntfy", "fr": "ntfy", "it": "ntfy", "rm": "ntfy"}, "keys": ["notify_url"]},
+  "ntfy": {"order": 190, "names": {"de": "ntfy", "en": "ntfy", "fr": "ntfy", "it": "ntfy", "rm": "ntfy"}, "keys": ["notify_url", "ntfy_topic*"]},
   "telegram": {"order": 200, "names": {"de": "Telegram", "en": "Telegram", "fr": "Telegram", "it": "Telegram", "rm": "Telegram"}, "keys": ["telegram_*"]},
   "pushover": {"order": 210, "names": {"de": "Pushover", "en": "Pushover", "fr": "Pushover", "it": "Pushover", "rm": "Pushover"}, "keys": ["pushover_*"]},
   "email": {"order": 220, "names": {"de": "E-Mail", "en": "E-mail", "fr": "E-mail", "it": "E-mail", "rm": "E-mail"}, "keys": ["email_*"]},

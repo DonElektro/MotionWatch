@@ -1,6 +1,6 @@
 {
  "_hinweis": "Eine Quelle für die Texte zum Gehäuse (ab 6.0.0: v6 ist der Standard, siehe «gehaeuse_standard»; die v6-Daten stehen in simulator3d/inhalte/gehaeuse/v6_beta.json): hier Teile, Materialliste (Menge, Bezeichnung) und Montageschritte des älteren Gehäuses 5.x (v5.1 / v5.2 / v5.3, Stand «version_v5») und alles, was v6 und 5.x teilen, in de / en / fr / it / rm (ein einzelner Text = in allen Sprachen gleich). werkzeuge/gehaeuse_bauen.py macht daraus simulator3d/scripts/werkstatt_daten.gd, die Übersetzungen in simulator3d/i18n/texte.json und quelle/639v_daten_gehaeuse.py. Ausführlich (mit Hinweisen und Bestellliste): Dokumente/Materialliste.md und Dokumente/LIESMICH_Montage_v5-1.md.",
- "version": "6.1.0",
+ "version": "6.1.1",
  "version_v5": "5.4.1",
  "stand": "07.12.2026",
  "gehaeuse_standard": {
@@ -44,25 +44,25 @@
  },
  "bom_gruppen": {
   "rechner": {
-   "de": "Rechner & Kameras",
-   "en": "Computer & cameras",
-   "fr": "Ordinateur et caméras",
-   "it": "Computer e fotocamere",
-   "rm": "Computer e cameras"
+   "de": "Rechner",
+   "en": "Computer",
+   "fr": "Ordinateur",
+   "it": "Computer",
+   "rm": "Computer"
   },
   "kopf": {
-   "de": "Schwenk-/Neigekopf",
-   "en": "Pan/tilt head",
-   "fr": "Tête pan/tilt",
-   "it": "Testa pan/tilt",
-   "rm": "Chau pan/tilt"
+   "de": "Kopf: Kameras, Schwenken / Neigen",
+   "en": "Head: cameras, pan / tilt",
+   "fr": "Tête : caméras, pan / tilt",
+   "it": "Testa: fotocamere, pan / tilt",
+   "rm": "Chau: cameras, pan / tilt"
   },
-  "strom": {
-   "de": "Strom",
-   "en": "Power",
-   "fr": "Courant",
-   "it": "Corrente",
-   "rm": "Current"
+  "vorne": {
+   "de": "Vorne im Unterteil: Weitwinkel-Kamera, IR-Modul, PIR",
+   "en": "Front of the lower part: wide-angle camera, IR module, PIR",
+   "fr": "Avant de la partie inférieure : caméra grand angle, module IR, PIR",
+   "it": "Davanti nella parte inferiore: fotocamera grandangolare, modulo IR, PIR",
+   "rm": "Davant en la part sut: camera da gronda vista, modul IR, PIR"
   },
   "licht": {
    "de": "Licht an der Gabel",
@@ -70,6 +70,13 @@
    "fr": "Lumière sur la fourche",
    "it": "Luce sulla forcella",
    "rm": "Glisch vi da la furtga"
+  },
+  "strom": {
+   "de": "Strom",
+   "en": "Power",
+   "fr": "Courant",
+   "it": "Corrente",
+   "rm": "Current"
   },
   "audio": {
    "de": "Audio",
@@ -91,6 +98,20 @@
    "fr": "Câbles, impression, secours",
    "it": "Cavi, stampa, emergenza",
    "rm": "Cabels, stampa, urgenza"
+  },
+  "v6": {
+   "de": "Gehäuse: Lager, Schrauben, Einsätze, Dichtung",
+   "en": "Case: bearings, screws, inserts, seal",
+   "fr": "Boîtier : roulements, vis, inserts, joint",
+   "it": "Custodia: cuscinetti, viti, inserti, guarnizione",
+   "rm": "Chascha: cuschinets, scrauvas, inserts, guarnizun"
+  },
+  "befestigung": {
+   "de": "Befestigung (Stativ, Wand, Baum)",
+   "en": "Mounting (tripod, wall, tree)",
+   "fr": "Fixation (trépied, mur, arbre)",
+   "it": "Fissaggio (treppiede, muro, albero)",
+   "rm": "Fixaziun (stativ, paraid, planta)"
   },
   "neu51": {
    "de": "Neu in v5.1",
@@ -188,7 +209,7 @@
   },
   {
    "id": "cam",
-   "gruppe": "rechner",
+   "gruppe": "kopf",
    "menge": "1×",
    "name": "Camera Module 3 NoIR",
    "nr": "SC0873",
@@ -198,7 +219,7 @@
   },
   {
    "id": "camcable",
-   "gruppe": "rechner",
+   "gruppe": "kopf",
    "menge": "1×",
    "name": {
     "de": "Kamerakabel Pi 5, 500 mm (22→15-polig)",
@@ -214,7 +235,7 @@
   },
   {
    "id": "therm",
-   "gruppe": "rechner",
+   "gruppe": "kopf",
    "menge": "1×",
    "name": "Waveshare Thermal-90 Camera Module",
    "nr": "Waveshare SKU 31941",
@@ -794,7 +815,7 @@
   },
   {
    "id": "pir",
-   "gruppe": "sensor",
+   "gruppe": "vorne",
    "menge": "1×",
    "name": {
     "de": "Mini-PIR AS312",
@@ -875,7 +896,7 @@
   },
   {
    "id": "hub",
-   "gruppe": "neu51",
+   "gruppe": "audio",
    "menge": "1×",
    "name": {
     "de": "USB-Hub, 4 Anschlüsse, kompakt",
@@ -891,7 +912,7 @@
   },
   {
    "id": "ds18",
-   "gruppe": "neu51",
+   "gruppe": "sensor",
    "menge": "1×",
    "name": {
     "de": "Temperaturfühler DS18B20 wasserdicht",
@@ -914,7 +935,7 @@
   },
   {
    "id": "bme",
-   "gruppe": "neu51",
+   "gruppe": "sensor",
    "menge": "1×",
    "name": {
     "de": "Luftdrucksensor BME280",
@@ -930,7 +951,7 @@
   },
   {
    "id": "relay",
-   "gruppe": "neu51",
+   "gruppe": "sensor",
    "menge": "1×",
    "name": {
     "de": "Relaismodul 1-Kanal, 5 V",
@@ -946,7 +967,7 @@
   },
   {
    "id": "m12",
-   "gruppe": "neu51",
+   "gruppe": "sensor",
    "menge": "1×",
    "name": {
     "de": "Kabelverschraubung M12 (Relais-Ausgang)",
@@ -963,7 +984,7 @@
   },
   {
    "id": "ina",
-   "gruppe": "neu51",
+   "gruppe": "strom",
    "menge": "1×",
    "name": {
     "de": "Strommesser INA219 (optional, Solar)",
@@ -997,7 +1018,7 @@
   },
   {
    "id": "camwide",
-   "gruppe": "v52",
+   "gruppe": "vorne",
    "menge": "1×",
    "name": "Camera Module 3 Wide NoIR",
    "nr": "SC0874",
@@ -1008,7 +1029,7 @@
   },
   {
    "id": "irmod",
-   "gruppe": "v52",
+   "gruppe": "vorne",
    "menge": "1×",
    "name": {
     "de": "IR-LED-Modul 850 nm mit 120°-Linse (Ø ca. 18,8 mm, nachmessen)",
@@ -1032,7 +1053,7 @@
   },
   {
    "id": "m2",
-   "gruppe": "v52",
+   "gruppe": "vorne",
    "menge": "4×",
    "name": {
     "de": "Schraube M2 × 6, selbstschneidend (Weitwinkel-Kamera)",
@@ -1056,7 +1077,7 @@
   },
   {
    "id": "sdext",
-   "gruppe": "v52",
+   "gruppe": "rechner",
    "menge": "1×",
    "wenn": "v52",
    "name": {
@@ -1080,7 +1101,7 @@
   },
   {
    "id": "mosfet3",
-   "gruppe": "v52",
+   "gruppe": "vorne",
    "menge": "1×",
    "name": {
     "de": "3. MOSFET-Modul (AOD4184) für das IR-Modul 120° (bzw. die IR-LED 5 mm), Kanal 4",
@@ -1129,7 +1150,7 @@
   },
   {
    "id": "res_ir",
-   "gruppe": "v52",
+   "gruppe": "vorne",
    "menge": "1×",
    "name": {
     "de": "Vorwiderstand 2 W für das IR-Modul 120°",
@@ -1153,7 +1174,7 @@
   },
   {
    "id": "taster",
-   "gruppe": "v52",
+   "gruppe": "strom",
    "menge": "2×",
    "name": {
     "de": "Taster 12 mm, IP67",
@@ -1170,7 +1191,7 @@
   },
   {
    "id": "sled",
-   "gruppe": "v52",
+   "gruppe": "licht",
    "menge": "1×",
    "name": {
     "de": "RGB-LED 5 mm mit Diffusor «Blinki-Auge»",
@@ -1187,7 +1208,7 @@
   },
   {
    "id": "camcable2",
-   "gruppe": "v52",
+   "gruppe": "vorne",
    "menge": "1×",
    "name": {
     "de": "Kamerakabel Pi 5, 200 mm (CAM1)",
@@ -1401,7 +1422,7 @@
   },
   {
    "id": "insert",
-   "gruppe": "v53",
+   "gruppe": "v6",
    "menge": "12× (Pack 50–100)",
    "name": {
     "de": "Gewindeeinsätze M3 × 5,7 aus Messing (Heat-Set), z. B. ruthex RX-M3x5.7 – 6 Deckel, 2 Zwischenboden, 4 Akkuklappe; Bohrung Ø 4,0 nach Herstellerangabe",
@@ -1425,7 +1446,7 @@
   },
   {
    "id": "tripodscrew",
-   "gruppe": "v53",
+   "gruppe": "befestigung",
    "menge": "1×",
    "name": {
     "de": "Rändelschraube 1/4\"-20 × 16 mm (Halter → Stativmutter)",
@@ -1449,7 +1470,7 @@
   },
   {
    "id": "strap",
-   "gruppe": "v53",
+   "gruppe": "befestigung",
    "menge": "1×",
    "optional": true,
    "name": {
@@ -1474,7 +1495,7 @@
   },
   {
    "id": "wallscrew",
-   "gruppe": "v53",
+   "gruppe": "befestigung",
    "menge": "4×",
    "optional": true,
    "name": {
@@ -1499,14 +1520,14 @@
   },
   {
    "id": "ties",
-   "gruppe": "v53",
+   "gruppe": "kabel",
    "menge": "1 Pack",
    "name": {
-    "de": "Kabelbinder 2,5–3,6 mm (Zugentlastung an Kabelkamin, GX16, Relais)",
-    "en": "Cable ties 2.5–3.6 mm (strain relief at chimney, GX16, relay)",
-    "fr": "Colliers 2,5–3,6 mm (serre-câbles cheminée, GX16, relais)",
-    "it": "Fascette 2,5–3,6 mm (fermacavi camino, GX16, relè)",
-    "rm": "Ligiaders da cabels 2,5–3,6 mm (distensiun chamin, GX16, relais)"
+    "de": "Kabelbinder 2,5–3,6 mm (Zugentlastung der Kabel)",
+    "en": "Cable ties 2.5–3.6 mm (strain relief for the cables)",
+    "fr": "Colliers 2,5–3,6 mm (serre-câbles)",
+    "it": "Fascette 2,5–3,6 mm (fermacavi)",
+    "rm": "Ligiaders da cabels 2,5–3,6 mm (distensiun dals cabels)"
    },
    "nr": "≤ 3,6 mm",
    "preis": 3,
@@ -1523,7 +1544,7 @@
   },
   {
    "id": "ductfoam",
-   "gruppe": "v53",
+   "gruppe": "rechner",
    "menge": "1×",
    "name": {
     "de": "Moosgummi-Streifen 3 × 10 mm, selbstklebend (Luftkanal auf dem Kühler, Pad unter dem Deckel)",
@@ -4387,11 +4408,11 @@
    "rm": "Egliers da protecziun, lieu bain ventilà"
   },
   {
-   "de": "v5.3: Einschmelzspitze M3 für den Lötkolben (z. B. ruthex), 220–230 °C für PETG",
-   "en": "v5.3: heat-set tip M3 for the soldering iron (e.g. ruthex), 220–230 °C for PETG",
-   "fr": "v5.3 : panne d'insertion M3 pour le fer à souder (p. ex. ruthex), 220–230 °C pour le PETG",
-   "it": "v5.3: punta per inserti M3 per il saldatore (p. es. ruthex), 220–230 °C per il PETG",
-   "rm": "v5.3: piz per inserts M3 per il fier da lotar (p.ex. ruthex), 220–230 °C per PETG"
+   "de": "Einschmelzspitze M3 für den Lötkolben (z. B. ruthex), 220–230 °C für PETG",
+   "en": "Heat-set tip M3 for the soldering iron (e.g. ruthex), 220–230 °C for PETG",
+   "fr": "Panne d'insertion M3 pour le fer à souder (p. ex. ruthex), 220–230 °C pour le PETG",
+   "it": "Punta per inserti M3 per il saldatore (p. es. ruthex), 220–230 °C per il PETG",
+   "rm": "Piz per inserts M3 per il fier da lotar (p.ex. ruthex), 220–230 °C per PETG"
   }
  ],
  "schrauben": [
@@ -5085,11 +5106,11 @@
     },
     "wenn": "netz",
     "unklar": {
-     "de": "Variante ohne Akku ist im Gehäuse v5.1 nicht beschrieben (Vorschlag)",
-     "en": "the variant without battery is not described for case v5.1 (proposal)",
-     "fr": "la variante sans batterie n'est pas décrite pour le boîtier v5.1 (proposition)",
-     "it": "la variante senza batteria non è descritta per la custodia v5.1 (proposta)",
-     "rm": "la variante senza accu n'è betg descritta per la chascha v5.1 (proposta)"
+     "de": "Variante ohne Akku: Aufbau im Gehäuse nicht beschrieben (Vorschlag)",
+     "en": "variant without battery: layout in the case not described (proposal)",
+     "fr": "variante sans batterie : disposition dans le boîtier non décrite (proposition)",
+     "it": "variante senza batteria: disposizione nella custodia non descritta (proposta)",
+     "rm": "variante senza accu: disposiziun en la chascha betg descritta (proposta)"
     }
    },
    {
@@ -5161,11 +5182,11 @@
     "nach": "irled",
     "art": "pwm",
     "pins": {
-     "de": "Kanal 4 → 3. MOSFET-Modul (AOD4184, 1 Kanal) → 5 V über Vorwiderstand 2 W → IR-Modul 120° 850 nm («IR-Licht breit»); nur bei IR_TYP «5mm» (v52.py): 47 Ω / 0,5 W → IR-LED 5 mm (ca. 70 mA)",
-     "en": "channel 4 → 3rd MOSFET module (AOD4184, 1 channel) → 5 V through a series resistor 2 W → IR module 120° 850 nm («wide IR light»); only with IR_TYP «5mm» (v52.py): 47 Ω / 0.5 W → IR LED 5 mm (approx. 70 mA)",
-     "fr": "canal 4 → 3e module MOSFET (AOD4184, 1 canal) → 5 V par une résistance série 2 W → module IR 120° 850 nm («IR large») ; seulement avec IR_TYP «5mm» (v52.py) : 47 Ω / 0,5 W → LED IR 5 mm (env. 70 mA)",
-     "it": "canale 4 → 3° modulo MOSFET (AOD4184, 1 canale) → 5 V tramite resistenza in serie 2 W → modulo IR 120° 850 nm («IR ampio»); solo con IR_TYP «5mm» (v52.py): 47 Ω / 0,5 W → LED IR 5 mm (ca. 70 mA)",
-     "rm": "chanal 4 → 3. modul MOSFET (AOD4184, 1 chanal) → 5 V tras ina resistenza en seria 2 W → modul IR 120° 850 nm («glisch IR largia»); mo cun IR_TYP «5mm» (v52.py): 47 Ω / 0,5 W → LED IR 5 mm (ca. 70 mA)"
+     "de": "Kanal 4 → 3. MOSFET-Modul (AOD4184, 1 Kanal) → 5 V über Vorwiderstand 2 W → IR-Modul 120° 850 nm («IR-Licht breit»); nur bei IR_TYP «5mm»: 47 Ω / 0,5 W → IR-LED 5 mm (ca. 70 mA)",
+     "en": "channel 4 → 3rd MOSFET module (AOD4184, 1 channel) → 5 V through a series resistor 2 W → IR module 120° 850 nm («wide IR light»); only with IR_TYP «5mm»: 47 Ω / 0.5 W → IR LED 5 mm (approx. 70 mA)",
+     "fr": "canal 4 → 3e module MOSFET (AOD4184, 1 canal) → 5 V par une résistance série 2 W → module IR 120° 850 nm («IR large») ; seulement avec IR_TYP «5mm» : 47 Ω / 0,5 W → LED IR 5 mm (env. 70 mA)",
+     "it": "canale 4 → 3° modulo MOSFET (AOD4184, 1 canale) → 5 V tramite resistenza in serie 2 W → modulo IR 120° 850 nm («IR ampio»); solo con IR_TYP «5mm»: 47 Ω / 0,5 W → LED IR 5 mm (ca. 70 mA)",
+     "rm": "chanal 4 → 3. modul MOSFET (AOD4184, 1 chanal) → 5 V tras ina resistenza en seria 2 W → modul IR 120° 850 nm («glisch IR largia»); mo cun IR_TYP «5mm»: 47 Ω / 0,5 W → LED IR 5 mm (ca. 70 mA)"
     },
     "code": "weit_ir_ch",
     "wert": "4",
@@ -5310,11 +5331,11 @@
      "rm": "CAM0, cabel 22→15 pols 500 mm, contacts vers la platina"
     },
     "unklar": {
-     "de": "Anschluss CAM0 nur aus der Doku v5.2 abgeleitet (Weitwinkel = CAM1)",
-     "en": "port CAM0 only derived from the v5.2 docs (wide angle = CAM1)",
-     "fr": "port CAM0 seulement déduit de la doc v5.2 (grand-angle = CAM1)",
-     "it": "porta CAM0 dedotta solo dalla doc v5.2 (grandangolo = CAM1)",
-     "rm": "port CAM0 mo deducì da la documentaziun v5.2 (grondangul = CAM1)"
+     "de": "Anschluss CAM0 nur aus der Doku abgeleitet (Weitwinkel = CAM1)",
+     "en": "port CAM0 only derived from the docs (wide angle = CAM1)",
+     "fr": "port CAM0 seulement déduit de la doc (grand-angle = CAM1)",
+     "it": "porta CAM0 dedotta solo dalla doc (grandangolo = CAM1)",
+     "rm": "port CAM0 mo deducì da la documentaziun (grondangul = CAM1)"
     }
    },
    {
@@ -6072,7 +6093,8 @@
     "fr": "Éteindre, ouvrir la trappe en dessous (4 × M3), changer les accus – polarité comme dans le support, 4 accus identiques. Couvercle et Pi restent en place.",
     "it": "Spegnere, aprire lo sportello sotto (4 × M3), cambiare le batterie – polarità come nel portabatterie, 4 batterie uguali. Coperchio e Pi restano al loro posto.",
     "rm": "Stizzar, avrir la portina sut (4 × M3), midar ils accus – polaritad sco en il tegnider, 4 accus eguals. Viertgel e Pi restan en lur lieu."
-   }
+   },
+   "nicht_v6": true
   }
  ],
  "extra_schritte": [

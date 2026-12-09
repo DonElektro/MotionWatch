@@ -599,10 +599,15 @@ def geh6_pakete():
             r_ = e_.get("ersetzt")
             if r_ and r_ not in zi | xi:
                 continue
-            e_ = dict(e_, id="v6_" + e_["id"], gruppe="v6")
+            e_ = dict(e_, id="v6_" + e_["id"], gruppe=e_.get("gruppe") or "v6")   # 09.12.2026: v6-Zeilen in ihrer Gruppe
             (nx if e_.get("noch_offen") or (r_ and r_ in xi) else nz).append(e_)
-        z_ = [b_ for b_ in z_ if b_["id"] not in ohne] + nz
-        x_ = [b_ for b_ in x_ if b_["id"] not in ohne] + nx
+        an_stelle = lambda L_, N_: [y_ for b_ in L_ for y_ in [b_] + [n_ for n_ in N_ if n_.get("ersetzt") == b_["id"]]] + [
+            n_ for n_ in N_ if not n_.get("ersetzt") or n_["ersetzt"] not in {b_["id"] for b_ in L_}]   # 09.12.2026: an der Stelle des ersetzten Eintrags
+        z_, x_, nz, nx = an_stelle(z_, nz), an_stelle(x_, nx), [], []
+        gi = list(GEH_BAU.get("bom_gruppen") or {})       # 09.12.2026 (Besitzer): nach Gruppen geordnet (Rechner, Kopf, Vorne …)
+        so = lambda L_: sorted(L_, key=lambda b_: gi.index(b_.get("gruppe")) if b_.get("gruppe") in gi else len(gi))
+        z_ = so([b_ for b_ in z_ if b_["id"] not in ohne] + nz)
+        x_ = so([b_ for b_ in x_ if b_["id"] not in ohne] + nx)
         cut = lambda L_: [{k_: b_[k_] for k_ in keys if k_ in b_} for b_ in L_]
         out.append({"id": p_["id"], "name": p_.get("name"), "text": (GEH6_BETA.get("pakete_text") or {}).get(p_["id"]) or p_.get("text"),
                     "zeilen": cut(z_), "extras": cut(x_),
@@ -618,7 +623,7 @@ def geh6_std():
 def _geh_page_v6(*a, **k):                               # geh_page(off=…) (offline file) passes through; v6 stays out there
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "std": geh6_std(), "nur": geh6_nur(), "pak": geh6_pakete() if geh6_std() else [],
-            "grp6": {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"},
+            "grp6": (GEH_BAU.get("bom_gruppen") or {}).get("v6") or {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"},
             "de": {k_: DE.get(k_, k_) for k_ in GEH6_KEYS}}
     off = (a[0] if a else None) or k.get("off")
     js = GEH6_JS.replace("/*GEH6DATA*/null", "null" if off else J(data), 1)

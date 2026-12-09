@@ -63,7 +63,7 @@ details.px-adv>summary::before{content:"▸ ";}details.px-adv[open]>summary::bef
 (function () {
   try { const D = /*PXDE*/{}; Object.keys(D).forEach(k => { if (!(k in I18N.de)) I18N.de[k] = D[k]; }); } catch (e) {}   // 639a; existing texts stay
   const CH = {
-    ntfy: {ic: "📲", nm: "ntfy", keys: ["notify_url"]},
+    ntfy: {ic: "📲", nm: "ntfy", keys: ["notify_url", "ntfy_topics_on", "ntfy_topic_info", "ntfy_topic_geraet", "ntfy_topic_claude"]},   // 635d
     webpush: {ic: "🌐", nm: "Web push (this device)", keys: []},
     telegram: {ic: "✈️", nm: "Telegram", keys: ["telegram_token", "telegram_chat"]},
     pushover: {ic: "🔔", nm: "Pushover", keys: ["pushover_user", "pushover_token", "pushover_emergency"]},

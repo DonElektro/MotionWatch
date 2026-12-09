@@ -92,27 +92,64 @@ func pakete() -> Array:
 				continue
 			var e2: Dictionary = (e as Dictionary).duplicate()
 			e2["id"] = "v6_" + str(e["id"])
-			e2["gruppe"] = "v6"
+			e2["gruppe"] = str(e.get("gruppe", "v6"))       # 09.12.2026: v6-Zeilen in ihrer Gruppe (wie MoveEye 639wd)
 			if bool(e.get("noch_offen", false)) or (r != "" and r in xi):
 				nx.append(e2)
 			else:
 				nz.append(e2)
 		var z2 := []
-		for b in z:
+		for b in _an_stelle(z, nz):                     # 09.12.2026: v6-Zeile an der Stelle des ersetzten Eintrags
 			if not (b["id"] in ohne):
 				z2.append(b)
 		var x2 := []
-		for b in x:
+		for b in _an_stelle(x, nx):
 			if not (b["id"] in ohne):
 				x2.append(b)
-		z2.append_array(nz)
-		x2.append_array(nx)
+		z2 = _nach_gruppe(z2)                           # 09.12.2026 (Besitzer): nach Gruppen geordnet (Rechner, Kopf, Vorne …)
+		x2 = _nach_gruppe(x2)
 		var sum := 0.0
 		for b in z2:
 			sum += float(b.get("preis", 0.0))
 		out.append({"id": str(p.get("id", "")), "name": str(p.get("name", "")), "text": (D.get("pakete_text", {}) as Dictionary).get(str(p.get("id", "")), p.get("text", "")),
 			"zeilen": z2, "extras": x2, "summe": snappedf(sum, 0.01)})
 	return out
+
+
+func _an_stelle(L: Array, N: Array) -> Array:
+	"""the basic lines with each v6 line right after the line it replaces («ersetzt»), the others at the end"""
+	var out := []
+	var ids := []
+	for b in L:
+		ids.append(b["id"])
+		out.append(b)
+		for n in N:
+			if str(n.get("ersetzt", "")) == str(b["id"]):
+				out.append(n)
+	for n in N:
+		if not (str(n.get("ersetzt", "")) in ids):
+			out.append(n)
+	return out
+
+
+func _nach_gruppe(L: Array) -> Array:
+	"""stable sort by the order of bau.json «bom_gruppen» (like geh6_pakete in MoveEye and paket_zeilen in bausatz.py)"""
+	var gi: Array = (DATEN.BAU.get("bom_gruppen", {}) as Dictionary).keys()
+	var out := []
+	for k in gi + [""]:
+		for b in L:
+			var g := str(b.get("gruppe", ""))
+			if (k != "" and g == k) or (k == "" and not (g in gi)):
+				out.append(b)
+	return out
+
+
+func _gruppe_name(b: Dictionary) -> String:
+	"""the name of a line's group: bau.json «bom_gruppen» (5 languages), else the German name of the basic list"""
+	var G: Dictionary = DATEN.BAU.get("bom_gruppen", {})
+	var g := str(b.get("gruppe", ""))
+	if G.has(g):
+		return T.t(str(G[g])) if typeof(G[g]) == TYPE_STRING else tx(G[g])
+	return T.t("Gehäuse v6") if g == "v6" else T.t(str(b.get("grp", "")))
 
 
 func _bom(i: String) -> Dictionary:
@@ -502,7 +539,7 @@ func _einkauf_alle(pv: VBoxContainer) -> void:
 			pv.add_child(UI.heading(part[1]))
 		var grp := "-"
 		for b in P[part[0]]:
-			var gn: String = T.t("Gehäuse v6") if b["gruppe"] == "v6" else T.t(str(b.get("grp", "")))
+			var gn: String = _gruppe_name(b)
 			if gn != grp:
 				grp = gn
 				w._lbl(pv, gn, UI.TXT, true)

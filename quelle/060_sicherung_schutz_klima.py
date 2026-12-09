@@ -1067,8 +1067,8 @@ class Notifier:
         threading.Thread(target=self._dispatch, args=(payload, jpg, "tamper.jpg"), daemon=True).start()
         return True
 
-    def alert(self, title, text, frame=None):
-        """Urgent alarm with a custom title (extra sensors): like the sabotage alarm."""
+    def alert(self, title, text, frame=None, topic=""):
+        """Urgent alarm with a custom title (extra sensors): like the sabotage alarm. topic: ntfy topic (635d), empty = automatic"""
         if not (self.configured() and CFG["notify_on"]):
             return False
         jpg = None
@@ -1077,17 +1077,22 @@ class Notifier:
         pub = CFG["public_url"].strip().rstrip("/")
         payload = {"event": "tamper", "persons": 0, "time": datetime.now().isoformat(timespec="seconds"), "text": text, "info_title": title,
                    "snapshot": None, "rain": False, "wind": "", "source": STATE["source_label"], "link": pub + "/" if pub else ""}
+        if topic:
+            payload["topic"] = topic                     # 635d: Alarm / Info / Gerät / Claude
         threading.Thread(target=self._dispatch, args=(payload, jpg, "alarm.jpg"), daemon=True).start()
         return True
 
-    def info(self, text, link="", title="", jpg=None, fname="info.jpg"):
-        """Short information message (e.g. the new address of the page, the night report). Not limited by the alarm cooldown."""
+    def info(self, text, link="", title="", jpg=None, fname="info.jpg", topic=""):
+        """Short information message (e.g. the new address of the page, the night report). Not limited by the alarm cooldown.
+        topic: the ntfy topic (635d: "alarm" / "info" / "geraet" / "claude"), empty = sorted by title and text"""
         if not (self.configured() and CFG["notify_on"]):
             return False
         if jpg is None and push_kind({"event": "info", "text": text, "info_title": title}).get("pic"):
             jpg = push_frame_jpg(); fname = "info.jpg"     # 635b: «Protection off» with the current camera picture
         payload = {"event": "info", "persons": 0, "time": datetime.now().isoformat(timespec="seconds"), "text": text, "info_title": title,
                    "snapshot": None, "rain": False, "wind": "", "source": STATE["source_label"], "link": link}
+        if topic:
+            payload["topic"] = topic
         threading.Thread(target=self._dispatch, args=(payload, jpg, fname if jpg else ""), daemon=True).start()
         return True
 
@@ -1154,6 +1159,7 @@ class Notifier:
             except Exception as e:
                 msg = str(e).replace(secret, "***") if secret else str(e)
                 msg = msg.replace(CFG["notify_url"].strip(), _url_host(CFG["notify_url"])) if CFG["notify_url"].strip() else msg
+                msg = ntfy_mask(msg)                     # 635d: never the name of a topic in the log
                 STATE["notify_status"] = f"error: {msg}"[:200]
                 log_event("web", f"Notification failed (attempt {k_ + 1}/{tries}): {msg}"[:200])
                 try:
@@ -1177,10 +1183,10 @@ class Notifier:
         if kind == "telegram":
             return self._telegram(p, jpg, fname), "Telegram"
         if kind == "ntfy":
-            return self._ntfy(p, jpg, fname), "ntfy " + _url_host(CFG["notify_url"])
+            return self._ntfy(p, jpg, fname), "ntfy " + _url_host(CFG["notify_url"]) + ntfy_where(p)
         url = CFG["notify_url"].strip()
         if push_url_is_ntfy(url):                        # 635b: an ntfy address in the webhook card - as ntfy, not as JSON
-            return self._ntfy(p, jpg, fname), "ntfy " + _url_host(url)
+            return self._ntfy(p, jpg, fname), "ntfy " + _url_host(url) + ntfy_where(p)
         body_ = dict(p, title=self._title(p), text=self._text(p), info_title=self._title(p) if p.get("info_title") else "",
                      text_full=push_long(p), map=push_map(p))    # K2: the short form in «text», the complete text for own automations
         req = urllib.request.Request(url, data=json.dumps(body_, ensure_ascii=False).encode(),
@@ -1248,6 +1254,7 @@ class Notifier:
             for sec_ in (CFG["telegram_token"], CFG["pushover_token"], CFG["pushover_user"], CFG.get("email_password", ""), CFG["notify_url"].strip()):
                 if sec_ and isinstance(msg, str):
                     msg = msg.replace(sec_, "***")
+            msg = ntfy_mask(msg) if isinstance(msg, str) else msg      # 635d
             res.append({"ch": name, "ok": bool(ok), "msg": str(msg)[:160]})
         if self.main_configured():
             def main_():
@@ -1301,11 +1308,12 @@ class Notifier:
         text = self._text(p)
         if mp_:                                          # 635b: + a short line «📍 Open map» (in the header: one line, « · »)
             text += (" · " if jpg else "\n") + push_map_line()
+        url = ntfy_topic_url(p)                          # 635d: Alarm / Info / Gerät / Claude (switch off = notify_url as before)
         if jpg:
             h["Filename"] = fname; h["Message"] = _hdr(text); h["Content-Type"] = "image/jpeg"
-            req = urllib.request.Request(CFG["notify_url"].strip(), data=jpg, headers=h, method="PUT")
+            req = urllib.request.Request(url, data=jpg, headers=h, method="PUT")
         else:
-            req = urllib.request.Request(CFG["notify_url"].strip(), data=text.encode(), headers=h, method="POST")
+            req = urllib.request.Request(url, data=text.encode(), headers=h, method="POST")
         with urllib.request.urlopen(req, timeout=15) as r:
             return r.status
 

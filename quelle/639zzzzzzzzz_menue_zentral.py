@@ -359,6 +359,7 @@ MZ_ITEMS = [dict(zip(("key", "card", "kind", "label", "extra", "simple", "set", 
     ("claude_radio_on", "claude", "bool", "Radio", None, False, _mz_ccf("claude_radio_on"), "tools"),
     ("claude_ctl_on", "claude", "bool", "Control MoveEye", None, False, _mz_ccf("claude_ctl_on"), "tools"),
     ("claude_video_on", "claude", "bool", "Start videos (Gus / Robi)", None, False, _mz_ccf("claude_video_on"), "tools"),   # 639zzzzk_claude_zzzz_video
+    ("claude_pack_all", "claude", "bool", "Access to the whole backpack", None, False, _mz_ccf("claude_pack_all"), "tools"),   # 639zzzzk_claude_zzzzzzz_rucksack
     ("blinki_cloud_on", "cloud", "bool", "Use the cloud", None, False, _mz_blinki("blinki_cloud_on"), ""),
     ("blinki_cloud_fmt", "cloud", "enum", "Format", [("openai", "OpenAI-compatible"), ("anthropic", "Anthropic Messages")], False,
      _mz_blinki("blinki_cloud_fmt"), ""),

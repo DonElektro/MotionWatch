@@ -391,12 +391,13 @@ def teil_b(datei, tmp):
         html = get("/")
         ok('getElementById("pp-push")' in html and "pp-pop" in html, "Live-Seite: Glocken-Menü im Kopf-Skript")
         ok('pp.id = "pp-push"' in get("/protect"), "Schutz-Seite: Platz unter «Wann» (531a)")
+        # 635d (ntfy-Themen, ab Werk an): «Mitteilungen wieder an» ist ein Hinweis -> Thema «…-info»
         for _i in range(90):
             if any("wieder an" in g[1].get("title", "") for g in Fake.got):
                 break
             time.sleep(1)
         m = [g for g in Fake.got if "wieder an" in g[1].get("title", "")]
-        ok(bool(m) and m[0][0] == "/fake-thema" and "3 Alarme" in m[0][2].decode("utf-8", "replace"),
+        ok(bool(m) and m[0][0] == "/fake-thema-info" and "3 Alarme" in m[0][2].decode("utf-8", "replace"),
            "nach Ablauf beim Schein-ntfy: %s" % str(m and (m[0][1].get("title"), m[0][2].decode()[:60])))
         d = json.loads(get("/api/pushpause?lang=de"))
         ok(not d.get("on"), "danach: keine Pause")
