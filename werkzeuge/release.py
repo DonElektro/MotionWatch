@@ -107,14 +107,16 @@ def stand_aus(dateien):
 def spuren_pruefen(inhalt, main, geh_pub, wunsch="auto", mehrere=False):
     """-> (spuren, vorstufe, probleme). spuren = what this content would publish; probleme = red (one version in flight)"""
     probleme, spuren = [], []
-    if inhalt["app"] and inhalt["app"] not in inhalt["signiert"]:
+    signiert = set(inhalt["signiert"]) | set(main["signiert"])        # published = signed in the content OR already on main
+    sim_pub = max(inhalt["sim_signiert"], main["sim_signiert"], key=vkey)
+    if inhalt["app"] and inhalt["app"] not in signiert:
         spuren.append("mw")
-    if inhalt["sim"] and vkey(inhalt["sim"]) > vkey(inhalt["sim_signiert"]):
+    if inhalt["sim"] and vkey(inhalt["sim"]) > vkey(sim_pub):
         spuren.append("sim")
     if inhalt["geh"] and (not geh_pub or vkey(inhalt["geh"]) > vkey(geh_pub)):
         spuren.append("geh")
     # «Nur eine Version unterwegs» (Besitzer 09.12.2026 17:30): erst veröffentlichen, dann die nächste Version bauen lassen
-    extra = [v for v in inhalt["mw_dateien"] if v not in inhalt["signiert"] and v != inhalt["app"]]
+    extra = [v for v in inhalt["mw_dateien"] if v not in signiert and v != inhalt["app"]]
     if extra:
         probleme.append("zweite unsignierte MoveEye-Datei im Inhalt: %s (neben APP_VERSION %s) – nur eine Version unterwegs"
                         % (", ".join(extra), inhalt["app"]))

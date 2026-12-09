@@ -380,6 +380,9 @@ def t_reine_teile():
     assert release.spuren_pruefen(i, leer, "1.0", "sim")[2], "--spur passt nicht"
     assert release.spuren_pruefen(leer, leer, "1.0")[2], "nichts zu veröffentlichen"
     assert release.spuren_pruefen(leer, leer, "1.0", "keine") == ([], False, [])
+    alt = dict(leer, app="1.1.0", signiert=["1.0.0"], mw_dateien=["1.0.0", "1.1.0"])     # a branch from before the signing on main
+    assert release.spuren_pruefen(alt, dict(leer, app="1.1.0", signiert=["1.0.0", "1.1.0"]), "1.0", "keine") == ([], False, []), \
+        "schon auf main signiert = keine neue Nummer"
     s, v, p = release.spuren_pruefen(dict(i, vorstufe="1.1.0"), leer, "1.0")
     assert v and not p
     assert release.spuren_pruefen(dict(i, vorstufe="1.2.0"), leer, "1.0")[2]
