@@ -494,10 +494,6 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
-NEU IN 3.95.0
-3.95.0: Werkstatt Gehäuse v6 mit der Transport-Haube (Teile 34 Haube, 35 Stopfen, 36 TPU-Streifen; Gummiband in der Mitte, Laschen übers Regendach) und dem Halter «hinten» (Teil 37, neuer Standard; «seitlich» 18 bleibt wählbar), beide noch nicht erprobt (wie MoveEye 4.65.0 / Gehäuse 6.2.0); zwei Knöpfe «Haube» und «Halterung» unter «Ansicht» blenden die Haube und den Halter hinten ein oder aus, beim Öffnen sind beide aus.
-So testest du: Werkstatt öffnen → Haube und Halter fehlen; «Haube» antippen → Haube mit Stopfen erscheint (Knopf blau), «Halterung» → Halter hinten; Montage-Schritt 18 zeigt die Haube auch ohne Knopf, Schritt 19 den Halter hinten; Teile → 18 «im 3D zeigen» zeigt den seitlichen Halter.
-
 NEU IN 3.94.0
 3.94.0: Nur noch Gehäuse v6 (wie MoveEye 4.53.0 / Gehäuse 6.1.0): «Bauen» und «Mein Bau» bieten 5.4 nicht mehr an, eine gemerkte 5.4 wird v6; Einkauf als vollständige v6-Liste mit Paket-Wahl und Gesamtpreis.
 So testest du: Werkstatt → keine Auswahl 5.4 mehr; Einkauf → Paket wählen, Gesamtpreis unten.
