@@ -1,22 +1,27 @@
-OK      dicht und geschlossen (77724 Dreiecke)
-OK      Bauraum X2D 230 × 249: Teil 164.0 × 233.9 × 102.0 mm
+OK      dicht und geschlossen (104382 Dreiecke)
+OK      Bauraum X2D 230 × 249: Teil 164.0 × 243.1 × 102.0 mm
 OK      tub: keine Kollision (kleinster Abstand 1.03 mm, Berührung bis 0.00 mm durch das vereinfachte Modell)
 OK      lid: keine Kollision (kleinster Abstand 18.29 mm, Berührung bis 0.00 mm durch das vereinfachte Modell)
-OK      feet: keine Kollision (kleinster Abstand 0.00 mm, Berührung bis 0.31 mm durch das vereinfachte Modell)
+OK      feet: keine Kollision (kleinster Abstand 0.01 mm, Berührung bis 0.57 mm durch das vereinfachte Modell)
 OK      Füsse stehen auf dem Muldenboden (z -157.32)
 OK      Rand: Luft zum Unterteil mindestens 1.02 mm (Rand 10 mm hoch, bis z -144.3)
 OK      Schwenken 360°: bewegte Teile bis Radius 64.3 mm, Platte innen bei 155.0 mm (Luft 90.7)
 OK      Transport-Haube passt mit Halter: gemeinsames Volumen 0.000 mm³, kleinster Abstand 12.3 mm
-OK      Baum Ø15 cm: berührt innen_links, innen_rechts; Platte frei 4.5 mm; Spalt Auflagen aussen 17.3 / innen 0.0 mm
-OK      Baum Ø30 cm: berührt innen_links, innen_rechts; Platte frei 9.9 mm; Spalt Auflagen aussen 3.8 / innen 0.0 mm
-OK      Baum Ø40 cm: berührt aussen_links, aussen_rechts, innen_links, innen_rechts; Platte frei 11.2 mm; Spalt Auflagen aussen 0.0 / innen 0.0 mm
-OK      Baum Ø50 cm: berührt aussen_links, aussen_rechts; Platte frei 14.4 mm; Spalt Auflagen aussen 0.0 / innen 2.4 mm
-OK      Wand (flach): berührt aussen_links, aussen_rechts; Platte frei 26.4 mm; Spalt Auflagen aussen 0.0 / innen 11.4 mm
-OK      Überhang > 45° ohne Stützen: Fenster-Brücke 461 mm² (100 mm Spannweite, Unterseite unsichtbar), Schlitz-Bögen 49 mm², übrige 22 mm² (Rundungs-Unterseiten)
+OK      Baum Ø15 cm: berührt innen_links, innen_rechts; Platte frei 5.3 mm; Spalt Auflagen aussen 12.6 / innen 0.0 mm
+OK      Baum Ø30 cm: berührt innen_links, innen_rechts; Platte frei 17.8 mm; Spalt Auflagen aussen 2.6 / innen -0.0 mm
+OK      Baum Ø40 cm: berührt aussen_links, aussen_rechts, innen_links, innen_rechts; Platte frei 20.4 mm; Spalt Auflagen aussen 0.0 / innen 0.0 mm
+OK      Baum Ø50 cm: berührt aussen_links, aussen_rechts; Platte frei 23.6 mm; Spalt Auflagen aussen 0.0 / innen 1.6 mm
+OK      Wand (flach): berührt aussen_links, aussen_rechts; Platte frei 35.6 mm; Spalt Auflagen aussen 0.0 / innen 7.6 mm
+OK      Überhang > 45° ohne Stützen: Fenster-Brücke 457 mm² (100 mm Spannweite, Unterseite unsichtbar), Rinne 1607 mm² (Brücke ca. 10 mm), Schlitz-Bögen 46 mm², übrige 111 mm² (Rundungen an Spitzen / Bögen)
 OK      vorne: Halter nur bis z -144.3 (tiefste Öffnung vorne z -96)
 OK      Lüftung links (x -68,6, z -111 … -91) frei bis x -100
 OK      Lüftung rechts mit Regendach (z -86 … -71) frei bis x 100
-OK      Bohrfläche x -62 … -2, z -113.3 … -73.3 liegt im Fenster x -70 … 30, z -121.3 … -73.3
-OK      Festigkeit grob (1,2 kg × 5 = 59 N): Biegung Strebe 0.24 MPa, Schub quer zu den Schichten 0.036 MPa (ASA ca. 35 / 15 MPa); Spannset muss 129 N halten (beide Seiten zusammen, Faktor 5 drin)
-Masse: {"aussen_mm": [164.0, 233.9, 102.0], "volumen_cm3": 373.4, "gramm_voll_asa": 400, "gramm_druck_asa_ca": 281, "bett": [-82.0, 82.0, -187.4, 46.5]}
+INFO    Bohrfläche x -62 … -2, z -113.3 … -73.3: 80 % im Fenster x -50 … 50, z -121.3 … -73.3; hinter Material: x -62 … -50 (12 × 40 mm)
+OK      Fenster mittig (x -50 … 50), 100 × 48
+OK      Band y -46 … -34: an der Seite nichts ausser dem Rand (aussen x 72.6, Strebe endet bei y -51)
+OK      Band unter dem Boden in der Rinne (1.2 tief, 12 mm breit, über die ganze Breite, Boden darüber voll)
+OK      Führungsleisten aussen an beiden Seiten, 2.0 mm hoch
+OK      symmetrisch zu x = 0 bis auf die Bodenlöcher (Lautsprecher, DS18B20, Stativ): Unterschied 4.6 cm³
+OK      Festigkeit grob (1,2 kg × 5 = 59 N): Biegung Strebe 0.24 MPa, Schub quer zu den Schichten 0.036 MPa (ASA ca. 35 / 15 MPa); Spannset muss 141 N halten (beide Seiten zusammen, Faktor 5 drin)
+Masse: {"aussen_mm": [164.0, 243.1, 102.0], "volumen_cm3": 354.6, "gramm_voll_asa": 379, "gramm_druck_asa_ca": 279, "bett": [-82.0, 82.0, -196.6, 46.5]}
 FERTIG: 0 Fehler

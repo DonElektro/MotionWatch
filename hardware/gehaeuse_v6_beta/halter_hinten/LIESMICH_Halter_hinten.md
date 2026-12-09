@@ -24,24 +24,36 @@ Bilder). Neu erzeugen: `python3 halter_hinten.py --bilder`, prüfen: `python3 ha
 
 ## Masse
 
-- Aussen 164 × 234 × 102 mm (passt auf die X2D, 230 × 249; das Teil liegt mit 234 mm in der langen Richtung)
-- Volumen 373 cm³ → voll gedruckt ca. 400 g ASA; mit 4 Wänden und 25 % Füllung **ca. 280 g** (grob geschätzt), Druckzeit grob 12–15 h
+- Aussen 164 × 243 × 102 mm (passt auf die X2D, 230 × 249; das Teil liegt mit 243 mm in der langen Richtung – 6 mm Luft)
+- Volumen 355 cm³ → voll gedruckt ca. 380 g ASA; mit 4 Wänden und 25 % Füllung **ca. 280 g** nach meiner groben Formel.
+  Dieselbe Formel ergibt für Teil 18 148 g (angegeben 128 g) → vergleichbar **ca. 240 g**. Die Aussparungen in den Streben
+  sparen ca. 50 g; die tieferen Auflagen (Entscheid «B») kosten ca. 25 g mehr.
+- **Symmetrisch** zu x = 0 – nur die Löcher im Boden (Lautsprecher, DS18B20, Stativschraube) folgen dem Gerät.
 - Wanne: Boden 5 mm, **Rand 10 mm** rundum, 1 mm Luft zum Unterteil, 4 Mulden für die Füsse (Ø14,8, 3 tief)
 - **Platte** 6 mm, 32 mm hinter der Rückwand (Spalt), oben bündig mit dem Deckel (z −57,3) – die Transport-Haube passt weiter
-- **Fenster 100 × 48** (Ecken R5), darüber **16 mm Steg**, darunter 38 mm; die Bohrfläche (60 × 40, hinten links) liegt ganz darin
-- **Streben 50° zur Platte**, 8 mm dick, nach hinten verlängert = **zwei Auflagen am Baum** (26 mm hinter der Platte)
-- **Zwei innere Auflagen**, 80 mm auseinander, **15 mm hoch** (die linke ist am Fenster unterbrochen)
+- **Fenster 100 × 48 mittig** (x −50 … +50, Ecken R5), darüber **16 mm Steg**, darunter 38 mm.
+  Von der Bohrfläche (60 × 40, x −62 … −2) liegen **80 % im Fenster**; der linke Streifen **x −62 … −50 (12 × 40 mm)**
+  liegt hinter der Platte bzw. der linken inneren Auflage – dort nur Teile bohren, die nicht weiter als ca. 29 mm herausragen
+  (Spalt), oder die Buchsen weiter rechts setzen.
+- **Streben 50° zur Platte**, 8 mm dick, mit **Aussparungen** (Rahmen 7 mm, Decken 45°), nach hinten verlängert =
+  **zwei Auflagen am Baum** (36 mm hinter der Platte, auch die Auflage hat ein Fenster mit Spitzdach)
+- **Zwei innere Auflagen** bei x ±56, **28 mm hoch**, auf ganzer Höhe durchgehend
 - **Schlitze 38 × 5** (runde Enden) für das Spannset 35 mm – je einer in der linken und rechten Strebe, direkt vor der Platte
 - **4 Ablauflöcher Ø6** in den Ecken der Wanne (schneiden je eine Mulde an: auch dort kein Wasser); im Spalt ist der Boden offen
+- **Gummiband der Haube** (10 mm) quer bei **y −40** (Mitte der Haube): aussen an der Wanne je **zwei Leisten** (2 mm hoch,
+  12 mm Platz dazwischen), unter dem Boden eine **Rinne** 12 × 1,2 mm quer über die ganze Breite. Die Streben enden vorne
+  bei y −51, damit das Band frei am Rand hinunterläuft (keine Aussparung im Bandbereich).
 - Wie Teil 18: Loch für die Schraube 1/4" in die Stativmutter, Loch Ø42 unter dem Lautsprecher, Öffnung unter dem DS18B20
-- Rundungen: Aussenkanten R3 (Rand R1,4), Innenecken R2, Fensterecken R5, Schlitze / Löcher rund, auf dem Druckbett Fase 0,6
+- Rundungen: Aussenkanten R3 (Rand R1,4, Leisten R0,7), Innenecken R2, Fensterecken R5, Schlitze / Löcher rund, auf dem
+  Druckbett Fase 0,6
 
 ## Drucken
 
 - **ASA** (draussen, Sonne), 4 Wände, 25 % Füllung, Schicht 0,2. PETG geht auch, wird in der Sonne aber eher weich.
 - Liegt so, wie es am Baum hängt: **Boden auf dem Bett, keine Stützen.**
-- Brücke: die Oberkante des Fensters ist eine **Brücke von 100 mm** (ca. 460 mm²). Sie darf etwas durchhängen – die Unterseite
-  sieht man nicht. Sonst nur die Bögen oben in den Schlitzen (R2,5) und Rundungs-Unterseiten (ca. 70 mm²).
+- Brücken: die Oberkante des Fensters (**100 mm**, ca. 460 mm²; darf etwas durchhängen, die Unterseite sieht man nicht) und
+  die Decke der Rinne unter dem Boden (ca. 10 mm breit). Sonst nur die Bögen oben in den Schlitzen (R2,5) und
+  Rundungs-Spitzen (ca. 160 mm²). Die Aussparungen in den Streben haben Decken mit 45° bzw. ein Spitzdach.
 - Teil 18 ist in v6 mit PETG angegeben; für draussen ist ASA besser (beide Halter).
 
 ## Montage am Baum
@@ -51,10 +63,13 @@ Bilder). Neu erzeugen: `python3 halter_hinten.py --bilder`, prüfen: `python3 ha
    zwischen Platte und Gerät fädeln: Gurtweg = um den Stamm → Schlitz links → **im Spalt quer** → Schlitz rechts → um den Stamm.
 3. Halter an den Stamm ziehen, bis die Auflagen satt anliegen. Dünne Bäume (Ø15–30 cm) liegen auf den **inneren** Auflagen,
    dicke (Ø50 cm, Wand) auf den **äusseren**, bei ca. Ø40 cm liegen alle vier an. Die Platte berührt den Baum nie
-   (gerechnet: mindestens 4,5 mm Luft bei Ø15 cm).
+   (gerechnet: Ø15 cm 5,3 mm Luft, Ø30 17,8, Ø50 23,6, Wand 35,6 mm).
 4. Gerät von oben in die Wanne stellen: die vier Füsse fallen in die Mulden. Wie bei Teil 18 von unten die Schraube 1/4"
    durch den Boden in die Stativmutter drehen (Boden gleich dick wie bei Teil 18: 5 mm → dieselbe Schraube).
-5. Kabel aus der Rückwand (Bohrfläche) gehen durch den Spalt nach oben oder durchs Fenster. Stecker dürfen bis ca. 29 mm
+5. Transport: Haube aufsetzen, Gummiband (10 mm) quer über die Mitte der Haube, an beiden Seiten zwischen den Leisten hinunter
+   und unten durch die Rinne – so halten Haube, Gerät und Halter zusammen. Das Band liegt dabei auch über den beiden
+   Lüftungs-Regendächern an den Seiten (nur beim Transport).
+6. Kabel aus der Rückwand (Bohrfläche) gehen durch den Spalt nach oben oder durchs Fenster. Stecker dürfen bis ca. 29 mm
    aus der Rückwand ragen (dort liegt der Gurt).
 
 ![Gurtweg](Halter_hinten_4_Gurtweg.png)
@@ -71,7 +86,8 @@ Nichts Neues nötig – die Grenzen stehen schon in den Einstellungen: **Einstel
 ## So testest du
 
 1. Nur den Halter drucken (ASA, ohne Stützen) und die Brücke oben am Fenster anschauen.
-2. Gerät ohne Schraube in die Wanne stellen: Füsse in den Mulden, rundum ca. 1 mm Luft, nichts klemmt; Haube aufsetzen – passt sie?
+2. Gerät ohne Schraube in die Wanne stellen: Füsse in den Mulden, rundum ca. 1 mm Luft, nichts klemmt; Haube aufsetzen und
+   das Gummiband durch Leisten und Rinne legen – hält alles zusammen, rutscht das Band nicht weg?
 3. Mit dem Spannset an einen Baum (oder Pfosten) ziehen: liegt er nur auf den Auflagen? Am Gerät rütteln – wackelt es?
 4. In MoveEye Drehbereich 270 / Grenze 135 einstellen und ganz nach links / rechts schwenken: sieht die Kamera den Stamm?
    Bei Regen schräg montiert: läuft das Wasser aus den Ecken ab?
@@ -80,8 +96,10 @@ Nichts Neues nötig – die Grenzen stehen schon in den Einstellungen: **Einstel
 
 - Nichts gedruckt, nichts am Baum. Alle Werte gerechnet am vereinfachten 3D-Modell (gehaeuse_v6_beta.glb).
 - Brücke 100 mm in ASA (Durchhang), Passung der Mulden (Ø14,8 für Füsse Ø14), Rand 1 mm Luft.
-- Festigkeit nur grob: Gerät 1,2 kg (Schätzung ca. 1,0 kg) × 5 = 59 N → Biegung in der Strebe ca. 0,24 MPa, quer zu den
-  Schichten ca. 0,04 MPa (ASA ca. 35 / 15 MPa). Das Spannset muss gegen Kippen ca. 130 N halten (beide Seiten zusammen,
+- Festigkeit nur grob: Gerät 1,2 kg (Schätzung ca. 1,0 kg) × 5 = 59 N → Biegung in der Strebe an der Platte ca. 0,24 MPa,
+  im Bereich der Aussparung ca. 1,5 MPa, quer zu den Schichten ca. 0,04 MPa (ASA ca. 35 / 15 MPa). Das Spannset muss gegen
+  Kippen ca. 140 N halten (beide Seiten zusammen,
   Faktor 5 schon drin) – jede Ratsche schafft das. Wie fest man das Spannset anziehen darf, ist nicht geprüft.
+- Gummiband: Lage, Spannung und ob die 2-mm-Leisten reichen, nicht ausprobiert.
 - Wasser bei schräger Montage: nur die Lage der Löcher ist gerechnet, nicht ausprobiert.
 - Dass der Stamm bei Grenze 135° nicht ins Bild kommt: hängt vom Bildwinkel der Kamera ab – ausprobieren.

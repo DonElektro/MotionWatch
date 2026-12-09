@@ -9,7 +9,7 @@
   "fuellung": "25 %, 4",
   "stuetzen": false,
   "g": 280,
-  "h": 13.0,
+  "h": 14.0,
   "name": {
    "de": "Halter hinten (Baum / Wand, Rückwand zum Baum)",
    "en": "Rear holder (tree / wall, rear wall towards the tree)",
@@ -18,53 +18,86 @@
    "rm": "Tegnider davos (planta / paraid, paraid davos vers la planta)"
   },
   "liegt": {
-   "de": "Boden unten (wie am Baum); Fenster oben = Brücke 100 mm; ASA, nicht PLA",
-   "en": "floor down (as on the tree); top of the window = 100 mm bridge; ASA, not PLA",
-   "fr": "fond en bas (comme sur l'arbre) ; haut de la fenêtre = pont de 100 mm ; ASA, pas de PLA",
-   "it": "fondo in basso (come sull'albero); bordo superiore della finestra = ponte di 100 mm; ASA, non PLA",
-   "rm": "fund sut (sco vi da la planta); sura da la fanestra = punt da 100 mm; ASA, betg PLA"
+   "de": "Boden unten (wie am Baum); Brücken: Fenster oben 100 mm, Rinne unten 10 mm; ASA, nicht PLA",
+   "en": "floor down (as on the tree); bridges: top of the window 100 mm, groove underneath 10 mm; ASA, not PLA",
+   "fr": "fond en bas (comme sur l'arbre) ; ponts : haut de la fenêtre 100 mm, rainure dessous 10 mm ; ASA, pas de PLA",
+   "it": "fondo in basso (come sull'albero); ponti: bordo superiore della finestra 100 mm, scanalatura sotto 10 mm; ASA, non PLA",
+   "rm": "fund sut (sco vi da la planta); punts: sura da la fanestra 100 mm, chanal sut 10 mm; ASA, betg PLA"
   }
  },
- "platte": {"id": "H", "datei": "Platten/MoveEye_v6_Halter_hinten_Platte_H.3mf", "teile": ["22"], "material": "ASA"},
+ "platte": {
+  "id": "H",
+  "datei": "Platten/MoveEye_v6_Halter_hinten_Platte_H.3mf",
+  "teile": [
+   "22"
+  ],
+  "material": "ASA"
+ },
  "variante": {
   "id": "halter",
   "standard": "hinten",
   "werte": [
-   {"id": "hinten", "teil": "22",
-    "name": {"de": "hinten (Rückwand zum Baum, Standard)", "en": "rear (rear wall towards the tree, standard)",
-             "fr": "arrière (paroi arrière vers l'arbre, standard)", "it": "posteriore (parete posteriore verso l'albero, standard)",
-             "rm": "davos (paraid davos vers la planta, standard)"},
-    "text": {"de": "Der tote Bereich (90°) des Schwenkbereichs zeigt zum Stamm – die Kamera nutzt die übrigen 270°.",
-             "en": "The dead zone (90°) of the pan range points at the trunk – the camera uses the other 270°.",
-             "fr": "La zone morte (90°) de la plage de rotation est tournée vers le tronc – la caméra utilise les 270° restants.",
-             "it": "La zona morta (90°) del campo di brandeggio è rivolta al tronco – la fotocamera usa i restanti 270°.",
-             "rm": "La zona morta (90°) dal champ da sviar mussa vers il bist – la camera nizzegia ils ulteriurs 270°."}},
-   {"id": "seitlich", "teil": "18",
-    "name": {"de": "seitlich (Teil 18, wie bisher)", "en": "side (part 18, as before)", "fr": "latéral (pièce 18, comme avant)",
-             "it": "laterale (pezzo 18, come prima)", "rm": "lateral (part 18, sco fin ussa)"}}
+   {
+    "id": "hinten",
+    "teil": "22",
+    "name": {
+     "de": "hinten (Rückwand zum Baum, Standard)",
+     "en": "rear (rear wall towards the tree, standard)",
+     "fr": "arrière (paroi arrière vers l'arbre, standard)",
+     "it": "posteriore (parete posteriore verso l'albero, standard)",
+     "rm": "davos (paraid davos vers la planta, standard)"
+    },
+    "text": {
+     "de": "Der tote Bereich (90°) des Schwenkbereichs zeigt zum Stamm – die Kamera nutzt die übrigen 270°.",
+     "en": "The dead zone (90°) of the pan range points at the trunk – the camera uses the other 270°.",
+     "fr": "La zone morte (90°) de la plage de rotation est tournée vers le tronc – la caméra utilise les 270° restants.",
+     "it": "La zona morta (90°) del campo di brandeggio è rivolta al tronco – la fotocamera usa i restanti 270°.",
+     "rm": "La zona morta (90°) dal champ da sviar mussa vers il bist – la camera nizzegia ils ulteriurs 270°."
+    }
+   },
+   {
+    "id": "seitlich",
+    "teil": "18",
+    "name": {
+     "de": "seitlich (Teil 18, wie bisher)",
+     "en": "side (part 18, as before)",
+     "fr": "latéral (pièce 18, comme avant)",
+     "it": "laterale (pezzo 18, come prima)",
+     "rm": "lateral (part 18, sco fin ussa)"
+    }
+   }
   ]
  },
  "schritt": {
   "nr": "nach «Test» (bisher 17)",
-  "teile": ["halter_hinten"],
-  "titel": {"de": "Halter hinten am Baum", "en": "Rear holder on the tree", "fr": "Support arrière sur l'arbre",
-            "it": "Supporto posteriore sull'albero", "rm": "Tegnider davos vi da la planta"},
+  "teile": [
+   "halter_hinten"
+  ],
+  "titel": {
+   "de": "Halter hinten am Baum",
+   "en": "Rear holder on the tree",
+   "fr": "Support arrière sur l'arbre",
+   "it": "Supporto posteriore sull'albero",
+   "rm": "Tegnider davos vi da la planta"
+  },
   "text": {
-   "de": "Spannset 35 mm um den Stamm, beide Enden aussen an den Auflagen entlang durch die Schlitze der Streben, im Spalt zwischen Platte und Gerät quer; festziehen, bis die Auflagen anliegen. Gerät in die Wanne (Füsse in die Mulden), von unten Schraube 1/4\" in die Stativmutter. In MoveEye: Kamera / Servos › Drehbereich 270, Schwenk-Grenze 135, Mitte nach vorne.",
-   "en": "Ratchet strap 35 mm around the trunk, both ends along the outside of the pads through the slots in the struts, across in the gap between plate and device; tighten until the pads sit firmly. Device into the tray (feet into the recesses), 1/4\" screw from below into the tripod nut. In MoveEye: Camera / Servos › turning range 270, pan limit 135, middle facing forward.",
-   "fr": "Sangle à cliquet 35 mm autour du tronc, les deux bouts le long de l'extérieur des appuis à travers les fentes des entretoises, en travers dans l'espace entre plaque et appareil ; serrer jusqu'à ce que les appuis portent bien. Appareil dans le bac (pieds dans les creux), vis 1/4\" par le dessous dans l'écrou de trépied. Dans MoveEye : Caméra / servos › plage de rotation 270, limite panoramique 135, milieu vers l'avant.",
-   "it": "Cinghia a cricchetto 35 mm attorno al tronco, entrambe le estremità lungo l'esterno degli appoggi attraverso le fessure dei puntoni, di traverso nello spazio tra piastra e apparecchio; stringere finché gli appoggi aderiscono. Apparecchio nella vaschetta (piedini nelle conche), vite 1/4\" da sotto nel dado del treppiede. In MoveEye: Telecamera / servo › campo di rotazione 270, limite brandeggio 135, centro in avanti.",
-   "rm": "Tschinta da tensiun 35 mm enturn il bist, omadus fins ordaifer lung ils pozs tras las fessas dals sustegns, a travers en la fessa tranter platta ed apparat; trair, fin che ils pozs èn bain a la planta. Apparat en la vasca (peis en las fossas), da sut la stgaffa 1/4\" en la mutra dal stativ. En MoveEye: Camera / servos › champ da rotaziun 270, limita da panorama 135, center vers davant."
+   "de": "Spannset 35 mm um den Stamm, beide Enden aussen an den Auflagen entlang durch die Schlitze der Streben, im Spalt zwischen Platte und Gerät quer; festziehen, bis die Auflagen anliegen. Gerät in die Wanne (Füsse in die Mulden), von unten Schraube 1/4\" in die Stativmutter. In MoveEye: Kamera / Servos › Drehbereich 270, Schwenk-Grenze 135, Mitte nach vorne. Transport: Gummiband 10 mm quer über die Mitte der Haube, seitlich zwischen den Leisten, unten durch die Rinne.",
+   "en": "Ratchet strap 35 mm around the trunk, both ends along the outside of the pads through the slots in the struts, across in the gap between plate and device; tighten until the pads sit firmly. Device into the tray (feet into the recesses), 1/4\" screw from below into the tripod nut. In MoveEye: Camera / Servos › turning range 270, pan limit 135, middle facing forward. Transport: rubber band 10 mm across the middle of the cover, at the sides between the ridges, underneath through the groove.",
+   "fr": "Sangle à cliquet 35 mm autour du tronc, les deux bouts le long de l'extérieur des appuis à travers les fentes des entretoises, en travers dans l'espace entre plaque et appareil ; serrer jusqu'à ce que les appuis portent bien. Appareil dans le bac (pieds dans les creux), vis 1/4\" par le dessous dans l'écrou de trépied. Dans MoveEye : Caméra / servos › plage de rotation 270, limite panoramique 135, milieu vers l'avant. Transport : élastique 10 mm en travers du milieu du capot, sur les côtés entre les nervures, dessous dans la rainure.",
+   "it": "Cinghia a cricchetto 35 mm attorno al tronco, entrambe le estremità lungo l'esterno degli appoggi attraverso le fessure dei puntoni, di traverso nello spazio tra piastra e apparecchio; stringere finché gli appoggi aderiscono. Apparecchio nella vaschetta (piedini nelle conche), vite 1/4\" da sotto nel dado del treppiede. In MoveEye: Telecamera / servo › campo di rotazione 270, limite brandeggio 135, centro in avanti. Trasporto: elastico 10 mm di traverso al centro della calotta, ai lati tra le nervature, sotto nella scanalatura.",
+   "rm": "Tschinta da tensiun 35 mm enturn il bist, omadus fins ordaifer lung ils pozs tras las fessas dals sustegns, a travers en la fessa tranter platta ed apparat; trair, fin che ils pozs èn bain a la planta. Apparat en la vasca (peis en las fossas), da sut la stgaffa 1/4\" en la mutra dal stativ. En MoveEye: Camera / servos › champ da rotaziun 270, limita da panorama 135, center vers davant. Transport: bindel da gomma 10 mm a travers il center da la cuverta, da las varts tranter las listas, sut tras il chanal."
   }
  },
  "einkauf": {
   "id": "spannset35",
   "menge": "1",
-  "name": {"de": "Spannset 35 mm (Ratsche oder Klemmschloss), Länge je nach Baum (Ø50 cm → mind. 2 m)",
-           "en": "Ratchet strap 35 mm (ratchet or cam buckle), length to suit the tree (Ø50 cm → at least 2 m)",
-           "fr": "Sangle 35 mm (cliquet ou boucle à came), longueur selon l'arbre (Ø50 cm → au moins 2 m)",
-           "it": "Cinghia 35 mm (cricchetto o fibbia a camma), lunghezza secondo l'albero (Ø50 cm → almeno 2 m)",
-           "rm": "Tschinta 35 mm (cricchet u fibla), lunghezza tenor la planta (Ø50 cm → almain 2 m)"},
+  "name": {
+   "de": "Spannset 35 mm (Ratsche oder Klemmschloss), Länge je nach Baum (Ø50 cm → mind. 2 m)",
+   "en": "Ratchet strap 35 mm (ratchet or cam buckle), length to suit the tree (Ø50 cm → at least 2 m)",
+   "fr": "Sangle 35 mm (cliquet ou boucle à came), longueur selon l'arbre (Ø50 cm → au moins 2 m)",
+   "it": "Cinghia 35 mm (cricchetto o fibbia a camma), lunghezza secondo l'albero (Ø50 cm → almeno 2 m)",
+   "rm": "Tschinta 35 mm (cricchet u fibla), lunghezza tenor la planta (Ø50 cm → almain 2 m)"
+  },
   "_hinweis": "kein Preis / keine Bestellnummer gesucht – beim Einbinden ergänzen"
  },
  "hinweis_schwenk": {
@@ -74,5 +107,15 @@
   "it": "Campo di brandeggio: Impostazioni › Telecamera / servo › «Servo panoramica: campo di rotazione» 270 e «Limite brandeggio: gradi max. dal centro» 135 (campi esistenti pan_servo_range / pan_limit).",
   "rm": "Champ da sviar: Parameters › Camera / servos › «Servo da sviar: champ da rotaziun» 270 e «Limita da panorama: grads max. dal center» 135 (champs existents pan_servo_range / pan_limit)."
  },
- "masse": {"aussen_mm": [164.0, 233.9, 102.0], "volumen_cm3": 373.4, "g_voll_asa": 400, "g_druck_ca": 280}
+ "masse": {
+  "aussen_mm": [
+   164.0,
+   243.1,
+   102.0
+  ],
+  "volumen_cm3": 354.6,
+  "g_voll_asa": 379,
+  "g_druck_ca": 280,
+  "g_vergleichbar_teil18": 240
+ }
 }

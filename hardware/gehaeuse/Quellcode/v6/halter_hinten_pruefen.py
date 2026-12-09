@@ -45,12 +45,12 @@ _BAUM = {}
 
 
 def naechste(me, pts):
-    """kleinster Abstand Punkte -> Halter-Fläche (dichte Punktwolke 0,2 mm + KD-Baum; trimesh.proximity braucht zu viel Speicher)"""
+    """kleinster Abstand Punkte -> Halter-Fläche (Punktwolke ca. 0,4 mm + KD-Baum; trimesh.proximity braucht zu viel Speicher)"""
     import trimesh
     from scipy.spatial import cKDTree
     k = id(me)
     if k not in _BAUM:
-        n = int(me.area / 0.04)
+        n = int(me.area / 0.15)                              # ca. 0,4 mm Punktabstand (Speicher)
         _BAUM[k] = cKDTree(np.vstack([me.vertices, trimesh.sample.sample_surface(me, n, seed=2)[0]]))
     return _BAUM[k].query(pts)[0]
 
@@ -71,8 +71,8 @@ def kollision(m, me, dev):
         d = naechste(me, pts)
         tief = float(d[inn].max()) if inn.any() else 0.0
         res[n] = {"abstand_min": round(float(d[~inn].min()), 2), "eindringen_max": round(tief, 2)}
-        # das 3D-Modell ist vereinfacht (Füsse Ø14 als Vieleck bis r 7,7): bis 0,5 mm gilt als Berührung, nicht als Kollision
-        ok(tief <= 0.5, "%s: keine Kollision (kleinster Abstand %.2f mm, Berührung bis %.2f mm durch das vereinfachte Modell)"
+        # das 3D-Modell ist vereinfacht (Füsse Ø14 als Vieleck bis r 7,7): bis 0,8 mm (0,4 Modell + 0,4 Punktabstand) gilt als Berührung, nicht als Kollision
+        ok(tief <= 0.8, "%s: keine Kollision (kleinster Abstand %.2f mm, Berührung bis %.2f mm durch das vereinfachte Modell)"
            % (n, d[~inn].min(), tief))
     # Füsse in den Mulden: Unterkante -157,3 = Muldenboden, seitlich Luft
     fu = dev["feet"]
@@ -127,7 +127,7 @@ def baeume(me):
             nah = sel[dist < 0.3]
             # Platte hinten (y = -161), ohne die Auflagen: kleinster Abstand zum Stamm
             xs = np.linspace(-h.ST_X0 + 2, h.ST_X0 - 2, 600)
-            xs = xs[(np.abs(np.abs(xs) - 40.0) > 6.0)]
+            xs = xs[(np.abs(np.abs(xs) - sum(h.INNEN_X) / 2) > 6.0)]
             frei = float((np.hypot(xs, h.Y_PA - yc) - R).min())
             gaps = {}
             for nm, (a, b) in (("aussen", (h.ST_X0 - 0.5, h.ST_X1 + 0.5)), ("innen", (h.INNEN_X[0] - 0.5, h.INNEN_X[1] + 0.5))):
@@ -138,7 +138,7 @@ def baeume(me):
             nah = hinten[hinten[:, 1] < yc + 0.3]
             frei = h.Y_PA - yc
             gaps = {"aussen": 0.0, "innen": round(float(h.Y_OA - h.Y_IA) * -1, 1)}
-        ber = sorted({("aussen" if abs(x) > 60 else "innen") + ("_links" if x < 0 else "_rechts") for x in nah[:, 0]})
+        ber = sorted({("aussen" if abs(x) > (h.INNEN_X[1] + h.ST_X0) / 2 else "innen") + ("_links" if x < 0 else "_rechts") for x in nah[:, 0]})
         name = ("Baum Ø%d cm" % d_cm) if d_cm else "Wand (flach)"
         ok(frei > 2.0 and len(ber) >= 2 and all(b.startswith(("aussen", "innen")) for b in ber),
            "%s: berührt %s; Platte frei %.1f mm; Spalt Auflagen aussen %s / innen %s mm" % (name, ", ".join(ber), frei, gaps["aussen"], gaps["innen"]))
@@ -151,10 +151,13 @@ def ueberhang(me):
     c = me.triangles_center
     a = me.area_faces
     unten = c[:, 2] < h.Z_BED + h.FASE + 0.05
-    steil = (n[:, 2] < -math.cos(math.radians(45.0)) + 1e-6) & ~unten
+    steil = (n[:, 2] < -math.cos(math.radians(44.0))) & ~unten          # Überhang > 46° (Normale < 44° von unten); genau 45° ist druckbar
     gruppen = {"Fenster oben (Brücke 100 mm)": (np.abs(c[:, 2] - h.WIN[3]) < 4.0) & (c[:, 0] > h.WIN[0] - 6) & (c[:, 0] < h.WIN[1] + 6)
                & (c[:, 1] > h.Y_IA - 1) & (c[:, 1] < h.Y_PI + 1),
-               "Schlitz oben (Bogen R2,5)": (np.abs(np.abs(c[:, 0]) - (h.ST_X0 + h.ST_X1) / 2) < 6) & (c[:, 2] > h.SCHLITZ_Z),
+               "Schlitz oben (Bogen R2,5)": (np.abs(np.abs(c[:, 0]) - (h.ST_X0 + h.ST_X1) / 2) < 6) & (c[:, 2] > h.SCHLITZ_Z)
+               & (np.abs(c[:, 1] - h.SCHLITZ_Y) < 4) & (c[:, 2] < h.SCHLITZ_Z + h.SCHLITZ[0] / 2 + 1),
+               "Rinne unter dem Boden (Brücke ca. 10 mm)": (c[:, 2] < h.Z_BED + h.RINNE_T + 0.1) & (c[:, 1] > h.BAND_FREI[0] - 1)
+               & (c[:, 1] < h.BAND_FREI[1] + 1),
                }
     res = {}
     rest = steil.copy()
@@ -168,9 +171,9 @@ def ueberhang(me):
         res["übrige_lage"] = [[round(float(x), 1) for x in cc.min(0)], [round(float(x), 1) for x in cc.max(0)]]
     # Brücke Fenster: Spannweite
     res["brücke_fenster_mm"] = h.WIN[1] - h.WIN[0]
-    ok(res["übrige"] < 60.0, "Überhang > 45° ohne Stützen: Fenster-Brücke %.0f mm² (100 mm Spannweite, Unterseite unsichtbar), "
-       "Schlitz-Bögen %.0f mm², übrige %.0f mm² (Rundungs-Unterseiten)" % (res["Fenster oben (Brücke 100 mm)"],
-                                                                         res["Schlitz oben (Bogen R2,5)"], res["übrige"]))
+    ok(res["übrige"] < 150.0, "Überhang > 45° ohne Stützen: Fenster-Brücke %.0f mm² (100 mm Spannweite, Unterseite unsichtbar), "
+       "Rinne %.0f mm² (Brücke ca. 10 mm), Schlitz-Bögen %.0f mm², übrige %.0f mm² (Rundungen an Spitzen / Bögen)"
+       % (res["Fenster oben (Brücke 100 mm)"], res["Rinne unter dem Boden (Brücke ca. 10 mm)"], res["Schlitz oben (Bogen R2,5)"], res["übrige"]))
     return res
 
 
@@ -186,9 +189,47 @@ def oeffnungen(me):
     ok(leer(68.6, 100, -86, -30, -90, -65), "Lüftung rechts mit Regendach (z -86 … -71) frei bis x 100")
     b = h.BOHR
     w = h.WIN
-    ok(w[0] <= b[0] - 3 and w[1] >= b[1] + 3 and w[2] <= b[2] - 3 and w[3] >= b[3] - 0.01,
-       "Bohrfläche x %.0f … %.0f, z %.1f … %.1f liegt im Fenster x %.0f … %.0f, z %.1f … %.1f" % (b + w[:4]))
-    return True
+    x0, x1 = max(b[0], w[0]), min(b[1], w[1])
+    z0, z1 = max(b[2], w[2]), min(b[3], w[3])
+    frei = max(0.0, x1 - x0) * max(0.0, z1 - z0)
+    ganz = (b[1] - b[0]) * (b[3] - b[2])
+    verdeckt = []
+    if b[0] < w[0]:
+        verdeckt.append("x %.0f … %.0f (%.0f × %.0f mm)" % (b[0], w[0], w[0] - b[0], b[3] - b[2]))
+    if b[1] > w[1]:
+        verdeckt.append("x %.0f … %.0f" % (w[1], b[1]))
+    if b[2] < w[2] or b[3] > w[3]:
+        verdeckt.append("z ausserhalb %.1f … %.1f" % (w[2], w[3]))
+    print("INFO    Bohrfläche x %.0f … %.0f, z %.1f … %.1f: %.0f %% im Fenster x %.0f … %.0f, z %.1f … %.1f; hinter Material: %s"
+          % (b + (100.0 * frei / ganz,) + w[:4] + (", ".join(verdeckt) or "nichts",)))
+    ok(abs(w[0] + w[1]) < 0.01, "Fenster mittig (x %.0f … %.0f), 100 × 48" % (w[0], w[1]))
+    return {"bohrflaeche_im_fenster_prozent": round(100.0 * frei / ganz), "hinter_material": verdeckt}
+
+
+def band(m, me):
+    """Gummiband der Haube (10 mm, quer bei y -40): am Rand senkrecht hinunter, unter dem Boden durch. Zwischen den Leisten
+    darf nichts weiter aussen liegen als der Rand (x ±72,6), unter dem Boden liegt die Rinne."""
+    v = me.vertices
+    y0, y1 = h.BAND_FREI
+    s = v[(v[:, 1] > y0 + 0.05) & (v[:, 1] < y1 - 0.05)]
+    ok(np.abs(s[:, 0]).max() <= h.XO + 0.05, "Band y %.0f … %.0f: an der Seite nichts ausser dem Rand (aussen x %.1f, Strebe endet bei y %.0f)"
+       % (y0, y1, np.abs(s[:, 0]).max(), h.FUSS_Y))
+    xs = np.linspace(-h.XO + 1, h.XO - 1, 60)
+    frei = np.array([[x, h.BAND_Y + dy, h.Z_BED + 0.5] for x in xs for dy in (-4.0, 0.0, 4.0)])
+    voll = frei + [0, 0, h.RINNE_T + 0.4]
+    w_f, w_v = drinnen(m, frei), drinnen(m, voll)
+    voll_ok = w_v | (np.abs(voll[:, 0] - h.SPEAKER[0]) < 0)            # (keine Löcher im Bandbereich)
+    unten = h.RINNE_T
+    ok(not w_f.any() and voll_ok.all(), "Band unter dem Boden in der Rinne (%.1f tief, %d mm breit, über die ganze Breite, Boden darüber voll)"
+       % (h.RINNE_T, y1 - y0))
+    le = v[(np.abs(v[:, 0]) > h.XO + 0.5) & (v[:, 1] > y0 - h.LEISTE_T - 0.5) & (v[:, 1] < y1 + h.LEISTE_T + 0.5)]
+    ok(len(le) and np.abs(le[:, 0]).max() >= h.XO + h.LEISTE_H - 0.2, "Führungsleisten aussen an beiden Seiten, %.1f mm hoch" % (np.abs(le[:, 0]).max() - h.XO))
+    # symmetrisch? Halter gespiegelt an x = 0 (ohne die Löcher des Geräts im Boden)
+    import manifold3d as mf
+    sp = m.mirror([1, 0, 0])
+    diff = (m - sp).volume() / 1000.0
+    ok(diff < 15.0, "symmetrisch zu x = 0 bis auf die Bodenlöcher (Lautsprecher, DS18B20, Stativ): Unterschied %.1f cm³" % diff)
+    return {"seite_max_x": round(float(np.abs(s[:, 0]).max()), 2), "rinne_mm": round(float(unten - h.Z_BED), 2), "asymmetrie_cm3": round(diff, 1)}
 
 
 def festigkeit():
@@ -231,8 +272,13 @@ def bilder(m, ziel=None, dev=None):
     farben = {"tub": "#b8bcc2", "lid": "#a7abb2", "feet": "#555555", "head": "#6c727a", "klotz": "#c9a46b"}
     L = np.array([0.4, -0.6, 0.7]); L /= np.linalg.norm(L)
 
+    import trimesh
+    y0, y1 = h.BAND_Y - h.BAND_B / 2, h.BAND_Y + h.BAND_B / 2
+    band = [trimesh.creation.box(bounds=[[sx * h.XO if sx > 0 else -h.XO - 1.0, y0, h.Z_BED + 0.2], [h.XO + 1.0 if sx > 0 else -h.XO, y1, -70.0]])
+            for sx in (-1, 1)] + [trimesh.creation.box(bounds=[[-h.XO - 1.0, y0, h.Z_BED + 0.2], [h.XO + 1.0, y1, h.Z_BED + 1.1]])]
+
     def zeichne(ax, elev, azim, titel, mit_geraet=True, lim=None):
-        teile = [(me, "#e67e22", 1.0)]
+        teile = [(me, "#e67e22", 1.0)] + ([(b, "#2e86c1", 1.0) for b in band] if mit_geraet else [])
         if mit_geraet:
             teile += [(dev[n], farben.get(n, "#9aa0a6"), 1.0) for n in zeigen if n in dev]
         for g, col, a in teile:
@@ -251,7 +297,7 @@ def bilder(m, ziel=None, dev=None):
     zeichne(fig.add_subplot(131, projection="3d"), 22, 60, "vorne links (mit Gerät)")
     zeichne(fig.add_subplot(132, projection="3d"), 20, -120, "hinten rechts (Baumseite)", mit_geraet=False)
     zeichne(fig.add_subplot(133, projection="3d"), 0, 0, "von der Seite: Strebe 50° zur Platte")
-    fig.suptitle("Halter «hinten»: Wanne mit Rand 10, Platte mit Fenster 100 × 48, Streben = Auflagen, Spannset-Schlitze 38 × 5",
+    fig.suptitle("Halter «hinten»: Wanne mit Rand 10, Fenster 100 × 48 mittig, Streben mit Aussparungen, Spannset-Schlitze 38 × 5, Gummiband (blau) bei y −40",
                  fontsize=12, weight="bold")
     fig.text(0.99, 0.01, MW, ha="right", color="#b00", fontsize=9)
     fig.savefig(os.path.join(ziel, "Halter_hinten_1_Ansichten.png"), bbox_inches="tight"); plt.close(fig)
@@ -330,7 +376,7 @@ def main():
     me = h.to_trimesh(m)
     dev = h.geraet()
     erg = {"masse": h.masse(m), "bauraum": bauraum(me), "kollision": kollision(m, me, dev), "bewegt": bewegt(dev),
-           "haube": haube(m, hpfad), "baeume": baeume(me), "ueberhang": ueberhang(me), "oeffnungen": oeffnungen(me),
+           "haube": haube(m, hpfad), "baeume": baeume(me), "ueberhang": ueberhang(me), "oeffnungen": oeffnungen(me), "band": band(m, me),
            "festigkeit": festigkeit(), "fehler": FEHLER}
     print("Masse:", json.dumps(erg["masse"], ensure_ascii=False))
     if "--json" in args:

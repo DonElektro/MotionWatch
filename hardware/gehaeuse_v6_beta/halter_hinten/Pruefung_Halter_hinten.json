@@ -2,23 +2,23 @@
  "masse": {
   "aussen_mm": [
    164.0,
-   233.9,
+   243.1,
    102.0
   ],
-  "volumen_cm3": 373.4,
-  "gramm_voll_asa": 400,
-  "gramm_druck_asa_ca": 281,
+  "volumen_cm3": 354.6,
+  "gramm_voll_asa": 379,
+  "gramm_druck_asa_ca": 279,
   "bett": [
    -82.0,
    82.0,
-   -187.4,
+   -196.6,
    46.5
   ]
  },
  "bauraum": {
   "aussen": [
    164.0,
-   233.9,
+   243.1,
    102.0
   ]
  },
@@ -32,8 +32,8 @@
    "eindringen_max": 0.0
   },
   "feet": {
-   "abstand_min": 0.0,
-   "eindringen_max": 0.31
+   "abstand_min": 0.01,
+   "eindringen_max": 0.57
   },
   "rand_luft": 1.02
  },
@@ -51,9 +51,9 @@
     "innen_links",
     "innen_rechts"
    ],
-   "platte_frei_mm": 4.5,
+   "platte_frei_mm": 5.3,
    "spalt": {
-    "aussen": 17.3,
+    "aussen": 12.6,
     "innen": 0.0
    }
   },
@@ -62,10 +62,10 @@
     "innen_links",
     "innen_rechts"
    ],
-   "platte_frei_mm": 9.9,
+   "platte_frei_mm": 17.8,
    "spalt": {
-    "aussen": 3.8,
-    "innen": 0.0
+    "aussen": 2.6,
+    "innen": -0.0
    }
   },
   "Baum Ø40 cm": {
@@ -75,7 +75,7 @@
     "innen_links",
     "innen_rechts"
    ],
-   "platte_frei_mm": 11.2,
+   "platte_frei_mm": 20.4,
    "spalt": {
     "aussen": 0.0,
     "innen": 0.0
@@ -86,10 +86,10 @@
     "aussen_links",
     "aussen_rechts"
    ],
-   "platte_frei_mm": 14.4,
+   "platte_frei_mm": 23.6,
    "spalt": {
     "aussen": 0.0,
-    "innen": 2.4
+    "innen": 1.6
    }
   },
   "Wand (flach)": {
@@ -97,38 +97,49 @@
     "aussen_links",
     "aussen_rechts"
    ],
-   "platte_frei_mm": 26.4,
+   "platte_frei_mm": 35.6,
    "spalt": {
     "aussen": 0.0,
-    "innen": 11.4
+    "innen": 7.6
    }
   }
  },
  "ueberhang": {
-  "Fenster oben (Brücke 100 mm)": 460.9,
-  "Schlitz oben (Bogen R2,5)": 49.2,
-  "übrige": 22.5,
+  "Fenster oben (Brücke 100 mm)": 457.0,
+  "Schlitz oben (Bogen R2,5)": 45.7,
+  "Rinne unter dem Boden (Brücke ca. 10 mm)": 1607.2,
+  "übrige": 111.4,
   "übrige_lage": [
    [
-    -42.8,
-    -166.9,
-    -69.3
+    -81.1,
+    -180.9,
+    -84.5
    ],
    [
-    -37.2,
-    -161.1,
-    -64.6
+    81.1,
+    -134.4,
+    -64.7
    ]
   ],
   "brücke_fenster_mm": 100.0
  },
- "oeffnungen": true,
+ "oeffnungen": {
+  "bohrflaeche_im_fenster_prozent": 80,
+  "hinter_material": [
+   "x -62 … -50 (12 × 40 mm)"
+  ]
+ },
+ "band": {
+  "seite_max_x": 72.6,
+  "rinne_mm": 160.5,
+  "asymmetrie_cm3": 4.6
+ },
  "festigkeit": {
   "last_N": 58.9,
   "moment_Nm": 6.77,
   "biegung_strebe_MPa": 0.24,
   "schub_quer_zu_schichten_MPa": 0.036,
-  "gurtkraft_noetig_N": 129.0,
+  "gurtkraft_noetig_N": 141.0,
   "asa_MPa": {
    "in_schicht": 35,
    "quer_zu_schichten": 15

@@ -10,10 +10,13 @@ Unterteil aussen x ±68,6, y -123 … +42,5, Boden z -151,3 (Füsse bis -157,3),
 Aufbau (Entscheide des Besitzers 09.12.2026, Skizze 4):
 - Wanne: Boden 5 mm, Mulden für die 4 Füsse (Ø14,8, 3 tief) und Loch für die Schraube 1/4" in die Stativmutter wie Teil 18,
   Rand 10 mm rundum (1 mm Luft zum Unterteil), 4 Ablauflöcher Ø6 in den Ecken, Lautsprecher- und DS18B20-Öffnung wie Teil 18.
-- Platte 30 mm hinter der Rückwand (y -161 … -155), oben bis Deckelhöhe (z -57,3), Fenster 100 × 48 vor der Bohrfläche
-  (16 mm Steg darüber), Rundungen aussen R3, Fensterecken R5.
-- Streben links / rechts 50° zur Platte nach vorne unten zur Wanne; nach hinten verlängert = Auflagen am Baum (zwei Längs-
-  Auflagen). Zwei innere Auflagen 80 mm auseinander, 15 mm hoch (die linke unterbricht am Fenster).
+- Platte 32 mm hinter der Rückwand (y -161 … -155), oben bis Deckelhöhe (z -57,3), Fenster 100 × 48 MITTIG (x ±50,
+  16 mm Steg darüber; 80 % der Bohrfläche, der Streifen x -62 … -50 liegt hinter Material), Rundungen aussen R3, Ecken R5.
+- Streben links / rechts 50° zur Platte nach vorne unten zur Wanne, mit Aussparungen (Rahmen 7, Decken 45°); nach hinten
+  verlängert = Auflagen am Baum (zwei Längs-Auflagen). Zwei innere Auflagen bei x ±56, 28 mm hoch, ganze Höhe.
+- Gummiband der Haube (10 mm) quer bei y -40: je zwei Leisten aussen an der Wanne, Rinne unter dem Boden; die Streben
+  enden vorne bei y -51 (Band läuft frei). Ganzer Halter symmetrisch zu x = 0 (ausser den Löchern für das Gerät).
+  (Entscheide 09.12.2026 21:02–21:14)
 - Spannset 35 mm: Schlitz 38 × 5 in jeder Strebe, direkt vor der Platte. Gurtweg: um den Stamm, aussen an der Auflage entlang,
   durch den Schlitz links, im Spalt zwischen Platte und Gerät quer, durch den Schlitz rechts, zurück um den Stamm.
 - Rundungen: Aussenkanten R3 (dünnere Wände: halbe Wanddicke), Innenecken R2, Fensterecken R5, Schlitze / Löcher mit runden
@@ -66,16 +69,23 @@ ABSTAND = 32.0                          # Rückwand -> Platte innen (Besitzer: �
 PL_T = 6.0
 Y_PI = TUB_YB - ABSTAND                 # -155 Platte innen
 Y_PA = Y_PI - PL_T                      # -161 Platte aussen (zum Baum)
-WIN = (-70.0, 30.0, -121.3, -73.3, 5.0) # Fenster 100 × 48, R5; oben 16 mm Steg bis z -57,3; Bohrfläche liegt ganz darin
+WIN = (-50.0, 50.0, -121.3, -73.3, 5.0) # Fenster 100 × 48 MITTIG, R5; oben 16 mm Steg bis z -57,3 (Besitzer 09.12. «B»)
 ST_X0, ST_X1 = 74.0, 82.0               # Streben / äussere Auflagen (8 mm), innen ausserhalb der Wanne
 STREBE_WINKEL = 50.0                    # zur Platte gemessen
-INNEN_X = (36.0, 44.0)                  # innere Auflagen: Mitte ±40 (80 auseinander), 8 breit
-INNEN_H = 15.0                          # 15 mm hinter der Platte
-Y_IA = Y_PA - INNEN_H                   # -176
-Y_OA = -187.4                           # äussere Auflagen hinten: so, dass ein Baum Ø40 cm alle vier gleichzeitig berührt
+INNEN_X = (52.0, 60.0)                  # innere Auflagen: Mitte ±56 (neben dem mittigen Fenster), 8 breit, ganze Höhe
+INNEN_H = 28.0                          # 28 mm hinter der Platte (Baum Ø15 berührt die Platte nie)
+Y_IA = Y_PA - INNEN_H                   # -189
+_R40 = 203.0                            # Baum Ø40 (R 200) + Rundung 3
+# äussere Auflagen hinten: so, dass ein Baum Ø40 cm alle vier gleichzeitig berührt (Kontakt an den Kanten R3)
+Y_OA = round((Y_IA + 3.0 - math.sqrt(_R40 ** 2 - (INNEN_X[0] + 3.0) ** 2)) + math.sqrt(_R40 ** 2 - (ST_X0 + 3.0) ** 2) - 3.0, 1)
 GURT_B, SCHLITZ = 35.0, (38.0, 5.0)     # Spannset 35 mm, Schlitz 38 × 5 (runde Enden)
 SCHLITZ_Y = Y_PI + 6.0                  # -149 Mitte des Schlitzes (vor der Platte, in der Strebe)
 SCHLITZ_Z = (WIN[2] + WIN[3]) / 2       # -97,3 Mitte auf Fensterhöhe (Hebel gegen Kippen)
+BAND_Y, BAND_B, BAND_LUFT = -40.0, 10.0, 1.0   # Gummiband der Haube: quer, Mitte der Haube (y -126,8 … 46,3), 10 mm
+BAND_FREI = (BAND_Y - BAND_B / 2 - BAND_LUFT, BAND_Y + BAND_B / 2 + BAND_LUFT)   # -46 … -34
+LEISTE_T, LEISTE_H = 1.5, 2.0           # Führungsleisten aussen am Rand: 1,5 breit, 2 hoch (abgerundet)
+RINNE_T = 1.2                           # Rinne unter dem Boden für das Band (statt Nocken: druckbar ohne Stützen)
+FUSS_Y = BAND_FREI[0] - LEISTE_T - 3.5  # Streben und Seitenblöcke enden vorne bei y -51: das Band läuft frei am Rand hinunter
 RIPPEN_X = (0.0, -40.0, 40.0)           # Rippen im Spalt (Boden offen: Wasser läuft ab)
 RIPPE_B = 6.0
 ABLAUF_D = 6.0
@@ -158,7 +168,22 @@ def hyp_y(z):
 
 def profil_strebe():
     zb = Z_BED - 4.0
-    p = Polygon([(Y_OA, Z_TOP), (Y_PI, Z_TOP), (hyp_y(zb), zb), (Y_OA, zb)])
+    p = Polygon([(Y_OA, Z_TOP), (Y_PI, Z_TOP), (hyp_y(zb), zb), (Y_OA, zb)]).intersection(sbox(Y_OA - 1, zb - 1, FUSS_Y, Z_TOP + 1))
+    # Aussparungen (Besitzer 09.12.: «Aussparungen in den Streben»): Rahmen 7 mm, Ecken R3; Decken höchstens 45° (ohne Stützen)
+    #  - vor der Platte: zwischen Schlitz, Schräge und Seitenblock; Decke 45° ab der Ecke am Schlitz (parallel zur Schräge wären es 50°)
+    #  - hinter der Platte (Auflage): Fenster mit Spitzdach 45°, die Kante zum Baum bleibt als 7-mm-Leiste
+    zu = Z_RT + 4.0
+    vorne = p.intersection(sbox(SCHLITZ_Y + SCHLITZ[1] / 2, zu - 7.0, FUSS_Y - 1.0, Z_TOP)).buffer(-7.0, resolution=16)
+    if not vorne.is_empty:
+        yb, zt = vorne.bounds[0], vorne.bounds[3]                    # hinten oben (am Schlitz)
+        vorne = vorne.intersection(Polygon([(yb - 1, zt + 1), (yb - 1, zu - 10), (yb - 1 + (zt + 11 - zu), zu - 10)]))
+    ya, yb = Y_OA + 7.0, Y_PA - 7.0
+    zt = Z_TOP - 7.0 - (yb - ya) / 2
+    hinten = Polygon([(ya, zu), (yb, zu), (yb, zt), ((ya + yb) / 2, zt + (yb - ya) / 2), (ya, zt)])
+    for a in (vorne, hinten):
+        a = a.buffer(-3.0, resolution=16).buffer(3.0, resolution=16)
+        if not a.is_empty:
+            p = p.difference(a)
     h = SCHLITZ[0]
     sl = stadium((SCHLITZ_Y, SCHLITZ_Z - h / 2 + SCHLITZ[1] / 2), (SCHLITZ_Y, SCHLITZ_Z + h / 2 - SCHLITZ[1] / 2), SCHLITZ[1])
     return p.difference(sl)
@@ -170,19 +195,15 @@ def profil_platte():
     return p.difference(rr(x0, x1, z0, z1, r))
 
 
-def profil_innen(links):
+def profil_innen(links=False):
     zb = Z_BED - 4.0
     yv = Y_PI - 2.5                     # vorne in der Platte versteckt
-    if not links:
-        return sbox(Y_IA, zb, yv, Z_TOP)
-    unten = sbox(Y_IA, zb, yv, WIN[2])
-    oben = Polygon([(yv, WIN[3] + 2.8), (Y_PA, WIN[3] + 2.8), (Y_IA, WIN[3] + 2.8 + (Y_PA - Y_IA)), (Y_IA, Z_TOP), (yv, Z_TOP)])  # 45° unten
-    return unten.union(oben)
+    return sbox(Y_IA, zb, yv, Z_TOP)          # ganze Höhe, links und rechts gleich
 
 
 def rand_2d():
     aussen = rr(-XO, XO, YBO, YFO, RAND_T + 3.0)
-    seiten = [sbox(sx * 66.0, Y_PI - 2.0, sx * ST_X1, -40.0) if sx > 0 else sbox(-ST_X1, Y_PI - 2.0, -66.0, -40.0) for sx in (1, -1)]
+    seiten = [sbox(sx * 66.0, Y_PI - 2.0, sx * ST_X1, FUSS_Y) if sx > 0 else sbox(-ST_X1, Y_PI - 2.0, -66.0, FUSS_Y) for sx in (1, -1)]
     p = unary_union([aussen] + seiten).buffer(R_INNEN, resolution=16).buffer(-R_INNEN, resolution=16)
     p = p.buffer(-R_AUSSEN, resolution=16).buffer(R_AUSSEN, resolution=16)
     return p.difference(rr(-XI, XI, YBI, YFI, 3.0))
@@ -224,13 +245,19 @@ def halter(bett=True):
         teile.append(kehle_z(sx * ST_X0, Y_PI, -sx, 1, Z_BED, zt))            # Platte vorne / Strebe
         teile.append(kehle_z(sx * ST_X0, Y_PA, -sx, -1, Z_BED, zt))           # Platte hinten / Auflage aussen
         a, b = INNEN_X
-        z_ende = zt if sx > 0 else WIN[2] - R_AUSSEN
-        teile.append(kehle_z(sx * a, Y_PA, -sx, -1, Z_BED, z_ende))           # Platte hinten / Auflage innen
-        teile.append(kehle_z(sx * b, Y_PA, sx, -1, Z_BED, z_ende))
+        for z0, z1 in ((Z_BED, WIN[2] - R_AUSSEN), (WIN[3] + R_AUSSEN, zt)):  # innen: nicht im Fenster
+            teile.append(kehle_z(sx * a, Y_PA, -sx, -1, z0, z1))              # Platte hinten / Auflage innen
+        teile.append(kehle_z(sx * b, Y_PA, sx, -1, Z_BED, zt))
     for x in RIPPEN_X:
         for s in (-1, 1):
             teile.append(kehle_z(x + s * RIPPE_B / 2, Y_PI, s, 1, Z_BED, Z_RT - R_AUSSEN))
             teile.append(kehle_z(x + s * RIPPE_B / 2, YBO, s, -1, Z_BED, Z_RT - R_AUSSEN))
+    # Führungsleisten für das Gummiband aussen an der Wanne (beidseits), Band dazwischen
+    for sx in (-1, 1):
+        for yl in (BAND_FREI[0] - LEISTE_T, BAND_FREI[1]):
+            p = sbox(yl, Z_BED - 4.0, yl + LEISTE_T, Z_RT - 1.0)
+            x0, x1 = sorted((sx * (XO - 1.0), sx * (XO + LEISTE_H)))
+            teile.append(rund(ext_x, p, x0, x1, 0.7))
     m = mf.Manifold.batch_boolean(teile, mf.OpType.Add)
     m = m.trim_by_plane([0, 0, 1], Z_BED)
     # Löcher: Mulden, Ablauf, Stativschraube, Lautsprecher, DS18B20
@@ -243,6 +270,11 @@ def halter(bett=True):
     weg.append(ext_z(Point(*TRIPOD).buffer(3.4, resolution=16), Z_BED - 1, Z_FT + 1))
     weg.append(ext_z(Point(SPEAKER[0], SPEAKER[1]).buffer(SPEAKER[2] / 2, resolution=32), Z_BED - 1, Z_FT + 1))
     weg.append(ext_z(rr(DS_BOX[0], DS_BOX[1], DS_BOX[2], DS_BOX[3], 3.0), Z_BED - 1, Z_FT + 1))
+    # Rinne unter dem Boden quer (Band 10 + 2 × 1 Luft), Seiten 45°: Decke = kurze Brücke ~10 mm
+    y0, y1 = BAND_FREI
+    rin = Polygon([(y0 - 0.5, Z_BED - 1.0), (y1 + 0.5, Z_BED - 1.0), (y1 + 0.5, Z_BED), (y1 - RINNE_T, Z_BED + RINNE_T),
+                   (y0 + RINNE_T, Z_BED + RINNE_T), (y0 - 0.5, Z_BED)])
+    weg.append(ext_x(rin, -XO - LEISTE_H - 2, XO + LEISTE_H + 2))
     for x, y, d in [(TRIPOD[0], TRIPOD[1], 6.8), (SPEAKER[0], SPEAKER[1], SPEAKER[2])]:
         weg.append(mf.Manifold.cylinder(1.0, d / 2, d / 2 + 1.0, SEG * 2).translate([x, y, Z_FT - 0.5]))
     m = m - mf.Manifold.batch_boolean(weg, mf.OpType.Add)
