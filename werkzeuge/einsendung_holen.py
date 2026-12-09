@@ -3,6 +3,8 @@
 
     python3 werkzeuge/einsendung_holen.py <auftrags-ordner>      z. B. 2026-12-06_menue-web-1
     python3 werkzeuge/einsendung_holen.py einsendung/<zweig>      eine ganze Einsendung (auch ohne Auftrag; ersetzt merge3.sh)
+    python3 werkzeuge/einsendung_holen.py einsendung/<zweig> --auch-unfertig   dito, auch mit Kopf «nicht fertig» / «teilweise»
+                                                                  (Integrator übernimmt bewusst; Ketten halten weiter an)
     python3 werkzeuge/einsendung_holen.py --zweig <zweig> <datei> …   Dateien aus einem Zweig einsendung/… oder real-…
 
 Holt den Zweig einsendung/<datum>_auftrag-<ordner> (git fetch) und prüft den KOPF von notiz.md (bis zur ersten «## »):
@@ -12,7 +14,13 @@ Kopf «teilweise» oder der Bericht eine Zeile «Ergebnis: teilweise / partially
 Datei im Arbeitsstand, theirs = die Datei der Einsendung (`git merge-file`). Eine parallele Änderung im Arbeitsstand bleibt
 so erhalten. Konflikte (auch: Datei im Arbeitsstand gelöscht, in der Grundlage da; neu in der Einsendung, im Arbeitsstand
 schon anders da; Binärdatei auf beiden Seiten geändert) → Liste, Exit 1, NICHTS geschrieben (nie halb).
-Ohne Grundlage-Commit (oder nicht auffindbar) → Exit 1 mit Hinweis, nichts geschrieben.
+Ohne Grundlage-Commit (oder nicht auffindbar) → Exit 1 mit Hinweis, nichts geschrieben. Der Commit wird irgendwo in der
+Grundlage-Zeile erkannt («… Commit 17dacda (08.12.2026 20:33)», «Commit: `17dacda`», «Basis 17dacda…»; 09.12.2026: «roboter-stimme»).
+Ganzer Zweig: die notiz.md des Ordners eingang/<zweig>/ (nie eingang/_vorlage/ oder eingang/erledigt/ – die nahm das Werkzeug
+vorher, darum «ohne Grundlage»).
+Kette («- **Nach:** a» in der auftrag.md der Einsendung): bringt sie Dateien des schon übernommenen Vorgängers a mit (der Pi hat
+ihn mit diesem Werkzeug geholt), ist für diese Dateien die Datei der Vorgänger-Einsendung die Basis der 3 Wege – so bleiben
+Nachbesserungen des Integrators am Vorgänger erhalten, ohne Konflikt. «Übernommen» = auftraege/erledigt/a/ liegt im Arbeitsstand.
 Exit 1 auch, wenn die Einsendung fehlt oder nicht fertig ist – dann den Auftrag NICHT weiterführen, nur berichten.
 Löscht nichts, pusht nichts.
 """
@@ -90,10 +98,74 @@ def ergebnis(notiz):
     return True, "fertig"
 
 
+GRUNDLAGE_ZEILE = re.compile(r"^\s*(?:[-*+]\s+)?[*_]*\s*(?:Grundlage|Basis|Base)\s*[*_]*\s*:", re.I)
+SHA_NACH_COMMIT = re.compile(r"(?i)\bcommit\b[\s:=`'\"(\[]*([0-9a-f]{7,40})(?![0-9a-z])")
+SHA_IRGENDWO = re.compile(r"(?<![0-9A-Za-z.])([0-9a-f]{7,40})(?![0-9A-Za-z])")
+
+
 def grundlage(notiz):
-    """the commit from «- **Grundlage:** … Commit <sha>» in the head of notiz.md ("" if missing)"""
-    m = re.search(r"^- \*\*Grundlage:\*\*[^\n]*?\bCommit\s+([0-9a-f]{7,40})\b", notiz_kopf(notiz), re.M)
+    """the base commit from the line «- **Grundlage:** …» in the head of notiz.md ("" if missing): the sha after «Commit» (also
+    «Commit: `abc1234`», brackets after it), otherwise the first hex word of 7-40 characters with a letter in it (no date, no version)"""
+    for zeile in notiz_kopf(notiz).splitlines():
+        if not GRUNDLAGE_ZEILE.match(zeile):
+            continue
+        m = SHA_NACH_COMMIT.search(zeile)
+        if m:
+            return m.group(1)
+        for m in SHA_IRGENDWO.finditer(zeile):
+            if re.search(r"[a-f]", m.group(1)):
+                return m.group(1)
+    return ""
+
+
+def auftrag_name(pre):
+    """eingang/<datum>_auftrag-<name>/ -> <name> ("" for a submission without a task)"""
+    m = re.fullmatch(r"eingang/[^/]*?_auftrag-([a-z0-9][a-z0-9._-]{0,59})/", pre)
     return m.group(1) if m else ""
+
+
+def nach_liste(ref, name):
+    """«- **Nach:** a, b» from the auftrag.md of THIS task in the submission (auftraege/erledigt/<name>/ or auftraege/<name>/)"""
+    if not name:
+        return []
+    for n in ("auftraege/erledigt/%s/auftrag.md" % name, "auftraege/%s/auftrag.md" % name):
+        if blob(ref, n) is not None:
+            m = re.search(r"^\s*-\s*\*\*Nach\s*:?\s*\*\*\s*:?\s*(.+)$", git("show", "%s:%s" % (ref, n)), re.M | re.I)
+            if m:
+                return [x for x in (y.strip().strip("/").split("/")[-1] for y in re.split(r"[,;]", re.sub(r"\(.*?\)|<.*?>", "", m.group(1))))
+                        if re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,59}", x)]
+    return []
+
+
+def vorgaenger_dateien(ref, name, tiefe=0):
+    """{rel: bytes} of the predecessors («Nach:») that are already taken over (auftraege/erledigt/<name>/ in the work state), the
+    nearest first; {} when there is none"""
+    out = {}
+    if tiefe > 4:
+        return out
+    for name in nach_liste(ref, name):
+        if not os.path.isdir(os.path.join(ROOT, "auftraege", "erledigt", name)):
+            print("  Vorgänger %s: noch nicht übernommen (auftraege/erledigt/%s fehlt) – Basis bleibt die Grundlage" % (name, name))
+            continue
+        zw = [z.split("refs/heads/", 1)[1] for z in git("ls-remote", "origin", "refs/heads/einsendung/*_auftrag-" + name).split("\n")
+              if "refs/heads/" in z]
+        if not zw:
+            continue
+        z = sorted(zw)[-1]
+        holen(z)
+        vref = "origin/" + z
+        pre = "eingang/%s/" % z[len("einsendung/"):]
+        n_ = 0
+        for n in git("ls-tree", "-r", "--name-only", vref).split("\n"):
+            if n.startswith(pre) and n != pre + "notiz.md":
+                rel = n[len(pre):]
+                if rel not in out:
+                    out[rel] = (git("show", "%s:%s" % (vref, n), binary=True), name)
+                    n_ += 1
+        print("  Vorgänger %s (übernommen): %d Datei(en) als Basis für die Kette" % (name, n_))
+        for rel, v in vorgaenger_dateien(vref, name, tiefe + 1).items():
+            out.setdefault(rel, v)
+    return out
 
 
 def commit_finden(kurz, ref):
@@ -150,7 +222,22 @@ def drei_wege(rel, base, ours, theirs):
     return None, "git merge-file: " + r.stderr.decode("utf-8", "replace").strip()[:120]
 
 
-def aus_einsendung(ordner):
+def notiz_ordner(namen, ordner, direkt):
+    """the folder eingang/<x>/ of the submission (with notiz.md) -> (prefix, problem)"""
+    kand = [n[:-len("notiz.md")] for n in namen if n.endswith("/notiz.md") and n.count("/") == 2
+            and n.split("/")[1] not in ("_vorlage", "erledigt")]
+    if direkt:
+        genau = "eingang/%s/" % ordner[len("einsendung/"):]
+        if genau in kand:
+            return genau, ""
+        if len(kand) == 1:
+            return kand[0], ""
+        return "", ("mehrere Ordner mit notiz.md: " + ", ".join(kand)) if kand else "ohne notiz.md"
+    kand = [k for k in kand if k.endswith("_auftrag-%s/" % ordner)]
+    return (kand[-1], "") if kand else ("", "ohne notiz.md")
+
+
+def aus_einsendung(ordner, auch_unfertig=False):
     direkt = ordner.startswith("einsendung/")             # a whole branch (also submissions without a task, as merge3.sh did)
     if direkt and (not re.fullmatch(r"einsendung/[A-Za-z0-9._-]+", ordner)):
         print("Zweig «%s» nicht erlaubt." % ordner)
@@ -168,17 +255,17 @@ def aus_einsendung(ordner):
         return 1
     ref = sorted(refs)[-1]
     namen = [n for n in git("ls-tree", "-r", "--name-only", ref).split("\n") if n.startswith("eingang/")]
-    pre = None
-    for n in namen:
-        if n.endswith("/notiz.md") and n.count("/") == 2 and (direkt or n.endswith("_auftrag-%s/notiz.md" % ordner)):
-            pre = n[:-len("notiz.md")]
+    pre, problem = notiz_ordner(namen, ordner, direkt)
     if not pre:
-        print("Einsendung %s ohne notiz.md." % ref)
+        print("Einsendung %s %s." % (ref, problem))
         return 1
     notiz = git("show", "%s:%snotiz.md" % (ref, pre))
     ok, warum = ergebnis(notiz)
     if direkt and "**Ergebnis:**" not in notiz_kopf(notiz):
         ok = True                                          # a submission by hand (Entwickler-Kopie) has no «Ergebnis»
+    if not ok and direkt and auch_unfertig:
+        print("Hinweis: %s – übernommen auf Wunsch (--auch-unfertig)." % warum)
+        ok = True
     if not ok:
         print("Einsendung %s: %s." % (ref, warum))
         return 1
@@ -193,6 +280,7 @@ def aus_einsendung(ordner):
               "  Abhilfe: git fetch --unshallow origin (oder --deepen=200), dann nochmals." % (kurz, ref))
         return 1
     print("Hole %s (3 Wege, Grundlage %s)" % (ref, basis[:10]))
+    vorg = vorgaenger_dateien(ref, auftrag_name(pre))
     plan, konflikte = [], []
     for n in namen:
         if not n.startswith(pre):
@@ -203,7 +291,12 @@ def aus_einsendung(ordner):
             continue
         ziel = pfad_pruefen(rel)
         ours = open(ziel, "rb").read() if os.path.isfile(ziel) else None
-        daten, problem = drei_wege(rel, blob(basis, rel), ours, git("show", "%s:%s" % (ref, n), binary=True))
+        theirs = git("show", "%s:%s" % (ref, n), binary=True)
+        b0 = blob(basis, rel)
+        if rel in vorg:                                    # chain: the predecessor (taken over) is the base of this file
+            b0 = vorg[rel][0]
+            print("  ~  %s (Basis: Vorgänger %s)" % (rel, vorg[rel][1]))
+        daten, problem = drei_wege(rel, b0, ours, theirs)
         if problem:
             konflikte.append((rel, problem))
         elif daten is not None:
@@ -226,6 +319,8 @@ def main(argv):
         return aus_zweig(argv[1], argv[2:])
     if len(argv) == 1 and not argv[0].startswith("-"):
         return aus_einsendung(argv[0])
+    if len(argv) == 2 and argv[1] == "--auch-unfertig" and argv[0].startswith("einsendung/"):
+        return aus_einsendung(argv[0], auch_unfertig=True)
     print(__doc__)
     return 2
 

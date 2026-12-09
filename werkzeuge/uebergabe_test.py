@@ -106,15 +106,23 @@ class Einsendungs_Welt:
         git(self.main, "push", "-q", "origin", "main")
         self.base = git(self.main, "rev-parse", "HEAD").stdout.strip()
 
-    def einsendung(self, name, dateien, ergebnis="fertig", bericht="Alles erledigt.", ohne_grundlage=False):
-        """ein Zweig ab der Grundlage mit eingang/2026-12-07_auftrag-<name>/… (wie der Pi ihn hochlädt)"""
+    def einsendung(self, name, dateien, ergebnis="fertig", bericht="Alles erledigt.", ohne_grundlage=False, grundlage_zeile=None,
+                   extra=None, basis=None):
+        """ein Zweig ab der Grundlage mit eingang/2026-12-07_auftrag-<name>/… (wie der Pi ihn hochlädt); grundlage_zeile: eigene
+        Zeile «- **Grundlage:** …» ({sha} = kurzer Commit); extra: weitere Dateien im Zweig (z. B. eingang/_vorlage/notiz.md,
+        auftraege/erledigt/<name>/auftrag.md); basis: Commit, ab dem der Pi gearbeitet hat (sonst die Grundlage)"""
         pi = os.path.join(self.tmp, "pi-" + name)
         git(self.tmp, "clone", "-q", self.origin, pi)
-        git(pi, "checkout", "-q", "-b", "e", self.base)
+        b = basis or self.base
+        git(pi, "checkout", "-q", "-b", "e", b)
         pre = "eingang/2026-12-07_auftrag-%s/" % name
         for rel, text in dateien.items():
             schreiben(os.path.join(pi, pre + rel), text)
-        nz = NOTIZ.format(name=name, base=self.base[:7], ergebnis=ergebnis, bericht=bericht)
+        for rel, text in (extra or {}).items():
+            schreiben(os.path.join(pi, rel), text)
+        nz = NOTIZ.format(name=name, base=b[:7], ergebnis=ergebnis, bericht=bericht)
+        if grundlage_zeile is not None:
+            nz = re.sub(r"(?m)^- \*\*Grundlage:\*\*.*$", lambda _m: grundlage_zeile.format(sha=b[:7]), nz)
         if ohne_grundlage:
             nz = re.sub(r"(?m)^- \*\*Grundlage:\*\*.*\n", "", nz)
         schreiben(os.path.join(pi, pre + "notiz.md"), nz)
@@ -128,12 +136,13 @@ class Einsendungs_Welt:
         git(self.main, "commit", "-q", "-m", "parallel auf main")
         git(self.main, "push", "-q", "origin", "main")
 
-    def holen(self, name):
-        arbeit = os.path.join(self.tmp, "arbeit-" + name)
+    def holen(self, name, *mehr):
+        self.n_holen = getattr(self, "n_holen", 0) + 1
+        arbeit = os.path.join(self.tmp, "arbeit-%d-%s" % (self.n_holen, name.replace("/", "_")))
         git(self.tmp, "clone", "-q", self.origin, arbeit)
         os.makedirs(os.path.join(arbeit, "werkzeuge"), exist_ok=True)
         shutil.copy(os.path.join(HIER, "einsendung_holen.py"), os.path.join(arbeit, "werkzeuge", "einsendung_holen.py"))
-        r = run([sys.executable, "-I", os.path.join(arbeit, "werkzeuge", "einsendung_holen.py"), name], cwd=arbeit, ok=False)
+        r = run([sys.executable, "-I", os.path.join(arbeit, "werkzeuge", "einsendung_holen.py"), name] + list(mehr), cwd=arbeit, ok=False)
         return arbeit, r
 
 
@@ -200,10 +209,20 @@ def e4(tmp):
 @fall("E4p", "Pi-Seite: MoveEye (PA_STOP_HARD / pa_verdict) schreibt bei «teilweise» im Bericht nicht «fertig» in den Kopf (→ Pi)")
 def e4p(tmp):
     pi = lesen(os.path.join(REPO, "quelle", "639zzzzzzzt_pi_claude.py"))
-    hart = re.search(r'^PA_STOP_HARD = re\.compile\((r"[^\n]*?"), re\.I\)', pi, re.M)
-    if hart and re.compile(eval(hart.group(1)), re.I).search("Ergebnis: teilweise – 3 und 4 offen"):
-        return False, "PA_STOP_HARD erkennt «teilweise»"
-    return True, "MoveEye (PA_STOP_HARD, pa_verdict) erkennt «teilweise» nicht und schreibt «fertig» in den Kopf"
+    def muster(name):                                       # the pattern may span lines (adjacent raw strings)
+        m = re.search(r"^%s = re\.compile\(((?:\s*r\"[^\n]*?\")+)\s*, re\.I\)" % name, pi, re.M)
+        return re.compile(eval("(" + m.group(1) + ")"), re.I) if m else None
+    hart, teil = muster("PA_STOP_HARD"), muster("PA_PARTIAL")
+    fehlt = []
+    if not hart or not hart.search("**Ergebnis:** teilweise – 3 und 4 offen".replace("*", "")):
+        fehlt.append("PA_STOP_HARD erkennt «Ergebnis: teilweise» nicht (Kopf würde «fertig»)")
+    elif hart.search("Ich habe die Datei teilweise umgebaut."):
+        fehlt.append("PA_STOP_HARD hält schon bei «teilweise» als gewöhnlichem Wort an")
+    if not teil or 'st = ("teilweise: " if PA_PARTIAL.search(' not in pi:
+        fehlt.append("pa_notiz schreibt nicht «teilweise: …» in den Kopf")
+    if fehlt:
+        return True, "; ".join(fehlt)
+    return False, "«Ergebnis: teilweise» → Kopf «teilweise: …» (nicht fertig, Kette hält an)"
 
 
 @fall("E5", "einsendung_holen: bei Konflikt Exit 1 mit Liste – und NICHTS geschrieben (auch keine konfliktfreie Datei)")
@@ -258,6 +277,124 @@ def e7(tmp):
     if r.returncode != 0 or "zeile 3 PI" not in x or "zeile 18 MAIN" not in x:
         schwach.append("ganzer Zweig einsendung/…: Exit %d, 3 Wege %s" % (r.returncode, "ok" if "zeile 18 MAIN" in x else "nicht"))
     return (True, "; ".join(schwach)) if schwach else (False, "fremde Zweige / .github/ abgelehnt; ganzer Zweig mit 3 Wegen")
+
+
+VORLAGE = "# Einsendung: <kurzer Name>\n\n- **Grundlage:** <von welcher MoveEye-Version / welchem Stand aus geändert>\n"
+
+
+@fall("E8", "einsendung_holen: «Grundlage» sicher erkannt (Klammer / Backticks / Doppelpunkt), ganzer Zweig nimmt nie eingang/_vorlage/")
+def e8(tmp):
+    w = Einsendungs_Welt(tmp)
+    pi_text = lesen(os.path.join(w.main, "quelle/x.py")).replace("zeile 3\n", "zeile 3 PI\n")
+    schwach = []
+    zeilen = ("- **Grundlage:** MoveEye 4.51.0 · Entwickler-Kopie auf Commit {sha} (08.12.2026 20:33)",   # wörtlich «roboter-stimme»
+              "- **Grundlage:** MoveEye 4.51.0 · Commit: `{sha}` · 08.12.2026",
+              "* **Grundlage**: Entwickler-Kopie {sha}…, Version 4.51.0")
+    for i, z in enumerate(zeilen):
+        name = "e8-%d" % i
+        w.einsendung(name, {"quelle/x.py": pi_text}, grundlage_zeile=z,
+                     extra={"eingang/_vorlage/notiz.md": VORLAGE,                                        # wie auf main: Vorlage + Erledigte
+                            "eingang/erledigt/2026-12-06_auftrag-alt/notiz.md": NOTIZ.format(name="alt", base="0000000", ergebnis="fertig", bericht="-")})
+        for wie in ((name,), ("einsendung/2026-12-07_auftrag-" + name,)):
+            arbeit, r = w.holen(*wie)
+            if r.returncode != 0 or "zeile 3 PI" not in lesen(os.path.join(arbeit, "quelle/x.py")):
+                schwach.append("«%s» über %s: Exit %d (%s)" % (z[:50], wie[0][:30], r.returncode, (r.stdout.strip().splitlines() or ["-"])[0][:90]))
+    # «nicht fertig» über den ganzen Zweig: nur mit --auch-unfertig
+    w.einsendung("e8-u", {"quelle/x.py": pi_text}, ergebnis="nicht fertig: Pause zu lang")
+    _a, r = w.holen("einsendung/2026-12-07_auftrag-e8-u")
+    if r.returncode == 0:
+        schwach.append("ganzer Zweig «nicht fertig» ohne --auch-unfertig übernommen")
+    a2, r = w.holen("einsendung/2026-12-07_auftrag-e8-u", "--auch-unfertig")
+    if r.returncode != 0 or "zeile 3 PI" not in lesen(os.path.join(a2, "quelle/x.py")):
+        schwach.append("--auch-unfertig: Exit %d" % r.returncode)
+    return (True, "; ".join(schwach)) if schwach else (False, "3 Schreibweisen, Auftrag und ganzer Zweig, Vorlage nie genommen")
+
+
+AUFTRAG_KETTE = "# Auftrag: B\n\n- **Von:** Test\n- **Nach:** {nach}\n\n## Was\n\nZuerst einsendung_holen.py {nach}.\n"
+
+
+@fall("E9", "Kette: Einsendung B bringt die Dateien des schon übernommenen Vorgängers A mit – Basis = A, Nachbesserung bleibt")
+def e9(tmp):
+    w = Einsendungs_Welt(tmp)
+    x0 = lesen(os.path.join(w.main, "quelle/x.py"))
+    a_text = x0.replace("zeile 5\n", "zeile 5 A\n").replace("zeile 6\n", "zeile 6 A\n")
+    w.einsendung("ka", {"quelle/x.py": a_text, "quelle/a.py": "a1\na2\na3\na4\na5\na6\n"})
+
+    def a_uebernehmen(d):                                    # der Integrator übernimmt A und bessert genau dort nach
+        schreiben(os.path.join(d, "quelle/x.py"), a_text.replace("zeile 6 A\n", "zeile 6 A (nachgebessert)\n"))
+        schreiben(os.path.join(d, "quelle/a.py"), "a1\na2 nachgebessert\na3\na4\na5\na6\n")
+        schreiben(os.path.join(d, "auftraege/erledigt/ka/auftrag.md"), "# Auftrag: A\n")
+    w.main_aendern(a_uebernehmen)
+    # B: der Pi holte A (unverändert, ohne die Nachbesserung) auf der alten Grundlage und änderte Zeile 15 + a.py Zeile 3
+    b_text = a_text.replace("zeile 15\n", "zeile 15 B\n")
+    w.einsendung("kb", {"quelle/x.py": b_text, "quelle/a.py": "a1\na2\na3\na4\na5 B\na6\n"},
+                 extra={"auftraege/erledigt/kb/auftrag.md": AUFTRAG_KETTE.format(nach="ka")})
+    arbeit, r = w.holen("kb")
+    if r.returncode != 0:
+        return True, "Konflikt statt sauberer Übernahme (Exit %d): %s" % (r.returncode, " | ".join(r.stdout.strip().splitlines()[-3:])[:200])
+    x, a = lesen(os.path.join(arbeit, "quelle/x.py")), lesen(os.path.join(arbeit, "quelle/a.py"))
+    if "zeile 6 A (nachgebessert)" not in x or "zeile 15 B" not in x or a != "a1\na2 nachgebessert\na3\na4\na5 B\na6\n":
+        return True, "Ergebnis falsch: Nachbesserung oder Änderung von B fehlt"
+    # Gegenprobe: Vorgänger NICHT übernommen -> Basis bleibt die Grundlage (A kommt mit B, kein stilles Verwerfen)
+    os.makedirs(os.path.join(tmp, "g"))
+    w2 = Einsendungs_Welt(os.path.join(tmp, "g"))
+    w2.einsendung("kb", {"quelle/x.py": b_text}, extra={"auftraege/erledigt/kb/auftrag.md": AUFTRAG_KETTE.format(nach="ka")})
+    arbeit, r = w2.holen("kb")
+    if r.returncode != 0 or "zeile 5 A" not in lesen(os.path.join(arbeit, "quelle/x.py")):
+        return True, "Gegenprobe (Vorgänger nicht übernommen): Exit %d, A fehlt" % r.returncode
+    return False, "Basis = Vorgänger: Nachbesserung des Integrators bleibt, B kommt dazu; ohne Übernahme Basis = Grundlage"
+
+
+@fall("K17", "zweig_uebernehmen.py: nur der gemeldete Commit wird gemergt; ein neuerer Zweigkopf wird gemeldet und bleibt draussen")
+def k17(tmp):
+    w = Einsendungs_Welt(tmp)
+    h = os.path.join(tmp, "helfer")
+    git(tmp, "clone", "-q", w.origin, h)
+    git(h, "checkout", "-q", "-b", "real-x")
+    schreiben(os.path.join(h, "quelle/gemeldet.py"), "geprueft\n")
+    git(h, "add", "-A"); git(h, "commit", "-q", "-m", "gemeldet")
+    gemeldet = git(h, "rev-parse", "HEAD").stdout.strip()
+    schreiben(os.path.join(h, "quelle/spaeter.py"), "ungeprueft\n")
+    git(h, "add", "-A"); git(h, "commit", "-q", "-m", "nach dem Bericht")
+    git(h, "push", "-q", "origin", "real-x")
+    arbeit = os.path.join(tmp, "integrator")
+    git(tmp, "clone", "-q", w.origin, arbeit)
+    os.makedirs(os.path.join(arbeit, "werkzeuge"), exist_ok=True)
+    shutil.copy(os.path.join(HIER, "zweig_uebernehmen.py"), os.path.join(arbeit, "werkzeuge", "zweig_uebernehmen.py"))
+    env = dict(os.environ, GIT_AUTHOR_NAME="T", GIT_AUTHOR_EMAIL="t@example.invalid", GIT_COMMITTER_NAME="T", GIT_COMMITTER_EMAIL="t@example.invalid")
+    r = run([sys.executable, "-I", os.path.join(arbeit, "werkzeuge", "zweig_uebernehmen.py"), "real-x", gemeldet[:8]], cwd=arbeit, env=env, ok=False)
+    da = lambda n: os.path.isfile(os.path.join(arbeit, "quelle", n))
+    if r.returncode != 0 or not da("gemeldet.py") or da("spaeter.py") or "ACHTUNG" not in r.stdout:
+        return True, "Exit %d, gemeldet %s, später %s: %s" % (r.returncode, da("gemeldet.py"), da("spaeter.py"), r.stdout.strip()[-150:])
+    r = run([sys.executable, "-I", os.path.join(arbeit, "werkzeuge", "zweig_uebernehmen.py"), "main", gemeldet[:8]], cwd=arbeit, env=env, ok=False)
+    if r.returncode == 0:
+        return True, "main als Quelle angenommen"
+    return False, "nur der gemeldete Commit, neuerer Kopf gemeldet, main abgelehnt"
+
+
+@fall("P12", "release_pruefen.py: halber Stand (nicht committet / Programmdatei ohne git add) hält vor dem Push auf main an")
+def p12(tmp):
+    rep = os.path.join(tmp, "rep")
+    os.makedirs(os.path.join(rep, "werkzeuge"))
+    git(tmp, "init", "-q", rep)
+    shutil.copy(os.path.join(HIER, "release_pruefen.py"), os.path.join(rep, "werkzeuge", "release_pruefen.py"))
+    for n in ("update_uebergang_test.py", "versionen.py", "geheimnis_scan.py"):       # stand-ins: green
+        schreiben(os.path.join(rep, "werkzeuge", n), "import sys\nsys.exit(0)\n")
+    git(rep, "add", "-A"); git(rep, "commit", "-q", "-m", "x")
+    wz = [sys.executable, "-I", os.path.join(rep, "werkzeuge", "release_pruefen.py"), "--ohne-ci"]
+    schwach = []
+    if run(wz, cwd=rep, ok=False).returncode != 0:
+        schwach.append("sauberer Stand rot")
+    schreiben(os.path.join(rep, "webcam_bewegung_9_9_9.py"), "x\n")
+    r = run(wz, cwd=rep, ok=False)
+    if r.returncode == 0 or "webcam_bewegung_9_9_9.py" not in r.stdout:
+        schwach.append("Programmdatei ohne git add: Exit %d" % r.returncode)
+    os.remove(os.path.join(rep, "webcam_bewegung_9_9_9.py"))
+    schreiben(os.path.join(rep, "werkzeuge", "versionen.py"), "import sys\nsys.exit(1)\n")
+    git(rep, "commit", "-q", "-am", "rot")
+    if run(wz, cwd=rep, ok=False).returncode == 0:
+        schwach.append("versionen.py --pruefen rot, Tor grün")
+    return (True, "; ".join(schwach)) if schwach else (False, "halber Stand und rote Prüfung halten an, sauber = grün")
 
 
 # ------------------------------------------------------------------ Helfer -> Koordinator (Bau)
@@ -468,6 +605,8 @@ def r2p(tmp):
     fremd = "webcam_bewegung_%s.py" % fremd_v.replace(".", "_")
     schreiben(os.path.join(o, fremd), txt.replace(m.group(0), 'APP_VERSION = "%s"' % fremd_v, 1))
     r = manifest(os.path.join(o, neu), o, key)
+    if r.returncode != 0 and not os.path.isfile(os.path.join(o, "versions.json")):
+        return (False, "abgebrochen, nichts geschrieben") if fremd in r.stdout else (True, "Abbruch ohne den Namen %s" % fremd)
     e = mf_eintraege(o)
     if r.returncode == 0 and fremd_v in e and e[fremd_v].get("sig"):
         return True, "%s (nicht aus quelle/ gebaut, nicht die Release-Nummer) steht signiert als neueste Version in versions.json" % fremd_v

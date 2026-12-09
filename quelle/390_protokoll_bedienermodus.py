@@ -478,7 +478,17 @@ def update_install(version):
     UPD_PROG.update(phase="download", got=0, size=int(it.get("size") or 0), t0=time.time(), tp=time.time())
     try:
         dst = os.path.join(HERE, it["file"])
-        if not it.get("installed"):
+        local = bool(it.get("installed"))
+        if local and it.get("signed") and it.get("sha256") and it.get("url"):    # Übergaben Nr 21: the file next to this
+            try:                                                                  # program must be the signed one - else fetch it
+                with open(dst, "rb") as f:
+                    same = hashlib.sha256(f.read(UPD_MAX_BYTES + 1)).hexdigest() == it["sha256"]
+            except OSError:
+                same = False
+            if not same:
+                local = False
+                log_event("sys", f"Version {version}: the file here differs from the signed one - fetched again")
+        if not local:
             if it.get("url"):
                 req = _upd_request(it["url"])
                 with urllib.request.urlopen(req, timeout=60) as r:
@@ -1316,7 +1326,17 @@ def make_manifest(folder, base_url, sign_key=""):
         if _ED[0](seed).hex() != UPDATE_PUBKEY:
             print("Note: this key does not belong to the public key built into this program - devices will not accept the signatures.")
     out = []
-    for it in sorted(local_versions(folder), key=lambda x: _vkey(x["version"]), reverse=True):
+    items = sorted(local_versions(folder), key=lambda x: _vkey(x["version"]), reverse=True)
+    bad = manifest_refusals(folder, items)               # Übergaben Nr 3 / 7 / 20 (R1p, R2p): refuse before anything is written
+    if bad:
+        print("Refused - versions.json NOT written (docs/Uebergaben_Pruefung.md, R1p / R2p):")
+        for b_ in bad:
+            print("  - " + b_)
+        print("  A published number is never signed again with other content; a file that is neither in versions.json nor this "
+              "program's version (and newer than it) is not signed. Restore the published file (git checkout origin/main -- <file>) "
+              "or take the foreign file out of the folder.")
+        return 1
+    for it in items:
         with open(it["path"], "rb") as f:
             sha = hashlib.sha256(f.read()).hexdigest()
         e = {"version": it["version"], "file": it["file"], "url": base + it["file"] if base_url else "", "sha256": sha,
@@ -1345,6 +1365,45 @@ def make_manifest(folder, base_url, sign_key=""):
         json.dump(man, f, indent=1, ensure_ascii=False)
     print(f"{p}: {len(out)} version(s)" + (f", simulator {sim['ver']}" if sim else "") + (", signed" if seed else ", NOT signed"))
     return 0
+
+
+def manifest_refusals(folder, items):
+    """reasons why make_manifest must not write (empty = fine): (1) a number already in the old versions.json of this folder with an
+    other SHA-256 (program or data zip) - devices would have different programs under one number (R1p); (2) file name and number in
+    the file differ (Nr 20); (3) a number that is neither in the old versions.json nor this program's APP_VERSION and newer than it -
+    a foreign file (e.g. from a helper branch) would be signed and spread as the newest (R2p). Older unknown files stay allowed
+    (test folders, lists made from several releases)."""
+    old = {}
+    try:
+        with open(os.path.join(folder, "versions.json"), encoding="utf-8") as f:
+            for e in (json.load(f).get("versions") or []):
+                if isinstance(e, dict) and e.get("version"):
+                    old[str(e["version"])] = e
+    except (OSError, ValueError, AttributeError):
+        old = {}
+    bad = []
+    for it in items:
+        v, fn = it["version"], it["file"]
+        m = VFILE_RE.match(fn)
+        if m and ".".join(m.groups()) != v:
+            bad.append("%s: the file says version %s - name and number differ" % (fn, v))
+            continue
+        e = old.get(v)
+        if e:
+            with open(it["path"], "rb") as f:
+                sha = hashlib.sha256(f.read()).hexdigest()
+            if e.get("sha256") and e.get("sha256") != sha:
+                bad.append("%s: %s is published with SHA-256 %s..., this file has %s... (rebuilt?)" % (fn, v, str(e["sha256"])[:12], sha[:12]))
+            zd = e.get("data") if isinstance(e.get("data"), dict) else {}
+            zp = os.path.join(folder, str(zd.get("file") or ""))
+            if zd.get("file") and zd.get("sha256") and os.path.isfile(zp):
+                with open(zp, "rb") as f:
+                    zsha = hashlib.sha256(f.read()).hexdigest()
+                if zsha != zd["sha256"]:
+                    bad.append("%s: the data zip of the published %s has changed (SHA-256 %s... instead of %s...)" % (zd["file"], v, zsha[:12], str(zd["sha256"])[:12]))
+        elif v != APP_VERSION and _vkey(v) > _vkey(APP_VERSION):
+            bad.append("%s: foreign number %s - not in versions.json and newer than this program (%s)" % (fn, v, APP_VERSION))
+    return bad
 
 
 def sim_manifest_block(folder, seed=b""):

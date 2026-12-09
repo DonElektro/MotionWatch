@@ -653,6 +653,39 @@ DK_REPO = "DonElektro/MotionWatch"
 DK_SUB_MAX_FILES = 100
 DK_SUB_MAX_FILE = 10 * 1024 * 1024
 DK_SUB_MAX_ALL = 30 * 1024 * 1024
+# Übergaben Nr 15: no key and no private push topic goes to GitHub (submissions become public branches at once). Real formats only
+# (the tests use short stand-ins like «github_pat_TEST…»), plus the secrets of THIS device as they are (key, tokens, long topics).
+DK_SECRET_RE = re.compile(rb"github_pat_[A-Za-z0-9]{22}_[A-Za-z0-9]{59}|\bgh[pousr]_[A-Za-z0-9]{36}\b|sk-ant-[a-z]{3,6}\d{2}-[A-Za-z0-9_-]{80,}"
+                          rb"|-----BEGIN [A-Z ]*PRIVATE KEY-----\s*[A-Za-z0-9+/=\s]{100,}")
+DK_SECRET_WHY = "A file contains a key or a private push topic - nothing was sent. Take it out and try again."
+
+
+def dk_secret_values():
+    """the secrets of this device as bytes (at least 16 characters): GitHub keys, the Anthropic key, the update key, ntfy topics"""
+    out = []
+    for k, v in list(CFG.items()):
+        if not isinstance(v, str) or not re.search(r"token|_key$|topic|notify_url|secret|passw", k):
+            continue
+        v = v.strip()
+        if v.startswith(("http://", "https://")):
+            v = v.rstrip("/").rsplit("/", 1)[-1].split("?", 1)[0]       # ntfy: the topic is the last part of the address
+        if len(v) >= 16 and " " not in v:
+            out.append(v.encode("utf-8"))
+    try:
+        with open(os.path.join(dk_home(), ".config", "claude-api", "key"), "rb") as f:
+            k_ = f.read(400).strip()
+            if len(k_) >= 16:
+                out.append(k_)
+    except OSError:
+        pass
+    return out
+
+
+def dk_secret_hit(data):
+    """True when data holds a key / token in a real format or a secret of this device (never says which one)"""
+    if DK_SECRET_RE.search(data or b""):
+        return True
+    return any(v in (data or b"") for v in dk_secret_values())
 DK_API_S = 60
 
 
@@ -802,6 +835,9 @@ def _dk_submit_work(path, folder, files, notiz, push):
             if data is None:
                 with open(os.path.join(path, rel), "rb") as fh:
                     data = fh.read()
+            if dk_secret_hit(data):
+                log_event("sys", "Developer copy: submission %s stopped - %s holds a key or private topic" % (folder, rel))
+                raise RuntimeError(DK_SECRET_WHY)
             dest = "eingang/%s/%s" % (folder, rel)
             if not dest.startswith("eingang/" + folder + "/") or "/../" in "/" + dest + "/":
                 raise RuntimeError("GitHub could not do it")
@@ -1409,6 +1445,10 @@ _HX_DK = {
         "La clav na dastga betg scriver en MotionWatch (Contents: Read and write, mo quest repository)."),
     "GitHub refused it - try another name.": ("GitHub hat es abgelehnt – einen anderen Namen versuchen.", "GitHub a refusé – essaie un autre nom.",
         "GitHub l’ha rifiutato – prova un altro nome.", "GitHub ha refusà – emprova in auter num."),
+    DK_SECRET_WHY: ("Eine Datei enthält einen Schlüssel oder ein privates Push-Thema – nichts gesendet. Herausnehmen und nochmals versuchen.",
+        "Un fichier contient une clé ou un sujet push privé – rien n’a été envoyé. Retire-le et réessaie.",
+        "Un file contiene una chiave o un argomento push privato – nulla è stato inviato. Toglilo e riprova.",
+        "Ina datoteca cuntegna ina clav u in tema push privat – nagut tramess. Prender ora ed empruvar danovamain."),
     "GitHub could not do it": ("GitHub konnte es nicht ausführen", "GitHub n’a pas pu le faire", "GitHub non è riuscito a farlo", "GitHub n’ha betg pudì far quai"),
     "This name is already taken today - choose another one.": ("Dieser Name ist heute schon vergeben – einen anderen wählen.", "Ce nom est déjà pris aujourd’hui – choisis-en un autre.",
         "Questo nome è già usato oggi – scegline un altro.", "Quest num è gia occupà oz – tscherner in auter."),
@@ -1429,10 +1469,13 @@ WEB_PAGE = WEB_PAGE.replace("/*DKDE*/{}", "/*DKDE*/" + json.dumps({_k: DE.get(_k
 _DK_REASONS_GH = {"GitHub does not accept the key (wrong or expired) - make a new one.",
                   "The key has no write access to MotionWatch (Contents: read and write, only this repository).",
                   "GitHub refused it - try another name.", "no internet or GitHub not reachable - try again with internet", "GitHub could not do it",
-                  "This name is already taken today - choose another one."}
+                  "This name is already taken today - choose another one.", DK_SECRET_WHY}
 
 
 def dk_selftest():
+    _k = "sk-ant-" + "api03-" + "A1b2" * 24
+    assert dk_secret_hit(("x = '%s'" % _k).encode()) and dk_secret_hit(("github_pat_" + "A" * 22 + "_" + "b" * 59).encode()), "keys found"
+    assert not dk_secret_hit(b'TOKEN = "github_pat_TESTGEHEIM_1234567890abcdef"\nKEY = "sk-ant-api03-TESTGEHEIM-0123456789abcdef"'), "stand-ins pass"
     assert all(DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")) for k in _HX_DK), "texts in 5 languages"
     assert not any("ß" in v[0] for v in _HX_DK.values()), "Swiss German: no ß"
     for r in ("view", "family", "kid", "custom"):
