@@ -2512,7 +2512,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `qr_karten_test.py` – Test «▦ QR-Befehls-Karten» (MoveEye Teil 639zzp) – ohne echte Kamera:
 - `radio_test.py` – Test «📻 Radio» (MoveEye Teil 639zzzzd) – ohne das echte Internet, ohne Lautsprecher.
 - `rechte_schutz_test.py` – Test «Rechte und Schutz» (Korrekturen der Prüfung vom 10.11.2026; Teile 040, 135, 130, 030, 550, 586, 639zzk).
+- `release.py` – Veröffentlichen – der EINZIGE Weg für jede Spur (📷 MoveEye, 🎮 Sim, 🧩 Gehäuse). Besitzer 09.12.2026 17:30: «Veröffentlichen
 - `release_pruefen.py` – Tor vor dem Push auf main (Übergaben Nr 11 / 12 / 13, docs/Uebergaben_Pruefung.md) – ersetzt die Prüfungen, die bisher nur in
+- `release_skript_test.py` – Test für werkzeuge/release.py (Veröffentlichen nur über das Release-Skript, Besitzer 09.12.2026 17:30) – ohne Netz.
 - `roboter23_test.gd` – Test «Roboter-Labor, 3 und 2 Segmente» (Besitzer 28.11.2026 14:40): 6 bzw. 4 Beine, gleiche Masse wie der 8er. Ohne Bild.
 - `roboter4_test.gd` – Test «Roboter-Labor, 4 Segmente» (Besitzer 22.11.2026 21:33): die zweite Variante neben der mit 8 Segmenten. Ohne Bild.
 - `roboter_feedback_test.gd` – Test «Feedback im Roboter-Labor» (Besitzer 29.11.2026, roboter_feedback.gd): die eigene Labor-Seite (labor.tscn) mit dem

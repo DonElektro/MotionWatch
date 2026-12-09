@@ -12,7 +12,10 @@ Prüft der Reihe nach und hält beim ersten Fehler an (Exit 1, «NICHT pushen»)
   2. update_uebergang_test.py --nur stand --streng --ohne-netz (versions.json, Signaturen, Dateien wie auf main)
   3. versionen.py --pruefen (drei Spuren, Brücke, Grösse)
   4. geheimnis_scan.py (kein Schlüssel im Repository, Nr 15)
-  5. ohne --ohne-ci: CI-Lauf dieses Commits grün (Nr 13: der zusammengeführte Stand selbst, nicht seine Teile)
+  5. ohne --ohne-ci: CI-Lauf dieses Commits grün (Nr 13: der zusammengeführte Stand selbst, nicht seine Teile).
+     Ist der Commit ein Signier-Commit (genau ein Elternteil, ändert nur SIGNIER_DATEIEN), zählt das CI seines
+     Inhalts-Commits (Besitzer 09.12.2026: der Signier-Commit kann erst auf main getestet werden – nie ohne grünes CI des
+     Inhalts-Commits). Veröffentlicht wird nur über werkzeuge/release.py (prüft dort auch, dass das CI VOLL war).
 Der Hook prüft nur Pushes auf main (refs/heads/main); andere Zweige gehen ohne Prüfung.
 """
 import os
@@ -32,6 +35,23 @@ while read lref lsha rref rsha; do
 done
 exit 0
 """
+
+
+SIGNIER_DATEIEN = ("versions.json", "simulator3d/version.json")   # what signing writes (bauen.py --signieren / --nur-signieren,
+                                                                   # versionen.py --anhang-json) - nothing else
+
+
+def signier_eltern(sha):
+    """sha is a signing commit (exactly one parent, changes only SIGNIER_DATEIEN) -> the content commit (its parent), else None"""
+    r = subprocess.run(["git", "-C", ROOT, "rev-list", "--parents", "-n", "1", sha], capture_output=True, text=True)
+    teile = r.stdout.split()
+    if r.returncode != 0 or len(teile) != 2:
+        return None
+    d = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", teile[1], teile[0]], capture_output=True, text=True)
+    namen = [x for x in d.stdout.splitlines() if x.strip()]
+    if d.returncode != 0 or not namen or any(n not in SIGNIER_DATEIEN for n in namen):
+        return None
+    return teile[1]
 
 
 def lauf(cmd, titel, env=None):
@@ -101,8 +121,12 @@ def main(argv):
         lambda: lauf([sys.executable, os.path.join(HIER, "geheimnis_scan.py")], "geheimnis_scan"),
     ]
     if not ohne_ci:
-        schritte.append(lambda: lauf(["bash", os.path.join(HIER, "ci_status.sh"), sha, "--warten", "--fehler", "--sha", sha],
-                                     "CI genau dieses Commits %s" % sha[:10]))
+        ci_sha = signier_eltern(sha) or sha
+        if ci_sha != sha:
+            print("· %s ist ein Signier-Commit (nur %s) – es zählt das CI des Inhalts-Commits %s; der Signier-Commit selbst wird "
+                  "auf main getestet" % (sha[:10], " / ".join(SIGNIER_DATEIEN), ci_sha[:10]))
+        schritte.append(lambda: lauf(["bash", os.path.join(HIER, "ci_status.sh"), ci_sha, "--warten", "--fehler", "--sha", ci_sha],
+                                     "CI genau des Commits %s" % ci_sha[:10]))
     for s in schritte:
         if not s():
             return 1
