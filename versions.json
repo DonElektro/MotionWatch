@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-09 14:00",
+ "generated": "2026-12-09 15:42",
  "versions": [
+  {
+   "version": "4.63.0",
+   "file": "webcam_bewegung_4_63_0.py",
+   "url": "",
+   "sha256": "48177824a0675ebbf2f55622bcc4b472fdee637930475ef00b3325d424955fc6",
+   "date": "2026-12-09 15:39",
+   "notes": "Pi-Claude: Git-Name und Browser-Tests; Einsendungen sicher übernehmen; offene Punkte der Übergaben-Prüfung",
+   "size": 4031591,
+   "sig": "b790e8f9d3a51c4ff16ad5be2742adc9896611b3f946319160cb8e39a8a969f0d83f5d55aa3a0d80df93c7cdd6ba481e5b912c3970d7b6481ac82c2252e61707",
+   "data": {
+    "file": "moveeye_daten_4_63_0.zip",
+    "url": "",
+    "sha256": "529cf0e7742a420a7ec2fb6ca02e0cfed9051b2ff7c4a75763a42ec59ad03a3c",
+    "size": 21693732,
+    "sig": "813cc606ef017bd227c7ce5761592190c80a2dc0432cfe3640555e701e75b7f6508f7785da22e63a89c315685d97d269fc4a08e573115027d531af875b91810d"
+   }
+  },
   {
    "version": "4.61.1",
    "file": "webcam_bewegung_4_61_1.py",
@@ -136,23 +153,6 @@
     "sha256": "3dca983a00e2484c16d7d59906f50981cd1ae1f1f3595e704ae3c4c82ff9cf11",
     "size": 21459408,
     "sig": "abf8f361421c4cfb8f73956720e65ae527b3aa3e5589be7a9472aed7d7b191ae55daf412c29c885fc4842bb9239bca55a27fb56f24d4169d61235c8f7c577409"
-   }
-  },
-  {
-   "version": "4.51.0",
-   "file": "webcam_bewegung_4_51_0.py",
-   "url": "",
-   "sha256": "e92a5fed5dc6f71caaaf37749e643492a266f90da24cb4b319ce497806269cc3",
-   "date": "2026-12-08 13:57",
-   "notes": "Gehäuse v6 ist der Standard (6.0.0): Werkstatt «Bauen» zeigt v6 ab Werk, 5.4 als ältere Version wählbar; neue v6-Bestellliste (Hohlstecker statt GX16, 3 Taster, RGB-Lade-LED, ASA/TPU, Lüfter); Bausatz mit v6-Druckdaten",
-   "size": 4007249,
-   "sig": "d67c96e7c99955dc43274a999939f028ac09f2b869b339189ff626108339aec8edd3125c73acdb1505d82994059c043de71edfbafb16a8542955554ebf026406",
-   "data": {
-    "file": "moveeye_daten_4_51_0.zip",
-    "url": "",
-    "sha256": "239d7a3e3f4d850f8f35ff025e6620c28fe7d36058d7698e65c2d16371c8287f",
-    "size": 21456575,
-    "sig": "0913c8abc4744189658ee007586ac3949d61a94324d8f8ca8c99c587bf370dbc42cb07fc0a5b39a268c120f46f230f544d329ec10b2e8e2559f22fe68154af02"
    }
   },
   {

@@ -299,7 +299,7 @@ Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf mai
   `ci_auswahl.py` zählt ihn wie `feedback/` (nur Grundprüfungen).
 - **Claude prüft bei jedem «St» und vor jedem Release**, ob es neue Unterordner gibt (`git log origin/main -- eingang/`), und
   meldet sie unter «Wartet auf dich» («Einsendung X: prüfen und übernehmen?»).
-- **Nichts übernehmen ohne Freigabe des Besitzers.** Nach der Freigabe: Einsendung lesen (notiz.md zuerst), mit dem aktuellen
+- **Nichts übernehmen ohne Freigabe des Besitzers** (gilt für Einsendungen des Besitzers; Pi-Einsendungen ohne Freigabe, 07.12.2026). Nach der Freigabe: Einsendung lesen (notiz.md zuerst), mit dem aktuellen
   Stand vergleichen (die Einsendung kann auf einer älteren Version beruhen – nur die gewollten Änderungen übernehmen, nichts
   Neueres überschreiben), in die passenden Dateien einarbeiten (`quelle/`, `games/` …, nie die grosse Datei), Tests,
   Sprachen (de/fr/it/rm/en), Regeln dieses Dokuments wie bei jeder Änderung, dann in einem neuen Release mit eigener NEU-Zeile.
@@ -320,7 +320,7 @@ Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf mai
   was nicht angefasst werden soll, kleine Tests – der Pi ist langsam, grosse Tests laufen danach auf GitHub). `auftraege/` zählt
   in `ci_auswahl.py` wie `eingang/` (nur Grundprüfungen).
 - **Ablauf:** MoveEye schaut höchstens alle 15 Min. nach, zeigt neue Aufträge mit «▶ Starten» / «Ablehnen» und schickt einen Push.
-  Gestartet wird **nur nach dem Klick des Administrators**, gearbeitet nur bei Schutz aus und ohne Alarm (`claude -p`, headless,
+  Gestartet wird ab Werk **ohne Klick** («Aufträge selbst annehmen», 06.12.2026), gearbeitet nur bei Schutz aus und ohne Alarm (`claude -p`, headless,
   ohne Rückfragen, `--max-budget-usd`, git push / signieren verboten). **Zeitlimit** Standard 120 Min., eigenes mit
   `- **Zeitlimit Min.:** 90` in `auftrag.md` (10–240); angehaltene Zeit zählt nicht; am Limit kein Abbruch, sondern
   «⏳ wartet auf mehr Zeit» + Push, «➕ Weiter mit mehr Zeit» (×1.5, dieselbe Sitzung mit `--resume`).
