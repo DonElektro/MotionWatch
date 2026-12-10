@@ -1,15 +1,15 @@
 {
- "_hinweis": "Gehäuse v6 (ab Gehäuse 6.0.0 der Standard, mw-v6standard 07.12.2026; bis dahin «Beta») für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Die Nummer der Gehäuse-Spur steht in hardware/gehaeuse/bau.json («version», ab 6.0.0 = v6; «gehaeuse_standard» zeigt hierher); das ältere Gehäuse 5.4 bleibt dort beschrieben. Interne Namen (v6_beta.json, geh6-beta-N, 639vd) bleiben vorerst. 09.12.2026 (real-haube-v6): Transport-Haube 34 + Stopfen 35 + TPU-Streifen 36 (Quellcode/v6/haube6.py, im Modell mit werkzeuge/gehaeuse_v6_beta.py --haube), Platten H und I, Montage-Schritt 18; Beta-ZIP und Modell als geh6-beta-6. 2. Runde (09.12.2026): Band in der Mitte (y -40, Rille im Dach, runde Leisten an den Seiten), Laschen als Brücke übers Regendach, vordere Auflage-Klötze bei x ±60. Halter «hinten» (37, Standard; Quellcode/v6/halter_hinten.py, Zweig real-halter-v6), Platte J, Montage-Schritt 19, Einkauf Spannset 35 mm statt Spanngurt 25 mm; «halter_varianten»: hinten (Standard) / seitlich (18).",
+ "_hinweis": "Gehäuse v6 (ab Gehäuse 6.0.0 der Standard, mw-v6standard 07.12.2026; bis dahin «Beta») für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd) und im Simulator (werkstatt_v6.gd). Von Hand gepflegt, 5 Sprachen; Quelle der Inhalte: hardware/gehaeuse/Druckdateien_v6_Test/ und Entwurf_v6/ENTWURF.md (Zweig geh-v6-luefter auf geh-v6-entwurf, Runde 12: wie Runde 11 [Bügel nach Skizze, Alu-Klotz mit geschraubten Sternen, Linse vor weiss und IR, Kabel durchs Rohr] + Lüfterhalter 20 und Luftkanal 21 für den Lüfter 30 × 30). Nach jeder Änderung: python3 werkzeuge/gehaeuse_v6_beta.py --daten (schreibt quelle/639vd_daten_v6_beta.py). Die Nummer der Gehäuse-Spur steht in hardware/gehaeuse/bau.json («version», ab 6.0.0 = v6; «gehaeuse_standard» zeigt hierher); das ältere Gehäuse 5.4 bleibt dort beschrieben. Interne Namen (v6_beta.json, geh6-beta-N, 639vd) bleiben vorerst. 09.12.2026 (real-haube-v6): Transport-Haube 34 + Stopfen 35 + TPU-Streifen 36 (Quellcode/v6/haube6.py, im Modell mit werkzeuge/gehaeuse_v6_beta.py --haube), Platten H und I, Montage-Schritt 18; Beta-ZIP und Modell als geh6-beta-6. 2. Runde (09.12.2026): Band in der Mitte (y -40, Rille im Dach, runde Leisten an den Seiten), Laschen als Brücke übers Regendach, vordere Auflage-Klötze bei x ±60. Halter «hinten» (37, Standard; Quellcode/v6/halter_hinten.py, Zweig real-halter-v6), Platte J, Montage-Schritt 19, Einkauf Spannset 35 mm statt Spanngurt 25 mm; «halter_varianten»: hinten (Standard) / seitlich (18). 10.12.2026 (Gehäuse 6.3.0, Besitzer: Gehäuse nicht neu drucken): Klebehalter K1–K4 = Teile 38–41 (Quellcode/v6/klebehalter6.py, im Modell mit werkzeuge/gehaeuse_v6_beta.py --klebehalter), Platte K, Montage-Schritt 20 «Klebehalter einkleben», Einkauf VHB, Schaumstoff 2 mm, Schrauben M2.5 × 6 selbstschneidend, Kabelbinder 2,5 mm (Preise geschätzt); Lage und Masse aus dem Modell, nicht nachgemessen. Beta-ZIP und Modell als geh6-beta-7.",
  "id": "v6beta",
- "stand": "09.12.2026",
+ "stand": "10.12.2026",
  "quelle_commit": "3aa69f5e",
  "zip_ordner": "MoveEye_Gehaeuse_v6_Beta",
  "download": {
-  "tag": "geh6-beta-6",
+  "tag": "geh6-beta-7",
   "datei": "MoveEye_Gehaeuse_v6_Beta.zip",
-  "groesse": 22654999,
-  "sha256": "00a1e32921fafbc84a06a8ecd4eb3307eb54247cf6c74a4f33328343f3c2cbe0",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/MoveEye_Gehaeuse_v6_Beta.zip"
+  "groesse": 23117220,
+  "sha256": "1eca41385f4f83694a04e73f42a539edc57f200802c38650adc2c6c1aab76287",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-7/MoveEye_Gehaeuse_v6_Beta.zip"
  },
  "titel": {
   "de": "Gehäuse v6 (Standard)",
@@ -19,11 +19,11 @@
   "rm": "Chascha v6 (standard)"
  },
  "hinweis": {
-  "de": "Gehäuse v6 ist der Standard. Noch kein Teil ist gedruckt oder zusammengebaut – zuerst ein Probestück drucken (z. B. Teil 05). Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen). Neu: Transport-Haube 34 mit Stopfen 35 und TPU-Streifen 36 – noch nicht gedruckt und nicht erprobt. Halter: «hinten» (37) ist der Standard, «seitlich» (18) bleibt wählbar; beim Halter hinten den Schwenkbereich auf 270° stellen (Montage-Schritt 19).",
-  "en": "Case v6 is the standard. No part has been printed or assembled yet – print a test piece first (e.g. part 05). Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi). New: transport hood 34 with plug 35 and TPU strips 36 – not yet printed or tried out. Holder: «rear» (37) is the standard, «side» (18) stays available; with the rear holder set the pan range to 270° (assembly step 19).",
-  "fr": "Le boîtier v6 est le standard. Aucune pièce n'a encore été imprimée ni assemblée – imprimer d'abord une pièce d'essai (p. ex. pièce 05). Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi). Nouveau : capot de transport 34 avec bouchon 35 et bandes TPU 36 – pas encore imprimé ni testé. Support : « arrière » (37) est le standard, « latéral » (18) reste au choix ; avec le support arrière, régler la plage de rotation sur 270° (étape de montage 19).",
-  "it": "La custodia v6 è lo standard. Nessun pezzo è ancora stato stampato o montato – stampare prima un pezzo di prova (p. es. pezzo 05). Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi). Nuovo: cappuccio di trasporto 34 con tappo 35 e strisce TPU 36 – non ancora stampato né provato. Supporto: «posteriore» (37) è lo standard, «laterale» (18) resta a scelta; con il supporto posteriore impostare il campo di brandeggio a 270° (passo di montaggio 19).",
-  "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi). Nov: chapitscha da transport 34 cun zaffun 35 e strivlas TPU 36 – anc betg stampada ed anc betg empruvada. Tegnider: «davos» (37) è il standard, «lateral» (18) resta a tscherna; cun il tegnider davos metter il champ da sviar sin 270° (pass da muntascha 19)."
+  "de": "Gehäuse v6 ist der Standard. Noch kein Teil ist gedruckt oder zusammengebaut – zuerst ein Probestück drucken (z. B. Teil 05). Lochbild der LED-Sterne GESCHÄTZT – vor dem Druck an den eigenen Sternen messen. Lüfterhalter + Luftkanal für den eigenen Lüfter 30 × 30 (Lage der Kühler-Löcher am Pi nachmessen). Neu: Transport-Haube 34 mit Stopfen 35 und TPU-Streifen 36 – noch nicht gedruckt und nicht erprobt. Halter: «hinten» (37) ist der Standard, «seitlich» (18) bleibt wählbar; beim Halter hinten den Schwenkbereich auf 270° stellen (Montage-Schritt 19). Neu: Klebehalter 38–41 (K1–K4) für Mikrofon, USB-Soundkarte, PCA9685 und PAM8403 – ins fertige Unterteil kleben, das Gehäuse bleibt; Lage und Masse aus dem Modell (nicht nachgemessen), noch nicht gedruckt.",
+  "en": "Case v6 is the standard. No part has been printed or assembled yet – print a test piece first (e.g. part 05). Hole pattern of the LED stars ESTIMATED – measure it on your own stars before printing. Fan holder + air duct for your own 30 × 30 fan (check the position of the cooler holes on the Pi). New: transport hood 34 with plug 35 and TPU strips 36 – not yet printed or tried out. Holder: «rear» (37) is the standard, «side» (18) stays available; with the rear holder set the pan range to 270° (assembly step 19). New: glue-in holders 38–41 (K1–K4) for microphone, USB sound card, PCA9685 and PAM8403 – glue them into the finished lower part, the case stays; position and size from the model (not measured), not yet printed.",
+  "fr": "Le boîtier v6 est le standard. Aucune pièce n'a encore été imprimée ni assemblée – imprimer d'abord une pièce d'essai (p. ex. pièce 05). Entraxe des trous des étoiles LED ESTIMÉ – le mesurer sur vos propres étoiles avant l'impression. Support de ventilateur + conduit d'air pour votre ventilateur 30 × 30 (vérifier la position des trous du refroidisseur sur le Pi). Nouveau : capot de transport 34 avec bouchon 35 et bandes TPU 36 – pas encore imprimé ni testé. Support : « arrière » (37) est le standard, « latéral » (18) reste au choix ; avec le support arrière, régler la plage de rotation sur 270° (étape de montage 19). Nouveau : supports à coller 38–41 (K1–K4) pour microphone, carte son USB, PCA9685 et PAM8403 – à coller dans la partie inférieure déjà imprimée, le boîtier reste ; position et dimensions tirées du modèle (non mesurées), pas encore imprimés.",
+  "it": "La custodia v6 è lo standard. Nessun pezzo è ancora stato stampato o montato – stampare prima un pezzo di prova (p. es. pezzo 05). Interasse dei fori delle stelle LED STIMATO – misurarlo sulle proprie stelle prima della stampa. Supporto ventola + condotto d'aria per la propria ventola 30 × 30 (verificare la posizione dei fori del dissipatore sul Pi). Nuovo: cappuccio di trasporto 34 con tappo 35 e strisce TPU 36 – non ancora stampato né provato. Supporto: «posteriore» (37) è lo standard, «laterale» (18) resta a scelta; con il supporto posteriore impostare il campo di brandeggio a 270° (passo di montaggio 19). Nuovo: supporti da incollare 38–41 (K1–K4) per microfono, scheda audio USB, PCA9685 e PAM8403 – da incollare nella parte inferiore già stampata, la custodia resta; posizione e misure dal modello (non misurate), non ancora stampati.",
+  "rm": "La chascha v6 è il standard. Anc nagina part n'è stampada u muntada – l'emprim stampar in toc d'emprova (p. ex. part 05). Distanza da las rusnas da las stailas LED ESTIMADA – la mesirar avant la stampa vi da las agens stailas. Tegnider dal ventilatur + chanal d'aria per l'agen ventilatur 30 × 30 (controllar la posiziun da las rusnas dal sfradentader sin il Pi). Nov: chapitscha da transport 34 cun zaffun 35 e strivlas TPU 36 – anc betg stampada ed anc betg empruvada. Tegnider: «davos» (37) è il standard, «lateral» (18) resta a tscherna; cun il tegnider davos metter il champ da sviar sin 270° (pass da muntascha 19). Nov: tegniders da tschollar 38–41 (K1–K4) per microfon, carta da tun USB, PCA9685 e PAM8403 – tschollar en la part sut gia stampada, la chascha resta; posiziun e mesiras dal model (betg mesiradas), anc betg stampads."
  },
  "ersetzt_nicht": {
   "de": "Elektronik: Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren. Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung: die Reiter in Bauen.",
@@ -81,6 +81,13 @@
    "fr": "Ventilateur et Pi 5 (tour 12) : position des 2 trous Ø3 du refroidisseur sur votre Pi (selon le plan 6 mm vers l'intérieur à côté du trou de fixation près de la microSD / USB-C et de celui près de l'USB 2 / GPIO), ventilateur 30 × 30 × 7,5 (entraxe 24, trous Ø3,3 – traversent-ils entièrement ?) et longueur du câble jusqu'à FAN. Imprimer d'abord la pièce 20 seule et essayer les clips.",
    "it": "Ventola e Pi 5 (giro 12): posizione dei 2 fori Ø3 del dissipatore sul proprio Pi (secondo il disegno 6 mm verso l'interno accanto al foro di fissaggio vicino a microSD / USB-C e a quello vicino a USB 2 / GPIO), ventola 30 × 30 × 7,5 (interasse 24, fori Ø3,3 – passano da parte a parte?) e lunghezza del cavo fino a FAN. Stampare prima solo il pezzo 20 e provare gli innesti.",
    "rm": "Ventilatur e Pi 5 (runda 12): posiziun da las 2 rusnas Ø3 dal sfradentader sin l'agen Pi (tenor il dissegn 6 mm vers l'intern sper la rusna da fixaziun tar la microSD / USB-C e quella tar l'USB 2 / GPIO), ventilatur 30 × 30 × 7,5 (distanza da las rusnas 24, rusnas Ø3,3 – van ellas tras dal tut?) e lunghezza dal cabel fin FAN. Stampar l'emprim mo la part 20 ed empruvar ils clips."
+  },
+  {
+   "de": "Klebehalter 38–41 (K1–K4): Lage und Masse von Mikrofon, USB-Soundkarte, PCA9685 (Lochbild 55,9 × 19) und PAM8403 stammen aus dem Modell – vor dem Kleben ohne Klebeband ans Unterteil halten und mit dem eigenen Bauteil anprobieren.",
+   "en": "Glue-in holders 38–41 (K1–K4): position and size of microphone, USB sound card, PCA9685 (hole pattern 55.9 × 19) and PAM8403 come from the model – before gluing, hold them in the lower part without tape and try them with your own parts.",
+   "fr": "Supports à coller 38–41 (K1–K4) : position et dimensions du microphone, de la carte son USB, du PCA9685 (entraxe 55,9 × 19) et du PAM8403 tirées du modèle – avant de coller, les tenir sans adhésif dans la partie inférieure et les essayer avec vos propres pièces.",
+   "it": "Supporti da incollare 38–41 (K1–K4): posizione e misure di microfono, scheda audio USB, PCA9685 (interasse 55,9 × 19) e PAM8403 dal modello – prima di incollare, tenerli senza nastro nella parte inferiore e provarli con i propri componenti.",
+   "rm": "Tegniders da tschollar 38–41 (K1–K4): posiziun e mesiras dal microfon, da la carta da tun USB, dal PCA9685 (distanza da las rusnas 55,9 × 19) e dal PAM8403 derivan dal model – avant tschollar als tegnair senza bindel en la part sut ed empruvar cun las agens parts."
   }
  ],
  "dokumente": [
@@ -90,7 +97,8 @@
   "Pruefung_v6.txt",
   "Alu_Klotz/Alu_Klotz_Masse.md",
   "LIESMICH_Haube_v6.md",
-  "LIESMICH_Halter_hinten.md"
+  "LIESMICH_Halter_hinten.md",
+  "LIESMICH_Klebehalter.md"
  ],
  "teile": [
   {
@@ -692,6 +700,106 @@
     "it": "fondo in basso (come sull'albero); ponti: bordo superiore della finestra 100 mm, scanalatura sotto 10 mm; ASA, non PLA",
     "rm": "fund sut (sco vi da la planta); punts: sura da la fanestra 100 mm, chanal sut 10 mm; ASA, betg PLA"
    }
+  },
+  {
+   "nr": "38",
+   "modell": "kleb_mic",
+   "datei": "STL/MoveEye_v6-Test_38_Klebehalter_Mikrofon.stl",
+   "stueck": 1,
+   "material": "PETG",
+   "fuellung": "20 %, 3",
+   "stuetzen": false,
+   "g": 2,
+   "h": 0.3,
+   "name": {
+    "de": "Klebehalter K1: Mikrofon-Rahmen (Stirnwand innen, Mikrofon von oben einschieben)",
+    "en": "Glue-in holder K1: microphone frame (inside the front wall, slide the microphone in from above)",
+    "fr": "Support à coller K1 : cadre du microphone (paroi avant à l'intérieur, glisser le microphone par le haut)",
+    "it": "Supporto da incollare K1: telaio del microfono (parete anteriore all'interno, inserire il microfono dall'alto)",
+    "rm": "Tegnider da tschollar K1: rom dal microfon (paraid davant endadens, stuschar il microfon en da sura)"
+   },
+   "liegt": {
+    "de": "Klebefläche (Wandseite) auf dem Bett, ohne Stützen",
+    "en": "glue face (wall side) on the bed, no supports",
+    "fr": "face à coller (côté paroi) sur le plateau, sans supports",
+    "it": "superficie da incollare (lato parete) sul piano, senza supporti",
+    "rm": "surfatscha da tschollar (vart da la paraid) sin il letg, senza sustegns"
+   }
+  },
+  {
+   "nr": "39",
+   "modell": "kleb_usb",
+   "datei": "STL/MoveEye_v6-Test_39_Klebehalter_Konsole_USB.stl",
+   "stueck": 1,
+   "material": "PETG",
+   "fuellung": "20 %, 3",
+   "stuetzen": false,
+   "g": 5,
+   "h": 0.5,
+   "name": {
+    "de": "Klebehalter K2: Konsole USB-Soundkarte (Stirnwand über dem Lautsprecher, 2 Kabelbinder)",
+    "en": "Glue-in holder K2: bracket for the USB sound card (front wall above the speaker, 2 cable ties)",
+    "fr": "Support à coller K2 : console de la carte son USB (paroi avant au-dessus du haut-parleur, 2 colliers)",
+    "it": "Supporto da incollare K2: mensola della scheda audio USB (parete anteriore sopra l'altoparlante, 2 fascette)",
+    "rm": "Tegnider da tschollar K2: consola da la carta da tun USB (paraid davant sur l'autpledader, 2 ligiaders)"
+   },
+   "liegt": {
+    "de": "Klebefläche (Wandseite) auf dem Bett, ohne Stützen",
+    "en": "glue face (wall side) on the bed, no supports",
+    "fr": "face à coller (côté paroi) sur le plateau, sans supports",
+    "it": "superficie da incollare (lato parete) sul piano, senza supporti",
+    "rm": "surfatscha da tschollar (vart da la paraid) sin il letg, senza sustegns"
+   }
+  },
+  {
+   "nr": "40",
+   "modell": "kleb_pca",
+   "datei": "STL/MoveEye_v6-Test_40_Klebehalter_Tablar_PCA9685.stl",
+   "stueck": 1,
+   "material": "PETG",
+   "fuellung": "20 %, 3",
+   "stuetzen": false,
+   "g": 8,
+   "h": 0.8,
+   "name": {
+    "de": "Klebehalter K3: Tablar PCA9685 (linke Wand, 4 × M2.5 × 6 selbstschneidend)",
+    "en": "Glue-in holder K3: shelf for the PCA9685 (left wall, 4 × M2.5 × 6 self-tapping)",
+    "fr": "Support à coller K3 : tablette du PCA9685 (paroi gauche, 4 × M2,5 × 6 autotaraudeuses)",
+    "it": "Supporto da incollare K3: ripiano del PCA9685 (parete sinistra, 4 × M2,5 × 6 autofilettanti)",
+    "rm": "Tegnider da tschollar K3: tablar dal PCA9685 (paraid sanestra, 4 × M2.5 × 6 autofilettantas)"
+   },
+   "liegt": {
+    "de": "Klebefläche (Wandseite) auf dem Bett, ohne Stützen",
+    "en": "glue face (wall side) on the bed, no supports",
+    "fr": "face à coller (côté paroi) sur le plateau, sans supports",
+    "it": "superficie da incollare (lato parete) sul piano, senza supporti",
+    "rm": "surfatscha da tschollar (vart da la paraid) sin il letg, senza sustegns"
+   }
+  },
+  {
+   "nr": "41",
+   "modell": "kleb_pam",
+   "datei": "STL/MoveEye_v6-Test_41_Klebehalter_Bock_PAM8403.stl",
+   "stueck": 1,
+   "material": "PETG",
+   "fuellung": "20 %, 3",
+   "stuetzen": false,
+   "g": 7,
+   "h": 0.7,
+   "name": {
+    "de": "Klebehalter K4: Bock PAM8403 (Boden, Platine in die Nut schieben)",
+    "en": "Glue-in holder K4: stand for the PAM8403 (floor, slide the board into the groove)",
+    "fr": "Support à coller K4 : support du PAM8403 (fond, glisser la carte dans la rainure)",
+    "it": "Supporto da incollare K4: supporto del PAM8403 (fondo, inserire la scheda nella scanalatura)",
+    "rm": "Tegnider da tschollar K4: bock dal PAM8403 (fund, stuschar la platina en la foppa)"
+   },
+   "liegt": {
+    "de": "stehend, Klebefläche unten, ohne Stützen",
+    "en": "standing, glue face down, no supports",
+    "fr": "debout, face à coller en bas, sans supports",
+    "it": "in piedi, superficie da incollare in basso, senza supporti",
+    "rm": "en pe, surfatscha da tschollar sut, senza sustegns"
+   }
   }
  ],
  "modell_namen": {
@@ -958,6 +1066,17 @@
     "37"
    ],
    "material": "ASA"
+  },
+  {
+   "id": "K",
+   "datei": "Platten/MoveEye_v6-Test_Platte_K_Klebehalter_PETG.3mf",
+   "teile": [
+    "38",
+    "39",
+    "40",
+    "41"
+   ],
+   "material": "PETG"
   }
  ],
  "druck_hinweis": {
@@ -1360,6 +1479,64 @@
     "it": "Cinghia 35 mm (cricchetto o fibbia a camma), lunghezza secondo l'albero (Ø50 cm → almeno 2 m) – per il supporto laterale (18) una cinghia da 25 mm",
     "rm": "Tschinta 35 mm (cricchet u fibla), lunghezza tenor la planta (Ø50 cm → almain 2 m) – per il tegnider lateral (18) ina tschinta da 25 mm"
    }
+  },
+  {
+   "id": "vhb",
+   "menge": "1",
+   "preis": 12,
+   "schaetzung": true,
+   "name": {
+    "de": "3M VHB doppelseitiges Klebeband (z. B. 4910 oder 5952, 19 mm × 3 m) – Klebehalter 38–41 lösbar einkleben",
+    "en": "3M VHB double-sided tape (e.g. 4910 or 5952, 19 mm × 3 m) – glue in the holders 38–41 removably",
+    "fr": "Adhésif double face 3M VHB (p. ex. 4910 ou 5952, 19 mm × 3 m) – coller les supports 38–41 de façon démontable",
+    "it": "Nastro biadesivo 3M VHB (p. es. 4910 o 5952, 19 mm × 3 m) – incollare i supporti 38–41 in modo rimovibile",
+    "rm": "Bindel dubel 3M VHB (p. ex. 4910 u 5952, 19 mm × 3 m) – tschollar ils tegniders 38–41 distachabel"
+   },
+   "gruppe": "v6"
+  },
+  {
+   "id": "schaum2",
+   "menge": "1",
+   "preis": 5,
+   "schaetzung": true,
+   "name": {
+    "de": "Schaumstoff 2 mm, selbstklebend (hinter dem Mikrofon im Rahmen 38) – reicht der Schaumstoff der Grundliste, weglassen",
+    "en": "Foam 2 mm, self-adhesive (behind the microphone in frame 38) – if the foam of the basic list is enough, leave out",
+    "fr": "Mousse 2 mm, autocollante (derrière le microphone dans le cadre 38) – si la mousse de la liste de base suffit, laisser de côté",
+    "it": "Gommapiuma 2 mm, adesiva (dietro il microfono nel telaio 38) – se basta quella dell'elenco di base, tralasciare",
+    "rm": "Material da spima 2 mm, autotschollant (davos il microfon en il rom 38) – sche quel da la glista da basa tanscha, laschar davent"
+   },
+   "gruppe": "v6",
+   "wenn_nicht_vorhanden": true
+  },
+  {
+   "id": "m25x6",
+   "menge": "4",
+   "preis": 4,
+   "schaetzung": true,
+   "name": {
+    "de": "Schraube M2.5 × 6 selbstschneidend für Kunststoff (PCA9685 auf das Tablar 40)",
+    "en": "Self-tapping screw M2.5 × 6 for plastic (PCA9685 onto shelf 40)",
+    "fr": "Vis autotaraudeuse M2,5 × 6 pour plastique (PCA9685 sur la tablette 40)",
+    "it": "Vite autofilettante M2,5 × 6 per plastica (PCA9685 sul ripiano 40)",
+    "rm": "Stgaffa autofilettanta M2.5 × 6 per plastic (PCA9685 sin il tablar 40)"
+   },
+   "gruppe": "v6"
+  },
+  {
+   "id": "kabelbinder25",
+   "menge": "2",
+   "preis": 3,
+   "schaetzung": true,
+   "name": {
+    "de": "Kabelbinder 2,5 mm (USB-Soundkarte auf der Konsole 39) – reichen die Kabelbinder der Grundliste, weglassen",
+    "en": "Cable ties 2.5 mm (USB sound card on bracket 39) – if the cable ties of the basic list are enough, leave out",
+    "fr": "Colliers 2,5 mm (carte son USB sur la console 39) – si ceux de la liste de base suffisent, laisser de côté",
+    "it": "Fascette 2,5 mm (scheda audio USB sulla mensola 39) – se bastano quelle dell'elenco di base, tralasciare",
+    "rm": "Ligiaders 2,5 mm (carta da tun USB sin la consola 39) – sche quels da la glista da basa tanschan, laschar davent"
+   },
+   "gruppe": "v6",
+   "wenn_nicht_vorhanden": true
   }
  ],
  "einkauf_hinweis": {
@@ -1792,6 +1969,31 @@
     "fr": "Sangle à cliquet 35 mm autour du tronc, les deux bouts le long de l'extérieur des appuis à travers les fentes des entretoises, en travers dans l'espace entre plaque et appareil ; serrer jusqu'à ce que les appuis portent bien. Appareil dans le bac (pieds dans les creux), vis 1/4\" par le dessous dans l'écrou de trépied. Dans MoveEye : Caméra / servos › plage de rotation 270, limite panoramique 135, milieu vers l'avant. Transport : élastique 10 mm en travers du milieu du capot, sur les côtés entre les nervures, dessous dans la rainure.",
     "it": "Cinghia a cricchetto 35 mm attorno al tronco, entrambe le estremità lungo l'esterno degli appoggi attraverso le fessure dei puntoni, di traverso nello spazio tra piastra e apparecchio; stringere finché gli appoggi aderiscono. Apparecchio nella vaschetta (piedini nelle conche), vite 1/4\" da sotto nel dado del treppiede. In MoveEye: Telecamera / servo › campo di rotazione 270, limite brandeggio 135, centro in avanti. Trasporto: elastico 10 mm di traverso al centro della calotta, ai lati tra le nervature, sotto nella scanalatura.",
     "rm": "Tschinta da tensiun 35 mm enturn il bist, omadus fins ordaifer lung ils pozs tras las fessas dals sustegns, a travers en la fessa tranter platta ed apparat; trair, fin che ils pozs èn bain a la planta. Apparat en la vasca (peis en las fossas), da sut la stgaffa 1/4\" en la mutra dal stativ. En MoveEye: Camera / servos › champ da rotaziun 270, limita da panorama 135, center vers davant. Transport: bindel da gomma 10 mm a travers il center da la cuverta, da las varts tranter las listas, sut tras il chanal."
+   }
+  },
+  {
+   "nr": 20,
+   "teile": [
+    "tub",
+    "kleb_mic",
+    "kleb_usb",
+    "kleb_pca",
+    "kleb_pam",
+    "pca"
+   ],
+   "titel": {
+    "de": "Klebehalter einkleben",
+    "en": "Glue in the holders",
+    "fr": "Coller les supports",
+    "it": "Incollare i supporti",
+    "rm": "Tschollar ils tegniders"
+   },
+   "text": {
+    "de": "Nachrüsten, ohne das Unterteil neu zu drucken. Lage und Masse stammen aus dem Modell (nicht nachgemessen): jeden Halter zuerst ohne Klebeband ans Unterteil halten und mit dem Bauteil anprobieren. Klebestellen mit Isopropanol reinigen. Lösbar: 3M VHB doppelseitig, 30 s fest andrücken, 24 h ruhen lassen; fest: Sekundenkleber (nicht mehr lösbar). 38 Mikrofon-Rahmen innen an die Stirnwand um die Mikrofon-Löcher (IR-Fenster bleibt frei), Mikrofon von oben einschieben, 2 mm Schaumstoff dahinter. 39 Konsole an die Stirnwand über dem Lautsprecher, rechts der Weitwinkel-Kamera; USB-Soundkarte mit 2 Kabelbindern 2,5 mm durch die 4 Schlitze. 40 Tablar an die linke Wand, Füsse links und rechts vom Lüftungsauslass; PCA9685 mit 4 Schrauben M2.5 × 6 selbstschneidend auf die Zapfen. 41 Bock auf den Boden hinter der Tasche des Temperaturfühlers; PAM8403 von hinten in die Nut schieben. Bei einem neuen Aufbau vor Schritt 3 kleben (dann prüfen, ob X1206 und Pi noch hineingehen).",
+    "en": "Retrofit without printing the lower part again. Position and size come from the model (not measured): first hold each holder in the lower part without tape and try it with its part. Clean the glue spots with isopropanol. Removable: 3M VHB double-sided tape, press firmly for 30 s, let it rest 24 h; permanent: superglue (cannot be removed). 38 microphone frame inside the front wall around the microphone holes (IR window stays free), slide the microphone in from above, 2 mm foam behind it. 39 bracket on the front wall above the speaker, right of the wide-angle camera; USB sound card with 2 cable ties 2.5 mm through the 4 slots. 40 shelf on the left wall, feet left and right of the vent outlet; PCA9685 with 4 self-tapping screws M2.5 × 6 onto the pegs. 41 stand on the floor behind the pocket of the temperature sensor; slide the PAM8403 into the groove from behind. For a new build glue them in before step 3 (then check that X1206 and Pi still fit).",
+    "fr": "Rattrapage sans réimprimer la partie inférieure. Position et dimensions tirées du modèle (non mesurées) : tenir d'abord chaque support sans adhésif dans la partie inférieure et l'essayer avec sa pièce. Nettoyer les surfaces à l'isopropanol. Démontable : adhésif double face 3M VHB, presser fermement 30 s, laisser reposer 24 h ; définitif : colle cyanoacrylate (plus démontable). 38 cadre du microphone à l'intérieur de la paroi avant autour des trous du microphone (fenêtre IR libre), glisser le microphone par le haut, 2 mm de mousse derrière. 39 console sur la paroi avant au-dessus du haut-parleur, à droite de la caméra grand angle ; carte son USB avec 2 colliers 2,5 mm à travers les 4 fentes. 40 tablette sur la paroi gauche, pieds à gauche et à droite de la sortie d'aération ; PCA9685 avec 4 vis autotaraudeuses M2,5 × 6 sur les tétons. 41 support sur le fond derrière le logement du capteur de température ; glisser le PAM8403 dans la rainure par l'arrière. Pour un nouveau montage, coller avant l'étape 3 (vérifier ensuite que X1206 et Pi passent encore).",
+    "it": "Aggiunta senza ristampare la parte inferiore. Posizione e misure dal modello (non misurate): prima tenere ogni supporto senza nastro nella parte inferiore e provarlo con il suo componente. Pulire le superfici con isopropanolo. Rimovibile: nastro biadesivo 3M VHB, premere forte 30 s, lasciar riposare 24 h; fisso: colla cianoacrilica (non più rimovibile). 38 telaio del microfono all'interno della parete anteriore attorno ai fori del microfono (finestra IR libera), inserire il microfono dall'alto, 2 mm di gommapiuma dietro. 39 mensola sulla parete anteriore sopra l'altoparlante, a destra della fotocamera grandangolare; scheda audio USB con 2 fascette 2,5 mm attraverso le 4 fessure. 40 ripiano sulla parete sinistra, piedi a sinistra e a destra dell'uscita d'aria; PCA9685 con 4 viti autofilettanti M2,5 × 6 sui perni. 41 supporto sul fondo dietro la tasca del sensore di temperatura; inserire il PAM8403 da dietro nella scanalatura. In un nuovo montaggio incollare prima del passo 3 (poi verificare che X1206 e Pi entrino ancora).",
+    "rm": "Agiuntar senza stampar da nov la part sut. Posiziun e mesiras derivan dal model (betg mesiradas): l'emprim tegnair mintga tegnider senza bindel en la part sut ed empruvar cun sia part. Nettegiar ils lieus cun isopropanol. Distachabel: bindel dubel 3M VHB, smatgar ferm 30 s, laschar ruassar 24 h; fix: tschola rapida (betg pli distachabel). 38 rom dal microfon endadens vi da la paraid davant enturn las rusnas dal microfon (fanestra IR resta libra), stuschar il microfon en da sura, 2 mm material da spima davos. 39 consola vi da la paraid davant sur l'autpledader, a dretga da la camera da grond angul; carta da tun USB cun 2 ligiaders 2,5 mm tras las 4 fessas. 40 tablar vi da la paraid sanestra, peis a sanestra ed a dretga da la sortida d'aria; PCA9685 cun 4 stgaffas autofilettantas M2.5 × 6 sin ils pivels. 41 bock sin il fund davos la tastga dal sensor da temperatura; stuschar il PAM8403 da davos en la foppa. Per in nov muntadi tschollar avant il pass 3 (lura controllar che X1206 e Pi han anc plaz)."
    }
   }
  ],

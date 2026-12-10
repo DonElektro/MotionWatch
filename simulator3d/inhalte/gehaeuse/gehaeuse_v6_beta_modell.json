@@ -1,7 +1,7 @@
 {
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v6_beta.py --modell aus hardware/gehaeuse/Quellcode/v6/ (Runde 12, Zweig geh-v6-entwurf) – nicht von Hand ändern. BETA, ungetestet. Koordinaten wie gehaeuse.glb: Meter, Ursprung Kippachse, Godot X = Modell y, Y = z, Z = x (vorne = −Z).",
- "glb_sha256": "8946a9a64cca4da1b8e8a8d055e0bdf529f347d1cfe5b09422989cfeeab18581",
- "dreiecke": 133300,
+ "glb_sha256": "6b465420b97c365867b2ea5042209844e25f4f0b2e86cb9fb851febed575761e",
+ "dreiecke": 135230,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -1131,6 +1131,102 @@
     0.0,
     -0.045,
     0.0122
+   ]
+  },
+  {
+   "id": "kleb_mic",
+   "nr": "38",
+   "gruppe": "base",
+   "farbe": "#5d6670",
+   "aussen": false,
+   "druck": true,
+   "dreiecke": 122,
+   "mitte": [
+    -0.049,
+    -0.0835,
+    -0.0323
+   ],
+   "groesse": [
+    0.0259,
+    0.0224,
+    0.0154
+   ],
+   "explosion": [
+    -0.0171,
+    0.028,
+    -0.0254
+   ]
+  },
+  {
+   "id": "kleb_usb",
+   "nr": "39",
+   "gruppe": "base",
+   "farbe": "#5d6670",
+   "aussen": false,
+   "druck": true,
+   "dreiecke": 112,
+   "mitte": [
+    0.034,
+    -0.1105,
+    -0.0225
+   ],
+   "groesse": [
+    0.032,
+    0.0196,
+    0.035
+   ],
+   "explosion": [
+    0.0119,
+    0.03,
+    -0.0219
+   ]
+  },
+  {
+   "id": "kleb_pca",
+   "nr": "40",
+   "gruppe": "base",
+   "farbe": "#5d6670",
+   "aussen": false,
+   "druck": true,
+   "dreiecke": 1624,
+   "mitte": [
+    -0.0443,
+    -0.0993,
+    0.031
+   ],
+   "groesse": [
+    0.0434,
+    0.024,
+    0.072
+   ],
+   "explosion": [
+    -0.0155,
+    0.032,
+    -0.0032
+   ]
+  },
+  {
+   "id": "kleb_pam",
+   "nr": "41",
+   "gruppe": "base",
+   "farbe": "#5d6670",
+   "aussen": false,
+   "druck": true,
+   "dreiecke": 72,
+   "mitte": [
+    -0.027,
+    -0.1315,
+    -0.022
+   ],
+   "groesse": [
+    0.022,
+    0.0345,
+    0.022
+   ],
+   "explosion": [
+    -0.0095,
+    0.012,
+    -0.0218
    ]
   }
  ]

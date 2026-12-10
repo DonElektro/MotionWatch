@@ -16,6 +16,8 @@ damit in der signierten MoveEye-Hauptdatei (639vd): MoveEye und der Simulator ne
     python3 werkzeuge/gehaeuse_v6_beta.py --modell [--quelle DIR]   # 3D-Modell neu (DIR = Quellcode mit v6/, ca. 3–6 min)
     python3 werkzeuge/gehaeuse_v6_beta.py --haube                   # nur die Transport-Haube (34 + 35, Quellcode/v6/haube6.py) im
                                                                     #   Modell neu, alle anderen Teile bleiben Byte für Byte (Sekunden)
+    python3 werkzeuge/gehaeuse_v6_beta.py --klebehalter             # nur die Klebehalter K1–K4 (38–41, Quellcode/v6/klebehalter6.py)
+                                                                    #   im Modell neu, alle anderen Teile bleiben Byte für Byte
     python3 werkzeuge/gehaeuse_v6_beta.py --daten                   # quelle/639vd_daten_v6_beta.py neu (schnell)
     python3 werkzeuge/gehaeuse_v6_beta.py --pruefen                 # passt 639vd zu den Quellen? Pin + Daten stimmig? (Exit 1)
     python3 werkzeuge/gehaeuse_v6_beta.py --zip DATEI               # das Beta-ZIP gegen den Pin und die Dateiliste prüfen
@@ -107,6 +109,16 @@ TEILE_HAUBE = {
 # Knopf «Halterung» zeigt den Standard-Halter «hinten»; «seitlich» (18) nur gewählt oder im Montage-Schritt (keine eigene Taste)
 UMSCHALT_TEILE = {"haube": ["haube", "stopfen"], "halterung": ["halter_hinten"]}
 VARIANTE_TEILE = {"seitlich": ["halter"]}
+# 10.12.2026 (Besitzer: «das Gehäuse nicht mehr neu drucken … Halterungen, die ich reinlegen oder reinkleben kann»): Klebehalter
+# K1–K4 (38–41) aus Quellcode/v6/klebehalter6.py, Koordinaten = Unterteil v6 (wie v6_druck / internals_r3) -> wie baue_modell mit
+# gb.zu_godot(v, org). Innen (aussen False), Druckteile (immer sichtbar wie 20 / 21), kein Knopf. Grenze fürs Vereinfachen 0 = genau.
+TEILE_KLEBE = {
+    "kleb_mic": ("38", "base", 0.0, FARBE_ASA, False, 28),
+    "kleb_usb": ("39", "base", 0.0, FARBE_ASA, False, 30),
+    "kleb_pca": ("40", "base", 0.0, FARBE_ASA, False, 32),
+    "kleb_pam": ("41", "base", 0.0, FARBE_ASA, False, 12),
+}
+KLEBE_QUELLE = {"kleb_mic": "K1", "kleb_usb": "K2", "kleb_pca": "K3", "kleb_pam": "K4"}   # Teil-id -> Schlüssel in klebehalter6.TEILE
 
 
 def lade(p):
@@ -172,7 +184,7 @@ def baue_modell(quelle):
                      "mitte": [round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
                      "groesse": [round(float(x), 4) for x in g.max(0) - g.min(0)], "_lvl": lvl})
         print(f"  {i:10s} {len(f):7d} -> {len(gf):6d} Dreiecke  {time.time() - t0:5.1f}s", flush=True)
-    for t_, m_ in haube_teile():                                   # 34 Haube + 35 Stopfen (haube6.py)
+    for t_, m_ in haube_teile() + klebe_teile():                   # 34 Haube + 35 Stopfen (haube6.py), 37, Klebehalter 38–41
         teile.append(t_)
         meta.append(m_)
     tub = next(m for m in meta if m["id"] == "tub")["mitte"]
@@ -227,6 +239,37 @@ def haube_teile():
     return out
 
 
+def klebe_teile():
+    """Klebehalter K1–K4 (38–41) aus Quellcode/v6/klebehalter6.py -> [((id, v, n, f, farbe), meta mit «_lvl»)] in Godot-Koordinaten.
+    klebehalter6 rechnet im Unterteil v6 (x ab Stirnwand innen nach hinten, y ab linker Wand innen, z ab Boden aussen) wie
+    v6_druck.teil_unterteil / teil_innenhalter -> gb.zu_godot mit demselben Ursprung wie baue_modell (Kippachse, Runde 12)."""
+    import numpy as np
+    sys.path.insert(0, HIER)
+    import gehaeuse_bauen as gb                                  # nur lesend: zu_godot, normalen
+    q = os.path.join(REPO, "hardware", "gehaeuse", "Quellcode")
+    os.environ.setdefault("V6_RUNDE", "12")
+    if os.environ["V6_RUNDE"] != "12":
+        sys.exit("klebe_teile: V6_RUNDE muss 12 sein (Unterteil des Modells)")
+    sys.path.insert(0, q)
+    sys.path.insert(0, os.path.join(q, "v6"))
+    import v6_entwurf as e                                       # noqa: E402
+    import pantilt as pt                                         # noqa: E402
+    import klebehalter6 as kh                                    # noqa: E402
+    org = np.array([e.R3_AX, e.R3_AY, e.R3_PAN_Z0 + pt.AXZ], float)   # Kippachse auf der Pan-Achse (wie baue_modell)
+    out = []
+    for i, (nr, grp, _h, col, aussen, lvl) in TEILE_KLEBE.items():
+        me = kh.TEILE[KLEBE_QUELLE[i]][1]().to_mesh()
+        v = np.array(me.vert_properties, dtype=np.float64)[:, :3]
+        f = np.array(me.tri_verts, dtype=np.int64)
+        g = gb.zu_godot(v, org)
+        gv, gn, gf = gb.normalen(g, f)
+        out.append(((i, gv, gn, gf, col),
+                    {"id": i, "nr": nr, "gruppe": grp, "farbe": col, "aussen": aussen, "druck": bool(nr), "dreiecke": int(len(gf)),
+                     "mitte": [round(float(x), 4) for x in (g.min(0) + g.max(0)) / 2],
+                     "groesse": [round(float(x), 4) for x in g.max(0) - g.min(0)], "_lvl": lvl}))
+    return out
+
+
 def lies_glb(pfad):
     """ein GLB von gehaeuse_bauen.schreibe_glb zurück in [(name, v, n, f, farbe)] (gleiche Reihenfolge, Bytes unverändert)"""
     import struct
@@ -254,16 +297,18 @@ def lies_glb(pfad):
     return out
 
 
-def baue_haube():
-    """nur 34 Haube + 35 Stopfen im Modell neu (die anderen Teile Byte für Byte aus dem bestehenden GLB, gleiche Explosion)"""
+def baue_haube(nur_klebe=False):
+    """nur 34 Haube + 35 Stopfen + 37 Halter hinten (und die Klebehalter 38–41) im Modell neu – mit nur_klebe nur die
+    Klebehalter (die anderen Teile Byte für Byte aus dem bestehenden GLB, gleiche Explosion; neue Teile hinten angehängt)"""
     sys.path.insert(0, HIER)
     import gehaeuse_bauen as gb                                  # nur lesend: schreibe_glb
     M = lade(MODELL)
-    alt = [t for t in lies_glb(GLB) if t[0] not in TEILE_HAUBE]
-    meta = [m for m in M["teile"] if m["id"] not in TEILE_HAUBE]
+    weg = set(TEILE_KLEBE) if nur_klebe else set(TEILE_HAUBE) | set(TEILE_KLEBE)
+    alt = [t for t in lies_glb(GLB) if t[0] not in weg]
+    meta = [m for m in M["teile"] if m["id"] not in weg]
     if [t[0] for t in alt] != [m["id"] for m in meta]:
         sys.exit("gehaeuse_v6_beta.glb und gehaeuse_v6_beta_modell.json passen nicht zusammen (zuerst --modell)")
-    neu = haube_teile()
+    neu = klebe_teile() if nur_klebe else haube_teile() + klebe_teile()
     tub = next(m for m in meta if m["id"] == "tub")["mitte"]
     for t_, m_ in neu:                                           # Explosion wie in baue_modell (Gruppe base)
         lvl = m_.pop("_lvl")
@@ -439,6 +484,7 @@ def main():
     ap.add_argument("--modell", action="store_true")
     ap.add_argument("--quelle", default=os.path.join(REPO, "hardware", "gehaeuse", "Quellcode"))
     ap.add_argument("--haube", action="store_true")
+    ap.add_argument("--klebehalter", action="store_true")
     ap.add_argument("--daten", action="store_true")
     ap.add_argument("--pruefen", action="store_true")
     ap.add_argument("--zip")
@@ -448,6 +494,8 @@ def main():
         baue_modell(a.quelle)
     if a.haube:
         baue_haube()
+    elif a.klebehalter:
+        baue_haube(nur_klebe=True)
     if a.daten:
         schreibe_mw()
     if a.zip:
@@ -482,7 +530,7 @@ def main():
         print("\n".join(p) if p else "v6 Beta: Daten, Modell und 639vd passen zusammen")
         if p:
             sys.exit(1)
-    if not (a.modell or a.haube or a.daten or a.zip or a.pruefen or a.release_befehl):
+    if not (a.modell or a.haube or a.klebehalter or a.daten or a.zip or a.pruefen or a.release_befehl):
         ap.print_help()
 
 

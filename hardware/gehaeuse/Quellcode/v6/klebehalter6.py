@@ -15,6 +15,10 @@ aussen (Innenboden z 2,5). Lage der Platinen = die Dummys in internals_r3() (Mod
 
     python3 klebehalter6.py            # STL je Halter + Prüfung + Vorschaubild nach hardware/gehaeuse_v6_beta/klebehalter/
     python3 klebehalter6.py --pruefen  # nur die Prüfung (Kollision mit Wand / Teilen, Klebefläche, Druck ohne Stützen)
+    python3 klebehalter6.py --platte   # nur die Druckplatte K (3MF, alle vier nebeneinander) aus den STL im Ausgabe-Ordner
+
+Im Beta-ZIP und in der Werkstatt (Gehäuse 6.3.0): K1–K4 = Teile 38–41, Platte K (PETG); ins Werkstatt-Modell mit
+werkzeuge/gehaeuse_v6_beta.py --klebehalter (eingebaute Lage, wie hier gerechnet).
 
 Braucht: numpy, manifold3d, trimesh, matplotlib (wie halter_hinten.py).
 """
@@ -267,7 +271,36 @@ def bild(parts, fn):
     plt.close(fig)
 
 
+PLATTE_K = "MoveEye_v6-Test_Platte_K_Klebehalter_PETG.3mf"
+
+
+def platte_k():
+    """Druckplatte K (Bambu X2D, Bett 256 × 256): die vier STL aus OUT in einer Reihe, 10 mm Abstand, in der Mitte des Betts"""
+    sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..")))
+    from export import write_3mf
+    objs, x = [], 0.0
+    ms = []
+    for k, (name, _f, _t, _r) in TEILE.items():
+        me = trimesh.load(os.path.join(OUT, "MoveEye_v6_%s_%s.stl" % (k, name)))
+        v = np.asarray(me.vertices) - np.asarray(me.vertices).min(0)
+        ms.append(("%s_%s" % (k, name), v, np.asarray(me.faces)))
+    breite = sum(float(v[:, 0].max()) for _n, v, _f in ms) + 10.0 * (len(ms) - 1)
+    tief = max(float(v[:, 1].max()) for _n, v, _f in ms)
+    assert breite < 246 and tief < 246, "Platte K: passt nicht auf 256 × 256"
+    x = 128.0 - breite / 2
+    for n, v, f in ms:
+        objs.append((n, v, f, (round(x, 2), round(128.0 - float(v[:, 1].max()) / 2, 2))))
+        x += float(v[:, 0].max()) + 10.0
+    fn = os.path.join(OUT, PLATTE_K)
+    write_3mf(fn, objs)
+    print("Platte K: %s (%.0f × %.0f mm)" % (fn, breite, tief))
+    return fn
+
+
 def main():
+    if "--platte" in sys.argv:
+        platte_k()
+        return 0
     os.makedirs(OUT, exist_ok=True)
     parts = {k: v[1]() for k, v in TEILE.items()}
     erg, ok = pruefen(parts)
