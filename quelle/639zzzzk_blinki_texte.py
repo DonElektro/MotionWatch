@@ -376,10 +376,7 @@ BKFRAG_TX = {
     "At the device Blinki answers as": ("Am Gerät antwortet Blinki als", "Sur l’appareil, Blinki répond en mode", "Sul dispositivo Blinki risponde come",
                                         "Sin l’apparat respunda Blinki sco"),
 }
-for _k, _v in BKFRAG_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(BKFRAG_TX)
 _BKFRAG_DE = {_k: DE.get(_k, _k) for _k in BKFRAG_TX}             # without the data zip: empty (the page is in the zip too)
 _BKFRAG_DE.update({k: DE[k] for k in ("More", "Stop", "Cancel", "Copy", "Fix", "done", "No connection to MoveEye.", "set") if DE.get(k)})
 MORE_DE.update({k: DE[k] for k in ("Ask Blinki", "Questions about MoveEye, troubleshooting") if DE.get(k)})

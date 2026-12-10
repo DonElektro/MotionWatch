@@ -275,10 +275,7 @@ _HX_TRANSPORT = {
         "Modalità trasporto disattivata – la testa si muove di nuovo, protezione come prima.",
         "Modus da transport deactivà – il chau sa mova puspè, protecziun sco avant."),
 }
-for _k, _v in _HX_TRANSPORT.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_TRANSPORT)
 
 
 # ---- the page (Live / Schutz / Einstellungen): band, state in the header, panel in «Kopf (Servos)», the two questions -------------------------

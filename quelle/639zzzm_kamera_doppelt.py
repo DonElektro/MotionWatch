@@ -31,10 +31,7 @@ _HX_KAMDOPP = {   # English (key): Deutsch, Français, Italiano, Rumantsch
     CAMS_OFF_STATUS: ("aus: derselbe Sensor wie eine andere Kamera", "désactivée : même capteur qu’une autre caméra",
                       "spenta: stesso sensore di un’altra telecamera", "deactivada: il medem sensur sco ina autra camera"),
 }
-for _k, _v in _HX_KAMDOPP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KAMDOPP)
 
 
 

@@ -963,10 +963,7 @@ _HX_WK = {
     "without heat - no alarm": ("ohne Wärme – kein Alarm", "sans chaleur – pas d’alarme", "senza calore – nessun allarme", "senza chalur – nagin alarm"),
     "movement alone": ("Bewegung allein", "mouvement seul", "solo movimento", "mo moviment"),
 }
-for _k, _v in _HX_WK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_WK)
 _WK_DE = {_k: _v[0] for _k, _v in _HX_WK.items()}
 for _k in ("Wide camera", "Ignore zone", "Delete", "Saved", "Save zones"):
     if _k in DE:

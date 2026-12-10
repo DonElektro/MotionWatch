@@ -7,7 +7,4 @@ _HX_FALEARN = {
     'moved to «doubtful»': ('nach «zweifel» verschoben', 'déplacées vers «douteux»', 'spostate in «dubbi»', 'spustads en «dubis»'),
     'kept': ('übernommen', 'conservées', 'tenute', 'tegnids'),
 }
-for _k, _v in _HX_FALEARN.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_FALEARN)

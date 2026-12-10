@@ -56,10 +56,7 @@ _HX_UIS = {
          'Alleggerire il simulatore (Sistema → Grafica: Lite) o chiudere altri programmi sul PC.',
          'Far il simulatur pli levs (Sistem → Grafica: Lite) u serrar auters programs sin il PC.'),
 }
-for _k, _v in _HX_UIS.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_UIS)
 
 
 # ---- the shared values -------------------------------------------------------------------------------------------------

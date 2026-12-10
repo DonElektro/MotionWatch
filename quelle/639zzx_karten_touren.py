@@ -49,19 +49,6 @@ KH_BASE = {"url": "https://github.com/DonElektro/MotionWatch/releases/download/"
 KH_FILE = {"name": "hoehe-ch-1.bin", "size": 60515168, "sha256": "8b26a5072db7f5ef5e3887313a756396b945434d177d73ea71d924678e0b2c29"}
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 KT_PY = r'''
 import math as _kt_math
@@ -1189,10 +1176,7 @@ _HX_KT = {
         "Zeitformel: swisstopo / SchweizMobil (wie auf map.geo.admin.ch), ohne Pausen.", "Formule de temps : swisstopo / SuisseMobile (comme sur map.geo.admin.ch), sans pauses.",
         "Formula del tempo: swisstopo / SvizzeraMobile (come su map.geo.admin.ch), senza pause.", "Furmla dal temp: swisstopo / SvizraMobila (sco sin map.geo.admin.ch), senza pausas."),
 }
-for _k, _v in _HX_KT.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KT)
 
 
 def kt_tx():
@@ -1531,4 +1515,4 @@ def kt_selftest():
 
 SELFTEST_EXTRA.append(("Tours on the offline map (639zzx)", kt_selftest))
 '''
-zd_exec(KT_PY and "\n" * 65 + KT_PY, "639zzx_karten_touren.py")   # line 1 of KT_PY = line 66: the line numbers are those of this file
+zd_exec(KT_PY and "\n" * 52 + KT_PY, "639zzx_karten_touren.py")   # line 53 of KT_PY = line 53: the line numbers are those of this file

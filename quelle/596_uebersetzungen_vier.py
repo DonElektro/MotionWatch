@@ -31,9 +31,6 @@ _HX_VIER = {
     'AI tower now: floor': ('KI-Turm läuft: Stufe', 'Tour de l’IA en cours : étage', 'Torre dell’IA in corso: livello', 'Tur da la IA en curs: stgalim'),
     'Start the AI tower: quick start «KI-Turm» in the game wizard': ('KI-Turm starten: Schnellstart «KI-Turm» im Spiel-Assistenten', 'Lancer la tour de l’IA : départ rapide «KI-Turm» dans l’assistant de jeu', 'Avviare la torre dell’IA: avvio rapido «KI-Turm» nell’assistente di gioco', 'Lantschar la tur da la IA: start svelt «KI-Turm» en l’assistent da gieu'),
 }
-for _k, _v in _HX_VIER.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_VIER)
 
 SIM_PAGE = SIM_PAGE.replace("<!--KIGJS-->", KIG_JS.replace("/*KIGDE*/{}", json.dumps({k: DE[k] for k in KIG_KEYS if k in DE and DE[k] != k}, ensure_ascii=False)), 1)

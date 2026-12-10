@@ -82,10 +82,7 @@ _HX_VERLAUF = {
     '«Guard tonight» on the tab Protection sets everything for the night in one tap.': ('«Heute Nacht bewachen» im Reiter Schutz stellt mit einem Tipp alles für die Nacht ein.', '«Surveiller cette nuit» dans l’onglet Protection règle tout pour la nuit en une touche.', '«Sorvegliare stanotte» nella scheda Protezione imposta tutto per la notte con un tocco.', '«Survegliar questa notg» en il register Protecziun drizza tut per la notg cun in tip.'),
     'The timeline (History → Timeline) shows a whole night at a glance.': ('Die Zeitleiste (Verlauf → Zeitleiste) zeigt eine ganze Nacht auf einen Blick.', 'La chronologie (Historique → Chronologie de la nuit) montre toute une nuit d’un coup d’œil.', 'La cronologia (Cronologia → Cronologia della notte) mostra un’intera notte a colpo d’occhio.', 'La cronologia (Cronologia → Cronologia da la notg) mussa ina notg entira cun in sguard.'),
 }
-for _k, _v in _HX_VERLAUF.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_VERLAUF)
 
 # ---- the manual: three points in the chapter «Recordings» of every language ----
 _HELP_VERLAUF = {

@@ -67,11 +67,6 @@ def size_ok(t, ph):
     return not small
 
 
-def size_state():
-    f = SIZEFIT["fit"].get(_size_bucket())
-    return {"learned": bool(f), "persons": int(f[2]) if f else len(SIZEFIT["b"].get(_size_bucket(), [])), "rejects": SIZEFIT["rejects"]}
-
-
 def foot_selftest():
     """real-reh-fusspunkt (232, third round): at night a roe deer / fox from the SIDE (flat) is an animal; a child 1.0 m, a
     crouching person (also one that never stands up), a roe deer straight from the front and a standing person stay persons;

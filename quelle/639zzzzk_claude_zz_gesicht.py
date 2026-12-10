@@ -602,10 +602,7 @@ CCG_TX = {
     "excited": ("aufgeregt", "excité", "emozionato", "agità"),
     "Claude is ready": ("Claude ist bereit", "Claude est prêt", "Claude è pronto", "Claude è pront"),
 }
-for _k, _v in CCG_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCG_TX)
 _CCG_DE = {_k: DE.get(_k, _k) for _k in CCG_TX}
 
 # ---- the manual: a short section after «Chatten mit Claude» ----------------------------------------------------------------------

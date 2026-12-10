@@ -179,11 +179,6 @@ def _side(a, b, p):
     return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
 
 
-def _segments_cross(p1, p2, a, b):
-    d1, d2, d3, d4 = _side(a, b, p1), _side(a, b, p2), _side(p1, p2, a), _side(p1, p2, b)
-    return (d1 > 0) != (d2 > 0) and d1 != 0 and d2 != 0 and (d3 > 0) != (d4 > 0)
-
-
 class ZoneWatch:
     """Lines (crossed, optionally only in one direction) and dwell areas (a person stays longer than N s). Works on the
     person tracks; the point that counts is the feet (bottom middle of the box), like the other zones."""

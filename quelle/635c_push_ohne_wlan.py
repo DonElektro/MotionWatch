@@ -17,10 +17,7 @@ _HX_NOSSID = {
                                                              "Internet assente per {min} min - è tornato ({net})",
                                                              "Internet era davent {min} min - el è puspè qua ({net})"),
 }
-for _k, _v in _HX_NOSSID.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_NOSSID)
 
 _NOSSID_KEEP = ("MoveEye", "MotionWatch")                 # names of the device itself, never replaced
 

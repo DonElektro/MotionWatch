@@ -1068,10 +1068,7 @@ _HX_TC = {
     "Check the thermal camera …": ("Wärmebild prüfen …", "Vérifier la caméra thermique …", "Controllare la termocamera …", "Controllar la camera termica …"),
     "no thermal picture": ("kein Wärmebild", "pas d’image thermique", "nessuna immagine termica", "nagin maletg termic"),
 }
-for _k, _v in _HX_TC.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_TC)
 _HX_TC.update({
     "Install driver": ("Treiber installieren", "Installer le pilote", "Installare il driver", "Installar il driver"),
     "Check and repair": ("Prüfen und reparieren", "Vérifier et réparer", "Controllare e riparare", "Controllar e reparar"),
@@ -1171,10 +1168,7 @@ _HX_TC_HELP = {SET_HELP["senxor_cs"][0]: (
     "richiede dtoverlay=spi0-0cs. nRESET: GPIO 23 (pin 16), D_READY: GPIO 24 (pin 18).",
     "Nua che SS / CS da la camera termica Waveshare è colliada. Waveshare (HAT e modul singul): GPIO 7 (pin 26) – lura dovra "
     "config.txt dtoverlay=spi0-0cs. nRESET: GPIO 23 (pin 16), D_READY: GPIO 24 (pin 18)."), "GPIO 7.": ("GPIO 7.", "GPIO 7.", "GPIO 7.", "GPIO 7.")}
-for _k, _v in _HX_TC_HELP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_TC_HELP)
 if 'data-k="thcheck"' not in TOOLS_PAGE and '<a class="tli" data-k="servo"' in TOOLS_PAGE:
     TOOLS_PAGE = TOOLS_PAGE.replace('<a class="tli" data-k="servo"', TC_TOOL_HTML + '<a class="tli" data-k="servo"', 1)
     TOOLS_PAGE = TOOLS_PAGE.replace('  <section class="tool" id="c-diag"', TC_SECTION_HTML + '  <section class="tool" id="c-diag"', 1)

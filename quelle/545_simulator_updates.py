@@ -58,9 +58,6 @@ def simupd_sync():
         CFG["sim_autoupd"] = sim_on_; save_settings()
 
 
-def sim_owns_updates():
-    return SIMUPD.get("mode") is not None
-
 # set_cfg (540) passes «sim_autoupd» changed on the web page to the simulator (_set_cfg_sim -> simupd_push)
 
 

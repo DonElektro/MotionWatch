@@ -124,7 +124,4 @@ _HX_ALARM = {
     'Only-here zone': ('Nur-hier-Zone', 'Zone «seulement ici»', 'Zona «solo qui»', 'Zona «mo qua»'),
     'no zones': ('keine Zonen', 'aucune zone', 'nessuna zona', 'naginas zonas'),
 }
-for _k, _v in _HX_ALARM.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_ALARM)

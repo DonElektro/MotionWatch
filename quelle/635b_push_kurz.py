@@ -515,10 +515,7 @@ _HX_PK = {
     "Unknown tracker": ("Unbekannter Tracker", "Traceur inconnu", "Tracker sconosciuto", "Tracker nunenconuschent"),
     "Open map": ("Karte öffnen", "Ouvrir la carte", "Apri la mappa", "Avrir la charta"),
 }
-for _k, _v in _HX_PK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PK)
 
 
 # ---- self-test: the form of every kind, never JSON / escapes / {name}, the simulation filter, the webhook with an ntfy address --

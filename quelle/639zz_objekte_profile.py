@@ -1288,10 +1288,7 @@ _HX_OBJPROF = {
          'Per tip da vehichel: annunziar (avis push, en il profil «Survegliaziun da la chasa»), mo protocollar u ignorar.'),
 }
 DE["Motorbike"] = "Töff"                                   # owner 07.11.2026: Swiss German «Töff» (the key stays)
-for _k, _v in _HX_OBJPROF.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_OBJPROF)
 prof_web_de_refresh()
 
 # ---- the manual (HELP_PAGE): Detection, German and English --------------------------------------------------------------------

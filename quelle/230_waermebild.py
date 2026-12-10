@@ -305,45 +305,6 @@ def belly_matrix():
     return [[bits[r * n + c] == "1" for c in range(n)] for r in range(n)]
 
 
-def _rdp(P, eps):
-    """Ramer-Douglas-Peucker: the corners of a drawn line."""
-    if len(P) < 3:
-        return list(P)
-    (ax, ay), (bx, by) = P[0], P[-1]; L = math.hypot(bx - ax, by - ay) or 1e-9
-    dmax, idx = -1.0, 0
-    for i in range(1, len(P) - 1):
-        d = abs((bx - ax) * (ay - P[i][1]) - (ax - P[i][0]) * (by - ay)) / L if L > 1e-6 else math.hypot(P[i][0] - ax, P[i][1] - ay)
-        if d > dmax:
-            dmax, idx = d, i
-    if dmax <= eps:
-        return [P[0], P[-1]]
-    return _rdp(P[:idx + 1], eps)[:-1] + _rdp(P[idx:], eps)
-
-
-def cw_triangle(P):
-    """True when the points (screen coordinates, y down) are a closed triangle drawn clockwise."""
-    if len(P) < 8:
-        return False
-    xs = [p[0] for p in P]; ys = [p[1] for p in P]
-    w, h = max(xs) - min(xs), max(ys) - min(ys); size = max(w, h)
-    if size < 40 or min(w, h) < size * 0.3 or math.hypot(P[0][0] - P[-1][0], P[0][1] - P[-1][1]) > size * 0.35:
-        return False
-    area = sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P))) / 2
-    if area <= 0 or not (0.25 <= area / (w * h) <= 0.68):          # y down: positive = clockwise; a triangle fills about half
-        return False
-    V = _rdp(list(P) + [P[0]], size * 0.12)[:-1]
-    changed = True
-    while changed and len(V) > 3:                                      # drop corners that are nearly straight
-        changed = False
-        for i in range(len(V)):
-            a, b, c = V[i - 1], V[i], V[(i + 1) % len(V)]
-            u, v = (a[0] - b[0], a[1] - b[1]), (c[0] - b[0], c[1] - b[1])
-            nu, nv = math.hypot(*u), math.hypot(*v)
-            if nu < size * 0.12 or nv < size * 0.12 or (u[0] * v[0] + u[1] * v[1]) / (nu * nv) < -0.88:
-                del V[i]; changed = True; break
-    return len(V) == 3
-
-
 def ccw_heart(P, min_size=90):
     """2.95.61: True when the points (screen coordinates, y down) are a big closed heart drawn counter-clockwise:
     two round lobes at the top, a dip in the middle between them, a point at the bottom."""

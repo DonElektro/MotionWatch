@@ -49,10 +49,7 @@ _HX_KLAR = {
     "Pan": ("Schwenk", "Pan", "Pan", "Pan"),
     "Tilt": ("Neigung", "Tilt", "Tilt", "Tilt"),
 }
-for _k, _v in _HX_KLAR.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KLAR)
 # the German of the page «Mehr» (its own list, 525 more_page)
 MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & print", "Device", "Play area", "Games",
                                                         "Setup, tours and factory settings: Settings › System",

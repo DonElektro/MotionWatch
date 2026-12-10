@@ -32,10 +32,7 @@ _HX_KOPF2 = {
     "Protection (tab)": ("Schutz", "Protec.", "Protez.", "Protec."),
     "History (tab)": ("Verlauf", "Histor.", "Cronol.", "Cronol."),
 }
-for _k, _v in _HX_KOPF2.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KOPF2)
 EN_SHOW.update({"Protection (tab)": "Protect", "History (tab)": "History"})
 NAV_ITEMS[:] = [(k, h, lab, {"protect": "Protection (tab)", "history": "History (tab)"}.get(k, sh)) for k, h, lab, sh in NAV_ITEMS]
 

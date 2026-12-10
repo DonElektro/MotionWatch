@@ -1638,10 +1638,7 @@ _HX_QRK = {
     "QR card: deleted card ignored": ("QR-Karte: gelöschte Karte ignoriert", "Carte QR : carte supprimée ignorée", "Carta QR: carta eliminata ignorata",
                                       "Carta QR: carta stizzada ignorada"),
 }
-for _k, _v in _HX_QRK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_QRK)
 _QRK_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_QRK.items()}
 _QRK_DE.update({k: DE.get(k, k) for k in ("No connection to MoveEye.", "Only for the administrator", "Detection profile", "Profile")})
 WEB_PAGE = WEB_PAGE.replace("</body>", QRK_PANEL_JS.replace("/*QRKPDE*/{}", json.dumps(

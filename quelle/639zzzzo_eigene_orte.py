@@ -34,19 +34,6 @@
 # Der Programmtext dieses Teils steht in EINEM Literal (Koordinator 16.11.2026: Hauptdatei klein, wie «Blinki fragen» 639zzzzk):
 # werkzeuge/bauen.py legt es in die Zusatz-ZIP, beim Start läuft es hier an seinem Platz (zd_exec). Ohne ZIP gibt es «Eigene Orte»
 # nicht - es gehört nicht zu Start, Schutz, Alarm, Update oder Reparatur. Die ZIP ist über ZD_SHA256 (Teil 012) mit signiert.
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 EO_OFF_KEY = "The file exchange is switched off."             # the key of 639zzc (shown as «Digitaler Rucksack …», 639zzy)
 EO_PY = r'''EO_FOLDER = "🗺️ Karte"
@@ -766,10 +753,7 @@ _HX_EO = {
                                                 "Entant ha {who} midà quest lieu."),
     "unknown place": ("unbekannter Ort", "lieu inconnu", "luogo sconosciuto", "lieu nunenconuschent"),
 }
-for _k, _v in _HX_EO.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_EO)
 
 
 def eo_tx(keys=None):

@@ -748,14 +748,6 @@ def sim_vlegacy(v):
     return "3D-%d.%d.%d" % (a + SIM_LEGACY_SHIFT, b, c)
 
 
-def sim_vlabel(v):
-    """the name to show: «MoveEye Sim 3.0.0» (from 3.0.0), before «MoveEye Sim · 3D 3D-4.82»"""
-    s = str(v or "").strip()
-    return ("MoveEye Sim · 3D " if "3D-" in s else "MoveEye Sim ") + s
-
-
-
-
 SIM_AUTOUPD = {}                   # (address, newest version) -> time the update was started (once per version)
 
 

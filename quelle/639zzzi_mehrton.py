@@ -788,11 +788,8 @@ _HX_MFSK = {
                                                                    "simboli molto corti: la radio e lo squelch possono sbavarli",
                                                                    "simbols fitg curts: il radio e la serra da canera als pon sfarlattar"),
 }
-for _k, _v in _HX_MFSK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
-_MORSE_DE.update({_k: DE.get(_k, _v[0]) for _k in _HX_MFSK})
+hx_register(_HX_MFSK)
+_MORSE_DE.update({_k: DE.get(_k, _v[0]) for _k, _v in _HX_MFSK.items()})
 
 _HELP_MFSK = {
     "de": '<li><b>📶 Mehrton (MFSK):</b> Format «Mehrton»: 4, 8 oder 16 Töne (2–4 Bit pro Ton) oder ein Baukasten (2–32 Töne, Abstand, Symbol- und Schutzzeit frei); Rahmen mit Vorspann, Kopf und CRC-16; Fehlerkorrektur aus / leicht / stark (Faltungscode mit Viterbi). Eine Vorlage erkennt die Gegenseite selbst, den Baukasten auf beiden Seiten gleich einstellen. Gross- / Kleinbuchstaben und Umlaute gehen mit. Mit Schlüssel wie V2. Messung: docs/Funk_Protokoll.md.</li>',

@@ -45,10 +45,6 @@ def weit_mount():
     return str(c.get("mount") or "scene") if c else ""
 
 
-def weit_on_device():
-    return weit_mount() in WEIT_DEVICE_MOUNTS
-
-
 def weit_missing():
     """P9: the simulator says its wide camera is not built in (blind cover)"""
     c = weit_sim_cam()

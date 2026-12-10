@@ -219,10 +219,7 @@ CCP_TX = {
     "rows": ("Zeilen", "lignes", "righe", "lingias"),
     "Preview": ("Vorschau", "Aperçu", "Anteprima", "Prevista"),
 }
-for _k, _v in CCP_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCP_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCP_TX})
 
 _HELP_CCP = {

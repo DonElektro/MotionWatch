@@ -258,10 +258,7 @@ _HX_TLD = {
         "fund, mai durant in alarm. Ussa activ sin tut ils apparats, er sin il tes. Las fotos restan. "
         "Deactivar: Parameters → Timelapse → «Mintga di automaticamain in video»."),
 }
-for _k, _v in _HX_TLD.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_TLD)
 
 # ---- manual: one sentence in the timelapse paragraph (5 languages) ---------------------------------------------------------
 for _L, _a, _b in (
@@ -356,7 +353,4 @@ _HX_VTL = {"No timelapse video yet – one is made every night at about 00:20 fr
                 "Plus ancien enregistrement conservé – quand le dossier est plein, les plus anciens sont effacés en premier (l’accéléré et l’enregistrement continu ont leurs propres limites)",
                 "Registrazione più vecchia conservata – quando la cartella è piena, le più vecchie vengono cancellate per prime (timelapse e registrazione continua hanno limiti propri)",
                 "La pli veglia registraziun anc avant maun – sch'il ordinatur è plain, vegnan las pli veglias stizzadas l'emprim (accelerà e registraziun permanenta han atgnas limitas)")}
-for _k, _v in _HX_VTL.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_VTL)

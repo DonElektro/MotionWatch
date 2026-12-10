@@ -84,10 +84,7 @@ _HX_KISICHER = {
                                                                          'Spento: la password può passare in chiaro nella rete (http).',
                                                                          'Deactivà: il pled-clav po ir betg criptà tras la rait (http).'),
 }
-for _k, _v in _HX_KISICHER.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KISICHER)
 
 # ---- guide (Anleitung): one point each in the chapter «System» of every language ----
 _HELP_KISICHER = {

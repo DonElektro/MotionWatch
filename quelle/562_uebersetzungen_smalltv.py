@@ -100,10 +100,7 @@ _HX_SMALLTV = {
     'Remove': ('Entfernen', 'Retirer', 'Rimuovere', 'Allontanar'),
     'not allowed': ('nicht erlaubt', 'non autorisé', 'non consentito', 'betg permess'),
 }
-for _k, _v in _HX_SMALLTV.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SMALLTV)
 
 # the manual (HELP_PAGE of 540): an own chapter after «Licht & Ton», German and English
 _HELP_SMALLTV = {

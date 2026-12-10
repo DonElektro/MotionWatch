@@ -1906,10 +1906,7 @@ _HX_FUNK = {
     "another file is being read": ("eine andere Datei wird gerade gelesen", "un autre fichier est en cours de lecture",
                                    "un altro file è in lettura", "in’autra datoteca vegn gist legida"),
 }
-for _k, _v in _HX_FUNK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_FUNK)
 _MORSE_DE.update({_k: DE.get(_k, _v[0]) for _k, _v in _HX_FUNK.items()})
 
 # ---- the manual: in the section «Morse-Modus» ----------------------------------------------------------------------------------------

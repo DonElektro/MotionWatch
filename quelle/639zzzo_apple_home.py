@@ -114,19 +114,6 @@ def homekit_on_alert(kind):
         return False
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 HK_PY = r'''
 
@@ -222,8 +209,6 @@ def hk_setup_new():
 
 
 # ---- what Homebridge gets ----------------------------------------------------------------------------------------------
-def _hk_hash(x):
-    return hashlib.sha256(("mw-hk|" + str(x)).encode()).hexdigest()
 
 
 
@@ -1487,10 +1472,7 @@ HK_EN = {   # English of the note keys (no raw keys in English: MENU_EN for the 
 }
 MENU_EN.update(HK_EN)
 WEB_PAGE = WEB_PAGE.replace("/*HKEN*/{}", json.dumps(HK_EN, ensure_ascii=False), 1)
-for _k, _v in _HX_HK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_HK)
 WEB_PAGE = WEB_PAGE.replace("/*HKDE*/{}", json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_HK.items()}, ensure_ascii=False), 1)
 
 # ---- window: a line with the state and a button to the page (the setup is in the browser) -----------------------------------
@@ -1564,4 +1546,4 @@ def apple_home_selftest():
 
 SELFTEST_EXTRA.append(("Apple Home (Homebridge): setup code, config, card (639zzzo)", apple_home_selftest))
 '''
-zd_exec(HK_PY and "\n" * 130 + HK_PY, "639zzzo_apple_home.py")   # line 1 of HK_PY = line 131: the line numbers are those of this file
+zd_exec(HK_PY and "\n" * 117 + HK_PY, "639zzzo_apple_home.py")   # line 118 of HK_PY = line 118: the line numbers are those of this file

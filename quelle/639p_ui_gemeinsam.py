@@ -2067,12 +2067,6 @@ def ui_gem_tr(key, lang):
     return (TRX.get(lang) or {}).get(key) or key
 
 
-def ui_gem_text(k, lang="de"):
-    """a text of the bar: simple, expert, color, plain, close, groups, open"""
-    t = ((UI_GEMEINSAM.get("bar") or {}).get("texts") or {}).get(k) or {}
-    return t.get(lang) or t.get("en") or k
-
-
 def ui_gem_gid(gid):
     """an old group id (older simulators) -> the id of today"""
     return (UI_GEMEINSAM.get("alias") or {}).get(gid, gid)

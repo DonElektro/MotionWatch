@@ -21,19 +21,6 @@
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 SO_PY = r'''
 NAV_SUB["more"] = [x for x in NAV_SUB["more"] if x[0] != "party"]      # NAV_OF["party"] bleibt «more»
@@ -66,10 +53,7 @@ _HX_SO = {SO_TILE_TXT: ("Quiz, Werwolf, Vier gewinnt und die Spielesammlung – 
                         "Quiz, loup-garou, puissance 4 et la collection de jeux – avec « Ouvrir tous les jeux » pour les invités",
                         "Quiz, lupo mannaro, forza quattro e la raccolta di giochi – lì anche «Aprire tutti i giochi» per gli ospiti",
                         "Quiz, luf-uman, quatter en lingia e la collecziun da gieus – là er «Avrir tut ils gieus» per ils giasts")}
-for _k, _v in _HX_SO.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SO)
 _SO_MAIN = '<main>\n  <div class="pl-card" id="pl-lv" hidden></div>'
 _SO_TILE = ('<main>\n  <a class="pl-party" id="pl-party" href="/party"><i>🎲</i><span><b data-i18n="Game corner">Game corner</b>'
             '<small data-i18n="' + SO_TILE_TXT + '">' + SO_TILE_TXT + '</small></span><span class="ar">›</span></a>\n'
@@ -127,4 +111,4 @@ def spiele_ordnen_selftest():
 
 SELFTEST_EXTRA.append(("Games under «Mehr»: one entry point (639zzo)", spiele_ordnen_selftest))
 '''
-zd_exec(SO_PY and "\n" * 37 + SO_PY, "639zzo_spiele_ordnen.py")   # line 1 of SO_PY = line 38: the line numbers are those of this file
+zd_exec(SO_PY and "\n" * 24 + SO_PY, "639zzo_spiele_ordnen.py")   # line 25 of SO_PY = line 25: the line numbers are those of this file

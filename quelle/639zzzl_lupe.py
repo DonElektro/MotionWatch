@@ -1347,10 +1347,7 @@ _HX_LUPE = {
     "a simulator task is running": ("eine Simulator-Aufgabe läuft", "une tâche du simulateur est en cours", "è in corso un compito del simulatore",
                                     "ina incumbensa dal simulatur curra"),
 }
-for _k, _v in _HX_LUPE.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_LUPE)
 _LUPE_DE = {_k: _v[0] for _k, _v in _HX_LUPE.items()}
 _LUPE_JS_KEYS = ("No connection to MoveEye.", "Too many requests in a short time - wait a few minutes.")
 

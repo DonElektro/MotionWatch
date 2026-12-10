@@ -190,10 +190,7 @@ _HX_SPIELTEST[SPIELTEST_REC] = ("Aus, ausser du testest gerade die Spiele; danac
                                 "Arrêt, sauf si tu testes les jeux ; ensuite le remettre sur arrêt.",
                                 "Spento, a meno che tu stia testando i giochi; poi spegnerlo di nuovo.",
                                 "Stizzà, auter che ti testeschas gist ils gieus; suenter puspè stizzar.")
-for _k, _v in _HX_SPIELTEST.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SPIELTEST)
 
 
 def spieltest_selftest():

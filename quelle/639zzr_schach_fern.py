@@ -89,10 +89,6 @@ def sf_fen(p):
     return f"{'/'.join(rows)} {p['w']} {p['c'] or '-'} {_sf_name(p['ep']) if p['ep'] >= 0 else '-'} {p['h']} {p['f']}"
 
 
-def _sf_weiss(x):
-    return x is not None and x.isupper()
-
-
 def _sf_farbe(x):
     return None if x is None else ("w" if x.isupper() else "b")
 

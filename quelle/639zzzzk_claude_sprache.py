@@ -809,10 +809,7 @@ CCV_TX = {
         "Pas encore de reconnaissance vocale – à configurer sous «Demander à Blinki».", "Nessun riconoscimento vocale – configuralo in «Chiedi a Blinki».",
         "Anc nagina renconuschientscha da la vusch – endrizzar sut «Dumandar Blinki»."),
 }
-for _k, _v in CCV_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCV_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCV_TX})
 _CC_DE.update({_k: DE[_k] for _k in ("Listen to the answer", "The phone blocked the sound - tap «Listen to the answer».") if DE.get(_k)})
 

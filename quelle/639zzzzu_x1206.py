@@ -60,10 +60,7 @@ _HX_X1206 = {
          "Cun in Geekworm X1206 mai GPIO 6 u 16: els appartegnan a la platina, la LED resta lura stizzada."),
     "GPIO 13.": ("GPIO 13.", "GPIO 13.", "GPIO 13.", "GPIO 13."),
 }
-for _k, _v in _HX_X1206.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_X1206)
 
 
 def x1206_selftest():

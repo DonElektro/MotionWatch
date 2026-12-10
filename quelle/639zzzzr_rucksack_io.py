@@ -238,10 +238,7 @@ _RK_TX = {   # english key: (de, fr, it, rm)
     "The file is too big for the backpack.": ("Die Datei ist zu gross für den Rucksack.", "Le fichier est trop grand pour le sac à dos.",
                                               "Il file è troppo grande per lo zaino.", "La datoteca è memia gronda per il satgados."),
 }
-for _k, _v in _RK_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_RK_TX)
 
 for _p in TZ_PERMS:                                         # GET /api/tausch/io is already under /api/tausch (perm_get_ok)
     PERM_POST[_p] = set(PERM_POST.get(_p, ())) | {"/api/tausch/io"}

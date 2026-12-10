@@ -62,12 +62,6 @@ def _faceblur_init():
         log_event("sys", "Blur faces when sharing: this OpenCV has no face or person detector - pictures are shared without blurring")
 
 
-def faceblur_state():
-    _faceblur_init()
-    return {"on": bool(CFG.get("share_blur_faces", True)), "faces": FACEBLUR["casc"] is not None,
-            "persons": FACEBLUR["hog"] is not None or FACEBLUR["net"] is not None, "last": FACEBLUR["last"]}
-
-
 def _persons_find(img):
     """person boxes (x, y, w, h) - HOG, else the SSD model"""
     out = []

@@ -96,10 +96,7 @@ _HX_ERKENNUNG = {
         'Telecamera: angolo di campo verticale (°) – per la distanza di una persona (Camera Module 3: 41)',
         'Camera: angul da vista vertical (°) – per la distanza d’ina persuna (Camera Module 3: 41)'),
 }
-for _k, _v in _HX_ERKENNUNG.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_ERKENNUNG)
 
 # ---- the manual: four lines in the chapter «detect» of every language (2.98.13) ----
 _HELP_ERK = {

@@ -101,10 +101,7 @@ _HX_parc = {
         'Allenare l’inseguimento nel simulatore: lezioni, confronto A/B, taratura automatica (solo proposta).', 'Exercitar il suandar en il simulatur: lecziuns, cumparegliaziun A/B, reglaziun automatica (mo proposta).'),
     'browser': ('Browser', 'navigateur', 'browser', 'navigatur'),
 }
-for _k, _v in _HX_parc.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_parc)
 
 # the manual (HELP_PAGE of 540): one paragraph in the section «Kamera & Servos», German and English
 for _a, _b in (('<section id="camera" data-icon="📷"><h2>Kamera &amp; Servos</h2>',

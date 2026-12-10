@@ -828,10 +828,7 @@ CCZ_TX = {
     "Question cards are switched off (⚙️ Tools).": ("Fragebogen-Karten sind ausgeschaltet (⚙️ Werkzeuge).", "Les cartes de questions sont désactivées (⚙️ Outils).",
                                                     "Le schede di domande sono disattivate (⚙️ Strumenti).", "Las cartas da dumondas èn deactivadas (⚙️ Utensils)."),
 }
-for _k, _v in CCZ_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCZ_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCZ_TX})
 
 _HELP_CCZ = {

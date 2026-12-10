@@ -218,11 +218,6 @@ def zusatz_aufraeumen():
                 pass
 
 
-def zusatz_state():
-    return {"ok": bool(ZD["ok"]), "file": ZD_FILE, "err": ZD["err"], "missing": len(ZD["miss"]) if not ZD["ok"] else 0,
-            "state": ZDL["state"], "msg": ZDL["msg"]}
-
-
 def zusatz_start():
     """main(): with the zip only tidy up; without it the core runs and a thread fetches the zip, then one restart"""
     if ZD["ok"]:

@@ -706,10 +706,7 @@ _HX_GLUT = {
         "Neuer heisser Punkt neben dem Feuer: {t} – Funke oder kriechendes Feuer?", "Nouveau point chaud près du feu : {t} – étincelle ou feu rampant ?",
         "Nuovo punto caldo vicino al fuoco: {t} – scintilla o fuoco strisciante?", "Nov punct chaud sper il fieu: {t} – sbrinzla u fieu che sa derasa?"),
 }
-for _k, _v in _HX_GLUT.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_GLUT)
 WEB_PAGE = glut_page_hooks(WEB_PAGE)
 
 

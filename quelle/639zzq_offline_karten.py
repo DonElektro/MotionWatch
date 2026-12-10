@@ -87,19 +87,6 @@ for _k, _v in {"map_topo": True}.items():
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 KQ_PY = r'''
 def kq_dir():
@@ -860,10 +847,7 @@ _KQ_EN = {"kq-ask": "Load the offline map of Switzerland now? %s MB from GitHub 
           "kind-farm": "farm", "kind-island": "island", "kind-islet": "islet", "kind-peak": "peak", "kind-volcano": "peak",
           "kind-saddle": "saddle", "kind-pass": "pass", "kind-lake": "lake", "kind-reservoir": "reservoir", "kind-glacier": "glacier",
           "kind-street": "street"}
-for _k, _v in _HX_KQ.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KQ)
 
 # the setting «Topo-Karte» (Settings → Location, web and window): the style of every map unless the browser chose one on /karte
 _kq_i = max([i for i, x in enumerate(TOGGLES) if x[1] == "map_online"] or [len(TOGGLES) - 1])
@@ -1381,4 +1365,4 @@ def kq_selftest():
 
 SELFTEST_EXTRA.append(("Offline map of Switzerland (639zzq)", kq_selftest))
 '''
-zd_exec(KQ_PY and "\n" * 103 + KQ_PY, "639zzq_offline_karten.py")   # line 1 of KQ_PY = line 104: the line numbers are those of this file
+zd_exec(KQ_PY and "\n" * 90 + KQ_PY, "639zzq_offline_karten.py")   # line 91 of KQ_PY = line 91: the line numbers are those of this file

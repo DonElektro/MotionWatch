@@ -26,10 +26,7 @@ _HX_ANIM = {
     "Picture is coming …": ("Bild kommt …", "L’image arrive …", "L’immagine arriva …", "Il maletg vegn …"),
     "Battery charge": ("Akkustand", "Charge de la batterie", "Carica della batteria", "Stadi da l’accu"),
 }
-for _k, _v in _HX_ANIM.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_ANIM)
 
 CPU_WARN = (70, 70)                 # % / °C: orange from here
 CPU_HOT = (85, 80)                  # % / °C: red from here

@@ -869,10 +869,7 @@ _HX_BLINK = {
         "Di notte (buio): come il LED di stato, come di giorno, attenuato, spento o solo l’importante (guasto, spegnimento imminente). Mostrare il livello su richiesta funziona sempre.",
         "La notg (stgir): sco la LED da status, sco di, sfiarada, stizzada u mo l’impurtant (errur, deconnectar smanatscha). Mussar il stadi da l’accu sin dumonda va adina."),
 }
-for _k, _v in _HX_BLINK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_BLINK)
 led_web_de_refresh()
 
 

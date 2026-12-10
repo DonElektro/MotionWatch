@@ -220,10 +220,7 @@ CCVS_TX = {
     "Not started: {why}": ("Nicht gestartet: {why}", "Pas démarré : {why}", "Non avviato: {why}", "Betg avià: {why}"),
     "write «{p}»": ("schreib «{p}»", "écris «{p}»", "scrivi «{p}»", "scriva «{p}»"),
 }
-for _k, _v in CCVS_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCVS_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCVS_TX})
 
 _HELP_CCVS = {

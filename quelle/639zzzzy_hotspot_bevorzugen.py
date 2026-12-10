@@ -413,10 +413,7 @@ _HX_HSP = {
                                                     "tscherner ina rait memorisada sco «Hotspot da mes telefonin»"),
     "the network is not saved": ("das Netz ist nicht gespeichert", "le réseau n'est pas enregistré", "la rete non è salvata", "la rait n'è betg memorisada"),
 }
-for _k, _v in _HX_HSP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_HSP)
 if 'id="hsp-css"' not in WEB_PAGE:                          # the box and its script at the end of the main page (530)
     WEB_PAGE = WEB_PAGE.replace("</body>", "<script>try { Object.assign(I18N.de, " + json.dumps({k: v[0] for k, v in _HX_HSP.items()}, ensure_ascii=False)
                                 + "); } catch (e) {}</script>" + HSP_HTML + "</body>", 1)

@@ -221,15 +221,6 @@ addEventListener("resize", fit); load();
 </script></body></html>'''
 
 
-def qs_arrange(items, key=lambda q: q["id"]):
-    """the quick switches in the order the user chose, without the hidden ones (new switches come at the end)"""
-    lay = CFG.get("qs_layout") or {}
-    order = [str(x) for x in (lay.get("order") or [])]; hidden = set(str(x) for x in (lay.get("hidden") or []))
-    pos = {k: i for i, k in enumerate(order)}
-    out = sorted(enumerate(items), key=lambda p: (pos.get(key(p[1]), len(order) + p[0])))
-    return [q for _i, q in out if key(q) not in hidden]
-
-
 def qs_layout_clean(d):
     """2.98.29: the arrangement «for all devices» (Pi default): quick switches order / hidden / favourites (max. 8) and the
     order / hidden cards of the live page. Devices without an own arrangement use it (web 536, window 581)."""

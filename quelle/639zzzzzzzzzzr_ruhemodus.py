@@ -59,10 +59,7 @@ _HX_RUHE = {
     "Only for the administrator": ("Nur für den Administrator", "Seulement pour l’administrateur", "Solo per l’amministratore",
                                    "Mo per l’administratur"),
 }
-for _k, _v in _HX_RUHE.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_RUHE)
 
 
 def rest_tx():

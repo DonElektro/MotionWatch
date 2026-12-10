@@ -91,7 +91,4 @@ _HX_GUIDE = {
     'The small tracked vehicle under the head.': ('Das kleine Raupenfahrzeug unter dem Kopf.', 'Le petit véhicule à chenilles sous la tête.', 'Il piccolo veicolo cingolato sotto la testa.', 'Il pitschen vehichel cun rodas da chadaina sut il chau.'),
     'MQTT / Home Assistant': ('MQTT / Home Assistant', 'MQTT / Home Assistant', 'MQTT / Home Assistant', 'MQTT / Home Assistant'),
 }
-for _k, _v in _HX_GUIDE.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_GUIDE)

@@ -94,6 +94,20 @@ def _zd(key, fallback):
     return fallback
 
 
+
+def zd_exec(src, name):
+    """run the program text of a part that bauen.py moved into the data zip (first: 639zzzzk «Blinki fragen»): src comes
+    from _zd, i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program - no own loader. Real file name
+    for compile + linecache: tracebacks and the log show the lines of the part. Only for functions that do not belong to
+    start, protection, alarm, update or repair (without the zip they are simply missing). Ab 4.68.0 nur noch hier (vorher
+    in 639zzzzk und als 23 Kopien «if "zd_exec" not in globals()» in den Teilen davor)."""
+    if not src:
+        return False
+    import linecache
+    linecache.cache[name] = (len(src), None, src.splitlines(True), name)
+    exec(compile(src, name, "exec"), globals())
+    return True
+
 def _zd_fn(key):
     """Prüf-Code (Hauptdatei kleiner, Nov. 2026): the stand-in for a function «…_selftest» whose source bauen.py moved into
     the data zip (entry «part/name()»). Only «--self-test» calls these. The first call compiles the source with the line

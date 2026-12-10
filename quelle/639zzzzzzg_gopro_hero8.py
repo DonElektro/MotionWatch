@@ -44,17 +44,6 @@ for _k, _v in {"gopro_h8": {}}.items():
 USER_SETTINGS_DENY.add("gopro_h8")
 LOCK_DENY_KEYS.add("gopro_h8")
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk)"""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 H8_PY = r'''
 import socket as _h8_socket
@@ -165,10 +154,7 @@ _HX_H8 = {
     "Choose the GoPro over Bluetooth first.": ("Zuerst die GoPro über Bluetooth wählen.", "Choisis d'abord la GoPro par Bluetooth.",
                                                "Scegli prima la GoPro via Bluetooth.", "L'emprim tscherner la GoPro via Bluetooth."),
 }
-for _k, _v in _HX_H8.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_H8)
 
 # ---- constants ---------------------------------------------------------------------------------------------------------------
 H8_WEG = "hero8_ble"
@@ -929,4 +915,4 @@ def h8_selftest():
 
 SELFTEST_EXTRA.append(("GoPro Hero 8 over Bluetooth (639zzzzzzg)", h8_selftest))
 '''
-zd_exec(H8_PY and "\n" * 58 + H8_PY, "639zzzzzzg_gopro_hero8.py")   # line 1 of H8_PY = line 59: the line numbers are those of this file
+zd_exec(H8_PY and "\n" * 47 + H8_PY, "639zzzzzzg_gopro_hero8.py")   # line 48 of H8_PY = line 48: the line numbers are those of this file

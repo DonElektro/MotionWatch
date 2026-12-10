@@ -611,10 +611,7 @@ CCR_TX = {
                                           "Rispondi a voce (tieni 🎙) o tocca.", "Respunda cun la vusch (tegnair 🎙) u tutga."),
     "Close the pictures and cards": ("Bilder und Karten schliessen", "Fermer images et cartes", "Chiudi immagini e schede", "Serrar maletgs e cartas"),
 }
-for _k, _v in CCR_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCR_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCR_TX})
 
 _HELP_CCR = {

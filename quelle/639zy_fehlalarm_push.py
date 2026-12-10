@@ -1129,10 +1129,7 @@ _HX_FP = {
         "Zu viele Zonen – zuerst unter Zonen eine löschen.", "Trop de zones – supprime d’abord une zone sous Zones.",
         "Troppe zone – elimina prima una zona in Zone.", "Memia bleras zonas – stizza l’emprim ina sut Zonas."),
 }
-for _k, _v in _HX_FP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_FP)
 _FP_DE = {_k: _v[0] for _k, _v in _HX_FP.items()}
 
 # ---- the main page: the open spot question as a card (also without push) ----------------------------------------------------

@@ -383,10 +383,7 @@ _HX_LP = {
         "l'identificaziun annunzia insatge (u tar in alarm), e resta envidada uschè ditg suenter l'ultim moviment. Maximalmain fin al "
         "cunfin da 5 minutas, lura la pausa da sfradentar."),
 }
-for _k, _v in _HX_LP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_LP)
 
 
 # ---- Anleitung: Abschnitt «Licht & Ton» -----------------------------------------------------------------------------------------

@@ -45,10 +45,7 @@ _HX_SIMWERTE = {
                 'Sch’il simulatur na respunda betg durant 10 secundas, valan puspè ils sensurs vairs e l’ura vaira. Protocol, nums da datotecas '
                 'ed actualisaziuns restan sin l’ura vaira.'),
 }
-for _k, _v in _HX_SIMWERTE.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SIMWERTE)
 # the German texts into the pages (main page and Simulator page, only where they have no own text yet - see 598)
 _SVDE = json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_SIMWERTE.items()}, ensure_ascii=False)
 WEB_PAGE = WEB_PAGE.replace("/*SVDE*/{}", _SVDE, 1)

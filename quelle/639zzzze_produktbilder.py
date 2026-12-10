@@ -24,19 +24,6 @@
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 PB_PY = r'''
 import io
@@ -403,10 +390,7 @@ _HX_PB = {
     "Unknown picture.": ("Unbekanntes Bild.", "Image inconnue.", "Immagine sconosciuta.", "Maletg nunenconuschent."),
     "No connection to MoveEye.": ("Keine Verbindung zu MoveEye.", "Pas de connexion à MoveEye.", "Nessuna connessione a MoveEye.", "Nagina connexiun cun MoveEye."),
 }
-for _k, _v in _HX_PB.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PB)
 _PB_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_PB.items()}
 
 _render_page_639zzzze = render_page
@@ -605,4 +589,4 @@ def produktbilder_selftest():
 
 SELFTEST_EXTRA.append(("Product page: own pictures (16:9, without EXIF, back to the example) (639zzzze)", produktbilder_selftest))
 '''
-zd_exec(PB_PY and "\n" * 39 + PB_PY, "639zzzze_produktbilder.py")   # line 1 of PB_PY = line 40: the line numbers are those of this file
+zd_exec(PB_PY and "\n" * 27 + PB_PY, "639zzzze_produktbilder.py")   # line 28 of PB_PY = line 28: the line numbers are those of this file

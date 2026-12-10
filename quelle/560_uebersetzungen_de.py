@@ -499,3 +499,10 @@ THEMES = {
 }
 
 
+def hx_register(tab):
+    """a translation table _HX… {English: (de, fr, it, rm)} into DE and TRX (only where the text is still missing) - ab 4.68.0
+    statt des gleichen Vierzeilers «for _k, _v in _HX….items(): …» in rund 260 Tabellen (bauen.py ersetzt nur die Tabelle)."""
+    for k, v in tab.items():
+        DE.setdefault(k, v[0])
+        for i, lang in enumerate(("fr", "it", "rm")):
+            TRX[lang].setdefault(k, v[i + 1])

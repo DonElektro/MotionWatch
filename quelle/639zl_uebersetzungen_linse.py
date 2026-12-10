@@ -12,10 +12,7 @@ _HX_LINSE = {
     'drops and fog on the lens of the head camera': ('Tropfen und Beschlag auf der Linse der Kopfkamera', 'gouttes et buée sur l’objectif de la caméra de tête',
                                                      'gocce e condensa sull’obiettivo della telecamera della testa', 'gutas e vapur sin la lentilla da la camera dal chau'),
 }
-for _k, _v in _HX_LINSE.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_LINSE)
 
 LENS_JS = r"""
 <script>

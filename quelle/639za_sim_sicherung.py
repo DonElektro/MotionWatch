@@ -249,7 +249,4 @@ _HX_SIMSICH = {
     'the backup arrived damaged': ('die Sicherung kam beschädigt an', 'la sauvegarde est arrivée endommagée', 'il backup è arrivato danneggiato', 'la copia da segirezza è arrivada donnegiada'),
     'Also copied to the backup above (folder / WebDAV).': ('Wird auch in die Sicherung oben kopiert (Ordner / WebDAV).', 'Aussi copiée dans la sauvegarde ci-dessus (dossier / WebDAV).', 'Copiato anche nel backup sopra (cartella / WebDAV).', 'Vegn era copiada en la copia da segirezza survart (ordinatur / WebDAV).'),
 }
-for _k, _v in _HX_SIMSICH.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SIMSICH)

@@ -11,10 +11,7 @@ _HX_E3 = {
                                                           "ca. {d} m, ca. {l} m lung – ina persuna che sa splattira?"),
 }
 PK_TITLES.setdefault(CRAWL_PK_TITLE[1], CRAWL_PK_TITLE)      # the short push form of 3.1.0 (635b): «⚠ Etwas Grosses am Boden» + picture
-for _k, _v in _HX_E3.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_E3)
 
 # the manual (chapter «Platz einrichten», the camera height / foot point of 624): one sentence about crawling at night (418k)
 _HELP_E3 = {

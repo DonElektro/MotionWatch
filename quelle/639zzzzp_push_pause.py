@@ -133,10 +133,7 @@ _HX_PP = {
     "running": ("läuft", "en cours", "in corso", "en funcziun"),
     "off": ("aus", "désactivé", "spento", "deactivà"),
 }
-for _k, _v in _HX_PP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PP)
 # the titles of the two messages of the pause (635b: symbol + short title, translated when sent)
 PK_TITLES.setdefault("Notifications paused", ("🔕", "Notifications paused", "info", False))
 PK_TITLES.setdefault("Notifications on again", ("🔔", "Notifications on again", "info", False))

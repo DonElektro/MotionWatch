@@ -492,10 +492,7 @@ _HX_SIMV = {
                                                                          'Quest simulatur na tramet betg sia fanestra (actualisar il simulatur).'),
     'Sim view': ('Sim-Ansicht', 'Vue simulateur', 'Vista simulatore', 'Vista dal simulatur'),
 }
-for _k, _v in _HX_SIMV.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SIMV)
 WEB_PAGE = WEB_PAGE.replace("</body>", SIMV_JS.replace("/*SIMVDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_SIMV.items()}, ensure_ascii=False), 1)
                             + "</body>", 1)
 

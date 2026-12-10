@@ -26,19 +26,6 @@
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 FS_PY = r'''
 FS_TAG = "fspiele-1"
@@ -329,10 +316,7 @@ _HX_FS = {
     "fs-del": ("«%s» entfernen? Die Spielstände bleiben in den Browsern.", "Supprimer «%s» ? Les sauvegardes restent dans les navigateurs.",
                "Rimuovere «%s»? I salvataggi restano nei browser.", "Allontanar «%s»? Ils stadis da gieu restan en ils navigaturs."),
 }
-for _k, _v in _HX_FS.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_FS)
 FS_JS_DE = {_k: _v[0] for _k, _v in _HX_FS.items()}
 FS_JS_EN = {"fs-ask": "Load «%s» now? %s MB from GitHub (then %s MB on the memory card, 2 GB stay free).",
             "fs-del": "Remove «%s»? The saved games stay in the browsers."}
@@ -453,4 +437,4 @@ def fs_selftest():
 
 SELFTEST_EXTRA.append(("Ready-made free games in the game corner (639zzn)", fs_selftest))
 '''
-zd_exec(FS_PY and "\n" * 42 + FS_PY, "639zzn_fertigspiele.py")   # line 1 of FS_PY = line 43: the line numbers are those of this file
+zd_exec(FS_PY and "\n" * 29 + FS_PY, "639zzn_fertigspiele.py")   # line 30 of FS_PY = line 30: the line numbers are those of this file

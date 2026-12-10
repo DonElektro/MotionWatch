@@ -205,11 +205,6 @@ async function fleetScan() {
     const a = el("button", "sec", t("Add")); a.type = "button"; a.onclick = () => { fleetAdd(f.url, f.needs_pw); row.remove(); }; row.appendChild(a); out.appendChild(row); });
 }
 /*BTJS*/
-async function btUse() {
-  try { const j = await (await fetch("/api/bt", {cache: "no-store"})).json(); const d = (j.devices || []).find(x => "bt:" + x.mac === j.out);
-    $("#bt-use").textContent = t("Loudspeaker in use") + ": " + (d ? d.name + (d.connected ? " ✓" : "") : (j.out && !j.out.startsWith("bt:") ? j.out.replace("plughw:CARD=", "").split(",")[0] : t("none")));
-  } catch (e) {}
-}
 // no picture while the tab is hidden = no CPU: keepStream (510) closes it by itself (3.55.2, before: here)
 (async () => { await initAppearance(); poll(); setInterval(poll, 2500);
   fleetPoll(); setInterval(fleetPoll, 3000); })();
@@ -699,10 +694,6 @@ GUEST_BAR_CSS = (".gtop{display:flex;align-items:center;gap:10px;min-height:56px
                  "border:1px solid #27324a;background:#141c2e;color:#e6edf3;text-decoration:none;font-weight:600;font-size:15px}")
 
 
-def guest_bar(title, back_href="", back_tx="", right="MoveEye"):
-    """the bar of the guest pages (title / back_tx: already HTML-escaped)"""
-    b = '<a class="gback back" href="%s">‹ %s</a>' % (back_href, back_tx) if back_href else ""
-    return '<div class="gtop">' + b + '<b class="gtt">' + title + "</b>" + ('<span class="gbrand">' + right + "</span>" if right else "") + "</div>"
 GUEST_PAGE = r"""<!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

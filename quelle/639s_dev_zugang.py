@@ -20,10 +20,7 @@ _HX_DEVZ = {
          'Suggerimento: tieni premuto il logo MoveEye (circa 1 s) per arrivare qui da ogni pagina.',
          'Tip: tegna smatgà il logo da MoveEye (var 1 s) per vegnir qua da mintga pagina.'),
 }
-for _k, _v in _HX_DEVZ.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_DEVZ)
 
 # the hint in Settings → Developer (web 530 devExtras; the main page has its own dictionary)
 _DEVZ_A = 'bx.appendChild(el("div", "mut", t("Only for the developer (switch: System → Device & help → Developer area).")));'

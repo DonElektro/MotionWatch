@@ -66,10 +66,7 @@ _HX_sicher3 = {
     'Light': ('Hell', 'Clair', 'Chiaro', 'Cler'),
     'Dark': ('Dunkel', 'Sombre', 'Scuro', 'Stgir'),
 }
-for _k, _v in _HX_sicher3.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_sicher3)
 # the German of the web script (573) from here - one place for the texts (fr / it / rm come through /i18n/<lang>.js)
 WEB_PAGE = WEB_PAGE.replace("/*AKDE*/{}", json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_sicher3.items()}, ensure_ascii=False), 1)
 

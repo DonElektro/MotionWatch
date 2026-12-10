@@ -31,7 +31,4 @@ _HX_MODELL = {
     'checksum wrong - the file is damaged or not the right one': ('Prüfsumme falsch – die Datei ist beschädigt oder nicht die richtige', 'somme de contrôle fausse – le fichier est endommagé ou pas le bon', 'checksum errato – il file è danneggiato o non è quello giusto', 'summa da controlla sbagliada – la datoteca è donnegiada u betg la dretga'),
     'the model has no class «person»': ('das Modell hat keine Klasse «person»', 'le modèle n’a pas de classe «person»', 'il modello non ha la classe «person»', 'il model n’ha nagina classa «person»'),
 }
-for _k, _v in _HX_MODELL.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_MODELL)

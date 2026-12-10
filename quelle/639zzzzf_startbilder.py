@@ -59,19 +59,6 @@ APPKEY_DENY_PATHS.update({"/api/startbilder", "/startbilder"})
 LOCK_DENY_PATHS.add("/api/startbilder")
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 SB_PY = r'''
 SB_SPEC = {"titel": (1600, 900, 250000, "w", 600), "grat": (2400, 1200, 400000, "w", 900), "grat_hoch": (1050, 675, 300000, "w", 500),
@@ -788,10 +775,7 @@ _HX_SB = {
                                                          "L’immagine è troppo piccola (almeno {n} px di altezza).", "Il maletg è memia pitschen (almain {n} px aut)."),
     "Unknown variant.": ("Unbekannte Variante.", "Variante inconnue.", "Variante sconosciuta.", "Varianta nunenconuschenta."),
 }
-for _k, _v in _HX_SB.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SB)
 _SB_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_SB.items()}
 _SB_UI_KEYS = tuple(_HX_SB) + ("Saved.", "Saving …", "Cancel", "No connection to MoveEye.", "Homepage", "Own picture", "Replace",
                                "This picture cannot be read. Please choose a JPEG or PNG.", "The picture is too big (at most 25 MB).", "Unknown picture.")
@@ -1046,4 +1030,4 @@ def startbilder_selftest():
 
 SELFTEST_EXTRA.append(("Start page: own pictures (A / B, focus, without EXIF, Startbilder/ on the web space) (639zzzzf)", startbilder_selftest))
 '''
-zd_exec(SB_PY and "\n" * 75 + SB_PY, "639zzzzf_startbilder.py")   # line 1 of SB_PY = line 76: the line numbers are those of this file
+zd_exec(SB_PY and "\n" * 62 + SB_PY, "639zzzzf_startbilder.py")   # line 63 of SB_PY = line 63: the line numbers are those of this file

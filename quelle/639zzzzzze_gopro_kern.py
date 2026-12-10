@@ -447,10 +447,7 @@ _HX_GP = {
     "Close": ("Schliessen", "Fermer", "Chiudi", "Serrar"),
     "Only for the administrator": ("Nur für den Administrator", "Réservé à l'administrateur", "Solo per l'amministratore", "Mo per l'administratur"),
 }
-for _k, _v in _HX_GP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_GP)
 
 
 # ---- the interface for the ways (G1 rtmp, G2 ble, G3 hero8_ble) -------------------------------------------------------------

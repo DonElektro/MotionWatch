@@ -14,10 +14,7 @@ _HX_AUFR2 = {
     'points': ('Punkte', 'points', 'punti', 'puncts'),
     'Get ready': ('Macht euch bereit', 'Préparez-vous', 'Preparatevi', 'Pinai vus'),
 }
-for _k, _v in _HX_AUFR2.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_AUFR2)
 
 # 3.87.1: the push when another program holds the web port (550 _serve, 140 port_foreign)
 _HX_PORT = {
@@ -29,10 +26,7 @@ _HX_PORT = {
 }
 _HX_PORT["a program of another user"] = ("ein Programm eines anderen Benutzers", "un programme d’un autre utilisateur",
                                          "un programma di un altro utente", "in program d’in auter utilisader")   # rm: unsicher
-for _k, _v in _HX_PORT.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PORT)
 
 # ---- the manual (HELP_PAGE of 540): one paragraph in «System & network» (after the one of 598), German and English ----
 _AUFR2_HELP = {

@@ -852,10 +852,7 @@ CC_TX = {
     "picture complete": ("fertig", "terminé", "completata", "terminà"),
     "off": ("aus", "désactivé", "spento", "deactivà"),
 }
-for _k, _v in CC_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CC_TX)
 _CC_DE = {_k: DE.get(_k, _k) for _k in CC_TX}
 _CC_DE.update({k: DE[k] for k in ("More", "Cloud") if DE.get(k)})
 MORE_DE.update({k: DE[k] for k in ("Chat with Claude", "Like claude.ai: longer answers, several conversations - only the administrator") if DE.get(k)})

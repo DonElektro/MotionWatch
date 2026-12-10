@@ -453,10 +453,7 @@ _HX_FOTAQ = {
                   "Rimuovere «Flight of the Amazon Queen»? I salvataggi restano nei browser.",
                   "Allontanar «Flight of the Amazon Queen»? Ils stadis da gieu restan en ils navigaturs."),
 }
-for _k, _v in _HX_FOTAQ.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_FOTAQ)
 FOTAQ_JS_DE = {_k: _v[0] for _k, _v in _HX_FOTAQ.items()}
 FOTAQ_NOTE = "Play on the PC – it crashes on iPad/iPhone"
 FOTAQ_WARN = "On iPad/iPhone the game crashes after about a minute. Play on the PC."

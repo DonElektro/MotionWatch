@@ -22,7 +22,4 @@ _HX_DISC = {
     'nothing more to find here right now': ('gerade gibt es hier nichts mehr zu finden', 'plus rien à trouver ici pour l’instant',
         'per ora qui non c’è più niente da trovare', 'per il mument na datti qua nagut pli da chattar'),
 }
-for _k, _v in _HX_DISC.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_DISC)

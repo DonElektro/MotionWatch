@@ -1575,10 +1575,7 @@ BKS_TX = {
     "Additions of the owner": ("Zusätze des Besitzers", "Ajouts du propriétaire", "Aggiunte del proprietario", "Cumplettaziuns dal possessur"),
     "settings": ("Einstellungen", "réglages", "impostazioni", "parameters"),
 }
-for _k, _v in BKS_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(BKS_TX)
 _BKFRAG_DE.update({_k: DE.get(_k, _k) for _k in BKS_TX})
 _BKFRAG_DE.update({k: DE[k] for k in ("No connection to MoveEye.", "on", "off") if DE.get(k)})
 

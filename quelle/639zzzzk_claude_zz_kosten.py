@@ -1066,10 +1066,7 @@ CK_TX = {
     "Chat with Claude": ("Chatten mit Claude", "Discuter avec Claude", "Chatta con Claude", "Chattar cun Claude"),
     "API credit": ("API-Guthaben", "Crédit API", "Credito API", "Credit API"),
 }
-for _k, _v in CK_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CK_TX)
 _CK_DE = {_k: DE.get(_k, _k) for _k in CK_TX}
 _CK_DE.update({k: DE[k] for k in ("More",) if DE.get(k)})
 WEB_PAGE = WEB_PAGE.replace("/*CKHDE*/{}", json.dumps({_k: _CK_DE[_k] for _k in ("API credit", "of")}, ensure_ascii=False).replace("</", "<\\/"), 1)

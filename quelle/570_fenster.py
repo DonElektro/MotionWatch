@@ -777,7 +777,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 4.66.3")
+        self.root.title("MoveEye 4.68.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1164,7 +1164,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 4.66.3 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 4.68.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -2307,17 +2307,6 @@ class App:
             ttk.Button(bf, text=tr("Recalibrate (scene empty)"), command=self.watch.tuner.reset).pack(side="left", expand=True, fill="x", padx=(0, 4))
             ttk.Button(bf, text=tr("⚠ Reset to factory settings …"), command=self._reset_settings).pack(side="left", expand=True, fill="x")
 
-    def _set_adv(self, gid, open_, save=True):
-        ah, ab = self.adv[gid]
-        (self.open_secs.add if open_ else self.open_secs.discard)("adv:" + gid)
-        if save and sorted(self.open_secs) != sorted(CFG["ui_open"]):
-            CFG["ui_open"] = sorted(self.open_secs); save_settings()
-        ah.config(text=("▾ " if open_ else "▸ ") + tr("Advanced"))
-        if open_:
-            ab.pack(fill="x", pady=(2, 0))
-        else:
-            ab.pack_forget()
-
     def _build_relay_editor(self, parent):
         ttk.Label(parent, text=tr(RELAY_NOTE), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(0, 2))
         labels = [tr_trigger(k) for k in TRIGGERS]; ai_ok = self._ai_ok()
@@ -2935,19 +2924,6 @@ class App:
         self._move(cmd)
         return "break"
 
-    def _pad_press(self, cmd):
-        self._pad_release()
-        self._move(cmd)
-        if cmd != "center":
-            self._hold_job = self.root.after(350, lambda: self._pad_repeat(cmd))
-
-    def _pad_repeat(self, cmd):
-        self._move(cmd); self._hold_job = self.root.after(120, lambda: self._pad_repeat(cmd))
-
-    def _pad_release(self, _e=None):
-        if self._hold_job:
-            self.root.after_cancel(self._hold_job); self._hold_job = None
-
     def _wheel(self, e, direction):
         c = self.side_canvas
         if c is None or self.right_f is None or not c.winfo_exists():
@@ -3025,15 +3001,6 @@ class App:
 
     def _toggle_section(self, sec):
         self._set_section(sec, not self._shown.get(sec, sec in self.open_secs))
-
-    def _groups_only(self, save=False):
-        """☰ every group open, the topics inside closed (639r: never kept - «Meine Ansicht» goes off; long press / right click on
-        the middle button, or the start view of «On start: groups only»)"""
-        self._mine = False; self._mine_paint()
-        for sec in self.sections:
-            self._set_section(sec, True, save=save)
-        for k in getattr(self, "subs", {}):
-            self._set_sub(k, False, save=save)
 
     def _own_view(self):
         """nurgruppen: every group and topic as the user left them (CFG ui_open)"""
@@ -3122,17 +3089,6 @@ class App:
             except tk.TclError:
                 pass
 
-    def _fold_all_btn(self, open_):
-        self._mine = False
-        if self._mine_job is not None:                       # what was clicked before still goes to the Pi
-            try:
-                self.root.after_cancel(self._mine_job)
-            except Exception:
-                pass
-            self._mine_push()
-        self._all_sections(open_)
-        self._mine_paint()
-
     def _mwbar(self, parent, tab):
         """639o / 4.x (owner): the bar under the tabs is gone - here only the toggle «🎓 Expert» / «Simple» (the same value as the web
         pages); «Symbols coloured / plain» is in the menu ☰ (_view_menu); folding is not needed (the topics are rows, 639zzzg)"""
@@ -3150,30 +3106,6 @@ class App:
         """639o: symbols «color» | «plain» - the same value as the web pages (web_ui mw-icons, so every device and the window agree)"""
         if v != tk_icons():
             web_ui_update({"mw-icons": "plain" if v == "plain" else "color"}); self.root.after(30, self._rebuild)
-
-    def _fold_btn(self, parent, kind, cmd, tip):
-        """the three fold buttons with the drawn symbols of the web page (530: arrows in · two bars · arrows out)"""
-        sz = 26 if self._lay[0] else 30
-        c = tk.Canvas(parent, width=sz, height=sz, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"], bd=0, cursor="hand2")
-        f = sz / 24.0; P = lambda pts: [v * f for v in pts]
-        if kind == "close":
-            c.create_line(*P((7, 4, 12, 9, 17, 4)), fill=C["txt"], width=2); c.create_line(*P((7, 20, 12, 15, 17, 20)), fill=C["txt"], width=2)
-        elif kind == "open":
-            c.create_line(*P((7, 9, 12, 4, 17, 9)), fill=C["txt"], width=2); c.create_line(*P((7, 15, 12, 20, 17, 15)), fill=C["txt"], width=2)
-        elif kind == "mine":                                 # 639r «Meine Ansicht»: two bars and a small star
-            c.create_rectangle(*P((5, 5, 19, 10)), outline=C["txt"], width=2); c.create_rectangle(*P((5, 14, 12, 19)), outline=C["txt"], width=2)
-            c.create_text(17.5 * f, 16.5 * f, text="★", fill=C["txt"], font=("DejaVu Sans", max(7, int(8 * f))))
-        else:
-            c.create_rectangle(*P((5, 5, 19, 10)), outline=C["txt"], width=2); c.create_rectangle(*P((5, 14, 19, 19)), outline=C["txt"], width=2)
-        c.bind("<Button-1>", lambda e: cmd()); Tip(c, tip)
-        getattr(self, "_fold_cvs", {})[kind] = c
-        return c
-
-    def _all_sections(self, open_):
-        for sec in self.sections:
-            self._set_section(sec, open_)
-        for k in getattr(self, "subs", {}):
-            self._set_sub(k, open_)
 
     # ---- callbacks -------------------------------------------------------
     def _set(self, key, value):
@@ -3206,14 +3138,6 @@ class App:
 
     def _clear_wp(self):
         WAYPOINTS.clear(); save_settings(); log_event("patrol", "Waypoints cleared")
-
-    def _snapshot(self):
-        if self.watch.frame_out is None:
-            return
-        os.makedirs(CFG["record_dir"], exist_ok=True)
-        name = os.path.join(CFG["record_dir"], datetime.now().strftime("snapshot_%Y%m%d_%H%M%S.jpg"))
-        cv2.imwrite(name, self.watch.frame_out, [cv2.IMWRITE_JPEG_QUALITY, 90])
-        log_event("rec", f"Snapshot saved: {os.path.basename(name)}")
 
     # ---- periodic updates ------------------------------------------------
     def _update_video(self):

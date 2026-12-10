@@ -388,10 +388,7 @@ _HX_NT = {
     "Test": ("Test", "Test", "Test", "Test"),
     "testing …": ("teste …", "test en cours …", "test in corso …", "test …"),
 }
-for _k, _v in _HX_NT.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_NT)
 
 WEB_PAGE = WEB_PAGE.replace("</body>", NT_CARD_JS.replace("/*NTDE*/{}", json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_NT.items()},
                                                                                      ensure_ascii=False), 1) + "</body>", 1)

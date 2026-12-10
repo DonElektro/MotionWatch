@@ -1900,10 +1900,7 @@ _HX_VL = {
     "Nothing is being read on the loudspeaker.": ("Auf dem Lautsprecher wird nichts vorgelesen.", "Rien n’est lu sur le haut-parleur.",
                                                   "Sull’altoparlante non si legge nulla.", "Sin l’autpledader na vegn legì nagut."),
 }
-for _k, _v in _HX_VL.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_VL)
 _VL_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_VL.items()}
 _VL_DE.update({k: DE[k] for k in ("Download", "Close", "Edit", "Name", "Size", "Stop", "Volume", "No connection to MoveEye.",
                                   "No preview for this kind of file (for safety only as download).") if DE.get(k)})

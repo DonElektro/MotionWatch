@@ -635,8 +635,6 @@ STEGO_UI = r"""
   subFiles.insertAdjacentElement("afterend", subMsg);
   if (store) tzh.appendChild(store);
   // Nutzung in die graue Zeile der «Dateien» spiegeln
-  function fmtShort(n) { n = +n || 0; var u = n >= 1073741824 ? [n / 1073741824, " GB"] : n >= 1048576 ? [n / 1048576, " MB"] : [Math.max(n ? 1 : 0, n / 1024), " KB"];
-    var s = u[0].toFixed(u[0] < 10 && u[1] !== " KB" ? 1 : 0).replace(/\.0$/, ""); return (typeof LANG !== "undefined" && LANG !== "en" ? s.replace(".", ",") : s) + u[1]; }
   if (window.MutationObserver) new MutationObserver(function () {
     var q1 = $("#tz-qt1"); if (q1 && q1.textContent && q1.textContent !== "…") rowFiles._sub.textContent = q1.textContent;
   }).observe(subFiles, {subtree: true, childList: true, characterData: true});
@@ -845,10 +843,7 @@ _HX_STEGO = {
     'Send as a file (AirDrop, mail, Signal/WhatsApp «as document»). Sent as a photo, WhatsApp & co. destroy the message.': ('Als Datei verschicken (AirDrop, Mail, Signal/WhatsApp «als Dokument»). Als Foto verschickt, zerstören WhatsApp & Co. die Botschaft.', 'Envoyer comme fichier (AirDrop, mail, Signal/WhatsApp « en document »). Envoyé comme photo, WhatsApp et cie détruisent le message.', 'Inviare come file (AirDrop, mail, Signal/WhatsApp « come documento »). Inviato come foto, WhatsApp e simili distruggono il messaggio.', 'Trametter sco datoteca (AirDrop, mail, Signal/WhatsApp « sco document »). Tramess sco foto, destrueschan WhatsApp & co. il messadi.'),
 }
 
-for _k, _v in _HX_STEGO.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_STEGO)
 _STEGO_DE = {_k: _v[0] for _k, _v in _HX_STEGO.items()}
 _STEGO_DE["Share photos, videos and documents - for everyone or only for you"] = DE.get(
     "Share photos, videos and documents - for everyone or only for you", "")

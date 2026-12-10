@@ -300,10 +300,7 @@ _HX_CHARGELED = {
     "no battery value": ("kein Akku-Wert", "pas de valeur de batterie", "nessun valore della batteria", "nagina valur da l’accu"),
     "switched off": ("ausgeschaltet", "désactivée", "disattivato", "stizzà"),
 }
-for _k, _v in _HX_CHARGELED.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_CHARGELED)
 
 
 # ---- self-test: the logic with made-up battery values and a fake clock --------------------------------------------------------

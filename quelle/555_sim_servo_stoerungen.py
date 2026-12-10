@@ -164,23 +164,6 @@ def sim_state():                                          # + 555: the driver wa
     return d
 
 
-def simservo_info(lang=None):
-    """one line for the servo page / window: what the simulator does to the servos right now ('' = nothing)"""
-    s = SRVSIM.get("last")
-    if not s or not CFG.get("sim_on"):
-        return ""
-    out = []
-    if SRVSIM.get("v5") is not None:
-        out.append(trf("5 V rail {v} V", lang, v=f"{SRVSIM['v5']:.2f}") + (" ⚠ " + tr("under-voltage", lang) if s.get("uv") else ""))
-    if s.get("i2c"):
-        out.append(tr("I2C error", lang))
-    if s.get("pca_hold"):
-        out.append(tr("PCA9685 reset", lang))
-    if s.get("blocked"):
-        out.append(tr("servo blocked", lang))
-    return "🧪 " + tr("Simulator", lang) + ": " + " · ".join(out) if out else ""
-
-
 def simservo_selftest():
     """under-voltage, PCA9685 reset, I2C errors and a blocked servo from the simulator values"""
     keep = {k: CFG.get(k) for k in ("sim_on", "servo_estop", "servo_uv_stop", "sim_servo_block_check")}

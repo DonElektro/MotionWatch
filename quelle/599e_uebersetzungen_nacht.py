@@ -110,10 +110,7 @@ _HX_nacht = {
                                              'Qualcuno si avvicina furtivo alla roulotte / all’auto', 'Insatgi sa stgaffa a la rulotta / a l’auto'),
     'SIMULATION – alarms are not real': ('SIMULATION – Alarme sind nicht echt', 'SIMULATION – alarmes non réelles', 'SIMULAZIONE – allarmi non reali', 'SIMULAZIUN – alarms betg reals'),
 }
-for _k, _v in _HX_nacht.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_nacht)
 
 # the manual (HELP_PAGE of 540): one paragraph in the section «Erkennung», German and English
 for _a, _b in (('<section id="detect" data-icon="🎯"><h2>Erkennung</h2>',

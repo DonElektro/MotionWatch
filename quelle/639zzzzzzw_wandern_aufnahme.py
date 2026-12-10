@@ -442,10 +442,7 @@ _HX_WD = {
     "Tour running": ("Tour läuft", "Tour en cours", "Tour in corso", "Tura en funcziun"),
     "Cameras": ("Kameras", "Caméras", "Telecamere", "Cameras"),
 }
-for _k, _v in _HX_WD.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_WD)
 
 # ---- constants and state ------------------------------------------------------------------------------------------------------
 WD_FORMAT = 1
@@ -597,14 +594,6 @@ def _wd_grab(cam):
     c = next((x for x in list(CAMS) if x.spec == spec), None)
     b = getattr(c, "wd_bild", None) if c is not None else None
     return b if b and b[1] is not None else None
-
-
-def wandern_bild(cam):
-    """the newest picture of a camera of the running tour: (t, BGR) or None (for W2)"""
-    r = WD["cams"].get(str(cam))
-    if not r or r.get("last") is None:
-        return None
-    return r["last"]
 
 
 def _wd_fit(img, wmax):

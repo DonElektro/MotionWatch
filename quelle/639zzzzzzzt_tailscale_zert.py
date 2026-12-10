@@ -358,10 +358,7 @@ _HX_TSC_RIGHTS = ("MoveEye hat keine Rechte für «tailscale cert» – einmal i
                   "MoveEye non ha i permessi per «tailscale cert» – una volta in un terminale: sudo tailscale set --operator=",
                   "MoveEye n’ha nagins dretgs per «tailscale cert» – ina giada en in terminal: sudo tailscale set --operator=")
 _HX_TSC[TSC_RIGHTS + _tsc_user()] = tuple(x + _tsc_user() for x in _HX_TSC_RIGHTS)
-for _k, _v in _HX_TSC.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_TSC)
 
 
 # ---- the web page: a box in «Web stream» (530) --------------------------------------------------------------------------------------

@@ -54,19 +54,6 @@ def unt_perms(g_):
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 UNT_PY = r'''
 def unt_box(b):
@@ -882,10 +869,7 @@ _HX_UNT = {
     "Warm body": ("Warmer Körper", "Corps chaud", "Corpo caldo", "Corp chaud"),
     "Guest": ("Gast", "Invité", "Ospite", "Giast"),
 }
-for _k, _v in _HX_UNT.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_UNT)
 _UNT_DE = {_k: _v[0] for _k, _v in _HX_UNT.items()}
 _UNT_DE.update({k: DE.get(k, k) for k in BIO_JS_KEYS + ("Head view", "Wide view", "Thermal view", "Cancel", "Close")})
 
@@ -955,4 +939,4 @@ def unt_selftest():
 
 SELFTEST_EXTRA.append(("Examine a snapshot «🔍 Untersuchen» (639zze)", unt_selftest))
 '''
-zd_exec(UNT_PY and "\n" * 70 + UNT_PY, "639zze_untersuchen.py")   # line 1 of UNT_PY = line 71: the line numbers are those of this file
+zd_exec(UNT_PY and "\n" * 57 + UNT_PY, "639zze_untersuchen.py")   # line 58 of UNT_PY = line 58: the line numbers are those of this file

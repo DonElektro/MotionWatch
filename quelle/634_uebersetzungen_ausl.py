@@ -32,8 +32,5 @@ _HX_AUSL = {
         'Foto von {by} · {m}:{s} in der Runde · {d} m · +{pts} Punkte', 'Photo de {by} · {m}:{s} dans la manche · {d} m · +{pts} points',
         'Foto di {by} · {m}:{s} nel turno · {d} m · +{pts} punti', 'Foto da {by} · {m}:{s} en la runda · {d} m · +{pts} puncts'),
 }
-for _k, _v in _HX_AUSL.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_AUSL)
 WEB_PAGE = WEB_PAGE.replace("/*AUSLDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_AUSL.items()}, ensure_ascii=False), 1)
