@@ -332,6 +332,7 @@ def main():
             pg = ctx.new_page(); jsf = []
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             laden("/settings")
+            setze("mid")                                             # 4.66.0: «Ganze Seite» by default - the PC window width is the one of «Mitte»
             zeile("sec:Updates")
             r = pg.evaluate("() => { const r = document.getElementById('ms-page').getBoundingClientRect(); return [r.width, getComputedStyle(document.getElementById('ms-page')).animationName]; }")
             pruef(W()["win"] and r[0] <= 762 and r[1] in ("none", ""), "PC: Fenster höchstens 760 px breit, ohne Bewegung (%s)" % r)
