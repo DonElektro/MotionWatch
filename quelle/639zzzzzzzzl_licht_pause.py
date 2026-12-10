@@ -1,3 +1,4 @@
+#@ MoveEye – Teil 639zzzzzzzzl: Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am Stück, dann eine Pause zum Abkühlen (Gehäuse v6, ILS-Sterne ohne grossen Kühlkörper); bei Alarm kurz trotz Pause (light_alarm_s); letzte Hülle um lights_tick(), bleibt in der Hauptdatei. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # 639zzzzzzzzl (Besitzer 05.12.2026): Licht höchstens N Minuten am Stück, dann eine Pause zum Abkühlen.
