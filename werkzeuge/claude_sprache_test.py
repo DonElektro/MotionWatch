@@ -395,8 +395,7 @@ def teil_browser(base, cl, bilder):
             pg.evaluate("() => { const a = document.querySelectorAll('.cc-ai'); a[a.length - 1].scrollIntoView({block: 'start'}); }")
             pg.wait_for_timeout(300)
             pg.screenshot(path=os.path.join(bilder, "claude_sprache_%s_vorlesen.png" % name))
-            if pg.locator("#cc-hush").is_visible():
-                pg.locator("#cc-hush").click()
+            pg.evaluate("() => { const b = document.getElementById('cc-hush'); if (b && b.offsetParent) b.click(); }")   # nur wenn noch sichtbar: das Vorlesen kann zwischen Prüfen und Klick enden (dann wartete der Klick 30 s auf einen versteckten Knopf)
             pg.select_option("#cc-read", "off")
             # 🎙 hold: Chromium's stand-in microphone (a beep) -> the stand-in whisper -> the question
             n0 = len(cl.reqs)

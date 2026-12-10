@@ -172,7 +172,7 @@ j, e = ask("XPATROL bitte", cid)
 ok(any(a.get("op") == "ask_pin" for a in j["acts"]), "«+ PIN»: Zeile mit PIN-Feld")
 n1 = len(cl.reqs); j, e = ask("So sei es 4711", cid)
 conv = ns["cc_load"](cid)
-ok(len(cl.reqs) == n1 and C["patrol"] is False and "4711" not in json.dumps(conv) and "4711" not in "".join(logs), "Formel + Ziffern: nie an die Cloud, nicht gespeichert, nichts gemacht")
+ok(len(cl.reqs) == n1 and C["patrol"] is False and not K.ziffern_in("4711", conv, *logs), "Formel + Ziffern: nie an die Cloud, nicht gespeichert, nichts gemacht")
 j, e = ask("XPATROL bitte", cid)
 j, e = ask("So sei es", cid)
 ok(C["patrol"] is False and "PIN" in j["text"], "ohne PIN aus dem Feld: noch nicht")
@@ -180,7 +180,7 @@ ok(ns["ccs_pin"](cid, "1234")[0], "PIN aus dem Feld angenommen")
 j, e = ask("So sei es", cid)
 ok(C["patrol"] is False and "falsch" in j["text"].lower(), "falsche PIN: nicht gemacht (%s)" % j["text"])
 j, e = ask("XPATROL bitte", cid); ns["ccs_pin"](cid, "4711"); j, e = ask("So sei es", cid)
-ok(C["patrol"] is True and "4711" not in json.dumps(ns["cc_load"](cid)) and "4711" not in "".join(logs), "richtige PIN aus dem Feld + Formel: gemacht")
+ok(C["patrol"] is True and not K.ziffern_in("4711", ns["cc_load"](cid), *logs), "richtige PIN aus dem Feld + Formel: gemacht")
 ns["PROTECT"]["pin_fails"] = []
 # ---- after reading data no action
 C["blinki_rights"] = {}; C["light_white"] = "off"

@@ -247,7 +247,7 @@ say("Schutz aus"); BKS["pending"]["pin"] = "4711"
 j, _e = say("So sei es")
 ok(not C["armed"], "richtige PIN + «So sei es»: Schutz aus")
 allreq = b"".join(r["raw"] for r in cl.reqs)
-ok(b"4711" not in allreq and not any("4711" in x for x in logs) and not any("4711" in p for p in pushes), "die PIN steht nie in einer Anfrage, im Protokoll oder im Push")
+ok(not K.ziffern_in("4711", allreq, *logs, *pushes), "die PIN steht nie in einer Anfrage, im Protokoll oder im Push")
 ok(any("Schutz" in p or "Protection" in p for p in pushes), "Push bei Schutz aus")
 C["blinki_rights"] = {"protection_off": "free"}
 ok(ns["bks_right"]("protection_off") == "pin", "Schutz aus nie unter «Rückfrage + PIN»")
@@ -317,7 +317,7 @@ wait(lambda: j["state"] in ("done", "error"), 30)
 ok(C["armed"] and not BKS["pending"] and "PIN" in j["text"], "am Gerät: keine Aktion mit PIN")
 ok(ns["blinki_ask"]("steuern", "Licht an", "de", None, "admin", "c1")[0] is None, "während des Gesprächs am Gerät: die Seite steuert nicht mit")
 C["blinki_ses_idle"] = 20; BKS["t_last"] = time.time() - 25; said.clear()
-ok(wait(lambda: not BKS["on"], 5) and said and "nicht mehr" in said[-1], "Ende nach der Stille, Blinki sagt es")
+ok(wait(lambda: not BKS["on"] and said and "nicht mehr" in said[-1], 5), "Ende nach der Stille, Blinki sagt es")   # beides abwarten: «on» geht vor dem Satz aus
 ok(any("conversation started" in x for x in logs) and any("conversation ended" in x for x in logs), "Protokoll: Gespräch begonnen / beendet")
 
 # --- rights list and texts
@@ -392,7 +392,9 @@ def teil_b(datei, tmp, bilder):
                 pg.locator("#bk-q").fill("Schutz aus"); pg.locator("#bk-go").click()
                 pg.wait_for_function("() => document.getElementById('bk-ses-pin')", timeout=30000)
                 pg.wait_for_timeout(1200); K.weg(pg)
-                pg.locator("#bk-ses-pin").scroll_into_view_if_needed()
+                # die Karte wird jede Sekunde neu gezeichnet, ausser der Fokus steht im PIN-Feld: in einem Zug fokussieren und
+                # hinscrollen (sonst traf scroll_into_view ein eben ersetztes Feld: «Element is not attached to the DOM»)
+                pg.wait_for_function("() => { const i = document.getElementById('bk-ses-pin'); if (!i) return false; i.focus(); i.scrollIntoView({block: 'center'}); return document.activeElement === i; }", timeout=10000)
                 ok(pg.locator(".bkp-say #bk-ses-pin").count() == 1, "%s: PIN-Feld in der Sprechblase (sichtbar beim Gespräch)" % name)
                 pg.screenshot(path=os.path.join(bilder, "steuern_%s_pin.png" % name))
                 pg.locator("#bk-ses-pin").fill("4711"); pg.locator("#bk-ses-pend button").click()
@@ -421,7 +423,7 @@ def teil_b(datei, tmp, bilder):
                 ok(not errs, "%s: keine JS-Fehler %s" % (name, errs[:2]))
                 ctx.close()
             br.close()
-        ok(b"4711" not in b"".join(r["raw"] for r in cl.reqs), "die PIN ging nie an die Cloud")
+        ok(not K.ziffern_in("4711", *(r["raw"] for r in cl.reqs)), "die PIN ging nie an die Cloud")
     finally:
         p.terminate()
         try:

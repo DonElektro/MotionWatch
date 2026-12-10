@@ -53,6 +53,19 @@ def ok(bed, text):
         FEHLER.append(text)
 
 
+def ziffern_in(ziffern, *texte):
+    """steht die Zahl (z. B. eine PIN) als eigenes Wort in einem der Texte? Nicht als Teil einer anderen Zahl oder Kennung:
+    json.dumps(Gespräch) enthält Zeitstempel wie 1796849685.4711234 und Kennungen wie «a4711b» – ein einfaches «"4711" in …»
+    war dort zufällig wahr (Lauf 48365062183, 09.12.2026: rund 1 von 160 Läufen rot ohne Fehler im Programm)."""
+    m = re.compile(r"(?<![\w.])" + re.escape(str(ziffern)) + r"(?![\w.])")
+    for t in texte:
+        if isinstance(t, (bytes, bytearray)):
+            t = bytes(t).decode("utf-8", "replace")
+        if m.search(t if isinstance(t, str) else json.dumps(t, ensure_ascii=False)):
+            return True
+    return False
+
+
 # ---- the fake llama-server (started by MoveEye as «llama-server») -----------------------------------------------------------------
 def fake_llama(argv):
     a = {argv[i]: argv[i + 1] for i in range(len(argv) - 1) if argv[i].startswith("-")}
@@ -580,7 +593,7 @@ def teil_b(datei, tmp, bilder, extra=None):
                 # 4.64.0 (Besitzer 09.12.2026): auch «Ganze Seite» öffnet die Zeile in der Unterseiten-Hülle (untermenues_wie_radio_test.py);
                 # hier wird die Seite selbst geprüft - direkt aufgerufen (das Fenster prüft b_extra)
                 pg.goto(base + row.get_attribute("href"), wait_until="domcontentloaded")
-                pg.wait_for_function("() => (document.getElementById('bk-chip-t') || {}).textContent.includes('Offline')", timeout=30000)
+                pg.wait_for_function("() => ((document.getElementById('bk-chip-t') || {}).textContent || '').includes('Offline')", timeout=30000)
                 weg(pg)
                 ok(pg.locator("#bk-face .bk").count() == 1 and pg.locator("#bk-modes button").count() >= 2, "%s: Blinki-Figur und die Arten" % name)
                 pg.locator("#bk-modes button", has_text="Frag MoveEye").click()
@@ -928,7 +941,10 @@ def tone(sec, amp=0.3, f=300.0):
     return (amp * np.sin(2 * np.pi * f * t) * 32767).astype("<i2")
 def quiet(sec):
     return (np.random.RandomState(1).randn(int(sec * sr)) * 30).astype("<i2")
-shm = ns["_bk_tmpdir"]()
+ok(os.path.isdir(ns["_bk_tmpdir"]()), "Ordner für die Aufnahme (/dev/shm, sonst blinki/tmp)")
+# eigener Ordner für diesen Lauf: in /dev/shm legen auch andere MoveEye gleichzeitig bk-* an (zwei Tests nebeneinander -> rot)
+shm = os.path.join(os.environ["KI_TMP"], "shm"); os.makedirs(shm, exist_ok=True)
+ns["_bk_tmpdir"] = lambda: shm
 before = set(glob.glob(os.path.join(shm, "bk-*")))
 txt, e = ns["blinki_stt_pcm"](np.concatenate([quiet(0.5), tone(1.2), quiet(0.5)]).tobytes(), "de")
 ok(txt == "Wie laut ist die Sirene?", "Erkennung: «%s»" % txt)
@@ -1325,9 +1341,14 @@ def b_plaudern(pg, name, base, op, bilder):
         pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); pg.mouse.down(); pg.wait_for_timeout(2200); pg.mouse.up()
         pg.wait_for_function("(n) => document.querySelectorAll('.bkp-me').length > n", arg=n0, timeout=60000)
         pg.wait_for_function("() => !document.querySelector('.bkp-say .cur') && document.querySelectorAll('.bkp-note').length > 0", timeout=60000)
-        rq = [json.loads(x)["req"] for x in open(logp) if '"req"' in x]
+        # die Notiz oben kann noch die der Antwort davor sein (unter Last: Anfrage noch nicht da) - auf die Anfrage selbst warten
+        for _i in range(300):
+            rq = [json.loads(x)["req"] for x in open(logp) if '"req"' in x]
+            if rq and rq[-1]["messages"][-1]["content"] == "Wie laut ist die Sirene?":
+                break
+            time.sleep(0.2)
         ok("chatting with the user" in rq[-1]["messages"][0]["content"] and rq[-1]["messages"][-1]["content"] == "Wie laut ist die Sirene?" and len(rq[-1]["messages"]) == 4,
-           "handy: 🎙 in «Plaudern» → Frage an Plaudern, mit Verlauf")
+           "handy: 🎙 in «Plaudern» → Frage an Plaudern, mit Verlauf (%s)" % [(m.get("role"), str(m.get("content"))[:40]) for m in rq[-1]["messages"]])
         pg.evaluate("() => { document.getElementById('bk-adm').open = true; }"); pg.wait_for_timeout(300)
         ok(pg.locator("#bk-lm").count() == 1 and pg.locator("#bk-lm").input_value() == "plaudern", "Einstellung «Am Gerät antwortet Blinki als» (ab Werk Plaudern)")
         pg.locator("#bk-lm").scroll_into_view_if_needed(); pg.evaluate("() => window.scrollBy(0, 200)"); pg.wait_for_timeout(300); weg(pg)

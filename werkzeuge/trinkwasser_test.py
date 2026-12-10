@@ -396,7 +396,7 @@ def teil_b(datei, pk_data, web, bilder):
                 # the box reloads the page once it sees the package «on» (poll every 1.2 s): wait for THAT state, not a fixed
                 # time - under load the reload came only after the next tap and swallowed it (CI 09.12.2026, daten-2)
                 try:
-                    pg.wait_for_selector("#op-on-" + pk, timeout=60000)
+                    pg.wait_for_selector("#op-on-%s, #op-del-%s" % (pk, pk), timeout=60000)   # 🗑: schon fertig in der Antwort, ohne Neuladen
                     pg.wait_for_load_state("load")
                 except Exception:
                     ok(False, f"{pk}: Seite zeigt das geladene Paket (Knopf «Anzeigen»)")

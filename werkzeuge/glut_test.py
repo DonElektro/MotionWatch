@@ -304,7 +304,7 @@ def teil_b(datei, tmp, bilder):
                 pg.wait_for_timeout(600)
                 b.screenshot(path=os.path.join(bilder, name))
             klick("Feuerstelle merken")
-            pg.wait_for_function("() => (document.querySelector('#glut-box .mut') || {}).textContent.includes('Feuerstelle')", timeout=60000)
+            pg.wait_for_function("() => ((document.querySelector('#glut-box .mut') || {}).textContent || '').includes('Feuerstelle')", timeout=60000)
             json.dump({"fire": 34}, open(scene, "w"))
             klick("Ist das Feuer aus?")
             pg.wait_for_selector("#glut-box .gl-res.out", timeout=60000)
@@ -342,7 +342,7 @@ def teil_b(datei, tmp, bilder):
                             "headers: {'Content-Type': 'application/json'}, body: JSON.stringify({set: {'mw-lang': l}})}); }", L)
                 pg.goto(base + "/protect", wait_until="domcontentloaded")
                 try:
-                    pg.wait_for_function("w => (document.getElementById('glut-box') || {}).textContent.includes(w)", arg=word, timeout=30000)
+                    pg.wait_for_function("w => ((document.getElementById('glut-box') || {}).textContent || '').includes(w)", arg=word, timeout=30000)
                     ok(True, "%s: Karte «%s»" % (L, word))
                 except Exception:
                     ok(False, "%s: Karte «%s» fehlt (%s)" % (L, word, pg.evaluate("() => (document.getElementById('glut-box')||{}).textContent")[:120]))

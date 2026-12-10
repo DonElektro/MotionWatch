@@ -424,7 +424,7 @@ def teil_b(datei, tmp, bilder):
             weg()
             pg.evaluate("() => { const c = document.getElementById('wf-card'); if (c) { c.classList.remove('l-hide'); c.hidden = false; c.style.display = ''; c.open = true; c.dispatchEvent(new Event('toggle')); } }")
             pg.wait_for_selector("#hsp-st", timeout=30000)
-            pg.wait_for_function("() => (document.getElementById('hsp-st') || {}).textContent.includes('wartet')", timeout=30000)
+            pg.wait_for_function("() => ((document.getElementById('hsp-st') || {}).textContent || '').includes('wartet')", timeout=30000)
             txt = pg.locator("#hsp-st").inner_text()
             ok(txt == "📶 Hotspot «Elektros iPhone»: wartet, weil 1 Gerät verbunden ist", "Karte: «%s»" % txt)
             mark = pg.locator("#wf-saved .hsp-b.on").count()
@@ -459,7 +459,7 @@ def teil_b(datei, tmp, bilder):
                 pg.wait_for_timeout(1500)
                 pg.evaluate("() => { const c = document.getElementById('wf-card'); if (c) { c.open = true; c.dispatchEvent(new Event('toggle')); } }")
                 try:
-                    pg.wait_for_function("w => (document.getElementById('hsp-box') || {}).textContent.includes(w)", arg=word, timeout=30000)
+                    pg.wait_for_function("w => ((document.getElementById('hsp-box') || {}).textContent || '').includes(w)", arg=word, timeout=30000)
                     ok(True, "%s: «%s»" % (L, word))
                 except Exception:
                     ok(False, "%s: «%s» fehlt (%s)" % (L, word, pg.evaluate("() => (document.getElementById('hsp-box')||{}).textContent")[:160]))

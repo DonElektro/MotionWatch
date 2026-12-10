@@ -90,7 +90,8 @@ SS_JS = r'''(() => {
   const SS = {speaking: false, pending: false, getVoices: () => [{lang: "de-CH", name: "Test"}], addEventListener() {}, cancel() {},
     speak(u) { const b = u._l.boundary || []; [60, 160, 260].forEach(ms => setTimeout(() => b.forEach(f => f({})), ms)); setTimeout(() => u.onend && u.onend({}), 400); }};
   Object.defineProperty(window, "speechSynthesis", {value: SS, configurable: true});
-  window.__sts = []; setInterval(() => { try { const i = window.MWFACE.info(); window.__sts.push([i.st, i.mood, i.env, i.speak, i.ant, i.eq, i.side]); } catch (e) {} }, 60);
+  window.__sts = []; setInterval(() => { try { const i = window.MWFACE.info(); window.__sts.push([i.st, i.mood, i.env, i.speak, i.ant, i.eq, i.side]);
+    const u = document.getElementById('mf-sub'); if (u && u.getClientRects().length && u.textContent) (window.__subs = window.__subs || []).push(u.textContent); } catch (e) {} }, 60);
 })();'''
 
 
@@ -216,7 +217,7 @@ def teil_b(datei, tmp, bilder):
             ok(st.get("state", {}).get("face") == {"alarm": False}, "Zustand nennt den Alarm für die rote Antenne: %s" % st.get("state", {}).get("face"))
             # a question in the face mode
             n0 = len(cl.reqs)
-            pg.evaluate("() => { window.__sts = []; }")
+            pg.evaluate("() => { window.__sts = []; window.__subs = []; }")
             ask(pg, "MOOD=proud Wie war der Tag?")
             pg.wait_for_function("() => window.MWFACE.info().mood === 'proud'", timeout=20000)
             sysm = cl.reqs[n0].get("system") or ""
@@ -233,7 +234,10 @@ def teil_b(datei, tmp, bilder):
             ok(any(x[0] == "talk" and (x[5] or 0) > .5 and x[6] == "#5fd0ff" for x in sts), "spricht: Equalizer-Balken im Mund, Seitenlichter hell")
             pg.screenshot(path=os.path.join(bilder, "gesicht_spricht_390.png"))
             sub = pg.locator("#mf-sub")
-            ok(sub.is_visible() and "Hallo aus der Ersatz-Cloud" in sub.inner_text(), "Untertitel zeigen die Antwort")
+            # die Untertitel folgen dem gesprochenen Stück: unter Last war «Hallo …» beim Nachsehen schon vorbei (CI 48416904753) -
+            # darum zählt, was sie während des Sprechens gezeigt haben (alle 60 ms aufgezeichnet)
+            subs = pg.evaluate("() => window.__subs || []")
+            ok(any("Hallo aus der Ersatz-Cloud" in x for x in subs), "Untertitel zeigen die Antwort (%s)" % sorted(set(subs))[:3])
             pg.screenshot(path=os.path.join(bilder, "gesicht_antwort_390.png"))
             pg.locator("#mf-subbtn").tap()
             ok(sub.is_hidden() and pg.evaluate("() => localStorage.getItem('mw-cc-face-sub')") == "0", "📝 blendet die Untertitel aus (gemerkt)")
