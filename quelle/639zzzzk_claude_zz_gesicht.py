@@ -19,7 +19,7 @@
 #             Handy-Stimme (speechSynthesis): bei jedem Wort («boundary») auf; sonst eine einfache Bewegung, solange gesprochen wird.
 #             Vorlesen «MoveEye-Lautsprecher»: einfache Bewegung, solange das Gerät spricht. Im Gesicht-Modus ist Vorlesen mindestens
 #             «Handy» (war es «aus», kommt es beim Zurückschalten wieder auf «aus»).
-#  Bedienung  🎙 neben dem Gesicht (Anordnung C, Teil 639zzzzk_claude_zzzzzz_roboter) = die 🎙 des Chats (gedrückt halten, gleiche Aufnahme, gleiche iPhone-Freischaltung im Tippen);
+#  Bedienung  🎙 der Eingabe-Leiste unten (ab 4.66.0 keine eigene 🎙 neben dem Gesicht mehr – Besitzer 09.12.2026 «doppelt»);
 #             Tippen aufs Gesicht zeigt die letzte Antwort als Text (aus dem Chat kopiert, nie HTML der Antwort); 📝 Untertitel ein / aus.
 #             Im Gesicht-Modus ausgeblendet: Modell / Vorlesen / Werkzeuge / Sprache am Gerät (Einstellen im Chat).
 #             prefers-reduced-motion: kein Wiegen, kein Blinzeln, keine schwebenden zz.
@@ -129,6 +129,7 @@ window.MWFACE = window.MWFACE || (function () {
     '<g id="mf-xt" fill="' + C + '" opacity="0"><path d="M30 74 Q27 80 30 83 Q33 80 30 74 Z"/><path d="M110 74 Q107 80 110 83 Q113 80 110 74 Z"/></g>' +
     '</g></g></g></g>';
   const CSS = "#cc-face{display:flex;flex-direction:column;align-items:center;gap:10px;padding:2px 0 12px}#cc-face[hidden]{display:none}" +
+    ".mf-flow,.mf-col{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}" +
     "html.cc-face-on #cc-chat,html.cc-face-on #cc-intro,html.cc-face-on .cc-tools,html.cc-face-on #cc-vc,html.cc-face-on #cc-tl{display:none!important}" +
     ".mf-btn{all:unset;cursor:pointer;display:block;width:min(66vw,34vh,340px);-webkit-tap-highlight-color:transparent;border-radius:28px}" +
     ".mf-btn:focus-visible{outline:3px solid #4f8cff;outline-offset:4px}#mf-svg{display:block;width:100%;height:auto;overflow:visible}" +
@@ -137,8 +138,7 @@ window.MWFACE = window.MWFACE || (function () {
     ".mf-sub{width:100%;max-width:560px;box-sizing:border-box;max-height:4.5em;overflow:auto;text-align:center;font-size:17px;line-height:1.45;background:var(--panel);" +
     "border:1px solid var(--line);border-radius:14px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}.mf-sub[hidden]{display:none}" +
     ".mf-row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}" +
-    "#cc-face .mf-mic{width:68px;height:68px;border-radius:50%;font-size:32px;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;display:grid;place-items:center}" +
-    "#cc-face .mf-mic[hidden]{display:none}#cc-face .mf-mic.rec{background:var(--red);color:#fff}.mf-row button.sec{min-height:44px;border-radius:12px;padding:0 14px;font-size:15px}" +
+    ".mf-row button.sec{min-height:44px;border-radius:12px;padding:0 14px;font-size:15px}" +
     ".mf-row button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:-2px}.mf-hint{margin:0;font-size:13px;color:var(--mut);text-align:center;max-width:520px}.mf-hint:empty{display:none}" +
     "#mf-text{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#mf-text[hidden]{display:none}" +
     "#mf-text>div{background:var(--panel);color:var(--txt);width:100%;max-width:720px;max-height:80vh;overflow:auto;border-radius:18px 18px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box}" +
@@ -314,11 +314,12 @@ window.MWFACE = window.MWFACE || (function () {
     if (st !== CUR.st) { CUR.st = st; $i("mf-svg").setAttribute("data-state", st); $i("mf-st-t").textContent = T(SNAME[st]); label(); }
     const col = st === "idle" ? MCOL[m] || OR : COL[st];
     if (col !== CUR.col) { CUR.col = col; set(EL.ball, "fill", col); set(EL.glow, "fill", col); $i("mf-st-i").style.background = col; $i("mf-svg").setAttribute("data-ant", col); }
-    const cm = $i("cc-mic"), mm = $i("mf-mic");
-    if (cm && mm) { mm.hidden = cm.hidden; mm.classList.toggle("rec", cm.classList.contains("rec")); $i("mf-hint").textContent = cm.hidden ? T("No speech recognition here - type your message below.") : ""; }
+    const cm = $i("cc-mic");                                  // 4.66.0: no own 🎙 beside the face any more (owner: «doppelt») - the 🎙 of the row below
+    if (cm) { const h = cm.hidden ? T("No speech recognition here - type your message below.") : ""; if ($i("mf-hint").textContent !== h) $i("mf-hint").textContent = h; }
     const wt = waOn() ? String(window.MWVoice.text() || "") : "";
-    const sb = $i("mf-sub"), s = SPK.on && SPK.plain ? SPK.plain : wt ? wt : TXT.length > 400 ? "… " + TXT.slice(-400) : TXT;
-    sb.hidden = !SUB || !s.trim(); if (SUB && sb.textContent !== s) { sb.textContent = s; sb.scrollTop = sb.scrollHeight; }
+    const sb = $i("mf-sub"), s = SPK.on && SPK.plain ? SPK.plain : wt ? wt : TXT.length > 2000 ? "… " + TXT.slice(-2000) : TXT;
+    sb.hidden = !SUB || !s.trim(); const fl = $i("mf-flow");
+    if (fl.classList.contains("mf-on") === sb.hidden) { fl.classList.toggle("mf-on", !sb.hidden); try { if (window.MWROBO && window.MWROBO.fit) window.MWROBO.fit(); } catch (e) {} } if (SUB && sb.textContent !== s) { sb.textContent = s; sb.scrollTop = sb.scrollHeight; }
     kick();
   }
   async function poll() {
@@ -344,10 +345,13 @@ window.MWFACE = window.MWFACE || (function () {
     if (BUILT || !$i("cc-chat")) return BUILT;
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     const s = document.createElement("section"); s.id = "cc-face"; s.hidden = true;
-    s.innerHTML = '<button type="button" class="mf-btn" id="mf-btn"><svg id="mf-svg" viewBox="0 0 200 214"xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + SVG + '</svg></button>' +
+    // 4.66.0 (owner 09.12.2026): the column = head, state and «📝 Subtitles» below the head; the speech bubble beside it and below it
+    // (the text flows around the head: arrangement in 639zzzzk_claude_zzzzzz_roboter); no own 🎙 here (the one in the row below)
+    s.innerHTML = '<div class="mf-flow" id="mf-flow"><div class="mf-col" id="mf-col">' +
+      '<button type="button" class="mf-btn" id="mf-btn"><svg id="mf-svg" viewBox="0 0 200 214"xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + SVG + '</svg></button>' +
       '<span class="mf-st"><i id="mf-st-i"></i><span id="mf-st-t"></span></span>' +
-      '<div class="mf-row"><button type="button" class="mf-mic sec" id="mf-mic">🎙</button><button type="button" class="sec" id="mf-subbtn">📝 <span data-i18n="Subtitles">Subtitles</span></button></div>' +
-      '<p class="mf-hint" id="mf-hint"></p><div class="mf-sub" id="mf-sub" aria-live="polite" hidden></div>';
+      '<div class="mf-row"><button type="button" class="sec" id="mf-subbtn">📝 <span data-i18n="Subtitles">Subtitles</span></button></div></div>' +
+      '<div class="mf-sub" id="mf-sub" aria-live="polite" hidden></div><p class="mf-hint" id="mf-hint"></p></div>';
     const chat = $i("cc-chat"); chat.parentNode.insertBefore(s, chat);
     EL = {head: $i("mf-head"), ball: $i("mf-ball"), glow: $i("mf-glow")};
     ["bL", "bR", "eyeL", "eyeR", "wL", "wR", "kcL", "kcR", "pL", "pR", "hL", "hR", "uL", "uR", "lL", "lR", "eUL", "eUR", "eDL", "eDR", "lidL", "lidR",
@@ -360,11 +364,6 @@ window.MWFACE = window.MWFACE || (function () {
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !ov.hidden) ov.hidden = true; });
     $i("mf-btn").onclick = showText;
     $i("mf-btn").addEventListener("pointerdown", lookAt);
-    const mic = $i("mf-mic"), fwd = type => { const m = $i("cc-mic"); if (!m) return; let ev;
-      try { ev = new PointerEvent(type, {bubbles: true, cancelable: true}); } catch (x) { ev = new Event(type, {bubbles: true, cancelable: true}); } m.dispatchEvent(ev); };
-    mic.addEventListener("pointerdown", e => { e.preventDefault(); LAST = Date.now(); fwd("pointerdown"); });
-    ["pointerup", "pointerleave", "pointercancel"].forEach(n => mic.addEventListener(n, e => { e.preventDefault(); fwd(n); }));
-    mic.addEventListener("contextmenu", e => e.preventDefault());
     $i("mf-subbtn").onclick = () => { SUB = !SUB; LS.set("mw-cc-face-sub", SUB ? "1" : "0"); $i("mf-subbtn").setAttribute("aria-pressed", SUB ? "true" : "false"); tick(); };
     $i("mf-subbtn").setAttribute("aria-pressed", SUB ? "true" : "false");
     ["pointerdown", "keydown"].forEach(n => document.addEventListener(n, () => { LAST = Date.now(); }, {capture: true, passive: true}));
@@ -614,7 +613,7 @@ _HELP_CCG = {
     "de": ('<section id="claude-face" data-icon="🙂"><h2>Claude als Gesicht</h2><ul>'
            '<li><b>Umschalten:</b> im Chat unten in der Knopfreihe 🙂 – statt der Nachrichten erscheint ein sprechender Roboter; 💬 schaltet zurück (Modell, Vorlesen und '
            'Werkzeuge stellst du im Chat ein). Nur am Handy / im Browser; das Gerät merkt sich die Wahl.</li>'
-           '<li><b>Sprechen:</b> 🎙 neben dem Gesicht gedrückt halten (wie im Chat), oder unten tippen. Claude antwortet kurz und liest vor '
+           '<li><b>Sprechen:</b> 🎙 unten in der Leiste gedrückt halten (wie im Chat), oder unten tippen. Claude antwortet kurz und liest vor '
            '(Vorlesen mindestens «Handy»); der Mund bewegt sich im Takt. Tippen aufs Gesicht zeigt die letzte Antwort als Text, 📝 blendet Untertitel ein.</li>'
            '<li><b>Gefühl:</b> Claude wählt es passend zur Antwort (ruhig, freudig, nachdenklich, überrascht, traurig, verlegen, konzentriert, schläft, '
            'neugierig, stolz, müde, erleichtert, verwirrt, aufgeregt, besorgt, spricht, lachend, verliebt, skeptisch) – z. B. freudig bei Erfolg, traurig '
@@ -625,7 +624,7 @@ _HELP_CCG = {
     "en": ('<section id="claude-face" data-icon="🙂"><h2>Claude as a face</h2><ul>'
            '<li><b>Switch:</b> 🙂 in the row of buttons below the chat – a talking robot instead of the messages; 💬 switches back (model, reading aloud and tools are set in the chat). '
            'Only on the phone / in the browser; the device remembers the choice.</li>'
-           '<li><b>Talk:</b> hold 🎙 beside the face (as in the chat), or type below. Claude answers briefly and reads aloud (reading at least «Phone»); '
+           '<li><b>Talk:</b> hold 🎙 in the row below (as in the chat), or type below. Claude answers briefly and reads aloud (reading at least «Phone»); '
            'the mouth moves with the voice. Tap the face to read the last answer, 📝 shows subtitles.</li>'
            '<li><b>Mood:</b> Claude chooses it to fit the answer (calm, happy, thoughtful, surprised, sad, embarrassed, focused, asleep, curious, proud, '
            'tired, relieved, confused, excited, worried, talking, laughing, in love, skeptical) – e.g. happy for a success, sad for an error. Without one '
@@ -635,7 +634,7 @@ _HELP_CCG = {
            '</ul></section>\n'),
     "fr": ('<section id="claude-face" data-icon="🙂"><h2>Claude en visage</h2><ul>'
            '<li>🙂 en bas de la discussion (rangée de boutons) : un robot qui parle à la place des messages ; 💬 pour revenir. Seulement sur le téléphone / le navigateur.</li>'
-           '<li>Maintenir 🎙 à côté du visage ou écrire en bas ; Claude répond brièvement et lit à voix haute, la bouche bouge avec la voix. Toucher le visage '
+           '<li>Maintenir 🎙 dans la barre du bas ou écrire en bas ; Claude répond brièvement et lit à voix haute, la bouche bouge avec la voix. Toucher le visage '
            'affiche la dernière réponse, 📝 les sous-titres.</li>'
            '<li>Claude choisit l’humeur selon la réponse (p. ex. joyeux après un succès, triste après une erreur ; sinon calme). Paupières, sourcils et '
            'bouche changent en douceur ; en parlant, des barres dansent dans la bouche et les lumières latérales s’allument. Lampe de l’antenne : vert '
@@ -643,7 +642,7 @@ _HELP_CCG = {
            '</ul></section>\n'),
     "it": ('<section id="claude-face" data-icon="🙂"><h2>Claude come volto</h2><ul>'
            '<li>🙂 in basso nella chat (fila dei pulsanti): un robot che parla al posto dei messaggi; 💬 per tornare. Solo sul telefono / nel browser.</li>'
-           '<li>Tieni premuto 🎙 accanto al volto o scrivi in basso; Claude risponde in breve e legge ad alta voce, la bocca si muove con la voce. Tocca il '
+           '<li>Tieni premuto 🎙 nella barra in basso o scrivi in basso; Claude risponde in breve e legge ad alta voce, la bocca si muove con la voce. Tocca il '
            'volto per l’ultima risposta, 📝 per i sottotitoli.</li>'
            '<li>Claude sceglie l’umore secondo la risposta (p. es. allegro dopo un successo, triste dopo un errore; altrimenti calmo). Palpebre, '
            'sopracciglia e bocca cambiano dolcemente; parlando, delle barre danzano nella bocca e le luci laterali si accendono. Lampada dell’antenna: '
@@ -651,7 +650,7 @@ _HELP_CCG = {
            '</ul></section>\n'),
     "rm": ('<section id="claude-face" data-icon="🙂"><h2>Claude sco fatscha</h2><ul>'
            '<li>🙂 sut en il chat (retscha da buttuns): in robot che discurra empè dals messadis; 💬 per turnar. Mo sin il telefonin / en il navigatur.</li>'
-           '<li>Tegnair smatgà 🎙 sper la fatscha u scriver sutvart; Claude respunda curt e legia avant, la bucca sa mova cun la vusch. Tutgar la fatscha '
+           '<li>Tegnair smatgà 🎙 en la trav sutvart u scriver sutvart; Claude respunda curt e legia avant, la bucca sa mova cun la vusch. Tutgar la fatscha '
            'mussa l’ultima resposta, 📝 ils suttitels.</li>'
            '<li>Claude tscherna l’umur tenor la resposta (p. ex. legher suenter in success, trist suenter in sbagl; uschiglio ruassaivel). Palpiera, '
            'survraglias e bucca sa midan plaunsieu; cun discurrer sautan travs en la bucca e las glischs da la vart s’envidan. Lampa da l’antenna: '

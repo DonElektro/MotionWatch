@@ -2,7 +2,7 @@
 """Test «Unterseiten als Fenster» (Teil 639zzzzx, Besitzer 15.11.2026).
 
 Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13, dunkel; dazu kurz PC und «Bewegung reduzieren»):
-  1. ab Werk «Mitte»: Einstellungen → eine Zeile öffnet ein Fenster über der Liste (dialog, aria-modal, Fokus auf ✕, die Liste
+  1. ab Werk «Ganze Seite» (ab 4.66.0; eine eigene Wahl bleibt), dann «Mitte»: Einstellungen → eine Zeile öffnet ein Fenster über der Liste (dialog, aria-modal, Fokus auf ✕, die Liste
      bleibt dahinter sichtbar, #s=… in der Adresse); Tab bleibt im Fenster; Esc schliesst, Fokus zurück auf die Zeile
   2. schliessen mit ✕, Tipp auf den Hintergrund, Zurück des Browsers (vorwärts öffnet wieder)
   3. Wischen: «Von unten» Titelzeile nach unten = zu, im Inhalt nicht; «Von der Seite» nach rechts = zu; «Mitte» am Titel nach unten
@@ -126,9 +126,12 @@ def main():
             def setze(v):
                 pg.evaluate("v => MWFX.set(v)", v)
 
-            # 1. default «Middle»
+            # 1. default «Full page» (4.66.0), an own choice «Middle» stays
             laden("/settings")
-            pruef(pg.evaluate("() => MWFX.mode()") == "mid", "ab Werk: «Mitte»")
+            pruef(pg.evaluate("() => MWFX.mode()") == "full" and pg.evaluate("() => localStorage.getItem('mw-sheet')") is None,
+                  "ab Werk (ab 4.66.0): «Ganze Seite», nichts gespeichert")
+            setze("mid"); laden("/settings")                          # an own choice stays (no forced switch)
+            pruef(pg.evaluate("() => MWFX.mode()") == "mid", "eigene Wahl «Mitte» bleibt nach dem Neuladen")
             zeile("sec:Updates"); w = W()
             pruef(w["win"] and w["cls"] == "fx-mid" and w["dim"] and w["modal"] == "true" and w["role"] == "dialog" and w["list"] and w["hash"].startswith("#s=")
                   and w["title"] == "Updates" and w["x"] == "✕" and w["lock"], "Einstellungen → Updates: Fenster «Mitte» über der Liste (%s)" % w)

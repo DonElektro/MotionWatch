@@ -510,7 +510,17 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
     x.title = t("Leave full screen"); x.setAttribute("aria-label", x.title);
     bi.setAttribute("aria-pressed", on ? "true" : "false"); bi.title = on ? t("Leave full screen") : t("Full screen"); bi.setAttribute("aria-label", bi.title); }
   function full(on) {
-    if (on && window.top !== window) { try { window.top.location.href = "/claude/voll"; return; } catch (e) {} }   // in the small window of «Mehr»: the whole tab
+    if (on && window.top !== window) { try {                // in the small window of «Mehr»: the whole tab; remember where it came from
+      const tl = window.top.location; try { sessionStorage.setItem("mw-cc-full-back", tl.pathname + tl.search); } catch (e) {}
+      tl.href = "/claude/voll"; return; } catch (e) {} }
+    // 4.66.0 (owner 09.12.2026): leaving the full screen that came from the window of «Mehr» goes back into that window (its shell with
+    // symbol, title and the round ×) - not to the bare page /claude without ×
+    let back = ""; try { back = (!on && sessionStorage.getItem("mw-cc-full-back")) || ""; if (!on) sessionStorage.removeItem("mw-cc-full-back"); } catch (e) {}
+    if (!on && /^\/[A-Za-z0-9_\/-]*(\?[^#]*)?$/.test(back) && !back.startsWith("/claude") && window.top === window) {
+      try { sessionStorage.removeItem("mw-cc-full"); } catch (e) {}
+      const fe = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fe && fsMine) { fsMine = false; const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const p = ex && ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+      location.replace(back + "#f=" + encodeURIComponent("/claude")); return; }
     HTML.classList.toggle("cc-full", on);
     try { if (on) sessionStorage.setItem("mw-cc-full", "1"); else sessionStorage.removeItem("mw-cc-full"); } catch (e) {}
     if (!on && VOLL) { try { history.replaceState(history.state, "", "/claude" + location.search); } catch (e) {} }

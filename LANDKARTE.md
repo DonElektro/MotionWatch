@@ -10,7 +10,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1845 Zeilen
+### `000_kopf_aenderungen.py` · 1851 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 
 ### `010_grundlagen.py` · 149 Zeilen
@@ -220,7 +220,7 @@ der Schriftzug (Logo W1 / W6) für die Kopfzeile.
 - Funktionen: `_wm_walk`, `wordmark_h1`
 - genutzt von: 1 Teilen
 
-### `145_selbstheilung.py` · 477 Zeilen
+### `145_selbstheilung.py` · 482 Zeilen
 Selbstheilung: Wächter für Kamera-Schleife, KI und Webseite, Neustart mit Bremse; Ampeln Speicherkarte und Selbstheilung.
 - Funktionen: `_sh_file`, `_sh_load`, `_sh_save`, `selfheal_allowed`, `_sh_note`, `_sh_push`, `_sh_hold`, `selfheal_restart`, `_sh_after_start`, `_sh_busy`, `_sh_web_probe`, `webprobe_targets`, `webprobe_once`, `web_ok_state`, `web_diag`, `web_restart_only`, `webwatch_decide`, `webprobe_loop`, `webprobe_start`, `selfheal_check`, `selfheal_loop`, `selfheal_start`, `_selfheal_waiter`, `selfheal_health_item`
 - nutzt: 390_protokoll_bedienermodus (_base_args, _close_fds_on_exec, toolmode_on); 180_ki_tierarten_helfer_tunnel (AIDetector, helper_ready); 550_web_server (web_make_server, web_serve); 040_speichern_passwort (save_settings_now); 067_speicherkarte (sdcard_tick); 250_klatschen_bluetooth_ton (sound_stop); 290_simulator_verbindung (viewers_now); 370_rueckmeldung_teilen_abschreckung (talk_stop)
@@ -232,7 +232,7 @@ Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder mes
 - nutzt: 090_system_fern_sichtungen (diary_dir); 420_webzugang_aufnahmen (rec_dir)
 - genutzt von: 1 Teilen
 
-### `147_simsperre.py` · 124 Zeilen
+### `147_simsperre.py` · 129 Zeilen
 Eine Sperre für Simulator-Aufgaben mit dem Simulator zusammen; blinde Flecken, die im Simulator gestartet wurden.
 - Funktionen: `simtask_local`, `sim_busy_remote`, `_simbusy_adopt_blind`, `_sim_reachable`, `simbusy_poll`, `simbusy_loop`, `_simbusy_waiter`
 - nutzt: 143_makeover_lernen (_blind_wait); 545_simulator_updates (simupd_sync)
@@ -1888,7 +1888,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - nutzt: 639zzzzk_blinki_y_cloud (_bk_cfg_model, blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_reason …); 500_web_seitenbau (app_manifest, app_title, host_variant); 639zzzzk_blinki_kern (BlinkiEngineError, _blinki_stream); 639zzzb_klar (more_grouped)
 - genutzt von: 19 Teilen
 
-### `639zzzzk_claude_chat_seite.py` · 1074 Zeilen
+### `639zzzzk_claude_chat_seite.py` · 1084 Zeilen
 «Chatten mit Claude» – die Web-Seite /claude (ein Literal: werkzeuge/bauen.py legt es in die Zusatz-ZIP). Handy zuerst (390 px), am PC links die Gespräche. 📎 öffnet das Datei-Feld ohne Knopf daneben: mit Rucksack fragt 639zzzzr «Von diesem Gerät / Aus dem Rucksack». Markdown wird nur mit createElement / textContent gebaut (nie HTML aus der Antwort), Links nur http(s), keine fremden Bilder.
 
 ### `639zzzzk_claude_sprache.py` · 952 Zeilen
@@ -1927,12 +1927,12 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - nutzt: 639zzzzk_claude_werkzeuge (_ccf_mkdirs, ccf_act, ccf_bin, ccf_confirm …); 639zzc_datentausch (_tz_load, tausch_clean_name, tausch_delete, tausch_ext); 639zzzzk_claude_chat (cc_ask, cc_call, cc_delete); 639zzzzk_blinki_zzz_steuern (bks_phrase_say)
 - genutzt von: 1 Teilen
 
-### `639zzzzk_claude_zz_gesicht.py` · 708 Zeilen
+### `639zzzzk_claude_zz_gesicht.py` · 707 Zeilen
 «Chatten mit Claude» als sprechendes Gesicht (nur Handy / Browser): Umschalter 🙂 ⇄ 💬 im Chat-Kopf, Bildschirm-Roboter (v3: Rahmen, Bildschirm, Antennen-Lampe, Seitenlichter, Ober- / Unterlider, bewegliche Brauen), 19 Gefühle aus einer Wertetabelle (Claude wählt sie mit einer Markierung am Antwortanfang, MoveEye entfernt sie), weiche Übergänge, Blinzeln, Equalizer-Mund beim Sprechen, Untertitel.
 - Funktionen: `ccg_mood`, `ccg_split`, `ccg_req_face`, `cc_messages`, `cc_ask`, `cc_job_view`, `cc_conv_view`, `ccv_units`, `cc_state`, `render_page`, `_help_ccg`, `ccg_selftest`
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_conv_view, cc_job_view, cc_messages …); 639zzzzk_claude_sprache (ccv_block, ccv_units)
 
-### `639zzzzk_claude_zz_kosten.py` · 1196 Zeilen
+### `639zzzzk_claude_zz_kosten.py` · 1199 Zeilen
 Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Schlüssel): Kosten jeder Antwort aus «usage» und einer Preistabelle, Monatsbudget mit Stichtag, Warnung bei 80 %, Sperre bei 0 mit einmaligem Übersteuern durch den Administrator, Seite /claude/kosten.
 - Funktionen: `ck_file`, `ck_load`, `ck_save`, `ck_parse_prices`, `ck_prices`, `ck_price_for`, `ck_cost`, `ck_period`, `ck_sum`, `ck_status`, `ck_blocked`, `ck_ovr_here`, `ck_take_override`, `ck_out_msg`, `ck_date`, `ck_push`, `ck_check_warn`, `ck_record`, `ck_usage_body`, `_ck_more`, `_ck_block`, `_ck_oa`, `_ck_collector`, `_blinki_stream`, `ck_local_confirm`, `cc_ask`, `_cc_on_event`, `_cc_call_once`, `blinki_cloud_ready`, `blinki_ask`, `blinki_job_new`, `blinki_answer`, `bks_cloud`, `blinki_page_state`, `ck_brief`, `ck_gauge`, `ck_history`, `ck_models_unpriced`, `ck_view`, `_ck_num`, `ck_set`, `ck_arm`, `ck_reason_tr`, `smalltv_routes`, `render_page`, `_ck_tk_more_bar`, `_help_ck`, `ck_selftest`
 - Routen: `/claude/kosten`, `/api/cloud/kosten (POST)`
@@ -1940,7 +1940,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - nutzt: 639zzzzk_blinki_kern (BlinkiEngineError, _blinki_stream, blinki_answer, blinki_job_new); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_ask, cc_cloud_ok); 130_scharf_profile_modi (arm); 639zzzzk_blinki_web (blinki_page_state); 639zzzzk_blinki_wissen (blinki_ask); 639zzzzk_blinki_y_cloud (blinki_cloud_ready); 639zzzzk_blinki_zzz_steuern (bks_cloud); 639zzzzk_claude_werkzeuge (ccf_phrase_ok)
 - genutzt von: 6 Teilen
 
-### `639zzzzk_claude_zzz_fuehrer.py` · 1292 Zeilen
+### `639zzzzk_claude_zzz_fuehrer.py` · 1296 Zeilen
 «Claude-Führer» 🤖 – schwebender Knopf auf jeder Web-Seite (nur Administrator, nur mit Cloud), kleines verschiebbares Fenster: Claude sucht in der Menü-Landkarte und zeigt den Weg (Seite öffnen, Gruppe aufklappen, Element hervorheben, «Weiter ›») oder stellt eine Einstellung ein (Rechteliste von Blinki + «So sei es»).
 - Funktionen: `fue_ready`, `fue_may`, `fue_phrase`, `_fue_norm`, `_fue_clean`, `fue_sections`, `fue_sec_title`, `fue_pages`, `fue_settings`, `fue_index`, `fue_can_set`, `_fue_val`, `fue_search`, `fue_overview`, `fue_target`, `fue_plan_set`, `fue_do_set`, `fue_tool_defs`, `fue_run_tool`, `_fue_once`, `fue_loop`, `_fue_run`, `_fue_job`, `fue_ask`, `fue_job_view`, `fue_ui_js`, `fue_show_js`, `render_page`, `smalltv_routes`, `fue_switch`, `_help_fue`, `_fue_tk_more_bar`, `fue_selftest`
 - Routen: `/fuehrer/ui.js`, `/api/fuehrer/state`, `/api/fuehrer/ask (POST)`, `/api/fuehrer/job`, `/api/fuehrer/stop (POST)`, `/api/fuehrer/hide (POST)`, `/api/fuehrer/show (POST)`
@@ -1981,7 +1981,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_call, cc_job_view, cc_list …); 639zzzzk_claude_werkzeuge (ccf_act, ccf_acts_note, ccf_run_tool, ccf_tool_defs …); 639zzc_datentausch (_tz_load, tausch_ext, tausch_type); 430_pdf_bericht (list_recordings, rec_path)
 - genutzt von: 1 Teilen
 
-### `639zzzzk_claude_zzzzzz_roboter.py` · 669 Zeilen
+### `639zzzzk_claude_zzzzzz_roboter.py` · 690 Zeilen
 «Claude als Gesicht» (Roboter) mit den Werkzeugen «🖼 Zeigen» und «📋 Fragebogen-Karte»: Bilder / Videos und Karten erscheinen in Anordnung C (Handy hoch: Kopf klein links oben, Untertitel als Sprechblase daneben, Inhalt darunter; quer / PC: Inhalt rechts), der Roboter liest die Karte vor (Ankündigung, Fragen, Möglichkeiten) und versteht gesprochene Antworten («Los», «die erste», «eins und drei», «…
 - Funktionen: `ccr_norm`, `_ccr_nums`, `ccr_pick`, `ccr_segments`, `ccr_round`, `ccr_go`, `ccr_final`, `ccr_answer`, `ccr_why_text`, `_ccr_dot`, `ccr_speech`, `ccr_face_job`, `ccr_job_speech`, `ccr_open_card`, `ccr_req`, `ccr_unmark`, `ccr_voice`, `cc_ask`, `cc_call`, `cc_job_view`, `ccv_text_of`, `ccv_say_job`, `render_page`, `_help_ccr`, `ccr_selftest`
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_call, cc_job_view, cc_load …); 639zzzzk_claude_zzzzz_zeigen (_ccz_clean, ccq_answer, ccq_forms, ccq_mark …); 639zzzzk_claude_sprache (ccv_block, ccv_say_job, ccv_text_of); 639zzzzk_claude_werkzeuge (ccf_local)
@@ -2079,7 +2079,7 @@ Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die 
 - Funktionen: `labfb_norm`, `labfb_origin_ok`, `labfb_visitor`, `labfb_rate_ok`, `labfb_clean`, `labfb_take`, `labfb_routes`, `_labfb_host_routes`
 - nutzt: 370_rueckmeldung_teilen_abschreckung (feedback_send); 639zzzzw_host_demo (host_routes)
 
-### `639zzzzx_fenster.py` · 584 Zeilen
+### `639zzzzx_fenster.py` · 587 Zeilen
 Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt.
 - Funktionen: `uf_tx`, `uf_help`, `render_page`, `_uf_selftest`
 
@@ -2358,6 +2358,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `claude_steuern_test.py` – Test «Chatten mit Claude»: Kamera, Aufnahmen, Erinnerungen, Radio, MoveEye steuern (Teil 639zzzzk_claude_zzz_steuern) – Ersatz-Cloud, nie das echte Internet.
 - `claude_stimme_test.py` – Test «Roboter-/Chat-Stimme flüssiger» (Teile 639zzb_piper_stimme + 639zzzzk_claude_sprache, Auftrag 08.12.2026) – ohne echte
 - `claude_vollbild_test.py` – Test «Chatten mit Claude» im Vollbild, ohne Auto-Blättern, mit Live-Vorschau (Teil 639zzzzk_claude_chat / _seite) – ohne echten
+- `claude_vollbild_zurueck_test.py` – Test «Chatten mit Claude»: Vollbild aus dem Fenster von «Mehr» und zurück (4.66.0, Besitzer 09.12.2026) und die Prozentzahl unter 💰.
 - `claude_vorschau_test.py` – Test «Chatten mit Claude»: thinking in der Werkzeug-Schleife (Teil 639zzzzk_claude_werkzeuge) und Vorschau / grosse Ansicht der
 - `claude_werkzeuge_test.py` – Test «Chatten mit Claude»: Rucksack-Ordner «🤖 Claude» und Code-Ausführung (Teil 639zzzzk_claude_werkzeuge) – ohne echten Dienst.
 - `claude_zeigen_test.py` – Test «Chatten mit Claude»: Bilder / Videos im Chat zeigen und Fragebogen-Karten (Teil 639zzzzk_claude_zzzzz_zeigen) – Ersatz-Cloud,

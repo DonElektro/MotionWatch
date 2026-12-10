@@ -2,6 +2,8 @@
 """Test «Roboter-Gespräch: Anordnung C» (Teil 639zzzzk_claude_zzzzzz_roboter, Gesicht v3 aus 639zzzzk_claude_zz_gesicht) – Ersatz-Cloud
 (dieselbe wie claude_zeigen_test.py: show_media mit Rucksack-Foto, Aufnahme, Kamerabild), nie das echte Internet.
 
+  - ab 4.66.0 (Besitzer 09.12.2026): keine eigene 🎙, «📝 Untertitel» unter dem Kopf, die Sprechblase beginnt oben neben dem Kopf und
+    läuft darunter über die ganze Breite bis zum Eingabefeld (langer Text fliesst um den Kopf, die Seite blättert).
   - Handy hoch 390 × 844: Anordnung C immer (ab 4.61.1): mit Bildern (Galerie der letzten Antwort) Kopf klein (~30 %) links oben,
     Untertitel als Sprechblase daneben, Inhalt darunter in voller Breite; kein waagrechter Überlauf; ✕ schliesst -> Kopf bleibt klein,
     Sprechblase daneben (kein Umschalten), auch quer / PC ohne Inhalt kein Überlauf und gleicher Kopf.
@@ -29,8 +31,15 @@ FEHLER = K.FEHLER
 ok = K.ok
 MASS = """() => { const r = s => { const e = document.querySelector(s); if (!e || e.hidden || !e.offsetParent) return null;
   const q = e.getBoundingClientRect(); return {x: q.left, y: q.top, w: q.width, h: q.height}; };
+  const sb = document.getElementById('mf-sub'), tn = sb && sb.firstChild, ch = i => { if (!tn || !tn.length) return null; const g = document.createRange();
+    g.setStart(tn, i); g.setEnd(tn, i + 1); const q = g.getClientRects()[0]; return q ? {x: q.left, y: q.top, h: q.height} : null; };
+  const inb = document.querySelector('.cc-in'), cb = r('#mf-col');
+  let lo = null; if (tn && cb) for (let i = 0; i < tn.length; i += 3) { const q = ch(i); if (q && q.y > cb.y + cb.h && (lo == null || q.x < lo)) lo = q.x; }
   return {sw: document.documentElement.scrollWidth, cls: document.getElementById('cc-face').className, head: r('#mf-btn'), sub: r('#mf-sub'),
+          col: r('#mf-col'), btn: r('#mf-subbtn'), mic: !!document.getElementById('mf-mic'), c0: ch(0), lo: lo, cN: tn && tn.length ? ch(tn.length - 1) : null,
+          inTop: inb ? inb.getBoundingClientRect().top : innerHeight, sy: scrollY,
           x: r('#mf-x'), mood: document.getElementById('mf-svg').getAttribute('data-mood'), bl: document.getElementById('mf-bL').getAttribute('d')}; }"""
+LANG = ("Das ist ein langer Untertitel, damit man sieht, wie der Text um den Kopf des Roboters fliesst. " * 9).strip()
 
 
 def teil_b(datei, tmp, bilder):
@@ -70,10 +79,17 @@ def teil_b(datei, tmp, bilder):
                 w = vp["width"]
                 hd, sb, bx = m["head"] or {}, m["sub"] or {}, m["x"] or {}
                 ok("mf-has-x" in m["cls"] and m["sw"] <= w, "%s: Anordnung C aktiv, kein waagrechter Überlauf (%d)" % (name, m["sw"]))
+                ok(not m["mic"], "%s: keine eigene 🎙 neben dem Gesicht (4.66.0, die 🎙 der Leiste unten bleibt)" % name)
+                bt = m["btn"] or {}
+                ok(bt and bt["y"] >= hd["y"] + hd["h"] - 2 and bt["x"] < hd["x"] + hd["w"], "%s: «📝 Untertitel» unter dem Kopf (%s | %s)" % (name, hd, bt))
+                c0 = m["c0"] or {}
+                ok(sb and abs(sb["y"] - hd["y"]) <= 12 and c0.get("x", 0) >= hd["x"] + hd["w"] and c0.get("y", 9999) < hd["y"] + hd["h"],
+                   "%s: Sprechblase beginnt oben neben dem Kopf (%s, erstes Zeichen %s)" % (name, sb, c0))
                 if name == "handy":
                     ok(.22 * w <= hd.get("w", 0) <= .34 * w and hd.get("x", 99) < 30, "%s: Kopf klein links oben (%s)" % (name, hd))
-                    ok(sb and sb["x"] >= hd["x"] + hd["w"] and sb["y"] < hd["y"] + hd["h"], "%s: Untertitel als Sprechblase daneben (%s)" % (name, sb))
-                    ok(bx and bx["y"] >= hd["y"] + hd["h"] - 2 and bx["w"] >= .85 * w, "%s: Inhalt darunter in voller Breite (%s)" % (name, bx))
+                    ok(sb and sb["w"] >= .85 * w and sb["x"] <= hd["x"] + 2 and sb["y"] + sb["h"] >= m["col"]["y"] + m["col"]["h"],
+                       "%s: Sprechblase über die ganze Breite, läuft unter dem Kopf weiter (%s)" % (name, sb))
+                    ok(bx and bx["y"] >= sb["y"] + sb["h"] - 2 and bx["w"] >= .85 * w, "%s: Inhalt darunter in voller Breite (%s)" % (name, bx))
                 else:
                     ok(bx and hd and bx["x"] >= hd["x"] + hd["w"], "%s: Kopf links, Inhalt rechts (%s | %s)" % (name, hd, bx))
                 pg.screenshot(path=os.path.join(bilder, "anordnung_c_%s.png" % name))
@@ -92,8 +108,22 @@ def teil_b(datei, tmp, bilder):
                 if name == "handy":
                     ok(.22 * w <= h2.get("w", 0) <= .34 * w and h2.get("x", 99) < 30 and h2.get("y", 9999) < .5 * vp["height"],
                        "handy ✕: Anordnung C auch ohne Inhalt, Kopf klein links oben (%s)" % h2)
-                    ok(s2b and s2b["x"] >= h2["x"] + h2["w"] and s2b["y"] < h2["y"] + h2["h"], "handy ✕: Sprechblase weiter daneben (%s)" % s2b)
-                    pg.screenshot(path=os.path.join(bilder, "anordnung_c_handy_zu.png"))
+                    ok(s2b and abs(s2b["y"] - h2["y"]) <= 12 and s2b["w"] >= .85 * w, "handy ✕: Sprechblase oben neben dem Kopf, ganze Breite (%s)" % s2b)
+                    ok(m2["inTop"] - 60 <= s2b["y"] + s2b["h"] <= m2["inTop"] + 2,
+                       "handy ✕: Sprechblase reicht bis zum Eingabefeld (unten %d, Eingabe %d)" % (s2b["y"] + s2b["h"], m2["inTop"]))
+                    pg.screenshot(path=os.path.join(bilder, "roboter_kurz_handy.png"))
+                    # long text: it flows around the head - beside it at the top, below it over the whole width; the page scrolls
+                    pg.evaluate("t => window.MWFACE.job({id: 'c-lang', text: t, state: 'done'})", LANG)
+                    pg.wait_for_timeout(1300)
+                    m3 = pg.evaluate(MASS); h3, s3, c3, n3 = m3["head"] or {}, m3["sub"] or {}, m3["c0"] or {}, m3["cN"] or {}
+                    colb = m3["col"]["y"] + m3["col"]["h"]
+                    ok(c3.get("x", 0) >= h3["x"] + h3["w"] and n3.get("y", 0) > colb and m3["lo"] is not None and m3["lo"] < h3["x"] + h3["w"] / 2 and m3["sw"] <= w,
+                       "handy lang: Text fliesst um den Kopf (erstes Zeichen %s, unter der Spalte ab x=%s, Spalte bis %d)" % (c3, m3["lo"], colb))
+                    pg.screenshot(path=os.path.join(bilder, "roboter_lang_handy.png"))
+                    pg.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)"); pg.wait_for_timeout(300)
+                    ok(pg.evaluate("() => scrollY") > 0 or s3["y"] + s3["h"] <= m3["inTop"], "handy lang: langer Text – die Seite blättert (scrollY %s)" % pg.evaluate("() => scrollY"))
+                    pg.screenshot(path=os.path.join(bilder, "roboter_lang_handy_unten.png"))
+                    pg.evaluate("() => window.scrollTo(0, 0)")
                 ok(not errs, "%s: keine JS-Fehler %s" % (name, errs[:2]))
                 ctx.close()
             br.close()

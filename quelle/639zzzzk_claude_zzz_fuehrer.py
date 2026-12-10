@@ -4,7 +4,7 @@
 #  Knopf      🤖 unten rechts auf jeder Seite, die render_page baut (nur Administrator: nicht für andere Rollen, nicht mit App-Schlüssel,
 #             nicht im Bedienermodus; nur wenn der Cloud-Dienst von Blinki eingerichtet ist – Adresse + Schlüssel wie «Chatten mit
 #             Claude» – und fuehrer_on an ist). Verschiebbar (Ziehen), Position pro Browser gemerkt (localStorage «mw-cgd-bpos»). Im
-#             Vollbild-Chat (html.cc-full) und im Gesicht-Modus (html.cc-face-on) ausgeblendet.
+#             Vollbild-Chat (html.cc-full), im Gesicht-Modus (html.cc-face-on) und ab 4.66.0 über dem Chat im Fenster von «Mehr» (deckte ➤ zu, Ganze Seite) ausgeblendet.
 #  Fenster    klein, verschiebbar am Kopf (Position «mw-cgd-wpos»), × schliesst (Regel des Besitzers: überall ein ×). Zustand in
 #             sessionStorage «mw-cgd» (offen, Verlauf, Schritte, laufende Antwort): bleibt über Seitenwechsel offen. Tippen oder 🎙
 #             sprechen (Spracherkennung des Browsers, wenn es sie gibt). Pi-Fenster: Mehr → «🤖 Claude-Führer» öffnet /settings?fuehrer=1.
@@ -80,6 +80,7 @@ FUEHRER_JS = r"""
  background:var(--panel,#111822);color:var(--txt,#e8eef5);border:1px solid var(--line,#1f2b3a);border-left:4px solid var(--acc,#3d8bff);border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55);box-sizing:border-box;font-size:14px;line-height:1.4}
 #cgd-win[hidden]{display:none!important}
 html.cc-full #cgd-btn,html.cc-face-on #cgd-btn,html.cc-full #cgd-win,html.cc-face-on #cgd-win,html.cc-full #cgd-ring,html.cc-face-on #cgd-ring{display:none!important}
+html:has(.fx-win:not(.fx-park):not(.fx-park .fx-win) iframe[src*="/claude?fenster=1"]) #cgd-btn{display:none!important}
 #cgd-win .cgd-h{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;border-bottom:1px solid var(--line,#1f2b3a)}
 #cgd-win .cgd-h b{flex:1;font-size:15px}
 #cgd-win .cgd-x{min-width:40px;min-height:40px!important;padding:0!important;font-size:22px;line-height:1;background:none!important;border:0!important;color:var(--txt,#e8eef5)!important;box-shadow:none!important;cursor:pointer}
@@ -281,7 +282,7 @@ html.cc-full #cgd-lp,html.cc-face-on #cgd-lp{display:none!important}
     Object.assign(win.style, {top: top + "px", bottom: "auto"}); if (!win.style.left) { win.style.right = "10px"; }
   }
   function mark(s, idx) {
-    unmark(); let n = 0, first = true, ts = 0; const t0 = Date.now();
+    unmark(); let n = 0, first = true, ts = 0, fs = 0; const t0 = Date.now();
     const tick = () => {
       const el = pick(s);
       if (!el && !s.opened) {                      // inside a closed part (also where the page's own ?setting= does not look): unfold it
@@ -289,9 +290,12 @@ html.cc-full #cgd-lp,html.cc-face-on #cgd-lp{display:none!important}
         if (c) { s.opened = true; for (let p = c.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) {
           const sm = p.querySelector(":scope > summary"); if (sm) sm.click(); else p.open = true; } }
       }
-      if (!el) { if (++n > 40) { unmark(); if (S.go === idx) S.go = -1; if (!s.miss && s.sel) s.miss = true; save(); paint(); } return; }
+      if (!el) { fs = 0; if (++n > 40) { unmark(); if (S.go === idx) S.go = -1; if (!s.miss && s.sel) s.miss = true; save(); paint(); } return; }
       if (s.miss) { s.miss = false; paint(); }
-      if (S.go === idx) { S.go = -1; save(); }
+      // 4.66.0: «done» only on the final page - the page's own ?setting= script may still switch to «Experte» and reload (~4 s after
+      // loading); found too early, S.go was gone and the ring missing after that reload. So: found for 1.2 s and the page older than 6 s.
+      if (!fs) fs = Date.now();
+      if (S.go === idx && Date.now() - fs >= 1200 && (window.performance && performance.now ? performance.now() : 1e9) > 6000) { S.go = -1; save(); }
       if (!ring) { ring = E("div"); ring.id = "cgd-ring"; document.body.appendChild(ring); }
       let r = el.getBoundingClientRect();
       if (first || (Date.now() - t0 < 9000 && Date.now() - ts > 1200 && (r.top < 0 || r.bottom > window.innerHeight))) {   // the page may still move things while it loads

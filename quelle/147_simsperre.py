@@ -115,7 +115,12 @@ def simbusy_loop():
 def _simbusy_waiter():
     for _ in range(600):
         time.sleep(1.0)
-        if WATCH_REF.get("w") is not None:
+        # 4.66.0: WATCH_REF comes only in part 440 - on a slow start it may not exist yet after 1 s (NameError killed this thread)
+        try:
+            ready = (globals().get("WATCH_REF") or {}).get("w") is not None
+        except Exception:
+            ready = False
+        if ready:
             threading.Thread(target=simbusy_loop, daemon=True, name="simbusy").start()
             return
 

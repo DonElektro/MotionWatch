@@ -831,7 +831,8 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
 """
 
 # ---- the head of the chat (/claude) and the page /blinki: a short display ------------------------------------------------------------
-CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head{display:inline-flex;align-items:center;justify-content:center}
+CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head,html.cc-face-on #ck-head{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+#ck-head .ck-hp{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#ck-head .ck-hp:empty{display:none}
 #ck-chip{color:var(--txt);text-decoration:none;font-size:15px;font-weight:600}
 #ck-chip.ck-g{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:1 1 100%;box-sizing:border-box;border-radius:14px;padding:8px 12px;
   background:var(--panel);font-size:17px}
@@ -863,7 +864,9 @@ CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head{display:inlin
       let hb = document.getElementById("ck-head"), fb = document.getElementById("cc-full-x");   // ⛶ full screen: 💰 in the head, before × (4.55: ⛶ only below)
       if (!hb && fb) { hb = document.createElement("button"); hb.type = "button"; hb.className = "sec"; hb.id = "ck-head";
         hb.onclick = () => { location.href = "/claude/kosten"; }; fb.before(hb); }
-      if (hb) { hb.textContent = c.out ? "⛔" : "💰"; hb.title = ln.textContent; hb.setAttribute("aria-label", t("Cloud costs") + ": " + ln.textContent);
+      // 4.66.0 (owner 09.12.2026): below 💰 the share of the monthly budget still left («24 %»; without a budget no number), also in the face mode
+      if (hb) { hb.textContent = ""; const em = document.createElement("span"), pc = document.createElement("small"); em.textContent = c.out ? "⛔" : "💰";
+        pc.className = "ck-hp"; pc.textContent = gauge && c.gpct != null ? c.gpct + " %" : ""; hb.append(em, pc); hb.title = ln.textContent; hb.setAttribute("aria-label", t("Cloud costs") + ": " + ln.textContent);
         hb.style.color = col; hb.style.borderColor = col; }
     }
     setTimeout(tick, document.hidden ? 60000 : 15000);

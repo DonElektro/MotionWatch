@@ -300,9 +300,12 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.click("#cc-full-in"); pg.wait_for_function("() => document.documentElement.classList.contains('cc-full')", timeout=5000)
                     kopf = pg.evaluate("""() => { const top = document.querySelector('.cc-top').getBoundingClientRect(), h = document.getElementById('ck-head');
                         const bs = [...document.querySelectorAll('.cc-top > *')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect());
-                        return {vis: !!h && getComputedStyle(h).display !== 'none', txt: h ? h.textContent : '', right: Math.max(...bs.map(r => r.right)), w: top.right,
+                        const pc = h && h.querySelector('.ck-hp'), ch = (document.getElementById('ck-chip').textContent.match(/· (\\d+) %/) || [])[1];
+                        return {vis: !!h && getComputedStyle(h).display !== 'none', txt: h ? h.firstChild.textContent : '', pct: pc ? pc.textContent : '', chip: ch ? ch + ' %' : '?',
+                                below: !!pc && pc.getBoundingClientRect().top >= h.firstChild.getBoundingClientRect().bottom - 2, right: Math.max(...bs.map(r => r.right)), w: top.right,
                                 rows: Math.max(...bs.map(r => r.top)) < Math.min(...bs.map(r => r.bottom)) ? 1 : 2, sw: document.documentElement.scrollWidth}; }""")
                     pg.screenshot(path=os.path.join(bilder, "kosten_vollbild_%s.png" % name))
+                    ok(kopf["pct"] == kopf["chip"] and kopf["below"], "%s: unter 💰 die Prozentzahl, was vom Monatsbudget übrig ist (4.66.0) %s" % (name, kopf))
                     ok(kopf["vis"] and kopf["txt"] == "💰" and kopf["right"] <= kopf["w"] + 1 and kopf["rows"] == 1 and kopf["sw"] <= vp["width"],
                        "%s: Vollbild-Kopf mit 💰, eine Zeile, kein Überlauf %s" % (name, kopf))
                     pg.click("#ck-head"); pg.wait_for_url("**/claude/kosten", timeout=10000)
