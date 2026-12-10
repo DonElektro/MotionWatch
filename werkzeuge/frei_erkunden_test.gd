@@ -45,6 +45,29 @@ func wait(s: float) -> void:
 	await create_timer(s, true, false, true).timeout
 
 
+func _bis(f: Callable, max_s: float) -> bool:
+	"""wait for a state, not a fixed time (Besitzer 10.12.2026, Wackel-Tests): every frame f() - true at once, at most max_s
+	seconds of the wall clock (under load the frames come slowly, a fixed wait then saw the state not yet reached)"""
+	var t0 := Time.get_ticks_msec()
+	while not bool(f.call()):
+		if Time.get_ticks_msec() - t0 > int(max_s * 1000.0):
+			return false
+		await process_frame
+	return true
+
+
+func _ruhig(f: Callable, max_s: float = 4.0) -> void:
+	"""wait until a value (a height, an eye height) no longer moves: a blended posture has arrived"""
+	var t0 := Time.get_ticks_msec()
+	var v: float = float(f.call())
+	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+		await wait(0.15)
+		var v2: float = float(f.call())
+		if absf(v2 - v) < 0.004:
+			return
+		v = v2
+
+
 func _key(code: int) -> void:
 	for pressed in [true, false]:
 		var k := InputEventKey.new()
@@ -187,8 +210,10 @@ func _run() -> void:
 	var a: Node3D = p.actor
 	var p0 := _xz(a)
 	ex.test_drive = Vector2(1, 0)
-	ex.test_until = main.now() + 2.0
-	await wait(2.1)
+	ex.test_until = main.now() + 10.0                      # until 1.5 m are walked (under load the frames come slowly)
+	await _bis(func(): return _xz(a).distance_to(p0) > 1.5, 10.0)
+	ex.test_until = 0.0
+	ex.test_drive = Vector2.ZERO
 	ok("W: die Figur geht (%.1f m)" % _xz(a).distance_to(p0), _xz(a).distance_to(p0) > 1.5)
 	var cam_d: float = _xz(main.view_cam).distance_to(_xz(a))
 	ok("Federkamera hinter der Figur (%.1f m)" % cam_d, cam_d > 1.5 and cam_d < 8.0)
@@ -196,18 +221,24 @@ func _run() -> void:
 	# ---- 2. postures ----
 	ok("steht", p.haltung == "stehen")
 	await wait(0.8)
+	await _ruhig(func(): return p.hoehe())
 	var h_st: float = p.hoehe()
 	ex.view = "driver"
 	await wait(0.5)
+	await _ruhig(func(): return main.view_cam.global_position.y - p.figur.y)
 	var eye_st: float = main.view_cam.global_position.y - p.figur.y
 	await _key(KEY_C)
 	ok("C: geduckt", p.haltung == "geduckt" and int(a.ctl_posture) == 1)
 	await wait(1.2)
+	await _ruhig(func(): return p.hoehe())
+	await _ruhig(func(): return main.view_cam.global_position.y - p.figur.y)
 	var h_ge: float = p.hoehe()
 	var eye_ge: float = main.view_cam.global_position.y - p.figur.y
 	await _key(KEY_C)
 	ok("C: kriechen", p.haltung == "kriechen" and int(a.ctl_posture) == 2)
 	await wait(1.6)
+	await _ruhig(func(): return p.hoehe())
+	await _ruhig(func(): return main.view_cam.global_position.y - p.figur.y)
 	var h_kr: float = p.hoehe()
 	var eye_kr: float = main.view_cam.global_position.y - p.figur.y
 	await _key(KEY_C)
@@ -235,13 +266,14 @@ func _run() -> void:
 	await wait(0.6)
 	# sitting: on the ground, then on a bench beside
 	await _key(KEY_X)
-	await wait(1.0)
+	await _bis(func(): return p.haltung == "sitzen" and bool(a.ctl_sit), 6.0)
+	await _ruhig(func(): return p.hoehe())
 	ok("X: sitzt auf dem Boden", p.haltung == "sitzen" and str(p.sitz.get("art", "")) == "boden" and bool(a.ctl_sit))
 	var h_si: float = p.hoehe()
 	ok("sitzend niedriger (%.2f m)" % h_si, h_si < h_st * 0.85)
 	var ps := _xz(a)
 	p.test_walk(Vector2(1, 0), 0.6, false)                 # walking off: up
-	await wait(0.8)
+	await _bis(func(): return p.haltung == "stehen" and not bool(a.ctl_sit), 6.0)
 	ok("losgehen: steht auf", p.haltung == "stehen" and not bool(a.ctl_sit))
 	p.test_walk(Vector2.ZERO, 0.1, false)
 	await wait(0.4)
@@ -251,14 +283,14 @@ func _run() -> void:
 	main.add_obstacle(a.global_position - side * 0.9, 0.5)  # a camping table / fire ring beside: no seat
 	main.set_obstacle_height(0.5)
 	await _key(KEY_X)
-	await wait(0.8)
+	await _bis(func(): return p.haltung == "sitzen", 6.0)
 	ok("X: nie auf den Tisch daneben (Boden)", p.haltung == "sitzen" and str(p.sitz.get("art", "")) == "boden")
 	await _key(KEY_X)
 	await wait(0.3)
 	main.sitz_merken(a.global_position + side * 1.3, 0.3, "stein")   # a stone and a bench of the scene beside
 	main.sitz_merken(a.global_position + side * 0.8, 0.45, "bank")
 	await _key(KEY_X)
-	await wait(1.0)
+	await _bis(func(): return p.haltung == "sitzen" and absf(float(a.sit_seat) - 0.45) < 0.06, 6.0)
 	ok("X: sitzt auf der Bank daneben (%s)" % str(p.sitz.get("art", "")), p.haltung == "sitzen" and str(p.sitz.get("art", "")) == "bank" and absf(float(a.sit_seat) - 0.45) < 0.06)
 	await _key(KEY_X)
 	ok("X nochmals: steht auf", p.haltung == "stehen")
@@ -266,13 +298,14 @@ func _run() -> void:
 	main.scenes.data.erase("sitze")
 	main.sitz_merken(a.global_position + side * 0.9, 0.3, "stein")
 	await _key(KEY_X)
-	await wait(0.8)
+	await _bis(func(): return str(p.sitz.get("art", "")) == "stein", 6.0)
 	ok("X: sonst auf den Stein", str(p.sitz.get("art", "")) == "stein")
 	await _key(KEY_X)
 	main.scenes.data.erase("sitze")
 	# lying still
 	await _key(KEY_Z)
-	await wait(1.6)
+	await _bis(func(): return p.haltung == "liegen" and int(a.ctl_posture) == 2 and bool(a.frozen), 8.0)
+	await _ruhig(func(): return p.hoehe())
 	ok("Z: liegt", p.haltung == "liegen" and int(a.ctl_posture) == 2 and bool(a.frozen))
 	var pl := _xz(a)
 	await wait(0.5)
@@ -281,7 +314,7 @@ func _run() -> void:
 	await wait(0.6)
 	ok("still liegend: kein Kriech-Takt (keine rutschenden Ellbogen)", absf(float(a.get("phase")) - ph0) < 0.01 and float(a.get("_crawl_m")) < 0.05)
 	p.test_walk(Vector2(1, 0), 0.8, false)
-	await wait(0.9)
+	await _bis(func(): return p.haltung == "kriechen", 6.0)
 	ok("losgehen aus dem Liegen: kriecht", p.haltung == "kriechen")
 	await _key(KEY_C)
 	await wait(0.8)
@@ -291,8 +324,9 @@ func _run() -> void:
 	p.set_haltung("kriechen")
 	await wait(0.42)
 	ok("hinunter zum Kriechen in ~0,35 s (prone %.2f)" % float(a.prone), float(a.prone) > 0.95)
-	p.test_walk(Vector2(1, 0), 1.6, false)
-	await wait(1.0)
+	p.test_walk(Vector2(1, 0), 8.0, false)
+	await _bis(func(): return float(a.get("_crawl_m")) > 0.8, 8.0)
+	p.test_walk(Vector2.ZERO, 0.1, false)
 	ok("kriechend: Takt läuft mit dem Tempo", float(a.get("_crawl_m")) > 0.8)
 	await wait(0.8)
 	p.set_haltung("stehen")
@@ -319,7 +353,7 @@ func _run() -> void:
 	await _key(KEY_SPACE)
 	await wait(0.3)                                       # (28.11.2026: first the knees bend - kit_figur.ANSATZ_S - then the jump)
 	ok("Leertaste: springt (luft)", str(p.figur.zustand) == "luft" and p.figur.y > 0.05)
-	await wait(1.2)
+	await _bis(func(): return str(p.figur.zustand) == "boden", 6.0)
 	ok("landet wieder (boden)", str(p.figur.zustand) == "boden")
 	var gf_alt: Callable = main.ground_fn
 	main.ground_fn = func(_x: float, z: float) -> float: return 1.2 if z < -1.5 else 0.0     # a step of 1.2 m ahead (heading 0 = -z)
@@ -329,7 +363,7 @@ func _run() -> void:
 	await _key(KEY_SPACE)
 	await wait(0.1)
 	ok("an der Kante: klettert hoch (klettern)", str(p.figur.zustand) == "klettern")
-	await wait(2.5)
+	await _bis(func(): return str(p.figur.zustand) == "boden" and p.figur.y > 1.1 and p.figur.pos().z < -1.5, 10.0)
 	ok("oben auf der Stufe (y %.2f)" % p.figur.y, str(p.figur.zustand) == "boden" and p.figur.y > 1.1 and p.figur.pos().z < -1.5)
 	main.ground_fn = gf_alt
 	p.figur.setzen(Vector3(0, 0, 0), 0.0)
@@ -346,7 +380,7 @@ func _run() -> void:
 		return -2.0 if d < 5.0 else (-0.6 if d < 9.0 else 0.0)
 	main.set_meta("erkunden_wasser", [{"c": Vector2(0, -20), "r": 9.0, "spiegel": 0.0}])
 	p.figur.setzen(Vector3(0, -0.6, -12.5), 0.0)
-	await wait(0.4)
+	await _bis(func(): return p.wasser == "waten", 5.0)
 	ok("im seichten Wasser: watet", p.wasser == "waten")
 	p.test_walk(Vector2(0, 0), 0.1, false)
 	main.ex_schnell = true
@@ -358,7 +392,7 @@ func _run() -> void:
 	var v_wa: float = await _speed(p, 0.8)
 	ok("waten: langsamer, kein Rennen (%.2f m/s)" % v_wa, v_wa < 1.0)
 	p.figur.setzen(Vector3(0, -2.0, -20.0), 0.0)
-	await wait(0.5)
+	await _bis(func(): return p.wasser == "schwimmen" and absf(p.figur.y - (0.0 - p.SCHWIMM_TIEF)) < 0.05, 6.0)
 	ok("tief: schwimmt", p.wasser == "schwimmen")
 	ok("an der Oberfläche (Füsse %.2f, Wasser 0)" % p.figur.y, absf(p.figur.y - (0.0 - p.SCHWIMM_TIEF)) < 0.05)
 	ok("schwimmend liegt der Körper (Haltung kriechen in actor.gd)", int(a.ctl_posture) == 2)
