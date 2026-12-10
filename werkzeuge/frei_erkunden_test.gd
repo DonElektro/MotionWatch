@@ -392,7 +392,7 @@ func _run() -> void:
 	var v_wa: float = await _speed(p, 0.8)
 	ok("waten: langsamer, kein Rennen (%.2f m/s)" % v_wa, v_wa < 1.0)
 	p.figur.setzen(Vector3(0, -2.0, -20.0), 0.0)
-	await _bis(func(): return p.wasser == "schwimmen" and absf(p.figur.y - (0.0 - p.SCHWIMM_TIEF)) < 0.05, 6.0)
+	await _bis(func(): return p.wasser == "schwimmen" and absf(p.figur.y - (0.0 - p.SCHWIMM_TIEF)) < 0.05 and int(a.ctl_posture) == 2, 6.0)
 	ok("tief: schwimmt", p.wasser == "schwimmen")
 	ok("an der Oberfläche (Füsse %.2f, Wasser 0)" % p.figur.y, absf(p.figur.y - (0.0 - p.SCHWIMM_TIEF)) < 0.05)
 	ok("schwimmend liegt der Körper (Haltung kriechen in actor.gd)", int(a.ctl_posture) == 2)
