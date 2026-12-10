@@ -652,6 +652,7 @@ Features
     infrared night picture - persons near the camera are now seen at night).
   * 4.68.0: Aufräumen Phase 0: zd_exec und Übersetzungs-Registrierung je nur einmal, tote Funktionen, Methoden, Texte und JS
     entfernt, Einstellung wake_sleep entfernt (Hauptdatei kleiner)
+  * 4.67.0: Werkstatt v6: Klebehalter K1–K4 (Gehäuse 6.3.0)
   * 4.66.3: Chat-Gesicht: Gesicht an / aus und Untertitel gelten jetzt pro Gerät
   * 4.66.2: Pi-Aufträge: erledigte Aufträge blenden sich von selbst aus (Einsendung des Pi-Claude)
   * 4.66.1: Werkstatt v6: neues 3D-Modell (Haube, Halter hinten) wird sofort geladen statt aus dem Browser-Speicher (Adresse mit

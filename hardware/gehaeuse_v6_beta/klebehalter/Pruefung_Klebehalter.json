@@ -1,0 +1,62 @@
+{
+ "K1": {
+  "volumen_cm3": 2.18,
+  "masse": [
+   15.4,
+   25.9,
+   22.4
+  ],
+  "in_der_wand_mm3": 0.0,
+  "stoesst_an": [],
+  "klebeflaeche_mm2": 338.0,
+  "platine_hinein_mm3": 0.0,
+  "ok": true,
+  "ueberhang_mm2": 145.1,
+  "name": "③ Mikrofon-Rahmen (Stirnwand)"
+ },
+ "K2": {
+  "volumen_cm3": 5.23,
+  "masse": [
+   35.0,
+   32.0,
+   19.6
+  ],
+  "in_der_wand_mm3": 0.0,
+  "stoesst_an": [],
+  "klebeflaeche_mm2": 649.0,
+  "platine_hinein_mm3": 0.0,
+  "ok": true,
+  "ueberhang_mm2": 72.0,
+  "name": "④ Konsole USB-Soundkarte (Stirnwand)"
+ },
+ "K3": {
+  "volumen_cm3": 9.35,
+  "masse": [
+   72.0,
+   43.4,
+   24.0
+  ],
+  "in_der_wand_mm3": 0.0,
+  "stoesst_an": [],
+  "klebeflaeche_mm2": 675.0,
+  "platine_hinein_mm3": 0.0,
+  "ok": true,
+  "ueberhang_mm2": 85.1,
+  "name": "⑤ Tablar PCA9685 (linke Wand)"
+ },
+ "K4": {
+  "volumen_cm3": 11.32,
+  "masse": [
+   22.0,
+   22.0,
+   34.5
+  ],
+  "in_der_wand_mm3": 0.0,
+  "stoesst_an": [],
+  "klebeflaeche_mm2": 267.0,
+  "platine_hinein_mm3": 14.3,
+  "ok": true,
+  "ueberhang_mm2": 33.9,
+  "name": "⑥ Bock PAM8403 (Boden)"
+ }
+}
