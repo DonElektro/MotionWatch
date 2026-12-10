@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-10 11:04",
+ "generated": "2026-12-10 20:10",
  "versions": [
+  {
+   "version": "4.67.0",
+   "file": "webcam_bewegung_4_67_0.py",
+   "url": "",
+   "sha256": "413c1fe91aeb9f2ef79614ff4ec6b3ffa1e8b91654dc4740a6f4d5eb88ff4026",
+   "date": "2026-12-10 20:10",
+   "notes": "Werkstatt v6: Klebehalter K1–K4 (Gehäuse 6.3.0)",
+   "size": 4031454,
+   "sig": "db344207f1bdf4783b98a8019a953645fed50747bf497bad6ed3f43bb0b6fbd38b2272ca32e35ca2874ed9d6508fe0368eafbfbbcc8586695306b1cdb7de430c",
+   "data": {
+    "file": "moveeye_daten_4_67_0.zip",
+    "url": "",
+    "sha256": "1ae46e85d124c0b1a210092643efb6ed11b6524f105029000fd9f4d3d8162acf",
+    "size": 21756163,
+    "sig": "c423f2cabdbf9491dbdf3529eea449cfbdfa79fa96462fa8cdb2132e80b01477a54a82e97e7b9542c035234cedd2073126e46e8b5a7b042cb3c136089eeb7207"
+   }
+  },
   {
    "version": "4.66.3",
    "file": "webcam_bewegung_4_66_3.py",
