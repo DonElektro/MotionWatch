@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.96.0
+3.96.0: Werkstatt Gehäuse v6 mit den Klebehaltern K1–K4 (Teile 38 Mikrofon-Rahmen, 39 Konsole USB-Soundkarte, 40 Tablar PCA9685, 41 Bock PAM8403) – ins fertige Unterteil kleben, das Gehäuse muss nicht neu gedruckt werden; Platte K, Montage-Schritt 20 «Klebehalter einkleben», Einkauf (VHB, Schaumstoff, Schrauben M2.5 × 6, Kabelbinder); Lage aus dem Modell, noch nicht gedruckt (wie MoveEye 4.67.0 / Gehäuse 6.3.0).
+So testest du: Werkstatt → v6 → «Innenleben zeigen» oder «Gehäuse durchsichtig»: die vier Halter sitzen im Unterteil; Montage → Schritt 20 zeigt sie; Teile → 38–41, Drucken → Platte K, Einkauf → VHB und Schrauben M2.5 × 6.
+
 NEU IN 3.95.0
 3.95.0: Werkstatt Gehäuse v6 mit der Transport-Haube (Teile 34 Haube, 35 Stopfen, 36 TPU-Streifen; Gummiband in der Mitte, Laschen übers Regendach) und dem Halter «hinten» (Teil 37, neuer Standard; «seitlich» 18 bleibt wählbar), beide noch nicht erprobt (wie MoveEye 4.65.0 / Gehäuse 6.2.0); zwei Knöpfe «Haube» und «Halterung» unter «Ansicht» blenden die Haube und den Halter hinten ein oder aus, beim Öffnen sind beide aus.
 So testest du: Werkstatt öffnen → Haube und Halter fehlen; «Haube» antippen → Haube mit Stopfen erscheint (Knopf blau), «Halterung» → Halter hinten; Montage-Schritt 18 zeigt die Haube auch ohne Knopf, Schritt 19 den Halter hinten; Teile → 18 «im 3D zeigen» zeigt den seitlichen Halter.

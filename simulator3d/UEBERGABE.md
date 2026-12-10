@@ -1,8 +1,15 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 10.12.2026 · Version **3.95.0** · MoveEye **4.65.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 10.12.2026 · Version **3.96.0** · MoveEye **4.67.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.96.0 (real-klebehalter, 10.12.2026): Klebehalter K1–K4 (Teile 38–41) im Werkstatt-Modell
+
+- Nur Daten / Modell, kein Code: `gehaeuse_v6_beta.glb` mit `kleb_mic`, `kleb_usb`, `kleb_pca`, `kleb_pam` (Gruppe des Unterteils,
+  innen, Druckteile = ohne Knopf sichtbar wie 20 / 21; `werkzeuge/gehaeuse_v6_beta.py --klebehalter`, Quelle
+  `hardware/gehaeuse/Quellcode/v6/klebehalter6.py`), `v6_beta.json` Teile 38–41, Platte K, Schritt 20, Einkauf, Pin `geh6-beta-7`.
+  Gleich wie MoveEye 4.67.0 (639vd). Test: `werkzeuge/werkstatt_klebehalter_test.gd`.
 
 ## NEU 3.95.0 (real-haube-v6, 09.12.2026): Transport-Haube v6 + Knöpfe «Haube» / «Halterung» in der Werkstatt
 
