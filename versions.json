@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-10 05:29",
+ "generated": "2026-12-10 08:31",
  "versions": [
   {
-   "version": "4.66.0",
-   "file": "webcam_bewegung_4_66_0.py",
+   "version": "4.66.1",
+   "file": "webcam_bewegung_4_66_1.py",
    "url": "",
-   "sha256": "0d8d67760c723d4d097f6fb8a678af7c9f8a2d913bf65f73c528d71fa0744c95",
-   "date": "2026-12-10 05:29",
-   "notes": "Roboter-Chat (Besitzer 09.12.2026): keine eigene 🎙 mehr neben dem Gesicht (die der Leiste unten), «📝 Untertitel» unter dem Kopf, die Sprechblase beginnt neben dem Kopf und läuft darunter über die ganze Breite bis zum Eingabefeld (Text fliesst um den Kopf); unter 💰 die Prozentzahl, was vom Monatsbudget übrig ist (gelb / rot bei wenig, auch im Gesicht-Modus im Fenster); Chat aus dem Vollbild zurück wieder im Fenster von «Mehr» mit Titel und rundem × (statt ohne ×); Unterseiten ab Werk «Ganze Seite» (eigene Wahl bleibt); Selbstheilung / Simulator-Sperre starten auch bei langsamem Start (kein Name",
-   "size": 4032332,
-   "sig": "dd5485506079bcd78298b21e11c02cf7d6c4c39670c835ac5179b227ee5e9e52c8ae2648e655a1b33e9c89e51570e3b4d87222a1188e3a596d66755d42cbdc0e",
+   "sha256": "5f97a418299a09c332dea97319374bd3a2a6b2ff4d0b3d6e88822c71f28b9e1a",
+   "date": "2026-12-10 08:30",
+   "notes": "Werkstatt v6: neues 3D-Modell (Haube, Halter hinten) wird sofort geladen statt aus dem Browser-Speicher (Adresse mit Prüfsumme)",
+   "size": 4032115,
+   "sig": "a5ab2cbefa1cd0c313f50ffcb59aa625cf163512ec742eda7253ac1cefdecf47852390ee4d2e5134b9b4122b8cf65576e0f6d7fea8915df6492218fc267b1204",
    "data": {
-    "file": "moveeye_daten_4_66_0.zip",
+    "file": "moveeye_daten_4_66_1.zip",
     "url": "",
-    "sha256": "5e8cb1f62d60e47a71d9d7cd60149b50dbed72a93e95547f11880a3dea2c71ba",
-    "size": 21736894,
-    "sig": "41fa2d2ae55bc853e4d3e092eaf9aeaa5e7c1335be0cf2bab89cfb4471749d2c4c7ffb2bd57eddc1909858ef0fbb54c8c9983624bbf62580956725f181c2190e"
+    "sha256": "8ce405dd339e75e75d18192f8bc2a83787954101877fb2a263cbed0621af644f",
+    "size": 21737129,
+    "sig": "59b33ba56c484357ef73995ea2f61ffa55b51bc0643ac160a2cdc93a69798782ea9b72d70dd7ca0fde8293b656d2b3530cd2c30a51e5352752d04a8a742b7201"
    }
   },
   {
