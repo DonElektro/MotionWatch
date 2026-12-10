@@ -10,7 +10,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1854 Zeilen
+### `000_kopf_aenderungen.py` · 1855 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 
 ### `010_grundlagen.py` · 149 Zeilen
@@ -1927,7 +1927,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - nutzt: 639zzzzk_claude_werkzeuge (_ccf_mkdirs, ccf_act, ccf_bin, ccf_confirm …); 639zzc_datentausch (_tz_load, tausch_clean_name, tausch_delete, tausch_ext); 639zzzzk_claude_chat (cc_ask, cc_call, cc_delete); 639zzzzk_blinki_zzz_steuern (bks_phrase_say)
 - genutzt von: 1 Teilen
 
-### `639zzzzk_claude_zz_gesicht.py` · 707 Zeilen
+### `639zzzzk_claude_zz_gesicht.py` · 710 Zeilen
 «Chatten mit Claude» als sprechendes Gesicht (nur Handy / Browser): Umschalter 🙂 ⇄ 💬 im Chat-Kopf, Bildschirm-Roboter (v3: Rahmen, Bildschirm, Antennen-Lampe, Seitenlichter, Ober- / Unterlider, bewegliche Brauen), 19 Gefühle aus einer Wertetabelle (Claude wählt sie mit einer Markierung am Antwortanfang, MoveEye entfernt sie), weiche Übergänge, Blinzeln, Equalizer-Mund beim Sprechen, Untertitel.
 - Funktionen: `ccg_mood`, `ccg_split`, `ccg_req_face`, `cc_messages`, `cc_ask`, `cc_job_view`, `cc_conv_view`, `ccv_units`, `cc_state`, `render_page`, `_help_ccg`, `ccg_selftest`
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_conv_view, cc_job_view, cc_messages …); 639zzzzk_claude_sprache (ccv_block, ccv_units)

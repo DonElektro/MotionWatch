@@ -23,6 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.66.3: Chat-Gesicht: Gesicht an / aus und Untertitel gelten jetzt pro Gerät
   * 4.66.2: Pi-Aufträge: erledigte Aufträge blenden sich von selbst aus (Einsendung des Pi-Claude)
   * 4.66.1: Werkstatt v6: neues 3D-Modell (Haube, Halter hinten) wird sofort geladen statt aus dem Browser-Speicher (Adresse mit
     Prüfsumme)
@@ -82,9 +83,6 @@ Features
     Neustart, Bericht auch bei Abbruch; Gehäuse v6 Beta-4 (Scheinwerfer-Halter Runde 11, Lochbild geschätzt)
   * 4.43.0: Videos von GitHub in «Für alle › 🎬 Videos › Gus / Robi», Eigennamen in der Spracherkennung (Whisper-Hinweis,
     Korrektur, Regel Namen.md), ↻ Drehen / ⇋ Spiegeln auf jeder Kamera-Karte
-  * 4.42.0: Claude Code auf dem Pi einrichten + Aufträge an den Pi-Claude (Code-Landkarte), Claude-Chat mit Kamera (nur auf
-    Frage), Aufnahmen, Erinnerungen, Radio und MoveEye steuern (Blinki-Rechteliste), Claude-Führer 🤖 auf jeder Seite (Weg zeigen
-    oder einstellen)
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -93,10 +91,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_66_2.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_66_3.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_66_2.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_66_2.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_66_3.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_66_3.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -143,7 +141,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.66.2"
+APP_VERSION = "4.66.3"
 
 
 def default_data_dir():
@@ -276,8 +274,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_66_2.zip"
-ZD_SHA256 = "fc8dfb4dc419c6675b5fcce338971f9d886344af05ac5a8c7475941d9ddee378"
+ZD_FILE = "moveeye_daten_4_66_3.zip"
+ZD_SHA256 = "e7e04dba983d9c0cf271a689f1b1c7ba8da4b7a2f2e0e9c6449f6250fd44a11c"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51825,7 +51823,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.66.2")
+		self.root.title("MoveEye 4.66.3")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52212,7 +52210,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.66.2 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.66.3 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -104986,6 +104984,8 @@ zd_exec(CLAUDE_REGELN_PY, '639zzzzk_claude_z_regeln.py')
 CLAUDE_FACE_JS = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_FACE_JS', "")
 CLAUDE_GESICHT_PY = _zd('639zzzzk_claude_zz_gesicht/CLAUDE_GESICHT_PY', "")
 zd_exec(CLAUDE_GESICHT_PY, '639zzzzk_claude_zz_gesicht.py')
+
+WEB_UI_LOCAL.update({"mw-cc-face", "mw-cc-face-sub", "mw-cc-face-rd"})
 
 
 

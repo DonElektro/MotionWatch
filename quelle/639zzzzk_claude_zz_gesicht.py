@@ -1,8 +1,8 @@
 #@ MoveEye – Teil 639zzzzk_claude_zz_gesicht: «Chatten mit Claude» als sprechendes Gesicht (nur Handy / Browser): Umschalter 🙂 ⇄ 💬 im Chat-Kopf, Bildschirm-Roboter (v3: Rahmen, Bildschirm, Antennen-Lampe, Seitenlichter, Ober- / Unterlider, bewegliche Brauen), 19 Gefühle aus einer Wertetabelle (Claude wählt sie mit einer Markierung am Antwortanfang, MoveEye entfernt sie), weiche Übergänge, Blinzeln, Equalizer-Mund beim Sprechen, Untertitel. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 04.12.2026 23:50, Skizzen 05.12.2026, Vorschlag A; zum Bauen freigegeben 05.12.2026):
-#  Wo         nur die Seite /claude im Browser / am Handy: Knopf 🙂 im Kopf schaltet vom Chat zum Gesicht, 💬 zurück (pro Browser
-#             gemerkt, localStorage «mw-cc-face»). Nicht am Pi-Bildschirm, nicht im Simulator. Der Chat läuft darunter unverändert weiter
+#  Wo         nur die Seite /claude im Browser / am Handy: Knopf 🙂 im Kopf schaltet vom Chat zum Gesicht, 💬 zurück (pro Gerät
+#             gemerkt, localStorage «mw-cc-face», WEB_UI_LOCAL ab 4.66.3). Nicht am Pi-Bildschirm, nicht im Simulator. Der Chat läuft darunter unverändert weiter
 #             (dieselbe Eingabe-Leiste, dieselben Gespräche); das Gesicht liest nur, was die Seite schon hat.
 #  Aussehen   dunkelblaues Gehäuse #1b2333, Bildschirm #0d1320 mit Rand #4f8cff (abgerundet), Augen / Mund #7fd4ff als SVG, Antenne mit
 #             Kugel. Ausdrücke: fröhlich, nachdenklich, besorgt, überrascht, müde, spricht, stolz, verlegen (Wangen), lachend, verliebt
@@ -699,9 +699,12 @@ def ccg_selftest():
     assert v["text"] == "Schön." and v["face"] == "love" and v["n"] == 6
     assert ccv_units("[face:tired] Ich bin müde.", True, "de") == _ccv_units_ccg("Ich bin müde.", True, "de")
     assert "[face:happy]" in CC_FACE_SYS and all(m in CC_FACE_SYS for m in CCG_MOODS)
+    assert {"mw-cc-face", "mw-cc-face-sub", "mw-cc-face-rd"} <= WEB_UI_LOCAL, "face mode and subtitles per device (owner 10.12.2026)"
     return "mood tag only in the face mode, removed from the page / the voice, visible text only grows, 19 moods, texts, manual"
 
 
 SELFTEST_EXTRA.append(("Chat with Claude as a face: mood tag, page, texts (639zzzzk_claude_zz_gesicht)", ccg_selftest))
 '''
 zd_exec(CLAUDE_GESICHT_PY, '639zzzzk_claude_zz_gesicht.py')
+# Besitzer 10.12.2026 (4.66.3): Gesicht an / aus und Untertitel gelten pro Gerät, nicht pro Benutzer (ausserhalb des Literals: gilt auch ohne ZIP)
+WEB_UI_LOCAL.update({"mw-cc-face", "mw-cc-face-sub", "mw-cc-face-rd"})
