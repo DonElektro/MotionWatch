@@ -26,3 +26,7 @@ Nicht anfassen: Start-Logik, Budget, Einsendung, Schlüssel. Texte in de/en/fr/i
 - den vorhandenen Test für die Pi-Aufträge (`werkzeuge/pi_claude_*_test.py`, mit nachgestelltem GitHub) um einen Fall
   «erledigter Auftrag wird ausgeblendet, ‹Erledigte zeigen› zeigt ihn» ergänzen und laufen lassen.
 - Neue MoveEye-Nummer nach den Regeln (`bauen.py --neue-version "…"`). Grosse Tests laufen danach auf GitHub.
+
+## Ergebnis (MoveEye)
+
+- nicht fertig: Hier nicht fertig oder abgebrochen, auf GitHub aber fertig erledigt: Diese Karte wird jetzt auch ausgeblendet. heisst: endet mit , oder eine Einsendung dieses A · Einsendung `einsendung/2026-12-10_auftrag-2026-12-10_karten-erledigt-ausblenden` · Kosten $1.7080 · 10.12.2026 07:13

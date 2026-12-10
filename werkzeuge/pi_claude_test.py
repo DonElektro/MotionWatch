@@ -854,6 +854,36 @@ poll()
 ok(mem()["tasks"]["h-fehl2"].get("hid") == "moved" and hst("h-fehl2")["hidden"] and not hst("h-fehl")["hidden"] and hst("h-fehl2-b")["state"] == "new",
    "nicht fertig + Ordner nach erledigt/: beim Prüfen ausgeblendet, der neue Lauf «-b» ist neu")
 ok(all(not hst(n_)["hidden"] and hst(n_)["state"] == HX[n_] for n_ in ("h-fertig", "h-fehl", "h-abgel", "h-budget", "h-zeit", "h-geld", "h-neu")), "die übrigen unverändert")
+# owner 09.12.2026: cards of tasks that are already done hide themselves («Erledigte zeigen» = «N ausgeblendet · anzeigen» shows them)
+HE = {"h-erl": "done", "h-erl-f": "failed", "h-erl-n": "failed", "h-erl-a": "cancelled"}
+d_ = mem()
+for n_, s_ in HE.items():
+    tx_ = "# Auftrag: %s\n- **Budget USD:** 1\n" % n_
+    GH.tasks[n_] = tx_
+    d_["tasks"][n_] = {"state": s_, "t_end": now_, "t_seen": now_, "title": n_.upper(), "sha": hashlib.sha1(tx_.encode()).hexdigest(), "text": tx_, "budget": 1.0}
+ns["pa_mem_put"](d_)
+nh0 = st()["nhid"]
+ok(all(not hst(n_)["hidden"] for n_ in HE), "erledigte Karten: vor dem Prüfen sichtbar")
+GH.tasks.pop("h-erl"); GH.erledigt["h-erl"] = "# Auftrag: h-erl\n\n## Ergebnis (MoveEye)\n\n- fertig · Einsendung `einsendung/x`\n"   # «done», merged
+GH.subs["2026-12-09_auftrag-h-erl-f"] = "# Einsendung: auftrag-h-erl-f\n\n- **Ergebnis:** fertig\n"           # failed here, done by a later run
+GH.subs["2026-12-09_auftrag-h-erl-n"] = "# Einsendung: auftrag-h-erl-n\n\n- **Ergebnis:** nicht fertig: x\n"   # only a «nicht fertig»
+GH.erledigt["h-erl-a"] = "# Auftrag: h-erl-a\n\n## Ergebnis (MoveEye)\n\n- fertig · Einsendung `einsendung/y`\n"   # cancelled here, done on main
+poll()
+ok(mem()["tasks"]["h-erl"].get("hid") == "moved" and hst("h-erl")["hidden"], "«fertig» + Ordner in erledigt/ auf main: sofort ausgeblendet (nicht erst nach 24 h)")
+ok(mem()["tasks"]["h-erl-f"].get("hid") == "erledigt" and hst("h-erl-f")["hidden"], "nicht fertig hier, aber fertige Einsendung auf GitHub: ausgeblendet")
+ok(mem()["tasks"]["h-erl-a"].get("hid") == "erledigt" and hst("h-erl-a")["hidden"], "abgebrochen hier, auf main fertig erledigt: ausgeblendet")
+ok(not hst("h-erl-n")["hidden"] and hst("h-erl-n")["state"] == "failed", "nur «nicht fertig» eingesandt: bleibt sichtbar")
+ok(all(not hst(n_)["hidden"] and hst(n_)["state"] == HX[n_] for n_ in ("h-fertig", "h-fehl", "h-abgel", "h-budget", "h-zeit", "h-geld", "h-neu")),
+   "laufende, wartende, abgelehnte: wie vorher sichtbar")
+r = st()
+ok(r["nhid"] == nh0 + 3 and r["t"]["nhid_t"] == "%d ausgeblendet" % r["nhid"] and r["t"]["show"] == "anzeigen",
+   "«N ausgeblendet · anzeigen» zählt die erledigten (%s)" % r["t"]["nhid_t"])
+shown = [k["name"] for k in r["tasks"] if k["hidden"]]                         # what «anzeigen» shows (the page keeps hidden ones in the list)
+ok(all(n_ in shown for n_ in ("h-erl", "h-erl-f", "h-erl-a")) and all(k["title"] for k in r["tasks"] if k["name"] in shown), "«anzeigen» zeigt die erledigten wieder")
+ok(mem()["tasks"]["h-erl"]["state"] == "done" and "h-erl" in mem()["seen"], "nichts gelöscht: Auftrag bleibt im Speicher, nicht «neu»")
+nq0 = len(GH.reqs)
+poll()
+ok(mem()["tasks"]["h-erl-n"].get("t_hchk") and not [q for q in GH.reqs[nq0:] if "auftrag-h-erl-n" in q["p"]], "schon geprüft: nicht bei jedem Prüfen wieder gefragt")
 # «🧹 Hide finished»: only the finished ones
 r = ns["pc_api"]({"action": "hide_done"}, "de")
 ok(r["ok"] and "Erledigte ausgeblendet" in r["msg"] and r["nend"] == 0 and all(hst(n_)["hidden"] for n_ in ("h-fertig", "h-fehl", "h-abgel")),
