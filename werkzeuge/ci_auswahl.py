@@ -24,7 +24,7 @@ THEMA_GD); es laufen nur die Tests, deren Themen (Spalte 4 von ci_tests.txt) bet
   Änderung an den CI-Dateien      -> alles
   eine Datei ohne sichere Zuordnung zu einem Thema -> alles
   Kern-Teile von quelle/ (KERN_QUELLE, z. B. 010 020 410 450 500 550 640 - von vielen Teilen gebraucht) -> alles
-  gebaute Datei, moveeye_daten_*.zip, LANDKARTE.md, Ergebnisse / Notizen -> allein nichts (ändern sich bei jeder quelle-Änderung mit)
+  gebaute Datei, moveeye_daten_*.zip, LANDKARTE.md, quelle/THEMEN.md, Ergebnisse / Notizen -> allein nichts (ändern sich bei jeder quelle-Änderung mit)
   derselbe Commit läuft schon auf main -> nur die Grundprüfungen (der Lauf auf main prüft alles)
 
 Daraus: Web-Gruppen (nur die mit mindestens einem Test der Themen; in der Gruppe überspringt ci_lauf.py die anderen Tests mit
@@ -61,7 +61,7 @@ IMMER_ALLES_ZWEIGE = ["refs/heads/main", "refs/heads/integration", "refs/heads/r
 # ---- path classes (fnmatch, «*» also crosses «/») -----------------------------------------------------------------------
 CI_DATEIEN = [".github/workflows/ci.yml", "werkzeuge/ci_*"]
 # alone they trigger nothing (the built file, its data and the map change with every change in quelle/)
-NICHTS = ["webcam_bewegung_*.py", "moveeye_daten_*.zip", "LANDKARTE.md", "pruefstand/VERLAUF.md", "pruefstand/ergebnisse/*",
+NICHTS = ["webcam_bewegung_*.py", "moveeye_daten_*.zip", "LANDKARTE.md", "quelle/THEMEN.md", "pruefstand/VERLAUF.md", "pruefstand/ergebnisse/*",
           "feedback/*", "eingang/*", "auftraege/*", "CLAUDE_PI.md", "ki_training/*", "README.md",
           ".github/workflows/*"]                             # other workflows (ci.yml is caught before)
 # Pi-Dienst (MoveEye unter echtem systemd wie auf dem Pi): parts for start, settings file, autostart / service, self-healing
