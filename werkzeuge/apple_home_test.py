@@ -688,6 +688,10 @@ def teil_a(datei):
     print("A9) ohne Rechte → Befehle; Deinstallieren nur das Eigene", flush=True)
     fk.deny = True
     code, j = api("admin", {"action": "retry"})
+    t_ = time.time()                                       # «retry» runs in the background: wait for the state, not one read
+    while j.get("state") == "busy" and time.time() - t_ < 30:     # (CI 10.12.2026: «busy 0» under load)
+        time.sleep(0.3)
+        code, j = api("admin")
     ok(j.get("state") == "err" and len(j.get("cmds") or []) >= 6, f"sudo will ein Passwort → Befehle: {j.get('state')} {len(j.get('cmds') or [])}")
     pend = os.path.join(ns["DATA_DIR"], "homekit", "config.pending.json")
     cmds = "\n".join(j.get("cmds") or [])
