@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-10 09:49",
+ "generated": "2026-12-10 11:04",
  "versions": [
   {
-   "version": "4.66.2",
-   "file": "webcam_bewegung_4_66_2.py",
+   "version": "4.66.3",
+   "file": "webcam_bewegung_4_66_3.py",
    "url": "",
-   "sha256": "33e4e21d0a18a8be665b1f1ddd00dd369307e7256d796d504d2cfaafc57a0dc5",
-   "date": "2026-12-10 09:49",
-   "notes": "Pi-Aufträge: erledigte Aufträge blenden sich von selbst aus (Einsendung des Pi-Claude)",
-   "size": 4031728,
-   "sig": "4e2989ddda8a9b893fcd810a5413feff7c746c9e2a42558754ecd3b6655920c5c4545d05a858d993b2f375e665cfb928e7bd2a48f380ae702ca6745058d2290a",
+   "sha256": "c05d45d2fa33ef016437e38de3a021f33b2c396f39c5d40f84772379a1c010b6",
+   "date": "2026-12-10 11:04",
+   "notes": "Chat-Gesicht: Gesicht an / aus und Untertitel gelten jetzt pro Gerät",
+   "size": 4031603,
+   "sig": "ef816e22908e2a8017f8a6cbd65d4e7f08856fe96a0bb1d8f6ced9b0483597080a870b366292229dfefcc094d67e20fcd62ea923a0ddfeb8df801109fb16f20c",
    "data": {
-    "file": "moveeye_daten_4_66_2.zip",
+    "file": "moveeye_daten_4_66_3.zip",
     "url": "",
-    "sha256": "fc8dfb4dc419c6675b5fcce338971f9d886344af05ac5a8c7475941d9ddee378",
-    "size": 21740049,
-    "sig": "b1b254d97f2cff51f0cc8b616571d2307e4d418ba79099cf1ed47d94fe6d01e75b90b3288d7cb4585dae17532cdb02276c5eec5e6384bbaf6322d0e778be890d"
+    "sha256": "e7e04dba983d9c0cf271a689f1b1c7ba8da4b7a2f2e0e9c6449f6250fd44a11c",
+    "size": 21740261,
+    "sig": "42456f31696a9b2d1f2c666f91af0633e15cc289d4e450ee259dfce83a1df542c7c0b5db9b512d3a9b72e48d4a2cb0ea00225abb2c8914cebf9b5d29c2388b00"
    }
   },
   {
