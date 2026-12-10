@@ -12,7 +12,7 @@ A) ohne Browser: das v6-Modell (glb + Modell-Daten) hat die vier Halter als eige
    Kabelbinder 2,5 mm (Preise geschätzt), Hinweis «nicht nachgemessen»; das Beta-ZIP enthält die neuen Dateien, die Einträge
    von geh6-beta-6 sind unverändert (Unterteil 01 Byte für Byte), neuer Tag gleich in erwartet.json; Gehäuse-Nummer 6.3.0;
    Selbsttest 639wd; MoveEye bettet die Halter ein (GEH6_M3).
-B) Browser (Playwright, Handy 390 × 844 und PC): v6 wählen – die vier Halter sind ohne Knopf sichtbar, Schritt 20 zeigt sie,
+B) Browser (Playwright, Handy 390 × 844 und PC): v6 wählen – die vier Halter sind ohne Knopf sichtbar, ihr Montage-Schritt (ab Gehäuse 6.3.1 Schritt 3) zeigt sie,
    keine JS-Fehler. Bilder (Handy) nach --bilder.
 Simulator: werkzeuge/werkstatt_klebehalter_test.gd (Job «Simulator · …»).
 """

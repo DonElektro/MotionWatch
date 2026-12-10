@@ -100,6 +100,29 @@ GEH6_TX = {   # English key: (de, fr, it, rm)
                                                  "Mostrare o nascondere il cappuccio di trasporto (34, 35)", "Mussar u zuppentar la chapitscha da transport (34, 35)"),
     "Show or hide the holder (rear, 37)": ("Halter (hinten, 37) ein- oder ausblenden", "Afficher ou masquer le support (arrière, 37)",
                                            "Mostrare o nascondere il supporto (posteriore, 37)", "Mussar u zuppentar il tegnider (davos, 37)"),
+    # real-werkstatt-mehrfach (Besitzer 10.12.2026): several parts selected (tap = add / remove), only the selection, groups
+    "Selection": ("Auswahl", "Sélection", "Selezione", "Selecziun"),
+    "Only the selection": ("Nur Auswahl", "Seulement la sélection", "Solo la selezione", "Mo la selecziun"),
+    "Clear the selection": ("Auswahl leeren", "Vider la sélection", "Svuotare la selezione", "Svidar la selecziun"),
+    "%d parts selected": ("%d Teile ausgewählt", "%d pièces sélectionnées", "%d pezzi selezionati", "%d parts tschernidas"),
+    "Nothing selected – tap parts in 3D, tick them in the list or choose a group.": (
+        "Nichts ausgewählt – Teile im 3D antippen, in der Liste ankreuzen oder eine Gruppe wählen.",
+        "Rien de sélectionné – toucher des pièces en 3D, les cocher dans la liste ou choisir un groupe.",
+        "Nulla selezionato – tocca i pezzi in 3D, spuntali nell'elenco o scegli un gruppo.",
+        "Nagut tschernì – tutgar parts en 3D, las marcar en la glista u tscherner ina gruppa."),
+    "Tap = add / remove · double-tap = only this part": ("Antippen = dazu / weg · Doppeltipp = nur dieses Teil",
+        "Toucher = ajouter / retirer · toucher deux fois = seulement cette pièce", "Toccare = aggiungere / togliere · doppio tocco = solo questo pezzo",
+        "Tutgar = agiuntar / allontanar · tutgar duas giadas = mo questa part"),
+    "Select all parts of this group (again = remove them)": ("Alle Teile dieser Gruppe auswählen (nochmals = wieder weg)",
+        "Sélectionner toutes les pièces de ce groupe (encore = les retirer)", "Selezionare tutti i pezzi di questo gruppo (di nuovo = toglierli)",
+        "Tscherner tut las parts da questa gruppa (anc ina giada = allontanar)"),
+    "Tick parts": ("Teile ankreuzen", "Cocher des pièces", "Spuntare i pezzi", "Marcar parts"),
+    "Adhesive holders": ("Klebehalter", "Supports collés", "Supporti incollati", "Tegnaders encollads"),
+    "Base parts": ("Sockel", "Socle", "Base", "Sochel"),
+    "Pan parts": ("Drehteil", "Partie pivotante", "Parte girevole", "Part da rotar"),
+    "Head parts": ("Kopf", "Tête", "Testa", "Chau"),
+    "Printed parts": ("Druckteile", "Pièces imprimées", "Pezzi stampati", "Parts stampadas"),
+    "Bought parts": ("Zukaufteile", "Pièces achetées", "Pezzi acquistati", "Parts cumpradas"),
     "Print part": ("Druckteil", "Pièce imprimée", "Pezzo stampato", "Part stampada"),
     "STL (this part)": ("STL (dieses Teil)", "STL (cette pièce)", "STL (questo pezzo)", "STL (questa part)"),
     "The v6 model comes from GitHub the first time – no connection? The lists work without it.": (
@@ -286,7 +309,13 @@ GEH6_CSS = (".g6{display:none}body.v6 .g6{display:block}body.v6 .g5,body.v6 #g-v
             ".tag.b6{background:#d97706;color:#fff;font-weight:700}#g-case{margin:6px 0 2px}"
             ".g6 a.big{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;margin:4px 0}"
             ".g6 code{font-size:11px;overflow-wrap:anywhere;color:var(--mut)}.g6 .fl{display:block;margin:3px 0;overflow-wrap:anywhere}"
-            "ol.gs li.c6 .tx{cursor:pointer}\n")
+            "ol.gs li.c6 .tx{cursor:pointer}"
+            "#v6-ms{display:none}body.v6 #v6-ms{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;flex-basis:100%;min-width:0;"
+            "border-top:1px solid var(--line);padding-top:8px}#v6-ms .ms6h{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}"
+            "#v6-ms>.mut{flex-basis:100%;font-size:12px}#v6-ml{flex-basis:100%}#v6-ml summary{cursor:pointer;padding:4px 0}"
+            "#v6-ms .seg button:disabled{opacity:.45}"
+            "#v6-ml .ml6{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 12px;max-height:260px;overflow:auto;padding:4px 2px}"
+            "#v6-ml label{font-size:13px;align-items:flex-start;overflow-wrap:anywhere}input.ck6{width:18px;height:18px;flex:0 0 auto;margin:1px 0}\n")
 if "#g6-warn" not in GEH_PAGE:
     GEH_PAGE = GEH_PAGE.replace("</style></head>", GEH6_CSS + "</style></head>", 1)
 if "/*GEH6*/" not in GEH_PAGE:
@@ -302,6 +331,7 @@ if (!S || GEH_OFF) return;                               // the offline file has
 Object.assign(I18N.de, S.de);
 const D = S.beta, PIN = S.pin, E6 = {}; (S.m3.teile || []).forEach(e => E6[e.id] = e);
 B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";
+B.ms6 = []; B.only6 = false; B.ml6 = false;               // real-werkstatt-mehrfach: the selection (ids, in order) and «Only the selection»
 B.tg6 = {haube: false, halterung: false};                 // real-haube-v6: «Haube» / «Halterung» - both off when the page opens          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
 B.v6 = !!S.std;                                           // mw-v6standard: bau.json «gehaeuse_standard» = v6 -> v6 ab Werk
 try {                                                     // F7 (Besitzer 08.12.2026): a remembered 5.4 switches ONCE to v6,
@@ -335,7 +365,7 @@ function g6Choice() {
 }
 function g6Set(on) {
   if (S.nur && !on) return;                                // 08.12.2026: 5.4 is not offered any more
-  B.v6 = !!on; B.sel6 = ""; B.step6 = 0; B.solo6 = "";
+  B.v6 = !!on; B.sel6 = ""; B.step6 = 0; B.solo6 = ""; B.ms6 = []; B.only6 = false;
   try { localStorage.setItem("mwbau-geh", on ? "v6" : "v5"); } catch (e) {}
   if (on && B.mode) bv("mode", [""]);                    // 639wc: back to the whole model
   gRender(); bv("v6");
@@ -364,8 +394,8 @@ function partRow(p, withDl) {
 }
 function g6Parts() {
   const c = card("p-teile", "g6-teile"); c.appendChild(el("h2", "", V6T("Print parts v6", "Print parts v6 beta")));
-  const tb = el("table", "gb"), hd = el("tr"); [t("No."), t("Part"), t("pcs"), t("Material"), ""].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
-  (D.teile || []).forEach(p => { const [tr, nm, c3] = partRow(p, false); tr.append(el("td", "q", p.nr), nm, el("td", "q", "× " + p.stueck), el("td", "q", p.material), c3); tb.appendChild(tr); });
+  const tb = el("table", "gb"), hd = el("tr"); ["✓", t("No."), t("Part"), t("pcs"), t("Material"), ""].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
+  (D.teile || []).forEach(p => { const [tr, nm, c3] = partRow(p, false), ck = el("td", "q"); ck.appendChild(g6Tick(p.modell)); tr.append(ck, el("td", "q", p.nr), nm, el("td", "q", "× " + p.stueck), el("td", "q", p.material), c3); tb.appendChild(tr); });
   c.appendChild(tb); c.appendChild(el("div", "mut", gx(D.ersetzt_nicht)));
 }
 function g6Buy() {
@@ -433,13 +463,68 @@ function g6Steps() {
     ol.appendChild(li); });
   c.appendChild(ol);
 }
-function g6Select(id) { B.sel6 = id || ""; B.step6 = 0; B.solo6 = ""; g6Ui(); gInfo(); bv("paint"); }
+// real-werkstatt-mehrfach (Besitzer 10.12.2026): «mehrere Teile anwählen können um mir nur die Teile anzeigen lassen» - tap in 3D,
+// tick in the parts list or a group button = add / remove; the selected parts light up blue; «Only the selection» shows only them,
+// «Clear the selection» empties it. B.sel6 = the part of the card (the last one added), always in B.ms6. The same as werkstatt_v6.gd.
+const GR6 = (S.grp_sel || []);                             // [{id, name (English key), teile}] from the model data (geh6_gruppen)
+const inSel = id => B.ms6.includes(id);
+function g6Changed() { if (!B.ms6.length) B.only6 = false; if (B.sel6 && !inSel(B.sel6)) B.sel6 = B.ms6.length ? B.ms6[B.ms6.length - 1] : ""; g6Ui(); g6Ticks(); gInfo(); bv("paint"); }
+function g6Select(id) {                                   // from a list («Show the part in 3D») or BV.api.select6: add it (empty = clear)
+  B.step6 = 0; B.solo6 = "";
+  if (!id) { B.ms6 = []; B.sel6 = ""; } else { if (!inSel(id)) B.ms6.push(id); B.sel6 = id; }
+  g6Changed();
+}
+function g6Toggle(id, keep) {                             // a tap in 3D / a tick: add or remove (keep = only add, the second tap of a double-tap)
+  if (!id) { B.sel6 = ""; B.step6 = 0; g6Ui(); gInfo(); bv("paint"); return; }   // a tap beside the model: only the card, the selection stays
+  const i = B.ms6.indexOf(id);
+  if (i >= 0 && !keep) { B.ms6.splice(i, 1); B.sel6 = B.ms6.length ? B.ms6[B.ms6.length - 1] : ""; }
+  else { if (i < 0) B.ms6.push(id); B.sel6 = id; }
+  B.step6 = 0; g6Changed();
+}
+function g6Clear() { B.ms6 = []; B.sel6 = ""; B.only6 = false; g6Changed(); }
+function g6Only(on) { B.only6 = !!on && B.ms6.length > 0; g6Changed(); }
+function g6Group(k) {                                     // all of the group selected -> remove them, else add the missing ones
+  const g = GR6.find(x => x.id === k); if (!g) return;
+  const all = g.teile.every(inSel);
+  if (all) B.ms6 = B.ms6.filter(i => !g.teile.includes(i)); else g.teile.forEach(i => { if (!inSel(i)) B.ms6.push(i); });
+  if (!all) B.sel6 = ""; B.step6 = 0; g6Changed();
+}
+function g6Tick(id) {
+  const ck = el("input"); ck.type = "checkbox"; ck.className = "ck6"; ck.dataset.id = id; ck.checked = inSel(id); ck.title = pname(id);
+  ck.onchange = () => { if (ck.checked !== inSel(id)) g6Toggle(id); }; return ck;
+}
+function g6Ticks() { document.querySelectorAll("input.ck6").forEach(c => { c.checked = inSel(c.dataset.id); }); }
+function g6MSel() {                                       // the bar «Selection» below the view controls
+  let bx = document.getElementById("v6-ms");
+  const ctl = document.getElementById("v3d-ctl"); if (!ctl) return;
+  if (!bx) { bx = el("div", "noprint"); bx.id = "v6-ms"; ctl.appendChild(bx); }
+  bx.textContent = ""; const dis = !!B.solo6;
+  const hd = el("div", "ms6h"); hd.append(el("b", "", t("Selection")), el("span", "mut", B.ms6.length ? fmt(t("%d parts selected"), B.ms6.length) : t("Nothing selected – tap parts in 3D, tick them in the list or choose a group.")));
+  hd.lastChild.id = "v6-ms-n"; bx.appendChild(hd);
+  const sg = el("span", "seg"); sg.id = "v6-ms-k";
+  const bo = el("button", B.only6 ? "on" : "", t("Only the selection")); bo.type = "button"; bo.id = "v6-only"; bo.setAttribute("aria-pressed", B.only6 ? "true" : "false");
+  bo.disabled = dis || !B.ms6.length; bo.onclick = () => g6Only(!B.only6);
+  const bc = el("button", "", t("Clear the selection")); bc.type = "button"; bc.id = "v6-clear"; bc.disabled = dis || !B.ms6.length; bc.onclick = g6Clear;
+  sg.append(bo, bc); bx.appendChild(sg);
+  const gg = el("span", "seg"); gg.id = "v6-gr"; gg.setAttribute("role", "group");
+  GR6.forEach(g => { const on = g.teile.length > 0 && g.teile.every(inSel), b = el("button", on ? "on" : "", t(g.name) + " · " + g.teile.length); b.type = "button"; b.id = "v6-gr-" + g.id;
+    b.title = t("Select all parts of this group (again = remove them)"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = dis; b.onclick = () => g6Group(g.id); gg.appendChild(b); });
+  bx.appendChild(gg);
+  const ml = el("details"); ml.id = "v6-ml"; ml.open = !!B.ml6; ml.appendChild(el("summary", "", "☑ " + t("Tick parts")));
+  ml.addEventListener("toggle", () => { B.ml6 = ml.open; });
+  const ls = el("div", "ml6");
+  const ids = (D.teile || []).map(p => p.modell).filter((x, i, a) => E6[x] && a.indexOf(x) === i).concat(Object.keys(E6).filter(x => !(D.teile || []).some(p => p.modell === x)));
+  ids.forEach(id => { const lb = el("label"); const ck = g6Tick(id); ck.disabled = dis; lb.append(ck, el("span", "", pname(id))); ls.appendChild(lb); });
+  ml.appendChild(ls); bx.appendChild(ml);
+  bx.appendChild(el("div", "mut", t("Tap = add / remove · double-tap = only this part")));
+}
 B.onSelect6 = id => { B.sel6 = id || ""; gInfo(); };
+B.onTap6 = (id, keep) => g6Toggle(id, keep);
 // mw-werkstatt-solo (02.12.2026): «Show only this part» (button or double-tap) - the other parts hidden, the camera frames the part,
 // it can be turned; «All parts» brings everything back. The same as 639wc for 5.4 and as werkstatt_v6.gd in the simulator.
 function g6Solo(id) {
   B.solo6 = id && E6[id] ? id : "";
-  if (B.solo6) { B.sel6 = B.solo6; B.step6 = 0; }
+  if (B.solo6) { B.sel6 = B.solo6; B.step6 = 0; if (!inSel(B.solo6)) B.ms6.push(B.solo6); }
   g6Ui(); gInfo(); bv("paint");
 }
 B.onSolo6 = id => g6Solo(id);
@@ -448,7 +533,7 @@ function g6Ui() {                                         // the button «All pa
   const w = document.getElementById("v-whole");
   if (w) { w.hidden = !B.solo6; const ws = w.querySelector("span"); if (ws) { ws.dataset.i18n = "All parts"; ws.textContent = t("All parts"); } }
   ["v-exp", "v-xray", "v-inner"].forEach(i => { const e = document.getElementById(i); if (e) e.disabled = !!B.solo6; });
-  g6Toggles();
+  g6Toggles(); g6MSel();
 }
 // real-haube-v6 (Besitzer 09.12.2026): «In der Werkstatt von MoveEye möchte ich die Haube und auch die Halterung separat ein und
 // ausblenden lassen können in der Übersicht» - two toggle buttons «Haube» and «Halterung» next to the view controls (like the
@@ -486,9 +571,12 @@ function g6Info() {
   }
   if (B.step6) { const s = D.schritte[B.step6 - 1]; box.appendChild(el("b", "", fmt(t("Step %d – %s"), s.nr, gx(s.titel)))); box.appendChild(el("div", "mut", gx(s.text)));
     box.appendChild(el("div", "", s.teile.map(pname).join(" · "))); return; }
-  if (!B.sel6) { box.appendChild(el("span", "mut", t("Tap a part – or choose a step of the assembly."))); return; }
+  if (!B.sel6) {
+    if (B.ms6.length) { box.appendChild(el("b", "", t("Selection") + " · " + fmt(t("%d parts selected"), B.ms6.length))); box.appendChild(el("div", "mut", B.ms6.map(pname).join(" · "))); return; }
+    box.appendChild(el("span", "mut", t("Tap a part – or choose a step of the assembly."))); return; }
   const p = (D.teile || []).find(x => x.modell === B.sel6);
   box.appendChild(el("b", "", pname(B.sel6)));
+  if (B.ms6.length > 1) box.appendChild(el("div", "mut", t("Selection") + " · " + fmt(t("%d parts selected"), B.ms6.length)));
   if (!p) { box.appendChild(el("div", "mut", t("Bought part – only to look at"))); }
   else {
     box.appendChild(el("div", "", t("Print part") + " · × " + p.stueck + " · " + t("Material") + ": " + p.material + " · " + t("Infill") + " " + p.fuellung + " · " + t("Supports") + ": " + (p.stuetzen ? "✓" : t("none"))));
@@ -516,6 +604,7 @@ const _gI = gInfo;
 gInfo = function () { if (B.v6) g6Info(); else _gI(); };
 B.onSelect = id => { G.sel = id || ""; B.sel = G.sel; gInfo(); };
 window.g6Set = g6Set; window.g6Select = g6Select; window.g6Solo = g6Solo;
+window.g6Toggle = g6Toggle; window.g6Clear = g6Clear; window.g6Only = g6Only; window.g6Group = g6Group;
 try { gRender(); } catch (e) { console.error(e); }
 if (B.v6) setTimeout(() => bv("v6"), 0);
 })();
@@ -530,7 +619,7 @@ const TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich
 for (const k in TG6) TG6[k].forEach(i => TGP[i] = k);
 (M6.teile || []).forEach(e => E6[e.id] = e);
 const bench0 = bench.position.y;
-let l6 = 0, solo6 = "";                                   // solo6: the part the camera frames (mw-werkstatt-solo)
+let l6 = 0, solo6 = "", only6 = 0;                        // solo6: the part the camera frames (mw-werkstatt-solo); only6: «Only the selection» framed
 function load6() {
   if ((l6 && l6 !== 3) || !S6) return; l6 = 1; msg.textContent = t("Loading 3D …");
   new GLTFLoader().load("/build/gehaeuse_v6_beta.glb?v=" + encodeURIComponent(S6.glb || ""), g => {   // 4.66.1: ?v=SHA-256 – a new model is never shown from the browser cache
@@ -547,28 +636,44 @@ function frame6() {                                      // the camera frames th
   const v = cam.fov * Math.PI / 180, fit = Math.min(v, 2 * Math.atan(Math.tan(v / 2) * (cam.aspect || 1)));   // phone upright: the width
   view(145, 24, r / Math.sin(fit / 2) * 1.1, c);
 }
+function frameSel() {                                    // real-werkstatt-mehrfach: the camera frames the selected parts together
+  const b = new THREE.Box3(); let n = 0;
+  (B.ms6 || []).forEach(id => { const m = P6[id]; if (m && m.visible) { m.updateMatrixWorld(true); b.expandByObject(m); n++; } });
+  if (!n) return;
+  const c = b.getCenter(new THREE.Vector3()), r = Math.max(0.006, b.getSize(new THREE.Vector3()).length() / 2);
+  ctl.minDistance = Math.max(0.008, Math.min(0.12, r * 0.5)); cam.near = Math.max(0.0005, Math.min(0.01, r / 60)); cam.updateProjectionMatrix();
+  const v = cam.fov * Math.PI / 180, fit = Math.min(v, 2 * Math.atan(Math.tan(v / 2) * (cam.aspect || 1)));
+  view(145, 22, r / Math.sin(fit / 2) * 1.1, c);
+}
 function paint6() {
   g6.visible = true; for (const id in parts) parts[id].mesh.visible = false;
   bench.position.y = -(M6.kippachse_ueber_boden_m || 0.14) - 0.0005;
   const cur = ((S6.beta.schritte || [])[B.step6 - 1] || {}).teile || [], solo = B.solo6 && P6[B.solo6] ? B.solo6 : "";
-  bench.visible = !solo;
+  const ms = B.ms6 || [], only = !!B.only6 && ms.some(i => P6[i]);   // real-werkstatt-mehrfach: the selection (blue), «Only the selection»
+  bench.visible = !solo && !only;
   for (const id in P6) {
     if (solo) {                                           // only this part, where it is built in, without explosion
       const m = P6[id], mat = m.material; m.visible = id === solo; m.position.set(0, 0, 0);
       mat.transparent = false; mat.opacity = 1; mat.depthWrite = true; mat.emissive.set(0x000000); mat.emissiveIntensity = 0; continue;
     }
-    const m = P6[id], e = E6[id] || {}, ex = e.explosion || [0, 0, 0], on = cur.includes(id), k = B.explode;
-    m.visible = (!!e.druck || B.inner || on) && (!TGP[id] || !!(B.tg6 || {})[TGP[id]] || on || id === B.sel6);   // hood / holder: only with their button (or in the step, chosen)
+    const m = P6[id], e = E6[id] || {}, ex = e.explosion || [0, 0, 0], on = cur.includes(id), k = B.explode, ins = ms.includes(id) || id === B.sel6;
+    m.visible = only ? ins : ins || ((!!e.druck || B.inner || on) && (!TGP[id] || !!(B.tg6 || {})[TGP[id]] || on));   // hood / holder: only with their button (or in the step, selected)
     m.position.set(ex[0] * k, ex[1] * k, ex[2] * k);
-    const see = B.xray && e.druck && !on, mat = m.material;
+    const see = B.xray && e.druck && !on && !ins, mat = m.material;
     mat.transparent = see; mat.opacity = see ? DRUCK_ALPHA : 1; mat.depthWrite = !see;
-    const hi = id === B.sel6 || on;
-    mat.emissive.set(hi ? (id === B.sel6 ? 0x3b82f6 : 0xf59a4a) : 0x000000); mat.emissiveIntensity = hi ? (id === B.sel6 ? 0.55 : 0.45) : 0;
+    const hi = ins || on;
+    mat.emissive.set(hi ? (ins ? 0x3b82f6 : 0xf59a4a) : 0x000000); mat.emissiveIntensity = hi ? (ins ? 0.55 : 0.45) : 0;
   }
-  if (solo !== solo6) {                                   // in: frame the part; out: the whole model as before
+  if (solo !== solo6) {                                   // in: frame the part; out: the whole model as before (or the selection)
     solo6 = solo;
     if (solo) { frame6(); return; }
-    ctl.minDistance = 0.12; cam.near = 0.01; cam.updateProjectionMatrix(); view(145, 22, 0.56); return;
+    ctl.minDistance = 0.12; cam.near = 0.01; cam.updateProjectionMatrix(); only6 = only ? 1 : 0;
+    if (only) frameSel(); else view(145, 22, 0.56); return;
+  }
+  if (!solo && (only ? 1 : 0) !== only6) {               // «Only the selection» on: frame the selected parts; off: the whole model
+    only6 = only ? 1 : 0;
+    ctl.minDistance = 0.12; cam.near = 0.01; cam.updateProjectionMatrix();
+    if (only) frameSel(); else view(145, 22, 0.56); return;
   }
   render();
 }
@@ -581,7 +686,7 @@ paint = function () {
     bench.visible = true;
     if (l6 !== 3) load6(); g6.visible = false; for (const id in parts) parts[id].mesh.visible = false; render(); return;
   }
-  if (solo6) { solo6 = ""; B.solo6 = ""; ctl.minDistance = 0.12; cam.near = 0.01; cam.updateProjectionMatrix(); }
+  if (solo6 || only6) { solo6 = ""; B.solo6 = ""; only6 = 0; ctl.minDistance = 0.12; cam.near = 0.01; cam.updateProjectionMatrix(); }
   g6.visible = false; bench.position.y = bench0; paint5();
 };
 renderer.domElement.addEventListener("pointerdown", e => { B._d6 = [e.clientX, e.clientY]; });
@@ -592,18 +697,24 @@ renderer.domElement.addEventListener("pointerup", ev => {
   rc.setFromCamera(new THREE.Vector2((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), cam);
   let hits = rc.intersectObjects(Object.values(P6).filter(m => m.visible), false);
   if (B.xray) { const inner = hits.filter(h => !(E6[h.object.name] || {}).druck); if (inner.length) hits = inner; }
-  B.sel6 = hits.length ? hits[0].object.name : ""; B.step6 = 0;
-  B.onSelect6 && B.onSelect6(B.sel6); paint();
+  const id = hits.length ? hits[0].object.name : "";
   const now = performance.now(), lt = B._lt6;               // mw-werkstatt-solo: a second tap on the same part = only this part
-  if (B.sel6 && lt && lt[1] === B.sel6 && now - lt[0] < 450) { B._lt6 = null; if (B.onSolo6) B.onSolo6(B.sel6); } else B._lt6 = [now, B.sel6];
+  if (id && lt && lt[1] === id && now - lt[0] < 450) {      // (the first tap removed it again: keep it in the selection)
+    B._lt6 = null; if (B.onTap6) B.onTap6(id, true); if (B.onSolo6) B.onSolo6(id); return;
+  }
+  B._lt6 = [now, id];
+  if (B.onTap6) B.onTap6(id); else { B.sel6 = id; B.step6 = 0; B.onSelect6 && B.onSelect6(id); paint(); }   // real-werkstatt-mehrfach: tap = add / remove
 });
 B.api.paint = paint;
 B.api.v6 = () => { if (B.v6 && l6 === 3) l6 = 0; if (B.v6) view(145, 22, 0.56); else view(145, 24, 0.5); paint(); };
 B.api.v6info = () => ({tg: Object.assign({}, B.tg6 || {}), loaded: l6, parts: Object.keys(P6).length, visible: g6.visible ? Object.values(P6).filter(m => m.visible).map(m => m.name) : [],
-  v5visible: Object.values(parts).filter(p => p.mesh.visible).length, sel: B.sel6, step: B.step6, solo: solo6, dist: cam.position.distanceTo(ctl.target)});
+  v5visible: Object.values(parts).filter(p => p.mesh.visible).length, sel: B.sel6, step: B.step6, solo: solo6, dist: cam.position.distanceTo(ctl.target),
+  ms: (B.ms6 || []).slice(), only: !!B.only6, framed: only6,
+  blue: g6.visible ? Object.values(P6).filter(m => m.visible && m.material.emissiveIntensity > 0.5).map(m => m.name) : []});
 const _reset6 = B.api.reset;
-B.api.reset = () => { if (B.v6 && solo6) frame6(); else _reset6(); };
-B.api.select6 = id => { B.sel6 = id || ""; B.step6 = 0; B.onSelect6 && B.onSelect6(B.sel6); paint(); };
+B.api.reset = () => { if (B.v6 && solo6) frame6(); else if (B.v6 && only6) frameSel(); else _reset6(); };
+B.api.select6 = id => { if (window.g6Select) window.g6Select(id); else { B.sel6 = id || ""; B.step6 = 0; B.onSelect6 && B.onSelect6(B.sel6); paint(); } };
+B.api.toggle6 = id => { if (B.onTap6) B.onTap6(id); };
 }
 """
 
@@ -646,6 +757,33 @@ def geh6_pakete():
     return out
 
 
+# real-werkstatt-mehrfach (Besitzer 10.12.2026): the group buttons of the selection, only from the model data
+# (gehaeuse_v6_beta_modell.json: «gruppe» base / pan / tilt, «druck», the ids kleb_* = Klebehalter K1–K4); the parts with their own
+# button «Haube» / «Halterung» and the side holder (variant) are not in the big groups. The same as werkstatt_v6.gd gruppen().
+GEH6_UMSCHALT = ("haube", "stopfen", "halter_hinten", "halter")
+GEH6_GRUPPEN = (("kleb", "Adhesive holders"), ("base", "Base parts"), ("pan", "Pan parts"), ("tilt", "Head parts"),
+                ("druck", "Printed parts"), ("kauf", "Bought parts"))
+
+
+def geh6_gruppen(m3=None):
+    T_ = (m3 or GEH6_M3).get("teile") or []
+    def wer(k_, e_):
+        i_ = e_["id"]
+        if k_ == "kleb":
+            return i_.startswith("kleb_")
+        if i_ in GEH6_UMSCHALT:
+            return False
+        if k_ in ("base", "pan", "tilt"):
+            return e_.get("gruppe") == k_
+        return bool(e_.get("druck")) == (k_ == "druck")
+    out = []
+    for k_, n_ in GEH6_GRUPPEN:
+        ids_ = [e_["id"] for e_ in T_ if wer(k_, e_)]
+        if ids_:
+            out.append({"id": k_, "name": n_, "teile": ids_})
+    return out
+
+
 def geh6_std():
     """mw-v6standard: is v6 the standard case (bau.json «gehaeuse_standard», id «v6»)?"""
     return ((GEH_BAU.get("gehaeuse_standard") or {}).get("id") == "v6")
@@ -653,7 +791,7 @@ def geh6_std():
 
 def _geh_page_v6(*a, **k):                               # geh_page(off=…) (offline file) passes through; v6 stays out there
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "glb": str(GEH6_GLB["sha256"])[:16], "std": geh6_std(), "nur": geh6_nur(), "pak": geh6_pakete() if geh6_std() else [],
+    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "glb": str(GEH6_GLB["sha256"])[:16], "std": geh6_std(), "nur": geh6_nur(), "grp_sel": geh6_gruppen(), "pak": geh6_pakete() if geh6_std() else [],
             "grp6": (GEH_BAU.get("bom_gruppen") or {}).get("v6") or {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"},
             "de": {k_: DE.get(k_, k_) for k_ in GEH6_KEYS}}
     off = (a[0] if a else None) or k.get("off")
@@ -819,7 +957,25 @@ _HELP6_TG = {
     "rm": " Ils buttuns «Chapitscha» e «Tegnider» sper ils buttuns da la vista mussan u zuppentan la chapitscha da transport (34, 35; anc "
           "betg empruvada) ed il tegnider davos (37, standard) en 3D – cun avrir èn omadus deactivads. Il tegnider lateral (18) mussa la glista da las parts.",
 }
-_HELP6 = {L_: _HELP6[L_] + _HELP6_TG[L_] for L_ in _HELP6}
+# real-werkstatt-mehrfach (10.12.2026): several parts selected, only the selection
+_HELP6_MS = {
+    "de": " <b>Mehrere Teile:</b> jedes Antippen im 3D nimmt ein Teil in die Auswahl oder wieder heraus (blau markiert); ebenso die Häkchen "
+          "in der Teileliste und die Gruppen-Knöpfe (z. B. «Klebehalter», «Kopf»). «Nur Auswahl» zeigt nur die ausgewählten Teile, «Auswahl "
+          "leeren» hebt alles auf; Explosion und durchsichtig wirken weiter.",
+    "en": " <b>Several parts:</b> each tap in 3D adds a part to the selection or removes it again (marked blue); the same with the ticks in "
+          "the parts list and the group buttons (e.g. «Adhesive holders», «Head parts»). «Only the selection» shows only the selected parts, "
+          "«Clear the selection» removes everything; explode and see-through keep working.",
+    "fr": " <b>Plusieurs pièces :</b> chaque toucher en 3D ajoute une pièce à la sélection ou la retire (marquée en bleu) ; de même les coches "
+          "de la liste des pièces et les boutons de groupe (p. ex. «Supports collés», «Tête»). «Seulement la sélection» n'affiche que les "
+          "pièces sélectionnées, «Vider la sélection» annule tout ; l'éclatement et la transparence restent actifs.",
+    "it": " <b>Più pezzi:</b> ogni tocco in 3D aggiunge un pezzo alla selezione o lo toglie (segnato in blu); lo stesso con le spunte "
+          "nell'elenco dei pezzi e i pulsanti di gruppo (p. es. «Supporti incollati», «Testa»). «Solo la selezione» mostra solo i pezzi "
+          "selezionati, «Svuotare la selezione» annulla tutto; esploso e trasparenza continuano a funzionare.",
+    "rm": " <b>Pliras parts:</b> mintga tutgada en 3D prenda ina part en la selecziun u l'allontanescha puspè (marcada blau); il medem cun "
+          "ils marcs en la glista da las parts ed ils buttuns da gruppa (p. ex. «Tegnaders encollads», «Chau»). «Mo la selecziun» mussa mo "
+          "las parts tschernidas, «Svidar la selecziun» annullescha tut; explosiun e transparenza funcziunan vinavant.",
+}
+_HELP6 = {L_: _HELP6[L_] + _HELP6_TG[L_] + _HELP6_MS[L_] for L_ in _HELP6}
 
 
 def _help6(doc, lang):
@@ -862,6 +1018,10 @@ def geh6_selftest():
     ids = {e["id"] for e in GEH6_M3["teile"]}
     assert {"haube", "stopfen", "halter", "halter_hinten"} <= ids and 'TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}' in GEH6_3D, "toggles: hood + holder in the model"
     assert "B.tg6 = {haube: false, halterung: false}" in GEH6_JS and "v6-tg-" in GEH6_JS, "toggles off when the page opens"
+    _g = {g_["id"]: g_["teile"] for g_ in geh6_gruppen()}
+    assert _g.get("kleb") == ["kleb_mic", "kleb_usb", "kleb_pca", "kleb_pam"] and {"base", "pan", "tilt", "druck", "kauf"} <= set(_g), "selection groups"
+    assert not set(GEH6_UMSCHALT) & set(_g["druck"] + _g["base"]) and all(g_[1] in GEH6_TX for g_ in GEH6_GRUPPEN), "selection groups: toggles apart, texts"
+    assert "B.ms6 = []; B.only6 = false;" in GEH6_JS and "B.onTap6(id, true)" in GEH6_3D and "frameSel()" in GEH6_3D, "selection: several parts"
     assert '"/build/gehaeuse_v6_beta.glb?v=" + encodeURIComponent(S6.glb || "")' in GEH6_3D, "model URL carries the SHA-256 (browser cache)"
     assert {t_["modell"] for t_ in B["teile"]} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
     for k_ in GEH6_TX:
