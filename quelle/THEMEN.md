@@ -24,7 +24,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 8 | 10 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 36 | 28 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 6 | 5 |
-| [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 9 | 5 |
+| [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 9 | 6 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 6 | 6 |
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 7 |
@@ -834,6 +834,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema gehaeuse):
 - `werkzeuge/werkstatt_v6_test.py` (Gruppe daten-3) – «Bauen»: Gehäuse v6 neben 5.4 (Teil 639wd / 639vd) - Standard laut bau.json «gehaeuse_standard» (mw-v6standard: v6 ab Werk, 5.4 als ältere…
 - `werkzeuge/werkstatt_solo_test.py` (Gruppe daten-3) – «Bauen»: Teil allein zeigen (5.4 und v6 Beta, Teil 639wc / 639wd) - «Nur dieses Teil zeigen» und Doppeltipp: nur 1 Teil sichtbar, Kamera ra…
 - `werkzeuge/werkstatt_haube_test.py` (Gruppe daten-3) – «Bauen»: Knöpfe «Haube» und «Halterung» (Gehäuse v6, Teil 639wd, real-haube-v6 09.12.2026) - Modell mit Haube 34, Stopfen 35, Halter 18, Da…
+- `werkzeuge/werkstatt_klebehalter_test.py` (Gruppe daten-3) – «Bauen»: Klebehalter K1–K4 (Teile 38–41, Gehäuse 6.3.0, Teil 639wd / 639vd, Besitzer 10.12.2026) - Modell mit den vier Haltern im Unterteil…
 - `python3 werkzeuge/bausatz.py --sprachen de --unsigniert --aus /tmp/bausatz && l…` (Gruppe daten-3) – Selbstbau-Paket (bausatz.py, nur Deutsch, ohne Signaturprüfung)
 
 ## Thema update

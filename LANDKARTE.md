@@ -403,7 +403,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1863 Zeilen
+### `000_kopf_aenderungen.py` · 1864 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -1670,6 +1670,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
 - genutzt von: 295 Teilen
 - Themen (CI): programm, web
+- Tests: `werkzeuge/stego_test.py`
 
 ### `561_uebersetzungen_funnel.py` · 140 Zeilen
 Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN für «Online-Spiel über Tailscale Funnel» (Teil 556, Web 544, Fenster 592).
@@ -2412,7 +2413,7 @@ Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite
 ### `639vd_daten_v6_beta.py` · 11 Zeilen
 Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON HAND ÄNDERN.
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py`
+- Tests: `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py`
 
 ### `639w_gehaeuse.py` · 1612 Zeilen
 Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Einkauf · Drucken · Montage · Verkabeln · Software · Inbetriebnahme · Fehlersuche · Wartung, 3D-Werkstatt im Browser (three.js lokal, ohne Simulator), Varianten, «Mein Bau» pro Benutzer (/api/bau), Druckdateien (/build/datei, alle als ZIP), Knopf «Im Sim…
@@ -2449,7 +2450,7 @@ Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standa
 - wird überschrieben von: `smalltv_routes` → 639z, 639zb … (71 Teile, zuletzt 639zzzzzzzzzzr)
 - nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 639zzb_piper_stimme (piper_check_file)
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh6_selftest`
+- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh6_selftest`
 
 ### `639x_uebersetzungen_kriechende.py` · 35 Zeilen
 Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).
@@ -4196,6 +4197,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkstatt_haube_test.gd` – Test «Haube» / «Halterung» in der Werkstatt Gehäuse v6 im Simulator (ohne Bild, real-haube-v6 09.12.2026, wie MoveEye 639wd):
 - `werkstatt_haube_test.py` – Test «Haube» / «Halterung» in der Werkstatt «Bauen» (Gehäuse v6, Teil 639wd; real-haube-v6, Besitzer 09.12.2026).
 - `werkstatt_html.py` – Die Werkstatt «Bauen» als eigenständige HTML-Datei (Wunsch des Besitzers, 02.11.2026, Paket real-werkstatt-standalone).
+- `werkstatt_klebehalter_test.gd` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt Gehäuse v6 im Simulator (ohne Bild, Gehäuse 6.3.0, 10.12.2026, wie
+- `werkstatt_klebehalter_test.py` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt «Bauen» (Gehäuse 6.3.0, Teil 639wd / 639vd; Besitzer 10.12.2026).
 - `werkstatt_solo_test.gd` – Test «Teil allein zeigen» in «Bauen» im Simulator (ohne Bild, mw-werkstatt-solo 02.12.2026, wie MoveEye 639wc / 639wd):
 - `werkstatt_solo_test.py` – Test «Teil allein zeigen» in der Werkstatt «Bauen» (Wunsch des Besitzers 02.12.2026, mw-werkstatt-solo) und Pan-Servo im v6-Modell.
 - `werkstatt_v6_bilder.gd` – Bilder «Bauen» mit Gehäuse v6 Beta im Simulator (mw-werkstatt-v6-beta), ohne Fenster unter Xvfb:

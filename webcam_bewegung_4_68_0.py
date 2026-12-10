@@ -25,6 +25,7 @@ Features
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.68.0: Aufräumen Phase 0: zd_exec und Übersetzungs-Registrierung je nur einmal, tote Funktionen, Methoden, Texte und JS
     entfernt, Einstellung wake_sleep entfernt (Hauptdatei kleiner)
+  * 4.67.0: Werkstatt v6: Klebehalter K1–K4 (Gehäuse 6.3.0)
   * 4.66.3: Chat-Gesicht: Gesicht an / aus und Untertitel gelten jetzt pro Gerät
   * 4.66.2: Pi-Aufträge: erledigte Aufträge blenden sich von selbst aus (Einsendung des Pi-Claude)
   * 4.66.1: Werkstatt v6: neues 3D-Modell (Haube, Halter hinten) wird sofort geladen statt aus dem Browser-Speicher (Adresse mit
@@ -80,9 +81,6 @@ Features
     Zeit» mit «➕ Weiter mit mehr Zeit»
   * 4.44.0: Pi-Claude: mehrere Aufträge gleichzeitig (1–4, Standard 2, je eigener Arbeitsordner), Ketten mit «Nach:», bei Schutz
     an nur einer gedrosselt (Push), bei Alarm angehalten, «⏹ Abbrechen» pro Auftrag
-  * 4.43.1: Pi-Claude: «⬇ Claude Code installieren», Aufträge starten von selbst (ab Werk an, «Pausiert: ja»), «wartet auf
-    Guthaben» / «wartet auf mehr Budget» mit «➕ Weiter», «↻ Nochmal starten», Update wartet auf laufenden Auftrag, Rettung nach
-    Neustart, Bericht auch bei Abbruch; Gehäuse v6 Beta-4 (Scheinwerfer-Halter Runde 11, Lochbild geschätzt)
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -275,7 +273,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_68_0.zip"
-ZD_SHA256 = "8bf2da3c2c6e9217459111246cc996d1af47e9549a393029c7e12f9931d50b46"
+ZD_SHA256 = "b44854c626c64a8f8e2da3512fa03fbf2c949d6fe44be5badb92d2953e72b917"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -76329,7 +76327,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = 'e1a4a8bba7c054bd8233336ab9e036b922e801daed107d492f20b304b6ae87a3'
+GEH_QUELLE_SHA = 'fb0cbe620c519fda0faccd9d253b2b9d89ade63dad980091b2f4a16b81e05032'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76340,7 +76338,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = 'e1a4a8bba7c054bd8233336ab9e036b922e801daed107d492f20b304b6ae87a3'
+BAU3D_QUELLE_SHA = 'fb0cbe620c519fda0faccd9d253b2b9d89ade63dad980091b2f4a16b81e05032'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
@@ -76354,8 +76352,8 @@ BAU3D_MODELLE_TRANSPORT = json.loads('[{"id":"kappe","gruppe":"base","aussen":fa
 
 
 
-GEH6_PIN = {'tag': 'geh6-beta-6', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 22654999, 'sha256': '00a1e32921fafbc84a06a8ecd4eb3307eb54247cf6c74a4f33328343f3c2cbe0', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/MoveEye_Gehaeuse_v6_Beta.zip'}
-GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 3272552, 'sha256': '8946a9a64cca4da1b8e8a8d055e0bdf529f347d1cfe5b09422989cfeeab18581', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-6/gehaeuse_v6_beta.glb'}
+GEH6_PIN = {'tag': 'geh6-beta-7', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groesse': 23117220, 'sha256': '1eca41385f4f83694a04e73f42a539edc57f200802c38650adc2c6c1aab76287', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-7/MoveEye_Gehaeuse_v6_Beta.zip'}
+GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 3336960, 'sha256': '6b465420b97c365867b2ea5042209844e25f4f0b2e86cb9fb851febed575761e', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-7/gehaeuse_v6_beta.glb'}
 GEH6_BETA = json.loads(_zd('639vd_daten_v6_beta/GEH6_BETA', '{}'))
 GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 

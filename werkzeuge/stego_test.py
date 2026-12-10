@@ -56,6 +56,8 @@ def load_bild():
          "TAUSCH_PAGE": ('<div class="tz-h"><h2>\U0001F4C1 <span data-i18n="File exchange">x</span></h2></div>'
                          '<span style="font-size:28px">\U0001F392</span><span style="flex:1;min-width:0">'
                          '<b data-i18n="Packing lists">x</b></span><script>/*x*/</script>\n</body></html>')}
+    g["hx_register"] = lambda tab: [(g["DE"].setdefault(k, v[0]), [g["TRX"][L].setdefault(k, v[i + 1]) for i, L in enumerate(("fr", "it", "rm"))])
+                                    for k, v in tab.items()]          # ab 4.68.0 (Teil 560 hx_register)
     exec(compile(open(PART, encoding="utf-8").read(), PART, "exec"), g)
     return g
 

@@ -86,6 +86,34 @@
 - **Nicht getestet:** Brücke 100 mm in ASA, Passung der Mulden, Festigkeit (nur grob gerechnet), Spannset, Gummiband auf den
   Leisten, Wasserablauf, ob der Stamm bei Grenze 135° ins Bild kommt.
 
+## Klebehalter v6 (Teile 38–41, Gehäuse 6.3.0, 10.12.2026) – Nicht getestet
+
+> **Noch nicht gedruckt, Lage und Masse aus dem Modell (nicht nachgemessen).** Wunsch des Besitzers 10.12.2026: das Gehäuse
+> nicht neu drucken – kleine Halter, die man ins fertige Unterteil legt oder klebt. **Das Unterteil (01) bleibt Byte für Byte.**
+
+| Nr | Halter | wo kleben | Bauteil hält mit |
+|---|---|---|---|
+| 38 (K1) | Mikrofon-Rahmen | Stirnwand innen, um die Mikrofon-Löcher (IR-Fenster frei) | von oben einschieben, 2 mm Schaumstoff dahinter |
+| 39 (K2) | Konsole USB-Soundkarte | Stirnwand über dem Lautsprecher, rechts der Weitwinkel-Kamera | 2 Kabelbinder 2,5 mm durch 4 Schlitze |
+| 40 (K3) | Tablar PCA9685 | linke Wand, Füsse links / rechts vom Lüftungsauslass | 4 × M2.5 × 6 selbstschneidend in die Zapfen (Lochbild 55,9 × 19) |
+| 41 (K4) | Bock PAM8403 | Boden, hinter der Tasche des Temperaturfühlers | Platine von hinten in die Nut schieben (klemmt) |
+
+- **Druck:** PETG, 3 Wände, 20 % Füllung, ohne Stützen, alle vier auf **Platte K**; die STL liegen in der Drucklage.
+- **Einkleben** (Montage-Schritt 20 «Klebehalter einkleben»): zuerst ohne Klebeband anhalten und mit dem Bauteil anprobieren,
+  mit Isopropanol reinigen; lösbar mit 3M VHB (30 s andrücken, 24 h ruhen), fest mit Sekundenkleber. Bei einem neuen Aufbau
+  vor Schritt 3 kleben.
+- **Einkauf** (Preise geschätzt): 3M VHB doppelseitig, Schaumstoff 2 mm, 4 × Schraube M2.5 × 6 selbstschneidend (Kunststoff),
+  Kabelbinder 2,5 mm (Schaumstoff und Kabelbinder nur, wenn die der Grundliste nicht reichen).
+- **Dateien:** im Beta-ZIP (Release `geh6-beta-7`): `STL/MoveEye_v6-Test_38_Klebehalter_Mikrofon.stl` … `_41_Klebehalter_Bock_PAM8403.stl`,
+  `Platten/MoveEye_v6-Test_Platte_K_Klebehalter_PETG.3mf`, `LIESMICH_Klebehalter.md`, `Pruefung_Klebehalter.json`,
+  `Bilder/Klebehalter_im_Unterteil.png`. Arbeitsordner: [../gehaeuse_v6_beta/klebehalter/](../gehaeuse_v6_beta/klebehalter/).
+  Daten (Teile 38–41, Platte K, Schritt 20, Einkauf, Nachmessen): [v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json).
+- **Quelle und Prüfung:** [Quellcode/v6/klebehalter6.py](Quellcode/v6/klebehalter6.py) (STL, Prüfung, Bild; `--platte` die 3MF);
+  ins Werkstatt-Modell (MoveEye und Simulator, eingebaute Lage, ohne eigenen Knopf) mit
+  `python3 werkzeuge/gehaeuse_v6_beta.py --klebehalter` (nur die Klebehalter neu, alle anderen Teile bleiben).
+- **Nicht getestet:** Passung an den echten Platinen, Halt von VHB auf PETG bei Wärme / Kälte, ob X1206 und Pi bei einem neuen
+  Aufbau noch hineingehen, Klemmkraft der Nut (K4).
+
 ## Gehäuse v5.1 (ältere Version)
 
 Das 3D-Gehäuse für MoveEye (früher MotionWatch): Raspberry Pi 5 mit Schwenk-/Neigekopf (2 × MG90S), Camera Module 3 NoIR,
