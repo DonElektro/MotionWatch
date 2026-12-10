@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-10 08:31",
+ "generated": "2026-12-10 09:49",
  "versions": [
   {
-   "version": "4.66.1",
-   "file": "webcam_bewegung_4_66_1.py",
+   "version": "4.66.2",
+   "file": "webcam_bewegung_4_66_2.py",
    "url": "",
-   "sha256": "5f97a418299a09c332dea97319374bd3a2a6b2ff4d0b3d6e88822c71f28b9e1a",
-   "date": "2026-12-10 08:30",
-   "notes": "Werkstatt v6: neues 3D-Modell (Haube, Halter hinten) wird sofort geladen statt aus dem Browser-Speicher (Adresse mit Prüfsumme)",
-   "size": 4032115,
-   "sig": "a5ab2cbefa1cd0c313f50ffcb59aa625cf163512ec742eda7253ac1cefdecf47852390ee4d2e5134b9b4122b8cf65576e0f6d7fea8915df6492218fc267b1204",
+   "sha256": "33e4e21d0a18a8be665b1f1ddd00dd369307e7256d796d504d2cfaafc57a0dc5",
+   "date": "2026-12-10 09:49",
+   "notes": "Pi-Aufträge: erledigte Aufträge blenden sich von selbst aus (Einsendung des Pi-Claude)",
+   "size": 4031728,
+   "sig": "4e2989ddda8a9b893fcd810a5413feff7c746c9e2a42558754ecd3b6655920c5c4545d05a858d993b2f375e665cfb928e7bd2a48f380ae702ca6745058d2290a",
    "data": {
-    "file": "moveeye_daten_4_66_1.zip",
+    "file": "moveeye_daten_4_66_2.zip",
     "url": "",
-    "sha256": "8ce405dd339e75e75d18192f8bc2a83787954101877fb2a263cbed0621af644f",
-    "size": 21737129,
-    "sig": "59b33ba56c484357ef73995ea2f61ffa55b51bc0643ac160a2cdc93a69798782ea9b72d70dd7ca0fde8293b656d2b3530cd2c30a51e5352752d04a8a742b7201"
+    "sha256": "fc8dfb4dc419c6675b5fcce338971f9d886344af05ac5a8c7475941d9ddee378",
+    "size": 21740049,
+    "sig": "b1b254d97f2cff51f0cc8b616571d2307e4d418ba79099cf1ed47d94fe6d01e75b90b3288d7cb4585dae17532cdb02276c5eec5e6384bbaf6322d0e778be890d"
    }
   },
   {
