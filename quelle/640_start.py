@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 640: Start: Befehlszeile, Selbsttest, Programmstart. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 640: Start: Befehlszeile, Selbsttest, Programmstart. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cam", type=int, default=None, help="USB camera number (same as --source usb:N)")

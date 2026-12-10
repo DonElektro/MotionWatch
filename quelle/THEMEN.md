@@ -35,29 +35,29 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 
 Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung lässt **alle** Tests laufen.
 
-- `010_grundlagen.py` – Importe, Version (APP_VERSION), Ordner für Einstellungen.
-- `012_zusatzdaten.py` – Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten, Bilder, Übersetzungen, ältere Änderungen).
-- `020_einstellungen.py` – CFG: alle Einstellungen mit Standardwerten.
-- `030_zonen_anwesenheit_zeitplaene.py` – Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
-- `040_speichern_passwort.py` – Einstellungen speichern, Web-Passwort.
-- `050_meldungen_push.py` – Meldungen (ntfy, Telegram, Webhook), Web-Push.
-- `060_sicherung_schutz_klima.py` – Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier.
-- `070_hardware_servos_licht.py` – Servos, PCA9685, Mover, Licht, Disco-Licht.
-- `072_servo_planer.py` – Servo-Bewegung wie bei einem Industrieroboter: ein Bewegungsplaner (Rampen, beide Achsen gemeinsam), sichere Zustände (Not-Aus, Freigeben, Grenzen ga…
-- `090_system_fern_sichtungen.py` – System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang.
-- `110_netz_wlan.py` – Netz, WLAN suchen und verbinden, QR-Codes.
-- `120_eigenes_wlan_uhr_ort.py` – eigenes WLAN, Uhr vom Handy, Ort (GPS) vom Handy.
-- `130_scharf_profile_modi.py` – Schutz ein / aus, Camping-Profil, einfache Einstellungen, Modi.
-- `135_schutz.py` – Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation, PIN, Schutz testen).
-- `141_makeover_uebungen.py` – Makeover – Trainings-Nacht, A/B-Vergleich, Test-Posteingang und Alarm-Kette, Störfall-Übungen.
-- `180_ki_tierarten_helfer_tunnel.py` – Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector.
-- `250_klatschen_bluetooth_ton.py` – Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe.
-- `285_simwerte.py` – Simulator-Werte (Akku, Uhrzeit, Ort, Wetter, Pi-Wärme, Netz-Ausfall) aus dem 3D-Simulator statt vom Pi.
-- `290_simulator_verbindung.py` – Verbindung zum Simulator.
-- `300_werkzeuge_simulator3d.py` – Werkzeuge, 3D-Simulator für Windows und den Pi, Simulator-Suche.
-- `340_spiele_seiten.py` – Extras: Seiten der Spielecke und des Spieleabends.
-- `390_protokoll_bedienermodus.py` – Protokoll, Bedienermodus, Pause, Update-Wächter.
-- `410_motionwatch_kern.py` – KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm).
+- `010_grundlagen.py` – Importe, Version (APP_VERSION), Ordner für Einstellungen. · Einstieg: APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm()
+- `012_zusatzdaten.py` – Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten, Bilder, Übersetzungen, ältere Änderungen). · Einstieg: _zd() (Literal aus der ZIP), zd_exec() (Programmtext …_PY), _zd_fn() (Selbsttests), zd_source(), ZD_SHA256
+- `020_einstellungen.py` – CFG: alle Einstellungen mit Standardwerten. · Einstieg: CFG, STATE, DEFAULTS, push_alert(), log_event(), ALERTS
+- `030_zonen_anwesenheit_zeitplaene.py` – Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne. · Einstieg: ZoneWatch, Scheduler, PresenceMonitor, TEXTS, text_choice_pairs(), set_text(), web_texts()
+- `040_speichern_passwort.py` – Einstellungen speichern, Web-Passwort. · Einstieg: load_settings(), save_settings(), apply_settings(), _settings_migrations(), role_allows(), USER_SETTINGS_DENY
+- `050_meldungen_push.py` – Meldungen (ntfy, Telegram, Webhook), Web-Push. · Einstieg: TRX, cur_lang(), norm_lang(), webpush_all()
+- `060_sicherung_schutz_klima.py` – Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier. · Einstieg: Notifier (person, prealarm, _dispatch, _send_main), outbox_add(), outbox_loop(), Backup, TamperGuard
+- `070_hardware_servos_licht.py` – Servos, PCA9685, Mover, Licht, Disco-Licht. · Einstieg: PCA9685, MoverControl, light_set(), lights_tick(), light_alarm()
+- `072_servo_planer.py` – Servo-Bewegung wie bei einem Industrieroboter: ein Bewegungsplaner (Rampen, beide Achsen gemeinsam), sichere Zustände (Not-Aus, Freigeben, Grenzen ga… · Einstieg: servo_blocked(), servo_pos(), servo_pos_deg()
+- `090_system_fern_sichtungen.py` – System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang. · Einstieg: tailscale_status(), diary_dir(), sight_load()
+- `110_netz_wlan.py` – Netz, WLAN suchen und verbinden, QR-Codes. · Einstieg: page_address(), qr_svg(), wifi_backend()
+- `120_eigenes_wlan_uhr_ort.py` – eigenes WLAN, Uhr vom Handy, Ort (GPS) vom Handy. · Einstieg: health_check(), gps_now(), gps_tag_jpg()
+- `130_scharf_profile_modi.py` – Schutz ein / aus, Camping-Profil, einfache Einstellungen, Modi. · Einstieg: is_armed(), arm(), disarm(), arm_tick(), ARM
+- `135_schutz.py` – Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation, PIN, Schutz testen). · Einstieg: protect_on_alert(), protect_level(), protect_set()
+- `141_makeover_uebungen.py` – Makeover – Trainings-Nacht, A/B-Vergleich, Test-Posteingang und Alarm-Kette, Störfall-Übungen. · Einstieg: simtask_busy(), sim_ready(), simtask_refuse()
+- `180_ki_tierarten_helfer_tunnel.py` – Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector. · Einstieg: AIDetector (detect), species_for(), tunnel_start(), helper_server_start()
+- `250_klatschen_bluetooth_ton.py` – Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe. · Einstieg: siren_alarm(), sound_play(), clap_action(), tts_make()
+- `285_simwerte.py` – Simulator-Werte (Akku, Uhrzeit, Ort, Wetter, Pi-Wärme, Netz-Ausfall) aus dem 3D-Simulator statt vom Pi. · Einstieg: sim_now(), simvals_take(), simval_live()
+- `290_simulator_verbindung.py` – Verbindung zum Simulator. · Einstieg: sim_state(), sim_control()
+- `300_werkzeuge_simulator3d.py` – Werkzeuge, 3D-Simulator für Windows und den Pi, Simulator-Suche. · Einstieg: sim_manifest_take(), sim_vkey(), sim3d_path(), sim3d_ready()
+- `340_spiele_seiten.py` – Extras: Seiten der Spielecke und des Spieleabends. · Einstieg: games_list(), sim_status(), sim_set()
+- `390_protokoll_bedienermodus.py` – Protokoll, Bedienermodus, Pause, Update-Wächter. · Einstieg: update_check(), update_install(), update_restart(), start_guard(), self_test(), make_manifest(), UpdateWatcher
+- `410_motionwatch_kern.py` – KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm). · Einstieg: MotionWatch (run, _run_loop, handle_recording, foreground, classify)
 - `415_entfernung_gehtest.py` – Entfernung und Richtung einer Person, Gehtest beim Einrichten.
 - `420_webzugang_aufnahmen.py` – Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme.
 - `450_web_gemeinsam.py` – Web: gemeinsames Aussehen (CSS), Bluetooth-Teil.
@@ -76,7 +76,7 @@ läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
 Alle 349 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
-- `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
+- `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
 Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 
@@ -89,14 +89,14 @@ Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzu
 
 Teile (128):
 
-- `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster).
-- `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole.
-- `139_makeover_simzentrale.py` – Makeover – Simulator-Zentrale, Startseiten-Kachel, Kachel-Steuerung fürs Handy.
-- `142_makeover_statistik_demo.py` – Makeover – mehrere Geräte, Rover, Statistik aus dem Simulator, Versionen-Kurve, Ein-Klick-Demo.
-- `143_makeover_lernen.py` – Makeover – Fehlalarm-Lernen, blinde Flecken, Nacht-Generalprobe, Schwellen automatisch, Wochen-Check.
-- `144_logo_schriftzug.py` – der Schriftzug (Logo W1 / W6) für die Kopfzeile.
-- `146_echt_abgleich.py` – Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken.
-- `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026).
+- `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). · Einstieg: news_state(), news_seen(), news_href()
+- `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. · Einstieg: ev_icon(), makeover_head()
+- `139_makeover_simzentrale.py` – Makeover – Simulator-Zentrale, Startseiten-Kachel, Kachel-Steuerung fürs Handy. · Einstieg: sim_hub(), sim_hub_do(), simhub_head()
+- `142_makeover_statistik_demo.py` – Makeover – mehrere Geräte, Rover, Statistik aus dem Simulator, Versionen-Kurve, Ein-Klick-Demo. · Einstieg: simdiary_stats(), rover_on_alarm(), demo_start()
+- `143_makeover_lernen.py` – Makeover – Fehlalarm-Lernen, blinde Flecken, Nacht-Generalprobe, Schwellen automatisch, Wochen-Check. · Einstieg: falearn_start(), points_add(), fa_game_box()
+- `144_logo_schriftzug.py` – der Schriftzug (Logo W1 / W6) für die Kopfzeile. · Einstieg: wordmark_h1()
+- `146_echt_abgleich.py` – Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken. · Einstieg: real_look(), real_look_stats(), real_look_build()
+- `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
 - `460_web_werkzeugseite.py` – Web: Seite Werkzeuge.
 - `470_web_simulatorseite.py` – Web: Seite Simulator.
 - `480_daten_app_symbole.py` – Daten: App-Symbole (PNG).
@@ -297,24 +297,24 @@ Kamera, Live-Bild, Erkennung, Wärmebild, Zonen
 
 Teile (78):
 
-- `080_waermebild_modul.py` – Treiber Wärmebild-Modul, Klasse Hardware.
-- `148_fehlalarm_pruefen.py` – Fehlalarme aus den Spielen prüfen, bevor sie als «keine Person» ins Training gehen (falearn).
-- `163_weitwinkel.py` – Weitwinkel-Kamera (Camera Module 3 Wide NoIR) als Übersicht – Montage aus dem Simulator (/info cameras[1]), «Übersicht lenkt den Kopf» von selbst, Ko…
-- `170_ki_personen.py` – KI-Modell laden und herunterladen.
-- `195_ki_eigenes_modell.py` – Eigenes KI-Modell (YOLO als ONNX, trainiert auf GitHub aus Simulator- und echten Bildern).
-- `196_ki_modell_auto.py` – Eigenes KI-Modell von selbst aktualisieren (täglich, nur wenn die Auswertung nicht schlechter ist).
-- `197_ki_daten.py` – KI-Daten aufräumen – Trainingspaket mit «Vielfalt», Liste der Pakete, alte Pakete löschen (Web und Fenster).
-- `200_erkennung_videoquellen.py` – Video-Quellen (USB, Pi-Kamera, Netz).
-- `230_waermebild.py` – Wärmebild-Überlagerung, Nachtsicht, Easter Egg (Herz).
-- `232_waermebild_person.py` – Personen im Wärmebild (nachts, wenn die normale Kamera nichts sieht).
-- `312_erkennung_assistent.py` – Assistent «Erkennung verbessern» – ein geführter Ablauf statt sechs einzelner Funktionen.
-- `315_referenz_scan.py` – Referenz-Scan (2.95.97).
-- `316_panorama_bericht.py` – Panorama-Bericht «Fehlende Gegenstände» (aus dem Referenz-Scan).
-- `317_platz.py` – «Platz einrichten» – ein Assistent nach dem Hinstellen: Rundblick, Vorschläge, Zelt / Zugang / Wertsachen / Ignorieren, Platz-Datensatz (place_items…
-- `318_blickwinkel.py` – «Blickwinkel der Kamera» pro Kamera (Hauptkamera und jede Zusatzkamera): Liste der Kamera-Module, eigener Wert, automatisch erkannt (picamera2 / Simu…
-- `341_schliessen_ansicht.py` – Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück-Taste): eine Datei, die direkt im Browser geöffnet wird (Bild, SVG, PDF,…
-- `375_gesichter_verpixeln.py` – Gesichter verpixeln beim Teilen (nur die geteilte Kopie, das Original bleibt).
-- `396_kopf_abschrecken_zielen.py` – Abschrecken mit Ziel – beim Abschrecken (Licht, Blitzlicht, Sirene) dreht der Kopf Licht und Sirene zur Person oder zum Zelt (über den Kopf-Koordinat…
+- `080_waermebild_modul.py` – Treiber Wärmebild-Modul, Klasse Hardware. · Einstieg: Hardware (Servos, Licht, Wärmebild-Modul), senxor_pins()
+- `148_fehlalarm_pruefen.py` – Fehlalarme aus den Spielen prüfen, bevor sie als «keine Person» ins Training gehen (falearn). · Einstieg: fa_ring_note(), fa_ring_find(), fa_box_check()
+- `163_weitwinkel.py` – Weitwinkel-Kamera (Camera Module 3 Wide NoIR) als Übersicht – Montage aus dem Simulator (/info cameras[1]), «Übersicht lenkt den Kopf» von selbst, Ko… · Einstieg: weit_sim_cam(), weit_missing(), weit_from_sim()
+- `170_ki_personen.py` – KI-Modell laden und herunterladen. · Einstieg: ai_model_paths(), ai_model_download(), ai_model_dirs()
+- `195_ki_eigenes_modell.py` – Eigenes KI-Modell (YOLO als ONNX, trainiert auf GitHub aus Simulator- und echten Bildern). · Einstieg: own_ai_paths(), own_ai_text(), own_ai_download()
+- `196_ki_modell_auto.py` – Eigenes KI-Modell von selbst aktualisieren (täglich, nur wenn die Auswertung nicht schlechter ist). · Einstieg: own_ai_current_meta(), own_ai_not_worse(), own_ai_long_text()
+- `197_ki_daten.py` – KI-Daten aufräumen – Trainingspaket mit «Vielfalt», Liste der Pakete, alte Pakete löschen (Web und Fenster). · Einstieg: kidata_export(), kidata_packs(), kidata_tk_build()
+- `200_erkennung_videoquellen.py` – Video-Quellen (USB, Pi-Kamera, Netz). · Einstieg: open_source() (210), source_label(), cam_turn_frame()
+- `230_waermebild.py` – Wärmebild-Überlagerung, Nachtsicht, Easter Egg (Herz). · Einstieg: ThermalCam, thermal_absent(), ccw_heart()
+- `232_waermebild_person.py` – Personen im Wärmebild (nachts, wenn die normale Kamera nichts sieht). · Einstieg: thermal_person_active(), foot_estimate(), cam_height_info()
+- `312_erkennung_assistent.py` – Assistent «Erkennung verbessern» – ein geführter Ablauf statt sechs einzelner Funktionen. · Einstieg: tune_assist_start(), tune_assist_stop(), tune_assist_undo()
+- `315_referenz_scan.py` – Referenz-Scan (2.95.97). · Einstieg: refscan_meta(), refscan_start(), refscan_dir()
+- `316_panorama_bericht.py` – Panorama-Bericht «Fehlende Gegenstände» (aus dem Referenz-Scan). · Einstieg: pano_canvas(), pano_build(), pano_list()
+- `317_platz.py` – «Platz einrichten» – ein Assistent nach dem Hinstellen: Rundblick, Vorschläge, Zelt / Zugang / Wertsachen / Ignorieren, Platz-Datensatz (place_items… · Einstieg: place_dir(), place_info(), place_start()
+- `318_blickwinkel.py` – «Blickwinkel der Kamera» pro Kamera (Hauptkamera und jede Zusatzkamera): Liste der Kamera-Module, eigener Wert, automatisch erkannt (picamera2 / Simu… · Einstieg: cam_fov_hv(), cam_on_head(), cam_fov_h()
+- `341_schliessen_ansicht.py` – Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück-Taste): eine Datei, die direkt im Browser geöffnet wird (Bild, SVG, PDF,… · Einstieg: way_home(), way_back_kind(), way_back_view()
+- `375_gesichter_verpixeln.py` – Gesichter verpixeln beim Teilen (nur die geteilte Kopie, das Original bleibt). · Einstieg: faces_pixelate(), faces_blur_image(), faces_blur_jpg()
+- `396_kopf_abschrecken_zielen.py` – Abschrecken mit Ziel – beim Abschrecken (Licht, Blitzlicht, Sirene) dreht der Kopf Licht und Sirene zur Person oder zum Zelt (über den Kopf-Koordinat… · Einstieg: kopf_deter_target(), kopf_deter_aim()
 - `411_nebel_daemmerung.py` – Nebel-Modus (Kontrast vor der KI anheben, Wärmebild zählt mehr, kein Sabotage-Alarm «Kamera verdreht» im Nebel) und strengere Dämmerung / Wind (Perso…
 - `416_verfolgung_parcours.py` – Verfolgungs-Parcours des Simulators (Lektionen starten, Läufe speichern, A/B-Vergleich, Auto-Tuning nur als Vorschlag, mit / ohne Weitwinkel-Übergabe…
 - `417_groessen_check.py` – Grössen-Prüfung – ist das Ding für seinen Platz im Bild gross genug für eine Person?
@@ -408,19 +408,19 @@ Akku, Servos, Licht, LEDs, Netz, Transport
 
 Teile (40):
 
-- `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo…
-- `076_teach_punkte.py` – Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt», «Eingang» …) – die Wegpunkte der Patrouille, erweitert um Name und «i…
-- `100_akku.py` – Akku / USV, Systemüberwachung.
-- `105_akku_sparen.py` – Akku-Sparen automatisch (unter einer Schwelle weniger Bilder, die KI seltener).
-- `150_zweites_wlan_tv_netzcheck.py` – zweites WLAN, USB-Tethering, TV-Anzeige, Netz-Check, WLAN-Wächter.
-- `160_netzautomatik_patrouille.py` – Netz-Automatik, Patrouille.
-- `163a_status_led.py` – Status-LED (RGB auf PCA9685 Kanal 5/6/7) oben auf dem Kopf und zwei Tasten am Gerät («Schutz», «Alarm quittieren») – Farben pro Zustand, Alarm blinkt…
-- `190_relais_wetter_tracker.py` – Relais, Wetter-Analyse, Auto-Tuner, Tracker.
-- `260_mehrere_geraete.py` – mehrere Motion-Watch-Geräte.
-- `270_mqtt.py` – MQTT / Home Assistant.
-- `280_sms_sensoren_sturm_gps_solar.py` – SMS, Sensoren, Sturmwarnung, GPS, Solar.
-- `330_usb_geraete.py` – USB-Geräte, Spielesammlung, Seite verlassen (✕ Zurück).
-- `400_ausschalten.py` – Pi ausschalten / neu starten.
+- `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo… · Einstieg: servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
+- `076_teach_punkte.py` – Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt», «Eingang» …) – die Wegpunkte der Patrouille, erweitert um Name und «i… · Einstieg: wp_name(), teach_list(), teach_goto()
+- `100_akku.py` – Akku / USV, Systemüberwachung. · Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full()
+- `105_akku_sparen.py` – Akku-Sparen automatisch (unter einer Schwelle weniger Bilder, die KI seltener). · Einstieg: batt_save_active(), batt_save_text(), batt_save_pace()
+- `150_zweites_wlan_tv_netzcheck.py` – zweites WLAN, USB-Tethering, TV-Anzeige, Netz-Check, WLAN-Wächter. · Einstieg: tv_show(), tv_data(), nettest_open()
+- `160_netzautomatik_patrouille.py` – Netz-Automatik, Patrouille. · Einstieg: netauto_pause(), NetAuto, Patrol
+- `163a_status_led.py` – Status-LED (RGB auf PCA9685 Kanal 5/6/7) oben auf dem Kopf und zwei Tasten am Gerät («Schutz», «Alarm quittieren») – Farben pro Zustand, Alarm blinkt… · Einstieg: led_flash(), led_frame(), led_button_event()
+- `190_relais_wetter_tracker.py` – Relais, Wetter-Analyse, Auto-Tuner, Tracker. · Einstieg: tr_trigger(), iou(), relay_update()
+- `260_mehrere_geraete.py` – mehrere Motion-Watch-Geräte. · Einstieg: device_uid(), fleet_hello(), fleet_poll_one()
+- `270_mqtt.py` – MQTT / Home Assistant. · Einstieg: MqttBridge, MiniMQTT
+- `280_sms_sensoren_sturm_gps_solar.py` – SMS, Sensoren, Sturmwarnung, GPS, Solar. · Einstieg: sens_used_gpios(), sens_free_gpios(), sim_sensor()
+- `330_usb_geraete.py` – USB-Geräte, Spielesammlung, Seite verlassen (✕ Zurück). · Einstieg: lan_guest_ip(), usb_list()
+- `400_ausschalten.py` – Pi ausschalten / neu starten. · Einstieg: power_action()
 - `538_web_controller_ansicht.py` – Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten).
 - `541_web_servo.py` – Webseite «Servos» (/servo): Not-Aus / Freigeben, wer den Kopf steuert, Teach-in-Positionen, Diagnose mit Export; dazu Not-Aus und «wer steuert» auf d… · Einstieg: Routen `/servo`, `/api/servo (POST)`, `/api/servo/export`
 - `542_web_padmap.py` – EIN Controller-Konzept (MWPad): dieselbe Belegung des Game-Controllers für die Controller-Ansicht (538), die Simulator-Seite, das Handy-Spiel und den…
@@ -473,9 +473,9 @@ Meldungen / Push
 
 Teile (16):
 
-- `065_nachrichten.py` – Nachrichten – alle Push-Nachrichten (ntfy / Telegram / Webhook) in einer Liste, auch vom ntfy-Server.
-- `066_alarm_extras.py` – Alarm-Extras – Knöpfe in der Push-Nachricht, Akku-Prognose, Morgen-Push mit Bildstreifen, «Was war das?», doppelte Bestätigung, Ansage beim Einschalt… · Einstieg: Routen `/na/<tok>/<act> (POST)`, `/api/alarmlabel (POST)`, `/api/alarmlabel/img/<lid>` … (+2)
-- `068_pruefstand_pushes.py` – Prüfstand – die letzten Push-Nachrichten für den 3D-Simulator (er zählt echte Pushes statt Flackern).
+- `065_nachrichten.py` – Nachrichten – alle Push-Nachrichten (ntfy / Telegram / Webhook) in einer Liste, auch vom ntfy-Server. · Einstieg: msglog_add(), msglog_list(), msglog_img()
+- `066_alarm_extras.py` – Alarm-Extras – Knöpfe in der Push-Nachricht, Akku-Prognose, Morgen-Push mit Bildstreifen, «Was war das?», doppelte Bestätigung, Ansage beim Einschalt… · Einstieg: alarm_gate(), alarm_ctx_note(), alx_ntfy_actions(), Route /na/<tok>/<act>
+- `068_pruefstand_pushes.py` – Prüfstand – die letzten Push-Nachrichten für den 3D-Simulator (er zählt echte Pushes statt Flackern). · Einstieg: msglog_recent()
 - `522_web_nachrichten.py` – Web-Seite «Nachrichten» (Reiter Verlauf) – die Push-Nachrichten in einer Liste.
 - `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push…
 - `571_alarm_einstellungen.py` – Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster.
@@ -505,11 +505,11 @@ Aufnahmen, Zeitraffer, Radio, Ton, Stimme
 
 Teile (23):
 
-- `067_speicherkarte.py` – Speicherkarte schonen: Schreibmenge pro Tag, Dateisystem-Fehler, Schreibschutz (Overlay).
-- `220_zeitraffer.py` – Zeitraffer.
-- `240_audio.py` – Mikrofon, Geräusch-Alarm.
-- `255_wecker.py` – Wecker mit Schlafplatz und Gesten (2.98.7).
-- `316_panorama_bericht.py` – Panorama-Bericht «Fehlende Gegenstände» (aus dem Referenz-Scan).
+- `067_speicherkarte.py` – Speicherkarte schonen: Schreibmenge pro Tag, Dateisystem-Fehler, Schreibschutz (Overlay). · Einstieg: sdcard_tick(), sdcard_health_item(), sdcard_rate()
+- `220_zeitraffer.py` – Zeitraffer. · Einstieg: tl_dir(), Timelapse, servo_hold()
+- `240_audio.py` – Mikrofon, Geräusch-Alarm. · Einstieg: sounds_dir(), own_sounds(), audio_scan()
+- `255_wecker.py` – Wecker mit Schlafplatz und Gesten (2.98.7). · Einstieg: wake_hold(), wake_clap_listens(), wake_text()
+- `316_panorama_bericht.py` – Panorama-Bericht «Fehlende Gegenstände» (aus dem Referenz-Scan). · Einstieg: pano_canvas(), pano_build(), pano_list()
 - `425_zeitleiste.py` – Zeitleiste der Nacht – alles einer Nacht auf einer Zeitachse (Aufnahmen, Nachrichten, Tiere, Alarme, Akku, Temperatur, Wetter).
 - `426_wochenbericht.py` – Wochenbericht der Erkennung – einmal pro Woche ein Push mit dem Trend und einem Tipp.
 - `430_pdf_bericht.py` – PDF-Bericht.
@@ -573,7 +573,7 @@ Benutzer, Rechte, PIN, Schutz, QR-Karten
 
 Teile (14):
 
-- `041_benutzer_zugang.py` – Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einmal-Link), Push pro Benutzer, Geräte pro Benutzer. · Einstieg: Routen `/l/<tok>`
+- `041_benutzer_zugang.py` – Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einmal-Link), Push pro Benutzer, Geräte pro Benutzer. · Einstieg: user_req_perms(), users_push_dispatch(), push_cat(), Route /l/<tok>
 - `547_web_benutzer.py` – Web-Karte «Benutzer» (Einstellungen → Sicherheit): Rollen Kind / Freund / Familie / Nur ansehen / Eigene Rechte, Zeitfenster, Ablaufdatum, Push pro B…
 - `573_app_schluessel.py` – «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicher… · Einstieg: Routen `/api/appkeys (POST)`, `/api/seccheck (POST)`
 - `574_anmelden_verschluesselt.py` – «Anmelden nur verschlüsselt» – das Web-Passwort geht nie unverschlüsselt durchs Netz (Web und Fenster).
@@ -723,7 +723,7 @@ Blinki, Chatten mit Claude, Claude-Führer
 
 Teile (36):
 
-- `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026).
+- `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
 - `589_blinki.py` – «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundg…
 - `594_uebersetzungen_kihilfe.py` – Übersetzungen für die «KI-Hilfe» am Auslöser (Teil 542: KI-Rahmen, KI zielt, KI-Autopilot).
 - `635_uebersetzungen_blinki.py` – Übersetzungen zu Blinki (Teil 589, die Figur der Einrichtung und der Rundgänge) und eine Zeile in der Anleitung.
@@ -797,7 +797,7 @@ Pi-Claude, Entwickler-Kopie, Testversion
 
 Teile (6):
 
-- `258_entwickler.py` – Entwickler-Bereich (2.98.7).
+- `258_entwickler.py` – Entwickler-Bereich (2.98.7). · Einstieg: dev_available(), dev_pin_set(), dev_unlock()
 - `639s_dev_zugang.py` – schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveEye-Logo.
 - `639zzzzzzzt_entwickler_kopie.py` – «Entwickler-Kopie» – eine Kopie des ganzen Repositorys (git clone) für eigene Änderungen mit Claude Code, Einstellungen › System & Updates (Web + Fen… · Einstieg: Routen `/api/devcopy (POST)`
 - `639zzzzzzzt_pi_claude.py` – «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-… · Einstieg: Routen `/api/piclaude (POST)`
@@ -842,10 +842,10 @@ Update, Versionen, Start, Simulator-Pakete
 
 Teile (6):
 
-- `140_autostart.py` – Autostart.
-- `145_selbstheilung.py` – Selbstheilung: Wächter für Kamera-Schleife, KI und Webseite, Neustart mit Bremse; Ampeln Speicherkarte und Selbstheilung.
-- `380_updates.py` – Updates.
-- `397_zusatzdaten_nachladen.py` – Zusatzdaten nachladen (moveeye_daten_X_Y_Z.zip über die Update-Quelle holen, prüfen, einmal neu starten), alte Zusatzdateien aufräumen, Brücken-Versi…
+- `140_autostart.py` – Autostart. · Einstieg: instance_lock(), start_watchdog_arm(), clock_guard_loop(), autostart_refresh(), sd_notify()
+- `145_selbstheilung.py` – Selbstheilung: Wächter für Kamera-Schleife, KI und Webseite, Neustart mit Bremse; Ampeln Speicherkarte und Selbstheilung. · Einstieg: selfheal_restart(), selfheal_allowed(), web_ok_state()
+- `380_updates.py` – Updates. · Einstieg: sig_ok(), update_unsigned_ok(), local_versions(), file_version()
+- `397_zusatzdaten_nachladen.py` – Zusatzdaten nachladen (moveeye_daten_X_Y_Z.zip über die Update-Quelle holen, prüfen, einmal neu starten), alte Zusatzdateien aufräumen, Brücken-Versi… · Einstieg: zusatz_start(), zusatz_holen(), update_pick(), UPD_BRIDGE
 - `545_simulator_updates.py` – Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulators), MoveEye zeigt und stellt sie.
 - `636_werkseinstellungen_stand.py` – Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Einstellungen geladen werden (für «Auf Werkseinstellungen zurücksetzen»,…
 
@@ -864,13 +864,13 @@ Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern)
 
 Teile (38):
 
-- `139_makeover_simzentrale.py` – Makeover – Simulator-Zentrale, Startseiten-Kachel, Kachel-Steuerung fürs Handy.
-- `146_echt_abgleich.py` – Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken.
-- `147_simsperre.py` – Eine Sperre für Simulator-Aufgaben mit dem Simulator zusammen; blinde Flecken, die im Simulator gestartet wurden.
-- `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026).
-- `350_simulator_link.py` – Verbindung zum Simulator (Schleife).
-- `355_simulator_tagebuch.py` – Simulator-Tagebuch (alle Besuche im Simulator, Auswertung).
-- `360_daten_simulator_python.py` – Ordner des früheren Basis-Simulators (sim_dir), SMS über einen LTE-Stick. 3.23: der alte Python-Simulator «MoveEye Sim · Basis» (SIM_ZIP_B64, Install…
+- `139_makeover_simzentrale.py` – Makeover – Simulator-Zentrale, Startseiten-Kachel, Kachel-Steuerung fürs Handy. · Einstieg: sim_hub(), sim_hub_do(), simhub_head()
+- `146_echt_abgleich.py` – Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken. · Einstieg: real_look(), real_look_stats(), real_look_build()
+- `147_simsperre.py` – Eine Sperre für Simulator-Aufgaben mit dem Simulator zusammen; blinde Flecken, die im Simulator gestartet wurden. · Einstieg: simtask_local(), sim_busy_remote(), simbusy_poll()
+- `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
+- `350_simulator_link.py` – Verbindung zum Simulator (Schleife). · Einstieg: follow_set(), SimLink
+- `355_simulator_tagebuch.py` – Simulator-Tagebuch (alle Besuche im Simulator, Auswertung). · Einstieg: simdiary_read(), simdiary_poll(), simdiary_days()
+- `360_daten_simulator_python.py` – Ordner des früheren Basis-Simulators (sim_dir), SMS über einen LTE-Stick. 3.23: der alte Python-Simulator «MoveEye Sim · Basis» (SIM_ZIP_B64, Install… · Einstieg: sms_send(), sms_numbers(), sim_dir()
 - `490_daten_simulator_symbole.py` – Daten: Symbole der Simulatoren.
 - `520_web_seiten_kameras_zonen_tagebuch.py` – Web: Kameras, Zonen, Tagebuch, Gast, Protokoll.
 - `539a_sim_horror.py` – Bergtal · Horror-Modus des 3D-Simulators – seine «Aufnahmen» kommen in den Verlauf (Nachrichten, als Test).
@@ -921,8 +921,8 @@ Spielesammlung (games/)
 
 Teile (16):
 
-- `320_spielecke.py` – Extras: Spielecke und Spieleabend.
-- `343_spiel_vergleich_online.py` – Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ zu… · Einstieg: Routen `/game/<tok>`, `/game/<tok>/`, `/game/<tok>/manifest.json` … (+4)
+- `320_spielecke.py` – Extras: Spielecke und Spieleabend. · Einstieg: party_on(), games_all_open(), party_bump()
+- `343_spiel_vergleich_online.py` – Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ zu… · Einstieg: ginv_routes(), ginv_revoke(), ginv_base(), Route /game/<tok>
 - `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken).
 - `544_web_spiel_online.py` – Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit…
 - `592_fenster_spiel_online.py` – Fenster – im Reiter Simulator die Karte «Spiel: Mensch gegen KI · Online-Einladung» (wie im Web, 543): beide Runden starten, Ergebnis, Einladungslink…
@@ -954,11 +954,11 @@ echtes systemd (Job «Pi-Dienst»)
 
 Teile (5):
 
-- `140_autostart.py` – Autostart.
-- `145_selbstheilung.py` – Selbstheilung: Wächter für Kamera-Schleife, KI und Webseite, Neustart mit Bremse; Ampeln Speicherkarte und Selbstheilung.
-- `380_updates.py` – Updates.
-- `397_zusatzdaten_nachladen.py` – Zusatzdaten nachladen (moveeye_daten_X_Y_Z.zip über die Update-Quelle holen, prüfen, einmal neu starten), alte Zusatzdateien aufräumen, Brücken-Versi…
-- `400_ausschalten.py` – Pi ausschalten / neu starten.
+- `140_autostart.py` – Autostart. · Einstieg: instance_lock(), start_watchdog_arm(), clock_guard_loop(), autostart_refresh(), sd_notify()
+- `145_selbstheilung.py` – Selbstheilung: Wächter für Kamera-Schleife, KI und Webseite, Neustart mit Bremse; Ampeln Speicherkarte und Selbstheilung. · Einstieg: selfheal_restart(), selfheal_allowed(), web_ok_state()
+- `380_updates.py` – Updates. · Einstieg: sig_ok(), update_unsigned_ok(), local_versions(), file_version()
+- `397_zusatzdaten_nachladen.py` – Zusatzdaten nachladen (moveeye_daten_X_Y_Z.zip über die Update-Quelle holen, prüfen, einmal neu starten), alte Zusatzdateien aufräumen, Brücken-Versi… · Einstieg: zusatz_start(), zusatz_holen(), update_pick(), UPD_BRIDGE
+- `400_ausschalten.py` – Pi ausschalten / neu starten. · Einstieg: power_action()
 
 Tests (`werkzeuge/ci_tests.txt`, Thema pidienst):
 
@@ -969,12 +969,12 @@ Tests (`werkzeuge/ci_tests.txt`, Thema pidienst):
 
 Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests laufen (ein passendes Wort in `werkzeuge/ci_auswahl.py` eintragen macht es schneller).
 
-- `131_konzept_modi.py` – Konzept – Modi und Profile zusammengeführt: alte Einstellungen sicher übernehmen.
-- `162_kopf_auto.py` – Automatische Kopfbewegung (wer bewegt den Kopf: Hand > Alarm/Folgen > Gehtest > Wertsachen-Blick > Runde > Parken), kluge Runde, zum Alarm drehen, Pa…
-- `210_demo.py` – Demo-Modus.
-- `310_testlaeufe.py` – Testläufe mit Auswertung und Optimierung.
-- `370_rueckmeldung_teilen_abschreckung.py` – Rückmeldung, Teilen, Abschreckung, Gegensprechen.
-- `395_code_pflege.py` – Code-Pflege im Selbsttest – fehlende Übersetzungen (fr / it / rm), alte Einstellungen nur zum Übernehmen (MIGRATE_ONLY).
+- `131_konzept_modi.py` – Konzept – Modi und Profile zusammengeführt: alte Einstellungen sicher übernehmen. · Einstieg: concept_migrate()
+- `162_kopf_auto.py` – Automatische Kopfbewegung (wer bewegt den Kopf: Hand > Alarm/Folgen > Gehtest > Wertsachen-Blick > Runde > Parken), kluge Runde, zum Alarm drehen, Pa… · Einstieg: kopf_may(), kopf_track_blocked(), kopf_game_hand()
+- `210_demo.py` – Demo-Modus. · Einstieg: open_source(), scan_sources(), source_add()
+- `310_testlaeufe.py` – Testläufe mit Auswertung und Optimierung. · Einstieg: testopt_save(), opt_restore(), opt_apply()
+- `370_rueckmeldung_teilen_abschreckung.py` – Rückmeldung, Teilen, Abschreckung, Gegensprechen. · Einstieg: talk_stop(), feedback_send(), brand_image()
+- `395_code_pflege.py` – Code-Pflege im Selbsttest – fehlende Übersetzungen (fr / it / rm), alte Einstellungen nur zum Übernehmen (MIGRATE_ONLY). · Einstieg: SELFTEST_EXTRA (jeder Teil hängt seine …_selftest an), i18n_missing()
 - `556_tailscale_funnel.py` – Online-Spiel über Tailscale Funnel – nur der Spiel-Pfad /game/ öffentlich im Internet (Freunde ohne Tailscale), eigene Tür nur für /game/, Sperre all… · Einstieg: Routen `/api/game_funnel (POST)`
 - `577_nachlauf_konzept.py` – Nachlauf zum Konzept-Check – ein Wochenbericht, Rückkehr des Handys, Akku-Schwellen zusammen, Auto-Tuner begrenzt.
 - `583_kopf_auto_einstellungen.py` – Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Servo-Art (positionell / 360° endlos), Übersichtskamera.

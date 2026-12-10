@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 100: Akku / USV, Systemüberwachung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 100: Akku / USV, Systemüberwachung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/akku_nacht_test.py, werkzeuge/x1206_test.py
+#@ Entscheide: Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026)
 # ----------------------------------------------------------------------------
 # UPS HAT (Waveshare, 2 x 18650 in series = 2S, 6.0 ... 8.4 V): an INA219 on I2C (0x42) measures the battery voltage and
 # the current (shunt 0.1 ohm). Only reads - nothing is written to the chip. Negative current = the battery delivers.

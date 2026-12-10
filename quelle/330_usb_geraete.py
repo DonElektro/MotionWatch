@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 330: USB-Geräte, Spielesammlung, Seite verlassen (✕ Zurück). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 330: USB-Geräte, Spielesammlung, Seite verlassen (✕ Zurück). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: lan_guest_ip(), usb_list()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # USB devices (2.95.30): what is plugged in, with maker, model, speed, power and what Linux made of it
 #   (network card wlan1, drive sda, camera /dev/video0, serial port …). Read from /sys - no extra program needed.

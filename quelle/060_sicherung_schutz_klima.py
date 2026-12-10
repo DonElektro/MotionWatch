@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 060: Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 060: Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: Notifier (person, prealarm, _dispatch, _send_main), outbox_add(), outbox_loop(), Backup, TamperGuard
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Backup: copy finished alarm recordings away from the device (if it is stolen or broken the clips are safe):
 #   WebDAV (Nextcloud, Synology / QNAP NAS, many clouds), a folder (USB stick, mounted NAS) or Telegram (video).

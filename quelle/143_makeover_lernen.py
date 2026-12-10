@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 143: Makeover – Fehlalarm-Lernen, blinde Flecken, Nacht-Generalprobe, Schwellen automatisch, Wochen-Check. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: falearn_start(), points_add(), fa_game_box()
+#@ Überschreibt: –
+#@ Startet: points_week_loop, weekcheck_loop
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.96.8 (Makeover-Punkte 21–25), für die echte Überwachung, mit dem Simulator:
 #  21  Fehlalarm-Lernen: eine Aufnahme mit 👎 (und Ursache) wird im Simulator nachgestellt (Tier, Wind, Licht, Regen, Auto)

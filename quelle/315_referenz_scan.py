@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 315: Referenz-Scan (2.95.97). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 315: Referenz-Scan (2.95.97). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: refscan_meta(), refscan_start(), refscan_dir()
+#@ Überschreibt: –
+#@ Startet: _refscan_loop
+#@ Tests: –
+#@ Entscheide: –
 # The camera head drives a grid of directions and keeps a few photos of each as the reference. Later it drives the same
 # directions again, compares and writes a report: what is missing, what is new, what changed. Started from the web page
 # (assistant), the window, automatically when armed / every N minutes, or from the 3D simulator (button).

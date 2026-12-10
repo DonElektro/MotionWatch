@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 072: Servo-Bewegung wie bei einem Industrieroboter: ein Bewegungsplaner (Rampen, beide Achsen gemeinsam), sichere Zustände (Not-Aus, Freigeben, Grenzen ganz unten, Störung, Unterspannung) und Watchdog. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: servo_blocked(), servo_pos(), servo_pos_deg()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.35 (Wunsch Besitzer, «industriell»): ONE motion planner for pan / tilt. Everybody (joystick, buttons, coordinator 162,
 #   patrol 160, reference scan 315, place scan 317, timelapse, wake-up alarm, tracking 410 …) still writes the WANTED

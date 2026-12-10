@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 131: Konzept – Modi und Profile zusammengeführt: alte Einstellungen sicher übernehmen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: concept_migrate()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.14 (Konzept, Wunsch Besitzer): EIN Ort entscheidet, was das Gerät tut - der Modus (130). Der Einsatzzweck (use_case)
 # entscheidet nur, was angezeigt wird. Der Modus «Nachtwache» ist weg («Heute Nacht bewachen» macht das für eine Nacht),

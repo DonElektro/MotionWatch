@@ -7,11 +7,12 @@ nie von Hand ändern: GitHub prüft bei jedem Hochladen, dass sie genau zu `quel
 Alle Teile zusammen sind **ein** Python-Programm (gemeinsame Namen, keine Importe zwischen den Teilen). Die Reihenfolge
 der Nummern ist die Reihenfolge in der Datei – ein Name muss weiter oben stehen als dort, wo er beim Start gebraucht wird.
 Die Kopfzeilen am Anfang jedes Teils (`#@ …`) sind nur Beschreibung und fallen beim Bauen weg (`bauen.py`, `lesen()`):
-an ihnen ändert sich die gebaute Datei nie.
+an ihnen ändert sich die gebaute Datei nie (Pflichtfelder: Abschnitt «Kopf eines Teils» unten).
 
 **Keine Funktion / Klasse zweimal** (ab 2.98.18): definiert ein späterer Teil denselben Namen noch einmal, ersetzt er den
 früheren still (so ging 2.98.16 die Lautsprecher-Suche `bt_scan` verloren). `bauen.py` und `bauen.py --pruefen` (GitHub)
-brechen dann ab. Erlaubt ist nur ein **gewollter Wrapper**, im späteren Teil markiert mit
+brechen dann ab. Welche Namen so überschrieben werden und welche Fassung am Schluss gilt, steht in `LANDKARTE.md` («Ketten», je Teil
+«überschreibt» / «wird überschrieben von»). Erlaubt ist nur ein **gewollter Wrapper**, im späteren Teil markiert mit
 `_<name>_base = <name>` über dem neuen `def` oder mit dem Kommentar `# wraps: <name>` auf der Zeile davor. Besser: die
 Logik direkt in die ursprüngliche Funktion schreiben (so wurden 2.98.18 apply_settings, health_check, set_cfg,
 text_choice_pairs, tools_state / tools_cfg und _tunea_autotune_base zusammengeführt; Gleichheit geprüft mit
@@ -43,6 +44,40 @@ Tests: `werkzeuge/zusatzdaten_test.py` (ZIP gültig / verändert / fehlt, Signat
 `werkzeuge/update_uebergang_test.py` (altes Gerät → neue Version über einen lokalen HTTPS-Server),
 `werkzeuge/update_neustart_test.py` (nach dem Update kommt die Webseite wieder: os.execv, belegter Port, der eigene Dienst wird
 nie gestoppt, Start-Wächter 140 `start_watchdog_arm`).
+
+## Kopf eines Teils (Pflichtfelder, ab Phase 1, 10.12.2026)
+
+Jeder Teil beginnt mit einem Kopf aus `#@`-Zeilen. Er fällt beim Bauen weg (`bauen.py`, `lesen()`): an ihm ändert sich die
+gebaute Datei nie. Er ist für Helfer da: wer den Teil öffnet, sieht sofort, wofür er da ist, wo man einsteigt, was er von
+anderen Teilen ersetzt und welche Tests ihn prüfen.
+
+```
+#@ MoveEye – Teil 163a: <Kurztext: was der Teil macht>. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: led_flash(), led_frame(), led_button_event()
+#@ Überschreibt: Hardware._lights (163), light_out_pairs (163), log_event (020), push_alert (020)
+#@ Startet: –
+#@ Tests: werkzeuge/led_blinksprache_test.py, werkzeuge/x1206_test.py, led_selftest
+#@ Entscheide: Status-LED oben auf dem Kopf (30.10.2026); Taste «Schutz» auf GPIO 12 bei X1206 (16.11.2026)
+```
+
+- **Zeile 1** (wie bisher): `#@ MoveEye – Teil <Nummer>: <Kurztext>.` – erscheint in `LANDKARTE.md` und `quelle/THEMEN.md`.
+- **Thema**: die Themen des CI für diesen Teil (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE` = «alle (Kern)», sonst `THEMA_WORT` nach
+  den Wörtern im Namen; «alle (keine sichere Zuordnung)», wenn kein Wort passt). Bestimmt, welche Tests eine Änderung auslöst.
+- **Einstieg**: wo man anfängt zu lesen – die Funktionen / Klassen / Tabellen, die andere Teile benutzen, oder die Routen.
+- **Überschreibt**: Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), auch `Klasse.methode = …`.
+  Muss zum Code passen (`LANDKARTE.md` «überschreibt», ganze Kette unter «Ketten»).
+- **Startet**: was beim Laden schon läuft (`threading.Thread(...).start()`, `threading.Timer`, `atexit.register`) – Name des Ziels.
+  Muss zum Code passen.
+- **Tests**: Testdateien (`werkzeuge/…_test.py` / `.gd`) und Selbsttests (`…_selftest`), die diesen Teil prüfen. Jeder genannte Test
+  muss es geben (`werkzeuge/landkarte_test.py`, CI «basis»).
+- **Entscheide**: Entscheide des Besitzers, die hier gelten (mit Datum), sonst `–`.
+- Leeres Feld = `–`. Ein langes Feld geht auf der nächsten Zeile weiter: `#@` und mindestens zwei Leerzeichen.
+
+Vorschlag aus dem Code: `python3 werkzeuge/landkarte.py --koepfe 411 499` (schreibt nichts; Thema, Überschreibt, Startet, Tests
+kommen aus dem Code, Einstieg und Entscheide von Hand prüfen). `bauen.py --pruefen` meldet fehlende Felder und Köpfe, die nicht
+mehr zum Code passen («Überschreibt», «Startet»), nur als **WARNUNG** – nie rot. Erste Welle: Teile 000–410 (Phase 1); die übrigen
+folgen, wenn jemand den Teil ohnehin anfasst. Wer einen Teil ändert, zieht seinen Kopf mit nach.
 
 ## Ablauf
 

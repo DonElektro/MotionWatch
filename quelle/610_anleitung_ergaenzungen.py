@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 610: Anleitung: Ergänzungen in allen Sprachen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 610: Anleitung: Ergänzungen in allen Sprachen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ---- guide: the parts added in 2.53 - 2.65 (inserted into the existing chapters of every language) ----
 _HELP_NEW = {
  "de": {

@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 230: Wärmebild-Überlagerung, Nachtsicht, Easter Egg (Herz). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 230: Wärmebild-Überlagerung, Nachtsicht, Easter Egg (Herz). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: ThermalCam, thermal_absent(), ccw_heart()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/ei_test.gd
+#@ Entscheide: Wärmebild «nicht gefunden» ist ein Hinweis, kein Fehler (Besitzer 01.11.2026)
 # ----------------------------------------------------------------------------
 # Thermal camera: a second camera with the same view. Its picture is coloured and laid over the normal picture
 # (blend, or "hot mode": only the warmest areas are shown). Detection always works on the normal picture.

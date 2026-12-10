@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 000: Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 000: Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm
+#@ Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
 #!/usr/bin/env python3
 """
 MoveEye 1.4.0  -  Webcam motion / person detection with weather awareness,

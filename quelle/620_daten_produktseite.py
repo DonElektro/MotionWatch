@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 620: Daten: Produktseite für Gäste (/info/). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 620: Daten: Produktseite für Gäste (/info/). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ---- the product page (2.95.52): the homepage of MoveEye (made as an artifact), packed here (gzip + base64) so the Pi
 # can show it without internet to guests in the same Wi-Fi at /info/. Questions from the form arrive as a push message. ----
 INFO_HTML_GZ = (  # 4.44.x: «Alle Funktionen» erneuert – 473 Funktionen (32 neu mit Marke «neu»), 18 aufklappbare Gruppen mit Zähler, grosse Zahl oben, Daten auch rätoromanisch (rm); 4.23.x: Push «Fuchs beim Zelt» auf der Karte «Nachts am Zelt» (Tier = Text der eigenen Markierung); Symbol mit laufender Person; Bildplätze auch für «Ein Blick in die App»; 4.21.0: Besucherseite v16 «Radar»; Bildplätze data-pb (639zzzze)

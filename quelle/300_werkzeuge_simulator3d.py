@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 300: Werkzeuge, 3D-Simulator für Windows und den Pi, Simulator-Suche. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 300: Werkzeuge, 3D-Simulator für Windows und den Pi, Simulator-Suche. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: sim_manifest_take(), sim_vkey(), sim3d_path(), sim3d_ready()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/homepage_test.py, werkzeuge/sim_anhang_test.py, werkzeuge/versionen_spuren_test.py, sim_manifest_selftest
+#@ Entscheide: Simulator für den Pi (03.11.2026); Pakete als Release-Anhang statt im Repository (12.11.2026); Web-Simulator (14.11.2026)
 # ----------------------------------------------------------------------------
 # Tools (page /tools): network scanner, Wi-Fi surroundings, internet test, security check, Bluetooth scanner with
 # tracker warning and presence, focus assistant, servo test, speaker / microphone test, memory card test,

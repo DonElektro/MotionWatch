@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 470: Web: Seite Simulator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 470: Web: Seite Simulator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 SIMMAP_JS = r"""// ---- map of the simulator (control type "map", from 2.93.16): swisstopo map / aerial picture, drag, wheel / two fingers,
 // tap = choose the place where MoveEye stands, search (swisstopo), «Load this place» -> the simulator builds it
 function simMap(c, send) {

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 397: Zusatzdaten nachladen (moveeye_daten_X_Y_Z.zip über die Update-Quelle holen, prüfen, einmal neu starten), alte Zusatzdateien aufräumen, Brücken-Version. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: pidienst, programm, update
+#@ Einstieg: zusatz_start(), zusatz_holen(), update_pick(), UPD_BRIDGE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/zusatzdaten_test.py, werkzeuge/update_uebergang_test.py, werkzeuge/ablage_test.py, zusatz_selftest
+#@ Entscheide: Brücke 3.0.2 bleibt für immer in versions.json (Besitzer 31.10.2026); Geräte suchen die ZIP neben der Programmdatei
 # ----------------------------------------------------------------------------
 # Paket «MoveEye-Datei verkleinern» (31.10.2026). Loading is in part 012 (ZD, _zd, zd_source). Here:
 #   zusatz_start()          called by main() after start_guard(): without the zip a thread fetches it (same update source

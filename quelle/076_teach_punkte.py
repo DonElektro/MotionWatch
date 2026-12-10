@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 076: Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt», «Eingang» …) – die Wegpunkte der Patrouille, erweitert um Name und «in der Runde». Genau anfahren, umbenennen, löschen, ordnen, als Park- / Grundstellung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: wp_name(), teach_list(), teach_goto()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.35 (Wunsch Besitzer): no new list - the taught points ARE the waypoints (WAYPOINTS, part 020, saved with the
 #   settings). An entry is [pan %, tilt %] (as before, also «📍＋ Wegpunkt», Platz einrichten 317, Aufstell-Planer) or

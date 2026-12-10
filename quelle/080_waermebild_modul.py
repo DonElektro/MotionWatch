@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 080: Treiber Wärmebild-Modul, Klasse Hardware. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 080: Treiber Wärmebild-Modul, Klasse Hardware. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: Hardware (Servos, Licht, Wärmebild-Modul), senxor_pins()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/waermebild_pruefen_test.py
+#@ Entscheide: ohne PCA9685 Servos auf GPIO 17 / 27 (Besitzer 01.11.2026)
 # ----------------------------------------------------------------------------
 # Waveshare Thermal-90 / Thermal-44 (80 x 62, Meridian MI48 "SenXor"): SPI for the pictures, I2C (0x40) for the settings,
 #   GPIO 23 = reset, 24 = data ready, 7 = chip select. Uses the driver of Waveshare (pysenxor, from their wiki:

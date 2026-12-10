@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 148: Fehlalarme aus den Spielen prüfen, bevor sie als «keine Person» ins Training gehen (falearn). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: fa_ring_note(), fa_ring_find(), fa_box_check()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.38: In jeder Spielrunde meldete der Simulator (gamelearn.gd) rund 20 «Fehlalarme» pro Minute – auch Rahmen um Spieler,
 # weil er MoveEyes Rahmen (aus einem Bild von vor 1–3 s) mit den Spielern von JETZT verglich. Diese Ausschnitte kamen als

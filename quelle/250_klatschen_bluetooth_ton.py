@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 250: Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 250: Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: siren_alarm(), sound_play(), clap_action(), tts_make()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Code aus der ZIP umhüllt clap_action nicht, nur ein Haken danach (CLAUDE.md «Programmtext in der ZIP»)
 # ----------------------------------------------------------------------------
 # Clap switch and «Bless you!»: listens to the microphone (the same stream as the noise alarm).
 #   Clap switch: 2 / 3 / 4 claps in a row (¼ to ¾ s apart) -> an action (relay, light, photo, recording, arm / disarm).

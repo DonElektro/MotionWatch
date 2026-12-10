@@ -48,6 +48,8 @@ MAX_NUTZT_NAMEN = 4
 MAX_TESTS = 12               # test files listed per part
 # lines of a part block that come from werkzeuge/ (not from quelle/): a difference there is only a hint in --pruefen
 LOCKER = ("- Themen (CI):", "- Tests:")
+# tests that name many parts only as examples (not tests of these parts)
+OHNE_TESTZUORDNUNG = {"landkarte_test.py"}
 # the mandatory fields of the head of a part (quelle/LIESMICH.md «Kopf eines Teils»); «–» = nothing
 KOPF_FELDER = ("Thema", "Einstieg", "Überschreibt", "Startet", "Tests", "Entscheide")
 
@@ -491,6 +493,8 @@ def tests_je_teil(namen, A, nums):
     """part -> {"dateien": [test files], "selbst": [selftest functions (part)]}"""
     out = {n: {"dateien": set(), "selbst": []} for n in namen}
     for fn, text in _testdateien().items():
+        if fn in OHNE_TESTZUORDNUNG:
+            continue
         for n in erwaehnte_teile(text, namen, nums):
             out[n]["dateien"].add(fn)
     for t in ci_testliste():

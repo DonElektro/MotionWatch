@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 030: Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 030: Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: ZoneWatch, Scheduler, PresenceMonitor, TEXTS, text_choice_pairs(), set_text(), web_texts()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Zones: polygons on the picture (normalised 0..1). "ignore" = detections whose feet are inside are dropped,
 # "only" = when at least one such zone exists, only detections inside it count.

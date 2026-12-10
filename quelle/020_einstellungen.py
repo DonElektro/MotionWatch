@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 020: CFG: alle Einstellungen mit Standardwerten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 020: CFG: alle Einstellungen mit Standardwerten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: CFG, STATE, DEFAULTS, push_alert(), log_event(), ALERTS
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Relais ab Werk aus (Besitzer 01.11.2026, GPIO 22)
 # ----------------------------------------------------------------------------
 # Configuration (everything here is adjustable from the GUI)
 # ----------------------------------------------------------------------------

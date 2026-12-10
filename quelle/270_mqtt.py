@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 270: MQTT / Home Assistant. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 270: MQTT / Home Assistant. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: MqttBridge, MiniMQTT
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # MQTT / Home Assistant: state (armed, person, motion, animal, recording, battery, temperature), events and the alarm picture
 #   go to an MQTT broker (e.g. the Mosquitto add-on of Home Assistant); commands come back (arm / disarm, lights).

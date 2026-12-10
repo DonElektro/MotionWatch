@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 600: Übersetzungen Rätoromanisch, Anleitungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 600: Übersetzungen Rätoromanisch, Anleitungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 TRX['rm'].update({
     '(or the address from the push message).': "(u l'adressa da l'avis push).",
     '+ Add relay': '+ Agiuntar in relais',

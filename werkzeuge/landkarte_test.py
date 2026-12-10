@@ -8,6 +8,7 @@ Arbeitet auf einer Kopie von quelle/ + werkzeuge/landkarte.py in einem Temp-Ordn
   python3 werkzeuge/landkarte_test.py
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -52,6 +53,8 @@ def main():
     ok("## Abläufe" in a and "### Start" in a and "### Alarm / Push" in a and "### Update" in a and "### Selbsttest" in a
        and "FEHLT" not in a.split("## Ketten")[0].split("«FEHLT»")[-1], "LANDKARTE.md: Abschnitt «Abläufe» (Start, Alarm / Push, Update, Selbsttest), nichts «FEHLT»")
     ok("- `push_alert`: 020 → 163a" in a and "## Ketten" in a, "Ketten: push_alert beginnt in 020, dann 163a")
+    ohne = [n for n in LK.teile() if LK.nummer(n)[:3] <= "410" and any(f not in d["A"][n]["kopf"] for f in LK.KOPF_FELDER)]
+    ok(not ohne, "Teile 000–410 (erste Welle): Kopf mit allen Pflichtfeldern (%s)" % (", ".join(ohne) or "alle"))
     th = open(os.path.join(REPO, "quelle", "THEMEN.md"), encoding="utf-8").read()
     ok(LK._teile_in(th) == set(LK.teile()), "quelle/THEMEN.md nennt jeden Teil genau (%d)" % len(LK._teile_in(th)))
     ok("## Kern" in th and "## Thema hardware" in th and "werkzeuge/licht_pause_test.py" in th, "THEMEN.md: Kern, Thema hardware mit Tests")
@@ -105,11 +108,14 @@ def main():
         q = os.path.join(tmp, "quelle", "163a_status_led.py")
         s = open(q, encoding="utf-8").read()
         z1, rest = s.split("\n", 1)
+        while rest.startswith("#@"):                       # the fields of the part (P3) are replaced
+            rest = rest.split("\n", 1)[1]
         open(q, "w", encoding="utf-8").write(z1 + "\n#@ Thema: hardware\n#@ Einstieg: led_button_event\n#@ Überschreibt: log_event (020)\n"
                                              "#@ Startet: –\n#@ Tests: werkzeuge/gibt_es_nicht_test.py\n#@ Entscheide: –\n" + rest)
         run(tmp)
         rc, out = run(tmp, "--pruefen")
-        ok(rc == 0 and "WARNUNG: Kopf passt nicht mehr: 163a_status_led.py «Überschreibt»" in out and "WARNUNG: 398 Teile ohne alle Kopf-Pflichtfelder" in out,
+        ok(rc == 0 and "WARNUNG: Kopf passt nicht mehr: 163a_status_led.py «Überschreibt»" in out
+           and re.search(r"WARNUNG: \d+ Teile ohne alle Kopf-Pflichtfelder", out),
            "Kopf: fehlende Felder und falsches «Überschreibt» nur als WARNUNG (rc %d)" % rc)
         sys.path.insert(0, os.path.join(tmp, "werkzeuge"))
         r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'werkzeuge'); import landkarte as L; "

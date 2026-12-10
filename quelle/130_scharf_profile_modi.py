@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 130: Schutz ein / aus, Camping-Profil, einfache Einstellungen, Modi. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 130: Schutz ein / aus, Camping-Profil, einfache Einstellungen, Modi. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: is_armed(), arm(), disarm(), arm_tick(), ARM
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/rechte_schutz_test.py, werkzeuge/nachtsicht_test.py, arm_once_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Armed / disarmed: alarms (push, browser sound, relays, recordings) only while armed. Arming waits a moment first,
 # so you can walk away without alarming yourself.

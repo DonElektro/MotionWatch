@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 163: Weitwinkel-Kamera (Camera Module 3 Wide NoIR) als Übersicht – Montage aus dem Simulator (/info cameras[1]), «Übersicht lenkt den Kopf» von selbst, Kopf-Montage (Richtung = Kopf + Versatz, Eigenbewegung ausblenden), zweites IR-Licht breit auf PCA9685 Kanal 4. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: weit_sim_cam(), weit_missing(), weit_from_sim()
+#@ Überschreibt: Hardware._lights (080), kopf_ov_deg (162), light_out_pairs (070), lights_tick (070)
+#@ Startet: –
+#@ Tests: weit_selftest
+#@ Entscheide: Weitwinkel-Kamera nach Gehäuse-Variante 2 (Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Plan Besitzer 30.10.2026 (docs/Gehaeuse_Variante2_Weitwinkel.md, «Simulator-Einbindung der Weitwinkel-Kamera»):
 #  - The simulator (3D-4.17, weitwinkel.gd) has ONE wide camera (sim:1, 102° x 67°) with a mount: scene (mast, as before),

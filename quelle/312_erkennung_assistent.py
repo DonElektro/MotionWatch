@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 312: Assistent «Erkennung verbessern» – ein geführter Ablauf statt sechs einzelner Funktionen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: tune_assist_start(), tune_assist_stop(), tune_assist_undo()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.14 (Konzept, Wunsch Besitzer): sechs Funktionen drehten an denselben Schwellen (Empfindlichkeit, Mindestgrösse, KI-Schwelle …):
 # Testlauf «Automatisch optimieren» (310), A/B-Vergleich (141), Auto-Tuner (190), «Schwellen automatisch» (143),

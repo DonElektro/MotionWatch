@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 440: zusätzliche Kameras. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 440: zusätzliche Kameras. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ----------------------------------------------------------------------------
 # More cameras at the same time (motion recording only: no AI, no servos)
 #   The first camera (the "source") does the full job. Extra cameras watch for movement, record clips (cam<n>_<time>.mp4 + snapshot)

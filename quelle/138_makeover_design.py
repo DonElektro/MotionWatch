@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 138: Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: ev_icon(), makeover_head()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.96.4 (Makeover-Punkte 2 und 6):
 #  2  Simulation sichtbar: läuft MoveEye mit dem Simulator, hat jede Seite oben einen orange-schwarz gestreiften Balken

@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 310: Testläufe mit Auswertung und Optimierung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 310: Testläufe mit Auswertung und Optimierung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: testopt_save(), opt_restore(), opt_apply()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ---- test runs with evaluation and optimization (2.95.22) ----------------------------------------------------------
 # The 3D simulator (from 3D-3.27) plays a fixed test (the same visitors on the same ways every time) and knows the truth.
 # MoveEye starts it, fetches the report, judges it (score) and proposes changes of its own settings. They can be

@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 380: Updates. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 380: Updates. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: pidienst, programm, update
+#@ Einstieg: sig_ok(), update_unsigned_ok(), local_versions(), file_version()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/update_uebergang_test.py, werkzeuge/demo_start_test.py
+#@ Entscheide: nur signierte Versionen (ab 2.4.0); «Auch nicht signierte annehmen» höchstens 24 h
 # ----------------------------------------------------------------------------
 # Updates: choose a version and switch to it. Source = the URL of a versions.json (e.g. in a GitHub repository) or a folder
 #   (e.g. a USB stick). Downloaded versions are kept next to this file, so you can always go back (also without internet).

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 375: Gesichter verpixeln beim Teilen (nur die geteilte Kopie, das Original bleibt). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: faces_pixelate(), faces_blur_image(), faces_blur_jpg()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.14 (Wunsch Besitzer): wenn ein Bild oder Video geteilt wird (Aufnahmen, Tagebuch – alles, was über share_jpg /
 # share_video in 370 geht), werden Gesichter von selbst unkenntlich gemacht (verpixelt). Einstellung «Gesichter verpixeln

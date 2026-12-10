@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 144: der Schriftzug (Logo W1 / W6) für die Kopfzeile. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: wordmark_h1()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Besitzer 22.11.2026, 23.11.2026 (Kommentare «Besitzer …» im Teil)
 # ----------------------------------------------------------------------------
 # 2.96.11 (Wunsch Besitzer): in der Kopfzeile statt App-Symbol + «MoveEye» der Schriftzug - breit W6 (eine Zeile, «Move» hell,
 # «Eye» orange, das «o» ist das Auge, darüber der Sichtfächer mit der erkannten Person), schmal (Handy) W1 (untereinander,

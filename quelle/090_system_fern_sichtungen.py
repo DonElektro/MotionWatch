@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 090: System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 090: System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: tailscale_status(), diary_dir(), sight_load()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # System monitor: CPU load (+ temperature) sampled once per second
 # ----------------------------------------------------------------------------

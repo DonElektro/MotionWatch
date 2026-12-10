@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 141: Makeover – Trainings-Nacht, A/B-Vergleich, Test-Posteingang und Alarm-Kette, Störfall-Übungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: simtask_busy(), sim_ready(), simtask_refuse()
+#@ Überschreibt: –
+#@ Startet: train_loop
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.96.6 (Makeover-Punkte 12–15), alles mit dem Simulator:
 #  12  Trainings-Nacht: zur eingestellten Stunde mehrere Testläufe in verschiedenen Szenen (Tag- und Nacht-Plan), dann die

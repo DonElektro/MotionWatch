@@ -1,4 +1,11 @@
-#@ Motion Watch – Teil 010: Importe, Version (APP_VERSION), Ordner für Einstellungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 010: Importe, Version (APP_VERSION), Ordner für Einstellungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm()
+#@ Überschreibt: –
+#@ Startet: _term_exit0
+#@ Tests: werkzeuge/release_skript_test.py, werkzeuge/sigterm_test.py, werkzeuge/sim_manifest_test.py, werkzeuge/testversion_test.py,
+#@    werkzeuge/versionen_spuren_test.py
+#@ Entscheide: Dateiname webcam_bewegung_X_Y_Z.py bleibt (Update-Muster der Geräte); Einstellungen in ~/.config/motionwatch/ bleiben erhalten
 import argparse, atexit, random, functools, glob, hashlib, hmac, ipaddress, json, secrets, math, os, queue, re, shutil, signal, subprocess, sys, tempfile, threading, time, urllib.request, uuid, zipfile
 from collections import deque
 

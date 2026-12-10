@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 341: Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück-Taste): eine Datei, die direkt im Browser geöffnet wird (Bild, SVG, PDF, Text, Ton, Video, Bildstrom), kommt in einer kleinen Ansicht «‹ Zurück · Name · ⬇»; Fehlerseiten bekommen «‹ Zurück»; Startseite der Gruppe ohne Geschichte. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: way_home(), way_back_kind(), way_back_view()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/schliessen_alle_test.py
+#@ Entscheide: Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück-Taste)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (05.12.2026): er nutzt am Handy einen Vollbild-Browser OHNE Zurück-Taste. Eine SVG-Vorschau liess sich
 # nicht mehr schliessen. Regel: jede Seite, jedes Fenster und jede Ansicht braucht einen sichtbaren «×» oder «‹ Zurück».

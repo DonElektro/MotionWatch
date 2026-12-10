@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 066: Alarm-Extras – Knöpfe in der Push-Nachricht, Akku-Prognose, Morgen-Push mit Bildstreifen, «Was war das?», doppelte Bestätigung, Ansage beim Einschalten, «Bist du's?». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, push
+#@ Einstieg: alarm_gate(), alarm_ctx_note(), alx_ntfy_actions(), Route /na/<tok>/<act>
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/wasdas_zoom_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (29.10.2026):
 #  1  Knöpfe in der Push-Nachricht (ntfy «Actions», Telegram: Link-Knöpfe): «Fehlalarm», «Sirene», «Aus». Jede Nachricht hat

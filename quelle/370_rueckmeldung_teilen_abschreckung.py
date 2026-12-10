@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 370: Rückmeldung, Teilen, Abschreckung, Gegensprechen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 370: Rückmeldung, Teilen, Abschreckung, Gegensprechen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: talk_stop(), feedback_send(), brand_image()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/labor_feedback_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Feedback to the developer: from the page / the window, anonymous in both directions (no address of the sender, the
 #   destination is not shown). Sent by the Pi; without internet it waits and is sent later.

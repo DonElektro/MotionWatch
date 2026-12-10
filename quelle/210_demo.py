@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 210: Demo-Modus. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 210: Demo-Modus. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: open_source(), scan_sources(), source_add()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/host_demo_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Demo mode (--demo): a drawn camping scene where now and then a person, a dog or a bear walks by - the whole program reacts
 #   as with a real camera (alarm, recording, diary, deterrence, header). Own settings folder, nothing is changed on the

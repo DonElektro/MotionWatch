@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 410: KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 410: KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: MotionWatch (run, _run_loop, handle_recording, foreground, classify)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: pruefstand/pruefstand.py (Prüfstand, Actions «Prüfstand»), werkzeuge/bildstrom_test.py, werkzeuge/almanach_test.py, lowlight_selftest
+#@ Entscheide: Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand»)
 class MotionWatch:
     def __init__(self):
         self.cap = None                    # the video source (CvSource / PiCamSource), opened in a background thread

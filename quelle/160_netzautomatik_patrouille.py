@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 160: Netz-Automatik, Patrouille. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 160: Netz-Automatik, Patrouille. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: netauto_pause(), NetAuto, Patrol
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Network automatic: known networks first (e.g. the phone hotspot = internet + push messages), otherwise the own Wi-Fi.
 #   start / connection lost: wait auto_wait seconds for a known network, then switch the own Wi-Fi on

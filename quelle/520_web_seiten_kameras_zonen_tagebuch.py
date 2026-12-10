@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 520: Web: Kameras, Zonen, Tagebuch, Gast, Protokoll. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 520: Web: Kameras, Zonen, Tagebuch, Gast, Protokoll. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 CAMS_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

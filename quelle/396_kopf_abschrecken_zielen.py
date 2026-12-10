@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 396: Abschrecken mit Ziel – beim Abschrecken (Licht, Blitzlicht, Sirene) dreht der Kopf Licht und Sirene zur Person oder zum Zelt (über den Kopf-Koordinator 162). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: kopf_deter_target(), kopf_deter_aim()
+#@ Überschreibt: Deterrence.react (370), kopf_frame (162), light_alarm (162), siren_alarm (250)
+#@ Startet: –
+#@ Tests: kopf_deter_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # aufr (Konzept-Check, Teil 317 / 162): light and siren sit on the head. When MoveEye deters (alarm light, the flashing
 #   white light of «Abschreckung» 370, the siren 250), the head turns them to where it matters:
