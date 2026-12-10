@@ -192,6 +192,10 @@ def main():
         g = r.get_data()
         GP = ns["GEH6_GLB"]
         ok(r.status_code == 200 and g[:4] == b"glTF" and hashlib.sha256(g).hexdigest() == GP["sha256"], "/build/gehaeuse_v6_beta.glb = Modell aus dem Repository (%d KB)" % (len(g) // 1024))
+        sv = '"glb":"%s"' % GP["sha256"][:16]
+        ok(sv in t and '"/build/gehaeuse_v6_beta.glb?v=" + encodeURIComponent(S6.glb' in t, "Modell-Adresse mit SHA-256 (?v=…): kein altes Modell aus dem Browser-Speicher (4.66.1)")
+        r2 = c.get("/build/gehaeuse_v6_beta.glb?v=" + GP["sha256"][:16], headers=H)
+        ok(r2.status_code == 200 and r2.get_data() == g, "…?v=… liefert dasselbe Modell")
         ok("GEH6_GLB = {" in open(datei, encoding="utf-8").read() and len(json.dumps(ns["GEH6_M3"])) < 20000, "Modell nicht in der Zusatz-ZIP (nur Pin + Teile-Daten)")
         # --- the model on a Pi without the repository: once from the release, exact size + SHA-256
         srv = Srv()

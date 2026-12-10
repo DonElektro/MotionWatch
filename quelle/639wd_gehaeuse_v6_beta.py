@@ -533,7 +533,7 @@ const bench0 = bench.position.y;
 let l6 = 0, solo6 = "";                                   // solo6: the part the camera frames (mw-werkstatt-solo)
 function load6() {
   if ((l6 && l6 !== 3) || !S6) return; l6 = 1; msg.textContent = t("Loading 3D …");
-  new GLTFLoader().load("/build/gehaeuse_v6_beta.glb", g => {
+  new GLTFLoader().load("/build/gehaeuse_v6_beta.glb?v=" + encodeURIComponent(S6.glb || ""), g => {   // 4.66.1: ?v=SHA-256 – a new model is never shown from the browser cache
     g.scene.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; o.material.roughness = 0.6; o.material.metalness = 0;
       const e = E6[o.name]; if (e && e.farbe) o.material.color.set(e.farbe); P6[o.name] = o; } });
     g6.add(g.scene); l6 = 2; msg.textContent = ""; window.BV_V6 = Object.keys(P6).length; view(145, 22, 0.56); paint();
@@ -653,7 +653,7 @@ def geh6_std():
 
 def _geh_page_v6(*a, **k):                               # geh_page(off=…) (offline file) passes through; v6 stays out there
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "std": geh6_std(), "nur": geh6_nur(), "pak": geh6_pakete() if geh6_std() else [],
+    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "glb": str(GEH6_GLB["sha256"])[:16], "std": geh6_std(), "nur": geh6_nur(), "pak": geh6_pakete() if geh6_std() else [],
             "grp6": (GEH_BAU.get("bom_gruppen") or {}).get("v6") or {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"},
             "de": {k_: DE.get(k_, k_) for k_ in GEH6_KEYS}}
     off = (a[0] if a else None) or k.get("off")
@@ -862,6 +862,7 @@ def geh6_selftest():
     ids = {e["id"] for e in GEH6_M3["teile"]}
     assert {"haube", "stopfen", "halter", "halter_hinten"} <= ids and 'TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}' in GEH6_3D, "toggles: hood + holder in the model"
     assert "B.tg6 = {haube: false, halterung: false}" in GEH6_JS and "v6-tg-" in GEH6_JS, "toggles off when the page opens"
+    assert '"/build/gehaeuse_v6_beta.glb?v=" + encodeURIComponent(S6.glb || "")' in GEH6_3D, "model URL carries the SHA-256 (browser cache)"
     assert {t_["modell"] for t_ in B["teile"]} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
     for k_ in GEH6_TX:
         assert DE.get(k_) and all(TRX[L_].get(k_) for L_ in ("fr", "it", "rm")), k_
