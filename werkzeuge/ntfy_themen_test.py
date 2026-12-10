@@ -211,6 +211,9 @@ def main():
         CFG["dev_area"] = False
         page = ns["WEB_PAGE"]
         ok("/api/ntfythemen" in page and "Subscribe topics" in page and "ntfy_topic_geraet" in page, "Seite: Karte «Themen abonnieren»")
+        ok("function ntSig" in page and "c.dataset.sig = ntSig(tgt)" in page and 'addEventListener("change"' in page,
+           "4.70.0: Karte frischt sich auf, wenn Adresse / Themen geändert sind")
+        ok("function ntUrlWarn" in page and "The topic is missing" in page, "4.70.0: Warnung, wenn in der Adresse das Thema fehlt")
         ok(any(t[1] == "ntfy_topics_on" for t in ns["TOGGLES"]) and "ntfy_topics_on" in ns["_PX_TK_CH"]["ntfy"][2], "Fenster: Schalter in der Karte ntfy")
         ok(set(ns["_PX_TK_ORDER"]) <= set(ns["_PX_TK_CH"]), "Fenster: alle Karten der Kanäle noch da")
         ok(CFG.get("ntfy_topics_on") is True and ns["DEFAULTS"].get("ntfy_topics_on") is True, "ab Werk an")
@@ -220,7 +223,7 @@ def main():
         alles = "\n".join(LOG) + "\n" + str(STATE.get("notify_status")) + "\n" + "\n".join(MSG)
         ok(TOPIC not in alles, "kein Thema im Protokoll / Status / Nachrichten")
         ok(any("· Info" in x or "· Device" in x for x in LOG), "Protokoll nennt die Art (· Info …)")
-        for k in ("Subscribe topics", "Open in the app", "Test to all 4 topics", "Sort push messages by topic (ntfy: Alarm, Info, Device, Claude)"):
+        for k in ("The topic is missing: put your topic after the server, e.g. https://ntfy-me.com/my-topic", "Subscribe topics", "Open in the app", "Test to all 4 topics", "Sort push messages by topic (ntfy: Alarm, Info, Device, Claude)"):
             ok(all(tr(k, L) != k for L in ("de", "fr", "it", "rm")), f"5 Sprachen: {k}")
         ok('id="nt-help"' in ns["HELP_PAGE"] and all('id="nt-help"' in ns["HELP_X"].get(L, "") for L in ("fr", "it", "rm")), "Anleitung in 5 Sprachen")
         ok(ns["ntfy_topics_selftest"]() is True, "Selbsttest 635d")

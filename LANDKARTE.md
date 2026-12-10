@@ -403,7 +403,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `smalltv_routes`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1864 Zeilen
+### `000_kopf_aenderungen.py` · 1866 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2221,7 +2221,7 @@ Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push
 - Themen (CI): hardware, programm, push
 - Tests: Selbsttest `push_no_ssid_selftest`
 
-### `635d_ntfy_themen.py` · 534 Zeilen
+### `635d_ntfy_themen.py` · 565 Zeilen
 ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige Thema), Info, Gerät, Claude – je ein eigenes ntfy-Thema, damit die App sie getrennt zeigt; Schalter «Pushes nach Themen sortieren» (ab Werk an), eigene Namen optional, Karte «Themen abonnieren» (nur Administrator).
 - Funktionen: `_nt_variants`, `ntfy_cat`, `ntfy_base`, `ntfy_topics_active`, `ntfy_topic_name`, `ntfy_topic_url`, `ntfy_where`, `ntfy_mask`, `ntfy_display`, `_nt_links`, `ntfy_topics_info`, `ntfy_test_all`, `ntfy_topics_routes`, `sx_routes`, `_help_nt`, `ntfy_topics_selftest`
 - Routen: `/api/ntfythemen (POST)`
