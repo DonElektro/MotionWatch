@@ -248,13 +248,11 @@ def teil_b(datei, tmp, browser, bilder):
                     s2 = pg.evaluate("() => [document.getElementById('cc-face-in').getAttribute('aria-pressed'), document.getElementById('cc-face-in').textContent]")
                     ok(s1 == ["true", "💬"] and s2 == ["false", "🙂"] and pg.locator("#cc-face-btn").count() == 0, "%s: 🙂 unten schaltet das Gesicht (4.55: oben keiner mehr) %s %s" % (name, s1, s2))
                     ok(not errs, "%s: keine JS-Fehler %s" % (name, errs[:2]))
-                    # «mw-cc-face» geht (wie alle mw-…-Schlüssel ausser WEB_UI_LOCAL) nach 0.7 s an /api/ui und wird jeder Seite
-                    # beim Laden mitgegeben. Erst schliessen, wenn das letzte «0» angekommen ist - sonst blieb unter Last das «1»
-                    # vom Einschalten stehen und die PC-Seite startete im Gesicht (Chat-Knöpfe versteckt, 09.12.2026)
-                    t0 = time.time()
-                    while time.time() - t0 < 20 and api("/api/ui")[1].get("mw-cc-face") != "0":
-                        time.sleep(0.2)
-                    ok(api("/api/ui")[1].get("mw-cc-face") == "0", "%s: Gesicht aus ist gespeichert" % name)
+                    # ab 4.66.3 (Besitzer 10.12.2026): «mw-cc-face» gilt pro Gerät (WEB_UI_LOCAL) - bleibt im Browser, geht nie an
+                    # /api/ui; so kann die nächste Seite (PC) auch nicht im Gesicht starten. Kurz warten, ob doch etwas gesendet wird.
+                    time.sleep(1.5)
+                    ok(pg.evaluate("() => localStorage.getItem('mw-cc-face')") == "0" and "mw-cc-face" not in api("/api/ui")[1],
+                       "%s: Gesicht aus ist auf dem Gerät gespeichert, nicht auf dem Server" % name)
                     ctx.close()
                 br.close()
     finally:
