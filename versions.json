@@ -1,6 +1,6 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-10 20:10",
+ "generated": "2026-12-10 21:59",
  "versions": [
   {
    "version": "4.67.0",
@@ -255,57 +255,57 @@
    "sig": "3c0d6ad76326d81ce324c8914ca35b61596ef189eb0e83e04238c5088ad5e2954914805461e7194f7648bb37117d49454eb7d207ff54d89893e10667b26ea80a"
   },
   "pi": {
-   "ver": "3.95.0",
+   "ver": "3.96.0",
    "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-   "size": 49013822,
-   "sha256": "acb2d0a16b6e70515f53f05fdd366d3f32ae0dd7ad91792002b12bb1617099f9",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.95.0/MoveEyeSim3D_Pi.zip",
-   "sig": "f2a53d03c7f09500b98e446f1dcd14141b97701d1a78b512778f49a73e3ba3275af06d9a119b91ed856bfa14c857efc6bf7cd87250c6d3e2085468c4806daf03"
+   "size": 49043372,
+   "sha256": "2ea960406e46321122886ef1a782676ee24f8cc91c48fc2b85cc276e7659d5a4",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.96.0/MoveEyeSim3D_Pi.zip",
+   "sig": "2a911ecce6627afab5da3eeb46a23d9e3b02980417b4614e95d6dcad1db8b6fbbe1394e3ff4f6355c803e71fb5670c8cdfdbc8aa11e667b35ad1e4be60c9fa0d"
   },
   "anhang": {
-   "ver": "3.95.0",
-   "version": "3D-5.95.0",
-   "notes": "Werkstatt Gehäuse v6: Transport-Haube und Halter «hinten» (noch nicht erprobt), Knöpfe «Haube» und «Halterung» – wie MoveEye 4.65.0 / Gehäuse 6.2.0.",
+   "ver": "3.96.0",
+   "version": "3D-5.96.0",
+   "notes": "Werkstatt v6: Klebehalter K1–K4",
    "mw_min": "3.55.0",
    "win": {
-    "ver": "3.95.0",
+    "ver": "3.96.0",
     "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-    "size": 70512865,
-    "sha256": "313be1e0fd1e1eaff09323944ddecc7e30e7a6ab3173e8066716490e729a84bd",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.95.0/MotionWatch3D_Simulator.zip",
-    "sig": "0043fe826ebe8a73bbe4fd1227c2ac65aeefa44a27bd5e89e0e9f9b51b1fc1a12e4e75e977589dba9742563f67b864bdfd40d18e5d6321393d4d2c382cc00e09"
+    "size": 70536265,
+    "sha256": "ccd0c95ff3140200dd57e5d853791b3ed069cb18f81256e7eed158f166109e4c",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.96.0/MotionWatch3D_Simulator.zip",
+    "sig": "7c11c5b2bf0ae6f5f0efe1bfac80c96d39f802255d276419072701dfd52462956ec3aacfe155e851f19547f8d8094c84ff495f1d62b044dabd63d38b7bdafd05"
    },
    "linux": {
-    "ver": "3.95.0",
+    "ver": "3.96.0",
     "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-    "size": 64565069,
-    "sha256": "e48eca625deeb09b259c1cc29977eed94955ffc98a492774b5d5c831ac19b2ec",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.95.0/MoveEyeSim3D_Linux.zip",
-    "sig": "489306ab1d4bca57eb61535f0b3b7e7682501c5aa470d6ced0b336c4b6ba9ec2b79978997217ed9104dedc0199d5ad4462af85d7d8308511ad080a982e8ddc03"
+    "size": 64589563,
+    "sha256": "bb7fbd7bdbb9b477efee8c69d6d30834a46b39914e5c7485710a1244686cba11",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.96.0/MoveEyeSim3D_Linux.zip",
+    "sig": "73a34298f4eef5bdf5ebed1e729542f5cbd3c710835957c36e830a5ec1d0af1b84841fe3f8f1cad787d6e11b02f1b708f4fdbd6fe453b1c1302842bfcab1e70e"
    },
    "web": {
-    "ver": "3.95.0",
+    "ver": "3.96.0",
     "file": "simulator3d/anhang/sim-web.zip",
-    "size": 90102668,
-    "sha256": "d2a4655d6c2c813b6f5305d799153db5456cfd7baa383e73191490c0c192d2f7",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.95.0/sim-web.zip",
-    "sig": "46c5843bd8a90f09fb1ee7f17b9170ab96e60e2e575b5e05a4eeb3dfacc47654a9a69d903cf9b263fd7f3a2e850cbf7418251e1b1deb7a15cfdf07655d8b390e"
+    "size": 90156061,
+    "sha256": "38a6b78d4ebb75497f0b333459f2b97b9ddb0fa772872ffa48eb63ce30626946",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.96.0/sim-web.zip",
+    "sig": "44715bca466871e90ee41b87d45a1cd0fd6e8f07adab95c5a22b3eed2dfa2ceac2cfdddceb4238187e901b3189777d515d01ceae5e5b8beb7df83b57dc21bf03"
    },
    "roboter": {
-    "ver": "3.95.0",
+    "ver": "3.96.0",
     "file": "simulator3d/anhang/roboter-web.zip",
-    "size": 11162164,
-    "sha256": "f06846af64238df857475da608df49fb35781db5fda66f9a618e8cb2dbfa5ccd",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.95.0/roboter-web.zip",
-    "sig": "a830733f868a0b1b8a07d338edd81b21d2984bdebc65cd870d2bbb2a465c35a1f3396eda074789056762a1a08a0588a47c2bb1355171826df7f6321b9e351509"
+    "size": 11161988,
+    "sha256": "98587aa5d7a5eb549d8700ca2f4f061849c90a2e867014ba2ba9715fafca147f",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.96.0/roboter-web.zip",
+    "sig": "3ea9fc5be112792d19eef922c660da4165f2eca63b4c8a74a0f2582845141baf0e341ebe7a4124ce5ad69b86ed26bef90003e043082a040b193fc7dfbf97ab0d"
    },
    "grossvater": {
-    "ver": "3.95.0",
+    "ver": "3.96.0",
     "file": "simulator3d/anhang/grossvater-web.zip",
-    "size": 86194477,
-    "sha256": "57d1f443eea02552934dff1311b4e1e7e036c031d099ed09fe049776da8f26ff",
-    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.95.0/grossvater-web.zip",
-    "sig": "3976135cf7a51531d97febfbca2f4ff2ac0af0e6a2f7972424def25cf9c3fc98b49f015f3c24efb798a800b6d6d194c1661f466cc78023d04f2ea07838b1ad0c"
+    "size": 86241446,
+    "sha256": "6b928b67af6dea956829b799c81409d1fc8f7ede897ebf1203dff69f7b6e43f9",
+    "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.96.0/grossvater-web.zip",
+    "sig": "26d5a3fbb2e265989e34590010b9e19508519cf58ef69e8bdea405d9c6e332b884dd5e40497139d97c2bd91d5874af37c1a5b4e18dcdd2bb30bb5c8b362be505"
    }
   }
  }
