@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-10 02:39",
+ "generated": "2026-12-10 05:29",
  "versions": [
+  {
+   "version": "4.66.0",
+   "file": "webcam_bewegung_4_66_0.py",
+   "url": "",
+   "sha256": "0d8d67760c723d4d097f6fb8a678af7c9f8a2d913bf65f73c528d71fa0744c95",
+   "date": "2026-12-10 05:29",
+   "notes": "Roboter-Chat (Besitzer 09.12.2026): keine eigene 🎙 mehr neben dem Gesicht (die der Leiste unten), «📝 Untertitel» unter dem Kopf, die Sprechblase beginnt neben dem Kopf und läuft darunter über die ganze Breite bis zum Eingabefeld (Text fliesst um den Kopf); unter 💰 die Prozentzahl, was vom Monatsbudget übrig ist (gelb / rot bei wenig, auch im Gesicht-Modus im Fenster); Chat aus dem Vollbild zurück wieder im Fenster von «Mehr» mit Titel und rundem × (statt ohne ×); Unterseiten ab Werk «Ganze Seite» (eigene Wahl bleibt); Selbstheilung / Simulator-Sperre starten auch bei langsamem Start (kein Name",
+   "size": 4032332,
+   "sig": "dd5485506079bcd78298b21e11c02cf7d6c4c39670c835ac5179b227ee5e9e52c8ae2648e655a1b33e9c89e51570e3b4d87222a1188e3a596d66755d42cbdc0e",
+   "data": {
+    "file": "moveeye_daten_4_66_0.zip",
+    "url": "",
+    "sha256": "5e8cb1f62d60e47a71d9d7cd60149b50dbed72a93e95547f11880a3dea2c71ba",
+    "size": 21736894,
+    "sig": "41fa2d2ae55bc853e4d3e092eaf9aeaa5e7c1335be0cf2bab89cfb4471749d2c4c7ffb2bd57eddc1909858ef0fbb54c8c9983624bbf62580956725f181c2190e"
+   }
+  },
   {
    "version": "4.65.0",
    "file": "webcam_bewegung_4_65_0.py",
