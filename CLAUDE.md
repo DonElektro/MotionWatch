@@ -23,12 +23,20 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
 
 ## Software
 
-- **Bearbeitet wird in `quelle/`** (ab 2.95.63): das Programm in rund 380 Teilen nach Thema (Übersicht in `quelle/LIESMICH.md`;
+- **Bearbeitet wird in `quelle/`** (ab 2.95.63): das Programm in rund 400 Teilen nach Thema (Übersicht `LANDKARTE.md` / `quelle/THEMEN.md`, Regeln in `quelle/LIESMICH.md`;
   wo was steht – Funktionen, Routen, Einstellungen, Aufrufe – in `LANDKARTE.md`, von `bauen.py` bei jedem Bau neu geschrieben
   und von `bauen.py --pruefen` geprüft: nach Änderungen in `quelle/` mitcommitten).
   `python3 werkzeuge/bauen.py` setzt sie Byte für Byte zur **einen Datei** `webcam_bewegung_X_Y_Z.py` zusammen (ca. 51'000 Zeilen),
   die der Pi, die Update-Funktion und die Signatur kennen. **Die grosse Datei nie von Hand ändern** – GitHub prüft bei jedem Push
   (`bauen.py --pruefen`), dass sie zu `quelle/` passt. Alle Teile sind zusammen *ein* Programm (gemeinsame Namen, keine Importe).
+- **Wo was steht** (Phase 1, 10.12.2026): `LANDKARTE.md` (oben «Abläufe» – Start, Alarm/Push, Update, Web, Einstellungen, Selbsttest – und
+  «Ketten»: wer überschreibt wen, welche Fassung gilt; je Teil Funktionen, Routen, Einstellungen, überschreibt / wird überschrieben von,
+  startet beim Laden, Themen (CI), Tests) und `quelle/THEMEN.md` (Thema → Teile, Einstiege, Tests) schreibt `werkzeuge/landkarte.py` bei
+  jedem Bau; `bauen.py --pruefen` prüft sie. **Kopf eines Teils** (`quelle/LIESMICH.md`): `#@`-Zeilen mit den Pflichtfeldern Thema ·
+  Einstieg · Überschreibt · Startet · Tests · Entscheide (fallen beim Bau weg). Wer einen Teil ändert, zieht seinen Kopf nach (Vorschlag:
+  `landkarte.py --koepfe NNN NNN`); fehlende Felder = WARNUNG, genannte Tests müssen existieren (`landkarte_test.py`). Ändert sich ein
+  Name in einem Ablauf: `ABLAEUFE` in `werkzeuge/landkarte.py` nachführen. Übersetzungen registrieren mit `hx_register(_HX_…)` (Teil 560),
+  Programmtext aus der ZIP mit `zd_exec` (Teil 012) – keine eigenen Kopien.
 - Jede Änderung = **neue Version und neue Datei** (Nummern-Regeln: Abschnitt «Versionierung», drei Spuren): `python3 werkzeuge/bauen.py --neue-version "Was neu ist"` erhöht die MoveEye-Nummer an
   allen Stellen (`APP_VERSION`, Fenstertitel, `{tr('Build')}`, Dateiname in der Hilfe), schreibt die Zeile in die Änderungsliste
   (`quelle/000_kopf_aenderungen.py`), übernimmt den Simulator aus `simulator3d/version.json` als eingebetteten Rückfall, baut die

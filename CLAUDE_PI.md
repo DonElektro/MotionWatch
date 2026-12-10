@@ -5,7 +5,7 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
 
 ## Zuerst lesen
 
-1. `LANDKARTE.md` – wo was steht (pro Teil in `quelle/`: Thema, Funktionen, Routen, Einstellungen, wer wen aufruft).
+1. `LANDKARTE.md` – wo was steht (oben «Abläufe» und «Ketten»: wer überschreibt wen; pro Teil Thema, Funktionen, Routen, Einstellungen, Aufrufe, Tests) und `quelle/THEMEN.md` (Thema → Teile, Tests). Köpfe der Teile (`#@`-Pflichtfelder) beim Ändern nachziehen; Übersetzungen mit `hx_register`, ZIP-Code mit `zd_exec` (keine Kopien).
    Danach nur die betroffenen Teile lesen, nicht die ganze grosse Datei.
 2. Bei einem Auftrag: `auftraege/<name>/auftrag.md` (Was, Dateien, Wie testen, Budget, Zeitlimit Min. – Standard 120; «Pausiert: ja» = nur von Hand gestartet;
    «Nach: <ordner>» = baut auf einem früheren Auftrag auf: zuerst `python3 werkzeuge/einsendung_holen.py <ordner>` – Exit 1 = nicht
