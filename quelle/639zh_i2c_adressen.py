@@ -11,7 +11,6 @@
 #     blaues Billig-Modul). Alte Einstellungen werden EINMAL umgestellt (Merker «solar_shunt_mig_done»), wenn noch der alte
 #     Standard 0,1 steht und Solar nie eingeschaltet wurde (= nie selbst eingerichtet). Mit Solar ein bleibt die eigene Wahl.
 # ----------------------------------------------------------------------------
-_settings_migrations_before_i2c = _settings_migrations
 
 
 def solar_addr_migrate(cfg=None):
@@ -44,8 +43,8 @@ def solar_shunt_migrate(cfg=None):
     return True
 
 
-def _settings_migrations(cfg_in):                         # + 639zh: solar meter away from the address of the PCA9685
-    _settings_migrations_before_i2c(cfg_in)
+# CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
+def _um_639zh(cfg_in):                         # + 639zh: solar meter away from the address of the PCA9685
     try:
         old = CFG.get("solar_addr")
         if solar_addr_migrate():
@@ -54,6 +53,9 @@ def _settings_migrations(cfg_in):                         # + 639zh: solar meter
             log_event("sys", "Solar meter (INA219): shunt set to the new standard 0.01 Ohm (Gravity INA219)")
     except Exception as e:
         log_event("sys", f"Settings migration (639zh): {e}"[:150])
+
+
+CFG_MIGRATIONS.append(_um_639zh)
 
 
 def i2c_adressen_selftest():

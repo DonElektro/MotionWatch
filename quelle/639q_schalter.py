@@ -142,18 +142,17 @@ def update_mode_migrate(cfg_in):
     return m
 
 
-_settings_migrations_before_639q = _settings_migrations
-
-
-# wraps: _settings_migrations
-def _settings_migrations(cfg_in):                         # + 639q (3.23): the four update switches -> update_mode
-    _settings_migrations_before_639q(cfg_in)
+# CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
+def _um_639q(cfg_in):                         # + 639q (3.23): the four update switches -> update_mode
     try:
         m = update_mode_migrate(cfg_in)
         if m:
             log_event("sys", f"Settings of an older version taken over: updates «{m}»")
     except Exception as e:
         log_event("sys", f"Settings migration (639q): {e}"[:150])
+
+
+CFG_MIGRATIONS.append(_um_639q)
 
 
 # ---- web: reduce motion and the voice on every page ------------------------------------------------------------------------

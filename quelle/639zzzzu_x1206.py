@@ -17,12 +17,12 @@ def x12_pins_migrate(cfg_in):
             CFG[k] = v
 
 
-_settings_migrations_before_x12 = _settings_migrations
-
-
-def _settings_migrations(cfg_in):                         # + 639zzzzu: older settings keep GPIO 6 / 16
-    _settings_migrations_before_x12(cfg_in)
+# CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
+def _um_639zzzzu(cfg_in):                         # + 639zzzzu: older settings keep GPIO 6 / 16
     x12_pins_migrate(cfg_in)
+
+
+CFG_MIGRATIONS.append(_um_639zzzzu)
 
 
 X1206_PY = r'''_CLG_LABEL = "Charge LED: GPIO"

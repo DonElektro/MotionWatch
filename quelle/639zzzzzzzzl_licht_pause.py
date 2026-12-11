@@ -182,15 +182,15 @@ def lp_ir_migrate(cfg_in):
     return did
 
 
-_lp_settings_migrations = _settings_migrations
-
-
-def _settings_migrations(cfg_in):                         # + 639zzzzzzzzl: Infrarot «die ganze Nacht» -> «nachts bei Bewegung»
-    _lp_settings_migrations(cfg_in)
+# CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
+def _um_639zzzzzzzzl(cfg_in):                         # + 639zzzzzzzzl: Infrarot «die ganze Nacht» -> «nachts bei Bewegung»
     try:
         lp_ir_migrate(cfg_in)
     except Exception as e:
         log_event("sys", f"Settings migration (light): {e}"[:150])
+
+
+CFG_MIGRATIONS.append(_um_639zzzzzzzzl)
 
 
 _lp_text_choice_pairs = text_choice_pairs

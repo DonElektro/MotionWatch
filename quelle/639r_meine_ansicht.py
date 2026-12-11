@@ -122,17 +122,17 @@ def ansicht_api(request, reply, body, g_):
     return reply(dict(ansicht_get(user, request.args.get("seite")), ok=True, user=user))
 
 
-_settings_migrations_before_ansicht = _settings_migrations
-
-
-def _settings_migrations(cfg_in):                         # + 639r: «Beim Start: Nur Gruppen» -> the first «Meine Ansicht»
-    _settings_migrations_before_ansicht(cfg_in)
+# CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
+def _um_639r(cfg_in):                         # + 639r: «Beim Start: Nur Gruppen» -> the first «Meine Ansicht»
     try:
         CFG["ui_ansicht"] = ansicht_clean(CFG.get("ui_ansicht"))
         if ansicht_mig():
             log_event("sys", "«My view» is the start view now (the folds you set yourself, on every device)")
     except Exception as e:
         log_event("sys", f"Settings migration (639r): {e}"[:150])
+
+
+CFG_MIGRATIONS.append(_um_639r)
 
 
 # the manual (HELP_PAGE of 540): one paragraph in «Tipps & Tricks», German and English

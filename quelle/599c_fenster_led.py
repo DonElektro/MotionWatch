@@ -134,16 +134,16 @@ def text_choice_pairs(key):                               # + 599c: the choices 
     return _text_choice_pairs_led_base(key)
 
 
-_settings_migrations_before_led = _settings_migrations
-
-
-def _settings_migrations(cfg_in):                         # + 599c (2.98.50): «btn_pin_rule» -> the four switches of the buttons
-    _settings_migrations_before_led(cfg_in)
+# CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
+def _um_599c(cfg_in):                         # + 599c (2.98.50): «btn_pin_rule» -> the four switches of the buttons
     try:
         if led_pin_rule_migrate(cfg_in):
             log_event("sys", "Settings of an older version taken over: buttons with a PIN only switch on")
     except Exception as e:
         log_event("sys", f"Settings migration (599c): {e}"[:150])
+
+
+CFG_MIGRATIONS.append(_um_599c)
 
 
 def led_pin_rule_migrate(cfg_in):

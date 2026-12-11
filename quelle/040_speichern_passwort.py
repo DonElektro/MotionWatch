@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 040: Einstellungen speichern, Web-Passwort. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: load_settings(), save_settings(), apply_settings(), _settings_migrations(), role_allows(), USER_SETTINGS_DENY
+#@ Einstieg: load_settings(), save_settings(), apply_settings(), _settings_migrations(), CFG_MIGRATIONS (spätere Teile hängen fn(cfg_in) an), role_allows(), USER_SETTINGS_DENY
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/web_rauchtest.py, werkzeuge/rechte_schutz_test.py
-#@ Entscheide: –
+#@ Tests: werkzeuge/umzuege_gleich_test.py, werkzeuge/web_rauchtest.py, werkzeuge/rechte_schutz_test.py
+#@ Entscheide: Phase 2 «Erweitern über Listen statt Hüllen-Ketten»: Umzüge alter Einstellungen über CFG_MIGRATIONS (Besitzer, Phase 2, Paket P8c)
 # ----------------------------------------------------------------------------
 # Settings persistence (autosaved 2 s after any change)
 # ----------------------------------------------------------------------------
@@ -558,9 +558,17 @@ def relay1_migrate(cfg_in):
     return False
 
 
+# Phase 2 (P8c, 11.12.2026): later parts add the migrations of their old settings with CFG_MIGRATIONS.append(fn) - fn(cfg_in),
+# cfg_in = the «cfg» of the loaded file (or None) - instead of wrapping _settings_migrations (until 4.73: 9 wrappers).
+# _settings_migrations calls them after its own part, in the order they were added (= part order). An entry catches its own
+# errors (as the wrappers did); an error that gets out stops the loading exactly as before. werkzeuge/umzuege_gleich_test.py
+CFG_MIGRATIONS = []
+
+
 def _settings_migrations(cfg_in):
     """settings of older versions: modes / profiles (2.98.14, concept_migrate in 131), weekly report and return of the phone
-    (2.98.15, nachlauf_migrate in 577). A failing migration never stops the loading."""
+    (2.98.15, nachlauf_migrate in 577), then the migrations of the later parts (CFG_MIGRATIONS). A failing migration never
+    stops the loading."""
     try:
         concept_migrate()
     except Exception as e:
@@ -591,6 +599,8 @@ def _settings_migrations(cfg_in):
                 log_event("sys", "Settings of an older version taken over: " + "; ".join(did))
         except Exception as e:
             log_event("sys", f"Settings migration ({_n}): {e}"[:150])
+    for _fn in list(CFG_MIGRATIONS):                         # Phase 2 (P8c): the later parts, in part order
+        _fn(cfg_in)
 
 
 _SAVE_LOCK = threading.Lock()

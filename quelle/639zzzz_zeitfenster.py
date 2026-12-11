@@ -845,15 +845,16 @@ def text_choice_pairs(key):                                  # + 639zzzz: the st
     return _text_choice_pairs_zf(key)
 
 
-_settings_migrations_before_zf = _settings_migrations
-
-
-# wraps: _settings_migrations
-def _settings_migrations(cfg_in):                            # + 639zzzz: the switch «every hour» -> the interval (on = 60, off = off)
-    _settings_migrations_before_zf(cfg_in)
+# CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
+def _um_639zzzz(cfg_in):                            # + 639zzzz: the switch «every hour» -> the interval (on = 60, off = off)
     if isinstance(cfg_in, dict) and "zf_hourly" in cfg_in and "zf_still_min" not in cfg_in:
         CFG["zf_still_min"] = "60" if cfg_in.get("zf_hourly") else "off"
         log_event("sys", "Settings of an older version taken over: window to the past " + CFG["zf_still_min"])
+
+
+CFG_MIGRATIONS.append(_um_639zzzz)
+
+
 SLIDERS.extend([(ZF_SECTION, "zf_max_gb", "At most (GB)", 0.5, 20, 0.5), (ZF_SECTION, "zf_mask_top", "Ignore at the top (%)", 0, 80, 5)])
 SECTIONS.append(ZF_SECTION)
 MENU_TITLES.setdefault(ZF_SECTION, ZF_SECTION)

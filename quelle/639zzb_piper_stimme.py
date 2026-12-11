@@ -534,17 +534,16 @@ def piper_ahead_clear():
     return n
 
 
-_settings_migrations_before_piper = _settings_migrations
-
-
-# wraps: _settings_migrations
-def _settings_migrations(cfg_in):                         # + 639zzb: Tempo ab Werk 1.0 -> 1.15 (eine eigene Wahl bleibt)
-    _settings_migrations_before_piper(cfg_in)
+# CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
+def _um_639zzb(cfg_in):                         # + 639zzb: Tempo ab Werk 1.0 -> 1.15 (eine eigene Wahl bleibt)
     try:
         if piper_speed_migrate(cfg_in):
             log_event("sys", "Settings of an older version taken over: speech speed 1.15 (the new factory value)")
     except Exception as e:
         log_event("sys", f"Settings migration (639zzb): {e}"[:150])
+
+
+CFG_MIGRATIONS.append(_um_639zzb)
 
 
 def piper_speed_migrate(cfg_in):

@@ -26,6 +26,12 @@ den Eintrag dort ändern, wo er steht.
 `WebStream.start` ruft alle Einträge in Teil-Reihenfolge auf) – keine Hülle um `smalltv_routes` mehr (das ist nur noch der
 SmallTV, 552, erster Eintrag). Die ganze Liste in Reihenfolge: `LANDKARTE.md` «Listen zum Eintragen». Gleichheit der Flask-Tabelle
 prüft `werkzeuge/routen_gleich_test.py` (Stand `werkzeuge/routen_stand.json`, neue Adressen erlaubt, keine darf fehlen).
+**Umzüge alter Einstellungen** (Phase 2, P8c, ab 4.74.0): `_settings_migrations` nie hüllen – ein späterer Teil schreibt
+seinen Umzug (alter Schlüssel → neuer, Standardwert einmal nachziehen …) in eine eigene Funktion `def _um_<teil>(cfg_in): …`
+(`cfg_in` = das «cfg» der geladenen Datei oder None; Fehler selbst mit `try` abfangen und ins Protokoll) und trägt sie mit
+`CFG_MIGRATIONS.append(_um_<teil>)` ein (Liste in Teil 040, Aufruf nach dem eigenen Teil von 040 in Teil-Reihenfolge; auch
+in einem `…_PY`-Literal, dann beim `zd_exec` – ein Umzug, der ohne ZIP gelten muss, gehört aber ausserhalb des Literals).
+`werkzeuge/umzuege_gleich_test.py` ist rot bei einer neuen Hülle.
 
 **Zusatzdatei** (ab dem Paket «MoveEye-Datei verkleinern», 31.10.2026): beim Bauen kommen die grossen Literale (ab 4 KB:
 Web-Seiten, JavaScript, Bilder als base64, Übersetzungen fr/it/rm, ältere Änderungen) in `moveeye_daten_X_Y_Z.zip`; in der

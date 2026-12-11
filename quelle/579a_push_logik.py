@@ -442,11 +442,8 @@ def rename_migrate(cfg_in):
     return did
 
 
-_settings_migrations_before_px = _settings_migrations
-
-
-def _settings_migrations(cfg_in):
-    _settings_migrations_before_px(cfg_in)
+# CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
+def _um_579a(cfg_in):
     try:
         did = push_migrate(cfg_in)
         if did:
@@ -460,6 +457,9 @@ def _settings_migrations(cfg_in):
             save_settings()                             # once: the file gets «names_v», the next start does not migrate again
     except Exception as e:
         log_event("sys", f"Settings migration (579a names): {e}"[:150])
+
+
+CFG_MIGRATIONS.append(_um_579a)
 
 
 # ---- web: /api/push (only the administrator: the path is in no role's list, 040) -------------------------------------------

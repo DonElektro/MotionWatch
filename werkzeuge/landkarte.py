@@ -59,7 +59,7 @@ _FELD = re.compile(r"^#@\s*(%s):\s*(.*)$" % "|".join(KOPF_FELDER))
 _ROUTE = re.compile(r"""@\w+\.route\(\s*["']([^"']+)["'](?:\s*,\s*methods\s*=\s*[\[(]([^\])]*)[\])])?""")
 _URLRULE = re.compile(r"""add_url_rule\(\s*["']([^"']+)["']""")
 _EINST_LISTEN = ("TOGGLES", "SLIDERS", "TEXTS")
-_ERWEITER_LISTEN = ("PAGE_FILTERS",)      # Phase 2: Listen, an die spätere Teile anhängen (statt Hüllen) - «(+N Teile ändern es)»
+_ERWEITER_LISTEN = ("PAGE_FILTERS", "CFG_MIGRATIONS")      # Phase 2: Listen, an die spätere Teile anhängen (statt Hüllen) - «(+N Teile ändern es)»
 _EINST_DICT = re.compile(r"^(CFG|DEFAULTS|FACTORY_CFG|_?[A-Z0-9_]*_DEF|_[A-Z0-9_]*_KEYS)$")
 _KEY = re.compile(r"^[a-z][a-z0-9_]{1,60}$")
 _WRAPS = re.compile(r"#\s*wraps:\s*([A-Za-z_][A-Za-z0-9_.]*)")
@@ -70,7 +70,7 @@ ABLAEUFE = [
     ("Start", "`python3 webcam_bewegung_X_Y_Z.py` – alles im Block `if __name__ == \"__main__\":` von Teil 640.", [
         ("Befehlszeile; Signieren und Selbsttest steigen hier schon aus", ["make_manifest", "self_test"]),
         ("Datenordner, Start-Wächter (die Webseite muss kommen)", ["set_data_dir", "start_watchdog_arm"]),
-        ("Einstellungsdatei vorbereiten und laden (Migrationen alter Schlüssel)", ["prepare_settings_file", "load_settings", "_settings_migrations"]),
+        ("Einstellungsdatei vorbereiten und laden (Umzüge alter Schlüssel: zuerst Teil 040, dann die Liste der späteren Teile statt Hüllen)", ["prepare_settings_file", "load_settings", "_settings_migrations", "CFG_MIGRATIONS"]),
         ("erste Hintergrund-Threads: Uhr, Postausgang, Wächter", ["clock_guard_loop", "outbox_loop", "guard_watch_loop"]),
         ("nur eine MoveEye aufs Mal", ["instance_lock", "instance_takeover"]),
         ("nach einem Update: zurück, wenn die neue Version abstürzt; Zusatzdaten (ZIP) da oder nachladen", ["start_guard", "zusatz_start", "run_guard_start"]),
@@ -109,7 +109,7 @@ ABLAEUFE = [
         ("Schalter / Regler / Texte, Abschnitte, Fenster-Gruppen", ["TOGGLES", "SLIDERS", "TEXTS", "SECTIONS", "TK_GROUPS"]),
         ("Schema fürs Web (Menü, Gruppen) und gültige Werte", ["web_schema", "web_specs"]),
         ("ändern übers Web (`/api/set`) und Import", ["set_cfg", "apply_settings"]),
-        ("speichern und laden; nur der Administrator / gesperrt", ["save_settings", "save_settings_now", "load_settings", "USER_SETTINGS_DENY", "LOCK_DENY_KEYS"]),
+        ("speichern und laden (Umzüge alter Einstellungen über `CFG_MIGRATIONS`); nur der Administrator / gesperrt", ["save_settings", "save_settings_now", "load_settings", "CFG_MIGRATIONS", "USER_SETTINGS_DENY", "LOCK_DENY_KEYS"]),
         ("im Fenster", ["App._build_section"]),
     ]),
     ("Selbsttest", "`python3 webcam_bewegung_X_Y_Z.py --self-test .` (im CI ohne Signaturen).", [
@@ -324,7 +324,7 @@ def analyse(name, text):
                 elif isinstance(f, ast.Attribute) and ast.unparse(f) == "atexit.register" and x.args:
                     startet("atexit `%s`" % _kurz_ziel(ast.unparse(x.args[0])))
                 elif isinstance(f, ast.Attribute) and f.attr == "append" and isinstance(f.value, ast.Name) \
-                        and f.value.id.endswith("_HOOKS") and len(x.args) == 1:
+                        and (f.value.id.endswith("_HOOKS") or f.value.id in _ERWEITER_LISTEN) and len(x.args) == 1:
                     a["haken"].append((f.value.id, ast.unparse(x.args[0])))     # Phase 2: «ROUTE_HOOKS.append(fn)» - a list to enter into
                 elif isinstance(f, ast.Attribute) and ast.unparse(f) == "SELFTEST_EXTRA.append" and x.args \
                         and isinstance(x.args[0], ast.Tuple) and len(x.args[0].elts) > 1:
@@ -618,7 +618,7 @@ def haken_text(d):
         return ""
     L = ["## Listen zum Eintragen (statt Hüllen)", "",
          "Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern trägt eine eigene Funktion in eine Liste ein "
-         "(`ROUTE_HOOKS.append(fn)`). Das Programm ruft die Einträge in dieser Reihenfolge auf (= Bau-Reihenfolge der Teile; Teile im "
+         "(`ROUTE_HOOKS.append(fn)`, `PAGE_FILTERS.append(fn)`, `CFG_MIGRATIONS.append(fn)`). Das Programm ruft die Einträge in dieser Reihenfolge auf (= Bau-Reihenfolge der Teile; Teile im "
          "Literal `…_PY` tragen sich ein, wenn `zd_exec` sie an ihrer Stelle ausführt).", ""]
     for liste in sorted(hl):
         es = hl[liste]
@@ -803,7 +803,7 @@ def erzeugen():
             "Programm (gemeinsame Namen, keine Importe). Suchen: `grep -n \"def name\" quelle/*.py`. Regeln: `CLAUDE.md` "
             "(Pi-Claude: `CLAUDE_PI.md`), Regeln für die Teile und ihre Köpfe: `quelle/LIESMICH.md`, nach Thema: `quelle/THEMEN.md`.", "",
             "Inhalt: **Abläufe** (Start, Alarm / Push, Update, Web / Seiten, Einstellungen, Selbsttest) · **Ketten** (wer überschreibt "
-            "wen) · **Listen zum Eintragen** (ROUTE_HOOKS …) · **quelle/** (jeder Teil) · Kurzübersicht games/, werkzeuge/, simulator3d/.", ""]
+            "wen) · **Listen zum Eintragen** (ROUTE_HOOKS, PAGE_FILTERS, CFG_MIGRATIONS) · **quelle/** (jeder Teil) · Kurzübersicht games/, werkzeuge/, simulator3d/.", ""]
     ht = haken_text(d)
     return "\n".join(kopf) + "\n" + ablaeufe_text(d) + "\n" + ketten_text(d) + "\n" + (ht + "\n" if ht else "") + quelle_teil() + "\n" + TRENNER + "\n\n" + uebersicht()
 
