@@ -409,22 +409,22 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1869 Zeilen
+### `000_kopf_aenderungen.py` · 1870 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
 - Themen (CI): programm
 
-### `010_grundlagen.py` · 156 Zeilen
+### `010_grundlagen.py` · 175 Zeilen
 Importe, Version (APP_VERSION), Ordner für Einstellungen.
-- Einstieg (Kopf): APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm()
+- Einstieg (Kopf): APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm(), SELFTEST_MODE
 - Entscheide (Kopf): Dateiname webcam_bewegung_X_Y_Z.py bleibt (Update-Muster der Geräte); Einstellungen in ~/.config/motionwatch/ bleiben erhalten
-- Funktionen: `_on_sigterm`, `_term_exit0`, `default_data_dir`, `set_data_dir`, `_settings_saved_time`, `find_old_settings`, `prepare_settings_file`
+- Funktionen: `_on_sigterm`, `_term_exit0`, `default_data_dir`, `set_data_dir`, `_selftest_args`, `_settings_saved_time`, `find_old_settings`, `prepare_settings_file`
 - wird überschrieben von: `prepare_settings_file` → 639zzzzzzzu
 - startet beim Laden: atexit `_term_exit0`
-- genutzt von: 2 Teilen
+- genutzt von: 3 Teilen
 - Themen (CI): alle (Kern)
-- Tests: `werkzeuge/release_skript_test.py`, `werkzeuge/sigterm_test.py`, `werkzeuge/sim_manifest_test.py`, `werkzeuge/testversion_test.py`, `werkzeuge/versionen_spuren_test.py`
+- Tests: `werkzeuge/release_skript_test.py`, `werkzeuge/selbsttest_ordner_test.py`, `werkzeuge/sigterm_test.py`, `werkzeuge/sim_manifest_test.py`, `werkzeuge/testversion_test.py`, `werkzeuge/versionen_spuren_test.py`
 
 ### `012_zusatzdaten.py` · 239 Zeilen
 Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten, Bilder, Übersetzungen, ältere Änderungen).
@@ -696,7 +696,7 @@ Autostart.
 - Themen (CI): pidienst, programm, update
 - Tests: `werkzeuge/pi_dienst_test.py` · Selbsttest `dienst_selftest`
 
-### `141_makeover_uebungen.py` · 454 Zeilen
+### `141_makeover_uebungen.py` · 455 Zeilen
 Makeover – Trainings-Nacht, A/B-Vergleich, Test-Posteingang und Alarm-Kette, Störfall-Übungen.
 - Einstieg (Kopf): simtask_busy(), sim_ready(), simtask_refuse()
 - Funktionen: `simtask_busy`, `simtask_refuse`, `sim_ready`, `sim_game_running`, `event_origin`, `sandbox_active`, `sandbox_lets_through`, `sandbox_add`, `alarmchain_test`, `drill_active`, `drill_note`, `drill_start`, `_drill_end_later`, `drill_battery_tick`, `train_run`, `_train_thread`, `train_loop`, `ab_run`, `_sim_free`, `_run_free`, `_ab_changes`, `_ab_thread`, `lab_state`
@@ -714,7 +714,7 @@ Makeover – mehrere Geräte, Rover, Statistik aus dem Simulator, Versionen-Kurv
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
 
-### `143_makeover_lernen.py` · 383 Zeilen
+### `143_makeover_lernen.py` · 385 Zeilen
 Makeover – Fehlalarm-Lernen, blinde Flecken, Nacht-Generalprobe, Schwellen automatisch, Wochen-Check.
 - Einstieg (Kopf): falearn_start(), points_add(), fa_game_box()
 - Funktionen: `falearn_start`, `_falearn_thread`, `points_add`, `points_state`, `fa_count`, `points_week_loop`, `fa_game_box`, `blind_start`, `_blind_wait`, `blind_tip`, `rehearsal_on_arm`, `autoth_start`, `_autoth_thread`, `weekcheck_loop`, `blind_game_pts`, `learn_state`
@@ -731,7 +731,7 @@ der Schriftzug (Logo W1 / W6) für die Kopfzeile.
 - genutzt von: 1 Teilen
 - Themen (CI): programm, web
 
-### `145_selbstheilung.py` · 488 Zeilen
+### `145_selbstheilung.py` · 489 Zeilen
 Selbstheilung: Wächter für Kamera-Schleife, KI und Webseite, Neustart mit Bremse; Ampeln Speicherkarte und Selbstheilung.
 - Einstieg (Kopf): selfheal_restart(), selfheal_allowed(), web_ok_state()
 - Entscheide (Kopf): Selbstheilung (Besitzer 29.10.2026); Web-Wächter (01.12.2026: «zwei- bis dreimal über den Browser nicht erreichbar»)
@@ -750,7 +750,7 @@ Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder mes
 - genutzt von: 1 Teilen
 - Themen (CI): programm, simulator, web
 
-### `147_simsperre.py` · 135 Zeilen
+### `147_simsperre.py` · 136 Zeilen
 Eine Sperre für Simulator-Aufgaben mit dem Simulator zusammen; blinde Flecken, die im Simulator gestartet wurden.
 - Einstieg (Kopf): simtask_local(), sim_busy_remote(), simbusy_poll()
 - Funktionen: `simtask_local`, `sim_busy_remote`, `_simbusy_adopt_blind`, `_sim_reachable`, `simbusy_poll`, `simbusy_loop`, `_simbusy_waiter`
@@ -865,7 +865,7 @@ Eigenes KI-Modell (YOLO als ONNX, trainiert auf GitHub aus Simulator- und echten
 - genutzt von: 8 Teilen
 - Themen (CI): erkennung, programm
 
-### `196_ki_modell_auto.py` · 120 Zeilen
+### `196_ki_modell_auto.py` · 121 Zeilen
 Eigenes KI-Modell von selbst aktualisieren (täglich, nur wenn die Auswertung nicht schlechter ist).
 - Einstieg (Kopf): own_ai_current_meta(), own_ai_not_worse(), own_ai_long_text()
 - Funktionen: `own_ai_current_meta`, `_own_ai_scores`, `own_ai_not_worse`, `own_ai_auto_check`, `_own_ai_auto_loop`, `own_ai_long_text`, `own_ai_auto_selftest`
@@ -1056,7 +1056,7 @@ Assistent «Erkennung verbessern» – ein geführter Ablauf statt sechs einzeln
 - genutzt von: 4 Teilen
 - Themen (CI): erkennung, programm
 
-### `315_referenz_scan.py` · 453 Zeilen
+### `315_referenz_scan.py` · 454 Zeilen
 Referenz-Scan (2.95.97).
 - Einstieg (Kopf): refscan_meta(), refscan_start(), refscan_dir()
 - Funktionen: `refscan_dir`, `refscan_positions`, `refscan_is_dark`, `refscan_meta`, `refscan_save_meta`, `refscan_set_watch`, `_refscan_move`, `_refscan_next`, `_refscan_small`, `_refscan_grab`, `_refscan_settle`, `refscan_start`, `refscan_stop`, `_refscan_run`, `_refscan_do_scan`, `_refscan_prep`, `refscan_compare_images`, `_refscan_watch_check`, `_ascii`, `_refscan_mark`, `_refscan_mark_watch`, `_refscan_do_compare`, `_refscan_trim`, `refscan_report`, `refscan_summary`, `refscan_reports`, `refscan_state`, `refscan_status_text`, `refscan_on_armed`, `refscan_tick`, `_refscan_loop`
@@ -1065,7 +1065,7 @@ Referenz-Scan (2.95.97).
 - genutzt von: 10 Teilen
 - Themen (CI): erkennung, programm
 
-### `316_panorama_bericht.py` · 288 Zeilen
+### `316_panorama_bericht.py` · 289 Zeilen
 Panorama-Bericht «Fehlende Gegenstände» (aus dem Referenz-Scan).
 - Einstieg (Kopf): pano_canvas(), pano_build(), pano_list()
 - Funktionen: `pano_dir`, `_pano_reports`, `_pano_track`, `pano_canvas`, `pano_build`, `pano_list`, `pano_send`, `pano_tick`, `_pano_loop`
@@ -1084,7 +1084,7 @@ Panorama-Bericht «Fehlende Gegenstände» (aus dem Referenz-Scan).
 - genutzt von: 7 Teilen
 - Themen (CI): erkennung, programm
 
-### `318_blickwinkel.py` · 209 Zeilen
+### `318_blickwinkel.py` · 210 Zeilen
 «Blickwinkel der Kamera» pro Kamera (Hauptkamera und jede Zusatzkamera): Liste der Kamera-Module, eigener Wert, automatisch erkannt (picamera2 / Simulator).
 - Einstieg (Kopf): cam_fov_hv(), cam_on_head(), cam_fov_h()
 - Funktionen: `_picam_models`, `cam_fov_detect`, `_vfov_from_h`, `cam_fov_hv`, `cam_fov_h`, `cam_on_head`, `cam_fov_set`, `cam_fov_list`, `cam_wide_spec`, `cam_fov_selftest`, `_extra_cams_boot`
@@ -1196,14 +1196,14 @@ Updates.
 - Themen (CI): pidienst, programm, update
 - Tests: `werkzeuge/demo_start_test.py`
 
-### `390_protokoll_bedienermodus.py` · 1503 Zeilen
+### `390_protokoll_bedienermodus.py` · 1531 Zeilen
 Protokoll, Bedienermodus, Pause, Update-Wächter.
 - Einstieg (Kopf): update_check(), update_install(), update_restart(), start_guard(), self_test(), make_manifest(), UpdateWatcher
 - Entscheide (Kopf): Veröffentlichtes nie neu bauen (Besitzer 07.12.2026); Update-Grösse bis 32 MiB ab 3.0.0 (UPD_MAX_BYTES)
-- Funktionen: `log_dir`, `log_rotate`, `log_purge`, `log_archive`, `log_lines`, `status_line`, `preload_events`, `_pin_hash`, `lock_pin_ok`, `lock_snapshot`, `lock_restore`, `lock_info`, `lock_set`, `lock_allows`, `_upd_request`, `_upd_error`, `update_check`, `_verify_program`, `update_wait_reason`, `update_install`, `_close_fds_on_exec`, `_base_args`, `toolmode_on`, `toolmode_set`, `toolmode_state`, `rest_tick`, `pause_program`, `run_paused`, `_guard_file`, `_run_file`, `_run_write`, `run_guard_start`, `start_guard`, `update_restart`, `self_test`, `sim_manifest_check`, `make_manifest`, `manifest_refusals`, `sim_manifest_block`
+- Funktionen: `log_dir`, `log_rotate`, `log_purge`, `log_archive`, `log_lines`, `status_line`, `preload_events`, `_pin_hash`, `lock_pin_ok`, `lock_snapshot`, `lock_restore`, `lock_info`, `lock_set`, `lock_allows`, `_upd_request`, `_upd_error`, `update_check`, `_verify_program`, `update_wait_reason`, `update_install`, `_close_fds_on_exec`, `_base_args`, `toolmode_on`, `toolmode_set`, `toolmode_state`, `rest_tick`, `pause_program`, `run_paused`, `_guard_file`, `_run_file`, `_run_write`, `run_guard_start`, `start_guard`, `update_restart`, `_selftest_data_dir`, `self_test`, `sim_manifest_check`, `make_manifest`, `manifest_refusals`, `sim_manifest_block`
 - Klassen: `LogKeeper` (2 Methoden), `_SafeRedirect` (1 Methoden), `UpdateWatcher` (5 Methoden)
 - wird überschrieben von: `rest_tick` → 639zzzzzzzzx; `run_guard_start` → 578; `self_test` → 557; `update_install` → 639u; `update_wait_reason` → 639zzzzzzzt_pi_claude
-- nutzt: 380_updates (_ed25519_impl, _installable, _restart_mark, _sig_msg …); 040_speichern_passwort (apply_settings, pw_check, save_settings_now, settings_data …); 050_meldungen_push (_b64u, _webpush_encrypt, webpush_supported); 140_autostart (beat, sd_notify, start_pointer_set); 180_ki_tierarten_helfer_tunnel (_tun_pipe, _tun_take, tunnel_flush); 300_werkzeuge_simulator3d (sim_anhang_url, sim_manifest_take, sim_manifest_verify); 397_zusatzdaten_nachladen (_zd_name_of, update_pick, zusatz_mitholen); 110_netz_wlan (qr_png, wifi_qr_text) · +9 Teile
+- nutzt: 380_updates (_ed25519_impl, _installable, _restart_mark, _sig_msg …); 040_speichern_passwort (apply_settings, pw_check, save_settings_now, settings_data …); 050_meldungen_push (_b64u, _webpush_encrypt, webpush_supported); 140_autostart (beat, sd_notify, start_pointer_set); 180_ki_tierarten_helfer_tunnel (_tun_pipe, _tun_take, tunnel_flush); 300_werkzeuge_simulator3d (sim_anhang_url, sim_manifest_take, sim_manifest_verify); 397_zusatzdaten_nachladen (_zd_name_of, update_pick, zusatz_mitholen); 110_netz_wlan (qr_png, wifi_qr_text) · +10 Teile
 - genutzt von: 40 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/pi_claude_test.py`, `werkzeuge/uebergabe_test.py`
@@ -1340,7 +1340,7 @@ Zeitleiste der Nacht – alles einer Nacht auf einer Zeitachse (Aufnahmen, Nachr
 - genutzt von: 7 Teilen
 - Themen (CI): medien, programm
 
-### `426_wochenbericht.py` · 218 Zeilen
+### `426_wochenbericht.py` · 219 Zeilen
 Wochenbericht der Erkennung – einmal pro Woche ein Push mit dem Trend und einem Tipp.
 - Funktionen: `_wr_recs`, `_wr_tests`, `_wr_sim`, `_wr_msgs`, `_wr_trend`, `weekrep_build`, `weekrep_simweek`, `weekrep_tip`, `weekrep_send`, `weekrep_due`, `weekrep_loop`, `verlauf_selftest`
 - startet beim Laden: Thread `weekrep_loop`
@@ -1819,7 +1819,7 @@ Push-Nachrichten neu geordnet (Logik): Kanäle als Karten, Stufen «Nur Personen
 - Themen (CI): programm, push
 - Tests: Selbsttest `push_selftest`
 
-### `579b_nacht_testlauf.py` · 954 Zeilen
+### `579b_nacht_testlauf.py` · 956 Zeilen
 Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Treffer / verpasst / Fehlalarme mit Ursache, Bericht am Morgen mit Push, Verlauf der letzten 10 Läufe, JSON), Kachel 🌙 in der Simulator-Zentrale, Seite /nacht.
 - Funktionen: `nacht_may`, `_nacht_role`, `nacht_hm`, `nacht_clock`, `nacht_opts`, `nacht_dedupe`, `_nacht_seen_near`, `nacht_match`, `nacht_segments`, `_nacht_path`, `_nacht_pic_dir`, `nacht_runs`, `_nacht_save`, `nacht_run_by`, `nacht_summary`, `_nacht_thumb`, `_nacht_moment`, `_nacht_alarm`, `_nacht_person`, `_nacht_prealarm`, `_nacht_restore`, `nacht_start`, `nacht_stop`, `_nacht_thread`, `nacht_push_text`, `nacht_push`, `nacht_auto_loop`, `_nacht_boot`, `simtask_busy`, `simtask_local`, `nacht_state`, `nacht_api`, `ginv_routes`, `sim_hub`, `nacht_js`, `simhub_head`, `nacht_page`, `nacht_selftest`
 - Routen: `/api/nacht (POST)`, `/api/nacht/img/<rid>/<name>`, `/api/nacht/export/<rid>`, `/nacht`
@@ -3747,7 +3747,7 @@ GoPro Hero 8 über Bluetooth (inoffiziell) – wecken, GoPro-WLAN ein, Modus, Au
 - Themen (CI): programm, wandern
 - Tests: `werkzeuge/gopro_hero8_test.py` · Selbsttest `h8_selftest`
 
-### `639zzzzzzw_wandern_aufnahme.py` · 1647 Zeilen
+### `639zzzzzzw_wandern_aufnahme.py` · 1648 Zeilen
 Modus «🥾 Wandern / Tour» – Tour starten / beenden, Kamerawahl, Zeitraffer und Ereignis-Clips je Kamera, GoPro-Aufnahme auf deren Karte (Hero 8 über Bluetooth, Open GoPro, Labs) und Abschnitte holen, Spur, Hand-Marken, Speicherwarnung.
 - Funktionen: `wandern_on`, `wandern_clap_listens`, `mode_set`, `mode_disarms`, `mode_state`, `led_button_event`, `clap_action`, `qrk_make_param`, `qrk_what`, `qrk_exec`, `_wd_extracam_process_hook`, `wandern_dir`, `_wd_now`, `_wd_log`, `_wd_write_json`, `_wd_save`, `wandern_lesen`, `wandern_tour`, `wandern_touren`, `_wd_art`, `wandern_kameras`, `_wd_grab`, `_wd_fit`, `_wd_frei_mb`, `_wd_push`, `_wd_check_frei`, `wandern_spur`, `_wd_spur_tick`, `_wd_gp_rec_h8`, `_wd_gp_medien_h8`, `_wd_gp_rec_ble`, `_wd_gp_medien_ble`, `_wd_gp_rec_rtmp`, `_wd_http`, `_wd_gp_liste`, `_wd_gp_kette`, `_wd_ffprobe_dauer`, `_wd_gp_eintrag`, `wandern_gopro_abschnitt`, `_wd_store`, `_wd_gp_start`, `_wd_gp_stop`, `wandern_start`, `_wd_resume`, `wandern_ende`, `_wd_zr_video`, `_wd_abschluss`, `wandern_ereignis`, `wandern_marke`, `_wd_clip_open`, `_wd_clip_close`, `_wd_clip_put`, `_wd_feed`, `_wd_thread`, `_wd_loop`, `_wd_hint`, `wandern_state`, `wandern_api`, `_639zzzzzzw_routes`, `wandern_tk_dialog`, `_help_wd`, `wandern_selftest`
 - Klassen: `_WdProxy` (3 Methoden)
@@ -3796,7 +3796,7 @@ RGB-Lade-LED (PCA9685 Kanal 8/9/10, frei wählbar) in der gemeinsamen Blinksprac
 - Themen (CI): blinki, medien, programm
 - Tests: `werkzeuge/pdf_einrichten_test.py` · Selbsttest `pdf_selftest`
 
-### `639zzzzzzzs_statusbox.py` · 1041 Zeilen
+### `639zzzzzzzs_statusbox.py` · 1042 Zeilen
 Status-Anzeige am Pi-Bildschirm (Besitzer 01.12.2026): kleines Kästchen immer obenauf, verschiebbar, eigener Prozess (grün «MoveEye läuft» / rot «Web nicht erreichbar» oder «MoveEye läuft nicht» / gelb «startet»), Zuschauer, Schutz, Version, aufklappbare Details (CPU, Temperatur, RAM, Akku, SD-Karte, Netz, Kameras, Aufnahme, letzte Meldung, Web); Klick öffnet das Fenster oder die Webseite; Schalt…
 - Funktionen: `statusbox_wanted`, `statusbox_paths`, `_sbox_write`, `statusbox_texts`, `_sbox_gb`, `statusbox_lines`, `statusbox_data`, `statusbox_conf`, `statusbox_desktop`, `statusbox_python`, `statusbox_running`, `statusbox_install`, `statusbox_launch`, `statusbox_systemd_run`, `statusbox_stop`, `statusbox_tick`, `statusbox_loop`, `_statusbox_waiter`, `statusbox_raise_poll`, `_help_sbox`, `statusbox_selftest`
 - startet beim Laden: Thread `_statusbox_waiter`
@@ -4193,6 +4193,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `schliessen_alle_test.py` – Schliessen-Knopf überall (Besitzer 05.12.2026): am Handy läuft MoveEye oft in einem Vollbild-Browser OHNE Zurück-Taste.
 - `schliessen_test.py` – Test «jede Seite hat einen Weg zurück» (Besitzer 15.11.2026: «Fenster, das ich nicht mehr zukriege»).
 - `schriftzug_erzeugen.py` – –
+- `selbsttest_ordner_test.py` – Test «Selbsttest mit eigenem Datenordner» (4.71.0, Phase 2 P5, Teile 010 / 390): `--self-test` schreibt nie in die
 - `servo270_test.py` – Test Schwenk-Servo 270° (MoveEye, Einstellung pan_servo_range = 270): alles rechnet mit ±135° statt ±90°.
 - `sicherheit_karte_test.py` – Test «Karte Sicherheit» (Einstellungen → Sicherheit): Passwort, Benutzer, App-Schlüssel, Sicherheits-Check.
 - `sicherung_test.gd` – Test «Sicherung im Simulator» (System → Sicherung, scripts/sicherung.gd) - ohne Bild, ohne Welt:

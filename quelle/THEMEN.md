@@ -35,7 +35,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 
 Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung lässt **alle** Tests laufen.
 
-- `010_grundlagen.py` – Importe, Version (APP_VERSION), Ordner für Einstellungen. · Einstieg: APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm()
+- `010_grundlagen.py` – Importe, Version (APP_VERSION), Ordner für Einstellungen. · Einstieg: APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm(), SELFTEST_MODE
 - `012_zusatzdaten.py` – Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten, Bilder, Übersetzungen, ältere Änderungen). · Einstieg: _zd() (Literal aus der ZIP), zd_exec() (Programmtext …_PY), _zd_fn() (Selbsttests), zd_source(), ZD_SHA256
 - `020_einstellungen.py` – CFG: alle Einstellungen mit Standardwerten. · Einstieg: CFG, STATE, DEFAULTS, push_alert(), log_event(), ALERTS
 - `030_zonen_anwesenheit_zeitplaene.py` – Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne. · Einstieg: ZoneWatch, Scheduler, PresenceMonitor, TEXTS, text_choice_pairs(), set_text(), web_texts()

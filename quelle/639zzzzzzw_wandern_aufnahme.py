@@ -1624,7 +1624,8 @@ for _L in ("fr", "it", "rm"):
 
 _wd_timer = threading.Timer(5.0, lambda: _wd_resume())     # after the start: a tour that ran before the restart goes on
 _wd_timer.daemon = True
-_wd_timer.start()
+if not SELFTEST_MODE:                                       # 4.71.0: never with --self-test / --make-manifest (010)
+    _wd_timer.start()
 
 
 # ---- self-test ---------------------------------------------------------------------------------------------------------------

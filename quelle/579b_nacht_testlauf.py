@@ -564,8 +564,10 @@ def _nacht_boot():
         _nacht_restore(CFG.get("nacht_restore"))
 
 
-threading.Thread(target=nacht_auto_loop, daemon=True, name="night-test-auto").start()
-threading.Thread(target=_nacht_boot, daemon=True, name="night-test-boot").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=nacht_auto_loop, daemon=True, name="night-test-auto").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=_nacht_boot, daemon=True, name="night-test-boot").start()
 
 
 # ---- one lock (147) ----------------------------------------------------------------------------------------------------

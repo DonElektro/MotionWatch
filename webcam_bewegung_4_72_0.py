@@ -24,6 +24,7 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.72.0: Routen über eine Liste statt Hüllen (Phase 2, P8a)
+  * 4.71.0: Selbsttest mit eigenem Datenordner (Phase 2, P5)
   * 4.70.1: Werkstatt: Gruppe «Kopfteile» / «Head parts» in MoveEye und Simulator gleich
   * 4.70.0: Push: Karte «Themen abonnieren» frischt sich nach Änderungen selbst auf, Warnung wenn in der ntfy-Adresse das Thema
   * 4.69.0: Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt
@@ -74,9 +75,6 @@ Features
   * 4.47.0: Pi-Einsendungen: echtes https-Zertifikat über Tailscale, Claude-Werkzeuge «nur lesen» (Protokoll, Almanach, Karte,
     Selbstdiagnose, Rucksack), Claude-Führer-Knopf ausblenden, Schliessen-Knopf überall, Anleitung «Was mitgeht» im Claude-Chat;
     Besucherseite: alle 473 Funktionen aufklappbar in 5 Sprachen
-  * 4.46.0: Videos: «🎬 Neues Video» direkt aus MoveEye starten (Video-Seite und Claude-Chat, Themen-Vorschläge); 😴 Ruhemodus
-    eigenständig im ☰-Menü und an der CPU-Anzeige, automatisch bei Pi-Aufträgen; Pi-Aufträge: «🧹 Erledigte ausblenden» und × pro
-    Eintrag
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -179,7 +177,26 @@ def set_data_dir(path):
 	SETTINGS_FILE=os.path.join(path,SETTINGS_NAME)
 	LOG_FILE=os.path.join(path,"motionwatch.log")
 	_LOGDAY["d"]=""
+	_DATA_DIR_SET["on"]=True
 	return path
+
+
+_DATA_DIR_SET = {"on": False}
+
+
+def _selftest_args(argv):
+	""
+	for x in argv:
+		k=str(x).split("=",1)[0]
+		if len(k)>=4 and("--self-test".startswith(k)or "--make-manifest".startswith(k)):
+			return True
+	return False
+
+
+
+
+
+SELFTEST_MODE = __name__ == "__main__" and _selftest_args(sys.argv[1:])
 
 
 def _settings_saved_time(p):
@@ -269,7 +286,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_72_0.zip"
-ZD_SHA256 = "272bee0f4865681103ac9b60fe23c3327fc2f5b59f7fd6215a909ada169d2715"
+ZD_SHA256 = "8b02fad952925c7d315b2d22edf7749c9e01f5e51886e3565f9ee5a39685db9e"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -13543,7 +13560,8 @@ def train_loop():
 			log_event("sys",f"Training night: {e}"[:150])
 
 
-threading.Thread(target=train_loop, daemon=True, name="training-night").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=train_loop,daemon=True,name="training-night").start()
 
 
 
@@ -13900,7 +13918,8 @@ def points_week_loop():
 			log_event("sys",f"Points: {e}"[:120])
 
 
-threading.Thread(target=points_week_loop, daemon=True, name="points").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=points_week_loop,daemon=True,name="points").start()
 
 
 
@@ -14117,7 +14136,8 @@ def weekcheck_loop():
 			log_event("sys",f"Weekly check: {e}"[:150])
 
 
-threading.Thread(target=weekcheck_loop, daemon=True, name="weekcheck").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=weekcheck_loop,daemon=True,name="weekcheck").start()
 
 
 def blind_game_pts():
@@ -14678,7 +14698,8 @@ def _selfheal_waiter():
 			return
 
 
-threading.Thread(target=_selfheal_waiter, daemon=True, name="selfheal-wait").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_selfheal_waiter,daemon=True,name="selfheal-wait").start()
 
 
 def selfheal_health_item(L):
@@ -14889,7 +14910,8 @@ def _simbusy_waiter():
 			return
 
 
-threading.Thread(target=_simbusy_waiter, daemon=True, name="simbusy-wait").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_simbusy_waiter,daemon=True,name="simbusy-wait").start()
 
 
 
@@ -20119,7 +20141,8 @@ own_ai_auto_selftest = _zd_fn('196_ki_modell_auto/own_ai_auto_selftest()')
 
 
 
-threading.Thread(target=_own_ai_auto_loop, daemon=True, name="own-ai-auto").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_own_ai_auto_loop,daemon=True,name="own-ai-auto").start()
 
 
 
@@ -28234,7 +28257,8 @@ def _refscan_loop():
 			pass
 
 
-threading.Thread(target=_refscan_loop, daemon=True, name="refscantick").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_refscan_loop,daemon=True,name="refscantick").start()
 
 
 
@@ -28515,7 +28539,8 @@ def _pano_loop():
 			PANO["msg"]=str(e)[:100]
 
 
-threading.Thread(target=_pano_loop, daemon=True, name="panorama").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_pano_loop,daemon=True,name="panorama").start()
 
 
 
@@ -29560,7 +29585,8 @@ def _extra_cams_boot():
 			return
 
 
-threading.Thread(target=_extra_cams_boot, daemon=True, name="extracams-boot").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_extra_cams_boot,daemon=True,name="extracams-boot").start()
 
 
 
@@ -34109,11 +34135,23 @@ class UpdateWatcher:
 								pub+"/"if pub else "",title="{name}: Update")
 
 
+_selftest_data_dir = _zd_fn('390_protokoll_bedienermodus/_selftest_data_dir()')
+
+
+
+
+
+
+
+
+
+
 def self_test(folder=""):
 	""
 	if WATCH_REF.get("w")is not None:
 		print("self-test refused: MoveEye runs in this process - start it on its own: python3 <file> --self-test",flush=True)
 		return 2
+	_selftest_data_dir()
 	res=[]
 
 	def chk(name,fn):
@@ -34123,6 +34161,21 @@ def self_test(folder=""):
 		except Exception as e:
 			res.append((name,False,f"{e.__class__.__name__}: {e}"[:200]))
 	pub,sign,verify=_ed25519_impl()
+
+	def own_dir():
+		""
+		assert os.path.abspath(DATA_DIR)!=os.path.abspath(os.path.join(os.path.expanduser("~"),".config","motionwatch")) \
+			or _DATA_DIR_SET["on"]or os.environ.get("MOTIONWATCH_HOME","").strip(),"the self-test uses the real settings folder"
+		if not SELFTEST_MODE:
+			return "folder "+DATA_DIR+" (threads: not started with --self-test)"
+		names={"training-night","points","weekcheck","selfheal-wait","simbusy-wait","own-ai-auto","refscantick","panorama",
+				 "extracams-boot","weekrep","night-test-auto","night-test-boot","statusbox-wait"}
+		run=sorted(t.name for t in threading.enumerate()if t.name in names)
+		assert not run,"load threads run in the self-test: "+", ".join(run)
+		wt=globals().get("_wd_timer")
+		assert wt is None or not wt.is_alive(),"the hiking timer runs in the self-test"
+		return "own folder, no load threads"
+	chk("Self-test: own data folder, no load threads (010 / 390)",own_dir)
 
 	def ed():
 		sk=bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
@@ -40076,7 +40129,8 @@ def weekrep_loop():
 			log_event("sys",f"Weekly detection report: {e}"[:150])
 
 
-threading.Thread(target=weekrep_loop, daemon=True, name="weekrep").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=weekrep_loop,daemon=True,name="weekrep").start()
 
 
 verlauf_selftest = _zd_fn('426_wochenbericht/verlauf_selftest()')
@@ -58236,8 +58290,10 @@ def _nacht_boot():
 		_nacht_restore(CFG.get("nacht_restore"))
 
 
-threading.Thread(target=nacht_auto_loop, daemon=True, name="night-test-auto").start()
-threading.Thread(target=_nacht_boot, daemon=True, name="night-test-boot").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=nacht_auto_loop,daemon=True,name="night-test-auto").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_nacht_boot,daemon=True,name="night-test-boot").start()
 
 
 
@@ -112290,7 +112346,8 @@ def _statusbox_waiter():
 			return
 
 
-threading.Thread(target=_statusbox_waiter, daemon=True, name="statusbox-wait").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_statusbox_waiter,daemon=True,name="statusbox-wait").start()
 
 
 def statusbox_raise_poll(root):

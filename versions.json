@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-11 11:08",
+ "generated": "2026-12-11 14:17",
  "versions": [
+  {
+   "version": "4.71.0",
+   "file": "webcam_bewegung_4_71_0.py",
+   "url": "",
+   "sha256": "4cb6a8e6510540e59ce39507329415b70697b7f1569dd7ed6da832b9dca472ae",
+   "date": "2026-12-11 14:17",
+   "notes": "Selbsttest mit eigenem Datenordner (Phase 2, P5)",
+   "size": 3996712,
+   "sig": "9891d6e683518f02b791ec2e4b093b3c6fe9fde05a0fda10265dd3e4b1bfbc23842468168667f682d131761711e25ee136f6d5f8672664573814d6d2498dac0d",
+   "data": {
+    "file": "moveeye_daten_4_71_0.zip",
+    "url": "",
+    "sha256": "1ae0745c48b021dedfdcca4e0643fbc91b3384421c62bb87a69342d32ae7d995",
+    "size": 21737413,
+    "sig": "0c249896320993e98661af45e57a56ef6d872c957f0fbc08576cb81d869e056d75ff5f6ba2fa4386709ecce7cab81b3216e3cb4638026594ace75d78a11d800d"
+   }
+  },
   {
    "version": "4.70.1",
    "file": "webcam_bewegung_4_70_1.py",
