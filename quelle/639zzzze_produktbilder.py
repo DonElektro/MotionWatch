@@ -229,12 +229,7 @@ def pbild_admin(g_):
     return getattr(g_, "role", "admin") == "admin" and not getattr(g_, "appkey", None)
 
 
-_smalltv_routes_639zzzze = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                        # + 639zzzze: page, API and the pictures of /info/
-    _smalltv_routes_639zzzze(app, reply, body)
+def _639zzzze_routes(app, reply, body):                      # + 639zzzze: page, API and the pictures of /info/
     from flask import Response, request, g
 
     def no_(lang):
@@ -293,6 +288,9 @@ def smalltv_routes(app, reply, body):                        # + 639zzzze: page,
             return Response("not found", 404)
         with open(os.path.join(pbild_dir(), slot + ".webp"), "rb") as f:
             return Response(f.read(), mimetype="image/webp", headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"})
+
+
+ROUTE_HOOKS.append(_639zzzze_routes)                      # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the entry: in the card «Homepage» (639zzzh, only the admin) next to the upload key (Elektro, 11/2026) ------------------------

@@ -422,11 +422,7 @@ def geh_platten_zip(var="v52", lang="de", budget=None):
     return "zip", top_, b.getvalue()
 
 
-_smalltv_routes_einzel_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639wc: /build/platten.zip
-    _smalltv_routes_einzel_base(app, reply, body)
+def _639wc_routes(app, reply, body):                      # + 639wc: /build/platten.zip
     from flask import Response, request
 
     @app.route("/build/platten.zip")
@@ -441,6 +437,9 @@ def smalltv_routes(app, reply, body):                     # + 639wc: /build/plat
         if st == "wait":
             return Response(geh_dl_page(tr("The print files are being fetched from the internet (%d of %d). This page tries again by itself; you can also tap «Try again».") % (a_, b_), retry=url, refresh=15), 202, mimetype="text/html")
         return Response(geh_dl_page(tr("The print file is not on this MoveEye and could not be fetched from the internet (no connection?). Try again later, or load the complete kit package."), retry=url), 503, mimetype="text/html")
+
+
+ROUTE_HOOKS.append(_639wc_routes)                         # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 def geh_einzel_selftest():

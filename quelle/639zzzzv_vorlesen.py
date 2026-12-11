@@ -1032,12 +1032,7 @@ def vl_do(who, d, lang=None, role="admin", perms=None):
 
 
 # ---- the web: /vorlesen, /api/vorlesen, the sound, the viewer -------------------------------------------------------------------
-_smalltv_routes_vl = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                        # + 639zzzzv: read aloud and the viewer of the backpack
-    _smalltv_routes_vl(app, reply, body)
+def _639zzzzv_vorlesen_routes(app, reply, body):             # + 639zzzzv: read aloud and the viewer of the backpack
     from flask import Response, request, g, send_file
 
     def ctx():
@@ -1128,6 +1123,9 @@ def smalltv_routes(app, reply, body):                        # + 639zzzzv: read 
         if not p_:
             return reply({"ok": False, "error": tr("no preview for this file", L)}, 404)
         return _tz_send(p_, "image/jpeg", False, cache="private, max-age=600")
+
+
+ROUTE_HOOKS.append(_639zzzzv_vorlesen_routes)             # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 _tausch_page_html_vl = tausch_page_html

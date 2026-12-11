@@ -510,11 +510,7 @@ def trl_page():
     return render_page(TRL_PAGE, "sim").replace("/*TLDE*/", js, 1).replace("/*SPKJS*/", SPK_JS, 1).replace("/*TAJS*/", TA_JS, 1)
 
 
-_smalltv_routes_trl_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639n: /sim/trailer and /api/trailer (550 calls smalltv_routes once)
-    _smalltv_routes_trl_base(app, reply, body)
+def _639n_routes(app, reply, body):                       # + 639n: /sim/trailer and /api/trailer (550 calls ROUTE_HOOKS once)
     from flask import Response
 
     @app.route("/sim/trailer")
@@ -547,6 +543,9 @@ def smalltv_routes(app, reply, body):                     # + 639n: /sim/trailer
             return Response("simulator not reachable", 502)
         mt_ = "audio/mpeg" if b_[:3] == b"ID3" or b_[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2") else "audio/wav"
         return Response(b_, mimetype=mt_, headers={"Cache-Control": "private, max-age=3600"})
+
+
+ROUTE_HOOKS.append(_639n_routes)                          # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 if GUI_OK:                                                # the window: the two trailers in the developer part (639c)

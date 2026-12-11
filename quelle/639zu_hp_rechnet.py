@@ -500,11 +500,7 @@ if _HPR_DEV in WEB_PAGE:
                                 + ");</script></body>", 1)
 
 
-_smalltv_routes_hpr_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zu: /hp, /api/hp, /api/hp/bild.png (nur zuschauen)
-    _smalltv_routes_hpr_base(app, reply, body)
+def _639zu_routes(app, reply, body):                      # + 639zu: /hp, /api/hp, /api/hp/bild.png (nur zuschauen)
     from flask import Response, g
 
     def _darf():
@@ -538,3 +534,6 @@ def smalltv_routes(app, reply, body):                     # + 639zu: /hp, /api/h
         if not b_:
             return Response("no picture", 404, headers={"Cache-Control": "no-store"})
         return Response(b_, mimetype="image/png", headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
+ROUTE_HOOKS.append(_639zu_routes)                         # Phase 2 (P8a): the web routes of this part, in part order (550)

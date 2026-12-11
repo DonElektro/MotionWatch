@@ -1126,14 +1126,9 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzu: o
     return _role_allows_tv(role, path, method, d, perms)
 
 
-_smalltv_routes_tv = smalltv_routes
 TESTV_CHILD_BLOCK = ("/api/update", "/api/autostart", "/api/devcopy", "/api/testversion", "/api/homepage", "/api/tunnel", "/api/storage",
                   "/api/usb", "/api/helper", "/api/fleet", "/api/settings/import", "/api/simintern", "/api/fehler/fix")
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzzzzu: /api/testversion (real) or /api/testv_child (test version)
-    _smalltv_routes_tv(app, reply, body)
+def _639zzzzzzzu_routes(app, reply, body):                     # + 639zzzzzzzu: /api/testversion (real) or /api/testv_child (test version)
     from flask import request, g
 
     def admin_only(L):
@@ -1191,6 +1186,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzzzzu: 
         testv_after_start()
     except Exception as e:
         log_event("sys", "Test version: " + e.__class__.__name__)
+
+
+ROUTE_HOOKS.append(_639zzzzzzzu_routes)                   # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 _load_settings_tv = load_settings

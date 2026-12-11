@@ -304,12 +304,7 @@ def op_state():
 
 
 # ---- web ------------------------------------------------------------------------------------------------------------------------------
-_smalltv_routes_639zzzzzwt = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzzzzwt: /karte/osm/<pk>/<key>/…, /api/karte/osm…
-    _smalltv_routes_639zzzzzwt(app, reply, body)
+def _639zzzzzwt_routes(app, reply, body):                 # + 639zzzzzwt: /karte/osm/<pk>/<key>/…, /api/karte/osm…
     from flask import Response, request
 
     def nope(code=404):
@@ -368,6 +363,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzzzwt: /karte
         except (OSError, ValueError, KeyError, TypeError) as e:
             return reply({"ok": False, "error": str(e)[:80]}, 500)
         return reply(r, 200 if r.get("ok") else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzzwt_routes)                    # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------

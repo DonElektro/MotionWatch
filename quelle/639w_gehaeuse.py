@@ -1139,11 +1139,7 @@ def bau3d_bytes(key):
     return _BAU3D_CACHE[key]
 
 
-_smalltv_routes_geh_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639w: /build, /case (-> /build), /bau3d, /api/bau, /api/case
-    _smalltv_routes_geh_base(app, reply, body)
+def _639w_routes(app, reply, body):                       # + 639w: /build, /case (-> /build), /bau3d, /api/bau, /api/case
     from flask import Response, redirect, request, g
 
     @app.route("/build")
@@ -1223,6 +1219,9 @@ def smalltv_routes(app, reply, body):                     # + 639w: /build, /cas
         r = geh_do(body())
         code = r.pop("code", None)
         return reply(r, code) if code else reply(r)
+
+
+ROUTE_HOOKS.append(_639w_routes)                          # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # the manual (HELP_PAGE 540 + HELP_X): a short chapter «Bauen» before «Einrichtung», in all 5 languages

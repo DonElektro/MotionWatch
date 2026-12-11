@@ -660,11 +660,7 @@ def ck_reason_tr(err, L):
     return tr(err, L)
 
 
-_smalltv_routes_ck = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_zz_kosten: /claude/kosten and /api/cloud/kosten
-    _smalltv_routes_ck(app, reply, body)
+def _639zzzzk_claude_zz_kosten_routes(app, reply, body):       # + 639zzzzk_claude_zz_kosten: /claude/kosten and /api/cloud/kosten
     from flask import Response, request, g
 
     def lang_(d=None):
@@ -702,6 +698,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         else:
             ok_, err = False, "unknown action"
         return reply({"ok": ok_, "error": None if ok_ else ck_reason_tr(err, L), "view": ck_view(L)}, 200 if ok_ else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_zz_kosten_routes)     # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the page /claude/kosten ----------------------------------------------------------------------------------------------------------

@@ -487,12 +487,7 @@ def bk_tour_sim(d, who):
 
 
 # ---- web: package files, state, live, height, suggestions -----------------------------------------------------------------------
-_smalltv_routes_639zzzzzt = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzzzzt: /karte/berg/<key>/…, /api/karte/berg (550 calls it once)
-    _smalltv_routes_639zzzzzt(app, reply, body)
+def _639zzzzzt_routes(app, reply, body):                  # + 639zzzzzt: /karte/berg/<key>/…, /api/karte/berg (550 calls it once)
     from flask import Response, request, g
 
     def nope(code=404):
@@ -567,6 +562,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzzzt: /karte/
             return reply({"ok": True, "tours": bk_vorschlaege()})
         except (OSError, ValueError, KeyError, TypeError) as e:
             return reply({"ok": False, "error": str(e)[:80], "tours": []}, 500)
+
+
+ROUTE_HOOKS.append(_639zzzzzt_routes)                     # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------

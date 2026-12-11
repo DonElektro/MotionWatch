@@ -1125,12 +1125,7 @@ def gopro_state(lang=None):
 
 
 # ---- web: /gopro and /api/gopro (administrator only) ----------------------------------------------------------------------
-_gp_routes_before = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                        # + 639zzzzzze: the page /gopro, /api/gopro, /api/gopro/qr
-    _gp_routes_before(app, reply, body)
+def _639zzzzzze_routes(app, reply, body):                    # + 639zzzzzze: the page /gopro, /api/gopro, /api/gopro/qr
     from flask import Response, request, g as g_
 
     def nope():
@@ -1204,6 +1199,9 @@ def smalltv_routes(app, reply, body):                        # + 639zzzzzze: the
             if dev["weg"] == "rtmp":
                 log_event("sys", f"GoPro {dev['name']}: address code shown ({ip})")
         return Response(svg, mimetype="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(_639zzzzzze_routes)                    # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the Kameras page: a button to the GoPro page ---------------------------------------------------------------------------

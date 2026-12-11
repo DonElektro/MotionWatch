@@ -148,12 +148,7 @@ def cc_conv_view(c):                                           # + 639zzzzk_clau
     return v
 
 
-_smalltv_routes_ccp = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_x_vorschau: /api/claude/file, /raw, /att
-    _smalltv_routes_ccp(app, reply, body)
+def _639zzzzk_claude_x_vorschau_routes(app, reply, body):      # + 639zzzzk_claude_x_vorschau: /api/claude/file, /raw, /att
     from flask import Response, request, g, send_file
 
     def no(L):
@@ -200,6 +195,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         if a[0] == "image":
             return _ccp_headers(Response(a[2][1], mimetype=a[2][0]))
         return reply({"ok": True, "name": a[1], "text": a[2][:CCP_TEXT_MAX], "cut": len(a[2]) > CCP_TEXT_MAX})
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_x_vorschau_routes)    # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts (Deutsch, Français, Italiano, Rumantsch) ---------------------------------------------------------------------------------

@@ -63,8 +63,8 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 - `450_web_gemeinsam.py` – Web: gemeinsames Aussehen (CSS), Bluetooth-Teil.
 - `500_web_seitenbau.py` – Web: App-Symbol, Seiten zusammensetzen.
 - `510_web_kopf_alarm.py` – Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript.
-- `550_web_server.py` – Web: der Server (alle Adressen). · Einstieg: Routen `/api/seclogin`, `/api/trusted (POST)`, `/api/species (POST)` … (+223)
-- `552_smalltv.py` – Zusatz-Bildschirm GeekMagic SmallTV Ultra (Status, Alarmbild, Spiel-Anzeige, Nacht dunkel + rot, mehrere Bildschirme, Suche im Netz, virtueller Small… · Einstieg: Routen `/api/smalltv (POST)`, `/api/smalltv/img/<sid>.jpg`
+- `550_web_server.py` – Web: der Server (alle Adressen). · Einstieg: WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
+- `552_smalltv.py` – Zusatz-Bildschirm GeekMagic SmallTV Ultra (Status, Alarmbild, Spiel-Anzeige, Nacht dunkel + rot, mehrere Bildschirme, Suche im Netz, virtueller Small… · Einstieg: smalltv_routes() (erster Eintrag in ROUTE_HOOKS), StvDev, stv_alarm(), stv_render_status()
 - `570_fenster.py` – Fenster auf dem Pi / PC (Tkinter).
 - `578_sicher.py` – «Sicher» – Aus in der Push nur mit PIN, Push nach Stromausfall, freundliche Fehlerseiten, Dunkle Ansicht, Bildschirmleser, Aufnahmen nach N Tagen lös… · Einstieg: Routen `/sx/ui.js`, `/api/sx/recwipe (POST)`
 - `639i_spielbereich.py` – Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Menü) – Kopfzeile (Stufe, Spielstand), «Weiterspielen»-Hinweis, Regal «Gesch… · Einstieg: Routen `/play`, `/api/play (POST)`, `/sim/story_pic/<sid>.jpg`

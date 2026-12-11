@@ -954,12 +954,7 @@ def alm_bilder(title):
 
 
 _ALM_BILD_CACHE = {}
-_smalltv_routes_639zzt = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzt: /almanach/bilder, /almanach/live, /almanach/sos
-    _smalltv_routes_639zzt(app, reply, body)
+def _639zzt_routes(app, reply, body):                     # + 639zzt: /almanach/bilder, /almanach/live, /almanach/sos
     from flask import request
 
     @app.route("/almanach/bilder")
@@ -1011,6 +1006,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzt: /almanach/
             return reply({"ok": False, "msg": "Die SOS-Lampe lässt sich nur im WLAN von MoveEye starten.", "sos": alm_sos_state()}, 403)
         ok_, msg = alm_sos_set(start, who, guest)
         return reply({"ok": ok_, "msg": msg, "sos": alm_sos_state()}, 200 if ok_ else (409 if msg.startswith("keine") else 429))
+
+
+ROUTE_HOOKS.append(_639zzt_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 def alm_merge():

@@ -400,12 +400,11 @@ def kw_routes(app):
         return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=frame", headers={"Cache-Control": "no-store"})
 
 
-_smalltv_routes_639zzi = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzi: /cam_thumb/<quelle>, /cam_view/<quelle>
-    _smalltv_routes_639zzi(app, reply, body)
+def _639zzi_routes(app, reply, body):                     # + 639zzi: /cam_thumb/<quelle>, /cam_view/<quelle>
     kw_routes(app)
+
+
+ROUTE_HOOKS.append(_639zzi_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 _cams_status_kw = cams_status

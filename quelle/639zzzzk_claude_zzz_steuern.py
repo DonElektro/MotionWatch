@@ -877,12 +877,7 @@ def ccf_view():                                                # + 639zzzzk_clau
 
 CCF_SET.update({k: ("bool",) for k in _CCS_KEYS})
 
-_smalltv_routes_ccs = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_zzz_steuern: /api/claude/pin
-    _smalltv_routes_ccs(app, reply, body)
+def _639zzzzk_claude_zzz_steuern_routes(app, reply, body):     # + 639zzzzk_claude_zzz_steuern: /api/claude/pin
     from flask import g
 
     @app.route("/api/claude/pin", methods=["POST"])
@@ -892,6 +887,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
             return reply({"ok": False, "error": tr("Only the administrator can chat with Claude (not with an app key, not in operator mode).", L)}, 403)
         ok_, err = ccs_pin(d.get("cid"), d.get("pin"))
         return reply({"ok": ok_, "error": tr_err(err, L) if err else None}, 200 if ok_ else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_zzz_steuern_routes)   # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts (Deutsch, Français, Italiano, Rumantsch) ---------------------------------------------------------------------------------

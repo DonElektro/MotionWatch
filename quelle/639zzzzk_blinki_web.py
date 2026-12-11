@@ -164,11 +164,7 @@ def blinki_say(jid, where="browser", n=0, lang=None):
     return True, "", {"sid": sid, "more": n + 1 < len(parts), "n": len(parts)}
 
 
-_smalltv_routes_blinki = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                        # + 639zzzzk_blinki_web: the page /blinki and /api/ki/…
-    _smalltv_routes_blinki(app, reply, body)
+def _639zzzzk_blinki_web_routes(app, reply, body):           # + 639zzzzk_blinki_web: the page /blinki and /api/ki/…
     from flask import Response, request, g, send_file
 
     def who_():
@@ -271,6 +267,9 @@ def smalltv_routes(app, reply, body):                        # + 639zzzzk_blinki
         d = body(); L = lang_(d)
         ok, err = blinki_set(str(d.get("key") or ""), d.get("value"))
         return answer(ok, err, L, {"state": blinki_page_state(L)})
+
+
+ROUTE_HOOKS.append(_639zzzzk_blinki_web_routes)           # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- Mehr → Übersicht: one row; the German texts of the page --------------------------------------------------------------------

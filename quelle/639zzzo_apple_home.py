@@ -1103,11 +1103,7 @@ def _hk_rate(ip, bad=False):
     return len([x for x in HK["rl"] if now - x < 10]) > 30
 
 
-_smalltv_routes_639zzzo = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzzo
-    _smalltv_routes_639zzzo(app, reply, body)
+def _639zzzo_routes(app, reply, body):                    # + 639zzzo
     from flask import request, g, Response
 
     @app.route("/k/hk/<action>", methods=["GET", "POST"])
@@ -1182,6 +1178,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzo
     if CFG.get("hk_on"):                                   # after a start: the picture reader for RTSP again (no root step)
         hk_rtsp_sync()
         hk_unit_update()
+
+
+ROUTE_HOOKS.append(_639zzzo_routes)                       # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 def hk_unit_update():

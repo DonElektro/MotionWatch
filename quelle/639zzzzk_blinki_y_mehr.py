@@ -210,11 +210,7 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzk_blink
     return _role_allows_mehr(role, path, method, d, perms)
 
 
-_smalltv_routes_mehr = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_blinki_y_mehr: POST /api/ki/quiz
-    _smalltv_routes_mehr(app, reply, body)
+def _639zzzzk_blinki_y_mehr_routes(app, reply, body):          # + 639zzzzk_blinki_y_mehr: POST /api/ki/quiz
     from flask import g
 
     @app.route("/api/ki/quiz", methods=["POST"])
@@ -222,5 +218,8 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_blin
         d = body(); L = norm_lang(d.get("lang"))
         ok_, err, n = blinki_quiz_take(d.get("id"), d.get("take") if isinstance(d.get("take"), list) else None, getattr(g, "user", "") or "admin")
         return reply({"ok": ok_, "error": None if ok_ else tr_err(err, L), "n": n}, 200 if ok_ else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzk_blinki_y_mehr_routes)        # Phase 2 (P8a): the web routes of this part, in part order (550)
 '''
 zd_exec(BLINKI_MEHR_PY, '639zzzzk_blinki_y_mehr.py')

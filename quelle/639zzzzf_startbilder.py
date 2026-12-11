@@ -602,12 +602,7 @@ def sb_state(lang=None):
             "count": {x: sum(1 for k in SB_VARIANTS[x] if k in m["slots"]) for x in SB_VARIANTS}}
 
 
-_smalltv_routes_639zzzzf = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                        # + 639zzzzf: page, preview, API and the pictures (only the administrator)
-    _smalltv_routes_639zzzzf(app, reply, body)
+def _639zzzzf_routes(app, reply, body):                      # + 639zzzzf: page, preview, API and the pictures (only the administrator)
     from flask import Response, request, g
 
     def no_(lang):
@@ -673,6 +668,9 @@ def smalltv_routes(app, reply, body):                        # + 639zzzzf: page,
         if slot not in SB_SLOTS or slot not in sb_meta()["slots"]:
             return Response("not found", 404)
         return Response(sb_read(slot, request.args.get("k") == "1"), mimetype="image/webp", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(_639zzzzf_routes)                      # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the entry: card «Homepage» (639zzzh), right under the switch «Start page»: variant A / B and the button -------------------------

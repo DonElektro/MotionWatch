@@ -960,11 +960,7 @@ def fp_state():
 
 
 # ---- web: /na/fs/<key>/<yes|no> (public with the key), /api/fehlalarm_stellen, /pb/<id> (behind the password) ---------------
-_smalltv_routes_639zy = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zy
-    _smalltv_routes_639zy(app, reply, body)
+def _639zy_routes(app, reply, body):                      # + 639zy
     from flask import Response, request
     import html as _html
 
@@ -1031,6 +1027,9 @@ def smalltv_routes(app, reply, body):                     # + 639zy
         return Response(_ALX_PAGE % ("🏠 " + _html.escape(tr("Picture of the message")), "", "".join(parts)
                                      + '<p><a href="/recordings" style="color:#8ab4f8">' + _html.escape(tr("Recordings")) + "</a></p>"),
                         mimetype="text/html", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(_639zy_routes)                         # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- settings (web + window: the same lists; in the web under Push → Advanced) -----------------------------------------------

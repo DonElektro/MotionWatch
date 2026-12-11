@@ -190,11 +190,7 @@ def servo_client_state(request, lang=None):                  # + 639zzzt: the st
 
 
 # ---- web: /api/transport (GET state, POST on / off - only the administrator, 550 role_guard) ------------------------------------
-_smalltv_routes_tp = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                         # + 639zzzt
-    _smalltv_routes_tp(app, reply, body)
+def _639zzzt_routes(app, reply, body):                        # + 639zzzt
     from flask import request, g
 
     @app.before_request
@@ -221,6 +217,9 @@ def smalltv_routes(app, reply, body):                         # + 639zzzt
         who = servo_client(request, d)[1]
         ok, err = tp_set(bool(d.get("on")), (user + " · " if user and user not in who else "") + who)
         return reply(dict(tp_state(L), ok=ok, error=tr(err, L) if err else None), 200 if ok else 409)
+
+
+ROUTE_HOOKS.append(_639zzzt_routes)                       # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------

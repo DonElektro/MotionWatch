@@ -554,7 +554,7 @@ def cled_routes(app, reply, body):
 _led_routes_cled_base = led_routes
 
 
-# wraps: led_routes (599c, called once from smalltv_routes)
+# wraps: led_routes (599c, called once from _599c_routes)
 def led_routes(app, reply, body):
     _led_routes_cled_base(app, reply, body)
     cled_routes(app, reply, body)

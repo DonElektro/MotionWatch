@@ -819,12 +819,7 @@ for _p in TZ_PERMS:
     PERM_GET[_p] = tuple(PERM_GET.get(_p, ())) + ("/api/touren", "/touren/")
     PERM_POST[_p] = set(PERM_POST.get(_p, ())) | {"/api/touren", "/api/touren/import", "/api/touren/profil"}
 
-_smalltv_routes_639zzx = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzx: /api/touren, import, export, guests
-    _smalltv_routes_639zzx(app, reply, body)
+def _639zzx_routes(app, reply, body):                     # + 639zzx: /api/touren, import, export, guests
     from flask import Response, request, g
 
     def lang_():
@@ -962,6 +957,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzx: /api/toure
             return sx_err(404, "guest")
         return Response(html_, mimetype="text/html", headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
                                                               "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'"})
+
+
+ROUTE_HOOKS.append(_639zzx_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- guests: only to look at, no script ------------------------------------------------------------------------------------------------

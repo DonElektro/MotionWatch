@@ -269,12 +269,7 @@ def kd_state():
 
 
 # ---- web: the tiles ---------------------------------------------------------------------------------------------------------------
-_smalltv_routes_639zzzzzz = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzzzzz: /karte/dem/<key>/<z>/<x>/<y>.png
-    _smalltv_routes_639zzzzzz(app, reply, body)
+def _639zzzzzz_routes(app, reply, body):                  # + 639zzzzzz: /karte/dem/<key>/<z>/<x>/<y>.png
     from flask import Response
 
     @app.route("/karte/dem/<key>/<int:z>/<int:x>/<int:y>.png")
@@ -289,6 +284,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzzzz: /karte/
         if b_ is None:
             return Response(b"", status=404, mimetype="text/plain")
         return Response(b_, mimetype="image/png", headers={"Cache-Control": "public, max-age=2592000, immutable"})
+
+
+ROUTE_HOOKS.append(_639zzzzzz_routes)                     # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------

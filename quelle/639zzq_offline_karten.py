@@ -646,12 +646,7 @@ def kq_state():
 
 
 # ---- web: tiles, fonts, the package, search, state, the page /karte --------------------------------------------------------------
-_smalltv_routes_639zzq = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzq: /karte, /karte/…, /api/karte (550 calls smalltv_routes once)
-    _smalltv_routes_639zzq(app, reply, body)
+def _639zzq_routes(app, reply, body):                     # + 639zzq: /karte, /karte/…, /api/karte (550 calls ROUTE_HOOKS once)
     from flask import request, Response
 
     def nope(code=404):
@@ -748,6 +743,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzq: /karte, /k
         else:
             ok, err = False, "unknown action"
         return reply(dict(kq_state(), ok=ok, error=tr(err, lang) if err else ""), 200 if ok else 400)
+
+
+ROUTE_HOOKS.append(_639zzq_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # the map and the search are for every logged-in user (nothing secret: a map of Switzerland); loading / removing: administrator

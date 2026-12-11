@@ -557,12 +557,7 @@ def eo_kml(name, r):
 # administrator, and files_admin through this path
 PERM_POST["files_admin"] = set(PERM_POST.get("files_admin", ())) | {"/api/karte/orte"}
 
-_smalltv_routes_639zzzzo = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzzzo: /api/karte/orte, photos, export, height
-    _smalltv_routes_639zzzzo(app, reply, body)
+def _639zzzzo_routes(app, reply, body):                   # + 639zzzzo: /api/karte/orte, photos, export, height
     from flask import Response, request, g
 
     def lang_():
@@ -622,6 +617,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzzo: /api/kar
         return Response(data, mimetype="application/gpx+xml" if ext == "gpx" else "application/vnd.google-earth.kml+xml",
                         headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", "Content-Security-Policy": "sandbox; default-src 'none'",
                                  "Content-Disposition": "attachment; filename*=UTF-8''" + quote(fn)})
+
+
+ROUTE_HOOKS.append(_639zzzzo_routes)                      # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 def _eo_flt(v):

@@ -271,11 +271,7 @@ def render_page(page, active):
     return out[:i] + '<script src="/rk/io.js?v=' + RK["v"] + '" defer></script>' + out[i:]
 
 
-_smalltv_routes_639zzzzr = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzzzr: /rk/io.js, /api/tausch/io
-    _smalltv_routes_639zzzzr(app, reply, body)
+def _639zzzzr_routes(app, reply, body):                   # + 639zzzzr: /rk/io.js, /api/tausch/io
     from flask import request, Response, g
 
     @app.route("/rk/io.js")
@@ -300,6 +296,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzzr: /rk/io.j
             return reply({"ok": False, "error": tr("Too many uploads in a short time - wait a few minutes.", L)}, 429)
         ok, err, res = rk_save_export(app, request, g, d, L)
         return reply(dict(res, ok=ok, error=err or None), 200 if ok else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzr_routes)                      # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 RK_IO_JS = r"""/* MoveEye 639zzzzr – «🎒 Rucksack bei Import/Export»: pick files from the Digital backpack into any file field, save exports there */

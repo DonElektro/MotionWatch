@@ -481,12 +481,7 @@ def zf_state(lang=None):
 
 
 # ---- web: /api/zeitfenster (GET state), /api/zeitfenster/bild, /diff, /wann - administrator only --------------------------------
-_smalltv_routes_639zzzz = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzzz
-    _smalltv_routes_639zzzz(app, reply, body)
+def _639zzzz_routes(app, reply, body):                    # + 639zzzz
     from flask import Response, request, g
 
     def admin():
@@ -528,6 +523,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzz
             return reply({"ok": False, "msg": "box: x,y,w,h 0..1"}, 400)
         r = zf_when(str(request.args.get("f") or ""), b, str(request.args.get("g") or ""))
         return reply(r, 200 if r.get("ok") else 404)
+
+
+ROUTE_HOOKS.append(_639zzzz_routes)                       # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the page (one button in #lv-tools, one layer over the picture, one bar under it) - from the data zip ----------------------

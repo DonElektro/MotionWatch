@@ -974,12 +974,8 @@ def render_page(page, active):                               # + 639zzzzk_claude
     return out[:i] + tag + out[i:]
 
 
-_smalltv_routes_fue = smalltv_routes
-
-
-# wraps: smalltv_routes - /fuehrer/ui.js and /api/fuehrer/…
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_zzz_fuehrer
-    _smalltv_routes_fue(app, reply, body)
+# web routes (ROUTE_HOOKS): /fuehrer/ui.js and /api/fuehrer/…
+def _639zzzzk_claude_zzz_fuehrer_routes(app, reply, body):     # + 639zzzzk_claude_zzz_fuehrer
     from flask import Response, request, g
 
     def lang_(d=None):
@@ -1058,6 +1054,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         if no is not None:
             return no
         return reply(fue_switch(True, getattr(g, "user", "") or "admin", L))
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_zzz_fuehrer_routes)   # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 def fue_switch(on, who, L):

@@ -792,11 +792,7 @@ _geh_page_v6_base = geh_page
 # wraps: geh_page (639w, 639wc)
 geh_page = _geh_page_v6
 
-_smalltv_routes_v6_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639wd: v6 beta model, ZIP, single files, state
-    _smalltv_routes_v6_base(app, reply, body)
+def _639wd_routes(app, reply, body):                      # + 639wd: v6 beta model, ZIP, single files, state
     from flask import Response, request
 
     @app.route("/build/gehaeuse_v6_beta.glb")
@@ -830,6 +826,9 @@ def smalltv_routes(app, reply, body):                     # + 639wd: v6 beta mod
         mt = "text/plain; charset=utf-8" if txt else "model/stl" if fn.endswith(".stl") else "application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
         return Response(b_, mimetype=mt, headers={"Content-Disposition": ('inline' if txt else 'attachment') + '; filename="%s"' % fn,
                                                   "Cache-Control": "private, max-age=600"})
+
+
+ROUTE_HOOKS.append(_639wd_routes)                         # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # the manual (HELP_PAGE 540 + HELP_X): one paragraph in the chapter «Bauen» (639w), all 5 languages

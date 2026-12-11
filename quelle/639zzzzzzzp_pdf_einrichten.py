@@ -285,12 +285,7 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzp: o
     return _role_allows_pdf(role, path, method, d, perms)
 
 
-_smalltv_routes_pdf = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzzzzp: /api/pdf_tools (GET state, POST install)
-    _smalltv_routes_pdf(app, reply, body)
+def _639zzzzzzzp_routes(app, reply, body):                     # + 639zzzzzzzp: /api/pdf_tools (GET state, POST install)
     from flask import request, g
 
     @app.route("/api/pdf_tools", methods=["GET", "POST"])
@@ -309,6 +304,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzzzzp: 
     if not PDFT["auto"] and (os.environ.get("MW_TEST_PDF_AUTO") or _is_pi()) and not pdf_on_host():
         PDFT["auto"] = True
         threading.Thread(target=_pdf_auto_worker, daemon=True, name="pdf-auto").start()
+
+
+ROUTE_HOOKS.append(_639zzzzzzzp_routes)                   # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts -------------------------------------------------------------------------------------------------------------------------

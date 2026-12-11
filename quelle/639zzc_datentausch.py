@@ -1433,11 +1433,7 @@ def tausch_guest_list(folder=""):
     return out
 
 
-_smalltv_routes_639zzc = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzc: /tausch, /api/tausch, downloads, previews, guests
-    _smalltv_routes_639zzc(app, reply, body)
+def _639zzc_routes(app, reply, body):                     # + 639zzc: /tausch, /api/tausch, downloads, previews, guests
     from flask import Response, request, g
 
     def size_guard():                                    # before everything else: a too big piece is not even read
@@ -1676,6 +1672,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzc: /tausch, /
         if not guest_gate(token):
             return Response("not found", 404)
         return thumb(fid, True, None)
+
+
+ROUTE_HOOKS.append(_639zzc_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- settings (web: Einstellungen → System & Updates → Datentausch, window: the same group) ---------------------------------------------------

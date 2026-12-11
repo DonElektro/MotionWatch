@@ -1447,12 +1447,7 @@ def wandern_api(d, method, lang=None):
     return wandern_state(L), 200
 
 
-_smalltv_routes_wd = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                         # + 639zzzzzzw: /wandern, /api/wandern, /wandern/datei/<tour>/<file>
-    _smalltv_routes_wd(app, reply, body)
+def _639zzzzzzw_routes(app, reply, body):                     # + 639zzzzzzw: /wandern, /api/wandern, /wandern/datei/<tour>/<file>
     from flask import Response, request, send_file, abort
 
     @app.route("/wandern")
@@ -1475,6 +1470,9 @@ def smalltv_routes(app, reply, body):                         # + 639zzzzzzw: /w
         if not f.startswith(base + os.sep) or not os.path.isfile(f):
             abort(404)
         return send_file(f, conditional=True)
+
+
+ROUTE_HOOKS.append(_639zzzzzzw_routes)                    # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 WD_PAGE_KEYS = sorted(set(_HX_WD) | {"Hiking / tour", "Tour mark"})

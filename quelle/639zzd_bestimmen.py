@@ -902,11 +902,7 @@ def tausch_guest_list(folder=""):                           # + 639zzd
     return out
 
 
-_smalltv_routes_639zzd = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzd
-    _smalltv_routes_639zzd(app, reply, body)
+def _639zzd_routes(app, reply, body):                     # + 639zzd
     from flask import request, g
 
     def answer(fid, who, L, action, rate_key):
@@ -943,6 +939,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzd
         if not tausch_rate("guest|" + (request.remote_addr or "?"), "g", 2000):
             return reply({"ok": False}, 404)
         return answer(fid, None, L, act, "guest|" + (request.remote_addr or "?"))
+
+
+ROUTE_HOOKS.append(_639zzd_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- settings: one switch under Einstellungen → System & Updates → Datentausch ------------------------------------------------------------

@@ -182,12 +182,7 @@ def blinki_state():                                             # + 639zzzzk_bli
     return st
 
 
-_smalltv_routes_chat = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_blinki_zz_plaudern: POST /api/ki/new («Neu»)
-    _smalltv_routes_chat(app, reply, body)
+def _639zzzzk_blinki_zz_plaudern_routes(app, reply, body):     # + 639zzzzk_blinki_zz_plaudern: POST /api/ki/new («Neu»)
     from flask import g
 
     @app.route("/api/ki/new", methods=["POST"])
@@ -195,5 +190,8 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_blin
         d = body()
         blinki_chat_forget(blinki_chat_key(getattr(g, "user", "") or getattr(g, "role", "admin"), str(d.get("client") or "")[:40]))
         return reply({"ok": True})
+
+
+ROUTE_HOOKS.append(_639zzzzk_blinki_zz_plaudern_routes)   # Phase 2 (P8a): the web routes of this part, in part order (550)
 '''
 zd_exec(BLINKI_PLAUDERN_PY, '639zzzzk_blinki_zz_plaudern.py')

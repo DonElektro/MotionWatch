@@ -1,0 +1,4426 @@
+{
+"version": "4.70.1",
+"routen": [
+{
+"rule": "/static/<path:filename>",
+"methods": [
+"GET"
+],
+"endpoint": "static",
+"fn": "<lambda>"
+},
+{
+"rule": "/api/seclogin",
+"methods": [
+"GET"
+],
+"endpoint": "api_seclogin",
+"fn": "api_seclogin"
+},
+{
+"rule": "/api/trusted",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_trusted",
+"fn": "api_trusted"
+},
+{
+"rule": "/api/species",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_species",
+"fn": "api_species"
+},
+{
+"rule": "/api/sim",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_sim",
+"fn": "api_sim"
+},
+{
+"rule": "/api/qs",
+"methods": [
+"POST"
+],
+"endpoint": "api_qs",
+"fn": "api_qs"
+},
+{
+"rule": "/api/simtest",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_simtest",
+"fn": "api_simtest"
+},
+{
+"rule": "/p/<key>/",
+"methods": [
+"GET"
+],
+"endpoint": "party_page",
+"fn": "party_page"
+},
+{
+"rule": "/p/<key>/join",
+"methods": [
+"POST"
+],
+"endpoint": "party_join",
+"fn": "party_join"
+},
+{
+"rule": "/p/<key>/s",
+"methods": [
+"GET"
+],
+"endpoint": "party_state",
+"fn": "party_state"
+},
+{
+"rule": "/p/<key>/a",
+"methods": [
+"POST"
+],
+"endpoint": "party_action",
+"fn": "party_action"
+},
+{
+"rule": "/p/<key>/g/<game>/<path:fn>",
+"methods": [
+"GET"
+],
+"endpoint": "party_game_file",
+"fn": "party_game_file"
+},
+{
+"rule": "/p/<key>/g/<game>/",
+"methods": [
+"GET"
+],
+"endpoint": "party_game_file",
+"fn": "party_game_file"
+},
+{
+"rule": "/api/usb",
+"methods": [
+"GET"
+],
+"endpoint": "api_usb",
+"fn": "api_usb"
+},
+{
+"rule": "/api/dataset.zip",
+"methods": [
+"GET"
+],
+"endpoint": "api_dataset_zip",
+"fn": "api_dataset_zip"
+},
+{
+"rule": "/almanach/",
+"methods": [
+"GET"
+],
+"endpoint": "almanac_page",
+"fn": "almanac_page"
+},
+{
+"rule": "/almanach",
+"methods": [
+"GET"
+],
+"endpoint": "almanac_page",
+"fn": "almanac_page"
+},
+{
+"rule": "/api/refscan",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_refscan",
+"fn": "api_refscan"
+},
+{
+"rule": "/refscan",
+"methods": [
+"GET"
+],
+"endpoint": "refscan_page",
+"fn": "refscan_page"
+},
+{
+"rule": "/refscan/file/<path:fp>",
+"methods": [
+"GET"
+],
+"endpoint": "refscan_file",
+"fn": "refscan_file"
+},
+{
+"rule": "/api/helper",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_helper",
+"fn": "api_helper"
+},
+{
+"rule": "/info/",
+"methods": [
+"GET"
+],
+"endpoint": "info_page",
+"fn": "info_page"
+},
+{
+"rule": "/info",
+"methods": [
+"GET"
+],
+"endpoint": "info_page",
+"fn": "info_page"
+},
+{
+"rule": "/info/ask",
+"methods": [
+"POST"
+],
+"endpoint": "info_ask",
+"fn": "info_ask"
+},
+{
+"rule": "/api/info",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_info",
+"fn": "api_info"
+},
+{
+"rule": "/nt/",
+"methods": [
+"GET"
+],
+"endpoint": "nt_page",
+"fn": "nt_page"
+},
+{
+"rule": "/nt/walk/",
+"methods": [
+"GET"
+],
+"endpoint": "nt_walk_page",
+"fn": "nt_walk_page"
+},
+{
+"rule": "/nt/walk/points",
+"methods": [
+"GET"
+],
+"endpoint": "nt_walk_points",
+"fn": "nt_walk_points"
+},
+{
+"rule": "/nt/walk/point",
+"methods": [
+"POST"
+],
+"endpoint": "nt_walk_point",
+"fn": "nt_walk_point"
+},
+{
+"rule": "/nt/ping",
+"methods": [
+"GET"
+],
+"endpoint": "nt_ping",
+"fn": "nt_ping"
+},
+{
+"rule": "/nt/down",
+"methods": [
+"GET"
+],
+"endpoint": "nt_down",
+"fn": "nt_down"
+},
+{
+"rule": "/nt/up",
+"methods": [
+"POST"
+],
+"endpoint": "nt_up",
+"fn": "nt_up"
+},
+{
+"rule": "/nt/report",
+"methods": [
+"POST"
+],
+"endpoint": "nt_report",
+"fn": "nt_report"
+},
+{
+"rule": "/api/nettest",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_nettest",
+"fn": "api_nettest"
+},
+{
+"rule": "/tv/<key>/",
+"methods": [
+"GET"
+],
+"endpoint": "tv_page",
+"fn": "tv_page"
+},
+{
+"rule": "/tv/<key>/data",
+"methods": [
+"GET"
+],
+"endpoint": "tv_page_data",
+"fn": "tv_page_data"
+},
+{
+"rule": "/tv/<key>/view.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "tv_view",
+"fn": "tv_view"
+},
+{
+"rule": "/api/tv",
+"methods": [
+"POST"
+],
+"endpoint": "api_tv",
+"fn": "api_tv"
+},
+{
+"rule": "/spiele/",
+"methods": [
+"GET"
+],
+"endpoint": "spiele_home",
+"fn": "spiele_home"
+},
+{
+"rule": "/spiele",
+"methods": [
+"GET"
+],
+"endpoint": "spiele_home",
+"fn": "spiele_home"
+},
+{
+"rule": "/spiele/g/<game>/<path:fn>",
+"methods": [
+"GET"
+],
+"endpoint": "spiele_file",
+"fn": "spiele_file"
+},
+{
+"rule": "/spiele/g/<game>/",
+"methods": [
+"GET"
+],
+"endpoint": "spiele_file",
+"fn": "spiele_file"
+},
+{
+"rule": "/games/<game>/<path:fn>",
+"methods": [
+"GET"
+],
+"endpoint": "games_file_auth",
+"fn": "games_file_auth"
+},
+{
+"rule": "/games/<game>/",
+"methods": [
+"GET"
+],
+"endpoint": "games_file_auth",
+"fn": "games_file_auth"
+},
+{
+"rule": "/api/party",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_party",
+"fn": "api_party"
+},
+{
+"rule": "/api/simtest/pic/<int:rid>/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "api_simtest_pic",
+"fn": "api_simtest_pic"
+},
+{
+"rule": "/api/simtest/report.zip",
+"methods": [
+"GET"
+],
+"endpoint": "api_simtest_report",
+"fn": "api_simtest_report"
+},
+{
+"rule": "/api/sim/upload",
+"methods": [
+"POST"
+],
+"endpoint": "api_sim_upload",
+"fn": "api_sim_upload"
+},
+{
+"rule": "/sim/simulator3d.zip",
+"methods": [
+"GET"
+],
+"endpoint": "sim3d_zip",
+"fn": "sim3d_zip"
+},
+{
+"rule": "/sim/simulator3d_linux.zip",
+"methods": [
+"GET"
+],
+"endpoint": "sim3d_linux_zip",
+"fn": "sim3d_linux_zip"
+},
+{
+"rule": "/sim/game_pic/<int:i>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "sim_game_pic",
+"fn": "sim_game_pic"
+},
+{
+"rule": "/sim/disc_pic/<int:i>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "sim_disc_pic",
+"fn": "sim_disc_pic"
+},
+{
+"rule": "/sim/game_qr.png",
+"methods": [
+"GET"
+],
+"endpoint": "sim_game_qr",
+"fn": "sim_game_qr"
+},
+{
+"rule": "/sim/view.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "sim_view_jpg",
+"fn": "sim_view_jpg"
+},
+{
+"rule": "/sim/view.mjpg",
+"methods": [
+"GET"
+],
+"endpoint": "sim_view",
+"fn": "sim_view"
+},
+{
+"rule": "/sim/simulator_py.zip",
+"methods": [
+"GET"
+],
+"endpoint": "simpy_zip",
+"fn": "simpy_zip"
+},
+{
+"rule": "/api/hwcheck",
+"methods": [
+"POST"
+],
+"endpoint": "api_hwcheck",
+"fn": "api_hwcheck"
+},
+{
+"rule": "/api/users",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_users",
+"fn": "api_users"
+},
+{
+"rule": "/timeline",
+"methods": [
+"GET"
+],
+"endpoint": "timeline_page",
+"fn": "timeline_page"
+},
+{
+"rule": "/api/timeline",
+"methods": [
+"GET"
+],
+"endpoint": "api_timeline",
+"fn": "api_timeline"
+},
+{
+"rule": "/api/weekreport",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_weekreport",
+"fn": "api_weekreport"
+},
+{
+"rule": "/na/<tok>/<act>",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "alx_push_button",
+"fn": "alx_push_button"
+},
+{
+"rule": "/api/alarmlabel",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_alarmlabel",
+"fn": "api_alarmlabel"
+},
+{
+"rule": "/api/alarmlabel/img/<lid>",
+"methods": [
+"GET"
+],
+"endpoint": "api_alarmlabel_img",
+"fn": "api_alarmlabel_img"
+},
+{
+"rule": "/api/alarmlabel/crop/<lid>/<int:i>",
+"methods": [
+"GET"
+],
+"endpoint": "api_alarmlabel_crop",
+"fn": "api_alarmlabel_crop"
+},
+{
+"rule": "/alx/what.js",
+"methods": [
+"GET"
+],
+"endpoint": "alx_what_js",
+"fn": "alx_what_js"
+},
+{
+"rule": "/sx/ui.js",
+"methods": [
+"GET"
+],
+"endpoint": "sx_ui_js",
+"fn": "sx_ui_js"
+},
+{
+"rule": "/api/sx/recwipe",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_sx_recwipe",
+"fn": "api_sx_recwipe"
+},
+{
+"rule": "/api/push",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_push",
+"fn": "api_push"
+},
+{
+"rule": "/api/ntfythemen",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_ntfythemen",
+"fn": "api_ntfythemen"
+},
+{
+"rule": "/api/pushpause",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_pushpause",
+"fn": "api_pushpause"
+},
+{
+"rule": "/api/akku2",
+"methods": [
+"POST"
+],
+"endpoint": "api_akku2",
+"fn": "api_akku2"
+},
+{
+"rule": "/api/schlaf",
+"methods": [
+"POST"
+],
+"endpoint": "api_schlaf",
+"fn": "api_schlaf"
+},
+{
+"rule": "/api/camturn",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_camturn",
+"fn": "api_camturn"
+},
+{
+"rule": "/api/gopro/ble",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_gopro_ble",
+"fn": "api_gopro_ble"
+},
+{
+"rule": "/wandern/video",
+"methods": [
+"GET"
+],
+"endpoint": "wh_page_",
+"fn": "wh_page_"
+},
+{
+"rule": "/api/wandern/video",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "wh_api_",
+"fn": "wh_api_"
+},
+{
+"rule": "/wandern/media/<tid>/<path:fp>",
+"methods": [
+"GET"
+],
+"endpoint": "wh_media_",
+"fn": "wh_media_"
+},
+{
+"rule": "/fbx/ui.js",
+"methods": [
+"GET"
+],
+"endpoint": "fbx_ui",
+"fn": "fbx_ui"
+},
+{
+"rule": "/api/about",
+"methods": [
+"GET"
+],
+"endpoint": "api_about",
+"fn": "api_about"
+},
+{
+"rule": "/api/fbx/status",
+"methods": [
+"GET"
+],
+"endpoint": "api_fbx_status",
+"fn": "api_fbx_status"
+},
+{
+"rule": "/api/fbx/flush",
+"methods": [
+"POST"
+],
+"endpoint": "api_fbx_flush",
+"fn": "api_fbx_flush"
+},
+{
+"rule": "/api/fbx/test",
+"methods": [
+"POST"
+],
+"endpoint": "api_fbx_test",
+"fn": "api_fbx_test"
+},
+{
+"rule": "/api/fbx/shot.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "api_fbx_shot",
+"fn": "api_fbx_shot"
+},
+{
+"rule": "/api/smalltv",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_smalltv",
+"fn": "api_smalltv"
+},
+{
+"rule": "/api/smalltv/img/<sid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "api_smalltv_img",
+"fn": "api_smalltv_img"
+},
+{
+"rule": "/api/led",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_led",
+"fn": "api_led"
+},
+{
+"rule": "/api/cled",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_cled",
+"fn": "api_cled"
+},
+{
+"rule": "/play",
+"methods": [
+"GET"
+],
+"endpoint": "play_page_",
+"fn": "play_page_"
+},
+{
+"rule": "/api/play",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_play",
+"fn": "api_play"
+},
+{
+"rule": "/sim/story_pic/<sid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "play_story_pic_",
+"fn": "play_story_pic_"
+},
+{
+"rule": "/sim/vorfuehrung",
+"methods": [
+"GET"
+],
+"endpoint": "vf_page_",
+"fn": "vf_page_"
+},
+{
+"rule": "/api/vorfuehrung",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_vorfuehrung",
+"fn": "api_vorfuehrung"
+},
+{
+"rule": "/sim/trailer",
+"methods": [
+"GET"
+],
+"endpoint": "trl_page_",
+"fn": "trl_page_"
+},
+{
+"rule": "/api/trailer",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_trailer",
+"fn": "api_trailer"
+},
+{
+"rule": "/sim/trailer_ton/<nm>.wav",
+"methods": [
+"GET"
+],
+"endpoint": "trl_ton_",
+"fn": "trl_ton_"
+},
+{
+"rule": "/build",
+"methods": [
+"GET"
+],
+"endpoint": "geh_page_",
+"fn": "geh_page_"
+},
+{
+"rule": "/case",
+"methods": [
+"GET"
+],
+"endpoint": "geh_case_old",
+"fn": "geh_case_old"
+},
+{
+"rule": "/build/preview.png",
+"methods": [
+"GET"
+],
+"endpoint": "geh_prev_",
+"fn": "geh_prev_"
+},
+{
+"rule": "/case/preview.png",
+"methods": [
+"GET"
+],
+"endpoint": "geh_prev_",
+"fn": "geh_prev_"
+},
+{
+"rule": "/bau3d/<path:p>",
+"methods": [
+"GET"
+],
+"endpoint": "geh_three",
+"fn": "geh_three"
+},
+{
+"rule": "/build/gehaeuse.glb",
+"methods": [
+"GET"
+],
+"endpoint": "geh_glb",
+"fn": "geh_glb"
+},
+{
+"rule": "/build/gehaeuse_transport.glb",
+"methods": [
+"GET"
+],
+"endpoint": "geh_glb_tr",
+"fn": "geh_glb_tr"
+},
+{
+"rule": "/build/qr.svg",
+"methods": [
+"GET"
+],
+"endpoint": "geh_qr",
+"fn": "geh_qr"
+},
+{
+"rule": "/build/datei/<path:name>",
+"methods": [
+"GET"
+],
+"endpoint": "geh_datei",
+"fn": "geh_datei"
+},
+{
+"rule": "/build/alle.zip",
+"methods": [
+"GET"
+],
+"endpoint": "geh_alle",
+"fn": "geh_alle"
+},
+{
+"rule": "/build/transport.zip",
+"methods": [
+"GET"
+],
+"endpoint": "geh_alle",
+"fn": "geh_alle"
+},
+{
+"rule": "/api/bau",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_bau",
+"fn": "api_bau"
+},
+{
+"rule": "/api/case",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_case",
+"fn": "api_case"
+},
+{
+"rule": "/build/platten.zip",
+"methods": [
+"GET"
+],
+"endpoint": "geh_platten_",
+"fn": "geh_platten_"
+},
+{
+"rule": "/build/gehaeuse_v6_beta.glb",
+"methods": [
+"GET"
+],
+"endpoint": "geh6_glb_",
+"fn": "geh6_glb_"
+},
+{
+"rule": "/api/v6beta",
+"methods": [
+"GET"
+],
+"endpoint": "geh6_api",
+"fn": "geh6_api"
+},
+{
+"rule": "/build/v6beta.zip",
+"methods": [
+"GET"
+],
+"endpoint": "geh6_zip_",
+"fn": "geh6_zip_"
+},
+{
+"rule": "/build/v6beta/datei/<path:name>",
+"methods": [
+"GET"
+],
+"endpoint": "geh6_datei_",
+"fn": "geh6_datei_"
+},
+{
+"rule": "/api/simegg",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_simegg",
+"fn": "api_simegg"
+},
+{
+"rule": "/api/ui_sync",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "ui_sync_api_",
+"fn": "ui_sync_api_"
+},
+{
+"rule": "/hp",
+"methods": [
+"GET"
+],
+"endpoint": "hpr_page_",
+"fn": "hpr_page_"
+},
+{
+"rule": "/api/hp",
+"methods": [
+"GET"
+],
+"endpoint": "hpr_api_",
+"fn": "hpr_api_"
+},
+{
+"rule": "/api/hp/zuschauer",
+"methods": [
+"POST"
+],
+"endpoint": "hpr_zuschauer_",
+"fn": "hpr_zuschauer_"
+},
+{
+"rule": "/api/hp/bild.png",
+"methods": [
+"GET"
+],
+"endpoint": "hpr_bild_",
+"fn": "hpr_bild_"
+},
+{
+"rule": "/api/wache",
+"methods": [
+"GET"
+],
+"endpoint": "wk_api_state",
+"fn": "wk_api_state"
+},
+{
+"rule": "/api/weit/zones",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "wk_api_zones",
+"fn": "wk_api_zones"
+},
+{
+"rule": "/api/weit/frame.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "wk_api_frame",
+"fn": "wk_api_frame"
+},
+{
+"rule": "/api/simintern",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_simintern",
+"fn": "api_simintern"
+},
+{
+"rule": "/na/fs/<tok>/<act>",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "fp_web_answer",
+"fn": "fp_web_answer"
+},
+{
+"rule": "/api/fehlalarm_stellen",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "fp_api",
+"fn": "fp_api"
+},
+{
+"rule": "/pb/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "pb_web",
+"fn": "pb_web"
+},
+{
+"rule": "/api/profile",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_profile",
+"fn": "api_profile"
+},
+{
+"rule": "/api/piper",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "piper_api",
+"fn": "piper_api"
+},
+{
+"rule": "/api/tts_audio/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "piper_audio",
+"fn": "piper_audio"
+},
+{
+"rule": "/tausch/",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_page",
+"fn": "tausch_page"
+},
+{
+"rule": "/tausch",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_page",
+"fn": "tausch_page"
+},
+{
+"rule": "/api/tausch",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_tausch",
+"fn": "api_tausch"
+},
+{
+"rule": "/api/tausch/chunk",
+"methods": [
+"POST"
+],
+"endpoint": "api_tausch_chunk",
+"fn": "api_tausch_chunk"
+},
+{
+"rule": "/api/tausch/text",
+"methods": [
+"GET"
+],
+"endpoint": "api_tausch_text",
+"fn": "api_tausch_text"
+},
+{
+"rule": "/api/tausch/chat",
+"methods": [
+"GET"
+],
+"endpoint": "api_tausch_chat",
+"fn": "api_tausch_chat"
+},
+{
+"rule": "/tausch/dl/<fid>",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_dl",
+"fn": "tausch_dl"
+},
+{
+"rule": "/tausch/svg/<fid>",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_svg",
+"fn": "tausch_svg"
+},
+{
+"rule": "/tausch/view/<fid>",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_view",
+"fn": "tausch_view"
+},
+{
+"rule": "/tausch/thumb/<fid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_thumb",
+"fn": "tausch_thumb"
+},
+{
+"rule": "/tausch/prev/<fid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_prev",
+"fn": "tausch_prev"
+},
+{
+"rule": "/g/<token>/tausch",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_guest_page",
+"fn": "tausch_guest_page"
+},
+{
+"rule": "/g/<token>/tausch/list",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_guest_listing",
+"fn": "tausch_guest_listing"
+},
+{
+"rule": "/g/<token>/tausch/text/<fid>",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_guest_text",
+"fn": "tausch_guest_text"
+},
+{
+"rule": "/g/<token>/tausch/chat/<fid>",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_guest_chat",
+"fn": "tausch_guest_chat"
+},
+{
+"rule": "/g/<token>/tausch/t/<fid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_guest_thumb",
+"fn": "tausch_guest_thumb"
+},
+{
+"rule": "/g/<token>/tausch/p/<fid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "tausch_guest_prev",
+"fn": "tausch_guest_prev"
+},
+{
+"rule": "/api/tausch/bio",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_tausch_bio",
+"fn": "api_tausch_bio"
+},
+{
+"rule": "/g/<token>/tausch/bio/<fid>",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "tausch_guest_bio",
+"fn": "tausch_guest_bio"
+},
+{
+"rule": "/api/untersuchen",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_untersuchen",
+"fn": "api_untersuchen"
+},
+{
+"rule": "/api/untersuchen/upload",
+"methods": [
+"POST"
+],
+"endpoint": "api_untersuchen_upload",
+"fn": "api_untersuchen_upload"
+},
+{
+"rule": "/api/untersuchen/img/<jid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "api_untersuchen_img",
+"fn": "api_untersuchen_img"
+},
+{
+"rule": "/g/<token>/untersuchen",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "guest_untersuchen",
+"fn": "guest_untersuchen"
+},
+{
+"rule": "/party/thumb/<game>",
+"methods": [
+"GET"
+],
+"endpoint": "game_thumb_admin",
+"fn": "game_thumb_admin"
+},
+{
+"rule": "/spiele/thumb/<game>",
+"methods": [
+"GET"
+],
+"endpoint": "game_thumb_spiele",
+"fn": "game_thumb_spiele"
+},
+{
+"rule": "/p/<key>/thumb/<game>",
+"methods": [
+"GET"
+],
+"endpoint": "game_thumb_party",
+"fn": "game_thumb_party"
+},
+{
+"rule": "/cam_thumb/<path:key>",
+"methods": [
+"GET"
+],
+"endpoint": "cam_thumb",
+"fn": "cam_thumb"
+},
+{
+"rule": "/cam_view/<path:key>",
+"methods": [
+"GET"
+],
+"endpoint": "cam_view",
+"fn": "cam_view"
+},
+{
+"rule": "/api/qrk",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_qrk",
+"fn": "api_qrk"
+},
+{
+"rule": "/api/qrk/card/<cid>.<ext>",
+"methods": [
+"GET"
+],
+"endpoint": "api_qrk_card",
+"fn": "api_qrk_card"
+},
+{
+"rule": "/karten",
+"methods": [
+"GET"
+],
+"endpoint": "qrk_page",
+"fn": "qrk_page"
+},
+{
+"rule": "/karten/print",
+"methods": [
+"GET"
+],
+"endpoint": "qrk_print",
+"fn": "qrk_print"
+},
+{
+"rule": "/karte",
+"methods": [
+"GET"
+],
+"endpoint": "kq_page_",
+"fn": "kq_page_"
+},
+{
+"rule": "/karte/t/<tag>/<int:z>/<int:x>/<int:y>.mvt",
+"methods": [
+"GET"
+],
+"endpoint": "kq_tile_",
+"fn": "kq_tile_"
+},
+{
+"rule": "/karte/t/<key>/<sch>/<int:z>/<int:x>/<int:y>.<ext>",
+"methods": [
+"GET"
+],
+"endpoint": "kq_tile2_",
+"fn": "kq_tile2_"
+},
+{
+"rule": "/karte/fonts/<path:fp>",
+"methods": [
+"GET"
+],
+"endpoint": "kq_font_",
+"fn": "kq_font_"
+},
+{
+"rule": "/karte/web/<path:fp>",
+"methods": [
+"GET"
+],
+"endpoint": "kq_web_",
+"fn": "kq_web_"
+},
+{
+"rule": "/api/karte/suche",
+"methods": [
+"GET"
+],
+"endpoint": "kq_suche_",
+"fn": "kq_suche_"
+},
+{
+"rule": "/api/karte",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "kq_api_",
+"fn": "kq_api_"
+},
+{
+"rule": "/schachfern/<op>",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "schachfern_login",
+"fn": "schachfern_login"
+},
+{
+"rule": "/p/<key>/schachfern/<op>",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "schachfern_gast",
+"fn": "schachfern_gast"
+},
+{
+"rule": "/spiele/schachfern/<op>",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "schachfern_spiele",
+"fn": "schachfern_spiele"
+},
+{
+"rule": "/almanach/bilder",
+"methods": [
+"GET"
+],
+"endpoint": "alm_bilder_route",
+"fn": "alm_bilder_route"
+},
+{
+"rule": "/almanach/plus",
+"methods": [
+"GET"
+],
+"endpoint": "alm_plus_route",
+"fn": "alm_plus_route"
+},
+{
+"rule": "/almanach/live",
+"methods": [
+"GET"
+],
+"endpoint": "alm_live_route",
+"fn": "alm_live_route"
+},
+{
+"rule": "/almanach/sos",
+"methods": [
+"POST"
+],
+"endpoint": "alm_sos_route",
+"fn": "alm_sos_route"
+},
+{
+"rule": "/tausch/packlisten",
+"methods": [
+"GET"
+],
+"endpoint": "pl_page",
+"fn": "pl_page"
+},
+{
+"rule": "/api/tausch/pack",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_pl",
+"fn": "api_pl"
+},
+{
+"rule": "/api/tausch/pack/import",
+"methods": [
+"POST"
+],
+"endpoint": "api_pl_import",
+"fn": "api_pl_import"
+},
+{
+"rule": "/tausch/pack/b/<lid>/<iid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "pl_photo",
+"fn": "pl_photo"
+},
+{
+"rule": "/tausch/pack/x/<lid>.<ext>",
+"methods": [
+"GET"
+],
+"endpoint": "pl_export",
+"fn": "pl_export"
+},
+{
+"rule": "/tausch/pack/druck/<lid>",
+"methods": [
+"GET"
+],
+"endpoint": "pl_print",
+"fn": "pl_print"
+},
+{
+"rule": "/g/<token>/tausch/pack",
+"methods": [
+"GET"
+],
+"endpoint": "pl_guest",
+"fn": "pl_guest"
+},
+{
+"rule": "/g/<token>/tausch/pack/b/<lid>/<iid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "pl_guest_photo",
+"fn": "pl_guest_photo"
+},
+{
+"rule": "/api/touren",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_kt",
+"fn": "api_kt"
+},
+{
+"rule": "/api/touren/profil",
+"methods": [
+"POST"
+],
+"endpoint": "api_kt_profil",
+"fn": "api_kt_profil"
+},
+{
+"rule": "/api/touren/import",
+"methods": [
+"POST"
+],
+"endpoint": "api_kt_import",
+"fn": "api_kt_import"
+},
+{
+"rule": "/touren/x/<tid>.<ext>",
+"methods": [
+"GET"
+],
+"endpoint": "kt_export",
+"fn": "kt_export"
+},
+{
+"rule": "/g/<token>/touren",
+"methods": [
+"GET"
+],
+"endpoint": "kt_guest",
+"fn": "kt_guest"
+},
+{
+"rule": "/api/morse",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_morse",
+"fn": "api_morse"
+},
+{
+"rule": "/morse",
+"methods": [
+"GET"
+],
+"endpoint": "morse_page",
+"fn": "morse_page"
+},
+{
+"rule": "/morse/funk",
+"methods": [
+"GET"
+],
+"endpoint": "funk_page_mw",
+"fn": "funk_page_mw"
+},
+{
+"rule": "/morse/funk.html",
+"methods": [
+"GET"
+],
+"endpoint": "funk_page_file",
+"fn": "funk_page_file"
+},
+{
+"rule": "/morse/audio.wav",
+"methods": [
+"GET"
+],
+"endpoint": "funk_audio_wav",
+"fn": "funk_audio_wav"
+},
+{
+"rule": "/api/morse/audio",
+"methods": [
+"POST"
+],
+"endpoint": "funk_audio_api",
+"fn": "funk_audio_api"
+},
+{
+"rule": "/api/homepage",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_homepage",
+"fn": "api_homepage"
+},
+{
+"rule": "/homepage",
+"methods": [
+"GET"
+],
+"endpoint": "homepage_page",
+"fn": "homepage_page"
+},
+{
+"rule": "/fav",
+"methods": [
+"GET"
+],
+"endpoint": "fav_page",
+"fn": "fav_page"
+},
+{
+"rule": "/api/fav/game",
+"methods": [
+"POST"
+],
+"endpoint": "api_fav_game",
+"fn": "api_fav_game"
+},
+{
+"rule": "/api/fav",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_fav",
+"fn": "api_fav"
+},
+{
+"rule": "/api/lupe",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_lupe",
+"fn": "api_lupe"
+},
+{
+"rule": "/api/lupe/crop.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "api_lupe_crop",
+"fn": "api_lupe_crop"
+},
+{
+"rule": "/g/<token>/lupe",
+"methods": [
+"GET"
+],
+"endpoint": "guest_lupe",
+"fn": "guest_lupe"
+},
+{
+"rule": "/g/<token>/lupe/crop.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "guest_lupe_crop",
+"fn": "guest_lupe_crop"
+},
+{
+"rule": "/api/tausch/smb",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_tausch_smb",
+"fn": "api_tausch_smb"
+},
+{
+"rule": "/k/hk/<action>",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "hk_local_api",
+"fn": "hk_local_api"
+},
+{
+"rule": "/api/homekit",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_homekit",
+"fn": "api_homekit"
+},
+{
+"rule": "/api/transport",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_transport",
+"fn": "api_transport"
+},
+{
+"rule": "/api/glut",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_glut",
+"fn": "api_glut"
+},
+{
+"rule": "/api/glut/bild.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "api_glut_bild",
+"fn": "api_glut_bild"
+},
+{
+"rule": "/api/zeitfenster",
+"methods": [
+"GET"
+],
+"endpoint": "api_zf",
+"fn": "api_zf"
+},
+{
+"rule": "/api/zeitfenster/bild",
+"methods": [
+"GET"
+],
+"endpoint": "api_zf_img",
+"fn": "api_zf_img"
+},
+{
+"rule": "/api/zeitfenster/diff",
+"methods": [
+"GET"
+],
+"endpoint": "api_zf_diff",
+"fn": "api_zf_diff"
+},
+{
+"rule": "/api/zeitfenster/wann",
+"methods": [
+"GET"
+],
+"endpoint": "api_zf_when",
+"fn": "api_zf_when"
+},
+{
+"rule": "/api/radio",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_radio",
+"fn": "api_radio"
+},
+{
+"rule": "/radio/stream/<sid>",
+"methods": [
+"GET"
+],
+"endpoint": "radio_stream",
+"fn": "radio_stream"
+},
+{
+"rule": "/radio",
+"methods": [
+"GET"
+],
+"endpoint": "radio_page",
+"fn": "radio_page"
+},
+{
+"rule": "/produktbilder",
+"methods": [
+"GET"
+],
+"endpoint": "pbild_page_",
+"fn": "pbild_page_"
+},
+{
+"rule": "/api/produktbilder",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_pb",
+"fn": "api_pb"
+},
+{
+"rule": "/api/produktbilder/bild/<slot>",
+"methods": [
+"GET"
+],
+"endpoint": "api_pb_img",
+"fn": "api_pb_img"
+},
+{
+"rule": "/info/bild/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "info_pb_img",
+"fn": "info_pb_img"
+},
+{
+"rule": "/startbilder",
+"methods": [
+"GET"
+],
+"endpoint": "sb_page_",
+"fn": "sb_page_"
+},
+{
+"rule": "/startbilder/vorschau",
+"methods": [
+"GET"
+],
+"endpoint": "sb_preview_",
+"fn": "sb_preview_"
+},
+{
+"rule": "/api/startbilder",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_sb",
+"fn": "api_sb"
+},
+{
+"rule": "/api/startbilder/bild/<slot>",
+"methods": [
+"GET"
+],
+"endpoint": "api_sb_img",
+"fn": "api_sb_img"
+},
+{
+"rule": "/blinki",
+"methods": [
+"GET"
+],
+"endpoint": "blinki_page",
+"fn": "blinki_page"
+},
+{
+"rule": "/api/ki/state",
+"methods": [
+"GET"
+],
+"endpoint": "blinki_api_state",
+"fn": "blinki_api_state"
+},
+{
+"rule": "/api/ki/job/<jid>",
+"methods": [
+"GET"
+],
+"endpoint": "blinki_api_job",
+"fn": "blinki_api_job"
+},
+{
+"rule": "/api/ki/voice/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "blinki_api_voice",
+"fn": "blinki_api_voice"
+},
+{
+"rule": "/api/ki/ask",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_ask",
+"fn": "blinki_api_ask"
+},
+{
+"rule": "/api/ki/stop",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_stop",
+"fn": "blinki_api_stop"
+},
+{
+"rule": "/api/ki/say",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_say",
+"fn": "blinki_api_say"
+},
+{
+"rule": "/api/ki/fix",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_fix",
+"fn": "blinki_api_fix"
+},
+{
+"rule": "/api/ki/model",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_model",
+"fn": "blinki_api_model"
+},
+{
+"rule": "/api/ki/set",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_set",
+"fn": "blinki_api_set"
+},
+{
+"rule": "/api/ki/quiz",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_quiz",
+"fn": "blinki_api_quiz"
+},
+{
+"rule": "/api/ki/stt",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_stt",
+"fn": "blinki_api_stt"
+},
+{
+"rule": "/api/ki/speech",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_speech",
+"fn": "blinki_api_speech"
+},
+{
+"rule": "/api/ki/new",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_new",
+"fn": "blinki_api_new"
+},
+{
+"rule": "/api/ki/session",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_session",
+"fn": "blinki_api_session"
+},
+{
+"rule": "/api/ki/steuern",
+"methods": [
+"POST"
+],
+"endpoint": "blinki_api_steuern",
+"fn": "blinki_api_steuern"
+},
+{
+"rule": "/blinki/kann",
+"methods": [
+"GET"
+],
+"endpoint": "blinki_steuern_page",
+"fn": "blinki_steuern_page"
+},
+{
+"rule": "/blinki/steuern",
+"methods": [
+"GET"
+],
+"endpoint": "blinki_steuern_page",
+"fn": "blinki_steuern_page"
+},
+{
+"rule": "/claude",
+"methods": [
+"GET"
+],
+"endpoint": "cc_page",
+"fn": "cc_page"
+},
+{
+"rule": "/claude/voll",
+"methods": [
+"GET"
+],
+"endpoint": "cc_page_full",
+"fn": "cc_page_full"
+},
+{
+"rule": "/claude/voll.webmanifest",
+"methods": [
+"GET"
+],
+"endpoint": "cc_full_manifest",
+"fn": "cc_full_manifest"
+},
+{
+"rule": "/api/claude/state",
+"methods": [
+"GET"
+],
+"endpoint": "cc_api_state",
+"fn": "cc_api_state"
+},
+{
+"rule": "/api/claude/job",
+"methods": [
+"GET"
+],
+"endpoint": "cc_api_job",
+"fn": "cc_api_job"
+},
+{
+"rule": "/api/claude/ask",
+"methods": [
+"POST"
+],
+"endpoint": "cc_api_ask",
+"fn": "cc_api_ask"
+},
+{
+"rule": "/api/claude/stop",
+"methods": [
+"POST"
+],
+"endpoint": "cc_api_stop",
+"fn": "cc_api_stop"
+},
+{
+"rule": "/api/claude/conv",
+"methods": [
+"POST"
+],
+"endpoint": "cc_api_conv",
+"fn": "cc_api_conv"
+},
+{
+"rule": "/api/claude/say",
+"methods": [
+"POST"
+],
+"endpoint": "ccv_api_say",
+"fn": "ccv_api_say"
+},
+{
+"rule": "/api/claude/hush",
+"methods": [
+"POST"
+],
+"endpoint": "ccv_api_hush",
+"fn": "ccv_api_hush"
+},
+{
+"rule": "/api/claude/voice",
+"methods": [
+"POST"
+],
+"endpoint": "ccv_api_voice",
+"fn": "ccv_api_voice"
+},
+{
+"rule": "/api/claude/tools",
+"methods": [
+"POST"
+],
+"endpoint": "ccf_api_tools",
+"fn": "ccf_api_tools"
+},
+{
+"rule": "/api/claude/file",
+"methods": [
+"GET"
+],
+"endpoint": "ccp_api_file",
+"fn": "ccp_api_file"
+},
+{
+"rule": "/api/claude/raw",
+"methods": [
+"GET"
+],
+"endpoint": "ccp_api_raw",
+"fn": "ccp_api_raw"
+},
+{
+"rule": "/api/claude/att",
+"methods": [
+"GET"
+],
+"endpoint": "ccp_api_att",
+"fn": "ccp_api_att"
+},
+{
+"rule": "/claude/kosten",
+"methods": [
+"GET"
+],
+"endpoint": "ck_page",
+"fn": "ck_page"
+},
+{
+"rule": "/api/cloud/kosten",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "ck_api",
+"fn": "ck_api"
+},
+{
+"rule": "/fuehrer/ui.js",
+"methods": [
+"GET"
+],
+"endpoint": "fue_api_js",
+"fn": "fue_api_js"
+},
+{
+"rule": "/api/fuehrer/state",
+"methods": [
+"GET"
+],
+"endpoint": "fue_api_state",
+"fn": "fue_api_state"
+},
+{
+"rule": "/api/fuehrer/ask",
+"methods": [
+"POST"
+],
+"endpoint": "fue_api_ask",
+"fn": "fue_api_ask"
+},
+{
+"rule": "/api/fuehrer/job",
+"methods": [
+"GET"
+],
+"endpoint": "fue_api_job",
+"fn": "fue_api_job"
+},
+{
+"rule": "/api/fuehrer/stop",
+"methods": [
+"POST"
+],
+"endpoint": "fue_api_stop",
+"fn": "fue_api_stop"
+},
+{
+"rule": "/api/fuehrer/hide",
+"methods": [
+"POST"
+],
+"endpoint": "fue_api_hide",
+"fn": "fue_api_hide"
+},
+{
+"rule": "/api/fuehrer/show",
+"methods": [
+"POST"
+],
+"endpoint": "fue_api_show",
+"fn": "fue_api_show"
+},
+{
+"rule": "/api/claude/pin",
+"methods": [
+"POST"
+],
+"endpoint": "ccs_api_pin",
+"fn": "ccs_api_pin"
+},
+{
+"rule": "/api/claude/form",
+"methods": [
+"POST"
+],
+"endpoint": "ccq_api_form",
+"fn": "ccq_api_form"
+},
+{
+"rule": "/api/claude/profile",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "ccpf_api",
+"fn": "ccpf_api"
+},
+{
+"rule": "/api/claude/rucksack",
+"methods": [
+"POST"
+],
+"endpoint": "ccb_api_answer",
+"fn": "ccb_api_answer"
+},
+{
+"rule": "/api/mk",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_mk",
+"fn": "api_mk"
+},
+{
+"rule": "/karten/markier",
+"methods": [
+"GET"
+],
+"endpoint": "mk_print",
+"fn": "mk_print"
+},
+{
+"rule": "/api/karte/orte",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_eo",
+"fn": "api_eo"
+},
+{
+"rule": "/api/karte/orte/hoehe",
+"methods": [
+"GET"
+],
+"endpoint": "api_eo_hoehe",
+"fn": "api_eo_hoehe"
+},
+{
+"rule": "/karte/orte/foto/<fid>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "eo_foto",
+"fn": "eo_foto"
+},
+{
+"rule": "/karte/orte/x/<fid>.<ext>",
+"methods": [
+"GET"
+],
+"endpoint": "eo_export",
+"fn": "eo_export"
+},
+{
+"rule": "/rk/io.js",
+"methods": [
+"GET"
+],
+"endpoint": "rk_io_js",
+"fn": "rk_io_js"
+},
+{
+"rule": "/api/tausch/io",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_tausch_io",
+"fn": "api_tausch_io"
+},
+{
+"rule": "/vorlesen",
+"methods": [
+"GET"
+],
+"endpoint": "vl_page",
+"fn": "vl_page"
+},
+{
+"rule": "/api/vorlesen",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "vl_api",
+"fn": "vl_api"
+},
+{
+"rule": "/api/vorlesen/audio",
+"methods": [
+"GET"
+],
+"endpoint": "vl_audio",
+"fn": "vl_audio"
+},
+{
+"rule": "/api/tausch/ansicht",
+"methods": [
+"GET"
+],
+"endpoint": "vl_ansicht",
+"fn": "vl_ansicht"
+},
+{
+"rule": "/tausch/seite/<fid>/<int:n>.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "vl_seite",
+"fn": "vl_seite"
+},
+{
+"rule": "/almanach/vorlesen",
+"methods": [
+"GET"
+],
+"endpoint": "alm_vl_route",
+"fn": "alm_vl_route"
+},
+{
+"rule": "/almanach/vorlesen/ton",
+"methods": [
+"GET"
+],
+"endpoint": "alm_vl_ton_route",
+"fn": "alm_vl_ton_route"
+},
+{
+"rule": "/api/hp_selbst",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_hp_selbst",
+"fn": "api_hp_selbst"
+},
+{
+"rule": "/hp-selbst",
+"methods": [
+"GET"
+],
+"endpoint": "hp_selbst_page",
+"fn": "hp_selbst_page"
+},
+{
+"rule": "/api/gaeste",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_gaeste",
+"fn": "api_gaeste"
+},
+{
+"rule": "/karte/berg/<key>/<path:fp>",
+"methods": [
+"GET"
+],
+"endpoint": "bk_file_",
+"fn": "bk_file_"
+},
+{
+"rule": "/api/karte/berg",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "bk_api_",
+"fn": "bk_api_"
+},
+{
+"rule": "/api/karte/berg/hoehe",
+"methods": [
+"GET"
+],
+"endpoint": "bk_hoehe_",
+"fn": "bk_hoehe_"
+},
+{
+"rule": "/api/karte/berg/vorschlaege",
+"methods": [
+"GET"
+],
+"endpoint": "bk_vor_",
+"fn": "bk_vor_"
+},
+{
+"rule": "/karte/wildcamp/<key>/<path:fp>",
+"methods": [
+"GET"
+],
+"endpoint": "wc_file_",
+"fn": "wc_file_"
+},
+{
+"rule": "/api/karte/wildcamp",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "wc_api_",
+"fn": "wc_api_"
+},
+{
+"rule": "/api/karte/wildcamp/punkt",
+"methods": [
+"GET"
+],
+"endpoint": "wc_punkt_",
+"fn": "wc_punkt_"
+},
+{
+"rule": "/api/karte/wildcamp/linie",
+"methods": [
+"POST"
+],
+"endpoint": "wc_linie_",
+"fn": "wc_linie_"
+},
+{
+"rule": "/api/karte/wildcamp/berg",
+"methods": [
+"GET"
+],
+"endpoint": "wc_berg_",
+"fn": "wc_berg_"
+},
+{
+"rule": "/karte/osm/<pk>/<key>/<path:fp>",
+"methods": [
+"GET"
+],
+"endpoint": "op_file_",
+"fn": "op_file_"
+},
+{
+"rule": "/api/karte/osm",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "op_api_",
+"fn": "op_api_"
+},
+{
+"rule": "/api/karte/osm/<pk>/naechstes",
+"methods": [
+"GET"
+],
+"endpoint": "op_near_",
+"fn": "op_near_"
+},
+{
+"rule": "/karte/dem/<key>/<int:z>/<int:x>/<int:y>.png",
+"methods": [
+"GET"
+],
+"endpoint": "kd_tile_",
+"fn": "kd_tile_"
+},
+{
+"rule": "/gopro",
+"methods": [
+"GET"
+],
+"endpoint": "gopro_page",
+"fn": "gopro_page"
+},
+{
+"rule": "/api/gopro",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "gopro_api",
+"fn": "gopro_api"
+},
+{
+"rule": "/api/gopro/qr",
+"methods": [
+"POST"
+],
+"endpoint": "gopro_api_qr",
+"fn": "gopro_api_qr"
+},
+{
+"rule": "/api/gopro/hero8",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_gopro_hero8",
+"fn": "api_gopro_hero8"
+},
+{
+"rule": "/wandern",
+"methods": [
+"GET"
+],
+"endpoint": "wandern_page",
+"fn": "wandern_page"
+},
+{
+"rule": "/api/wandern",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_wandern",
+"fn": "api_wandern"
+},
+{
+"rule": "/wandern/datei/<tid>/<path:p>",
+"methods": [
+"GET"
+],
+"endpoint": "wandern_datei",
+"fn": "wandern_datei"
+},
+{
+"rule": "/api/pdf_tools",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_pdf_tools",
+"fn": "api_pdf_tools"
+},
+{
+"rule": "/tausch/zip/<tok>",
+"methods": [
+"GET"
+],
+"endpoint": "dm_zip_get",
+"fn": "dm_zip_get"
+},
+{
+"rule": "/api/devcopy",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_devcopy",
+"fn": "api_devcopy"
+},
+{
+"rule": "/api/piclaude",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_piclaude",
+"fn": "api_piclaude"
+},
+{
+"rule": "/api/ts_cert",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_ts_cert",
+"fn": "api_ts_cert"
+},
+{
+"rule": "/api/testversion",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_testversion",
+"fn": "api_testversion"
+},
+{
+"rule": "/api/videos",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_videos",
+"fn": "api_videos"
+},
+{
+"rule": "/api/padpi",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_padpi",
+"fn": "api_padpi"
+},
+{
+"rule": "/api/zentral",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "mz_api",
+"fn": "mz_api"
+},
+{
+"rule": "/api/rest",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_rest",
+"fn": "api_rest"
+},
+{
+"rule": "/api/appkeys",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_appkeys",
+"fn": "api_appkeys"
+},
+{
+"rule": "/api/seccheck",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_seccheck",
+"fn": "api_seccheck"
+},
+{
+"rule": "/place",
+"methods": [
+"GET"
+],
+"endpoint": "place_web_page",
+"fn": "place_web_page"
+},
+{
+"rule": "/api/place",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_place",
+"fn": "api_place"
+},
+{
+"rule": "/place/file/<fn>",
+"methods": [
+"GET"
+],
+"endpoint": "place_file",
+"fn": "place_file"
+},
+{
+"rule": "/api/camfov",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_camfov",
+"fn": "api_camfov"
+},
+{
+"rule": "/api/fixp",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_fixp",
+"fn": "api_fixp"
+},
+{
+"rule": "/api/fixp/pic/<oid>",
+"methods": [
+"GET"
+],
+"endpoint": "api_fixp_pic",
+"fn": "api_fixp_pic"
+},
+{
+"rule": "/g2/ui.js",
+"methods": [
+"GET"
+],
+"endpoint": "g2_ui_js",
+"fn": "g2_ui_js"
+},
+{
+"rule": "/api/g2",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_g2",
+"fn": "api_g2"
+},
+{
+"rule": "/api/factory",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_factory",
+"fn": "api_factory"
+},
+{
+"rule": "/api/factory/backup/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "api_factory_backup",
+"fn": "api_factory_backup"
+},
+{
+"rule": "/api/sim/sicherung",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_sim_sicherung",
+"fn": "api_sim_sicherung"
+},
+{
+"rule": "/api/sim/sicherung/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "api_sim_sicherung_file",
+"fn": "api_sim_sicherung_file"
+},
+{
+"rule": "/api/qr",
+"methods": [
+"POST"
+],
+"endpoint": "api_qr_post",
+"fn": "api_qr_post"
+},
+{
+"rule": "/api/qr/items",
+"methods": [
+"GET"
+],
+"endpoint": "api_qr_items",
+"fn": "api_qr_items"
+},
+{
+"rule": "/qr",
+"methods": [
+"GET"
+],
+"endpoint": "qr_gallery",
+"fn": "qr_gallery"
+},
+{
+"rule": "/qr/print",
+"methods": [
+"GET"
+],
+"endpoint": "qr_print",
+"fn": "qr_print"
+},
+{
+"rule": "/hilfe/fehler/",
+"methods": [
+"GET"
+],
+"endpoint": "fx_list_route",
+"fn": "fx_list_route"
+},
+{
+"rule": "/hilfe/fehler/<fid>",
+"methods": [
+"GET"
+],
+"endpoint": "fx_page_route",
+"fn": "fx_page_route"
+},
+{
+"rule": "/hilfe/fehler/<fid>/beheben",
+"methods": [
+"POST"
+],
+"endpoint": "fx_fix_route",
+"fn": "fx_fix_route"
+},
+{
+"rule": "/api/fehler",
+"methods": [
+"GET"
+],
+"endpoint": "fx_api_list",
+"fn": "fx_api_list"
+},
+{
+"rule": "/api/fehler/fix",
+"methods": [
+"POST"
+],
+"endpoint": "fx_api_fix",
+"fn": "fx_api_fix"
+},
+{
+"rule": "/servo",
+"methods": [
+"GET"
+],
+"endpoint": "servo_web_page",
+"fn": "servo_web_page"
+},
+{
+"rule": "/api/servo",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_servo",
+"fn": "api_servo"
+},
+{
+"rule": "/api/servo/export",
+"methods": [
+"GET"
+],
+"endpoint": "api_servo_export",
+"fn": "api_servo_export"
+},
+{
+"rule": "/thermal_align",
+"methods": [
+"GET"
+],
+"endpoint": "talign_web_page",
+"fn": "talign_web_page"
+},
+{
+"rule": "/api/thermal_align",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_talign",
+"fn": "api_talign"
+},
+{
+"rule": "/api/thermal_check",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_thermal_check",
+"fn": "api_thermal_check"
+},
+{
+"rule": "/l/<tok>",
+"methods": [
+"GET"
+],
+"endpoint": "user_link_open",
+"fn": "user_link_open"
+},
+{
+"rule": "/game/<tok>",
+"methods": [
+"GET"
+],
+"endpoint": "ginv_noslash",
+"fn": "ginv_noslash"
+},
+{
+"rule": "/game/<tok>/",
+"methods": [
+"GET"
+],
+"endpoint": "ginv_page",
+"fn": "ginv_page"
+},
+{
+"rule": "/game/<tok>/manifest.json",
+"methods": [
+"GET"
+],
+"endpoint": "ginv_manifest",
+"fn": "ginv_manifest"
+},
+{
+"rule": "/game/<tok>/info",
+"methods": [
+"GET"
+],
+"endpoint": "ginv_info",
+"fn": "ginv_info"
+},
+{
+"rule": "/game/<tok>/ws",
+"methods": [
+"GET"
+],
+"endpoint": "ginv_ws",
+"fn": "ginv_ws"
+},
+{
+"rule": "/api/game_invite",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_game_invite",
+"fn": "api_game_invite"
+},
+{
+"rule": "/api/game_compare",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_game_compare",
+"fn": "api_game_compare"
+},
+{
+"rule": "/api/game_funnel",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_game_funnel",
+"fn": "api_game_funnel"
+},
+{
+"rule": "/api/nacht",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_nacht",
+"fn": "api_nacht"
+},
+{
+"rule": "/api/nacht/img/<rid>/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "api_nacht_img",
+"fn": "api_nacht_img"
+},
+{
+"rule": "/api/nacht/export/<rid>",
+"methods": [
+"GET"
+],
+"endpoint": "api_nacht_export",
+"fn": "api_nacht_export"
+},
+{
+"rule": "/nacht",
+"methods": [
+"GET"
+],
+"endpoint": "nacht_page_route",
+"fn": "nacht_page_route"
+},
+{
+"rule": "/messages",
+"methods": [
+"GET"
+],
+"endpoint": "messages_page",
+"fn": "messages_page"
+},
+{
+"rule": "/api/messages",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_messages",
+"fn": "api_messages"
+},
+{
+"rule": "/api/messages/img/<mid>",
+"methods": [
+"GET"
+],
+"endpoint": "api_messages_img",
+"fn": "api_messages_img"
+},
+{
+"rule": "/log",
+"methods": [
+"GET"
+],
+"endpoint": "log_page",
+"fn": "log_page"
+},
+{
+"rule": "/api/log",
+"methods": [
+"GET"
+],
+"endpoint": "api_log",
+"fn": "api_log"
+},
+{
+"rule": "/api/log/file/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "api_log_file",
+"fn": "api_log_file"
+},
+{
+"rule": "/api/lock",
+"methods": [
+"POST"
+],
+"endpoint": "api_lock",
+"fn": "api_lock"
+},
+{
+"rule": "/api/version",
+"methods": [
+"GET"
+],
+"endpoint": "api_version",
+"fn": "api_version"
+},
+{
+"rule": "/preview",
+"methods": [
+"GET"
+],
+"endpoint": "preview_page",
+"fn": "preview_page"
+},
+{
+"rule": "/",
+"methods": [
+"GET"
+],
+"endpoint": "index",
+"fn": "index"
+},
+{
+"rule": "/protect",
+"methods": [
+"GET"
+],
+"endpoint": "protect_page",
+"fn": "protect_page"
+},
+{
+"rule": "/settings",
+"methods": [
+"GET"
+],
+"endpoint": "settings_page",
+"fn": "settings_page"
+},
+{
+"rule": "/more",
+"methods": [
+"GET"
+],
+"endpoint": "more_page_",
+"fn": "more_page_"
+},
+{
+"rule": "/cams",
+"methods": [
+"GET"
+],
+"endpoint": "cams_page",
+"fn": "cams_page"
+},
+{
+"rule": "/zones",
+"methods": [
+"GET"
+],
+"endpoint": "zones_page",
+"fn": "zones_page"
+},
+{
+"rule": "/video_feed",
+"methods": [
+"GET"
+],
+"endpoint": "video_feed",
+"fn": "video_feed"
+},
+{
+"rule": "/x/<tok>/video.mjpg",
+"methods": [
+"GET"
+],
+"endpoint": "ext_video",
+"fn": "ext_video"
+},
+{
+"rule": "/x/<tok>/snapshot.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "ext_snapshot",
+"fn": "ext_snapshot"
+},
+{
+"rule": "/api/ext",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_ext",
+"fn": "api_ext"
+},
+{
+"rule": "/k/<key>/<action>",
+"methods": [
+"GET"
+],
+"endpoint": "shortcut",
+"fn": "shortcut"
+},
+{
+"rule": "/api/shortcut",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_shortcut",
+"fn": "api_shortcut"
+},
+{
+"rule": "/snapshot.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "snapshot",
+"fn": "snapshot"
+},
+{
+"rule": "/api/schema",
+"methods": [
+"GET"
+],
+"endpoint": "api_schema",
+"fn": "api_schema"
+},
+{
+"rule": "/api/appearance",
+"methods": [
+"GET"
+],
+"endpoint": "api_appearance",
+"fn": "api_appearance"
+},
+{
+"rule": "/api/state",
+"methods": [
+"GET"
+],
+"endpoint": "api_state",
+"fn": "api_state"
+},
+{
+"rule": "/api/triggers",
+"methods": [
+"GET"
+],
+"endpoint": "api_triggers",
+"fn": "api_triggers"
+},
+{
+"rule": "/api/relay",
+"methods": [
+"POST"
+],
+"endpoint": "api_relay",
+"fn": "api_relay"
+},
+{
+"rule": "/api/storm_test",
+"methods": [
+"POST"
+],
+"endpoint": "api_storm_test",
+"fn": "api_storm_test"
+},
+{
+"rule": "/api/tts",
+"methods": [
+"POST"
+],
+"endpoint": "api_tts",
+"fn": "api_tts"
+},
+{
+"rule": "/api/sensors",
+"methods": [
+"POST"
+],
+"endpoint": "api_sensors",
+"fn": "api_sensors"
+},
+{
+"rule": "/api/feedback",
+"methods": [
+"POST"
+],
+"endpoint": "api_feedback",
+"fn": "api_feedback"
+},
+{
+"rule": "/api/quick",
+"methods": [
+"POST"
+],
+"endpoint": "api_quick",
+"fn": "api_quick"
+},
+{
+"rule": "/api/set",
+"methods": [
+"POST"
+],
+"endpoint": "api_set",
+"fn": "api_set"
+},
+{
+"rule": "/api/move",
+"methods": [
+"POST"
+],
+"endpoint": "api_move",
+"fn": "api_move"
+},
+{
+"rule": "/api/mover",
+"methods": [
+"POST"
+],
+"endpoint": "api_mover",
+"fn": "api_mover"
+},
+{
+"rule": "/api/stick",
+"methods": [
+"POST"
+],
+"endpoint": "api_stick",
+"fn": "api_stick"
+},
+{
+"rule": "/api/arm",
+"methods": [
+"POST"
+],
+"endpoint": "api_arm",
+"fn": "api_arm"
+},
+{
+"rule": "/api/simhub",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_simhub",
+"fn": "api_simhub"
+},
+{
+"rule": "/api/whatif",
+"methods": [
+"POST"
+],
+"endpoint": "api_whatif",
+"fn": "api_whatif"
+},
+{
+"rule": "/kino",
+"methods": [
+"GET"
+],
+"endpoint": "kino_page",
+"fn": "kino_page"
+},
+{
+"rule": "/api/kino",
+"methods": [
+"GET"
+],
+"endpoint": "api_kino",
+"fn": "api_kino"
+},
+{
+"rule": "/api/lab",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_lab",
+"fn": "api_lab"
+},
+{
+"rule": "/api/lab/img/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "api_lab_img",
+"fn": "api_lab_img"
+},
+{
+"rule": "/api/simstats",
+"methods": [
+"GET"
+],
+"endpoint": "api_simstats",
+"fn": "api_simstats"
+},
+{
+"rule": "/api/demo",
+"methods": [
+"POST"
+],
+"endpoint": "api_demo",
+"fn": "api_demo"
+},
+{
+"rule": "/api/learn",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_learn",
+"fn": "api_learn"
+},
+{
+"rule": "/api/tune",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_tune",
+"fn": "api_tune"
+},
+{
+"rule": "/api/simbar",
+"methods": [
+"GET"
+],
+"endpoint": "api_simbar",
+"fn": "api_simbar"
+},
+{
+"rule": "/api/news",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_news",
+"fn": "api_news"
+},
+{
+"rule": "/api/sim_diary",
+"methods": [
+"GET"
+],
+"endpoint": "api_sim_diary",
+"fn": "api_sim_diary"
+},
+{
+"rule": "/api/protect",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_protect",
+"fn": "api_protect"
+},
+{
+"rule": "/api/hotspot",
+"methods": [
+"POST"
+],
+"endpoint": "api_hotspot",
+"fn": "api_hotspot"
+},
+{
+"rule": "/api/mode",
+"methods": [
+"POST"
+],
+"endpoint": "api_mode",
+"fn": "api_mode"
+},
+{
+"rule": "/api/follow",
+"methods": [
+"POST"
+],
+"endpoint": "api_follow",
+"fn": "api_follow"
+},
+{
+"rule": "/api/turbo",
+"methods": [
+"POST"
+],
+"endpoint": "api_turbo",
+"fn": "api_turbo"
+},
+{
+"rule": "/api/camping",
+"methods": [
+"POST"
+],
+"endpoint": "api_camping",
+"fn": "api_camping"
+},
+{
+"rule": "/api/autostart",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_autostart",
+"fn": "api_autostart"
+},
+{
+"rule": "/api/password",
+"methods": [
+"POST"
+],
+"endpoint": "api_password",
+"fn": "api_password"
+},
+{
+"rule": "/api/settings/export",
+"methods": [
+"GET"
+],
+"endpoint": "api_settings_export",
+"fn": "api_settings_export"
+},
+{
+"rule": "/api/settings/import",
+"methods": [
+"POST"
+],
+"endpoint": "api_settings_import",
+"fn": "api_settings_import"
+},
+{
+"rule": "/api/update",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_update",
+"fn": "api_update"
+},
+{
+"rule": "/api/light",
+"methods": [
+"POST"
+],
+"endpoint": "api_light",
+"fn": "api_light"
+},
+{
+"rule": "/api/power",
+"methods": [
+"POST"
+],
+"endpoint": "api_power",
+"fn": "api_power"
+},
+{
+"rule": "/api/pause",
+"methods": [
+"POST"
+],
+"endpoint": "api_pause",
+"fn": "api_pause"
+},
+{
+"rule": "/api/soundev/upload",
+"methods": [
+"POST"
+],
+"endpoint": "api_soundev_upload",
+"fn": "api_soundev_upload"
+},
+{
+"rule": "/dev",
+"methods": [
+"GET"
+],
+"endpoint": "dev_home",
+"fn": "dev_home"
+},
+{
+"rule": "/api/dev",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_dev",
+"fn": "api_dev"
+},
+{
+"rule": "/api/dev/<what>",
+"methods": [
+"GET"
+],
+"endpoint": "api_dev_data",
+"fn": "api_dev_data"
+},
+{
+"rule": "/api/wake",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_wake",
+"fn": "api_wake"
+},
+{
+"rule": "/api/soundev",
+"methods": [
+"POST"
+],
+"endpoint": "api_soundev",
+"fn": "api_soundev"
+},
+{
+"rule": "/api/audio",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_audio",
+"fn": "api_audio"
+},
+{
+"rule": "/api/talk",
+"methods": [
+"POST"
+],
+"endpoint": "api_talk",
+"fn": "api_talk"
+},
+{
+"rule": "/api/talk/stop",
+"methods": [
+"POST"
+],
+"endpoint": "api_talk_stop",
+"fn": "api_talk_stop"
+},
+{
+"rule": "/api/tunnel",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_tunnel",
+"fn": "api_tunnel"
+},
+{
+"rule": "/api/disco",
+"methods": [
+"POST"
+],
+"endpoint": "api_disco",
+"fn": "api_disco"
+},
+{
+"rule": "/api/bt",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_bt",
+"fn": "api_bt"
+},
+{
+"rule": "/api/audio/live",
+"methods": [
+"GET"
+],
+"endpoint": "api_audio_live",
+"fn": "api_audio_live"
+},
+{
+"rule": "/api/gps",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_gps",
+"fn": "api_gps"
+},
+{
+"rule": "/api/time",
+"methods": [
+"POST"
+],
+"endpoint": "api_time",
+"fn": "api_time"
+},
+{
+"rule": "/api/wifi",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_wifi",
+"fn": "api_wifi"
+},
+{
+"rule": "/api/ui",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_ui",
+"fn": "api_ui"
+},
+{
+"rule": "/api/simprofile",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_simprofile",
+"fn": "api_simprofile"
+},
+{
+"rule": "/api/alerts",
+"methods": [
+"GET"
+],
+"endpoint": "api_alerts",
+"fn": "api_alerts"
+},
+{
+"rule": "/api/timelapse",
+"methods": [
+"GET"
+],
+"endpoint": "api_timelapse",
+"fn": "api_timelapse"
+},
+{
+"rule": "/api/timelapse",
+"methods": [
+"POST"
+],
+"endpoint": "api_timelapse_post",
+"fn": "api_timelapse_post"
+},
+{
+"rule": "/timelapse/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "timelapse_file",
+"fn": "timelapse_file"
+},
+{
+"rule": "/api/action",
+"methods": [
+"POST"
+],
+"endpoint": "api_action",
+"fn": "api_action"
+},
+{
+"rule": "/api/sources",
+"methods": [
+"GET"
+],
+"endpoint": "api_sources",
+"fn": "api_sources"
+},
+{
+"rule": "/api/sources/scan",
+"methods": [
+"POST"
+],
+"endpoint": "api_sources_scan",
+"fn": "api_sources_scan"
+},
+{
+"rule": "/api/source",
+"methods": [
+"POST"
+],
+"endpoint": "api_source",
+"fn": "api_source"
+},
+{
+"rule": "/api/schedule",
+"methods": [
+"GET"
+],
+"endpoint": "api_schedule_get",
+"fn": "api_schedule_get"
+},
+{
+"rule": "/api/schedule",
+"methods": [
+"POST"
+],
+"endpoint": "api_schedule_post",
+"fn": "api_schedule_post"
+},
+{
+"rule": "/help",
+"methods": [
+"GET"
+],
+"endpoint": "help_page",
+"fn": "help_page"
+},
+{
+"rule": "/recordings",
+"methods": [
+"GET"
+],
+"endpoint": "recordings_page",
+"fn": "recordings_page"
+},
+{
+"rule": "/api/recordings",
+"methods": [
+"GET"
+],
+"endpoint": "api_recordings",
+"fn": "api_recordings"
+},
+{
+"rule": "/api/ui_simple",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_ui_simple",
+"fn": "api_ui_simple"
+},
+{
+"rule": "/api/ansicht",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_ansicht",
+"fn": "api_ansicht"
+},
+{
+"rule": "/api/night",
+"methods": [
+"POST"
+],
+"endpoint": "api_night",
+"fn": "api_night"
+},
+{
+"rule": "/api/ai_model",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_ai_model",
+"fn": "api_ai_model"
+},
+{
+"rule": "/api/own_model",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_own_model",
+"fn": "api_own_model"
+},
+{
+"rule": "/api/storage",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_storage",
+"fn": "api_storage"
+},
+{
+"rule": "/api/loop",
+"methods": [
+"GET"
+],
+"endpoint": "api_loop",
+"fn": "api_loop"
+},
+{
+"rule": "/api/health",
+"methods": [
+"GET"
+],
+"endpoint": "api_health",
+"fn": "api_health"
+},
+{
+"rule": "/api/places",
+"methods": [
+"POST"
+],
+"endpoint": "api_places",
+"fn": "api_places"
+},
+{
+"rule": "/rec/thumb/<path:name>",
+"methods": [
+"GET"
+],
+"endpoint": "rec_thumb_route",
+"fn": "rec_thumb_route"
+},
+{
+"rule": "/rec/file/<path:name>",
+"methods": [
+"GET"
+],
+"endpoint": "rec_file",
+"fn": "rec_file"
+},
+{
+"rule": "/rec/report/<path:name>",
+"methods": [
+"GET"
+],
+"endpoint": "rec_report",
+"fn": "rec_report"
+},
+{
+"rule": "/rec/play/<path:name>",
+"methods": [
+"GET"
+],
+"endpoint": "rec_play",
+"fn": "rec_play"
+},
+{
+"rule": "/api/rec/prepare",
+"methods": [
+"POST"
+],
+"endpoint": "api_rec_prepare",
+"fn": "api_rec_prepare"
+},
+{
+"rule": "/api/rec/delete",
+"methods": [
+"POST"
+],
+"endpoint": "api_rec_delete",
+"fn": "api_rec_delete"
+},
+{
+"rule": "/api/cams",
+"methods": [
+"GET"
+],
+"endpoint": "api_cams",
+"fn": "api_cams"
+},
+{
+"rule": "/api/cams",
+"methods": [
+"POST"
+],
+"endpoint": "api_cams_post",
+"fn": "api_cams_post"
+},
+{
+"rule": "/cam_feed/<int:n>",
+"methods": [
+"GET"
+],
+"endpoint": "cam_feed",
+"fn": "cam_feed"
+},
+{
+"rule": "/cam_snap/<int:n>",
+"methods": [
+"GET"
+],
+"endpoint": "cam_snap",
+"fn": "cam_snap"
+},
+{
+"rule": "/manifest.webmanifest",
+"methods": [
+"GET"
+],
+"endpoint": "manifest",
+"fn": "manifest"
+},
+{
+"rule": "/i18n/<lang>.js",
+"methods": [
+"GET"
+],
+"endpoint": "i18n_file",
+"fn": "i18n_file"
+},
+{
+"rule": "/favicon.ico",
+"methods": [
+"GET"
+],
+"endpoint": "icon192",
+"fn": "icon192"
+},
+{
+"rule": "/icon-192.png",
+"methods": [
+"GET"
+],
+"endpoint": "icon192",
+"fn": "icon192"
+},
+{
+"rule": "/icon-512.png",
+"methods": [
+"GET"
+],
+"endpoint": "icon512",
+"fn": "icon512"
+},
+{
+"rule": "/app-icon/anim.svg",
+"methods": [
+"GET"
+],
+"endpoint": "app_icon_anim",
+"fn": "app_icon_anim"
+},
+{
+"rule": "/app-icon/<ic>.png",
+"methods": [
+"GET"
+],
+"endpoint": "app_icon_preview",
+"fn": "app_icon_preview"
+},
+{
+"rule": "/sim-icon/<k>.png",
+"methods": [
+"GET"
+],
+"endpoint": "sim_icon",
+"fn": "sim_icon"
+},
+{
+"rule": "/api/appicon",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_appicon",
+"fn": "api_appicon"
+},
+{
+"rule": "/apple-touch-icon-precomposed.png",
+"methods": [
+"GET"
+],
+"endpoint": "icon180",
+"fn": "icon180"
+},
+{
+"rule": "/apple-touch-icon.png",
+"methods": [
+"GET"
+],
+"endpoint": "icon180",
+"fn": "icon180"
+},
+{
+"rule": "/sim",
+"methods": [
+"GET"
+],
+"endpoint": "sim_page",
+"fn": "sim_page"
+},
+{
+"rule": "/tools",
+"methods": [
+"GET"
+],
+"endpoint": "tools_page",
+"fn": "tools_page"
+},
+{
+"rule": "/party",
+"methods": [
+"GET"
+],
+"endpoint": "party_admin_page",
+"fn": "party_admin_page"
+},
+{
+"rule": "/api/tools",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_tools",
+"fn": "api_tools"
+},
+{
+"rule": "/api/tools/live",
+"methods": [
+"GET"
+],
+"endpoint": "api_tools_live",
+"fn": "api_tools_live"
+},
+{
+"rule": "/tools/diag.zip",
+"methods": [
+"GET"
+],
+"endpoint": "tools_diag",
+"fn": "tools_diag"
+},
+{
+"rule": "/diary",
+"methods": [
+"GET"
+],
+"endpoint": "diary_page",
+"fn": "diary_page"
+},
+{
+"rule": "/api/diary",
+"methods": [
+"GET"
+],
+"endpoint": "api_diary",
+"fn": "api_diary"
+},
+{
+"rule": "/api/diary",
+"methods": [
+"POST"
+],
+"endpoint": "api_diary_post",
+"fn": "api_diary_post"
+},
+{
+"rule": "/api/day",
+"methods": [
+"GET"
+],
+"endpoint": "api_day",
+"fn": "api_day"
+},
+{
+"rule": "/diary/img/<name>",
+"methods": [
+"GET"
+],
+"endpoint": "diary_img",
+"fn": "diary_img"
+},
+{
+"rule": "/rec/share/<path:name>",
+"methods": [
+"GET"
+],
+"endpoint": "rec_share",
+"fn": "rec_share"
+},
+{
+"rule": "/api/report",
+"methods": [
+"GET"
+],
+"endpoint": "api_report",
+"fn": "api_report"
+},
+{
+"rule": "/api/report/send",
+"methods": [
+"POST"
+],
+"endpoint": "api_report_send",
+"fn": "api_report_send"
+},
+{
+"rule": "/api/guest",
+"methods": [
+"GET"
+],
+"endpoint": "api_guest",
+"fn": "api_guest"
+},
+{
+"rule": "/api/guest",
+"methods": [
+"POST"
+],
+"endpoint": "api_guest_post",
+"fn": "api_guest_post"
+},
+{
+"rule": "/g/<token>",
+"methods": [
+"GET"
+],
+"endpoint": "guest_page",
+"fn": "guest_page"
+},
+{
+"rule": "/g/<token>/state",
+"methods": [
+"GET"
+],
+"endpoint": "guest_state",
+"fn": "guest_state"
+},
+{
+"rule": "/g/<token>/video",
+"methods": [
+"GET"
+],
+"endpoint": "guest_video",
+"fn": "guest_video"
+},
+{
+"rule": "/api/battery",
+"methods": [
+"POST"
+],
+"endpoint": "api_battery",
+"fn": "api_battery"
+},
+{
+"rule": "/api/walktest",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_walktest",
+"fn": "api_walktest"
+},
+{
+"rule": "/api/kopf",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_kopf",
+"fn": "api_kopf"
+},
+{
+"rule": "/api/walktest.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "api_walktest_jpg",
+"fn": "api_walktest_jpg"
+},
+{
+"rule": "/api/zones",
+"methods": [
+"GET"
+],
+"endpoint": "api_zones_get",
+"fn": "api_zones_get"
+},
+{
+"rule": "/api/zones",
+"methods": [
+"POST"
+],
+"endpoint": "api_zones_post",
+"fn": "api_zones_post"
+},
+{
+"rule": "/api/frame.jpg",
+"methods": [
+"GET"
+],
+"endpoint": "api_frame",
+"fn": "api_frame"
+},
+{
+"rule": "/api/text",
+"methods": [
+"POST"
+],
+"endpoint": "api_text",
+"fn": "api_text"
+},
+{
+"rule": "/sw.js",
+"methods": [
+"GET"
+],
+"endpoint": "service_worker",
+"fn": "service_worker"
+},
+{
+"rule": "/api/webpush",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_webpush",
+"fn": "api_webpush"
+},
+{
+"rule": "/api/backup",
+"methods": [
+"POST"
+],
+"endpoint": "api_backup",
+"fn": "api_backup"
+},
+{
+"rule": "/api/fleet_state",
+"methods": [
+"GET"
+],
+"endpoint": "api_fleet_state",
+"fn": "api_fleet_state"
+},
+{
+"rule": "/api/fleet",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_fleet",
+"fn": "api_fleet"
+},
+{
+"rule": "/fleet/snap/<dev_id>",
+"methods": [
+"GET"
+],
+"endpoint": "fleet_snap_route",
+"fn": "fleet_snap_route"
+},
+{
+"rule": "/api/sms",
+"methods": [
+"POST"
+],
+"endpoint": "api_sms",
+"fn": "api_sms"
+},
+{
+"rule": "/api/qr",
+"methods": [
+"GET"
+],
+"endpoint": "api_qr",
+"fn": "api_qr"
+},
+{
+"rule": "/api/setup",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_setup",
+"fn": "api_setup"
+},
+{
+"rule": "/quick",
+"methods": [
+"GET"
+],
+"endpoint": "quick_page",
+"fn": "quick_page"
+},
+{
+"rule": "/setup-card",
+"methods": [
+"GET"
+],
+"endpoint": "setup_card",
+"fn": "setup_card"
+},
+{
+"rule": "/api/notify_test",
+"methods": [
+"POST"
+],
+"endpoint": "api_notify_test",
+"fn": "api_notify_test"
+},
+{
+"rule": "/api/rec/false",
+"methods": [
+"POST"
+],
+"endpoint": "api_rec_false",
+"fn": "api_rec_false"
+},
+{
+"rule": "/api/fa",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "api_fa",
+"fn": "api_fa"
+},
+{
+"rule": "/api/rec/fav",
+"methods": [
+"POST"
+],
+"endpoint": "api_rec_fav",
+"fn": "api_rec_fav"
+},
+{
+"rule": "/api/recordings/stats",
+"methods": [
+"GET"
+],
+"endpoint": "api_rec_stats",
+"fn": "api_rec_stats"
+},
+{
+"rule": "/rec/zip",
+"methods": [
+"GET",
+"POST"
+],
+"endpoint": "rec_zip_route",
+"fn": "rec_zip_route"
+}
+],
+"extra": {
+"before_request": {
+"None": [
+"funnel_guard",
+"too_big",
+"too_big",
+"size_guard",
+"size_guard",
+"auth",
+"seclogin_guard",
+"role_guard",
+"pin_guard",
+"demo_guard",
+"remote_seen",
+"operator_lock",
+"tp_guard"
+]
+},
+"after_request": {
+"None": [
+"gzip_text",
+"trust_cookie",
+"count_viewer",
+"page_exit",
+"who_did_it",
+"unt_guest_inject",
+"lupe_guest_inject",
+"qr_no_store",
+"users_after",
+"secure_headers"
+]
+},
+"teardown_request": {},
+"context_processor": {
+"None": [
+"_default_template_ctx_processor"
+]
+},
+"errorhandler": {
+"None": {
+"404": {
+"NotFound": "sx_not_found"
+},
+"400": {
+"ClientDisconnected": "tausch_body_lost"
+}
+}
+}
+}
+}

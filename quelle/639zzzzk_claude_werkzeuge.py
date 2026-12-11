@@ -1411,12 +1411,7 @@ def cc_state():                                                # + 639zzzzk_clau
 
 CCF_SET = {"claude_files_on": ("bool",), "claude_code_on": ("bool",), "claude_files_mb": ("int", 10, 20000), "claude_file_mb": ("int", 1, 200)}
 
-_smalltv_routes_ccf = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_werkzeuge: /api/claude/tools
-    _smalltv_routes_ccf(app, reply, body)
+def _639zzzzk_claude_werkzeuge_routes(app, reply, body):       # + 639zzzzk_claude_werkzeuge: /api/claude/tools
     from flask import g
 
     @app.route("/api/claude/tools", methods=["POST"])
@@ -1451,6 +1446,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
                 save_settings()
                 log_event("sys", "Chat with Claude: setting %s = %s" % (k, CFG[k]))
         return reply({"ok": ok_, "error": tr_err(err, L) if err else None, "tools": ccf_view()}, 200 if ok_ else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_werkzeuge_routes)     # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts ------------------------------------------------------------------------------------------------------------------------------

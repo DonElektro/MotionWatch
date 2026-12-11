@@ -432,11 +432,7 @@ def unt_image(jid):
 
 
 # ---- web: /api/untersuchen (+ /upload, /img/<id>.jpg), guests /g/<token>/untersuchen ---------------------------------------------------
-_smalltv_routes_639zze = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zze
-    _smalltv_routes_639zze(app, reply, body)
+def _639zze_routes(app, reply, body):                     # + 639zze
     from flask import Response, request, g
 
     def size_guard():                                    # a too big photo is not even read
@@ -524,6 +520,9 @@ def smalltv_routes(app, reply, body):                     # + 639zze
         d = body()
         d["aim"] = False                                         # guests: never the head
         return start(None, {"cam": "head", "box": d.get("box")}, L, "guest|" + (request.remote_addr or "?"))
+
+
+ROUTE_HOOKS.append(_639zze_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the pages: Live (530) and the guest page (520) -------------------------------------------------------------------------------
@@ -744,11 +743,7 @@ def unt_guest_js(lang, token):
             + "\nwindow.UNT_CFG = {api: " + json.dumps("/g/" + token + "/untersuchen") + ", img: \"#v\", tools: \"guest\", guest: true};\n" + UNT_JS)
 
 
-_smalltv_routes_639zze2 = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zze: the guest page gets the button (only the picture, no head)
-    _smalltv_routes_639zze2(app, reply, body)
+def _639zze_routes_2(app, reply, body):                   # + 639zze: the guest page gets the button (only the picture, no head)
     from flask import request
 
     @app.after_request
@@ -765,6 +760,9 @@ def smalltv_routes(app, reply, body):                     # + 639zze: the guest 
         except Exception:
             pass
         return resp
+
+
+ROUTE_HOOKS.append(_639zze_routes_2)                      # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the window (Tk): «🔍 Untersuchen» under «Mehr» - head camera, whole picture, result as text -------------------------------------

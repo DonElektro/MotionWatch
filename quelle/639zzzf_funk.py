@@ -1816,12 +1816,8 @@ def funk_page(variant="mw", lang=None, https_port=None):
     return p
 
 
-_smalltv_routes_funk = smalltv_routes
-
-
-# wraps: smalltv_routes (639zzz)
-def smalltv_routes(app, reply, body):                         # + 639zzzf: /morse/funk (the page), /morse/funk.html (as a file)
-    _smalltv_routes_funk(app, reply, body)
+# web routes (ROUTE_HOOKS, after 639zzz)
+def _639zzzf_routes(app, reply, body):                        # + 639zzzf: /morse/funk (the page), /morse/funk.html (as a file)
     from flask import Response, request, g
 
     def nope():
@@ -1866,6 +1862,9 @@ def smalltv_routes(app, reply, body):                         # + 639zzzf: /mors
             return reply({"ok": False, "error": tr_err("the file is too big", L)}, 413)
         found, err = funk_audio_read(request.get_data(cache=False), L)
         return reply({"ok": not err, "error": tr_err(err, L) if err else None, "found": found, "state": morse_state(L)}, 400 if err else 200)
+
+
+ROUTE_HOOKS.append(_639zzzf_routes)                       # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 _HX_FUNK = {

@@ -584,11 +584,7 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzk_claud
     return _role_allows_cc(role, path, method, d, perms)
 
 
-_smalltv_routes_cc = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_chat: /claude and /api/claude/…
-    _smalltv_routes_cc(app, reply, body)
+def _639zzzzk_claude_chat_routes(app, reply, body):            # + 639zzzzk_claude_chat: /claude and /api/claude/…
     from flask import Response, request, g
 
     def guard(L):
@@ -692,6 +688,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
             ok_, err = False, "unknown action"
         out.update(ok=ok_, error=None if ok_ else tr(err, L), convs=cc_list())
         return reply(out, 200 if ok_ else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_chat_routes)          # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- ⛶ full screen: /claude/voll = the same page, from the start without menu bars; its own app manifest for the home screen ----------

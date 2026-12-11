@@ -2044,11 +2044,7 @@ def pl_guest_html(token, lid="", lang=None):
 
 
 # ---- web ----------------------------------------------------------------------------------------------------------------------------
-_smalltv_routes_639zzw = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzw: /tausch/packlisten, /api/tausch/pack, photos, export, guests
-    _smalltv_routes_639zzw(app, reply, body)
+def _639zzw_routes(app, reply, body):                     # + 639zzw: /tausch/packlisten, /api/tausch/pack, photos, export, guests
     from flask import Response, request, g
 
     def lang_():
@@ -2175,6 +2171,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzw: /tausch/pa
         if not guest_gate(token):
             return Response("not found", 404)
         return photo(lid, iid, None)
+
+
+ROUTE_HOOKS.append(_639zzw_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the page /tausch/packlisten ----------------------------------------------------------------------------------------------------

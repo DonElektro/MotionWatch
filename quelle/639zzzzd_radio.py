@@ -1187,12 +1187,7 @@ class _RadioBrStream:
 
 
 # ---- the web: /radio and /api/radio ---------------------------------------------------------------------------------------------
-_smalltv_routes_radio = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                        # + 639zzzzd: the radio page and its API
-    _smalltv_routes_radio(app, reply, body)
+def _639zzzzd_routes(app, reply, body):                      # + 639zzzzd: the radio page and its API
     from flask import Response, request, g
 
     def who_():
@@ -1230,6 +1225,9 @@ def smalltv_routes(app, reply, body):                        # + 639zzzzd: the r
     @app.route("/radio")
     def radio_page():
         return Response(render_page(RADIO_PAGE, "more"), mimetype="text/html", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(_639zzzzd_routes)                      # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the window (Tk): Mehr -> «📻 Radio»: stations, play / stop, volume -----------------------------------------------------------

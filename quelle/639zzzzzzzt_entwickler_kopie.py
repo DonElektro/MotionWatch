@@ -918,12 +918,7 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzt: o
     return _role_allows_dk(role, path, method, d, perms)
 
 
-_smalltv_routes_dk = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzzzzt: /api/devcopy (GET state, POST actions)
-    _smalltv_routes_dk(app, reply, body)
+def _639zzzzzzzt_entwickler_kopie_routes(app, reply, body):    # + 639zzzzzzzt: /api/devcopy (GET state, POST actions)
     from flask import request, g
 
     @app.route("/api/devcopy", methods=["GET", "POST"])
@@ -950,6 +945,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzzzzt: 
     if not DK["auto"] and not dk_on_host() and (os.environ.get("MW_TEST_DEVCOPY_AUTO") or _is_pi() or os.path.isdir(os.path.join(dk_check_dir()[0] or "/nix", ".git"))):
         DK["auto"] = True
         threading.Thread(target=_dk_auto_worker, daemon=True, name="devcopy-auto").start()
+
+
+ROUTE_HOOKS.append(_639zzzzzzzt_entwickler_kopie_routes)  # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the menu: Einstellungen › System & Updates › Entwickler-Kopie (web and window) ---------------------------------------------------------

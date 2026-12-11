@@ -664,12 +664,7 @@ def ccv_phone_piece(text, fin, n, L):
     return True, "", {"sid": sid, "more": n + 1 < len(units) or not fin, "n": len(units), "say": units[n]}
 
 
-_smalltv_routes_ccv = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_sprache: /api/claude/say, /hush, /voice
-    _smalltv_routes_ccv(app, reply, body)
+def _639zzzzk_claude_sprache_routes(app, reply, body):         # + 639zzzzk_claude_sprache: /api/claude/say, /hush, /voice
     from flask import g
 
     def guard(L):
@@ -743,6 +738,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         elif a != "state":
             ok_, err = False, "unknown action"
         return reply({"ok": ok_, "error": tr_err(err, L) if err else None, "voice": ccv_view()}, 200 if ok_ else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_sprache_routes)       # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts: (Deutsch, Français, Italiano, Rumantsch) ------------------------------------------------------------------------------
