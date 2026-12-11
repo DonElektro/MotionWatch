@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-11 19:59",
+ "generated": "2026-12-11 21:18",
  "versions": [
+  {
+   "version": "4.76.0",
+   "file": "webcam_bewegung_4_76_0.py",
+   "url": "",
+   "sha256": "6cc8f0bc4264d35e3ef0f8113bb6fd5af0c6049d9c93a4d3a861b85f418aa82d",
+   "date": "2026-12-11 21:17",
+   "notes": "Rollenrechte über eine Liste statt Hüllen (Phase 2, P8e)",
+   "size": 3993218,
+   "sig": "e1a9dad8d0701b413e32c72c685843958e9dfc5bc607a020290a5db001a7510cd0760ca09e60d887fa687c89f54a2b451b41f0ccc805a659d7ac543653f7fc05",
+   "data": {
+    "file": "moveeye_daten_4_76_0.zip",
+    "url": "",
+    "sha256": "cb4a65153b4a6c4008dbe19e627455738d086723c4d87f4adc87a6c740ca577a",
+    "size": 21749349,
+    "sig": "f650b1be6df001eaa228998f1a0a4df6a735b25673674bd4aa4708e45133bceddb9b23843673754e16e92b84853692160aaa4e704148f4124a73905df9662c0d"
+   }
+  },
   {
    "version": "4.75.0",
    "file": "webcam_bewegung_4_75_0.py",
