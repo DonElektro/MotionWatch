@@ -35,7 +35,7 @@ GEH = os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse")
 PW = "Werkstatt-" + base64.b16encode(os.urandom(4)).decode().lower()
 KLEB = ["kleb_mic", "kleb_usb", "kleb_pca", "kleb_pam"]
 TEXTE = {"Selection": "Auswahl", "Only the selection": "Nur Auswahl", "Clear the selection": "Auswahl leeren", "Adhesive holders": "Klebehalter",
-         "Base parts": "Sockel", "Pan parts": "Drehteil", "Head parts": "Kopf", "Printed parts": "Druckteile", "Bought parts": "Zukaufteile",
+         "Base parts": "Sockel", "Pan parts": "Drehteil", "Head parts": "Kopfteile", "Printed parts": "Druckteile", "Bought parts": "Zukaufteile",
          "%d parts selected": "%d Teile ausgewählt", "Tick parts": "Teile ankreuzen"}
 
 

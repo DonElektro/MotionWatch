@@ -40,7 +40,7 @@ var tg := {"haube": false, "halterung": false}
 # dazu / weg (im 3D, Häkchen in der Teileliste, Gruppen-Knöpfe), ausgewählte Teile blau, «Nur Auswahl», «Auswahl leeren»; wie MoveEye
 # 639wd (B.ms6, g6Toggle, g6Group, geh6_gruppen). sel = das Teil der Karte (das zuletzt dazu genommene), immer in msel.
 const UMSCHALT := ["haube", "stopfen", "halter_hinten", "halter"]   # eigene Knöpfe / Variante: nicht in den grossen Gruppen
-const GRUPPEN := [["kleb", "Klebehalter"], ["base", "Sockel"], ["pan", "Drehteil"], ["tilt", "Kopf"], ["druck", "Druckteile"], ["kauf", "Zukaufteile"]]
+const GRUPPEN := [["kleb", "Klebehalter"], ["base", "Sockel"], ["pan", "Drehteil"], ["tilt", "Kopfteile"], ["druck", "Druckteile"], ["kauf", "Zukaufteile"]]
 var msel: Array = []
 var nur_sel := false
 var ml_open := false

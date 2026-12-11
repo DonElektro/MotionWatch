@@ -109,7 +109,7 @@ GEH6_TX = {   # English key: (de, fr, it, rm)
     "Adhesive holders": ("Klebehalter", "Supports collés", "Supporti incollati", "Tegnaders encollads"),
     "Base parts": ("Sockel", "Socle", "Base", "Sochel"),
     "Pan parts": ("Drehteil", "Partie pivotante", "Parte girevole", "Part da rotar"),
-    "Head parts": ("Kopf", "Tête", "Testa", "Chau"),
+    "Head parts": ("Kopfteile", "Tête", "Testa", "Chau"),
     "Printed parts": ("Druckteile", "Pièces imprimées", "Pezzi stampati", "Parts stampadas"),
     "Bought parts": ("Zukaufteile", "Pièces achetées", "Pezzi acquistati", "Parts cumpradas"),
     "Print part": ("Druckteil", "Pièce imprimée", "Pezzo stampato", "Part stampada"),

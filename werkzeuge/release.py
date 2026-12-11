@@ -43,6 +43,7 @@ import datetime
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -375,6 +376,30 @@ class Release:
         self.vorher(self.sha, "Commit unbekannt")
         self.werkzeug("geheimnis_scan.py", "--commit", self.sha)
 
+    def s_landkarte(self):
+        """11.12.2026 (Besitzer): eine veraltete Landkarte gleich hier melden, nicht erst beim Signieren (Schritt «nur
+        Signier-Dateien geändert»). Prüft in einer eigenen Kopie des Commits (git worktree, danach weg) - liest nur."""
+        self.vorher(self.sha, "Commit unbekannt")
+        import tempfile
+        tmp = tempfile.mkdtemp(prefix="rel_landkarte_")
+        wt = os.path.join(tmp, "w")
+        try:
+            self.befehl(["git", "worktree", "add", "-q", "--detach", wt, self.sha], zeigen=False)
+            if not os.path.isfile(os.path.join(wt, "werkzeuge", "landkarte.py")):
+                self.zeile("  (keine werkzeuge/landkarte.py in diesem Commit – nichts zu prüfen)")
+                return
+            rc, out = self.befehl([sys.executable, os.path.join(wt, "werkzeuge", "landkarte.py")], pruefen=False, zeigen=False, cwd=wt)
+            if rc != 0:
+                raise Stopp("landkarte.py im Commit: Exit %d – %s" % (rc, (out.strip().splitlines() or ["-"])[-1][:120]))
+            rc2, diff = self.befehl(["git", "status", "--porcelain", "--", "LANDKARTE.md", "quelle/THEMEN.md"], pruefen=False, zeigen=False, cwd=wt)
+            if diff.strip():
+                raise Stopp("LANDKARTE.md / quelle/THEMEN.md im Commit veraltet (z. B. neuer Test) – im Zweig «python3 werkzeuge/landkarte.py», "
+                            "committen, pushen, CI abwarten")
+            self.zeile("  ✓ Landkarte und Themen passen zum Commit")
+        finally:
+            self.befehl(["git", "worktree", "remove", "--force", wt], pruefen=False, zeigen=False)
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def s_spuren(self):
         self.vorher(self.sha, "Commit unbekannt")
         self.inhalt, self.main_stand, self.geh_pub = self.stand(self.sha), self.stand("origin/main"), self.geh_veroeffentlicht()
@@ -590,6 +615,7 @@ class Release:
                 ("Arbeitsstand: main ausgecheckt, sauber, = origin/main", self.s_arbeitsstand),
                 ("Commit auf origin", self.s_commit_auf_origin),
                 ("Geheimnis-Scan genau dieses Commits", self.s_geheimnis),
+                ("LANDKARTE.md / quelle/THEMEN.md im Commit aktuell", self.s_landkarte),
                 ("Spuren + nur eine Version unterwegs", self.s_spuren),
                 ("Schlüsseldatei", self.s_schluessel),
                 ("VOLLES CI genau dieses Commits grün", self.s_ci_voll),
