@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-11 02:03",
+ "generated": "2026-12-11 04:47",
  "versions": [
+  {
+   "version": "4.69.0",
+   "file": "webcam_bewegung_4_69_0.py",
+   "url": "",
+   "sha256": "cb69236d0bf29f219fddb8979ac444f31b566e01e0b5e447ed2e8b2eb80827ee",
+   "date": "2026-12-11 04:47",
+   "notes": "Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt Schritt 3 (vor X1206 + Pi, Gehäuse 6.3.1)",
+   "size": 3995275,
+   "sig": "134399454ee8ee9bddb6287ce38c37bb3fe4731637b8be7ba842a1f00828ce8aee3415da0c0ec8bdf5637edfbf492c759fa6f5040ad4deb78443cddeb2763a04",
+   "data": {
+    "file": "moveeye_daten_4_69_0.zip",
+    "url": "",
+    "sha256": "fadae6c5364ba21809c1e6896c33506f9e08b034c5b029b4f9e98d6c7011eaf8",
+    "size": 21730930,
+    "sig": "62c2763f1d57265962a3dd2cda2f90af5c10cb81e38adbf9230539f9914077b6728c664662c35c8c8790ad78d07d613d1782f4df7e0684b0d0a9f97625a0e40e"
+   }
+  },
   {
    "version": "4.68.0",
    "file": "webcam_bewegung_4_68_0.py",
