@@ -102,12 +102,7 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzzzzr
     return _role_allows_rest(role, path, method, d, perms)
 
 
-_smalltv_routes_rest = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzzzzzzzr: /api/rest (GET state, POST {minutes})
-    _smalltv_routes_rest(app, reply, body)
+def _639zzzzzzzzzzr_routes(app, reply, body):                  # + 639zzzzzzzzzzr: /api/rest (GET state, POST {minutes})
     from flask import request, g
 
     @app.route("/api/rest", methods=["GET", "POST"])
@@ -122,6 +117,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzzzzzzz
             st.update(ok=ok, error=tr_err(err, L) if err else None)
             return reply(st, 200 if ok else 400)
         return reply(rest_state())
+
+
+ROUTE_HOOKS.append(_639zzzzzzzzzzr_routes)                # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 RUHE_JS = r"""<script id="mwr-js">

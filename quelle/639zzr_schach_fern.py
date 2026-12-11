@@ -693,11 +693,7 @@ GAMESRV_API["/schachfern/"] = sf_spieleport
 
 
 # ---- main port: logged in (right «games»), guests of «Spiele freigeben», /spiele (own Wi-Fi) ---------------------------------------
-_smalltv_routes_639zzr = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzr
-    _smalltv_routes_639zzr(app, reply, body)
+def _639zzr_routes(app, reply, body):                     # + 639zzr
     from flask import Response, request
     import hmac
 
@@ -730,6 +726,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzr
         if not lan_guest_ip(request.remote_addr, request.headers.get("X-Forwarded-For", "") or request.headers.get("Forwarded", "")):
             return zu()
         return run(op)
+
+
+ROUTE_HOOKS.append(_639zzr_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- self-test ------------------------------------------------------------------------------------------------------------------------

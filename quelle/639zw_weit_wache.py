@@ -781,11 +781,7 @@ def wk_zones_save(c, zones, head=None):
     return key, zs
 
 
-_smalltv_routes_639zw = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zw
-    _smalltv_routes_639zw(app, reply, body)
+def _639zw_routes(app, reply, body):                      # + 639zw
     from flask import Response, request
 
     @app.route("/api/wache")
@@ -818,6 +814,9 @@ def smalltv_routes(app, reply, body):                     # + 639zw
             f = cv2.resize(f, (960, int(f.shape[0] * 960 / f.shape[1])), interpolation=cv2.INTER_AREA)
         ok, buf = cv2.imencode(".jpg", f, [cv2.IMWRITE_JPEG_QUALITY, 85])
         return Response(buf.tobytes(), mimetype="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(_639zw_routes)                         # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 def wk_raw(c, wait=0.0):

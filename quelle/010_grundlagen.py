@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 010: Importe, Version (APP_VERSION), Ordner für Einstellungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm()
+#@ Einstieg: APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm(), SELFTEST_MODE
 #@ Überschreibt: –
 #@ Startet: _term_exit0
 #@ Tests: werkzeuge/release_skript_test.py, werkzeuge/sigterm_test.py, werkzeuge/sim_manifest_test.py, werkzeuge/testversion_test.py,
-#@    werkzeuge/versionen_spuren_test.py
+#@    werkzeuge/versionen_spuren_test.py, werkzeuge/selbsttest_ordner_test.py
 #@ Entscheide: Dateiname webcam_bewegung_X_Y_Z.py bleibt (Update-Muster der Geräte); Einstellungen in ~/.config/motionwatch/ bleiben erhalten
 import argparse, atexit, random, functools, glob, hashlib, hmac, ipaddress, json, secrets, math, os, queue, re, shutil, signal, subprocess, sys, tempfile, threading, time, urllib.request, uuid, zipfile
 from collections import deque
@@ -88,7 +88,26 @@ def set_data_dir(path):
     SETTINGS_FILE = os.path.join(path, SETTINGS_NAME)
     LOG_FILE = os.path.join(path, "motionwatch.log")
     _LOGDAY["d"] = ""                                    # check the (new) log file for an old day at the next line
+    _DATA_DIR_SET["on"] = True
     return path
+
+
+_DATA_DIR_SET = {"on": False}                            # 4.71.0: set_data_dir was called (--config, demo, the self-test)
+
+
+def _selftest_args(argv):
+    """4.71.0 (Phase 2, P5): started with --self-test / --make-manifest (also abbreviated like argparse allows: --self, --make-m)?"""
+    for x in argv:
+        k = str(x).split("=", 1)[0]
+        if len(k) >= 4 and ("--self-test".startswith(k) or "--make-manifest".startswith(k)):
+            return True
+    return False
+
+
+# 4.71.0 (Phase 2, P5): the checks run without the program - decided here from the command line, BEFORE later parts start their
+# threads at the top level (they read it: «if not SELFTEST_MODE: threading.Thread(...).start()»). Only the command line of the
+# started file sets it (never a setting, never 640 - that runs after all threads); a module imported by a tool keeps False.
+SELFTEST_MODE = __name__ == "__main__" and _selftest_args(sys.argv[1:])
 
 
 def _settings_saved_time(p):

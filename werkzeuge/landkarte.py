@@ -95,8 +95,10 @@ ABLAEUFE = [
         ("Zusatzdaten-ZIP: prüfen, fehlt sie, über dieselbe Quelle nachladen", ["_zd", "zusatz_start"]),
         ("Gegenseite beim Veröffentlichen: versions.json schreiben und signieren", ["make_manifest"]),
     ]),
-    ("Web / Seiten", "Flask-App in `WebStream.start`; die Routen späterer Teile hängen sich über eigene Funktionen ein.", [
+    ("Web / Seiten", "Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer eigenen Funktion in die Liste "
+                     "`ROUTE_HOOKS` ein (Phase 2, statt Hüllen um `smalltv_routes`).", [
         ("Server, Anmeldung, die Routen", ["WebStream.start", "web_serve", "web_make_server"]),
+        ("Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552)", ["ROUTE_HOOKS", "smalltv_routes"]),
         ("Seiten-Vorlagen", ["WEB_PAGE", "HELP_PAGE"]),
         ("gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen)", ["render_page", "PAGE_FILTERS", "COMMON_JS", "HEADER_JS", "ALERT_JS", "nav_html"]),
         ("Unterseiten-Hülle «MWFX» (Mehr, Unterseiten)", ["UF_JS"]),
@@ -240,7 +242,7 @@ def analyse(name, text):
     st_extra [(label, fn)], konst [names assigned at the top]}"""
     a = {"thema": thema(text), "kopf": kopf_felder(text), "zeilen": text.count("\n") + (0 if text.endswith("\n") else 1), "defs": [],
          "klassen": {}, "routen": [], "einst": [], "aufrufe": set(), "eintraege": [], "aliase": {}, "wraps": set(), "rumpf": {},
-         "startet": [], "selftests": [], "st_extra": [], "konst": []}
+         "startet": [], "selftests": [], "st_extra": [], "konst": [], "haken": []}
     seen_d, seen_e, seen_k = set(), set(), set()
     lines = text.split("\n")
 
@@ -321,6 +323,9 @@ def analyse(name, text):
                         startet("Thread `%s`" % _kurz_ziel(threads[f.value.id]))
                 elif isinstance(f, ast.Attribute) and ast.unparse(f) == "atexit.register" and x.args:
                     startet("atexit `%s`" % _kurz_ziel(ast.unparse(x.args[0])))
+                elif isinstance(f, ast.Attribute) and f.attr == "append" and isinstance(f.value, ast.Name) \
+                        and f.value.id.endswith("_HOOKS") and len(x.args) == 1:
+                    a["haken"].append((f.value.id, ast.unparse(x.args[0])))     # Phase 2: «ROUTE_HOOKS.append(fn)» - a list to enter into
                 elif isinstance(f, ast.Attribute) and ast.unparse(f) == "SELFTEST_EXTRA.append" and x.args \
                         and isinstance(x.args[0], ast.Tuple) and len(x.args[0].elts) > 1:
                     lab = x.args[0].elts[0]
@@ -591,8 +596,36 @@ def aufloesen(d, key):
         return t
     ps = d["konst"].get(key)
     if ps:
+        hk = haken_liste(d).get(key)
+        if hk:                                                # Phase 2: a list the parts enter into (ROUTE_HOOKS …)
+            return d["kurz"][ps[0]] + " (%d Einträge aus %d Teilen, Liste unten)" % (len(hk), len({n for n, _f in hk}))
         return d["kurz"][ps[0]] + (" (+%d Teile ändern es)" % (len(ps) - 1) if len(ps) > 1 else "")
     return None
+
+
+def haken_liste(d):
+    """Phase 2: {LIST_HOOKS: [(part, function), …]} in build order = the order the program calls them"""
+    out = {}
+    for n in d["namen"]:
+        for liste, fn in d["A"][n]["haken"]:
+            out.setdefault(liste, []).append((n, fn))
+    return out
+
+
+def haken_text(d):
+    hl = haken_liste(d)
+    if not hl:
+        return ""
+    L = ["## Listen zum Eintragen (statt Hüllen)", "",
+         "Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern trägt eine eigene Funktion in eine Liste ein "
+         "(`ROUTE_HOOKS.append(fn)`). Das Programm ruft die Einträge in dieser Reihenfolge auf (= Bau-Reihenfolge der Teile; Teile im "
+         "Literal `…_PY` tragen sich ein, wenn `zd_exec` sie an ihrer Stelle ausführt).", ""]
+    for liste in sorted(hl):
+        es = hl[liste]
+        L.append("- `%s` (%s, %d Einträge): %s" % (liste, aufloesen(d, liste).split(" (")[0] if d["konst"].get(liste) else "FEHLT",
+                                                  len(es), " → ".join("%s `%s`" % (d["kurz"][n], fn) for n, fn in es)))
+    L.append("")
+    return "\n".join(L)
 
 
 def ablaeufe_text(d):
@@ -673,6 +706,8 @@ def quelle_teil():
             L.append("- ergänzt: " + _liste(d["ergaenzt"][n], 30))
         if a["startet"]:
             L.append("- startet beim Laden: " + ", ".join(a["startet"]))
+        if a["haken"]:
+            L.append("- trägt ein: " + ", ".join("`%s` ← `%s`" % (li, fn) for li, fn in a["haken"]))
         nutzt = {}
         for x in a["aufrufe"]:
             if x in wo and wo[x] != n and x not in ueberall:
@@ -768,8 +803,9 @@ def erzeugen():
             "Programm (gemeinsame Namen, keine Importe). Suchen: `grep -n \"def name\" quelle/*.py`. Regeln: `CLAUDE.md` "
             "(Pi-Claude: `CLAUDE_PI.md`), Regeln für die Teile und ihre Köpfe: `quelle/LIESMICH.md`, nach Thema: `quelle/THEMEN.md`.", "",
             "Inhalt: **Abläufe** (Start, Alarm / Push, Update, Web / Seiten, Einstellungen, Selbsttest) · **Ketten** (wer überschreibt "
-            "wen) · **quelle/** (jeder Teil) · Kurzübersicht games/, werkzeuge/, simulator3d/.", ""]
-    return "\n".join(kopf) + "\n" + ablaeufe_text(d) + "\n" + ketten_text(d) + "\n" + quelle_teil() + "\n" + TRENNER + "\n\n" + uebersicht()
+            "wen) · **Listen zum Eintragen** (ROUTE_HOOKS …) · **quelle/** (jeder Teil) · Kurzübersicht games/, werkzeuge/, simulator3d/.", ""]
+    ht = haken_text(d)
+    return "\n".join(kopf) + "\n" + ablaeufe_text(d) + "\n" + ketten_text(d) + "\n" + (ht + "\n" if ht else "") + quelle_teil() + "\n" + TRENNER + "\n\n" + uebersicht()
 
 
 def _teile_von(text):

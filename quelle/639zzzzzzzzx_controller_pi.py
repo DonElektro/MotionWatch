@@ -771,12 +771,7 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzzx: 
     return _role_allows_padpi(role, path, method, d, perms)
 
 
-_smalltv_routes_padpi = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzzzzzx: /api/padpi (GET state, POST actions)
-    _smalltv_routes_padpi(app, reply, body)
+def _639zzzzzzzzx_routes(app, reply, body):                    # + 639zzzzzzzzx: /api/padpi (GET state, POST actions)
     from flask import request, g
 
     @app.route("/api/padpi", methods=["GET", "POST"])
@@ -791,6 +786,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzzzzzx:
             st.update(ok=ok, error=tr(err, L) if err else None)
             return reply(st, 200 if ok else 400)
         return reply(padpi_state(L))
+
+
+ROUTE_HOOKS.append(_639zzzzzzzzx_routes)                  # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 SECTIONS.append(PADPI_SECTION)

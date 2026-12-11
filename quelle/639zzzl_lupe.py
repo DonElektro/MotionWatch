@@ -432,11 +432,7 @@ def lupe_aim(box, who_panel, lang):
 
 
 # ---- web: /api/lupe (GET state, POST aim), /api/lupe/crop.jpg; guests /g/<token>/lupe(/crop.jpg) -------------------------------
-_smalltv_routes_639zzzl = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzzl
-    _smalltv_routes_639zzzl(app, reply, body)
+def _639zzzl_routes(app, reply, body):                    # + 639zzzl
     from flask import Response, request, g
 
     def crop_reply(a, key, cam, L):
@@ -520,6 +516,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzl
         except Exception:
             pass
         return resp
+
+
+ROUTE_HOOKS.append(_639zzzl_routes)                       # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the page (component: one button in #lv-tools / #vo-lupe in full screen + one layer over the picture) -----------------------

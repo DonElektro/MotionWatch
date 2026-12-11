@@ -668,12 +668,7 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzzv: 
     return _role_allows_vh(role, path, method, d, perms)
 
 
-_smalltv_routes_vh = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzzzzzv: /api/videos (GET state, POST actions)
-    _smalltv_routes_vh(app, reply, body)
+def _639zzzzzzzzv_routes(app, reply, body):                    # + 639zzzzzzzzv: /api/videos (GET state, POST actions)
     from flask import request, g
 
     @app.route("/api/videos", methods=["GET", "POST"])
@@ -690,6 +685,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzzzzzv:
     if not VH["auto"] and not vh_host():
         VH["auto"] = True
         threading.Thread(target=_vh_auto_worker, daemon=True, name="videos-auto").start()
+
+
+ROUTE_HOOKS.append(_639zzzzzzzzv_routes)                  # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the menu: Einstellungen › System & Updates › Videos von GitHub (web and window) ---------------------------------------------------------

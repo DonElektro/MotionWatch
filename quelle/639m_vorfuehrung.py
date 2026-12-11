@@ -227,11 +227,7 @@ def vf_page():
     return render_page(VF_PAGE, "sim").replace("/*VFDE*/", js, 1)
 
 
-_smalltv_routes_vf_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639m: /sim/vorfuehrung and /api/vorfuehrung (550 calls smalltv_routes once)
-    _smalltv_routes_vf_base(app, reply, body)
+def _639m_routes(app, reply, body):                       # + 639m: /sim/vorfuehrung and /api/vorfuehrung (550 calls ROUTE_HOOKS once)
     from flask import Response
 
     @app.route("/sim/vorfuehrung")
@@ -249,6 +245,9 @@ def smalltv_routes(app, reply, body):                     # + 639m: /sim/vorfueh
         r = vf_do(body(), own)
         code = r.pop("code", None)
         return reply(r, code) if code else reply(r)
+
+
+ROUTE_HOOKS.append(_639m_routes)                          # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 if GUI_OK:                                                # the window: the same row in the developer part (639c)

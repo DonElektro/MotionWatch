@@ -721,12 +721,7 @@ def h8_api(d, method, role="admin"):
     return {"ok": False, "error": T("invalid value")}, 400
 
 
-_smalltv_routes_639zzzzzzg = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzzzzzg: /api/gopro/hero8
-    _smalltv_routes_639zzzzzzg(app, reply, body)
+def _639zzzzzzg_routes(app, reply, body):                 # + 639zzzzzzg: /api/gopro/hero8
     from flask import request
 
     @app.route("/api/gopro/hero8", methods=["GET", "POST"])
@@ -734,6 +729,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzzzzg: /api/g
         d = dict(request.args) if request.method == "GET" else (body() or {})
         res, code = h8_api(d, request.method, _nacht_role())
         return reply(res, code)
+
+
+ROUTE_HOOKS.append(_639zzzzzzg_routes)                    # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the panel for G1's page «GoPro hinzufügen»: window.goproH8.render(el, id) ----------------------------------------------

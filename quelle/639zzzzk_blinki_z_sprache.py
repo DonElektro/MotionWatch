@@ -434,12 +434,7 @@ def blinki_state():                                             # + 639zzzzk_bli
     return st
 
 
-_smalltv_routes_speech = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_blinki_z_sprache: /api/ki/stt, /api/ki/listen, speech setup
-    _smalltv_routes_speech(app, reply, body)
+def _639zzzzk_blinki_z_sprache_routes(app, reply, body):       # + 639zzzzk_blinki_z_sprache: /api/ki/stt, /api/ki/listen, speech setup
     from flask import request
 
     @app.route("/api/ki/stt", methods=["POST"])
@@ -474,6 +469,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_blin
         else:
             ok_, err = False, "unknown action"
         return reply({"ok": ok_, "error": None if ok_ else tr_err(err, L), "state": blinki_page_state(L)}, 200 if ok_ else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzk_blinki_z_sprache_routes)     # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 APPKEY_DENY_PATHS.add("/api/ki/speech")

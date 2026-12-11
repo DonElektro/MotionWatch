@@ -2768,11 +2768,7 @@ def pc_brief(lang=None):
     return trf("New task for Claude Code: «{t}» - Settings → System & updates → Developer copy.", L, t=new[0].get("title") or "?") + (" (+%d)" % (len(new) - 1) if len(new) > 1 else "")
 
 
-_smalltv_routes_pc = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                          # + 639zzzzzzzt_pi_claude: /api/piclaude (GET state, POST actions)
-    _smalltv_routes_pc(app, reply, body)
+def _639zzzzzzzt_pi_claude_routes(app, reply, body):           # + 639zzzzzzzt_pi_claude: /api/piclaude (GET state, POST actions)
     from flask import request, g
 
     @app.route("/api/piclaude", methods=["GET", "POST"])
@@ -2802,6 +2798,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzzzzt_p
     if not PC["auto"] and not dk_on_host() and (os.environ.get("MW_TEST_PA_FIRST") or _is_pi() or os.path.isdir(os.path.join(dk_check_dir()[0] or "/nix", ".git"))):
         PC["auto"] = True
         threading.Thread(target=_pa_poll_loop, daemon=True, name="pi-claude-tasks").start()
+
+
+ROUTE_HOOKS.append(_639zzzzzzzt_pi_claude_routes)         # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 WEB_PAGE = WEB_PAGE.replace("</body>", PC_JS + "</body>", 1)

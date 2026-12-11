@@ -1489,12 +1489,7 @@ def morse_do(d, who, role="admin", appkey=None, pin=None, pin_checked=False, lan
 
 
 # ---- the web: /morse and /api/morse (only the administrator) ------------------------------------------------------------------------
-_smalltv_routes_morse = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                        # + 639zzz: the Morse page and its API (only the administrator)
-    _smalltv_routes_morse(app, reply, body)
+def _639zzz_routes(app, reply, body):                        # + 639zzz: the Morse page and its API (only the administrator)
     from flask import Response, request, g
 
     def nope():
@@ -1518,6 +1513,9 @@ def smalltv_routes(app, reply, body):                        # + 639zzz: the Mor
         if n is not None:
             return n
         return Response(render_page(MORSE_PAGE, "more"), mimetype="text/html", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(_639zzz_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the window (Tk): Mehr -> «Morse-Modus» - start (with the PIN), end, the time left, send with the saved choices, the received text --

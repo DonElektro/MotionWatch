@@ -443,11 +443,7 @@ ThermalCam.overlay = _glut_overlay
 
 
 # ---- web: /api/glut (GET state, POST teach / check / watch / set), /api/glut/bild.jpg ------------------------------------------
-_smalltv_routes_glut = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzzw
-    _smalltv_routes_glut(app, reply, body)
+def _639zzzw_routes(app, reply, body):                    # + 639zzzw
     from flask import Response, request
 
     @app.route("/api/glut", methods=["GET", "POST"])
@@ -484,6 +480,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzw
         if not j:
             return reply({"ok": False}, 404)
         return Response(j, mimetype="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+
+ROUTE_HOOKS.append(_639zzzw_routes)                       # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the page: one box below the mode (Schutz), shown with Camping / Lagerfeuer or while the watch runs ----------------------

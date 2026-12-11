@@ -309,12 +309,7 @@ def role_allows(role, path, method, d, perms=None):          # + 639zzzzzzzt_tai
     return _role_allows_tsc(role, path, method, d, perms)
 
 
-_smalltv_routes_tsc = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                         # + 639zzzzzzzt_tailscale_zert: /api/ts_cert
-    _smalltv_routes_tsc(app, reply, body)
+def _639zzzzzzzt_tailscale_zert_routes(app, reply, body):     # + 639zzzzzzzt_tailscale_zert: /api/ts_cert
     from flask import request, g
 
     @app.route("/api/ts_cert", methods=["GET", "POST"])
@@ -331,6 +326,9 @@ def smalltv_routes(app, reply, body):                         # + 639zzzzzzzt_ta
     if not TSC["auto"] and tsc_on() and not os.environ.get("MW_NO_TS_CERT"):
         TSC["auto"] = True
         threading.Thread(target=_tsc_worker, daemon=True, name="ts-cert-auto").start()
+
+
+ROUTE_HOOKS.append(_639zzzzzzzt_tailscale_zert_routes)    # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts ------------------------------------------------------------------------------------------------------------------------

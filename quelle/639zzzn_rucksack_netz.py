@@ -907,11 +907,7 @@ def tausch_list(who, area="all", folder="", lang=None):   # + 639zzzn: open page
 
 
 # ---- web: GET/POST /api/tausch/smb (only the administrator) -----------------------------------------------------------------------
-_smalltv_routes_639zzzn = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzzn
-    _smalltv_routes_639zzzn(app, reply, body)
+def _639zzzn_routes(app, reply, body):                    # + 639zzzn
     from flask import request, g
 
     @app.route("/api/tausch/smb", methods=["GET", "POST"])
@@ -932,6 +928,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzn
 
     if CFG.get("tausch_smb"):                              # after a start: the network may be another one, then the comparison
         smb_bg("switching on …", lambda: smb_apply("start"))
+
+
+ROUTE_HOOKS.append(_639zzzn_routes)                       # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the settings card (530 Settings → Digital backpack) ---------------------------------------------------------------------------

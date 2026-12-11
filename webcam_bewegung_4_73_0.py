@@ -24,6 +24,8 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.73.0: Seiten über eine Filter-Liste statt Hüllen (Phase 2, P8b)
+  * 4.72.0: Routen über eine Liste statt Hüllen (Phase 2, P8a)
+  * 4.71.0: Selbsttest mit eigenem Datenordner (Phase 2, P5)
   * 4.70.1: Werkstatt: Gruppe «Kopfteile» / «Head parts» in MoveEye und Simulator gleich
   * 4.70.0: Push: Karte «Themen abonnieren» frischt sich nach Änderungen selbst auf, Warnung wenn in der ntfy-Adresse das Thema
   * 4.69.0: Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt
@@ -71,12 +73,6 @@ Features
   * 4.47.2: Apple Home: mediamtx-Knopf und GoPro-mediamtx; Videos: Meldung «Kein Zugriff» statt «kein Abschnitt»; Rucksack:
     Videos/Bilder auf dem iPhone mit Namen und Typ (Video sichern)
   * 4.47.1: Videos: Liste «Bereits gemacht» aus den Skill-Dateien von Gus und Robi (Claude-Chat und Video-Seite)
-  * 4.47.0: Pi-Einsendungen: echtes https-Zertifikat über Tailscale, Claude-Werkzeuge «nur lesen» (Protokoll, Almanach, Karte,
-    Selbstdiagnose, Rucksack), Claude-Führer-Knopf ausblenden, Schliessen-Knopf überall, Anleitung «Was mitgeht» im Claude-Chat;
-    Besucherseite: alle 473 Funktionen aufklappbar in 5 Sprachen
-  * 4.46.0: Videos: «🎬 Neues Video» direkt aus MoveEye starten (Video-Seite und Claude-Chat, Themen-Vorschläge); 😴 Ruhemodus
-    eigenständig im ☰-Menü und an der CPU-Anzeige, automatisch bei Pi-Aufträgen; Pi-Aufträge: «🧹 Erledigte ausblenden» und × pro
-    Eintrag
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -179,7 +175,26 @@ def set_data_dir(path):
 	SETTINGS_FILE=os.path.join(path,SETTINGS_NAME)
 	LOG_FILE=os.path.join(path,"motionwatch.log")
 	_LOGDAY["d"]=""
+	_DATA_DIR_SET["on"]=True
 	return path
+
+
+_DATA_DIR_SET = {"on": False}
+
+
+def _selftest_args(argv):
+	""
+	for x in argv:
+		k=str(x).split("=",1)[0]
+		if len(k)>=4 and("--self-test".startswith(k)or "--make-manifest".startswith(k)):
+			return True
+	return False
+
+
+
+
+
+SELFTEST_MODE = __name__ == "__main__" and _selftest_args(sys.argv[1:])
 
 
 def _settings_saved_time(p):
@@ -269,7 +284,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_73_0.zip"
-ZD_SHA256 = "5b2f5a11b0bf93124b900e9cc9bc5fef1539fc1e2b7ccdf2a66784200ec017bb"
+ZD_SHA256 = "d412cdd206183c86f03c63f86bff425517e505c0aa596c8c72c35b6f871ac9e1"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -13543,7 +13558,8 @@ def train_loop():
 			log_event("sys",f"Training night: {e}"[:150])
 
 
-threading.Thread(target=train_loop, daemon=True, name="training-night").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=train_loop,daemon=True,name="training-night").start()
 
 
 
@@ -13900,7 +13916,8 @@ def points_week_loop():
 			log_event("sys",f"Points: {e}"[:120])
 
 
-threading.Thread(target=points_week_loop, daemon=True, name="points").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=points_week_loop,daemon=True,name="points").start()
 
 
 
@@ -14117,7 +14134,8 @@ def weekcheck_loop():
 			log_event("sys",f"Weekly check: {e}"[:150])
 
 
-threading.Thread(target=weekcheck_loop, daemon=True, name="weekcheck").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=weekcheck_loop,daemon=True,name="weekcheck").start()
 
 
 def blind_game_pts():
@@ -14678,7 +14696,8 @@ def _selfheal_waiter():
 			return
 
 
-threading.Thread(target=_selfheal_waiter, daemon=True, name="selfheal-wait").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_selfheal_waiter,daemon=True,name="selfheal-wait").start()
 
 
 def selfheal_health_item(L):
@@ -14889,7 +14908,8 @@ def _simbusy_waiter():
 			return
 
 
-threading.Thread(target=_simbusy_waiter, daemon=True, name="simbusy-wait").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_simbusy_waiter,daemon=True,name="simbusy-wait").start()
 
 
 
@@ -20119,7 +20139,8 @@ own_ai_auto_selftest = _zd_fn('196_ki_modell_auto/own_ai_auto_selftest()')
 
 
 
-threading.Thread(target=_own_ai_auto_loop, daemon=True, name="own-ai-auto").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_own_ai_auto_loop,daemon=True,name="own-ai-auto").start()
 
 
 
@@ -28234,7 +28255,8 @@ def _refscan_loop():
 			pass
 
 
-threading.Thread(target=_refscan_loop, daemon=True, name="refscantick").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_refscan_loop,daemon=True,name="refscantick").start()
 
 
 
@@ -28515,7 +28537,8 @@ def _pano_loop():
 			PANO["msg"]=str(e)[:100]
 
 
-threading.Thread(target=_pano_loop, daemon=True, name="panorama").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_pano_loop,daemon=True,name="panorama").start()
 
 
 
@@ -29560,7 +29583,8 @@ def _extra_cams_boot():
 			return
 
 
-threading.Thread(target=_extra_cams_boot, daemon=True, name="extracams-boot").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_extra_cams_boot,daemon=True,name="extracams-boot").start()
 
 
 
@@ -34109,11 +34133,23 @@ class UpdateWatcher:
 								pub+"/"if pub else "",title="{name}: Update")
 
 
+_selftest_data_dir = _zd_fn('390_protokoll_bedienermodus/_selftest_data_dir()')
+
+
+
+
+
+
+
+
+
+
 def self_test(folder=""):
 	""
 	if WATCH_REF.get("w")is not None:
 		print("self-test refused: MoveEye runs in this process - start it on its own: python3 <file> --self-test",flush=True)
 		return 2
+	_selftest_data_dir()
 	res=[]
 
 	def chk(name,fn):
@@ -34123,6 +34159,21 @@ def self_test(folder=""):
 		except Exception as e:
 			res.append((name,False,f"{e.__class__.__name__}: {e}"[:200]))
 	pub,sign,verify=_ed25519_impl()
+
+	def own_dir():
+		""
+		assert os.path.abspath(DATA_DIR)!=os.path.abspath(os.path.join(os.path.expanduser("~"),".config","motionwatch")) \
+			or _DATA_DIR_SET["on"]or os.environ.get("MOTIONWATCH_HOME","").strip(),"the self-test uses the real settings folder"
+		if not SELFTEST_MODE:
+			return "folder "+DATA_DIR+" (threads: not started with --self-test)"
+		names={"training-night","points","weekcheck","selfheal-wait","simbusy-wait","own-ai-auto","refscantick","panorama",
+				 "extracams-boot","weekrep","night-test-auto","night-test-boot","statusbox-wait"}
+		run=sorted(t.name for t in threading.enumerate()if t.name in names)
+		assert not run,"load threads run in the self-test: "+", ".join(run)
+		wt=globals().get("_wd_timer")
+		assert wt is None or not wt.is_alive(),"the hiking timer runs in the self-test"
+		return "own folder, no load threads"
+	chk("Self-test: own data folder, no load threads (010 / 390)",own_dir)
 
 	def ed():
 		sk=bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
@@ -40076,7 +40127,8 @@ def weekrep_loop():
 			log_event("sys",f"Weekly detection report: {e}"[:150])
 
 
-threading.Thread(target=weekrep_loop, daemon=True, name="weekrep").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=weekrep_loop,daemon=True,name="weekrep").start()
 
 
 verlauf_selftest = _zd_fn('426_wochenbericht/verlauf_selftest()')
@@ -43128,6 +43180,13 @@ def web_serve(which, bind, port, app, ctx=None, srv=None):
 			pass
 
 
+
+
+
+
+ROUTE_HOOKS = []
+
+
 class WebStream:
 	def __init__(self,watch):
 		self.watch=watch;self.started=False
@@ -44484,7 +44543,8 @@ class WebStream:
 		alx_routes(app,watch,reply,body)
 		sx_routes(app,watch,reply,body)
 		fbx_routes(app,watch,reply,body)
-		smalltv_routes(app,reply,body)
+		for _hook in list(ROUTE_HOOKS):
+			_hook(app,reply,body)
 		appkey_routes(app,reply,body)
 		place_routes(app,watch,reply,body)
 		fixp_routes(app,reply,body)
@@ -47542,6 +47602,9 @@ def smalltv_routes(app, reply, body):
 		if not b:
 			return Response(b"",status=404)
 		return Response(b,mimetype="image/gif"if b[:4]==b"GIF8"else "image/jpeg",headers={"Cache-Control":"no-store"})
+
+
+ROUTE_HOOKS.append(smalltv_routes)
 
 
 
@@ -58240,8 +58303,10 @@ def _nacht_boot():
 		_nacht_restore(CFG.get("nacht_restore"))
 
 
-threading.Thread(target=nacht_auto_loop, daemon=True, name="night-test-auto").start()
-threading.Thread(target=_nacht_boot, daemon=True, name="night-test-boot").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=nacht_auto_loop,daemon=True,name="night-test-auto").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_nacht_boot,daemon=True,name="night-test-boot").start()
 
 
 
@@ -63079,12 +63144,11 @@ def led_routes(app, reply, body):
 		return reply(led_api(d.get("lang")))
 
 
-_smalltv_routes_led_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_led_base(app,reply,body)
+def _599c_routes(app, reply, body):
 	led_routes(app,reply,body)
+
+
+ROUTE_HOOKS.append(_599c_routes)
 
 
 LED_CSS = _zd('599c_fenster_led/LED_CSS', "")
@@ -76923,11 +76987,7 @@ def egg_post(d):
 	return{"ok":bool(r.get("ok")),"error":r.get("error")}
 
 
-_smalltv_routes_egg_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_egg_base(app,reply,body)
+def _639z_routes(app, reply, body):
 
 	@app.route("/api/simegg",methods=["GET","POST"])
 	def api_simegg():
@@ -76937,6 +76997,9 @@ def smalltv_routes(app, reply, body):
 		r=egg_post(body())
 		code=r.pop("code",None)
 		return reply(r,code)if code else reply(r)
+
+
+ROUTE_HOOKS.append(_639z_routes)
 
 
 EGG_JS = _zd('639z_sim_ei/EGG_JS', "")
@@ -77689,11 +77752,7 @@ def _pf_639zb(out, active, page):
 PAGE_FILTERS.append(_pf_639zb)
 
 
-_smalltv_routes_639zb = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zb(app,reply,body)
+def _639zb_routes(app, reply, body):
 	from flask import request as _rq
 
 	@app.route("/api/ui_sync",methods=["GET","POST"])
@@ -77711,6 +77770,9 @@ def smalltv_routes(app, reply, body):
 				return reply({"ok":ui_update_mw(ui_ver_pair()["sim"],"web")})
 			return reply({"ok":False,"error":"unknown"})
 		return reply(ui_sync_info(_rq.args.get("lang")))
+
+
+ROUTE_HOOKS.append(_639zb_routes)
 
 
 
@@ -79144,11 +79206,7 @@ if _HPR_DEV in WEB_PAGE:
 								+");</script></body>",1)
 
 
-_smalltv_routes_hpr_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_hpr_base(app,reply,body)
+def _639zu_routes(app, reply, body):
 	from flask import Response,g
 
 	def _darf():
@@ -79182,6 +79240,9 @@ def smalltv_routes(app, reply, body):
 		if not b_:
 			return Response("no picture",404,headers={"Cache-Control":"no-store"})
 		return Response(b_,mimetype="image/png",headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"})
+
+
+ROUTE_HOOKS.append(_639zu_routes)
 
 
 
@@ -80363,11 +80424,7 @@ def wk_zones_save(c, zones, head=None):
 	return key,zs
 
 
-_smalltv_routes_639zw = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zw(app,reply,body)
+def _639zw_routes(app, reply, body):
 	from flask import Response,request
 
 	@app.route("/api/wache")
@@ -80400,6 +80457,9 @@ def smalltv_routes(app, reply, body):
 			f=cv2.resize(f,(960,int(f.shape[0]*960/f.shape[1])),interpolation=cv2.INTER_AREA)
 		ok,buf=cv2.imencode(".jpg",f,[cv2.IMWRITE_JPEG_QUALITY,85])
 		return Response(buf.tobytes(),mimetype="image/jpeg",headers={"Cache-Control":"no-store"})
+
+
+ROUTE_HOOKS.append(_639zw_routes)
 
 
 def wk_raw(c, wait=0.0):
@@ -81879,11 +81939,7 @@ def fp_state():
 
 
 
-_smalltv_routes_639zy = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zy(app,reply,body)
+def _639zy_routes(app, reply, body):
 	from flask import Response,request
 	import html as _html
 
@@ -81950,6 +82006,9 @@ def smalltv_routes(app, reply, body):
 		return Response(_ALX_PAGE%("🏠 "+_html.escape(tr("Picture of the message")),"","".join(parts)
 									 +'<p><a href="/recordings" style="color:#8ab4f8">'+_html.escape(tr("Recordings"))+"</a></p>"),
 						mimetype="text/html",headers={"Cache-Control":"no-store"})
+
+
+ROUTE_HOOKS.append(_639zy_routes)
 
 
 
@@ -83118,12 +83177,11 @@ def prof_routes(app, reply, body):
 		return reply(prof_state(d.get("lang")))
 
 
-_smalltv_routes_op_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_op_base(app,reply,body)
+def _639zz_routes(app, reply, body):
 	prof_routes(app,reply,body)
+
+
+ROUTE_HOOKS.append(_639zz_routes)
 
 
 
@@ -84561,11 +84619,7 @@ def text_choice_pairs(key):
 
 
 
-_smalltv_routes_639zzb = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zzb(app,reply,body)
+def _639zzb_routes(app, reply, body):
 	from flask import Response,request,send_file
 
 	@app.route("/api/piper",methods=["GET","POST"])
@@ -84599,6 +84653,9 @@ def smalltv_routes(app, reply, body):
 		if not p_ or not os.path.isfile(p_):
 			return Response("not found",404)
 		return send_file(p_,mimetype="audio/wav",max_age=3600)
+
+
+ROUTE_HOOKS.append(_639zzb_routes)
 
 
 
@@ -86249,11 +86306,7 @@ def tausch_guest_list(folder=""):
 	return out
 
 
-_smalltv_routes_639zzc = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zzc(app,reply,body)
+def _639zzc_routes(app, reply, body):
 	from flask import Response,request,g
 
 	def size_guard():
@@ -86492,6 +86545,9 @@ def smalltv_routes(app, reply, body):
 		if not guest_gate(token):
 			return Response("not found",404)
 		return thumb(fid,True,None)
+
+
+ROUTE_HOOKS.append(_639zzc_routes)
 
 
 
@@ -87777,11 +87833,7 @@ def tausch_guest_list(folder=""):
 	return out
 
 
-_smalltv_routes_639zzd = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zzd(app,reply,body)
+def _639zzd_routes(app, reply, body):
 	from flask import request,g
 
 	def answer(fid,who,L,action,rate_key):
@@ -87818,6 +87870,9 @@ def smalltv_routes(app, reply, body):
 		if not tausch_rate("guest|"+(request.remote_addr or "?"),"g",2000):
 			return reply({"ok":False},404)
 		return answer(fid,None,L,act,"guest|"+(request.remote_addr or "?"))
+
+
+ROUTE_HOOKS.append(_639zzd_routes)
 
 
 
@@ -88886,11 +88941,7 @@ TOOLS_PAGE = (TOOLS_PAGE.replace('im.src = "/games/" + x.dir + "/" + s_;', 'im.s
 
 
 
-_smalltv_routes_639zzh = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zzh(app,reply,body)
+def _639zzh_routes(app, reply, body):
 	from flask import Response,request
 	import hmac
 
@@ -88918,6 +88969,9 @@ def smalltv_routes(app, reply, body):
 		if not(party_on()and hmac.compare_digest(str(PARTY.get("key")or ""),key)):
 			return Response("closed",404,mimetype="text/plain")
 		return send(game)
+
+
+ROUTE_HOOKS.append(_639zzh_routes)
 
 
 
@@ -89334,12 +89388,11 @@ def kw_routes(app):
 		return Response(gen(),mimetype="multipart/x-mixed-replace; boundary=frame",headers={"Cache-Control":"no-store"})
 
 
-_smalltv_routes_639zzi = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zzi(app,reply,body)
+def _639zzi_routes(app, reply, body):
 	kw_routes(app)
+
+
+ROUTE_HOOKS.append(_639zzi_routes)
 
 
 _cams_status_kw = cams_status
@@ -90825,12 +90878,7 @@ def qrk_admin_ok(g_):
 	return getattr(g_,"role","admin")=="admin"and not getattr(g_,"appkey",None)
 
 
-_smalltv_routes_qrk = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_qrk(app,reply,body)
+def _639zzp_routes(app, reply, body):
 	from flask import Response,request,g
 	qrk_start()
 
@@ -90927,6 +90975,9 @@ def smalltv_routes(app, reply, body):
 		size=request.args.get("size")if request.args.get("size")in QRK_SIZES else "card"
 		return Response(qrk_print_page(c,size,request.args.get("lang")or CFG.get("lang"),request.args.get("p")=="1"),
 						mimetype="text/html",headers={"Cache-Control":"no-store"})
+
+
+ROUTE_HOOKS.append(_639zzp_routes)
 
 
 QRK_PAGE = _zd('639zzp_qr_karten/QRK_PAGE', ZD_PAGE)
@@ -92415,12 +92466,7 @@ def alm_bilder(title):
 
 
 _ALM_BILD_CACHE = {}
-_smalltv_routes_639zzt = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zzt(app,reply,body)
+def _639zzt_routes(app, reply, body):
 	from flask import request
 
 	@app.route("/almanach/bilder")
@@ -92472,6 +92518,9 @@ def smalltv_routes(app, reply, body):
 			return reply({"ok":False,"msg":"Die SOS-Lampe lässt sich nur im WLAN von MoveEye starten.","sos":alm_sos_state()},403)
 		ok_,msg=alm_sos_set(start,who,guest)
 		return reply({"ok":ok_,"msg":msg,"sos":alm_sos_state()},200 if ok_ else(409 if msg.startswith("keine")else 429))
+
+
+ROUTE_HOOKS.append(_639zzt_routes)
 
 
 def alm_merge():
@@ -94537,12 +94586,7 @@ def morse_do(d, who, role="admin", appkey=None, pin=None, pin_checked=False, lan
 
 
 
-_smalltv_routes_morse = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_morse(app,reply,body)
+def _639zzz_routes(app, reply, body):
 	from flask import Response,request,g
 
 	def nope():
@@ -94566,6 +94610,9 @@ def smalltv_routes(app, reply, body):
 		if n is not None:
 			return n
 		return Response(render_page(MORSE_PAGE,"more"),mimetype="text/html",headers={"Cache-Control":"no-store"})
+
+
+ROUTE_HOOKS.append(_639zzz_routes)
 
 
 
@@ -96178,12 +96225,8 @@ def funk_page(variant="mw", lang=None, https_port=None):
 	return p
 
 
-_smalltv_routes_funk = smalltv_routes
 
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_funk(app,reply,body)
+def _639zzzf_routes(app, reply, body):
 	from flask import Response,request,g
 
 	def nope():
@@ -96228,6 +96271,9 @@ def smalltv_routes(app, reply, body):
 			return reply({"ok":False,"error":tr_err("the file is too big",L)},413)
 		found,err=funk_audio_read(request.get_data(cache=False),L)
 		return reply({"ok":not err,"error":tr_err(err,L)if err else None,"found":found,"state":morse_state(L)},400 if err else 200)
+
+
+ROUTE_HOOKS.append(_639zzzf_routes)
 
 
 _HX_FUNK = _zd_hxk('639zzzf_funk/HX_FUNK', [
@@ -96961,11 +97007,7 @@ def fav_catalog():
 			"ic":dict(globals().get("TK_SUB_ICONS")or{})}
 
 
-_smalltv_routes_fav = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_fav(app,reply,body)
+def _639zzzi_favoriten_routes(app, reply, body):
 	from flask import Response,request,g as g_
 
 	@app.route("/fav")
@@ -96986,6 +97028,9 @@ def smalltv_routes(app, reply, body):
 			d=body()
 			return reply({"ok":True,"items":fav_set(user,d.get("items")),"user":user})
 		return reply({"ok":True,"items":fav_get(user),"user":user})
+
+
+ROUTE_HOOKS.append(_639zzzi_favoriten_routes)
 
 
 def fav_game(gm):
@@ -98450,11 +98495,7 @@ def lupe_aim(box, who_panel, lang):
 
 
 
-_smalltv_routes_639zzzl = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zzzl(app,reply,body)
+def _639zzzl_routes(app, reply, body):
 	from flask import Response,request,g
 
 	def crop_reply(a,key,cam,L):
@@ -98538,6 +98579,9 @@ def smalltv_routes(app, reply, body):
 		except Exception:
 			pass
 		return resp
+
+
+ROUTE_HOOKS.append(_639zzzl_routes)
 
 
 
@@ -99462,11 +99506,7 @@ def servo_client_state(request, lang=None):
 
 
 
-_smalltv_routes_tp = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_tp(app,reply,body)
+def _639zzzt_routes(app, reply, body):
 	from flask import request,g
 
 	@app.before_request
@@ -99493,6 +99533,9 @@ def smalltv_routes(app, reply, body):
 		who=servo_client(request,d)[1]
 		ok,err=tp_set(bool(d.get("on")),(user+" · "if user and user not in who else "")+who)
 		return reply(dict(tp_state(L),ok=ok,error=tr(err,L)if err else None),200 if ok else 409)
+
+
+ROUTE_HOOKS.append(_639zzzt_routes)
 
 
 
@@ -100429,11 +100472,7 @@ ThermalCam.overlay = _glut_overlay
 
 
 
-_smalltv_routes_glut = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_glut(app,reply,body)
+def _639zzzw_routes(app, reply, body):
 	from flask import Response,request
 
 	@app.route("/api/glut",methods=["GET","POST"])
@@ -100470,6 +100509,9 @@ def smalltv_routes(app, reply, body):
 		if not j:
 			return reply({"ok":False},404)
 		return Response(j,mimetype="image/jpeg",headers={"Cache-Control":"private, no-store"})
+
+
+ROUTE_HOOKS.append(_639zzzw_routes)
 
 
 
@@ -101118,12 +101160,7 @@ def zf_state(lang=None):
 
 
 
-_smalltv_routes_639zzzz = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zzzz(app,reply,body)
+def _639zzzz_routes(app, reply, body):
 	from flask import Response,request,g
 
 	def admin():
@@ -101165,6 +101202,9 @@ def smalltv_routes(app, reply, body):
 			return reply({"ok":False,"msg":"box: x,y,w,h 0..1"},400)
 		r=zf_when(str(request.args.get("f")or ""),b,str(request.args.get("g")or ""))
 		return reply(r,200 if r.get("ok")else 404)
+
+
+ROUTE_HOOKS.append(_639zzzz_routes)
 
 
 
@@ -103020,12 +103060,7 @@ class _RadioBrStream:
 
 
 
-_smalltv_routes_radio = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_radio(app,reply,body)
+def _639zzzzd_routes(app, reply, body):
 	from flask import Response,request,g
 
 	def who_():
@@ -103063,6 +103098,9 @@ def smalltv_routes(app, reply, body):
 	@app.route("/radio")
 	def radio_page():
 		return Response(render_page(RADIO_PAGE,"more"),mimetype="text/html",headers={"Cache-Control":"no-store"})
+
+
+ROUTE_HOOKS.append(_639zzzzd_routes)
 
 
 
@@ -105571,11 +105609,7 @@ def _pf_rk(out, active, page):
 PAGE_FILTERS.append(_pf_rk)
 
 
-_smalltv_routes_639zzzzr = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_639zzzzr(app,reply,body)
+def _639zzzzr_routes(app, reply, body):
 	from flask import request,Response,g
 
 	@app.route("/rk/io.js")
@@ -105600,6 +105634,9 @@ def smalltv_routes(app, reply, body):
 			return reply({"ok":False,"error":tr("Too many uploads in a short time - wait a few minutes.",L)},429)
 		ok,err,res=rk_save_export(app,request,g,d,L)
 		return reply(dict(res,ok=ok,error=err or None),200 if ok else 400)
+
+
+ROUTE_HOOKS.append(_639zzzzr_routes)
 
 
 RK_IO_JS = _zd('639zzzzr_rucksack_io/RK_IO_JS', "")
@@ -106785,12 +106822,7 @@ def vl_do(who, d, lang=None, role="admin", perms=None):
 
 
 
-_smalltv_routes_vl = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_vl(app,reply,body)
+def _639zzzzv_vorlesen_routes(app, reply, body):
 	from flask import Response,request,g,send_file
 
 	def ctx():
@@ -106881,6 +106913,9 @@ def smalltv_routes(app, reply, body):
 		if not p_:
 			return reply({"ok":False,"error":tr("no preview for this file",L)},404)
 		return _tz_send(p_,"image/jpeg",False,cache="private, max-age=600")
+
+
+ROUTE_HOOKS.append(_639zzzzv_vorlesen_routes)
 
 
 _tausch_page_html_vl = tausch_page_html
@@ -107266,12 +107301,7 @@ def alm_vl_info(i, lang, ui):
 	return d
 
 
-_smalltv_routes_almvl = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_almvl(app,reply,body)
+def _639zzzzv_vorlesen_almanach_routes(app, reply, body):
 	from flask import request,send_file
 
 	def args():
@@ -107308,6 +107338,9 @@ def smalltv_routes(app, reply, body):
 		r.headers["X-Content-Type-Options"]="nosniff"
 		r.headers["Cross-Origin-Resource-Policy"]="same-origin"
 		return r
+
+
+ROUTE_HOOKS.append(_639zzzzv_vorlesen_almanach_routes)
 
 
 
@@ -111858,12 +111891,7 @@ def role_allows(role, path, method, d, perms=None):
 	return _role_allows_pdf(role,path,method,d,perms)
 
 
-_smalltv_routes_pdf = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_pdf(app,reply,body)
+def _639zzzzzzzp_routes(app, reply, body):
 	from flask import request,g
 
 	@app.route("/api/pdf_tools",methods=["GET","POST"])
@@ -111882,6 +111910,9 @@ def smalltv_routes(app, reply, body):
 	if not PDFT["auto"]and(os.environ.get("MW_TEST_PDF_AUTO")or _is_pi())and not pdf_on_host():
 		PDFT["auto"]=True
 		threading.Thread(target=_pdf_auto_worker,daemon=True,name="pdf-auto").start()
+
+
+ROUTE_HOOKS.append(_639zzzzzzzp_routes)
 
 
 
@@ -112325,7 +112356,8 @@ def _statusbox_waiter():
 			return
 
 
-threading.Thread(target=_statusbox_waiter, daemon=True, name="statusbox-wait").start()
+if not SELFTEST_MODE:
+	threading.Thread(target=_statusbox_waiter,daemon=True,name="statusbox-wait").start()
 
 
 def statusbox_raise_poll(root):
@@ -113464,12 +113496,7 @@ def role_allows(role, path, method, d, perms=None):
 	return _role_allows_dk(role,path,method,d,perms)
 
 
-_smalltv_routes_dk = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_dk(app,reply,body)
+def _639zzzzzzzt_entwickler_kopie_routes(app, reply, body):
 	from flask import request,g
 
 	@app.route("/api/devcopy",methods=["GET","POST"])
@@ -113496,6 +113523,9 @@ def smalltv_routes(app, reply, body):
 	if not DK["auto"]and not dk_on_host()and(os.environ.get("MW_TEST_DEVCOPY_AUTO")or _is_pi()or os.path.isdir(os.path.join(dk_check_dir()[0]or "/nix",".git"))):
 		DK["auto"]=True
 		threading.Thread(target=_dk_auto_worker,daemon=True,name="devcopy-auto").start()
+
+
+ROUTE_HOOKS.append(_639zzzzzzzt_entwickler_kopie_routes)
 
 
 
@@ -114425,12 +114455,7 @@ def role_allows(role, path, method, d, perms=None):
 	return _role_allows_tsc(role,path,method,d,perms)
 
 
-_smalltv_routes_tsc = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_tsc(app,reply,body)
+def _639zzzzzzzt_tailscale_zert_routes(app, reply, body):
 	from flask import request,g
 
 	@app.route("/api/ts_cert",methods=["GET","POST"])
@@ -114447,6 +114472,9 @@ def smalltv_routes(app, reply, body):
 	if not TSC["auto"]and tsc_on()and not os.environ.get("MW_NO_TS_CERT"):
 		TSC["auto"]=True
 		threading.Thread(target=_tsc_worker,daemon=True,name="ts-cert-auto").start()
+
+
+ROUTE_HOOKS.append(_639zzzzzzzt_tailscale_zert_routes)
 
 
 
@@ -115666,14 +115694,9 @@ def role_allows(role, path, method, d, perms=None):
 	return _role_allows_tv(role,path,method,d,perms)
 
 
-_smalltv_routes_tv = smalltv_routes
 TESTV_CHILD_BLOCK = ("/api/update", "/api/autostart", "/api/devcopy", "/api/testversion", "/api/homepage", "/api/tunnel", "/api/storage",
 				  "/api/usb", "/api/helper", "/api/fleet", "/api/settings/import", "/api/simintern", "/api/fehler/fix")
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_tv(app,reply,body)
+def _639zzzzzzzu_routes(app, reply, body):
 	from flask import request,g
 
 	def admin_only(L):
@@ -115731,6 +115754,9 @@ def smalltv_routes(app, reply, body):
 		testv_after_start()
 	except Exception as e:
 		log_event("sys","Test version: "+e.__class__.__name__)
+
+
+ROUTE_HOOKS.append(_639zzzzzzzu_routes)
 
 
 _load_settings_tv = load_settings
@@ -117120,12 +117146,7 @@ def role_allows(role, path, method, d, perms=None):
 	return _role_allows_vh(role,path,method,d,perms)
 
 
-_smalltv_routes_vh = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_vh(app,reply,body)
+def _639zzzzzzzzv_routes(app, reply, body):
 	from flask import request,g
 
 	@app.route("/api/videos",methods=["GET","POST"])
@@ -117142,6 +117163,9 @@ def smalltv_routes(app, reply, body):
 	if not VH["auto"]and not vh_host():
 		VH["auto"]=True
 		threading.Thread(target=_vh_auto_worker,daemon=True,name="videos-auto").start()
+
+
+ROUTE_HOOKS.append(_639zzzzzzzzv_routes)
 
 
 
@@ -117899,12 +117923,7 @@ def role_allows(role, path, method, d, perms=None):
 	return _role_allows_rest(role,path,method,d,perms)
 
 
-_smalltv_routes_rest = smalltv_routes
-
-
-
-def smalltv_routes(app, reply, body):
-	_smalltv_routes_rest(app,reply,body)
+def _639zzzzzzzzzzr_routes(app, reply, body):
 	from flask import request,g
 
 	@app.route("/api/rest",methods=["GET","POST"])
@@ -117919,6 +117938,9 @@ def smalltv_routes(app, reply, body):
 			st.update(ok=ok,error=tr_err(err,L)if err else None)
 			return reply(st,200 if ok else 400)
 		return reply(rest_state())
+
+
+ROUTE_HOOKS.append(_639zzzzzzzzzzr_routes)
 
 
 RUHE_JS = _zd('639zzzzzzzzzzr_ruhemodus/RUHE_JS', "")

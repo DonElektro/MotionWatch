@@ -1183,12 +1183,7 @@ TZ_ACTIONS.update({"move": dm_move, "undo_move": dm_undo_move, "copy": dm_copy, 
                    "untrash": dm_restore, "purge": dm_purge_act, "empty": dm_empty, "trash_list": dm_trash_list, "info": dm_info,
                    "zip": dm_zip_prep})
 
-_smalltv_routes_dm = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                      # + 639zzzzzzzt: GET /tausch/zip/<tok> (the ZIP of a selection, streamed)
-    _smalltv_routes_dm(app, reply, body)
+def _639zzzzzzzt_dateimanager_routes(app, reply, body):    # + 639zzzzzzzt: GET /tausch/zip/<tok> (the ZIP of a selection, streamed)
     from flask import Response, g, request
     from urllib.parse import quote as _q
 
@@ -1215,6 +1210,9 @@ def smalltv_routes(app, reply, body):                      # + 639zzzzzzzt: GET 
         r.headers["Content-Security-Policy"] = "sandbox; default-src 'none'"
         r.headers["Cache-Control"] = "no-store"
         return r
+
+
+ROUTE_HOOKS.append(_639zzzzzzzt_dateimanager_routes)      # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the page /tausch: the file manager (script after the page of 639zzc; hooks window.TZFM / window.TZAPI) ------------------------

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 550: Web: der Server (alle Adressen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/routen_gleich_test.py, werkzeuge/web_rauchtest.py
+#@ Entscheide: Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»); Routen über die Liste ROUTE_HOOKS statt Hüllen (Phase 2, P8a)
 _GZ_CACHE = {}                         # 2.98.40: gzip of the big pages (blake2b of the page -> gzip)
 # Status-Anzeige / Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»): the running servers, so the
 # watchdog (145) can start ONLY the web page afresh - camera, alarm and protection keep running.
@@ -66,6 +72,13 @@ def web_serve(which, bind, port, app, ctx=None, srv=None):
             srv.server_close()
         except Exception:
             pass
+
+
+# Phase 2 (P8a, 4.72.0): later parts add their web routes with ROUTE_HOOKS.append(fn) - fn(app, reply, body) - instead of wrapping
+# smalltv_routes. WebStream.start calls every entry once, in part order (= the order of the former wrappers), at the place where
+# smalltv_routes was called (the url_map stays the same: werkzeuge/routen_gleich_test.py). Parts in a «…_PY» literal append when
+# zd_exec runs them (at their place in the file); without the data zip they are missing as before.
+ROUTE_HOOKS = []
 
 
 class WebStream:
@@ -1424,7 +1437,8 @@ class WebStream:
         alx_routes(app, watch, reply, body)                # 2.98.13: push buttons /na/, «What was it?» (066)
         sx_routes(app, watch, reply, body)                 # night view / screen reader script, «holiday over», error pages (578)
         fbx_routes(app, watch, reply, body)                # 2.98.33: feedback from every page, «About MoveEye» (584)
-        smalltv_routes(app, reply, body)                   # extra display GeekMagic SmallTV: /api/smalltv (552)
+        for _hook in list(ROUTE_HOOKS):                    # Phase 2 (P8a): the routes of later parts, in part order - first the
+            _hook(app, reply, body)                        # SmallTV display (552), then 599c … (was a chain of wrappers of smalltv_routes)
         appkey_routes(app, reply, body)                    # app keys, security check in Settings → Security (573)
         place_routes(app, watch, reply, body)              # 2.98.30: «Platz einrichten» /place, field of view per camera (537)
         fixp_routes(app, reply, body)                      # real-erk-e1: still «person» = thing, card «ignorieren?» /api/fixp (418)

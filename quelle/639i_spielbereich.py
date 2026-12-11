@@ -373,11 +373,7 @@ def play_page():
             .replace("/*BLINKI*/", bk.replace("</", "<\\/"), 1))
 
 
-_smalltv_routes_play_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639i: /play and /api/play (550 calls smalltv_routes once)
-    _smalltv_routes_play_base(app, reply, body)
+def _639i_routes(app, reply, body):                       # + 639i: /play and /api/play (550 calls ROUTE_HOOKS once)
     from flask import request, Response
 
     @app.route("/play")
@@ -406,6 +402,9 @@ def smalltv_routes(app, reply, body):                     # + 639i: /play and /a
         if not b_:
             return Response("no picture", 404)
         return Response(b_, mimetype="image/jpeg", headers={"Cache-Control": "max-age=120"})
+
+
+ROUTE_HOOKS.append(_639i_routes)                          # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the window: the same tab «Spielen» --------------------------------------------------------------------------------

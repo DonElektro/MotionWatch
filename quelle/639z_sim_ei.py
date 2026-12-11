@@ -54,11 +54,7 @@ def egg_post(d):
     return {"ok": bool(r.get("ok")), "error": r.get("error")}
 
 
-_smalltv_routes_egg_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639z: /api/simegg (550 calls smalltv_routes once)
-    _smalltv_routes_egg_base(app, reply, body)
+def _639z_routes(app, reply, body):                       # + 639z: /api/simegg (550 calls ROUTE_HOOKS once)
 
     @app.route("/api/simegg", methods=["GET", "POST"])
     def api_simegg():
@@ -68,6 +64,9 @@ def smalltv_routes(app, reply, body):                     # + 639z: /api/simegg 
         r = egg_post(body())
         code = r.pop("code", None)
         return reply(r, code) if code else reply(r)
+
+
+ROUTE_HOOKS.append(_639z_routes)                          # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 EGG_JS = r"""<script>

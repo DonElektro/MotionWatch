@@ -134,7 +134,8 @@ def points_week_loop():
             log_event("sys", f"Points: {e}"[:120])
 
 
-threading.Thread(target=points_week_loop, daemon=True, name="points").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=points_week_loop, daemon=True, name="points").start()
 
 
 # ---- 2.98.2: false alarms from the games of the simulator ---------------------------------------------------------------
@@ -351,7 +352,8 @@ def weekcheck_loop():
             log_event("sys", f"Weekly check: {e}"[:150])
 
 
-threading.Thread(target=weekcheck_loop, daemon=True, name="weekcheck").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=weekcheck_loop, daemon=True, name="weekcheck").start()
 
 
 def blind_game_pts():

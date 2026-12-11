@@ -434,12 +434,7 @@ def mz_admin(g_):
     return getattr(g_, "role", "admin") == "admin" and not getattr(g_, "appkey", None) and not CFG.get("lock_on")
 
 
-_smalltv_routes_mz = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                      # + 639zzzzzzzzz: /api/zentral (only the administrator)
-    _smalltv_routes_mz(app, reply, body)
+def _639zzzzzzzzz_routes(app, reply, body):                # + 639zzzzzzzzz: /api/zentral (only the administrator)
     from flask import request, g
 
     @app.route("/api/zentral", methods=["GET", "POST"])
@@ -458,6 +453,9 @@ def smalltv_routes(app, reply, body):                      # + 639zzzzzzzzz: /ap
                 v.update(ok=False, error=tr_err(err, L) if "tr_err" in globals() else tr(err, L))
             return reply(v, 200 if ok_ else 400)
         return reply(mz_view(L))
+
+
+ROUTE_HOOKS.append(_639zzzzzzzzz_routes)                  # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the settings page: the sub-sections, the cards; the «⚙ Einstellungen» link on the old pages -------------------------------------

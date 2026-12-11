@@ -21,6 +21,12 @@ text_choice_pairs, tools_state / tools_cfg und _tunea_autotune_base zusammengef�
 Teil-Reihenfolge; `werkzeuge/seiten_gleich_test.py` ist rot bei einer neuen Hülle). Einstellungs-Listen (TOGGLES, SLIDERS, TEXTS) nicht in späteren Teilen umbauen, sondern
 den Eintrag dort ändern, wo er steht.
 
+**Listen zum Eintragen statt Hüllen** (Phase 2, ab 4.72.0): neue Web-Adressen eines Teils kommen in eine eigene Funktion
+`def _<teil>_routes(app, reply, body): …` und werden mit `ROUTE_HOOKS.append(_<teil>_routes)` eingetragen (Liste in Teil 550,
+`WebStream.start` ruft alle Einträge in Teil-Reihenfolge auf) – keine Hülle um `smalltv_routes` mehr (das ist nur noch der
+SmallTV, 552, erster Eintrag). Die ganze Liste in Reihenfolge: `LANDKARTE.md` «Listen zum Eintragen». Gleichheit der Flask-Tabelle
+prüft `werkzeuge/routen_gleich_test.py` (Stand `werkzeuge/routen_stand.json`, neue Adressen erlaubt, keine darf fehlen).
+
 **Zusatzdatei** (ab dem Paket «MoveEye-Datei verkleinern», 31.10.2026): beim Bauen kommen die grossen Literale (ab 4 KB:
 Web-Seiten, JavaScript, Bilder als base64, Übersetzungen fr/it/rm, ältere Änderungen) in `moveeye_daten_X_Y_Z.zip`; in der
 grossen Datei steht an ihrer Stelle `_zd("<teil>/<name>", <Ersatz>)`. Hier in `quelle/` ändert sich nichts – Texte und Seiten

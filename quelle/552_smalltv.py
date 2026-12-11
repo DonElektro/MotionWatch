@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 552: Zusatz-Bildschirm GeekMagic SmallTV Ultra (Status, Alarmbild, Spiel-Anzeige, Nacht dunkel + rot, mehrere Bildschirme, Suche im Netz, virtueller SmallTV des Simulators). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: smalltv_routes() (erster Eintrag in ROUTE_HOOKS), StvDev, stv_alarm(), stv_render_status()
+#@ Überschreibt: alarm_ctx_note (066), msglog_add (065), simvals_take (285), species_update (180)
+#@ Startet: –
+#@ Tests: werkzeuge/smalltv_test.py, smalltv_selftest, werkzeuge/routen_gleich_test.py
+#@ Entscheide: SmallTV-Anzeige (Plan Besitzer 30.10.2026, docs/SmallTV_Anzeige_Plan.md)
 # ----------------------------------------------------------------------------
 # Plan Besitzer 30.10.2026 (docs/SmallTV_Anzeige_Plan.md). Gerät: GeekMagic SmallTV Ultra, Firmware Ultra-V9.0.40, 240×240,
 # ESP8266, HTTP ohne Passwort. Was MoveEye zeigt (pro Bildschirm wählbar):
@@ -1012,7 +1018,7 @@ def stv_img(sid):
 
 
 def smalltv_routes(app, reply, body):
-    """the addresses (called once by the web server, 550)"""
+    """the addresses of the SmallTV display (an entry in ROUTE_HOOKS, called once by the web server, 550)"""
     from flask import request, g, Response
     stv_start()                                        # the manager thread (does nothing without displays)
 
@@ -1048,6 +1054,9 @@ def smalltv_routes(app, reply, body):
         if not b:
             return Response(b"", status=404)
         return Response(b, mimetype="image/gif" if b[:4] == b"GIF8" else "image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(smalltv_routes)                        # Phase 2 (P8a): the first entry - the SmallTV display (550 calls the list)
 
 
 # ---- the web page: Settings → Devices & sensors → «Extra display (SmallTV)» (530 calls stvPanel) --------------------------

@@ -978,11 +978,7 @@ def gl_phase_text(s, lang=None):
 
 
 # ---- web: /api/gaeste (administrator only: a new address) ------------------------------------------------------------------------------
-_smalltv_routes_gl = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzzzzg
-    _smalltv_routes_gl(app, reply, body)
+def _639zzzzzg_routes(app, reply, body):                  # + 639zzzzzg
     from flask import request
 
     @app.route("/api/gaeste", methods=["GET", "POST"])
@@ -1004,6 +1000,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzzzg
             return reply({"ok": False, "msg": "unknown action"}, 400)
         s = gl_state(L); s["text"] = gl_phase_text(s, L)
         return reply({"ok": ok, "msg": tr(msg, L) if msg else "", "gl": s}, 200 if ok else 409)
+
+
+ROUTE_HOOKS.append(_639zzzzzg_routes)                     # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the settings: Einstellungen → Schutz → «Gäste erwartet» (web and window read the same lists) -----------------------------------

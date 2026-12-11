@@ -735,12 +735,7 @@ def ccf_view():                                                # + 639zzzzk_clau
 
 CCF_SET.update({k: ("bool",) for k in _CCZ_KEYS})
 
-_smalltv_routes_ccz = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_zzzzz_zeigen: /api/claude/form
-    _smalltv_routes_ccz(app, reply, body)
+def _639zzzzk_claude_zzzzz_zeigen_routes(app, reply, body):    # + 639zzzzk_claude_zzzzz_zeigen: /api/claude/form
     from flask import g
 
     @app.route("/api/claude/form", methods=["POST"])
@@ -761,6 +756,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         ccq_mark(cid, fid, keep)
         log_event("web", "Chat with Claude: question card answered (%s)" % fid)
         return reply({"ok": True, "job": cc_job_view(j), "cid": j["cid"], "convs": cc_list(), "q": txt, "ans": keep})
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_zzzzz_zeigen_routes)  # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # PAGE_FILTERS (P8b): früher Hülle um render_page

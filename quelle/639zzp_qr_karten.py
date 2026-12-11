@@ -966,12 +966,7 @@ def qrk_admin_ok(g_):
     return getattr(g_, "role", "admin") == "admin" and not getattr(g_, "appkey", None)
 
 
-_smalltv_routes_qrk = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzp: the workshop and its API (only the administrator)
-    _smalltv_routes_qrk(app, reply, body)
+def _639zzp_routes(app, reply, body):                     # + 639zzp: the workshop and its API (only the administrator)
     from flask import Response, request, g
     qrk_start()
 
@@ -1068,6 +1063,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzp: the worksh
         size = request.args.get("size") if request.args.get("size") in QRK_SIZES else "card"
         return Response(qrk_print_page(c, size, request.args.get("lang") or CFG.get("lang"), request.args.get("p") == "1"),
                         mimetype="text/html", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(_639zzp_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 QRK_PAGE = r"""<!doctype html>

@@ -232,7 +232,8 @@ def pruefen(g, tmp, mw, vorher):
     def adm():
         fg.role = "admin"; fg.appkey = None
     reply = lambda o, c=200: Response(json.dumps(o, default=str), status=c, mimetype="application/json")
-    g["smalltv_routes"](app, reply, lambda: request.get_json(force=True, silent=True) or {})
+    for fn in g["ROUTE_HOOKS"]:                                # 4.72.0 (P8a): all routes of the later parts, as WebStream.start
+        fn(app, reply, lambda: request.get_json(force=True, silent=True) or {})
     r = app.test_client().post("/api/claude/hush", json={"ahead": 1})
     ok(r.status_code == 200 and not PA["q"], "/api/claude/hush {ahead: 1}: Warteschlange leer (Handy-Stopp)")
 

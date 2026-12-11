@@ -496,11 +496,7 @@ def _pf_639zb(out, active, page):                            # + 639zb: the hint
 PAGE_FILTERS.append(_pf_639zb)
 
 
-_smalltv_routes_639zb = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zb: /api/ui_sync (GET: rev, values, version pair; POST: update)
-    _smalltv_routes_639zb(app, reply, body)
+def _639zb_routes(app, reply, body):                      # + 639zb: /api/ui_sync (GET: rev, values, version pair; POST: update)
     from flask import request as _rq
 
     @app.route("/api/ui_sync", methods=["GET", "POST"])
@@ -518,6 +514,9 @@ def smalltv_routes(app, reply, body):                     # + 639zb: /api/ui_syn
                 return reply({"ok": ui_update_mw(ui_ver_pair()["sim"], "web")})
             return reply({"ok": False, "error": "unknown"})
         return reply(ui_sync_info(_rq.args.get("lang")))
+
+
+ROUTE_HOOKS.append(_639zb_routes)                         # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the manual (HELP_PAGE of 540): one paragraph in «Tipps & Tricks», German and English (fr / it / rm: HELP_X falls back)

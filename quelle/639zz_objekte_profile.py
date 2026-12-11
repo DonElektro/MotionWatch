@@ -916,12 +916,11 @@ def prof_routes(app, reply, body):
         return reply(prof_state(d.get("lang")))
 
 
-_smalltv_routes_op_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zz: /api/profile (550 calls smalltv_routes once)
-    _smalltv_routes_op_base(app, reply, body)
+def _639zz_routes(app, reply, body):                      # + 639zz: /api/profile (550 calls ROUTE_HOOKS once)
     prof_routes(app, reply, body)
+
+
+ROUTE_HOOKS.append(_639zz_routes)                         # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- settings (web and window read the same lists) ------------------------------------------------------------------------

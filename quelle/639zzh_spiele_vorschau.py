@@ -56,11 +56,7 @@ TOOLS_PAGE = (TOOLS_PAGE.replace('im.src = "/games/" + x.dir + "/" + s_;', 'im.s
 
 
 # ---- routes -------------------------------------------------------------------------------------------------------------------------
-_smalltv_routes_639zzh = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzh
-    _smalltv_routes_639zzh(app, reply, body)
+def _639zzh_routes(app, reply, body):                     # + 639zzh
     from flask import Response, request
     import hmac
 
@@ -88,6 +84,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzh
         if not (party_on() and hmac.compare_digest(str(PARTY.get("key") or ""), key)):
             return Response("closed", 404, mimetype="text/plain")
         return send(game)
+
+
+ROUTE_HOOKS.append(_639zzh_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- self-test ------------------------------------------------------------------------------------------------------------------------

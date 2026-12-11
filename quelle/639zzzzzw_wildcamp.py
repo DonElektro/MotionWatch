@@ -530,12 +530,7 @@ def wc_state():
 
 # ---- web ------------------------------------------------------------------------------------------------------------------------------
 VIEW_POST.add("/api/karte/wildcamp/linie")                 # every signed-in user: the check of a route (nothing is stored)
-_smalltv_routes_639zzzzzw = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                     # + 639zzzzzw: /karte/wildcamp/<key>/…, /api/karte/wildcamp…
-    _smalltv_routes_639zzzzzw(app, reply, body)
+def _639zzzzzw_routes(app, reply, body):                  # + 639zzzzzw: /karte/wildcamp/<key>/…, /api/karte/wildcamp…
     from flask import Response, request
 
     def nope(code=404):
@@ -611,6 +606,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzzzw: /karte/
     def wc_berg_():
         b = wc_berg()
         return reply({"ok": True, "fc": b["fc"] if b else {"type": "FeatureCollection", "features": []}})
+
+
+ROUTE_HOOKS.append(_639zzzzzw_routes)                     # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------

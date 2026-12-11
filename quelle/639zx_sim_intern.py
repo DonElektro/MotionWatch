@@ -600,13 +600,12 @@ def simpi_routes(app, reply, body):
         return reply({"ok": False, "error": "unknown action"}, 400)
 
 
-_smalltv_routes_simpi_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zx: /api/simintern («Simulator intern» auf dem Pi)
-    _smalltv_routes_simpi_base(app, reply, body)
+def _639zx_routes(app, reply, body):                      # + 639zx: /api/simintern («Simulator intern» auf dem Pi)
     simpi_routes(app, reply, body)
     threading.Thread(target=lambda: (time.sleep(30), simpi_launcher_cleanup()), daemon=True, name="simpi-starter").start()
+
+
+ROUTE_HOOKS.append(_639zx_routes)                         # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- Alte Starter auf dem Pi aufräumen (Besitzer 07.11.2026, einmal pro MoveEye-Version: beim Start / nach einem Update) ----

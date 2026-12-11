@@ -117,4 +117,5 @@ def own_ai_auto_selftest():
     assert own_ai_not_worse({"sha256": "b" * 64, "metrics": {"map50": 0.5}}, {"sha256": "c" * 64})[0]   # old model without numbers
 
 
-threading.Thread(target=_own_ai_auto_loop, daemon=True, name="own-ai-auto").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=_own_ai_auto_loop, daemon=True, name="own-ai-auto").start()

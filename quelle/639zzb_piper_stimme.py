@@ -968,11 +968,7 @@ def text_choice_pairs(key):                               # + 639zzb: engine and
 
 
 # ---- web: /api/piper (state, load, cancel, delete, install, test), /api/tts_audio/<id>.wav (behind the password) -------------
-_smalltv_routes_639zzb = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzb
-    _smalltv_routes_639zzb(app, reply, body)
+def _639zzb_routes(app, reply, body):                     # + 639zzb
     from flask import Response, request, send_file
 
     @app.route("/api/piper", methods=["GET", "POST"])
@@ -1006,6 +1002,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzb
         if not p_ or not os.path.isfile(p_):
             return Response("not found", 404)
         return send_file(p_, mimetype="audio/wav", max_age=3600)
+
+
+ROUTE_HOOKS.append(_639zzb_routes)                        # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- translations (English key: Deutsch, Français, Italiano, Rumantsch) ----------------------------------------------------

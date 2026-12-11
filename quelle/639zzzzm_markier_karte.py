@@ -612,12 +612,7 @@ def walktest_draw(frame):                                    # + 639zzzzm: start
 
 
 # ---- the web: workshop section, API, print page -------------------------------------------------------------------------------------
-_smalltv_routes_mk = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                        # + 639zzzzm: /api/mk, card pictures, print page (administrator)
-    _smalltv_routes_mk(app, reply, body)
+def _639zzzzm_routes(app, reply, body):                      # + 639zzzzm: /api/mk, card pictures, print page (administrator)
     from flask import Response, request, g
     try:
         mk_start()
@@ -664,6 +659,9 @@ def smalltv_routes(app, reply, body):                        # + 639zzzzm: /api/
             return Response(mk_card_svg(c, a_.get("size"), L), mimetype="image/svg+xml", headers={"Cache-Control": "no-store",
                             "Content-Disposition": f'attachment; filename="moveeye_markier_{c["mid"]}_{c["id"]}.svg"'})
         return Response(mk_print_page(c, a_.get("size"), L), mimetype="text/html", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(_639zzzzm_routes)                      # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 MK_PRINT_HTML = r"""<!doctype html><html lang="{LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

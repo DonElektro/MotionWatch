@@ -107,11 +107,7 @@ def fav_catalog():
             "ic": dict(globals().get("TK_SUB_ICONS") or {})}         # the symbols of the topics (570) when the page has not built them
 
 
-_smalltv_routes_fav = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 639zzzi: /fav (the tab), /api/fav (GET / POST)
-    _smalltv_routes_fav(app, reply, body)
+def _639zzzi_favoriten_routes(app, reply, body):          # + 639zzzi: /fav (the tab), /api/fav (GET / POST)
     from flask import Response, request, g as g_
 
     @app.route("/fav")
@@ -132,6 +128,9 @@ def smalltv_routes(app, reply, body):                     # + 639zzzi: /fav (the
             d = body()
             return reply({"ok": True, "items": fav_set(user, d.get("items")), "user": user})
         return reply({"ok": True, "items": fav_get(user), "user": user})
+
+
+ROUTE_HOOKS.append(_639zzzi_favoriten_routes)             # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 def fav_game(gm):

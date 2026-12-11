@@ -1007,12 +1007,7 @@ def hs_pick(d):
     return True, ""
 
 
-_smalltv_routes_hs = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                      # + 639zzzzw_hp_selbst: /hp-selbst and /api/hp_selbst (administrator)
-    _smalltv_routes_hs(app, reply, body)
+def _639zzzzw_hp_selbst_routes(app, reply, body):          # + 639zzzzw_hp_selbst: /hp-selbst and /api/hp_selbst (administrator)
     from flask import Response, request, g
 
     @app.route("/api/hp_selbst", methods=["GET", "POST"])
@@ -1035,6 +1030,9 @@ def smalltv_routes(app, reply, body):                      # + 639zzzzw_hp_selbs
             _HS_DE, ensure_ascii=False).replace("</", "<\\/") + ");", 1), mimetype="text/html", headers={"Cache-Control": "no-store"})
 
     hs_start_worker()
+
+
+ROUTE_HOOKS.append(_639zzzzw_hp_selbst_routes)            # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 HS_MORE_ITEM = ('<a class="mi" href="/hp-selbst" id="m-hp-selbst"><i>🔄</i><span><b data-i18n="Homepage (host)">Homepage (host)</b>'

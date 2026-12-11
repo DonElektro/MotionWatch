@@ -1159,12 +1159,7 @@ def blinki_session_qr(card):
     return blinki_session_start("device", "", "device", CFG.get("lang"), str(card.get("name") or ""))
 
 
-_smalltv_routes_steuern = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_blinki_zzz_steuern: /api/ki/session, /api/ki/steuern, the pages
-    _smalltv_routes_steuern(app, reply, body)
+def _639zzzzk_blinki_zzz_steuern_routes(app, reply, body):     # + 639zzzzk_blinki_zzz_steuern: /api/ki/session, /api/ki/steuern, the pages
     from flask import Response, g, request
 
     def admin_():
@@ -1217,6 +1212,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_blin
         if not admin_():
             return Response("not allowed", 403)
         return Response(render_page(BKS_PAGE, "more"), mimetype="text/html", headers={"Cache-Control": "no-store"})
+
+
+ROUTE_HOOKS.append(_639zzzzk_blinki_zzz_steuern_routes)   # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # PAGE_FILTERS (P8b): früher Hülle um render_page

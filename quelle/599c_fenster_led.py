@@ -239,12 +239,11 @@ def led_routes(app, reply, body):
         return reply(led_api(d.get("lang")))
 
 
-_smalltv_routes_led_base = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                     # + 599c: /api/led (550 calls smalltv_routes once)
-    _smalltv_routes_led_base(app, reply, body)
+def _599c_routes(app, reply, body):                       # + 599c: /api/led (550 calls ROUTE_HOOKS once)
     led_routes(app, reply, body)
+
+
+ROUTE_HOOKS.append(_599c_routes)                          # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 LED_CSS = r"""

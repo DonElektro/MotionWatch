@@ -657,6 +657,8 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 4.73.0: Seiten über eine Filter-Liste statt Hüllen (Phase 2, P8b)
+  * 4.72.0: Routen über eine Liste statt Hüllen (Phase 2, P8a)
+  * 4.71.0: Selbsttest mit eigenem Datenordner (Phase 2, P5)
   * 4.70.1: Werkstatt: Gruppe «Kopfteile» / «Head parts» in MoveEye und Simulator gleich
   * 4.70.0: Push: Karte «Themen abonnieren» frischt sich nach Änderungen selbst auf, Warnung wenn in der ntfy-Adresse das Thema
   * 4.69.0: Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt

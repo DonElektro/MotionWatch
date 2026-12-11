@@ -148,12 +148,7 @@ def alm_vl_info(i, lang, ui):
     return d
 
 
-_smalltv_routes_almvl = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                        # + 639zzzzv_vorlesen_almanach: /almanach/vorlesen, /almanach/vorlesen/ton
-    _smalltv_routes_almvl(app, reply, body)
+def _639zzzzv_vorlesen_almanach_routes(app, reply, body):    # + 639zzzzv_vorlesen_almanach: /almanach/vorlesen, /almanach/vorlesen/ton
     from flask import request, send_file
 
     def args():
@@ -190,6 +185,9 @@ def smalltv_routes(app, reply, body):                        # + 639zzzzv_vorles
         r.headers["X-Content-Type-Options"] = "nosniff"
         r.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         return r
+
+
+ROUTE_HOOKS.append(_639zzzzv_vorlesen_almanach_routes)    # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- the page: the player of the backpack + a bar like .vl-dock (round ▶ / ⏸, ⏹ Stopp, loading, the voice) --------------------------

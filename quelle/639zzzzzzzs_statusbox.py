@@ -779,7 +779,8 @@ def _statusbox_waiter():
             return
 
 
-threading.Thread(target=_statusbox_waiter, daemon=True, name="statusbox-wait").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=_statusbox_waiter, daemon=True, name="statusbox-wait").start()
 
 
 def statusbox_raise_poll(root):

@@ -272,10 +272,11 @@ def main():
     # 4. web addresses ------------------------------------------------------------------------------------------------------------
     from flask import Flask, Response, request
     app = Flask("t")
-    g["_smalltv_routes_639zzb"] = lambda *x: None
     reply = lambda o, c=200: Response(json.dumps(o, default=str), status=c, mimetype="application/json")
     body = lambda: request.get_json(force=True, silent=True) or {}
-    g["smalltv_routes"](app, reply, body)
+    hk = g["ROUTE_HOOKS"]                                      # 4.72.0 (P8a): the routes from 639zzb on (the parts before: not needed)
+    for fn in hk[hk.index(g["_639zzb_routes"]):]:
+        fn(app, reply, body)
     c = app.test_client()
     rr = c.get(f"/api/tts_audio/{sid}.wav")
     ok(rr.status_code == 200 and rr.data[:4] == b"RIFF" and "audio/wav" in rr.content_type, f"/api/tts_audio/<id>.wav liefert die WAV ({len(rr.data)} B)")

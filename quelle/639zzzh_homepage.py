@@ -902,12 +902,7 @@ def hp_action(d, lang=None):
     return False, "unknown action"
 
 
-_smalltv_routes_hp = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                      # + 639zzzh: /homepage and /api/homepage (only the administrator)
-    _smalltv_routes_hp(app, reply, body)
+def _639zzzh_homepage_routes(app, reply, body):            # + 639zzzh: /homepage and /api/homepage (only the administrator)
     from flask import Response, request, g
 
     @app.route("/api/homepage", methods=["GET", "POST"])
@@ -935,6 +930,9 @@ def smalltv_routes(app, reply, body):                      # + 639zzzh: /homepag
     if not HP["run"]:
         HP["run"] = True
         threading.Thread(target=_hp_worker, daemon=True, name="homepage-auto").start()
+
+
+ROUTE_HOOKS.append(_639zzzh_homepage_routes)              # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 HP_MORE_ITEM = ('<a class="mi" href="/homepage" id="m-homepage"><i>🌐</i><span><b data-i18n="Homepage">Homepage</b>'

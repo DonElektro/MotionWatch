@@ -383,11 +383,7 @@ def cc_state():                                                # + 639zzzzk_clau
     return st
 
 
-_smalltv_routes_ccpf = smalltv_routes
-
-
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_zzzzzzz_profile: /api/claude/profile
-    _smalltv_routes_ccpf(app, reply, body)
+def _639zzzzk_claude_zzzzzzz_profile_routes(app, reply, body):  # + 639zzzzk_claude_zzzzzzz_profile: /api/claude/profile
     from flask import request, g
 
     @app.route("/api/claude/profile", methods=["GET", "POST"])
@@ -404,6 +400,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
                 return reply({"ok": False, "error": tr(err, L)}, 400)
             log_event("web", "Chat with Claude: profile «%s» chosen" % (ccpf_clean(d.get("name")) or "-"))
         return reply({"ok": True, "profiles": ccpf_view()})
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_zzzzzzz_profile_routes)  # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # ---- texts (Deutsch, Français, Italiano, Rumantsch) ---------------------------------------------------------------------------------

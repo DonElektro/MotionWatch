@@ -863,12 +863,7 @@ def ccf_view():                                                # + 639zzzzk_clau
 
 CCF_SET.update({k: ("bool",) for k in _CCB_KEYS})
 
-_smalltv_routes_ccb = smalltv_routes
-
-
-# wraps: smalltv_routes
-def smalltv_routes(app, reply, body):                          # + 639zzzzk_claude_zzzzzzz_rucksack: /api/claude/rucksack
-    _smalltv_routes_ccb(app, reply, body)
+def _639zzzzk_claude_zzzzzzz_rucksack_routes(app, reply, body):  # + 639zzzzk_claude_zzzzzzz_rucksack: /api/claude/rucksack
     from flask import g
 
     @app.route("/api/claude/rucksack", methods=["POST"])
@@ -884,6 +879,9 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         if out.get("msg"):
             out["msg"] = tr(out["msg"], L)
         return reply({"ok": not err and (ans.get("v") != "yes" or bool(ans.get("ok"))), "ans": out, "error": tr(err, L) if err else (out.get("msg") or None)})
+
+
+ROUTE_HOOKS.append(_639zzzzk_claude_zzzzzzz_rucksack_routes)  # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
 # PAGE_FILTERS (P8b): früher Hülle um render_page

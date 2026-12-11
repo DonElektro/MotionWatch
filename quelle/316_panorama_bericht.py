@@ -285,4 +285,5 @@ def _pano_loop():
             PANO["msg"] = str(e)[:100]
 
 
-threading.Thread(target=_pano_loop, daemon=True, name="panorama").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=_pano_loop, daemon=True, name="panorama").start()
