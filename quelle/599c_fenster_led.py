@@ -118,10 +118,8 @@ def _sens_used_gpios_led_free():
     return [g for g in order if g not in used]
 
 
-_text_choice_pairs_led_base = text_choice_pairs
-
-
-def text_choice_pairs(key):                               # + 599c: the choices of the status LED and the buttons
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_599c(key):                                       # + 599c: the choices of the status LED and the buttons
     extra = (TEXT_SPECS.get(key) or (None, None))[1]
     if extra == "led_colours":
         return [(c, tr(c)) for c in LED_COLOURS]
@@ -131,7 +129,10 @@ def text_choice_pairs(key):                               # + 599c: the choices 
         return [("cathode", tr("common cathode (–): the outputs give the colour")), ("anode", tr("common anode (+): the outputs pull to ground"))]
     if extra == "btn_gpio":
         return led_btn_gpio_pairs(key)
-    return _text_choice_pairs_led_base(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_599c)
 
 
 # CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations

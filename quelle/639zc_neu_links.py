@@ -42,14 +42,14 @@ _HX_NEWSLINKS = {
 }
 hx_register(_HX_NEWSLINKS)
 
-_text_choice_pairs_639zc = text_choice_pairs
-
-
-# wraps: text_choice_pairs
-def text_choice_pairs(key):                               # + 639zc: «Links zu Neuerungen»
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zc(key):                                      # + 639zc: «Links zu Neuerungen»
     if (TEXT_SPECS.get(key) or (None, None))[1] == "news_links":
         return [(k, tr(l)) for k, l in NEWS_LINK_MODES]
-    return _text_choice_pairs_639zc(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639zc)
 
 
 def news_links_selftest():

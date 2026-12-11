@@ -84,13 +84,14 @@ for _i, _x in enumerate(TEXTS):
 TOGGLES[:] = [x for x in TOGGLES if x[1] != "prealarm_photo"]
 TEXTS[:] = [x for x in TEXTS if x[1] != "notify_type"]          # TEXT_SPECS keeps it: set_text("notify_type") still works (guide)
 
-_text_choice_pairs_before_px = text_choice_pairs
-
-
-def text_choice_pairs(key):                                   # + push_level
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_579a(key):                                           # + push_level
     if TEXT_SPECS.get(key, (None, None))[1] == "push_levels":
         return [(k, tr(l)) for k, l in PUSH_LEVELS]
-    return _text_choice_pairs_before_px(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_579a)
 
 
 _set_text_before_px = set_text

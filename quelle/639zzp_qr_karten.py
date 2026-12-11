@@ -1350,15 +1350,15 @@ def set_cfg(key, value):                                     # + 639zzp (3.81.0)
     return r
 
 
-_text_choice_pairs_qrk = text_choice_pairs
-
-
-# wraps: text_choice_pairs
-def text_choice_pairs(key):                                  # + 639zzp: the feedback of a card
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zzp(key):                                        # + 639zzp: the feedback of a card
     ex = (TEXT_SPECS.get(key) or (None, None))[1]
     if ex == "qrk_feedback":
         return [("speak", tr("spoken «Understood»")), ("beep", tr("short sound")), ("off", tr("nothing"))]
-    return _text_choice_pairs_qrk(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639zzp)
 
 
 # the web group «Kameras & Kopf»: the section after «Zeitraffer»; its panel (state + link to the workshop)

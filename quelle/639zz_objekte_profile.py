@@ -970,10 +970,8 @@ SET_HELP.update({
 for _k in ("veh_moto", "veh_bike", "veh_truck"):
     SET_HELP[_k] = SET_HELP["veh_car"]
 
-_text_choice_pairs_op_base = text_choice_pairs
-
-
-def text_choice_pairs(key):                               # + 639zz: profiles, parcel zone, vehicle choices
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zz(key):                                      # + 639zz: profiles, parcel zone, vehicle choices
     extra = (TEXT_SPECS.get(key) or (None, None))[1]
     if extra == "det_profiles":
         return [("", PROF_NONE["icon"] + " " + tr(PROF_NONE["name"]))] + [(k, PROFILES[k]["icon"] + " " + tr(PROFILES[k]["name"])) for k in PROF_ORDER]
@@ -983,7 +981,10 @@ def text_choice_pairs(key):                               # + 639zz: profiles, p
         names = [str(z.get("name") or "").strip() for z in ZONES if z.get("mode") not in ("ignore", "privacy", "sleep", "line")]
         cur = str(CFG.get("obj_pkg_zone") or "")
         return [("", tr("any zone (without zones: the picture)"))] + [(n, n) for n in dict.fromkeys(names + ([cur] if cur else [])) if n]
-    return _text_choice_pairs_op_base(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639zz)
 
 
 _set_text_op_base = set_text

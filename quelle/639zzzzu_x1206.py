@@ -32,12 +32,10 @@ SET_HELP["charge_led_gpio"] = ("Where the green charge LED is wired. New devices
                                "With a Geekworm X1206 never GPIO 6 or 16: they belong to the board, the LED then stays off.", "GPIO 13.")
 
 
-_text_choice_pairs_x12_base = text_choice_pairs
-
-
-def text_choice_pairs(key):                               # + 639zzzzu: free GPIOs for the charge LED (never 6 / 16 with an X1206)
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zzzzu(key):                                   # + 639zzzzu: free GPIOs for the charge LED (never 6 / 16 with an X1206)
     if (TEXT_SPECS.get(key) or (None, None))[1] != "cl_gpio":
-        return _text_choice_pairs_x12_base(key)
+        return None
     cur = str(CFG.get(key) or "")
     try:
         used = set(_sens_used_gpios_cl_base(None)) | ups_x12_pins()
@@ -45,6 +43,9 @@ def text_choice_pairs(key):                               # + 639zzzzu: free GPI
         used = set()
     gs = [g for g in FREE_GPIOS if g not in used] + ([int(cur)] if cur.isdigit() else [])
     return [("", "– " + tr("none") + " –")] + [(str(g), f"GPIO {g}") for g in sorted(set(gs))]
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639zzzzu)
 
 
 _HX_X1206 = {

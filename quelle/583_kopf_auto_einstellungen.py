@@ -53,10 +53,8 @@ KOPF_CHOICES = {"kopf_wild": (("auto", "automatic: on with the use case or mode 
                 "servo_kind": (("positional", "positional servo (normal, 180 / 270 / 360°)"),
                                ("continuous", "continuous rotation (360° endless) - the position is only estimated"))}
 
-_text_choice_pairs_kopf = text_choice_pairs
-
-
-def text_choice_pairs(key):                                 # + 2.98.30: automatic head movement (162)
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_583(key):                                          # + 2.98.30: automatic head movement (162)
     if key in KOPF_CHOICES:
         return [(k, tr(l)) for k, l in KOPF_CHOICES[key]]
     if key == "kopf_ov":
@@ -71,7 +69,10 @@ def text_choice_pairs(key):                                 # + 2.98.30: automat
         if cur and cur not in [p[0] for p in out]:
             out.append((cur, cur))
         return out
-    return _text_choice_pairs_kopf(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_583)
 
 
 def kopf_selftest():

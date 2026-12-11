@@ -41,13 +41,14 @@ TEXT_SPECS["push_pics"] = ("enum", "push_pics")
 SIMPLE_KEYS.update({"rec_keep_days", "push_pics"})
 SX_PUSH_PICS = (("with", "send along"), ("text", "text only (picture only in MoveEye)"))
 
-_text_choice_pairs_before_sx = text_choice_pairs
-
-
-def text_choice_pairs(key):                                 # + 7: pictures in push messages
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_578(key):                                          # + 7: pictures in push messages
     if TEXT_SPECS.get(key, (None, None))[1] == "push_pics":
         return [(k, tr(l)) for k, l in SX_PUSH_PICS]
-    return _text_choice_pairs_before_sx(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_578)
 
 
 # ---- 7: push without picture ---------------------------------------------------------------------------------------------

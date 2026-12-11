@@ -31,18 +31,18 @@ for _g in TK_GROUPS:
 TK_SUB_ICONS[_SVS] = "⛔"
 SIMPLE_IN_USE[_SVS] = lambda: live_has_head()
 
-_text_choice_pairs_servo_base = text_choice_pairs
-
-
-# wraps: text_choice_pairs
-def text_choice_pairs(key):                                 # + 2.98.35: taught points as parking / home position (076)
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_588(key):                                          # + 2.98.35: taught points as parking / home position (076)
     if key in ("kopf_park_point", "kopf_home_point"):
         out = teach_choice_pairs()
         cur = str(CFG.get(key) or "")
         if cur and cur not in [p[0] for p in out]:
             out.append((cur, cur))
         return out
-    return _text_choice_pairs_servo_base(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_588)
 
 
 def servo_tk_line(app):

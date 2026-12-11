@@ -506,13 +506,12 @@ def _cled_choice_pairs(key):
     return None
 
 
-_text_choice_pairs_cled_base = text_choice_pairs
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zzzzzzzl(key):                               # + 639zzzzzzzl: night rule and clap counts of the charge LED
+    return _cled_choice_pairs(key)
 
 
-# wraps: text_choice_pairs
-def text_choice_pairs(key):                              # + 639zzzzzzzl: night rule and clap counts of the charge LED
-    p = _cled_choice_pairs(key)
-    return p if p is not None else _text_choice_pairs_cled_base(key)
+TEXT_CHOICE_HOOKS.append(_tcp_639zzzzzzzl)
 
 
 # ---- web: API, panel in the section «Lade-LED» ----------------------------------------------------------------------------------

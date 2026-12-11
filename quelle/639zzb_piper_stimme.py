@@ -944,11 +944,8 @@ SET_HELP.update({
     "tts_speed": ("1.0 = normal; smaller = slower, larger = faster (Piper only).", "1.15 (a bit faster than normal, more fluent)."),
 })
 
-_text_choice_pairs_639zzb = text_choice_pairs
-
-
-# wraps: text_choice_pairs
-def text_choice_pairs(key):                               # + 639zzb: engine and the voices
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zzb(key):                                     # + 639zzb: engine and the voices
     ex = (TEXT_SPECS.get(key) or (None, None))[1]
     if ex == "tts_engines":
         return [(k, tr(l)) for k, l in PIPER_ENGINES]
@@ -963,7 +960,10 @@ def text_choice_pairs(key):                               # + 639zzb: engine and
                                                                    if piper_pinned(vid) else tr("comes with an update"))
             out.append((vid, f"{v['name']} ({v['quality']}) · {st}"))
         return out + [("old", tr("old voice (pico2wave / espeak-ng)"))]
-    return _text_choice_pairs_639zzb(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639zzb)
 
 
 # ---- web: /api/piper (state, load, cancel, delete, install, test), /api/tts_audio/<id>.wav (behind the password) -------------

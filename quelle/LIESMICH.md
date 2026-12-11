@@ -32,6 +32,12 @@ seinen Umzug (alter Schlüssel → neuer, Standardwert einmal nachziehen …) in
 `CFG_MIGRATIONS.append(_um_<teil>)` ein (Liste in Teil 040, Aufruf nach dem eigenen Teil von 040 in Teil-Reihenfolge; auch
 in einem `…_PY`-Literal, dann beim `zd_exec` – ein Umzug, der ohne ZIP gelten muss, gehört aber ausserhalb des Literals).
 `werkzeuge/umzuege_gleich_test.py` ist rot bei einer neuen Hülle.
+**Auswahl-Paare der Text-Einstellungen** (Phase 2, P8d, ab 4.75.0): `text_choice_pairs` nie hüllen – ein späterer Teil schreibt
+die Auswahl seiner enum-Einstellungen in eine eigene Funktion `def _tcp_<teil>(key): …`, die `[(wert, text), …]` zurückgibt oder
+`None` (= nicht meine Einstellung), und trägt sie mit `TEXT_CHOICE_HOOKS.append(_tcp_<teil>)` ein (Liste in Teil 030; der zuletzt
+eingetragene Eintrag fragt zuerst, die erste Antwort ausser `None` gilt, sonst Teil 030). Wer die fertige Auswahl ändern will
+(etwas dazu, umstellen), nimmt `TEXT_CHOICE_FILTERS.append(fn)` mit `fn(key, pairs) -> pairs` (Aufruf danach, in Teil-Reihenfolge).
+Auch in einem `…_PY`-Literal (Eintrag beim `zd_exec`). `werkzeuge/textpaare_gleich_test.py` ist rot bei einer neuen Hülle.
 
 **Zusatzdatei** (ab dem Paket «MoveEye-Datei verkleinern», 31.10.2026): beim Bauen kommen die grossen Literale (ab 4 KB:
 Web-Seiten, JavaScript, Bilder als base64, Übersetzungen fr/it/rm, ältere Änderungen) in `moveeye_daten_X_Y_Z.zip`; in der

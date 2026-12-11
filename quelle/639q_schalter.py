@@ -114,11 +114,8 @@ _HX_SCHALTER2 = {
 hx_register(_HX_SCHALTER2)
 G2_UI.append("⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help")
 
-_text_choice_pairs_639q = text_choice_pairs
-
-
-# wraps: text_choice_pairs
-def text_choice_pairs(key):                               # + 639q: updates, reduce motion, voice
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639q(key):                                       # + 639q: updates, reduce motion, voice
     extra = (TEXT_SPECS.get(key) or (None, None))[1]
     if extra == "update_modes":
         return [(k, tr(l)) for k, l in UPDATE_MODES]
@@ -126,7 +123,10 @@ def text_choice_pairs(key):                               # + 639q: updates, red
         return [(k, tr(l)) for k, l in REDUCE_MOTION]
     if extra == "voice_modes":
         return [(k, tr(l)) for k, l in VOICE_MODES]
-    return _text_choice_pairs_639q(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639q)
 
 
 def update_mode_migrate(cfg_in):

@@ -23,12 +23,10 @@ for _k, _lb in (("senxor_cs", "Thermal-90: CS / SS (chip select) GPIO"), ("senxo
     if not any(t_[1] == _k for t_ in TEXTS):
         TEXTS.append(("Thermal camera", _k, _lb, "enum", "senxor_gpio"))
     TEXT_SPECS[_k] = ("enum", "senxor_gpio")
-_tc_text_choice_pairs_base = text_choice_pairs
-
-
-def text_choice_pairs(key):                               # + 639zzzzzx: the pins of the Thermal-90 (never GPIO 6 / 16 of an X1206)
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zzzzzx(key):                                  # + 639zzzzzx: the pins of the Thermal-90 (never GPIO 6 / 16 of an X1206)
     if (TEXT_SPECS.get(key) or (None, None))[1] != "senxor_gpio":
-        return _tc_text_choice_pairs_base(key)
+        return None
     try:
         bad = ups_x12_pins()
     except Exception:
@@ -37,6 +35,9 @@ def text_choice_pairs(key):                               # + 639zzzzzx: the pin
     gs = [g for g in TC_GPIO_CHOICES if g not in bad] + ([int(cur)] if cur.isdigit() else [])
     std = {"senxor_cs": 7, "senxor_rst": 23, "senxor_drdy": 24}.get(key)
     return [(str(g), f"GPIO {g}" + (" (" + tr("standard") + ")" if g == std else "")) for g in sorted(set(gs))]
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639zzzzzx)
 
 
 TC = {"busy": False, "last": None}

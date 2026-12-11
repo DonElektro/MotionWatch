@@ -9,7 +9,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 349 | 4 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 349 | 5 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 26 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 16 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
@@ -38,7 +38,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 - `010_grundlagen.py` – Importe, Version (APP_VERSION), Ordner für Einstellungen. · Einstieg: APP_VERSION, set_data_dir(), prepare_settings_file(), _on_sigterm(), SELFTEST_MODE
 - `012_zusatzdaten.py` – Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten, Bilder, Übersetzungen, ältere Änderungen). · Einstieg: _zd() (Literal aus der ZIP), zd_exec() (Programmtext …_PY), _zd_fn() (Selbsttests), zd_source(), ZD_SHA256
 - `020_einstellungen.py` – CFG: alle Einstellungen mit Standardwerten. · Einstieg: CFG, STATE, DEFAULTS, push_alert(), log_event(), ALERTS
-- `030_zonen_anwesenheit_zeitplaene.py` – Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne. · Einstieg: ZoneWatch, Scheduler, PresenceMonitor, TEXTS, text_choice_pairs(), set_text(), web_texts()
+- `030_zonen_anwesenheit_zeitplaene.py` – Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne. · Einstieg: ZoneWatch, Scheduler, PresenceMonitor, TEXTS, text_choice_pairs(), TEXT_CHOICE_HOOKS (spätere Teile hängen fn(key) -> P…
 - `040_speichern_passwort.py` – Einstellungen speichern, Web-Passwort. · Einstieg: load_settings(), save_settings(), apply_settings(), _settings_migrations(), CFG_MIGRATIONS (spätere Teile hängen fn(cfg…
 - `050_meldungen_push.py` – Meldungen (ntfy, Telegram, Webhook), Web-Push. · Einstieg: TRX, cur_lang(), norm_lang(), webpush_all()
 - `060_sicherung_schutz_klima.py` – Sicherung, Diebstahlschutz, Linse, Klima, Wetter, Postausgang, Notifier. · Einstieg: Notifier (person, prealarm, _dispatch, _send_main), outbox_add(), outbox_loop(), Backup, TamperGuard
@@ -83,6 +83,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 - `python3 werkzeuge/web_rauchtest.py --browser` (Gruppe kern) – Web-Rauchtest (alle Adressen ohne / mit Anmeldung, jede Seite im Browser)
 - `werkzeuge/deutsch_luecken_test.py` (Gruppe kern) – Deutsche Lücken (keine englischen Texte im deutschen Web, /messages übersetzt)
 - `werkzeuge/umzuege_gleich_test.py` (Gruppe kern-4) – Umzüge alter Einstellungen über CFG_MIGRATIONS (Phase 2, P8c, Teil 040): _settings_migrations nur in 040, keine neue Hülle (auch nicht in ……
+- `werkzeuge/textpaare_gleich_test.py` (Gruppe kern-4) – Auswahl-Paare der Text-Einstellungen über TEXT_CHOICE_HOOKS / TEXT_CHOICE_FILTERS (Phase 2, P8d, Teil 030): text_choice_pairs nur in 030, k…
 - `werkzeuge/seiten_gleich_test.py` (Gruppe kern-5) – Seiten über PAGE_FILTERS (Phase 2, P8b, Teil 510): render_page nur in 510, keine neue Hülle (auch nicht in …_PY), jede Vorlage × Varianten…
 
 ## Thema web

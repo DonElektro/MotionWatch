@@ -433,13 +433,14 @@ SET_HELP.update({
 })
 SET_HELP.setdefault("pan_servo_range", ("With a 270° servo the head turns ±135°: raise «Pan limit» to 135° to use the whole range "
                                         "(less = protects the cables). Patrol, taught points, zones and the simulator follow.", "As the servo: 180, 270 or 360."))
-_text_choice_pairs_akl_base = text_choice_pairs
-
-
-def text_choice_pairs(key):                               # + 639zzzzz: the level of GPIO 16
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zzzzz_akl(key):                               # + 639zzzzz: the level of GPIO 16
     if (TEXT_SPECS.get(key) or (None, None))[1] == "chg_level":
         return [("high", tr("high (Geekworm)")), ("low", tr("low"))]
-    return _text_choice_pairs_akl_base(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639zzzzz_akl)
 
 
 def akl_lines(b, L=None):

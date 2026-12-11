@@ -335,14 +335,15 @@ for _k_ in ("sleep_mode", "sleep_off", "sleep_on"):
 SET_HELP["sleep_mode"] = ("MoveEye switches the Pi off and the clock of the Pi 5 wakes it up again: fixed times, by the sun (sleeps by day, "
                           "guards at night) or only when the battery is low. Never during an alarm. With the Geekworm X1206 test it "
                           "once with «Sleep until …» and 10 min (guide: EEPROM).", "Off.")
-_text_choice_pairs_slp_base = text_choice_pairs
-
-
-def text_choice_pairs(key):                               # + 639zzzzz: the sleep modes
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zzzzz_slp(key):                               # + 639zzzzz: the sleep modes
     if (TEXT_SPECS.get(key) or (None, None))[1] == "sleep_modes":
         return [("off", tr("off")), ("times", tr("at fixed times")), ("sun", tr("by the sun (sleeps by day)")),
                 ("low", tr("only when the battery is low"))]
-    return _text_choice_pairs_slp_base(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639zzzzz_slp)
 
 
 _set_text_slp_base = set_text

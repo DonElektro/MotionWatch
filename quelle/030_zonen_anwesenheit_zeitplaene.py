@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 030: Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: ZoneWatch, Scheduler, PresenceMonitor, TEXTS, text_choice_pairs(), set_text(), web_texts()
+#@ Einstieg: ZoneWatch, Scheduler, PresenceMonitor, TEXTS, text_choice_pairs(), TEXT_CHOICE_HOOKS (spätere Teile hängen fn(key) -> Paare oder None an), TEXT_CHOICE_FILTERS (fn(key, pairs) -> pairs), set_text(), web_texts()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
-#@ Entscheide: –
+#@ Tests: werkzeuge/textpaare_gleich_test.py
+#@ Entscheide: Phase 2 «Erweitern über Listen statt Hüllen-Ketten»: Auswahl-Paare der Text-Einstellungen über TEXT_CHOICE_HOOKS / TEXT_CHOICE_FILTERS (Besitzer, Phase 2, Paket P8d)
 # ----------------------------------------------------------------------------
 # Zones: polygons on the picture (normalised 0..1). "ignore" = detections whose feet are inside are dropped,
 # "only" = when at least one such zone exists, only detections inside it count.
@@ -504,7 +504,29 @@ TEXTS = [  # (section, key, label, kind, extra)
 TEXT_SPECS = {k: (kind, extra) for s, k, l, kind, extra in TEXTS}
 
 
+# Phase 2 (P8d, 11.12.2026): later parts add the choices of their enum settings with TEXT_CHOICE_HOOKS.append(fn) - fn(key) returns
+# [(value, label)] or None (= not my setting) - instead of wrapping text_choice_pairs (until 4.74: 17 wrappers). The entry added
+# last asks first (as the outermost wrapper did); no entry answers: this part (_text_choice_pairs_030). Then every
+# TEXT_CHOICE_FILTERS entry fn(key, pairs) -> pairs changes the finished choice, in the order added. werkzeuge/textpaare_gleich_test.py
+TEXT_CHOICE_HOOKS = []
+TEXT_CHOICE_FILTERS = []
+
+
 def text_choice_pairs(key):
+    """[(value, label)] of an enum setting: the later parts (TEXT_CHOICE_HOOKS, last added first), otherwise this part; then
+    TEXT_CHOICE_FILTERS."""
+    for _fn in reversed(list(TEXT_CHOICE_HOOKS)):            # Phase 2 (P8d): the later parts, the last added first
+        p = _fn(key)
+        if p is not None:
+            break
+    else:
+        p = _text_choice_pairs_030(key)
+    for _fn in list(TEXT_CHOICE_FILTERS):                    # then the filters, in part order
+        p = _fn(key, p)
+    return p
+
+
+def _text_choice_pairs_030(key):
     """[(value, label)] of an enum setting. The thermal camera list changes with the camera scan, so it is computed."""
     kind, extra = TEXT_SPECS[key]
     if extra == "presence_back":                              # 2.98.15 (577): the choice at the return of the phone

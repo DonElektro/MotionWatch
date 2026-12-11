@@ -193,15 +193,14 @@ def _um_639zzzzzzzzl(cfg_in):                         # + 639zzzzzzzzl: Infrarot
 CFG_MIGRATIONS.append(_um_639zzzzzzzzl)
 
 
-_lp_text_choice_pairs = text_choice_pairs
-
-
-# wraps: text_choice_pairs
-def text_choice_pairs(key):                               # + 639zzzzzzzzl: «nachts bei Bewegung»
-    p = _lp_text_choice_pairs(key)
+# TEXT_CHOICE_FILTERS (P8d): früher Hülle um text_choice_pairs - ändert die fertige Auswahl
+def _tcf_639zzzzzzzzl(key, p):                            # + 639zzzzzzzzl: «nachts bei Bewegung»
     if (TEXT_SPECS.get(key) or (None, None))[1] == "light_auto" and LP_MOTION not in [x[0] for x in p]:
         p = [(LP_MOTION, tr("at night when something moves (thermal camera, movement, detection)"))] + list(p)
     return p
+
+
+TEXT_CHOICE_FILTERS.append(_tcf_639zzzzzzzzl)
 
 
 _lp_lights_tick = lights_tick

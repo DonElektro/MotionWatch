@@ -835,14 +835,14 @@ TOGGLES.append((ZF_SECTION, "zf_on", "Collect pictures for «then / now»"))
 TEXTS.append((ZF_SECTION, "zf_still_min", "Picture while the head stands still", "enum", "zf_still"))
 TEXT_SPECS["zf_still_min"] = ("enum", "zf_still")
 MIGRATE_ONLY["zf_hourly"] = "zf_still_min (639zzzz, 3.96)"
-_text_choice_pairs_zf = text_choice_pairs
-
-
-# wraps: text_choice_pairs
-def text_choice_pairs(key):                                  # + 639zzzz: the still interval
+# TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
+def _tcp_639zzzz(key):                                       # + 639zzzz: the still interval
     if (TEXT_SPECS.get(key) or (None, None))[1] == "zf_still":
         return [("off", tr("off")), ("1", tr("every minute"))] + [(m, tr("every %s min") % m) for m in ZF_STILL_MIN[1:]]
-    return _text_choice_pairs_zf(key)
+    return None
+
+
+TEXT_CHOICE_HOOKS.append(_tcp_639zzzz)
 
 
 # CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
