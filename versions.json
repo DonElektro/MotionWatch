@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-11 07:36",
+ "generated": "2026-12-11 09:11",
  "versions": [
   {
-   "version": "4.70.0",
-   "file": "webcam_bewegung_4_70_0.py",
+   "version": "4.70.1",
+   "file": "webcam_bewegung_4_70_1.py",
    "url": "",
-   "sha256": "7ca4bb914cb1e9d8c6ce7df993ada9eb34787d494fcf0f747ceb84a468fff94b",
-   "date": "2026-12-11 07:36",
-   "notes": "Push: Karte «Themen abonnieren» frischt sich nach Änderungen selbst auf, Warnung wenn in der ntfy-Adresse das Thema",
-   "size": 3995426,
-   "sig": "8c98e8f45622e0e94bfa277987ed2689f15ec7c0d33ccd0608988454fa52ff9c524dfdd81cffaa60550bd32f0509f08d7cdd4e23d5d228ecc18109cfe1764908",
+   "sha256": "63571bcb558cdf55b2faaa183f781baa34f41339a8fe56bc6204d17aa78341cf",
+   "date": "2026-12-11 09:11",
+   "notes": "Werkstatt: Gruppe «Kopfteile» / «Head parts» in MoveEye und Simulator gleich",
+   "size": 3995338,
+   "sig": "631dd87e3f279cb468cc009fb8621b27e07496fb082c35853734c1554c797fbaaee8d5499fe82259135693f47ddf17cc78a74c837969d6e42c215f2f5ace8c06",
    "data": {
-    "file": "moveeye_daten_4_70_0.zip",
+    "file": "moveeye_daten_4_70_1.zip",
     "url": "",
-    "sha256": "5dd26ce14e6a32519829a4234351b1f6e01c276bd181c308c17dccb66ccf2cd0",
-    "size": 21733835,
-    "sig": "f7d4684b1b9be62da53446ff35a1d74fe6d89f23923db0d79ce50a5d2994362eb69142bf15e69fe4cbc133e2fd49369000328e8d356d59d900f11eaa304f3500"
+    "sha256": "219db2f32e2cf1f9e18d0ade50e0bf712aecfdbf5efd3e7b6a6b68d71616c961",
+    "size": 21733843,
+    "sig": "899dd350ace764e6f9a37ef086fb3264ebfe3eb380d57fb685d6fe47fd384ef4ea48e34f7c2e24c843e019ce37760d6730ffd1a6d458ba8eb7ae3efdae525a07"
    }
   },
   {

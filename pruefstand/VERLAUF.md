@@ -19,6 +19,8 @@ Spalten nah / mittel / weit: Personen nach Grösse im Bild (Höhe ≥ 100 Bildpu
 
 | Datum | Motion Watch | Simulator | Testlauf | Pushes richtig / falsch | Personen erkannt | Wärmebild | nah / mittel / weit | Reaktion | Tiere gemeldet | Flackern | Bilder/s | KI | Rechner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-11 08:15 | 4.70.1 | 3.97.0 · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **4** / **0** | 10 / 10 (**100 %**) | 2 / 2 | 6/6 / – / 2/2 | 1.7 s | 3 / 3 | 3 | 1.9 | mit KI | GitHub (ubuntu, 4 Kerne) · Intel(R) Xeon(R) 6975P-C |
+| 2026-12-11 06:40 | 4.70.0 | 3.97.0 · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **2** / **1** | 9 / 10 (**90 %**) | 1 / 2 | 6/6 / 1/1 / 1/1 | 1.4 s | 3 / 3 | 3 | 1.9 | mit KI | GitHub (ubuntu, 4 Kerne) · Intel(R) Xeon(R) 6975P-C |
 | 2026-12-11 05:32 | 4.69.0 | 3.97.0 · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **3** / **0** | 10 / 10 (**100 %**) | 1 / 1 | 7/7 / – / 2/2 | 2.0 s | 2 / 3 | 5 | 1.9 | mit KI | GitHub (ubuntu, 4 Kerne) · Intel(R) Xeon(R) 6975P-C |
 | 2026-12-11 03:51 | 4.69.0 | ? · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **3** / **0** | 9 / 10 (**90 %**) | 0 / 1 | 6/6 / 2/2 / 1/1 | 1.5 s | 2 / 3 | 0 | 1.8 | mit KI | GitHub (ubuntu, 4 Kerne) · AMD EPYC 9V74 |
 | 2026-12-11 01:07 | 4.68.0 | 3.96.0 · Aussehen neu · Tiere Modelle | Kurz (Tag + Nacht) | **3** / **0** | 10 / 10 (**100 %**) | 1 / 1 | 6/6 / 2/2 / 1/1 | 3.6 s | 3 / 3 | 9 | 2.3 | mit KI | GitHub (ubuntu, 4 Kerne) · AMD EPYC 9V45 |
@@ -471,10 +473,10 @@ Spalten nah / mittel / weit: Personen nach Grösse im Bild (Höhe ≥ 100 Bildpu
 
 ## Einzelheiten pro Phase (letzter Lauf)
 
-**Kurz (Tag + Nacht)** – 2026-12-11 05:32, Motion Watch 4.69.0
+**Kurz (Tag + Nacht)** – 2026-12-11 08:15, Motion Watch 4.70.1
 
 | Phase | Pushes richtig / falsch | Personen | Wärmebild | Reaktion | Tiere | Flackern | verpasst, weil … |
 |---|---|---|---|---|---|---|---|
-| Tag, Wind | 2 / 0 | 6 / 6 | – | 1.5 s | 1 / 2 | 0 | – |
-| Nacht mit Infrarot | 1 / 0 | 4 / 4 | 1 / 1 | 2.7 s | 1 / 1 | 5 | – |
+| Tag, Wind | 2 / 0 | 6 / 6 | – | 1.0 s | 2 / 2 | 3 | – |
+| Nacht mit Infrarot | 2 / 0 | 4 / 4 | 2 / 2 | 2.8 s | 1 / 1 | 0 | – |
 
