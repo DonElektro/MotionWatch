@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-11 18:05",
+ "generated": "2026-12-11 19:59",
  "versions": [
+  {
+   "version": "4.75.0",
+   "file": "webcam_bewegung_4_75_0.py",
+   "url": "",
+   "sha256": "750b57b8ebda7a66d5af6dbf18ed9c0ade8898799b5d125e770e82f0a48b4f7f",
+   "date": "2026-12-11 19:59",
+   "notes": "Auswahl-Paare der Text-Einstellungen über eine Liste statt Hüllen (Phase 2, P8d)",
+   "size": 3993384,
+   "sig": "4ef906acfefb6589ff6f0ba11ba3bbe219e5cca1e7b90fb8cf5188229c56076c1bf6bcfc22256a9b56957580ed0eb48693de6c9506afc4eda208bd6455354b0f",
+   "data": {
+    "file": "moveeye_daten_4_75_0.zip",
+    "url": "",
+    "sha256": "9d3b985bc115869eb6b931cb922c5bc9c3859796f51e5ffd049b76b3dd45c1c7",
+    "size": 21747352,
+    "sig": "ea3a3e08d4d921348338f470a88bd12708b5c2174e1cf084afd43851b29e9af578fa8722630303d78acb83f0589afd6067233efad0ced46355848bfac52aba0c"
+   }
+  },
   {
    "version": "4.74.0",
    "file": "webcam_bewegung_4_74_0.py",
