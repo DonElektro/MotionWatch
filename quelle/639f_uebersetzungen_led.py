@@ -123,10 +123,7 @@ _HX_LED = {
          'La notg (stgir – en il simulatur sia notg) è la LED sfiarada u stizzada: ella na disturba betg e na tradescha betg l’apparat. In alarm è adina cler.'),
     'Dimmed.': ('Gedimmt.', 'Atténuée.', 'Attenuata.', 'Sfiarada.'),
 }
-for _k, _v in _HX_LED.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_LED)
 
 # the window: «Status LED & buttons» right after «Lights» in the group «Licht & Ton» (639c builds TK_GROUPS anew)
 for _g in TK_GROUPS:

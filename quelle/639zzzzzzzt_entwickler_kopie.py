@@ -1459,10 +1459,7 @@ _HX_DK = {
 }
 _DK_REASONS = {"git took too long - try again later", "git is missing - in a terminal: sudo apt install git",
                "no internet or GitHub not reachable - try again with internet", "Not enough free space for the copy.", "git could not do it"}
-for _k, _v in _HX_DK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_DK)
 WEB_PAGE = WEB_PAGE.replace("/*DKDE*/{}", "/*DKDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in DK_JS_KEYS}, ensure_ascii=False), 1)
 
 

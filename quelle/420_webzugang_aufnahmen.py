@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 420: Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 420: Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ----------------------------------------------------------------------------
 # Web access options (set on the command line) + self-signed certificate + systemd unit
 # ----------------------------------------------------------------------------

@@ -197,15 +197,6 @@ def piper_cache_trim():
             pass
 
 
-def piper_wav_seconds(path):
-    try:
-        import wave
-        with wave.open(path) as w_:
-            return w_.getnframes() / float(w_.getframerate() or 1)
-    except Exception:
-        return 0.0
-
-
 # ---- the worker (own process, nice 10): phonemes with espeak-ng, the model with onnxruntime --------------------------------
 PIPER_WORKER = r'''
 import json, os, re, subprocess, sys, time, unicodedata, wave
@@ -1049,8 +1040,6 @@ _HX_PIPER = {
     "Piper runtime missing (onnxruntime, about 15 MB) – «Install Piper»": (
         "Piper-Laufzeit fehlt (onnxruntime, etwa 15 MB) – «Piper installieren»", "Moteur Piper absent (onnxruntime, env. 15 Mo) – «Installer Piper»",
         "Manca il motore Piper (onnxruntime, circa 15 MB) – «Installa Piper»", "Il motor Piper manca (onnxruntime, var 15 MB) – «Installar Piper»"),
-    "espeak-ng is missing (sudo apt install espeak-ng)": ("espeak-ng fehlt (sudo apt install espeak-ng)", "espeak-ng manque (sudo apt install espeak-ng)",
-                                                          "manca espeak-ng (sudo apt install espeak-ng)", "espeak-ng manca (sudo apt install espeak-ng)"),
     "espeak-ng is missing – «Install Piper» installs it": (
         "espeak-ng fehlt – «Piper installieren» richtet es ein", "espeak-ng manque – «Installer Piper» l’installe",
         "manca espeak-ng – «Installa Piper» lo installa", "espeak-ng manca – «Installar Piper» l’installescha"),
@@ -1134,10 +1123,7 @@ _HX_PIPER = {
     "1.15 (a bit faster than normal, more fluent).": ("1,15 (etwas schneller als normal, flüssiger).", "1,15 (un peu plus rapide que la normale, plus fluide).",
                                                       "1,15 (un po’ più veloce del normale, più fluido).", "1,15 (in pau pli svelt che normal, pli fluid)."),
 }
-for _k, _v in _HX_PIPER.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PIPER)
 _PIPER_DE = {_k: _v[0] for _k, _v in _HX_PIPER.items()}
 
 # ---- the main page: the card «Piper voice» under Loudspeaker (ttsBox, 530) ------------------------------------------------

@@ -1214,10 +1214,7 @@ HS_TEXTS = {
                                      "Pachet da charta «Aua da baiver»"),
     "Map package «Outdoors»": ("Kartenpaket «Draussen»", "Paquet de carte «Plein air»", "Pacchetto mappa «All’aperto»", "Pachet da charta «Ordaifer»"),
 }
-for _k, _v in HS_TEXTS.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(HS_TEXTS)
 _HS_DE = {_k: DE.get(_k, _v[0]) for _k, _v in HS_TEXTS.items()}
 
 # the formatting for the page (also run by werkzeuge/hp_selbst_test.py in node)

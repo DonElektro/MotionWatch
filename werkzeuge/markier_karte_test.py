@@ -84,8 +84,8 @@ def statisch(datei):
     lit = [n for n in t.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "MK_PY"]
     top = [type(n).__name__ for n in t.body]
     code = lit[0].value.value if lit else ""
-    ok(len(lit) == 1 and top == ["If", "Assign", "Expr"] and "'''" not in code and len(code) > 40000,
-       "Quelle: ein Literal MK_PY, darum nur zd_exec-Helfer und Aufruf")
+    ok(len(lit) == 1 and top == ["Assign", "Expr"] and "'''" not in code and len(code) > 40000,
+       "Quelle: ein Literal MK_PY und der Aufruf zd_exec (ab 4.68.0 in Teil 012)")
     try:
         compile("\n" * (lit[0].lineno - 1) + code, "639zzzzm_markier_karte.py", "exec")
         good = True

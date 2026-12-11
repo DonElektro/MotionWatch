@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 070: Servos, PCA9685, Mover, Licht, Disco-Licht. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 070: Servos, PCA9685, Mover, Licht, Disco-Licht. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: PCA9685, MoverControl, light_set(), lights_tick(), light_alarm()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Licht weiss / IR als Prozent (PWM) auf PCA9685 Kanal 2 / 3 (Besitzer 21.11.2026)
 # ----------------------------------------------------------------------------
 # Hardware: servos + relays  (gpiozero -> pigpio -> simulation)
 # ----------------------------------------------------------------------------

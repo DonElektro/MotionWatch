@@ -446,10 +446,7 @@ _HX_KW = {   # English (key): Deutsch, Français, Italiano, Rumantsch
         "Scegli la termocamera in Impostazioni → Telecamere & testa → Termocamera.",
         "Tscherner la camera termica sut Parameters → Cameras & chau → Camera termica."),
 }
-for _k, _v in _HX_KW.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KW)
 
 KAMWAHL_JS = r"""
 <style id="kw-css">

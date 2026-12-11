@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 258: Entwickler-Bereich (2.98.7). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: pi-claude, programm
+#@ Einstieg: dev_available(), dev_pin_set(), dev_unlock()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # A small area only for the developer (Besitzer). It is HIDDEN until it is switched on, and protected with its own PIN.
 # What it shows is only about THIS device and is read-only - never the traffic of other people:

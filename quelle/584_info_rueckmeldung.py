@@ -313,12 +313,6 @@ FBX_JS = r"""
     bt.append(fb, cl); c.appendChild(bt);
   };
   // ---- the discreet 💬 in the header ----
-  function addBtn() {
-    const hc = document.querySelector("header .hdr-ctl"); if (!hc || document.getElementById("fbx-b")) return;
-    const b = E("button", "font-size:15px"); b.type = "button"; b.id = "fbx-b"; b.className = "sec ic"; b.textContent = "💬";
-    b.title = T("Feedback to the developer"); b.setAttribute("aria-label", T("Feedback to the developer"));
-    b.onclick = () => mwFeedback(); hc.insertBefore(b, hc.firstChild);
-  }
   // ---- the version number next to the logo: one tap = «About MoveEye» (7 quick taps stay the little surprise) ----
   function verTap() {
     const h1 = document.querySelector("header h1"); if (!h1) return;

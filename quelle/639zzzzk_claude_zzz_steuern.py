@@ -984,10 +984,7 @@ CCS_TX = {
         "Glisch, chau, protecziun, registraziun … cun la medema glista dals dretgs sco Blinki (liber / dumonda / + PIN / mai) e tia formla. Mai: stizzar, access."),
     "Rights list": ("Rechte-Liste", "Liste des droits", "Elenco dei diritti", "Glista dals dretgs"),
 }
-for _k, _v in CCS_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCS_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCS_TX})
 
 _HELP_CCS = {

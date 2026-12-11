@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 280: SMS, Sensoren, Sturmwarnung, GPS, Solar. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 280: SMS, Sensoren, Sturmwarnung, GPS, Solar. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: sens_used_gpios(), sens_free_gpios(), sim_sensor()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/akku_nacht_test.py
+#@ Entscheide: Akku-Nacht-Push: Regeln Besitzer 13.11.2026
 # ----------------------------------------------------------------------------
 # SMS over an LTE / UMTS stick: alarm as a text message - also where there is no internet (only mobile network).
 #   Ways: ModemManager (mmcli, most sticks), AT commands on the serial port, or Huawei HiLink sticks (web API, 192.168.8.1).

@@ -336,10 +336,7 @@ CCW_TX = {
     "The page or PDF is too large.": ("Die Seite oder das PDF ist zu gross.", "La page ou le PDF est trop grand.", "La pagina o il PDF è troppo grande.",
                                       "La pagina u il PDF è memia gronda."),
 }
-for _k, _v in CCW_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCW_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCW_TX})
 
 _HELP_CCW = {

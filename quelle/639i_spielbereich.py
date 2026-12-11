@@ -26,19 +26,6 @@
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 PLAY_PY = r'''
 NAV_SUB["more"].insert(1, ("play", "/play", "Play area"))   # not «Play» (= «Abspielen» / «Lire» of videos)
@@ -372,10 +359,7 @@ _HX_PLAY = {
     'Hello, I am Blinki!': ('Hallo, ich bin Blinki!', 'Bonjour, je suis Blinki !', 'Ciao, sono Blinki!', 'Allegra, jau sun Blinki!'),
     '{f} of {n} discovered': ('{f} von {n} entdeckt', '{f} sur {n} découverts', '{f} di {n} scoperti', '{f} da {n} scuvrids'),
 }
-for _k, _v in _HX_PLAY.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PLAY)
 
 
 def play_page():
@@ -696,4 +680,4 @@ for _L in ("fr", "it", "rm"):
     if HELP_X.get(_L):
         HELP_X[_L] = _help_story(HELP_X[_L], _L)
 '''
-zd_exec(PLAY_PY and "\n" * 42 + PLAY_PY, "639i_spielbereich.py")   # line 1 of PLAY_PY = line 43: the line numbers are those of this file
+zd_exec(PLAY_PY and "\n" * 29 + PLAY_PY, "639i_spielbereich.py")   # line 1 of PLAY_PY = line 30: the line numbers are those of this file

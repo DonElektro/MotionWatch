@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 137: «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: news_state(), news_seen(), news_href()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.96.3 (Wunsch Besitzer, während dem grossen Makeover): nach jedem Update erscheint am PC einmal eine kurze Info - was neu ist
 # (aus der Änderungsliste am Dateianfang, alle Versionen seit der zuletzt gesehenen) und was als Nächstes kommt

@@ -91,7 +91,4 @@ _HX_KONZEPT = {
 }
 # 2.98.14: the old names «Camping-Wache» / «Nachtwache» looked like extra states next to Aus / Wachsam / Voll - the new
 # keys above replace them; the old ones stay in the tables for older pages
-for _k, _v in _HX_KONZEPT.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KONZEPT)

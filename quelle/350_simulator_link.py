@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 350: Verbindung zum Simulator (Schleife). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 350: Verbindung zum Simulator (Schleife). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: follow_set(), SimLink
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 def follow_set(on, who="web"):
     """2.98.1: one «Folgen»: the camera keeps what it detects in the middle of the picture - a person first, otherwise an
     animal the AI knows or something that really goes somewhere. (Before, «Folgen» only followed persons; «Bewegung folgen»

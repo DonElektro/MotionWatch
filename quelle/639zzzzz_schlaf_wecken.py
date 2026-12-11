@@ -520,10 +520,7 @@ _HX_SLP = {
         "Mai durant in alarm. Cun il Geekworm X1206 empruvar ina giada cun «Durmir fin …» e 10 min (instrucziun: EEPROM)."),
     "Off.": ("Aus.", "Désactivé.", "Spento.", "Ora."),
 }
-for _k, _v in _HX_SLP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SLP)
 if 'id="slp-css"' not in WEB_PAGE:                          # after the battery box of 639zzzzz_akku_luecken (530 paintExtras)
     WEB_PAGE = WEB_PAGE.replace("</body>", "<script>try { Object.assign(I18N.de, " + json.dumps({k: v[0] for k, v in _HX_SLP.items()}, ensure_ascii=False)
                                 + "); } catch (e) {}</script>" + SLP_HTML + "</body>", 1)

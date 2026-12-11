@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 340: Extras: Seiten der Spielecke und des Spieleabends. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 340: Extras: Seiten der Spielecke und des Spieleabends. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: games_list(), sim_status(), sim_set()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/sim_kamera_zurueck_test.py, werkzeuge/spiele_test.py
+#@ Entscheide: –
 SPIELE_PAGE = """<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spielecke</title><link rel="icon" href="/icon-192.png"><style>
 body{margin:0;background:#0E1621;color:#E8EEF5;font-family:system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:20px 16px}

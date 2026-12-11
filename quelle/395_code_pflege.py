@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 395: Code-Pflege im Selbsttest – fehlende Übersetzungen (fr / it / rm), alte Einstellungen nur zum Übernehmen (MIGRATE_ONLY). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: SELFTEST_EXTRA (jeder Teil hängt seine …_selftest an), i18n_missing()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: dienst_selftest, i18n_selftest, migrate_only_selftest
+#@ Entscheide: Selbsttest bricht ab, wenn ein benutzter Text in fr / it / rm fehlt
 # ----------------------------------------------------------------------------
 # 2.98.18 (Wunsch Besitzer, Code-Pflege):
 #   - Übersetzungen: welche sichtbaren Texte (tr() / trf() im Programm, t() und data-i18n in den Webseiten, die Beschriftungen

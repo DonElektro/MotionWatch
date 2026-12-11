@@ -1897,10 +1897,7 @@ _HX_RADIO = {
     "ffmpeg is missing (sudo apt install ffmpeg)": ("ffmpeg fehlt (sudo apt install ffmpeg)", "ffmpeg manque (sudo apt install ffmpeg)",
                                                     "manca ffmpeg (sudo apt install ffmpeg)", "ffmpeg manca (sudo apt install ffmpeg)"),
 }
-for _k, _v in _HX_RADIO.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_RADIO)
 _RADIO_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_RADIO.items()}
 _RADIO_DE.update({k: DE[k] for k in ("More", "Stop", "Wake-up alarm", "No connection to MoveEye.", "not allowed for your user") if DE.get(k)})
 MORE_DE.update({k: _HX_RADIO[k][0] for k in ("Radio", "Internet radio on the loudspeaker", "While the radio plays: noise alarm and clap switch paused - the camera alarm works as usual")})

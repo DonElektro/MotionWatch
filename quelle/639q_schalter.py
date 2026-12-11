@@ -21,10 +21,7 @@ _HX_SCHALTER = {
          "Versioni non firmate: spento da solo dopo 24 ore",
          "Versiuns betg signadas: stizzà sez suenter 24 uras"),
 }
-for _k, _v in _HX_SCHALTER.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SCHALTER)
 
 SET_HELP["update_unsigned"] = ("Only for your own builds: MoveEye also installs versions without the developer's signature. Switches itself off after 24 hours.",
                                "Off.")
@@ -114,10 +111,7 @@ _HX_SCHALTER2 = {
          "mussa il text senza discurrer."),
     "On.": ("An.", "Activé.", "Attivo.", "Activà."),
 }
-for _k, _v in _HX_SCHALTER2.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SCHALTER2)
 G2_UI.append("⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help")
 
 _text_choice_pairs_639q = text_choice_pairs
@@ -211,11 +205,6 @@ def render_page(page, active):
     if "prefers-reduced-motion" in out:
         out = rm_css(out)
     return out.replace("<head>", "<head>" + motion_head(), 1) if "<head>" in out else motion_head() + out
-
-
-def voice_say_ok():
-    """the browser may speak (voice_mode «on»)"""
-    return str(CFG.get("voice_mode") or "on") == "on"
 
 
 def schalter_selftest():

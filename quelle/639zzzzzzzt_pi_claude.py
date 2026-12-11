@@ -3458,7 +3458,4 @@ _HX_PC = {
     "Setting up the browser tests …": ("Browser-Tests werden eingerichtet …", "Configuration des tests navigateur …", "Configurazione dei test del browser …",
         "Ils tests dal navigatur vegnan configurads …"),
 }
-for _k, _v in _HX_PC.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PC)

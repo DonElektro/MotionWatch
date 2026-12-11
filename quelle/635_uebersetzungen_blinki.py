@@ -21,10 +21,7 @@ _HX_BLINKI = {
         ("Ein – aus, wenn du lieber einfache Textfelder magst.", "Activé – désactive-le si tu préfères de simples cases de texte.",
          "Attivo – disattivalo se preferisci semplici caselle di testo.", "En – deactivar, sche ti prefereschas simplas chaschettas da text."),
 }
-for _k, _v in _HX_BLINKI.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_BLINKI)
 
 # ---- the manual: one line in the chapter «Einrichtung, Rundgänge und Tipps» (633) ---------------------------------------
 _HELP_BLINKI = {

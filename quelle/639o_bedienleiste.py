@@ -17,8 +17,6 @@ _HX_MWB = {
     'Hide the status line': ('Statuszeile einklappen', 'Replier la ligne d’état', 'Comprimi la riga di stato', 'Zuppentar la lingia da status'),
     'Show the status line': ('Statuszeile ausklappen', 'Afficher la ligne d’état', 'Mostra la riga di stato', 'Mussar la lingia da status'),
     'Status': ('Status', 'État', 'Stato', 'Status'),
-    'This page has only one view': ('Diese Seite hat nur eine Ansicht', 'Cette page n’a qu’une seule vue', 'Questa pagina ha una sola vista',
-                                    'Questa pagina ha mo ina vista'),
     'Nothing to fold on this page': ('Auf dieser Seite gibt es nichts zum Klappen', 'Rien à replier sur cette page', 'Niente da comprimere in questa pagina',
                                      'Nagut da zuppentar sin questa pagina'),
     'Symbols coloured': ('Symbole farbig', 'Symboles en couleur', 'Simboli a colori', 'Simbols colurads'),
@@ -33,10 +31,7 @@ _HX_MWB = {
     'Status – tap: show all values': ('Status – antippen: alle Werte zeigen', 'État – toucher : afficher toutes les valeurs',
                                       'Stato – tocca: mostra tutti i valori', 'Status – tutgar: mussar tut las valurs'),
 }
-for _k, _v in _HX_MWB.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_MWB)
 
 MWB_KEYS = sorted(set(_HX_MWB) | {
     "Simple", "Expert", "on", "off", "On start: groups only", "Collapse all", "Groups only", "Expand all", "My view",

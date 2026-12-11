@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 550: Web: der Server (alle Adressen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 550: Web: der Server (alle Adressen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 _GZ_CACHE = {}                         # 2.98.40: gzip of the big pages (blake2b of the page -> gzip)
 # Status-Anzeige / Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»): the running servers, so the
 # watchdog (145) can start ONLY the web page afresh - camera, alarm and protection keep running.

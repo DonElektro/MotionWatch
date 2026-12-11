@@ -21,8 +21,5 @@ _HX_KIHILFE = {
         'Agid IA per questa runda: deactivà → rom IA → l’IA mira → autopilot IA (L2 al controller). Cun agid IA na quinta la runda betg per la ranglista.'),
     'error': ('Fehler', 'erreur', 'errore', 'errur'),
 }
-for _k, _v in _HX_KIHILFE.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KIHILFE)
 WEB_PAGE = WEB_PAGE.replace("/*KIHDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_KIHILFE.items()}, ensure_ascii=False), 1)

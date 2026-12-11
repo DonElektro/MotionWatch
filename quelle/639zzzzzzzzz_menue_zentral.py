@@ -202,10 +202,7 @@ _HX_MZ = {
     # 639zzzz window to the past on Live, 531a the bell)
     "→ Settings": ("→ Einstellungen", "→ Réglages", "→ Impostazioni", "→ Parameters"),
 }
-for _k, _v in _HX_MZ.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_MZ)
 
 # ---- sub-sections: one source (simulator3d/ui_gemeinsam.json «subs»): id -> order, names, keys (with *), x = only «Expert» ------------
 def mz_subs():

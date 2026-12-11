@@ -74,9 +74,6 @@ _HX_live2 = {
     'Show or hide the head controls': ('Kopf-Steuerung ein- oder ausklappen', 'Afficher ou masquer les commandes de la tête',
                                        'Mostrare o nascondere i comandi della testa', 'Mussar u zuppentar la direcziun dal chau'),
 }
-for _k, _v in _HX_live2.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_live2)
 # the German texts into the page (I18N.de of the main page, only where it has no own text yet - see 536)
 WEB_PAGE = WEB_PAGE.replace("/*LVDE2*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_live2.items()}, ensure_ascii=False), 1)

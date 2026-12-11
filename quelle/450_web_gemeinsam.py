@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 450: Web: gemeinsames Aussehen (CSS), Bluetooth-Teil. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 450: Web: gemeinsames Aussehen (CSS), Bluetooth-Teil. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 # ----------------------------------------------------------------------------
 # Web stream + remote control (Flask) - http://<pi-ip>:5000/
 #   /              control page (live video, pan/tilt pad, CPU, all settings)

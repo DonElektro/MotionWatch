@@ -570,10 +570,7 @@ CCL_TX = {
         "Claude elenca e legge i file condivisi (testo, PDF) – mai «Solo per me»; scrive solo in «🤖 Claude».",
         "Claude enumerescha e legia datotecas cundivididas (text, PDF) – mai «Mo per mai»; scriver mo en «🤖 Claude»."),
 }
-for _k, _v in CCL_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCL_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCL_TX})
 
 _HELP_CCL = {

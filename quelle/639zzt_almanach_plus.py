@@ -732,10 +732,7 @@ _HX_ALM = {
                                               "Chiudi questa scheda o scorri via l’app.", "Serra quest tab u stritga davent l’app."),
     "the administrator": ("dem Administrator", "l’administrateur", "l’amministratore", "l’administratur"),
 }
-for _k, _v in _HX_ALM.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_ALM)
 
 
 def alm_sos_push(who):

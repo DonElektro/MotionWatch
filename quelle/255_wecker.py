@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 255: Wecker mit Schlafplatz und Gesten (2.98.7). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: wake_hold(), wake_clap_listens(), wake_text()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Idea of the owner's daughter: MoveEye stands somewhere in the room. While you sleep the camera looks away (a set direction,
 # e.g. the door). When the alarm rings it turns to the sleeping place and understands two gestures:

@@ -82,10 +82,7 @@ _HX_AUFR = {
         'Installare il modello: pagina web, Impostazioni → Rilevamento IA → «Specie animale» (indirizzo di un .onnx o .zip)',
         'Installar il model: pagina web, Parameters → Identificaziun IA → «Spezia d’animal» (adressa d’in .onnx u .zip)'),
 }
-for _k, _v in _HX_AUFR.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_AUFR)
 
 # the pages with their own German dictionary
 _AUFR_MAIN = ["Positions, test, diagnosis, Not-Aus", "only the shortcut addresses /k/", "Copy the addresses now - the key is shown only this one time.", "app key",

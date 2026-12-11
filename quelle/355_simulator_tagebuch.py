@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 355: Simulator-Tagebuch (alle Besuche im Simulator, Auswertung). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: simdiary_read(), simdiary_poll(), simdiary_days()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.96.1: the simulator (3D-3.80) logs every visitor from coming to going; MoveEye fetches the finished visits every 30 s
 # (control action «visits») and keeps them in sim_diary.jsonl (the last 5000). The diary page has a tab «Simulator»:

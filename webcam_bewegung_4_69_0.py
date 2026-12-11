@@ -23,7 +23,10 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.69.0: Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt Schritt 3 (vor X1206 + Pi, Gehäuse 6.3.1)
+  * 4.69.0: Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt
+    Schritt 3 (vor X1206 + Pi, Gehäuse 6.3.1)
+  * 4.68.0: Aufräumen Phase 0: zd_exec und Übersetzungs-Registrierung je nur einmal, tote Funktionen, Methoden, Texte und JS
+    entfernt, Einstellung wake_sleep entfernt (Hauptdatei kleiner)
   * 4.67.0: Werkstatt v6: Klebehalter K1–K4 (Gehäuse 6.3.0)
   * 4.66.3: Chat-Gesicht: Gesicht an / aus und Untertitel gelten jetzt pro Gerät
   * 4.66.2: Pi-Aufträge: erledigte Aufträge blenden sich von selbst aus (Einsendung des Pi-Claude)
@@ -78,8 +81,6 @@ Features
     falsches «fertig», jeder Befehl einzeln
   * 4.44.1: Pi-Claude: Zeitlimit pro Auftrag (Standard 120 Min., Zeile «Zeitlimit Min.:», bis 240), am Limit «wartet auf mehr
     Zeit» mit «➕ Weiter mit mehr Zeit»
-  * 4.44.0: Pi-Claude: mehrere Aufträge gleichzeitig (1–4, Standard 2, je eigener Arbeitsordner), Ketten mit «Nach:», bei Schutz
-    an nur einer gedrosselt (Push), bei Alarm angehalten, «⏹ Abbrechen» pro Auftrag
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -272,7 +273,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_69_0.zip"
-ZD_SHA256 = "6afbc489779824d28f6438edf3f39bf6df6acbd022298bf79f7313574b63ea3d"
+ZD_SHA256 = "fadae6c5364ba21809c1e6896c33506f9e08b034c5b029b4f9e98d6c7011eaf8"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -342,6 +343,20 @@ def _zd(key, fallback):
 	ZD["miss"].append(key)
 	return fallback
 
+
+
+def zd_exec(src, name):
+	"""
+
+
+
+"""
+	if not src:
+		return False
+	import linecache
+	linecache.cache[name]=(len(src),None,src.splitlines(True),name)
+	exec(compile(src,name,"exec"),globals())
+	return True
 
 def _zd_fn(key):
 	"""
@@ -684,7 +699,7 @@ CFG = {
 	"clap_3": "light_white", "clap_4": "none", "clap_disarmed": True, "clap_practice": False, "sneeze_on": False, "sneeze_sens": 5,
 	"sneeze_volume": 70, "sneeze_reply": "tts", "sneeze_texts": "Gesundheit!|Gsundheit!|Zum Wohl!", "sneeze_night": True,
 
-	"wake_on": False, "wake_time": "07:00", "wake_days": "mon-fri", "wake_sleep": "22:30", "wake_snooze": 9, "wake_ring_max": 15,
+	"wake_on": False, "wake_time": "07:00", "wake_days": "mon-fri", "wake_snooze": 9, "wake_ring_max": 15,
 	"wake_volume": 60, "wake_sound": "chime", "wake_light": True, "wake_gestures": True, "wake_clap": True, "wake_away_night": True, "night_guard_until": 0.0,
 	"tips_level": "normal",
 	"use_case": "",
@@ -1155,11 +1170,6 @@ def sleep_polys(w, h, now=None):
 def _side(a, b, p):
 	""
 	return(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])
-
-
-def _segments_cross(p1, p2, a, b):
-	d1,d2,d3,d4=_side(a,b,p1),_side(a,b,p2),_side(p1,p2,a),_side(p1,p2,b)
-	return(d1>0)!=(d2>0)and d1!=0 and d2!=0 and(d3>0)!=(d4>0)
 
 
 class ZoneWatch:
@@ -11034,7 +11044,7 @@ SIMPLE_IN_USE = {"Extra sensors": lambda: bool(CFG.get("sens_on") or CFG.get("se
 				 "Mover": lambda: bool(MOVER.get("avail") or MOVER.get("hw") or MOVER.get("sim")),
 				 "Wake-up alarm": lambda: CFG.get("use_case") == "room" or bool(CFG.get("wake_on")),
 				 "Thermal camera": lambda: bool(CFG.get("thermal_source"))}
-SIMPLE_KEYS = {"tips_level", "use_case", "wake_on", "wake_time", "wake_days", "wake_sleep", "wake_snooze", "wake_volume", "wake_sound", "wake_light", "wake_gestures", "wake_clap", "wake_away_night", "report_from", "track_person", "track_motion", "patrol", "ai_enabled", "detection_on", "sensitivity", "record", "snapshot_on_person", "record_max_gb",
+SIMPLE_KEYS = {"tips_level", "use_case", "wake_on", "wake_time", "wake_days", "wake_snooze", "wake_volume", "wake_sound", "wake_light", "wake_gestures", "wake_clap", "wake_away_night", "report_from", "track_person", "track_motion", "patrol", "ai_enabled", "detection_on", "sensitivity", "record", "snapshot_on_person", "record_max_gb",
 			   "share_gps", "lowlight_auto", "nightvision", "nightvision_auto", "gps_tag", "env_on", "latitude", "longitude",
 			   "notify_on", "notify_prealarm", "webpush_on", "notify_type", "notify_url", "telegram_token", "telegram_chat",
 			   "pushover_on", "pushover_user", "pushover_token", "pushover_emergency", "msg_keyword_on", "email_on", "email_to",
@@ -17084,10 +17094,6 @@ def weit_mount():
 	return str(c.get("mount")or "scene")if c else ""
 
 
-def weit_on_device():
-	return weit_mount()in WEIT_DEVICE_MOUNTS
-
-
 def weit_missing():
 	""
 	c=weit_sim_cam()
@@ -21226,45 +21232,6 @@ def belly_matrix():
 	n,hx=_BELLY.split(":");n=int(n)
 	bits=bin(int(hx,16))[2:].zfill(len(hx)*4)
 	return[[bits[r*n+c]=="1"for c in range(n)]for r in range(n)]
-
-
-def _rdp(P, eps):
-	""
-	if len(P)<3:
-		return list(P)
-	(ax,ay),(bx,by)=P[0],P[-1];L=math.hypot(bx-ax,by-ay)or 1e-9
-	dmax,idx=-1.0,0
-	for i in range(1,len(P)-1):
-		d=abs((bx-ax)*(ay-P[i][1])-(ax-P[i][0])*(by-ay))/L if L>1e-6 else math.hypot(P[i][0]-ax,P[i][1]-ay)
-		if d>dmax:
-			dmax,idx=d,i
-	if dmax<=eps:
-		return[P[0],P[-1]]
-	return _rdp(P[:idx+1],eps)[:-1]+_rdp(P[idx:],eps)
-
-
-def cw_triangle(P):
-	""
-	if len(P)<8:
-		return False
-	xs=[p[0]for p in P];ys=[p[1]for p in P]
-	w,h=max(xs)-min(xs),max(ys)-min(ys);size=max(w,h)
-	if size<40 or min(w,h)<size*0.3 or math.hypot(P[0][0]-P[-1][0],P[0][1]-P[-1][1])>size*0.35:
-		return False
-	area=sum(P[i][0]*P[(i+1)%len(P)][1]-P[(i+1)%len(P)][0]*P[i][1]for i in range(len(P)))/2
-	if area<=0 or not(0.25<=area/(w*h)<=0.68):
-		return False
-	V=_rdp(list(P)+[P[0]],size*0.12)[:-1]
-	changed=True
-	while changed and len(V)>3:
-		changed=False
-		for i in range(len(V)):
-			a,b,c=V[i-1],V[i],V[(i+1)%len(V)]
-			u,v=(a[0]-b[0],a[1]-b[1]),(c[0]-b[0],c[1]-b[1])
-			nu,nv=math.hypot(*u),math.hypot(*v)
-			if nu<size*0.12 or nv<size*0.12 or(u[0]*v[0]+u[1]*v[1])/(nu*nv)<-0.88:
-				del V[i];changed=True;break
-	return len(V)==3
 
 
 def ccw_heart(P, min_size=90):
@@ -25745,15 +25712,6 @@ def viewers_now():
 PREVIEW_PAGE = _zd('290_simulator_verbindung/PREVIEW_PAGE', ZD_PAGE)
 
 
-def qs_arrange(items, key=lambda q: q["id"]):
-	""
-	lay=CFG.get("qs_layout")or{}
-	order=[str(x)for x in(lay.get("order")or[])];hidden=set(str(x)for x in(lay.get("hidden")or[]))
-	pos={k:i for i,k in enumerate(order)}
-	out=sorted(enumerate(items),key=lambda p:(pos.get(key(p[1]),len(order)+p[0])))
-	return[q for _i,q in out if key(q)not in hidden]
-
-
 def qs_layout_clean(d):
 	"""
 """
@@ -26647,14 +26605,6 @@ sim_vlegacy = _zd_fn('300_werkzeuge_simulator3d/sim_vlegacy()')
 
 
 
-
-
-
-
-def sim_vlabel(v):
-	""
-	s=str(v or "").strip()
-	return("MoveEye Sim · 3D "if "3D-"in s else "MoveEye Sim ")+s
 
 
 
@@ -32613,12 +32563,6 @@ def _faceblur_init():
 		log_event("sys","Blur faces when sharing: this OpenCV has no face or person detector - pictures are shared without blurring")
 
 
-def faceblur_state():
-	_faceblur_init()
-	return{"on":bool(CFG.get("share_blur_faces",True)),"faces":FACEBLUR["casc"]is not None,
-			"persons":FACEBLUR["hog"]is not None or FACEBLUR["net"]is not None,"last":FACEBLUR["last"]}
-
-
 def _persons_find(img):
 	""
 	out=[]
@@ -34991,11 +34935,6 @@ def zusatz_aufraeumen():
 				os.remove(os.path.join(HERE,n))
 			except OSError:
 				pass
-
-
-def zusatz_state():
-	return{"ok":bool(ZD["ok"]),"file":ZD_FILE,"err":ZD["err"],"missing":len(ZD["miss"])if not ZD["ok"]else 0,
-			"state":ZDL["state"],"msg":ZDL["msg"]}
 
 
 def zusatz_start():
@@ -37827,11 +37766,6 @@ def size_ok(t, ph):
 	if small and not getattr(t,"_size_rej",False):
 		t._size_rej=True;SIZEFIT["rejects"]+=1
 	return not small
-
-
-def size_state():
-	f=SIZEFIT["fit"].get(_size_bucket())
-	return{"learned":bool(f),"persons":int(f[2])if f else len(SIZEFIT["b"].get(_size_bucket(),[])),"rejects":SIZEFIT["rejects"]}
 
 
 foot_selftest = _zd_fn('417_groessen_check/foot_selftest()')
@@ -41902,10 +41836,6 @@ GUEST_KEYS = ("Guest view · watch only · tap the picture = full screen", "acce
 GUEST_BAR_CSS = (_zd('520_web_seiten_kameras_zonen_tagebuch/GUEST_BAR_CSS', ""))
 
 
-def guest_bar(title, back_href="", back_tx="", right="MoveEye"):
-	""
-	b='<a class="gback back" href="%s">‹ %s</a>'%(back_href,back_tx)if back_href else ""
-	return '<div class="gtop">'+b+'<b class="gtt">'+title+"</b>"+('<span class="gbrand">'+right+"</span>"if right else "")+"</div>"
 GUEST_PAGE = _zd('520_web_seiten_kameras_zonen_tagebuch/GUEST_PAGE', ZD_PAGE).replace("/*GBAR*/", GUEST_BAR_CSS, 1)
 
 
@@ -42747,9 +42677,6 @@ def simupd_sync():
 		SIMUPD["synced"]=sim_on_
 		CFG["sim_autoupd"]=sim_on_;save_settings()
 
-
-def sim_owns_updates():
-	return SIMUPD.get("mode")is not None
 
 
 
@@ -48233,23 +48160,6 @@ def sim_state():
 	return d
 
 
-def simservo_info(lang=None):
-	""
-	s=SRVSIM.get("last")
-	if not s or not CFG.get("sim_on"):
-		return ""
-	out=[]
-	if SRVSIM.get("v5")is not None:
-		out.append(trf("5 V rail {v} V",lang,v=f"{SRVSIM['v5']:.2f}")+(" ⚠ "+tr("under-voltage",lang)if s.get("uv")else ""))
-	if s.get("i2c"):
-		out.append(tr("I2C error",lang))
-	if s.get("pca_hold"):
-		out.append(tr("PCA9685 reset",lang))
-	if s.get("blocked"):
-		out.append(tr("servo blocked",lang))
-	return "🧪 "+tr("Simulator",lang)+": "+" · ".join(out)if out else ""
-
-
 simservo_selftest = _zd_fn('555_sim_servo_stoerungen/simservo_selftest()')
 
 
@@ -50579,6 +50489,13 @@ THEMES = {
 }
 
 
+def hx_register(tab):
+	"""
+"""
+	for k,v in tab.items():
+		DE.setdefault(k,v[0])
+		for i,lang in enumerate(("fr","it","rm")):
+			TRX[lang].setdefault(k,v[i+1])
 _HX_FUNNEL = _zd('561_uebersetzungen_funnel/HX_FUNNEL', _zd_hx_en((
 	'Online game over Tailscale Funnel',
 	'Switch the funnel on',
@@ -50632,10 +50549,7 @@ _HX_FUNNEL = _zd('561_uebersetzungen_funnel/HX_FUNNEL', _zd_hx_en((
 	'Docs: tailscale funnel command',
 	'Docs: tailscale set --operator',
 )))
-for _k, _v in _HX_FUNNEL.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_FUNNEL)
 
 
 _HELP_FUNNEL = _zd('561_uebersetzungen_funnel/HELP_FUNNEL', _ZDDict())
@@ -50728,10 +50642,7 @@ _HX_SMALLTV = _zd('562_uebersetzungen_smalltv/HX_SMALLTV', _zd_hx_en((
 	'Remove',
 	'not allowed',
 )))
-for _k, _v in _HX_SMALLTV.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SMALLTV)
 
 
 _HELP_SMALLTV = _zd('562_uebersetzungen_smalltv/HELP_SMALLTV', _ZDDict())
@@ -50764,10 +50675,7 @@ _HX_STV2 = _zd('563_uebersetzungen_smalltv2/HX_STV2', _zd_hx_en((
 	'simulator',
 	'After the animation the alarm picture stays (min)',
 )))
-for _k, _v in _HX_STV2.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_STV2)
 _HX_AUFR2 = _zd('564_uebersetzungen_aufr2/HX_AUFR2', _zd_hx_en((
 	'Replay in 3D',
 	'replay-3d-tip',
@@ -50779,10 +50687,7 @@ _HX_AUFR2 = _zd('564_uebersetzungen_aufr2/HX_AUFR2', _zd_hx_en((
 	'points',
 	'Get ready',
 )))
-for _k, _v in _HX_AUFR2.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_AUFR2)
 
 
 _HX_PORT = _zd('564_uebersetzungen_aufr2/HX_PORT', _zd_hx_en((
@@ -50790,10 +50695,7 @@ _HX_PORT = _zd('564_uebersetzungen_aufr2/HX_PORT', _zd_hx_en((
 )))
 _HX_PORT["a program of another user"] = ("ein Programm eines anderen Benutzers", "un programme d’un autre utilisateur",
 										 "un programma di un altro utente", "in program d’in auter utilisader")
-for _k, _v in _HX_PORT.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PORT)
 
 
 _AUFR2_HELP = {
@@ -50944,10 +50846,7 @@ _HX_weit = _zd('568_uebersetzungen_weit/HX_weit', _zd_hx_en((
 	'Steers the head as overview («The overview camera steers the head»)',
 	'Overview chosen by hand - not changed.',
 )))
-for _k, _v in _HX_weit.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_weit)
 
 
 for _a, _b in _zd('568_uebersetzungen_weit/anleitung_HELP_PAGE', ()):
@@ -51033,10 +50932,7 @@ _HX_parc = _zd('569_uebersetzungen_parcours/HX_parc', _zd_hx_en((
 	'Train following in the simulator: lessons, A/B comparison, auto-tuning (proposal only).',
 	'browser',
 )))
-for _k, _v in _HX_parc.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_parc)
 
 
 for _a, _b in _zd('569_uebersetzungen_parcours/anleitung_HELP_PAGE', ()):
@@ -53350,17 +53246,6 @@ class App:
 			ttk.Button(bf,text=tr("Recalibrate (scene empty)"),command=self.watch.tuner.reset).pack(side="left",expand=True,fill="x",padx=(0,4))
 			ttk.Button(bf,text=tr("⚠ Reset to factory settings …"),command=self._reset_settings).pack(side="left",expand=True,fill="x")
 
-	def _set_adv(self,gid,open_,save=True):
-		ah,ab=self.adv[gid]
-		(self.open_secs.add if open_ else self.open_secs.discard)("adv:"+gid)
-		if save and sorted(self.open_secs)!=sorted(CFG["ui_open"]):
-			CFG["ui_open"]=sorted(self.open_secs);save_settings()
-		ah.config(text=("▾ "if open_ else "▸ ")+tr("Advanced"))
-		if open_:
-			ab.pack(fill="x",pady=(2,0))
-		else:
-			ab.pack_forget()
-
 	def _build_relay_editor(self,parent):
 		ttk.Label(parent,text=tr(RELAY_NOTE),style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(0,2))
 		labels=[tr_trigger(k)for k in TRIGGERS];ai_ok=self._ai_ok()
@@ -53978,19 +53863,6 @@ class App:
 		self._move(cmd)
 		return "break"
 
-	def _pad_press(self,cmd):
-		self._pad_release()
-		self._move(cmd)
-		if cmd!="center":
-			self._hold_job=self.root.after(350,lambda:self._pad_repeat(cmd))
-
-	def _pad_repeat(self,cmd):
-		self._move(cmd);self._hold_job=self.root.after(120,lambda:self._pad_repeat(cmd))
-
-	def _pad_release(self,_e=None):
-		if self._hold_job:
-			self.root.after_cancel(self._hold_job);self._hold_job=None
-
 	def _wheel(self,e,direction):
 		c=self.side_canvas
 		if c is None or self.right_f is None or not c.winfo_exists():
@@ -54068,15 +53940,6 @@ class App:
 
 	def _toggle_section(self,sec):
 		self._set_section(sec,not self._shown.get(sec,sec in self.open_secs))
-
-	def _groups_only(self,save=False):
-		"""
-"""
-		self._mine=False;self._mine_paint()
-		for sec in self.sections:
-			self._set_section(sec,True,save=save)
-		for k in getattr(self,"subs",{}):
-			self._set_sub(k,False,save=save)
 
 	def _own_view(self):
 		""
@@ -54165,17 +54028,6 @@ class App:
 			except tk.TclError:
 				pass
 
-	def _fold_all_btn(self,open_):
-		self._mine=False
-		if self._mine_job is not None:
-			try:
-				self.root.after_cancel(self._mine_job)
-			except Exception:
-				pass
-			self._mine_push()
-		self._all_sections(open_)
-		self._mine_paint()
-
 	def _mwbar(self,parent,tab):
 		"""
 """
@@ -54193,30 +54045,6 @@ class App:
 		""
 		if v!=tk_icons():
 			web_ui_update({"mw-icons":"plain"if v=="plain"else "color"});self.root.after(30,self._rebuild)
-
-	def _fold_btn(self,parent,kind,cmd,tip):
-		""
-		sz=26 if self._lay[0]else 30
-		c=tk.Canvas(parent,width=sz,height=sz,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"],bd=0,cursor="hand2")
-		f=sz/24.0;P=lambda pts:[v*f for v in pts]
-		if kind=="close":
-			c.create_line(*P((7,4,12,9,17,4)),fill=C["txt"],width=2);c.create_line(*P((7,20,12,15,17,20)),fill=C["txt"],width=2)
-		elif kind=="open":
-			c.create_line(*P((7,9,12,4,17,9)),fill=C["txt"],width=2);c.create_line(*P((7,15,12,20,17,15)),fill=C["txt"],width=2)
-		elif kind=="mine":
-			c.create_rectangle(*P((5,5,19,10)),outline=C["txt"],width=2);c.create_rectangle(*P((5,14,12,19)),outline=C["txt"],width=2)
-			c.create_text(17.5*f,16.5*f,text="★",fill=C["txt"],font=("DejaVu Sans",max(7,int(8*f))))
-		else:
-			c.create_rectangle(*P((5,5,19,10)),outline=C["txt"],width=2);c.create_rectangle(*P((5,14,19,19)),outline=C["txt"],width=2)
-		c.bind("<Button-1>",lambda e:cmd());Tip(c,tip)
-		getattr(self,"_fold_cvs",{})[kind]=c
-		return c
-
-	def _all_sections(self,open_):
-		for sec in self.sections:
-			self._set_section(sec,open_)
-		for k in getattr(self,"subs",{}):
-			self._set_sub(k,open_)
 
 
 	def _set(self,key,value):
@@ -54249,14 +54077,6 @@ class App:
 
 	def _clear_wp(self):
 		WAYPOINTS.clear();save_settings();log_event("patrol","Waypoints cleared")
-
-	def _snapshot(self):
-		if self.watch.frame_out is None:
-			return
-		os.makedirs(CFG["record_dir"],exist_ok=True)
-		name=os.path.join(CFG["record_dir"],datetime.now().strftime("snapshot_%Y%m%d_%H%M%S.jpg"))
-		cv2.imwrite(name,self.watch.frame_out,[cv2.IMWRITE_JPEG_QUALITY,90])
-		log_event("rec",f"Snapshot saved: {os.path.basename(name)}")
 
 
 	def _update_video(self):
@@ -57099,12 +56919,6 @@ def apply_theme():
 def tk_theme_step():
 	""
 	return "red"if CFG.get("tk_night")else("light"if CFG.get("theme")=="light"else "dark")
-
-
-def tk_theme_tip():
-	s=tk_theme_step();n={"light":"red","red":"dark","dark":"light"}[s]
-	nm={"light":"Light","dark":"Dark","red":"Red light view"}
-	return tr("Light / dark / red light")+": "+tr(nm[s])+" → "+tr(nm[n])
 
 
 def _sx_tk_toggle_theme(self):
@@ -61774,14 +61588,6 @@ g2_js = _g2_js_blinki
 _BLINKI_TK = {}
 
 
-def _bk_hex(c, d=(232, 238, 245)):
-	try:
-		c=str(c).lstrip("#")
-		return(int(c[4:6],16),int(c[2:4],16),int(c[0:2],16))
-	except(ValueError,IndexError):
-		return d[::-1]
-
-
 def blinki_png(height=72, mood="normal", line="#e8eef5", red=False):
 	"""
 """
@@ -62191,10 +61997,7 @@ _HX_KIHILFE = _zd('594_uebersetzungen_kihilfe/HX_KIHILFE', _zd_hx_en((
 	'AI help for this round: off → AI frames → AI aims → AI autopilot (L2 on the controller). With AI help the round does not count for the leaderboard.',
 	'error',
 )))
-for _k, _v in _HX_KIHILFE.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_KIHILFE)
 WEB_PAGE = WEB_PAGE.replace("/*KIHDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_KIHILFE.items()}, ensure_ascii=False), 1)
 
 
@@ -62306,10 +62109,7 @@ _HX_VIER = _zd('596_uebersetzungen_vier/HX_VIER', _zd_hx_en((
 	'AI tower now: floor',
 	'Start the AI tower: quick start «KI-Turm» in the game wizard',
 )))
-for _k, _v in _HX_VIER.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_VIER)
 
 SIM_PAGE = SIM_PAGE.replace("<!--KIGJS-->", KIG_JS.replace("/*KIGDE*/{}", json.dumps({k: DE[k] for k in KIG_KEYS if k in DE and DE[k] != k}, ensure_ascii=False)), 1)
 
@@ -62517,10 +62317,7 @@ _HX_SIMWERTE = _zd('599_uebersetzungen_simwerte/HX_SIMWERTE', _zd_hx_en((
 	'sent later',
 	'sv-note',
 )))
-for _k, _v in _HX_SIMWERTE.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SIMWERTE)
 
 _SVDE = json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_SIMWERTE.items()}, ensure_ascii=False)
 WEB_PAGE = WEB_PAGE.replace("/*SVDE*/{}", _SVDE, 1)
@@ -63733,10 +63530,7 @@ _HX_nacht = _zd('599e_uebersetzungen_nacht/HX_nacht', _zd_hx_en((
 	'Somebody sneaks to the caravan / car',
 	'SIMULATION – alarms are not real',
 )))
-for _k, _v in _HX_nacht.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_nacht)
 
 
 for _a, _b in _zd('599e_uebersetzungen_nacht/anleitung_HELP_PAGE', ()):
@@ -63928,10 +63722,7 @@ _HX = _zd('600_uebersetzungen_rm/HX', _zd_hx_en((
 )))
 _HX.update({"no model files": ("keine Modelldateien", "pas de fichiers de modèle", "nessun file del modello", "naginas datotecas dal model"),
 			"load error": ("Ladefehler", "erreur de chargement", "errore di caricamento", "errur da chargiar")})
-for _k, _v in _HX.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX)
 _HX2 = _zd('600_uebersetzungen_rm/HX2', _zd_hx_en((
 	'Noise alarm on',
 	'Thermal alarm on',
@@ -63950,19 +63741,13 @@ _HX2 = _zd('600_uebersetzungen_rm/HX2', _zd_hx_en((
 	'🌙 Guard tonight',
 	'night-desc',
 )))
-for _k, _v in _HX2.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX2)
 DE.setdefault("🖨 Quick start (QR)", "🖨 QR-Codes zum Verbinden")
 _HX4 = _zd('600_uebersetzungen_rm/HX4', _zd_hx_en((
 	'Open quick guide (browser)',
 	'📄 Quick guide (1 page)',
 )))
-for _k, _v in _HX4.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX4)
 _HX3 = _zd('600_uebersetzungen_rm/HX3', _zd_hx_en((
 	'False alarms',
 	'Animal',
@@ -63991,10 +63776,7 @@ _HX3 = _zd('600_uebersetzungen_rm/HX3', _zd_hx_en((
 	'Draw an ignore zone over the road (tab Zones)',
 	'Somewhat less sensitive overall',
 )))
-for _k, _v in _HX3.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX3)
 _HX5 = _zd('600_uebersetzungen_rm/HX5', _zd_hx_en((
 	'the model files are damaged - try again',
 	'certificate not valid',
@@ -64010,10 +63792,7 @@ _HX5 = _zd('600_uebersetzungen_rm/HX5', _zd_hx_en((
 	'already running',
 	'not in the demo',
 )))
-for _k, _v in _HX5.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX5)
 _HX6 = _zd('600_uebersetzungen_rm/HX6', _zd_hx_en((
 	'Last run',
 	'ended unexpectedly after',
@@ -64024,10 +63803,7 @@ _HX6 = _zd('600_uebersetzungen_rm/HX6', _zd_hx_en((
 	'Power cut, power supply too weak (Pi 5: 5 V / 5 A) or too hot. If it happens again, switch the AI off for a test.',
 	'Safe start: the Pi went off twice shortly after starting. AI, thermal camera, night vision, IR light and patrol are off - check power supply and cooling.',
 )))
-for _k, _v in _HX6.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX6)
 _HX7 = _zd('600_uebersetzungen_rm/HX7', _zd_hx_en((
 	'MoveEye is already running',
 	'in the background (autostart, without a window).',
@@ -64035,56 +63811,38 @@ _HX7 = _zd('600_uebersetzungen_rm/HX7', _zd_hx_en((
 	'Open the window here instead? The background service is stopped for that and starts again when you close the window.',
 	'The background service could not be stopped',
 )))
-for _k, _v in _HX7.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX7)
 _HX8 = _zd('600_uebersetzungen_rm/HX8', _zd_hx_en((
 	'Lock the settings now? Only the main switches stay usable. Everything changed until then is put back when unlocking with the PIN.',
 	'changes put back',
 	'Settings unlocked',
 )))
-for _k, _v in _HX8.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX8)
 _HX9 = _zd('600_uebersetzungen_rm/HX9', _zd_hx_en((
 	'Switch on operator mode? Everything may be changed except Wi-Fi, password and autostart; unlocking with the PIN puts everything back.',
 	'Everything may be changed (except Wi-Fi, password, autostart). Unlocking with the PIN puts everything back.',
 )))
-for _k, _v in _HX9.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX9)
 _HX10 = _zd('600_uebersetzungen_rm/HX10', _zd_hx_en((
 	'End operator mode (PIN)',
 	'Operator mode is on',
 	'since',
 	'unlocking puts everything back',
 )))
-for _k, _v in _HX10.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX10)
 _HX11 = _zd('600_uebersetzungen_rm/HX11', _zd_hx_en((
 	'Backup',
 	'If the Pi is stolen, the recordings are gone: Settings → Backup (Telegram, WebDAV / NAS or USB stick).',
 	'Check the backup settings and send a test.',
 )))
-for _k, _v in _HX11.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX11)
 _HX12 = _zd('600_uebersetzungen_rm/HX12', _zd_hx_en((
 	'Person crossed the line «{zone}»',
 	'Person stays in «{zone}» for more than {secs} s',
 	'line',
 	'dwell area',
 )))
-for _k, _v in _HX12.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX12)
 _HX13 = _zd('600_uebersetzungen_rm/HX13', _ZDDict())
 for _k, _v in _HX13.items():
 	for _i,_L in enumerate(("fr","it","rm")):
@@ -64110,10 +63868,7 @@ _HX14 = _zd('600_uebersetzungen_rm/HX14', _zd_hx_en((
 	'drive not found',
 	'the drive cannot be written to',
 )))
-for _k, _v in _HX14.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX14)
 _HX15 = _zd('600_uebersetzungen_rm/HX15', _zd_hx_en((
 	'Continuous recording (all the time, few pictures per second) with a timeline',
 	'Continuous recording: keep (hours)',
@@ -64125,10 +63880,7 @@ _HX15 = _zd('600_uebersetzungen_rm/HX15', _zd_hx_en((
 	'Tap a blue piece to watch it. Red lines: alarms.',
 	'Continuous recording is off (Settings → Recording).',
 )))
-for _k, _v in _HX15.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX15)
 _HX16 = _zd('600_uebersetzungen_rm/HX16', _zd_hx_en((
 	'Picture for other programs (Home Assistant, recorder, VLC) with a secret address',
 	'RTSP video for recorders (needs mediamtx; uses CPU)',
@@ -64141,10 +63893,7 @@ _HX16 = _zd('600_uebersetzungen_rm/HX16', _zd_hx_en((
 	'Make a new secret address? The old one stops working (other programs need the new one).',
 	'mediamtx is not installed - button «Install mediamtx» under Apple Home or GoPro (manual: RTSP)',
 )))
-for _k, _v in _HX16.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX16)
 _HX17 = _zd('600_uebersetzungen_rm/HX17', _zd_hx_en((
 	'Memory (RAM)',
 	'⏻ Switch off, restart, pause',
@@ -64169,20 +63918,11 @@ _HX17 = _zd('600_uebersetzungen_rm/HX17', _zd_hx_en((
 	'Text',
 	'Standard text',
 )))
-for _k, _v in _HX17.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX17)
 _HX18 = {'Groups only': ('Nur Gruppen', 'Ouvrir seulement les groupes', 'Aprire solo i gruppi', 'Avrir mo las gruppas')}
-for _k, _v in _HX18.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX18)
 _HX19 = {'own text': ('eigener Text', 'texte personnel', 'testo proprio', 'agen text'), 'standard text': ('Standardtext', 'texte standard', 'testo standard', 'text standard')}
-for _k, _v in _HX19.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX19)
 _HX20 = _zd('600_uebersetzungen_rm/HX20', _zd_hx_en((
 	'Picture',
 	'Camera and alignment',
@@ -64190,10 +63930,7 @@ _HX20 = _zd('600_uebersetzungen_rm/HX20', _zd_hx_en((
 	'Show settings',
 	'Alarm',
 )))
-for _k, _v in _HX20.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX20)
 _HX21 = _zd('600_uebersetzungen_rm/HX21', _zd_hx_en((
 	'Turn picture (camera mounted sideways or upside down)',
 	'not turned',
@@ -64202,10 +63939,7 @@ _HX21 = _zd('600_uebersetzungen_rm/HX21', _zd_hx_en((
 	'90° to the left',
 	'Mirror picture (left ↔ right)',
 )))
-for _k, _v in _HX21.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX21)
 _HX22 = _zd('600_uebersetzungen_rm/HX22', _zd_hx_en((
 	'open',
 	'closed',
@@ -64265,10 +63999,7 @@ _HX22 = _zd('600_uebersetzungen_rm/HX22', _zd_hx_en((
 	'Extra sensors are switched off',
 	'Motion detector, door contact or gas / smoke module on a GPIO - or radio sensors (433 MHz, Zigbee) and Bluetooth tags. «Test» sends a push message.',
 )))
-for _k, _v in _HX22.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX22)
 _HX23 = _zd('600_uebersetzungen_rm/HX23', _zd_hx_en((
 	'Storm warning',
 	'Storm warning (push message)',
@@ -64294,10 +64025,7 @@ _HX23 = _zd('600_uebersetzungen_rm/HX23', _zd_hx_en((
 	'no forecast yet',
 	'Last warning',
 )))
-for _k, _v in _HX23.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX23)
 _HX24 = _zd('600_uebersetzungen_rm/HX24', _zd_hx_en((
 	'GPS module',
 	'Own GPS module (USB or serial; gpsd is used if installed)',
@@ -64321,10 +64049,7 @@ _HX24 = _zd('600_uebersetzungen_rm/HX24', _zd_hx_en((
 	'From the GPS module',
 	'from the GPS module',
 )))
-for _k, _v in _HX24.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX24)
 _HX25 = _zd('600_uebersetzungen_rm/HX25', _zd_hx_en((
 	'Talk',
 	'Hold now',
@@ -64332,18 +64057,12 @@ _HX25 = _zd('600_uebersetzungen_rm/HX25', _zd_hx_en((
 	'Talk through the loudspeaker: tap once to unlock, then hold the button while you talk',
 	'Unlocked - now hold the button while you talk',
 )))
-for _k, _v in _HX25.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX25)
 _HX26 = _zd('600_uebersetzungen_rm/HX26', _zd_hx_en((
 	'Mask',
 	'Motion mask over the picture: red = what the detection sees as movement',
 )))
-for _k, _v in _HX26.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX26)
 _HX27 = _zd('600_uebersetzungen_rm/HX27', _zd_hx_en((
 	'alarm',
 	'Warn when the lens is fogged or dirty (picture blurred for 15 minutes)',
@@ -64365,10 +64084,7 @@ _HX27 = _zd('600_uebersetzungen_rm/HX27', _zd_hx_en((
 	'learning (1 hour)',
 	'Wipe the lens and look for dew or a spider web.',
 )))
-for _k, _v in _HX27.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX27)
 _HX28 = _zd('600_uebersetzungen_rm/HX28', _zd_hx_en((
 	'Event report',
 	'Date / time',
@@ -64395,10 +64111,7 @@ _HX28 = _zd('600_uebersetzungen_rm/HX28', _zd_hx_en((
 	'The original video file is on the device (recordings).',
 	'Event report (PDF) for the police / insurance',
 )))
-for _k, _v in _HX28.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX28)
 _HX29 = _zd('600_uebersetzungen_rm/HX29', _zd_hx_en((
 	'Announcement',
 	'Announcement: the Pi speaks this text',
@@ -64413,10 +64126,7 @@ _HX29 = _zd('600_uebersetzungen_rm/HX29', _zd_hx_en((
 	'no speech program (sudo apt install espeak-ng - or libttspico-utils for a nicer voice)',
 	'empty text',
 )))
-for _k, _v in _HX29.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX29)
 _HX30 = _zd('600_uebersetzungen_rm/HX30', _zd_hx_en((
 	'Solar panel',
 	'Solar panel with current meter (INA219 on I2C)',
@@ -64435,10 +64145,7 @@ _HX30 = _zd('600_uebersetzungen_rm/HX30', _zd_hx_en((
 	'Battery probably too low until sunrise',
 	'Night forecast: needs a battery value (Settings → Battery)',
 )))
-for _k, _v in _HX30.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX30)
 _HX31 = _zd('600_uebersetzungen_rm/HX31', _zd_hx_en((
 	'👥 Users',
 	'Operate (arm, lights, camera, talk - no settings)',
@@ -64459,10 +64166,7 @@ _HX31 = _zd('600_uebersetzungen_rm/HX31', _zd_hx_en((
 	'at most 20 users',
 	'unknown user',
 )))
-for _k, _v in _HX31.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX31)
 _HX32 = _zd('600_uebersetzungen_rm/HX32', _zd_hx_en((
 	'🧪 Hardware check (step by step)',
 	'Hardware check',
@@ -64497,10 +64201,7 @@ _HX32 = _zd('600_uebersetzungen_rm/HX32', _zd_hx_en((
 	'Skip',
 	'detected',
 )))
-for _k, _v in _HX32.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX32)
 _HX33 = _zd('600_uebersetzungen_rm/HX33', _zd_hx_en((
 	'species',
 	'Recognise the animal species (second AI model - see the guide)',
@@ -64519,20 +64220,14 @@ _HX33 = _zd('600_uebersetzungen_rm/HX33', _zd_hx_en((
 	'the address must end with .onnx or .zip',
 	'file too big',
 )))
-for _k, _v in _HX33.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX33)
 _HX34 = _zd('600_uebersetzungen_rm/HX34', _zd_hx_en((
 	"Small message on the Pi's desktop when MoveEye starts in the background",
 	'MoveEye is running',
 	'Started in the background.',
 	'Page',
 )))
-for _k, _v in _HX34.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX34)
 _HX35 = _zd('600_uebersetzungen_rm/HX35', _zd_hx_en((
 	'UPS HAT: model',
 	'UPS HAT (A/B/C): address (I2C)',
@@ -64540,10 +64235,7 @@ _HX35 = _zd('600_uebersetzungen_rm/HX35', _zd_hx_en((
 	'full in',
 	'Cells',
 )))
-for _k, _v in _HX35.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX35)
 _HX36 = _zd('600_uebersetzungen_rm/HX36', _zd_hx_en((
 	'Simulator',
 	'Simulation',
@@ -64566,10 +64258,7 @@ _HX36 = _zd('600_uebersetzungen_rm/HX36', _zd_hx_en((
 	'Simulator camera 1',
 	'Simulator thermal camera',
 )))
-for _k, _v in _HX36.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX36)
 _HX37 = _zd('600_uebersetzungen_rm/HX37', _zd_hx_en((
 	'simulation: nothing is recorded',
 	'Install simulator on the Pi',
@@ -64584,17 +64273,11 @@ _HX37 = _zd('600_uebersetzungen_rm/HX37', _zd_hx_en((
 	'Install',
 	'Start',
 )))
-for _k, _v in _HX37.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX37)
 _HX52 = _zd('600_uebersetzungen_rm/HX52', _zd_hx_en((
 	'Repeater switched off again by itself: the Pi had no connection to a network any more',
 )))
-for _k, _v in _HX52.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX52)
 _HX61 = _zd('600_uebersetzungen_rm/HX61', _zd_hx_en((
 	'Problem',
 	'Fixed again',
@@ -64633,10 +64316,7 @@ _HX61 = _zd('600_uebersetzungen_rm/HX61', _zd_hx_en((
 	'I2C address conflict',
 	'Settings → hardware: give one of them another address.',
 ), True))
-for _k, _v in _HX61.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX61)
 _HX60 = _zd('600_uebersetzungen_rm/HX60', _zd_hx_en((
 	'The temperature sensor gives no values any more - the alarm cannot work.',
 	'Simulation switched on automatically (a simulator is online)',
@@ -64662,10 +64342,7 @@ _HX60 = _zd('600_uebersetzungen_rm/HX60', _zd_hx_en((
 	'Drive',
 	'Serial number',
 )))
-for _k, _v in _HX60.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX60)
 _HX59 = _zd('600_uebersetzungen_rm/HX59', _zd_hx_en((
 	'Night test run: score {a} instead of {b} - the recognition got worse. Details: tab Simulator.',
 	'Test run',
@@ -64684,10 +64361,7 @@ _HX59 = _zd('600_uebersetzungen_rm/HX59', _zd_hx_en((
 	'port 587 or 465',
 	'1 to 12 letters or digits',
 )))
-for _k, _v in _HX59.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX59)
 _HX58 = _zd('600_uebersetzungen_rm/HX58', _zd_hx_en((
 	'Pushover: user key',
 	'Pushover: app token (API token of your own app at pushover.net)',
@@ -64695,17 +64369,11 @@ _HX58 = _zd('600_uebersetzungen_rm/HX58', _zd_hx_en((
 	'Pushover: alarms as emergency (critical alert, repeats until confirmed)',
 	'30 letters and digits expected (from pushover.net)',
 )))
-for _k, _v in _HX58.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX58)
 _HX57 = _zd('600_uebersetzungen_rm/HX57', _zd_hx_en((
 	'Update the simulator by itself when a newer version is there',
 )))
-for _k, _v in _HX57.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX57)
 _HX86 = _zd('600_uebersetzungen_rm/HX86', _zd_hx_en((
 	'The simulation has its own settings (when switching back: ask which changes to take over)',
 	'Settings from the simulation',
@@ -64716,35 +64384,23 @@ _HX86 = _zd('600_uebersetzungen_rm/HX86', _zd_hx_en((
 	'simulation',
 	'taken over',
 )))
-for _k, _v in _HX86.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX86)
 _HX56 = _zd('600_uebersetzungen_rm/HX56', _zd_hx_en((
 	'Pan servo: turning range (degrees: 180, 270 or 360)',
 )))
-for _k, _v in _HX56.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX56)
 _HX55 = _zd('600_uebersetzungen_rm/HX55', _zd_hx_en((
 	'Python world simulator',
 	'Python world simulator (ZIP)',
 	'The Pi prepares the download once …',
 	'second simulator, needs Python on the PC',
 )))
-for _k, _v in _HX55.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX55)
 _HX54 = _zd('600_uebersetzungen_rm/HX54', _zd_hx_en((
 	'the file is too large (max. 8 MB)',
 	'the file could not be read (a sound file like .m4a, .mp3 or .wav is needed)',
 )))
-for _k, _v in _HX54.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX54)
 _HX53 = _zd('600_uebersetzungen_rm/HX53', _zd_hx_en((
 	'Clap switch',
 	'Bless you',
@@ -64794,10 +64450,7 @@ _HX53 = _zd('600_uebersetzungen_rm/HX53', _zd_hx_en((
 	'error',
 	'not possible',
 )))
-for _k, _v in _HX53.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX53)
 _HX51 = _zd('600_uebersetzungen_rm/HX51', _zd_hx_en((
 	'tool mode',
 	'Full power for the tools',
@@ -64806,10 +64459,7 @@ _HX51 = _zd('600_uebersetzungen_rm/HX51', _zd_hx_en((
 	'paused until',
 	'not a number',
 )))
-for _k, _v in _HX51.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX51)
 _HX50 = _zd('600_uebersetzungen_rm/HX50', _zd_hx_en((
 	'3D simulator for Windows',
 	'3D simulator for Windows (ZIP)',
@@ -64820,10 +64470,7 @@ _HX50 = _zd('600_uebersetzungen_rm/HX50', _zd_hx_en((
 	'The download starts by itself.',
 	'checksum wrong - the file was changed or is damaged',
 )))
-for _k, _v in _HX50.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX50)
 _HX49 = _zd('600_uebersetzungen_rm/HX49', _zd_hx_en((
 	'Internet was gone for {min} min - it is back ({ssid})',
 	'No internet over «{a}» - changed to «{b}»',
@@ -64840,10 +64487,7 @@ _HX49 = _zd('600_uebersetzungen_rm/HX49', _zd_hx_en((
 	'Wi-Fi adapters and repeater',
 	'Wi-Fi guard',
 )))
-for _k, _v in _HX49.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX49)
 _HX48 = _zd('600_uebersetzungen_rm/HX48', _zd_hx_en((
 	'Tools: network, Wi-Fi, tests (browser)',
 	'new device in the network',
@@ -64867,10 +64511,7 @@ _HX48 = _zd('600_uebersetzungen_rm/HX48', _zd_hx_en((
 	'Power calculator',
 	'Scan',
 )))
-for _k, _v in _HX48.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX48)
 _HX47 = _zd('600_uebersetzungen_rm/HX47', _zd_hx_en((
 	'Program',
 	'lines',
@@ -64882,10 +64523,7 @@ _HX47 = _zd('600_uebersetzungen_rm/HX47', _zd_hx_en((
 	'memory',
 	'days',
 )))
-for _k, _v in _HX47.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX47)
 _HX46 = _zd('600_uebersetzungen_rm/HX46', _zd_hx_en((
 	'Simulators in the network',
 	'Search now',
@@ -64909,10 +64547,7 @@ _HX46 = _zd('600_uebersetzungen_rm/HX46', _zd_hx_en((
 	'messages',
 	'found by the search',
 )))
-for _k, _v in _HX46.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX46)
 _HX45 = _zd('600_uebersetzungen_rm/HX45', _zd_hx_en((
 	'Find the simulator in the network by itself (and take over its address)',
 	'Simulators in the network:',
@@ -64921,15 +64556,9 @@ _HX45 = _zd('600_uebersetzungen_rm/HX45', _zd_hx_en((
 	'Use',
 	'bad address',
 )))
-for _k, _v in _HX45.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX45)
 _HX44 = {'Phone / tablet view': ('Handy- / Tablet-Ansicht', 'Vue téléphone / tablette', 'Vista telefono / tablet', 'Vista telefonin / tablet')}
-for _k, _v in _HX44.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX44)
 _HX43 = _zd('600_uebersetzungen_rm/HX43', _zd_hx_en((
 	'Arrange',
 	'Arrange the switches',
@@ -64938,10 +64567,7 @@ _HX43 = _zd('600_uebersetzungen_rm/HX43', _zd_hx_en((
 	'Reset',
 	'Saved',
 )))
-for _k, _v in _HX43.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX43)
 _HX42 = _zd('600_uebersetzungen_rm/HX42', _zd_hx_en((
 	'viewer',
 	'viewers',
@@ -64949,10 +64575,7 @@ _HX42 = _zd('600_uebersetzungen_rm/HX42', _zd_hx_en((
 	'web',
 	'screen of the Pi',
 )))
-for _k, _v in _HX42.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX42)
 _HX41 = _zd('600_uebersetzungen_rm/HX41', _zd_hx_en((
 	'Simulator control',
 	'Load',
@@ -64965,10 +64588,7 @@ _HX41 = _zd('600_uebersetzungen_rm/HX41', _zd_hx_en((
 	'cannot be deleted',
 	'Delete this scenario in the simulator?',
 )))
-for _k, _v in _HX41.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX41)
 _HX40 = _zd('600_uebersetzungen_rm/HX40', _zd_hx_en((
 	'Video scenarios',
 	'A 360° video (or a normal video) instead of the drawn world: real pictures, the camera looks around in it. Simulator 3.3 or newer.',
@@ -64988,27 +64608,18 @@ _HX40 = _zd('600_uebersetzungen_rm/HX40', _zd_hx_en((
 	'file empty or bigger than 4 GB',
 	'no file',
 )))
-for _k, _v in _HX40.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX40)
 _HX39 = _zd('600_uebersetzungen_rm/HX39', _zd_hx_en((
 	'Also follow animals and other movement (when no person is in the picture)',
 	'Follow movement: smallest size (% of the picture)',
 	'Follow movement: must move for (seconds)',
 )))
-for _k, _v in _HX39.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX39)
 _HX38 = _zd('600_uebersetzungen_rm/HX38', _zd_hx_en((
 	'Save CPU during the simulation (fewer pictures, the simulator draws only what is fetched)',
 	'Pictures per second in the simulation (CPU saving)',
 )))
-for _k, _v in _HX38.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX38)
 
 _HX93 = {"answers, but no picture arrives yet": ("répond, mais aucune image n'arrive encore", "risponde, ma non arriva ancora nessuna immagine", "respunda, ma i na arriva anc nagin maletg")}
 for _k, (_fr, _it, _rm) in _HX93.items():
@@ -65057,19 +64668,13 @@ _HX97 = _zd('600_uebersetzungen_rm/HX97', _zd_hx_en((
 	'Open the assistant',
 	'MoveEye: reference scan',
 )))
-for _k, _v in _HX97.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX97)
 _HX105 = _zd('600_uebersetzungen_rm/HX105', _zd_hx_en((
 	'Loudspeaker',
 	'built-in / none',
 	'no Bluetooth',
 )))
-for _k, _v in _HX105.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX105)
 _HX105b = _zd('600_uebersetzungen_rm/HX105b', _zd_hx_en((
 	'Protection',
 	'Off',
@@ -65142,10 +64747,7 @@ _HX105b = _zd('600_uebersetzungen_rm/HX105b', _zd_hx_en((
 	'a test is already running',
 	'unknown level',
 )))
-for _k, _v in _HX105b.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX105b)
 _HX106 = _zd('600_uebersetzungen_rm/HX106', _zd_hx_en((
 	'Missing things',
 	'gone',
@@ -65161,10 +64763,7 @@ _HX106 = _zd('600_uebersetzungen_rm/HX106', _zd_hx_en((
 	'No panorama yet.',
 	'checks',
 )))
-for _k, _v in _HX106.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX106)
 _HX107 = _zd('600_uebersetzungen_rm/HX107', _zd_hx_en((
 	'Simulator diary',
 	'sd-note',
@@ -65187,10 +64786,7 @@ _HX107 = _zd('600_uebersetzungen_rm/HX107', _zd_hx_en((
 	'Duration',
 	'not connected',
 )))
-for _k, _v in _HX107.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX107)
 _HX108 = _zd('600_uebersetzungen_rm/HX108', _zd_hx_en((
 	'After an update: show briefly what is new and what comes next',
 	'New in this version',
@@ -65199,40 +64795,25 @@ _HX108 = _zd('600_uebersetzungen_rm/HX108', _zd_hx_en((
 	'Do not show any more',
 	'What is new?',
 )))
-for _k, _v in _HX108.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX108)
 _HX109 = _zd('600_uebersetzungen_rm/HX109', _zd_hx_en((
 	'Symbols in messages and the log (🚶 person, 🦊 animal, 🛑 sabotage …)',
 )))
-for _k, _v in _HX109.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX109)
 _HX110 = {
 	'Simulator centre': ('Simulator-Zentrale', 'Centre du simulateur', 'Centro del simulatore', 'Central dal simulatur'),
 }
-for _k, _v in _HX110.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX110)
 _HX111 = {
 	'Cinema mode': ('Kino-Modus', 'Mode cinéma', 'Modalità cinema', 'Modus kino'),
 }
-for _k, _v in _HX111.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX111)
 _HX112 = _zd('600_uebersetzungen_rm/HX112', _zd_hx_en((
 	'What if …? Re-enact it in the simulator',
 	'Re-enacted in the simulator',
 	'the simulator is not switched on (tab Simulator)',
 )))
-for _k, _v in _HX112.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX112)
 _HX113 = _zd('600_uebersetzungen_rm/HX113', _zd_hx_en((
 	'Simulation: messages into the test inbox instead of to the phone (nobody is disturbed)',
 	'Training night: every night test runs in several scenes, optimization, training pictures',
@@ -65243,22 +64824,15 @@ _HX113 = _zd('600_uebersetzungen_rm/HX113', _zd_hx_en((
 	'a drill is already running',
 	'after {s} s',
 )))
-for _k, _v in _HX113.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX113)
 _HX114 = _zd('600_uebersetzungen_rm/HX114', _zd_hx_en((
 	'the white light is not set to «on alarm» (Light & sound)',
 	'no message',
 )))
-for _k, _v in _HX114.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX114)
 _HX115 = _zd('600_uebersetzungen_rm/HX115', _zd_hx_en((
 	'Mover: at a person alarm drive there by itself (simulator)',
 	'Week report of the simulator diary as a push (Monday morning)',
-	'Week in the simulator: {v} visits, persons recognised {r} % ({a} of {b}). Animals: {an}',
 	'One-click demo',
 	'the demo is already running',
 	'start the simulator first (tab Simulator)',
@@ -65272,10 +64846,7 @@ _HX115 = _zd('600_uebersetzungen_rm/HX115', _zd_hx_en((
 	'Morning: the night report and the diary say what happened',
 	'That was MoveEye. Thank you!',
 )))
-for _k, _v in _HX115.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX115)
 _HX116 = _zd('600_uebersetzungen_rm/HX116', _zd_hx_en((
 	'False alarm marked: re-enact it in the simulator and learn from it',
 	'Night rehearsal by itself when arming in the simulation',
@@ -65291,17 +64862,11 @@ _HX116 = _zd('600_uebersetzungen_rm/HX116', _zd_hx_en((
 	'Weekly check',
 	'Weekly check: score {a} instead of {b} – the recognition got worse. Details: tab Simulator.',
 )))
-for _k, _v in _HX116.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX116)
 _HX117 = _zd('600_uebersetzungen_rm/HX117', _zd_hx_en((
 	'The person was never in the picture – check where the head looks (patrol, pan).',
 )))
-for _k, _v in _HX117.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX117)
 
 _HX118 = _zd('600_uebersetzungen_rm/HX118', _zd_hx_en((
 	'MoveEye is armed. The simulation replaces the real camera - nothing real is watched then. Disarm and switch the simulation on?',
@@ -65311,10 +64876,7 @@ _HX118 = _zd('600_uebersetzungen_rm/HX118', _zd_hx_en((
 	'autostart-note',
 	'sim-missing',
 )))
-for _k, _v in _HX118.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX118)
 
 _HX119 = _zd('600_uebersetzungen_rm/HX119', _zd_hx_en((
 	'The simulator is busy: {what}',
@@ -65332,10 +64894,7 @@ _HX119 = _zd('600_uebersetzungen_rm/HX119', _zd_hx_en((
 	'This was changed in the other profile (simulation / real). Switch the simulation back first.',
 	'Power saving off (mains power): full attention',
 )))
-for _k, _v in _HX119.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX119)
 
 _HX120 = _zd('600_uebersetzungen_rm/HX120', _zd_hx_en((
 	'Protection',
@@ -65372,10 +64931,7 @@ _HX120 = _zd('600_uebersetzungen_rm/HX120', _zd_hx_en((
 	'Off',
 	'Settings',
 )))
-for _k, _v in _HX120.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX120)
 DE["Full protection"] = "Voll"
 
 _HX121 = _zd('600_uebersetzungen_rm/HX121', _ZDDict())
@@ -65386,28 +64942,19 @@ for _k, _v in _HX121.items():
 _HX122 = _zd('600_uebersetzungen_rm/HX122', _zd_hx_en((
 	'Keep what is detected in the middle: persons, animals, moving things',
 )))
-for _k, _v in _HX122.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX122)
 
 _HX123 = {
 	'Symbols coloured': ('Symbole farbig', 'Symboles en couleur', 'Simboli a colori', 'Simbols colurads'),
 	'plain': ('schlicht', 'simples', 'semplici', 'simpels'),
 }
-for _k, _v in _HX123.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX123)
 
 _HX124 = {
 	'Try out': ('Ausprobieren', 'Essayer', 'Provare', 'Empruvar'),
 	'Learn & test': ('Lernen & Testen', 'Apprendre et tester', 'Imparare e testare', 'Emprender e testar'),
 }
-for _k, _v in _HX124.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX124)
 _HX125 = _zd('600_uebersetzungen_rm/HX125', _zd_hx_en((
 	'At night stricter: a person found only by movement must stand upright (against animals)',
 	'Size check: much smaller than a person at that place = no person (learns from the persons the AI confirmed)',
@@ -65514,10 +65061,7 @@ _HX125 = _zd('600_uebersetzungen_rm/HX125', _zd_hx_en((
 	'next alarm',
 	'unknown action',
 )))
-for _k, _v in _HX125.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX125)
 _HX_GUIDE = _zd('601_uebersetzungen_guide/HX_GUIDE', _zd_hx_en((
 	'Live',
 	'The live picture. Turn the head with the joystick, tap the picture to look there. The quick switches below: light, follow, record, games …',
@@ -65610,10 +65154,7 @@ _HX_GUIDE = _zd('601_uebersetzungen_guide/HX_GUIDE', _zd_hx_en((
 	'The small tracked vehicle under the head.',
 	'MQTT / Home Assistant',
 )))
-for _k, _v in _HX_GUIDE.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_GUIDE)
 _HX_ALARM = _zd('602_uebersetzungen_alarm/HX_ALARM', _zd_hx({
 	'Buttons in the push message: False alarm · Siren · Off (needs the address of this page for links)': 'Knöpfe in der Push-Nachricht: Fehlalarm · Sirene · Aus (braucht die Adresse dieser Seite für Links)',
 	'Double confirmation: a person alarm only when the AI and the thermal camera agree or the AI sees the person twice in a row (otherwise only a pre-alarm)': 'Doppelte Bestätigung: ein Personen-Alarm erst, wenn KI und Wärmebild übereinstimmen oder die KI die Person zweimal nacheinander sieht (sonst nur Voralarm)',
@@ -65684,10 +65225,7 @@ _HX_ALARM = _zd('602_uebersetzungen_alarm/HX_ALARM', _zd_hx({
 	'Only-here zone': 'Nur-hier-Zone',
 	'no zones': 'keine Zonen',
 }))
-for _k, _v in _HX_ALARM.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_ALARM)
 _HX_NACHLAUF = _zd('603_uebersetzungen_nachlauf/HX_NACHLAUF', _zd_hx_en((
 	'Week in the simulator: {v} visits. Animals: {an}',
 	'Weekly report: with the week in the simulator (visits, animals, recognised persons)',
@@ -65705,10 +65243,7 @@ _HX_NACHLAUF = _zd('603_uebersetzungen_nachlauf/HX_NACHLAUF', _zd_hx_en((
 	'Protection on automatically when my phone is gone (choose the phone: Tools → Am I at home?)',
 	'Walk test running: no alarms until it ends (afterwards the protection is as before).',
 )))
-for _k, _v in _HX_NACHLAUF.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_NACHLAUF)
 _HX_ERKENNUNG = _zd('604_uebersetzungen_erkennung/HX_ERKENNUNG', _zd_hx_en((
 	'Person',
 	'Person (thermal picture)',
@@ -65762,10 +65297,7 @@ _HX_ERKENNUNG = _zd('604_uebersetzungen_erkennung/HX_ERKENNUNG', _zd_hx_en((
 	'Battery saver: at most pictures per second',
 	'Camera: vertical field of view (°) - for the distance of a person (Camera Module 3: 41)',
 )))
-for _k, _v in _HX_ERKENNUNG.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_ERKENNUNG)
 
 
 _HELP_ERK = _zd('604_uebersetzungen_erkennung/HELP_ERK', _ZDDict())
@@ -65875,10 +65407,7 @@ _HX_KONZEPT = _zd('605_uebersetzungen_konzept/HX_KONZEPT', _zd_hx_en((
 )))
 
 
-for _k, _v in _HX_KONZEPT.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_KONZEPT)
 _HX_GAME = _zd('606_uebersetzungen_game/HX_GAME', _zd_hx_en((
 	'Quick start',
 	'runners at most',
@@ -65894,10 +65423,7 @@ _HX_GAME = _zd('606_uebersetzungen_game/HX_GAME', _zd_hx_en((
 	'With on-screen buttons (on the PC with the keyboard)',
 	'On the PC with keyboard and mouse',
 )))
-for _k, _v in _HX_GAME.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_GAME)
 _HX_MODELL = _zd('607_uebersetzungen_modell/HX_MODELL', _zd_hx_en((
 	'AI model',
 	'Standard (SSD MobileNet V2)',
@@ -65926,10 +65452,7 @@ _HX_MODELL = _zd('607_uebersetzungen_modell/HX_MODELL', _zd_hx_en((
 	'checksum wrong - the file is damaged or not the right one',
 	'the model has no class «person»',
 )))
-for _k, _v in _HX_MODELL.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_MODELL)
 
 _HX_VERLAUF = _zd('608_uebersetzungen_verlauf/HX_VERLAUF', _zd_hx_en((
 	'Blur faces when sharing (only the shared copy, the original stays)',
@@ -66015,10 +65538,7 @@ _HX_VERLAUF = _zd('608_uebersetzungen_verlauf/HX_VERLAUF', _zd_hx_en((
 	'«Guard tonight» on the tab Protection sets everything for the night in one tap.',
 	'The timeline (History → Timeline) shows a whole night at a glance.',
 )))
-for _k, _v in _HX_VERLAUF.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_VERLAUF)
 
 
 _HELP_VERLAUF = _zd('608_uebersetzungen_verlauf/HELP_VERLAUF', _ZDDict())
@@ -66076,10 +65596,7 @@ _HX_ROBUST = _zd('609_uebersetzungen_robust/HX_ROBUST', _zd_hx({
 	'Update the simulator by itself (the setting «Neue Versionen» of the simulator)': 'Simulator von selbst aktualisieren (die Einstellung «Neue Versionen» im Simulator)',
 	'upd-owner-note': 'Das ist die Einstellung «Neue Versionen» im Simulator – hier und dort dieselbe.',
 }))
-for _k, _v in _HX_ROBUST.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_ROBUST)
 
 
 
@@ -66279,10 +65796,7 @@ _HX_USERS = _zd('611_uebersetzungen_users/HX_USERS', _zd_hx({
 	'date: yyyy-mm-dd': 'Datum: jjjj-mm-tt',
 	'ntfy: a topic (6 to 64 letters, digits, - _) or https://server/topic': 'ntfy: ein Thema (6 bis 64 Buchstaben, Ziffern, - _) oder https://server/thema',
 }))
-for _k, _v in _HX_USERS.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_USERS)
 
 WEB_PAGE = WEB_PAGE.replace("/*USRDE*/{}", json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_USERS.items()}, ensure_ascii=False), 1)
 SELFTEST_EXTRA.append(("Users: rights, time window, push filter", users_selftest))
@@ -66317,10 +65831,7 @@ _HX_SPIELA = _zd('612_uebersetzungen_spielA/HX_SPIELA', _zd_hx_en((
 	'energy',
 	'not enough energy',
 )))
-for _k, _v in _HX_SPIELA.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SPIELA)
 WEB_PAGE = WEB_PAGE.replace("/*WAECHTERDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_SPIELA.items()}, ensure_ascii=False), 1)
 _HX_SICHER = _zd('613_uebersetzungen_sicher/HX_SICHER', _zd_hx({
 	'Delete recordings after … days (0 = never)': 'Aufnahmen nach … Tagen löschen (0 = nie)',
@@ -66393,10 +65904,7 @@ _HX_SICHER = _zd('613_uebersetzungen_sicher/HX_SICHER', _zd_hx({
 	'{n} recordings deleted, {k} kept': '{n} Aufnahmen gelöscht, {k} behalten',
 	'please confirm': 'bitte bestätigen',
 }))
-for _k, _v in _HX_SICHER.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SICHER)
 
 
 
@@ -66431,31 +65939,19 @@ _HX_TRAINING = _zd('614_uebersetzungen_training/HX_TRAINING', _zd_hx_en((
 	'off',
 	'busy',
 )))
-for _k, _v in _HX_TRAINING.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_TRAINING)
 _HX_NOPISIM = _zd('615_uebersetzungen_nopisim/HX_NOPISIM', _zd_hx_en((
 	'smart: look longer at the important directions',
 )))
-for _k, _v in _HX_NOPISIM.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_NOPISIM)
 _HX_SPIEL2 = {
 	'Best teachers': ('Beste Lehrer', 'Meilleurs professeurs', 'Migliori insegnanti', 'Meglders magisters'),
 }
-for _k, _v in _HX_SPIEL2.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SPIEL2)
 _HX_PLATZ = {
 	'Your place': ('Dein Platz', 'Ton emplacement', 'Il tuo posto', 'Tes plaz'),
 }
-for _k, _v in _HX_PLATZ.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PLATZ)
 _HX_KISICHER = _zd('618_uebersetzungen_kisicher/HX_KISICHER', _zd_hx({
 	'Training set for an own AI model (YOLO)': 'Trainingspaket für ein eigenes KI-Modell (YOLO)',
 	'The simulator makes the pictures and saves a ZIP on the desktop of its PC (about 2 s per picture).': 'Der Simulator macht die Bilder und legt ein ZIP auf den Schreibtisch seines PCs (etwa 2 s pro Bild).',
@@ -66491,10 +65987,7 @@ _HX_KISICHER = _zd('618_uebersetzungen_kisicher/HX_KISICHER', _zd_hx({
 	'No secure page (https) - the password still goes unencrypted through the network. Install openssl (sudo apt install openssl) and restart MoveEye.': 'Keine sichere Seite (https) – das Passwort geht weiterhin unverschlüsselt durchs Netz. openssl installieren (sudo apt install openssl) und MoveEye neu starten.',
 	'Off: the password may go unencrypted through the network (http).': 'Aus: das Passwort kann unverschlüsselt durchs Netz gehen (http).',
 }))
-for _k, _v in _HX_KISICHER.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_KISICHER)
 
 
 _HELP_KISICHER = _zd('618_uebersetzungen_kisicher/HELP_KISICHER', _ZDDict())
@@ -66518,10 +66011,7 @@ _HX_SIMDOPP = _zd('619_uebersetzungen_simdopp/HX_SIMDOPP', _zd_hx_en((
 	'Power-ups: invisibility potion (purple) and turbo (yellow)',
 	'Handicap (experienced players are seen more easily, are a bit slower, shorter invisibility potion)',
 )))
-for _k, _v in _HX_SIMDOPP.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SIMDOPP)
 
 
 INFO_HTML_GZ = (
@@ -66633,10 +66123,7 @@ _HX_sicher3 = _zd('621_uebersetzungen_sicher3/HX_sicher3', _zd_hx({
 	'Light': 'Hell',
 	'Dark': 'Dunkel',
 }))
-for _k, _v in _HX_sicher3.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_sicher3)
 
 WEB_PAGE = WEB_PAGE.replace("/*AKDE*/{}", json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_sicher3.items()}, ensure_ascii=False), 1)
 
@@ -66727,10 +66214,7 @@ _HX_INFO = _zd('622_uebersetzungen_info/HX_INFO', _zd_hx_en((
 	'Set up the place',
 	'Controller view for phone and tablet',
 )))
-for _k, _v in _HX_INFO.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_INFO)
 
 
 
@@ -66810,10 +66294,7 @@ _HX_pad2 = _zd('623_uebersetzungen_pad2/HX_pad2', _zd_hx_en((
 	'Vibration',
 	'Start = menu of the simulator, left stick = head, right stick = mover',
 )))
-for _k, _v in _HX_pad2.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_pad2)
 
 WEB_PAGE = WEB_PAGE.replace('<style id="pv-css">', '<script>try { const D = ' + json.dumps({_k: _v[0] for _k, _v in _HX_pad2.items()}, ensure_ascii=False)
 							+ '; for (const k in D) if (!(k in I18N.de)) I18N.de[k] = D[k]; } catch (e) {}</script><style id="pv-css">', 1)
@@ -66929,10 +66410,7 @@ _HX_PLATZEIN = _zd('624_uebersetzungen_platzein/HX_PLATZEIN', _zd_hx_en((
 	'about',
 	'left',
 )))
-for _k, _v in _HX_PLATZEIN.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PLATZEIN)
 
 WEB_PAGE = WEB_PAGE.replace("<!--PLACEJS-->", _place_main_js(), 1)
 
@@ -67028,10 +66506,7 @@ _HX_QR = _zd('625_uebersetzungen_qr/HX_QR', _zd_hx_en((
 	'Saved',
 	'Sent to the printer',
 )))
-for _k, _v in _HX_QR.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_QR)
 _HX_live = _zd('626_uebersetzungen_live/HX_live', _zd_hx_en((
 	'Always',
 	'Never',
@@ -67093,10 +66568,7 @@ _HX_live = _zd('626_uebersetzungen_live/HX_live', _zd_hx_en((
 	'no pan / tilt head found',
 	'no pan / tilt head - joystick hidden (Settings → Camera / Servos → Servo driver)',
 )))
-for _k, _v in _HX_live.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_live)
 
 WEB_PAGE = WEB_PAGE.replace("/*LVDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_live.items()}, ensure_ascii=False), 1)
 _HX_live2 = _zd('627_uebersetzungen_live2/HX_live2', _zd_hx_en((
@@ -67127,10 +66599,7 @@ _HX_live2 = _zd('627_uebersetzungen_live2/HX_live2', _zd_hx_en((
 	'Steer the head',
 	'Show or hide the head controls',
 )))
-for _k, _v in _HX_live2.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_live2)
 
 WEB_PAGE = WEB_PAGE.replace("/*LVDE2*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_live2.items()}, ensure_ascii=False), 1)
 _HX_padview = _zd('628_uebersetzungen_padview/HX_padview', _zd_hx_en((
@@ -67157,13 +66626,8 @@ _HX_padview = _zd('628_uebersetzungen_padview/HX_padview', _zd_hx_en((
 	'Exit',
 	'Leave the controller view',
 	'Tap here to close. Stored on this device only.',
-	'Left stick: turn / tilt the head of MoveEye',
-	'Press the left stick: head to the middle',
 	'Right stick: drive the mover (up = forward, sideways = steer) - the view follows behind it',
-	'Right stick: move the simulator view (no mover)',
-	'Hold R1 + right stick: turn the simulator view',
 	'Zoom out / in (L2 = zoom out too)',
-	'Press the right stick: next view (behind the mover, driver, from above)',
 	'A Photo · B Record · X Lamp · Y Follow',
 	'Choose a button of the bar, ↑ presses it, ↓ this help',
 	'Swap the pictures',
@@ -67176,10 +66640,7 @@ _HX_padview = _zd('628_uebersetzungen_padview/HX_padview', _zd_hx_en((
 	'Free view',
 	'Photo saved',
 )))
-for _k, _v in _HX_padview.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_padview)
 
 WEB_PAGE = WEB_PAGE.replace("/*PVDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_padview.items()}, ensure_ascii=False), 1)
 _HX_KOPFAUTO = _zd('629_uebersetzungen_kopfauto/HX_KOPFAUTO', _zd_hx_en((
@@ -67240,10 +66701,7 @@ _HX_KOPFAUTO = _zd('629_uebersetzungen_kopfauto/HX_KOPFAUTO', _zd_hx_en((
 	'no overview camera chosen',
 	'the overview sees no movement right now',
 )))
-for _k, _v in _HX_KOPFAUTO.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_KOPFAUTO)
 
 
 
@@ -67404,10 +66862,7 @@ _HX_SPIELB = _zd('631_uebersetzungen_spielB/HX_SPIELB', _zd_hx_en((
 	'h',
 	'no invitation yet',
 )))
-for _k, _v in _HX_SPIELB.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SPIELB)
 
 
 _HELP_SPIELB = _zd('631_uebersetzungen_spielB/HELP_SPIELB', _ZDDict())
@@ -67467,10 +66922,7 @@ _HX_AUFR = _zd('632_uebersetzungen_aufr/HX_AUFR', _zd_hx_en((
 	'Animal species',
 	'Install the model: web page, Settings → AI detection → «Animal species» (address of an .onnx or .zip)',
 )))
-for _k, _v in _HX_AUFR.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_AUFR)
 
 
 _AUFR_MAIN = ["Positions, test, diagnosis, Not-Aus", "only the shortcut addresses /k/", "Copy the addresses now - the key is shown only this one time.", "app key",
@@ -67667,7 +67119,6 @@ _HX_GUIDE2 = _zd('633_uebersetzungen_guide2/HX_GUIDE2', _zd_hx_en((
 	'A game for guests: who gets past MoveEye unseen?',
 	'«Open all games»: game corner, game collection and the simulator game with one QR code.',
 	'Everything explained, with a search - and a quick guide to print.',
-	'Setup and help',
 	'Start or continue the setup, show the tours again, tip of the day.',
 	'Reset to factory settings - with a copy of the old settings first.',
 	'Network test, servo test, diagnosis and more.',
@@ -67843,10 +67294,7 @@ _HX_GUIDE2 = _zd('633_uebersetzungen_guide2/HX_GUIDE2', _zd_hx_en((
 	'Tips hidden – bring them back under Device & help',
 	'Quick',
 )))
-for _k, _v in _HX_GUIDE2.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_GUIDE2)
 
 
 _HELP_GUIDE2 = _zd('633_uebersetzungen_guide2/HELP_GUIDE2', _ZDDict())
@@ -67888,10 +67336,7 @@ _HX_AUSL = _zd('634_uebersetzungen_ausl/HX_AUSL', _zd_hx_en((
 	'Shutter: {name} caught',
 	'Photo by {by} · {m}:{s} in the round · {d} m · +{pts} points',
 )))
-for _k, _v in _HX_AUSL.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_AUSL)
 WEB_PAGE = WEB_PAGE.replace("/*AUSLDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_AUSL.items()}, ensure_ascii=False), 1)
 _HX_BLINKI = _zd('635_uebersetzungen_blinki/HX_BLINKI', _zd_hx_en((
 	'Hello, I am Blinki!',
@@ -67901,10 +67346,7 @@ _HX_BLINKI = _zd('635_uebersetzungen_blinki/HX_BLINKI', _zd_hx_en((
 	'Blinki is the little figure made of the MoveEye logo: it speaks the texts of the setup and the tours.',
 	'On - switch it off if you prefer plain text boxes.',
 )))
-for _k, _v in _HX_BLINKI.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_BLINKI)
 
 
 _HELP_BLINKI = _zd('635_uebersetzungen_blinki/HELP_BLINKI', _ZDDict())
@@ -68111,10 +67553,7 @@ _HX_SPIELTEST[SPIELTEST_REC] = ("Aus, ausser du testest gerade die Spiele; danac
 								"Arrêt, sauf si tu testes les jeux ; ensuite le remettre sur arrêt.",
 								"Spento, a meno che tu stia testando i giochi; poi spegnerlo di nuovo.",
 								"Stizzà, auter che ti testeschas gist ils gieus; suenter puspè stizzar.")
-for _k, _v in _HX_SPIELTEST.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SPIELTEST)
 
 
 spieltest_selftest = _zd_fn('635a_spieltest/spieltest_selftest()')
@@ -68671,10 +68110,7 @@ _HX_PK = _zd_hxk('635b_push_kurz/HX_PK', [
 	('Unknown tracker', 'Unbekannter Tracker'),
 	('Open map', 'Karte öffnen'),
 ])
-for _k, _v in _HX_PK.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PK)
 
 
 
@@ -68955,10 +68391,7 @@ _HX_NOSSID = _zd('635c_push_ohne_wlan/HX_NOSSID', _zd_hx({
 	'MoveEye is online ({net}): {addr}': 'MoveEye ist online ({net}): {addr}',
 	'Internet was gone for {min} min - it is back ({net})': 'Internet war {min} Min. weg – es ist wieder da ({net})',
 }))
-for _k, _v in _HX_NOSSID.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_NOSSID)
 
 _NOSSID_KEEP = ("MoveEye", "MotionWatch")
 
@@ -69337,10 +68770,7 @@ _HX_NT = _zd_hxk('635d_ntfy_themen/HX_NT', [
 	('Test', 'Test'),
 	('testing …', 'teste …'),
 ])
-for _k, _v in _HX_NT.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_NT)
 
 WEB_PAGE = WEB_PAGE.replace("</body>", NT_CARD_JS.replace("/*NTDE*/{}", json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_NT.items()},
 																					 ensure_ascii=False), 1) + "</body>", 1)
@@ -69565,10 +68995,7 @@ _HX_SERVO = _zd('637_uebersetzungen_servo/HX_SERVO', _zd_hx_en((
 	'Parking position: a taught point (instead of pan / tilt above)',
 	'Home position: a taught point (the head comes back there)',
 )))
-for _k, _v in _HX_SERVO.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SERVO)
 WEB_PAGE = WEB_PAGE.replace("<!--SERVOJS-->", servo_live_js(), 1)
 _HX_BILDLADE = _zd('638_uebersetzungen_bildlade/HX_BILDLADE', _zd_hx_en((
 	'Picture is loading – tap to reload',
@@ -69586,10 +69013,7 @@ _HX_FALEARN = _zd('639_uebersetzungen_falearn/HX_FALEARN', _zd_hx_en((
 	'moved to «doubtful»',
 	'kept',
 )))
-for _k, _v in _HX_FALEARN.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_FALEARN)
 _HX_PUSH = _zd('639a_uebersetzungen_push/HX_PUSH', _zd_hx({
 	'Send push messages': 'Push senden',
 	'Pre-alarm at the first movement': 'Voralarm bei der ersten Bewegung',
@@ -69698,10 +69122,7 @@ _HX_PUSH = _zd('639a_uebersetzungen_push/HX_PUSH', _zd_hx({
 	'At least this long between two alarm messages; detections in between are counted and told with the next one.': 'Mindestens so lange zwischen zwei Alarm-Meldungen; Erkennungen dazwischen werden gezählt und mit der nächsten gemeldet.',
 	'At least this long between two pre-alarm messages.': 'Mindestens so lange zwischen zwei Voralarm-Meldungen.',
 }))
-for _k, _v in _HX_PUSH.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PUSH)
 
 
 SET_HELP.update({
@@ -70616,10 +70037,7 @@ _HX_ANGL = _zd('639e_uebersetzungen_angl/HX_ANGL', _zd_hx_en((
 	'Faults (servos, under-voltage)',
 	'Photo of the place',
 )))
-for _k, _v in _HX_ANGL.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_ANGL)
 
 WEB_PAGE = WEB_PAGE.replace("</body>", "<script>Object.assign(I18N.de, " + json.dumps({_k: _v[0] for _k, _v in _HX_ANGL.items()}, ensure_ascii=False)
 							+ ");</script></body>", 1)
@@ -70714,10 +70132,7 @@ _HX_LED = _zd('639f_uebersetzungen_led/HX_LED', _zd_hx({
 	'At night (dark - in the simulator its night) the LED is dimmed or off, so it does not disturb and does not show the device. An alarm is always bright.': 'Nachts (dunkel – im Simulator seine Nacht) ist die LED gedimmt oder aus: sie stört nicht und verrät das Gerät nicht. Ein Alarm ist immer hell.',
 	'Dimmed.': 'Gedimmt.',
 }))
-for _k, _v in _HX_LED.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_LED)
 
 
 for _g in TK_GROUPS:
@@ -70741,10 +70156,7 @@ _HX_DISC = _zd('639g_uebersetzungen_entdecken/HX_DISC', _zd_hx_en((
 	'nothing special in the picture of the camera',
 	'nothing more to find here right now',
 )))
-for _k, _v in _HX_DISC.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_DISC)
 
 
 
@@ -70771,30 +70183,14 @@ for _k, _v in _HX_DISC.items():
 
 
 
-
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
 
 
 PLAY_PY = _zd('639i_spielbereich/PLAY_PY', "")
-zd_exec(PLAY_PY and "\n" * 42 + PLAY_PY, "639i_spielbereich.py")
+zd_exec(PLAY_PY and "\n" * 29 + PLAY_PY, "639i_spielbereich.py")
 _HX_NEBEL = {
 	'Fog – view limited': ('Nebel – Sicht eingeschränkt', 'Brouillard – visibilité réduite', 'Nebbia – visibilità ridotta', 'Tschajera – vista limitada'),
 }
-for _k, _v in _HX_NEBEL.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_NEBEL)
 _HX_FIXP = _zd('639l_uebersetzungen_fehlperson/HX_FIXP', _zd_hx_en((
 	'Something here looks like a person - ignore it?',
 	'It has not moved for minutes. MoveEye treats it as a thing for now (no alarm, the head does not follow); a mask keeps it so.',
@@ -70805,10 +70201,7 @@ _HX_FIXP = _zd('639l_uebersetzungen_fehlperson/HX_FIXP', _zd_hx_en((
 	'Looks like a person',
 	'at most 12 zones',
 )))
-for _k, _v in _HX_FIXP.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_FIXP)
 
 WEB_PAGE = WEB_PAGE.replace("</body>", fixp_main_js() + "</body>", 1)
 
@@ -70839,22 +70232,9 @@ for _a, _b in _zd('639l_uebersetzungen_fehlperson/anleitung_HELP_PAGE', ()):
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 VF_PY = _zd('639m_vorfuehrung/VF_PY', "")
-zd_exec(VF_PY and "\n" * 38 + VF_PY, "639m_vorfuehrung.py")
+zd_exec(VF_PY and "\n" * 25 + VF_PY, "639m_vorfuehrung.py")
 
 
 
@@ -70883,23 +70263,10 @@ zd_exec(VF_PY and "\n" * 38 + VF_PY, "639m_vorfuehrung.py")
 
 
 
-
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
 
 
 TRL_PY = _zd('639n_trailer/TRL_PY', "")
-zd_exec(TRL_PY and "\n" * 44 + TRL_PY, "639n_trailer.py")
+zd_exec(TRL_PY and "\n" * 31 + TRL_PY, "639n_trailer.py")
 
 
 
@@ -70918,7 +70285,6 @@ _HX_MWB = _zd('639o_bedienleiste/HX_MWB', _zd_hx_en((
 	'Hide the status line',
 	'Show the status line',
 	'Status',
-	'This page has only one view',
 	'Nothing to fold on this page',
 	'Symbols coloured',
 	'plain',
@@ -70930,10 +70296,7 @@ _HX_MWB = _zd('639o_bedienleiste/HX_MWB', _zd_hx_en((
 	'{n} problems',
 	'Status – tap: show all values',
 )))
-for _k, _v in _HX_MWB.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_MWB)
 
 MWB_KEYS = sorted(set(_HX_MWB) | {
 	"Simple", "Expert", "on", "off", "On start: groups only", "Collapse all", "Groups only", "Expand all", "My view",
@@ -73080,12 +72443,6 @@ def ui_gem_tr(key, lang):
 	return(TRX.get(lang)or{}).get(key)or key
 
 
-def ui_gem_text(k, lang="de"):
-	""
-	t=((UI_GEMEINSAM.get("bar")or{}).get("texts")or{}).get(k)or{}
-	return t.get(lang)or t.get("en")or k
-
-
 ui_gem_gid = _zd_fn('639p_ui_gemeinsam/ui_gem_gid()')
 
 
@@ -73268,10 +72625,7 @@ _HX_SCHALTER = _zd('639q_schalter/HX_SCHALTER', _zd_hx_en((
 	'Off.',
 	'Unsigned versions: switched off by itself after 24 hours',
 )))
-for _k, _v in _HX_SCHALTER.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SCHALTER)
 
 SET_HELP["update_unsigned"] = ("Only for your own builds: MoveEye also installs versions without the developer's signature. Switches itself off after 24 hours.",
 							   "Off.")
@@ -73327,10 +72681,7 @@ _HX_SCHALTER2 = _zd_hxk('639q_schalter/HX_SCHALTER2', [
 	(SET_HELP['voice_mode'][0], 'Ein Schalter für die Stimme: der Erzähler der Trailer und der Vorführung, der Almanach und die Spiele im Browser. «Nur Untertitel» zeigt den Text, ohne zu sprechen.'),
 	('On.', 'An.'),
 ])
-for _k, _v in _HX_SCHALTER2.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SCHALTER2)
 G2_UI.append("⚙ Tour, tip of the day, Blinki: Settings → System & updates → Device & help")
 
 _text_choice_pairs_639q = text_choice_pairs
@@ -73426,11 +72777,6 @@ def render_page(page, active):
 	return out.replace("<head>","<head>"+motion_head(),1)if "<head>"in out else motion_head()+out
 
 
-def voice_say_ok():
-	""
-	return str(CFG.get("voice_mode")or "on")=="on"
-
-
 schalter_selftest = _zd_fn('639q_schalter/schalter_selftest()')
 
 
@@ -73496,10 +72842,7 @@ _HX_MINE = _zd('639r_meine_ansicht/HX_MINE', _zd_hx_en((
 	'My view: the menus open and close the way you left them. Long press or right click: groups only.',
 	'My view – saved only on this device (no connection)',
 )))
-for _k, _v in _HX_MINE.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_MINE)
 MWB_KEYS = sorted(set(MWB_KEYS) | set(_HX_MINE))
 
 VIEW_GET = VIEW_GET + ("/api/ansicht",)
@@ -73643,10 +72986,7 @@ DEVZ_HOLD_MS = 800
 _HX_DEVZ = _zd('639s_dev_zugang/HX_DEVZ', _zd_hx_en((
 	'Tip: hold the MoveEye logo (about 1 s) to come here from every page.',
 )))
-for _k, _v in _HX_DEVZ.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_DEVZ)
 
 
 _DEVZ_A = 'bx.appendChild(el("div", "mut", t("Only for the developer (switch: System → Device & help → Developer area).")));'
@@ -73931,10 +73271,7 @@ for _b in MWK_KOPF["knoepfe"] + MWK_KOPF["listen"]:
 	_HX_KOPF.setdefault(_x["en"],(_x["de"],_x["fr"],_x["it"],_x["rm"]))
 for _k, _x in list(MWK_KOPF["menue"].items()) + list(MWK_KOPF["alle"].items()):
 	_HX_KOPF.setdefault(_x["en"],(_x["de"],_x["fr"],_x["it"],_x["rm"]))
-for _k, _v in _HX_KOPF.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_KOPF)
 
 WEB_PAGE = WEB_PAGE.replace("</body>", "<script>(function(){var X=" + json.dumps({_k: _v[0] for _k, _v in _HX_KOPF.items()}, ensure_ascii=False)
 							+ ";for(var k in X)if(!(k in I18N.de))I18N.de[k]=X[k];})();</script></body>", 1)
@@ -77070,22 +76407,9 @@ VIEW_POST.add("/api/bau")
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 GEH_PY = _zd('639w_gehaeuse/GEH_PY', "")
-zd_exec(GEH_PY and "\n" * 66 + GEH_PY, "639w_gehaeuse.py")
+zd_exec(GEH_PY and "\n" * 53 + GEH_PY, "639w_gehaeuse.py")
 
 
 
@@ -77110,22 +76434,9 @@ GEH_DRUCK_LAGE = json.loads(_zd('639wb_daten_druck_lage/GEH_DRUCK_LAGE', '{}'))
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 GEHE_PY = _zd('639wc_einzelteil/GEHE_PY', "")
-zd_exec(GEHE_PY and "\n" * 35 + GEHE_PY, "639wc_einzelteil.py")
+zd_exec(GEHE_PY and "\n" * 22 + GEHE_PY, "639wc_einzelteil.py")
 
 
 
@@ -77154,20 +76465,9 @@ VIEW_GET = VIEW_GET + ("/api/v6beta",)
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 GEH6_PY = _zd('639wd_gehaeuse_v6_beta/GEH6_PY', "")
-zd_exec(GEH6_PY and "\n" * 36 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")
+zd_exec(GEH6_PY and "\n" * 30 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")
 
 
 
@@ -77176,10 +76476,7 @@ _HX_E3 = _zd('639x_uebersetzungen_kriechende/HX_E3', _zd_hx_en((
 	'about {d} m, about {l} m long - a crawling person?',
 )))
 PK_TITLES.setdefault(CRAWL_PK_TITLE[1], CRAWL_PK_TITLE)
-for _k, _v in _HX_E3.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_E3)
 
 
 _HELP_E3 = {
@@ -77235,10 +76532,7 @@ _HX_RUHE = _zd('639y_ruhebild/HX_RUHE', _zd_hx_en((
 	'Connecting to the camera …',
 	'Check the camera and the cable or network – MoveEye keeps trying by itself.',
 )))
-for _k, _v in _HX_RUHE.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_RUHE)
 _RUHE_TITLE = {"update": "The simulator is being updated{v} … back in a moment", "start": "The simulator is starting …",
 			   "connect": "Connecting to the simulator …", "scene": "The simulator is loading a scene …"}
 
@@ -77912,10 +77206,7 @@ _HX_SIMSICH = _zd('639za_sim_sicherung/HX_SIMSICH', _zd_hx_en((
 	'the backup arrived damaged',
 	'Also copied to the backup above (folder / WebDAV).',
 )))
-for _k, _v in _HX_SIMSICH.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SIMSICH)
 
 
 
@@ -77960,10 +77251,7 @@ _HX_UIS = _zd('639zb_ui_abgleich/HX_UIS', _zd_hx_en((
 	'Pictures from the simulator',
 	'Make the simulator lighter (System → Graphics: Lite) or close other programs on the PC.',
 )))
-for _k, _v in _HX_UIS.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_UIS)
 
 
 
@@ -78569,10 +77857,7 @@ _HX_NEWSLINKS = _zd_hxk('639zc_neu_links/HX_NEWSLINKS', [
 	(SET_HELP['news_links'][0], 'Im Fenster «Neu in …» nach einem Update: bei jeder Neuerung ein kleiner Link, der direkt dorthin springt (Seite, Reiter oder Einstellung). «Standard» folgt dem Projekt: während der Entwicklung an, nach dem Veröffentlichen aus. Mit dem Simulator geteilt.'),
 	('Default.', 'Standard.'),
 ])
-for _k, _v in _HX_NEWSLINKS.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_NEWSLINKS)
 
 _text_choice_pairs_639zc = text_choice_pairs
 
@@ -79004,10 +78289,7 @@ _HX_CHARGELED = _zd_hxk('639zi_lade_led/HX_CHARGELED', [
 	('no battery value', 'kein Akku-Wert'),
 	('switched off', 'ausgeschaltet'),
 ])
-for _k, _v in _HX_CHARGELED.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_CHARGELED)
 
 
 
@@ -79232,10 +78514,7 @@ _HX_LINSE = _zd('639zl_uebersetzungen_linse/HX_LINSE', _zd_hx_en((
 	'covered',
 	'drops and fog on the lens of the head camera',
 )))
-for _k, _v in _HX_LINSE.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_LINSE)
 
 LENS_JS = _zd('639zl_uebersetzungen_linse/LENS_JS', "")
 LENS_JS = LENS_JS.replace("/*LNDE*/{}", json.dumps({k: v[0] for k, v in _HX_LINSE.items()}, ensure_ascii=False))
@@ -79486,10 +78765,7 @@ _HX_SIMV = _zd('639zt_sim_ansicht/HX_SIMV', _zd_hx_en((
 	'This simulator does not send its window (update the simulator).',
 	'Sim view',
 )))
-for _k, _v in _HX_SIMV.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SIMV)
 WEB_PAGE = WEB_PAGE.replace("</body>", SIMV_JS.replace("/*SIMVDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_SIMV.items()}, ensure_ascii=False), 1)
 							+ "</body>", 1)
 
@@ -79789,10 +79065,7 @@ _HX_HPR = _zd('639zu_hp_rechnet/HX_HPR', _zd_hx_en((
 	'Back',
 	'Tap for the full view',
 )))
-for _k, _v in _HX_HPR.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_HPR)
 
 
 def hpr_tx():
@@ -80017,10 +79290,7 @@ _HX_V3 = _zd('639zv_drei_ansichten/HX_V3', _zd_hx_en((
 	'Where the head looks',
 	'Views swapped',
 )))
-for _k, _v in _HX_V3.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_V3)
 
 VIEW3_JS = _zd('639zv_drei_ansichten/VIEW3_JS', "")
 WEB_PAGE = WEB_PAGE.replace("</body>", VIEW3_JS.replace("/*V3DE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_V3.items()}, ensure_ascii=False), 1)
@@ -81206,10 +80476,7 @@ _HX_WK = _zd_hxk('639zw_weit_wache/HX_WK', [
 	('without heat - no alarm', 'ohne Wärme – kein Alarm'),
 	('movement alone', 'Bewegung allein'),
 ])
-for _k, _v in _HX_WK.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_WK)
 _WK_DE = {_k: _v[0] for _k, _v in _HX_WK.items()}
 for _k in ("Wide camera", "Ignore zone", "Delete", "Saved", "Save zones"):
 	if _k in DE:
@@ -81638,22 +80905,9 @@ def simpi_tk_build(app, parent):
 	return None
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 SIMPI_PY = _zd('639zx_sim_intern/SIMPI_PY', "")
-zd_exec(SIMPI_PY and "\n" * 138 + SIMPI_PY, "639zx_sim_intern.py")
+zd_exec(SIMPI_PY and "\n" * 125 + SIMPI_PY, "639zx_sim_intern.py")
 
 
 
@@ -82741,10 +81995,7 @@ _HX_FP = _zd('639zy_fehlalarm_push/HX_FP', _zd_hx({
 	'The camera has changed since - no zone added.': 'Die Kamera ist inzwischen eine andere – keine Zone angelegt.',
 	'Too many zones - delete one under Zones first.': 'Zu viele Zonen – zuerst unter Zonen eine löschen.',
 }))
-for _k, _v in _HX_FP.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_FP)
 _FP_DE = {_k: _v[0] for _k, _v in _HX_FP.items()}
 
 
@@ -84149,10 +83400,7 @@ _HX_OBJPROF = _zd('639zz_objekte_profile/HX_OBJPROF', _zd_hx_en((
 	'Per type of vehicle: report (push message, in the profile «House watch»), only log, or ignore.',
 )))
 DE["Motorbike"] = "Töff"
-for _k, _v in _HX_OBJPROF.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_OBJPROF)
 prof_web_de_refresh()
 
 
@@ -84530,15 +83778,6 @@ def piper_cache_trim():
 			tot-=os.path.getsize(p);os.remove(p)
 		except OSError:
 			pass
-
-
-def piper_wav_seconds(path):
-	try:
-		import wave
-		with wave.open(path)as w_:
-			return w_.getnframes()/float(w_.getframerate()or 1)
-	except Exception:
-		return 0.0
 
 
 
@@ -85377,7 +84616,6 @@ _HX_PIPER = _zd('639zzb_piper_stimme/HX_PIPER', _zd_hx_en((
 	'🔊 Sound in the browser (announcements)',
 	'Attention, you are being filmed.',
 	'Piper runtime missing (onnxruntime, about 15 MB) – «Install Piper»',
-	'espeak-ng is missing (sudo apt install espeak-ng)',
 	'espeak-ng is missing – «Install Piper» installs it',
 	'espeak-ng could not be installed',
 	'no apt-get on this system - install espeak-ng by hand',
@@ -85408,10 +84646,7 @@ _HX_PIPER = _zd('639zzb_piper_stimme/HX_PIPER', _zd_hx_en((
 	'1.0.',
 	'1.15 (a bit faster than normal, more fluent).',
 )))
-for _k, _v in _HX_PIPER.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PIPER)
 _PIPER_DE = {_k: _v[0] for _k, _v in _HX_PIPER.items()}
 
 
@@ -87525,10 +86760,7 @@ _HX_TAUSCH = _zd('639zzc_datentausch/HX_TAUSCH', _zd_hx_en((
 	'Opens in the browser: select, move, copy, rename, trash.',
 	'{who} uploaded {n} files',
 )))
-for _k, _v in _HX_TAUSCH.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_TAUSCH)
 _TZ_DE = {_k: _v[0] for _k, _v in _HX_TAUSCH.items()}
 
 
@@ -88714,10 +87946,7 @@ _HX_BIO = _zd_hxk('639zzd_bestimmen/HX_BIO', [
 	('🌿 Identify species in pictures (BioCLIP, on the device)', '🌿 Arten auf Bildern bestimmen (BioCLIP, auf dem Gerät)'),
 	('The button «🌿 Identify» at every picture: the three most likely species with name and percent. Runs only on this MoveEye (the picture never leaves the device); BioCLIP is loaded once (about 340 MB).', 'Der Knopf «🌿 Bestimmen» bei jedem Bild: die drei wahrscheinlichsten Arten mit Name und Prozent. Läuft nur auf diesem MoveEye (das Bild verlässt das Gerät nie); BioCLIP wird einmal geladen (etwa 340 MB).'),
 ])
-for _k, _v in _HX_BIO.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_BIO)
 _BIO_DE = {_k: _HX_BIO[_k][0] if _k in _HX_BIO else DE.get(_k, _k) for _k in BIO_JS_KEYS}
 
 
@@ -88852,22 +88081,9 @@ def unt_perms(g_):
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 UNT_PY = _zd('639zze_untersuchen/UNT_PY', "")
-zd_exec(UNT_PY and "\n" * 70 + UNT_PY, "639zze_untersuchen.py")
+zd_exec(UNT_PY and "\n" * 57 + UNT_PY, "639zze_untersuchen.py")
 
 
 
@@ -89462,10 +88678,7 @@ _HX_FOTAQ = _zd('639zzg_fotaq/HX_FOTAQ', _zd_hx_en((
 	'Back to the games',
 	'fotaq-del',
 )))
-for _k, _v in _HX_FOTAQ.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_FOTAQ)
 FOTAQ_JS_DE = {_k: _v[0] for _k, _v in _HX_FOTAQ.items()}
 FOTAQ_NOTE = "Play on the PC – it crashes on iPad/iPhone"
 FOTAQ_WARN = "On iPad/iPhone the game crashes after about a minute. Play on the PC."
@@ -90141,10 +89354,7 @@ _HX_KW = _zd('639zzi_kamerawahl/HX_KW', _zd_hx_en((
 	'Add the wide-angle camera under Settings → Camera & head (extra camera as overview).',
 	'Choose the thermal camera under Settings → Camera & head → Thermal camera.',
 )))
-for _k, _v in _HX_KW.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_KW)
 
 KAMWAHL_JS = _zd('639zzi_kamerawahl/KAMWAHL_JS', "")
 WEB_PAGE = WEB_PAGE.replace("</body>", KAMWAHL_JS.replace("/*KWDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_KW.items()}, ensure_ascii=False), 1)
@@ -90251,10 +89461,7 @@ _HX_LVK = _zd('639zzj_live_sauber/HX_LVK', _zd_hx_en((
 	'USB camera',
 	'Pi camera',
 )))
-for _k, _v in _HX_LVK.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_LVK)
 
 LVK_JS = _zd('639zzj_live_sauber/LVK_JS', "")
 WEB_PAGE = WEB_PAGE.replace("</body>", LVK_JS.replace("/*LVKDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_LVK.items()}, ensure_ascii=False), 1)
@@ -90322,10 +89529,7 @@ _HX_PIN = _zd('639zzk_pin_ueberall/HX_PIN', _zd_hx_en((
 	'Switch off',
 	'Cancel',
 )))
-for _k, _v in _HX_PIN.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PIN)
 
 PIN_ASK_JS = _zd('639zzk_pin_ueberall/PIN_ASK_JS', "")
 PIN_ASK_JS = PIN_ASK_JS.replace("/*PINTX*/{}", json.dumps({_k: list(_v) for _k, _v in _HX_PIN.items()}, ensure_ascii=False), 1)
@@ -90615,22 +89819,9 @@ for _k, _v in _RM_LUECKEN.items():
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 FS_PY = _zd('639zzn_fertigspiele/FS_PY', "")
-zd_exec(FS_PY and "\n" * 42 + FS_PY, "639zzn_fertigspiele.py")
+zd_exec(FS_PY and "\n" * 29 + FS_PY, "639zzn_fertigspiele.py")
 
 
 
@@ -90652,23 +89843,10 @@ zd_exec(FS_PY and "\n" * 42 + FS_PY, "639zzn_fertigspiele.py")
 
 
 
-
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
 
 
 SO_PY = _zd('639zzo_spiele_ordnen/SO_PY', "")
-zd_exec(SO_PY and "\n" * 37 + SO_PY, "639zzo_spiele_ordnen.py")
+zd_exec(SO_PY and "\n" * 24 + SO_PY, "639zzo_spiele_ordnen.py")
 
 
 
@@ -91991,10 +91169,7 @@ _HX_QRK = _zd('639zzp_qr_karten/HX_QRK', _zd_hx_en((
 	'QR card: foreign card ignored',
 	'QR card: deleted card ignored',
 )))
-for _k, _v in _HX_QRK.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_QRK)
 _QRK_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_QRK.items()}
 _QRK_DE.update({k: DE.get(k, k) for k in ("No connection to MoveEye.", "Only for the administrator", "Detection profile", "Profile")})
 WEB_PAGE = WEB_PAGE.replace("</body>", QRK_PANEL_JS.replace("/*QRKPDE*/{}", json.dumps(
@@ -92199,22 +91374,9 @@ for _k, _v in {"map_topo": True}.items():
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 KQ_PY = _zd('639zzq_offline_karten/KQ_PY', "")
-zd_exec(KQ_PY and "\n" * 103 + KQ_PY, "639zzq_offline_karten.py")
+zd_exec(KQ_PY and "\n" * 90 + KQ_PY, "639zzq_offline_karten.py")
 
 
 
@@ -93019,10 +92181,7 @@ _HX_ALM = _zd('639zzt_almanach_plus/HX_ALM', _zd_hx_en((
 	'Close this tab or swipe the app away.',
 	'the administrator',
 )))
-for _k, _v in _HX_ALM.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_ALM)
 
 
 def alm_sos_push(who):
@@ -93475,22 +92634,9 @@ alm_merge()
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 FQT_PY = _zd('639zzv_fotaq_iostest/FQT_PY', "")
-zd_exec(FQT_PY and "\n" * 50 + FQT_PY, "639zzv_fotaq_iostest.py")
+zd_exec(FQT_PY and "\n" * 37 + FQT_PY, "639zzv_fotaq_iostest.py")
 
 
 
@@ -93706,28 +92852,12 @@ _HX_PACK = _zd_hxk('639zzw_packlisten/HX_PACK', [
 ])
 
 
-for _k, _v in _HX_PACK.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PACK)
 
-
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
 
 
 PL_PY = _zd('639zzw_packlisten/PL_PY', "")
-zd_exec(PL_PY and "\n" * 289 + PL_PY, "639zzw_packlisten.py")
+zd_exec(PL_PY and "\n" * 273 + PL_PY, "639zzw_packlisten.py")
 
 
 
@@ -93778,22 +92908,9 @@ KH_BASE = {"url": "https://github.com/DonElektro/MotionWatch/releases/download/"
 KH_FILE = {"name": "hoehe-ch-1.bin", "size": 60515168, "sha256": "8b26a5072db7f5ef5e3887313a756396b945434d177d73ea71d924678e0b2c29"}
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 KT_PY = _zd('639zzx_karten_touren/KT_PY', "")
-zd_exec(KT_PY and "\n" * 65 + KT_PY, "639zzx_karten_touren.py")
+zd_exec(KT_PY and "\n" * 52 + KT_PY, "639zzx_karten_touren.py")
 
 
 
@@ -95769,10 +94886,7 @@ _HX_KLAR = _zd('639zzzb_klar/HX_KLAR', _zd_hx_en((
 	'Pan',
 	'Tilt',
 )))
-for _k, _v in _HX_KLAR.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_KLAR)
 
 MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & print", "Device", "Play area", "Games",
 														"Setup, tours and factory settings: Settings › System",
@@ -95945,10 +95059,7 @@ _HX_KOPF2 = {
 	"Protection (tab)": ("Schutz", "Protec.", "Protez.", "Protec."),
 	"History (tab)": ("Verlauf", "Histor.", "Cronol.", "Cronol."),
 }
-for _k, _v in _HX_KOPF2.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_KOPF2)
 EN_SHOW.update({"Protection (tab)": "Protect", "History (tab)": "History"})
 NAV_ITEMS[:] = [(k, h, lab, {"protect": "Protection (tab)", "history": "History (tab)"}.get(k, sh)) for k, h, lab, sh in NAV_ITEMS]
 
@@ -96073,10 +95184,7 @@ _HX_ANIM = _zd('639zzze_animation/HX_ANIM', _zd_hx_en((
 	'Picture is coming …',
 	'Battery charge',
 )))
-for _k, _v in _HX_ANIM.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_ANIM)
 
 CPU_WARN = (70, 70)
 CPU_HOT = (85, 80)
@@ -97133,10 +96241,7 @@ _HX_FUNK = _zd_hxk('639zzzf_funk/HX_FUNK', [
 	('the file is too big', 'die Datei ist zu gross'),
 	('another file is being read', 'eine andere Datei wird gerade gelesen'),
 ])
-for _k, _v in _HX_FUNK.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_FUNK)
 _MORSE_DE.update({_k: DE.get(_k, _v[0]) for _k, _v in _HX_FUNK.items()})
 
 
@@ -97636,22 +96741,9 @@ def hp_quiet():
 		return True
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 HP_PY = _zd('639zzzh_homepage/HP_PY', "")
-zd_exec(HP_PY and "\n" * 99 + HP_PY, "639zzzh_homepage.py")
+zd_exec(HP_PY and "\n" * 91 + HP_PY, "639zzzh_homepage.py")
 
 
 
@@ -97670,10 +96762,7 @@ _HX_MIC = _zd('639zzzh_mikrofon_info/HX_MIC', _zd_hx_en((
 	'Bless you',
 	'Morse / radio receive',
 )))
-for _k, _v in _HX_MIC.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_MIC)
 
 
 def mic_needed_by():
@@ -97798,10 +96887,7 @@ _HX_FAV = _zd('639zzzi_favoriten/HX_FAV', _zd_hx_en((
 	'fav-tk-empty',
 	'Long press: favourite',
 )))
-for _k, _v in _HX_FAV.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(('fr','it','rm')):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_FAV)
 
 FAV_MAX = 60
 _FAV_KEY = re.compile(r"^(qs|pr|row|page|game):[\w:#./\- ]{1,90}$")
@@ -98861,11 +97947,8 @@ _HX_MFSK = _zd('639zzzi_mehrton/HX_MFSK', _zd_hx_en((
 	'only a power of 2 of the tones carries data',
 	'very short symbols: a radio and its squelch may smear them',
 )))
-for _k, _v in _HX_MFSK.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
-_MORSE_DE.update({_k: DE.get(_k, _v[0]) for _k in _HX_MFSK})
+hx_register(_HX_MFSK)
+_MORSE_DE.update({_k: DE.get(_k, _v[0]) for _k, _v in _HX_MFSK.items()})
 
 _HELP_MFSK = {
 	"de": '<li><b>📶 Mehrton (MFSK):</b> Format «Mehrton»: 4, 8 oder 16 Töne (2–4 Bit pro Ton) oder ein Baukasten (2–32 Töne, Abstand, Symbol- und Schutzzeit frei); Rahmen mit Vorspann, Kopf und CRC-16; Fehlerkorrektur aus / leicht / stark (Faltungscode mit Viterbi). Eine Vorlage erkennt die Gegenseite selbst, den Baukasten auf beiden Seiten gleich einstellen. Gross- / Kleinbuchstaben und Umlaute gehen mit. Mit Schlüssel wie V2. Messung: docs/Funk_Protokoll.md.</li>',
@@ -99847,10 +98930,7 @@ _HX_LUPE = _zd('639zzzl_lupe/HX_LUPE', _zd_hx_en((
 	'Protection is on: the next sharp picture is possible in a few seconds.',
 	'a simulator task is running',
 )))
-for _k, _v in _HX_LUPE.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_LUPE)
 _LUPE_DE = {_k: _v[0] for _k, _v in _HX_LUPE.items()}
 _LUPE_JS_KEYS = ("No connection to MoveEye.", "Too many requests in a short time - wait a few minutes.")
 
@@ -99957,10 +99037,7 @@ SELFTEST_EXTRA.append(("Magnifier «🔍 Lupe» in the live picture (639zzzl)", 
 _HX_KAMDOPP = _zd_hxk('639zzzm_kamera_doppelt/HX_KAMDOPP', [
 	(CAMS_OFF_STATUS, 'aus: derselbe Sensor wie eine andere Kamera'),
 ])
-for _k, _v in _HX_KAMDOPP.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_KAMDOPP)
 
 
 
@@ -100062,22 +99139,9 @@ LOCK_DENY_PATHS.add("/api/tausch/smb")
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 SMB_PY = _zd('639zzzn_rucksack_netz/SMB_PY', "")
-zd_exec(SMB_PY and "\n" * 61 + SMB_PY, "639zzzn_rucksack_netz.py")
+zd_exec(SMB_PY and "\n" * 48 + SMB_PY, "639zzzn_rucksack_netz.py")
 
 
 
@@ -100193,22 +99257,9 @@ def homekit_on_alert(kind):
 		return False
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 HK_PY = _zd('639zzzo_apple_home/HK_PY', "")
-zd_exec(HK_PY and "\n" * 130 + HK_PY, "639zzzo_apple_home.py")
+zd_exec(HK_PY and "\n" * 117 + HK_PY, "639zzzo_apple_home.py")
 
 
 
@@ -100457,10 +99508,7 @@ _HX_TRANSPORT = _zd('639zzzt_transportmodus/HX_TRANSPORT', _zd_hx({
 	'Transport mode on - the head is locked in the home position, alarms paused, recording goes on.': 'Transportmodus ein – der Kopf ist in der Grundstellung gesperrt, Alarme ruhen, filmen geht weiter.',
 	'Transport mode off - the head moves again, protection as before.': 'Transportmodus aus – der Kopf bewegt sich wieder, Schutz wie vorher.',
 }))
-for _k, _v in _HX_TRANSPORT.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_TRANSPORT)
 
 
 
@@ -100858,10 +99906,7 @@ _HX_TLD = _zd_hxk('639zzzv_zeitraffer_taeglich/HX_TLD', [
 	('Every day a video automatically', 'Jeden Tag automatisch ein Video'),
 	(TLD_NOTE, 'Neu: Der Zeitraffer macht jeden Tag von selbst ein Video – kurz nach Mitternacht aus den Fotos von gestern, leise im Hintergrund, nie während eines Alarms. Ab jetzt auf allen Geräten an, auch auf deinem. Die Fotos bleiben. Abschalten: Einstellungen → Zeitraffer → «Jeden Tag automatisch ein Video».'),
 ])
-for _k, _v in _HX_TLD.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_TLD)
 
 
 for _L, _a, _b in _zd('639zzzv_zeitraffer_taeglich/anleitung_HELP_PAGE_HELP_X', ()):
@@ -100928,10 +99973,7 @@ _HX_VTL = _zd('639zzzv_zeitraffer_taeglich/HX_VTL', _zd_hx_en((
 	'back to {d}',
 	'Oldest kept recording – when the folder is full, the oldest are deleted first (time-lapse and continuous recording have their own limits)',
 )))
-for _k, _v in _HX_VTL.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_VTL)
 
 
 
@@ -101535,10 +100577,7 @@ _HX_GLUT = _zd('639zzzw_glutwaechter/HX_GLUT', _zd_hx({
 	'The fire heats up again: {t} (was {b})': 'Das Feuer wird wieder heiss: {t} (vorher {b})',
 	'New hot spot next to the fire: {t} - spark or creeping fire?': 'Neuer heisser Punkt neben dem Feuer: {t} – Funke oder kriechendes Feuer?',
 }))
-for _k, _v in _HX_GLUT.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_GLUT)
 WEB_PAGE = glut_page_hooks(WEB_PAGE)
 
 
@@ -102169,10 +101208,7 @@ _HX_ZF = _zd('639zzzz_zeitfenster/HX_ZF', _zd_hx_en((
 	'oldest',
 	'Show then',
 )))
-for _k, _v in _HX_ZF.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_ZF)
 _ZF_JS_KEYS = ("Close", "No connection to MoveEye.", "not allowed for your user")
 
 
@@ -102347,10 +101383,7 @@ PUSH_LIVE_EV = ("person", "prealarm", "warm", "noise", "tamper", "test")
 _HX_PLIVE = {
 	"📷 Open Live": ("📷 Live öffnen", "📷 Ouvrir Live", "📷 Apri Live", "📷 Avrir Live"),
 }
-for _k, _v in _HX_PLIVE.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PLIVE)
 
 
 def push_live_kind(ev):
@@ -102744,10 +101777,7 @@ _HX_STEGO = _zd('639zzzzc_bild_stego/HX_STEGO', _zd_hx_en((
 	'Send as a file (AirDrop, mail, Signal/WhatsApp «as document»). Sent as a photo, WhatsApp & co. destroy the message.',
 )))
 
-for _k, _v in _HX_STEGO.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_STEGO)
 _STEGO_DE = {_k: _v[0] for _k, _v in _HX_STEGO.items()}
 _STEGO_DE["Share photos, videos and documents - for everyone or only for you"] = DE.get(
 	"Share photos, videos and documents - for everyone or only for you", "")
@@ -104233,10 +103263,7 @@ _HX_RADIO = _zd('639zzzzd_radio/HX_RADIO', _zd_hx_en((
 	'Only for the administrator',
 	'ffmpeg is missing (sudo apt install ffmpeg)',
 )))
-for _k, _v in _HX_RADIO.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_RADIO)
 _RADIO_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_RADIO.items()}
 _RADIO_DE.update({k: DE[k] for k in ("More", "Stop", "Wake-up alarm", "No connection to MoveEye.", "not allowed for your user") if DE.get(k)})
 MORE_DE.update({k: _HX_RADIO[k][0] for k in ("Radio", "Internet radio on the loudspeaker", "While the radio plays: noise alarm and clap switch paused - the camera alarm works as usual")})
@@ -104335,22 +103362,9 @@ SELFTEST_EXTRA.append(("Radio: stations, play lists, ICY, priority, rights (639z
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 PB_PY = _zd('639zzzze_produktbilder/PB_PY', "")
-zd_exec(PB_PY and "\n" * 39 + PB_PY, "639zzzze_produktbilder.py")
+zd_exec(PB_PY and "\n" * 27 + PB_PY, "639zzzze_produktbilder.py")
 
 
 
@@ -104411,22 +103425,9 @@ APPKEY_DENY_PATHS.update({"/api/startbilder", "/startbilder"})
 LOCK_DENY_PATHS.add("/api/startbilder")
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 SB_PY = _zd('639zzzzf_startbilder/SB_PY', "")
-zd_exec(SB_PY and "\n" * 75 + SB_PY, "639zzzzf_startbilder.py")
+zd_exec(SB_PY and "\n" * 62 + SB_PY, "639zzzzf_startbilder.py")
 
 
 
@@ -104455,17 +103456,6 @@ zd_exec(SB_PY and "\n" * 75 + SB_PY, "639zzzzf_startbilder.py")
 
 
 
-def zd_exec(src, name):
-	"""
-
-
-"""
-	if not src:
-		return False
-	import linecache
-	linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-	exec(compile(src,name,"exec"),globals())
-	return True
 
 
 BLINKI_KERN_PY = _zd('639zzzzk_blinki_kern/BLINKI_KERN_PY', "")
@@ -104507,10 +103497,7 @@ _HX_STN = _zd_hxk('639zzzzk_blinki_namen/HX_STN', [
 	('Empty.', 'Leer.'),
 	('own names: «name: variant, variant», several with «;» (at most 600 characters)', 'eigene Namen: «Name: Variante, Variante», mehrere mit «;» (höchstens 600 Zeichen)'),
 ])
-for _k, _v in _HX_STN.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_STN)
 
 
 def stn_check(v):
@@ -104543,10 +103530,7 @@ BLINKI_PAGE = _zd('639zzzzk_blinki_seite/BLINKI_PAGE', ZD_PAGE)
 
 MW_VOICE_JS = _zd('639zzzzk_blinki_seite/MW_VOICE_JS', "")
 BKFRAG_TX = _zd('639zzzzk_blinki_texte/BKFRAG_TX', _ZDDict())
-for _k, _v in BKFRAG_TX.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(BKFRAG_TX)
 _BKFRAG_DE = {_k: DE.get(_k, _k) for _k in BKFRAG_TX}
 _BKFRAG_DE.update({k: DE[k] for k in ("More", "Stop", "Cancel", "Copy", "Fix", "done", "No connection to MoveEye.", "set") if DE.get(k)})
 MORE_DE.update({k: DE[k] for k in ("Ask Blinki", "Questions about MoveEye, troubleshooting") if DE.get(k)})
@@ -105323,22 +104307,9 @@ zd_exec(CLAUDE_RUCKSACK_PY, '639zzzzk_claude_zzzzzzz_rucksack.py')
 
 
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 MK_PY = _zd('639zzzzm_markier_karte/MK_PY', "")
-zd_exec(MK_PY and "\n" * 58 + MK_PY, "639zzzzm_markier_karte.py")
+zd_exec(MK_PY and "\n" * 46 + MK_PY, "639zzzzm_markier_karte.py")
 
 
 
@@ -105373,19 +104344,6 @@ zd_exec(MK_PY and "\n" * 58 + MK_PY, "639zzzzm_markier_karte.py")
 
 
 
-
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
 
 
 EO_OFF_KEY = "The file exchange is switched off."
@@ -105497,10 +104455,7 @@ _HX_PP = _zd('639zzzzp_push_pause/HX_PP', _zd_hx_en((
 	'running',
 	'off',
 )))
-for _k, _v in _HX_PP.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PP)
 
 PK_TITLES.setdefault("Notifications paused", ("🔕", "Notifications paused", "info", False))
 PK_TITLES.setdefault("Notifications on again", ("🔔", "Notifications on again", "info", False))
@@ -106303,10 +105258,7 @@ _sx_put_after(TOGGLES, "sim_autoupd", ("Simulator", "sim_push_off", "While the s
 _HX_SIMQ = _zd('639zzzzq_sim_push_ruhe/HX_SIMQ', _zd_hx_en((
 	'While the simulator is connected: no push',
 )))
-for _k, _v in _HX_SIMQ.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_SIMQ)
 
 
 def simq_connected(now=None):
@@ -106575,10 +105527,7 @@ def rk_save_export(app, req, g_, d, lang=None):
 
 
 _RK_TX = _zd('639zzzzr_rucksack_io/RK_TX', _ZDDict())
-for _k, _v in _RK_TX.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_RK_TX)
 
 for _p in TZ_PERMS:
 	PERM_POST[_p]=set(PERM_POST.get(_p,()))|{"/api/tausch/io"}
@@ -106763,10 +105712,7 @@ _HX_REC8 = _zd_hxk('639zzzzs_aufnahme_8gb/HX_REC8', [
 	(REC8_NOTE, 'Neu: Aufnahmen dürfen jetzt bis 8 GB brauchen (vorher 2 GB) – die ältesten werden weiterhin zuerst gelöscht. Ändern: Einstellungen → Aufnahme → «Max. Aufnahmeordner (GB)».'),
 	('The drive is small: at most {n} GB for recordings (half of the drive)', 'Das Laufwerk ist klein: höchstens {n} GB für Aufnahmen (die Hälfte des Laufwerks)'),
 ])
-for _k, _v in _HX_REC8.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_REC8)
 
 
 
@@ -108094,10 +107040,7 @@ _HX_VL = _zd('639zzzzv_vorlesen/HX_VL', _zd_hx_en((
 	'Choose a story (browser)',
 	'Nothing is being read on the loudspeaker.',
 )))
-for _k, _v in _HX_VL.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_VL)
 _VL_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_VL.items()}
 _VL_DE.update({k: DE[k] for k in ("Download", "Close", "Edit", "Name", "Size", "Stop", "Volume", "No connection to MoveEye.",
 								  "No preview for this kind of file (for safety only as download).") if DE.get(k)})
@@ -108369,10 +107312,7 @@ _HX_ALMVL = _zd('639zzzzv_vorlesen_almanach/HX_ALMVL', _zd_hx_en((
 	'No AI voice loaded - the browser voice reads.',
 	'The AI voice does not answer - the browser voice reads on.',
 )))
-for _k, _v in _HX_ALMVL.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_ALMVL)
 
 
 _HELP_ALMVL = {
@@ -109038,10 +107978,7 @@ _HX_HSP = _zd('639zzzzy_hotspot_bevorzugen/HX_HSP', _zd_hx_en((
 	'choose a saved network as «My phone hotspot»',
 	'the network is not saved',
 )))
-for _k, _v in _HX_HSP.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_HSP)
 if 'id="hsp-css"' not in WEB_PAGE:
 	WEB_PAGE=WEB_PAGE.replace("</body>","<script>try { Object.assign(I18N.de, "+json.dumps({k:v[0]for k,v in _HX_HSP.items()},ensure_ascii=False)
 								+"); } catch (e) {}</script>"+HSP_HTML+"</body>",1)
@@ -110577,10 +109514,7 @@ _HX_TC = _zd('639zzzzzx_waermebild_pruefen/HX_TC', _zd_hx_en((
 	'Check the thermal camera …',
 	'no thermal picture',
 )))
-for _k, _v in _HX_TC.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_TC)
 _HX_TC.update(_zd('639zzzzzx_waermebild_pruefen/HX_TC_update', _zd_hx_en((
 	'Install driver',
 	'Check and repair',
@@ -110641,10 +109575,7 @@ _HX_TC_HELP = _zd_hxk('639zzzzzx_waermebild_pruefen/HX_TC_HELP', [
 	(SET_HELP['senxor_cs'][0], 'Wo SS / CS der Waveshare-Wärmebildkamera angeschlossen ist. Waveshare (HAT und Einzelmodul): GPIO 7 (Pin 26) – dann braucht config.txt dtoverlay=spi0-0cs. nRESET: GPIO 23 (Pin 16), D_READY: GPIO 24 (Pin 18).'),
 	('GPIO 7.', 'GPIO 7.'),
 ])
-for _k, _v in _HX_TC_HELP.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_TC_HELP)
 if 'data-k="thcheck"' not in TOOLS_PAGE and '<a class="tli" data-k="servo"' in TOOLS_PAGE:
 	TOOLS_PAGE=TOOLS_PAGE.replace('<a class="tli" data-k="servo"',TC_TOOL_HTML+'<a class="tli" data-k="servo"',1)
 	TOOLS_PAGE=TOOLS_PAGE.replace('  <section class="tool" id="c-diag"',TC_SECTION_HTML+'  <section class="tool" id="c-diag"',1)
@@ -110825,10 +109756,7 @@ _HX_CT = _zd('639zzzzzzd_kamera_drehen/HX_CT', _zd_hx_en((
 	'Turn the picture by 90° (each tap)',
 	'Picture turned',
 )))
-for _k, _v in _HX_CT.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_CT)
 
 TEXTS.append(("Thermal camera", "thermal_rotate", "Turn thermal picture", "enum", "cam_rotate"))
 TEXT_SPECS["thermal_rotate"] = ("enum", "cam_rotate")
@@ -111316,10 +110244,7 @@ _HX_GPB = _zd('639zzzzzzf_gopro_ble/HX_GPB', _zd_hx_en((
 	'invalid value',
 	'Close',
 )))
-for _k, _v in _HX_GPB.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_GPB)
 GPB_TXT_ERRS = {k for k in _HX_GPB if k[:1].islower()}
 GPB_KEYS = [k for k in _HX_GPB if k not in ("Close",)]
 
@@ -111393,20 +110318,9 @@ for _k, _v in {"gopro_h8": {}}.items():
 USER_SETTINGS_DENY.add("gopro_h8")
 LOCK_DENY_KEYS.add("gopro_h8")
 
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
-
 
 H8_PY = _zd('639zzzzzzg_gopro_hero8/H8_PY', "")
-zd_exec(H8_PY and "\n" * 58 + H8_PY, "639zzzzzzg_gopro_hero8.py")
+zd_exec(H8_PY and "\n" * 47 + H8_PY, "639zzzzzzg_gopro_hero8.py")
 
 
 
@@ -112363,10 +111277,7 @@ _HX_BLINK = _zd_hxk('639zzzzzzzl_lade_led_rgb/HX_BLINK', [
 	(SET_HELP['cled_tap_clap'][0], 'n-mal klatschen zeigt den Akkustand. Angeboten werden nur Anzahlen, die sonst nichts tun (Klatschschalter «nichts», 2× nicht mit Blinki); der Klatschschalter muss an sein.'),
 	(SET_HELP['cled_night'][0], 'Nachts (dunkel): wie die Status-LED, wie am Tag, gedimmt, aus oder nur Wichtiges (Fehler, Abschalten droht). Akkustand zeigen auf Wunsch geht immer.'),
 ])
-for _k, _v in _HX_BLINK.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_BLINK)
 led_web_de_refresh()
 
 
@@ -112966,10 +111877,7 @@ def smalltv_routes(app, reply, body):
 
 
 PDF_TX = _zd('639zzzzzzzp_pdf_einrichten/PDF_TX', _ZDDict())
-for _k, _v in PDF_TX.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(PDF_TX)
 if "_CC_DE" in globals():
 	_CC_DE.update({_k:DE.get(_k,_k)for _k in PDF_TX})
 
@@ -113500,10 +112408,7 @@ _HX_STATUSBOX = _zd_hxk('639zzzzzzzs_statusbox/HX_STATUSBOX', [
 	('connecting…', 'verbindet …'),
 	('connection lost - reconnecting', 'Verbindung weg – verbindet neu'),
 ])
-for _k, _v in _HX_STATUSBOX.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_STATUSBOX)
 
 
 
@@ -113627,19 +112532,6 @@ SELFTEST_EXTRA.append(("Status box on the Pi screen and web watchdog (639zzzzzzz
 
 
 
-
-if "zd_exec" not in globals():
-
-	def zd_exec(src,name):
-		"""
-
-"""
-		if not src:
-			return False
-		import linecache
-		linecache.cache[name]=(len(src),None,src.splitlines(True),name)
-		exec(compile(src,name,"exec"),globals())
-		return True
 
 
 DM_PY = _zd('639zzzzzzzt_dateimanager/DM_PY', "")
@@ -114873,10 +113765,7 @@ _HX_DK = _zd_hxk('639zzzzzzzt_entwickler_kopie/HX_DK', [
 ])
 _DK_REASONS = {"git took too long - try again later", "git is missing - in a terminal: sudo apt install git",
 			   "no internet or GitHub not reachable - try again with internet", "Not enough free space for the copy.", "git could not do it"}
-for _k, _v in _HX_DK.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_DK)
 WEB_PAGE = WEB_PAGE.replace("/*DKDE*/{}", "/*DKDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in DK_JS_KEYS}, ensure_ascii=False), 1)
 
 
@@ -115216,10 +114105,7 @@ _HX_PC = _zd('639zzzzzzzt_pi_claude/HX_PC', _zd_hx_en((
 	'Browser tests ready (Chromium {v}). Tasks of the Pi-Claude run the browser tests now.',
 	'Setting up the browser tests …',
 )))
-for _k, _v in _HX_PC.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_PC)
 
 
 
@@ -115573,10 +114459,7 @@ _HX_TSC_RIGHTS = ("MoveEye hat keine Rechte für «tailscale cert» – einmal i
 				  "MoveEye non ha i permessi per «tailscale cert» – una volta in un terminale: sudo tailscale set --operator=",
 				  "MoveEye n’ha nagins dretgs per «tailscale cert» – ina giada en in terminal: sudo tailscale set --operator=")
 _HX_TSC[TSC_RIGHTS + _tsc_user()] = tuple(x + _tsc_user() for x in _HX_TSC_RIGHTS)
-for _k, _v in _HX_TSC.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_TSC)
 
 
 
@@ -117080,10 +115963,7 @@ _HX_TV = _zd('639zzzzzzzu_testversion/HX_TV', _zd_hx_en((
 	'Still picture of MoveEye',
 	'no thermal camera in the test version',
 )))
-for _k, _v in _HX_TV.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_TV)
 
 
 testv_selftest = _zd_fn('639zzzzzzzu_testversion/testv_selftest()')
@@ -117454,10 +116334,7 @@ _HX_LP = _zd_hxk('639zzzzzzzzl_licht_pause/HX_LP', [
 	('«At night when something moves»: light stays on after the last movement (s)', '«Nachts bei Bewegung»: Licht bleibt nach der letzten Bewegung an (s)'),
 	(SET_HELP['light_motion_s'][0], 'Im Modus «nachts bei Bewegung» geht das Licht an, wenn das Wärmebild, die Bewegungserkennung oder die Erkennung etwas meldet (oder bei Alarm), und bleibt so lange nach der letzten Bewegung an. Höchstens bis zur 5-Minuten-Grenze, dann die Abkühlpause.'),
 ])
-for _k, _v in _HX_LP.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_LP)
 
 
 
@@ -118451,10 +117328,7 @@ _HX_VH = _zd_hxk('639zzzzzzzzv_videos_holen/HX_VH', [
 	('GitHub could not do it', 'GitHub konnte es nicht ausführen'),
 	('Only for the administrator', 'Nur für den Administrator'),
 ])
-for _k, _v in _HX_VH.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_VH)
 WEB_PAGE = WEB_PAGE.replace("/*VHDE*/{}", "/*VHDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in VH_JS_KEYS}, ensure_ascii=False), 1)
 
 
@@ -118660,10 +117534,7 @@ _HX_MF = _zd('639zzzzzzzzzz_menue_fenster/HX_MF', _zd_hx_en((
 	'More settings in «Expert».',
 	'Apple Home',
 )))
-for _k, _v in _HX_MF.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_MF)
 for _g in (globals().get("UI_GEMEINSAM") or {}).get("einstellungen") or []:
 	_n=_g.get("names")or{}
 	if _n.get("en"):
@@ -118976,10 +117847,7 @@ _HX_RUHE = _zd('639zzzzzzzzzzr_ruhemodus/HX_RUHE', _zd_hx_en((
 	'Rest mode because of a task: camera and detection pause until the task is done.',
 	'Only for the administrator',
 )))
-for _k, _v in _HX_RUHE.items():
-	DE.setdefault(_k,_v[0])
-	for _i,_L in enumerate(("fr","it","rm")):
-		TRX[_L].setdefault(_k,_v[_i+1])
+hx_register(_HX_RUHE)
 
 
 def rest_tx():

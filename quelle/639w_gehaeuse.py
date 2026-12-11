@@ -50,19 +50,6 @@ VIEW_POST.add("/api/bau")
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 GEH_PY = r'''
 
@@ -1129,11 +1116,6 @@ def geh_dl_page(msg, retry=None, refresh=0):
             % (L, rf, e(msg), rb, e(GEH_BAUSATZ_URL), e(tr("Complete kit package (GitHub)")), e(tr("Back to Build"))))
 
 
-def geh_alle_name(v52=True):
-    """the name of the print ZIP with the running version, e.g. MoveEye_v5-2_Druck_3.46.1 (the 3MF keep their names)"""
-    return ("MoveEye_v5-2_Druck_" if v52 else "MoveEye_v5-1_Druck_") + APP_VERSION
-
-
 _BAU3D_CACHE = {}
 
 
@@ -1627,4 +1609,4 @@ def geh_dl_selftest():
 
 SELFTEST_EXTRA.append(("Build print files (fetched without the repository, cache, ZIP of the case)", geh_dl_selftest))
 '''
-zd_exec(GEH_PY and "\n" * 66 + GEH_PY, "639w_gehaeuse.py")   # line 1 of GEH_PY = line 67: the line numbers are those of this file
+zd_exec(GEH_PY and "\n" * 53 + GEH_PY, "639w_gehaeuse.py")   # line 1 of GEH_PY = line 54: the line numbers are those of this file

@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 000: Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 000: Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm
+#@ Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
 #!/usr/bin/env python3
 """
 MoveEye 1.4.0  -  Webcam motion / person detection with weather awareness,
@@ -650,7 +656,10 @@ Features
     share buttons). 3D simulator 3D-3.32: the mover stick sits next to the control panel instead of under it.
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
-  * 4.69.0: Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt Schritt 3 (vor X1206 + Pi, Gehäuse 6.3.1)
+  * 4.69.0: Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt
+    Schritt 3 (vor X1206 + Pi, Gehäuse 6.3.1)
+  * 4.68.0: Aufräumen Phase 0: zd_exec und Übersetzungs-Registrierung je nur einmal, tote Funktionen, Methoden, Texte und JS
+    entfernt, Einstellung wake_sleep entfernt (Hauptdatei kleiner)
   * 4.67.0: Werkstatt v6: Klebehalter K1–K4 (Gehäuse 6.3.0)
   * 4.66.3: Chat-Gesicht: Gesicht an / aus und Untertitel gelten jetzt pro Gerät
   * 4.66.2: Pi-Aufträge: erledigte Aufträge blenden sich von selbst aus (Einsendung des Pi-Claude)

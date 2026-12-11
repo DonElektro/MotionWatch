@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 232: Personen im Wärmebild (nachts, wenn die normale Kamera nichts sieht). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: thermal_person_active(), foot_estimate(), cam_height_info()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: foot_selftest, thermal_maybe_selftest
+#@ Entscheide: «Tier» im Wärmebild nur nach KI-Prüfung, sonst «Person?» (Besitzer 31.10.2026)
 # ----------------------------------------------------------------------------
 # 2.98.13 (Wunsch Besitzer): at night the normal camera often sees nobody (too dark, too far for the IR light). The thermal
 # camera still sees the warm body. A warm body (ThermalCam.detect: warmer than the scene by thermal_delta, moving unless

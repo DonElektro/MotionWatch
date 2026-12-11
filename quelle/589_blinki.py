@@ -143,14 +143,6 @@ g2_js = _g2_js_blinki
 _BLINKI_TK = {}
 
 
-def _bk_hex(c, d=(232, 238, 245)):
-    try:
-        c = str(c).lstrip("#")
-        return (int(c[4:6], 16), int(c[2:4], 16), int(c[0:2], 16))           # BGR for cv2
-    except (ValueError, IndexError):
-        return d[::-1]
-
-
 def blinki_png(height=72, mood="normal", line="#e8eef5", red=False):
     """Blinki as PNG bytes (RGBA, transparent background). mood: normal / point / happy / think (in the eye only: the
     window shows no fan and no mood bubble). Old coordinates (100 x 112), cut out: x 26 ... 74, y 59 ... 111"""

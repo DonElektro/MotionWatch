@@ -1590,10 +1590,7 @@ CCF_TX = {
     "Delete the subfolders first.": ("Zuerst die Unterordner löschen.", "Supprime d’abord les sous-dossiers.", "Elimina prima le sottocartelle.",
                                      "Stizza l’emprim ils sutordinaturs."),
 }
-for _k, _v in CCF_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCF_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCF_TX})
 
 _HELP_CCF = {

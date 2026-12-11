@@ -104,10 +104,7 @@ _HX_FUNNEL = {
     'Docs: tailscale funnel command': ('Anleitung: Befehl tailscale funnel', 'Doc : commande tailscale funnel', 'Guida: comando tailscale funnel', 'Instrucziun: cumond tailscale funnel'),
     'Docs: tailscale set --operator': ('Anleitung: tailscale set --operator', 'Doc : tailscale set --operator', 'Guida: tailscale set --operator', 'Instrucziun: tailscale set --operator'),
 }
-for _k, _v in _HX_FUNNEL.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_FUNNEL)
 
 # the manual (HELP_PAGE of 540): one point in «System & Netz» after «Fernzugriff (Tailscale)», German and English
 _HELP_FUNNEL = {

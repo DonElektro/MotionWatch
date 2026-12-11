@@ -285,6 +285,8 @@ func _build_ui() -> void:
 			einzel.frame()
 		elif v6.on and v6.solo != "":
 			v6.frame()
+		elif v6.on and v6.nur_aktiv():                # real-werkstatt-mehrfach: «Nur Auswahl» – the selection framed again
+			v6.frame_sel()
 		else:
 			set_view(145.0, 24.0, 0.62))
 	v.add_child(rb)
@@ -635,8 +637,18 @@ func _tap(pos: Vector2) -> void:
 	if einzel.mode != "" or (v6.on and v6.solo != ""):
 		return
 	var id := pick_at(pos)
-	select(id)
 	var now := Time.get_ticks_msec()
+	if v6 != null and v6.on:                          # real-werkstatt-mehrfach: a tap = add / remove (like MoveEye 639wd)
+		if id != "" and id == _tap_id and now - _tap_ms < 450:
+			_tap_id = ""
+			v6.toggle(id, true)                       # the first tap removed it again: keep it, then only this part
+			solo(id)
+		else:
+			_tap_id = id
+			_tap_ms = now
+			v6.toggle(id)
+		return
+	select(id)
 	if id != "" and id == _tap_id and now - _tap_ms < 450:
 		_tap_id = ""
 		solo(id)
@@ -702,9 +714,7 @@ func select(id: String) -> void:
 	if v6 != null and v6.on:
 		if v6.solo != "" and id != v6.solo:          # «Teil im 3D zeigen» from a list: the whole model again
 			v6.set_solo("")
-		v6.sel = id if v6.P.has(id) else ""
-		v6.step = 0
-		_paint()
+		v6.add(id)                                   # real-werkstatt-mehrfach: added to the selection (empty = clear)
 		return
 	sel = id if parts.has(id) else ""
 	_paint()
@@ -728,6 +738,10 @@ func part_info(id: String) -> Dictionary:
 # ---- what is shown -------------------------------------------------------------------------------------------------------
 func set_explode(v: float) -> void:
 	explode = clampf(v, 0.0, 1.0)
+	if v6 != null and v6.on and v6.nur_aktiv():          # real-werkstatt-mehrfach: «Nur Auswahl» – the camera stays on the selection
+		_paint()
+		v6.frame_sel()
+		return
 	target = Vector3(0, -0.06 + 0.17 * explode, 0.04)    # the exploded case is higher: keep it in the picture
 	dist = maxf(dist, 0.62 + 0.5 * explode)
 	_place_cam()
@@ -1478,7 +1492,19 @@ func control(d: Dictionary) -> Dictionary:
 			einzel.where()
 		"click":                                      # tests: a click at x / y (0..1 of the 3D picture) - like the mouse
 			var sz: Vector2 = Vector2(vp.size) if vp != null else Vector2.ONE
-			select(pick_at(Vector2(float(d.get("x", 0.5)) * sz.x, float(d.get("y", 0.5)) * sz.y)))
+			var cid := pick_at(Vector2(float(d.get("x", 0.5)) * sz.x, float(d.get("y", 0.5)) * sz.y))
+			if v6.on:                                 # v6: a tap = add / remove (without the double-tap timer)
+				v6.toggle(cid)
+			else:
+				select(cid)
+		"toggle":                                    # real-werkstatt-mehrfach: add / remove a part (like a tap or a tick)
+			v6.toggle(str(d.get("id", "")))
+		"sel_clear":
+			v6.clear_sel()
+		"sel_only":
+			v6.set_nur(bool(d.get("on", true)))
+		"sel_group":
+			v6.set_group(str(d.get("id", "")))
 		"step":
 			set_step(int(d.get("n", 1)))
 			if bool(d.get("done", false)):

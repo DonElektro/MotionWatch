@@ -2,7 +2,4 @@
 _HX_SPIEL2 = {
     'Best teachers': ('Beste Lehrer', 'Meilleurs professeurs', 'Migliori insegnanti', 'Meglders magisters'),
 }
-for _k, _v in _HX_SPIEL2.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SPIEL2)

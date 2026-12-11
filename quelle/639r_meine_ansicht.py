@@ -38,10 +38,7 @@ _HX_MINE = {
         'Ma vue – gardée seulement sur cet appareil (pas de connexion)', 'La mia vista – salvata solo su questo dispositivo (nessuna connessione)',
         'Mia vista – memorisada mo sin quest apparat (nagina connexiun)'),
 }
-for _k, _v in _HX_MINE.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_MINE)
 MWB_KEYS = sorted(set(MWB_KEYS) | set(_HX_MINE))
 
 VIEW_GET = VIEW_GET + ("/api/ansicht",)            # every user has his own view (also «Nur ansehen»)

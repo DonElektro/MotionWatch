@@ -57,7 +57,4 @@ _HX_KOPFAUTO = {
     'no overview camera chosen': ('keine Übersichtskamera gewählt', 'aucune caméra d’ensemble choisie', 'nessuna telecamera panoramica scelta', 'nagina camera da survista tschernida'),
     'the overview sees no movement right now': ('die Übersicht sieht gerade keine Bewegung', 'la vue d’ensemble ne voit aucun mouvement pour l’instant', 'la panoramica non vede alcun movimento in questo momento', 'la survista na vesa gist nagin moviment'),
 }
-for _k, _v in _HX_KOPFAUTO.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KOPFAUTO)

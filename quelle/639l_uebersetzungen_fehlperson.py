@@ -20,10 +20,7 @@ _HX_FIXP = {
     'Looks like a person': ('Sieht aus wie eine Person', 'Ressemble à une personne', 'Sembra una persona', 'Para ina persuna'),
     'at most 12 zones': ('höchstens 12 Zonen', '12 zones au maximum', 'al massimo 12 zone', 'maximalmain 12 zonas'),
 }
-for _k, _v in _HX_FIXP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_FIXP)
 
 WEB_PAGE = WEB_PAGE.replace("</body>", fixp_main_js() + "</body>", 1)     # the card of 418 with the German texts
 

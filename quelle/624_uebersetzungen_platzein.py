@@ -163,10 +163,7 @@ _HX_PLATZEIN = {
     'about': ('etwa', 'environ', 'circa', 'var'),
     'left': ('übrig', 'restant', 'rimanente', 'restant'),
 }
-for _k, _v in _HX_PLATZEIN.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PLATZEIN)
 
 WEB_PAGE = WEB_PAGE.replace("<!--PLACEJS-->", _place_main_js(), 1)     # the script of 537 with the German texts
 

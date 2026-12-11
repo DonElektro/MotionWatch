@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 240: Mikrofon, Geräusch-Alarm. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 240: Mikrofon, Geräusch-Alarm. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: sounds_dir(), own_sounds(), audio_scan()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Audio: microphone (noise alarm, live listening in the browser, sound in the recordings) + loudspeaker of the Pi (siren)
 #   One "arecord" process reads the microphone (16 kHz mono) and feeds everything else: a USB microphone can only be

@@ -5,7 +5,4 @@ _HX_SIMDOPP = {
     'Power-ups: invisibility potion (purple) and turbo (yellow)': ('Power-ups: Unsichtbar-Trank (lila) und Turbo (gelb)', 'Bonus : potion d’invisibilité (violette) et turbo (jaune)', 'Power-up: pozione dell’invisibilità (viola) e turbo (giallo)', 'Power-ups: bavronda nunvesaivla (violetta) e turbo (mellen)'),
     'Handicap (experienced players are seen more easily, are a bit slower, shorter invisibility potion)': ('Handicap (Geübte werden leichter gesehen, sind etwas langsamer, kürzerer Unsichtbar-Trank)', 'Handicap (les joueurs expérimentés sont vus plus facilement, sont un peu plus lents, potion d’invisibilité plus courte)', 'Handicap (i giocatori esperti si vedono più facilmente, sono un po’ più lenti, pozione dell’invisibilità più corta)', 'Handicap (giugaders cun experientscha vegnan vesids pli facilmain, èn in zic pli plauns, bavronda nunvesaivla pli curta)'),
 }
-for _k, _v in _HX_SIMDOPP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SIMDOPP)

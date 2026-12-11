@@ -21,10 +21,7 @@ _HX_MIC = {
     "Bless you": ("«Gesundheit!»", "«À tes souhaits !»", "«Salute!»", "«Viva!»"),
     "Morse / radio receive": ("Morse- / Funk-Empfang", "Réception morse / radio", "Ricezione morse / radio", "Recepziun morse / radio"),
 }
-for _k, _v in _HX_MIC.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_MIC)
 
 
 def mic_needed_by():

@@ -267,24 +267,8 @@ _HX_PACK = {
 }
 
 
-for _k, _v in _HX_PACK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PACK)
 
-
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
 
 
 PL_PY = r'''
@@ -3206,4 +3190,4 @@ def pl_selftest():
 
 SELFTEST_EXTRA.append(("Packing lists: import, merge, rights, export (639zzw)", pl_selftest))
 '''
-zd_exec(PL_PY and "\n" * 289 + PL_PY, "639zzw_packlisten.py")   # line 1 of PL_PY = line 290: the line numbers are those of this file
+zd_exec(PL_PY and "\n" * 273 + PL_PY, "639zzw_packlisten.py")   # line 274 of PL_PY = line 274: the line numbers are those of this file

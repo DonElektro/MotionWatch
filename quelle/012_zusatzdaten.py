@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 012: Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten, Bilder, Übersetzungen, ältere Änderungen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: _zd() (Literal aus der ZIP), zd_exec() (Programmtext …_PY), _zd_fn() (Selbsttests), zd_source(), ZD_SHA256
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/zusatzdaten_test.py, werkzeuge/update_uebergang_test.py, werkzeuge/markier_karte_test.py
+#@ Entscheide: Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256;
+#@    ohne ZIP läuft der Kern
 # ----------------------------------------------------------------------------
 # Zusatzdaten (Paket «MoveEye-Datei verkleinern», Entscheid Besitzer 31.10.2026): devices up to 2.98.x accept program files of
 # at most 8 MiB. werkzeuge/bauen.py therefore moves the big literals of quelle/ (web pages, JavaScript, icons as base64,
@@ -93,6 +100,20 @@ def _zd(key, fallback):
     ZD["miss"].append(key)
     return fallback
 
+
+
+def zd_exec(src, name):
+    """run the program text of a part that bauen.py moved into the data zip (first: 639zzzzk «Blinki fragen»): src comes
+    from _zd, i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program - no own loader. Real file name
+    for compile + linecache: tracebacks and the log show the lines of the part. Only for functions that do not belong to
+    start, protection, alarm, update or repair (without the zip they are simply missing). Ab 4.68.0 nur noch hier (vorher
+    in 639zzzzk und als 23 Kopien «if "zd_exec" not in globals()» in den Teilen davor)."""
+    if not src:
+        return False
+    import linecache
+    linecache.cache[name] = (len(src), None, src.splitlines(True), name)
+    exec(compile(src, name, "exec"), globals())
+    return True
 
 def _zd_fn(key):
     """Prüf-Code (Hauptdatei kleiner, Nov. 2026): the stand-in for a function «…_selftest» whose source bauen.py moved into

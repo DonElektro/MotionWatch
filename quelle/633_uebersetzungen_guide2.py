@@ -214,7 +214,6 @@ _HX_GUIDE2 = {
     "A game for guests: who gets past MoveEye unseen?": ("Ein Spiel für Gäste: wer kommt ungesehen an MoveEye vorbei?", "Un jeu pour les invités : qui passe devant MoveEye sans être vu ?", "Un gioco per ospiti: chi passa davanti a MoveEye senza essere visto?", "In gieu per giasts: tgi passa sper MoveEye senza vegnir vis?"),
     "«Open all games»: game corner, game collection and the simulator game with one QR code.": ("«Spiele freigeben»: Spielecke, Spielesammlung und das Simulator-Spiel mit einem QR-Code.", "«Ouvrir tous les jeux» : coin jeux, collection de jeux et le jeu du simulateur avec un seul code QR.", "«Aprire tutti i giochi»: angolo giochi, raccolta di giochi e il gioco del simulatore con un codice QR.", "«Avrir tut ils gieus»: chantun da gieus, collecziun da gieus ed il gieu dal simulatur cun in code QR."),
     "Everything explained, with a search - and a quick guide to print.": ("Alles erklärt, mit Suche – und eine Kurzanleitung zum Ausdrucken.", "Tout expliqué, avec recherche – et un guide rapide à imprimer.", "Tutto spiegato, con ricerca – e una guida rapida da stampare.", "Tut explitgà, cun tschertga – ed ina instrucziun curta per stampar."),
-    "Setup and help": ("Einrichtung und Hilfe", "Configuration et aide", "Configurazione e aiuto", "Installaziun ed agid"),
     "Start or continue the setup, show the tours again, tip of the day.": ("Einrichtung starten oder weitermachen, Rundgänge wieder zeigen, Tipp des Tages.", "Lancer ou continuer la configuration, remontrer les visites, astuce du jour.", "Avviare o continuare la configurazione, mostrare di nuovo i tour, consiglio del giorno.", "Cumenzar u cuntinuar l’installaziun, mussar puspè ils girs, cussegl dal di."),
     "Reset to factory settings - with a copy of the old settings first.": ("Auf Werkseinstellungen zurücksetzen – vorher mit einer Kopie der alten Einstellungen.", "Rétablir les réglages d’usine – avec d’abord une copie des anciens réglages.", "Ripristinare le impostazioni di fabbrica – prima con una copia delle vecchie impostazioni.", "Restaurar ils parameters da fabrica – avant cun ina copia dals vegls parameters."),
     "Network test, servo test, diagnosis and more.": ("Netztest, Servo-Test, Diagnose und mehr.", "Test du réseau, test des servos, diagnostic et plus.", "Test di rete, test dei servo, diagnosi e altro.", "Test da la rait, test dals servos, diagnosa e dapli."),
@@ -406,10 +405,7 @@ _HX_GUIDE2 = {
         "Cussegls zuppentads – als restituir sut Apparat & agid"),
     "Quick": ("Schnell", "Rapide", "Veloce", "Svelt"),
 }
-for _k, _v in _HX_GUIDE2.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_GUIDE2)
 
 # ---- the manual: one chapter «Einrichtung, Rundgänge und Tipps» in every language (before «Tipps») ---------------------
 _HELP_GUIDE2 = {

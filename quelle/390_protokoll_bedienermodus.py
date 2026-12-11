@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 390: Protokoll, Bedienermodus, Pause, Update-Wächter. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 390: Protokoll, Bedienermodus, Pause, Update-Wächter. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: update_check(), update_install(), update_restart(), start_guard(), self_test(), make_manifest(), UpdateWatcher
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/update_uebergang_test.py, werkzeuge/update_neustart_test.py, werkzeuge/pi_claude_test.py, werkzeuge/uebergabe_test.py
+#@ Entscheide: Veröffentlichtes nie neu bauen (Besitzer 07.12.2026); Update-Grösse bis 32 MiB ab 3.0.0 (UPD_MAX_BYTES)
 # ----------------------------------------------------------------------------
 # Event log on the SD card: motionwatch.log is written at once (every line). Each day gets its own file in the archive
 # logs/motionwatch_YYYY-MM-DD.log.gz (packed), kept for log_keep_days. A status line every log_status_min minutes.

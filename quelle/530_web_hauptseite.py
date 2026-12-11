@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 530: Web: Hauptseite. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 530: Web: Hauptseite. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 WEB_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -4734,11 +4734,6 @@ function initSections() {
 // Switched off: every group and topic goes back to that own state.
 const START_GROUPS = false;                // 3.23: the switch «On start: groups only» is gone - the start is «My view»
 function foldSet(d, open, keep) { if (d.open === open) return; if (keep) d._mwSkip = true; d.open = open; }
-function foldOwn() {
-  document.querySelectorAll("#settings details.grp, #settings details.sub:not(.inline), #settings details.adv").forEach(d => {
-    let v = null; try { v = localStorage.getItem(secKey(d)); } catch (e) {}
-    const o = v !== null ? v === "1" : d._mwDef; if (typeof o === "boolean") foldSet(d, o, true); });
-}
 // ---- setup assistant: first start (and System -> "Setup assistant"): language, name, push (ntfy with QR code), password, QR codes ----
 // the setup assistant is the one guide now (516 / 586): «quick or thorough?», resumable, place, walk test …
 function setupWizard(force) { const go = () => window.mwGuide && window.mwGuide(force); if (!go()) setTimeout(go, 1500); }
@@ -4746,7 +4741,6 @@ function allGroups(keep) {                 // overview: every group open, the to
   document.querySelectorAll("#settings details.grp").forEach(d => foldSet(d, true, keep));
   document.querySelectorAll("#settings details.sub:not(.inline), #settings details.adv").forEach(d => foldSet(d, false, keep));
 }
-function allSections(open) { document.querySelectorAll("details.card, details.sub:not(.inline)").forEach(d => { if (d.open !== open) d.open = open; }); }
 // 2.98.46 / 639o: the blue button of the current fold state is drawn by the bar (#mwbar, MWB.state)
 
 $("#video").addEventListener("dblclick", () => setVideoOnly(!videoOnly));

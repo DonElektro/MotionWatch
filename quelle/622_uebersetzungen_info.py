@@ -114,10 +114,7 @@ _HX_INFO = {
     'Set up the place': ('Platz einrichten', 'Aménager le lieu', 'Allestire il posto', 'Endrizzar il plaz'),
     'Controller view for phone and tablet': ('Controller-Ansicht für Handy und Tablet', 'Vue manette pour téléphone et tablette', 'Vista controller per telefono e tablet', 'Vista controller per telefonin e tablet'),
 }
-for _k, _v in _HX_INFO.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_INFO)
 
 
 # ---- manual (fr / it / rm): at the end of the chapter «System» (de / en: 540) ----

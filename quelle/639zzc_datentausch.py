@@ -2693,10 +2693,7 @@ _HX_TAUSCH = {
         "Si apre nel browser: selezionare, spostare, copiare, rinominare, cestino.", "S’avra en il navigatur: tscherner, spustar, copiar, renumnar, chanaster."),
     "{who} uploaded {n} files": ("{who} hat {n} Dateien hochgeladen", "{who} a envoyé {n} fichiers", "{who} ha caricato {n} file", "{who} ha chargià si {n} datotecas"),
 }
-for _k, _v in _HX_TAUSCH.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_TAUSCH)
 _TZ_DE = {_k: _v[0] for _k, _v in _HX_TAUSCH.items()}
 
 # ---- the manual (5 languages) ------------------------------------------------------------------------------------------------------

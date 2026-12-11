@@ -1006,10 +1006,7 @@ _HX_VH = {
     "GitHub could not do it": ("GitHub konnte es nicht ausführen", "GitHub n’a pas pu le faire", "GitHub non ha potuto farlo", "GitHub n’ha betg pudì far quai"),
     "Only for the administrator": ("Nur für den Administrator", "Seulement pour l’administrateur", "Solo per l’amministratore", "Mo per l’administratur"),
 }
-for _k, _v in _HX_VH.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_VH)
 WEB_PAGE = WEB_PAGE.replace("/*VHDE*/{}", "/*VHDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in VH_JS_KEYS}, ensure_ascii=False), 1)
 
 

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 316: Panorama-Bericht «Fehlende Gegenstände» (aus dem Referenz-Scan). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, medien, programm
+#@ Einstieg: pano_canvas(), pano_build(), pano_list()
+#@ Überschreibt: –
+#@ Startet: _pano_loop
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.96.1: a separate report next to the night report (switch «refscan_pano_on»): one panorama picture made of the reference
 # photos (all directions of the scan side by side, rows by tilt), on it every change of the night marked - red = gone,

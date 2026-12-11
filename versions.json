@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-10 21:59",
+ "generated": "2026-12-11 02:03",
  "versions": [
+  {
+   "version": "4.68.0",
+   "file": "webcam_bewegung_4_68_0.py",
+   "url": "",
+   "sha256": "4cfc245fb76473988cee92b807998456126d4840ad7fe4459395fb86baf4bdbb",
+   "date": "2026-12-11 02:03",
+   "notes": "Aufräumen Phase 0: zd_exec und Übersetzungs-Registrierung je nur einmal, tote Funktionen, Methoden, Texte und JS entfernt, Einstellung wake_sleep entfernt (Hauptdatei kleiner)",
+   "size": 3995323,
+   "sig": "d153b67da76693764fe63a863b3e1bf751ced71c245cddd159687e895a57f8fabc1459de046a4b0695919a1f0d281258a10de25a7468f92c0bd24bd17207b30d",
+   "data": {
+    "file": "moveeye_daten_4_68_0.zip",
+    "url": "",
+    "sha256": "b44854c626c64a8f8e2da3512fa03fbf2c949d6fe44be5badb92d2953e72b917",
+    "size": 21715823,
+    "sig": "e739e969b3e70f05028f0a129e7b67c837f5150b7e04198054c4168cee73498d56a67b2a0d9c202225754108992c120d74a5fcb84993b15c94e6ebe0eec5a805"
+   }
+  },
   {
    "version": "4.67.0",
    "file": "webcam_bewegung_4_67_0.py",

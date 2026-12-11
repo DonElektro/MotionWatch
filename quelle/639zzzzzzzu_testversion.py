@@ -1554,10 +1554,7 @@ _HX_TV = {
     "no thermal camera in the test version": ("keine Wärmebildkamera in der Testversion", "pas de caméra thermique dans la version de test",
         "nessuna termocamera nella versione di prova", "nagina camera termica en la versiun da test"),
 }
-for _k, _v in _HX_TV.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_TV)
 
 
 def testv_selftest():

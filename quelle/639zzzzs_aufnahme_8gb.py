@@ -70,7 +70,4 @@ _HX_REC8 = {
         "L’unità è piccola: al massimo {n} GB per le registrazioni (metà dell’unità)",
         "Il disc è pitschen: al pli {n} GB per registraziuns (la mesadad dal disc)"),
 }
-for _k, _v in _HX_REC8.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_REC8)

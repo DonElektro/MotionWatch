@@ -473,10 +473,7 @@ _HX_OP = {
     "Cave entrance": ("Höhleneingang", "Entrée de grotte", "Ingresso di grotta", "Entrada da caverna"),
 }
 _OP_EN = {k: k for k in _HX_OP}
-for _k, _v in _HX_OP.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_OP)
 _OP_SHARED = ("comes with an update", "too large for the host", "not enough free space on the memory card", "Sources and licences")
 
 

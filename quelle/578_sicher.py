@@ -599,12 +599,6 @@ def tk_theme_step():
     return "red" if CFG.get("tk_night") else ("light" if CFG.get("theme") == "light" else "dark")
 
 
-def tk_theme_tip():
-    s = tk_theme_step(); n = {"light": "red", "red": "dark", "dark": "light"}[s]
-    nm = {"light": "Light", "dark": "Dark", "red": "Red light view"}
-    return tr("Light / dark / red light") + ": " + tr(nm[s]) + " → " + tr(nm[n])
-
-
 def _sx_tk_toggle_theme(self):
     """the button ◐ (and Ctrl+T): Hell → Rotlicht → Dunkel → Hell (30.10.2026: nach Rot kommt Dunkel)"""
     n = {"light": "red", "red": "dark", "dark": "light"}[tk_theme_step()]

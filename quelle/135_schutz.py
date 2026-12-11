@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 135: Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation, PIN, Schutz testen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 135: Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation, PIN, Schutz testen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: protect_on_alert(), protect_level(), protect_set()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/rechte_schutz_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.95.105: one place for everything that protects: a level instead of many switches
 #   off   - no alarms

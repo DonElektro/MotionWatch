@@ -691,10 +691,7 @@ CCM_TX = {
         "Le regole cambiano solo con la formula.", "Reglas sa midan mo cun la formla."),
     "unknown file": ("unbekannte Datei", "fichier inconnu", "file sconosciuto", "datoteca nunenconuschenta"),
 }
-for _k, _v in CCM_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCM_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCM_TX})
 
 _HELP_CCM = {

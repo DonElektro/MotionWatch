@@ -211,10 +211,6 @@ def _host_dl_kind():
     return "ai_ips" if n == HOST_AI_THREAD else ""
 
 
-def _host_dl_thread():
-    return bool(_host_dl_kind())
-
-
 def _host_net_ok(addr):
     kind = _host_dl_kind()
     if not (isinstance(addr, tuple) and len(addr) >= 2 and addr[1] == 443 and kind):

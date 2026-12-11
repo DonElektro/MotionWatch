@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 142: Makeover – mehrere Geräte, Rover, Statistik aus dem Simulator, Versionen-Kurve, Ein-Klick-Demo. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: simdiary_stats(), rover_on_alarm(), demo_start()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.96.7 (Makeover-Punkte 16–20):
 #  16  Mehrere Geräte: das zweite Gerät im Simulator bewacht Zelt / Velo / Auto; Übergabe zwischen Geräten (260).

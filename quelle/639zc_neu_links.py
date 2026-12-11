@@ -40,10 +40,7 @@ _HX_NEWSLINKS = {
          "Partì cun il simulatur."),
     "Default.": ("Standard.", "Par défaut.", "Predefinito.", "Standard."),
 }
-for _k, _v in _HX_NEWSLINKS.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_NEWSLINKS)
 
 _text_choice_pairs_639zc = text_choice_pairs
 

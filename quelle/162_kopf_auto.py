@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 162: Automatische Kopfbewegung (wer bewegt den Kopf: Hand > Alarm/Folgen > Gehtest > Wertsachen-Blick > Runde > Parken), kluge Runde, zum Alarm drehen, Parken bei «Aus», Wertsachen-Blick, sparsam bei Akku / tiefer Nacht, Wildtier-Modus, Abdeckung / Verdrehen prüfen, 360°-Servos. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: kopf_may(), kopf_track_blocked(), kopf_game_hand()
+#@ Überschreibt: light_alarm (070)
+#@ Startet: –
+#@ Tests: kopf_deter_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.30 (Wunsch Besitzer): the pan / tilt head moves by itself - but always only ONE mover at a time. Who may move it:
 #   1. by hand (joystick, buttons, reference scan, timelapse, wake-up alarm - servo_hold())

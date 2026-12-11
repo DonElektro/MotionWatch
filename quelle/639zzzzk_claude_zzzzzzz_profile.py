@@ -437,10 +437,7 @@ CCPF_TX = {
         "Profile brauchen den Ordner «🤖 Claude» im Digitalen Rucksack.", "Les profils nécessitent le dossier «🤖 Claude» dans le sac à dos numérique.",
         "I profili richiedono la cartella «🤖 Claude» nello zaino digitale.", "Ils profils dovran l’ordinatur «🤖 Claude» en il satgados digital."),
 }
-for _k, _v in CCPF_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCPF_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCPF_TX})
 
 # ---- the manual: one point in «Chat with Claude» ------------------------------------------------------------------------------------

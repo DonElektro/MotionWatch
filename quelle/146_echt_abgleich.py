@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 146: Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, web
+#@ Einstieg: real_look(), real_look_stats(), real_look_build()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # The simulator (3D-3.94, realism.gd) makes its pictures look like the real ones of THIS MoveEye: brightness, contrast,
 # saturation, colour cast (red / blue to green), sharpness and grain - day and night separately. The real pictures are the

@@ -602,11 +602,6 @@ def vs_skill_read(repo, tok):
     return paths, items, codes
 
 
-def vs_skill_lists(repo, tok):
-    """(paths, items) - see vs_skill_read"""
-    return vs_skill_read(repo, tok)[:2]
-
-
 def vs_list_why(codes):
     """(message, code) when nothing was found: «no access» (401 / 403, or 404 everywhere - also video.yml, which is there:
     GitHub hides files from a key without «Contents»), «not reachable» (0, 429, 5xx), otherwise «no section»"""
@@ -1304,10 +1299,7 @@ _HX_VS = {
     "The cloud service does not answer - check the network.": ("Der Cloud-Dienst antwortet nicht – Netz prüfen.", "Le service cloud ne répond pas – vérifie le réseau.",
         "Il servizio cloud non risponde – controlla la rete.", "Il servetsch da cloud na respunda betg – controllar la rait."),
 }
-for _k, _v in _HX_VS.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_VS)
 
 
 def vs_selftest():

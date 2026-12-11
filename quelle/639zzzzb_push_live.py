@@ -23,10 +23,7 @@ PUSH_LIVE_EV = ("person", "prealarm", "warm", "noise", "tamper", "test")
 _HX_PLIVE = {
     "📷 Open Live": ("📷 Live öffnen", "📷 Ouvrir Live", "📷 Apri Live", "📷 Avrir Live"),
 }
-for _k, _v in _HX_PLIVE.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PLIVE)
 
 
 def push_live_kind(ev):

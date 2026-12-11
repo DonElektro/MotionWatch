@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 400: Pi ausschalten / neu starten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 400: Pi ausschalten / neu starten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, pidienst, programm
+#@ Einstieg: power_action()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Power: shut down / restart the Raspberry Pi (web page + desktop window). The recording is finished and the settings are
 #   saved first. Works as root, with the polkit rule of --allow-wifi or (Raspberry Pi OS) with sudo without a password.

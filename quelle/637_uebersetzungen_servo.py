@@ -154,8 +154,5 @@ _HX_SERVO = {
     'Parking position: a taught point (instead of pan / tilt above)': ('Parkposition: ein gespeicherter Punkt (statt Schwenken / Neigen oben)', 'Position de parcage : un point enregistré (au lieu de pan / inclinaison ci-dessus)', 'Posizione di parcheggio: un punto salvato (invece di pan / inclinazione sopra)', 'Posiziun da parcar: in punct memorisà (empè da sviar / inclinar survart)'),
     'Home position: a taught point (the head comes back there)': ('Grundstellung: ein gespeicherter Punkt (dorthin kehrt der Kopf zurück)', 'Position de base : un point enregistré (la tête y revient)', 'Posizione base: un punto salvato (la testa ci ritorna)', 'Posiziun da basa: in punct memorisà (il chau turna là)'),
 }
-for _k, _v in _HX_SERVO.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SERVO)
 WEB_PAGE = WEB_PAGE.replace("<!--SERVOJS-->", servo_live_js(), 1)       # the script of 539 with the German texts

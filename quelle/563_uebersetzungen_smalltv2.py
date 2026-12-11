@@ -20,7 +20,4 @@ _HX_STV2 = {
     'After the animation the alarm picture stays (min)': ('Nach der Animation bleibt das Alarmbild (min)', 'Après l’animation, l’image d’alarme reste (min)',
                                                           'Dopo l’animazione l’immagine d’allarme resta (min)', 'Suenter l’animaziun resta il maletg d’alarm (min)'),
 }
-for _k, _v in _HX_STV2.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_STV2)

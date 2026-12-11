@@ -48,10 +48,7 @@ _HX_CT = {
                                            "Ruota l'immagine di 90° (a ogni tocco)", "Volver il maletg per 90° (mintga tip)"),
     "Picture turned": ("Bild gedreht", "Image tournée", "Immagine ruotata", "Maletg vieut"),
 }
-for _k, _v in _HX_CT.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_CT)
 # ---- settings of the thermal camera (schema, like the main camera: Kamera / Servos) ------------------------------------------
 TEXTS.append(("Thermal camera", "thermal_rotate", "Turn thermal picture", "enum", "cam_rotate"))
 TEXT_SPECS["thermal_rotate"] = ("enum", "cam_rotate")

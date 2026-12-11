@@ -77,10 +77,7 @@ _HX_SICHER = {
     '{n} recordings deleted, {k} kept': ('{n} Aufnahmen gelöscht, {k} behalten', '{n} enregistrements supprimés, {k} conservés', '{n} registrazioni eliminate, {k} conservate', '{n} registraziuns stizzadas, {k} tegnidas'),
     'please confirm': ('bitte bestätigen', 'merci de confirmer', 'conferma per favore', 'per plaschair confermar'),
 }
-for _k, _v in _HX_SICHER.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SICHER)
 
 
 # ---- the manual: one short section in every language (before «Tipps») ----------------------------------------------------

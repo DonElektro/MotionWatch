@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 041: Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einmal-Link), Push pro Benutzer, Geräte pro Benutzer. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rechte
+#@ Einstieg: user_req_perms(), users_push_dispatch(), push_cat(), Route /l/<tok>
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (30.10.2026): feste Personen statt nur Gastlink.
 #   * Rollen = Vorlagen von Rechten (040: USER_PERMS / ROLE_PERMS): Kind · Freund · Familie · Nur ansehen · Eigene Rechte.

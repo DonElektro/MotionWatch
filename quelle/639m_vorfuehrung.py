@@ -22,19 +22,6 @@
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 VF_PY = r'''
 VF_DO = ("start", "pause", "weiter", "kapitel", "stop")
@@ -213,10 +200,7 @@ _HX_VF = {
         'Il simulatore lo accetta solo dal MoveEye collegato – attiva la simulazione.',
         'Il simulatur accepta quai mo dal MoveEye collià – activescha la simulaziun.'),
 }
-for _k, _v in _HX_VF.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_VF)
 _VF_KEYS = list(_HX_VF) + ["Pause", "Continue", "Back", "The 3D simulator is not connected."]
 
 # the way in: Settings → Developer (web 530 devExtras, window 639c has the same row there) and the card «Entwickler» of
@@ -310,4 +294,4 @@ def vf_selftest():
 
 SELFTEST_EXTRA.append(("Vorführung «Maggie» (page /sim/vorfuehrung, owner only)", vf_selftest))
 '''
-zd_exec(VF_PY and "\n" * 38 + VF_PY, "639m_vorfuehrung.py")   # line 1 of VF_PY = line 39: the line numbers are those of this file
+zd_exec(VF_PY and "\n" * 25 + VF_PY, "639m_vorfuehrung.py")   # line 1 of VF_PY = line 26: the line numbers are those of this file

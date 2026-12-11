@@ -1141,10 +1141,7 @@ FUE_TX = {
                                                         "Qui la guida Claude può solo essere spenta.",
                                                         "Il guid Claude po qua mo vegnir deactivà."),
 }
-for _k, _v in FUE_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(FUE_TX)
 
 # ---- the manual: a section after «Chatten mit Claude» ------------------------------------------------------------------------------
 _HELP_FUE = {

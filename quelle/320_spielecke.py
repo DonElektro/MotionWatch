@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 320: Extras: Spielecke und Spieleabend. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 320: Extras: Spielecke und Spieleabend. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele
+#@ Einstieg: party_on(), games_all_open(), party_bump()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/spiele_test.py
+#@ Entscheide: –
 # ---- game corner (2.95.29): party games for the phones in the own Wi-Fi - quiz with buzzer, werewolf narrator,
 # drawing and guessing, connect four, dice / timer / scores - and a collection of free browser games (from GitHub).
 # The phones join with a QR code (a room key in the address, no password); the room closes by itself after some hours.

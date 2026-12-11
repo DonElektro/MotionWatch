@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 220: Zeitraffer. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 220: Zeitraffer. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: tl_dir(), Timelapse, servo_hold()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/zeitraffer_taeglich_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Timelapse: every N minutes the camera drives to a chosen position, waits until the picture is calm and saves a photo.
 # An alarm (person seen, recording running, tracking) always has priority: then nothing moves, and the photo is taken

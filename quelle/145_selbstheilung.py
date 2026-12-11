@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 145: Selbstheilung: Wächter für Kamera-Schleife, KI und Webseite, Neustart mit Bremse; Ampeln Speicherkarte und Selbstheilung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: pidienst, programm, update
+#@ Einstieg: selfheal_restart(), selfheal_allowed(), web_ok_state()
+#@ Überschreibt: –
+#@ Startet: _selfheal_waiter
+#@ Tests: statusbox_selftest
+#@ Entscheide: Selbstheilung (Besitzer 29.10.2026); Web-Wächter (01.12.2026: «zwei- bis dreimal über den Browser nicht erreichbar»)
 # ----------------------------------------------------------------------------
 # Self-healing (Besitzer, 29.10.2026). A watchdog thread looks every 15 s:
 #  * camera loop: no sign of life (HEART) for 90 s - the loop hangs inside a camera call. Or the source says «connected»,

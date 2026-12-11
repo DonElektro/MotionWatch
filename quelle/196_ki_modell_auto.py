@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 196: Eigenes KI-Modell von selbst aktualisieren (täglich, nur wenn die Auswertung nicht schlechter ist). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: own_ai_current_meta(), own_ai_not_worse(), own_ai_long_text()
+#@ Überschreibt: –
+#@ Startet: _own_ai_auto_loop
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # «KI trainieren» im Simulator (kitrain.gd) legt ein Trainingspaket auf GitHub und startet das Training (ki_modell.yml).
 # Das neue Modell erscheint im Release «ki-modell». Hier: einmal am Tag (und beim Knopf «Eigenes Modell aktualisieren»)

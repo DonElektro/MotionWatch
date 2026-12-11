@@ -123,7 +123,4 @@ _HX_QR = {
     'Saved': ('Gespeichert', 'Enregistré', 'Salvato', 'Memorisà'),
     'Sent to the printer': ('An den Drucker geschickt', 'Envoyé à l’imprimante', 'Inviato alla stampante', 'Tramess al stampader'),
 }
-for _k, _v in _HX_QR.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_QR)

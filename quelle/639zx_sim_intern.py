@@ -122,19 +122,6 @@ def simpi_tk_build(app, parent):                          # 570 calls it: withou
     return None
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 SIMPI_PY = r'''
 def simpi_resources():
@@ -995,10 +982,7 @@ _SIMPI_PATTERNS = {
                                                         'troppo poco spazio sulla scheda di memoria (%d MB liberi)',
                                                         'memia pauc plaz sin la carta da memoria (%d MB libers)'),
 }
-for _k, _v in _HX_SIMPI.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SIMPI)
 
 
 def simpi_tr_num(msg, lang=None):
@@ -1082,4 +1066,4 @@ def simpi_selftest():
 
 SELFTEST_EXTRA.append(("Simulator intern on the Pi (639zx)", simpi_selftest))
 '''
-zd_exec(SIMPI_PY and "\n" * 138 + SIMPI_PY, "639zx_sim_intern.py")   # line 1 of SIMPI_PY = line 139: the line numbers are those of this file
+zd_exec(SIMPI_PY and "\n" * 125 + SIMPI_PY, "639zx_sim_intern.py")   # line 126 of SIMPI_PY = line 126: the line numbers are those of this file

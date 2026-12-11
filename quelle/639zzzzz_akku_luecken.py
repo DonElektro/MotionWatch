@@ -733,10 +733,7 @@ _HX_AKL = {
     "high (Geekworm).": ("hoch (Geekworm).", "haut (Geekworm).", "alto (Geekworm).", "aut (Geekworm)."),
     "100 %.": ("100 %.", "100 %.", "100 %.", "100 %."),
 }
-for _k, _v in _HX_AKL.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_AKL)
 if 'id="akl-css"' not in WEB_PAGE:                          # the box and its script at the end of the main page (530)
     WEB_PAGE = WEB_PAGE.replace("</body>", "<script>try { Object.assign(I18N.de, " + json.dumps({k: v[0] for k, v in _HX_AKL.items()}, ensure_ascii=False)
                                 + "); } catch (e) {}</script>" + AKL_HTML + "</body>", 1)

@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 020: CFG: alle Einstellungen mit Standardwerten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 020: CFG: alle Einstellungen mit Standardwerten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: CFG, STATE, DEFAULTS, push_alert(), log_event(), ALERTS
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Relais ab Werk aus (Besitzer 01.11.2026, GPIO 22)
 # ----------------------------------------------------------------------------
 # Configuration (everything here is adjustable from the GUI)
 # ----------------------------------------------------------------------------
@@ -218,7 +224,7 @@ CFG = {
     "clap_3": "light_white", "clap_4": "none", "clap_disarmed": True, "clap_practice": False, "sneeze_on": False, "sneeze_sens": 5,
     "sneeze_volume": 70, "sneeze_reply": "tts", "sneeze_texts": "Gesundheit!|Gsundheit!|Zum Wohl!", "sneeze_night": True,
     # 2.98.7: wake-up alarm with the sleeping place (255_wecker.py)
-    "wake_on": False, "wake_time": "07:00", "wake_days": "mon-fri", "wake_sleep": "22:30", "wake_snooze": 9, "wake_ring_max": 15,
+    "wake_on": False, "wake_time": "07:00", "wake_days": "mon-fri", "wake_snooze": 9, "wake_ring_max": 15,
     "wake_volume": 60, "wake_sound": "chime", "wake_light": True, "wake_gestures": True, "wake_clap": True, "wake_away_night": True, "night_guard_until": 0.0,
     "tips_level": "normal",      # 2.98.9: guide - explanations the first time something is opened (off | basic | normal | all)
     "use_case": "",              # 2.98.9: what MoveEye is for (setup assistant) - «Simple» hides what does not fit "wake_away_pan": -1.0, "wake_away_tilt": -1.0,

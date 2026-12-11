@@ -33,23 +33,12 @@ _HX_padview = {
     'Leave the controller view': ('Controller-Ansicht verlassen', 'Quitter la vue manette', 'Uscire dalla vista controller', 'Bandunar la vista controller'),
     'Tap here to close. Stored on this device only.': ('Hier tippen zum Schliessen. Nur auf diesem Gerät gespeichert.', 'Toucher ici pour fermer. Enregistré seulement sur cet appareil.',
                                                        'Tocca qui per chiudere. Salvato solo su questo dispositivo.', 'Tutgar qua per serrar. Memorisà mo sin quest apparat.'),
-    'Left stick: turn / tilt the head of MoveEye': ('Linker Stick: Kopf von MoveEye schwenken / neigen', 'Stick gauche : tourner / incliner la tête de MoveEye',
-                                                    'Stick sinistro: ruotare / inclinare la testa di MoveEye', 'Stick sanester: volver / sbassar il chau da MoveEye'),
-    'Press the left stick: head to the middle': ('Linken Stick drücken: Kopf in die Mitte', 'Appuyer sur le stick gauche : tête au milieu',
-                                                 'Premere lo stick sinistro: testa al centro', 'Smatgar il stick sanester: chau en il center'),
     'Right stick: drive the mover (up = forward, sideways = steer) - the view follows behind it': (
         'Rechter Stick: Mover fahren (hoch = vorwärts, seitlich = lenken) – die Ansicht fährt hinterher',
         'Stick droit : conduire le mover (haut = avant, côté = diriger) – la vue suit derrière',
         'Stick destro: guidare il mover (su = avanti, lato = sterzare) – la vista segue da dietro',
         'Stick dretg: manar il mover (ensi = enavant, da la vart = dirigir) – la vista suonda davos'),
-    'Right stick: move the simulator view (no mover)': ('Rechter Stick: Simulator-Ansicht bewegen (kein Mover)', 'Stick droit : déplacer la vue du simulateur (pas de mover)',
-                                                        'Stick destro: muovere la vista del simulatore (nessun mover)', 'Stick dretg: mover la vista dal simulatur (nagin mover)'),
-    'Hold R1 + right stick: turn the simulator view': ('R1 halten + rechter Stick: Simulator-Ansicht drehen', 'Maintenir R1 + stick droit : tourner la vue du simulateur',
-                                                       'Tenere R1 + stick destro: ruotare la vista del simulatore', 'Tegnair R1 + stick dretg: volver la vista dal simulatur'),
     'Zoom out / in (L2 = zoom out too)': ('Verkleinern / vergrössern (L2 verkleinert auch)', 'Zoom arrière / avant (L2 aussi en arrière)', 'Zoom indietro / avanti (anche L2 indietro)', 'Zoom enavos / enavant (er L2 enavos)'),
-    'Press the right stick: next view (behind the mover, driver, from above)': ('Rechten Stick drücken: nächste Ansicht (hinter dem Mover, Fahrersicht, von oben)',
-        'Appuyer sur le stick droit : vue suivante (derrière le mover, conducteur, d’en haut)', 'Premere lo stick destro: vista successiva (dietro il mover, conducente, dall’alto)',
-        'Smatgar il stick dretg: proxima vista (davos il mover, manischunz, dad ensi)'),
     'A Photo · B Record · X Lamp · Y Follow': ('A Foto · B Aufnahme · X Licht · Y Folgen', 'A Photo · B Enregistrer · X Lampe · Y Suivre',
                                               'A Foto · B Registra · X Lampada · Y Segui', 'A Foto · B Registrar · X Lampa · Y Suandar'),
     'Choose a button of the bar, ↑ presses it, ↓ this help': ('Knopf der Leiste wählen, ↑ drückt ihn, ↓ diese Hilfe', 'Choisir un bouton de la barre, ↑ l’active, ↓ cette aide',
@@ -68,9 +57,6 @@ _HX_padview = {
     'Free view': ('Freie Ansicht', 'Vue libre', 'Vista libera', 'Vista libra'),
     'Photo saved': ('Foto gespeichert', 'Photo enregistrée', 'Foto salvata', 'Foto memorisada'),
 }
-for _k, _v in _HX_padview.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_padview)
 # the German texts into the page (I18N.de of the main page, only where it has no own text yet - see 538)
 WEB_PAGE = WEB_PAGE.replace("/*PVDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_padview.items()}, ensure_ascii=False), 1)

@@ -27,17 +27,6 @@ VIEW_GET = VIEW_GET + ("/api/v6beta",)                    # every user may see t
 # Keine Start-, Schutz-, Alarm-, Update- oder Reparatur-Funktion: ohne ZIP fehlt der Teil einfach.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk)"""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 GEH6_PY = r'''
 GEH6_TX = {   # English key: (de, fr, it, rm)
@@ -1057,4 +1046,4 @@ def geh6_selftest():
 
 SELFTEST_EXTRA.append(("Build: case v6 beta (data, model, pinned ZIP, page)", geh6_selftest))
 '''
-zd_exec(GEH6_PY and "\n" * 36 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")   # line 1 of GEH6_PY = line 37: the line numbers are those of this file
+zd_exec(GEH6_PY and "\n" * 30 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")   # line 31 of GEH6_PY = line 31: the line numbers are those of this file

@@ -946,10 +946,7 @@ CCB_TX = {
                                                "Quest ordinatur n’exista betg (pli)."),
     "written": ("geschrieben", "écrit", "scritto", "scrit"),
 }
-for _k, _v in CCB_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(CCB_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CCB_TX})
 
 _HELP_CCB = {

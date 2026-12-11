@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 163a: Status-LED (RGB auf PCA9685 Kanal 5/6/7) oben auf dem Kopf und zwei Tasten am Gerät («Schutz», «Alarm quittieren») – Farben pro Zustand, Alarm blinkt rot bis quittiert, Störung violett, Erkennung kurz, Blinki-Zwinkern als «alles ok», Nacht gedimmt; im Simulator LED und Tasten des Simulators. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: led_flash(), led_frame(), led_button_event()
+#@ Überschreibt: Hardware._lights (163), light_out_pairs (163), log_event (020), push_alert (020)
+#@ Startet: –
+#@ Tests: werkzeuge/led_blinksprache_test.py, werkzeuge/x1206_test.py, blink_selftest, led_selftest
+#@ Entscheide: Status-LED oben auf dem Kopf (30.10.2026); Taste «Schutz» auf GPIO 12 bei X1206 (16.11.2026); Blinksprache (01.12.2026);
+#@    Code aus der ZIP nur als Haken nach dem alten Ablauf
 # ----------------------------------------------------------------------------
 # Decisions Besitzer 30.10.2026 21:55 (docs/Gehaeuse_Variante2_Weitwinkel.md, «Status-LED oben auf dem Kopf»):
 #   * one RGB LED on the head, on the PCA9685 of the servos (channels 5 / 6 / 7 = red / green / blue; 0 / 1 servos,

@@ -16,7 +16,4 @@ _HX_GAME = {
     'With on-screen buttons (on the PC with the keyboard)': ('Mit Bildschirm-Tasten (am PC mit der Tastatur)', 'Avec boutons à l\'écran (au PC avec le clavier)', 'Con tasti sullo schermo (al PC con la tastiera)', 'Cun buttuns sin il visur (al PC cun la tastatura)'),
     'On the PC with keyboard and mouse': ('Am PC mit Tastatur und Maus', 'Au PC avec clavier et souris', 'Al PC con tastiera e mouse', 'Al PC cun tastatura e mieur'),
 }
-for _k, _v in _HX_GAME.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_GAME)

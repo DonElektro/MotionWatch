@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 139: Makeover – Simulator-Zentrale, Startseiten-Kachel, Kachel-Steuerung fürs Handy. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, web
+#@ Einstieg: sim_hub(), sim_hub_do(), simhub_head()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.96.4 (Makeover-Punkte 3, 4, 7):
 #  3  Startseite: Kachel «Simulation» (nur wenn der Simulator an ist) - kleines Livebild, Szene, Uhrzeit, Wetter, Besucher;

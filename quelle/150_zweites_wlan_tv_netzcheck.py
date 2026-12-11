@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 150: zweites WLAN, USB-Tethering, TV-Anzeige, Netz-Check, WLAN-Wächter. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 150: zweites WLAN, USB-Tethering, TV-Anzeige, Netz-Check, WLAN-Wächter. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: tv_show(), tv_data(), nettest_open()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Second Wi-Fi adapter (USB stick): one adapter makes the own Wi-Fi, the other one joins a known network (campsite, phone)
 # -> repeater: the devices in the own Wi-Fi have internet (NetworkManager "shared" does the routing). Also: automatic change

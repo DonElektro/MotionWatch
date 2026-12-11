@@ -812,10 +812,7 @@ _HX_ZF = {
     "oldest": ("ältestes", "le plus ancien", "il più vecchio", "il pli vegl"),
     "Show then": ("Damals ansehen", "Voir autrefois", "Vedere allora", "Guardar lura"),
 }
-for _k, _v in _HX_ZF.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_ZF)
 _ZF_JS_KEYS = ("Close", "No connection to MoveEye.", "not allowed for your user")
 
 

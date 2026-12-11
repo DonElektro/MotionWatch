@@ -88,19 +88,6 @@ def hp_quiet():
         return True
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 HP_PY = r'''
 
@@ -1792,4 +1779,4 @@ def homepage_selftest():
 
 SELFTEST_EXTRA.append(("Homepage: web space upload, check of the public addresses, texts (639zzzh)", homepage_selftest))
 '''
-zd_exec(HP_PY and "\n" * 99 + HP_PY, "639zzzh_homepage.py")   # line 1 of HP_PY = line 100: the line numbers are those of this file
+zd_exec(HP_PY and "\n" * 91 + HP_PY, "639zzzh_homepage.py")   # line 92 of HP_PY = line 92: the line numbers are those of this file

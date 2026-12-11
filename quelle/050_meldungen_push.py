@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 050: Meldungen (ntfy, Telegram, Webhook), Web-Push. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 050: Meldungen (ntfy, Telegram, Webhook), Web-Push. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: TRX, cur_lang(), norm_lang(), webpush_all()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Notifications: webhook / ntfy / Telegram when a person is detected (with cooldown)
 # ----------------------------------------------------------------------------

@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 140: Autostart. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 140: Autostart. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: pidienst, programm, update
+#@ Einstieg: instance_lock(), start_watchdog_arm(), clock_guard_loop(), autostart_refresh(), sd_notify()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/update_neustart_test.py, werkzeuge/pi_dienst_test.py, dienst_selftest
+#@ Entscheide: Start-Wächter: die Webseite muss nach einem Update kommen (Besitzer 13.11.2026); eine Unit für Benutzer- und System-Dienst (14.11.2026)
 # ----------------------------------------------------------------------------
 # Autostart: when switched on, the Pi starts MoveEye when it boots (no screen needed) and switches the own Wi-Fi on.
 # When switched off, nothing starts at boot and the Pi joins its known networks as usual (the own Wi-Fi never starts by itself).

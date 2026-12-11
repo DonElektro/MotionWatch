@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 110: Netz, WLAN suchen und verbinden, QR-Codes. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 110: Netz, WLAN suchen und verbinden, QR-Codes. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: page_address(), qr_svg(), wifi_backend()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/fehler_qr_test.gd
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Network: Wi-Fi signal (e.g. a phone hotspot) and whether the internet can be reached (push messages need it)
 #   /proc/net/wireless every 2 s (signal level), "iw dev <if> link" every 15 s (network name, speed), internet check every 30 s

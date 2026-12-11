@@ -121,10 +121,7 @@ for _b in MWK_KOPF["knoepfe"] + MWK_KOPF["listen"]:
     _HX_KOPF.setdefault(_x["en"], (_x["de"], _x["fr"], _x["it"], _x["rm"]))
 for _k, _x in list(MWK_KOPF["menue"].items()) + list(MWK_KOPF["alle"].items()):
     _HX_KOPF.setdefault(_x["en"], (_x["de"], _x["fr"], _x["it"], _x["rm"]))
-for _k, _v in _HX_KOPF.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_KOPF)
 # the main page has its own German dictionary (I18N.de): the names of the lists there too (only what it does not know yet)
 WEB_PAGE = WEB_PAGE.replace("</body>", "<script>(function(){var X=" + json.dumps({_k: _v[0] for _k, _v in _HX_KOPF.items()}, ensure_ascii=False)
                             + ";for(var k in X)if(!(k in I18N.de))I18N.de[k]=X[k];})();</script></body>", 1)

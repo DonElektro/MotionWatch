@@ -81,9 +81,6 @@ _HX_live = {
         'nessuna testa brandeggiabile – joystick nascosto (Impostazioni → Camera / Servo → Driver servo)',
         'nagin chau da sviar / inclinar – joystick zuppentà (Parameters → Camera / Servos → Driver dals servos)'),
 }
-for _k, _v in _HX_live.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_live)
 # the German texts into the page (I18N.de of the main page, only where it has no own text yet - see 536)
 WEB_PAGE = WEB_PAGE.replace("/*LVDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_live.items()}, ensure_ascii=False), 1)

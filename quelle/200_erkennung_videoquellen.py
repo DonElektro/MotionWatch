@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 200: Video-Quellen (USB, Pi-Kamera, Netz). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 200: Video-Quellen (USB, Pi-Kamera, Netz). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: open_source() (210), source_label(), cam_turn_frame()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Bild drehen / spiegeln für jede Kamera (Besitzer 28.11.2026, 06.12.2026)
 # ----------------------------------------------------------------------------
 # Main detector
 # ----------------------------------------------------------------------------

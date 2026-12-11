@@ -59,10 +59,7 @@ _HX_ROBUST = {
     'Update the simulator by itself (the setting «Neue Versionen» of the simulator)': ('Simulator von selbst aktualisieren (die Einstellung «Neue Versionen» im Simulator)', 'Mettre à jour le simulateur tout seul (le réglage «Neue Versionen» du simulateur)', 'Aggiornare il simulatore da solo (l’impostazione «Neue Versionen» del simulatore)', 'Actualisar il simulatur sez (la configuraziun «Neue Versionen» dal simulatur)'),
     'upd-owner-note': ('Das ist die Einstellung «Neue Versionen» im Simulator – hier und dort dieselbe.', 'C’est le réglage «Neue Versionen» du simulateur – le même ici et là-bas.', 'È l’impostazione «Neue Versionen» del simulatore – la stessa qui e là.', 'Quai è la configuraziun «Neue Versionen» dal simulatur – la medema qua e là.'),
 }
-for _k, _v in _HX_ROBUST.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_ROBUST)
 
 
 # ---- the manual: «Memory card» and «Self-healing» (before «Tips») ---------------------------------------------------------

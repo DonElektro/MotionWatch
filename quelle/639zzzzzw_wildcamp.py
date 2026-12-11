@@ -804,10 +804,7 @@ _HX_WC = {
     "data of": ("Daten vom", "données du", "dati del", "datas dals"),
 }
 _WC_EN = {k: k for k in _HX_WC}
-for _k, _v in _HX_WC.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_WC)
 
 
 def wc_tx():

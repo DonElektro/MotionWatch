@@ -67,10 +67,7 @@ _HX_pad2 = {
         'Start = Menü des Simulators, linker Stick = Kopf, rechter Stick = Mover', 'Start = menu du simulateur, stick gauche = tête, stick droit = mover',
         'Start = menu del simulatore, stick sinistro = testa, stick destro = mover', 'Start = menu dal simulatur, stick sanester = chau, stick dretg = mover'),
 }
-for _k, _v in _HX_pad2.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_pad2)
 # the German texts into the main page (I18N.de, only where it has no own text yet - like 628 for 538)
 WEB_PAGE = WEB_PAGE.replace('<style id="pv-css">', '<script>try { const D = ' + json.dumps({_k: _v[0] for _k, _v in _HX_pad2.items()}, ensure_ascii=False)
                             + '; for (const k in D) if (!(k in I18N.de)) I18N.de[k] = D[k]; } catch (e) {}</script><style id="pv-css">', 1)

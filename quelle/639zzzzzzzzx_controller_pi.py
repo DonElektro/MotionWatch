@@ -186,10 +186,7 @@ _HX_PADPI = {
     "unknown action": ("unbekannte Aktion", "action inconnue", "azione sconosciuta", "acziun nunenconuschenta"),
     "invalid value": ("ungültiger Wert", "valeur non valable", "valore non valido", "valur nunvalaivla"),
 }
-for _k, _v in _HX_PADPI.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PADPI)
 _PADPI_EN = {"pad-what": "Pair a PS5 controller (DualSense) by Bluetooth directly with MoveEye: turn the head, light, infrared, photo, video, "
                          "follow and patrol – without a browser. It comes before the automatic (which pauses briefly).",
              "pad-guide": "Hold PS + Create until the light bar blinks quickly, then press «Pair controller».",

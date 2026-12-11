@@ -45,19 +45,6 @@ LOCK_DENY_PATHS.add("/api/tausch/smb")                    # operator mode (390)
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 SMB_PY = r'''
 
@@ -1126,10 +1113,7 @@ _HX_SMB = {
     "Network share: set up in the browser": ("Netzwerk-Freigabe: im Browser einrichten", "Partage réseau : à configurer dans le navigateur",
                                              "Condivisione in rete: da impostare nel browser", "Partiziun en la rait: endrizzar en il navigatur"),
 }
-for _k, _v in _HX_SMB.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SMB)
 WEB_PAGE = WEB_PAGE.replace("/*SMBDE*/{}", json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_SMB.items()}, ensure_ascii=False), 1)
 
 # ---- the manual: one point in the section «Digitaler Rucksack» (639zzc) ----------------------------------------------------------
@@ -1197,4 +1181,4 @@ def rucksack_smb_selftest():
 
 SELFTEST_EXTRA.append(("Digital backpack in the network: Samba file, rules, texts (639zzzn)", rucksack_smb_selftest))
 '''
-zd_exec(SMB_PY and "\n" * 61 + SMB_PY, "639zzzn_rucksack_netz.py")   # line 1 of SMB_PY = line 62: the line numbers are those of this file
+zd_exec(SMB_PY and "\n" * 48 + SMB_PY, "639zzzn_rucksack_netz.py")   # line 49 of SMB_PY = line 49: the line numbers are those of this file

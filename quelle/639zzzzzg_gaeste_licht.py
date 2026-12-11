@@ -1228,10 +1228,7 @@ _HX_GL = {
     "Fire spot": ("Feuerstelle", "Foyer", "Focolare", "Fieu"),
     "Window": ("Fenster", "Fenêtre", "Finestra", "Fanestra"),
 }
-for _k, _v in _HX_GL.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_GL)
 _GL_HELP_TX = {
     "While on, persons, warm bodies and animals raise no alarm - only a quiet push «guest arriving». Sabotage, theft, SOS, "
     "the alarm by hand and the door / gas sensors stay as they are; a motion detector (PIR) counts like a person. The white light fades in and goes about 2 m ahead of the guest.": (
@@ -1277,10 +1274,7 @@ _GL_HELP_TX = {
         "Das Licht geht spätestens nach dieser Zeit aus.", "La lumière s’éteint au plus tard après ce temps.",
         "La luce si spegne al più tardi dopo questo tempo.", "La glisch va ora il pli tard suenter quest temp."),
 }
-for _k, _v in _GL_HELP_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_GL_HELP_TX)
 
 
 def gl_page_hooks(page):

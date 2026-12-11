@@ -21,10 +21,7 @@ _HX_PIN = {   # English (key): Deutsch, Français, Italiano, Rumantsch
     "Switch off": ("Ausschalten", "Désactiver", "Spegni", "Stizzar"),
     "Cancel": ("Abbrechen", "Annuler", "Annulla", "Interrumper"),
 }
-for _k, _v in _HX_PIN.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PIN)
 
 PIN_ASK_JS = r"""<script id="mw-pin-ask">
 (function () {                                       // 639zzk: the PIN question for every request the server answers with need_pin

@@ -29,10 +29,7 @@ _HX_weit = {
     'Overview chosen by hand - not changed.': ('Übersicht von Hand gewählt – bleibt so.', 'Vue d’ensemble choisie à la main – reste ainsi.',
         'Panoramica scelta a mano – resta così.', 'Survista tschernida a maun – resta uschia.'),
 }
-for _k, _v in _HX_weit.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_weit)
 
 # the manual (HELP_PAGE of 540): one paragraph in the section «Kamera & Servos», German and English
 for _a, _b in (('<section id="camera" data-icon="📷"><h2>Kamera &amp; Servos</h2>',

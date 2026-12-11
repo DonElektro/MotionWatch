@@ -1,4 +1,4 @@
-#@ Motion Watch – Teil 500: Web: App-Symbol, Seiten zusammensetzen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 500: Web: App-Symbol, Seiten zusammensetzen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 APP_ICON_LIST = [("moveeye", "MoveEye"), ("radar", "Radar"), ("radar2", "Radar, two rings"), ("cross", "Radar, gaps crosswise"), ("trail", "Radar with afterglow"),
                  ("rings4", "Four directions"), ("waves", "Lens with waves"),
                  ("light", "Light radar (green)"), ("night", "Night radar (orange beam)"), ("forest", "Forest with a find"), ("thermal", "Thermal picture"),

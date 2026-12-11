@@ -21,10 +21,7 @@ _HX_SIMQ = {"While the simulator is connected: no push": ("Während der Simulato
                                                           "Pendant que le simulateur est connecté : pas de push",
                                                           "Mentre il simulatore è collegato: nessun push",
                                                           "Durant che il simulatur è collià: nagins push")}
-for _k, _v in _HX_SIMQ.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SIMQ)
 
 
 def simq_connected(now=None):

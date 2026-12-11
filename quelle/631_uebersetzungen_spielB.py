@@ -64,10 +64,7 @@ _HX_SPIELB = {
     'h': ('h', 'h', 'h', 'h'),
     'no invitation yet': ('noch keine Einladung', 'pas encore d’invitation', 'ancora nessun invito', 'anc nagina invitaziun'),
 }
-for _k, _v in _HX_SPIELB.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SPIELB)
 
 # ---- the manual: two lines in the chapter «Spiele freigeben» (610) --------------------------------------------------------
 _HELP_SPIELB = {

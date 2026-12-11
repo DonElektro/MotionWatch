@@ -21,7 +21,4 @@ _HX_NACHLAUF = {
     # ---- 7: walk test ----
     'Walk test running: no alarms until it ends (afterwards the protection is as before).': ('Gehtest läuft: keine Alarme, bis er fertig ist (danach ist der Schutz wie vorher).', 'Test de passage en cours : pas d’alarme jusqu’à la fin (ensuite la protection est comme avant).', 'Test di passaggio in corso: nessun allarme fino alla fine (poi la protezione è come prima).', 'Test da passar en curs: nagins alarms fin ch’el è a fin (suenter è la protecziun sco avant).'),
 }
-for _k, _v in _HX_NACHLAUF.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_NACHLAUF)

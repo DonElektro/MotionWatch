@@ -119,10 +119,7 @@ _HX_USERS = {
     'date: yyyy-mm-dd': ('Datum: jjjj-mm-tt', 'date : aaaa-mm-jj', 'data: aaaa-mm-gg', 'data: oooo-mm-dd'),
     'ntfy: a topic (6 to 64 letters, digits, - _) or https://server/topic': ('ntfy: ein Thema (6 bis 64 Buchstaben, Ziffern, - _) oder https://server/thema', 'ntfy : un sujet (6 à 64 lettres, chiffres, - _) ou https://serveur/sujet', 'ntfy: un argomento (da 6 a 64 lettere, cifre, - _) o https://server/argomento', 'ntfy: in tema (6 fin 64 bustabs, cifras, - _) u https://server/tema'),
 }
-for _k, _v in _HX_USERS.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_USERS)
 # the German of the web card (547): one place for the texts (fr / it / rm come through /i18n/<lang>.js)
 WEB_PAGE = WEB_PAGE.replace("/*USRDE*/{}", json.dumps({_k: DE.get(_k, _v[0]) for _k, _v in _HX_USERS.items()}, ensure_ascii=False), 1)
 SELFTEST_EXTRA.append(("Users: rights, time window, push filter", users_selftest))

@@ -34,19 +34,6 @@
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 FQT_PY = r'''
 FQT_TAG = "fotaqios-10"                  # the probe release of the workflow «FOTAQ» (job «ios»); N of the file = N of the tag
@@ -336,10 +323,7 @@ _HX_FQT = {
     "fqt-ask": ("Den iPhone-Test laden? %s MB von GitHub. Das Spiel selbst bleibt unverändert.", "Charger le test iPhone ? %s Mo depuis GitHub. Le jeu reste inchangé.",
                 "Caricare la prova per iPhone? %s MB da GitHub. Il gioco resta invariato.", "Chargiar il test iPhone? %s MB da GitHub. Il gieu resta senza midadas."),
 }
-for _k, _v in _HX_FQT.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_FQT)
 FQT_JS_DE = {_k: _v[0] for _k, _v in _HX_FQT.items()}
 FQT_JS_EN = {"fqt-ask": "Load the iPhone test? %s MB from GitHub. The game itself stays unchanged."}
 
@@ -418,4 +402,4 @@ def fqt_selftest():
 
 SELFTEST_EXTRA.append(("Flight of the Amazon Queen: iPhone test next to the game (639zzv)", fqt_selftest))
 '''
-zd_exec(FQT_PY and "\n" * 50 + FQT_PY, "639zzv_fotaq_iostest.py")   # line 1 of FQT_PY = line 51: the line numbers are those of this file
+zd_exec(FQT_PY and "\n" * 37 + FQT_PY, "639zzv_fotaq_iostest.py")   # line 38 of FQT_PY = line 38: the line numbers are those of this file

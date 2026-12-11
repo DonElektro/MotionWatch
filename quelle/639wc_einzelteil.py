@@ -19,19 +19,6 @@
 # ZIP gelten muss (Einstellungen, Sperrlisten), steht oben ausserhalb des Literals.
 
 
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 GEHE_PY = r'''
 EINZEL_TX = {   # English key: (de, fr, it, rm)
@@ -506,4 +493,4 @@ def geh_einzel_selftest():
 
 SELFTEST_EXTRA.append(("Build: single part view, print plates (orientation from the 3MF, ZIP with short guide)", geh_einzel_selftest))
 '''
-zd_exec(GEHE_PY and "\n" * 35 + GEHE_PY, "639wc_einzelteil.py")   # line 1 of GEHE_PY = line 36: the line numbers are those of this file
+zd_exec(GEHE_PY and "\n" * 22 + GEHE_PY, "639wc_einzelteil.py")   # line 1 of GEHE_PY = line 23: the line numbers are those of this file

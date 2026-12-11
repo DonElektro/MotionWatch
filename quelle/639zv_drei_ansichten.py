@@ -131,10 +131,7 @@ _HX_V3 = {   # English (key): Deutsch, Français, Italiano, Rumantsch
     "Where the head looks": ("Wohin der Kopf schaut", "Où regarde la tête", "Dove guarda la testa", "Nua ch’il chau guarda"),
     "Views swapped": ("Ansichten getauscht", "Vues échangées", "Viste scambiate", "Vistas barattadas"),
 }
-for _k, _v in _HX_V3.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_V3)
 
 VIEW3_JS = r"""
 <style id="v3-css">

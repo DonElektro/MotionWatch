@@ -53,10 +53,7 @@ _HX_RUHE = {
         "Controlla la telecamera e il cavo o la rete – MoveEye riprova da solo.",
         "Controllar la camera ed il cabel u la rait – MoveEye emprova vinavant sez."),
 }
-for _k, _v in _HX_RUHE.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_RUHE)
 _RUHE_TITLE = {"update": "The simulator is being updated{v} … back in a moment", "start": "The simulator is starting …",
                "connect": "Connecting to the simulator …", "scene": "The simulator is loading a scene …"}
 

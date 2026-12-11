@@ -162,10 +162,7 @@ _HX_PUSH = {
         'Almain uschè ditg tranter dus messadis d’alarm; recunuschientschas en il fratemp vegnan dumbradas ed annunziadas cun il proxim.'),
     'At least this long between two pre-alarm messages.': ('Mindestens so lange zwischen zwei Voralarm-Meldungen.', 'Au moins ce temps entre deux messages de pré-alarme.', 'Almeno questo tempo tra due messaggi di preallarme.', 'Almain uschè ditg tranter dus messadis da prealarm.'),
 }
-for _k, _v in _HX_PUSH.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_PUSH)
 
 # ---- «?» next to the settings (586 g2_help): the examples of the old long labels -------------------------------------------
 SET_HELP.update({

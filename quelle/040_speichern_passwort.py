@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 040: Einstellungen speichern, Web-Passwort. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 040: Einstellungen speichern, Web-Passwort. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: load_settings(), save_settings(), apply_settings(), _settings_migrations(), role_allows(), USER_SETTINGS_DENY
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/web_rauchtest.py, werkzeuge/rechte_schutz_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Settings persistence (autosaved 2 s after any change)
 # ----------------------------------------------------------------------------

@@ -365,10 +365,7 @@ PDF_TX = {
     "apt could not install poppler-utils": ("apt konnte poppler-utils nicht installieren", "apt n’a pas pu installer poppler-utils",
         "apt non è riuscito a installare poppler-utils", "apt n’ha betg pudì installar poppler-utils"),
 }
-for _k, _v in PDF_TX.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(PDF_TX)
 if "_CC_DE" in globals():
     _CC_DE.update({_k: DE.get(_k, _k) for _k in PDF_TX})
 

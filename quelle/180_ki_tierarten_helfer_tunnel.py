@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 180: Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 180: Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: AIDetector (detect), species_for(), tunnel_start(), helper_server_start()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: kopf_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Animal species: a second AI model (image classifier, ONNX) looks at the animals the first AI finds (COCO only knows
 #   "dog", "cat", "bear" ... - a fox is often a "dog"). Files: <data>/models/species/<name>.onnx and <name>.txt with one

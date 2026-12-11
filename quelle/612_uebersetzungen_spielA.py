@@ -9,8 +9,5 @@ _HX_SPIELA = {
     'energy': ('Energie', 'énergie', 'energia', 'energia'),
     'not enough energy': ('zu wenig Energie', 'pas assez d’énergie', 'energia insufficiente', 'memia pauca energia'),
 }
-for _k, _v in _HX_SPIELA.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_SPIELA)
 WEB_PAGE = WEB_PAGE.replace("/*WAECHTERDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_SPIELA.items()}, ensure_ascii=False), 1)

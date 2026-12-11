@@ -1647,10 +1647,7 @@ _HX_GPB = {
     "invalid value": ("ungültiger Wert", "valeur non valable", "valore non valido", "valur nunvalaivla"),
     "Close": ("Schliessen", "Fermer", "Chiudi", "Serrar"),
 }
-for _k, _v in _HX_GPB.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_GPB)
 GPB_TXT_ERRS = {k for k in _HX_GPB if k[:1].islower()}
 GPB_KEYS = [k for k in _HX_GPB if k not in ("Close",)]
 

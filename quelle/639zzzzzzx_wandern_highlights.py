@@ -1670,10 +1670,7 @@ _HX_WH = {
     "Close": ("Schliessen", "Fermer", "Chiudi", "Serrar"),
     "In the video": ("Im Video", "Dans la vidéo", "Nel video", "En il video"),
 }
-for _k, _v in _HX_WH.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_WH)
 _WH_PAGE_KEYS = sorted(set(_HX_WH))
 WH_PAGE = WH_PAGE.replace("/*WHDE*/{}", json.dumps({k: DE.get(k, k) for k in _WH_PAGE_KEYS}, ensure_ascii=False).replace("</", "<\\/"), 1)
 

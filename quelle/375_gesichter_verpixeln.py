@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 375: Gesichter verpixeln beim Teilen (nur die geteilte Kopie, das Original bleibt). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: faces_pixelate(), faces_blur_image(), faces_blur_jpg()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.14 (Wunsch Besitzer): wenn ein Bild oder Video geteilt wird (Aufnahmen, Tagebuch – alles, was über share_jpg /
 # share_video in 370 geht), werden Gesichter von selbst unkenntlich gemacht (verpixelt). Einstellung «Gesichter verpixeln
@@ -60,12 +66,6 @@ def _faceblur_init():
                       ("+persons" if (FACEBLUR["hog"] is not None or FACEBLUR["net"] is not None) else "")
     if not FACEBLUR["how"]:
         log_event("sys", "Blur faces when sharing: this OpenCV has no face or person detector - pictures are shared without blurring")
-
-
-def faceblur_state():
-    _faceblur_init()
-    return {"on": bool(CFG.get("share_blur_faces", True)), "faces": FACEBLUR["casc"] is not None,
-            "persons": FACEBLUR["hog"] is not None or FACEBLUR["net"] is not None, "last": FACEBLUR["last"]}
 
 
 def _persons_find(img):

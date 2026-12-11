@@ -44,10 +44,7 @@ _HX_FAV = {
                      "Anc nagins favurits. En il navigatur tutga ☆ a la fin d’ina lingia u ★ «+ Agiuntar» – lura cumparan els er qua."),
     "Long press: favourite": ("Lange drücken: Favorit", "Appui long : favori", "Pressione lunga: preferito", "Smatgar ditg: favurit"),
 }
-for _k, _v in _HX_FAV.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(('fr', 'it', 'rm')):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_FAV)
 
 FAV_MAX = 60
 _FAV_KEY = re.compile(r"^(qs|pr|row|page|game):[\w:#./\- ]{1,90}$")

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 105: Akku-Sparen automatisch (unter einer Schwelle weniger Bilder, die KI seltener). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: batt_save_active(), batt_save_text(), batt_save_pace()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.13 (Wunsch Besitzer): the battery gets low (below batt_save_pct, default 25 %) - MoveEye saves by itself:
 #   - the power saving (eco_on, part 410 _eco) is switched on, if it was off (and off again afterwards),

@@ -43,19 +43,6 @@
 # Datei). Ohne ZIP gibt es die Markier-Karte nicht - sie gehört nicht zu Start, Schutz, Alarm, Update oder Reparatur (sie
 # umhüllt nur kopf_claims / kopf_track_blocked / teach_list / teach_edit / qrk_seen / walktest_draw / smalltv_routes; ohne
 # sie laufen diese wie vorher). Die ZIP ist über ZD_SHA256 (Teil 012) mit signiert.
-if "zd_exec" not in globals():                              # only without 639zzzzk (Blinki defines it first)
-    # wraps: zd_exec
-    def zd_exec(src, name):
-        """run the program text of a part that bauen.py moved into the data zip (same as 639zzzzk): src comes from _zd (Teil
-        012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program. Real file name for compile +
-        linecache (tracebacks show the lines of the part). Only for functions outside start, protection, alarm, update, repair."""
-        if not src:
-            return False
-        import linecache
-        linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-        exec(compile(src, name, "exec"), globals())
-        return True
-
 
 MK_PY = r'''MK_IDS = tuple(range(40, 50))
 MK_SIZES = {"a4": (210, 297, 180, 42), "a5": (148, 210, 128, 34)}     # paper w, h, marker side, QR side (mm)
@@ -832,10 +819,7 @@ _HX_MK = {
     "at most 10 marker cards": ("höchstens 10 Markier-Karten", "au plus 10 cartes de repérage", "al massimo 10 carte di marcatura",
                                 "maximalmain 10 cartas da marcar"),
 }
-for _k, _v in _HX_MK.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_MK)
 _QRK_DE.update({_k: DE.get(_k, _v[0]) for _k, _v in _HX_MK.items()})
 _QRK_DE.update({k: DE.get(k, k) for k in ("Print", "Pause", "Looking for cards", "Off – nothing is read.", "Name on the card", "Make the card")})
 
@@ -969,4 +953,4 @@ def mk_selftest():
 
 SELFTEST_EXTRA.append(("Marker card «📍 Markier-Karte» (639zzzzm)", mk_selftest))
 '''
-zd_exec(MK_PY and "\n" * 58 + MK_PY, "639zzzzm_markier_karte.py")   # MK_PY starts on line 59
+zd_exec(MK_PY and "\n" * 46 + MK_PY, "639zzzzm_markier_karte.py")   # MK_PY starts on line 47

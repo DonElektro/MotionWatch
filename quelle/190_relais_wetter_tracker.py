@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 190: Relais, Wetter-Analyse, Auto-Tuner, Tracker. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 190: Relais, Wetter-Analyse, Auto-Tuner, Tracker. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: tr_trigger(), iou(), relay_update()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/protokoll_ruhe_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Relays: each one Off / On / Auto. Auto = on while its trigger is in view (+ hold time)
 # ----------------------------------------------------------------------------

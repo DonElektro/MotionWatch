@@ -26,18 +26,7 @@
 # legt es in die Zusatz-ZIP, beim Start läuft es hier an seinem Platz (zd_exec, Teil 639zzzzk_blinki_kern). Ohne ZIP gibt es
 # «Blinki fragen» nicht - es gehört nicht zu Start, Schutz oder Alarm. Die ZIP ist über ZD_SHA256 (Teil 012) mit signiert.
 
-# wraps: zd_exec
-def zd_exec(src, name):
-    """run the program text of a part that bauen.py moved into the data zip (639zzzzk «Blinki fragen»): src comes from _zd
-    (Teil 012), i.e. only from a zip whose SHA-256 matched ZD_SHA256 of this signed program - no own loader. Real file name
-    for compile + linecache: tracebacks and the log show the lines of the part. Only for functions that do not belong to
-    start, protection, alarm, update or repair (without the zip they are simply missing)."""
-    if not src:
-        return False
-    import linecache
-    linecache.cache[name] = (len(src), None, src.splitlines(True), name)
-    exec(compile(src, name, "exec"), globals())
-    return True
+# zd_exec steht ab 4.68.0 einmal in Teil 012 (vorher hier und als 23 Kopien in anderen Teilen).
 
 
 BLINKI_KERN_PY = r'''import signal as _bsig

@@ -1,4 +1,10 @@
-#@ Motion Watch – Teil 260: mehrere Motion-Watch-Geräte. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 260: mehrere Motion-Watch-Geräte. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: device_uid(), fleet_hello(), fleet_poll_one()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Several devices: one MoveEye shows the others (Cameras page): picture, armed / alarm, battery, last event; arm or
 #   disarm one or all. The other devices are reached over the network (home network or Tailscale) with their own password.

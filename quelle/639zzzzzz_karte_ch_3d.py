@@ -304,10 +304,7 @@ _HX_K3 = {
     "2D – map from above": ("2D – Karte von oben", "2D – carte vue d’en haut", "2D – mappa vista dall’alto", "2D – charta da sura"),
     "Map view": ("Kartenansicht", "Vue de la carte", "Vista della mappa", "Vista da la charta"),
 }
-for _k, _v in _HX_K3.items():
-    DE.setdefault(_k, _v[0])
-    for _i, _L in enumerate(("fr", "it", "rm")):
-        TRX[_L].setdefault(_k, _v[_i + 1])
+hx_register(_HX_K3)
 
 
 def k3_tx():
