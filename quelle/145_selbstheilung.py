@@ -468,7 +468,8 @@ def _selfheal_waiter():
             return
 
 
-threading.Thread(target=_selfheal_waiter, daemon=True, name="selfheal-wait").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=_selfheal_waiter, daemon=True, name="selfheal-wait").start()
 
 
 def selfheal_health_item(L):

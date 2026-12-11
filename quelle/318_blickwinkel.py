@@ -206,4 +206,5 @@ def _extra_cams_boot():
             return
 
 
-threading.Thread(target=_extra_cams_boot, daemon=True, name="extracams-boot").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=_extra_cams_boot, daemon=True, name="extracams-boot").start()

@@ -3,7 +3,8 @@
 #@ Einstieg: update_check(), update_install(), update_restart(), start_guard(), self_test(), make_manifest(), UpdateWatcher
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/update_uebergang_test.py, werkzeuge/update_neustart_test.py, werkzeuge/pi_claude_test.py, werkzeuge/uebergabe_test.py
+#@ Tests: werkzeuge/update_uebergang_test.py, werkzeuge/update_neustart_test.py, werkzeuge/pi_claude_test.py, werkzeuge/uebergabe_test.py,
+#@    werkzeuge/selbsttest_ordner_test.py
 #@ Entscheide: Veröffentlichtes nie neu bauen (Besitzer 07.12.2026); Update-Grösse bis 32 MiB ab 3.0.0 (UPD_MAX_BYTES)
 # ----------------------------------------------------------------------------
 # Event log on the SD card: motionwatch.log is written at once (every line). Each day gets its own file in the archive
@@ -1112,11 +1113,23 @@ class UpdateWatcher:
                                 pub + "/" if pub else "", title="{name}: Update")
 
 
+def _selftest_data_dir():
+    """4.71.0 (Phase 2, P5): the self-test never writes the real settings / log (~/.config/motionwatch) - it gets its own
+    empty folder, removed at the end. A folder given on purpose (set_data_dir before, MOTIONWATCH_HOME) is kept."""
+    if _DATA_DIR_SET["on"] or os.environ.get("MOTIONWATCH_HOME", "").strip():
+        return DATA_DIR
+    tmp = tempfile.mkdtemp(prefix="moveeye-selftest-")
+    set_data_dir(tmp)
+    atexit.register(shutil.rmtree, tmp, True)
+    return tmp
+
+
 def self_test(folder=""):
     """--self-test [FOLDER]: quick checks without camera / hardware (also run on GitHub for every version). Returns 0 = all ok."""
     if WATCH_REF.get("w") is not None:                       # never inside a running program: the checks change settings and state
         print("self-test refused: MoveEye runs in this process - start it on its own: python3 <file> --self-test", flush=True)
         return 2
+    _selftest_data_dir()
     res = []
 
     def chk(name, fn):
@@ -1126,6 +1139,21 @@ def self_test(folder=""):
         except Exception as e:
             res.append((name, False, f"{e.__class__.__name__}: {e}"[:200]))
     pub, sign, verify = _ed25519_impl()
+
+    def own_dir():
+        """4.71.0 (P5): own data folder, no load threads of the program (they would read / write settings meanwhile)"""
+        assert os.path.abspath(DATA_DIR) != os.path.abspath(os.path.join(os.path.expanduser("~"), ".config", "motionwatch")) \
+            or _DATA_DIR_SET["on"] or os.environ.get("MOTIONWATCH_HOME", "").strip(), "the self-test uses the real settings folder"
+        if not SELFTEST_MODE:
+            return "folder " + DATA_DIR + " (threads: not started with --self-test)"
+        names = {"training-night", "points", "weekcheck", "selfheal-wait", "simbusy-wait", "own-ai-auto", "refscantick", "panorama",
+                 "extracams-boot", "weekrep", "night-test-auto", "night-test-boot", "statusbox-wait"}
+        run = sorted(t.name for t in threading.enumerate() if t.name in names)
+        assert not run, "load threads run in the self-test: " + ", ".join(run)
+        wt = globals().get("_wd_timer")
+        assert wt is None or not wt.is_alive(), "the hiking timer runs in the self-test"
+        return "own folder, no load threads"
+    chk("Self-test: own data folder, no load threads (010 / 390)", own_dir)
 
     def ed():
         sk = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")

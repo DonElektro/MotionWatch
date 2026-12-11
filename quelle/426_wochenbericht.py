@@ -201,7 +201,8 @@ def weekrep_loop():
             log_event("sys", f"Weekly detection report: {e}"[:150])
 
 
-threading.Thread(target=weekrep_loop, daemon=True, name="weekrep").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=weekrep_loop, daemon=True, name="weekrep").start()
 
 
 def verlauf_selftest():

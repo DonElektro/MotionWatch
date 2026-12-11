@@ -131,5 +131,6 @@ def _simbusy_waiter():
             return
 
 
-threading.Thread(target=_simbusy_waiter, daemon=True, name="simbusy-wait").start()
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=_simbusy_waiter, daemon=True, name="simbusy-wait").start()
 
