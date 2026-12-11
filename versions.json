@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-11 15:38",
+ "generated": "2026-12-11 16:41",
  "versions": [
+  {
+   "version": "4.73.0",
+   "file": "webcam_bewegung_4_73_0.py",
+   "url": "",
+   "sha256": "176d8bb6f8b266fa0845ce88e60f28429ad518dd9e7401063b34a85f649efcfa",
+   "date": "2026-12-11 16:41",
+   "notes": "Seiten über eine Filter-Liste statt Hüllen (Phase 2, P8b)",
+   "size": 3994375,
+   "sig": "894fe121cffcd007880fd4551ae6700caf23539bd3fd35d590cca20ab89b8963677e8c37f6054960ecf8d132c7e9a9391907de27c91d8e95ae38d4bd58b31207",
+   "data": {
+    "file": "moveeye_daten_4_73_0.zip",
+    "url": "",
+    "sha256": "d412cdd206183c86f03c63f86bff425517e505c0aa596c8c72c35b6f871ac9e1",
+    "size": 21743651,
+    "sig": "a63ff8b43e26d81ab8a1fb8d71c3b243e4392b2011f493f535770576cc6089c473da94e6bf0fe9209b1e874ffb7f67e3d35ab3817318b41af89d1bbba4dd5407"
+   }
+  },
   {
    "version": "4.72.0",
    "file": "webcam_bewegung_4_72_0.py",
