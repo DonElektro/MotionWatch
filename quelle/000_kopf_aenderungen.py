@@ -657,7 +657,8 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 4.70.0: Push: Karte «Themen abonnieren» frischt sich nach Änderungen selbst auf, Warnung wenn in der ntfy-Adresse das Thema
-    fehlt
+  * 4.69.0: Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt
+    Schritt 3 (vor X1206 + Pi, Gehäuse 6.3.1)
   * 4.68.0: Aufräumen Phase 0: zd_exec und Übersetzungs-Registrierung je nur einmal, tote Funktionen, Methoden, Texte und JS
     entfernt, Einstellung wake_sleep entfernt (Hauptdatei kleiner)
   * 4.67.0: Werkstatt v6: Klebehalter K1–K4 (Gehäuse 6.3.0)

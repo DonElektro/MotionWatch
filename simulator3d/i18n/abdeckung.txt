@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9544 (Stellen: 13291)
-Übersetzt: en 9544, fr 9544, it 9544, rm 9544
+Texte gesamt: 9557 (Stellen: 13310)
+Übersetzt: en 9557, fr 9557, it 9557, rm 9557
 Unsicher markiert: 957
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 570 Stellen
 Nicht mehr im Code (noch in texte.json): 517
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35753, schlüssel 28430, keine Wörter 18440, index 12557, technisch 4578, doc 3266, einheit 397, log 239, html 214, englisch 152, stringname 137, pfad 127, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35795, schlüssel 28443, keine Wörter 18474, index 12594, technisch 4580, doc 3272, einheit 397, log 239, html 214, englisch 152, stringname 137, pfad 127, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       565     7
@@ -57,6 +57,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   pruefstand.gd             72     8
   feedback.gd               69    18
   geschichten.gd            68     0
+  werkstatt_v6.gd           66     2
   abenteuer_zweit.gd        66     0
   bib_berg.gd               64     0
   spielbereich.gd           63     0
@@ -72,7 +73,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   handy.gd                  56     2
   quick.gd                  55     2
   bergtal_erleben_b.gd      55     0
-  werkstatt_v6.gd           52     2
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   kit_k6.gd                 51     0
@@ -1540,14 +1540,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:146  ' · Version '
   diagnose.gd:158  'MoveEye: '
   diagnose.gd:217  ' · QR'
-  werkstatt.gd:1265  'keine'
+  werkstatt.gd:1275  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:679  '&lang='
-  werkstatt_v6.gd:471  'keine'
-  werkstatt_v6.gd:665  'keine'
+  werkstatt_v6.gd:775  'keine'
+  werkstatt_v6.gd:986  'keine'
   bergtal_aussicht.gd:485  'von'
   bergtal_aussicht.gd:664  'von'
   bergtal_aussicht.gd:1287  'Abzeichen: '

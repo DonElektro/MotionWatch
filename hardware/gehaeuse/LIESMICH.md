@@ -52,7 +52,7 @@
 - **Dateien:** im Beta-ZIP [../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip](../gehaeuse_v6_beta/MoveEye_Gehaeuse_v6_Beta.zip)
   (Release `geh6-beta-6`): `STL/MoveEye_v6-Test_34_Haube.stl`, `…_35_Stopfen.stl`, `…_36_TPU_Streifen_4x.stl`,
   `Platten/MoveEye_v6-Test_Platte_H_Haube_PETG.3mf`, `…_Platte_I_Haube_TPU.3mf`, Anleitung `LIESMICH_Haube_v6.md`, Bilder.
-  Daten (Teile, Platten, Montage-Schritt 18, 5 Sprachen): [v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json).
+  Daten (Teile, Platten, Montage-Schritt 19, 5 Sprachen): [v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json).
 - **Quelle und Prüfung** im Ordner [Quellcode/v6/](Quellcode/v6/): `haube6.py` (STL), `haube6_check.py` (Kollision, Sperre,
   Abstand der Laschen, Aufsetzen von oben), `haube6_druck.py` (Druckrichtung, Überhänge, Druckdateien 34 / 35 und Platte H). Ins 3D-Modell der Werkstatt: `python3 werkzeuge/gehaeuse_v6_beta.py --haube`
   (nur Haube + Stopfen neu, alle anderen Teile bleiben). In der Werkstatt (MoveEye und Simulator) sind Haube und Halterung
@@ -99,15 +99,15 @@
 | 41 (K4) | Bock PAM8403 | Boden, hinter der Tasche des Temperaturfühlers | Platine von hinten in die Nut schieben (klemmt) |
 
 - **Druck:** PETG, 3 Wände, 20 % Füllung, ohne Stützen, alle vier auf **Platte K**; die STL liegen in der Drucklage.
-- **Einkleben** (Montage-Schritt 20 «Klebehalter einkleben»): zuerst ohne Klebeband anhalten und mit dem Bauteil anprobieren,
+- **Einkleben** (Montage-Schritt 3 «Klebehalter einkleben», ab Gehäuse 6.3.1 vor X1206 und Pi): zuerst ohne Klebeband anhalten und mit dem Bauteil anprobieren,
   mit Isopropanol reinigen; lösbar mit 3M VHB (30 s andrücken, 24 h ruhen), fest mit Sekundenkleber. Bei einem neuen Aufbau
-  vor Schritt 3 kleben.
+  in Schritt 3 kleben, vor X1206 und Pi (Schritt 4); danach prüfen, ob beide noch hineingehen.
 - **Einkauf** (Preise geschätzt): 3M VHB doppelseitig, Schaumstoff 2 mm, 4 × Schraube M2.5 × 6 selbstschneidend (Kunststoff),
   Kabelbinder 2,5 mm (Schaumstoff und Kabelbinder nur, wenn die der Grundliste nicht reichen).
 - **Dateien:** im Beta-ZIP (Release `geh6-beta-7`): `STL/MoveEye_v6-Test_38_Klebehalter_Mikrofon.stl` … `_41_Klebehalter_Bock_PAM8403.stl`,
   `Platten/MoveEye_v6-Test_Platte_K_Klebehalter_PETG.3mf`, `LIESMICH_Klebehalter.md`, `Pruefung_Klebehalter.json`,
   `Bilder/Klebehalter_im_Unterteil.png`. Arbeitsordner: [../gehaeuse_v6_beta/klebehalter/](../gehaeuse_v6_beta/klebehalter/).
-  Daten (Teile 38–41, Platte K, Schritt 20, Einkauf, Nachmessen): [v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json).
+  Daten (Teile 38–41, Platte K, Schritt 3, Einkauf, Nachmessen): [v6_beta.json](../../simulator3d/inhalte/gehaeuse/v6_beta.json).
 - **Quelle und Prüfung:** [Quellcode/v6/klebehalter6.py](Quellcode/v6/klebehalter6.py) (STL, Prüfung, Bild; `--platte` die 3MF);
   ins Werkstatt-Modell (MoveEye und Simulator, eingebaute Lage, ohne eigenen Knopf) mit
   `python3 werkzeuge/gehaeuse_v6_beta.py --klebehalter` (nur die Klebehalter neu, alle anderen Teile bleiben).

@@ -1382,6 +1382,12 @@
   "it": "%d pezzi su questo piatto",
   "rm": "%d parts sin questa platta"
  },
+ "%d Teile ausgewählt": {
+  "en": "%d parts selected",
+  "fr": "%d pièces sélectionnées",
+  "it": "%d pezzi selezionati",
+  "rm": "%d parts tschernidas"
+ },
  "%d Teile berühren sich (rot)": {
   "en": "%d parts touch each other (red)",
   "fr": "%d pièces se touchent (rouge)",
@@ -4488,6 +4494,12 @@
   "it": "Tutti i pezzi",
   "rm": "Tut las parts"
  },
+ "Alle Teile dieser Gruppe auswählen (nochmals = wieder weg)": {
+  "en": "Select all parts of this group (again = remove them)",
+  "fr": "Sélectionner toutes les pièces de ce groupe (encore = les retirer)",
+  "it": "Selezionare tutti i pezzi di questo gruppo (di nuovo = toglierli)",
+  "rm": "Tscherner tut las parts da questa gruppa (anc ina giada = allontanar)"
+ },
  "Alle Teile sind schon richtig gedreht und brauchen keine Stützen.": {
   "en": "All parts are already turned the right way and need no supports.",
   "fr": "Toutes les pièces sont déjà bien orientées et sans supports.",
@@ -5974,6 +5986,12 @@
   "it": "Quota di bambini tra le persone che arrivano da sole",
   "rm": "Part d’uffants tranter las persunas che vegnan da sasez"
  },
+ "Antippen = dazu / weg · Doppeltipp = nur dieses Teil": {
+  "en": "Tap = add / remove · double-tap = only this part",
+  "fr": "Toucher = ajouter / retirer · toucher deux fois = seulement cette pièce",
+  "it": "Toccare = aggiungere / togliere · doppio tocco = solo questo pezzo",
+  "rm": "Tutgar = agiuntar / allontanar · tutgar duas giadas = mo questa part"
+ },
  "Antwort": {
   "en": "Answer",
   "fr": "Réponse",
@@ -6961,6 +6979,18 @@
   "fr": "Points de vue",
   "it": "Belvederi",
   "rm": "Puncts da vista"
+ },
+ "Auswahl": {
+  "en": "Selection",
+  "fr": "Sélection",
+  "it": "Selezione",
+  "rm": "Selecziun"
+ },
+ "Auswahl leeren": {
+  "en": "Clear the selection",
+  "fr": "Vider la sélection",
+  "it": "Svuotare la selezione",
+  "rm": "Svidar la selecziun"
  },
  "Autark": {
   "en": "Autonomous",
@@ -15408,6 +15438,12 @@
   "it": "Cuscinetto (pallini)",
   "rm": "Cuschinet (ballinas)"
  },
+ "Drehteil": {
+  "en": "Pan parts",
+  "fr": "Partie pivotante",
+  "it": "Parte girevole",
+  "rm": "Part da rotar"
+ },
  "Drei Dohlen landen neben dir und schauen in deinen Rucksack.": {
   "en": "Three choughs land next to you and look into your backpack.",
   "fr": "Trois chocards se posent à côté de toi et regardent dans ton sac.",
@@ -15626,6 +15662,12 @@
   "fr": "Pièce imprimée",
   "it": "Pezzo stampato",
   "rm": "Part stampada"
+ },
+ "Druckteile": {
+  "en": "Printed parts",
+  "fr": "Pièces imprimées",
+  "it": "Pezzi stampati",
+  "rm": "Parts stampadas"
  },
  "Druckteile v6": {
   "en": "Print parts v6",
@@ -30781,6 +30823,12 @@
   "it": "Battere le mani 4×",
   "rm": "Clatschar 4×"
  },
+ "Klebehalter": {
+  "en": "Adhesive holders",
+  "fr": "Supports collés",
+  "it": "Supporti incollati",
+  "rm": "Tegnaders encollads"
+ },
  "Kleider": {
   "en": "Clothes",
   "fr": "Vêtements",
@@ -38769,6 +38817,12 @@
   "it": "Niente - la fonduta ci vuole.",
   "rm": "Nagut - fondue sto esser."
  },
+ "Nichts ausgewählt – Teile im 3D antippen, in der Liste ankreuzen oder eine Gruppe wählen.": {
+  "en": "Nothing selected – tap parts in 3D, tick them in the list or choose a group.",
+  "fr": "Rien de sélectionné – toucher des pièces en 3D, les cocher dans la liste ou choisir un groupe.",
+  "it": "Nulla selezionato – tocca i pezzi in 3D, spuntali nell'elenco o scegli un gruppo.",
+  "rm": "Nagut tschernì – tutgar parts en 3D, las marcar en la glista u tscherner ina gruppa."
+ },
  "Nichts Besonderes im Bild der Kamera.": {
   "en": "Nothing special in the picture of the camera.",
   "fr": "Rien de spécial dans l’image de la caméra.",
@@ -39362,6 +39416,12 @@
   "fr": "Uniquement sur ce PC du simulateur.",
   "it": "Solo su questo PC del simulatore.",
   "rm": "Mo sin quest PC dal simulatur."
+ },
+ "Nur Auswahl": {
+  "en": "Only the selection",
+  "fr": "Seulement la sélection",
+  "it": "Solo la selezione",
+  "rm": "Mo la selecziun"
  },
  "nur bei BerryBase (de) gefunden": {
   "en": "only found at BerryBase (de)",
@@ -45993,6 +46053,12 @@
   "it": "appena MoveEye invia un’immagine",
   "rm": "uschespert che MoveEye trametta in maletg"
  },
+ "Sockel": {
+  "en": "Base parts",
+  "fr": "Socle",
+  "it": "Base",
+  "rm": "Sochel"
+ },
  "Sofa": {
   "en": "Couch",
   "fr": "Canapé",
@@ -49200,6 +49266,12 @@
   "fr": "Pièces",
   "it": "Pezzi",
   "rm": "Parts"
+ },
+ "Teile ankreuzen": {
+  "en": "Tick parts",
+  "fr": "Cocher des pièces",
+  "it": "Spuntare i pezzi",
+  "rm": "Marcar parts"
  },
  "Teile drucken": {
   "en": "Print the parts",
@@ -56678,6 +56750,12 @@
   "fr": "Pièce achetée – seulement pour regarder",
   "it": "Pezzo acquistato – solo da guardare",
   "rm": "Part cumprada – mo per guardar"
+ },
+ "Zukaufteile": {
+  "en": "Bought parts",
+  "fr": "Pièces achetées",
+  "it": "Pezzi acquistati",
+  "rm": "Parts cumpradas"
  },
  "Zuletzt gesetztes Zelt / Auto um 15° drehen": {
   "en": "Turn the last placed tent / car by 15°",

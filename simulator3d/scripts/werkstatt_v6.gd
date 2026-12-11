@@ -36,6 +36,14 @@ var pak := "komplett"              # 08.12.2026: the package of the complete v6 
 # TG6, werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
 const TG := {"haube": ["haube", "stopfen"], "halterung": ["halter_hinten"], "seitlich": ["halter"]}   # seitlich: ohne Knopf (nur gewählt / im Schritt)
 var tg := {"haube": false, "halterung": false}
+# real-werkstatt-mehrfach (Besitzer 10.12.2026): «mehrere Teile anwählen können um mir nur die Teile anzeigen lassen» – Antippen =
+# dazu / weg (im 3D, Häkchen in der Teileliste, Gruppen-Knöpfe), ausgewählte Teile blau, «Nur Auswahl», «Auswahl leeren»; wie MoveEye
+# 639wd (B.ms6, g6Toggle, g6Group, geh6_gruppen). sel = das Teil der Karte (das zuletzt dazu genommene), immer in msel.
+const UMSCHALT := ["haube", "stopfen", "halter_hinten", "halter"]   # eigene Knöpfe / Variante: nicht in den grossen Gruppen
+const GRUPPEN := [["kleb", "Klebehalter"], ["base", "Sockel"], ["pan", "Drehteil"], ["tilt", "Kopf"], ["druck", "Druckteile"], ["kauf", "Zukaufteile"]]
+var msel: Array = []
+var nur_sel := false
+var ml_open := false
 
 
 func _init(werk) -> void:
@@ -210,6 +218,8 @@ func steps() -> Array:
 func build_ui(v: VBoxContainer) -> void:
 	_ui = {}
 	tg = {"haube": false, "halterung": false}             # real-haube-v6: both off when the workshop opens
+	msel = []                                             # real-werkstatt-mehrfach: the selection starts empty
+	nur_sel = false
 	if not ok():
 		return
 	v.add_child(UI.heading(T.t("Gehäuse")))
@@ -281,6 +291,278 @@ func build_toggles(v: VBoxContainer) -> void:
 		r.add_child(b)
 		_ui["tg_" + k] = b
 	r.visible = on
+	build_sel(v)
+
+
+# ---- several parts (real-werkstatt-mehrfach, like MoveEye 639wd #v6-ms) ------------------------------------------------------
+func gruppen() -> Array:
+	"""the group buttons, only from the model data (gruppe base / pan / tilt, druck, ids kleb_* = Klebehalter K1–K4); the parts
+	with their own button and the side holder are not in the big groups. The same rules as MoveEye geh6_gruppen()."""
+	var out := []
+	for g in GRUPPEN:
+		var k: String = g[0]
+		var ids := []
+		for e in M.get("teile", []):
+			var i := str(e.get("id", ""))
+			var ja := false
+			if k == "kleb":
+				ja = i.begins_with("kleb_")
+			elif i in UMSCHALT:
+				ja = false
+			elif k in ["base", "pan", "tilt"]:
+				ja = str(e.get("gruppe", "")) == k
+			else:
+				ja = bool(e.get("druck", false)) == (k == "druck")
+			if ja and (P.is_empty() or P.has(i)):
+				ids.append(i)
+		if not ids.is_empty():
+			out.append({"id": k, "name": str(g[1]), "teile": ids})
+	return out
+
+
+func in_sel(id: String) -> bool:
+	return id in msel
+
+
+func nur_aktiv() -> bool:
+	if not nur_sel:
+		return false
+	for i in msel:
+		if P.has(i):
+			return true
+	return false
+
+
+func _changed(reframe := false) -> void:
+	if msel.is_empty():
+		nur_sel = false
+	if sel != "" and not in_sel(sel):
+		sel = str(msel.back()) if not msel.is_empty() else ""
+	var was_framed: bool = _ui.get("framed", false)
+	w._paint()
+	var now := nur_aktiv() and solo == ""
+	if now and (reframe or not was_framed):
+		frame_sel()
+	elif not now and was_framed and solo == "":
+		w.min_dist = 0.12
+		w.cam.near = 0.01
+		w.set_view(145.0, 22.0, 0.7)
+	_ui["framed"] = now
+
+
+func toggle(id: String, keep := false) -> void:
+	"""a tap in 3D / a tick: add or remove (keep = only add: the second tap of a double-tap); a tap beside the model: only the card"""
+	step = 0
+	if id == "" or not P.has(id):
+		sel = ""
+		w._paint()
+		return
+	if in_sel(id) and not keep:
+		msel.erase(id)
+		sel = str(msel.back()) if not msel.is_empty() else ""
+	else:
+		if not in_sel(id):
+			msel.append(id)
+		sel = id
+	_changed()
+
+
+func add(id: String) -> void:
+	"""from a list («Teil im 3D zeigen») or the command pick: add it (empty = clear everything)"""
+	step = 0
+	if id == "" or not P.has(id):
+		msel = []
+		sel = ""
+	else:
+		if not in_sel(id):
+			msel.append(id)
+		sel = id
+	_changed()
+
+
+func clear_sel() -> void:
+	msel = []
+	sel = ""
+	nur_sel = false
+	_changed()
+
+
+func set_nur(v: bool) -> void:
+	nur_sel = v and not msel.is_empty()
+	_changed(nur_sel)
+
+
+func set_group(k: String) -> void:
+	for g in gruppen():
+		if g["id"] != k:
+			continue
+		var all := true
+		for i in g["teile"]:
+			if not in_sel(i):
+				all = false
+		for i in g["teile"]:
+			if all:
+				msel.erase(i)
+			elif not in_sel(i):
+				msel.append(i)
+		if not all:
+			sel = ""
+		step = 0
+		_changed()
+		return
+
+
+func frame_sel() -> void:
+	"""the camera frames the selected parts together (like MoveEye frameSel)"""
+	var box := AABB()
+	var n := 0
+	for i in msel:
+		if not P.has(i):
+			continue
+		var mi: MeshInstance3D = P[i]["mi"]
+		if not mi.visible:
+			continue
+		var a: AABB = mi.transform * mi.mesh.get_aabb()
+		box = a if n == 0 else box.merge(a)
+		n += 1
+	if n == 0:
+		return
+	var r := maxf(0.006, box.size.length() / 2.0)
+	w.min_dist = maxf(0.008, minf(0.12, r * 0.5))
+	w.cam.near = maxf(0.0005, minf(0.01, r / 60.0))
+	w.target = box.get_center()
+	w.yaw = 145.0
+	w.pitch = 22.0
+	w.dist = clampf(r / sin(EINZEL.fit_fov(w) / 2.0) * 1.1, w.min_dist, 2.0)
+	w._place_cam()
+
+
+func build_sel(v: VBoxContainer) -> void:
+	"""the block «Auswahl» under the view buttons: count, «Nur Auswahl» · «Auswahl leeren», group buttons, parts to tick"""
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	v.add_child(box)
+	_ui["sel_box"] = box
+	var hr := HBoxContainer.new()
+	box.add_child(hr)
+	var hl := Label.new()
+	hl.text = T.t("Auswahl")
+	hl.add_theme_font_override("font", UI.heading_font())
+	hr.add_child(hl)
+	var nl := UI.small("")
+	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hr.add_child(nl)
+	_ui["sel_n"] = nl
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 4)
+	box.add_child(r)
+	var bo := Button.new()
+	bo.text = T.t("Nur Auswahl")
+	bo.toggle_mode = true
+	bo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bo.clip_text = true
+	bo.toggled.connect(func(p_on: bool): set_nur(p_on))
+	r.add_child(bo)
+	_ui["sel_only"] = bo
+	var bc := Button.new()
+	bc.text = T.t("Auswahl leeren")
+	bc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bc.clip_text = true
+	bc.pressed.connect(clear_sel)
+	r.add_child(bc)
+	_ui["sel_clear"] = bc
+	var gf := HFlowContainer.new()
+	gf.add_theme_constant_override("h_separation", 4)
+	gf.add_theme_constant_override("v_separation", 4)
+	box.add_child(gf)
+	_ui["sel_groups"] = gf
+	var lb := Button.new()
+	lb.text = "☑ " + T.t("Teile ankreuzen")
+	lb.toggle_mode = true
+	lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	lb.toggled.connect(func(p_on: bool):
+		ml_open = p_on
+		if _ui.has("sel_list") and is_instance_valid(_ui["sel_list"]):
+			(_ui["sel_list"] as Control).visible = p_on)
+	box.add_child(lb)
+	_ui["sel_list_btn"] = lb
+	var lv := VBoxContainer.new()
+	lv.add_theme_constant_override("separation", 0)
+	lv.visible = ml_open
+	box.add_child(lv)
+	_ui["sel_list"] = lv
+	var hint := UI.small(T.t("Antippen = dazu / weg · Doppeltipp = nur dieses Teil"))
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(hint)
+	box.visible = on
+	_sel_fill()
+
+
+func _sel_fill() -> void:
+	"""the group buttons and the parts to tick (once the model is there: the ids come from it)"""
+	if not _ui.has("sel_groups") or not is_instance_valid(_ui["sel_groups"]):
+		return
+	var gf: Control = _ui["sel_groups"]
+	var lv: Control = _ui["sel_list"]
+	if gf.get_child_count() > 0 or P.is_empty():
+		return
+	for g in gruppen():
+		var b := Button.new()
+		b.text = T.t(str(g["name"])) + " · %d" % (g["teile"] as Array).size()
+		b.tooltip_text = T.t("Alle Teile dieser Gruppe auswählen (nochmals = wieder weg)")
+		b.toggle_mode = true
+		var gk: String = g["id"]
+		b.pressed.connect(func(): set_group(gk))
+		gf.add_child(b)
+		_ui["sel_gr_" + gk] = b
+	var ids := []
+	for t in D.get("teile", []):
+		var i := str(t.get("modell", ""))
+		if P.has(i) and not (i in ids):
+			ids.append(i)
+	for e in M.get("teile", []):
+		var i := str(e.get("id", ""))
+		if P.has(i) and not (i in ids):
+			ids.append(i)
+	for i in ids:
+		var c := CheckBox.new()
+		c.text = pname(i)
+		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var ii: String = i
+		c.toggled.connect(func(p_on: bool):
+			if p_on != in_sel(ii):
+				toggle(ii))
+		lv.add_child(c)
+		_ui["sel_ck_" + i] = c
+
+
+func _sel_ui() -> void:
+	if not _ui.has("sel_box") or not is_instance_valid(_ui["sel_box"]):
+		return
+	_sel_fill()
+	var dis := solo != ""
+	(_ui["sel_n"] as Label).text = T.t("%d Teile ausgewählt") % msel.size() if not msel.is_empty() else \
+		T.t("Nichts ausgewählt – Teile im 3D antippen, in der Liste ankreuzen oder eine Gruppe wählen.")
+	(_ui["sel_only"] as Button).set_pressed_no_signal(nur_sel)
+	(_ui["sel_only"] as Button).disabled = dis or msel.is_empty()
+	(_ui["sel_clear"] as Button).disabled = dis or msel.is_empty()
+	for g in gruppen():
+		var k := "sel_gr_" + str(g["id"])
+		if not _ui.has(k):
+			continue
+		var all := true
+		for i in g["teile"]:
+			if not in_sel(i):
+				all = false
+		(_ui[k] as Button).set_pressed_no_signal(all)
+		(_ui[k] as Button).disabled = dis
+	for k in _ui:
+		if str(k).begins_with("sel_ck_") and is_instance_valid(_ui[k]):
+			(_ui[k] as CheckBox).set_pressed_no_signal(in_sel(str(k).substr(7)))
+			(_ui[k] as CheckBox).disabled = dis
+		elif str(k).begins_with("page_ck_") and is_instance_valid(_ui[k]):
+			(_ui[k] as CheckBox).set_pressed_no_signal(in_sel(str((_ui[k] as CheckBox).get_meta("id", ""))))
 
 
 func set_toggle(k: String, v: bool) -> void:
@@ -304,6 +586,8 @@ func apply_ui() -> void:
 		return
 	if _ui.has("tg_row") and is_instance_valid(_ui["tg_row"]):
 		(_ui["tg_row"] as Control).visible = on
+	if _ui.has("sel_box") and is_instance_valid(_ui["sel_box"]):
+		(_ui["sel_box"] as Control).visible = on
 	if not _ui.has("case_v5"):
 		return
 	(_ui["case_v5"] as Button).set_pressed_no_signal(not on)
@@ -329,6 +613,9 @@ func set_on(v: bool) -> void:
 	sel = ""
 	step = 0
 	solo = ""
+	msel = []
+	nur_sel = false
+	_ui.erase("framed")
 	w.min_dist = 0.12
 	if w.cam != null:
 		w.cam.near = 0.01
@@ -368,6 +655,8 @@ func closed() -> void:
 	P = {}
 	sel = ""
 	solo = ""
+	msel = []
+	nur_sel = false
 	_ui = {}
 
 
@@ -383,9 +672,16 @@ func set_solo(id: String) -> void:
 	if solo != "":
 		sel = solo
 		step = 0
+		if not in_sel(solo):
+			msel.append(solo)
 	w._paint()
 	if solo != "":
 		frame()
+	elif was != "" and nur_aktiv():                   # back to «Nur Auswahl»: the selection framed again
+		w.min_dist = 0.12
+		w.cam.near = 0.01
+		frame_sel()
+		_ui["framed"] = true
 	elif was != "":
 		w.min_dist = 0.12
 		w.cam.near = 0.01
@@ -418,8 +714,9 @@ func paint() -> void:
 		w.einzel._inset_vpc.visible = false            # «Wo es hingehört» belongs to 5.4
 	if w._w.has("bench"):
 		(w._w["bench"] as Node3D).position.y = -float(M.get("kippachse_ueber_boden_m", 0.14)) - 0.0005
-		(w._w["bench"] as Node3D).visible = solo == ""
+		(w._w["bench"] as Node3D).visible = solo == "" and not nur_aktiv()
 	var cur := _cur()
+	var only := nur_aktiv()                          # real-werkstatt-mehrfach: only the selection
 	for id in P:
 		var p: Dictionary = P[id]
 		var mi: MeshInstance3D = p["mi"]
@@ -433,18 +730,22 @@ func paint() -> void:
 			ms.albedo_color = Color(p["base"], 1.0)
 			ms.emission_enabled = false
 			continue
-		mi.visible = (bool(e.get("druck", false)) or w.inner or hit) and (not _hidden_by_toggle(id) or hit or id == sel)
+		var ins: bool = in_sel(id) or id == sel
+		if only:
+			mi.visible = ins
+		else:
+			mi.visible = ins or ((bool(e.get("druck", false)) or w.inner or hit) and (not _hidden_by_toggle(id) or hit))
 		var ev: Array = e.get("explosion", [0, 0, 0])
 		mi.position = Vector3(float(ev[0]), float(ev[1]), float(ev[2])) * w.explode
 		var m: StandardMaterial3D = p["mat"]
-		var see: bool = w.xray and bool(e.get("druck", false)) and not hit
+		var see: bool = w.xray and bool(e.get("druck", false)) and not hit and not ins
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if see else BaseMaterial3D.TRANSPARENCY_DISABLED
 		m.albedo_color = Color(p["base"], DRUCK_ALPHA if see else 1.0)
-		var hi: bool = id == sel or hit
+		var hi: bool = ins or hit
 		m.emission_enabled = hi
 		if hi:
-			m.emission = UI.ACC if id == sel else Color("#f59a4a")
-			m.emission_energy_multiplier = 0.55 if id == sel else 0.45
+			m.emission = UI.ACC if ins else Color("#f59a4a")
+			m.emission_energy_multiplier = 0.55 if ins else 0.45
 	var W: Dictionary = w._w
 	(W["explode"] as HSlider).set_value_no_signal(w.explode)
 	(W["xray"] as CheckButton).set_pressed_no_signal(w.xray)
@@ -456,11 +757,14 @@ func paint() -> void:
 		if _ui.has("tg_" + k) and is_instance_valid(_ui["tg_" + k]):
 			(_ui["tg_" + k] as Button).set_pressed_no_signal(bool(tg[k]))
 			(_ui["tg_" + k] as Button).disabled = solo != ""
+	_sel_ui()
 	(W["solo_btn"] as Control).visible = sel != "" and solo == ""
 	(W["solo_hint"] as Control).visible = sel != "" and solo == ""
 	(W["all_btn"] as Control).visible = solo != ""
 	var t := teil(sel)
 	(W["name"] as Label).text = pname(sel) if sel != "" else T.t("Teil anklicken – oder einen Schritt der Montage wählen.")
+	if sel == "" and not msel.is_empty():
+		(W["name"] as Label).text = T.t("Auswahl") + " · " + T.t("%d Teile ausgewählt") % msel.size()
 	if solo != "":
 		(W["name"] as Label).text = T.t("Einzelteil") + ": " + pname(sel)
 	var bt := ""
@@ -479,6 +783,13 @@ func paint() -> void:
 				var s_ := str(roundi(v)) if v >= 20.0 else str(snappedf(v, 0.1))
 				mm.append(s_ if T.lang() == "en" else s_.replace(".", ","))
 			bt = T.t("Grösse (Bounding Box): %s mm") % " × ".join(mm) + ("\n" + bt if bt != "" else "")
+	if sel == "" and not msel.is_empty() and solo == "":
+		var nm := []
+		for i in msel:
+			nm.append(pname(str(i)))
+		bt = " · ".join(nm)
+	elif msel.size() > 1 and solo == "":
+		bt = T.t("Auswahl") + " · " + T.t("%d Teile ausgewählt") % msel.size() + ("\n" + bt if bt != "" else "")
 	(W["bom"] as Label).text = bt
 	var sn := 0
 	for s in steps():
@@ -609,6 +920,16 @@ func page(pv: VBoxContainer, tab: String) -> bool:
 			for t in D.get("teile", []):
 				var r := HBoxContainer.new()
 				pv.add_child(r)
+				var ck := CheckBox.new()                  # real-werkstatt-mehrfach: tick = in the selection
+				var mid := str(t["modell"])
+				ck.button_pressed = in_sel(mid)
+				ck.tooltip_text = T.t("Auswahl")
+				ck.toggled.connect(func(p_on: bool):
+					if p_on != in_sel(mid):
+						toggle(mid))
+				r.add_child(ck)
+				ck.set_meta("id", mid)
+				_ui["page_ck_" + str(t["nr"])] = ck
 				var l: Label = w._lbl(r, "%s  %s  × %d  ·  %s" % [str(t["nr"]), tx(t["name"]), int(t["stueck"]), str(t["material"])])
 				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				var b := Button.new()
@@ -771,7 +1092,13 @@ func info() -> Dictionary:
 	for id in P:
 		if (P[id]["mi"] as MeshInstance3D).visible and root != null and root.visible:
 			vis.append(id)
+	var blue := []
+	for id in P:
+		var mt: StandardMaterial3D = P[id]["mat"]
+		if id in vis and mt.emission_enabled and mt.emission_energy_multiplier > 0.5:
+			blue.append(id)
 	return {"on": on, "ok": ok(), "loaded": P.size(), "visible": vis, "tg": tg.duplicate(), "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
+			"msel": msel.duplicate(), "nur": nur_sel, "blue": blue, "framed": bool(_ui.get("framed", false)), "gruppen": gruppen(),
 			"dist": w.dist if w != null else 0.0,
 			"teile": (D.get("teile", []) as Array).size(), "download": dl.duplicate(), "pin": pin().duplicate(),
 			"warn": on and _ui.has("warn") and is_instance_valid(_ui["warn"]) and (_ui["warn"] as Control).visible}
