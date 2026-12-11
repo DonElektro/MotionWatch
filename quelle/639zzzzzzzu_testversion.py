@@ -1116,14 +1116,14 @@ def testv_after_start():
 
 
 # ---- wrappers: rights, routes, settings, and what a test version never does -------------------------------------------------------
-_role_allows_tv = role_allows
-
-
-# wraps: role_allows
-def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzu: only the administrator
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzzzzu_testversion(role, path, method, d, perms=None):           # + 639zzzzzzzu: only the administrator
     if role != "admin" and (path in TESTV_PATHS or (path in TESTV_CHILD_PATHS and method != "GET")):
         return False
-    return _role_allows_tv(role, path, method, d, perms)
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzu_testversion)
 
 
 TESTV_CHILD_BLOCK = ("/api/update", "/api/autostart", "/api/devcopy", "/api/testversion", "/api/homepage", "/api/tunnel", "/api/storage",

@@ -299,14 +299,14 @@ def tsc_state(lang=None):
 
 
 # ---- rights and the address -------------------------------------------------------------------------------------------------------
-_role_allows_tsc = role_allows
-
-
-# wraps: role_allows
-def role_allows(role, path, method, d, perms=None):          # + 639zzzzzzzt_tailscale_zert: only the administrator
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzzzzt_tailscale_zert(role, path, method, d, perms=None):          # + 639zzzzzzzt_tailscale_zert: only the administrator
     if role != "admin" and path in TSC_PATHS:
         return False
-    return _role_allows_tsc(role, path, method, d, perms)
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzt_tailscale_zert)
 
 
 def _639zzzzzzzt_tailscale_zert_routes(app, reply, body):     # + 639zzzzzzzt_tailscale_zert: /api/ts_cert

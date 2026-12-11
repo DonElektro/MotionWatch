@@ -658,14 +658,14 @@ def vh_api(d, lang=None):
 
 
 # ---- rights and the address ------------------------------------------------------------------------------------------------------
-_role_allows_vh = role_allows
-
-
-# wraps: role_allows
-def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzzv: only the administrator
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzzzzzv_videos_holen(role, path, method, d, perms=None):           # + 639zzzzzzzzv: only the administrator
     if role != "admin" and path in VH_PATHS:
         return False
-    return _role_allows_vh(role, path, method, d, perms)
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzzv_videos_holen)
 
 
 def _639zzzzzzzzv_routes(app, reply, body):                    # + 639zzzzzzzzv: /api/videos (GET state, POST actions)

@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 040: Einstellungen speichern, Web-Passwort. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: load_settings(), save_settings(), apply_settings(), _settings_migrations(), CFG_MIGRATIONS (spätere Teile hängen fn(cfg_in) an), role_allows(), USER_SETTINGS_DENY
+#@ Einstieg: load_settings(), save_settings(), apply_settings(), _settings_migrations(), CFG_MIGRATIONS (spätere Teile hängen fn(cfg_in) an), role_allows(), ROLE_HOOKS (spätere Teile hängen fn(role, path, method, d, perms) -> True / False oder ROLE_NEXT an), USER_SETTINGS_DENY
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/umzuege_gleich_test.py, werkzeuge/web_rauchtest.py, werkzeuge/rechte_schutz_test.py
-#@ Entscheide: Phase 2 «Erweitern über Listen statt Hüllen-Ketten»: Umzüge alter Einstellungen über CFG_MIGRATIONS (Besitzer, Phase 2, Paket P8c)
+#@ Tests: werkzeuge/umzuege_gleich_test.py, werkzeuge/rollen_gleich_test.py, werkzeuge/web_rauchtest.py, werkzeuge/rechte_schutz_test.py
+#@ Entscheide: Phase 2 «Erweitern über Listen statt Hüllen-Ketten»: Umzüge alter Einstellungen über CFG_MIGRATIONS (Besitzer, Phase 2, Paket P8c); Rollenrechte späterer Teile über ROLE_HOOKS (Paket P8e)
 # ----------------------------------------------------------------------------
 # Settings persistence (autosaved 2 s after any change)
 # ----------------------------------------------------------------------------
@@ -290,7 +290,27 @@ def perm_get_ok(path, table):
                for x in table)
 
 
+# Phase 2 (P8e, 11.12.2026): later parts add their rules with ROLE_HOOKS.append(fn) - fn(role, path, method, d, perms) returns the
+# answer (True / False) or ROLE_NEXT (= not my address: ask the next one) - instead of wrapping role_allows (until 4.75: 11 wrappers).
+# The entry added last asks first (as the outermost wrapper did); no entry answers: this part (_role_allows_040). Every answer
+# except ROLE_NEXT counts as it is (also None = refused, as a wrapper that returned nothing before); an exception of an entry goes
+# out unchanged (as before, never «allowed»). Rules that must hold without the extra ZIP (only the administrator, refusals) are
+# added outside the …_PY literals. werkzeuge/rollen_gleich_test.py
+ROLE_NEXT = object()
+ROLE_HOOKS = []
+
+
 def role_allows(role, path, method, d, perms=None):
+    """may a user with this role (and these rights - for «custom») do this? The later parts (ROLE_HOOKS, last added first),
+    otherwise this part (_role_allows_040). The administrator may do everything that no entry refuses."""
+    for _fn in reversed(list(ROLE_HOOKS)):                   # Phase 2 (P8e): the later parts, the last added first
+        r = _fn(role, path, method, d, perms)
+        if r is not ROLE_NEXT:
+            return r
+    return _role_allows_040(role, path, method, d, perms)
+
+
+def _role_allows_040(role, path, method, d, perms=None):
     """may a user with this role (and these rights - for «custom») do this? The administrator may do everything."""
     if role == "admin":
         return True

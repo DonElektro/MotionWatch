@@ -39,11 +39,8 @@ def blinki_mode_ok(mode, role="admin", perms=None):
     return not need or need in P
 
 
-_role_allows_blinki = role_allows
-
-
-# wraps: role_allows
-def role_allows(role, path, method, d, perms=None):           # + 639zzzzk_blinki_web: who may ask Blinki what
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzk_blinki_web(role, path, method, d, perms=None):           # + 639zzzzk_blinki_web: who may ask Blinki what
     if method not in ("GET", "HEAD") and path in BLINKI_USER_POST and role != "admin":
         d = d if isinstance(d, dict) else {}
         P = set(perms) if perms is not None else set(ROLE_PERMS.get(ROLE_OLD.get(role, role), ()))
@@ -52,7 +49,10 @@ def role_allows(role, path, method, d, perms=None):           # + 639zzzzk_blink
         if path == "/api/ki/say" and d.get("where") == "pi":
             return "talk" in P
         return role != "kid" or bool(BLINKI_KID_MODES)
-    return _role_allows_blinki(role, path, method, d, perms)
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzk_blinki_web)
 
 
 def blinki_modes(role="admin", perms=None, lang=None):

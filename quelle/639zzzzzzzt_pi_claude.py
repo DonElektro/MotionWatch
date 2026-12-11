@@ -75,14 +75,14 @@
 PC_PATHS = ("/api/piclaude",)
 APPKEY_DENY_PATHS.update(PC_PATHS)
 LOCK_DENY_PATHS.update(PC_PATHS)
-_role_allows_pc = role_allows
-
-
-# wraps: role_allows
-def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzt_pi_claude: only the administrator
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzzzzt_pi_claude(role, path, method, d, perms=None):           # + 639zzzzzzzt_pi_claude: only the administrator
     if role != "admin" and path in PC_PATHS:
         return False
-    return _role_allows_pc(role, path, method, d, perms)
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzt_pi_claude)
 
 
 _update_wait_reason_pc = update_wait_reason

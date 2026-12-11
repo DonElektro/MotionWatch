@@ -38,6 +38,13 @@ die Auswahl seiner enum-Einstellungen in eine eigene Funktion `def _tcp_<teil>(k
 eingetragene Eintrag fragt zuerst, die erste Antwort ausser `None` gilt, sonst Teil 030). Wer die fertige Auswahl ändern will
 (etwas dazu, umstellen), nimmt `TEXT_CHOICE_FILTERS.append(fn)` mit `fn(key, pairs) -> pairs` (Aufruf danach, in Teil-Reihenfolge).
 Auch in einem `…_PY`-Literal (Eintrag beim `zd_exec`). `werkzeuge/textpaare_gleich_test.py` ist rot bei einer neuen Hülle.
+**Rollenrechte** (Phase 2, P8e, ab 4.76.0; Sicherheit): `role_allows` nie hüllen – ein späterer Teil schreibt seine Regel in eine
+eigene Funktion `def _ra_<teil>(role, path, method, d, perms=None): …`, die `True` / `False` zurückgibt oder `ROLE_NEXT` (= nicht
+meine Adresse, der nächste entscheidet), und trägt sie mit `ROLE_HOOKS.append(_ra_<teil>)` ein (Liste in Teil 040; der zuletzt
+eingetragene fragt zuerst, die erste Antwort ausser `ROLE_NEXT` gilt – auch `None` = verboten –, sonst Teil 040; eine Ausnahme
+geht unverändert hinaus, nie «erlaubt»). Am Ende immer `return ROLE_NEXT` schreiben, nie den alten Ablauf selbst rufen.
+**Was ohne ZIP gelten muss** (nur der Administrator, Verbote, Sperren) wird **ausserhalb** eines `…_PY`-Literals eingetragen; im
+Literal nur Regeln, deren Adressen es ohne ZIP gar nicht gibt. `werkzeuge/rollen_gleich_test.py` ist rot bei einer neuen Hülle.
 
 **Zusatzdatei** (ab dem Paket «MoveEye-Datei verkleinern», 31.10.2026): beim Bauen kommen die grossen Literale (ab 4 KB:
 Web-Seiten, JavaScript, Bilder als base64, Übersetzungen fr/it/rm, ältere Änderungen) in `moveeye_daten_X_Y_Z.zip`; in der

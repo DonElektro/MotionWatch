@@ -59,7 +59,7 @@ _FELD = re.compile(r"^#@\s*(%s):\s*(.*)$" % "|".join(KOPF_FELDER))
 _ROUTE = re.compile(r"""@\w+\.route\(\s*["']([^"']+)["'](?:\s*,\s*methods\s*=\s*[\[(]([^\])]*)[\])])?""")
 _URLRULE = re.compile(r"""add_url_rule\(\s*["']([^"']+)["']""")
 _EINST_LISTEN = ("TOGGLES", "SLIDERS", "TEXTS")
-_ERWEITER_LISTEN = ("PAGE_FILTERS", "CFG_MIGRATIONS", "TEXT_CHOICE_HOOKS", "TEXT_CHOICE_FILTERS")      # Phase 2: Listen, an die spätere Teile anhängen (statt Hüllen) - «(+N Teile ändern es)»
+_ERWEITER_LISTEN = ("PAGE_FILTERS", "CFG_MIGRATIONS", "TEXT_CHOICE_HOOKS", "TEXT_CHOICE_FILTERS", "ROLE_HOOKS")      # Phase 2: Listen, an die spätere Teile anhängen (statt Hüllen) - «(+N Teile ändern es)»
 _EINST_DICT = re.compile(r"^(CFG|DEFAULTS|FACTORY_CFG|_?[A-Z0-9_]*_DEF|_[A-Z0-9_]*_KEYS)$")
 _KEY = re.compile(r"^[a-z][a-z0-9_]{1,60}$")
 _WRAPS = re.compile(r"#\s*wraps:\s*([A-Za-z_][A-Za-z0-9_.]*)")
@@ -98,6 +98,7 @@ ABLAEUFE = [
     ("Web / Seiten", "Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer eigenen Funktion in die Liste "
                      "`ROUTE_HOOKS` ein (Phase 2, statt Hüllen um `smalltv_routes`).", [
         ("Server, Anmeldung, die Routen", ["WebStream.start", "web_serve", "web_make_server"]),
+        ("Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040", ["role_allows", "ROLE_HOOKS", "ROLE_NEXT"]),
         ("Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552)", ["ROUTE_HOOKS", "smalltv_routes"]),
         ("Seiten-Vorlagen", ["WEB_PAGE", "HELP_PAGE"]),
         ("gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen)", ["render_page", "PAGE_FILTERS", "COMMON_JS", "HEADER_JS", "ALERT_JS", "nav_html"]),
@@ -619,9 +620,9 @@ def haken_text(d):
         return ""
     L = ["## Listen zum Eintragen (statt Hüllen)", "",
          "Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern trägt eine eigene Funktion in eine Liste ein "
-         "(`ROUTE_HOOKS.append(fn)`, `PAGE_FILTERS.append(fn)`, `CFG_MIGRATIONS.append(fn)`, `TEXT_CHOICE_HOOKS.append(fn)`, `TEXT_CHOICE_FILTERS.append(fn)`). Das Programm ruft die Einträge in dieser Reihenfolge auf (= Bau-Reihenfolge der Teile; Teile im "
-         "Literal `…_PY` tragen sich ein, wenn `zd_exec` sie an ihrer Stelle ausführt). Ausnahme `TEXT_CHOICE_HOOKS`: der zuletzt eingetragene fragt zuerst, "
-         "die erste Antwort ausser None gilt (wie früher die äusserste Hülle).", ""]
+         "(`ROUTE_HOOKS.append(fn)`, `PAGE_FILTERS.append(fn)`, `CFG_MIGRATIONS.append(fn)`, `TEXT_CHOICE_HOOKS.append(fn)`, `TEXT_CHOICE_FILTERS.append(fn)`, `ROLE_HOOKS.append(fn)`). Das Programm ruft die Einträge in dieser Reihenfolge auf (= Bau-Reihenfolge der Teile; Teile im "
+         "Literal `…_PY` tragen sich ein, wenn `zd_exec` sie an ihrer Stelle ausführt). Ausnahmen `TEXT_CHOICE_HOOKS` und `ROLE_HOOKS`: der zuletzt eingetragene fragt zuerst, "
+         "die erste Antwort ausser None (bei `ROLE_HOOKS` ausser `ROLE_NEXT`) gilt (wie früher die äusserste Hülle).", ""]
     for liste in sorted(hl):
         es = hl[liste]
         L.append("- `%s` (%s, %d Einträge): %s" % (liste, aufloesen(d, liste).split(" (")[0] if d["konst"].get(liste) else "FEHLT",
@@ -805,7 +806,7 @@ def erzeugen():
             "Programm (gemeinsame Namen, keine Importe). Suchen: `grep -n \"def name\" quelle/*.py`. Regeln: `CLAUDE.md` "
             "(Pi-Claude: `CLAUDE_PI.md`), Regeln für die Teile und ihre Köpfe: `quelle/LIESMICH.md`, nach Thema: `quelle/THEMEN.md`.", "",
             "Inhalt: **Abläufe** (Start, Alarm / Push, Update, Web / Seiten, Einstellungen, Selbsttest) · **Ketten** (wer überschreibt "
-            "wen) · **Listen zum Eintragen** (ROUTE_HOOKS, PAGE_FILTERS, CFG_MIGRATIONS, TEXT_CHOICE_HOOKS, TEXT_CHOICE_FILTERS) · **quelle/** (jeder Teil) · Kurzübersicht games/, werkzeuge/, simulator3d/.", ""]
+            "wen) · **Listen zum Eintragen** (ROUTE_HOOKS, PAGE_FILTERS, CFG_MIGRATIONS, TEXT_CHOICE_HOOKS, TEXT_CHOICE_FILTERS, ROLE_HOOKS) · **quelle/** (jeder Teil) · Kurzübersicht games/, werkzeuge/, simulator3d/.", ""]
     ht = haken_text(d)
     return "\n".join(kopf) + "\n" + ablaeufe_text(d) + "\n" + ketten_text(d) + "\n" + (ht + "\n" if ht else "") + quelle_teil() + "\n" + TRENNER + "\n\n" + uebersicht()
 

@@ -275,14 +275,14 @@ if "cc_state" in globals():
 
 
 # ---- rights and the address ------------------------------------------------------------------------------------------------------
-_role_allows_pdf = role_allows
-
-
-# wraps: role_allows
-def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzp: only the administrator
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzzzzp_pdf_einrichten(role, path, method, d, perms=None):           # + 639zzzzzzzp: only the administrator
     if role != "admin" and path in PDF_PATHS:
         return False
-    return _role_allows_pdf(role, path, method, d, perms)
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzp_pdf_einrichten)
 
 
 def _639zzzzzzzp_routes(app, reply, body):                     # + 639zzzzzzzp: /api/pdf_tools (GET state, POST install)

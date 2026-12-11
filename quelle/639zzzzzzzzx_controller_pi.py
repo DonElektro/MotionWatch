@@ -761,14 +761,14 @@ def padpi_api(d):
 
 
 # ---- web: /api/padpi (only the administrator) and the card «Game controller» --------------------------------------------------------
-_role_allows_padpi = role_allows
-
-
-# wraps: role_allows
-def role_allows(role, path, method, d, perms=None):           # + 639zzzzzzzzx: only the administrator
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzzzzzx_controller_pi(role, path, method, d, perms=None):           # + 639zzzzzzzzx: only the administrator
     if role != "admin" and path in PADPI_PATHS:
         return False
-    return _role_allows_padpi(role, path, method, d, perms)
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzzx_controller_pi)
 
 
 def _639zzzzzzzzx_routes(app, reply, body):                    # + 639zzzzzzzzx: /api/padpi (GET state, POST actions)

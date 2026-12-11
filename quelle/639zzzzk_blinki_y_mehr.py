@@ -199,15 +199,15 @@ def blinki_state():                                             # + 639zzzzk_bli
     return st
 
 
-_role_allows_mehr = role_allows
-
-
-# wraps: role_allows
-def role_allows(role, path, method, d, perms=None):           # + 639zzzzk_blinki_y_mehr: quiz questions into the game corner = right «games»
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzk_blinki_y_mehr(role, path, method, d, perms=None):           # + 639zzzzk_blinki_y_mehr: quiz questions into the game corner = right «games»
     if path == "/api/ki/quiz" and method == "POST" and role != "admin":
         P = set(perms) if perms is not None else set(ROLE_PERMS.get(ROLE_OLD.get(role, role), ()))
         return "games" in P
-    return _role_allows_mehr(role, path, method, d, perms)
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzk_blinki_y_mehr)
 
 
 def _639zzzzk_blinki_y_mehr_routes(app, reply, body):          # + 639zzzzk_blinki_y_mehr: POST /api/ki/quiz
