@@ -2450,7 +2450,7 @@ Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standa
 - wird überschrieben von: `smalltv_routes` → 639z, 639zb … (71 Teile, zuletzt 639zzzzzzzzzzr)
 - nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 639zzb_piper_stimme (piper_check_file)
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh6_selftest`
+- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_mehrfach_test.gd`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh6_selftest`
 
 ### `639x_uebersetzungen_kriechende.py` · 35 Zeilen
 Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).
@@ -4199,6 +4199,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkstatt_html.py` – Die Werkstatt «Bauen» als eigenständige HTML-Datei (Wunsch des Besitzers, 02.11.2026, Paket real-werkstatt-standalone).
 - `werkstatt_klebehalter_test.gd` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt Gehäuse v6 im Simulator (ohne Bild, Gehäuse 6.3.0, 10.12.2026, wie
 - `werkstatt_klebehalter_test.py` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt «Bauen» (Gehäuse 6.3.0, Teil 639wd / 639vd; Besitzer 10.12.2026).
+- `werkstatt_mehrfach_test.gd` – Test «mehrere Teile auswählen» in der Werkstatt Gehäuse v6 im Simulator (ohne Bild, real-werkstatt-mehrfach 10.12.2026, wie
 - `werkstatt_mehrfach_test.py` – Test «mehrere Teile auswählen» in der Werkstatt «Bauen» (Gehäuse v6, Teil 639wd; real-werkstatt-mehrfach, Besitzer 10.12.2026).
 - `werkstatt_solo_test.gd` – Test «Teil allein zeigen» in «Bauen» im Simulator (ohne Bild, mw-werkstatt-solo 02.12.2026, wie MoveEye 639wc / 639wd):
 - `werkstatt_solo_test.py` – Test «Teil allein zeigen» in der Werkstatt «Bauen» (Wunsch des Besitzers 02.12.2026, mw-werkstatt-solo) und Pan-Servo im v6-Modell.
