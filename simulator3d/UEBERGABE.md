@@ -1,8 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 10.12.2026 · Version **3.97.0** · MoveEye **4.69.0** · Gehäuse **6.3.1** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 11.12.2026 · Version **3.97.1** · MoveEye **4.70.1** · Gehäuse **6.3.1** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.97.1 (11.12.2026): Gruppe «Kopfteile» / «Head parts» wie MoveEye 4.70.1 (werkstatt_v6.gd GRUPPEN, texte.json)
 
 ## NEU 3.97.0 (real-werkstatt-mehrfach, 10.12.2026): mehrere Teile auswählen in der Werkstatt v6
 

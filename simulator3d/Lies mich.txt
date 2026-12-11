@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.97.1
+3.97.1: Werkstatt Gehäuse v6: die Gruppe heisst jetzt «Kopfteile» (englisch «Head parts») – gleich wie in MoveEye 4.70.1.
+So testest du: Werkstatt öffnen → unter «Auswahl» steht der Gruppen-Knopf «Kopfteile»; Sprache Englisch → «Head parts».
+
 NEU IN 3.97.0
 3.97.0: Werkstatt Gehäuse v6: mehrere Teile auswählen (wie MoveEye 4.69.0) – jedes Antippen im 3D nimmt ein Teil in die Auswahl oder wieder heraus (blau markiert), ebenso die Häkchen unter «Teile ankreuzen» und im Reiter «Teile» und die Gruppen-Knöpfe (Klebehalter, Sockel, Drehteil, Kopf, Druckteile, Zukaufteile); «Nur Auswahl» zeigt nur die ausgewählten Teile, «Auswahl leeren» hebt alles auf. Doppeltipp = nur dieses Teil wie bisher. Montage: «Klebehalter einkleben» ist jetzt Schritt 3, vor X1206 + Pi (wie Gehäuse 6.3.1).
 So testest du: Werkstatt öffnen → zwei Teile antippen (beide blau), «Klebehalter» antippen (K1–K4 dazu), «Nur Auswahl» → nur diese Teile, Explosion schieben; «Auswahl leeren» → alles wieder. Montage → Schritt 3 «Klebehalter einkleben».
