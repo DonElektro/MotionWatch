@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-11 14:17",
+ "generated": "2026-12-11 15:38",
  "versions": [
+  {
+   "version": "4.72.0",
+   "file": "webcam_bewegung_4_72_0.py",
+   "url": "",
+   "sha256": "3780435cacb085f6ce81717d978a971ea7421a875dec34d82e3f8d08bacea728",
+   "date": "2026-12-11 15:38",
+   "notes": "Routen über eine Liste statt Hüllen (Phase 2, P8a)",
+   "size": 3995450,
+   "sig": "460db21f3e6e78be30080501a5df52cc0a1faae3e37b78bda482cf855e7e7b02d0e8151b671bb745d996d9654b6ccad393ffd94916d6edf6f53434e8b4654607",
+   "data": {
+    "file": "moveeye_daten_4_72_0.zip",
+    "url": "",
+    "sha256": "8b02fad952925c7d315b2d22edf7749c9e01f5e51886e3565f9ee5a39685db9e",
+    "size": 21742709,
+    "sig": "26a0d60316b2ad8431c78152b1178a4148b1d45e3a9174352fd9c1a1243b04b88ef45586cf345e76ad226ff1c7f0677bac9945fe1110cc1818201dec79f0da01"
+   }
+  },
   {
    "version": "4.71.0",
    "file": "webcam_bewegung_4_71_0.py",
