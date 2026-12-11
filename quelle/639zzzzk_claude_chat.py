@@ -726,15 +726,15 @@ if 'href="/claude"' not in MORE_PAGE and MORE_PAGE.count(_cc_anchor) == 1:
 MORE_GROUPS = tuple((g_, t_, tuple(x for m_ in ms_ for x in ((m_, 'href="/claude"') if m_ == 'href="/karte"' else (m_,))))
                     if g_ == "travel" and 'href="/claude"' not in ms_ else (g_, t_, ms_) for g_, t_, ms_ in MORE_GROUPS)
 
-_render_page_cc = render_page
 
-
-# wraps: render_page
-def render_page(page, active):                               # + 639zzzzk_claude_chat: German texts of the page /claude
-    out = _render_page_cc(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_cc(out, active, page):                               # + 639zzzzk_claude_chat: German texts of the page /claude
     if "/*CCHATDE*/" in out:
         out = out.replace("/*CCHATDE*/", "Object.assign(I18N.de, " + json.dumps(_CC_DE, ensure_ascii=False).replace("</", "<\\/") + ");", 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_cc)
 
 
 # ---- texts: (Deutsch, Français, Italiano, Rumantsch) -----------------------------------------------------------------------------

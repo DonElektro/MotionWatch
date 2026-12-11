@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 510: Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: render_page(), PAGE_FILTERS (spätere Teile hängen fn(html, active, page) an), i18n_loader(), HEADER_JS, ALERT_JS, COMMON_JS
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/seiten_gleich_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/web_rauchtest.py
+#@ Entscheide: Phase 2 «Erweitern über Listen statt Hüllen-Ketten»: render_page über PAGE_FILTERS (Besitzer, Phase 2, Paket P8b)
 SW_JS = r"""// MoveEye service worker: shows web push messages (alarm) and opens the page on a tap
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
@@ -43,8 +49,23 @@ def i18n_js(lang, help_=False):
     return out.replace("</", "<\\/")
 
 
+# Phase 2 (P8b, 11.12.2026): later parts change the finished page through this list instead of wrapping render_page (until
+# 4.70: about 40 wrappers). An entry: fn(html, active, page) -> html - html = the page so far, active = the tab, page = the
+# template as given to render_page. render_page calls them after its own part, in the order they were added (= part order;
+# entries in a «…_PY» literal are added when zd_exec runs it, still in the order of the parts). werkzeuge/seiten_gleich_test.py
+PAGE_FILTERS = []
+
+
 def render_page(page, active):
-    """Fill the shared pieces into a page template."""
+    """Fill the shared pieces into a page template, then the filters of the later parts (PAGE_FILTERS)."""
+    out = _render_page_own(page, active)
+    for fn in PAGE_FILTERS:
+        out = fn(out, active, page)
+    return out
+
+
+def _render_page_own(page, active):
+    """the own part of render_page: shared pieces (head, wordmark, CSS, COMMON, NAV, ALERTS)"""
     page = page.replace("<head>", "<head>" + ui_seed_script() + i18n_loader(active == "help") + "<script>" + APP_DL_JS + "</script>" + PWA_HEAD.replace(
         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">', apple_icon_link()).replace(      # 3.69.1: inline (500)
         'content="MoveEye">', 'content="' + app_title(host_variant()) + '">').replace(".png\"", ".png?i=" + app_icon_id() + "\"")

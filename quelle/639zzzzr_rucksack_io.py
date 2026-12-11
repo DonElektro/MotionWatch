@@ -257,18 +257,17 @@ def rk_js():
     return RK["js"]
 
 
-_render_page_before_rk = render_page
-
-
-# wraps: render_page
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_rk(out, active, page):
     """+ 639zzzzr: the backpack script on every page with tabs (not the guest pages)"""
-    out = _render_page_before_rk(page, active)
     if '<nav class="nav">' not in out or "</body>" not in out or "/rk/io.js" in out:
         return out
     rk_js()
     i = out.rfind("</body>")
     return out[:i] + '<script src="/rk/io.js?v=' + RK["v"] + '" defer></script>' + out[i:]
+
+
+PAGE_FILTERS.append(_pf_rk)
 
 
 _smalltv_routes_639zzzzr = smalltv_routes

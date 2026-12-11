@@ -83,13 +83,9 @@ DEVZ_JS = r"""<script>
 </script>""".replace("__HOLD__", str(DEVZ_HOLD_MS))
 
 
-_render_page_before_devz = render_page
-
-
-# wraps: render_page (after 639o)
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page (after 639o)
+def _pf_devz(out, active, page):
     """+ 639s: long press on the logo = Settings → Developer (only developer area on + owner)"""
-    out = _render_page_before_devz(page, active)
     if "<header" not in out or "<h1" not in out:
         return out
     try:
@@ -101,6 +97,9 @@ def render_page(page, active):
     out = out.replace("</head>", DEVZ_CSS + "</head>", 1)
     i = out.rfind("</body>")
     return out[:i] + DEVZ_JS + out[i:] if i >= 0 else out + DEVZ_JS
+
+
+PAGE_FILTERS.append(_pf_devz)
 
 
 # the manual (HELP_PAGE of 540): one paragraph in «Tipps & Tricks», German and English

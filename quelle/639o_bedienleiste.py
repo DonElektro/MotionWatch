@@ -498,19 +498,18 @@ except Exception as _e:
     print(f"639o help: {_e}")
 
 
-_render_page_before_mwb = render_page
-
-
-# wraps: render_page
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_mwb(out, active, page):
     """+ 639o: the header folds and the bar under the tabs on every page with tabs (not on guest / kiosk pages)"""
-    out = _render_page_before_mwb(page, active)
     if '<nav class="nav">' not in out or "<header" not in out:
         return out
     out = out.replace("</head>", MWB_CSS + "</head>", 1)
     i = out.rfind("</body>")
     tag = ("<script>window.MWB_SEITE=" + json.dumps(re.sub(r"[^a-z0-9_-]", "-", str(active or "").lower())[:40]) + ";window.MWB_TX=" + json.dumps(mwb_tx(), ensure_ascii=False).replace("</", "<\\/") + ";</script>" + MWB_JS)
     return out[:i] + tag + out[i:] if i >= 0 else out + tag
+
+
+PAGE_FILTERS.append(_pf_mwb)
 
 
 def _mwb_selftest():

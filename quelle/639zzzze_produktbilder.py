@@ -393,18 +393,18 @@ _HX_PB = {
 hx_register(_HX_PB)
 _PB_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_PB.items()}
 
-_render_page_639zzzze = render_page
 
-
-# wraps: render_page
-def render_page(page, active):                               # + 639zzzze: the German texts of the page
-    out = _render_page_639zzzze(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zzzze(out, active, page):                               # + 639zzzze: the German texts of the page
     if 'id="hp-pbild"' in out:                              # the German name of the entry on /homepage
         out = out.replace("</body>", "<script>Object.assign(I18N.de, {\"Product page: pictures\": " + json.dumps(_PB_DE["Product page: pictures"], ensure_ascii=False)
                           + "});document.querySelectorAll('#hp-pbild [data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));</script></body>", 1)
     if "/*PBDE*/" in out:
         out = out.replace("/*PBDE*/", "Object.assign(I18N.de, " + json.dumps(_PB_DE, ensure_ascii=False).replace("</", "<\\/") + ");", 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_639zzzze)
 
 
 PB_PAGE = r"""<!doctype html>

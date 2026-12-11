@@ -886,15 +886,14 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         return reply({"ok": not err and (ans.get("v") != "yes" or bool(ans.get("ok"))), "ans": out, "error": tr(err, L) if err else (out.get("msg") or None)})
 
 
-_render_page_ccb = render_page
-
-
-# wraps: render_page
-def render_page(page, active):                                 # + 639zzzzk_claude_zzzzzzz_rucksack: the confirmation card on /claude
-    out = _render_page_ccb(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_ccb(out, active, page):                                 # + 639zzzzk_claude_zzzzzzz_rucksack: the confirmation card on /claude
     if "/*CCRUCKSACK*/" in out:
         out = out.replace("/*CCRUCKSACK*/", CLAUDE_RUCKSACK_JS, 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_ccb)
 
 
 # ---- texts (Deutsch, Français, Italiano, Rumantsch) ---------------------------------------------------------------------------------

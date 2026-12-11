@@ -569,16 +569,16 @@ def sx_ui_js_text():
             .replace('/*DL*/"de"', json.dumps(cur_lang())).replace("</", "<\\/"))
 
 
-_render_page_before_sx = render_page
-
-
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_sx(out, active, page):
     """+ 4 / 5: the night view (before the first paint, no flash) and the script with the names for screen readers"""
-    out = _render_page_before_sx(page, active)
     out = out.replace("</head>", SX_NIGHT_CSS + "</head>", 1)
     i = out.rfind("</body>")
     tag = '<script src="/sx/ui.js?v=' + APP_VERSION + '" defer></script>'
     return out[:i] + tag + out[i:] if i >= 0 else out + tag
+
+
+PAGE_FILTERS.append(_pf_sx)
 
 
 # ---- window (Tkinter): night view ◑ and «holiday over» -----------------------------------------------------------------

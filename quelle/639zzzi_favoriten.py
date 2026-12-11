@@ -397,12 +397,9 @@ FAV_JS = r"""<script>
 })();
 </script>"""
 
-_render_page_639zzzi = render_page
 
-
-# wraps: render_page
-def render_page(page, active):                                 # + 639zzzi: the star tab everywhere, the ★ page, the ☆ on the rows
-    out = _render_page_639zzzi(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zzzi(out, active, page):                                 # + 639zzzi: the star tab everywhere, the ★ page, the ☆ on the rows
     if '<nav class="nav">' not in out or "</head>" not in out or "</body>" not in out:
         return out
     out = out.replace("</head>", FAV_CSS + "</head>", 1)
@@ -416,6 +413,9 @@ def render_page(page, active):                                 # + 639zzzi: the 
             extra = "<script>window.MS_CONF=" + json.dumps(MS_PAGES, ensure_ascii=False) + ";window.MS_TX=" + json.dumps(ms_tx(), ensure_ascii=False).replace("</", "<\\/") + ";</script>"
         out = out[:i] + extra + "<script>window.FAV_CAT=" + json.dumps(fav_catalog(), ensure_ascii=False).replace("</", "<\\/") + ";</script>" + FAV_JS + out[i:]
     return out
+
+
+PAGE_FILTERS.append(_pf_639zzzi)
 
 
 def fav_selftest():

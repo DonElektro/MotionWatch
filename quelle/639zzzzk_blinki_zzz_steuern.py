@@ -1219,15 +1219,14 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_blin
         return Response(render_page(BKS_PAGE, "more"), mimetype="text/html", headers={"Cache-Control": "no-store"})
 
 
-_render_page_steuern = render_page
-
-
-# wraps: render_page
-def render_page(page, active):                               # + 639zzzzk_blinki_zzz_steuern: German texts of the page /blinki/steuern
-    out = _render_page_steuern(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_steuern(out, active, page):                               # + 639zzzzk_blinki_zzz_steuern: German texts of the page /blinki/steuern
     if "/*BKSDE*/" in out:
         out = out.replace("/*BKSDE*/", "Object.assign(I18N.de, " + json.dumps(_BKFRAG_DE, ensure_ascii=False).replace("</", "<\\/") + ");", 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_steuern)
 
 
 if GUI_OK:

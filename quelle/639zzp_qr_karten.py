@@ -1288,12 +1288,9 @@ details.card>summary{cursor:pointer;font-weight:600}
 QRK_MORE_ITEM = ('<a class="mi" href="/karten" id="m-qrk"><i>▦</i><span><b data-i18n="Card workshop">Card workshop</b>'
                  '<small data-i18n="QR command cards: make, print, revoke">QR command cards: make, print, revoke</small></span><span class="ar">›</span></a>\n  ')
 
-_render_page_qrk = render_page
 
-
-# wraps: render_page
-def render_page(page, active):                               # + 639zzp: the German texts of the workshop, its item under «Mehr» (administrator)
-    out = _render_page_qrk(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_qrk(out, active, page):                               # + 639zzp: the German texts of the workshop, its item under «Mehr» (administrator)
     if "/*QRKDE*/" in out:
         out = out.replace("/*QRKDE*/", "Object.assign(I18N.de, " + json.dumps(_QRK_DE, ensure_ascii=False).replace("</", "<\\/") + ");", 1)
     if active == "more" and 'href="/karten"' not in out and '<a class="mi" href="/tools">' in out:
@@ -1309,6 +1306,9 @@ def render_page(page, active):                               # + 639zzp: the Ger
             out = out[:i] + QRK_MORE_ITEM + out[i:]       # 3.88: the German into the page's own list (before: a script at the end - too late, English)
             out = out.replace("/*MOREDE*/", de_ + "/*MOREDE*/", 1) if "/*MOREDE*/" in out else out.replace("</body>", "<script>" + de_ + "</script></body>", 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_qrk)
 
 
 # ---- the settings: Einstellungen → Kamera & Kopf → «QR-Befehls-Karten» (web and window read the same lists) ---------------------

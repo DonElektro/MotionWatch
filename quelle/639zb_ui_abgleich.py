@@ -484,16 +484,16 @@ def ui_tx():
     return out
 
 
-_render_page_639zb = render_page
-
-
-def render_page(page, active):                            # + 639zb: the hint on every page with tabs
-    out = _render_page_639zb(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zb(out, active, page):                            # + 639zb: the hint on every page with tabs
     if '<nav class="nav">' not in out or 'id="uis-js"' in out:
         return out
     i = out.rfind("</body>")
     tag = UIS_JS.replace("/*TX*/{}", json.dumps(ui_tx(), ensure_ascii=False).replace("</", "<\\/"))
     return out[:i] + tag + out[i:] if i >= 0 else out + tag
+
+
+PAGE_FILTERS.append(_pf_639zb)
 
 
 _smalltv_routes_639zb = smalltv_routes

@@ -939,12 +939,10 @@ def smalltv_routes(app, reply, body):                      # + 639zzzh: /homepag
 
 HP_MORE_ITEM = ('<a class="mi" href="/homepage" id="m-homepage"><i>🌐</i><span><b data-i18n="Homepage">Homepage</b>'
                 '<small data-i18n="Put the public pages on your web space">Put the public pages on your web space</small></span><span class="ar">›</span></a>\n  ')
-_render_page_hp = render_page
 
 
-# wraps: render_page
-def render_page(page, active):                              # + 639zzzh: the item under «Mehr» (administrator)
-    out = _render_page_hp(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_hp(out, active, page):                              # + 639zzzh: the item under «Mehr» (administrator)
     if active == "more" and 'href="/homepage"' not in out and '<a class="mi" href="/tools">' in out:
         try:
             from flask import g as _g
@@ -958,6 +956,9 @@ def render_page(page, active):                              # + 639zzzh: the ite
             out = out[:i] + HP_MORE_ITEM + out[i:]
             out = out.replace("/*MOREDE*/", de_ + "/*MOREDE*/", 1) if "/*MOREDE*/" in out else out.replace("</body>", "<script>" + de_ + "</script></body>", 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_hp)
 
 
 if GUI_OK:

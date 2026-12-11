@@ -195,16 +195,15 @@ def motion_head():
     return "<script>" + js + "</script><style>" + css + "</style>"
 
 
-_render_page_before_639q = render_page
-
-
-# wraps: render_page
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639q(out, active, page):
     """+ 639q: «Reduce motion» (class on <html> before anything is drawn) and the voice setting for the speaking pages"""
-    out = _render_page_before_639q(page, active)
     if "prefers-reduced-motion" in out:
         out = rm_css(out)
     return out.replace("<head>", "<head>" + motion_head(), 1) if "<head>" in out else motion_head() + out
+
+
+PAGE_FILTERS.append(_pf_639q)
 
 
 def schalter_selftest():

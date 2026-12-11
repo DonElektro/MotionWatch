@@ -74,12 +74,12 @@ def i18n_de_fill(page, key):
                         + ";</script></head>", 1)
 
 
-_render_page_639zzl = render_page
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zzl(out, active, page):                              # + 639zzl: the German the page does not have itself
+    return i18n_de_fill(out, (active, len(page), hash(page)))
 
 
-# wraps: render_page
-def render_page(page, active):                              # + 639zzl: the German the page does not have itself
-    return i18n_de_fill(_render_page_639zzl(page, active), (active, len(page), hash(page)))
+PAGE_FILTERS.append(_pf_639zzl)
 
 
 # ---- self-test ------------------------------------------------------------------------------------------------------------------------

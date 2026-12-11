@@ -363,13 +363,11 @@ def _kopf_ctl(inner, active):
 
 _KOPF_RE = re.compile(r'(<header\b.*?<span class="hdr-ctl)(">)(.*?)(</span>\s*</header>)', re.S)
 _KOPF_BADGES = re.compile(r'(?:\s*<span class="badge[^"]*"[^>]*>[^<]*</span>)+')
-_render_page_before_kopf = render_page
 
 
-# wraps: render_page
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_kopf(out, active, page):
     """+ 639t: the one header (fixed buttons, ☰ with the page's own buttons, the lists as chips) on every page with a header"""
-    out = _render_page_before_kopf(page, active)
     m = _KOPF_RE.search(out)
     if not m:
         return out
@@ -382,6 +380,9 @@ def render_page(page, active):
            + ";window.MWK_TX=" + json.dumps(kopf_tx(), ensure_ascii=False).replace("</", "<\\/") + ";</script>" + KOPF_JS)
     i = out.rfind("</body>")
     return out[:i] + tag + out[i:] if i >= 0 else out + tag
+
+
+PAGE_FILTERS.append(_pf_kopf)
 
 
 # ---- Pi window (Tkinter): the same buttons in the same order, the lists as chips ---------------------------------------------

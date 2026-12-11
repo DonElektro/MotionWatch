@@ -780,12 +780,9 @@ _SB_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_SB.items()}
 _SB_UI_KEYS = tuple(_HX_SB) + ("Saved.", "Saving …", "Cancel", "No connection to MoveEye.", "Homepage", "Own picture", "Replace",
                                "This picture cannot be read. Please choose a JPEG or PNG.", "The picture is too big (at most 25 MB).", "Unknown picture.")
 
-_render_page_639zzzzf = render_page
 
-
-# wraps: render_page
-def render_page(page, active):                               # + 639zzzzf: the German texts of the page and of the entry
-    out = _render_page_639zzzzf(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zzzzf(out, active, page):                               # + 639zzzzf: the German texts of the page and of the entry
     if 'id="hp-sbild"' in out:
         de_ = {k: _SB_DE[k] for k in ("Start page: pictures", "A · picture story (day to night)", "B · panorama and strip of pictures")}
         out = out.replace("</body>", "<script>Object.assign(I18N.de, " + json.dumps(de_, ensure_ascii=False) + ");" + SB_HP_JS + "</script></body>", 1)
@@ -793,6 +790,9 @@ def render_page(page, active):                               # + 639zzzzf: the G
         de_ = {k: DE.get(k, k) for k in _SB_UI_KEYS}
         out = out.replace("/*SBDE*/", "Object.assign(I18N.de, " + json.dumps(de_, ensure_ascii=False).replace("</", "<\\/") + ");", 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_639zzzzf)
 
 
 SB_UI_PAGE = r"""<!doctype html>

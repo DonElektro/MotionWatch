@@ -257,19 +257,18 @@ QR_MORE_ITEM = ('<a class="mi" href="/qr" id="m-qr"><i>▦</i><span><b id="m-qr-
                 'document.getElementById("m-qr-s").textContent=T("All addresses and links to scan and print");})();</script>\n  ')
 
 
-_render_page_before_qr = render_page
-
-
-# wraps: render_page
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_qr(out, active, page):
     """+ the QR helper (qrBtn / qrShow) on every page, and «QR codes» on the page «Mehr»"""
-    out = _render_page_before_qr(page, active)
     out = out.replace("</head>", qr_js() + "</head>", 1)
     if active == "more" and 'href="/qr"' not in out:
         i = out.find('<a class="mi" href="/tools">')
         if i >= 0:
             out = out[:i] + QR_MORE_ITEM + out[i:]
     return out
+
+
+PAGE_FILTERS.append(_pf_qr)
 
 
 # ---- web: the gallery /qr and the print page /qr/print --------------------------------------------------------------------

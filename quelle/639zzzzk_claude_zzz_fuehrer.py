@@ -953,12 +953,10 @@ def fue_show_js():
 
 
 # ---- rights, routes, every page ----------------------------------------------------------------------------------------------------
-_render_page_fue = render_page
 
 
-# wraps: render_page - the loader of the guide on every page (only the administrator, only with the cloud)
-def render_page(page, active):                               # + 639zzzzk_claude_zzz_fuehrer
-    out = _render_page_fue(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page - the loader of the guide on every page (only the administrator, only with the cloud)
+def _pf_fue(out, active, page):                               # + 639zzzzk_claude_zzz_fuehrer
     try:
         if "</body>" not in out or 'id="cgd-loader"' in out or 'id="cgd-show-js"' in out or not fue_may():
             return out
@@ -972,6 +970,9 @@ def render_page(page, active):                               # + 639zzzzk_claude
         return out
     i = out.rfind("</body>")
     return out[:i] + tag + out[i:]
+
+
+PAGE_FILTERS.append(_pf_fue)
 
 
 _smalltv_routes_fue = smalltv_routes

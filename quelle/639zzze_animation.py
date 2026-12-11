@@ -172,12 +172,8 @@ def anim_tx():
     return out
 
 
-_render_page_639zzze = render_page
-
-
-# wraps: render_page
-def render_page(page, active):                                 # + 639zzze: the animations and the CPU chip on the pages with tabs
-    out = _render_page_639zzze(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zzze(out, active, page):                                 # + 639zzze: the animations and the CPU chip on the pages with tabs
     if '<nav class="nav">' not in out or "</head>" not in out:
         return out
     out = out.replace("</head>", ANIM_CSS + "</head>", 1)
@@ -185,6 +181,9 @@ def render_page(page, active):                                 # + 639zzze: the 
     tag = ("<script>window.ANIM_TX=" + json.dumps(anim_tx(), ensure_ascii=False).replace("</", "<\\/") + ";window.ANIM_LIM="
            + json.dumps({"warn": list(CPU_WARN), "hot": list(CPU_HOT), "bwarn": BATT_WARN, "bhot": BATT_HOT}) + ";</script>" + ANIM_JS)
     return out[:i] + tag + out[i:] if i >= 0 else out + tag
+
+
+PAGE_FILTERS.append(_pf_639zzze)
 
 
 # ---- 5. history: new recordings slide in (the page asks every 15 s while it is seen; only «newest first», nothing selected) ------

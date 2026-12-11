@@ -553,19 +553,18 @@ except Exception as _e:
     print(f"639zzzzx help: {_e}")
 
 
-_render_page_before_uf = render_page
-
-
-# wraps: render_page
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_uf(out, active, page):
     """+ 639zzzzx: sub-pages as a window on every page with tabs (the script decides: Schutz, Verlauf, Einstellungen, Mehr)"""
-    out = _render_page_before_uf(page, active)
     if '<nav class="nav">' not in out or "</body>" not in out or "</head>" not in out:
         return out
     out = out.replace("</head>", UF_CSS + "</head>", 1)
     i = out.rfind("</body>")
     js = UF_JS.replace("/*FXTX*/{}", json.dumps(uf_tx(), ensure_ascii=False).replace("</", "<\\/"), 1)
     return out[:i] + js + out[i:]
+
+
+PAGE_FILTERS.append(_pf_uf)
 
 
 def _uf_selftest():

@@ -1040,12 +1040,10 @@ def smalltv_routes(app, reply, body):                      # + 639zzzzw_hp_selbs
 HS_MORE_ITEM = ('<a class="mi" href="/hp-selbst" id="m-hp-selbst"><i>🔄</i><span><b data-i18n="Homepage (host)">Homepage (host)</b>'
                 '<small data-i18n="Keeps the homepage up to date by itself">Keeps the homepage up to date by itself</small></span>'
                 '<span class="ar">›</span></a>\n  ')
-_render_page_hs = render_page
 
 
-# wraps: render_page
-def render_page(page, active):                              # + 639zzzzw_hp_selbst: the item under «Mehr» (administrator, host mode)
-    out = _render_page_hs(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_hs(out, active, page):                              # + 639zzzzw_hp_selbst: the item under «Mehr» (administrator, host mode)
     if active == "more" and hs_on() and 'href="/hp-selbst"' not in out and '<a class="mi" href="/tools">' in out:
         try:
             from flask import g as _g
@@ -1059,6 +1057,9 @@ def render_page(page, active):                              # + 639zzzzw_hp_selb
             out = out[:i] + HS_MORE_ITEM + out[i:]
             out = out.replace("/*MOREDE*/", de_ + "/*MOREDE*/", 1) if "/*MOREDE*/" in out else out.replace("</body>", "<script>" + de_ + "</script></body>", 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_hs)
 
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------

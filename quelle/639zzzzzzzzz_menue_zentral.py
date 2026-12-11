@@ -464,12 +464,10 @@ def smalltv_routes(app, reply, body):                      # + 639zzzzzzzzz: /ap
 MZ_OLD_PAGES = {"/blinki": "#s=z%3Ablinki", "/blinki/steuern": "#s=z%3Absteuern", "/claude": "#s=z%3Aclaude", "/claude/kosten": "#s=z%3Acloud",
                 "/homepage": "#s=z%3Ahomepage", "/hp-selbst": "#s=z%3Ahomepage", "/morse": "#s=sec%3AMorse%20%26%20radio", "/radio": "?setting=radio_volume",
                 "/nacht": "#s=sec%3ASimulator", "/sim": "#s=sec%3ASimulator"}
-_render_page_mz = render_page
 
 
-# wraps: render_page
-def render_page(page, active):                             # + 639zzzzzzzzz: the settings page gets the sub-sections and the cards
-    out = _render_page_mz(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_mz(out, active, page):                             # + 639zzzzzzzzz: the settings page gets the sub-sections and the cards
     if "</body>" not in out:
         return out
     if active in ("settings", "protect") and 'id="settings"' in out and "mz-js" not in out:
@@ -486,6 +484,9 @@ def render_page(page, active):                             # + 639zzzzzzzzz: the
             i = out.rfind("</body>")
             out = out[:i] + MZ_LINK_JS.replace("/*MZTO*/", MZ_OLD_PAGES[p], 1) + out[i:]
     return out
+
+
+PAGE_FILTERS.append(_pf_mz)
 
 
 # ---- the manual: one chapter «Einstellungen: alles an einem Ort» (de / en in HELP_PAGE, fr / it / rm in HELP_X) ----------------------

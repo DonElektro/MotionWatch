@@ -84,14 +84,15 @@ ERSTSTART_JS = r"""<script id="mw-queue">
 })();
 </script>"""
 
-_render_page_before_erststart = render_page
 
-
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_erststart(out, active, page):
     """+ 639zzs: every page has the queue «one thing at a time» (first in the body: the scripts of the page ask it)"""
-    out = _render_page_before_erststart(page, active)
     if 'id="mw-queue"' in out:
         return out
     i = out.find("<body")
     j = out.find(">", i) if i >= 0 else -1
     return out[:j + 1] + ERSTSTART_JS + out[j + 1:] if j >= 0 else out
+
+
+PAGE_FILTERS.append(_pf_erststart)

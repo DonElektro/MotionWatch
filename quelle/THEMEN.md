@@ -9,8 +9,8 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 349 | 2 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 25 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 349 | 3 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 26 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 16 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 40 | 15 |
@@ -62,7 +62,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 - `420_webzugang_aufnahmen.py` – Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme.
 - `450_web_gemeinsam.py` – Web: gemeinsames Aussehen (CSS), Bluetooth-Teil.
 - `500_web_seitenbau.py` – Web: App-Symbol, Seiten zusammensetzen.
-- `510_web_kopf_alarm.py` – Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript.
+- `510_web_kopf_alarm.py` – Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript. · Einstieg: render_page(), PAGE_FILTERS (spätere Teile hängen fn(html, active, page) an), i18n_loader(), HEADER_JS, ALERT_JS, COMMO…
 - `550_web_server.py` – Web: der Server (alle Adressen). · Einstieg: Routen `/api/seclogin`, `/api/trusted (POST)`, `/api/species (POST)` … (+223)
 - `552_smalltv.py` – Zusatz-Bildschirm GeekMagic SmallTV Ultra (Status, Alarmbild, Spiel-Anzeige, Nacht dunkel + rot, mehrere Bildschirme, Suche im Netz, virtueller Small… · Einstieg: Routen `/api/smalltv (POST)`, `/api/smalltv/img/<sid>.jpg`
 - `570_fenster.py` – Fenster auf dem Pi / PC (Tkinter).
@@ -82,6 +82,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 
 - `python3 werkzeuge/web_rauchtest.py --browser` (Gruppe kern) – Web-Rauchtest (alle Adressen ohne / mit Anmeldung, jede Seite im Browser)
 - `werkzeuge/deutsch_luecken_test.py` (Gruppe kern) – Deutsche Lücken (keine englischen Texte im deutschen Web, /messages übersetzt)
+- `werkzeuge/seiten_gleich_test.py` (Gruppe kern-5) – Seiten über PAGE_FILTERS (Phase 2, P8b, Teil 510): render_page nur in 510, keine neue Hülle (auch nicht in …_PY), jede Vorlage × Varianten…
 
 ## Thema web
 
@@ -242,6 +243,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/ruhemodus_test.py` (Gruppe kern-3) – «😴 Ruhemodus» (Teil 639zzzzzzzzzzr + 390 rest_tick): /api/rest 30 Min. / bis ich es beende / aus / ungültig, nur Administrator (Familie, oh…
 - `werkzeuge/controller_pi_test.py` (Gruppe kern-3) – «🎮 Game-Controller direkt am Pi» (Teil 639zzzzzzzzx): nachgestelltes evdev-Gerät (pty + struct input_event, /sys-Ordner mit Akku), echter L…
 - `werkzeuge/claude_vollbild_zurueck_test.py` (Gruppe kern-3) – Chat aus dem Vollbild zurück ins Fenster von «Mehr» (639zzzzk_claude_chat_seite, 639zzzzx, 4.66.0): Mehr → Chat im Fenster (Titel + rundes…
+- `werkzeuge/seiten_gleich_test.py` (Gruppe kern-5) – Seiten über PAGE_FILTERS (Phase 2, P8b, Teil 510): render_page nur in 510, keine neue Hülle (auch nicht in …_PY), jede Vorlage × Varianten…
 - `werkzeuge/tote_links_test.py` (Gruppe rechte) – Tote Links (Besitzer 29.11.2026): jede Adresse im Quelltext hat eine Seite, ?setting= / neu_ziele / Favoriten / Mehr-Stil-Zeilen zeigen auf…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe rechte-2) – Alle Untermenüs wie Radio (Besitzer 09.12.2026, Teil 639zzzzx MWFX), Teil 1: «Ganze Seite» – das Inventar aus der App gesammelt (Reiter + U…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe daten-2) – Alle Untermenüs wie Radio, Teil 2: «Von unten» für jedes Untermenü (Stil-Klasse, Symbol + Titel, rundes ×, Ebenen), Stichproben «Mitte» (Ha…

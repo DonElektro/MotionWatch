@@ -2518,12 +2518,10 @@ def _sk_tv_de():
 
 # 30.11.2026 (owner): not on Live any more - the block «Gehtest & Tipps» moved (Gehtest -> Einstellungen › Erkennung, Tipps -> «?»)
 _MS_ACTIVE = {"settings": "settings", "protect": "protect", "sim": "sim", "rec": "history", "cams": "cams"}
-_render_page_639zzzg = render_page
 
 
-# wraps: render_page
-def render_page(page, active):                                 # + 639zzzg: «Mehr-Stil» on Einstellungen, Schutz, Sim, Verlauf; the TV view under «Mehr»
-    out = _render_page_639zzzg(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zzzg(out, active, page):                                 # + 639zzzg: «Mehr-Stil» on Einstellungen, Schutz, Sim, Verlauf; the TV view under «Mehr»
     pg = _MS_ACTIVE.get(active)
     if pg == "history" and 'id="statcard"' not in out:
         pg = None                                              # the other pages of «Verlauf» (timeline, diary …) stay as they are
@@ -2540,6 +2538,9 @@ def render_page(page, active):                                 # + 639zzzg: «Me
         i = out.rfind("</body>")
         out = out[:i] + de + SK_TV_JS + out[i:]
     return out
+
+
+PAGE_FILTERS.append(_pf_639zzzg)
 
 
 def ms_selftest():

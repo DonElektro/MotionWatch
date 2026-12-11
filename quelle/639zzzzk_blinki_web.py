@@ -280,18 +280,18 @@ _bk_anchor = '  <a class="mi" href="/help">'
 if 'href="/blinki"' not in MORE_PAGE and MORE_PAGE.count(_bk_anchor) == 1:
     MORE_PAGE = MORE_PAGE.replace(_bk_anchor, BLINKI_MORE_ROW + _bk_anchor, 1)
 
-_render_page_blinki = render_page
 
-
-# wraps: render_page
-def render_page(page, active):                               # + 639zzzzk_blinki_web: German texts and the figure of the page /blinki
-    out = _render_page_blinki(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_blinki(out, active, page):                               # + 639zzzzk_blinki_web: German texts and the figure of the page /blinki
     if "/*BLINKIDE*/" in out:
         out = out.replace("/*BLINKIDE*/", "Object.assign(I18N.de, " + json.dumps(_BKFRAG_DE, ensure_ascii=False).replace("</", "<\\/") + ");\n"
                           + blinki_js("de"), 1)
     if "/*MWVOICE*/" in out:                                 # reading aloud on the phone: /blinki and /claude (MW_VOICE_JS, 639zzzzk_blinki_seite)
         out = out.replace("/*MWVOICE*/", MW_VOICE_JS, 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_blinki)
 
 
 # ---- the window (Tk): Mehr -> «💬 Blinki fragen» -----------------------------------------------------------------------------------

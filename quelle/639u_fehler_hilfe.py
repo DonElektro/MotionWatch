@@ -2433,14 +2433,14 @@ window.fxDeco = function (b, f) {
 };
 </script>"""
 
-_render_page_before_fx = render_page
 
-
-# wraps: render_page
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_fx(out, active, page):
     """+ 639u: fxDeco (button «Fix» / QR next to the problems of the self-check) on every page"""
-    out = _render_page_before_fx(page, active)
     return out.replace("</head>", FX_JS + "</head>", 1) if "</head>" in out else out
+
+
+PAGE_FILTERS.append(_pf_fx)
 
 
 # ---- picture «NO CAMERA FOUND»: the QR code at the top left (window, web live picture, TV) ----------------------------------

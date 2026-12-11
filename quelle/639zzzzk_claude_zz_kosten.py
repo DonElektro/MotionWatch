@@ -955,15 +955,15 @@ _CK_OK_CHIP = '<span class="badge grn" id="b-ok" hidden style="cursor:pointer">�
 if 'id="b-ck"' not in WEB_PAGE and WEB_PAGE.count(_CK_OK_CHIP) == 1 and WEB_PAGE.count("</body>") == 1:
     WEB_PAGE = WEB_PAGE.replace(_CK_OK_CHIP, _CK_OK_CHIP + "\n  " + CK_HEAD_CHIP, 1).replace("</body>", CK_HEAD_JS + "</body>", 1)
 
-_render_page_ck = render_page
 
-
-# wraps: render_page
-def render_page(page, active):                               # + 639zzzzk_claude_zz_kosten: German texts of the cost display
-    out = _render_page_ck(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_ck(out, active, page):                               # + 639zzzzk_claude_zz_kosten: German texts of the cost display
     if "/*CKDE*/" in out:
         out = out.replace("/*CKDE*/", "Object.assign(I18N.de, " + json.dumps(_CK_DE, ensure_ascii=False).replace("</", "<\\/") + ");", 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_ck)
 
 
 # ---- the window (Tk): Mehr → «💰 Cloud costs» opens the page in the browser ----------------------------------------------------------

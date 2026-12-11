@@ -148,18 +148,19 @@ def fbx_web_shot(fresh=True):
 
 
 # ---- the web page: one script for every page (dialog, info window, 💬 in the header, version number) -----------------
-_render_page_before_fbx = render_page
 
 
-# wraps: render_page
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_fbx(out, active, page):
     """+ the 💬 and «About MoveEye» on every page (not on guest pages)"""
-    out = _render_page_before_fbx(page, active)
     if active in ("guest", "info"):
         return out
     i = out.rfind("</body>")
     tag = '<script src="/fbx/ui.js?v=' + APP_VERSION + '" data-page="' + _fbx_esc(str(active)) + '" defer></script>'
     return out[:i] + tag + out[i:] if i >= 0 else out + tag
+
+
+PAGE_FILTERS.append(_pf_fbx)
 
 
 def _fbx_esc(s):

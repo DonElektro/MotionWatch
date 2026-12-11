@@ -1096,18 +1096,19 @@ def kq_head():
 
 
 _KQ_MARKS = ("kqBg(", "kqSmall(", "kqLocExtra(", "kqSearchUI(", "openstreetmap.org/?mlat=", "/*KQPAGE*/")
-_render_page_639zzq = render_page
 
 
-# wraps: render_page
-def render_page(page, active):                              # + 639zzq: the map script in <head> of the pages with a map
-    html = _render_page_639zzq(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zzq(html, active, page):                              # + 639zzq: the map script in <head> of the pages with a map
     if "</head>" in html and any(m in page for m in _KQ_MARKS) and "window.KQ =" not in html:
         try:
             html = html.replace("</head>", kq_head() + "</head>", 1)
         except Exception as e:
             log_event("sys", f"Offline map: script not added ({e.__class__.__name__})")
     return html
+
+
+PAGE_FILTERS.append(_pf_639zzq)
 
 
 # ---- the hooks in the pages (exactly once each; the self-test checks them) ----------------------------------------------------------

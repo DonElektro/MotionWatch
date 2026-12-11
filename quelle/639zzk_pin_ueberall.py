@@ -79,17 +79,18 @@ PIN_ASK_JS = r"""<script id="mw-pin-ask">
 </script>"""
 PIN_ASK_JS = PIN_ASK_JS.replace("/*PINTX*/{}", json.dumps({_k: list(_v) for _k, _v in _HX_PIN.items()}, ensure_ascii=False), 1)
 
-_render_page_before_pin = render_page
 
-
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_pin(out, active, page):
     """+ 639zzk: every page can ask for the PIN (before the other scripts run, so their requests go through it)"""
-    out = _render_page_before_pin(page, active)
     if 'id="mw-pin-ask"' in out:
         return out
     i = out.find("<body")
     j = out.find(">", i) if i >= 0 else -1
     return out[:j + 1] + PIN_ASK_JS + out[j + 1:] if j >= 0 else out + PIN_ASK_JS
+
+
+PAGE_FILTERS.append(_pf_pin)
 
 
 # ---- self-test ------------------------------------------------------------------------------------------------------------

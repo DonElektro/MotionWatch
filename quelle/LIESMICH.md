@@ -16,7 +16,9 @@ brechen dann ab. Welche Namen so überschrieben werden und welche Fassung am Sch
 `_<name>_base = <name>` über dem neuen `def` oder mit dem Kommentar `# wraps: <name>` auf der Zeile davor. Besser: die
 Logik direkt in die ursprüngliche Funktion schreiben (so wurden 2.98.18 apply_settings, health_check, set_cfg,
 text_choice_pairs, tools_state / tools_cfg und _tunea_autotune_base zusammengeführt; Gleichheit geprüft mit
-`werkzeuge/gleichheit_pruefen.py`). Einstellungs-Listen (TOGGLES, SLIDERS, TEXTS) nicht in späteren Teilen umbauen, sondern
+`werkzeuge/gleichheit_pruefen.py`). **Seiten** (Phase 2, P8b): `render_page` nie hüllen – ein späterer Teil hängt seine
+Änderung an die fertige Seite als `PAGE_FILTERS.append(fn)` an (Teil 510; `fn(html, active, page) -> html`, Aufruf in
+Teil-Reihenfolge; `werkzeuge/seiten_gleich_test.py` ist rot bei einer neuen Hülle). Einstellungs-Listen (TOGGLES, SLIDERS, TEXTS) nicht in späteren Teilen umbauen, sondern
 den Eintrag dort ändern, wo er steht.
 
 **Zusatzdatei** (ab dem Paket «MoveEye-Datei verkleinern», 31.10.2026): beim Bauen kommen die grossen Literale (ab 4 KB:

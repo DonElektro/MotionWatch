@@ -1161,16 +1161,15 @@ def vl_sym(out):
     return out[:i] + VL_SYM_JS.replace("/*VSTX*/{}", json.dumps(tx, ensure_ascii=False).replace("</", "<\\/"), 1) + out[i:]
 
 
-_render_page_vl = render_page
-
-
-# wraps: render_page
-def render_page(page, active):                               # + 639zzzzv: German texts of the reader, 📖 in the header
-    out = _render_page_vl(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_vl(out, active, page):                               # + 639zzzzv: German texts of the reader, 📖 in the header
     if "/*VLDE*/" in out:
         out = out.replace("/*VLDE*/{}", json.dumps(_VL_DE, ensure_ascii=False).replace("</", "<\\/"), 1)
         out = out.replace("/*VLPLAYER*/", VL_PLAYER_JS, 1)
     return vl_sym(out)
+
+
+PAGE_FILTERS.append(_pf_vl)
 
 
 # ---- the window (Tk): Mehr -> «📖 Vorlesen»: what is read on the loudspeaker, pause / stop, volume ---------------------------------

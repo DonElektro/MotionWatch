@@ -226,18 +226,17 @@ def rest_page_ok():
         return False
 
 
-_render_page_before_rest = render_page
-
-
-# wraps: render_page
-def render_page(page, active):
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_rest(out, active, page):
     """+ 639zzzzzzzzzzr: every page with the one header gets the 😴 button for ☰ «Allgemein» - only for the administrator"""
-    out = _render_page_before_rest(page, active)
     if 'class="hdr-ctl' not in out or 'id="mwr-js"' in out or not rest_page_ok():
         return out
     tag = ("<script>window.MWR_TX=" + json.dumps(rest_tx(), ensure_ascii=False).replace("</", "<\\/") + ";</script>" + RUHE_JS)
     i = out.rfind("</body>")
     return out[:i] + tag + out[i:] if i >= 0 else out + tag
+
+
+PAGE_FILTERS.append(_pf_rest)
 
 
 # ---- Pi window (Tkinter): ☰ «Allgemein» (639t) and a tap on FPS / CPU (570) ------------------------------------------------------

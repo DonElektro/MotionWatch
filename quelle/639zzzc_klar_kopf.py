@@ -76,17 +76,16 @@ def nav_html(active):                                          # + 639zzzc: the 
     return h_
 
 
-_render_page_639zzzc = render_page
-
-
-# wraps: render_page
-def render_page(page, active):                                 # + 639zzzc: the symbols and the header style on every page with tabs
-    out = _render_page_639zzzc(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zzzc(out, active, page):                                 # + 639zzzc: the symbols and the header style on every page with tabs
     if '<nav class="nav">' not in out or "</head>" not in out:
         return out
     out = out.replace("</head>", KLAR_KOPF_CSS + "</head>", 1)
     out = re.sub(r"(<body[^>]*>)", lambda m_: m_.group(1) + MWI_SPRITE_HTML, out, count=1)
     return re.sub(r'(<button class="sec ic" type="button" id="mwk-help" title="[^"]*">)\?</button>', lambda m_: m_.group(1) + MWI_HELP_SVG + "</button>", out, count=1)
+
+
+PAGE_FILTERS.append(_pf_639zzzc)
 
 
 # ---- the window (Tkinter): the same symbols as small pictures in the colour of the theme --------------------------------------------

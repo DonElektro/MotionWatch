@@ -763,15 +763,14 @@ def smalltv_routes(app, reply, body):                          # + 639zzzzk_clau
         return reply({"ok": True, "job": cc_job_view(j), "cid": j["cid"], "convs": cc_list(), "q": txt, "ans": keep})
 
 
-_render_page_ccz = render_page
-
-
-# wraps: render_page
-def render_page(page, active):                                 # + 639zzzzk_claude_zzzzz_zeigen: pictures and question cards on /claude
-    out = _render_page_ccz(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_ccz(out, active, page):                                 # + 639zzzzk_claude_zzzzz_zeigen: pictures and question cards on /claude
     if "/*CCZEIGEN*/" in out:
         out = out.replace("/*CCZEIGEN*/", CLAUDE_ZEIGEN_JS, 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_ccz)
 
 
 # ---- texts (Deutsch, Français, Italiano, Rumantsch) ---------------------------------------------------------------------------------

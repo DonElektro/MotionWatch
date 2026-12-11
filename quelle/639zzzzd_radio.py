@@ -1678,7 +1678,6 @@ if 'href="/radio"' not in MORE_PAGE and MORE_PAGE.count(_ra_anchor) == 1:
                                   'if (s && x && x.quiet) { const q = document.createElement("small"); q.style.cssText = "display:block;color:var(--yel)"; '
                                   'q.textContent = "🔇 " + t("While the radio plays: noise alarm and clap switch paused - the camera alarm works as usual"); s.after(q); } }).catch(() => {});\n/*ALERTS*/', 1)
 
-_render_page_radio = render_page
 
 
 # 📻 in the header (Besitzer): while the radio plays (MoveEye loudspeaker or «📱 dieser Browser»), left of ?; a tap = the radio page
@@ -1730,12 +1729,14 @@ def radio_sym(out):
     return out[:i] + js + out[i:]
 
 
-# wraps: render_page
-def render_page(page, active):                               # + 639zzzzd: the German texts of the radio page, 📻 in the header
-    out = _render_page_radio(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_radio(out, active, page):                               # + 639zzzzd: the German texts of the radio page, 📻 in the header
     if "/*RADIODE*/" in out:
         out = out.replace("/*RADIODE*/", "Object.assign(I18N.de, " + json.dumps(_RADIO_DE, ensure_ascii=False).replace("</", "<\\/") + ");", 1)
     return radio_sym(out)
+
+
+PAGE_FILTERS.append(_pf_radio)
 
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------

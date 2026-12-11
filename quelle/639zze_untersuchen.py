@@ -719,15 +719,16 @@ def unt_live_html():
 
 if "/*UNT*/" not in WEB_PAGE:
     WEB_PAGE = WEB_PAGE.replace("</body>", "<!--UNT-->/*UNT*/</body>", 1)
-_render_page_639zze = render_page
 
 
-# wraps: render_page
-def render_page(page, active):                              # + 639zze: the live page gets «🔍 Untersuchen»
-    out = _render_page_639zze(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_639zze(out, active, page):                              # + 639zze: the live page gets «🔍 Untersuchen»
     if "<!--UNT-->/*UNT*/" in out:
         out = out.replace("<!--UNT-->/*UNT*/", unt_live_html(), 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_639zze)
 
 
 _GUEST_UNT = "<style>" + "/*BIOCSS*/" + "</style><script>/*UNTG*/</script>"

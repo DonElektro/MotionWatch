@@ -551,15 +551,14 @@ def ccv_say_job(j, L, sid=None):                               # + 639zzzzk_clau
     return n
 
 
-_render_page_ccr = render_page
-
-
-# wraps: render_page
-def render_page(page, active):                                 # + 639zzzzk_claude_zzzzzz_roboter: pictures and cards at the robot
-    out = _render_page_ccr(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_ccr(out, active, page):                                 # + 639zzzzk_claude_zzzzzz_roboter: pictures and cards at the robot
     if "/*CCROBO*/" in out:
         out = out.replace("/*CCROBO*/", CLAUDE_ROBO_JS, 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_ccr)
 
 
 # ---- texts (Deutsch, Français, Italiano, Rumantsch) ---------------------------------------------------------------------------------

@@ -551,15 +551,14 @@ def cc_state():                                                # + 639zzzzk_clau
     return st
 
 
-_render_page_ccg = render_page
-
-
-# wraps: render_page
-def render_page(page, active):                                 # + 639zzzzk_claude_zz_gesicht: the face on /claude
-    out = _render_page_ccg(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_ccg(out, active, page):                                 # + 639zzzzk_claude_zz_gesicht: the face on /claude
     if "/*CCFACE*/" in out:
         out = out.replace("/*CCFACE*/", "Object.assign(I18N.de, " + json.dumps(_CCG_DE, ensure_ascii=False).replace("</", "<\\/") + ");\n" + CLAUDE_FACE_JS, 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_ccg)
 
 
 # ---- texts: (Deutsch, Français, Italiano, Rumantsch) -----------------------------------------------------------------------------

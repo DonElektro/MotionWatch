@@ -1963,12 +1963,9 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
 MORSE_MORE_ITEM = ('<a class="mi" href="/morse" id="m-morse"><i>📡</i><span><b data-i18n="Morse mode">Morse mode</b>'
                    '<small data-i18n="Send and read Morse code with light and sound">Send and read Morse code with light and sound</small></span><span class="ar">›</span></a>\n  ')
 
-_render_page_morse = render_page
 
-
-# wraps: render_page
-def render_page(page, active):                               # + 639zzz: the German texts of the Morse page, its item under «Mehr» (administrator)
-    out = _render_page_morse(page, active)
+# PAGE_FILTERS (P8b): früher Hülle um render_page
+def _pf_morse(out, active, page):                               # + 639zzz: the German texts of the Morse page, its item under «Mehr» (administrator)
     if "/*MORSEDE*/" in out:
         out = out.replace("/*MORSEDE*/", "Object.assign(I18N.de, " + json.dumps(_MORSE_DE, ensure_ascii=False).replace("</", "<\\/") + ");", 1)
     if active == "more" and 'href="/morse"' not in out and '<a class="mi" href="/tools">' in out:
@@ -1984,6 +1981,9 @@ def render_page(page, active):                               # + 639zzz: the Ger
             out = out[:i] + MORSE_MORE_ITEM + out[i:]     # 3.88: the German into the page's own list (before: a script at the end - too late, English)
             out = out.replace("/*MOREDE*/", de_ + "/*MOREDE*/", 1) if "/*MOREDE*/" in out else out.replace("</body>", "<script>" + de_ + "</script></body>", 1)
     return out
+
+
+PAGE_FILTERS.append(_pf_morse)
 
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------

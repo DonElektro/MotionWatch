@@ -59,6 +59,7 @@ _FELD = re.compile(r"^#@\s*(%s):\s*(.*)$" % "|".join(KOPF_FELDER))
 _ROUTE = re.compile(r"""@\w+\.route\(\s*["']([^"']+)["'](?:\s*,\s*methods\s*=\s*[\[(]([^\])]*)[\])])?""")
 _URLRULE = re.compile(r"""add_url_rule\(\s*["']([^"']+)["']""")
 _EINST_LISTEN = ("TOGGLES", "SLIDERS", "TEXTS")
+_ERWEITER_LISTEN = ("PAGE_FILTERS",)      # Phase 2: Listen, an die spätere Teile anhängen (statt Hüllen) - «(+N Teile ändern es)»
 _EINST_DICT = re.compile(r"^(CFG|DEFAULTS|FACTORY_CFG|_?[A-Z0-9_]*_DEF|_[A-Z0-9_]*_KEYS)$")
 _KEY = re.compile(r"^[a-z][a-z0-9_]{1,60}$")
 _WRAPS = re.compile(r"#\s*wraps:\s*([A-Za-z_][A-Za-z0-9_.]*)")
@@ -97,7 +98,7 @@ ABLAEUFE = [
     ("Web / Seiten", "Flask-App in `WebStream.start`; die Routen späterer Teile hängen sich über eigene Funktionen ein.", [
         ("Server, Anmeldung, die Routen", ["WebStream.start", "web_serve", "web_make_server"]),
         ("Seiten-Vorlagen", ["WEB_PAGE", "HELP_PAGE"]),
-        ("gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page", ["render_page", "COMMON_JS", "HEADER_JS", "ALERT_JS", "nav_html"]),
+        ("gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen)", ["render_page", "PAGE_FILTERS", "COMMON_JS", "HEADER_JS", "ALERT_JS", "nav_html"]),
         ("Unterseiten-Hülle «MWFX» (Mehr, Unterseiten)", ["UF_JS"]),
         ("Texte und Sprachen (Schlüssel = englischer Text)", ["tr", "DE", "TRX", "hx_register", "web_texts"]),
     ]),
@@ -330,6 +331,8 @@ def analyse(name, text):
                 obj, meth = nd.func.value.id, nd.func.attr
                 if obj in ("CFG", "DEFAULTS", "FACTORY_CFG") and meth == "setdefault" and nd.args:
                     einst(_str(nd.args[0]))
+                elif obj in _ERWEITER_LISTEN and meth in ("append", "insert", "extend") and obj not in a["konst"]:
+                    a["konst"].append(obj)
                 elif obj in _EINST_LISTEN and meth in ("append", "insert", "extend"):
                     for arg in nd.args:
                         for e in (arg.elts if isinstance(arg, (ast.List, ast.Tuple)) and not (len(arg.elts) > 1 and _str(arg.elts[0]) is not None
