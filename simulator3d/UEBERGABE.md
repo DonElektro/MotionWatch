@@ -1,8 +1,20 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 10.12.2026 · Version **3.96.0** · MoveEye **4.67.0** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 10.12.2026 · Version **3.97.0** · MoveEye **4.69.0** · Gehäuse **6.3.1** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.97.0 (real-werkstatt-mehrfach, 10.12.2026): mehrere Teile auswählen in der Werkstatt v6
+
+- `werkstatt_v6.gd`: `msel` (Auswahl, Reihenfolge), `nur_sel`, `toggle(id, keep)` (Antippen / Häkchen: dazu / weg; `keep` = zweites
+  Tippen des Doppeltipps), `add(id)` (Liste / pick: dazu, leer = leeren), `clear_sel()`, `set_nur()`, `set_group()`, `gruppen()`
+  (nur aus `gehaeuse_v6_beta_modell.json`: kleb_*, gruppe base / pan / tilt, druck; `UMSCHALT` nicht in den grossen Gruppen –
+  gleiche Regeln wie MoveEye `geh6_gruppen`), `frame_sel()`, `build_sel()` (Block «Auswahl» unter «Haube · Halterung»),
+  `info()` mit `msel`, `nur`, `blue`, `framed`, `gruppen`. `werkstatt.gd`: `_tap` / «click» = `v6.toggle`, `select` = `v6.add`,
+  Befehle `toggle`, `sel_clear`, `sel_only`, `sel_group`; «Ansicht zurücksetzen» rahmt bei «Nur Auswahl» die Auswahl.
+  Test: `werkzeuge/werkstatt_mehrfach_test.gd`. Gleich wie MoveEye 639wd (`#v6-ms`, `B.ms6`).
+- Daten (Gehäuse 6.3.1, Besitzer «Vor Schritt 3 einsortieren»): in `v6_beta.json` ist «Klebehalter einkleben» jetzt Schritt 3 (vor
+  X1206 + Pi), die folgenden Schritte rücken eins weiter (Haube 19, Halter hinten 20); `werkstatt_daten.gd` mit Gehäuse 6.3.1.
 
 ## NEU 3.96.0 (real-klebehalter, 10.12.2026): Klebehalter K1–K4 (Teile 38–41) im Werkstatt-Modell
 
