@@ -742,8 +742,12 @@ def teil_e(datei, ns, browser):
         except urllib.error.HTTPError as e_:
             c = e_.code
         ok(c == 403, f"  Audiodatei einlesen: nur der Administrator ({c})")
-        time.sleep(1.5)
-        logt = json.dumps(req("/api/log?limit=3000")[1], ensure_ascii=False)
+        t_ = time.time()                                   # wait for the log, not a fixed time (CI 11.12.2026: missing under load)
+        while True:
+            logt = json.dumps(req("/api/log?limit=3000")[1], ensure_ascii=False)
+            if ("key set" in logt and "GRUSS AN MOVEEYE 73" in logt) or time.time() - t_ > 30:
+                break
+            time.sleep(0.5)
         fotos = [x_ for x_ in (req("/api/recordings?kind=image&limit=100")[1] or {}).get("items", []) if x_.get("name", "").startswith("morse_")]
         side = json.dumps(fotos, ensure_ascii=False)
         ok(GEHEIM not in logt and "key set" in logt and "GRUSS AN MOVEEYE 73" in logt, "Protokoll: «key set», die Nachricht - nie der Schlüssel")

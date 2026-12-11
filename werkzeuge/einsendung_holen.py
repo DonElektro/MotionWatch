@@ -112,9 +112,13 @@ def grundlage(notiz):
         m = SHA_NACH_COMMIT.search(zeile)
         if m:
             return m.group(1)
-        for m in SHA_IRGENDWO.finditer(zeile):
-            if re.search(r"[a-f]", m.group(1)):
-                return m.group(1)
+        cand = [m.group(1) for m in SHA_IRGENDWO.finditer(zeile)]
+        for c in cand:
+            if re.search(r"[a-f]", c):
+                return c
+        for c in cand:                                     # 11.12.2026: a short sha can be digits only («4823091…» -
+            if len(c) >= 7 and not re.fullmatch(r"(19|20)\d{6}", c):   # E8 wobbled with the random sha); never a date 20261208
+                return c
     return ""
 
 

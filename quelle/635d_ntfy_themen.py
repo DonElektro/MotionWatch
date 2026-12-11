@@ -302,11 +302,37 @@ NT_CARD_JS = r"""
       if (!r.ok) return; const u = URL.createObjectURL(await r.blob()); const im = el("img"); im.src = u; im.alt = "QR"; box.appendChild(im);
     } catch (e) {}
   }
-  async function ntCard(d) {
-    const tgt = d.querySelector('.pxc[data-ch="ntfy"] .pxc-b'); if (!tgt || tgt.querySelector(".ntc")) return;
+  // 4.70.0 (Besitzer 10.12.2026): die Karte frischt sich auf, sobald Adresse / Themen geändert sind, und unter der Adresse
+  // steht eine Warnung, wenn das Thema fehlt (nur «https://server/» -> der Server lehnt mit 413 ab)
+  function ntSig(tgt) { return Array.from(tgt.querySelectorAll("input")).filter(i => !i.closest(".ntc")).map(i => i.type === "checkbox" ? (i.checked ? "1" : "0") : i.value.trim()).join("|"); }
+  function ntUrlWarn(tgt) {
+    const inp = Array.from(tgt.querySelectorAll("input")).find(i => !i.closest(".ntc") && /^\s*(https?|ntfy):\/\//i.test(i.value || i.placeholder || "") ) ||
+                tgt.querySelector("input[type=url], input[type=text]");
+    if (!inp) return;
+    let w = tgt.querySelector(".nt-warn"); const v = (inp.value || "").trim();
+    const bad = /^(https?|ntfy):\/\/[^\/\s]+\/?$/i.test(v);
+    if (!bad) { if (w) w.remove(); return; }
+    if (!w) { w = el("div", "px-note nt-warn"); w.style.color = "var(--warn, #e0a030)"; (inp.closest(".row") || inp).insertAdjacentElement("afterend", w); }
+    w.textContent = "⚠ " + t("The topic is missing: put your topic after the server, e.g. https://ntfy-me.com/my-topic");
+  }
+  let ntTimer = 0;
+  function ntWatch(d, tgt) {
+    if (tgt.dataset.ntWatch) return; tgt.dataset.ntWatch = "1";
+    const again = () => { clearTimeout(ntTimer); ntTimer = setTimeout(() => { const c = tgt.querySelector(".ntc");
+      if (c && c.dataset.sig !== ntSig(tgt)) { const open = c.open; c.remove(); ntCard(d, open); } }, 1500); };
+    tgt.addEventListener("input", e => { if (!e.target.closest(".ntc")) ntUrlWarn(tgt); });
+    tgt.addEventListener("change", e => { if (!e.target.closest(".ntc")) { ntUrlWarn(tgt); again(); } });
+  }
+  async function ntCard(d, wasOpen) {
+    const tgt = d.querySelector('.pxc[data-ch="ntfy"] .pxc-b'); if (!tgt) return;
+    ntWatch(d, tgt); ntUrlWarn(tgt);
+    const old = tgt.querySelector(".ntc");
+    if (old) { if (old.dataset.sig === ntSig(tgt)) return; wasOpen = old.open; old.remove(); }
     let P; try { const r = await fetch("/api/ntfythemen?lang=" + LANG, {cache: "no-store"}); if (!r.ok) return; P = await r.json(); } catch (e) { return; }
     if (!P || P.ok === false) return;
-    const c = el("details", "ntc"); c.id = "nt-card"; c.appendChild(el("summary", "", "📬 " + t("Subscribe topics")));
+    if (tgt.querySelector(".ntc")) return;                 // a second call came first
+    const c = el("details", "ntc"); c.id = "nt-card"; c.dataset.sig = ntSig(tgt); if (wasOpen) c.open = true;
+    c.appendChild(el("summary", "", "📬 " + t("Subscribe topics")));
     c.appendChild(el("div", "px-note", P.on ? t("Each kind of message has its own topic: subscribe to all of them in the ntfy app (tap «Open in the app» on the phone, or scan the QR code).")
       : t("The switch «Sort push messages by topic» is off: everything goes to the alarm topic.")));
     if (!P.ready) c.appendChild(el("div", "px-note", "⚠ " + t("First enter the ntfy address (server/topic).")));
@@ -336,6 +362,11 @@ NT_CARD_JS = r"""
 """
 
 _HX_NT = {
+    "The topic is missing: put your topic after the server, e.g. https://ntfy-me.com/my-topic": (
+        "Das Thema fehlt: dein Thema gehört hinten an den Server, z. B. https://ntfy-me.com/mein-thema",
+        "Le sujet manque : ton sujet va après le serveur, p. ex. https://ntfy-me.com/mon-sujet",
+        "Manca l’argomento: il tuo argomento va dopo il server, p. es. https://ntfy-me.com/mio-argomento",
+        "Il tema manca: tes tema vegn suenter il server, p. ex. https://ntfy-me.com/mes-tema"),
     "Sort push messages by topic (ntfy: Alarm, Info, Device, Claude)": (
         "Pushes nach Themen sortieren (ntfy: Alarm, Info, Gerät, Claude)", "Trier les notifications par sujet (ntfy : Alarme, Info, Appareil, Claude)",
         "Ordinare le notifiche per argomento (ntfy: Allarme, Info, Dispositivo, Claude)", "Zavrar ils avis push tenor tema (ntfy: Alarm, Info, Apparat, Claude)"),

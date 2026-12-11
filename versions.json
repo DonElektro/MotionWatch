@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-11 06:25",
+ "generated": "2026-12-11 07:36",
  "versions": [
+  {
+   "version": "4.70.0",
+   "file": "webcam_bewegung_4_70_0.py",
+   "url": "",
+   "sha256": "7ca4bb914cb1e9d8c6ce7df993ada9eb34787d494fcf0f747ceb84a468fff94b",
+   "date": "2026-12-11 07:36",
+   "notes": "Push: Karte «Themen abonnieren» frischt sich nach Änderungen selbst auf, Warnung wenn in der ntfy-Adresse das Thema",
+   "size": 3995426,
+   "sig": "8c98e8f45622e0e94bfa277987ed2689f15ec7c0d33ccd0608988454fa52ff9c524dfdd81cffaa60550bd32f0509f08d7cdd4e23d5d228ecc18109cfe1764908",
+   "data": {
+    "file": "moveeye_daten_4_70_0.zip",
+    "url": "",
+    "sha256": "5dd26ce14e6a32519829a4234351b1f6e01c276bd181c308c17dccb66ccf2cd0",
+    "size": 21733835,
+    "sig": "f7d4684b1b9be62da53446ff35a1d74fe6d89f23923db0d79ce50a5d2994362eb69142bf15e69fe4cbc133e2fd49369000328e8d356d59d900f11eaa304f3500"
+   }
+  },
   {
    "version": "4.69.0",
    "file": "webcam_bewegung_4_69_0.py",
