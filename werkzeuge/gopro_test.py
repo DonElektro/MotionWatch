@@ -128,6 +128,51 @@ def gopro_senden(port, sek=0):
     return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def lauscht(port):
+    """lauscht ein Prozess auf 127.0.0.1:<port> (TCP LISTEN)? Aus /proc/net/tcp gelesen, OHNE zu verbinden: der einfache
+    Empfänger (ffmpeg -listen 1) nimmt genau eine Verbindung an - ein Probe-Connect wäre für ihn schon «die GoPro»"""
+    for f in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            zeilen = open(f).read().splitlines()[1:]
+        except OSError:
+            continue
+        for z in zeilen:
+            t = z.split()
+            if len(t) > 3 and t[3] == "0A" and int(t[1].rsplit(":", 1)[1], 16) == port:
+                return True
+    return False
+
+
+def warte_port(port, sek=30):
+    """wartet, bis der Empfänger auf dem RTMP-Port lauscht: «läuft» heisst nur «Prozess lebt» – mediamtx öffnet seine
+    Ports unter Last erst Sekunden später, und ffmpeg (die nachgestellte GoPro) gibt bei «connection refused» sofort auf
+    (CI rot: «mediamtx: Strom kommt an (waiting)», 11.12.2026)"""
+    if not os.path.exists("/proc/net/tcp"):
+        time.sleep(2); return True                                  # (no /proc: as before)
+    t_ = time.time() + sek
+    while time.time() < t_:
+        if lauscht(port):
+            return True
+        time.sleep(0.2)
+    return False
+
+
+def gopro_starten(mw, port, art):
+    """die GoPro startet erst, wenn der Empfänger annimmt (wie die echte: sie wartet im Live-Menü auf den Server)"""
+    pruef(warte_port(port), "%s: Empfänger nimmt auf Port %s an" % (art, port))
+    return gopro_senden(port)
+
+
+def rx_diagnose(mw, tx, art):
+    rc = tx.poll() if tx is not None else None
+    print("    (Diagnose %s: Sender %s)" % (art, "läuft" if rc is None else "beendet, rc %s" % rc), flush=True)
+    try:
+        t_ = open(os.path.join(mw.tmp, "mw", "gopro", "rx.log"), errors="replace").read()[-1200:]
+        print(re.sub(r"gopro/[0-9a-f]{8}-[0-9a-f]{16}", "gopro/…", t_), flush=True)
+    except (OSError, AttributeError):
+        pass
+
+
 def stopp(p):
     if p is not None and p.poll() is None:
         p.terminate()
@@ -357,9 +402,11 @@ def lauf(datei, art, mtx, ns, hook_url, bilder, browser):
             code = e.code
         pruef(code == 401, "%s: /api/gopro ohne Anmeldung abgelehnt (%s)" % (art, code))
         # the GoPro starts
-        tx = gopro_senden(port_rx)
+        tx = gopro_starten(mw, port_rx, art)
         s, d = mw.warte(lambda s, d: d.get("zustand") == "streaming", 60)
         pruef(d.get("zustand") == "streaming", "%s: Strom kommt an (%s)" % (art, d.get("zustand")))
+        if d.get("zustand") != "streaming":
+            rx_diagnose(mw, tx, art)
         t_ = time.time() + 60; c = {}; mot = False
         while time.time() < t_:
             c = mw.cam()
@@ -418,9 +465,11 @@ def lauf(datei, art, mtx, ns, hook_url, bilder, browser):
         if browser and art == "ffmpeg":
             seite(mw, bilder, "abbruch")
         # again
-        tx = gopro_senden(port_rx)
+        tx = gopro_starten(mw, port_rx, art)
         s, d = mw.warte(lambda s, d: d.get("zustand") == "streaming", 60)
         pruef(d.get("zustand") == "streaming", "%s: Strom wieder da (%s)" % (art, d.get("zustand")))
+        if d.get("zustand") != "streaming":
+            rx_diagnose(mw, tx, art)
         stopp(tx); tx = None
         if art == "ffmpeg":
             # restart: the GoPro stays, stopped / started

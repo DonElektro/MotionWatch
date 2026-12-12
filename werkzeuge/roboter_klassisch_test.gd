@@ -190,17 +190,20 @@ func _process(_dt: float) -> bool:
 	if job.is_empty():
 		if jobs.is_empty():
 			return _end()
-		job = jobs.pop_front()
-		print("· " + str(job["name"]))
-		(job["do"] as Callable).call()
-		jt = 0.0
-		m = lab.model if lab != null else m
-		p0 = body().origin if m != null and m.built_ok else Vector3.ZERO
-		yaw0 = yaw() if m != null and m.built_ok else 0.0
-		last_max = 0.0
-		tipped = false
-		return false
+		_start_job()
 	return false
+
+
+func _start_job() -> void:
+	job = jobs.pop_front()
+	print("· " + str(job["name"]))
+	(job["do"] as Callable).call()
+	jt = 0.0
+	m = lab.model if lab != null else m
+	p0 = body().origin if m != null and m.built_ok else Vector3.ZERO
+	yaw0 = yaw() if m != null and m.built_ok else 0.0
+	last_max = 0.0
+	tipped = false
 
 
 func _physics_process(dt: float) -> bool:
@@ -215,6 +218,13 @@ func _physics_process(dt: float) -> bool:
 	if jt >= float(job["dauer"]):
 		(job["check"] as Callable).call()
 		job = {}
+		# the next job starts in THIS physics step, not in the next frame: in _process a slow computer ran 1 to 8 more physics
+		# steps of the old gait first (more physics steps per frame) - each run started the gait from another state, and the
+		# start peak of the servo load lay anywhere between 0.6 and 1.13 (CI red on main 11.12.2026, «pass … Last 1.13»).
+		# Physics steps are fixed (1/120 s), so from here on the run no longer depends on the frame rate. Opening a model stays
+		# in _process (it builds nodes).
+		if not jobs.is_empty() and not str(jobs[0]["name"]).ends_with("öffnen"):
+			_start_job()
 	return false
 
 

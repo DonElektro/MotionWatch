@@ -406,12 +406,26 @@ def neuer_reiter(ctx, url, warten=900):
     if h is None or h.is_closed():
         h = HALTER[id(ctx)] = ctx.new_page()
         h.goto(url.split("/", 3)[0] + "//" + url.split("/", 3)[2] + "/manifest.webmanifest?_roh=1")
+    # a tab of an earlier address that came too late (e.g. /sim/simulator3d.zip after its 30 s, a download that closes itself)
+    # would otherwise be taken by expect_page as THIS address - and be gone at the click (CI red 11.12.2026 on /info)
+    for alt in ctx.pages:
+        if alt is not h and not alt.is_closed():
+            try:
+                alt.close()
+            except Exception:
+                pass
+    pg = None
     try:
         with ctx.expect_page(timeout=30000) as pi:
             h.evaluate("u => { window.open(u, '_blank', 'noopener'); }", url)
         pg = pi.value
         pg.wait_for_load_state("domcontentloaded", timeout=30000)
     except Exception as e:
+        if pg is not None and not pg.is_closed():           # the tab that did not load must not stay open behind the next one
+            try:
+                pg.close()
+            except Exception:
+                pass
         return ctx.new_page(), "Fehler beim Öffnen: " + str(e).splitlines()[0][:120]
     pg.wait_for_timeout(warten)
     return pg, ""
@@ -423,6 +437,11 @@ def weg_klicken(pg, w):
     try:
         pg.mouse.click(w["x"], w["y"])
     except Exception as e:
+        # ohne Geschichte schliesst der Weg zurück den Reiter (window.close, z. B. «✕ Close» auf /info): unter Last ist der Reiter
+        # zu, bevor Playwright den Klick bestätigt hat -> «Target page … has been closed». Das ist der Erfolg, kein Fehler
+        # (CI rot 11.12.2026); nur wenn der Reiter noch offen ist, ging das Antippen wirklich nicht
+        if pg.is_closed():
+            return ""
         return "Antippen ging nicht: " + str(e).splitlines()[0][:100]
     for _i in range(30):
         try:
@@ -453,7 +472,14 @@ def browser_pruefen(base, seiten, proben, fehler, warn, zeigen):
                 pg.close()
                 continue
             try:
+                # the page builds its head after the load (a slow computer: seconds) - wait for the way back instead of reading
+                # once after a fixed time (CI / under load: «KEIN sichtbarer × … /settings» although it comes a moment later)
                 wege = pg.evaluate(FINDE_JS, [ZURUECK_RE, ""])
+                for _i in range(40):
+                    if wege or pfad.split("?")[0] == "/":
+                        break
+                    pg.wait_for_timeout(250)
+                    wege = pg.evaluate(FINDE_JS, [ZURUECK_RE, ""])
             except Exception as e:
                 warn.append("%s: %s" % (pfad, str(e).splitlines()[0][:100]))
                 pg.close()

@@ -227,6 +227,48 @@ def main():
                     pg.wait_for_timeout(150)
                 return s
 
+            def rahmen(pg):
+                return next((f for f in pg.frames if f != pg.main_frame and "fenster=1" in f.url), None)
+
+            def rahmen_zeilen(pg):
+                """die Zeilen der Seite im Rahmen, erst wenn die Liste still steht (sie kommt in Teilen: Zustand, Rechte – wie laden());
+                einmal gelesen kann eine Zeile gleich danach neu gebaut werden (CI rot 11.12.2026: Radio › ⚙ Einstellungen)"""
+                k0, same, rows = None, 0, []
+                for _ in range(30):
+                    try:
+                        fr_ = rahmen(pg)
+                        rows = fr_.evaluate(ROWS_JS) if fr_ else []
+                    except Exception:
+                        rows = []
+                    k = [x["key"] for x in rows]
+                    same = same + 1 if k == k0 else 0; k0 = k
+                    if same >= 3:
+                        break
+                    pg.wait_for_timeout(300)
+                return rows
+
+            def antippen(pg, get_doc, loc, key):
+                """die Zeile mit diesem Schlüssel markieren und antippen. Wird sie dazwischen neu gebaut (die Markierung ist weg),
+                noch einmal markieren - steht die markierte Zeile nach der Wartezeit noch da, ist sie wirklich nicht antippbar"""
+                err = None
+                for _v in range(3):
+                    doc = get_doc()
+                    try:
+                        if doc is None or not doc.evaluate(MARK_JS, [key]):
+                            return err or Exception("Zeile nicht mehr da")
+                        loc.locator("[data-umt]").first.click(timeout=6000)
+                        return None
+                    except Exception as e:
+                        err = e
+                    try:
+                        doc = get_doc()
+                        if doc is not None and doc.evaluate("() => !!document.querySelector('[data-umt]')"):
+                            return err                                  # still there and still not clickable: a real error
+                    except Exception:
+                        pass
+                    pg.wait_for_timeout(300)
+                return err
+
             def zu(pg):
                 s = shell(pg)
                 if not s:
@@ -310,21 +352,14 @@ def main():
                         # ---- 2. inside: the rows of a page in the frame open as a level of the same shell -------------------------
                         if ok and ebenen and s and s["inner"]:
                             fl = pg.frame_locator(".fx-win:not(.fx-park) > iframe").first
-                            fr_ = next((f for f in pg.frames if f != pg.main_frame and "fenster=1" in f.url), None)
-                            inner_rows = []
-                            try:
-                                inner_rows = fr_.evaluate(ROWS_JS) if fr_ else []
-                            except Exception:
-                                inner_rows = []
+                            inner_rows = rahmen_zeilen(pg)
                             for ir in inner_rows:
                                 if ir["blank"] or ir["dl"] or any(ir["t"].startswith(k) for k in AUSNAHMEN):
                                     continue
                                 wo2 = "%s › %s" % (wo, ir["t"][:36])
-                                try:
-                                    fr_ = next((f for f in pg.frames if f != pg.main_frame and "fenster=1" in f.url), None)
-                                    fr_.evaluate(MARK_JS, [ir["key"]])
-                                    fl.locator("[data-umt]").first.click(timeout=6000)
-                                except Exception as e:
+                                rahmen_zeilen(pg)                       # after the last level: the page in the frame settles again
+                                e = antippen(pg, lambda: rahmen(pg), fl, ir["key"])
+                                if e is not None:
                                     pruef(False, "%s: Zeile im Rahmen nicht antippbar (%s)" % (wo2, str(e)[:80])); break
                                 for _w in range(40):              # a level opens or the main page leaves (a jump)
                                     pg.wait_for_timeout(150)
