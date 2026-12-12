@@ -1,4 +1,14 @@
 #@ MoveEye – Teil 639zzz: «Morse-Modus» – einen Text als Morsezeichen senden (Licht, Relais, IR, Status-LED, Lautsprecher) und ein blinkendes Licht im Kamerabild lesen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: funk, programm
+#@ Einstieg: _639zzz_routes() (ROUTE_HOOKS: /api/morse (POST), /morse), _pf_morse() (PAGE_FILTERS), morse_on(), morse_outputs(), morse_plan(),
+#@    MorseKey, MorseRx
+#@ Überschreibt: AIDetector.detect (639zz), App._tk_more_bar (639zze), AudioMonitor._chunk (250), Hardware._lights (639zi), LensCheck.feed (060),
+#@    MotionWatch._eco (410), MotionWatch._lowlight_decide (639zzt), MotionWatch.foreground (639zzt), TamperGuard.feed (639zzt), batt_save_pace (105),
+#@    fog_twi_frame (411), is_armed (130), kopf_claims (162), led_frame (163a), lights_tick (639zzt), protect_label (135), protect_status (135),
+#@    walktest_draw (639zzp), web_disarms (135)
+#@ Startet: –
+#@ Tests: werkzeuge/funk_test.py, werkzeuge/morse_fenster_test.py, werkzeuge/morse_test.py, werkzeuge/nachtsicht_test.py, morse_selftest
+#@ Entscheide: Morse-Modus ab Werk aus, pausiert den Schutz für eine gewählte Zeit, nichts in den Einstellungen (Besitzer 12.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (12.11.2026, Schritt 1 von 2). Ab Werk aus; nichts ändert sich, bis der Administrator den Modus öffnet.
 #

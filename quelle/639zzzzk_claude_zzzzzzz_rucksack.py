@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzzzzzz_rucksack: «Chatten mit Claude» – Zugriff auf den GANZEN Digitalen Rucksack: lesen (auflisten, Dateien lesen, suchen – auch private Dateien und die anderer Benutzer, Packlisten) und Schreiben überall erst nach «✅ Ja» des Administrators auf einer Karte im Chat; löschen nie. Schalter «Zugriff auf ganzen Rucksack» (claude_pack_all, ab Werk an). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm, rucksack
+#@ Einstieg: _639zzzzk_claude_zzzzzzz_rucksack_routes() (ROUTE_HOOKS: /api/claude/rucksack (POST)), _pf_ccb() (PAGE_FILTERS), ccb_on(), ccb_parse(),
+#@    ccb_show()
+#@ Überschreibt: cc_call (639zzzzk_claude_zzzzzzz_profile), ccf_acts_note (639zzzzk_claude_zzzzz_zeigen), ccf_run_tool (639zzzzk_claude_zzzzz_zeigen),
+#@    ccf_tool_defs (639zzzzk_claude_zzzzz_zeigen), ccf_view (639zzzzk_claude_zzzzz_zeigen), ccl_pack_ok (639zzzzk_claude_zzzz_lesen)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_lesen_test.py, werkzeuge/claude_rucksack_test.py, werkzeuge/claude_steuern_test.py, werkzeuge/dateimanager_test.py,
+#@    werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest, ccb_selftest
+#@ Entscheide: Claude sieht den ganzen Rucksack, Schalter claude_pack_all ab Werk an, nur Administrator (Besitzer 08.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (08.12.2026, ✅): der Chat ist nur für den Administrator – Claude soll den ganzen Rucksack sehen.
 #  Schalter  claude_pack_all (ab Werk an; nur Administrator: USER_SETTINGS_DENY / APPKEY_DENY_KEYS). Gilt, wenn «📁 Rucksack lesen»

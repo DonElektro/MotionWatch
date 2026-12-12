@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzk_blinki_z_sprache: «Blinki fragen» Stufe 3 – Sprechen: Handy 🎙 gedrückt halten (Aufnahme im Browser → /api/ki/stt), am Gerät nur nach einem Auslöser (2× klatschen, Knopf am Gerät, QR-Karte) einen Satz zuhören, Antwort über den Lautsprecher. Spracherkennung offline mit whisper.cpp (feste Prüfsumme), Cloud möglich. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm, web
+#@ Einstieg: _639zzzzk_blinki_z_sprache_routes() (ROUTE_HOOKS: /api/ki/stt (POST), /api/ki/speech (POST)), blinki_listen(), blinki_clap_listens(),
+#@    blinki_stt_engine()
+#@ Überschreibt: SoundEvents.feed (250), blinki_state (639zzzzk_blinki_y_mehr), qrk_make_param (639zzp), qrk_what (639zzp)
+#@ Startet: –
+#@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Entscheide: Sprache Stufe 3, zuhören nur nach einem Auslöser, «2× klatschen» ab Werk aus (Besitzer 15.11.2026);
+#@    «läuft schon» ohne Popup (03.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026, Stufe 3; «Steuern mit Worten» gehört NICHT dazu):
 #  Handy     🎙 auf /blinki gedrückt halten: MediaRecorder (webm/opus oder mp4/aac) -> POST /api/ki/stt (höchstens 2 MB, 20 s) ->

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzk_blinki_y_mehr: «Blinki fragen» Stufe 2 – 🔥 Lagerfeuer-Geschichten (Kinder / Erwachsene, Orte vom eigenen Platz), 🦌 Naturführer (zu dem, was MoveEye gesehen hat), 🎤 Quizmaster (neue Fragen für die Spielecke, Teil 320). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm, web
+#@ Einstieg: _ra_639zzzzk_blinki_y_mehr() (ROLE_HOOKS), _639zzzzk_blinki_y_mehr_routes() (ROUTE_HOOKS: /api/ki/quiz (POST)), blinki_messages_more()
+#@ Überschreibt: blinki_ask (639zzzzk_blinki_y_cloud), blinki_job_view (639zzzzk_blinki_kern), blinki_state (639zzzzk_blinki_y_cloud)
+#@ Startet: –
+#@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Entscheide: Programmtext in einem Literal, Hauptdatei klein (Besitzer / Koordinator 15.11.2026)
 # ----------------------------------------------------------------------------
 # Geschichten   etwa 250 Wörter; «Kinder» (für Kinder-Benutzer immer): freundlich, nichts Gruseliges, keine Gewalt, gutes Ende;
 #               ein Wortfilter prüft den Text, solange er kommt - trifft er, bricht Blinki ab und sagt es freundlich.

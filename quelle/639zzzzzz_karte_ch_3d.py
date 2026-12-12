@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzz: «2D / 3D» auf der Schweizer Karte (/karte, «🗺 Schweiz») – Gelände in 3D wie auf der Bergtal-Karte (neigen, drehen, Relief); Höhen-Kacheln (terrarium) rechnet MoveEye selbst aus dem Paket «Höhendaten Schweiz» (/karte/dem/…, Zwischenspeicher mit Grenze), oder nimmt das Relief der Topo-Karte. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: karte, programm
+#@ Einstieg: _639zzzzzz_routes() (ROUTE_HOOKS: /karte/dem/<key>/<int:z>/<int:x>/<int:y>.png), kd_encode(), kd_decode(), kd_png()
+#@ Überschreibt: kq_page (639zzzzzwt)
+#@ Startet: –
+#@ Tests: werkzeuge/karte_3d_test.py, karte3d_selftest
+#@ Entscheide: Schweizer Karte in 3D, Schalter «2D | 3D» wie im Bergtal (Idee 42, Besitzer 28.11.2026)
 # ----------------------------------------------------------------------------
 # Idee 42 des Besitzers «Schweizer Karte in 3D» (28.11.2026):
 #   * Schalter «2D | 3D» oben links in der Karte, gleich wie im Bergtal (639zzzzzt, Klasse kq-sw); auf der Schweizer Karte

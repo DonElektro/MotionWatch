@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzz: Akku-Lücken Geekworm X1206 (Besitzer 21.11.2026) – Kälteschutz beim Laden (GPIO 16), «Trotzdem laden», Notladen unter 10 %, «Akku schonen» (80 %), gelernte Laufzeit, «Voll in …», Zyklen und Kapazität, Licht dimmen (Texte). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, web
+#@ Einstieg: _tcp_639zzzzz_akl() (TEXT_CHOICE_HOOKS), akl_release_nozip(), akl_now(), akl_load()
+#@ Überschreibt: App._build_section (639zzzzy), App._tk_extras (570), BatteryMonitor.ups_x12 (100), sx_routes (639zzzzp), ups_x12_own_block (100)
+#@ Startet: –
+#@ Tests: werkzeuge/x1206_test.py, akl_selftest, slp_selftest
+#@ Entscheide: MoveEye darf GPIO 16 schalten (nur dieser Teil); Kälteschutz beim Laden (Besitzer 21.11.2026)
 # ----------------------------------------------------------------------------
 # Entscheide Besitzer 21.11.2026 (Geekworm X1206 V2.0, 1S4P 21700, MAX17043 0x36, PLD GPIO 6, Laden GPIO 16):
 #   * MoveEye darf GPIO 16 SCHALTEN (nur dieser Teil): Laden aus = der Pegel «chg_off_level» (Geekworm, Seite «X1200 Hardware»:

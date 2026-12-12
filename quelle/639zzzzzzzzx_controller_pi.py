@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzzzzzx: «🎮 Game-Controller» – ein PS5-Controller (DualSense) per Bluetooth direkt am Pi (Besitzer 07.12.2026, Auftrag controller-pi): Kopf drehen, Kopf zur Mitte, Licht weiss, Infrarot, Foto, Video, Folgen, Patrouille – ohne Browser, Belegung frei einstellbar (Web + Fenster), Koppeln / Entkoppeln, Akku, Vibration, Lichtleiste. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, pi-claude, programm
+#@ Einstieg: _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(), padpi_map(),
+#@    padpi_set_map()
+#@ Überschreibt: App._build_section (639zzzzzzzzv), rest_tick (390)
+#@ Startet: –
+#@ Tests: werkzeuge/controller_pi_test.py, padpi_selftest
+#@ Entscheide: PS5-Controller direkt am Pi, Schutz kommt in keiner Aktion vor (Besitzer 07.12.2026, Auftrag controller-pi)
 # ----------------------------------------------------------------------------
 # * Lesen: /dev/input/eventN des Treibers hid-playstation (Linux, Gruppe «input»), ohne das Paket evdev: struct input_event direkt,
 #   select() mit Zeitlimit (1 s ohne Bewegung, 0.1 s während der Stick ausgelenkt ist) – ohne Controller nur ein Blick alle 3 s in

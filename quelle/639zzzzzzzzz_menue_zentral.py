@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzzzzz: Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten», Blinki / Claude / Führer / Cloud & Modell / Homepage / Morse & Funk / Fernzugriff / Simulator), klappbare Unterabschnitte «Name ▸» aus EINER Quelle (ui_gemeinsam.json «subs»), Kopf in drei Karten, «⚙ Einstellungen» an den alten Orten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set()
+#@ Überschreibt: web_schema (639c)
+#@ Startet: –
+#@ Tests: werkzeuge/videos_holen_test.py, mz_selftest
+#@ Entscheide: Alle Einstellungen zentral unter «Einstellungen», eine Stelle pro Einstellung (Besitzer 06.12.2026, Menü-Umbau Web)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (06.12.2026, Aufträge menue-umbau-web-2, Einstellungen zentral, Menüs übersichtlicher):
 #   * Die sichtbare Ordnung der Seite Einstellungen steht in 639zzzg (MS_PAGES «settings», Mehr-Stil) und gleich in

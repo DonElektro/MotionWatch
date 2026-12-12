@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzs: «Eins nach dem anderen» – eine gemeinsame Warteschlange im Browser für alles, was sich beim Öffnen einer Seite von selbst meldet (Einrichtung, «Neu in dieser Version», Rundgang, Banner «Platz einrichten», «Was war das?», Tipp des Tages). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: ERSTSTART_JS (window.MWQ: eine Meldung aufs Mal), _pf_erststart() (PAGE_FILTERS)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/erststart_test.py, werkzeuge/sicherheit_karte_test.py
+#@ Entscheide: Ruhigerer erster Start: immer nur eine Meldung aufs Mal (Besitzer 11.11.2026)
 # ----------------------------------------------------------------------------
 # Prüfung vom 11.11.2026 (Besitzer: ein ruhigerer erster Start). Vorher meldete sich jedes Teil für sich: «Neu in dieser
 # Version» nach 2,5 s (530), der Rundgang mit Blinki nach 1,8 s (516, schaute nur einmal, ob schon etwas offen ist), das

@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzw: «Demo beim Host» (--host-modus): die Demo auf dem Webspace des Besitzers (moveeye.kevlaschef.com/demo/) – Sperren (kein Netz nach aussen, keine Programme, keine Hardware, Dateien nur im eigenen Ordner), Pfad-Vorsilbe «/demo» (Server + kleines Skript in jeder Seite), Simulator über eine WebSocket-Leitung (/simtun). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: homepage, programm
+#@ Einstieg: host_mode_start(), host_after_settings(), host_sim_source(), HostSimSnap
+#@ Überschreibt: DemoSource.__init__ (210), DemoSource.set_fps (210), LoopRecorder._clean (420), SimLink.tick (350), WebStream._serve (550),
+#@    _servo_inhibit (072), ai_model_dirs (170), ai_model_download (170), bio_free_need (639zzd), games_install (340),
+#@    health_check (639zzzh_mikrofon_info), open_source (591), security_check (300), simwait_reason (639y), simwait_texts (639y)
+#@ Startet: –
+#@ Tests: werkzeuge/demo_start_test.py, werkzeuge/host_demo_test.py, werkzeuge/labor_feedback_test.py, werkzeuge/web_moveeye_test.py
+#@ Entscheide: Öffentliche Demo auf dem Webspace (Besitzer 15.11.2026); echtes MoveEye auf dem Host statt Demo (16.11.2026);
+#@    KI-Erkennung wieder dabei (18.11.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (15.11.2026, approved): a public demo of MoveEye on the web host behind the Basic Auth of the homepage.
 #   4.15.0 (Besitzer 16.11.2026): no longer a demo but a REAL MoveEye on the host - the web simulator of the homepage is its

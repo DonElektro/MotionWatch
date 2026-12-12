@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzk_claude_z_regeln: «Chatten mit Claude» – Regeln und Erinnerungen (Ordner «🤖 Claude/📏 Regeln» und «🤖 Claude/🧠 Erinnerungen» im Rucksack, jedem Chat im Systemtext mitgegeben, als Daten markiert) und die MoveEye-Beschreibung für Claude (Werkzeug moveeye_info, aus vorhandenen Quellen erzeugt, kommt mit jeder Version mit). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: ccm_on(), ccm_collect()
+#@ Überschreibt: cc_ask (639zzzzk_claude_werkzeuge), cc_call (639zzzzk_claude_y_internet), cc_delete (639zzzzk_claude_werkzeuge),
+#@    ccf_ensure (639zzzzk_claude_werkzeuge), ccf_run_tool (639zzzzk_claude_werkzeuge), ccf_tool_defs (639zzzzk_claude_y_internet),
+#@    ccf_view (639zzzzk_claude_y_internet)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_regeln_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest,
+#@    ccm_selftest
+#@ Entscheide: Ordner «📏 Regeln» und «🧠 Erinnerungen» gehen als Daten in jede Anfrage (Besitzer, Fragebogen 04.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 04.12.2026 23:40):
 #  Ablage     zwei Unterordner von «🤖 Claude» (Teil 639zzzzk_claude_werkzeuge): «📏 Regeln» und «🧠 Erinnerungen», je .md (auch .txt),

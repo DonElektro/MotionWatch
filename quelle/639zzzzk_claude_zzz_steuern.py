@@ -1,4 +1,14 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzz_steuern: «Chatten mit Claude» – Werkzeuge für MoveEye selbst: 📷 Kamerabild (nur auf ausdrückliche Frage), 🎞 Aufnahmen durchsuchen (Vorschaubilder nur mit Schalter, ab Werk aus), ⏰ Erinnerungen als Push, 📻 Radio, 🔦 MoveEye steuern über die Rechte-Liste von Blinki mit «So sei es». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _639zzzzk_claude_zzz_steuern_routes() (ROUTE_HOOKS: /api/claude/pin (POST)), ccs_act(), ccs_dt()
+#@ Überschreibt: cc_ask (639zzzzk_claude_zz_kosten), cc_call (639zzzzk_claude_z_regeln), cc_delete (639zzzzk_claude_z_regeln),
+#@    ccf_acts_note (639zzzzk_claude_werkzeuge), ccf_run_tool (639zzzzk_claude_z_regeln), ccf_tool_defs (639zzzzk_claude_z_regeln),
+#@    ccf_view (639zzzzk_claude_z_regeln)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_steuern_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest,
+#@    ccs_selftest
+#@ Entscheide: Kamerabild nur, wenn die aktuelle Nachricht des Administrators ausdrücklich danach fragt (Besitzer, Fragebogen 05.12.2026,
+#@    freigegeben 06.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 05.12.2026 17:10, Release-Stufen 18:22, Nacht-Regeln 21:55; freigegeben 06.12.2026):
 #  Kamera     camera_picture: das aktuelle Bild der Kopfkamera (blinki_cloud_image, höchstens 768 px, JPEG) als Bild im

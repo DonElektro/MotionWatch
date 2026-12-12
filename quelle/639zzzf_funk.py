@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzf: «Eigenes Protokoll (2 Töne)» des Besitzers im Morse-Modus (senden über den Lautsprecher, lesen über das Mikrofon, Schlüssel nur für den Administrator) und die Seite «📡 Handy-Funkgerät» (/morse/funk, dieselbe Seite als PWA in funk/). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: funk, programm
+#@ Einstieg: _639zzzf_routes() (ROUTE_HOOKS: /morse/funk, /morse/funk.html, /morse/audio.wav …), funk_on(), funk_v2_keys(), funk_wav_bytes(), FunkRx
+#@ Überschreibt: AudioMonitor._chunk (639zzz), morse_beep_chunks (639zzz), morse_do (639zzz), morse_end (639zzz), morse_plan (639zzz),
+#@    morse_state (639zzz)
+#@ Startet: –
+#@ Tests: werkzeuge/funk_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/stego_test.py, funk_selftest
+#@ Entscheide: Protokoll Bit für Bit wie die Seite «Morse-Funk» des Besitzers (14.11.2026); nur noch Schlüssel V2 (Besitzer 14.11.2026)
 # ----------------------------------------------------------------------------
 # Besitzer (14.11.2026): seine Seite «Morse-Funk» (Handy-Lautsprecher / Mikrofon über ein Handfunkgerät) soll mit MoveEye reden.
 # Sein Protokoll, Bit für Bit gleich wie seine Seite:

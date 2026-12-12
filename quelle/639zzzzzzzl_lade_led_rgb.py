@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzzzzl: RGB-Lade-LED (PCA9685 Kanal 8/9/10, frei wählbar) in der gemeinsamen Blinksprache – Akkustand als 1 Blitz alle 10 s (grün / gelb / orange / rot, Schwellen einstellbar), lädt = atmen, voll am Netz = grün 1 Min., Solar = türkis atmen, Netz ohne Akku = blau, Abschalten droht = rot schnell, zu heiss / Akku-Chip weg = rot/blau im Wechsel; «Akkustand zeigen auf …» (Taste «Alarm quittieren» ohne Alarm, eigene Taste, Klatschen, QR-Karte, Web / Fenster): 1–5 Blitze in der Akkufarbe; Nachtverhalten pro LED, Test-Knopf; Web, Fenster, Anleitung, Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: _tcp_639zzzzzzzl() (TEXT_CHOICE_HOOKS), cled_tap(), cled_channels()
+#@ Überschreibt: App._build_section (639zzzzzx), Hardware._lights (639zzz), clap_action (639zzzzzzw), led_button_event (639zzzzzzw),
+#@    led_routes (599c), qrk_exec (639zzzzzzw), qrk_make_param (639zzzzzzw), qrk_what (639zzzzzzw)
+#@ Startet: –
+#@ Tests: werkzeuge/led_blinksprache_test.py, blink_selftest
+#@ Entscheide: Gemeinsame Blinksprache beider LEDs, RGB-Lade-LED an PCA9685 (Besitzer 01.12.2026); «Akkustand zeigen» nicht über «Schutz» (01.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag Besitzer (01.12.2026, für das nächste MoveEye-Release):
 #   * gemeinsame Blinksprache beider LEDs (163a led_pat): dauernd = Zustand · atmen = etwas ist im Gang · 1 Blitz = Lebenszeichen

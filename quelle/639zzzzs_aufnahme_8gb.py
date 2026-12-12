@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzs: Aufnahmeordner ab Werk 8 GB (vorher 2 GB), höchstens die Hälfte des Laufwerks; einmal beim Update 2 GB -> 8 GB (Laufwerk ab 16 GB) mit Hinweis. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: rec8_migrate()
+#@ Überschreibt: news_seen (639zzzv), news_state (639zzzv)
+#@ Startet: –
+#@ Tests: werkzeuge/aufnahme_8gb_test.py
+#@ Entscheide: record_max_gb ab Werk 8.0, höchstens die Hälfte des Laufwerks; alter Standard 2.0 einmal auf 8.0 (Besitzer 21.11.2026)
 # ----------------------------------------------------------------------------
 # Besitzer 21.11.2026 (4.18.1, Karte 32 GB): record_max_gb ab Werk 8.0 (020). Schutz: 420 rec_limit_gb() - höchstens die Hälfte
 # des Laufwerks der Aufnahmen (das Aufräumen 410 und der Chip im Verlauf 430 nehmen diesen Wert; Einstellungen → Aufnahme sagt

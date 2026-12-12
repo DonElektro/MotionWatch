@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzk_claude_chat: «Chatten mit Claude» – ein normaler Chat mit dem Cloud-Dienst von Blinki (Adresse, Schlüssel, Format), getrennt von Blinki: ohne Werkzeuge, ohne MoveEye-Daten, mehrere Gespräche auf dem Gerät, nur Administrator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _ra_639zzzzk_claude_chat() (ROLE_HOOKS), _639zzzzk_claude_chat_routes() (ROUTE_HOOKS: /claude, /claude/voll, /claude/voll.webmanifest …),
+#@    _pf_cc() (PAGE_FILTERS), cc_call(), cc_ask(), cc_load()
+#@ Überschreibt: App._tk_more_bar (639zzzzk_blinki_zzz_steuern)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_chat_test.py, werkzeuge/claude_vollbild_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
+#@    bkfrag_selftest, bks_selftest, cc_selftest
+#@ Entscheide: «Chatten mit Claude» eigener Bereich unter Mehr, getrennt von Blinki, nur Cloud (Besitzer 03.12.2026);
+#@    Zeile in «Unterwegs» nach «Karte» (05.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (03.12.2026): «Chatten mit Claude» – eigener Bereich unter Mehr, getrennt von Blinki.
 #  Dienst     nur Cloud: Adresse, Schlüssel und Format von Blinki (639zzzzk_blinki_y_cloud: «Anthropic Messages» oder «OpenAI-

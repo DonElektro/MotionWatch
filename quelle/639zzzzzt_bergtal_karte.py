@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzzt: «⛰ Bergtal» auf der Offline-Karte (/karte, Schalter «Schweiz / Bergtal») – die Karte des Tals im Simulator wie die Landeskarte (Relief, Höhenlinien, 3D, alle Orte mit Symbolen, Wanderwege gelb / rot / blau, Bäche, Seen), geheime Orte erst nach dem Finden im Simulator, live MoveEye, Figur, Mover und Erkanntes, Touren mit Bergtal-Höhen, «Tour im Sim nachlaufen», Vorschläge; Paket als Release-Asset (Grösse + sha256). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: karte, programm
+#@ Einstieg: _639zzzzzt_routes() (ROUTE_HOOKS: /karte/berg/<key>/<path:fp>, /api/karte/berg (POST), /api/karte/berg/hoehe …), bk_key(),
+#@    bk_installed(), bk_in()
+#@ Überschreibt: kh_line (639zzx), kq_page (639zzzzo), kt_row (639zzx), simvals_take (639zb)
+#@ Startet: –
+#@ Tests: werkzeuge/bergkarte_test.gd, werkzeuge/bergkarte_test.py, werkzeuge/karte_vollbild_test.py, bergkarte_selftest
+#@ Entscheide: Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (21.11.2026, freigegeben):
 #   * Wo: /karte bekommt oben den Schalter «🗺 Schweiz | ⛰ Bergtal» (pro Browser gemerkt, mw-kq-welt; ?welt=berg|ch). Ohne

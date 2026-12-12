@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzzzzt_pi_claude: «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-Claude» (auftraege/ auf GitHub, ▶ Starten nur nach Klick, claude -p in der Entwickler-Kopie mit Budget, Ergebnis als Einsendung), in Einstellungen › System & Updates › Entwickler-Kopie (Web + Fenster, nur Administrator). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, pi-claude, programm
+#@ Einstieg: _ra_639zzzzzzzt_pi_claude() (ROLE_HOOKS), _639zzzzzzzt_pi_claude_routes() (ROUTE_HOOKS: /api/piclaude (POST)), pc_paths(),
+#@    pc_home_dirs(), pc_login_claude()
+#@ Überschreibt: App._build_section (639zzzzzzzt_entwickler_kopie), update_wait_reason (390)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_ordner_test.py, werkzeuge/dateimanager_test.py, werkzeuge/entwickler_kopie_test.py, werkzeuge/pi_claude_install_test.py,
+#@    werkzeuge/pi_claude_test.py, werkzeuge/rollen_gleich_test.py, dk_selftest, dm_selftest, pi_claude_selftest
+#@ Entscheide: Claude Code direkt auf dem Pi und Aufträge an den Pi-Claude (Besitzer 05.12.2026); Playwright und Git-Name auf dem Pi (09.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (05.12.2026, 4.45.0 «Weg A = Claude Code direkt auf dem Pi, Art 2» + Zusatz «Aufträge an den Pi-Claude»):
 #  Einrichten   Knopf «🤖 Claude Code einrichten» (nur Administrator, nur Pi / Linux, nicht auf dem Webspace): zeigt, ob `claude`

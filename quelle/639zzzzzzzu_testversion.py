@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzzzzu: «Testversion» – die Entwickler-Kopie (639zzzzzzzt) bauen und NEBEN dem echten MoveEye starten (eigener Port, eigene Datenkopie, ohne Hardware, Standbild vom echten MoveEye), oder «Auf Testversion wechseln» (echtes MoveEye pausiert ganz, die Testversion läuft an seiner Stelle mit Hardware; ein Wächter im echten MoveEye bringt es zurück). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: pi-claude, programm
+#@ Einstieg: _ra_639zzzzzzzu_testversion() (ROLE_HOOKS), _639zzzzzzzu_routes() (ROUTE_HOOKS: /api/testv_child (POST), /api/testversion (POST)),
+#@    testv_base(), testv_state_file(), testv_back_file(), TestvStill
+#@ Überschreibt: App._build_section (639zzzzzzzt_tailscale_zert), NetAuto.__init__ (160), autostart_check_boot (140), autostart_follow_version (140),
+#@    autostart_refresh (140), boot_hotspot (140), desktop_notice (140), helper_server_start (180), hotspot_switch_later (120), load_settings (639zb),
+#@    open_source (639zzzzzze), prepare_settings_file (010), storage_apply (420), tunnel_start (180)
+#@ Startet: _testv_child_loop
+#@ Tests: werkzeuge/rollen_gleich_test.py, werkzeuge/testversion_test.py, testv_selftest
+#@ Entscheide: Testversion neben dem echten MoveEye, ohne Hardware, Kamera als Standbild, Rückweg 10 Min. (Besitzer 05.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (05.12.2026, freigegeben; Nacht-Regeln: Standbild, Rückweg 10 Min.):
 #   Neben        Knopf «🧪 Testversion starten / stoppen» (Einstellungen › System & Updates › Entwickler-Kopie, nur Administrator, nur Linux mit

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzo: «📌 Eigene Orte» auf der Offline-Karte (/karte) – Orte mit Symbolen setzen, ziehen, bearbeiten, löschen (nur Admin / files_admin), gespeichert als Datei im Digitalen Rucksack («🗺️ Karte/Meine Orte.geojson», Fotos daneben); jede GPX-, KML- und GeoJSON-Datei im Rucksack erscheint als eigene Ebene (ein / aus pro Gerät, Admin blendet für alle aus), Export GPX / KML, Höhe aus dem Höhenpaket. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: karte, programm
+#@ Einstieg: _639zzzzo_routes() (ROUTE_HOOKS: /api/karte/orte (POST), /api/karte/orte/hoehe, /karte/orte/foto/<fid>.jpg …), eo_geojson(), eo_read(),
+#@    eo_is_own(), EOError
+#@ Überschreibt: kq_page (639zzx), tausch_page_html (639zzd)
+#@ Startet: –
+#@ Tests: werkzeuge/orte_test.py, eo_selftest
+#@ Entscheide: Eigene Orte auf /karte; alle angemeldeten Benutzer sehen sie; kein KMZ (Entscheide 15.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026), Vorschau freigegeben (Koordinator, 15.11.2026):
 #   * Auf /karte (639zzq) eine Symbolleiste «📌 Setzen» unten in der Karte: 🛖 Hütte, 🔥 Feuerstelle, 🚲 Velo, ⛺ Zelt, 🚗 Auto,

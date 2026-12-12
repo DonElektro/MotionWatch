@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzzz_lesen: «Chatten mit Claude» – Werkzeuge «nur lesen»: 📜 Protokoll / Alarme, 🌦 Almanach / Wetter, 🗺 Karte / Touren / Wanderzeit, 🩺 Selbstdiagnose, 📁 Rucksack «Für alle» (Liste, Text, PDF). Je ein Schalter unter ⚙️ Werkzeuge (ab Werk an). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: ccl_pack_ok(), ccl_file_text()
+#@ Überschreibt: cc_call (639zzzzk_claude_zzz_steuern), ccf_run_tool (639zzzzk_claude_zzz_steuern), ccf_tool_defs (639zzzzk_claude_zzz_steuern),
+#@    ccf_view (639zzzzk_claude_zzz_steuern)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_lesen_test.py, werkzeuge/claude_steuern_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
+#@    bkfrag_selftest, bks_selftest, ccl_selftest
+#@ Entscheide: Nur-lesen-Werkzeuge (Protokoll, Almanach …), Auftrag «2026-12-06_nur-lesen-werkzeuge» (freigegeben vom Besitzer)
 # ----------------------------------------------------------------------------
 # Auftrag «2026-12-06_nur-lesen-werkzeuge» (Koordinator, freigegeben von Elektro), gleiches Muster wie 639zzzzk_claude_zzz_steuern:
 #  Protokoll  log_read: Zeilen des Protokolls (log_lines, Teil 390; heute + Archiv-Tage, höchstens 31 Tage, 100 Zeilen) mit Zeitraum

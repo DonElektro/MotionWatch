@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzzzw: Modus «🥾 Wandern / Tour» – Tour starten / beenden, Kamerawahl, Zeitraffer und Ereignis-Clips je Kamera, GoPro-Aufnahme auf deren Karte (Hero 8 über Bluetooth, Open GoPro, Labs) und Abschnitte holen, Spur, Hand-Marken, Speicherwarnung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm, wandern
+#@ Einstieg: _639zzzzzzw_routes() (ROUTE_HOOKS: /wandern, /api/wandern (POST), /wandern/datei/<tid>/<path:p>), wandern_clap_listens(),
+#@    wandern_marke(), wandern_tk_dialog()
+#@ Überschreibt: ExtraCam._process (639zzi), clap_action (250), led_button_event (163a), mode_disarms (135), mode_set (130), mode_state (639zzzw),
+#@    qrk_exec (639zzp), qrk_make_param (639zzzzk_claude_sprache), qrk_what (639zzzzk_claude_sprache)
+#@ Startet: _wd_resume
+#@ Tests: werkzeuge/wandern_aufnahme_test.py, wandern_selftest
+#@ Entscheide: Modus «🥾 Wandern / Tour» neben «Eigene Einstellungen», ruhig wie «Transport / Ruhe», dazu Aufnahme (Besitzer, Fragebogen 29.11.2026)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (Fragebogen 29.11.2026, 12:08; Plan /home/claude/helfer/wandern/WANDERN_PLAN.md, Teil W1):
 #   * Neuer Modus «🥾 Wandern / Tour» in der Modus-Kachelreihe auf dem freien Platz neben «Eigene Einstellungen». Ruhig wie

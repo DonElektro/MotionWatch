@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzb: Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy, Telegram, Pushover, Web-Push) – damit er auch auf der Apple Watch steht (gespiegelte iOS-Mitteilungen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, push
+#@ Einstieg: push_live_label(), push_live_kind(), push_live_url()
+#@ Überschreibt: alx_base (066), alx_ntfy_actions (639zy), alx_telegram_markup (639zy)
+#@ Startet: –
+#@ Tests: werkzeuge/push_live_test.py, push_live_selftest
+#@ Entscheide: Knopf «📷 Live öffnen» auf Alarm-, Personen- und Bewegungs-Pushes; nie ein Passwort,
+#@    Schlüssel oder Token in der Adresse (Besitzer 14.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (14.11.2026): auf Alarm- / Personen- / Bewegungs-Pushes ein Knopf «📷 Live öffnen», der den Reiter Live
 # von MoveEye öffnet (Adresse «/» = main_tab_page("live"), Teil 550).

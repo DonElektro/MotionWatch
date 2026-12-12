@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzk_blinki_y_cloud: «Blinki fragen» – Cloud-Schalter (Stufe 2): Formate «OpenAI-kompatibel» und «Anthropic Messages», Schlüssel nur vom Administrator, geheim wie das Telegram-Token, Bilder nur mit Einzel-OK, ohne Netz zurück auf offline. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: blinki_scrub(), blinki_cloud_fmt(), blinki_cloud_err()
+#@ Überschreibt: blinki_answer (639zzzzk_blinki_kern), blinki_ask (639zzzzk_blinki_wissen), blinki_engine_for (639zzzzk_blinki_wissen),
+#@    blinki_state (639zzzzk_blinki_kern)
+#@ Startet: –
+#@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Entscheide: Blinki darf einen Cloud-Dienst fragen, kein fester Anbieter, Schlüssel nur vom Administrator (Besitzer 15.11.2026, Stufe 2)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026, Stufe 2): Blinki darf statt des Modells auf dem Gerät einen Cloud-Dienst fragen.
 #  Formate    generisch, kein fester Anbieter: «OpenAI-kompatibel» (POST <Adresse>/chat/completions, Authorization: Bearer;

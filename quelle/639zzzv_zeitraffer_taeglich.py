@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzv: Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fotos von gestern, verpasste Tage nachholen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: tld_migrate()
+#@ Überschreibt: Timelapse.update (220), news_seen (639zw), news_state (639zw)
+#@ Startet: –
+#@ Tests: werkzeuge/zeitraffer_taeglich_test.py, tld_selftest
+#@ Entscheide: Jeden Tag automatisch ein Zeitraffer-Video, ab Werk an, nach dem Update einmal auf allen Geräten an (Besitzer 14.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (14.11.2026): der Zeitraffer (Teil 220) macht jeden Tag von selbst ein Video, nicht nur auf Knopfdruck.
 #   * Schalter «Jeden Tag automatisch ein Video» (timelapse_daily) unter Einstellungen → Zeitraffer, ab Werk an; nach dem

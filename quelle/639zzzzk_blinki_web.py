@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzk_blinki_web: «Blinki fragen» – Seite /blinki (Chat mit Blinki als Gesicht, Text Stück für Stück, Vorlesen mit Piper), API /api/ki/…, Zeile unter Mehr → Übersicht, Rechte, Pi-Fenster (Mehr → «💬 Blinki fragen»). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm, web
+#@ Einstieg: _ra_639zzzzk_blinki_web() (ROLE_HOOKS), _639zzzzk_blinki_web_routes() (ROUTE_HOOKS: /blinki, /api/ki/state, /api/ki/job/<jid> …),
+#@    _pf_blinki() (PAGE_FILTERS), blinki_mode_ok(), blinki_page_state(), blinki_set()
+#@ Überschreibt: App._tk_more_bar (639zzzzd)
+#@ Startet: –
+#@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/ki_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Entscheide: Programmtext in einem Literal, Hauptdatei klein (Besitzer / Koordinator 15.11.2026)
 # ----------------------------------------------------------------------------
 # Seite     /blinki: oben Blinki (Figur aus Teil 589, MWBlinki.make) + Zustand (offline / pausiert / Modell fehlt), darunter die
 #           Arten als Chips (💬 Frag MoveEye, 🔧 Fehlersuche; Stufe 2 mehr), der Verlauf als Sprechblasen und unten das Eingabefeld.

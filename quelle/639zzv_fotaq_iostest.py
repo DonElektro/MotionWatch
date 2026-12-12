@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzv: «Queen – iPhone-Test»: Test-Varianten der Engine von «Flight of the Amazon Queen» für iPhone / iPad (Spieldaten in Stücken, kleine Funktionen), als eigener Eintrag nur für den Admin neben dem Spiel – ersetzt nichts. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele
+#@ Einstieg: fqt_dir(), fqt_pinned(), fqt_installed()
+#@ Überschreibt: fotaq_action (639zzn), fotaq_state (639zzn), games_file (639zzn)
+#@ Startet: –
+#@ Tests: fqt_selftest
+#@ Entscheide: «Test B» wird das Spiel (fotaq-2, Teil 639zzg, Besitzer 14.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (11.11.2026): «das Game Queen noch einmal reparieren … zerstückeln». Auf iPhone / iPad stürzt Safari
 # nach etwa einer Minute ab (3.70.2: Warnseite). Vermutete Ursachen, beide nie auf einem Gerät geprüft:

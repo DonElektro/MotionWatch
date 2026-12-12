@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzd: Daten – die Linien-Symbole des Kopfs für das Pi-Fenster (Alpha-Masken 20 × 20, erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, programm, web
+#@ Einstieg: MWI_TK (erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # Nicht von Hand ändern: python3 werkzeuge/symbole_tk.py
 MWI_TK = {
     "live": "eNpjYKAYsEibmEgzI4vwNn/5DwSf67jhQg6v/6/N9fHJXfv/hTVUKPL3JUMGZh0dZgbDKz/DwUJW/w7wMsR9+P//XSQD/7F/IJXcD59xMQh+f15Q8PIbHwPvqwdAM/v+RwLV/i9mYKj4b8bAEPu/CySWz8Bg+b+UgaH8vzkDQ9H/bgYG/iffVBj4vz/PL37xlYdB+eczkHuc/z/Ugtmh8ei/A9ji+N8fi9mZ9bSYOcs+/Y6CufnV/2druyese/H/pS3Cb00QvzVwo4SBDHoYkAkAvWZbdA==",

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzze: «🖼 Produktseite: Bilder» (Mehr → Homepage, neben dem Upload-Schlüssel; nur Administrator) – die Bilder der Gäste-Seite /info/ (Live-Bild im Handy, «Sieh selbst» Tag / Nacht, Zeitfenster damals / jetzt) durch eigene Fotos ersetzen: zuschneiden auf 16:9, WebP, ohne EXIF / GPS, Markierung mit Text, «Zurück zum Beispiel». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: homepage, programm
+#@ Einstieg: _639zzzze_routes() (ROUTE_HOOKS: /produktbilder, /api/produktbilder (POST), /api/produktbilder/bild/<slot> …),
+#@    _pf_639zzzze() (PAGE_FILTERS), pbild_dir(), pbild_meta(), pbild_apply()
+#@ Überschreibt: info_html (620)
+#@ Startet: –
+#@ Tests: werkzeuge/produktbilder_test.py, produktbilder_selftest
+#@ Entscheide: Eigene Fotos für die Bildplätze der Produktseite, nie im Repository (Wunsch Besitzer 11/2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (11/2026): auf der Produktseite stehen ruhige Beispielbilder (Teil 620, Bildplätze data-pb="…");
 # der Besitzer will später eigene Fotos nehmen. Hier:

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzm: ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von vorher zurück, keine zweite «Pi camera 0», Selbstheilung beim Start (Texte und Selbsttest; die Logik steht in 440, 340, 410, 210, 318). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: _HX_KAMDOPP, kamdopp_selftest (die Logik steht in 440, 340, 410, 210, 318)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: kamdopp_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Fehler des Besitzers (MoveEye 3.92.0, echter Pi 5, 14.11.2026): Simulator verbunden, dann getrennt. Danach unter
 # Einstellungen → Kameras: Karte 1 = die Hauptkamera «Pi camera 0» rot «fehlgeschlagen Camera __init__ sequence did not

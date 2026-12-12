@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzzwt: Offline-Pakete aus OpenStreetMap auf der Karte (/karte, Schweiz + Liechtenstein) – «💧 Trinkwasser» (Trinkwasser / kein Trinkwasser / unklar) und «🏕 Draussen» (Übernachten, Rast, Versorgung, Sicherheit, Unterwegs): eine Lade- und Ebenen-Logik für alle Pakete, Gruppen schaltbar, Cluster bei kleinem Zoom, Antippen = Info, «Nächstes Trinkwasser» / «Nächste Übernachtung» mit Distanz, Richtung und Linie; Paket als Release-Asset (Grösse + sha256). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: karte, programm
+#@ Einstieg: _639zzzzzwt_routes() (ROUTE_HOOKS: /karte/osm/<pk>/<key>/<path:fp>, /api/karte/osm (POST), /api/karte/osm/<pk>/naechstes), op_dir(),
+#@    op_dl_dir(), op_groups()
+#@ Überschreibt: kq_page (639zzzzzw)
+#@ Startet: –
+#@ Tests: werkzeuge/trinkwasser_test.py, osm_pakete_selftest
+#@ Entscheide: OSM-Pakete, Quelle nur OpenStreetMap, Laden nur der Administrator (Besitzer, Fragebogen 29.11.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 29.11.2026 01:51, erweitert 01:53 «gleich umsetzen»):
 #   * Quelle NUR OpenStreetMap (ODbL, «© OpenStreetMap-Mitwirkende» auf der Karte und in LIZENZEN.txt). Ein Bau-Werkzeug für

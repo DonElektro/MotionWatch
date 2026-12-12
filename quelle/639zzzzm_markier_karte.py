@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzm: «📍 Markier-Karte» (experimentell, ab Werk aus) – eine gedruckte Karte mit einem grossen ArUco-Marker vor die Kopf-Kamera halten: MoveEye piepst, folgt der Karte mit dem Kopf, und «Karte kurz umdrehen und wieder zeigen» speichert die Kopfstellung als Teach-in-Punkt «Punkt 1», «Punkt 2» … (mit geschätztem Abstand, gleich in der Runde). Nur bei Schutz «Aus», nur Marker dieses Geräts. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, karte, programm, rechte
+#@ Einstieg: _639zzzzm_routes() (ROUTE_HOOKS: /api/mk (POST), /karten/markier), mk_detector(), mk_cards(), mk_card_by_mid(), MkDetector
+#@ Überschreibt: kopf_claims (639zzz), kopf_track_blocked (162), qrk_seen (639zzp), teach_edit (076), teach_list (076), walktest_draw (639zzz)
+#@ Startet: –
+#@ Tests: werkzeuge/markier_karte_test.py, mk_selftest
+#@ Entscheide: Markier-Karte = ArUco-Marker + freiwilliger QR-Code, nur bei Schutz «Aus», schaltet nie etwas aus (Besitzer 15.11.2026)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (15.11.2026, nach Vorschau, Messung und Simulator-Test auf dem Zweig mw-markier-karte):
 #   * Karte = ArUco-Marker (Wörterbuch 4×4_50) mit einer Nummer aus MK_IDS (40–49, fest für dieses Gerät, höchstens 10 Karten) +

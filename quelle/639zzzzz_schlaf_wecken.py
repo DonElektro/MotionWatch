@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzz: Schlafen und Wecken mit der Uhr des Pi 5 (RTC-Weckalarm, Besitzer 21.11.2026) – feste Zeiten, nach der Sonne, nur bei leerem Akku, einmal «Schlafen bis …»; nur Admin. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: _tcp_639zzzzz_slp() (TEXT_CHOICE_HOOKS), slp_now(), slp_window(), slp_next()
+#@ Überschreibt: App._build_section (639zzzzz_akku_luecken), set_text (639zz), sx_routes (639zzzzz_akku_luecken)
+#@ Startet: –
+#@ Tests: werkzeuge/x1206_test.py, akl_selftest, slp_selftest
+#@ Entscheide: Schlafen und Wecken über den RTC-Weckalarm des Pi 5, nur Administrator (Besitzer 21.11.2026)
 # ----------------------------------------------------------------------------
 # Entscheide Besitzer 21.11.2026:
 #   * Schlafen = Weckzeit in /sys/class/rtc/rtc0/wakealarm (Sekunden seit 1970, UTC; als root direkt, sonst «sudo -n»), dann

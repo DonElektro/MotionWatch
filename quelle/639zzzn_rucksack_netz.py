@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzn: «Digitaler Rucksack» im Netzwerk – Freigabe «rucksack» über SMB (Samba) für Windows, Mac und iPhone: Schalter nur für den Admin (ab Werk aus), eigenes Passwort, Samba auf Wunsch einmal installieren, eigene Datei /etc/samba/moveeye.conf, Abgleich Netzwerk ↔ Rucksack mit den Regeln des Rucksacks. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, rucksack
+#@ Einstieg: _639zzzn_routes() (ROUTE_HOOKS: /api/tausch/smb (POST)), smb_sys(), smb_lan(), smb_tr()
+#@ Überschreibt: App._build_section (639zzp), tausch_list (639zzd)
+#@ Startet: –
+#@ Tests: werkzeuge/rucksack_smb_test.py, rucksack_smb_selftest
+#@ Entscheide: Rucksack im Netzwerk freigeben (SMB), ab Werk aus, nur der Administrator; das Passwort speichert MoveEye nie (Besitzer 14.11.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (14.11.2026): den Digitalen Rucksack im Netzwerk freigeben (SMB), lesen und schreiben.
 #   * Schalter «Im Netzwerk freigeben (Windows/Mac/iPhone)» in Einstellungen → System & Updates → Digitaler Rucksack, nur der Admin

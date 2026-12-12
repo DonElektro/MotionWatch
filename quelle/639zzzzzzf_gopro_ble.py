@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzzf: GoPro Hero 9 und neuer über Bluetooth (Open GoPro) – Suche, Koppeln, ein / aus, wach halten, Akku, Livestream (RTMP an MoveEye), Kamera-WLAN, Heim-WLAN mit COHN (Hero 12+), Wiederverbinden. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, wandern
+#@ Einstieg: gpb_bleak(), gopro_ble_client(), gopro_ble_scan(), GpbError, GpbAssembler
+#@ Überschreibt: App._tk_more_bar (639zzzzv_vorlesen), _rx_paths (639zzzzzze), sx_routes (639zzzzzzd)
+#@ Startet: –
+#@ Tests: werkzeuge/gopro_ble_test.py, werkzeuge/gopro_hero8_test.py, gopro_ble_selftest
+#@ Entscheide: Open GoPro über Bluetooth, Komplettpaket GoPro #44 (Besitzer 28.11.2026)
 # ----------------------------------------------------------------------------
 # Freigabe Besitzer 28.11.2026 19:24 (Fragebogen GoPro #44, Komplettpaket), gemeinsame Schnittstelle: Helfer-Datei
 # gopro_schnittstelle.md (G1 Kern «mw-gopro-kern», G2 dieser Teil, G3 Hero 8 über Bluetooth).

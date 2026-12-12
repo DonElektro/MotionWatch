@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzzzzp: «PDF lesen einrichten» – pdftotext (Paket poppler-utils) für Claude (Rucksack-Ordner «🤖 Claude») und das Vorlesen: Zeile in der Selbstdiagnose, Knopf im Chat und in der Selbstdiagnose (nur Administrator), einmal nach einem Update still im Hintergrund versuchen; auf dem Host (Webspace) nur eine Meldung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, medien, programm
+#@ Einstieg: _ra_639zzzzzzzp_pdf_einrichten() (ROLE_HOOKS), _639zzzzzzzp_routes() (ROUTE_HOOKS: /api/pdf_tools (POST)), pdf_which(),
+#@    pdf_missing_note()
+#@ Überschreibt: cc_state (639zzzzk_claude_zzzzzzz_profile), health_check (639zzzzw_host_demo)
+#@ Startet: –
+#@ Tests: werkzeuge/pdf_einrichten_test.py, werkzeuge/rollen_gleich_test.py, pdf_selftest
+#@ Entscheide: pdftotext (poppler-utils) selbst installieren, damit Claude PDFs im Rucksack lesen kann (Besitzer 03.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (03.12.2026, kleiner Fix, freigegeben): Claude soll PDFs im Rucksack-Ordner lesen können; dafür braucht der
 # Pi «pdftotext» (poppler-utils). MoveEye installiert es selbst, auf demselben Weg wie den Wärmebild-Treiber (Teil 639zzzzzx):

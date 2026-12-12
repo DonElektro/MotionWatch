@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzy: «Digitaler Rucksack» – neuer Name des Bereichs «Datentausch» (nur die Anzeige), Prüfung im Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rucksack
+#@ Einstieg: rucksack_alt_in(), rucksack_alt_source()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/mehrstil_test.py, werkzeuge/rucksack_test.py, rucksack_selftest
+#@ Entscheide: «Datentausch» heisst «Digitaler Rucksack» – nur was man liest; Adressen, Schlüssel und Rechte bleiben (Besitzer 12.11.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (12.11.2026): der Bereich «📁 Datentausch» heisst ab jetzt «Digitaler Rucksack»
 # (de «Digitaler Rucksack» / «im Digitalen Rucksack», en «Digital backpack», fr «Sac à dos numérique», it «Zaino digitale»,

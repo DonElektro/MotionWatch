@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 640: Start: Befehlszeile, Selbsttest, Programmstart. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: Block «if __name__ == "__main__"»: Befehlszeile (argparse: --headless, --self-test, --make-manifest …), Selbsttest, Programmstart
+#@ Überschreibt: –
+#@ Startet: clock_guard_loop, outbox_loop, guard_watch_loop, testopt_nightly_loop, tunnel_start, rtsp_watch, watchdog_loop, demo_start_arm, WATCH.run
+#@ Tests: werkzeuge/host_demo_test.py, werkzeuge/markier_karte_test.py
+#@ Entscheide: –
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cam", type=int, default=None, help="USB camera number (same as --source usb:N)")

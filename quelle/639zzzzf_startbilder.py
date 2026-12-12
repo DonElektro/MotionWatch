@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzf: «🏞 Startseite: Bilder» (Karte «Homepage», nur Administrator) – eigene Fotos für die öffentliche Startseite (index.html auf dem Webspace): Variante A «Bildgeschichte» oder B «Panorama + Bildleiste», Fokuspunkt, EXIF / GPS weg, Bilder nur auf dem Gerät, hochgeladen als Startbilder/… mit dem Schalter «Startseite». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: homepage, programm
+#@ Einstieg: _639zzzzf_routes() (ROUTE_HOOKS: /startbilder, /startbilder/vorschau, /api/startbilder (POST) …), _pf_639zzzzf() (PAGE_FILTERS),
+#@    sb_dir(), sb_meta(), sb_make()
+#@ Überschreibt: _hp_ours (639zzzh_homepage), hp_action (639zzzh_homepage), hp_fixed_items (639zzzh_homepage), hp_part (639zzzh_homepage),
+#@    hp_status (639zzzh_homepage)
+#@ Startet: –
+#@ Tests: werkzeuge/startbilder_test.py, startbilder_selftest
+#@ Entscheide: Eigene Fotos für die Startseite des Webspace, nie im Repository und nie in einem Paket (Besitzer 15.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026, freigegeben): die Startseite des Webspace (639zzzh, index.html) mit eigenen Fotos.
 #   * SB_SLOTS: die Bildplätze. «titel» gilt für beide Varianten (grosses Titelbild mit «MoveEye», in A zugleich Kapitel 1

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzw: «🔥 Glut-Wächter» – Feuerstelle einmal merken (Kopf + heisser Bereich im Wärmebild), «Ist das Feuer aus?» (Kopf dreht hin, ein paar Wärmebilder, höchste Temperatur der Feuerstelle), Nachtwache «Feuer überwachen» (wieder heiss / neuer heisser Punkt daneben → leiser steigender Ton + Push). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: _639zzzw_routes() (ROUTE_HOOKS: /api/glut (POST), /api/glut/bild.jpg), glut_taught(), glut_transport(), glut_alarm_busy()
+#@ Überschreibt: App._build_section (639zzzt), ThermalCam.overlay (230), ThermalCam.wanted (639zzi), mode_state (130), mode_tick (130)
+#@ Startet: –
+#@ Tests: werkzeuge/glut_test.py, glut_selftest
+#@ Entscheide: Glutwächter: Feuerstelle merken und prüfen «Ist das Feuer aus?» (Besitzer 14.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (14.11.2026, freigegeben):
 #  Merken      «Feuerstelle merken» (Schutz → Modus, sichtbar bei Camping / Lagerfeuer oder wenn die Wache läuft; Pi-Fenster im

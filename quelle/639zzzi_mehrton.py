@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzi: «Mehrton» (MFSK) als dritter Weg neben Morse und «Eigenes Protokoll (2 Töne)» – nur über den Ton: Vorlagen 4 / 8 / 16 Töne und ein Baukasten, Rahmen (Vorspann, Kopf, Nutzdaten, CRC-16), Fehlerkorrektur aus / leicht / stark (Faltungscode K=7 mit Viterbi, weiche Entscheidungen, Verschachtelung), Schlüssel wie V2 auf Bytes; dieselbe Rechnung auf der Seite «Handy-Funkgerät» (Block MFSK in FUNK_PAGE). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: mfsk_clean(), MfskDet, MfskRx
+#@ Überschreibt: AudioMonitor._chunk (639zzzf), funk_audio_read (639zzzf), funk_wav_bytes (639zzzf), morse_beep_chunks (639zzzf), morse_do (639zzzf),
+#@    morse_plan (639zzzf), morse_state (639zzzf)
+#@ Startet: –
+#@ Tests: werkzeuge/favoriten_test.py, werkzeuge/funk_test.py, werkzeuge/schliessen_alle_test.py, fav_selftest, mfsk_selftest
+#@ Entscheide: Mehrton als neue Art neben Morse und dem eigenen Protokoll, Bit für Bit gleich wie die Seite (Besitzer 14.11.2026)
 # ----------------------------------------------------------------------------
 # Besitzer (14.11.2026): Mehrton als neue Art neben Morse und dem eigenen Protokoll, auf der Seite und in MoveEye (nur Ton).
 # Spezifikation (Bit für Bit gleich in der Seite, geprüft von werkzeuge/funk_test.py Teil M, Testvektoren MFSK_VEKTOREN):

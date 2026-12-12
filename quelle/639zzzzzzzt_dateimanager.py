@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzzzzt: Dateimanager im Digitalen Rucksack – Auswählen (Antippen, am PC Shift / Strg) mit Leiste unten (Verschieben, Kopieren, Umbenennen, Löschen, «Für alle ⇄ Nur ich», Auswahl als ZIP), Ordner umbenennen / verschieben (mit Inhalt, Unterordner überall), Ziehen & Ablegen am PC, Papierkorb 30 Tage, Rückgängig, Datei-Info, Speicher. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rechte
+#@ Einstieg: _639zzzzzzzt_dateimanager_routes() (ROUTE_HOOKS: /tausch/zip/<tok>), dm_trash_file()
+#@ Überschreibt: tausch_delete (639zzzzv_vorlesen), tausch_list (639zzzzk_claude_werkzeuge), tausch_mkdir (639zzzzk_claude_werkzeuge),
+#@    tausch_page_html (639zzzzv_vorlesen), tausch_rmdir (639zzzzk_claude_werkzeuge), tausch_usage (639zzc)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_ordner_test.py, werkzeuge/dateimanager_test.py, werkzeuge/entwickler_kopie_test.py, werkzeuge/schliessen_alle_test.py,
+#@    dk_selftest, dm_selftest
+#@ Entscheide: Auswahlmodus und Ordner im Rucksack wie ein Dateimanager (Besitzer, Fragebogen 05.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 05.12.2026 19:35, bestätigt):
 #   * Auswahlmodus: Kacheln / Zeilen antippen (Knopf «☑ Auswählen», lange drücken, am PC auch Strg / ⌘ und Shift für einen

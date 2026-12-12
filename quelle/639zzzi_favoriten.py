@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzi: «★ Favoriten» (Besitzer 2026-11) – ein eigener Reiter mit Kacheln: Seiten, Aktionen, Schalter und Spiele, pro Benutzer gemerkt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _639zzzi_favoriten_routes() (ROUTE_HOOKS: /fav, /api/fav/game (POST), /api/fav (POST)), _pf_639zzzi() (PAGE_FILTERS), fav_user(),
+#@    fav_clean(), fav_get()
+#@ Überschreibt: App._tabs (570), nav_html (639zzzc)
+#@ Startet: –
+#@ Tests: werkzeuge/favoriten_test.py, werkzeuge/funk_test.py, werkzeuge/schliessen_alle_test.py, fav_selftest, mfsk_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Reiter «★» (schmal, nur das Symbol, vor «Live») -> /fav = die Hauptseite mit data-tab="fav" (wie Schutz / Einstellungen): so
 # laufen die Kacheln über DIESELBEN Funktionen wie auf Live / Schutz (QS der Schnellschalter, protectLevel …) – die Rechte prüft der

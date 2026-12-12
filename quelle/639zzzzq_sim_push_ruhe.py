@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzq: Simulator verbunden / getrennt ist kein Ereignis – keine Push «Stromausfall» / «Strom wieder da», 60 s Ruhe für Gerätemeldungen, Schalter «Während der Simulator verbunden ist: keine Push». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, push, simulator
+#@ Einstieg: simq_connected(), simq_quiet(), simq_hold()
+#@ Überschreibt: Notifier._dispatch (639zzzzp)
+#@ Startet: –
+#@ Tests: werkzeuge/sim_push_ruhe_test.py, sim_push_ruhe_selftest
+#@ Entscheide: Wechsel echt / Simulator ist kein Stromausfall; 60 s nach Verbinden und Trennen Gerätemeldungen nur ins Protokoll (Besitzer 21.11.2026)
 # ----------------------------------------------------------------------------
 # Besitzer 21.11.2026 (4.17.1): verbindet sich der Simulator, liefert er Akku- und Stromwerte (285 sim_sensor «battery»). Der
 # Wechsel von den echten zu den simulierten Werten (und zurück) sah aus wie ein Stromausfall: Push «Stromausfall – Akku x %»,

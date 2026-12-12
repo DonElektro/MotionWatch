@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzze: Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip im Live-Bild. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _pf_639zzze() (PAGE_FILTERS), anim_motion(), anim_flash(), anim_box()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/animation_test.py, anim_selftest
+#@ Entscheide: Animationen leicht und billig für Chromium auf dem Pi, aus bei «Bewegung reduzieren», ruhig im Rotlicht (Besitzer)
 # ----------------------------------------------------------------------------
 # Besitzer: «Animationen, alles leicht, billig für Chromium auf dem Pi, aus bei ‹Bewegung reduzieren› und ruhig im Rotlicht»:
 #   1. Bewachen: der Schutz-Chip (#b-arm, die Statuszeile am Handy) hat einen Punkt, der langsam atmet (3 s, nur Deckkraft / Schein)

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzx: «Wärmebild prüfen und reparieren» (Mehr → Werkzeuge, nur Admin; Fenster: Einstellungen → Wärmebild): prüft Schritt für Schritt config.txt, /dev/spidev*, /dev/i2c-1, Gruppen, I2C-Scan, Treiber pysenxor (auch in einer venv), numpy / cv2 / picamera2 in einem eigenen Prozess, Pins, Kopfbild, Wärmebild; Reparaturen mit Bestätigung und Rückgängig; Pins der Thermal-90 wählbar. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: _tcp_639zzzzzx() (TEXT_CHOICE_HOOKS), tc_config_path(), tc_config_flags(), tc_config_fixed()
+#@ Überschreibt: App._build_section (639zzzzzg), servo_routes (557), tl_status_text (560)
+#@ Startet: –
+#@ Tests: werkzeuge/waermebild_pruefen_test.py, thermal_check_selftest
+#@ Entscheide: Wärmebild selbst prüfen und reparieren, keine Befehle tippen (Besitzer 28.11.2026)
 # ----------------------------------------------------------------------------
 # Besitzer 28.11.2026 (MoveEye 4.24.0, erstes echtes Modul «Long-wave IR Thermal Imaging Camera Module 44°» an Jumper-Kabeln,
 #   Pi 5 mit Geekworm X1206): Live-Ansicht «Wärmebild» zeigte nur den Spinner, Kopfzeile «Wärme ⚠». Er will keine Befehle tippen:

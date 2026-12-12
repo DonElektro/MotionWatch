@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzzzzzz: Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fenster zeigt unter «Einstellungen» dieselben Gruppen, Reihenfolge, Namen und Zeilen wie die Web-Seite, aus EINER Quelle (simulator3d/ui_gemeinsam.json «einstellungen» / «subs»); «Fragen & Assistenten» (Blinki, Blinki steuern, Claude, Cloud & Modell) und Homepage mit den Setzern von /api/zentral, «Darstellung & Sprache», Web-eigene Zeilen mit «🌐 Im Browser öffnen». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, programm
+#@ Einstieg: mf_groups(), mf_open_row()
+#@ Überschreibt: App._blinki_win (639zzzzk_blinki_web), App._build_section (639zzzzzzzzx)
+#@ Startet: –
+#@ Tests: mf_selftest
+#@ Entscheide: Pi-Fenster zeigt dieselben Gruppen, Reihenfolge und Namen wie das Web (Besitzer 06.12.2026, Auftrag menue-fenster)
 # ----------------------------------------------------------------------------
 # * TK_GROUPS bleibt die innere Liste (IDs und Namen = Web GROUPS 530 = ui_gemeinsam.json «groups», Prüfung 639p; viele Teile hängen
 #   ihre Abschnitte dort an). Sichtbar ist - wie im Web der Mehr-Stil (639zzzg MS_PAGES «settings») - die Liste «einstellungen»:

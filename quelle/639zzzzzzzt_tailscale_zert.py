@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzzzzt_tailscale_zert: echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für die sichere Seite (https), in DATA_DIR (0600), selbst erneuert, Rückfall auf das selbst ausgestellte Zertifikat; Anzeige in Netz & Zugang › Web-Stream (Web + Fenster). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: _ra_639zzzzzzzt_tailscale_zert() (ROLE_HOOKS), _639zzzzzzzt_tailscale_zert_routes() (ROUTE_HOOKS: /api/ts_cert (POST)), tsc_files(),
+#@    tsc_on(), tsc_until()
+#@ Überschreibt: App._build_section (639zzzzzzzt_pi_claude), ensure_cert (420)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_ordner_test.py, werkzeuge/dateimanager_test.py, werkzeuge/entwickler_kopie_test.py, werkzeuge/rollen_gleich_test.py,
+#@    werkzeuge/schliessen_alle_test.py, dk_selftest, dm_selftest, tsc_selftest
+#@ Entscheide: Tailscale-Zertifikat statt selbst ausgestelltem, Auftrag «2026-12-06_tailscale-zertifikat» (freigegeben vom Besitzer)
 # ----------------------------------------------------------------------------
 # Auftrag 2026-12-06_tailscale-zertifikat (Koordinator, freigegeben von Elektro): Safari warnt nach jedem Neustart vor dem selbst
 # ausgestellten Zertifikat (Teil 420). Hier:

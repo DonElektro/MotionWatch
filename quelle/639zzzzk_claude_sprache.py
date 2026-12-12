@@ -1,4 +1,14 @@
 #@ MoveEye – Teil 639zzzzk_claude_sprache: «Chatten mit Claude» per Sprache – am Gerät eine Sprach-Sitzung (Admin-QR-Karte «🤖 Gespräch mit Claude»: Mikrofon → Spracherkennung wie Blinki → Claude-Chat → Antwort mit Piper aus dem Lautsprecher → wieder zuhören), am Handy 🎙 im Chat und «Antwort vorlesen: aus / Handy / MoveEye-Lautsprecher». Unterbrechen mit «Alarm quittieren» oder 2× klatschen; Alarm hat Vorrang. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm, web
+#@ Einstieg: _639zzzzk_claude_sprache_routes() (ROUTE_HOOKS: /api/claude/say (POST), /api/claude/hush (POST), /api/claude/voice (POST)), ccv_block(),
+#@    ccv_norm(), ccv_units()
+#@ Überschreibt: SoundEvents.feed (639zzzzk_blinki_z_sprache), blinki_listen (639zzzzk_blinki_z_sprache),
+#@    blinki_session_start (639zzzzk_blinki_zzz_steuern), cc_state (639zzzzk_claude_chat), qrk_make_param (639zzzzk_blinki_zzz_steuern),
+#@    qrk_what (639zzzzk_blinki_zzz_steuern)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_sprache_test.py, werkzeuge/claude_stimme_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
+#@    bkfrag_selftest, bks_selftest, ccv_selftest
+#@ Entscheide: «Chatten mit Claude» per Sprache, Sitzung nur durch den Administrator (Besitzer 03.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (03.12.2026): «Chatten mit Claude» per Sprache.
 #  Gerät       QR-Karte «🤖 Gespräch mit Claude» (Befehl C, Karten macht nur der Administrator; Haken in 639zzp qrk_exec) oder der

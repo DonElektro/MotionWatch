@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzk_blinki_zzz_steuern: «Blinki steuert MoveEye» – in einem Gespräch (Admin-QR-Karte «Gespräch» oder Knopf auf /blinki) darf Blinki Werkzeuge benutzen (Cloud mit Tool-Use); Rechte-Liste pro Aktion (frei · mit Rückfrage · Rückfrage + PIN · nie), Bestätigung nur mit der Formel «So sei es», Protokoll, Push, Status-LED «hört zu», Instruktionen und Kurzanleitung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _639zzzzk_blinki_zzz_steuern_routes() (ROUTE_HOOKS: /api/ki/session (POST), /api/ki/steuern (POST), /blinki/steuern …),
+#@    _pf_steuern() (PAGE_FILTERS), bks_phrase_say(), bks_confirm_ok(), bks_right()
+#@ Überschreibt: App._tk_more_bar (639zzzzk_blinki_web), blinki_answer (639zzzzk_blinki_zz_plaudern), blinki_ask (639zzzzk_blinki_zz_plaudern),
+#@    blinki_job_view (639zzzzk_blinki_zz_plaudern), blinki_messages_more (639zzzzk_blinki_zz_plaudern), blinki_state (639zzzzk_blinki_zz_plaudern),
+#@    qrk_make_param (639zzzzk_blinki_z_sprache), qrk_what (639zzzzk_blinki_z_sprache)
+#@ Startet: –
+#@ Tests: werkzeuge/blinki_steuern_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Entscheide: «Steuern mit Worten» erlaubt, nur im Gespräch und nur für den Administrator (Besitzer 03.12.2026, nach Fragebogen)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (03.12.2026, nach Fragebogen): «Steuern mit Worten» ist erlaubt; die alte Blinki-Regel «nie anleiten, Schutz /
 # Alarm / Kamera auszuschalten» gilt ausserhalb eines Gesprächs weiter, im Gespräch ersetzt sie die Rechte-Liste.

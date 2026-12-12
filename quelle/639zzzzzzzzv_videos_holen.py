@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzzzzzv: «🎬 Videos von GitHub» – fertige Videos des Workflows «Video erstellen» (video.yml) aus dem Repository Videos holen und in den Rucksack «Für alle › 🎬 Videos › Gus / Robi» legen (höchstens alle 15 Min. und per Knopf), Einstellungen › System & Updates (Web + Fenster, nur Administrator). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: _ra_639zzzzzzzzv_videos_holen() (ROLE_HOOKS), _639zzzzzzzzv_routes() (ROUTE_HOOKS: /api/videos (POST)), vh_repo(), vh_api_base(),
+#@    vh_token()
+#@ Überschreibt: App._build_section (639zzzzzzzu)
+#@ Startet: –
+#@ Tests: werkzeuge/rollen_gleich_test.py, werkzeuge/videos_holen_test.py, vh_selftest
+#@ Entscheide: Videos von GitHub in den Rucksack holen, Ordner «Für alle › 🎬 Videos › Gus / Robi» (Besitzer 06.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (06.12.2026, bestätigt):
 #   Holen      höchstens alle VH_EVERY_S (15 Min.) und per Knopf «⬇ Jetzt holen»: über die GitHub-REST-API die erfolgreichen Läufe

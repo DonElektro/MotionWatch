@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzzd: «Bild drehen» für JEDE Kamera (Besitzer 28.11.2026) – Weitwinkel / Übersicht, Zusatzkameras (USB, Netzwerk, Simulator) und Wärmebild, wie bei der Hauptkamera 0 / 90 / 180 / 270° + spiegeln. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: cam_turn_set(), cam_turn_zones(), cam_turn_list()
+#@ Überschreibt: App._fov_box (582), ThermalCam.sim_geom (230), cam_fov_hv (318), sx_routes (639zzzzz_schlaf_wecken)
+#@ Startet: –
+#@ Tests: werkzeuge/kamera_drehen_test.py, cam_turn_selftest
+#@ Entscheide: Bild drehen für jede Kamera (Besitzer 28.11.2026); «↻ Drehen» und «⇋ Spiegeln» auf jeder Kamerakarte (Besitzer 06.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (28.11.2026): «Bei der zweiten Kamera (Weitwinkel) kann man das Bild nicht drehen. Für ALLE Kameras soll man
 # das Bild drehen können.»
