@@ -2,13 +2,13 @@
 #@ Thema: blinki, programm, web
 #@ Einstieg: _639zzzzk_claude_sprache_routes() (ROUTE_HOOKS: /api/claude/say (POST), /api/claude/hush (POST), /api/claude/voice (POST)), ccv_block(),
 #@    ccv_norm(), ccv_units()
-#@ Überschreibt: SoundEvents.feed (639zzzzk_blinki_z_sprache), blinki_listen (639zzzzk_blinki_z_sprache),
-#@    blinki_session_start (639zzzzk_blinki_zzz_steuern), cc_state (639zzzzk_claude_chat), qrk_make_param (639zzzzk_blinki_zzz_steuern),
-#@    qrk_what (639zzzzk_blinki_zzz_steuern)
+#@ Überschreibt: SoundEvents.feed (639zzzzk_blinki_z_sprache), blinki_listen (639zzzzk_blinki_z_sprache), blinki_session_start (639zzzzk_blinki_zzz_steuern),
+#@    cc_state (639zzzzk_claude_chat), qrk_make_param (639zzzzk_blinki_zzz_steuern), qrk_what (639zzzzk_blinki_zzz_steuern)
 #@ Startet: –
-#@ Tests: werkzeuge/claude_sprache_test.py, werkzeuge/claude_stimme_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
-#@    bkfrag_selftest, bks_selftest, ccv_selftest
-#@ Entscheide: «Chatten mit Claude» per Sprache, Sitzung nur durch den Administrator (Besitzer 03.12.2026)
+#@ Tests: werkzeuge/claude_sprache_test.py, werkzeuge/claude_sprechmodus_test.py, werkzeuge/claude_stimme_test.py, werkzeuge/dateimanager_test.py,
+#@    werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest, ccv_selftest
+#@ Entscheide: «Chatten mit Claude» per Sprache, Sitzung nur durch den Administrator (Besitzer 03.12.2026); Sprechmodus: beim Vorlesen keine Emojis /
+#@    Symbole, keine «Ampel:»-Zeile (Besitzer 12.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (03.12.2026): «Chatten mit Claude» per Sprache.
 #  Gerät       QR-Karte «🤖 Gespräch mit Claude» (Befehl C, Karten macht nur der Administrator; Haken in 639zzp qrk_exec) oder der
@@ -76,8 +76,41 @@ def ccv_idle():
 
 
 # ---- the answer for the voice: Markdown made simple ------------------------------------------------------------------------------
+# Sprechmodus (Besitzer 12.12.2026): «im Sprechmodus will ich nicht, dass er mir solche Symbole vorliest (Ampel)». Beim Vorlesen
+# (Handy und MoveEye-Lautsprecher) fallen Emojis / Symbole weg (ccv_symbols) und ab einer Zeile «Ampel: …» der ganze Rest
+# (ccv_speech_cut: die Ampel steht am Schluss, die Annahmen darunter). Der volle Text bleibt im Chat (Textmodus unverändert).
+_CCV_AMPEL = re.compile(r"(?im)^[ \t>*_~#\-]*(?:[^\w\n]{1,3}[ \t]*)?(?:ampel|traffic[ -]?light|feu tricolore|semaforo|semafor)[ \t*_]*:")
+_CCV_AMPEL_IN = re.compile(r"(?i)[*_]*\b(?:ampel|traffic[ -]?light)\b[*_]*[ \t]*:[ \t*_]*[\U0001F534\U0001F7E0-\U0001F7EB\u26AA\u26AB]")
+_CCV_KEEP_SYM = set("°")
+
+
+def ccv_speech_cut(md):
+    """the text up to a line «Ampel: …» (Ampel, traffic light, feu tricolore, semaforo, semafor) - that line and the rest are not read"""
+    s = str(md or "")
+    k = [m.start() for m in (_CCV_AMPEL.search(s), _CCV_AMPEL_IN.search(s)) if m]
+    return s[:min(k)] if k else s
+
+
+def ccv_symbols(t):
+    """emojis and symbols away (🟢 ✅ → ★ …; kept: °), joiners / variation selectors / skin tones too"""
+    out, t = [], str(t or "")
+    for ch in t:
+        o = ord(ch)
+        if ch in _CCV_KEEP_SYM:
+            out.append(ch)
+        elif o in (0x200D, 0x20E3) or 0xFE00 <= o <= 0xFE0F or 0x1F3FB <= o <= 0x1F3FF or 0x2190 <= o <= 0x21FF or 0xE0020 <= o <= 0xE007F:
+            out.append(" " if 0x2190 <= o <= 0x21FF else "")
+        elif _ccvud.category(ch) in ("So", "Cs", "Co"):
+            out.append(" ")
+        else:
+            out.append(ch)
+    r = "".join(out)
+    return r if r == t else re.sub(r"[ \t]+(?=[.,!?;:])", "", r)
+
+
 def ccv_clean(t, L, head=True):
     """head=False: a later sentence of a line (the marks of a list / heading are only at the start of the line)"""
+    t = ccv_symbols(t)
     t = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", str(t or ""))
     t = re.sub(r"\[([^\]]+)\]\((?:[^()\s]|\([^()\s]*\))+\)", r"\1", t)
     t = re.sub(r"https?://\S+", tr("(link in the chat)", L), t)
@@ -215,7 +248,7 @@ def ccv_units(md, final=True, L="de"):
     """the Markdown of an answer -> [spoken pieces]. Not final: only complete lines and complete tables - more text never changes
     the pieces before (they may already have been spoken). Not final, the line still being written gives its finished sentences
     too (ccv_line) - the voice starts with the first sentence, not the first line"""
-    s = str(md or "").replace("\r\n", "\n").replace("\r", "\n")
+    s = ccv_speech_cut(str(md or "").replace("\r\n", "\n").replace("\r", "\n"))   # Sprechmodus: no «Ampel:» line (12.12.2026)
     tail = ""
     if not final:
         k = s.rfind("\n")
@@ -914,6 +947,10 @@ def ccv_selftest():
     u = ccv_units(md, True, "de")
     assert u[0] == "Wetter." and u[1] == "Morgen wird es sonnig, siehe Karte." and "Erstens" in u and "Mo: Temp 12." in " ".join(u), u
     assert "print" not in " ".join(u) and "Code – siehe Chat." in u and u[-1] == "Ende.", u
+    sp = ccv_units("✅ Fertig, der Akku ist voll 🔋.\n\n**Ampel: 🟡**\n- Annahme: Ladegerät dran", True, "de")       # Sprechmodus 12.12.2026
+    assert sp == ["Fertig, der Akku ist voll."], sp
+    assert ccv_units("Alles gut. Ampel: 🟢", True, "de") == ["Alles gut."] and ccv_units("Es sind 20 °C → schön.", True, "de") == ["Es sind 20 °C schön."]
+    assert ccv_units("Ampel: 🟢 geprüft", False, "de") == [] and ccv_units("Eins.\nAmp", False, "de") == ["Eins."]
     big = "| a | b |\n|---|---|\n" + "| 1 | 2 |\n" * 6 + "\nx"
     assert ccv_units(big, True, "de")[0] == "Eine Tabelle – siehe Chat.", ccv_units(big, True, "de")
     for k in range(1, len(md)):                                # stable: a piece that was spoken never changes

@@ -9,20 +9,20 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 349 | 6 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 350 | 6 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 27 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 17 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 40 | 16 |
 | [push](#thema-push) – Meldungen / Push | 16 | 7 |
-| [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 14 |
+| [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 15 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
 | [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 13 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 10 | 9 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 8 | 10 |
-| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 36 | 28 |
+| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 37 | 29 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 6 | 5 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 9 | 7 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 6 | 6 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 349 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 350 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -545,6 +545,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema medien):
 - `werkzeuge/claude_roboter_test.py` (Gruppe kern-3) – «Claude als Gesicht» mit Bildern und Fragebogen per Stimme (Teil 639zzzzk_claude_zzzzzz_roboter): Ersatz-Cloud, nie das echte Internet; Erk…
 - `werkzeuge/claude_stimme_test.py` (Gruppe kern-3) – Roboter-/Chat-Stimme flüssiger (Teile 639zzb + 639zzzzk_claude_sprache, Auftrag 08.12.2026): Ersatz-Piper / -Lautsprecher, keine Cloud; Sat…
 - `werkzeuge/claude_gesicht_c_test.py` (Gruppe kern-3) – Roboter-Gespräch «Anordnung C» (Teil 639zzzzk_claude_zzzzzz_roboter, Gesicht v3, Besitzer 08.12.2026): Ersatz-Cloud mit show_media (Galerie…
+- `werkzeuge/claude_sprechmodus_test.py` (Gruppe kern-3) – «Chatten mit Claude» 4.80.0 (Besitzer 12.12.2026, Teile 639zzzzk_claude_zz_gesicht / _zzzzzz_roboter / _sprache / _chat / _zzzzzzzz_boxmikr…
 - `werkzeuge/aufnahme_codec_test.py` (Gruppe kern-4) – Aufnahme mit Ersatz-Encoder (4.14.1, Teil 420): Hardware-Encoder / libx264 / ffmpeg fehlen -> trotzdem eine Aufnahme, genau eine Zeile im P…
 - `werkzeuge/zeitraffer_taeglich_test.py` (Gruppe kern-4) – Zeitraffer: jeden Tag automatisch ein Video (falsche Uhr, falsche Fotos, echtes ffmpeg: gestern einmal, vorhandenes bleibt, wartet bei Alar…
 - `werkzeuge/verlauf_zeitraffer_test.py` (Gruppe kern-4) – Verlauf: «Zeitraffer» = die Videos, darunter «Videos / Fotos» (4.17.1: ~1640 Fotos verdeckten die Videos); kind=timelapse (alt) = Videos, t…
@@ -733,7 +734,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema homepage):
 
 Blinki, Chatten mit Claude, Claude-Führer
 
-Teile (36):
+Teile (37):
 
 - `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
 - `589_blinki.py` – «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundg… · Einstieg: BLINKI_SVG, blinki_js(), g2_js (mit Blinki), blinki_tk_label(), blinki_tk_say()
@@ -769,6 +770,7 @@ Teile (36):
 - `639zzzzk_claude_zzzzzz_roboter.py` – «Claude als Gesicht» (Roboter) mit den Werkzeugen «🖼 Zeigen» und «📋 Fragebogen-Karte»: Bilder / Videos und Karten erscheinen in Anordnung C (Handy ho… · Einstieg: _pf_ccr() (PAGE_FILTERS), ccr_norm(), ccr_pick(), ccr_segments()
 - `639zzzzk_claude_zzzzzzz_profile.py` – «Chatten mit Claude» – Profile (Regeltext + Modell + Stimme / Tempo) als .md-Dateien im Rucksack «🤖 Claude/📏 Regeln/Profile», Wahl pro Gespräch, drei… · Einstieg: _639zzzzk_claude_zzzzzzz_profile_routes() (ROUTE_HOOKS: /api/claude/profile (POST)), ccpf_file(), ccpf_memo(), ccpf_mem…
 - `639zzzzk_claude_zzzzzzz_rucksack.py` – «Chatten mit Claude» – Zugriff auf den GANZEN Digitalen Rucksack: lesen (auflisten, Dateien lesen, suchen – auch private Dateien und die anderer Benu… · Einstieg: _639zzzzk_claude_zzzzzzz_rucksack_routes() (ROUTE_HOOKS: /api/claude/rucksack (POST)), _pf_ccb() (PAGE_FILTERS), ccb_on…
+- `639zzzzk_claude_zzzzzzzz_boxmikro.py` – «Chatten mit Claude» – Mikrofon am Gerät: geht das Vorlesen über den MoveEye-Lautsprecher (Bluetooth-Box oder Lautsprecher am Pi), nimmt 🎙 das Mikrof… · Einstieg: _639zzzzk_claude_zzzzzzzz_boxmikro_routes() (ROUTE_HOOKS: /api/claude/boxmic (POST)), ccbm_start(), ccbm_stop(), ccbm_c…
 - `639zzzzzzzp_pdf_einrichten.py` – «PDF lesen einrichten» – pdftotext (Paket poppler-utils) für Claude (Rucksack-Ordner «🤖 Claude») und das Vorlesen: Zeile in der Selbstdiagnose, Knopf… · Einstieg: _ra_639zzzzzzzp_pdf_einrichten() (ROLE_HOOKS), _639zzzzzzzp_routes() (ROUTE_HOOKS: /api/pdf_tools (POST)), pdf_which(),…
 - `639zzzzzzzt_pi_claude.py` – «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-… · Einstieg: _ra_639zzzzzzzt_pi_claude() (ROLE_HOOKS), _639zzzzzzzt_pi_claude_routes() (ROUTE_HOOKS: /api/piclaude (POST)), pc_paths…
 
@@ -800,6 +802,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema blinki):
 - `werkzeuge/claude_stimme_test.py` (Gruppe kern-3) – Roboter-/Chat-Stimme flüssiger (Teile 639zzb + 639zzzzk_claude_sprache, Auftrag 08.12.2026): Ersatz-Piper / -Lautsprecher, keine Cloud; Sat…
 - `werkzeuge/claude_profile_test.py` (Gruppe kern-3) – «Chatten mit Claude»: Kopfzeile aufgeräumt, oberer Bereich einklappbar, Profile (Teil 639zzzzk_claude_zzzzzzz_profile): drei Profile ab Wer…
 - `werkzeuge/claude_gesicht_c_test.py` (Gruppe kern-3) – Roboter-Gespräch «Anordnung C» (Teil 639zzzzk_claude_zzzzzz_roboter, Gesicht v3, Besitzer 08.12.2026): Ersatz-Cloud mit show_media (Galerie…
+- `werkzeuge/claude_sprechmodus_test.py` (Gruppe kern-3) – «Chatten mit Claude» 4.80.0 (Besitzer 12.12.2026, Teile 639zzzzk_claude_zz_gesicht / _zzzzzz_roboter / _sprache / _chat / _zzzzzzzz_boxmikr…
 - `werkzeuge/claude_vollbild_zurueck_test.py` (Gruppe kern-3) – Chat aus dem Vollbild zurück ins Fenster von «Mehr» (639zzzzk_claude_chat_seite, 639zzzzx, 4.66.0): Mehr → Chat im Fenster (Titel + rundes…
 - `werkzeuge/videos_holen_test.py` (Gruppe kern-5) – «🎬 Videos von GitHub» (Teil 639zzzzzzzzv): nachgestellte GitHub-API (Läufe video.yml, Artefakte, ZIP über Weiterleitung ohne Schlüssel); ke…
 
