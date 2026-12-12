@@ -399,6 +399,7 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 
 Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern trägt eine eigene Funktion in eine Liste ein (`ROUTE_HOOKS.append(fn)`, `PAGE_FILTERS.append(fn)`, `CFG_MIGRATIONS.append(fn)`, `TEXT_CHOICE_HOOKS.append(fn)`, `TEXT_CHOICE_FILTERS.append(fn)`, `ROLE_HOOKS.append(fn)`). Das Programm ruft die Einträge in dieser Reihenfolge auf (= Bau-Reihenfolge der Teile; Teile im Literal `…_PY` tragen sich ein, wenn `zd_exec` sie an ihrer Stelle ausführt). Ausnahmen `TEXT_CHOICE_HOOKS` und `ROLE_HOOKS`: der zuletzt eingetragene fragt zuerst, die erste Antwort ausser None (bei `ROLE_HOOKS` ausser `ROLE_NEXT`) gilt (wie früher die äusserste Hülle).
 
+- `ANIMAL_HOOKS` (639zz, 1 Einträge): 639zzzzzzzzzzs `_flp_animal`
 - `CFG_MIGRATIONS` (040, 9 Einträge): 579a `_um_579a` → 599c `_um_599c` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzz `_um_639zzzz` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl`
 - `PAGE_FILTERS` (510, 39 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639t `_pf_kopf` → 639u `_pf_fx` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzh_homepage `_pf_hp` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest`
 - `ROLE_HOOKS` (040, 12 Einträge): 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs `_ra_639zzzzzzzzzzs_flipper`
@@ -1022,7 +1023,7 @@ Verbindung zum Simulator.
 - Klassen: `SimThermalSource` (5 Methoden)
 - wird überschrieben von: `sim_control` → 639y; `sim_state` → 292, 554 … (11 Teile, zuletzt 639zzzzzg)
 - nutzt: 072_servo_planer (servo_blocked, servo_pos, servo_speed_deg); 068_pruefstand_pushes (msglog_recent); 146_echt_abgleich (real_look); 147_simsperre (simtask_local); 260_mehrere_geraete (device_uid); 315_referenz_scan (refscan_state); 318_blickwinkel (cam_fov_hv); 360_daten_simulator_python (sim_dir)
-- genutzt von: 80 Teilen
+- genutzt von: 81 Teilen
 - Themen (CI): alle (Kern)
 
 ### `292_simulator_sprache.py` · 14 Zeilen
@@ -2909,21 +2910,21 @@ Paket «Fehlalarme und Pushes» – doppelte Bestätigung messbar (ab Werk in ei
 - Themen (CI): erkennung, programm, push
 - Tests: Selbsttest `fp_selftest`
 
-### `639zz_objekte_profile.py` · 1499 Zeilen
+### `639zz_objekte_profile.py` · 1523 Zeilen
 Objekte und Profile – Erkennungsprofile (🏕️ Nacht am Zelt, 🌳 Garten tagsüber, 🏠 Hausüberwachung, 🔋 Akku sparen; von Hand, per Zeitplan oder bei tiefem Akku), Wildtiere mit Namen («🦊 Fuchs beim Zelt»), Fahrzeuge je Art (melden / nur protokollieren / ignorieren), Dinge (Paket vor der Tür, liegen gelassen, Gegenstand weg).
-- Einstieg (Kopf): PROFILES, prof_effective(), prof_tick(), prof_set(), ThingsWatch / SeenWatch / StaticChange, obj_push(), _639zz_routes() (/api/profile; in ROUTE_HOOKS), _tcp_639zz() (in TEXT_CHOICE_HOOKS)
+- Einstieg (Kopf): PROFILES, prof_effective(), prof_tick(), prof_set(), ThingsWatch / SeenWatch / StaticChange, obj_push(), ANIMAL_HOOKS, animal_hooks_call(), _639zz_routes() (/api/profile; in ROUTE_HOOKS), _tcp_639zz() (in TEXT_CHOICE_HOOKS)
 - Entscheide (Kopf): Paket «Objekte und Profile» (vom Besitzer freigegeben)
-- Funktionen: `wild_canon`, `wild_name`, `own_ai_classmap`, `obj_zone_phrase`, `obj_push_text`, `obj_push`, `push_kind`, `obj_zone_of`, `_obj_jpg`, `prof_def`, `prof_energy`, `_prof_sched`, `prof_effective`, `prof_mode_default`, `prof_tick`, `prof_set`, `prof_why_text`, `prof_proc_width`, `prof_motion`, `_prof_detect`, `wk_ai`, `own_big_paths`, `own_ai_paths`, `_clean_schedule`, `schedule_save`, `prof_animal_policy`, `veh_policy`, `_grow`, `_obj_pkg_zone`, `_obj_remembered_save`, `_obj_remembered_load`, `things_check`, `obj_event`, `prof_frame`, `prof_state`, `prof_routes`, `_639zz_routes`, `_tcp_639zz`, `set_text`, `prof_web_de_refresh`, `_prof_tk_build_section`, `_prof_tk_panel`, `objprof_selftest`
+- Funktionen: `wild_canon`, `wild_name`, `own_ai_classmap`, `obj_zone_phrase`, `obj_push_text`, `animal_hooks_call`, `obj_push`, `push_kind`, `obj_zone_of`, `_obj_jpg`, `prof_def`, `prof_energy`, `_prof_sched`, `prof_effective`, `prof_mode_default`, `prof_tick`, `prof_set`, `prof_why_text`, `prof_proc_width`, `prof_motion`, `_prof_detect`, `wk_ai`, `own_big_paths`, `own_ai_paths`, `_clean_schedule`, `schedule_save`, `prof_animal_policy`, `veh_policy`, `_grow`, `_obj_pkg_zone`, `_obj_remembered_save`, `_obj_remembered_load`, `things_check`, `obj_event`, `prof_frame`, `prof_state`, `prof_routes`, `_639zz_routes`, `_tcp_639zz`, `set_text`, `prof_web_de_refresh`, `_prof_tk_build_section`, `_prof_tk_panel`, `objprof_selftest`
 - Klassen: `SeenWatch` (2 Methoden), `ThingsWatch` (6 Methoden), `StaticChange` (6 Methoden)
 - Routen: `/api/profile (POST)`
 - Einstellungen: `det_profile`, `prof_batt_on`, `prof_batt_pct`, `veh_car`, `veh_moto`, `veh_bike`, `veh_truck`, `obj_pkg_on`, `obj_pkg_min`, `obj_pkg_zone`, `obj_left_on`, `obj_left_min`, `obj_gone_on`, `obj_remember_min`, `obj_remembered`, `ai_model_big`
 - überschreibt: `AIDetector.detect` (180); `App._build_section` (639zw); `_clean_schedule` (030); `own_ai_classmap` (195); `own_ai_paths` (195); `push_kind` (635b); `schedule_save` (030); `set_text` (579a); `wk_ai` (639zw)
 - wird überschrieben von: `AIDetector.detect` → 639zzz; `App._build_section` → 639zzp, 639zzzn … (20 Teile, zuletzt 639zzzzzzzzzzs); `obj_push` → 639zzzzzg; `set_text` → 639zzzzz_schlaf_wecken
 - trägt ein: `ROUTE_HOOKS` ← `_639zz_routes`, `TEXT_CHOICE_HOOKS` ← `_tcp_639zz`
-- nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, apply_privacy, point_in_poly, schedule_active …); 195_ki_eigenes_modell (own_ai_classmap, own_ai_paths, own_ai_switched); 180_ki_tierarten_helfer_tunnel (AIDetector, species_for); 579a_push_logik (_px_held, push_allowed); 635b_push_kurz (_pk_cut, push_kind); 020_einstellungen (manual_active); 170_ki_personen (ai_model_dirs); 190_relais_wetter_tracker (iou) · +3 Teile
-- genutzt von: 3 Teilen
+- nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, apply_privacy, point_in_poly, schedule_active …); 195_ki_eigenes_modell (own_ai_classmap, own_ai_paths, own_ai_switched); 180_ki_tierarten_helfer_tunnel (AIDetector, species_for); 579a_push_logik (_px_held, push_allowed); 635b_push_kurz (_pk_cut, push_kind); 020_einstellungen (manual_active); 170_ki_personen (ai_model_dirs); 190_relais_wetter_tracker (iou) · +4 Teile
+- genutzt von: 4 Teilen
 - Themen (CI): erkennung, programm
-- Tests: Selbsttest `objprof_selftest`
+- Tests: `werkzeuge/flipper_test.py` · Selbsttest `objprof_selftest`
 
 ### `639zzb_piper_stimme.py` · 1401 Zeilen
 Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test und «Gesundheit!»: Stimme pro Sprache, Tempo, Lautstärke, «Stimme testen», Laden mit fester Prüfsumme, Ersatz pico2wave / espeak-ng; zu hören am Lautsprecher, im Browser, im Pi-Fenster und im Simulator.
@@ -4093,7 +4094,7 @@ Schlafen und Wecken mit der Uhr des Pi 5 (RTC-Weckalarm, Besitzer 21.11.2026) �
 - wird überschrieben von: `App._build_section` → 639zzzzzx, 639zzzzzzzl … (10 Teile, zuletzt 639zzzzzzzzzzs); `lights_tick` → 639zzzzzzzzl
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzzg_routes`
 - nutzt: 162_kopf_auto (_kopf_noise_tick, _kopf_ov_tick, kopf_claims, kopf_frame …); 070_hardware_servos_licht (is_dark, light_alarm, light_pct, lights_tick); 072_servo_planer (servo_blocked, servo_pos, servo_pos_deg); 290_simulator_verbindung (cam_fov, servo_half, sim_state); 020_einstellungen (manual_active, push_alert); 232_waermebild_person (_foot_cam_h, foot_estimate); 030_zonen_anwesenheit_zeitplaene (sched_user_changed); 060_sicherung_schutz_klima (Notifier) · +11 Teile
-- genutzt von: 2 Teilen
+- genutzt von: 3 Teilen
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/gaeste_licht_test.py`, `werkzeuge/gaeste_spot_test.gd` · Selbsttest `gl_selftest`
 
@@ -4450,17 +4451,17 @@ Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fens
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/rollen_gleich_test.py`, `werkzeuge/ruhemodus_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `rest_selftest`
 
-### `639zzzzzzzzzzs_flipper.py` · 1288 Zeilen
+### `639zzzzzzzzzzs_flipper.py` · 1324 Zeilen
 «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmware), Alarm sofort (vibriert), Status alle N s, Befehle (Schutz Aus / Wachsam / Voll, Licht, Gäste erwartet, Kopf Schritt / feste Richtung), stille Meldung bei Abbruch, neu verbinden, Signalstärke; App herunterladen und per USB aufspielen.
-- Einstieg (Kopf): _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app), flp_handle_line(), flp_status_line(), flp_alarm(), flp_start()
+- Einstieg (Kopf): _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app), _flp_animal() (ANIMAL_HOOKS, 639zz), flp_handle_line(), flp_status_line(), flp_alarm(), flp_start()
 - Entscheide (Kopf): Flipper Zero als Fernbedienung und Alarm-Pager, 3 Pakete (hier Paket 1), Schutz aus per Flipper immer ohne PIN, nur mit offener App, Bluetooth: Flipper vor GoPro, Alarm ab Werk unter 2 s, Status ab Werk alle 30 s, Anwesenheit über das Signal ab Werk aus (Besitzer 12.12.2026, Fragebögen Flipper)
-- Funktionen: `_ra_639zzzzzzzzzzs_flipper`, `_flp_t`, `_flp_log`, `flp_field`, `flp_line`, `_flp_num`, `flp_dirs`, `flp_dir_of`, `_flp_faults`, `_flp_weather`, `flp_status_line`, `flp_cf_line`, `flp_dirs_line`, `_flp_light_toggle`, `flp_handle_line`, `flp_bleak`, `flp_adapter`, `_flp_loop_get`, `_flp_run`, `flp_scan`, `_flp_on_data`, `_flp_on_gone`, `flp_send`, `flp_addr`, `_flp_connect`, `_flp_close`, `_flp_lost_check`, `_flp_send_alarm`, `flp_alarm`, `_flp_resend`, `flp_tick`, `flp_near`, `_flp_loop`, `_flp_alert_loop`, `flp_start`, `rest_tick`, `flp_app_file`, `flp_usb_port`, `flp_usb_install_run`, `flp_usb_install`, `flp_state`, `_flp_scan_start`, `flp_api`, `_639zzzzzzzzzzs_routes`, `_flp_tk_build_section`, `_flp_tk_panel`, `_help_flp`, `flp_selftest`
+- Funktionen: `_ra_639zzzzzzzzzzs_flipper`, `_flp_t`, `_flp_log`, `flp_field`, `flp_line`, `_flp_num`, `flp_dirs`, `flp_dir_of`, `_flp_faults`, `_flp_weather`, `flp_status_line`, `flp_cf_line`, `flp_dirs_line`, `_flp_light_toggle`, `flp_handle_line`, `flp_bleak`, `flp_adapter`, `_flp_loop_get`, `_flp_run`, `flp_scan`, `_flp_on_data`, `_flp_on_gone`, `flp_send`, `flp_addr`, `_flp_connect`, `_flp_close`, `_flp_lost_check`, `_flp_send_alarm`, `flp_alarm`, `flp_box_pan`, `_flp_animal`, `_flp_resend`, `flp_tick`, `flp_near`, `_flp_loop`, `_flp_alert_loop`, `flp_start`, `rest_tick`, `flp_app_file`, `flp_usb_port`, `flp_usb_install_run`, `flp_usb_install`, `flp_state`, `_flp_scan_start`, `flp_api`, `_639zzzzzzzzzzs_routes`, `_flp_tk_build_section`, `_flp_tk_panel`, `_help_flp`, `flp_selftest`
 - Klassen: `FlpBleak` (7 Methoden), `FlpCli` (5 Methoden)
 - Routen: `/api/flipper (POST)`, `/api/flipper/app`
 - Einstellungen: `flipper_on`, `flipper_addr`, `flipper_status_s`, `flipper_alarm_ms`, `flipper_head_step`, `flipper_presence`, `flipper_presence_dbm`
 - überschreibt: `App._build_section` (639zzzzzzzzzz); `rest_tick` (639zzzzzzzzx)
-- trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzs_flipper`, `ROUTE_HOOKS` ← `_639zzzzzzzzzzs_routes`
-- nutzt: 076_teach_punkte (teach_goto, wp_name); 135_schutz (protect_level, protect_set); 020_einstellungen (move_camera); 070_hardware_servos_licht (light_set); 072_servo_planer (servo_pos); 120_eigenes_wlan_uhr_ort (health_check); 390_protokoll_bedienermodus (rest_tick); 639zzzzzg_gaeste_licht (gl_set) · +1 Teile
+- trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzs_flipper`, `ANIMAL_HOOKS` ← `_flp_animal`, `ROUTE_HOOKS` ← `_639zzzzzzzzzzs_routes`
+- nutzt: 076_teach_punkte (teach_goto, wp_name); 135_schutz (protect_level, protect_set); 290_simulator_verbindung (cam_fov, servo_half); 020_einstellungen (move_camera); 070_hardware_servos_licht (light_set); 072_servo_planer (servo_pos); 120_eigenes_wlan_uhr_ort (health_check); 390_protokoll_bedienermodus (rest_tick) · +3 Teile
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/flipper_test.py` · Selbsttest `flp_selftest`
 

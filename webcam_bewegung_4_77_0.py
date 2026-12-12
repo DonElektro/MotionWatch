@@ -280,7 +280,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_77_0.zip"
-ZD_SHA256 = "0896ece42bf61d5a822eb5128d29ad9d58a38dd0fc9610b7d47f2088469db8e6"
+ZD_SHA256 = "f7a3326a0174db6616bfe41dc1722ac860eb32de735a894668012fa9b341f831"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -82498,6 +82498,29 @@ def obj_push_text(kind, key="", zone="", lang=None):
 
 
 PUSH_CLASS.update({"obj_animal": "animal", "obj_vehicle": "other", "obj_thing": "other", "obj_gone": None})
+
+
+
+
+ANIMAL_HOOKS = []
+
+
+def animal_hooks_call(key, title, box, pw, ph):
+	if not ANIMAL_HOOKS or not is_armed():
+		return 0
+	try:
+		if globals().get("gl_active")and gl_active():
+			return 0
+	except Exception:
+		pass
+	n=0
+	for fn in list(ANIMAL_HOOKS):
+		try:
+			fn(key,title,box,pw,ph)
+			n+=1
+		except Exception as e:
+			log_event("sys",f"Animal hook {getattr(fn, '__name__', fn)}: {e}"[:160])
+	return n
 _PROF_PUSH_T = {}
 
 
@@ -83143,6 +83166,7 @@ def prof_frame(w, small, full, ai_objs, person_boxes, pw, ph, t0):
 		if pol=="report":
 			obj_push("obj_animal",ic,title,datetime.now().strftime("%H:%M")+f" · {tr('AI')} {int(o[4] * 100)} %",
 					 _obj_jpg(full,o,pw,ph),gap_key=("animal",k,zone))
+			animal_hooks_call(k,title,o,pw,ph)
 	for vt,o in VEHICLE_WATCH.feed(t0,vs):
 		pol=veh_policy(vt)
 		if pol=="ignore":
@@ -118161,6 +118185,8 @@ rest_selftest = _zd_fn('639zzzzzzzzzzr_ruhemodus/rest_selftest()')
 
 
 SELFTEST_EXTRA.append(("Rest mode: duration, automatic with a Pi task, protection on ends it (639zzzzzzzzzzr)", rest_selftest))
+
+
 
 
 

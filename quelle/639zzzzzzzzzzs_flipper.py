@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzzzzzzzzzs: «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmware), Alarm sofort (vibriert), Status alle N s, Befehle (Schutz Aus / Wachsam / Voll, Licht, Gäste erwartet, Kopf Schritt / feste Richtung), stille Meldung bei Abbruch, neu verbinden, Signalstärke; App herunterladen und per USB aufspielen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (keine sichere Zuordnung)
 #@ Einstieg: _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app),
-#@    flp_handle_line(), flp_status_line(), flp_alarm(), flp_start()
+#@    _flp_animal() (ANIMAL_HOOKS, 639zz), flp_handle_line(), flp_status_line(), flp_alarm(), flp_start()
 #@ Überschreibt: App._build_section (639zzzzzzzzx), rest_tick (639zzzzzzzzx)
 #@ Startet: –
 #@ Tests: werkzeuge/flipper_test.py, flp_selftest
@@ -39,7 +39,9 @@
 # Schutz «Aus» per Flipper ohne PIN (Besitzer «Immer ohne PIN»): wie die Knöpfe am Gerät und MQTT kein Weg des Browsers –
 #   die Liste web_disarms (Teil 135) betrifft ihn nicht. Gekoppelt wird nur vom Administrator.
 # Alarme: aus der Liste ALERTS (Teil 020, dieselben Alarme wie im Browser, also auch nur bei «Alarm im Browser» an, ab Werk an) –
-#   eigener Faden, der auf ALERTS_COND wartet: keine Hülle um push_alert (Schutz / Alarm bleiben unberührt).
+#   eigener Faden, der auf ALERTS_COND wartet: keine Hülle um push_alert (Schutz / Alarm bleiben unberührt). Tiere (Regel «melden»,
+#   nur bei Schutz an, nicht bei «Gäste erwartet») über die Liste ANIMAL_HOOKS von Teil 639zz: AL|id|tier|Richtung|Tiername, die
+#   Richtung aus Kopf + Stelle im Bild (eigener Faden, die Kamera-Schleife wartet nie auf Bluetooth).
 # Programmtext in der Zusatz-ZIP (FLIPPER_PY, zd_exec): gehört nicht zu Start, Schutz, Alarm oder Update – ohne ZIP fehlt nur der Flipper.
 # ----------------------------------------------------------------------------
 FLP_SECTION = "Flipper Zero"
@@ -688,6 +690,40 @@ def flp_alarm(kind, text="", art=None, direction=None):
         FLP["queued"].append(a)
         return False
     return _flp_send_alarm(a)
+
+
+def flp_box_pan(box, pw, ph):
+    """pan % of the direction of a box in the picture (head pan + place in the picture); without the numbers: the head pan"""
+    try:
+        pan = float(servo_pos()[0])
+    except Exception:
+        pan = float(CFG.get("pan") or 50.0)
+    try:
+        cx = (float(box[0]) + float(box[2]) / 2.0) / float(pw)
+        hf = float(cam_fov()[0])
+        half = float(servo_half("pan")) or 90.0
+        off = math.degrees(math.atan((cx - 0.5) * 2.0 * math.tan(math.radians(hf) / 2.0)))
+        return max(0.0, min(100.0, pan + off / half * 50.0))
+    except Exception:
+        return pan
+
+
+def _flp_animal(key, title, box, pw, ph):
+    """ANIMAL_HOOKS (639zz): a reported animal -> AL|id|tier|richtung|name, in its own thread (never block the camera loop)"""
+    if not CFG.get("flipper_on"):
+        return
+    try:
+        name = wild_name(key)[2]
+    except Exception:
+        name = str(title or key)
+    d = flp_dir_of(flp_box_pan(box, pw, ph))
+    threading.Thread(target=flp_alarm, args=("animal", name), kwargs={"art": "tier", "direction": d}, name="flipper-animal", daemon=True).start()
+
+
+try:
+    ANIMAL_HOOKS.append(_flp_animal)                     # the list of 639zz (main file) - no wrapper around prof_frame / obj_push
+except NameError:
+    pass
 
 
 def _flp_resend(now):

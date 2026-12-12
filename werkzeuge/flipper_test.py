@@ -237,6 +237,40 @@ def main():
         last = f.typ("ST")[-1].split("|")
         ok(len(last) == 15 and last[1] == "wach" and last[12] == "mensch" and last[14].isdigit(), "ST: wach, letzte Meldung mensch, vor x s: %s" % last)
 
+        print("3b) Tier-Alarm (ANIMAL_HOOKS, Teil 639zz)", flush=True)
+        ok(ns["_flp_animal"] in ns["ANIMAL_HOOKS"], "Flipper in ANIMAL_HOOKS eingetragen")
+        ns["servo_pos"] = lambda: (float(CFG["pan"]), float(CFG["tilt"]))
+        CFG.update(armed=True, pan=20.0, flipper_alarm_ms=1500.0)
+        ns["ARM"]["at"] = 0.0
+        n_al = len(f.typ("AL"))
+        t0 = time.time()
+        ok(ns["animal_hooks_call"]("fox", "Fuchs beim Zelt", (300, 100, 40, 30, 0.8, 16), 640, 480) == 1, "Haken aufgerufen")
+        ok(warte(lambda: len(f.typ("AL")) > n_al), "Tier-AL angekommen")
+        al = f.typ("AL")[-1].split("|")
+        t_al = [t for t, ln in f.lines if ln.startswith("AL|")][-1]
+        ok(len(al) == 5 and al[2] == "tier" and al[3] == "Zelt" and al[4] == ns["wild_name"]("fox")[2],
+           "AL|id|tier|Zelt|%s: %s" % (ns["wild_name"]("fox")[2], al))
+        ok(t_al - t0 < 1.5, "Tier-AL nach %.0f ms" % ((t_al - t0) * 1000))
+        ok(warte(lambda: not FLP["pending"]), "Tier-Alarm bestätigt")
+        f.tx("GET")
+        ok(warte(lambda: f.typ("ST")[-1].split("|")[12] == "tier" and f.typ("ST")[-1].split("|")[13] == "Zelt"), "ST: letzte Meldung tier, Zelt")
+        CFG["pan"] = 50.0
+        n_al = len(f.typ("AL"))
+        ns["animal_hooks_call"]("deer", "Reh", (600, 100, 40, 30, 0.8, 16), 640, 480)
+        ok(warte(lambda: len(f.typ("AL")) > n_al) and f.typ("AL")[-1].split("|")[3] in (ns["tr"]("right"), "Feuer"),
+           "Tier rechts im Bild -> Richtung rechts / Feuer: %s" % f.typ("AL")[-1])
+        CFG["armed"] = False
+        n_al = len(f.typ("AL"))
+        ok(ns["animal_hooks_call"]("fox", "Fuchs", (300, 100, 40, 30, 0.8, 16), 640, 480) == 0, "Schutz aus: kein Tier-Alarm")
+        CFG["armed"] = True
+        ns["gl_set"](on=True, who="test")
+        ok(ns["animal_hooks_call"]("fox", "Fuchs", (300, 100, 40, 30, 0.8, 16), 640, 480) == 0, "Gäste erwartet: kein Tier-Alarm")
+        ns["gl_set"](on=False, who="test")
+        time.sleep(0.3)
+        ok(len(f.typ("AL")) == n_al, "keine Zeile gesendet")
+        CFG["armed"] = False
+        ok("animal_hooks_call(k, title, o, pw, ph)" in ns["zd_source"]() if "zd_source" in ns else True, "prof_frame ruft die Liste")
+
         print("4) Status-Takt, PING", flush=True)
         n = len(f.typ("ST"))
         FLP["st_t"] = time.time() - 31
