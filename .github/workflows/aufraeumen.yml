@@ -1,8 +1,10 @@
 # «Zweige aufräumen» (Besitzer 22.11.2026): löscht Hilfszweige, die nie gemergt werden.
 #   * hp-test/<name>  – Aufträge an den HP (hp_helfer.yml); automatisch jede Nacht, wenn der letzte Commit älter als 6 h ist
 #   * auftrag-<name>  – Auftragszweige der Helfer; nur von Hand (Knopf) und nur wenn angehakt
+#   * einsendung/<name> – Einsendungen (Pi-Aufträge, Besitzer); nur von Hand, nur wenn angehakt (Besitzer 12.12.2026) und nur, wenn
+#                         auf main der Ordner eingang/erledigt/<name> liegt (= übernommen oder bewusst abgelehnt)
 # Knopf: GitHub → Actions → «Zweige aufräumen» → «Run workflow» (auch in der GitHub-App).
-# Sicherheit: nur dieses Repository, nur Namen, die genau mit «hp-test/» oder «auftrag-» beginnen; main, integration und
+# Sicherheit: nur dieses Repository, nur Namen, die genau mit «hp-test/», «auftrag-» oder «einsendung/» beginnen; main, integration und
 # alle anderen Zweige werden nie angefasst. Zweige mit einem laufenden oder wartenden Lauf bleiben stehen.
 name: Zweige aufräumen
 
@@ -18,6 +20,10 @@ on:
         description: "Auch auftrag-*-Zweige löschen"
         type: boolean
         default: true
+      einsendung:
+        description: "Auch erledigte einsendung/*-Zweige löschen (nur mit eingang/erledigt/<name> auf main)"
+        type: boolean
+        default: false
       probe:
         description: "Nur anzeigen, nichts löschen"
         type: boolean
@@ -43,6 +49,7 @@ jobs:
           R: ${{ github.repository }}
           ALTER: ${{ github.event_name == 'workflow_dispatch' && inputs.alter_stunden || '6' }}
           AUFTRAG: ${{ github.event_name == 'workflow_dispatch' && inputs.auftrag || false }}
+          EINSENDUNG: ${{ github.event_name == 'workflow_dispatch' && inputs.einsendung || false }}
           PROBE: ${{ github.event_name == 'workflow_dispatch' && inputs.probe || false }}
         run: |
           set -euo pipefail
@@ -53,12 +60,22 @@ jobs:
                      gh api "repos/$R/actions/runs?status=queued&per_page=100" --jq '.workflow_runs[] | .head_branch, .display_title'; } || true)
           muster='heads/hp-test/'
           [ "$AUFTRAG" = "true" ] && muster="$muster heads/auftrag-"
+          erledigt=""
+          if [ "$EINSENDUNG" = "true" ]; then
+            muster="$muster heads/einsendung/"
+            erledigt=$(gh api "repos/$R/contents/eingang/erledigt?ref=main" --jq '.[] | select(.type=="dir") | .name' || true)
+          fi
           geloescht=0; behalten=0
           echo "## Zweige aufräumen (älter als ${ALTER} h, Probe: $PROBE)" >> "$GITHUB_STEP_SUMMARY"
           for m in $muster; do
             for ref in $(gh api --paginate "repos/$R/git/matching-refs/$m" --jq '.[].ref'); do
               zweig="${ref#refs/heads/}"
-              case "$zweig" in hp-test/?*|auftrag-?*) ;; *) echo "übersprungen (Name): $zweig"; continue;; esac
+              case "$zweig" in hp-test/?*|auftrag-?*|einsendung/?*) ;; *) echo "übersprungen (Name): $zweig"; continue;; esac
+              case "$zweig" in einsendung/*)
+                if ! printf '%s\n' "$erledigt" | grep -qxF -- "${zweig#einsendung/}"; then
+                  echo "- behalten (nicht in eingang/erledigt/): \`$zweig\`" >> "$GITHUB_STEP_SUMMARY"; behalten=$((behalten+1)); continue
+                fi;;
+              esac
               sha=$(gh api "repos/$R/git/$ref" --jq '.object.sha')
               datum=$(gh api "repos/$R/commits/$sha" --jq '.commit.committer.date')
               t=$(date -d "$datum" +%s)
