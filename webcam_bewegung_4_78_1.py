@@ -23,6 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
   * 4.76.1: GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet
@@ -67,7 +68,6 @@ Features
     Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden
   * 4.53.0: Gehäuse v6: «Bauen» und Bausatz bieten nur noch v6 an (5.4 bleibt als Daten im Repository), Einkauf v6 als eine
     vollständige Liste je Paket (Basis / Komplett / Autark) mit Gesamtpreis, runder Lautsprecher Ø 40 mm
-  * 4.52.0: Chat mit Claude: Vollbild-Knopf unten, breite Textzeile; Guthaben-Balken: 100 % = Monatsbudget
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -76,10 +76,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_78_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_78_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_78_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_78_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_78_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_78_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -126,7 +126,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.78.0"
+APP_VERSION = "4.78.1"
 
 
 def default_data_dir():
@@ -278,8 +278,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_78_0.zip"
-ZD_SHA256 = "a0886a29017d372dff5247ad4b5e8dc80a477b5add52f0b6c5d54d56ee76ae28"
+ZD_FILE = "moveeye_daten_4_78_1.zip"
+ZD_SHA256 = "4499885e10b3e031186d9925554996329d360c4f402e193e186843e133b837aa"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51837,7 +51837,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.78.0")
+		self.root.title("MoveEye 4.78.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52224,7 +52224,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.78.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.78.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -59376,7 +59376,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 400
+INFO_PARTS = 401
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -118296,7 +118296,11 @@ _HX_FLP = _zd('639zzzzzzzzzzs_flipper/HX_FLP', _zd_hx_en((
 	'Last alarm on the Flipper after',
 	'Download the app (.fap)',
 	'Install the app by USB',
-	'The app is not there yet – it comes with a later update.',
+	'The app is missing – the additional data of MoveEye is incomplete (update).',
+	'App ready – it comes with MoveEye',
+	'paired ✓',
+	'Connected, but not paired yet – press «Pair» and type the number from the Flipper',
+	'Bluetooth connected – the app MoveEye on the Flipper does not answer: open it (Apps → Bluetooth → MoveEye) or install it first',
 	'No Flipper on USB – plug it in with the cable (qFlipper closed).',
 	'installing …',
 	'App installed on the Flipper (Apps → Bluetooth → MoveEye)',
@@ -118341,6 +118345,18 @@ ROLE_HOOKS.append(_ra_639zzzzzzzzzzs_flipper)
 
 FLIPPER_PY = _zd('639zzzzzzzzzzs_flipper/FLIPPER_PY', "")
 zd_exec(FLIPPER_PY, "639zzzzzzzzzzs_flipper.py")
+
+
+
+
+
+
+FLIPPER_FAP_SIZE = 25840
+FLIPPER_FAP_SHA256 = "16d7170f152db21a83af70e840567b6a479a8be108b306df61d4d23da7388662"
+FLIPPER_FAP_B64 = (
+	_zd('639zzzzzzzzzzs_flipper_fap/FLIPPER_FAP_B64', "")
+)
+
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

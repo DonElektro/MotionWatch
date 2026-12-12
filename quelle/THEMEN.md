@@ -29,7 +29,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 7 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 17 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 18 | alle |
 
 ## Kern
 
@@ -1000,3 +1000,4 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639zzzzzzzzz_menue_zentral.py` – Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten»,… · Einstieg: _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set()
 - `639zzzzzzzzzzr_ruhemodus.py` – «😴 Ruhemodus» eigenständig und einfach erreichbar (Besitzer 06.12.2026, Auftrag ruhemodus-einfach): wählbare Dauer (30 Min., 1 h, 3 h, bis ich es bee… · Einstieg: _ra_639zzzzzzzzzzr_ruhemodus() (ROLE_HOOKS), _639zzzzzzzzzzr_routes() (ROUTE_HOOKS: /api/rest (POST)), _pf_rest() (PAGE…
 - `639zzzzzzzzzzs_flipper.py` – «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmwa… · Einstieg: _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app…
+- `639zzzzzzzzzzs_flipper_fap.py` – die Flipper-App «MoveEye» (flipper/dist/moveeye.fap) kommt mit MoveEye mit (Besitzer 12.12.2026 «Wann kommt die App?»): eingebettet von werkzeuge/bau… · Einstieg: FLIPPER_FAP_B64, FLIPPER_FAP_SHA256, FLIPPER_FAP_SIZE (von bauen.py fap_einbetten geschrieben – nicht von Hand ändern),…

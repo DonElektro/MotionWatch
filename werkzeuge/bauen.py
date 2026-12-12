@@ -195,6 +195,43 @@ def fehler_katalog_einbetten(nur_pruefen=False):
     return True
 
 
+FAP_TEIL = "639zzzzzzzzzzs_flipper_fap.py"                # Flipper-App: flipper/dist/moveeye.fap, eingebettet als FLIPPER_FAP_B64
+FAP_DATEI = os.path.join(REPO, "flipper", "dist", "moveeye.fap")
+FAP_RE = re.compile(r'(# >>> FAP \(bauen\.py\)\n)(.*?)(# <<< FAP\n)', re.S)
+
+
+def fap_block(data):
+    """the generated block: size, SHA-256 (stay in the main file) and the base64 (moves to the data zip, > 4 KiB)"""
+    import base64
+    b = base64.b64encode(data).decode("ascii")
+    rows = "".join('    "%s"\n' % b[i:i + 100] for i in range(0, len(b), 100))
+    return ('FLIPPER_FAP_SIZE = %d\nFLIPPER_FAP_SHA256 = "%s"\nFLIPPER_FAP_B64 = (\n%s)\n'
+            % (len(data), hashlib.sha256(data).hexdigest(), rows or '    ""\n'))
+
+
+def fap_einbetten(nur_pruefen=False):
+    """Flipper-App (Besitzer 12.12.2026 «Wann kommt die App?»): flipper/dist/moveeye.fap als FLIPPER_FAP_B64 in
+    quelle/639zzzzzzzzzzs_flipper_fap.py (wie ui_gemeinsam_einbetten). Die App kommt so mit der Zusatz-ZIP auf den Pi – die ZIP
+    ist über ZD_SHA256 durch die Signatur der Hauptdatei gedeckt. nur_pruefen: nur melden, ob es passt."""
+    if not os.path.isfile(os.path.join(QUELLE, FAP_TEIL)) or not os.path.isfile(FAP_DATEI):
+        return True
+    with open(FAP_DATEI, "rb") as f:
+        neu = fap_block(f.read())
+    t = lesen(FAP_TEIL)
+    m = FAP_RE.search(t)
+    if not m:
+        print("FEHLER: %s ohne Block «# >>> FAP (bauen.py)» … «# <<< FAP»" % FAP_TEIL)
+        return False
+    if m.group(2) == neu:
+        return True
+    if nur_pruefen:
+        print("UNTERSCHIED: quelle/%s passt nicht zu flipper/dist/moveeye.fap – werkzeuge/bauen.py laufen lassen" % FAP_TEIL)
+        return False
+    schreiben(FAP_TEIL, t[:m.start(2)] + neu + t[m.end(2):])
+    print("eingebettet: flipper/dist/moveeye.fap -> quelle/%s" % FAP_TEIL)
+    return True
+
+
 def doppelte():
     """2.98.18: every top-level function / class defined in more than one part (or twice in one part) - the later one silently
     replaces the earlier one (2.98.17: bt_scan of 300 replaced the loudspeaker search of 250). Allowed only for an intended
@@ -1393,7 +1430,8 @@ def main():
     if a.groessen:
         return groessen()
     if a.pruefen:
-        if not doppelte_melden() or not ui_gemeinsam_einbetten(nur_pruefen=True) or not fehler_katalog_einbetten(nur_pruefen=True):
+        if (not doppelte_melden() or not ui_gemeinsam_einbetten(nur_pruefen=True) or not fehler_katalog_einbetten(nur_pruefen=True)
+                or not fap_einbetten(nur_pruefen=True)):
             return 1
         v = version()
         f, zf = dateiname(v), zd_pfad(v)
@@ -1446,7 +1484,7 @@ def main():
             za = zd_pfad(alt)
             if os.path.isfile(za) and git("rm", "-q", os.path.basename(za)).returncode != 0:
                 os.remove(za)
-    if not doppelte_melden() or not ui_gemeinsam_einbetten() or not fehler_katalog_einbetten():
+    if not doppelte_melden() or not ui_gemeinsam_einbetten() or not fehler_katalog_einbetten() or not fap_einbetten():
         return 1
     v = version()
     f, zf = dateiname(v), zd_pfad(v)
