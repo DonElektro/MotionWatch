@@ -1,0 +1,17 @@
+# MoveEye für den Flipper Zero (offizielle Firmware 1.5.1, API 88.x) – Paket 1: Anzeige, Alarm, Bedienung.
+# Bauen: cd flipper/moveeye_app && ufbt   (Ergebnis dist/moveeye.fap) – oder GitHub Actions «Flipper-App».
+App(
+    appid="moveeye",
+    name="MoveEye",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="moveeye_app",
+    stack_size=4 * 1024,
+    requires=["gui", "bt"],
+    sources=["moveeye.c", "me_proto.c", "me_ui.c"],
+    fap_category="Bluetooth",
+    fap_icon="moveeye_10px.png",
+    fap_version="0.1",
+    fap_author="MoveEye",
+    fap_description="MoveEye-Kamera: Status, Alarm (vibriert), Modus, Licht, Gaeste, Kopf steuern",
+    targets=["f7"],
+)

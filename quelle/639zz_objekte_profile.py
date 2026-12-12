@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 639zz: Objekte und Profile – Erkennungsprofile (🏕️ Nacht am Zelt, 🌳 Garten tagsüber, 🏠 Hausüberwachung, 🔋 Akku sparen; von Hand, per Zeitplan oder bei tiefem Akku), Wildtiere mit Namen («🦊 Fuchs beim Zelt»), Fahrzeuge je Art (melden / nur protokollieren / ignorieren), Dinge (Paket vor der Tür, liegen gelassen, Gegenstand weg). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, programm
-#@ Einstieg: PROFILES, prof_effective(), prof_tick(), prof_set(), ThingsWatch / SeenWatch / StaticChange, obj_push(), _639zz_routes() (/api/profile;
+#@ Einstieg: PROFILES, prof_effective(), prof_tick(), prof_set(), ThingsWatch / SeenWatch / StaticChange, obj_push(), ANIMAL_HOOKS, animal_hooks_call(), _639zz_routes() (/api/profile;
 #@   in ROUTE_HOOKS), _tcp_639zz() (in TEXT_CHOICE_HOOKS)
 #@ Überschreibt: AIDetector.detect (180), App._build_section (639zw), _clean_schedule (030), own_ai_classmap (195), own_ai_paths (195),
 #@   push_kind (635b), schedule_save (030), set_text (579a), wk_ai (639zw)
@@ -192,6 +192,29 @@ def obj_push_text(kind, key="", zone="", lang=None):
 
 
 PUSH_CLASS.update({"obj_animal": "animal", "obj_vehicle": "other", "obj_thing": "other", "obj_gone": None})   # level «Was» (579a)
+# Liste zum Eintragen (statt Hülle um prof_frame / obj_push, 12.12.2026, Flipper Zero): ein späterer Teil trägt
+# fn(key, title, box, pw, ph) mit ANIMAL_HOOKS.append(fn) ein - Aufruf für jedes gemeldete Tier (Regel «melden»), nur bei Schutz an
+# und nicht bei «Gäste erwartet», in Teil-Reihenfolge, jede in try. fn läuft in der Kamera-Schleife: nichts Langsames, selbst in
+# einen Faden geben. key = das englische Tier (z. B. «fox»), box = (x, y, w, h, …) in Pixeln des Bildes pw × ph.
+ANIMAL_HOOKS = []
+
+
+def animal_hooks_call(key, title, box, pw, ph):
+    if not ANIMAL_HOOKS or not is_armed():
+        return 0
+    try:
+        if globals().get("gl_active") and gl_active():
+            return 0
+    except Exception:
+        pass
+    n = 0
+    for fn in list(ANIMAL_HOOKS):
+        try:
+            fn(key, title, box, pw, ph)
+            n += 1
+        except Exception as e:
+            log_event("sys", f"Animal hook {getattr(fn, '__name__', fn)}: {e}"[:160])
+    return n
 _PROF_PUSH_T = {}
 
 
@@ -837,6 +860,7 @@ def prof_frame(w, small, full, ai_objs, person_boxes, pw, ph, t0):
         if pol == "report":
             obj_push("obj_animal", ic, title, datetime.now().strftime("%H:%M") + f" · {tr('AI')} {int(o[4] * 100)} %",
                      _obj_jpg(full, o, pw, ph), gap_key=("animal", k, zone))
+            animal_hooks_call(k, title, o, pw, ph)                     # ANIMAL_HOOKS (e.g. the Flipper Zero, 639zzzzzzzzzzs)
     for vt, o in VEHICLE_WATCH.feed(t0, vs):
         pol = veh_policy(vt)
         if pol == "ignore":

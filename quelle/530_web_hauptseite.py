@@ -1322,9 +1322,9 @@ function paintExtras(s) {
        : "🔋 " + b.pct + " % · " + t("about") + " " + fmtH(b.hours) + " " + t("left") + " · " + b.watts + " W" + (b.src === "estimate" ? " (" + t("estimated") + ")" : ""))
       + (b.ups_err ? "\n⚠ " + upsErrText(b.ups_err) : "");
   if (bl && s.batt_save && s.batt_save.on) bl.textContent += " · 🐢 " + t("Battery saver active: fewer pictures, the AI less often");   // 2.98.13 (105)
-  if (window.upsUi) upsUi(s);                         // 4.77.1 (639zzzzu): cell text per model, address field only for the UPS HAT (A/B/C)
+  if (window.upsUi) upsUi(s);                         // 4.78.1 (639zzzzu): cell text per model, address field only for the UPS HAT (A/B/C)
 }
-// 4.77.1: the chosen battery board does not answer (100 ups_err: board, addr, hint) - instead of «enter the powerbank»
+// 4.78.1: the chosen battery board does not answer (100 ups_err: board, addr, hint) - instead of «enter the powerbank»
 function upsErrText(e) {
   return (e.board || "") + " " + t("does not answer on I2C") + " " + (e.addr || "") + " – " + t(e.hint || "Board seated properly (spring contacts)? Cells the right way round, charge briefly? Restart the Pi.")
     + (e.found == null ? "" : " " + t("Found on the bus:") + " " + (e.found || t("nothing")))

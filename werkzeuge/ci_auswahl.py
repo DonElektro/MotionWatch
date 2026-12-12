@@ -138,6 +138,7 @@ THEMA_PFAD = [
     ("simulator3d/*", {"simulator"}),                         # sounds, textures, shaders, texts, contents …
     ("werkzeuge/karten/*", {"karte"}), ("werkzeuge/markier_karte/*", {"rechte", "erkennung"}),
     ("funk/*", {"funk"}),
+    ("flipper/*", {"funk"}), ("werkzeuge/flipper_*", {"funk"}),   # Flipper-App MoveEye (Fernbedienung über Bluetooth)
     ("docs/*.md", {"rucksack"}),                              # rucksack_test reads README / Anleitung / docs/*.md
     ("Anleitung.html", {"web", "rucksack"}),
 ]
