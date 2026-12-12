@@ -4530,6 +4530,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `claude_internet_test.py` – Test «Chatten mit Claude»: Internetzugang (Teil 639zzzzk_claude_y_internet) – ohne echten Dienst, nie das echte Internet.
 - `claude_kosten_test.py` – Test Cloud-Kosten (Teil 639zzzzk_claude_zz_kosten) – mit Ersatz-Cloud, nie das echte Internet.
 - `claude_lesen_test.py` – Test «Chatten mit Claude»: Werkzeuge «nur lesen» (Teil 639zzzzk_claude_zzzz_lesen) – Ersatz-Cloud, nie das echte Internet.
+- `claude_md_test.py` – CLAUDE.md bleibt kurz und stimmt (Besitzer 12.12.2026): Kurzfassung oben, Einzelheiten in docs/regeln/.
 - `claude_modelle_test.py` – Test «Chatten mit Claude»: Modell aus einer Liste wählen (Teil 639zzzzk_claude_zzz_modelle) – mit Ersatz-Cloud, nie das echte Internet.
 - `claude_ordner_test.py` – Test Unterordner in «🤖 Claude» (Teil 639zzzzk_claude_werkzeuge + 639zzc): Claude legt Unterordner an (backpack_mkdir), listet,
 - `claude_profile_test.py` – Test «Chatten mit Claude»: Kopfzeile aufgeräumt, oberer Bereich einklappbar, Profile (Teil 639zzzzk_claude_zzzzzzz_profile) – Ersatz-Cloud.
