@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-12 20:42",
+ "generated": "2026-12-12 22:03",
  "versions": [
   {
-   "version": "4.78.0",
-   "file": "webcam_bewegung_4_78_0.py",
+   "version": "4.78.1",
+   "file": "webcam_bewegung_4_78_1.py",
    "url": "",
-   "sha256": "83fe4eeb48b531c739379b2495bccbffd19174ec2b5981d11e10f57f37d30ab7",
-   "date": "2026-12-12 20:42",
-   "notes": "Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)",
-   "size": 3997805,
-   "sig": "9d34d8de2f0ed539e19c7c3a8034e2c5cf5516542ca8042b952c63a69fb2727c37d0a82886f73be4237247fd1d314b998c1074fdc332ba45c3e2e5edec2b0f09",
+   "sha256": "49755c24b88831047e12a36b9bc828f70adf78247d322d4bf7f4b5a72ca92c00",
+   "date": "2026-12-12 22:03",
+   "notes": "Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig",
+   "size": 3998270,
+   "sig": "fb6f4cf0da8a80b244f38efc6d37ef098b59627717f06cb0c6aca9e8374b09515fa22cdbd00ab72f66b6b948d74d21b4abc5c5c6bcb35acea2486b37b8dedf02",
    "data": {
-    "file": "moveeye_daten_4_78_0.zip",
+    "file": "moveeye_daten_4_78_1.zip",
     "url": "",
-    "sha256": "a0886a29017d372dff5247ad4b5e8dc80a477b5add52f0b6c5d54d56ee76ae28",
-    "size": 21842256,
-    "sig": "1b7bea8a60ddd18dcdb7cba0a88b7919b7721dd2bf412be20975989d4c62136cb47b4d3759b7fe1e174d8b91150114b7b3e075fbf5a1b8d6432547964814c90a"
+    "sha256": "4499885e10b3e031186d9925554996329d360c4f402e193e186843e133b837aa",
+    "size": 21888206,
+    "sig": "b898e56d468c713582a4db8083cfcd1185eb271c2294195c78c71a6583cf4986983da32b3d04d3f7ae73eadeae0ea71804ae800555431c6e2519529660a2970f"
    }
   },
   {
