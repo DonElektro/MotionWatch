@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzzzzzzzr: «😴 Ruhemodus» eigenständig und einfach erreichbar (Besitzer 06.12.2026, Auftrag ruhemodus-einfach): wählbare Dauer (30 Min., 1 h, 3 h, bis ich es beende), im ☰-Menü unter «Allgemein» und beim Tippen auf die Status-Anzeige (CPU / °C / FPS), Web und Fenster. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: _ra_639zzzzzzzzzzr_ruhemodus() (ROLE_HOOKS), _639zzzzzzzzzzr_routes() (ROUTE_HOOKS: /api/rest (POST)), _pf_rest() (PAGE_FILTERS),
+#@    rest_tx(), rest_state(), rest_api()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/rollen_gleich_test.py, werkzeuge/ruhemodus_test.py, werkzeuge/schliessen_alle_test.py, rest_selftest
+#@ Entscheide: «😴 Ruhemodus» eigenständig mit wählbarer Dauer, Alarme bei Schutz an nie blockiert (Besitzer 06.12.2026, Auftrag ruhemodus-einfach)
 # ----------------------------------------------------------------------------
 # * Der Ruhemodus ist der bisherige Werkzeug-Modus (TOOLMODE, toolmode_set in 390): Kamera, Erkennung und Alarme ruhen, der Rechner wird
 #   frei. Die Spielecke (320 / 550 «rest») und die Werkzeuge-Seite (460 «MoveEye pausieren») benutzen ihn unverändert weiter.

@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzzg: «🔦 Gäste erwartet» – Führungslicht: Gäste lösen keinen Alarm aus (nur ein leiser Push «Gast kommt»), das weisse Licht blendet weich auf und leuchtet etwa 2 m vor die Füsse in Gehrichtung, bis zum Ziel (Zelt, Feuerstelle, Punkt) und beim Gehen wieder hinaus. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: _639zzzzzg_routes() (ROUTE_HOOKS: /api/gaeste (POST)), gl_active(), GuideCore
+#@ Überschreibt: App._build_section (639zzzzz_schlaf_wecken), Deterrence.check (370), Notifier.person (639zy), Notifier.prealarm (579b),
+#@    RelayManager.update (190), _kopf_noise_tick (162), _kopf_ov_tick (162), crawl_push (418k), kopf_claims (639zzzzm), kopf_frame (546),
+#@    kopf_track_blocked (639zzzzm), light_alarm (396), light_pct (070), lights_tick (639zzz), obj_push (639zz), push_alert (639zzzzv_vorlesen),
+#@    sens_fire (280), sim_state (639zi), siren_alarm (599c)
+#@ Startet: –
+#@ Tests: werkzeuge/gaeste_licht_test.py, werkzeuge/gaeste_spot_test.gd, gl_selftest
+#@ Entscheide: «Gäste erwartet»: Person, Wärme und Bewegung lösen keinen Alarm aus, nur Administrator (Besitzer 21.11.2026; Ergänzung 22.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (21.11.2026, freigegeben):
 #  Ein / aus   Schalter «Gäste erwartet» (Einstellungen → Schutz → «Gäste erwartet», Web und Pi-Fenster, nur Administrator:

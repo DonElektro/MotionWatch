@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzk_claude_y_internet: «Chatten mit Claude» – Internetzugang über die Werkzeuge von Anthropic (web_search, web_fetch; sie laufen bei Anthropic, nie auf dem Pi): Schalter «Im Internet suchen» (ab Werk an, nur Format «Anthropic Messages»), höchstens N Suchen pro Frage, Sperrliste von Domains, Quellen unter der Antwort, Fehler in 5 Sprachen. Nur im Claude-Chat (Text und Sprache), nicht bei Blinki. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: ccw_domains()
+#@ Überschreibt: _cc_call_once (639zzzzk_claude_werkzeuge), _ccf_code_acts (639zzzzk_claude_werkzeuge), _ccf_collector (639zzzzk_claude_werkzeuge),
+#@    cc_call (639zzzzk_claude_werkzeuge), ccf_tool_defs (639zzzzk_claude_werkzeuge), ccf_view (639zzzzk_claude_werkzeuge)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_internet_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest,
+#@    ccw_selftest
+#@ Entscheide: Websuche und Abrufen für den Chat (Besitzer 03.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (03.12.2026, nach Vorschau / Fehler 400):
 #  Werkzeuge  web_search + web_fetch (Doku 12/2026: kein Beta-Kopf; neueste Fassung zuerst, lehnt der Dienst sie ab, die nächste,

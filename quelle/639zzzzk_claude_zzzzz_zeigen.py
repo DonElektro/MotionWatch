@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzzzz_zeigen: «Chatten mit Claude» – Werkzeuge «🖼 Zeigen» (show_media: Bilder und Videos aus dem Rucksack – auch «Für alle» und «🤖 Claude» –, aus den Aufnahmen und das aktuelle Kamerabild direkt im Chat, eines gross oder bis 6 als Kacheln) und «📋 Fragebogen-Karte» (question_card: ankündigen mit «Los / Noch nicht», Runden mit höchstens 4 Fragen und 2–4 Möglichkeiten, Schlussfrage ✅ / ❌ / ✏️; die Antworten gehen als Nachricht an Claude). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _639zzzzk_claude_zzzzz_zeigen_routes() (ROUTE_HOOKS: /api/claude/form (POST)), _pf_ccz() (PAGE_FILTERS), ccz_on(), ccq_forms(),
+#@    ccq_answer()
+#@ Überschreibt: cc_call (639zzzzk_claude_zzzz_video), ccf_acts_note (639zzzzk_claude_zzz_steuern), ccf_run_tool (639zzzzk_claude_zzzz_video),
+#@    ccf_tool_defs (639zzzzk_claude_zzzz_video), ccf_view (639zzzzk_claude_zzzz_video)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_steuern_test.py, werkzeuge/claude_zeigen_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
+#@    bkfrag_selftest, bks_selftest, ccz_selftest
+#@ Entscheide: Bilder aus Rucksack und Aufnahmen im Chat zeigen, nur über die bestehenden geschützten Adressen (Besitzer, Fragebogen 07.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag «2026-12-07_chat-bilder-fragen» (Fragebogen des Besitzers 07.12.2026, Wer = Pi):
 #  Zeigen     show_media: action «find» (source backpack | recordings, query = Teil von Name / Ordner / Datum) gibt Kennungen

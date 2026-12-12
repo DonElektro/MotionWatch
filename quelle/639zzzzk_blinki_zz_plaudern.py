@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzk_blinki_zz_plaudern: «Blinki fragen» – 💬 Plaudern: Blinki beantwortet beliebige Fragen (nicht nur zu MoveEye), getippt oder gesprochen, mit kurzem Verlauf nur im Speicher. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _639zzzzk_blinki_zz_plaudern_routes() (ROUTE_HOOKS: /api/ki/new (POST)), blinki_chat_turns(), blinki_chat_add(), blinki_chat_forget()
+#@ Überschreibt: blinki_answer (639zzzzk_blinki_y_cloud), blinki_ask (639zzzzk_blinki_y_mehr), blinki_job_view (639zzzzk_blinki_y_mehr),
+#@    blinki_messages_more (639zzzzk_blinki_y_mehr), blinki_state (639zzzzk_blinki_z_sprache)
+#@ Startet: –
+#@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/ki_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Entscheide: Art «💬 Plaudern» auf /blinki, blinki_listen_mode ab Werk «plaudern» (Besitzer 16.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (16.11.2026): eine Art «💬 Plaudern» neben den anderen auf /blinki – fragen, was man will.
 #  Vorgabe    eigene Vorgabe (BLINKI_CHAT_RULES): freundlich, kurz (höchstens 8 Sätze), in der Sprache des Benutzers; sagt ehrlich,

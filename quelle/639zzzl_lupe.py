@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzl: «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp = ganzes Bild; der vergrösserte Bereich kommt scharf aus der vollen Auflösung der Kamera (Pi-Kamera: Sensor-Standbild), Privatsphäre-Zonen bleiben schwarz; mit Kopf-Recht dreht der Kopf den Bereich in die Mitte, der Ausschnitt folgt dem Ort. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block()
+#@ Überschreibt: App._build_left (570), App._update_video (639zv), DemoSource.read (210), PiCamSource.read (200)
+#@ Startet: –
+#@ Tests: werkzeuge/lupe_test.py, lupe_selftest
+#@ Entscheide: Lupe nur für das Live-Bild statt die ganze Seite zu zoomen; zwei Finger auf dem Bild öffnen sie (Besitzer 13.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (13.11.2026, entschieden): er kann heute nur die ganze Browser-Seite zoomen, er will nur das Live-Bild.
 #   * Gesten (Entscheid hier, damit nichts mit dem Bestehenden kollidiert):

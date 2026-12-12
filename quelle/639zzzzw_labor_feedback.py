@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzw_labor_feedback: Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die MoveEye beim Host (POST /demo/api/labor/feedback -> feedback_send, Teil 370). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: homepage, programm
+#@ Einstieg: labfb_norm(), labfb_origin_ok(), labfb_visitor()
+#@ Überschreibt: host_routes (639zzzzw_host_demo)
+#@ Startet: –
+#@ Tests: werkzeuge/demo_start_test.py, werkzeuge/host_demo_test.py, werkzeuge/labor_feedback_test.py, werkzeuge/web_moveeye_test.py
+#@ Entscheide: Knopf «Feedback» im Roboter-Labor, nur im Host-Modus, keine Push-Adresse in der Seite (Besitzer, Fragebogen 29.11.2026)
 # ----------------------------------------------------------------------------
 # Besitzer (Fragebogen 29.11.2026 00:25): the robot lab of its own (Roboter/, Sim scripts/roboter_feedback.gd) gets a button
 #   «Feedback» - kind (bug / idea / praise / question), stars 1-5, text, contact and a small picture of the lab view (both

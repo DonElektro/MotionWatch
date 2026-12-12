@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzz_fuehrer: «Claude-Führer» 🤖 – schwebender Knopf auf jeder Web-Seite (nur Administrator, nur mit Cloud), kleines verschiebbares Fenster: Claude sucht in der Menü-Landkarte und zeigt den Weg (Seite öffnen, Gruppe aufklappen, Element hervorheben, «Weiter ›») oder stellt eine Einstellung ein (Rechteliste von Blinki + «So sei es»). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _pf_fue() (PAGE_FILTERS), _639zzzzk_claude_zzz_fuehrer_routes() (ROUTE_HOOKS: /fuehrer/ui.js, /api/fuehrer/state,
+#@    /api/fuehrer/ask (POST) …), fue_ready(), fue_may(), fue_phrase()
+#@ Überschreibt: App._tk_more_bar (639zzzzk_claude_zz_kosten)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_fuehrer_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest,
+#@    fue_selftest
+#@ Entscheide: Eigenes Claude-Fenster zusätzlich zu Blinki, nur Administrator, überall ein × (Besitzer, Fragebogen 05.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 05.12.2026 18:10, freigegeben): eigenes Claude-Fenster zusätzlich zu Blinki.
 #  Knopf      🤖 unten rechts auf jeder Seite, die render_page baut (nur Administrator: nicht für andere Rollen, nicht mit App-Schlüssel,

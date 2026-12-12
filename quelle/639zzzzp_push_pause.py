@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzp: Mitteilungen eine bestimmte Zeit pausieren (15 min · 30 min · 1 h · 2 h · bis morgen früh · bis ich zurück bin · eigene Zeit) – über die Glocke 🔔 im Kopf, auf der Seite Push-Nachrichten («Wann»), im Pi-Fenster und mit dem Knopf «🔕 1 h pausieren» in der Push-Nachricht; endet von selbst mit einer kurzen Nachricht. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, push
+#@ Einstieg: pp_raw(), pp_active(), pp_presence_ready()
+#@ Überschreibt: Notifier._dispatch (639zzc), _px_tk_head (571a), _px_tk_paint (571a), _px_tk_panel (571a), alx_buttons (066), alx_do (066),
+#@    alx_ntfy_actions (639zzzzb), alx_telegram_markup (639zzzzb), alx_token (066), push_info (579a), push_status_line (579a), sx_routes (635d),
+#@    users_push_dispatch (639zzc), users_push_wants (041)
+#@ Startet: –
+#@ Tests: werkzeuge/push_live_test.py, werkzeuge/push_pause_test.py, push_pause_selftest
+#@ Entscheide: Push-Pause, die von selbst endet; Sabotage, SOS und leerer Akku kommen trotzdem (Besitzer 15.11.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (15.11.2026, approved after the preview): a temporary push pause that ends by itself.
 #   * Choices: 15 min, 30 min, 1 h, 2 h; «until tomorrow morning» (the wake-up time wake_time when the alarm clock is on, else

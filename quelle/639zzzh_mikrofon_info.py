@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzh: kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 2026-11) – ausser eine Funktion, die das Mikrofon braucht, ist an. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, web
+#@ Einstieg: health_check() (Hülle: Mikrofon fehlt), mic_needed_by(), mic_missing(), mic_health_fix()
+#@ Überschreibt: health_check (639zb)
+#@ Startet: –
+#@ Tests: werkzeuge/homepage_test.py, werkzeuge/hp_nur_text_test.py, werkzeuge/mikrofon_info_test.py, werkzeuge/roboter_web_browser_test.py,
+#@    homepage_selftest, mic_info_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # arecord meldet «audio open error: No such device» (oder «cannot find card», «Kein solches Gerät» …), wenn das gewählte
 # Mikrofon fehlt – z. B. die USB-Kamera mit Mikrofon ist nicht eingesteckt. Bisher: rot «Mikrofon» in der Selbstdiagnose,

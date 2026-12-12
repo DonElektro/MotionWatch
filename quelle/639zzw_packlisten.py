@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzw: «🎒 Packlisten» im Datentausch (/tausch/packlisten) – Listen mit Gewicht, Anzahl, Kategorie, Foto, «gepackt» und «fehlt noch / kaufen», Import aus Text / CSV / Excel / Notizen mit Vorschau, gemeinsam packen
+#@ Thema: programm, rucksack
+#@ Einstieg: _639zzw_routes() (ROUTE_HOOKS: /tausch/packlisten, /api/tausch/pack (POST), /api/tausch/pack/import (POST) …), pl_load(),
+#@    pl_export_csv(), PLError
+#@ Überschreibt: tausch_guest_html (639zzd), tausch_up_finish (639zzc), tausch_up_start (639zzc)
+#@ Startet: –
+#@ Tests: werkzeuge/packlisten_test.py, werkzeuge/schliessen_alle_test.py, pl_selftest
+#@ Entscheide: Packlisten im Digitalen Rucksack, nicht im Almanach; Import immer mit Vorschau; Rechte wie der Rucksack,
+#@    kein neues Recht (Besitzer 11.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (11.11.2026, Entscheide fest):
 #   * Ort: ein Bereich «🎒 Packlisten» im Datentausch (Kachel auf /tausch, Seite /tausch/packlisten) – nicht im Almanach.

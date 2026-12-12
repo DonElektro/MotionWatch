@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzk_claude_werkzeuge: «Chatten mit Claude» – Werkzeuge NUR für den Rucksack-Ordner «🤖 Claude» (auflisten, lesen, NEUE Dateien anlegen; überschreiben nur nach «So sei es», löschen nie) und Code-Ausführung in der Sandbox von Anthropic (nie auf dem Pi; Dateien hin über die Files API, Ergebnisse als neue Dateien in den Ordner). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _639zzzzk_claude_werkzeuge_routes() (ROUTE_HOOKS: /api/claude/tools (POST)), ccf_tool_defs(), ccf_view(), ccf_act()
+#@ Überschreibt: _cc_call_once (639zzzzk_claude_chat), cc_ask (639zzzzk_claude_chat), cc_call (639zzzzk_claude_chat),
+#@    cc_delete (639zzzzk_claude_chat), cc_load (639zzzzk_claude_chat), cc_messages (639zzzzk_claude_chat), cc_state (639zzzzk_claude_sprache),
+#@    tausch_list (639zzzn), tausch_mkdir (639zzc), tausch_rmdir (639zzc)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_ordner_test.py, werkzeuge/claude_regeln_test.py, werkzeuge/claude_vorschau_test.py, werkzeuge/claude_werkzeuge_test.py,
+#@    werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest, ccf_selftest
+#@ Entscheide: Ordner «🤖 Claude» im Rucksack und Werkzeuge für den Chat, nur Administrator (Besitzer 03.12.2026, Stufen 5 und 6)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (03.12.2026, Stufen 5 und 6 von «Chatten mit Claude»):
 #  Ordner     im Digitalen Rucksack (Teil 639zzc) unter «Für alle»: «🤖 Claude», Unterordner als «🤖 Claude › a › b» (der Rucksack kennt

@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzk_claude_x_vorschau: «Chatten mit Claude» – Vorschau der Dateien im Chat (erzeugt, gelesen, angehängt) und eine grosse Ansicht mit «‹ Zurück» und «⬇ Herunterladen» statt des Download-Links, der im Fenster ein schwarzes Bild ohne Zurück zeigte. Nur Administrator, nur Dateien im Ordner «🤖 Claude» und eigene Anhänge, nie HTML / Skript aus einer Datei. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _639zzzzk_claude_x_vorschau_routes() (ROUTE_HOOKS: /api/claude/file, /api/claude/raw, /api/claude/att), ccp_kind(), ccp_file(),
+#@    ccp_info()
+#@ Überschreibt: cc_conv_view (639zzzzk_claude_chat)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_vorschau_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest,
+#@    ccp_selftest
+#@ Entscheide: Dateien von Claude in einer Ansicht über dem Chat öffnen, Vorschau direkt im Chat (Besitzer 03.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (03.12.2026, echter Test):
 #  1. «Öffnen ›» bei einer Datei von Claude (z. B. baum.jpg) zeigte im Fenster von «Mehr» ein schwarzes Bild ohne Zurück: der Link

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzzzs: Status-Anzeige am Pi-Bildschirm (Besitzer 01.12.2026): kleines Kästchen immer obenauf, verschiebbar, eigener Prozess (grün «MoveEye läuft» / rot «Web nicht erreichbar» oder «MoveEye läuft nicht» / gelb «startet»), Zuschauer, Schutz, Version, aufklappbare Details (CPU, Temperatur, RAM, Akku, SD-Karte, Netz, Kameras, Aufnahme, letzte Meldung, Web); Klick öffnet das Fenster oder die Webseite; Schalter «status_box» (ab Werk an); Texte DE/FR/IT/RM/EN, Anleitung, Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: STATUSBOX_SRC (eigener Prozess), statusbox_raise_poll(), _statusbox_waiter()
+#@ Überschreibt: –
+#@ Startet: _statusbox_waiter
+#@ Tests: werkzeuge/statusbox_test.py, statusbox_selftest
+#@ Entscheide: Status-Anzeige am Pi-Bildschirm als eigener Prozess (Besitzer 01.12.2026)
 # ----------------------------------------------------------------------------
 # Why its own process (and not a Toplevel of the window App): on the Pi MoveEye runs as a service with --headless --boot
 # (140) - there is no Tk window at all. And a box inside MoveEye could never say «MoveEye hangs»: it would hang with it.

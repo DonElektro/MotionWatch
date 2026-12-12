@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzu: Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Geräte GPIO 13, Taste «Schutz» GPIO 12; ältere Einstellungen behalten 6 / 16), Texte in 5 Sprachen, Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: _um_639zzzzu() (CFG_MIGRATIONS), _tcp_639zzzzu() (TEXT_CHOICE_HOOKS), x12_pins_migrate()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/textpaare_gleich_test.py, werkzeuge/x1206_test.py, x1206_selftest
+#@ Entscheide: Akku Geekworm X1206 V2.0, UPS HAT (E) bleibt unterstützt; GPIO 6 / 16 gehören der Platine; neue Geräte Lade-LED GPIO 13,
+#@    Taste «Schutz» GPIO 12 (Besitzer 16.11.2026)
 # ----------------------------------------------------------------------------
 # Entscheide Besitzer 16.11.2026 (Akku: Geekworm X1206 V2.0 statt Waveshare UPS HAT (E); das UPS HAT (E) bleibt unterstützt):
 #   * Teil 100: dritter Weg «x12» (MAX17043 auf I2C 0x36, 1S4P), automatisch in der Reihenfolge 0x2D -> 0x36 -> 0x42. GPIO 6 (PLD:

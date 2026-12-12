@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzr: Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele
+#@ Einstieg: _639zzr_routes() (ROUTE_HOOKS: /schachfern/<op>, /spiele/schachfern/<op>), sf_partie(), sf_legal(), sf_ziehe(), sf_ende_regeln()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/schach_fern_test.py, sf_selftest
+#@ Entscheide: Schach mit zwei Handys, der Pi vermittelt nur und prüft jeden Zug selbst (Idee 14 des Besitzers)
 # ----------------------------------------------------------------------------
 # Idee 14 (Besitzer): two phones play one game of chess (games/schach/, mode «Zwei Handys»). The Pi only relays:
 #   * one phone creates a game and gets a short code (4 characters, no 0/O, 1/I/L, 2/Z, 5/S, 6/G, 8/B), the second joins

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzzx_wandern_highlights: «🥾 Wandern / Tour» – Highlights und Tour-Video (W2): Erkennung (Aussicht / Weitblick, Himmel, Sonnenauf- und -untergang, Gipfel und Pause aus Spur und Höhe, Hand-Marken, Lachen / Jubeln, Wasser, schnelle Bewegung) mit Punkten, automatischer Vorschlag beim Tour-Ende + Push «Video fertig», Auswahl-Seite /wandern/video (Web + Fenster), Schnitt mit ffmpeg (kurz 9:16 mit mitlaufendem Zuschnitt, mittel 16:9, Zeitraffer-Einstieg, Einblendung Route / Höhenprofil / Zeit) im Hintergrund, nie während Alarm. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, wandern
+#@ Einstieg: wh_root(), wh_tour_dir(), wh_out_dir()
+#@ Überschreibt: App._tk_more_bar (639zzzzzzf), sx_routes (639zzzzzzf)
+#@ Startet: –
+#@ Tests: werkzeuge/wandern_highlights_test.py, wandern_highlights_selftest
+#@ Entscheide: Highlights ohne Tiere und ohne Musik; Zusammenschnitt kurz 9:16 oder mittel 16:9 (Besitzer, Fragebogen 29.11.2026)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (Fragebogen 29.11.2026, Plan /home/claude/helfer/wandern/WANDERN_PLAN.md, Zweig W2):
 #   * Highlights: schöne Aussicht (Gipfel, Weitblick, Sonnenauf- und -untergang), von Hand markiert (Knopf, Klatschen, QR-Karte,

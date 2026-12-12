@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzk_blinki_wissen: «Blinki fragen» – Wissen: Suche in der Anleitung und in der Hilfe der Einstellungen (BM25, ohne zweites Modell), «Öffnen»-Ziele, Fehlersuche aus Protokoll + Selbstdiagnose (nur lesen), Vorschläge nur mit OK. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: blinki_ask(), blinki_offline_ok(), blinki_fix()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Entscheide: Programmtext in einem Literal, Hauptdatei klein (Besitzer / Koordinator 15.11.2026)
 # ----------------------------------------------------------------------------
 # Frag MoveEye  Die Frage sucht in der Anleitung (HELP_PAGE Deutsch / Englisch, HELP_X fr / it / rm, je Abschnitt in Stücke
 #               von ~90 Wörtern) und in der Hilfe der Einstellungen (Name + SET_HELP + Empfehlung) mit BM25 (Wortstämme grob,

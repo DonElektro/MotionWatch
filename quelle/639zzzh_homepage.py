@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzh: «🌐 Homepage» (Mehr → Homepage, nur der Admin): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Funk/), Simulator im Browser (Sim/, Release-Asset sim-web.zip, signiert) und die Test-Seite; nur Geändertes, im Hintergrund, nie während eines Alarms; danach jede öffentliche Adresse prüfen (Status, Grösse, Typ, Umleitungen, Content-Security-Policy). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: homepage, programm
+#@ Einstieg: _639zzzh_homepage_routes() (ROUTE_HOOKS: /api/homepage (POST), /homepage), _pf_hp() (PAGE_FILTERS), hp_quiet(), hp_action(),
+#@    hp_index_html(), HpErr
+#@ Überschreibt: App._tk_more_bar (639zzz)
+#@ Startet: –
+#@ Tests: werkzeuge/homepage_test.py, werkzeuge/hp_nur_text_test.py, werkzeuge/mikrofon_info_test.py, werkzeuge/roboter_web_browser_test.py,
+#@    homepage_selftest, mic_info_selftest
+#@ Entscheide: MoveEye lädt die öffentlichen Seiten selbst auf den Webspace (Besitzer 14.11.2026); Startseite noch nicht,
+#@    Simulator und Funk ja (15.11.2026); Roboter-Labor als eigene Seite (Besitzer 28.11.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (14.11.2026): MoveEye lädt seine öffentlichen Seiten selbst auf seinen Webspace, damit er es nicht
 # von Hand machen muss. Schnittstelle des Webspace (Bildschirmfoto des Besitzers), Grundadresse ab Werk https://kevlaschef.com:

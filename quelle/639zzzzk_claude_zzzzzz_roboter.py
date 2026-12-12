@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzzzzz_roboter: «Claude als Gesicht» (Roboter) mit den Werkzeugen «🖼 Zeigen» und «📋 Fragebogen-Karte»: Bilder / Videos und Karten erscheinen in Anordnung C (Handy hoch: Kopf klein links oben, Untertitel als Sprechblase daneben, Inhalt darunter; quer / PC: Inhalt rechts), der Roboter liest die Karte vor (Ankündigung, Fragen, Möglichkeiten) und versteht gesprochene Antworten («Los», «die erste», «eins und drei», «OK», «nicht OK», eigener Satz) in 5 Sprachen; unklar → kurz nachfragen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _pf_ccr() (PAGE_FILTERS), ccr_norm(), ccr_pick(), ccr_segments()
+#@ Überschreibt: cc_ask (639zzzzk_claude_zzzz_video), cc_call (639zzzzk_claude_zzzzz_zeigen), cc_job_view (639zzzzk_claude_zz_gesicht),
+#@    ccv_say_job (639zzzzk_claude_sprache), ccv_text_of (639zzzzk_claude_sprache)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_gesicht_c_test.py, werkzeuge/claude_roboter_test.py, werkzeuge/claude_zeigen_test.py, werkzeuge/dateimanager_test.py,
+#@    werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest, ccr_selftest
+#@ Entscheide: Bilder im Gesicht-Modus zeigen (Besitzer, Fragebogen 07.12.2026); Anordnung C immer, keine eigene 🎙 (Besitzer 09.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag «2026-12-07_roboter-bilder-fragen» (Fragebogen des Besitzers 07.12.2026, Wer = Pi; baut auf «2026-12-07_chat-bilder-fragen»):
 #  Wo         nur der Gesicht-Modus der Seite /claude (Teil 639zzzzk_claude_zz_gesicht, Handy / Browser); der Chat darunter bleibt wie er ist.

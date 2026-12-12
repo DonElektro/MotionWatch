@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzk_blinki_namen: Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, Blinki, Claude, Rucksack) und eine vorsichtige Korrektur danach («Movie», «Move Eye» → MoveEye, «Blinky» → Blinki, «Klaut» → Claude), erweiterbar im Experten-Modus. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: stn_fix(), stn_check(), stn_prompt()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/namen_sprache_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/videos_holen_test.py,
+#@    bkfrag_selftest, bks_selftest, stn_selftest
+#@ Entscheide: Namen in der Spracherkennung korrigieren (MoveEye, Blinki, Claude; Besitzer 06.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (06.12.2026): die Spracherkennung (Whisper am Gerät, 🎙 im Chat / Handy, Blinki) macht aus «MoveEye» oft
 # «Move Eye», «Movie», «Mofa», «Moviey», «Muvi», «Move I»; aus «Blinki» «Blinky / Blinkie»; aus «Claude» «Klaut / Clod / Klo».

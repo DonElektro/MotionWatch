@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzo: «🏠 Apple Home» – Homebridge auf dem Pi als eigener Dienst: Kamera (Live-Bild aus dem RTSP-Strom, Foto), Bewegungsmelder bei Alarm, Schalter «Schutz», Kopf-Positionen und -Taster, «Patrouille», «Folgen», Licht weiss / Infrarot. Nur der Admin, ab Werk aus. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: _639zzzo_routes() (ROUTE_HOOKS: /k/hk/<action> (POST), /api/homekit (POST)), homekit_on_alert()
+#@ Überschreibt: App._build_section (639zzzn)
+#@ Startet: –
+#@ Tests: werkzeuge/apple_home_test.py, apple_home_selftest
+#@ Entscheide: MoveEye in der Home-App des iPhones, ab Werk aus, nur der Administrator; als «Beta» freigegeben (Besitzer 15.11.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (15.11.2026, freigegeben): MoveEye in der Home-App des iPhones.
 #  Beta        vom Besitzer als «Beta» freigegeben (15.11.2026): Abzeichen «Beta» auf der Zeile und auf der Karte, dazu die Zeile

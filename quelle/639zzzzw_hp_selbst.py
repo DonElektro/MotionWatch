@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzw_hp_selbst: «🔄 Homepage (Host)» – die MoveEye beim Host hält die Homepage selbst aktuell (stündlich versions.json, nur signierte Pakete direkt in den Homepage-Ordner, ohne Pi und ohne Upload-Schlüssel). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: homepage, programm
+#@ Einstieg: _639zzzzw_hp_selbst_routes() (ROUTE_HOOKS: /api/hp_selbst (POST), /hp-selbst), _pf_hs() (PAGE_FILTERS), hs_dir_raw(), hs_dir_env(),
+#@    hs_dir(), HsErr
+#@ Überschreibt: _host_path_ok (639zzzzw_host_demo)
+#@ Startet: –
+#@ Tests: werkzeuge/demo_start_test.py, werkzeuge/host_demo_test.py, werkzeuge/hp_ordner_test.py, werkzeuge/hp_selbst_test.py,
+#@    werkzeuge/web_moveeye_test.py, hp_selbst_selftest
+#@ Entscheide: Homepage hält sich ohne Pi aktuell (Besitzer 29.11.2026); gelöscht wird nur die eigene ältere Datei in Pakete/ (29.11.2026);
+#@    Ordner ohne MW_HP_ORDNER suchen (02.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (29.11.2026): die Homepage soll sich ohne Raspberry Pi aktuell halten. Bisher lädt die MoveEye auf dem
 # Pi die Dateien über die Upload-Schnittstelle des Webspace hoch (639zzzh, mit Schlüssel). Neu macht die MoveEye, die schon

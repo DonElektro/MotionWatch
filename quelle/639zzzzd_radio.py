@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzd: «📻 Radio» – Internet-Radio auf dem Lautsprecher (Sender aus dem offenen Verzeichnis radio-browser.info oder eine eigene Adresse), Einschlaf-Timer, Radio als Wecker; Sirene, Ansagen, Morse und Wecker gehen vor. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: _639zzzzd_routes() (ROUTE_HOOKS: /api/radio (POST), /radio/stream/<sid>, /radio), _pf_radio() (PAGE_FILTERS), radio_yield(),
+#@    radio_play(), radio_stop(), RadioBlocked
+#@ Überschreibt: App._tk_more_bar (639zzzh_homepage)
+#@ Startet: radio_stop
+#@ Tests: werkzeuge/fenster_test.py, werkzeuge/radio_test.py, werkzeuge/schliessen_alle_test.py, radio_selftest
+#@ Entscheide: Radio unter Mehr, keine geratene Stream-Adresse (Besitzer 15.11.2026); Weiterhören beim Seitenwechsel (Besitzer 15.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026). Mehr → «📻 Radio» (/radio, /api/radio), Fenster: Mehr → «📻 Radio».
 #  Sender     CFG radio_stations (pro Gerät): {id, name, sub, uuid | url | find}. Ab Werk «Radio Pilatus» (Luzern) als

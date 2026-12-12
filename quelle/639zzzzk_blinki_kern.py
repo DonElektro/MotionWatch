@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzk: «Blinki fragen» – Kern: Sprachmodell auf dem Gerät (llama.cpp «llama-server» als eigener Prozess), Modell laden mit fester Prüfsumme, Motor einrichten, Pause bei Alarm / Bewegung / Hitze, Fragen der Reihe nach. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: BLINKI_KERN_PY (zd_exec), blinki_state(), blinki_answer(), blinki_job_view(), BLINKI_MODELS
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/ki_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Entscheide: «Blinki fragen» Stufe 1, alles offline auf dem Pi (Besitzer 15.11.2026); Programmtext in einem Literal, Hauptdatei klein (15.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026, Stufe 1 freigegeben): «Blinki fragen» – Blinki beantwortet Fragen zur Bedienung (aus der
 # Anleitung, Teil 639zzzzk_blinki_wissen) und erklärt Fehler (Protokoll + Selbstdiagnose). Alles offline auf dem Pi; Cloud folgt in Stufe 2.

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzu: Überlebens-Almanach – Zeichnungen (SVG), neue Artikel und Kapitel. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rucksack
+#@ Einstieg: ALM_PICS, ALM_FIG, ALM_QUELLEN, ALM_NEU (nur Daten; Logik in 639zzt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/almanach_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Daten zur Almanach-Überarbeitung (Logik und Knoten-Zeichner: Teil 639zzt). Alles hier sind reine Literale - bauen.py legt
 # sie in die Zusatzdatei (moveeye_daten_X_Y_Z.zip), die Hauptdatei wächst nicht. Ohne Zusatzdatei: Almanach ohne Bilder.

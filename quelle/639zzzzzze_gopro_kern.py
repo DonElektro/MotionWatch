@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzze_gopro_kern: GoPro als Zusatzkamera – Grundgerüst (GOPRO, gopro_register_weg, gopro_quelle) und HERO8 über GoPro Labs (QR-Codes + RTMP-Live-Strom, Empfänger mediamtx). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, wandern
+#@ Einstieg: _639zzzzzze_routes() (ROUTE_HOOKS: /gopro, /api/gopro (POST), /api/gopro/qr (POST)), gopro_register_weg(), gopro_dev(), gopro_start()
+#@ Überschreibt: App._build_source_box (570), open_source (639zzzzw_host_demo), source_label (591)
+#@ Startet: rx_stop
+#@ Tests: werkzeuge/gopro_hero8_test.py, werkzeuge/gopro_test.py, gopro_selftest
+#@ Entscheide: GoPro als Zusatzkamera, drei Wege (rtmp, ble, hero8_ble; Besitzer, Fragebogen 28.11.2026 #44)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (#44, Fragebogen 28.11.2026): die GoPro (er hat eine HERO8 Black) wie eine Zusatzkamera einbinden –
 # Erkennung, Aufnahme, Live-Bild, Drehen (cam_turn) wie bei den anderen Zusatzkameras (Teil 440). Drei Wege, drei Helfer:

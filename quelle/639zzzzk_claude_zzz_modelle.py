@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzz_modelle: «Chatten mit Claude» – Modell aus einer Liste wählen statt eintippen: die Modelle des Dienstes (GET /v1/models, 24 h gemerkt) mit Preis aus der Kostentabelle und ob Code / Internet geht; «Anderes …» für eine eigene Eingabe. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: ccml_file(), ccml_sig(), ccml_load()
+#@ Überschreibt: cc_state (639zzzzk_claude_zz_gesicht)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_modelle_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest,
+#@    ccml_selftest
+#@ Entscheide: Modell-Auswahlliste statt Textfeld, Liste vom Dienst, nie der Schlüssel gespeichert (Besitzer 05.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (05.12.2026, Wunsch nach 4.40.0):
 #  Liste      Zeile «🧠 Modell» im Chat: Auswahlliste statt Textfeld. Die Modelle holt MoveEye mit dem hinterlegten Schlüssel beim Dienst

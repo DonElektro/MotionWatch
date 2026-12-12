@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzr: «🎒 Rucksack bei Import/Export» – überall, wo MoveEye etwas importiert oder exportiert, kann man auch eine Datei aus dem Digitalen Rucksack wählen bzw. dort speichern (ein gemeinsames Skript /rk/io.js, Export-Adressen nur aus einer festen Liste, Privates nur in «Meine Dateien»). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rucksack
+#@ Einstieg: _pf_rk() (PAGE_FILTERS), _639zzzzr_routes() (ROUTE_HOOKS: /rk/io.js, /api/tausch/io (POST)), rk_export_find(), rk_disp_name(), rk_probe()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/rucksack_io_test.py, werkzeuge/schliessen_alle_test.py, rucksack_io_selftest
+#@ Entscheide: Wo MoveEye importiert oder exportiert, auch Dateien im Rucksack wählen oder ablegen (Besitzer 15.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026): «Wo MoveEye etwas importieren oder exportieren kann, kann man auch Dateien im Digitalen
 # Rucksack wählen oder ablegen.» Plan vom Koordinator freigegeben (15.11.2026).

@@ -1,4 +1,15 @@
 #@ MoveEye – Teil 639zzzzk_claude_zz_kosten: Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Schlüssel): Kosten jeder Antwort aus «usage» und einer Preistabelle, Monatsbudget mit Stichtag, Warnung bei 80 %, Sperre bei 0 mit einmaligem Übersteuern durch den Administrator, Seite /claude/kosten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _639zzzzk_claude_zz_kosten_routes() (ROUTE_HOOKS: /claude/kosten, /api/cloud/kosten (POST)), _pf_ck() (PAGE_FILTERS), ck_blocked(),
+#@    ck_out_msg(), ck_load()
+#@ Überschreibt: App._tk_more_bar (639zzzzk_claude_chat), _blinki_stream (639zzzzk_blinki_kern), _cc_call_once (639zzzzk_claude_y_internet),
+#@    _cc_on_event (639zzzzk_claude_chat), bks_cloud (639zzzzk_blinki_zzz_steuern), blinki_answer (639zzzzk_blinki_zzz_steuern),
+#@    blinki_ask (639zzzzk_blinki_zzz_steuern), blinki_cloud_ready (639zzzzk_blinki_y_cloud), blinki_job_new (639zzzzk_blinki_kern),
+#@    blinki_page_state (639zzzzk_blinki_web), cc_ask (639zzzzk_claude_zz_gesicht)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_guthaben_test.py, werkzeuge/claude_kosten_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
+#@    bkfrag_selftest, bks_selftest, ck_selftest
+#@ Entscheide: Kosten jeder Antwort zählen (Besitzer 05.12.2026); Guthaben-Anzeige, 100 % = Budget pro Monat (Besitzer 07.12. / 08.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (05.12.2026, bestätigt):
 #  Kosten     jede Antwort der Cloud liefert «usage»: Anthropic (message_start / message_delta: input_tokens, output_tokens,

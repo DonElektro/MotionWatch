@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzc: «🔏 Botschaft im Bild» im «Digitalen Rucksack» – Steganographie: einen geheimen Text in ein Foto legen (verschlüsselt, als LSB in den RGB-Kanälen, Pixel-Reihenfolge vom Schlüssel abhängig). Gleiche Rechnung wie das Modul funk/stego.js. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: funk, programm
+#@ Einstieg: bild_capacity(), bild_hide_image(), bild_reveal_image(), BildCapacity
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/stego_test.py, bild_selftest
+#@ Entscheide: «Botschaft im Bild» und /tausch als Übersicht mit Zeilen (Besitzer 14.11.2026, erweitert 15.11.2026);
+#@    alle Untermenüs wie Radio (09.12.2026)
 # ----------------------------------------------------------------------------
 # Paket des Besitzers (freigegeben 14.11.2026, erweitert 15.11.2026). Zwei Dinge:
 #   1. «🔏 Botschaft im Bild»: ein Foto bekommt «🔏 Botschaft verstecken» (Text + Schlüssel eingeben → eine NEUE Datei

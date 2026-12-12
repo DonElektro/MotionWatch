@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzzzzl: Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am Stück, dann eine Pause zum Abkühlen (Gehäuse v6, ILS-Sterne ohne grossen Kühlkörper); bei Alarm kurz trotz Pause (light_alarm_s); letzte Hülle um lights_tick(), bleibt in der Hauptdatei. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: _um_639zzzzzzzzl() (CFG_MIGRATIONS), _tcf_639zzzzzzzzl() (TEXT_CHOICE_FILTERS), lp_limits(), lp_until(), lp_filter()
+#@ Überschreibt: App._tk_extras (639zzzzz_akku_luecken), lights_tick (639zzzzzg)
+#@ Startet: –
+#@ Tests: werkzeuge/licht_pause_test.py, lp_selftest
+#@ Entscheide: Licht höchstens N Minuten am Stück, dann Pause (Besitzer 05.12.2026); «Auto: nachts bei Bewegung» – IR nur bei Bewegung (06.12.2026)
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # 639zzzzzzzzl (Besitzer 05.12.2026): Licht höchstens N Minuten am Stück, dann eine Pause zum Abkühlen.

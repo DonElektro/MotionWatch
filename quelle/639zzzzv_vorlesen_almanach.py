@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzv_vorlesen_almanach: 🔊 im Überlebens-Almanach liest mit der Piper-Stimme («meine KI-Stimme») wie das Vorlesen im Digitalen Rucksack – derselbe Spieler, Laden-Anzeige, Stopp, Sprache der Seite; ohne Piper oder bei einem Fehler die Browser-Stimme mit kurzem Hinweis. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm, rucksack
+#@ Einstieg: _639zzzzv_vorlesen_almanach_routes() (ROUTE_HOOKS: /almanach/vorlesen, /almanach/vorlesen/ton), alm_vl_arts(), alm_vl_book(),
+#@    alm_vl_ready()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/almanach_vorlesen_test.py, werkzeuge/orte_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/tausch_test.py,
+#@    werkzeuge/untersuchen_test.py, werkzeuge/vorlesen_test.py, alm_vl_selftest, vorlesen_selftest
+#@ Entscheide: Almanach liest mit der KI-Stimme wie das Vorlesen im Rucksack (Idee 31, Besitzer 28.11.2026)
 # ----------------------------------------------------------------------------
 # Idee #31 (Besitzer, freigegeben 28.11.2026): «Der 🔊-Knopf im Almanach liest heute mit der Browser-Stimme – umstellen auf meine
 # KI-Stimme, genau wie das Vorlesen im Rucksack.»

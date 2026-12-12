@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzzzzzz_profile: «Chatten mit Claude» – Profile (Regeltext + Modell + Stimme / Tempo) als .md-Dateien im Rucksack «🤖 Claude/📏 Regeln/Profile», Wahl pro Gespräch, drei Profile ab Werk. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _639zzzzk_claude_zzzzzzz_profile_routes() (ROUTE_HOOKS: /api/claude/profile (POST)), ccpf_file(), ccpf_memo(), ccpf_memo_set()
+#@ Überschreibt: cc_ask (639zzzzk_claude_zzzzzz_roboter), cc_call (639zzzzk_claude_zzzzzz_roboter), cc_conv_view (639zzzzk_claude_zz_gesicht),
+#@    cc_new (639zzzzk_claude_chat), cc_state (639zzzzk_claude_zzz_modelle), ccm_collect (639zzzzk_claude_z_regeln)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_profile_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest,
+#@    ccpf_selftest
+#@ Entscheide: Profile = Regeltext + Modell + Stimme / Tempo, als Datei im Rucksack (Besitzer 08.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (08.12.2026 21:50, Fragebogen ✅):
 #  Profil     = Regeltext + Modell + Stimme / Tempo. Je Profil eine Datei «🤖 Claude/📏 Regeln/Profile/<Name>.md»: oben ein kleiner Kopf

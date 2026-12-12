@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzz: «⏪ Zeitfenster» im Live-Bild – Damals / Jetzt pro Blickrichtung mit Trennbalken, Änderungen markieren, «wann hat sich das geändert?» (binäre Suche) mit Sprung in die Zeitleiste, tägliches Ausdünnen mit Obergrenze. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: _639zzzz_routes() (ROUTE_HOOKS: /api/zeitfenster, /api/zeitfenster/bild, /api/zeitfenster/diff …), _tcp_639zzzz() (TEXT_CHOICE_HOOKS),
+#@    _um_639zzzz() (CFG_MIGRATIONS), zf_dir(), zf_path(), zf_items()
+#@ Überschreibt: App._build_section (639zzzw), Timelapse._shoot (220), Timelapse.update (639zzzv)
+#@ Startet: –
+#@ Tests: werkzeuge/zeitfenster_test.py, zf_selftest
+#@ Entscheide: Zeitfenster in drei Stufen, höchstens 5 GB, nur der Administrator (Besitzer 14.11.2026); zf_still_min statt zf_hourly (15.11.2026);
+#@    eine Stelle pro Einstellung (Besitzer 06.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (14.11.2026, alle drei Stufen freigegeben, höchstens 5 GB, nur Administrator):
 #   Stufe 1 – Bilder sammeln OHNE zusätzliche Kopfbewegung: der Zeitraffer-Fotograf (220) meldet jedes Foto mit seiner Kopf-Richtung,

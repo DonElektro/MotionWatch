@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzzzzt: «Entwickler-Kopie» – eine Kopie des ganzen Repositorys (git clone) für eigene Änderungen mit Claude Code, Einstellungen › System & Updates (Web + Fenster, nur Administrator); auffrischen nie überschreibend, nach einem MoveEye-Update von selbst, mit Frage bei eigenen Änderungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: pi-claude, programm
+#@ Einstieg: _ra_639zzzzzzzt_entwickler_kopie() (ROLE_HOOKS), _639zzzzzzzt_entwickler_kopie_routes() (ROUTE_HOOKS: /api/devcopy (POST)),
+#@    dk_platform(), dk_quiet(), dk_free()
+#@ Überschreibt: App._build_section (639zzzzzzzl)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_ordner_test.py, werkzeuge/dateimanager_test.py, werkzeuge/entwickler_kopie_test.py, werkzeuge/rollen_gleich_test.py,
+#@    werkzeuge/schliessen_alle_test.py, dk_selftest, dm_selftest
+#@ Entscheide: Entwickler-Kopie auf dem Pi, nach jedem Release von selbst auffrischen (Besitzer 05.12.2026); Einsendungen mit notiz.md (05.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (05.12.2026, bestätigt; Ergänzung «nach jedem Release von selbst auffrischen» am selben Tag):
 #   Anlegen      «git clone --depth 50 --single-branch --branch main --no-tags» von GitHub (DK_URL) in den Ordner devcopy_dir

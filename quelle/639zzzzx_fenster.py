@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzx: Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, programm
+#@ Einstieg: _pf_uf() (PAGE_FILTERS), uf_tx(), uf_help()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/claude_vollbild_zurueck_test.py, werkzeuge/claude_vorschau_test.py, werkzeuge/fenster_test.py, werkzeuge/ki_test.py,
+#@    werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, _uf_selftest
+#@ Entscheide: Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026);
+#@    eine Hülle für jedes Untermenü (09.12.2026)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (15.11.2026):
 #   - 09.12.2026 (Besitzer, «alle Untermenüs wie Radio»): EINE Hülle für jedes Untermenü - Symbol + Titel oben links, rundes ✕

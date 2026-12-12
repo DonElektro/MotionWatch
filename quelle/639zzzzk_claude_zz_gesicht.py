@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzk_claude_zz_gesicht: «Chatten mit Claude» als sprechendes Gesicht (nur Handy / Browser): Umschalter 🙂 ⇄ 💬 im Chat-Kopf, Bildschirm-Roboter (v3: Rahmen, Bildschirm, Antennen-Lampe, Seitenlichter, Ober- / Unterlider, bewegliche Brauen), 19 Gefühle aus einer Wertetabelle (Claude wählt sie mit einer Markierung am Antwortanfang, MoveEye entfernt sie), weiche Übergänge, Blinzeln, Equalizer-Mund beim Sprechen, Untertitel. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: _pf_ccg() (PAGE_FILTERS), ccg_mood(), ccg_split(), ccg_req_face()
+#@ Überschreibt: cc_ask (639zzzzk_claude_z_regeln), cc_conv_view (639zzzzk_claude_x_vorschau), cc_job_view (639zzzzk_claude_chat),
+#@    cc_messages (639zzzzk_claude_werkzeuge), cc_state (639zzzzk_claude_werkzeuge), ccv_units (639zzzzk_claude_sprache)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_gesicht_c_test.py, werkzeuge/claude_gesicht_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
+#@    bkfrag_selftest, bks_selftest, ccg_selftest
+#@ Entscheide: Gesicht-Modus nur auf /claude, Vorschlag A (Besitzer 05.12.2026); v2 «menschlicher» (05.12.2026);
+#@    neuer Roboterkopf ohne Wangen (08.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 04.12.2026 23:50, Skizzen 05.12.2026, Vorschlag A; zum Bauen freigegeben 05.12.2026):
 #  Wo         nur die Seite /claude im Browser / am Handy: Knopf 🙂 im Kopf schaltet vom Chat zum Gesicht, 💬 zurück (pro Gerät

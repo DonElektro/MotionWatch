@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzk_blinki_texte: «Blinki fragen» – Texte (Deutsch, Französisch, Italienisch, Rätoromanisch), Abschnitt der Anleitung, Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: BKFRAG_TX, _HELP_BKFRAG (Abschnitt der Anleitung), bkfrag_selftest
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Entscheide: iPhone / Safari spielt erst nach einem Tipp; «läuft schon» in der Seite statt Popup (Besitzer 03.12.2026)
 BKFRAG_TX = {
     "Ask Blinki": ("Blinki fragen", "Demander à Blinki", "Chiedi a Blinki", "Dumandar Blinki"),
     "Questions about MoveEye, troubleshooting": ("Fragen zu MoveEye, Fehlersuche", "Questions sur MoveEye, dépannage", "Domande su MoveEye, ricerca guasti",

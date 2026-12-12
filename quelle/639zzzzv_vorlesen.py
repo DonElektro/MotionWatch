@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzzzv: «📖 Vorlesen» und «👁 Datei-Ansicht» im Digitalen Rucksack – Geschichten (.txt, .md, .epub, .docx, .pdf) mit der Piper-Stimme vorlesen, im Browser oder auf dem Lautsprecher, Lesezeichen pro Person, 📖 im Kopf, Pause bei Alarm; dazu eine Ansicht für fast jede Datei (Text, E-Book, Word, PDF-Seiten, Bilder, Tabellen, JSON, Code). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: _639zzzzv_vorlesen_routes() (ROUTE_HOOKS: /vorlesen, /api/vorlesen (POST), /api/vorlesen/audio …), _pf_vl() (PAGE_FILTERS), vl_saetze(),
+#@    vl_sentence(), vl_forget()
+#@ Überschreibt: App._tk_more_bar (639zzzzk_claude_zzz_fuehrer), push_alert (163a), radio_bplay (639zzzzd), radio_play (639zzzzd),
+#@    radio_yield (639zzzzd), tausch_delete (639zzc), tausch_page_html (639zzzzo)
+#@ Startet: –
+#@ Tests: werkzeuge/orte_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/tausch_test.py, werkzeuge/untersuchen_test.py,
+#@    werkzeuge/vorlesen_test.py, vorlesen_selftest
+#@ Entscheide: Eigene Seite /vorlesen; Radio und Vorlesen schliessen sich aus; Pause bei jedem Alarm; kein Einschlaf-Timer (Besitzer 15.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026, freigegeben): «Dateien im digitalen Rucksack vorlesen lassen – Geschichten für den Abend
 # herunterladen und von meiner KI-Stimme vorlesen lassen» + «allgemein eine Art Datei-Ansicht».

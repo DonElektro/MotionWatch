@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzt: «🧳 Transportmodus» – für die gedruckte Transportkappe: Kopf langsam in die Grundstellung, dann Servos ohne Strom; nichts bewegt den Kopf mehr, Alarme ruhen, filmen geht weiter. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: _639zzzt_routes() (ROUTE_HOOKS: /api/transport (POST)), tp_pick_home()
+#@ Überschreibt: App._build_section (639zzzo), _kopf_tick (162), is_armed (639zzz), lupe_head_block (639zzzl), protect_label (639zzz),
+#@    servo_client_state (541), web_disarms (639zzz)
+#@ Startet: –
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/transportmodus_test.py, transport_selftest
+#@ Entscheide: Transportmodus: Kopf in die Grundstellung, danach Servos ohne Puls, nur der Administrator (Besitzer 14.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (14.11.2026, freigegeben): eine neue gedruckte Kappe hält den Kopf beim Transport in der Grundstellung
 # (Kamera, Wärmebild und Lampen bleiben frei).

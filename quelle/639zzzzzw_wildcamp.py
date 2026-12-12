@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzzw: «🏕 Wildcamp» auf der Offline-Karte (/karte, Schweiz und Bergtal) – Schutzgebiete aus den offenen Geodaten des Bundes (Wildruhezonen mit Schutzzeit und verbindlich / empfohlen, eidg. Jagdbanngebiete, Nationalpark, Wasser- und Zugvogelreservate, Moore, Auen) als Ebene mit Schaltern je Kategorie und Legende, nach Datum blass / kräftig, Antippen = Schutzzone und Kanton, Hinweise bei «Eigene Orte» und Touren; Paket als Release-Asset (Grösse + sha256). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: karte, programm
+#@ Einstieg: _639zzzzzw_routes() (ROUTE_HOOKS: /karte/wildcamp/<key>/<path:fp>, /api/karte/wildcamp (POST), /api/karte/wildcamp/punkt …), wc_dir(),
+#@    wc_dl_dir(), wc_pinned()
+#@ Überschreibt: kq_page (639zzzzzt)
+#@ Startet: –
+#@ Tests: werkzeuge/bergkarte_test.gd, werkzeuge/wildcamp_test.py, wildcamp_selftest
+#@ Entscheide: Offline-Paket «Wildcamp» für die Schweizer Karte, Daten des Bundes mit Quellenangabe (Besitzer 22.11.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (22.11.2026, freigegeben): ein Offline-Paket «Wildcamp» für die Schweizer Karte.
 #   * Daten (werkzeuge/wildcamp/paket.py, Workflow «Wildcamp»): die Ebenen des Geoportals des Bundes über api3.geo.admin.ch –

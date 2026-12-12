@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzy: «📶 Mein Handy-Hotspot bevorzugen» – ein gespeichertes Netz als eigener Handy-Hotspot, MoveEye wechselt hin, sobald er da ist. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: hspref_set()
+#@ Überschreibt: App._build_section (639zzzz), NetAuto.step (160), netauto_pause (160), push_ssids (635c), wifi_connect (110), wifi_status (110)
+#@ Startet: –
+#@ Tests: werkzeuge/hotspot_bevorzugen_test.py, hspref_selftest
+#@ Entscheide: Ein Schalter (ab Werk aus) und ein gespeichertes Netz als «Mein Handy-Hotspot» (Besitzer 15.11.2026)
 # ----------------------------------------------------------------------------
 # Besitzer 15.11.2026. Ein Schalter (ab Werk aus) und EIN gespeichertes Netz als «Mein Handy-Hotspot» (Karte «WLAN / Hotspot»,
 # Liste der gespeicherten Netze; Fenster: derselbe Abschnitt). Ist der Schalter an, schaut MoveEye alle 30 s nach, ob der

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzx: «🥾 Touren» auf der Offline-Karte (/karte) – Kachel «🗺 Karte» unter «Mehr», Routen zeichnen (Punkte antippen, verschieben, löschen, rückgängig), Distanz, Auf- / Abstieg, Höhenprofil und Wanderzeit (Formel von swisstopo / SchweizMobil), Import von KML und GPX (swisstopo-App), Export GPX / KML, Höhendaten Schweiz als eigenes Paket (Release-Asset, Grösse + sha256), Gäste nur ansehen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: karte, programm
+#@ Einstieg: _639zzx_routes() (ROUTE_HOOKS: /api/touren (POST), /api/touren/profil (POST), /api/touren/import (POST) …), kt_dist(), kt_load(),
+#@    kt_hike_minutes(), KTError, KhFile
+#@ Überschreibt: kq_page (639zzq), tausch_guest_html (639zzw)
+#@ Startet: –
+#@ Tests: werkzeuge/bergkarte_test.py, werkzeuge/karten_test.py, werkzeuge/orte_test.py, werkzeuge/touren_test.py, kt_selftest
+#@ Entscheide: Touren auf der Offline-Karte /karte: zeichnen, Höhenprofil, Wanderzeit, GPX / KML (Besitzer 12.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (12.11.2026), auf der Offline-Karte von Teil 639zzq:
 #   * «Mehr» → Kachel «🗺 Karte» öffnet /karte (ganze Schweiz, Suche). Ohne Karte: dort der Lade-Knopf (Admin) bzw. der Hinweis.

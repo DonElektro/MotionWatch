@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzt: Überlebens-Almanach – Knoten-Zeichner, Standort für den Notruf, Wetter live, SOS-Lampe, «Heute Nacht». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rucksack
+#@ Einstieg: _639zzt_routes() (ROUTE_HOOKS: /almanach/bilder, /almanach/plus, /almanach/live, /almanach/sos), alm_knot_svg(), alm_nacht(),
+#@    alm_wetter(), alm_merge()
+#@ Überschreibt: MotionWatch._lowlight_decide (410), MotionWatch.foreground (410), TamperGuard.feed (060), lights_tick (163)
+#@ Startet: –
+#@ Tests: werkzeuge/almanach_test.py, werkzeuge/nachtsicht_test.py, alm_selftest
+#@ Entscheide: Almanach mit Bildern (Wunsch Besitzer); die SOS-Lampe darf jeder starten, auch Gäste des Almanachs (Besitzer)
 # ----------------------------------------------------------------------------
 # Almanach-Überarbeitung (Wunsch Besitzer: «im Kapitel Knoten fehlen mir Bilder … den ganzen Almanach mit Bildern ausschmücken»).
 #   1  Bilder: feste Zeichnungen stehen als SVG-Text in Teil 639zzu (ALM_PICS, kommt beim Bauen in die Zusatzdatei); die

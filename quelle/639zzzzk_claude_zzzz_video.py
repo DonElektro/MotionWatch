@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzzz_video: «Chatten mit Claude» – Werkzeug «🎬 Videos starten» (video_starten): Liste «Bereits gemacht» lesen, Themen vorschlagen und nach der Formel («So sei es») ein Video beim Workflow video.yml starten (Funktionen aus Teil 639zzzzzzzzw). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: ccvs_on(), ccvs_ready(), ccvs_act()
+#@ Überschreibt: cc_ask (639zzzzk_claude_zzz_steuern), cc_call (639zzzzk_claude_zzzz_lesen), cc_delete (639zzzzk_claude_zzz_steuern),
+#@    ccf_run_tool (639zzzzk_claude_zzzz_lesen), ccf_tool_defs (639zzzzk_claude_zzzz_lesen), ccf_view (639zzzzk_claude_zzzz_lesen)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_steuern_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest,
+#@    ccvs_selftest
+#@ Entscheide: Video starten erst nach der Formel in der nächsten Nachricht (Besitzer 06.12.2026, «2026-12-06_video-starten»)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (06.12.2026, «2026-12-06_video-starten», Punkt 4):
 #  Werkzeug   video_starten mit action «list» (die Liste «Bereits gemacht» aus dem Repository Videos, als DATEN markiert) und

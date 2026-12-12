@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzb: Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hilfe & Drucken · Werkzeuge & Gerät), Statuszeile im Live-Bild übersetzt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/menue_gruppen_test.py, klar_selftest
+#@ Entscheide: Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026)
 # ----------------------------------------------------------------------------
 # Besitzer (13.11.2026): «Das Design wirkt auf einigen Seiten sehr unübersichtlich» -> Richtung A «Klar», in Etappen. Etappe 1 =
 # die Schnellgewinne aus dem Vorschlag (scratchpad design/): die Bausteine selbst sind in ihren Teilen geändert (639o Leiste und

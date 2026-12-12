@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzzzzg: GoPro Hero 8 über Bluetooth (inoffiziell) – wecken, GoPro-WLAN ein, Modus, Aufnahme über die älteren GoPro-BLE-Befehle; Vorschaubild über das GoPro-WLAN auf einem 2. WLAN-Stick (wlan1), Heim-WLAN (wlan0) bleibt. Weg «hero8_ble» für die GoPro-Anbindung (#44, Kern 639zzzzzze). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, wandern
+#@ Einstieg: _639zzzzzzg_routes() (ROUTE_HOOKS: /api/gopro/hero8 (POST)), h8_cmd()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/gopro_hero8_test.py, h8_selftest
+#@ Entscheide: Hero 8 über Bluetooth, inoffiziell, mit 2. WLAN-Stick (Besitzer 28.11.2026, Komplettpaket #44)
 # ----------------------------------------------------------------------------
 # Besitzer 28.11.2026 (Fragebogen 19:24, Komplettpaket #44): «Hero 8 über Bluetooth, inoffiziell, mit 2. WLAN-Stick».
 # Gemeinsame Schnittstelle: /home/claude/helfer/gopro_schnittstelle.md (G1 Kern + Seite, G2 Open GoPro BLE, G3 = dieser Teil).

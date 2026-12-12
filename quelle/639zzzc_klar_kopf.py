@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzzc: Design «Klar», Etappe 2 – der Kopf (Besitzer 2026-11): Reiter mit einem Linien-Symbol über dem Wort (Handy) bzw. daneben (PC), der aktive Reiter hell hinterlegt; die vier Kopf-Knöpfe als ruhige Linien-Symbole; ein Symbolsatz (SVG, Daten-ZIP) für Web und Fenster. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: MWI, MWI_SPRITE_HTML, _pf_639zzzc() (PAGE_FILTERS), tk_icon()
+#@ Überschreibt: nav_html (639zzo)
+#@ Startet: –
+#@ Tests: klar_kopf_selftest
+#@ Entscheide: Kopf wie im Entwurf A, das Logo bleibt gross (Besitzer)
 # ----------------------------------------------------------------------------
 # Besitzer: «Kopf wie im Entwurf A (A_einst, A_live)»; das Logo (orange Kegel mit der roten Figur + Schriftzug «MoveEye») bleibt
 # GROSS wie heute (144, einzeilig seit Etappe 1). Hier:

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzzzzzzzw: «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Bereits gemacht» aus dem Repository, «💡 3 Vorschläge» über die Cloud; Web + Fenster, nur Administrator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: vs_reihe_name(), vs_check_input(), vs_can_read()
+#@ Überschreibt: _vh_tk_panel (639zzzzzzzzv), _vh_work (639zzzzzzzzv), vh_api (639zzzzzzzzv), vh_check (639zzzzzzzzv), vh_due (639zzzzzzzzv),
+#@    vh_state (639zzzzzzzzv)
+#@ Startet: –
+#@ Tests: werkzeuge/videos_holen_test.py, vs_selftest
+#@ Entscheide: Neues Video über die GitHub-REST-API starten (Besitzer 06.12.2026, «2026-12-06_video-starten»)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (06.12.2026, «2026-12-06_video-starten»):
 #   Starten    Feld «🎬 Neues Video» (Reihe Gus / Robi, Thema, Details freiwillig, Budget ab Werk $2) und «▶ Erstellen»: über die
