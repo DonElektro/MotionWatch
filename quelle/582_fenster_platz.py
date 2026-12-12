@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 582: Fenster «Platz einrichten» (wie /place im Web) und «Blickwinkel der Kamera» im Abschnitt Kamera / Servos. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, fenster, programm
+#@ Einstieg: App._place (Fenster «Platz einrichten»), App._fov_box
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.30: the same three steps as the web page: look around (start, progress, cancel), mark on the panorama (tap a
 # suggestion or draw a box with the mouse, kind buttons), apply + walk test. Button in Schutz → «Camping / protection».

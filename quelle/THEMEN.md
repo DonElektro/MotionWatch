@@ -58,15 +58,15 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 - `340_spiele_seiten.py` – Extras: Seiten der Spielecke und des Spieleabends. · Einstieg: games_list(), sim_status(), sim_set()
 - `390_protokoll_bedienermodus.py` – Protokoll, Bedienermodus, Pause, Update-Wächter. · Einstieg: update_check(), update_install(), update_restart(), start_guard(), self_test(), make_manifest(), UpdateWatcher
 - `410_motionwatch_kern.py` – KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm). · Einstieg: MotionWatch (run, _run_loop, handle_recording, foreground, classify)
-- `415_entfernung_gehtest.py` – Entfernung und Richtung einer Person, Gehtest beim Einrichten.
-- `420_webzugang_aufnahmen.py` – Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme.
-- `450_web_gemeinsam.py` – Web: gemeinsames Aussehen (CSS), Bluetooth-Teil.
-- `500_web_seitenbau.py` – Web: App-Symbol, Seiten zusammensetzen.
+- `415_entfernung_gehtest.py` – Entfernung und Richtung einer Person, Gehtest beim Einrichten. · Einstieg: walktest_start() / walktest_stop() / walktest_state(), walktest_feed(), person_dist_m(), person_dist_text(), erk_frame()
+- `420_webzugang_aufnahmen.py` – Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme. · Einstieg: rec_dir(), open_writer() / FfmpegWriter, LoopRecorder (LOOPREC), storage_info() / storage_set(), ext_token() / ext_link…
+- `450_web_gemeinsam.py` – Web: gemeinsames Aussehen (CSS), Bluetooth-Teil. · Einstieg: BASE_CSS (/*BASECSS*/), BT_JS
+- `500_web_seitenbau.py` – Web: App-Symbol, Seiten zusammensetzen. · Einstieg: app_icon_png(), app_manifest(), app_title(), apple_icon_link(), host_variant()
 - `510_web_kopf_alarm.py` – Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript. · Einstieg: render_page(), PAGE_FILTERS (spätere Teile hängen fn(html, active, page) an), i18n_loader(), HEADER_JS, ALERT_JS, COMMO…
 - `550_web_server.py` – Web: der Server (alle Adressen). · Einstieg: WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
 - `552_smalltv.py` – Zusatz-Bildschirm GeekMagic SmallTV Ultra (Status, Alarmbild, Spiel-Anzeige, Nacht dunkel + rot, mehrere Bildschirme, Suche im Netz, virtueller Small… · Einstieg: smalltv_routes() (erster Eintrag in ROUTE_HOOKS), StvDev, stv_alarm(), stv_render_status()
-- `570_fenster.py` – Fenster auf dem Pi / PC (Tkinter).
-- `578_sicher.py` – «Sicher» – Aus in der Push nur mit PIN, Push nach Stromausfall, freundliche Fehlerseiten, Dunkle Ansicht, Bildschirmleser, Aufnahmen nach N Tagen lös… · Einstieg: Routen `/sx/ui.js`, `/api/sx/recwipe (POST)`
+- `570_fenster.py` – Fenster auf dem Pi / PC (Tkinter). · Einstieg: App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme()
+- `578_sicher.py` – «Sicher» – Aus in der Push nur mit PIN, Push nach Stromausfall, freundliche Fehlerseiten, Dunkle Ansicht, Bildschirmleser, Aufnahmen nach N Tagen lös… · Einstieg: sx_routes() (/sx/ui.js, /api/sx/recwipe), sx_off_check(), sx_err(), sx_push_jpg(), sx_rec_prune(), run_guard_start(), _…
 - `639i_spielbereich.py` – Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Menü) – Kopfzeile (Stufe, Spielstand), «Weiterspielen»-Hinweis, Regal «Gesch… · Einstieg: Routen `/play`, `/api/play (POST)`, `/sim/story_pic/<sid>.jpg`
 - `640_start.py` – Start: Befehlszeile, Selbsttest, Programmstart.
 
@@ -101,54 +101,54 @@ Teile (128):
 - `144_logo_schriftzug.py` – der Schriftzug (Logo W1 / W6) für die Kopfzeile. · Einstieg: wordmark_h1()
 - `146_echt_abgleich.py` – Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken. · Einstieg: real_look(), real_look_stats(), real_look_build()
 - `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
-- `460_web_werkzeugseite.py` – Web: Seite Werkzeuge.
-- `470_web_simulatorseite.py` – Web: Seite Simulator.
-- `480_daten_app_symbole.py` – Daten: App-Symbole (PNG).
-- `490_daten_simulator_symbole.py` – Daten: Symbole der Simulatoren.
-- `515_web_guide.py` – Guide – Erklärungen beim ersten Öffnen, Markierungen «neu / noch nie geöffnet» (2.98.9).
-- `516_web_guide2.py` – Web: Guide 2 – Einrichtung schnell / ausgiebig, Rundgänge mit Sprechblasen, Einfach/Experte pro Seite, «Tipps & Tricks», «?» bei Einstellungen, Tipp…
-- `520_web_seiten_kameras_zonen_tagebuch.py` – Web: Kameras, Zonen, Tagebuch, Gast, Protokoll.
-- `522_web_nachrichten.py` – Web-Seite «Nachrichten» (Reiter Verlauf) – die Push-Nachrichten in einer Liste.
-- `523_web_zeitleiste.py` – Web-Seite «Zeitleiste» (Reiter Verlauf) – eine Nacht auf einer Zeitachse, dazu der Wochenbericht. · Einstieg: Routen `/timeline`, `/api/timeline`, `/api/weekreport (POST)`
-- `525_web_mehr_seite.py` – Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, Almanach, Rückmeldung.
-- `530_web_hauptseite.py` – Web: Hauptseite.
-- `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push…
-- `535_web_erkennung.py` – Webseite: Gehtest (Live und Schutz), Akku-Sparen auf der Schutz-Seite.
-- `536_web_live_ansicht.py` – Live-Seite neu angeordnet: Hoch- / Querformat, Bild immer ganz sichtbar, «Ansicht» (Vorlagen, Bildgrösse, Lieblingsknöpfe, Karten, Bearbeiten).
-- `537_web_platz.py` – Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Angebot nach dem Hinstellen und «Blickwinkel der Kamera» in den Einstellung… · Einstieg: Routen `/place`, `/api/place (POST)`, `/place/file/<fn>` … (+1)
-- `538_web_controller_ansicht.py` – Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten).
-- `539_web_ausloeser.py` – «Auslöser» – ein Mensch steuert die Kamera und drückt ab (Fadenkreuz, runder Knopf, R2, Test-Postfach).
-- `540_web_anleitung_aufnahmen.py` – Web: Anleitung, Aufnahmen.
-- `541_web_servo.py` – Webseite «Servos» (/servo): Not-Aus / Freigeben, wer den Kopf steuert, Teach-in-Positionen, Diagnose mit Export; dazu Not-Aus und «wer steuert» auf d… · Einstieg: Routen `/servo`, `/api/servo (POST)`, `/api/servo/export`
-- `542_web_padmap.py` – EIN Controller-Konzept (MWPad): dieselbe Belegung des Game-Controllers für die Controller-Ansicht (538), die Simulator-Seite, das Handy-Spiel und den…
-- `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken).
-- `544_web_spiel_online.py` – Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit…
-- `546_web_ki_hilfe.py` – «KI-Hilfe» für den Menschen am Auslöser (KI-Rahmen, KI zielt, KI-Autopilot) – Live-Seite, Controller-Ansicht, Kopf folgt, Runde «mit KI-Hilfe».
-- `547_web_benutzer.py` – Web-Karte «Benutzer» (Einstellungen → Sicherheit): Rollen Kind / Freund / Familie / Nur ansehen / Eigene Rechte, Zeitfenster, Ablaufdatum, Push pro B…
-- `548_web_ki_waechter.py` – Web: «🤖 MoveEye als KI-Wächter» in der Karte «Spiel» der Seite Simulator (Schalter, Liste «gegen die KI») und das Simulator-Fenster ohne Einblendunge…
-- `549_web_sim_kompakt.py` – Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, die Kamera als Bild im Bild (antippen = tauschen), darunter Kopf- und R…
-- `551_uebersetzungen_szenen.py` – Namen der Simulator-Szenen in allen Sprachen (der Simulator schickt ab 3D-4.x zu jeder Szene «en» mit; Teile 139 / 470 / 549 zeigen damit den Namen i…
-- `560_uebersetzungen_de.py` – Übersetzungen Deutsch.
-- `561_uebersetzungen_funnel.py` – Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN für «Online-Spiel über Tailscale Funnel» (Teil 556, Web 544, Fenster 592).
-- `562_uebersetzungen_smalltv.py` – Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN zum Zusatz-Bildschirm GeekMagic SmallTV (Teil 552, Einstellungen und Fenster 599b).
-- `563_uebersetzungen_smalltv2.py` – Übersetzungen (DE / FR / IT / RM) zu «Live-Bild und Wechsel» und der Alarm-Animation des SmallTV (Teil 553).
-- `564_uebersetzungen_aufr2.py` – Übersetzungen (DE / FR / IT / RM) zum Aufräumen 2 (Schnittstelle, Übungen mit dem Simulator, Akku-Grösse von MoveEye, Spiel-Anzeigen, «In 3D nachspie…
-- `568_uebersetzungen_weit.py` – Übersetzungen und Anleitung der Weitwinkel-Kamera im Simulator (Teile 163 / 591).
-- `569_uebersetzungen_parcours.py` – Übersetzungen und Anleitung des Verfolgungs-Parcours (Teile 416 / 599).
-- `573_app_schluessel.py` – «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicher… · Einstieg: Routen `/api/appkeys (POST)`, `/api/seccheck (POST)`
-- `579_ki_modell_auto_schalter.py` – Schalter «Eigenes Modell von selbst aktualisieren» (Teil 196) für Web und Fenster.
-- `580_uebersetzungen_fr.py` – Übersetzungen Französisch.
-- `584_info_rueckmeldung.py` – Rückmeldung von überall (💬 auf jeder Seite, Fenster, Simulator; Art, Sterne, Bildschirmfoto) und «Über MoveEye» (Geschichte, Entwickler, Zeitleiste,… · Einstieg: Routen `/fbx/ui.js`, `/api/about`, `/api/fbx/status` … (+3)
-- `585_fenster_guide2.py` – Fenster: Guide 2 – Einrichtung schnell / ausgiebig, Rundgang pro Reiter (Rahmen + Textfeld), «?» bei Einstellungen, Tipp des Tages, «Auf Werkseinstel…
-- `586_guide2.py` – Guide 2 – ein System für Einrichtung (schnell / ausgiebig), Rundgänge, Einfach/Experte pro Seite, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tag… · Einstieg: Routen `/g2/ui.js`, `/api/g2 (POST)`, `/api/factory (POST)` … (+1)
-- `590_uebersetzungen_it.py` – Übersetzungen Italienisch.
-- `591_web_weitwinkel.py` – Weitwinkel-Kamera des Simulators auf den Seiten (Kachel in der Simulator-Zentrale und in Sim-Kompakt, Bild antippen = gross, Montage wählen), Zustand…
-- `594_uebersetzungen_kihilfe.py` – Übersetzungen für die «KI-Hilfe» am Auslöser (Teil 542: KI-Rahmen, KI zielt, KI-Autopilot).
-- `596_uebersetzungen_vier.py` – Übersetzungen für «MoveEye als KI-Wächter» (Teil 548) und den Schalter auf der Seite Simulator.
-- `597_uebersetzungen_simkompakt.py` – Übersetzungen der Live-Ansicht «Sim-Kompakt» (Teil 549).
-- `599_uebersetzungen_simwerte.py` – Übersetzungen der Simulator-Werte (Teile 285 und 598).
-- `599e_uebersetzungen_nacht.py` – Übersetzungen und Anleitungs-Absatz zum Nacht-Testlauf (Teile 579b / 599d).
-- `600_uebersetzungen_rm.py` – Übersetzungen Rätoromanisch, Anleitungen.
+- `460_web_werkzeugseite.py` – Web: Seite Werkzeuge. · Einstieg: TOOLS_PAGE
+- `470_web_simulatorseite.py` – Web: Seite Simulator. · Einstieg: SIM_PAGE, NAV_ITEMS / NAV_SUB / NAV_OF, nav_html(), PWA_HEAD, ui_seed_script(), SIMMAP_JS
+- `480_daten_app_symbole.py` – Daten: App-Symbole (PNG). · Einstieg: APP_ICONS_PNG
+- `490_daten_simulator_symbole.py` – Daten: Symbole der Simulatoren. · Einstieg: SIM_ICONS_PNG, APP_ICONS_ANIM
+- `515_web_guide.py` – Guide – Erklärungen beim ersten Öffnen, Markierungen «neu / noch nie geöffnet» (2.98.9). · Einstieg: GUIDE_TIPS, guide_js(), guide_tip_for(), guide_mark_seen(), guide_seen()
+- `516_web_guide2.py` – Web: Guide 2 – Einrichtung schnell / ausgiebig, Rundgänge mit Sprechblasen, Einfach/Experte pro Seite, «Tipps & Tricks», «?» bei Einstellungen, Tipp… · Einstieg: G2_JS (Skript /g2/ui.js), g2_js(), G2_TOURS, g2_page_key()
+- `520_web_seiten_kameras_zonen_tagebuch.py` – Web: Kameras, Zonen, Tagebuch, Gast, Protokoll. · Einstieg: CAMS_PAGE, ZONES_PAGE, DIARY_PAGE, GUEST_PAGE, LOG_PAGE
+- `522_web_nachrichten.py` – Web-Seite «Nachrichten» (Reiter Verlauf) – die Push-Nachrichten in einer Liste. · Einstieg: MSG_PAGE
+- `523_web_zeitleiste.py` – Web-Seite «Zeitleiste» (Reiter Verlauf) – eine Nacht auf einer Zeitachse, dazu der Wochenbericht. · Einstieg: timeline_routes() (/timeline, /api/timeline, /api/weekreport; Aufruf in 550), TL_PAGE, tl_page_html()
+- `525_web_mehr_seite.py` – Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, Almanach, Rückmeldung. · Einstieg: MORE_PAGE, more_page(), main_tab_page()
+- `530_web_hauptseite.py` – Web: Hauptseite. · Einstieg: WEB_PAGE (Hauptseite), SIMTOOLS_JS, SIMTUN_JS
+- `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push… · Einstieg: PUSH_CARDS_JS (pushPanel, in WEB_PAGE eingesetzt)
+- `535_web_erkennung.py` – Webseite: Gehtest (Live und Schutz), Akku-Sparen auf der Schutz-Seite. · Einstieg: WALKTEST_JS (in WEB_PAGE eingesetzt), WALKTEST_DE
+- `536_web_live_ansicht.py` – Live-Seite neu angeordnet: Hoch- / Querformat, Bild immer ganz sichtbar, «Ansicht» (Vorlagen, Bildgrösse, Lieblingsknöpfe, Karten, Bearbeiten). · Einstieg: LIVE_VIEW_JS (in WEB_PAGE eingesetzt), live_has_head()
+- `537_web_platz.py` – Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Angebot nach dem Hinstellen und «Blickwinkel der Kamera» in den Einstellung… · Einstieg: place_routes() (/place, /api/place, /api/camfov), place_page(), PLACE_PAGE, PLACE_MAIN_JS
+- `538_web_controller_ansicht.py` – Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten). · Einstieg: PADVIEW_JS (in WEB_PAGE eingesetzt)
+- `539_web_ausloeser.py` – «Auslöser» – ein Mensch steuert die Kamera und drückt ab (Fadenkreuz, runder Knopf, R2, Test-Postfach). · Einstieg: shut_feed(), shut_alarm(), SHUT_JS (in WEB_PAGE eingesetzt)
+- `540_web_anleitung_aufnahmen.py` – Web: Anleitung, Aufnahmen. · Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg()
+- `541_web_servo.py` – Webseite «Servos» (/servo): Not-Aus / Freigeben, wer den Kopf steuert, Teach-in-Positionen, Diagnose mit Export; dazu Not-Aus und «wer steuert» auf d… · Einstieg: servo_routes() (/servo, /api/servo, /api/servo/export), servo_client(), servo_api_op(), SERVO_PAGE, servo_live_js()
+- `542_web_padmap.py` – EIN Controller-Konzept (MWPad): dieselbe Belegung des Game-Controllers für die Controller-Ansicht (538), die Simulator-Seite, das Handy-Spiel und den… · Einstieg: PADMAP_JS (MWPad, in WEB_PAGE und SIM_PAGE eingesetzt)
+- `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken). · Einstieg: WAECHTER_JS (in WEB_PAGE eingesetzt)
+- `544_web_spiel_online.py` – Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit… · Einstieg: GONL_JS (in SIM_PAGE eingesetzt), GONL_DE, DEMO_BLOCK
+- `546_web_ki_hilfe.py` – «KI-Hilfe» für den Menschen am Auslöser (KI-Rahmen, KI zielt, KI-Autopilot) – Live-Seite, Controller-Ansicht, Kopf folgt, Runde «mit KI-Hilfe». · Einstieg: kihilfe_mode(), kihilfe_follow(), kihilfe_frame(), kihilfe_api(), KIH_JS (in WEB_PAGE eingesetzt)
+- `547_web_benutzer.py` – Web-Karte «Benutzer» (Einstellungen → Sicherheit): Rollen Kind / Freund / Familie / Nur ansehen / Eigene Rechte, Zeitfenster, Ablaufdatum, Push pro B… · Einstieg: USERS_JS (in WEB_PAGE eingesetzt)
+- `548_web_ki_waechter.py` – Web: «🤖 MoveEye als KI-Wächter» in der Karte «Spiel» der Seite Simulator (Schalter, Liste «gegen die KI») und das Simulator-Fenster ohne Einblendunge… · Einstieg: KIG_JS (in SIM_PAGE eingesetzt), KIG_KEYS
+- `549_web_sim_kompakt.py` – Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, die Kamera als Bild im Bild (antippen = tauschen), darunter Kopf- und R… · Einstieg: SIMKOMPAKT_JS (in WEB_PAGE eingesetzt)
+- `551_uebersetzungen_szenen.py` – Namen der Simulator-Szenen in allen Sprachen (der Simulator schickt ab 3D-4.x zu jeder Szene «en» mit; Teile 139 / 470 / 549 zeigen damit den Namen i… · Einstieg: _HX_szenen (TRX), Anleitung der neuen Szenen in HELP_PAGE
+- `560_uebersetzungen_de.py` – Übersetzungen Deutsch. · Einstieg: tr(), trf(), tr_err(), hx_register(), DE, THEMES
+- `561_uebersetzungen_funnel.py` – Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN für «Online-Spiel über Tailscale Funnel» (Teil 556, Web 544, Fenster 592). · Einstieg: _HX_FUNNEL (hx_register), _help_funnel() (HELP_PAGE)
+- `562_uebersetzungen_smalltv.py` – Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN zum Zusatz-Bildschirm GeekMagic SmallTV (Teil 552, Einstellungen und Fenster 599b). · Einstieg: _HX_SMALLTV (hx_register), _help_smalltv() (HELP_PAGE)
+- `563_uebersetzungen_smalltv2.py` – Übersetzungen (DE / FR / IT / RM) zu «Live-Bild und Wechsel» und der Alarm-Animation des SmallTV (Teil 553). · Einstieg: _HX_STV2 (hx_register)
+- `564_uebersetzungen_aufr2.py` – Übersetzungen (DE / FR / IT / RM) zum Aufräumen 2 (Schnittstelle, Übungen mit dem Simulator, Akku-Grösse von MoveEye, Spiel-Anzeigen, «In 3D nachspie… · Einstieg: _HX_AUFR2, _HX_PORT (hx_register), _AUFR2_HELP (HELP_PAGE)
+- `568_uebersetzungen_weit.py` – Übersetzungen und Anleitung der Weitwinkel-Kamera im Simulator (Teile 163 / 591). · Einstieg: _HX_weit (hx_register), Anleitung in HELP_PAGE
+- `569_uebersetzungen_parcours.py` – Übersetzungen und Anleitung des Verfolgungs-Parcours (Teile 416 / 599). · Einstieg: _HX_parc (hx_register), Anleitung in HELP_PAGE
+- `573_app_schluessel.py` – «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicher… · Einstieg: appkey_routes() (/api/appkeys, /api/seccheck), appkey_from_request(), appkey_guard(), appkey_denied(), APPKEY_DENY_PATH…
+- `579_ki_modell_auto_schalter.py` – Schalter «Eigenes Modell von selbst aktualisieren» (Teil 196) für Web und Fenster. · Einstieg: Eintrag ai_own_auto in TOGGLES (Teil 196)
+- `580_uebersetzungen_fr.py` – Übersetzungen Französisch. · Einstieg: TRX["fr"]
+- `584_info_rueckmeldung.py` – Rückmeldung von überall (💬 auf jeder Seite, Fenster, Simulator; Art, Sterne, Bildschirmfoto) und «Über MoveEye» (Geschichte, Entwickler, Zeitleiste,… · Einstieg: fbx_routes() (/fbx/ui.js, /api/about, /api/fbx/…), about_info(), feedback_shot(), FBX_JS, App._feedback / App._about_win
+- `585_fenster_guide2.py` – Fenster: Guide 2 – Einrichtung schnell / ausgiebig, Rundgang pro Reiter (Rahmen + Textfeld), «?» bei Einstellungen, Tipp des Tages, «Auf Werkseinstel… · Einstieg: _g2_tk_wizard(), _g2_tk_tour(), _g2_tk_tab(), _g2_tk_run(), TK_G2_TOURS
+- `586_guide2.py` – Guide 2 – ein System für Einrichtung (schnell / ausgiebig), Rundgänge, Einfach/Experte pro Seite, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tag… · Einstieg: g2_routes() (/g2/ui.js, /api/g2, /api/factory), g2_state(), g2_action(), page_simple(), SET_HELP, factory_reset()
+- `590_uebersetzungen_it.py` – Übersetzungen Italienisch. · Einstieg: TRX["it"]
+- `591_web_weitwinkel.py` – Weitwinkel-Kamera des Simulators auf den Seiten (Kachel in der Simulator-Zentrale und in Sim-Kompakt, Bild antippen = gross, Montage wählen), Zustand… · Einstieg: WIDE_JS, sim_state(), source_label(), open_source(), sim_hub()
+- `594_uebersetzungen_kihilfe.py` – Übersetzungen für die «KI-Hilfe» am Auslöser (Teil 542: KI-Rahmen, KI zielt, KI-Autopilot). · Einstieg: _HX_KIHILFE (hx_register)
+- `596_uebersetzungen_vier.py` – Übersetzungen für «MoveEye als KI-Wächter» (Teil 548) und den Schalter auf der Seite Simulator. · Einstieg: _HX_VIER (hx_register)
+- `597_uebersetzungen_simkompakt.py` – Übersetzungen der Live-Ansicht «Sim-Kompakt» (Teil 549). · Einstieg: _HX_simkompakt
+- `599_uebersetzungen_simwerte.py` – Übersetzungen der Simulator-Werte (Teile 285 und 598). · Einstieg: _HX_SIMWERTE (hx_register), _SVDE
+- `599e_uebersetzungen_nacht.py` – Übersetzungen und Anleitungs-Absatz zum Nacht-Testlauf (Teile 579b / 599d). · Einstieg: _HX_nacht (hx_register), Anleitungs-Absatz in HELP_PAGE
+- `600_uebersetzungen_rm.py` – Übersetzungen Rätoromanisch, Anleitungen. · Einstieg: TRX["fr" | "it" | "rm"].update, HELP_X, _HX… (hx_register)
 - `601_uebersetzungen_guide.py` – Übersetzungen des Guides (Erklärungen beim ersten Öffnen, 2.98.9).
 - `602_uebersetzungen_alarm.py` – Übersetzungen der Alarm-Extras (Teil 066 / 571, 2.98.13).
 - `603_uebersetzungen_nachlauf.py` – Übersetzungen zum Nachlauf des Konzept-Checks (Teil 577 und die kleinen Änderungen in 135, 460, 470, 523, 530, 540).
@@ -257,22 +257,22 @@ Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prü
 
 Teile (19):
 
-- `571a_fenster_push.py` – Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a).
-- `572_fenster_reiter.py` – Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung verbessern» im Fenster.
-- `575_fenster_erkennung.py` – Fenster und Einstellungen für Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen.
-- `576_fenster_zeitleiste.py` – Fenster: Zeitleiste der Nacht als einfache Liste, dazu der Wochenbericht.
-- `581_fenster_ansicht.py` – Fenster – «Ansicht» des Reiters Live wie auf der Webseite (Vorlagen, Anordnung, Bildgrösse, Grösse, Lieblingsknöpfe, Karten, Joystick).
-- `582_fenster_platz.py` – Fenster «Platz einrichten» (wie /place im Web) und «Blickwinkel der Kamera» im Abschnitt Kamera / Servos.
-- `585_fenster_guide2.py` – Fenster: Guide 2 – Einrichtung schnell / ausgiebig, Rundgang pro Reiter (Rahmen + Textfeld), «?» bei Einstellungen, Tipp des Tages, «Auf Werkseinstel…
-- `588_fenster_servo.py` – Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servos» (Not-Aus / Freigeben, wer steuert, Teach-in-Positionen, Diagnose mit…
-- `592_fenster_spiel_online.py` – Fenster – im Reiter Simulator die Karte «Spiel: Mensch gegen KI · Online-Einladung» (wie im Web, 543): beide Runden starten, Ergebnis, Einladungslink…
-- `593_fenster_aufraeumen.py` – Aufräumen im Fenster – Gruppe «Tierart» in der KI-Erkennung (wie «KI-Modell»).
-- `595_fenster_simstopp.py` – Fenster: der Knopf «⏹ Stopp» (Not-Aus der Servos) verschwindet in der Simulation (CFG sim_on) – dort werden die echten Servos nicht benutzt.
-- `599a_fenster_parcours.py` – Verfolgungs-Parcours im Fenster (Regler «Vorausschauen» bei Kamera / Servos, Karte im Reiter Simulator mit dem letzten Lauf, Start, Vorschlag des Aut…
-- `599b_fenster_smalltv.py` – Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen dieselben Listen), Abschnitt im Fenster (Liste, Testbild, Suche, Einricht…
-- `599c_fenster_led.py` – Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben Listen, Gruppe «Licht & Ton»), Statuszeile «LED: Wachsam (orange)», «LE… · Einstieg: Routen `/api/led (POST)`
-- `599d_fenster_nacht.py` – Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser).
-- `599f_fenster_fehlperson.py` – Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418), gleicher Text und gleiche Knöpfe wie im Web.
+- `571a_fenster_push.py` – Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a). · Einstieg: _px_tk_build_section() (App._build_section), _px_tk_panel(), _px_tk_card()
+- `572_fenster_reiter.py` – Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung verbessern» im Fenster. · Einstieg: _tk_history_bar(), _tk_more_bar(), _tk_sim_head(), _tune_win() (an App gehängt)
+- `575_fenster_erkennung.py` – Fenster und Einstellungen für Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen. · Einstieg: Einträge in TOGGLES / SLIDERS (Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen), App._walktest
+- `576_fenster_zeitleiste.py` – Fenster: Zeitleiste der Nacht als einfache Liste, dazu der Wochenbericht. · Einstieg: tk_timeline_win()
+- `581_fenster_ansicht.py` – Fenster – «Ansicht» des Reiters Live wie auf der Webseite (Vorlagen, Anordnung, Bildgrösse, Grösse, Lieblingsknöpfe, Karten, Joystick). · Einstieg: tkv(), tkv_set(), _tkv_build() (App._build), _tkv_dialog(), TKV_PRESETS
+- `582_fenster_platz.py` – Fenster «Platz einrichten» (wie /place im Web) und «Blickwinkel der Kamera» im Abschnitt Kamera / Servos. · Einstieg: App._place (Fenster «Platz einrichten»), App._fov_box
+- `585_fenster_guide2.py` – Fenster: Guide 2 – Einrichtung schnell / ausgiebig, Rundgang pro Reiter (Rahmen + Textfeld), «?» bei Einstellungen, Tipp des Tages, «Auf Werkseinstel… · Einstieg: _g2_tk_wizard(), _g2_tk_tour(), _g2_tk_tab(), _g2_tk_run(), TK_G2_TOURS
+- `588_fenster_servo.py` – Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servos» (Not-Aus / Freigeben, wer steuert, Teach-in-Positionen, Diagnose mit… · Einstieg: Abschnitt «Servo-Bewegung & Sicherheit» (SLIDERS / TOGGLES / TEXTS), servo_tk_line(), App._srv_win, App._srv_estop_btn
+- `592_fenster_spiel_online.py` – Fenster – im Reiter Simulator die Karte «Spiel: Mensch gegen KI · Online-Einladung» (wie im Web, 543): beide Runden starten, Ergebnis, Einladungslink… · Einstieg: _tk_gonl_card(), _tk_sim_head()
+- `593_fenster_aufraeumen.py` – Aufräumen im Fenster – Gruppe «Tierart» in der KI-Erkennung (wie «KI-Modell»). · Einstieg: App._tk_species_group
+- `595_fenster_simstopp.py` – Fenster: der Knopf «⏹ Stopp» (Not-Aus der Servos) verschwindet in der Simulation (CFG sim_on) – dort werden die echten Servos nicht benutzt. · Einstieg: _ss_fbtn() (App._fbtn), _ss_refresh() (App._refresh)
+- `599a_fenster_parcours.py` – Verfolgungs-Parcours im Fenster (Regler «Vorausschauen» bei Kamera / Servos, Karte im Reiter Simulator mit dem letzten Lauf, Start, Vorschlag des Aut… · Einstieg: _tk_parc_txt(), _tk_sim_head(), Regler in SLIDERS
+- `599b_fenster_smalltv.py` – Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen dieselben Listen), Abschnitt im Fenster (Liste, Testbild, Suche, Einricht… · Einstieg: _stv_tk_build_section() (App._build_section), _stv_tk_panel(), Einträge in TOGGLES / SLIDERS
+- `599c_fenster_led.py` – Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben Listen, Gruppe «Licht & Ton»), Statuszeile «LED: Wachsam (orange)», «LE… · Einstieg: led_routes() / _599c_routes (/api/led, ROUTE_HOOKS), led_api(), LED_JS, _led_tk_panel(), Einträge in TOGGLES / SLIDERS…
+- `599d_fenster_nacht.py` – Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser). · Einstieg: _tk_nacht_txt(), _tk_sim_head()
+- `599f_fenster_fehlperson.py` – Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418), gleicher Text und gleiche Knöpfe wie im Web. · Einstieg: _app_fixp_card() (App._fixp_card), _fx_tk_refresh() (App._refresh)
 - `639zzzd_daten_symbole_tk.py` – Daten – die Linien-Symbole des Kopfs für das Pi-Fenster (Alpha-Masken 20 × 20, erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc).
 - `639zzzzx_fenster.py` – Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darst…
 - `639zzzzzzzzzz_menue_fenster.py` – Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fenster zeigt unter «Einstellungen» dieselben Gruppen, Reihenfolge, Namen un…
@@ -320,33 +320,33 @@ Teile (78):
 - `341_schliessen_ansicht.py` – Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück-Taste): eine Datei, die direkt im Browser geöffnet wird (Bild, SVG, PDF,… · Einstieg: way_home(), way_back_kind(), way_back_view()
 - `375_gesichter_verpixeln.py` – Gesichter verpixeln beim Teilen (nur die geteilte Kopie, das Original bleibt). · Einstieg: faces_pixelate(), faces_blur_image(), faces_blur_jpg()
 - `396_kopf_abschrecken_zielen.py` – Abschrecken mit Ziel – beim Abschrecken (Licht, Blitzlicht, Sirene) dreht der Kopf Licht und Sirene zur Person oder zum Zelt (über den Kopf-Koordinat… · Einstieg: kopf_deter_target(), kopf_deter_aim()
-- `411_nebel_daemmerung.py` – Nebel-Modus (Kontrast vor der KI anheben, Wärmebild zählt mehr, kein Sabotage-Alarm «Kamera verdreht» im Nebel) und strengere Dämmerung / Wind (Perso…
-- `416_verfolgung_parcours.py` – Verfolgungs-Parcours des Simulators (Lektionen starten, Läufe speichern, A/B-Vergleich, Auto-Tuning nur als Vorschlag, mit / ohne Weitwinkel-Übergabe…
-- `417_groessen_check.py` – Grössen-Prüfung – ist das Ding für seinen Platz im Bild gross genug für eine Person?
-- `418_feste_fehlperson.py` – Feste Fehl-Personen lernen (ein Personen-Kasten, der sich über Minuten nicht bewegt = Gegenstand) und Tier vor Person (Spur-Klasse). · Einstieg: Routen `/api/fixp (POST)`, `/api/fixp/pic/<oid>`
-- `418k_kriechende_nacht.py` – Kriechende nachts – Voralarm «etwas Grosses am Boden», dann «Person?».
-- `418z_ki_zoom_weit.py` – KI-Zoom für weite Bewegung (Reichweite im Wald).
-- `520_web_seiten_kameras_zonen_tagebuch.py` – Web: Kameras, Zonen, Tagebuch, Gast, Protokoll.
-- `535_web_erkennung.py` – Webseite: Gehtest (Live und Schutz), Akku-Sparen auf der Schutz-Seite.
-- `536_web_live_ansicht.py` – Live-Seite neu angeordnet: Hoch- / Querformat, Bild immer ganz sichtbar, «Ansicht» (Vorlagen, Bildgrösse, Lieblingsknöpfe, Karten, Bearbeiten).
-- `537_web_platz.py` – Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Angebot nach dem Hinstellen und «Blickwinkel der Kamera» in den Einstellung… · Einstieg: Routen `/place`, `/api/place (POST)`, `/place/file/<fn>` … (+1)
-- `538_web_controller_ansicht.py` – Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten).
-- `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken).
-- `546_web_ki_hilfe.py` – «KI-Hilfe» für den Menschen am Auslöser (KI-Rahmen, KI zielt, KI-Autopilot) – Live-Seite, Controller-Ansicht, Kopf folgt, Runde «mit KI-Hilfe».
-- `548_web_ki_waechter.py` – Web: «🤖 MoveEye als KI-Wächter» in der Karte «Spiel» der Seite Simulator (Schalter, Liste «gegen die KI») und das Simulator-Fenster ohne Einblendunge…
-- `557_waermebild_ausrichten.py` – Assistent «Wärmebild ausrichten (warme Hand)» (Web /thermal_align und Fenster), Wärmebild-Modell des Simulators (Thermal-90 oder 45°), Texte und Anle… · Einstieg: Routen `/thermal_align`, `/api/thermal_align (POST)`
-- `568_uebersetzungen_weit.py` – Übersetzungen und Anleitung der Weitwinkel-Kamera im Simulator (Teile 163 / 591).
-- `569_uebersetzungen_parcours.py` – Übersetzungen und Anleitung des Verfolgungs-Parcours (Teile 416 / 599).
-- `575_fenster_erkennung.py` – Fenster und Einstellungen für Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen.
-- `579_ki_modell_auto_schalter.py` – Schalter «Eigenes Modell von selbst aktualisieren» (Teil 196) für Web und Fenster.
-- `579b_nacht_testlauf.py` – Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Treffer / verpasst / Fehlalarme mit Ursache, Bericht am Morgen mit Push,… · Einstieg: Routen `/api/nacht (POST)`, `/api/nacht/img/<rid>/<name>`, `/api/nacht/export/<rid>` … (+1)
-- `581_fenster_ansicht.py` – Fenster – «Ansicht» des Reiters Live wie auf der Webseite (Vorlagen, Anordnung, Bildgrösse, Grösse, Lieblingsknöpfe, Karten, Joystick).
-- `582_fenster_platz.py` – Fenster «Platz einrichten» (wie /place im Web) und «Blickwinkel der Kamera» im Abschnitt Kamera / Servos.
-- `591_web_weitwinkel.py` – Weitwinkel-Kamera des Simulators auf den Seiten (Kachel in der Simulator-Zentrale und in Sim-Kompakt, Bild antippen = gross, Montage wählen), Zustand…
-- `599a_fenster_parcours.py` – Verfolgungs-Parcours im Fenster (Regler «Vorausschauen» bei Kamera / Servos, Karte im Reiter Simulator mit dem letzten Lauf, Start, Vorschlag des Aut…
-- `599d_fenster_nacht.py` – Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser).
-- `599e_uebersetzungen_nacht.py` – Übersetzungen und Anleitungs-Absatz zum Nacht-Testlauf (Teile 579b / 599d).
-- `599f_fenster_fehlperson.py` – Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418), gleicher Text und gleiche Knöpfe wie im Web.
+- `411_nebel_daemmerung.py` – Nebel-Modus (Kontrast vor der KI anheben, Wärmebild zählt mehr, kein Sabotage-Alarm «Kamera verdreht» im Nebel) und strengere Dämmerung / Wind (Perso… · Einstieg: fog_twi_frame() (pro Bild: Nebel + Dämmerung), fog_on(), fog_ai_input(), fog_tamper_quiet(), strict_gate(), veh_light_v…
+- `416_verfolgung_parcours.py` – Verfolgungs-Parcours des Simulators (Lektionen starten, Läufe speichern, A/B-Vergleich, Auto-Tuning nur als Vorschlag, mit / ohne Weitwinkel-Übergabe… · Einstieg: parc_start(), parc_ab(), parc_tune() / parc_apply(), parc_game(), parc_hub() (Kachel 🎯), MotionWatch.track (Vorausschau…
+- `417_groessen_check.py` – Grössen-Prüfung – ist das Ding für seinen Platz im Bild gross genug für eine Person? · Einstieg: size_ok(), size_learn(), size_expected()
+- `418_feste_fehlperson.py` – Feste Fehl-Personen lernen (ein Personen-Kasten, der sich über Minuten nicht bewegt = Gegenstand) und Tier vor Person (Spur-Klasse). · Einstieg: fixp_track(), fixp_veto(), fixp_filter_ai(), animal_track_decide(), fixp_routes() (/api/fixp), fixp_main_js()
+- `418k_kriechende_nacht.py` – Kriechende nachts – Voralarm «etwas Grosses am Boden», dann «Person?». · Einstieg: crawl_feed(), crawl_decide(), crawl_measure(), crawl_push()
+- `418z_ki_zoom_weit.py` – KI-Zoom für weite Bewegung (Reichweite im Wald). · Einstieg: ai_zoom_run(), zoom_far_feed(), zoom_pick() / zoom_accept(), ai_view() / ai_unscale()
+- `520_web_seiten_kameras_zonen_tagebuch.py` – Web: Kameras, Zonen, Tagebuch, Gast, Protokoll. · Einstieg: CAMS_PAGE, ZONES_PAGE, DIARY_PAGE, GUEST_PAGE, LOG_PAGE
+- `535_web_erkennung.py` – Webseite: Gehtest (Live und Schutz), Akku-Sparen auf der Schutz-Seite. · Einstieg: WALKTEST_JS (in WEB_PAGE eingesetzt), WALKTEST_DE
+- `536_web_live_ansicht.py` – Live-Seite neu angeordnet: Hoch- / Querformat, Bild immer ganz sichtbar, «Ansicht» (Vorlagen, Bildgrösse, Lieblingsknöpfe, Karten, Bearbeiten). · Einstieg: LIVE_VIEW_JS (in WEB_PAGE eingesetzt), live_has_head()
+- `537_web_platz.py` – Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Angebot nach dem Hinstellen und «Blickwinkel der Kamera» in den Einstellung… · Einstieg: place_routes() (/place, /api/place, /api/camfov), place_page(), PLACE_PAGE, PLACE_MAIN_JS
+- `538_web_controller_ansicht.py` – Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten). · Einstieg: PADVIEW_JS (in WEB_PAGE eingesetzt)
+- `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken). · Einstieg: WAECHTER_JS (in WEB_PAGE eingesetzt)
+- `546_web_ki_hilfe.py` – «KI-Hilfe» für den Menschen am Auslöser (KI-Rahmen, KI zielt, KI-Autopilot) – Live-Seite, Controller-Ansicht, Kopf folgt, Runde «mit KI-Hilfe». · Einstieg: kihilfe_mode(), kihilfe_follow(), kihilfe_frame(), kihilfe_api(), KIH_JS (in WEB_PAGE eingesetzt)
+- `548_web_ki_waechter.py` – Web: «🤖 MoveEye als KI-Wächter» in der Karte «Spiel» der Seite Simulator (Schalter, Liste «gegen die KI») und das Simulator-Fenster ohne Einblendunge… · Einstieg: KIG_JS (in SIM_PAGE eingesetzt), KIG_KEYS
+- `557_waermebild_ausrichten.py` – Assistent «Wärmebild ausrichten (warme Hand)» (Web /thermal_align und Fenster), Wärmebild-Modell des Simulators (Thermal-90 oder 45°), Texte und Anle… · Einstieg: talign_routes() (/thermal_align, /api/thermal_align), talign_start(), talign_fit(), talign_apply(), talign_sim()
+- `568_uebersetzungen_weit.py` – Übersetzungen und Anleitung der Weitwinkel-Kamera im Simulator (Teile 163 / 591). · Einstieg: _HX_weit (hx_register), Anleitung in HELP_PAGE
+- `569_uebersetzungen_parcours.py` – Übersetzungen und Anleitung des Verfolgungs-Parcours (Teile 416 / 599). · Einstieg: _HX_parc (hx_register), Anleitung in HELP_PAGE
+- `575_fenster_erkennung.py` – Fenster und Einstellungen für Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen. · Einstieg: Einträge in TOGGLES / SLIDERS (Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen), App._walktest
+- `579_ki_modell_auto_schalter.py` – Schalter «Eigenes Modell von selbst aktualisieren» (Teil 196) für Web und Fenster. · Einstieg: Eintrag ai_own_auto in TOGGLES (Teil 196)
+- `579b_nacht_testlauf.py` – Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Treffer / verpasst / Fehlalarme mit Ursache, Bericht am Morgen mit Push,… · Einstieg: nacht_start() / nacht_stop(), nacht_api() (/api/nacht, /nacht), nacht_match(), nacht_summary(), nacht_auto_loop()
+- `581_fenster_ansicht.py` – Fenster – «Ansicht» des Reiters Live wie auf der Webseite (Vorlagen, Anordnung, Bildgrösse, Grösse, Lieblingsknöpfe, Karten, Joystick). · Einstieg: tkv(), tkv_set(), _tkv_build() (App._build), _tkv_dialog(), TKV_PRESETS
+- `582_fenster_platz.py` – Fenster «Platz einrichten» (wie /place im Web) und «Blickwinkel der Kamera» im Abschnitt Kamera / Servos. · Einstieg: App._place (Fenster «Platz einrichten»), App._fov_box
+- `591_web_weitwinkel.py` – Weitwinkel-Kamera des Simulators auf den Seiten (Kachel in der Simulator-Zentrale und in Sim-Kompakt, Bild antippen = gross, Montage wählen), Zustand… · Einstieg: WIDE_JS, sim_state(), source_label(), open_source(), sim_hub()
+- `599a_fenster_parcours.py` – Verfolgungs-Parcours im Fenster (Regler «Vorausschauen» bei Kamera / Servos, Karte im Reiter Simulator mit dem letzten Lauf, Start, Vorschlag des Aut… · Einstieg: _tk_parc_txt(), _tk_sim_head(), Regler in SLIDERS
+- `599d_fenster_nacht.py` – Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser). · Einstieg: _tk_nacht_txt(), _tk_sim_head()
+- `599e_uebersetzungen_nacht.py` – Übersetzungen und Anleitungs-Absatz zum Nacht-Testlauf (Teile 579b / 599d). · Einstieg: _HX_nacht (hx_register), Anleitungs-Absatz in HELP_PAGE
+- `599f_fenster_fehlperson.py` – Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418), gleicher Text und gleiche Knöpfe wie im Web. · Einstieg: _app_fixp_card() (App._fixp_card), _fx_tk_refresh() (App._refresh)
 - `604_uebersetzungen_erkennung.py` – Übersetzungen für Gehtest, Entfernung, Wärmebild-Personen und Akku-Sparen (2.98.13).
 - `607_uebersetzungen_modell.py` – Übersetzungen «Eigenes KI-Modell» (Teil 195).
 - `614_uebersetzungen_training.py` – Übersetzungen «KI trainieren» / eigenes Modell von selbst aktualisieren (Teile 195, 196, 579).
@@ -426,13 +426,13 @@ Teile (40):
 - `280_sms_sensoren_sturm_gps_solar.py` – SMS, Sensoren, Sturmwarnung, GPS, Solar. · Einstieg: sens_used_gpios(), sens_free_gpios(), sim_sensor()
 - `330_usb_geraete.py` – USB-Geräte, Spielesammlung, Seite verlassen (✕ Zurück). · Einstieg: lan_guest_ip(), usb_list()
 - `400_ausschalten.py` – Pi ausschalten / neu starten. · Einstieg: power_action()
-- `538_web_controller_ansicht.py` – Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten).
-- `541_web_servo.py` – Webseite «Servos» (/servo): Not-Aus / Freigeben, wer den Kopf steuert, Teach-in-Positionen, Diagnose mit Export; dazu Not-Aus und «wer steuert» auf d… · Einstieg: Routen `/servo`, `/api/servo (POST)`, `/api/servo/export`
-- `542_web_padmap.py` – EIN Controller-Konzept (MWPad): dieselbe Belegung des Game-Controllers für die Controller-Ansicht (538), die Simulator-Seite, das Handy-Spiel und den…
-- `555_sim_servo_stoerungen.py` – Servo-Störungen aus dem 3D-Simulator – Unterspannung vom simulierten Akku, PCA9685-Reset, I2C-Fehler und blockierter Servo (Kopf folgt nicht) wie bei…
-- `558p_sim_mikrofon.py` – Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hintergrund, lauteste Quellen) ein Geräusch in der richtigen Lautstärke erzeugen…
-- `588_fenster_servo.py` – Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servos» (Not-Aus / Freigeben, wer steuert, Teach-in-Positionen, Diagnose mit…
-- `599c_fenster_led.py` – Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben Listen, Gruppe «Licht & Ton»), Statuszeile «LED: Wachsam (orange)», «LE… · Einstieg: Routen `/api/led (POST)`
+- `538_web_controller_ansicht.py` – Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten). · Einstieg: PADVIEW_JS (in WEB_PAGE eingesetzt)
+- `541_web_servo.py` – Webseite «Servos» (/servo): Not-Aus / Freigeben, wer den Kopf steuert, Teach-in-Positionen, Diagnose mit Export; dazu Not-Aus und «wer steuert» auf d… · Einstieg: servo_routes() (/servo, /api/servo, /api/servo/export), servo_client(), servo_api_op(), SERVO_PAGE, servo_live_js()
+- `542_web_padmap.py` – EIN Controller-Konzept (MWPad): dieselbe Belegung des Game-Controllers für die Controller-Ansicht (538), die Simulator-Seite, das Handy-Spiel und den… · Einstieg: PADMAP_JS (MWPad, in WEB_PAGE und SIM_PAGE eingesetzt)
+- `555_sim_servo_stoerungen.py` – Servo-Störungen aus dem 3D-Simulator – Unterspannung vom simulierten Akku, PCA9685-Reset, I2C-Fehler und blockierter Servo (Kopf folgt nicht) wie bei… · Einstieg: simservo_take(), simvals_take(), servo_release(), sim_state()
+- `558p_sim_mikrofon.py` – Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hintergrund, lauteste Quellen) ein Geräusch in der richtigen Lautstärke erzeugen… · Einstieg: sim_mic_pcm()
+- `588_fenster_servo.py` – Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servos» (Not-Aus / Freigeben, wer steuert, Teach-in-Positionen, Diagnose mit… · Einstieg: Abschnitt «Servo-Bewegung & Sicherheit» (SLIDERS / TOGGLES / TEXTS), servo_tk_line(), App._srv_win, App._srv_estop_btn
+- `599c_fenster_led.py` – Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben Listen, Gruppe «Licht & Ton»), Statuszeile «LED: Wachsam (orange)», «LE… · Einstieg: led_routes() / _599c_routes (/api/led, ROUTE_HOOKS), led_api(), LED_JS, _led_tk_panel(), Einträge in TOGGLES / SLIDERS…
 - `623_uebersetzungen_pad2.py` – Übersetzungen des einen Controller-Konzepts (542 MWPad, 538 Controller-Ansicht, 470).
 - `628_uebersetzungen_padview.py` – Übersetzungen der «Controller-Ansicht» der Live-Seite (538).
 - `635c_push_ohne_wlan.py` – Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Te…
@@ -481,11 +481,11 @@ Teile (16):
 - `065_nachrichten.py` – Nachrichten – alle Push-Nachrichten (ntfy / Telegram / Webhook) in einer Liste, auch vom ntfy-Server. · Einstieg: msglog_add(), msglog_list(), msglog_img()
 - `066_alarm_extras.py` – Alarm-Extras – Knöpfe in der Push-Nachricht, Akku-Prognose, Morgen-Push mit Bildstreifen, «Was war das?», doppelte Bestätigung, Ansage beim Einschalt… · Einstieg: alarm_gate(), alarm_ctx_note(), alx_ntfy_actions(), Route /na/<tok>/<act>
 - `068_pruefstand_pushes.py` – Prüfstand – die letzten Push-Nachrichten für den 3D-Simulator (er zählt echte Pushes statt Flackern). · Einstieg: msglog_recent()
-- `522_web_nachrichten.py` – Web-Seite «Nachrichten» (Reiter Verlauf) – die Push-Nachrichten in einer Liste.
-- `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push…
-- `571_alarm_einstellungen.py` – Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster.
-- `571a_fenster_push.py` – Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a).
-- `579a_push_logik.py` – Push-Nachrichten neu geordnet (Logik): Kanäle als Karten, Stufen «Nur Personen · Personen + Tiere · Alles», Ruhezeiten, Bilder mit / klein / ohne, St… · Einstieg: Routen `/api/push (POST)`
+- `522_web_nachrichten.py` – Web-Seite «Nachrichten» (Reiter Verlauf) – die Push-Nachrichten in einer Liste. · Einstieg: MSG_PAGE
+- `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push… · Einstieg: PUSH_CARDS_JS (pushPanel, in WEB_PAGE eingesetzt)
+- `571_alarm_einstellungen.py` – Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster. · Einstieg: Einträge in TOGGLES / SLIDERS (Alarm-Extras, Teil 066)
+- `571a_fenster_push.py` – Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a). · Einstieg: _px_tk_build_section() (App._build_section), _px_tk_panel(), _px_tk_card()
+- `579a_push_logik.py` – Push-Nachrichten neu geordnet (Logik): Kanäle als Karten, Stufen «Nur Personen · Personen + Tiere · Alles», Ruhezeiten, Bilder mit / klein / ohne, St… · Einstieg: push_routes() (/api/push), push_allowed(), quiet_now(), push_channels(), push_test_one(), Notifier.person / Notifier.pr…
 - `602_uebersetzungen_alarm.py` – Übersetzungen der Alarm-Extras (Teil 066 / 571, 2.98.13).
 - `635b_push_kurz.py` – Kurze Push-Nachrichten (Paket «Handy-Mitteilungen kurz», Besitzer 31.10.2026): ein Aufbau für alle Meldungen (Titel kurz mit Symbol, höchstens eine Z…
 - `635c_push_ohne_wlan.py` – Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Te…
@@ -515,13 +515,13 @@ Teile (23):
 - `240_audio.py` – Mikrofon, Geräusch-Alarm. · Einstieg: sounds_dir(), own_sounds(), audio_scan()
 - `255_wecker.py` – Wecker mit Schlafplatz und Gesten (2.98.7). · Einstieg: wake_hold(), wake_clap_listens(), wake_text()
 - `316_panorama_bericht.py` – Panorama-Bericht «Fehlende Gegenstände» (aus dem Referenz-Scan). · Einstieg: pano_canvas(), pano_build(), pano_list()
-- `425_zeitleiste.py` – Zeitleiste der Nacht – alles einer Nacht auf einer Zeitachse (Aufnahmen, Nachrichten, Tiere, Alarme, Akku, Temperatur, Wetter).
-- `426_wochenbericht.py` – Wochenbericht der Erkennung – einmal pro Woche ein Push mit dem Trend und einem Tipp.
-- `430_pdf_bericht.py` – PDF-Bericht.
-- `523_web_zeitleiste.py` – Web-Seite «Zeitleiste» (Reiter Verlauf) – eine Nacht auf einer Zeitachse, dazu der Wochenbericht. · Einstieg: Routen `/timeline`, `/api/timeline`, `/api/weekreport (POST)`
-- `540_web_anleitung_aufnahmen.py` – Web: Anleitung, Aufnahmen.
-- `554_sim_lautsprecher.py` – Lautsprecher im Simulator – Sirene, Wecker-Melodie und Stimme gehen auch im Test-Postfach-Betrieb an den 3D-Simulator (der echte Lautsprecher bleibt…
-- `576_fenster_zeitleiste.py` – Fenster: Zeitleiste der Nacht als einfache Liste, dazu der Wochenbericht.
+- `425_zeitleiste.py` – Zeitleiste der Nacht – alles einer Nacht auf einer Zeitachse (Aufnahmen, Nachrichten, Tiere, Alarme, Akku, Temperatur, Wetter). · Einstieg: timeline_build(), timeline_text(), timeline_window()
+- `426_wochenbericht.py` – Wochenbericht der Erkennung – einmal pro Woche ein Push mit dem Trend und einem Tipp. · Einstieg: weekrep_build(), weekrep_send(), weekrep_loop() (Thread), weekrep_tip()
+- `430_pdf_bericht.py` – PDF-Bericht. · Einstieg: list_recordings(), rec_path(), rec_meta(), rec_report_pdf() (MiniPDF), rec_set_false() / fa_suggestions(), rec_zip(), r…
+- `523_web_zeitleiste.py` – Web-Seite «Zeitleiste» (Reiter Verlauf) – eine Nacht auf einer Zeitachse, dazu der Wochenbericht. · Einstieg: timeline_routes() (/timeline, /api/timeline, /api/weekreport; Aufruf in 550), TL_PAGE, tl_page_html()
+- `540_web_anleitung_aufnahmen.py` – Web: Anleitung, Aufnahmen. · Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg()
+- `554_sim_lautsprecher.py` – Lautsprecher im Simulator – Sirene, Wecker-Melodie und Stimme gehen auch im Test-Postfach-Betrieb an den 3D-Simulator (der echte Lautsprecher bleibt… · Einstieg: sim_speaker(), sim_speaker_only(), sim_sound_play(), own_sound_ignored(), sim_state()
+- `576_fenster_zeitleiste.py` – Fenster: Zeitleiste der Nacht als einfache Liste, dazu der Wochenbericht. · Einstieg: tk_timeline_win()
 - `608_uebersetzungen_verlauf.py` – Übersetzungen für Zeitleiste der Nacht, Wochenbericht und Gesichter verpixeln (2.98.14).
 - `639zzb_piper_stimme.py` – Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test und «Gesundheit!»: Stimme pro Sprache, Tempo, Lautstärke, «Stimme testen»… · Einstieg: Routen `/api/piper (POST)`, `/api/tts_audio/<name>`
 - `639zzzi_mehrton.py` – «Mehrton» (MFSK) als dritter Weg neben Morse und «Eigenes Protokoll (2 Töne)» – nur über den Ton: Vorlagen 4 / 8 / 16 Töne und ein Baukasten, Rahmen…
@@ -557,7 +557,7 @@ Wandern / Tour, GoPro, Zusatzkameras
 
 Teile (6):
 
-- `440_zusatzkameras.py` – zusätzliche Kameras.
+- `440_zusatzkameras.py` – zusätzliche Kameras. · Einstieg: ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF
 - `639zzzzzze_gopro_kern.py` – GoPro als Zusatzkamera – Grundgerüst (GOPRO, gopro_register_weg, gopro_quelle) und HERO8 über GoPro Labs (QR-Codes + RTMP-Live-Strom, Empfänger media… · Einstieg: Routen `/gopro`, `/api/gopro (POST)`, `/api/gopro/qr (POST)`
 - `639zzzzzzf_gopro_ble.py` – GoPro Hero 9 und neuer über Bluetooth (Open GoPro) – Suche, Koppeln, ein / aus, wach halten, Akku, Livestream (RTMP an MoveEye), Kamera-WLAN, Heim-WL… · Einstieg: Routen `/api/gopro/ble (POST)`
 - `639zzzzzzg_gopro_hero8.py` – GoPro Hero 8 über Bluetooth (inoffiziell) – wecken, GoPro-WLAN ein, Modus, Aufnahme über die älteren GoPro-BLE-Befehle; Vorschaubild über das GoPro-W… · Einstieg: Routen `/api/gopro/hero8 (POST)`
@@ -579,10 +579,10 @@ Benutzer, Rechte, PIN, Schutz, QR-Karten
 Teile (14):
 
 - `041_benutzer_zugang.py` – Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einmal-Link), Push pro Benutzer, Geräte pro Benutzer. · Einstieg: user_req_perms(), users_push_dispatch(), push_cat(), Route /l/<tok>
-- `547_web_benutzer.py` – Web-Karte «Benutzer» (Einstellungen → Sicherheit): Rollen Kind / Freund / Familie / Nur ansehen / Eigene Rechte, Zeitfenster, Ablaufdatum, Push pro B…
-- `573_app_schluessel.py` – «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicher… · Einstieg: Routen `/api/appkeys (POST)`, `/api/seccheck (POST)`
-- `574_anmelden_verschluesselt.py` – «Anmelden nur verschlüsselt» – das Web-Passwort geht nie unverschlüsselt durchs Netz (Web und Fenster).
-- `587_qr_codes.py` – QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie» und Druckseite. · Einstieg: Routen `/api/qr (POST)`, `/api/qr/items`, `/qr` … (+1)
+- `547_web_benutzer.py` – Web-Karte «Benutzer» (Einstellungen → Sicherheit): Rollen Kind / Freund / Familie / Nur ansehen / Eigene Rechte, Zeitfenster, Ablaufdatum, Push pro B… · Einstieg: USERS_JS (in WEB_PAGE eingesetzt)
+- `573_app_schluessel.py` – «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicher… · Einstieg: appkey_routes() (/api/appkeys, /api/seccheck), appkey_from_request(), appkey_guard(), appkey_denied(), APPKEY_DENY_PATH…
+- `574_anmelden_verschluesselt.py` – «Anmelden nur verschlüsselt» – das Web-Passwort geht nie unverschlüsselt durchs Netz (Web und Fenster). · Einstieg: seclogin_mode(), seclogin_plain(), seclogin_block(), seclogin_url(), seclogin_info()
+- `587_qr_codes.py` – QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie» und Druckseite. · Einstieg: qr_routes() (/qr, /qr/print, /api/qr), qr_items(), qr_js(), qr_tk_dialog(), _pf_qr (PAGE_FILTERS)
 - `611_uebersetzungen_users.py` – Übersetzungen und Anleitung «Benutzer und Handys» (Rollen, Zeitfenster, Handy verknüpfen, Push pro Benutzer; Teile 040, 041, 547, 573).
 - `613_uebersetzungen_sicher.py` – Übersetzungen zu Teil 578 («Sicher»: Aus nur mit PIN, Push nach Stromausfall, Fehlerseiten, Rotlicht-Ansicht, Bildschirmleser, Aufnahmen nach Tagen l…
 - `621_uebersetzungen_sicher3.py` – Übersetzungen zu Teil 573 (App-Schlüssel, Sicherheit an einem Ort) und zur Rotlicht-Ansicht (578), Anleitung «Sicherheit und App-Schlüssel».
@@ -632,7 +632,7 @@ Offline-Karten, Touren, Orte, Bergtal, Wildcamp
 
 Teile (10):
 
-- `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push…
+- `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push… · Einstieg: PUSH_CARDS_JS (pushPanel, in WEB_PAGE eingesetzt)
 - `639zzp_qr_karten.py` – «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEy… · Einstieg: Routen `/api/qrk (POST)`, `/api/qrk/card/<cid>.<ext>`, `/karten` … (+1)
 - `639zzq_offline_karten.py` – Offline-Karte Schweiz – Vektorkarte (PMTiles) + Ortssuche einmal laden (Admin, Release-Asset, Grösse + sha256, freier Platz), Kacheln lokal aus der D… · Einstieg: Routen `/karte`, `/karte/t/<tag>/<int:z>/<int:x>/<int:y>.mvt`, `/karte/t/<key>/<sch>/<int:z>/<int:x>/<int:y>.<ext>` … (…
 - `639zzx_karten_touren.py` – «🥾 Touren» auf der Offline-Karte (/karte) – Kachel «🗺 Karte» unter «Mehr», Routen zeichnen (Punkte antippen, verschieben, löschen, rückgängig), Dista… · Einstieg: Routen `/api/touren (POST)`, `/api/touren/profil (POST)`, `/api/touren/import (POST)` … (+2)
@@ -730,8 +730,8 @@ Blinki, Chatten mit Claude, Claude-Führer
 Teile (36):
 
 - `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
-- `589_blinki.py` – «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundg…
-- `594_uebersetzungen_kihilfe.py` – Übersetzungen für die «KI-Hilfe» am Auslöser (Teil 542: KI-Rahmen, KI zielt, KI-Autopilot).
+- `589_blinki.py` – «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundg… · Einstieg: BLINKI_SVG, blinki_js(), g2_js (mit Blinki), blinki_tk_label(), blinki_tk_say()
+- `594_uebersetzungen_kihilfe.py` – Übersetzungen für die «KI-Hilfe» am Auslöser (Teil 542: KI-Rahmen, KI zielt, KI-Autopilot). · Einstieg: _HX_KIHILFE (hx_register)
 - `635_uebersetzungen_blinki.py` – Übersetzungen zu Blinki (Teil 589, die Figur der Einrichtung und der Rundgänge) und eine Zeile in der Anleitung.
 - `639zzh_spiele_vorschau.py` – Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Seite, auch über https). · Einstieg: Routen `/party/thumb/<game>`, `/spiele/thumb/<game>`, `/p/<key>/thumb/<game>`
 - `639zzzzk_blinki_kern.py` – «Blinki fragen» – Kern: Sprachmodell auf dem Gerät (llama.cpp «llama-server» als eigener Prozess), Modell laden mit fester Prüfsumme, Motor einrichte…
@@ -854,7 +854,7 @@ Teile (6):
 - `145_selbstheilung.py` – Selbstheilung: Wächter für Kamera-Schleife, KI und Webseite, Neustart mit Bremse; Ampeln Speicherkarte und Selbstheilung. · Einstieg: selfheal_restart(), selfheal_allowed(), web_ok_state()
 - `380_updates.py` – Updates. · Einstieg: sig_ok(), update_unsigned_ok(), local_versions(), file_version()
 - `397_zusatzdaten_nachladen.py` – Zusatzdaten nachladen (moveeye_daten_X_Y_Z.zip über die Update-Quelle holen, prüfen, einmal neu starten), alte Zusatzdateien aufräumen, Brücken-Versi… · Einstieg: zusatz_start(), zusatz_holen(), update_pick(), UPD_BRIDGE
-- `545_simulator_updates.py` – Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulators), MoveEye zeigt und stellt sie.
+- `545_simulator_updates.py` – Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulators), MoveEye zeigt und stellt sie. · Einstieg: simupd_sync(), simupd_mode(), simupd_push(), SIM_MIN
 - `636_werkseinstellungen_stand.py` – Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Einstellungen geladen werden (für «Auf Werkseinstellungen zurücksetzen»,…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema update):
@@ -879,26 +879,26 @@ Teile (38):
 - `350_simulator_link.py` – Verbindung zum Simulator (Schleife). · Einstieg: follow_set(), SimLink
 - `355_simulator_tagebuch.py` – Simulator-Tagebuch (alle Besuche im Simulator, Auswertung). · Einstieg: simdiary_read(), simdiary_poll(), simdiary_days()
 - `360_daten_simulator_python.py` – Ordner des früheren Basis-Simulators (sim_dir), SMS über einen LTE-Stick. 3.23: der alte Python-Simulator «MoveEye Sim · Basis» (SIM_ZIP_B64, Install… · Einstieg: sms_send(), sms_numbers(), sim_dir()
-- `490_daten_simulator_symbole.py` – Daten: Symbole der Simulatoren.
-- `520_web_seiten_kameras_zonen_tagebuch.py` – Web: Kameras, Zonen, Tagebuch, Gast, Protokoll.
-- `539a_sim_horror.py` – Bergtal · Horror-Modus des 3D-Simulators – seine «Aufnahmen» kommen in den Verlauf (Nachrichten, als Test).
-- `545_simulator_updates.py` – Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulators), MoveEye zeigt und stellt sie.
-- `549_web_sim_kompakt.py` – Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, die Kamera als Bild im Bild (antippen = tauschen), darunter Kopf- und R…
-- `553_smalltv_wechsel.py` – SmallTV «Live-Bild und Wechsel» (Entscheide Besitzer 30.10.2026 Abend): tagsüber alle 30 s Live-Bild ↔ Akku und Strom, Alarm als animiertes GIF (60 s…
-- `554_sim_lautsprecher.py` – Lautsprecher im Simulator – Sirene, Wecker-Melodie und Stimme gehen auch im Test-Postfach-Betrieb an den 3D-Simulator (der echte Lautsprecher bleibt…
-- `555_sim_servo_stoerungen.py` – Servo-Störungen aus dem 3D-Simulator – Unterspannung vom simulierten Akku, PCA9685-Reset, I2C-Fehler und blockierter Servo (Kopf folgt nicht) wie bei…
-- `558_schnittstelle.py` – eine Feldliste MoveEye ↔ 3D-Simulator (simulator3d/schnittstelle.json) und ihre Prüfung im Selbsttest (Aufräumen 2, Besitzer 30.10.2026).
-- `558l_sim_linse.py` – «Linse verschmutzt» im Simulator-Betrieb – der 3D-Simulator meldet Tropfen und Beschlag auf seinen Linsen (world_reply «lens»), die Seite zeigt einen…
-- `558p_sim_mikrofon.py` – Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hintergrund, lauteste Quellen) ein Geräusch in der richtigen Lautstärke erzeugen…
-- `559_nachspielen_3d.py` – «In 3D nachspielen» (Alarm-Rückblick im 3D-Simulator) auch aus der Zeitleiste und den Aufnahmen, ein Knopf-Aussehen überall (Aufräumen 2, Besitzer 30…
-- `562_uebersetzungen_smalltv.py` – Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN zum Zusatz-Bildschirm GeekMagic SmallTV (Teil 552, Einstellungen und Fenster 599b).
-- `563_uebersetzungen_smalltv2.py` – Übersetzungen (DE / FR / IT / RM) zu «Live-Bild und Wechsel» und der Alarm-Animation des SmallTV (Teil 553).
-- `565_uebungen_sim.py` – die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Werten des Simulators (Aufräumen 2, Besitzer 30.10.2026).
-- `595_fenster_simstopp.py` – Fenster: der Knopf «⏹ Stopp» (Not-Aus der Servos) verschwindet in der Simulation (CFG sim_on) – dort werden die echten Servos nicht benutzt.
-- `597_uebersetzungen_simkompakt.py` – Übersetzungen der Live-Ansicht «Sim-Kompakt» (Teil 549).
-- `598_simwerte_anzeige.py` – «🧪 Simulator»-Hinweis bei allen Werten, die vom Simulator kommen (Webseite und Fenster) + Anleitung.
-- `599_uebersetzungen_simwerte.py` – Übersetzungen der Simulator-Werte (Teile 285 und 598).
-- `599b_fenster_smalltv.py` – Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen dieselben Listen), Abschnitt im Fenster (Liste, Testbild, Suche, Einricht…
+- `490_daten_simulator_symbole.py` – Daten: Symbole der Simulatoren. · Einstieg: SIM_ICONS_PNG, APP_ICONS_ANIM
+- `520_web_seiten_kameras_zonen_tagebuch.py` – Web: Kameras, Zonen, Tagebuch, Gast, Protokoll. · Einstieg: CAMS_PAGE, ZONES_PAGE, DIARY_PAGE, GUEST_PAGE, LOG_PAGE
+- `539a_sim_horror.py` – Bergtal · Horror-Modus des 3D-Simulators – seine «Aufnahmen» kommen in den Verlauf (Nachrichten, als Test). · Einstieg: horror_feed(), horror_rec(), HORROR
+- `545_simulator_updates.py` – Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulators), MoveEye zeigt und stellt sie. · Einstieg: simupd_sync(), simupd_mode(), simupd_push(), SIM_MIN
+- `549_web_sim_kompakt.py` – Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, die Kamera als Bild im Bild (antippen = tauschen), darunter Kopf- und R… · Einstieg: SIMKOMPAKT_JS (in WEB_PAGE eingesetzt)
+- `553_smalltv_wechsel.py` – SmallTV «Live-Bild und Wechsel» (Entscheide Besitzer 30.10.2026 Abend): tagsüber alle 30 s Live-Bild ↔ Akku und Strom, Alarm als animiertes GIF (60 s… · Einstieg: stv_rot_plan(), stv_render_live(), stv_render_batt(), stv_render_alarm_gif(), stv_tick(), stv_state()
+- `554_sim_lautsprecher.py` – Lautsprecher im Simulator – Sirene, Wecker-Melodie und Stimme gehen auch im Test-Postfach-Betrieb an den 3D-Simulator (der echte Lautsprecher bleibt… · Einstieg: sim_speaker(), sim_speaker_only(), sim_sound_play(), own_sound_ignored(), sim_state()
+- `555_sim_servo_stoerungen.py` – Servo-Störungen aus dem 3D-Simulator – Unterspannung vom simulierten Akku, PCA9685-Reset, I2C-Fehler und blockierter Servo (Kopf folgt nicht) wie bei… · Einstieg: simservo_take(), simvals_take(), servo_release(), sim_state()
+- `558_schnittstelle.py` – eine Feldliste MoveEye ↔ 3D-Simulator (simulator3d/schnittstelle.json) und ihre Prüfung im Selbsttest (Aufräumen 2, Besitzer 30.10.2026). · Einstieg: iface_list(), iface_check(), ports_check(), sim_status(), sim_stats()
+- `558l_sim_linse.py` – «Linse verschmutzt» im Simulator-Betrieb – der 3D-Simulator meldet Tropfen und Beschlag auf seinen Linsen (world_reply «lens»), die Seite zeigt einen… · Einstieg: sim_lens_take(), sim_lens_wipe()
+- `558p_sim_mikrofon.py` – Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hintergrund, lauteste Quellen) ein Geräusch in der richtigen Lautstärke erzeugen… · Einstieg: sim_mic_pcm()
+- `559_nachspielen_3d.py` – «In 3D nachspielen» (Alarm-Rückblick im 3D-Simulator) auch aus der Zeitleiste und den Aufnahmen, ein Knopf-Aussehen überall (Aufräumen 2, Besitzer 30… · Einstieg: replay3d_for(), R3D_JS / R3D_TL_JS / R3D_REC_JS
+- `562_uebersetzungen_smalltv.py` – Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN zum Zusatz-Bildschirm GeekMagic SmallTV (Teil 552, Einstellungen und Fenster 599b). · Einstieg: _HX_SMALLTV (hx_register), _help_smalltv() (HELP_PAGE)
+- `563_uebersetzungen_smalltv2.py` – Übersetzungen (DE / FR / IT / RM) zu «Live-Bild und Wechsel» und der Alarm-Animation des SmallTV (Teil 553). · Einstieg: _HX_STV2 (hx_register)
+- `565_uebungen_sim.py` – die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Werten des Simulators (Aufräumen 2, Besitzer 30.10.2026). · Einstieg: drill_start(), drill_battery_tick(), _drill_end_later(), DRILL_SIM
+- `595_fenster_simstopp.py` – Fenster: der Knopf «⏹ Stopp» (Not-Aus der Servos) verschwindet in der Simulation (CFG sim_on) – dort werden die echten Servos nicht benutzt. · Einstieg: _ss_fbtn() (App._fbtn), _ss_refresh() (App._refresh)
+- `597_uebersetzungen_simkompakt.py` – Übersetzungen der Live-Ansicht «Sim-Kompakt» (Teil 549). · Einstieg: _HX_simkompakt
+- `598_simwerte_anzeige.py` – «🧪 Simulator»-Hinweis bei allen Werten, die vom Simulator kommen (Webseite und Fenster) + Anleitung. · Einstieg: SIMVALS_JS (WEB_PAGE / SIM_PAGE), _sv_status() (App._status), _sv_sb() (App._sb)
+- `599_uebersetzungen_simwerte.py` – Übersetzungen der Simulator-Werte (Teile 285 und 598). · Einstieg: _HX_SIMWERTE (hx_register), _SVDE
+- `599b_fenster_smalltv.py` – Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen dieselben Listen), Abschnitt im Fenster (Liste, Testbild, Suche, Einricht… · Einstieg: _stv_tk_build_section() (App._build_section), _stv_tk_panel(), Einträge in TOGGLES / SLIDERS
 - `615_uebersetzungen_nopisim.py` – Übersetzungen «kluge Runde» als Unterschalter von «Patrouille» (2.98.41).
 - `619_uebersetzungen_simdopp.py` – Übersetzungen der Aufräum-Punkte «Spiel-Karte schlank», «Dinge wegnehmen zusammenlegen», «Sim-Schalter nur einmal», «Unsichtbar-Trank» (2.98.24).
 - `639n_trailer.py` – Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?id=grossvater|maggie (Bild des Simulators wie /sim/vorfuehrung, startet… · Einstieg: Routen `/sim/trailer`, `/api/trailer (POST)`, `/sim/trailer_ton/<nm>.wav`
@@ -931,9 +931,9 @@ Teile (16):
 
 - `320_spielecke.py` – Extras: Spielecke und Spieleabend. · Einstieg: party_on(), games_all_open(), party_bump()
 - `343_spiel_vergleich_online.py` – Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ zu… · Einstieg: ginv_routes(), ginv_revoke(), ginv_base(), Route /game/<tok>
-- `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken).
-- `544_web_spiel_online.py` – Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit…
-- `592_fenster_spiel_online.py` – Fenster – im Reiter Simulator die Karte «Spiel: Mensch gegen KI · Online-Einladung» (wie im Web, 543): beide Runden starten, Ergebnis, Einladungslink…
+- `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken). · Einstieg: WAECHTER_JS (in WEB_PAGE eingesetzt)
+- `544_web_spiel_online.py` – Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit… · Einstieg: GONL_JS (in SIM_PAGE eingesetzt), GONL_DE, DEMO_BLOCK
+- `592_fenster_spiel_online.py` – Fenster – im Reiter Simulator die Karte «Spiel: Mensch gegen KI · Online-Einladung» (wie im Web, 543): beide Runden starten, Ergebnis, Einladungslink… · Einstieg: _tk_gonl_card(), _tk_sim_head()
 - `606_uebersetzungen_game.py` – Übersetzungen der Spiel-Verbesserungen (Schnellstart im Assistenten, Duell, Tipps der Zuschauer, Stufen).
 - `612_uebersetzungen_spielA.py` – Übersetzungen der «Wächter-Werkzeuge» (Teil 543, Spielkonzept: Energie, Licht, Sirene, Scan, Zoom).
 - `616_uebersetzungen_spiel2.py` – Übersetzungen der Spiel-Extras (Wetterwechsel, Tarn-Sachen, Diebstahl, Lern-Punkte; Simulator 3D-4.x).
@@ -983,9 +983,9 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `310_testlaeufe.py` – Testläufe mit Auswertung und Optimierung. · Einstieg: testopt_save(), opt_restore(), opt_apply()
 - `370_rueckmeldung_teilen_abschreckung.py` – Rückmeldung, Teilen, Abschreckung, Gegensprechen. · Einstieg: talk_stop(), feedback_send(), brand_image()
 - `395_code_pflege.py` – Code-Pflege im Selbsttest – fehlende Übersetzungen (fr / it / rm), alte Einstellungen nur zum Übernehmen (MIGRATE_ONLY). · Einstieg: SELFTEST_EXTRA (jeder Teil hängt seine …_selftest an), i18n_missing()
-- `556_tailscale_funnel.py` – Online-Spiel über Tailscale Funnel – nur der Spiel-Pfad /game/ öffentlich im Internet (Freunde ohne Tailscale), eigene Tür nur für /game/, Sperre all… · Einstieg: Routen `/api/game_funnel (POST)`
-- `577_nachlauf_konzept.py` – Nachlauf zum Konzept-Check – ein Wochenbericht, Rückkehr des Handys, Akku-Schwellen zusammen, Auto-Tuner begrenzt.
-- `583_kopf_auto_einstellungen.py` – Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Servo-Art (positionell / 360° endlos), Übersichtskamera.
+- `556_tailscale_funnel.py` – Online-Spiel über Tailscale Funnel – nur der Spiel-Pfad /game/ öffentlich im Internet (Freunde ohne Tailscale), eigene Tür nur für /game/, Sperre all… · Einstieg: funnel_on() / funnel_off(), funnel_state(), funnel_check(), funnel_door_start(), ginv_routes() (/api/game_funnel)
+- `577_nachlauf_konzept.py` – Nachlauf zum Konzept-Check – ein Wochenbericht, Rückkehr des Handys, Akku-Schwellen zusammen, Auto-Tuner begrenzt. · Einstieg: presence_back_mode(), autotune_clamp(), autotune_base_set(), nachlauf_migrate()
+- `583_kopf_auto_einstellungen.py` – Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Servo-Art (positionell / 360° endlos), Übersichtskamera. · Einstieg: Einträge in TOGGLES / SLIDERS / TEXTS (Kopfbewegung), KOPF_CHOICES, _tcp_583 (TEXT_CHOICE_HOOKS), _kr_tk_refresh() (App…
 - `635d_ntfy_themen.py` – ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige Thema), Info, Gerät, Claude – je ein eigenes ntfy-Thema, damit die App s… · Einstieg: Routen `/api/ntfythemen (POST)`
 - `639m_vorfuehrung.py` – Vorführung «Maggie und der Bergkristall» (Besitzer 31.10.2026) – live im Browser: Vollbild-Ansicht /sim/vorfuehrung ohne Bedienelemente (Bild des Sim… · Einstieg: Routen `/sim/vorfuehrung`, `/api/vorfuehrung (POST)`
 - `639t_kopf.py` – der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihen…

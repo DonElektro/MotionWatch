@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 593: Aufräumen im Fenster – Gruppe «Tierart» in der KI-Erkennung (wie «KI-Modell»). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, programm
+#@ Einstieg: App._tk_species_group
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # aufr (Konzept-Check): the settings of the animal species (second AI model, part 180) stood scattered between the other
 #   switches of «KI-Erkennung» - now ONE framed group «🦊 Tierart» below «🧠 KI-Modell» (the web page: spGroup in 530).

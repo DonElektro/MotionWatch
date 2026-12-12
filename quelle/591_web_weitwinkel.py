@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 591: Weitwinkel-Kamera des Simulators auf den Seiten (Kachel in der Simulator-Zentrale und in Sim-Kompakt, Bild antippen = gross, Montage wählen), Zustand an den Simulator (IR-Licht breit), Selbsttest von Teil 163. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: WIDE_JS, sim_state(), source_label(), open_source(), sim_hub()
+#@ Überschreibt: open_source (210), sim_hub (579b), sim_hub_do (416), sim_state (555), simhub_head (579b), source_label (200)
+#@ Startet: –
+#@ Tests: weit_selftest
+#@ Entscheide: Weitwinkel als Kachel auf /sim und in Sim-Kompakt (Plan Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Plan Besitzer 30.10.2026: the wide picture as a tile on /sim (Simulator-Zentrale, 139) and in Sim-Kompakt (549). No new
 # stream: the picture is the extra camera sim:1 that MoveEye already fetches (440), shown through /cam_feed/<n> only while

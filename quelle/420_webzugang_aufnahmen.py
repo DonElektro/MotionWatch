@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 420: Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: rec_dir(), open_writer() / FfmpegWriter, LoopRecorder (LOOPREC), storage_info() / storage_set(), ext_token() / ext_links(), rtsp_start() / rtsp_stop(),
+#@   ensure_cert(), install_service()
+#@ Überschreibt: –
+#@ Startet: rtsp_stop
+#@ Tests: werkzeuge/aufnahme_codec_test.py, werkzeuge/aufnahme_8gb_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Web access options (set on the command line) + self-signed certificate + systemd unit
 # ----------------------------------------------------------------------------

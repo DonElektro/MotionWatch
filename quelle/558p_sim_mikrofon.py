@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 558p: Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hintergrund, lauteste Quellen) ein Geräusch in der richtigen Lautstärke erzeugen (Paket real-pir-ton). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, simulator
+#@ Einstieg: sim_mic_pcm()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: _simmic_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Der 3D-Simulator hat kein echtes Tonsignal, nur Pegel. Ab dem Paket «PIR, Mikrofon & Umgebungsgeräusche» schickt er in der
 # Antwort auf /state das Feld «mic»: {"db": Summe dBFS, "bg": Hintergrund dBFS, "src": [{"k": Art, "db": Pegel am Mikrofon,

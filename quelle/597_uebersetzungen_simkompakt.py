@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 597: Übersetzungen der Live-Ansicht «Sim-Kompakt» (Teil 549). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, web
+#@ Einstieg: _HX_simkompakt
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # key = English text: (Deutsch, Français, Italiano, Rumantsch)
 _HX_simkompakt = {
     'Sim compact': ('Sim-Kompakt', 'Sim compact', 'Sim compatto', 'Sim cumpact'),

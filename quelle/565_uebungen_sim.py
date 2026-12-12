@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 565: die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Werten des Simulators (Aufräumen 2, Besitzer 30.10.2026). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: drill_start(), drill_battery_tick(), _drill_end_later(), DRILL_SIM
+#@ Überschreibt: _drill_end_later (141), drill_battery_tick (141), drill_start (141)
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Übungen mit den Werten des Simulators (Aufräumen 2, Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Der 3D-Simulator rechnet den USV-HAT, «WLAN weg / Internet weg» und die Hitze selbst (power.gd, «battery», «net»,
 # «ambient_c»). Darum gibt es jetzt EINEN Weg: ist der Simulator verbunden und simuliert er den Wert, stellen die Übungen

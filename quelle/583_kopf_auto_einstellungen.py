@@ -1,4 +1,10 @@
-#@ MoveEye – Teil 582: Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Servo-Art (positionell / 360° endlos), Übersichtskamera. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 583: Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Servo-Art (positionell / 360° endlos), Übersichtskamera. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: Einträge in TOGGLES / SLIDERS / TEXTS (Kopfbewegung), KOPF_CHOICES, _tcp_583 (TEXT_CHOICE_HOOKS), _kr_tk_refresh() (App._refresh)
+#@ Überschreibt: App._refresh (570)
+#@ Startet: –
+#@ Tests: kopf_selftest
+#@ Entscheide: «kluge Runde» als Unterschalter direkt unter «Patrouille» (Besitzer, 2.98.41)
 # ----------------------------------------------------------------------------
 # 2.98.30: one section «Automatic head movement» in the group «Cameras & head» (web GROUPS in 530, window TK_GROUPS here).
 # Web and window read the same lists (TOGGLES / SLIDERS / TEXTS). Here instead of 570 so the big lists there stay as they are.

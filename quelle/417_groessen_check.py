@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 417: Grössen-Prüfung – ist das Ding für seinen Platz im Bild gross genug für eine Person? Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: size_ok(), size_learn(), size_expected()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: foot_selftest, thermal_maybe_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.16 (Fehlalarme durch Tiere, Prüfstand): auf ebenem Boden steht eine Person weiter unten im Bild (näher) grösser da
 # als weiter oben (weiter weg) – die Höhe im Bild wächst fast linear mit dem Abstand der Füsse vom Horizont. MoveEye lernt

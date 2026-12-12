@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 548: Web: «🤖 MoveEye als KI-Wächter» in der Karte «Spiel» der Seite Simulator (Schalter, Liste «gegen die KI») und das Simulator-Fenster ohne Einblendungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: KIG_JS (in SIM_PAGE eingesetzt), KIG_KEYS
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: «MoveEye überwacht automatisch» in Online-Spielen (Wunsch Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Wishes of Besitzer (30.10.2026):
 #  · «MoveEye überwacht automatisch» (for his tests in online games): a switch on the game card of the page Simulator. When it is

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 416: Verfolgungs-Parcours des Simulators (Lektionen starten, Läufe speichern, A/B-Vergleich, Auto-Tuning nur als Vorschlag, mit / ohne Weitwinkel-Übergabe, Spiel «Entkomme der Kamera»), Vorausschauen beim Folgen, Kachel 🎯 in der Simulator-Zentrale. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: parc_start(), parc_ab(), parc_tune() / parc_apply(), parc_game(), parc_hub() (Kachel 🎯), MotionWatch.track (Vorausschauen)
+#@ Überschreibt: MotionWatch.track (410), sim_hub (139), sim_hub_do (139), simhub_head (139), simtask_busy (141), simtask_local (147)
+#@ Startet: –
+#@ Tests: parc_selftest
+#@ Entscheide: Verfolgungs-Parcours (Plan Besitzer 30.10.2026, docs/Verfolgungs_Parcours.md)
 # ----------------------------------------------------------------------------
 # Plan Besitzer 30.10.2026 (docs/Verfolgungs_Parcours.md). The simulator (3D-4.18, parcours.gd) knows where the figures really
 # are and measures: aim error, time in the picture, losses, swinging, servo travel, identity switches -> grade. MoveEye

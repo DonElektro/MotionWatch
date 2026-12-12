@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 599b: Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen dieselben Listen), Abschnitt im Fenster (Liste, Testbild, Suche, Einrichtung mit QR-Codes), deutsche Texte der Webseite, Selbsttest mit einem nachgebauten Gerät (Firmware-Macken). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, programm, simulator
+#@ Einstieg: _stv_tk_build_section() (App._build_section), _stv_tk_panel(), Einträge in TOGGLES / SLIDERS
+#@ Überschreibt: App._build_section (588)
+#@ Startet: –
+#@ Tests: smalltv_rot_selftest, smalltv_selftest
+#@ Entscheide: Alarm-Animation auf jedem Bildschirm, Live-Bild ohne Einblendungen (Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Section «Extra display» in the group «Devices & sensors» (web GROUPS in 530, window TK_GROUPS here) - the place of the
 # other devices at MoveEye (lights, loudspeaker, relays). Here (after 570) because TOGGLES / SLIDERS / App live there.

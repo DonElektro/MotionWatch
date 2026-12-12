@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 563: Übersetzungen (DE / FR / IT / RM) zu «Live-Bild und Wechsel» und der Alarm-Animation des SmallTV (Teil 553). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, web
+#@ Einstieg: _HX_STV2 (hx_register)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 _HX_STV2 = {
     'Live picture and rotation': ('Live-Bild und Wechsel', 'Image en direct et alternance', 'Immagine dal vivo e alternanza', 'Maletg live e midada'),
     'stv-rot-hint': ('Tagsüber wechseln alle 30 s Live-Bild (reines Kamerabild, alle 2 min neu) und «Akku und Strom», ein Alarm erscheint als Animation (60 s, auf jedem Bildschirm) und danach 5 min als Standbild. Nachts nur die rote Statusseite. Aus = nur die Statusseite.',

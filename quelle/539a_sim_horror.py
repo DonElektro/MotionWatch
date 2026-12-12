@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 539a: Bergtal · Horror-Modus des 3D-Simulators – seine «Aufnahmen» kommen in den Verlauf (Nachrichten, als Test). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: horror_feed(), horror_rec(), HORROR
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Aufnahmen des Horror-Modus «Das Hospiz» in den Verlauf (Wunsch Besitzer 31.10.2026)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (31.10.2026): der Horror-Modus «Das Hospiz» des 3D-Simulators (simulator3d/scripts/bergtal_horror.gd) wird
 # über seltsame MoveEye-Aufnahmen erzählt, die man am Morgen in MoveEyes Verlauf findet. Der Simulator schickt die neuen

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 584: Rückmeldung von überall (💬 auf jeder Seite, Fenster, Simulator; Art, Sterne, Bildschirmfoto) und «Über MoveEye» (Geschichte, Entwickler, Zeitleiste, Zahlen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: fbx_routes() (/fbx/ui.js, /api/about, /api/fbx/…), about_info(), feedback_shot(), FBX_JS, App._feedback / App._about_win
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/schliessen_alle_test.py, fbx_selftest
+#@ Entscheide: Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026)
 # ----------------------------------------------------------------------------
 # 2.98.33 (Wunsch Besitzer):
 #   A) Rückmeldung an den Entwickler von überall: ein dezentes 💬 im Kopf jeder Webseite (ein Dialog für alle Seiten, hier

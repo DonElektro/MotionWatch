@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 554: Lautsprecher im Simulator – Sirene, Wecker-Melodie und Stimme gehen auch im Test-Postfach-Betrieb an den 3D-Simulator (der echte Lautsprecher bleibt still), eigene Töne zählen nicht für Lärm-Alarm und Klatschschalter. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm, simulator
+#@ Einstieg: sim_speaker(), sim_speaker_only(), sim_sound_play(), own_sound_ignored(), sim_state()
+#@ Überschreibt: sim_state (292), soundev_state (250)
+#@ Startet: –
+#@ Tests: sim_sound_selftest
+#@ Entscheide: Sirene im Test-Postfach an den Simulator (Wunsch Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026, «Sirene im Test-Postfach»): siren_quiet() (250) held the siren back whenever the test inbox
 #   takes the messages (simulation with the switch, game round, drill, demo) - so the simulator never got «sound» and its

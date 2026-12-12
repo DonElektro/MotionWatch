@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 558l: «Linse verschmutzt» im Simulator-Betrieb – der 3D-Simulator meldet Tropfen und Beschlag auf seinen Linsen (world_reply «lens»), die Seite zeigt einen Hinweis mit Knopf «Linse putzen». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: sim_lens_take(), sim_lens_wipe()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: sim_lens_selftest
+#@ Entscheide: Hinweis mit «Linse putzen» statt Dauer-Tropfen (Wunsch Besitzer 09.11.2026, Sim 3.67.0)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (09.11.2026, Sim 3.67.0): im Kamerabild des Simulators lagen viele Tropfen auf der Linse (wetter.gd /
 # linse.gd), und MoveEye sagte nichts. Jetzt:

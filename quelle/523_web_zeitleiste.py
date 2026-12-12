@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 523: Web-Seite «Zeitleiste» (Reiter Verlauf) – eine Nacht auf einer Zeitachse, dazu der Wochenbericht. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm, web
+#@ Einstieg: timeline_routes() (/timeline, /api/timeline, /api/weekreport; Aufruf in 550), TL_PAGE, tl_page_html()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Zeitleiste der Nacht, Handy zuerst (Wunsch Besitzer, 2.98.14)
 # ----------------------------------------------------------------------------
 # 2.98.14 (Wunsch Besitzer): «Zeitleiste der Nacht». Handy zuerst (390 px): oben Tag wählen (◀ ▶, Kalender, Nacht / Tag),
 # Zusammenfassung, ein Streifen mit Akku-, Temperatur- und Regenkurve und allen Ereignissen als Striche (antippen = dorthin

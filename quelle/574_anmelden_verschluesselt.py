@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 574: «Anmelden nur verschlüsselt» – das Web-Passwort geht nie unverschlüsselt durchs Netz (Web und Fenster). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rechte
+#@ Einstieg: seclogin_mode(), seclogin_plain(), seclogin_block(), seclogin_url(), seclogin_info()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: seclogin_selftest
+#@ Entscheide: Web-Passwort nie unverschlüsselt (Wunsch Besitzer 29.10.2026); immer an, Schalter login_https_only weg (Besitzer 01.11.2026, 3.23)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (29.10.2026): the web password must not travel unencrypted over the network.
 #   * A login (the browser's password question, the password of a program, setting a password) over plain http is only

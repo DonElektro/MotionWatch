@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 549: Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, die Kamera als Bild im Bild (antippen = tauschen), darunter Kopf- und Rover-Stick am Rand und die Simulator-Kacheln dazwischen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, web
+#@ Einstieg: SIMKOMPAKT_JS (in WEB_PAGE eingesetzt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Sim-Kompakt (Wunsch Besitzer 30.10.2026); Bild im Bild, Variante C des Besitzers (2.98.53)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026): on the tab Live, while the simulation is on AND connected, a compact view «Sim-Kompakt»
 # (on by itself, switchable in «◫ Ansicht», stored per device in localStorage «mw-simkompakt»):

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 599: Übersetzungen der Simulator-Werte (Teile 285 und 598). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, web
+#@ Einstieg: _HX_SIMWERTE (hx_register), _SVDE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # key = English text: (Deutsch, Français, Italiano, Rumantsch)
 _HX_SIMWERTE = {
     'from the simulator': ('vom Simulator', 'du simulateur', 'dal simulatore', 'dal simulatur'),

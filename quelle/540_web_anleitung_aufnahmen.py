@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 540: Web: Anleitung, Aufnahmen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm, web
+#@ Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/sicherheit_karte_test.py, werkzeuge/menue_faustregel_test.py
+#@ Entscheide: –
 HELP_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

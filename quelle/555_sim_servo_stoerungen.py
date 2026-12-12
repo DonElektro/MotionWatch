@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 555: Servo-Störungen aus dem 3D-Simulator – Unterspannung vom simulierten Akku, PCA9685-Reset, I2C-Fehler und blockierter Servo (Kopf folgt nicht) wie bei echter Hardware erkennen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, simulator
+#@ Einstieg: simservo_take(), simvals_take(), servo_release(), sim_state()
+#@ Überschreibt: servo_release (072), sim_state (554), simvals_take (552)
+#@ Startet: –
+#@ Tests: simservo_selftest
+#@ Entscheide: Servo-Störungen aus dem Simulator (Wunsch Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026, «Servo-Störungen»): in the simulation MoveEye ignored the under-voltage (072 servo_release /
 #   servo_safety_tick: «and not sim_on» - the PC has no vcgencmd), the simulator only had play / overshoot («Servos wie

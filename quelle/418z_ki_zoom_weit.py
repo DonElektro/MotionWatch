@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 418z: KI-Zoom für weite Bewegung (Reichweite im Wald). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: ai_zoom_run(), zoom_far_feed(), zoom_pick() / zoom_accept(), ai_view() / ai_unscale()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: zoom_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # real-erk-e3 (31.10.2026, grosser Erkennungstest REAL_ERKENNUNG.md, Schwachstelle 8): im Schattwald fand MoveEye stehende /
 # gehende Personen nur auf 5 von 15 Plätzen, nie über 10 m (offener Stellplatz: 13 von 14 bis 25 m). Drei Gründe im Code:

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 547: Web-Karte «Benutzer» (Einstellungen → Sicherheit): Rollen Kind / Freund / Familie / Nur ansehen / Eigene Rechte, Zeitfenster, Ablaufdatum, Push pro Benutzer, «Handy verknüpfen» (QR) und Geräte pro Benutzer. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rechte, web
+#@ Einstieg: USERS_JS (in WEB_PAGE eingesetzt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # Server: 040 (Rechte), 041 (Zeitfenster, Einmal-Link, Push, Geräte). Deutsch der Seite: Teil 623 (/*USRDE*/), fr / it / rm über /i18n/<lang>.js.
 USERS_JS = r"""
 <script>

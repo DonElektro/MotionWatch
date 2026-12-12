@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 600: Übersetzungen Rätoromanisch, Anleitungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: TRX["fr" | "it" | "rm"].update, HELP_X, _HX… (hx_register)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 TRX['rm'].update({
     '(or the address from the push message).': "(u l'adressa da l'avis push).",
     '+ Add relay': '+ Agiuntar in relais',

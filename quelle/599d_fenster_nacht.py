@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 599d: Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, fenster, programm
+#@ Einstieg: _tk_nacht_txt(), _tk_sim_head()
+#@ Überschreibt: _tk_sim_head (599a)
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Start / Abbrechen nur für den Besitzer, im Bedienermodus nur Berichte (Nacht-Testlauf, Besitzer 31.10.2026)
 # ----------------------------------------------------------------------------
 # Paket «Nacht-Testlauf» (579b). Like the tracking parcours (599a): the window shows the short form, the full report with
 # pictures, curves and the comparison of the last 10 runs is the page /nacht (browser). The window on the Pi counts as the

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 530: Web: Hauptseite. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: WEB_PAGE (Hauptseite), SIMTOOLS_JS, SIMTUN_JS
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py
+#@ Entscheide: eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
 WEB_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 573: «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicherheit; Web und Fenster). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rechte, web
+#@ Einstieg: appkey_routes() (/api/appkeys, /api/seccheck), appkey_from_request(), appkey_guard(), appkey_denied(), APPKEY_DENY_PATHS / APPKEY_DENY_KEYS, appkey_create()
+#@ Überschreibt: App._build_section (571a)
+#@ Startet: –
+#@ Tests: werkzeuge/schliessen_alle_test.py, appkey_selftest
+#@ Entscheide: App-Schlüssel und Sicherheit an einem Ort (Wunsch Besitzer 29.10.2026)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (29.10.2026):
 #  1  «App-Schlüssel» for other programs (Home Assistant, iPhone shortcuts, an older MoveEye in the device overview): since

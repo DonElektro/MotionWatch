@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 571a: Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, programm, push
+#@ Einstieg: _px_tk_build_section() (App._build_section), _px_tk_panel(), _px_tk_card()
+#@ Überschreibt: App._build_section (570)
+#@ Startet: –
+#@ Tests: werkzeuge/ntfy_themen_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # The window builds the section «Notifications» itself (the generic list of 570 is skipped for it): the same five blocks
 # and channel cards as the web page. The sections «Nachrichtentexte» and «SMS (LTE-Stick)» are shown inside it (message

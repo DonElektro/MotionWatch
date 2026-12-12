@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 558: eine Feldliste MoveEye ↔ 3D-Simulator (simulator3d/schnittstelle.json) und ihre Prüfung im Selbsttest (Aufräumen 2, Besitzer 30.10.2026). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: iface_list(), iface_check(), ports_check(), sim_status(), sim_stats()
+#@ Überschreibt: sim_stats (300), sim_status (340)
+#@ Startet: –
+#@ Tests: iface_selftest, ports_selftest
+#@ Entscheide: eine Feldliste MoveEye ↔ Simulator (Aufräumen 2, Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Die Liste simulator3d/schnittstelle.json nennt jedes Feld, das die beiden austauschen: die Antwort des Simulators auf
 # /state («world_reply», main.gd + power.gd + net.gd), den Zustand von MoveEye («state», sim_state 290 + Hüllen), /info

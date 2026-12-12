@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 564: Übersetzungen (DE / FR / IT / RM) zum Aufräumen 2 (Schnittstelle, Übungen mit dem Simulator, Akku-Grösse von MoveEye, Spiel-Anzeigen, «In 3D nachspielen»). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_AUFR2, _HX_PORT (hx_register), _AUFR2_HELP (HELP_PAGE)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 _HX_AUFR2 = {
     'Replay in 3D': ('In 3D nachspielen', 'Rejouer en 3D', 'Rivivere in 3D', 'Reproducir en 3D'),
     'replay-3d-tip': ('Zeigt im 3D-Simulator, wer woher kam und wohin MoveEye geschaut hat (15 s vor bis 20 s nach dem Alarm). Braucht den verbundenen Simulator.',

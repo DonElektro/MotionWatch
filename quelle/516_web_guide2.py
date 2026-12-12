@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 516: Web: Guide 2 – Einrichtung schnell / ausgiebig, Rundgänge mit Sprechblasen, Einfach/Experte pro Seite, «Tipps & Tricks», «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen (Skript /g2/ui.js für alle Seiten). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: G2_JS (Skript /g2/ui.js), g2_js(), G2_TOURS, g2_page_key()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/tipps_ausblenden_test.py
+#@ Entscheide: Tipps-Karten ausblendbar (Besitzer 07.12.2026); keine Karte auf Live, Tipps unter «?» (Besitzer 30.11.2026)
 # ----------------------------------------------------------------------------
 # The logic is in 586 (state of the guide, help texts, tip of the day, factory reset), the window in 584. Every page loads
 # /g2/ui.js?lang=xx once (the loader is at the end of guide_js, 515). The texts come translated with the script.

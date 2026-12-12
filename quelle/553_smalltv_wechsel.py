@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 553: SmallTV «Live-Bild und Wechsel» (Entscheide Besitzer 30.10.2026 Abend): tagsüber alle 30 s Live-Bild ↔ Akku und Strom, Alarm als animiertes GIF (60 s), danach das Standbild 5 min, Bilder pro Tag. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: stv_rot_plan(), stv_render_live(), stv_render_batt(), stv_render_alarm_gif(), stv_tick(), stv_state()
+#@ Überschreibt: stv_state (552), stv_tick (552)
+#@ Startet: –
+#@ Tests: smalltv_rot_selftest
+#@ Entscheide: Live-Bild und Wechsel (Entscheide Besitzer 30.10.2026 Abend)
 # ----------------------------------------------------------------------------
 # Pro Bildschirm ein Schalter «Live-Bild und Wechsel» (Feld «rot» in stv_list, 552). Aus = wie bisher (Statusseite).
 # Ein (nur tagsüber - nachts bleibt die rote, gedimmte Statusseite):

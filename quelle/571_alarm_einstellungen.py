@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 571: Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, push
+#@ Einstieg: Einträge in TOGGLES / SLIDERS (Alarm-Extras, Teil 066)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.13: die Schalter der Alarm-Extras kommen in die bestehenden Abschnitte (Web und Fenster lesen dieselben Listen).
 # Hier statt in 570, damit die grosse Liste dort unverändert bleibt.

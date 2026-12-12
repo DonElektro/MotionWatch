@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 551: Namen der Simulator-Szenen in allen Sprachen (der Simulator schickt ab 3D-4.x zu jeder Szene «en» mit; Teile 139 / 470 / 549 zeigen damit den Namen in der Sprache der Seite) und die Anleitung der neuen Szenen «Voller Campingplatz», «Tarnen und Kriechen», «Velodieb». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_szenen (TRX), Anleitung der neuen Szenen in HELP_PAGE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # key = English text: (Deutsch, Français, Italiano, Rumantsch)
 _HX_szenen = {
     'Campsite': ('Camping-Platz', 'Camping', 'Campeggio', 'Plaz da campadi'),

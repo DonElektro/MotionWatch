@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 599a: Verfolgungs-Parcours im Fenster (Regler «Vorausschauen» bei Kamera / Servos, Karte im Reiter Simulator mit dem letzten Lauf, Start, Vorschlag des Auto-Tunings übernehmen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, fenster, programm
+#@ Einstieg: _tk_parc_txt(), _tk_sim_head(), Regler in SLIDERS
+#@ Überschreibt: _tk_sim_head (592)
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Verfolgungs-Parcours (Plan Besitzer 30.10.2026, docs/Verfolgungs_Parcours.md)
 # ----------------------------------------------------------------------------
 # Plan Besitzer 30.10.2026 (docs/Verfolgungs_Parcours.md). Here (not in 416) because SLIDERS (570) and the tab Simulator of the
 # window (572 / 592) come after 416. The full tile (A/B side by side, auto-tuning, game) is the web page; the window shows

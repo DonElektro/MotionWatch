@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 577: Nachlauf zum Konzept-Check – ein Wochenbericht, Rückkehr des Handys, Akku-Schwellen zusammen, Auto-Tuner begrenzt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: presence_back_mode(), autotune_clamp(), autotune_base_set(), nachlauf_migrate()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: nachlauf_selftest
+#@ Entscheide: Nachlauf zum Konzept-Check: ein Wochenbericht, eine Wahl presence_back, Auto-Tuner ±20 % (Wunsch Besitzer, 2.98.15)
 # ----------------------------------------------------------------------------
 # 2.98.15 (Wunsch Besitzer, Vorschläge aus dem Konzept-Check von 2.98.14):
 #   1 Eine Nachricht pro Woche: der Montags-Push «Woche im Simulator» (142, simweek_on) steckt jetzt im Wochenbericht (426).

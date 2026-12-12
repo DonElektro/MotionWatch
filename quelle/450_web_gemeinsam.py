@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 450: Web: gemeinsames Aussehen (CSS), Bluetooth-Teil. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: BASE_CSS (/*BASECSS*/), BT_JS
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Web stream + remote control (Flask) - http://<pi-ip>:5000/
 #   /              control page (live video, pan/tilt pad, CPU, all settings)

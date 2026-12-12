@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 579b: Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Treffer / verpasst / Fehlalarme mit Ursache, Bericht am Morgen mit Push, Verlauf der letzten 10 Läufe, JSON), Kachel 🌙 in der Simulator-Zentrale, Seite /nacht. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: nacht_start() / nacht_stop(), nacht_api() (/api/nacht, /nacht), nacht_match(), nacht_summary(), nacht_auto_loop()
+#@ Überschreibt: Notifier.person (579a), Notifier.prealarm (579a), ginv_routes (556), sim_hub (416), simhub_head (416), simtask_busy (416), simtask_local (416)
+#@ Startet: nacht_auto_loop, _nacht_boot
+#@ Tests: nacht_selftest
+#@ Entscheide: Nacht-Testlauf (Paket Besitzer 31.10.2026); starten / stoppen nur der Besitzer, nie im Bedienermodus
 # ----------------------------------------------------------------------------
 # Paket «Nacht-Testlauf» (Besitzer 31.10.2026). The simulator (nachtlauf.gd, control «nacht») plays a seeded night: toilet
 # trips (some with a torch), cat / fox / hedgehog, a late car, one hour of rain, wind, fog in the morning and EXACTLY ONE

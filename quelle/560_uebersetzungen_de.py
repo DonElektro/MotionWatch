@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 560: Übersetzungen Deutsch. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: tr(), trf(), tr_err(), hx_register(), DE, THEMES
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/stego_test.py
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Translations (English text is the key; German below). tr() is used everywhere.
 # ----------------------------------------------------------------------------

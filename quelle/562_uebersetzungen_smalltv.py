@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 562: Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN zum Zusatz-Bildschirm GeekMagic SmallTV (Teil 552, Einstellungen und Fenster 599b). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, web
+#@ Einstieg: _HX_SMALLTV (hx_register), _help_smalltv() (HELP_PAGE)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 _HX_SMALLTV = {
     'Extra display': ('Zusatz-Bildschirm', 'Écran supplémentaire', 'Schermo supplementare', 'Visur supplementar'),
     'Extra display (SmallTV)': ('Zusatz-Bildschirm (SmallTV)', 'Écran supplémentaire (SmallTV)', 'Schermo supplementare (SmallTV)', 'Visur supplementar (SmallTV)'),

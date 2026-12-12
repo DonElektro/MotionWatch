@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 575: Fenster und Einstellungen für Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, fenster, programm
+#@ Einstieg: Einträge in TOGGLES / SLIDERS (Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen), App._walktest
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.13: the settings of parts 105 / 232 / 415 in the schema (web and window show them by themselves), and the window
 # «Gehtest» of the desktop program (button in «Camping / protection»).

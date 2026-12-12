@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 538: Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, hardware, programm, web
+#@ Einstieg: PADVIEW_JS (in WEB_PAGE eingesetzt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Vollbild-Ansicht für Handy und Tablet, nur Web (Wunsch Besitzer 29.10.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (29.10.2026): a full-screen view for phones and tablets (web only - the Tk window has its own
 # camera control) with a Bluetooth / USB game controller or the fingers:

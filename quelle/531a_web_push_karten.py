@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 531a: Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft pushPanel). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: karte, programm, push, web
+#@ Einstieg: PUSH_CARDS_JS (pushPanel, in WEB_PAGE eingesetzt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/ntfy_themen_test.py, werkzeuge/push_pause_test.py
+#@ Entscheide: Push-Abschnitt als schlanke Karten (Wunsch Besitzer 30.10.2026); eine Stelle pro Einstellung, nur aktive Dienste offen (Besitzer 06.12.2026, Menü-Umbau)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026): the push section like the slim cards of the simulator panel (card «Spiel»: name, state,
 # the main buttons; details on demand). The generic rows of the section (530 build) are MOVED into the cards - their

@@ -1,4 +1,10 @@
-#@ MoveEye – Teil 543: Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit QR-Code, Ablauf, Zurückziehen, Protokoll). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 544: Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit QR-Code, Ablauf, Zurückziehen, Protokoll). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele, web
+#@ Einstieg: GONL_JS (in SIM_PAGE eingesetzt), GONL_DE, DEMO_BLOCK
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 LOCK_DENY_PATHS.add("/api/game_invite")         # operator mode (390): no new invitations to the outside
 # wraps: DEMO_BLOCK
 DEMO_BLOCK = tuple(DEMO_BLOCK) + ("/api/game_invite", "/api/game_compare")

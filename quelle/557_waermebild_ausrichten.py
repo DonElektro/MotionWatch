@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 557: Assistent «Wärmebild ausrichten (warme Hand)» (Web /thermal_align und Fenster), Wärmebild-Modell des Simulators (Thermal-90 oder 45°), Texte und Anleitung der Teile 554 / 555 / 557. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: talign_routes() (/thermal_align, /api/thermal_align), talign_start(), talign_fit(), talign_apply(), talign_sim()
+#@ Überschreibt: ThermalCam.wanted (230), load_settings (040), self_test (390), servo_routes (541), simvals_take (555)
+#@ Startet: –
+#@ Tests: talign_selftest
+#@ Entscheide: Wärmebild wie Thermal-90 im Simulator (Wunsch Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026, «Wärmebild wie Thermal-90»): the simulator offers the thermal camera «Thermal-90 (Waveshare)»
 #   (80 × 62 pixels, 90° × 67°, 15 pictures/s like the driver in 080, NETD 125 mK - Waveshare / Core Electronics data sheet)

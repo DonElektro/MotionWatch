@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 460: Web: Seite Werkzeuge. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: TOOLS_PAGE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: eine Stelle pro Einstellung, hier nur «→ …» (Besitzer 06.12.2026, Menü-Umbau); ein Werkzeug öffnet in der Hülle MWFX.level (Besitzer 09.12.2026,
+#@   «alle Untermenüs wie Radio»)
 TOOLS_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

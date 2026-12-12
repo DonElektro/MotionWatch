@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 535: Webseite: Gehtest (Live und Schutz), Akku-Sparen auf der Schutz-Seite. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: WALKTEST_JS (in WEB_PAGE eingesetzt), WALKTEST_DE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Gehtest-Karte nicht mehr auf Live, Zeile unter Einstellungen › Erkennung (Besitzer 30.11.2026)
 # ----------------------------------------------------------------------------
 # 2.98.13: a small script at the end of the main page (530 stays as it is): the card «Gehtest» under the live picture,
 # the button «Gehtest» on the Schutz page and the line of the battery saver beside «Power saving». Asks /api/walktest

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 542: EIN Controller-Konzept (MWPad): dieselbe Belegung des Game-Controllers für die Controller-Ansicht (538), die Simulator-Seite, das Handy-Spiel und den 3D-Simulator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, web
+#@ Einstieg: PADMAP_JS (MWPad, in WEB_PAGE und SIM_PAGE eingesetzt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: kihilfe_selftest, padmap_selftest
+#@ Entscheide: einheitliches Controller-Konzept (Wunsch Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026, «einheitliches Controller-Konzept»): one base mapping everywhere - left stick = head,
 # right stick = rover / view (R1 held = turn the view), R2 = shutter, A / B / X / Y = light / IR / photo / follow,

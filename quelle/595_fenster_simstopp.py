@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 595: Fenster: der Knopf «⏹ Stopp» (Not-Aus der Servos) verschwindet in der Simulation (CFG sim_on) – dort werden die echten Servos nicht benutzt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, programm, simulator
+#@ Einstieg: _ss_fbtn() (App._fbtn), _ss_refresh() (App._refresh)
+#@ Überschreibt: App._fbtn (570), App._refresh (583)
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: «⏹ Stopp» in der Simulation weg (Wunsch Besitzer 30.10.2026); die ganze kleine Spalte weg (Besitzer 31.10.2026, 3.16)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026): the emergency stop «⏹ Stopp» is hidden while MoveEye runs in simulation mode - the real servos
 # are not used then. The web side is in 541 (servo_client_state "sim" → #srv-stop hidden); the setting servo_stop_btn stays for

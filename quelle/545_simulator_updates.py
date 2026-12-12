@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 545: Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulators), MoveEye zeigt und stellt sie. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, update
+#@ Einstieg: simupd_sync(), simupd_mode(), simupd_push(), SIM_MIN
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/versionen_spuren_test.py, sim_manifest_selftest, versionen_selftest
+#@ Entscheide: Simulator-Updates gehören der Einstellung «Neue Versionen» des Simulators (2.98.13); drei Spuren mit eigener Nummer (Besitzer 03.11.2026,
+#@   bis zum Zusammenführen)
 # ---- 2.98.13: simulator updates have one owner - the simulator's own setting «Neue Versionen» (update_mode) -----------------
 # MoveEye's switch «Update the simulator by itself» (sim_autoupd, web and window) shows and sets that setting through
 # /control when the connected simulator has it; MoveEye then no longer presses «update_now» itself (300). For the Python

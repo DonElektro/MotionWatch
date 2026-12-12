@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 589: «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundgänge – Web (SVG + CSS, Skript vor /g2/ui.js) und Fenster (kleines Bild, mit cv2 gezeichnet). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm
+#@ Einstieg: BLINKI_SVG, blinki_js(), g2_js (mit Blinki), blinki_tk_label(), blinki_tk_say()
+#@ Überschreibt: g2_js (516)
+#@ Startet: –
+#@ Tests: blinki_selftest
+#@ Entscheide: eigene abstrakte Figur «Blinki» nur im Guide und in den Rundgängen (Wunsch Besitzer 30.10.2026); ohne orangen Fächer (Besitzer 31.10.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026): an own, ABSTRACT mascot «Blinki» - only in the guide (setup assistant) and the tours.
 # Built from the shapes of the logo (144 / simulator mw_logo.gd): the orange field-of-view fan is the body, the eye at the

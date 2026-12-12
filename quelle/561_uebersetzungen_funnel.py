@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 561: Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN für «Online-Spiel über Tailscale Funnel» (Teil 556, Web 544, Fenster 592). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_FUNNEL (hx_register), _help_funnel() (HELP_PAGE)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 _HX_FUNNEL = {
     'Online game over Tailscale Funnel': ('Online-Spiel über Tailscale Funnel', 'Jeu en ligne via Tailscale Funnel', 'Gioco online tramite Tailscale Funnel', 'Gieu online via Tailscale Funnel'),
     'Switch the funnel on': ('Funnel einschalten', 'Activer le Funnel', 'Attivare il Funnel', 'Activar il Funnel'),

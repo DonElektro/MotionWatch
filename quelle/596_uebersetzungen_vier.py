@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 596: Übersetzungen für «MoveEye als KI-Wächter» (Teil 548) und den Schalter auf der Seite Simulator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_VIER (hx_register)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Key = English text: (Deutsch, Français, Italiano, Rumantsch). German also into I18N.de of the page Simulator (/*KIGDE*/ of 548).
 # ----------------------------------------------------------------------------

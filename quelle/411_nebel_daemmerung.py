@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 411: Nebel-Modus (Kontrast vor der KI anheben, Wärmebild zählt mehr, kein Sabotage-Alarm «Kamera verdreht» im Nebel) und strengere Dämmerung / Wind (Person erst nach 2–3 Treffern in Folge). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: fog_twi_frame() (pro Bild: Nebel + Dämmerung), fog_on(), fog_ai_input(), fog_tamper_quiet(), strict_gate(), veh_light_veto()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: fog_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Detection test 31.10.2026 (REAL_ERKENNUNG.md, Schattwald, day, fog): nothing recognised, not even «movement» - and in the
 # empty fog picture a sabotage push «Kamera verdreht / Bild verändert». Dusk with wind 55 km/h: person pushes without a person.

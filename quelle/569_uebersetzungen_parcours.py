@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 569: Übersetzungen und Anleitung des Verfolgungs-Parcours (Teile 416 / 599). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_parc (hx_register), Anleitung in HELP_PAGE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # key = English text: (Deutsch, Français, Italiano, Rumantsch)
 _HX_parc = {
     'Tracking parcours': ('Verfolgungs-Parcours', 'Parcours de suivi', 'Percorso di inseguimento', 'Parcours da persequitar'),

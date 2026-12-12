@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 470: Web: Seite Simulator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: SIM_PAGE, NAV_ITEMS / NAV_SUB / NAV_OF, nav_html(), PWA_HEAD, ui_seed_script(), SIMMAP_JS
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/claude_zeigen_test.py
+#@ Entscheide: keine eigene Klapp-Ebene für eine oder zwei Einstellungen (Besitzer, 3.88)
 SIMMAP_JS = r"""// ---- map of the simulator (control type "map", from 2.93.16): swisstopo map / aerial picture, drag, wheel / two fingers,
 // tap = choose the place where MoveEye stands, search (swisstopo), «Load this place» -> the simulator builds it
 function simMap(c, send) {

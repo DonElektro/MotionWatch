@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 599c: Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben Listen, Gruppe «Licht & Ton»), Statuszeile «LED: Wachsam (orange)», «LED testen», «Alarm quittieren», Blinki in der Kopfzeile zwinkert mit der LED, Simulator (state «led», world_reply «buttons»), Anleitung, Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, hardware, programm
+#@ Einstieg: led_routes() / _599c_routes (/api/led, ROUTE_HOOKS), led_api(), LED_JS, _led_tk_panel(), Einträge in TOGGLES / SLIDERS / TEXTS
+#@ Überschreibt: App._build_section (599b), sens_used_gpios (280), sim_state (591), simvals_take (557), siren_alarm (396)
+#@ Startet: –
+#@ Tests: werkzeuge/led_blinksprache_test.py, led_selftest
+#@ Entscheide: Blinksprache (Besitzer 01.12.2026); «Alarm quittieren» auch in der Alarm-Karte (Besitzer, 2.98.50)
 # ----------------------------------------------------------------------------
 # Here (after 570 / 591 / 598) because TOGGLES / SLIDERS / App / the last sim_state and simvals_take wrappers live before.
 # The window group «Licht & Ton» gets the section in 639f (after the menu structure 639c builds TK_GROUPS).

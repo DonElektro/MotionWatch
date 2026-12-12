@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 556: Online-Spiel über Tailscale Funnel – nur der Spiel-Pfad /game/ öffentlich im Internet (Freunde ohne Tailscale), eigene Tür nur für /game/, Sperre aller anderen Adressen bei Funnel-Anfragen, automatisch aus (letzte Einladung weg, Höchstzeit, Neustart), klare Fehler mit Abhilfe. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: funnel_on() / funnel_off(), funnel_state(), funnel_check(), funnel_door_start(), ginv_routes() (/api/game_funnel)
+#@ Überschreibt: ginv_base (343), ginv_revoke (343), ginv_routes (343), ginv_state (343), tailscale_https (050), tailscale_https_url (050)
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Tailscale-Tunnel für das Online-Spiel (Besitzer 30.10.2026); nur mit Web-Passwort (Besitzer, 2.98.47)
 # Besitzer 30.10.2026 («Tailscale-Tunnel einbauen»): friends WITHOUT Tailscale join the online game (343) from home.
 #   Switch «Online-Spiel über Tailscale Funnel» next to the invitations (web 544, window 592). Only an administrator may switch
 #   it on (web: g.role == "admin" and no app key, else 403; window: not in operator mode).

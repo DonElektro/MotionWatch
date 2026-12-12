@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 440: zusätzliche Kameras. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, wandern
+#@ Einstieg: ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF
+#@ Überschreibt: –
+#@ Startet: cams_close_all
+#@ Tests: werkzeuge/sim_kamera_zurueck_test.py
+#@ Entscheide: jede Kamera drehbar / spiegelbar (Besitzer 28.11.2026, 639zzzzzzd)
 # ----------------------------------------------------------------------------
 # More cameras at the same time (motion recording only: no AI, no servos)
 #   The first camera (the "source") does the full job. Extra cameras watch for movement, record clips (cam<n>_<time>.mp4 + snapshot)

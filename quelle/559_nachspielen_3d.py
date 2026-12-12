@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 559: «In 3D nachspielen» (Alarm-Rückblick im 3D-Simulator) auch aus der Zeitleiste und den Aufnahmen, ein Knopf-Aussehen überall (Aufräumen 2, Besitzer 30.10.2026). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: replay3d_for(), R3D_JS / R3D_TL_JS / R3D_REC_JS
+#@ Überschreibt: list_recordings (430), timeline_build (425)
+#@ Startet: –
+#@ Tests: r3d_selftest
+#@ Entscheide: «In 3D nachspielen» auch aus Zeitleiste und Aufnahmen (Aufräumen 2, Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Bisher gab es den Alarm-Rückblick in 3D (180 ALARM_TRACKS, /api/sim «replay», 550) nur auf der Simulator-Seite /sim (Reiter
 # Simulator → Werkzeuge: Auswahl der letzten Alarme). Jetzt zeigt jede Aufnahme und jeder Alarm der Zeitleiste, zu dem

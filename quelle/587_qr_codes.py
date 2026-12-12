@@ -1,4 +1,10 @@
-#@ MoveEye – Teil 585: QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie» und Druckseite. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 587: QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie» und Druckseite. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rechte
+#@ Einstieg: qr_routes() (/qr, /qr/print, /api/qr), qr_items(), qr_js(), qr_tk_dialog(), _pf_qr (PAGE_FILTERS)
+#@ Überschreibt: App._build_section (578)
+#@ Startet: –
+#@ Tests: qr_selftest
+#@ Entscheide: kleines QR-Symbol neben jedem Link fürs Handy (Wunsch Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026): a small QR icon next to every link that a phone should open; the link and «Copy» stay.
 #   Web: one shared helper for every page (rendered into <head> by render_page below, so the main page has it too):

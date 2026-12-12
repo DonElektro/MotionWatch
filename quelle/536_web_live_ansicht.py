@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 536: Live-Seite neu angeordnet: Hoch- / Querformat, Bild immer ganz sichtbar, «Ansicht» (Vorlagen, Bildgrösse, Lieblingsknöpfe, Karten, Bearbeiten). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: LIVE_VIEW_JS (in WEB_PAGE eingesetzt), live_has_head()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/joystick_klappen_test.py
+#@ Entscheide: Live ordnet sich nach dem Fensterformat (Wunsch Besitzer, 2.98.26); ein Bearbeiten-Modus (Wunsch Besitzer, 2.98.29)
 # ----------------------------------------------------------------------------
 # 2.98.26 (Wunsch Besitzer): the tab Live arranges itself by the window format
 #   portrait  = picture on top (max. height = «Picture size»), simulator, walk test, controls and the other cards below

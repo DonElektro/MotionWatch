@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 515: Guide – Erklärungen beim ersten Öffnen, Markierungen «neu / noch nie geöffnet» (2.98.9). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: GUIDE_TIPS, guide_js(), guide_tip_for(), guide_mark_seen(), guide_seen()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Karten «Tipps & Tricks» ausblendbar (Besitzer 07.12.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer: a guide that leads the operator through the device from the start. Every page / tab / settings topic is
 # explained shortly the first time it is opened; a small dot shows what was never opened, «NEU» what came with a recent

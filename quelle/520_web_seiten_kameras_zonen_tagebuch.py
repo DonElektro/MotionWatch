@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 520: Web: Kameras, Zonen, Tagebuch, Gast, Protokoll. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, simulator, web
+#@ Einstieg: CAMS_PAGE, ZONES_PAGE, DIARY_PAGE, GUEST_PAGE, LOG_PAGE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Vorschauen als Einzelbilder (~2 / s) statt Dauerstrom (Besitzer, 3.55.2)
 CAMS_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

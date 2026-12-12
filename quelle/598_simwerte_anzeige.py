@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 598: «🧪 Simulator»-Hinweis bei allen Werten, die vom Simulator kommen (Webseite und Fenster) + Anleitung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: SIMVALS_JS (WEB_PAGE / SIM_PAGE), _sv_status() (App._status), _sv_sb() (App._sb)
+#@ Überschreibt: App._sb (570), App._status (570), App._update_cpu (570), App._update_wifi (570)
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Simulator-Werte (285): STATE["simvals"] = {"on", "keys": battery / clock / place / weather / pi_temp / solar / gps / net,
 # "time", "dark", "place", "weather", "net", "pi_temp", "off", "sched"}. Shown:

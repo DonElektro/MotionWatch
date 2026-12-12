@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 415: Entfernung und Richtung einer Person, Gehtest beim Einrichten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: walktest_start() / walktest_stop() / walktest_state(), walktest_feed(), person_dist_m(), person_dist_text(), erk_frame()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Entfernung und Gehtest beim Einrichten (Wunsch Besitzer, 2.98.13)
 # ----------------------------------------------------------------------------
 # 2.98.13 (Wunsch Besitzer)
 # 1. Distance: a person is about 1.7 m tall - from the height of its box and the vertical field of view of the camera

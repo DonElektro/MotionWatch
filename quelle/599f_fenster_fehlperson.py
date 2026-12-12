@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 599f: Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418), gleicher Text und gleiche Knöpfe wie im Web. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, fenster, programm
+#@ Einstieg: _app_fixp_card() (App._fixp_card), _fx_tk_refresh() (App._refresh)
+#@ Überschreibt: App._refresh (595)
+#@ Startet: –
+#@ Tests: fixp_tk_selftest
+#@ Entscheide: Karte auch im Fenster (Entscheid Besitzer 31.10.2026)
 # ----------------------------------------------------------------------------
 # Entscheid Besitzer (31.10.2026): the card comes into the desktop window too. App._refresh (every few seconds) looks at
 # fixp_state(); a new card opens a small window (like the walk test, 575) with the picture of the spot and the buttons

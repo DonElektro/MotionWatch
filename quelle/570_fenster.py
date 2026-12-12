@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 570: Fenster auf dem Pi / PC (Tkinter). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (Kern)
+#@ Einstieg: App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t)
 # ----------------------------------------------------------------------------
 # Desktop GUI (Tkinter) - optional, so --headless works without Tkinter/Pillow
 # ----------------------------------------------------------------------------

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 592: Fenster – im Reiter Simulator die Karte «Spiel: Mensch gegen KI · Online-Einladung» (wie im Web, 543): beide Runden starten, Ergebnis, Einladungslink mit QR-Code erstellen / zurückziehen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, programm, spiele
+#@ Einstieg: _tk_gonl_card(), _tk_sim_head()
+#@ Überschreibt: _tk_sim_head (572)
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 def _gonl_cmp_text(S):
     """the state of «Human vs AI» as plain lines (window)"""
     if not isinstance(S, dict):

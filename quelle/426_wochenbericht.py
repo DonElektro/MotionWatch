@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 426: Wochenbericht der Erkennung – einmal pro Woche ein Push mit dem Trend und einem Tipp. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: weekrep_build(), weekrep_send(), weekrep_loop() (Thread), weekrep_tip()
+#@ Überschreibt: –
+#@ Startet: weekrep_loop
+#@ Tests: verlauf_selftest
+#@ Entscheide: einmal pro Woche ein Push, Standard Sonntag 18:00 (Wunsch Besitzer, 2.98.14)
 # ----------------------------------------------------------------------------
 # 2.98.14 (Wunsch Besitzer): einmal pro Woche (Einstellung Tag + Stunde, Standard Sonntag 18:00) eine Push-Nachricht: wie gut
 # erkennt MoveEye – mit dem, was MoveEye selber hat (pruefstand/VERLAUF.md gibt es nur im Repository, nicht auf dem Pi):

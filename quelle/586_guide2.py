@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 586: Guide 2 – ein System für Einrichtung (schnell / ausgiebig), Rundgänge, Einfach/Experte pro Seite, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tages und «Auf Werkseinstellungen zurücksetzen». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: g2_routes() (/g2/ui.js, /api/g2, /api/factory), g2_state(), g2_action(), page_simple(), SET_HELP, factory_reset()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/werkskopie_test.py
+#@ Entscheide: ein System für Einrichtung, Rundgänge und Tipps (Wunsch Besitzer 29.10.2026, Konzept-Check); Tipps-Karten ausblendbar (Besitzer 07.12.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (29.10.2026, Konzept-Check «one system»): the setup assistant (/api/setup, before: 4 steps), the first-open
 # explanations (515), Simple / Expert, «Platz einrichten» (317), the walk test (415), the protection assistant (135) and

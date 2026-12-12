@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 599e: Übersetzungen und Anleitungs-Absatz zum Nacht-Testlauf (Teile 579b / 599d). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_nacht (hx_register), Anleitungs-Absatz in HELP_PAGE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # key = English text: (Deutsch, Français, Italiano, Rumantsch)
 _HX_nacht = {
     'Night test run': ('Nacht-Testlauf', 'Test de nuit', 'Test notturno', 'Test da notg'),

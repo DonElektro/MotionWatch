@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 588: Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servos» (Not-Aus / Freigeben, wer steuert, Teach-in-Positionen, Diagnose mit Export), Not-Aus in der Kamerasteuerung des Fensters. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, hardware, programm
+#@ Einstieg: Abschnitt «Servo-Bewegung & Sicherheit» (SLIDERS / TOGGLES / TEXTS), servo_tk_line(), App._srv_win, App._srv_estop_btn
+#@ Überschreibt: App._build_section (587)
+#@ Startet: –
+#@ Tests: servo_diag_selftest, servo_planner_selftest, servo_web_selftest, teach_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.35: the same as the web page /servo (539) in the window. The settings section sits in «Cameras & head» after
 #   «Automatic head movement» (web GROUPS in 530, window TK_GROUPS here).

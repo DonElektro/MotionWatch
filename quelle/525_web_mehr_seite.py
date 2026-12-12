@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 525: Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, Almanach, Rückmeldung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: MORE_PAGE, more_page(), main_tab_page()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: «Tipps & Tricks» und «Gehtest» weg von Live (Besitzer 30.11.2026); «Einrichtung» und «Werkseinstellungen» nach Einstellungen → System & Updates (Besitzer,
+#@   3.88 Klar Stufe 1)
 # ----------------------------------------------------------------------------
 # 2.98.0: the sixth tab. Everything that is not live picture, protection, history, settings or simulator - one tap away.
 # ----------------------------------------------------------------------------

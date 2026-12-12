@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 581: Fenster – «Ansicht» des Reiters Live wie auf der Webseite (Vorlagen, Anordnung, Bildgrösse, Grösse, Lieblingsknöpfe, Karten, Joystick). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, fenster, programm
+#@ Einstieg: tkv(), tkv_set(), _tkv_build() (App._build), _tkv_dialog(), TKV_PRESETS
+#@ Überschreibt: App._build (570), App._qs_list (570), App._tk_live_land (570)
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: «Ansicht» im Fenster wie im Web (Wunsch Besitzer «Fenster nachziehen», 2.98.29)
 # ----------------------------------------------------------------------------
 # 2.98.29 (Wunsch Besitzer «Fenster nachziehen»): the window gets the same «Ansicht» as the live page of the web (536):
 #   presets Nur schauen / Bedienen / Einrichten, layout automatic / portrait / landscape, picture size, «Grösse» (UI scale,

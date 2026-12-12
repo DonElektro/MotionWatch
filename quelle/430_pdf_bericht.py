@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 430: PDF-Bericht. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: list_recordings(), rec_path(), rec_meta(), rec_report_pdf() (MiniPDF), rec_set_false() / fa_suggestions(), rec_zip(), rec_delete()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/verlauf_zeitraffer_test.py
+#@ Entscheide: Zeitraffer: Videos immer, Einzelbilder nur mit dem Filter «Zeitraffer → Fotos» (Besitzer, 4.17.1)
 # ----------------------------------------------------------------------------
 # Event report (PDF) - a small PDF writer of its own (no extra package): A4 pages, text in Helvetica (WinAnsi, so umlauts
 #   work), JPEG pictures embedded as they are.

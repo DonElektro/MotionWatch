@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 543: «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, spiele, web
+#@ Einstieg: WAECHTER_JS (in WEB_PAGE eingesetzt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Wächter-Werkzeuge mit Kosten (Spielkonzept Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Spielkonzept of Besitzer (30.10.2026), «Wächter-Werkzeuge mit Kosten»: in the game of the 3D simulator the guard has a budget
 # of energy per round (by the difficulty) and every tool costs some and has a cooldown (simulator gametools.gd):

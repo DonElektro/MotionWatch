@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 572: Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung verbessern» im Fenster. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: fenster, programm
+#@ Einstieg: _tk_history_bar(), _tk_more_bar(), _tk_sim_head(), _tune_win() (an App gehängt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: «Einrichtung», «Alle Rundgänge zurücksetzen» und «Werkseinstellungen» nicht mehr im Reiter Mehr (Besitzer, 3.88 Klar Stufe 1)
 # ----------------------------------------------------------------------------
 # 2.98.14 (Konzept): das Fenster hat dieselben 6 Reiter wie die Webseite (Live · Schutz · Verlauf · Einstellungen · Simulator
 # · Mehr). Die Teile hier hängen sich an die Klasse App (570): Knopfleisten für Verlauf und Mehr, der Kopf des Reiters

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 418: Feste Fehl-Personen lernen (ein Personen-Kasten, der sich über Minuten nicht bewegt = Gegenstand) und Tier vor Person (Spur-Klasse). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: fixp_track(), fixp_veto(), fixp_filter_ai(), animal_track_decide(), fixp_routes() (/api/fixp), fixp_main_js()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: fixp_selftest, fixp_tk_selftest
+#@ Entscheide: nur ein Wärmebild, das es «nicht warm» sieht, macht eine feste Fehl-Person von selbst zum Gegenstand; ohne Wärmebild nur die Karte,
+#@   sie bleibt Person (Entscheid Besitzer 31.10.2026)
 # ----------------------------------------------------------------------------
 # real-erk-e1 (Erkennungstest 31.10.2026, Schwachstellen 2, 6, 7):
 # 1) «Feste Fehl-Person»: the AI calls a small spruce on a stone base, a tree trunk in the infrared light ... a person, all the

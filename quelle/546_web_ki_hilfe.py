@@ -1,4 +1,10 @@
-#@ MoveEye – Teil 542: «KI-Hilfe» für den Menschen am Auslöser (KI-Rahmen, KI zielt, KI-Autopilot) – Live-Seite, Controller-Ansicht, Kopf folgt, Runde «mit KI-Hilfe». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 546: «KI-Hilfe» für den Menschen am Auslöser (KI-Rahmen, KI zielt, KI-Autopilot) – Live-Seite, Controller-Ansicht, Kopf folgt, Runde «mit KI-Hilfe». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: kihilfe_mode(), kihilfe_follow(), kihilfe_frame(), kihilfe_api(), KIH_JS (in WEB_PAGE eingesetzt)
+#@ Überschreibt: erk_frame (415), kopf_frame (396)
+#@ Startet: –
+#@ Tests: kihilfe_selftest
+#@ Entscheide: KI-Hilfe für die Wächter in «Team gegen MoveEye» (Wunsch Besitzer 30.10.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (30.10.2026): the guards at MoveEye in «Team gegen MoveEye» (the shutter of part 539) may switch on help
 # of the AI for the running round, on the live page and in the «Controller-Ansicht» (538: L2 in a round):

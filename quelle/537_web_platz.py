@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 537: Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Angebot nach dem Hinstellen und «Blickwinkel der Kamera» in den Einstellungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: place_routes() (/place, /api/place, /api/camfov), place_page(), PLACE_PAGE, PLACE_MAIN_JS
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: cam_fov_selftest, place_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.30: phone first (390 px): three steps - 1 look around (scan), 2 mark (tap the suggestions or draw a box with one
 # of four big buttons), 3 done (what was made, «Gehtest» at once). The main page (530) stays as it is: a small script at its

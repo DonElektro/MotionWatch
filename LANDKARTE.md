@@ -1265,8 +1265,9 @@ KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm).
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/almanach_test.py` · Selbsttest `lowlight_selftest`
 
-### `411_nebel_daemmerung.py` · 470 Zeilen
+### `411_nebel_daemmerung.py` · 476 Zeilen
 Nebel-Modus (Kontrast vor der KI anheben, Wärmebild zählt mehr, kein Sabotage-Alarm «Kamera verdreht» im Nebel) und strengere Dämmerung / Wind (Person erst nach 2–3 Treffern in Folge).
+- Einstieg (Kopf): fog_twi_frame() (pro Bild: Nebel + Dämmerung), fog_on(), fog_ai_input(), fog_tamper_quiet(), strict_gate(), veh_light_veto()
 - Funktionen: `fog_weather`, `fog_look`, `fog_decide`, `fog_frame`, `fog_on`, `fog_tamper_quiet`, `_fog_lut`, `fog_gray`, `fog_ai_input`, `picture_noise`, `twilight_decide`, `twilight_frame`, `wind_strong`, `strict_update`, `veh_light_veto`, `strict_gate`, `fog_twi_frame`, `fog_selftest`
 - wird überschrieben von: `fog_twi_frame` → 639zzz
 - nutzt: 060_sicherung_schutz_klima (TamperGuard, weather_day); 285_simwerte (sim_forecast, simval_live); 070_hardware_servos_licht (is_dark)
@@ -1274,8 +1275,10 @@ Nebel-Modus (Kontrast vor der KI anheben, Wärmebild zählt mehr, kein Sabotage-
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `fog_selftest`
 
-### `415_entfernung_gehtest.py` · 400 Zeilen
+### `415_entfernung_gehtest.py` · 406 Zeilen
 Entfernung und Richtung einer Person, Gehtest beim Einrichten.
+- Einstieg (Kopf): walktest_start() / walktest_stop() / walktest_state(), walktest_feed(), person_dist_m(), person_dist_text(), erk_frame()
+- Entscheide (Kopf): Entfernung und Gehtest beim Einrichten (Wunsch Besitzer, 2.98.13)
 - Funktionen: `erk_vfov`, `person_dist_m`, `dist_round`, `_track_dist`, `_trend`, `erk_frame`, `erk_note_thermal`, `dist_overlay`, `person_dist_text`, `_walk_dir`, `walktest_on`, `walktest_start`, `walktest_stop`, `walktest_restore`, `_walk_beep`, `walktest_hit`, `walktest_feed`, `_walk_marks`, `_walktest_result`, `_walk_load`, `walktest_img`, `walktest_summary`, `walktest_state`, `walktest_draw`
 - Einstellungen: `walktest_keep`
 - wird überschrieben von: `erk_frame` → 546; `walktest_draw` → 639zzp, 639zzz, 639zzzzm
@@ -1283,8 +1286,10 @@ Entfernung und Richtung einer Person, Gehtest beim Einrichten.
 - genutzt von: 21 Teilen
 - Themen (CI): alle (Kern)
 
-### `416_verfolgung_parcours.py` · 620 Zeilen
+### `416_verfolgung_parcours.py` · 626 Zeilen
 Verfolgungs-Parcours des Simulators (Lektionen starten, Läufe speichern, A/B-Vergleich, Auto-Tuning nur als Vorschlag, mit / ohne Weitwinkel-Übergabe, Spiel «Entkomme der Kamera»), Vorausschauen beim Folgen, Kachel 🎯 in der Simulator-Zentrale.
+- Einstieg (Kopf): parc_start(), parc_ab(), parc_tune() / parc_apply(), parc_game(), parc_hub() (Kachel 🎯), MotionWatch.track (Vorausschauen)
+- Entscheide (Kopf): Verfolgungs-Parcours (Plan Besitzer 30.10.2026, docs/Verfolgungs_Parcours.md)
 - Funktionen: `parc_params`, `parc_clip`, `parc_lead_shift`, `_track_lead`, `_parc_path`, `parc_runs`, `_parc_save`, `parc_run_by`, `_parc_short`, `_parc_one`, `_parc_thread`, `parc_start`, `_ab_params`, `parc_ab`, `parc_tune_cands`, `parc_tune`, `parc_apply`, `parc_ww`, `parc_game`, `parc_compare`, `parc_hub`, `simtask_busy`, `simtask_local`, `sim_hub`, `sim_hub_do`, `simhub_head`, `parc_selftest`
 - überschreibt: `MotionWatch.track` (410); `sim_hub` (139); `sim_hub_do` (139); `simhub_head` (139); `simtask_busy` (141); `simtask_local` (147)
 - wird überschrieben von: `sim_hub` → 579b, 591; `sim_hub_do` → 591; `simhub_head` → 579b, 591; `simtask_busy` → 579b; `simtask_local` → 579b
@@ -1293,16 +1298,19 @@ Verfolgungs-Parcours des Simulators (Lektionen starten, Läufe speichern, A/B-Ve
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `parc_selftest`
 
-### `417_groessen_check.py` · 174 Zeilen
+### `417_groessen_check.py` · 180 Zeilen
 Grössen-Prüfung – ist das Ding für seinen Platz im Bild gross genug für eine Person?
+- Einstieg (Kopf): size_ok(), size_learn(), size_expected()
 - Funktionen: `_size_bucket`, `size_learn`, `size_expected`, `size_ok`, `foot_selftest`, `thermal_maybe_selftest`
 - nutzt: 232_waermebild_person (foot_decide, foot_estimate, thermal_ai_checked, thermal_person_check …); 230_waermebild (ThermalCam); 290_simulator_verbindung (cam_fov); 415_entfernung_gehtest (erk_vfov)
 - genutzt von: 2 Teilen
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `foot_selftest`, `thermal_maybe_selftest`
 
-### `418_feste_fehlperson.py` · 565 Zeilen
+### `418_feste_fehlperson.py` · 572 Zeilen
 Feste Fehl-Personen lernen (ein Personen-Kasten, der sich über Minuten nicht bewegt = Gegenstand) und Tier vor Person (Spur-Klasse).
+- Einstieg (Kopf): fixp_track(), fixp_veto(), fixp_filter_ai(), animal_track_decide(), fixp_routes() (/api/fixp), fixp_main_js()
+- Entscheide (Kopf): nur ein Wärmebild, das es «nicht warm» sieht, macht eine feste Fehl-Person von selbst zum Gegenstand; ohne Wärmebild nur die Karte, sie bleibt Person (Entscheid Besitzer 31.10.2026)
 - Funktionen: `fixp_reset`, `_fixp_ang`, `_fixp_match`, `_fixp_ov`, `_fixp_walked`, `_fixp_came`, `fixp_thermal_judge`, `_fixp_thermal`, `fixp_spot_step`, `fixp_new_spot`, `fixp_filter_ai`, `fixp_head_still`, `fixp_track`, `fixp_animal_note`, `fixp_animal_of`, `fixp_veto`, `animal_track_decide`, `_fixp_offer`, `fixp_state`, `fixp_answer`, `fixp_draw`, `fixp_routes`, `fixp_main_js`, `fixp_selftest`
 - Routen: `/api/fixp (POST)`, `/api/fixp/pic/<oid>`
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sleep_project, zones_set); 232_waermebild_person (_ov, thermal_vehicle_step); 020_einstellungen (manual_active); 072_servo_planer (servo_pos_deg); 190_relais_wetter_tracker (iou); 290_simulator_verbindung (cam_fov)
@@ -1310,8 +1318,10 @@ Feste Fehl-Personen lernen (ein Personen-Kasten, der sich über Minuten nicht be
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `fixp_selftest`, `fixp_tk_selftest` (599f)
 
-### `418k_kriechende_nacht.py` · 242 Zeilen
+### `418k_kriechende_nacht.py` · 248 Zeilen
 Kriechende nachts – Voralarm «etwas Grosses am Boden», dann «Person?».
+- Einstieg (Kopf): crawl_feed(), crawl_decide(), crawl_measure(), crawl_push()
+- Entscheide (Kopf): Igel und Fuchs sind kleiner und wärmer; im Zweifel Person (Besitzer, Erkennungstest real-erk-e3 31.10.2026)
 - Funktionen: `crawl_measure`, `crawl_decide`, `crawl_push`, `crawl_feed`, `crawl_selftest`
 - wird überschrieben von: `crawl_push` → 639zzzzzg
 - nutzt: 232_waermebild_person (_foot_night, _ov, foot_estimate); 415_entfernung_gehtest (dist_round, erk_vfov); 020_einstellungen (push_alert); 290_simulator_verbindung (cam_fov); 635b_push_kurz (push_kind)
@@ -1319,16 +1329,18 @@ Kriechende nachts – Voralarm «etwas Grosses am Boden», dann «Person?».
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `crawl_selftest`
 
-### `418z_ki_zoom_weit.py` · 308 Zeilen
+### `418z_ki_zoom_weit.py` · 314 Zeilen
 KI-Zoom für weite Bewegung (Reichweite im Wald).
+- Einstieg (Kopf): ai_zoom_run(), zoom_far_feed(), zoom_pick() / zoom_accept(), ai_view() / ai_unscale()
 - Funktionen: `ai_view`, `ai_full`, `ai_unscale`, `_zcell`, `zoom_far_feed`, `zoom_pick`, `zoom_tile`, `zoom_accept`, `ai_zoom_run`, `zoom_selftest`
 - nutzt: 190_relais_wetter_tracker (iou)
 - genutzt von: 2 Teilen
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `zoom_selftest`
 
-### `420_webzugang_aufnahmen.py` · 707 Zeilen
+### `420_webzugang_aufnahmen.py` · 714 Zeilen
 Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme.
+- Einstieg (Kopf): rec_dir(), open_writer() / FfmpegWriter, LoopRecorder (LOOPREC), storage_info() / storage_set(), ext_token() / ext_links(), rtsp_start() / rtsp_stop(), ensure_cert(), install_service()
 - Funktionen: `ensure_cert`, `_cert_python`, `service_text`, `install_service`, `_ffmpeg_enc_ok`, `_ffmpeg_hw_ok`, `_rec_enc_chosen`, `open_writer`, `_mounts`, `_dev_kind`, `_mount_of`, `storage_candidates`, `rec_limit_gb`, `storage_info`, `storage_apply`, `storage_set`, `loop_dir`, `loop_day`, `rtsp_wanted`, `ext_token`, `ext_new_token`, `ext_links`, `mediamtx_paths`, `_mediamtx_bin`, `rtsp_stop`, `rtsp_restart`, `rtsp_start`, `rtsp_watch`, `mem_info`, `rec_dir`
 - Klassen: `_ExpiringSet` (2 Methoden), `FfmpegWriter` (5 Methoden), `LoopRecorder` (6 Methoden)
 - wird überschrieben von: `LoopRecorder._clean` → 639zzzzw_host_demo; `ensure_cert` → 639zzzzzzzt_tailscale_zert; `storage_apply` → 639zzzzzzzu
@@ -1338,24 +1350,30 @@ Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/aufnahme_codec_test.py`
 
-### `425_zeitleiste.py` · 224 Zeilen
+### `425_zeitleiste.py` · 230 Zeilen
 Zeitleiste der Nacht – alles einer Nacht auf einer Zeitachse (Aufnahmen, Nachrichten, Tiere, Alarme, Akku, Temperatur, Wetter).
+- Einstieg (Kopf): timeline_build(), timeline_text(), timeline_window()
+- Entscheide (Kopf): Zeitleiste der Nacht im Reiter Verlauf (Wunsch Besitzer, 2.98.14)
 - Funktionen: `timeline_window`, `_tl_days`, `_tl_log`, `_tl_recordings`, `_tl_sightings`, `_tl_messages`, `_tl_series`, `timeline_build`, `timeline_text`
 - wird überschrieben von: `timeline_build` → 559, 639zw
 - nutzt: 060_sicherung_schutz_klima (climate_day, weather_day, wmo_text); 020_einstellungen (log_important); 065_nachrichten (msglog_list); 090_system_fern_sichtungen (sight_load); 190_relais_wetter_tracker (tr_trigger); 390_protokoll_bedienermodus (log_dir); 430_pdf_bericht (list_recordings)
 - genutzt von: 7 Teilen
 - Themen (CI): medien, programm
 
-### `426_wochenbericht.py` · 219 Zeilen
+### `426_wochenbericht.py` · 225 Zeilen
 Wochenbericht der Erkennung – einmal pro Woche ein Push mit dem Trend und einem Tipp.
+- Einstieg (Kopf): weekrep_build(), weekrep_send(), weekrep_loop() (Thread), weekrep_tip()
+- Entscheide (Kopf): einmal pro Woche ein Push, Standard Sonntag 18:00 (Wunsch Besitzer, 2.98.14)
 - Funktionen: `_wr_recs`, `_wr_tests`, `_wr_sim`, `_wr_msgs`, `_wr_trend`, `weekrep_build`, `weekrep_simweek`, `weekrep_tip`, `weekrep_send`, `weekrep_due`, `weekrep_loop`, `verlauf_selftest`
 - startet beim Laden: Thread `weekrep_loop`
 - nutzt: 425_zeitleiste (timeline_build, timeline_text, timeline_window); 430_pdf_bericht (_read_sidecar, fa_suggestions, parse_stamp); 060_sicherung_schutz_klima (Notifier); 065_nachrichten (msglog_list); 142_makeover_statistik_demo (simdiary_stats); 190_relais_wetter_tracker (tr_trigger); 355_simulator_tagebuch (simdiary_read); 375_gesichter_verpixeln (faceblur_selftest) · +1 Teile
 - genutzt von: 4 Teilen
 - Themen (CI): medien, programm
 
-### `430_pdf_bericht.py` · 776 Zeilen
+### `430_pdf_bericht.py` · 782 Zeilen
 PDF-Bericht.
+- Einstieg (Kopf): list_recordings(), rec_path(), rec_meta(), rec_report_pdf() (MiniPDF), rec_set_false() / fa_suggestions(), rec_zip(), rec_delete()
+- Entscheide (Kopf): Zeitraffer: Videos immer, Einzelbilder nur mit dem Filter «Zeitraffer → Fotos» (Besitzer, 4.17.1)
 - Funktionen: `_report_jpg`, `_report_log`, `rec_report_pdf`, `rec_path`, `parse_stamp`, `_read_sidecar`, `rec_meta`, `_parse_day`, `rec_oldest`, `list_recordings`, `_write_sidecar`, `rec_set_false`, `fa_suggestions`, `fa_apply`, `rec_set_fav`, `rec_clean_tmp`, `rec_zip`, `_scan_events`, `rec_stats`, `rec_thumb`, `_cache_path`, `_transcode`, `rec_play_state`, `rec_purge_extras`, `rec_delete`
 - Klassen: `MiniPDF` (8 Methoden)
 - wird überschrieben von: `list_recordings` → 559; `rec_set_false` → 639zy
@@ -1363,8 +1381,10 @@ PDF-Bericht.
 - genutzt von: 18 Teilen
 - Themen (CI): medien, programm
 
-### `440_zusatzkameras.py` · 390 Zeilen
+### `440_zusatzkameras.py` · 396 Zeilen
 zusätzliche Kameras.
+- Einstieg (Kopf): ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF
+- Entscheide (Kopf): jede Kamera drehbar / spiegelbar (Besitzer 28.11.2026, 639zzzzzzd)
 - Funktionen: `_is_live`, `_pi_cams_c`, `cam_sensor`, `cams_on`, `cam_auto_sensor`, `cam_main_sensors`, `cam_own_settings`, `cams_dedupe`, `cams_apply`, `cams_status`, `cams_add`, `cams_remove`, `cams_close_all`
 - Klassen: `ExtraCam` (9 Methoden)
 - wird überschrieben von: `ExtraCam._process` → 639zzi, 639zzzzzzw; `cams_status` → 639zv, 639zzi
@@ -1373,32 +1393,40 @@ zusätzliche Kameras.
 - genutzt von: 14 Teilen
 - Themen (CI): programm, wandern
 
-### `450_web_gemeinsam.py` · 246 Zeilen
+### `450_web_gemeinsam.py` · 252 Zeilen
 Web: gemeinsames Aussehen (CSS), Bluetooth-Teil.
+- Einstieg (Kopf): BASE_CSS (/*BASECSS*/), BT_JS
 - Themen (CI): alle (Kern)
 
-### `460_web_werkzeugseite.py` · 1186 Zeilen
+### `460_web_werkzeugseite.py` · 1193 Zeilen
 Web: Seite Werkzeuge.
+- Einstieg (Kopf): TOOLS_PAGE
+- Entscheide (Kopf): eine Stelle pro Einstellung, hier nur «→ …» (Besitzer 06.12.2026, Menü-Umbau); ein Werkzeug öffnet in der Hülle MWFX.level (Besitzer 09.12.2026, «alle Untermenüs wie Radio»)
 - Themen (CI): programm, web
 
-### `470_web_simulatorseite.py` · 1616 Zeilen
+### `470_web_simulatorseite.py` · 1622 Zeilen
 Web: Seite Simulator.
+- Einstieg (Kopf): SIM_PAGE, NAV_ITEMS / NAV_SUB / NAV_OF, nav_html(), PWA_HEAD, ui_seed_script(), SIMMAP_JS
+- Entscheide (Kopf): keine eigene Klapp-Ebene für eine oder zwei Einstellungen (Besitzer, 3.88)
 - Funktionen: `nav_html`, `ui_seed_script`
 - wird überschrieben von: `nav_html` → 639zzo, 639zzzc, 639zzzi_favoriten
 - genutzt von: 4 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/claude_zeigen_test.py`
 
-### `480_daten_app_symbole.py` · 4377 Zeilen
+### `480_daten_app_symbole.py` · 4383 Zeilen
 Daten: App-Symbole (PNG).
+- Einstieg (Kopf): APP_ICONS_PNG
 - Themen (CI): programm, web
 
-### `490_daten_simulator_symbole.py` · 13 Zeilen
+### `490_daten_simulator_symbole.py` · 19 Zeilen
 Daten: Symbole der Simulatoren.
+- Einstieg (Kopf): SIM_ICONS_PNG, APP_ICONS_ANIM
 - Themen (CI): programm, simulator, web
 
-### `500_web_seitenbau.py` · 126 Zeilen
+### `500_web_seitenbau.py` · 132 Zeilen
 Web: App-Symbol, Seiten zusammensetzen.
+- Einstieg (Kopf): app_icon_png(), app_manifest(), app_title(), apple_icon_link(), host_variant()
 - Funktionen: `app_icon_id`, `host_variant`, `app_title`, `app_icon_png`, `apple_icon_href`, `apple_icon_link`, `apple_icon_selftest`, `app_manifest`
 - nutzt: 090_system_fern_sichtungen (is_remote_ip)
 - genutzt von: 12 Teilen
@@ -1415,16 +1443,20 @@ Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/seiten_gleich_test.py`
 
-### `515_web_guide.py` · 248 Zeilen
+### `515_web_guide.py` · 254 Zeilen
 Guide – Erklärungen beim ersten Öffnen, Markierungen «neu / noch nie geöffnet» (2.98.9).
+- Einstieg (Kopf): GUIDE_TIPS, guide_js(), guide_tip_for(), guide_mark_seen(), guide_seen()
+- Entscheide (Kopf): Karten «Tipps & Tricks» ausblendbar (Besitzer 07.12.2026)
 - Funktionen: `guide_seen`, `guide_level`, `guide_tip_for`, `guide_mark_seen`, `guide_js`
 - Einstellungen: `web_ui`
 - nutzt: 516_web_guide2 (g2_page_key)
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
 
-### `516_web_guide2.py` · 827 Zeilen
+### `516_web_guide2.py` · 833 Zeilen
 Web: Guide 2 – Einrichtung schnell / ausgiebig, Rundgänge mit Sprechblasen, Einfach/Experte pro Seite, «Tipps & Tricks», «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen (Skript /g2/ui.js für alle Seiten).
+- Einstieg (Kopf): G2_JS (Skript /g2/ui.js), g2_js(), G2_TOURS, g2_page_key()
+- Entscheide (Kopf): Tipps-Karten ausblendbar (Besitzer 07.12.2026); keine Karte auf Live, Tipps unter «?» (Besitzer 30.11.2026)
 - Funktionen: `g2_page_key`, `g2_js`
 - wird überschrieben von: `g2_js` → 589
 - nutzt: 586_guide2 (g2_help)
@@ -1432,53 +1464,70 @@ Web: Guide 2 – Einrichtung schnell / ausgiebig, Rundgänge mit Sprechblasen, E
 - Themen (CI): programm, web
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tipps_ausblenden_test.py`
 
-### `520_web_seiten_kameras_zonen_tagebuch.py` · 825 Zeilen
+### `520_web_seiten_kameras_zonen_tagebuch.py` · 831 Zeilen
 Web: Kameras, Zonen, Tagebuch, Gast, Protokoll.
+- Einstieg (Kopf): CAMS_PAGE, ZONES_PAGE, DIARY_PAGE, GUEST_PAGE, LOG_PAGE
+- Entscheide (Kopf): Vorschauen als Einzelbilder (~2 / s) statt Dauerstrom (Besitzer, 3.55.2)
 - Themen (CI): erkennung, programm, simulator, web
 
-### `522_web_nachrichten.py` · 117 Zeilen
+### `522_web_nachrichten.py` · 123 Zeilen
 Web-Seite «Nachrichten» (Reiter Verlauf) – die Push-Nachrichten in einer Liste.
+- Einstieg (Kopf): MSG_PAGE
+- Entscheide (Kopf): eigenes Menü für die ntfy-Nachrichten (Wunsch Besitzer, 2.98.13)
 - Themen (CI): programm, push, web
 
-### `523_web_zeitleiste.py` · 358 Zeilen
+### `523_web_zeitleiste.py` · 364 Zeilen
 Web-Seite «Zeitleiste» (Reiter Verlauf) – eine Nacht auf einer Zeitachse, dazu der Wochenbericht.
+- Einstieg (Kopf): timeline_routes() (/timeline, /api/timeline, /api/weekreport; Aufruf in 550), TL_PAGE, tl_page_html()
+- Entscheide (Kopf): Zeitleiste der Nacht, Handy zuerst (Wunsch Besitzer, 2.98.14)
 - Funktionen: `tl_page_html`, `timeline_routes`
 - Routen: `/timeline`, `/api/timeline`, `/api/weekreport (POST)`
 - nutzt: 426_wochenbericht (weekrep_build, weekrep_send); 425_zeitleiste (timeline_build)
 - genutzt von: 1 Teilen
 - Themen (CI): medien, programm, web
 
-### `525_web_mehr_seite.py` · 105 Zeilen
+### `525_web_mehr_seite.py` · 112 Zeilen
 Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, Almanach, Rückmeldung.
+- Einstieg (Kopf): MORE_PAGE, more_page(), main_tab_page()
+- Entscheide (Kopf): «Tipps & Tricks» und «Gehtest» weg von Live (Besitzer 30.11.2026); «Einrichtung» und «Werkseinstellungen» nach Einstellungen → System & Updates (Besitzer, 3.88 Klar Stufe 1)
 - Funktionen: `more_page`, `main_tab_page`
 - nutzt: 639zzzb_klar (more_grouped)
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4885 Zeilen
+### `530_web_hauptseite.py` · 4891 Zeilen
 Web: Hauptseite.
+- Einstieg (Kopf): WEB_PAGE (Hauptseite), SIMTOOLS_JS, SIMTUN_JS
+- Entscheide (Kopf): eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
 - Themen (CI): programm, web
 - Tests: `werkzeuge/kopf_chip_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sicherheit_karte_test.py`
 
-### `531a_web_push_karten.py` · 284 Zeilen
+### `531a_web_push_karten.py` · 290 Zeilen
 Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft pushPanel).
+- Einstieg (Kopf): PUSH_CARDS_JS (pushPanel, in WEB_PAGE eingesetzt)
+- Entscheide (Kopf): Push-Abschnitt als schlanke Karten (Wunsch Besitzer 30.10.2026); eine Stelle pro Einstellung, nur aktive Dienste offen (Besitzer 06.12.2026, Menü-Umbau)
 - Themen (CI): karte, programm, push, web
 - Tests: `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/ntfy_themen_test.py`, `werkzeuge/push_pause_test.py`
 
-### `535_web_erkennung.py` · 122 Zeilen
+### `535_web_erkennung.py` · 128 Zeilen
 Webseite: Gehtest (Live und Schutz), Akku-Sparen auf der Schutz-Seite.
+- Einstieg (Kopf): WALKTEST_JS (in WEB_PAGE eingesetzt), WALKTEST_DE
+- Entscheide (Kopf): Gehtest-Karte nicht mehr auf Live, Zeile unter Einstellungen › Erkennung (Besitzer 30.11.2026)
 - Themen (CI): erkennung, programm, web
 
-### `536_web_live_ansicht.py` · 722 Zeilen
+### `536_web_live_ansicht.py` · 728 Zeilen
 Live-Seite neu angeordnet: Hoch- / Querformat, Bild immer ganz sichtbar, «Ansicht» (Vorlagen, Bildgrösse, Lieblingsknöpfe, Karten, Bearbeiten).
+- Einstieg (Kopf): LIVE_VIEW_JS (in WEB_PAGE eingesetzt), live_has_head()
+- Entscheide (Kopf): Live ordnet sich nach dem Fensterformat (Wunsch Besitzer, 2.98.26); ein Bearbeiten-Modus (Wunsch Besitzer, 2.98.29)
 - Funktionen: `live_has_head`
 - nutzt: 340_spiele_seiten (sim_live)
 - genutzt von: 8 Teilen
 - Themen (CI): erkennung, programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`
 
-### `537_web_platz.py` · 465 Zeilen
+### `537_web_platz.py` · 471 Zeilen
 Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Angebot nach dem Hinstellen und «Blickwinkel der Kamera» in den Einstellungen.
+- Einstieg (Kopf): place_routes() (/place, /api/place, /api/camfov), place_page(), PLACE_PAGE, PLACE_MAIN_JS
 - Funktionen: `_place_de`, `place_page`, `_place_main_js`, `place_routes`
 - Routen: `/place`, `/api/place (POST)`, `/place/file/<fn>`, `/api/camfov (POST)`
 - nutzt: 317_platz (_place_load, place_apply, place_clear, place_dir …); 318_blickwinkel (cam_fov_list, cam_fov_selftest, cam_fov_set)
@@ -1486,26 +1535,33 @@ Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Ange
 - Themen (CI): erkennung, programm, web
 - Tests: Selbsttest `cam_fov_selftest` (318), `place_selftest` (317)
 
-### `538_web_controller_ansicht.py` · 432 Zeilen
+### `538_web_controller_ansicht.py` · 438 Zeilen
 Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten).
+- Einstieg (Kopf): PADVIEW_JS (in WEB_PAGE eingesetzt)
+- Entscheide (Kopf): Vollbild-Ansicht für Handy und Tablet, nur Web (Wunsch Besitzer 29.10.2026)
 - Themen (CI): erkennung, hardware, programm, web
 
-### `539_web_ausloeser.py` · 192 Zeilen
+### `539_web_ausloeser.py` · 198 Zeilen
 «Auslöser» – ein Mensch steuert die Kamera und drückt ab (Fadenkreuz, runder Knopf, R2, Test-Postfach).
+- Einstieg (Kopf): shut_feed(), shut_alarm(), SHUT_JS (in WEB_PAGE eingesetzt)
+- Entscheide (Kopf): ein Mensch steuert die Kamera («Team gegen MoveEye», Wunsch Besitzer 30.10.2026)
 - Funktionen: `shut_feed`, `shut_alarm`
 - nutzt: 065_nachrichten (msglog_add); 070_hardware_servos_licht (light_alarm); 141_makeover_uebungen (sandbox_add); 290_simulator_verbindung (_sim_get)
 - genutzt von: 1 Teilen
 - Themen (CI): programm, web
 
-### `539a_sim_horror.py` · 48 Zeilen
+### `539a_sim_horror.py` · 54 Zeilen
 Bergtal · Horror-Modus des 3D-Simulators – seine «Aufnahmen» kommen in den Verlauf (Nachrichten, als Test).
+- Einstieg (Kopf): horror_feed(), horror_rec(), HORROR
+- Entscheide (Kopf): Aufnahmen des Horror-Modus «Das Hospiz» in den Verlauf (Wunsch Besitzer 31.10.2026)
 - Funktionen: `horror_feed`, `horror_rec`
 - nutzt: 065_nachrichten (msglog_add); 290_simulator_verbindung (_sim_get)
 - genutzt von: 1 Teilen
 - Themen (CI): programm, simulator
 
-### `540_web_anleitung_aufnahmen.py` · 1306 Zeilen
+### `540_web_anleitung_aufnahmen.py` · 1312 Zeilen
 Web: Anleitung, Aufnahmen.
+- Einstieg (Kopf): HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg()
 - Funktionen: `web_specs`, `schema_for_admin`, `web_schema`, `set_cfg`, `_set_cfg_sim`
 - wird überschrieben von: `set_cfg` → 639zzp; `web_schema` → 639c, 639zzzzzzzzz
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sched_user_changed, web_texts); 130_scharf_profile_modi (simple_hidden); 141_makeover_uebungen (sim_ready); 545_simulator_updates (simupd_push)
@@ -1513,8 +1569,10 @@ Web: Anleitung, Aufnahmen.
 - Themen (CI): medien, programm, web
 - Tests: `werkzeuge/sicherheit_karte_test.py`
 
-### `541_web_servo.py` · 389 Zeilen
+### `541_web_servo.py` · 395 Zeilen
 Webseite «Servos» (/servo): Not-Aus / Freigeben, wer den Kopf steuert, Teach-in-Positionen, Diagnose mit Export; dazu Not-Aus und «wer steuert» auf der Live-Seite und der Eintrag unter Mehr → Werkzeuge.
+- Einstieg (Kopf): servo_routes() (/servo, /api/servo, /api/servo/export), servo_client(), servo_api_op(), SERVO_PAGE, servo_live_js()
+- Entscheide (Kopf): eine Seite für die Servos, Handy zuerst (Wunsch Besitzer, 2.98.35)
 - Funktionen: `servo_client`, `servo_client_state`, `servo_page`, `servo_live_js`, `servo_api_op`, `servo_routes`
 - Routen: `/servo`, `/api/servo (POST)`, `/api/servo/export`
 - wird überschrieben von: `servo_client_state` → 639zzzt; `servo_routes` → 557, 639zzzzzx
@@ -1523,30 +1581,39 @@ Webseite «Servos» (/servo): Not-Aus / Freigeben, wer den Kopf steuert, Teach-i
 - Themen (CI): hardware, programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`
 
-### `542_web_padmap.py` · 226 Zeilen
+### `542_web_padmap.py` · 232 Zeilen
 EIN Controller-Konzept (MWPad): dieselbe Belegung des Game-Controllers für die Controller-Ansicht (538), die Simulator-Seite, das Handy-Spiel und den 3D-Simulator.
+- Einstieg (Kopf): PADMAP_JS (MWPad, in WEB_PAGE und SIM_PAGE eingesetzt)
+- Entscheide (Kopf): einheitliches Controller-Konzept (Wunsch Besitzer 30.10.2026)
 - Funktionen: `_padmap_inject`, `padmap_selftest`
 - Themen (CI): hardware, programm, web
 - Tests: Selbsttest `kihilfe_selftest` (546), `padmap_selftest`
 
-### `543_web_spiel_waechter.py` · 74 Zeilen
+### `543_web_spiel_waechter.py` · 80 Zeilen
 «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken).
+- Einstieg (Kopf): WAECHTER_JS (in WEB_PAGE eingesetzt)
+- Entscheide (Kopf): Wächter-Werkzeuge mit Kosten (Spielkonzept Besitzer 30.10.2026)
 - Themen (CI): erkennung, programm, spiele, web
 
-### `544_web_spiel_online.py` · 135 Zeilen
+### `544_web_spiel_online.py` · 141 Zeilen
 Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit QR-Code, Ablauf, Zurückziehen, Protokoll).
+- Einstieg (Kopf): GONL_JS (in SIM_PAGE eingesetzt), GONL_DE, DEMO_BLOCK
 - Themen (CI): programm, spiele, web
 
-### `545_simulator_updates.py` · 202 Zeilen
+### `545_simulator_updates.py` · 209 Zeilen
 Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulators), MoveEye zeigt und stellt sie.
+- Einstieg (Kopf): simupd_sync(), simupd_mode(), simupd_push(), SIM_MIN
+- Entscheide (Kopf): Simulator-Updates gehören der Einstellung «Neue Versionen» des Simulators (2.98.13); drei Spuren mit eigener Nummer (Besitzer 03.11.2026, bis zum Zusammenführen)
 - Funktionen: `simupd_mode`, `simupd_push`, `simupd_sync`, `versionen_selftest`, `sim_manifest_selftest`
 - nutzt: 300_werkzeuge_simulator3d (sim3d_path, sim_anhang_url, sim_manifest_take, sim_vkey …); 380_updates (_ed25519_impl, _sig_msg, _vkey); 141_makeover_uebungen (sim_ready)
 - genutzt von: 2 Teilen
 - Themen (CI): programm, simulator, update
 - Tests: `werkzeuge/versionen_spuren_test.py` · Selbsttest `sim_manifest_selftest`, `versionen_selftest`
 
-### `546_web_ki_hilfe.py` · 268 Zeilen
+### `546_web_ki_hilfe.py` · 274 Zeilen
 «KI-Hilfe» für den Menschen am Auslöser (KI-Rahmen, KI zielt, KI-Autopilot) – Live-Seite, Controller-Ansicht, Kopf folgt, Runde «mit KI-Hilfe».
+- Einstieg (Kopf): kihilfe_mode(), kihilfe_follow(), kihilfe_frame(), kihilfe_api(), KIH_JS (in WEB_PAGE eingesetzt)
+- Entscheide (Kopf): KI-Hilfe für die Wächter in «Team gegen MoveEye» (Wunsch Besitzer 30.10.2026)
 - Funktionen: `kihilfe_mode`, `kihilfe_follow`, `kihilfe_clean_stream`, `_kihilfe_human`, `kihilfe_frame`, `kihilfe_api`, `erk_frame`, `kopf_frame`, `kihilfe_selftest`
 - überschreibt: `erk_frame` (415); `kopf_frame` (396)
 - wird überschrieben von: `kopf_frame` → 639zzzzzg
@@ -1555,16 +1622,21 @@ Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulato
 - Themen (CI): erkennung, programm, web
 - Tests: Selbsttest `kihilfe_selftest`
 
-### `547_web_benutzer.py` · 98 Zeilen
+### `547_web_benutzer.py` · 104 Zeilen
 Web-Karte «Benutzer» (Einstellungen → Sicherheit): Rollen Kind / Freund / Familie / Nur ansehen / Eigene Rechte, Zeitfenster, Ablaufdatum, Push pro Benutzer, «Handy verknüpfen» (QR) und Geräte pro Benutzer.
+- Einstieg (Kopf): USERS_JS (in WEB_PAGE eingesetzt)
 - Themen (CI): programm, rechte, web
 
-### `548_web_ki_waechter.py` · 89 Zeilen
+### `548_web_ki_waechter.py` · 95 Zeilen
 Web: «🤖 MoveEye als KI-Wächter» in der Karte «Spiel» der Seite Simulator (Schalter, Liste «gegen die KI») und das Simulator-Fenster ohne Einblendungen.
+- Einstieg (Kopf): KIG_JS (in SIM_PAGE eingesetzt), KIG_KEYS
+- Entscheide (Kopf): «MoveEye überwacht automatisch» in Online-Spielen (Wunsch Besitzer 30.10.2026)
 - Themen (CI): erkennung, programm, web
 
-### `549_web_sim_kompakt.py` · 564 Zeilen
+### `549_web_sim_kompakt.py` · 570 Zeilen
 Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, die Kamera als Bild im Bild (antippen = tauschen), darunter Kopf- und Rover-Stick am Rand und die Simulator-Kacheln dazwischen.
+- Einstieg (Kopf): SIMKOMPAKT_JS (in WEB_PAGE eingesetzt)
+- Entscheide (Kopf): Sim-Kompakt (Wunsch Besitzer 30.10.2026); Bild im Bild, Variante C des Besitzers (2.98.53)
 - Themen (CI): programm, simulator, web
 
 ### `550_web_server.py` · 3416 Zeilen
@@ -1580,8 +1652,9 @@ Web: der Server (alle Adressen).
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/routen_gleich_test.py`
 
-### `551_uebersetzungen_szenen.py` · 48 Zeilen
+### `551_uebersetzungen_szenen.py` · 54 Zeilen
 Namen der Simulator-Szenen in allen Sprachen (der Simulator schickt ab 3D-4.x zu jeder Szene «en» mit; Teile 139 / 470 / 549 zeigen damit den Namen in der Sprache der Seite) und die Anleitung der neuen Szenen «Voller Campingplatz», «Tarnen und Kriechen», «Velodieb».
+- Einstieg (Kopf): _HX_szenen (TRX), Anleitung der neuen Szenen in HELP_PAGE
 - Themen (CI): programm, web
 
 ### `552_smalltv.py` · 1177 Zeilen
@@ -1599,8 +1672,10 @@ Zusatz-Bildschirm GeekMagic SmallTV Ultra (Status, Alarmbild, Spiel-Anzeige, Nac
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/smalltv_test.py` · Selbsttest `smalltv_selftest` (599b)
 
-### `553_smalltv_wechsel.py` · 324 Zeilen
+### `553_smalltv_wechsel.py` · 330 Zeilen
 SmallTV «Live-Bild und Wechsel» (Entscheide Besitzer 30.10.2026 Abend): tagsüber alle 30 s Live-Bild ↔ Akku und Strom, Alarm als animiertes GIF (60 s), danach das Standbild 5 min, Bilder pro Tag.
+- Einstieg (Kopf): stv_rot_plan(), stv_render_live(), stv_render_batt(), stv_render_alarm_gif(), stv_tick(), stv_state()
+- Entscheide (Kopf): Live-Bild und Wechsel (Entscheide Besitzer 30.10.2026 Abend)
 - Funktionen: `stv_rot_page`, `_stv_batt_ok`, `stv_rot_plan`, `_stv_solar_w`, `stv_clean_frame`, `stv_live_frame`, `stv_hide_persons`, `stv_render_live`, `_stv_bolt`, `_stv_hours`, `stv_render_batt`, `stv_render_alarm_gif`, `_stv_day_hours`, `stv_per_day`, `stv_tick`, `stv_state`
 - überschreibt: `stv_state` (552); `stv_tick` (552)
 - nutzt: 552_smalltv (_stv_alarm_im, _stv_canvas, _stv_fit, _stv_head …); 030_zonen_anwesenheit_zeitplaene (sun_times); 285_simwerte (sim_now); 370_rueckmeldung_teilen_abschreckung (_font); 375_gesichter_verpixeln (faces_pixelate); 415_entfernung_gehtest (walktest_on)
@@ -1608,8 +1683,10 @@ SmallTV «Live-Bild und Wechsel» (Entscheide Besitzer 30.10.2026 Abend): tagsü
 - Themen (CI): programm, simulator
 - Tests: Selbsttest `smalltv_rot_selftest` (599b)
 
-### `554_sim_lautsprecher.py` · 138 Zeilen
+### `554_sim_lautsprecher.py` · 144 Zeilen
 Lautsprecher im Simulator – Sirene, Wecker-Melodie und Stimme gehen auch im Test-Postfach-Betrieb an den 3D-Simulator (der echte Lautsprecher bleibt still), eigene Töne zählen nicht für Lärm-Alarm und Klatschschalter.
+- Einstieg (Kopf): sim_speaker(), sim_speaker_only(), sim_sound_play(), own_sound_ignored(), sim_state()
+- Entscheide (Kopf): Sirene im Test-Postfach an den Simulator (Wunsch Besitzer 30.10.2026)
 - Funktionen: `sim_speaker`, `speaker_ok`, `sim_speaker_only`, `own_sound_now`, `sim_sound_play`, `sim_state`, `own_sound_ignored`, `soundev_state`, `sim_sound_selftest`
 - überschreibt: `sim_state` (292); `soundev_state` (250)
 - wird überschrieben von: `sim_state` → 555, 591 … (9 Teile, zuletzt 639zzzzzg)
@@ -1618,8 +1695,10 @@ Lautsprecher im Simulator – Sirene, Wecker-Melodie und Stimme gehen auch im Te
 - Themen (CI): medien, programm, simulator
 - Tests: Selbsttest `sim_sound_selftest`
 
-### `555_sim_servo_stoerungen.py` · 231 Zeilen
+### `555_sim_servo_stoerungen.py` · 237 Zeilen
 Servo-Störungen aus dem 3D-Simulator – Unterspannung vom simulierten Akku, PCA9685-Reset, I2C-Fehler und blockierter Servo (Kopf folgt nicht) wie bei echter Hardware erkennen.
+- Einstieg (Kopf): simservo_take(), simvals_take(), servo_release(), sim_state()
+- Entscheide (Kopf): Servo-Störungen aus dem Simulator (Wunsch Besitzer 30.10.2026)
 - Funktionen: `simservo_take`, `_simservo_limit`, `_simservo_block_check`, `simvals_take`, `servo_release`, `sim_state`, `simservo_selftest`
 - Einstellungen: `sim_servo_block_check`
 - überschreibt: `servo_release` (072); `sim_state` (554); `simvals_take` (552)
@@ -1628,8 +1707,10 @@ Servo-Störungen aus dem 3D-Simulator – Unterspannung vom simulierten Akku, PC
 - Themen (CI): hardware, programm, simulator
 - Tests: Selbsttest `simservo_selftest`
 
-### `556_tailscale_funnel.py` · 624 Zeilen
+### `556_tailscale_funnel.py` · 630 Zeilen
 Online-Spiel über Tailscale Funnel – nur der Spiel-Pfad /game/ öffentlich im Internet (Freunde ohne Tailscale), eigene Tür nur für /game/, Sperre aller anderen Adressen bei Funnel-Anfragen, automatisch aus (letzte Einladung weg, Höchstzeit, Neustart), klare Fehler mit Abhilfe.
+- Einstieg (Kopf): funnel_on() / funnel_off(), funnel_state(), funnel_check(), funnel_door_start(), ginv_routes() (/api/game_funnel)
+- Entscheide (Kopf): Tailscale-Tunnel für das Online-Spiel (Besitzer 30.10.2026); nur mit Web-Passwort (Besitzer, 2.98.47)
 - Funktionen: `_fun_exe`, `_fun_run1`, `_fun_denied`, `_fun_run`, `_fun_save_now`, `funnel_ts`, `funnel_serve_cfg`, `_fun_ours`, `funnel_pick_port`, `funnel_explain`, `funnel_avail`, `_funnel_door_app`, `funnel_door_start`, `funnel_door_stop`, `_funnel_url`, `_fun_off_cmds`, `_funnel_remove`, `funnel_pw_set`, `funnel_on`, `funnel_off`, `funnel_check`, `_funnel_watch`, `funnel_cleanup`, `funnel_state`, `funnel_status_line`, `tailscale_https_url`, `tailscale_https`, `ginv_base`, `ginv_revoke`, `ginv_state`, `ginv_routes`, `_tk_funnel_row`
 - Routen: `/api/game_funnel (POST)`
 - überschreibt: `ginv_base` (343); `ginv_revoke` (343); `ginv_routes` (343); `ginv_state` (343); `tailscale_https` (050); `tailscale_https_url` (050)
@@ -1638,8 +1719,10 @@ Online-Spiel über Tailscale Funnel – nur der Spiel-Pfad /game/ öffentlich im
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 
-### `557_waermebild_ausrichten.py` · 794 Zeilen
+### `557_waermebild_ausrichten.py` · 800 Zeilen
 Assistent «Wärmebild ausrichten (warme Hand)» (Web /thermal_align und Fenster), Wärmebild-Modell des Simulators (Thermal-90 oder 45°), Texte und Anleitung der Teile 554 / 555 / 557.
+- Einstieg (Kopf): talign_routes() (/thermal_align, /api/thermal_align), talign_start(), talign_fit(), talign_apply(), talign_sim()
+- Entscheide (Kopf): Wärmebild wie Thermal-90 im Simulator (Wunsch Besitzer 30.10.2026)
 - Funktionen: `talign_take`, `simvals_take`, `_th_wanted_557`, `talign_sim`, `talign_expected`, `talign_main_point`, `_talign_gray`, `talign_th_point`, `talign_fit`, `talign_pairs`, `talign_best_lag`, `_talign_run`, `talign_apply`, `talign_start`, `talign_undo`, `talign_state`, `talign_api`, `talign_page`, `talign_routes`, `servo_routes`, `_talign_tk_win`, `_talign_tk_build_section`, `_simint_late`, `load_settings`, `self_test`, `talign_selftest`
 - Routen: `/thermal_align`, `/api/thermal_align (POST)`
 - überschreibt: `ThermalCam.wanted` (230); `load_settings` (040); `self_test` (390); `servo_routes` (541); `simvals_take` (555)
@@ -1648,8 +1731,10 @@ Assistent «Wärmebild ausrichten (warme Hand)» (Web /thermal_align und Fenster
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `talign_selftest`
 
-### `558_schnittstelle.py` · 234 Zeilen
+### `558_schnittstelle.py` · 240 Zeilen
 eine Feldliste MoveEye ↔ 3D-Simulator (simulator3d/schnittstelle.json) und ihre Prüfung im Selbsttest (Aufräumen 2, Besitzer 30.10.2026).
+- Einstieg (Kopf): iface_list(), iface_check(), ports_check(), sim_status(), sim_stats()
+- Entscheide (Kopf): eine Feldliste MoveEye ↔ Simulator (Aufräumen 2, Besitzer 30.10.2026)
 - Funktionen: `_gd_func`, `_gd_top_keys`, `iface_list`, `iface_check`, `iface_selftest`, `ports_check`, `ports_selftest`, `sim_status`, `sim_stats`
 - überschreibt: `sim_stats` (300); `sim_status` (340)
 - wird überschrieben von: `sim_status` → 639p, 639zb
@@ -1658,24 +1743,29 @@ eine Feldliste MoveEye ↔ 3D-Simulator (simulator3d/schnittstelle.json) und ihr
 - Themen (CI): programm, simulator
 - Tests: Selbsttest `iface_selftest`, `ports_selftest`
 
-### `558l_sim_linse.py` · 72 Zeilen
+### `558l_sim_linse.py` · 78 Zeilen
 «Linse verschmutzt» im Simulator-Betrieb – der 3D-Simulator meldet Tropfen und Beschlag auf seinen Linsen (world_reply «lens»), die Seite zeigt einen Hinweis mit Knopf «Linse putzen».
+- Einstieg (Kopf): sim_lens_take(), sim_lens_wipe()
+- Entscheide (Kopf): Hinweis mit «Linse putzen» statt Dauer-Tropfen (Wunsch Besitzer 09.11.2026, Sim 3.67.0)
 - Funktionen: `sim_lens_take`, `sim_lens_wipe`, `sim_lens_selftest`
 - nutzt: 350_simulator_link (SimLink)
 - genutzt von: 2 Teilen
 - Themen (CI): programm, simulator
 - Tests: Selbsttest `sim_lens_selftest`
 
-### `558p_sim_mikrofon.py` · 68 Zeilen
+### `558p_sim_mikrofon.py` · 74 Zeilen
 Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hintergrund, lauteste Quellen) ein Geräusch in der richtigen Lautstärke erzeugen (Paket real-pir-ton).
+- Einstieg (Kopf): sim_mic_pcm()
 - Funktionen: `_simmic_piece`, `sim_mic_pcm`, `_simmic_selftest`
 - nutzt: 240_audio (_db)
 - genutzt von: 1 Teilen
 - Themen (CI): hardware, programm, simulator
 - Tests: Selbsttest `_simmic_selftest`
 
-### `559_nachspielen_3d.py` · 128 Zeilen
+### `559_nachspielen_3d.py` · 134 Zeilen
 «In 3D nachspielen» (Alarm-Rückblick im 3D-Simulator) auch aus der Zeitleiste und den Aufnahmen, ein Knopf-Aussehen überall (Aufräumen 2, Besitzer 30.10.2026).
+- Einstieg (Kopf): replay3d_for(), R3D_JS / R3D_TL_JS / R3D_REC_JS
+- Entscheide (Kopf): «In 3D nachspielen» auch aus Zeitleiste und Aufnahmen (Aufräumen 2, Besitzer 30.10.2026)
 - Funktionen: `replay3d_for`, `timeline_build`, `list_recordings`, `r3d_selftest`
 - überschreibt: `list_recordings` (430); `timeline_build` (425)
 - wird überschrieben von: `timeline_build` → 639zw
@@ -1683,49 +1773,60 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Themen (CI): programm, simulator
 - Tests: Selbsttest `r3d_selftest`
 
-### `560_uebersetzungen_de.py` · 508 Zeilen
+### `560_uebersetzungen_de.py` · 514 Zeilen
 Übersetzungen Deutsch.
+- Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
 - genutzt von: 295 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
-### `561_uebersetzungen_funnel.py` · 140 Zeilen
+### `561_uebersetzungen_funnel.py` · 146 Zeilen
 Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN für «Online-Spiel über Tailscale Funnel» (Teil 556, Web 544, Fenster 592).
+- Einstieg (Kopf): _HX_FUNNEL (hx_register), _help_funnel() (HELP_PAGE)
 - Funktionen: `_help_funnel`
 - Themen (CI): programm, web
 
-### `562_uebersetzungen_smalltv.py` · 169 Zeilen
+### `562_uebersetzungen_smalltv.py` · 175 Zeilen
 Übersetzungen (DE / FR / IT / RM) und Anleitung DE / EN zum Zusatz-Bildschirm GeekMagic SmallTV (Teil 552, Einstellungen und Fenster 599b).
+- Einstieg (Kopf): _HX_SMALLTV (hx_register), _help_smalltv() (HELP_PAGE)
 - Funktionen: `_help_smalltv`
 - Themen (CI): programm, simulator, web
 
-### `563_uebersetzungen_smalltv2.py` · 23 Zeilen
+### `563_uebersetzungen_smalltv2.py` · 29 Zeilen
 Übersetzungen (DE / FR / IT / RM) zu «Live-Bild und Wechsel» und der Alarm-Animation des SmallTV (Teil 553).
+- Einstieg (Kopf): _HX_STV2 (hx_register)
 - Themen (CI): programm, simulator, web
 
-### `564_uebersetzungen_aufr2.py` · 57 Zeilen
+### `564_uebersetzungen_aufr2.py` · 63 Zeilen
 Übersetzungen (DE / FR / IT / RM) zum Aufräumen 2 (Schnittstelle, Übungen mit dem Simulator, Akku-Grösse von MoveEye, Spiel-Anzeigen, «In 3D nachspielen»).
+- Einstieg (Kopf): _HX_AUFR2, _HX_PORT (hx_register), _AUFR2_HELP (HELP_PAGE)
 - Themen (CI): programm, web
 
-### `565_uebungen_sim.py` · 106 Zeilen
+### `565_uebungen_sim.py` · 112 Zeilen
 die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Werten des Simulators (Aufräumen 2, Besitzer 30.10.2026).
+- Einstieg (Kopf): drill_start(), drill_battery_tick(), _drill_end_later(), DRILL_SIM
+- Entscheide (Kopf): Übungen mit den Werten des Simulators (Aufräumen 2, Besitzer 30.10.2026)
 - Funktionen: `_drill_sim_set`, `drill_start`, `drill_battery_tick`, `_drill_end_later`
 - überschreibt: `_drill_end_later` (141); `drill_battery_tick` (141); `drill_start` (141)
 - nutzt: 141_makeover_uebungen (_drill_end_later, drill_battery_tick, drill_start); 280_sms_sensoren_sturm_gps_solar (sim_sensor); 285_simwerte (sim_battery_tick)
 - Themen (CI): programm, simulator
 
-### `568_uebersetzungen_weit.py` · 60 Zeilen
+### `568_uebersetzungen_weit.py` · 66 Zeilen
 Übersetzungen und Anleitung der Weitwinkel-Kamera im Simulator (Teile 163 / 591).
+- Einstieg (Kopf): _HX_weit (hx_register), Anleitung in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `569_uebersetzungen_parcours.py` · 125 Zeilen
+### `569_uebersetzungen_parcours.py` · 131 Zeilen
 Übersetzungen und Anleitung des Verfolgungs-Parcours (Teile 416 / 599).
+- Einstieg (Kopf): _HX_parc (hx_register), Anleitung in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `570_fenster.py` · 3778 Zeilen
+### `570_fenster.py` · 3784 Zeilen
 Fenster auf dem Pi / PC (Tkinter).
+- Einstieg (Kopf): App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme()
+- Entscheide (Kopf): ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t)
 - Funktionen: `apply_theme`, `kind_colors`, `tk_main_on`, `tk_icons`
 - Klassen: `tk` (0 Methoden), `Toggle` (5 Methoden), `Tip` (4 Methoden), `StickPad` (7 Methoden), `MoverPad` (6 Methoden), `Seg` (3 Methoden), `App` (159 Methoden)
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
@@ -1734,13 +1835,15 @@ Fenster auf dem Pi / PC (Tkinter).
 - genutzt von: 91 Teilen
 - Themen (CI): alle (Kern)
 
-### `571_alarm_einstellungen.py` · 15 Zeilen
+### `571_alarm_einstellungen.py` · 21 Zeilen
 Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster.
+- Einstieg (Kopf): Einträge in TOGGLES / SLIDERS (Alarm-Extras, Teil 066)
 - Einstellungen: `push_actions`, `alarm_confirm2`, `arm_announce`, `presence_auto`, `report_strip`, `back_hold_s`
 - Themen (CI): programm, push
 
-### `571a_fenster_push.py` · 458 Zeilen
+### `571a_fenster_push.py` · 464 Zeilen
 Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a).
+- Einstieg (Kopf): _px_tk_build_section() (App._build_section), _px_tk_panel(), _px_tk_card()
 - Funktionen: `_px_tk_label`, `_px_tk_hide`, `_px_tk_field`, `_px_tk_toggle`, `_px_tk_slider`, `_px_tk_head`, `_px_tk_card`, `_px_tk_test`, `_px_tk_quiet`, `_px_tk_msg_dialog`, `_px_tk_msgpaint`, `_px_tk_paint`, `_px_tk_add`, `_px_tk_panel`, `_px_tk_build_section`
 - Klassen: `_PxSeg` (3 Methoden)
 - überschreibt: `App._build_section` (570)
@@ -1750,16 +1853,20 @@ Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweite
 - Themen (CI): fenster, programm, push
 - Tests: `werkzeuge/ntfy_themen_test.py`
 
-### `572_fenster_reiter.py` · 155 Zeilen
+### `572_fenster_reiter.py` · 161 Zeilen
 Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung verbessern» im Fenster.
+- Einstieg (Kopf): _tk_history_bar(), _tk_more_bar(), _tk_sim_head(), _tune_win() (an App gehängt)
+- Entscheide (Kopf): «Einrichtung», «Alle Rundgänge zurücksetzen» und «Werkseinstellungen» nicht mehr im Reiter Mehr (Besitzer, 3.88 Klar Stufe 1)
 - Funktionen: `_tk_bar`, `_tk_history_bar`, `_tk_setup_again`, `_tk_more_bar`, `_tk_sim_head`, `_tune_txt`, `_tune_win`
 - wird überschrieben von: `_tk_sim_head` → 592, 599a, 599d
 - nutzt: 312_erkennung_assistent (tune_assist_set, tune_assist_start, tune_assist_state, tune_assist_stop …); 586_guide2 (g2_action, g2_state); 570_fenster (Toggle)
 - genutzt von: 3 Teilen
 - Themen (CI): fenster, programm
 
-### `573_app_schluessel.py` · 599 Zeilen
+### `573_app_schluessel.py` · 605 Zeilen
 «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicherheit; Web und Fenster).
+- Einstieg (Kopf): appkey_routes() (/api/appkeys, /api/seccheck), appkey_from_request(), appkey_guard(), appkey_denied(), APPKEY_DENY_PATHS / APPKEY_DENY_KEYS, appkey_create()
+- Entscheide (Kopf): App-Schlüssel und Sicherheit an einem Ort (Wunsch Besitzer 29.10.2026)
 - Funktionen: `_appkey_hash`, `appkey_entries`, `appkey_find`, `appkey_from_request`, `appkey_seen`, `appkey_denied`, `appkey_guard`, `appkey_refused`, `appkey_list`, `appkey_create`, `appkey_revoke`, `shortcut_migrate`, `shortcut_state`, `shortcut_action`, `seccheck_start`, `seccheck_state`, `appkey_routes`, `_ak_tk_build_section`, `_ak_tk_line`, `_ak_tk_security`, `_ak_tk_users`, `_ak_tk_keys`, `_ak_tk_show`, `appkey_selftest`
 - Routen: `/api/appkeys (POST)`, `/api/seccheck (POST)`
 - überschreibt: `App._build_section` (571a)
@@ -1769,37 +1876,45 @@ Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung
 - Themen (CI): programm, rechte, web
 - Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `appkey_selftest`
 
-### `574_anmelden_verschluesselt.py` · 228 Zeilen
+### `574_anmelden_verschluesselt.py` · 234 Zeilen
 «Anmelden nur verschlüsselt» – das Web-Passwort geht nie unverschlüsselt durchs Netz (Web und Fenster).
+- Einstieg (Kopf): seclogin_mode(), seclogin_plain(), seclogin_block(), seclogin_url(), seclogin_info()
+- Entscheide (Kopf): Web-Passwort nie unverschlüsselt (Wunsch Besitzer 29.10.2026); immer an, Schalter login_https_only weg (Besitzer 01.11.2026, 3.23)
 - Funktionen: `_seclogin_ip`, `seclogin_tailscale`, `seclogin_own_ips`, `seclogin_https_port`, `seclogin_secure`, `seclogin_mode`, `seclogin_plain`, `seclogin_url`, `seclogin_block`, `seclogin_body_check`, `_seclogin_json`, `seclogin_info`, `seclogin_text`, `seclogin_selftest`
 - nutzt: 578_sicher (sx_page, sx_req_lang, sx_wants_html); 040_speichern_passwort (web_pw_active); 074_servo_diagnose (_h); 110_netz_wlan (local_ip)
 - genutzt von: 9 Teilen
 - Themen (CI): programm, rechte
 - Tests: Selbsttest `seclogin_selftest`
 
-### `575_fenster_erkennung.py` · 88 Zeilen
+### `575_fenster_erkennung.py` · 94 Zeilen
 Fenster und Einstellungen für Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen.
+- Einstieg (Kopf): Einträge in TOGGLES / SLIDERS (Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen), App._walktest
 - Funktionen: `_app_walktest`
 - ergänzt: `App._walktest`
 - nutzt: 415_entfernung_gehtest (walktest_img, walktest_start, walktest_state, walktest_stop)
 - Themen (CI): erkennung, fenster, programm
 
-### `576_fenster_zeitleiste.py` · 114 Zeilen
+### `576_fenster_zeitleiste.py` · 120 Zeilen
 Fenster: Zeitleiste der Nacht als einfache Liste, dazu der Wochenbericht.
+- Einstieg (Kopf): tk_timeline_win()
 - Funktionen: `tk_timeline_win`, `_tk_tl_fill`, `_tk_tl_open`
 - nutzt: 425_zeitleiste (timeline_build, timeline_text); 426_wochenbericht (weekrep_build, weekrep_send); 065_nachrichten (msglog_img); 090_system_fern_sichtungen (diary_dir); 430_pdf_bericht (rec_path)
 - genutzt von: 1 Teilen
 - Themen (CI): fenster, medien, programm
 
-### `577_nachlauf_konzept.py` · 173 Zeilen
+### `577_nachlauf_konzept.py` · 179 Zeilen
 Nachlauf zum Konzept-Check – ein Wochenbericht, Rückkehr des Handys, Akku-Schwellen zusammen, Auto-Tuner begrenzt.
+- Einstieg (Kopf): presence_back_mode(), autotune_clamp(), autotune_base_set(), nachlauf_migrate()
+- Entscheide (Kopf): Nachlauf zum Konzept-Check: ein Wochenbericht, eine Wahl presence_back, Auto-Tuner ±20 % (Wunsch Besitzer, 2.98.15)
 - Funktionen: `presence_back_mode`, `autotune_base_set`, `autotune_area_cap`, `autotune_start_values`, `autotune_base_reset`, `autotune_clamp`, `nachlauf_migrate`, `nachlauf_selftest`
 - nutzt: 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 426_wochenbericht (weekrep_build)
 - genutzt von: 9 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 
-### `578_sicher.py` · 735 Zeilen
+### `578_sicher.py` · 741 Zeilen
 «Sicher» – Aus in der Push nur mit PIN, Push nach Stromausfall, freundliche Fehlerseiten, Dunkle Ansicht, Bildschirmleser, Aufnahmen nach N Tagen löschen, Push ohne Bild.
+- Einstieg (Kopf): sx_routes() (/sx/ui.js, /api/sx/recwipe), sx_off_check(), sx_err(), sx_push_jpg(), sx_rec_prune(), run_guard_start(), _pf_sx (PAGE_FILTERS)
+- Entscheide (Kopf): «Aus» in der Push nur mit PIN, Push nach Stromausfall, Fehlerseiten, Rotlicht-Ansicht (Wunsch Besitzer 29.10.2026)
 - Funktionen: `_sx_put_after`, `_tcp_578`, `sx_push_jpg`, `sx_off_mode`, `sx_off_check`, `sx_off_form`, `sx_req_lang`, `sx_page`, `sx_wants_html`, `sx_err`, `sx_fmt_dur`, `sx_unclean_info`, `sx_unclean_text`, `_sx_unclean_tell`, `run_guard_start`, `_sx_rec_groups`, `_sx_live`, `_sx_fav`, `_sx_remove`, `sx_rec_prune`, `sx_rec_wipe`, `sx_rec_counts`, `sx_housekeeping_start`, `sx_routes`, `sx_ui_tx`, `sx_ui_js_text`, `_pf_sx`, `apply_theme`, `tk_theme_step`, `_sx_tk_toggle_theme`, `_sx_tk_update_video`, `_sx_tk_build_section`, `_sx_tk_wipe`, `sicher_selftest`
 - Routen: `/sx/ui.js`, `/api/sx/recwipe (POST)`
 - überschreibt: `App._build_section` (573); `App._update_video` (570); `App.toggle_theme` (570); `apply_theme` (570); `run_guard_start` (390)
@@ -1810,13 +1925,16 @@ Nachlauf zum Konzept-Check – ein Wochenbericht, Rückkehr des Handys, Akku-Sch
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/schliessen_alle_test.py`
 
-### `579_ki_modell_auto_schalter.py` · 4 Zeilen
+### `579_ki_modell_auto_schalter.py` · 10 Zeilen
 Schalter «Eigenes Modell von selbst aktualisieren» (Teil 196) für Web und Fenster.
+- Einstieg (Kopf): Eintrag ai_own_auto in TOGGLES (Teil 196)
 - Einstellungen: `ai_own_auto`
 - Themen (CI): erkennung, programm, web
 
-### `579a_push_logik.py` · 609 Zeilen
+### `579a_push_logik.py` · 616 Zeilen
 Push-Nachrichten neu geordnet (Logik): Kanäle als Karten, Stufen «Nur Personen · Personen + Tiere · Alles», Ruhezeiten, Bilder mit / klein / ohne, Stichwort als ein Feld, kurze Beschriftungen, Übernahme alter Einstellungen, /api/push.
+- Einstieg (Kopf): push_routes() (/api/push), push_allowed(), quiet_now(), push_channels(), push_test_one(), Notifier.person / Notifier.prealarm, _um_579a (CFG_MIGRATIONS)
+- Entscheide (Kopf): Push-Nachrichten neu geordnet (Wunsch Besitzer 30.10.2026, Menü-Durchsicht)
 - Funktionen: `_px_relabel`, `_tcp_579a`, `set_text`, `sx_push_jpg`, `_px_min`, `quiet_clean`, `push_clock`, `quiet_now`, `push_allowed`, `_px_held`, `_px_person`, `_px_prealarm`, `_px_main_configured`, `_px_test_all`, `_px_url_swap`, `push_channels`, `push_set_channel`, `push_add_card`, `push_keyword`, `push_keyword_set`, `push_test_one`, `push_info`, `push_status_line`, `push_migrate`, `rename_migrate`, `_um_579a`, `push_routes`, `sx_routes`, `push_selftest`
 - Routen: `/api/push (POST)`
 - Einstellungen: `main_push_on`, `push_level`, `quiet_on`, `quiet_persons`, `quiet_windows`, `push_url_ntfy`, `push_url_webhook`, `push_cards`, `notify_type`
@@ -1828,8 +1946,10 @@ Push-Nachrichten neu geordnet (Logik): Kanäle als Karten, Stufen «Nur Personen
 - Themen (CI): programm, push
 - Tests: Selbsttest `push_selftest`
 
-### `579b_nacht_testlauf.py` · 956 Zeilen
+### `579b_nacht_testlauf.py` · 962 Zeilen
 Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Treffer / verpasst / Fehlalarme mit Ursache, Bericht am Morgen mit Push, Verlauf der letzten 10 Läufe, JSON), Kachel 🌙 in der Simulator-Zentrale, Seite /nacht.
+- Einstieg (Kopf): nacht_start() / nacht_stop(), nacht_api() (/api/nacht, /nacht), nacht_match(), nacht_summary(), nacht_auto_loop()
+- Entscheide (Kopf): Nacht-Testlauf (Paket Besitzer 31.10.2026); starten / stoppen nur der Besitzer, nie im Bedienermodus
 - Funktionen: `nacht_may`, `_nacht_role`, `nacht_hm`, `nacht_clock`, `nacht_opts`, `nacht_dedupe`, `_nacht_seen_near`, `nacht_match`, `nacht_segments`, `_nacht_path`, `_nacht_pic_dir`, `nacht_runs`, `_nacht_save`, `nacht_run_by`, `nacht_summary`, `_nacht_thumb`, `_nacht_moment`, `_nacht_alarm`, `_nacht_person`, `_nacht_prealarm`, `_nacht_restore`, `nacht_start`, `nacht_stop`, `_nacht_thread`, `nacht_push_text`, `nacht_push`, `nacht_auto_loop`, `_nacht_boot`, `simtask_busy`, `simtask_local`, `nacht_state`, `nacht_api`, `ginv_routes`, `sim_hub`, `nacht_js`, `simhub_head`, `nacht_page`, `nacht_selftest`
 - Routen: `/api/nacht (POST)`, `/api/nacht/img/<rid>/<name>`, `/api/nacht/export/<rid>`, `/nacht`
 - überschreibt: `Notifier.person` (579a); `Notifier.prealarm` (579a); `ginv_routes` (556); `sim_hub` (416); `simhub_head` (416); `simtask_busy` (416); `simtask_local` (416)
@@ -1840,12 +1960,15 @@ Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Tre
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `nacht_selftest`
 
-### `580_uebersetzungen_fr.py` · 1402 Zeilen
+### `580_uebersetzungen_fr.py` · 1408 Zeilen
 Übersetzungen Französisch.
+- Einstieg (Kopf): TRX["fr"]
 - Themen (CI): programm, web
 
-### `581_fenster_ansicht.py` · 359 Zeilen
+### `581_fenster_ansicht.py` · 365 Zeilen
 Fenster – «Ansicht» des Reiters Live wie auf der Webseite (Vorlagen, Anordnung, Bildgrösse, Grösse, Lieblingsknöpfe, Karten, Joystick).
+- Einstieg (Kopf): tkv(), tkv_set(), _tkv_build() (App._build), _tkv_dialog(), TKV_PRESETS
+- Entscheide (Kopf): «Ansicht» im Fenster wie im Web (Wunsch Besitzer «Fenster nachziehen», 2.98.29)
 - Funktionen: `tkv`, `tkv_set`, `_tkv_shared`, `tkv_qs_state`, `tkv_hidden_cards`, `_tkv_qs_list`, `_tkv_tiles`, `_tkv_more`, `_tk_head`, `_tk_ui`, `_tkv_card`, `_tkv_pic_weight`, `_tkv_side_w`, `_tkv_live_land`, `_tkv_setup_card`, `_tkv_redraw`, `_tkv_build`, `_tkv_preset`, `_tkv_status_line`, `_tkv_share`, `_tkv_reset`, `_tkv_dialog`
 - Einstellungen: `layout`, `size`, `ui`, `joy`, `favs`, `qorder`, `qhide`, `more`, `preset`, `hide`, `tk_live_view`
 - überschreibt: `App._build` (570); `App._qs_list` (570); `App._tk_live_land` (570)
@@ -1855,16 +1978,19 @@ Fenster – «Ansicht» des Reiters Live wie auf der Webseite (Vorlagen, Anordnu
 - genutzt von: 1 Teilen
 - Themen (CI): erkennung, fenster, programm
 
-### `582_fenster_platz.py` · 304 Zeilen
+### `582_fenster_platz.py` · 310 Zeilen
 Fenster «Platz einrichten» (wie /place im Web) und «Blickwinkel der Kamera» im Abschnitt Kamera / Servos.
+- Einstieg (Kopf): App._place (Fenster «Platz einrichten»), App._fov_box
 - Funktionen: `_app_place`, `_app_fov_box`
 - wird überschrieben von: `App._fov_box` → 639zzzzzzd
 - ergänzt: `App._place`, `App._fov_box`
 - nutzt: 317_platz (_place_in, _place_load, place_apply, place_clear …); 318_blickwinkel (cam_fov_hv, cam_fov_list, cam_fov_set, cam_wide_spec); 232_waermebild_person (cam_height_cfg, cam_height_info)
 - Themen (CI): erkennung, fenster, programm
 
-### `583_kopf_auto_einstellungen.py` · 131 Zeilen
+### `583_kopf_auto_einstellungen.py` · 137 Zeilen
 Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Servo-Art (positionell / 360° endlos), Übersichtskamera.
+- Einstieg (Kopf): Einträge in TOGGLES / SLIDERS / TEXTS (Kopfbewegung), KOPF_CHOICES, _tcp_583 (TEXT_CHOICE_HOOKS), _kr_tk_refresh() (App._refresh)
+- Entscheide (Kopf): «kluge Runde» als Unterschalter direkt unter «Patrouille» (Besitzer, 2.98.41)
 - Funktionen: `_tcp_583`, `kopf_selftest`, `_kr_tk_sub_show`, `_kr_tk_refresh`
 - Einstellungen: `kopf_on`, `kopf_alarm`, `kopf_deter_aim`, `kopf_return`, `kopf_park`, `kopf_glance`, `kopf_save`, `kopf_walk`, `kopf_tamper_look`, `kopf_ov_on`, `kopf_ov_calib`, `cont_set_mid`, `kopf_round_dwell`, `kopf_return_s`, `kopf_park_pan`, `kopf_park_tilt`, `kopf_glance_min`, `kopf_night_from`, `kopf_night_to`, `kopf_wild_photo_s`, `kopf_ov_offset`, `kopf_ov_fov`, `cont_dps`, `kopf_wild`, `kopf_ov`, `servo_kind`, `kopf_round`
 - überschreibt: `App._refresh` (570)
@@ -1874,8 +2000,10 @@ Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Ser
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: Selbsttest `kopf_selftest`
 
-### `584_info_rueckmeldung.py` · 564 Zeilen
+### `584_info_rueckmeldung.py` · 570 Zeilen
 Rückmeldung von überall (💬 auf jeder Seite, Fenster, Simulator; Art, Sterne, Bildschirmfoto) und «Über MoveEye» (Geschichte, Entwickler, Zeitleiste, Zahlen).
+- Einstieg (Kopf): fbx_routes() (/fbx/ui.js, /api/about, /api/fbx/…), about_info(), feedback_shot(), FBX_JS, App._feedback / App._about_win
+- Entscheide (Kopf): Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026)
 - Funktionen: `info_numbers`, `_fbx_n`, `about_info`, `_fbx_jpg`, `feedback_shot`, `fbx_web_shot`, `_pf_fbx`, `_fbx_esc`, `fbx_tx`, `fbx_ui_js`, `fbx_routes`, `_fbx_tk_feedback`, `_fbx_tk_about`, `_fbx_tk_ver_tap`, `fbx_selftest`
 - Routen: `/fbx/ui.js`, `/api/about`, `/api/fbx/status`, `/api/fbx/flush (POST)`, `/api/fbx/test (POST)`, `/api/fbx/shot.jpg`
 - ergänzt: `App._feedback`, `App._about_win`, `App._ver_tap`
@@ -1885,14 +2013,17 @@ Rückmeldung von überall (💬 auf jeder Seite, Fenster, Simulator; Art, Sterne
 - Themen (CI): programm, web
 - Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `fbx_selftest`
 
-### `585_fenster_guide2.py` · 501 Zeilen
+### `585_fenster_guide2.py` · 507 Zeilen
 Fenster: Guide 2 – Einrichtung schnell / ausgiebig, Rundgang pro Reiter (Rahmen + Textfeld), «?» bei Einstellungen, Tipp des Tages, «Auf Werkseinstellungen zurücksetzen».
+- Einstieg (Kopf): _g2_tk_wizard(), _g2_tk_tour(), _g2_tk_tab(), _g2_tk_run(), TK_G2_TOURS
 - Funktionen: `_g2_tk_widget`, `_g2_tk_tour`, `_g2_tk_q`, `_g2_tk_factory`, `_g2_tk_wizard`, `_g2_tk_first`, `_g2_tk_tip`, `_g2_tk_tab`, `_g2_tk_run`
 - nutzt: 586_guide2 (factory_backups, factory_check, factory_reset, factory_word …); 040_speichern_passwort (web_pw_active, web_pw_set, web_ui_update); 415_entfernung_gehtest (walktest_start, walktest_state, walktest_stop); 589_blinki (blinki_tk_image, blinki_tk_label, blinki_tk_say); 250_klatschen_bluetooth_ton (sound_play, sound_stop); 020_einstellungen (move_camera); 030_zonen_anwesenheit_zeitplaene (set_text); 070_hardware_servos_licht (light_set) · +4 Teile
 - Themen (CI): fenster, programm, web
 
-### `586_guide2.py` · 589 Zeilen
+### `586_guide2.py` · 595 Zeilen
 Guide 2 – ein System für Einrichtung (schnell / ausgiebig), Rundgänge, Einfach/Experte pro Seite, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tages und «Auf Werkseinstellungen zurücksetzen».
+- Einstieg (Kopf): g2_routes() (/g2/ui.js, /api/g2, /api/factory), g2_state(), g2_action(), page_simple(), SET_HELP, factory_reset()
+- Entscheide (Kopf): ein System für Einrichtung, Rundgänge und Tipps (Wunsch Besitzer 29.10.2026, Konzept-Check); Tipps-Karten ausblendbar (Besitzer 07.12.2026)
 - Funktionen: `g2_hw`, `g2_steps`, `g2_state`, `g2_action`, `page_modes`, `page_simple`, `ui_simple_now`, `_g2_default_txt`, `g2_help`, `_g2_seen`, `_g2_place_done`, `_g2_walk_done`, `_g2_refscan`, `g2_tip_today`, `g2_tip_seen`, `factory_word`, `factory_backup_when`, `factory_backups`, `factory_admin`, `factory_backup_path`, `factory_info`, `factory_check`, `_g2_rm_tree_files`, `factory_reset`, `g2_routes`
 - Routen: `/g2/ui.js`, `/api/g2 (POST)`, `/api/factory (POST)`, `/api/factory/backup/<name>`
 - Einstellungen: `mode`, `step`, `done`, `skipped`, `paused`, `finished`, `tours_auto`, `tip_of_day`, `tips_cards`
@@ -1902,8 +2033,10 @@ Guide 2 – ein System für Einrichtung (schnell / ausgiebig), Rundgänge, Einfa
 - Themen (CI): programm, web
 - Tests: `werkzeuge/werkskopie_test.py`
 
-### `587_qr_codes.py` · 630 Zeilen
+### `587_qr_codes.py` · 636 Zeilen
 QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie» und Druckseite.
+- Einstieg (Kopf): qr_routes() (/qr, /qr/print, /api/qr), qr_items(), qr_js(), qr_tk_dialog(), _pf_qr (PAGE_FILTERS)
+- Entscheide (Kopf): kleines QR-Symbol neben jedem Link fürs Handy (Wunsch Besitzer 30.10.2026)
 - Funktionen: `ntfy_app_url`, `qr_items`, `qr_items_json`, `qr_js_tx`, `qr_js`, `_pf_qr`, `qr_print_page`, `qr_routes`, `qr_tk_dialog`, `qr_tk_gallery`, `_qr_hint`, `_qr_tk_btn`, `_qr_tk_build_section`, `qr_selftest`
 - Routen: `/api/qr (POST)`, `/api/qr/items`, `/qr`, `/qr/print`
 - überschreibt: `App._build_section` (578)
@@ -1914,8 +2047,9 @@ QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie
 - Themen (CI): programm, rechte
 - Tests: Selbsttest `qr_selftest`
 
-### `588_fenster_servo.py` · 330 Zeilen
+### `588_fenster_servo.py` · 336 Zeilen
 Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servos» (Not-Aus / Freigeben, wer steuert, Teach-in-Positionen, Diagnose mit Export), Not-Aus in der Kamerasteuerung des Fensters.
+- Einstieg (Kopf): Abschnitt «Servo-Bewegung & Sicherheit» (SLIDERS / TOGGLES / TEXTS), servo_tk_line(), App._srv_win, App._srv_estop_btn
 - Funktionen: `_tcp_588`, `servo_tk_line`, `_app_srv_estop_btn`, `_app_srv_win`, `_servo_tk_build_section`, `servo_web_selftest`
 - Einstellungen: `servo_vmax_pan`, `servo_acc_pan`, `servo_vmax_tilt`, `servo_acc_tilt`, `servo_wd_s`, `servo_service_h`, `servo_estop_park`, `servo_uv_stop`, `sim_servo_block_check`, `servo_stop_btn`, `kopf_park_point`, `kopf_home_point`
 - überschreibt: `App._build_section` (587)
@@ -1927,8 +2061,10 @@ Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servo
 - Themen (CI): fenster, hardware, programm
 - Tests: Selbsttest `servo_diag_selftest` (074), `servo_planner_selftest` (072), `servo_web_selftest`, `teach_selftest` (076)
 
-### `589_blinki.py` · 248 Zeilen
+### `589_blinki.py` · 254 Zeilen
 «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundgänge – Web (SVG + CSS, Skript vor /g2/ui.js) und Fenster (kleines Bild, mit cv2 gezeichnet).
+- Einstieg (Kopf): BLINKI_SVG, blinki_js(), g2_js (mit Blinki), blinki_tk_label(), blinki_tk_say()
+- Entscheide (Kopf): eigene abstrakte Figur «Blinki» nur im Guide und in den Rundgängen (Wunsch Besitzer 30.10.2026); ohne orangen Fächer (Besitzer 31.10.2026)
 - Funktionen: `blinki_js`, `_g2_js_blinki`, `blinki_png`, `blinki_tk_image`, `blinki_tk_label`, `blinki_selftest`, `blinki_tk_say`
 - Einstellungen: `blinki_on`
 - überschreibt: `g2_js` (516)
@@ -1937,12 +2073,15 @@ Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servo
 - Themen (CI): blinki, programm
 - Tests: Selbsttest `blinki_selftest`
 
-### `590_uebersetzungen_it.py` · 1398 Zeilen
+### `590_uebersetzungen_it.py` · 1404 Zeilen
 Übersetzungen Italienisch.
+- Einstieg (Kopf): TRX["it"]
 - Themen (CI): programm, web
 
-### `591_web_weitwinkel.py` · 188 Zeilen
+### `591_web_weitwinkel.py` · 194 Zeilen
 Weitwinkel-Kamera des Simulators auf den Seiten (Kachel in der Simulator-Zentrale und in Sim-Kompakt, Bild antippen = gross, Montage wählen), Zustand an den Simulator (IR-Licht breit), Selbsttest von Teil 163.
+- Einstieg (Kopf): WIDE_JS, sim_state(), source_label(), open_source(), sim_hub()
+- Entscheide (Kopf): Weitwinkel als Kachel auf /sim und in Sim-Kompakt (Plan Besitzer 30.10.2026)
 - Funktionen: `sim_state`, `sim_hub`, `sim_hub_do`, `open_source`, `source_label`, `simhub_head`, `weit_selftest`
 - Einstellungen: `light_ir_wide`
 - überschreibt: `open_source` (210); `sim_hub` (579b); `sim_hub_do` (416); `sim_state` (555); `simhub_head` (579b); `source_label` (200)
@@ -1951,52 +2090,63 @@ Weitwinkel-Kamera des Simulators auf den Seiten (Kachel in der Simulator-Zentral
 - Themen (CI): erkennung, programm, web
 - Tests: Selbsttest `weit_selftest`
 
-### `592_fenster_spiel_online.py` · 131 Zeilen
+### `592_fenster_spiel_online.py` · 137 Zeilen
 Fenster – im Reiter Simulator die Karte «Spiel: Mensch gegen KI · Online-Einladung» (wie im Web, 543): beide Runden starten, Ergebnis, Einladungslink mit QR-Code erstellen / zurückziehen.
+- Einstieg (Kopf): _tk_gonl_card(), _tk_sim_head()
 - Funktionen: `_gonl_cmp_text`, `_tk_gonl_card`, `_tk_sim_head`
 - überschreibt: `_tk_sim_head` (572)
 - wird überschrieben von: `_tk_sim_head` → 599a, 599d
 - nutzt: 343_spiel_vergleich_online (ginv_base, ginv_create, ginv_revoke, ginv_state …); 556_tailscale_funnel (_tk_funnel_row); 572_fenster_reiter (_tk_sim_head); 587_qr_codes (qr_tk_dialog)
 - Themen (CI): fenster, programm, spiele
 
-### `593_fenster_aufraeumen.py` · 39 Zeilen
+### `593_fenster_aufraeumen.py` · 45 Zeilen
 Aufräumen im Fenster – Gruppe «Tierart» in der KI-Erkennung (wie «KI-Modell»).
+- Einstieg (Kopf): App._tk_species_group
 - Funktionen: `_app_tk_species_group`
 - ergänzt: `App._tk_species_group`
 - nutzt: 639c_menu_struktur (_menu_tk_fold, tk_sub_name); 130_scharf_profile_modi (simple_hidden); 570_fenster (Toggle)
 - Themen (CI): fenster, programm
 
-### `594_uebersetzungen_kihilfe.py` · 25 Zeilen
+### `594_uebersetzungen_kihilfe.py` · 31 Zeilen
 Übersetzungen für die «KI-Hilfe» am Auslöser (Teil 542: KI-Rahmen, KI zielt, KI-Autopilot).
+- Einstieg (Kopf): _HX_KIHILFE (hx_register)
 - Themen (CI): blinki, programm, web
 
-### `595_fenster_simstopp.py` · 84 Zeilen
+### `595_fenster_simstopp.py` · 90 Zeilen
 Fenster: der Knopf «⏹ Stopp» (Not-Aus der Servos) verschwindet in der Simulation (CFG sim_on) – dort werden die echten Servos nicht benutzt.
+- Einstieg (Kopf): _ss_fbtn() (App._fbtn), _ss_refresh() (App._refresh)
+- Entscheide (Kopf): «⏹ Stopp» in der Simulation weg (Wunsch Besitzer 30.10.2026); die ganze kleine Spalte weg (Besitzer 31.10.2026, 3.16)
 - Funktionen: `_ss_fbtn`, `_ss_stop_show`, `_ss_refresh`
 - überschreibt: `App._fbtn` (570); `App._refresh` (583)
 - wird überschrieben von: `App._refresh` → 599f
 - Themen (CI): fenster, programm, simulator
 
-### `596_uebersetzungen_vier.py` · 36 Zeilen
+### `596_uebersetzungen_vier.py` · 42 Zeilen
 Übersetzungen für «MoveEye als KI-Wächter» (Teil 548) und den Schalter auf der Seite Simulator.
+- Einstieg (Kopf): _HX_VIER (hx_register)
 - Themen (CI): programm, web
 
-### `597_uebersetzungen_simkompakt.py` · 109 Zeilen
+### `597_uebersetzungen_simkompakt.py` · 115 Zeilen
 Übersetzungen der Live-Ansicht «Sim-Kompakt» (Teil 549).
+- Einstieg (Kopf): _HX_simkompakt
 - Themen (CI): programm, simulator, web
 
-### `598_simwerte_anzeige.py` · 178 Zeilen
+### `598_simwerte_anzeige.py` · 184 Zeilen
 «🧪 Simulator»-Hinweis bei allen Werten, die vom Simulator kommen (Webseite und Fenster) + Anleitung.
+- Einstieg (Kopf): SIMVALS_JS (WEB_PAGE / SIM_PAGE), _sv_status() (App._status), _sv_sb() (App._sb)
 - Funktionen: `_sv_keys`, `_sv_status`, `_sv_sb`, `_sv_update_cpu`, `_sv_update_wifi`
 - überschreibt: `App._sb` (570); `App._status` (570); `App._update_cpu` (570); `App._update_wifi` (570)
 - Themen (CI): programm, simulator
 
-### `599_uebersetzungen_simwerte.py` · 52 Zeilen
+### `599_uebersetzungen_simwerte.py` · 58 Zeilen
 Übersetzungen der Simulator-Werte (Teile 285 und 598).
+- Einstieg (Kopf): _HX_SIMWERTE (hx_register), _SVDE
 - Themen (CI): programm, simulator, web
 
-### `599a_fenster_parcours.py` · 67 Zeilen
+### `599a_fenster_parcours.py` · 73 Zeilen
 Verfolgungs-Parcours im Fenster (Regler «Vorausschauen» bei Kamera / Servos, Karte im Reiter Simulator mit dem letzten Lauf, Start, Vorschlag des Auto-Tunings übernehmen).
+- Einstieg (Kopf): _tk_parc_txt(), _tk_sim_head(), Regler in SLIDERS
+- Entscheide (Kopf): Verfolgungs-Parcours (Plan Besitzer 30.10.2026, docs/Verfolgungs_Parcours.md)
 - Funktionen: `_tk_parc_txt`, `_tk_sim_head`
 - Einstellungen: `track_lead`
 - überschreibt: `_tk_sim_head` (592)
@@ -2004,8 +2154,10 @@ Verfolgungs-Parcours im Fenster (Regler «Vorausschauen» bei Kamera / Servos, K
 - nutzt: 416_verfolgung_parcours (parc_apply, parc_runs, parc_start); 139_makeover_simzentrale (sim_hub_do); 572_fenster_reiter (_tk_sim_head)
 - Themen (CI): erkennung, fenster, programm
 
-### `599b_fenster_smalltv.py` · 441 Zeilen
+### `599b_fenster_smalltv.py` · 447 Zeilen
 Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen dieselben Listen), Abschnitt im Fenster (Liste, Testbild, Suche, Einrichtung mit QR-Codes), deutsche Texte der Webseite, Selbsttest mit einem nachgebauten Gerät (Firmware-Macken).
+- Einstieg (Kopf): _stv_tk_build_section() (App._build_section), _stv_tk_panel(), Einträge in TOGGLES / SLIDERS
+- Entscheide (Kopf): Alarm-Animation auf jedem Bildschirm, Live-Bild ohne Einblendungen (Besitzer 30.10.2026)
 - Funktionen: `_stv_tk_build_section`, `_stv_tk_panel`, `_stv_fake_server`, `smalltv_selftest`, `smalltv_rot_selftest`
 - Einstellungen: `stv_on`, `stv_animals`, `stv_person_pic`, `stv_night`, `stv_night_brt`, `stv_alarm_s`, `stv_alarm_keep_min`, `stv_bright_s`, `stv_gap_s`, `stv_clock_min`
 - überschreibt: `App._build_section` (588)
@@ -2014,8 +2166,10 @@ Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen di
 - Themen (CI): fenster, programm, simulator
 - Tests: Selbsttest `smalltv_rot_selftest`, `smalltv_selftest`
 
-### `599c_fenster_led.py` · 671 Zeilen
+### `599c_fenster_led.py` · 677 Zeilen
 Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben Listen, Gruppe «Licht & Ton»), Statuszeile «LED: Wachsam (orange)», «LED testen», «Alarm quittieren», Blinki in der Kopfzeile zwinkert mit der LED, Simulator (state «led», world_reply «buttons»), Anleitung, Selbsttest.
+- Einstieg (Kopf): led_routes() / _599c_routes (/api/led, ROUTE_HOOKS), led_api(), LED_JS, _led_tk_panel(), Einträge in TOGGLES / SLIDERS / TEXTS
+- Entscheide (Kopf): Blinksprache (Besitzer 01.12.2026); «Alarm quittieren» auch in der Alarm-Karte (Besitzer, 2.98.50)
 - Funktionen: `led_btn_gpio_pairs`, `_sens_used_gpios_led_free`, `_tcp_599c`, `_um_599c`, `led_pin_rule_migrate`, `sens_used_gpios`, `siren_alarm`, `sim_state`, `simvals_take`, `led_api`, `led_routes`, `_599c_routes`, `led_web_de_refresh`, `_led_tk_build_section`, `_led_tk_panel`, `_led_tk_ack_row`, `led_selftest`
 - Klassen: `_LedFakePCA` (2 Methoden)
 - Routen: `/api/led (POST)`
@@ -2028,19 +2182,24 @@ Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben 
 - Themen (CI): fenster, hardware, programm
 - Tests: `werkzeuge/led_blinksprache_test.py` · Selbsttest `led_selftest`
 
-### `599d_fenster_nacht.py` · 60 Zeilen
+### `599d_fenster_nacht.py` · 66 Zeilen
 Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser).
+- Einstieg (Kopf): _tk_nacht_txt(), _tk_sim_head()
+- Entscheide (Kopf): Start / Abbrechen nur für den Besitzer, im Bedienermodus nur Berichte (Nacht-Testlauf, Besitzer 31.10.2026)
 - Funktionen: `_tk_nacht_txt`, `_tk_sim_head`
 - überschreibt: `_tk_sim_head` (599a)
 - nutzt: 579b_nacht_testlauf (nacht_may, nacht_push_text, nacht_runs, nacht_start …); 572_fenster_reiter (_tk_sim_head)
 - Themen (CI): erkennung, fenster, programm
 
-### `599e_uebersetzungen_nacht.py` · 137 Zeilen
+### `599e_uebersetzungen_nacht.py` · 143 Zeilen
 Übersetzungen und Anleitungs-Absatz zum Nacht-Testlauf (Teile 579b / 599d).
+- Einstieg (Kopf): _HX_nacht (hx_register), Anleitungs-Absatz in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `599f_fenster_fehlperson.py` · 83 Zeilen
+### `599f_fenster_fehlperson.py` · 89 Zeilen
 Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418), gleicher Text und gleiche Knöpfe wie im Web.
+- Einstieg (Kopf): _app_fixp_card() (App._fixp_card), _fx_tk_refresh() (App._refresh)
+- Entscheide (Kopf): Karte auch im Fenster (Entscheid Besitzer 31.10.2026)
 - Funktionen: `_app_fixp_card`, `_fx_tk_refresh`, `fixp_tk_selftest`
 - überschreibt: `App._refresh` (595)
 - ergänzt: `App._fixp_card`
@@ -2048,8 +2207,9 @@ Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?�
 - Themen (CI): erkennung, fenster, programm
 - Tests: Selbsttest `fixp_tk_selftest`
 
-### `600_uebersetzungen_rm.py` · 2034 Zeilen
+### `600_uebersetzungen_rm.py` · 2040 Zeilen
 Übersetzungen Rätoromanisch, Anleitungen.
+- Einstieg (Kopf): TRX["fr" | "it" | "rm"].update, HELP_X, _HX… (hx_register)
 - Themen (CI): programm, web
 
 ### `601_uebersetzungen_guide.py` · 94 Zeilen

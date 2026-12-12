@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 418k: Kriechende nachts – Voralarm «etwas Grosses am Boden», dann «Person?». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: crawl_feed(), crawl_decide(), crawl_measure(), crawl_push()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: crawl_selftest
+#@ Entscheide: Igel und Fuchs sind kleiner und wärmer; im Zweifel Person (Besitzer, Erkennungstest real-erk-e3 31.10.2026)
 # ----------------------------------------------------------------------------
 # real-erk-e3 (31.10.2026, grosser Erkennungstest REAL_ERKENNUNG.md, Schwachstelle 3): nachts wurde nur 1 von 3 kriechenden /
 # geduckten Personen erkannt; auf dem Stellplatz robbte jemand auf 5 m gut sichtbar durchs Infrarot-Licht und MoveEye meldete

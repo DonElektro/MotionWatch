@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 425: Zeitleiste der Nacht – alles einer Nacht auf einer Zeitachse (Aufnahmen, Nachrichten, Tiere, Alarme, Akku, Temperatur, Wetter). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: timeline_build(), timeline_text(), timeline_window()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: verlauf_selftest
+#@ Entscheide: Zeitleiste der Nacht im Reiter Verlauf (Wunsch Besitzer, 2.98.14)
 # ----------------------------------------------------------------------------
 # 2.98.14 (Wunsch Besitzer): Reiter Verlauf → «Zeitleiste». Eine Nacht (Standard: letzte Nacht 18:00–09:00, Tag wählbar) oder
 # ein ganzer Tag, alles auf einer Zeitachse. Die Daten kommen aus den bestehenden Quellen – nichts wird doppelt gespeichert:
