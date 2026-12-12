@@ -168,6 +168,13 @@ header>.chips>#mwbar{order:99}
   body.mwb-sum-open header>.chips>.mwb-sum{display:none!important}
   body.mwb-sum-open header>.chips:has(>.mwb-sum):has(>#mwbar){position:relative;padding-right:calc(var(--mwb-w,2.75rem) + .4rem);box-sizing:border-box}
   body.mwb-sum-open header>.chips:has(>.mwb-sum)>#mwbar{position:absolute;right:0;top:0;margin:0}
+  /* 4.77: open in ONE line where it fits (calm: 🛡 · Blinki · ✓ · 💰 · 👁 at 390 px) - a bit tighter, wraps only when too narrow */
+  body.mwb-sum-open header>.chips:has(>.mwb-sum){column-gap:3px}
+  body.mwb-sum-open header>.chips:has(>.mwb-sum)>.badge{padding-left:.4rem;padding-right:.4rem}
+  body.mwb-sum-open header>.chips:has(>.mwb-sum)>#b-arm{padding:2px 8px}
+  body.mwb-sum-open header>.chips:has(>.mwb-sum)>#b-ck{gap:3px;padding-left:.3rem;padding-right:.3rem}body.mwb-sum-open header>.chips:has(>.mwb-sum)>#b-ck .ck-mb{width:12px}
+  body.mwb-sum-open header>.chips:has(>.mwb-sum)>#mwbar .mwb-vbtn{min-width:2.1rem;padding:0 .4rem!important}
+  header>.chips>.mwb-grip#mwb-g-chips:not(.off){min-width:32px}
   .mwb-grip.off.alert .mwb-gi{max-width:8.5rem}
 }
 /* 4.77: the folded status line still tells: 🛡 state · a dot (green all ok / yellow / red) · 💰 (the chip itself, 639zzzzk) */
@@ -176,6 +183,8 @@ header>.chips>#mwbar{order:99}
 .mwb-grip.off.has-zs .mwb-gl{display:none}
 .mwb-grip.off.ok .mwb-dot{display:inline-block;background:var(--grn)}
 .mwb-grip.mid .mwb-ch::before{content:"▾"}
+/* 4.77: the status knob is round and framed in every state (⇕ on its right is the square menu for the cards of the page) */
+header>.chips>#mwb-g-chips{border-color:var(--line);background:var(--field);border-radius:99px}
 body.mwb-chips-off header>.chips>#b-ck:not([hidden]):not(.vh){display:inline-flex!important}
 body.videoonly #mwbar,body.lv-mini #mwbar,body.hdrhidden #mwbar,body.mwb-nobar #mwbar{display:none!important}
 </style>"""
