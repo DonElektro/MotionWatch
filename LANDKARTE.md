@@ -2502,22 +2502,18 @@ Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: geme
 - Themen (CI): programm, web
 - Tests: `werkzeuge/fehler_qr_test.gd`, `werkzeuge/smalltv_test.py` · Selbsttest `fx_selftest`
 
-### `639v_daten_gehaeuse.py` · 19 Zeilen
+### `639v_daten_gehaeuse.py` · 12 Zeilen
 Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite «Gehäuse & Bau» (639w). Erzeugt von werkzeuge/gehaeuse_bauen.py aus hardware/gehaeuse/bau.json – NICHT VON HAND ÄNDERN.
-- Einstieg (Kopf): GEH_BAU (aus hardware/gehaeuse/bau.json, erzeugt von werkzeuge/gehaeuse_bauen.py – nicht von Hand), GEH_UI_DE / GEH_UI_TRX, GEH_UI2_DE / GEH_UI2_TRX, GEH_QUELLE_SHA
-- Entscheide (Kopf): Gehäuse v6 ist der Standard (Besitzer 07.12.2026); Gehäuse-Daten kommen mit dem nächsten MoveEye-Release (drei Spuren, 03.11.2026)
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v6_test.py`
 
-### `639vb_daten_bau3d.py` · 25 Zeilen
+### `639vb_daten_bau3d.py` · 18 Zeilen
 3D-Werkstatt im Browser – three.js r160 (MIT, werkzeuge/three/) und das Gehäuse-Modell gehaeuse.glb (simulator3d/inhalte/gehaeuse/), gzip + base64. Erzeugt von werkzeuge/gehaeuse_bauen.py --texte – NICHT VON HAND ÄNDERN.
-- Einstieg (Kopf): BAU3D (three.js r160), BAU3D_GLB, BAU3D_GLB_TRANSPORT, BAU3D_MODELLE (gzip + base64, erzeugt von werkzeuge/gehaeuse_bauen.py), BAU3D_QUELLE_SHA
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v6_test.py`
 
-### `639vd_daten_v6_beta.py` · 17 Zeilen
+### `639vd_daten_v6_beta.py` · 11 Zeilen
 Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON HAND ÄNDERN.
-- Einstieg (Kopf): GEH6_BETA (Texte, Teile, Platten, Einkauf, Montage), GEH6_PIN (Download-Pins), GEH6_GLB, GEH6_M3
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py`
 
@@ -2536,9 +2532,8 @@ Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leite
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/nur_v6_test.py` · Selbsttest `geh_dl_selftest`, `geh_selftest`
 
-### `639wb_daten_druck_lage.py` · 11 Zeilen
+### `639wb_daten_druck_lage.py` · 5 Zeilen
 Daten Druck-Lage (wie jedes Druckteil auf der Druckplatte liegt, die Platten A / B je Variante) für die Einzelteil-Vorschau und die Ansicht «Druckplatten» der Seite «Bauen» (639wc). Erzeugt von werkzeuge/druck_lage.py – NICHT VON HAND ÄNDERN.
-- Einstieg (Kopf): GEH_DRUCK_LAGE (Lage jedes Druckteils, Platten A / B je Variante)
 - Themen (CI): gehaeuse, programm
 
 ### `639wc_einzelteil.py` · 503 Zeilen

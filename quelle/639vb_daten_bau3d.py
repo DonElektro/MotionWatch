@@ -1,11 +1,4 @@
 #@ MoveEye – Teil 639vb: 3D-Werkstatt im Browser – three.js r160 (MIT, werkzeuge/three/) und das Gehäuse-Modell gehaeuse.glb (simulator3d/inhalte/gehaeuse/), gzip + base64. Erzeugt von werkzeuge/gehaeuse_bauen.py --texte – NICHT VON HAND ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt (die grossen Texte kommen ins Zusatz-ZIP).
-#@ Thema: gehaeuse, programm
-#@ Einstieg: BAU3D (three.js r160), BAU3D_GLB, BAU3D_GLB_TRANSPORT, BAU3D_MODELLE (gzip + base64, erzeugt von werkzeuge/gehaeuse_bauen.py),
-#@   BAU3D_QUELLE_SHA
-#@ Überschreibt: –
-#@ Startet: –
-#@ Tests: werkzeuge/werkstatt_v6_test.py
-#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # BAU3D: Pfad -> [sha256 der Datei, gzip+base64]; BAU3D_GLB: [sha256, Grösse, gzip+base64]. Ausgeliefert von 639w (/bau3d/<pfad>,
 # /build/gehaeuse.glb) mit Content-Encoding gzip. Der Selbsttest vergleicht die Prüfsummen im Repository mit den Quellen.
