@@ -187,9 +187,12 @@ def static():
     print("2. Quelltext und Labor-Seite")
     src = open(PART, encoding="utf-8").read()
     ok("LABFB_PY = r'''" in src and 'zd_exec(LABFB_PY and "\\n" * 30 + LABFB_PY' in src, "Programmtext als ein Literal (ZIP), zd_exec")
-    lines = src.splitlines()
+    # the #@ head falls away at the build (bauen.py lesen()): count the lines as in the built part, not in quelle/
+    lines = [l for l in src.splitlines()]
+    while lines and lines[0].startswith("#@"):
+        lines.pop(0)
     i = next(k for k, l in enumerate(lines) if l.startswith("LABFB_PY = r'''"))
-    ok(i + 1 == 31, f"Zeilen-Ausgleich stimmt (LABFB_PY beginnt in Zeile {i + 1})")
+    ok(i + 1 == 30, f"Zeilen-Ausgleich stimmt (LABFB_PY beginnt ohne Kopf in Zeile {i + 1}, 30 erwartet)")
     s370 = open(P370, encoding="utf-8").read()
     dests = re.findall(r'_FB_DEST2? = "([^"]+)"', s370)
     topic = [base64.b64decode(d).decode().rsplit("/", 1)[1] for d in dests]
