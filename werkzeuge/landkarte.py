@@ -242,7 +242,7 @@ def analyse(name, text):
     """{thema, kopf, zeilen, defs [names], klassen {name: n methods}, routen, einst, aufrufe {name},
     eintraege [(key, line, kind)], aliase {variable: name it keeps}, wraps {name}, rumpf {def: names used}, startet [..], selftests [..],
     st_extra [(label, fn)], konst [names assigned at the top]}"""
-    a = {"thema": thema(text), "kopf": kopf_felder(text), "zeilen": text.count("\n") + (0 if text.endswith("\n") else 1), "defs": [],
+    a = {"thema": thema(text), "kopf": kopf_felder(text), "erzeugt": "Erzeugt von werkzeuge/" in text.split("\n", 1)[0], "zeilen": text.count("\n") + (0 if text.endswith("\n") else 1), "defs": [],
          "klassen": {}, "routen": [], "einst": [], "aufrufe": set(), "eintraege": [], "aliase": {}, "wraps": set(), "rumpf": {},
          "startet": [], "selftests": [], "st_extra": [], "konst": [], "haken": []}
     seen_d, seen_e, seen_k = set(), set(), set()
@@ -927,6 +927,8 @@ def kopf_warnungen(d=None):
     for n in d["namen"]:
         k = d["A"][n]["kopf"]
         miss = [f for f in KOPF_FELDER if f not in k]
+        if miss and d["A"][n].get("erzeugt"):   # data parts written whole by a tool (639v, 639vb, 639vd, 639wb): no fields, the tool compares them exactly
+            continue
         if miss:
             fehlt.append(n)
             continue
