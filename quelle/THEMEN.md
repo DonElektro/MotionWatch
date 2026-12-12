@@ -415,7 +415,7 @@ Teile (40):
 
 - `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo… · Einstieg: servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
 - `076_teach_punkte.py` – Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt», «Eingang» …) – die Wegpunkte der Patrouille, erweitert um Name und «i… · Einstieg: wp_name(), teach_list(), teach_goto()
-- `100_akku.py` – Akku / USV, Systemüberwachung. · Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full()
+- `100_akku.py` – Akku / USV, Systemüberwachung. · Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full(), UPS_READ_ERR / ups_err_text() (Platine antwo…
 - `105_akku_sparen.py` – Akku-Sparen automatisch (unter einer Schwelle weniger Bilder, die KI seltener). · Einstieg: batt_save_active(), batt_save_text(), batt_save_pace()
 - `150_zweites_wlan_tv_netzcheck.py` – zweites WLAN, USB-Tethering, TV-Anzeige, Netz-Check, WLAN-Wächter. · Einstieg: tv_show(), tv_data(), nettest_open()
 - `160_netzautomatik_patrouille.py` – Netz-Automatik, Patrouille. · Einstieg: netauto_pause(), NetAuto, Patrol
@@ -444,7 +444,7 @@ Teile (40):
 - `639zzzn_rucksack_netz.py` – «Digitaler Rucksack» im Netzwerk – Freigabe «rucksack» über SMB (Samba) für Windows, Mac und iPhone: Schalter nur für den Admin (ab Werk aus), eigene… · Einstieg: _639zzzn_routes() (ROUTE_HOOKS: /api/tausch/smb (POST)), smb_sys(), smb_lan(), smb_tr()
 - `639zzzo_apple_home.py` – «🏠 Apple Home» – Homebridge auf dem Pi als eigener Dienst: Kamera (Live-Bild aus dem RTSP-Strom, Foto), Bewegungsmelder bei Alarm, Schalter «Schutz»,… · Einstieg: _639zzzo_routes() (ROUTE_HOOKS: /k/hk/<action> (POST), /api/homekit (POST)), homekit_on_alert()
 - `639zzzt_transportmodus.py` – «🧳 Transportmodus» – für die gedruckte Transportkappe: Kopf langsam in die Grundstellung, dann Servos ohne Strom; nichts bewegt den Kopf mehr, Alarme… · Einstieg: _639zzzt_routes() (ROUTE_HOOKS: /api/transport (POST)), tp_pick_home()
-- `639zzzzu_x1206.py` – Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Geräte GPIO 13, Taste «Schutz» GPIO 12; ältere Einstellungen behalten 6 / 1… · Einstieg: _um_639zzzzu() (CFG_MIGRATIONS), _tcp_639zzzzu() (TEXT_CHOICE_HOOKS), x12_pins_migrate()
+- `639zzzzu_x1206.py` – Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Geräte GPIO 13, Taste «Schutz» GPIO 12; ältere Einstellungen behalten 6 / 1… · Einstieg: _um_639zzzzu() (CFG_MIGRATIONS), _tcp_639zzzzu() (TEXT_CHOICE_HOOKS), _tcf_639zzzzu() (TEXT_CHOICE_FILTERS), x12_pins_m…
 - `639zzzzy_hotspot_bevorzugen.py` – «📶 Mein Handy-Hotspot bevorzugen» – ein gespeichertes Netz als eigener Handy-Hotspot, MoveEye wechselt hin, sobald er da ist. · Einstieg: hspref_set()
 - `639zzzzz_akku_luecken.py` – Akku-Lücken Geekworm X1206 (Besitzer 21.11.2026) – Kälteschutz beim Laden (GPIO 16), «Trotzdem laden», Notladen unter 10 %, «Akku schonen» (80 %), ge… · Einstieg: _tcp_639zzzzz_akl() (TEXT_CHOICE_HOOKS), akl_release_nozip(), akl_now(), akl_load()
 - `639zzzzz_schlaf_wecken.py` – Schlafen und Wecken mit der Uhr des Pi 5 (RTC-Weckalarm, Besitzer 21.11.2026) – feste Zeiten, nach der Sonne, nur bei leerem Akku, einmal «Schlafen b… · Einstieg: _tcp_639zzzzz_slp() (TEXT_CHOICE_HOOKS), slp_now(), slp_window(), slp_next()

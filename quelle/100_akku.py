@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 100: Akku / USV, Systemüberwachung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, programm
-#@ Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full()
+#@ Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full(), UPS_READ_ERR / ups_err_text() (Platine antwortet nicht), ups_cell_kind(), ups_addr_shown()
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/akku_nacht_test.py, werkzeuge/x1206_test.py
-#@ Entscheide: Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026)
+#@ Entscheide: Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026); Akku-Einstellungen: Zellen-Text je Modell, Platine antwortet nicht = eigene Meldung (12.12.2026)
 # ----------------------------------------------------------------------------
 # UPS HAT (Waveshare, 2 x 18650 in series = 2S, 6.0 ... 8.4 V): an INA219 on I2C (0x42) measures the battery voltage and
 # the current (shunt 0.1 ohm). Only reads - nothing is written to the chip. Negative current = the battery delivers.
@@ -27,12 +27,70 @@ def cell_pct(v):
     return 100
 
 
+# 4.77.1 (Akku-Einstellungen, Besitzer 12.12.2026): why the chosen board did not answer - the battery card says it instead of
+# «enter the capacity of the powerbank» (before: every I2C error was silent and the powerbank estimate took over).
+#   no_bus = no /dev/i2c-1 (I2C switched off) · perm = no right on /dev/i2c-1 · busy = a driver holds the address ·
+#   noans = nobody answers at the address · implausible = another chip answers there
+UPS_READ_ERR = {"e": "", "x12": "", "ina": "", "x12_txt": ""}
+UPS_BOARD = {"e": ("UPS HAT (E)", "0x2D"), "x12": ("Geekworm X1206", "0x36"), "ina": ("UPS HAT (A/B/C)", None)}
+UPS_WHY_TEXT = {
+    "no_bus": "I2C is switched off (no /dev/i2c-1): switch it on in «sudo raspi-config» → Interface Options → I2C, then restart the Pi.",
+    "perm": "No right to use /dev/i2c-1: the user of MoveEye must be in the group «i2c» (sudo adduser $USER i2c), then restart the Pi.",
+    "busy": "Another driver holds this address (a line «dtoverlay=…» in /boot/firmware/config.txt?) – remove it, then restart the Pi.",
+    "noans": "I2C switched on? Board seated properly (pogo pins)? Restart the Pi.",
+    "implausible": "Another chip answers at this address – check the chosen model.",
+}
+
+
+def ups_i2c_why(e, opening):
+    """an I2C error -> no_bus / perm / busy / noans"""
+    n = getattr(e, "errno", None)
+    if n in (13, 1):
+        return "perm"
+    if opening and n in (2, 19, 6):
+        return "no_bus"
+    if n == 16:
+        return "busy"
+    return "noans"
+
+
+def ups_err_text(err, lang=None):
+    """{"board", "addr", "why"} -> «Geekworm X1206 does not answer on I2C 0x36 – I2C switched on? …» (translated)"""
+    if not err:
+        return ""
+    return (f"{err.get('board')} {tr('does not answer on I2C', lang)} {err.get('addr')} – "
+            + tr(UPS_WHY_TEXT.get(err.get("why")) or UPS_WHY_TEXT["noans"], lang))
+
+
+def ups_cell_kind(model=None, batt=None):
+    """the cell of the chosen / found board: «21700» (UPS HAT (E), Geekworm X1206), «18650» (UPS HAT A/B/C), «» = not known"""
+    m = model or CFG.get("ups_model") or "auto"
+    if m == "auto":
+        b = batt if batt is not None else (STATE.get("battery") or {})
+        m = b.get("model") if b.get("src") == "ups" else ""
+    return {"e": "21700", "x12": "21700", "ina": "18650"}.get(m, "")
+
+
+def ups_addr_shown(cfg=None, batt=None):
+    """the field «UPS HAT (A/B/C): address» only where it is used: model «ina», or «auto» while neither the UPS HAT (E) nor
+    the Geekworm X1206 was found (auto reads the INA219 address only after those two)"""
+    c = cfg or CFG
+    m = c.get("ups_model") or "auto"
+    if m == "ina":
+        return True
+    if m != "auto":
+        return False
+    b = batt if batt is not None else (STATE.get("battery") or {})
+    return not (b.get("src") == "ups" and b.get("model") in ("e", "x12")) and not UPS_X12.get("seen")
+
+
 def ups_read(addr, bus=1):
     """(battery voltage V, current A) from the INA219, or None (no chip / no I2C)."""
     import fcntl
     try:
         fd = os.open(f"/dev/i2c-{bus}", os.O_RDWR)
-    except OSError:
+    except OSError as e:
+        UPS_READ_ERR["ina"] = ups_i2c_why(e, True)
         return None
     try:
         fcntl.ioctl(fd, I2C_SLAVE, addr)
@@ -45,9 +103,12 @@ def ups_read(addr, bus=1):
         volt = (bus_raw >> 3) * 0.004
         amps = sh * 0.00001 / 0.1
         if not (2.0 <= volt <= 9.5):                      # not a battery pack (or another chip at this address)
+            UPS_READ_ERR["ina"] = "implausible"
             return None
+        UPS_READ_ERR["ina"] = ""
         return volt, (-amps if CFG["ups_invert"] else amps)
-    except OSError:
+    except OSError as e:
+        UPS_READ_ERR["ina"] = ups_i2c_why(e, False)
         return None
     finally:
         os.close(fd)
@@ -61,13 +122,15 @@ def ups_read_e(addr=0x2D, bus=1):
     import fcntl
     try:
         fd = os.open(f"/dev/i2c-{bus}", os.O_RDWR)
-    except OSError:
+    except OSError as e:
+        UPS_READ_ERR["e"] = ups_i2c_why(e, True)
         return None
     try:
         fcntl.ioctl(fd, I2C_SLAVE, addr)
         def blk(reg, n):
             os.write(fd, bytes([reg])); return os.read(fd, n)
         u = lambda b, i: b[i] | (b[i + 1] << 8)
+        UPS_READ_ERR["e"] = "implausible"
         if blk(0x00, 1)[0] != 0x0A:
             return None                                       # not the UPS HAT (E)
         st = blk(0x02, 1)[0]; vb = blk(0x10, 6); bt = blk(0x20, 12); cl = blk(0x30, 8)
@@ -78,8 +141,10 @@ def ups_read_e(addr=0x2D, bus=1):
              "pct": u(bt, 4), "mah": u(bt, 6), "min_left": u(bt, 8), "min_full": u(bt, 10), "cells": [u(cl, i) / 1000.0 for i in (0, 2, 4, 6)]}
         if not (6.0 <= r["v"] <= 17.6) or r["pct"] > 100:
             return None                                       # another chip at this address
+        UPS_READ_ERR["e"] = ""
         return r
-    except (OSError, IndexError):
+    except (OSError, IndexError) as e:
+        UPS_READ_ERR["e"] = ups_i2c_why(e, False)
         return None
     finally:
         os.close(fd)
@@ -101,11 +166,12 @@ def ups_x12_gpio(n):
 
 
 def ups_read_x12(addr=0x36, bus=1, gpio=True):
-    """Geekworm X1206: {v (one cell), pct, pld, chg} or None (no chip / implausible)."""
+    """Geekworm X1206: {v (one cell), pct, pld, chg} or None (no chip / implausible; why in UPS_READ_ERR)."""
     import fcntl
     try:
         fd = os.open(f"/dev/i2c-{bus}", os.O_RDWR)
-    except OSError:
+    except OSError as e:
+        UPS_READ_ERR["x12"] = ups_i2c_why(e, True); UPS_READ_ERR["x12_txt"] = str(e)[:120]
         return None
     try:
         fcntl.ioctl(fd, I2C_SLAVE, addr)
@@ -114,11 +180,14 @@ def ups_read_x12(addr=0x36, bus=1, gpio=True):
             return (b[0] << 8) | b[1]
         v = (reg(0x02) >> 4) * 0.00125; soc = reg(0x04) / 256.0
         if not (2.5 <= v <= 4.45) or soc > 102:
+            UPS_READ_ERR["x12"] = "implausible"; UPS_READ_ERR["x12_txt"] = f"{v:.3f} V, {soc:.1f} %"
             return None                                       # another chip at this address
-    except (OSError, IndexError):
+    except (OSError, IndexError) as e:
+        UPS_READ_ERR["x12"] = ups_i2c_why(e, False); UPS_READ_ERR["x12_txt"] = str(e)[:120]
         return None
     finally:
         os.close(fd)
+    UPS_READ_ERR["x12"] = UPS_READ_ERR["x12_txt"] = ""
     return {"v": v, "pct": int(min(100, round(soc))), "pld": ups_x12_gpio(6) if gpio else None, "chg": ups_x12_gpio(16) if gpio else None}
 
 
@@ -202,8 +271,17 @@ class BatteryMonitor:
             r = ups_read(addr)
         if r is None:
             self._ups_miss = getattr(self, "_ups_miss", 0) + 1
+            self._ups_err = None
+            if model in UPS_BOARD:                       # 4.77.1: a chosen board that does not answer - say why (not «powerbank»)
+                nm, ad = UPS_BOARD[model]
+                why = UPS_READ_ERR.get(model) or "noans"
+                self._ups_err = {"board": nm, "addr": ad or str(CFG["ups_addr"]), "why": why, "hint": UPS_WHY_TEXT.get(why, UPS_WHY_TEXT["noans"]),
+                                 "detail": UPS_READ_ERR.get("x12_txt", "") if model == "x12" else ""}
+                if getattr(self, "_ups_err_logged", None) != (model, self._ups_err["why"]):
+                    self._ups_err_logged = (model, self._ups_err["why"])
+                    log_event("sys", ups_err_text(self._ups_err, "en") + (f" ({self._ups_err['detail']})" if self._ups_err["detail"] else ""))
             return self._ups_miss < 3 and getattr(self, "_ups_seen", False)      # keep the last values for a short hiccup
-        self._ups_miss = 0
+        self._ups_miss = 0; self._ups_err = None; self._ups_err_logged = None
         if not getattr(self, "_ups_seen", False):
             self._ups_seen = True; log_event("sys", f"UPS HAT found (I2C {CFG['ups_addr']}): battery {r[0]:.2f} V")
         volt, amps = r
@@ -221,6 +299,7 @@ class BatteryMonitor:
 
     def ups_e(self, r):
         """UPS HAT (E): its battery chip knows the charge, the time left and whether it charges."""
+        self._ups_err = self._ups_err_logged = None
         if not getattr(self, "_ups_seen", False):
             self._ups_seen = True
             log_event("sys", f"UPS HAT (E) found (I2C 0x2D): battery {r['v']:.2f} V, {r['pct']} %, cells " + " / ".join(f"{c:.2f}" for c in r["cells"]) + " V")
@@ -248,9 +327,14 @@ class BatteryMonitor:
         """Geekworm X1206: % and cell voltage from the gauge, power at the input from GPIO 6, no current -> time left from the
         estimated power, capacity = 4 cells x ups_mah (one cell). Charging: power there, GPIO 16 not high, not yet full."""
         UPS_X12["seen"] = True
+        self._ups_err = self._ups_err_logged = None
         if not getattr(self, "_ups_seen", False):
             self._ups_seen = True
             log_event("sys", f"Geekworm X1206 found (0x36): cell {r['v']:.2f} V, {r['pct']} %, PLD {r['pld']}")
+            try:
+                x12_pins_fix("found on I2C 0x36")                     # 4.77.1 (639zzzzu): charge LED / button «Protection» off GPIO 6 / 16
+            except NameError:
+                pass
         self._ups_miss = 0
         v, pct, pld, chg = r["v"], r["pct"], r["pld"], r["chg"]
         on_batt = pld == 0
@@ -317,9 +401,10 @@ class BatteryMonitor:
             return
         if CFG["ups_on"] and self.ups_tick():
             return
+        uerr = getattr(self, "_ups_err", None) if CFG["ups_on"] else None     # 4.77.1: the chosen board does not answer
         cap_wh = float(CFG["batt_mah"]) * 3.7 / 1000.0 * 0.85
         if cap_wh <= 0:
-            STATE["battery"] = {"on": False}
+            STATE["battery"] = {"on": False, "ups_err": uerr} if uerr else {"on": False}
             return
         p, src = self.watts(); self.hist.append(p)
         if CFG["batt_full_t"]:
@@ -333,6 +418,8 @@ class BatteryMonitor:
         hours = None if left is None else left / max(0.5, avg)
         STATE["battery"] = {"on": True, "watts": round(avg, 1), "use_w": round(avg, 1), "src": src, "pct": pct,
                             "hours": None if hours is None else round(hours, 1), "since": CFG["batt_full_t"], "cap_wh": round(cap_wh, 1)}
+        if uerr:
+            STATE["battery"]["ups_err"] = uerr
         if now - self._save_t > 300:
             self._save_t = now; save_settings()
         if pct is not None and pct <= BATT_LOW_PCT_BANK and not CFG["batt_warned"]:
