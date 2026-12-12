@@ -1,5 +1,5 @@
 #@ MoveEye – Teil 639zzzzzzzzzzs: «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmware), Alarm sofort (vibriert), Status alle N s, Befehle (Schutz Aus / Wachsam / Voll, Licht, Gäste erwartet, Kopf Schritt / feste Richtung), stille Meldung bei Abbruch, neu verbinden, Signalstärke; App herunterladen und per USB aufspielen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
-#@ Thema: hardware, programm
+#@ Thema: alle (keine sichere Zuordnung)
 #@ Einstieg: _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app),
 #@    flp_handle_line(), flp_status_line(), flp_alarm(), flp_start()
 #@ Überschreibt: App._build_section (639zzzzzzzzx), rest_tick (639zzzzzzzzx)
