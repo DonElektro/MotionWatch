@@ -24,14 +24,17 @@
 #
 # Bluetooth LE (UNGEPRÜFT mit echtem Flipper – nachgeschaut in der offiziellen Firmware, targets/f7/ble_glue/services/
 # serial_service_uuid.inc, und in der Flipper-App für Android, 12.12.2026):
-#   Dienst  8fe5b3d5-2e7f-4a98-2a48-7acc60fe0000
-#   …61fe0000 und …62fe0000 = die beiden Daten-Merkmale (19ed82ae-ed21-4c9d-4145-228e6Xfe0000). Welches beschreibbar und welches
-#   «notify / indicate» ist, liest MoveEye beim Verbinden aus den Eigenschaften (so stimmt es auch, wenn die Namen RX / TX aus Sicht
-#   des Flippers vertauscht gemeint sind). Erwartet: 61 = der Pi schreibt, 62 = der Flipper meldet.
+#   Merkmale (Firmware 1.5.1, flipper/PROTOKOLL.md der App): 19ed82ae-ed21-4c9d-4145-228e62fe0000 = Pi -> Flipper (write),
+#   …61fe0000 = Flipper -> Pi (indicate, abonnieren), …63fe0000 Flusskontrolle, …64fe0000 RPC-Status (nie schreiben). MoveEye sucht
+#   die Merkmale in ALLEN Diensten (die Dienst-UUID muss nicht stimmen) und prüft ihre Eigenschaften (sind 61 / 62 vertauscht, stimmt
+#   es trotzdem).
 #   …63fe0000 = Flusskontrolle (freier Puffer im Flipper, uint32 big-endian, lesen / notify) – MoveEye schickt nie mehr als frei ist.
 #   Die App startet das Serial-Profil (ble_profile_serial, bt_profile_start); der Flipper kann dabei eine leicht andere Adresse zeigen
 #   (mac_xor) – darum «Suchen» bei offener App.
-#   Koppeln: nur Bonding «Just Works» (BlueZ, keine PIN); misslingt es, versucht MoveEye ohne Kopplung weiter.
+#   Koppeln: die App verlangt eine authentisierte Verbindung – der Flipper zeigt beim Koppeln eine 6-stellige Zahl (Passkey), die
+#   einmal in MoveEye eingegeben wird (bluetoothctl, Agent «KeyboardOnly», dann «trust»). «Ohne PIN» (Wunsch des Besitzers) lässt
+#   die Firmware nicht zu. Danach verbindet MoveEye ohne Zahl.
+#   Nach dem Verbinden schickt MoveEye nichts, bis HI|… kommt (bis dahin hängt die RPC-Sitzung der Firmware am Dienst).
 # Bluetooth-Vorrang (Besitzer «Flipper zuerst»): MoveEye sucht nie gleichzeitig mit der GoPro-Suche (wartet höchstens 15 s, dann
 #   sucht der Flipper trotzdem); «InProgress» / «busy» von BlueZ beim Verbinden -> nach 2 s nochmals, nicht nach der langen Pause.
 #   Eine laufende GoPro- oder Lautsprecher-Verbindung bleibt (BlueZ kann mehrere gleichzeitig) – erst wenn der Adapter keine zweite
@@ -102,10 +105,28 @@ _HX_FLP = {
                  "luce e «Ospiti attesi», gira la testa. Solo con l’app «MoveEye» aperta sul Flipper.",
                  "Il Flipper Zero sco telecumond e pager d’alarm: el vibrescha immediat tar in alarm, mussa il stadi, cumonda protecziun, "
                  "glisch e «Giasts spetgads», volva il chau. Mo cun l’app «MoveEye» averta sin il Flipper."),
-    "flp-guide": ("Auf dem Flipper: Apps → Tools → MoveEye öffnen, dann hier «Suchen» und den Flipper wählen. Koppeln ohne PIN.",
-                  "Sur le Flipper : Apps → Tools → ouvrir MoveEye, puis ici « Rechercher » et choisir le Flipper. Couplage sans PIN.",
-                  "Sul Flipper: Apps → Tools → apri MoveEye, poi qui «Cerca» e scegli il Flipper. Accoppiamento senza PIN.",
-                  "Sin il Flipper: Apps → Tools → avrir MoveEye, lura qua «Tschertgar» e tscherner il Flipper. Cupplar senza PIN."),
+    "flp-guide": ("Auf dem Flipper: Apps → Bluetooth → MoveEye öffnen, dann hier «Suchen», den Flipper wählen und «Koppeln». Beim ersten "
+                  "Koppeln zeigt der Flipper eine 6-stellige Zahl – die einmal hier eingeben (die Firmware verlangt sie), danach nie mehr.",
+                  "Sur le Flipper : Apps → Bluetooth → ouvrir MoveEye, puis ici « Rechercher », choisir le Flipper et « Coupler ». Au premier "
+                  "couplage, le Flipper affiche un nombre à 6 chiffres – le saisir une fois ici (le firmware l’exige), ensuite plus jamais.",
+                  "Sul Flipper: Apps → Bluetooth → apri MoveEye, poi qui «Cerca», scegli il Flipper e «Accoppia». Al primo accoppiamento il "
+                  "Flipper mostra un numero di 6 cifre – inseriscilo una volta qui (il firmware lo richiede), poi mai più.",
+                  "Sin il Flipper: Apps → Bluetooth → avrir MoveEye, lura qua «Tschertgar», tscherner il Flipper e «Cupplar». Il emprim "
+                  "cupplar mussa il Flipper in numer da 6 cifras – al endatar ina giada qua (il firmware al pretenda), suenter mai pli."),
+    "Type the 6-digit number shown on the Flipper": ("Die 6-stellige Zahl eingeben, die der Flipper zeigt", "Saisis le nombre à 6 chiffres affiché sur le Flipper",
+                                                     "Inserisci il numero di 6 cifre mostrato sul Flipper", "Endatar il numer da 6 cifras che il Flipper mussa"),
+    "Send number": ("Zahl senden", "Envoyer le nombre", "Invia il numero", "Trametter il numer"),
+    "pairing …": ("koppelt …", "couplage …", "accoppiamento …", "cuppla …"),
+    "Paired – MoveEye connects now.": ("Gekoppelt – MoveEye verbindet jetzt.", "Couplé – MoveEye se connecte maintenant.", "Accoppiato – MoveEye si connette ora.",
+                                       "Cupplà – MoveEye collia ussa."),
+    "Pairing failed – app open? Try again.": ("Koppeln fehlgeschlagen – App offen? Nochmals versuchen.", "Échec du couplage – app ouverte ? Réessayer.",
+                                              "Accoppiamento non riuscito – app aperta? Riprova.", "Cupplar betg reussì – app averta? Empruvar anc ina giada."),
+    "the number has 6 digits": ("die Zahl hat 6 Ziffern", "le nombre a 6 chiffres", "il numero ha 6 cifre", "il numer ha 6 cifras"),
+    "not paired - press «Pair» and type the number from the Flipper": (
+        "nicht gekoppelt – «Koppeln» drücken und die Zahl vom Flipper eingeben", "non couplé – appuie sur « Coupler » et saisis le nombre du Flipper",
+        "non accoppiato – premi «Accoppia» e inserisci il numero del Flipper", "betg cupplà – smatgar «Cupplar» ed endatar il numer dal Flipper"),
+    "bluetoothctl is missing (sudo apt install bluez)": ("bluetoothctl fehlt (sudo apt install bluez)", "bluetoothctl manque (sudo apt install bluez)",
+                                                         "manca bluetoothctl (sudo apt install bluez)", "bluetoothctl manca (sudo apt install bluez)"),
     "flp-usb": ("App per USB: den Flipper mit dem USB-Kabel an den Pi stecken (qFlipper zu), dann «App per USB aufspielen».",
                 "App par USB : brancher le Flipper au Pi avec le câble USB (qFlipper fermé), puis « Installer l’app par USB ».",
                 "App via USB: collega il Flipper al Pi con il cavo USB (qFlipper chiuso), poi «Installa l’app via USB».",
@@ -139,9 +160,9 @@ _HX_FLP = {
         "Kein Flipper an USB – mit dem Kabel einstecken (qFlipper zu).", "Pas de Flipper en USB – le brancher avec le câble (qFlipper fermé).",
         "Nessun Flipper su USB – collegalo con il cavo (qFlipper chiuso).", "Nagin Flipper vi da l’USB – l’attatgar cun il cabel (qFlipper serrà)."),
     "installing …": ("spielt auf …", "installation …", "installazione …", "installescha …"),
-    "App installed on the Flipper (Apps → Tools → MoveEye)": (
-        "App auf dem Flipper (Apps → Tools → MoveEye)", "App installée sur le Flipper (Apps → Tools → MoveEye)",
-        "App installata sul Flipper (Apps → Tools → MoveEye)", "App installada sin il Flipper (Apps → Tools → MoveEye)"),
+    "App installed on the Flipper (Apps → Bluetooth → MoveEye)": (
+        "App auf dem Flipper (Apps → Bluetooth → MoveEye)", "App installée sur le Flipper (Apps → Bluetooth → MoveEye)",
+        "App installata sul Flipper (Apps → Bluetooth → MoveEye)", "App installada sin il Flipper (Apps → Bluetooth → MoveEye)"),
     "USB install failed – try again (qFlipper closed?)": (
         "Aufspielen über USB fehlgeschlagen – nochmals versuchen (qFlipper zu?)", "Échec de l’installation USB – réessayer (qFlipper fermé ?)",
         "Installazione USB non riuscita – riprova (qFlipper chiuso?)", "Installaziun USB betg reussida – empruvar anc ina giada (qFlipper serrà?)"),
@@ -174,7 +195,8 @@ _HX_FLP = {
 hx_register(_HX_FLP)
 _FLP_EN = {"flp-what": "The Flipper Zero as remote control and alarm pager: it vibrates at once at an alarm, shows the state, switches the "
                        "protection, the light and «Guests expected» and turns the head. Only with the app «MoveEye» open on the Flipper.",
-           "flp-guide": "On the Flipper: Apps → Tools → open MoveEye, then «Search» here and choose the Flipper. Pairing without a PIN.",
+           "flp-guide": "On the Flipper: Apps → Bluetooth → open MoveEye, then «Search» here, choose the Flipper and «Pair». At the first "
+                        "pairing the Flipper shows a 6-digit number – type it here once (the firmware asks for it), never again.",
            "flp-usb": "App by USB: plug the Flipper into the Pi with the USB cable (qFlipper closed), then «Install the app by USB».",
            "flp-nopin": "Protection «Off» works on the Flipper without a PIN (your decision) – that is why only the administrator pairs it."}
 
@@ -191,9 +213,9 @@ ROLE_HOOKS.append(_ra_639zzzzzzzzzzs_flipper)
 FLIPPER_PY = r'''
 import asyncio as _fasy
 
-FLP_SVC = "8fe5b3d5-2e7f-4a98-2a48-7acc60fe0000"         # serial service of the official firmware (ungeprüft mit echtem Flipper)
-FLP_CH_A = "19ed82ae-ed21-4c9d-4145-228e61fe0000"         # expected: the Pi writes
-FLP_CH_B = "19ed82ae-ed21-4c9d-4145-228e62fe0000"         # expected: the Flipper notifies / indicates
+FLP_SVC = "8fe5b3d5-2e7f-4a98-2a48-7acc60fe0000"         # serial service of the firmware (only for the search; the characteristics count)
+FLP_CH_A = "19ed82ae-ed21-4c9d-4145-228e62fe0000"         # Pi -> Flipper (RX of the Flipper: write)
+FLP_CH_B = "19ed82ae-ed21-4c9d-4145-228e61fe0000"         # Flipper -> Pi (TX of the Flipper: indicate)
 FLP_CH_FLOW = "19ed82ae-ed21-4c9d-4145-228e63fe0000"      # flow control: free buffer of the Flipper (uint32 big-endian)
 FLP_LINE_MAX = 200
 FLP_BACKOFF = (3, 5, 15, 30, 60)
@@ -205,14 +227,16 @@ FLP_ALARM_KINDS = {"person": ("mensch", "Person"), "warm": ("mensch", "Warm body
 FLP_MODES = {"aus": "off", "wach": "watch", "voll": "full"}
 FLP_MODE_WORD = {"off": "aus", "watch": "wach", "full": "voll"}
 FLP_USB_VIDPID = ("0483", "5740")                         # Flipper Zero (USB CDC: CLI)
-FLP_FAP_DEST = "/ext/apps/Tools/moveeye.fap"
+FLP_FAP_DIR = "/ext/apps/Bluetooth"                      # app category «Bluetooth» (application.fam of the app)
+FLP_FAP_DEST = FLP_FAP_DIR + "/moveeye.fap"
 
 FLP = {"lock": threading.Lock(), "send_lock": threading.Lock(), "ev": threading.Event(), "thread": None, "athread": None,
        "factory": None, "bleak": None, "loop": None, "t": None, "connected": False, "connecting": False, "since": 0.0,
        "lost_t": 0.0, "lost_pushed": False, "push_t": 0.0, "next_try": 0.0, "fails": 0, "err": "", "buf": b"", "inq": deque(maxlen=50),
        "app": "", "rssi": None, "rssi_t": 0.0, "st_t": 0.0, "pending": {}, "queued": deque(maxlen=5), "seq": 0, "last_ms": None,
        "last_alarm": None, "sent": 0, "flow": None, "scan": {"running": False, "found": [], "err": ""}, "pairing": False,
-       "usb": {"running": False, "msg": "", "ok": None}, "stop": False}
+       "usb": {"running": False, "msg": "", "ok": None}, "stop": False, "hi": False, "btctl": None,
+       "pair": {"running": False, "need_pin": False, "msg": "", "ok": None, "pin": None}}
 
 
 def _flp_t(k, L=None):
@@ -335,6 +359,16 @@ def _flp_light_toggle():
     return ok
 
 
+def _flp_fold(t):
+    """like the ASCII of the Flipper (ä -> ae …, accents away, «|» / «,» -> space): a name it sends back still matches"""
+    import unicodedata
+    t = str(t or "")
+    for x, y in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("Ä", "Ae"), ("Ö", "Oe"), ("Ü", "Ue"), ("ß", "ss")):
+        t = t.replace(x, y)
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+    return re.sub(r"[|,\s]+", " ", t).strip().lower()
+
+
 def flp_handle_line(line):
     """one line of the Flipper -> list of answer lines (bytes); every command goes through the usual ways (limits, Not-Halt)"""
     s = (line or "").strip()
@@ -345,12 +379,16 @@ def flp_handle_line(line):
     out = []
     if k == "HI":
         FLP["app"] = flp_field(f[1] if len(f) > 1 else "")[:16]
+        first = not FLP["hi"]
+        FLP["hi"] = True
         _flp_log("app %s connected" % FLP["app"])
-        return [flp_cf_line(), flp_dirs_line(), flp_status_line()]
+        if first:
+            _flp_flush_queued()                              # alarms that waited for HI (the Flipper asks for the rest with GET)
+        return []
     if k == "PING":
         return [flp_line("PONG")]
     if k == "GET":
-        return [flp_status_line()]
+        return [flp_cf_line(), flp_dirs_line(), flp_status_line()]
     if k == "OK" and len(f) > 1:
         p = FLP["pending"].pop(f[1], None)
         if p:
@@ -387,16 +425,18 @@ def flp_handle_line(line):
         if dx:
             move_camera("right" if dx > 0 else "left", st, "flipper")
         if dy:
-            move_camera("up" if dy > 0 else "down", st, "flipper")
+            move_camera("up" if dy > 0 else "down", st, "flipper")      # dy 1 = up (PROTOKOLL.md)
+        out.append(flp_status_line())
     elif c == "ZIEL" and len(f) > 2:
         name = f[2].strip()
         for i, w in enumerate(list(WAYPOINTS)):
-            if wp_name(w) and (wp_name(w) == name or wp_name(w)[:15] == name):
+            if wp_name(w) and (wp_name(w) == name or wp_name(w)[:15] == name or _flp_fold(wp_name(w))[:15] == _flp_fold(name)[:15]):
                 try:
                     teach_goto(i, "flipper")
                 except Exception as e:
                     _flp_log("goto: %s" % e)
                 break
+        out.append(flp_status_line())
     return out
 
 
@@ -467,23 +507,21 @@ class FlpBleak:
         except Exception as e:
             m = str(e)
             return False, ("busy: " + m) if ("InProgress" in m or "busy" in m.lower()) else "Flipper not found - is the app MoveEye open on it?"
+        chars = {}
         try:
-            await c.pair()                                   # bonding «Just Works» (BlueZ), no PIN
-        except Exception as e:
-            if "already" not in str(e).lower():
-                _flp_log("pairing: %s (going on without)" % str(e)[:80])
-        svc = None
-        try:
-            svc = c.services.get_service(FLP_SVC)
+            for sv in c.services:                            # all services: the characteristics count, not the service UUID
+                for ch in sv.characteristics:
+                    u = str(ch.uuid).lower()
+                    if u in (FLP_CH_A, FLP_CH_B, FLP_CH_FLOW):
+                        chars.setdefault(u, ch)
         except Exception:
-            svc = None
-        if svc is None:
+            chars = {}
+        if FLP_CH_A not in chars or FLP_CH_B not in chars:
             try:
                 await c.disconnect()
             except Exception:
                 pass
             return False, "the Flipper has no MoveEye serial service - open the app"
-        chars = {str(ch.uuid).lower(): ch for ch in svc.characteristics}
         props = lambda u: set(getattr(chars.get(u), "properties", []) or [])
         a, b = FLP_CH_A, FLP_CH_B
         if ({"notify", "indicate"} & props(a)) and ({"write", "write-without-response"} & props(b)):
@@ -494,7 +532,15 @@ class FlpBleak:
         def cb(_s, data):
             self.on_data(bytes(data))
 
-        await c.start_notify(self.rd, cb)
+        try:
+            await c.start_notify(self.rd, cb)                # indicate - needs the pairing (passkey)
+        except Exception as e:
+            try:
+                await c.disconnect()
+            except Exception:
+                pass
+            m = str(e).lower()
+            return False, "not paired - press «Pair» and type the number from the Flipper" if ("auth" in m or "encrypt" in m or "permit" in m or "pair" in m) else str(e)[:80]
         if FLP_CH_FLOW in chars:
             def fcb(_s, data):
                 FLP["flow"] = int.from_bytes(bytes(data)[:4], "big") if len(data) >= 4 else None
@@ -590,14 +636,14 @@ def _flp_on_data(data):
 
 def _flp_on_gone():
     if FLP["connected"]:
-        FLP.update(connected=False, lost_t=time.time(), lost_pushed=False, t=None, flow=None)
+        FLP.update(connected=False, hi=False, lost_t=time.time(), lost_pushed=False, t=None, flow=None)
         _flp_log("connection lost")
     FLP["ev"].set()
 
 
 def flp_send(data):
     t = FLP.get("t")
-    if t is None or not FLP["connected"]:
+    if t is None or not FLP["connected"] or not FLP["hi"]:
         return False
     with FLP["send_lock"]:
         ok = t.send(data)
@@ -627,20 +673,22 @@ def _flp_connect():
         FLP["next_try"] = time.time() + wait
         return False
     was_lost = FLP["lost_t"] > 0
-    FLP.update(t=t, connected=True, since=time.time(), fails=0, err="", buf=b"", lost_t=0.0, st_t=time.time())
+    FLP.update(t=t, connected=True, hi=False, since=time.time(), fails=0, err="", buf=b"", lost_t=0.0, st_t=time.time())
     _flp_log("connected again" if was_lost else "connected")
-    for ln in (flp_cf_line(), flp_dirs_line(), flp_status_line()):
-        flp_send(ln)
+    return True                                              # nothing is sent before HI|… (PROTOKOLL.md)
+
+
+def _flp_flush_queued():
     while FLP["queued"]:                                     # alarms that came while it was gone (at most 5, at most 5 minutes old)
         a = FLP["queued"].popleft()
         if time.time() - a["t0"] < 300:
             _flp_send_alarm(a)
-    return True
 
 
 def _flp_close():
     t, FLP["t"] = FLP.get("t"), None
     FLP["connected"] = False
+    FLP["hi"] = False
     if t is not None:
         try:
             t.close()
@@ -686,7 +734,7 @@ def flp_alarm(kind, text="", art=None, direction=None):
     FLP["last_alarm"] = {"art": a["art"], "dir": a["dir"], "t": a["t0"]}
     if not CFG.get("flipper_on"):
         return False
-    if not FLP["connected"]:
+    if not FLP["connected"] or not FLP["hi"]:
         FLP["queued"].append(a)
         return False
     return _flp_send_alarm(a)
@@ -747,7 +795,7 @@ def flp_tick(now=None):
                 flp_send(ans)
         except Exception as e:
             _flp_log("line: %s" % str(e)[:120])
-    if FLP["connected"]:
+    if FLP["connected"] and FLP["hi"]:
         _flp_resend(now)
         if now - FLP["st_t"] >= max(5.0, float(CFG.get("flipper_status_s") or 30)):
             FLP["st_t"] = now
@@ -900,7 +948,7 @@ def flp_usb_install_run(port, data, cli_cls=None):
     cli = (cli_cls or FlpCli)(port)
     try:
         cli.write(b"\r"); cli.read_until(b">: ", 5.0)
-        cli.cmd("storage mkdir /ext/apps/Tools")
+        cli.cmd("storage mkdir " + FLP_FAP_DIR)
         cli.cmd("storage remove " + FLP_FAP_DEST)
         for i in range(0, len(data), 512):
             part = data[i:i + 512]
@@ -912,7 +960,7 @@ def flp_usb_install_run(port, data, cli_cls=None):
         want = hashlib.md5(data).hexdigest()
         if want not in out.lower():
             return False, "USB install failed – try again (qFlipper closed?)"
-        return True, "App installed on the Flipper (Apps → Tools → MoveEye)"
+        return True, "App installed on the Flipper (Apps → Bluetooth → MoveEye)"
     finally:
         cli.close()
 
@@ -967,13 +1015,16 @@ def flp_state(L=None):
         sig = "%d dBm" % FLP["rssi"] + ((" · " + t("near" if near else "far")) if CFG.get("flipper_presence") else "")
     return {"ok": True, "on": bool(CFG.get("flipper_on")), "addr": flp_addr(), "connected": bool(FLP["connected"]),
             "connecting": bool(FLP["connecting"]), "line": line, "notes": notes, "signal": sig, "rssi": FLP.get("rssi"), "near": near,
-            "app": FLP["app"], "last_ms": FLP["last_ms"], "bleak": have_bleak, "scan": dict(FLP["scan"]), "pairing": bool(FLP["pairing"]),
+            "app": FLP["app"], "last_ms": FLP["last_ms"], "bleak": have_bleak, "scan": dict(FLP["scan"]), "pairing": bool(FLP["pair"]["running"]),
             "usb": dict(FLP["usb"], msg=t(FLP["usb"]["msg"]) if FLP["usb"]["msg"] else ""), "app_file": bool(flp_app_file()),
+            "pair": {"running": FLP["pair"]["running"], "need_pin": FLP["pair"]["need_pin"], "ok": FLP["pair"]["ok"],
+                     "msg": t(FLP["pair"]["msg"]) if FLP["pair"]["msg"] else ""},
             "presence": bool(CFG.get("flipper_presence")),
             "t": {k: t(k) for k in ("Flipper Zero", "flp-what", "flp-guide", "flp-usb", "flp-nopin", "Search", "searching …", "Pair", "Forget",
                                      "Reconnect", "Signal", "Download the app (.fap)", "Install the app by USB", "Install «bleak»",
                                      "Last alarm on the Flipper after", "The app is not there yet – it comes with a later update.",
-                                     "Use the Flipper Zero (remote control and alarm pager)")}}
+                                     "Use the Flipper Zero (remote control and alarm pager)",
+                                     "Type the 6-digit number shown on the Flipper", "Send number")}}
 
 
 def _flp_scan_start():
@@ -989,6 +1040,115 @@ def _flp_scan_start():
             sc["found"], sc["err"] = [], tr_err(str(e))
         sc["running"] = False
     threading.Thread(target=run, name="flipper-scan", daemon=True).start()
+    return True, ""
+
+
+# ---- pairing with the passkey (bluetoothctl, agent «KeyboardOnly»; ungeprüft mit echtem Flipper) --------------------------------------
+class FlpBtctl:
+    """bluetoothctl as a child process: write lines, read its output line by line (own reader thread)"""
+
+    def __init__(self):
+        self.p = subprocess.Popen(["bluetoothctl"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        self.q = queue.Queue()
+        threading.Thread(target=self._read, name="flipper-btctl", daemon=True).start()
+
+    def _read(self):
+        try:
+            for ln in self.p.stdout:
+                self.q.put(re.sub(r"\x1b\[[0-9;]*[A-Za-z]|\x01|\x02", "", ln))
+        except Exception:
+            pass
+        self.q.put(None)
+
+    def write(self, line):
+        try:
+            self.p.stdin.write(line + "\n"); self.p.stdin.flush()
+        except Exception:
+            pass
+
+    def wait_for(self, pats, timeout):
+        """the first output line that contains one of pats -> that pattern, None after the timeout / at the end"""
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            try:
+                ln = self.q.get(timeout=0.2)
+            except queue.Empty:
+                continue
+            if ln is None:
+                return None
+            for pt in pats:
+                if pt.lower() in ln.lower():
+                    return pt
+        return None
+
+    def close(self):
+        try:
+            self.write("quit")
+            self.p.wait(3)
+        except Exception:
+            try:
+                self.p.kill()
+            except Exception:
+                pass
+
+
+def _flp_pair_work(addr):
+    pr = FLP["pair"]
+    b = None
+    try:
+        b = (FLP["btctl"] or FlpBtctl)()
+        for c in ("power on", "agent KeyboardOnly", "default-agent", "scan on"):
+            b.write(c)
+        b.wait_for([addr.upper()], 10.0)                     # the Flipper must be seen once (it advertises while the app is open)
+        b.write("pair " + addr)
+        got = b.wait_for(["passkey", "Pairing successful", "Failed to pair", "AlreadyExists"], 30.0)
+        if got == "passkey":
+            pr.update(need_pin=True, msg="Type the 6-digit number shown on the Flipper")
+            t0 = time.time()
+            while pr["pin"] is None and time.time() - t0 < 90:
+                time.sleep(0.1)
+            if pr["pin"] is None:
+                raise RuntimeError("no number")
+            b.write(pr["pin"])
+            pr.update(pin=None, need_pin=False, msg="pairing …")
+            got = b.wait_for(["Pairing successful", "Failed to pair"], 30.0)
+        ok_ = got in ("Pairing successful", "AlreadyExists")
+        if ok_:
+            b.write("trust " + addr)
+            b.wait_for(["trust succeeded", "Changing"], 5.0)
+        b.write("scan off")
+        pr.update(ok=ok_, msg="Paired – MoveEye connects now." if ok_ else "Pairing failed – app open? Try again.")
+        _flp_log("paired" if ok_ else "pairing failed")
+        if ok_:
+            FLP.update(next_try=0.0, fails=0, err="")
+            FLP["ev"].set()
+    except Exception as e:
+        pr.update(ok=False, msg="Pairing failed – app open? Try again.")
+        _flp_log("pairing: %s" % str(e)[:120])
+    finally:
+        pr.update(running=False, need_pin=False, pin=None)
+        if b is not None:
+            b.close()
+
+
+def flp_pair_start(addr):
+    if FLP["btctl"] is None and not shutil.which("bluetoothctl"):
+        return False, "bluetoothctl is missing (sudo apt install bluez)"
+    pr = FLP["pair"]
+    if pr["running"]:
+        return True, ""
+    pr.update(running=True, need_pin=False, pin=None, ok=None, msg="pairing …")
+    threading.Thread(target=_flp_pair_work, args=(addr,), name="flipper-pair", daemon=True).start()
+    return True, ""
+
+
+def flp_pair_pin(pin):
+    pin = re.sub(r"\s", "", str(pin or ""))
+    if not re.fullmatch(r"\d{6}", pin):
+        return False, "the number has 6 digits"
+    if not FLP["pair"]["need_pin"]:
+        return False, "Pairing failed – app open? Try again."
+    FLP["pair"]["pin"] = pin
     return True, ""
 
 
@@ -1010,10 +1170,11 @@ def flp_api(d):
             return False, "invalid address"
         _flp_close()
         CFG.update(flipper_addr=addr, flipper_on=True); save_settings()
-        FLP.update(next_try=0.0, fails=0, err="", lost_t=0.0)
-        FLP["ev"].set()
-        _flp_log("paired by the administrator")
-        return True, ""
+        FLP.update(next_try=time.time() + 120.0, fails=0, err="", lost_t=0.0)   # first the pairing (passkey), then connect
+        _flp_log("pairing started by the administrator")
+        return flp_pair_start(addr)
+    if a == "pin":
+        return flp_pair_pin(d.get("pin"))
     if a == "forget":
         _flp_close()
         CFG["flipper_addr"] = ""; save_settings()
@@ -1110,13 +1271,16 @@ FLIPPER_JS = r"""
     (j.scan.found || []).forEach(f => { const r = E("div", "fz-row"), b = E("button", "", "🔗 " + t["Pair"]); b.type = "button";
       b.onclick = () => act({action: "pair", addr: f.addr}); r.append(E("span", "", "📡 " + (f.name || "Flipper") + (f.rssi != null ? " (" + f.rssi + " dBm)" : "")), b); fl.appendChild(r); });
     if (j.scan.err) fl.appendChild(E("div", "err", "⚠ " + j.scan.err));
+    const pb = q(".fz-pin"); pb.hidden = !j.pair.need_pin;
+    q(".fz-pinl").textContent = t["Type the 6-digit number shown on the Flipper"]; q(".fz-pinb").textContent = "🔢 " + t["Send number"];
+    const pm = q(".fz-pmsg"); pm.textContent = j.pair.msg ? (j.pair.running ? "⏳ " : j.pair.ok === false ? "⚠ " : "✓ ") + j.pair.msg : "";
     q(".fz-usbhint").textContent = t["flp-usb"];
     const dl = q(".fz-dl"); dl.textContent = "⬇ " + t["Download the app (.fap)"]; dl.hidden = !j.app_file;
     const ub = q(".fz-usb"); ub.textContent = "🔌 " + t["Install the app by USB"]; ub.disabled = !j.app_file || !!j.usb.running;
     q(".fz-noapp").textContent = j.app_file ? "" : t["The app is not there yet – it comes with a later update."];
     const m = q(".fz-msg"); m.textContent = j.error ? "⚠ " + j.error : (j.usb.msg ? (j.usb.running ? "⏳ " : j.usb.ok === false ? "⚠ " : "✓ ") + j.usb.msg : "");
     m.className = "fz-msg " + ((j.error || j.usb.ok === false) ? "err" : "mut");
-    wake(j.scan.running || j.usb.running || j.connecting ? 1500 : 4000);
+    wake(j.scan.running || j.usb.running || j.connecting || j.pair.running ? 1000 : 4000);
   }
   const load = () => fetch("/api/flipper?lang=" + L(), {cache: "no-store"}).then(r => r.json()).then(show).catch(() => {});
   function wake(ms) { clearTimeout(TM); TM = setTimeout(() => { if (BOX && BOX.offsetParent !== null && !document.hidden) load(); else wake(5000); }, ms); }
@@ -1135,7 +1299,10 @@ FLIPPER_JS = r"""
     [["fz-scan", "", {action: "scan"}], ["fz-re", "sec", {action: "reconnect"}], ["fz-forget", "sec", {action: "forget"}]].forEach(([c, k, a]) => {
       const b = E("button", (k + " " + c).trim()); b.type = "button"; b.onclick = () => act(a); bb.appendChild(b); });
     const ib = E("button", "sec fz-inst"); ib.type = "button"; ib.onclick = () => { if (confirm(ib.textContent + "?")) act({action: "install", confirm: true}); }; bb.appendChild(ib);
-    gb.append(bb, E("div", "fz-found"), E("div", "mut fz-nopin")); BOX.appendChild(gb);
+    const pin = E("div", "fz-pin fz-row"), pl = E("span", "fz-pinl"), pi = E("input"), pbt = E("button", "fz-pinb");
+    pi.type = "text"; pi.inputMode = "numeric"; pi.maxLength = 6; pi.autocomplete = "off"; pi.setAttribute("aria-label", "PIN"); pbt.type = "button";
+    pbt.onclick = () => { const v = pi.value; pi.value = ""; act({action: "pin", pin: v}); }; pin.append(pl, pi, pbt); pin.hidden = true;
+    gb.append(bb, E("div", "fz-found"), pin, E("div", "mut fz-pmsg"), E("div", "mut fz-nopin")); BOX.appendChild(gb);
     const ub = E("div", "fz-box"); ub.appendChild(E("div", "fz-usbhint"));
     const b2 = E("div", "btns"), dl = E("a", "btn sec fz-dl"), us = E("button", "fz-usb"); dl.href = "/api/flipper/app"; dl.setAttribute("download", "moveeye.fap");
     us.type = "button"; us.onclick = () => act({action: "usb"}); b2.append(dl, us); ub.append(b2, E("div", "mut fz-noapp"), E("div", "fz-msg mut")); BOX.appendChild(ub);
@@ -1195,6 +1362,14 @@ def _flp_tk_panel(app, sbody):
     ttk.Button(bf, text="🔍 " + t["Search"], command=lambda: act(action="scan")).pack(side="left", expand=True, fill="x", padx=(0, 4))
     ttk.Button(bf, text="🔗 " + t["Pair"], command=pair).pack(side="left", expand=True, fill="x", padx=(0, 4))
     ttk.Button(bf, text="✂ " + t["Forget"], style="Sec.TButton", command=lambda: act(action="forget")).pack(side="left", expand=True, fill="x")
+    pf = ttk.Frame(sbody)
+    ttk.Label(pf, text=t["Type the 6-digit number shown on the Flipper"], wraplength=200, justify="left").pack(side="left")
+    pin_e = ttk.Entry(pf, width=8); pin_e.pack(side="left", padx=4)
+
+    def send_pin():
+        v = pin_e.get(); pin_e.delete(0, "end"); act(action="pin", pin=v)
+    ttk.Button(pf, text=t["Send number"], command=send_pin).pack(side="left")
+    pmsg = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left"); pmsg.pack(anchor="w")
     ttk.Label(sbody, text="🛡 " + t["flp-nopin"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(4, 0))
     ttk.Label(sbody, text=t["flp-usb"], wraplength=330, justify="left").pack(anchor="w", pady=(8, 0))
     ub = ttk.Button(sbody, text="🔌 " + t["Install the app by USB"], command=lambda: act(action="usb")); ub.pack(fill="x", pady=(4, 0))
@@ -1211,6 +1386,11 @@ def _flp_tk_panel(app, sbody):
             lb.insert("end", "🔍 " + t["searching …"])
         if j["usb"]["msg"]:
             msg.config(text=j["usb"]["msg"])
+        pmsg.config(text=j["pair"]["msg"])
+        if j["pair"]["need_pin"]:
+            pf.pack(fill="x", pady=(4, 0), before=pmsg)
+        else:
+            pf.pack_forget()
         ub.state(["disabled"] if (not j["app_file"] or j["usb"]["running"]) else ["!disabled"])
 
     def tick():
@@ -1219,7 +1399,7 @@ def _flp_tk_panel(app, sbody):
                 return
             j = flp_state()
             paint(j)
-            app.root.after(1500 if (j["scan"]["running"] or j["usb"]["running"]) else 4000, tick)
+            app.root.after(1000 if (j["scan"]["running"] or j["usb"]["running"] or j["pair"]["running"]) else 4000, tick)
         except Exception:
             pass
     paint(s0)
@@ -1234,29 +1414,29 @@ App._build_section = _flp_tk_build_section
 HELP_FLP = {
     "de": '<p id="flipper-help"><b>🐬 Flipper Zero (Einstellungen → Zusatzgeräte → Flipper Zero, nur Administrator):</b> Fernbedienung und '
           'Alarm-Pager über Bluetooth. App «MoveEye» auf dem Flipper (herunterladen oder mit dem USB-Kabel am Pi «App per USB aufspielen»), '
-          'öffnen, hier «Suchen» und koppeln (ohne PIN). Bei einem Alarm vibriert der Flipper sofort (ab Werk innert 1.5 s), der Zustand kommt '
+          'öffnen (Apps → Bluetooth → MoveEye), hier «Suchen» und koppeln – beim ersten Mal einmal die 6-stellige Zahl vom Flipper eingeben. Bei einem Alarm vibriert der Flipper sofort (ab Werk innert 1.5 s), der Zustand kommt '
           'alle 30 s (einstellbar). Am Flipper: Schutz Aus / Wachsam / Voll (Aus ohne PIN), Licht, «Gäste erwartet», Kopf mit dem Steuerkreuz '
           'und zu den gespeicherten Punkten (Teach-in). Nur mit offener App. Bricht die Verbindung ab, vibriert der Flipper, MoveEye meldet es '
           'still aufs Handy und verbindet von selbst neu.</p>',
     "en": '<p id="flipper-help"><b>🐬 Flipper Zero (Settings → Extra devices → Flipper Zero, administrator only):</b> remote control and '
           'alarm pager over Bluetooth. App «MoveEye» on the Flipper (download it or, with the USB cable on the Pi, «Install the app by USB»), '
-          'open it, «Search» here and pair (no PIN). At an alarm the Flipper vibrates at once (by default within 1.5 s), the state comes every '
+          'open it (Apps → Bluetooth → MoveEye), «Search» here and pair – the first time type the 6-digit number from the Flipper once. At an alarm the Flipper vibrates at once (by default within 1.5 s), the state comes every '
           '30 s (adjustable). On the Flipper: protection Off / Watchful / Full (Off without a PIN), light, «Guests expected», head with the '
           'd-pad and to the taught points. Only with the app open. If the connection drops, the Flipper vibrates, MoveEye tells the phone '
           'quietly and reconnects by itself.</p>',
     "fr": '<p id="flipper-help"><b>🐬 Flipper Zero (Réglages → Appareils supplémentaires → Flipper Zero, administrateur seulement) :</b> '
           'télécommande et bipeur d’alarme par Bluetooth. App « MoveEye » sur le Flipper (télécharger ou « Installer l’app par USB »), '
-          'l’ouvrir, « Rechercher » ici et coupler (sans PIN). À une alarme le Flipper vibre tout de suite, l’état arrive toutes les 30 s. '
+          'l’ouvrir (Apps → Bluetooth → MoveEye), « Rechercher » ici et coupler – la première fois, saisir une fois le nombre à 6 chiffres du Flipper. À une alarme le Flipper vibre tout de suite, l’état arrive toutes les 30 s. '
           'Sur le Flipper : protection Arrêt / Vigilant / Complet (Arrêt sans PIN), lumière, « Invités attendus », tête. Seulement avec l’app '
           'ouverte. Si la connexion se coupe, MoveEye le signale discrètement et se reconnecte tout seul.</p>',
     "it": '<p id="flipper-help"><b>🐬 Flipper Zero (Impostazioni → Dispositivi aggiuntivi → Flipper Zero, solo amministratore):</b> '
           'telecomando e cercapersone d’allarme via Bluetooth. App «MoveEye» sul Flipper (scaricala o «Installa l’app via USB»), aprila, '
-          'qui «Cerca» e accoppia (senza PIN). A un allarme il Flipper vibra subito, lo stato arriva ogni 30 s. Sul Flipper: protezione '
+          'qui «Cerca» e accoppia (Apps → Bluetooth → MoveEye) – la prima volta inserisci una volta il numero di 6 cifre del Flipper. A un allarme il Flipper vibra subito, lo stato arriva ogni 30 s. Sul Flipper: protezione '
           'Spento / Vigile / Completo (Spento senza PIN), luce, «Ospiti attesi», testa. Solo con l’app aperta. Se la connessione cade, '
           'MoveEye lo segnala in modo discreto e si riconnette da solo.</p>',
     "rm": '<p id="flipper-help"><b>🐬 Flipper Zero (Parameters → Apparats supplementars → Flipper Zero, mo administratur):</b> telecumond e '
           'pager d’alarm via Bluetooth. App «MoveEye» sin il Flipper (telechargiar u «Installar l’app per USB»), l’avrir, qua «Tschertgar» '
-          'e cupplar (senza PIN). Tar in alarm vibrescha il Flipper immediat, il stadi vegn mintga 30 s. Sin il Flipper: protecziun Ora / '
+          'e cupplar (Apps → Bluetooth → MoveEye) – l’emprima giada endatar ina giada il numer da 6 cifras dal Flipper. Tar in alarm vibrescha il Flipper immediat, il stadi vegn mintga 30 s. Sin il Flipper: protecziun Ora / '
           'Attent / Cumplet (Ora senza PIN), glisch, «Giasts spetgads», chau. Mo cun l’app averta. Sche la colliaziun va a perder, '
           'annunzia MoveEye quai quietamain e collia sez danovamain.</p>',
 }
@@ -1298,7 +1478,9 @@ def flp_selftest():
         st = flp_status_line().decode()
         assert st.startswith("ST|") and st.count("|") == 14 and st.endswith("\n") and len(st.encode()) <= 201, st
         assert flp_handle_line("PING") == [b"PONG\n"] and flp_handle_line("") == [] and flp_handle_line("XYZ|1") == []
-        assert flp_handle_line("HI|0.1.0")[0].startswith(b"CF|") and FLP["app"] == "0.1.0"
+        assert flp_handle_line("HI|0.1.0") == [] and FLP["app"] == "0.1.0", "HI: nothing back (the Flipper asks with GET)"
+        assert [x.split(b"|")[0] for x in flp_handle_line("GET")] == [b"CF", b"DIRS", b"ST"], "GET -> CF, DIRS, ST"
+        assert flp_handle_line("CMD|LICHT")[0].startswith(b"ST|") and flp_handle_line("CMD|LICHT")[0].startswith(b"ST|"), "CMD -> ST"
         flp_handle_line("CMD|MODE|aus"); flp_handle_line("CMD|MODE|voll"); flp_handle_line("CMD|MODE|kaputt")
         assert calls == [("off", "flipper"), ("full", "flipper")], calls
         flp_handle_line("CMD|LICHT"); assert CFG["light_white"] == "on"; flp_handle_line("CMD|LICHT"); assert CFG["light_white"] == "off"
@@ -1307,6 +1489,7 @@ def flp_selftest():
         g_["servo_blocked"] = lambda: "estop"
         p = (CFG["pan"], CFG["tilt"]); flp_handle_line("CMD|KOPF|-1|1"); assert (CFG["pan"], CFG["tilt"]) == p, "Not-Halt: the head stays"
         assert flp_dir_of(21.0) == "Zelt" and flp_dir_of(50.0) == "vorne"
+        assert _flp_fold("Brücke am Bach") == "bruecke am bach" and _flp_fold("Feuer|stelle") == "feuer stelle"
         assert _ra_639zzzzzzzzzzs_flipper("family", "/api/flipper", "POST", {}) is False
         assert _ra_639zzzzzzzzzzs_flipper("admin", "/api/flipper", "POST", {}) is ROLE_NEXT
         assert flp_api({"action": "pair", "addr": "nope"})[0] is False and flp_api({"action": "arm"})[0] is False

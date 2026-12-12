@@ -280,7 +280,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_77_0.zip"
-ZD_SHA256 = "f7a3326a0174db6616bfe41dc1722ac860eb32de735a894668012fa9b341f831"
+ZD_SHA256 = "6750974ad26b4d4a218f10a4e7ccc1dd89aab279788c2d86e108049c29091703"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -118221,6 +118221,9 @@ SELFTEST_EXTRA.append(("Rest mode: duration, automatic with a Pi task, protectio
 
 
 
+
+
+
 FLP_SECTION = "Flipper Zero"
 FLP_DEF = {"flipper_on": False, "flipper_addr": "", "flipper_status_s": 30.0, "flipper_alarm_ms": 1500.0, "flipper_head_step": 5.0,
 		   "flipper_presence": False, "flipper_presence_dbm": -70.0}
@@ -118263,6 +118266,14 @@ _HX_FLP = _zd('639zzzzzzzzzzs_flipper/HX_FLP', _zd_hx_en((
 	'Flipper: Bluetooth address (filled in when pairing)',
 	'flp-what',
 	'flp-guide',
+	'Type the 6-digit number shown on the Flipper',
+	'Send number',
+	'pairing …',
+	'Paired – MoveEye connects now.',
+	'Pairing failed – app open? Try again.',
+	'the number has 6 digits',
+	'not paired - press «Pair» and type the number from the Flipper',
+	'bluetoothctl is missing (sudo apt install bluez)',
 	'flp-usb',
 	'flp-nopin',
 	'Search',
@@ -118285,7 +118296,7 @@ _HX_FLP = _zd('639zzzzzzzzzzs_flipper/HX_FLP', _zd_hx_en((
 	'The app is not there yet – it comes with a later update.',
 	'No Flipper on USB – plug it in with the cable (qFlipper closed).',
 	'installing …',
-	'App installed on the Flipper (Apps → Tools → MoveEye)',
+	'App installed on the Flipper (Apps → Bluetooth → MoveEye)',
 	'USB install failed – try again (qFlipper closed?)',
 	'bleak missing - install it',
 	'Install «bleak»',
@@ -118310,7 +118321,8 @@ _HX_FLP = _zd('639zzzzzzzzzzs_flipper/HX_FLP', _zd_hx_en((
 hx_register(_HX_FLP)
 _FLP_EN = {"flp-what": "The Flipper Zero as remote control and alarm pager: it vibrates at once at an alarm, shows the state, switches the "
 					   "protection, the light and «Guests expected» and turns the head. Only with the app «MoveEye» open on the Flipper.",
-		   "flp-guide": "On the Flipper: Apps → Tools → open MoveEye, then «Search» here and choose the Flipper. Pairing without a PIN.",
+		   "flp-guide": "On the Flipper: Apps → Bluetooth → open MoveEye, then «Search» here, choose the Flipper and «Pair». At the first "
+						"pairing the Flipper shows a 6-digit number – type it here once (the firmware asks for it), never again.",
 		   "flp-usb": "App by USB: plug the Flipper into the Pi with the USB cable (qFlipper closed), then «Install the app by USB».",
 		   "flp-nopin": "Protection «Off» works on the Flipper without a PIN (your decision) – that is why only the administrator pairs it."}
 

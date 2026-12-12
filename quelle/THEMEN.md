@@ -18,7 +18,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 14 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
 | [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 13 |
-| [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 5 |
+| [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 10 | 9 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 8 | 10 |
@@ -630,6 +630,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema funk):
 - `werkzeuge/morse_fenster_test.py` (Gruppe rechte-2) – Morse-Modus im Pi-Fenster (Teil 639zzz Schritt 2, nachgebautes tkinter: Schalter Mikrofon, Testsignal per Infrarot, Text mit Ton, Gegenstel…
 - `werkzeuge/funk_test.py` (Gruppe rechte-2) – Eigenes Protokoll (2 Töne) + Handy-Funkgerät (Teil 639zzzf - sein Decoder / transmit unverändert (Prüfsummen), funk/ aktuell, Schlüsselstro…
 - `werkzeuge/stego_test.py` (Gruppe rechte-2) – «🔏 Botschaft im Bild» (Teil 639zzzzc + funk/stego.js): Python ↔ node bitgleich (fester Vektor, AES-256-GCM und HMAC-Ersatz), mehrere Grösse…
+- `werkzeuge/flipper_app_test.py` (Gruppe rechte-2) – Flipper-App MoveEye (flipper/moveeye_app/, Paket 1): Protokoll-Zeilen ST / AL / CF / DIRS / PING / OK lesen und CMD / HI / GET / OK bauen (…
 
 ## Thema karte
 

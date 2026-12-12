@@ -5,12 +5,13 @@ Ohne echten Flipper und ohne Bluetooth: ein nachgestellter Flipper als Ersatz-Tr
 Fäden (Verbindung + Alarme aus ALERTS) laufen.
 
   1. Selbsttest des Teils (Protokoll, Befehle, Not-Halt, Rechte, Texte).
-  2. Verbinden: CF, DIRS, ST kommen zuerst; HI -> CF / DIRS / ST.
+  2. Verbinden: vor HI|… nichts (Alarm wartet), HI -> gemerkter Alarm, GET -> CF, DIRS, ST; jedes CMD -> frisches ST.
   3. Alarm: push_alert("person") -> AL innert der Alarm-Höchstzeit, OK|id -> bestätigt (Zeit gemessen); ohne OK nochmals (höchstens 3).
   4. Status-Takt: ST nach status_s; GET -> ST; PING -> PONG.
   5. Befehle: Schutz voll / aus (aus ohne PIN), Licht, Gäste, Kopf Schritt, Kopf zum Teach-in-Punkt.
   6. Abbruch: stille Meldung (info) einmal, neu verbinden, Alarm aus der Zwischenzeit kommt nach.
-  7. /api/flipper über den echten Web-Server: Administrator ja, Familie 403, ohne Anmeldung 401, Adresse prüfen, App-Download.
+  7. /api/flipper über den echten Web-Server: Administrator ja, Familie 403, ohne Anmeldung 401, Adresse prüfen, App-Download,
+     Koppeln mit Passkey (nachgestelltes bluetoothctl: Zahl vom Flipper, trust).
   8. App per USB mit nachgestellter Flipper-CLI (mkdir, remove, write_chunk, md5).
   9. Web-Skript (node --check), Karte in «Zusatzgeräte», Fenster-Gruppe, 5 Sprachen.
 
@@ -63,6 +64,7 @@ class FakeFlipper:
     alle = []
     erlaubt = True
     auto_ok = True
+    auto_hi = True                                         # like the app: HI|0.1.0 and GET right after connecting
 
     def __init__(self, addr, on_data, on_gone):
         self.addr, self.on_data, self.on_gone = addr, on_data, on_gone
@@ -73,11 +75,15 @@ class FakeFlipper:
         if not FakeFlipper.erlaubt:
             return False, "Flipper not found - is the app MoveEye open on it?"
         self.up = True
+        if FakeFlipper.auto_hi:
+            threading.Timer(0.1, lambda: (self.tx("HI|0.1.0"), self.tx("GET"))).start()
         return True, ""
 
     def send(self, data):
         if not self.up:
             return False
+        if not getattr(self, "hi_sent", False) and not FakeFlipper.auto_hi:
+            self.early = getattr(self, "early", 0) + 1
         assert data.endswith(b"\n") and len(data) <= 201, data
         ln = data.decode().rstrip("\n")
         self.lines.append((time.time(), ln))
@@ -87,6 +93,8 @@ class FakeFlipper:
         return True
 
     def tx(self, line):                                    # the Flipper sends (in pieces, like BLE packets)
+        if line.startswith("HI|"):
+            self.hi_sent = True
         b = (line + "\n").encode()
         for i in range(0, len(b), 7):
             self.on_data(b[i:i + 7])
@@ -106,6 +114,42 @@ class FakeFlipper:
 
     def typ(self, t):
         return [ln for _t, ln in self.lines if ln.split("|")[0] == t]
+
+
+class FakeBtctl:
+    """bluetoothctl nachgestellt: «pair» -> fragt nach dem Passkey, 6 Ziffern -> gekoppelt"""
+    befehle = []
+
+    def __init__(self):
+        import queue
+        self.q = queue.Queue()
+
+    def write(self, line):
+        FakeBtctl.befehle.append(line)
+        if line.startswith("pair "):
+            self.q.put("[agent] Enter passkey (number in 0-999999): ")
+        elif re.fullmatch(r"\d{6}", line):
+            self.q.put("Pairing successful" if line == "123456" else "Failed to pair: org.bluez.Error.AuthenticationFailed")
+        elif line.startswith("trust "):
+            self.q.put("Changing " + line[6:] + " trust succeeded")
+        elif line == "scan on":
+            self.q.put("[NEW] Device AA:BB:CC:DD:EE:02 Flipper Abcd")
+
+    def wait_for(self, pats, timeout):
+        import queue
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            try:
+                ln = self.q.get(timeout=0.1)
+            except queue.Empty:
+                continue
+            for pt in pats:
+                if pt.lower() in ln.lower():
+                    return pt
+        return None
+
+    def close(self):
+        pass
 
 
 class FakeCli:
@@ -200,40 +244,54 @@ def main():
         CFG.update(flipper_on=True, flipper_addr="AA:BB:CC:DD:EE:01", lang="de", armed=False, light_white="off", pan=50.0, tilt=50.0,
                    browser_alarm=True, sim_on=False)
         FLP["factory"] = FakeFlipper
+        FakeFlipper.auto_hi = False
         ns["rest_tick"]()
         ok(FLP["thread"] is not None and FLP["athread"] is not None, "Fäden gestartet (rest_tick)")
         ok(warte(lambda: FLP["connected"]), "verbunden")
         f = FakeFlipper.alle[-1]
-        ok(warte(lambda: len(f.lines) >= 3), "erste Zeilen gesendet")
-        kinds = [ln.split("|")[0] for _t, ln in f.lines[:3]]
-        ok(kinds == ["CF", "DIRS", "ST"], "zuerst CF, DIRS, ST: %s" % kinds)
-        ok(f.typ("CF")[0] == "CF|30|1500" and f.typ("DIRS")[0] == "DIRS|Zelt,Feuer", "CF|30|1500, DIRS|Zelt,Feuer")
-        n0 = len(f.lines)
+        CFG["armed"] = True
+        ns["ARM"]["at"] = 0.0
+        ns["push_alert"]("person", "person", count=1)        # an alarm before HI: waits
+        time.sleep(0.6)
+        ok(f.lines == [] and len(FLP["queued"]) == 1, "vor HI|… nichts gesendet, Alarm gemerkt")
+        CFG["armed"] = False
         f.tx("HI|0.1.0")
-        ok(warte(lambda: len(f.lines) >= n0 + 3) and FLP["app"] == "0.1.0", "HI -> CF / DIRS / ST, App 0.1.0")
+        ok(warte(lambda: FLP["app"] == "0.1.0" and f.typ("AL")), "HI -> App 0.1.0, gemerkter Alarm kommt")
+        ok(warte(lambda: not FLP["pending"]), "gemerkter Alarm bestätigt")
+        n0 = len(f.lines)
+        f.tx("GET")
+        ok(warte(lambda: len(f.lines) >= n0 + 3), "GET -> Antwort")
+        kinds = [ln.split("|")[0] for _t, ln in f.lines[n0:n0 + 3]]
+        ok(kinds == ["CF", "DIRS", "ST"], "GET -> CF, DIRS, ST: %s" % kinds)
+        ok(f.typ("CF")[-1] == "CF|30|1500" and f.typ("DIRS")[-1] == "DIRS|Zelt,Feuer", "CF|30|1500, DIRS|Zelt,Feuer")
+        FakeFlipper.auto_hi = True
 
         print("3) Alarm", flush=True)
         CFG["armed"] = True
         ns["ARM"]["at"] = 0.0
+        n_al0 = len(f.typ("AL"))
         t0 = time.time()
         ns["push_alert"]("person", "person", count=1)
-        ok(warte(lambda: f.typ("AL")), "AL angekommen")
-        al = f.typ("AL")[0].split("|") if f.typ("AL") else []
-        t_al = [t for t, ln in f.lines if ln.startswith("AL|")][0] if al else t0 + 99
+        ok(warte(lambda: len(f.typ("AL")) > n_al0), "AL angekommen")
+        al = f.typ("AL")[n_al0].split("|") if len(f.typ("AL")) > n_al0 else []
+        t_al = [t for t, ln in f.lines if ln.startswith("AL|")][n_al0] if al else t0 + 99
         ok(t_al - t0 < float(CFG["flipper_alarm_ms"]) / 1000.0, "AL nach %.0f ms (Ziel unter %d ms)" % ((t_al - t0) * 1000, CFG["flipper_alarm_ms"]))
         ok(len(al) == 5 and al[2] == "mensch" and al[3] == "vorne" and al[4] == "Person", "AL|id|mensch|vorne|Person: %s" % al)
         ok(warte(lambda: FLP["last_ms"] is not None and not FLP["pending"]), "OK|id bestätigt, Zeit %s ms" % FLP["last_ms"])
         FakeFlipper.auto_ok = False
         CFG["flipper_alarm_ms"] = 500.0
         ns["push_alert"]("warm", "warm", count=1)
-        ok(warte(lambda: len(f.typ("AL")) >= 4, 4.0), "ohne OK: nochmals gesendet (3 Mal)")
-        ok(warte(lambda: not FLP["pending"], 3.0) and len(f.typ("AL")) == 4, "nach 3 Versuchen aufgegeben")
+        ok(warte(lambda: len(f.typ("AL")) >= n_al0 + 4, 4.0), "ohne OK: nochmals gesendet (3 Mal)")
+        ok(warte(lambda: not FLP["pending"], 3.0) and len(f.typ("AL")) == n_al0 + 4, "nach 3 Versuchen aufgegeben")
         FakeFlipper.auto_ok = True
         CFG["flipper_alarm_ms"] = 1500.0
         st = f.typ("ST")
         ok(True, "letzte Meldung")
         f.tx("GET")
         ok(warte(lambda: len(f.typ("ST")) > len(st)), "GET -> ST")
+        n = len(f.typ("ST"))
+        f.tx("CMD|KOPF|0|1")
+        ok(warte(lambda: len(f.typ("ST")) > n), "CMD|KOPF -> frisches ST")
         last = f.typ("ST")[-1].split("|")
         ok(len(last) == 15 and last[1] == "wach" and last[12] == "mensch" and last[14].isdigit(), "ST: wach, letzte Meldung mensch, vor x s: %s" % last)
 
@@ -270,6 +328,7 @@ def main():
         ok(len(f.typ("AL")) == n_al, "keine Zeile gesendet")
         CFG["armed"] = False
         ok("animal_hooks_call(k, title, o, pw, ph)" in ns["zd_source"]() if "zd_source" in ns else True, "prof_frame ruft die Liste")
+        ok(not getattr(f, "early", 0), "nie vor HI gesendet")
 
         print("4) Status-Takt, PING", flush=True)
         n = len(f.typ("ST"))
@@ -292,6 +351,9 @@ def main():
         f.tx("CMD|GAESTE")
         ok(warte(lambda: bool(CFG.get("gl_on")) != g0), "Gäste erwartet umgeschaltet")
         ns["gl_set"](on=False, who="test")
+        t0_ = CFG["tilt"]
+        f.tx("CMD|KOPF|0|1")
+        ok(warte(lambda: CFG["tilt"] > t0_), "dy 1 = hoch")
         p0 = CFG["pan"]
         f.tx("CMD|KOPF|1|0")
         ok(warte(lambda: CFG["pan"] > p0), "Kopf rechts (Schritt %s %%)" % CFG["flipper_head_step"])
@@ -299,6 +361,10 @@ def main():
         ns["teach_goto"] = lambda i, who="web", wait=False: (goto.append((i, who)), (True, ""))[1]
         f.tx("CMD|ZIEL|Feuer")
         ok(warte(lambda: goto == [(1, "flipper")]), "Kopf zu «Feuer»")
+        ns["WAYPOINTS"].append([60.0, 50.0, "Brücke"])
+        f.tx("CMD|ZIEL|Bruecke")                          # the Flipper sends its ASCII form back
+        ok(warte(lambda: goto[-1:] == [(2, "flipper")]), "Kopf zu «Brücke» (Flipper schickt «Bruecke»)")
+        ns["WAYPOINTS"].pop()
         ns["servo_blocked"] = lambda: "estop"
         p1 = CFG["pan"]
         f.tx("CMD|KOPF|-1|0")
@@ -349,6 +415,11 @@ def main():
         ok(p.status_code == 400, "Adresse ungültig: 400")
         p = c.post("/api/flipper", json={"action": "arm"}, headers=HA)
         ok(p.status_code == 400 and CFG["armed"] is False, "«arm»: 400, Schutz unverändert")
+        repo_fap = os.path.join(os.path.dirname(datei), "flipper", "dist", "moveeye.fap")
+        if os.path.isfile(repo_fap):
+            r = c.get("/api/flipper/app", headers=HA)
+            ok(r.status_code == 200 and r.data == open(repo_fap, "rb").read(), "App aus flipper/dist/ (vom App-Helfer)")
+            ns["HERE"] = tempfile.mkdtemp()
         ok(c.get("/api/flipper/app", headers=HA).status_code == 404, "App fehlt: 404 mit Hinweis")
         os.makedirs(os.path.join(ns["DATA_DIR"], "flipper"), exist_ok=True)
         fap = b"\x7fELF" + os.urandom(1500)
@@ -356,8 +427,18 @@ def main():
         r = c.get("/api/flipper/app", headers=HA)
         ok(r.status_code == 200 and r.data == fap and "moveeye.fap" in r.headers.get("Content-Disposition", ""), "App-Download")
         ok(c.get("/api/flipper/app", headers=HF).status_code == 403, "App-Download Familie: 403")
+        FLP["btctl"] = FakeBtctl
         p = c.post("/api/flipper", json={"action": "pair", "addr": "AA:BB:CC:DD:EE:02"}, headers=HA)
         ok(p.status_code == 200 and CFG["flipper_addr"] == "AA:BB:CC:DD:EE:02", "Koppeln: neue Adresse")
+        ok(warte(lambda: (c.get("/api/flipper?lang=de", headers=HA).get_json() or {}).get("pair", {}).get("need_pin")), "fragt nach der Zahl vom Flipper")
+        p = c.post("/api/flipper", json={"action": "pin", "pin": "12"}, headers=HA)
+        ok(p.status_code == 400 and "6 Ziffern" in str((p.get_json() or {}).get("error")), "Zahl zu kurz: 400")
+        p = c.post("/api/flipper", json={"action": "pin", "pin": "123 456"}, headers=HA)
+        ok(p.status_code == 200, "Zahl gesendet")
+        ok(warte(lambda: FLP["pair"]["ok"] is True and not FLP["pair"]["running"]), "gekoppelt (passkey)")
+        ok("agent KeyboardOnly" in FakeBtctl.befehle and "123456" in FakeBtctl.befehle and "trust AA:BB:CC:DD:EE:02" in FakeBtctl.befehle,
+           "bluetoothctl: Agent KeyboardOnly, Zahl, trust")
+        ok("123456" not in " ".join(logs), "Zahl nie im Protokoll")
         ok(warte(lambda: FLP["connected"] and FakeFlipper.alle[-1].addr == "AA:BB:CC:DD:EE:02", 8.0), "mit der neuen Adresse verbunden")
         p = c.post("/api/flipper", json={"action": "on", "on": False}, headers=HA)
         ok(p.status_code == 200 and warte(lambda: not FLP["connected"]), "ausgeschaltet: getrennt")
@@ -367,8 +448,8 @@ def main():
 
         print("8) App per USB (nachgestellte CLI)", flush=True)
         okk, msg = ns["flp_usb_install_run"]("/dev/null", fap, cli_cls=FakeCli)
-        ok(okk and FakeCli.files.get("/ext/apps/Tools/moveeye.fap") == fap, "aufgespielt und md5 gleich: " + msg)
-        ok(FakeCli.befehle[:2] == ["storage mkdir /ext/apps/Tools", "storage remove /ext/apps/Tools/moveeye.fap"], "mkdir, remove zuerst")
+        ok(okk and FakeCli.files.get("/ext/apps/Bluetooth/moveeye.fap") == fap, "aufgespielt nach /ext/apps/Bluetooth, md5 gleich: " + msg)
+        ok(FakeCli.befehle[:2] == ["storage mkdir /ext/apps/Bluetooth", "storage remove /ext/apps/Bluetooth/moveeye.fap"], "mkdir, remove zuerst")
         ok(sum(1 for b in FakeCli.befehle if "write_chunk" in b) == 3, "3 Stücke à 512 Byte")
         ok(ns["flp_usb_port"](tempfile.mkdtemp()) == "", "kein Flipper an USB -> leer")
 

@@ -4451,12 +4451,12 @@ Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fens
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/rollen_gleich_test.py`, `werkzeuge/ruhemodus_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `rest_selftest`
 
-### `639zzzzzzzzzzs_flipper.py` · 1324 Zeilen
+### `639zzzzzzzzzzs_flipper.py` · 1507 Zeilen
 «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmware), Alarm sofort (vibriert), Status alle N s, Befehle (Schutz Aus / Wachsam / Voll, Licht, Gäste erwartet, Kopf Schritt / feste Richtung), stille Meldung bei Abbruch, neu verbinden, Signalstärke; App herunterladen und per USB aufspielen.
 - Einstieg (Kopf): _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app), _flp_animal() (ANIMAL_HOOKS, 639zz), flp_handle_line(), flp_status_line(), flp_alarm(), flp_start()
 - Entscheide (Kopf): Flipper Zero als Fernbedienung und Alarm-Pager, 3 Pakete (hier Paket 1), Schutz aus per Flipper immer ohne PIN, nur mit offener App, Bluetooth: Flipper vor GoPro, Alarm ab Werk unter 2 s, Status ab Werk alle 30 s, Anwesenheit über das Signal ab Werk aus (Besitzer 12.12.2026, Fragebögen Flipper)
-- Funktionen: `_ra_639zzzzzzzzzzs_flipper`, `_flp_t`, `_flp_log`, `flp_field`, `flp_line`, `_flp_num`, `flp_dirs`, `flp_dir_of`, `_flp_faults`, `_flp_weather`, `flp_status_line`, `flp_cf_line`, `flp_dirs_line`, `_flp_light_toggle`, `flp_handle_line`, `flp_bleak`, `flp_adapter`, `_flp_loop_get`, `_flp_run`, `flp_scan`, `_flp_on_data`, `_flp_on_gone`, `flp_send`, `flp_addr`, `_flp_connect`, `_flp_close`, `_flp_lost_check`, `_flp_send_alarm`, `flp_alarm`, `flp_box_pan`, `_flp_animal`, `_flp_resend`, `flp_tick`, `flp_near`, `_flp_loop`, `_flp_alert_loop`, `flp_start`, `rest_tick`, `flp_app_file`, `flp_usb_port`, `flp_usb_install_run`, `flp_usb_install`, `flp_state`, `_flp_scan_start`, `flp_api`, `_639zzzzzzzzzzs_routes`, `_flp_tk_build_section`, `_flp_tk_panel`, `_help_flp`, `flp_selftest`
-- Klassen: `FlpBleak` (7 Methoden), `FlpCli` (5 Methoden)
+- Funktionen: `_ra_639zzzzzzzzzzs_flipper`, `_flp_t`, `_flp_log`, `flp_field`, `flp_line`, `_flp_num`, `flp_dirs`, `flp_dir_of`, `_flp_faults`, `_flp_weather`, `flp_status_line`, `flp_cf_line`, `flp_dirs_line`, `_flp_light_toggle`, `_flp_fold`, `flp_handle_line`, `flp_bleak`, `flp_adapter`, `_flp_loop_get`, `_flp_run`, `flp_scan`, `_flp_on_data`, `_flp_on_gone`, `flp_send`, `flp_addr`, `_flp_connect`, `_flp_flush_queued`, `_flp_close`, `_flp_lost_check`, `_flp_send_alarm`, `flp_alarm`, `flp_box_pan`, `_flp_animal`, `_flp_resend`, `flp_tick`, `flp_near`, `_flp_loop`, `_flp_alert_loop`, `flp_start`, `rest_tick`, `flp_app_file`, `flp_usb_port`, `flp_usb_install_run`, `flp_usb_install`, `flp_state`, `_flp_scan_start`, `_flp_pair_work`, `flp_pair_start`, `flp_pair_pin`, `flp_api`, `_639zzzzzzzzzzs_routes`, `_flp_tk_build_section`, `_flp_tk_panel`, `_help_flp`, `flp_selftest`
+- Klassen: `FlpBleak` (7 Methoden), `FlpCli` (5 Methoden), `FlpBtctl` (5 Methoden)
 - Routen: `/api/flipper (POST)`, `/api/flipper/app`
 - Einstellungen: `flipper_on`, `flipper_addr`, `flipper_status_s`, `flipper_alarm_ms`, `flipper_head_step`, `flipper_presence`, `flipper_presence_dbm`
 - überschreibt: `App._build_section` (639zzzzzzzzzz); `rest_tick` (639zzzzzzzzx)
@@ -4566,7 +4566,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `figur_immer_test.gd` – Test «Spielfigur immer schön» (Besitzer 29.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `figuren_matt_test.gd` – Test «Figuren matt» (Idee #45, 28.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `figuren_paket.py` – Figuren-Paket für den 3D-Simulator bauen (F5, 31.10.2026): Quaternius-Figuren (CC0) mit Skelett und Animationen.
+- `flipper_app_test.py` – Test der Flipper-App MoveEye (flipper/moveeye_app/) ohne Flipper und ohne Firmware-SDK – nur gcc.
+- `werkzeuge/flipper_host/` (Ordner)
 - `flipper_test.py` – Test «🐬 Flipper Zero» (MoveEye Teil 639zzzzzzzzzzs, Paket 1) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
+- `flipper_vorschau.py` – Vorschau der Flipper-App MoveEye als PNG (128 × 64 px, ×4 vergrössert, Flipper-Orange).
 - `flora_bilder.gd` – Vorher/Nachher-Bilder für «Flora und Fauna» (Idee Nr. 5, Phase 1), ohne Fenster unter Xvfb aus dem Quelltext:
 - `flora_fernbilder.gd` – Ferne-Bilder für «Flora und Fauna» Paket 1 (simulator3d/scripts/baeume.gd): baut je Art einen Baum mit genau dem Code
 - `werkzeuge/fotaq/` (Ordner)
