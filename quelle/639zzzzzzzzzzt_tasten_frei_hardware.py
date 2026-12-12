@@ -132,6 +132,8 @@ def gpio_belegt():
         x12 = False
     add(6, "Geekworm X1206 (power in)", x12); add(16, "Geekworm X1206 (charging)", x12)
     add(CFG.get("charge_led_gpio"), "Charge LED", CFG.get("charge_led_on", True), "charge_led_gpio")
+    for g, nm in ((12, "Button «Protection»"), (26, "Button «Acknowledge alarm»"), (13, "Charge LED"), (22, "Relay 1")):
+        add(g, nm + " (build plan)", False)                    # wired so in the build plan (bau.json), also when set elsewhere
     add(CFG.get("btn_gpio_protect"), "Button «Protection»", CFG.get("btn_on"), "btn_gpio_protect")
     add(CFG.get("btn_gpio_ack"), "Button «Acknowledge alarm»", CFG.get("btn_on"), "btn_gpio_ack")
     add(CFG.get("cled_tap_gpio"), "Button «Battery level»", True, "cled_tap_gpio")
@@ -148,6 +150,10 @@ def gpio_konflikte():
 
 def gpio_name_text(name, lang=None):
     """«Relay «Licht»» / «Button «Protection»» in the language (the part in «» stays when it is a name)"""
+    if name in DE:
+        return tr(name, lang)
+    if name.endswith(" (build plan)"):
+        return gpio_name_text(name[:-13], lang) + " (" + tr("build plan", lang) + ")"
     m = re.fullmatch(r"(Relay|Sensor) «(.*)»", name)
     if m:
         return tr(m.group(1), lang) + " «" + m.group(2) + "»"
@@ -613,6 +619,8 @@ _HX_XBTN = {
     "Button «Acknowledge alarm»": ("Taste «Alarm quittieren»", "Touche « Acquitter l’alarme »", "Tasto «Conferma allarme»", "Tasta «Quittar l’alarm»"),
     "Button «Battery level»": ("Taste «Akkustand»", "Touche « Niveau de batterie »", "Tasto «Livello batteria»", "Tasta «Stadi da l’accu»"),
     "Relay": ("Relais", "Relais", "Relè", "Relais"),
+    "Relay 1": ("Relais 1", "Relais 1", "Relè 1", "Relais 1"),
+    "build plan": ("Bauplan", "plan de montage", "piano di montaggio", "plan da construcziun"),
     "Sensor": ("Sensor", "Capteur", "Sensore", "Sensur"),
     _XBTN_H_ON: ("Eine zusätzliche Taste am Gerät (z. B. eine Taste einer 1×4-Tastatur): von ihrem GPIO nach GND, interner Pull-up – gleich "
                  "verdrahtet wie «Schutz». Eine 1×4-Folientastatur hat 5 Leitungen: die gemeinsame an GND, die 4 Tasten an je einen GPIO. "

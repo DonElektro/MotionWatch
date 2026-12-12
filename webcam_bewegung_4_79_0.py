@@ -278,7 +278,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_79_0.zip"
-ZD_SHA256 = "4de4a21bcdcba80c5096351475f6e410bef2580716cc2e2c48f5094edac3b603"
+ZD_SHA256 = "15a7e4ad333413b60185225e4ee3331b64b522c7dffabff6b723ba833c080a29"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -118550,6 +118550,8 @@ def gpio_belegt():
 		x12=False
 	add(6,"Geekworm X1206 (power in)",x12);add(16,"Geekworm X1206 (charging)",x12)
 	add(CFG.get("charge_led_gpio"),"Charge LED",CFG.get("charge_led_on",True),"charge_led_gpio")
+	for g,nm in((12,"Button «Protection»"),(26,"Button «Acknowledge alarm»"),(13,"Charge LED"),(22,"Relay 1")):
+		add(g,nm+" (build plan)",False)
 	add(CFG.get("btn_gpio_protect"),"Button «Protection»",CFG.get("btn_on"),"btn_gpio_protect")
 	add(CFG.get("btn_gpio_ack"),"Button «Acknowledge alarm»",CFG.get("btn_on"),"btn_gpio_ack")
 	add(CFG.get("cled_tap_gpio"),"Button «Battery level»",True,"cled_tap_gpio")
@@ -118566,6 +118568,10 @@ def gpio_konflikte():
 
 def gpio_name_text(name, lang=None):
 	""
+	if name in DE:
+		return tr(name,lang)
+	if name.endswith(" (build plan)"):
+		return gpio_name_text(name[:-13],lang)+" ("+tr("build plan",lang)+")"
 	m=re.fullmatch(r"(Relay|Sensor) «(.*)»",name)
 	if m:
 		return tr(m.group(1),lang)+" «"+m.group(2)+"»"
@@ -119017,6 +119023,8 @@ _HX_XBTN = _zd_hxk('639zzzzzzzzzzt_tasten_frei_hardware/HX_XBTN', [
 	('Button «Acknowledge alarm»', 'Taste «Alarm quittieren»'),
 	('Button «Battery level»', 'Taste «Akkustand»'),
 	('Relay', 'Relais'),
+	('Relay 1', 'Relais 1'),
+	('build plan', 'Bauplan'),
 	('Sensor', 'Sensor'),
 	(_XBTN_H_ON, 'Eine zusätzliche Taste am Gerät (z. B. eine Taste einer 1×4-Tastatur): von ihrem GPIO nach GND, interner Pull-up – gleich verdrahtet wie «Schutz». Eine 1×4-Folientastatur hat 5 Leitungen: die gemeinsame an GND, die 4 Tasten an je einen GPIO. Kurz, lang und doppelt drücken machen je, was du hier wählst; jeder Druck steht im Protokoll.'),
 	(_XBTN_H_GPIO, 'Nur freie GPIOs stehen zur Wahl: nicht I2C (2 / 3), Wärmebildkamera und SPI (7–11, 23, 24), UART (14 / 15), der Geekworm X1206 (6 / 16), die Lade-LED, die anderen Tasten, Relais, Lichter, Sensoren, PIR (5) und 1-Wire (4) des Bauplans.'),
