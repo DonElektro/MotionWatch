@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-11 21:18",
+ "generated": "2026-12-12 16:10",
  "versions": [
   {
-   "version": "4.76.0",
-   "file": "webcam_bewegung_4_76_0.py",
+   "version": "4.76.1",
+   "file": "webcam_bewegung_4_76_1.py",
    "url": "",
-   "sha256": "6cc8f0bc4264d35e3ef0f8113bb6fd5af0c6049d9c93a4d3a861b85f418aa82d",
-   "date": "2026-12-11 21:17",
-   "notes": "Rollenrechte über eine Liste statt Hüllen (Phase 2, P8e)",
-   "size": 3993218,
-   "sig": "e1a9dad8d0701b413e32c72c685843958e9dfc5bc607a020290a5db001a7510cd0760ca09e60d887fa687c89f54a2b451b41f0ccc805a659d7ac543653f7fc05",
+   "sha256": "753ef51a0f9f2033bf4c5931a203365f1f429b606b8716745bb80769440a05a2",
+   "date": "2026-12-12 16:10",
+   "notes": "GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet",
+   "size": 3993047,
+   "sig": "bfce67179b4f2b08d2e1f57ca9af802a2898e0e61ea807110147b1f3507aa5d40af830880930e56fe1ca22535a3a8f1643e03e72fb1f487530115efeea45e90a",
    "data": {
-    "file": "moveeye_daten_4_76_0.zip",
+    "file": "moveeye_daten_4_76_1.zip",
     "url": "",
-    "sha256": "cb4a65153b4a6c4008dbe19e627455738d086723c4d87f4adc87a6c740ca577a",
-    "size": 21749349,
-    "sig": "f650b1be6df001eaa228998f1a0a4df6a735b25673674bd4aa4708e45133bceddb9b23843673754e16e92b84853692160aaa4e704148f4124a73905df9662c0d"
+    "sha256": "cf96611bb4ffa1a5939b30860a2e4e728ad89ab53447faabc23d2f25f9e231dc",
+    "size": 21749389,
+    "sig": "6f96db0865b376c0168fc6468eed1adf2baa5297510669bfdc8ba763a2f33e191ccf06fdd06bd92de71aad350a70a6dc80b11a5b629ae54199fcd58e155dcc05"
    }
   },
   {
