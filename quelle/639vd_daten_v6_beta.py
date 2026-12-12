@@ -1,10 +1,4 @@
 #@ MoveEye – Teil 639vd: Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON HAND ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
-#@ Thema: gehaeuse, programm
-#@ Einstieg: GEH6_BETA (Texte, Teile, Platten, Einkauf, Montage), GEH6_PIN (Download-Pins), GEH6_GLB, GEH6_M3
-#@ Überschreibt: –
-#@ Startet: –
-#@ Tests: werkzeuge/werkstatt_klebehalter_test.py, werkzeuge/werkstatt_solo_test.py, werkzeuge/werkstatt_v6_test.py
-#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # GEH6_PIN / GEH6_GLB stehen AUSSERHALB der Zusatz-ZIP in der signierten Hauptdatei (Grösse + SHA-256 + Adresse): MoveEye
 # nimmt nur genau diese Dateien. Das Modell (2,4 MB) liegt NICHT in der Zusatz-ZIP (Ablage: das Repository soll pro Version
