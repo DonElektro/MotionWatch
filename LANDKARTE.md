@@ -598,11 +598,11 @@ System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang.
 - genutzt von: 23 Teilen
 - Themen (CI): alle (Kern)
 
-### `100_akku.py` · 628 Zeilen
+### `100_akku.py` · 666 Zeilen
 Akku / USV, Systemüberwachung.
 - Einstieg (Kopf): UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full(), UPS_READ_ERR / ups_err_text() (Platine antwortet nicht), ups_cell_kind(), ups_addr_shown()
 - Entscheide (Kopf): Akku Geekworm X1206 1S4P (Besitzer 16.11.2026); GPIO 6 / 16 gehören der Platine, MoveEye liest nur (21.11.2026); Akku-Einstellungen: Zellen-Text je Modell, Platine antwortet nicht = eigene Meldung (12.12.2026)
-- Funktionen: `cell_pct`, `ups_i2c_why`, `ups_err_text`, `ups_cell_kind`, `ups_addr_shown`, `ups_read`, `ups_read_e`, `ups_x12_gpio`, `ups_read_x12`, `ups_x12_pins`, `ups_x12_chg_off`, `ups_x12_own_block`, `ups_x12_pin_warn`, `battery_full`
+- Funktionen: `cell_pct`, `ups_i2c_why`, `ups_i2c_scan`, `ups_err_text`, `ups_cell_kind`, `ups_addr_shown`, `ups_read`, `ups_read_e`, `ups_x12_gpio`, `ups_read_x12`, `ups_x12_pins`, `ups_x12_chg_off`, `ups_x12_own_block`, `ups_x12_pin_warn`, `battery_full`
 - Klassen: `BatteryMonitor` (8 Methoden), `SysMonitor` (7 Methoden)
 - wird überschrieben von: `BatteryMonitor.ups_x12` → 639zzzzz_akku_luecken; `ups_x12_own_block` → 639zzzzz_akku_luecken (Ersatz)
 - nutzt: 420_webzugang_aufnahmen (_dev_kind, _mount_of, mem_info, rec_dir); 285_simwerte (sim_battery_tick, sim_pi_temp, simvals_tick); 141_makeover_uebungen (drill_active, drill_battery_tick); 070_hardware_servos_licht (light_pct); 090_system_fern_sichtungen (_pmic_watts); 110_netz_wlan (_run); 130_scharf_profile_modi (mode_tick); 180_ki_tierarten_helfer_tunnel (helper_tick) · +3 Teile
@@ -1495,7 +1495,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4898 Zeilen
+### `530_web_hauptseite.py` · 4899 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
@@ -3956,15 +3956,15 @@ Aufnahmeordner ab Werk 8 GB (vorher 2 GB), höchstens die Hälfte des Laufwerks;
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/aufnahme_8gb_test.py`
 
-### `639zzzzu_x1206.py` · 364 Zeilen
+### `639zzzzu_x1206.py` · 340 Zeilen
 Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Geräte GPIO 13, Taste «Schutz» GPIO 12; ältere Einstellungen behalten 6 / 16), Texte in 5 Sprachen, Selbsttest.
 - Einstieg (Kopf): _um_639zzzzu() (CFG_MIGRATIONS), _tcp_639zzzzu() (TEXT_CHOICE_HOOKS), _tcf_639zzzzu() (TEXT_CHOICE_FILTERS), x12_pins_migrate(), x12_pins_fix(), upsUi (Web)
 - Entscheide (Kopf): Akku Geekworm X1206 V2.0, UPS HAT (E) bleibt unterstützt; GPIO 6 / 16 gehören der Platine; neue Geräte Lade-LED GPIO 13, Taste «Schutz» GPIO 12 (Besitzer 16.11.2026); mit X1206 nie 6 / 16: Umzug auf 13 / 12, Zellen-Text je Modell, bis 6000 mAh, 0x42-Feld nur beim UPS HAT (A/B/C) (Besitzer 12.12.2026)
-- Funktionen: `x12_pins_migrate`, `x12_pins_fix`, `_um_639zzzzu`, `_tcp_639zzzzu`, `_tcf_639zzzzu`, `ups_i2c_scan`, `ups_i2c_diag`, `_639zzzzu_routes`, `x1206_selftest`
+- Funktionen: `x12_pins_migrate`, `x12_pins_fix`, `_um_639zzzzu`, `_tcp_639zzzzu`, `_tcf_639zzzzu`, `ups_i2c_diag`, `_639zzzzu_routes`, `x1206_selftest`
 - Routen: `/api/ups_diag (POST)`
 - Einstellungen: `charge_led_gpio`
 - trägt ein: `CFG_MIGRATIONS` ← `_um_639zzzzu`, `TEXT_CHOICE_HOOKS` ← `_tcp_639zzzzu`, `TEXT_CHOICE_FILTERS` ← `_tcf_639zzzzu`, `ROUTE_HOOKS` ← `_639zzzzu_routes`
-- nutzt: 100_akku (ups_addr_shown, ups_cell_kind, ups_read_x12, ups_x12_gpio …); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 163a_status_led (led_gpio_pins)
+- nutzt: 100_akku (ups_addr_shown, ups_cell_kind, ups_i2c_scan, ups_read_x12 …); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 163a_status_led (led_gpio_pins)
 - genutzt von: 1 Teilen
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/textpaare_gleich_test.py`, `werkzeuge/x1206_test.py` · Selbsttest `x1206_selftest`

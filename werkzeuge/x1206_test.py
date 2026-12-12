@@ -311,6 +311,10 @@ def tick_full(devs, model):
 LOG.clear()
 R["n_noans"] = tick_full({}, "x12")
 R["n_noans_log"] = [l for l in LOG if "does not answer" in l]
+BUS["dev"] = {0x40: {}}; S.pop("battery", None)
+b40 = bm_new(); b40._t = time.time(); C.update(ups_model="x12"); b40.tick()
+R["n_found40"] = dict(S.get("battery") or {}).get("ups_err")
+R["n_found40_de"] = ns["ups_err_text"](R["n_found40"], "de")
 R["n_auto_none"] = tick_full({}, "auto")
 _open0 = FakeOS.open
 def _open_nobus(self, path, flags, *a):
@@ -471,11 +475,13 @@ def main():
     n = R["n_noans"]
     ok(n.get("on") is False and (n.get("ups_err") or {}).get("why") == "noans" and (n.get("ups_err") or {}).get("addr") == "0x36"
        and len(R["n_noans_log"]) == 1, "X1206 gewählt, nichts auf 0x36: Meldung statt «Powerbank» (%s, %s)" % (n, R["n_noans_log"]))
+    ok((R["n_found40"] or {}).get("found") == "0x40" and R["n_found40_de"].endswith("Gefunden am Bus: 0x40"),
+       "nur 0x40 am Bus (wie bei Elektro): die Karte nennt es (%s)" % R["n_found40_de"])
     ok(R["n_auto_none"] == {"on": False}, "automatisch und nichts gefunden: wie bisher Powerbank (%s)" % R["n_auto_none"])
     ok((R["n_nobus"].get("ups_err") or {}).get("why") == "no_bus", "kein /dev/i2c-1: «I2C ausgeschaltet» (%s)" % R["n_nobus"])
     ok(R["n_ok"].get("src") == "ups" and "ups_err" not in R["n_ok"], "X1206 antwortet: keine Meldung")
     nt = R["n_text"]
-    ok(nt["de"].startswith("Geekworm X1206 antwortet nicht auf I2C 0x36 – I2C eingeschaltet?") and len(set(nt.values())) == 5,
+    ok(nt["de"].startswith("Geekworm X1206 antwortet nicht auf I2C 0x36 – Platine richtig aufgesteckt (Federkontakte)?") and len(set(nt.values())) == 5,
        "Meldung in 5 Sprachen: %s" % nt["de"])
     ok(R["m_x12"] == ["13", "12", 1] and R["m_x12_again"] == 1, "X1206 gewählt: GPIO 6 / 16 -> 13 / 12, einmal im Protokoll (%s)" % R["m_x12"])
     ok(R["m_e"] == ["6", "16"], "UPS HAT (E) gewählt: GPIO 6 / 16 bleiben (%s)" % R["m_e"])

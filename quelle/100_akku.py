@@ -37,7 +37,7 @@ UPS_WHY_TEXT = {
     "no_bus": "I2C is switched off (no /dev/i2c-1): switch it on in «sudo raspi-config» → Interface Options → I2C, then restart the Pi.",
     "perm": "No right to use /dev/i2c-1: the user of MoveEye must be in the group «i2c» (sudo adduser $USER i2c), then restart the Pi.",
     "busy": "Another driver holds this address (a line «dtoverlay=…» in /boot/firmware/config.txt?) – remove it, then restart the Pi.",
-    "noans": "I2C switched on? Board seated properly (pogo pins)? Restart the Pi.",
+    "noans": "Board seated properly (spring contacts)? Cells the right way round, charge briefly? Restart the Pi.",
     "implausible": "Another chip answers at this address – check the chosen model.",
 }
 
@@ -54,12 +54,41 @@ def ups_i2c_why(e, opening):
     return "noans"
 
 
+def ups_i2c_scan(bus):
+    """[addresses that answer] (UU = a driver holds it) or an error text - like «i2cdetect -r»: one byte read, nothing written
+    (4.77.1: the battery card names them when the chosen board does not answer; the diagnosis of 639zzzzu)"""
+    import fcntl
+    try:
+        fd = os.open(f"/dev/i2c-{bus}", os.O_RDWR)
+    except OSError as e:
+        return str(e)[:100]
+    out = []
+    try:
+        for a in range(0x08, 0x78):
+            try:
+                fcntl.ioctl(fd, I2C_SLAVE, a)
+            except OSError as e:
+                if getattr(e, "errno", None) == 16:
+                    out.append(f"0x{a:02X} (UU)")
+                continue
+            try:
+                os.read(fd, 1)
+                out.append(f"0x{a:02X}")
+            except OSError:
+                pass
+    finally:
+        os.close(fd)
+    return out
+
+
 def ups_err_text(err, lang=None):
     """{"board", "addr", "why"} -> «Geekworm X1206 does not answer on I2C 0x36 – I2C switched on? …» (translated)"""
     if not err:
         return ""
+    f = err.get("found")
     return (f"{err.get('board')} {tr('does not answer on I2C', lang)} {err.get('addr')} – "
-            + tr(UPS_WHY_TEXT.get(err.get("why")) or UPS_WHY_TEXT["noans"], lang))
+            + tr(UPS_WHY_TEXT.get(err.get("why")) or UPS_WHY_TEXT["noans"], lang)
+            + ("" if f is None else " " + tr("Found on the bus:", lang) + " " + (f or tr("nothing", lang))))
 
 
 def ups_cell_kind(model=None, batt=None):
@@ -277,6 +306,15 @@ class BatteryMonitor:
                 why = UPS_READ_ERR.get(model) or "noans"
                 self._ups_err = {"board": nm, "addr": ad or str(CFG["ups_addr"]), "why": why, "hint": UPS_WHY_TEXT.get(why, UPS_WHY_TEXT["noans"]),
                                  "detail": UPS_READ_ERR.get("x12_txt", "") if model == "x12" else ""}
+                if why == "noans":                       # Besitzer 12.12.2026: say what answers on bus 1 (once, then every 5 min)
+                    if time.time() - getattr(self, "_ups_scan_t", 0) > 300:
+                        self._ups_scan_t = time.time()
+                        try:
+                            sc = ups_i2c_scan(1)
+                            self._ups_found = ", ".join(sc) if isinstance(sc, list) else None
+                        except Exception:
+                            self._ups_found = None
+                    self._ups_err["found"] = getattr(self, "_ups_found", None)
                 if getattr(self, "_ups_err_logged", None) != (model, self._ups_err["why"]):
                     self._ups_err_logged = (model, self._ups_err["why"])
                     log_event("sys", ups_err_text(self._ups_err, "en") + (f" ({self._ups_err['detail']})" if self._ups_err["detail"] else ""))

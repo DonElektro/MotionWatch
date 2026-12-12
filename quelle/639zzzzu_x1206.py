@@ -90,10 +90,12 @@ _HX_UPS_ERR = {
         "Un altro driver occupa questo indirizzo (una riga «dtoverlay=…» in /boot/firmware/config.txt?) – toglierla, poi riavviare il Pi.",
         "In auter driver occupa questa adressa (ina lingia «dtoverlay=…» en /boot/firmware/config.txt?) – la allontanar, lura reaviar il Pi."),
     UPS_WHY_TEXT["noans"]: (
-        "I2C eingeschaltet? Platine richtig aufgesteckt (Pogo-Pins)? Pi neu starten.",
-        "I2C activé ? Carte bien en place (broches pogo) ? Redémarrer le Pi.",
-        "I2C attivato? Scheda inserita bene (pin pogo)? Riavviare il Pi.",
-        "I2C activà? Platina plazzada endretg (pins pogo)? Reaviar il Pi."),
+        "Platine richtig aufgesteckt (Federkontakte)? Akkus richtig herum, kurz laden? Pi neu starten.",
+        "Carte bien en place (contacts à ressort) ? Accus dans le bon sens, charger un peu ? Redémarrer le Pi.",
+        "Scheda inserita bene (contatti a molla)? Batterie nel verso giusto, caricare un po’? Riavviare il Pi.",
+        "Platina plazzada endretg (contacts a resort)? Accus en la dretga direcziun, chargiar curt? Reaviar il Pi."),
+    "Found on the bus:": ("Gefunden am Bus:", "Trouvé sur le bus :", "Trovato sul bus:", "Chattà sin il bus:"),
+    "nothing": ("nichts", "rien", "niente", "nagut"),
     UPS_WHY_TEXT["implausible"]: (
         "An dieser Adresse antwortet ein anderer Chip – das gewählte Modell prüfen.",
         "Une autre puce répond à cette adresse – vérifier le modèle choisi.",
@@ -179,32 +181,6 @@ TEXT_CHOICE_FILTERS.append(_tcf_639zzzzu)
 # ---- 4.77.1: I2C diagnosis for the battery card («🔎 Check I2C», Besitzer 12.12.2026 20:08: I2C on, still «Aus»): which buses
 # and addresses answer (like «i2cdetect -r»: one read byte, nothing written), what reading 0x36 gives (error text), GPIO 6 / 16,
 # the settings - so it can be seen on the phone. Only the administrator (POST /api/ups_diag, not in VIEW_POST / PERM_POST).
-def ups_i2c_scan(bus):
-    """[addresses that answer] (UU = a driver holds it) or an error text"""
-    import fcntl
-    try:
-        fd = os.open(f"/dev/i2c-{bus}", os.O_RDWR)
-    except OSError as e:
-        return str(e)[:100]
-    out = []
-    try:
-        for a in range(0x08, 0x78):
-            try:
-                fcntl.ioctl(fd, I2C_SLAVE, a)
-            except OSError as e:
-                if getattr(e, "errno", None) == 16:
-                    out.append(f"0x{a:02X} (UU)")
-                continue
-            try:
-                os.read(fd, 1)
-                out.append(f"0x{a:02X}")
-            except OSError:
-                pass
-    finally:
-        os.close(fd)
-    return out
-
-
 def ups_i2c_diag(lang=None):
     """lines for the battery card"""
     L = []
@@ -292,7 +268,7 @@ setInterval(upsDiagBtn, 2000);
 </body>"""
 WEB_PAGE = WEB_PAGE.replace("</body>", UPS_UI_JS % json.dumps({_k: DE.get(_k, _k) for _k in (
     "UPS battery: one cell (mAh)", "UPS battery: one 21700 cell (mAh)", "UPS battery: one 18650 cell (mAh)", "does not answer on I2C",
-    "🔎 Check I2C", "Checking …")
+    "🔎 Check I2C", "Checking …", "Found on the bus:", "nothing")
     + tuple(UPS_WHY_TEXT.values())}, ensure_ascii=False), 1)
 
 

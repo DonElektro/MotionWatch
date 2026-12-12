@@ -1326,8 +1326,9 @@ function paintExtras(s) {
 }
 // 4.77.1: the chosen battery board does not answer (100 ups_err: board, addr, hint) - instead of «enter the powerbank»
 function upsErrText(e) {
-  return (e.board || "") + " " + t("does not answer on I2C") + " " + (e.addr || "") + " – " + t(e.hint || "I2C switched on? Board seated properly (pogo pins)? Restart the Pi.")
-    + (e.detail ? " (" + e.detail + ")" : "");
+  return (e.board || "") + " " + t("does not answer on I2C") + " " + (e.addr || "") + " – " + t(e.hint || "Board seated properly (spring contacts)? Cells the right way round, charge briefly? Restart the Pi.")
+    + (e.found == null ? "" : " " + t("Found on the bus:") + " " + (e.found || t("nothing")))
+    + (e.detail && e.why !== "noans" ? " (" + e.detail + ")" : "");
 }
 async function repSend() { const r = await post("/api/report/send", {lang: LANG}); toast(r.ok ? t("Night report sent") : t("Not sent – push messages are not set up")); refresh(); }
 async function guestAct(a) {
