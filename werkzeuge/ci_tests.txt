@@ -87,6 +87,7 @@ kern | 15 | - | programm,web | python3 werkzeuge/web_rauchtest.py --browser | We
 kern | 8 | - | web | python3 werkzeuge/sprachen_tour_test.py | Sprachen-Rundgang (Französisch, Italienisch, Rätoromanisch: die Seiten im Browser, keine englisch gebliebenen Texte)
 kern | 8 | - | web,rucksack | python3 werkzeuge/rucksack_test.py | «Digitaler Rucksack» statt «Datentausch» (5 Sprachen am Handy: neuer Name an jeder Stelle, kein alter Name sichtbar, Platz, alte Adressen gehen; Dokumente)
 kern | 4 | - | web | python3 werkzeuge/kopf_chip_test.py | Kopf-Chip «N Hinweise» statt «alles ok», wenn etwas gemeldet wird
+kern | 4 | - | web | python3 werkzeuge/kopf_scroll_test.py | Kopf fährt beim Scrollen als Ganzes weg und beim kleinsten Hochscrollen zurück (Handy, PC, Bewegung reduzieren)
 kern | 4 | - | web,update | python3 werkzeuge/werkskopie_test.py | Werkseinstellungen - Liste der Kopien mit Datum
 kern | 8 | - | programm,web | python3 werkzeuge/deutsch_luecken_test.py | Deutsche Lücken (keine englischen Texte im deutschen Web, /messages übersetzt)
 

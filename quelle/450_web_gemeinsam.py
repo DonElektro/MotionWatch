@@ -155,7 +155,6 @@ header .badge{min-height:30px}
   header:has(.chips)>.subnav{grid-column:2/4;grid-row:3}
   .chips{grid-column:2/4;grid-row:2;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}.chips>.badge{flex:none}
-  body.hdr-small header:has(.chips){row-gap:4px}
 }
 @media(min-width:761px) and (max-width:1099px){
   /* narrow tablet: tabs in their own line over the full width, badges below */
