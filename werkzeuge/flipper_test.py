@@ -264,6 +264,15 @@ def main():
         kinds = [ln.split("|")[0] for _t, ln in f.lines[n0:n0 + 3]]
         ok(kinds == ["CF", "DIRS", "ST"], "GET -> CF, DIRS, ST: %s" % kinds)
         ok(f.typ("CF")[-1] == "CF|30|1500" and f.typ("DIRS")[-1] == "DIRS|Zelt,Feuer", "CF|30|1500, DIRS|Zelt,Feuer")
+        # 4.78.2: the first HI|… came before MoveEye listened (lost) - the app's PING counts as greeting
+        FLP["hi"], FLP["app"] = False, ""
+        n1 = len(f.lines)
+        f.tx("PING")
+        ok(warte(lambda: FLP["hi"] and len(f.lines) > n1), "HI verloren: PING zählt als Gruss")
+        ok([ln for _t, ln in f.lines[n1:]][:1] == ["PONG"], "… und bekommt PONG: %s" % [ln for _t, ln in f.lines[n1:]][:2])
+        ok("antwortet nicht" not in ns["flp_state"]("de")["line"], "Anzeige nicht mehr «antwortet nicht»: %s" % ns["flp_state"]("de")["line"])
+        f.tx("HI|0.1.0")
+        ok(warte(lambda: FLP["app"] == "0.1.0"), "späteres HI|0.1.0 -> App 0.1.0")
         FakeFlipper.auto_hi = True
 
         print("3) Alarm", flush=True)
