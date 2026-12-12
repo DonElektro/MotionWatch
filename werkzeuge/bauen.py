@@ -6,7 +6,7 @@ Der Pi, die Update-Funktion und die Signatur arbeiten weiter mit dieser einen Da
   python3 werkzeuge/bauen.py                       # baut die Datei der aktuellen Version (APP_VERSION in quelle/010_grundlagen.py)
   python3 werkzeuge/bauen.py --pruefen             # nur vergleichen: passt die Datei im Repository zu quelle/? (GitHub-Prüfung)
                                                    # Beide prüfen auch: keine Funktion / Klasse in zwei Teilen (doppelte())
-  python3 werkzeuge/bauen.py --neue-version "Text" # nächste Version (X.Y.Z+1): Nummer an allen Stellen, Zeile in der
+  python3 werkzeuge/bauen.py --neue-version "Text" --stufe fehler # nächste Version (X.Y.Z+1; ohne --stufe/--version: Abbruch): Nummer an allen Stellen, Zeile in der
                                                    #   Änderungsliste, Simulator-Version aus simulator3d/version.json, bauen
   python3 werkzeuge/bauen.py --neue-version "Text" --version 2.96.0     # eine bestimmte Nummer
   python3 werkzeuge/bauen.py --neue-version "Text" --stufe funktion      # ab 3.0.0: neue Funktion X.Y+1.0 (fehler = X.Y.Z+1,
@@ -1364,8 +1364,8 @@ def main():
     ap.add_argument("--pruefen", action="store_true", help="nur prüfen, ob die Datei im Repository zu quelle/ passt")
     ap.add_argument("--neue-version", metavar="TEXT", default=None, help="nächste Version mit dieser Zeile in der Änderungsliste")
     ap.add_argument("--version", default="", help="mit --neue-version: diese Nummer statt X.Y.Z+1")
-    ap.add_argument("--stufe", choices=("fehler", "funktion", "gross"), default="fehler",
-                    help="mit --neue-version: fehler = X.Y.Z+1 (Standard), funktion = X.Y+1.0, gross = X+1.0.0")
+    ap.add_argument("--stufe", choices=("fehler", "funktion", "gross"), default=None,
+                    help="mit --neue-version: fehler = X.Y.Z+1, funktion = X.Y+1.0, gross = X+1.0.0 (ab 12.12.2026 Pflicht ohne --version)")
     ap.add_argument("--groessen", action="store_true", help="was braucht am meisten Platz?")
     ap.add_argument("--signieren", metavar="SCHLUESSEL", default="", help="versions.json schreiben und signieren, Selbsttest")
     ap.add_argument("--nur-signieren", metavar="SCHLUESSEL", default="",
@@ -1428,10 +1428,15 @@ def main():
         return 0
     if not schutz_veraendert("--neue-version" if a.neue_version is not None else "--signieren" if a.signieren else "Bau"):
         return 1                                           # every way that writes (P2): not only --neue-version
+    if a.neue_version is not None and not a.version and not a.stufe:   # 12.12.2026: no silent default (a helper got X.Y.Z+1 instead of X.Y+1.0)
+        alt = version()
+        print("ABBRUCH: --neue-version braucht --stufe fehler|funktion|gross oder --version X.Y.Z (jetzt %s: fehler = %s, "
+              "funktion = %s, gross = %s). Nichts geschrieben." % (alt, naechste(alt, "fehler"), naechste(alt, "funktion"), naechste(alt, "gross")))
+        return 1
     if a.neue_version is not None:
         if not groesse_pruefen(zusammensetzen_klein("")[0]):   # vor dem Hochzählen: nichts ändern, wenn es zu gross wird
             return 1
-        alt, neu = neue_version(a.neue_version, a.version, a.stufe)
+        alt, neu = neue_version(a.neue_version, a.version, a.stufe or "fehler")
         print("Version %s → %s" % (alt, neu))
         fa, fn = dateiname(alt), dateiname(neu)
         brucke = alt in ("3.0.2", "3.80.0")              # Brücke + Referenz (versionen.py BRUECKE, REFERENZ): never removed

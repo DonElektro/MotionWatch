@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-12 16:10",
+ "generated": "2026-12-12 19:47",
  "versions": [
+  {
+   "version": "4.77.0",
+   "file": "webcam_bewegung_4_77_0.py",
+   "url": "",
+   "sha256": "2ba17e21d4148a595361c4c8148ea9f5f5980fd9b2db7c383e49fa20e762bf14",
+   "date": "2026-12-12 19:47",
+   "notes": "Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel",
+   "size": 3992986,
+   "sig": "4a2945402b2b338f1cd5ad5105583345b44937d4e4a53c98a48a90a879bddf65541b9e383e9e7f2968328d7084aead6e0f326028b8ebf55bfa531fb5d025af0f",
+   "data": {
+    "file": "moveeye_daten_4_77_0.zip",
+    "url": "",
+    "sha256": "a0484e299f9007544422dcd465355a1001107e5c09fa7cad3b9e9e99cdae79fd",
+    "size": 21755179,
+    "sig": "40a1b8fc00ac135a8379e38c73d37916837910abdae55375e8495de226d0a36c92246073796e6c9f3ded98eccffad050adb69091893b59e699be8ff1491c5e03"
+   }
+  },
   {
    "version": "4.76.1",
    "file": "webcam_bewegung_4_76_1.py",

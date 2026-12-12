@@ -397,6 +397,8 @@ OV_JS = OV_JS.replace("/*ZAEHLT*/", ZAEHLT_JS, 1)
 
 
 HALTER = {}
+DOWNLOADS = []                     # Adressen, die im Browser als Download begannen (Halter-Seite, siehe neuer_reiter)
+DOWNLOAD_ERST_IM_BROWSER = "Download erst im Browser"
 
 
 def neuer_reiter(ctx, url, warten=900):
@@ -405,6 +407,9 @@ def neuer_reiter(ctx, url, warten=900):
     h = HALTER.get(id(ctx))
     if h is None or h.is_closed():
         h = HALTER[id(ctx)] = ctx.new_page()
+        # Chromium meldet einen Download, der in einem window.open-Reiter beginnt, an der ÖFFNENDEN Seite (Halter); der neue
+        # Reiter bleibt leer (Adresse "") und kommt nie zu «domcontentloaded» - ohne das hier: 30 s Zeitüberschreitung
+        h.on("download", lambda d: DOWNLOADS.append(d.url))
         h.goto(url.split("/", 3)[0] + "//" + url.split("/", 3)[2] + "/manifest.webmanifest?_roh=1")
     # a tab of an earlier address that came too late (e.g. /sim/simulator3d.zip after its 30 s, a download that closes itself)
     # would otherwise be taken by expect_page as THIS address - and be gone at the click (CI red 11.12.2026 on /info)
@@ -415,11 +420,24 @@ def neuer_reiter(ctx, url, warten=900):
             except Exception:
                 pass
     pg = None
+    del DOWNLOADS[:]
     try:
         with ctx.expect_page(timeout=30000) as pi:
             h.evaluate("u => { window.open(u, '_blank', 'noopener'); }", url)
         pg = pi.value
-        pg.wait_for_load_state("domcontentloaded", timeout=30000)
+        # Seite geladen ODER Download begonnen (z. B. /sim/simulator3d.zip: beim Durchgang der Adressen noch die Warteseite
+        # «Der Pi bereitet den Download vor», jetzt fertig = Download); beides höchstens 30 s
+        ende = time.time() + 30
+        while True:
+            if url in DOWNLOADS:
+                pg.close()
+                return ctx.new_page(), DOWNLOAD_ERST_IM_BROWSER
+            try:
+                pg.wait_for_load_state("domcontentloaded", timeout=500)
+                break
+            except Exception:
+                if time.time() > ende:
+                    raise
     except Exception as e:
         if pg is not None and not pg.is_closed():           # the tab that did not load must not stay open behind the next one
             try:
@@ -466,6 +484,16 @@ def browser_pruefen(base, seiten, proben, fehler, warn, zeigen):
                              http_credentials={"username": "admin", "password": PASSWORT})
         for pfad in seiten + [p for p in proben if p not in seiten]:
             pg, err = neuer_reiter(ctx, base + pfad, 1200 if pfad in seiten else 600)
+            if err == DOWNLOAD_ERST_IM_BROWSER:
+                # beim Durchgang der Adressen war es noch HTML (Warteseite), jetzt ein Download: nur gültig, wenn der Server die
+                # Adresse jetzt wirklich als Download (attachment) liefert - sonst ist es ein Fehler, keine Ausrede
+                st, ct, cd, _b = als_seite(base + pfad, 30)
+                if not (cd.lower().startswith("attachment") or not zeigbar(ct)):
+                    fehler.append("%s: der Browser lädt herunter, der Server liefert aber keinen Download (%s %s %s)" % (pfad, st, ct, cd))
+                elif zeigen:
+                    print("  %-52s download (erst im Browser fertig: %s)" % (pfad[:52], cd[:60]), flush=True)
+                pg.close()
+                continue
             if err:
                 if "Download is starting" not in err:
                     warn.append("%s: %s" % (pfad, err))

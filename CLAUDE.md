@@ -37,7 +37,7 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
   `landkarte.py --koepfe NNN NNN`); fehlende Felder = WARNUNG, genannte Tests müssen existieren (`landkarte_test.py`). Ändert sich ein
   Name in einem Ablauf: `ABLAEUFE` in `werkzeuge/landkarte.py` nachführen. Übersetzungen registrieren mit `hx_register(_HX_…)` (Teil 560),
   Programmtext aus der ZIP mit `zd_exec` (Teil 012) – keine eigenen Kopien.
-- Jede Änderung = **neue Version und neue Datei** (Nummern-Regeln: Abschnitt «Versionierung», drei Spuren): `python3 werkzeuge/bauen.py --neue-version "Was neu ist"` erhöht die MoveEye-Nummer an
+- Jede Änderung = **neue Version und neue Datei** (Nummern-Regeln: Abschnitt «Versionierung», drei Spuren): `python3 werkzeuge/bauen.py --neue-version "Was neu ist" --stufe fehler|funktion` (oder `--version X.Y.Z`; ohne eines davon bricht es ab, ab 12.12.2026) erhöht die MoveEye-Nummer an
   allen Stellen (`APP_VERSION`, Fenstertitel, `{tr('Build')}`, Dateiname in der Hilfe), schreibt die Zeile in die Änderungsliste
   (`quelle/000_kopf_aenderungen.py`), übernimmt den Simulator aus `simulator3d/version.json` als eingebetteten Rückfall, baut die
   Datei und entfernt die ältere Datei derselben Hauptversion. `--version X.Y.Z` für eine bestimmte Nummer.
@@ -315,7 +315,7 @@ Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf mai
 - `hp-test/*`-Zweige werden **nie gemergt** (auch `hp_test.txt` nicht in den Arbeitszweig übernehmen); der Integrator
   löscht sie danach (`git push origin --delete hp-test/<name>`). **Ab 22.11.2026 automatisch:** Workflow «Zweige aufräumen» (`aufraeumen.yml`) löscht jede Nacht
   `hp-test/*`-Zweige ohne laufenden Lauf, deren letzter Commit älter als 6 h ist; von Hand (Actions → «Zweige aufräumen» →
-  «Run workflow») auch `auftrag-*`, mit Alter in Stunden und «nur anzeigen». Grün auf dem HP ersetzt nicht das CI auf GitHub.
+  «Run workflow») auch `auftrag-*` und – angehakt – erledigte `einsendung/*` (nur mit `eingang/erledigt/<name>` auf main, 12.12.2026), mit Alter in Stunden und «nur anzeigen». Grün auf dem HP ersetzt nicht das CI auf GitHub.
 
 ## Eingang (Einsendungen des Besitzers, ab 05.12.2026)
 

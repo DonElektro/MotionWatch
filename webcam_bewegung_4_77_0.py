@@ -23,7 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.77.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
+  * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
   * 4.76.1: GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet
   * 4.76.0: Rollenrechte über eine Liste statt Hüllen (Phase 2, P8e)
   * 4.75.0: Auswahl-Paare der Text-Einstellungen über eine Liste statt Hüllen (Phase 2, P8d)
@@ -280,7 +280,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_77_0.zip"
-ZD_SHA256 = "6750974ad26b4d4a218f10a4e7ccc1dd89aab279788c2d86e108049c29091703"
+ZD_SHA256 = "a0484e299f9007544422dcd465355a1001107e5c09fa7cad3b9e9e99cdae79fd"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -59377,7 +59377,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 400
+INFO_PARTS = 399
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -70422,6 +70422,8 @@ _HX_MWB = _zd('639o_bedienleiste/HX_MWB', _zd_hx_en((
 	'Groups only',
 	'1 problem',
 	'{n} problems',
+	'Status: all ok',
+	'Show all values',
 	'Status – tap: show all values',
 )))
 hx_register(_HX_MWB)
@@ -70485,6 +70487,8 @@ PAGE_FILTERS.append(_pf_mwb)
 
 
 _mwb_selftest = _zd_fn('639o_bedienleiste/_mwb_selftest()')
+
+
 
 
 
@@ -82498,29 +82502,6 @@ def obj_push_text(kind, key="", zone="", lang=None):
 
 
 PUSH_CLASS.update({"obj_animal": "animal", "obj_vehicle": "other", "obj_thing": "other", "obj_gone": None})
-
-
-
-
-ANIMAL_HOOKS = []
-
-
-def animal_hooks_call(key, title, box, pw, ph):
-	if not ANIMAL_HOOKS or not is_armed():
-		return 0
-	try:
-		if globals().get("gl_active")and gl_active():
-			return 0
-	except Exception:
-		pass
-	n=0
-	for fn in list(ANIMAL_HOOKS):
-		try:
-			fn(key,title,box,pw,ph)
-			n+=1
-		except Exception as e:
-			log_event("sys",f"Animal hook {getattr(fn, '__name__', fn)}: {e}"[:160])
-	return n
 _PROF_PUSH_T = {}
 
 
@@ -83166,7 +83147,6 @@ def prof_frame(w, small, full, ai_objs, person_boxes, pw, ph, t0):
 		if pol=="report":
 			obj_push("obj_animal",ic,title,datetime.now().strftime("%H:%M")+f" · {tr('AI')} {int(o[4] * 100)} %",
 					 _obj_jpg(full,o,pw,ph),gap_key=("animal",k,zone))
-			animal_hooks_call(k,title,o,pw,ph)
 	for vt,o in VEHICLE_WATCH.feed(t0,vs):
 		pol=veh_policy(vt)
 		if pol=="ignore":
@@ -118185,159 +118165,6 @@ rest_selftest = _zd_fn('639zzzzzzzzzzr_ruhemodus/rest_selftest()')
 
 
 SELFTEST_EXTRA.append(("Rest mode: duration, automatic with a Pi task, protection on ends it (639zzzzzzzzzzr)", rest_selftest))
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-FLP_SECTION = "Flipper Zero"
-FLP_DEF = {"flipper_on": False, "flipper_addr": "", "flipper_status_s": 30.0, "flipper_alarm_ms": 1500.0, "flipper_head_step": 5.0,
-		   "flipper_presence": False, "flipper_presence_dbm": -70.0}
-for _k, _v in FLP_DEF.items():
-	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
-USER_SETTINGS_DENY.update(FLP_DEF); APPKEY_DENY_KEYS.update(FLP_DEF); LOCK_DENY_KEYS.update(FLP_DEF)
-FLP_PATHS = ("/api/flipper", "/api/flipper/app")
-APPKEY_DENY_PATHS.update(FLP_PATHS)
-LOCK_DENY_PATHS.update(FLP_PATHS)
-
-TOGGLES.extend([
-	(FLP_SECTION, "flipper_on", "Use the Flipper Zero (remote control and alarm pager)"),
-	(FLP_SECTION, "flipper_presence", "Presence by the Bluetooth signal (Flipper near = you are there; package 1: only shown)"),
-])
-SLIDERS.extend([
-	(FLP_SECTION, "flipper_status_s", "Flipper: status every (s)", 5, 300, 5),
-	(FLP_SECTION, "flipper_alarm_ms", "Flipper: alarm there within (ms)", 500, 5000, 100),
-	(FLP_SECTION, "flipper_head_step", "Flipper: head step (%)", 1, 20, 1),
-	(FLP_SECTION, "flipper_presence_dbm", "Flipper: near from signal (dBm)", -100, -30, 5),
-])
-TEXTS.append((FLP_SECTION, "flipper_addr", "Flipper: Bluetooth address (filled in when pairing)", "str", None))
-SECTIONS.append(FLP_SECTION)
-SECTIONS_OWN_CONTENT.add(FLP_SECTION)
-MENU_TITLES.setdefault(FLP_SECTION, FLP_SECTION)
-TK_SUB_ICONS[FLP_SECTION] = "🐬"
-SIMPLE_SECTIONS.add(FLP_SECTION)
-for _g in TK_GROUPS:
-	if _g[0]=="extras"and FLP_SECTION not in _g[2]:
-		_g[2].append(FLP_SECTION)
-
-
-_HX_FLP = _zd('639zzzzzzzzzzs_flipper/HX_FLP', _zd_hx_en((
-	'Flipper Zero',
-	'Use the Flipper Zero (remote control and alarm pager)',
-	'Presence by the Bluetooth signal (Flipper near = you are there; package 1: only shown)',
-	'Flipper: status every (s)',
-	'Flipper: alarm there within (ms)',
-	'Flipper: head step (%)',
-	'Flipper: near from signal (dBm)',
-	'Flipper: Bluetooth address (filled in when pairing)',
-	'flp-what',
-	'flp-guide',
-	'Type the 6-digit number shown on the Flipper',
-	'Send number',
-	'pairing …',
-	'Paired – MoveEye connects now.',
-	'Pairing failed – app open? Try again.',
-	'the number has 6 digits',
-	'not paired - press «Pair» and type the number from the Flipper',
-	'bluetoothctl is missing (sudo apt install bluez)',
-	'flp-usb',
-	'flp-nopin',
-	'Search',
-	'searching …',
-	'Pair',
-	'Forget',
-	'Reconnect',
-	'Connected',
-	'not connected',
-	'connecting …',
-	'switched off',
-	'no Flipper paired yet',
-	'Signal',
-	'near',
-	'far',
-	'App on the Flipper',
-	'Last alarm on the Flipper after',
-	'Download the app (.fap)',
-	'Install the app by USB',
-	'The app is not there yet – it comes with a later update.',
-	'No Flipper on USB – plug it in with the cable (qFlipper closed).',
-	'installing …',
-	'App installed on the Flipper (Apps → Bluetooth → MoveEye)',
-	'USB install failed – try again (qFlipper closed?)',
-	'bleak missing - install it',
-	'Install «bleak»',
-	'no Bluetooth adapter',
-	'Flipper not found - is the app MoveEye open on it?',
-	'the Flipper has no MoveEye serial service - open the app',
-	'invalid address',
-	'Only for the administrator',
-	'unknown action',
-	'Flipper Zero: connection lost – MoveEye reconnects by itself.',
-	'Flipper lost',
-	'Person',
-	'Warm body',
-	'Movement',
-	'Noise',
-	'Change at the place',
-	'left',
-	'right',
-	'ahead',
-	'Storm',
-)))
-hx_register(_HX_FLP)
-_FLP_EN = {"flp-what": "The Flipper Zero as remote control and alarm pager: it vibrates at once at an alarm, shows the state, switches the "
-					   "protection, the light and «Guests expected» and turns the head. Only with the app «MoveEye» open on the Flipper.",
-		   "flp-guide": "On the Flipper: Apps → Bluetooth → open MoveEye, then «Search» here, choose the Flipper and «Pair». At the first "
-						"pairing the Flipper shows a 6-digit number – type it here once (the firmware asks for it), never again.",
-		   "flp-usb": "App by USB: plug the Flipper into the Pi with the USB cable (qFlipper closed), then «Install the app by USB».",
-		   "flp-nopin": "Protection «Off» works on the Flipper without a PIN (your decision) – that is why only the administrator pairs it."}
-
-
-
-def _ra_639zzzzzzzzzzs_flipper(role, path, method, d, perms=None):
-	if role!="admin"and(path in FLP_PATHS or str(path or "").startswith("/api/flipper/")):
-		return False
-	return ROLE_NEXT
-
-
-ROLE_HOOKS.append(_ra_639zzzzzzzzzzs_flipper)
-
-FLIPPER_PY = _zd('639zzzzzzzzzzs_flipper/FLIPPER_PY', "")
-zd_exec(FLIPPER_PY, "639zzzzzzzzzzs_flipper.py")
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

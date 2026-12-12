@@ -919,7 +919,8 @@ CK_HEAD_JS = """<style>#b-ck{align-items:center;gap:5px;white-space:nowrap}#b-ck
   body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck:not([hidden]):not(.vh){display:inline-flex!important;min-height:44px;box-sizing:border-box;border-radius:14px;
     padding:0 .45rem;gap:3px;font-size:.75rem}
   body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck .ck-mb{width:16px}}
-@media(max-width:430px){body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck .ck-n{display:none}}   /* narrow phone, one status line: 💰 + bar, the summary keeps its room */</style>
+@media(max-width:430px){body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck{padding:0 .4rem;gap:2px}
+  body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck .ck-mb{width:12px}}   /* narrow phone: 4.77 (owner 12.12.2026) «💰 22 %» with the number, a shorter bar */</style>
 <script>
 (function () {
   try { Object.assign(I18N.de, /*CKHDE*/{}); } catch (e) {}
