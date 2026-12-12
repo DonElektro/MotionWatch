@@ -363,6 +363,22 @@ ok(wait(lambda: d["akku"] == 87, 5), "Akku 87 %% (Status 70) – %s" % d["akku"]
 g = ns["GOPRO"][did]
 ok(g["weg"] == "ble" and g["modell"] == "hero12" and g["spec"] in ns["CFG"]["extra_cams"], "bei G1 als GoPro (Zusatzkamera) angelegt: %s" % {k: g[k] for k in ("name", "modell", "weg", "spec")})
 ok(ns["gopro_status"](did)["akku"] == 87, "G1 gopro_status: Akku 87")
+# race (4.76.1): the camera thread looks up the device just before gpb_pair stores it - _gpb_dev must never overwrite it
+class _SpaetDict(dict):
+    def get(self, k, *a):                       # «not there yet» for the lookup, but gpb_pair stores it right after
+        v = dict.get(self, k, *a)
+        if k == did and v is not None and not getattr(self, "_einmal", False):
+            self._einmal = True
+            return None
+        return v
+_alt = G["dev"]
+G["dev"] = _SpaetDict(_alt)
+try:
+    d2 = ns["_gpb_dev"](did)
+    ok(d2 is d and G["dev"][did] is d and d["rec"].get("addr") == cam.addr,
+       "Wettlauf Kamera-Thread / Koppeln: Kopplung bleibt (%s)" % ("gleich" if G["dev"][did] is d else "ÜBERSCHRIEBEN"))
+finally:
+    G["dev"] = _alt
 # a GoPro added on /gopro first, paired later
 ok2, err2, g2 = ns["gopro_add"]("Zweite", "hero10", "ble")
 st = ns["gpb_state"]("de")

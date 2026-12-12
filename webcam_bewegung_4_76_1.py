@@ -23,6 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.76.1: GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet
   * 4.76.0: Rollenrechte über eine Liste statt Hüllen (Phase 2, P8e)
   * 4.75.0: Auswahl-Paare der Text-Einstellungen über eine Liste statt Hüllen (Phase 2, P8d)
   * 4.74.0: Umzüge alter Einstellungen über eine Liste statt Hüllen (Phase 2, P8c)
@@ -69,9 +70,6 @@ Features
     v6-Bestellliste (Hohlstecker statt GX16, 3 Taster, RGB-Lade-LED, ASA/TPU, Lüfter); Bausatz mit v6-Druckdaten
   * 4.50.0: Übergaben sicherer: Pi-Aufträge starten nur von erlaubten Absendern (sonst «Herkunft unbekannt – trotzdem starten» +
     Push); Einstellung «Erlaubte Absender»
-  * 4.49.0: Chat mit Claude: Bilder und Videos direkt im Chat (Rucksack, Ordner Claude, Aufnahmen, Kamera), Fragebogen-Karte mit
-    Auswahl, Los und Schlussfrage; Roboter: zeigt Bilder und stellt Fragen, Antwort per Stimme oder Antippen; Guthaben-Balken im
-    Chat und in der Statusleiste
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -80,10 +78,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_76_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_76_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_76_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_76_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_76_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_76_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -130,7 +128,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.76.0"
+APP_VERSION = "4.76.1"
 
 
 def default_data_dir():
@@ -282,8 +280,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_76_0.zip"
-ZD_SHA256 = "cb4a65153b4a6c4008dbe19e627455738d086723c4d87f4adc87a6c740ca577a"
+ZD_FILE = "moveeye_daten_4_76_1.zip"
+ZD_SHA256 = "cf96611bb4ffa1a5939b30860a2e4e728ad89ab53447faabc23d2f25f9e231dc"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51841,7 +51839,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.76.0")
+		self.root.title("MoveEye 4.76.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52228,7 +52226,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.76.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.76.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")

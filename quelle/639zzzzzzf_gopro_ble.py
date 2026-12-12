@@ -513,7 +513,7 @@ def _gpb_dev(i, paired=True):
         g = gopro_dev(i) if GPB_ID_RE.match(i) else None
         if not g or g.get("weg") != "ble":
             raise GpbError("unknown device")
-        d = GPB["dev"][i] = _gpb_new({})
+        d = GPB["dev"].setdefault(i, _gpb_new({}))   # never overwrite a device that gpb_pair stored in the meantime (camera thread race)
     if paired and not d["rec"].get("addr"):
         raise GpbError("not paired yet - search and pair first")
     return d
