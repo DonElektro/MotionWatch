@@ -99,10 +99,18 @@ und dass kein Bildschirm über 128 × 64 hinausragt.
 - **Schutz «Aus» ohne PIN** (Besitzer «Immer ohne PIN»).
 - **Abbruch:** nach 20 s ohne Verbindung eine stille Meldung aufs Handy (höchstens alle 15 Min.), MoveEye verbindet von selbst neu
   (3 / 5 / 15 / 30 / 60 s).
-- **App aufspielen:** `flipper/dist/moveeye.fap` (oder `~/.config/motionwatch/flipper/moveeye.fap`) – Download auf der Seite
+- **App aufspielen:** die App kommt **mit MoveEye** (ab 4.78.1): `werkzeuge/bauen.py` bettet `flipper/dist/moveeye.fap` als
+  `FLIPPER_FAP_B64` in `quelle/639zzzzzzzzzzs_flipper_fap.py` ein, der Text landet in der Zusatz-ZIP (über `ZD_SHA256` durch die
+  Signatur der Hauptdatei gedeckt; Grösse + SHA-256 prüft MoveEye nochmals). `bauen.py --pruefen` meldet «UNTERSCHIED», wenn
+  die .fap neuer ist als der eingebettete Stand. Nur ohne Zusatzdaten nimmt MoveEye eine lokale Datei (`flipper/dist/` neben dem
+  Programm oder `~/.config/motionwatch/flipper/moveeye.fap`), nie etwas aus dem Netz. Download auf der Seite
   oder «App per USB aufspielen» nach `/ext/apps/Bluetooth/moveeye.fap` (Flipper-CLI: `storage mkdir`, `remove`, `write_chunk`,
   `md5` zum Prüfen; qFlipper muss zu sein).
 - **Signal:** alle 10 s dBm der Verbindung (`btmgmt conn-info`, sonst `hcitool rssi`); «Anwesenheit über das Signal» ab Werk aus,
   in Paket 1 nur Anzeige «nah / fern».
+- **Anzeige (ab 4.78.1):** «Verbunden · gekoppelt ✓ · App 0.1.0» erst, wenn die App `HI|…` geschickt hat; Bluetooth steht, aber
+  kein `HI` → «Bluetooth verbunden – die App MoveEye antwortet nicht»; BlueZ meldet «nicht gekoppelt» (`bluetoothctl info`, alle
+  15 s im Faden) → «Verbunden, aber noch nicht gekoppelt – Zahl vom Flipper eingeben». Ein altes «Koppeln fehlgeschlagen»
+  verschwindet, sobald gekoppelt ist oder die App antwortet; `Failed to pair: …AlreadyExists` gilt als gekoppelt.
 - **Ungeprüft mit echtem Flipper:** Koppeln mit `bluetoothctl`, Signalstärke, USB-CLI. Getestet mit einem nachgestellten Flipper
   (`werkzeuge/flipper_test.py`).
