@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1875 Zeilen
+### `000_kopf_aenderungen.py` · 1876 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2581,10 +2581,10 @@ Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?
 - Themen (CI): programm, simulator, web
 - Tests: `werkzeuge/trailer_test.gd` · Selbsttest `trl_selftest`
 
-### `639o_bedienleiste.py` · 538 Zeilen
+### `639o_bedienleiste.py` · 583 Zeilen
 Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar (Griff, roter Punkt bei Warnungen, pro Gerät gemerkt); Leiste unter den Reitern – Einfach / Experte · Symbole farbig / schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Meine Ansicht (639r; lange drücken: Nur Gruppen) / Alle aufklappen.
 - Einstieg (Kopf): _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS, MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
-- Entscheide (Kopf): Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026)
+- Entscheide (Kopf): Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026)
 - Funktionen: `mwb_tx`, `mwb_help`, `_pf_mwb`, `_mwb_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_mwb`
 - genutzt von: 1 Teilen
@@ -3748,7 +3748,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_gesicht_c_test.py`, `werkzeuge/claude_gesicht_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccg_selftest`
 
-### `639zzzzk_claude_zz_kosten.py` · 1206 Zeilen
+### `639zzzzk_claude_zz_kosten.py` · 1207 Zeilen
 Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Schlüssel): Kosten jeder Antwort aus «usage» und einer Preistabelle, Monatsbudget mit Stichtag, Warnung bei 80 %, Sperre bei 0 mit einmaligem Übersteuern durch den Administrator, Seite /claude/kosten.
 - Einstieg (Kopf): _639zzzzk_claude_zz_kosten_routes() (ROUTE_HOOKS: /claude/kosten, /api/cloud/kosten (POST)), _pf_ck() (PAGE_FILTERS), ck_blocked(), ck_out_msg(), ck_load()
 - Entscheide (Kopf): Kosten jeder Antwort zählen (Besitzer 05.12.2026); Guthaben-Anzeige, 100 % = Budget pro Monat (Besitzer 07.12. / 08.12.2026)

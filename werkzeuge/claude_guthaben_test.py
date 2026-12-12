@@ -127,13 +127,19 @@ def main():
                    "Statusleiste %d %%: «%s» %s, Mini-Balken %s, kein Überlauf (%d px) %s" % (pct, h["txt"].strip(), h["cls"], h["bar"], h["sw"], {k: h[k] for k in ("fg", lv, "right", "chipsH", "vis")}))
                 if pct == 80:
                     pg.screenshot(path=os.path.join(a.bilder, "guthaben_statusleiste_handy.png"), clip={"x": 0, "y": 0, "width": 390, "height": 200})
+                    o = pg.evaluate("() => { const n = document.querySelector('#b-ck .ck-n'); return !!n && getComputedStyle(n).display !== 'none'; }")
+                    ok(o, "Statusleiste kompakt (Handy 390 px): «💰 80 %» mit Zahl neben dem Balken (4.77)")
                     if pg.evaluate("() => !!document.getElementById('mwb-sum')"):          # the phone: one status line, a tap shows all chips
                         pg.click("#mwb-sum"); pg.wait_for_function("() => document.body.classList.contains('mwb-sum-open')", timeout=5000)
                         o = pg.evaluate("""() => { const b = document.getElementById('b-ck'), n = b.querySelector('.ck-n'), r = b.getBoundingClientRect();
                             return {num: getComputedStyle(n).display !== 'none', w: r.width, sw: document.documentElement.scrollWidth}; }""")
                         ok(o["num"] and o["w"] > 0 and o["sw"] <= 390, "Statusleiste aufgeklappt: «💰 80 %%» mit Zahl, kein Überlauf %s" % o)
                         pg.screenshot(path=os.path.join(a.bilder, "guthaben_statusleiste_offen_handy.png"), clip={"x": 0, "y": 0, "width": 390, "height": 260})
-                        pg.click("#mwb-sum"); pg.wait_for_function("() => !document.body.classList.contains('mwb-sum-open')", timeout=5000)
+                        # 4.77: the one fold knob (#mwb-g-chips): open -> folded; folded the line still shows «💰 80 %» (the chip itself)
+                        pg.click("#mwb-g-chips"); pg.wait_for_function("() => !document.body.classList.contains('mwb-sum-open') && document.body.classList.contains('mwb-chips-off')", timeout=5000)
+                        o = pg.evaluate("""() => { const b = document.getElementById('b-ck'), n = b.querySelector('.ck-n');
+                            return {vis: getComputedStyle(b).display !== 'none', num: getComputedStyle(n).display !== 'none', txt: b.textContent}; }""")
+                        ok(o["vis"] and o["num"], "Statusleiste zugeklappt: «💰 80 %%» bleibt mit Zahl sichtbar %s" % o)
                     pg.click("#b-ck"); pg.wait_for_url("**/claude", timeout=10000)
                     ok(True, "Statusleiste: antippen öffnet den Chat")
             # a higher budget: the bar follows at once (no «top-up» any more)

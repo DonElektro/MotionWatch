@@ -182,6 +182,31 @@ def lauf(pg, a, pruef, base):
     pruef(bool(s) and s[1]["open"] and s[1]["health"] and not s[2]["open"] and not s[2]["health"],
           "Handy: Statuszeile antippen zeigt alle Chips, nochmals antippen klappt sie zu (%s)" % (s and s[1:]))
     pruef(not r[1]["hx"] and r[1]["text"] == "1 Hinweis" and r[1]["cpu"] == "none", "nochmals: zu, wieder «1 Hinweis» (%s)" % r[1])
+    # 4.77 (Besitzer 12.12.2026): EIN Klappknopf (#mwb-g-chips), immer vorne in der Zeile: kompakt -> offen -> zu -> kompakt;
+    # offen nur die Chips (keine Zeile #mwb-sum darüber), Knopf und ⇕ in der ersten Chip-Zeile; zu: «🛡 Zustand · Punkt»
+    pg.evaluate(SETZEN, [N, None]); pg.wait_for_timeout(400)
+    ZST = """() => { const B = document.body, g = document.getElementById('mwb-g-chips'), S = document.getElementById('mwb-sum'), a = document.getElementById('b-arm'),
+        w = document.getElementById('mwbar'), vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0, top = e => vis(e) ? Math.round(e.getBoundingClientRect().top) : null,
+        dot = g && g.querySelector('.mwb-dot'), zs = g && g.querySelector('.mwb-zs');
+      return {off: B.classList.contains('mwb-chips-off'), open: B.classList.contains('mwb-sum-open'), sum: vis(S), arm: vis(a), knopf: top(g), armTop: top(a), barTop: top(w),
+        kL: g ? Math.round(g.getBoundingClientRect().left) : null, ch: g ? getComputedStyle(g.querySelector('.mwb-ch'), '::before').content : '',
+        zs: vis(zs) ? zs.textContent : '', dot: vis(dot) ? getComputedStyle(dot).backgroundColor : '', grn: getComputedStyle(document.documentElement).getPropertyValue('--grn').trim(),
+        n: document.querySelectorAll('.mwb-grip').length, chev: [...document.querySelectorAll('header>.chips .mws-ch')].filter(vis).length,
+        ls: [localStorage.getItem('mw-hdr-chips'), localStorage.getItem('mw-hdr-sum')], sw: document.documentElement.scrollWidth}; }"""
+    k = pg.evaluate(ZST)
+    pruef(not k["off"] and not k["open"] and k["sum"] and k["chev"] == 0, "Klappknopf: Start kompakt, die Zeile ohne eigenen Pfeil (%s)" % k)
+    pg.click("#mwb-g-chips"); pg.wait_for_timeout(300); o = pg.evaluate(ZST)
+    pruef(o["open"] and not o["off"] and not o["sum"] and o["arm"] and o["ch"] == '"▴"', "Klappknopf: kompakt -> offen, nur die Chips, ohne Zeile darüber (%s)" % o)
+    pruef(o["knopf"] is not None and o["armTop"] is not None and abs(o["knopf"] - o["armTop"]) <= 14 and (o["barTop"] is None or abs(o["barTop"] - o["knopf"]) <= 14)
+          and abs(o["kL"] - k["kL"]) <= 2 and o["sw"] <= 390,
+          "offen: Knopf, erster Chip und ⇕ in derselben Zeile, Knopf an derselben Stelle, kein Überlauf (Knopf %s, Chip %s, ⇕ %s, links %s/%s)"
+          % (o["knopf"], o["armTop"], o["barTop"], k["kL"], o["kL"]))
+    pg.click("#mwb-g-chips"); pg.wait_for_timeout(1300); z = pg.evaluate(ZST)
+    pruef(z["off"] and not z["open"] and not z["arm"] and z["ch"] == '"▾"' and z["zs"].strip() != "" and z["dot"] != "" and abs(z["kL"] - k["kL"]) <= 2
+          and z["ls"][0] == "0", "Klappknopf: offen -> zu, eine Zeile mit «%s» und Punkt %s (%s)" % (z["zs"], z["dot"], z["ls"]))
+    pg.click("#mwb-g-chips"); pg.wait_for_timeout(300); k2 = pg.evaluate(ZST)
+    pruef(not k2["off"] and not k2["open"] and k2["sum"] and k2["ls"] == ["1", "0"] and k2["n"] == 2,
+          "Klappknopf: zu -> kompakt, gespeichert wie bisher (mw-hdr-chips / mw-hdr-sum %s), nur Reiter-Griff + ein Klappknopf" % k2["ls"])
 
 
 if __name__ == "__main__":

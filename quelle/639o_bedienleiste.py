@@ -3,8 +3,8 @@
 #@ Einstieg: _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS, MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/joystick_klappen_test.py, werkzeuge/leiste_test.py, _mwb_selftest
-#@ Entscheide: Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026)
+#@ Tests: werkzeuge/joystick_klappen_test.py, werkzeuge/leiste_test.py, werkzeuge/kopf_chip_test.py, _mwb_selftest
+#@ Entscheide: Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026)
 # Besitzer (31.10.2026, Screenshots iPad): «Kopfbereich einklappbar, beide Teile einzeln» und «eine einheitliche Bedienleiste oben auf jeder Seite»
 # (bisher nur in Einstellungen: Suche mit drei Knöpfen, darunter Einfach / Experte, Symbole, Beim Start). Der Baustein kommt über
 # render_page() auf JEDE Seite mit Reitern (nav.nav); die Seite kann ihn über window.MWB_PAGE anpassen:
@@ -34,6 +34,8 @@ _HX_MWB = {
     'Groups only': ('Nur Gruppen', 'Ouvrir seulement les groupes', 'Aprire solo i gruppi', 'Avrir mo las gruppas'),
     '1 problem': ('1 Problem', '1 problème', '1 problema', '1 problem'),
     '{n} problems': ('{n} Probleme', '{n} problèmes', '{n} problemi', '{n} problems'),
+    'Status: all ok': ('Status: alles ok', 'État : tout va bien', 'Stato: tutto ok', 'Status: tut ok'),
+    'Show all values': ('Alle Werte zeigen', 'Afficher toutes les valeurs', 'Mostra tutti i valori', 'Mussar tut las valurs'),
     'Status – tap: show all values': ('Status – antippen: alle Werte zeigen', 'État – toucher : afficher toutes les valeurs',
                                       'Stato – tocca: mostra tutti i valori', 'Status – tutgar: mussar tut las valurs'),
 }
@@ -75,7 +77,8 @@ body.mwb-chips-off header>.chips{flex:0 0 auto!important;overflow:visible!import
 @media(min-width:761px){
   /* folded: both grips move up into the first line next to the name - the header shrinks to one line */
   body.mwb-tabs-off header:has(.chips)>.nav{grid-column:2!important;grid-row:1!important;justify-self:start!important}
-  body.mwb-chips-off header:has(.chips)>.chips{grid-column:2!important;grid-row:1!important;justify-self:end;overflow:visible}
+  /* 4.77: the folded status line goes up only when the tabs are folded too (else it lay over the tabs) - else its own slim line */
+  body.mwb-chips-off.mwb-tabs-off header:has(.chips)>.chips{grid-column:2!important;grid-row:1!important;justify-self:end;overflow:visible}
   body.mwb-tabs-off:not(.mwb-chips-off) header:has(.chips)>.chips{grid-row:2!important}
   body.mwb-tabs-off header:has(.chips)>.subnav{display:none!important}
 }
@@ -160,8 +163,20 @@ header>.chips>#mwbar{order:99}
   .mwb-sum .mws-msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
   .mwb-sum .mws-msg.red{color:var(--red)}.mwb-sum .mws-msg.yel{color:var(--yel)}
   .mwb-sum .mws-bat{white-space:nowrap;color:var(--mut)}
-  .mwb-sum .mws-ch{font-style:normal;color:var(--mut);font-size:.75rem}.mwb-sum .mws-ch::before{content:"▾"}body.mwb-sum-open .mwb-sum .mws-ch::before{content:"▴"}
+  .mwb-sum .mws-ch{display:none}                                       /* 4.77: the one fold knob (#mwb-g-chips) - no second arrow */
+  /* 4.77 (owner 12.12.2026): open = only the chips, no line on top that repeats them; the knob ▴ first in the same line, ⇕ right of it */
+  body.mwb-sum-open header>.chips>.mwb-sum{display:none!important}
+  body.mwb-sum-open header>.chips:has(>.mwb-sum):has(>#mwbar){position:relative;padding-right:calc(var(--mwb-w,2.75rem) + .4rem);box-sizing:border-box}
+  body.mwb-sum-open header>.chips:has(>.mwb-sum)>#mwbar{position:absolute;right:0;top:0;margin:0}
+  .mwb-grip.off.alert .mwb-gi{max-width:8.5rem}
 }
+/* 4.77: the folded status line still tells: 🛡 state · a dot (green all ok / yellow / red) · 💰 (the chip itself, 639zzzzk) */
+.mwb-grip .mwb-zs{display:none;font-weight:700;color:var(--txt);white-space:nowrap}
+.mwb-grip.off .mwb-zs:not(:empty){display:inline}
+.mwb-grip.off.has-zs .mwb-gl{display:none}
+.mwb-grip.off.ok .mwb-dot{display:inline-block;background:var(--grn)}
+.mwb-grip.mid .mwb-ch::before{content:"▾"}
+body.mwb-chips-off header>.chips>#b-ck:not([hidden]):not(.vh){display:inline-flex!important}
 body.videoonly #mwbar,body.lv-mini #mwbar,body.hdrhidden #mwbar,body.mwb-nobar #mwbar{display:none!important}
 </style>"""
 
@@ -183,7 +198,7 @@ MWB_JS = r"""<script>
   const nav = H.querySelector(":scope > nav.nav"), chips = H.querySelector(":scope > .chips");
   function grip(host, kind) {
     const b = E("button", "mwb-grip"); b.type = "button"; b.id = "mwb-g-" + kind;
-    b.append(E("i", "mwb-ch"), E("span", "mwb-gl"), E("i", "mwb-dot"), E("span", "mwb-gi"));
+    b.append(E("i", "mwb-ch"), E("span", "mwb-gl"), E("span", "mwb-zs"), E("i", "mwb-dot"), E("span", "mwb-gi"));
     host.insertBefore(b, host.firstChild); return b;
   }
   const G = {};
@@ -194,19 +209,40 @@ MWB_JS = r"""<script>
       G.tabs.classList.toggle("off", off); G.tabs.querySelector(".mwb-gl").textContent = a ? a.textContent.trim() : "";
       G.tabs.title = tr(off ? "Show the tabs" : "Hide the tabs"); G.tabs.setAttribute("aria-label", G.tabs.title); G.tabs.setAttribute("aria-expanded", off ? "false" : "true"); }
     if (G.chips) { const off = B.classList.contains("mwb-chips-off");
-      G.chips.classList.toggle("off", off); G.chips.querySelector(".mwb-gl").textContent = tr("Status");
-      G.chips.setAttribute("aria-expanded", off ? "false" : "true"); alerts(); }
+      G.chips.classList.toggle("off", off); G.chips.classList.toggle("mid", chipsState() === "kompakt"); G.chips.querySelector(".mwb-gl").textContent = tr("Status");
+      G.chips.setAttribute("aria-expanded", chipsState() === "offen" ? "true" : "false"); alerts(); }
   }
+  // 4.77 (owner 12.12.2026): ONE knob for the status line, always first in its row - three steps on the phone: folded (one slim line:
+  // 🛡 state · dot · 💰) → compact (the summary line, as before) → open (only the chips) → folded. Same storage as before:
+  // mw-hdr-chips ("0" = folded) and mw-hdr-sum ("1" = open). A wide screen has no summary line: folded ↔ open.
+  let sumSet = null;                          // setOpen of the summary line (below)
+  const phone = () => !!(window.matchMedia && matchMedia("(max-width:760px)").matches);
+  function chipsState() {
+    if (B.classList.contains("mwb-chips-off")) return "zu";
+    return phone() && document.getElementById("mwb-sum") && !B.classList.contains("mwb-sum-open") ? "kompakt" : "offen";
+  }
+  function chipsStep() {
+    const st = chipsState(), sum = document.getElementById("mwb-sum") && phone();
+    if (st === "zu") { if (sum && sumSet) sumSet(false, true); setFold("chips", false, true); }
+    else if (st === "kompakt" && sumSet) sumSet(true, true);
+    else { if (sumSet) sumSet(false, true); setFold("chips", true, true); }
+    paintGrips();
+  }
+  addEventListener("resize", () => { if (G.chips) { const m = phone(); if (m !== G.chips._ph) { G.chips._ph = m; paintGrips(); } } });
   function alerts() {                         // folded status line: a red dot and a short info for alarm / error / FPS warning
     if (!G.chips) return; const red = [], yel = [];
-    chips.querySelectorAll(".badge").forEach(b => { if (b.hidden || b.id === "b-sim" || b.classList.contains("vh")) return;
+    chips.querySelectorAll(".badge").forEach(b => { if (b.hidden || b.id === "b-sim" || b.id === "b-led" || b.classList.contains("vh")) return;   // 4.77: like the summary line (the LED mirrors the others)
       const t = (b.textContent || "").replace(/\s+/g, " ").trim(); if (!t && !b.classList.contains("alarm")) return;
       if (b.classList.contains("red") || b.classList.contains("alarm")) red.push(t || "⚠"); else if (b.classList.contains("yel") || b.classList.contains("org")) yel.push(t); });
-    const off = B.classList.contains("mwb-chips-off"), g = G.chips;
+    const off = B.classList.contains("mwb-chips-off"), g = G.chips, st = chipsState();
     g.classList.toggle("alert", off && red.length > 0); g.classList.toggle("warn", off && !red.length && yel.length > 0);
+    g.classList.toggle("ok", off && !red.length && !yel.length);
     g.querySelector(".mwb-gi").textContent = red.slice(0, 2).join(" · ");
-    g.title = tr(off ? "Show the status line" : "Hide the status line") + (off && red.concat(yel).length ? "\n" + red.concat(yel).join("\n") : "");
-    g.setAttribute("aria-label", g.title);
+    const arm = chips.querySelector("#b-arm"), zs = arm && !arm.hidden && !arm.classList.contains("vh") ? (arm.textContent || "").replace(/\s+/g, " ").trim() : "";
+    const z = g.querySelector(".mwb-zs"); if (z.textContent !== zs) z.textContent = zs; g.classList.toggle("has-zs", !!zs);
+    g.title = tr(st === "zu" ? "Show the status line" : st === "kompakt" ? "Show all values" : "Hide the status line")
+      + (off && red.concat(yel).length ? "\n" + red.concat(yel).join("\n") : off ? "\n" + tr("Status: all ok") : "");
+    g.setAttribute("aria-label", (off && zs ? zs + " – " : "") + g.title);
   }
   function setFold(kind, off, store) {
     B.classList.toggle("mwb-" + kind + "-off", off);
@@ -214,7 +250,7 @@ MWB_JS = r"""<script>
     paintGrips(); window.dispatchEvent(new Event("resize"));
   }
   ["tabs", "chips"].forEach(k => { if (!G[k]) return;
-    G[k].onclick = e => { e.stopPropagation(); setFold(k, !B.classList.contains("mwb-" + k + "-off"), true); };
+    G[k].onclick = e => { e.stopPropagation(); if (k === "chips") chipsStep(); else setFold(k, !B.classList.contains("mwb-" + k + "-off"), true); };
     B.classList.toggle("mwb-" + k + "-off", lsg("mw-hdr-" + k, "1") === "0"); });
   setInterval(() => { if (B.classList.contains("mwb-chips-off")) alerts(); }, 1000);
   // ---- 3.88 (Klar stage 1): the phone shows the status chips as ONE line - state · the worst thing · battery; a tap shows all
@@ -247,8 +283,9 @@ MWB_JS = r"""<script>
     chips.insertBefore(SUM, G.chips ? G.chips.nextSibling : chips.firstChild);
     const setOpen = (v, store) => { B.classList.toggle("mwb-sum-open", v); SUM.setAttribute("aria-expanded", v ? "true" : "false");
       if (store) { lss("mw-hdr-sum", v ? "1" : "0"); window.dispatchEvent(new Event("resize")); } };
-    SUM.onclick = e => { e.stopPropagation(); setOpen(!B.classList.contains("mwb-sum-open"), true); };
-    setOpen(lsg("mw-hdr-sum", "0") === "1", false);
+    SUM.onclick = e => { e.stopPropagation(); setOpen(!B.classList.contains("mwb-sum-open"), true); paintGrips(); };   // (a tap on the line still opens it)
+    sumSet = setOpen;
+    setOpen(lsg("mw-hdr-sum", "0") === "1" && !B.classList.contains("mwb-chips-off"), false);
     new MutationObserver(ms => { if (!sumT && ms.some(x => !SUM.contains(x.target))) sumT = setTimeout(paintSum, 250); })
       .observe(chips, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["class", "hidden"]});
     paintSum();
@@ -446,37 +483,43 @@ MWB_JS = r"""<script>
 
 # the manual: one paragraph in «Tipps & Tricks» - German and English (HELP_PAGE of 540), French, Italian, Romansh (HELP_X of 600)
 MWB_HELP = {
-    "de": ("<p><b>▴ Kopf einklappen, Einfach / Experte und Ansicht:</b> Die Reiterzeile und die Statuszeile oben klappst du je mit dem kleinen "
-           "Pfeil ▴ ein und mit dem Griff ▾ wieder aus. Jedes Gerät merkt sich das selbst. Ist die Statuszeile eingeklappt und gibt es einen "
-           "Alarm, einen Fehler oder zu wenige Bilder pro Sekunde, zeigt der Griff einen roten Punkt und eine Kurzinfo. Rechts in der Zeile mit "
+    "de": ("<p><b>▴ Kopf einklappen, Einfach / Experte und Ansicht:</b> Die Reiterzeile klappst du mit dem kleinen "
+           "Pfeil ▴ links ein und mit ▾ wieder aus. Die Statuszeile hat einen Klappknopf, immer vorne in ihrer Zeile: auf dem Handy "
+           "zugeklappt → kompakt → offen → zugeklappt, am PC zu ↔ offen. Jedes Gerät merkt sich das selbst. Zugeklappt zeigt die Zeile "
+           "trotzdem 🛡 den Schutz-Zustand, einen Punkt (grün alles ok, gelb Hinweis, rot Problem – bei Alarm oder Fehler mit Kurzinfo) und 💰 das Guthaben. Rechts in der Zeile mit "
            "den Unterreitern, neben 🔍, wechselt der Knopf «🎓 Experte» / «Einfach» die Ansicht der Seite (Seiten mit nur einer Ansicht haben "
            "ihn nicht). Auf Live öffnet «⇕» Alle zuklappen · Meine Ansicht · Alle aufklappen – lange auf «Meine Ansicht» drücken öffnet nur die "
            "Gruppen. Symbole farbig oder schlicht: Einstellungen → Darstellung &amp; Sprache → Symbole. Auf dem Handy stehen die Status-Chips "
            "in einer Zeile: Schutz-Zustand, das Wichtigste und der Akku – antippen zeigt alle Werte.</p>"),
-    "en": ("<p><b>▴ Fold the header, Simple / Expert and the view:</b> fold the tabs and the status line at the top one by one with the small "
-           "arrow ▴ and open them again with the grip ▾. Every device remembers it by itself. With the status line folded, an alarm, an error "
-           "or too few pictures per second show a red dot and a short note on the grip. At the right end of the row with the sub-tabs, next to "
+    "en": ("<p><b>▴ Fold the header, Simple / Expert and the view:</b> fold the tabs with the small "
+           "arrow ▴ on the left and open them again with ▾. The status line has one fold knob, always first in its row: on a phone folded → "
+           "compact → open → folded, on a PC folded ↔ open. Every device remembers it by itself. Folded, the line still shows 🛡 the protection "
+           "state, a dot (green all ok, yellow a hint, red a problem - with a short note on an alarm or error) and 💰 the credit. At the right end of the row with the sub-tabs, next to "
            "🔍, the button «🎓 Expert» / «Simple» switches the view of the page (pages with only one view do not have it). On Live, «⇕» opens "
            "Collapse all · My view · Expand all - a long press on «My view» opens only the groups. Symbols coloured or plain: Settings → "
            "Display &amp; language → Symbols. On a phone the status chips are one line: the protection state, the most important thing and "
            "the battery - a tap shows all values.</p>"),
-    "fr": ("<p><b>▴ Replier l’en-tête, Simple / Expert et la vue :</b> replie les onglets et la ligne d’état en haut un par un avec la petite "
-           "flèche ▴ et rouvre-les avec la poignée ▾. Chaque appareil s’en souvient. Si la ligne d’état est repliée et qu’il y a une alarme, "
-           "une erreur ou trop peu d’images par seconde, la poignée montre un point rouge et une courte info. À droite de la ligne des "
+    "fr": ("<p><b>▴ Replier l’en-tête, Simple / Expert et la vue :</b> replie les onglets avec la petite "
+           "flèche ▴ à gauche et rouvre-les avec ▾. La ligne d’état a un seul bouton, toujours au début de sa ligne : sur le téléphone "
+           "repliée → compacte → ouverte → repliée, sur le PC repliée ↔ ouverte. Chaque appareil s’en souvient. Repliée, la ligne montre quand même "
+           "🛡 l’état de la protection, un point (vert tout va bien, jaune un avis, rouge un problème – avec une courte info en cas d’alarme ou d’erreur) et 💰 le crédit. À droite de la ligne des "
            "sous-onglets, à côté de 🔍, le bouton «🎓 Expert» / «Simple» change la vue de la page (les pages avec une seule vue ne l’ont pas). "
            "Sur Direct, «⇕» ouvre Tout replier · Ma vue · Tout déplier – un appui long sur «Ma vue» n’ouvre que les groupes. Symboles en "
            "couleur ou simples : Réglages → Affichage et langue → Symboles. Sur le téléphone, les puces d’état tiennent sur une ligne : l’état "
            "de la protection, l’essentiel et la batterie – toucher montre toutes les valeurs.</p>"),
-    "it": ("<p><b>▴ Comprimere l’intestazione, Semplice / Esperto e la vista:</b> comprimi le schede e la riga di stato in alto una per una con "
-           "la piccola freccia ▴ e riaprile con la maniglia ▾. Ogni dispositivo se lo ricorda. Se la riga di stato è compressa e c’è un "
-           "allarme, un errore o troppe poche immagini al secondo, la maniglia mostra un punto rosso e una breve info. A destra nella riga "
+    "it": ("<p><b>▴ Comprimere l’intestazione, Semplice / Esperto e la vista:</b> comprimi le schede con "
+           "la piccola freccia ▴ a sinistra e riaprile con ▾. La riga di stato ha un solo pulsante, sempre all’inizio della sua riga: sul "
+           "telefono compressa → compatta → aperta → compressa, sul PC compressa ↔ aperta. Ogni dispositivo se lo ricorda. Compressa, la riga mostra "
+           "comunque 🛡 lo stato della protezione, un punto (verde tutto ok, giallo un avviso, rosso un problema – con una breve info in caso di allarme o errore) e 💰 il credito. A destra nella riga "
            "delle sotto-schede, accanto a 🔍, il pulsante «🎓 Esperto» / «Semplice» cambia la vista della pagina (le pagine con una sola vista "
            "non l’hanno). Su Live, «⇕» apre Comprimi tutto · La mia vista · Espandi tutto – una pressione lunga su «La mia vista» apre solo i "
            "gruppi. Simboli a colori o semplici: Impostazioni → Aspetto e lingua → Simboli. Sul telefono i chip di stato stanno su una riga: "
            "stato della protezione, la cosa più importante e la batteria – toccare mostra tutti i valori.</p>"),
-    "rm": ("<p><b>▴ Zuppentar il chau, Simpel / Expert e la vista:</b> zuppenta ils registers e la lingia da status sisum mintgin cun la "
-           "pitschna frizza ▴ e avra els puspè cun il manetsch ▾. Mintga apparat sa regorda da quai. Sche la lingia da status è zuppentada e "
-           "sch’i dat in alarm, in sbagl u memia paucs maletgs per secunda, mussa il manetsch in punct cotschen ed ina curta infurmaziun. A "
+    "rm": ("<p><b>▴ Zuppentar il chau, Simpel / Expert e la vista:</b> zuppenta ils registers cun la "
+           "pitschna frizza ▴ a sanestra e avra els puspè cun ▾. La lingia da status ha in sulet buttun, adina al cumenzament da sia lingia: "
+           "sin il telefonin zuppentada → cumpacta → averta → zuppentada, sin il PC zuppentada ↔ averta. Mintga apparat sa regorda da quai. "
+           "Zuppentada mussa la lingia tuttina 🛡 il stadi da la protecziun, in punct (verd tut ok, mellen in avis, cotschen in problem – cun ina curta "
+           "infurmaziun tar in alarm u sbagl) e 💰 il credit. A "
            "dretga en la lingia dals sutregisters, sper 🔍, mida il buttun «🎓 Expert» / «Simpel» la vista da la pagina (paginas cun mo ina "
            "vista n’han betg el). Sin Live avra «⇕» Zuppentar tut · Mia vista · Avrir tut – smatgar ditg sin «Mia vista» avra mo las gruppas. "
            "Simbols colurads u simpels: Parameters → Preschentaziun e lingua → Simbols. Sin il telefonin stattan ils chips da status en ina "
@@ -530,6 +573,8 @@ def _mwb_selftest():
         assert "🎓" in MWB_HELP[L_] and "⇕" in MWB_HELP[L_], "639o: manual paragraph " + L_
     if '<section id="tips"' in HELP_PAGE:
         assert HELP_PAGE.count("🎓 Experte") == 1 and HELP_PAGE.count("🎓 Expert»") >= 1, "639o: manual de / en"
+    for k in ("function chipsStep()", '"mwb-zs"', "body.mwb-sum-open header>.chips>.mwb-sum{display:none"):
+        assert k in MWB_JS + MWB_CSS, "639o (4.77): one fold knob for the status line: " + k
     for k in ('id = "mwb-mode"', 'id = "mwb-fold"', 'id = "mwb-vpop"', '"groups", "Groups only"', 'icCard.id = "mwb-icons-card"', 'SUM.id = "mwb-sum"', "mw-hdr-sum",
               'setAttribute("aria-pressed"'):
         assert k in MWB_JS, "639o (4.x, one row less): toggle / ⇕ / symbols card / status line: " + k
