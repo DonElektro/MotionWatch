@@ -415,18 +415,32 @@ def main():
         ok(p.status_code == 400, "Adresse ungültig: 400")
         p = c.post("/api/flipper", json={"action": "arm"}, headers=HA)
         ok(p.status_code == 400 and CFG["armed"] is False, "«arm»: 400, Schutz unverändert")
-        repo_fap = os.path.join(os.path.dirname(datei), "flipper", "dist", "moveeye.fap")
-        if os.path.isfile(repo_fap):
-            r = c.get("/api/flipper/app", headers=HA)
-            ok(r.status_code == 200 and r.data == open(repo_fap, "rb").read(), "App aus flipper/dist/ (vom App-Helfer)")
-            ns["HERE"] = tempfile.mkdtemp()
-        ok(c.get("/api/flipper/app", headers=HA).status_code == 404, "App fehlt: 404 mit Hinweis")
+        repo_fap = os.path.join(REPO, "flipper", "dist", "moveeye.fap")
+        ns["HERE"] = tempfile.mkdtemp()                     # no developer copy beside the program: like the Pi (4.78.0 fehlte die App)
+        dist = open(repo_fap, "rb").read() if os.path.isfile(repo_fap) else b""
+        raw, src = ns["flp_fap_bytes"]()
+        ok(dist and raw == dist and src.startswith("mit MoveEye"), "App kommt mit MoveEye mit (Zusatz-ZIP, %d Byte = flipper/dist)" % len(raw))
+        ok(ns["FLIPPER_FAP_SHA256"] == hashlib.sha256(dist).hexdigest() and ns["FLIPPER_FAP_SIZE"] == len(dist), "Grösse + SHA-256 in der Hauptdatei")
+        r = c.get("/api/flipper/app", headers=HA)
+        ok(r.status_code == 200 and r.data == dist and "moveeye.fap" in r.headers.get("Content-Disposition", ""), "App-Download aus der Zusatz-ZIP")
+        jd = c.get("/api/flipper?lang=de", headers=HA).get_json() or {}
+        ok(jd.get("app_file") and jd.get("app_bundled") and jd.get("app_size") == len(dist), "Seite: App bereit, Knopf aktiv")
+        ok(jd["t"].get("App ready – it comes with MoveEye") == "App bereit – sie kommt mit MoveEye", "Text «App bereit» deutsch")
+        b64 = ns["FLIPPER_FAP_B64"]
+        ns["FLIPPER_FAP_B64"] = base64.b64encode(b"\x7fELF" + b"x" * 100).decode()
+        ok(ns["flp_fap_bytes"]()[0] == b"", "falsche Bytes (SHA-256 passt nicht): nie benutzt")
+        ns["FLIPPER_FAP_B64"] = ""                           # like without the data zip
+        r = c.get("/api/flipper/app", headers=HA)
+        ok(r.status_code == 404 and "Zusatzdaten" in str((r.get_json() or {}).get("error")), "ohne Zusatzdaten: 404 mit Hinweis")
+        ok(ns["flp_usb_install"]() == (False, "The app is missing – the additional data of MoveEye is incomplete (update)."), "USB ohne App: Hinweis")
         os.makedirs(os.path.join(ns["DATA_DIR"], "flipper"), exist_ok=True)
         fap = b"\x7fELF" + os.urandom(1500)
         open(os.path.join(ns["DATA_DIR"], "flipper", "moveeye.fap"), "wb").write(fap)
         r = c.get("/api/flipper/app", headers=HA)
         ok(r.status_code == 200 and r.data == fap and "moveeye.fap" in r.headers.get("Content-Disposition", ""), "App-Download")
         ok(c.get("/api/flipper/app", headers=HF).status_code == 403, "App-Download Familie: 403")
+        os.remove(os.path.join(ns["DATA_DIR"], "flipper", "moveeye.fap"))
+        ns["FLIPPER_FAP_B64"] = b64
         FLP["btctl"] = FakeBtctl
         p = c.post("/api/flipper", json={"action": "pair", "addr": "AA:BB:CC:DD:EE:02"}, headers=HA)
         ok(p.status_code == 200 and CFG["flipper_addr"] == "AA:BB:CC:DD:EE:02", "Koppeln: neue Adresse")
@@ -445,6 +459,63 @@ def main():
         jf = (c.get("/api/flipper?lang=fr", headers=HA).get_json() or {}).get("t", {})
         ok(jf.get("Install the app by USB") == "Installer l’app par USB", "Texte französisch")
         ok(not any("AA:BB:CC" in x for x in logs), "Adresse nie im Protokoll")
+
+        print("7b) Koppeln-Anzeige eindeutig (4.78.1)", flush=True)
+        bond = {"v": None}
+        FLP["bond_fn"] = lambda addr: bond["v"]
+        CFG.update(flipper_on=True, flipper_addr="AA:BB:CC:DD:EE:03")
+        FakeFlipper.auto_hi = False
+        FLP.update(next_try=0.0, fails=0)
+        FLP["ev"].set()
+        ok(warte(lambda: FLP["connected"] and FakeFlipper.alle[-1].addr == "AA:BB:CC:DD:EE:03", 8.0), "verbunden (ohne HI)")
+        FLP["pair"].update(ok=False, msg="Pairing failed – app open? Try again.", t=time.time(), running=False, need_pin=False)
+        FLP["since"] = time.time() - 20
+        bond["v"] = False
+        ns["_flp_bond_refresh"](force=True)
+        s = ns["flp_state"]("de")
+        ok(s["paired"] is False and s["line"].startswith("Verbunden, aber noch nicht gekoppelt") and "Zahl vom Flipper" in s["line"],
+           "nicht gekoppelt: «Verbunden, aber noch nicht gekoppelt – … Zahl …»: %s" % s["line"])
+        ok("fehlgeschlagen" in s["pair"]["msg"], "Fehler vom Koppeln bleibt, solange nicht gekoppelt")
+        bond["v"] = True
+        ns["_flp_bond_refresh"](force=True)
+        s = ns["flp_state"]("de")
+        ok(s["pair"]["msg"] == "" and s["pair"]["ok"] is None, "gekoppelt: alte Meldung «Koppeln fehlgeschlagen» weg")
+        ok("App MoveEye auf dem Flipper antwortet nicht" in s["line"], "gekoppelt, aber ohne HI: App antwortet nicht: %s" % s["line"])
+        FLP["pair"].update(ok=False, msg="Pairing failed – app open? Try again.", t=time.time())
+        bond["v"] = None
+        ns["_flp_bond_refresh"](force=True)
+        FakeFlipper.alle[-1].tx("HI|0.1.0")
+        ok(warte(lambda: FLP["hi"]), "HI")
+        s = ns["flp_state"]("de")
+        ok(s["pair"]["msg"] == "" and s["line"].startswith("Verbunden") and "0.1.0" in s["line"], "HI: Verbunden + App, kein alter Fehler: %s" % s["line"])
+        bond["v"] = True
+        ns["_flp_bond_refresh"](force=True)
+        s = ns["flp_state"]("de")
+        ok(s["line"] == "Verbunden · gekoppelt ✓ · App auf dem Flipper 0.1.0", "eindeutig: %s" % s["line"])
+        wfr = ns["tr"]("Connected", "fr") + " · couplé ✓"
+        ok(ns["flp_state"]("fr")["line"].startswith(wfr), "fr: %s" % wfr)
+        FLP["since"] = time.time()
+        FLP["hi"] = False
+        ok(ns["flp_state"]("de")["line"] == ns["tr"]("connecting …", "de"), "die ersten Sekunden ohne HI: %s" % ns["tr"]("connecting …", "de"))
+        FLP["hi"] = True
+        FakeFlipper.auto_hi = True
+
+        class BtctlSchonGekoppelt(FakeBtctl):              # BlueZ: «Failed to pair: org.bluez.Error.AlreadyExists»
+            def write(self, line):
+                FakeBtctl.befehle.append(line)
+                if line.startswith("pair "):
+                    self.q.put("Failed to pair: org.bluez.Error.AlreadyExists")
+                elif line.startswith("trust "):
+                    self.q.put("Changing " + line[6:] + " trust succeeded")
+        FLP["btctl"] = BtctlSchonGekoppelt
+        okk, _e = ns["flp_pair_start"]("AA:BB:CC:DD:EE:03")
+        ok(okk and warte(lambda: not FLP["pair"]["running"], 20.0) and FLP["pair"]["ok"] is True,
+           "schon gekoppelt (AlreadyExists) = gekoppelt, nicht «fehlgeschlagen»")
+        FLP["btctl"] = FakeBtctl
+        FLP["bond_fn"] = None
+        ok(ns["flp_bond"]("") is None, "ohne Adresse: unbekannt")
+        CFG["flipper_on"] = False
+        ok(warte(lambda: not FLP["connected"]), "aus")
 
         print("8) App per USB (nachgestellte CLI)", flush=True)
         okk, msg = ns["flp_usb_install_run"]("/dev/null", fap, cli_cls=FakeCli)
@@ -466,6 +537,34 @@ def main():
         for L, w in (("de", "App per USB aufspielen"), ("fr", "Installer l’app par USB"), ("it", "Installa l’app via USB"), ("rm", "Installar l’app per USB")):
             ok(ns["tr"]("Install the app by USB", L) == w, "%s: %s" % (L, w))
         ok(ns["HELP_PAGE"].count('id="flipper-help"') == 2, "Anleitung de + en")
+
+        print("10) bauen.py: die App in der ZIP passt zu flipper/dist (--pruefen erkennt einen Unterschied)", flush=True)
+        import importlib.util
+        import contextlib
+        import io
+        import zipfile
+        sp = importlib.util.spec_from_file_location("bauen_flp", os.path.join(HIER, "bauen.py"))
+        bauen = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(bauen)
+        ok(bauen.fap_einbetten(nur_pruefen=True), "quelle/ = flipper/dist/moveeye.fap")
+        zf = os.path.join(os.path.dirname(datei), bauen.zd_name(ns["APP_VERSION"]))
+        if os.path.isfile(zf):
+            import ast as _ast
+            import json as _json
+            d = _json.loads(zipfile.ZipFile(zf).read("daten.json").decode("utf-8"))
+            src = [e[2] for e in d.get("entries", []) if str(e[0]).endswith("/FLIPPER_FAP_B64")]
+            raw = base64.b64decode(_ast.literal_eval("(" + src[0] + ")")) if src else b""
+            ok(raw == dist, "Zusatz-ZIP enthält genau flipper/dist/moveeye.fap (%d Byte)" % len(raw))
+        tmp = tempfile.mkdtemp()
+        anders = os.path.join(tmp, "moveeye.fap")
+        open(anders, "wb").write(dist + b"\0")
+        alt_pfad, bauen.FAP_DATEI = bauen.FAP_DATEI, anders
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            r = bauen.fap_einbetten(nur_pruefen=True)
+        bauen.FAP_DATEI = alt_pfad
+        ok(r is False and "UNTERSCHIED" in buf.getvalue(), "geänderte .fap: --pruefen meldet UNTERSCHIED")
+        shutil.rmtree(tmp, ignore_errors=True)
     finally:
         try:
             ns["FLP"]["stop"] = True
