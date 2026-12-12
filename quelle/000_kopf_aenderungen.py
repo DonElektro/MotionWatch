@@ -656,7 +656,7 @@ Features
     share buttons). 3D simulator 3D-3.32: the mover stick sits next to the control panel instead of under it.
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
-  * 4.78.1: Kopfbereich fährt beim Scrollen als Ganzes weg und wieder herein
+  * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
   * 4.76.1: GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet

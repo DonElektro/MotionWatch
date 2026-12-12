@@ -23,7 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.78.1: Kopfbereich fährt beim Scrollen als Ganzes weg und wieder herein
+  * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
   * 4.76.1: GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet
@@ -279,7 +279,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_78_1.zip"
-ZD_SHA256 = "1f5d8d4be06110c7475e49332fecc01188f3381d6c74b855ceb2968afa8dba28"
+ZD_SHA256 = "4499885e10b3e031186d9925554996329d360c4f402e193e186843e133b837aa"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -73721,42 +73721,6 @@ SELFTEST_EXTRA.append(("One header (639t)", _kopf_selftest))
 
 
 
-KOPF_SCROLL_CSS = r"""<style id="mwks-css">
-/* 639tb: the whole header (logo, tabs, status line, sub tabs) slides away as ONE block when scrolling down, back on the
-   smallest scroll up; always there at the top of the page */
-header{transition:top .28s ease,margin-top .28s ease,padding .2s}
-body.mwk-away header{top:calc(-1 * var(--mwk-hh,400px) - 16px)}
-body.mwk-away-in header{margin-top:calc(-1 * var(--mwk-hh,0px))}
-body.mwk-sl main{transition:height .28s ease}
-@media(min-width:961px){body.mwk-away-in main{height:100vh;height:100dvh}}
-/* things that stood below the header move up with it */
-body.mwk-away #srch{top:0}
-body.mwk-away #side-open{top:14px}
-body.mwk-away #pip[data-c="tr"],body.mwk-away #pip[data-c="tl"]{top:10px}
-#srch,#side-open,#pip{transition:top .28s ease}
-@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#side-open,#pip{transition:none!important}}
-</style>"""
-
-KOPF_SCROLL_JS = _zd('639tb_kopf_scroll/KOPF_SCROLL_JS', "")
-
-
-
-def _pf_kopf_scroll(out, active, page):
-	""
-	if 'id="mwk-css"'not in out or 'id="mwks-css"'in out or "<header"not in out:
-		return out
-	out=out.replace("</head>",KOPF_SCROLL_CSS+"</head>",1)
-	i=out.rfind("</body>")
-	return out[:i]+KOPF_SCROLL_JS+out[i:]if i>=0 else out+KOPF_SCROLL_JS
-
-
-PAGE_FILTERS.append(_pf_kopf_scroll)
-
-
-
-
-
-
 
 
 
@@ -118332,7 +118296,11 @@ _HX_FLP = _zd('639zzzzzzzzzzs_flipper/HX_FLP', _zd_hx_en((
 	'Last alarm on the Flipper after',
 	'Download the app (.fap)',
 	'Install the app by USB',
-	'The app is not there yet – it comes with a later update.',
+	'The app is missing – the additional data of MoveEye is incomplete (update).',
+	'App ready – it comes with MoveEye',
+	'paired ✓',
+	'Connected, but not paired yet – press «Pair» and type the number from the Flipper',
+	'Bluetooth connected – the app MoveEye on the Flipper does not answer: open it (Apps → Bluetooth → MoveEye) or install it first',
 	'No Flipper on USB – plug it in with the cable (qFlipper closed).',
 	'installing …',
 	'App installed on the Flipper (Apps → Bluetooth → MoveEye)',
@@ -118377,6 +118345,18 @@ ROLE_HOOKS.append(_ra_639zzzzzzzzzzs_flipper)
 
 FLIPPER_PY = _zd('639zzzzzzzzzzs_flipper/FLIPPER_PY', "")
 zd_exec(FLIPPER_PY, "639zzzzzzzzzzs_flipper.py")
+
+
+
+
+
+
+FLIPPER_FAP_SIZE = 25840
+FLIPPER_FAP_SHA256 = "16d7170f152db21a83af70e840567b6a479a8be108b306df61d4d23da7388662"
+FLIPPER_FAP_B64 = (
+	_zd('639zzzzzzzzzzs_flipper_fap/FLIPPER_FAP_B64', "")
+)
+
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
