@@ -103,8 +103,9 @@ anderen Teilen ersetzt und welche Tests ihn prüfen.
 
 Vorschlag aus dem Code: `python3 werkzeuge/landkarte.py --koepfe 411 499` (schreibt nichts; Thema, Überschreibt, Startet, Tests
 kommen aus dem Code, Einstieg und Entscheide von Hand prüfen). `bauen.py --pruefen` meldet fehlende Felder und Köpfe, die nicht
-mehr zum Code passen («Überschreibt», «Startet»), nur als **WARNUNG** – nie rot. Erste Welle: Teile 000–410 (Phase 1); die übrigen
-folgen, wenn jemand den Teil ohnehin anfasst. Wer einen Teil ändert, zieht seinen Kopf mit nach.
+mehr zum Code passen («Überschreibt», «Startet»), nur als **WARNUNG** – nie rot. Seit 12.12.2026 haben alle Teile
+ihre Felder; ausgenommen sind nur Daten-Teile, die ein Werkzeug ganz schreibt (erste Zeile «Erzeugt von werkzeuge/…»: 639v, 639vb,
+639vd, 639wb – das Werkzeug vergleicht sie genau). Wer einen Teil ändert, zieht seinen Kopf mit nach; ein neuer Teil kommt mit Kopf.
 
 ## Ablauf
 

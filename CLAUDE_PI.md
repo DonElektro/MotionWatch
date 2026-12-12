@@ -37,6 +37,10 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
   Texte und Anleitung. **Die gebaute Datei `webcam_bewegung_X_Y_Z.py` und die `moveeye_daten_X_Y_Z.zip` nie von Hand ändern.**
 - Neue Funktion = eher ein neuer Teil in einer eigenen Datei. Keine Funktion zweimal definieren (ausser gewollter Wrapper
   mit `_<name>_base = <name>` bzw. `# wraps: <name>`).
+- **Nie hüllen, sondern eintragen** (ab 4.76.0, Liste in `LANDKARTE.md` «Listen zum Eintragen»): Routen `ROUTE_HOOKS.append`
+  (Teil 550), Seiten `PAGE_FILTERS.append` (510), Umzüge alter Einstellungen `CFG_MIGRATIONS.append` (040), Auswahl-Paare
+  `TEXT_CHOICE_HOOKS` / `TEXT_CHOICE_FILTERS` (030), Rollenrechte `ROLE_HOOKS.append` (040; Verbote nie in ein `…_PY`-Literal).
+  Eine Hülle um `render_page`, `smalltv_routes`, `_settings_migrations`, `text_choice_pairs` oder `role_allows` macht das CI rot.
 - Bauen: `python3 werkzeuge/bauen.py` (setzt `quelle/` zusammen, schreibt auch `LANDKARTE.md`). **Keine neue Nummer**
   (`--neue-version`) – das macht der Integrator beim Release.
 - Webseite **und** Fenster (Tkinter) anpassen, wenn es beide gibt; gleiches Aussehen wie im Simulator, wo es das Element dort gibt.
