@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 607: Übersetzungen «Eigenes KI-Modell» (Teil 195). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_MODELL (über hx_register (560): Deutsch + TRX fr / it / rm) – «Eigenes KI-Modell» (195)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_MODELL = {
     'AI model': ('KI-Modell', 'Modèle d’IA', 'Modello IA', 'Model IA'),
     'Standard (SSD MobileNet V2)': ('Standard (SSD MobileNet V2)', 'Standard (SSD MobileNet V2)', 'Standard (SSD MobileNet V2)', 'Standard (SSD MobileNet V2)'),

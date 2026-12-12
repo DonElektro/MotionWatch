@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639v: Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite «Gehäuse & Bau» (639w). Erzeugt von werkzeuge/gehaeuse_bauen.py aus hardware/gehaeuse/bau.json – NICHT VON HAND ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: gehaeuse, programm
+#@ Einstieg: GEH_BAU (aus hardware/gehaeuse/bau.json, erzeugt von werkzeuge/gehaeuse_bauen.py – nicht von Hand), GEH_UI_DE / GEH_UI_TRX,
+#@   GEH_UI2_DE / GEH_UI2_TRX, GEH_QUELLE_SHA
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/werkstatt_v6_test.py
+#@ Entscheide: Gehäuse v6 ist der Standard (Besitzer 07.12.2026); Gehäuse-Daten kommen mit dem nächsten MoveEye-Release (drei Spuren, 03.11.2026)
 # ----------------------------------------------------------------------------
 # GEH_QUELLE_SHA: Prüfsumme der Quelle (hardware/gehaeuse/Quellcode/*.py, bau.json, werkzeuge/gehaeuse_bauen.py) – der
 # Selbsttest (639w) vergleicht sie im Repository mit der Quelle und mit simulator3d/inhalte/gehaeuse/modelle.json.

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zj: «Fertig kaufen» – Hinweis oben auf «Bauen» (/build, auch für die 3D-Werkstatt im Browser): «Keine Lust zu basteln? MoveEye gibt es auch fixfertig – Basis, Komplett oder Autark», Knopf «Fertig bestellen (Anfrage)» öffnet die Rückmeldung (584) mit Art «Bestellung fertiges Gerät» (370 FB_KINDS «order») und dem Paket; Kontakt Pflicht, nur in der Nachricht, nie im Protokoll; Preise auf Anfrage; Texte und Pakete aus ui_gemeinsam.json «fertig» (5 Sprachen, gleich im Simulator werkstatt.gd / feedback.gd); Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: gehaeuse, programm
+#@ Einstieg: fertig_js() (Hinweis auf /build), fertig_text(), fertig_paket(), FERTIG (Basis, Komplett, Autark), App._tk_more_bar (Fenster)
+#@ Überschreibt: App._tk_more_bar (639w)
+#@ Startet: –
+#@ Tests: werkzeuge/bauen_test.gd, fertig_selftest
+#@ Entscheide: auf der Bastel- / Werkstatt-Seite sieht jeder, dass es MoveEye fixfertig gibt; derselbe Hinweis im Pi-Fenster (Besitzer 01.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (01.11.2026): auf der Bastel- bzw. Werkstatt-Seite soll jeder sehen, dass man MoveEye auch fixfertig kaufen kann.
 #   * Eine Quelle: simulator3d/ui_gemeinsam.json «fertig» (kind, emoji, draw, standard, texts {hint, button, topic, price,

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 605: Übersetzungen der Konzept-Bereinigung (Assistent «Erkennung verbessern», Modi, 6 Reiter im Fenster, Simulator-Einstellungen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_KONZEPT (über hx_register (560): Deutsch + TRX fr / it / rm) – Assistent «Erkennung verbessern», Modi, Reiter im Fenster,
+#@   Simulator-Einstellungen
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_KONZEPT = {
     'Improve detection': ('Erkennung verbessern', 'Améliorer la détection', 'Migliorare il rilevamento', 'Meglierar la renconuschientscha'),
     'MoveEye tests itself in the 3D simulator: people and animals walk past, and the simulator knows exactly what MoveEye should have reported. The assistant tries changes and keeps only what is clearly better.': ('MoveEye testet sich selbst im 3D-Simulator: dort gehen Personen und Tiere vorbei, und der Simulator weiss genau, was MoveEye hätte melden müssen. Der Assistent probiert Änderungen aus und behält nur, was klar besser ist.', 'MoveEye se teste lui-même dans le simulateur 3D : des personnes et des animaux passent, et le simulateur sait exactement ce que MoveEye aurait dû signaler. L’assistant essaie des changements et ne garde que ce qui est clairement meilleur.', 'MoveEye si mette alla prova nel simulatore 3D: passano persone e animali e il simulatore sa esattamente cosa MoveEye avrebbe dovuto segnalare. L’assistente prova delle modifiche e tiene solo ciò che è chiaramente meglio.', 'MoveEye sa testa sez en il simulatur 3D: persunas ed animals passan, ed il simulatur sa exactamain tge che MoveEye avess stuì annunziar. L’assistent emprova midadas e tegna mo quai ch’è cleramain meglier.'),

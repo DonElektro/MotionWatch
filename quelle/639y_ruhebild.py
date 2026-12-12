@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639y: Ruhebild – ein ruhiges Platzhalterbild statt Schwarz / «NO CAMERA FOUND», solange der Simulator startet, sich aktualisiert, eine Szene lädt oder nicht erreichbar ist (Web, Pi-Fenster, MJPEG / JPEG). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: simwait_reason(), calm_frame() (statt Schwarz / «NO CAMERA FOUND»), simwait_jpeg() (/sim/view.jpg), simwait_info(),
+#@   SIMWAIT_HTML / SIMWAIT_JS
+#@ Überschreibt: sim_control (290), simvals_take (599c)
+#@ Startet: –
+#@ Tests: ruhebild_selftest
+#@ Entscheide: ruhiges Platzhalterbild statt schwarzem Live-Bild, solange der Simulator startet / sich aktualisiert (Besitzer 01.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (01.11.2026): nach dem Aktualisieren war das Live-Bild schwarz, weil der Simulator gerade sein Update lud und
 # neu startete (Chip «SIMULATION · PC 1 % · ⟳ Update 3.25.0»). Jetzt:

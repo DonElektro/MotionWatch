@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639: Übersetzungen des einen Controller-Konzepts (542 MWPad, 538 Controller-Ansicht, 470). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, web
+#@ Einstieg: _HX_pad2 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (deutsche Texte vor <style id="pv-css">)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_pad2 = {
     'Turn / tilt the head of MoveEye': ('Kopf von MoveEye drehen / neigen', 'Tourner / incliner la tête de MoveEye', 'Ruotare / inclinare la testa di MoveEye', 'Volver / sbassar il chau da MoveEye'),
     'Drive the mover (without mover: move the view)': ('Mover fahren (ohne Mover: Ansicht bewegen)', 'Conduire le mover (sans mover : déplacer la vue)', 'Guidare il mover (senza mover: muovere la vista)', 'Manischar il mover (senza mover: muventar la vista)'),

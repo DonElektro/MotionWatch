@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639l: Übersetzungen und Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418) auf der Hauptseite, Anleitungs-Absatz. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_FIXP (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (fixp_main_js(), Karte von 418), Absatz in HELP_PAGE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_FIXP = {
     'Something here looks like a person - ignore it?': ('Hier steht etwas, das wie eine Person aussieht – ignorieren?',
                                                         'Quelque chose ici ressemble à une personne – l’ignorer ?',

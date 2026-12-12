@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zze: «🔍 Untersuchen» – ein Sofortbild der Live-Ansicht (Kopf, Weitwinkel, Wärmebild) oder ein hochgeladenes Foto untersuchen: Personen / Tiere / Fahrzeuge mit der KI, Arten mit BioCLIP (639zzd), Rahmen + Beschriftung über dem Live-Bild, Artinfo-Karte beim Antippen, Ergebnis automatisch im Datentausch-Ordner «Funde». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: unt_start(), unt_detect(), unt_bio(), unt_state(), _639zze_routes() / _639zze_routes_2() (/api/untersuchen…; in ROUTE_HOOKS),
+#@   _pf_639zze() (in PAGE_FILTERS); Programmtext in der ZIP (UNT_PY, zd_exec)
+#@ Überschreibt: App._tk_more_bar (639zzc)
+#@ Startet: –
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/untersuchen_test.py, unt_selftest
+#@ Entscheide: Idee 11 «Untersuchen» (Besitzer 09.11.2026, Entscheide fest)
 # ----------------------------------------------------------------------------
 # Idee 11 des Besitzers (09.11.2026, Entscheide fest):
 #   * Auslöser in der Live-Ansicht: Knopf «🔍 Untersuchen» = Sofortbild der aktuellen Ansicht; im Bild antippen (Bereich um den

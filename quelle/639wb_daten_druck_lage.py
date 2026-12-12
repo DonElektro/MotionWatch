@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639wb: Daten Druck-Lage (wie jedes Druckteil auf der Druckplatte liegt, die Platten A / B je Variante) für die Einzelteil-Vorschau und die Ansicht «Druckplatten» der Seite «Bauen» (639wc). Erzeugt von werkzeuge/druck_lage.py – NICHT VON HAND ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: gehaeuse, programm
+#@ Einstieg: GEH_DRUCK_LAGE (Lage jedes Druckteils, Platten A / B je Variante)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Dieselben Daten liegen für den Simulator in simulator3d/inhalte/gehaeuse/druck_lage.json (werkstatt.gd).
 # ----------------------------------------------------------------------------

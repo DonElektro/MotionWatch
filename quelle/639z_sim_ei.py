@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639z: ein Geheimnis im Bergtal des 3D-Simulators – das Herz in der Live-Ansicht (Besitzer 1.11.2026, Paket real-easter-egg). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: simvals_take() (SIM["egg"]), egg_state(), egg_post() (/api/simegg), _639z_routes() (in ROUTE_HOOKS), EGG_JS
+#@ Überschreibt: simvals_take (639y)
+#@ Startet: –
+#@ Tests: egg_selftest
+#@ Entscheide: Geheimnis im Bergtal (Besitzer 1.11.2026): keine sichtbaren Texte in Hilfe, Anleitung oder Blinki
 # ----------------------------------------------------------------------------
 # NICHTS davon in Hilfe, Anleitung oder Blinki – keine sichtbaren Texte. (Spoiler, nur für Entwickler: simulator3d/scripts/
 # bergtal_ei.gd beschreibt den ganzen Ablauf.) Hier nur das Ende in MoveEye:

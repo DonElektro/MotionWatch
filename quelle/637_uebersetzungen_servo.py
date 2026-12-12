@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 634: Übersetzungen Servo-Bewegung, Not-Aus, Teach-in und Servo-Diagnose (072, 074, 076, 539, 588); füllt das Skript der Live-Seite ein. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, web
+#@ Einstieg: _HX_SERVO (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (<!--SERVOJS--> = servo_live_js(), Skript von 539)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_SERVO = {
     'Servo motion & safety': ('Servo-Bewegung & Sicherheit', 'Mouvement des servos & sécurité', 'Movimento dei servo & sicurezza', 'Moviment dals servos & segirezza'),
     'Servos: safety, positions, diagnosis': ('Servos: Sicherheit, Positionen, Diagnose', 'Servos : sécurité, positions, diagnostic', 'Servo: sicurezza, posizioni, diagnosi', 'Servos: segirezza, posiziuns, diagnosa'),

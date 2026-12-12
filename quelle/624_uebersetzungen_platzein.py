@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 624: Übersetzungen und Anleitung «Platz einrichten» (317, 537, 582) und «Blickwinkel der Kamera» (318). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_PLATZEIN (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (<!--PLACEJS--> = Skript von 537),
+#@   _help_platzein() (HELP_PAGE / HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_PLATZEIN = {
     'Set up the place': ('Platz einrichten', 'Configurer l’emplacement', 'Configurare il posto', 'Endrizzar il plaz'),
     '1 Look around': ('1 Umschauen', '1 Regarder autour', '1 Guardarsi intorno', '1 Guardar enturn'),

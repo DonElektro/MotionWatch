@@ -1,4 +1,14 @@
 #@ MoveEye – Teil 639wd: Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: gehaeuse, programm
+#@ Einstieg: _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), _639wd_routes() (/api/v6beta, /build/v6beta…;
+#@   in ROUTE_HOOKS); Programmtext in der ZIP (GEH6_PY, zd_exec)
+#@ Überschreibt: geh_page (639wc)
+#@ Startet: –
+#@ Tests: werkzeuge/werkstatt_haube_test.gd, werkzeuge/werkstatt_haube_test.py, werkzeuge/werkstatt_klebehalter_test.gd,
+#@   werkzeuge/werkstatt_klebehalter_test.py, werkzeuge/werkstatt_mehrfach_test.gd, werkzeuge/werkstatt_mehrfach_test.py,
+#@   werkzeuge/werkstatt_solo_test.gd, werkzeuge/werkstatt_solo_test.py, werkzeuge/werkstatt_v6_test.gd, werkzeuge/werkstatt_v6_test.py, geh6_selftest
+#@ Entscheide: v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket,
+#@   nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (01.12.2026, «mw-werkstatt-v6-beta»): das neue Gehäuse v6 vor dem Druck in der Werkstatt ansehen und die
 # Druckdaten laden; Gehäuse 5.4 bleibt der Standard und unverändert (bau.json, 639v, 639vb, Gehäuse-Spur 5.4.0), v6 erscheint

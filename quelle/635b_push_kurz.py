@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 635b: Kurze Push-Nachrichten (Paket «Handy-Mitteilungen kurz», Besitzer 31.10.2026): ein Aufbau für alle Meldungen (Titel kurz mit Symbol, höchstens eine Zeile Text, Bild wo sinnvoll, nie JSON), im Simulator-Betrieb nur Alarme aufs Handy (Schalter «Im Simulator: Info-Meldungen aufs Handy», ab Werk aus), ntfy-Adresse in der Webhook-Karte geht als ntfy. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, push
+#@ Einstieg: push_short(), push_long(), push_kind(), push_sim_hold(), push_frame_jpg(), push_url_is_ntfy(), PK_TEXTS, PK_TITLES
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: arm_once_selftest, push_kurz_selftest, push_map_selftest
+#@ Entscheide: Paket «Handy-Mitteilungen kurz» (Besitzer 31.10.2026): Handy-Kanäle kurz, E-Mail vollständig (31.10.2026)
 # ----------------------------------------------------------------------------
 # Fehler (Screenshot Besitzer, Simulator-Betrieb): Info-Meldungen («Tasten am Gerät», «Netzwerk») kamen mit dem rohen JSON als
 # Text aufs Handy ({"event": "info", … "info_title": "{name}: Tasten am Gerät" …}, ä sichtbar). Ursache: der Hauptkanal

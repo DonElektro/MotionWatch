@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzn: Fertige freie Spiele zum Nachladen in der Spielecke (Abenteuer mit Angst, Heroine Dusk …) – jedes Spiel ein eigenes Paket (Release-Asset, feste Grösse + sha256), einzeln durch den Admin geladen und entfernt, Kachel wie die anderen Spiele, Spiele-Port /g/<id>/. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele
+#@ Einstieg: fs_state(), fs_download(), fs_delete(), games_list(), games_file(), FS_GAMES (Release-Asset, feste Grösse + sha256);
+#@   Programmtext in der ZIP (FS_PY, zd_exec)
+#@ Überschreibt: fotaq_action (639zzg), fotaq_state (639zzg), games_file (639zzg), games_list (639zzg)
+#@ Startet: –
+#@ Tests: werkzeuge/fertigspiele_test.py, werkzeuge/spiele_test.py, fs_selftest
+#@ Entscheide: fertige, frei lizenzierte Browserspiele in der Spielecke (Besitzer 10.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (10.11.2026): fertige, frei lizenzierte Browserspiele in die Spielecke.
 #   * Sie sind zusammen weit grösser als die Spielesammlung im Repository (games/MotionWatch_Spiele.zip, ~15 MB): darum der Weg

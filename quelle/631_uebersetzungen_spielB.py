@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 631: Übersetzungen und Anleitung zu «Mensch gegen KI» und «Online über das WLAN hinaus» (343, 543, 592). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele, web
+#@ Einstieg: _HX_SPIELB (über hx_register (560): Deutsch + TRX fr / it / rm), _help_spielb() (HELP_PAGE / HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_SPIELB = {
     'Human vs AI': ('Mensch gegen KI', 'Humain contre IA', 'Umano contro IA', 'Uman cunter IA'),
     'Online beyond the WLAN': ('Online über das WLAN hinaus', 'En ligne au-delà du Wi-Fi', 'Online oltre il Wi-Fi', 'Online sur il WLAN ora'),

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzh: Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Seite, auch über https). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm, spiele
+#@ Einstieg: game_thumb_file(), game_thumb_src(), _game_icon(), _639zzh_routes() (…/thumb/<game>; in ROUTE_HOOKS)
+#@ Überschreibt: _game_icon (340)
+#@ Startet: –
+#@ Tests: gthumb_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 3.69.2: The pictures of the tiles (Kevlaschef, Quantum, FOTAQ …) pointed to the games port, which is plain http
 # (games_url). A page opened over https (https://<pi>:5001) then loaded a mixed-content picture - Safari blocks it

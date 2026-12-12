@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzf: Bildgrösse aus dem Dateikopf (vor cv2.imdecode bei hochgeladenen Bildern – Schutz vor Pixelbomben). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: img_head(), img_head_ok(), img_decode_checked() (vor cv2.imdecode), IMG_MP_MAX, IMG_SIDE_MAX
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/tausch_test.py, werkzeuge/untersuchen_test.py, bk_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 3.68.1 (Härtung): a tiny file can declare a huge picture (e.g. 65 000 × 65 000 px in a 300-byte PNG). cv2.imdecode
 # allocates the full picture before anything else can check it. Every place that decodes pictures from users or from

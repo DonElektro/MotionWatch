@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 602: Übersetzungen der Alarm-Extras (Teil 066 / 571, 2.98.13). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, push, web
+#@ Einstieg: _HX_ALARM (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte der Alarm-Extras (066 / 571)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_ALARM = {
     # settings
     'Buttons in the push message: False alarm · Siren · Off (needs the address of this page for links)': (

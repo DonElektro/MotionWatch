@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzl: deutsche Lücken der Web-Seiten – Texte, die es in der Python-Tabelle DE gibt, aber nie in die deutsche Liste einer Seite (I18N.de / TX) kopiert wurden, erscheinen auf der deutschen Seite nicht mehr englisch. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: i18n_de_gaps(), i18n_de_fill(), _pf_639zzl() (in PAGE_FILTERS)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/deutsch_luecken_test.py, deutsch_luecken_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Fund (Prüfung 10.11.2026): im deutschen Web standen «Play area» (zweite Zeile der Reiter unter «Mehr»), «Build yourself» mit
 # Beschreibung (Mehr), «STATUS LED & BUTTONS» und «FILE EXCHANGE» (Einstellungen), «Night timeline» (Verlauf) englisch. Die

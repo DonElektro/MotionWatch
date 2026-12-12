@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zw: «Weitwinkel = Wache, Kopf = Detektiv» – leichte KI auf dem Weitwinkelbild (nur Person, optional Tier / Fahrzeug ruft den Kopf), Auslösezonen im Weitwinkelbild (Zonen-Editor /zones?cam=weit), Wärmebild-Fusion nachts ab Werk an (ohne Wärme kein Personen-Alarm), Zähler /api/wache, Anleitung «Weitwinkel einrichten und testen». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: weit_ki_frame(), weit_pick(), wk_ai(), wk_zones_active(), alarm_gate(), fus_decide() (Wärmebild-Bestätigung),
+#@   _639zw_routes() (/api/wache, /api/weit/…; in ROUTE_HOOKS)
+#@ Überschreibt: AIDetector.infer (180), App._build_section (639n), ThermalCam.wanted (557), alarm_gate (317), news_seen (137), news_state (137),
+#@   timeline_build (559)
+#@ Startet: –
+#@ Tests: werkzeuge/weit_zonen_test.py, weit_wache_selftest
+#@ Entscheide: Weitwinkel = Wache, Kopf = Detektiv (Besitzer 07.11.2026); neue Zonen und Klassen: alle drei ab Werk,
+#@   Wärmebild-Bestätigung nachts auch für bestehende Geräte (14.11.2026)
 # ----------------------------------------------------------------------------
 # Strategie des Besitzers (07.11.2026): die Weitwinkel-Kamera (Camera Module 3 Wide NoIR) ist die «Wache» (immer an, leichte KI),
 # der Kopf der «Detektiv» (wird gerufen, verfolgt dann; das Wärmebild nimmt nachts die Fehlalarme weg).

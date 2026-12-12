@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639b: Übersetzungen (DE / FR / IT / RM / EN) der Menü-Struktur 2 (Teil 639c): neue Gruppen und Teile, kurze Beschriftungen (die lange steht im «?»). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_MENU, _HX_MENU_SHORT (DE + TRX fr / it / rm), MENU_EN, MENU_SHORT (kurze Beschriftungen für 639c), WEB_PAGE (I18N.de ergänzt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 # MENU_SHORT: long English label -> short English label (639c puts the short one into TOGGLES / SLIDERS / TEXTS, the long one becomes
 # the «?» help). The translations of the short labels are in _HX_MENU_SHORT, the long ones keep their old translations.
 MENU_SHORT = {

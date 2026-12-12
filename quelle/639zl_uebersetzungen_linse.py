@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zl: Übersetzungen und Seiten-Teil des Hinweises «Linse verschmutzt» im Simulator-Betrieb (558l). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, web
+#@ Einstieg: _HX_LINSE (über hx_register (560): Deutsch + TRX fr / it / rm), LENS_JS (Hinweis «Linse verschmutzt», 558l) in WEB_PAGE
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_LINSE = {
     'Lens dirty': ('Linse verschmutzt', 'Objectif sale', 'Obiettivo sporco', 'Lentilla malnetta'),
     'Lens dirty – in the simulator «Clean lens»': ('Linse verschmutzt – im Simulator «Linse putzen»', 'Objectif sale – dans le simulateur « Nettoyer l’objectif »',

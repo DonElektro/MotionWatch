@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 612: Übersetzungen der «Wächter-Werkzeuge» (Teil 543, Spielkonzept: Energie, Licht, Sirene, Scan, Zoom). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele, web
+#@ Einstieg: _HX_SPIELA (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*WAECHTERDE*/ = deutsche Texte)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 # Key = English text: (Deutsch, Français, Italiano, Rumantsch). German also into I18N.de of the live page (/*WAECHTERDE*/).
 _HX_SPIELA = {
     'Light': ('Licht', 'Lumière', 'Luce', 'Glisch'),

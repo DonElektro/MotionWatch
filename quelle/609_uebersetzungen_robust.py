@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 609: Übersetzungen und Anleitung für Speicherkarte schonen, Selbstheilung, eine Simulator-Sperre (2.98.13). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_ROBUST (über hx_register (560): Deutsch + TRX fr / it / rm), _help_sd() (Abschnitt in HELP_PAGE und HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_ROBUST = {
     # ---- 066 memory card
     'Memory card health': ('Speicherkarte: Zustand', 'Carte mémoire : état', 'Scheda di memoria: stato', 'Carta da memoria: stadi'),

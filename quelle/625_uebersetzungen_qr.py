@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 625: Übersetzungen der QR-Codes (Teil 585: Knopf neben Links, Galerie, Druckseite, Fenster). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rechte, web
+#@ Einstieg: _HX_QR (über hx_register (560): Deutsch + TRX fr / it / rm) – QR-Codes (585)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_QR = {
     'QR code': ('QR-Code', 'Code QR', 'Codice QR', 'Code QR'),
     'QR codes': ('QR-Codes', 'Codes QR', 'Codici QR', 'Codes QR'),

@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639c: Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, Einfach = Hauptschalter + zugeklappte Feineinstellungen, kurze Beschriftungen mit «?». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: MENU_MAIN, MENU_TITLES, simple_hidden(), menu_fine() (Einfach = Hauptschalter + zugeklappte Feineinstellungen), g2_help(), tk_subs(),
+#@   TK_GROUPS = Web-Gruppen
+#@ Überschreibt: App._build_section (599c), App._build_sidebar (570), App._sub (570), cur_lang (050), g2_help (586), simple_hidden (130), tr (560),
+#@   web_schema (540), web_texts (030)
+#@ Startet: –
+#@ Tests: werkzeuge/tipps_ausblenden_test.py, menu_selftest
+#@ Entscheide: Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, kurze Beschriftungen mit «?»;
+#@   gleiche Menüstruktur MoveEye ↔ Simulator (CLAUDE.md)
 # ----------------------------------------------------------------------------
 # Here (after all the parts that add settings, before 640) so it sees every TOGGLES / SLIDERS / TEXTS entry:
 #   * moves a few settings to new sections (no CFG key changes - only where they are shown):

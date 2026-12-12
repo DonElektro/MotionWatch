@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639u: Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: gemeinsamer Fehler-Katalog (simulator3d/fehler_katalog.json), Seite /hilfe/fehler/<KENNUNG>, «Jetzt beheben» nur für den Besitzer (POST + CSRF), QR im Fenster, im Bild «NO CAMERA», auf SmallTV und TV, Link in Push-Meldungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: FEHLER_KATALOG (simulator3d/fehler_katalog.json, eingebettet), fx_page() / fx_list_page() (/hilfe/fehler/…), fx_run() (Beheben),
+#@   fx_for_health(), _pf_fx() (in PAGE_FILTERS), /api/fehler
+#@ Überschreibt: App._update_health (570), MotionWatch.no_camera_frame (410), Notifier.alert (060), Notifier.info (060), health_check (120),
+#@   qr_routes (587), sim_state (639d), stv_plan (552), tv_data (150), update_install (390)
+#@ Startet: –
+#@ Tests: werkzeuge/fehler_qr_test.gd, werkzeuge/smalltv_test.py, fx_selftest
+#@ Entscheide: neben jeder Fehlermeldung ein QR-Code / Knopf «Beheben» (Besitzer 01.11.2026); Beheben nur der Besitzer, POST mit CSRF-Schlüssel
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (01.11.2026): neben jeder Fehlermeldung ein QR-Code bzw. Knopf, der das Problem löst.
 #   Katalog: simulator3d/fehler_katalog.json (eine Datei für MoveEye und den Simulator, Ergänzung zu ui_gemeinsam.json), beim

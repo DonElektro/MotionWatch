@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zh: I2C-Adressen (Hardware-Klärung 01.11.2026) – Solar-Strommesser INA219 nicht mehr auf der Adresse des PCA9685, Shunt 0,01 Ohm, Selbsttests. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: _um_639zh() (in CFG_MIGRATIONS): solar_addr_migrate() (INA219 nicht auf 0x41), solar_shunt_migrate() (Shunt 0,01 Ohm)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i2c_adressen_selftest, solar_shunt_selftest
+#@ Entscheide: Shunt ab Werk 0,01 Ohm, alte Einstellungen einmal umgestellt (Besitzer 01.11.2026)
 # ----------------------------------------------------------------------------
 # Hardware-Klärung 01.11.2026 (Paket «Bauen», Punkt 6):
 #   - Der Solar-Strommesser (INA219) stand ab Werk auf 0x41 = Adresse des PCA9685 (Servos, Lötbrücke A0). Beide zusammen

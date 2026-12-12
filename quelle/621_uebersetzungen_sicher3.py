@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 619: Übersetzungen zu Teil 573 (App-Schlüssel, Sicherheit an einem Ort) und zur Rotlicht-Ansicht (578), Anleitung «Sicherheit und App-Schlüssel». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rechte, web
+#@ Einstieg: _HX_sicher3 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AKDE*/ = deutsche Texte),
+#@   _help_sicher3() (HELP_PAGE / HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_sicher3 = {
     # ---- app keys (573) ----
     'App keys': ('App-Schlüssel', 'Clés d’app', 'Chiavi app', 'Clavs d’app'),

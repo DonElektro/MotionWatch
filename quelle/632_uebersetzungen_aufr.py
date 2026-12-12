@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 632: Übersetzungen der Aufräum-Runde (Servos an einem Ort, Kurzbefehl-Schlüssel = App-Schlüssel, Zonen «nur melden» / «bleibt am Platz», Abschrecken mit Ziel, Tierart-Gruppe …). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_AUFR (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AUFRDE*/), ZONES_PAGE (/*ZAUFRDE*/), aufr_selftest()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: aufr_selftest, i18n_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # English key: (Deutsch, Français, Italiano, Rumantsch). At the end the German texts go into the pages that have their own
 # dictionary (main page 530: /*AUFRDE*/ and /*AUFREN*/ for the code keys, zone editor 520: /*ZAUFRDE*/).

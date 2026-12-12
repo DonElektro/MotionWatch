@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzi: «Kamerawahl» – auf echter Hardware kleine Bilder (Kacheln) aller Videoquellen auf dem Live-Bild (Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-Kameras); antippen = diese Kamera gross, NUR die Anzeige (Erkennung und Einstellungen bleiben); fehlt Kopf / Weitwinkel / Wärmebild, eine graue Kachel «nicht angeschlossen» mit Hinweis; mehr als Platz hat: «⋯ Kameras». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: kw_list(), kw_find(), KwPreview / kw_pv() (/cam_view/…), kw_thumb() (/cam_thumb/…), kw_routes() / _639zzi_routes() (in ROUTE_HOOKS),
+#@   scan_sources(), KAMWAHL_JS
+#@ Überschreibt: ExtraCam._process (440), ThermalCam.wanted (639zw), cams_status (639zv), scan_sources (210)
+#@ Startet: –
+#@ Tests: werkzeuge/kamerawahl_test.py, werkzeuge/lupe_test.py, kamwahl_selftest
+#@ Entscheide: Kamerawahl im Live-Bild (Besitzer 09.11.2026, Entscheid bestätigt); Namen der Kameras in der Seitensprache (10.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (09.11.2026, «Kamerawahl im Live-Bild»): im Simulator-Betrieb zeigt die Live-Seite kleine Bilder
 # (Weitwinkel oben links, Simulator unten rechts), am echten Pi nur «Pi camera 0». Entscheid (bestätigt):

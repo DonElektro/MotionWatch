@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zv: «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild in der Ecke (antippen = gross / klein tauschen), Rahmen «wohin der Kopf schaut» im Weitwinkelbild; Live-Seite, Controller-Ansicht, Sim-Ansicht und Pi-Fenster. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, simulator
+#@ Einstieg: view3_info(), view3_frame() (Rahmen im Weitwinkelbild), view3_wide_cam(), VIEW3_JS, VIEW3_ORDER, _v3_tk_update_video() (Fenster)
+#@ Überschreibt: App._qs_list (581), App._qs_paint (570), App._update_video (578), cams_status (440), tkv (581)
+#@ Startet: –
+#@ Tests: werkzeuge/ansichten_test.py, werkzeuge/lupe_test.py, view3_selftest
+#@ Entscheide: Drei Kamera-Ansichten Kopf → Wärmebild → Weitwinkel mit Bild im Bild (Besitzer 07.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (07.11.2026, «Drei Kamera-Ansichten»):
 #   * Ein Knopf «Ansicht» (Bild-Werkzeug auf der Live-Seite + Schnellschalter «view») schaltet das grosse Bild der Reihe nach:

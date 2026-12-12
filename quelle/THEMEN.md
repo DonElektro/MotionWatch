@@ -67,7 +67,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 - `552_smalltv.py` – Zusatz-Bildschirm GeekMagic SmallTV Ultra (Status, Alarmbild, Spiel-Anzeige, Nacht dunkel + rot, mehrere Bildschirme, Suche im Netz, virtueller Small… · Einstieg: smalltv_routes() (erster Eintrag in ROUTE_HOOKS), StvDev, stv_alarm(), stv_render_status()
 - `570_fenster.py` – Fenster auf dem Pi / PC (Tkinter).
 - `578_sicher.py` – «Sicher» – Aus in der Push nur mit PIN, Push nach Stromausfall, freundliche Fehlerseiten, Dunkle Ansicht, Bildschirmleser, Aufnahmen nach N Tagen lös… · Einstieg: Routen `/sx/ui.js`, `/api/sx/recwipe (POST)`
-- `639i_spielbereich.py` – Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Menü) – Kopfzeile (Stufe, Spielstand), «Weiterspielen»-Hinweis, Regal «Gesch… · Einstieg: Routen `/play`, `/api/play (POST)`, `/sim/story_pic/<sid>.jpg`
+- `639i_spielbereich.py` – Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Menü) – Kopfzeile (Stufe, Spielstand), «Weiterspielen»-Hinweis, Regal «Gesch… · Einstieg: play_page() (/play), play_state(), play_do() (/api/play), _639i_routes() (in ROUTE_HOOKS), _tk_play_tab() (Fenster); Pr…
 - `640_start.py` – Start: Befehlszeile, Selbsttest, Programmstart.
 
 ## Thema programm
@@ -149,63 +149,63 @@ Teile (128):
 - `599_uebersetzungen_simwerte.py` – Übersetzungen der Simulator-Werte (Teile 285 und 598).
 - `599e_uebersetzungen_nacht.py` – Übersetzungen und Anleitungs-Absatz zum Nacht-Testlauf (Teile 579b / 599d).
 - `600_uebersetzungen_rm.py` – Übersetzungen Rätoromanisch, Anleitungen.
-- `601_uebersetzungen_guide.py` – Übersetzungen des Guides (Erklärungen beim ersten Öffnen, 2.98.9).
-- `602_uebersetzungen_alarm.py` – Übersetzungen der Alarm-Extras (Teil 066 / 571, 2.98.13).
-- `603_uebersetzungen_nachlauf.py` – Übersetzungen zum Nachlauf des Konzept-Checks (Teil 577 und die kleinen Änderungen in 135, 460, 470, 523, 530, 540).
-- `604_uebersetzungen_erkennung.py` – Übersetzungen für Gehtest, Entfernung, Wärmebild-Personen und Akku-Sparen (2.98.13).
-- `605_uebersetzungen_konzept.py` – Übersetzungen der Konzept-Bereinigung (Assistent «Erkennung verbessern», Modi, 6 Reiter im Fenster, Simulator-Einstellungen).
-- `606_uebersetzungen_game.py` – Übersetzungen der Spiel-Verbesserungen (Schnellstart im Assistenten, Duell, Tipps der Zuschauer, Stufen).
-- `607_uebersetzungen_modell.py` – Übersetzungen «Eigenes KI-Modell» (Teil 195).
-- `608_uebersetzungen_verlauf.py` – Übersetzungen für Zeitleiste der Nacht, Wochenbericht und Gesichter verpixeln (2.98.14).
-- `609_uebersetzungen_robust.py` – Übersetzungen und Anleitung für Speicherkarte schonen, Selbstheilung, eine Simulator-Sperre (2.98.13).
-- `610_anleitung_ergaenzungen.py` – Anleitung: Ergänzungen in allen Sprachen.
-- `611_uebersetzungen_users.py` – Übersetzungen und Anleitung «Benutzer und Handys» (Rollen, Zeitfenster, Handy verknüpfen, Push pro Benutzer; Teile 040, 041, 547, 573).
-- `612_uebersetzungen_spielA.py` – Übersetzungen der «Wächter-Werkzeuge» (Teil 543, Spielkonzept: Energie, Licht, Sirene, Scan, Zoom).
-- `613_uebersetzungen_sicher.py` – Übersetzungen zu Teil 578 («Sicher»: Aus nur mit PIN, Push nach Stromausfall, Fehlerseiten, Rotlicht-Ansicht, Bildschirmleser, Aufnahmen nach Tagen l…
-- `614_uebersetzungen_training.py` – Übersetzungen «KI trainieren» / eigenes Modell von selbst aktualisieren (Teile 195, 196, 579).
-- `615_uebersetzungen_nopisim.py` – Übersetzungen «kluge Runde» als Unterschalter von «Patrouille» (2.98.41).
-- `616_uebersetzungen_spiel2.py` – Übersetzungen der Spiel-Extras (Wetterwechsel, Tarn-Sachen, Diebstahl, Lern-Punkte; Simulator 3D-4.x).
-- `617_uebersetzungen_platz.py` – Übersetzungen «Dein Platz» (früher «Zwilling deines Platzes», Aufräumen 29.10.2026).
-- `618_uebersetzungen_kisicher.py` – Übersetzungen «KI-Daten aufräumen» (Teil 197) und «Anmelden nur verschlüsselt» (Teil 574).
-- `619_uebersetzungen_simdopp.py` – Übersetzungen der Aufräum-Punkte «Spiel-Karte schlank», «Dinge wegnehmen zusammenlegen», «Sim-Schalter nur einmal», «Unsichtbar-Trank» (2.98.24).
-- `621_uebersetzungen_sicher3.py` – Übersetzungen zu Teil 573 (App-Schlüssel, Sicherheit an einem Ort) und zur Rotlicht-Ansicht (578), Anleitung «Sicherheit und App-Schlüssel».
-- `622_uebersetzungen_info.py` – Übersetzungen zu 584 (Rückmeldung von überall, «Über MoveEye»).
-- `623_uebersetzungen_pad2.py` – Übersetzungen des einen Controller-Konzepts (542 MWPad, 538 Controller-Ansicht, 470).
-- `624_uebersetzungen_platzein.py` – Übersetzungen und Anleitung «Platz einrichten» (317, 537, 582) und «Blickwinkel der Kamera» (318).
-- `625_uebersetzungen_qr.py` – Übersetzungen der QR-Codes (Teil 585: Knopf neben Links, Galerie, Druckseite, Fenster).
-- `626_uebersetzungen_live.py` – Übersetzungen der neu angeordneten Live-Seite (536, Web) und des Fensters (570).
-- `627_uebersetzungen_live2.py` – Übersetzungen zu 2.98.29 Live-Seite (ein Bearbeiten-Modus, «Für alle Geräte», Grösse) und Fenster-«Ansicht» (536, 581).
-- `628_uebersetzungen_padview.py` – Übersetzungen der «Controller-Ansicht» der Live-Seite (538).
-- `629_uebersetzungen_kopfauto.py` – Übersetzungen «Automatische Kopfbewegung» (Teile 162, 582, 2.98.30).
-- `631_uebersetzungen_spielB.py` – Übersetzungen und Anleitung zu «Mensch gegen KI» und «Online über das WLAN hinaus» (343, 543, 592).
-- `632_uebersetzungen_aufr.py` – Übersetzungen der Aufräum-Runde (Servos an einem Ort, Kurzbefehl-Schlüssel = App-Schlüssel, Zonen «nur melden» / «bleibt am Platz», Abschrecken mit Z…
-- `633_uebersetzungen_guide2.py` – Übersetzungen Guide 2 (Einrichtung schnell / ausgiebig, Rundgänge, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen).
-- `634_uebersetzungen_ausl.py` – Übersetzungen für den «Auslöser» (Teil 539: Fadenkreuz, runder Knopf, R2, Test-Postfach).
-- `635_uebersetzungen_blinki.py` – Übersetzungen zu Blinki (Teil 589, die Figur der Einrichtung und der Rundgänge) und eine Zeile in der Anleitung.
-- `637_uebersetzungen_servo.py` – Übersetzungen Servo-Bewegung, Not-Aus, Teach-in und Servo-Diagnose (072, 074, 076, 539, 588); füllt das Skript der Live-Seite ein.
-- `638_uebersetzungen_bildlade.py` – Übersetzungen «Bild wird geladen» (Platzhalter ⏳ auf dem Live-Bild, 2.98.38).
-- `639_uebersetzungen_falearn.py` – Übersetzungen «Lernbilder prüfen» (Fehlalarme aus den Spielen, 148).
-- `639a_uebersetzungen_push.py` – Übersetzungen und «?»-Texte der neuen Push-Nachrichten (Teile 531a, 571a, 579a), dazu: was beim Zurücksetzen bleibt.
-- `639b_uebersetzungen_menu.py` – Übersetzungen (DE / FR / IT / RM / EN) der Menü-Struktur 2 (Teil 639c): neue Gruppen und Teile, kurze Beschriftungen (die lange steht im «?»).
-- `639c_menu_struktur.py` – Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, Einfach = Hauptschalter + zugeklappte Feineinstellungen, kurze Beschri…
-- `639d_angleichen.py` – Angleichen MoveEye ↔ Simulator (Besitzer 30.10.2026): Entwickler-Schalter geteilt (dev_area an den Simulator), Fenster «Strom» und Teil «System» mit…
-- `639e_uebersetzungen_angl.py` – Übersetzungen «Angleichen MoveEye ↔ Simulator» (639d, 470, 530, 549).
-- `639f_uebersetzungen_led.py` – Übersetzungen der Status-LED und der Tasten (163a / 599c) und der Platz im Fenster (Gruppe «Licht & Ton», nach der Menü-Struktur 639c).
-- `639g_uebersetzungen_entdecken.py` – Übersetzungen der Kachel «Entdeckungen» der Simulator-Zentrale (139, Erlebniswelt 20–23 – Entdeckungsbuch des 3D-Simulators).
-- `639k_uebersetzungen_nebel.py` – Übersetzungen des Nebel-Modus (411): Hinweis im Licht-Chip der Seite und des Fensters.
-- `639l_uebersetzungen_fehlperson.py` – Übersetzungen und Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418) auf der Hauptseite, Anleitungs-Absa…
-- `639n_trailer.py` – Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?id=grossvater|maggie (Bild des Simulators wie /sim/vorfuehrung, startet… · Einstieg: Routen `/sim/trailer`, `/api/trailer (POST)`, `/sim/trailer_ton/<nm>.wav`
-- `639o_bedienleiste.py` – Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar…
-- `639p_ui_gemeinsam.py` – gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbol…
-- `639q_schalter.py` – Schalter aufräumen (Besitzer 01.11.2026, review_schalter): Test-Postfach in der Simulation immer an, Simulation immer mit eigenen Einstellungen, Anme…
-- `639r_meine_ansicht.py` – «Meine Ansicht» – der mittlere Knopf der Bedienleiste (639o, Fenster 570, Simulator bedienleiste.gd): die Menüs / Karten auf- und zugeklappt, wie der…
-- `639u_fehler_hilfe.py` – Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: gemeinsamer Fehler-Katalog (simulator3d/fehler_katalog.json), Seite /hilfe/fe… · Einstieg: Routen `/hilfe/fehler/`, `/hilfe/fehler/<fid>`, `/hilfe/fehler/<fid>/beheben (POST)` … (+2)
-- `639x_uebersetzungen_kriechende.py` – Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).
-- `639zb_ui_abgleich.py` – Abgleich der Ansicht MoveEye ↔ Simulator (P2 «totale Integration»: Feld «ui» mit Revision, letzte Änderung gewinnt, MoveEye führt bei Gleichstand und… · Einstieg: Routen `/api/ui_sync (POST)`
-- `639zc_neu_links.py` – Links zu Neuerungen – im Fenster «Neu in …» bei jeder Neuerung ein kleiner Link zur Funktion (Seite, Reiter, Einstellung), Schalter «Links zu Neuerun…
-- `639zl_uebersetzungen_linse.py` – Übersetzungen und Seiten-Teil des Hinweises «Linse verschmutzt» im Simulator-Betrieb (558l).
-- `639zzl_deutsch_luecken.py` – deutsche Lücken der Web-Seiten – Texte, die es in der Python-Tabelle DE gibt, aber nie in die deutsche Liste einer Seite (I18N.de / TX) kopiert wurde…
-- `639zzm_uebersetzungen_luecken.py` – Übersetzungen – die Lücken in Französisch / Italienisch / Romanisch geschlossen (Prüfung Punkt 7).
+- `601_uebersetzungen_guide.py` – Übersetzungen des Guides (Erklärungen beim ersten Öffnen, 2.98.9). · Einstieg: _HX_GUIDE (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte des Guides (586)
+- `602_uebersetzungen_alarm.py` – Übersetzungen der Alarm-Extras (Teil 066 / 571, 2.98.13). · Einstieg: _HX_ALARM (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte der Alarm-Extras (066 / 571)
+- `603_uebersetzungen_nachlauf.py` – Übersetzungen zum Nachlauf des Konzept-Checks (Teil 577 und die kleinen Änderungen in 135, 460, 470, 523, 530, 540). · Einstieg: _HX_NACHLAUF (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte von 577 und den kleinen Änderungen in 135, 46…
+- `604_uebersetzungen_erkennung.py` – Übersetzungen für Gehtest, Entfernung, Wärmebild-Personen und Akku-Sparen (2.98.13). · Einstieg: _HX_ERKENNUNG (über hx_register (560): Deutsch + TRX fr / it / rm), _help_erk() (Abschnitt in HELP_PAGE de / en und HEL…
+- `605_uebersetzungen_konzept.py` – Übersetzungen der Konzept-Bereinigung (Assistent «Erkennung verbessern», Modi, 6 Reiter im Fenster, Simulator-Einstellungen). · Einstieg: _HX_KONZEPT (über hx_register (560): Deutsch + TRX fr / it / rm) – Assistent «Erkennung verbessern», Modi, Reiter im Fe…
+- `606_uebersetzungen_game.py` – Übersetzungen der Spiel-Verbesserungen (Schnellstart im Assistenten, Duell, Tipps der Zuschauer, Stufen). · Einstieg: _HX_GAME (über hx_register (560): Deutsch + TRX fr / it / rm) – Spiel-Verbesserungen
+- `607_uebersetzungen_modell.py` – Übersetzungen «Eigenes KI-Modell» (Teil 195). · Einstieg: _HX_MODELL (über hx_register (560): Deutsch + TRX fr / it / rm) – «Eigenes KI-Modell» (195)
+- `608_uebersetzungen_verlauf.py` – Übersetzungen für Zeitleiste der Nacht, Wochenbericht und Gesichter verpixeln (2.98.14). · Einstieg: _HX_VERLAUF (über hx_register (560): Deutsch + TRX fr / it / rm), _help_verlauf() (Abschnitt in HELP_PAGE und HELP_X)
+- `609_uebersetzungen_robust.py` – Übersetzungen und Anleitung für Speicherkarte schonen, Selbstheilung, eine Simulator-Sperre (2.98.13). · Einstieg: _HX_ROBUST (über hx_register (560): Deutsch + TRX fr / it / rm), _help_sd() (Abschnitt in HELP_PAGE und HELP_X)
+- `610_anleitung_ergaenzungen.py` – Anleitung: Ergänzungen in allen Sprachen. · Einstieg: _help_insert(), _help_298() (Abschnitte in HELP_PAGE und HELP_X), MSG_DEFAULTS fr / it / rm (Push-Texte)
+- `611_uebersetzungen_users.py` – Übersetzungen und Anleitung «Benutzer und Handys» (Rollen, Zeitfenster, Handy verknüpfen, Push pro Benutzer; Teile 040, 041, 547, 573). · Einstieg: _HX_USERS (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*USRDE*/ = deutsche Texte), _help_users() (H…
+- `612_uebersetzungen_spielA.py` – Übersetzungen der «Wächter-Werkzeuge» (Teil 543, Spielkonzept: Energie, Licht, Sirene, Scan, Zoom). · Einstieg: _HX_SPIELA (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*WAECHTERDE*/ = deutsche Texte)
+- `613_uebersetzungen_sicher.py` – Übersetzungen zu Teil 578 («Sicher»: Aus nur mit PIN, Push nach Stromausfall, Fehlerseiten, Rotlicht-Ansicht, Bildschirmleser, Aufnahmen nach Tagen l… · Einstieg: _HX_SICHER (über hx_register (560): Deutsch + TRX fr / it / rm), _help_sicher() (HELP_PAGE / HELP_X)
+- `614_uebersetzungen_training.py` – Übersetzungen «KI trainieren» / eigenes Modell von selbst aktualisieren (Teile 195, 196, 579). · Einstieg: _HX_TRAINING (über hx_register (560): Deutsch + TRX fr / it / rm) – «KI trainieren» (195, 196, 579)
+- `615_uebersetzungen_nopisim.py` – Übersetzungen «kluge Runde» als Unterschalter von «Patrouille» (2.98.41). · Einstieg: _HX_NOPISIM (über hx_register (560): Deutsch + TRX fr / it / rm) – «kluge Runde»
+- `616_uebersetzungen_spiel2.py` – Übersetzungen der Spiel-Extras (Wetterwechsel, Tarn-Sachen, Diebstahl, Lern-Punkte; Simulator 3D-4.x). · Einstieg: _HX_SPIEL2 (über hx_register (560): Deutsch + TRX fr / it / rm) – Spiel-Extras
+- `617_uebersetzungen_platz.py` – Übersetzungen «Dein Platz» (früher «Zwilling deines Platzes», Aufräumen 29.10.2026). · Einstieg: _HX_PLATZ (über hx_register (560): Deutsch + TRX fr / it / rm) – «Dein Platz»
+- `618_uebersetzungen_kisicher.py` – Übersetzungen «KI-Daten aufräumen» (Teil 197) und «Anmelden nur verschlüsselt» (Teil 574). · Einstieg: _HX_KISICHER (über hx_register (560): Deutsch + TRX fr / it / rm), _help_kisicher() (HELP_PAGE / HELP_X)
+- `619_uebersetzungen_simdopp.py` – Übersetzungen der Aufräum-Punkte «Spiel-Karte schlank», «Dinge wegnehmen zusammenlegen», «Sim-Schalter nur einmal», «Unsichtbar-Trank» (2.98.24). · Einstieg: _HX_SIMDOPP (über hx_register (560): Deutsch + TRX fr / it / rm)
+- `621_uebersetzungen_sicher3.py` – Übersetzungen zu Teil 573 (App-Schlüssel, Sicherheit an einem Ort) und zur Rotlicht-Ansicht (578), Anleitung «Sicherheit und App-Schlüssel». · Einstieg: _HX_sicher3 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AKDE*/ = deutsche Texte), _help_sicher3()…
+- `622_uebersetzungen_info.py` – Übersetzungen zu 584 (Rückmeldung von überall, «Über MoveEye»). · Einstieg: _HX_INFO (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_INFO (Zeilen in HELP_X)
+- `623_uebersetzungen_pad2.py` – Übersetzungen des einen Controller-Konzepts (542 MWPad, 538 Controller-Ansicht, 470). · Einstieg: _HX_pad2 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (deutsche Texte vor <style id="pv-css">)
+- `624_uebersetzungen_platzein.py` – Übersetzungen und Anleitung «Platz einrichten» (317, 537, 582) und «Blickwinkel der Kamera» (318). · Einstieg: _HX_PLATZEIN (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (<!--PLACEJS--> = Skript von 537), _help_pl…
+- `625_uebersetzungen_qr.py` – Übersetzungen der QR-Codes (Teil 585: Knopf neben Links, Galerie, Druckseite, Fenster). · Einstieg: _HX_QR (über hx_register (560): Deutsch + TRX fr / it / rm) – QR-Codes (585)
+- `626_uebersetzungen_live.py` – Übersetzungen der neu angeordneten Live-Seite (536, Web) und des Fensters (570). · Einstieg: _HX_live (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*LVDE*/ = deutsche Texte)
+- `627_uebersetzungen_live2.py` – Übersetzungen zu 2.98.29 Live-Seite (ein Bearbeiten-Modus, «Für alle Geräte», Grösse) und Fenster-«Ansicht» (536, 581). · Einstieg: _HX_live2 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*LVDE2*/ = deutsche Texte)
+- `628_uebersetzungen_padview.py` – Übersetzungen der «Controller-Ansicht» der Live-Seite (538). · Einstieg: _HX_padview (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*PVDE*/ = deutsche Texte)
+- `629_uebersetzungen_kopfauto.py` – Übersetzungen «Automatische Kopfbewegung» (Teile 162, 582, 2.98.30). · Einstieg: _HX_KOPFAUTO (über hx_register (560): Deutsch + TRX fr / it / rm) – «Automatische Kopfbewegung» (162, 582)
+- `631_uebersetzungen_spielB.py` – Übersetzungen und Anleitung zu «Mensch gegen KI» und «Online über das WLAN hinaus» (343, 543, 592). · Einstieg: _HX_SPIELB (über hx_register (560): Deutsch + TRX fr / it / rm), _help_spielb() (HELP_PAGE / HELP_X)
+- `632_uebersetzungen_aufr.py` – Übersetzungen der Aufräum-Runde (Servos an einem Ort, Kurzbefehl-Schlüssel = App-Schlüssel, Zonen «nur melden» / «bleibt am Platz», Abschrecken mit Z… · Einstieg: _HX_AUFR (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AUFRDE*/), ZONES_PAGE (/*ZAUFRDE*/), aufr_se…
+- `633_uebersetzungen_guide2.py` – Übersetzungen Guide 2 (Einrichtung schnell / ausgiebig, Rundgänge, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen). · Einstieg: _HX_GUIDE2 (über hx_register (560): Deutsch + TRX fr / it / rm), _help_guide2() (HELP_PAGE / HELP_X)
+- `634_uebersetzungen_ausl.py` – Übersetzungen für den «Auslöser» (Teil 539: Fadenkreuz, runder Knopf, R2, Test-Postfach). · Einstieg: _HX_AUSL (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AUSLDE*/ = deutsche Texte)
+- `635_uebersetzungen_blinki.py` – Übersetzungen zu Blinki (Teil 589, die Figur der Einrichtung und der Rundgänge) und eine Zeile in der Anleitung. · Einstieg: _HX_BLINKI (über hx_register (560): Deutsch + TRX fr / it / rm), _help_blinki() (Zeile in HELP_PAGE / HELP_X)
+- `637_uebersetzungen_servo.py` – Übersetzungen Servo-Bewegung, Not-Aus, Teach-in und Servo-Diagnose (072, 074, 076, 539, 588); füllt das Skript der Live-Seite ein. · Einstieg: _HX_SERVO (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (<!--SERVOJS--> = servo_live_js(), Skript von…
+- `638_uebersetzungen_bildlade.py` – Übersetzungen «Bild wird geladen» (Platzhalter ⏳ auf dem Live-Bild, 2.98.38). · Einstieg: _HX_BILDLADE (Schleife: DE + TRX fr / it / rm) – «Bild wird geladen»
+- `639_uebersetzungen_falearn.py` – Übersetzungen «Lernbilder prüfen» (Fehlalarme aus den Spielen, 148). · Einstieg: _HX_FALEARN (über hx_register (560): Deutsch + TRX fr / it / rm) – «Lernbilder prüfen» (148)
+- `639a_uebersetzungen_push.py` – Übersetzungen und «?»-Texte der neuen Push-Nachrichten (Teile 531a, 571a, 579a), dazu: was beim Zurücksetzen bleibt. · Einstieg: _HX_PUSH (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*PXDE*/), SET_HELP («?»-Texte), FACTORY_KEEP…
+- `639b_uebersetzungen_menu.py` – Übersetzungen (DE / FR / IT / RM / EN) der Menü-Struktur 2 (Teil 639c): neue Gruppen und Teile, kurze Beschriftungen (die lange steht im «?»). · Einstieg: _HX_MENU, _HX_MENU_SHORT (DE + TRX fr / it / rm), MENU_EN, MENU_SHORT (kurze Beschriftungen für 639c), WEB_PAGE (I18N.d…
+- `639c_menu_struktur.py` – Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, Einfach = Hauptschalter + zugeklappte Feineinstellungen, kurze Beschri… · Einstieg: MENU_MAIN, MENU_TITLES, simple_hidden(), menu_fine() (Einfach = Hauptschalter + zugeklappte Feineinstellungen), g2_help…
+- `639d_angleichen.py` – Angleichen MoveEye ↔ Simulator (Besitzer 30.10.2026): Entwickler-Schalter geteilt (dev_area an den Simulator), Fenster «Strom» und Teil «System» mit… · Einstieg: sim_state() (+ «dev_area» an den Simulator), ANGL_GROUP_DE, ANGL_SYS (Teil «System» im Fenster)
+- `639e_uebersetzungen_angl.py` – Übersetzungen «Angleichen MoveEye ↔ Simulator» (639d, 470, 530, 549). · Einstieg: _HX_ANGL (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (I18N.de ergänzt)
+- `639f_uebersetzungen_led.py` – Übersetzungen der Status-LED und der Tasten (163a / 599c) und der Platz im Fenster (Gruppe «Licht & Ton», nach der Menü-Struktur 639c). · Einstieg: _HX_LED (über hx_register (560): Deutsch + TRX fr / it / rm), Platz der Status-LED in TK_GROUPS («Licht & Ton»)
+- `639g_uebersetzungen_entdecken.py` – Übersetzungen der Kachel «Entdeckungen» der Simulator-Zentrale (139, Erlebniswelt 20–23 – Entdeckungsbuch des 3D-Simulators). · Einstieg: _HX_DISC (über hx_register (560): Deutsch + TRX fr / it / rm) – Kachel «Entdeckungen» (139)
+- `639k_uebersetzungen_nebel.py` – Übersetzungen des Nebel-Modus (411): Hinweis im Licht-Chip der Seite und des Fensters. · Einstieg: _HX_NEBEL (über hx_register (560): Deutsch + TRX fr / it / rm) – Nebel-Modus (411)
+- `639l_uebersetzungen_fehlperson.py` – Übersetzungen und Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418) auf der Hauptseite, Anleitungs-Absa… · Einstieg: _HX_FIXP (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (fixp_main_js(), Karte von 418), Absatz in HELP…
+- `639n_trailer.py` – Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?id=grossvater|maggie (Bild des Simulators wie /sim/vorfuehrung, startet… · Einstieg: trl_page() (/sim/trailer), trl_do() (/api/trailer), trl_plan(), _639n_routes() (in ROUTE_HOOKS); Programmtext in der ZI…
+- `639o_bedienleiste.py` – Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar… · Einstieg: _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS, MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PA…
+- `639p_ui_gemeinsam.py` – gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbol… · Einstieg: UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid…
+- `639q_schalter.py` – Schalter aufräumen (Besitzer 01.11.2026, review_schalter): Test-Postfach in der Simulation immer an, Simulation immer mit eigenen Einstellungen, Anme… · Einstieg: _tcp_639q() (in TEXT_CHOICE_HOOKS), _um_639q() / update_mode_migrate() (in CFG_MIGRATIONS), _pf_639q() (in PAGE_FILTERS…
+- `639r_meine_ansicht.py` – «Meine Ansicht» – der mittlere Knopf der Bedienleiste (639o, Fenster 570, Simulator bedienleiste.gd): die Menüs / Karten auf- und zugeklappt, wie der… · Einstieg: ansicht_api(), ansicht_get(), ansicht_set() (pro Benutzer und Seite), _um_639r() / ansicht_mig() (in CFG_MIGRATIONS)
+- `639u_fehler_hilfe.py` – Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: gemeinsamer Fehler-Katalog (simulator3d/fehler_katalog.json), Seite /hilfe/fe… · Einstieg: FEHLER_KATALOG (simulator3d/fehler_katalog.json, eingebettet), fx_page() / fx_list_page() (/hilfe/fehler/…), fx_run() (…
+- `639x_uebersetzungen_kriechende.py` – Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z). · Einstieg: _HX_E3 (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_E3 (Abschnitt in HELP_PAGE / HELP_X)
+- `639zb_ui_abgleich.py` – Abgleich der Ansicht MoveEye ↔ Simulator (P2 «totale Integration»: Feld «ui» mit Revision, letzte Änderung gewinnt, MoveEye führt bei Gleichstand und… · Einstieg: ui_tick(), ui_take(), ui_apply(), UIS_KEYS (geteilte Werte), ui_ver_pair() (Versions-Paar), _pf_639zb() (in PAGE_FILTER…
+- `639zc_neu_links.py` – Links zu Neuerungen – im Fenster «Neu in …» bei jeder Neuerung ein kleiner Link zur Funktion (Seite, Reiter, Einstellung), Schalter «Links zu Neuerun… · Einstieg: _tcp_639zc() (in TEXT_CHOICE_HOOKS), NEWS_LINK_MODES (news_links auto | on | off), Ziele in ui_gemeinsam.json «neu_ziel…
+- `639zl_uebersetzungen_linse.py` – Übersetzungen und Seiten-Teil des Hinweises «Linse verschmutzt» im Simulator-Betrieb (558l). · Einstieg: _HX_LINSE (über hx_register (560): Deutsch + TRX fr / it / rm), LENS_JS (Hinweis «Linse verschmutzt», 558l) in WEB_PAGE
+- `639zzl_deutsch_luecken.py` – deutsche Lücken der Web-Seiten – Texte, die es in der Python-Tabelle DE gibt, aber nie in die deutsche Liste einer Seite (I18N.de / TX) kopiert wurde… · Einstieg: i18n_de_gaps(), i18n_de_fill(), _pf_639zzl() (in PAGE_FILTERS)
+- `639zzm_uebersetzungen_luecken.py` – Übersetzungen – die Lücken in Französisch / Italienisch / Romanisch geschlossen (Prüfung Punkt 7). · Einstieg: _HX_LUECKEN (fr / it / rm nach TRX), _RM_LUECKEN (nur wo TRX["rm"] fehlt)
 - `639zzs_erststart.py` – «Eins nach dem anderen» – eine gemeinsame Warteschlange im Browser für alles, was sich beim Öffnen einer Seite von selbst meldet (Einrichtung, «Neu i…
 - `639zzzb_klar.py` – Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hi…
 - `639zzzc_klar_kopf.py` – Design «Klar», Etappe 2 – der Kopf (Besitzer 2026-11): Reiter mit einem Linien-Symbol über dem Wort (Handy) bzw. daneben (PC), der aktive Reiter hell…
@@ -347,31 +347,31 @@ Teile (78):
 - `599d_fenster_nacht.py` – Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser).
 - `599e_uebersetzungen_nacht.py` – Übersetzungen und Anleitungs-Absatz zum Nacht-Testlauf (Teile 579b / 599d).
 - `599f_fenster_fehlperson.py` – Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418), gleicher Text und gleiche Knöpfe wie im Web.
-- `604_uebersetzungen_erkennung.py` – Übersetzungen für Gehtest, Entfernung, Wärmebild-Personen und Akku-Sparen (2.98.13).
-- `607_uebersetzungen_modell.py` – Übersetzungen «Eigenes KI-Modell» (Teil 195).
-- `614_uebersetzungen_training.py` – Übersetzungen «KI trainieren» / eigenes Modell von selbst aktualisieren (Teile 195, 196, 579).
-- `617_uebersetzungen_platz.py` – Übersetzungen «Dein Platz» (früher «Zwilling deines Platzes», Aufräumen 29.10.2026).
-- `618_uebersetzungen_kisicher.py` – Übersetzungen «KI-Daten aufräumen» (Teil 197) und «Anmelden nur verschlüsselt» (Teil 574).
-- `624_uebersetzungen_platzein.py` – Übersetzungen und Anleitung «Platz einrichten» (317, 537, 582) und «Blickwinkel der Kamera» (318).
-- `626_uebersetzungen_live.py` – Übersetzungen der neu angeordneten Live-Seite (536, Web) und des Fensters (570).
-- `627_uebersetzungen_live2.py` – Übersetzungen zu 2.98.29 Live-Seite (ein Bearbeiten-Modus, «Für alle Geräte», Grösse) und Fenster-«Ansicht» (536, 581).
-- `639_uebersetzungen_falearn.py` – Übersetzungen «Lernbilder prüfen» (Fehlalarme aus den Spielen, 148).
-- `639g_uebersetzungen_entdecken.py` – Übersetzungen der Kachel «Entdeckungen» der Simulator-Zentrale (139, Erlebniswelt 20–23 – Entdeckungsbuch des 3D-Simulators).
-- `639k_uebersetzungen_nebel.py` – Übersetzungen des Nebel-Modus (411): Hinweis im Licht-Chip der Seite und des Fensters.
-- `639l_uebersetzungen_fehlperson.py` – Übersetzungen und Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418) auf der Hauptseite, Anleitungs-Absa…
-- `639r_meine_ansicht.py` – «Meine Ansicht» – der mittlere Knopf der Bedienleiste (639o, Fenster 570, Simulator bedienleiste.gd): die Menüs / Karten auf- und zugeklappt, wie der…
-- `639x_uebersetzungen_kriechende.py` – Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).
-- `639y_ruhebild.py` – Ruhebild – ein ruhiges Platzhalterbild statt Schwarz / «NO CAMERA FOUND», solange der Simulator startet, sich aktualisiert, eine Szene lädt oder nich…
-- `639zt_sim_ansicht.py` – «Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, grosse Touch-Knöpfe (IR, Licht, Sirene, Aufnahme,…
-- `639zv_drei_ansichten.py` – «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild…
-- `639zw_weit_wache.py` – «Weitwinkel = Wache, Kopf = Detektiv» – leichte KI auf dem Weitwinkelbild (nur Person, optional Tier / Fahrzeug ruft den Kopf), Auslösezonen im Weitw… · Einstieg: Routen `/api/wache`, `/api/weit/zones (POST)`, `/api/weit/frame.jpg`
-- `639zy_fehlalarm_push.py` – Paket «Fehlalarme und Pushes» – doppelte Bestätigung messbar (ab Werk in einer Zeile), Fehlalarm-Stellen lernen (3 × in 7 Tagen -> eine Frage «künfti… · Einstieg: Routen `/na/fs/<tok>/<act> (POST)`, `/api/fehlalarm_stellen (POST)`, `/pb/<name>`
-- `639zz_objekte_profile.py` – Objekte und Profile – Erkennungsprofile (🏕️ Nacht am Zelt, 🌳 Garten tagsüber, 🏠 Hausüberwachung, 🔋 Akku sparen; von Hand, per Zeitplan oder bei tiefe… · Einstieg: Routen `/api/profile (POST)`
-- `639zzd_bestimmen.py` – «🌿 Bestimmen» im Datentausch – die Art auf einem Foto erkennen (Pflanze, Tier, Pilz, Insekt) mit BioCLIP 1 ganz auf dem Pi: die drei wahrscheinlichst… · Einstieg: Routen `/api/tausch/bio (POST)`, `/g/<token>/tausch/bio/<fid> (POST)`
-- `639zze_untersuchen.py` – «🔍 Untersuchen» – ein Sofortbild der Live-Ansicht (Kopf, Weitwinkel, Wärmebild) oder ein hochgeladenes Foto untersuchen: Personen / Tiere / Fahrzeuge… · Einstieg: Routen `/api/untersuchen (POST)`, `/api/untersuchen/upload (POST)`, `/api/untersuchen/img/<jid>.jpg` … (+1)
-- `639zzf_bildkopf.py` – Bildgrösse aus dem Dateikopf (vor cv2.imdecode bei hochgeladenen Bildern – Schutz vor Pixelbomben).
-- `639zzi_kamerawahl.py` – «Kamerawahl» – auf echter Hardware kleine Bilder (Kacheln) aller Videoquellen auf dem Live-Bild (Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-… · Einstieg: Routen `/cam_thumb/<path:key>`, `/cam_view/<path:key>`
-- `639zzj_live_sauber.py` – «Live-Bild sauber» – die Knöpfe auf dem Live-Bild (🎮, 🔍, 📷, Ansicht, Vollbild …) und die Kamera-Kacheln (639zzi, #v3-mini) sind ab Werk versteckt; An…
+- `604_uebersetzungen_erkennung.py` – Übersetzungen für Gehtest, Entfernung, Wärmebild-Personen und Akku-Sparen (2.98.13). · Einstieg: _HX_ERKENNUNG (über hx_register (560): Deutsch + TRX fr / it / rm), _help_erk() (Abschnitt in HELP_PAGE de / en und HEL…
+- `607_uebersetzungen_modell.py` – Übersetzungen «Eigenes KI-Modell» (Teil 195). · Einstieg: _HX_MODELL (über hx_register (560): Deutsch + TRX fr / it / rm) – «Eigenes KI-Modell» (195)
+- `614_uebersetzungen_training.py` – Übersetzungen «KI trainieren» / eigenes Modell von selbst aktualisieren (Teile 195, 196, 579). · Einstieg: _HX_TRAINING (über hx_register (560): Deutsch + TRX fr / it / rm) – «KI trainieren» (195, 196, 579)
+- `617_uebersetzungen_platz.py` – Übersetzungen «Dein Platz» (früher «Zwilling deines Platzes», Aufräumen 29.10.2026). · Einstieg: _HX_PLATZ (über hx_register (560): Deutsch + TRX fr / it / rm) – «Dein Platz»
+- `618_uebersetzungen_kisicher.py` – Übersetzungen «KI-Daten aufräumen» (Teil 197) und «Anmelden nur verschlüsselt» (Teil 574). · Einstieg: _HX_KISICHER (über hx_register (560): Deutsch + TRX fr / it / rm), _help_kisicher() (HELP_PAGE / HELP_X)
+- `624_uebersetzungen_platzein.py` – Übersetzungen und Anleitung «Platz einrichten» (317, 537, 582) und «Blickwinkel der Kamera» (318). · Einstieg: _HX_PLATZEIN (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (<!--PLACEJS--> = Skript von 537), _help_pl…
+- `626_uebersetzungen_live.py` – Übersetzungen der neu angeordneten Live-Seite (536, Web) und des Fensters (570). · Einstieg: _HX_live (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*LVDE*/ = deutsche Texte)
+- `627_uebersetzungen_live2.py` – Übersetzungen zu 2.98.29 Live-Seite (ein Bearbeiten-Modus, «Für alle Geräte», Grösse) und Fenster-«Ansicht» (536, 581). · Einstieg: _HX_live2 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*LVDE2*/ = deutsche Texte)
+- `639_uebersetzungen_falearn.py` – Übersetzungen «Lernbilder prüfen» (Fehlalarme aus den Spielen, 148). · Einstieg: _HX_FALEARN (über hx_register (560): Deutsch + TRX fr / it / rm) – «Lernbilder prüfen» (148)
+- `639g_uebersetzungen_entdecken.py` – Übersetzungen der Kachel «Entdeckungen» der Simulator-Zentrale (139, Erlebniswelt 20–23 – Entdeckungsbuch des 3D-Simulators). · Einstieg: _HX_DISC (über hx_register (560): Deutsch + TRX fr / it / rm) – Kachel «Entdeckungen» (139)
+- `639k_uebersetzungen_nebel.py` – Übersetzungen des Nebel-Modus (411): Hinweis im Licht-Chip der Seite und des Fensters. · Einstieg: _HX_NEBEL (über hx_register (560): Deutsch + TRX fr / it / rm) – Nebel-Modus (411)
+- `639l_uebersetzungen_fehlperson.py` – Übersetzungen und Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418) auf der Hauptseite, Anleitungs-Absa… · Einstieg: _HX_FIXP (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (fixp_main_js(), Karte von 418), Absatz in HELP…
+- `639r_meine_ansicht.py` – «Meine Ansicht» – der mittlere Knopf der Bedienleiste (639o, Fenster 570, Simulator bedienleiste.gd): die Menüs / Karten auf- und zugeklappt, wie der… · Einstieg: ansicht_api(), ansicht_get(), ansicht_set() (pro Benutzer und Seite), _um_639r() / ansicht_mig() (in CFG_MIGRATIONS)
+- `639x_uebersetzungen_kriechende.py` – Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z). · Einstieg: _HX_E3 (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_E3 (Abschnitt in HELP_PAGE / HELP_X)
+- `639y_ruhebild.py` – Ruhebild – ein ruhiges Platzhalterbild statt Schwarz / «NO CAMERA FOUND», solange der Simulator startet, sich aktualisiert, eine Szene lädt oder nich… · Einstieg: simwait_reason(), calm_frame() (statt Schwarz / «NO CAMERA FOUND»), simwait_jpeg() (/sim/view.jpg), simwait_info(), SIM…
+- `639zt_sim_ansicht.py` – «Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, grosse Touch-Knöpfe (IR, Licht, Sirene, Aufnahme,… · Einstieg: SIMV_JS (Sim-Ansicht der Live-Seite in WEB_PAGE, nur im Simulator-Betrieb), _help_simv()
+- `639zv_drei_ansichten.py` – «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild… · Einstieg: view3_info(), view3_frame() (Rahmen im Weitwinkelbild), view3_wide_cam(), VIEW3_JS, VIEW3_ORDER, _v3_tk_update_video()…
+- `639zw_weit_wache.py` – «Weitwinkel = Wache, Kopf = Detektiv» – leichte KI auf dem Weitwinkelbild (nur Person, optional Tier / Fahrzeug ruft den Kopf), Auslösezonen im Weitw… · Einstieg: weit_ki_frame(), weit_pick(), wk_ai(), wk_zones_active(), alarm_gate(), fus_decide() (Wärmebild-Bestätigung), _639zw_ro…
+- `639zy_fehlalarm_push.py` – Paket «Fehlalarme und Pushes» – doppelte Bestätigung messbar (ab Werk in einer Zeile), Fehlalarm-Stellen lernen (3 × in 7 Tagen -> eine Frage «künfti… · Einstieg: fp_spot_note() / fp_spot_ask() (Fehlalarm-Stellen lernen), wind_guard_filter(), fp_bundle_add() / fp_bundle_take() (Pus…
+- `639zz_objekte_profile.py` – Objekte und Profile – Erkennungsprofile (🏕️ Nacht am Zelt, 🌳 Garten tagsüber, 🏠 Hausüberwachung, 🔋 Akku sparen; von Hand, per Zeitplan oder bei tiefe… · Einstieg: PROFILES, prof_effective(), prof_tick(), prof_set(), ThingsWatch / SeenWatch / StaticChange, obj_push(), _639zz_routes(…
+- `639zzd_bestimmen.py` – «🌿 Bestimmen» im Datentausch – die Art auf einem Foto erkennen (Pflanze, Tier, Pilz, Insekt) mit BioCLIP 1 ganz auf dem Pi: die drei wahrscheinlichst… · Einstieg: bio_infer(), bio_card(), bio_install() / bio_download(), bio_info_get() (Artinfo), _639zzd_routes() (/api/tausch/bio; i…
+- `639zze_untersuchen.py` – «🔍 Untersuchen» – ein Sofortbild der Live-Ansicht (Kopf, Weitwinkel, Wärmebild) oder ein hochgeladenes Foto untersuchen: Personen / Tiere / Fahrzeuge… · Einstieg: unt_start(), unt_detect(), unt_bio(), unt_state(), _639zze_routes() / _639zze_routes_2() (/api/untersuchen…; in ROUTE_H…
+- `639zzf_bildkopf.py` – Bildgrösse aus dem Dateikopf (vor cv2.imdecode bei hochgeladenen Bildern – Schutz vor Pixelbomben). · Einstieg: img_head(), img_head_ok(), img_decode_checked() (vor cv2.imdecode), IMG_MP_MAX, IMG_SIDE_MAX
+- `639zzi_kamerawahl.py` – «Kamerawahl» – auf echter Hardware kleine Bilder (Kacheln) aller Videoquellen auf dem Live-Bild (Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-… · Einstieg: kw_list(), kw_find(), KwPreview / kw_pv() (/cam_view/…), kw_thumb() (/cam_thumb/…), kw_routes() / _639zzi_routes() (in…
+- `639zzj_live_sauber.py` – «Live-Bild sauber» – die Knöpfe auf dem Live-Bild (🎮, 🔍, 📷, Ansicht, Vollbild …) und die Kamera-Kacheln (639zzi, #v3-mini) sind ab Werk versteckt; An… · Einstieg: LVK_JS (Knöpfe auf dem Live-Bild ab Werk versteckt, Antippen zeigt sie), LVK_MS, _help_lvk()
 - `639zzzl_lupe.py` – «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp… · Einstieg: Routen `/api/lupe (POST)`, `/api/lupe/crop.jpg`, `/g/<token>/lupe` … (+1)
 - `639zzzm_kamera_doppelt.py` – ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von vorher zurück, keine zweite «Pi camera 0», Selbstheilung beim Start (T…
 - `639zzzw_glutwaechter.py` – «🔥 Glut-Wächter» – Feuerstelle einmal merken (Kopf + heisser Bereich im Wärmebild), «Ist das Feuer aus?» (Kopf dreht hin, ein paar Wärmebilder, höchs… · Einstieg: Routen `/api/glut (POST)`, `/api/glut/bild.jpg`
@@ -433,13 +433,13 @@ Teile (40):
 - `558p_sim_mikrofon.py` – Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hintergrund, lauteste Quellen) ein Geräusch in der richtigen Lautstärke erzeugen…
 - `588_fenster_servo.py` – Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servos» (Not-Aus / Freigeben, wer steuert, Teach-in-Positionen, Diagnose mit…
 - `599c_fenster_led.py` – Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben Listen, Gruppe «Licht & Ton»), Statuszeile «LED: Wachsam (orange)», «LE… · Einstieg: Routen `/api/led (POST)`
-- `623_uebersetzungen_pad2.py` – Übersetzungen des einen Controller-Konzepts (542 MWPad, 538 Controller-Ansicht, 470).
-- `628_uebersetzungen_padview.py` – Übersetzungen der «Controller-Ansicht» der Live-Seite (538).
-- `635c_push_ohne_wlan.py` – Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Te…
-- `637_uebersetzungen_servo.py` – Übersetzungen Servo-Bewegung, Not-Aus, Teach-in und Servo-Diagnose (072, 074, 076, 539, 588); füllt das Skript der Live-Seite ein.
-- `639f_uebersetzungen_led.py` – Übersetzungen der Status-LED und der Tasten (163a / 599c) und der Platz im Fenster (Gruppe «Licht & Ton», nach der Menü-Struktur 639c).
-- `639zh_i2c_adressen.py` – I2C-Adressen (Hardware-Klärung 01.11.2026) – Solar-Strommesser INA219 nicht mehr auf der Adresse des PCA9685, Shunt 0,01 Ohm, Selbsttests.
-- `639zi_lade_led.py` – Lade-LED an GPIO 13 (Pin 33; ältere Geräte GPIO 6 = Pin 31; Einstellung «charge_led_gpio»; 330 Ω, Lichtleiter hinten): leuchtet beim Laden, blinkt la…
+- `623_uebersetzungen_pad2.py` – Übersetzungen des einen Controller-Konzepts (542 MWPad, 538 Controller-Ansicht, 470). · Einstieg: _HX_pad2 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (deutsche Texte vor <style id="pv-css">)
+- `628_uebersetzungen_padview.py` – Übersetzungen der «Controller-Ansicht» der Live-Seite (538). · Einstieg: _HX_padview (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*PVDE*/ = deutsche Texte)
+- `635c_push_ohne_wlan.py` – Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Te… · Einstieg: push_no_ssid() (Sicherheitsnetz in 060 Notifier._dispatch), push_net_label(), push_ssids()
+- `637_uebersetzungen_servo.py` – Übersetzungen Servo-Bewegung, Not-Aus, Teach-in und Servo-Diagnose (072, 074, 076, 539, 588); füllt das Skript der Live-Seite ein. · Einstieg: _HX_SERVO (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (<!--SERVOJS--> = servo_live_js(), Skript von…
+- `639f_uebersetzungen_led.py` – Übersetzungen der Status-LED und der Tasten (163a / 599c) und der Platz im Fenster (Gruppe «Licht & Ton», nach der Menü-Struktur 639c). · Einstieg: _HX_LED (über hx_register (560): Deutsch + TRX fr / it / rm), Platz der Status-LED in TK_GROUPS («Licht & Ton»)
+- `639zh_i2c_adressen.py` – I2C-Adressen (Hardware-Klärung 01.11.2026) – Solar-Strommesser INA219 nicht mehr auf der Adresse des PCA9685, Shunt 0,01 Ohm, Selbsttests. · Einstieg: _um_639zh() (in CFG_MIGRATIONS): solar_addr_migrate() (INA219 nicht auf 0x41), solar_shunt_migrate() (Shunt 0,01 Ohm)
+- `639zi_lade_led.py` – Lade-LED an GPIO 13 (Pin 33; ältere Geräte GPIO 6 = Pin 31; Einstellung «charge_led_gpio»; 330 Ω, Lichtleiter hinten): leuchtet beim Laden, blinkt la… · Einstieg: charge_led_start(), charge_led_tick(), charge_led_mode(), charge_led_pin() (Einstellung charge_led_gpio), CHARGE_LED_GP…
 - `639zzzh_mikrofon_info.py` – kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 2026-11) – ausser eine Funktion, die das Mikrofon braucht, ist an.
 - `639zzzn_rucksack_netz.py` – «Digitaler Rucksack» im Netzwerk – Freigabe «rucksack» über SMB (Samba) für Windows, Mac und iPhone: Schalter nur für den Admin (ab Werk aus), eigene… · Einstieg: Routen `/api/tausch/smb (POST)`
 - `639zzzo_apple_home.py` – «🏠 Apple Home» – Homebridge auf dem Pi als eigener Dienst: Kamera (Live-Bild aus dem RTSP-Strom, Foto), Bewegungsmelder bei Alarm, Schalter «Schutz»,… · Einstieg: Routen `/k/hk/<action> (POST)`, `/api/homekit (POST)`
@@ -486,11 +486,11 @@ Teile (16):
 - `571_alarm_einstellungen.py` – Einstellungen der Alarm-Extras (Teil 066) – Schalter und Regler für Web und Fenster.
 - `571a_fenster_push.py` – Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a).
 - `579a_push_logik.py` – Push-Nachrichten neu geordnet (Logik): Kanäle als Karten, Stufen «Nur Personen · Personen + Tiere · Alles», Ruhezeiten, Bilder mit / klein / ohne, St… · Einstieg: Routen `/api/push (POST)`
-- `602_uebersetzungen_alarm.py` – Übersetzungen der Alarm-Extras (Teil 066 / 571, 2.98.13).
-- `635b_push_kurz.py` – Kurze Push-Nachrichten (Paket «Handy-Mitteilungen kurz», Besitzer 31.10.2026): ein Aufbau für alle Meldungen (Titel kurz mit Symbol, höchstens eine Z…
-- `635c_push_ohne_wlan.py` – Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Te…
-- `639a_uebersetzungen_push.py` – Übersetzungen und «?»-Texte der neuen Push-Nachrichten (Teile 531a, 571a, 579a), dazu: was beim Zurücksetzen bleibt.
-- `639zy_fehlalarm_push.py` – Paket «Fehlalarme und Pushes» – doppelte Bestätigung messbar (ab Werk in einer Zeile), Fehlalarm-Stellen lernen (3 × in 7 Tagen -> eine Frage «künfti… · Einstieg: Routen `/na/fs/<tok>/<act> (POST)`, `/api/fehlalarm_stellen (POST)`, `/pb/<name>`
+- `602_uebersetzungen_alarm.py` – Übersetzungen der Alarm-Extras (Teil 066 / 571, 2.98.13). · Einstieg: _HX_ALARM (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte der Alarm-Extras (066 / 571)
+- `635b_push_kurz.py` – Kurze Push-Nachrichten (Paket «Handy-Mitteilungen kurz», Besitzer 31.10.2026): ein Aufbau für alle Meldungen (Titel kurz mit Symbol, höchstens eine Z… · Einstieg: push_short(), push_long(), push_kind(), push_sim_hold(), push_frame_jpg(), push_url_is_ntfy(), PK_TEXTS, PK_TITLES
+- `635c_push_ohne_wlan.py` – Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Te… · Einstieg: push_no_ssid() (Sicherheitsnetz in 060 Notifier._dispatch), push_net_label(), push_ssids()
+- `639a_uebersetzungen_push.py` – Übersetzungen und «?»-Texte der neuen Push-Nachrichten (Teile 531a, 571a, 579a), dazu: was beim Zurücksetzen bleibt. · Einstieg: _HX_PUSH (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*PXDE*/), SET_HELP («?»-Texte), FACTORY_KEEP…
+- `639zy_fehlalarm_push.py` – Paket «Fehlalarme und Pushes» – doppelte Bestätigung messbar (ab Werk in einer Zeile), Fehlalarm-Stellen lernen (3 × in 7 Tagen -> eine Frage «künfti… · Einstieg: fp_spot_note() / fp_spot_ask() (Fehlalarm-Stellen lernen), wind_guard_filter(), fp_bundle_add() / fp_bundle_take() (Pus…
 - `639zzzzb_push_live.py` – Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy, Telegram, Pushover, Web-Push) – damit er auch auf der Apple Watch steht (g…
 - `639zzzzp_push_pause.py` – Mitteilungen eine bestimmte Zeit pausieren (15 min · 30 min · 1 h · 2 h · bis morgen früh · bis ich zurück bin · eigene Zeit) – über die Glocke 🔔 im… · Einstieg: Routen `/api/pushpause (POST)`
 - `639zzzzq_sim_push_ruhe.py` – Simulator verbunden / getrennt ist kein Ereignis – keine Push «Stromausfall» / «Strom wieder da», 60 s Ruhe für Gerätemeldungen, Schalter «Während de…
@@ -522,8 +522,8 @@ Teile (23):
 - `540_web_anleitung_aufnahmen.py` – Web: Anleitung, Aufnahmen.
 - `554_sim_lautsprecher.py` – Lautsprecher im Simulator – Sirene, Wecker-Melodie und Stimme gehen auch im Test-Postfach-Betrieb an den 3D-Simulator (der echte Lautsprecher bleibt…
 - `576_fenster_zeitleiste.py` – Fenster: Zeitleiste der Nacht als einfache Liste, dazu der Wochenbericht.
-- `608_uebersetzungen_verlauf.py` – Übersetzungen für Zeitleiste der Nacht, Wochenbericht und Gesichter verpixeln (2.98.14).
-- `639zzb_piper_stimme.py` – Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test und «Gesundheit!»: Stimme pro Sprache, Tempo, Lautstärke, «Stimme testen»… · Einstieg: Routen `/api/piper (POST)`, `/api/tts_audio/<name>`
+- `608_uebersetzungen_verlauf.py` – Übersetzungen für Zeitleiste der Nacht, Wochenbericht und Gesichter verpixeln (2.98.14). · Einstieg: _HX_VERLAUF (über hx_register (560): Deutsch + TRX fr / it / rm), _help_verlauf() (Abschnitt in HELP_PAGE und HELP_X)
+- `639zzb_piper_stimme.py` – Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test und «Gesundheit!»: Stimme pro Sprache, Tempo, Lautstärke, «Stimme testen»… · Einstieg: piper_synth(), tts_make(), tts_engine(), sound_play(), piper_ready(), PIPER_VOICES, _um_639zzb() (in CFG_MIGRATIONS), _…
 - `639zzzi_mehrton.py` – «Mehrton» (MFSK) als dritter Weg neben Morse und «Eigenes Protokoll (2 Töne)» – nur über den Ton: Vorlagen 4 / 8 / 16 Töne und ein Baukasten, Rahmen…
 - `639zzzv_zeitraffer_taeglich.py` – Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fotos von gestern, verpasste Tage nachholen).
 - `639zzzzd_radio.py` – «📻 Radio» – Internet-Radio auf dem Lautsprecher (Sender aus dem offenen Verzeichnis radio-browser.info oder eine eigene Adresse), Einschlaf-Timer, Ra… · Einstieg: Routen `/api/radio (POST)`, `/radio/stream/<sid>`, `/radio`
@@ -583,13 +583,13 @@ Teile (14):
 - `573_app_schluessel.py` – «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicher… · Einstieg: Routen `/api/appkeys (POST)`, `/api/seccheck (POST)`
 - `574_anmelden_verschluesselt.py` – «Anmelden nur verschlüsselt» – das Web-Passwort geht nie unverschlüsselt durchs Netz (Web und Fenster).
 - `587_qr_codes.py` – QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie» und Druckseite. · Einstieg: Routen `/api/qr (POST)`, `/api/qr/items`, `/qr` … (+1)
-- `611_uebersetzungen_users.py` – Übersetzungen und Anleitung «Benutzer und Handys» (Rollen, Zeitfenster, Handy verknüpfen, Push pro Benutzer; Teile 040, 041, 547, 573).
-- `613_uebersetzungen_sicher.py` – Übersetzungen zu Teil 578 («Sicher»: Aus nur mit PIN, Push nach Stromausfall, Fehlerseiten, Rotlicht-Ansicht, Bildschirmleser, Aufnahmen nach Tagen l…
-- `621_uebersetzungen_sicher3.py` – Übersetzungen zu Teil 573 (App-Schlüssel, Sicherheit an einem Ort) und zur Rotlicht-Ansicht (578), Anleitung «Sicherheit und App-Schlüssel».
-- `625_uebersetzungen_qr.py` – Übersetzungen der QR-Codes (Teil 585: Knopf neben Links, Galerie, Druckseite, Fenster).
-- `639s_dev_zugang.py` – schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveEye-Logo.
-- `639zzk_pin_ueberall.py` – «PIN überall im Browser» – die PIN-Frage auf jeder Seite für alles, was den Schutz ausschaltet, und der Selbsttest der Korrekturen «Rechte / Schutz»…
-- `639zzp_qr_karten.py` – «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEy… · Einstieg: Routen `/api/qrk (POST)`, `/api/qrk/card/<cid>.<ext>`, `/karten` … (+1)
+- `611_uebersetzungen_users.py` – Übersetzungen und Anleitung «Benutzer und Handys» (Rollen, Zeitfenster, Handy verknüpfen, Push pro Benutzer; Teile 040, 041, 547, 573). · Einstieg: _HX_USERS (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*USRDE*/ = deutsche Texte), _help_users() (H…
+- `613_uebersetzungen_sicher.py` – Übersetzungen zu Teil 578 («Sicher»: Aus nur mit PIN, Push nach Stromausfall, Fehlerseiten, Rotlicht-Ansicht, Bildschirmleser, Aufnahmen nach Tagen l… · Einstieg: _HX_SICHER (über hx_register (560): Deutsch + TRX fr / it / rm), _help_sicher() (HELP_PAGE / HELP_X)
+- `621_uebersetzungen_sicher3.py` – Übersetzungen zu Teil 573 (App-Schlüssel, Sicherheit an einem Ort) und zur Rotlicht-Ansicht (578), Anleitung «Sicherheit und App-Schlüssel». · Einstieg: _HX_sicher3 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AKDE*/ = deutsche Texte), _help_sicher3()…
+- `625_uebersetzungen_qr.py` – Übersetzungen der QR-Codes (Teil 585: Knopf neben Links, Galerie, Druckseite, Fenster). · Einstieg: _HX_QR (über hx_register (560): Deutsch + TRX fr / it / rm) – QR-Codes (585)
+- `639s_dev_zugang.py` – schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveEye-Logo. · Einstieg: _pf_devz() (in PAGE_FILTERS), devz_ok() (Entwickler-Bereich an UND Besitzer), DEVZ_JS, DEVZ_HOLD_MS, App._build_header…
+- `639zzk_pin_ueberall.py` – «PIN überall im Browser» – die PIN-Frage auf jeder Seite für alles, was den Schutz ausschaltet, und der Selbsttest der Korrekturen «Rechte / Schutz»… · Einstieg: _pf_pin() (in PAGE_FILTERS: PIN-Frage auf jeder Seite), PIN_ASK_JS, rechte_schutz_selftest()
+- `639zzp_qr_karten.py` – «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEy… · Einstieg: qrk_start() / qrk_loop() / qrk_tick() (Kamera lesen), qrk_parse(), qrk_exec(), qrk_create(), QRK_PAGE (/karten), _639zz…
 - `639zzzzm_markier_karte.py` – «📍 Markier-Karte» (experimentell, ab Werk aus) – eine gedruckte Karte mit einem grossen ArUco-Marker vor die Kopf-Kamera halten: MoveEye piepst, folg… · Einstieg: Routen `/api/mk (POST)`, `/karten/markier`
 - `639zzzzzzzt_dateimanager.py` – Dateimanager im Digitalen Rucksack – Auswählen (Antippen, am PC Shift / Strg) mit Leiste unten (Verschieben, Kopieren, Umbenennen, Löschen, «Für alle… · Einstieg: Routen `/tausch/zip/<tok>`
 
@@ -633,8 +633,8 @@ Offline-Karten, Touren, Orte, Bergtal, Wildcamp
 Teile (10):
 
 - `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push…
-- `639zzp_qr_karten.py` – «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEy… · Einstieg: Routen `/api/qrk (POST)`, `/api/qrk/card/<cid>.<ext>`, `/karten` … (+1)
-- `639zzq_offline_karten.py` – Offline-Karte Schweiz – Vektorkarte (PMTiles) + Ortssuche einmal laden (Admin, Release-Asset, Grösse + sha256, freier Platz), Kacheln lokal aus der D… · Einstieg: Routen `/karte`, `/karte/t/<tag>/<int:z>/<int:x>/<int:y>.mvt`, `/karte/t/<key>/<sch>/<int:z>/<int:x>/<int:y>.<ext>` … (…
+- `639zzp_qr_karten.py` – «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEy… · Einstieg: qrk_start() / qrk_loop() / qrk_tick() (Kamera lesen), qrk_parse(), qrk_exec(), qrk_create(), QRK_PAGE (/karten), _639zz…
+- `639zzq_offline_karten.py` – Offline-Karte Schweiz – Vektorkarte (PMTiles) + Ortssuche einmal laden (Admin, Release-Asset, Grösse + sha256, freier Platz), Kacheln lokal aus der D… · Einstieg: kq_page() (/karte), kq_state() (/api/karte), kq_search() (/api/karte/suche), KqPMTiles, kq_download(), _639zzq_routes()…
 - `639zzx_karten_touren.py` – «🥾 Touren» auf der Offline-Karte (/karte) – Kachel «🗺 Karte» unter «Mehr», Routen zeichnen (Punkte antippen, verschieben, löschen, rückgängig), Dista… · Einstieg: Routen `/api/touren (POST)`, `/api/touren/profil (POST)`, `/api/touren/import (POST)` … (+2)
 - `639zzzzm_markier_karte.py` – «📍 Markier-Karte» (experimentell, ab Werk aus) – eine gedruckte Karte mit einem grossen ArUco-Marker vor die Kopf-Kamera halten: MoveEye piepst, folg… · Einstieg: Routen `/api/mk (POST)`, `/karten/markier`
 - `639zzzzo_eigene_orte.py` – «📌 Eigene Orte» auf der Offline-Karte (/karte) – Orte mit Symbolen setzen, ziehen, bearbeiten, löschen (nur Admin / files_admin), gespeichert als Dat… · Einstieg: Routen `/api/karte/orte (POST)`, `/api/karte/orte/hoehe`, `/karte/orte/foto/<fid>.jpg` … (+1)
@@ -661,8 +661,8 @@ Digitaler Rucksack, Almanach, Packlisten, Vorlesen
 
 Teile (10):
 
-- `630_almanach.py` – Extras: Überlebens-Almanach.
-- `639zzc_datentausch.py` – «📁 Datentausch» – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fort… · Einstieg: Routen `/tausch`, `/tausch/`, `/api/tausch (POST)` … (+14)
+- `630_almanach.py` – Extras: Überlebens-Almanach. · Einstieg: ALMANAC (Kapitel -> Artikel), ALM_PAGE (/almanach, Route in 550, auch für Gäste), almanac_tip() (Tipp des Abends), alm_…
+- `639zzc_datentausch.py` – «📁 Datentausch» – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fort… · Einstieg: tausch_list(), tausch_up_start() / tausch_up_chunk() / tausch_up_finish(), tausch_file(), tausch_can_see(), user_perms(…
 - `639zzt_almanach_plus.py` – Überlebens-Almanach – Knoten-Zeichner, Standort für den Notruf, Wetter live, SOS-Lampe, «Heute Nacht». · Einstieg: Routen `/almanach/bilder`, `/almanach/plus`, `/almanach/live` … (+1)
 - `639zzu_almanach_bilder.py` – Überlebens-Almanach – Zeichnungen (SVG), neue Artikel und Kapitel.
 - `639zzw_packlisten.py` – «🎒 Packlisten» im Datentausch (/tausch/packlisten) – Listen mit Gewicht, Anzahl, Kategorie, Foto, «gepackt» und «fehlt noch / kaufen», Import aus Tex… · Einstieg: Routen `/tausch/packlisten`, `/api/tausch/pack (POST)`, `/api/tausch/pack/import (POST)` … (+5)
@@ -701,8 +701,8 @@ Homepage, Produkt- / Startbilder, Demo beim Host
 
 Teile (8):
 
-- `620_daten_produktseite.py` – Daten: Produktseite für Gäste (/info/).
-- `639zu_hp_rechnet.py` – «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0). · Einstieg: Routen `/hp`, `/api/hp`, `/api/hp/zuschauer (POST)` … (+1)
+- `620_daten_produktseite.py` – Daten: Produktseite für Gäste (/info/). · Einstieg: info_html() (Produktseite /info/, Route in 550), INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
+- `639zu_hp_rechnet.py` – «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0). · Einstieg: hpr_page() (/hp), hpr_status() (/api/hp), hpr_bild() (/api/hp/bild.png), hpr_zuschauer(), _639zu_routes() (in ROUTE_HOO…
 - `639zzzh_homepage.py` – «🌐 Homepage» (Mehr → Homepage, nur der Admin): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Fun… · Einstieg: Routen `/api/homepage (POST)`, `/homepage`
 - `639zzzze_produktbilder.py` – «🖼 Produktseite: Bilder» (Mehr → Homepage, neben dem Upload-Schlüssel; nur Administrator) – die Bilder der Gäste-Seite /info/ (Live-Bild im Handy, «S… · Einstieg: Routen `/produktbilder`, `/api/produktbilder (POST)`, `/api/produktbilder/bild/<slot>` … (+1)
 - `639zzzzf_startbilder.py` – «🏞 Startseite: Bilder» (Karte «Homepage», nur Administrator) – eigene Fotos für die öffentliche Startseite (index.html auf dem Webspace): Variante A… · Einstieg: Routen `/startbilder`, `/startbilder/vorschau`, `/api/startbilder (POST)` … (+1)
@@ -732,8 +732,8 @@ Teile (36):
 - `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
 - `589_blinki.py` – «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundg…
 - `594_uebersetzungen_kihilfe.py` – Übersetzungen für die «KI-Hilfe» am Auslöser (Teil 542: KI-Rahmen, KI zielt, KI-Autopilot).
-- `635_uebersetzungen_blinki.py` – Übersetzungen zu Blinki (Teil 589, die Figur der Einrichtung und der Rundgänge) und eine Zeile in der Anleitung.
-- `639zzh_spiele_vorschau.py` – Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Seite, auch über https). · Einstieg: Routen `/party/thumb/<game>`, `/spiele/thumb/<game>`, `/p/<key>/thumb/<game>`
+- `635_uebersetzungen_blinki.py` – Übersetzungen zu Blinki (Teil 589, die Figur der Einrichtung und der Rundgänge) und eine Zeile in der Anleitung. · Einstieg: _HX_BLINKI (über hx_register (560): Deutsch + TRX fr / it / rm), _help_blinki() (Zeile in HELP_PAGE / HELP_X)
+- `639zzh_spiele_vorschau.py` – Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Seite, auch über https). · Einstieg: game_thumb_file(), game_thumb_src(), _game_icon(), _639zzh_routes() (…/thumb/<game>; in ROUTE_HOOKS)
 - `639zzzzk_blinki_kern.py` – «Blinki fragen» – Kern: Sprachmodell auf dem Gerät (llama.cpp «llama-server» als eigener Prozess), Modell laden mit fester Prüfsumme, Motor einrichte…
 - `639zzzzk_blinki_namen.py` – Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, Blinki, Claude, Rucksack) und eine vorsichtige Korrektur danach («Movie»…
 - `639zzzzk_blinki_seite.py` – «Blinki fragen» – die Web-Seite /blinki (ein Literal: werkzeuge/bauen.py legt es in die Zusatz-ZIP; ohne ZIP zeigt /blinki «Zusatzdaten fehlen»).
@@ -804,7 +804,7 @@ Pi-Claude, Entwickler-Kopie, Testversion
 Teile (6):
 
 - `258_entwickler.py` – Entwickler-Bereich (2.98.7). · Einstieg: dev_available(), dev_pin_set(), dev_unlock()
-- `639s_dev_zugang.py` – schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveEye-Logo.
+- `639s_dev_zugang.py` – schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveEye-Logo. · Einstieg: _pf_devz() (in PAGE_FILTERS), devz_ok() (Entwickler-Bereich an UND Besitzer), DEVZ_JS, DEVZ_HOLD_MS, App._build_header…
 - `639zzzzzzzt_entwickler_kopie.py` – «Entwickler-Kopie» – eine Kopie des ganzen Repositorys (git clone) für eigene Änderungen mit Claude Code, Einstellungen › System & Updates (Web + Fen… · Einstieg: Routen `/api/devcopy (POST)`
 - `639zzzzzzzt_pi_claude.py` – «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-… · Einstieg: Routen `/api/piclaude (POST)`
 - `639zzzzzzzu_testversion.py` – «Testversion» – die Entwickler-Kopie (639zzzzzzzt) bauen und NEBEN dem echten MoveEye starten (eigener Port, eigene Datenkopie, ohne Hardware, Standb… · Einstieg: Routen `/api/testv_child (POST)`, `/api/testversion (POST)`
@@ -824,15 +824,15 @@ Gehäuse, Werkstatt «Bauen», Bausatz
 
 Teile (9):
 
-- `639v_daten_gehaeuse.py` – Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite «Gehäuse & Bau» (639w). Erzeugt von werkzeuge/gehaeuse_bauen.py aus ha…
-- `639vb_daten_bau3d.py` – 3D-Werkstatt im Browser – three.js r160 (MIT, werkzeuge/three/) und das Gehäuse-Modell gehaeuse.glb (simulator3d/inhalte/gehaeuse/), gzip + base64. E…
-- `639vd_daten_v6_beta.py` – Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP u…
-- `639w_gehaeuse.py` – Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Eink… · Einstieg: Routen `/build`, `/case`, `/case/preview.png` … (+10)
-- `639wb_daten_druck_lage.py` – Daten Druck-Lage (wie jedes Druckteil auf der Druckplatte liegt, die Platten A / B je Variante) für die Einzelteil-Vorschau und die Ansicht «Druckpla…
-- `639wc_einzelteil.py` – Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (/build, 639w): ein angetipptes Teil allein zeigen (drehen, zoomen, zentri… · Einstieg: Routen `/build/platten.zip`
-- `639wd_gehaeuse_v6_beta.py` – Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchs… · Einstieg: Routen `/build/gehaeuse_v6_beta.glb`, `/api/v6beta`, `/build/v6beta.zip` … (+1)
-- `639zj_fertig_kaufen.py` – «Fertig kaufen» – Hinweis oben auf «Bauen» (/build, auch für die 3D-Werkstatt im Browser): «Keine Lust zu basteln? MoveEye gibt es auch fixfertig – B…
-- `639zs_varianten_sw.py` – Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagnose ohne Servo-Treiber (GPIO-Ausweich ohne Rückmeldung) und ohne Wärme…
+- `639v_daten_gehaeuse.py` – Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite «Gehäuse & Bau» (639w). Erzeugt von werkzeuge/gehaeuse_bauen.py aus ha… · Einstieg: GEH_BAU (aus hardware/gehaeuse/bau.json, erzeugt von werkzeuge/gehaeuse_bauen.py – nicht von Hand), GEH_UI_DE / GEH_UI_…
+- `639vb_daten_bau3d.py` – 3D-Werkstatt im Browser – three.js r160 (MIT, werkzeuge/three/) und das Gehäuse-Modell gehaeuse.glb (simulator3d/inhalte/gehaeuse/), gzip + base64. E… · Einstieg: BAU3D (three.js r160), BAU3D_GLB, BAU3D_GLB_TRANSPORT, BAU3D_MODELLE (gzip + base64, erzeugt von werkzeuge/gehaeuse_bau…
+- `639vd_daten_v6_beta.py` – Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP u… · Einstieg: GEH6_BETA (Texte, Teile, Platten, Einkauf, Montage), GEH6_PIN (Download-Pins), GEH6_GLB, GEH6_M3
+- `639w_gehaeuse.py` – Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Eink… · Einstieg: geh_page() (/build, /case leitet weiter), geh_do() (/api/bau), geh_dl_page(), geh_alle_zip(), geh_check(), _639w_routes…
+- `639wb_daten_druck_lage.py` – Daten Druck-Lage (wie jedes Druckteil auf der Druckplatte liegt, die Platten A / B je Variante) für die Einzelteil-Vorschau und die Ansicht «Druckpla… · Einstieg: GEH_DRUCK_LAGE (Lage jedes Druckteils, Platten A / B je Variante)
+- `639wc_einzelteil.py` – Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (/build, 639w): ein angetipptes Teil allein zeigen (drehen, zoomen, zentri… · Einstieg: _geh_page_einzel() (Einzelteil-Vorschau, Ansicht «Druckplatten»), geh_platten_zip() (/build/platten.zip), _639wc_routes…
+- `639wd_gehaeuse_v6_beta.py` – Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchs… · Einstieg: _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), _639wd_routes() (/api/v6beta, /build/v6be…
+- `639zj_fertig_kaufen.py` – «Fertig kaufen» – Hinweis oben auf «Bauen» (/build, auch für die 3D-Werkstatt im Browser): «Keine Lust zu basteln? MoveEye gibt es auch fixfertig – B… · Einstieg: fertig_js() (Hinweis auf /build), fertig_text(), fertig_paket(), FERTIG (Basis, Komplett, Autark), App._tk_more_bar (Fe…
+- `639zs_varianten_sw.py` – Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagnose ohne Servo-Treiber (GPIO-Ausweich ohne Rückmeldung) und ohne Wärme… · Einstieg: _HX_VARSW (Texte von 080 / 230 / 120), _varsw_item(), varianten_sw_selftest() – die Logik steht in 020, 040, 060, 070,…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema gehaeuse):
 
@@ -855,7 +855,7 @@ Teile (6):
 - `380_updates.py` – Updates. · Einstieg: sig_ok(), update_unsigned_ok(), local_versions(), file_version()
 - `397_zusatzdaten_nachladen.py` – Zusatzdaten nachladen (moveeye_daten_X_Y_Z.zip über die Update-Quelle holen, prüfen, einmal neu starten), alte Zusatzdateien aufräumen, Brücken-Versi… · Einstieg: zusatz_start(), zusatz_holen(), update_pick(), UPD_BRIDGE
 - `545_simulator_updates.py` – Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulators), MoveEye zeigt und stellt sie.
-- `636_werkseinstellungen_stand.py` – Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Einstellungen geladen werden (für «Auf Werkseinstellungen zurücksetzen»,…
+- `636_werkseinstellungen_stand.py` – Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Einstellungen geladen werden (für «Auf Werkseinstellungen zurücksetzen»,… · Einstieg: FACTORY_CFG (Kopie von CFG, bevor 640 die gespeicherten Einstellungen lädt; für «Auf Werkseinstellungen zurücksetzen»,…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema update):
 
@@ -899,16 +899,16 @@ Teile (38):
 - `598_simwerte_anzeige.py` – «🧪 Simulator»-Hinweis bei allen Werten, die vom Simulator kommen (Webseite und Fenster) + Anleitung.
 - `599_uebersetzungen_simwerte.py` – Übersetzungen der Simulator-Werte (Teile 285 und 598).
 - `599b_fenster_smalltv.py` – Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen dieselben Listen), Abschnitt im Fenster (Liste, Testbild, Suche, Einricht…
-- `615_uebersetzungen_nopisim.py` – Übersetzungen «kluge Runde» als Unterschalter von «Patrouille» (2.98.41).
-- `619_uebersetzungen_simdopp.py` – Übersetzungen der Aufräum-Punkte «Spiel-Karte schlank», «Dinge wegnehmen zusammenlegen», «Sim-Schalter nur einmal», «Unsichtbar-Trank» (2.98.24).
-- `639n_trailer.py` – Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?id=grossvater|maggie (Bild des Simulators wie /sim/vorfuehrung, startet… · Einstieg: Routen `/sim/trailer`, `/api/trailer (POST)`, `/sim/trailer_ton/<nm>.wav`
-- `639z_sim_ei.py` – ein Geheimnis im Bergtal des 3D-Simulators – das Herz in der Live-Ansicht (Besitzer 1.11.2026, Paket real-easter-egg). · Einstieg: Routen `/api/simegg (POST)`
-- `639za_sim_sicherung.py` – Sicherung des Simulators – Eintrag «Simulator» in Sicherung (Backup): ZIP vom Simulator abholen, ablegen, herunterladen, «Simulator wiederherstellen»… · Einstieg: Routen `/api/sim/sicherung (POST)`, `/api/sim/sicherung/<name>`
-- `639zl_uebersetzungen_linse.py` – Übersetzungen und Seiten-Teil des Hinweises «Linse verschmutzt» im Simulator-Betrieb (558l).
-- `639zt_sim_ansicht.py` – «Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, grosse Touch-Knöpfe (IR, Licht, Sirene, Aufnahme,…
-- `639zu_hp_rechnet.py` – «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0). · Einstieg: Routen `/hp`, `/api/hp`, `/api/hp/zuschauer (POST)` … (+1)
-- `639zv_drei_ansichten.py` – «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild…
-- `639zx_sim_intern.py` – «Simulator intern» – MoveEye Sim abgespeckt direkt auf dem Raspberry Pi 5 (arm64): holen und prüfen wie ein Update, auspacken, starten, mit localhost… · Einstieg: Routen `/api/simintern (POST)`
+- `615_uebersetzungen_nopisim.py` – Übersetzungen «kluge Runde» als Unterschalter von «Patrouille» (2.98.41). · Einstieg: _HX_NOPISIM (über hx_register (560): Deutsch + TRX fr / it / rm) – «kluge Runde»
+- `619_uebersetzungen_simdopp.py` – Übersetzungen der Aufräum-Punkte «Spiel-Karte schlank», «Dinge wegnehmen zusammenlegen», «Sim-Schalter nur einmal», «Unsichtbar-Trank» (2.98.24). · Einstieg: _HX_SIMDOPP (über hx_register (560): Deutsch + TRX fr / it / rm)
+- `639n_trailer.py` – Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?id=grossvater|maggie (Bild des Simulators wie /sim/vorfuehrung, startet… · Einstieg: trl_page() (/sim/trailer), trl_do() (/api/trailer), trl_plan(), _639n_routes() (in ROUTE_HOOKS); Programmtext in der ZI…
+- `639z_sim_ei.py` – ein Geheimnis im Bergtal des 3D-Simulators – das Herz in der Live-Ansicht (Besitzer 1.11.2026, Paket real-easter-egg). · Einstieg: simvals_take() (SIM["egg"]), egg_state(), egg_post() (/api/simegg), _639z_routes() (in ROUTE_HOOKS), EGG_JS
+- `639za_sim_sicherung.py` – Sicherung des Simulators – Eintrag «Simulator» in Sicherung (Backup): ZIP vom Simulator abholen, ablegen, herunterladen, «Simulator wiederherstellen»… · Einstieg: simsich_routes() (/api/sim/sicherung…, von 550 WebStream.start gerufen), simsich_fetch(), simsich_store(), simsich_rest…
+- `639zl_uebersetzungen_linse.py` – Übersetzungen und Seiten-Teil des Hinweises «Linse verschmutzt» im Simulator-Betrieb (558l). · Einstieg: _HX_LINSE (über hx_register (560): Deutsch + TRX fr / it / rm), LENS_JS (Hinweis «Linse verschmutzt», 558l) in WEB_PAGE
+- `639zt_sim_ansicht.py` – «Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, grosse Touch-Knöpfe (IR, Licht, Sirene, Aufnahme,… · Einstieg: SIMV_JS (Sim-Ansicht der Live-Seite in WEB_PAGE, nur im Simulator-Betrieb), _help_simv()
+- `639zu_hp_rechnet.py` – «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0). · Einstieg: hpr_page() (/hp), hpr_status() (/api/hp), hpr_bild() (/api/hp/bild.png), hpr_zuschauer(), _639zu_routes() (in ROUTE_HOO…
+- `639zv_drei_ansichten.py` – «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild… · Einstieg: view3_info(), view3_frame() (Rahmen im Weitwinkelbild), view3_wide_cam(), VIEW3_JS, VIEW3_ORDER, _v3_tk_update_video()…
+- `639zx_sim_intern.py` – «Simulator intern» – MoveEye Sim abgespeckt direkt auf dem Raspberry Pi 5 (arm64): holen und prüfen wie ein Update, auspacken, starten, mit localhost… · Einstieg: simpi_start(), simpi_stop(), simpi_install(), simpi_state(), simpi_routes() / _639zx_routes() (/api/simintern; in ROUTE…
 - `639zzzzq_sim_push_ruhe.py` – Simulator verbunden / getrennt ist kein Ereignis – keine Push «Stromausfall» / «Strom wieder da», 60 s Ruhe für Gerätemeldungen, Schalter «Während de…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema simulator):
@@ -934,15 +934,15 @@ Teile (16):
 - `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken).
 - `544_web_spiel_online.py` – Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit…
 - `592_fenster_spiel_online.py` – Fenster – im Reiter Simulator die Karte «Spiel: Mensch gegen KI · Online-Einladung» (wie im Web, 543): beide Runden starten, Ergebnis, Einladungslink…
-- `606_uebersetzungen_game.py` – Übersetzungen der Spiel-Verbesserungen (Schnellstart im Assistenten, Duell, Tipps der Zuschauer, Stufen).
-- `612_uebersetzungen_spielA.py` – Übersetzungen der «Wächter-Werkzeuge» (Teil 543, Spielkonzept: Energie, Licht, Sirene, Scan, Zoom).
-- `616_uebersetzungen_spiel2.py` – Übersetzungen der Spiel-Extras (Wetterwechsel, Tarn-Sachen, Diebstahl, Lern-Punkte; Simulator 3D-4.x).
-- `631_uebersetzungen_spielB.py` – Übersetzungen und Anleitung zu «Mensch gegen KI» und «Online über das WLAN hinaus» (343, 543, 592).
-- `635a_spieltest.py` – Spieltest-Meldungen (Paket «Spieltest-Assistent», Besitzer 31.10.2026) – der Spieltest-Assistent des 3D-Simulators meldet jede fertige Runde kurz, Mo…
-- `639zzg_fotaq.py` – «Flight of the Amazon Queen» (1995, CD-Fassung mit Sprachausgabe, Deutsch und Englisch) in der Spielecke – ScummVM als WebAssembly im Browser, Paket…
-- `639zzh_spiele_vorschau.py` – Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Seite, auch über https). · Einstieg: Routen `/party/thumb/<game>`, `/spiele/thumb/<game>`, `/p/<key>/thumb/<game>`
-- `639zzn_fertigspiele.py` – Fertige freie Spiele zum Nachladen in der Spielecke (Abenteuer mit Angst, Heroine Dusk …) – jedes Spiel ein eigenes Paket (Release-Asset, feste Gröss…
-- `639zzo_spiele_ordnen.py` – Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dort oben die Kachel «Spielecke» (/party); «Spiele freigeben» nur noch auf der…
+- `606_uebersetzungen_game.py` – Übersetzungen der Spiel-Verbesserungen (Schnellstart im Assistenten, Duell, Tipps der Zuschauer, Stufen). · Einstieg: _HX_GAME (über hx_register (560): Deutsch + TRX fr / it / rm) – Spiel-Verbesserungen
+- `612_uebersetzungen_spielA.py` – Übersetzungen der «Wächter-Werkzeuge» (Teil 543, Spielkonzept: Energie, Licht, Sirene, Scan, Zoom). · Einstieg: _HX_SPIELA (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*WAECHTERDE*/ = deutsche Texte)
+- `616_uebersetzungen_spiel2.py` – Übersetzungen der Spiel-Extras (Wetterwechsel, Tarn-Sachen, Diebstahl, Lern-Punkte; Simulator 3D-4.x). · Einstieg: _HX_SPIEL2 (über hx_register (560): Deutsch + TRX fr / it / rm) – Spiel-Extras
+- `631_uebersetzungen_spielB.py` – Übersetzungen und Anleitung zu «Mensch gegen KI» und «Online über das WLAN hinaus» (343, 543, 592). · Einstieg: _HX_SPIELB (über hx_register (560): Deutsch + TRX fr / it / rm), _help_spielb() (HELP_PAGE / HELP_X)
+- `635a_spieltest.py` – Spieltest-Meldungen (Paket «Spieltest-Assistent», Besitzer 31.10.2026) – der Spieltest-Assistent des 3D-Simulators meldet jede fertige Runde kurz, Mo… · Einstieg: spieltest_feed() (aus 350 SimLink.tick), spieltest_send(), spieltest_set(), SPIELTEST, Schalter spieltest_push (TOGGLES)
+- `639zzg_fotaq.py` – «Flight of the Amazon Queen» (1995, CD-Fassung mit Sprachausgabe, Deutsch und Englisch) in der Spielecke – ScummVM als WebAssembly im Browser, Paket… · Einstieg: fotaq_state(), fotaq_action(), fotaq_download(), fotaq_start_html(), games_list(), games_file(), FOTAQ_FILES (feste Grö…
+- `639zzh_spiele_vorschau.py` – Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Seite, auch über https). · Einstieg: game_thumb_file(), game_thumb_src(), _game_icon(), _639zzh_routes() (…/thumb/<game>; in ROUTE_HOOKS)
+- `639zzn_fertigspiele.py` – Fertige freie Spiele zum Nachladen in der Spielecke (Abenteuer mit Angst, Heroine Dusk …) – jedes Spiel ein eigenes Paket (Release-Asset, feste Gröss… · Einstieg: fs_state(), fs_download(), fs_delete(), games_list(), games_file(), FS_GAMES (Release-Asset, feste Grösse + sha256); Pr…
+- `639zzo_spiele_ordnen.py` – Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dort oben die Kachel «Spielecke» (/party); «Spiele freigeben» nur noch auf der… · Einstieg: nav_html(), play_page() (Unterreiter «Spielen» mit Kachel «Spielecke»); Programmtext in der ZIP (SO_PY, zd_exec)
 - `639zzr_schach_fern.py` – Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi). · Einstieg: Routen `/schachfern/<op> (POST)`, `/p/<key>/schachfern/<op> (POST)`, `/spiele/schachfern/<op> (POST)`
 - `639zzv_fotaq_iostest.py` – «Queen – iPhone-Test»: Test-Varianten der Engine von «Flight of the Amazon Queen» für iPhone / iPad (Spieldaten in Stücken, kleine Funktionen), als e…
 
@@ -986,9 +986,9 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `556_tailscale_funnel.py` – Online-Spiel über Tailscale Funnel – nur der Spiel-Pfad /game/ öffentlich im Internet (Freunde ohne Tailscale), eigene Tür nur für /game/, Sperre all… · Einstieg: Routen `/api/game_funnel (POST)`
 - `577_nachlauf_konzept.py` – Nachlauf zum Konzept-Check – ein Wochenbericht, Rückkehr des Handys, Akku-Schwellen zusammen, Auto-Tuner begrenzt.
 - `583_kopf_auto_einstellungen.py` – Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Servo-Art (positionell / 360° endlos), Übersichtskamera.
-- `635d_ntfy_themen.py` – ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige Thema), Info, Gerät, Claude – je ein eigenes ntfy-Thema, damit die App s… · Einstieg: Routen `/api/ntfythemen (POST)`
-- `639m_vorfuehrung.py` – Vorführung «Maggie und der Bergkristall» (Besitzer 31.10.2026) – live im Browser: Vollbild-Ansicht /sim/vorfuehrung ohne Bedienelemente (Bild des Sim… · Einstieg: Routen `/sim/vorfuehrung`, `/api/vorfuehrung (POST)`
-- `639t_kopf.py` – der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihen…
+- `635d_ntfy_themen.py` – ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige Thema), Info, Gerät, Claude – je ein eigenes ntfy-Thema, damit die App s… · Einstieg: ntfy_cat(), ntfy_topic_url(), ntfy_topics_active(), ntfy_topics_routes() (/api/ntfythemen, über sx_routes), NT_CATS, NT…
+- `639m_vorfuehrung.py` – Vorführung «Maggie und der Bergkristall» (Besitzer 31.10.2026) – live im Browser: Vollbild-Ansicht /sim/vorfuehrung ohne Bedienelemente (Bild des Sim… · Einstieg: vf_page() (/sim/vorfuehrung), vf_do() (/api/vorfuehrung, nur der Besitzer), _639m_routes() (in ROUTE_HOOKS); Programmte…
+- `639t_kopf.py` – der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihen… · Einstieg: _pf_kopf() (in PAGE_FILTERS), KOPF_JS / KOPF_CSS (window.MWK), kopf_web_data(), _kopf_tk() (Fenster), _kopf_view_menu()
 - `639zzzzzzzt_tailscale_zert.py` – echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für die sichere Seite (https), in DATA_DIR (0600), selbst erneuert, Rückfall… · Einstieg: Routen `/api/ts_cert (POST)`
 - `639zzzzzzzzw_video_starten.py` – «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Be…
 - `639zzzzzzzzz_menue_zentral.py` – Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten»,… · Einstieg: Routen `/api/zentral (POST)`

@@ -2052,171 +2052,208 @@ Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?�
 Übersetzungen Rätoromanisch, Anleitungen.
 - Themen (CI): programm, web
 
-### `601_uebersetzungen_guide.py` · 94 Zeilen
+### `601_uebersetzungen_guide.py` · 100 Zeilen
 Übersetzungen des Guides (Erklärungen beim ersten Öffnen, 2.98.9).
+- Einstieg (Kopf): _HX_GUIDE (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte des Guides (586)
 - Themen (CI): programm, web
 
-### `602_uebersetzungen_alarm.py` · 127 Zeilen
+### `602_uebersetzungen_alarm.py` · 133 Zeilen
 Übersetzungen der Alarm-Extras (Teil 066 / 571, 2.98.13).
+- Einstieg (Kopf): _HX_ALARM (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte der Alarm-Extras (066 / 571)
 - Themen (CI): programm, push, web
 
-### `603_uebersetzungen_nachlauf.py` · 24 Zeilen
+### `603_uebersetzungen_nachlauf.py` · 31 Zeilen
 Übersetzungen zum Nachlauf des Konzept-Checks (Teil 577 und die kleinen Änderungen in 135, 460, 470, 523, 530, 540).
+- Einstieg (Kopf): _HX_NACHLAUF (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte von 577 und den kleinen Änderungen in 135, 460, 470, 523, 530, 540
 - Themen (CI): programm, web
 
-### `604_uebersetzungen_erkennung.py` · 137 Zeilen
+### `604_uebersetzungen_erkennung.py` · 143 Zeilen
 Übersetzungen für Gehtest, Entfernung, Wärmebild-Personen und Akku-Sparen (2.98.13).
+- Einstieg (Kopf): _HX_ERKENNUNG (über hx_register (560): Deutsch + TRX fr / it / rm), _help_erk() (Abschnitt in HELP_PAGE de / en und HELP_X fr / it / rm)
 - Funktionen: `_help_erk`
 - Themen (CI): erkennung, programm, web
 
-### `605_uebersetzungen_konzept.py` · 94 Zeilen
+### `605_uebersetzungen_konzept.py` · 101 Zeilen
 Übersetzungen der Konzept-Bereinigung (Assistent «Erkennung verbessern», Modi, 6 Reiter im Fenster, Simulator-Einstellungen).
+- Einstieg (Kopf): _HX_KONZEPT (über hx_register (560): Deutsch + TRX fr / it / rm) – Assistent «Erkennung verbessern», Modi, Reiter im Fenster, Simulator-Einstellungen
 - Themen (CI): programm, web
 
-### `606_uebersetzungen_game.py` · 19 Zeilen
+### `606_uebersetzungen_game.py` · 25 Zeilen
 Übersetzungen der Spiel-Verbesserungen (Schnellstart im Assistenten, Duell, Tipps der Zuschauer, Stufen).
+- Einstieg (Kopf): _HX_GAME (über hx_register (560): Deutsch + TRX fr / it / rm) – Spiel-Verbesserungen
 - Themen (CI): programm, spiele, web
 
-### `607_uebersetzungen_modell.py` · 34 Zeilen
+### `607_uebersetzungen_modell.py` · 40 Zeilen
 Übersetzungen «Eigenes KI-Modell» (Teil 195).
+- Einstieg (Kopf): _HX_MODELL (über hx_register (560): Deutsch + TRX fr / it / rm) – «Eigenes KI-Modell» (195)
 - Themen (CI): erkennung, programm, web
 
-### `608_uebersetzungen_verlauf.py` · 117 Zeilen
+### `608_uebersetzungen_verlauf.py` · 123 Zeilen
 Übersetzungen für Zeitleiste der Nacht, Wochenbericht und Gesichter verpixeln (2.98.14).
+- Einstieg (Kopf): _HX_VERLAUF (über hx_register (560): Deutsch + TRX fr / it / rm), _help_verlauf() (Abschnitt in HELP_PAGE und HELP_X)
 - Funktionen: `_help_verlauf`
 - Themen (CI): medien, programm, web
 
-### `609_uebersetzungen_robust.py` · 139 Zeilen
+### `609_uebersetzungen_robust.py` · 145 Zeilen
 Übersetzungen und Anleitung für Speicherkarte schonen, Selbstheilung, eine Simulator-Sperre (2.98.13).
+- Einstieg (Kopf): _HX_ROBUST (über hx_register (560): Deutsch + TRX fr / it / rm), _help_sd() (Abschnitt in HELP_PAGE und HELP_X)
 - Funktionen: `_help_sd`
 - Themen (CI): programm, web
 
-### `610_anleitung_ergaenzungen.py` · 209 Zeilen
+### `610_anleitung_ergaenzungen.py` · 215 Zeilen
 Anleitung: Ergänzungen in allen Sprachen.
+- Einstieg (Kopf): _help_insert(), _help_298() (Abschnitte in HELP_PAGE und HELP_X), MSG_DEFAULTS fr / it / rm (Push-Texte)
 - Funktionen: `_help_insert`, `_help_298`
 - Themen (CI): programm, web
 
-### `611_uebersetzungen_users.py` · 221 Zeilen
+### `611_uebersetzungen_users.py` · 227 Zeilen
 Übersetzungen und Anleitung «Benutzer und Handys» (Rollen, Zeitfenster, Handy verknüpfen, Push pro Benutzer; Teile 040, 041, 547, 573).
+- Einstieg (Kopf): _HX_USERS (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*USRDE*/ = deutsche Texte), _help_users() (HELP_PAGE / HELP_X)
 - Funktionen: `_help_users`
 - nutzt: 041_benutzer_zugang (users_selftest)
 - Themen (CI): programm, rechte, web
 - Tests: Selbsttest `users_selftest` (041)
 
-### `612_uebersetzungen_spielA.py` · 13 Zeilen
+### `612_uebersetzungen_spielA.py` · 19 Zeilen
 Übersetzungen der «Wächter-Werkzeuge» (Teil 543, Spielkonzept: Energie, Licht, Sirene, Scan, Zoom).
+- Einstieg (Kopf): _HX_SPIELA (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*WAECHTERDE*/ = deutsche Texte)
 - Themen (CI): programm, spiele, web
 
-### `613_uebersetzungen_sicher.py` · 158 Zeilen
+### `613_uebersetzungen_sicher.py` · 164 Zeilen
 Übersetzungen zu Teil 578 («Sicher»: Aus nur mit PIN, Push nach Stromausfall, Fehlerseiten, Rotlicht-Ansicht, Bildschirmleser, Aufnahmen nach Tagen löschen, Push ohne Bild) und die Anleitung dazu.
+- Einstieg (Kopf): _HX_SICHER (über hx_register (560): Deutsch + TRX fr / it / rm), _help_sicher() (HELP_PAGE / HELP_X)
 - Funktionen: `_help_sicher`
 - Themen (CI): programm, rechte, web
 
-### `614_uebersetzungen_training.py` · 20 Zeilen
+### `614_uebersetzungen_training.py` · 26 Zeilen
 Übersetzungen «KI trainieren» / eigenes Modell von selbst aktualisieren (Teile 195, 196, 579).
+- Einstieg (Kopf): _HX_TRAINING (über hx_register (560): Deutsch + TRX fr / it / rm) – «KI trainieren» (195, 196, 579)
 - Themen (CI): erkennung, programm, web
 
-### `615_uebersetzungen_nopisim.py` · 6 Zeilen
+### `615_uebersetzungen_nopisim.py` · 12 Zeilen
 Übersetzungen «kluge Runde» als Unterschalter von «Patrouille» (2.98.41).
+- Einstieg (Kopf): _HX_NOPISIM (über hx_register (560): Deutsch + TRX fr / it / rm) – «kluge Runde»
 - Themen (CI): programm, simulator, web
 
-### `616_uebersetzungen_spiel2.py` · 5 Zeilen
+### `616_uebersetzungen_spiel2.py` · 11 Zeilen
 Übersetzungen der Spiel-Extras (Wetterwechsel, Tarn-Sachen, Diebstahl, Lern-Punkte; Simulator 3D-4.x).
+- Einstieg (Kopf): _HX_SPIEL2 (über hx_register (560): Deutsch + TRX fr / it / rm) – Spiel-Extras
 - Themen (CI): programm, spiele, web
 
-### `617_uebersetzungen_platz.py` · 5 Zeilen
+### `617_uebersetzungen_platz.py` · 11 Zeilen
 Übersetzungen «Dein Platz» (früher «Zwilling deines Platzes», Aufräumen 29.10.2026).
+- Einstieg (Kopf): _HX_PLATZ (über hx_register (560): Deutsch + TRX fr / it / rm) – «Dein Platz»
 - Themen (CI): erkennung, programm, web
 
-### `618_uebersetzungen_kisicher.py` · 115 Zeilen
+### `618_uebersetzungen_kisicher.py` · 121 Zeilen
 Übersetzungen «KI-Daten aufräumen» (Teil 197) und «Anmelden nur verschlüsselt» (Teil 574).
+- Einstieg (Kopf): _HX_KISICHER (über hx_register (560): Deutsch + TRX fr / it / rm), _help_kisicher() (HELP_PAGE / HELP_X)
 - Funktionen: `_help_kisicher`
 - Themen (CI): erkennung, programm, web
 
-### `619_uebersetzungen_simdopp.py` · 8 Zeilen
+### `619_uebersetzungen_simdopp.py` · 14 Zeilen
 Übersetzungen der Aufräum-Punkte «Spiel-Karte schlank», «Dinge wegnehmen zusammenlegen», «Sim-Schalter nur einmal», «Unsichtbar-Trank» (2.98.24).
+- Einstieg (Kopf): _HX_SIMDOPP (über hx_register (560): Deutsch + TRX fr / it / rm)
 - Themen (CI): programm, simulator, web
 
-### `620_daten_produktseite.py` · 26852 Zeilen
+### `620_daten_produktseite.py` · 26858 Zeilen
 Daten: Produktseite für Gäste (/info/).
+- Einstieg (Kopf): info_html() (Produktseite /info/, Route in 550), INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
 - Funktionen: `info_html`
 - wird überschrieben von: `info_html` → 639zzzze
 - genutzt von: 2 Teilen
 - Themen (CI): homepage, programm
 
-### `621_uebersetzungen_sicher3.py` · 178 Zeilen
+### `621_uebersetzungen_sicher3.py` · 185 Zeilen
 Übersetzungen zu Teil 573 (App-Schlüssel, Sicherheit an einem Ort) und zur Rotlicht-Ansicht (578), Anleitung «Sicherheit und App-Schlüssel».
+- Einstieg (Kopf): _HX_sicher3 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AKDE*/ = deutsche Texte), _help_sicher3() (HELP_PAGE / HELP_X)
 - Funktionen: `_help_sicher3`
 - Themen (CI): programm, rechte, web
 
-### `622_uebersetzungen_info.py` · 131 Zeilen
+### `622_uebersetzungen_info.py` · 137 Zeilen
 Übersetzungen zu 584 (Rückmeldung von überall, «Über MoveEye»).
+- Einstieg (Kopf): _HX_INFO (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_INFO (Zeilen in HELP_X)
 - Themen (CI): programm, web
 
-### `623_uebersetzungen_pad2.py` · 73 Zeilen
+### `623_uebersetzungen_pad2.py` · 79 Zeilen
 Übersetzungen des einen Controller-Konzepts (542 MWPad, 538 Controller-Ansicht, 470).
+- Einstieg (Kopf): _HX_pad2 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (deutsche Texte vor <style id="pv-css">)
 - Themen (CI): hardware, programm, web
 
-### `624_uebersetzungen_platzein.py` · 224 Zeilen
+### `624_uebersetzungen_platzein.py` · 231 Zeilen
 Übersetzungen und Anleitung «Platz einrichten» (317, 537, 582) und «Blickwinkel der Kamera» (318).
+- Einstieg (Kopf): _HX_PLATZEIN (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (<!--PLACEJS--> = Skript von 537), _help_platzein() (HELP_PAGE / HELP_X)
 - Funktionen: `_help_platzein`
 - nutzt: 537_web_platz (_place_main_js)
 - Themen (CI): erkennung, programm, web
 
-### `625_uebersetzungen_qr.py` · 126 Zeilen
+### `625_uebersetzungen_qr.py` · 132 Zeilen
 Übersetzungen der QR-Codes (Teil 585: Knopf neben Links, Galerie, Druckseite, Fenster).
+- Einstieg (Kopf): _HX_QR (über hx_register (560): Deutsch + TRX fr / it / rm) – QR-Codes (585)
 - Themen (CI): programm, rechte, web
 
-### `626_uebersetzungen_live.py` · 86 Zeilen
+### `626_uebersetzungen_live.py` · 92 Zeilen
 Übersetzungen der neu angeordneten Live-Seite (536, Web) und des Fensters (570).
+- Einstieg (Kopf): _HX_live (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*LVDE*/ = deutsche Texte)
 - Themen (CI): erkennung, programm, web
 
-### `627_uebersetzungen_live2.py` · 79 Zeilen
+### `627_uebersetzungen_live2.py` · 85 Zeilen
 Übersetzungen zu 2.98.29 Live-Seite (ein Bearbeiten-Modus, «Für alle Geräte», Grösse) und Fenster-«Ansicht» (536, 581).
+- Einstieg (Kopf): _HX_live2 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*LVDE2*/ = deutsche Texte)
 - Themen (CI): erkennung, programm, web
 
-### `628_uebersetzungen_padview.py` · 62 Zeilen
+### `628_uebersetzungen_padview.py` · 68 Zeilen
 Übersetzungen der «Controller-Ansicht» der Live-Seite (538).
+- Einstieg (Kopf): _HX_padview (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*PVDE*/ = deutsche Texte)
 - Themen (CI): hardware, programm, web
 
-### `629_uebersetzungen_kopfauto.py` · 60 Zeilen
+### `629_uebersetzungen_kopfauto.py` · 66 Zeilen
 Übersetzungen «Automatische Kopfbewegung» (Teile 162, 582, 2.98.30).
+- Einstieg (Kopf): _HX_KOPFAUTO (über hx_register (560): Deutsch + TRX fr / it / rm) – «Automatische Kopfbewegung» (162, 582)
 - Themen (CI): programm, web
 
-### `630_almanach.py` · 470 Zeilen
+### `630_almanach.py` · 476 Zeilen
 Extras: Überlebens-Almanach.
+- Einstieg (Kopf): ALMANAC (Kapitel -> Artikel), ALM_PAGE (/almanach, Route in 550, auch für Gäste), almanac_tip() (Tipp des Abends), alm_notfall_seite()
 - Funktionen: `alm_notfall_seite`, `almanac_tip`
 - genutzt von: 2 Teilen
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/almanach_test.py`
 
-### `631_uebersetzungen_spielB.py` · 117 Zeilen
+### `631_uebersetzungen_spielB.py` · 123 Zeilen
 Übersetzungen und Anleitung zu «Mensch gegen KI» und «Online über das WLAN hinaus» (343, 543, 592).
+- Einstieg (Kopf): _HX_SPIELB (über hx_register (560): Deutsch + TRX fr / it / rm), _help_spielb() (HELP_PAGE / HELP_X)
 - Funktionen: `_help_spielb`
 - Themen (CI): programm, spiele, web
 
-### `632_uebersetzungen_aufr.py` · 113 Zeilen
+### `632_uebersetzungen_aufr.py` · 119 Zeilen
 Übersetzungen der Aufräum-Runde (Servos an einem Ort, Kurzbefehl-Schlüssel = App-Schlüssel, Zonen «nur melden» / «bleibt am Platz», Abschrecken mit Ziel, Tierart-Gruppe …).
+- Einstieg (Kopf): _HX_AUFR (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AUFRDE*/), ZONES_PAGE (/*ZAUFRDE*/), aufr_selftest()
 - Funktionen: `aufr_selftest`
 - Themen (CI): programm, web
 - Tests: Selbsttest `aufr_selftest`
 
-### `633_uebersetzungen_guide2.py` · 471 Zeilen
+### `633_uebersetzungen_guide2.py` · 477 Zeilen
 Übersetzungen Guide 2 (Einrichtung schnell / ausgiebig, Rundgänge, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen).
+- Einstieg (Kopf): _HX_GUIDE2 (über hx_register (560): Deutsch + TRX fr / it / rm), _help_guide2() (HELP_PAGE / HELP_X)
 - Funktionen: `_help_guide2`
 - Themen (CI): programm, web
 
-### `634_uebersetzungen_ausl.py` · 36 Zeilen
+### `634_uebersetzungen_ausl.py` · 42 Zeilen
 Übersetzungen für den «Auslöser» (Teil 539: Fadenkreuz, runder Knopf, R2, Test-Postfach).
+- Einstieg (Kopf): _HX_AUSL (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AUSLDE*/ = deutsche Texte)
 - Themen (CI): programm, web
 
-### `635_uebersetzungen_blinki.py` · 49 Zeilen
+### `635_uebersetzungen_blinki.py` · 55 Zeilen
 Übersetzungen zu Blinki (Teil 589, die Figur der Einrichtung und der Rundgänge) und eine Zeile in der Anleitung.
+- Einstieg (Kopf): _HX_BLINKI (über hx_register (560): Deutsch + TRX fr / it / rm), _help_blinki() (Zeile in HELP_PAGE / HELP_X)
 - Funktionen: `_help_blinki`
 - Themen (CI): blinki, programm, web
 
-### `635a_spieltest.py` · 245 Zeilen
+### `635a_spieltest.py` · 252 Zeilen
 Spieltest-Meldungen (Paket «Spieltest-Assistent», Besitzer 31.10.2026) – der Spieltest-Assistent des 3D-Simulators meldet jede fertige Runde kurz, MoveEye schickt sie über seinen Push (nur mit dem Schalter «Spieltest-Meldungen», Gruppe Entwickler).
+- Einstieg (Kopf): spieltest_feed() (aus 350 SimLink.tick), spieltest_send(), spieltest_set(), SPIELTEST, Schalter spieltest_push (TOGGLES)
+- Entscheide (Kopf): Paket «Spieltest-Assistent» (Besitzer 31.10.2026); der Simulator darf den Schalter nur ausschalten, einschalten nur in MoveEye (Code-Prüfung M1, 31.10.2026)
 - Funktionen: `spieltest_clean`, `spieltest_due`, `spieltest_join`, `spieltest_flush`, `spieltest_feed`, `_spieltest_take`, `spieltest_payload`, `spieltest_send`, `spieltest_set`, `sim_state`, `spieltest_selftest`
 - Einstellungen: `spieltest_push`
 - überschreibt: `sim_state` (599c)
@@ -2226,8 +2263,10 @@ Spieltest-Meldungen (Paket «Spieltest-Assistent», Besitzer 31.10.2026) – der
 - Themen (CI): programm, spiele
 - Tests: Selbsttest `spieltest_selftest`
 
-### `635b_push_kurz.py` · 784 Zeilen
+### `635b_push_kurz.py` · 790 Zeilen
 Kurze Push-Nachrichten (Paket «Handy-Mitteilungen kurz», Besitzer 31.10.2026): ein Aufbau für alle Meldungen (Titel kurz mit Symbol, höchstens eine Zeile Text, Bild wo sinnvoll, nie JSON), im Simulator-Betrieb nur Alarme aufs Handy (Schalter «Im Simulator: Info-Meldungen aufs Handy», ab Werk aus), ntfy-Adresse in der Webhook-Karte geht als ntfy.
+- Einstieg (Kopf): push_short(), push_long(), push_kind(), push_sim_hold(), push_frame_jpg(), push_url_is_ntfy(), PK_TEXTS, PK_TITLES
+- Entscheide (Kopf): Paket «Handy-Mitteilungen kurz» (Besitzer 31.10.2026): Handy-Kanäle kurz, E-Mail vollständig (31.10.2026)
 - Funktionen: `push_map`, `_pk_nomap`, `push_map_line`, `push_with_map`, `push_sms_text`, `push_url_is_ntfy`, `pk_line`, `pk_tr`, `pk_trf`, `_pk_tpl`, `_pk_match`, `_pk_fill`, `_pk_cut`, `push_kind`, `push_show_name`, `push_long`, `push_protect_on`, `push_short`, `push_frame_jpg`, `push_sim_hold`, `push_kurz_selftest`, `arm_once_selftest`, `push_map_selftest`
 - Einstellungen: `sim_info_push`
 - wird überschrieben von: `push_kind` → 639zz; `push_long` → 639zy; `push_short` → 639zy
@@ -2236,8 +2275,10 @@ Kurze Push-Nachrichten (Paket «Handy-Mitteilungen kurz», Besitzer 31.10.2026):
 - Themen (CI): programm, push
 - Tests: Selbsttest `arm_once_selftest`, `push_kurz_selftest`, `push_map_selftest`
 
-### `635c_push_ohne_wlan.py` · 97 Zeilen
+### `635c_push_ohne_wlan.py` · 103 Zeilen
 Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Test-Postfach zeigen statt der SSID nur einen Platzhalter («bekanntes WLAN»).
+- Einstieg (Kopf): push_no_ssid() (Sicherheitsnetz in 060 Notifier._dispatch), push_net_label(), push_ssids()
+- Entscheide (Kopf): Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026)
 - Funktionen: `push_net_label`, `push_ssids`, `push_no_ssid`, `push_no_ssid_selftest`
 - wird überschrieben von: `push_ssids` → 639zzzzy
 - nutzt: 635b_push_kurz (pk_tr, push_long); 060_sicherung_schutz_klima (Notifier)
@@ -2245,8 +2286,10 @@ Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push
 - Themen (CI): hardware, programm, push
 - Tests: Selbsttest `push_no_ssid_selftest`
 
-### `635d_ntfy_themen.py` · 565 Zeilen
+### `635d_ntfy_themen.py` · 572 Zeilen
 ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige Thema), Info, Gerät, Claude – je ein eigenes ntfy-Thema, damit die App sie getrennt zeigt; Schalter «Pushes nach Themen sortieren» (ab Werk an), eigene Namen optional, Karte «Themen abonnieren» (nur Administrator).
+- Einstieg (Kopf): ntfy_cat(), ntfy_topic_url(), ntfy_topics_active(), ntfy_topics_routes() (/api/ntfythemen, über sx_routes), NT_CATS, NT_TITLES
+- Entscheide (Kopf): vier ntfy-Themen Alarm / Info / Gerät / Claude, Schalter aus = alles an notify_url (Besitzer 08.12.2026); Feedback-Thema des Entwicklers nur mit Entwickler-Bereich sichtbar; Karte frischt sich nach Änderungen auf (10.12.2026)
 - Funktionen: `_nt_variants`, `ntfy_cat`, `ntfy_base`, `ntfy_topics_active`, `ntfy_topic_name`, `ntfy_topic_url`, `ntfy_where`, `ntfy_mask`, `ntfy_display`, `_nt_links`, `ntfy_topics_info`, `ntfy_test_all`, `ntfy_topics_routes`, `sx_routes`, `_help_nt`, `ntfy_topics_selftest`
 - Routen: `/api/ntfythemen (POST)`
 - Einstellungen: `ntfy_topics_on`, `ntfy_topic_info`, `ntfy_topic_geraet`, `ntfy_topic_claude`
@@ -2257,33 +2300,41 @@ ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige The
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/ntfy_themen_test.py`, `werkzeuge/push_pause_test.py` · Selbsttest `ntfy_topics_selftest`
 
-### `636_werkseinstellungen_stand.py` · 4 Zeilen
+### `636_werkseinstellungen_stand.py` · 10 Zeilen
 Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Einstellungen geladen werden (für «Auf Werkseinstellungen zurücksetzen», 586).
+- Einstieg (Kopf): FACTORY_CFG (Kopie von CFG, bevor 640 die gespeicherten Einstellungen lädt; für «Auf Werkseinstellungen zurücksetzen», 586)
 - Themen (CI): programm, update
 
-### `637_uebersetzungen_servo.py` · 158 Zeilen
+### `637_uebersetzungen_servo.py` · 164 Zeilen
 Übersetzungen Servo-Bewegung, Not-Aus, Teach-in und Servo-Diagnose (072, 074, 076, 539, 588); füllt das Skript der Live-Seite ein.
+- Einstieg (Kopf): _HX_SERVO (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (<!--SERVOJS--> = servo_live_js(), Skript von 539)
 - nutzt: 541_web_servo (servo_live_js)
 - Themen (CI): hardware, programm, web
 
-### `638_uebersetzungen_bildlade.py` · 10 Zeilen
+### `638_uebersetzungen_bildlade.py` · 16 Zeilen
 Übersetzungen «Bild wird geladen» (Platzhalter ⏳ auf dem Live-Bild, 2.98.38).
+- Einstieg (Kopf): _HX_BILDLADE (Schleife: DE + TRX fr / it / rm) – «Bild wird geladen»
 - Themen (CI): programm, web
 
-### `639_uebersetzungen_falearn.py` · 10 Zeilen
+### `639_uebersetzungen_falearn.py` · 16 Zeilen
 Übersetzungen «Lernbilder prüfen» (Fehlalarme aus den Spielen, 148).
+- Einstieg (Kopf): _HX_FALEARN (über hx_register (560): Deutsch + TRX fr / it / rm) – «Lernbilder prüfen» (148)
 - Themen (CI): erkennung, programm, web
 
-### `639a_uebersetzungen_push.py` · 202 Zeilen
+### `639a_uebersetzungen_push.py` · 209 Zeilen
 Übersetzungen und «?»-Texte der neuen Push-Nachrichten (Teile 531a, 571a, 579a), dazu: was beim Zurücksetzen bleibt.
+- Einstieg (Kopf): _HX_PUSH (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*PXDE*/), SET_HELP («?»-Texte), FACTORY_KEEP (bleibt beim Zurücksetzen)
 - Themen (CI): programm, push, web
 
-### `639b_uebersetzungen_menu.py` · 403 Zeilen
+### `639b_uebersetzungen_menu.py` · 409 Zeilen
 Übersetzungen (DE / FR / IT / RM / EN) der Menü-Struktur 2 (Teil 639c): neue Gruppen und Teile, kurze Beschriftungen (die lange steht im «?»).
+- Einstieg (Kopf): _HX_MENU, _HX_MENU_SHORT (DE + TRX fr / it / rm), MENU_EN, MENU_SHORT (kurze Beschriftungen für 639c), WEB_PAGE (I18N.de ergänzt)
 - Themen (CI): programm, web
 
-### `639c_menu_struktur.py` · 410 Zeilen
+### `639c_menu_struktur.py` · 419 Zeilen
 Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, Einfach = Hauptschalter + zugeklappte Feineinstellungen, kurze Beschriftungen mit «?».
+- Einstieg (Kopf): MENU_MAIN, MENU_TITLES, simple_hidden(), menu_fine() (Einfach = Hauptschalter + zugeklappte Feineinstellungen), g2_help(), tk_subs(), TK_GROUPS = Web-Gruppen
+- Entscheide (Kopf): Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, kurze Beschriftungen mit «?»; gleiche Menüstruktur MoveEye ↔ Simulator (CLAUDE.md)
 - Funktionen: `simple_hidden`, `menu_fine`, `cur_lang`, `web_texts`, `web_schema`, `_menu_short_apply`, `g2_help`, `tr`, `tk_subs`, `tk_sub_of`, `tk_sub_name`, `tk_sub_keys`, `_menu_tk_sidebar`, `_menu_tk_fold`, `_menu_tk_sub`, `_menu_tk_build_section`, `_menu_tk_subs`, `_menu_tk_keys`, `_menu_tk_deter`, `menu_selftest`
 - überschreibt: `App._build_section` (599c); `App._build_sidebar` (570); `App._sub` (570); `cur_lang` (050, Ersatz); `g2_help` (586); `simple_hidden` (130); `tr` (560); `web_schema` (540); `web_texts` (030)
 - wird überschrieben von: `App._build_section` → 639d, 639m … (24 Teile, zuletzt 639zzzzzzzzzz); `App._build_sidebar` → 639d; `web_schema` → 639zzzzzzzzz
@@ -2292,8 +2343,10 @@ Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, 
 - Themen (CI): programm, web
 - Tests: `werkzeuge/tipps_ausblenden_test.py` · Selbsttest `menu_selftest`
 
-### `639d_angleichen.py` · 72 Zeilen
+### `639d_angleichen.py` · 78 Zeilen
 Angleichen MoveEye ↔ Simulator (Besitzer 30.10.2026): Entwickler-Schalter geteilt (dev_area an den Simulator), Fenster «Strom» und Teil «System» mit Ausschalten / Neustart / Pause wie im Web.
+- Einstieg (Kopf): sim_state() (+ «dev_area» an den Simulator), ANGL_GROUP_DE, ANGL_SYS (Teil «System» im Fenster)
+- Entscheide (Kopf): Angleichen MoveEye ↔ Simulator (Besitzer 30.10.2026)
 - Funktionen: `sim_state`, `_angl_build_section`, `_angl_sidebar`, `angl_selftest`
 - überschreibt: `App._build_section` (639c); `App._build_sidebar` (639c); `sim_state` (635a)
 - wird überschrieben von: `App._build_section` → 639m, 639n … (23 Teile, zuletzt 639zzzzzzzzzz); `sim_state` → 639u, 639zb … (4 Teile, zuletzt 639zzzzzg)
@@ -2301,21 +2354,26 @@ Angleichen MoveEye ↔ Simulator (Besitzer 30.10.2026): Entwickler-Schalter gete
 - Themen (CI): programm, web
 - Tests: Selbsttest `angl_selftest`
 
-### `639e_uebersetzungen_angl.py` · 10 Zeilen
+### `639e_uebersetzungen_angl.py` · 16 Zeilen
 Übersetzungen «Angleichen MoveEye ↔ Simulator» (639d, 470, 530, 549).
+- Einstieg (Kopf): _HX_ANGL (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (I18N.de ergänzt)
 - Themen (CI): programm, web
 
-### `639f_uebersetzungen_led.py` · 133 Zeilen
+### `639f_uebersetzungen_led.py` · 139 Zeilen
 Übersetzungen der Status-LED und der Tasten (163a / 599c) und der Platz im Fenster (Gruppe «Licht & Ton», nach der Menü-Struktur 639c).
+- Einstieg (Kopf): _HX_LED (über hx_register (560): Deutsch + TRX fr / it / rm), Platz der Status-LED in TK_GROUPS («Licht & Ton»)
 - nutzt: 599c_fenster_led (led_web_de_refresh)
 - Themen (CI): hardware, programm, web
 
-### `639g_uebersetzungen_entdecken.py` · 25 Zeilen
+### `639g_uebersetzungen_entdecken.py` · 31 Zeilen
 Übersetzungen der Kachel «Entdeckungen» der Simulator-Zentrale (139, Erlebniswelt 20–23 – Entdeckungsbuch des 3D-Simulators).
+- Einstieg (Kopf): _HX_DISC (über hx_register (560): Deutsch + TRX fr / it / rm) – Kachel «Entdeckungen» (139)
 - Themen (CI): erkennung, programm, web
 
-### `639i_spielbereich.py` · 682 Zeilen
+### `639i_spielbereich.py` · 689 Zeilen
 Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Menü) – Kopfzeile (Stufe, Spielstand), «Weiterspielen»-Hinweis, Regal «Geschichten» (Karten nur zum Anschauen), «Entdecken» (Orte der Reihe nach), Blinki; Web /play und Fenster-Reiter, Daten vom 3D-Simulator (spielbereich.gd).
+- Einstieg (Kopf): play_page() (/play), play_state(), play_do() (/api/play), _639i_routes() (in ROUTE_HOOKS), _tk_play_tab() (Fenster); Programmtext in der ZIP (PLAY_PY, zd_exec)
+- Entscheide (Kopf): Geschichten-Menü wie im Simulator (Besitzer 31.10.2026); Kapitel «Geschichten» in der Anleitung (02.11.2026)
 - Funktionen: `_play_file`, `play_state`, `play_for`, `play_story_pic`, `play_do`, `play_page`, `_639i_routes`, `_tk_play_tab`, `_tk_play_poll`, `_tk_play_act`, `_tk_play_paint`, `play_selftest`, `_help_story`
 - Routen: `/play`, `/api/play (POST)`, `/sim/story_pic/<sid>.jpg`
 - wird überschrieben von: `play_page` → 639zzo
@@ -2325,17 +2383,21 @@ Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Men
 - Themen (CI): alle (Kern)
 - Tests: Selbsttest `play_selftest`
 
-### `639k_uebersetzungen_nebel.py` · 5 Zeilen
+### `639k_uebersetzungen_nebel.py` · 11 Zeilen
 Übersetzungen des Nebel-Modus (411): Hinweis im Licht-Chip der Seite und des Fensters.
+- Einstieg (Kopf): _HX_NEBEL (über hx_register (560): Deutsch + TRX fr / it / rm) – Nebel-Modus (411)
 - Themen (CI): erkennung, programm, web
 
-### `639l_uebersetzungen_fehlperson.py` · 52 Zeilen
+### `639l_uebersetzungen_fehlperson.py` · 58 Zeilen
 Übersetzungen und Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418) auf der Hauptseite, Anleitungs-Absatz.
+- Einstieg (Kopf): _HX_FIXP (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (fixp_main_js(), Karte von 418), Absatz in HELP_PAGE
 - nutzt: 418_feste_fehlperson (fixp_main_js)
 - Themen (CI): erkennung, programm, web
 
-### `639m_vorfuehrung.py` · 296 Zeilen
+### `639m_vorfuehrung.py` · 303 Zeilen
 Vorführung «Maggie und der Bergkristall» (Besitzer 31.10.2026) – live im Browser: Vollbild-Ansicht /sim/vorfuehrung ohne Bedienelemente (Bild des Simulators, Pause / Weiter / Kapitel / Beenden, am Handy tauglich), Start Kurzfassung / ganz; nur der Besitzer; Einstieg über Entwickler (Web, Fenster) und die Karte «Entwickler» der Simulator-Seite.
+- Einstieg (Kopf): vf_page() (/sim/vorfuehrung), vf_do() (/api/vorfuehrung, nur der Besitzer), _639m_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (VF_PY, zd_exec)
+- Entscheide (Kopf): Vorführung «Maggie und der Bergkristall» live im Browser (Besitzer 31.10.2026)
 - Funktionen: `vf_info`, `vf_do`, `vf_page`, `_639m_routes`, `_vf_tk_build_section`, `vf_selftest`
 - Routen: `/sim/vorfuehrung`, `/api/vorfuehrung (POST)`
 - überschreibt: `App._build_section` (639d)
@@ -2346,8 +2408,10 @@ Vorführung «Maggie und der Bergkristall» (Besitzer 31.10.2026) – live im Br
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: Selbsttest `vf_selftest`
 
-### `639n_trailer.py` · 603 Zeilen
+### `639n_trailer.py` · 611 Zeilen
 Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?id=grossvater|maggie (Bild des Simulators wie /sim/vorfuehrung, startet den Trailer im Simulator), /api/trailer; Einstieg nur im Entwickler-Bereich (Einstellungen → Entwickler, Karte «Entwickler» des Reiters «Sim»); nur der Besitzer.
+- Einstieg (Kopf): trl_page() (/sim/trailer), trl_do() (/api/trailer), trl_plan(), _639n_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (TRL_PY, zd_exec)
+- Entscheide (Kopf): Trailer der Geschichten (Besitzer 31.10.2026); Sprachausgabe im Browser, beste Stimme der Sprache (31.10.2026); Einstieg nur im Entwickler-Bereich, keine Schnell-Karte auf «Sim» (01.11.2026)
 - Funktionen: `trl_info`, `trl_plan`, `trl_do`, `trl_page`, `_639n_routes`, `_trl_tk_build_section`, `trl_selftest`
 - Routen: `/sim/trailer`, `/api/trailer (POST)`, `/sim/trailer_ton/<nm>.wav`
 - überschreibt: `App._build_section` (639m)
@@ -2357,16 +2421,20 @@ Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?
 - Themen (CI): programm, simulator, web
 - Tests: `werkzeuge/trailer_test.gd` · Selbsttest `trl_selftest`
 
-### `639o_bedienleiste.py` · 532 Zeilen
+### `639o_bedienleiste.py` · 538 Zeilen
 Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar (Griff, roter Punkt bei Warnungen, pro Gerät gemerkt); Leiste unter den Reitern – Einfach / Experte · Symbole farbig / schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Meine Ansicht (639r; lange drücken: Nur Gruppen) / Alle aufklappen.
+- Einstieg (Kopf): _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS, MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
+- Entscheide (Kopf): Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026)
 - Funktionen: `mwb_tx`, `mwb_help`, `_pf_mwb`, `_mwb_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_mwb`
 - genutzt von: 1 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/leiste_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 2237 Zeilen
+### `639p_ui_gemeinsam.py` · 2245 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
+- Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
+- Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
 - Funktionen: `ui_gem_tr`, `ui_gem_gid`, `ui_gem_groups`, `sim_features`, `sim_status`, `ui_gem_check`, `ui_gem_selftest`
 - überschreibt: `sim_status` (558)
 - wird überschrieben von: `sim_status` → 639zb
@@ -2375,8 +2443,10 @@ gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P
 - Themen (CI): programm, web
 - Tests: `werkzeuge/hauptdatei_groesse_test.py`, `werkzeuge/ui_gemeinsam_test.gd` · Selbsttest `ui_gem_selftest`
 
-### `639q_schalter.py` · 247 Zeilen
+### `639q_schalter.py` · 255 Zeilen
 Schalter aufräumen (Besitzer 01.11.2026, review_schalter): Test-Postfach in der Simulation immer an, Simulation immer mit eigenen Einstellungen, Anmelden immer verschlüsselt (vom Gerät selbst weiter ohne https), «Auch nicht signierte Versionen annehmen» nur im Entwickler-Bereich und nach 24 h von selbst aus.
+- Einstieg (Kopf): _tcp_639q() (in TEXT_CHOICE_HOOKS), _um_639q() / update_mode_migrate() (in CFG_MIGRATIONS), _pf_639q() (in PAGE_FILTERS), UPDATE_MODES (update_mode off | auto | dev), VOICE_MODES, REDUCE_MOTION
+- Entscheide (Kopf): Schalter aufräumen (Besitzer 01.11.2026): Test-Postfach in der Simulation immer an, Simulation immer mit eigenen Einstellungen, Anmelden immer verschlüsselt; 4 Update-Schalter werden eine Auswahl wie im Simulator
 - Funktionen: `_tcp_639q`, `update_mode_migrate`, `_um_639q`, `rm_css`, `motion_head`, `_pf_639q`, `schalter_selftest`
 - Einstellungen: `update_mode`, `reduce_motion`, `voice_mode`
 - trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_639q`, `CFG_MIGRATIONS` ← `_um_639q`, `PAGE_FILTERS` ← `_pf_639q`
@@ -2384,8 +2454,10 @@ Schalter aufräumen (Besitzer 01.11.2026, review_schalter): Test-Postfach in der
 - Themen (CI): programm, web
 - Tests: Selbsttest `schalter_selftest`
 
-### `639r_meine_ansicht.py` · 178 Zeilen
+### `639r_meine_ansicht.py` · 185 Zeilen
 «Meine Ansicht» – der mittlere Knopf der Bedienleiste (639o, Fenster 570, Simulator bedienleiste.gd): die Menüs / Karten auf- und zugeklappt, wie der Benutzer sie selbst eingestellt hat; gespeichert pro Benutzer und Seite auf dem Pi (CFG ui_ansicht, /api/ansicht), auf allen Geräten gleich.
+- Einstieg (Kopf): ansicht_api(), ansicht_get(), ansicht_set() (pro Benutzer und Seite), _um_639r() / ansicht_mig() (in CFG_MIGRATIONS)
+- Entscheide (Kopf): der mittlere der 3 Knöpfe wird «Meine Ansicht» (Besitzer 1.11.2026); «Nur Gruppen» und «Beim Start: Nur Gruppen» bleiben (nichts entfernen ohne Zustimmung)
 - Funktionen: `ansicht_user`, `_ansicht_ids`, `ansicht_clean`, `ansicht_mig`, `ansicht_get`, `ansicht_set`, `ansicht_api`, `_um_639r`, `_ansicht_selftest`
 - trägt ein: `CFG_MIGRATIONS` ← `_um_639r`
 - nutzt: 639o_bedienleiste (mwb_tx)
@@ -2393,8 +2465,10 @@ Schalter aufräumen (Besitzer 01.11.2026, review_schalter): Test-Postfach in der
 - Themen (CI): erkennung, programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/live_sauber_test.py` · Selbsttest `_ansicht_selftest`
 
-### `639s_dev_zugang.py` · 233 Zeilen
+### `639s_dev_zugang.py` · 239 Zeilen
 schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveEye-Logo.
+- Einstieg (Kopf): _pf_devz() (in PAGE_FILTERS), devz_ok() (Entwickler-Bereich an UND Besitzer), DEVZ_JS, DEVZ_HOLD_MS, App._build_header (Fenster)
+- Entscheide (Kopf): schneller Zugriff auf die Entwickler-Werkzeuge von möglichst überall (Besitzer 1.11.2026, Wahl 2)
 - Funktionen: `devz_ok`, `_pf_devz`, `_devz_tk_build_header`, `_devz_press`, `_devz_motion`, `_devz_paint`, `_devz_pulse`, `_devz_release`, `_devz_fire`, `_devz_open`, `_devz_scroll`, `_devz_selftest`
 - überschreibt: `App._build_header` (570)
 - trägt ein: `PAGE_FILTERS` ← `_pf_devz`
@@ -2402,8 +2476,10 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - Themen (CI): pi-claude, programm, rechte
 - Tests: Selbsttest `_devz_selftest`
 
-### `639t_kopf.py` · 616 Zeilen
+### `639t_kopf.py` · 623 Zeilen
 der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihenfolge, seiteneigene Knöpfe im ☰-Menü («Diese Seite»), und die Ein-/Ausblenden-Listen als Chips mit Symbol in Gruppen.
+- Einstieg (Kopf): _pf_kopf() (in PAGE_FILTERS), KOPF_JS / KOPF_CSS (window.MWK), kopf_web_data(), _kopf_tk() (Fenster), _kopf_view_menu()
+- Entscheide (Kopf): ein gemeinsamer Kopf, überall gleiche Knöpfe in fester Reihenfolge (Besitzer 01.11.2026); Häkchen-Listen zweispaltig breit, einspaltig am Handy (01.11.2026)
 - Funktionen: `kopf_chip`, `kopf_dev_ok`, `kopf_tx`, `kopf_web_data`, `_kopf_ctl`, `_pf_kopf`, `_kopf_tk`, `_kopf_open`, `_kopf_sound`, `_kopf_reload`, `_kopf_fold`, `_kopf_dev`, `_kopf_overflow`, `_kopf_view_menu`, `_kopf_selftest`
 - überschreibt: `App._view_menu` (570)
 - ergänzt: `App._kopf_tk`, `App._kopf_sound`, `App._kopf_reload`, `App._kopf_fold`, `App._kopf_dev`, `App._kopf_open`, `App._kopf_overflow`, `App._view_menu_alt`
@@ -2412,8 +2488,10 @@ der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Si
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/ui_gemeinsam_test.gd` · Selbsttest `_kopf_selftest`
 
-### `639u_fehler_hilfe.py` · 2767 Zeilen
+### `639u_fehler_hilfe.py` · 2775 Zeilen
 Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: gemeinsamer Fehler-Katalog (simulator3d/fehler_katalog.json), Seite /hilfe/fehler/<KENNUNG>, «Jetzt beheben» nur für den Besitzer (POST + CSRF), QR im Fenster, im Bild «NO CAMERA», auf SmallTV und TV, Link in Push-Meldungen.
+- Einstieg (Kopf): FEHLER_KATALOG (simulator3d/fehler_katalog.json, eingebettet), fx_page() / fx_list_page() (/hilfe/fehler/…), fx_run() (Beheben), fx_for_health(), _pf_fx() (in PAGE_FILTERS), /api/fehler
+- Entscheide (Kopf): neben jeder Fehlermeldung ein QR-Code / Knopf «Beheben» (Besitzer 01.11.2026); Beheben nur der Besitzer, POST mit CSRF-Schlüssel
 - Funktionen: `fx_entries`, `fx_entry`, `_fx_l`, `fx_t`, `fx_ui`, `fx_act_name`, `fx_base`, `fx_path`, `fx_url`, `_fx_cond`, `fx_for_health`, `fx_update_failed`, `_fx_extra_items`, `health_check`, `fx_info`, `fx_active`, `fx_token`, `fx_token_ok`, `_fx_local`, `fx_owner`, `_fx_watch`, `_fx_cam_reopen`, `_fx_bg`, `fx_run`, `update_install`, `_fx_head`, `fx_page`, `fx_list_page`, `_fx_lang_of`, `qr_routes`, `_pf_fx`, `fx_qr_gray`, `_fx_no_camera_frame`, `fx_for_text`, `fx_push_line`, `_fx_alert`, `_fx_info`, `stv_render_fehler`, `stv_plan`, `tv_data`, `fx_tk_dialog`, `_fx_tk_update_health`, `sim_state`, `fx_check`, `fx_selftest`
 - Routen: `/hilfe/fehler/`, `/hilfe/fehler/<fid>`, `/hilfe/fehler/<fid>/beheben (POST)`, `/api/fehler`, `/api/fehler/fix (POST)`
 - überschreibt: `App._update_health` (570); `MotionWatch.no_camera_frame` (410); `Notifier.alert` (060); `Notifier.info` (060); `health_check` (120); `qr_routes` (587); `sim_state` (639d); `stv_plan` (552); `tv_data` (150); `update_install` (390)
@@ -2424,23 +2502,29 @@ Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: geme
 - Themen (CI): programm, web
 - Tests: `werkzeuge/fehler_qr_test.gd`, `werkzeuge/smalltv_test.py` · Selbsttest `fx_selftest`
 
-### `639v_daten_gehaeuse.py` · 12 Zeilen
+### `639v_daten_gehaeuse.py` · 19 Zeilen
 Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite «Gehäuse & Bau» (639w). Erzeugt von werkzeuge/gehaeuse_bauen.py aus hardware/gehaeuse/bau.json – NICHT VON HAND ÄNDERN.
+- Einstieg (Kopf): GEH_BAU (aus hardware/gehaeuse/bau.json, erzeugt von werkzeuge/gehaeuse_bauen.py – nicht von Hand), GEH_UI_DE / GEH_UI_TRX, GEH_UI2_DE / GEH_UI2_TRX, GEH_QUELLE_SHA
+- Entscheide (Kopf): Gehäuse v6 ist der Standard (Besitzer 07.12.2026); Gehäuse-Daten kommen mit dem nächsten MoveEye-Release (drei Spuren, 03.11.2026)
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v6_test.py`
 
-### `639vb_daten_bau3d.py` · 18 Zeilen
+### `639vb_daten_bau3d.py` · 25 Zeilen
 3D-Werkstatt im Browser – three.js r160 (MIT, werkzeuge/three/) und das Gehäuse-Modell gehaeuse.glb (simulator3d/inhalte/gehaeuse/), gzip + base64. Erzeugt von werkzeuge/gehaeuse_bauen.py --texte – NICHT VON HAND ÄNDERN.
+- Einstieg (Kopf): BAU3D (three.js r160), BAU3D_GLB, BAU3D_GLB_TRANSPORT, BAU3D_MODELLE (gzip + base64, erzeugt von werkzeuge/gehaeuse_bauen.py), BAU3D_QUELLE_SHA
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v6_test.py`
 
-### `639vd_daten_v6_beta.py` · 11 Zeilen
+### `639vd_daten_v6_beta.py` · 17 Zeilen
 Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON HAND ÄNDERN.
+- Einstieg (Kopf): GEH6_BETA (Texte, Teile, Platten, Einkauf, Montage), GEH6_PIN (Download-Pins), GEH6_GLB, GEH6_M3
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py`
 
-### `639w_gehaeuse.py` · 1611 Zeilen
+### `639w_gehaeuse.py` · 1619 Zeilen
 Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Einkauf · Drucken · Montage · Verkabeln · Software · Inbetriebnahme · Fehlersuche · Wartung, 3D-Werkstatt im Browser (three.js lokal, ohne Simulator), Varianten, «Mein Bau» pro Benutzer (/api/bau), Druckdateien (/build/datei, alle als ZIP), Knopf «Im Sim…
+- Einstieg (Kopf): geh_page() (/build, /case leitet weiter), geh_do() (/api/bau), geh_dl_page(), geh_alle_zip(), geh_check(), _639w_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (GEH_PY, zd_exec)
+- Entscheide (Kopf): ein Bediener kann MoveEye komplett selbst bauen; 3D-Werkstatt geht ohne Simulator (Besitzer 01.11.2026); Transportsicherung /build/transport.zip (15.11.2026); Gehäuse eigene Spur (03.11.2026)
 - Funktionen: `geh_fk`, `geh_m3`, `geh_page`, `geh_render_off`, `geh_offline_html`, `geh_do`, `bau_var_clean`, `bau_mein_get`, `bau_mein_set`, `geh_preview`, `geh_druck_dir`, `geh_druck_namen`, `geh_transport_namen`, `geh_cache_dir`, `geh_cache_file`, `_geh_meta`, `geh_base_name`, `geh_druck_holen`, `geh_var_namen`, `geh_var_std`, `geh_zip_name`, `_gx_py`, `geh_liesmich`, `_geh_bg_fetch`, `geh_transport_liesmich`, `geh_alle_zip`, `geh_dl_page`, `bau3d_bytes`, `_639w_routes`, `_help_geh`, `_geh_tk_more_bar`, `geh_quelle_sha`, `geh_check`, `bau_infos_veraltet`, `geh_selftest`, `geh_dl_selftest`
 - Routen: `/build`, `/case`, `/case/preview.png`, `/build/preview.png`, `/bau3d/<path:p>`, `/build/gehaeuse.glb`, `/build/gehaeuse_transport.glb`, `/build/qr.svg`, `/build/datei/<path:name>`, `/build/transport.zip`, `/build/alle.zip`, `/api/bau (POST)`, `/api/case (POST)`
 - Einstellungen: `bau_mein`
@@ -2452,12 +2536,15 @@ Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leite
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/nur_v6_test.py` · Selbsttest `geh_dl_selftest`, `geh_selftest`
 
-### `639wb_daten_druck_lage.py` · 5 Zeilen
+### `639wb_daten_druck_lage.py` · 11 Zeilen
 Daten Druck-Lage (wie jedes Druckteil auf der Druckplatte liegt, die Platten A / B je Variante) für die Einzelteil-Vorschau und die Ansicht «Druckplatten» der Seite «Bauen» (639wc). Erzeugt von werkzeuge/druck_lage.py – NICHT VON HAND ÄNDERN.
+- Einstieg (Kopf): GEH_DRUCK_LAGE (Lage jedes Druckteils, Platten A / B je Variante)
 - Themen (CI): gehaeuse, programm
 
-### `639wc_einzelteil.py` · 495 Zeilen
+### `639wc_einzelteil.py` · 503 Zeilen
 Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (/build, 639w): ein angetipptes Teil allein zeigen (drehen, zoomen, zentriert), Grösse, Druck-Infos bzw. Zukauf-Infos, Download 3MF genau dieses Teils, «Liegend wie gedruckt» auf einer Druckplatte 256 × 256 mm, «Wo es hingehört» (Einblendung mit dem ganzen Modell und dem Montageschritt); Druckplatten A / B der Variante mit…
+- Einstieg (Kopf): _geh_page_einzel() (Einzelteil-Vorschau, Ansicht «Druckplatten»), geh_platten_zip() (/build/platten.zip), _639wc_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (GEHE_PY, zd_exec)
+- Entscheide (Kopf): Einzelteil-Vorschau (Wunsch des Besitzers, 01.11.2026)
 - Funktionen: `_geh_page_einzel`, `geh_platten_zip`, `_639wc_routes`, `geh_einzel_selftest`
 - Routen: `/build/platten.zip`
 - überschreibt: `geh_page` (639w)
@@ -2467,8 +2554,10 @@ Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/bauen_test.gd`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh_einzel_selftest`
 
-### `639wd_gehaeuse_v6_beta.py` · 1048 Zeilen
+### `639wd_gehaeuse_v6_beta.py` · 1058 Zeilen
 Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP.
+- Einstieg (Kopf): _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), _639wd_routes() (/api/v6beta, /build/v6beta…; in ROUTE_HOOKS); Programmtext in der ZIP (GEH6_PY, zd_exec)
+- Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026)
 - Funktionen: `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_nur`, `geh6_pakete`, `geh6_gruppen`, `geh6_std`, `_geh_page_v6`, `_639wd_routes`, `_help6`, `geh6_selftest`
 - Routen: `/build/gehaeuse_v6_beta.glb`, `/api/v6beta`, `/build/v6beta.zip`, `/build/v6beta/datei/<path:name>`
 - überschreibt: `geh_page` (639wc)
@@ -2477,12 +2566,15 @@ Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standa
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_mehrfach_test.gd`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh6_selftest`
 
-### `639x_uebersetzungen_kriechende.py` · 35 Zeilen
+### `639x_uebersetzungen_kriechende.py` · 41 Zeilen
 Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).
+- Einstieg (Kopf): _HX_E3 (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_E3 (Abschnitt in HELP_PAGE / HELP_X)
 - Themen (CI): erkennung, programm, web
 
-### `639y_ruhebild.py` · 442 Zeilen
+### `639y_ruhebild.py` · 449 Zeilen
 Ruhebild – ein ruhiges Platzhalterbild statt Schwarz / «NO CAMERA FOUND», solange der Simulator startet, sich aktualisiert, eine Szene lädt oder nicht erreichbar ist (Web, Pi-Fenster, MJPEG / JPEG).
+- Einstieg (Kopf): simwait_reason(), calm_frame() (statt Schwarz / «NO CAMERA FOUND»), simwait_jpeg() (/sim/view.jpg), simwait_info(), SIMWAIT_HTML / SIMWAIT_JS
+- Entscheide (Kopf): ruhiges Platzhalterbild statt schwarzem Live-Bild, solange der Simulator startet / sich aktualisiert (Besitzer 01.11.2026)
 - Funktionen: `simvals_take`, `sim_control`, `_simwait_picture_ok`, `simwait_reason`, `_mmss`, `simwait_texts`, `simwait_info`, `_ruhe_bg`, `_ruhe_draw`, `_ruhe_draw_new`, `_calm_lines_draw`, `calm_frame`, `simwait_jpeg`, `simwait_reason_view`, `ruhebild_selftest`
 - überschreibt: `sim_control` (290); `simvals_take` (599c)
 - wird überschrieben von: `simvals_take` → 639z, 639zb, 639zzzzzt; `simwait_reason` → 639zzzzw_host_demo; `simwait_texts` → 639zzzzw_host_demo
@@ -2491,8 +2583,10 @@ Ruhebild – ein ruhiges Platzhalterbild statt Schwarz / «NO CAMERA FOUND», so
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `ruhebild_selftest`
 
-### `639z_sim_ei.py` · 150 Zeilen
+### `639z_sim_ei.py` · 156 Zeilen
 ein Geheimnis im Bergtal des 3D-Simulators – das Herz in der Live-Ansicht (Besitzer 1.11.2026, Paket real-easter-egg).
+- Einstieg (Kopf): simvals_take() (SIM["egg"]), egg_state(), egg_post() (/api/simegg), _639z_routes() (in ROUTE_HOOKS), EGG_JS
+- Entscheide (Kopf): Geheimnis im Bergtal (Besitzer 1.11.2026): keine sichtbaren Texte in Hilfe, Anleitung oder Blinki
 - Funktionen: `simvals_take`, `egg_state`, `egg_post`, `_639z_routes`, `egg_selftest`
 - Routen: `/api/simegg (POST)`
 - überschreibt: `simvals_take` (639y)
@@ -2502,16 +2596,20 @@ ein Geheimnis im Bergtal des 3D-Simulators – das Herz in der Live-Ansicht (Bes
 - Themen (CI): programm, simulator
 - Tests: Selbsttest `egg_selftest`
 
-### `639za_sim_sicherung.py` · 252 Zeilen
+### `639za_sim_sicherung.py` · 259 Zeilen
 Sicherung des Simulators – Eintrag «Simulator» in Sicherung (Backup): ZIP vom Simulator abholen, ablegen, herunterladen, «Simulator wiederherstellen» (nur der Besitzer).
+- Einstieg (Kopf): simsich_routes() (/api/sim/sicherung…, von 550 WebStream.start gerufen), simsich_fetch(), simsich_store(), simsich_restore(), simsich_list()
+- Entscheide (Kopf): Paket «Sicherung im Simulator» (Besitzer 01.11.2026): nur der Besitzer; im Simulator unter System (Entscheid 01.11.2026)
 - Funktionen: `simsich_dir`, `simsich_list`, `simsich_path`, `simsich_check`, `_simsich_prune`, `simsich_store`, `_simsich_post`, `simsich_fetch`, `simsich_restore`, `simsich_routes`
 - Routen: `/api/sim/sicherung (POST)`, `/api/sim/sicherung/<name>`
 - nutzt: 060_sicherung_schutz_klima (backup_copy); 290_simulator_verbindung (sim_base)
 - genutzt von: 3 Teilen
 - Themen (CI): programm, simulator
 
-### `639zb_ui_abgleich.py` · 662 Zeilen
+### `639zb_ui_abgleich.py` · 671 Zeilen
 Abgleich der Ansicht MoveEye ↔ Simulator (P2 «totale Integration»: Feld «ui» mit Revision, letzte Änderung gewinnt, MoveEye führt bei Gleichstand und nach dem Neuverbinden), eine Einfach/Experte-Wahl und eine Sprache (P3), Zustand Aus / Wachsam / Voll, Push-Vorschau, Diagnose gegenseitig, Versions-Paar und Bedienermodus im Simulator (★ review_integration2).
+- Einstieg (Kopf): ui_tick(), ui_take(), ui_apply(), UIS_KEYS (geteilte Werte), ui_ver_pair() (Versions-Paar), _pf_639zb() (in PAGE_FILTERS), _639zb_routes() (/api/ui_sync; in ROUTE_HOOKS)
+- Entscheide (Kopf): in MoveEye umschalten, der Simulator zieht sofort mit und umgekehrt, ohne eigenen Schalter (Besitzer 31.10. / 01.11.2026); drei Spuren: Verträglichkeit statt gleicher Nummer (03.11.2026)
 - Funktionen: `ui_norm`, `ui_lang_unify`, `ui_values`, `ui_apply`, `ui_tick`, `ui_take`, `ui_update_mw`, `ui_level`, `ui_push_last`, `ui_diag_items`, `sim_state`, `simvals_take`, `ui_sim_diag_fetch`, `ui_vnum`, `ui_ver_pair`, `sim_status`, `health_check`, `ui_pair_items`, `diag_zip`, `save_settings`, `web_ui_update`, `page_modes`, `ui_mode_merge`, `load_settings`, `ui_sync_info`, `ui_tx`, `_pf_639zb`, `_639zb_routes`, `ui_sync_selftest`, `ui_more_selftest`, `ui_health_selftest`
 - Routen: `/api/ui_sync (POST)`
 - überschreibt: `diag_zip` (300); `health_check` (639u); `load_settings` (557); `page_modes` (586, Ersatz); `save_settings` (040); `sim_state` (639u); `sim_status` (639p); `simvals_take` (639z); `web_ui_update` (040)
@@ -2521,8 +2619,10 @@ Abgleich der Ansicht MoveEye ↔ Simulator (P2 «totale Integration»: Feld «ui
 - Themen (CI): programm, web
 - Tests: `werkzeuge/lupe_test.py`, `werkzeuge/morse_test.py` · Selbsttest `ui_health_selftest`, `ui_more_selftest`, `ui_sync_selftest`
 
-### `639zc_neu_links.py` · 99 Zeilen
+### `639zc_neu_links.py` · 105 Zeilen
 Links zu Neuerungen – im Fenster «Neu in …» bei jeder Neuerung ein kleiner Link zur Funktion (Seite, Reiter, Einstellung), Schalter «Links zu Neuerungen» im Entwickler-Bereich, Standard aus dem Projektschalter «projekt_veroeffentlicht».
+- Einstieg (Kopf): _tcp_639zc() (in TEXT_CHOICE_HOOKS), NEWS_LINK_MODES (news_links auto | on | off), Ziele in ui_gemeinsam.json «neu_ziele», Logik in 137
+- Entscheide (Kopf): Links zu Neuerungen im Fenster «Neu in …» (Besitzer 01.11.2026); «auto» folgt projekt_veroeffentlicht (CLAUDE.md, Release)
 - Funktionen: `_tcp_639zc`, `news_links_selftest`
 - Einstellungen: `news_links`
 - trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_639zc`
@@ -2530,16 +2630,20 @@ Links zu Neuerungen – im Fenster «Neu in …» bei jeder Neuerung ein kleiner
 - Themen (CI): programm, web
 - Tests: Selbsttest `news_links_selftest`
 
-### `639zh_i2c_adressen.py` · 108 Zeilen
+### `639zh_i2c_adressen.py` · 114 Zeilen
 I2C-Adressen (Hardware-Klärung 01.11.2026) – Solar-Strommesser INA219 nicht mehr auf der Adresse des PCA9685, Shunt 0,01 Ohm, Selbsttests.
+- Einstieg (Kopf): _um_639zh() (in CFG_MIGRATIONS): solar_addr_migrate() (INA219 nicht auf 0x41), solar_shunt_migrate() (Shunt 0,01 Ohm)
+- Entscheide (Kopf): Shunt ab Werk 0,01 Ohm, alte Einstellungen einmal umgestellt (Besitzer 01.11.2026)
 - Funktionen: `solar_addr_migrate`, `solar_shunt_migrate`, `_um_639zh`, `i2c_adressen_selftest`, `solar_shunt_selftest`
 - trägt ein: `CFG_MIGRATIONS` ← `_um_639zh`
 - nutzt: 030_zonen_anwesenheit_zeitplaene (i2c_conflicts)
 - Themen (CI): hardware, programm
 - Tests: Selbsttest `i2c_adressen_selftest`, `solar_shunt_selftest`
 
-### `639zi_lade_led.py` · 388 Zeilen
+### `639zi_lade_led.py` · 395 Zeilen
 Lade-LED an GPIO 13 (Pin 33; ältere Geräte GPIO 6 = Pin 31; Einstellung «charge_led_gpio»; 330 Ω, Lichtleiter hinten): leuchtet beim Laden, blinkt langsam = Akku voll und Strom da, schnell = Akku fast leer, sonst aus; nachts / beim Akku-Sparen gedimmt oder aus wie die Status-LED; Schalter «Lade-LED» unter Strom → Akku (Experte); im Simulator im Fenster «Gerät»; Selbsttest.
+- Einstieg (Kopf): charge_led_start(), charge_led_tick(), charge_led_mode(), charge_led_pin() (Einstellung charge_led_gpio), CHARGE_LED_GPIO
+- Entscheide (Kopf): Lade-LED (Auftrag Besitzer 01.11.2026, Bau-Infos «ladeled»); neue Geräte GPIO 13 (Pin 33), ältere behalten GPIO 6 (Geekworm X1206, 16.11.2026)
 - Funktionen: `charge_led_low_pct`, `charge_led_mode`, `charge_led_night_rule`, `charge_led_bright`, `charge_led_level`, `charge_led_tick`, `charge_led_label`, `charge_led_is_pi`, `charge_led_pin`, `charge_led_gpio_taken`, `_charge_led_close`, `charge_led_start`, `_charge_led_loop`, `_charge_led_hw_lights`, `sens_used_gpios`, `sim_state`, `charge_led_selftest`
 - Einstellungen: `charge_led_on`
 - überschreibt: `Hardware._lights` (163a); `sens_used_gpios` (599c); `sim_state` (639zb)
@@ -2549,8 +2653,10 @@ Lade-LED an GPIO 13 (Pin 33; ältere Geräte GPIO 6 = Pin 31; Einstellung «char
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/led_blinksprache_test.py`, `werkzeuge/x1206_test.py` · Selbsttest `charge_led_selftest`
 
-### `639zj_fertig_kaufen.py` · 166 Zeilen
+### `639zj_fertig_kaufen.py` · 172 Zeilen
 «Fertig kaufen» – Hinweis oben auf «Bauen» (/build, auch für die 3D-Werkstatt im Browser): «Keine Lust zu basteln? MoveEye gibt es auch fixfertig – Basis, Komplett oder Autark», Knopf «Fertig bestellen (Anfrage)» öffnet die Rückmeldung (584) mit Art «Bestellung fertiges Gerät» (370 FB_KINDS «order») und dem Paket; Kontakt Pflicht, nur in der Nachricht, nie im Protokoll; Preise auf Anfrage; Texte…
+- Einstieg (Kopf): fertig_js() (Hinweis auf /build), fertig_text(), fertig_paket(), FERTIG (Basis, Komplett, Autark), App._tk_more_bar (Fenster)
+- Entscheide (Kopf): auf der Bastel- / Werkstatt-Seite sieht jeder, dass es MoveEye fixfertig gibt; derselbe Hinweis im Pi-Fenster (Besitzer 01.11.2026)
 - Funktionen: `_fk_l5`, `fertig_text`, `fertig_paket`, `_fk_tk_more_bar`, `fertig_js`, `fertig_selftest`
 - überschreibt: `App._tk_more_bar` (639w)
 - wird überschrieben von: `App._tk_more_bar` → 639zzc, 639zze … (13 Teile, zuletzt 639zzzzzzx)
@@ -2559,26 +2665,33 @@ Lade-LED an GPIO 13 (Pin 33; ältere Geräte GPIO 6 = Pin 31; Einstellung «char
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/bauen_test.gd` · Selbsttest `fertig_selftest`
 
-### `639zl_uebersetzungen_linse.py` · 72 Zeilen
+### `639zl_uebersetzungen_linse.py` · 78 Zeilen
 Übersetzungen und Seiten-Teil des Hinweises «Linse verschmutzt» im Simulator-Betrieb (558l).
+- Einstieg (Kopf): _HX_LINSE (über hx_register (560): Deutsch + TRX fr / it / rm), LENS_JS (Hinweis «Linse verschmutzt», 558l) in WEB_PAGE
 - Themen (CI): programm, simulator, web
 
-### `639zs_varianten_sw.py` · 182 Zeilen
+### `639zs_varianten_sw.py` · 188 Zeilen
 Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagnose ohne Servo-Treiber (GPIO-Ausweich ohne Rückmeldung) und ohne Wärmebild-Modul («nicht gefunden» statt «USB-Kabel prüfen»), «Relay 1» ab Werk aus, Mover-Fahrt ist «eigene Fahrt» für Bewegungssensor und Bild-Sabotage; Texte in 5 Sprachen, Selbsttest.
+- Einstieg (Kopf): _HX_VARSW (Texte von 080 / 230 / 120), _varsw_item(), varianten_sw_selftest() – die Logik steht in 020, 040, 060, 070, 080, 120, 230
+- Entscheide (Kopf): Relais 1 (GPIO 22) ab Werk aus (Besitzer 01.11.2026, wie Teil 020)
 - Funktionen: `_varsw_item`, `varianten_sw_selftest`
 - nutzt: 072_servo_planer (servo_blocked, servo_state); 020_einstellungen (default_relays); 040_speichern_passwort (relay1_migrate); 060_sicherung_schutz_klima (TamperGuard); 070_hardware_servos_licht (mover_own_motion); 080_waermebild_modul (servo_gpio_fallback); 120_eigenes_wlan_uhr_ort (health_check); 230_waermebild (thermal_absent)
 - Themen (CI): gehaeuse, programm
 - Tests: Selbsttest `varianten_sw_selftest`
 
-### `639zt_sim_ansicht.py` · 590 Zeilen
+### `639zt_sim_ansicht.py` · 596 Zeilen
 «Sim-Ansicht» der Live-Seite im Simulator-Betrieb (Handy / Tablet zuerst): grosses Simulator-Bild, grosse Touch-Knöpfe (IR, Licht, Sirene, Aufnahme, Kopf-Stick, Folgen), «🎮 Spielen» mit einem Tipp (eigene Spielauswahl im Browser, Spielknöpfe und Spielanzeige im Browser), «⋯ Mehr» und «Klassisch».
+- Einstieg (Kopf): SIMV_JS (Sim-Ansicht der Live-Seite in WEB_PAGE, nur im Simulator-Betrieb), _help_simv()
+- Entscheide (Kopf): Sim-Ansicht nur im Simulator-Betrieb, alles andere hinter «⋯ Mehr», nichts entfernt (Besitzer 02.11.2026, Paket «spielmodus»)
 - Funktionen: `simv_selftest`, `_help_simv`
 - nutzt: 012_zusatzdaten (zd_source)
 - Themen (CI): erkennung, programm, simulator
 - Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `simv_selftest`
 
-### `639zu_hp_rechnet.py` · 539 Zeilen
+### `639zu_hp_rechnet.py` · 546 Zeilen
 «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0).
+- Einstieg (Kopf): hpr_page() (/hp), hpr_status() (/api/hp), hpr_bild() (/api/hp/bild.png), hpr_zuschauer(), _639zu_routes() (in ROUTE_HOOKS), HPR_CARD
+- Entscheide (Kopf): vom Handy nur zuschauen, was der HP rechnet, nichts steuern (Besitzer 02.11.2026); eine Verbindung MoveEye ↔ Simulator allein hält den HP nicht vom Rechnen ab (03.11.2026)
 - Funktionen: `hpr_hosts`, `_hpr_get`, `_hpr_t`, `_hpr_z`, `hpr_sauber`, `hpr_status`, `hpr_zuschauer`, `hpr_fenster_schaut`, `_hpr_fenster_faden`, `_hpr_app_init`, `hpr_bild`, `hpr_tx`, `hpr_js`, `hpr_page`, `_639zu_routes`
 - Routen: `/hp`, `/api/hp`, `/api/hp/zuschauer (POST)`, `/api/hp/bild.png`
 - überschreibt: `App.__init__` (570)
@@ -2586,8 +2699,10 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - nutzt: 290_simulator_verbindung (sim_base)
 - Themen (CI): homepage, programm, simulator
 
-### `639zv_drei_ansichten.py` · 663 Zeilen
+### `639zv_drei_ansichten.py` · 669 Zeilen
 «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild in der Ecke (antippen = gross / klein tauschen), Rahmen «wohin der Kopf schaut» im Weitwinkelbild; Live-Seite, Controller-Ansicht, Sim-Ansicht und Pi-Fenster.
+- Einstieg (Kopf): view3_info(), view3_frame() (Rahmen im Weitwinkelbild), view3_wide_cam(), VIEW3_JS, VIEW3_ORDER, _v3_tk_update_video() (Fenster)
+- Entscheide (Kopf): Drei Kamera-Ansichten Kopf → Wärmebild → Weitwinkel mit Bild im Bild (Besitzer 07.11.2026)
 - Funktionen: `view3_wide_cam`, `view3_frame_calc`, `view3_frame`, `view3_info`, `cams_status`, `tkv`, `v3_avail`, `v3_cur`, `_v3_tk_set`, `_v3_tk_next`, `_v3_tk_swap`, `_v3_tk_menu`, `_v3_qs_list`, `_v3_qs_paint`, `_v3_wide_img`, `_v3_lease`, `_v3_tk_update_video`, `_v3_tk_tap`, `_help_v3`, `view3_selftest`
 - überschreibt: `App._qs_list` (581); `App._qs_paint` (570); `App._update_video` (578); `cams_status` (440); `tkv` (581)
 - wird überschrieben von: `App._update_video` → 639zzzl; `cams_status` → 639zzi
@@ -2596,8 +2711,10 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Themen (CI): erkennung, programm, simulator
 - Tests: `werkzeuge/ansichten_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `view3_selftest`
 
-### `639zw_weit_wache.py` · 1467 Zeilen
+### `639zw_weit_wache.py` · 1476 Zeilen
 «Weitwinkel = Wache, Kopf = Detektiv» – leichte KI auf dem Weitwinkelbild (nur Person, optional Tier / Fahrzeug ruft den Kopf), Auslösezonen im Weitwinkelbild (Zonen-Editor /zones?cam=weit), Wärmebild-Fusion nachts ab Werk an (ohne Wärme kein Personen-Alarm), Zähler /api/wache, Anleitung «Weitwinkel einrichten und testen».
+- Einstieg (Kopf): weit_ki_frame(), weit_pick(), wk_ai(), wk_zones_active(), alarm_gate(), fus_decide() (Wärmebild-Bestätigung), _639zw_routes() (/api/wache, /api/weit/…; in ROUTE_HOOKS)
+- Entscheide (Kopf): Weitwinkel = Wache, Kopf = Detektiv (Besitzer 07.11.2026); neue Zonen und Klassen: alle drei ab Werk, Wärmebild-Bestätigung nachts auch für bestehende Geräte (14.11.2026)
 - Funktionen: `_wk_infer_locked`, `wk_kind`, `wk_classes`, `wk_ai`, `wk_dark`, `wk_mode`, `wz_spec`, `wz_on_head`, `wz_geom`, `wz_head`, `wz_dir`, `wz_pic`, `wz_key`, `wz_key_name`, `wz_world`, `wz_raw`, `wz_store`, `wz_targets`, `wk_zones_clean`, `wk_zones_active`, `wk_zone_ok`, `wk_foot`, `wk_draw_zones`, `wk_wanted`, `wk_gap`, `wk_crop`, `weit_ki_frame`, `weit_pick`, `fus_thermal_ok`, `fus_night`, `fus_spots`, `fus_box_dir`, `fus_match`, `fus_cover`, `fus_sample`, `fus_decide`, `fus_note`, `alarm_gate`, `_wk_th_wanted`, `heat_confirm_migrate`, `news_state`, `news_seen`, `timeline_build`, `wache_state`, `wk_cam`, `wk_zones_view`, `wk_zones_save`, `_639zw_routes`, `wk_raw`, `_wk_tk_build_section`, `wk_zone_lines`, `wk_tk_view`, `_help_wk`, `weit_wache_selftest`
 - Klassen: `_WkCam` (1 Methoden)
 - Routen: `/api/wache`, `/api/weit/zones (POST)`, `/api/weit/frame.jpg`
@@ -2610,8 +2727,10 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/weit_zonen_test.py` · Selbsttest `weit_wache_selftest`
 
-### `639zx_sim_intern.py` · 1068 Zeilen
+### `639zx_sim_intern.py` · 1076 Zeilen
 «Simulator intern» – MoveEye Sim abgespeckt direkt auf dem Raspberry Pi 5 (arm64): holen und prüfen wie ein Update, auspacken, starten, mit localhost verbinden, «Beenden» = zurück zur vorherigen Verbindung.
+- Einstieg (Kopf): simpi_start(), simpi_stop(), simpi_install(), simpi_state(), simpi_routes() / _639zx_routes() (/api/simintern; in ROUTE_HOOKS), simpi_tk_build() (Fenster); Teile als Programmtext in der ZIP (SIMPI_PY, zd_exec)
+- Entscheide (Kopf): unterwegs ohne HP / PC den Simulator abgespeckt auf dem Pi (Besitzer 03.11.2026); alte Starter einmal pro Version aufräumen (07.11.2026)
 - Funktionen: `simpi_dir`, `simpi_inst_dir`, `simpi_state_file`, `simpi_arch_ok`, `simpi_possible`, `_simpi_read`, `_simpi_write`, `_simpi_pid_alive`, `simpi_running`, `simpi_tk_build`, `simpi_resources`, `simpi_check`, `_simpi_sha`, `simpi_install`, `_simpi_user`, `_simpi_display`, `_simpi_port_free`, `simpi_cmd`, `_simpi_url_set`, `_simpi_launch`, `_simpi_work`, `simpi_start`, `_simpi_kill`, `_simpi_restore`, `simpi_stop`, `_simpi_watch`, `_simpi_watch_start`, `simpi_state`, `simpi_routes`, `_639zx_routes`, `_simpi_desktop_exec`, `simpi_starter_kind`, `_simpi_homes`, `_simpi_safe_pw`, `_simpi_new_starter`, `simpi_launcher_cleanup`, `simpi_line`, `simpi_tr_num`, `tr_err`, `_help_simpi`, `simpi_selftest`
 - Routen: `/api/simintern (POST)`
 - überschreibt: `tr_err` (560)
@@ -2621,8 +2740,10 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Themen (CI): programm, simulator
 - Tests: `werkzeuge/sim_intern_test.py` · Selbsttest `simpi_selftest`
 
-### `639zy_fehlalarm_push.py` · 1406 Zeilen
+### `639zy_fehlalarm_push.py` · 1417 Zeilen
 Paket «Fehlalarme und Pushes» – doppelte Bestätigung messbar (ab Werk in einer Zeile), Fehlalarm-Stellen lernen (3 × in 7 Tagen -> eine Frage «künftig ignorieren?»), Windschutz für Pflanzen-Bereiche, Pushes bündeln («+N weitere in M Min.» mit Bildstreifen), Zonen-Name im Push, kurzer Clip, «Bilder bleiben zu Hause».
+- Einstieg (Kopf): fp_spot_note() / fp_spot_ask() (Fehlalarm-Stellen lernen), wind_guard_filter(), fp_bundle_add() / fp_bundle_take() (Pushes bündeln), push_short(), push_long(), _639zy_routes() (in ROUTE_HOOKS)
+- Entscheide (Kopf): Paket «Fehlalarme und Pushes» (Besitzer 07.11.2026); doppelte Bestätigung ab Werk: entscheidet der Besitzer nach den HP-Messungen (ALARM_CONFIRM2_WERK); «Bilder bleiben zu Hause» ab Werk aus (Entscheid offen)
 - Funktionen: `fp_file`, `fp_load`, `fp_save`, `fp_cell`, `fp_feet`, `fp_key`, `fp_spot_note`, `fp_spot_forget`, `fp_spot_due`, `fp_spot_check`, `fp_by_tok`, `fp_open`, `fp_cell_points`, `fp_spot_answer`, `fp_spot_pic`, `fp_spot_ask`, `fp_buttons`, `alx_ntfy_actions`, `alx_telegram_markup`, `fp_pending`, `alx_label`, `rec_set_false`, `alarm_ctx_note`, `wg_feed`, `wg_veg`, `wg_wind`, `wind_guard_filter`, `_fp_wind`, `_fp_thumb`, `fp_bundle_add`, `fp_bundle_pop`, `fp_pick4`, `fp_strip`, `fp_more_text`, `fp_bundle_take`, `fp_bundle_tick`, `_fp_person`, `fp_zone_name`, `push_short`, `push_long`, `pb_dir`, `pb_prune`, `pb_store`, `pb_link`, `fp_home`, `sx_push_jpg`, `email_send`, `fp_clip_feed`, `_fp_even`, `fp_clip_gif`, `fp_clip_mp4`, `fp_clip_make`, `_fp_multipart`, `fp_clip_channel`, `fp_clip_send`, `fp_clip_job`, `_fp_dispatch`, `alarm_gate`, `fp_state`, `_639zy_routes`, `_help_fp`, `fp_selftest`
 - Routen: `/na/fs/<tok>/<act> (POST)`, `/api/fehlalarm_stellen (POST)`, `/pb/<name>`
 - Einstellungen: `push_clip_s`, `push_clip_kb`
@@ -2633,8 +2754,10 @@ Paket «Fehlalarme und Pushes» – doppelte Bestätigung messbar (ab Werk in ei
 - Themen (CI): erkennung, programm, push
 - Tests: Selbsttest `fp_selftest`
 
-### `639zz_objekte_profile.py` · 1491 Zeilen
+### `639zz_objekte_profile.py` · 1499 Zeilen
 Objekte und Profile – Erkennungsprofile (🏕️ Nacht am Zelt, 🌳 Garten tagsüber, 🏠 Hausüberwachung, 🔋 Akku sparen; von Hand, per Zeitplan oder bei tiefem Akku), Wildtiere mit Namen («🦊 Fuchs beim Zelt»), Fahrzeuge je Art (melden / nur protokollieren / ignorieren), Dinge (Paket vor der Tür, liegen gelassen, Gegenstand weg).
+- Einstieg (Kopf): PROFILES, prof_effective(), prof_tick(), prof_set(), ThingsWatch / SeenWatch / StaticChange, obj_push(), _639zz_routes() (/api/profile; in ROUTE_HOOKS), _tcp_639zz() (in TEXT_CHOICE_HOOKS)
+- Entscheide (Kopf): Paket «Objekte und Profile» (vom Besitzer freigegeben)
 - Funktionen: `wild_canon`, `wild_name`, `own_ai_classmap`, `obj_zone_phrase`, `obj_push_text`, `obj_push`, `push_kind`, `obj_zone_of`, `_obj_jpg`, `prof_def`, `prof_energy`, `_prof_sched`, `prof_effective`, `prof_mode_default`, `prof_tick`, `prof_set`, `prof_why_text`, `prof_proc_width`, `prof_motion`, `_prof_detect`, `wk_ai`, `own_big_paths`, `own_ai_paths`, `_clean_schedule`, `schedule_save`, `prof_animal_policy`, `veh_policy`, `_grow`, `_obj_pkg_zone`, `_obj_remembered_save`, `_obj_remembered_load`, `things_check`, `obj_event`, `prof_frame`, `prof_state`, `prof_routes`, `_639zz_routes`, `_tcp_639zz`, `set_text`, `prof_web_de_refresh`, `_prof_tk_build_section`, `_prof_tk_panel`, `objprof_selftest`
 - Klassen: `SeenWatch` (2 Methoden), `ThingsWatch` (6 Methoden), `StaticChange` (6 Methoden)
 - Routen: `/api/profile (POST)`
@@ -2647,8 +2770,10 @@ Objekte und Profile – Erkennungsprofile (🏕️ Nacht am Zelt, 🌳 Garten ta
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `objprof_selftest`
 
-### `639zzb_piper_stimme.py` · 1393 Zeilen
+### `639zzb_piper_stimme.py` · 1401 Zeilen
 Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test und «Gesundheit!»: Stimme pro Sprache, Tempo, Lautstärke, «Stimme testen», Laden mit fester Prüfsumme, Ersatz pico2wave / espeak-ng; zu hören am Lautsprecher, im Browser, im Pi-Fenster und im Simulator.
+- Einstieg (Kopf): piper_synth(), tts_make(), tts_engine(), sound_play(), piper_ready(), PIPER_VOICES, _um_639zzb() (in CFG_MIGRATIONS), _tcp_639zzb() (in TEXT_CHOICE_HOOKS), _639zzb_routes() (/api/piper; in ROUTE_HOOKS)
+- Entscheide (Kopf): Piper als Stimme von MoveEye (Besitzer 07.11.2026, freigegeben); Motor nach Lizenz (das Produkt wird verkauft); it_IT-paola gesperrt, bis die Herkunft geklärt ist (07.11.2026)
 - Funktionen: `piper_dir`, `piper_cache_dir`, `piper_paths`, `piper_pin_ok`, `piper_pinned`, `piper_installed`, `piper_runtime`, `piper_voice_for`, `piper_ready`, `piper_key`, `piper_cache_path`, `piper_cache_put`, `piper_cache_trim`, `_piper_reader`, `piper_worker_start`, `piper_worker_stop`, `_piper_idle_watch`, `piper_synth`, `piper_warm`, `tts_make`, `piper_cached`, `piper_ahead`, `_piper_ahead_run`, `piper_ahead_wait`, `piper_ahead_clear`, `_um_639zzb`, `piper_speed_migrate`, `tts_engine`, `speech_alert`, `speech_to_sim`, `_announce_file_id`, `sound_play`, `piper_url`, `piper_check_file`, `piper_fetch`, `piper_download`, `piper_delete`, `piper_espeak_install`, `piper_install`, `piper_test`, `piper_engine_label`, `piper_state`, `piper_text`, `_tcp_639zzb`, `_639zzb_routes`, `piper_tk_box`, `_help_piper`, `_piper_boot_warm`, `piper_selftest`
 - Routen: `/api/piper (POST)`, `/api/tts_audio/<name>`
 - Einstellungen: `tts_speed`, `tts_volume`
@@ -2659,8 +2784,10 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/claude_stimme_test.py`, `werkzeuge/piper_test.py` · Selbsttest `piper_selftest`
 
-### `639zzc_datentausch.py` · 2846 Zeilen
+### `639zzc_datentausch.py` · 2855 Zeilen
 «📁 Datentausch» – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fortsetzbar, iPhone), Rechte pro Benutzer, Gäste nur ansehen, Grenzen und freier Speicher, Push gebündelt, Protokoll.
+- Einstieg (Kopf): tausch_list(), tausch_up_start() / tausch_up_chunk() / tausch_up_finish(), tausch_file(), tausch_can_see(), user_perms(), TAUSCH_PAGE (/tausch), _639zzc_routes() (in ROUTE_HOOKS)
+- Entscheide (Kopf): Paket «📁 Datentausch» (Besitzer, freigegeben 07.11.2026); Hochladen, das nicht hängen bleibt (08.11.2026); am Bildschirm «Digitaler Rucksack», Adressen und Rechte heissen weiter tausch… / files_… (CLAUDE.md)
 - Funktionen: `user_perms`, `tausch_imply`, `tausch_clean_name`, `tausch_ext`, `tausch_blocked`, `tausch_magic_exec`, `tausch_type`, `_tz_drive_ok`, `tausch_root`, `tausch_disk_free`, `_tz_write_json`, `_tz_meta_ok`, `_tz_load`, `_tz_folders_save`, `tausch_who`, `tausch_can_see`, `tausch_can_down`, `tausch_can_del`, `tausch_rate`, `tausch_usage`, `tausch_limits`, `tausch_fmt`, `tausch_room_error`, `tausch_public`, `tausch_list`, `tausch_up_start`, `_tz_up_get`, `tausch_up_chunk`, `tausch_up_finish`, `tausch_up_abort`, `_tz_unique`, `tausch_delete`, `tausch_mkdir`, `tausch_rmdir`, `tausch_file`, `tausch_is_text`, `tausch_can_edit`, `_tz_extra_room`, `_tz_read`, `tausch_text_get`, `tausch_text_save`, `tausch_create`, `_tz_chat`, `tausch_chat_clean`, `tausch_chat_get`, `tausch_chat_wait`, `_tz_chat_changed`, `_tz_chat_rewrite`, `tausch_chat_post`, `tausch_chat_change`, `tausch_img_dims`, `_tz_jpg_write`, `tausch_thumb_make`, `tausch_thumb_queue`, `_tz_thumb_worker`, `tausch_push_note`, `tausch_chat_note`, `_tz_bundle`, `tausch_push_text`, `tausch_chat_text`, `tausch_push_ok`, `tausch_push_tick`, `tausch_push_deliver`, `tausch_push_send`, `tausch_push_user`, `_tz_webpush_to`, `_tz_push_worker`, `_tz_dispatch`, `_tz_webpush`, `users_push_dispatch`, `_tz_send`, `_tz_int`, `tausch_guest_ok`, `tausch_guest_list`, `_639zzc_routes`, `_tz_tk_more_bar`, `tausch_page_html`, `tausch_guest_html`, `_help_tz`, `tausch_selftest`
 - Routen: `/tausch`, `/tausch/`, `/api/tausch (POST)`, `/api/tausch/chunk (POST)`, `/api/tausch/text`, `/api/tausch/chat`, `/tausch/dl/<fid>`, `/tausch/svg/<fid>`, `/tausch/view/<fid>`, `/tausch/thumb/<fid>.jpg`, `/tausch/prev/<fid>.jpg`, `/g/<token>/tausch`, `/g/<token>/tausch/list`, `/g/<token>/tausch/text/<fid>`, `/g/<token>/tausch/chat/<fid>`, `/g/<token>/tausch/t/<fid>.jpg`, `/g/<token>/tausch/p/<fid>.jpg`
 - Einstellungen: `tausch_on`, `tausch_guest`, `tausch_push`, `tausch_block_exec`, `tausch_total_gb`, `tausch_file_mb`, `tausch_user_gb`, `tausch_free_gb`
@@ -2672,8 +2799,10 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/orte_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tausch_test.py` · Selbsttest `tausch_selftest`
 
-### `639zzd_bestimmen.py` · 1360 Zeilen
+### `639zzd_bestimmen.py` · 1366 Zeilen
 «🌿 Bestimmen» im Datentausch – die Art auf einem Foto erkennen (Pflanze, Tier, Pilz, Insekt) mit BioCLIP 1 ganz auf dem Pi: die drei wahrscheinlichsten Arten mit deutschem und lateinischem Namen und Prozent, sonst die sichere Gattung / Familie; Modell einmal laden mit fester Prüfsumme, Rechnen in einem eigenen Prozess, Zwischenspeicher pro Datei, auch für Gäste.
+- Einstieg (Kopf): bio_infer(), bio_card(), bio_install() / bio_download(), bio_info_get() (Artinfo), _639zzd_routes() (/api/tausch/bio; in ROUTE_HOOKS)
+- Entscheide (Kopf): «Bestimmen» mit BioCLIP ganz auf dem Pi (Besitzer 08.11.2026, Entscheide fest); Artinfo-Karte zu jeder der drei Arten (08.11.2026)
 - Funktionen: `bio_dir`, `bio_path`, `bio_pinned`, `bio_total`, `bio_installed`, `bio_ok_mark`, `bio_runtime`, `bio_info_pinned`, `bio_info_path`, `bio_info_installed`, `bio_info_close`, `bio_info_get`, `_bio_edible`, `_bio_wiki_url`, `bio_card`, `_bio_reader`, `bio_worker_start`, `bio_worker_stop`, `_bio_idle_watch`, `bio_infer`, `bio_cache_dir`, `bio_key`, `bio_cache_get`, `bio_cache_put`, `bio_file_sha`, `bio_group`, `bio_name`, `bio_pct`, `bio_format`, `bio_url`, `bio_fetch`, `bio_free_need`, `bio_download`, `bio_delete`, `bio_install`, `bio_job_run`, `bio_file`, `bio_can`, `bio_state`, `tausch_list`, `tausch_guest_list`, `_639zzd_routes`, `tausch_page_html`, `tausch_guest_html`, `_help_bio`, `bio_selftest`
 - Routen: `/api/tausch/bio (POST)`, `/g/<token>/tausch/bio/<fid> (POST)`
 - überschreibt: `tausch_guest_html` (639zzc); `tausch_guest_list` (639zzc); `tausch_list` (639zzc); `tausch_page_html` (639zzc)
@@ -2684,8 +2813,10 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/bioclip_test.py` · Selbsttest `bio_selftest`
 
-### `639zze_untersuchen.py` · 941 Zeilen
+### `639zze_untersuchen.py` · 948 Zeilen
 «🔍 Untersuchen» – ein Sofortbild der Live-Ansicht (Kopf, Weitwinkel, Wärmebild) oder ein hochgeladenes Foto untersuchen: Personen / Tiere / Fahrzeuge mit der KI, Arten mit BioCLIP (639zzd), Rahmen + Beschriftung über dem Live-Bild, Artinfo-Karte beim Antippen, Ergebnis automatisch im Datentausch-Ordner «Funde».
+- Einstieg (Kopf): unt_start(), unt_detect(), unt_bio(), unt_state(), _639zze_routes() / _639zze_routes_2() (/api/untersuchen…; in ROUTE_HOOKS), _pf_639zze() (in PAGE_FILTERS); Programmtext in der ZIP (UNT_PY, zd_exec)
+- Entscheide (Kopf): Idee 11 «Untersuchen» (Besitzer 09.11.2026, Entscheide fest)
 - Funktionen: `unt_perms`, `unt_box`, `unt_cams`, `unt_frame`, `unt_aim`, `unt_kind`, `unt_detect`, `unt_bio`, `unt_save`, `unt_start`, `unt_result_json`, `unt_state`, `unt_text`, `unt_image`, `_639zze_routes`, `unt_live_html`, `_pf_639zze`, `unt_guest_js`, `_639zze_routes_2`, `_unt_tk_more_bar`, `_help_unt`, `unt_selftest`
 - Routen: `/api/untersuchen (POST)`, `/api/untersuchen/upload (POST)`, `/api/untersuchen/img/<jid>.jpg`, `/g/<token>/untersuchen (POST)`
 - überschreibt: `App._tk_more_bar` (639zzc)
@@ -2696,15 +2827,18 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/untersuchen_test.py` · Selbsttest `unt_selftest`
 
-### `639zzf_bildkopf.py` · 160 Zeilen
+### `639zzf_bildkopf.py` · 166 Zeilen
 Bildgrösse aus dem Dateikopf (vor cv2.imdecode bei hochgeladenen Bildern – Schutz vor Pixelbomben).
+- Einstieg (Kopf): img_head(), img_head_ok(), img_decode_checked() (vor cv2.imdecode), IMG_MP_MAX, IMG_SIDE_MAX
 - Funktionen: `img_head`, `img_head_ok`, `img_decode_checked`, `_bk_bomb`, `bk_selftest`
 - genutzt von: 5 Teilen
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/tausch_test.py`, `werkzeuge/untersuchen_test.py` · Selbsttest `bk_selftest`
 
-### `639zzg_fotaq.py` · 602 Zeilen
+### `639zzg_fotaq.py` · 609 Zeilen
 «Flight of the Amazon Queen» (1995, CD-Fassung mit Sprachausgabe, Deutsch und Englisch) in der Spielecke – ScummVM als WebAssembly im Browser, Paket einmal laden (Admin, feste Grösse + sha256, Fortschritt, 2 GB frei), Kachel «⌨️ Am PC» mit Hinweis, Warnseite auf iPad/iPhone, Spiele-Port /g/fotaq/.
+- Einstieg (Kopf): fotaq_state(), fotaq_action(), fotaq_download(), fotaq_start_html(), games_list(), games_file(), FOTAQ_FILES (feste Grösse + sha256)
+- Entscheide (Kopf): CD-Fassung mit Sprache, Deutsch und / oder Englisch wählbar (Besitzer 09.11.2026, Entscheide fest); Fassung «Test B» wird das Spiel (14.11.2026)
 - Funktionen: `fotaq_dir`, `fotaq_dl_dir`, `fotaq_pinned`, `fotaq_total`, `fotaq_unpacked`, `_fotaq_url`, `_fotaq_ok_read`, `_fotaq_ok_write`, `_fotaq_part_ok`, `fotaq_engine`, `fotaq_ios`, `fotaq_game`, `fotaq_langs`, `fotaq_installed`, `_fotaq_games_index`, `_fotaq_unzip`, `fotaq_need`, `fotaq_download`, `fotaq_cancel`, `fotaq_delete`, `fotaq_remove_lang`, `fotaq_state`, `fotaq_action`, `games_list`, `games_file`, `fotaq_start_html`, `fotaq_start_file`, `_help_fotaq`, `fotaq_selftest`
 - überschreibt: `games_file` (340); `games_list` (340)
 - wird überschrieben von: `fotaq_action` → 639zzn, 639zzv; `fotaq_state` → 639zzn, 639zzv; `games_file` → 639zzn, 639zzv; `games_list` → 639zzn
@@ -2713,8 +2847,9 @@ Bildgrösse aus dem Dateikopf (vor cv2.imdecode bei hochgeladenen Bildern – Sc
 - Themen (CI): programm, spiele
 - Tests: `werkzeuge/fertigspiele_test.py`, `werkzeuge/spiele_test.py` · Selbsttest `fotaq_selftest`
 
-### `639zzh_spiele_vorschau.py` · 104 Zeilen
+### `639zzh_spiele_vorschau.py` · 110 Zeilen
 Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Seite, auch über https).
+- Einstieg (Kopf): game_thumb_file(), game_thumb_src(), _game_icon(), _639zzh_routes() (…/thumb/<game>; in ROUTE_HOOKS)
 - Funktionen: `game_thumb_file`, `game_thumb_src`, `_game_icon`, `_639zzh_routes`, `gthumb_selftest`
 - Routen: `/party/thumb/<game>`, `/spiele/thumb/<game>`, `/p/<key>/thumb/<game>`
 - überschreibt: `_game_icon` (340)
@@ -2723,8 +2858,10 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - Themen (CI): blinki, programm, spiele
 - Tests: Selbsttest `gthumb_selftest`
 
-### `639zzi_kamerawahl.py` · 697 Zeilen
+### `639zzi_kamerawahl.py` · 704 Zeilen
 «Kamerawahl» – auf echter Hardware kleine Bilder (Kacheln) aller Videoquellen auf dem Live-Bild (Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-Kameras); antippen = diese Kamera gross, NUR die Anzeige (Erkennung und Einstellungen bleiben); fehlt Kopf / Weitwinkel / Wärmebild, eine graue Kachel «nicht angeschlossen» mit Hinweis; mehr als Platz hat: «⋯ Kameras».
+- Einstieg (Kopf): kw_list(), kw_find(), KwPreview / kw_pv() (/cam_view/…), kw_thumb() (/cam_thumb/…), kw_routes() / _639zzi_routes() (in ROUTE_HOOKS), scan_sources(), KAMWAHL_JS
+- Entscheide (Kopf): Kamerawahl im Live-Bild (Besitzer 09.11.2026, Entscheid bestätigt); Namen der Kameras in der Seitensprache (10.11.2026)
 - Funktionen: `kw_usb_cams`, `kw_pi_cams`, `kw_used`, `kw_icon`, `kw_head_ok`, `kw_thermal_ok`, `kw_list`, `kw_find`, `kw_pv`, `kw_pv_close`, `scan_sources`, `_kw_thermal_wanted`, `_kw_extra_process`, `kw_small`, `kw_frame`, `kw_thumb`, `kw_routes`, `_639zzi_routes`, `cams_status`, `_help_kw`, `kamwahl_selftest`
 - Klassen: `KwPreview` (5 Methoden)
 - Routen: `/cam_thumb/<path:key>`, `/cam_view/<path:key>`
@@ -2736,35 +2873,44 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `kamwahl_selftest`
 
-### `639zzj_live_sauber.py` · 198 Zeilen
+### `639zzj_live_sauber.py` · 205 Zeilen
 «Live-Bild sauber» – die Knöpfe auf dem Live-Bild (🎮, 🔍, 📷, Ansicht, Vollbild …) und die Kamera-Kacheln (639zzi, #v3-mini) sind ab Werk versteckt; Antippen des Bildes (PC: Maus darüber, Tastatur: Tab) zeigt sie 4 s, jede Berührung startet die 4 s neu, danach blenden sie weich aus; offene Menüs / Untersuchen / Steuern halten sie sichtbar. Schalter «Knöpfe im Live-Bild immer zeigen» (Einstellungen…
+- Einstieg (Kopf): LVK_JS (Knöpfe auf dem Live-Bild ab Werk versteckt, Antippen zeigt sie), LVK_MS, _help_lvk()
+- Entscheide (Kopf): das Live-Bild ist zu voll: Knöpfe und Kacheln ab Werk versteckt (Besitzer 10.11.2026)
 - Funktionen: `_help_lvk`, `live_sauber_selftest`
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/ansichten_test.py`, `werkzeuge/erststart_test.py`, `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/zeitfenster_test.py` · Selbsttest `live_sauber_selftest`
 
-### `639zzk_pin_ueberall.py` · 208 Zeilen
+### `639zzk_pin_ueberall.py` · 214 Zeilen
 «PIN überall im Browser» – die PIN-Frage auf jeder Seite für alles, was den Schutz ausschaltet, und der Selbsttest der Korrekturen «Rechte / Schutz» (Prüfung 10.11.2026)
+- Einstieg (Kopf): _pf_pin() (in PAGE_FILTERS: PIN-Frage auf jeder Seite), PIN_ASK_JS, rechte_schutz_selftest()
+- Entscheide (Kopf): Prüfung vom 10.11.2026: alle Punkte «Rechte / Schutz» korrigieren (Besitzer)
 - Funktionen: `_pf_pin`, `rechte_schutz_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_pin`
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _sched_manual_note, sched_manual_restore, sched_user_changed …); 135_schutz (protect_auto_user, protect_pin_check, protect_siren_sync, web_disarms …); 390_protokoll_bedienermodus (_pin_hash)
 - Themen (CI): programm, rechte
 - Tests: `werkzeuge/erststart_test.py`, `werkzeuge/rechte_schutz_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `rechte_schutz_selftest`
 
-### `639zzl_deutsch_luecken.py` · 106 Zeilen
+### `639zzl_deutsch_luecken.py` · 112 Zeilen
 deutsche Lücken der Web-Seiten – Texte, die es in der Python-Tabelle DE gibt, aber nie in die deutsche Liste einer Seite (I18N.de / TX) kopiert wurden, erscheinen auf der deutschen Seite nicht mehr englisch.
+- Einstieg (Kopf): i18n_de_gaps(), i18n_de_fill(), _pf_639zzl() (in PAGE_FILTERS)
 - Funktionen: `_i18n_js_str`, `i18n_de_gaps`, `i18n_de_fill`, `_pf_639zzl`, `deutsch_luecken_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zzl`
 - nutzt: 074_servo_diagnose (_h); 510_web_kopf_alarm (i18n_loader)
 - Themen (CI): programm, web
 - Tests: `werkzeuge/deutsch_luecken_test.py` · Selbsttest `deutsch_luecken_selftest`
 
-### `639zzm_uebersetzungen_luecken.py` · 665 Zeilen
+### `639zzm_uebersetzungen_luecken.py` · 671 Zeilen
 Übersetzungen – die Lücken in Französisch / Italienisch / Romanisch geschlossen (Prüfung Punkt 7).
+- Einstieg (Kopf): _HX_LUECKEN (fr / it / rm nach TRX), _RM_LUECKEN (nur wo TRX["rm"] fehlt)
+- Entscheide (Kopf): fehlende Übersetzungen schliessen (Prüfung Punkt 7, Entscheid Besitzer); von Muttersprachlern noch zu prüfen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/sprachen_tour_test.py`
 
-### `639zzn_fertigspiele.py` · 440 Zeilen
+### `639zzn_fertigspiele.py` · 447 Zeilen
 Fertige freie Spiele zum Nachladen in der Spielecke (Abenteuer mit Angst, Heroine Dusk …) – jedes Spiel ein eigenes Paket (Release-Asset, feste Grösse + sha256), einzeln durch den Admin geladen und entfernt, Kachel wie die anderen Spiele, Spiele-Port /g/<id>/.
+- Einstieg (Kopf): fs_state(), fs_download(), fs_delete(), games_list(), games_file(), FS_GAMES (Release-Asset, feste Grösse + sha256); Programmtext in der ZIP (FS_PY, zd_exec)
+- Entscheide (Kopf): fertige, frei lizenzierte Browserspiele in der Spielecke (Besitzer 10.11.2026)
 - Funktionen: `_fs_tile`, `fs_root`, `fs_dir`, `fs_dl_dir`, `fs_pinned`, `fs_installed`, `_fs_unzip`, `fs_download`, `fs_cancel`, `fs_delete`, `fs_state`, `fotaq_action`, `fotaq_state`, `games_list`, `games_file`, `_help_fs_item`, `_help_fs`, `fs_selftest`
 - überschreibt: `fotaq_action` (639zzg); `fotaq_state` (639zzg); `games_file` (639zzg); `games_list` (639zzg)
 - wird überschrieben von: `fotaq_action` → 639zzv; `fotaq_state` → 639zzv; `games_file` → 639zzv
@@ -2773,8 +2919,10 @@ Fertige freie Spiele zum Nachladen in der Spielecke (Abenteuer mit Angst, Heroin
 - Themen (CI): programm, spiele
 - Tests: `werkzeuge/fertigspiele_test.py`, `werkzeuge/spiele_test.py` · Selbsttest `fs_selftest`
 
-### `639zzo_spiele_ordnen.py` · 114 Zeilen
+### `639zzo_spiele_ordnen.py` · 120 Zeilen
 Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dort oben die Kachel «Spielecke» (/party); «Spiele freigeben» nur noch auf der Seite der Spielecke; Unterreiter «Spielecke» und Listeneintrag «Spielecke» in der Übersicht entfallen.
+- Einstieg (Kopf): nav_html(), play_page() (Unterreiter «Spielen» mit Kachel «Spielecke»); Programmtext in der ZIP (SO_PY, zd_exec)
+- Entscheide (Kopf): Spiele unter «Mehr» aufgeräumt, EIN Einstieg (Besitzer 10.11.2026)
 - Funktionen: `nav_html`, `play_page`, `_so_help`, `spiele_ordnen_selftest`
 - überschreibt: `nav_html` (470); `play_page` (639i)
 - wird überschrieben von: `nav_html` → 639zzzc, 639zzzi_favoriten
@@ -2782,8 +2930,10 @@ Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dor
 - Themen (CI): programm, spiele
 - Tests: `werkzeuge/spiele_ordnen_test.py` · Selbsttest `spiele_ordnen_selftest`
 
-### `639zzp_qr_karten.py` · 1800 Zeilen
+### `639zzp_qr_karten.py` · 1807 Zeilen
 «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEye liest den Code und führt den Befehl darin aus. Nur eigene Karten gelten (Prüfnummer HMAC mit einem Schlüssel dieses Geräts), Karten sperren, «Karten-Werkstatt» im Web.
+- Einstieg (Kopf): qrk_start() / qrk_loop() / qrk_tick() (Kamera lesen), qrk_parse(), qrk_exec(), qrk_create(), QRK_PAGE (/karten), _639zzp_routes() (in ROUTE_HOOKS), _pf_qrk() (in PAGE_FILTERS), _tcp_639zzp() (in TEXT_CHOICE_HOOKS)
+- Entscheide (Kopf): Idee 13 QR-Befehls-Karten (Besitzer, Entscheide 10.11.2026, fest); zwei Formen pro Karte wählbar (11.11.2026)
 - Funktionen: `_qrk_b32`, `qrk_key`, `qrk_key_fp`, `qrk_mac`, `qrk_in_code`, `qrk_payload`, `qrk_parse`, `qrk_cards`, `qrk_card`, `qrk_check`, `qrk_qr_size`, `qrk_range`, `qrk_secret_hit`, `qrk_points`, `qrk_modes`, `qrk_make_param`, `qrk_what`, `qrk_create`, `qrk_save_now`, `qrk_edit`, `qrk_set_text`, `qrk_rotate`, `qrk_decoder_name`, `qrk_detector`, `qrk_decode`, `qrk_cams`, `qrk_grab`, `qrk_pause_reason`, `qrk_tick`, `qrk_loop`, `qrk_start`, `qrk_show`, `qrk_seen`, `qrk_spawn`, `qrk_feedback`, `_qrk_jpg`, `qrk_photo`, `qrk_exec`, `qrk_run`, `_qrk_label_img`, `qrk_draw`, `walktest_draw`, `weit_ki_frame`, `qrk_card_json`, `qrk_state`, `qrk_choices`, `_qrk_wrap`, `qrk_card_svg`, `qrk_card_png`, `qrk_print_page`, `qrk_admin_ok`, `_639zzp_routes`, `_pf_qrk`, `set_cfg`, `_tcp_639zzp`, `_qrk_tk_build_section`, `_help_qrk`, `qrk_selftest`
 - Routen: `/api/qrk (POST)`, `/api/qrk/card/<cid>.<ext>`, `/karten`, `/karten/print`
 - Einstellungen: `qrk_on`, `qrk_cam_head`, `qrk_cam_wide`, `qrk_rate`, `qrk_cooldown`, `qrk_feedback`, `qrk_photo`, `qrk_cpu_max`, `qrk_cards`, `qrk_secret`
@@ -2795,8 +2945,10 @@ Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dor
 - Themen (CI): karte, programm, rechte
 - Tests: `werkzeuge/qr_karten_test.py` · Selbsttest `qrk_selftest`
 
-### `639zzq_offline_karten.py` · 1367 Zeilen
+### `639zzq_offline_karten.py` · 1375 Zeilen
 Offline-Karte Schweiz – Vektorkarte (PMTiles) + Ortssuche einmal laden (Admin, Release-Asset, Grösse + sha256, freier Platz), Kacheln lokal aus der Datei (Python liest nur die nötigen Bytes), MapLibre GL JS lokal; Karte beim Standort, bei den Aufnahmen, auf /karte und bei «Ort von der Karte» des Simulators.
+- Einstieg (Kopf): kq_page() (/karte), kq_state() (/api/karte), kq_search() (/api/karte/suche), KqPMTiles, kq_download(), _639zzq_routes() (in ROUTE_HOOKS), _pf_639zzq() (in PAGE_FILTERS); Programmtext in der ZIP (KQ_PY, zd_exec)
+- Entscheide (Kopf): Idee 12 «Offline-Karten Schweiz» (Besitzer 09.11.2026); Topo-Karte, Option c (15.11.2026); Vollbild der Karten (22.11.2026)
 - Funktionen: `kq_dir`, `kq_dl_dir`, `kq_tag`, `kq_url`, `kq_key`, `kq_pinned`, `kq_total`, `kq_need_disk`, `kq_have`, `kq_installed`, `kq_on`, `kq_styles`, `kq_topo_on`, `kq_close`, `kq_tileid`, `kq_pm`, `kq_norm`, `kq_db`, `kq_search`, `_kq_unzip`, `_kq_gunzip`, `kq_free`, `kq_space_ok`, `_kq_keep`, `kq_download`, `kq_cancel`, `kq_delete`, `kq_role`, `kq_sim_ok`, `kq_maxzoom`, `kq_layers`, `kq_state`, `_639zzq_routes`, `kq_tx`, `kq_head`, `_pf_639zzq`, `kq_page`, `_help_kq`, `kq_selftest`
 - Klassen: `KqPMTiles` (6 Methoden)
 - Routen: `/karte`, `/karte/t/<tag>/<int:z>/<int:x>/<int:y>.mvt`, `/karte/t/<key>/<sch>/<int:z>/<int:x>/<int:y>.<ext>`, `/karte/fonts/<path:fp>`, `/karte/web/<path:fp>`, `/api/karte/suche`, `/api/karte (POST)`

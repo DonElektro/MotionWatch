@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zz: Objekte und Profile – Erkennungsprofile (🏕️ Nacht am Zelt, 🌳 Garten tagsüber, 🏠 Hausüberwachung, 🔋 Akku sparen; von Hand, per Zeitplan oder bei tiefem Akku), Wildtiere mit Namen («🦊 Fuchs beim Zelt»), Fahrzeuge je Art (melden / nur protokollieren / ignorieren), Dinge (Paket vor der Tür, liegen gelassen, Gegenstand weg). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: PROFILES, prof_effective(), prof_tick(), prof_set(), ThingsWatch / SeenWatch / StaticChange, obj_push(), _639zz_routes() (/api/profile;
+#@   in ROUTE_HOOKS), _tcp_639zz() (in TEXT_CHOICE_HOOKS)
+#@ Überschreibt: AIDetector.detect (180), App._build_section (639zw), _clean_schedule (030), own_ai_classmap (195), own_ai_paths (195),
+#@   push_kind (635b), schedule_save (030), set_text (579a), wk_ai (639zw)
+#@ Startet: –
+#@ Tests: objprof_selftest
+#@ Entscheide: Paket «Objekte und Profile» (vom Besitzer freigegeben)
 # ----------------------------------------------------------------------------
 # Paket «Objekte und Profile» (vom Besitzer freigegeben). Ein Erkennungsprofil sagt, WAS gemeldet wird und WIE VIEL die KI
 # rechnet - es schreibt keine Einstellungen um (kein Konflikt mit den Modi 130, den Zeitplänen 030 und dem Akku-Sparen 105):

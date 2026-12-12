@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 628: Übersetzungen der «Controller-Ansicht» der Live-Seite (538). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, web
+#@ Einstieg: _HX_padview (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*PVDE*/ = deutsche Texte)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_padview = {
     'Controller view': ('Controller-Ansicht', 'Vue manette', 'Vista controller', 'Vista controller'),
     'Open the controller view': ('Controller-Ansicht öffnen', 'Ouvrir la vue manette', 'Aprire la vista controller', 'Avrir la vista controller'),

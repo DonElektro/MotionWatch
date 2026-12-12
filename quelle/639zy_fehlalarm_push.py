@@ -1,4 +1,15 @@
 #@ MoveEye – Teil 639zy: Paket «Fehlalarme und Pushes» – doppelte Bestätigung messbar (ab Werk in einer Zeile), Fehlalarm-Stellen lernen (3 × in 7 Tagen -> eine Frage «künftig ignorieren?»), Windschutz für Pflanzen-Bereiche, Pushes bündeln («+N weitere in M Min.» mit Bildstreifen), Zonen-Name im Push, kurzer Clip, «Bilder bleiben zu Hause». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, push
+#@ Einstieg: fp_spot_note() / fp_spot_ask() (Fehlalarm-Stellen lernen), wind_guard_filter(), fp_bundle_add() / fp_bundle_take() (Pushes bündeln),
+#@   push_short(), push_long(), _639zy_routes() (in ROUTE_HOOKS)
+#@ Überschreibt: Notifier._dispatch (060), Notifier.person (579b), WeatherAnalyzer.wind (190), alarm_ctx_note (552), alarm_gate (639zw),
+#@   alx_label (066), alx_ntfy_actions (066), alx_telegram_markup (066), email_send (060), push_long (635b), push_short (635b), rec_set_false (430),
+#@   sx_push_jpg (579a)
+#@ Startet: –
+#@ Tests: fp_selftest
+#@ Entscheide: Paket «Fehlalarme und Pushes» (Besitzer 07.11.2026);
+#@   doppelte Bestätigung ab Werk: entscheidet der Besitzer nach den HP-Messungen (ALARM_CONFIRM2_WERK);
+#@   «Bilder bleiben zu Hause» ab Werk aus (Entscheid offen)
 # ----------------------------------------------------------------------------
 # Paket des Besitzers «Fehlalarme und Pushes» (07.11.2026). Alles in diesem Teil, nur Hüllen um vorhandene Funktionen
 # (alarm_gate 066/639zw, Notifier.person / _dispatch 060, push_short / push_long 635b, alx_label 066, rec_set_false 430,

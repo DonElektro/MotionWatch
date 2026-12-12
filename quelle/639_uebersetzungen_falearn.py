@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 638: Übersetzungen «Lernbilder prüfen» (Fehlalarme aus den Spielen, 148). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_FALEARN (über hx_register (560): Deutsch + TRX fr / it / rm) – «Lernbilder prüfen» (148)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_FALEARN = {
     'Check learning pictures': ('Lernbilder prüfen', 'Vérifier les images d’apprentissage', 'Controlla le immagini di apprendimento', 'Controllar ils maletgs d’emprender'),
     'Learning pictures checked': ('Lernbilder geprüft', 'Images d’apprentissage vérifiées', 'Immagini di apprendimento controllate', 'Maletgs d’emprender controllads'),

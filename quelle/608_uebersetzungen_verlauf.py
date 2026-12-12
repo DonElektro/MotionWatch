@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 608: Übersetzungen für Zeitleiste der Nacht, Wochenbericht und Gesichter verpixeln (2.98.14). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm, web
+#@ Einstieg: _HX_VERLAUF (über hx_register (560): Deutsch + TRX fr / it / rm), _help_verlauf() (Abschnitt in HELP_PAGE und HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 # 'English': ('Deutsch', 'Français', 'Italiano', 'Rumantsch'). Die deutschen Texte gehen auch in die Seite (523, I18N.de).
 _HX_VERLAUF = {
     # ---- settings ----
