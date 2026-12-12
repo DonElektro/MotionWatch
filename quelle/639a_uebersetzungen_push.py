@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639a: Übersetzungen und «?»-Texte der neuen Push-Nachrichten (Teile 531a, 571a, 579a), dazu: was beim Zurücksetzen bleibt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, push, web
+#@ Einstieg: _HX_PUSH (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*PXDE*/), SET_HELP («?»-Texte),
+#@   FACTORY_KEEP (bleibt beim Zurücksetzen)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_PUSH = {
     # schema (579a)
     'Send push messages': ('Push senden', 'Envoyer des notifications', 'Inviare notifiche', 'Trametter avis push'),

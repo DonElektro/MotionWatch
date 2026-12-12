@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639p: gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(),
+#@   ui_gem_groups(), sim_features(), ui_gem_check()
+#@ Überschreibt: sim_status (558)
+#@ Startet: –
+#@ Tests: werkzeuge/hauptdatei_groesse_test.py, werkzeuge/ui_gemeinsam_test.gd, ui_gem_selftest
+#@ Entscheide: eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026);
+#@   Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
 # ----------------------------------------------------------------------------
 # Eine Quelle für beide Programme. Entscheide Besitzer (31.10.2026): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen
 # wird nicht geteilt, «Sensoren» im Simulator heisst «Zusatzgeräte» (extras, Strom und Netz bleiben darin).

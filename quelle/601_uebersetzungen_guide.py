@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 601: Übersetzungen des Guides (Erklärungen beim ersten Öffnen, 2.98.9). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_GUIDE (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte des Guides (586)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_GUIDE = {
     'Live': ('Live', 'Direct', 'Live', 'Live'),
     'The live picture. Turn the head with the joystick, tap the picture to look there. The quick switches below: light, follow, record, games …': ('Das Livebild. Den Kopf mit dem Joystick drehen, ins Bild tippen = dorthin schauen. Darunter die Schnellschalter: Licht, Folgen, Aufnahme, Spiele …', 'L’image en direct. Tourner la tête avec le joystick, toucher l’image = regarder là. En dessous, les interrupteurs rapides : lumière, suivre, enregistrement, jeux …', 'L’immagine live. Girare la testa con il joystick, toccare l’immagine = guardare lì. Sotto, gli interruttori rapidi: luce, seguire, registrazione, giochi …', 'Il maletg live. Volver il chau cun il joystick, tutgar il maletg = guardar là. Sutvart ils interruptur svelts: glisch, suandar, registraziun, gieus …'),

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 623: Übersetzungen und Anleitung «Benutzer und Handys» (Rollen, Zeitfenster, Handy verknüpfen, Push pro Benutzer; Teile 040, 041, 547, 573). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rechte, web
+#@ Einstieg: _HX_USERS (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*USRDE*/ = deutsche Texte), _help_users() (HELP_PAGE / HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: users_selftest, i18n_selftest
+#@ Entscheide: –
 _HX_USERS = {
     # ---- roles and rights ----
     'Child': ('Kind', 'Enfant', 'Bambino', 'Uffant'),

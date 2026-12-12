@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zzc: «📁 Datentausch» – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fortsetzbar, iPhone), Rechte pro Benutzer, Gäste nur ansehen, Grenzen und freier Speicher, Push gebündelt, Protokoll. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, rucksack
+#@ Einstieg: tausch_list(), tausch_up_start() / tausch_up_chunk() / tausch_up_finish(), tausch_file(), tausch_can_see(), user_perms(),
+#@   TAUSCH_PAGE (/tausch), _639zzc_routes() (in ROUTE_HOOKS)
+#@ Überschreibt: App._tk_more_bar (639zj), Notifier._dispatch (639zy), Notifier._webpush (060), user_perms (040), users_push_dispatch (041)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_ordner_test.py, werkzeuge/orte_test.py, werkzeuge/rucksack_test.py, werkzeuge/schliessen_alle_test.py,
+#@   werkzeuge/tausch_test.py, tausch_selftest
+#@ Entscheide: Paket «📁 Datentausch» (Besitzer, freigegeben 07.11.2026); Hochladen, das nicht hängen bleibt (08.11.2026);
+#@   am Bildschirm «Digitaler Rucksack», Adressen und Rechte heissen weiter tausch… / files_… (CLAUDE.md)
 # ----------------------------------------------------------------------------
 # Paket des Besitzers «📁 Datentausch» (freigegeben 07.11.2026).
 #   * Ort: Mehr → «📁 Datentausch» (kein Hauptreiter) und direkt /tausch; im Fenster ein Knopf unter «Mehr» (öffnet den Browser).

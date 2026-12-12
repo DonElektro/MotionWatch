@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzd: «🌿 Bestimmen» im Datentausch – die Art auf einem Foto erkennen (Pflanze, Tier, Pilz, Insekt) mit BioCLIP 1 ganz auf dem Pi: die drei wahrscheinlichsten Arten mit deutschem und lateinischem Namen und Prozent, sonst die sichere Gattung / Familie; Modell einmal laden mit fester Prüfsumme, Rechnen in einem eigenen Prozess, Zwischenspeicher pro Datei, auch für Gäste. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: bio_infer(), bio_card(), bio_install() / bio_download(), bio_info_get() (Artinfo), _639zzd_routes() (/api/tausch/bio; in ROUTE_HOOKS)
+#@ Überschreibt: tausch_guest_html (639zzc), tausch_guest_list (639zzc), tausch_list (639zzc), tausch_page_html (639zzc)
+#@ Startet: –
+#@ Tests: werkzeuge/bioclip_test.py, bio_selftest
+#@ Entscheide: «Bestimmen» mit BioCLIP ganz auf dem Pi (Besitzer 08.11.2026, Entscheide fest); Artinfo-Karte zu jeder der drei Arten (08.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (08.11.2026, Entscheide fest):
 #   * Modell BioCLIP 1 (imageomics/bioclip, ViT-B/16, MIT) – nicht BioCLIP 2. Alles: Pflanzen, Tiere, Pilze, Insekten.

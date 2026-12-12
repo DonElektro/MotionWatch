@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzq: Offline-Karte Schweiz – Vektorkarte (PMTiles) + Ortssuche einmal laden (Admin, Release-Asset, Grösse + sha256, freier Platz), Kacheln lokal aus der Datei (Python liest nur die nötigen Bytes), MapLibre GL JS lokal; Karte beim Standort, bei den Aufnahmen, auf /karte und bei «Ort von der Karte» des Simulators. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: karte, programm
+#@ Einstieg: kq_page() (/karte), kq_state() (/api/karte), kq_search() (/api/karte/suche), KqPMTiles, kq_download(), _639zzq_routes() (in ROUTE_HOOKS),
+#@   _pf_639zzq() (in PAGE_FILTERS); Programmtext in der ZIP (KQ_PY, zd_exec)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/bergkarte_test.py, werkzeuge/karte_vollbild_test.py, werkzeuge/karten_test.py, werkzeuge/orte_test.py,
+#@   werkzeuge/schliessen_alle_test.py, werkzeuge/touren_test.py, werkzeuge/trinkwasser_test.py, werkzeuge/wildcamp_test.py, kq_selftest
+#@ Entscheide: Idee 12 «Offline-Karten Schweiz» (Besitzer 09.11.2026); Topo-Karte, Option c (15.11.2026); Vollbild der Karten (22.11.2026)
 # ----------------------------------------------------------------------------
 # Idee 12 des Besitzers «Offline-Karten Schweiz» (09.11.2026): Karten ohne Internet für MoveEye und den Simulator.
 #   * Drei Dateien an einem Release «KQ_TAG» (nie «latest», nie im Git), gebaut vom Workflow «Offline-Karten»

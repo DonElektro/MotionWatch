@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zx: «Simulator intern» – MoveEye Sim abgespeckt direkt auf dem Raspberry Pi 5 (arm64): holen und prüfen wie ein Update, auspacken, starten, mit localhost verbinden, «Beenden» = zurück zur vorherigen Verbindung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: simpi_start(), simpi_stop(), simpi_install(), simpi_state(), simpi_routes() / _639zx_routes() (/api/simintern; in ROUTE_HOOKS),
+#@   simpi_tk_build() (Fenster); Teile als Programmtext in der ZIP (SIMPI_PY, zd_exec)
+#@ Überschreibt: tr_err (560)
+#@ Startet: –
+#@ Tests: werkzeuge/sim_intern_test.py, simpi_selftest
+#@ Entscheide: unterwegs ohne HP / PC den Simulator abgespeckt auf dem Pi (Besitzer 03.11.2026);
+#@   alte Starter einmal pro Version aufräumen (07.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (03.11.2026): unterwegs ohne HP / PC den 3D-Simulator auf dem Pi selbst laufen lassen («abgespeckt»),
 # zum Vorführen und Ausprobieren. Im Reiter Simulator, Karte «Verbindung»: «🧪 Simulator intern (auf diesem Pi) ausprobieren».

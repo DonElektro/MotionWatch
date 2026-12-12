@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 635a: Spieltest-Meldungen (Paket «Spieltest-Assistent», Besitzer 31.10.2026) – der Spieltest-Assistent des 3D-Simulators meldet jede fertige Runde kurz, MoveEye schickt sie über seinen Push (nur mit dem Schalter «Spieltest-Meldungen», Gruppe Entwickler). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele
+#@ Einstieg: spieltest_feed() (aus 350 SimLink.tick), spieltest_send(), spieltest_set(), SPIELTEST, Schalter spieltest_push (TOGGLES)
+#@ Überschreibt: sim_state (599c)
+#@ Startet: –
+#@ Tests: spieltest_selftest
+#@ Entscheide: Paket «Spieltest-Assistent» (Besitzer 31.10.2026); der Simulator darf den Schalter nur ausschalten,
+#@   einschalten nur in MoveEye (Code-Prüfung M1, 31.10.2026)
 # ----------------------------------------------------------------------------
 # Simulator: simulator3d/scripts/spieltest.gd (Mehr → Entwickler → Spieltest) beobachtet die Spielmodi und schreibt nach
 # jeder Runde eine kurze Meldung in world_reply «spieltest» (Liste: id, t, text - schon in der Sprache des Simulators), z. B.

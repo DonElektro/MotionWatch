@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 635: Übersetzungen zu Blinki (Teil 589, die Figur der Einrichtung und der Rundgänge) und eine Zeile in der Anleitung. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: blinki, programm, web
+#@ Einstieg: _HX_BLINKI (über hx_register (560): Deutsch + TRX fr / it / rm), _help_blinki() (Zeile in HELP_PAGE / HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_BLINKI = {
     "Hello, I am Blinki!": ("Hallo, ich bin Blinki!", "Salut, je suis Blinki !", "Ciao, sono Blinki!", "Allegra, jau sun Blinki!"),
     "I am the eye of MoveEye. I show you everything step by step - and when I blink, all is well.":

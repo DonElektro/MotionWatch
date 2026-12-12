@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 627: Übersetzungen zu 2.98.29 Live-Seite (ein Bearbeiten-Modus, «Für alle Geräte», Grösse) und Fenster-«Ansicht» (536, 581). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_live2 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*LVDE2*/ = deutsche Texte)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_live2 = {
     'Quick switches': ('Schnellschalter', 'Boutons rapides', 'Interruttori rapidi', 'Interruptur svelts'),
     'Favourite (shown without «… more»)': ('Liebling (ohne «… mehr» sichtbar)', 'Favori (visible sans « … plus »)', 'Preferito (visibile senza «… altro»)', 'Favurit (visibel senza «… dapli»)'),

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzp: «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEye liest den Code und führt den Befehl darin aus. Nur eigene Karten gelten (Prüfnummer HMAC mit einem Schlüssel dieses Geräts), Karten sperren, «Karten-Werkstatt» im Web. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: karte, programm, rechte
+#@ Einstieg: qrk_start() / qrk_loop() / qrk_tick() (Kamera lesen), qrk_parse(), qrk_exec(), qrk_create(), QRK_PAGE (/karten),
+#@   _639zzp_routes() (in ROUTE_HOOKS), _pf_qrk() (in PAGE_FILTERS), _tcp_639zzp() (in TEXT_CHOICE_HOOKS)
+#@ Überschreibt: App._build_section (639zz), set_cfg (540), walktest_draw (415), weit_ki_frame (639zw)
+#@ Startet: –
+#@ Tests: werkzeuge/qr_karten_test.py, qrk_selftest
+#@ Entscheide: Idee 13 QR-Befehls-Karten (Besitzer, Entscheide 10.11.2026, fest); zwei Formen pro Karte wählbar (11.11.2026)
 # ----------------------------------------------------------------------------
 # Idee 13 des Besitzers (Entscheide 10.11.2026, fest):
 #   * Befehle der ersten Version: Push (Text aus dem Code, auf Wunsch mit dem Foto) · Text über den Lautsprecher vorlesen

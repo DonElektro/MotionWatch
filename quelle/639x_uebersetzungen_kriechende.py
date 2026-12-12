@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639x: Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_E3 (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_E3 (Abschnitt in HELP_PAGE / HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # real-erk-e3 (31.10.2026): die Push-Nachricht «Etwas Grosses am Boden» (Titel und Text) in de / fr / it / rm.
 # ----------------------------------------------------------------------------

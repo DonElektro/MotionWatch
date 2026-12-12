@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639q: Schalter aufräumen (Besitzer 01.11.2026, review_schalter): Test-Postfach in der Simulation immer an, Simulation immer mit eigenen Einstellungen, Anmelden immer verschlüsselt (vom Gerät selbst weiter ohne https), «Auch nicht signierte Versionen annehmen» nur im Entwickler-Bereich und nach 24 h von selbst aus. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _tcp_639q() (in TEXT_CHOICE_HOOKS), _um_639q() / update_mode_migrate() (in CFG_MIGRATIONS), _pf_639q() (in PAGE_FILTERS),
+#@   UPDATE_MODES (update_mode off | auto | dev), VOICE_MODES, REDUCE_MOTION
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: schalter_selftest
+#@ Entscheide: Schalter aufräumen (Besitzer 01.11.2026): Test-Postfach in der Simulation immer an, Simulation immer mit eigenen Einstellungen,
+#@   Anmelden immer verschlüsselt; 4 Update-Schalter werden eine Auswahl wie im Simulator
 # ----------------------------------------------------------------------------
 # Entfernt (nur diese Schalter, die Funktion bleibt immer an):
 #   * notify_sandbox  -> sandbox_active() (141) ist in der Simulation immer wahr; Info-Meldungen gehen mit sim_info_push

@@ -1,4 +1,13 @@
 #@ MoveEye – Teil 639zb: Abgleich der Ansicht MoveEye ↔ Simulator (P2 «totale Integration»: Feld «ui» mit Revision, letzte Änderung gewinnt, MoveEye führt bei Gleichstand und nach dem Neuverbinden), eine Einfach/Experte-Wahl und eine Sprache (P3), Zustand Aus / Wachsam / Voll, Push-Vorschau, Diagnose gegenseitig, Versions-Paar und Bedienermodus im Simulator (★ review_integration2). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: ui_tick(), ui_take(), ui_apply(), UIS_KEYS (geteilte Werte), ui_ver_pair() (Versions-Paar), _pf_639zb() (in PAGE_FILTERS),
+#@   _639zb_routes() (/api/ui_sync; in ROUTE_HOOKS)
+#@ Überschreibt: diag_zip (300), health_check (639u), load_settings (557), page_modes (586), save_settings (040), sim_state (639u), sim_status (639p),
+#@   simvals_take (639z), web_ui_update (040)
+#@ Startet: –
+#@ Tests: werkzeuge/lupe_test.py, werkzeuge/morse_test.py, ui_health_selftest, ui_more_selftest, ui_sync_selftest
+#@ Entscheide: in MoveEye umschalten, der Simulator zieht sofort mit und umgekehrt, ohne eigenen Schalter (Besitzer 31.10. / 01.11.2026);
+#@   drei Spuren: Verträglichkeit statt gleicher Nummer (03.11.2026)
 # ----------------------------------------------------------------------------
 # Besitzer (31.10. / 01.11.2026): «In MoveEye umschalten, und der Simulator zieht sofort mit, und umgekehrt» - ohne eigenen Schalter.
 #   * Geteilt (ui_gemeinsam.json «shared», UIS_KEYS): Einfach/Experte, Symbole farbig/schlicht, Sprache, Bewegung reduzieren,

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zc: Links zu Neuerungen – im Fenster «Neu in …» bei jeder Neuerung ein kleiner Link zur Funktion (Seite, Reiter, Einstellung), Schalter «Links zu Neuerungen» im Entwickler-Bereich, Standard aus dem Projektschalter «projekt_veroeffentlicht». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _tcp_639zc() (in TEXT_CHOICE_HOOKS), NEWS_LINK_MODES (news_links auto | on | off), Ziele in ui_gemeinsam.json «neu_ziele», Logik in 137
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: news_links_selftest
+#@ Entscheide: Links zu Neuerungen im Fenster «Neu in …» (Besitzer 01.11.2026); «auto» folgt projekt_veroeffentlicht (CLAUDE.md, Release)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (01.11.2026): nach einem Update zeigt MoveEye «Neu in …» - neu steht bei jeder Neuerung ein Link, der direkt
 # zur neuen Funktion springt. Gilt genauso im Simulator (scripts/news.gd).

@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zs: Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagnose ohne Servo-Treiber (GPIO-Ausweich ohne Rückmeldung) und ohne Wärmebild-Modul («nicht gefunden» statt «USB-Kabel prüfen»), «Relay 1» ab Werk aus, Mover-Fahrt ist «eigene Fahrt» für Bewegungssensor und Bild-Sabotage; Texte in 5 Sprachen, Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: gehaeuse, programm
+#@ Einstieg: _HX_VARSW (Texte von 080 / 230 / 120), _varsw_item(), varianten_sw_selftest() – die Logik steht in 020, 040, 060, 070, 080, 120, 230
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: varianten_sw_selftest
+#@ Entscheide: Relais 1 (GPIO 22) ab Werk aus (Besitzer 01.11.2026, wie Teil 020)
 # ----------------------------------------------------------------------------
 # Paket «real-varianten-sw» (01.11.2026, aus dem Bericht «Ausbauvarianten im Check»). Die Logik steht dort, wo sie hingehört:
 #   * 080 servo_gpio_fallback / SERVO_GPIO_FALLBACK_TEXT, 120 health_check «servo»: «automatisch» ohne PCA9685 = Hinweis (warn,

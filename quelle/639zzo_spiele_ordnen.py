@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzo: Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dort oben die Kachel «Spielecke» (/party); «Spiele freigeben» nur noch auf der Seite der Spielecke; Unterreiter «Spielecke» und Listeneintrag «Spielecke» in der Übersicht entfallen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele
+#@ Einstieg: nav_html(), play_page() (Unterreiter «Spielen» mit Kachel «Spielecke»); Programmtext in der ZIP (SO_PY, zd_exec)
+#@ Überschreibt: nav_html (470), play_page (639i)
+#@ Startet: –
+#@ Tests: werkzeuge/spiele_ordnen_test.py, spiele_ordnen_selftest
+#@ Entscheide: Spiele unter «Mehr» aufgeräumt, EIN Einstieg (Besitzer 10.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (10.11.2026). Vorher gab es unter «Mehr» vier Stellen für Spiele: Unterreiter «Spielen» (/play), Unterreiter
 # «Spielecke» (/party), Listeneintrag «Spielecke» in der Übersicht (dieselbe Seite) und die Karte «Spiele freigeben» (/more).

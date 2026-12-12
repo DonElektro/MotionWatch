@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 614: Übersetzungen «KI trainieren» / eigenes Modell von selbst aktualisieren (Teile 195, 196, 579). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_TRAINING (über hx_register (560): Deutsch + TRX fr / it / rm) – «KI trainieren» (195, 196, 579)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_TRAINING = {
     'Own model: update by itself (checks daily, installs a new model only if its evaluation is not worse)': (
         'Eigenes Modell von selbst aktualisieren (prüft täglich, nimmt ein neues Modell nur, wenn seine Auswertung nicht schlechter ist)',

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zi: Lade-LED an GPIO 13 (Pin 33; ältere Geräte GPIO 6 = Pin 31; Einstellung «charge_led_gpio»; 330 Ω, Lichtleiter hinten): leuchtet beim Laden, blinkt langsam = Akku voll und Strom da, schnell = Akku fast leer, sonst aus; nachts / beim Akku-Sparen gedimmt oder aus wie die Status-LED; Schalter «Lade-LED» unter Strom → Akku (Experte); im Simulator im Fenster «Gerät»; Selbsttest. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm
+#@ Einstieg: charge_led_start(), charge_led_tick(), charge_led_mode(), charge_led_pin() (Einstellung charge_led_gpio), CHARGE_LED_GPIO
+#@ Überschreibt: Hardware._lights (163a), sens_used_gpios (599c), sim_state (639zb)
+#@ Startet: –
+#@ Tests: werkzeuge/led_blinksprache_test.py, werkzeuge/x1206_test.py, charge_led_selftest
+#@ Entscheide: Lade-LED (Auftrag Besitzer 01.11.2026, Bau-Infos «ladeled»); neue Geräte GPIO 13 (Pin 33), ältere behalten GPIO 6 (Geekworm X1206,
+#@   16.11.2026)
 # ----------------------------------------------------------------------------
 # Auftrag Besitzer (01.11.2026), Bau-Infos hardware/gehaeuse/bau.json «ladeled»: GPIO 6 (pin 31) -> 330 Ω -> green 3 mm LED -> GND.
 # Besitzer 16.11.2026 (Geekworm X1206, its PLD is on GPIO 6): the GPIO is a setting, new devices 13 (pin 33), older ones keep 6.

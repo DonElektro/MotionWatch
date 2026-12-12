@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 633: Übersetzungen Guide 2 (Einrichtung schnell / ausgiebig, Rundgänge, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_GUIDE2 (über hx_register (560): Deutsch + TRX fr / it / rm), _help_guide2() (HELP_PAGE / HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_GUIDE2 = {
     "Tour of this page": ("Rundgang durch diese Seite", "Visite de cette page", "Tour di questa pagina", "Gir tras questa pagina"),
     # 30.11.2026: the «?» on Live (516 helpSheet) and «Mehr» (525)

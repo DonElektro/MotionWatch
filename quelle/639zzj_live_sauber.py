@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzj: «Live-Bild sauber» – die Knöpfe auf dem Live-Bild (🎮, 🔍, 📷, Ansicht, Vollbild …) und die Kamera-Kacheln (639zzi, #v3-mini) sind ab Werk versteckt; Antippen des Bildes (PC: Maus darüber, Tastatur: Tab) zeigt sie 4 s, jede Berührung startet die 4 s neu, danach blenden sie weich aus; offene Menüs / Untersuchen / Steuern halten sie sichtbar. Schalter «Knöpfe im Live-Bild immer zeigen» (Einstellungen → Netzwerk & Zugang → Web-Stream, pro Browser). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm
+#@ Einstieg: LVK_JS (Knöpfe auf dem Live-Bild ab Werk versteckt, Antippen zeigt sie), LVK_MS, _help_lvk()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/ansichten_test.py, werkzeuge/erststart_test.py, werkzeuge/kamerawahl_test.py, werkzeuge/live_sauber_test.py,
+#@   werkzeuge/lupe_test.py, werkzeuge/untersuchen_test.py, werkzeuge/zeitfenster_test.py, live_sauber_selftest
+#@ Entscheide: das Live-Bild ist zu voll: Knöpfe und Kacheln ab Werk versteckt (Besitzer 10.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (10.11.2026, Bildschirmfoto iPhone, Reiter Live, Experte): das Live-Bild ist zu voll. Entscheid:
 #   * Ab Werk startet das Live-Bild sauber: die Knöpfe oben (#lv-tools: 🎮 Controller-Ansicht 538, 🔍 / 📷 Untersuchen 639zze,

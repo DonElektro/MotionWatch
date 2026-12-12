@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 622: Übersetzungen zu 584 (Rückmeldung von überall, «Über MoveEye»). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_INFO (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_INFO (Zeilen in HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 # English: (Deutsch, Français, Italiano, Rumantsch)
 _HX_INFO = {
     'Feedback to the developer': ('Rückmeldung an den Entwickler', 'Retour au développeur', 'Feedback allo sviluppatore', 'Resposta al svilupader'),

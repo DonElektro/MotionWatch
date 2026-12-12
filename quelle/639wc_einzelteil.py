@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639wc: Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (/build, 639w): ein angetipptes Teil allein zeigen (drehen, zoomen, zentriert), Grösse, Druck-Infos bzw. Zukauf-Infos, Download 3MF genau dieses Teils, «Liegend wie gedruckt» auf einer Druckplatte 256 × 256 mm, «Wo es hingehört» (Einblendung mit dem ganzen Modell und dem Montageschritt); Druckplatten A / B der Variante mit allen Teilen wie in der 3MF, Platte herunterladen, alle Platten als ZIP mit Kurzanleitung (/build/platten.zip). Gleich im Simulator (werkstatt.gd). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: gehaeuse, programm
+#@ Einstieg: _geh_page_einzel() (Einzelteil-Vorschau, Ansicht «Druckplatten»), geh_platten_zip() (/build/platten.zip),
+#@   _639wc_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (GEHE_PY, zd_exec)
+#@ Überschreibt: geh_page (639w)
+#@ Startet: –
+#@ Tests: werkzeuge/bauen_test.gd, werkzeuge/werkstatt_solo_test.gd, werkzeuge/werkstatt_solo_test.py, werkzeuge/werkstatt_v6_test.py,
+#@   geh_einzel_selftest
+#@ Entscheide: Einzelteil-Vorschau (Wunsch des Besitzers, 01.11.2026)
 # ----------------------------------------------------------------------------
 # Paket «real-einzelteil-vorschau» (01.11.2026, Wunsch des Besitzers). Die Lage jedes Druckteils auf der Platte und die Platten kommen
 # aus 639wb (GEH_DRUCK_LAGE, werkzeuge/druck_lage.py aus gehaeuse.glb und den 3MF) – die Werkstatt dreht nur ihr vorhandenes

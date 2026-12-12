@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639n: Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?id=grossvater|maggie (Bild des Simulators wie /sim/vorfuehrung, startet den Trailer im Simulator), /api/trailer; Einstieg nur im Entwickler-Bereich (Einstellungen → Entwickler, Karte «Entwickler» des Reiters «Sim»); nur der Besitzer. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator, web
+#@ Einstieg: trl_page() (/sim/trailer), trl_do() (/api/trailer), trl_plan(), _639n_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (TRL_PY,
+#@   zd_exec)
+#@ Überschreibt: App._build_section (639m)
+#@ Startet: –
+#@ Tests: werkzeuge/trailer_test.gd, trl_selftest
+#@ Entscheide: Trailer der Geschichten (Besitzer 31.10.2026); Sprachausgabe im Browser, beste Stimme der Sprache (31.10.2026);
+#@   Einstieg nur im Entwickler-Bereich, keine Schnell-Karte auf «Sim» (01.11.2026)
 # ----------------------------------------------------------------------------
 # Der 3D-Simulator spielt den Trailer selbst (simulator3d/scripts/trailer.gd: Kamerafahrt im Bergtal, Musik, Texttafeln,
 # Erzähler). Hier nur das Starten und Zuschauen:

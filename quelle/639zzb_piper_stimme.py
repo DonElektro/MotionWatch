@@ -1,4 +1,12 @@
 #@ MoveEye – Teil 639zzb: Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test und «Gesundheit!»: Stimme pro Sprache, Tempo, Lautstärke, «Stimme testen», Laden mit fester Prüfsumme, Ersatz pico2wave / espeak-ng; zu hören am Lautsprecher, im Browser, im Pi-Fenster und im Simulator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: medien, programm
+#@ Einstieg: piper_synth(), tts_make(), tts_engine(), sound_play(), piper_ready(), PIPER_VOICES, _um_639zzb() (in CFG_MIGRATIONS),
+#@   _tcp_639zzb() (in TEXT_CHOICE_HOOKS), _639zzb_routes() (/api/piper; in ROUTE_HOOKS)
+#@ Überschreibt: sound_play (250), tts_engine (250), tts_make (250)
+#@ Startet: –
+#@ Tests: werkzeuge/claude_stimme_test.py, werkzeuge/piper_test.py, piper_selftest
+#@ Entscheide: Piper als Stimme von MoveEye (Besitzer 07.11.2026, freigegeben); Motor nach Lizenz (das Produkt wird verkauft); it_IT-paola gesperrt,
+#@   bis die Herkunft geklärt ist (07.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (07.11.2026, freigegeben): Piper als Stimme von MoveEye (viel natürlicher als pico2wave / espeak-ng).
 #

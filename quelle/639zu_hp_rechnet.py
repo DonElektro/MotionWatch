@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zu: «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: homepage, programm, simulator
+#@ Einstieg: hpr_page() (/hp), hpr_status() (/api/hp), hpr_bild() (/api/hp/bild.png), hpr_zuschauer(), _639zu_routes() (in ROUTE_HOOKS), HPR_CARD
+#@ Überschreibt: App.__init__ (570)
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: vom Handy nur zuschauen, was der HP rechnet, nichts steuern (Besitzer 02.11.2026);
+#@   eine Verbindung MoveEye ↔ Simulator allein hält den HP nicht vom Rechnen ab (03.11.2026)
 # ----------------------------------------------------------------------------
 # Besitzer (02.11.2026): der HP rechnet rund um die Uhr (Erkennung messen, KI-Trainingsbilder, Langzeittest; Werkzeug
 # werkzeuge/test_runner/dauer.py). Hier nur ZUSCHAUEN, nichts steuern:

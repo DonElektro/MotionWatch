@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzm: Übersetzungen – die Lücken in Französisch / Italienisch / Romanisch geschlossen (Prüfung Punkt 7). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_LUECKEN (fr / it / rm nach TRX), _RM_LUECKEN (nur wo TRX["rm"] fehlt)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/sprachen_tour_test.py, i18n_selftest
+#@ Entscheide: fehlende Übersetzungen schliessen (Prüfung Punkt 7, Entscheid Besitzer); von Muttersprachlern noch zu prüfen
 # ----------------------------------------------------------------------------
 # Prüfung Punkt 7 (Entscheid Besitzer): der Selbsttest meldete 303 französische, 303 italienische und 348 romanische Texte
 # ohne Übersetzung (von 3646 benutzten) – dort erschien Englisch (fr / it) bzw. Deutsch (rm). Das sind vor allem Texte der

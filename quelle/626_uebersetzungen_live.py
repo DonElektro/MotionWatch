@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 626: Übersetzungen der neu angeordneten Live-Seite (536, Web) und des Fensters (570). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_live (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*LVDE*/ = deutsche Texte)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_live = {
     'Always': ('Immer', 'Toujours', 'Sempre', 'Adina'),
     'Never': ('Nie', 'Jamais', 'Mai', 'Mai'),

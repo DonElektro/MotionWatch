@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 604: Übersetzungen für Gehtest, Entfernung, Wärmebild-Personen und Akku-Sparen (2.98.13). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_ERKENNUNG (über hx_register (560): Deutsch + TRX fr / it / rm), _help_erk() (Abschnitt in HELP_PAGE de / en und HELP_X fr / it / rm)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_ERKENNUNG = {
     # distance / direction (415)
     'Person': ('Person', 'Personne', 'Persona', 'Persuna'),

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639r: «Meine Ansicht» – der mittlere Knopf der Bedienleiste (639o, Fenster 570, Simulator bedienleiste.gd): die Menüs / Karten auf- und zugeklappt, wie der Benutzer sie selbst eingestellt hat; gespeichert pro Benutzer und Seite auf dem Pi (CFG ui_ansicht, /api/ansicht), auf allen Geräten gleich. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: ansicht_api(), ansicht_get(), ansicht_set() (pro Benutzer und Seite), _um_639r() / ansicht_mig() (in CFG_MIGRATIONS)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/joystick_klappen_test.py, werkzeuge/live_sauber_test.py, _ansicht_selftest
+#@ Entscheide: der mittlere der 3 Knöpfe wird «Meine Ansicht» (Besitzer 1.11.2026);
+#@   «Nur Gruppen» und «Beim Start: Nur Gruppen» bleiben (nichts entfernen ohne Zustimmung)
 # Besitzer (1.11.2026): «der mittlere der 3 Knöpfe wird Meine Ansicht».
 #   * aktiv: jedes Auf- / Zuklappen einer Gruppe / Karte durch den Benutzer wird gemerkt (die Seite schreibt gebündelt, 1 s).
 #   * «Alle zuklappen» / «Alle aufklappen»: Meine Ansicht ist aus, das Gemerkte bleibt; die Mitte stellt es wieder her.

@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 603: Übersetzungen zum Nachlauf des Konzept-Checks (Teil 577 und die kleinen Änderungen in 135, 460, 470, 523, 530, 540). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_NACHLAUF (über hx_register (560): Deutsch + TRX fr / it / rm) – Texte von 577 und den kleinen Änderungen in 135, 460, 470, 523, 530,
+#@   540
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_NACHLAUF = {
     # ---- 1: one weekly report ----
     'Week in the simulator: {v} visits. Animals: {an}': ('Woche im Simulator: {v} Besuche. Tiere: {an}', 'Semaine dans le simulateur : {v} visites. Animaux : {an}', 'Settimana nel simulatore: {v} visite. Animali: {an}', 'Emna en il simulatur: {v} visitas. Animals: {an}'),

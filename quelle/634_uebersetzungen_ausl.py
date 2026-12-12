@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 634: Übersetzungen für den «Auslöser» (Teil 539: Fadenkreuz, runder Knopf, R2, Test-Postfach). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_AUSL (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*AUSLDE*/ = deutsche Texte)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Key = English text: (Deutsch, Français, Italiano, Rumantsch). German also into I18N.de of the live page (/*AUSLDE*/).
 # ----------------------------------------------------------------------------

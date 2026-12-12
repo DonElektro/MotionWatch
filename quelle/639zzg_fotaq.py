@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639zzg: «Flight of the Amazon Queen» (1995, CD-Fassung mit Sprachausgabe, Deutsch und Englisch) in der Spielecke – ScummVM als WebAssembly im Browser, Paket einmal laden (Admin, feste Grösse + sha256, Fortschritt, 2 GB frei), Kachel «⌨️ Am PC» mit Hinweis, Warnseite auf iPad/iPhone, Spiele-Port /g/fotaq/. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, spiele
+#@ Einstieg: fotaq_state(), fotaq_action(), fotaq_download(), fotaq_start_html(), games_list(), games_file(), FOTAQ_FILES (feste Grösse + sha256)
+#@ Überschreibt: games_file (340), games_list (340)
+#@ Startet: –
+#@ Tests: werkzeuge/fertigspiele_test.py, werkzeuge/spiele_test.py, fotaq_selftest
+#@ Entscheide: CD-Fassung mit Sprache, Deutsch und / oder Englisch wählbar (Besitzer 09.11.2026, Entscheide fest);
+#@   Fassung «Test B» wird das Spiel (14.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (09.11.2026, Entscheide fest): CD-Fassung mit Sprache, Deutsch UND Englisch vor dem Start wählbar.
 #   * Gebaut im Workflow «FOTAQ» (.github/workflows/fotaq.yml, werkzeuge/fotaq/) auf einem GitHub-Rechner: ScummVM (offizieller

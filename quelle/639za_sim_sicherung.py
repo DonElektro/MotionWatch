@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 639za: Sicherung des Simulators – Eintrag «Simulator» in Sicherung (Backup): ZIP vom Simulator abholen, ablegen, herunterladen, «Simulator wiederherstellen» (nur der Besitzer). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, simulator
+#@ Einstieg: simsich_routes() (/api/sim/sicherung…, von 550 WebStream.start gerufen), simsich_fetch(), simsich_store(), simsich_restore(),
+#@   simsich_list()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: –
+#@ Entscheide: Paket «Sicherung im Simulator» (Besitzer 01.11.2026): nur der Besitzer; im Simulator unter System (Entscheid 01.11.2026)
 # ----------------------------------------------------------------------------
 # Paket «Sicherung im Simulator» (Besitzer 01.11.2026). Der Simulator macht die Sicherung selbst (simulator3d/scripts/sicherung.gd,
 # System → Sicherung): ZIP mit manifest.json (Version, Datum, Prüfsummen), ohne Zugangsdaten. Hier der Teil von MoveEye:

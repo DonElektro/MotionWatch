@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 617: Übersetzungen «KI-Daten aufräumen» (Teil 197) und «Anmelden nur verschlüsselt» (Teil 574). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: erkennung, programm, web
+#@ Einstieg: _HX_KISICHER (über hx_register (560): Deutsch + TRX fr / it / rm), _help_kisicher() (HELP_PAGE / HELP_X)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_KISICHER = {
     # ---- 197: KI-Daten aufräumen ----
     'Training set for an own AI model (YOLO)': ('Trainingspaket für ein eigenes KI-Modell (YOLO)', 'Jeu d’entraînement pour un modèle IA propre (YOLO)',

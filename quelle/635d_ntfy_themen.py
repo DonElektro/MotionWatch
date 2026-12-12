@@ -1,4 +1,11 @@
 #@ MoveEye – Teil 635d: ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige Thema), Info, Gerät, Claude – je ein eigenes ntfy-Thema, damit die App sie getrennt zeigt; Schalter «Pushes nach Themen sortieren» (ab Werk an), eigene Namen optional, Karte «Themen abonnieren» (nur Administrator). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: alle (keine sichere Zuordnung)
+#@ Einstieg: ntfy_cat(), ntfy_topic_url(), ntfy_topics_active(), ntfy_topics_routes() (/api/ntfythemen, über sx_routes), NT_CATS, NT_TITLES
+#@ Überschreibt: sx_routes (579a)
+#@ Startet: –
+#@ Tests: werkzeuge/ntfy_themen_test.py, werkzeuge/push_pause_test.py, ntfy_topics_selftest
+#@ Entscheide: vier ntfy-Themen Alarm / Info / Gerät / Claude, Schalter aus = alles an notify_url (Besitzer 08.12.2026);
+#@   Feedback-Thema des Entwicklers nur mit Entwickler-Bereich sichtbar; Karte frischt sich nach Änderungen auf (10.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (08.12.2026 22:20, Fragebogen ✅): heute geht alles an EIN ntfy-Thema (notify_url). Neu vier Themen:
 #   🚨 Alarm  = notify_url unverändert: Person, Wärme, Lärm, Sabotage, Vor-Alarm, Testalarm, Diebstahl, Zonen …

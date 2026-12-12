@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 629: Übersetzungen «Automatische Kopfbewegung» (Teile 162, 582, 2.98.30). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: programm, web
+#@ Einstieg: _HX_KOPFAUTO (über hx_register (560): Deutsch + TRX fr / it / rm) – «Automatische Kopfbewegung» (162, 582)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_KOPFAUTO = {
     'Automatic head movement': ('Automatische Kopfbewegung', 'Mouvement automatique de la tête', 'Movimento automatico della testa', 'Moviment automatic dal chau'),
     'Automatic head movement (the head turns by itself - one mover at a time: hand > alarm > walk test > valuables > round > parking)': ('Automatische Kopfbewegung (der Kopf dreht sich selbst – immer nur einer bewegt ihn: Hand > Alarm > Gehtest > Wertsachen > Runde > Parken)', 'Mouvement automatique de la tête (la tête tourne seule – un seul à la fois : main > alarme > test de marche > objets de valeur > ronde > parking)', 'Movimento automatico della testa (la testa gira da sola – uno alla volta: mano > allarme > test di camminata > oggetti di valore > giro > parcheggio)', 'Moviment automatic dal chau (il chau sa volva sez – mo in a la giada: maun > alarm > test da chaminar > objects da valur > runda > parcar)'),

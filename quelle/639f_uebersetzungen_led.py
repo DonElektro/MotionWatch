@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639f: Übersetzungen der Status-LED und der Tasten (163a / 599c) und der Platz im Fenster (Gruppe «Licht & Ton», nach der Menü-Struktur 639c). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ Thema: hardware, programm, web
+#@ Einstieg: _HX_LED (über hx_register (560): Deutsch + TRX fr / it / rm), Platz der Status-LED in TK_GROUPS («Licht & Ton»)
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: i18n_selftest
+#@ Entscheide: –
 _HX_LED = {
     'Status LED': ('Status-LED', 'LED d’état', 'LED di stato', 'LED da status'),
     'Status LED & buttons': ('Status-LED & Tasten', 'LED d’état & boutons', 'LED di stato & tasti', 'LED da status & buttuns'),

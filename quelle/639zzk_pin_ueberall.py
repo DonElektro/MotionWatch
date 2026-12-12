@@ -1,4 +1,10 @@
 #@ MoveEye – Teil 639zzk: «PIN überall im Browser» – die PIN-Frage auf jeder Seite für alles, was den Schutz ausschaltet, und der Selbsttest der Korrekturen «Rechte / Schutz» (Prüfung 10.11.2026)
+#@ Thema: programm, rechte
+#@ Einstieg: _pf_pin() (in PAGE_FILTERS: PIN-Frage auf jeder Seite), PIN_ASK_JS, rechte_schutz_selftest()
+#@ Überschreibt: –
+#@ Startet: –
+#@ Tests: werkzeuge/erststart_test.py, werkzeuge/rechte_schutz_test.py, werkzeuge/schliessen_alle_test.py, rechte_schutz_selftest
+#@ Entscheide: Prüfung vom 10.11.2026: alle Punkte «Rechte / Schutz» korrigieren (Besitzer)
 # ----------------------------------------------------------------------------
 # Prüfung vom 10.11.2026 (Besitzer: alle Punkte korrigieren). Die Logik steht dort, wo sie hingehört:
 #   2  Rechte-Tabelle genau statt «beginnt mit» (040 view_get_ok / perm_get_ok), /api/factory nur Administrator (586)
