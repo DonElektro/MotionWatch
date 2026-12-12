@@ -1,0 +1,65 @@
+# Flipper-App: baut flipper/moveeye_app/ mit ufbt gegen das SDK der offiziellen Firmware 1.5.1 (API 88.x) und lädt
+# moveeye.fap als Artefakt «moveeye-fap» hoch. Committet nichts: der Integrator legt die .fap nach flipper/dist/ (die dort
+# liegende wurde lokal mit dem Firmware-Quelltext 1.5.1 und arm-none-eabi-gcc 13.2 gebaut).
+# Läuft bei Änderungen in flipper/** und von Hand (Actions -> Flipper-App -> Run workflow). Keine Geheimnisse.
+name: Flipper-App
+
+on:
+  push:
+    paths:
+      - "flipper/**"
+      - ".github/workflows/flipper_app.yml"
+  workflow_dispatch:
+    inputs:
+      sdk_url:
+        description: "SDK-Adresse (leer = 1.5.1)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flipper-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ufbt + SDK 1.5.1
+        env:
+          SDK_URL: ${{ github.event.inputs.sdk_url }}
+        run: |
+          python3 -m pip install --quiet ufbt
+          URL="${SDK_URL:-https://update.flipperzero.one/builds/firmware/1.5.1/flipper-z-f7-sdk-1.5.1.zip}"
+          if ! ufbt update --url "$URL"; then
+            echo "::warning::SDK über die Adresse nicht geladen – nehme Kanal release"
+            ufbt update --channel release
+          fi
+          ufbt status || true
+          CSV=$(find "$HOME/.ufbt" -name '*api_symbols.csv' 2>/dev/null | head -1)
+          API=$(grep -m1 '^Version,' "$CSV" 2>/dev/null || echo "?")
+          echo "SDK-API: $API"
+          case "$API" in
+            *",88."*) echo "API 88.x – passt zur Firmware 1.5.1" ;;
+            *) echo "::warning::SDK-API ist nicht 88.x ($API) – die App läuft dann evtl. nicht auf 1.5.1" ;;
+          esac
+      - name: gcc-Test (Protokoll + Bildschirme)
+        run: python3 werkzeuge/flipper_app_test.py
+      - name: Bauen
+        working-directory: flipper/moveeye_app
+        run: |
+          ufbt build
+          ls -la dist
+          sha256sum dist/moveeye.fap | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moveeye-fap
+          path: flipper/moveeye_app/dist/moveeye.fap
+          if-no-files-found: error

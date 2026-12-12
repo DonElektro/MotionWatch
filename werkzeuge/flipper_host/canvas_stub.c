@@ -38,6 +38,7 @@ Canvas* host_canvas_neu(void) {
 }
 const uint8_t* host_canvas_puffer(Canvas* c) { return c->buf; }
 int host_canvas_warnungen(Canvas* c) { return c->warn; }
+void host_canvas_frei(Canvas* c) { free(c); }
 
 void canvas_clear(Canvas* c) { memset(c->buf, 0, sizeof(c->buf)); }
 void canvas_set_color(Canvas* c, Color f) { c->farbe = f; }

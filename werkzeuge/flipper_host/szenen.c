@@ -38,6 +38,7 @@ static void szene(const char* ordner, const char* name, const MeUi* ui) {
         }
         if(f) fclose(f);
     }
+    host_canvas_frei(c);
 }
 
 int main(int argc, char** argv) {

@@ -1,0 +1,79 @@
+# MoveEye ↔ Flipper Zero – Protokoll (Paket 1)
+
+Gilt für beide Seiten: die Flipper-App `flipper/moveeye_app/` und MoveEye auf dem Pi. Stand 12.12.2026, App 0.1.0.
+
+## Verbindung
+
+- **Bluetooth LE, Serial-Profil der offiziellen Firmware** (1.5.1, API 88.2). Die Symbole `bt_profile_start`,
+  `bt_profile_restore_default`, `ble_profile_serial` (Variable), `ble_profile_serial_tx`,
+  `ble_profile_serial_set_event_callback`, `ble_profile_serial_notify_buffer_is_empty`, `bt_set_status_changed_callback`,
+  `bt_keys_storage_set_storage_path` stehen mit «+» in `targets/f7/api_symbols.csv` (Tag 1.5.1) – also für Apps freigegeben.
+- **Nur mit offener App** (Besitzer 12.12.2026): beim Start übernimmt die App das Serial-Profil, beim Beenden stellt sie das
+  Standard-Profil wieder her (wie die Firmware-App «Remote»). Solange sie offen ist, geht die Flipper-Handy-App nicht über
+  Bluetooth.
+- **Eigene Kopplung:** die App speichert ihre Kopplungen in `/ext/apps_data/moveeye/.moveeye.keys` (nicht in denen des
+  Handys). Der Pi koppelt einmal, während die App offen ist; der Flipper zeigt dabei eine PIN, die am Pi einzugeben ist
+  (Passkey). Die Merkmale verlangen eine verschlüsselte, authentisierte Verbindung.
+- **Rollen:** der Flipper wirbt (Name wie in den Einstellungen, z. B. «Flipper Abcd»), der **Pi verbindet sich** (Zentrale).
+  Bricht die Verbindung ab, wirbt der Flipper weiter, der Pi verbindet neu.
+- **GATT** (Dienst der Firmware, `targets/f7/ble_glue/services/serial_service_uuid.inc`):
+
+  | Zweck | UUID | Eigenschaften |
+  |---|---|---|
+  | Dienst | `8fe5b3d5-2e7f-4a98-2a48-7acc60fe0000` | |
+  | Pi → Flipper (RX) | `19ed82ae-ed21-4c9d-4145-228e62fe0000` | write / write without response |
+  | Flipper → Pi (TX) | `19ed82ae-ed21-4c9d-4145-228e61fe0000` | indicate (abonnieren!) |
+  | Flusskontrolle | `19ed82ae-ed21-4c9d-4145-228e63fe0000` | notify, uint32 big-endian = freie Bytes |
+  | RPC-Status | `19ed82ae-ed21-4c9d-4145-228e64fe0000` | **nicht schreiben** |
+
+  (Die Firmware schreibt die UUID-Bytes in umgekehrter Reihenfolge; oben steht die übliche Schreibweise. Im Zweifel nach
+  der Endung `…fe61…` / `…fe62…` suchen.)
+- **Reihenfolge nach dem Verbinden:** der Pi abonniert TX und **wartet auf `HI|…`**, bevor er selbst etwas schickt (bis dahin
+  hängt noch die RPC-Sitzung der Firmware am Dienst). Danach schickt der Flipper `GET`; der Pi antwortet mit `CF`, `DIRS`, `ST`.
+
+## Zeilen
+
+- Text **UTF-8**, jede Zeile endet mit `\n` (ein `\r` davor wird ignoriert), **höchstens 200 Byte** ohne `\n`; längere
+  Zeilen verwirft der Flipper ganz. Felder durch `|` getrennt, `|` und Zeilenumbrüche kommen in Feldern nicht vor.
+- Ein Feld `-` (oder leer) heisst «unbekannt / nichts». Zahlen mit Punkt (`12.5`), ein Komma wird auch angenommen.
+- Der Flipper zeigt nur ASCII: `ä ö ü` → `ae oe ue`, `ß` → `ss`, Akzente ohne Akzent, andere Zeichen → `?`, `°` fällt weg.
+- Unbekannte Zeilen werden ignoriert (neue Befehle stören alte Apps nicht). Fehlen am Ende von `ST` Felder, gelten sie als `-`.
+
+### Pi → Flipper
+
+| Zeile | Bedeutung |
+|---|---|
+| `ST\|modus\|akku%\|laedt\|solar_W\|temp_C\|co_ppm\|wetter\|stoerungen\|aufn\|gaeste\|licht\|letzte_art\|letzte_richtung\|letzte_vor_s` | Status. `modus` = `aus` / `wach` / `voll`; `laedt`, `aufn`, `gaeste`, `licht` = `0` / `1`; `wetter` kurz oder `-`; `stoerungen` durch Komma oder `-`; `letzte_art` = `tier` / `mensch` / `-`; `letzte_vor_s` = Sekunden seit der letzten Meldung (der Flipper zählt selbst weiter). Alle `status_s` Sekunden und sofort bei einer Änderung. |
+| `AL\|id\|art\|richtung\|text` | Alarm: Flipper vibriert (3 ×), Licht an, rote LED, Fenster «ALARM», antwortet **sofort** `OK\|id`. `id` höchstens 15 Zeichen. Kommt kein `OK`, darf der Pi nach `alarm_ms` noch einmal senden (gleiche `id`). |
+| `CF\|status_s\|alarm_ms` | Takt: `status_s` (1–600, ab Werk 5) = so oft kommt `ST`; `alarm_ms` (100–30000, **ab Werk 1500 = unter 2 Sekunden**, Besitzer 12.12.2026) = so schnell soll ein Alarm am Flipper sein. Eingestellt wird in MoveEye; der Flipper zeigt es unter «Info». |
+| `DIRS\|Zelt,Feuer,Weg` | feste Richtungen für «Kopf zu Ziel» (höchstens 12, je 15 Zeichen). |
+| `PING` / `PONG` | Lebenszeichen; auf `PING` antwortet die Gegenseite `PONG`. |
+| `OK\|id` | Bestätigung (reserviert). |
+
+### Flipper → Pi
+
+| Zeile | Bedeutung |
+|---|---|
+| `HI\|appversion` | nach dem Verbinden (z. B. `HI\|0.1.0`) |
+| `GET` | bitte `CF`, `DIRS` und `ST` schicken |
+| `CMD\|MODE\|aus` / `wach` / `voll` | Modus setzen |
+| `CMD\|LICHT` | Licht umschalten |
+| `CMD\|GAESTE` | «Gäste erwartet» umschalten |
+| `CMD\|KOPF\|dx\|dy` | Kopf **einen Schritt**: `dx` −1 = links, 1 = rechts; `dy` −1 = runter, 1 = hoch (Taste halten = mehrere Zeilen) |
+| `CMD\|ZIEL\|name` | Kopf zu einer festen Richtung aus `DIRS` |
+| `OK\|id` | Alarm erhalten |
+| `PING` / `PONG` | Lebenszeichen |
+
+Auf `CMD|…` antwortet der Pi mit einem frischen `ST` (der Flipper zeigt so den neuen Zustand).
+
+## Zeiten und Abbruch
+
+- Hört der Flipper `status_s` Sekunden nichts, schickt er `PING` (höchstens alle `status_s`).
+- Nach `max(3 × status_s, 10 s)` ohne Zeile: Anzeige «alt?» neben dem Modus.
+- Nach dem Doppelten davon: der Flipper vibriert zweimal, trennt und wirbt neu (der Pi verbindet wieder).
+- Bricht Bluetooth ab: zweimal vibrieren, Fenster «Keine Verbindung» (OK = neu werben, Zurück = Fenster zu).
+
+## Test
+
+`python3 werkzeuge/flipper_app_test.py` übersetzt `me_proto.c` und `me_ui.c` mit gcc und prüft die Zeilen in beide Richtungen
+und dass kein Bildschirm über 128 × 64 hinausragt.

@@ -46,6 +46,7 @@ Canvas* host_canvas_neu(void) {
 }
 const uint8_t* host_canvas_puffer(Canvas* c) { return u8g2_GetBufferPtr(&c->fb); }
 int host_canvas_warnungen(Canvas* c) { return c->warn; }
+void host_canvas_frei(Canvas* c) { free(c); }
 
 void canvas_clear(Canvas* c) { u8g2_ClearBuffer(&c->fb); }
 void canvas_set_color(Canvas* c, Color color) { u8g2_SetDrawColor(&c->fb, color); }

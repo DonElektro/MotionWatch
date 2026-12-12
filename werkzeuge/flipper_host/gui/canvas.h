@@ -62,3 +62,4 @@ void canvas_draw_triangle(Canvas* canvas, int32_t x, int32_t y, size_t base, siz
 Canvas* host_canvas_neu(void);
 const uint8_t* host_canvas_puffer(Canvas* canvas);
 int host_canvas_warnungen(Canvas* canvas);
+void host_canvas_frei(Canvas* canvas);
