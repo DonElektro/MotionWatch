@@ -37,7 +37,7 @@ Push-Nachrichten). Einrichtung: `docs/Einrichtung_Raspberry_Pi.md`, Gehäuse: `h
   `landkarte.py --koepfe NNN NNN`); fehlende Felder = WARNUNG, genannte Tests müssen existieren (`landkarte_test.py`). Ändert sich ein
   Name in einem Ablauf: `ABLAEUFE` in `werkzeuge/landkarte.py` nachführen. Übersetzungen registrieren mit `hx_register(_HX_…)` (Teil 560),
   Programmtext aus der ZIP mit `zd_exec` (Teil 012) – keine eigenen Kopien.
-- Jede Änderung = **neue Version und neue Datei** (Nummern-Regeln: Abschnitt «Versionierung», drei Spuren): `python3 werkzeuge/bauen.py --neue-version "Was neu ist"` erhöht die MoveEye-Nummer an
+- Jede Änderung = **neue Version und neue Datei** (Nummern-Regeln: Abschnitt «Versionierung», drei Spuren): `python3 werkzeuge/bauen.py --neue-version "Was neu ist" --stufe fehler|funktion` (oder `--version X.Y.Z`; ohne eines davon bricht es ab, ab 12.12.2026) erhöht die MoveEye-Nummer an
   allen Stellen (`APP_VERSION`, Fenstertitel, `{tr('Build')}`, Dateiname in der Hilfe), schreibt die Zeile in die Änderungsliste
   (`quelle/000_kopf_aenderungen.py`), übernimmt den Simulator aus `simulator3d/version.json` als eingebetteten Rückfall, baut die
   Datei und entfernt die ältere Datei derselben Hauptversion. `--version X.Y.Z` für eine bestimmte Nummer.
