@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-12 19:47",
+ "generated": "2026-12-12 20:42",
  "versions": [
+  {
+   "version": "4.78.0",
+   "file": "webcam_bewegung_4_78_0.py",
+   "url": "",
+   "sha256": "83fe4eeb48b531c739379b2495bccbffd19174ec2b5981d11e10f57f37d30ab7",
+   "date": "2026-12-12 20:42",
+   "notes": "Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)",
+   "size": 3997805,
+   "sig": "9d34d8de2f0ed539e19c7c3a8034e2c5cf5516542ca8042b952c63a69fb2727c37d0a82886f73be4237247fd1d314b998c1074fdc332ba45c3e2e5edec2b0f09",
+   "data": {
+    "file": "moveeye_daten_4_78_0.zip",
+    "url": "",
+    "sha256": "a0886a29017d372dff5247ad4b5e8dc80a477b5add52f0b6c5d54d56ee76ae28",
+    "size": 21842256,
+    "sig": "1b7bea8a60ddd18dcdb7cba0a88b7919b7721dd2bf412be20975989d4c62136cb47b4d3759b7fe1e174d8b91150114b7b3e075fbf5a1b8d6432547964814c90a"
+   }
+  },
   {
    "version": "4.77.0",
    "file": "webcam_bewegung_4_77_0.py",
