@@ -112,6 +112,9 @@ def main():
             rest = rest.split("\n", 1)[1]
         open(q, "w", encoding="utf-8").write(z1 + "\n#@ Thema: hardware\n#@ Einstieg: led_button_event\n#@ Überschreibt: log_event (020)\n"
                                              "#@ Startet: –\n#@ Tests: werkzeuge/gibt_es_nicht_test.py\n#@ Entscheide: –\n" + rest)
+        q2 = os.path.join(tmp, "quelle", "411_nebel_daemmerung.py")   # since 12.12.2026 every part has its fields: take them away from one
+        s2 = open(q2, encoding="utf-8").read().split("\n")
+        open(q2, "w", encoding="utf-8").write("\n".join(z for z in s2 if not z.startswith("#@")))
         run(tmp)
         rc, out = run(tmp, "--pruefen")
         ok(rc == 0 and "WARNUNG: Kopf passt nicht mehr: 163a_status_led.py «Überschreibt»" in out
