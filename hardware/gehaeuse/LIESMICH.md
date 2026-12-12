@@ -18,10 +18,10 @@
 
 ## Pinout und Stromlaufplan Pi 5 (Gehäuse 6.3.2, 12.12.2026)
 
-- **Pinout** des 40-Pin-Steckers mit allen Bauteilen: [Bilder/MoveEye_Pinout_Pi5.jpg](Bilder/MoveEye_Pinout_Pi5.jpg)
-- **Stromlaufplan** (Ladebuchse → Sicherung → X1206 → Pi, 5-V-Schiene, 3,3 V, Signale): [Bilder/MoveEye_Stromlaufplan.jpg](Bilder/MoveEye_Stromlaufplan.jpg)
-- Erklärung und offene Punkte: [Dokumente/Verkabelung_Pi5.md](Dokumente/Verkabelung_Pi5.md); neu zeichnen mit
-  `python3 Quellcode/pinout_pi5.py` und `python3 Quellcode/stromlaufplan.py` (Daten wie `bau.json` → `verkabelung`).
+- **Pinout** des 40-Pin-Steckers mit allen Bauteilen: [Dokumente/Verkabelung/MoveEye_Pinout_Pi5.jpg](Dokumente/Verkabelung/MoveEye_Pinout_Pi5.jpg)
+- **Stromlaufplan** (Ladebuchse → Sicherung → X1206 → Pi, 5-V-Schiene, 3,3 V, Signale): [Dokumente/Verkabelung/MoveEye_Stromlaufplan.jpg](Dokumente/Verkabelung/MoveEye_Stromlaufplan.jpg)
+- Erklärung und offene Punkte: [Dokumente/Verkabelung/LIESMICH.md](Dokumente/Verkabelung/LIESMICH.md); neu zeichnen mit
+  `python3 Dokumente/Verkabelung/pinout_pi5.py` und `…/stromlaufplan.py` (Daten wie `bau.json` → `verkabelung`).
 - **OFFEN:** Wert der Lampen-Vorwiderstände (je nach LED) · Belegung des 10-poligen Wärmebild-Kabels (nicht am Modul geprüft).
 - In der Werkstatt von MoveEye / Simulator erst mit einem späteren Release.
 

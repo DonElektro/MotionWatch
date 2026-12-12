@@ -657,7 +657,7 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 4.78.2: Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun
-    zählt jede Nachricht der App als Gruss
+    zählt jede Nachricht der App als Gruss · Gehäuse 6.3.2: Pinout und Stromlaufplan des Pi 5 in den Bau-Unterlagen
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel

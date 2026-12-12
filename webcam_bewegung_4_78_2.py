@@ -24,7 +24,7 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.78.2: Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun
-    zählt jede Nachricht der App als Gruss
+    zählt jede Nachricht der App als Gruss · Gehäuse 6.3.2: Pinout und Stromlaufplan des Pi 5 in den Bau-Unterlagen
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
@@ -279,7 +279,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_78_2.zip"
-ZD_SHA256 = "86fa3f028a562bf7d8f95333cfcc9dcdab1ed765474d1ab6258a3db8e571f243"
+ZD_SHA256 = "c513dcc97b432b4c1d12b5a4cc3537d9a569543323926260bb0a02d0f5a0d7d2"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -76455,7 +76455,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '0bace4cd72e6f04a7c4d249956f5e7b2ade7392ad47a3a2ff77d0f79de85971d'
+GEH_QUELLE_SHA = '0335adbe279aea8da5695fe7ec31362114a04bdd76b2d3adaa511e9617a9a362'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76466,7 +76466,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '0bace4cd72e6f04a7c4d249956f5e7b2ade7392ad47a3a2ff77d0f79de85971d'
+BAU3D_QUELLE_SHA = '0335adbe279aea8da5695fe7ec31362114a04bdd76b2d3adaa511e9617a9a362'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 

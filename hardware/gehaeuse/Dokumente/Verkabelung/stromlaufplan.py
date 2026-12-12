@@ -55,4 +55,4 @@ wire([(78,96),(78.2,96),(78.2,32),(91,32),(91,21)],AUD,1.4); dot(78.2,68,AUD); w
 ax.text(50,3.5,"Legende:  orange = 12 V Ladestrom · rot = 5 V · gelb = 3,3 V · blau = Signale / I2C · lila = Ton/USB · schwarz = Schalten / GND",ha="center",fontsize=7.2,color="#444")
 ax.text(50,-2,"OFFEN (noch zu klären): Wert der Lampen-Vorwiderstände (je nach LED) · Belegung des 10-poligen Wärmebild-Kabels (nur Waveshare-Wiki, nicht am Modul geprüft)",ha="center",fontsize=7.2,color="#b00020",weight="bold")
 ax.text(50,0.8,"Jeden 5-V-Ausgang zuerst ohne Last messen (5,0–5,2 V). Nie unter Strom verkabeln. GPIO 6 / 16 gehören dem X1206.",ha="center",fontsize=7.2,color=R5)
-import os; plt.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","Bilder","MoveEye_Stromlaufplan.jpg"),dpi=100,bbox_inches="tight",pil_kwargs={"quality":90})
+import os; plt.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)),"MoveEye_Stromlaufplan.jpg"),dpi=100,bbox_inches="tight",pil_kwargs={"quality":90})

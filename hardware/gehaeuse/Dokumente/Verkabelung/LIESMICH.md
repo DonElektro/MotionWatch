@@ -1,14 +1,14 @@
 # MoveEye · Verkabelung Raspberry Pi 5 (Gehäuse 6.3.2)
 
-Zwei Übersichten, erzeugt aus `Quellcode/pinout_pi5.py` und `Quellcode/stromlaufplan.py`
+Zwei Übersichten, erzeugt aus `pinout_pi5.py` und `stromlaufplan.py` (in diesem Ordner)
 (Daten wie in `bau.json` → `verkabelung`, Standardbelegung MoveEye 4.78.1):
 
-- **Pinout** – 40-Pin-Stecker, jede belegte Leitung mit Bauteil (Buchstabe A–H): `Bilder/MoveEye_Pinout_Pi5.jpg`
-- **Stromlaufplan** – Ladebuchse → Sicherung → X1206 → Pi und 5-V-Schiene, 3,3 V, Signale: `Bilder/MoveEye_Stromlaufplan.jpg`
+- **Pinout** – 40-Pin-Stecker, jede belegte Leitung mit Bauteil (Buchstabe A–H): `MoveEye_Pinout_Pi5.jpg`
+- **Stromlaufplan** – Ladebuchse → Sicherung → X1206 → Pi und 5-V-Schiene, 3,3 V, Signale: `MoveEye_Stromlaufplan.jpg`
 
-![Pinout](../Bilder/MoveEye_Pinout_Pi5.jpg)
+![Pinout](MoveEye_Pinout_Pi5.jpg)
 
-![Stromlaufplan](../Bilder/MoveEye_Stromlaufplan.jpg)
+![Stromlaufplan](MoveEye_Stromlaufplan.jpg)
 
 ## Wichtig
 

@@ -58,4 +58,4 @@ for k,(ch,title,lines) in enumerate(cards):
     ax.text(colx+6,top-2.4,title,va="center",fontsize=8.6,weight="bold")
     for j,l in enumerate(lines): ax.text(colx+1.5,top-6.3-j*2.6,"· "+l,va="center",fontsize=7.2,color="#b00020" if "OFFEN" in l else "#222",weight="bold" if "OFFEN" in l else "normal")
 ax.text(50,-1.2,"I2C-Bus (Pin 3 / 5): Wärmebild 0x40 · Servo-Platine 0x41 · X1206 0x36 · Solar 0x44 (optional) · Prüfen mit «i2cdetect -y 1»",ha="center",fontsize=7.6,color="#1f77b4")
-plt.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","Bilder","MoveEye_Pinout_Pi5.jpg"),dpi=100,bbox_inches="tight",pil_kwargs={"quality":90})
+plt.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)),"MoveEye_Pinout_Pi5.jpg"),dpi=100,bbox_inches="tight",pil_kwargs={"quality":90})
