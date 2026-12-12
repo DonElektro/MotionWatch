@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (12 Einträge aus 12 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (81 Einträge aus 80 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+80 Teile ändern es)), `HELP_PAGE` (540 (+123 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+80 Teile ändern es)), `HELP_PAGE` (540 (+124 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (39 Einträge aus 39 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -65,7 +65,7 @@ Schema-basiert: Standardwerte, Listen der Schalter / Regler / Texte, Abschnitte.
 
 1. Standardwerte und Werkseinstellungen – `CFG` (020), `DEFAULTS` (020), `FACTORY_CFG` (636)
 2. Schalter / Regler / Texte, Abschnitte, Fenster-Gruppen – `TOGGLES` (570 (+1 Teile ändern es)), `SLIDERS` (570 (+1 Teile ändern es)), `TEXTS` (030), `SECTIONS` (570), `TK_GROUPS` (570)
-3. Auswahl einer Text-Einstellung (enum): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, sonst Teil 030), danach die Filter – `text_choice_pairs` (030), `TEXT_CHOICE_HOOKS` (030 (16 Einträge aus 16 Teilen, Liste unten)), `TEXT_CHOICE_FILTERS` (030 (1 Einträge aus 1 Teilen, Liste unten))
+3. Auswahl einer Text-Einstellung (enum): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, sonst Teil 030), danach die Filter – `text_choice_pairs` (030), `TEXT_CHOICE_HOOKS` (030 (17 Einträge aus 17 Teilen, Liste unten)), `TEXT_CHOICE_FILTERS` (030 (1 Einträge aus 1 Teilen, Liste unten))
 4. Schema fürs Web (Menü, Gruppen) und gültige Werte – `web_schema` (540 → 639c → **639zzzzzzzzz**), `web_specs` (540)
 5. ändern übers Web (`/api/set`) und Import – `set_cfg` (540 → **639zzp**), `apply_settings` (040)
 6. speichern und laden (Umzüge alter Einstellungen über `CFG_MIGRATIONS`); nur der Administrator / gesperrt – `save_settings` (040 → **639zb**), `save_settings_now` (040), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `CFG_MIGRATIONS` (040 (9 Einträge aus 9 Teilen, Liste unten)), `USER_SETTINGS_DENY` (040), `LOCK_DENY_KEYS` (390)
@@ -218,7 +218,7 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 - `ginv_routes`: 343 → 556 → **579b**
 - `ginv_state`: 343 → **556**
 - `Hardware._lights`: 080 → 163 → 163a → 639zi → 639zzz → **639zzzzzzzl**
-- `health_check`: 120 → 639u → 639zb → 639zzzh_mikrofon_info → 639zzzzw_host_demo → **639zzzzzzzp**
+- `health_check`: 120 → 639u → 639zb → 639zzzh_mikrofon_info → 639zzzzw_host_demo → 639zzzzzzzp → **639zzzzzzzzzzt**
 - `helper_server_start`: 180 → **639zzzzzzzu**
 - `host_routes`: 639zzzzw_host_demo → **639zzzzw_labor_feedback**
 - `hotspot_switch_later`: 120 → **639zzzzzzzu**
@@ -405,15 +405,15 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `ROLE_HOOKS` (040, 12 Einträge): 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper`
 - `ROUTE_HOOKS` (550, 81 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes`
 - `TEXT_CHOICE_FILTERS` (030, 1 Einträge): 639zzzzzzzzl `_tcf_639zzzzzzzzl`
-- `TEXT_CHOICE_HOOKS` (030, 16 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl`
+- `TEXT_CHOICE_HOOKS` (030, 17 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt`
 
-## quelle/ – 401 Teile
+## quelle/ – 402 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1878 Zeilen
+### `000_kopf_aenderungen.py` · 1879 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -448,7 +448,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+419)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 220 Teilen
+- genutzt von: 221 Teilen
 - Themen (CI): alle (Kern)
 
 ### `030_zonen_anwesenheit_zeitplaene.py` · 1130 Zeilen
@@ -460,7 +460,7 @@ Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
 - Einstellungen: `notify_type`, `notify_url`, `telegram_token`, `pushover_user`, `msg_keyword_prefix`, `email_to`, `email_host`, `email_port`, `email_user`, `email_password`, `email_events`, `pushover_token`, `deter_person_act`, `deter_person_sound`, `deter_big_act`, `deter_big_sound`, `deter_small_act`, `deter_small_sound`, `deter_warm_act`, `deter_warm_sound`, `sms_numbers`, `sms_mode`, `sms_port`, `sms_hilink`, `mqtt_host`, `mqtt_port`, `mqtt_user`, `mqtt_password`, `mqtt_prefix`, `rec_marks`, `weekrep_day`, `backup_type`, `patrol_mode`, `backup_url`, `backup_user`, `backup_password`, `backup_folder`, `telegram_chat`, `public_url`, `thermal_source`, `thermal_map`, `device_name`, `msg_person_title`, `msg_person_text`, `msg_prealarm_title`, `msg_prealarm_text`, `msg_warm_title`, `msg_warm_text`, `msg_noise_title`, `msg_noise_text`, `audio_in`, `audio_out`, `siren_on`, `clap_2`, `clap_3`, `clap_4`, `sneeze_reply`, `tips_level`, `use_case`, `wake_time` … (+34)
 - wird überschrieben von: `_clean_schedule` → 639zz; `schedule_save` → 639zz; `set_text` → 579a, 639zz, 639zzzzz_schlaf_wecken; `web_texts` → 639c
 - nutzt: 130_scharf_profile_modi (arm_by_schedule, arm_tick, night_guard_tick, use_case_set); 240_audio (audio_choice_pairs, own_sounds, sound_choice_pairs); 250_klatschen_bluetooth_ton (clap_act_pairs, sneeze_reply_pairs, sound_stop); 020_einstellungen (manual_active, push_alert); 070_hardware_servos_licht (light_out_pairs, mover_choice_pairs); 285_simwerte (sim_now, sun_times_here); 290_simulator_verbindung (cam_fov, servo_half); 050_meldungen_push (msg_defaults) · +10 Teile
-- genutzt von: 54 Teilen
+- genutzt von: 55 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/textpaare_gleich_test.py`
 
@@ -471,7 +471,7 @@ Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `_role_allows_040`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - wird überschrieben von: `load_settings` → 557, 639zb, 639zzzzzzzu; `save_settings` → 639zb; `user_perms` → 639zzc; `web_ui_update` → 639zb
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay); 200_erkennung_videoquellen (_clean_ip_sources) · +10 Teile
-- genutzt von: 156 Teilen
+- genutzt von: 157 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/rechte_schutz_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/umzuege_gleich_test.py`
 
@@ -491,7 +491,7 @@ Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - wird überschrieben von: `cur_lang` → 639c (Ersatz); `tailscale_https` → 556; `tailscale_https_url` → 556
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 140 Teilen
+- genutzt von: 141 Teilen
 - Themen (CI): alle (Kern)
 
 ### `060_sicherung_schutz_klima.py` · 1359 Zeilen
@@ -548,7 +548,7 @@ Servos, PCA9685, Mover, Licht, Disco-Licht.
 - Klassen: `PCA9685` (9 Methoden), `MoverControl` (7 Methoden)
 - wird überschrieben von: `light_alarm` → 162, 396, 639zzzzzg; `light_out_pairs` → 163, 163a; `light_pct` → 639zzzzzg; `lights_tick` → 163, 639zzt … (5 Teile, zuletzt 639zzzzzzzzl)
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sun_times); 080_waermebild_modul (senxor_pins)
-- genutzt von: 39 Teilen
+- genutzt von: 40 Teilen
 - Themen (CI): alle (Kern)
 
 ### `072_servo_planer.py` · 639 Zeilen
@@ -586,7 +586,7 @@ Treiber Wärmebild-Modul, Klasse Hardware.
 - Einstellungen: `senxor_cs`, `senxor_rst`, `senxor_drdy`
 - wird überschrieben von: `Hardware._lights` → 163, 163a … (5 Teile, zuletzt 639zzzzzzzl)
 - nutzt: 072_servo_planer (servo_detached, servo_fault, servo_io_error, servo_io_ok …); 070_hardware_servos_licht (PCA9685, light_pct, lights_tick, pca_present); 100_akku (ups_x12_pin_warn, ups_x12_pins); 290_simulator_verbindung (servo_half)
-- genutzt von: 15 Teilen
+- genutzt von: 16 Teilen
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/waermebild_pruefen_test.py`
 
@@ -607,7 +607,7 @@ Akku / USV, Systemüberwachung.
 - Klassen: `BatteryMonitor` (8 Methoden), `SysMonitor` (7 Methoden)
 - wird überschrieben von: `BatteryMonitor.ups_x12` → 639zzzzz_akku_luecken; `ups_x12_own_block` → 639zzzzz_akku_luecken (Ersatz)
 - nutzt: 420_webzugang_aufnahmen (_dev_kind, _mount_of, mem_info, rec_dir); 285_simwerte (sim_battery_tick, sim_pi_temp, simvals_tick); 141_makeover_uebungen (drill_active, drill_battery_tick); 070_hardware_servos_licht (light_pct); 090_system_fern_sichtungen (_pmic_watts); 110_netz_wlan (_run); 130_scharf_profile_modi (mode_tick); 180_ki_tierarten_helfer_tunnel (helper_tick) · +2 Teile
-- genutzt von: 11 Teilen
+- genutzt von: 12 Teilen
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/akku_nacht_test.py`, `werkzeuge/x1206_test.py`
 
@@ -635,9 +635,9 @@ Netz, WLAN suchen und verbinden, QR-Codes.
 eigenes WLAN, Uhr vom Handy, Ort (GPS) vom Handy.
 - Einstieg (Kopf): health_check(), gps_now(), gps_tag_jpg()
 - Funktionen: `hotspot_password`, `_nm_active_names`, `_hotspot_clients`, `hotspot_refresh`, `hotspot_set`, `hotspot_switch_later`, `_ntp_synced`, `_set_timezone`, `_set_clock`, `gps_set`, `gps_now`, `gps_state`, `exif_gps`, `gps_tag_jpg`, `gps_iso6709`, `gps_tag_video`, `quick_guide_html`, `health_check`, `exif_read_gps`, `rec_gps`, `geo_km`, `places_file`, `places_names`, `places_save`, `place_rename`, `place_lookup`, `place_name`, `places_assign`, `sync_time_from_client`
-- wird überschrieben von: `health_check` → 639u, 639zb … (5 Teile, zuletzt 639zzzzzzzp); `hotspot_switch_later` → 639zzzzzzzu
+- wird überschrieben von: `health_check` → 639u, 639zb … (6 Teile, zuletzt 639zzzzzzzzzzt); `hotspot_switch_later` → 639zzzzzzzu
 - nutzt: 110_netz_wlan (_nm_split, _perm_hint, _run, page_address …); 060_sicherung_schutz_klima (Notifier, outbox_count); 072_servo_planer (servo_blocked, servo_blocked_text); 030_zonen_anwesenheit_zeitplaene (i2c_conflicts); 040_speichern_passwort (web_pw_active); 067_speicherkarte (sdcard_health_item); 080_waermebild_modul (servo_gpio_fallback); 145_selbstheilung (selfheal_health_item) · +7 Teile
-- genutzt von: 40 Teilen
+- genutzt von: 41 Teilen
 - Themen (CI): alle (Kern)
 
 ### `130_scharf_profile_modi.py` · 545 Zeilen
@@ -646,7 +646,7 @@ Schutz ein / aus, Camping-Profil, einfache Einstellungen, Modi.
 - Funktionen: `is_armed`, `arm`, `arm_level_sync`, `arm_by_schedule`, `disarm`, `demo_start_arm`, `arm_tick`, `use_case_set`, `simple_hidden`, `night_end_ts`, `night_guard_tick`, `night_guard`, `_governor`, `_ovl_handover`, `turbo_set`, `mode_power`, `_mode_keys`, `_mode_leave`, `mode_set`, `mode_tick`, `mode_state`, `turbo_state`, `camping_set`, `_camping_overlay`
 - wird überschrieben von: `is_armed` → 639zzz, 639zzzt; `mode_set` → 639zzzzzzw; `mode_state` → 639zzzw, 639zzzzzzw; `mode_tick` → 639zzzw; `simple_hidden` → 639c
 - nutzt: 320_spielecke (games_all_close, games_all_open, party_on); 120_eigenes_wlan_uhr_ort (health_check, hotspot_switch_later); 135_schutz (protect_cancel_escalation, protect_siren_sync); 150_zweites_wlan_tv_netzcheck (_tv_browser, tv_show); 390_protokoll_bedienermodus (toolmode_on, toolmode_set); 020_einstellungen (push_alert); 030_zonen_anwesenheit_zeitplaene (sched_user_changed); 040_speichern_passwort (save_settings_flush) · +7 Teile
-- genutzt von: 57 Teilen
+- genutzt von: 58 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/nachtsicht_test.py` · Selbsttest `arm_once_selftest` (635b)
 
@@ -818,7 +818,7 @@ Weitwinkel-Kamera (Camera Module 3 Wide NoIR) als Übersicht – Montage aus dem
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `weit_selftest` (591)
 
-### `163a_status_led.py` · 741 Zeilen
+### `163a_status_led.py` · 744 Zeilen
 Status-LED (RGB auf PCA9685 Kanal 5/6/7) oben auf dem Kopf und zwei Tasten am Gerät («Schutz», «Alarm quittieren») – Farben pro Zustand, Alarm blinkt rot bis quittiert, Störung violett, Erkennung kurz, Blinki-Zwinkern als «alles ok», Nacht gedimmt; im Simulator LED und Tasten des Simulators.
 - Einstieg (Kopf): led_flash(), led_frame(), led_button_event()
 - Entscheide (Kopf): Status-LED oben auf dem Kopf (30.10.2026); Taste «Schutz» auf GPIO 12 bei X1206 (16.11.2026); Blinksprache (01.12.2026); Code aus der ZIP nur als Haken nach dem alten Ablauf
@@ -826,10 +826,10 @@ Status-LED (RGB auf PCA9685 Kanal 5/6/7) oben auf dem Kopf und zwei Tasten am Ge
 - Klassen: `LedButton` (2 Methoden)
 - überschreibt: `Hardware._lights` (163); `light_out_pairs` (163); `log_event` (020); `push_alert` (020)
 - wird überschrieben von: `Hardware._lights` → 639zi, 639zzz, 639zzzzzzzl; `led_button_event` → 639zzzzzzw, 639zzzzzzzl; `led_frame` → 639zzz; `push_alert` → 639zzzzv_vorlesen, 639zzzzzg
-- nutzt: 135_schutz (protect_cancel_escalation, protect_level, protect_set); 070_hardware_servos_licht (is_dark, light_out_pairs); 100_akku (ups_x12_pin_warn, ups_x12_pins); 639zzzzzzzl_lade_led_rgb (cled_channels, cled_tap); 020_einstellungen (push_alert); 080_waermebild_modul (Hardware); 250_klatschen_bluetooth_ton (sound_stop); 285_simwerte (simval_live) · +3 Teile
-- genutzt von: 10 Teilen
+- nutzt: 135_schutz (protect_cancel_escalation, protect_level, protect_set); 070_hardware_servos_licht (is_dark, light_out_pairs); 100_akku (ups_x12_pin_warn, ups_x12_pins); 639zzzzzzzl_lade_led_rgb (cled_channels, cled_tap); 020_einstellungen (push_alert); 080_waermebild_modul (Hardware); 250_klatschen_bluetooth_ton (sound_stop); 285_simwerte (simval_live) · +4 Teile
+- genutzt von: 11 Teilen
 - Themen (CI): hardware, programm
-- Tests: `werkzeuge/led_blinksprache_test.py`, `werkzeuge/x1206_test.py` · Selbsttest `blink_selftest` (639zzzzzzzl), `led_selftest` (599c)
+- Tests: `werkzeuge/led_blinksprache_test.py`, `werkzeuge/tasten_frei_test.py`, `werkzeuge/x1206_test.py` · Selbsttest `blink_selftest` (639zzzzzzzl), `led_selftest` (599c)
 
 ### `170_ki_personen.py` · 121 Zeilen
 KI-Modell laden und herunterladen.
@@ -959,7 +959,7 @@ Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe.
 - Klassen: `SoundEvents` (6 Methoden), `AudioMonitor` (16 Methoden)
 - wird überschrieben von: `AudioMonitor._chunk` → 639zzz, 639zzzf, 639zzzi_mehrton; `SoundEvents.feed` → 639zzzzk_blinki_z_sprache, 639zzzzk_claude_sprache; `clap_action` → 639zzzzzzw, 639zzzzzzzl; `siren_alarm` → 396, 599c, 639zzzzzg; `sound_play` → 639zzb; `soundev_state` → 554; `tts_engine` → 639zzb; `tts_make` → 639zzb
 - nutzt: 554_sim_lautsprecher (own_sound_ignored, own_sound_now, sim_sound_play, sim_speaker …); 240_audio (_db, audio_scan, own_sounds, sounds_dir); 020_einstellungen (push_alert, quick_photo, quick_rec); 120_eigenes_wlan_uhr_ort (gps_iso6709, gps_now); 130_scharf_profile_modi (arm, disarm); 255_wecker (wake_clap_listens, wake_snooze); 639zzzzk_blinki_z_sprache (blinki_clap_listens, blinki_listen); 070_hardware_servos_licht (light_set) · +9 Teile
-- genutzt von: 44 Teilen
+- genutzt von: 45 Teilen
 - Themen (CI): alle (Kern)
 
 ### `255_wecker.py` · 431 Zeilen
@@ -1779,7 +1779,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 296 Teilen
+- genutzt von: 297 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -2167,7 +2167,7 @@ Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen di
 - Themen (CI): fenster, programm, simulator
 - Tests: Selbsttest `smalltv_rot_selftest`, `smalltv_selftest`
 
-### `599c_fenster_led.py` · 677 Zeilen
+### `599c_fenster_led.py` · 690 Zeilen
 Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben Listen, Gruppe «Licht & Ton»), Statuszeile «LED: Wachsam (orange)», «LED testen», «Alarm quittieren», Blinki in der Kopfzeile zwinkert mit der LED, Simulator (state «led», world_reply «buttons»), Anleitung, Selbsttest.
 - Einstieg (Kopf): led_routes() / _599c_routes (/api/led, ROUTE_HOOKS), led_api(), LED_JS, _led_tk_panel(), Einträge in TOGGLES / SLIDERS / TEXTS
 - Entscheide (Kopf): Blinksprache (Besitzer 01.12.2026); «Alarm quittieren» auch in der Alarm-Karte (Besitzer, 2.98.50)
@@ -2178,10 +2178,10 @@ Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben 
 - überschreibt: `App._build_section` (599b); `sens_used_gpios` (280); `sim_state` (591); `simvals_take` (557); `siren_alarm` (396)
 - wird überschrieben von: `App._build_section` → 639c, 639d … (26 Teile, zuletzt 639zzzzzzzzzzs_flipper); `led_routes` → 639zzzzzzzl; `sens_used_gpios` → 639zi; `sim_state` → 635a, 639d … (6 Teile, zuletzt 639zzzzzg); `simvals_take` → 639y, 639z … (4 Teile, zuletzt 639zzzzzt); `siren_alarm` → 639zzzzzg
 - trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_599c`, `CFG_MIGRATIONS` ← `_um_599c`, `ROUTE_HOOKS` ← `_599c_routes`
-- nutzt: 163a_status_led (LedButton, led_ack, led_alarm, led_button_event …); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 070_hardware_servos_licht (light_out_pairs); 100_akku (ups_x12_pins); 250_klatschen_bluetooth_ton (siren_alarm); 280_sms_sensoren_sturm_gps_solar (sens_used_gpios); 285_simwerte (simvals_take); 290_simulator_verbindung (sim_state) · +2 Teile
+- nutzt: 163a_status_led (LedButton, led_ack, led_alarm, led_button_event …); 639zzzzzzzzzzt_tasten_frei_hardware (xbtn_gpio_used, xbtn_sim, xbtn_summary); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 070_hardware_servos_licht (light_out_pairs); 100_akku (ups_x12_pins); 250_klatschen_bluetooth_ton (siren_alarm); 280_sms_sensoren_sturm_gps_solar (sens_used_gpios); 285_simwerte (simvals_take) · +3 Teile
 - genutzt von: 2 Teilen
 - Themen (CI): fenster, hardware, programm
-- Tests: `werkzeuge/led_blinksprache_test.py` · Selbsttest `led_selftest`
+- Tests: `werkzeuge/led_blinksprache_test.py`, `werkzeuge/tasten_frei_test.py` · Selbsttest `led_selftest`
 
 ### `599d_fenster_nacht.py` · 66 Zeilen
 Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser).
@@ -2592,7 +2592,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/leiste_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 2245 Zeilen
+### `639p_ui_gemeinsam.py` · 2297 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -2656,7 +2656,7 @@ Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: geme
 - Funktionen: `fx_entries`, `fx_entry`, `_fx_l`, `fx_t`, `fx_ui`, `fx_act_name`, `fx_base`, `fx_path`, `fx_url`, `_fx_cond`, `fx_for_health`, `fx_update_failed`, `_fx_extra_items`, `health_check`, `fx_info`, `fx_active`, `fx_token`, `fx_token_ok`, `_fx_local`, `fx_owner`, `_fx_watch`, `_fx_cam_reopen`, `_fx_bg`, `fx_run`, `update_install`, `_fx_head`, `fx_page`, `fx_list_page`, `_fx_lang_of`, `qr_routes`, `_pf_fx`, `fx_qr_gray`, `_fx_no_camera_frame`, `fx_for_text`, `fx_push_line`, `_fx_alert`, `_fx_info`, `stv_render_fehler`, `stv_plan`, `tv_data`, `fx_tk_dialog`, `_fx_tk_update_health`, `sim_state`, `fx_check`, `fx_selftest`
 - Routen: `/hilfe/fehler/`, `/hilfe/fehler/<fid>`, `/hilfe/fehler/<fid>/beheben (POST)`, `/api/fehler`, `/api/fehler/fix (POST)`
 - überschreibt: `App._update_health` (570); `MotionWatch.no_camera_frame` (410); `Notifier.alert` (060); `Notifier.info` (060); `health_check` (120); `qr_routes` (587); `sim_state` (639d); `stv_plan` (552); `tv_data` (150); `update_install` (390)
-- wird überschrieben von: `health_check` → 639zb, 639zzzh_mikrofon_info … (4 Teile, zuletzt 639zzzzzzzp); `sim_state` → 639zb, 639zi, 639zzzzzg
+- wird überschrieben von: `health_check` → 639zb, 639zzzh_mikrofon_info … (5 Teile, zuletzt 639zzzzzzzzzzt); `sim_state` → 639zb, 639zi, 639zzzzzg
 - trägt ein: `PAGE_FILTERS` ← `_pf_fx`
 - nutzt: 110_netz_wlan (page_address, qr_matrix, qr_png, qr_svg …); 552_smalltv (_stv_canvas, _stv_fit, _stv_head, _stv_jpg …); 145_selbstheilung (selfheal_allowed, selfheal_restart); 300_werkzeuge_simulator3d (sim_auto_adopt, sim_scan); 380_updates (_installable, _vkey); 390_protokoll_bedienermodus (update_check, update_install); 397_zusatzdaten_nachladen (zusatz_holen, zusatz_restart); 040_speichern_passwort (web_pw_active) · +9 Teile
 - genutzt von: 1 Teilen
@@ -2769,7 +2769,7 @@ Abgleich der Ansicht MoveEye ↔ Simulator (P2 «totale Integration»: Feld «ui
 - Funktionen: `ui_norm`, `ui_lang_unify`, `ui_values`, `ui_apply`, `ui_tick`, `ui_take`, `ui_update_mw`, `ui_level`, `ui_push_last`, `ui_diag_items`, `sim_state`, `simvals_take`, `ui_sim_diag_fetch`, `ui_vnum`, `ui_ver_pair`, `sim_status`, `health_check`, `ui_pair_items`, `diag_zip`, `save_settings`, `web_ui_update`, `page_modes`, `ui_mode_merge`, `load_settings`, `ui_sync_info`, `ui_tx`, `_pf_639zb`, `_639zb_routes`, `ui_sync_selftest`, `ui_more_selftest`, `ui_health_selftest`
 - Routen: `/api/ui_sync (POST)`
 - überschreibt: `diag_zip` (300); `health_check` (639u); `load_settings` (557); `page_modes` (586, Ersatz); `save_settings` (040); `sim_state` (639u); `sim_status` (639p); `simvals_take` (639z); `web_ui_update` (040)
-- wird überschrieben von: `health_check` → 639zzzh_mikrofon_info, 639zzzzw_host_demo, 639zzzzzzzp; `load_settings` → 639zzzzzzzu; `sim_state` → 639zi, 639zzzzzg; `simvals_take` → 639zzzzzt
+- wird überschrieben von: `health_check` → 639zzzh_mikrofon_info, 639zzzzw_host_demo … (4 Teile, zuletzt 639zzzzzzzzzzt); `load_settings` → 639zzzzzzzu; `sim_state` → 639zi, 639zzzzzg; `simvals_take` → 639zzzzzt
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zb`, `ROUTE_HOOKS` ← `_639zb_routes`
 - nutzt: 390_protokoll_bedienermodus (_pin_hash, lock_set, update_check, update_install); 300_werkzeuge_simulator3d (_scrub_text, diag_zip, sim_vkey); 040_speichern_passwort (load_settings, web_ui_update); 639p_ui_gemeinsam (sim_features, ui_gem_tr); 065_nachrichten (_msglog_load); 120_eigenes_wlan_uhr_ort (health_check); 135_schutz (protect_level); 163a_status_led (led_colour) · +6 Teile
 - Themen (CI): programm, web
@@ -3146,7 +3146,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - wird überschrieben von: `MotionWatch._lowlight_decide` → 639zzz; `MotionWatch.foreground` → 639zzz; `TamperGuard.feed` → 639zzz; `lights_tick` → 639zzz, 639zzzzzg, 639zzzzzzzzl
 - trägt ein: `ROUTE_HOOKS` ← `_639zzt_routes`
 - nutzt: 285_simwerte (here_latlon, sim_now, sim_place); 060_sicherung_schutz_klima (TamperGuard, moon_phase); 070_hardware_servos_licht (is_dark, lights_tick); 120_eigenes_wlan_uhr_ort (gps_now, gps_state); 030_zonen_anwesenheit_zeitplaene (sun_times); 040_speichern_passwort (trust_find); 090_system_fern_sichtungen (is_remote_ip); 410_motionwatch_kern (MotionWatch)
-- genutzt von: 2 Teilen
+- genutzt von: 3 Teilen
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/almanach_test.py`, `werkzeuge/nachtsicht_test.py` · Selbsttest `alm_selftest`
 
@@ -3309,7 +3309,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - Einstieg (Kopf): health_check() (Hülle: Mikrofon fehlt), mic_needed_by(), mic_missing(), mic_health_fix()
 - Funktionen: `mic_needed_by`, `mic_missing`, `mic_health_fix`, `health_check`, `mic_info_selftest`
 - überschreibt: `health_check` (639zb)
-- wird überschrieben von: `health_check` → 639zzzzw_host_demo, 639zzzzzzzp
+- wird überschrieben von: `health_check` → 639zzzzw_host_demo, 639zzzzzzzp, 639zzzzzzzzzzt
 - nutzt: 120_eigenes_wlan_uhr_ort (health_check); 639zzz_morse (morse_on)
 - Themen (CI): hardware, programm, web
 - Tests: `werkzeuge/homepage_test.py`, `werkzeuge/hp_nur_text_test.py`, `werkzeuge/mikrofon_info_test.py`, `werkzeuge/roboter_web_browser_test.py` · Selbsttest `homepage_selftest` (639zzzh_homepage), `mic_info_selftest`
@@ -3481,7 +3481,7 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - startet beim Laden: atexit `radio_stop`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzd_routes`, `PAGE_FILTERS` ← `_pf_radio`
 - nutzt: 250_klatschen_bluetooth_ton (out_cmd, out_selected); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 041_benutzer_zugang (user_req_perms); 639zzz_morse (morse_on); 639zzzf_funk (funk_on)
-- genutzt von: 9 Teilen
+- genutzt von: 10 Teilen
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/fenster_test.py`, `werkzeuge/radio_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `radio_selftest`
 
@@ -4003,7 +4003,7 @@ Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Ge
 - Klassen: `_HostNoHardware` (1 Methoden), `HostSimSnap` (5 Methoden), `_HostHashReader` (2 Methoden), `_HostWsMux` (11 Methoden), `_HostPrefix` (2 Methoden)
 - Routen: `/simtun`
 - überschreibt: `DemoSource.__init__` (210); `DemoSource.set_fps` (210); `LoopRecorder._clean` (420); `SimLink.tick` (350); `WebStream._serve` (550); `_servo_inhibit` (072); `ai_model_dirs` (170); `ai_model_download` (170); `bio_free_need` (639zzd); `games_install` (340); `health_check` (639zzzh_mikrofon_info); `open_source` (591); `security_check` (300); `simwait_reason` (639y); `simwait_texts` (639y)
-- wird überschrieben von: `_host_path_ok` → 639zzzzw_hp_selbst; `health_check` → 639zzzzzzzp; `host_routes` → 639zzzzw_labor_feedback; `open_source` → 639zzzzzze, 639zzzzzzzu
+- wird überschrieben von: `_host_path_ok` → 639zzzzw_hp_selbst; `health_check` → 639zzzzzzzp, 639zzzzzzzzzzt; `host_routes` → 639zzzzw_labor_feedback; `open_source` → 639zzzzzze, 639zzzzzzzu
 - nutzt: 639y_ruhebild (_mmss, simwait_jpeg, simwait_reason, simwait_texts); 170_ki_personen (ai_model_dirs, ai_model_download, ai_model_paths); 340_spiele_seiten (games_install, sim_picture_ok, sim_set); 420_webzugang_aufnahmen (LoopRecorder, loop_dir, rec_dir); 210_demo (DemoSource, open_source); 370_rueckmeldung_teilen_abschreckung (_fb_host, _fb_urls); 639zzg_fotaq (fotaq_dir, fotaq_dl_dir); 639zzn_fertigspiele (fs_dl_dir, fs_root) · +15 Teile
 - genutzt von: 4 Teilen
 - Themen (CI): homepage, programm
@@ -4272,6 +4272,7 @@ RGB-Lade-LED (PCA9685 Kanal 8/9/10, frei wählbar) in der gemeinsamen Blinksprac
 - Funktionen: `pdf_which`, `pdf_ready`, `pdf_on_host`, `_pdf_root`, `pdf_quiet`, `pdf_offline`, `pdf_why`, `_pdf_run`, `_pdf_work`, `pdf_install`, `pdf_status`, `pdf_missing_note`, `_pdf_auto_file`, `pdf_auto_due`, `_pdf_auto_mark`, `pdf_auto_tick`, `_pdf_auto_worker`, `health_check`, `cc_state`, `_ra_639zzzzzzzp_pdf_einrichten`, `_639zzzzzzzp_routes`, `pdf_selftest`
 - Routen: `/api/pdf_tools (POST)`
 - überschreibt: `cc_state` (639zzzzk_claude_zzzzzzz_profile); `health_check` (639zzzzw_host_demo)
+- wird überschrieben von: `health_check` → 639zzzzzzzzzzt
 - trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzzzzp_pdf_einrichten`, `ROUTE_HOOKS` ← `_639zzzzzzzp_routes`
 - nutzt: 120_eigenes_wlan_uhr_ort (health_check); 210_demo (_is_pi); 639zzzh_homepage (hp_quiet); 639zzzzk_claude_chat (cc_state)
 - genutzt von: 2 Teilen
@@ -4423,7 +4424,7 @@ Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Ein
 - überschreibt: `web_schema` (639c)
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzzzzzz_routes`, `PAGE_FILTERS` ← `_pf_mz`
 - nutzt: 540_web_anleitung_aufnahmen (web_schema); 574_anmelden_verschluesselt (seclogin_plain); 586_guide2 (ui_simple_now); 639zzzh_homepage (hp_action); 639zzzzk_blinki_web (blinki_set); 639zzzzk_blinki_zzz_steuern (bks_set_texts); 639zzzzk_claude_zz_kosten (ck_set)
-- genutzt von: 1 Teilen
+- genutzt von: 2 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/videos_holen_test.py` · Selbsttest `mz_selftest`
 
@@ -4471,6 +4472,20 @@ die Flipper-App «MoveEye» (flipper/dist/moveeye.fap) kommt mit MoveEye mit (Be
 - Entscheide (Kopf): Installation «Download in MoveEye, MoveEye spielt sie per USB auf» (Besitzer 12.12.2026); keine unsignierte Quelle aus dem Netz
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/flipper_test.py` · Selbsttest `flp_selftest` (639zzzzzzzzzzs_flipper)
+
+### `639zzzzzzzzzzt_tasten_frei_hardware.py` · 755 Zeilen
+Weitere Tasten (Besitzer 12.12.2026) – bis zu 4 Zusatztasten frei belegbar (kurz · lang · doppelt), je an / aus, Name, GPIO (nur freie Pins), Aufgaben wie Blinki fragen, Status ansagen, Radio, Licht, Gäste erwartet, Foto / Clip, Kopf, Patrouille, SOS (nur lang, mind. 3 s); zentrale Liste der belegten GPIOs mit Konflikt-Meldung in der Selbstdiagnose.
+- Einstieg (Kopf): gpio_belegt(), gpio_konflikte(), xbtn_event(), xbtn_do(), XBtnPress, xbtn_start(), xbtn_sim(), _tcp_639zzzzzzzzzzt() (TEXT_CHOICE_HOOKS)
+- Entscheide (Kopf): Zusatztasten frei belegbar, kurz + lang + Doppelklick, «beides unterstützen» (4 Einzeltasten / 1×4-Folie), «Schutz aus» keine wählbare Aufgabe, SOS nur lang (Besitzer 12.12.2026); Belegungen zentral prüfen (Besitzer, «ob Belegungen zueinander passen»)
+- Funktionen: `_gpio_int`, `gpio_belegt`, `gpio_konflikte`, `gpio_name_text`, `xbtn_free_gpios`, `xbtn_gpio_pairs`, `xbtn_act_pairs`, `_tcp_639zzzzzzzzzzt`, `xbtn_name`, `xbtn_action`, `xbtn_long_s`, `xbtn_double_s`, `xbtn_det`, `xbtn_gpio_used`, `xbtn_gpio_ok`, `xbtn_start`, `_xbtn_close`, `_xbtn_tick`, `_xbtn_loop`, `xbtn_sim`, `xbtn_event`, `xbtn_notice`, `xbtn_status_text`, `xbtn_do`, `xbtn_summary`, `health_check`, `_help_xbtn`, `xbtn_selftest`
+- Klassen: `XBtnPress` (4 Methoden)
+- Einstellungen: `xbtn_double_ms`
+- überschreibt: `health_check` (639zzzzzzzp)
+- trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_639zzzzzzzzzzt`
+- nutzt: 163a_status_led (LedButton, led_btn_params, led_flash, led_level …); 639zzzzd_radio (radio_list, radio_play, radio_station, radio_stop); 020_einstellungen (move_camera, quick_photo); 070_hardware_servos_licht (light_set, thermal_gpios); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 080_waermebild_modul (senxor_pins); 100_akku (ups_x12_pins); 120_eigenes_wlan_uhr_ort (health_check) · +3 Teile
+- genutzt von: 2 Teilen
+- Themen (CI): hardware, programm
+- Tests: `werkzeuge/tasten_frei_test.py` · Selbsttest `xbtn_selftest`
 
 ### `640_start.py` · 187 Zeilen
 Start: Befehlszeile, Selbsttest, Programmstart.
@@ -4768,6 +4783,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `story_figuren_test.gd` – Test «Story-Figuren behalten ihr Aussehen» (Integrator 30.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `story_karten_test.gd` – Test «Karten der Geschichten» (Besitzer 02.11.2026) ohne Bild, mit der echten Welt (main.tscn):
 - `symbole_tk.py` – Die Linien-Symbole des Kopfs (Teil 639zzzc, MWI) für das Pi-Fenster: Tk kann kein SVG zeichnen - darum Alpha-Masken
+- `tasten_frei_test.py` – Test «Weitere Tasten» (MoveEye Teil 639zzzzzzzzzzt, 163a, 599c) – mit einem erfundenen gpiozero, nie mit echter Hardware.
 - `tasten_test.gd` – Test ohne Bild: Tasten statt Mausrad (simulator3d/scripts/tasten.gd, Touchpad ohne Scrollfunktion).
 - `tausch_test.py` – Test «📁 Datentausch» (Teil 639zzc) – ohne Kamera, ohne echten USB-Stick:
 - `werkzeuge/test_runner/` (Ordner)

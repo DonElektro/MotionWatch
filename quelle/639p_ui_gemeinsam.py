@@ -1637,6 +1637,58 @@ UI_GEMEINSAM = json.loads(r"""{
    ],
    "x": true
   },
+  "xbtn1": {
+   "order": 141,
+   "names": {
+    "de": "Zusatztaste 1",
+    "en": "Extra button 1",
+    "fr": "Touche supplémentaire 1",
+    "it": "Tasto aggiuntivo 1",
+    "rm": "Tasta supplementara 1"
+   },
+   "keys": [
+    "xbtn1_*"
+   ]
+  },
+  "xbtn2": {
+   "order": 142,
+   "names": {
+    "de": "Zusatztaste 2",
+    "en": "Extra button 2",
+    "fr": "Touche supplémentaire 2",
+    "it": "Tasto aggiuntivo 2",
+    "rm": "Tasta supplementara 2"
+   },
+   "keys": [
+    "xbtn2_*"
+   ]
+  },
+  "xbtn3": {
+   "order": 143,
+   "names": {
+    "de": "Zusatztaste 3",
+    "en": "Extra button 3",
+    "fr": "Touche supplémentaire 3",
+    "it": "Tasto aggiuntivo 3",
+    "rm": "Tasta supplementara 3"
+   },
+   "keys": [
+    "xbtn3_*"
+   ]
+  },
+  "xbtn4": {
+   "order": 144,
+   "names": {
+    "de": "Zusatztaste 4",
+    "en": "Extra button 4",
+    "fr": "Touche supplémentaire 4",
+    "it": "Tasto aggiuntivo 4",
+    "rm": "Tasta supplementara 4"
+   },
+   "keys": [
+    "xbtn4_*"
+   ]
+  },
   "charging": {
    "order": 150,
    "names": {
