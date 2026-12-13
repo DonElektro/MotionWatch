@@ -279,6 +279,9 @@ def daten():
     pl = (nr.get("platte") or {}).get("datei")
     if pl:                                               # the plate «Zusatzteile» (3MF): built here from exactly these parts
         raw = platte_zusatzteile(nr, packen)
+        pp = os.path.join(NR_DIR, pl)                    # the same model as the file in the repository = that file stays (zlib of
+        if os.path.isfile(pp) and _modell(_lies(pp, True)) == _modell(raw):   # another Python packs other bytes – CI 4.86.0)
+            raw = _lies(pp, True)
         dateien[pl] = {"quelle": "hardware/gehaeuse/Dokumente/Nachruesten/" + pl, "sim": "nachruesten_" + pl, "bytes": raw,
                        "sha256": hashlib.sha256(raw).hexdigest(), "groesse": len(raw), "abruf": len(raw) > EINBETTEN_MAX}
     h = hashlib.sha256()
@@ -297,6 +300,16 @@ def daten():
 
 
 KLEB_DIR = os.path.join(REPO, "hardware", "gehaeuse_v6_beta", "klebehalter")
+
+
+def _modell(b):
+    """the model text of a 3MF (what counts; the zip bytes depend on the zlib of the Python that packed it)"""
+    import io
+    import zipfile
+    try:
+        return zipfile.ZipFile(io.BytesIO(b)).read("3D/3dmodel.model")
+    except Exception:
+        return None
 
 
 def platte_zusatzteile(nr, packen):

@@ -76762,7 +76762,7 @@ GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 
 
 
-WU_QUELLE_SHA = '9ea145a9053d092d0a7618b543697c7539d4648244796bc437918462bb7cd5bb'
+WU_QUELLE_SHA = '9294bfd3ffe8957d7eaaacf2af64854f92a890a622db62a59a3380501b62e55e'
 WU_DATEN = _zd('639ve_daten_unterlagen/WU_DATEN', _ZDDict())
 WU_BILDER = _zd('639ve_daten_unterlagen/WU_BILDER', _ZDDict())
 WU_DATEIEN = _zd('639ve_daten_unterlagen/WU_DATEIEN', _ZDDict())
