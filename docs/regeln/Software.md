@@ -23,7 +23,9 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   allen Stellen (`APP_VERSION`, Fenstertitel, `{tr('Build')}`, Dateiname in der Hilfe), schreibt die Zeile in die Änderungsliste
   (`quelle/000_kopf_aenderungen.py`), übernimmt den Simulator aus `simulator3d/version.json` als eingebetteten Rückfall, baut die
   Datei und entfernt die ältere Datei derselben Hauptversion. `--version X.Y.Z` für eine bestimmte Nummer.
-- **Prüfstand** (`pruefstand/`): misst die Erkennung mit dem 3D-Simulator (feste Testläufe) und schreibt `pruefstand/VERLAUF.md`.
+- **Prüfstand** (`pruefstand/`): misst die Erkennung mit dem 3D-Simulator (feste Testläufe) und schreibt `pruefstand/VERLAUF.md` – **ab 13.12.2026 auf den Zweig
+  `pruefstand-ergebnisse`** (= neuester main + ein Commit mit allen Ergebnissen; Besitzer: sonst kostet jeder Prüfstand-Commit auf main
+  den nächsten Release eine Stunde CI). Lesen: `git fetch origin pruefstand-ergebnisse && git show FETCH_HEAD:pruefstand/VERLAUF.md`.
   Vor Änderungen an der Erkennung und danach laufen lassen und vergleichen; auf GitHub: Actions → «Prüfstand».
   Ab 2.98.13: Szene «stellplatz», Besucher gehen durchs Bild der Kopfkamera, `--mal 2`, `--realismus an,aus` (Zeilen
   «· ohne Kamera-Effekte» zeigen, ob ein Rückgang am Simulator-Bild oder an MoveEye liegt). Lokal nur aussagekräftig, wenn der

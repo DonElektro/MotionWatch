@@ -13,7 +13,7 @@
 extern "C" {
 #endif
 
-#define ME_APP_VERSION   "0.2.0"
+#define ME_APP_VERSION   "0.2.1"
 #define ME_LINE_MAX      200 /* höchstens 200 Byte pro Zeile (ohne «\n») */
 #define ME_DIRS_MAX      12 /* so viele feste Richtungen merkt sich der Flipper */
 #define ME_DIR_LEN       16 /* Länge eines Richtungsnamens (mit Null) */

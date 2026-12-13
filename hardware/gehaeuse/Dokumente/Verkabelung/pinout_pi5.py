@@ -18,7 +18,7 @@ B = {1:"A B",3:"A B C",5:"A B C",7:"G",8:"G",10:"G",11:"G",13:"G",15:"G",16:"B",
 CC = {"A":"#1f77b4","B":"#e76f51","C":"#7b2cbf","D":"#2d6a4f","E":"#2d6a4f","F":"#2a9d8f","G":"#6c757d","H":"#495057"}
 fig, ax = plt.subplots(figsize=(10, 20), dpi=100); ax.set_xlim(0,100); ax.set_ylim(-3,200); ax.axis("off")
 ax.text(50,197,"MoveEye · Raspberry Pi 5 · Anschlüsse",ha="center",fontsize=17,weight="bold")
-ax.text(50,193.8,"Standardbelegung MoveEye 4.78.1 · Gehäuse 6.3.2 (BCM-Nummern) · Stecker von oben, Pin 1 oben links · Buchstabe = Bauteil unten",ha="center",fontsize=8.5,color="#555")
+ax.text(50,193.8,"Standardbelegung MoveEye 4.83.0 · Gehäuse 6.3.4 (BCM-Nummern) · Stecker von oben, Pin 1 oben links · Buchstabe = Bauteil unten",ha="center",fontsize=8.5,color="#555")
 ax.add_patch(FancyBboxPatch((44,84),12,106,boxstyle="round,pad=0.5",fc="#1b4332",ec="#081c15"))
 def badge(x,y,s,right):
     for k,ch in enumerate(s.split()):
@@ -46,7 +46,7 @@ cards = [
  ("C","Akku Geekworm X1206 (unter dem Pi)",["Strom 5 V + GND · I2C 0x36 Füllstand","GPIO 6 Stromausfall · GPIO 16 Laden","beide gehören der Platine – MoveEye liest nur","nichts anderes an Pin 31 / 36 anschliessen"]),
  ("D","Tasten",["Pin 32 (GPIO 12) Taste «Schutz»","Pin 37 (GPIO 26) Taste «Alarm quittieren»","andere Seite der Taste an GND"]),
  ("E","Lade-LED",["Pin 33 (GPIO 13) → 330 Ω → LED grün → GND (Pin 34)","oder RGB-LED an Servo-Platine K8–10 (Karte A)"]),
- ("F","Zusatztasten (Vorschlag, kommt mit 4.79)",["Pin 35 / 22 / 38 / 40 (GPIO 19 / 25 / 20 / 21)","je Taste → GND · Tastenfeld 4er oder einzeln"]),
+ ("F","Zusatztasten (ab MoveEye 4.79.0)",["Taste 1–4: Pin 22 / 38 / 40 / 35 (GPIO 25 / 20 / 21 / 19)","je Taste → GND (z. B. Pin 39) · frei belegbar: kurz / lang / doppelt"]),
  ("G","Optional",["Pin 29 PIR (GPIO 5) · Pin 15 Relais (GPIO 22) · Pin 7 DS18B20","Pin 8 / 10 GPS · I2C: INA219 0x44, BME280 0x76, MPU-6050 0x68","Pin 11 / 13 Servos direkt – nur Notlösung ohne PCA9685"]),
  ("H","Ohne Stecker-Pins",["Kamera Module 3 NoIR → Kamera-Anschluss (Flachband)","USB: Mikrofon · Soundkarte → PAM8403 → Lautsprecher","oder Lautsprecher über Bluetooth"]),
 ]

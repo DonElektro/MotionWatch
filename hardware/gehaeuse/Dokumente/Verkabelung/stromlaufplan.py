@@ -12,7 +12,7 @@ def wire(pts,c,lw=2.2,lab=None,lp=None,ls="-"):
         x,y=lp; ax.text(x,y,lab,fontsize=6.5,color=c,ha="center",va="center",bbox=dict(fc="white",ec="none",pad=0.5))
 def dot(x,y,c): ax.plot([x],[y],"o",color=c,ms=4.5)
 ax.text(50,147.5,"MoveEye · Stromlaufplan (Übersicht)",ha="center",fontsize=16,weight="bold")
-ax.text(50,144.3,"Gehäuse 6.3.2 mit Akku Geekworm X1206 · Werte aus den Bau-Infos · alle GND miteinander verbunden",ha="center",fontsize=8.3,color="#555")
+ax.text(50,144.3,"Gehäuse 6.3.4 mit Akku Geekworm X1206 · Werte aus den Bau-Infos · alle GND miteinander verbunden",ha="center",fontsize=8.3,color="#555")
 # Einspeisung
 box(2,124,20,13,"Ladebuchse","DC 5,5 × 2,1\n9–18 V (12 V empfohlen)\nmind. 3 A",R12)
 box(30,126,14,9,"F1","Sicherung 5 A",R12)
@@ -47,7 +47,7 @@ wire([(52,102),(28.8,102),(28.8,74),(26,74)],SIG,1.4,ls="--"); ax.text(29.6,95,"
 boxes=[(2,"Wärmebild","I2C 0x40 · SPI0\nGPIO 7 / 23 / 24\nKabel 10-pol. OFFEN"),(17,"PIR AS312","Ausgang\nGPIO 5 (Pin 29)"),(32,"DS18B20","Daten GPIO 4\n4,7 kΩ nach 3,3 V")]
 for x,t,s in boxes:
     box(x,8,13,13,t,s,"#d62828" if "OFFEN" in s else R33); wire([(x+6.5,24),(x+6.5,21)],R33,1.4); dot(x+6.5,24,R33)
-box(50,8,15,13,"S2 / S3 Tasten","«Schutz» GPIO 12\n«Quittieren» GPIO 26\nje gegen GND",GND)
+box(50,8,15,13,"Tasten","«Schutz» 12 · «Quitt.» 26\nZusatz 25 / 20 / 21 / 19\nje gegen GND",GND)
 box(67,8,15,13,"D1 Lade-LED","GPIO 13 → 330 Ω\n→ LED grün → GND\n(oder RGB K8–10)",GND)
 box(84,8,14,13,"USB","Mikrofon\nSoundkarte\n(über Hub)",AUD)
 wire([(53.5,92),(53.5,30),(57.5,30),(57.5,21)],SIG,1.3); wire([(54.8,92),(54.8,27),(74.5,27),(74.5,21)],SIG,1.3)
