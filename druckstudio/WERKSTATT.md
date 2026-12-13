@@ -1,9 +1,15 @@
 # DruckStudio ↔ Werkstatt (MoveEye Sim)
 
-Stand 0.2.1 – **nur Beschreibung und Vorschlag**. Der Knopf im Simulator ist **noch nicht eingebaut** (das wäre ein
+Stand 0.2.2 – Schnittstelle; ab MoveEye 4.86.0 / Sim 3.99.0 eingebaut («Bauen» → Drucken → «Platte zusammenstellen» → «An DruckStudio senden»). Bis 0.2.1 nur Beschreibung und Vorschlag. Der Knopf im Simulator ist **noch nicht eingebaut** (das wäre ein
 Simulator-Release, eigene Spur «Sim»); der Einbau folgt erst nach Rückfrage beim Besitzer.
 
 ## Schnittstelle
+
+**Ab 0.2.2 aus dem Browser (MoveEye-Webseite vom Pi):** DruckStudio beantwortet die Vorabfrage `OPTIONS` nur für Adressen aus
+Einstellungen → «MoveEye-Adresse» (dazu immer `http://localhost:<port>` / `http://127.0.0.1:<port>`) mit
+`Access-Control-Allow-Origin: <genau diese Adresse>`, `Access-Control-Allow-Headers: Content-Type, X-DruckStudio`,
+`Access-Control-Allow-Methods: GET, POST, OPTIONS` und `Access-Control-Allow-Private-Network: true` (Chrome, Pi → localhost).
+Andere Seiten: 403, nie `*`. Der Simulator (Godot) braucht das nicht.
 
 DruckStudio läuft auf demselben Laptop wie der Simulator und hört nur auf `127.0.0.1`.
 

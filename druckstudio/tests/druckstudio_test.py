@@ -295,6 +295,39 @@ def teil_kette():
         pruefe(c == 403, "fremder Host (DNS-Rebinding) -> 403")
         c, j = st.get("/")
         pruefe(c == 200 and b"DruckStudio" in j and "×".encode() in j, "Seite lädt (mit ×-Knopf)")
+        # 0.2.2: Webseite von MoveEye (andere Adresse) nur, wenn sie in «MoveEye-Adresse» steht (CORS, nie «*»)
+        MW = "http://raspberrypi.local:5000"
+
+        def cors(methode, origin, extra=None):
+            k = {"Origin": origin}
+            k.update(extra or {})
+            r = urllib.request.Request("http://127.0.0.1:%d/api/info" % st.port, headers=k, method=methode)
+            try:
+                with urllib.request.urlopen(r, timeout=10) as a_:
+                    return a_.status, dict(a_.headers)
+            except urllib.error.HTTPError as e:
+                return e.code, dict(e.headers)
+        c, h = cors("OPTIONS", MW, {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type,x-druckstudio"})
+        pruefe(c == 403 and "Access-Control-Allow-Origin" not in h, "CORS: MoveEye-Adresse nicht eingetragen -> Vorabfrage 403")
+        c, h = cors("GET", MW)
+        pruefe(c == 200 and "Access-Control-Allow-Origin" not in h, "CORS: ohne Eintrag keine Freigabe (Browser darf die Antwort nicht lesen)")
+        c, _ = st.post("/api/einstellungen", {"moveeye_adresse": MW + "/, http://192.168.1.50:5000"})
+        c, h = cors("OPTIONS", MW, {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type,x-druckstudio",
+                                    "Access-Control-Request-Private-Network": "true"})
+        pruefe(c == 204 and h.get("Access-Control-Allow-Origin") == MW and "x-druckstudio" in h.get("Access-Control-Allow-Headers", "").lower()
+               and h.get("Access-Control-Allow-Private-Network") == "true", "CORS: eingetragene MoveEye-Adresse -> 204, genau diese Herkunft, X-DruckStudio, Private Network")
+        c, h = cors("GET", MW)
+        pruefe(c == 200 and h.get("Access-Control-Allow-Origin") == MW, "CORS: /api/info mit Freigabe für die MoveEye-Adresse")
+        c, h = cors("OPTIONS", "http://boese.example", {"Access-Control-Request-Method": "POST"})
+        pruefe(c == 403 and h.get("Access-Control-Allow-Origin") != "*", "CORS: fremde Seite -> 403, nie «*»")
+        r = urllib.request.Request("http://127.0.0.1:%d/api/auftrag" % st.port, data=b"{}", method="POST",
+                                   headers={"Origin": MW, "Content-Type": "application/json"})
+        try:
+            urllib.request.urlopen(r, timeout=10); c = 200
+        except urllib.error.HTTPError as e:
+            c = e.code
+        pruefe(c == 403, "CORS: auch mit Freigabe ohne Kopfzeile X-DruckStudio -> 403")
+        st.post("/api/einstellungen", {"moveeye_adresse": ""})
         # Einstellungen
         c, j = st.post("/api/einstellungen", {"bambu_studio": os.path.join(HIER, "fake_bambu_studio.py"), "vorlage": vpfad,
                                               "drucker_ip": "127.0.0.1", "seriennummer": SN, "zugangscode": CODE})

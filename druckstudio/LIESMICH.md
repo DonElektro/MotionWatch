@@ -78,6 +78,10 @@ Unter Erweitert kann «Bambu Studio ordnet jede Platte neu an» gewählt werden 
   nie ins Protokoll (`druckstudio.log`) geschrieben und nie ins Repository übernommen.
 - Die Seite ist nur auf dem eigenen Laptop erreichbar (`127.0.0.1`); andere Webseiten im Browser können keine Befehle
   schicken (Kopfzeile `X-DruckStudio` nötig, Host muss `localhost` sein).
+- **Ab 0.2.2: Werkstatt von MoveEye** («Bauen» → Drucken → «Platte zusammenstellen» → «An DruckStudio senden»): die Seite
+  kommt vom Raspberry Pi, also von einer anderen Adresse. Damit sie Aufträge schicken darf, ihre Adresse unter Einstellungen →
+  **«MoveEye-Adresse»** eintragen (z. B. `http://raspberrypi.local:5000` oder `http://192.168.1.50:5000`, mehrere mit Komma).
+  Nur diese Adressen bekommen die Freigabe (CORS, nie für alle); die Kopfzeile bleibt Pflicht; gedruckt wird nie ohne deinen Klick.
 - **Prüfung vor jedem Druck:** enthält der G-Code ungültige Werkzeugwechsel (z. B. `T65535` = «kein Filament
   zugeordnet»), wird der Auftrag **gesperrt** und nie gesendet. Dann die Vorlage prüfen (Filament-Zuordnung) und neu speichern.
   Sperrt DruckStudio einen gültigen Druck fälschlich, kann unter «Erweitert» eine zusätzliche T-Nummer erlaubt werden.

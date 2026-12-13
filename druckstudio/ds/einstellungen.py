@@ -30,6 +30,7 @@ STANDARD = {
     "abstand_mm": 5,                 # … mindestens zwischen zwei Teilen
     "bett_ganz": False,              # False = nur der Bereich, den BEIDE Düsen erreichen (X2D 235,5 × 256 mm; ganzes Bett 256 × 256)
     "anordnen": "druckstudio",       # druckstudio = Verteilung wie in der Vorschau | bambu = Bambu Studio ordnet neu an
+    "moveeye_adresse": "",           # 0.2.2: Adressen der MoveEye-Webseite (Komma), die Aufträge schicken dürfen (CORS); leer = nur localhost
 }
 
 GEHEIM = ("zugangscode",)

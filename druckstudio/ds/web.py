@@ -2,6 +2,10 @@
 
 Schutz: der Server hört nur auf 127.0.0.1; jede POST-Anfrage braucht die Kopfzeile «X-DruckStudio: 1» (eine fremde Webseite
 im Browser kann sie ohne Erlaubnis nicht setzen) und der Host muss localhost / 127.0.0.1 sein (gegen DNS-Rebinding).
+0.2.2 (MoveEye-Werkstatt, Besitzer 13.12.2026): eine Webseite einer ANDEREN Adresse (MoveEye auf dem Pi) darf die API nur nutzen, wenn
+ihre Adresse in den Einstellungen unter «MoveEye-Adresse» steht – dann antwortet DruckStudio auf die Vorabfrage (OPTIONS) mit
+Access-Control-Allow-Origin genau dieser Adresse, Allow-Headers Content-Type + X-DruckStudio und Allow-Private-Network. Nie «*»;
+die Kopfzeile X-DruckStudio bleibt Pflicht; gedruckt wird nie ohne Klick auf der Seite von DruckStudio.
 """
 import json
 import os
@@ -36,6 +40,7 @@ def handler_fuer(app):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
+            self._cors()
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
             self.end_headers()
@@ -47,6 +52,40 @@ def handler_fuer(app):
 
         def _fehler(self, code, text):
             self._senden(code, {"ok": False, "fehler": text})
+
+        def _herkunft(self):
+            """die Origin-Kopfzeile, wenn diese Seite die API nutzen darf (CORS): localhost selbst oder eine «MoveEye-Adresse» – sonst «»"""
+            o = (self.headers.get("Origin") or "").strip().rstrip("/").lower()
+            if not o:
+                return ""
+            port = int(app.einst.werte.get("port") or 5180)
+            erlaubt = {"http://localhost:%d" % port, "http://127.0.0.1:%d" % port}
+            for x in re.split(r"[,\s]+", str(app.einst.werte.get("moveeye_adresse") or "")):
+                x = x.strip().rstrip("/").lower()
+                if re.fullmatch(r"https?://[a-z0-9.\-]+(:\d{1,5})?", x) or re.fullmatch(r"https?://\[[0-9a-f:]+\](:\d{1,5})?", x):
+                    erlaubt.add(x)
+            return o if o in erlaubt else ""
+
+        def _cors(self):
+            o = self._herkunft()
+            if o:
+                self.send_header("Access-Control-Allow-Origin", o)
+                self.send_header("Vary", "Origin")
+
+        def do_OPTIONS(self):                         # 0.2.2: Vorabfrage des Browsers (nur für erlaubte Adressen)
+            o = self._herkunft()
+            if not self._host_ok() or not o:
+                return self._fehler(403, "Adresse nicht erlaubt (Einstellungen → MoveEye-Adresse)")
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", o)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-DruckStudio")
+            if self.headers.get("Access-Control-Request-Private-Network"):
+                self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
 
         def _host_ok(self):
             h = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
@@ -344,6 +383,7 @@ async function seiteEinst(){
  <label>Bambu Studio (bambu-studio.exe)</label><div class="zeile"><input type="text" id="e_bambu_studio" value="${esc(e.bambu_studio)}"><button onclick="suchen()">Suchen</button></div>
  <label>X2D-Vorlage (.3mf, z. B. X2D_Vorlage.3mf, in Bambu Studio gespeichert – ganzer Pfad)</label><input type="text" id="e_vorlage" value="${esc(e.vorlage)}">
  ${f("drucker_ip","Drucker-IP (z. B. 192.168.1.61)")}${f("seriennummer","Seriennummer")}
+ ${f("moveeye_adresse","MoveEye-Adresse (z. B. http://raspberrypi.local:5000 oder http://192.168.1.50:5000; mehrere mit Komma)","text","Nur die Werkstatt dieser MoveEye darf Teile an DruckStudio schicken («An DruckStudio senden»). Leer = nur diese Seite selbst. Gedruckt wird nie ohne deinen Klick hier.")}
  <label>Zugangscode (Access Code) ${e.zugangscode_gesetzt?'<span class="gruen">– gespeichert</span>':'<span class="rot">– fehlt</span>'}</label>
  <input type="password" id="e_zugangscode" value="" autocomplete="off" placeholder="${e.zugangscode_gesetzt?"leer lassen = behalten":"vom Drucker-Bildschirm"}">
  <div class="klein">Wird nur auf diesem Laptop gespeichert, nie angezeigt und nie ins Protokoll geschrieben.</div>
