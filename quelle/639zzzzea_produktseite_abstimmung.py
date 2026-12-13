@@ -154,7 +154,7 @@ INFO2_TX = {
     "Danke fürs Vorbeischauen – gute Nacht! 🌙": ("Merci de ta visite – bonne nuit ! 🌙", "Grazie della visita – buona notte! 🌙", "Grazia per la visita – buna notg! 🌙", "Thanks for stopping by – good night! 🌙"),
     "Pakete, Preise und Anfrage →": ("Formules, prix et demande →", "Pacchetti, prezzi e richiesta →", "Pachets, pretschs e dumonda →", "Packages, prices and enquiry →"),
     "MoveEye · gebaut und geprüft in der Schweiz": ("MoveEye · construit et testé en Suisse", "MoveEye · costruito e testato in Svizzera", "MoveEye · construì e controllà en Svizra", "MoveEye · built and tested in Switzerland"),
-    "Diese Seite sammelt nichts über dich.": ("Cette page ne collecte rien sur toi.", "Questa pagina non raccoglie niente su di te.", "Questa pagina na rimna nagut davart tai.", "This page collects nothing about you."),
+    "Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP).": ("Cette page ne collecte rien sur toi – sauf ce que tu indiques librement lors du vote (sans nom, sans IP).", "Questa pagina non raccoglie niente su di te – tranne ciò che indichi liberamente nella votazione (senza nome, senza IP).", "Questa pagina na rimna nagut davart tai – auter che quai che ti indicheschas voluntarmain tar la votaziun (senza num, senza IP).", "This page collects nothing about you – except what you choose to give in the vote (no name, no IP)."),
     "Schliessen": ("Fermer", "Chiudi", "Serrar", "Close"),
     "Person, Fuchs, Reh, Hund oder Auto. Die künstliche Intelligenz läuft direkt auf dem Gerät und unterscheidet echte Besucher von Wind, Regen und Schatten.": ("Personne, renard, chevreuil, chien ou voiture. L'IA tourne directement sur l'appareil et distingue les vrais visiteurs du vent, de la pluie et des ombres.", "Persona, volpe, capriolo, cane o auto. L'IA gira direttamente sull'apparecchio e distingue i veri visitatori da vento, pioggia e ombre.", "Persuna, vulp, chavriel, chaun u auto. L'intelligenza artifiziala lavura directamain sin l'apparat e distingua visitaders vers da vent, plievgia e sumbriva.", "Person, fox, deer, dog or car. The AI runs on the device itself and tells real visitors apart from wind, rain and shadows."),
     "KI auf dem Gerät": ("IA sur l'appareil", "IA sull'apparecchio", "IA sin l'apparat", "AI on the device"),
@@ -333,7 +333,17 @@ GV_CSS = r"""
 #gv{position:relative;z-index:2;box-sizing:border-box;max-width:620px;margin:28px auto 22px;padding:18px 18px 16px;border-radius:20px;
   border:1px solid rgba(255,255,255,.14);background:rgba(17,27,46,.92);color:#e9eef7;font:16px/1.45 system-ui,-apple-system,sans-serif}
 #gv *{box-sizing:border-box}
-#gv h2{margin:0 0 6px;font-size:21px;line-height:1.2;color:#eef3fa;letter-spacing:-.01em}
+#gv h2{margin:0;font-size:21px;line-height:1.2;color:#eef3fa;letter-spacing:-.01em}
+#gv .gv-hd{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:4px 0;border:0;background:none;color:inherit;
+  font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+#gv .gv-hd span:first-child{flex:1}
+#gv .gv-ar{flex:none;color:#f0a540;font-size:24px;line-height:1;transition:transform .25s ease}
+#gv .gv-hd[aria-expanded=true] .gv-ar{transform:rotate(180deg)}
+#gv .gv-bd{padding-top:6px}
+#gv .gv-bd[hidden]{display:none}
+#gv .gv-sw{display:inline-block;margin-top:10px}
+@media (prefers-reduced-motion:reduce){#gv .gv-ar{transition:none}}
+body.still #gv .gv-ar{transition:none}
 #gv p{margin:0 0 10px;color:#b9c6da;font-size:15px}
 #gv .gv-b{display:flex;gap:8px;margin:10px 0}
 #gv .gv-b button{flex:1;min-height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:#141d31;color:#e9eef7;
@@ -348,7 +358,7 @@ GV_CSS = r"""
 #gv .gv-go:disabled{opacity:.6;cursor:default}
 #gv .gv-n{min-height:1.3em;margin:8px 0 0;font-weight:600;color:#6fe3a0}
 #gv .gv-n.err{color:#ff9a8b}
-#gv .gv-p{font-size:12.5px;color:#8d9bb3;margin:10px 0 8px}
+#gv .gv-p{font-size:12.5px;color:#8d9bb3;margin:10px 0 0}
 #gv .gv-ch{font-size:12px;color:#8d9bb3;text-align:right;margin-top:3px}
 #gv button:focus-visible,#gv textarea:focus-visible,#gv a:focus-visible,#gv-top a:focus-visible{outline:3px solid #4fc6e0;outline-offset:2px}
 """
@@ -404,12 +414,14 @@ GV_JS = r"""
   var top = d.createElement("div"); top.id = "gv-top";
   top.innerHTML = '<b id="gv-tv"></b><a id="gv-ta"></a>'; top.querySelector("a").href = href;
   var box = d.createElement("section"); box.id = "gv"; box.setAttribute("aria-labelledby", "gv-h");
-  box.innerHTML = '<h2 id="gv-h"></h2><p id="gv-p"></p><div class="gv-b" role="group" aria-labelledby="gv-h">'
+  box.innerHTML = '<h2><button type="button" class="gv-hd" id="gv-hd" aria-expanded="false" aria-controls="gv-bd">'
+    + '<span id="gv-h"></span><span class="gv-ar" aria-hidden="true">▾</span></button></h2>'
+    + '<div class="gv-bd" id="gv-bd" hidden><p id="gv-p"></p><div class="gv-b" role="group" aria-labelledby="gv-h">'
     + '<button type="button" data-v="1" aria-pressed="false"><span></span><small></small></button>'
     + '<button type="button" data-v="2" aria-pressed="false"><span></span><small></small></button></div>'
     + '<label for="gv-c" id="gv-cl"></label><textarea id="gv-c" maxlength="' + MAXC + '"></textarea><div class="gv-ch" id="gv-ch"></div>'
     + '<button type="button" class="gv-go" id="gv-go"></button><p class="gv-n" id="gv-n" role="status" aria-live="polite"></p>'
-    + '<p class="gv-p" id="gv-pp"></p><a class="gv-sw" id="gv-sw"></a>';
+    + '<p class="gv-p" id="gv-pp"></p></div><a class="gv-sw" id="gv-sw"></a>';     // the switch stays outside the folded part
   box.querySelector("#gv-sw").href = href;
   var $ = function (id) { return d.getElementById(id); };
   function paint() {
@@ -433,6 +445,10 @@ GV_JS = r"""
     box.querySelectorAll(".gv-b button").forEach(function (b) { b.addEventListener("click", function () {
       choice = +b.dataset.v; box.querySelectorAll(".gv-b button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }); });
     $("gv-c").addEventListener("input", paint);
+    $("gv-hd").addEventListener("click", function () {        // closed by default (owner 13.12.2026): the whole line opens / closes
+      var open = $("gv-hd").getAttribute("aria-expanded") !== "true";
+      $("gv-hd").setAttribute("aria-expanded", String(open)); $("gv-bd").hidden = !open;
+    });
     $("gv-go").addEventListener("click", async function () {
       if (!choice) { note("pick", true); return; }
       var go = $("gv-go"); go.disabled = true;
@@ -511,6 +527,18 @@ def gv_add(v, c=""):
     return e
 
 
+def gv_uncomment(t):
+    """only the comment goes, the vote still counts (owner 13.12.2026) -> True if found"""
+    with _GV_LOCK:
+        lst = gv_load(); hit = False
+        for x in lst:
+            if x.get("t") == t and x.get("c"):
+                x["c"] = ""; hit = True
+        if hit:
+            _gv_save(lst)
+    return hit
+
+
 def gv_delete(t=None):
     with _GV_LOCK:
         lst = gv_load()
@@ -584,9 +612,9 @@ def _639zzzzea_routes(app, reply, body):                     # + 639zzzzea: the 
             if a == "standard" and str(d.get("v")) in ("1", "2"):
                 CFG["info_standard"] = int(d["v"]); save_settings()
                 log_event("sys", f"Guest page: guests see version {CFG['info_standard']} first")
-            elif a == "delete":
+            elif a == "uncomment":                           # 🗑 at a comment: only the comment, the vote still counts
                 try:
-                    gv_delete(float(d.get("t")))
+                    gv_uncomment(float(d.get("t")))
                 except (TypeError, ValueError):
                     return reply({"ok": False, "error": "bad"}, 400)
             elif a == "clear":
@@ -643,8 +671,8 @@ GV_TOOLS_JS = r"""
       const c = E("div", "gv-com"); c.style.cssText = "border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:start";
       const tx = E("div", ""); tx.append(E("div", "mut", new Date(m.t * 1000).toLocaleString() + " · " + t("Version " + m.v)));
       const p = E("div", "", m.c); p.style.whiteSpace = "pre-wrap"; p.style.overflowWrap = "anywhere"; tx.appendChild(p);
-      const del = E("button", "sec", "🗑"); del.type = "button"; del.title = del.ariaLabel = t("Delete this vote");
-      del.onclick = () => { if (confirm(t("Delete this vote?"))) gvSet({action: "delete", t: m.t}); };
+      const del = E("button", "sec", "🗑"); del.type = "button"; del.title = del.ariaLabel = t("Delete the comment");
+      del.onclick = () => { if (confirm(t("Delete this comment? The vote still counts."))) gvSet({action: "uncomment", t: m.t}); };
       c.append(tx, del); box.appendChild(c);
     });
     if (all) { const b = E("button", "sec", "🗑 " + t("Delete all votes")); b.type = "button"; b.id = "gv-clear"; b.style.marginTop = "8px";
@@ -690,8 +718,11 @@ _HX_GV = {
     "No votes yet.": ("Noch keine Stimmen.", "Pas encore de votes.", "Ancora nessun voto.", "Anc naginas vuschs."),
     "Comments": ("Kommentare", "Commentaires", "Commenti", "Commentaris"),
     "No comments yet.": ("Noch keine Kommentare.", "Pas encore de commentaires.", "Ancora nessun commento.", "Anc nagins commentaris."),
-    "Delete this vote": ("Diese Stimme löschen", "Supprimer ce vote", "Elimina questo voto", "Stizzar questa vusch"),
-    "Delete this vote?": ("Diese Stimme löschen?", "Supprimer ce vote ?", "Eliminare questo voto?", "Stizzar questa vusch?"),
+    "Delete the comment": ("Kommentar löschen", "Supprimer le commentaire", "Elimina il commento", "Stizzar il commentari"),
+    "Delete this comment? The vote still counts.": ("Diesen Kommentar löschen? Die Stimme zählt weiter.",
+                                                    "Supprimer ce commentaire ? Le vote compte toujours.",
+                                                    "Eliminare questo commento? Il voto conta ancora.",
+                                                    "Stizzar quest commentari? La vusch quinta vinavant."),
     "Delete all votes": ("Alle Stimmen löschen", "Supprimer tous les votes", "Elimina tutti i voti", "Stizzar tut las vuschs"),
     "Delete all votes?": ("Alle Stimmen und Kommentare löschen?", "Supprimer tous les votes et commentaires ?", "Eliminare tutti i voti e i commenti?",
                           "Stizzar tut las vuschs ed ils commentaris?"),
@@ -703,11 +734,11 @@ hx_register(_HX_GV)
 
 # ---- the manual: one point at the end of the chapter «System» (all five languages) ---------------------------------------------
 GV_HELP_HTML = r"""
-de|<li>👋 <b>Gästeseite in zwei Versionen (ab 4.81.0):</b> <code>/info/</code> zeigt Gästen ab Werk die neue Seite (Version 2, mit eigenen Beispielbildern, in fünf Sprachen); die bisherige Seite (Version 1, mit den Paketen und dem Anfrage-Formular) bleibt über einen kleinen Umschalter oben und unten erreichbar, direkt mit <code>/info/?v=1</code> bzw. <code>/info/?v=2</code>. Unten auf beiden Seiten fragt ein Kasten «Welche Version gefällt dir besser?» (Kommentar freiwillig, höchstens 500 Zeichen). Gespeichert werden nur Zeit, Wahl und Kommentar – nie Name oder IP-Adresse; höchstens 3 Stimmen pro Gerät und Stunde. Werkzeuge → «Produktseite für Gäste»: welche Version Gäste zuerst sehen, Zähler und Kommentare (nur der Administrator, einzeln oder alle löschbar). Eigene Fotos gibt es je Version getrennt (Mehr → Homepage → «Produktseite: Bilder», oben Version wählen).</li>
-en|<li>👋 <b>Guest page in two versions (from 4.81.0):</b> by default <code>/info/</code> shows guests the new page (version 2, with its own example pictures, in five languages); the previous page (version 1, with the packages and the enquiry form) stays reachable with a small switch at the top and bottom, directly with <code>/info/?v=1</code> or <code>/info/?v=2</code>. At the bottom of both pages a box asks «Which version do you like better?» (comment optional, at most 500 characters). Only the time, the choice and the comment are stored – never a name or an IP address; at most 3 votes per device and hour. Tools → «Product page for guests»: which version guests see first, counts and comments (administrator only, delete one or all). Own photos are kept separately per version (More → Homepage → «Product page: pictures», choose the version at the top).</li>
-fr|<li>👋 <b>Page des invités en deux versions (dès 4.81.0) :</b> par défaut, <code>/info/</code> montre aux invités la nouvelle page (version 2, avec ses propres images d'exemple, en cinq langues) ; l'ancienne page (version 1, avec les formules et le formulaire de demande) reste accessible par un petit lien en haut et en bas, directement avec <code>/info/?v=1</code> ou <code>/info/?v=2</code>. En bas des deux pages, un encadré demande «Quelle version préfères-tu ?» (commentaire facultatif, 500 caractères au maximum). Seuls l'heure, le choix et le commentaire sont enregistrés – jamais de nom ni d'adresse IP ; au maximum 3 votes par appareil et par heure. Outils → «Page produit pour les invités» : quelle version les invités voient d'abord, compteurs et commentaires (administrateur seulement, supprimables un par un ou tous). Les photos personnelles sont séparées par version (Plus → Page d'accueil → «Page produit : images», choisir la version en haut).</li>
-it|<li>👋 <b>Pagina per gli ospiti in due versioni (da 4.81.0):</b> di serie <code>/info/</code> mostra agli ospiti la nuova pagina (versione 2, con le sue immagini d'esempio, in cinque lingue); la pagina precedente (versione 1, con i pacchetti e il modulo di richiesta) resta raggiungibile con un piccolo link in alto e in basso, direttamente con <code>/info/?v=1</code> o <code>/info/?v=2</code>. In fondo a entrambe le pagine un riquadro chiede «Quale versione ti piace di più?» (commento facoltativo, al massimo 500 caratteri). Vengono salvati solo ora, scelta e commento – mai nome o indirizzo IP; al massimo 3 voti per dispositivo e ora. Strumenti → «Pagina prodotto per gli ospiti»: quale versione vedono prima gli ospiti, conteggi e commenti (solo l'amministratore, eliminabili singolarmente o tutti). Le foto proprie sono separate per versione (Altro → Homepage → «Pagina prodotto: immagini», scegliere la versione in alto).</li>
-rm|<li>👋 <b>Pagina per giasts en duas versiuns (a partir da 4.81.0):</b> sco standard mussa <code>/info/</code> als giasts la pagina nova (versiun 2, cun atgens maletgs d'exempel, en tschintg linguas); la pagina fin ussa (versiun 1, cun ils pachets ed il formular da dumonda) resta cuntanschibla cun in pitschen midader sisum e giudim, directamain cun <code>/info/?v=1</code> u <code>/info/?v=2</code>. Giudim sin omaduas paginas dumonda ina chascha «Tge versiun ta plascha meglier?» (commentari facultativ, maximalmain 500 caracters). Memorisà vegnan mo l'ura, la tscherna ed il commentari – mai in num u ina adressa IP; maximalmain 3 vuschs per apparat ed ura. Utensils → «Pagina da product per giasts»: tge versiun che giasts vesan l'emprim, dumbraders e commentaris (mo l'administratur, da stizzar singulamain u tuts). Atgnas fotografias èn separadas per versiun (Dapli → Pagina d'entrada → «Pagina da product: maletgs», tscherner sisum la versiun).</li>
+de|<li>👋 <b>Gästeseite in zwei Versionen (ab 4.81.0):</b> <code>/info/</code> zeigt Gästen ab Werk die neue Seite (Version 2, mit eigenen Beispielbildern, in fünf Sprachen); die bisherige Seite (Version 1, mit den Paketen und dem Anfrage-Formular) bleibt über einen kleinen Umschalter oben und unten erreichbar, direkt mit <code>/info/?v=1</code> bzw. <code>/info/?v=2</code>. Unten auf beiden Seiten fragt ein Kasten «Welche Version gefällt dir besser?» (ab Werk zugeklappt, die Zeile antippen; Kommentar freiwillig, höchstens 500 Zeichen). Gespeichert werden nur Zeit, Wahl und Kommentar – nie Name oder IP-Adresse; höchstens 3 Stimmen pro Gerät und Stunde. Werkzeuge → «Produktseite für Gäste»: welche Version Gäste zuerst sehen, Zähler und Kommentare (nur der Administrator; 🗑 löscht nur den Kommentar, die Stimme zählt weiter; «Alle Stimmen löschen»). Eigene Fotos gibt es je Version getrennt (Mehr → Homepage → «Produktseite: Bilder», oben Version wählen).</li>
+en|<li>👋 <b>Guest page in two versions (from 4.81.0):</b> by default <code>/info/</code> shows guests the new page (version 2, with its own example pictures, in five languages); the previous page (version 1, with the packages and the enquiry form) stays reachable with a small switch at the top and bottom, directly with <code>/info/?v=1</code> or <code>/info/?v=2</code>. At the bottom of both pages a box asks «Which version do you like better?» (closed by default, tap the line; comment optional, at most 500 characters). Only the time, the choice and the comment are stored – never a name or an IP address; at most 3 votes per device and hour. Tools → «Product page for guests»: which version guests see first, counts and comments (administrator only; 🗑 deletes only the comment, the vote still counts; «Delete all votes»). Own photos are kept separately per version (More → Homepage → «Product page: pictures», choose the version at the top).</li>
+fr|<li>👋 <b>Page des invités en deux versions (dès 4.81.0) :</b> par défaut, <code>/info/</code> montre aux invités la nouvelle page (version 2, avec ses propres images d'exemple, en cinq langues) ; l'ancienne page (version 1, avec les formules et le formulaire de demande) reste accessible par un petit lien en haut et en bas, directement avec <code>/info/?v=1</code> ou <code>/info/?v=2</code>. En bas des deux pages, un encadré demande «Quelle version préfères-tu ?» (replié par défaut, toucher la ligne ; commentaire facultatif, 500 caractères au maximum). Seuls l'heure, le choix et le commentaire sont enregistrés – jamais de nom ni d'adresse IP ; au maximum 3 votes par appareil et par heure. Outils → «Page produit pour les invités» : quelle version les invités voient d'abord, compteurs et commentaires (administrateur seulement ; 🗑 supprime seulement le commentaire, le vote compte toujours ; «Supprimer tous les votes»). Les photos personnelles sont séparées par version (Plus → Page d'accueil → «Page produit : images», choisir la version en haut).</li>
+it|<li>👋 <b>Pagina per gli ospiti in due versioni (da 4.81.0):</b> di serie <code>/info/</code> mostra agli ospiti la nuova pagina (versione 2, con le sue immagini d'esempio, in cinque lingue); la pagina precedente (versione 1, con i pacchetti e il modulo di richiesta) resta raggiungibile con un piccolo link in alto e in basso, direttamente con <code>/info/?v=1</code> o <code>/info/?v=2</code>. In fondo a entrambe le pagine un riquadro chiede «Quale versione ti piace di più?» (chiuso di serie, toccare la riga; commento facoltativo, al massimo 500 caratteri). Vengono salvati solo ora, scelta e commento – mai nome o indirizzo IP; al massimo 3 voti per dispositivo e ora. Strumenti → «Pagina prodotto per gli ospiti»: quale versione vedono prima gli ospiti, conteggi e commenti (solo l'amministratore; 🗑 elimina solo il commento, il voto conta ancora; «Elimina tutti i voti»). Le foto proprie sono separate per versione (Altro → Homepage → «Pagina prodotto: immagini», scegliere la versione in alto).</li>
+rm|<li>👋 <b>Pagina per giasts en duas versiuns (a partir da 4.81.0):</b> sco standard mussa <code>/info/</code> als giasts la pagina nova (versiun 2, cun atgens maletgs d'exempel, en tschintg linguas); la pagina fin ussa (versiun 1, cun ils pachets ed il formular da dumonda) resta cuntanschibla cun in pitschen midader sisum e giudim, directamain cun <code>/info/?v=1</code> u <code>/info/?v=2</code>. Giudim sin omaduas paginas dumonda ina chascha «Tge versiun ta plascha meglier?» (sco standard serrada, tutgar la lingia; commentari facultativ, maximalmain 500 caracters). Memorisà vegnan mo l'ura, la tscherna ed il commentari – mai in num u ina adressa IP; maximalmain 3 vuschs per apparat ed ura. Utensils → «Pagina da product per giasts»: tge versiun che giasts vesan l'emprim, dumbraders e commentaris (mo l'administratur; 🗑 stizza mo il commentari, la vusch quinta vinavant; «Stizzar tut las vuschs»). Atgnas fotografias èn separadas per versiun (Dapli → Pagina d'entrada → «Pagina da product: maletgs», tscherner sisum la versiun).</li>
 """
 
 
@@ -750,7 +781,8 @@ def produktseite_abstimmung_selftest():
             h2 = info_html(); h1 = info_html(1)
             assert "window.MW2TX=" in h2 and 'id="lng2"' in h2 and "__VER__" not in h2 and "var VER = 2" in h2, "v2 with languages and vote"
             assert "window.MW2TX=" not in h1 and "var VER = 1" in h1 and 'id="ask"' in h1, "v1 with vote, without the dictionary"
-            assert 'href="/info/?v=1#pakete"' in h2 and "data-mw-exit" in h2 and "data-mw-exit" in h1, "packages link to v1, ✕ on both"
+            assert 'aria-expanded="false"' in h2 and '<div class="gv-bd" id="gv-bd" hidden>' in h2, "vote box closed by default"
+            assert "ausser dem, was du freiwillig bei der Abstimmung angibst" in h2 and 'href="/info/?v=1#pakete"' in h2 and "data-mw-exit" in h2 and "data-mw-exit" in h1, "packages link to v1, ✕ on both"
             CFG["info_standard"] = 1; assert "var VER = 1" in info_html(), "standard 1"
             assert "var VER = 2" in info_html(2), "?v=2"
             for k in PB_SLOTS:
@@ -762,6 +794,7 @@ def produktseite_abstimmung_selftest():
         gv_add(1, ""); gv_add(1, "gut")
         s = gv_state(); assert s["counts"] == {"1": 2, "2": 1} and s["total"] == 3 and len(s["comments"]) == 2
         raw = open(gv_path(), encoding="utf-8").read(); assert "127.0.0.1" not in raw and "ip" not in raw, "no IP stored"
+        assert gv_uncomment(e["t"]) and gv_state()["counts"]["2"] == 1 and len(gv_state()["comments"]) == 1, "only the comment goes"
         gv_delete(e["t"]); assert gv_state()["counts"]["2"] == 0
         gv_delete(None); assert gv_state()["total"] == 0
         _GV_RATE.clear(); now = time.time()

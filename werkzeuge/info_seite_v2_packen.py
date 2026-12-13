@@ -58,6 +58,9 @@ PATCHES = [
     ("egg('🌌 Nordlicht entdeckt!',true)", "egg(T2('🌌 Nordlicht entdeckt!'),true)"),
     ("egg(`🌙 ${S.moon.length} von 5`)", "egg(T2('🌙 {n} von 5',{n:S.moon.length}))"),
     ('<a href="/info/">Pakete, Preise und Anfrage →</a>', '<a href="/info/?v=1#pakete">Pakete, Preise und Anfrage →</a>'),
+    # owner 13.12.2026: the vote stores what guests give freely
+    ("<br>Diese Seite sammelt nichts über dich.</footer>",
+     "<br>Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP).</footer>"),
 ]
 # T2 for a page without MoveEye (opened as a file): German
 T2_FALLBACK = ("<script>/* MoveEye guest page v2: T2 = the dictionary of MoveEye (639zzzzea); without it German */"

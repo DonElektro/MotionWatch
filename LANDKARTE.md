@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1883 Zeilen
+### `000_kopf_aenderungen.py` · 1884 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2326,7 +2326,7 @@ Daten: Produktseite für Gäste (/info/).
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/gaesteseite_v2_test.py`
 
-### `620a_daten_produktseite_v2.py` · 12855 Zeilen
+### `620a_daten_produktseite_v2.py` · 12856 Zeilen
 Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer 13.12.2026).
 - Einstieg (Kopf): INFO2_HTML_GZ (gzip + base64; gelesen von info_html(2), Teil 620; Wörterbuch, Abstimmung und Umschalter: 639zzzzea)
 - Entscheide (Kopf): Zwei Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; v2 mit den neuen Bildern fest als Vorlage (Besitzer 13.12.2026)
@@ -3505,11 +3505,11 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/produktbilder_test.py` · Selbsttest `produktbilder_selftest`
 
-### `639zzzzea_produktseite_abstimmung.py` · 782 Zeilen
+### `639zzzzea_produktseite_abstimmung.py` · 815 Zeilen
 Gästeseite in zwei Versionen (Besitzer 13.12.2026) – /info/ zeigt ab Werk die neue Seite (v2, Teil 620a), die bisherige (v1, Teil 620) über einen kleinen Umschalter; Sprachen der v2 (de, fr, it, rm, en); Abstimmung «Welche Version gefällt dir besser?» mit freiwilligem Kommentar; Ergebnis und Standard-Version nur für den Administrator (Werkzeuge → Produktseite für Gäste).
 - Einstieg (Kopf): _if_639zzzzea() (INFO_FILTERS, 620: Wörterbuch + Umschalter + Abstimmung in beide Seiten), _639zzzzea_routes() (ROUTE_HOOKS: /info/vote (POST, öffentlich wie /info/), /api/info_versionen (GET/POST, nur Administrator)), _pf_639zzzzea() (PAGE_FILTERS: Karte in Werkzeuge → «Produktseite für Gäste»), gv_add(), gv_state(), INFO2_TX (Deutsch → fr, it, rm, en), INFO2_I18N_JS, GV_JS
 - Entscheide (Kopf): Beide Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; Abstimmung mit freiwilligem Kommentar, nie IP oder Namen speichern (nur Zeit, Wahl, Kommentar), Ergebnis nur für den Administrator; später nur noch eine Seite – jetzt nichts entfernen (Besitzer 13.12.2026)
-- Funktionen: `gv_path`, `gv_load`, `_gv_save`, `gv_clean`, `gv_rate_ok`, `gv_add`, `gv_delete`, `gv_state`, `info2_tx_json`, `_if_639zzzzea`, `gv_admin`, `_639zzzzea_routes`, `_pf_639zzzzea`, `_help_gv`, `produktseite_abstimmung_selftest`
+- Funktionen: `gv_path`, `gv_load`, `_gv_save`, `gv_clean`, `gv_rate_ok`, `gv_add`, `gv_uncomment`, `gv_delete`, `gv_state`, `info2_tx_json`, `_if_639zzzzea`, `gv_admin`, `_639zzzzea_routes`, `_pf_639zzzzea`, `_help_gv`, `produktseite_abstimmung_selftest`
 - Routen: `/info/vote (POST)`, `/api/info_versionen (POST)`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzea_routes`, `PAGE_FILTERS` ← `_pf_639zzzzea`
 - nutzt: 620_daten_produktseite (info_html, info_ver); 639zzzze_produktbilder (pbild_default)

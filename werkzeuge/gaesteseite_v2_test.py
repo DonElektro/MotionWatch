@@ -8,10 +8,10 @@ MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein B
     (/info/bild2/…), nie auf v1; «Zurück zum Beispiel».
   * Abstimmung: /info/vote ohne Anmeldung (v1 / v2 + Kommentar), falsche Wahl → 400, ab der 4. Stimme pro Gerät → 429; gespeichert
     nur Zeit, Wahl, Kommentar (keine IP); Ergebnis nur für den Administrator (Gast «Nur ansehen» → 403, ohne Anmeldung → 401),
-    die Gästeseite zeigt nie einen Kommentar; einzeln und alle löschen.
+    die Gästeseite zeigt nie einen Kommentar; 🗑 löscht nur den Kommentar (die Stimme zählt weiter), «alle löschen».
   * --browser (Playwright, Handy 390 × 844 und PC 1280 × 900): v2 ohne JS-Fehler und ohne waagrechte Bildlaufleiste, «✕» da,
     5 Sprachen (Überschriften, Fenster «Technik», «Alle Funktionen», kein deutscher Text übrig), Umschalter v2 → v1 → v2,
-    Abstimmung im Browser, die Karte in Werkzeuge zeigt Zähler und Kommentar. --bilder ORDNER: Bildschirmfotos als JPG.
+    Abstimmung zugeklappt → aufklappen → abstimmen (bleibt offen), die Karte in Werkzeuge zeigt Zähler und Kommentar. --bilder ORDNER: Bildschirmfotos als JPG.
 
   python3 werkzeuge/gaesteseite_v2_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
@@ -101,7 +101,7 @@ def browser(base, out, req):
                     return out.slice(0, 5); }""", L)
                 ok(h2 == H2_WAS[L] and not left and pg.evaluate("document.documentElement.lang") == L,
                    "%s: Sprache %s – Überschrift «%s», kein deutscher Text übrig %s" % (dev, L, h2, left))
-                ok(pg.locator("#gv-h").inner_text().strip() == GV_H[L], "%s: Abstimmung auf %s" % (dev, L))
+                ok(pg.locator("#gv-h").text_content().strip() == GV_H[L], "%s: Abstimmung (Kopfzeile) auf %s" % (dev, L))
                 if dev == "handy" or L in ("de", "rm"):
                     pg.locator('.tile[data-t="technik"]').scroll_into_view_if_needed(); pg.locator('.tile[data-t="technik"]').click()
                     pg.wait_for_selector("#sh.open"); pg.wait_for_timeout(350)
@@ -120,15 +120,30 @@ def browser(base, out, req):
             ok("v=1" in pg.url and pg.locator("#ask").count() == 1 and pg.locator("#gv").count() == 1, "%s: Umschalter → v1 (Formular, Abstimmung)" % dev)
             src1 = pg.evaluate("(document.getElementById('img-day')||{}).currentSrc||''")[:200]
             ok(src1 and src1 != src2, "%s: v1 zeigt ihre bisherigen Bilder (andere als v2)" % dev)
-            pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300); shot(pg, "v1_%s_abstimmung" % dev)
+            pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+            ok(pg.locator("#gv-bd").is_hidden() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "false" and pg.locator("#gv-sw").is_visible(),
+               "%s: v1 – Abstimmung ab Werk zugeklappt, Umschalt-Link sichtbar" % dev)
+            shot(pg, "v1_%s_abstimmung_zu" % dev)
+            pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
+            ok(pg.locator("#gv-bd").is_visible() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "true", "%s: v1 – Kopfzeile klappt auf" % dev)
+            shot(pg, "v1_%s_abstimmung" % dev)
             pg.locator("#gv-ta").click(); pg.wait_for_load_state(); pg.wait_for_timeout(800)
             ok("v=2" in pg.url and pg.locator("#lng2").count() == 1, "%s: Umschalter → zurück zu v2" % dev)
             ok(pg.locator('.more a[href="/info/?v=1#pakete"]').count() == 1, "%s: «Pakete, Preise und Anfrage» zeigt auf v1" % dev)
+            pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+            ok(pg.locator("#gv-bd").is_hidden() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "false"
+               and pg.locator("#gv-sw").is_visible() and pg.locator("#gv-h").is_visible(), "%s: v2 – Abstimmung ab Werk zugeklappt (nur Kopfzeile + Umschalt-Link)" % dev)
+            shot(pg, "v2_%s_abstimmung_zu" % dev)
+            pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
+            ok(pg.locator("#gv-bd").is_visible() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "true", "%s: v2 – Kopfzeile klappt auf" % dev)
+            pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
+            ok(pg.locator("#gv-bd").is_hidden(), "%s: v2 – und wieder zu" % dev)
             if dev == "handy":
-                pg.locator("#gv").scroll_into_view_if_needed()
+                pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
                 pg.locator('#gv .gv-b button[data-v="2"]').click()
                 pg.fill("#gv-c", "Browser-Kommentar v2 gefällt"); pg.locator("#gv-go").click(); pg.wait_for_timeout(800)
-                ok("Danke" in pg.locator("#gv-n").inner_text(), "%s: Abstimmung im Browser angekommen (%s)" % (dev, pg.locator("#gv-n").inner_text()))
+                ok("Danke" in pg.locator("#gv-n").inner_text() and pg.locator("#gv-bd").is_visible(),
+                   "%s: Abstimmung im Browser angekommen, Kasten bleibt offen (%s)" % (dev, pg.locator("#gv-n").inner_text()))
                 shot(pg, "v2_%s_abstimmung" % dev)
             ok(not errs, "%s: keine JS-Fehler %s" % (dev, errs[:3]))
             ctx.close()
@@ -245,10 +260,15 @@ def main():
         ok(s.get("standard") == 2 and "var VER = 2" in req("/info/", auth=False)[2].decode(), "Standard zurück auf v2")
         set_ = json.load(open(os.path.join(cfg, "motionwatch_settings.json")))
         ok(set_.get("cfg", {}).get("info_standard") == 2, "Standard gespeichert")
-        t = (js(req("/api/info_versionen")).get("comments") or [{}])[0].get("t")
+        s0 = js(req("/api/info_versionen")); t = (s0.get("comments") or [{}])[0].get("t")
+        ok(t is not None, "ein Kommentar zum Löschen da")
         if t:
-            n0 = js(req("/api/info_versionen"))["total"]
-            ok(js(req("/api/info_versionen", json.dumps({"action": "delete", "t": t}).encode())).get("total") == n0 - 1, "eine Stimme löschen")
+            s1 = js(req("/api/info_versionen", json.dumps({"action": "uncomment", "t": t}).encode()))
+            ok(s1.get("total") == s0["total"] and s1.get("counts") == s0["counts"] and len(s1.get("comments", [])) == len(s0["comments"]) - 1,
+               "🗑 löscht nur den Kommentar, die Stimme zählt weiter")
+        ok(req("/api/info_versionen", json.dumps({"action": "uncomment", "t": t or 1}).encode(), user="gast", pw="gast-pw-123")[0] == 403,
+           "Gast kann keinen Kommentar löschen")
+        ok("ausser dem, was du freiwillig bei der Abstimmung angibst" in req("/info/", auth=False)[2].decode(), "Fusszeile v2 nennt die Abstimmung")
         ok(js(req("/api/info_versionen", json.dumps({"action": "clear"}).encode())).get("total") == 0, "alle Stimmen löschen")
         log = open(os.path.join(cfg, "motionwatch.log"), errors="replace").read() if os.path.isfile(os.path.join(cfg, "motionwatch.log")) else ""
         ok("schöner" not in log and "Browser-Kommentar" not in log, "kein Kommentar im Protokoll")
