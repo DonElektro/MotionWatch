@@ -15,7 +15,9 @@ extends Node
 ## hardware/gehaeuse/bau.json). Die Welt rechnet nur, solange das Fenster offen ist.
 ## /control {"action": "werkstatt", "do": open | close | info | explode (value) | xray (on) | inner (on) | v52 (on) | v53 (on) |
 ##           pick (id) | step (n, 0 = frei) | next | prev | view (yaw, pitch, dist) | real_case (on) | tab (name) |
-##           variant (gehaeuse | akku | mover, value) | done (id, on) | fertig (pkg) | order (pkg)}
+##           variant (gehaeuse | akku | mover, value) | done (id, on) | fertig (pkg) | order (pkg) |
+##           unterlagen (id: pinout | strom | einrichtung | ssd, "" = schliessen)}
+## Unterlagen (real-werkstatt-unterlagen, 13.12.2026): werkstatt_unterlagen.gd – Knöpfe oben in Verkabeln / Software / Wartung.
 ## «Fertig kaufen» (Besitzer 01.11.2026): ein schmaler Hinweis oben im Fenster (wie MoveEye /build, Teil 639zj; Texte und
 ## Pakete aus ui_gemeinsam.json «fertig»): Paket Basis / Komplett / Autark wählen, «Fertig bestellen (Anfrage)» schliesst
 ## «Bauen» und öffnet die Rückmeldung (feedback.gd open_order) mit Art «Bestellung fertiges Gerät» und dem Paket.
@@ -28,6 +30,7 @@ const DRUCK_ALPHA := 0.16
 const FH = preload("res://scripts/fehler_hilfe.gd")
 const EINZEL = preload("res://scripts/werkstatt_einzel.gd")   # Einzelteil-Vorschau, Druckplatten (real-einzelteil-vorschau)
 const V6 = preload("res://scripts/werkstatt_v6.gd")            # Gehäuse v6 Beta neben 5.4 (mw-werkstatt-v6-beta, wie MoveEye 639wd)
+const WU = preload("res://scripts/werkstatt_unterlagen.gd")    # Unterlagen: Pin-Belegung, Stromlaufplan, Offen, Einrichtung, SSD (wie MoveEye 639we)
 const TABS := [["uebersicht", "Übersicht"], ["teile", "Teile"], ["einkauf", "Einkauf"], ["drucken", "Drucken"], ["montage", "Montage"],
 		["verkabeln", "Verkabeln"], ["software", "Software"], ["inbetrieb", "Inbetriebnahme"], ["fehler", "Fehlersuche"], ["wartung", "Wartung"]]
 const MEIN_PFAD := "user://bau_mein.json"
@@ -73,6 +76,7 @@ var last_order := {}               # tests: what «Fertig bestellen (Anfrage)» 
 var einzel = null                  # werkstatt_einzel.gd: single part view, print plates
 var min_dist := 0.12               # zoom limit (smaller for a single small part)
 var v6 = null                      # werkstatt_v6.gd: case v6 beta (own model, own lists, download of the Beta ZIP)
+var wu = null                      # werkstatt_unterlagen.gd: documents in Verkabeln / Software / Wartung (real-werkstatt-unterlagen)
 var bench_y := 0.0                 # the height of the work bench for 5.x (v6 is higher)
 
 
@@ -88,6 +92,7 @@ func _ready() -> void:
 	einzel = EINZEL.new(self)
 	v6 = V6.new(self)
 	v6.on = _v6_ab_werk()
+	wu = WU.new(self)
 
 
 func _v6_ab_werk() -> bool:
@@ -116,6 +121,8 @@ func open() -> void:
 
 
 func close() -> void:
+	if wu != null:
+		wu.close()
 	if is_open():
 		win.queue_free()
 	win = null
@@ -624,7 +631,10 @@ func _on_input(ev: InputEvent) -> void:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	if is_open() and e is InputEventKey and e.pressed and (e as InputEventKey).keycode == KEY_ESCAPE:
-		close()
+		if wu != null and wu.is_open():              # Esc: first the open document / picture (like ✕ in MoveEye: one step back)
+			wu.close()
+		else:
+			close()
 		get_viewport().set_input_as_handled()
 
 
@@ -1284,6 +1294,7 @@ func _page() -> void:
 				_lbl(pv, "•  " + T.t(str(hh)))
 		"verkabeln":
 			pv.add_child(UI.heading(T.t("Verkabeln")))
+			wu.buttons(pv, "verkabeln")                  # real-werkstatt-unterlagen: «Pin-Belegung», «Stromlaufplan», then «Offen»
 			_lbl(pv, T.t("Pins und Kanäle stammen aus dem Code von MoveEye und aus der Doku. Unklares ist markiert."), UI.MUT)
 			_lbl(pv, T.t("Tippe ein Modul an: seine Verbindungen leuchten."), UI.MUT)
 			pv.add_child(_plan())
@@ -1305,6 +1316,7 @@ func _page() -> void:
 				_marks(v, c)
 		"software":
 			pv.add_child(UI.heading(T.t("Software")))
+			wu.buttons(pv, "software")                   # «Einrichtung Raspberry Pi»
 			var sw: Array = DATA.BAU.get("software", [])
 			for i in range(sw.size()):
 				var s: Dictionary = sw[i]
@@ -1364,6 +1376,7 @@ func _page() -> void:
 				v.add_child(hb)
 		"wartung":
 			pv.add_child(UI.heading(T.t("Was verschleisst und wann prüfen")))
+			wu.buttons(pv, "wartung")                    # «SSD statt Speicherkarte»
 			for w in DATA.BAU.get("wartung", []):
 				if not _ok(w.get("wenn")):
 					continue
@@ -1522,6 +1535,12 @@ func control(d: Dictionary) -> Dictionary:
 			_paint()
 		"tab":                                        # real-bauen: one of the tabs (uebersicht … wartung)
 			set_tab(str(d.get("name", "uebersicht")))
+		"unterlagen":                                 # real-werkstatt-unterlagen: open a picture / document (id), "" = close
+			var uid := str(d.get("id", ""))
+			if uid == "":
+				wu.close()
+			else:
+				wu.open(uid)
 		"variant":
 			set_variant(str(d.get("group", "gehaeuse")), str(d.get("value", "")))
 		"case":                                       # mw-werkstatt-v6-beta: v5 (5.4, standard) | v6 (beta, untested)
@@ -1550,4 +1569,5 @@ func info() -> Dictionary:
 			"fertig": {"shown": is_open() and _w.has("fertig") and is_instance_valid(_w["fertig"]), "pkg": fertig_pkg,
 				"text": str((_w["fertig_text"] as Label).text) if is_open() and _w.has("fertig_text") and is_instance_valid(_w["fertig_text"]) else "",
 				"button": str((_w["fertig_btn"] as Button).text) if is_open() and _w.has("fertig_btn") and is_instance_valid(_w["fertig_btn"]) else ""},
-			"last_order": last_order, "einzel": einzel.info() if einzel != null else {}, "v6": v6.info() if v6 != null else {}}
+			"last_order": last_order, "einzel": einzel.info() if einzel != null else {}, "v6": v6.info() if v6 != null else {},
+			"unterlagen": wu.info() if wu != null else {}}

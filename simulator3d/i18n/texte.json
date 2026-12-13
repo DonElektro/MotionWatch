@@ -14911,6 +14911,12 @@
   "it": "Questa avventura arriva con una prossima versione.",
   "rm": "Questa aventura vegn cun ina proxima versiun."
  },
+ "Dieses Dokument gibt es nur auf Deutsch.": {
+  "en": "This document is only available in German.",
+  "fr": "Ce document n'existe qu'en allemand.",
+  "it": "Questo documento è disponibile solo in tedesco.",
+  "rm": "Quest document è mo disponibel per tudestg."
+ },
  "Diesmal lässt niemand jemanden zurück.": {
   "en": "This time nobody leaves anybody behind.",
   "fr": "Cette fois, personne n'abandonne personne.",
@@ -18144,6 +18150,12 @@
   "fr": "L'emporter et retourner au chemin",
   "it": "Metterla via e tornare al sentiero",
   "rm": "Pachetar e turnar a la senda"
+ },
+ "Einpassen": {
+  "en": "Fit",
+  "fr": "Ajuster",
+  "it": "Adatta",
+  "rm": "Adattar"
  },
  "Einrollen und rollen": {
   "en": "Curl up and roll",
@@ -31239,12 +31251,6 @@
   "it": "Testa",
   "rm": "Chau"
  },
- "Kopfteile": {
-  "en": "Head parts",
-  "fr": "Tête",
-  "it": "Testa",
-  "rm": "Chau"
- },
  "Kopf %d° gedreht": {
   "en": "Head turned %d°",
   "fr": "Tête tournée de %d°",
@@ -31340,6 +31346,12 @@
   "fr": "Caméra de tête : pose %s · gain %.1f× · lumière %s",
   "it": "Telecamera della testa: esposizione %s · guadagno %.1f× · luce %s",
   "rm": "Camera dal chau: exposiziun %s · amplificaziun %.1f× · glisch %s"
+ },
+ "Kopfteile": {
+  "en": "Head parts",
+  "fr": "Tête",
+  "it": "Testa",
+  "rm": "Chau"
  },
  "Kopie der alten Einstellungen:": {
   "en": "Copy of the old settings:",
@@ -39167,6 +39179,12 @@
   "it": "non ancora sbloccato",
   "rm": "anc betg liberà"
  },
+ "Noch nicht geklärt – vor dem Löten prüfen:": {
+  "en": "Not yet clarified – check before soldering:",
+  "fr": "Pas encore clarifié – à vérifier avant de souder :",
+  "it": "Non ancora chiarito – verificare prima di saldare:",
+  "rm": "Anc betg sclerì – controllar avant che lotar:"
+ },
  "noch nicht gemessen": {
   "en": "not measured yet",
   "fr": "pas encore mesuré",
@@ -39892,6 +39910,12 @@
   "fr": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω",
   "it": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω",
   "rm": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω"
+ },
+ "Offen": {
+  "en": "Still open",
+  "fr": "En suspens",
+  "it": "In sospeso",
+  "rm": "Anc avert"
  },
  "offen": {
   "en": "open",
@@ -51937,6 +51961,12 @@
   "it": "Cablaggio",
   "rm": "Cablar"
  },
+ "Verkleinern": {
+  "en": "Zoom out",
+  "fr": "Réduire",
+  "it": "Riduci",
+  "rm": "Empitschnir"
+ },
  "Verlassen": {
   "en": "Leave",
   "fr": "Quitter",
@@ -56135,6 +56165,12 @@
   "fr": "Glisser = tourner · glisser à droite = déplacer · molette = zoom · cliquer une pièce = qu'est-ce que c'est ?",
   "it": "Trascinare = ruotare · trascinare col destro = spostare · rotella = zoom · clic su un pezzo = cos'è?",
   "rm": "Trair = rotar · trair a dretga = spustar · rodella = zoom · cliccar ina part = tge è quai?"
+ },
+ "Ziehen = verschieben · zwei Finger / Rad = zoomen · Doppeltipp = Zoom": {
+  "en": "Drag = move · two fingers / wheel = zoom · double tap = zoom",
+  "fr": "Glisser = déplacer · deux doigts / molette = zoom · double tap = zoom",
+  "it": "Trascina = sposta · due dita / rotella = zoom · doppio tocco = zoom",
+  "rm": "Trair = spustar · dus dets / rodella = zoom · tip dubel = zoom"
  },
  "Ziehen zum Verschieben · Doppelklick: zurück an den Platz": {
   "en": "Drag to move · double click: back to its place",

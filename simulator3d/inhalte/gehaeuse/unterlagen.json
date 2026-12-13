@@ -1,0 +1,102 @@
+{
+ "_hinweis": "Erzeugt von werkzeuge/werkstatt_unterlagen.py – nicht von Hand ändern (Quelle: hardware/gehaeuse/Dokumente/Verkabelung, docs/, bau.json). Gelesen von scripts/werkstatt_unterlagen.gd; gleiche Daten wie MoveEye Teil 639ve.",
+ "bilder": {
+  "pinout": {
+   "datei": "unterlagen_pinout.jpg",
+   "h": 1560,
+   "ic": "📌",
+   "quelle": "hardware/gehaeuse/Dokumente/Verkabelung/MoveEye_Pinout_Pi5.jpg",
+   "reiter": "verkabeln",
+   "sha256": "734e30b30f82ccc1d1f94a0059f00bc261a87d64c8ba6fb067de371653822658",
+   "titel": {
+    "de": "Pin-Belegung (Pi 5)",
+    "en": "Pin assignment (Pi 5)",
+    "fr": "Brochage (Pi 5)",
+    "it": "Piedinatura (Pi 5)",
+    "rm": "Occupaziun dals pins (Pi 5)"
+   },
+   "w": 795
+  },
+  "strom": {
+   "datei": "unterlagen_strom.jpg",
+   "h": 1177,
+   "ic": "⚡",
+   "quelle": "hardware/gehaeuse/Dokumente/Verkabelung/MoveEye_Stromlaufplan.jpg",
+   "reiter": "verkabeln",
+   "sha256": "088ab4ad34b70ec8844fa6b0c689622cd882e9e8afe22818ee9b64cc69307c96",
+   "titel": {
+    "de": "Stromlaufplan",
+    "en": "Circuit diagram",
+    "fr": "Schéma électrique",
+    "it": "Schema elettrico",
+    "rm": "Schema electric"
+   },
+   "w": 823
+  }
+ },
+ "doks": {
+  "einrichtung": {
+   "bb": "[font_size=22][b]Einrichtung auf dem Raspberry Pi 5 (MoveEye 2.98)[/b][/font_size]\n\nFür einen frischen Raspberry Pi 5 mit [b]Raspberry Pi OS Bookworm (64 Bit)[/b]. Am einfachsten mit dem Einrichtungs-Skript (Abschnitt 1); was es tut, steht in den Abschnitten 2–6 – so geht es auch von Hand.\n\n[font_size=18][b]1. Mit dem Skript (empfohlen)[/b][/font_size]\n\nAuf dem Pi im Terminal (als normaler Benutzer, [b]ohne[/b] [code]sudo[/code] davor – das Skript fragt selbst nach dem Passwort):\n\n[bgcolor=#0f141b][color=#d6e2ee][code]git clone https://github.com/DonElektro/MotionWatch.git\ncd MotionWatch\nbash werkzeuge/einrichten.sh --trocken     # zuerst nur ansehen, was es tun würde (ändert nichts)\nbash werkzeuge/einrichten.sh               # einrichten[/code][/color][/bgcolor]\n\nOhne [code]git[/code]: nur die Datei [code]werkzeuge/einrichten.sh[/code] herunterladen und mit [code]bash einrichten.sh[/code] starten – sie holt die neuste MoveEye-Version selbst von GitHub (Prüfsumme aus [code]versions.json[/code]).\n\nDas Skript\n\n1. installiert die Pakete (Abschnitt 2),\n2. schaltet I2C, SPI und die Kamera ein (Abschnitt 3; die [code]config.txt[/code] wird vorher gesichert),\n3. legt MoveEye in den Ordner [code]~/MoveEye[/code],\n4. gibt die Berechtigungen ([code]--allow-wifi[/code]) und richtet den Autostart als Dienst ein ([code]--install-service[/code]),\n5. fragt, ob [b]Tailscale[/b] (Fernzugriff) dazu soll,\n6. lädt das KI-Modell (SSD, etwa 70 MB, von OpenCV geprüft) und – falls veröffentlicht – das eigene MoveEye-Modell (sha256 aus dem Manifest),\n7. macht den Selbsttest und zeigt eine kurze Zusammenfassung (✓ / !) mit der Adresse der Webseite,\n8. fragt [b]vor[/b] einem nötigen Neustart.\n\nMehrmals laufen lassen schadet nicht: was schon da ist, wird übersprungen; gelöscht wird nichts. Optionen: [code]--ja[/code] (keine Rückfragen: kein Tailscale, kein Neustart), [code]--tailscale[/code], [code]--ordner ORDNER[/code], [code]--datei DATEI.py[/code].\n\n[font_size=18][b]2. Pakete (von Hand)[/b][/font_size]\n\nBookworm erlaubt [code]pip install[/code] nur in einer venv – darum alles aus den System-Paketen:\n\n[bgcolor=#0f141b][color=#d6e2ee][code]sudo apt update\nsudo apt install python3-numpy python3-opencv python3-pil python3-pil.imagetk python3-tk python3-flask python3-psutil \\\n  python3-cryptography python3-gpiozero python3-picamera2 python3-smbus python3-spidev i2c-tools ffmpeg alsa-utils \\\n  openssl bluez pulseaudio-utils curl espeak-ng[/code][/color][/bgcolor]\n\n[b]OpenCV bleibt bei 4.x:[/b] [code]python3-opencv[/code] aus Raspberry Pi OS ist 4.x. Wer OpenCV mit pip installiert (venv, PC), nimmt [code]pip install \"opencv-python-headless>=4.8,<5\"[/code] – OpenCV 5 hat keinen TensorFlow-Import mehr und kann das KI-Modell (SSD) nicht lesen (MoveEye meldet dann «OpenCV 5.x cannot read this model»).\n\n[code]espeak-ng[/code] braucht die [b]Piper-Stimme[/b] (natürliche Ansagen, ab 3.62.0) für die Lautschrift. Die Laufzeit [code]onnxruntime[/code] (pip, MIT, etwa 15 MB) und die Stimme selbst (etwa 60 MB, feste Prüfsumme) lädt MoveEye auf Knopfdruck: Einstellungen → Licht & Ton → Lautsprecher → «Piper installieren» / «Stimme laden». Ohne Internet beim Einrichten spricht die alte Stimme. Dieselbe Laufzeit braucht [b]«🌿 Bestimmen»[/b] im Digitalen Rucksack (Arten auf Fotos, BioCLIP, ganz auf dem Pi): das Modell (etwa 350 MB, feste Prüfsumme, Release [code]bioclip-3[/code]) lädt MoveEye beim ersten «Bestimmen» nach einer Rückfrage.\n\nWärmebildkamera Thermal-90: im Waveshare-Wiki [code]Thermal_Camera_Hat.zip[/code] laden, entpacken, im Ordner [code]pysenxor-master[/code] [code]pip install --break-system-packages -e ./[/code] (oder in einer venv mit [code]--system-site-packages[/code]). Bluetooth-Lautsprecher und Tracker-Suche brauchen zusätzlich [code]bleak[/code] (gleich installieren wie pysenxor).\n\n[font_size=18][b]3. I2C, SPI und Kamera[/b][/font_size]\n\n[code]sudo raspi-config[/code] → Interface Options → I2C und SPI einschalten. Dann [code]sudo nano /boot/firmware/config.txt[/code] und am [b]Ende unter [code][lb]all[rb][/code][/b] (nicht unter [code][lb]cm4[rb][/code] / [code][lb]cm5[rb][/code]!) eintragen:\n\n[bgcolor=#0f141b][color=#d6e2ee][code][lb]all[rb]\ndtparam=spi=on\ndtparam=i2c_arm=on\ndtoverlay=spi0-0cs\ncamera_auto_detect=1[/code][/color][/bgcolor]\n\nSpeichern (Strg+O), schliessen (Strg+X), neu starten. Prüfen: [code]ls /dev/spidev* /dev/i2c*[/code], [code]sudo i2cdetect -y 1[/code] (erwartet: 40 = Thermal-90, 41 = PCA9685 nach der Lötbrücke A0, 36 = Geekworm X1206 (ältere Geräte: 2d = UPS HAT (E), 42 bei den älteren UPS HATs A / B / C mit INA219); falls verbaut: 44 = INA219 Solar, 68 = MPU-6050, 76 oder 77 = BME280) und [code]rpicam-hello --list-cameras[/code] (Camera Module 3 NoIR).\n\n[font_size=18][b]4. Berechtigungen und Autostart[/b][/font_size]\n\n[bgcolor=#0f141b][color=#d6e2ee][code]sudo python3 webcam_bewegung_X_Y_Z.py --allow-wifi          # WLAN / eigenes WLAN, Uhr, Ausschalten, Hardware-Watchdog\nsudo python3 webcam_bewegung_X_Y_Z.py --install-service     # Dienst «motionwatch»: startet beim Einschalten ohne Bildschirm[/code][/color][/bgcolor]\n\n[code]--allow-wifi[/code] nach grösseren Updates noch einmal auszuführen schadet nicht. Den Autostart kann man auch auf der Webseite ein- und ausschalten (Einstellungen). Neue Versionen übernimmt der Dienst von selbst: er startet den kleinen Starter [code]moveeye_start.py[/code] im Programm-Ordner, der die aktuelle Version startet ([code]moveeye_start.json[/code]) – nach einem Update kommt so auch nach dem nächsten Einschalten die neue Version. Ein älterer Dienst wird beim ersten Update einmal umgestellt (mit [code]sudo -n[/code]; geht das nicht, zeigt MoveEye den Befehl [code]sudo python3 … --install-service[/code]). Zustand: [code]systemctl status motionwatch[/code], Protokoll: [code]journalctl -u motionwatch -f[/code].\n\n[font_size=18][b]5. Starten von Hand[/b][/font_size]\n\n[bgcolor=#0f141b][color=#d6e2ee][code]python3 webcam_bewegung_X_Y_Z.py                       # Fenster + Webseite (Port 5000)\npython3 webcam_bewegung_X_Y_Z.py --headless            # nur Webseite (ohne Bildschirm)\npython3 webcam_bewegung_X_Y_Z.py --self-test .         # Selbsttest (im Ordner mit versions.json: auch die Signaturen)\npython3 webcam_bewegung_X_Y_Z.py --help                # alle Optionen[/code][/color][/bgcolor]\n\nWebseite: [code]http://<IP-des-Pi>:5000/[/code], im eigenen WLAN des Pi [code]http://10.42.0.1:5000/[/code]. Beim ersten Öffnen fragt die Seite nach einem [b]Web-Passwort[/b] – unbedingt festlegen. Sichere Seite (Sprechen über den Lautsprecher): Port 5001 mit [code]https://[/code]. Die Seite hat sechs Reiter: [b]Live · Schutz · Verlauf · Einstellungen · Simulator · Mehr[/b]; der Zustand heisst [b]Aus / Wachsam / Voll[/b].\n\nEinstellungen, Protokoll, Aufnahmen und Zertifikat liegen in [code]~/.config/motionwatch/[/code] und bleiben bei neuen Versionen erhalten. KI-Modelle: [code]~/.config/motionwatch/models/[/code]. Eigene Töne (.wav / .mp3): [code]~/.config/motionwatch/sounds/[/code].\n\n[font_size=18][b]6. KI-Modell[/b][/font_size]\n\nOhne KI-Modell meldet MoveEye nur Bewegung. Laden: im Selbstcheck oder unter Einstellungen → KI-Erkennung «KI-Modell herunterladen» (SSD MobileNet V2, etwa 70 MB). Das [b]eigene MoveEye-Modell[/b] (auf GitHub trainiert, siehe [code]ki_training/README.md[/code]): «Eigenes Modell herunterladen» – MoveEye nimmt es nur, wenn die sha256 stimmt. Wie gut die KI echte Bilder erkennt, misst GitHub mit dem Echtbild-Prüfsatz ([code]ki_training/pruefsatz/LIESMICH.md[/code]).\n\n[font_size=18][b]7. Updates[/b][/font_size]\n\nUnter Einstellungen → Updates als Quelle eintragen (falls noch leer):\n\n[bgcolor=#0f141b][color=#d6e2ee][code]https://raw.githubusercontent.com/DonElektro/MotionWatch/main/versions.json[/code][/color][/bgcolor]\n\nMoveEye installiert [b]nur signierte[/b] Versionen. Ohne Internet: die .py-Datei und [code]versions.json[/code] auf einen USB-Stick kopieren und als Quelle den Ordner eintragen, z. B. [code]/media/<benutzer>/STICK[/code].\n\n[font_size=18][b]8. Fernzugriff mit Tailscale[/b][/font_size]\n\n[bgcolor=#0f141b][color=#d6e2ee][code]curl -fsSL https://tailscale.com/install.sh | sh      # oder: bash werkzeuge/einrichten.sh --tailscale\nsudo tailscale up            # Link öffnen, mit demselben Konto anmelden wie auf dem Handy\ntailscale ip -4              # Adresse 100.x.y.z[/code][/color][/bgcolor]\n\nAuf dem Handy die Tailscale-App einschalten und [code]http://100.x.y.z:5000[/code] öffnen. MoveEye zeigt die Tailscale-Adresse und oben «🌐 Fern: Gerät», solange jemand von aussen zuschaut. Als App-Symbol speichern (Safari: Teilen → Zum Home-Bildschirm).\n\n[font_size=18][b]9. Noch nicht auf echter Hardware geprüft[/b][/font_size]\n\nDas Skript ist auf einem PC im Trockenlauf geprüft ([code]bash -n[/code], [code]--trocken[/code]), noch nicht auf einem echten Pi 5. Ebenso noch offen: Thermal-90 (pysenxor), Servos, Lautsprecher, Licht, Mikrofon, Akku-Anzeige.",
+   "ic": "📘",
+   "quelle": "docs/Einrichtung_Raspberry_Pi.md",
+   "reiter": "software",
+   "titel": {
+    "de": "Einrichtung Raspberry Pi",
+    "en": "Setting up the Raspberry Pi",
+    "fr": "Installation du Raspberry Pi",
+    "it": "Configurazione del Raspberry Pi",
+    "rm": "Installaziun dal Raspberry Pi"
+   }
+  },
+  "ssd": {
+   "bb": "[font_size=22][b]MoveEye – SSD statt Speicherkarte (Raspberry Pi 5)[/b][/font_size]\n\nEine Speicherkarte nutzt sich durch das ständige Schreiben von Aufnahmen ab. Bei Stromausfällen kann sie ausserdem beschädigt werden. Eine SSD hält deutlich länger und ist schneller.\n\n[font_size=18][b]Variante A – nur die Aufnahmen auf SSD / USB (einfach, ab Version 2.48.0)[/b][/font_size]\n\n1. SSD anschliessen:\n    •  über einen [b]USB-SSD-Stick[/b] oder ein USB-Gehäuse mit SSD (am blauen USB-3-Anschluss),\n    •  oder über ein [b]M.2-HAT[/b] (z. B. «Raspberry Pi M.2 HAT+») mit einer NVMe-SSD.\n2. Raspberry Pi OS hängt das Laufwerk meist von selbst unter [code]/media/<benutzer>/<name>[/code] ein.\n3. In MoveEye: [b]Einstellungen → Aufnahme → «Aufnahmen speichern auf»[/b] das Laufwerk wählen. Die bisherigen Aufnahmen werden hinüber verschoben.\n4. Fehlt das Laufwerk bei einem Start, nimmt MoveEye vorübergehend wieder die Speicherkarte. Die 🩺 Selbstdiagnose zeigt das rot an.\n\nDas System selbst bleibt auf der Speicherkarte. Weil darauf aber fast nur noch gelesen wird, hält sie viel länger.\n\n[font_size=18][b]Variante B – ganzer Pi von der SSD (am robustesten)[/b][/font_size]\n\n1. M.2-HAT+ mit NVMe-SSD einbauen (Anleitung des HATs befolgen).\n2. Auf dem Pi: [b]Zubehör → SD Card Copier[/b] öffnen. Von der Speicherkarte auf die SSD kopieren.\n3. Startreihenfolge auf NVMe stellen: [code]sudo raspi-config[/code] → [i]Advanced Options[/i] → [i]Boot Order[/i] → [i]NVMe/USB Boot[/i].\n4. Ausschalten, Speicherkarte herausnehmen, einschalten. Der Pi startet von der SSD.\n\n[font_size=18][b]Einkaufstipp (ca. Preise, Stand 2026)[/b][/font_size]\n\n[table=2][cell][b]Teil[/b][/cell][cell][b]ca. Preis[/b][/cell][cell]Raspberry Pi M.2 HAT+[/cell][cell]15 Fr.[/cell][cell]NVMe-SSD 256 GB (2230 oder 2242)[/cell][cell]25–35 Fr.[/cell][cell]oder: USB-3-SSD-Stick 128–256 GB[/cell][cell]25–40 Fr.[/cell][/table]\n\nHinweis: Die SSD braucht zusätzlich Strom. Mit SSD ist ein Netzteil mit [b]5 V / 5 A[/b] erst recht wichtig.",
+   "ic": "💾",
+   "quelle": "docs/SSD_am_Pi5.md",
+   "reiter": "wartung",
+   "titel": {
+    "de": "SSD statt Speicherkarte",
+    "en": "SSD instead of memory card",
+    "fr": "SSD au lieu de la carte mémoire",
+    "it": "SSD invece della scheda di memoria",
+    "rm": "SSD empè da la carta da memoria"
+   }
+  }
+ },
+ "offen": [
+  {
+   "id": "lampen",
+   "pins": {
+    "de": "5 V über Vorwiderstand 2 W",
+    "en": "5 V through a series resistor 2 W",
+    "fr": "5 V par une résistance série 2 W",
+    "it": "5 V tramite resistenza in serie 2 W",
+    "rm": "5 V tras ina resistenza en seria 2 W"
+   },
+   "text": {
+    "de": "Wert der Vorwiderstände noch offen (je nach LED)",
+    "en": "value of the series resistors still open (depends on the LED)",
+    "fr": "valeur des résistances encore ouverte (selon la LED)",
+    "it": "valore delle resistenze ancora aperto (dipende dal LED)",
+    "rm": "valur da las resistenzas anc averta (tenor LED)"
+   }
+  },
+  {
+   "id": "therm",
+   "pins": {
+    "de": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (Kabel MX1.25 10-polig)",
+    "en": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (cable MX1.25 10-pin)",
+    "fr": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (câble MX1.25 10 broches)",
+    "it": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (cavo MX1.25 10 pin)",
+    "rm": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (cabel MX1.25 10 pols)"
+   },
+   "text": {
+    "de": "genaue Belegung des 10-poligen Kabels: Waveshare-Wiki, nicht mit dem echten Modul geprüft",
+    "en": "exact pinout of the 10-pin cable: Waveshare wiki, not checked with the real module",
+    "fr": "brochage exact du câble 10 broches : wiki Waveshare, non vérifié avec le vrai module",
+    "it": "piedinatura esatta del cavo a 10 pin: wiki Waveshare, non verificata col modulo vero",
+    "rm": "occupaziun exacta dal cabel cun 10 pols: wiki Waveshare, betg verifitgà cun il modul vair"
+   }
+  }
+ ],
+ "quelle_sha256": "b62700b106bf0b09fb9097fb3fb9ef0fd0f06cafe00410faf7d419b78472096e"
+}
