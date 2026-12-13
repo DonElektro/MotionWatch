@@ -299,10 +299,10 @@ def wu_datei(name, timeout=60):
             with urllib.request.urlopen(_upd_request(WU_RAW["url"] + quote(m["quelle"])), timeout=timeout) as r:
                 b_ = r.read(m["groesse"] + 1)
         except Exception as ex:
-            log_event("Spezialteile: %s not fetched (%s)" % (name, ex))
+            log_event("sys", "Spezialteile: %s not fetched (%s)" % (name, ex))
             return None
         if not ok(b_):
-            log_event("Spezialteile: %s from GitHub does not fit the pin – thrown away" % name)
+            log_event("sys", "Spezialteile: %s from GitHub does not fit the pin – thrown away" % name)
             return None
         cp = os.path.join(geh_cache_dir(), "spezialteile", name)
         try:

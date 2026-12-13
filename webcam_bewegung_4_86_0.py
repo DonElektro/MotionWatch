@@ -287,7 +287,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_86_0.zip"
-ZD_SHA256 = "44afa96477d83cad5d68151b7403dafd5e6e34537ea6c11a5cef5805f6921cd7"
+ZD_SHA256 = "ddb981068c8082c86d2e9dca89697bf66eb02212a11127f8a27bff14d3c396d5"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
