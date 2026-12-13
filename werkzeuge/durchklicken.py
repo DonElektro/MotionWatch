@@ -59,6 +59,7 @@ PRUEF_JS = r"""(G) => {
     const t = (e.textContent || "").trim(), l = (e.getAttribute("aria-label") || e.getAttribute("title") || "");
     if (!(xre.test(t) || (lre.test(l) && t.length <= 2))) return;
     if (e.querySelector("button, a, [role=button]")) return;                            // the innermost only
+    if (G.x_nicht_zaehlen && e.matches(G.x_nicht_zaehlen)) return;                      // (closes a hint box, not the view)
     if (e.parentElement && e.parentElement.closest("button, a, [role=button]") && e.tagName !== "BUTTON" && e.tagName !== "A") return;
     const r = e.getBoundingClientRect();
     if (Math.max(r.width, r.height) < G.x_min_px || r.top > H * G.x_oben_anteil || r.bottom < 0) return;
@@ -66,6 +67,8 @@ PRUEF_JS = r"""(G) => {
     if (hit && !(hit === e || e.contains(hit) || hit.contains(e))) return;            // covered (e.g. by an open window)
     out.xs.push(name(e)); });
   // «‹ Zurück» / «‹ Mehr» at the top counts like an × where there is none (Kurzregel: «× oder ‹ Zurück»)
+  // the head of MoveEye with its tabs is visible: there is a way out without × (like a tab page)
+  out.appkopf = [...document.querySelectorAll("header nav.nav")].some(vis);
   out.zurueck = [...document.querySelectorAll("a, button")].filter(e => vis(e) && /^‹\s*\S/.test((e.textContent || "").trim())
     && e.getBoundingClientRect().top < H * G.x_oben_anteil).length;
   // (b) content: pictures and headings (for the comparison without / with the hull)
@@ -165,7 +168,7 @@ class Rundgang:
             if r["baender"]:
                 self.fund("WARNUNG", pg, geraet, modus, seite, "(d) leeres Band %s px hoch" % ", ".join(map(str, r["baender"][:3])))
         xs = r["xs"] + (xs_huelle or [])
-        if len(xs) > 1 or (not xs and not reiter and not r.get("zurueck")):
+        if len(xs) > 1 or (not xs and not reiter and not r.get("zurueck") and not r.get("appkopf")):
             self.fund("FEHLER", pg, geraet, modus, seite, "(e) %d sichtbare × %s" % (len(xs), ", ".join(xs[:4])))
         if vergleich is not None:                             # (b) visible without the hull, hidden with it
             sichtbar_vorher = {x["k"] for x in vergleich if x["v"] and not x["gewollt"]}

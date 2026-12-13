@@ -1,6 +1,6 @@
 {
  "_info": "Grenzwerte für werkzeuge/durchklicken.py (Besitzer 13.12.2026: «am Anfang die Grenzwerte eher etwas grosszügig wählen und nach den ersten Messungen nachjustieren»). Warnungen blockieren nie, Fehler schon. Nachjustieren: hier, mit Datum und Grund in _verlauf.",
- "_verlauf": ["13.12.2026: erste, grosszügige Werte (noch ohne Messung)"],
+ "_verlauf": ["13.12.2026: erste, grosszügige Werte (noch ohne Messung)", "13.12.2026 nach dem ersten Rundgang über 46 Seiten: (e) Tipp-Kasten-× zählt nicht, 0 × mit sichtbarem MoveEye-Kopf erlaubt; (f) /api/time, /api/gps im Testmodus gesperrt"],
 
  "_a": "(a) Fenster wiederholt nur den Kartentext: Anteil der Wörter des Fensters, die schon auf der Karte stehen (0..1). Ab diesem Wert und bei höchstens so vielen neuen Wörtern: Warnung.",
  "fenster_gleich_anteil": 0.85,
@@ -23,6 +23,8 @@
 
  "_e": "(e) genau ein sichtbares × je Ansicht (in der Hülle zählt das × der Hülle). Auf den Reiter-Seiten von MoveEye (Live, Schutz, Verlauf, Einstellungen, Mehr …) ist 0 erlaubt, 2+ nie. Ein × = Text ×/✕/✖/X oder aria-label/title «Schliessen/Close», mind. so gross, im oberen Teil des Bildschirms.",
  "x_min_px": 16,
+ "_e2": "zählt nicht als ×: schliesst nur einen Tipp-Kasten (.g2-ttx «Tipps & Tricks»). 0 × ist auch erlaubt, wenn der Kopf von MoveEye mit den Reitern sichtbar ist (13.12.2026 nach dem ersten Rundgang).",
+ "x_nicht_zaehlen": ".g2-ttx",
  "x_oben_anteil": 0.35,
 
  "_f": "(f) JavaScript-Fehler (pageerror, console.error) = Fehler; Meldungen mit diesen Wörtern zählen nicht.",
