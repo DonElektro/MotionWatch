@@ -30,7 +30,7 @@ nichts wird danach noch versucht, kein Befehl hängt an einem anderen (keine She
   13. CI des Signier-Commits auf main beobachten: blockiert das Release nicht mehr (schon gepusht), aber Rot wird LAUT
       gemeldet (Exit 4)
   14. «Zuletzt veröffentlicht: MoveEye … · Sim … · Gehäuse …»
-MoveEye «Stufe 1» (vorstufe.json nennt APP_VERSION, CLAUDE.md «Release in zwei Stufen»): ohne Signieren, nur nach main.
+MoveEye «Stufe 1» (vorstufe.json nennt APP_VERSION, docs/regeln/Testen_CI.md «Release in zwei Stufen»): ohne Signieren, nur nach main.
 
 Weitere Schalter: --spur auto|mw|sim|geh|keine (Standard auto; muss zur Erkennung passen), --mehrere-spuren (zwei Spuren in einem
 Lauf, nie MoveEye + Sim), --nicht-beobachten (Schritt 13 nur anzeigen), --ohne-sim-pakete (Assets von sim-X.Y.Z gibt es schon).
