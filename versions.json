@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-12 22:03",
+ "generated": "2026-12-13 01:07",
  "versions": [
   {
-   "version": "4.78.1",
-   "file": "webcam_bewegung_4_78_1.py",
+   "version": "4.78.2",
+   "file": "webcam_bewegung_4_78_2.py",
    "url": "",
-   "sha256": "49755c24b88831047e12a36b9bc828f70adf78247d322d4bf7f4b5a72ca92c00",
-   "date": "2026-12-12 22:03",
-   "notes": "Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig",
-   "size": 3998270,
-   "sig": "fb6f4cf0da8a80b244f38efc6d37ef098b59627717f06cb0c6aca9e8374b09515fa22cdbd00ab72f66b6b948d74d21b4abc5c5c6bcb35acea2486b37b8dedf02",
+   "sha256": "e16d1d066b9cdac7187cfd99fd35782daeb0e2143ae99d45bb25810fab68a3e1",
+   "date": "2026-12-13 01:07",
+   "notes": "Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun zählt jede Nachricht der App als Gruss · Gehäuse 6.3.2: Pinout und Stromlaufplan des Pi 5 in den Bau-Unterlagen",
+   "size": 3998283,
+   "sig": "61b07e5841029fdefbfb99490e38c52e817c138896d9421ce3181c94518db87f94abcc240d1cce338f2eaee5b9ea9e6ed5064f2e5b9276d4d0a33d2110119607",
    "data": {
-    "file": "moveeye_daten_4_78_1.zip",
+    "file": "moveeye_daten_4_78_2.zip",
     "url": "",
-    "sha256": "4499885e10b3e031186d9925554996329d360c4f402e193e186843e133b837aa",
-    "size": 21888206,
-    "sig": "b898e56d468c713582a4db8083cfcd1185eb271c2294195c78c71a6583cf4986983da32b3d04d3f7ae73eadeae0ea71804ae800555431c6e2519529660a2970f"
+    "sha256": "c513dcc97b432b4c1d12b5a4cc3537d9a569543323926260bb0a02d0f5a0d7d2",
+    "size": 21889168,
+    "sig": "2c370b2fe47238b7735116c398d13eac227643b8a771f17f336772cbb88b2eb556662d45f49101686d933a6fdba2be2b89229d333de4c53b83856d32f33e3a03"
    }
   },
   {

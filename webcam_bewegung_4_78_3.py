@@ -23,6 +23,10 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.78.3: Akku-Einstellungen: Zellen-Text je Modell, bis 6000 mAh, X1206-Pins geschützt, Hinweis wenn die Akku-Platine nicht
+    antwortet
+  * 4.78.2: Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun
+    zählt jede Nachricht der App als Gruss · Gehäuse 6.3.2: Pinout und Stromlaufplan des Pi 5 in den Bau-Unterlagen
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
@@ -64,10 +68,6 @@ Features
   * 4.59.0: Claude im Chat: ganzer Rucksack lesbar, Schreiben nach Rückfrage
   * 4.58.0: Push: Nachrichten nach Themen sortiert (Alarm, Info, Gerät, Claude)
   * 4.56.0: Chat: Knöpfe aufgeräumt, Bereich einklappbar, Profile
-  * 4.54.0: Roboter: neues Gesicht (bewegliche Brauen und Lider, 13 Gefühle, Claude wählt das Gefühl, weiche Übergänge,
-    Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden
-  * 4.53.0: Gehäuse v6: «Bauen» und Bausatz bieten nur noch v6 an (5.4 bleibt als Daten im Repository), Einkauf v6 als eine
-    vollständige Liste je Paket (Basis / Komplett / Autark) mit Gesamtpreis, runder Lautsprecher Ø 40 mm
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -76,10 +76,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_78_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_78_3.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_78_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_78_1.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_78_3.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_78_3.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -126,7 +126,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.78.1"
+APP_VERSION = "4.78.3"
 
 
 def default_data_dir():
@@ -278,8 +278,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_78_1.zip"
-ZD_SHA256 = "4499885e10b3e031186d9925554996329d360c4f402e193e186843e133b837aa"
+ZD_FILE = "moveeye_daten_4_78_3.zip"
+ZD_SHA256 = "105337a60ee1a6ed53affe52393be835f17f1907ff1a2c3d9b60836fbb0834d2"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -8789,12 +8789,99 @@ def cell_pct(v):
 	return 100
 
 
+
+
+
+
+UPS_READ_ERR = {"e": "", "x12": "", "ina": "", "x12_txt": ""}
+UPS_BOARD = {"e": ("UPS HAT (E)", "0x2D"), "x12": ("Geekworm X1206", "0x36"), "ina": ("UPS HAT (A/B/C)", None)}
+UPS_WHY_TEXT = {
+	"no_bus": "I2C is switched off (no /dev/i2c-1): switch it on in «sudo raspi-config» → Interface Options → I2C, then restart the Pi.",
+	"perm": "No right to use /dev/i2c-1: the user of MoveEye must be in the group «i2c» (sudo adduser $USER i2c), then restart the Pi.",
+	"busy": "Another driver holds this address (a line «dtoverlay=…» in /boot/firmware/config.txt?) – remove it, then restart the Pi.",
+	"noans": "Board seated properly (spring contacts)? Cells the right way round, charge briefly? Restart the Pi.",
+	"implausible": "Another chip answers at this address – check the chosen model.",
+}
+
+
+def ups_i2c_why(e, opening):
+	""
+	n=getattr(e,"errno",None)
+	if n in(13,1):
+		return "perm"
+	if opening and n in(2,19,6):
+		return "no_bus"
+	if n==16:
+		return "busy"
+	return "noans"
+
+
+def ups_i2c_scan(bus):
+	"""
+"""
+	import fcntl
+	try:
+		fd=os.open(f"/dev/i2c-{bus}",os.O_RDWR)
+	except OSError as e:
+		return str(e)[:100]
+	out=[]
+	try:
+		for a in range(0x08,0x78):
+			try:
+				fcntl.ioctl(fd,I2C_SLAVE,a)
+			except OSError as e:
+				if getattr(e,"errno",None)==16:
+					out.append(f"0x{a:02X} (UU)")
+				continue
+			try:
+				os.read(fd,1)
+				out.append(f"0x{a:02X}")
+			except OSError:
+				pass
+	finally:
+		os.close(fd)
+	return out
+
+
+def ups_err_text(err, lang=None):
+	""
+	if not err:
+		return ""
+	f=err.get("found")
+	return(f"{err.get('board')} {tr('does not answer on I2C', lang)} {err.get('addr')} – "
+			+tr(UPS_WHY_TEXT.get(err.get("why"))or UPS_WHY_TEXT["noans"],lang)
+			+(""if f is None else " "+tr("Found on the bus:",lang)+" "+(f or tr("nothing",lang))))
+
+
+def ups_cell_kind(model=None, batt=None):
+	""
+	m=model or CFG.get("ups_model")or "auto"
+	if m=="auto":
+		b=batt if batt is not None else(STATE.get("battery")or{})
+		m=b.get("model")if b.get("src")=="ups"else ""
+	return{"e":"21700","x12":"21700","ina":"18650"}.get(m,"")
+
+
+def ups_addr_shown(cfg=None, batt=None):
+	"""
+"""
+	c=cfg or CFG
+	m=c.get("ups_model")or "auto"
+	if m=="ina":
+		return True
+	if m!="auto":
+		return False
+	b=batt if batt is not None else(STATE.get("battery")or{})
+	return not(b.get("src")=="ups"and b.get("model")in("e","x12"))and not UPS_X12.get("seen")
+
+
 def ups_read(addr, bus=1):
 	""
 	import fcntl
 	try:
 		fd=os.open(f"/dev/i2c-{bus}",os.O_RDWR)
-	except OSError:
+	except OSError as e:
+		UPS_READ_ERR["ina"]=ups_i2c_why(e,True)
 		return None
 	try:
 		fcntl.ioctl(fd,I2C_SLAVE,addr)
@@ -8807,9 +8894,12 @@ def ups_read(addr, bus=1):
 		volt=(bus_raw>>3)*0.004
 		amps=sh*0.00001/0.1
 		if not(2.0<=volt<=9.5):
+			UPS_READ_ERR["ina"]="implausible"
 			return None
+		UPS_READ_ERR["ina"]=""
 		return volt,(-amps if CFG["ups_invert"]else amps)
-	except OSError:
+	except OSError as e:
+		UPS_READ_ERR["ina"]=ups_i2c_why(e,False)
 		return None
 	finally:
 		os.close(fd)
@@ -8823,13 +8913,15 @@ def ups_read_e(addr=0x2D, bus=1):
 	import fcntl
 	try:
 		fd=os.open(f"/dev/i2c-{bus}",os.O_RDWR)
-	except OSError:
+	except OSError as e:
+		UPS_READ_ERR["e"]=ups_i2c_why(e,True)
 		return None
 	try:
 		fcntl.ioctl(fd,I2C_SLAVE,addr)
 		def blk(reg,n):
 			os.write(fd,bytes([reg]));return os.read(fd,n)
 		u=lambda b,i:b[i]|(b[i+1]<<8)
+		UPS_READ_ERR["e"]="implausible"
 		if blk(0x00,1)[0]!=0x0A:
 			return None
 		st=blk(0x02,1)[0];vb=blk(0x10,6);bt=blk(0x20,12);cl=blk(0x30,8)
@@ -8840,8 +8932,10 @@ def ups_read_e(addr=0x2D, bus=1):
 			 "pct":u(bt,4),"mah":u(bt,6),"min_left":u(bt,8),"min_full":u(bt,10),"cells":[u(cl,i)/1000.0 for i in(0,2,4,6)]}
 		if not(6.0<=r["v"]<=17.6)or r["pct"]>100:
 			return None
+		UPS_READ_ERR["e"]=""
 		return r
-	except(OSError,IndexError):
+	except(OSError,IndexError)as e:
+		UPS_READ_ERR["e"]=ups_i2c_why(e,False)
 		return None
 	finally:
 		os.close(fd)
@@ -8867,7 +8961,8 @@ def ups_read_x12(addr=0x36, bus=1, gpio=True):
 	import fcntl
 	try:
 		fd=os.open(f"/dev/i2c-{bus}",os.O_RDWR)
-	except OSError:
+	except OSError as e:
+		UPS_READ_ERR["x12"]=ups_i2c_why(e,True);UPS_READ_ERR["x12_txt"]=str(e)[:120]
 		return None
 	try:
 		fcntl.ioctl(fd,I2C_SLAVE,addr)
@@ -8876,11 +8971,14 @@ def ups_read_x12(addr=0x36, bus=1, gpio=True):
 			return(b[0]<<8)|b[1]
 		v=(reg(0x02)>>4)*0.00125;soc=reg(0x04)/256.0
 		if not(2.5<=v<=4.45)or soc>102:
+			UPS_READ_ERR["x12"]="implausible";UPS_READ_ERR["x12_txt"]=f"{v:.3f} V, {soc:.1f} %"
 			return None
-	except(OSError,IndexError):
+	except(OSError,IndexError)as e:
+		UPS_READ_ERR["x12"]=ups_i2c_why(e,False);UPS_READ_ERR["x12_txt"]=str(e)[:120]
 		return None
 	finally:
 		os.close(fd)
+	UPS_READ_ERR["x12"]=UPS_READ_ERR["x12_txt"]=""
 	return{"v":v,"pct":int(min(100,round(soc))),"pld":ups_x12_gpio(6)if gpio else None,"chg":ups_x12_gpio(16)if gpio else None}
 
 
@@ -8964,8 +9062,26 @@ class BatteryMonitor:
 			r=ups_read(addr)
 		if r is None:
 			self._ups_miss=getattr(self,"_ups_miss",0)+1
+			self._ups_err=None
+			if model in UPS_BOARD:
+				nm,ad=UPS_BOARD[model]
+				why=UPS_READ_ERR.get(model)or "noans"
+				self._ups_err={"board":nm,"addr":ad or str(CFG["ups_addr"]),"why":why,"hint":UPS_WHY_TEXT.get(why,UPS_WHY_TEXT["noans"]),
+								 "detail":UPS_READ_ERR.get("x12_txt","")if model=="x12"else ""}
+				if why=="noans":
+					if time.time()-getattr(self,"_ups_scan_t",0)>300:
+						self._ups_scan_t=time.time()
+						try:
+							sc=ups_i2c_scan(1)
+							self._ups_found=", ".join(sc)if isinstance(sc,list)else None
+						except Exception:
+							self._ups_found=None
+					self._ups_err["found"]=getattr(self,"_ups_found",None)
+				if getattr(self,"_ups_err_logged",None)!=(model,self._ups_err["why"]):
+					self._ups_err_logged=(model,self._ups_err["why"])
+					log_event("sys",ups_err_text(self._ups_err,"en")+(f" ({self._ups_err['detail']})"if self._ups_err["detail"]else ""))
 			return self._ups_miss<3 and getattr(self,"_ups_seen",False)
-		self._ups_miss=0
+		self._ups_miss=0;self._ups_err=None;self._ups_err_logged=None
 		if not getattr(self,"_ups_seen",False):
 			self._ups_seen=True;log_event("sys",f"UPS HAT found (I2C {CFG['ups_addr']}): battery {r[0]:.2f} V")
 		volt,amps=r
@@ -8983,6 +9099,7 @@ class BatteryMonitor:
 
 	def ups_e(self,r):
 		""
+		self._ups_err=self._ups_err_logged=None
 		if not getattr(self,"_ups_seen",False):
 			self._ups_seen=True
 			log_event("sys",f"UPS HAT (E) found (I2C 0x2D): battery {r['v']:.2f} V, {r['pct']} %, cells "+" / ".join(f"{c:.2f}"for c in r["cells"])+" V")
@@ -9010,9 +9127,14 @@ class BatteryMonitor:
 		"""
 """
 		UPS_X12["seen"]=True
+		self._ups_err=self._ups_err_logged=None
 		if not getattr(self,"_ups_seen",False):
 			self._ups_seen=True
 			log_event("sys",f"Geekworm X1206 found (0x36): cell {r['v']:.2f} V, {r['pct']} %, PLD {r['pld']}")
+			try:
+				x12_pins_fix("found on I2C 0x36")
+			except NameError:
+				pass
 		self._ups_miss=0
 		v,pct,pld,chg=r["v"],r["pct"],r["pld"],r["chg"]
 		on_batt=pld==0
@@ -9079,9 +9201,10 @@ class BatteryMonitor:
 			return
 		if CFG["ups_on"]and self.ups_tick():
 			return
+		uerr=getattr(self,"_ups_err",None)if CFG["ups_on"]else None
 		cap_wh=float(CFG["batt_mah"])*3.7/1000.0*0.85
 		if cap_wh<=0:
-			STATE["battery"]={"on":False}
+			STATE["battery"]={"on":False,"ups_err":uerr}if uerr else{"on":False}
 			return
 		p,src=self.watts();self.hist.append(p)
 		if CFG["batt_full_t"]:
@@ -9095,6 +9218,8 @@ class BatteryMonitor:
 		hours=None if left is None else left/max(0.5,avg)
 		STATE["battery"]={"on":True,"watts":round(avg,1),"use_w":round(avg,1),"src":src,"pct":pct,
 							"hours":None if hours is None else round(hours,1),"since":CFG["batt_full_t"],"cap_wh":round(cap_wh,1)}
+		if uerr:
+			STATE["battery"]["ups_err"]=uerr
 		if now-self._save_t>300:
 			self._save_t=now;save_settings()
 		if pct is not None and pct<=BATT_LOW_PCT_BANK and not CFG["batt_warned"]:
@@ -50180,7 +50305,7 @@ DE = {
 	"Night report": "Nachtbericht", "Battery": "Akku", "Guest access": "Gast-Zugang", "Diary": "Tagebuch",
 	"Pause the program for": "Programm pausieren für", "Pause program": "Programm pausieren",
 	"UPS HAT": "USV-Akku", "on battery": "Akkubetrieb", "charging": "lädt", "mains power": "Netzbetrieb",
-	"UPS HAT: capacity of ONE 18650 cell (mAh)": "USV-Akku: Kapazität EINER 18650-Zelle (mAh)",
+	"UPS battery: capacity of ONE cell (mAh, as printed on the cell: 21700 for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C)": "USV-Akku: Kapazität EINER Zelle (mAh, wie auf der Zelle aufgedruckt: 21700 beim UPS HAT (E) und beim Geekworm X1206, 18650 beim UPS HAT A/B/C)",
 	"UPS HAT: shut the Pi down at (%, 0 = never)": "USV-Akku: Pi ausschalten bei (%, 0 = nie)",
 	"UPS HAT (battery pack on the Pi): use it when found": "USV-Akku (Akku-Modul auf dem Pi): verwenden, wenn vorhanden",
 	"UPS HAT: push message at a power cut / when power is back": "USV-Akku: Push-Nachricht bei Stromausfall / wenn der Strom wieder da ist",
@@ -50822,7 +50947,7 @@ hx_register(_HX_PORT)
 _AUFR2_HELP = {
 	"de": "<p><b>🧪 Simulator: ein Weg für jeden Wert (Aufräumen 2):</b> Die Übungen «Akku leer» und «WLAN / Internet weg» stellen bei "
 		  "verbundenem Simulator nur noch dessen Regler (Ladung, Netzteil, «Internet weg») – MoveEye liest die Werte wie sonst; ohne diese "
-		  "Werte rechnet die Übung wie bisher selbst. Die <b>Akku-Grösse</b> kommt aus MoveEye (Einstellung «USV-Akku: Kapazität EINER 18650-Zelle»): "
+		  "Werte rechnet die Übung wie bisher selbst. Die <b>Akku-Grösse</b> kommt aus MoveEye (Einstellung «USV-Akku: eine Zelle» – 21700 beim UPS HAT (E) und beim Geekworm X1206, 18650 beim UPS HAT A/B/C; bis 6000 mAh): "
 		  "der Simulator zeigt sie bei Verbindung nur an («von MoveEye»). <b>Einfach / Experte</b> der Simulator-Steuerung gilt jetzt für alle "
 		  "Geräte (in den Einstellungen von MoveEye gespeichert, wie auf der Hauptseite). Die Luftfeuchtigkeit der Szene geht in den Klima-Sensor; "
 		  "Schutz an / aus und die Relais von MoveEye stehen in der Statuszeile des Simulators. <b>Spiel-Anzeigen:</b> TV-Anzeige am HDMI, "
@@ -50832,8 +50957,8 @@ _AUFR2_HELP = {
 		  "der Selbsttest und der Simulator prüfen beim Start, dass beide Seiten dazu passen.</p>",
 	"en": "<p><b>🧪 Simulator: one way for every value (clean-up 2):</b> with the simulator connected, the drills «battery empty» and "
 		  "«Wi-Fi / internet gone» only set its controls (charge, mains adapter, «internet gone») – MoveEye reads the values as usual; without "
-		  "these values the drill calculates by itself as before. The <b>battery size</b> comes from MoveEye (setting «UPS HAT: capacity of ONE 18650 "
-		  "cell»): the simulator only shows it while connected («von MoveEye»). <b>Simple / Expert</b> of the simulator control now counts for "
+		  "these values the drill calculates by itself as before. The <b>battery size</b> comes from MoveEye (setting «UPS battery: one cell» – 21700 "
+		  "for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C; up to 6000 mAh): the simulator only shows it while connected («von MoveEye»). <b>Simple / Expert</b> of the simulator control now counts for "
 		  "every device (stored in the settings of MoveEye, like on the main page). The humidity of the scene goes into the climate sensor; "
 		  "protection on / off and the relays of MoveEye are in the status line of the simulator. <b>Game displays:</b> the TV view on the HDMI, "
 		  "the TV mode of the simulator and the SmallTV page «Game» show the same numbers from one source (round, time, players, points, "
@@ -51179,7 +51304,7 @@ SLIDERS = [
 	("Setup", "temp_hot", "Temperature alarm: too hot from (°C)", 20, 45, 1),
 	("Setup", "temp_cold", "Temperature alarm: too cold below (°C)", -20, 10, 1),
 	("Setup", "env_offset", "Temperature sensor: correction (°C)", -5.0, 5.0, 0.1),
-	("Battery", "ups_mah", "UPS HAT: capacity of ONE 18650 cell (mAh)", 1000, 4000, 50),
+	("Battery", "ups_mah", "UPS battery: capacity of ONE cell (mAh, as printed on the cell: 21700 for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C)", 1000, 6000, 50),
 	("Battery", "ups_shutdown_pct", "UPS HAT: shut the Pi down at (%, 0 = never)", 0, 30, 1),
 	("Battery", "batt_mah", "Powerbank capacity (mAh, as on the label; 0 = off)", 0, 60000, 1000),
 	("Battery", "batt_extra_w", "Other devices (W): camera, USB, servos", 0.0, 10.0, 0.5),
@@ -51837,7 +51962,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.78.1")
+		self.root.title("MoveEye 4.78.3")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52224,7 +52349,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.78.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.78.3 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -53121,7 +53246,8 @@ class App:
 		for s,key,label,lo,hi,step in SLIDERS:
 			if s!=sec or simple_hidden(key)or key in TK_SPECIES_KEYS:continue
 			row=ttk.Frame(sp);row.pack(fill="x",pady=(6,0))
-			ttk.Label(row,text=tr(label)).pack(side="left")
+			lb_=ttk.Label(row,text=tr(label));lb_.pack(side="left")
+			self.__dict__.setdefault("slider_labels",{})[key]=lb_
 			vl=ttk.Label(row,text=str(CFG[key]),style="Mut.TLabel");vl.pack(side="right");self.value_labels[key]=vl
 			self._g2_q(row,key)
 			v=tk.DoubleVar(value=CFG[key]);self.vars[key]=v
@@ -53522,7 +53648,8 @@ class App:
 
 	def _build_texts(self,parent,sec,skip=(),only=None):
 		specs=[x for x in TEXTS if x[0]==sec and not simple_hidden(x[1])and not(CFG["lock_on"]and x[1]in LOCK_DENY_KEYS)
-				 and x[1]not in skip and(only is None or x[1]in only)]
+				 and x[1]not in skip and(only is None or x[1]in only)
+				 and not(x[1]=="ups_addr"and not ups_addr_shown())]
 		if not specs:
 			return
 		ent_kw=dict(bg=C["field"],fg=C["txt"],insertbackground=C["txt"],relief="flat",
@@ -53730,9 +53857,17 @@ class App:
 				else("🔌 "+(tr("fast charging"if b.get("fast")else "charging")if b.get("charging")else tr("mains power"))))
 				+(("\n"+tr("Cells")+": "+" / ".join(f"{c:.2f}"for c in b["cells"])+" V")if b.get("cells")else ""))
 		else:
-		  self._status("Battery",tr("Off - enter the capacity of the powerbank.")if not b.get("on")else
+		  ue_=("⚠ "+ups_err_text(b["ups_err"]))if b.get("ups_err")else ""
+		  self._status("Battery",(ue_ or tr("Off - enter the capacity of the powerbank."))if not b.get("on")else
 					 (f"{press} · {b['watts']} W"if b.get("pct")is None else
-					  f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W"+(f" ({tr('estimated')})"if b.get("src")=="estimate"else "")))
+					  f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W"+(f" ({tr('estimated')})"if b.get("src")=="estimate"else ""))
+					 +(("\n"+ue_)if ue_ else ""))
+		lb_=(getattr(self,"slider_labels",None)or{}).get("ups_mah")
+		if lb_ is not None:
+			ck_=ups_cell_kind(None,b)
+			tx_=tr(f"UPS battery: one {ck_} cell (mAh)"if ck_ else "UPS battery: one cell (mAh)")
+			if lb_.cget("text")!=tx_:
+				lb_.configure(text=tx_)
 		if BATT_SAVE["on"]and self.status_labels.get("Battery")is not None:
 			self._status("Battery",self.status_labels["Battery"].cget("text")+"\n🐢 "+batt_save_text())
 		self._status("Battery saver",("🐢 "if BATT_SAVE["on"]else "🔋 ")+batt_save_text())
@@ -69426,7 +69561,7 @@ MENU_SHORT = {
 	'Event log: keep the archive (days)': 'Keep the log archive (days)',
 	"Night time until (o'clock) – the night report comes, «Guard tonight» ends": "Night time until (o'clock)",
 	'Keep diary entries (days, ★ always)': 'Keep diary entries (days)',
-	'UPS HAT: capacity of ONE 18650 cell (mAh)': 'UPS HAT: one 18650 cell (mAh)',
+	'UPS battery: capacity of ONE cell (mAh, as printed on the cell: 21700 for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C)': 'UPS battery: one cell (mAh)',
 	'UPS HAT: shut the Pi down at (%, 0 = never)': 'UPS HAT: shut down at (%)',
 	'Powerbank capacity (mAh, as on the label; 0 = off)': 'Powerbank capacity (mAh)',
 	'Automatic: look for known networks every (min, 0 = never)': 'Look for known networks (min)',
@@ -69598,7 +69733,9 @@ _HX_MENU_SHORT = _zd('639b_uebersetzungen_menu/HX_MENU_SHORT', _zd_hx_en((
 	'Keep the log archive (days)',
 	"Night time until (o'clock)",
 	'Keep diary entries (days)',
-	'UPS HAT: one 18650 cell (mAh)',
+	'UPS battery: one cell (mAh)',
+	'UPS battery: one 21700 cell (mAh)',
+	'UPS battery: one 18650 cell (mAh)',
 	'UPS HAT: shut down at (%)',
 	'Powerbank capacity (mAh)',
 	'Look for known networks (min)',
@@ -76455,7 +76592,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '0bace4cd72e6f04a7c4d249956f5e7b2ade7392ad47a3a2ff77d0f79de85971d'
+GEH_QUELLE_SHA = '0335adbe279aea8da5695fe7ec31362114a04bdd76b2d3adaa511e9617a9a362'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76466,7 +76603,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '0bace4cd72e6f04a7c4d249956f5e7b2ade7392ad47a3a2ff77d0f79de85971d'
+BAU3D_QUELLE_SHA = '0335adbe279aea8da5695fe7ec31362114a04bdd76b2d3adaa511e9617a9a362'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
@@ -105861,11 +105998,74 @@ def x12_pins_migrate(cfg_in):
 
 
 
+
+
+
+
+X12_PIN_MOVE = (("charge_led_gpio", "13", "charge LED"), ("btn_gpio_protect", "12", "button «Protection»"))
+X12_PIN_KEYS = ("charge_led_gpio", "btn_gpio_protect", "btn_gpio_ack", "cled_tap_gpio")
+
+
+def x12_pins_fix(reason=None):
+	""
+	pins=ups_x12_pins()
+	if not pins:
+		return[]
+	reason=reason or("model «x12» chosen"if CFG.get("ups_model")=="x12"else "found on I2C 0x36")
+	did=[]
+	for k,new,what in X12_PIN_MOVE:
+		v=str(CFG.get(k)or "")
+		if not(v.isdigit()and int(v)in pins):
+			continue
+		others={str(CFG.get(o)or "")for o in X12_PIN_KEYS if o!=k}
+		tgt=new if new not in others else ""
+		CFG[k]=tgt
+		did.append(f"{what} GPIO {v} -> "+(f"GPIO {tgt}"if tgt else "none"))
+	if did:
+		UPS_X12["moved"]=did
+		log_event("sys",f"Geekworm X1206 ({reason}): GPIO 6 / 16 belong to the board - "+"; ".join(did))
+		try:
+			save_settings()
+		except Exception:
+			pass
+	return did
+
+
+
 def _um_639zzzzu(cfg_in):
 	x12_pins_migrate(cfg_in)
+	try:
+		x12_pins_fix()
+	except Exception as e:
+		log_event("sys",f"Settings migration (639zzzzu): {e}"[:150])
 
 
 CFG_MIGRATIONS.append(_um_639zzzzu)
+
+
+
+_HX_UPS_ERR = _zd_hxk('639zzzzu_x1206/HX_UPS_ERR', [
+	('does not answer on I2C', 'antwortet nicht auf I2C'),
+	(UPS_WHY_TEXT['no_bus'], 'I2C ist ausgeschaltet (kein /dev/i2c-1): in «sudo raspi-config» → Interface Options → I2C einschalten, dann den Pi neu starten.'),
+	(UPS_WHY_TEXT['perm'], 'Kein Recht auf /dev/i2c-1: der Benutzer von MoveEye muss in der Gruppe «i2c» sein (sudo adduser $USER i2c), dann den Pi neu starten.'),
+	(UPS_WHY_TEXT['busy'], 'Ein anderer Treiber belegt diese Adresse (eine Zeile «dtoverlay=…» in /boot/firmware/config.txt?) – entfernen, dann den Pi neu starten.'),
+	(UPS_WHY_TEXT['noans'], 'Platine richtig aufgesteckt (Federkontakte)? Akkus richtig herum, kurz laden? Pi neu starten.'),
+	('Found on the bus:', 'Gefunden am Bus:'),
+	('nothing', 'nichts'),
+	(UPS_WHY_TEXT['implausible'], 'An dieser Adresse antwortet ein anderer Chip – das gewählte Modell prüfen.'),
+	('🔎 Check I2C', '🔎 I2C prüfen'),
+	('Checking …', 'Prüfe …'),
+	('No I2C bus found (/dev/i2c-*): I2C is switched off.', 'Kein I2C-Bus gefunden (/dev/i2c-*): I2C ist ausgeschaltet.'),
+	('cannot be opened', 'lässt sich nicht öffnen'),
+	('nothing answers', 'nichts antwortet'),
+	('no answer', 'keine Antwort'),
+	('power at the input', 'Strom am Eingang'),
+	('The battery chip answers on bus 1 (0x36) – MoveEye reads it within 10 s.', 'Der Akku-Chip antwortet auf Bus 1 (0x36) – MoveEye liest ihn innert 10 s.'),
+	('The battery chip answers, but not on bus 1 where MoveEye reads it – please report this line.', 'Der Akku-Chip antwortet, aber nicht auf Bus 1, wo MoveEye liest – bitte diese Zeile melden.'),
+	('Nothing at 0x36: the battery board does not reach the I2C bus. Check the pogo pins at GPIO 2 / 3 (SDA / SCL): press the board firmly onto the Pi, clean the pads, cells in and charged.', 'Nichts auf 0x36: die Akku-Platine erreicht den I2C-Bus nicht. Pogo-Pins an GPIO 2 / 3 (SDA / SCL) prüfen: Platine fest an den Pi drücken, Kontaktflächen reinigen, Zellen eingesetzt und geladen.'),
+	('belongs to the Geekworm X1206 – choose another GPIO', 'gehört dem Geekworm X1206 – anderen GPIO wählen'),
+])
+hx_register(_HX_UPS_ERR)
 
 
 X1206_PY = _zd('639zzzzu_x1206/X1206_PY', "")

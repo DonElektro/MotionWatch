@@ -27,7 +27,7 @@ def cell_pct(v):
     return 100
 
 
-# 4.78.2 (Akku-Einstellungen, Besitzer 12.12.2026): why the chosen board did not answer - the battery card says it instead of
+# 4.78.3 (Akku-Einstellungen, Besitzer 12.12.2026): why the chosen board did not answer - the battery card says it instead of
 # «enter the capacity of the powerbank» (before: every I2C error was silent and the powerbank estimate took over).
 #   no_bus = no /dev/i2c-1 (I2C switched off) · perm = no right on /dev/i2c-1 · busy = a driver holds the address ·
 #   noans = nobody answers at the address · implausible = another chip answers there
@@ -56,7 +56,7 @@ def ups_i2c_why(e, opening):
 
 def ups_i2c_scan(bus):
     """[addresses that answer] (UU = a driver holds it) or an error text - like «i2cdetect -r»: one byte read, nothing written
-    (4.78.2: the battery card names them when the chosen board does not answer; the diagnosis of 639zzzzu)"""
+    (4.78.3: the battery card names them when the chosen board does not answer; the diagnosis of 639zzzzu)"""
     import fcntl
     try:
         fd = os.open(f"/dev/i2c-{bus}", os.O_RDWR)
@@ -301,7 +301,7 @@ class BatteryMonitor:
         if r is None:
             self._ups_miss = getattr(self, "_ups_miss", 0) + 1
             self._ups_err = None
-            if model in UPS_BOARD:                       # 4.78.2: a chosen board that does not answer - say why (not «powerbank»)
+            if model in UPS_BOARD:                       # 4.78.3: a chosen board that does not answer - say why (not «powerbank»)
                 nm, ad = UPS_BOARD[model]
                 why = UPS_READ_ERR.get(model) or "noans"
                 self._ups_err = {"board": nm, "addr": ad or str(CFG["ups_addr"]), "why": why, "hint": UPS_WHY_TEXT.get(why, UPS_WHY_TEXT["noans"]),
@@ -370,7 +370,7 @@ class BatteryMonitor:
             self._ups_seen = True
             log_event("sys", f"Geekworm X1206 found (0x36): cell {r['v']:.2f} V, {r['pct']} %, PLD {r['pld']}")
             try:
-                x12_pins_fix("found on I2C 0x36")                     # 4.78.2 (639zzzzu): charge LED / button «Protection» off GPIO 6 / 16
+                x12_pins_fix("found on I2C 0x36")                     # 4.78.3 (639zzzzu): charge LED / button «Protection» off GPIO 6 / 16
             except NameError:
                 pass
         self._ups_miss = 0
@@ -439,7 +439,7 @@ class BatteryMonitor:
             return
         if CFG["ups_on"] and self.ups_tick():
             return
-        uerr = getattr(self, "_ups_err", None) if CFG["ups_on"] else None     # 4.78.2: the chosen board does not answer
+        uerr = getattr(self, "_ups_err", None) if CFG["ups_on"] else None     # 4.78.3: the chosen board does not answer
         cap_wh = float(CFG["batt_mah"]) * 3.7 / 1000.0 * 0.85
         if cap_wh <= 0:
             STATE["battery"] = {"on": False, "ups_err": uerr} if uerr else {"on": False}

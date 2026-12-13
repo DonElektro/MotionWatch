@@ -25,7 +25,7 @@ def x12_pins_migrate(cfg_in):
             CFG[k] = v
 
 
-# 4.78.2 (Besitzer 12.12.2026, «GPIO 6/16 bei X1206 sperren»): with a Geekworm X1206 (chosen as model «x12» or found on I2C
+# 4.78.3 (Besitzer 12.12.2026, «GPIO 6/16 bei X1206 sperren»): with a Geekworm X1206 (chosen as model «x12» or found on I2C
 # 0x36) the charge LED and the button «Protection» never stay on GPIO 6 / 16 - they move once to the factory pins 13 / 12 (if
 # another button already has that pin: none), one line in the log. Without an X1206 nothing changes (UPS HAT (E) devices).
 # Runs when the settings are loaded (CFG_MIGRATIONS) and when the board is found later (100 ups_x12). Outside the literal:
@@ -60,7 +60,7 @@ def x12_pins_fix(reason=None):
 
 
 # CFG_MIGRATIONS (P8c): früher Hülle um _settings_migrations
-def _um_639zzzzu(cfg_in):                         # + 639zzzzu: older settings keep GPIO 6 / 16 - but never with an X1206 (4.78.2)
+def _um_639zzzzu(cfg_in):                         # + 639zzzzu: older settings keep GPIO 6 / 16 - but never with an X1206 (4.78.3)
     x12_pins_migrate(cfg_in)
     try:
         x12_pins_fix()
@@ -71,7 +71,7 @@ def _um_639zzzzu(cfg_in):                         # + 639zzzzu: older settings k
 CFG_MIGRATIONS.append(_um_639zzzzu)
 
 
-# 4.78.2: texts of the battery settings (cell per model) and of «the chosen board does not answer» (100 UPS_WHY_TEXT)
+# 4.78.3: texts of the battery settings (cell per model) and of «the chosen board does not answer» (100 UPS_WHY_TEXT)
 _HX_UPS_ERR = {
     "does not answer on I2C": ("antwortet nicht auf I2C", "ne répond pas sur I2C", "non risponde su I2C", "na respunda betg sin I2C"),
     UPS_WHY_TEXT["no_bus"]: (
@@ -160,7 +160,7 @@ def _tcp_639zzzzu(key):                                   # + 639zzzzu: free GPI
 TEXT_CHOICE_HOOKS.append(_tcp_639zzzzu)
 
 
-# TEXT_CHOICE_FILTERS (P8d): 4.78.2 - with an X1206 a GPIO 6 / 16 that is still set (until the move of x12_pins_fix) is
+# TEXT_CHOICE_FILTERS (P8d): 4.78.3 - with an X1206 a GPIO 6 / 16 that is still set (until the move of x12_pins_fix) is
 # offered only as the current value, with the note «belongs to the Geekworm X1206 – choose another GPIO»
 def _tcf_639zzzzu(key, pairs):
     if key not in X12_PIN_KEYS:
@@ -178,7 +178,7 @@ def _tcf_639zzzzu(key, pairs):
 TEXT_CHOICE_FILTERS.append(_tcf_639zzzzu)
 
 
-# ---- 4.78.2: I2C diagnosis for the battery card («🔎 Check I2C», Besitzer 12.12.2026 20:08: I2C on, still «Aus»): which buses
+# ---- 4.78.3: I2C diagnosis for the battery card («🔎 Check I2C», Besitzer 12.12.2026 20:08: I2C on, still «Aus»): which buses
 # and addresses answer (like «i2cdetect -r»: one read byte, nothing written), what reading 0x36 gives (error text), GPIO 6 / 16,
 # the settings - so it can be seen on the phone. Only the administrator (POST /api/ups_diag, not in VIEW_POST / PERM_POST).
 def ups_i2c_diag(lang=None):
@@ -310,7 +310,7 @@ def x1206_selftest():
         CFG.update(charge_led_gpio="13", btn_gpio_protect="12")
         x12_pins_migrate({"charge_led_gpio": "13", "btn_gpio_protect": "12"}); x12_pins_migrate(None)
         assert CFG["charge_led_gpio"] == "13" and CFG["btn_gpio_protect"] == "12"
-        CFG.update(charge_led_gpio="6", btn_gpio_protect="16")       # 4.78.2: with the X1206 the note, then the move to 13 / 12
+        CFG.update(charge_led_gpio="6", btn_gpio_protect="16")       # 4.78.3: with the X1206 the note, then the move to 13 / 12
         assert "⚠" in dict(text_choice_pairs("charge_led_gpio")).get("6", ""), "GPIO 6 with an X1206: only with the note"
         UPS_X12["moved"] = None
         _sv = globals().get("save_settings"); globals()["save_settings"] = lambda: None

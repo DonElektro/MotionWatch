@@ -14,7 +14,7 @@
        ohne BME280 keine Sperre, «Akku schonen» 80 / 75 %, Pegel einstellbar.
     8. Lernen mit erfundener Uhr: Restzeit aus dem Abfall, «voll in …», Zyklen, Kapazität aus einer langen Entladung.
     9. Schlafen (RTC in eine Datei, Selbsttest), Licht in Prozent am PCA9685, Selbsttests der neuen Teile.
-   10. (4.78.2) Gewählte Platine antwortet nicht: Meldung statt «Powerbank»; GPIO 6 / 16 mit X1206 -> 13 / 12 (einmal im Protokoll);
+   10. (4.78.3) Gewählte Platine antwortet nicht: Meldung statt «Powerbank»; GPIO 6 / 16 mit X1206 -> 13 / 12 (einmal im Protokoll);
        Zellen-Text je Modell, Adress-Feld nur beim UPS HAT (A/B/C), Regler bis 6000 mAh, I2C-Diagnose.
 
   python3 werkzeuge/x1206_test.py [--datei webcam_bewegung_X_Y_Z.py]
@@ -301,7 +301,7 @@ try:
     R["selftest"] = ns["x1206_selftest"]()
 except Exception as e:
     R["selftest"] = "FEHLER %s: %s" % (type(e).__name__, e)
-# 10 (4.78.2) settings of the battery: the chosen board does not answer, X1206 pins moved, cell text, address field, diagnosis
+# 10 (4.78.3) settings of the battery: the chosen board does not answer, X1206 pins moved, cell text, address field, diagnosis
 GP.update({6: 1, 16: 0})
 def tick_full(devs, model):
     BUS["dev"] = devs; C.update(ups_model=model, batt_mah=0); S.pop("battery", None); X.update(seen=False, probed=True, warned=set())
@@ -471,7 +471,7 @@ def main():
     ok(str(R["a_self"]).startswith("cold block"), "Selbsttest Laden: %s" % R["a_self"])
     ok(R["dims"] == [[2, "sw", True], [3, 40.0], [2, 30.0]], "Licht in %% am PCA9685, nur bei Änderung (%s)" % R["dims"])
     ok(R["pca_bits"] == [[2, 4096, 0], [2, 0, 4096], [3, 0, 2048]], "100 %% = ganz an wie bisher, 0 %% = aus, 50 %% = PWM (%s)" % R["pca_bits"])
-    print("10 Akku-Einstellungen (4.78.2): Platine antwortet nicht, Pins umstellen, Zellen-Text, Adresse, Diagnose")
+    print("10 Akku-Einstellungen (4.78.3): Platine antwortet nicht, Pins umstellen, Zellen-Text, Adresse, Diagnose")
     n = R["n_noans"]
     ok(n.get("on") is False and (n.get("ups_err") or {}).get("why") == "noans" and (n.get("ups_err") or {}).get("addr") == "0x36"
        and len(R["n_noans_log"]) == 1, "X1206 gewählt, nichts auf 0x36: Meldung statt «Powerbank» (%s, %s)" % (n, R["n_noans_log"]))
