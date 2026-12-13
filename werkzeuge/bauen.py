@@ -200,9 +200,11 @@ def unterlagen_einbetten(nur_pruefen=False):
     «Einrichtung Raspberry Pi» / «SSD statt Speicherkarte» für «Bauen» – werkzeuge/werkstatt_unterlagen.py schreibt daraus
     quelle/639ve_daten_unterlagen.py und die Dateien des Simulators (simulator3d/inhalte/gehaeuse/unterlagen*). Ändert sich eine
     Quelle, bettet jeder Bau sie neu ein (wie ui_gemeinsam_einbetten); nur_pruefen: nur melden, ob alles passt."""
-    if not os.path.isfile(os.path.join(QUELLE, "639ve_daten_unterlagen.py")):
+    hier = os.path.dirname(os.path.abspath(__file__))     # (a copy of bauen.py alone - tests build quelle/ elsewhere - leaves 639ve as it is)
+    if not (os.path.isfile(os.path.join(QUELLE, "639ve_daten_unterlagen.py")) and os.path.isfile(os.path.join(hier, "werkstatt_unterlagen.py"))
+            and os.path.isfile(os.path.join(REPO, "hardware", "gehaeuse", "bau.json"))):
         return True
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, hier)
     import werkstatt_unterlagen
     return werkstatt_unterlagen.einbetten(nur_pruefen=nur_pruefen)
 
