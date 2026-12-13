@@ -9,11 +9,11 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 349 | 6 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 350 | 6 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 28 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 17 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
-| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 40 | 16 |
+| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 41 | 17 |
 | [push](#thema-push) – Meldungen / Push | 16 | 7 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 14 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 349 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 350 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -414,7 +414,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
 Akku, Servos, Licht, LEDs, Netz, Transport
 
-Teile (40):
+Teile (41):
 
 - `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo… · Einstieg: servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
 - `076_teach_punkte.py` – Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt», «Eingang» …) – die Wegpunkte der Patrouille, erweitert um Name und «i… · Einstieg: wp_name(), teach_list(), teach_goto()
@@ -456,6 +456,7 @@ Teile (40):
 - `639zzzzzzzs_statusbox.py` – Status-Anzeige am Pi-Bildschirm (Besitzer 01.12.2026): kleines Kästchen immer obenauf, verschiebbar, eigener Prozess (grün «MoveEye läuft» / rot «Web… · Einstieg: STATUSBOX_SRC (eigener Prozess), statusbox_raise_poll(), _statusbox_waiter()
 - `639zzzzzzzzl_licht_pause.py` – Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am Stück, dann eine Pause zum Abkühlen (Gehäuse v6, ILS-Sterne ohne grossen… · Einstieg: _um_639zzzzzzzzl() (CFG_MIGRATIONS), _tcf_639zzzzzzzzl() (TEXT_CHOICE_FILTERS), lp_limits(), lp_until(), lp_filter()
 - `639zzzzzzzzx_controller_pi.py` – «🎮 Game-Controller» – ein PS5-Controller (DualSense) per Bluetooth direkt am Pi (Besitzer 07.12.2026, Auftrag controller-pi): Kopf drehen, Kopf zur M… · Einstieg: _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(),…
+- `639zzzzzzzzzzt_tasten_frei_hardware.py` – Weitere Tasten (Besitzer 12.12.2026) – bis zu 4 Zusatztasten frei belegbar (kurz · lang · doppelt), je an / aus, Name, GPIO (nur freie Pins), Aufgabe… · Einstieg: gpio_belegt(), gpio_konflikte(), xbtn_event(), xbtn_do(), XBtnPress, xbtn_start(), xbtn_sim(), _tcp_639zzzzzzzzzzt() (T…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 
@@ -468,6 +469,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 - `werkzeuge/sim_push_ruhe_test.py` (Gruppe kern-4) – Simulator verbinden / trennen ist kein Stromausfall (4.17.1, Teil 639zzzzq): echter BatteryMonitor.tick + ups_events + Push-Weg - keine Pus…
 - `werkzeuge/licht_pause_test.py` (Gruppe kern-4) – Licht höchstens 5 Min. am Stück, dann Abkühlpause (Teil 639zzzzzzzzl): erfundene Uhr + PCA9685, ganzer Weg light_set -> lights_tick (alle H…
 - `werkzeuge/led_blinksprache_test.py` (Gruppe kern-4) – 💬 Blinksprache der LEDs (Teil 163a, 599c, 639zi, 639zzzzzzzl): höchstens 3 Blitze pro Sekunde (alle Muster), Zeitachse Status-LED mit Aufna…
+- `werkzeuge/tasten_frei_test.py` (Gruppe kern-4) – 🔘 Weitere Tasten (Teil 639zzzzzzzzzzt, 163a, 599c): kurz / lang / doppelt mit erfundener Uhr und erfundenem GPIO (Faden), SOS nur lang ab 3…
 - `werkzeuge/waermebild_pruefen_test.py` (Gruppe live) – Wärmebild prüfen: Thermal-90 nachgestellt (Treiber fehlt, GPIO 7 belegt, I2C still, kein DATA READY, gut, CS-Pin 8), Kopfbild läuft weiter,…
 - `werkzeuge/transportmodus_test.py` (Gruppe live-2) – «🧳 Transportmodus» (Teil 639zzzt - Kopf langsam in Grundstellung, dann Servos stromlos (falscher PCA9685), alles Bewegen gesperrt mit Hinwe…
 - `werkzeuge/gaeste_licht_test.py` (Gruppe live-2) – «🔦 Gäste erwartet» (Teil 639zzzzzg): Bodenpunkt, Licht 2 m voraus in Gehrichtung, Umdrehen, Person bleibt im Bild der Kopf-Kamera, Ziel err…
