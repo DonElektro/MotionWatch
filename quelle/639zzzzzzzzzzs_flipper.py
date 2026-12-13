@@ -1985,7 +1985,7 @@ HELP_FLP = {
           '<p id="flipper-bell-help"><b>🔔 Funk-Klingeln über den Flipper (433 / 868 MHz):</b> unter Flipper Zero «Klingel anlernen» drücken, '
           'dann die Taste der Klingel drücken (der Flipper hört 60 s abwechselnd auf 433.92 und 868.35 MHz) und einen Namen geben – oder am '
           'Flipper Bedienung › Funk-Klingeln › «+ Neu anlernen». Je Klingel wählst du, wobei sie läutet (Person, Tier, Bewegung, Geräusch, '
-          'Veränderung am Platz; ab Werk nur Person); «Jetzt läuten» zum Ausprobieren, am Flipper läutet OK in der Liste. Nur eigene '
+          'Veränderung am Platz; ab Werk nur Person); «Jetzt läuten» zum Ausprobieren, am Flipper läutet OK in der Liste, auf der Startseite ▲ die Klingel 1 (ab App 0.2.1). Nur eigene '
           'Klingeln mit festem Code: einen wechselnden Code (Rolling-Code) meldet der Flipper, die offizielle Firmware sendet ihn nicht. '
           'Gesendet wird nur in den Bändern, die in der Region des Flippers erlaubt sind (die Firmware prüft das). Die Codes bleiben auf '
           'der SD-Karte des Flippers (apps_data/moveeye/klingeln).</p>',
@@ -1998,7 +1998,7 @@ HELP_FLP = {
           '<p id="flipper-bell-help"><b>🔔 Radio bells over the Flipper (433 / 868 MHz):</b> under Flipper Zero press «Learn a bell», then '
           'the button of the bell (the Flipper listens for 60 s, switching between 433.92 and 868.35 MHz) and give it a name – or on the '
           'Flipper Bedienung › Funk-Klingeln › «+ Neu anlernen». For each bell you choose when it rings (Person, Animal, Movement, Noise, '
-          'Change at the place; by default only Person); «Ring now» to try it, on the Flipper OK in the list rings it. Only your own bells '
+          'Change at the place; by default only Person); «Ring now» to try it, on the Flipper OK in the list rings it, on the start page ▲ rings bell 1 (from app 0.2.1). Only your own bells '
           'with a fixed code: the Flipper reports a rolling code, the official firmware does not send it. It sends only in the bands '
           'allowed in the region of the Flipper (the firmware checks this). The codes stay on the SD card of the Flipper.</p>',
     "fr": '<p id="flipper-help"><b>🐬 Flipper Zero (Réglages → Appareils supplémentaires → Flipper Zero, administrateur seulement) :</b> '
@@ -2009,7 +2009,7 @@ HELP_FLP = {
           '<p id="flipper-bell-help"><b>🔔 Sonnettes radio par le Flipper (433 / 868 MHz) :</b> sous Flipper Zero « Apprendre une sonnette », '
           'puis appuyer sur le bouton de la sonnette (le Flipper écoute 60 s, en alternant 433.92 et 868.35 MHz) et lui donner un nom – ou sur '
           'le Flipper Bedienung › Funk-Klingeln › « + Neu anlernen ». Pour chaque sonnette tu choisis quand elle sonne (Personne, Animal, '
-          'Mouvement, Bruit, Changement sur place ; par défaut seulement Personne) ; « Sonner maintenant » pour essayer. Seulement tes '
+          'Mouvement, Bruit, Changement sur place ; par défaut seulement Personne) ; « Sonner maintenant » pour essayer ; sur la page d’accueil du Flipper, ▲ fait sonner la sonnette 1 (dès l’app 0.2.1). Seulement tes '
           'propres sonnettes à code fixe : le Flipper signale un code tournant (rolling code), le firmware officiel ne l’émet pas. Il émet '
           'seulement dans les bandes permises dans sa région (le firmware le vérifie).</p>',
     "it": '<p id="flipper-help"><b>🐬 Flipper Zero (Impostazioni → Dispositivi aggiuntivi → Flipper Zero, solo amministratore):</b> '
@@ -2020,7 +2020,7 @@ HELP_FLP = {
           '<p id="flipper-bell-help"><b>🔔 Campanelli radio tramite il Flipper (433 / 868 MHz):</b> sotto Flipper Zero «Impara un '
           'campanello», poi premi il tasto del campanello (il Flipper ascolta 60 s, alternando 433.92 e 868.35 MHz) e dagli un nome – o sul '
           'Flipper Bedienung › Funk-Klingeln › «+ Neu anlernen». Per ogni campanello scegli quando suona (Persona, Animale, Movimento, '
-          'Rumore, Cambiamento sul posto; di fabbrica solo Persona); «Suona ora» per provare. Solo campanelli tuoi a codice fisso: il '
+          'Rumore, Cambiamento sul posto; di fabbrica solo Persona); «Suona ora» per provare; sulla pagina iniziale del Flipper ▲ fa suonare il campanello 1 (dall’app 0.2.1). Solo campanelli tuoi a codice fisso: il '
           'Flipper segnala un codice variabile (rolling code), il firmware ufficiale non lo trasmette. Trasmette solo nelle bande '
           'permesse nella sua regione (lo controlla il firmware).</p>',
     "rm": '<p id="flipper-help"><b>🐬 Flipper Zero (Parameters → Apparats supplementars → Flipper Zero, mo administratur):</b> telecumond e '
@@ -2031,7 +2031,7 @@ HELP_FLP = {
           '<p id="flipper-bell-help"><b>🔔 Scalins radio via il Flipper (433 / 868 MHz):</b> sut Flipper Zero «Emprender in scalin», lura '
           'smatgar il buttun dal scalin (il Flipper taidla 60 s, alternond 433.92 e 868.35 MHz) e al dar in num – u sin il Flipper Bedienung › '
           'Funk-Klingeln › «+ Neu anlernen». Per mintga scalin tschernas ti cura ch’el scalina (Persuna, Animal, Moviment, Canera, Midada '
-          'al lieu; da fabrica mo Persuna); «Scalinar ussa» per empruvar. Mo agens scalins cun code fix: il Flipper annunzia in code '
+          'al lieu; da fabrica mo Persuna); «Scalinar ussa» per empruvar; sin la pagina da partenza dal Flipper scalina ▲ il scalin 1 (dapi l’app 0.2.1). Mo agens scalins cun code fix: il Flipper annunzia in code '
           'variabel (rolling code), il firmware uffizial nu al trametta betg. El trametta mo en las bandas permessas en sia regiun (il '
           'firmware controllescha quai).</p>',
 }

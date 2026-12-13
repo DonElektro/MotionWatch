@@ -23,6 +23,7 @@
 - Erklärung und offene Punkte: [Dokumente/Verkabelung/LIESMICH.md](Dokumente/Verkabelung/LIESMICH.md); neu zeichnen mit
   `python3 Dokumente/Verkabelung/pinout_pi5.py` und `…/stromlaufplan.py` (Daten wie `bau.json` → `verkabelung`).
 - **Zusatztasten 1–4** (ab MoveEye 4.79.0, Gehäuse 6.3.3): GPIO 25 / 20 / 21 / 19 (Pin 22 / 38 / 40 / 35) je gegen GND (z. B. Pin 39), interner Pull-up; 1×4-Folientastatur: gemeinsame Leitung an GND (`bau.json` → `verkabelung` «zusatztasten»).
+- Gehäuse 6.3.4 (13.12.2026): Pinout und Stromlaufplan zeigen die Zusatztasten ab Werk (Taste 1–4 = GPIO 25 / 20 / 21 / 19).
 - **OFFEN:** Wert der Lampen-Vorwiderstände (je nach LED) · Belegung des 10-poligen Wärmebild-Kabels (nicht am Modul geprüft).
 - In der Werkstatt von MoveEye / Simulator erst mit einem späteren Release.
 

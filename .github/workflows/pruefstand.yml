@@ -93,6 +93,15 @@ jobs:
       VERLAUF: ${{ (github.ref == 'refs/heads/main' && (github.event.inputs.flora || 'neu') == 'neu' && (github.event.inputs.tiere || 'modelle') == 'modelle' && (github.event.inputs.grafik || 'wie-aussehen') == 'wie-aussehen') && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Bisherige Ergebnisse vom Zweig «pruefstand-ergebnisse» holen
+        # ab 13.12.2026 (Besitzer): Ergebnisse und VERLAUF.md liegen auf dem eigenen Zweig, nicht mehr auf main – sonst bricht jeder
+        # Prüfstand-Commit den fast-forward des nächsten Releases (eine Stunde CI pro Release). Fehlt der Zweig: Stand von main.
+        run: |
+          if git fetch -q --depth=1 origin +refs/heads/pruefstand-ergebnisse:refs/remotes/origin/pruefstand-ergebnisse 2>/dev/null; then
+            git checkout origin/pruefstand-ergebnisse -- pruefstand/ergebnisse pruefstand/VERLAUF.md 2>/dev/null || true
+            git checkout origin/pruefstand-ergebnisse -- simulator3d/spielwege 2>/dev/null || true
+            git reset -q
+          fi
       - uses: actions/setup-python@v5
         if: env.HP != '1'
         with:
@@ -212,10 +221,21 @@ jobs:
         run: |
           git config user.name "Prüfstand"
           git config user.email "pruefstand@users.noreply.github.com"
-          git add pruefstand/ergebnisse pruefstand/VERLAUF.md simulator3d/spielwege
+          # auf den Zweig «pruefstand-ergebnisse» (nicht main, Besitzer 13.12.2026): Inhalt = main + die Ergebnisse
+          V="$(ls webcam_bewegung_*.py | sort -V | tail -1 | sed 's/webcam_bewegung_//; s/\.py//; s/_/./g')"
+          mkdir -p "$RUNNER_TEMP/erg"
+          cp -r pruefstand/ergebnisse pruefstand/VERLAUF.md "$RUNNER_TEMP/erg/"
+          [ -d simulator3d/spielwege ] && cp -r simulator3d/spielwege "$RUNNER_TEMP/erg/" || true
+          # der Zweig ist immer: neuester main + EIN Commit mit allen Ergebnissen (die Dateien sammeln sich, siehe Schritt oben)
+          git fetch -q --depth=1 origin +refs/heads/main:refs/remotes/origin/main
+          git checkout -q -f -B pruefstand-ergebnisse origin/main
+          rm -rf pruefstand/ergebnisse; cp -r "$RUNNER_TEMP/erg/ergebnisse" pruefstand/ergebnisse; cp "$RUNNER_TEMP/erg/VERLAUF.md" pruefstand/VERLAUF.md
+          if [ -d "$RUNNER_TEMP/erg/spielwege" ]; then rm -rf simulator3d/spielwege; cp -r "$RUNNER_TEMP/erg/spielwege" simulator3d/spielwege; fi
+          git add -A pruefstand/ergebnisse pruefstand/VERLAUF.md
+          [ -d simulator3d/spielwege ] && git add -A simulator3d/spielwege
           git diff --cached --quiet && exit 0
-          git commit -q -m "Prüfstand: Ergebnis $(ls webcam_bewegung_*.py | sort -V | tail -1 | sed 's/webcam_bewegung_//; s/\.py//; s/_/./g')"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          git commit -q -m "Prüfstand: Ergebnis $V (Zweig pruefstand-ergebnisse = main + Ergebnisse)"
+          git push -q --force origin HEAD:refs/heads/pruefstand-ergebnisse
       - name: Verschlechterung melden
         if: always() && env.VERLAUF == '1'
         env:

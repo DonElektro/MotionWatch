@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1896 Zeilen
+### `000_kopf_aenderungen.py` · 1898 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -4506,7 +4506,7 @@ Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fens
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/flipper_test.py` · Selbsttest `flp_selftest`
 
-### `639zzzzzzzzzzs_flipper_fap.py` · 641 Zeilen
+### `639zzzzzzzzzzs_flipper_fap.py` · 643 Zeilen
 die Flipper-App «MoveEye» (flipper/dist/moveeye.fap) kommt mit MoveEye mit (Besitzer 12.12.2026 «Wann kommt die App?»): eingebettet von werkzeuge/bauen.py als FLIPPER_FAP_B64, landet in der Zusatz-ZIP (über ZD_SHA256 durch die Signatur gedeckt).
 - Einstieg (Kopf): FLIPPER_FAP_B64, FLIPPER_FAP_SHA256, FLIPPER_FAP_SIZE (von bauen.py fap_einbetten geschrieben – nicht von Hand ändern), flp_fap_bytes() (639zzzzzzzzzzs)
 - Entscheide (Kopf): Installation «Download in MoveEye, MoveEye spielt sie per USB auf» (Besitzer 12.12.2026); keine unsignierte Quelle aus dem Netz
