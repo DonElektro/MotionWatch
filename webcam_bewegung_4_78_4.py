@@ -23,9 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.82.0: Flipper Zero Paket 2: Funk-Klingeln (433 / 868 MHz) über den Flipper – anlernen in MoveEye oder am Flipper, je
-    Klingel wählbar, wobei sie läutet (ab Werk nur bei Person), «Jetzt läuten»; nur feste Codes, nur in den erlaubten Bändern;
-    Flipper-App 0.2.0
+  * 4.78.4: Kopfbereich fährt beim Scrollen als Ganzes weg und wieder herein
   * 4.78.3: Akku-Einstellungen: Zellen-Text je Modell, bis 6000 mAh, X1206-Pins geschützt, Hinweis wenn die Akku-Platine nicht
     antwortet
   * 4.78.2: Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun
@@ -78,10 +76,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_82_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_78_4.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_82_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_82_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_78_4.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_78_4.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -128,7 +126,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.82.0"
+APP_VERSION = "4.78.4"
 
 
 def default_data_dir():
@@ -280,8 +278,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_82_0.zip"
-ZD_SHA256 = "4a660b7c07573e4e53813c4c6d9f91a771908f29cafa51d31c324e7a66aa1847"
+ZD_FILE = "moveeye_daten_4_78_4.zip"
+ZD_SHA256 = "3d040575f5ca397fa8e49ca719cbc123bde396c285e7f4b96b5e5f09b45d0bb6"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51964,7 +51962,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.82.0")
+		self.root.title("MoveEye 4.78.4")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52351,7 +52349,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.82.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.78.4 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -59513,7 +59511,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 401
+INFO_PARTS = 402
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -73854,6 +73852,42 @@ _kopf_selftest = _zd_fn('639t_kopf/_kopf_selftest()')
 
 
 SELFTEST_EXTRA.append(("One header (639t)", _kopf_selftest))
+
+
+
+
+
+
+KOPF_SCROLL_CSS = r"""<style id="mwks-css">
+/* 639tb: the whole header (logo, tabs, status line, sub tabs) slides away as ONE block when scrolling down, back on the
+   smallest scroll up; always there at the top of the page */
+header{transition:top .28s ease,margin-top .28s ease,padding .2s}
+body.mwk-away header{top:calc(-1 * var(--mwk-hh,400px) - 16px)}
+body.mwk-away-in header{margin-top:calc(-1 * var(--mwk-hh,0px))}
+body.mwk-sl main{transition:height .28s ease}
+@media(min-width:961px){body.mwk-away-in main{height:100vh;height:100dvh}}
+/* things that stood below the header move up with it */
+body.mwk-away #srch{top:0}
+body.mwk-away #side-open{top:14px}
+body.mwk-away #pip[data-c="tr"],body.mwk-away #pip[data-c="tl"]{top:10px}
+#srch,#side-open,#pip{transition:top .28s ease}
+@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#side-open,#pip{transition:none!important}}
+</style>"""
+
+KOPF_SCROLL_JS = _zd('639tb_kopf_scroll/KOPF_SCROLL_JS', "")
+
+
+
+def _pf_kopf_scroll(out, active, page):
+	""
+	if 'id="mwk-css"'not in out or 'id="mwks-css"'in out or "<header"not in out:
+		return out
+	out=out.replace("</head>",KOPF_SCROLL_CSS+"</head>",1)
+	i=out.rfind("</body>")
+	return out[:i]+KOPF_SCROLL_JS+out[i:]if i>=0 else out+KOPF_SCROLL_JS
+
+
+PAGE_FILTERS.append(_pf_kopf_scroll)
 
 
 
@@ -118431,12 +118465,9 @@ SELFTEST_EXTRA.append(("Rest mode: duration, automatic with a Pi task, protectio
 
 FLP_SECTION = "Flipper Zero"
 FLP_DEF = {"flipper_on": False, "flipper_addr": "", "flipper_status_s": 30.0, "flipper_alarm_ms": 1500.0, "flipper_head_step": 5.0,
-		   "flipper_presence": False, "flipper_presence_dbm": -70.0,
-
-		   "flipper_bell_on": True, "flipper_bell_gap_s": 20.0, "flipper_bells": []}
+		   "flipper_presence": False, "flipper_presence_dbm": -70.0}
 for _k, _v in FLP_DEF.items():
-	for _d in(CFG,DEFAULTS,FACTORY_CFG):
-		_d.setdefault(_k,list(_v)if isinstance(_v,list)else _v)
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
 USER_SETTINGS_DENY.update(FLP_DEF); APPKEY_DENY_KEYS.update(FLP_DEF); LOCK_DENY_KEYS.update(FLP_DEF)
 FLP_PATHS = ("/api/flipper", "/api/flipper/app")
 APPKEY_DENY_PATHS.update(FLP_PATHS)
@@ -118445,14 +118476,12 @@ LOCK_DENY_PATHS.update(FLP_PATHS)
 TOGGLES.extend([
 	(FLP_SECTION, "flipper_on", "Use the Flipper Zero (remote control and alarm pager)"),
 	(FLP_SECTION, "flipper_presence", "Presence by the Bluetooth signal (Flipper near = you are there; package 1: only shown)"),
-	(FLP_SECTION, "flipper_bell_on", "Ring the radio bells at an alarm (Flipper)"),
 ])
 SLIDERS.extend([
 	(FLP_SECTION, "flipper_status_s", "Flipper: status every (s)", 5, 300, 5),
 	(FLP_SECTION, "flipper_alarm_ms", "Flipper: alarm there within (ms)", 500, 5000, 100),
 	(FLP_SECTION, "flipper_head_step", "Flipper: head step (%)", 1, 20, 1),
 	(FLP_SECTION, "flipper_presence_dbm", "Flipper: near from signal (dBm)", -100, -30, 5),
-	(FLP_SECTION, "flipper_bell_gap_s", "Flipper: same bell again after (s)", 0, 300, 5),
 ])
 TEXTS.append((FLP_SECTION, "flipper_addr", "Flipper: Bluetooth address (filled in when pairing)", "str", None))
 SECTIONS.append(FLP_SECTION)
@@ -118531,39 +118560,6 @@ _HX_FLP = _zd('639zzzzzzzzzzs_flipper/HX_FLP', _zd_hx_en((
 	'right',
 	'ahead',
 	'Storm',
-	'Ring the radio bells at an alarm (Flipper)',
-	'Flipper: same bell again after (s)',
-	'Radio bells',
-	'flp-bell-what',
-	'Learn a bell',
-	'Stop',
-	'Ring now',
-	'Rename',
-	'Delete',
-	'Delete this bell?',
-	'Name of the bell',
-	'Save',
-	'Rings at',
-	'Animal',
-	'No bell yet – «Learn a bell», then press the button of your bell.',
-	'missing on the Flipper',
-	'The Flipper listens – press the button of the bell now (60 s)',
-	'Learned – give the bell a name:',
-	'This remote sends a rolling code – the official firmware does not send it again. Only bells with a fixed code work.',
-	'Fixed code, but the firmware cannot send this protocol',
-	'This frequency is not allowed in the region of the Flipper',
-	'Nothing heard – go closer and hold the button of the bell longer',
-	'Learning stopped',
-	'The Flipper already knows 32 bells',
-	'SD card of the Flipper: error',
-	'The Flipper is busy – try again',
-	'This bell is not on the Flipper (any more)',
-	'Sending did not work',
-	'rang',
-	'ringing …',
-	'Flipper not connected – open the app MoveEye on the Flipper',
-	'Bells need the Flipper app 0.2.0 – install the app again (USB)',
-	'unknown bell',
 )))
 hx_register(_HX_FLP)
 _FLP_EN = {"flp-what": "The Flipper Zero as remote control and alarm pager: it vibrates at once at an alarm, shows the state, switches the "
@@ -118571,10 +118567,7 @@ _FLP_EN = {"flp-what": "The Flipper Zero as remote control and alarm pager: it v
 		   "flp-guide": "On the Flipper: Apps → Bluetooth → open MoveEye, then «Search» here, choose the Flipper and «Pair». At the first "
 						"pairing the Flipper shows a 6-digit number – type it here once (the firmware asks for it), never again.",
 		   "flp-usb": "App by USB: plug the Flipper into the Pi with the USB cable (qFlipper closed), then «Install the app by USB».",
-		   "flp-nopin": "Protection «Off» works on the Flipper without a PIN (your decision) – that is why only the administrator pairs it.",
-		   "flp-bell-what": "Radio bells (433 / 868 MHz) over the Flipper: learn each bell once with its own button, then an alarm rings it "
-							"(by default only at «Person»). Only your own bells with a fixed code; the Flipper sends only in the bands allowed "
-							"in its region."}
+		   "flp-nopin": "Protection «Off» works on the Flipper without a PIN (your decision) – that is why only the administrator pairs it."}
 
 
 
@@ -118594,8 +118587,8 @@ zd_exec(FLIPPER_PY, "639zzzzzzzzzzs_flipper.py")
 
 
 
-FLIPPER_FAP_SIZE = 46688
-FLIPPER_FAP_SHA256 = "0585fa957f602d70d5c3c59ee18196497fadb9586e963ffbe7dbb67df453bf01"
+FLIPPER_FAP_SIZE = 25840
+FLIPPER_FAP_SHA256 = "16d7170f152db21a83af70e840567b6a479a8be108b306df61d4d23da7388662"
 FLIPPER_FAP_B64 = (
 	_zd('639zzzzzzzzzzs_flipper_fap/FLIPPER_FAP_B64', "")
 )

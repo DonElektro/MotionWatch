@@ -4,10 +4,10 @@
 #@    _pf_cc() (PAGE_FILTERS), cc_call(), cc_ask(), cc_load()
 #@ Überschreibt: App._tk_more_bar (639zzzzk_blinki_zzz_steuern)
 #@ Startet: –
-#@ Tests: werkzeuge/claude_chat_test.py, werkzeuge/claude_vollbild_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
-#@    bkfrag_selftest, bks_selftest, cc_selftest
-#@ Entscheide: «Chatten mit Claude» eigener Bereich unter Mehr, getrennt von Blinki, nur Cloud (Besitzer 03.12.2026);
-#@    Zeile in «Unterwegs» nach «Karte» (05.12.2026)
+#@ Tests: werkzeuge/claude_chat_test.py, werkzeuge/claude_sprechmodus_test.py, werkzeuge/claude_vollbild_test.py, werkzeuge/dateimanager_test.py,
+#@    werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest, cc_selftest
+#@ Entscheide: «Chatten mit Claude» eigener Bereich unter Mehr, getrennt von Blinki, nur Cloud (Besitzer 03.12.2026); Zeile in «Unterwegs» nach «Karte»
+#@    (05.12.2026); Sprechmodus kurz, ohne Symbole / Ampel (Besitzer 12.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (03.12.2026): «Chatten mit Claude» – eigener Bereich unter Mehr, getrennt von Blinki.
 #  Dienst     nur Cloud: Adresse, Schlüssel und Format von Blinki (639zzzzk_blinki_y_cloud: «Anthropic Messages» oder «OpenAI-
@@ -49,8 +49,10 @@ CC_RUN_MAX = 2                          # answers at the same time (all conversa
 CC_IMG_TYPES = {"image/jpeg": b"\xff\xd8\xff", "image/png": b"\x89PNG", "image/gif": b"GIF8", "image/webp": b"RIFF"}
 CC_SYSTEM = ("You are a helpful assistant. Answer in the language the user writes in. Use Markdown where it helps "
              "(headings, lists, tables, code blocks). Today is %s.")
-CC_VOICE_SYS = ("The user talks to you by voice and hears your answer read aloud: answer briefly in plain spoken sentences, "
-                "without tables or code unless the user asks for them.")
+CC_VOICE_SYS = ("The user talks to you by voice and hears your answer read aloud (speaking mode): answer briefly in plain spoken sentences, "
+                "without tables or code unless the user asks for them. Speaking mode overrides the format rules in <rules>: short and to "
+                "the point, at most three sentences, no small talk and no filler, no emojis or symbols, no «Ampel» / traffic-light line, "
+                "no lists, headings or Markdown.")
 CC_PATHS = ("/claude", "/claude/voll", "/claude/voll.webmanifest", "/api/claude/state", "/api/claude/conv", "/api/claude/ask", "/api/claude/job", "/api/claude/stop")
 _CC_ID = re.compile(r"^[0-9a-f]{12}$")
 CC = {"lock": threading.RLock(), "jobs": {}, "order": [], "dir": ""}       # dir: only the self-test puts another folder here

@@ -4,8 +4,9 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/claude_vollbild_zurueck_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
-#@ Entscheide: Vollbild nur der Chat (Besitzer 05.12.2026); oberer Block zuklappbar, Eingabe in eigener Zeile (08.12.2026);
-#@    aus dem Vollbild zurück ins Fenster von «Mehr» (09.12.2026)
+#@ Entscheide: Vollbild nur der Chat (Besitzer 05.12.2026); oberer Block zuklappbar, Eingabe in eigener Zeile (08.12.2026); aus dem Vollbild zurück ins
+#@    Fenster von «Mehr» (09.12.2026); 🎙 mit «MoveEye-Lautsprecher» = Mikrofon am Gerät, ohne https Link auf die sichere Seite (Besitzer
+#@    12.12.2026)
 CLAUDE_CHAT_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
@@ -890,15 +891,36 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
   function readOut(src, button, b) { sayStop(); const m = LS.get("mw-cc-read", "off"); if (m === "pi") sayPi(src); else if (m === "phone" || button) sayPhone(src, b, 0); }
   $i("cc-hush").onclick = sayStop;
   $i("cc-read").onchange = () => { LS.set("mw-cc-read", $i("cc-read").value); if ($i("cc-read").value !== "off") unlock(); else sayStop(); };
-  let REC = null, STREAM = null;
+  let REC = null, STREAM = null, BM = null;
+  // 12.12.2026 (owner): 🔊 = MoveEye loudspeaker -> 🎙 records with the microphone AT THE DEVICE (Bluetooth box: hands-free only while
+  // recording, else the USB microphone; 639zzzzk_claude_zzzzzzzz_boxmikro) - the phone microphone is not needed then
+  async function bmStart() {
+    const b = BM = {on: false, up: false, timer: 0}; $i("cc-mic").classList.add("rec"); hint("⏳ " + t("The microphone at MoveEye starts …"));
+    const j = await api("/api/claude/boxmic", {action: "start"});
+    if (BM !== b) return;
+    if (!j.ok) { BM = null; $i("cc-mic").classList.remove("rec"); hint("⚠ " + (j.error || t("No connection to MoveEye."))); return; }
+    b.on = true; hint("🎙 " + t(j.kind === "box" ? "Speak now - the box listens; let go to send" : "Speak now - the microphone at MoveEye listens; let go to send") + (j.note ? " · ⚠ " + j.note : ""));
+    b.timer = setTimeout(bmStop, 20000);
+    if (b.up) bmStop();                                        // let go while it was starting
+  }
+  async function bmStop() {
+    const b = BM; if (!b) return; if (!b.on) { b.up = true; return; }
+    BM = null; clearTimeout(b.timer); $i("cc-mic").classList.remove("rec"); hint("⏳ " + t("MoveEye listens to your recording …"));
+    const j = await api("/api/claude/boxmic", {action: "stop"});
+    if (!j.ok || !j.text) { hint("⚠ " + (j.error || t("No connection to MoveEye."))); return; }
+    hint(""); $i("cc-q").value = j.text; send(true);
+  }
+  function secureLink(h) {                                     // the secure page (https …:5001, see the manual)
+    const a = E("a", "", "https://" + location.hostname + ":" + ((S && S.https_port) || 5001) + "/claude"); a.href = a.textContent; h.appendChild(a); }
   async function recStart(e) {
-    if (e) e.preventDefault(); if (REC || cur) return; unlock();
+    if (e) e.preventDefault(); if (REC || BM || cur) return; unlock();
+    if (LS.get("mw-cc-read", "off") === "pi") { bmStart(); return; }
     if (!window.isSecureContext || !navigator.mediaDevices || !window.MediaRecorder) {
       const h = $i("cc-hint"); h.textContent = "🔒 " + t("The microphone of the browser needs a secure connection (https). iPhone: open MoveEye with https://") + " ";
-      if (S && S.https_port) { const a = E("a", "", "https://" + location.hostname + ":" + S.https_port + "/claude"); a.href = a.textContent; h.appendChild(a); }
+      secureLink(h);
       return; }
     try { STREAM = STREAM || await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, noiseSuppression: true, echoCancellation: true}}); }
-    catch (er) { hint("⚠ " + t("No access to the microphone.")); return; }
+    catch (er) { hint("⚠ " + t("No access to the microphone. iPhone: Safari › aA › Website Settings › Microphone › Allow. Or set 🔊 to «MoveEye loudspeaker» - then the microphone at the device listens (box or USB).")); return; }
     const ch = [], mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus", ""].find(x => !x || (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)));
     const r = REC = new MediaRecorder(STREAM, mime ? {mimeType: mime} : undefined);
     r.ondataavailable = ev => { if (ev.data && ev.data.size) ch.push(ev.data); };
@@ -911,7 +933,7 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
     r.t0 = Date.now(); r.start(); $i("cc-mic").classList.add("rec"); hint("🎙 " + t("Speak now - let go to send"));
     setTimeout(() => { if (REC === r) r.stop(); }, 20000);
   }
-  const recStop = e => { unlock(); if (e) e.preventDefault(); if (REC && REC.state === "recording") REC.stop(); };
+  const recStop = e => { unlock(); if (e) e.preventDefault(); if (BM) { bmStop(); return; } if (REC && REC.state === "recording") REC.stop(); };
   $i("cc-mic").addEventListener("pointerdown", recStart); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => $i("cc-mic").addEventListener(ev, recStop));
   $i("cc-mic").addEventListener("contextmenu", e => e.preventDefault());
   // ---- the voice conversation at the device (QR card «Conversation with Claude» or the button here) -----------------------------

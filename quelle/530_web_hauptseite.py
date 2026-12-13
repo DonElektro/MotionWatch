@@ -118,8 +118,7 @@ header{transition:padding .2s}
   header>.chips>#b-health,header>.chips>#b-pwr,header>.chips>#b-sec,header>.chips>#b-simnet,header>.chips>#b-lock{order:4}
   header>.chips>#b-batt{order:5}
 }
-body.hdr-small header{padding-top:6px;padding-bottom:6px}
-body.hdr-small header .nav,body.hdr-small header .ver,body.hdr-small header .badge:not(#b-arm):not(.red){display:none!important}
+/* 4.78: no one-line header any more - the whole header slides away as one block (639tb, Besitzer 12.12.2026) */
 .vmq{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}.vmq button{padding:7px 8px;font-size:13px}
 #updbar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:89;display:flex;gap:10px;align-items:center;
   background:var(--panel);border:1px solid var(--grn);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);max-width:720px;margin:0 auto}
@@ -2742,16 +2741,7 @@ function compactHeader(s, c) {
   new MutationObserver(later).observe(R, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"]});
   later();
 })();
-// one line when scrolled down (phone): name, state, bell
-(function () {
-  let small = false;
-  addEventListener("scroll", () => {
-    const y = scrollY;
-    // 4.x: only when the page stays scrolled after the header got smaller (about 105 px less) - else it goes in and out without end
-    if (!small && y > 90 && document.documentElement.scrollHeight - innerHeight > 150) { small = true; document.body.classList.add("hdr-small"); }
-    else if (small && y < 12) { small = false; document.body.classList.remove("hdr-small"); }
-  }, {passive: true});
-})();
+// 4.78: «one line when scrolled down» is replaced by 639tb (the whole header slides away and back as one block)
 function TL_HOLD_CLS(s) { return /moving|photo saved/.test(s.timelapse || "") ? "yel" : ""; }
 
 /*BTJS*/

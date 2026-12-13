@@ -3,7 +3,7 @@
 #@ Einstieg: led_flash(), led_frame(), led_button_event()
 #@ Überschreibt: Hardware._lights (163), light_out_pairs (163), log_event (020), push_alert (020)
 #@ Startet: –
-#@ Tests: werkzeuge/led_blinksprache_test.py, werkzeuge/x1206_test.py, blink_selftest, led_selftest
+#@ Tests: werkzeuge/led_blinksprache_test.py, werkzeuge/x1206_test.py, werkzeuge/tasten_frei_test.py, blink_selftest, led_selftest
 #@ Entscheide: Status-LED oben auf dem Kopf (30.10.2026); Taste «Schutz» auf GPIO 12 bei X1206 (16.11.2026); Blinksprache (01.12.2026);
 #@    Code aus der ZIP nur als Haken nach dem alten Ablauf
 # ----------------------------------------------------------------------------
@@ -621,21 +621,22 @@ def led_button_event(name, ev, src="GPIO"):
     return what
 
 
-def led_sim_buttons(d, now=None):
+def led_sim_buttons(d, now=None, names=None, fire=None, long_of=None):
     """the buttons of the simulator (world_reply «buttons»): {"protect"|"ack": {"down", "held_ms", "seq", "last_ms"}} - turned
-    into the same levels as a real GPIO (the presses of before the connection do not count)"""
+    into the same levels as a real GPIO (the presses of before the connection do not count).
+    names / fire / long_of: the extra buttons «x1» … «x4» (639zzzzzzzzzzt) use the same way with their own handler."""
     if not isinstance(d, dict):
         return []
     now = led_now() if now is None else now
     deb, lng = led_btn_params()
     evs = []
     pid = SIM.get("pid") if "SIM" in globals() else None
-    for name in LED_BTN_NAMES:
+    for name in (names if names is not None else LED_BTN_NAMES):
         b = d.get(name)
         if not isinstance(b, dict):
             continue
         st = LEDBTN["sim"].setdefault(name, {"seq": None, "track": False, "t_down": 0.0, "pid": pid, "det": LedButton(name, deb, lng)})
-        det = st["det"]; det.debounce, det.long_s = deb, lng
+        det = st["det"]; det.debounce, det.long_s = deb, (long_of(name) if long_of else lng)
         try:
             seq = int(b.get("seq") or 0); held = max(0.0, float(b.get("held_ms") or 0) / 1000.0); last = max(0.0, float(b.get("last_ms") or 0) / 1000.0)
         except (TypeError, ValueError):
@@ -661,7 +662,7 @@ def led_sim_buttons(d, now=None):
                 evs.append((name, e))
     for name, e in evs:
         try:
-            led_button_event(name, e, "simulator")
+            (fire or led_button_event)(name, e, "simulator")
         except Exception as ex:
             log_event("sys", f"Button {name}: {type(ex).__name__}: {ex}"[:160])
     return evs
@@ -693,6 +694,8 @@ def led_buttons_start():
     if LEDBTN["thread"] is None:
         LEDBTN["thread"] = threading.Thread(target=_led_buttons_loop, daemon=True, name="buttons")
         LEDBTN["thread"].start()
+    if "xbtn_start" in globals():                         # 639zzzzzzzzzzt: the extra buttons («Weitere Tasten») - own thread
+        xbtn_start()
 
 
 def _led_buttons_close():

@@ -10,7 +10,7 @@ Der Pi, die Update-Funktion und die Signatur arbeiten weiter mit dieser einen Da
                                                    #   Änderungsliste, Simulator-Version aus simulator3d/version.json, bauen
   python3 werkzeuge/bauen.py --neue-version "Text" --version 2.96.0     # eine bestimmte Nummer
   python3 werkzeuge/bauen.py --neue-version "Text" --stufe funktion      # ab 3.0.0: neue Funktion X.Y+1.0 (fehler = X.Y.Z+1,
-                                                                         #   gross = X+1.0.0), siehe CLAUDE.md «Versionierung»
+                                                                         #   gross = X+1.0.0), siehe docs/regeln/Versionierung.md
   python3 werkzeuge/bauen.py --signieren SCHLUESSELDATEI                 # danach: versions.json schreiben, signieren, Selbsttest
   python3 werkzeuge/bauen.py --nur-signieren SCHLUESSELDATEI             # Drei Spuren: OHNE zu bauen (Sim- oder Gehäuse-Release:
                                                                          #   die veröffentlichte MoveEye-Datei bleibt Byte für Byte)
@@ -1239,7 +1239,7 @@ def groessen_bericht(text, mit_literalen=True):
     print("Grösse: Hauptdatei %d Bytes (%.2f MiB) · Luft bis zur Warnung (4 MiB): %d KiB%s"
           % (n, n / 1048576.0, luft // 1024, "" if luft >= GROESSE_LUFT else
              " – WENIGER ALS %d KiB: grosse Daten als Literal auf oberster Ebene schreiben (dann lagert bauen.py sie aus), "
-             "siehe CLAUDE.md «Zusatzdatei» und «bauen.py --groessen»" % (GROESSE_LUFT // 1024)))
+             "siehe docs/regeln/Versionierung.md «Zusatzdatei» und «bauen.py --groessen»" % (GROESSE_LUFT // 1024)))
     if mit_literalen:
         print("        Grösste Literale, die in der Hauptdatei bleiben:")
         for sz, part, ctx, why in bleibt_literale(5):

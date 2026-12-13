@@ -1,13 +1,13 @@
 #@ MoveEye – Teil 639zzzzk_claude_zz_gesicht: «Chatten mit Claude» als sprechendes Gesicht (nur Handy / Browser): Umschalter 🙂 ⇄ 💬 im Chat-Kopf, Bildschirm-Roboter (v3: Rahmen, Bildschirm, Antennen-Lampe, Seitenlichter, Ober- / Unterlider, bewegliche Brauen), 19 Gefühle aus einer Wertetabelle (Claude wählt sie mit einer Markierung am Antwortanfang, MoveEye entfernt sie), weiche Übergänge, Blinzeln, Equalizer-Mund beim Sprechen, Untertitel. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: blinki, programm
 #@ Einstieg: _pf_ccg() (PAGE_FILTERS), ccg_mood(), ccg_split(), ccg_req_face()
-#@ Überschreibt: cc_ask (639zzzzk_claude_z_regeln), cc_conv_view (639zzzzk_claude_x_vorschau), cc_job_view (639zzzzk_claude_chat),
-#@    cc_messages (639zzzzk_claude_werkzeuge), cc_state (639zzzzk_claude_werkzeuge), ccv_units (639zzzzk_claude_sprache)
+#@ Überschreibt: cc_ask (639zzzzk_claude_z_regeln), cc_conv_view (639zzzzk_claude_x_vorschau), cc_job_view (639zzzzk_claude_chat), cc_messages
+#@    (639zzzzk_claude_werkzeuge), cc_state (639zzzzk_claude_werkzeuge), ccv_units (639zzzzk_claude_sprache)
 #@ Startet: –
-#@ Tests: werkzeuge/claude_gesicht_c_test.py, werkzeuge/claude_gesicht_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
-#@    bkfrag_selftest, bks_selftest, ccg_selftest
-#@ Entscheide: Gesicht-Modus nur auf /claude, Vorschlag A (Besitzer 05.12.2026); v2 «menschlicher» (05.12.2026);
-#@    neuer Roboterkopf ohne Wangen (08.12.2026)
+#@ Tests: werkzeuge/claude_gesicht_c_test.py, werkzeuge/claude_gesicht_test.py, werkzeuge/claude_sprechmodus_test.py, werkzeuge/dateimanager_test.py,
+#@    werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest, ccg_selftest
+#@ Entscheide: Gesicht-Modus nur auf /claude, Vorschlag A (Besitzer 05.12.2026); v2 «menschlicher» (05.12.2026); neuer Roboterkopf ohne Wangen
+#@    (08.12.2026); Untertitel aus = Kopf füllt den Bildschirm; Untertitel ohne Ampel / Emojis (Besitzer 12.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 04.12.2026 23:50, Skizzen 05.12.2026, Vorschlag A; zum Bauen freigegeben 05.12.2026):
 #  Wo         nur die Seite /claude im Browser / am Handy: Knopf 🙂 im Kopf schaltet vom Chat zum Gesicht, 💬 zurück (pro Gerät
@@ -160,6 +160,10 @@ window.MWFACE = window.MWFACE || (function () {
                                slc: "", yawn: 0, yawned: false, look: null, flash: 0, head: ""};
   let EL = {};
   const plain = s => String(s || "").replace(/```[\s\S]*?(```|$)/g, " ").replace(/\[([^\]\n]*)\]\([^)\s]*\)/g, "$1").replace(/[*_`#>|~]+/g, "").replace(/[ \t]+/g, " ");
+  // Sprechmodus (owner 12.12.2026): the subtitle of the face shows no «Ampel:» line (and nothing after it) and no emojis / symbols
+  const AMPEL = /(^|\n)[ \t>*_~#-]*(?:[^\w\n]{1,3}[ \t]*)?(?:ampel|traffic[ -]?light|feu tricolore|semaforo|semafor)[ \t*_]*:|[*_]*\b(?:ampel|traffic[ -]?light)\b[*_]*[ \t]*:[ \t*_]*(?:\u{1F534}|[\u{1F7E0}-\u{1F7EB}]|\u26AA|\u26AB)/iu;
+  const SYM = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\u20E3\uFE0E\uFE0F\u2190-\u21FF]/gu;
+  const spoken = s => { s = String(s || ""); const m = AMPEL.exec(s); if (m) s = s.slice(0, m.index); return s.replace(SYM, "").replace(/[ \t]+([.,!?;:])/g, "$1").replace(/[ \t]{2,}/g, " "); };
   // ---- speech: hooks on MWVoice (639zzzzk_blinki_seite) - the chat calls the same object -----------------------------------------
   function spkStart(text) { SPK.gen++; SPK.on = true; SPK.t0 = Date.now(); SPK.env = null; SPK.nb = 0; SPK.plain = text; LAST = Date.now(); return SPK.gen; }
   function spkEnd(g) { if (g === SPK.gen) { SPK.on = false; SPK.env = null; SPK.plain = ""; LAST = Date.now(); } }
@@ -326,7 +330,9 @@ window.MWFACE = window.MWFACE || (function () {
     const cm = $i("cc-mic");                                  // 4.66.0: no own 🎙 beside the face any more (owner: «doppelt») - the 🎙 of the row below
     if (cm) { const h = cm.hidden ? T("No speech recognition here - type your message below.") : ""; if ($i("mf-hint").textContent !== h) $i("mf-hint").textContent = h; }
     const wt = waOn() ? String(window.MWVoice.text() || "") : "";
-    const sb = $i("mf-sub"), s = SPK.on && SPK.plain ? SPK.plain : wt ? wt : TXT.length > 2000 ? "… " + TXT.slice(-2000) : TXT;
+    const tx = spoken(TXT), sb = $i("mf-sub"), s = SPK.on && SPK.plain ? spoken(SPK.plain) : wt ? spoken(wt) : tx.length > 2000 ? "… " + tx.slice(-2000) : tx;
+    const fc = $i("cc-face");                                 // 12.12.2026: subtitles off -> the head fills the screen (639zzzzk_claude_zzzzzz_roboter)
+    if (fc.classList.contains("mf-nosub") === SUB) { fc.classList.toggle("mf-nosub", !SUB); try { if (window.MWROBO && window.MWROBO.fit) window.MWROBO.fit(); } catch (e) {} }
     sb.hidden = !SUB || !s.trim(); const fl = $i("mf-flow");
     if (fl.classList.contains("mf-on") === sb.hidden) { fl.classList.toggle("mf-on", !sb.hidden); try { if (window.MWROBO && window.MWROBO.fit) window.MWROBO.fit(); } catch (e) {} } if (SUB && sb.textContent !== s) { sb.textContent = s; sb.scrollTop = sb.scrollHeight; }
     kick();
