@@ -4895,6 +4895,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkstatt_mehrfach_test.py` – Test «mehrere Teile auswählen» in der Werkstatt «Bauen» (Gehäuse v6, Teil 639wd; real-werkstatt-mehrfach, Besitzer 10.12.2026).
 - `werkstatt_solo_test.gd` – Test «Teil allein zeigen» in «Bauen» im Simulator (ohne Bild, mw-werkstatt-solo 02.12.2026, wie MoveEye 639wc / 639wd):
 - `werkstatt_solo_test.py` – Test «Teil allein zeigen» in der Werkstatt «Bauen» (Wunsch des Besitzers 02.12.2026, mw-werkstatt-solo) und Pan-Servo im v6-Modell.
+- `werkstatt_unterlagen_test.gd` – Test «Unterlagen» in der Werkstatt «Bauen» des Simulators (ohne Bild, real-werkstatt-unterlagen 13.12.2026, wie MoveEye 639we):
 - `werkstatt_v6_bilder.gd` – Bilder «Bauen» mit Gehäuse v6 Beta im Simulator (mw-werkstatt-v6-beta), ohne Fenster unter Xvfb:
 - `werkstatt_v6_test.gd` – Test «Gehäuse v6 Beta» in «Bauen» im Simulator (ohne Bild, mw-werkstatt-v6-beta 01.12.2026, wie MoveEye 639wd):
 - `werkstatt_v6_test.py` – Test «Gehäuse v6 Beta» in der Werkstatt «Bauen» (Teil 639wd / 639vd, Simulator werkstatt_v6.gd).
@@ -5228,6 +5229,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `werkstatt.gd` – «Bauen» (Mehr → Bauen, früher «Werkstatt»; MoveEye: Mehr → «Bauen» /build; Pakete «real-gehaeuse» und «real-bauen»,
 - `werkstatt_daten.gd` – Gehäuse v5.1 für die Werkstatt (werkstatt.gd) – erzeugt von werkzeuge/gehaeuse_bauen.py aus
 - `werkstatt_einzel.gd` – «Bauen» → Einzelteil-Vorschau und «Druckplatten» (Paket real-einzelteil-vorschau, 01.11.2026; gleich wie MoveEye /build,
+- `werkstatt_unterlagen.gd` – «Bauen» → Unterlagen (real-werkstatt-unterlagen, Besitzer 13.12.2026; gleich wie MoveEye /build, Teil 639we):
 - `werkstatt_v6.gd` – Gehäuse v6 BETA (ungetestet) in «Bauen» – wie MoveEye /build (Teil 639wd), Auftrag des Besitzers 01.12.2026: das neue
 - `wetter.gd` – Paket «Wetter physikalisch» (Zweig real-wetter, Wunsch des Besitzers 31.10.2026): das Wetter, das es schon gab (Regen, Nebel,
 - `wind_fx.gd` – F6 «Wind» (31.10.2026): Gras, Büsche, Baumkronen und Zeltplanen bewegen sich im Wind (Vertex-Shader), Stärke aus dem
