@@ -450,7 +450,13 @@ static bool me_taste(MeApp* app, const InputEvent* ev) {
         if(!kurz) break;
         if(ev->key == InputKeyRight) ui->seite = MeSeiteMehr;
         else if(ev->key == InputKeyOk) ui->seite = MeSeiteMenu;
-        else if(ev->key == InputKeyBack) return false;
+        else if(ev->key == InputKeyUp) {
+            /* Kurztaste (Besitzer 13.12.2026): Pfeil hoch = Klingel 1 laeuten, auch ohne Verbindung zu MoveEye */
+            if(app->kl.n == 0)
+                me_hinweis(app, "Keine Klingel");
+            else if(me_rf_einreihen(app, app->kl.k[0].id))
+                me_hinweis(app, "Klingel 1: laeutet");
+        } else if(ev->key == InputKeyBack) return false;
         break;
     case MeSeiteMehr:
         if(!kurz) break;

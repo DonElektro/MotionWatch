@@ -586,7 +586,7 @@ def _base_args():
             skip = False; continue
         if x == "--paused-until":
             skip = True; continue
-        if x.startswith("--paused-until=") or x in ("--print-service", "--install-service", "--allow-wifi"):
+        if x.startswith("--paused-until=") or x in ("--print-service", "--install-service", "--allow-wifi", "--allow-apt"):
             continue
         out.append(x)
     return out

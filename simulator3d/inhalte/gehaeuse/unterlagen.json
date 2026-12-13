@@ -7,7 +7,7 @@
    "ic": "📌",
    "quelle": "hardware/gehaeuse/Dokumente/Verkabelung/MoveEye_Pinout_Pi5.jpg",
    "reiter": "verkabeln",
-   "sha256": "734e30b30f82ccc1d1f94a0059f00bc261a87d64c8ba6fb067de371653822658",
+   "sha256": "e07b769ce19ee14ac53971206451e7c72f8eb039b85b82c257a471ea26613047",
    "titel": {
     "de": "Pin-Belegung (Pi 5)",
     "en": "Pin assignment (Pi 5)",
@@ -23,7 +23,7 @@
    "ic": "⚡",
    "quelle": "hardware/gehaeuse/Dokumente/Verkabelung/MoveEye_Stromlaufplan.jpg",
    "reiter": "verkabeln",
-   "sha256": "088ab4ad34b70ec8844fa6b0c689622cd882e9e8afe22818ee9b64cc69307c96",
+   "sha256": "e77a30ba403f0dfa19cf8494b00a4630f27feafdca3f33b0cbb2a32d1b90facb",
    "titel": {
     "de": "Stromlaufplan",
     "en": "Circuit diagram",
@@ -144,5 +144,5 @@
    }
   }
  ],
- "quelle_sha256": "cc872dac3b5f82c7f18431025fb82983a734066a4339ed5e9c5dfdde0bd737bc"
+ "quelle_sha256": "310c9eeaf0b788f4678504b7813bb13d04de9753fb3706706f9c753bd342d94b"
 }

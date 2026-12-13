@@ -26,6 +26,11 @@ Features
   * 4.85.0: Bauen: Unterlagen verknüpft – Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen, ×)
     mit Kasten «Offen»; Software «📘 Einrichtung Raspberry Pi»; Wartung «💾 SSD statt Speicherkarte»; Drucken «🔧 Nachrüsten
     (provisorisch)»: Führung + Stopfen für den Taster PSW des X1206 (STL laden, Einbau; Gehäuse 6.3.5)
+  * 4.84.0: Pi-System aktualisieren: Betriebssystem-Pakete des Pi (apt) prüfen und installieren, nur von Hand (Einstellungen ›
+    System & Updates, nur Administrator), nur wenn Schutz aus, kein Alarm / keine Aufnahme, Akku über 30 % oder am Strom; Rechte
+    über ein Hilfsskript (--allow-apt); wöchentliche Meldung «X Updates verfügbar»
+  * 4.83.0: Flipper: auf der Startseite läutet ▲ die Klingel 1 (App 0.2.1) · Gehäuse 6.3.4: Pinout und Stromlaufplan mit den
+    Zusatztasten ab Werk · Prüfstand-Ergebnisse auf eigenem Zweig (schnellere Releases) · Pi-Aufträge: «Lesen erlaubt: ja» für nur lesende System-Befehle
   * 4.82.0: Flipper Zero Paket 2: Funk-Klingeln (433 / 868 MHz) über den Flipper – anlernen in MoveEye oder am Flipper, je
     Klingel wählbar, wobei sie läutet (ab Werk nur bei Person), «Jetzt läuten»; nur feste Codes, nur in den erlaubten Bändern;
     Flipper-App 0.2.0
@@ -74,10 +79,6 @@ Features
   * 4.65.0: Werkstatt Gehäuse v6: Transport-Haube (Teile 34 Haube, 35 Stopfen, 36 TPU-Streifen) und Halter «hinten» (Teil 37,
     neuer Standard, «seitlich» 18 bleibt wählbar), beide noch nicht erprobt (Gehäuse 6.2.0); zwei Knöpfe «Haube» und
     «Halterung» bei den Ansicht-Knöpfen – blenden die Haube und den Halter hinten ein oder aus, beim Öffnen beide aus.
-  * 4.64.0: Alle Untermenüs in einer Hülle wie das Radio: Symbol + Titel oben links, rundes × oben rechts, Stil nach
-    «Unterseiten» (Ganze Seite = ganzer Bildschirm über den Leisten) – auch Rucksack-Bereiche, Werkzeuge, Tour-Video, Über
-    MoveEye, Rückmeldung
-  * 4.63.0: Pi-Claude: Git-Name und Browser-Tests; Einsendungen sicher übernehmen; offene Punkte der Übergaben-Prüfung
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -289,7 +290,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_85_0.zip"
-ZD_SHA256 = "1b0b23c4e9b8f88f96cd34aedecfdc415fc2cb81f64c364b1f141be0407012da"
+ZD_SHA256 = "b42641868e706af1bc0c0faed651a2b4c4c4c696aa195af36297fc54fe83cde9"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -12613,7 +12614,7 @@ def instance_restart_service():
 
 def autostart_args():
 	""
-	drop={"--print-service","--install-service","--allow-wifi","--boot","--headless","--no-web","--web"}
+	drop={"--print-service","--install-service","--allow-wifi","--allow-apt","--boot","--headless","--no-web","--web"}
 	return[x for x in sys.argv[1:]if x not in drop]+["--headless","--boot"]
 
 
@@ -33791,7 +33792,7 @@ def _base_args():
 			skip=False;continue
 		if x=="--paused-until":
 			skip=True;continue
-		if x.startswith("--paused-until=")or x in("--print-service","--install-service","--allow-wifi"):
+		if x.startswith("--paused-until=")or x in("--print-service","--install-service","--allow-wifi","--allow-apt"):
 			continue
 		out.append(x)
 	return out
@@ -59524,7 +59525,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 408
+INFO_PARTS = 409
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -72790,6 +72791,7 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Developer copy",
     "sec:Videos from GitHub",
     "sec:Updates",
+    "sec:Pi system update",
     "sec:File exchange",
     "@log",
     "g2:setup",
@@ -76763,7 +76765,7 @@ GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 
 
 
-WU_QUELLE_SHA = 'cc872dac3b5f82c7f18431025fb82983a734066a4339ed5e9c5dfdde0bd737bc'
+WU_QUELLE_SHA = '310c9eeaf0b788f4678504b7813bb13d04de9753fb3706706f9c753bd342d94b'
 WU_DATEN = _zd('639ve_daten_unterlagen/WU_DATEN', _ZDDict())
 WU_BILDER = _zd('639ve_daten_unterlagen/WU_BILDER', _ZDDict())
 WU_DATEIEN = _zd('639ve_daten_unterlagen/WU_DATEIEN', _ZDDict())
@@ -118787,8 +118789,8 @@ zd_exec(FLIPPER_PY, "639zzzzzzzzzzs_flipper.py")
 
 
 
-FLIPPER_FAP_SIZE = 46688
-FLIPPER_FAP_SHA256 = "0585fa957f602d70d5c3c59ee18196497fadb9586e963ffbe7dbb67df453bf01"
+FLIPPER_FAP_SIZE = 46828
+FLIPPER_FAP_SHA256 = "7fa66db09b59e43176c07b4692555ed7d4c9375939581abcc6d033601e2dcc5a"
 FLIPPER_FAP_B64 = (
 	_zd('639zzzzzzzzzzs_flipper_fap/FLIPPER_FAP_B64', "")
 )
@@ -119471,6 +119473,61 @@ xbtn_selftest = _zd_fn('639zzzzzzzzzzt_tasten_frei_hardware/xbtn_selftest()')
 
 
 SELFTEST_EXTRA.append(("Extra buttons: short / long / double, SOS long, free GPIOs, conflicts (639zzzzzzzzzzt)", xbtn_selftest))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SU_PATHS = ("/api/sysupdate",)
+for _k, _v in {"sysupd_weekly": True}.items():
+	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+USER_SETTINGS_DENY.add("sysupd_weekly"); APPKEY_DENY_KEYS.add("sysupd_weekly"); LOCK_DENY_KEYS.add("sysupd_weekly")
+APPKEY_DENY_PATHS.update(SU_PATHS)
+LOCK_DENY_PATHS.update(SU_PATHS)
+
+
+
+def _ra_639zzzzzzzzzzu_pi_system_updates(role, path, method, d, perms=None):
+	if role!="admin"and path in SU_PATHS:
+		return False
+	return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzzzzu_pi_system_updates)
+
+
+def allow_apt():
+	""
+	f=globals().get("su_allow_apt")
+	if f is None:
+		print("MoveEye: the additional data (moveeye_daten_X_Y_Z.zip) is missing - update or repair first");return 1
+	return f()
+
+
+SU_PY = _zd('639zzzzzzzzzzu_pi_system_updates/SU_PY', "")
+zd_exec(SU_PY and "\n" * 62 + SU_PY, "639zzzzzzzzzzu_pi_system_updates.py")
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
@@ -119488,6 +119545,7 @@ if __name__ == "__main__":
 	ap.add_argument("--boot",action="store_true",help="(used by the autostart) started at boot: switch the own Wi-Fi on")
 	ap.add_argument("--config",default="",help="folder for settings / log / certificate (default ~/.config/motionwatch)")
 	ap.add_argument("--allow-wifi",action="store_true",help="allow this user to manage Wi-Fi, the own hotspot and the clock (run once with sudo) and exit")
+	ap.add_argument("--allow-apt",action="store_true",help="allow this user to check and install the Pi system updates (apt) from MoveEye over one helper (run once with sudo) and exit")
 	ap.add_argument("--print-service",action="store_true",help="print a systemd unit file for autostart and exit")
 	ap.add_argument("--install-service",action="store_true",help="install + enable the systemd service (run with sudo) and exit")
 	ap.add_argument("--make-manifest",metavar="FOLDER",help="write FOLDER/versions.json for the update function and exit")
@@ -119510,6 +119568,8 @@ if __name__ == "__main__":
 		sys.exit(self_test(a.self_test))
 	if a.allow_wifi:
 		sys.exit(allow_wifi())
+	if a.allow_apt:
+		sys.exit(allow_apt())
 	if a.print_service:
 		print(service_text());sys.exit(0)
 	if a.install_service:

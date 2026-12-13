@@ -1,6 +1,6 @@
 # MoveEye ↔ Flipper Zero – Protokoll (Paket 1 + 2)
 
-Gilt für beide Seiten: die Flipper-App `flipper/moveeye_app/` und MoveEye auf dem Pi. Stand 13.12.2026, App 0.2.0 (Paket 2: Funk-Klingeln; abwärtskompatibel – eine App 0.1.x überliest die `RF|…`-Zeilen, MoveEye
+Gilt für beide Seiten: die Flipper-App `flipper/moveeye_app/` und MoveEye auf dem Pi. Stand 13.12.2026, App 0.2.1 (Paket 2; ▲ auf der Startseite = Klingel 1 ab 0.2.1: Funk-Klingeln; abwärtskompatibel – eine App 0.1.x überliest die `RF|…`-Zeilen, MoveEye
 zeigt dann «Klingeln brauchen die App 0.2.0»).
 
 ## Verbindung

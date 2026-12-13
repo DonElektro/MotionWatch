@@ -329,7 +329,7 @@ static void test_rf(void) {
     me_rf_freq_text(z, sizeof(z), 868350000UL);
     GLEICH(z, "868.35 MHz");
     me_baue_hi(z, sizeof(z));
-    GLEICH(z, "HI|0.2.0\n");
+    GLEICH(z, "HI|0.2.1\n");
 }
 
 int main(void) {

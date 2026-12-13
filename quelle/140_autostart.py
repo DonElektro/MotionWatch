@@ -116,7 +116,7 @@ def instance_restart_service():
 
 def autostart_args():
     """The options this program was started with, for the service (without one-time actions), plus --headless --boot."""
-    drop = {"--print-service", "--install-service", "--allow-wifi", "--boot", "--headless", "--no-web", "--web"}
+    drop = {"--print-service", "--install-service", "--allow-wifi", "--allow-apt", "--boot", "--headless", "--no-web", "--web"}
     return [x for x in sys.argv[1:] if x not in drop] + ["--headless", "--boot"]
 
 

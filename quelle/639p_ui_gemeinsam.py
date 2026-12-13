@@ -2094,6 +2094,7 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Developer copy",
     "sec:Videos from GitHub",
     "sec:Updates",
+    "sec:Pi system update",
     "sec:File exchange",
     "@log",
     "g2:setup",
