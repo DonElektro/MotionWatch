@@ -29,6 +29,10 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
   ausdrücklichem OK («Nichts entfernen ohne Nachfrage»).
 - **Headless** (Auftrag, `claude -p`): niemand kann antworten. Nicht raten: das Sichere tun, Unklares weglassen und die
   Fragen in den Bericht schreiben.
+- **Einfach zuerst, Probleme sofort** (Besitzer 13.12.2026, CLAUDE.md Regel 11): Vorschläge beginnen mit «Einfachste Lösung: …»
+  + Aufwand, dann «Mögliche Probleme: …». Nichts Kompliziertes, wenn es einfach geht. Mögliche Probleme sofort melden, mit
+  Vorschlag (headless: im Bericht). Nie still abweichen: einfacher oder komplizierter als gewünscht vorher melden und begründen
+  (headless: im Bericht unter «Abweichungen»).
 
 ## Was du bearbeitest
 

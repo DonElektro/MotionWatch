@@ -43,6 +43,11 @@ Diese Datei ist die Kurzfassung; die Einzelheiten stehen in `docs/regeln/` (glei
     jede Seite / Vorschau braucht einen sichtbaren «×» (Vollbild-Browser ohne Zurück-Taste); Untermenüs nur in der gemeinsamen
     Hülle (`window.MWFX`).
 
+**Arbeitsweise** (Besitzer 13.12.2026)
+11. **Einfach zuerst, Probleme sofort:** Vorschläge beginnen mit «Einfachste Lösung: …» + Aufwand, dann «Mögliche Probleme: …».
+    Nichts Kompliziertes, wenn es einfach geht. Merkst du ein mögliches Problem (auch mitten in der Arbeit), sofort melden – mit
+    Vorschlag. Nie still abweichen: wird etwas einfacher oder komplizierter als gewünscht, vorher melden und begründen.
+
 **Sprache:** Deutsch (Schweiz, «ss» statt «ß»), kurz und verständlich.
 
 ## Name
