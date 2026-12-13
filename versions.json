@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 02:36",
+ "generated": "2026-12-13 04:05",
  "versions": [
+  {
+   "version": "4.78.4",
+   "file": "webcam_bewegung_4_78_4.py",
+   "url": "",
+   "sha256": "74b57e8881a5c73a51ab08a25875575dfb80e4f0dc8c172e30ebb13a7da154e6",
+   "date": "2026-12-13 04:04",
+   "notes": "Kopfbereich fährt beim Scrollen als Ganzes weg und wieder herein",
+   "size": 4008048,
+   "sig": "2d4827b98c2406ec901984bfb0ed118045212cd07e8e1ac45947fede97559c5abe7ee1d139c38cfd2c0c23404901ed4ad51daf3e63696b0736f3dfe201ee9208",
+   "data": {
+    "file": "moveeye_daten_4_78_4.zip",
+    "url": "",
+    "sha256": "3d040575f5ca397fa8e49ca719cbc123bde396c285e7f4b96b5e5f09b45d0bb6",
+    "size": 21918593,
+    "sig": "d04a2bde3c841b836d8a4e2eca1c5fb010191b13456369908c5553d37c32f4d5212a4226589601d009f053c1932fa7a9ee6219dd269cc34d9e8ce8cbc41a770c"
+   }
+  },
   {
    "version": "4.78.3",
    "file": "webcam_bewegung_4_78_3.py",
