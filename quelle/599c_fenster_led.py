@@ -3,7 +3,7 @@
 #@ Einstieg: led_routes() / _599c_routes (/api/led, ROUTE_HOOKS), led_api(), LED_JS, _led_tk_panel(), Einträge in TOGGLES / SLIDERS / TEXTS
 #@ Überschreibt: App._build_section (599b), sens_used_gpios (280), sim_state (591), simvals_take (557), siren_alarm (396)
 #@ Startet: –
-#@ Tests: werkzeuge/led_blinksprache_test.py, led_selftest
+#@ Tests: werkzeuge/led_blinksprache_test.py, werkzeuge/tasten_frei_test.py, led_selftest
 #@ Entscheide: Blinksprache (Besitzer 01.12.2026); «Alarm quittieren» auch in der Alarm-Karte (Besitzer, 2.98.50)
 # ----------------------------------------------------------------------------
 # Here (after 570 / 591 / 598) because TOGGLES / SLIDERS / App / the last sim_state and simvals_take wrappers live before.
@@ -102,6 +102,8 @@ def led_btn_gpio_pairs(key):
     """free GPIOs for a button: not those of the other buttons («Schutz», «Alarm quittieren», own button «battery level»), not the
     charge LED (639zi) and never GPIO 6 / 16 of a Geekworm X1206 (100)"""
     other = {str(CFG.get(k) or "") for k in LED_BTN_KEYS.values() if k != key}
+    if "xbtn_gpio_used" in globals():                    # 639zzzzzzzzzzt: never the GPIO of an extra button that is switched on
+        other |= {str(g) for g in xbtn_gpio_used().values()}
     try:
         free = list(_sens_used_gpios_led_free())
     except Exception:
@@ -172,6 +174,8 @@ def sens_used_gpios(skip=None):                           # + 599c: the buttons 
     u = _sens_used_gpios_led_base(skip)
     if CFG.get("btn_on") or str(CFG.get("cled_tap_gpio") or "").isdigit():
         u = set(u) | set(led_gpio_used().values())
+    if "xbtn_gpio_used" in globals():                    # 639zzzzzzzzzzt: the extra buttons that are switched on
+        u = set(u) | set(xbtn_gpio_used().values())
     return u
 
 
@@ -207,6 +211,8 @@ def simvals_take(rep):                                    # + 599c: the buttons 
     _simvals_take_557_led(rep)
     try:
         led_sim_buttons(rep.get("buttons"))
+        if "xbtn_sim" in globals():                       # 639zzzzzzzzzzt: extra buttons «x1» … «x4» (prepared; the simulator has none yet)
+            xbtn_sim(rep.get("buttons"))
     except Exception as e:
         log_event("sys", f"Simulator buttons: {type(e).__name__}: {e}"[:160])
 
@@ -222,10 +228,17 @@ def led_api(lang=None):
         bt = tr("Buttons", L) + ": " + " · ".join(f"{tr(LED_BTN_NAMES[n], L)} GPIO {pins[n]}" for n in LED_BTN_NAMES if n in pins) + f" ({LEDBTN.get('msg')})"
     else:
         bt = tr("Buttons on the device: off", L)
+    if "xbtn_summary" in globals():                       # 639zzzzzzzzzzt: the extra buttons («Weitere Tasten»)
+        try:
+            xs = xbtn_summary(L)
+            if xs:
+                bt += "\n" + xs
+        except Exception:
+            pass
     hw = {"pca": tr("PCA9685 channels", L) + " " + "/".join(str(c) for c in led_channels()), "sim": "🧪 " + tr("on the simulated head", L),
           "none": tr("no PCA9685 found", L), "off": tr("off", L),
           "conflict": tr("channel {n} is used by a servo or a light", L).replace("{n}", str(led_channel_conflict()))}.get(s.get("hw") or "none", "")
-    pr = [dict(p, what=tr(p.get("what") or "", L), btn=tr(LED_BTN_NAMES.get(p.get("btn"), ""), L), ev=tr(p.get("ev") or "", L)) for p in reversed(s.get("presses") or [])]
+    pr = [dict(p, what=tr(p.get("what") or "", L), btn=p.get("label") or tr(LED_BTN_NAMES.get(p.get("btn"), ""), L), ev=tr(p.get("ev") or "", L)) for p in reversed(s.get("presses") or [])]
     return {"ok": True, "label": led_label(L), "led": s, "hw": hw, "buttons": bt, "presses": pr, "state_hex": LED_HEX.get(s.get("state_col") or "off")}
 
 

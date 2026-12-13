@@ -1,7 +1,75 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 01:07",
+ "generated": "2026-12-13 06:30",
  "versions": [
+  {
+   "version": "4.80.0",
+   "file": "webcam_bewegung_4_80_0.py",
+   "url": "",
+   "sha256": "39713533972ee8a6a0ef66255b855ca95a96d46b2efeeca9d3e5222ac3a7db2c",
+   "date": "2026-12-13 06:29",
+   "notes": "Chat mit Claude: Untertitel aus = Kopf füllt den Bildschirm (mit Bild halb-halb); Sprechmodus kurz, ohne Symbole und ohne Ampel-Zeile beim Vorlesen; 🎙 nimmt das Mikrofon am Gerät (Bluetooth-Box mit Freisprechen nur beim Sprechen, sonst USB), wenn 🔊 auf MoveEye-Lautsprecher steht; der Kopfbereich fährt nicht mehr von selbst weg, wenn die Statusleiste eine Zeile dazubekommt; Bau-Infos: Verdrahtung der Zusatztasten (Gehäuse 6.3.3)",
+   "size": 4033450,
+   "sig": "edb82504fbdb09baa938969b2e21883af8bbf5551b7948ca4bd3a1fe7dd94ffba1a8c3ad64ebfb6249d6c71b09754719fab2d650bfe044138b4213c3cf094106",
+   "data": {
+    "file": "moveeye_daten_4_80_0.zip",
+    "url": "",
+    "sha256": "657d4530ef3155c32da3972aa9ccd86180206a02515737b4f2d8ca9436d87857",
+    "size": 21995335,
+    "sig": "bc20dfa2687616cc957da9673a07eb8d632df8b9537302e1eece751f396e47ee1c5b503eae6215937a1002b04992667cd4bdafa473947ff1773ce64262f4d10d"
+   }
+  },
+  {
+   "version": "4.79.0",
+   "file": "webcam_bewegung_4_79_0.py",
+   "url": "",
+   "sha256": "f632c5533b081a03df1841e5682ab7932bf7cad678970868808bdd15b765e773",
+   "date": "2026-12-13 05:34",
+   "notes": "Weitere Tasten frei belegbar: kurz, lang, doppelt",
+   "size": 4032889,
+   "sig": "4145e1124a08d6a69bf594119d4fa2088eabe8d34b7dfc2c19f6974c612c9d65ea62917261383c905e91a77d1ba4c636034c83c770844d1bb1d00d6971c39908",
+   "data": {
+    "file": "moveeye_daten_4_79_0.zip",
+    "url": "",
+    "sha256": "36f384d3719fa755f65ebcbe710222a0e7acbff21674f60cae913ceb51a9dc40",
+    "size": 21955713,
+    "sig": "89d2837da37a7a372a47fa87f0cca59abbd978bcbb1536ed418bacb3db938ac998f042b1a44e13699d376a226901f86770deb872394b0922597ceec0b83f6d01"
+   }
+  },
+  {
+   "version": "4.78.4",
+   "file": "webcam_bewegung_4_78_4.py",
+   "url": "",
+   "sha256": "74b57e8881a5c73a51ab08a25875575dfb80e4f0dc8c172e30ebb13a7da154e6",
+   "date": "2026-12-13 04:04",
+   "notes": "Kopfbereich fährt beim Scrollen als Ganzes weg und wieder herein",
+   "size": 4008048,
+   "sig": "2d4827b98c2406ec901984bfb0ed118045212cd07e8e1ac45947fede97559c5abe7ee1d139c38cfd2c0c23404901ed4ad51daf3e63696b0736f3dfe201ee9208",
+   "data": {
+    "file": "moveeye_daten_4_78_4.zip",
+    "url": "",
+    "sha256": "3d040575f5ca397fa8e49ca719cbc123bde396c285e7f4b96b5e5f09b45d0bb6",
+    "size": 21918593,
+    "sig": "d04a2bde3c841b836d8a4e2eca1c5fb010191b13456369908c5553d37c32f4d5212a4226589601d009f053c1932fa7a9ee6219dd269cc34d9e8ce8cbc41a770c"
+   }
+  },
+  {
+   "version": "4.78.3",
+   "file": "webcam_bewegung_4_78_3.py",
+   "url": "",
+   "sha256": "3db67c42df2c7c38c4740d9eebf4fa47aff944b146322d5e4a79dc383501c463",
+   "date": "2026-12-13 02:36",
+   "notes": "Akku-Einstellungen: Zellen-Text je Modell, bis 6000 mAh, X1206-Pins geschützt, Hinweis wenn die Akku-Platine nicht antwortet",
+   "size": 4006734,
+   "sig": "6f1d10df8dc9ed843dc65835c475a3e8d0941998d5458ef2f564317665ec8dd7f494a5fcf21803277e840ff58ea8d8239cf754df214e0b8f1329a7d8c86dff0e",
+   "data": {
+    "file": "moveeye_daten_4_78_3.zip",
+    "url": "",
+    "sha256": "105337a60ee1a6ed53affe52393be835f17f1907ff1a2c3d9b60836fbb0834d2",
+    "size": 21914951,
+    "sig": "26a1de16d419b28c924e7dbff0d3add816d84d871b79bea08c61ac8d70773532dfeb6ba15175dcbd7c34df7f6030d42b18df69ecd1405965c91d5f0e4d9edb05"
+   }
+  },
   {
    "version": "4.78.2",
    "file": "webcam_bewegung_4_78_2.py",

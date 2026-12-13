@@ -9,27 +9,27 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 351 | 6 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 27 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 353 | 6 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 28 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 17 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
-| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 40 | 16 |
+| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 41 | 17 |
 | [push](#thema-push) – Meldungen / Push | 16 | 7 |
-| [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 14 |
+| [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 15 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
 | [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 13 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 10 | 9 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 11 |
-| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 36 | 28 |
+| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 37 | 29 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 6 | 5 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 9 | 7 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 6 | 6 |
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 7 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 18 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 19 | alle |
 
 ## Kern
 
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 351 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 353 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -228,6 +228,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/sprachen_tour_test.py` (Gruppe kern) – Sprachen-Rundgang (Französisch, Italienisch, Rätoromanisch: die Seiten im Browser, keine englisch gebliebenen Texte)
 - `werkzeuge/rucksack_test.py` (Gruppe kern) – «Digitaler Rucksack» statt «Datentausch» (5 Sprachen am Handy: neuer Name an jeder Stelle, kein alter Name sichtbar, Platz, alte Adressen g…
 - `werkzeuge/kopf_chip_test.py` (Gruppe kern) – Kopf-Chip «N Hinweise» statt «alles ok», wenn etwas gemeldet wird
+- `werkzeuge/kopf_scroll_test.py` (Gruppe kern) – Kopf fährt beim Scrollen als Ganzes weg und beim kleinsten Hochscrollen zurück (Handy, PC, Bewegung reduzieren)
 - `werkzeuge/werkskopie_test.py` (Gruppe kern) – Werkseinstellungen - Liste der Kopien mit Datum
 - `werkzeuge/deutsch_luecken_test.py` (Gruppe kern) – Deutsche Lücken (keine englischen Texte im deutschen Web, /messages übersetzt)
 - `werkzeuge/erststart_test.py` (Gruppe kern-2) – Erster Start ruhiger (Teil 639zzs - nie mehr als ein Hinweis gleichzeitig, Reihenfolge, neues Gerät ohne «Neu in dieser Version»)
@@ -413,11 +414,11 @@ Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
 Akku, Servos, Licht, LEDs, Netz, Transport
 
-Teile (40):
+Teile (41):
 
 - `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo… · Einstieg: servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
 - `076_teach_punkte.py` – Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt», «Eingang» …) – die Wegpunkte der Patrouille, erweitert um Name und «i… · Einstieg: wp_name(), teach_list(), teach_goto()
-- `100_akku.py` – Akku / USV, Systemüberwachung. · Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full()
+- `100_akku.py` – Akku / USV, Systemüberwachung. · Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full(), UPS_READ_ERR / ups_err_text() (Platine antwo…
 - `105_akku_sparen.py` – Akku-Sparen automatisch (unter einer Schwelle weniger Bilder, die KI seltener). · Einstieg: batt_save_active(), batt_save_text(), batt_save_pace()
 - `150_zweites_wlan_tv_netzcheck.py` – zweites WLAN, USB-Tethering, TV-Anzeige, Netz-Check, WLAN-Wächter. · Einstieg: tv_show(), tv_data(), nettest_open()
 - `160_netzautomatik_patrouille.py` – Netz-Automatik, Patrouille. · Einstieg: netauto_pause(), NetAuto, Patrol
@@ -446,7 +447,7 @@ Teile (40):
 - `639zzzn_rucksack_netz.py` – «Digitaler Rucksack» im Netzwerk – Freigabe «rucksack» über SMB (Samba) für Windows, Mac und iPhone: Schalter nur für den Admin (ab Werk aus), eigene… · Einstieg: _639zzzn_routes() (ROUTE_HOOKS: /api/tausch/smb (POST)), smb_sys(), smb_lan(), smb_tr()
 - `639zzzo_apple_home.py` – «🏠 Apple Home» – Homebridge auf dem Pi als eigener Dienst: Kamera (Live-Bild aus dem RTSP-Strom, Foto), Bewegungsmelder bei Alarm, Schalter «Schutz»,… · Einstieg: _639zzzo_routes() (ROUTE_HOOKS: /k/hk/<action> (POST), /api/homekit (POST)), homekit_on_alert()
 - `639zzzt_transportmodus.py` – «🧳 Transportmodus» – für die gedruckte Transportkappe: Kopf langsam in die Grundstellung, dann Servos ohne Strom; nichts bewegt den Kopf mehr, Alarme… · Einstieg: _639zzzt_routes() (ROUTE_HOOKS: /api/transport (POST)), tp_pick_home()
-- `639zzzzu_x1206.py` – Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Geräte GPIO 13, Taste «Schutz» GPIO 12; ältere Einstellungen behalten 6 / 1… · Einstieg: _um_639zzzzu() (CFG_MIGRATIONS), _tcp_639zzzzu() (TEXT_CHOICE_HOOKS), x12_pins_migrate()
+- `639zzzzu_x1206.py` – Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Geräte GPIO 13, Taste «Schutz» GPIO 12; ältere Einstellungen behalten 6 / 1… · Einstieg: _um_639zzzzu() (CFG_MIGRATIONS), _tcp_639zzzzu() (TEXT_CHOICE_HOOKS), _tcf_639zzzzu() (TEXT_CHOICE_FILTERS), x12_pins_m…
 - `639zzzzy_hotspot_bevorzugen.py` – «📶 Mein Handy-Hotspot bevorzugen» – ein gespeichertes Netz als eigener Handy-Hotspot, MoveEye wechselt hin, sobald er da ist. · Einstieg: hspref_set()
 - `639zzzzz_akku_luecken.py` – Akku-Lücken Geekworm X1206 (Besitzer 21.11.2026) – Kälteschutz beim Laden (GPIO 16), «Trotzdem laden», Notladen unter 10 %, «Akku schonen» (80 %), ge… · Einstieg: _tcp_639zzzzz_akl() (TEXT_CHOICE_HOOKS), akl_release_nozip(), akl_now(), akl_load()
 - `639zzzzz_schlaf_wecken.py` – Schlafen und Wecken mit der Uhr des Pi 5 (RTC-Weckalarm, Besitzer 21.11.2026) – feste Zeiten, nach der Sonne, nur bei leerem Akku, einmal «Schlafen b… · Einstieg: _tcp_639zzzzz_slp() (TEXT_CHOICE_HOOKS), slp_now(), slp_window(), slp_next()
@@ -455,6 +456,7 @@ Teile (40):
 - `639zzzzzzzs_statusbox.py` – Status-Anzeige am Pi-Bildschirm (Besitzer 01.12.2026): kleines Kästchen immer obenauf, verschiebbar, eigener Prozess (grün «MoveEye läuft» / rot «Web… · Einstieg: STATUSBOX_SRC (eigener Prozess), statusbox_raise_poll(), _statusbox_waiter()
 - `639zzzzzzzzl_licht_pause.py` – Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am Stück, dann eine Pause zum Abkühlen (Gehäuse v6, ILS-Sterne ohne grossen… · Einstieg: _um_639zzzzzzzzl() (CFG_MIGRATIONS), _tcf_639zzzzzzzzl() (TEXT_CHOICE_FILTERS), lp_limits(), lp_until(), lp_filter()
 - `639zzzzzzzzx_controller_pi.py` – «🎮 Game-Controller» – ein PS5-Controller (DualSense) per Bluetooth direkt am Pi (Besitzer 07.12.2026, Auftrag controller-pi): Kopf drehen, Kopf zur M… · Einstieg: _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(),…
+- `639zzzzzzzzzzt_tasten_frei_hardware.py` – Weitere Tasten (Besitzer 12.12.2026) – bis zu 4 Zusatztasten frei belegbar (kurz · lang · doppelt), je an / aus, Name, GPIO (nur freie Pins), Aufgabe… · Einstieg: gpio_belegt(), gpio_konflikte(), xbtn_event(), xbtn_do(), XBtnPress, xbtn_start(), xbtn_sim(), _tcp_639zzzzzzzzzzt() (T…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 
@@ -467,6 +469,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 - `werkzeuge/sim_push_ruhe_test.py` (Gruppe kern-4) – Simulator verbinden / trennen ist kein Stromausfall (4.17.1, Teil 639zzzzq): echter BatteryMonitor.tick + ups_events + Push-Weg - keine Pus…
 - `werkzeuge/licht_pause_test.py` (Gruppe kern-4) – Licht höchstens 5 Min. am Stück, dann Abkühlpause (Teil 639zzzzzzzzl): erfundene Uhr + PCA9685, ganzer Weg light_set -> lights_tick (alle H…
 - `werkzeuge/led_blinksprache_test.py` (Gruppe kern-4) – 💬 Blinksprache der LEDs (Teil 163a, 599c, 639zi, 639zzzzzzzl): höchstens 3 Blitze pro Sekunde (alle Muster), Zeitachse Status-LED mit Aufna…
+- `werkzeuge/tasten_frei_test.py` (Gruppe kern-4) – 🔘 Weitere Tasten (Teil 639zzzzzzzzzzt, 163a, 599c): kurz / lang / doppelt mit erfundener Uhr und erfundenem GPIO (Faden), SOS nur lang ab 3…
 - `werkzeuge/waermebild_pruefen_test.py` (Gruppe live) – Wärmebild prüfen: Thermal-90 nachgestellt (Treiber fehlt, GPIO 7 belegt, I2C still, kein DATA READY, gut, CS-Pin 8), Kopfbild läuft weiter,…
 - `werkzeuge/transportmodus_test.py` (Gruppe live-2) – «🧳 Transportmodus» (Teil 639zzzt - Kopf langsam in Grundstellung, dann Servos stromlos (falscher PCA9685), alles Bewegen gesperrt mit Hinwe…
 - `werkzeuge/gaeste_licht_test.py` (Gruppe live-2) – «🔦 Gäste erwartet» (Teil 639zzzzzg): Bodenpunkt, Licht 2 m voraus in Gehrichtung, Umdrehen, Person bleibt im Bild der Kopf-Kamera, Ziel err…
@@ -545,6 +548,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema medien):
 - `werkzeuge/claude_roboter_test.py` (Gruppe kern-3) – «Claude als Gesicht» mit Bildern und Fragebogen per Stimme (Teil 639zzzzk_claude_zzzzzz_roboter): Ersatz-Cloud, nie das echte Internet; Erk…
 - `werkzeuge/claude_stimme_test.py` (Gruppe kern-3) – Roboter-/Chat-Stimme flüssiger (Teile 639zzb + 639zzzzk_claude_sprache, Auftrag 08.12.2026): Ersatz-Piper / -Lautsprecher, keine Cloud; Sat…
 - `werkzeuge/claude_gesicht_c_test.py` (Gruppe kern-3) – Roboter-Gespräch «Anordnung C» (Teil 639zzzzk_claude_zzzzzz_roboter, Gesicht v3, Besitzer 08.12.2026): Ersatz-Cloud mit show_media (Galerie…
+- `werkzeuge/claude_sprechmodus_test.py` (Gruppe kern-3) – «Chatten mit Claude» 4.80.0 (Besitzer 12.12.2026, Teile 639zzzzk_claude_zz_gesicht / _zzzzzz_roboter / _sprache / _chat / _zzzzzzzz_boxmikr…
 - `werkzeuge/aufnahme_codec_test.py` (Gruppe kern-4) – Aufnahme mit Ersatz-Encoder (4.14.1, Teil 420): Hardware-Encoder / libx264 / ffmpeg fehlen -> trotzdem eine Aufnahme, genau eine Zeile im P…
 - `werkzeuge/zeitraffer_taeglich_test.py` (Gruppe kern-4) – Zeitraffer: jeden Tag automatisch ein Video (falsche Uhr, falsche Fotos, echtes ffmpeg: gestern einmal, vorhandenes bleibt, wartet bei Alar…
 - `werkzeuge/verlauf_zeitraffer_test.py` (Gruppe kern-4) – Verlauf: «Zeitraffer» = die Videos, darunter «Videos / Fotos» (4.17.1: ~1640 Fotos verdeckten die Videos); kind=timelapse (alt) = Videos, t…
@@ -736,7 +740,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema homepage):
 
 Blinki, Chatten mit Claude, Claude-Führer
 
-Teile (36):
+Teile (37):
 
 - `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
 - `589_blinki.py` – «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundg… · Einstieg: BLINKI_SVG, blinki_js(), g2_js (mit Blinki), blinki_tk_label(), blinki_tk_say()
@@ -772,6 +776,7 @@ Teile (36):
 - `639zzzzk_claude_zzzzzz_roboter.py` – «Claude als Gesicht» (Roboter) mit den Werkzeugen «🖼 Zeigen» und «📋 Fragebogen-Karte»: Bilder / Videos und Karten erscheinen in Anordnung C (Handy ho… · Einstieg: _pf_ccr() (PAGE_FILTERS), ccr_norm(), ccr_pick(), ccr_segments()
 - `639zzzzk_claude_zzzzzzz_profile.py` – «Chatten mit Claude» – Profile (Regeltext + Modell + Stimme / Tempo) als .md-Dateien im Rucksack «🤖 Claude/📏 Regeln/Profile», Wahl pro Gespräch, drei… · Einstieg: _639zzzzk_claude_zzzzzzz_profile_routes() (ROUTE_HOOKS: /api/claude/profile (POST)), ccpf_file(), ccpf_memo(), ccpf_mem…
 - `639zzzzk_claude_zzzzzzz_rucksack.py` – «Chatten mit Claude» – Zugriff auf den GANZEN Digitalen Rucksack: lesen (auflisten, Dateien lesen, suchen – auch private Dateien und die anderer Benu… · Einstieg: _639zzzzk_claude_zzzzzzz_rucksack_routes() (ROUTE_HOOKS: /api/claude/rucksack (POST)), _pf_ccb() (PAGE_FILTERS), ccb_on…
+- `639zzzzk_claude_zzzzzzzz_boxmikro.py` – «Chatten mit Claude» – Mikrofon am Gerät: geht das Vorlesen über den MoveEye-Lautsprecher (Bluetooth-Box oder Lautsprecher am Pi), nimmt 🎙 das Mikrof… · Einstieg: _639zzzzk_claude_zzzzzzzz_boxmikro_routes() (ROUTE_HOOKS: /api/claude/boxmic (POST)), ccbm_start(), ccbm_stop(), ccbm_c…
 - `639zzzzzzzp_pdf_einrichten.py` – «PDF lesen einrichten» – pdftotext (Paket poppler-utils) für Claude (Rucksack-Ordner «🤖 Claude») und das Vorlesen: Zeile in der Selbstdiagnose, Knopf… · Einstieg: _ra_639zzzzzzzp_pdf_einrichten() (ROLE_HOOKS), _639zzzzzzzp_routes() (ROUTE_HOOKS: /api/pdf_tools (POST)), pdf_which(),…
 - `639zzzzzzzt_pi_claude.py` – «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-… · Einstieg: _ra_639zzzzzzzt_pi_claude() (ROLE_HOOKS), _639zzzzzzzt_pi_claude_routes() (ROUTE_HOOKS: /api/piclaude (POST)), pc_paths…
 
@@ -803,6 +808,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema blinki):
 - `werkzeuge/claude_stimme_test.py` (Gruppe kern-3) – Roboter-/Chat-Stimme flüssiger (Teile 639zzb + 639zzzzk_claude_sprache, Auftrag 08.12.2026): Ersatz-Piper / -Lautsprecher, keine Cloud; Sat…
 - `werkzeuge/claude_profile_test.py` (Gruppe kern-3) – «Chatten mit Claude»: Kopfzeile aufgeräumt, oberer Bereich einklappbar, Profile (Teil 639zzzzk_claude_zzzzzzz_profile): drei Profile ab Wer…
 - `werkzeuge/claude_gesicht_c_test.py` (Gruppe kern-3) – Roboter-Gespräch «Anordnung C» (Teil 639zzzzk_claude_zzzzzz_roboter, Gesicht v3, Besitzer 08.12.2026): Ersatz-Cloud mit show_media (Galerie…
+- `werkzeuge/claude_sprechmodus_test.py` (Gruppe kern-3) – «Chatten mit Claude» 4.80.0 (Besitzer 12.12.2026, Teile 639zzzzk_claude_zz_gesicht / _zzzzzz_roboter / _sprache / _chat / _zzzzzzzz_boxmikr…
 - `werkzeuge/claude_vollbild_zurueck_test.py` (Gruppe kern-3) – Chat aus dem Vollbild zurück ins Fenster von «Mehr» (639zzzzk_claude_chat_seite, 639zzzzx, 4.66.0): Mehr → Chat im Fenster (Titel + rundes…
 - `werkzeuge/videos_holen_test.py` (Gruppe kern-5) – «🎬 Videos von GitHub» (Teil 639zzzzzzzzv): nachgestellte GitHub-API (Läufe video.yml, Artefakte, ZIP über Weiterleitung ohne Schlüssel); ke…
 
@@ -998,6 +1004,7 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `635d_ntfy_themen.py` – ntfy-Pushes nach Themen sortiert (Besitzer 08.12.2026): Alarm (das bisherige Thema), Info, Gerät, Claude – je ein eigenes ntfy-Thema, damit die App s… · Einstieg: ntfy_cat(), ntfy_topic_url(), ntfy_topics_active(), ntfy_topics_routes() (/api/ntfythemen, über sx_routes), NT_CATS, NT…
 - `639m_vorfuehrung.py` – Vorführung «Maggie und der Bergkristall» (Besitzer 31.10.2026) – live im Browser: Vollbild-Ansicht /sim/vorfuehrung ohne Bedienelemente (Bild des Sim… · Einstieg: vf_page() (/sim/vorfuehrung), vf_do() (/api/vorfuehrung, nur der Besitzer), _639m_routes() (in ROUTE_HOOKS); Programmte…
 - `639t_kopf.py` – der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihen… · Einstieg: _pf_kopf() (in PAGE_FILTERS), KOPF_JS / KOPF_CSS (window.MWK), kopf_web_data(), _kopf_tk() (Fenster), _kopf_view_menu()
+- `639tb_kopf_scroll.py` – der Kopf fährt beim Scrollen als Ganzes weg und wieder herein (Logo/Version, Reiterleiste, Statusleiste, Unterreiter-Zeile mit Suche). · Einstieg: _pf_kopf_scroll() (in PAGE_FILTERS), KOPF_SCROLL_CSS / KOPF_SCROLL_JS (window.MWKS: show / hide / away)
 - `639zzzzzzzt_tailscale_zert.py` – echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für die sichere Seite (https), in DATA_DIR (0600), selbst erneuert, Rückfall… · Einstieg: _ra_639zzzzzzzt_tailscale_zert() (ROLE_HOOKS), _639zzzzzzzt_tailscale_zert_routes() (ROUTE_HOOKS: /api/ts_cert (POST)),…
 - `639zzzzzzzzw_video_starten.py` – «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Be… · Einstieg: vs_reihe_name(), vs_check_input(), vs_can_read()
 - `639zzzzzzzzz_menue_zentral.py` – Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten»,… · Einstieg: _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set()

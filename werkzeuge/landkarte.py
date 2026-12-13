@@ -947,7 +947,7 @@ def kopf_warnungen(d=None):
 
 
 def genannte_tests(d=None):
-    """[(where, test name, exists)] - every test a head, quelle/LIESMICH.md, CLAUDE.md or CLAUDE_PI.md names"""
+    """[(where, test name, exists)] - every test a head, quelle/LIESMICH.md, CLAUDE.md, CLAUDE_PI.md or docs/regeln/*.md names"""
     d = d or daten()
     alle = set()
     for root, _dirs, files in os.walk(HIER):
@@ -960,7 +960,9 @@ def genannte_tests(d=None):
             out.append(("quelle/" + n, m.group(1), m.group(1) in alle))
         for s in re.findall(r"\b(\w+_selftest)\b", v):
             out.append(("quelle/" + n, s, s in selbst))
-    for f in ("quelle/LIESMICH.md", "CLAUDE.md", "CLAUDE_PI.md"):
+    regeln = os.path.join(REPO, "docs", "regeln")             # the details of CLAUDE.md (12.12.2026)
+    extra = sorted("docs/regeln/" + x for x in os.listdir(regeln) if x.endswith(".md")) if os.path.isdir(regeln) else []
+    for f in ["quelle/LIESMICH.md", "CLAUDE.md", "CLAUDE_PI.md"] + extra:
         p = os.path.join(REPO, f)
         if os.path.isfile(p):
             for m in _TESTNAME.finditer(_lesen(p)):

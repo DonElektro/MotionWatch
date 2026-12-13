@@ -1,6 +1,6 @@
 {
  "_hinweis": "Eine Quelle für die Texte zum Gehäuse (ab 6.0.0: v6 ist der Standard, siehe «gehaeuse_standard»; die v6-Daten stehen in simulator3d/inhalte/gehaeuse/v6_beta.json): hier Teile, Materialliste (Menge, Bezeichnung) und Montageschritte des älteren Gehäuses 5.x (v5.1 / v5.2 / v5.3, Stand «version_v5») und alles, was v6 und 5.x teilen, in de / en / fr / it / rm (ein einzelner Text = in allen Sprachen gleich). werkzeuge/gehaeuse_bauen.py macht daraus simulator3d/scripts/werkstatt_daten.gd, die Übersetzungen in simulator3d/i18n/texte.json und quelle/639v_daten_gehaeuse.py. Ausführlich (mit Hinweisen und Bestellliste): Dokumente/Materialliste.md und Dokumente/LIESMICH_Montage_v5-1.md.",
- "version": "6.3.2",
+ "version": "6.3.3",
  "version_v5": "5.4.1",
  "stand": "12.12.2026",
  "gehaeuse_standard": {
@@ -5244,6 +5244,19 @@
     "code": "btn_gpio",
     "wert": "12/26",
     "wenn": "v52"
+   },
+   {
+    "id": "zusatztasten",
+    "von": "pi",
+    "nach": "tasten",
+    "art": "gpio",
+    "pins": {
+     "de": "Zusatztasten 1–4: GPIO 25 (Pin 22), 20 (Pin 38), 21 (Pin 40), 19 (Pin 35), je gegen GND (z. B. Pin 39), interner Pull-up; 1×4-Folientastatur: gemeinsame Leitung an GND",
+     "en": "Extra buttons 1–4: GPIO 25 (pin 22), 20 (pin 38), 21 (pin 40), 19 (pin 35), each to GND (e.g. pin 39), internal pull-up; 1×4 membrane keypad: common wire to GND",
+     "fr": "Boutons supplémentaires 1–4 : GPIO 25 (broche 22), 20 (broche 38), 21 (broche 40), 19 (broche 35), chacun vers GND (p. ex. broche 39), pull-up interne ; clavier à membrane 1×4 : fil commun vers GND",
+     "it": "Pulsanti aggiuntivi 1–4: GPIO 25 (pin 22), 20 (pin 38), 21 (pin 40), 19 (pin 35), ciascuno verso GND (p. es. pin 39), pull-up interno; tastiera a membrana 1×4: filo comune a GND",
+     "rm": "Buttuns supplementars 1–4: GPIO 25 (pin 22), 20 (pin 38), 21 (pin 40), 19 (pin 35), mintgin vers GND (p. ex. pin 39), pull-up intern; tastatura a membrana 1×4: fil communabel a GND"
+    }
    },
    {
     "id": "pir",

@@ -3,7 +3,7 @@
 #   git push origin HEAD:hp-test/<name>                         # der Zweig muss main mit dieser Datei enthalten
 #   werkzeuge/ci_status.sh hp-test/<name> --warten --fehler     # Ergebnis abwarten (Exit 0 = grün)
 # Was läuft: hp_test.txt im Wurzelordner des Zweigs (eine Zeile pro Befehl, nur erlaubte Formen - werkzeuge/hp_helfer.py),
-# sonst die Gruppen wie im CI (werkzeuge/ci_auswahl.py: basis + was die Änderung betrifft). CLAUDE.md «HP-Testweg».
+# sonst die Gruppen wie im CI (werkzeuge/ci_auswahl.py: basis + was die Änderung betrifft). docs/regeln/Testen_CI.md «HP-Testweg».
 # Ablauf (zwei Läufe): Push auf hp-test/** -> Job «Weiterreichen» (GitHub-Rechner) startet diesen Workflow VOM STAND main
 # (workflow_dispatch, zweig + sha). Nur so nimmt der HP den Job an (job_start.sh: nur refs/heads/main), und nur so stammen
 # Workflow, Prüfung der Testliste und Aufräumen sicher von main - nie aus dem gepushten Zweig.

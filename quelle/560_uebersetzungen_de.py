@@ -75,7 +75,7 @@ DE = {
     "Night report": "Nachtbericht", "Battery": "Akku", "Guest access": "Gast-Zugang", "Diary": "Tagebuch",
     "Pause the program for": "Programm pausieren für", "Pause program": "Programm pausieren",
     "UPS HAT": "USV-Akku", "on battery": "Akkubetrieb", "charging": "lädt", "mains power": "Netzbetrieb",
-    "UPS HAT: capacity of ONE 18650 cell (mAh)": "USV-Akku: Kapazität EINER 18650-Zelle (mAh)",
+    "UPS battery: capacity of ONE cell (mAh, as printed on the cell: 21700 for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C)": "USV-Akku: Kapazität EINER Zelle (mAh, wie auf der Zelle aufgedruckt: 21700 beim UPS HAT (E) und beim Geekworm X1206, 18650 beim UPS HAT A/B/C)",
     "UPS HAT: shut the Pi down at (%, 0 = never)": "USV-Akku: Pi ausschalten bei (%, 0 = nie)",
     "UPS HAT (battery pack on the Pi): use it when found": "USV-Akku (Akku-Modul auf dem Pi): verwenden, wenn vorhanden",
     "UPS HAT: push message at a power cut / when power is back": "USV-Akku: Push-Nachricht bei Stromausfall / wenn der Strom wieder da ist",

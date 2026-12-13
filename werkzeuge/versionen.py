@@ -670,7 +670,7 @@ def anhang_pruefen(vj, alt_vj, man):
                                 ("linux.sha256", (vj.get("linux") or {}).get("sha256"), (alt_vj.get("linux") or {}).get("sha256"))):
             if neu_ != alt_:
                 probleme.append("version.json «%s» geändert, obwohl es einen Anhang gibt - die Pakete im Repository bleiben eingefroren "
-                                "(zurück zu Paketen im Repository: Block «anhang» entfernen, siehe CLAUDE.md)" % was)
+                                "(zurück zu Paketen im Repository: Block «anhang» entfernen, siehe docs/regeln/Versionierung.md)" % was)
     return probleme, warn
 
 

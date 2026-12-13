@@ -1,12 +1,13 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzzzzz_roboter: «Claude als Gesicht» (Roboter) mit den Werkzeugen «🖼 Zeigen» und «📋 Fragebogen-Karte»: Bilder / Videos und Karten erscheinen in Anordnung C (Handy hoch: Kopf klein links oben, Untertitel als Sprechblase daneben, Inhalt darunter; quer / PC: Inhalt rechts), der Roboter liest die Karte vor (Ankündigung, Fragen, Möglichkeiten) und versteht gesprochene Antworten («Los», «die erste», «eins und drei», «OK», «nicht OK», eigener Satz) in 5 Sprachen; unklar → kurz nachfragen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: blinki, programm
 #@ Einstieg: _pf_ccr() (PAGE_FILTERS), ccr_norm(), ccr_pick(), ccr_segments()
-#@ Überschreibt: cc_ask (639zzzzk_claude_zzzz_video), cc_call (639zzzzk_claude_zzzzz_zeigen), cc_job_view (639zzzzk_claude_zz_gesicht),
-#@    ccv_say_job (639zzzzk_claude_sprache), ccv_text_of (639zzzzk_claude_sprache)
+#@ Überschreibt: cc_ask (639zzzzk_claude_zzzz_video), cc_call (639zzzzk_claude_zzzzz_zeigen), cc_job_view (639zzzzk_claude_zz_gesicht), ccv_say_job
+#@    (639zzzzk_claude_sprache), ccv_text_of (639zzzzk_claude_sprache)
 #@ Startet: –
-#@ Tests: werkzeuge/claude_gesicht_c_test.py, werkzeuge/claude_roboter_test.py, werkzeuge/claude_zeigen_test.py, werkzeuge/dateimanager_test.py,
-#@    werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest, ccr_selftest
-#@ Entscheide: Bilder im Gesicht-Modus zeigen (Besitzer, Fragebogen 07.12.2026); Anordnung C immer, keine eigene 🎙 (Besitzer 09.12.2026)
+#@ Tests: werkzeuge/claude_gesicht_c_test.py, werkzeuge/claude_roboter_test.py, werkzeuge/claude_sprechmodus_test.py, werkzeuge/claude_zeigen_test.py,
+#@    werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest, ccr_selftest
+#@ Entscheide: Bilder im Gesicht-Modus zeigen (Besitzer, Fragebogen 07.12.2026); Anordnung C immer, keine eigene 🎙 (Besitzer 09.12.2026); Untertitel aus:
+#@    Kopf gross, mit Bild halb-halb (Besitzer 12.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag «2026-12-07_roboter-bilder-fragen» (Fragebogen des Besitzers 07.12.2026, Wer = Pi; baut auf «2026-12-07_chat-bilder-fragen»):
 #  Wo         nur der Gesicht-Modus der Seite /claude (Teil 639zzzzk_claude_zz_gesicht, Handy / Browser); der Chat darunter bleibt wie er ist.
@@ -70,12 +71,43 @@ window.MWROBO = window.MWROBO || (function () {
     "column-gap:24px;align-items:start}#cc-face:not([hidden])>.mf-flow{grid-column:1;grid-row:1}" +
     "#cc-face:not([hidden])>#mf-x{grid-column:2;grid-row:1;align-self:start;margin-top:0}" +
     "#cc-face:not([hidden]) .mf-col{width:min(45%,260px)}}" +
+    // 12.12.2026 (owner): subtitles off (class mf-nosub from MWFACE) - the head fills the free screen (size from fit(): --mf-head);
+    // with a picture / card: half-half - phone upright head on top, content below; phone sideways / PC head left, content right
+    "#cc-face.mf-nosub:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:8px}" +
+    "#cc-face.mf-nosub:not([hidden])>.mf-flow{display:flex;flex-direction:column;align-items:center;width:100%}" +
+    "#cc-face.mf-nosub:not([hidden]) .mf-col{float:none;width:100%;margin:0;padding:0;background:none;border:0;align-items:center}" +
+    "#cc-face.mf-nosub:not([hidden]) .mf-btn{width:var(--mf-head,min(80vw,50vh))}" +
+    "#cc-face.mf-nosub:not([hidden]) .mf-st{font-size:14px}#cc-face.mf-nosub:not([hidden]) .mf-row button.sec{width:auto;padding:0 14px}" +
+    "#cc-face.mf-nosub:not([hidden])>#mf-x{margin-top:0;max-height:var(--mf-xh,none);overflow:auto;width:100%}" +
+    // little height (phone sideways): state and «📝 Subtitles» beside the head instead of below it (class mf-low from fit())
+    "#cc-face.mf-nosub.mf-low:not([hidden]) .mf-col{flex-direction:row;justify-content:center;align-items:center;gap:14px}" +
+    "#cc-face.mf-nosub.mf-low:not([hidden]) .mf-st{white-space:normal;max-width:9em}" +
+    "@media (min-width:980px),(orientation:landscape) and (min-width:560px){#cc-face.mf-nosub.mf-has-x:not([hidden]){display:grid;" +
+    "grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:center}" +
+    "#cc-face.mf-nosub.mf-has-x:not([hidden])>#mf-x{grid-column:2;grid-row:1}#cc-face.mf-nosub:not([hidden]) .mf-col{width:100%}}" +
     "@media (prefers-reduced-motion:reduce){#cc-face .mf-btn{transition:none}#cc-face.mf-has-x>#mf-x{animation:none}}";
   // the bubble reaches down to the input line (phone upright with pictures / cards: only past the column; they come below)
   let FW = "";
+  let HW = "", XH = "";
+  function fitBig(f, col, narrow, bot) {             // 12.12.2026: subtitles off - the head as big as the free space allows
+    const btn = $i("mf-btn"); if (!btn) return;
+    const top = f.getBoundingClientRect().top + scrollY, avail = Math.max(120, bot - top - 14), x = f.classList.contains("mf-has-x");
+    const half = x && narrow, cw = x && !narrow ? f.clientWidth / 2 : f.clientWidth, low = !half && cw > 1.5 * avail;   // wide and low: beside
+    if (f.classList.contains("mf-low") !== low) f.classList.toggle("mf-low", low);
+    const side = [...col.children].filter(e => e !== btn && !e.hidden), bh = btn.getBoundingClientRect().height;
+    const extra = low ? 0 : Math.max(0, col.getBoundingClientRect().height - bh) + 10;
+    const extraW = low ? side.reduce((a, e) => a + e.getBoundingClientRect().width + 14, 0) : 0;
+    const hi = $i("mf-hint"), hh = hi && hi.textContent ? hi.getBoundingClientRect().height + 8 : 0;
+    const wmax = (x && !narrow ? cw - 12 : cw) * .96 - extraW;
+    const hmax = (half ? avail / 2 : avail) - extra - hh - (low ? 6 : 0);
+    const w = Math.round(Math.max(110, Math.min(wmax, hmax * 200 / 214, 900))) + "px", xh = half ? Math.max(120, Math.floor(avail / 2 - 8)) + "px" : x ? Math.floor(avail) + "px" : "";
+    if (w !== HW) { HW = w; f.style.setProperty("--mf-head", w); }
+    if (xh !== XH) { XH = xh; if (xh) f.style.setProperty("--mf-xh", xh); else f.style.removeProperty("--mf-xh"); }
+  }
   function fit() {
     const f = $i("cc-face"), sb = $i("mf-sub"), col = $i("mf-col"); if (!f || f.hidden || !sb || !col) return;
     const narrow = matchMedia("(max-width:979px) and (orientation:portrait)").matches, inb = document.querySelector(".cc-in");
+    if (f.classList.contains("mf-nosub")) { fitBig(f, col, narrow, inb && inb.getBoundingClientRect().height ? inb.getBoundingClientRect().top : innerHeight); return; }
     const r = sb.getBoundingClientRect(), bot = inb && inb.getBoundingClientRect().height ? inb.getBoundingClientRect().top : innerHeight;
     const hi = $i("mf-hint"), hh = hi && hi.textContent ? hi.getBoundingClientRect().height + 4 : 0;   // «No speech recognition …» below the bubble
     let h = col.getBoundingClientRect().height + 28;
