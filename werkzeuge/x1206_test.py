@@ -14,6 +14,8 @@
        ohne BME280 keine Sperre, «Akku schonen» 80 / 75 %, Pegel einstellbar.
     8. Lernen mit erfundener Uhr: Restzeit aus dem Abfall, «voll in …», Zyklen, Kapazität aus einer langen Entladung.
     9. Schlafen (RTC in eine Datei, Selbsttest), Licht in Prozent am PCA9685, Selbsttests der neuen Teile.
+   10. (4.78.3) Gewählte Platine antwortet nicht: Meldung statt «Powerbank»; GPIO 6 / 16 mit X1206 -> 13 / 12 (einmal im Protokoll);
+       Zellen-Text je Modell, Adress-Feld nur beim UPS HAT (A/B/C), Regler bis 6000 mAh, I2C-Diagnose.
 
   python3 werkzeuge/x1206_test.py [--datei webcam_bewegung_X_Y_Z.py]
 """
@@ -299,6 +301,66 @@ try:
     R["selftest"] = ns["x1206_selftest"]()
 except Exception as e:
     R["selftest"] = "FEHLER %s: %s" % (type(e).__name__, e)
+# 10 (4.78.3) settings of the battery: the chosen board does not answer, X1206 pins moved, cell text, address field, diagnosis
+GP.update({6: 1, 16: 0})
+def tick_full(devs, model):
+    BUS["dev"] = devs; C.update(ups_model=model, batt_mah=0); S.pop("battery", None); X.update(seen=False, probed=True, warned=set())
+    b_ = bm_new(); b_._t = time.time()
+    b_.tick()
+    return dict(S.get("battery") or {})
+LOG.clear()
+R["n_noans"] = tick_full({}, "x12")
+R["n_noans_log"] = [l for l in LOG if "does not answer" in l]
+BUS["dev"] = {0x40: {}}; S.pop("battery", None)
+b40 = bm_new(); b40._t = time.time(); C.update(ups_model="x12"); b40.tick()
+R["n_found40"] = dict(S.get("battery") or {}).get("ups_err")
+R["n_found40_de"] = ns["ups_err_text"](R["n_found40"], "de")
+R["n_auto_none"] = tick_full({}, "auto")
+_open0 = FakeOS.open
+def _open_nobus(self, path, flags, *a):
+    if str(path).startswith("/dev/i2c-"):
+        raise FileNotFoundError(2, "No such file or directory")
+    return os.open(path, flags, *a)
+FakeOS.open = _open_nobus
+R["n_nobus"] = tick_full({}, "x12")
+FakeOS.open = _open0
+R["n_ok"] = tick_full({0x36: chip_x12()}, "x12")
+R["n_text"] = {L: ns["ups_err_text"]({"board": "Geekworm X1206", "addr": "0x36", "why": "noans"}, L) for L in ("de", "en", "fr", "it", "rm")}
+# chosen x12 in the settings file: 6 / 16 -> 13 / 12, once in the log
+_sv = ns["save_settings"]; ns["save_settings"] = lambda: None
+X.update(seen=False, probed=True); LOG.clear()
+ns["apply_settings"]({"cfg": {"lang": "en", "ups_model": "x12", "charge_led_gpio": "6", "btn_gpio_protect": "16"}})
+R["m_x12"] = [C["charge_led_gpio"], C["btn_gpio_protect"], len([l for l in LOG if "belong to the board" in l])]
+ns["apply_settings"]({"cfg": {"lang": "en", "ups_model": "x12", "charge_led_gpio": "13", "btn_gpio_protect": "12"}})
+R["m_x12_again"] = len([l for l in LOG if "belong to the board" in l])
+ns["apply_settings"]({"cfg": {"lang": "en", "ups_model": "e", "charge_led_gpio": "6", "btn_gpio_protect": "16"}})
+R["m_e"] = [C["charge_led_gpio"], C["btn_gpio_protect"]]
+# auto: found later on I2C 0x36 -> moved then
+C.update(ups_model="auto", charge_led_gpio="6", btn_gpio_protect="16", btn_gpio_ack="12"); LOG.clear()
+R["m_found"] = case({0x36: chip_x12()})
+R["m_found_cfg"] = [C["charge_led_gpio"], C["btn_gpio_protect"], [l for l in LOG if "belong to the board" in l]]
+C.update(btn_gpio_ack="26")
+ns["save_settings"] = _sv
+# choices: a GPIO 6 still set with an X1206 only with the note
+X["seen"] = True; C["charge_led_gpio"] = "6"
+R["c_note"] = dict(ns["text_choice_pairs"]("charge_led_gpio")).get("6", "")
+C["charge_led_gpio"] = "13"
+# cell text, address field, slider
+R["cell"] = [ns["ups_cell_kind"](m, {}) for m in ("x12", "e", "ina", "auto")] + [ns["ups_cell_kind"]("auto", {"src": "ups", "model": "x12"})]
+R["addr"] = [ns["ups_addr_shown"]({"ups_model": m}, {}) for m in ("x12", "e", "ina")]
+X["seen"] = False
+R["addr_auto"] = [ns["ups_addr_shown"]({"ups_model": "auto"}, {}), ns["ups_addr_shown"]({"ups_model": "auto"}, {"src": "ups", "model": "x12"})]
+R["slider"] = [x[3:] for x in ns["SLIDERS"] if x[1] == "ups_mah"]
+R["lbl"] = {L: tr("UPS battery: one 21700 cell (mAh)", L) for L in ("de", "fr", "it", "rm", "en")}
+R["web2"] = ["function upsUi" in ns["WEB_PAGE"], "function upsErrText" in ns["WEB_PAGE"], "/api/ups_diag" in ns["WEB_PAGE"]]
+# diagnosis with the made-up bus
+import glob as _glob
+ns["glob"] = types.SimpleNamespace(glob=lambda p: ["/dev/i2c-1"] if str(p).startswith("/dev/i2c") else _glob.glob(p))
+BUS["dev"] = {0x36: chip_x12(), 0x41: {}}
+R["diag"] = ns["ups_i2c_diag"]("en")
+BUS["dev"] = {0x41: {}}
+R["diag_none"] = ns["ups_i2c_diag"]("de")
+ns["glob"] = _glob
 print("ERG " + json.dumps(R, ensure_ascii=False, default=str))
 sys.stdout.flush()
 os._exit(0)
@@ -409,6 +471,35 @@ def main():
     ok(str(R["a_self"]).startswith("cold block"), "Selbsttest Laden: %s" % R["a_self"])
     ok(R["dims"] == [[2, "sw", True], [3, 40.0], [2, 30.0]], "Licht in %% am PCA9685, nur bei Änderung (%s)" % R["dims"])
     ok(R["pca_bits"] == [[2, 4096, 0], [2, 0, 4096], [3, 0, 2048]], "100 %% = ganz an wie bisher, 0 %% = aus, 50 %% = PWM (%s)" % R["pca_bits"])
+    print("10 Akku-Einstellungen (4.78.3): Platine antwortet nicht, Pins umstellen, Zellen-Text, Adresse, Diagnose")
+    n = R["n_noans"]
+    ok(n.get("on") is False and (n.get("ups_err") or {}).get("why") == "noans" and (n.get("ups_err") or {}).get("addr") == "0x36"
+       and len(R["n_noans_log"]) == 1, "X1206 gewählt, nichts auf 0x36: Meldung statt «Powerbank» (%s, %s)" % (n, R["n_noans_log"]))
+    ok((R["n_found40"] or {}).get("found") == "0x40" and R["n_found40_de"].endswith("Gefunden am Bus: 0x40"),
+       "nur 0x40 am Bus (wie bei Elektro): die Karte nennt es (%s)" % R["n_found40_de"])
+    ok(R["n_auto_none"] == {"on": False}, "automatisch und nichts gefunden: wie bisher Powerbank (%s)" % R["n_auto_none"])
+    ok((R["n_nobus"].get("ups_err") or {}).get("why") == "no_bus", "kein /dev/i2c-1: «I2C ausgeschaltet» (%s)" % R["n_nobus"])
+    ok(R["n_ok"].get("src") == "ups" and "ups_err" not in R["n_ok"], "X1206 antwortet: keine Meldung")
+    nt = R["n_text"]
+    ok(nt["de"].startswith("Geekworm X1206 antwortet nicht auf I2C 0x36 – Platine richtig aufgesteckt (Federkontakte)?") and len(set(nt.values())) == 5,
+       "Meldung in 5 Sprachen: %s" % nt["de"])
+    ok(R["m_x12"] == ["13", "12", 1] and R["m_x12_again"] == 1, "X1206 gewählt: GPIO 6 / 16 -> 13 / 12, einmal im Protokoll (%s)" % R["m_x12"])
+    ok(R["m_e"] == ["6", "16"], "UPS HAT (E) gewählt: GPIO 6 / 16 bleiben (%s)" % R["m_e"])
+    mf = R["m_found_cfg"]
+    ok(R["m_found"]["model"] == "x12" and mf[0] == "13" and mf[1] == "" and len(mf[2]) == 1,
+       "automatisch erkannt: Lade-LED -> 13, Taste -> keine (12 hat schon «Quittieren») (%s)" % mf)
+    ok("⚠" in R["c_note"] and "X1206" in R["c_note"], "Auswahl: GPIO 6 nur noch mit Hinweis (%s)" % R["c_note"])
+    ok(R["cell"] == ["21700", "21700", "18650", "", "21700"], "Zelle je Modell: %s" % R["cell"])
+    ok(R["addr"] == [False, False, True] and R["addr_auto"] == [True, False], "Adresse nur beim UPS HAT (A/B/C) (%s %s)" % (R["addr"], R["addr_auto"]))
+    ok(R["slider"] == [[1000, 6000, 50]], "Regler bis 6000 mAh (%s)" % R["slider"])
+    lb = R["lbl"]
+    ok(lb["de"] == "USV-Akku: eine 21700-Zelle (mAh)" and len(set(lb.values())) == 5, "Zellen-Text in 5 Sprachen: %s" % lb)
+    ok(all(R["web2"]), "Web: upsUi, upsErrText, Diagnose (%s)" % R["web2"])
+    dg = R["diag"]
+    ok(any(l.startswith("Bus 1: 0x36, 0x41") for l in dg) and any(l.startswith("0x36 Bus 1: 3.950 V") for l in dg) and dg[-1].startswith("✓"),
+       "Diagnose: Bus 1 mit 0x36 / 0x41, Werte, ✓ (%s)" % dg)
+    dn = R["diag_none"]
+    ok(any("keine Antwort" in l for l in dn) and dn[-1].startswith("⚠ Nichts auf 0x36"), "Diagnose ohne 0x36: Pogo-Pins prüfen (%s)" % dn)
     print("\n" + ("X1206-Test OK" if not FEHLER else "%d FEHLER" % len(FEHLER)))
     return 1 if FEHLER else 0
 

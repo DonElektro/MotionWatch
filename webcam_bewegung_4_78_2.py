@@ -23,7 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.78.4: Kopfbereich fährt beim Scrollen als Ganzes weg und wieder herein
+  * 4.78.2: Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun
+    zählt jede Nachricht der App als Gruss · Gehäuse 6.3.2: Pinout und Stromlaufplan des Pi 5 in den Bau-Unterlagen
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
@@ -75,10 +76,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_78_4.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_78_2.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_78_4.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_78_4.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_78_2.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_78_2.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -125,7 +126,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.78.4"
+APP_VERSION = "4.78.2"
 
 
 def default_data_dir():
@@ -277,8 +278,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_78_4.zip"
-ZD_SHA256 = "28e6ec99c14d17812b4479014550cb683cd956edc77ac99ade143974939cb2b6"
+ZD_FILE = "moveeye_daten_4_78_2.zip"
+ZD_SHA256 = "c513dcc97b432b4c1d12b5a4cc3537d9a569543323926260bb0a02d0f5a0d7d2"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51836,7 +51837,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.78.4")
+		self.root.title("MoveEye 4.78.2")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52223,7 +52224,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.78.4 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.78.2 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -59375,7 +59376,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 402
+INFO_PARTS = 401
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -73720,42 +73721,6 @@ SELFTEST_EXTRA.append(("One header (639t)", _kopf_selftest))
 
 
 
-KOPF_SCROLL_CSS = r"""<style id="mwks-css">
-/* 639tb: the whole header (logo, tabs, status line, sub tabs) slides away as ONE block when scrolling down, back on the
-   smallest scroll up; always there at the top of the page */
-header{transition:top .28s ease,margin-top .28s ease,padding .2s}
-body.mwk-away header{top:calc(-1 * var(--mwk-hh,400px) - 16px)}
-body.mwk-away-in header{margin-top:calc(-1 * var(--mwk-hh,0px))}
-body.mwk-sl main{transition:height .28s ease}
-@media(min-width:961px){body.mwk-away-in main{height:100vh;height:100dvh}}
-/* things that stood below the header move up with it */
-body.mwk-away #srch{top:0}
-body.mwk-away #side-open{top:14px}
-body.mwk-away #pip[data-c="tr"],body.mwk-away #pip[data-c="tl"]{top:10px}
-#srch,#side-open,#pip{transition:top .28s ease}
-@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#side-open,#pip{transition:none!important}}
-</style>"""
-
-KOPF_SCROLL_JS = _zd('639tb_kopf_scroll/KOPF_SCROLL_JS', "")
-
-
-
-def _pf_kopf_scroll(out, active, page):
-	""
-	if 'id="mwk-css"'not in out or 'id="mwks-css"'in out or "<header"not in out:
-		return out
-	out=out.replace("</head>",KOPF_SCROLL_CSS+"</head>",1)
-	i=out.rfind("</body>")
-	return out[:i]+KOPF_SCROLL_JS+out[i:]if i>=0 else out+KOPF_SCROLL_JS
-
-
-PAGE_FILTERS.append(_pf_kopf_scroll)
-
-
-
-
-
-
 
 
 
@@ -76490,7 +76455,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '0bace4cd72e6f04a7c4d249956f5e7b2ade7392ad47a3a2ff77d0f79de85971d'
+GEH_QUELLE_SHA = '0335adbe279aea8da5695fe7ec31362114a04bdd76b2d3adaa511e9617a9a362'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76501,7 +76466,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '0bace4cd72e6f04a7c4d249956f5e7b2ade7392ad47a3a2ff77d0f79de85971d'
+BAU3D_QUELLE_SHA = '0335adbe279aea8da5695fe7ec31362114a04bdd76b2d3adaa511e9617a9a362'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
