@@ -125,7 +125,7 @@ SLIDERS = [  # (section, key, label, min, max, step)
     ("Setup", "temp_hot", "Temperature alarm: too hot from (°C)", 20, 45, 1),
     ("Setup", "temp_cold", "Temperature alarm: too cold below (°C)", -20, 10, 1),
     ("Setup", "env_offset", "Temperature sensor: correction (°C)", -5.0, 5.0, 0.1),
-    ("Battery", "ups_mah", "UPS HAT: capacity of ONE 18650 cell (mAh)", 1000, 4000, 50),
+    ("Battery", "ups_mah", "UPS battery: capacity of ONE cell (mAh, as printed on the cell: 21700 for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C)", 1000, 6000, 50),
     ("Battery", "ups_shutdown_pct", "UPS HAT: shut the Pi down at (%, 0 = never)", 0, 30, 1),
     ("Battery", "batt_mah", "Powerbank capacity (mAh, as on the label; 0 = off)", 0, 60000, 1000),
     ("Battery", "batt_extra_w", "Other devices (W): camera, USB, servos", 0.0, 10.0, 0.5),
@@ -783,7 +783,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 4.79.0")
+        self.root.title("MoveEye 4.78.4")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1170,7 +1170,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 4.79.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 4.78.4 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -2067,7 +2067,8 @@ class App:
         for s, key, label, lo, hi, step in SLIDERS:
             if s != sec or simple_hidden(key) or key in TK_SPECIES_KEYS: continue
             row = ttk.Frame(sp); row.pack(fill="x", pady=(6, 0))
-            ttk.Label(row, text=tr(label)).pack(side="left")
+            lb_ = ttk.Label(row, text=tr(label)); lb_.pack(side="left")
+            self.__dict__.setdefault("slider_labels", {})[key] = lb_      # 4.78.3: «ups_mah» names the cell of the board
             vl = ttk.Label(row, text=str(CFG[key]), style="Mut.TLabel"); vl.pack(side="right"); self.value_labels[key] = vl
             self._g2_q(row, key)
             v = tk.DoubleVar(value=CFG[key]); self.vars[key] = v
@@ -2468,7 +2469,8 @@ class App:
     # ---- text settings (notifications, location, presence) ----------------
     def _build_texts(self, parent, sec, skip=(), only=None):
         specs = [x for x in TEXTS if x[0] == sec and not simple_hidden(x[1]) and not (CFG["lock_on"] and x[1] in LOCK_DENY_KEYS)
-                 and x[1] not in skip and (only is None or x[1] in only)]
+                 and x[1] not in skip and (only is None or x[1] in only)
+                 and not (x[1] == "ups_addr" and not ups_addr_shown())]      # 4.78.3: only for the UPS HAT (A/B/C) (100)
         if not specs:
             return
         ent_kw = dict(bg=C["field"], fg=C["txt"], insertbackground=C["txt"], relief="flat",
@@ -2676,9 +2678,17 @@ class App:
                 else ("🔌 " + (tr("fast charging" if b.get("fast") else "charging") if b.get("charging") else tr("mains power"))))
                 + (("\n" + tr("Cells") + ": " + " / ".join(f"{c:.2f}" for c in b["cells"]) + " V") if b.get("cells") else ""))
         else:
-          self._status("Battery", tr("Off - enter the capacity of the powerbank.") if not b.get("on") else
+          ue_ = ("⚠ " + ups_err_text(b["ups_err"])) if b.get("ups_err") else ""     # 4.78.3: the chosen board does not answer
+          self._status("Battery", (ue_ or tr("Off - enter the capacity of the powerbank.")) if not b.get("on") else
                      (f"{press} · {b['watts']} W" if b.get("pct") is None else
-                      f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("src") == "estimate" else "")))
+                      f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W" + (f" ({tr('estimated')})" if b.get("src") == "estimate" else ""))
+                     + (("\n" + ue_) if ue_ else ""))
+        lb_ = (getattr(self, "slider_labels", None) or {}).get("ups_mah")
+        if lb_ is not None:                               # 4.78.3: the cell of the chosen / found board (100 ups_cell_kind)
+            ck_ = ups_cell_kind(None, b)
+            tx_ = tr(f"UPS battery: one {ck_} cell (mAh)" if ck_ else "UPS battery: one cell (mAh)")
+            if lb_.cget("text") != tx_:
+                lb_.configure(text=tx_)
         if BATT_SAVE["on"] and self.status_labels.get("Battery") is not None:      # 2.98.13: battery saver (105)
             self._status("Battery", self.status_labels["Battery"].cget("text") + "\n🐢 " + batt_save_text())
         self._status("Battery saver", ("🐢 " if BATT_SAVE["on"] else "🔋 ") + batt_save_text())

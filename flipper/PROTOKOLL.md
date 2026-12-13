@@ -69,6 +69,9 @@ Auf `CMD|…` antwortet der Pi mit einem frischen `ST` (der Flipper zeigt so den
 ## Zeiten und Abbruch
 
 - Hört der Flipper `status_s` Sekunden nichts, schickt er `PING` (höchstens alle `status_s`).
+- **Erster Gruss kann verloren gehen (ab 4.78.2):** die App schickt `HI` im Moment des Verbindens, MoveEye hört aber erst nach dem
+  Einrichten (Dienste suchen, Benachrichtigung einschalten) zu. Darum zählt bei MoveEye jede Zeile der App (`PING`, `GET`, `OK`,
+  `CMD`) als Gruss; spätestens mit dem nächsten `PING` (nach `status_s`) steht die Verbindung.
 - Nach `max(3 × status_s, 10 s)` ohne Zeile: Anzeige «alt?» neben dem Modus.
 - Nach dem Doppelten davon: der Flipper vibriert zweimal, trennt und wirbt neu (der Pi verbindet wieder).
 - Bricht Bluetooth ab: zweimal vibrieren, Fenster «Keine Verbindung» (OK = neu werben, Zurück = Fenster zu).

@@ -840,7 +840,7 @@ TRX['fr'].update({
     'UPS HAT': 'Batterie onduleur (UPS HAT)',
     'UPS HAT (battery pack on the Pi): use it when found': "Batterie UPS (module sur le Pi) : l'utiliser si présente",
     'UPS HAT: address (I2C)': 'Batterie UPS : adresse (I2C)',
-    'UPS HAT: capacity of ONE 18650 cell (mAh)': "Batterie UPS : capacité d'UNE cellule 18650 (mAh)",
+    'UPS battery: capacity of ONE cell (mAh, as printed on the cell: 21700 for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C)': "Batterie UPS : capacité d'UNE cellule (mAh, comme imprimé sur la cellule : 21700 pour l'UPS HAT (E) et le Geekworm X1206, 18650 pour l'UPS HAT A/B/C)",
     'UPS HAT: charging and discharging are shown the wrong way round': "Batterie UPS : charge et décharge affichées à l'envers",
     'UPS HAT: push message at a power cut / when power is back': "Batterie UPS : notification push lors d'une coupure / du retour du courant",
     'UPS HAT: shut the Pi down at (%, 0 = never)': 'Batterie UPS : éteindre le Pi à (%, 0 = jamais)',

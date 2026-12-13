@@ -23,7 +23,11 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.79.0: Weitere Tasten frei belegbar: kurz, lang, doppelt
+  * 4.78.4: Kopfbereich fährt beim Scrollen als Ganzes weg und wieder herein
+  * 4.78.3: Akku-Einstellungen: Zellen-Text je Modell, bis 6000 mAh, X1206-Pins geschützt, Hinweis wenn die Akku-Platine nicht
+    antwortet
+  * 4.78.2: Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun
+    zählt jede Nachricht der App als Gruss · Gehäuse 6.3.2: Pinout und Stromlaufplan des Pi 5 in den Bau-Unterlagen
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
@@ -64,9 +68,6 @@ Features
     geordnet
   * 4.59.0: Claude im Chat: ganzer Rucksack lesbar, Schreiben nach Rückfrage
   * 4.58.0: Push: Nachrichten nach Themen sortiert (Alarm, Info, Gerät, Claude)
-  * 4.56.0: Chat: Knöpfe aufgeräumt, Bereich einklappbar, Profile
-  * 4.54.0: Roboter: neues Gesicht (bewegliche Brauen und Lider, 13 Gefühle, Claude wählt das Gefühl, weiche Übergänge,
-    Blinzeln), Anordnung mit Sprechblase wenn Bilder gezeigt werden
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -75,10 +76,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_79_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_78_4.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_79_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_79_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_78_4.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_78_4.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -125,7 +126,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.79.0"
+APP_VERSION = "4.78.4"
 
 
 def default_data_dir():
@@ -277,8 +278,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_79_0.zip"
-ZD_SHA256 = "15a7e4ad333413b60185225e4ee3331b64b522c7dffabff6b723ba833c080a29"
+ZD_FILE = "moveeye_daten_4_78_4.zip"
+ZD_SHA256 = "3d040575f5ca397fa8e49ca719cbc123bde396c285e7f4b96b5e5f09b45d0bb6"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -8788,12 +8789,99 @@ def cell_pct(v):
 	return 100
 
 
+
+
+
+
+UPS_READ_ERR = {"e": "", "x12": "", "ina": "", "x12_txt": ""}
+UPS_BOARD = {"e": ("UPS HAT (E)", "0x2D"), "x12": ("Geekworm X1206", "0x36"), "ina": ("UPS HAT (A/B/C)", None)}
+UPS_WHY_TEXT = {
+	"no_bus": "I2C is switched off (no /dev/i2c-1): switch it on in «sudo raspi-config» → Interface Options → I2C, then restart the Pi.",
+	"perm": "No right to use /dev/i2c-1: the user of MoveEye must be in the group «i2c» (sudo adduser $USER i2c), then restart the Pi.",
+	"busy": "Another driver holds this address (a line «dtoverlay=…» in /boot/firmware/config.txt?) – remove it, then restart the Pi.",
+	"noans": "Board seated properly (spring contacts)? Cells the right way round, charge briefly? Restart the Pi.",
+	"implausible": "Another chip answers at this address – check the chosen model.",
+}
+
+
+def ups_i2c_why(e, opening):
+	""
+	n=getattr(e,"errno",None)
+	if n in(13,1):
+		return "perm"
+	if opening and n in(2,19,6):
+		return "no_bus"
+	if n==16:
+		return "busy"
+	return "noans"
+
+
+def ups_i2c_scan(bus):
+	"""
+"""
+	import fcntl
+	try:
+		fd=os.open(f"/dev/i2c-{bus}",os.O_RDWR)
+	except OSError as e:
+		return str(e)[:100]
+	out=[]
+	try:
+		for a in range(0x08,0x78):
+			try:
+				fcntl.ioctl(fd,I2C_SLAVE,a)
+			except OSError as e:
+				if getattr(e,"errno",None)==16:
+					out.append(f"0x{a:02X} (UU)")
+				continue
+			try:
+				os.read(fd,1)
+				out.append(f"0x{a:02X}")
+			except OSError:
+				pass
+	finally:
+		os.close(fd)
+	return out
+
+
+def ups_err_text(err, lang=None):
+	""
+	if not err:
+		return ""
+	f=err.get("found")
+	return(f"{err.get('board')} {tr('does not answer on I2C', lang)} {err.get('addr')} – "
+			+tr(UPS_WHY_TEXT.get(err.get("why"))or UPS_WHY_TEXT["noans"],lang)
+			+(""if f is None else " "+tr("Found on the bus:",lang)+" "+(f or tr("nothing",lang))))
+
+
+def ups_cell_kind(model=None, batt=None):
+	""
+	m=model or CFG.get("ups_model")or "auto"
+	if m=="auto":
+		b=batt if batt is not None else(STATE.get("battery")or{})
+		m=b.get("model")if b.get("src")=="ups"else ""
+	return{"e":"21700","x12":"21700","ina":"18650"}.get(m,"")
+
+
+def ups_addr_shown(cfg=None, batt=None):
+	"""
+"""
+	c=cfg or CFG
+	m=c.get("ups_model")or "auto"
+	if m=="ina":
+		return True
+	if m!="auto":
+		return False
+	b=batt if batt is not None else(STATE.get("battery")or{})
+	return not(b.get("src")=="ups"and b.get("model")in("e","x12"))and not UPS_X12.get("seen")
+
+
 def ups_read(addr, bus=1):
 	""
 	import fcntl
 	try:
 		fd=os.open(f"/dev/i2c-{bus}",os.O_RDWR)
-	except OSError:
+	except OSError as e:
+		UPS_READ_ERR["ina"]=ups_i2c_why(e,True)
 		return None
 	try:
 		fcntl.ioctl(fd,I2C_SLAVE,addr)
@@ -8806,9 +8894,12 @@ def ups_read(addr, bus=1):
 		volt=(bus_raw>>3)*0.004
 		amps=sh*0.00001/0.1
 		if not(2.0<=volt<=9.5):
+			UPS_READ_ERR["ina"]="implausible"
 			return None
+		UPS_READ_ERR["ina"]=""
 		return volt,(-amps if CFG["ups_invert"]else amps)
-	except OSError:
+	except OSError as e:
+		UPS_READ_ERR["ina"]=ups_i2c_why(e,False)
 		return None
 	finally:
 		os.close(fd)
@@ -8822,13 +8913,15 @@ def ups_read_e(addr=0x2D, bus=1):
 	import fcntl
 	try:
 		fd=os.open(f"/dev/i2c-{bus}",os.O_RDWR)
-	except OSError:
+	except OSError as e:
+		UPS_READ_ERR["e"]=ups_i2c_why(e,True)
 		return None
 	try:
 		fcntl.ioctl(fd,I2C_SLAVE,addr)
 		def blk(reg,n):
 			os.write(fd,bytes([reg]));return os.read(fd,n)
 		u=lambda b,i:b[i]|(b[i+1]<<8)
+		UPS_READ_ERR["e"]="implausible"
 		if blk(0x00,1)[0]!=0x0A:
 			return None
 		st=blk(0x02,1)[0];vb=blk(0x10,6);bt=blk(0x20,12);cl=blk(0x30,8)
@@ -8839,8 +8932,10 @@ def ups_read_e(addr=0x2D, bus=1):
 			 "pct":u(bt,4),"mah":u(bt,6),"min_left":u(bt,8),"min_full":u(bt,10),"cells":[u(cl,i)/1000.0 for i in(0,2,4,6)]}
 		if not(6.0<=r["v"]<=17.6)or r["pct"]>100:
 			return None
+		UPS_READ_ERR["e"]=""
 		return r
-	except(OSError,IndexError):
+	except(OSError,IndexError)as e:
+		UPS_READ_ERR["e"]=ups_i2c_why(e,False)
 		return None
 	finally:
 		os.close(fd)
@@ -8866,7 +8961,8 @@ def ups_read_x12(addr=0x36, bus=1, gpio=True):
 	import fcntl
 	try:
 		fd=os.open(f"/dev/i2c-{bus}",os.O_RDWR)
-	except OSError:
+	except OSError as e:
+		UPS_READ_ERR["x12"]=ups_i2c_why(e,True);UPS_READ_ERR["x12_txt"]=str(e)[:120]
 		return None
 	try:
 		fcntl.ioctl(fd,I2C_SLAVE,addr)
@@ -8875,11 +8971,14 @@ def ups_read_x12(addr=0x36, bus=1, gpio=True):
 			return(b[0]<<8)|b[1]
 		v=(reg(0x02)>>4)*0.00125;soc=reg(0x04)/256.0
 		if not(2.5<=v<=4.45)or soc>102:
+			UPS_READ_ERR["x12"]="implausible";UPS_READ_ERR["x12_txt"]=f"{v:.3f} V, {soc:.1f} %"
 			return None
-	except(OSError,IndexError):
+	except(OSError,IndexError)as e:
+		UPS_READ_ERR["x12"]=ups_i2c_why(e,False);UPS_READ_ERR["x12_txt"]=str(e)[:120]
 		return None
 	finally:
 		os.close(fd)
+	UPS_READ_ERR["x12"]=UPS_READ_ERR["x12_txt"]=""
 	return{"v":v,"pct":int(min(100,round(soc))),"pld":ups_x12_gpio(6)if gpio else None,"chg":ups_x12_gpio(16)if gpio else None}
 
 
@@ -8963,8 +9062,26 @@ class BatteryMonitor:
 			r=ups_read(addr)
 		if r is None:
 			self._ups_miss=getattr(self,"_ups_miss",0)+1
+			self._ups_err=None
+			if model in UPS_BOARD:
+				nm,ad=UPS_BOARD[model]
+				why=UPS_READ_ERR.get(model)or "noans"
+				self._ups_err={"board":nm,"addr":ad or str(CFG["ups_addr"]),"why":why,"hint":UPS_WHY_TEXT.get(why,UPS_WHY_TEXT["noans"]),
+								 "detail":UPS_READ_ERR.get("x12_txt","")if model=="x12"else ""}
+				if why=="noans":
+					if time.time()-getattr(self,"_ups_scan_t",0)>300:
+						self._ups_scan_t=time.time()
+						try:
+							sc=ups_i2c_scan(1)
+							self._ups_found=", ".join(sc)if isinstance(sc,list)else None
+						except Exception:
+							self._ups_found=None
+					self._ups_err["found"]=getattr(self,"_ups_found",None)
+				if getattr(self,"_ups_err_logged",None)!=(model,self._ups_err["why"]):
+					self._ups_err_logged=(model,self._ups_err["why"])
+					log_event("sys",ups_err_text(self._ups_err,"en")+(f" ({self._ups_err['detail']})"if self._ups_err["detail"]else ""))
 			return self._ups_miss<3 and getattr(self,"_ups_seen",False)
-		self._ups_miss=0
+		self._ups_miss=0;self._ups_err=None;self._ups_err_logged=None
 		if not getattr(self,"_ups_seen",False):
 			self._ups_seen=True;log_event("sys",f"UPS HAT found (I2C {CFG['ups_addr']}): battery {r[0]:.2f} V")
 		volt,amps=r
@@ -8982,6 +9099,7 @@ class BatteryMonitor:
 
 	def ups_e(self,r):
 		""
+		self._ups_err=self._ups_err_logged=None
 		if not getattr(self,"_ups_seen",False):
 			self._ups_seen=True
 			log_event("sys",f"UPS HAT (E) found (I2C 0x2D): battery {r['v']:.2f} V, {r['pct']} %, cells "+" / ".join(f"{c:.2f}"for c in r["cells"])+" V")
@@ -9009,9 +9127,14 @@ class BatteryMonitor:
 		"""
 """
 		UPS_X12["seen"]=True
+		self._ups_err=self._ups_err_logged=None
 		if not getattr(self,"_ups_seen",False):
 			self._ups_seen=True
 			log_event("sys",f"Geekworm X1206 found (0x36): cell {r['v']:.2f} V, {r['pct']} %, PLD {r['pld']}")
+			try:
+				x12_pins_fix("found on I2C 0x36")
+			except NameError:
+				pass
 		self._ups_miss=0
 		v,pct,pld,chg=r["v"],r["pct"],r["pld"],r["chg"]
 		on_batt=pld==0
@@ -9078,9 +9201,10 @@ class BatteryMonitor:
 			return
 		if CFG["ups_on"]and self.ups_tick():
 			return
+		uerr=getattr(self,"_ups_err",None)if CFG["ups_on"]else None
 		cap_wh=float(CFG["batt_mah"])*3.7/1000.0*0.85
 		if cap_wh<=0:
-			STATE["battery"]={"on":False}
+			STATE["battery"]={"on":False,"ups_err":uerr}if uerr else{"on":False}
 			return
 		p,src=self.watts();self.hist.append(p)
 		if CFG["batt_full_t"]:
@@ -9094,6 +9218,8 @@ class BatteryMonitor:
 		hours=None if left is None else left/max(0.5,avg)
 		STATE["battery"]={"on":True,"watts":round(avg,1),"use_w":round(avg,1),"src":src,"pct":pct,
 							"hours":None if hours is None else round(hours,1),"since":CFG["batt_full_t"],"cap_wh":round(cap_wh,1)}
+		if uerr:
+			STATE["battery"]["ups_err"]=uerr
 		if now-self._save_t>300:
 			self._save_t=now;save_settings()
 		if pct is not None and pct<=BATT_LOW_PCT_BANK and not CFG["batt_warned"]:
@@ -17932,9 +18058,8 @@ def led_button_event(name, ev, src="GPIO"):
 	return what
 
 
-def led_sim_buttons(d, now=None, names=None, fire=None, long_of=None):
+def led_sim_buttons(d, now=None):
 	"""
-
 """
 	if not isinstance(d,dict):
 		return[]
@@ -17942,12 +18067,12 @@ def led_sim_buttons(d, now=None, names=None, fire=None, long_of=None):
 	deb,lng=led_btn_params()
 	evs=[]
 	pid=SIM.get("pid")if "SIM"in globals()else None
-	for name in(names if names is not None else LED_BTN_NAMES):
+	for name in LED_BTN_NAMES:
 		b=d.get(name)
 		if not isinstance(b,dict):
 			continue
 		st=LEDBTN["sim"].setdefault(name,{"seq":None,"track":False,"t_down":0.0,"pid":pid,"det":LedButton(name,deb,lng)})
-		det=st["det"];det.debounce,det.long_s=deb,(long_of(name)if long_of else lng)
+		det=st["det"];det.debounce,det.long_s=deb,lng
 		try:
 			seq=int(b.get("seq")or 0);held=max(0.0,float(b.get("held_ms")or 0)/1000.0);last=max(0.0,float(b.get("last_ms")or 0)/1000.0)
 		except(TypeError,ValueError):
@@ -17973,7 +18098,7 @@ def led_sim_buttons(d, now=None, names=None, fire=None, long_of=None):
 				evs.append((name,e))
 	for name,e in evs:
 		try:
-			(fire or led_button_event)(name,e,"simulator")
+			led_button_event(name,e,"simulator")
 		except Exception as ex:
 			log_event("sys",f"Button {name}: {type(ex).__name__}: {ex}"[:160])
 	return evs
@@ -18005,8 +18130,6 @@ def led_buttons_start():
 	if LEDBTN["thread"]is None:
 		LEDBTN["thread"]=threading.Thread(target=_led_buttons_loop,daemon=True,name="buttons")
 		LEDBTN["thread"].start()
-	if "xbtn_start"in globals():
-		xbtn_start()
 
 
 def _led_buttons_close():
@@ -50182,7 +50305,7 @@ DE = {
 	"Night report": "Nachtbericht", "Battery": "Akku", "Guest access": "Gast-Zugang", "Diary": "Tagebuch",
 	"Pause the program for": "Programm pausieren für", "Pause program": "Programm pausieren",
 	"UPS HAT": "USV-Akku", "on battery": "Akkubetrieb", "charging": "lädt", "mains power": "Netzbetrieb",
-	"UPS HAT: capacity of ONE 18650 cell (mAh)": "USV-Akku: Kapazität EINER 18650-Zelle (mAh)",
+	"UPS battery: capacity of ONE cell (mAh, as printed on the cell: 21700 for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C)": "USV-Akku: Kapazität EINER Zelle (mAh, wie auf der Zelle aufgedruckt: 21700 beim UPS HAT (E) und beim Geekworm X1206, 18650 beim UPS HAT A/B/C)",
 	"UPS HAT: shut the Pi down at (%, 0 = never)": "USV-Akku: Pi ausschalten bei (%, 0 = nie)",
 	"UPS HAT (battery pack on the Pi): use it when found": "USV-Akku (Akku-Modul auf dem Pi): verwenden, wenn vorhanden",
 	"UPS HAT: push message at a power cut / when power is back": "USV-Akku: Push-Nachricht bei Stromausfall / wenn der Strom wieder da ist",
@@ -50824,7 +50947,7 @@ hx_register(_HX_PORT)
 _AUFR2_HELP = {
 	"de": "<p><b>🧪 Simulator: ein Weg für jeden Wert (Aufräumen 2):</b> Die Übungen «Akku leer» und «WLAN / Internet weg» stellen bei "
 		  "verbundenem Simulator nur noch dessen Regler (Ladung, Netzteil, «Internet weg») – MoveEye liest die Werte wie sonst; ohne diese "
-		  "Werte rechnet die Übung wie bisher selbst. Die <b>Akku-Grösse</b> kommt aus MoveEye (Einstellung «USV-Akku: Kapazität EINER 18650-Zelle»): "
+		  "Werte rechnet die Übung wie bisher selbst. Die <b>Akku-Grösse</b> kommt aus MoveEye (Einstellung «USV-Akku: eine Zelle» – 21700 beim UPS HAT (E) und beim Geekworm X1206, 18650 beim UPS HAT A/B/C; bis 6000 mAh): "
 		  "der Simulator zeigt sie bei Verbindung nur an («von MoveEye»). <b>Einfach / Experte</b> der Simulator-Steuerung gilt jetzt für alle "
 		  "Geräte (in den Einstellungen von MoveEye gespeichert, wie auf der Hauptseite). Die Luftfeuchtigkeit der Szene geht in den Klima-Sensor; "
 		  "Schutz an / aus und die Relais von MoveEye stehen in der Statuszeile des Simulators. <b>Spiel-Anzeigen:</b> TV-Anzeige am HDMI, "
@@ -50834,8 +50957,8 @@ _AUFR2_HELP = {
 		  "der Selbsttest und der Simulator prüfen beim Start, dass beide Seiten dazu passen.</p>",
 	"en": "<p><b>🧪 Simulator: one way for every value (clean-up 2):</b> with the simulator connected, the drills «battery empty» and "
 		  "«Wi-Fi / internet gone» only set its controls (charge, mains adapter, «internet gone») – MoveEye reads the values as usual; without "
-		  "these values the drill calculates by itself as before. The <b>battery size</b> comes from MoveEye (setting «UPS HAT: capacity of ONE 18650 "
-		  "cell»): the simulator only shows it while connected («von MoveEye»). <b>Simple / Expert</b> of the simulator control now counts for "
+		  "these values the drill calculates by itself as before. The <b>battery size</b> comes from MoveEye (setting «UPS battery: one cell» – 21700 "
+		  "for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C; up to 6000 mAh): the simulator only shows it while connected («von MoveEye»). <b>Simple / Expert</b> of the simulator control now counts for "
 		  "every device (stored in the settings of MoveEye, like on the main page). The humidity of the scene goes into the climate sensor; "
 		  "protection on / off and the relays of MoveEye are in the status line of the simulator. <b>Game displays:</b> the TV view on the HDMI, "
 		  "the TV mode of the simulator and the SmallTV page «Game» show the same numbers from one source (round, time, players, points, "
@@ -51181,7 +51304,7 @@ SLIDERS = [
 	("Setup", "temp_hot", "Temperature alarm: too hot from (°C)", 20, 45, 1),
 	("Setup", "temp_cold", "Temperature alarm: too cold below (°C)", -20, 10, 1),
 	("Setup", "env_offset", "Temperature sensor: correction (°C)", -5.0, 5.0, 0.1),
-	("Battery", "ups_mah", "UPS HAT: capacity of ONE 18650 cell (mAh)", 1000, 4000, 50),
+	("Battery", "ups_mah", "UPS battery: capacity of ONE cell (mAh, as printed on the cell: 21700 for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C)", 1000, 6000, 50),
 	("Battery", "ups_shutdown_pct", "UPS HAT: shut the Pi down at (%, 0 = never)", 0, 30, 1),
 	("Battery", "batt_mah", "Powerbank capacity (mAh, as on the label; 0 = off)", 0, 60000, 1000),
 	("Battery", "batt_extra_w", "Other devices (W): camera, USB, servos", 0.0, 10.0, 0.5),
@@ -51839,7 +51962,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.79.0")
+		self.root.title("MoveEye 4.78.4")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52226,7 +52349,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.79.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.78.4 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -53123,7 +53246,8 @@ class App:
 		for s,key,label,lo,hi,step in SLIDERS:
 			if s!=sec or simple_hidden(key)or key in TK_SPECIES_KEYS:continue
 			row=ttk.Frame(sp);row.pack(fill="x",pady=(6,0))
-			ttk.Label(row,text=tr(label)).pack(side="left")
+			lb_=ttk.Label(row,text=tr(label));lb_.pack(side="left")
+			self.__dict__.setdefault("slider_labels",{})[key]=lb_
 			vl=ttk.Label(row,text=str(CFG[key]),style="Mut.TLabel");vl.pack(side="right");self.value_labels[key]=vl
 			self._g2_q(row,key)
 			v=tk.DoubleVar(value=CFG[key]);self.vars[key]=v
@@ -53524,7 +53648,8 @@ class App:
 
 	def _build_texts(self,parent,sec,skip=(),only=None):
 		specs=[x for x in TEXTS if x[0]==sec and not simple_hidden(x[1])and not(CFG["lock_on"]and x[1]in LOCK_DENY_KEYS)
-				 and x[1]not in skip and(only is None or x[1]in only)]
+				 and x[1]not in skip and(only is None or x[1]in only)
+				 and not(x[1]=="ups_addr"and not ups_addr_shown())]
 		if not specs:
 			return
 		ent_kw=dict(bg=C["field"],fg=C["txt"],insertbackground=C["txt"],relief="flat",
@@ -53732,9 +53857,17 @@ class App:
 				else("🔌 "+(tr("fast charging"if b.get("fast")else "charging")if b.get("charging")else tr("mains power"))))
 				+(("\n"+tr("Cells")+": "+" / ".join(f"{c:.2f}"for c in b["cells"])+" V")if b.get("cells")else ""))
 		else:
-		  self._status("Battery",tr("Off - enter the capacity of the powerbank.")if not b.get("on")else
+		  ue_=("⚠ "+ups_err_text(b["ups_err"]))if b.get("ups_err")else ""
+		  self._status("Battery",(ue_ or tr("Off - enter the capacity of the powerbank."))if not b.get("on")else
 					 (f"{press} · {b['watts']} W"if b.get("pct")is None else
-					  f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W"+(f" ({tr('estimated')})"if b.get("src")=="estimate"else "")))
+					  f"🔋 {b['pct']} % · {b['hours']:.1f} h {tr('left')} · {b['watts']} W"+(f" ({tr('estimated')})"if b.get("src")=="estimate"else ""))
+					 +(("\n"+ue_)if ue_ else ""))
+		lb_=(getattr(self,"slider_labels",None)or{}).get("ups_mah")
+		if lb_ is not None:
+			ck_=ups_cell_kind(None,b)
+			tx_=tr(f"UPS battery: one {ck_} cell (mAh)"if ck_ else "UPS battery: one cell (mAh)")
+			if lb_.cget("text")!=tx_:
+				lb_.configure(text=tx_)
 		if BATT_SAVE["on"]and self.status_labels.get("Battery")is not None:
 			self._status("Battery",self.status_labels["Battery"].cget("text")+"\n🐢 "+batt_save_text())
 		self._status("Battery saver",("🐢 "if BATT_SAVE["on"]else "🔋 ")+batt_save_text())
@@ -63053,8 +63186,6 @@ def led_btn_gpio_pairs(key):
 	"""
 """
 	other={str(CFG.get(k)or "")for k in LED_BTN_KEYS.values()if k!=key}
-	if "xbtn_gpio_used"in globals():
-		other|={str(g)for g in xbtn_gpio_used().values()}
 	try:
 		free=list(_sens_used_gpios_led_free())
 	except Exception:
@@ -63125,8 +63256,6 @@ def sens_used_gpios(skip=None):
 	u=_sens_used_gpios_led_base(skip)
 	if CFG.get("btn_on")or str(CFG.get("cled_tap_gpio")or "").isdigit():
 		u=set(u)|set(led_gpio_used().values())
-	if "xbtn_gpio_used"in globals():
-		u=set(u)|set(xbtn_gpio_used().values())
 	return u
 
 
@@ -63162,8 +63291,6 @@ def simvals_take(rep):
 	_simvals_take_557_led(rep)
 	try:
 		led_sim_buttons(rep.get("buttons"))
-		if "xbtn_sim"in globals():
-			xbtn_sim(rep.get("buttons"))
 	except Exception as e:
 		log_event("sys",f"Simulator buttons: {type(e).__name__}: {e}"[:160])
 
@@ -63179,17 +63306,10 @@ def led_api(lang=None):
 		bt=tr("Buttons",L)+": "+" · ".join(f"{tr(LED_BTN_NAMES[n], L)} GPIO {pins[n]}"for n in LED_BTN_NAMES if n in pins)+f" ({LEDBTN.get('msg')})"
 	else:
 		bt=tr("Buttons on the device: off",L)
-	if "xbtn_summary"in globals():
-		try:
-			xs=xbtn_summary(L)
-			if xs:
-				bt+="\n"+xs
-		except Exception:
-			pass
 	hw={"pca":tr("PCA9685 channels",L)+" "+"/".join(str(c)for c in led_channels()),"sim":"🧪 "+tr("on the simulated head",L),
 		  "none":tr("no PCA9685 found",L),"off":tr("off",L),
 		  "conflict":tr("channel {n} is used by a servo or a light",L).replace("{n}",str(led_channel_conflict()))}.get(s.get("hw")or "none","")
-	pr=[dict(p,what=tr(p.get("what")or "",L),btn=p.get("label")or tr(LED_BTN_NAMES.get(p.get("btn"),""),L),ev=tr(p.get("ev")or "",L))for p in reversed(s.get("presses")or[])]
+	pr=[dict(p,what=tr(p.get("what")or "",L),btn=tr(LED_BTN_NAMES.get(p.get("btn"),""),L),ev=tr(p.get("ev")or "",L))for p in reversed(s.get("presses")or[])]
 	return{"ok":True,"label":led_label(L),"led":s,"hw":hw,"buttons":bt,"presses":pr,"state_hex":LED_HEX.get(s.get("state_col")or "off")}
 
 
@@ -69441,7 +69561,7 @@ MENU_SHORT = {
 	'Event log: keep the archive (days)': 'Keep the log archive (days)',
 	"Night time until (o'clock) – the night report comes, «Guard tonight» ends": "Night time until (o'clock)",
 	'Keep diary entries (days, ★ always)': 'Keep diary entries (days)',
-	'UPS HAT: capacity of ONE 18650 cell (mAh)': 'UPS HAT: one 18650 cell (mAh)',
+	'UPS battery: capacity of ONE cell (mAh, as printed on the cell: 21700 for the UPS HAT (E) and the Geekworm X1206, 18650 for the UPS HAT A/B/C)': 'UPS battery: one cell (mAh)',
 	'UPS HAT: shut the Pi down at (%, 0 = never)': 'UPS HAT: shut down at (%)',
 	'Powerbank capacity (mAh, as on the label; 0 = off)': 'Powerbank capacity (mAh)',
 	'Automatic: look for known networks every (min, 0 = never)': 'Look for known networks (min)',
@@ -69613,7 +69733,9 @@ _HX_MENU_SHORT = _zd('639b_uebersetzungen_menu/HX_MENU_SHORT', _zd_hx_en((
 	'Keep the log archive (days)',
 	"Night time until (o'clock)",
 	'Keep diary entries (days)',
-	'UPS HAT: one 18650 cell (mAh)',
+	'UPS battery: one cell (mAh)',
+	'UPS battery: one 21700 cell (mAh)',
+	'UPS battery: one 18650 cell (mAh)',
 	'UPS HAT: shut down at (%)',
 	'Powerbank capacity (mAh)',
 	'Look for known networks (min)',
@@ -72150,58 +72272,6 @@ UI_GEMEINSAM = json.loads(r"""{
    ],
    "x": true
   },
-  "xbtn1": {
-   "order": 141,
-   "names": {
-    "de": "Zusatztaste 1",
-    "en": "Extra button 1",
-    "fr": "Touche supplémentaire 1",
-    "it": "Tasto aggiuntivo 1",
-    "rm": "Tasta supplementara 1"
-   },
-   "keys": [
-    "xbtn1_*"
-   ]
-  },
-  "xbtn2": {
-   "order": 142,
-   "names": {
-    "de": "Zusatztaste 2",
-    "en": "Extra button 2",
-    "fr": "Touche supplémentaire 2",
-    "it": "Tasto aggiuntivo 2",
-    "rm": "Tasta supplementara 2"
-   },
-   "keys": [
-    "xbtn2_*"
-   ]
-  },
-  "xbtn3": {
-   "order": 143,
-   "names": {
-    "de": "Zusatztaste 3",
-    "en": "Extra button 3",
-    "fr": "Touche supplémentaire 3",
-    "it": "Tasto aggiuntivo 3",
-    "rm": "Tasta supplementara 3"
-   },
-   "keys": [
-    "xbtn3_*"
-   ]
-  },
-  "xbtn4": {
-   "order": 144,
-   "names": {
-    "de": "Zusatztaste 4",
-    "en": "Extra button 4",
-    "fr": "Touche supplémentaire 4",
-    "it": "Tasto aggiuntivo 4",
-    "rm": "Tasta supplementara 4"
-   },
-   "keys": [
-    "xbtn4_*"
-   ]
-  },
   "charging": {
    "order": 150,
    "names": {
@@ -73782,6 +73852,42 @@ _kopf_selftest = _zd_fn('639t_kopf/_kopf_selftest()')
 
 
 SELFTEST_EXTRA.append(("One header (639t)", _kopf_selftest))
+
+
+
+
+
+
+KOPF_SCROLL_CSS = r"""<style id="mwks-css">
+/* 639tb: the whole header (logo, tabs, status line, sub tabs) slides away as ONE block when scrolling down, back on the
+   smallest scroll up; always there at the top of the page */
+header{transition:top .28s ease,margin-top .28s ease,padding .2s}
+body.mwk-away header{top:calc(-1 * var(--mwk-hh,400px) - 16px)}
+body.mwk-away-in header{margin-top:calc(-1 * var(--mwk-hh,0px))}
+body.mwk-sl main{transition:height .28s ease}
+@media(min-width:961px){body.mwk-away-in main{height:100vh;height:100dvh}}
+/* things that stood below the header move up with it */
+body.mwk-away #srch{top:0}
+body.mwk-away #side-open{top:14px}
+body.mwk-away #pip[data-c="tr"],body.mwk-away #pip[data-c="tl"]{top:10px}
+#srch,#side-open,#pip{transition:top .28s ease}
+@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#side-open,#pip{transition:none!important}}
+</style>"""
+
+KOPF_SCROLL_JS = _zd('639tb_kopf_scroll/KOPF_SCROLL_JS', "")
+
+
+
+def _pf_kopf_scroll(out, active, page):
+	""
+	if 'id="mwk-css"'not in out or 'id="mwks-css"'in out or "<header"not in out:
+		return out
+	out=out.replace("</head>",KOPF_SCROLL_CSS+"</head>",1)
+	i=out.rfind("</body>")
+	return out[:i]+KOPF_SCROLL_JS+out[i:]if i>=0 else out+KOPF_SCROLL_JS
+
+
+PAGE_FILTERS.append(_pf_kopf_scroll)
 
 
 
@@ -76522,7 +76628,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '0bace4cd72e6f04a7c4d249956f5e7b2ade7392ad47a3a2ff77d0f79de85971d'
+GEH_QUELLE_SHA = '0335adbe279aea8da5695fe7ec31362114a04bdd76b2d3adaa511e9617a9a362'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76533,7 +76639,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '0bace4cd72e6f04a7c4d249956f5e7b2ade7392ad47a3a2ff77d0f79de85971d'
+BAU3D_QUELLE_SHA = '0335adbe279aea8da5695fe7ec31362114a04bdd76b2d3adaa511e9617a9a362'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
@@ -105928,11 +106034,74 @@ def x12_pins_migrate(cfg_in):
 
 
 
+
+
+
+
+X12_PIN_MOVE = (("charge_led_gpio", "13", "charge LED"), ("btn_gpio_protect", "12", "button «Protection»"))
+X12_PIN_KEYS = ("charge_led_gpio", "btn_gpio_protect", "btn_gpio_ack", "cled_tap_gpio")
+
+
+def x12_pins_fix(reason=None):
+	""
+	pins=ups_x12_pins()
+	if not pins:
+		return[]
+	reason=reason or("model «x12» chosen"if CFG.get("ups_model")=="x12"else "found on I2C 0x36")
+	did=[]
+	for k,new,what in X12_PIN_MOVE:
+		v=str(CFG.get(k)or "")
+		if not(v.isdigit()and int(v)in pins):
+			continue
+		others={str(CFG.get(o)or "")for o in X12_PIN_KEYS if o!=k}
+		tgt=new if new not in others else ""
+		CFG[k]=tgt
+		did.append(f"{what} GPIO {v} -> "+(f"GPIO {tgt}"if tgt else "none"))
+	if did:
+		UPS_X12["moved"]=did
+		log_event("sys",f"Geekworm X1206 ({reason}): GPIO 6 / 16 belong to the board - "+"; ".join(did))
+		try:
+			save_settings()
+		except Exception:
+			pass
+	return did
+
+
+
 def _um_639zzzzu(cfg_in):
 	x12_pins_migrate(cfg_in)
+	try:
+		x12_pins_fix()
+	except Exception as e:
+		log_event("sys",f"Settings migration (639zzzzu): {e}"[:150])
 
 
 CFG_MIGRATIONS.append(_um_639zzzzu)
+
+
+
+_HX_UPS_ERR = _zd_hxk('639zzzzu_x1206/HX_UPS_ERR', [
+	('does not answer on I2C', 'antwortet nicht auf I2C'),
+	(UPS_WHY_TEXT['no_bus'], 'I2C ist ausgeschaltet (kein /dev/i2c-1): in «sudo raspi-config» → Interface Options → I2C einschalten, dann den Pi neu starten.'),
+	(UPS_WHY_TEXT['perm'], 'Kein Recht auf /dev/i2c-1: der Benutzer von MoveEye muss in der Gruppe «i2c» sein (sudo adduser $USER i2c), dann den Pi neu starten.'),
+	(UPS_WHY_TEXT['busy'], 'Ein anderer Treiber belegt diese Adresse (eine Zeile «dtoverlay=…» in /boot/firmware/config.txt?) – entfernen, dann den Pi neu starten.'),
+	(UPS_WHY_TEXT['noans'], 'Platine richtig aufgesteckt (Federkontakte)? Akkus richtig herum, kurz laden? Pi neu starten.'),
+	('Found on the bus:', 'Gefunden am Bus:'),
+	('nothing', 'nichts'),
+	(UPS_WHY_TEXT['implausible'], 'An dieser Adresse antwortet ein anderer Chip – das gewählte Modell prüfen.'),
+	('🔎 Check I2C', '🔎 I2C prüfen'),
+	('Checking …', 'Prüfe …'),
+	('No I2C bus found (/dev/i2c-*): I2C is switched off.', 'Kein I2C-Bus gefunden (/dev/i2c-*): I2C ist ausgeschaltet.'),
+	('cannot be opened', 'lässt sich nicht öffnen'),
+	('nothing answers', 'nichts antwortet'),
+	('no answer', 'keine Antwort'),
+	('power at the input', 'Strom am Eingang'),
+	('The battery chip answers on bus 1 (0x36) – MoveEye reads it within 10 s.', 'Der Akku-Chip antwortet auf Bus 1 (0x36) – MoveEye liest ihn innert 10 s.'),
+	('The battery chip answers, but not on bus 1 where MoveEye reads it – please report this line.', 'Der Akku-Chip antwortet, aber nicht auf Bus 1, wo MoveEye liest – bitte diese Zeile melden.'),
+	('Nothing at 0x36: the battery board does not reach the I2C bus. Check the pogo pins at GPIO 2 / 3 (SDA / SCL): press the board firmly onto the Pi, clean the pads, cells in and charged.', 'Nichts auf 0x36: die Akku-Platine erreicht den I2C-Bus nicht. Pogo-Pins an GPIO 2 / 3 (SDA / SCL) prüfen: Platine fest an den Pi drücken, Kontaktflächen reinigen, Zellen eingesetzt und geladen.'),
+	('belongs to the Geekworm X1206 – choose another GPIO', 'gehört dem Geekworm X1206 – anderen GPIO wählen'),
+])
+hx_register(_HX_UPS_ERR)
 
 
 X1206_PY = _zd('639zzzzu_x1206/X1206_PY', "")
@@ -118424,684 +118593,6 @@ FLIPPER_FAP_B64 = (
 	_zd('639zzzzzzzzzzs_flipper_fap/FLIPPER_FAP_B64', "")
 )
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-XBTN_N = 4
-XBTN_SOS_MIN_S = 3.0
-XBTN_ACTS = ("none", "talk", "status", "radio", "radio_next", "vol_up", "vol_down", "light", "guests", "photo", "clip", "home", "patrol", "sos")
-XBTN_ACT_NAMES = {"none": "– nothing –", "talk": "Talk to Blinki / Claude", "status": "Announce the status", "radio": "Radio on / off",
-				  "radio_next": "Radio: next station", "vol_up": "Radio: louder", "vol_down": "Radio: quieter", "light": "Light on / off",
-				  "guests": "«Guests expected» on / off", "photo": "Photo", "clip": "10-s clip", "home": "Head to the home position",
-				  "patrol": "Patrol on / off", "sos": "SOS lamp (long, at least 3 s)"}
-XBTN_ONLY_LONG = {"sos"}
-XBTN_EVS = ("short", "long", "double")
-XBTN_EV_NAMES = {"short": "short", "long": "long", "double": "double"}
-XBTN_DEF_GPIO = ("25", "20", "21", "19")
-XBTN_DEF_ACT = ({"short": "talk", "long": "status", "double": "none"}, {"short": "radio", "long": "none", "double": "radio_next"},
-				{"short": "light", "long": "guests", "double": "none"}, {"short": "photo", "long": "sos", "double": "clip"})
-XBTN_DEFAULTS = {"xbtn_double_ms": 350}
-for _i in range(1, XBTN_N + 1):
-	XBTN_DEFAULTS.update({f"xbtn{_i}_on":False,f"xbtn{_i}_name":"",f"xbtn{_i}_gpio":XBTN_DEF_GPIO[_i-1]})
-	XBTN_DEFAULTS.update({f"xbtn{_i}_{_e}":XBTN_DEF_ACT[_i-1][_e]for _e in XBTN_EVS})
-for _k, _v in XBTN_DEFAULTS.items():
-	CFG.setdefault(_k,_v)
-	DEFAULTS.setdefault(_k,_v)
-
-USER_SETTINGS_DENY.update(XBTN_DEFAULTS); APPKEY_DENY_KEYS.update(XBTN_DEFAULTS); LOCK_DENY_KEYS.update(XBTN_DEFAULTS)
-
-
-SLIDERS.append(("Buttons", "xbtn_double_ms", "Double press: window (ms)", 200, 800, 50))
-for _i in range(1, XBTN_N + 1):
-	TOGGLES.append(("Buttons",f"xbtn{_i}_on",f"Extra button {_i}"))
-	TEXTS.extend([("Buttons",f"xbtn{_i}_name",f"Extra button {_i}: name","str",None),
-				  ("Buttons",f"xbtn{_i}_gpio",f"Extra button {_i}: GPIO","enum","xbtn_gpio"),
-				  ("Buttons",f"xbtn{_i}_short",f"Extra button {_i}: short","enum","xbtn_act"),
-				  ("Buttons",f"xbtn{_i}_long",f"Extra button {_i}: long","enum","xbtn_act_long"),
-				  ("Buttons",f"xbtn{_i}_double",f"Extra button {_i}: double","enum","xbtn_act")])
-	for _k,_ext in(("gpio","xbtn_gpio"),("short","xbtn_act"),("long","xbtn_act_long"),("double","xbtn_act")):
-		TEXT_SPECS[f"xbtn{_i}_{_k}"]=("enum",_ext)
-	TEXT_SPECS[f"xbtn{_i}_name"]=("str",None)
-_XBTN_H_ON = ("An extra button on the device (e.g. a key of a 1×4 keypad): from its GPIO to GND, internal pull-up - the same wiring as "
-			  "«Protection». A 1×4 membrane keypad has 5 wires: the common one to GND, the 4 keys to one GPIO each. Short, long and double "
-			  "press each do what you choose here; every press is in the log.")
-_XBTN_H_GPIO = ("Only free GPIOs are offered: not I2C (2 / 3), the thermal camera and SPI (7-11, 23, 24), UART (14 / 15), the Geekworm "
-				"X1206 (6 / 16), the charge LED, the other buttons, relays, lights, sensors, PIR (5) and 1-Wire (4) of the build plan.")
-_XBTN_H_ACT = ("What a press does. «Talk to Blinki / Claude» needs the additional data and speech recognition. «SOS lamp» only for a "
-			   "long press of at least 3 s. Switching the protection off is not possible here - only with the button «Protection».")
-_XBTN_H_DBL = "Two short presses within this time count as «double». Without a job for «double», «short» comes at once."
-for _i in range(1, XBTN_N + 1):
-	SET_HELP[f"xbtn{_i}_on"]=(_XBTN_H_ON,"Off.")
-	SET_HELP[f"xbtn{_i}_gpio"]=(_XBTN_H_GPIO,f"GPIO {XBTN_DEF_GPIO[_i - 1]}.")
-	for _e in XBTN_EVS:
-		SET_HELP[f"xbtn{_i}_{_e}"]=(_XBTN_H_ACT,"")
-SET_HELP["xbtn_double_ms"] = (_XBTN_H_DBL, "350 ms.")
-if "mz_fill_sub" in globals():
-	try:
-		mz_fill_sub()
-	except Exception:
-		pass
-
-
-GPIO_PIN = {0: 27, 1: 28, 2: 3, 3: 5, 4: 7, 5: 29, 6: 31, 7: 26, 8: 24, 9: 21, 10: 19, 11: 23, 12: 32, 13: 33, 14: 8, 15: 10, 16: 36,
-			17: 11, 18: 12, 19: 35, 20: 38, 21: 40, 22: 15, 23: 16, 24: 18, 25: 22, 26: 37, 27: 13}
-
-
-def _gpio_int(v):
-	v=str(v if v is not None else "").strip()
-	if v.startswith("gpio:"):
-		v=v[5:]
-	return int(v)if v.isdigit()and 0<=int(v)<=27 else None
-
-
-def gpio_belegt():
-	"""
-"""
-	out={}
-
-	def add(g,name,active,key=None):
-		g=_gpio_int(g)
-		if g is not None:
-			out.setdefault(g,[]).append((name,bool(active),key))
-	for g in(0,1):
-		add(g,"ID EEPROM of a HAT",False)
-	for g in(2,3):
-		add(g,"I2C (PCA9685, battery, sensors)",True)
-	add(4,"1-Wire temperature sensor",4 in GPIO_RESERVED)
-	add(5,"PIR of the housing (build plan)",False)
-	try:
-		th=bool(thermal_gpios())
-		for g in senxor_pins():
-			add(g,"Thermal camera",th)
-	except Exception:
-		th=False
-	add(8,"SPI CE0",False)
-	for g in(9,10,11):
-		add(g,"SPI (thermal camera)",th)
-	for g in(14,15):
-		add(g,"UART (GPS module)",False)
-	add(GPIO_PAN,"Servo pan without PCA9685",False);add(GPIO_TILT,"Servo tilt without PCA9685",False)
-	for r in RELAYS:
-		add(r.get("gpio"),"Relay «%s»"%(r.get("name")or "?"),True)
-	for nm,k in(("White light","light_white_out"),("Infrared light","light_ir_out")):
-		if str(CFG.get(k)or "").startswith("gpio:"):
-			add(CFG.get(k),nm,True,k)
-	for x in CFG.get("sensors")or[]:
-		if isinstance(x,dict)and str(x.get("src","")).startswith("gpio:"):
-			add(x["src"],"Sensor «%s»"%(x.get("name")or "?"),True)
-	add(CFG.get("wind_gpio"),"Wind sensor",True,"wind_gpio")
-	try:
-		x12=bool(ups_x12_pins())
-	except Exception:
-		x12=False
-	add(6,"Geekworm X1206 (power in)",x12);add(16,"Geekworm X1206 (charging)",x12)
-	add(CFG.get("charge_led_gpio"),"Charge LED",CFG.get("charge_led_on",True),"charge_led_gpio")
-	for g,nm in((12,"Button «Protection»"),(26,"Button «Acknowledge alarm»"),(13,"Charge LED"),(22,"Relay 1")):
-		add(g,nm+" (build plan)",False)
-	add(CFG.get("btn_gpio_protect"),"Button «Protection»",CFG.get("btn_on"),"btn_gpio_protect")
-	add(CFG.get("btn_gpio_ack"),"Button «Acknowledge alarm»",CFG.get("btn_on"),"btn_gpio_ack")
-	add(CFG.get("cled_tap_gpio"),"Button «Battery level»",True,"cled_tap_gpio")
-	for i in range(1,XBTN_N+1):
-		nm=re.sub(r"[\x00-\x1f]","",str(CFG.get(f"xbtn{i}_name")or "")).strip()[:24]
-		add(CFG.get(f"xbtn{i}_gpio"),nm or f"Extra button {i}",CFG.get(f"xbtn{i}_on"),f"xbtn{i}_gpio")
-	return out
-
-
-def gpio_konflikte():
-	""
-	return[(g,[n for n,a,_k in v if a])for g,v in sorted(gpio_belegt().items())if sum(1 for _n,a,_k in v if a)>1]
-
-
-def gpio_name_text(name, lang=None):
-	""
-	if name in DE:
-		return tr(name,lang)
-	if name.endswith(" (build plan)"):
-		return gpio_name_text(name[:-13],lang)+" ("+tr("build plan",lang)+")"
-	m=re.fullmatch(r"(Relay|Sensor) «(.*)»",name)
-	if m:
-		return tr(m.group(1),lang)+" «"+m.group(2)+"»"
-	return tr(name,lang)
-
-
-def xbtn_free_gpios(key):
-	""
-	order=[int(g)for g in XBTN_DEF_GPIO]+[18]+list(range(2,28))
-	used={g for g,v in gpio_belegt().items()if any(k!=key for _n,_a,k in v)}
-	seen=[]
-	for g in order:
-		if g not in used and g not in seen:
-			seen.append(g)
-	return seen
-
-
-def xbtn_gpio_pairs(key):
-	cur=_gpio_int(CFG.get(key))
-	gs=xbtn_free_gpios(key)
-	if cur is not None and cur not in gs:
-		gs.append(cur)
-	pin=tr("pin")
-	return[("","– "+tr("none")+" –")]+[(str(g),f"GPIO {g} · {pin} {GPIO_PIN.get(g, '?')}")for g in gs]
-
-
-def xbtn_act_pairs(long_ok=False):
-	return[(a,tr(XBTN_ACT_NAMES[a]))for a in XBTN_ACTS if long_ok or a not in XBTN_ONLY_LONG]
-
-
-
-def _tcp_639zzzzzzzzzzt(key):
-	extra=(TEXT_SPECS.get(key)or(None,None))[1]
-	if extra=="xbtn_gpio":
-		return xbtn_gpio_pairs(key)
-	if extra in("xbtn_act","xbtn_act_long"):
-		return xbtn_act_pairs(extra=="xbtn_act_long")
-	return None
-
-
-TEXT_CHOICE_HOOKS.append(_tcp_639zzzzzzzzzzt)
-
-
-
-def xbtn_name(i):
-	n=re.sub(r"[\x00-\x1f]","",str(CFG.get(f"xbtn{i}_name")or "")).strip()[:24]
-	return n or trf("Extra button {n}",n=i)
-
-
-def xbtn_action(i, ev):
-	""
-	a=str(CFG.get(f"xbtn{i}_{ev}")or "none")
-	if a not in XBTN_ACTS or(a in XBTN_ONLY_LONG and ev!="long"):
-		return "none"
-	return a
-
-
-def xbtn_long_s(i):
-	""
-	lng=led_btn_params()[1]
-	return max(lng,XBTN_SOS_MIN_S)if xbtn_action(i,"long")in XBTN_ONLY_LONG else lng
-
-
-def xbtn_double_s():
-	try:
-		return max(0.2,min(0.8,float(CFG.get("xbtn_double_ms")or 350)/1000.0))
-	except(TypeError,ValueError):
-		return 0.35
-
-
-class XBtnPress:
-	"""
-"""
-	def __init__(self,name,debounce=0.05,long_s=1.5,window=0.35,want_double=True):
-		self.det=LedButton(name,debounce,long_s)
-		self.window,self.want_double,self.pend,self.src=float(window),bool(want_double),None,""
-
-	def event(self,ev,t):
-		""
-		if ev=="short":
-			if not self.want_double:
-				return["short"]
-			if self.pend is not None:
-				self.pend=None
-				return["double"]
-			self.pend=t
-			return[]
-		if ev=="long":
-			out=["short"]if self.pend is not None else[]
-			self.pend=None
-			return out+["long"]
-		return[]
-
-	def tick(self,t):
-		""
-		if self.pend is not None and not self.det.stable and t-self.pend>self.window:
-			self.pend=None
-			return["short"]
-		return[]
-
-	def feed(self,level,t):
-		ev=self.det.feed(level,t)
-		return(self.event(ev,t)if ev else[])+self.tick(t)
-
-
-XBTN = {"thread": None, "dets": {}, "devs": {}, "pins": None, "msg": "off", "sync": False, "warned": set()}
-
-
-def xbtn_det(i):
-	deb,_lng=led_btn_params()
-	d=XBTN["dets"].get(i)
-	if d is None:
-		d=XBTN["dets"][i]=XBtnPress(f"x{i}",deb,xbtn_long_s(i),xbtn_double_s())
-	d.det.debounce,d.det.long_s,d.window=deb,xbtn_long_s(i),xbtn_double_s()
-	d.want_double=xbtn_action(i,"double")!="none"
-	return d
-
-
-def xbtn_gpio_used():
-	""
-	out={}
-	for i in range(1,XBTN_N+1):
-		g=_gpio_int(CFG.get(f"xbtn{i}_gpio"))
-		if CFG.get(f"xbtn{i}_on")and g is not None:
-			out[i]=g
-	return out
-
-
-def xbtn_gpio_ok():
-	""
-	bad={g for g,_n in gpio_konflikte()}
-	try:
-		bad|=set(ups_x12_pins())
-	except Exception:
-		pass
-	out={}
-	for i,g in xbtn_gpio_used().items():
-		if g in bad:
-			if(i,g)not in XBTN["warned"]:
-				XBTN["warned"].add((i,g))
-				log_event("sys",f"Extra button {i}: GPIO {g} is used by something else - the button stays off")
-			continue
-		out[i]=g
-	return out
-
-
-def xbtn_start():
-	if XBTN["thread"]is None:
-		XBTN["thread"]=threading.Thread(target=_xbtn_loop,daemon=True,name="xbuttons")
-		XBTN["thread"].start()
-
-
-def _xbtn_close():
-	for d in XBTN["devs"].values():
-		try:
-			d.close()
-		except Exception:
-			pass
-	XBTN["devs"]={};XBTN["pins"]=None
-
-
-def _xbtn_tick(now):
-	for i,d in list(XBTN["dets"].items()):
-		for ev in d.tick(now):
-			xbtn_event(i,ev,d.src or "GPIO")
-
-
-def _xbtn_loop():
-	""
-	while True:
-		try:
-			now=led_now()
-			if LED.get("sim"):
-				if XBTN["devs"]:
-					_xbtn_close()
-				XBTN["msg"]="simulator"
-				_xbtn_tick(now);time.sleep(0.02);continue
-			pins=xbtn_gpio_ok()
-			if not pins:
-				if XBTN["devs"]:
-					_xbtn_close()
-				XBTN["msg"]="off"
-				_xbtn_tick(now);time.sleep(0.3);continue
-			if pins!=XBTN["pins"]:
-				_xbtn_close()
-				try:
-					from gpiozero import DigitalInputDevice
-				except Exception as e:
-					XBTN["msg"]=f"no GPIO ({type(e).__name__})";XBTN["pins"]=pins
-					time.sleep(10);continue
-				for i,g in pins.items():
-					try:
-						XBTN["devs"][i]=DigitalInputDevice(g,pull_up=True)
-					except Exception as e:
-						log_event("sys",f"Extra button {i}: GPIO {g} - {type(e).__name__}"[:160])
-				XBTN["pins"]=pins
-				XBTN["msg"]="GPIO "+" / ".join(str(pins[i])for i in sorted(XBTN["devs"]))
-				log_event("sys","Extra buttons on the device: "+", ".join(f"{xbtn_name(i)} GPIO {pins[i]}"for i in sorted(XBTN["devs"])))
-			for i,dev in list(XBTN["devs"].items()):
-				d=xbtn_det(i)
-				d.src=f"GPIO {pins.get(i)}"
-				for ev in d.feed(bool(dev.value),now):
-					xbtn_event(i,ev,d.src)
-			_xbtn_tick(now)
-			time.sleep(0.01)
-		except Exception as e:
-			XBTN["msg"]=f"error: {e}"[:60]
-			time.sleep(2)
-
-
-def xbtn_sim(d, now=None):
-	""
-	if not isinstance(d,dict):
-		return[]
-	names=tuple(f"x{i}"for i in range(1,XBTN_N+1)if CFG.get(f"xbtn{i}_on")and isinstance(d.get(f"x{i}"),dict))
-	if not names:
-		return[]
-
-	def fire(name,e,src):
-		i=int(name[1:])
-		det=xbtn_det(i)
-		det.src=src
-		for ev in det.event(e,led_now()if now is None else now):
-			xbtn_event(i,ev,src)
-	return led_sim_buttons(d,now,names=names,fire=fire,long_of=lambda name:xbtn_long_s(int(name[1:])))
-
-
-def xbtn_event(i, ev, src="GPIO"):
-	""
-	if ev not in XBTN_EVS or not 1<=int(i)<=XBTN_N:
-		return None
-	act=xbtn_action(i,ev)
-
-	def run():
-		if act=="none":
-			ok,what=True,"nothing set"
-		else:
-			try:
-				ok,what=xbtn_do(act,src)
-			except Exception as e:
-				ok,what=False,f"{type(e).__name__}: {e}"[:80]
-		try:
-			led_flash("white",0.25)if ok and act!="none"else(led_flash("red",1.0,3.0)if not ok else None)
-		except Exception:
-			pass
-		sim=" 🧪"if src=="simulator"else ""
-		LED["presses"].append({"t":datetime.now().strftime("%H:%M:%S"),"btn":f"x{i}","label":xbtn_name(i),"ev":ev,"src":src,"what":what})
-		log_event("sys",f"Button «{xbtn_name(i)}» {ev} press ({src}{sim}): {XBTN_ACT_NAMES.get(act, act)} - {what}"[:200])
-		XBTN["last"]={"i":i,"ev":ev,"act":act,"ok":ok,"what":what}
-		return ok,what
-	if XBTN["sync"]:
-		return run()
-	threading.Thread(target=run,daemon=True,name="xbutton-job").start()
-	return None
-
-
-def xbtn_notice(text, src):
-	""
-	if not CFG.get("btn_notify_off",True):
-		return False
-	try:
-		w=WATCH_REF.get("w")
-		if w is not None and getattr(w,"notifier",None)is not None:
-			return bool(w.notifier.info(tr(text)+(" 🧪"if src=="simulator"else ""),title="{name}: "+tr("Buttons on the device")))
-	except Exception as e:
-		log_event("sys",f"Button message: {type(e).__name__}: {e}"[:160])
-	return False
-
-
-def xbtn_status_text(lang=None):
-	""
-	L=norm_lang(lang or CFG.get("lang"))
-	parts=[]
-	b=STATE.get("battery")or{}
-	if isinstance(b,dict)and b.get("pct")is not None:
-		parts.append(trf("Battery {pct} percent.",L,pct=int(b["pct"])))
-	env=STATE.get("env")or{}
-	if isinstance(env,dict)and env.get("t")is not None:
-		parts.append(trf("Outside {t} degrees.",L,t=int(round(float(env["t"])))))
-	elif STATE.get("cpu_temp")is not None:
-		try:
-			parts.append(trf("Processor {t} degrees.",L,t=int(round(float(STATE["cpu_temp"])))))
-		except(TypeError,ValueError):
-			pass
-	try:
-		lv=led_level()[0]
-		parts.append(trf("Protection: {lv}.",L,lv=tr(LED_STATE_NAMES.get(lv,"Off"),L)))
-	except Exception:
-		pass
-	evs=[e for e in(STATE.get("events")or[])if isinstance(e,dict)and not str(e.get("text","")).startswith("Button «")]
-	ev=next((e for e in evs if e.get("imp")),evs[0]if evs else None)
-	if ev:
-		parts.append(trf("Last message at {t}: {msg}",L,t=str(ev.get("t",""))[:5],msg=tr(str(ev.get("text","")),L)[:90]))
-	return " ".join(parts)or tr("No status known yet.",L)
-
-
-def xbtn_do(act, src="GPIO"):
-	""
-	who="button"+(" 🧪"if src=="simulator"else "")
-	if act=="talk":
-		fn=globals().get("blinki_listen")
-		if fn is None:
-			return False,"Blinki is missing (additional data)"
-		ok,err=fn("button")
-		return bool(ok),"Blinki listens"if ok else str(err or "")
-	if act=="status":
-		ok,err=tts_say(xbtn_status_text())
-		return bool(ok),"status announced"if ok else str(err or "")
-	if act=="radio":
-		if RADIO.get("want"):
-			radio_stop("button",who)
-			return True,"radio off"
-		ok,err=radio_play(None,who)
-		return bool(ok),"radio on"if ok else err
-	if act=="radio_next":
-		lst=radio_list()or[]
-		if not lst:
-			return False,"no stations"
-		cur=RADIO.get("sid")if RADIO.get("want")else CFG.get("radio_last")
-		ids=[e.get("id")for e in lst]
-		nxt=ids[(ids.index(cur)+1)%len(ids)]if cur in ids else ids[0]
-		ok,err=radio_play(nxt,who)
-		return bool(ok),("radio: "+str(radio_station(nxt).get("name")or ""))if ok else err
-	if act in("vol_up","vol_down"):
-		v=int(CFG.get("radio_volume")or 0)+(10 if act=="vol_up"else-10)
-		CFG["radio_volume"]=max(0,min(100,v))
-		save_settings()
-		return True,f"radio volume {CFG['radio_volume']} %"
-	if act=="light":
-		if not CFG.get("light_white_out")and not CFG.get("sim_on"):
-			return False,"no light connected"
-		new="off"if CFG.get("light_white")=="on"else "on"
-		ok,err=light_set("white",new)
-		return bool(ok),f"white light {new}"if ok else err
-	if act=="guests":
-		fn,act_fn=globals().get("gl_set"),globals().get("gl_active")
-		if fn is None or act_fn is None:
-			return False,"«Guests expected» is missing (additional data)"
-		on=not act_fn()
-		ok,err=fn(on=on,who=who)
-		if ok and on and is_armed():
-			xbtn_notice("«Guests expected» switched on at the device",src)
-		return bool(ok),("guests expected "+("on"if on else "off"))if ok else err
-	if act=="photo":
-		w=WATCH_REF.get("w")
-		nm=quick_photo(getattr(w,"frame_out",None))if w is not None else None
-		return bool(nm),f"photo {nm}"if nm else "no picture (or simulation)"
-	if act=="clip":
-		if CFG.get("sim_on"):
-			return False,"simulation: no recordings"
-		QUICK["rec_until"]=max(float(QUICK.get("rec_until")or 0.0),time.time()+10.0)
-		log_event("rec","Manual recording started (10 s, button)")
-		return True,"10-s clip"
-	if act=="home":
-		ok=move_camera("center",who="button")
-		return bool(ok),"head to the home position"if ok else "the servos are stopped"
-	if act=="patrol":
-		CFG["patrol"]=not CFG.get("patrol")
-		save_settings()
-		log_event("patrol",f"Patrol {'ON' if CFG['patrol'] else 'switched OFF'} (button)")
-		return True,"patrol "+("on"if CFG["patrol"]else "off")
-	if act=="sos":
-		if ALM_SOS.get("on"):
-			alm_sos_set(False,who=tr("button on the device"))
-			return True,"SOS lamp off"
-		ok,msg=alm_sos_set(True,who=tr("button on the device"),guest=False)
-		return bool(ok),"SOS lamp on"if ok else("no lamp connected"if "Lampe"in str(msg)else str(msg))
-	return False,"unknown job"
-
-
-def xbtn_summary(lang=None):
-	""
-	used=xbtn_gpio_used()
-	if not used:
-		return ""
-	return tr("Extra buttons",lang)+": "+" · ".join(f"{xbtn_name(i)} GPIO {g}"for i,g in sorted(used.items()))+f" ({tr(XBTN.get('msg') or 'off', lang)})"
-
-
-
-_health_check_xbtn = health_check
-
-
-
-def health_check(lang=None):
-	out=_health_check_xbtn(lang)
-	items=out.get("items")if isinstance(out,dict)else out
-	if not isinstance(items,list):
-		return out
-	try:
-		L=norm_lang(lang)if lang else cur_lang()
-		k=gpio_konflikte()
-		if k:
-			txt=" · ".join(f"GPIO {g} ({tr('pin', L)} {GPIO_PIN.get(g, '?')}): "+" + ".join(gpio_name_text(n,L)for n in names)for g,names in k)
-			items.append({"id":"gpio","icon":"📌","title":tr("GPIO pins",L),"level":"warn","text":txt,
-						  "tip":tr("Two things use the same GPIO - choose another GPIO for one of them (Settings).",L)})
-			if isinstance(out,dict)and isinstance(out.get("count"),dict):
-				out["count"]={k_:sum(1 for x in items if isinstance(x,dict)and x.get("level")==k_)for k_ in HEALTH_ORDER}
-	except Exception:
-		pass
-	return out
-
-
-
-_HX_XBTN = _zd_hxk('639zzzzzzzzzzt_tasten_frei_hardware/HX_XBTN', [
-	('Double press: window (ms)', 'Doppelklick: Zeitfenster (ms)'),
-	('– nothing –', '– nichts –'),
-	('Talk to Blinki / Claude', 'Mit Blinki / Claude sprechen'),
-	('Announce the status', 'Status ansagen'),
-	('Radio on / off', 'Radio an / aus'),
-	('Radio: next station', 'Radio: nächster Sender'),
-	('Radio: louder', 'Radio: lauter'),
-	('Radio: quieter', 'Radio: leiser'),
-	('Light on / off', 'Licht an / aus'),
-	('«Guests expected» on / off', '«Gäste erwartet» an / aus'),
-	('Photo', 'Foto'),
-	('10-s clip', '10-s-Clip'),
-	('Head to the home position', 'Kopf in Grundstellung'),
-	('Patrol on / off', 'Patrouille an / aus'),
-	('SOS lamp (long, at least 3 s)', 'SOS-Lampe (lang, mind. 3 s)'),
-	('Extra button {n}', 'Zusatztaste {n}'),
-	('Extra buttons', 'Weitere Tasten'),
-	('pin', 'Pin'),
-	('double', 'doppelt'),
-	('button on the device', 'Taste am Gerät'),
-	('Battery {pct} percent.', 'Akku {pct} Prozent.'),
-	('Outside {t} degrees.', 'Draussen {t} Grad.'),
-	('Processor {t} degrees.', 'Prozessor {t} Grad.'),
-	('Protection: {lv}.', 'Schutz: {lv}.'),
-	('Last message at {t}: {msg}', 'Letzte Meldung um {t}: {msg}'),
-	('No status known yet.', 'Noch kein Status bekannt.'),
-	('«Guests expected» switched on at the device', '«Gäste erwartet» am Gerät eingeschaltet'),
-	('GPIO pins', 'GPIO-Pins'),
-	('Two things use the same GPIO - choose another GPIO for one of them (Settings).', 'Zwei Dinge benutzen denselben GPIO – für eines einen anderen GPIO wählen (Einstellungen).'),
-	('ID EEPROM of a HAT', 'ID-EEPROM eines HAT'),
-	('I2C (PCA9685, battery, sensors)', 'I2C (PCA9685, Akku, Sensoren)'),
-	('1-Wire temperature sensor', '1-Wire-Temperaturfühler'),
-	('PIR of the housing (build plan)', 'PIR des Gehäuses (Bauplan)'),
-	('Thermal camera', 'Wärmebildkamera'),
-	('SPI CE0', 'SPI CE0'),
-	('SPI (thermal camera)', 'SPI (Wärmebildkamera)'),
-	('UART (GPS module)', 'UART (GPS-Modul)'),
-	('Servo pan without PCA9685', 'Servo Schwenken ohne PCA9685'),
-	('Servo tilt without PCA9685', 'Servo Neigen ohne PCA9685'),
-	('Wind sensor', 'Windsensor'),
-	('Geekworm X1206 (power in)', 'Geekworm X1206 (Strom am Eingang)'),
-	('Geekworm X1206 (charging)', 'Geekworm X1206 (Laden)'),
-	('Charge LED', 'Lade-LED'),
-	('Button «Protection»', 'Taste «Schutz»'),
-	('Button «Acknowledge alarm»', 'Taste «Alarm quittieren»'),
-	('Button «Battery level»', 'Taste «Akkustand»'),
-	('Relay', 'Relais'),
-	('Relay 1', 'Relais 1'),
-	('build plan', 'Bauplan'),
-	('Sensor', 'Sensor'),
-	(_XBTN_H_ON, 'Eine zusätzliche Taste am Gerät (z. B. eine Taste einer 1×4-Tastatur): von ihrem GPIO nach GND, interner Pull-up – gleich verdrahtet wie «Schutz». Eine 1×4-Folientastatur hat 5 Leitungen: die gemeinsame an GND, die 4 Tasten an je einen GPIO. Kurz, lang und doppelt drücken machen je, was du hier wählst; jeder Druck steht im Protokoll.'),
-	(_XBTN_H_GPIO, 'Nur freie GPIOs stehen zur Wahl: nicht I2C (2 / 3), Wärmebildkamera und SPI (7–11, 23, 24), UART (14 / 15), der Geekworm X1206 (6 / 16), die Lade-LED, die anderen Tasten, Relais, Lichter, Sensoren, PIR (5) und 1-Wire (4) des Bauplans.'),
-	(_XBTN_H_ACT, 'Was ein Druck macht. «Mit Blinki / Claude sprechen» braucht die Zusatzdaten und eine Spracherkennung. «SOS-Lampe» nur für einen langen Druck von mindestens 3 s. Schutz ausschalten geht hier nicht – nur mit der Taste «Schutz».'),
-	(_XBTN_H_DBL, 'Zwei kurze Drücke innerhalb dieser Zeit zählen als «doppelt». Ohne Aufgabe für «doppelt» kommt «kurz» sofort.'),
-	('Off.', 'Aus.'),
-	('350 ms.', '350 ms.'),
-])
-for _g in sorted({g for g in XBTN_DEF_GPIO}):
-	_HX_XBTN[f"GPIO {_g}."]=(f"GPIO {_g}.",)*4
-for _i in range(1, XBTN_N + 1):
-	for _suf,_tx in(("",("","","","")),(": name",(": Name"," : nom",": nome",": num")),(": GPIO",(": GPIO",)*4),
-					  (": short",(": kurz"," : court",": breve",": curt")),(": long",(": lang"," : long",": lunga",": lung")),
-					  (": double",(": doppelt"," : double",": doppia",": dubel"))):
-		_HX_XBTN[f"Extra button {_i}{_suf}"]=tuple(b.replace("{n}",str(_i))+t for b,t in zip(_HX_XBTN["Extra button {n}"],_tx))
-hx_register(_HX_XBTN)
-
-
-HELP_XBTN = _zd('639zzzzzzzzzzt_tasten_frei_hardware/HELP_XBTN', _ZDDict())
-
-
-def _help_xbtn(doc, lang):
-	i=doc.find('<section id="lightsound"')
-	if i<0 or 'id="xbtn-help"'in doc:
-		return doc
-	j=doc.find("</section>",i)
-	return doc[:j]+HELP_XBTN[lang]+doc[j:]if j>=0 else doc
-
-
-_hp_en_xbtn = HELP_PAGE.find('<div lang="en">')
-if _hp_en_xbtn > 0:
-	HELP_PAGE=_help_xbtn(HELP_PAGE[:_hp_en_xbtn],"de")+_help_xbtn(HELP_PAGE[_hp_en_xbtn:],"en")
-for _L in ("fr", "it", "rm"):
-	if HELP_X.get(_L):
-		HELP_X[_L]=_help_xbtn(HELP_X[_L],_L)
-
-
-
-xbtn_selftest = _zd_fn('639zzzzzzzzzzt_tasten_frei_hardware/xbtn_selftest()')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-SELFTEST_EXTRA.append(("Extra buttons: short / long / double, SOS long, free GPIOs, conflicts (639zzzzzzzzzzt)", xbtn_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
