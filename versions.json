@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 04:05",
+ "generated": "2026-12-13 05:34",
  "versions": [
+  {
+   "version": "4.79.0",
+   "file": "webcam_bewegung_4_79_0.py",
+   "url": "",
+   "sha256": "f632c5533b081a03df1841e5682ab7932bf7cad678970868808bdd15b765e773",
+   "date": "2026-12-13 05:34",
+   "notes": "Weitere Tasten frei belegbar: kurz, lang, doppelt",
+   "size": 4032889,
+   "sig": "4145e1124a08d6a69bf594119d4fa2088eabe8d34b7dfc2c19f6974c612c9d65ea62917261383c905e91a77d1ba4c636034c83c770844d1bb1d00d6971c39908",
+   "data": {
+    "file": "moveeye_daten_4_79_0.zip",
+    "url": "",
+    "sha256": "36f384d3719fa755f65ebcbe710222a0e7acbff21674f60cae913ceb51a9dc40",
+    "size": 21955713,
+    "sig": "89d2837da37a7a372a47fa87f0cca59abbd978bcbb1536ed418bacb3db938ac998f042b1a44e13699d376a226901f86770deb872394b0922597ceec0b83f6d01"
+   }
+  },
   {
    "version": "4.78.4",
    "file": "webcam_bewegung_4_78_4.py",
