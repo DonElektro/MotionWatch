@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Test «Gästeseite in zwei Versionen» (Besitzer 13.12.2026; Teile 620, 620a, 639zzzze, 639zzzzea).
+
+MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein Benutzer «Nur ansehen») läuft auf 127.0.0.1:
+  * /info/ zeigt ab Werk v2 (Sprachwahl, Wörterbuch), /info/?v=1 die bisherige Seite (Formular), /info/?v=2 wieder v2;
+    der Administrator stellt den Standard um (Werkzeuge → Produktseite für Gäste, /api/info_versionen) – dann zeigt /info/ v1.
+  * Bilder: die Beispiele von v2 sind die neuen Bilder (andere als in v1); ein eigenes Foto für v2 erscheint nur auf v2
+    (/info/bild2/…), nie auf v1; «Zurück zum Beispiel».
+  * Abstimmung: /info/vote ohne Anmeldung (v1 / v2 + Kommentar), falsche Wahl → 400, ab der 4. Stimme pro Gerät → 429; gespeichert
+    nur Zeit, Wahl, Kommentar (keine IP); Ergebnis nur für den Administrator (Gast «Nur ansehen» → 403, ohne Anmeldung → 401),
+    die Gästeseite zeigt nie einen Kommentar; 🗑 löscht nur den Kommentar (die Stimme zählt weiter), «alle löschen».
+  * --browser (Playwright, Handy 390 × 844 und PC 1280 × 900): v2 ohne JS-Fehler und ohne waagrechte Bildlaufleiste, «✕» da,
+    5 Sprachen (Überschriften, Fenster «Technik», «Alle Funktionen», kein deutscher Text übrig), Umschalter v2 → v1 → v2,
+    Abstimmung zugeklappt → aufklappen → abstimmen (bleibt offen), die Karte in Werkzeuge zeigt Zähler und Kommentar. --bilder ORDNER: Bildschirmfotos als JPG.
+
+  python3 werkzeuge/gaesteseite_v2_test.py [--datei X.py] [--browser] [--bilder ORDNER]
+"""
+import argparse
+import base64
+import glob
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HIER)
+FEHLER = []
+PW = "gv-test-pw-1"
+LANGS = ("de", "fr", "it", "rm", "en")
+H2_WAS = {"de": "Ein Auge für die Nacht.", "fr": "Un œil pour la nuit.", "it": "Un occhio per la notte.", "rm": "In egl per la notg.",
+          "en": "An eye for the night."}
+TECHNIK = {"de": "Technik für Neugierige", "fr": "La technique pour les curieux", "it": "Tecnica per curiosi", "rm": "Tecnica per curius",
+           "en": "Tech for the curious"}
+GRUPPE1 = {"de": "Erkennung", "fr": "Détection", "it": "Rilevamento", "rm": "Identificaziun", "en": "Detection"}
+GV_H = {"de": "Welche Version gefällt dir besser?", "fr": "Quelle version préfères-tu ?", "it": "Quale versione ti piace di più?",
+        "rm": "Tge versiun ta plascha meglier?", "en": "Which version do you like better?"}
+
+
+def ok(bed, text):
+    print(("  ok     " if bed else "  FEHLER ") + text, flush=True)
+    if not bed:
+        FEHLER.append(text)
+
+
+def pwhash(pw):
+    salt = os.urandom(16)
+    return "pbkdf2$200000$%s$%s" % (salt.hex(), hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, 200000).hex())
+
+
+def foto_jpeg(w=1600, h=900):
+    from PIL import Image
+    im = Image.new("RGB", (w, h), (30, 160, 60))
+    b = io.BytesIO(); im.save(b, "JPEG", quality=90)
+    return b.getvalue()
+
+
+def browser(base, out, req):
+    from playwright.sync_api import sync_playwright
+    if out:
+        os.makedirs(out, exist_ok=True)
+
+    def shot(pg, name):
+        if out:
+            pg.screenshot(path=os.path.join(out, name + ".jpg"), type="jpeg", quality=72, full_page=False)
+
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        for dev, vp in (("handy", {"width": 390, "height": 844}), ("pc", {"width": 1280, "height": 900})):
+            ctx = b.new_context(viewport=vp, device_scale_factor=1, is_mobile=dev == "handy", has_touch=dev == "handy", locale="de-CH")
+            pg = ctx.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "favicon" not in m.text else None)
+            pg.goto(base + "/info/"); pg.wait_for_selector("#lng2"); pg.wait_for_timeout(800)
+            ok(pg.evaluate("document.documentElement.lang") == "de" and pg.locator("#was h2").inner_text().strip() == H2_WAS["de"],
+               "%s: /info/ zeigt v2 auf Deutsch" % dev)
+            ok(pg.locator("#close2").is_visible() and pg.locator("#close2[data-mw-exit]").count() == 1, "%s: «✕» sichtbar (data-mw-exit)" % dev)
+            ok(pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "%s: keine waagrechte Bildlaufleiste" % dev)
+            src2 = pg.evaluate("document.getElementById('img-day').currentSrc.slice(0, 200)")
+            ok(src2.startswith("data:image/"), "%s: v2 zeigt die eingebetteten neuen Bilder" % dev)
+            shot(pg, "v2_%s_de_oben" % dev)
+            for L in LANGS:
+                pg.select_option("#lng2", L); pg.wait_for_timeout(250)
+                h2 = pg.locator("#was h2").inner_text().strip()
+                left = pg.evaluate("""(L) => { if (L === 'de') return []; const D = (window.MW2TX || {})[L] || {}, out = [];
+                    const w = document.createTreeWalker(document.body, 4); let n;
+                    while ((n = w.nextNode())) { const s = n.nodeValue.trim(); const p = n.parentElement;
+                      if (s && p && !p.closest('script,style,#gv,#gv-top') && D[s] && D[s] !== s) out.push(s); }
+                    document.querySelectorAll('template').forEach(t => { const w2 = document.createTreeWalker(t.content, 4); let m;
+                      while ((m = w2.nextNode())) { const s = m.nodeValue.trim(), q = m.parentElement;   // .af: drawn anew when it opens
+                        if (s && !(q && q.closest('.af,.af-n')) && D[s] && D[s] !== s) out.push(s); } });
+                    return out.slice(0, 5); }""", L)
+                ok(h2 == H2_WAS[L] and not left and pg.evaluate("document.documentElement.lang") == L,
+                   "%s: Sprache %s – Überschrift «%s», kein deutscher Text übrig %s" % (dev, L, h2, left))
+                ok(pg.locator("#gv-h").text_content().strip() == GV_H[L], "%s: Abstimmung (Kopfzeile) auf %s" % (dev, L))
+                if dev == "handy" or L in ("de", "rm"):
+                    pg.locator('.tile[data-t="technik"]').scroll_into_view_if_needed(); pg.locator('.tile[data-t="technik"]').click()
+                    pg.wait_for_selector("#sh.open"); pg.wait_for_timeout(350)
+                    ok(pg.locator("#sh-t").inner_text().strip() == TECHNIK[L], "%s: Fenster «Technik» auf %s" % (dev, L))
+                    if L == "rm":
+                        shot(pg, "v2_%s_rm_technik" % dev)
+                    pg.locator(".sh-x").click(); pg.wait_for_timeout(400)
+                    pg.locator('.tile[data-t="alle"]').scroll_into_view_if_needed(); pg.locator('.tile[data-t="alle"]').click()
+                    pg.wait_for_selector("#sh.open .af summary"); pg.wait_for_timeout(300)
+                    g1 = pg.locator("#sh .af summary").first.inner_text()
+                    ok(GRUPPE1[L] in g1, "%s: «Alle Funktionen» auf %s («%s»)" % (dev, L, g1.strip()[:40]))
+                    pg.locator(".sh-x").click(); pg.wait_for_timeout(400)
+            pg.select_option("#lng2", "de"); pg.wait_for_timeout(200)
+            # switch v2 -> v1 -> v2
+            pg.locator("#gv-ta").click(); pg.wait_for_load_state(); pg.wait_for_timeout(1000)
+            ok("v=1" in pg.url and pg.locator("#ask").count() == 1 and pg.locator("#gv").count() == 1, "%s: Umschalter → v1 (Formular, Abstimmung)" % dev)
+            for L, w in (("fr", "sauf ce que tu indiques librement"), ("it", "tranne ciò che indichi"), ("en", "except what you choose"), ("de", "ausser dem, was du freiwillig")):
+                pg.locator('.langs button[data-lang="%s"]' % L).click(); pg.wait_for_timeout(150)
+                ok(w in pg.locator("footer").inner_text(), "%s: v1 Fusszeile auf %s nennt die Abstimmung" % (dev, L))
+            src1 = pg.evaluate("(document.getElementById('img-day')||{}).currentSrc||''")[:200]
+            ok(src1 and src1 != src2, "%s: v1 zeigt ihre bisherigen Bilder (andere als v2)" % dev)
+            pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+            ok(pg.locator("#gv-bd").is_hidden() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "false" and pg.locator("#gv-sw").is_visible(),
+               "%s: v1 – Abstimmung ab Werk zugeklappt, Umschalt-Link sichtbar" % dev)
+            shot(pg, "v1_%s_abstimmung_zu" % dev)
+            pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
+            ok(pg.locator("#gv-bd").is_visible() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "true", "%s: v1 – Kopfzeile klappt auf" % dev)
+            shot(pg, "v1_%s_abstimmung" % dev)
+            pg.locator("#gv-ta").click(); pg.wait_for_load_state(); pg.wait_for_timeout(800)
+            ok("v=2" in pg.url and pg.locator("#lng2").count() == 1, "%s: Umschalter → zurück zu v2" % dev)
+            ok(pg.locator('.more a[href="/info/?v=1#pakete"]').count() == 1, "%s: «Pakete, Preise und Anfrage» zeigt auf v1" % dev)
+            pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+            ok(pg.locator("#gv-bd").is_hidden() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "false"
+               and pg.locator("#gv-sw").is_visible() and pg.locator("#gv-h").is_visible(), "%s: v2 – Abstimmung ab Werk zugeklappt (nur Kopfzeile + Umschalt-Link)" % dev)
+            shot(pg, "v2_%s_abstimmung_zu" % dev)
+            pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
+            ok(pg.locator("#gv-bd").is_visible() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "true", "%s: v2 – Kopfzeile klappt auf" % dev)
+            pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
+            ok(pg.locator("#gv-bd").is_hidden(), "%s: v2 – und wieder zu" % dev)
+            if dev == "handy":
+                pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
+                pg.locator('#gv .gv-b button[data-v="2"]').click()
+                pg.fill("#gv-c", "Browser-Kommentar v2 gefällt"); pg.locator("#gv-go").click(); pg.wait_for_timeout(800)
+                ok("Danke" in pg.locator("#gv-n").inner_text() and pg.locator("#gv-bd").is_visible(),
+                   "%s: Abstimmung im Browser angekommen, Kasten bleibt offen (%s)" % (dev, pg.locator("#gv-n").inner_text()))
+                shot(pg, "v2_%s_abstimmung" % dev)
+            ok(not errs, "%s: keine JS-Fehler %s" % (dev, errs[:3]))
+            ctx.close()
+        # the admin card (Werkzeuge → Produktseite für Gäste)
+        ctx = b.new_context(viewport={"width": 390, "height": 844}, http_credentials={"username": "admin", "password": PW})
+        pg = ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base + "/tools"); pg.wait_for_timeout(1500)
+        pg.evaluate("typeof pick === 'function' && pick('info')"); pg.wait_for_selector("#gv-box h3", timeout=15000); pg.wait_for_timeout(600)
+        txt = pg.locator("#gv-box").inner_text()
+        ok("Browser-Kommentar v2 gefällt" in txt and pg.locator("#gv-std").count() == 1 and pg.locator("#gv-n2").count() == 1,
+           "Werkzeuge: Karte mit Standard-Version, Zählern und Kommentar")
+        pg.locator("#gv-box").scroll_into_view_if_needed(); shot(pg, "admin_werkzeuge_handy")
+        ok(not errs, "Werkzeuge: keine JS-Fehler %s" % errs[:3])
+        ctx.close(); b.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--datei", default="")
+    ap.add_argument("--browser", action="store_true")
+    ap.add_argument("--bilder", default="")
+    a = ap.parse_args()
+    ver = lambda f: tuple(int(x) for x in re.findall(r"(\d+)_(\d+)_(\d+)\.py$", f)[0])
+    datei = os.path.abspath(a.datei or max(glob.glob(os.path.join(REPO, "webcam_bewegung_*_*_*.py")), key=ver))
+    tmp = tempfile.mkdtemp(prefix="mw_gvtest_")
+    cfg = os.path.join(tmp, "mw"); os.makedirs(cfg)
+    st = {"source": "demo", "sim_on": False, "sim_url": "http://127.0.0.1:9", "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False,
+          "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False, "news_popup": False,
+          "theme": "dark", "detection_on": False, "info_page": True,
+          "users": [{"name": "gast", "hash": pwhash("gast-pw-123"), "role": "view"}]}
+    json.dump({"cfg": st}, open(os.path.join(cfg, "motionwatch_settings.json"), "w"))
+    with socket.socket() as sk:
+        sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
+    env = dict(os.environ, MOTIONWATCH_HOME=os.path.join(tmp, "home"), NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
+    for k in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
+        env[k] = "http://127.0.0.1:9"
+    logf = open(os.path.join(tmp, "log.txt"), "w")
+    p = subprocess.Popen([sys.executable, datei, "--headless", "--demo", "--port", str(port), "--bind", "127.0.0.1", "--config", cfg, "--web-password", PW],
+                         stdout=logf, stderr=subprocess.STDOUT, cwd=tmp, env=env)
+    base = "http://127.0.0.1:%d" % port
+    op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def req(path, data=None, user="admin", pw=PW, ctype="application/json", auth=True):
+        h = {"Content-Type": ctype, "Origin": base}
+        if auth:
+            h["Authorization"] = "Basic " + base64.b64encode((user + ":" + pw).encode()).decode()
+        r = urllib.request.Request(base + path, data=data, headers=h, method="POST" if data is not None else "GET")
+        try:
+            with op.open(r, timeout=60) as x:
+                return x.status, x.headers.get("Content-Type", ""), x.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers.get("Content-Type", ""), e.read()
+
+    def js(r):
+        try:
+            return json.loads(r[2] or b"{}")
+        except ValueError:
+            return {}
+    try:
+        for _i in range(240):
+            if p.poll() is not None:
+                sys.exit("MoveEye beendet:\n" + open(os.path.join(tmp, "log.txt"), errors="replace").read()[-3000:])
+            try:
+                op.open(base + "/manifest.webmanifest", timeout=2); break
+            except Exception:
+                time.sleep(1)
+        time.sleep(2)
+        # which page
+        h = req("/info/", auth=False)[2].decode()
+        ok("window.MW2TX=" in h and 'id="lng2"' in h and "var VER = 2" in h, "/info/ ohne Anmeldung: ab Werk v2 (Sprachen, Abstimmung)")
+        h1 = req("/info/?v=1", auth=False)[2].decode()
+        ok('id="ask"' in h1 and "window.MW2TX=" not in h1 and "var VER = 1" in h1 and 'id="gv-css"' in h1, "/info/?v=1: bisherige Seite mit Abstimmung")
+        ok("var VER = 2" in req("/info/?v=2", auth=False)[2].decode(), "/info/?v=2: neue Seite")
+        bad = [k for k in ("/video_feed", "/snapshot", "/api/state", "/api/gps", "gps_lat", "/stream") if k in h]
+        ok(not bad, "v2 öffentlich ohne Live-Bild, Zustand oder Standort %s" % bad)
+        # pictures: v2 examples are the new ones, own pictures apart
+        t1 = req("/api/produktbilder/bild/tag?ver=1"); t2 = req("/api/produktbilder/bild/tag?ver=2")
+        ok(t1[0] == 200 and t2[0] == 200 and t1[2] != t2[2] and t2[1].startswith("image/"), "Beispiel «tag»: v2 = neues Bild, v1 = bisheriges")
+        st2 = js(req("/api/produktbilder?ver=2"))
+        ok(st2.get("ver") == 2 and st2.get("has_v2") and st2.get("standard") == 2 and len(st2.get("slots", [])) == 9, "Bilder-Zustand v2 (9 Plätze, Standard 2)")
+        c = req("/api/produktbilder?ver=2&action=set&slot=tag&pos=50", foto_jpeg(), ctype="application/octet-stream")[0]
+        ok(c == 200 and os.path.isfile(os.path.join(cfg, "produktseite_v2", "tag.webp")) and not os.path.isdir(os.path.join(cfg, "produktseite")),
+           "eigenes Foto für v2 in produktseite_v2/ (v1 unberührt)")
+        h = req("/info/", auth=False)[2].decode(); h1 = req("/info/?v=1", auth=False)[2].decode()
+        ok('src="/info/bild2/tag.webp?v=' in h and "/info/bild2/" not in h1 and "/info/bild/tag" not in h1, "eigenes Foto nur auf v2")
+        ok(req("/info/bild2/tag.webp", auth=False)[0] == 200 and req("/info/bild/tag.webp", auth=False)[0] == 404, "/info/bild2/ öffentlich, v1 ohne")
+        req("/api/produktbilder?ver=2&action=reset", json.dumps({"slot": "tag"}).encode())
+        ok("/info/bild2/" not in req("/info/", auth=False)[2].decode(), "v2 «Zurück zum Beispiel»")
+        if a.browser:                                         # first: the browser votes once (the limit counts per device)
+            browser(base, a.bilder, req)
+            s = js(req("/api/info_versionen"))
+            ok(s.get("counts", {}).get("2") == 1 and s["comments"][0]["c"] == "Browser-Kommentar v2 gefällt", "Stimme aus dem Browser beim Administrator")
+        nb = 1 if a.browser else 0
+        # vote
+        r = [req("/info/vote", json.dumps({"v": 2, "c": "Neue Seite ist <b>schöner</b>"}).encode(), auth=False)[0],
+             req("/info/vote", json.dumps({"v": 1, "c": ""}).encode(), auth=False)[0],
+             req("/info/vote", json.dumps({"v": 5}).encode(), auth=False)[0]]
+        ok(r == [200, 200, 400], "Abstimmen ohne Anmeldung, falsche Wahl → 400 (%s)" % r)
+        raw = open(os.path.join(cfg, "gaesteseite", "stimmen.json"), encoding="utf-8").read()
+        ok("127.0.0.1" not in raw and '"ip"' not in raw and "<b>" not in raw and all(set(x) == {"t", "v", "c"} for x in json.loads(raw)),
+           "gespeichert nur Zeit, Wahl, Kommentar (keine IP, kein HTML)")
+        rr = [req("/info/vote", json.dumps({"v": 2}).encode(), auth=False)[0] for _ in range(2 - nb)]
+        ok(rr == [200] * (1 - nb) + [429], "4. Stimme vom selben Gerät in der Stunde → 429 (%s)" % rr)
+        s = js(req("/api/info_versionen"))
+        ok(s.get("counts") == {"1": 1, "2": 2} and [x["c"] for x in s.get("comments", [])][0] == "Neue Seite ist bschöner/b", "Administrator sieht Zähler und Kommentar")
+        ok(req("/api/info_versionen", user="gast", pw="gast-pw-123")[0] == 403 and req("/api/info_versionen", auth=False)[0] == 401, "Gast «Nur ansehen» 403, ohne Anmeldung 401")
+        ok(req("/api/info_versionen", json.dumps({"action": "clear"}).encode(), user="gast", pw="gast-pw-123")[0] == 403, "Gast kann nicht löschen")
+        ok("schöner" not in req("/info/", auth=False)[2].decode() and "schöner" not in req("/info/?v=1", auth=False)[2].decode(), "Gästeseiten zeigen keinen Kommentar")
+        # standard
+        s = js(req("/api/info_versionen", json.dumps({"action": "standard", "v": 1}).encode()))
+        ok(s.get("standard") == 1 and "var VER = 1" in req("/info/", auth=False)[2].decode(), "Standard auf v1 → /info/ zeigt v1")
+        s = js(req("/api/info_versionen", json.dumps({"action": "standard", "v": 2}).encode()))
+        ok(s.get("standard") == 2 and "var VER = 2" in req("/info/", auth=False)[2].decode(), "Standard zurück auf v2")
+        set_ = json.load(open(os.path.join(cfg, "motionwatch_settings.json")))
+        ok(set_.get("cfg", {}).get("info_standard") == 2, "Standard gespeichert")
+        s0 = js(req("/api/info_versionen")); t = (s0.get("comments") or [{}])[0].get("t")
+        ok(t is not None, "ein Kommentar zum Löschen da")
+        if t:
+            s1 = js(req("/api/info_versionen", json.dumps({"action": "uncomment", "t": t}).encode()))
+            ok(s1.get("total") == s0["total"] and s1.get("counts") == s0["counts"] and len(s1.get("comments", [])) == len(s0["comments"]) - 1,
+               "🗑 löscht nur den Kommentar, die Stimme zählt weiter")
+        ok(req("/api/info_versionen", json.dumps({"action": "uncomment", "t": t or 1}).encode(), user="gast", pw="gast-pw-123")[0] == 403,
+           "Gast kann keinen Kommentar löschen")
+        ok("ausser dem, was du freiwillig bei der Abstimmung angibst" in req("/info/", auth=False)[2].decode(), "Fusszeile v2 nennt die Abstimmung")
+        h1 = req("/info/?v=1", auth=False)[2].decode()
+        ok(all(x in h1 for x in ("Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP). Nur die gewählte Sprache",
+                                 "except what you choose to give in the vote (no name, no IP). Only", "sauf ce que tu indiques librement lors du vote (sans nom, sans IP). Seule",
+                                 "tranne ciò che indichi liberamente nella votazione (senza nome, senza IP). Solo")),
+           "Fusszeile v1 nennt die Abstimmung (de, en, fr, it), der Satz zur Sprache bleibt")
+        ok(js(req("/api/info_versionen", json.dumps({"action": "clear"}).encode())).get("total") == 0, "alle Stimmen löschen")
+        log = open(os.path.join(cfg, "motionwatch.log"), errors="replace").read() if os.path.isfile(os.path.join(cfg, "motionwatch.log")) else ""
+        ok("schöner" not in log and "Browser-Kommentar" not in log, "kein Kommentar im Protokoll")
+    finally:
+        p.terminate()
+        try:
+            p.wait(20)
+        except Exception:
+            p.kill()
+        shutil.rmtree(tmp, ignore_errors=True)
+    print("\n%s" % ("ALLES OK" if not FEHLER else "%d FEHLER:\n  " % len(FEHLER) + "\n  ".join(FEHLER)))
+    sys.exit(1 if FEHLER else 0)
+
+
+if __name__ == "__main__":
+    main()

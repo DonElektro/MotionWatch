@@ -9,7 +9,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 351 | 6 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 353 | 6 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 28 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 17 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
@@ -21,7 +21,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 10 | 9 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
-| [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 8 | 10 |
+| [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 11 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 37 | 29 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 6 | 5 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 9 | 7 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 351 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 353 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -709,12 +709,14 @@ Tests (`werkzeuge/ci_tests.txt`, Thema rucksack):
 
 Homepage, Produkt- / Startbilder, Demo beim Host
 
-Teile (8):
+Teile (10):
 
-- `620_daten_produktseite.py` – Daten: Produktseite für Gäste (/info/). · Einstieg: info_html() (Produktseite /info/, Route in 550), INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
+- `620_daten_produktseite.py` – Daten: Produktseite für Gäste (/info/). · Einstieg: info_html(ver) (Gästeseite /info/, Route in 550; ver 1 = diese Seite, 2 = 620a), info_ver(), INFO_FILTERS (fn(html, ver…
+- `620a_daten_produktseite_v2.py` – Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer 13.12.2026). · Einstieg: INFO2_HTML_GZ (gzip + base64; gelesen von info_html(2), Teil 620; Wörterbuch, Abstimmung und Umschalter: 639zzzzea)
 - `639zu_hp_rechnet.py` – «HP rechnet» – vom Handy aus zuschauen, was der Simulator-PC (HP) gerade rechnet (Dauerrechnen 3.55.0). · Einstieg: hpr_page() (/hp), hpr_status() (/api/hp), hpr_bild() (/api/hp/bild.png), hpr_zuschauer(), _639zu_routes() (in ROUTE_HOO…
 - `639zzzh_homepage.py` – «🌐 Homepage» (Mehr → Homepage, nur der Admin): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Fun… · Einstieg: _639zzzh_homepage_routes() (ROUTE_HOOKS: /api/homepage (POST), /homepage), _pf_hp() (PAGE_FILTERS), hp_quiet(), hp_acti…
-- `639zzzze_produktbilder.py` – «🖼 Produktseite: Bilder» (Mehr → Homepage, neben dem Upload-Schlüssel; nur Administrator) – die Bilder der Gäste-Seite /info/ (Live-Bild im Handy, «S… · Einstieg: _639zzzze_routes() (ROUTE_HOOKS: /produktbilder, /api/produktbilder (POST), /api/produktbilder/bild/<slot> …), _pf_639z…
+- `639zzzze_produktbilder.py` – «🖼 Produktseite: Bilder» (Mehr → Homepage, neben dem Upload-Schlüssel; nur Administrator) – die Bilder der Gäste-Seite /info/ (Live-Bild im Handy, «S… · Einstieg: _639zzzze_routes() (ROUTE_HOOKS: /produktbilder, /api/produktbilder (POST), /api/produktbilder/bild/<slot> …), /info/bi…
+- `639zzzzea_produktseite_abstimmung.py` – Gästeseite in zwei Versionen (Besitzer 13.12.2026) – /info/ zeigt ab Werk die neue Seite (v2, Teil 620a), die bisherige (v1, Teil 620) über einen kle… · Einstieg: _if_639zzzzea() (INFO_FILTERS, 620: Wörterbuch + Umschalter + Abstimmung in beide Seiten), _639zzzzea_routes() (ROUTE_H…
 - `639zzzzf_startbilder.py` – «🏞 Startseite: Bilder» (Karte «Homepage», nur Administrator) – eigene Fotos für die öffentliche Startseite (index.html auf dem Webspace): Variante A… · Einstieg: _639zzzzf_routes() (ROUTE_HOOKS: /startbilder, /startbilder/vorschau, /api/startbilder (POST) …), _pf_639zzzzf() (PAGE_…
 - `639zzzzw_host_demo.py` – «Demo beim Host» (--host-modus): die Demo auf dem Webspace des Besitzers (moveeye.kevlaschef.com/demo/) – Sperren (kein Netz nach aussen, keine Progr… · Einstieg: host_mode_start(), host_after_settings(), host_sim_source(), HostSimSnap
 - `639zzzzw_hp_selbst.py` – «🔄 Homepage (Host)» – die MoveEye beim Host hält die Homepage selbst aktuell (stündlich versions.json, nur signierte Pakete direkt in den Homepage-Or… · Einstieg: _639zzzzw_hp_selbst_routes() (ROUTE_HOOKS: /api/hp_selbst (POST), /hp-selbst), _pf_hs() (PAGE_FILTERS), hs_dir_raw(), h…
@@ -724,6 +726,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema homepage):
 
 - `werkzeuge/produktbilder_test.py` (Gruppe kern-4) – «🖼 Produktseite: Bilder» (Teil 639zzzze): eigene Fotos statt Beispiele auf /info/ – hochladen (JPEG mit EXIF / GPS → 16:9 WebP ohne Metadat…
 - `werkzeuge/startbilder_test.py` (Gruppe kern-4) – «🏞 Startseite: Bilder» (Teil 639zzzzf): eigene Fotos für die Startseite der Homepage gegen einen falschen Webspace – hochladen (JPEG mit EX…
+- `werkzeuge/gaesteseite_v2_test.py` (Gruppe kern-4) – Gästeseite in zwei Versionen (Teile 620, 620a, 639zzzze, 639zzzzea): /info/ ab Werk v2, ?v=1 / ?v=2, Standard umstellen (nur Admin), Bilder…
 - `werkzeuge/homepage_test.py` (Gruppe daten-3) – «🌐 Homepage» gegen einen falschen Webspace auf localhost (nur Admin, Schlüssel nie in Protokoll / Zustand / Export, nur Geändertes, falsche…
 - `werkzeuge/hp_selbst_test.py` (Gruppe daten-3) – «🔄 Homepage (Host)» gegen lokale Server: MoveEye beim Host schreibt signierte Pakete selbst in den Homepage-Ordner (MoveEye + Zusatz-ZIP, S…
 - `werkzeuge/hp_ordner_test.py` (Gruppe daten-3) – «🔄 Homepage (Host)» findet den Homepage-Ordner selbst (lokale Ordnerbäume): ein Treffer = automatisch, keiner / zwei / fremde index.html =…

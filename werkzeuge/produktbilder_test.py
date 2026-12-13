@@ -116,6 +116,7 @@ def main():
     st = {"source": "demo", "sim_on": False, "sim_url": "http://127.0.0.1:9", "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False,
           "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False, "news_popup": False,
           "theme": "dark", "detection_on": False, "info_page": True,
+          "info_standard": 1,                 # 4.81.0: this test is about the page v1 (v2: gaesteseite_v2_test.py)
           "users": [{"name": "gast", "hash": pwhash("gast-pw-123"), "role": "view"}]}
     json.dump({"cfg": st}, open(os.path.join(cfg, "motionwatch_settings.json"), "w"))
     with socket.socket() as sk:

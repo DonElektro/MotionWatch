@@ -1,11 +1,13 @@
 #@ MoveEye – Teil 639zzzze: «🖼 Produktseite: Bilder» (Mehr → Homepage, neben dem Upload-Schlüssel; nur Administrator) – die Bilder der Gäste-Seite /info/ (Live-Bild im Handy, «Sieh selbst» Tag / Nacht, Zeitfenster damals / jetzt) durch eigene Fotos ersetzen: zuschneiden auf 16:9, WebP, ohne EXIF / GPS, Markierung mit Text, «Zurück zum Beispiel». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: homepage, programm
 #@ Einstieg: _639zzzze_routes() (ROUTE_HOOKS: /produktbilder, /api/produktbilder (POST), /api/produktbilder/bild/<slot> …),
-#@    _pf_639zzzze() (PAGE_FILTERS), pbild_dir(), pbild_meta(), pbild_apply()
-#@ Überschreibt: info_html (620)
+#@    /info/bild2/<name> (4.81.0: Bilder der Gästeseite v2), _pf_639zzzze() (PAGE_FILTERS), _if_639zzzze() (INFO_FILTERS, 620),
+#@    pbild_dir(ver), pbild_meta(ver), pbild_apply(h, base, ver) – ver 1 = bisherige Seite, 2 = neue (620a), je eigene Bilder
+#@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/produktbilder_test.py, produktbilder_selftest
-#@ Entscheide: Eigene Fotos für die Bildplätze der Produktseite, nie im Repository (Wunsch Besitzer 11/2026)
+#@ Tests: werkzeuge/produktbilder_test.py, werkzeuge/gaesteseite_v2_test.py, produktbilder_selftest
+#@ Entscheide: Eigene Fotos für die Bildplätze der Produktseite, nie im Repository (Wunsch Besitzer 11/2026); v1 und v2 mit getrennten
+#@    eigenen Bildern (produktseite/ und produktseite_v2/), v2 ab Werk mit den neuen Bildern des Besitzers (Besitzer 13.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (11/2026): auf der Produktseite stehen ruhige Beispielbilder (Teil 620, Bildplätze data-pb="…");
 # der Besitzer will später eigene Fotos nehmen. Hier:
@@ -42,34 +44,40 @@ PB_BOXED = ("tag", "nacht", "jetzt", "zelt")                   # these places ca
                                                                # animal in the push popup of the card, 23.11.2026)
 PB_W, PB_H, PB_BYTES, PB_UPLOAD_MAX, PB_MIN = 1280, 720, 220000, 25 << 20, (640, 360)
 PB_DEFAULT_BOX = {"jetzt": [58, 75.5, 16, 17]}
+PB_DEFAULT_BOX2 = {"jetzt": [52, 60, 16, 17]}                 # 4.81.0: the mark of the example of v2 (620a)
 PB_APP = ("app_live", "app_tagebuch")                          # screenshots of the app: no «Kamerabild» text                 # the mark of the example (stones), as in the page
 _PB_LOCK = threading.Lock()
 _PB_DEF = {}
 
 
-def pbild_dir():
-    return os.path.join(DATA_DIR, "produktseite")
+def pb_ver(v):
+    """4.81.0: the version of the guest page whose pictures are meant: 1 (bisher) or 2 (neu) - each has its own pictures"""
+    return 2 if str(v or "").strip() == "2" else 1
 
 
-def pbild_meta():
+def pbild_dir(ver=1):
+    return os.path.join(DATA_DIR, "produktseite_v2" if pb_ver(ver) == 2 else "produktseite")
+
+
+def pbild_meta(ver=1):
     try:
-        with open(os.path.join(pbild_dir(), "bilder.json"), encoding="utf-8") as f:
+        with open(os.path.join(pbild_dir(ver), "bilder.json"), encoding="utf-8") as f:
             d = json.load(f)
     except (OSError, ValueError):
         return {}
-    return {k: v for k, v in d.items() if k in PB_SLOTS and isinstance(v, dict) and os.path.isfile(os.path.join(pbild_dir(), k + ".webp"))}
+    return {k: v for k, v in d.items() if k in PB_SLOTS and isinstance(v, dict) and os.path.isfile(os.path.join(pbild_dir(ver), k + ".webp"))}
 
 
-def _pb_write(name, data):
-    os.makedirs(pbild_dir(), exist_ok=True)
-    p = os.path.join(pbild_dir(), name); t = p + ".tmp"
+def _pb_write(name, data, ver=1):
+    os.makedirs(pbild_dir(ver), exist_ok=True)
+    p = os.path.join(pbild_dir(ver), name); t = p + ".tmp"
     with open(t, "wb") as f:
         f.write(data)
     os.replace(t, p)
 
 
-def _pb_save_meta(m):
-    _pb_write("bilder.json", json.dumps(m, ensure_ascii=False).encode("utf-8"))
+def _pb_save_meta(m, ver=1):
+    _pb_write("bilder.json", json.dumps(m, ensure_ascii=False).encode("utf-8"), ver)
 
 
 def pbild_box_clean(box, label):
@@ -129,65 +137,70 @@ def pbild_make(raw, pos=50, slot=""):
     return out
 
 
-def pbild_set(slot, raw, pos=50, box=None, label=""):
+def pbild_set(slot, raw, pos=50, box=None, label="", ver=1):
     if slot not in PB_SLOTS:
         raise ValueError("Unknown picture.")
     data = pbild_make(raw, pos, slot)
     with _PB_LOCK:
-        m = pbild_meta()
+        m = pbild_meta(ver)
         b, lab = pbild_box_clean(box, label) if slot in PB_BOXED else (None, "")
-        _pb_write(slot + ".webp", data)
+        _pb_write(slot + ".webp", data, ver)
         m[slot] = {"v": int(time.time() * 1000), "box": b, "label": lab if b else ""}
-        _pb_save_meta(m)
-    log_event("sys", f"Product page: own picture «{slot}» ({len(data) // 1024} KB)")
+        _pb_save_meta(m, ver)
+    log_event("sys", f"Product page v{pb_ver(ver)}: own picture «{slot}» ({len(data) // 1024} KB)")
     return m[slot]
 
 
-def pbild_box(slot, box, label):
+def pbild_box(slot, box, label, ver=1):
     with _PB_LOCK:
-        m = pbild_meta()
+        m = pbild_meta(ver)
         if slot not in m or slot not in PB_BOXED:
             raise ValueError("Unknown picture.")
         b, lab = pbild_box_clean(box, label) if box else (None, "")
         m[slot].update(box=b, label=lab if b else "")
-        _pb_save_meta(m)
+        _pb_save_meta(m, ver)
     return m[slot]
 
 
-def pbild_reset(slot):
+def pbild_reset(slot, ver=1):
     if slot not in PB_SLOTS:
         raise ValueError("Unknown picture.")
     with _PB_LOCK:
-        m = pbild_meta(); m.pop(slot, None); _pb_save_meta(m)
+        m = pbild_meta(ver); m.pop(slot, None); _pb_save_meta(m, ver)
         try:
-            os.remove(os.path.join(pbild_dir(), slot + ".webp"))
+            os.remove(os.path.join(pbild_dir(ver), slot + ".webp"))
         except OSError:
             pass
-    log_event("sys", f"Product page: picture «{slot}» back to the example")
+    log_event("sys", f"Product page v{pb_ver(ver)}: picture «{slot}» back to the example")
 
 
-def pbild_default(slot):
-    """the example picture of a place (from the page in 620): bytes, mime"""
-    key = id(INFO_HTML_GZ)
-    if _PB_DEF.get("_k") != key:
+def pbild_default(slot, ver=1):
+    """the example picture of a place (from the page in 620, for v2 from 620a): bytes, mime"""
+    src = (globals().get("INFO2_HTML_GZ") or "") if pb_ver(ver) == 2 else INFO_HTML_GZ
+    if not src:
+        return None
+    D = _PB_DEF.setdefault(pb_ver(ver), {})
+    key = id(src)
+    if D.get("_k") != key:
         import gzip as _gz, base64 as _b64
-        h = _gz.decompress(_b64.b64decode(INFO_HTML_GZ)).decode("utf-8")
+        h = _gz.decompress(_b64.b64decode(src)).decode("utf-8")
         tags = {m.group(1): m.group(0) for m in re.finditer(r'<(?:img|video)\b[^>]*\bdata-pb="(\w+)"[^>]*>', h)}
         ids = {m.group(2): m.group(1) for m in re.finditer(r'<img\b[^>]*\bsrc="(data:[^"]+)"[^>]*\bid="([\w-]+)"', h)}
-        _PB_DEF.clear(); _PB_DEF["_k"] = key
+        D.clear(); D["_k"] = key
         for k, t in tags.items():
             s = re.search(r'\b(?:src|poster)="(data:[^"]+)"', t); same = re.search(r'\bdata-same="([\w-]+)"', t)
             u = s.group(1) if s else ids.get(same.group(1), "") if same else ""
             m = re.match(r"data:(image/[a-z]+);base64,(.*)", u)
             if m:
-                _PB_DEF[k] = (_b64.b64decode(m.group(2)), m.group(1))
-    return _PB_DEF.get(slot)
+                D[k] = (_b64.b64decode(m.group(2)), m.group(1))
+    return D.get(slot)
 
 
-def pbild_apply(h, base="/info/bild/"):
+def pbild_apply(h, base=None, ver=1):
     """the product page with the own pictures of the admin (src, neutral text, window.PB); base: where the pictures are
-    (/info/bild/ on MoveEye, «bild/» next to Info/index.html on the web space, 639zzzh)"""
-    m = pbild_meta()
+    (/info/bild/ on MoveEye - v2: /info/bild2/ -, «bild/» next to Info/index.html on the web space, 639zzzh)"""
+    base = base or ("/info/bild2/" if pb_ver(ver) == 2 else "/info/bild/")
+    m = pbild_meta(ver)
     if not m:
         return h
     for k, v in m.items():
@@ -204,17 +217,17 @@ def pbild_apply(h, base="/info/bild/"):
     return h.replace("</head>", js + "</head>", 1)
 
 
-_info_html_639zzzze = info_html
+def _if_639zzzze(h, ver):                                   # INFO_FILTERS (620): the own pictures of the admin, per version
+    return pbild_apply(h, ver=ver)
 
 
-# wraps: info_html
-def info_html():                                             # + 639zzzze: the own pictures of the admin
-    return pbild_apply(_info_html_639zzzze())
+INFO_FILTERS.append(_if_639zzzze)
 
 
-def pbild_state(lang=None):
+def pbild_state(lang=None, ver=1):
     L = norm_lang(lang or CFG.get("lang"))
-    m = pbild_meta()
+    ver = pb_ver(ver)
+    m = pbild_meta(ver)
     names = {"live": "Live picture (phone)", "tag": "See for yourself: day", "nacht": "See for yourself: night",
              "damals": "Window to the past: then", "jetzt": "Window to the past: now", "app_kamera": "App: camera picture in the phone",
              "app_live": "App: whole live screen", "app_tagebuch": "App: diary", "zelt": "At the tent at night"}
@@ -227,9 +240,10 @@ def pbild_state(lang=None):
     for k in PB_SLOTS:
         v = m.get(k) or {}
         out.append({"id": k, "name": tr(names[k], L), "note": tr(notes[k], L) if k in notes else "", "custom": bool(v), "v": v.get("v") or 0,
-                    "box": v.get("box") if v else PB_DEFAULT_BOX.get(k), "label": v.get("label") or "", "boxable": k in PB_BOXED,
+                    "box": v.get("box") if v else (PB_DEFAULT_BOX if ver == 1 else PB_DEFAULT_BOX2).get(k), "label": v.get("label") or "", "boxable": k in PB_BOXED,
                     "ratio": "%d/%d" % PB_SIZE.get(k, ((PB_W, PB_H),))[0]})
-    return {"ok": True, "slots": out, "info_on": bool(CFG.get("info_page"))}
+    return {"ok": True, "slots": out, "info_on": bool(CFG.get("info_page")), "ver": ver, "standard": info_ver("x"),
+            "has_v2": bool(globals().get("INFO2_HTML_GZ"))}
 
 
 def pbild_admin(g_):
@@ -255,8 +269,9 @@ def _639zzzze_routes(app, reply, body):                      # + 639zzzze: page,
             if (request.content_length or 0) < 1 << 20:
                 request.get_data()
             return no_(lang)
+        ver = pb_ver(request.args.get("ver") or info_ver("x"))   # 4.81.0: without «ver» the standard of the guests
         if request.method == "GET":
-            return reply(pbild_state(lang))
+            return reply(pbild_state(lang, ver))
         a = request.args.get("action") or ""
         try:
             if a == "set":
@@ -264,37 +279,45 @@ def _639zzzze_routes(app, reply, body):                      # + 639zzzze: page,
                     raise ValueError("The picture is too big (at most 25 MB).")
                 raw = request.get_data(cache=False)
                 box = [v for v in (request.args.get("box") or "").split(",") if v.strip()]
-                pbild_set(request.args.get("slot"), raw, request.args.get("pos") or 50, box if len(box) == 4 else None, request.args.get("label") or "")
+                pbild_set(request.args.get("slot"), raw, request.args.get("pos") or 50, box if len(box) == 4 else None, request.args.get("label") or "", ver)
             else:
                 d = body(); slot = str(d.get("slot") or "")
                 if a == "reset" or d.get("action") == "reset":
-                    pbild_reset(slot)
+                    pbild_reset(slot, ver)
                 elif a == "box" or d.get("action") == "box":
-                    pbild_box(slot, d.get("box"), d.get("label"))
+                    pbild_box(slot, d.get("box"), d.get("label"), ver)
                 else:
                     raise ValueError("Unknown picture.")
         except ValueError as e:
-            return reply(dict(pbild_state(lang), ok=False, error=tr(str(e), lang)), 400)
-        return reply(pbild_state(lang))
+            return reply(dict(pbild_state(lang, ver), ok=False, error=tr(str(e), lang)), 400)
+        return reply(pbild_state(lang, ver))
 
     @app.route("/api/produktbilder/bild/<slot>")
     def api_pb_img(slot):
         if not pbild_admin(g):
             return no_(norm_lang(request.args.get("lang")))
-        p = os.path.join(pbild_dir(), slot + ".webp")
-        if slot in PB_SLOTS and slot in pbild_meta():
+        ver = pb_ver(request.args.get("ver") or info_ver("x"))   # 4.81.0: without «ver» the standard of the guests
+        p = os.path.join(pbild_dir(ver), slot + ".webp")
+        if slot in PB_SLOTS and slot in pbild_meta(ver):
             with open(p, "rb") as f:
                 return Response(f.read(), mimetype="image/webp", headers={"Cache-Control": "no-store"})
-        d = pbild_default(slot) if slot in PB_SLOTS else None
+        d = pbild_default(slot, ver) if slot in PB_SLOTS else None
         return Response(d[0], mimetype=d[1], headers={"Cache-Control": "no-store"}) if d else Response("not found", 404)
+
+    def info_pb_send(name, ver):
+        slot = name[:-5] if name.endswith(".webp") else ""
+        if not CFG.get("info_page") or slot not in PB_SLOTS or slot not in pbild_meta(ver):
+            return Response("not found", 404)
+        with open(os.path.join(pbild_dir(ver), slot + ".webp"), "rb") as f:
+            return Response(f.read(), mimetype="image/webp", headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"})
 
     @app.route("/info/bild/<name>")
     def info_pb_img(name):
-        slot = name[:-5] if name.endswith(".webp") else ""
-        if not CFG.get("info_page") or slot not in PB_SLOTS or slot not in pbild_meta():
-            return Response("not found", 404)
-        with open(os.path.join(pbild_dir(), slot + ".webp"), "rb") as f:
-            return Response(f.read(), mimetype="image/webp", headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff"})
+        return info_pb_send(name, 1)
+
+    @app.route("/info/bild2/<name>")                         # 4.81.0: the own pictures of the guest page v2
+    def info_pb_img2(name):
+        return info_pb_send(name, 2)
 
 
 ROUTE_HOOKS.append(_639zzzze_routes)                      # Phase 2 (P8a): the web routes of this part, in part order (550)
@@ -365,6 +388,15 @@ _HX_PB = {
     "The picture is too small (at least 640 × 296).": ("Das Bild ist zu klein (mindestens 640 × 296).", "L'image est trop petite (au moins 640 × 296).",
                                               "L'immagine è troppo piccola (almeno 640 × 296).", "Il maletg è memia pitschen (almain 640 × 296)."),
     "Example": ("Beispiel", "Exemple", "Esempio", "Exempel"),
+    "Guest page: version 2 (new)": ("Gästeseite: Version 2 (neu)", "Page des invités : version 2 (nouvelle)", "Pagina per gli ospiti: versione 2 (nuova)",
+                                    "Pagina per ils giasts: versiun 2 (nova)"),
+    "Guest page: version 1 (so far)": ("Gästeseite: Version 1 (bisher)", "Page des invités : version 1 (actuelle)", "Pagina per gli ospiti: versione 1 (finora)",
+                                       "Pagina per ils giasts: versiun 1 (fin ussa)"),
+    "Each version has its own pictures. ★ = guests see this version first.": (
+        "Jede Version hat eigene Bilder. ★ = diese Version sehen Gäste zuerst.",
+        "Chaque version a ses propres images. ★ = les invités voient d'abord cette version.",
+        "Ogni versione ha le sue immagini. ★ = gli ospiti vedono prima questa versione.",
+        "Mintga versiun ha atgens maletgs. ★ = quista versiun vesan ils giasts l'emprim."),
     "Own picture": ("Eigenes Bild", "Image personnelle", "Immagine propria", "Atgen maletg"),
     "Replace": ("Ersetzen", "Remplacer", "Sostituisci", "Remplazzar"),
     "Back to the example": ("Zurück zum Beispiel", "Revenir à l'exemple", "Torna all'esempio", "Enavos a l'exempel"),
@@ -440,6 +472,8 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 .pb-ed .pb-pv{cursor:crosshair;touch-action:none}
 .pb-sl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--mut)}.pb-sl input{width:100%;min-height:36px}
 .pb-ed input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;box-sizing:border-box;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.pb-ver{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.pb-ver button{min-height:40px;font:inherit;font-size:14px}
+.pb-ver button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.pb-ver small{flex-basis:100%;color:var(--mut);font-size:12px}
 .pb-msg{font-size:13px;min-height:1.2em}.pb-msg.err{color:var(--red)}.pb-msg.ok{color:var(--grn)}
 @media(max-width:560px){.pb-c{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
@@ -454,6 +488,7 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 <main>
   <a class="pb-back" href="/homepage" id="pb-back">‹ Homepage</a>
   <h2 id="pb-title">🖼 Product page: pictures</h2>
+  <div class="pb-ver" id="pb-ver" role="group" hidden></div>
   <section class="pb-hint"><span id="pb-h1"></span><span class="warn" id="pb-h2"></span><span class="mut" id="pb-h3"></span><span class="pb-off" id="pb-off" hidden></span></section>
   <div class="pb-list" id="pb-list"></div>
 </main>
@@ -470,10 +505,11 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   $i("pb-h1").textContent = t("These pictures are shown to guests on the product page (/info/). Your own photos replace the examples.");
   $i("pb-h2").textContent = "⚠ " + t("No people, number plates or house numbers.");
   $i("pb-h3").textContent = t("Location data (EXIF, GPS) is removed. The picture is cut to the shape of its place and stored on MoveEye.");
-  let J = null;
-  const get = async () => { try { const r = await fetch("/api/produktbilder?lang=" + L()); return await r.json(); } catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
+  let J = null, VER = new URLSearchParams(location.search).get("ver") || "";   // 4.81.0: guest page v1 / v2, each with own pictures
+  const V = () => VER ? "&ver=" + VER : "";
+  const get = async () => { try { const r = await fetch("/api/produktbilder?lang=" + L() + V()); return await r.json(); } catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
   const post = async (q, data, json) => {
-    try { const r = await fetch("/api/produktbilder?lang=" + L() + "&" + q, {method: "POST", body: data,
+    try { const r = await fetch("/api/produktbilder?lang=" + L() + V() + "&" + q, {method: "POST", body: data,
         headers: {"Content-Type": json ? "application/json" : "application/octet-stream"}}); return await r.json(); }
     catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
   function shape(pv, s) {                                     // 4.22.x: the shape of the place (phone portrait, film card)
@@ -489,7 +525,7 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   function editor(card, s, file) {
     card.querySelectorAll(".pb-ed").forEach(x => x.remove());
     const ed = E("div", "pb-ed"), pv = E("div", "pb-pv"), im = E("img"), msg = E("div", "pb-msg");
-    let url = file ? URL.createObjectURL(file) : "/api/produktbilder/bild/" + s.id + "?v=" + s.v, pos = 50, box = s.custom ? s.box : null;
+    let url = file ? URL.createObjectURL(file) : "/api/produktbilder/bild/" + s.id + "?v=" + s.v + V(), pos = 50, box = s.custom ? s.box : null;
     im.src = url; im.alt = ""; pv.appendChild(im); ed.appendChild(pv); shape(pv, s);
     if (file) {
       const sl = E("label", "pb-sl"), r = E("input"); r.type = "range"; r.min = 0; r.max = 100; r.value = 50;
@@ -526,10 +562,16 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   function paint() {
     const list = $i("pb-list"); list.textContent = "";
     if (!J || !J.ok) { list.appendChild(E("div", "pb-msg err", (J && J.error) || "")); return; }
+    if (J.ver) VER = String(J.ver);
+    const vb = $i("pb-ver"); vb.textContent = ""; vb.hidden = !J.has_v2;
+    [["2", t("Guest page: version 2 (new)")], ["1", t("Guest page: version 1 (so far)")]].forEach(([v, n]) => {
+      const b = E("button", "sec", n + (String(J.standard) === v ? " ★" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(VER === v));
+      b.onclick = async () => { if (VER === v) return; VER = v; J = await get(); paint(); }; vb.appendChild(b); });
+    vb.appendChild(E("small", "", t("Each version has its own pictures. ★ = guests see this version first.")));
     $i("pb-off").hidden = !!J.info_on; $i("pb-off").textContent = t("The product page is switched off - guests do not see it at the moment.");
     J.slots.forEach(s => {
       const c = E("section", "pb-c"), pv = E("div", "pb-pv"), im = E("img"), b = E("div", "pb-b");
-      c.id = "pb-" + s.id; shape(pv, s); im.src = "/api/produktbilder/bild/" + s.id + "?v=" + s.v; im.alt = s.name; pv.appendChild(im); mark(pv, s.box, s.custom ? s.label : (s.box ? "" : ""));
+      c.id = "pb-" + s.id; shape(pv, s); im.src = "/api/produktbilder/bild/" + s.id + "?v=" + s.v + V(); im.alt = s.name; pv.appendChild(im); mark(pv, s.box, s.custom ? s.label : (s.box ? "" : ""));
       b.appendChild(E("b", "", s.name));
       const st = E("span", "pb-st" + (s.custom ? " own" : ""), s.custom ? "✓ " + t("Own picture") : t("Example")); b.appendChild(st);
       if (s.note) b.appendChild(E("small", "", s.note));
@@ -585,6 +627,11 @@ def produktbilder_selftest():
         assert re.search(r'<img src="/info/bild/app_tagebuch\.webp\?v=\d+" alt="" id="app-tagebuch"', h), "app screenshot: own picture, no camera text"
         assert "<video" not in h and '<img data-pb="zelt" src="/info/bild/zelt.webp?v=' in h, "film card -> own picture"
         pbild_reset("app_tagebuch"); pbild_reset("zelt")
+        pbild_set("tag", raw, ver=2)                                 # 4.81.0: the guest page v2 has its own pictures
+        assert "tag" in pbild_meta(2) and "tag" not in pbild_meta(1) and os.path.isfile(os.path.join(pbild_dir(2), "tag.webp")), "v2 apart"
+        pg = '<html><head></head><body><img data-pb="tag" src="data:image/webp;base64,AA" alt="x"></body></html>'
+        assert "/info/bild2/tag.webp?v=" in pbild_apply(pg, ver=2) and pbild_apply(pg) == pg, "v2 picture only on v2"
+        pbild_reset("tag", 2); assert not pbild_meta(2)
         assert all(DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")) for k in _HX_PB), "texts in 5 languages"
         assert 'class="pb-back" href="/homepage"' in PB_PAGE and 'id="hp-pbild" href="/produktbilder"' in HP_PAGE and 'href="/produktbilder"' not in TOOLS_PAGE, "entry in the card Homepage"
     finally:

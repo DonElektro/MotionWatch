@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 06:30",
+ "generated": "2026-12-13 08:53",
  "versions": [
+  {
+   "version": "4.81.0",
+   "file": "webcam_bewegung_4_81_0.py",
+   "url": "",
+   "sha256": "4d0a52bd60b402d19a1d95bb2d729ecdf5da01765c2ad94f628830c160003c24",
+   "date": "2026-12-13 08:53",
+   "notes": "Gästeseite in zwei Versionen: /info/ zeigt ab Werk die neue Seite (v2, neue Bilder, 5 Sprachen), die bisherige über einen Umschalter; Abstimmung «Welche Version gefällt dir besser?» (Kasten ab Werk zugeklappt) mit freiwilligem Kommentar (ohne IP), Ergebnis und Standard-Version für den Administrator in Werkzeuge (🗑 löscht nur den Kommentar, die Stimme zählt weiter); die Fusszeilen beider Seiten nennen die Abstimmung; eigene Fotos je Version. Packlisten: Summen-Leiste rückt mit, wenn der Kopf wegfährt. Romanisch unsicher (v2-Texte, Abstimmung)",
+   "size": 4034213,
+   "sig": "175e876fd941ba266a45912f6a7456b8358f45cd6486986119e4dc5a4490277851d2010fc2f3c92e065625f6e921798d959b51a6ce455f0a5514982f37fdc203",
+   "data": {
+    "file": "moveeye_daten_4_81_0.zip",
+    "url": "",
+    "sha256": "77003c28c06a712c6693107d7b9b80dc93cf2021be9ac1a13cafe55eccd3d9b4",
+    "size": 23777446,
+    "sig": "fd2dac0d125526765f9d6e302ce2b19290eaf282765a5b3dd9cf0c1436777212aa128255a6ce8c7a927f054e068ac2a36e018655b7eb0b6a2ac076c86a26ad0f"
+   }
+  },
   {
    "version": "4.80.0",
    "file": "webcam_bewegung_4_80_0.py",
