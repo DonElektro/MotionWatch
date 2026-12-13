@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 01:07",
+ "generated": "2026-12-13 02:36",
  "versions": [
+  {
+   "version": "4.78.3",
+   "file": "webcam_bewegung_4_78_3.py",
+   "url": "",
+   "sha256": "3db67c42df2c7c38c4740d9eebf4fa47aff944b146322d5e4a79dc383501c463",
+   "date": "2026-12-13 02:36",
+   "notes": "Akku-Einstellungen: Zellen-Text je Modell, bis 6000 mAh, X1206-Pins geschützt, Hinweis wenn die Akku-Platine nicht antwortet",
+   "size": 4006734,
+   "sig": "6f1d10df8dc9ed843dc65835c475a3e8d0941998d5458ef2f564317665ec8dd7f494a5fcf21803277e840ff58ea8d8239cf754df214e0b8f1329a7d8c86dff0e",
+   "data": {
+    "file": "moveeye_daten_4_78_3.zip",
+    "url": "",
+    "sha256": "105337a60ee1a6ed53affe52393be835f17f1907ff1a2c3d9b60836fbb0834d2",
+    "size": 21914951,
+    "sig": "26a1de16d419b28c924e7dbff0d3add816d84d871b79bea08c61ac8d70773532dfeb6ba15175dcbd7c34df7f6030d42b18df69ecd1405965c91d5f0e4d9edb05"
+   }
+  },
   {
    "version": "4.78.2",
    "file": "webcam_bewegung_4_78_2.py",
