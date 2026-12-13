@@ -14,6 +14,9 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Daten: `inhalte/gehaeuse/unterlagen.json` + `unterlagen_pinout.jpg` / `unterlagen_strom.jpg` (importer «keep», roh gelesen), erzeugt von
   `werkzeuge/werkstatt_unterlagen.py` (auch bei jedem Bau von MoveEye, `bauen.py`) aus `hardware/gehaeuse/Dokumente/Verkabelung`, `docs/`
   und `bau.json` – dieselben Daten wie MoveEye 639ve. Test: `werkzeuge/werkstatt_unterlagen_test.gd`.
+- Drucken: `nachruesten(pv)` – «🔧 Nachrüsten (provisorisch)» am Ende (mit v6 und 5.4; Texte aus `werkstatt_daten.gd` BAU «nachruesten»,
+  Gehäuse 6.3.5), `save_stl(name)` nach `user://MoveEye_Druck/` (Dateien `inhalte/gehaeuse/nachruesten_*.stl`), Vorschau / Skizze in der
+  gleichen Ansicht. `werkstatt_daten.gd` ist mit Gehäuse 6.3.5 neu erzeugt (bringt auch die Bau-Infos von 6.3.2 / 6.3.3 mit: Zusatztasten, «unklar»).
 
 ## NEU 3.97.1 (11.12.2026): Gruppe «Kopfteile» / «Head parts» wie MoveEye 4.70.1 (werkstatt_v6.gd GRUPPEN, texte.json)
 

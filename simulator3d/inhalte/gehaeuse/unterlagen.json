@@ -32,6 +32,52 @@
     "rm": "Schema electric"
    },
    "w": 823
+  },
+  "taster_skizze": {
+   "datei": "nachruesten_Taster_Fuehrung_Skizze.jpg",
+   "h": 780,
+   "ic": "📐",
+   "quelle": "hardware/gehaeuse/Dokumente/Nachruesten/Taster_Fuehrung_Skizze.jpg",
+   "reiter": "drucken",
+   "sha256": "73f99286b51234f0dff75488966c455d22d5c408410cc0f9b68b33e81b625e94",
+   "titel": {
+    "de": "Skizze (Schnitt, Masse vorläufig)",
+    "en": "Sketch (section, dimensions provisional)",
+    "fr": "Croquis (coupe, mesures provisoires)",
+    "it": "Schizzo (sezione, misure provvisorie)",
+    "rm": "Skizza (taglia, mesiras provisoricas)"
+   },
+   "w": 1650
+  },
+  "taster_vorschau": {
+   "datei": "nachruesten_Taster_Teile_Vorschau.jpg",
+   "h": 600,
+   "ic": "🧩",
+   "quelle": "hardware/gehaeuse/Dokumente/Nachruesten/Taster_Teile_Vorschau.jpg",
+   "reiter": "drucken",
+   "sha256": "61d4defbd243e11095e17738154796c94fcbeeb892a272c332cf0944e1285c79",
+   "titel": {
+    "de": "Vorschau der Teile",
+    "en": "Preview of the parts",
+    "fr": "Aperçu des pièces",
+    "it": "Anteprima dei pezzi",
+    "rm": "Prevista da las parts"
+   },
+   "w": 1200
+  }
+ },
+ "dateien": {
+  "Taster_Fuehrung.stl": {
+   "datei": "nachruesten_Taster_Fuehrung.stl",
+   "groesse": 45684,
+   "quelle": "hardware/gehaeuse/Dokumente/Nachruesten/Taster_Fuehrung.stl",
+   "sha256": "64172fd69fed0a0e1c476313c0868a0e8e72741e37500e825d1d07849b3fd53e"
+  },
+  "Taster_Stopfen.stl": {
+   "datei": "nachruesten_Taster_Stopfen.stl",
+   "groesse": 39084,
+   "quelle": "hardware/gehaeuse/Dokumente/Nachruesten/Taster_Stopfen.stl",
+   "sha256": "2ff16b6e73d1cd0a19e3ca209708684392df193c17229b328f4071719e83c5ba"
   }
  },
  "doks": {
@@ -98,5 +144,5 @@
    }
   }
  ],
- "quelle_sha256": "b62700b106bf0b09fb9097fb3fb9ef0fd0f06cafe00410faf7d419b78472096e"
+ "quelle_sha256": "cc872dac3b5f82c7f18431025fb82983a734066a4339ed5e9c5dfdde0bd737bc"
 }

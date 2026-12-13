@@ -1,8 +1,8 @@
 {
  "_hinweis": "Eine Quelle für die Texte zum Gehäuse (ab 6.0.0: v6 ist der Standard, siehe «gehaeuse_standard»; die v6-Daten stehen in simulator3d/inhalte/gehaeuse/v6_beta.json): hier Teile, Materialliste (Menge, Bezeichnung) und Montageschritte des älteren Gehäuses 5.x (v5.1 / v5.2 / v5.3, Stand «version_v5») und alles, was v6 und 5.x teilen, in de / en / fr / it / rm (ein einzelner Text = in allen Sprachen gleich). werkzeuge/gehaeuse_bauen.py macht daraus simulator3d/scripts/werkstatt_daten.gd, die Übersetzungen in simulator3d/i18n/texte.json und quelle/639v_daten_gehaeuse.py. Ausführlich (mit Hinweisen und Bestellliste): Dokumente/Materialliste.md und Dokumente/LIESMICH_Montage_v5-1.md.",
- "version": "6.3.3",
+ "version": "6.3.5",
  "version_v5": "5.4.1",
- "stand": "12.12.2026",
+ "stand": "13.12.2026",
  "gehaeuse_standard": {
   "_hinweis": "Gehäuse v6 ist der Standard (Auftrag des Besitzers 07.12.2026, VORBEREITET auf real-v6standard, noch nicht veröffentlicht). Die Daten von v6 (Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pin des Druck-ZIP) stehen in EINER Quelle: «daten» (5 Sprachen, auch vom Simulator gelesen; MoveEye bettet sie als Teil 639vd ein). Dieses bau.json bleibt die Quelle für alles, was v6 und 5.x teilen (Elektronik, Verkabeln, Software, Inbetriebnahme, Fehlersuche, Wartung, Sicherheit, Händler) und für das ältere Gehäuse 5.x (Teile, Druck, Montage, Varianten v5.1 / v5.2 / v5.3) – «aeltere» nennt dessen Stand. «variante_standard» (v53) gilt nur noch innerhalb von 5.x. «aeltere.angeboten» false (Besitzer 08.12.2026): 5.4 wird in «Bauen» (MoveEye, Simulator) und im Bausatz nicht mehr angeboten; die Daten bleiben (Grundliste, Quelle, Druckdateien). Interne Namen (v6_beta.json, 639vd / 639wd, geh6-beta-N) bleiben vorerst.",
   "id": "v6",
@@ -7731,6 +7731,211 @@
    "v5-3/MoveEye_v5-3_31_Schutzschale_vorne.3mf",
    "v5-3/MoveEye_v5-3_32_Schutzschale_hinten.3mf",
    "v5-3/MoveEye_v5-3_33_Schutzschale_Stopfen.3mf"
+  ]
+ },
+ "nachruesten": {
+  "_hinweis": "Nachrüsten (provisorisch), Besitzer 13.12.2026: «Ich will dieses Teil auch in der Werkstatt verfügbar haben» – Ort «Drucken: als «Nachrüsten (provisorisch)»», MoveEye und Simulator. Teile in Dokumente/Nachruesten/ (STL, Vorschau, Skizze, Erzeuger teile.py / skizze.py), keine Geometrie des Gehäuses: kommt später fest ins Gehäuse (Dokumente/Gehaeuse_Nachtraege.md, Punkt 6). MoveEye bettet STL und Bilder über werkzeuge/werkstatt_unterlagen.py ein (639ve), der Simulator liest sie aus inhalte/gehaeuse/.",
+  "titel": {
+   "de": "🔧 Nachrüsten (provisorisch)",
+   "en": "🔧 Retrofit (provisional)",
+   "fr": "🔧 Équipement ultérieur (provisoire)",
+   "it": "🔧 Aggiunte successive (provvisorie)",
+   "rm": "🔧 Equipar suenter (provisoric)"
+  },
+  "hinweis": {
+   "de": "Provisorische Lösung für das gedruckte Gehäuse v6 – wird später fest ins Gehäuse übernommen (eigene Gehäuse-Version). Masse aus einem Foto geschätzt: vor dem Bohren nachmessen.",
+   "en": "Provisional solution for the printed case v6 – will later be built firmly into the case (own case version). Dimensions estimated from a photo: measure before drilling.",
+   "fr": "Solution provisoire pour le boîtier v6 imprimé – sera intégrée plus tard dans le boîtier (version propre du boîtier). Mesures estimées d'après une photo : mesurer avant de percer.",
+   "it": "Soluzione provvisoria per la custodia v6 stampata – sarà integrata più tardi nella custodia (versione propria della custodia). Misure stimate da una foto: misurare prima di forare.",
+   "rm": "Soluziun provisorica per la chascha v6 stampada – vegn pli tard integrada fix en la chascha (atgna versiun da la chascha). Mesiras stimadas tenor ina fotografia: mesirar avant che forar."
+  },
+  "gruppen": [
+   {
+    "id": "taster_psw",
+    "titel": {
+     "de": "Taster PSW (Geekworm X1206) von aussen drücken",
+     "en": "Press the PSW button (Geekworm X1206) from outside",
+     "fr": "Appuyer sur le bouton PSW (Geekworm X1206) depuis l'extérieur",
+     "it": "Premere il pulsante PSW (Geekworm X1206) dall'esterno",
+     "rm": "Smatgar il buttun PSW (Geekworm X1206) da dadora"
+    },
+    "text": {
+     "de": "Der Taster PSW sitzt seitlich an der vorderen Kante der X1206-Platine und zeigt zur vorderen Wand (ca. 24 mm hinter der Innenwand, ca. 52 mm von der linken Innenwand – aus einem Foto geschätzt). Eine Führung an der Innenwand lenkt einen Zahnstocher durch ein Loch Ø 3 genau auf den Taster; ein Stopfen schliesst das Loch.",
+     "en": "The PSW button sits on the side of the front edge of the X1206 board and points to the front wall (about 24 mm behind the inner wall, about 52 mm from the left inner wall – estimated from a photo). A guide on the inner wall leads a toothpick through a 3 mm hole right onto the button; a plug closes the hole.",
+     "fr": "Le bouton PSW se trouve sur le côté du bord avant de la carte X1206 et pointe vers la paroi avant (env. 24 mm derrière la paroi intérieure, env. 52 mm de la paroi intérieure gauche – estimé d'après une photo). Un guide sur la paroi intérieure dirige un cure-dent par un trou Ø 3 droit sur le bouton ; un bouchon ferme le trou.",
+     "it": "Il pulsante PSW si trova sul lato del bordo anteriore della scheda X1206 e punta verso la parete anteriore (ca. 24 mm dietro la parete interna, ca. 52 mm dalla parete interna sinistra – stimato da una foto). Una guida sulla parete interna porta uno stuzzicadenti attraverso un foro Ø 3 dritto sul pulsante; un tappo chiude il foro.",
+     "rm": "Il buttun PSW sa chatta da la vart da l'ur davant da la plattina X1206 e mussa vers la paraid davant (ca. 24 mm davos la paraid interna, ca. 52 mm da la paraid interna sanestra – stimà tenor ina fotografia). Ina guida vi da la paraid interna maina in stecca-dents tras ina foura Ø 3 directamain sin il buttun; in zaffer serra la foura."
+    },
+    "teile": [
+     {
+      "id": "taster_fuehrung",
+      "datei": "Taster_Fuehrung.stl",
+      "name": {
+       "de": "Führung für Taster PSW",
+       "en": "Guide for the PSW button",
+       "fr": "Guide pour le bouton PSW",
+       "it": "Guida per il pulsante PSW",
+       "rm": "Guida per il buttun PSW"
+      },
+      "masse": {
+       "de": "Flansch 18 × 18 × 2 mm · Röhrchen 22 mm, innen Ø 3,2, aussen Ø 7",
+       "en": "Flange 18 × 18 × 2 mm · tube 22 mm, inside Ø 3.2, outside Ø 7",
+       "fr": "Bride 18 × 18 × 2 mm · tube 22 mm, intérieur Ø 3,2, extérieur Ø 7",
+       "it": "Flangia 18 × 18 × 2 mm · tubetto 22 mm, interno Ø 3,2, esterno Ø 7",
+       "rm": "Flantscha 18 × 18 × 2 mm · bischen 22 mm, dadens Ø 3,2, dadora Ø 7"
+      },
+      "material": "PETG",
+      "stueck": 1,
+      "druck": {
+       "de": "Flansch unten auf dem Druckbett, ohne Stützen, 100 % Füllung, Schicht 0,12–0,16 mm, ca. 10 min",
+       "en": "Flange down on the print bed, no supports, 100 % infill, layer 0.12–0.16 mm, about 10 min",
+       "fr": "Bride en bas sur le plateau, sans supports, remplissage 100 %, couche 0,12–0,16 mm, env. 10 min",
+       "it": "Flangia in basso sul piatto, senza supporti, riempimento 100 %, strato 0,12–0,16 mm, ca. 10 min",
+       "rm": "Flantscha sut sin la platta da stampa, senza sustegns, emplenida 100 %, strat 0,12–0,16 mm, ca. 10 min"
+      }
+     },
+     {
+      "id": "taster_stopfen",
+      "datei": "Taster_Stopfen.stl",
+      "name": {
+       "de": "Stopfen mit Lasche (fürs Loch Ø 3)",
+       "en": "Plug with tab (for the 3 mm hole)",
+       "fr": "Bouchon avec languette (pour le trou Ø 3)",
+       "it": "Tappo con linguetta (per il foro Ø 3)",
+       "rm": "Zaffer cun lasch (per la foura Ø 3)"
+      },
+      "masse": {
+       "de": "Kopf Ø 6 · Zapfen Ø 2,9 × 3 mm · Lasche",
+       "en": "Head Ø 6 · pin Ø 2.9 × 3 mm · tab",
+       "fr": "Tête Ø 6 · tenon Ø 2,9 × 3 mm · languette",
+       "it": "Testa Ø 6 · perno Ø 2,9 × 3 mm · linguetta",
+       "rm": "Chau Ø 6 · tschep Ø 2,9 × 3 mm · lasch"
+      },
+      "material": {
+       "de": "TPU (empfohlen) oder PETG",
+       "en": "TPU (recommended) or PETG",
+       "fr": "TPU (recommandé) ou PETG",
+       "it": "TPU (consigliato) o PETG",
+       "rm": "TPU (recumandà) u PETG"
+      },
+      "stueck": 1,
+      "druck": {
+       "de": "Kopf unten, ohne Stützen, TPU empfohlen (dichtet besser), ca. 5 min",
+       "en": "Head down, no supports, TPU recommended (seals better), about 5 min",
+       "fr": "Tête en bas, sans supports, TPU recommandé (étanche mieux), env. 5 min",
+       "it": "Testa in basso, senza supporti, TPU consigliato (sigilla meglio), ca. 5 min",
+       "rm": "Chau sut, senza sustegns, TPU recumandà (stagna meglier), ca. 5 min"
+      }
+     }
+    ],
+    "material": [
+     {
+      "de": "Moosgummi (Streifen, legt den X1206 fest)",
+      "en": "Foam rubber (strip, holds the X1206 in place)",
+      "fr": "Caoutchouc mousse (bande, maintient le X1206)",
+      "it": "Gomma spugnosa (striscia, tiene fermo l'X1206)",
+      "rm": "Gumma da spungia (strivla, tegna fix il X1206)"
+     },
+     {
+      "de": "Bohrer Ø 3 mm, Senker",
+      "en": "3 mm drill, countersink",
+      "fr": "Foret Ø 3 mm, fraise",
+      "it": "Punta Ø 3 mm, svasatore",
+      "rm": "Forer Ø 3 mm, sbassader"
+     },
+     {
+      "de": "Kleber (Sekundenkleber oder 2-K)",
+      "en": "Glue (superglue or 2-component)",
+      "fr": "Colle (cyanoacrylate ou bicomposant)",
+      "it": "Colla (cianoacrilica o bicomponente)",
+      "rm": "Cola (cola instantana u 2 cumponents)"
+     },
+     {
+      "de": "Zahnstocher (zum Ausrichten und zum Einschalten)",
+      "en": "Toothpick (to align and to switch on)",
+      "fr": "Cure-dent (pour aligner et pour allumer)",
+      "it": "Stuzzicadenti (per allineare e per accendere)",
+      "rm": "Stecca-dents (per drizzar e per envidar)"
+     }
+    ],
+    "schritte": [
+     {
+      "de": "Moosgummi einlegen (unter / neben den X1206, wie in der Skizze), damit die Platine nicht mehr rutscht.",
+      "en": "Put in the foam rubber (under / next to the X1206, as in the sketch) so the board no longer slides.",
+      "fr": "Mettre le caoutchouc mousse (sous / à côté du X1206, comme sur le croquis) pour que la carte ne glisse plus.",
+      "it": "Inserire la gomma spugnosa (sotto / accanto all'X1206, come nello schizzo) affinché la scheda non scivoli più.",
+      "rm": "Metter la gumma da spungia (sut / sper il X1206, sco en la skizza) per che la plattina na sglischia betg pli."
+     },
+     {
+      "de": "Höhe der Tastermitte über dem Boden messen (und den Abstand zur linken Innenwand, ca. 52 mm).",
+      "en": "Measure the height of the button centre above the floor (and the distance to the left inner wall, about 52 mm).",
+      "fr": "Mesurer la hauteur du centre du bouton au-dessus du fond (et la distance à la paroi intérieure gauche, env. 52 mm).",
+      "it": "Misurare l'altezza del centro del pulsante sopra il fondo (e la distanza dalla parete interna sinistra, ca. 52 mm).",
+      "rm": "Mesirar l'autezza dal center dal buttun sur il fund (e la distanza da la paraid interna sanestra, ca. 52 mm)."
+     },
+     {
+      "de": "Von aussen in die vordere Wand ein Loch Ø 3 bohren, aussen leicht ansenken.",
+      "en": "Drill a 3 mm hole into the front wall from outside, countersink slightly on the outside.",
+      "fr": "Percer de l'extérieur un trou Ø 3 dans la paroi avant, fraiser légèrement à l'extérieur.",
+      "it": "Forare dall'esterno un foro Ø 3 nella parete anteriore, svasare leggermente all'esterno.",
+      "rm": "Forar da dadora ina foura Ø 3 en la paraid davant, sbassar levamain dadora."
+     },
+     {
+      "de": "Zahnstocher von aussen durchs Loch bis auf den Taster stecken.",
+      "en": "Push a toothpick through the hole from outside onto the button.",
+      "fr": "Passer un cure-dent par le trou depuis l'extérieur jusqu'au bouton.",
+      "it": "Infilare uno stuzzicadenti dall'esterno nel foro fino al pulsante.",
+      "rm": "Cular in stecca-dents da dadora tras la foura fin sin il buttun."
+     },
+     {
+      "de": "Führung innen über den Zahnstocher schieben und den Flansch an die Innenwand kleben.",
+      "en": "Slide the guide over the toothpick on the inside and glue the flange to the inner wall.",
+      "fr": "Glisser le guide sur le cure-dent à l'intérieur et coller la bride sur la paroi intérieure.",
+      "it": "Far scorrere la guida sullo stuzzicadenti all'interno e incollare la flangia alla parete interna.",
+      "rm": "Stuschar la guida dadens sur il stecca-dents e cular la flantscha vi da la paraid interna."
+     },
+     {
+      "de": "Zahnstocher drin lassen, bis der Kleber hart ist – so bleibt die Führung genau auf den Taster ausgerichtet.",
+      "en": "Leave the toothpick in until the glue is hard – this keeps the guide aligned with the button.",
+      "fr": "Laisser le cure-dent jusqu'à ce que la colle soit dure – le guide reste ainsi aligné sur le bouton.",
+      "it": "Lasciare lo stuzzicadenti finché la colla è indurita – così la guida resta allineata al pulsante.",
+      "rm": "Laschar il stecca-dents en fin che la cola è dira – uschia resta la guida drizzada exactamain sin il buttun."
+     },
+     {
+      "de": "Einschalten: Zahnstocher durchs Loch stecken und kurz drücken; danach das Loch mit dem Stopfen schliessen.",
+      "en": "Switch on: push the toothpick through the hole and press briefly; then close the hole with the plug.",
+      "fr": "Allumer : passer le cure-dent par le trou et appuyer brièvement ; puis fermer le trou avec le bouchon.",
+      "it": "Accendere: infilare lo stuzzicadenti nel foro e premere brevemente; poi chiudere il foro con il tappo.",
+      "rm": "Envidar: cular il stecca-dents tras la foura e smatgar curt; suenter serrar la foura cun il zaffer."
+     }
+    ],
+    "bilder": [
+     {
+      "id": "taster_vorschau",
+      "datei": "Taster_Teile_Vorschau.jpg",
+      "ic": "🧩",
+      "titel": {
+       "de": "Vorschau der Teile",
+       "en": "Preview of the parts",
+       "fr": "Aperçu des pièces",
+       "it": "Anteprima dei pezzi",
+       "rm": "Prevista da las parts"
+      }
+     },
+     {
+      "id": "taster_skizze",
+      "datei": "Taster_Fuehrung_Skizze.jpg",
+      "ic": "📐",
+      "titel": {
+       "de": "Skizze (Schnitt, Masse vorläufig)",
+       "en": "Sketch (section, dimensions provisional)",
+       "fr": "Croquis (coupe, mesures provisoires)",
+       "it": "Schizzo (sezione, misure provvisorie)",
+       "rm": "Skizza (taglia, mesiras provisoricas)"
+      }
+     }
+    ]
+   }
   ]
  }
 }

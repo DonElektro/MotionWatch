@@ -17,7 +17,8 @@ extends Node
 ##           pick (id) | step (n, 0 = frei) | next | prev | view (yaw, pitch, dist) | real_case (on) | tab (name) |
 ##           variant (gehaeuse | akku | mover, value) | done (id, on) | fertig (pkg) | order (pkg) |
 ##           unterlagen (id: pinout | strom | einrichtung | ssd, "" = schliessen)}
-## Unterlagen (real-werkstatt-unterlagen, 13.12.2026): werkstatt_unterlagen.gd – Knöpfe oben in Verkabeln / Software / Wartung.
+## Unterlagen (real-werkstatt-unterlagen, 13.12.2026): werkstatt_unterlagen.gd – Knöpfe oben in Verkabeln / Software / Wartung,
+## «Nachrüsten (provisorisch)» am Ende von Drucken (Taster-Führung + Stopfen, Gehäuse 6.3.5).
 ## «Fertig kaufen» (Besitzer 01.11.2026): ein schmaler Hinweis oben im Fenster (wie MoveEye /build, Teil 639zj; Texte und
 ## Pakete aus ui_gemeinsam.json «fertig»): Paket Basis / Komplett / Autark wählen, «Fertig bestellen (Anfrage)» schliesst
 ## «Bauen» und öffnet die Rückmeldung (feedback.gd open_order) mit Art «Bestellung fertiges Gerät» und dem Paket.
@@ -1199,6 +1200,8 @@ func _page() -> void:
 	if v6 != null and v6.on:                          # mw-werkstatt-v6-beta: the hint, and Teile / Einkauf / Drucken of v6
 		v6.banner(pv)
 		if v6.page(pv, tab):
+			if tab == "drucken":
+				wu.nachruesten(pv)                       # «Nachrüsten (provisorisch)» at the end of Drucken (like MoveEye #wu-nr)
 			return
 	var mo := Button.new()
 	mo.text = "↗ " + T.t("In MoveEye öffnen")
@@ -1388,6 +1391,8 @@ func _page() -> void:
 	else:
 		if mo.get_parent() == null:
 			mo.queue_free()
+	if tab == "drucken":
+		wu.nachruesten(pv)
 	if tab == "drucken" or tab == "einkauf":
 		pv.add_child(UI.heading(T.t("Sicherheit")))
 		for sf in DATA.BAU.get("sicherheit", []):

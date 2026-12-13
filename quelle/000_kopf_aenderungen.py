@@ -657,7 +657,8 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 4.85.0: Bauen: Unterlagen verknüpft – Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen, ×)
-    mit Kasten «Offen»; Software «📘 Einrichtung Raspberry Pi»; Wartung «💾 SSD statt Speicherkarte»
+    mit Kasten «Offen»; Software «📘 Einrichtung Raspberry Pi»; Wartung «💾 SSD statt Speicherkarte»; Drucken «🔧 Nachrüsten
+    (provisorisch)»: Führung + Stopfen für den Taster PSW des X1206 (STL laden, Einbau; Gehäuse 6.3.5)
   * 4.82.0: Flipper Zero Paket 2: Funk-Klingeln (433 / 868 MHz) über den Flipper – anlernen in MoveEye oder am Flipper, je
     Klingel wählbar, wobei sie läutet (ab Werk nur bei Person), «Jetzt läuten»; nur feste Codes, nur in den erlaubten Bändern;
     Flipper-App 0.2.0

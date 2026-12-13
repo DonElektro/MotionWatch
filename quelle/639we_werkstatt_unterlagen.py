@@ -1,13 +1,15 @@
-#@ MoveEye – Teil 639we: Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen / verschieben, × in der gemeinsamen Hülle MWFX), darunter der Hinweis «Offen» (offene Punkte der Verkabelung, 5 Sprachen); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt Speicherkarte» (Dokument lesbar, ×). Daten aus 639ve. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639we: Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen / verschieben, × in der gemeinsamen Hülle MWFX), darunter der Hinweis «Offen» (offene Punkte der Verkabelung, 5 Sprachen); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt Speicherkarte» (Dokument lesbar, ×); Drucken «🔧 Nachrüsten (provisorisch)» (Taster-Führung + Stopfen: STL laden, Material, Druck, Einbau, Vorschau / Skizze). Daten aus 639ve und GEH_BAU «nachruesten». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: gehaeuse, programm
-#@ Einstieg: wu_bild() (/build/unterlagen/<id>.jpg), _639we_routes() (in ROUTE_HOOKS), WU_JS (window.wuOpen / WU_API), wu_selftest;
+#@ Einstieg: wu_bild() (/build/unterlagen/<id>.jpg), wu_datei() (/build/nachruesten/<name>.stl), _639we_routes() (in ROUTE_HOOKS),
+#@   WU_JS (window.wuOpen / WU_API, #wu-nr), wu_selftest;
 #@   Programmtext in der ZIP (WU_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, wu_selftest
 #@ Entscheide: «Zwei Knöpfe oben im Reiter «Verkabeln»»; «MoveEye und Simulator» (gleiches Aussehen); dazu verknüpft «Pin-Belegung +
 #@   Stromlaufplan (Verkabeln)», «Offene Punkte Verkabelung (Hinweis)», «Einrichtung Raspberry Pi (Software)», «SSD statt Speicherkarte
-#@   (Wartung)» (Besitzer, Fragebogen 13.12.2026 12:07–12:12)
+#@   (Wartung)» (Besitzer, Fragebogen 13.12.2026 12:07–12:12); Taster-Teile: «Ich will dieses Teil auch in der Werkstatt verfügbar
+#@   haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye und Simulator» (Besitzer 13.12.2026 12:59–13:04)
 # ----------------------------------------------------------------------------
 # Auftrag «real-werkstatt-unterlagen» (Besitzer 13.12.2026). Schon vorhandene Unterlagen, die noch nicht in der Werkstatt verknüpft
 # waren, kommen in die passenden Reiter von «Bauen» – dasselbe im Simulator (simulator3d/scripts/werkstatt_unterlagen.gd).
@@ -26,12 +28,17 @@
 #     nur auf Deutsch – in den anderen Sprachen steht ein Hinweis darüber.
 #   * «Einrichtung Raspberry Pi» steht im Reiter Software (Wahl des Besitzers «(Software)»; dort stehen schon die Schritte zum
 #     Aufsetzen des Pi), «SSD statt Speicherkarte» in Wartung.
+#   * «Nachrüsten (provisorisch)» (Besitzer 13.12.2026, Gehäuse 6.3.5): eigener Abschnitt #wu-nr am Ende von Drucken (sichtbar mit v6
+#     und 5.4: Klasse g6 + nr6), Daten aus bau.json «nachruesten» (GEH_BAU, 5 Sprachen): Hinweis «wird später fest ins Gehäuse
+#     übernommen», je Teil Name, Masse, Material, Druck und «⬇ STL laden» (/build/nachruesten/<name>.stl aus WU_DATEIEN, 639ve –
+#     der Pi braucht kein Repository), «Dazu braucht es», «Einbau» Schritt für Schritt, Vorschau und Skizze (gleiche Ansicht wie
+#     Pin-Belegung). Keine Geometrie des Gehäuses: kommt später fest hinein (hardware/gehaeuse/Dokumente/Gehaeuse_Nachtraege.md).
 #   * Offline-Datei (werkzeuge/werkstatt_html.py, file://): kein Pi und keine Hülle – die Knöpfe sind dort ausgeblendet, der Kasten
 #     «Offen» bleibt. Desktop-Fenster: «Bauen» öffnet dieselbe Webseite (639w) – nichts Eigenes nötig.
 # Hier (nach 639wd) weil GEH_PAGE, GEH_KEYS (639w / 639wc) und die Daten 639ve vorher kommen.
 # ----------------------------------------------------------------------------
 
-# Programmtext in der ZIP (Muster 639wc / 639wd): ab Zeile 38 steht der Teil in EINEM Literal WU_PY - bauen.py legt es in die
+# Programmtext in der ZIP (Muster 639wc / 639wd): ab Zeile 45 steht der Teil in EINEM Literal WU_PY - bauen.py legt es in die
 # Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei). Keine Start-, Schutz-,
 # Alarm-, Update- oder Reparatur-Funktion: ohne ZIP fehlen die Knöpfe einfach (wie die ganze Seite «Bauen»).
 WU_PY = r'''
@@ -54,6 +61,10 @@ _HX_WU = {
     "Zoom in": ("Vergrössern", "Agrandir", "Ingrandisci", "Engrondir"),
     "Zoom out": ("Verkleinern", "Réduire", "Riduci", "Empitschnir"),
     "Fit": ("Einpassen", "Ajuster", "Adatta", "Adattar"),
+    "Download STL": ("STL laden", "Télécharger le STL", "Scarica STL", "Chargiar STL"),
+    "Dimensions": ("Masse", "Dimensions", "Dimensioni", "Dimensiuns"),
+    "Also needed": ("Dazu braucht es", "Il faut aussi", "Serve anche", "Ultra da quai dovri"),
+    "Fitting": ("Einbau", "Montage", "Montaggio", "Muntadi"),
 }
 hx_register(_HX_WU)
 GEH_KEYS = sorted(set(GEH_KEYS) | set(_HX_WU))           # German texts of the page (I18N.de, 639w geh_page)
@@ -73,7 +84,14 @@ WU_CSS = (".wu-bar{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}.wu-bar
           "#wu-doc{font-size:14px;line-height:1.5;overflow-wrap:anywhere}#wu-doc h2{font-size:18px;margin:4px 0 10px}#wu-doc h3{font-size:15px;margin:16px 0 6px}"
           "#wu-doc pre.cmd{white-space:pre;overflow-x:auto}#wu-doc code{font-size:12px;background:color-mix(in srgb,var(--line) 60%,transparent);"
           "border-radius:4px;padding:0 3px}#wu-doc pre code{background:none}#wu-doc ol,#wu-doc ul{padding-left:22px}#wu-doc li{margin:3px 0}"
-          "#wu-doc table.gb{margin:6px 0}#wu-note{border-left:4px solid var(--acc);padding:4px 10px;margin:0 0 10px;font-size:13px}\n")
+          "#wu-doc table.gb{margin:6px 0}#wu-note{border-left:4px solid var(--acc);padding:4px 10px;margin:0 0 10px;font-size:13px}"
+          "#p-drucken>.g6.nr6{display:block}.nr6[hidden]{display:none!important}#wu-nr{border-left:4px solid #b8860b}"
+          "#wu-nr .nrh{border-left:0;background:color-mix(in srgb,#b8860b 10%,var(--panel));border-radius:8px;padding:8px 10px;margin:6px 0 10px;font-size:13px}"
+          "#wu-nr .nrg{margin:12px 0 4px;font-weight:700;font-size:14px}#wu-nr .nrb{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin:8px 0}"
+          "#wu-nr .nrb img{width:min(260px,100%);border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in}"
+          "#wu-nr ol,#wu-nr ul{padding-left:20px;margin:4px 0}#wu-nr li{margin:3px 0;font-size:13px}#wu-nr a.big{display:inline-block;padding:7px 12px;"
+          "border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}"
+          "#wu-nr .nrd2{display:none;margin-top:4px}@media (max-width:640px){#wu-nr .nrd{display:none}#wu-nr .nrd2{display:block}}\n")
 
 
 def _wu_knopf(i):
@@ -115,6 +133,29 @@ if (window.MW_OFFLINE) document.documentElement.classList.add("wu-off");      //
 (function () { const ul = $("wu-offen-l"); if (!ul) return; ul.textContent = "";
   (WU.offen || []).forEach(o => { const li = document.createElement("li"); li.dataset.id = o.id; li.append(X(o.text));
     const s = document.createElement("small"); s.textContent = X(o.pins); li.appendChild(s); ul.appendChild(li); }); })();
+// «Nachrüsten (provisorisch)» in Drucken (bau.json «nachruesten», GB of 639w)
+(function () { const box = $("wu-nr"), N = (typeof GB !== "undefined" && GB && GB.nachruesten) || null; if (!box || !N) return;
+  const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  box.textContent = ""; box.hidden = false;
+  box.appendChild(E("h2", "", X(N.titel))); box.appendChild(E("div", "nrh", "⚠ " + X(N.hinweis)));
+  (N.gruppen || []).forEach(g => {
+    box.appendChild(E("div", "nrg", X(g.titel))); box.appendChild(E("div", "mut", X(g.text)));
+    const bb = E("div", "nrb noprint");
+    (g.bilder || []).forEach((b, i) => { if (!(WU.bilder || {})[b.id]) return;
+      if (i === 0) { const im = E("img"); im.src = "/build/unterlagen/" + b.id + ".jpg?v=" + String(WU.bilder[b.id].sha256).slice(0, 12); im.alt = X(b.titel);
+        im.loading = "lazy"; im.id = "wu-nr-img"; im.onclick = () => open(b.id); if (!window.MW_OFFLINE) bb.appendChild(im); }
+      const k = E("button", "sec", (b.ic || "") + " " + X(b.titel)); k.type = "button"; k.id = "wu-b-" + b.id; k.dataset.wu = b.id; k.onclick = () => open(b.id);
+      if (!window.MW_OFFLINE) bb.appendChild(k); });
+    if (bb.childNodes.length) box.appendChild(bb);
+    const tb = E("table", "gb"), hr = E("tr"); [tt("Part"), tt("Material"), tt("Printing"), ""].forEach((h, i) => hr.appendChild(E("th", i === 2 ? "nrd" : "", h))); tb.appendChild(hr);
+    (g.teile || []).forEach(p => { const tr = E("tr"), c1 = E("td"); c1.append(E("b", "", X(p.name)), E("div", "mut", X(p.masse) + " · " + (p.stueck || 1) + " ×"), E("div", "mut nrd2", X(p.druck)));
+      const c4 = E("td", "r"); const f = (WU.dateien || {})[p.datei];
+      if (f && !window.MW_OFFLINE) { const a = E("a", "big", "⬇ " + tt("Download STL")); a.href = "/build/nachruesten/" + p.datei; a.setAttribute("download", p.datei); a.dataset.datei = p.datei; c4.appendChild(a); }
+      tr.append(c1, E("td", "q", X(p.material)), E("td", "n nrd", X(p.druck)), c4); tb.appendChild(tr); });
+    box.appendChild(tb);
+    if ((g.material || []).length) { box.appendChild(E("div", "nrg", tt("Also needed"))); const ul = E("ul"); g.material.forEach(m => ul.appendChild(E("li", "", X(m)))); box.appendChild(ul); }
+    if ((g.schritte || []).length) { box.appendChild(E("div", "nrg", tt("Fitting"))); const ol = E("ol"); g.schritte.forEach(s => ol.appendChild(E("li", "", X(s)))); box.appendChild(ol); }
+  }); })();
 let lvl = null, cur = "", Z = {s: 1, x: 0, y: 0, min: 1}, P = new Map(), pin = null, tap = {t: 0, x: 0, y: 0}, moved = 0;
 const meta = id => (WU.bilder || {})[id] || (WU.doks || {})[id] || null;
 function ratio() { const b = (WU.bilder || {})[cur]; return b && b.w ? b.h / b.w : (img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1); }
@@ -173,7 +214,7 @@ function close() {
   if (l) { try { l.close(); } catch (_) {} }
 }
 window.wuOpen = open;
-window.WU_API = {open, close, fit, zoom: f => zoomAt(f, zb.clientWidth / 2, zb.clientHeight / 2), offen: () => (WU.offen || []).map(o => o.id),
+window.WU_API = {open, close, fit, zoom: f => zoomAt(f, zb.clientWidth / 2, zb.clientHeight / 2), offen: () => (WU.offen || []).map(o => o.id), dateien: () => Object.keys(WU.dateien || {}),
   state: () => ({cur, s: Z.s, x: Z.x, y: Z.y, min: Z.min, loaded: !!(img.complete && img.naturalWidth), nat: [img.naturalWidth, img.naturalHeight],
                  shell: !!lvl, doc: cur && !doc.hidden ? doc.textContent.length : 0})};
 })();
@@ -183,13 +224,15 @@ window.WU_API = {open, close, fit, zoom: f => zoomAt(f, zb.clientWidth / 2, zb.c
 def _wu_data():
     """the data of the page script: titles, symbols, sizes, open points (WU_DATEN meta) and the documents (WU_DATEN doks, HTML)"""
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return J({"bilder": WU_DATEN["meta"]["bilder"], "doks": WU_DATEN["meta"]["doks"], "offen": WU_DATEN["meta"]["offen"], "html": WU_DATEN["doks"]})
+    return J({"bilder": WU_DATEN["meta"]["bilder"], "doks": WU_DATEN["meta"]["doks"], "offen": WU_DATEN["meta"]["offen"], "html": WU_DATEN["doks"],
+              "dateien": WU_DATEN["meta"].get("dateien", {})})
 
 
 if "#wu-view" not in GEH_PAGE:
     for _a, _b in (('<h2 data-i18n="Wiring">Wiring</h2>', _wu_bar("verkabeln") + WU_OFFEN_HTML),
                    ('<h2 data-i18n="Software">Software</h2>', _wu_bar("software")),
-                   ('<h2 data-i18n="What wears out and when to check">What wears out and when to check</h2>', _wu_bar("wartung"))):
+                   ('<h2 data-i18n="What wears out and when to check">What wears out and when to check</h2>', _wu_bar("wartung")),
+                   ('<div class="gc trs" id="g-trans" hidden></div>', '<div class="gc g6 nr6" id="wu-nr" hidden></div>')):
         if _a in GEH_PAGE:
             GEH_PAGE = GEH_PAGE.replace(_a, _a + _b, 1)
     GEH_PAGE = GEH_PAGE.replace("</style></head>", WU_CSS + "</style></head>", 1)
@@ -207,8 +250,24 @@ def wu_bild(i):
     return b if len(b) == e[1] else None
 
 
-def _639we_routes(app, reply, body):                      # + 639we: the pictures of «Bauen» → Verkabeln
+def wu_datei(name):
+    """the bytes of an STL of «Nachrüsten» (639ve WU_DATEIEN; None = unknown name or no data zip)"""
+    import base64
+    e = WU_DATEIEN.get(name) if isinstance(WU_DATEIEN, dict) else None
+    if not e or len(e) < 3 or not e[2]:
+        return None
+    b = base64.b64decode(e[2])
+    return b if len(b) == e[1] else None
+
+
+def _639we_routes(app, reply, body):                      # + 639we: the pictures of «Bauen» → Verkabeln, the STL of «Nachrüsten»
     from flask import Response
+
+    @app.route("/build/nachruesten/<name>")
+    def wu_datei_(name):
+        b_ = wu_datei(name) if re.fullmatch(r"[A-Za-z0-9_]{1,40}\.stl", name or "") else None
+        return Response(b_, mimetype="model/stl", headers={"Content-Disposition": 'attachment; filename="MoveEye_Nachruesten_%s"' % name,
+                                                           "Cache-Control": "private, max-age=86400"}) if b_ else Response("no", 404)
 
     @app.route("/build/unterlagen/<name>.jpg")
     def wu_bild_(name):
@@ -223,19 +282,24 @@ ROUTE_HOOKS.append(_639we_routes)                         # Phase 2 (P8a): the w
 _HELP_WU = {
     "de": "<b>Unterlagen:</b> in Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, mit zwei Fingern zoomen, "
           "ziehen = verschieben, × schliesst), darunter «Offen» mit den noch ungeklärten Punkten; in Software «📘 Einrichtung Raspberry Pi», "
-          "in Wartung «💾 SSD statt Speicherkarte».",
+          "in Wartung «💾 SSD statt Speicherkarte». In Drucken «🔧 Nachrüsten (provisorisch)»: Führung und Stopfen für den Taster PSW des "
+          "X1206 (STL laden, Einbau Schritt für Schritt) – wird später fest ins Gehäuse übernommen.",
     "en": "<b>Documents:</b> in Wiring at the top «📌 Pin assignment (Pi 5)» and «⚡ Circuit diagram» (large picture, zoom with two fingers, "
           "drag = move, × closes), below «Still open» with the points not yet clarified; in Software «📘 Setting up the Raspberry Pi», "
-          "in Maintenance «💾 SSD instead of memory card» (documents in German).",
+          "in Maintenance «💾 SSD instead of memory card» (documents in German). In Printing «🔧 Retrofit (provisional)»: guide and plug for "
+          "the PSW button of the X1206 (download STL, fitting step by step) – will later be built firmly into the case.",
     "fr": "<b>Documents :</b> dans Câblage en haut «📌 Brochage (Pi 5)» et «⚡ Schéma électrique» (grande image, zoom à deux doigts, "
           "glisser = déplacer, × ferme), dessous «En suspens» avec les points pas encore clarifiés ; dans Logiciel «📘 Installation du "
-          "Raspberry Pi», dans Entretien «💾 SSD au lieu de la carte mémoire» (documents en allemand).",
+          "Raspberry Pi», dans Entretien «💾 SSD au lieu de la carte mémoire» (documents en allemand). Dans Impression «🔧 Équipement ultérieur "
+          "(provisoire)» : guide et bouchon pour le bouton PSW du X1206 (télécharger le STL, montage étape par étape) – sera intégré plus tard au boîtier.",
     "it": "<b>Documenti:</b> in Cablaggio in alto «📌 Piedinatura (Pi 5)» e «⚡ Schema elettrico» (immagine grande, zoom con due dita, "
           "trascina = sposta, × chiude), sotto «In sospeso» con i punti non ancora chiariti; in Software «📘 Configurazione del Raspberry Pi», "
-          "in Manutenzione «💾 SSD invece della scheda di memoria» (documenti in tedesco).",
+          "in Manutenzione «💾 SSD invece della scheda di memoria» (documenti in tedesco). In Stampa «🔧 Aggiunte successive (provvisorie)»: guida e "
+          "tappo per il pulsante PSW dell'X1206 (scarica STL, montaggio passo per passo) – sarà integrato più tardi nella custodia.",
     "rm": "<b>Documents:</b> en Cablar survart «📌 Occupaziun dals pins (Pi 5)» e «⚡ Schema electric» (maletg grond, zoom cun dus dets, "
           "trair = spustar, × serra), sutvart «Anc avert» cun ils puncts anc betg sclerids; en Software «📘 Installaziun dal Raspberry Pi», "
-          "en Mantegniment «💾 SSD empè da la carta da memoria» (documents per tudestg).",
+          "en Mantegniment «💾 SSD empè da la carta da memoria» (documents per tudestg). En Stampar «🔧 Equipar suenter (provisoric)»: guida e "
+          "zaffer per il buttun PSW dal X1206 (chargiar STL, muntadi pass per pass) – vegn pli tard integrà fix en la chascha.",
 }
 
 
@@ -272,6 +336,15 @@ def wu_selftest():
     assert html.index('id="p-software"') < html.index('id="wu-b-einrichtung"') < html.index('id="p-inbetrieb"'), "Software: Einrichtung"
     assert html.index('id="p-wartung"') < html.index('id="wu-b-ssd"'), "Wartung: SSD"
     assert "/*WUDATA*/" not in html, "placeholder"
+    N = GEH_BAU.get("nachruesten") or {}
+    assert N and 'id="wu-nr"' in html and html.index('id="p-drucken"') < html.index('id="wu-nr"') < html.index('id="p-montage"'), "Drucken: «Nachrüsten»"
+    for g_ in N.get("gruppen", []):
+        for p_ in g_.get("teile", []):
+            b_ = wu_datei(p_["datei"])
+            assert b_ and hashlib.sha256(b_).hexdigest() == WU_DATEN["meta"]["dateien"][p_["datei"]]["sha256"], ("STL", p_["datei"])
+            assert all(str(p_.get(k_) if isinstance(p_.get(k_), str) else (p_.get(k_) or {}).get(L_, "")).strip()
+                       for k_ in ("name", "masse", "material", "druck") for L_ in ("de", "en", "fr", "it", "rm")), ("5 languages", p_["id"])   # (a plain text = the same in every language, e.g. «PETG»)
+        assert all(b_["id"] in WU_BILDER for b_ in g_.get("bilder", [])), "pictures of «Nachrüsten»"
     assert 'id="case-wu"' in HELP_PAGE and all('id="case-wu"' in HELP_X.get(L_, 'id="case-wu"') for L_ in ("fr", "it", "rm")), "manual"
     src = os.path.dirname(os.path.abspath(__file__))
     if os.path.isfile(os.path.join(src, "werkzeuge", "werkstatt_unterlagen.py")):   # in the repository: 639ve = the sources (warning only)
@@ -279,9 +352,9 @@ def wu_selftest():
         r = subprocess.run([sys.executable, os.path.join(src, "werkzeuge", "werkstatt_unterlagen.py"), "--pruefen"], capture_output=True, text=True, cwd=src)
         if r.returncode != 0:
             return "WARNING – Build documents: 639ve does not fit the sources – werkzeuge/werkstatt_unterlagen.py (comes with the next MoveEye release)"
-    return "Build: documents (%d pictures, %d documents, %d open points of the wiring)" % (len(WU_BILDER), len(WU_DATEN["doks"]), len(WU_DATEN["meta"]["offen"]))
+    return "Build: documents (%d pictures, %d documents, %d open points of the wiring, %d STL to retrofit)" % (len(WU_BILDER), len(WU_DATEN["doks"]), len(WU_DATEN["meta"]["offen"]), len(WU_DATEIEN))
 
 
-SELFTEST_EXTRA.append(("Build: documents (pin assignment, circuit diagram, setup, SSD)", wu_selftest))
+SELFTEST_EXTRA.append(("Build: documents (pin assignment, circuit diagram, setup, SSD, retrofit)", wu_selftest))
 '''
-zd_exec(WU_PY and "\n" * 36 + WU_PY, "639we_werkstatt_unterlagen.py")   # the first line of WU_PY = line 38: the line numbers are those of this file
+zd_exec(WU_PY and "\n" * 43 + WU_PY, "639we_werkstatt_unterlagen.py")   # the first line of WU_PY = line 45: the line numbers are those of this file

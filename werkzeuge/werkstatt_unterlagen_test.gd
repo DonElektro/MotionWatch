@@ -5,7 +5,9 @@ extends SceneTree
 ## unterlagen.json + die zwei JPG (Bild lädt, 795 × 1560 / 823 × 1177), Verkabeln: Knöpfe «📌 Pin-Belegung (Pi 5)» und
 ## «⚡ Stromlaufplan» oben (vor dem Kasten «Offen» und dem Plan), Kasten mit zwei Punkten; Knopf = Ansicht mit Titel und ✕,
 ## zoomen / Einpassen / verschieben, ✕ schliesst; Software → Einrichtung, Wartung → SSD (Text da); Esc schliesst zuerst die
-## Ansicht; Französisch (Knopf, Hinweis «nur auf Deutsch»); Texte in 5 Sprachen.
+## Ansicht; Französisch (Knopf, Hinweis «nur auf Deutsch»); Texte in 5 Sprachen. Drucken: «🔧 Nachrüsten (provisorisch)» (Taster-
+## Führung + Stopfen, Gehäuse 6.3.5; Besitzer: «Drucken: als «Nachrüsten (provisorisch)»») mit v6 und 5.4, beide STL speichern
+## (Grösse stimmt), Skizze öffnet, Französisch.
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/werkstatt_unterlagen_test.gd"   (absoluter Pfad nötig)
 ## Ende: «Werkstatt-Unterlagen-Test OK» oder «SCRIPT ERROR: Werkstatt-Unterlagen-Test: …» (Exit-Code 0 / 1).
 
@@ -162,9 +164,29 @@ func _test() -> void:
 	W.set_tab("verkabeln")
 	eq("Französisch: «Offen»", (U._ui["offen_titel"] as Label).text, "⚠ En suspens")
 	T.set_lang("de")
+	# «Nachrüsten (provisorisch)» in Drucken (Besitzer 13.12.2026: «Ich will dieses Teil auch in der Werkstatt verfügbar haben»)
+	W.set_tab("drucken")
+	var ni: Dictionary = U.info()
+	yes("Drucken: Abschnitt «Nachrüsten» da", ni["nr"])
+	eq("Drucken: Titel", ni["nr_titel"], "🔧 Nachrüsten (provisorisch)")
+	eq("Drucken: zwei STL zum Speichern", ni["nr_stl"], 2)
+	for fn in ["Taster_Fuehrung.stl", "Taster_Stopfen.stl"]:
+		var sp: String = U.save_stl(fn)
+		yes("STL %s gespeichert" % fn, sp != "" and FileAccess.get_file_as_bytes(sp).size() == int(D["dateien"][fn]["groesse"]))
+	yes("Skizze öffnet in der Ansicht", U.open("taster_skizze") and U.info()["tex"] == [int(D["bilder"]["taster_skizze"]["w"]), int(D["bilder"]["taster_skizze"]["h"])])
+	U.close()
+	W.set_case("v5")
+	W.set_tab("drucken")
+	yes("Drucken (5.4 = %s): Abschnitt «Nachrüsten» auch da" % str(not W.v6.on), U.info()["nr"])
+	W.set_case("v6")
+	T.set_lang("fr")
+	W.set_tab("drucken")
+	eq("Französisch: Titel «Nachrüsten»", U.info()["nr_titel"], "🔧 Équipement ultérieur (provisoire)")
+	T.set_lang("de")
 	var tj = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/texte.json"))
 	for k in ["Offen", "Noch nicht geklärt – vor dem Löten prüfen:", "Dieses Dokument gibt es nur auf Deutsch.", "Einpassen", "Vergrössern",
-			"Verkleinern", "Ziehen = verschieben · zwei Finger / Rad = zoomen · Doppeltipp = Zoom"]:
+			"Verkleinern", "Ziehen = verschieben · zwei Finger / Rad = zoomen · Doppeltipp = Zoom", "STL speichern", "Dazu braucht es", "Einbau",
+			"Gespeichert: %s", "🔧 Nachrüsten (provisorisch)", "Führung für Taster PSW", "Stopfen mit Lasche (fürs Loch Ø 3)"]:
 		for L in ["en", "fr", "it", "rm"]:
 			yes("Text «%s» %s" % [k, L], tj.has(k) and str((tj[k] as Dictionary).get(L, "")) != "")
 	for o in D["offen"]:

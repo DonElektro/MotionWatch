@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1898 Zeilen
+### `000_kopf_aenderungen.py` · 1899 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2695,9 +2695,9 @@ Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py`
 
-### `639ve_daten_unterlagen.py` · 26 Zeilen
-Daten «Unterlagen» der Werkstatt «Bauen» (639we): Pin-Belegung und Stromlaufplan (JPG, base64), die Dokumente «Einrichtung Raspberry Pi» und «SSD statt Speicherkarte» (HTML) und die offenen Punkte der Verkabelung (5 Sprachen). Erzeugt von werkzeuge/werkstatt_unterlagen.py (auch bei jedem Bau von werkzeuge/bauen.py) – NICHT VON HAND ÄNDERN.
-- Einstieg (Kopf): WU_DATEN {meta, doks}, WU_BILDER (gelesen von 639we)
+### `639ve_daten_unterlagen.py` · 32 Zeilen
+Daten «Unterlagen» der Werkstatt «Bauen» (639we): Pin-Belegung und Stromlaufplan (JPG, base64), die Dokumente «Einrichtung Raspberry Pi» und «SSD statt Speicherkarte» (HTML) und die offenen Punkte der Verkabelung (5 Sprachen) und die Teile von «Nachrüsten (provisorisch)» (STL, Vorschau, Skizze). Erzeugt von werkzeuge/werkstatt_unterlagen.py (auch bei jedem Bau von werkzeuge/bauen.py) – NICHT VON…
+- Einstieg (Kopf): WU_DATEN {meta, doks}, WU_BILDER, WU_DATEIEN (gelesen von 639we)
 - Entscheide (Kopf): «Zwei Knöpfe oben im Reiter «Verkabeln»», «MoveEye und Simulator», Unterlagen verknüpfen (Besitzer 13.12.2026)
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_unterlagen_test.py`
@@ -2746,12 +2746,12 @@ Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standa
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_mehrfach_test.gd`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh6_selftest`
 
-### `639we_werkstatt_unterlagen.py` · 287 Zeilen
-Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen / verschieben, × in der gemeinsamen Hülle MWFX), darunter der Hinweis «Offen» (offene Punkte der Verkabelung, 5 Sprachen); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt Speicherkarte» (Dokument lesbar, ×). Daten aus 639ve.
-- Einstieg (Kopf): wu_bild() (/build/unterlagen/<id>.jpg), _639we_routes() (in ROUTE_HOOKS), WU_JS (window.wuOpen / WU_API), wu_selftest; Programmtext in der ZIP (WU_PY, zd_exec)
-- Entscheide (Kopf): «Zwei Knöpfe oben im Reiter «Verkabeln»»; «MoveEye und Simulator» (gleiches Aussehen); dazu verknüpft «Pin-Belegung + Stromlaufplan (Verkabeln)», «Offene Punkte Verkabelung (Hinweis)», «Einrichtung Raspberry Pi (Software)», «SSD statt Speicherkarte (Wartung)» (Besitzer, Fragebogen 13.12.2026 12:07–12:12)
-- Funktionen: `_wu_knopf`, `_wu_bar`, `_wu_data`, `wu_bild`, `_639we_routes`, `_help_wu`, `wu_selftest`
-- Routen: `/build/unterlagen/<name>.jpg`
+### `639we_werkstatt_unterlagen.py` · 360 Zeilen
+Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen / verschieben, × in der gemeinsamen Hülle MWFX), darunter der Hinweis «Offen» (offene Punkte der Verkabelung, 5 Sprachen); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt Speicherkarte» (Dokument lesbar, ×); Drucken «🔧 Nachrüsten (provisorisc…
+- Einstieg (Kopf): wu_bild() (/build/unterlagen/<id>.jpg), wu_datei() (/build/nachruesten/<name>.stl), _639we_routes() (in ROUTE_HOOKS), WU_JS (window.wuOpen / WU_API, #wu-nr), wu_selftest; Programmtext in der ZIP (WU_PY, zd_exec)
+- Entscheide (Kopf): «Zwei Knöpfe oben im Reiter «Verkabeln»»; «MoveEye und Simulator» (gleiches Aussehen); dazu verknüpft «Pin-Belegung + Stromlaufplan (Verkabeln)», «Offene Punkte Verkabelung (Hinweis)», «Einrichtung Raspberry Pi (Software)», «SSD statt Speicherkarte (Wartung)» (Besitzer, Fragebogen 13.12.2026 12:07–12:12); Taster-Teile: «Ich will dieses Teil auch in der Werkstatt verfügbar haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye und Simulator» (Besitzer 13.12.2026 12:59–13:04)
+- Funktionen: `_wu_knopf`, `_wu_bar`, `_wu_data`, `wu_bild`, `wu_datei`, `_639we_routes`, `_help_wu`, `wu_selftest`
+- Routen: `/build/nachruesten/<name>`, `/build/unterlagen/<name>.jpg`
 - trägt ein: `ROUTE_HOOKS` ← `_639we_routes`
 - nutzt: 639w_gehaeuse (geh_page)
 - Themen (CI): gehaeuse, programm

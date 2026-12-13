@@ -24,7 +24,13 @@
   `python3 Dokumente/Verkabelung/pinout_pi5.py` und `…/stromlaufplan.py` (Daten wie `bau.json` → `verkabelung`).
 - **Zusatztasten 1–4** (ab MoveEye 4.79.0, Gehäuse 6.3.3): GPIO 25 / 20 / 21 / 19 (Pin 22 / 38 / 40 / 35) je gegen GND (z. B. Pin 39), interner Pull-up; 1×4-Folientastatur: gemeinsame Leitung an GND (`bau.json` → `verkabelung` «zusatztasten»).
 - **OFFEN:** Wert der Lampen-Vorwiderstände (je nach LED) · Belegung des 10-poligen Wärmebild-Kabels (nicht am Modul geprüft).
-- In der Werkstatt von MoveEye / Simulator erst mit einem späteren Release.
+- In der Werkstatt von MoveEye / Simulator (ab MoveEye 4.85.0 · Sim 3.98.0): «Bauen» → Verkabeln, Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan», darunter «Offen».
+
+## Nachrüsten (provisorisch) und Nachträge (Gehäuse 6.3.5, 13.12.2026)
+
+- **Taster PSW von aussen drücken:** Führung + Stopfen zum Nachrüsten – [Dokumente/Nachruesten/](Dokumente/Nachruesten/LIESMICH.md)
+  (STL, Vorschau, Skizze, Einbau); in der Werkstatt unter Drucken → «🔧 Nachrüsten (provisorisch)». Wird später fest ins Gehäuse übernommen.
+- **Gesammelte Nachträge** für eine spätere Gehäuse-Version (gesammelt, nicht umgesetzt): [Dokumente/Gehaeuse_Nachtraege.md](Dokumente/Gehaeuse_Nachtraege.md)
 
 ## Transport-Haube v6 (Gehäuse 6.2.0, 09.12.2026) – Nicht getestet
 

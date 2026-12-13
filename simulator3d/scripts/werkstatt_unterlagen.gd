@@ -7,6 +7,10 @@ extends RefCounted
 ## Daten: res://inhalte/gehaeuse/unterlagen.json + unterlagen_pinout.jpg / unterlagen_strom.jpg (importer «keep», roh gelesen),
 ## erzeugt von werkzeuge/werkstatt_unterlagen.py aus hardware/gehaeuse/Dokumente/Verkabelung, docs/ und bau.json – dieselben
 ## Daten wie MoveEye 639ve. Titel und offene Punkte in 5 Sprachen aus der Datei; die Dokumente gibt es nur auf Deutsch (Hinweis).
+## Drucken: «🔧 Nachrüsten (provisorisch)» (Besitzer 13.12.2026 «Ich will dieses Teil auch in der Werkstatt verfügbar haben», Gehäuse
+## 6.3.5): Taster-Führung und Stopfen für den Taster PSW des X1206 – Hinweis, Vorschau / Skizze (gleiche Ansicht), je Teil Masse,
+## Material, Druck und «STL speichern» (nach user://MoveEye_Druck/, Ordner wird geöffnet), «Dazu braucht es», «Einbau». Texte aus
+## werkstatt_daten.gd BAU «nachruesten» (bau.json, T.t übersetzt), Dateien aus unterlagen.json «dateien» (nachruesten_*.stl).
 ## Ansicht: ein Fenster über «Bauen» (Symbol + Titel oben links, ✕ oben rechts) wie die Unterseiten-Hülle von MoveEye; Esc schliesst
 ## zuerst die Ansicht (werkstatt.gd). Tests: werkzeuge/werkstatt_unterlagen_test.gd.
 
@@ -24,6 +28,8 @@ var _tex := {}                      # id -> ImageTexture (loaded once)
 var Z := {"s": 1.0, "x": 0.0, "y": 0.0, "min": 1.0}
 var _drag := false
 var _last := Vector2.ZERO
+var last_saved := ""                # tests: the STL saved last (absolute path)
+const DATA = preload("res://scripts/werkstatt_daten.gd")
 
 
 func _init(werkstatt) -> void:
@@ -108,6 +114,91 @@ func buttons(pv: VBoxContainer, tab: String) -> void:
 			s.add_theme_font_size_override("font_size", 12)
 			n += 1
 		_ui["offen_n"] = n
+
+
+func nachruesten(pv: VBoxContainer) -> void:
+	"""«🔧 Nachrüsten (provisorisch)» at the end of Drucken (the same content as MoveEye #wu-nr)"""
+	var N: Dictionary = DATA.BAU.get("nachruesten", {})
+	if N.is_empty():
+		return
+	var pc := PanelContainer.new()
+	var sb := UI.box(UI.FIELD, Color("#b8860b"), 10, 10, 0)
+	sb.border_width_left = 4
+	pc.add_theme_stylebox_override("panel", sb)
+	pv.add_child(pc)
+	_ui["nr"] = pc
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	pc.add_child(v)
+	var ht: Label = w._lbl(v, T.t(str(N.get("titel", ""))), UI.TXT, true)
+	_ui["nr_titel"] = ht
+	w._lbl(v, "⚠ " + T.t(str(N.get("hinweis", ""))), Color("#d9a520"))
+	var dat: Dictionary = D.get("dateien", {})
+	var n_btn := 0
+	for g in N.get("gruppen", []):
+		w._lbl(v, T.t(str(g.get("titel", ""))), UI.TXT, true)
+		w._lbl(v, T.t(str(g.get("text", ""))), UI.MUT)
+		var br := HFlowContainer.new()
+		br.add_theme_constant_override("h_separation", 8)
+		v.add_child(br)
+		for b in g.get("bilder", []):
+			var bid := str(b.get("id", ""))
+			if not (D.get("bilder", {}) as Dictionary).has(bid):
+				continue
+			var bb := Button.new()
+			bb.text = str(b.get("ic", "")) + " " + T.t(str(b.get("titel", "")))
+			bb.pressed.connect(func(): open(bid))
+			br.add_child(bb)
+			_ui["btn_" + bid] = bb
+		for p in g.get("teile", []):
+			var c: VBoxContainer = w._card(v)
+			w._lbl(c, "%s  × %d" % [T.t(str(p.get("name", ""))), int(p.get("stueck", 1))], UI.TXT, true)
+			w._lbl(c, T.t(str(p.get("masse", ""))), UI.MUT)
+			w._lbl(c, T.t("Material") + ": " + T.t(str(p.get("material", ""))) + "  ·  " + T.t(str(p.get("druck", ""))), UI.MUT)
+			var fn := str(p.get("datei", ""))
+			if dat.has(fn):
+				var sv := Button.new()
+				sv.text = "⬇ " + T.t("STL speichern")
+				sv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+				UI.primary(sv)
+				sv.pressed.connect(func(): save_stl(fn, true))
+				c.add_child(sv)
+				_ui["stl_" + fn] = sv
+				n_btn += 1
+		if not (g.get("material", []) as Array).is_empty():
+			w._lbl(v, T.t("Dazu braucht es"), UI.TXT, true)
+			for m in g["material"]:
+				w._lbl(v, "•  " + T.t(str(m)))
+		if not (g.get("schritte", []) as Array).is_empty():
+			w._lbl(v, T.t("Einbau"), UI.TXT, true)
+			var i := 0
+			for s in g["schritte"]:
+				i += 1
+				w._lbl(v, "%d.  %s" % [i, T.t(str(s))])
+	_ui["nr_stl"] = n_btn
+
+
+func save_stl(name: String, show := false) -> String:
+	"""an STL of «Nachrüsten» into user://MoveEye_Druck/ (the folder opens with show); returns the path or an empty text"""
+	var e: Dictionary = D.get("dateien", {}).get(name, {})
+	if e.is_empty():
+		return ""
+	var b := FileAccess.get_file_as_bytes(ORDNER + str(e.get("datei", "")))
+	if b.size() != int(e.get("groesse", -1)):
+		return ""
+	DirAccess.make_dir_recursive_absolute("user://MoveEye_Druck")
+	var p := "user://MoveEye_Druck/MoveEye_Nachruesten_" + name
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	if f == null:
+		return ""
+	f.store_buffer(b)
+	f = null
+	last_saved = ProjectSettings.globalize_path(p)
+	if show:
+		if w.mehr != null and w.mehr.has_method("toast"):
+			w.mehr.toast(T.t("Gespeichert: %s") % last_saved)
+		OS.shell_open(ProjectSettings.globalize_path("user://MoveEye_Druck"))
+	return last_saved
 
 
 func texture(id: String) -> ImageTexture:
@@ -339,4 +430,6 @@ func info() -> Dictionary:
 			"doc": str((_ui["doc"] as RichTextLabel).get_parsed_text()).length() if _ui.has("doc") and is_instance_valid(_ui["doc"]) else 0,
 			"note": _ui.has("note") and is_instance_valid(_ui["note"]),
 			"buttons": _ui.keys().filter(func(k): return str(k).begins_with("btn_") and is_instance_valid(_ui[k])).map(func(k): return str(k).substr(4)),
-			"offen": int(_ui.get("offen_n", 0)) if _ui.has("offen") and is_instance_valid(_ui["offen"]) else 0}
+			"offen": int(_ui.get("offen_n", 0)) if _ui.has("offen") and is_instance_valid(_ui["offen"]) else 0,
+			"nr": _ui.has("nr") and is_instance_valid(_ui["nr"]), "nr_stl": int(_ui.get("nr_stl", 0)),
+			"nr_titel": str((_ui["nr_titel"] as Label).text) if _ui.has("nr_titel") and is_instance_valid(_ui["nr_titel"]) else "", "saved": last_saved}

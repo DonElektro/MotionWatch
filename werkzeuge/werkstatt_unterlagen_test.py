@@ -3,7 +3,8 @@
 
 Entscheide des Besitzers (wörtlich): «Zwei Knöpfe oben im Reiter «Verkabeln»», «MoveEye und Simulator», «Helfer, bei grünem CI
 selbst»; dazu verknüpft: «Pin-Belegung + Stromlaufplan (Verkabeln)», «Offene Punkte Verkabelung (Hinweis)», «Einrichtung Raspberry
-Pi (Software)», «SSD statt Speicherkarte (Wartung)».
+Pi (Software)», «SSD statt Speicherkarte (Wartung)». Zusatz (13.12.2026 12:59–13:04): «Ich will dieses Teil auch in der Werkstatt
+verfügbar haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye und Simulator».
 
   python3 werkzeuge/werkstatt_unterlagen_test.py [--datei X.py] [--bilder ORDNER] [--ohne-browser]
 
@@ -15,6 +16,9 @@ B) Browser (Playwright, Handy 390 × 844 DPR 2 und PC 1280 × 800): Verkabeln �
    verschieben (ziehen), × schliesst; Stromlaufplan ebenso; Software → «Einrichtung Raspberry Pi», Wartung → «SSD statt
    Speicherkarte» (Text da, × schliesst); Handy: auch aus Mehr im Fenster (eine Ebene, × = zurück zu «Bauen»); PC: fr / it / rm / en
    (Knöpfe, «Offen», Hinweis «nur auf Deutsch»); keine JS-Fehler. Bilder (JPG) nach --bilder.
+C) Drucken «🔧 Nachrüsten (provisorisch)» (Gehäuse 6.3.5): /build/nachruesten/Taster_Fuehrung.stl / Taster_Stopfen.stl = Bytes der
+   Quelle (Download), Abschnitt sichtbar (Titel, Hinweis «später fest ins Gehäuse», 2 × «⬇ STL laden», Einbau 7 Schritte), Vorschau /
+   Skizze in der Ansicht, Französisch.
 Simulator: werkzeuge/werkstatt_unterlagen_test.gd (Job «Simulator · …»).
 """
 import argparse
@@ -41,6 +45,7 @@ TITEL = {"pinout": {"de": "Pin-Belegung (Pi 5)", "fr": "Brochage (Pi 5)", "it": 
                          "rm": "Installaziun dal Raspberry Pi", "en": "Setting up the Raspberry Pi"},
          "ssd": {"de": "SSD statt Speicherkarte", "fr": "SSD au lieu de la carte mémoire", "it": "SSD invece della scheda di memoria",
                  "rm": "SSD empè da la carta da memoria", "en": "SSD instead of memory card"}}
+NR = os.path.join(REPO, "hardware", "gehaeuse", "Dokumente", "Nachruesten")
 OFFEN = {"de": "Offen", "fr": "En suspens", "it": "In sospeso", "rm": "Anc avert", "en": "Still open"}
 
 
@@ -101,6 +106,13 @@ def main():
             rr = c.get("/build/unterlagen/%s.jpg" % bid, headers=hd)
             ok(rr.status_code == 200 and rr.mimetype == "image/jpeg" and hashlib.sha256(rr.data).hexdigest() == hashlib.sha256(open(os.path.join(VERK, src), "rb").read()).hexdigest(),
                "/build/unterlagen/%s.jpg = Bytes der Quelle (JPG)" % bid)
+        for fn in ("Taster_Fuehrung.stl", "Taster_Stopfen.stl"):
+            rr = c.get("/build/nachruesten/" + fn, headers=hd)
+            ok(rr.status_code == 200 and rr.data == open(os.path.join(NR, fn), "rb").read() and "attachment" in rr.headers.get("Content-Disposition", ""),
+               "/build/nachruesten/%s = Bytes der Quelle (Download)" % fn)
+        ok(c.get("/build/nachruesten/nix.stl", headers=hd).status_code == 404 and c.get("/build/nachruesten/..%2Fbau.json", headers=hd).status_code == 404,
+           "Nachrüsten: unbekannte Datei / Pfad-Trick = 404")
+        ok(html.index('id="p-drucken"') < html.index('id="wu-nr"') < html.index('id="p-montage"'), "Drucken: Abschnitt «Nachrüsten» (#wu-nr)")
         ok(c.get("/build/unterlagen/nix.jpg", headers=hd).status_code == 404 and c.get("/build/unterlagen/..%2Fx.jpg", headers=hd).status_code == 404,
            "unbekanntes Bild / Pfad-Trick = 404")
         if not a.ohne_browser:
@@ -187,6 +199,34 @@ def dok_pruefen(pg, ok, name, did, reiter, a, lang="de"):
     ok(pg.locator("#p-" + reiter).is_visible(), name + ": × schliesst – zurück in " + reiter)
 
 
+def nr_pruefen(pg, ok, name, a, base):
+    tab(pg, "drucken")
+    box = pg.locator("#wu-nr")
+    ok(box.is_visible() and box.locator("h2").inner_text().strip() == "🔧 Nachrüsten (provisorisch)", name + ": Drucken – Abschnitt «🔧 Nachrüsten (provisorisch)» sichtbar")
+    ok("später fest ins Gehäuse" in box.locator(".nrh").inner_text(), name + ": Hinweis «wird später fest ins Gehäuse übernommen»")
+    li = box.locator("a.big")
+    ok(li.count() == 2 and all(li.nth(i).inner_text().strip() == "⬇ STL laden" for i in range(2)), name + ": zwei Knöpfe «⬇ STL laden»")
+    ok(box.locator("ol li").count() == 7 and "Zahnstocher" in box.locator("ol").inner_text(), name + ": Einbau in 7 Schritten")
+    with pg.expect_download(timeout=15000) as dl:
+        li.first.click()
+    d = dl.value
+    ok(d.suggested_filename.endswith("Taster_Fuehrung.stl") and open(d.path(), "rb").read() == open(os.path.join(NR, "Taster_Fuehrung.stl"), "rb").read(),
+       name + ": Download Führung = STL der Quelle (%s)" % d.suggested_filename)
+    pg.evaluate("() => window.scrollTo(0, document.getElementById('wu-nr').getBoundingClientRect().top + scrollY - 70)")
+    shot(pg, a, name + "_drucken_nachruesten")
+    pg.click("#wu-nr-img")
+    pg.wait_for_function("() => WU_API.state().loaded && WU_API.state().cur === 'taster_vorschau'", timeout=15000)
+    ok(bar_title(pg) == "Vorschau der Teile", name + ": Vorschau in der Ansicht")
+    pg.click(".fx-win .fx-x")
+    pg.wait_for_function("() => !document.querySelector('.fx-win')", timeout=5000)
+    pg.click("#wu-b-taster_skizze")
+    pg.wait_for_function("() => WU_API.state().loaded && WU_API.state().cur === 'taster_skizze'", timeout=15000)
+    ok(bar_title(pg) == "Skizze (Schnitt, Masse vorläufig)", name + ": Skizze in der Ansicht")
+    shot(pg, a, name + "_skizze")
+    pg.click(".fx-win .fx-x")
+    pg.wait_for_function("() => !document.querySelector('.fx-win') && document.getElementById('p-drucken').classList.contains('on')", timeout=5000)
+
+
 def browser(ws, a, ok):
     from werkzeug.serving import make_server
     httpd = make_server("127.0.0.1", 0, ws.app, threaded=True)
@@ -200,7 +240,7 @@ def browser(ws, a, ok):
             br = pw.chromium.launch(args=["--no-proxy-server", "--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
             for name, kw in (("handy", dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2)),
                              ("pc", dict(viewport={"width": 1280, "height": 800}))):
-                ctx = br.new_context(http_credentials={"username": "admin", "password": PW}, **kw)
+                ctx = br.new_context(http_credentials={"username": "admin", "password": PW}, accept_downloads=True, **kw)
                 ctx.add_init_script("try { localStorage.setItem('mw-lang', 'de'); localStorage.setItem('mw-sheet', 'full'); } catch (e) {}")
                 pg = ctx.new_page()
                 fe = []
@@ -227,6 +267,7 @@ def browser(ws, a, ok):
                     bild_pruefen(pg, ok, name, bid, a, name == "pc")
                 dok_pruefen(pg, ok, name, "einrichtung", "software", a)
                 dok_pruefen(pg, ok, name, "ssd", "wartung", a)
+                nr_pruefen(pg, ok, name, a, base)
                 if name == "handy":                       # aus Mehr: «Bauen» im Fenster, das Bild = eine Ebene
                     pg.goto(base + "/more", wait_until="domcontentloaded")
                     pg.wait_for_function("() => window.MWFX && document.getElementById('m-build')", timeout=30000)
@@ -264,6 +305,10 @@ def browser(ws, a, ok):
                             pg.evaluate("() => window.scrollTo(0, 0)")
                             shot(pg, a, name + "_verkabeln_fr")
                         dok_pruefen(pg, ok, name, "ssd", "wartung", a, L)
+                        if L == "fr":
+                            tab(pg, "drucken")
+                            ok(pg.locator("#wu-nr > h2").inner_text().strip() == "🔧 Équipement ultérieur (provisoire)"
+                               and "Télécharger le STL" in pg.locator("#wu-nr a.big").first.inner_text(), name + ": fr – «Nachrüsten» französisch")
                     with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                         pg.evaluate("k => { langSet(k); }", "de")
                 ok(not fe, name + ": keine JS-Fehler" + ("" if not fe else " – " + " | ".join(fe[:3])))

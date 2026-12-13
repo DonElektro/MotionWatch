@@ -10,10 +10,13 @@ Quellen (nur lesen, nichts davon wird hier geändert):
   hardware/gehaeuse/Dokumente/Verkabelung/LIESMICH.md, Abschnitt «OFFEN»                      -> welche Punkte offen sind
   hardware/gehaeuse/bau.json, verkabelung.verbindungen[id].unklar (5 Sprachen)               -> Text der offenen Punkte
   docs/Einrichtung_Raspberry_Pi.md, docs/SSD_am_Pi5.md                                       -> Dokumente (Markdown, deutsch)
+  hardware/gehaeuse/bau.json «nachruesten» + hardware/gehaeuse/Dokumente/Nachruesten/        -> «Nachrüsten (provisorisch)» in
+                                           Drucken (Besitzer 13.12.2026): die STL zum Laden und die Bilder (Vorschau, Skizze)
 Daraus (NICHT VON HAND ÄNDERN):
-  quelle/639ve_daten_unterlagen.py         MoveEye: WU_BILDER (base64), WU_DOKS (HTML), WU_OFFEN, WU_QUELLE_SHA – die grossen
+  quelle/639ve_daten_unterlagen.py         MoveEye: WU_BILDER, WU_DATEIEN (base64), WU_DATEN (meta, HTML), WU_QUELLE_SHA – die grossen
                                            Literale legt bauen.py in die Zusatz-ZIP (über ZD_SHA256 mit signiert)
-  simulator3d/inhalte/gehaeuse/unterlagen.json + unterlagen_pinout.jpg / unterlagen_strom.jpg (+ .import «keep»)
+  simulator3d/inhalte/gehaeuse/unterlagen.json + unterlagen_pinout.jpg / unterlagen_strom.jpg (+ .import «keep»),
+                                           nachruesten_<Datei> (STL, JPG; JPG mit .import «keep»)
                                            Simulator: werkstatt_unterlagen.gd (Texte als BBCode für RichTextLabel)
 
     python3 werkzeuge/werkstatt_unterlagen.py            # neu schreiben (macht auch werkzeuge/bauen.py bei jedem Bau)
@@ -40,6 +43,7 @@ BAU = os.path.join(REPO, "hardware", "gehaeuse", "bau.json")
 MW_OUT = os.path.join(REPO, "quelle", "639ve_daten_unterlagen.py")
 SIMDIR = os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse")
 SIM_JSON = os.path.join(SIMDIR, "unterlagen.json")
+NR_DIR = os.path.join(REPO, "hardware", "gehaeuse", "Dokumente", "Nachruesten")
 LANGS = ("de", "en", "fr", "it", "rm")
 
 # id -> (Quelle, Datei im Simulator, Reiter, Symbol, Titel en/de/fr/it/rm)
@@ -241,15 +245,35 @@ def daten():
         doks[did] = {"quelle": src, "reiter": tab, "ic": ic, "titel": titel, "md": md, "html": md_html(md), "bb": md_bb(md),
                      "sha256": hashlib.sha256(md.encode()).hexdigest()}
     offen = offen_punkte()
+    nr = (json.loads(_lies(BAU)).get("nachruesten") or {})
+    dateien = {}
+    for g in nr.get("gruppen", []):
+        for b in g.get("bilder", []):                    # Nachrüsten: Vorschau / Skizze – wie die Bilder in Verkabeln (Ansicht, Zoom)
+            raw = _lies(os.path.join(NR_DIR, b["datei"]), True)
+            if raw[:3] != b"\xff\xd8\xff":
+                sys.exit(b["datei"] + ": kein JPG")
+            w, hh = _jpg_groesse(raw)
+            bilder[b["id"]] = {"quelle": "hardware/gehaeuse/Dokumente/Nachruesten/" + b["datei"], "sim": "nachruesten_" + b["datei"],
+                               "reiter": "drucken", "ic": b.get("ic", "🖼"), "titel": b["titel"], "bytes": raw,
+                               "sha256": hashlib.sha256(raw).hexdigest(), "groesse": len(raw), "w": w, "h": hh}
+        for tl in g.get("teile", []):                    # the STL to download
+            raw = _lies(os.path.join(NR_DIR, tl["datei"]), True)
+            if not re.fullmatch(r"[A-Za-z0-9_]+\.stl", tl["datei"]) or len(raw) < 84:
+                sys.exit(tl["datei"] + ": keine STL / Name")
+            dateien[tl["datei"]] = {"quelle": "hardware/gehaeuse/Dokumente/Nachruesten/" + tl["datei"], "sim": "nachruesten_" + tl["datei"],
+                                    "bytes": raw, "sha256": hashlib.sha256(raw).hexdigest(), "groesse": len(raw)}
     h = hashlib.sha256()
     for bid in sorted(bilder):
         h.update(("bild:%s:%s\0" % (bid, bilder[bid]["sha256"])).encode())
     for did in sorted(doks):
         h.update(("dok:%s:%s\0" % (did, doks[did]["sha256"])).encode())
     h.update(json.dumps(offen, ensure_ascii=False, sort_keys=True).encode())
+    for k in sorted(dateien):
+        h.update(("datei:%s:%s\0" % (k, dateien[k]["sha256"])).encode())
+    h.update(json.dumps(nr, ensure_ascii=False, sort_keys=True).encode())
     h.update(json.dumps([BILDER, DOKS], ensure_ascii=False, sort_keys=True).encode())
     h.update(_lies(os.path.abspath(__file__), True))      # this tool (converter) too: a new converter = new output
-    return {"sha": h.hexdigest(), "bilder": bilder, "doks": doks, "offen": offen}
+    return {"sha": h.hexdigest(), "bilder": bilder, "doks": doks, "offen": offen, "dateien": dateien}
 
 
 def _jpg_groesse(b):
@@ -278,13 +302,13 @@ def mw_text(D):
     """quelle/639ve_daten_unterlagen.py"""
     meta = {"bilder": {k: {x: v[x] for x in ("quelle", "reiter", "ic", "titel", "sha256", "groesse", "w", "h")} for k, v in D["bilder"].items()},
             "doks": {k: {x: v[x] for x in ("quelle", "reiter", "ic", "titel", "sha256")} for k, v in D["doks"].items()},
-            "offen": D["offen"]}
+            "offen": D["offen"], "dateien": {k: {x: v[x] for x in ("quelle", "sha256", "groesse")} for k, v in D["dateien"].items()}}
     out = ['#@ MoveEye – Teil 639ve: Daten «Unterlagen» der Werkstatt «Bauen» (639we): Pin-Belegung und Stromlaufplan (JPG, base64), '
            'die Dokumente «Einrichtung Raspberry Pi» und «SSD statt Speicherkarte» (HTML) und die offenen Punkte der Verkabelung '
-           '(5 Sprachen). Erzeugt von werkzeuge/werkstatt_unterlagen.py (auch bei jedem Bau von werkzeuge/bauen.py) – NICHT VON HAND '
+           '(5 Sprachen) und die Teile von «Nachrüsten (provisorisch)» (STL, Vorschau, Skizze). Erzeugt von werkzeuge/werkstatt_unterlagen.py (auch bei jedem Bau von werkzeuge/bauen.py) – NICHT VON HAND '
            'ÄNDERN. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt (die grossen Texte kommen ins Zusatz-ZIP).',
            "#@ Thema: gehaeuse, programm",
-           "#@ Einstieg: WU_DATEN {meta, doks}, WU_BILDER (gelesen von 639we)",
+           "#@ Einstieg: WU_DATEN {meta, doks}, WU_BILDER, WU_DATEIEN (gelesen von 639we)",
            "#@ Überschreibt: –",
            "#@ Startet: –",
            "#@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd",
@@ -293,7 +317,7 @@ def mw_text(D):
            "# Quellen: hardware/gehaeuse/Dokumente/Verkabelung/ (Bilder, LIESMICH «OFFEN»), hardware/gehaeuse/bau.json (verkabelung …",
            "# «unklar»), docs/Einrichtung_Raspberry_Pi.md, docs/SSD_am_Pi5.md. WU_QUELLE_SHA: Prüfsumme über genau diese Inhalte und das",
            "# Werkzeug; bauen.py --pruefen und der Selbsttest (639we) vergleichen sie im Repository mit der Quelle.",
-           "# WU_BILDER: id -> [sha256, Grösse, base64] (Bytes der JPG unverändert). WU_DATEN: meta (Titel, Symbole, Reiter, Grösse der",
+           "# WU_BILDER: id -> [sha256, Grösse, base64] (Bytes der JPG unverändert); WU_DATEIEN: STL von «Nachrüsten» ebenso. WU_DATEN: meta (Titel, Symbole, Reiter, Grösse der",
            "# Bilder, offene Punkte) und doks (id -> HTML aus Markdown, escaped) – EIN Literal: es kommt ganz in die Zusatz-ZIP.",
            "# ----------------------------------------------------------------------------",
            "WU_QUELLE_SHA = %r" % D["sha"],
@@ -306,6 +330,10 @@ def mw_text(D):
     for k in sorted(D["bilder"]):
         v = D["bilder"][k]
         out.append("    %r: [%r, %d, %r]," % (k, v["sha256"], v["groesse"], base64.b64encode(v["bytes"]).decode()))
+    out += ["}", "WU_DATEIEN = {"]
+    for k in sorted(D["dateien"]):
+        v = D["dateien"][k]
+        out.append("    %r: [%r, %d, %r]," % (k, v["sha256"], v["groesse"], base64.b64encode(v["bytes"]).decode()))
     out += ["}", ""]
     return "\n".join(out)
 
@@ -317,7 +345,8 @@ def sim_json_text(D):
          "bilder": {k: {"datei": v["sim"], "sha256": v["sha256"], "w": v["w"], "h": v["h"], "reiter": v["reiter"], "ic": v["ic"],
                         "titel": v["titel"], "quelle": v["quelle"]} for k, v in D["bilder"].items()},
          "doks": {k: {"bb": v["bb"], "reiter": v["reiter"], "ic": v["ic"], "titel": v["titel"], "quelle": v["quelle"]} for k, v in D["doks"].items()},
-         "offen": D["offen"]}
+         "offen": D["offen"],
+         "dateien": {k: {"datei": v["sim"], "sha256": v["sha256"], "groesse": v["groesse"], "quelle": v["quelle"]} for k, v in D["dateien"].items()}}
     return json.dumps(o, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
 
 
@@ -328,6 +357,8 @@ def ziele(D):
         p = os.path.join(SIMDIR, v["sim"])
         z[p] = v["bytes"]
         z[p + ".import"] = b'[remap]\n\nimporter="keep"\n'
+    for v in D["dateien"].values():
+        z[os.path.join(SIMDIR, v["sim"])] = v["bytes"]
     return z
 
 
