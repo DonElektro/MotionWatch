@@ -418,13 +418,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: simulator3d/.godot
-          key: godot-import-voll2-${{ hashFiles('simulator3d/**') }}   # 13.12.2026: ohne Teil-Treffer (Rückfallschrift fehlte, pad_ps5_test)
+          key: godot-import-voll3-${{ hashFiles('simulator3d/**') }}   # 13.12.2026: ohne Teil-Treffer (Rückfallschrift fehlte, pad_ps5_test)
       - name: Projekt importieren
         env:
           TREFFER: ${{ steps.icache.outputs.cache-hit }}
         run: |
-          if [ "$TREFFER" = "true" ] && [ -d simulator3d/.godot/imported ] && [ -f simulator3d/.godot/global_script_class_cache.cfg ]; then
-            echo "Import übersprungen: .godot aus dem Zwischenspeicher passt genau zu diesem Stand von simulator3d"; exit 0
+          if false; then   # 13.12.2026: nie überspringen – ein Treffer hatte die Rückfallschrift nicht (pad_ps5_test); Import mit Cache ist schnell
+            echo "Import übersprungen"; exit 0
           fi
           export HOME="/tmp/ci_home_import"; mkdir -p "$HOME"
           timeout 900 "$GODOT_BIN" --headless --import --path simulator3d > "$RUNNER_TEMP/import.log" 2>&1 || true
@@ -554,13 +554,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: simulator3d/.godot
-          key: godot-import-voll2-${{ hashFiles('simulator3d/**') }}   # 13.12.2026: ohne Teil-Treffer (Rückfallschrift fehlte, pad_ps5_test)
+          key: godot-import-voll3-${{ hashFiles('simulator3d/**') }}   # 13.12.2026: ohne Teil-Treffer (Rückfallschrift fehlte, pad_ps5_test)
       - name: Projekt importieren
         env:
           TREFFER: ${{ steps.icache.outputs.cache-hit }}
         run: |
-          if [ "$TREFFER" = "true" ] && [ -d simulator3d/.godot/imported ] && [ -f simulator3d/.godot/global_script_class_cache.cfg ]; then
-            echo "Import übersprungen: .godot aus dem Zwischenspeicher passt genau zu diesem Stand von simulator3d"; exit 0
+          if false; then   # 13.12.2026: nie überspringen – ein Treffer hatte die Rückfallschrift nicht (pad_ps5_test); Import mit Cache ist schnell
+            echo "Import übersprungen"; exit 0
           fi
           export HOME="/tmp/ci_home_import"; mkdir -p "$HOME"
           timeout 900 "$GODOT_BIN" --headless --import --path simulator3d > "$RUNNER_TEMP/import.log" 2>&1 || true
