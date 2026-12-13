@@ -9,12 +9,12 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 356 | 6 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 28 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 357 | 6 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 29 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 17 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
-| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 41 | 17 |
-| [push](#thema-push) – Meldungen / Push | 16 | 7 |
+| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 42 | 18 |
+| [push](#thema-push) – Meldungen / Push | 16 | 8 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 15 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
 | [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 14 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 356 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 357 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -248,6 +248,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/controller_pi_test.py` (Gruppe kern-3) – «🎮 Game-Controller direkt am Pi» (Teil 639zzzzzzzzx): nachgestelltes evdev-Gerät (pty + struct input_event, /sys-Ordner mit Akku), echter L…
 - `werkzeuge/flipper_test.py` (Gruppe kern-3) – «🐬 Flipper Zero» Paket 1 (Teil 639zzzzzzzzzzs): nachgestellter Flipper statt bleak, echte Fäden – zuerst CF / DIRS / ST, HI, Alarm aus ALER…
 - `werkzeuge/claude_vollbild_zurueck_test.py` (Gruppe kern-3) – Chat aus dem Vollbild zurück ins Fenster von «Mehr» (639zzzzk_claude_chat_seite, 639zzzzx, 4.66.0): Mehr → Chat im Fenster (Titel + rundes…
+- `werkzeuge/wetter_test.py` (Gruppe kern-5) – 🌦 Wetter (Teil 639zzzzzzzzzzw): falscher Kartendienst auf 127.0.0.1 (RainViewer-Liste + Radar-Kacheln, NASA-GIBS-Grundkarte, EUMETView-WMS,…
 - `werkzeuge/seiten_gleich_test.py` (Gruppe kern-5) – Seiten über PAGE_FILTERS (Phase 2, P8b, Teil 510): render_page nur in 510, keine neue Hülle (auch nicht in …_PY), jede Vorlage × Varianten…
 - `werkzeuge/tote_links_test.py` (Gruppe rechte) – Tote Links (Besitzer 29.11.2026): jede Adresse im Quelltext hat eine Seite, ?setting= / neu_ziele / Favoriten / Mehr-Stil-Zeilen zeigen auf…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe rechte-2) – Alle Untermenüs wie Radio (Besitzer 09.12.2026, Teil 639zzzzx MWFX), Teil 1: «Ganze Seite» – das Inventar aus der App gesammelt (Reiter + U…
@@ -260,7 +261,7 @@ Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prü
 Teile (19):
 
 - `571a_fenster_push.py` – Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a). · Einstieg: _px_tk_build_section() (App._build_section), _px_tk_panel(), _px_tk_card()
-- `572_fenster_reiter.py` – Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung verbessern» im Fenster. · Einstieg: _tk_history_bar(), _tk_more_bar(), _tk_sim_head(), _tune_win() (an App gehängt)
+- `572_fenster_reiter.py` – Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung verbessern» im Fenster. · Einstieg: _tk_history_bar(), _tk_more_bar() (+ TK_MORE_PAGES), _tk_sim_head(), _tune_win() (an App gehängt)
 - `575_fenster_erkennung.py` – Fenster und Einstellungen für Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen. · Einstieg: Einträge in TOGGLES / SLIDERS (Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen), App._walktest
 - `576_fenster_zeitleiste.py` – Fenster: Zeitleiste der Nacht als einfache Liste, dazu der Wochenbericht. · Einstieg: tk_timeline_win()
 - `581_fenster_ansicht.py` – Fenster – «Ansicht» des Reiters Live wie auf der Webseite (Vorlagen, Anordnung, Bildgrösse, Grösse, Lieblingsknöpfe, Karten, Joystick). · Einstieg: tkv(), tkv_set(), _tkv_build() (App._build), _tkv_dialog(), TKV_PRESETS
@@ -414,7 +415,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
 Akku, Servos, Licht, LEDs, Netz, Transport
 
-Teile (41):
+Teile (42):
 
 - `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo… · Einstieg: servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
 - `076_teach_punkte.py` – Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt», «Eingang» …) – die Wegpunkte der Patrouille, erweitert um Name und «i… · Einstieg: wp_name(), teach_list(), teach_goto()
@@ -457,6 +458,7 @@ Teile (41):
 - `639zzzzzzzzl_licht_pause.py` – Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am Stück, dann eine Pause zum Abkühlen (Gehäuse v6, ILS-Sterne ohne grossen… · Einstieg: _um_639zzzzzzzzl() (CFG_MIGRATIONS), _tcf_639zzzzzzzzl() (TEXT_CHOICE_FILTERS), lp_limits(), lp_until(), lp_filter()
 - `639zzzzzzzzx_controller_pi.py` – «🎮 Game-Controller» – ein PS5-Controller (DualSense) per Bluetooth direkt am Pi (Besitzer 07.12.2026, Auftrag controller-pi): Kopf drehen, Kopf zur M… · Einstieg: _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(),…
 - `639zzzzzzzzzzt_tasten_frei_hardware.py` – Weitere Tasten (Besitzer 12.12.2026) – bis zu 4 Zusatztasten frei belegbar (kurz · lang · doppelt), je an / aus, Name, GPIO (nur freie Pins), Aufgabe… · Einstieg: gpio_belegt(), gpio_konflikte(), xbtn_event(), xbtn_do(), XBtnPress, xbtn_start(), xbtn_sim(), _tcp_639zzzzzzzzzzt() (T…
+- `639zzzzzzzzzzw_wetter.py` – «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubild… · Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PA…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 
@@ -470,6 +472,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 - `werkzeuge/licht_pause_test.py` (Gruppe kern-4) – Licht höchstens 5 Min. am Stück, dann Abkühlpause (Teil 639zzzzzzzzl): erfundene Uhr + PCA9685, ganzer Weg light_set -> lights_tick (alle H…
 - `werkzeuge/led_blinksprache_test.py` (Gruppe kern-4) – 💬 Blinksprache der LEDs (Teil 163a, 599c, 639zi, 639zzzzzzzl): höchstens 3 Blitze pro Sekunde (alle Muster), Zeitachse Status-LED mit Aufna…
 - `werkzeuge/tasten_frei_test.py` (Gruppe kern-4) – 🔘 Weitere Tasten (Teil 639zzzzzzzzzzt, 163a, 599c): kurz / lang / doppelt mit erfundener Uhr und erfundenem GPIO (Faden), SOS nur lang ab 3…
+- `werkzeuge/wetter_test.py` (Gruppe kern-5) – 🌦 Wetter (Teil 639zzzzzzzzzzw): falscher Kartendienst auf 127.0.0.1 (RainViewer-Liste + Radar-Kacheln, NASA-GIBS-Grundkarte, EUMETView-WMS,…
 - `werkzeuge/waermebild_pruefen_test.py` (Gruppe live) – Wärmebild prüfen: Thermal-90 nachgestellt (Treiber fehlt, GPIO 7 belegt, I2C still, kein DATA READY, gut, CS-Pin 8), Kopfbild läuft weiter,…
 - `werkzeuge/transportmodus_test.py` (Gruppe live-2) – «🧳 Transportmodus» (Teil 639zzzt - Kopf langsam in Grundstellung, dann Servos stromlos (falscher PCA9685), alles Bewegen gesperrt mit Hinwe…
 - `werkzeuge/gaeste_licht_test.py` (Gruppe live-2) – «🔦 Gäste erwartet» (Teil 639zzzzzg): Bodenpunkt, Licht 2 m voraus in Gehrichtung, Umdrehen, Person bleibt im Bild der Kopf-Kamera, Ziel err…
@@ -509,6 +512,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema push):
 - `werkzeuge/push_live_test.py` (Gruppe kern-4) – Push-Knopf «📷 Live öffnen» (Teil 639zzzzb – ntfy erster Knopf «view» auf den Live-Reiter, höchstens 3 Knöpfe, Telegram / Pushover / Web-Pus…
 - `werkzeuge/push_pause_test.py` (Gruppe kern-4) – Mitteilungen pausieren (Teil 639zzzzp – Halten / Ausnahmen Sabotage, SOS, Akku, Ende-Nachricht mit Zahl, Knopf «🔕 1 h pausieren» statt Sire…
 - `werkzeuge/ntfy_themen_test.py` (Gruppe kern-4) – ntfy-Themen (Teil 635d): erfundener ntfy-Server, Fantasie-Thema; jede Push-Art über die echten Wege (Person, Vor-Alarm, Wärme, Lärm, Sabota…
+- `werkzeuge/wetter_test.py` (Gruppe kern-5) – 🌦 Wetter (Teil 639zzzzzzzzzzw): falscher Kartendienst auf 127.0.0.1 (RainViewer-Liste + Radar-Kacheln, NASA-GIBS-Grundkarte, EUMETView-WMS,…
 - `werkzeuge/wasdas_zoom_test.py` (Gruppe live-2) – «Was war das?» mit vergrösserten Rahmen (Teil 066 – höchstens 3 Ausschnitte, die grössten; rechts vom Bild wenn Platz, sonst darunter; aus…
 
 ## Thema medien
