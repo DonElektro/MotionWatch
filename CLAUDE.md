@@ -85,8 +85,8 @@ Pi 5, Camera Module 3 NoIR, Waveshare Thermal-90 (SPI0, I2C 0x40, GPIO 7/23/24, 
 Akku: Geekworm X1206 V2.0 (4 × 21700, MAX17043 I2C 0x36; **GPIO 6 und 16 gehören der Platine**, MoveEye liest sie nur); weiter
 erkannt: Waveshare UPS HAT (E) (0x2D), ältere UPS HAT mit INA219 (0x42); optional INA219 Solar (0x44).
 GPIO (BCM): Taste «Schutz» 12, «Alarm quittieren» 26, Lade-LED 13, Relais 22, PIR 5, DS18B20 4, Zusatztasten ab 4.79.0 ab Werk
-25 / 20 / 21 / 19. Zentrale Liste der belegten Pins: `gpio_belegt()`; Übersicht: `hardware/gehaeuse/Bilder/MoveEye_Pinout_Pi5.jpg`
-und `…/MoveEye_Stromlaufplan.jpg` (`hardware/gehaeuse/Dokumente/Verkabelung_Pi5.md`).
+25 / 20 / 21 / 19. Zentrale Liste der belegten Pins (ab 4.79.0): `gpio_belegt()`; Übersicht: `hardware/gehaeuse/Dokumente/Verkabelung/MoveEye_Pinout_Pi5.jpg`
+und `…/MoveEye_Stromlaufplan.jpg` (`…/LIESMICH.md`).
 Gehäuse: `hardware/gehaeuse/` (v6 Standard). Push über ntfy (App «NTFY me», Server ntfy-me.com). Fernzugriff über Tailscale.
 
 ## Simulator
