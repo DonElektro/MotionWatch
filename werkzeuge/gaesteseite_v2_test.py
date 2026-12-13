@@ -19,6 +19,8 @@ MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein B
   * 4.85.1 Breite (Besitzer 13.12.2026, iPad: «Ich möchte, dass du den Platz auf der Seite hier auch ausnutzt»): iPad quer 1180 × 820,
     hoch 820 × 1180 und PC 1280 × 900 – Kartenreihen ohne seitliches Scrollen, alle Karten ganz sichtbar, Inhalt ≥ 80 % der Breite;
     Handy 390 bleibt wie bisher (Reihen zum Wischen).
+  * 4.85.1 Almanach in der Hülle (Besitzer 13.12.2026 «Ja»): Mehr → Almanach im Rahmen – die eigene Leiste bleibt (Suche, ☰, A+, ◐, 🔊),
+    ohne eigenes ✕ und ohne «‹ Mehr» (die Hülle hat ihr ×); in einem Kapitel ist «‹ Zurück» da.
 
   python3 werkzeuge/gaesteseite_v2_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
@@ -235,6 +237,25 @@ def browser(base, out, req):
                    "%s Hülle: v1 behält ihre Leiste mit den Sprachen (%s px)" % (dev, bar))
                 if f1:
                     f1.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(300); shot(pg, "v1_%s_huelle_leiste" % dev)
+            # the almanac in the window: its own bar stays, without its ✕ / «‹ Mehr»
+            pg.goto(base + "/more"); pg.wait_for_selector('a.mi[href="/almanach"]'); pg.wait_for_timeout(1200)
+            pg.evaluate("document.querySelectorAll('#g2-ov,#g2-spot,#g2-bub').forEach(e => e.remove())")
+            pg.locator('a.mi[href="/almanach"]').scroll_into_view_if_needed(); pg.locator('a.mi[href="/almanach"]').click(); pg.wait_for_timeout(2500)
+            fa = [x for x in pg.frames if "/almanach" in x.url and "fenster=1" in x.url]
+            ok(len(fa) == 1, "%s Hülle: Almanach öffnet im Rahmen" % dev)
+            if fa:
+                fa = fa[0]; fa.wait_for_selector(".chp"); pg.wait_for_timeout(400)
+                vis = {k: fa.locator(k).is_visible() for k in ("header", "#q", "#b-home", "#b-big", "#b-theme", "#b-read", "#b-x", "#b-back")}
+                ok(fa.evaluate("document.documentElement.classList.contains('mw-fenster')") and all(vis[k] for k in ("header", "#q", "#b-home", "#b-big", "#b-theme", "#b-read"))
+                   and not vis["#b-x"] and not vis["#b-back"], "%s Hülle: Almanach-Leiste da (Suche, ☰, A+, ◐, 🔊), ohne eigenes ✕ / «‹ Mehr» %s" % (dev, vis))
+                shot(pg, "almanach_%s_huelle" % dev)
+                fa.locator(".chp").first.click(); pg.wait_for_timeout(600)
+                ok(fa.locator("#b-back").is_visible() and "Zurück" in fa.locator("#b-back").inner_text() and not fa.locator("#b-x").is_visible(),
+                   "%s Hülle: im Kapitel «‹ Zurück» da, ✕ weiter nur von der Hülle" % dev)
+                fa.locator("#b-back").click(); pg.wait_for_timeout(500)
+                ok(fa.locator(".chp").count() > 0 and not fa.locator("#b-back").is_visible(), "%s Hülle: «‹ Zurück» führt zum Inhalt, «‹ Mehr» bleibt weg" % dev)
+                big = pg.locator(".fx-win button.sec").last
+                ok(big.is_visible(), "%s Hülle: das × der Hülle ist da" % dev)
             ok(not errs, "%s Hülle: keine JS-Fehler %s" % (dev, errs[:3]))
             ctx.close()
         # the admin card (Werkzeuge → Produktseite für Gäste)

@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1906 Zeilen
+### `000_kopf_aenderungen.py` · 1907 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2381,9 +2381,10 @@ Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer
 - Einstieg (Kopf): _HX_KOPFAUTO (über hx_register (560): Deutsch + TRX fr / it / rm) – «Automatische Kopfbewegung» (162, 582)
 - Themen (CI): programm, web
 
-### `630_almanach.py` · 476 Zeilen
+### `630_almanach.py` · 479 Zeilen
 Extras: Überlebens-Almanach.
 - Einstieg (Kopf): ALMANAC (Kapitel -> Artikel), ALM_PAGE (/almanach, Route in 550, auch für Gäste), almanac_tip() (Tipp des Abends), alm_notfall_seite()
+- Entscheide (Kopf): in der Hülle von «Mehr» bleibt die eigene Leiste sichtbar, ohne eigenes ✕ / «‹ Mehr» (Besitzer 13.12.2026)
 - Funktionen: `alm_notfall_seite`, `almanac_tip`
 - genutzt von: 2 Teilen
 - Themen (CI): programm, rucksack

@@ -24,7 +24,8 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.85.1: Gästeseite v2: Titelbild wieder sichtbar (auch in der Hülle von «Mehr»; v1 behält dort ihre Leiste mit den
-    Sprachen); auf breiten Bildschirmen (iPad, PC) nutzt die Seite die Breite, Kartenreihen als Raster statt seitlich scrollen
+    Sprachen); auf breiten Bildschirmen (iPad, PC) nutzt die Seite die Breite, Kartenreihen als Raster statt seitlich scrollen.
+    Almanach in der Hülle von «Mehr»: die eigene Leiste (Suche, ☰, A+, ◐, 🔊) ist wieder da, ohne doppeltes ✕
   * 4.85.0: Bauen: Unterlagen verknüpft – Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen, ×)
     mit Kasten «Offen»; Software «📘 Einrichtung Raspberry Pi»; Wartung «💾 SSD statt Speicherkarte»; Drucken «🔧 Nachrüsten
     (provisorisch)»: Führung + Stopfen für den Taster PSW des X1206 (STL laden, Einbau; Gehäuse 6.3.5)
@@ -289,7 +290,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_85_1.zip"
-ZD_SHA256 = "dcbe520e97b4f6a489fec1b39f495fa62d19f7c23ee5d99341ac8f3cc233352b"
+ZD_SHA256 = "de5377e1aa3245e52b1c39dc5069be9e88d09d9b1031ca5afa30d711829a4db0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
