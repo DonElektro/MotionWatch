@@ -413,7 +413,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1878 Zeilen
+### `000_kopf_aenderungen.py` · 1880 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -4451,11 +4451,11 @@ Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fens
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/rollen_gleich_test.py`, `werkzeuge/ruhemodus_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `rest_selftest`
 
-### `639zzzzzzzzzzs_flipper.py` · 1605 Zeilen
+### `639zzzzzzzzzzs_flipper.py` · 1612 Zeilen
 «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmware), Alarm sofort (vibriert), Status alle N s, Befehle (Schutz Aus / Wachsam / Voll, Licht, Gäste erwartet, Kopf Schritt / feste Richtung), stille Meldung bei Abbruch, neu verbinden, Signalstärke; App herunterladen und per USB aufspielen.
 - Einstieg (Kopf): _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app), _flp_animal() (ANIMAL_HOOKS, 639zz), flp_handle_line(), flp_status_line(), flp_alarm(), flp_start(), flp_fap_bytes() (App aus 639zzzzzzzzzzs_flipper_fap / Zusatz-ZIP), flp_state() (eindeutige Anzeige: verbunden · gekoppelt ✓ / nicht gekoppelt / App antwortet nicht)
 - Entscheide (Kopf): Flipper Zero als Fernbedienung und Alarm-Pager, 3 Pakete (hier Paket 1), Schutz aus per Flipper immer ohne PIN, nur mit offener App, Bluetooth: Flipper vor GoPro, Alarm ab Werk unter 2 s, Status ab Werk alle 30 s, Anwesenheit über das Signal ab Werk aus (Besitzer 12.12.2026, Fragebögen Flipper)
-- Funktionen: `_ra_639zzzzzzzzzzs_flipper`, `_flp_t`, `_flp_log`, `flp_field`, `flp_line`, `_flp_num`, `flp_dirs`, `flp_dir_of`, `_flp_faults`, `_flp_weather`, `flp_status_line`, `flp_cf_line`, `flp_dirs_line`, `_flp_light_toggle`, `_flp_fold`, `flp_handle_line`, `flp_bleak`, `flp_adapter`, `_flp_loop_get`, `_flp_run`, `flp_scan`, `_flp_on_data`, `_flp_on_gone`, `flp_send`, `flp_addr`, `_flp_connect`, `_flp_flush_queued`, `_flp_close`, `_flp_lost_check`, `_flp_send_alarm`, `flp_alarm`, `flp_box_pan`, `_flp_animal`, `_flp_resend`, `flp_tick`, `flp_bond`, `_flp_bond_refresh`, `flp_near`, `_flp_loop`, `_flp_alert_loop`, `flp_start`, `rest_tick`, `flp_fap_bytes`, `flp_app_file`, `flp_usb_port`, `flp_usb_install_run`, `flp_usb_install`, `flp_state`, `_flp_scan_start`, `_flp_pair_work`, `flp_pair_start`, `flp_pair_pin`, `flp_api`, `_639zzzzzzzzzzs_routes`, `_flp_tk_build_section`, `_flp_tk_panel`, `_help_flp`, `flp_selftest`
+- Funktionen: `_ra_639zzzzzzzzzzs_flipper`, `_flp_t`, `_flp_log`, `flp_field`, `flp_line`, `_flp_num`, `flp_dirs`, `flp_dir_of`, `_flp_faults`, `_flp_weather`, `flp_status_line`, `flp_cf_line`, `flp_dirs_line`, `_flp_light_toggle`, `_flp_fold`, `_flp_got_hi`, `flp_handle_line`, `flp_bleak`, `flp_adapter`, `_flp_loop_get`, `_flp_run`, `flp_scan`, `_flp_on_data`, `_flp_on_gone`, `flp_send`, `flp_addr`, `_flp_connect`, `_flp_flush_queued`, `_flp_close`, `_flp_lost_check`, `_flp_send_alarm`, `flp_alarm`, `flp_box_pan`, `_flp_animal`, `_flp_resend`, `flp_tick`, `flp_bond`, `_flp_bond_refresh`, `flp_near`, `_flp_loop`, `_flp_alert_loop`, `flp_start`, `rest_tick`, `flp_fap_bytes`, `flp_app_file`, `flp_usb_port`, `flp_usb_install_run`, `flp_usb_install`, `flp_state`, `_flp_scan_start`, `_flp_pair_work`, `flp_pair_start`, `flp_pair_pin`, `flp_api`, `_639zzzzzzzzzzs_routes`, `_flp_tk_build_section`, `_flp_tk_panel`, `_help_flp`, `flp_selftest`
 - Klassen: `FlpBleak` (7 Methoden), `FlpCli` (5 Methoden), `FlpBtctl` (5 Methoden)
 - Routen: `/api/flipper (POST)`, `/api/flipper/app`
 - Einstellungen: `flipper_on`, `flipper_addr`, `flipper_status_s`, `flipper_alarm_ms`, `flipper_head_step`, `flipper_presence`, `flipper_presence_dbm`
