@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 08:53",
+ "generated": "2026-12-13 09:45",
  "versions": [
+  {
+   "version": "4.82.0",
+   "file": "webcam_bewegung_4_82_0.py",
+   "url": "",
+   "sha256": "20a0ec3066d4a87f6eca8d990291700ba718f1053f9cacebeb2cf742da0e5afc",
+   "date": "2026-12-13 09:45",
+   "notes": "Flipper Zero Paket 2: Funk-Klingeln (433 / 868 MHz) über den Flipper – anlernen in MoveEye oder am Flipper, je Klingel wählbar, wobei sie läutet (ab Werk nur bei Person), «Jetzt läuten»; nur feste Codes, nur in den erlaubten Bändern; Flipper-App 0.2.0",
+   "size": 4035006,
+   "sig": "12cd68c3e7b8f047c557815ac2b4ac0e4aa39ee26984b1c8e925fabe1647daf10863d4b129af9c580d519464741771adc5525405b4119a20d0bc87c52ae27e02",
+   "data": {
+    "file": "moveeye_daten_4_82_0.zip",
+    "url": "",
+    "sha256": "941746186450ec670d1f30b50ef9283d837923fa5d2ebda696b475484baf9113",
+    "size": 23851592,
+    "sig": "273f73631defdc519b8051edb9b95ec8009ace7e1316225c9668c0677a79a421ac1a25586c4a6e84cf54b40573a5cb74da6f426ebb67ce19d78db4f7c6b5b605"
+   }
+  },
   {
    "version": "4.81.0",
    "file": "webcam_bewegung_4_81_0.py",
