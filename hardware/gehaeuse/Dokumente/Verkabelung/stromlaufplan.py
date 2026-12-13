@@ -12,7 +12,7 @@ def wire(pts,c,lw=2.2,lab=None,lp=None,ls="-"):
         x,y=lp; ax.text(x,y,lab,fontsize=6.5,color=c,ha="center",va="center",bbox=dict(fc="white",ec="none",pad=0.5))
 def dot(x,y,c): ax.plot([x],[y],"o",color=c,ms=4.5)
 ax.text(50,147.5,"MoveEye · Stromlaufplan (Übersicht)",ha="center",fontsize=16,weight="bold")
-ax.text(50,144.3,"Gehäuse 6.3.4 mit Akku Geekworm X1206 · Werte aus den Bau-Infos · alle GND miteinander verbunden",ha="center",fontsize=8.3,color="#555")
+ax.text(50,144.3,"Gehäuse 6.3.6 mit Akku Geekworm X1206 · Werte aus den Bau-Infos · alle GND miteinander verbunden",ha="center",fontsize=8.3,color="#555")
 # Einspeisung
 box(2,124,20,13,"Ladebuchse","DC 5,5 × 2,1\n9–18 V (12 V empfohlen)\nmind. 3 A",R12)
 box(30,126,14,9,"F1","Sicherung 5 A",R12)
@@ -44,7 +44,7 @@ box(80,40,18,12,"Last","nach Wunsch\n(z. B. Lampe)",GND); wire([(89,62),(89,52)]
 # 3,3 V + Signale vom Pi
 wire([(52,98),(27.2,98),(27.2,24),(2,24)],R33,2.2); wire([(27.2,24),(40,24)],R33,2.2); ax.text(14,25.8,"3,3 V vom Pi (Pin 1 / 17)",fontsize=7.3,color=R33,ha="center",weight="bold")
 wire([(52,102),(28.8,102),(28.8,74),(26,74)],SIG,1.4,ls="--"); ax.text(29.6,95,"I2C",fontsize=6.5,color=SIG,rotation=90)
-boxes=[(2,"Wärmebild","I2C 0x40 · SPI0\nGPIO 7 / 23 / 24\nKabel 10-pol. OFFEN"),(17,"PIR AS312","Ausgang\nGPIO 5 (Pin 29)"),(32,"DS18B20","Daten GPIO 4\n4,7 kΩ nach 3,3 V")]
+boxes=[(2,"Wärmebild","I2C 0x40 · SPI0\nGPIO 7 / 23 / 24\nKabel 10-pol. geprüft"),(17,"PIR AS312","Ausgang\nGPIO 5 (Pin 29)"),(32,"DS18B20","Daten GPIO 4\n4,7 kΩ nach 3,3 V")]
 for x,t,s in boxes:
     box(x,8,13,13,t,s,"#d62828" if "OFFEN" in s else R33); wire([(x+6.5,24),(x+6.5,21)],R33,1.4); dot(x+6.5,24,R33)
 box(50,8,15,13,"Tasten","«Schutz» 12 · «Quitt.» 26\nZusatz 25 / 20 / 21 / 19\nje gegen GND",GND)
@@ -53,6 +53,6 @@ box(84,8,14,13,"USB","Mikrofon\nSoundkarte\n(über Hub)",AUD)
 wire([(53.5,92),(53.5,30),(57.5,30),(57.5,21)],SIG,1.3); wire([(54.8,92),(54.8,27),(74.5,27),(74.5,21)],SIG,1.3)
 wire([(78,96),(78.2,96),(78.2,32),(91,32),(91,21)],AUD,1.4); dot(78.2,68,AUD); wire([(78.2,68),(76,68)],AUD,1.4); ax.text(78.2,34,"USB",fontsize=6,color=AUD,ha="center")
 ax.text(50,3.5,"Legende:  orange = 12 V Ladestrom · rot = 5 V · gelb = 3,3 V · blau = Signale / I2C · lila = Ton/USB · schwarz = Schalten / GND",ha="center",fontsize=7.2,color="#444")
-ax.text(50,-2,"OFFEN (noch zu klären): Wert der Lampen-Vorwiderstände (je nach LED) · Belegung des 10-poligen Wärmebild-Kabels (nur Waveshare-Wiki, nicht am Modul geprüft)",ha="center",fontsize=7.2,color="#b00020",weight="bold")
+ax.text(50,-2,"OFFEN (noch zu klären): Wert der Lampen-Vorwiderstände (je nach LED)",ha="center",fontsize=7.2,color="#b00020",weight="bold")
 ax.text(50,0.8,"Jeden 5-V-Ausgang zuerst ohne Last messen (5,0–5,2 V). Nie unter Strom verkabeln. GPIO 6 / 16 gehören dem X1206.",ha="center",fontsize=7.2,color=R5)
 import os; plt.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)),"MoveEye_Stromlaufplan.jpg"),dpi=100,bbox_inches="tight",pil_kwargs={"quality":90})

@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 21:26",
+ "generated": "2026-12-13 23:32",
  "versions": [
+  {
+   "version": "4.86.0",
+   "file": "webcam_bewegung_4_86_0.py",
+   "url": "",
+   "sha256": "29d6154d56cb06a1c70843be1488facf2dd1a9ba098d8013c67b322aca814e4d",
+   "date": "2026-12-13 23:32",
+   "notes": "Bauen: «Spezialteile (provisorisch)» (Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm, K1–K4, Platte «Zusatzteile» X2D) und «Platte zusammenstellen» (Teile anhaken → 3MF für den Bambu X2D, An DruckStudio senden); Wärmebild-Kabel geklärt, Servos SG90 / FT90M in den Bau-Infos; Anleitungen Einrichtung + SSD in 5 Sprachen",
+   "size": 4037061,
+   "sig": "5eb3b28848df3c8988c53ace697cbadbe351442337b137e70da2d3ff0946711ba65c615e63eb68897701fc0821112ce1b0e2d9d03e2c57e6a87699d1729f9001",
+   "data": {
+    "file": "moveeye_daten_4_86_0.zip",
+    "url": "",
+    "sha256": "ddb981068c8082c86d2e9dca89697bf66eb02212a11127f8a27bff14d3c396d5",
+    "size": 25452931,
+    "sig": "93ea2c798a3c6cda3acdb2bf01fa4fbb1b973c7c4fdcd19ed495cd3ef5fbc850fc1caa527764e346c0aab59e239846cf59f2ed7fcf48d2aaaa00a5503570310a"
+   }
+  },
   {
    "version": "4.85.1",
    "file": "webcam_bewegung_4_85_1.py",

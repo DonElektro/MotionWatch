@@ -1,4 +1,4 @@
-# MoveEye · Verkabelung Raspberry Pi 5 (Gehäuse 6.3.2)
+# MoveEye · Verkabelung Raspberry Pi 5 (Gehäuse 6.3.6)
 
 Zwei Übersichten, erzeugt aus `pinout_pi5.py` und `stromlaufplan.py` (in diesem Ordner)
 (Daten wie in `bau.json` → `verkabelung`, Standardbelegung MoveEye 4.78.1):
@@ -22,4 +22,9 @@ Zwei Übersichten, erzeugt aus `pinout_pi5.py` und `stromlaufplan.py` (in diesem
 | Punkt | Stand |
 |---|---|
 | Wert der Vorwiderstände (2 W) für Lampe weiss und Lampe IR | **OFFEN** – je nach LED, `bau.json` → `verkabelung` → `lampen` / `lampen_ir` («unklar») |
-| Belegung des 10-poligen Wärmebild-Kabels (MX1.25) | **OFFEN** – nur aus dem Waveshare-Wiki, nicht am echten Modul geprüft (`therm`, «unklar») |
+
+## Geklärt
+
+| Punkt | Stand |
+|---|---|
+| Belegung des 10-poligen Wärmebild-Kabels (MX1.25) | **geklärt** 13.12.2026 (Besitzer, Aufdruck am Modul), von der RESET-Taste her: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · Wärmebild I2C 0x40 per Lötbrücke – nie 0x41 (PCA9685) (`bau.json` → `therm`) |
