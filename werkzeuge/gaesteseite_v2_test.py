@@ -6,7 +6,7 @@ MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein B
     der Administrator stellt den Standard um (Werkzeuge → Produktseite für Gäste, /api/info_versionen) – dann zeigt /info/ v1.
   * Bilder: die Beispiele von v2 sind die neuen Bilder (andere als in v1); ein eigenes Foto für v2 erscheint nur auf v2
     (/info/bild2/…), nie auf v1; «Zurück zum Beispiel».
-  * Abstimmung: /info/vote ohne Anmeldung (v1 / v2 + Kommentar), falsche Wahl → 400, ab der 4. Stimme pro Gerät → 429; gespeichert
+  * Abstimmung: /info/vote ohne Anmeldung (v1 / v2 + Kommentar), falsche Wahl → 400, eine Stimme pro Gerät (4.86.1: zweite → 429, ändern mit «t»); gespeichert
     nur Zeit, Wahl, Kommentar (keine IP); Ergebnis nur für den Administrator (Gast «Nur ansehen» → 403, ohne Anmeldung → 401),
     die Gästeseite zeigt nie einen Kommentar; 🗑 löscht nur den Kommentar (die Stimme zählt weiter), «alle löschen».
   * --browser (Playwright, Handy 390 × 844 und PC 1280 × 900): v2 ohne JS-Fehler und ohne waagrechte Bildlaufleiste, «✕» da,
@@ -14,7 +14,7 @@ MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein B
     Abstimmung zugeklappt → aufklappen → abstimmen (bleibt offen), die Karte in Werkzeuge zeigt Zähler und Kommentar. --bilder ORDNER: Bildschirmfotos als JPG.
   * 4.85.1 Titelbild (Besitzer 13.12.2026: «da war am Anfang noch ein Bild, wo ich drauf tippen konnte. Wo ist das?»): der Hero
     «Hier wacht MoveEye.» ist sichtbar (Höhe > 200 px, Bild > 200 px, h1 sichtbar) – direkt /info/ und in der Hülle (Mehr → «Infoseite
-    für Gäste», Rahmen ?fenster=1, 639zzzzx blendet sonst jeden <header> aus); Antippen geht (Mond 2× → «2 von 5», lang drücken auf
+    für Gäste», Rahmen ?fenster=1, 639zzzzx blendet sonst jeden <header> aus); Antippen geht (Mond 5× → Nordlicht, lang drücken auf
     die Kamera → Nachtsicht / IR); v1 in der Hülle behält ihre Leiste (Sprachen, header.bar).
   * 4.85.1 Breite (Besitzer 13.12.2026, iPad: «Ich möchte, dass du den Platz auf der Seite hier auch ausnutzt»): iPad quer 1180 × 820,
     hoch 820 × 1180 und PC 1280 × 900 – Kartenreihen ohne seitliches Scrollen, alle Karten ganz sichtbar, Inhalt ≥ 80 % der Breite;
@@ -86,10 +86,10 @@ def hero_pruefen(pg, f, wo):
     f.locator("header.hero").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
     bx = f.locator("#sky").bounding_box()
     W, H = bx["width"], bx["height"]
-    for _ in range(2):                                        # the moon (W * .8, H * .15): «2 von 5»
+    for _ in range(5):                                        # the moon (W * .8, H * .15) 5×: northern lights (4.86.1: no hints in between)
         pg.mouse.click(bx["x"] + W * .8, bx["y"] + H * .15); pg.wait_for_timeout(200)
     e1 = f.locator("#egg").inner_text()
-    ok("2" in e1 and "5" in e1 and "gone" in (f.locator("#tipH").get_attribute("class") or ""), "%s: Antippen – Mond «%s», Tipp-Hinweis weg" % (wo, e1))
+    ok("🌌" in e1 and "gone" in (f.locator("#tipH").get_attribute("class") or ""), "%s: Antippen – Mond 5× «%s», Tipp-Hinweis weg" % (wo, e1))
     pg.mouse.move(bx["x"] + W * .55, bx["y"] + H * .86 - 30); pg.mouse.down(); pg.wait_for_timeout(900); pg.mouse.up(); pg.wait_for_timeout(300)
     ok(f.evaluate("document.querySelector('header.hero').classList.contains('ir')"), "%s: lang drücken auf die Kamera → Nachtsicht (IR)" % wo)
 
@@ -193,7 +193,8 @@ def browser(base, out, req):
             shot(pg, "v1_%s_abstimmung" % dev)
             pg.locator("#gv-ta").click(); pg.wait_for_load_state(); pg.wait_for_timeout(800)
             ok("v=2" in pg.url and pg.locator("#lng2").count() == 1, "%s: Umschalter → zurück zu v2" % dev)
-            ok(pg.locator('.more a[href="/info/?v=1#pakete"]').count() == 1, "%s: «Pakete, Preise und Anfrage» zeigt auf v1" % dev)
+            ok(pg.locator("#pakete").count() == 1 and pg.locator('a[href="/info/?v=1#kontakt"]').count() == 1 and pg.locator('a[href="#pakete"]').count() >= 1,
+               "%s: Pakete in v2 (4.86.1), «Anfrage senden» öffnet das Formular in v1" % dev)
             pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
             ok(pg.locator("#gv-bd").is_hidden() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "false"
                and pg.locator("#gv-sw").is_visible() and pg.locator("#gv-h").is_visible(), "%s: v2 – Abstimmung ab Werk zugeklappt (nur Kopfzeile + Umschalt-Link)" % dev)
@@ -208,6 +209,10 @@ def browser(base, out, req):
                 pg.fill("#gv-c", "Browser-Kommentar v2 gefällt"); pg.locator("#gv-go").click(); pg.wait_for_timeout(800)
                 ok("Danke" in pg.locator("#gv-n").inner_text() and pg.locator("#gv-bd").is_visible(),
                    "%s: Abstimmung im Browser angekommen, Kasten bleibt offen (%s)" % (dev, pg.locator("#gv-n").inner_text()))
+                ok(pg.locator("#gv-go").inner_text().strip() == "Stimme ändern", "%s: danach «Stimme ändern» (eine Stimme pro Gerät)" % dev)
+                pg.locator('#gv .gv-b button[data-v="2"]').click(); pg.fill("#gv-c", "Browser-Kommentar v2 gefällt")
+                pg.locator("#gv-go").click(); pg.wait_for_timeout(800)
+                ok("geändert" in pg.locator("#gv-n").inner_text(), "%s: Stimme ändern – «%s» (keine zweite Stimme)" % (dev, pg.locator("#gv-n").inner_text()))
                 shot(pg, "v2_%s_abstimmung" % dev)
             ok(not errs, "%s: keine JS-Fehler %s" % (dev, errs[:3]))
             ctx.close()
@@ -350,17 +355,21 @@ def main():
             ok(s.get("counts", {}).get("2") == 1 and s["comments"][0]["c"] == "Browser-Kommentar v2 gefällt", "Stimme aus dem Browser beim Administrator")
         nb = 1 if a.browser else 0
         # vote
-        r = [req("/info/vote", json.dumps({"v": 2, "c": "Neue Seite ist <b>schöner</b>"}).encode(), auth=False)[0],
-             req("/info/vote", json.dumps({"v": 1, "c": ""}).encode(), auth=False)[0],
-             req("/info/vote", json.dumps({"v": 5}).encode(), auth=False)[0]]
-        ok(r == [200, 200, 400], "Abstimmen ohne Anmeldung, falsche Wahl → 400 (%s)" % r)
+        if nb:                                                # 4.86.1: one vote per device - the browser has voted (same IP)
+            t0 = (js(req("/api/info_versionen")).get("comments") or [{}])[0].get("t")
+        else:
+            r0 = req("/info/vote", json.dumps({"v": 1, "c": ""}).encode(), auth=False)
+            t0 = js(r0).get("t")
+            ok(r0[0] == 200 and t0, "Abstimmen ohne Anmeldung (Antwort mit «t» zum Ändern)")
+        r = [req("/info/vote", json.dumps({"v": 2}).encode(), auth=False)[0], req("/info/vote", json.dumps({"v": 5}).encode(), auth=False)[0]]
+        ok(r == [429, 400], "eine Stimme pro Gerät: zweite neue Stimme → 429, falsche Wahl → 400 (%s)" % r)
+        rc = req("/info/vote", json.dumps({"v": 2, "c": "Neue Seite ist <b>schöner</b>", "t": t0}).encode(), auth=False)
+        ok(rc[0] == 200 and js(rc).get("changed") and js(rc).get("t") == t0, "die eigene Stimme ändern (mit «t»): dieselbe Stimme, neue Wahl")
         raw = open(os.path.join(cfg, "gaesteseite", "stimmen.json"), encoding="utf-8").read()
         ok("127.0.0.1" not in raw and '"ip"' not in raw and "<b>" not in raw and all(set(x) == {"t", "v", "c"} for x in json.loads(raw)),
            "gespeichert nur Zeit, Wahl, Kommentar (keine IP, kein HTML)")
-        rr = [req("/info/vote", json.dumps({"v": 2}).encode(), auth=False)[0] for _ in range(2 - nb)]
-        ok(rr == [200] * (1 - nb) + [429], "4. Stimme vom selben Gerät in der Stunde → 429 (%s)" % rr)
         s = js(req("/api/info_versionen"))
-        ok(s.get("counts") == {"1": 1, "2": 2} and [x["c"] for x in s.get("comments", [])][0] == "Neue Seite ist bschöner/b", "Administrator sieht Zähler und Kommentar")
+        ok(s.get("counts") == {"1": 0, "2": 1} and s.get("total") == 1 and [x["c"] for x in s.get("comments", [])][0] == "Neue Seite ist bschöner/b", "Administrator sieht Zähler und Kommentar")
         ok(req("/api/info_versionen", user="gast", pw="gast-pw-123")[0] == 403 and req("/api/info_versionen", auth=False)[0] == 401, "Gast «Nur ansehen» 403, ohne Anmeldung 401")
         ok(req("/api/info_versionen", json.dumps({"action": "clear"}).encode(), user="gast", pw="gast-pw-123")[0] == 403, "Gast kann nicht löschen")
         ok("schöner" not in req("/info/", auth=False)[2].decode() and "schöner" not in req("/info/?v=1", auth=False)[2].decode(), "Gästeseiten zeigen keinen Kommentar")
