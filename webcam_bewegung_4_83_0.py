@@ -24,7 +24,7 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.83.0: Flipper: auf der Startseite läutet ▲ die Klingel 1 (App 0.2.1) · Gehäuse 6.3.4: Pinout und Stromlaufplan mit den
-    Zusatztasten ab Werk · Prüfstand-Ergebnisse auf eigenem Zweig (schnellere Releases)
+    Zusatztasten ab Werk · Prüfstand-Ergebnisse auf eigenem Zweig (schnellere Releases) · Pi-Aufträge: «Lesen erlaubt: ja» für nur lesende System-Befehle
   * 4.82.0: Flipper Zero Paket 2: Funk-Klingeln (433 / 868 MHz) über den Flipper – anlernen in MoveEye oder am Flipper, je
     Klingel wählbar, wobei sie läutet (ab Werk nur bei Person), «Jetzt läuten»; nur feste Codes, nur in den erlaubten Bändern;
     Flipper-App 0.2.0
@@ -288,7 +288,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_83_0.zip"
-ZD_SHA256 = "e11171b3fbb0f616e1cf8c01922b217c0998f70e452f97b86de99220a15209c7"
+ZD_SHA256 = "96fe024bdfba1b2174f78da101cce01ff5bdbade7cafafee9db24e40083fdcb0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 

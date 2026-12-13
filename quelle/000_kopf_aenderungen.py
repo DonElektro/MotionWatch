@@ -657,7 +657,7 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 4.83.0: Flipper: auf der Startseite läutet ▲ die Klingel 1 (App 0.2.1) · Gehäuse 6.3.4: Pinout und Stromlaufplan mit den
-    Zusatztasten ab Werk · Prüfstand-Ergebnisse auf eigenem Zweig (schnellere Releases)
+    Zusatztasten ab Werk · Prüfstand-Ergebnisse auf eigenem Zweig (schnellere Releases) · Pi-Aufträge: «Lesen erlaubt: ja» für nur lesende System-Befehle
   * 4.82.0: Flipper Zero Paket 2: Funk-Klingeln (433 / 868 MHz) über den Flipper – anlernen in MoveEye oder am Flipper, je
     Klingel wählbar, wobei sie läutet (ab Werk nur bei Person), «Jetzt läuten»; nur feste Codes, nur in den erlaubten Bändern;
     Flipper-App 0.2.0

@@ -297,6 +297,29 @@ PA_ALLOW = ("Read,Edit,Write,Glob,Grep,Bash(python3 *),Bash(git status *),Bash(g
 PA_DENY = ("Bash(git push *),Bash(git * push *),Bash(git reset *),Bash(git stash *),Bash(git clean *),Bash(git remote *),Bash(git config *),"
            "Bash(git * --force*),Bash(*--signieren*),Bash(sudo *),Bash(su *),Bash(rm *),Bash(find * -delete*),Bash(curl *),Bash(wget *),"
            "WebFetch,WebSearch")
+# «- **Lesen erlaubt:** ja» in auftrag.md (Besitzer 13.12.2026, DruckStudio-Prüfung): zusätzlich nur lesende System-Befehle und
+# ein paar Ordner ausserhalb der Kopie (Bambu Studio als Flatpak, Downloads, /opt). Weiter verboten: alles aus PA_DENY (sudo, rm, curl …).
+PA_ALLOW_LESEN = ("Bash(flatpak list *),Bash(flatpak info *),Bash(flatpak run com.bambulab.BambuStudio *),Bash(ip neigh *),"
+                  "Bash(nc -z *),Bash(vcgencmd *),Bash(which *),Bash(free *),Bash(df *),Bash(uname *),Bash(avahi-browse *),Bash(ls *)")
+PA_LESEN_DIRS = ("~/.var/app/com.bambulab.BambuStudio", "~/Downloads", "~/Applications", "/opt")
+
+
+def pa_lesen(text):
+    """does the task allow the read-only system commands («- **Lesen erlaubt:** ja»)?"""
+    return bool(re.search(r"\*\*(?:Lesen erlaubt|Read allowed)[^*]*\*\*\s*:?\s*(?:ja|yes)\b", str(text or ""), re.I))
+
+
+def pa_lesen_dirs(home=None):
+    """the extra folders for «Lesen erlaubt» in the REAL home of MoveEye (the run itself gets the home of the copy), existing ones only"""
+    h = home or os.path.expanduser("~")
+    out = []
+    for d in PA_LESEN_DIRS:
+        q = os.path.join(h, d[2:]) if d.startswith("~/") else d
+        if os.path.isdir(q):
+            out.append(q)
+    return out
+
+
 PA_PROMPT = """Du arbeitest headless (niemand kann Rückfragen beantworten) in der Entwickler-Kopie von MoveEye an einem Auftrag.
 Es gelten die Regeln aus CLAUDE_PI.md (stehen auch in deiner Systemanweisung). Lies zuerst LANDKARTE.md (wo was steht), dann nur die
 betroffenen Teile. Unklares nicht raten: das Sichere tun und die Fragen in den Bericht schreiben.
@@ -1774,7 +1797,13 @@ def pa_run_claude(path, name, text, budget, resume=None, title="", mins=None):
         args += ["--permission-mode", "acceptEdits"]
     if "--permission-prompts" in fl:
         args += ["--permission-prompts", "none"]
-    args += ["--allowedTools", PA_ALLOW, "--disallowedTools", PA_DENY]
+    allow = PA_ALLOW
+    if pa_lesen(text):
+        allow = PA_ALLOW + "," + PA_ALLOW_LESEN
+        if "--add-dir" in fl:
+            for d in pa_lesen_dirs():
+                args += ["--add-dir", d]
+    args += ["--allowedTools", allow, "--disallowedTools", PA_DENY]
     env = {k: v for k, v in os.environ.items() if not re.search(r"(?i)token|secret|passw|api_key", k)}
     if not pa_git_ident(path):                                     # the config could not be written: name only for this run
         env.update(GIT_AUTHOR_NAME=PA_GIT_NAME, GIT_AUTHOR_EMAIL=PA_GIT_MAIL, GIT_COMMITTER_NAME=PA_GIT_NAME, GIT_COMMITTER_EMAIL=PA_GIT_MAIL)
@@ -3000,6 +3029,8 @@ def pi_claude_selftest():
     assert pa_wt_path("abc", "/home/u/Desktop/Claude/MotionWatch") == "/home/u/Desktop/Claude/auftraege-arbeit/abc" and not pa_wt_path("../x", "/home/u/a")
     assert 1 <= pa_par() <= PA_PAR_MAX and PA_PAR_DEF == 2 and pa_par_set(9)[0] is False, "tasks at the same time 1-4"
     assert ".pc-par" in WEB_PAGE and all(k in _HX_PC for k in (PA_TNOTE, PA_ANOTE))
+    assert pa_lesen("- **Lesen erlaubt:** ja") and not pa_lesen("- **Budget USD:** 3") and not pa_lesen("- **Lesen erlaubt:** nein"), "read allowed"
+    assert "Bash(sudo *)" in PA_DENY and "sudo" not in PA_ALLOW_LESEN and "rm " not in PA_ALLOW_LESEN, "read allowed: nothing dangerous"
     assert PA_RUN_S == 7200 and pa_parse("x", "")["mins"] == 120 and pa_parse("x", "- **Zeitlimit Min.:** 90")["mins"] == 90, "time limit: default 120"
     assert pa_parse("x", "- **Zeitlimit Min.:** 5")["mins"] == 10 and pa_parse("x", "- **Zeitlimit Min.:** 999")["mins"] == 240 and pa_mins({}) == 120
     assert "pc-moretime" in WEB_PAGE and pa_more_time("nix")[0] is False and "time" in _PA_STATES, "«➕ Continue with more time»"
