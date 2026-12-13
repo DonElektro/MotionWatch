@@ -33,7 +33,7 @@ IMMER = ["basis", "basis-2"]                                  # groups that alwa
 # themes of the tests (column 4 of ci_tests.txt) - the meaning of each is in the head of ci_tests.txt
 THEMEN = ["basis", "programm", "web", "fenster", "erkennung", "hardware", "push", "medien", "wandern", "rechte", "funk", "karte",
           "rucksack", "homepage", "blinki", "pi-claude", "gehaeuse", "update", "simulator", "sim-bewegung", "spiele", "pidienst",
-          "hp", "usb"]
+          "hp", "usb", "druckstudio"]
 
 
 def lesen(pfad=LISTE):

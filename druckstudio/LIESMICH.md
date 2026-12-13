@@ -1,0 +1,80 @@
+# DruckStudio 0.1
+
+3D-Modelle (STL / 3MF) slicen und auf dem **Bambu Lab H2D** drucken – nur auf dem Laptop (Windows), ohne Raspberry Pi.
+Eigenständiges Teilprojekt: gehört **nicht** zu MoveEye und wird nicht in die MoveEye-Datei gebaut.
+
+Ablauf: **Datei hochladen → slicen → Vorschau prüfen → «Drucken» bestätigen → Fortschritt**. Druckteile aus der
+Werkstatt (MoveEye Sim) kommen über die lokale Schnittstelle dazu (siehe `WERKSTATT.md`). Gedruckt wird **nie** ohne
+deinen Klick.
+
+## 1. Installation (Windows)
+
+- **Einfach:** `DruckStudio.exe` aus dem GitHub-Release `druckstudio-0.1.0` laden und starten (Windows fragt beim ersten
+  Start eventuell nach – «Weitere Informationen → Trotzdem ausführen»).
+- **Mit Python** (3.11 oder neuer): Ordner `druckstudio` kopieren, dann `python druckstudio.py`.
+  Optional für das Symbol in der Taskleiste: `pip install pystray pillow`.
+- **Bambu Studio** muss installiert sein (normal: `C:\Program Files\Bambu Studio\bambu-studio.exe` – wird von selbst gesucht).
+
+Der Browser öffnet sich auf <http://localhost:5180>. Anderer Port: `DruckStudio.exe --port 5181`.
+
+## 2. Drucker vorbereiten (H2D)
+
+Drucken aus anderen Programmen geht beim H2D nur im **LAN-Modus mit Developer Mode**:
+
+1. Am Drucker-Bildschirm: **Einstellungen → Netzwerk → «Nur LAN» (LAN Only Mode)** einschalten.
+2. Dort **Developer Mode** einschalten (Bambu-Firmware ab Anfang 2025; ohne ihn lehnt der Drucker fremde Befehle ab).
+3. **Zugangscode (Access Code)** und **IP-Adresse** am Bildschirm ablesen, **Seriennummer** unter «Gerät» / «Info».
+4. Laptop und Drucker im gleichen WLAN; Ports 8883 (MQTT) und 990 (FTPS) dürfen nicht gesperrt sein.
+
+Hinweis: Im LAN-Modus ist der Drucker nicht mit der Bambu-Cloud / Handy-App verbunden. Bambu Studio selbst kann ihn im
+LAN weiter nutzen.
+
+## 3. H2D-Vorlage speichern (wichtig)
+
+Mit blossen Systemprofilen gibt es beim H2D Fehler (Filament-/Düsen-Zuordnung, ungültige Werkzeugwechsel). Darum nutzt
+DruckStudio **deine** Projekt-Vorlage aus Bambu Studio:
+
+1. Bambu Studio öffnen, **Drucker H2D** wählen, die beiden Düsen, Platte, Filamente (AMS-Fächer) und Prozess so einstellen,
+   wie du normal druckst.
+2. **Platte leer lassen** (keine Objekte) – sonst werden sie jedes Mal mitgedruckt.
+3. **Datei → Projekt speichern unter …** z. B. `Dokumente\DruckStudio\H2D_Vorlage.3mf`.
+4. In DruckStudio unter **Einstellungen → H2D-Vorlage** den ganzen Pfad eintragen.
+
+DruckStudio setzt jedes Modell in eine Kopie dieser Vorlage, ordnet es mit Bambu Studio auf der Platte an
+(`--arrange 1`) und slict mit allen Einstellungen der Vorlage. Ein schon fertig eingerichtetes **Bambu-Projekt (.3mf)**
+kann auch direkt hochgeladen werden: dann gelten dessen eigene Einstellungen (Haken in der Auftragsseite).
+
+## 4. Bedienung
+
+1. **Einstellungen:** Bambu Studio, Vorlage, Drucker-IP, Seriennummer, Zugangscode eintragen → Speichern.
+2. **Aufträge:** STL oder 3MF ins Feld ziehen (Menge wählbar). Das Slicen startet von selbst.
+3. **Vorschau:** Druckzeit, Gewicht, Filamente, Bild der Platte, Warnungen von Bambu Studio.
+4. **🖨 Drucken …** → Rückfrage bestätigen (Platte leer? richtiges Filament?). Die Datei geht per FTPS an den Drucker,
+   der Start per MQTT.
+5. **Drucker:** Zustand, Prozent, Schicht, Restzeit, Fehler – mit **Pause**, **Weiter**, **Abbrechen**.
+
+Jede Seite hat oben rechts ein **×** zum Schliessen.
+
+## 5. Sicherheit
+
+- Der **Zugangscode** wird nur auf diesem Laptop gespeichert (`%APPDATA%\DruckStudio\einstellungen.json`), nie angezeigt,
+  nie ins Protokoll (`druckstudio.log`) geschrieben und nie ins Repository übernommen.
+- Die Seite ist nur auf dem eigenen Laptop erreichbar (`127.0.0.1`); andere Webseiten im Browser können keine Befehle
+  schicken (Kopfzeile `X-DruckStudio` nötig, Host muss `localhost` sein).
+- **Prüfung vor jedem Druck:** enthält der G-Code ungültige Werkzeugwechsel (z. B. `T65535` = «kein Filament
+  zugeordnet»), wird der Auftrag **gesperrt** und nie gesendet. Dann die Vorlage prüfen (Filament-Zuordnung) und neu speichern.
+  Sperrt DruckStudio einen gültigen Druck fälschlich, kann unter «Erweitert» eine zusätzliche T-Nummer erlaubt werden.
+- Der Drucker hat ein eigenes (selbst signiertes) Zertifikat; die Verbindung ist verschlüsselt, das Zertifikat wird aber
+  nicht geprüft – nur im eigenen WLAN verwenden.
+- Ein Druck läuft unbeaufsichtigt: wie bei Bambu Studio selbst gilt, den Drucker nicht unbeobachtet stundenlang laufen zu lassen.
+
+## 6. Probleme
+
+| Meldung | Abhilfe |
+|---|---|
+| «Zugangscode falsch» | Code am Drucker neu ablesen (er ändert sich beim Umschalten des LAN-Modus) |
+| «Keine Verbindung zum Drucker» | IP prüfen, LAN-Modus + Developer Mode an, gleiches WLAN, Firewall |
+| «Bambu Studio meldet Fehler …» | Vorlage in Bambu Studio öffnen und einmal von Hand slicen; dann neu speichern |
+| «Druck gesperrt» | siehe Sicherheit – Filament-/Düsen-Zuordnung in der Vorlage |
+
+Tests (Linux, ohne Drucker): `python3 druckstudio/tests/druckstudio_test.py`. Paket bauen: `bauen_windows.md`.

@@ -138,6 +138,7 @@ THEMA_PFAD = [
     ("simulator3d/pakete/*", {"simulator", "update"}), ("simulator3d/version.json", {"simulator", "update"}),
     ("simulator3d/*", {"simulator"}),                         # sounds, textures, shaders, texts, contents …
     ("werkzeuge/karten/*", {"karte"}), ("werkzeuge/markier_karte/*", {"rechte", "erkennung"}),
+    ("druckstudio/*", {"druckstudio"}),                      # DruckStudio (eigenständig, nicht MoveEye): nur sein Test in basis-2
     ("funk/*", {"funk"}),
     ("flipper/*", {"funk"}), ("werkzeuge/flipper_*", {"funk"}),   # Flipper-App MoveEye (Fernbedienung über Bluetooth)
     ("docs/*.md", {"rucksack"}),                              # rucksack_test reads README / Anleitung / docs/*.md
@@ -891,6 +892,14 @@ def selbsttest():
         if "daten-3" not in e["gruppen"] or "kern" in e["gruppen"]:
             f.append("Gehäuse %s: Gruppen %s" % (q, e["gruppen"]))
     t("Doku", E("docs/Sensoren.md"), web=True, sim=False, spiele=False)
+    # DruckStudio (eigenständig, nicht MoveEye): nur Thema «druckstudio» -> nur die Grundprüfungen (sein Test steht in basis-2)
+    e = E("druckstudio/ds/drucker.py", "druckstudio/tests/druckstudio_test.py", "druckstudio/LIESMICH.md",
+          ".github/workflows/druckstudio.yml")
+    t("DruckStudio", e, **keins)
+    if e["themen"] != {"druckstudio"} or e["gruppen"] or e["pakete"]:
+        f.append("DruckStudio: Themen %s, Gruppen %s, Godot %s (nur Thema druckstudio, nichts sonst)" % (e["themen"], e["gruppen"], e["pakete"]))
+    if not any("druckstudio/tests/druckstudio_test.py" in x["befehl"] for x in tests_liste() if x["gruppe"] in ci_lauf.IMMER):
+        f.append("DruckStudio: Test fehlt in den Grundprüfungen (basis / basis-2)")
     # every part of quelle/ has a decision; the parts that many others use must be «alles» (hint only: LANDKARTE changes)
     for p in sorted(glob.glob(os.path.join(REPO, "quelle", "*.py"))):
         th = themen_quelle(p)

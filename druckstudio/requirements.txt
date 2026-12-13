@@ -1,0 +1,6 @@
+# Optional (nur Standardbibliothek nötig):
+# Symbol in der Taskleiste
+pystray
+pillow
+# Windows-Paket bauen (bauen_windows.md)
+# pyinstaller
