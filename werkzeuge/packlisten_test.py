@@ -899,9 +899,17 @@ def teil_b(datei, bilder):
             bild(pg, "02_liste.png"); bild(pg, "02_liste_ganz.png", full_page=True)
             # the bar of the sums: at most 96 px (GitHub, 12.11.2026: 80.8 px with the fonts there, limit was 80)
             pg.evaluate("window.scrollTo(0, 900)"); pg.wait_for_timeout(400)
-            top = pg.evaluate("() => { const r = document.getElementById('pl-sum').getBoundingClientRect(), h = document.querySelector('header').getBoundingClientRect(); return [r.top, r.bottom, window.innerHeight, h.bottom, parseFloat(getComputedStyle(document.body).fontSize)]; }")
-            add = pg.evaluate("() => { const r = document.getElementById('pl-add').getBoundingClientRect(); return [r.top, r.bottom, window.innerHeight]; }")
-            ok(abs(top[0] - top[3]) <= 2 and top[1] - top[0] <= 7 * top[4] and top[1] < add[0] - 150 and add[1] <= add[2] + 1 and add[1] - add[0] <= 80, f"beim Scrollen bleiben Summen oben und «eintragen» unten ({top}, {add})")
+            # 4.81.0: the header may slide away when scrolling (639tb, whether it does depends on the timing of the scroll events -
+            # CI red 13.12.2026 with header bottom -15.9 and the sums 156 px below it). Both states fixed with window.MWKS, measured
+            # when the slide (0.28 s) is over: header there -> sums right below it; header away -> sums at the top, no gap.
+            meas = "() => { const r = document.getElementById('pl-sum').getBoundingClientRect(), h = document.querySelector('header').getBoundingClientRect(); return [r.top, r.bottom, window.innerHeight, h.bottom, parseFloat(getComputedStyle(document.body).fontSize)]; }"
+            for zust in ("show", "hide"):
+                pg.evaluate("(z) => { if (window.MWKS) window.MWKS[z](); }", zust); pg.wait_for_timeout(700)
+                top = pg.evaluate(meas)
+                add = pg.evaluate("() => { const r = document.getElementById('pl-add').getBoundingClientRect(); return [r.top, r.bottom, window.innerHeight]; }")
+                ok(abs(top[0] - max(top[3], 0)) <= 2 and top[1] - top[0] <= 7 * top[4] and top[1] < add[0] - 150 and add[1] <= add[2] + 1 and add[1] - add[0] <= 80,
+                   f"beim Scrollen bleiben Summen oben (Kopf {'da' if zust == 'show' else 'weg'}) und «eintragen» unten ({top}, {add})")
+            pg.evaluate("() => { if (window.MWKS) window.MWKS.show(); }"); pg.wait_for_timeout(400)
             bild(pg, "02_liste_gescrollt.png")
             pg.evaluate("window.scrollTo(0, 0)")
             # tick

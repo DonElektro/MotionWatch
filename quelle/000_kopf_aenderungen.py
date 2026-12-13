@@ -659,8 +659,8 @@ Features
   * 4.81.0: Gästeseite in zwei Versionen: /info/ zeigt ab Werk die neue Seite (v2, neue Bilder, 5 Sprachen), die bisherige über
     einen Umschalter; Abstimmung «Welche Version gefällt dir besser?» (Kasten ab Werk zugeklappt) mit freiwilligem Kommentar
     (ohne IP), Ergebnis und Standard-Version für den Administrator in Werkzeuge (🗑 löscht nur den Kommentar, die Stimme zählt
-    weiter); die Fusszeilen beider Seiten nennen die Abstimmung; eigene Fotos je Version. Romanisch unsicher (v2-Texte,
-    Abstimmung)
+    weiter); die Fusszeilen beider Seiten nennen die Abstimmung; eigene Fotos je Version. Packlisten: Summen-Leiste rückt mit,
+    wenn der Kopf wegfährt. Romanisch unsicher (v2-Texte, Abstimmung)
   * 4.80.0: Chat mit Claude: Untertitel aus = Kopf füllt den Bildschirm (mit Bild halb-halb); Sprechmodus kurz, ohne Symbole und
     ohne Ampel-Zeile beim Vorlesen; 🎙 nimmt das Mikrofon am Gerät (Bluetooth-Box mit Freisprechen nur beim Sprechen, sonst USB),
     wenn 🔊 auf MoveEye-Lautsprecher steht; der Kopfbereich fährt nicht mehr von selbst weg, wenn die Statusleiste eine Zeile

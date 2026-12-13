@@ -3,7 +3,7 @@
 #@ Einstieg: _pf_kopf_scroll() (in PAGE_FILTERS), KOPF_SCROLL_CSS / KOPF_SCROLL_JS (window.MWKS: show / hide / away)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/kopf_scroll_test.py
+#@ Tests: werkzeuge/kopf_scroll_test.py, werkzeuge/packlisten_test.py
 #@ Entscheide: ein Schnitt unter der Unterreiter-Zeile, alles darüber fährt zusammen weg, beim kleinsten Hochscrollen zusammen
 #@   zurück, am Seitenanfang immer da (Besitzer 12.12.2026, Variante B; ersetzt die Zeile «hdr-small» von Teil 530)
 
@@ -24,8 +24,9 @@ body.mwk-sl main{transition:height .28s ease}
 body.mwk-away #srch{top:0}
 body.mwk-away #side-open{top:14px}
 body.mwk-away #pip[data-c="tr"],body.mwk-away #pip[data-c="tl"]{top:10px}
-#srch,#side-open,#pip{transition:top .28s ease}
-@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#side-open,#pip{transition:none!important}}
+body.mwk-away .pl-sum{top:0}               /* 4.81.0: the sums of the packing lists (639zzw) follow, no empty gap above them */
+#srch,#side-open,#pip,.pl-sum{transition:top .28s ease}
+@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#side-open,#pip,.pl-sum{transition:none!important}}
 </style>"""
 
 KOPF_SCROLL_JS = r"""<script>

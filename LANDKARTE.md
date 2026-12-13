@@ -2657,14 +2657,14 @@ der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Si
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/ui_gemeinsam_test.gd` · Selbsttest `_kopf_selftest`
 
-### `639tb_kopf_scroll.py` · 100 Zeilen
+### `639tb_kopf_scroll.py` · 101 Zeilen
 der Kopf fährt beim Scrollen als Ganzes weg und wieder herein (Logo/Version, Reiterleiste, Statusleiste, Unterreiter-Zeile mit Suche).
 - Einstieg (Kopf): _pf_kopf_scroll() (in PAGE_FILTERS), KOPF_SCROLL_CSS / KOPF_SCROLL_JS (window.MWKS: show / hide / away)
 - Entscheide (Kopf): ein Schnitt unter der Unterreiter-Zeile, alles darüber fährt zusammen weg, beim kleinsten Hochscrollen zusammen zurück, am Seitenanfang immer da (Besitzer 12.12.2026, Variante B; ersetzt die Zeile «hdr-small» von Teil 530)
 - Funktionen: `_pf_kopf_scroll`
 - trägt ein: `PAGE_FILTERS` ← `_pf_kopf_scroll`
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/kopf_scroll_test.py`
+- Tests: `werkzeuge/kopf_scroll_test.py`, `werkzeuge/packlisten_test.py`
 
 ### `639u_fehler_hilfe.py` · 2775 Zeilen
 Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: gemeinsamer Fehler-Katalog (simulator3d/fehler_katalog.json), Seite /hilfe/fehler/<KENNUNG>, «Jetzt beheben» nur für den Besitzer (POST + CSRF), QR im Fenster, im Bild «NO CAMERA», auf SmallTV und TV, Link in Push-Meldungen.

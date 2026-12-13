@@ -26,8 +26,8 @@ Features
   * 4.81.0: Gästeseite in zwei Versionen: /info/ zeigt ab Werk die neue Seite (v2, neue Bilder, 5 Sprachen), die bisherige über
     einen Umschalter; Abstimmung «Welche Version gefällt dir besser?» (Kasten ab Werk zugeklappt) mit freiwilligem Kommentar
     (ohne IP), Ergebnis und Standard-Version für den Administrator in Werkzeuge (🗑 löscht nur den Kommentar, die Stimme zählt
-    weiter); die Fusszeilen beider Seiten nennen die Abstimmung; eigene Fotos je Version. Romanisch unsicher (v2-Texte,
-    Abstimmung)
+    weiter); die Fusszeilen beider Seiten nennen die Abstimmung; eigene Fotos je Version. Packlisten: Summen-Leiste rückt mit,
+    wenn der Kopf wegfährt. Romanisch unsicher (v2-Texte, Abstimmung)
   * 4.80.0: Chat mit Claude: Untertitel aus = Kopf füllt den Bildschirm (mit Bild halb-halb); Sprechmodus kurz, ohne Symbole und
     ohne Ampel-Zeile beim Vorlesen; 🎙 nimmt das Mikrofon am Gerät (Bluetooth-Box mit Freisprechen nur beim Sprechen, sonst USB),
     wenn 🔊 auf MoveEye-Lautsprecher steht; der Kopfbereich fährt nicht mehr von selbst weg, wenn die Statusleiste eine Zeile
@@ -285,7 +285,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_81_0.zip"
-ZD_SHA256 = "f29489ac1c241865e8c9bdc8d62add15b4a317f31d132a63887fe8612bd3d8d4"
+ZD_SHA256 = "77003c28c06a712c6693107d7b9b80dc93cf2021be9ac1a13cafe55eccd3d9b4"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -73967,21 +73967,7 @@ SELFTEST_EXTRA.append(("One header (639t)", _kopf_selftest))
 
 
 
-KOPF_SCROLL_CSS = r"""<style id="mwks-css">
-/* 639tb: the whole header (logo, tabs, status line, sub tabs) slides away as ONE block when scrolling down, back on the
-   smallest scroll up; always there at the top of the page */
-header{transition:top .28s ease,margin-top .28s ease,padding .2s}
-body.mwk-away header{top:calc(-1 * var(--mwk-hh,400px) - 16px)}
-body.mwk-away-in header{margin-top:calc(-1 * var(--mwk-hh,0px))}
-body.mwk-sl main{transition:height .28s ease}
-@media(min-width:961px){body.mwk-away-in main{height:100vh;height:100dvh}}
-/* things that stood below the header move up with it */
-body.mwk-away #srch{top:0}
-body.mwk-away #side-open{top:14px}
-body.mwk-away #pip[data-c="tr"],body.mwk-away #pip[data-c="tl"]{top:10px}
-#srch,#side-open,#pip{transition:top .28s ease}
-@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#side-open,#pip{transition:none!important}}
-</style>"""
+KOPF_SCROLL_CSS = _zd('639tb_kopf_scroll/KOPF_SCROLL_CSS', "")
 
 KOPF_SCROLL_JS = _zd('639tb_kopf_scroll/KOPF_SCROLL_JS', "")
 
