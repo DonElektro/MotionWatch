@@ -1,10 +1,11 @@
 #@ MoveEye – Teil 620: Daten: Produktseite für Gäste (/info/). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: homepage, programm
-#@ Einstieg: info_html() (Produktseite /info/, Route in 550), INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
+#@ Einstieg: info_html(ver) (Gästeseite /info/, Route in 550; ver 1 = diese Seite, 2 = 620a), info_ver(), INFO_FILTERS (fn(html, ver)),
+#@    INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/homepage_test.py, werkzeuge/produktbilder_test.py
-#@ Entscheide: –
+#@ Tests: werkzeuge/homepage_test.py, werkzeuge/produktbilder_test.py, werkzeuge/gaesteseite_v2_test.py
+#@ Entscheide: Zwei Gästeseiten parallel, ab Werk v2 (CFG info_standard), v1 über «?v=1» (Besitzer 13.12.2026)
 # ---- the product page (2.95.52): the homepage of MoveEye (made as an artifact), packed here (gzip + base64) so the Pi
 # can show it without internet to guests in the same Wi-Fi at /info/. Questions from the form arrive as a push message. ----
 INFO_HTML_GZ = (  # 4.44.x: «Alle Funktionen» erneuert – 473 Funktionen (32 neu mit Marke «neu»), 18 aufklappbare Gruppen mit Zähler, grosse Zahl oben, Daten auch rätoromanisch (rm); 4.23.x: Push «Fuchs beim Zelt» auf der Karte «Nachts am Zelt» (Tier = Text der eigenen Markierung); Symbol mit laufender Person; Bildplätze auch für «Ein Blick in die App»; 4.21.0: Besucherseite v16 «Radar»; Bildplätze data-pb (639zzzze)
@@ -26814,11 +26815,41 @@ INFO_MSGS = deque(maxlen=50)
 _INFO_ASK = {}                       # ip -> times of questions (at most 5 per hour)
 
 
-def info_html():
+INFO_FILTERS = []                    # 4.81.0: later parts change the finished page: fn(html, ver) -> html, in part order
+                                     # (639zzzze own pictures of the version, 639zzzzea switcher / vote / languages of v2)
+CFG.setdefault("info_standard", 2); DEFAULTS.setdefault("info_standard", 2)   # 4.81.0: which guest page /info/ shows (owner 13.12.2026)
+USER_SETTINGS_DENY.add("info_standard"); APPKEY_DENY_KEYS.add("info_standard"); LOCK_DENY_KEYS.add("info_standard")   # only the admin
+
+
+def info_ver(arg=None):
+    """the version of the guest page: 1 (bisher, this part) or 2 (neu, 620a) - «?v=» of the request, else the admin's choice;
+    2 only when its page is there (without the ZIP the page of v2 is empty)"""
+    v = str(arg or "").strip()
+    if not v:
+        try:
+            from flask import request, has_request_context
+            v = request.args.get("v", "") if has_request_context() else ""
+        except Exception:
+            v = ""
+    v = v if v in ("1", "2") else str(CFG.get("info_standard") or 2)
+    return 2 if v == "2" and globals().get("INFO2_HTML_GZ") else 1
+
+
+def info_html(ver=None):
     import gzip as _gz, base64 as _b64
-    h = _gz.decompress(_b64.b64decode(INFO_HTML_GZ)).decode("utf-8")
-    inj = INFO_INJECT.replace("__MAIL__", json.dumps(str(CFG.get("info_mail") or ""))).replace("__V__", APP_VERSION)
-    return h.replace("</body>", inj + "</body>", 1) if "</body>" in h else h + inj
+    ver = info_ver(ver)
+    if ver == 2:
+        h = _gz.decompress(_b64.b64decode(INFO2_HTML_GZ)).decode("utf-8")
+    else:
+        h = _gz.decompress(_b64.b64decode(INFO_HTML_GZ)).decode("utf-8")
+        inj = INFO_INJECT.replace("__MAIL__", json.dumps(str(CFG.get("info_mail") or ""))).replace("__V__", APP_VERSION)
+        h = h.replace("</body>", inj + "</body>", 1) if "</body>" in h else h + inj
+    for _fn in list(INFO_FILTERS):
+        try:
+            h = _fn(h, ver)
+        except Exception as e:
+            log_event("web", f"Guest page: filter {getattr(_fn, '__name__', '?')} failed: {e}")
+    return h
 
 
 INFO_INJECT = r"""<script>

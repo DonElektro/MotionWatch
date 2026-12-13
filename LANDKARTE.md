@@ -53,9 +53,9 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (12 Einträge aus 12 Teilen, Liste unten)), `ROLE_NEXT` (040)
-3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (81 Einträge aus 80 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+80 Teile ändern es)), `HELP_PAGE` (540 (+123 Teile ändern es))
-5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (39 Einträge aus 39 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
+3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (82 Einträge aus 81 Teilen, Liste unten)), `smalltv_routes` (552)
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+80 Teile ändern es)), `HELP_PAGE` (540 (+124 Teile ändern es))
+5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (40 Einträge aus 40 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
 
@@ -80,7 +80,7 @@ Schema-basiert: Standardwerte, Listen der Schalter / Regler / Texte, Abschnitte.
 3. die `…_selftest` stehen als Quelltext in der Zusatz-ZIP – `_zd_fn` (012)
 4. Signaturen in versions.json (nur mit Ordner) – `sig_ok` (380)
 
-## Ketten – mehrfach definierte Namen (310)
+## Ketten – mehrfach definierte Namen (309)
 
 Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit `_<name>_base = <name>` oder `# wraps:`, siehe `quelle/LIESMICH.md`). Reihenfolge = Bau-Reihenfolge; **fett** = diese Fassung gilt am Schluss. «Ersatz» = ruft die frühere Fassung nicht auf (ersetzt sie ganz), sonst Hülle. Wer etwas ändern will, sucht die Stelle in der **letzten** Fassung und prüft die Hüllen davor.
 
@@ -226,7 +226,6 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 - `hp_fixed_items`: 639zzzh_homepage → **639zzzzf**
 - `hp_part`: 639zzzh_homepage → **639zzzzf**
 - `hp_status`: 639zzzh_homepage → **639zzzzf**
-- `info_html`: 620 → **639zzzze**
 - `is_armed`: 130 → 639zzz → **639zzzt**
 - `kh_line`: 639zzx → **639zzzzzt**
 - `kopf_claims`: 162 → 639zzz → 639zzzzm → **639zzzzzg**
@@ -401,19 +400,19 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 
 - `ANIMAL_HOOKS` (639zz, 1 Einträge): 639zzzzzzzzzzs_flipper `_flp_animal`
 - `CFG_MIGRATIONS` (040, 9 Einträge): 579a `_um_579a` → 599c `_um_599c` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzz `_um_639zzzz` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl`
-- `PAGE_FILTERS` (510, 39 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639t `_pf_kopf` → 639u `_pf_fx` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzh_homepage `_pf_hp` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest`
+- `PAGE_FILTERS` (510, 40 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639t `_pf_kopf` → 639u `_pf_fx` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzh_homepage `_pf_hp` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzea `_pf_639zzzzea` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest`
 - `ROLE_HOOKS` (040, 12 Einträge): 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper`
-- `ROUTE_HOOKS` (550, 81 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes`
+- `ROUTE_HOOKS` (550, 82 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzea `_639zzzzea_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes`
 - `TEXT_CHOICE_FILTERS` (030, 1 Einträge): 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 16 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl`
 
-## quelle/ – 401 Teile
+## quelle/ – 403 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1880 Zeilen
+### `000_kopf_aenderungen.py` · 1883 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -436,7 +435,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 74 Teilen
+- genutzt von: 75 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -448,7 +447,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+419)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 220 Teilen
+- genutzt von: 222 Teilen
 - Themen (CI): alle (Kern)
 
 ### `030_zonen_anwesenheit_zeitplaene.py` · 1130 Zeilen
@@ -471,7 +470,7 @@ Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `_role_allows_040`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - wird überschrieben von: `load_settings` → 557, 639zb, 639zzzzzzzu; `save_settings` → 639zb; `user_perms` → 639zzc; `web_ui_update` → 639zb
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay); 200_erkennung_videoquellen (_clean_ip_sources) · +10 Teile
-- genutzt von: 156 Teilen
+- genutzt von: 157 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/rechte_schutz_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/umzuege_gleich_test.py`
 
@@ -491,7 +490,7 @@ Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - wird überschrieben von: `cur_lang` → 639c (Ersatz); `tailscale_https` → 556; `tailscale_https_url` → 556
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 140 Teilen
+- genutzt von: 141 Teilen
 - Themen (CI): alle (Kern)
 
 ### `060_sicherung_schutz_klima.py` · 1359 Zeilen
@@ -1779,7 +1778,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 296 Teilen
+- genutzt von: 297 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -2317,13 +2316,22 @@ Anleitung: Ergänzungen in allen Sprachen.
 - Einstieg (Kopf): _HX_SIMDOPP (über hx_register (560): Deutsch + TRX fr / it / rm)
 - Themen (CI): programm, simulator, web
 
-### `620_daten_produktseite.py` · 26858 Zeilen
+### `620_daten_produktseite.py` · 26889 Zeilen
 Daten: Produktseite für Gäste (/info/).
-- Einstieg (Kopf): info_html() (Produktseite /info/, Route in 550), INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
-- Funktionen: `info_html`
-- wird überschrieben von: `info_html` → 639zzzze
-- genutzt von: 2 Teilen
+- Einstieg (Kopf): info_html(ver) (Gästeseite /info/, Route in 550; ver 1 = diese Seite, 2 = 620a), info_ver(), INFO_FILTERS (fn(html, ver)), INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
+- Entscheide (Kopf): Zwei Gästeseiten parallel, ab Werk v2 (CFG info_standard), v1 über «?v=1» (Besitzer 13.12.2026)
+- Funktionen: `info_ver`, `info_html`
+- Einstellungen: `info_standard`
+- genutzt von: 3 Teilen
 - Themen (CI): homepage, programm
+- Tests: `werkzeuge/gaesteseite_v2_test.py`
+
+### `620a_daten_produktseite_v2.py` · 12855 Zeilen
+Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer 13.12.2026).
+- Einstieg (Kopf): INFO2_HTML_GZ (gzip + base64; gelesen von info_html(2), Teil 620; Wörterbuch, Abstimmung und Umschalter: 639zzzzea)
+- Entscheide (Kopf): Zwei Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; v2 mit den neuen Bildern fest als Vorlage (Besitzer 13.12.2026)
+- Themen (CI): homepage, programm
+- Tests: `werkzeuge/gaesteseite_v2_test.py`
 
 ### `621_uebersetzungen_sicher3.py` · 185 Zeilen
 Übersetzungen zu Teil 573 (App-Schlüssel, Sicherheit an einem Ort) und zur Rotlicht-Ansicht (578), Anleitung «Sicherheit und App-Schlüssel».
@@ -3485,18 +3493,28 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/fenster_test.py`, `werkzeuge/radio_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `radio_selftest`
 
-### `639zzzze_produktbilder.py` · 597 Zeilen
+### `639zzzze_produktbilder.py` · 644 Zeilen
 «🖼 Produktseite: Bilder» (Mehr → Homepage, neben dem Upload-Schlüssel; nur Administrator) – die Bilder der Gäste-Seite /info/ (Live-Bild im Handy, «Sieh selbst» Tag / Nacht, Zeitfenster damals / jetzt) durch eigene Fotos ersetzen: zuschneiden auf 16:9, WebP, ohne EXIF / GPS, Markierung mit Text, «Zurück zum Beispiel».
-- Einstieg (Kopf): _639zzzze_routes() (ROUTE_HOOKS: /produktbilder, /api/produktbilder (POST), /api/produktbilder/bild/<slot> …), _pf_639zzzze() (PAGE_FILTERS), pbild_dir(), pbild_meta(), pbild_apply()
-- Entscheide (Kopf): Eigene Fotos für die Bildplätze der Produktseite, nie im Repository (Wunsch Besitzer 11/2026)
-- Funktionen: `pbild_dir`, `pbild_meta`, `_pb_write`, `_pb_save_meta`, `pbild_box_clean`, `pbild_make`, `pbild_set`, `pbild_box`, `pbild_reset`, `pbild_default`, `pbild_apply`, `info_html`, `pbild_state`, `pbild_admin`, `_639zzzze_routes`, `_pf_639zzzze`, `produktbilder_selftest`
-- Routen: `/produktbilder`, `/api/produktbilder (POST)`, `/api/produktbilder/bild/<slot>`, `/info/bild/<name>`
-- überschreibt: `info_html` (620)
+- Einstieg (Kopf): _639zzzze_routes() (ROUTE_HOOKS: /produktbilder, /api/produktbilder (POST), /api/produktbilder/bild/<slot> …), /info/bild2/<name> (4.81.0: Bilder der Gästeseite v2), _pf_639zzzze() (PAGE_FILTERS), _if_639zzzze() (INFO_FILTERS, 620), pbild_dir(ver), pbild_meta(ver), pbild_apply(h, base, ver) – ver 1 = bisherige Seite, 2 = neue (620a), je eigene Bilder
+- Entscheide (Kopf): Eigene Fotos für die Bildplätze der Produktseite, nie im Repository (Wunsch Besitzer 11/2026); v1 und v2 mit getrennten eigenen Bildern (produktseite/ und produktseite_v2/), v2 ab Werk mit den neuen Bildern des Besitzers (Besitzer 13.12.2026)
+- Funktionen: `pb_ver`, `pbild_dir`, `pbild_meta`, `_pb_write`, `_pb_save_meta`, `pbild_box_clean`, `pbild_make`, `pbild_set`, `pbild_box`, `pbild_reset`, `pbild_default`, `pbild_apply`, `_if_639zzzze`, `pbild_state`, `pbild_admin`, `_639zzzze_routes`, `_pf_639zzzze`, `produktbilder_selftest`
+- Routen: `/produktbilder`, `/api/produktbilder (POST)`, `/api/produktbilder/bild/<slot>`, `/info/bild/<name>`, `/info/bild2/<name>`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzze_routes`, `PAGE_FILTERS` ← `_pf_639zzzze`
-- nutzt: 620_daten_produktseite (info_html)
-- genutzt von: 2 Teilen
+- nutzt: 620_daten_produktseite (info_ver)
+- genutzt von: 3 Teilen
 - Themen (CI): homepage, programm
-- Tests: `werkzeuge/produktbilder_test.py` · Selbsttest `produktbilder_selftest`
+- Tests: `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/produktbilder_test.py` · Selbsttest `produktbilder_selftest`
+
+### `639zzzzea_produktseite_abstimmung.py` · 782 Zeilen
+Gästeseite in zwei Versionen (Besitzer 13.12.2026) – /info/ zeigt ab Werk die neue Seite (v2, Teil 620a), die bisherige (v1, Teil 620) über einen kleinen Umschalter; Sprachen der v2 (de, fr, it, rm, en); Abstimmung «Welche Version gefällt dir besser?» mit freiwilligem Kommentar; Ergebnis und Standard-Version nur für den Administrator (Werkzeuge → Produktseite für Gäste).
+- Einstieg (Kopf): _if_639zzzzea() (INFO_FILTERS, 620: Wörterbuch + Umschalter + Abstimmung in beide Seiten), _639zzzzea_routes() (ROUTE_HOOKS: /info/vote (POST, öffentlich wie /info/), /api/info_versionen (GET/POST, nur Administrator)), _pf_639zzzzea() (PAGE_FILTERS: Karte in Werkzeuge → «Produktseite für Gäste»), gv_add(), gv_state(), INFO2_TX (Deutsch → fr, it, rm, en), INFO2_I18N_JS, GV_JS
+- Entscheide (Kopf): Beide Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; Abstimmung mit freiwilligem Kommentar, nie IP oder Namen speichern (nur Zeit, Wahl, Kommentar), Ergebnis nur für den Administrator; später nur noch eine Seite – jetzt nichts entfernen (Besitzer 13.12.2026)
+- Funktionen: `gv_path`, `gv_load`, `_gv_save`, `gv_clean`, `gv_rate_ok`, `gv_add`, `gv_delete`, `gv_state`, `info2_tx_json`, `_if_639zzzzea`, `gv_admin`, `_639zzzzea_routes`, `_pf_639zzzzea`, `_help_gv`, `produktseite_abstimmung_selftest`
+- Routen: `/info/vote (POST)`, `/api/info_versionen (POST)`
+- trägt ein: `ROUTE_HOOKS` ← `_639zzzzea_routes`, `PAGE_FILTERS` ← `_pf_639zzzzea`
+- nutzt: 620_daten_produktseite (info_html, info_ver); 639zzzze_produktbilder (pbild_default)
+- Themen (CI): homepage, programm
+- Tests: `werkzeuge/gaesteseite_v2_test.py` · Selbsttest `produktseite_abstimmung_selftest`
 
 ### `639zzzzf_startbilder.py` · 1039 Zeilen
 «🏞 Startseite: Bilder» (Karte «Homepage», nur Administrator) – eigene Fotos für die öffentliche Startseite (index.html auf dem Webspace): Variante A «Bildgeschichte» oder B «Panorama + Bildleiste», Fokuspunkt, EXIF / GPS weg, Bilder nur auf dem Gerät, hochgeladen als Startbilder/… mit dem Schalter «Startseite».
@@ -4587,6 +4605,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `funk_test.py` – Test «Eigenes Protokoll (2 Töne)» und «Handy-Funkgerät» (MoveEye Teil 639zzzf) - die Verträglichkeit mit der Seite des Besitzers.
 - `gaeste_licht_test.py` – Test «🔦 Gäste erwartet» (MoveEye Teil 639zzzzzg) – Führungslicht, ohne Hardware.
 - `gaeste_spot_test.gd` – Test «Scheinwerfer kippt mit» + «Gäste besuchen das Zelt» (gaeste-licht, MoveEye 639zzzzzg / Simulator gehaeuse.gd, gaeste.gd) -
+- `gaesteseite_v2_test.py` – Test «Gästeseite in zwei Versionen» (Besitzer 13.12.2026; Teile 620, 620a, 639zzzze, 639zzzzea).
 - `gebaeude_bilder.gd` – Vorher/Nachher-Bilder und Messwerte für «Ort von der Karte» mit den 3D-Gebäuden von swisstopo (3.65.0),
 - `gehaeuse_bauen.py` – Gehäuse v5.1 – eine Quelle (hardware/gehaeuse/) für Druckdateien, Simulator-Modelle, Vorschaubilder und Texte.
 - `gehaeuse_v6_beta.py` – Gehäuse v6 BETA in der Werkstatt «Bauen» (MoveEye /build und Simulator Mehr → Bauen), Auftrag des Besitzers 01.12.2026:
@@ -4615,6 +4634,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `hp_ordner_test.py` – Test «🔄 Homepage (Host)» – den Homepage-Ordner selbst finden (Teil 639zzzzw_hp_selbst, hs_scan / hs_resolve / hs_pick).
 - `hp_selbst_test.py` – Test «🔄 Homepage (Host)» (Teil 639zzzzw_hp_selbst): die MoveEye beim Host schreibt signierte Pakete selbst in den
 - `info_seite_packen.py` – Besucherseite /info/ (Teil 620): eine fertige Seite (HTML, alles eingebettet) in INFO_HTML_GZ packen – und wieder auspacken.
+- `info_seite_v2_packen.py` – Gästeseite v2 (Teil 620a): die neue Seite «MoveEye Gästeseite v2» (HTML, alles eingebettet) in INFO2_HTML_GZ packen – und
 - `inhalte_paket.py` – Inhalts-Paket für den 3D-Simulator bauen (Fotorealismus F2, 31.10.2026).
 - `joystick_klappen_test.py` – Test «Kopf steuern» einklappbar (Teil 536): der Joystick-Block in der Karte «Bedienung» klappt für sich.
 - `k6_welt_bilder.gd` – Bilder der Welt von Kapitel 6 (H6W): jeder Abschnitt am Morgen, Mittag und Abend, dazu eine Übersicht – mit Bild (Xvfb):
