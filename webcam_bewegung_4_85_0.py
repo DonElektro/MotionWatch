@@ -23,8 +23,9 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.85.1: Gästeseite v2: Titelbild wieder sichtbar (auch in der Hülle von «Mehr»; v1 behält dort ihre Leiste mit den
-    Sprachen); auf breiten Bildschirmen (iPad, PC) nutzt die Seite die Breite, Kartenreihen als Raster statt seitlich scrollen
+  * 4.85.0: Bauen: Unterlagen verknüpft – Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen, ×)
+    mit Kasten «Offen»; Software «📘 Einrichtung Raspberry Pi»; Wartung «💾 SSD statt Speicherkarte»; Drucken «🔧 Nachrüsten
+    (provisorisch)»: Führung + Stopfen für den Taster PSW des X1206 (STL laden, Einbau; Gehäuse 6.3.5)
   * 4.84.0: Pi-System aktualisieren: Betriebssystem-Pakete des Pi (apt) prüfen und installieren, nur von Hand (Einstellungen ›
     System & Updates, nur Administrator), nur wenn Schutz aus, kein Alarm / keine Aufnahme, Akku über 30 % oder am Strom; Rechte
     über ein Hilfsskript (--allow-apt); wöchentliche Meldung «X Updates verfügbar»
@@ -86,10 +87,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_85_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_85_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_85_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_85_1.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_85_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_85_0.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -136,7 +137,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.85.1"
+APP_VERSION = "4.85.0"
 
 
 def default_data_dir():
@@ -288,8 +289,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_85_1.zip"
-ZD_SHA256 = "96c34da87d72f5892109ddfd7bb000695f27e450070b064f7ff25ce98731bb2d"
+ZD_FILE = "moveeye_daten_4_85_0.zip"
+ZD_SHA256 = "b42641868e706af1bc0c0faed651a2b4c4c4c696aa195af36297fc54fe83cde9"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51975,7 +51976,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.85.1")
+		self.root.title("MoveEye 4.85.0")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52362,7 +52363,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.85.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.85.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -59524,7 +59525,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 407
+INFO_PARTS = 409
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -76728,7 +76729,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '045dca9b5a9534e0995c37b49453d4cc5514461533d311a72a4e576db7700b97'
+GEH_QUELLE_SHA = '64f740623f425ca33a25ebb90bf6d29819de0029f7bef421dbe220b6a7109602'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76739,7 +76740,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '045dca9b5a9534e0995c37b49453d4cc5514461533d311a72a4e576db7700b97'
+BAU3D_QUELLE_SHA = '64f740623f425ca33a25ebb90bf6d29819de0029f7bef421dbe220b6a7109602'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
@@ -76757,6 +76758,17 @@ GEH6_PIN = {'tag': 'geh6-beta-7', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groe
 GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 3336960, 'sha256': '6b465420b97c365867b2ea5042209844e25f4f0b2e86cb9fb851febed575761e', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-7/gehaeuse_v6_beta.glb'}
 GEH6_BETA = json.loads(_zd('639vd_daten_v6_beta/GEH6_BETA', '{}'))
 GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
+
+
+
+
+
+
+
+WU_QUELLE_SHA = '310c9eeaf0b788f4678504b7813bb13d04de9753fb3706706f9c753bd342d94b'
+WU_DATEN = _zd('639ve_daten_unterlagen/WU_DATEN', _ZDDict())
+WU_BILDER = _zd('639ve_daten_unterlagen/WU_BILDER', _ZDDict())
+WU_DATEIEN = _zd('639ve_daten_unterlagen/WU_DATEIEN', _ZDDict())
 
 
 
@@ -76869,6 +76881,39 @@ VIEW_GET = VIEW_GET + ("/api/v6beta",)
 
 GEH6_PY = _zd('639wd_gehaeuse_v6_beta/GEH6_PY', "")
 zd_exec(GEH6_PY and "\n" * 30 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+WU_PY = _zd('639we_werkstatt_unterlagen/WU_PY', "")
+zd_exec(WU_PY and "\n" * 43 + WU_PY, "639we_werkstatt_unterlagen.py")
 
 
 
@@ -108111,26 +108156,7 @@ def _pf_uf(out, active, page):
 PAGE_FILTERS.append(_pf_uf)
 
 
-
-
-
-
-def _if_fx_keep(h, ver):
-	""
-	return re.sub(r"<header(?![^>]*\bdata-fx-keep)(?=[\s>])","<header data-fx-keep",h)
-
-
-INFO_FILTERS.append(_if_fx_keep)
-
-
 _uf_selftest = _zd_fn('639zzzzx_fenster/_uf_selftest()')
-
-
-
-
-
-
-
 
 
 
