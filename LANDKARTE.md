@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1904 Zeilen
+### `000_kopf_aenderungen.py` · 1906 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -564,7 +564,7 @@ Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstu
 - Einstieg (Kopf): servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
 - Funktionen: `_svd_file`, `_svd_axis`, `_svd_bucket`, `_svd_blank`, `servo_diag_data`, `servo_diag_save`, `_svd_cur`, `servo_diag_count`, `servo_diag_move_start`, `servo_diag_count_uv`, `servo_diag_fault`, `servo_diag_clear_faults`, `servo_diag_service_done`, `_h`, `servo_diag_hints`, `servo_diag_state`, `servo_diag_export`, `servo_diag_selftest`
 - nutzt: 072_servo_planer (_srv_k, servo_outputs_off, servo_state); 076_teach_punkte (teach_list)
-- genutzt von: 16 Teilen
+- genutzt von: 17 Teilen
 - Themen (CI): hardware, programm
 
 ### `076_teach_punkte.py` · 211 Zeilen
@@ -2322,14 +2322,14 @@ Daten: Produktseite für Gäste (/info/).
 - Entscheide (Kopf): Zwei Gästeseiten parallel, ab Werk v2 (CFG info_standard), v1 über «?v=1» (Besitzer 13.12.2026)
 - Funktionen: `info_ver`, `info_html`
 - Einstellungen: `info_standard`
-- genutzt von: 3 Teilen
+- genutzt von: 4 Teilen
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/gaesteseite_v2_test.py`
 
-### `620a_daten_produktseite_v2.py` · 12856 Zeilen
+### `620a_daten_produktseite_v2.py` · 12860 Zeilen
 Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer 13.12.2026).
 - Einstieg (Kopf): INFO2_HTML_GZ (gzip + base64; gelesen von info_html(2), Teil 620; Wörterbuch, Abstimmung und Umschalter: 639zzzzea)
-- Entscheide (Kopf): Zwei Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; v2 mit den neuen Bildern fest als Vorlage (Besitzer 13.12.2026)
+- Entscheide (Kopf): Zwei Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; v2 mit den neuen Bildern fest als Vorlage (Besitzer 13.12.2026); breite Bildschirme (iPad, PC) nutzen die Breite, Karten als Raster, Handy wie bisher (Besitzer 13.12.2026, 4.85.1)
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/gaesteseite_v2_test.py`
 
@@ -4090,14 +4090,15 @@ Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die 
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/demo_start_test.py`, `werkzeuge/host_demo_test.py`, `werkzeuge/labor_feedback_test.py`, `werkzeuge/web_moveeye_test.py`
 
-### `639zzzzx_fenster.py` · 594 Zeilen
+### `639zzzzx_fenster.py` · 613 Zeilen
 Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt.
-- Einstieg (Kopf): _pf_uf() (PAGE_FILTERS), uf_tx(), uf_help()
-- Entscheide (Kopf): Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026); eine Hülle für jedes Untermenü (09.12.2026)
-- Funktionen: `uf_tx`, `uf_help`, `_pf_uf`, `_uf_selftest`
+- Einstieg (Kopf): _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf_help()
+- Entscheide (Kopf): Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026); eine Hülle für jedes Untermenü (09.12.2026); Gästeseite im Rahmen mit Titelbild (13.12.2026)
+- Funktionen: `uf_tx`, `uf_help`, `_pf_uf`, `_if_fx_keep`, `_uf_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_uf`
+- nutzt: 074_servo_diagnose (_h); 620_daten_produktseite (info_html)
 - Themen (CI): fenster, programm
-- Tests: `werkzeuge/claude_vollbild_zurueck_test.py`, `werkzeuge/claude_vorschau_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/ki_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/untermenues_wie_radio_test.py` · Selbsttest `_uf_selftest`
+- Tests: `werkzeuge/claude_vollbild_zurueck_test.py`, `werkzeuge/claude_vorschau_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/ki_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/untermenues_wie_radio_test.py` · Selbsttest `_uf_selftest`
 
 ### `639zzzzy_hotspot_bevorzugen.py` · 483 Zeilen
 «📶 Mein Handy-Hotspot bevorzugen» – ein gespeichertes Netz als eigener Handy-Hotspot, MoveEye wechselt hin, sobald er da ist.
