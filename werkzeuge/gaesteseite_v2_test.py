@@ -12,6 +12,13 @@ MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein B
   * --browser (Playwright, Handy 390 × 844 und PC 1280 × 900): v2 ohne JS-Fehler und ohne waagrechte Bildlaufleiste, «✕» da,
     5 Sprachen (Überschriften, Fenster «Technik», «Alle Funktionen», kein deutscher Text übrig), Umschalter v2 → v1 → v2,
     Abstimmung zugeklappt → aufklappen → abstimmen (bleibt offen), die Karte in Werkzeuge zeigt Zähler und Kommentar. --bilder ORDNER: Bildschirmfotos als JPG.
+  * 4.85.1 Titelbild (Besitzer 13.12.2026: «da war am Anfang noch ein Bild, wo ich drauf tippen konnte. Wo ist das?»): der Hero
+    «Hier wacht MoveEye.» ist sichtbar (Höhe > 200 px, Bild > 200 px, h1 sichtbar) – direkt /info/ und in der Hülle (Mehr → «Infoseite
+    für Gäste», Rahmen ?fenster=1, 639zzzzx blendet sonst jeden <header> aus); Antippen geht (Mond 2× → «2 von 5», lang drücken auf
+    die Kamera → Nachtsicht / IR); v1 in der Hülle behält ihre Leiste (Sprachen, header.bar).
+  * 4.85.1 Breite (Besitzer 13.12.2026, iPad: «Ich möchte, dass du den Platz auf der Seite hier auch ausnutzt»): iPad quer 1180 × 820,
+    hoch 820 × 1180 und PC 1280 × 900 – Kartenreihen ohne seitliches Scrollen, alle Karten ganz sichtbar, Inhalt ≥ 80 % der Breite;
+    Handy 390 bleibt wie bisher (Reihen zum Wischen).
 
   python3 werkzeuge/gaesteseite_v2_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
@@ -64,6 +71,56 @@ def foto_jpeg(w=1600, h=900):
     return b.getvalue()
 
 
+def hero_pruefen(pg, f, wo):
+    """the title picture of v2 (header.hero) in page / frame f: visible, big, h1 visible, tapping works (moon, IR)"""
+    d = f.evaluate("""() => { const h = document.querySelector('header.hero'); if (!h) return null;
+        const c = document.getElementById('sky'), t = h.querySelector('h1'), cs = getComputedStyle(h);
+        return {h: h.getBoundingClientRect().height, sky: c ? c.getBoundingClientRect().height : 0, disp: cs.display,
+                h1: !!t && t.checkVisibility() && t.getBoundingClientRect().height > 20, txt: t ? t.textContent.trim() : ''}; }""")
+    ok(bool(d) and d["disp"] != "none" and d["h"] > 200 and d["sky"] > 200 and d["h1"] and "MoveEye" in d["txt"],
+       "%s: Titelbild «Hier wacht MoveEye.» sichtbar %s" % (wo, d))
+    if not d or d["h"] <= 200:
+        return
+    f.locator("header.hero").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+    bx = f.locator("#sky").bounding_box()
+    W, H = bx["width"], bx["height"]
+    for _ in range(2):                                        # the moon (W * .8, H * .15): «2 von 5»
+        pg.mouse.click(bx["x"] + W * .8, bx["y"] + H * .15); pg.wait_for_timeout(200)
+    e1 = f.locator("#egg").inner_text()
+    ok("2" in e1 and "5" in e1 and "gone" in (f.locator("#tipH").get_attribute("class") or ""), "%s: Antippen – Mond «%s», Tipp-Hinweis weg" % (wo, e1))
+    pg.mouse.move(bx["x"] + W * .55, bx["y"] + H * .86 - 30); pg.mouse.down(); pg.wait_for_timeout(900); pg.mouse.up(); pg.wait_for_timeout(300)
+    ok(f.evaluate("document.querySelector('header.hero').classList.contains('ir')"), "%s: lang drücken auf die Kamera → Nachtsicht (IR)" % wo)
+
+
+BREITE_JS = """() => { const W = document.documentElement.clientWidth;
+  const rails = [...document.querySelectorAll('.rail')].map(r => { const rr = r.getBoundingClientRect(), t = [...r.querySelectorAll('.tile')];
+    return {n: t.length, scroll: r.scrollWidth > r.clientWidth + 1,
+            out: t.filter(x => { const b = x.getBoundingClientRect(); return b.width < 40 || b.left < rr.left - 1 || b.right > rr.right + 1; }).length}; });
+  const ws = [...document.querySelectorAll('main .wrap')].map(w => w.getBoundingClientRect().width);
+  return {W, page: document.documentElement.scrollWidth > innerWidth + 1, anteil: Math.max(...ws) / W, rails}; }"""
+
+
+def breite_pruefen(b, base, out):
+    """4.85.1: wide screens use the width (cards as a grid), the phone keeps its rows to swipe"""
+    for dev, vp, mob in (("handy", (390, 844), True), ("ipad_quer", (1180, 820), True), ("ipad_hoch", (820, 1180), True), ("pc", (1280, 900), False)):
+        ctx = b.new_context(viewport={"width": vp[0], "height": vp[1]}, device_scale_factor=1, is_mobile=mob, has_touch=mob, locale="de-CH")
+        pg = ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base + "/info/"); pg.wait_for_selector("#lng2"); pg.wait_for_timeout(800)
+        d = pg.evaluate(BREITE_JS)
+        ok(len(d["rails"]) >= 4 and not d["page"], "%s: Breite – %d Kartenreihen, keine waagrechte Bildlaufleiste" % (dev, len(d["rails"])))
+        if dev == "handy":
+            ok(any(r["scroll"] for r in d["rails"]), "handy: Kartenreihen zum Wischen wie bisher")
+        else:
+            ok(d["anteil"] >= .8, "%s: Inhalt nutzt %d %% der Breite (≥ 80 %%)" % (dev, d["anteil"] * 100))
+            ok(not any(r["scroll"] or r["out"] for r in d["rails"]), "%s: Kartenreihen ohne seitliches Scrollen, alle Karten sichtbar %s" % (dev, d["rails"]))
+        if out:
+            pg.locator(".rail").first.scroll_into_view_if_needed(); pg.evaluate("scrollBy(0, -140)"); pg.wait_for_timeout(700)
+            pg.screenshot(path=os.path.join(out, "v2_%s_karten.jpg" % dev), type="jpeg", quality=72)
+        ok(not errs, "%s: Breite – keine JS-Fehler %s" % (dev, errs[:3]))
+        ctx.close()
+
+
 def browser(base, out, req):
     from playwright.sync_api import sync_playwright
     if out:
@@ -88,6 +145,8 @@ def browser(base, out, req):
             src2 = pg.evaluate("document.getElementById('img-day').currentSrc.slice(0, 200)")
             ok(src2.startswith("data:image/"), "%s: v2 zeigt die eingebetteten neuen Bilder" % dev)
             shot(pg, "v2_%s_de_oben" % dev)
+            hero_pruefen(pg, pg, "%s direkt /info/" % dev)
+            pg.reload(); pg.wait_for_selector("#lng2"); pg.wait_for_timeout(800)   # the hints of the taps («📷 …») would stay in German
             for L in LANGS:
                 pg.select_option("#lng2", L); pg.wait_for_timeout(250)
                 h2 = pg.locator("#was h2").inner_text().strip()
@@ -149,6 +208,34 @@ def browser(base, out, req):
                    "%s: Abstimmung im Browser angekommen, Kasten bleibt offen (%s)" % (dev, pg.locator("#gv-n").inner_text()))
                 shot(pg, "v2_%s_abstimmung" % dev)
             ok(not errs, "%s: keine JS-Fehler %s" % (dev, errs[:3]))
+            ctx.close()
+        breite_pruefen(b, base, out)
+        # 4.85.1: in the window (Mehr → «Infoseite für Gäste», frame ?fenster=1) the title picture stays, v1 keeps its bar
+        for dev, vp in (("handy", {"width": 390, "height": 844}), ("pc", {"width": 1280, "height": 900})):
+            ctx = b.new_context(viewport=vp, device_scale_factor=1, is_mobile=dev == "handy", has_touch=dev == "handy", locale="de-CH",
+                                http_credentials={"username": "admin", "password": PW})
+            pg = ctx.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(base + "/more"); pg.wait_for_selector("#m-info"); pg.wait_for_timeout(1500)
+            pg.evaluate("document.querySelectorAll('#g2-ov,#g2-spot,#g2-bub').forEach(e => e.remove())")   # the guide of the first start
+            pg.locator("#m-info").scroll_into_view_if_needed(); pg.locator("#m-info").click(); pg.wait_for_timeout(2500)
+            fr = [x for x in pg.frames if "/info" in x.url and "fenster=1" in x.url]
+            ok(len(fr) == 1, "%s Hülle: «Infoseite für Gäste» öffnet im Rahmen (%s)" % (dev, [x.url for x in pg.frames]))
+            if fr:
+                f = fr[0]; f.wait_for_selector("#lng2"); pg.wait_for_timeout(500)
+                ok(f.evaluate("document.documentElement.classList.contains('mw-fenster')"), "%s Hülle: Rahmen vorbereitet (mw-fenster)" % dev)
+                shot(pg, "v2_%s_huelle_titelbild" % dev)
+                hero_pruefen(pg, f, "%s Hülle" % dev)
+                shot(pg, "v2_%s_huelle_ir" % dev)
+                f.locator("#gv").scroll_into_view_if_needed(); f.locator("#gv-ta").click(); pg.wait_for_timeout(2000)
+                f1 = [x for x in pg.frames if "/info" in x.url]
+                f1 = f1[0] if f1 else None
+                bar = f1.evaluate("(() => { const h = document.querySelector('header.bar'); return h ? h.getBoundingClientRect().height : 0; })()") if f1 else 0
+                ok(f1 is not None and "v=1" in f1.url and bar > 30 and f1.locator('.langs button[data-lang="fr"]').is_visible(),
+                   "%s Hülle: v1 behält ihre Leiste mit den Sprachen (%s px)" % (dev, bar))
+                if f1:
+                    f1.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(300); shot(pg, "v1_%s_huelle_leiste" % dev)
+            ok(not errs, "%s Hülle: keine JS-Fehler %s" % (dev, errs[:3]))
             ctx.close()
         # the admin card (Werkzeuge → Produktseite für Gäste)
         ctx = b.new_context(viewport={"width": 390, "height": 844}, http_credentials={"username": "admin", "password": PW})

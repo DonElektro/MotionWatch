@@ -276,7 +276,7 @@ Teile (19):
 - `599d_fenster_nacht.py` – Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser). · Einstieg: _tk_nacht_txt(), _tk_sim_head()
 - `599f_fenster_fehlperson.py` – Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?» (feste Fehl-Personen, 418), gleicher Text und gleiche Knöpfe wie im Web. · Einstieg: _app_fixp_card() (App._fixp_card), _fx_tk_refresh() (App._refresh)
 - `639zzzd_daten_symbole_tk.py` – Daten – die Linien-Symbole des Kopfs für das Pi-Fenster (Alpha-Masken 20 × 20, erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc). · Einstieg: MWI_TK (erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc)
-- `639zzzzx_fenster.py` – Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darst… · Einstieg: _pf_uf() (PAGE_FILTERS), uf_tx(), uf_help()
+- `639zzzzx_fenster.py` – Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darst… · Einstieg: _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf…
 - `639zzzzzzzzzz_menue_fenster.py` – Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fenster zeigt unter «Einstellungen» dieselben Gruppen, Reihenfolge, Namen un… · Einstieg: mf_groups(), mf_open_row()
 
 Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
