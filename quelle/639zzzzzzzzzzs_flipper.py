@@ -220,73 +220,6 @@ _HX_FLP = {
                                                    "Suonare i campanelli radio a un allarme (Flipper)", "Far scalinar ils scalins radio tar in alarm (Flipper)"),
     "Flipper: same bell again after (s)": ("Flipper: dieselbe Klingel wieder nach (s)", "Flipper : même sonnette de nouveau après (s)",
                                            "Flipper: stesso campanello di nuovo dopo (s)", "Flipper: il medem scalin puspè suenter (s)"),
-    "Radio bells": ("Funk-Klingeln", "Sonnettes radio", "Campanelli radio", "Scalins radio"),
-    "flp-bell-what": ("Funk-Klingeln (433 / 868 MHz) über den Flipper: jede Klingel einmal mit ihrer eigenen Taste anlernen, dann läutet "
-                      "ein Alarm sie (ab Werk nur bei «Person»). Nur eigene Klingeln mit festem Code; der Flipper sendet nur in den Bändern, "
-                      "die in seiner Region erlaubt sind.",
-                      "Sonnettes radio (433 / 868 MHz) par le Flipper : apprendre chaque sonnette une fois avec son propre bouton, ensuite une "
-                      "alarme la fait sonner (par défaut seulement pour « Personne »). Seulement tes propres sonnettes à code fixe ; le Flipper "
-                      "n’émet que dans les bandes permises dans sa région.",
-                      "Campanelli radio (433 / 868 MHz) tramite il Flipper: impara ogni campanello una volta con il suo tasto, poi un allarme "
-                      "lo fa suonare (di fabbrica solo per «Persona»). Solo campanelli tuoi a codice fisso; il Flipper trasmette solo nelle "
-                      "bande permesse nella sua regione.",
-                      "Scalins radio (433 / 868 MHz) via il Flipper: emprender mintga scalin ina giada cun ses agen buttun, lura al fa in alarm "
-                      "scalinar (da fabrica mo tar «Persuna»). Mo agens scalins cun code fix; il Flipper trametta mo en las bandas che èn "
-                      "permessas en sia regiun."),
-    "Learn a bell": ("Klingel anlernen", "Apprendre une sonnette", "Impara un campanello", "Emprender in scalin"),
-    "Stop": ("Abbrechen", "Arrêter", "Interrompi", "Interrumper"),
-    "Ring now": ("Jetzt läuten", "Sonner maintenant", "Suona ora", "Scalinar ussa"),
-    "Rename": ("Umbenennen", "Renommer", "Rinomina", "Renumnar"),
-    "Delete": ("Löschen", "Supprimer", "Elimina", "Stizzar"),
-    "Delete this bell?": ("Diese Klingel löschen?", "Supprimer cette sonnette ?", "Eliminare questo campanello?", "Stizzar quest scalin?"),
-    "Name of the bell": ("Name der Klingel", "Nom de la sonnette", "Nome del campanello", "Num dal scalin"),
-    "Save": ("Speichern", "Enregistrer", "Salva", "Memorisar"),
-    "Rings at": ("Läutet bei", "Sonne pour", "Suona per", "Scalina tar"),
-    "Animal": ("Tier", "Animal", "Animale", "Animal"),
-    "No bell yet – «Learn a bell», then press the button of your bell.": (
-        "Noch keine Klingel – «Klingel anlernen», dann die Taste deiner Klingel drücken.",
-        "Aucune sonnette – « Apprendre une sonnette », puis appuyer sur le bouton de ta sonnette.",
-        "Ancora nessun campanello – «Impara un campanello», poi premi il tasto del tuo campanello.",
-        "Anc nagin scalin – «Emprender in scalin», lura smatgar il buttun da tes scalin."),
-    "missing on the Flipper": ("fehlt auf dem Flipper", "manque sur le Flipper", "manca sul Flipper", "manca sin il Flipper"),
-    "The Flipper listens – press the button of the bell now (60 s)": (
-        "Der Flipper hört – jetzt die Taste der Klingel drücken (60 s)", "Le Flipper écoute – appuie maintenant sur le bouton de la sonnette (60 s)",
-        "Il Flipper ascolta – premi ora il tasto del campanello (60 s)", "Il Flipper taidla – smatgar ussa il buttun dal scalin (60 s)"),
-    "Learned – give the bell a name:": ("Angelernt – gib der Klingel einen Namen:", "Appris – donne un nom à la sonnette :",
-                                        "Imparato – dai un nome al campanello:", "Emprendì – dà in num al scalin:"),
-    "This remote sends a rolling code – the official firmware does not send it again. Only bells with a fixed code work.": (
-        "Diese Fernbedienung sendet einen wechselnden Code (Rolling-Code) – die offizielle Firmware sendet ihn nicht nach. Es gehen nur Klingeln mit festem Code.",
-        "Cette télécommande envoie un code tournant (rolling code) – le firmware officiel ne le renvoie pas. Seules les sonnettes à code fixe fonctionnent.",
-        "Questo telecomando invia un codice variabile (rolling code) – il firmware ufficiale non lo ritrasmette. Funzionano solo campanelli a codice fisso.",
-        "Quest telecumond trametta in code variabel (rolling code) – il firmware uffizial nu al trametta betg. Mo scalins cun code fix funcziunan."),
-    "Fixed code, but the firmware cannot send this protocol": (
-        "Fester Code, aber die Firmware kann dieses Protokoll nicht senden", "Code fixe, mais le firmware ne peut pas émettre ce protocole",
-        "Codice fisso, ma il firmware non può trasmettere questo protocollo", "Code fix, ma il firmware na po betg trametter quest protocol"),
-    "This frequency is not allowed in the region of the Flipper": (
-        "Diese Frequenz ist in der Region des Flippers nicht erlaubt", "Cette fréquence n’est pas permise dans la région du Flipper",
-        "Questa frequenza non è permessa nella regione del Flipper", "Questa frequenza n’è betg permessa en la regiun dal Flipper"),
-    "Nothing heard – go closer and hold the button of the bell longer": (
-        "Nichts gehört – näher hin und die Taste der Klingel länger drücken", "Rien entendu – s’approcher et appuyer plus longtemps sur le bouton",
-        "Niente sentito – avvicinati e tieni premuto più a lungo il tasto", "Nagut udì – ir pli datiers e smatgar pli ditg il buttun"),
-    "Learning stopped": ("Anlernen abgebrochen", "Apprentissage arrêté", "Apprendimento interrotto", "Emprender interrut"),
-    "The Flipper already knows 32 bells": ("Der Flipper kennt schon 32 Klingeln", "Le Flipper connaît déjà 32 sonnettes",
-                                           "Il Flipper conosce già 32 campanelli", "Il Flipper enconuscha gia 32 scalins"),
-    "SD card of the Flipper: error": ("SD-Karte des Flippers: Fehler", "Carte SD du Flipper : erreur", "Scheda SD del Flipper: errore",
-                                      "Carta SD dal Flipper: errur"),
-    "The Flipper is busy – try again": ("Der Flipper ist beschäftigt – nochmals versuchen", "Le Flipper est occupé – réessayer",
-                                        "Il Flipper è occupato – riprova", "Il Flipper è occupà – empruvar anc ina giada"),
-    "This bell is not on the Flipper (any more)": ("Diese Klingel ist nicht (mehr) auf dem Flipper", "Cette sonnette n’est plus sur le Flipper",
-                                                   "Questo campanello non è (più) sul Flipper", "Quest scalin n’è betg (pli) sin il Flipper"),
-    "Sending did not work": ("Senden hat nicht geklappt", "L’émission n’a pas marché", "La trasmissione non è riuscita", "Trametter n’ha betg funcziunà"),
-    "rang": ("hat geläutet", "a sonné", "ha suonato", "ha scalinà"),
-    "ringing …": ("läutet …", "sonne …", "suona …", "scalina …"),
-    "Flipper not connected – open the app MoveEye on the Flipper": (
-        "Flipper nicht verbunden – die App MoveEye auf dem Flipper öffnen", "Flipper non connecté – ouvrir l’app MoveEye sur le Flipper",
-        "Flipper non connesso – apri l’app MoveEye sul Flipper", "Flipper betg collià – avrir l’app MoveEye sin il Flipper"),
-    "Bells need the Flipper app 0.2.0 – install the app again (USB)": (
-        "Klingeln brauchen die Flipper-App 0.2.0 – die App neu aufspielen (USB)", "Les sonnettes demandent l’app Flipper 0.2.0 – réinstaller l’app (USB)",
-        "I campanelli richiedono l’app Flipper 0.2.0 – reinstalla l’app (USB)", "Ils scalins dovran l’app Flipper 0.2.0 – installar danovamain l’app (USB)"),
-    "unknown bell": ("unbekannte Klingel", "sonnette inconnue", "campanello sconosciuto", "scalin nunenconuschent"),
 }
 hx_register(_HX_FLP)
 _FLP_EN = {"flp-what": "The Flipper Zero as remote control and alarm pager: it vibrates at once at an alarm, shows the state, switches the "
@@ -360,6 +293,78 @@ FLP_RF_ERR = {"rolling": "This remote sends a rolling code – the official firm
               "stop": "Learning stopped", "full": "The Flipper already knows 32 bells", "sd": "SD card of the Flipper: error",
               "busy": "The Flipper is busy – try again", "unknown": "This bell is not on the Flipper (any more)",
               "tx": "Sending did not work"}
+# the texts of the bells (de, fr, it, rm) only here in the data zip: the main file stays small (4.82.0); without the zip there are no
+# bells either. The labels of the switch and the slider (schema) stay outside with the other Flipper texts.
+_HX_FLP_BELL = {
+    "Radio bells": ("Funk-Klingeln", "Sonnettes radio", "Campanelli radio", "Scalins radio"),
+    "flp-bell-what": ("Funk-Klingeln (433 / 868 MHz) über den Flipper: jede Klingel einmal mit ihrer eigenen Taste anlernen, dann läutet "
+                      "ein Alarm sie (ab Werk nur bei «Person»). Nur eigene Klingeln mit festem Code; der Flipper sendet nur in den Bändern, "
+                      "die in seiner Region erlaubt sind.",
+                      "Sonnettes radio (433 / 868 MHz) par le Flipper : apprendre chaque sonnette une fois avec son propre bouton, ensuite une "
+                      "alarme la fait sonner (par défaut seulement pour « Personne »). Seulement tes propres sonnettes à code fixe ; le Flipper "
+                      "n’émet que dans les bandes permises dans sa région.",
+                      "Campanelli radio (433 / 868 MHz) tramite il Flipper: impara ogni campanello una volta con il suo tasto, poi un allarme "
+                      "lo fa suonare (di fabbrica solo per «Persona»). Solo campanelli tuoi a codice fisso; il Flipper trasmette solo nelle "
+                      "bande permesse nella sua regione.",
+                      "Scalins radio (433 / 868 MHz) via il Flipper: emprender mintga scalin ina giada cun ses agen buttun, lura al fa in alarm "
+                      "scalinar (da fabrica mo tar «Persuna»). Mo agens scalins cun code fix; il Flipper trametta mo en las bandas che èn "
+                      "permessas en sia regiun."),
+    "Learn a bell": ("Klingel anlernen", "Apprendre une sonnette", "Impara un campanello", "Emprender in scalin"),
+    "Stop": ("Abbrechen", "Arrêter", "Interrompi", "Interrumper"),
+    "Ring now": ("Jetzt läuten", "Sonner maintenant", "Suona ora", "Scalinar ussa"),
+    "Rename": ("Umbenennen", "Renommer", "Rinomina", "Renumnar"),
+    "Delete": ("Löschen", "Supprimer", "Elimina", "Stizzar"),
+    "Delete this bell?": ("Diese Klingel löschen?", "Supprimer cette sonnette ?", "Eliminare questo campanello?", "Stizzar quest scalin?"),
+    "Name of the bell": ("Name der Klingel", "Nom de la sonnette", "Nome del campanello", "Num dal scalin"),
+    "Save": ("Speichern", "Enregistrer", "Salva", "Memorisar"),
+    "Rings at": ("Läutet bei", "Sonne pour", "Suona per", "Scalina tar"),
+    "Animal": ("Tier", "Animal", "Animale", "Animal"),
+    "No bell yet – «Learn a bell», then press the button of your bell.": (
+        "Noch keine Klingel – «Klingel anlernen», dann die Taste deiner Klingel drücken.",
+        "Aucune sonnette – « Apprendre une sonnette », puis appuyer sur le bouton de ta sonnette.",
+        "Ancora nessun campanello – «Impara un campanello», poi premi il tasto del tuo campanello.",
+        "Anc nagin scalin – «Emprender in scalin», lura smatgar il buttun da tes scalin."),
+    "missing on the Flipper": ("fehlt auf dem Flipper", "manque sur le Flipper", "manca sul Flipper", "manca sin il Flipper"),
+    "The Flipper listens – press the button of the bell now (60 s)": (
+        "Der Flipper hört – jetzt die Taste der Klingel drücken (60 s)", "Le Flipper écoute – appuie maintenant sur le bouton de la sonnette (60 s)",
+        "Il Flipper ascolta – premi ora il tasto del campanello (60 s)", "Il Flipper taidla – smatgar ussa il buttun dal scalin (60 s)"),
+    "Learned – give the bell a name:": ("Angelernt – gib der Klingel einen Namen:", "Appris – donne un nom à la sonnette :",
+                                        "Imparato – dai un nome al campanello:", "Emprendì – dà in num al scalin:"),
+    "This remote sends a rolling code – the official firmware does not send it again. Only bells with a fixed code work.": (
+        "Diese Fernbedienung sendet einen wechselnden Code (Rolling-Code) – die offizielle Firmware sendet ihn nicht nach. Es gehen nur Klingeln mit festem Code.",
+        "Cette télécommande envoie un code tournant (rolling code) – le firmware officiel ne le renvoie pas. Seules les sonnettes à code fixe fonctionnent.",
+        "Questo telecomando invia un codice variabile (rolling code) – il firmware ufficiale non lo ritrasmette. Funzionano solo campanelli a codice fisso.",
+        "Quest telecumond trametta in code variabel (rolling code) – il firmware uffizial nu al trametta betg. Mo scalins cun code fix funcziunan."),
+    "Fixed code, but the firmware cannot send this protocol": (
+        "Fester Code, aber die Firmware kann dieses Protokoll nicht senden", "Code fixe, mais le firmware ne peut pas émettre ce protocole",
+        "Codice fisso, ma il firmware non può trasmettere questo protocollo", "Code fix, ma il firmware na po betg trametter quest protocol"),
+    "This frequency is not allowed in the region of the Flipper": (
+        "Diese Frequenz ist in der Region des Flippers nicht erlaubt", "Cette fréquence n’est pas permise dans la région du Flipper",
+        "Questa frequenza non è permessa nella regione del Flipper", "Questa frequenza n’è betg permessa en la regiun dal Flipper"),
+    "Nothing heard – go closer and hold the button of the bell longer": (
+        "Nichts gehört – näher hin und die Taste der Klingel länger drücken", "Rien entendu – s’approcher et appuyer plus longtemps sur le bouton",
+        "Niente sentito – avvicinati e tieni premuto più a lungo il tasto", "Nagut udì – ir pli datiers e smatgar pli ditg il buttun"),
+    "Learning stopped": ("Anlernen abgebrochen", "Apprentissage arrêté", "Apprendimento interrotto", "Emprender interrut"),
+    "The Flipper already knows 32 bells": ("Der Flipper kennt schon 32 Klingeln", "Le Flipper connaît déjà 32 sonnettes",
+                                           "Il Flipper conosce già 32 campanelli", "Il Flipper enconuscha gia 32 scalins"),
+    "SD card of the Flipper: error": ("SD-Karte des Flippers: Fehler", "Carte SD du Flipper : erreur", "Scheda SD del Flipper: errore",
+                                      "Carta SD dal Flipper: errur"),
+    "The Flipper is busy – try again": ("Der Flipper ist beschäftigt – nochmals versuchen", "Le Flipper est occupé – réessayer",
+                                        "Il Flipper è occupato – riprova", "Il Flipper è occupà – empruvar anc ina giada"),
+    "This bell is not on the Flipper (any more)": ("Diese Klingel ist nicht (mehr) auf dem Flipper", "Cette sonnette n’est plus sur le Flipper",
+                                                   "Questo campanello non è (più) sul Flipper", "Quest scalin n’è betg (pli) sin il Flipper"),
+    "Sending did not work": ("Senden hat nicht geklappt", "L’émission n’a pas marché", "La trasmissione non è riuscita", "Trametter n’ha betg funcziunà"),
+    "rang": ("hat geläutet", "a sonné", "ha suonato", "ha scalinà"),
+    "ringing …": ("läutet …", "sonne …", "suona …", "scalina …"),
+    "Flipper not connected – open the app MoveEye on the Flipper": (
+        "Flipper nicht verbunden – die App MoveEye auf dem Flipper öffnen", "Flipper non connecté – ouvrir l’app MoveEye sur le Flipper",
+        "Flipper non connesso – apri l’app MoveEye sul Flipper", "Flipper betg collià – avrir l’app MoveEye sin il Flipper"),
+    "Bells need the Flipper app 0.2.0 – install the app again (USB)": (
+        "Klingeln brauchen die Flipper-App 0.2.0 – die App neu aufspielen (USB)", "Les sonnettes demandent l’app Flipper 0.2.0 – réinstaller l’app (USB)",
+        "I campanelli richiedono l’app Flipper 0.2.0 – reinstalla l’app (USB)", "Ils scalins dovran l’app Flipper 0.2.0 – installar danovamain l’app (USB)"),
+    "unknown bell": ("unbekannte Klingel", "sonnette inconnue", "campanello sconosciuto", "scalin nunenconuschent"),
+}
+hx_register(_HX_FLP_BELL)
 
 
 def _flp_bell_clean(b):
