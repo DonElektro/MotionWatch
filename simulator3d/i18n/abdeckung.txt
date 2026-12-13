@@ -1,15 +1,15 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9594 (Stellen: 13350)
-Übersetzt: en 9594, fr 9594, it 9594, rm 9594
+Texte gesamt: 9641 (Stellen: 13411)
+Übersetzt: en 9641, fr 9641, it 9641, rm 9641
 Unsicher markiert: 957
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 571 Stellen
-Nicht mehr im Code (noch in texte.json): 517
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 572 Stellen
+Nicht mehr im Code (noch in texte.json): 521
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35902, schlüssel 28503, keine Wörter 18557, index 12628, technisch 4592, doc 3276, einheit 399, log 239, html 214, englisch 152, stringname 137, pfad 128, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 35953, schlüssel 28613, keine Wörter 18607, index 12661, technisch 4619, doc 3279, einheit 399, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
-  werkstatt_daten.gd       591     7
+  werkstatt_daten.gd       623     7
   main_einstellungen.gd    413    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
@@ -119,6 +119,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   tour.gd                   31     1
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
+  werkstatt_unterlagen.gd    30     2
   b3d.gd                    29     5
   zwilling.gd               29     3
   roboter_ki_lernen.gd      29     0
@@ -185,7 +186,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   roboter_klassisch_bewegung.gd    13     0
   tasten.gd                 13     0
   explore_person.gd         13     0
-  werkstatt_unterlagen.gd    13     1
   gamekihilfe.gd            13     4
   gameturm.gd               13     0
   devtool_kontakt.gd        12     0
@@ -1799,4 +1799,5 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   update.gd:127  '\n\nDer Simulator startet nach dem Update neu. Läuft MoveEye auf diesem PC, danach bitte wieder starten.'
   update.gd:139  '\n\nWird in %d s automatisch installiert, danach startet der Simulator neu.'
   update.gd:324  'Update hat nicht geklappt: '
-  werkstatt_unterlagen.gd:107  'Offen'
+  werkstatt_unterlagen.gd:108  'Offen'
+  werkstatt_unterlagen.gd:231  'Keine'
