@@ -241,7 +241,99 @@ static void test_texte(void) {
     GLEICH(me_art_text(MeArtTier), "Tier");
 }
 
+/* Funk-Klingeln (Paket 2): Zeilen RF|…, Liste, Prüfung fester Code / Rolling-Code / Region */
+static void test_rf(void) {
+    MeDaten d;
+    me_daten_init(&d);
+    PRUEFE(lies(&d, "RF|LEARN|Haust\xc3\xbcre") == MeZeileRF && d.rf.art == MeRfLearn);
+    GLEICH(d.rf.name, "Haustuere");
+    PRUEFE(lies(&d, "RF|LEARN") == MeZeileRF && d.rf.art == MeRfLearn && d.rf.name[0] == 0);
+    PRUEFE(lies(&d, "RF|LEARN|-") == MeZeileRF && d.rf.name[0] == 0);
+    PRUEFE(lies(&d, "RF|STOP") == MeZeileRF && d.rf.art == MeRfStop);
+    PRUEFE(lies(&d, "RF|LIST") == MeZeileRF && d.rf.art == MeRfList);
+    PRUEFE(lies(&d, "RF|SEND|k3") == MeZeileRF && d.rf.art == MeRfSend);
+    GLEICH(d.rf.id, "k3");
+    PRUEFE(lies(&d, "RF|DEL|k12") == MeZeileRF && d.rf.art == MeRfDel);
+    PRUEFE(lies(&d, "RF|NAME|k1|Garten") == MeZeileRF && d.rf.art == MeRfName);
+    GLEICH(d.rf.name, "Garten");
+    /* nie einen fremden Dateinamen: */
+    PRUEFE(lies(&d, "RF|SEND|../x") == MeZeileUnbekannt && d.rf.art == MeRfNichts);
+    PRUEFE(lies(&d, "RF|SEND|k0") == MeZeileUnbekannt);
+    PRUEFE(lies(&d, "RF|SEND|k1234") == MeZeileUnbekannt);
+    PRUEFE(lies(&d, "RF|SEND") == MeZeileUnbekannt);
+    PRUEFE(lies(&d, "RF|NAME|k1") == MeZeileUnbekannt);
+    PRUEFE(lies(&d, "RF|FLY|k1") == MeZeileUnbekannt);
+    PRUEFE(lies(&d, "RF") == MeZeileUnbekannt);
+    PRUEFE(me_rf_id_ok("k1") && me_rf_id_ok("k999") && !me_rf_id_ok("k") && !me_rf_id_ok("k01") && !me_rf_id_ok("x1"));
+    PRUEFE(!me_rf_id_ok("k1/") && !me_rf_id_ok(NULL));
+
+    MeKlingeln kl;
+    me_rf_init(&kl);
+    char id[ME_RF_ID_LEN], n[ME_RF_NAME_LEN];
+    PRUEFE(me_rf_neue_id(&kl, id, sizeof(id)));
+    GLEICH(id, "k1");
+    me_rf_std_name(&kl, n, sizeof(n));
+    GLEICH(n, "Klingel 1");
+    PRUEFE(me_rf_dazu(&kl, "k2", "Garten", 868350000UL, "Princeton"));
+    PRUEFE(me_rf_dazu(&kl, "k10", NULL, 433920000UL, "Princeton"));
+    PRUEFE(me_rf_dazu(&kl, "k1", "Haust\xc3\xbcre mit langem Namen", 433920000UL, "Princeton"));
+    PRUEFE(kl.n == 3);
+    GLEICH(kl.k[0].id, "k1");
+    GLEICH(kl.k[1].id, "k2");
+    GLEICH(kl.k[2].id, "k10"); /* nach Nummer, nicht nach Text */
+    GLEICH(kl.k[0].name, "Haustuere mit l"); /* ASCII, 15 Zeichen */
+    GLEICH(kl.k[2].name, "Klingel 2"); /* beim Anlernen gab es erst eine */
+    PRUEFE(me_rf_neue_id(&kl, id, sizeof(id)));
+    GLEICH(id, "k3");
+    PRUEFE(me_rf_dazu(&kl, "k2", NULL, 868300000UL, "Princeton") && kl.n == 3); /* ersetzen: Name bleibt */
+    GLEICH(kl.k[1].name, "Garten");
+    PRUEFE(me_rf_umbenennen(&kl, "k2", "Tor|hinten") && !me_rf_umbenennen(&kl, "k9", "x") && !me_rf_umbenennen(&kl, "k2", " "));
+    GLEICH(kl.k[1].name, "Tor hinten");
+    PRUEFE(me_rf_finden(&kl, "k10") == 2 && me_rf_finden(&kl, "k4") == -1);
+    PRUEFE(me_rf_weg(&kl, "k2") && kl.n == 2 && !me_rf_weg(&kl, "k2"));
+    GLEICH(kl.k[1].id, "k10");
+    PRUEFE(!me_rf_dazu(&kl, "../x", "a", 1, "b"));
+    for(int i = 0; i < ME_RF_MAX + 3; i++) {
+        if(me_rf_neue_id(&kl, id, sizeof(id))) me_rf_dazu(&kl, id, NULL, 433920000UL, "Princeton");
+    }
+    PRUEFE(kl.n == ME_RF_MAX && !me_rf_neue_id(&kl, id, sizeof(id)));
+
+    /* nur feste Codes; Rolling-Code zuerst gemeldet */
+    PRUEFE(me_rf_pruefen(true, true, true) == MeRfOk);
+    PRUEFE(me_rf_pruefen(false, true, true) == MeRfErrRolling);
+    PRUEFE(me_rf_pruefen(false, false, false) == MeRfErrRolling);
+    PRUEFE(me_rf_pruefen(true, false, true) == MeRfErrNoSend);
+    PRUEFE(me_rf_pruefen(true, true, false) == MeRfErrRegion);
+    GLEICH(me_rf_err_wort(MeRfErrRolling), "rolling");
+    GLEICH(me_rf_err_text(MeRfErrRolling), "Rolling-Code");
+
+    char z[ME_LINE_MAX + 2];
+    MeKlingel k = {.id = "k3", .name = "Haustuere", .freq = 433920000UL, .proto = "Princeton"};
+    me_baue_rf_learned(z, sizeof(z), &k);
+    GLEICH(z, "RF|LEARNED|k3|Haustuere|433920000|Princeton\n");
+    me_baue_rf_kl(z, sizeof(z), &k);
+    GLEICH(z, "RF|KL|k3|Haustuere|433920000|Princeton\n");
+    me_baue_rf_end(z, sizeof(z), 4);
+    GLEICH(z, "RF|END|4\n");
+    me_baue_rf_err(z, sizeof(z), MeRfErrRolling, "KeeLoq");
+    GLEICH(z, "RF|ERR|rolling|KeeLoq\n");
+    me_baue_rf_err(z, sizeof(z), MeRfErrTimeout, NULL);
+    GLEICH(z, "RF|ERR|timeout|-\n");
+    me_baue_rf_sent(z, sizeof(z), "k3");
+    GLEICH(z, "RF|SENT|k3\n");
+    PRUEFE(me_baue_rf_sent(z, sizeof(z), "x|y") == 0);
+    me_baue_rf_listen(z, sizeof(z), 868350000UL);
+    GLEICH(z, "RF|LISTEN|868350000\n");
+    me_rf_freq_text(z, sizeof(z), 433920000UL);
+    GLEICH(z, "433.92 MHz");
+    me_rf_freq_text(z, sizeof(z), 868350000UL);
+    GLEICH(z, "868.35 MHz");
+    me_baue_hi(z, sizeof(z));
+    GLEICH(z, "HI|0.2.0\n");
+}
+
 int main(void) {
+    test_rf();
     test_st();
     test_al_cf_dirs();
     test_puffer();

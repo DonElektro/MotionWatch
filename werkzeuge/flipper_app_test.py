@@ -85,6 +85,28 @@ def stand_pruefen():
     for cmd in ("MODE", "LICHT", "GAESTE", "KOPF", "ZIEL"):
         if "CMD|%s" % cmd not in proto_c or "CMD\\|%s" % cmd not in doku:
             fehler("Befehl CMD|%s fehlt in me_proto.c oder PROTOKOLL.md" % cmd)
+    # Funk-Klingeln (Paket 2): jede RF-Zeile, die me_proto.c liest oder baut, steht in PROTOKOLL.md
+    rf = set(re.findall(r'me_gleich\(FELD\(1\), "([A-Z]+)"\)', proto_c)) | set(re.findall(r'"RF\|([A-Z]+)', proto_c))
+    if not {"LEARN", "STOP", "SEND", "DEL", "NAME", "LIST", "LISTEN", "LEARNED", "KL", "END", "SENT", "ERR"} <= rf:
+        fehler("me_proto.c: RF-Zeilen fehlen: %s" % sorted(rf))
+    for w in sorted(rf):
+        if "RF\\|%s" % w not in doku:
+            fehler("PROTOKOLL.md nennt RF|%s nicht" % w)
+    for w in ("rolling", "nosend", "region", "timeout", "unknown", "full", "sd", "busy", "tx", "stop"):
+        if '"%s"' % w not in proto_c or "`%s`" % w not in doku:
+            fehler("Fehlerwort %s fehlt in me_proto.c oder PROTOKOLL.md" % w)
+    if not re.search(r'#define ME_APP_VERSION\s+"0\.2\.\d+"', proto_h):
+        fehler("App-Version muss 0.2.x sein (Paket 2)")
+    fam_src = re.search(r"sources=\[([^\]]*)\]", fam)
+    if not fam_src or '"me_rf.c"' not in fam_src.group(1):
+        fehler("application.fam: me_rf.c fehlt in sources")
+    # Sub-GHz nur über die freigegebene API: keine furi_hal_subghz_* direkt, keine eigenen Register (Custom-Preset)
+    rf_c = open(os.path.join(APP, "me_rf.c"), encoding="utf-8").read()
+    if re.search(r"furi_hal_subghz_\w+\s*\(", rf_c) or "FuriHalSubGhzPresetCustom" in rf_c or "load_registers" in rf_c:
+        fehler("me_rf.c: Sub-GHz nur über subghz_devices_* (keine Umgehung der Region)")
+    for muss in ("furi_hal_region_is_frequency_allowed", "SubGhzProtocolTypeStatic", "SubGhzProtocolFlag_Send", "subghz_devices_set_tx"):
+        if muss not in rf_c:
+            fehler("me_rf.c: %s fehlt (Region / nur feste Codes)" % muss)
     m = re.search(r"#define ME_CF_ALARM_MS_STD (\d+)", proto_h)
     if not m or int(m.group(1)) >= 2000:
         fehler("Standard alarm_ms muss unter 2000 sein (Besitzer 12.12.2026)")

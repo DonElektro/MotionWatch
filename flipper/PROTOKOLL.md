@@ -1,6 +1,7 @@
-# MoveEye ↔ Flipper Zero – Protokoll (Paket 1)
+# MoveEye ↔ Flipper Zero – Protokoll (Paket 1 + 2)
 
-Gilt für beide Seiten: die Flipper-App `flipper/moveeye_app/` und MoveEye auf dem Pi. Stand 12.12.2026, App 0.1.0.
+Gilt für beide Seiten: die Flipper-App `flipper/moveeye_app/` und MoveEye auf dem Pi. Stand 13.12.2026, App 0.2.0 (Paket 2: Funk-Klingeln; abwärtskompatibel – eine App 0.1.x überliest die `RF|…`-Zeilen, MoveEye
+zeigt dann «Klingeln brauchen die App 0.2.0»).
 
 ## Verbindung
 
@@ -66,6 +67,53 @@ Gilt für beide Seiten: die Flipper-App `flipper/moveeye_app/` und MoveEye auf d
 
 Auf `CMD|…` antwortet der Pi mit einem frischen `ST` (der Flipper zeigt so den neuen Zustand).
 
+### Funk-Klingeln (Paket 2, ab App 0.2.0)
+
+Besitzer 12./13.12.2026: «MoveEye-Alarm → Flipper → Funk-Klingel (433/868 MHz) und Flipper-Taste → Klingel; Auslöser pro Ereignis
+in den Einstellungen wählbar; mehrere Klingeln mit je eigenem Ton (Codes einmal einlernen). Nur eigene Geräte, erlaubte Bänder.»
+
+- **Nur feste Codes.** Die App nimmt beim Anlernen nur Protokolle mit `SubGhzProtocolTypeStatic` **und** `SubGhzProtocolFlag_Send`
+  (z. B. Princeton / EV1527, CAME, Nice FLO …). Rolling-Code (`SubGhzProtocolTypeDynamic`, z. B. KeeLoq) spielt die offizielle
+  Firmware nicht ab – die App meldet ihn (`RF|ERR|rolling|<Protokoll>`) und speichert nichts.
+- **Nur über die Firmware-API** (`subghz_devices_*`, `SubGhzReceiver`, `SubGhzTransmitter`, `subghz_protocol_registry` – alle mit
+  «+» in `api_symbols.csv` 1.5.1, API 88.2). Die Firmware setzt beim Senden die Region durch (`subghz_devices_set_tx` /
+  `start_async_tx` geben ausserhalb der Bänder `false` zurück; EU: 433,05–434,79 und 868,15–868,55 MHz); die App fragt zusätzlich
+  vorher `furi_hal_region_is_frequency_allowed()`. Keine Umgehung, keine eigenen Register-Werte (Custom-Presets nimmt die App nicht).
+- **Anlernen:** der Flipper hört abwechselnd 1.5 s auf **433.92 MHz** und **868.35 MHz** (OOK 650 kHz, deckt 868.30 mit ab), höchstens
+  60 s. Ein Code zählt, wenn er zweimal innert 3 s gleich dekodiert wird (gegen Störungen).
+- **Wo die Codes liegen: auf dem Flipper** (SD) als normale Sub-GHz-Schlüsseldatei `/ext/apps_data/moveeye/klingeln/<id>.sub`
+  (Kopf `Flipper SubGhz Key File`, `Frequency`, `Preset`, `Protocol`, `Bit`, `Key` …, dazu `Name`). Begründung: der Sender braucht die
+  Datei ohnehin im Flipper-Format, «Flipper-Taste → Klingel» geht so auch ohne MoveEye (Menü «Funk-Klingeln», auch ohne
+  Verbindung), die Firmware-App «Sub-GHz» kann die Dateien öffnen, und es geht kein Code über Bluetooth. MoveEye merkt sich nur
+  **Nummer, Name, Frequenz, Protokoll und die Auslöser** (welche Ereignisse welche Klingel läuten) – ohne Code.
+- `id` = `k` + 1–3 Ziffern (`k1` … `k999`, kleinste freie Nummer); andere Ids nimmt die App nie an (sicher als Dateiname).
+  Höchstens 32 Klingeln. Namen höchstens 15 Zeichen, auf dem Flipper ASCII (MoveEye behält seinen Namen mit Umlauten).
+
+Pi → Flipper:
+
+| Zeile | Bedeutung |
+|---|---|
+| `RF\|LEARN\|name` | anlernen starten (`name` darf `-` sein: «Klingel N»). Antwort `RF\|LISTEN\|freq`, dann `RF\|LEARNED\|…` oder `RF\|ERR\|…`. |
+| `RF\|STOP` | anlernen abbrechen (Antwort `RF\|ERR\|stop\|-`) |
+| `RF\|SEND\|id` | läuten. Antwort `RF\|SENT\|id` oder `RF\|ERR\|wort\|id`. Mehrere warten der Reihe nach (höchstens 8). |
+| `RF\|DEL\|id` | vergessen (Datei weg), Antwort: die Liste |
+| `RF\|NAME\|id\|name` | umbenennen, Antwort: die Liste |
+| `RF\|LIST` | Liste schicken. MoveEye schickt es nach `GET` mit (eine App 0.1.x überliest es). |
+
+Flipper → Pi:
+
+| Zeile | Bedeutung |
+|---|---|
+| `RF\|LISTEN\|freq` | hört (Frequenz in Hz beim Start) – auch wenn am Flipper im Menü angelernt wird |
+| `RF\|LEARNED\|id\|name\|freq\|protokoll` | neue Klingel gespeichert (auch nach Anlernen im Menü des Flippers) |
+| `RF\|KL\|id\|name\|freq\|protokoll` | eine Zeile der Liste … |
+| `RF\|END\|n` | … Ende der Liste (`n` Klingeln). MoveEye gleicht ab: neue kommen dazu, fehlende werden «fehlt auf dem Flipper» (nicht gelöscht). |
+| `RF\|SENT\|id` | geläutet (auch vom Menü des Flippers aus) |
+| `RF\|ERR\|wort\|detail` | `rolling` (Rolling-Code, detail = Protokoll), `nosend` (fester Code, Firmware kann ihn nicht senden), `region` (Band nicht erlaubt), `timeout` (60 s nichts gehört), `unknown` (keine solche Klingel, detail = id), `full` (32), `sd`, `busy` (hört schon / Warteschlange voll), `tx`, `stop` |
+
+Am Flipper: Bedienung › **Funk-Klingeln**: Liste (OK = läuten) und «+ Neu anlernen» (Name «Klingel N», umbenennen in MoveEye).
+Das Fenster «Keine Verbindung» liegt nicht über den Klingeln.
+
 ## Zeiten und Abbruch
 
 - Hört der Flipper `status_s` Sekunden nichts, schickt er `PING` (höchstens alle `status_s`).
@@ -82,6 +130,12 @@ Auf `CMD|…` antwortet der Pi mit einem frischen `ST` (der Flipper zeigt so den
 und dass kein Bildschirm über 128 × 64 hinausragt.
 
 ## MoveEye (Pi-Seite, Teil `quelle/639zzzzzzzzzzs_flipper.py`)
+
+- **Funk-Klingeln (Paket 2):** Einstellungen › Zusatzgeräte › Flipper Zero › «🔔 Funk-Klingeln»: «Klingel anlernen» (Flipper hört →
+  Taste der Klingel drücken → Name), je Klingel die Auslöser (Mensch · Tier · Bewegung · Geräusch · Veränderung am Platz; **ab Werk nur
+  Mensch**), «Jetzt läuten», Umbenennen, Löschen. Ein Alarm läutet jede passende Klingel höchstens alle `flipper_bell_gap_s`
+  Sekunden (ab Werk 20); Schalter «Funk-Klingeln bei Alarm läuten» (ab Werk an). Ohne Verbindung läutet nichts (kein Nachholen).
+  MoveEye schickt `RF|SEND|id` gleich nach `AL|…` (der Alarm am Flipper zuerst).
 
 - **Merkmale finden:** MoveEye sucht die Merkmale `…62fe0000` (schreiben) und `…61fe0000` (abonnieren) in allen Diensten und
   prüft ihre Eigenschaften (beschreibbar / indicate) – die Dienst-UUID muss dafür nicht stimmen. Die Flusskontrolle `…63fe0000`

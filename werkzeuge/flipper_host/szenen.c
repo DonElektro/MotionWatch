@@ -125,6 +125,57 @@ int main(int argc, char** argv) {
     ui.hinweis = "Gesendet";
     szene(ordner, "3c_gesendet", &ui);
 
+    /* Funk-Klingeln (Paket 2) */
+    static MeKlingeln kl;
+    me_rf_init(&kl);
+    me_rf_dazu(&kl, "k1", "Haustuere", 433920000UL, "Princeton");
+    me_rf_dazu(&kl, "k2", "Garten", 868350000UL, "Princeton");
+    me_rf_dazu(&kl, "k3", "Werkstatt hinten lang", 433920000UL, "CAME");
+    ui.hinweis = NULL;
+    ui.kl = &kl;
+    ui.seite = MeSeiteMenu;
+    ui.menu_pos = 5;
+    szene(ordner, "3d_bedienung_klingeln", &ui);
+    ui.seite = MeSeiteKlingeln;
+    ui.kl_pos = 0;
+    szene(ordner, "a1_klingeln", &ui);
+    ui.kl_pos = 3;
+    szene(ordner, "a2_klingeln_neu", &ui);
+    ui.kl_pos = 0;
+    ui.hinweis = "Klingel: laeutet";
+    szene(ordner, "a3_klingel_laeutet", &ui);
+    ui.hinweis = NULL;
+    static MeKlingeln keine;
+    me_rf_init(&keine);
+    ui.kl = &keine;
+    szene(ordner, "a4_klingeln_leer", &ui);
+    ui.kl = &kl;
+    ui.seite = MeSeiteLernen;
+    ui.lern_name = "Klingel 4";
+    ui.lern_freq = 868350000UL;
+    ui.lern_rest_s = 42;
+    szene(ordner, "b1_anlernen", &ui);
+    ui.seite = MeSeiteKlingeln;
+    ui.kl_pos = 3;
+    ui.hinweis = "Gelernt: Klingel 4";
+    szene(ordner, "b2_gelernt", &ui);
+    ui.hinweis = NULL;
+    ui.rf_fehler = MeRfErrRolling;
+    ui.rf_detail = "KeeLoq";
+    szene(ordner, "b3_rolling_code", &ui);
+    ui.rf_fehler = MeRfErrTimeout;
+    ui.rf_detail = NULL;
+    szene(ordner, "b4_nichts_gehoert", &ui);
+    ui.rf_fehler = MeRfErrRegion;
+    ui.rf_detail = "Princeton";
+    szene(ordner, "b5_region", &ui);
+    ui.rf_fehler = MeRfOk;
+    /* ohne Verbindung: Klingeln gehen trotzdem (kein Fenster «Keine Verbindung» darüber) */
+    ui.verbunden = false;
+    ui.getrennt = true;
+    ui.kl_pos = 1;
+    szene(ordner, "b6_klingeln_ohne_moveeye", &ui);
+
     if(fehler) {
         fprintf(stderr, "FEHLER: %d\n", fehler);
         return 1;

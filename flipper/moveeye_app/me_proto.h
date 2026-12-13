@@ -13,13 +13,20 @@
 extern "C" {
 #endif
 
-#define ME_APP_VERSION   "0.1.0"
+#define ME_APP_VERSION   "0.2.0"
 #define ME_LINE_MAX      200 /* höchstens 200 Byte pro Zeile (ohne «\n») */
 #define ME_DIRS_MAX      12 /* so viele feste Richtungen merkt sich der Flipper */
 #define ME_DIR_LEN       16 /* Länge eines Richtungsnamens (mit Null) */
 #define ME_TXT_LEN       40 /* kurze Texte (Wetter, Meldung) */
 #define ME_STOER_LEN     48 /* Störungen (Komma-Liste) */
 #define ME_UNBEKANNT     (-32768) /* Zahl fehlt («-» oder leer) */
+
+/* Funk-Klingeln (Paket 2, Besitzer 13.12.2026): nur feste Codes, nur über die Firmware (Region-Bänder) */
+#define ME_RF_MAX        32 /* so viele Klingeln merkt sich der Flipper */
+#define ME_RF_ID_LEN     6 /* «k1» … «k999» (mit Null) */
+#define ME_RF_NAME_LEN   16 /* Name einer Klingel (mit Null), nur ASCII */
+#define ME_RF_PROTO_LEN  20 /* Name des Protokolls (z. B. «Princeton») */
+#define ME_RF_LERN_S     60 /* so lange hört der Flipper beim Anlernen */
 
 /* Standardwerte bis zur ersten Zeile «CF|…» (Besitzer 12.12.2026: Alarm ab Werk unter 2 Sekunden) */
 #define ME_CF_STATUS_S_STD 5
@@ -65,6 +72,52 @@ typedef struct {
     char text[ME_TXT_LEN];
 } MeAlarm;
 
+/* eine angelernte Klingel (Datei /ext/apps_data/moveeye/klingeln/<id>.sub) */
+typedef struct {
+    char id[ME_RF_ID_LEN];
+    char name[ME_RF_NAME_LEN];
+    uint32_t freq; /* Hz */
+    char proto[ME_RF_PROTO_LEN];
+} MeKlingel;
+
+/* alle Klingeln, nach Nummer sortiert (k1, k2, … k10) */
+typedef struct {
+    uint8_t n;
+    MeKlingel k[ME_RF_MAX];
+} MeKlingeln;
+
+/* Befehl vom Pi (Zeile RF|…) */
+typedef enum {
+    MeRfNichts = 0,
+    MeRfLearn, /* RF|LEARN|name   anlernen (Name darf fehlen) */
+    MeRfStop, /* RF|STOP         anlernen abbrechen */
+    MeRfSend, /* RF|SEND|id      läuten */
+    MeRfDel, /* RF|DEL|id       vergessen (Datei weg) */
+    MeRfName, /* RF|NAME|id|name umbenennen */
+    MeRfList, /* RF|LIST         Liste schicken */
+} MeRfArt;
+
+typedef struct {
+    MeRfArt art;
+    char id[ME_RF_ID_LEN];
+    char name[ME_RF_NAME_LEN];
+} MeRfBefehl;
+
+/* Ergebnis beim Anlernen / Senden (Wort im Protokoll: RF|ERR|wort|…) */
+typedef enum {
+    MeRfOk = 0,
+    MeRfErrRolling, /* «rolling»  wechselnder Code (KeeLoq …): die offizielle Firmware sendet ihn nicht */
+    MeRfErrNoSend, /* «nosend»   fester Code, aber die Firmware kann dieses Protokoll nicht senden */
+    MeRfErrRegion, /* «region»   Frequenz in der Region des Flippers nicht erlaubt */
+    MeRfErrTimeout, /* «timeout»  nichts gehört */
+    MeRfErrUnbekannt, /* «unknown»  keine solche Klingel */
+    MeRfErrVoll, /* «full»     schon ME_RF_MAX Klingeln */
+    MeRfErrSd, /* «sd»       SD-Karte: lesen / schreiben ging nicht */
+    MeRfErrBusy, /* «busy»     Funk gerade belegt (hört schon) */
+    MeRfErrTx, /* «tx»       Senden ging nicht */
+    MeRfErrStop, /* «stop»     Anlernen abgebrochen */
+} MeRfErr;
+
 typedef enum {
     MeZeileUnbekannt = 0, /* leer, kaputt oder ein Befehl, den diese Fassung nicht kennt */
     MeZeileST,
@@ -74,6 +127,7 @@ typedef enum {
     MeZeilePING,
     MeZeilePONG,
     MeZeileOK,
+    MeZeileRF, /* Befehl in MeDaten.rf */
 } MeZeile;
 
 /* Alles, was der Flipper vom Pi weiss */
@@ -85,6 +139,7 @@ typedef struct {
     uint16_t cf_alarm_ms; /* so schnell soll ein Alarm da sein */
     uint8_t dirs_n;
     char dirs[ME_DIRS_MAX][ME_DIR_LEN];
+    MeRfBefehl rf; /* letzter Befehl RF|… (gültig nach MeZeileRF) */
 } MeDaten;
 
 /* Startwerte (Standard-Takt, nichts empfangen) */
@@ -119,6 +174,30 @@ size_t me_baue_get(char* aus, size_t gr);
 size_t me_baue_ok(char* aus, size_t gr, const char* id);
 size_t me_baue_ping(char* aus, size_t gr);
 size_t me_baue_pong(char* aus, size_t gr);
+
+/* Funk-Klingeln: Zeilen an den Pi (PROTOKOLL.md) */
+size_t me_baue_rf_listen(char* aus, size_t gr, uint32_t freq); /* RF|LISTEN|freq      hört (beim Wechsel der Frequenz neu) */
+size_t me_baue_rf_learned(char* aus, size_t gr, const MeKlingel* k); /* RF|LEARNED|id|name|freq|proto */
+size_t me_baue_rf_err(char* aus, size_t gr, MeRfErr e, const char* detail); /* RF|ERR|wort|detail */
+size_t me_baue_rf_sent(char* aus, size_t gr, const char* id); /* RF|SENT|id */
+size_t me_baue_rf_kl(char* aus, size_t gr, const MeKlingel* k); /* RF|KL|id|name|freq|proto (Liste) */
+size_t me_baue_rf_end(char* aus, size_t gr, unsigned n); /* RF|END|n            Ende der Liste */
+
+/* Funk-Klingeln: Liste und Prüfungen (ohne Firmware) */
+void me_rf_init(MeKlingeln* kl);
+bool me_rf_id_ok(const char* id); /* genau «k» + 1–3 Ziffern (sicher als Dateiname) */
+int me_rf_finden(const MeKlingeln* kl, const char* id); /* Index oder -1 */
+bool me_rf_neue_id(const MeKlingeln* kl, char* aus, size_t gr); /* kleinste freie Nummer, false = voll */
+void me_rf_std_name(const MeKlingeln* kl, char* aus, size_t gr); /* «Klingel 3» (noch nicht vergeben) */
+/* einfügen (sortiert) oder ersetzen; Name wird nach ASCII gewandelt, leer = Standardname */
+bool me_rf_dazu(MeKlingeln* kl, const char* id, const char* name, uint32_t freq, const char* proto);
+bool me_rf_weg(MeKlingeln* kl, const char* id);
+bool me_rf_umbenennen(MeKlingeln* kl, const char* id, const char* name);
+/* darf dieser Code gesendet werden? statisch = fester Code, senden = Protokoll kann senden, region = Frequenz erlaubt */
+MeRfErr me_rf_pruefen(bool statisch, bool senden, bool region);
+const char* me_rf_err_wort(MeRfErr e); /* Wort im Protokoll */
+const char* me_rf_err_text(MeRfErr e); /* kurzer Text für den Bildschirm (ASCII) */
+void me_rf_freq_text(char* aus, size_t gr, uint32_t hz); /* 433920000 -> «433.92 MHz» */
 
 /* Hilfen für die Anzeige */
 const char* me_modus_text(MeModus m); /* «Aus», «Wachsam», «Voll», «?» */

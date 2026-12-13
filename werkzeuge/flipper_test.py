@@ -14,6 +14,10 @@ Fäden (Verbindung + Alarme aus ALERTS) laufen.
      Koppeln mit Passkey (nachgestelltes bluetoothctl: Zahl vom Flipper, trust).
   8. App per USB mit nachgestellter Flipper-CLI (mkdir, remove, write_chunk, md5).
   9. Web-Skript (node --check), Karte in «Zusatzgeräte», Fenster-Gruppe, 5 Sprachen.
+ 11. Funk-Klingeln (Paket 2) mit dem nachgestellten Flipper: anlernen über /api/flipper (RF|LEARN → LISTEN → LEARNED), Name, ab Werk
+     nur «Mensch»: Alarm Person → AL und gleich danach RF|SEND, Tier → kein RF|SEND, Testknopf «Jetzt läuten» → RF|SENT,
+     Rolling-Code → klare Meldung und keine Klingel, Anlernen am Flipper (LEARNED ohne Auftrag), Liste beim GET (KL/END),
+     Familie 403. Mit --bilder ORDNER: Bildschirmfotos der Seite (Handy 390 px, JPG).
 
   python3 werkzeuge/flipper_test.py [--datei webcam_bewegung_X_Y_Z.py]
 """
@@ -79,6 +83,33 @@ class FakeFlipper:
             threading.Timer(0.1, lambda: (self.tx("HI|0.1.0"), self.tx("GET"))).start()
         return True, ""
 
+    rf_art = "ok"                                          # Paket 2: what the Flipper answers to RF|LEARN: ok / rolling
+    klingeln = {}                                          # id -> (name, freq, proto): on the SD card of the stand-in
+
+    def rf(self, ln):
+        f = ln.split("|")
+        c = f[1] if len(f) > 1 else ""
+        K = FakeFlipper.klingeln
+        if c == "LEARN":
+            self.tx("RF|LISTEN|433920000")
+            if FakeFlipper.rf_art == "rolling":
+                threading.Timer(0.1, lambda: self.tx("RF|ERR|rolling|KeeLoq")).start()
+            elif FakeFlipper.rf_art == "ok":
+                nr = next(i for i in range(1, 999) if "k%d" % i not in K)
+                name = f[2] if len(f) > 2 and f[2] != "-" else "Klingel %d" % (len(K) + 1)
+                K["k%d" % nr] = (name.replace("ü", "ue"), 433920000, "Princeton")
+                threading.Timer(0.1, lambda: self.tx("RF|LEARNED|k%d|%s|433920000|Princeton" % (nr, K["k%d" % nr][0]))).start()
+        elif c == "SEND":
+            threading.Timer(0.05, lambda: self.tx(("RF|SENT|" if f[2] in K else "RF|ERR|unknown|") + f[2])).start()
+        elif c == "LIST":
+            for k, (n, fq, pr) in sorted(K.items()):
+                self.tx("RF|KL|%s|%s|%d|%s" % (k, n, fq, pr))
+            self.tx("RF|END|%d" % len(K))
+        elif c == "DEL":
+            K.pop(f[2], None)
+        elif c == "NAME" and f[2] in K:
+            K[f[2]] = (f[3],) + K[f[2]][1:]
+
     def send(self, data):
         if not self.up:
             return False
@@ -90,6 +121,8 @@ class FakeFlipper:
         if ln.startswith("AL|") and FakeFlipper.auto_ok:
             aid = ln.split("|")[1]
             threading.Timer(0.05, lambda: self.tx("OK|" + aid)).start()
+        if ln.startswith("RF|"):
+            self.rf(ln)
         return True
 
     def tx(self, line):                                    # the Flipper sends (in pieces, like BLE packets)
@@ -202,9 +235,181 @@ class FakeCli:
         pass
 
 
+def klingeln(ns, CFG, FLP, c, HA, HF, bilder, ws):
+    """Paket 2: Funk-Klingeln mit dem nachgestellten Flipper (App 0.2.0)"""
+    FakeFlipper.klingeln.clear()
+    FakeFlipper.rf_art = "ok"
+    CFG.update(flipper_on=True, flipper_addr="AA:BB:CC:DD:EE:05", flipper_bells=[], flipper_bell_on=True, flipper_bell_gap_s=20.0,
+               flipper_alarm_ms=1500.0, armed=False)
+    FakeFlipper.auto_hi = False
+    FLP.update(next_try=0.0, fails=0)
+    FLP["ev"].set()
+    ok(warte(lambda: FLP["connected"] and FakeFlipper.alle[-1].addr == "AA:BB:CC:DD:EE:05", 8.0), "verbunden")
+    f = FakeFlipper.alle[-1]
+    f.tx("HI|0.2.0")
+    f.tx("GET")
+    ok(warte(lambda: FLP["app"] == "0.2.0" and f.typ("RF")), "App 0.2.0: GET -> auch RF|LIST")
+    ok(warte(lambda: ns["flp_state"]("de")["rf_app"] is True), "MoveEye weiss: die App kennt Klingeln")
+    P = lambda d, h=HA: c.post("/api/flipper", json=dict(d, lang="de"), headers=h)
+    ok(P({"action": "bell_learn"}, HF).status_code == 403 and P({"action": "bell_ring", "id": "k1"}, HF).status_code == 403, "Familie: 403")
+    j = (c.get("/api/flipper?lang=de", headers=HA).get_json() or {})
+    ok(j.get("bells") == [] and j["t"].get("Learn a bell") == "Klingel anlernen", "noch keine Klingel, Texte deutsch")
+    # anlernen in MoveEye: Flipper hört -> Taste -> Name
+    r = P({"action": "bell_learn"})
+    ok(r.status_code == 200 and "RF|LEARN|-" in [ln for _t, ln in f.lines], "«Klingel anlernen» -> RF|LEARN")
+    ok(warte(lambda: (c.get("/api/flipper?lang=de", headers=HA).get_json() or {}).get("learn", {}).get("ok") is True), "RF|LISTEN, RF|LEARNED")
+    j = c.get("/api/flipper?lang=de", headers=HA).get_json() or {}
+    b = j["bells"][0] if j.get("bells") else {}
+    ok(b.get("id") == "k1" and b.get("freq_text") == "433.92 MHz" and b.get("proto") == "Princeton", "Klingel k1, 433.92 MHz, Princeton: %s" % b)
+    ok(b.get("ev") == {"mensch": True, "tier": False, "bewegung": False, "geraeusch": False, "platz": False}, "ab Werk: läutet nur bei Mensch")
+    ok(j["learn"]["id"] == "k1" and "Namen" in j["learn"]["msg"], "fragt nach dem Namen: %s" % j["learn"]["msg"])
+    r = P({"action": "bell_name", "id": "k1", "name": "Haustüre"})
+    ok(r.status_code == 200 and ns["flp_bells"]()[0]["name"] == "Haustüre" and FakeFlipper.klingeln["k1"][0] == "Haustüre",
+       "Name gespeichert (MoveEye mit Umlaut, RF|NAME an den Flipper)")
+    ok(not (c.get("/api/flipper?lang=de", headers=HA).get_json() or {})["learn"]["id"], "Namensfeld zu")
+    # Alarm Mensch -> AL und gleich danach RF|SEND
+    CFG["armed"] = True
+    ns["ARM"]["at"] = 0.0
+    n0 = len(f.lines)
+    t0 = time.time()
+    ns["push_alert"]("person", "person", count=1)
+    ok(warte(lambda: f.typ("RF") and any(ln == "RF|SEND|k1" for _t, ln in f.lines[n0:])), "Alarm Person -> RF|SEND|k1")
+    neu = [ln for _t, ln in f.lines[n0:]]
+    ok([x.split("|")[0] for x in neu if x.startswith(("AL|", "RF|SEND"))][:2] == ["AL", "RF"], "zuerst AL, dann RF|SEND: %s" % neu[:3])
+    t_rf = [t for t, ln in f.lines[n0:] if ln == "RF|SEND|k1"]
+    ok(t_rf and t_rf[0] - t0 < 1.5, "Klingel-Befehl nach %.0f ms" % (((t_rf or [t0 + 9])[0] - t0) * 1000))
+    ok(warte(lambda: "hat geläutet" in (c.get("/api/flipper?lang=de", headers=HA).get_json() or {})["bell_msg"]["msg"]), "RF|SENT -> «hat geläutet»")
+    ns["push_alert"]("person", "person", count=1)
+    time.sleep(0.5)
+    ok(sum(1 for _t, ln in f.lines[n0:] if ln == "RF|SEND|k1") == 1, "derselbe Alarm gleich nochmals: Klingel wartet (20 s)")
+    # Tier -> kein RF|SEND (ab Werk)
+    FLP["bell_t"] = {}
+    n1 = len(f.lines)
+    ns["servo_pos"] = lambda: (float(CFG["pan"]), float(CFG["tilt"]))
+    ns["animal_hooks_call"]("fox", "Fuchs", (300, 100, 40, 30, 0.8, 16), 640, 480)
+    ok(warte(lambda: any(ln.startswith("AL|") and "|tier|" in ln for _t, ln in f.lines[n1:])), "Tier-Alarm angekommen")
+    time.sleep(0.4)
+    ok(not any(ln.startswith("RF|SEND") for _t, ln in f.lines[n1:]), "Tier: keine Klingel (ab Werk nur Mensch)")
+    r = P({"action": "bell_events", "id": "k1", "ev": {"tier": True}})
+    ns["animal_hooks_call"]("fox", "Fuchs", (300, 100, 40, 30, 0.8, 16), 640, 480)
+    ok(r.status_code == 200 and warte(lambda: any(ln == "RF|SEND|k1" for _t, ln in f.lines[n1:])), "Auslöser Tier an -> läutet bei Tier")
+    P({"action": "bell_events", "id": "k1", "ev": {"tier": False}})
+    CFG["armed"] = False
+    # Testknopf
+    n2 = len(f.lines)
+    r = P({"action": "bell_ring", "id": "k1"})
+    ok(r.status_code == 200 and warte(lambda: any(ln == "RF|SEND|k1" for _t, ln in f.lines[n2:])), "«Jetzt läuten» -> RF|SEND|k1")
+    ok(warte(lambda: "Haustüre: hat geläutet" in (c.get("/api/flipper?lang=de", headers=HA).get_json() or {})["bell_msg"]["msg"]), "«🔔 Haustüre: hat geläutet»")
+    ok(P({"action": "bell_ring", "id": "k7"}).status_code == 400, "unbekannte Klingel: 400")
+    # Rolling-Code
+    FakeFlipper.rf_art = "rolling"
+    P({"action": "bell_learn"})
+    ok(warte(lambda: (c.get("/api/flipper?lang=de", headers=HA).get_json() or {})["learn"]["ok"] is False), "Rolling-Code: Anlernen fehlgeschlagen")
+    jl = (c.get("/api/flipper?lang=de", headers=HA).get_json() or {})
+    ok("Rolling-Code" in jl["learn"]["msg"] and "KeeLoq" in jl["learn"]["msg"] and "festem Code" in jl["learn"]["msg"],
+       "klare Meldung: %s" % jl["learn"]["msg"])
+    ok(len(jl["bells"]) == 1, "keine Klingel dazu")
+    jf = (c.get("/api/flipper?lang=fr", headers=HA).get_json() or {})
+    ok("rolling code" in jf["learn"]["msg"], "Meldung französisch: %s" % jf["learn"]["msg"][:60])
+    # am Flipper angelernt (Menü der App): LEARNED ohne Auftrag
+    FakeFlipper.klingeln["k2"] = ("Klingel 2", 868350000, "Princeton")
+    f.tx("RF|LEARNED|k2|Klingel 2|868350000|Princeton")
+    ok(warte(lambda: [x["id"] for x in ns["flp_bells"]()] == ["k1", "k2"]), "am Flipper angelernt -> erscheint in MoveEye")
+    ok(ns["flp_bells"]()[1]["ev"]["mensch"] and not ns["flp_bells"]()[1]["ev"]["tier"], "auch dort ab Werk nur Mensch")
+    # Abgleich (GET -> RF|LIST -> KL/END): auf dem Flipper gelöscht -> «fehlt auf dem Flipper»
+    FakeFlipper.klingeln.pop("k2")
+    f.tx("GET")
+    ok(warte(lambda: ns["flp_bells"]()[1]["missing"]), "Abgleich: k2 fehlt auf dem Flipper (bleibt, markiert)")
+    r = P({"action": "bell_del", "id": "k2", "confirm": True})
+    ok(r.status_code == 200 and [x["id"] for x in ns["flp_bells"]()] == ["k1"], "fehlende Klingel gelöscht")
+    FakeFlipper.rf_art = "ok"
+    if bilder:
+        try:
+            bilder_machen(ns, CFG, FLP, f, ws, bilder)
+        except Exception as e:
+            ok(False, "Bilder: %s" % str(e)[:300])
+    FakeFlipper.auto_hi = True
+
+
+def bilder_machen(ns, CFG, FLP, f, ws, ordner):
+    """Bildschirmfotos (Handy 390 px): Einstellungen → Flipper Zero mit zwei Klingeln, Anlernen, Rolling-Code"""
+    try:
+        from playwright.sync_api import sync_playwright
+        from werkzeug.serving import make_server
+    except Exception as e:
+        print("  (keine Bilder: %s)" % e)
+        return
+    os.makedirs(ordner, exist_ok=True)
+    srv = make_server("127.0.0.1", 0, ws.app, threaded=True)
+    port = srv.server_port
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    FakeFlipper.klingeln["k2"] = ("Garten", 868350000, "Princeton")
+    f.tx("RF|LEARNED|k2|Garten|868350000|Princeton")
+    warte(lambda: len(ns["flp_bells"]()) == 2)
+    lst = ns["flp_bells"]()
+    lst[1]["ev"].update(tier=True, bewegung=True)
+    ns["_flp_bells_save"](lst)
+    CFG.update(flipper_on=True, setup_done=True, tours_auto=False)
+    jsf = []
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(args=["--no-proxy-server"])
+        ctx = br.new_context(http_credentials={"username": "admin", "password": "Admin-Pass-123"}, viewport={"width": 390, "height": 844},
+                             device_scale_factor=2, color_scheme="dark", is_mobile=True, has_touch=True)
+        ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"live\",\"protect\",\"history\",\"settings\",\"sim\",\"more\",\"cams\"]')}catch(e){}"
+                            "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');"
+                            "s.textContent='#g2-ov,#g2-spot,#g2-bub,#gd-card,#g2w{display:none!important}';document.head.appendChild(s);});")
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: jsf.append(str(e)[:200]))
+        pg.goto("http://127.0.0.1:%d/settings" % port, wait_until="domcontentloaded")
+        pg.wait_for_selector("#ms-list .mi", timeout=30000)
+        pg.wait_for_timeout(800)
+        pg.locator('#ms-list .mi[data-ms="sec:Flipper Zero"]').first.click()
+        pg.wait_for_selector("#flipperpanel .fz-bell", timeout=15000)
+        pg.wait_for_timeout(1500)
+
+        def foto(name, sel="#flipperpanel .fz-bells"):
+            el = pg.locator(sel).first
+            el.scroll_into_view_if_needed()
+            pg.wait_for_timeout(300)
+            png = os.path.join(ordner, name + ".png")
+            pg.screenshot(path=png)
+            try:
+                from PIL import Image
+                Image.open(png).convert("RGB").save(os.path.join(ordner, name + ".jpg"), quality=85)
+                os.remove(png)
+            except Exception:
+                pass
+        ok(pg.locator("#flipperpanel .fz-bell").count() == 2, "Seite: zwei Klingeln in der Liste")
+        ok(pg.locator("#flipperpanel .fz-bell input[data-ev='mensch']").first.is_checked(), "Seite: Haken «Person» gesetzt")
+        foto("1_klingeln_liste")
+        pg.locator("#flipperpanel .fz-bell .fz-ring").first.click()
+        pg.wait_for_function("() => /geläutet/.test((document.querySelector('#flipperpanel .fz-bmsg') || {}).textContent || '')", timeout=8000)
+        foto("2_jetzt_laeuten", "#flipperpanel .fz-bmsg")
+        FakeFlipper.rf_art = "wait"
+        pg.locator("#flipperpanel .fz-learn").click()
+        pg.wait_for_function("() => /hört/.test((document.querySelector('#flipperpanel .fz-lmsg') || {}).textContent || '')", timeout=8000)
+        foto("3_anlernen_hoert", "#flipperpanel .fz-learn")
+        f.tx("RF|LEARNED|k3|Klingel 3|433920000|Princeton")
+        pg.wait_for_selector("#flipperpanel .fz-lname:not([hidden])", timeout=8000)
+        foto("4_angelernt_name", "#flipperpanel .fz-lname")
+        pg.locator("#flipperpanel .fz-lname input").fill("Werkstatt")
+        pg.locator("#flipperpanel .fz-lname button").click()
+        pg.wait_for_function("() => [...document.querySelectorAll('#flipperpanel .fz-bname')].some(e => /Werkstatt/.test(e.textContent))", timeout=8000)
+        FakeFlipper.rf_art = "rolling"
+        pg.locator("#flipperpanel .fz-learn").click()
+        pg.wait_for_function("() => /Rolling/.test((document.querySelector('#flipperpanel .fz-lmsg') || {}).textContent || '')", timeout=8000)
+        foto("5_rolling_code", "#flipperpanel .fz-lmsg")
+        ok(pg.locator("#ms-page .fx-x, #ms-back").count() >= 1, "Fenster hat ein ×")
+        br.close()
+    srv.shutdown()
+    ok(not jsf, "keine JavaScript-Fehler: %s" % jsf[:2])
+    FakeFlipper.rf_art = "ok"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datei")
+    ap.add_argument("--bilder", default="", help="Bildschirmfotos der Seite (Funk-Klingeln) als JPG in diesen Ordner")
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or neueste())
     home = tempfile.mkdtemp(prefix="mw_flipper_")
@@ -574,6 +779,9 @@ def main():
         bauen.FAP_DATEI = alt_pfad
         ok(r is False and "UNTERSCHIED" in buf.getvalue(), "geänderte .fap: --pruefen meldet UNTERSCHIED")
         shutil.rmtree(tmp, ignore_errors=True)
+
+        print("11) Funk-Klingeln (Paket 2)", flush=True)
+        klingeln(ns, CFG, FLP, c, HA, HF, a.bilder, ws)
     finally:
         try:
             ns["FLP"]["stop"] = True

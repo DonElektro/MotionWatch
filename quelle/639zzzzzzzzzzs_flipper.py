@@ -1,14 +1,17 @@
-#@ MoveEye – Teil 639zzzzzzzzzzs: «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmware), Alarm sofort (vibriert), Status alle N s, Befehle (Schutz Aus / Wachsam / Voll, Licht, Gäste erwartet, Kopf Schritt / feste Richtung), stille Meldung bei Abbruch, neu verbinden, Signalstärke; App herunterladen und per USB aufspielen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639zzzzzzzzzzs: «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmware), Alarm sofort (vibriert), Status alle N s, Befehle (Schutz Aus / Wachsam / Voll, Licht, Gäste erwartet, Kopf Schritt / feste Richtung), stille Meldung bei Abbruch, neu verbinden, Signalstärke; App herunterladen und per USB aufspielen; Paket 2 (13.12.2026): Funk-Klingeln 433 / 868 MHz über den Flipper (anlernen, je Klingel die Auslöser, «Jetzt läuten», nur feste Codes). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (keine sichere Zuordnung)
 #@ Einstieg: _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app),
 #@    _flp_animal() (ANIMAL_HOOKS, 639zz), flp_handle_line(), flp_status_line(), flp_alarm(), flp_start(), flp_fap_bytes() (App aus
-#@    639zzzzzzzzzzs_flipper_fap / Zusatz-ZIP), flp_state() (eindeutige Anzeige: verbunden · gekoppelt ✓ / nicht gekoppelt / App antwortet nicht)
+#@    639zzzzzzzzzzs_flipper_fap / Zusatz-ZIP), flp_state() (eindeutige Anzeige: verbunden · gekoppelt ✓ / nicht gekoppelt / App antwortet nicht),
+#@    Paket 2: flp_bells_ring() (aus flp_alarm), _flp_rf_line() (RF|… vom Flipper), flp_bell_api() (POST /api/flipper action bell_*), flp_bells()
 #@ Überschreibt: App._build_section (639zzzzzzzzx), rest_tick (639zzzzzzzzx)
 #@ Startet: –
 #@ Tests: werkzeuge/flipper_test.py, flp_selftest
 #@ Entscheide: Flipper Zero als Fernbedienung und Alarm-Pager, 3 Pakete (hier Paket 1), Schutz aus per Flipper immer ohne PIN, nur mit
 #@    offener App, Bluetooth: Flipper vor GoPro, Alarm ab Werk unter 2 s, Status ab Werk alle 30 s, Anwesenheit über das Signal ab Werk
-#@    aus (Besitzer 12.12.2026, Fragebögen Flipper)
+#@    aus (Besitzer 12.12.2026, Fragebögen Flipper); Paket 2 Funk-Klingeln 433 + 868 MHz, mehrere Klingeln mit Namen, anlernen in
+#@    MoveEye und im Menü der App, ab Werk nur bei «Mensch», je Ereignis und Klingel einstellbar, Testknopf, nur feste Codes, nur über die
+#@    Firmware-API (Region), Codes auf dem Flipper (Besitzer 12./13.12.2026)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (Fragebögen 12.12.2026, wörtlich zusammengefasst):
 #   Firmware «Offiziell» 1.5.1 · «3 Pakete nacheinander» (hier Paket 1: Verbindung + Vibration + Status + Tasten) · Schutz aus per
@@ -50,9 +53,12 @@
 # ----------------------------------------------------------------------------
 FLP_SECTION = "Flipper Zero"
 FLP_DEF = {"flipper_on": False, "flipper_addr": "", "flipper_status_s": 30.0, "flipper_alarm_ms": 1500.0, "flipper_head_step": 5.0,
-           "flipper_presence": False, "flipper_presence_dbm": -70.0}
-for _k, _v in FLP_DEF.items():
-    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
+           "flipper_presence": False, "flipper_presence_dbm": -70.0,
+           # Paket 2 (Besitzer 13.12.2026): Funk-Klingeln über den Flipper - an bei Alarm, je Klingel die Auslöser (ab Werk nur «Mensch»)
+           "flipper_bell_on": True, "flipper_bell_gap_s": 20.0, "flipper_bells": []}
+for _k, _v in FLP_DEF.items():                           # lists: each its own copy (CFG, DEFAULTS, FACTORY_CFG never share one)
+    for _d in (CFG, DEFAULTS, FACTORY_CFG):
+        _d.setdefault(_k, list(_v) if isinstance(_v, list) else _v)
 USER_SETTINGS_DENY.update(FLP_DEF); APPKEY_DENY_KEYS.update(FLP_DEF); LOCK_DENY_KEYS.update(FLP_DEF)
 FLP_PATHS = ("/api/flipper", "/api/flipper/app")
 APPKEY_DENY_PATHS.update(FLP_PATHS)
@@ -61,12 +67,14 @@ LOCK_DENY_PATHS.update(FLP_PATHS)
 TOGGLES.extend([
     (FLP_SECTION, "flipper_on", "Use the Flipper Zero (remote control and alarm pager)"),
     (FLP_SECTION, "flipper_presence", "Presence by the Bluetooth signal (Flipper near = you are there; package 1: only shown)"),
+    (FLP_SECTION, "flipper_bell_on", "Ring the radio bells at an alarm (Flipper)"),
 ])
 SLIDERS.extend([
     (FLP_SECTION, "flipper_status_s", "Flipper: status every (s)", 5, 300, 5),
     (FLP_SECTION, "flipper_alarm_ms", "Flipper: alarm there within (ms)", 500, 5000, 100),
     (FLP_SECTION, "flipper_head_step", "Flipper: head step (%)", 1, 20, 1),
     (FLP_SECTION, "flipper_presence_dbm", "Flipper: near from signal (dBm)", -100, -30, 5),
+    (FLP_SECTION, "flipper_bell_gap_s", "Flipper: same bell again after (s)", 0, 300, 5),
 ])
 TEXTS.append((FLP_SECTION, "flipper_addr", "Flipper: Bluetooth address (filled in when pairing)", "str", None))
 SECTIONS.append(FLP_SECTION)
@@ -207,6 +215,78 @@ _HX_FLP = {
     "right": ("rechts", "droite", "destra", "dretg"),
     "ahead": ("vorne", "devant", "davanti", "davant"),
     "Storm": ("Sturm", "Tempête", "Tempesta", "Stemprà"),
+    # Paket 2: Funk-Klingeln (Besitzer 12./13.12.2026)
+    "Ring the radio bells at an alarm (Flipper)": ("Funk-Klingeln bei Alarm läuten (Flipper)", "Faire sonner les sonnettes radio à une alarme (Flipper)",
+                                                   "Suonare i campanelli radio a un allarme (Flipper)", "Far scalinar ils scalins radio tar in alarm (Flipper)"),
+    "Flipper: same bell again after (s)": ("Flipper: dieselbe Klingel wieder nach (s)", "Flipper : même sonnette de nouveau après (s)",
+                                           "Flipper: stesso campanello di nuovo dopo (s)", "Flipper: il medem scalin puspè suenter (s)"),
+    "Radio bells": ("Funk-Klingeln", "Sonnettes radio", "Campanelli radio", "Scalins radio"),
+    "flp-bell-what": ("Funk-Klingeln (433 / 868 MHz) über den Flipper: jede Klingel einmal mit ihrer eigenen Taste anlernen, dann läutet "
+                      "ein Alarm sie (ab Werk nur bei «Person»). Nur eigene Klingeln mit festem Code; der Flipper sendet nur in den Bändern, "
+                      "die in seiner Region erlaubt sind.",
+                      "Sonnettes radio (433 / 868 MHz) par le Flipper : apprendre chaque sonnette une fois avec son propre bouton, ensuite une "
+                      "alarme la fait sonner (par défaut seulement pour « Personne »). Seulement tes propres sonnettes à code fixe ; le Flipper "
+                      "n’émet que dans les bandes permises dans sa région.",
+                      "Campanelli radio (433 / 868 MHz) tramite il Flipper: impara ogni campanello una volta con il suo tasto, poi un allarme "
+                      "lo fa suonare (di fabbrica solo per «Persona»). Solo campanelli tuoi a codice fisso; il Flipper trasmette solo nelle "
+                      "bande permesse nella sua regione.",
+                      "Scalins radio (433 / 868 MHz) via il Flipper: emprender mintga scalin ina giada cun ses agen buttun, lura al fa in alarm "
+                      "scalinar (da fabrica mo tar «Persuna»). Mo agens scalins cun code fix; il Flipper trametta mo en las bandas che èn "
+                      "permessas en sia regiun."),
+    "Learn a bell": ("Klingel anlernen", "Apprendre une sonnette", "Impara un campanello", "Emprender in scalin"),
+    "Stop": ("Abbrechen", "Arrêter", "Interrompi", "Interrumper"),
+    "Ring now": ("Jetzt läuten", "Sonner maintenant", "Suona ora", "Scalinar ussa"),
+    "Rename": ("Umbenennen", "Renommer", "Rinomina", "Renumnar"),
+    "Delete": ("Löschen", "Supprimer", "Elimina", "Stizzar"),
+    "Delete this bell?": ("Diese Klingel löschen?", "Supprimer cette sonnette ?", "Eliminare questo campanello?", "Stizzar quest scalin?"),
+    "Name of the bell": ("Name der Klingel", "Nom de la sonnette", "Nome del campanello", "Num dal scalin"),
+    "Save": ("Speichern", "Enregistrer", "Salva", "Memorisar"),
+    "Rings at": ("Läutet bei", "Sonne pour", "Suona per", "Scalina tar"),
+    "Animal": ("Tier", "Animal", "Animale", "Animal"),
+    "No bell yet – «Learn a bell», then press the button of your bell.": (
+        "Noch keine Klingel – «Klingel anlernen», dann die Taste deiner Klingel drücken.",
+        "Aucune sonnette – « Apprendre une sonnette », puis appuyer sur le bouton de ta sonnette.",
+        "Ancora nessun campanello – «Impara un campanello», poi premi il tasto del tuo campanello.",
+        "Anc nagin scalin – «Emprender in scalin», lura smatgar il buttun da tes scalin."),
+    "missing on the Flipper": ("fehlt auf dem Flipper", "manque sur le Flipper", "manca sul Flipper", "manca sin il Flipper"),
+    "The Flipper listens – press the button of the bell now (60 s)": (
+        "Der Flipper hört – jetzt die Taste der Klingel drücken (60 s)", "Le Flipper écoute – appuie maintenant sur le bouton de la sonnette (60 s)",
+        "Il Flipper ascolta – premi ora il tasto del campanello (60 s)", "Il Flipper taidla – smatgar ussa il buttun dal scalin (60 s)"),
+    "Learned – give the bell a name:": ("Angelernt – gib der Klingel einen Namen:", "Appris – donne un nom à la sonnette :",
+                                        "Imparato – dai un nome al campanello:", "Emprendì – dà in num al scalin:"),
+    "This remote sends a rolling code – the official firmware does not send it again. Only bells with a fixed code work.": (
+        "Diese Fernbedienung sendet einen wechselnden Code (Rolling-Code) – die offizielle Firmware sendet ihn nicht nach. Es gehen nur Klingeln mit festem Code.",
+        "Cette télécommande envoie un code tournant (rolling code) – le firmware officiel ne le renvoie pas. Seules les sonnettes à code fixe fonctionnent.",
+        "Questo telecomando invia un codice variabile (rolling code) – il firmware ufficiale non lo ritrasmette. Funzionano solo campanelli a codice fisso.",
+        "Quest telecumond trametta in code variabel (rolling code) – il firmware uffizial nu al trametta betg. Mo scalins cun code fix funcziunan."),
+    "Fixed code, but the firmware cannot send this protocol": (
+        "Fester Code, aber die Firmware kann dieses Protokoll nicht senden", "Code fixe, mais le firmware ne peut pas émettre ce protocole",
+        "Codice fisso, ma il firmware non può trasmettere questo protocollo", "Code fix, ma il firmware na po betg trametter quest protocol"),
+    "This frequency is not allowed in the region of the Flipper": (
+        "Diese Frequenz ist in der Region des Flippers nicht erlaubt", "Cette fréquence n’est pas permise dans la région du Flipper",
+        "Questa frequenza non è permessa nella regione del Flipper", "Questa frequenza n’è betg permessa en la regiun dal Flipper"),
+    "Nothing heard – go closer and hold the button of the bell longer": (
+        "Nichts gehört – näher hin und die Taste der Klingel länger drücken", "Rien entendu – s’approcher et appuyer plus longtemps sur le bouton",
+        "Niente sentito – avvicinati e tieni premuto più a lungo il tasto", "Nagut udì – ir pli datiers e smatgar pli ditg il buttun"),
+    "Learning stopped": ("Anlernen abgebrochen", "Apprentissage arrêté", "Apprendimento interrotto", "Emprender interrut"),
+    "The Flipper already knows 32 bells": ("Der Flipper kennt schon 32 Klingeln", "Le Flipper connaît déjà 32 sonnettes",
+                                           "Il Flipper conosce già 32 campanelli", "Il Flipper enconuscha gia 32 scalins"),
+    "SD card of the Flipper: error": ("SD-Karte des Flippers: Fehler", "Carte SD du Flipper : erreur", "Scheda SD del Flipper: errore",
+                                      "Carta SD dal Flipper: errur"),
+    "The Flipper is busy – try again": ("Der Flipper ist beschäftigt – nochmals versuchen", "Le Flipper est occupé – réessayer",
+                                        "Il Flipper è occupato – riprova", "Il Flipper è occupà – empruvar anc ina giada"),
+    "This bell is not on the Flipper (any more)": ("Diese Klingel ist nicht (mehr) auf dem Flipper", "Cette sonnette n’est plus sur le Flipper",
+                                                   "Questo campanello non è (più) sul Flipper", "Quest scalin n’è betg (pli) sin il Flipper"),
+    "Sending did not work": ("Senden hat nicht geklappt", "L’émission n’a pas marché", "La trasmissione non è riuscita", "Trametter n’ha betg funcziunà"),
+    "rang": ("hat geläutet", "a sonné", "ha suonato", "ha scalinà"),
+    "ringing …": ("läutet …", "sonne …", "suona …", "scalina …"),
+    "Flipper not connected – open the app MoveEye on the Flipper": (
+        "Flipper nicht verbunden – die App MoveEye auf dem Flipper öffnen", "Flipper non connecté – ouvrir l’app MoveEye sur le Flipper",
+        "Flipper non connesso – apri l’app MoveEye sul Flipper", "Flipper betg collià – avrir l’app MoveEye sin il Flipper"),
+    "Bells need the Flipper app 0.2.0 – install the app again (USB)": (
+        "Klingeln brauchen die Flipper-App 0.2.0 – die App neu aufspielen (USB)", "Les sonnettes demandent l’app Flipper 0.2.0 – réinstaller l’app (USB)",
+        "I campanelli richiedono l’app Flipper 0.2.0 – reinstalla l’app (USB)", "Ils scalins dovran l’app Flipper 0.2.0 – installar danovamain l’app (USB)"),
+    "unknown bell": ("unbekannte Klingel", "sonnette inconnue", "campanello sconosciuto", "scalin nunenconuschent"),
 }
 hx_register(_HX_FLP)
 _FLP_EN = {"flp-what": "The Flipper Zero as remote control and alarm pager: it vibrates at once at an alarm, shows the state, switches the "
@@ -214,7 +294,10 @@ _FLP_EN = {"flp-what": "The Flipper Zero as remote control and alarm pager: it v
            "flp-guide": "On the Flipper: Apps → Bluetooth → open MoveEye, then «Search» here, choose the Flipper and «Pair». At the first "
                         "pairing the Flipper shows a 6-digit number – type it here once (the firmware asks for it), never again.",
            "flp-usb": "App by USB: plug the Flipper into the Pi with the USB cable (qFlipper closed), then «Install the app by USB».",
-           "flp-nopin": "Protection «Off» works on the Flipper without a PIN (your decision) – that is why only the administrator pairs it."}
+           "flp-nopin": "Protection «Off» works on the Flipper without a PIN (your decision) – that is why only the administrator pairs it.",
+           "flp-bell-what": "Radio bells (433 / 868 MHz) over the Flipper: learn each bell once with its own button, then an alarm rings it "
+                            "(by default only at «Person»). Only your own bells with a fixed code; the Flipper sends only in the bands allowed "
+                            "in its region."}
 
 
 # ROLE_HOOKS (P8e): only the administrator pairs / changes the Flipper (outside the literal: holds without the ZIP too)
@@ -253,7 +336,241 @@ FLP = {"lock": threading.Lock(), "send_lock": threading.Lock(), "ev": threading.
        "last_alarm": None, "sent": 0, "flow": None, "scan": {"running": False, "found": [], "err": ""}, "pairing": False,
        "usb": {"running": False, "msg": "", "ok": None}, "stop": False, "hi": False, "btctl": None,
        "pair": {"running": False, "need_pin": False, "msg": "", "ok": None, "pin": None, "t": 0.0},
-       "bond": {"addr": "", "paired": None, "t": 0.0}, "bond_fn": None}
+       "bond": {"addr": "", "paired": None, "t": 0.0}, "bond_fn": None,
+       # Paket 2: Funk-Klingeln (learn = Anlernen, rf_in = Liste vom Flipper RF|KL… bis RF|END, bell_t = zuletzt geläutet je Klingel)
+       "learn": {"running": False, "msg": "", "ok": None, "id": "", "t": 0.0, "name": "", "freq": 0, "detail": ""},
+       "rf_in": [], "bell_t": {}, "bell_msg": {"msg": "", "ok": None, "t": 0.0, "name": ""}}
+
+# ---- Funk-Klingeln (Paket 2, Besitzer 12./13.12.2026) -----------------------------------------------------------------------------
+#   «MoveEye-Alarm → Flipper → Funk-Klingel (433/868 MHz) und Flipper-Taste → Klingel; Auslöser pro Ereignis in den Einstellungen
+#   wählbar; mehrere Klingeln mit je eigenem Ton (Codes einmal einlernen). Nur eigene Geräte, erlaubte Bänder.» · ab Werk: läutet nur
+#   bei «Mensch», alles je Ereignis und Klingel einstellbar, Testknopf «Jetzt läuten» · Anlernen in MoveEye und im Menü der App.
+#   Die Codes liegen auf dem Flipper (SD, /ext/apps_data/moveeye/klingeln/<id>.sub); MoveEye merkt sich nur Nummer, Name, Frequenz,
+#   Protokoll und die Auslöser (CFG flipper_bells) - nie einen Code. Nur feste Codes (die App prüft und meldet Rolling-Code).
+FLP_BELL_EV = ("mensch", "tier", "bewegung", "geraeusch", "platz")
+FLP_BELL_LABEL = {"mensch": "Person", "tier": "Animal", "bewegung": "Movement", "geraeusch": "Noise", "platz": "Change at the place"}
+FLP_BELL_OF = {"person": "mensch", "warm": "mensch", "animal": "tier", "prealarm": "bewegung", "noise": "geraeusch", "refscan": "platz"}
+FLP_BELL_ID_RE = re.compile(r"^k[1-9][0-9]{0,2}$")
+FLP_BELL_MAX = 32
+FLP_BELL_LEARN_S = 75.0                                   # the app listens 60 s; then MoveEye gives up too
+FLP_RF_ERR = {"rolling": "This remote sends a rolling code – the official firmware does not send it again. Only bells with a fixed code work.",
+              "nosend": "Fixed code, but the firmware cannot send this protocol",
+              "region": "This frequency is not allowed in the region of the Flipper",
+              "timeout": "Nothing heard – go closer and hold the button of the bell longer",
+              "stop": "Learning stopped", "full": "The Flipper already knows 32 bells", "sd": "SD card of the Flipper: error",
+              "busy": "The Flipper is busy – try again", "unknown": "This bell is not on the Flipper (any more)",
+              "tx": "Sending did not work"}
+
+
+def _flp_bell_clean(b):
+    """one bell from the settings (checked): {id, name, freq, proto, ev: {mensch, tier, …}, missing} or None"""
+    if not isinstance(b, dict) or not FLP_BELL_ID_RE.match(str(b.get("id") or "")):
+        return None
+    ev0 = b.get("ev") if isinstance(b.get("ev"), dict) else {}
+    try:
+        fq = int(b.get("freq") or 0)
+    except (TypeError, ValueError):
+        fq = 0
+    name = re.sub(r"[|\r\n\t]", " ", str(b.get("name") or "")).strip()[:40] or b["id"]
+    return {"id": b["id"], "name": name, "freq": max(0, fq), "proto": flp_field(b.get("proto"))[:20],
+            "ev": {e: bool(ev0.get(e, e == "mensch")) for e in FLP_BELL_EV}, "missing": bool(b.get("missing"))}
+
+
+def flp_bells():
+    out, seen = [], set()
+    for b in CFG.get("flipper_bells") or []:
+        c = _flp_bell_clean(b)
+        if c and c["id"] not in seen:
+            seen.add(c["id"]); out.append(c)
+    return out[:FLP_BELL_MAX]
+
+
+def _flp_bells_save(lst):
+    CFG["flipper_bells"] = [dict(b, ev=dict(b["ev"])) for b in lst][:FLP_BELL_MAX]       # always a new list (never the default)
+    save_settings()
+
+
+def _flp_bell(bid):
+    return next((b for b in flp_bells() if b["id"] == bid), None)
+
+
+def flp_app_rf():
+    """does the app on the Flipper know the bells? True (0.2.0 and newer), False (older), None (not known yet)"""
+    m = re.match(r"^(\d+)\.(\d+)", str(FLP.get("app") or ""))
+    if not m:
+        return None
+    return (int(m.group(1)), int(m.group(2))) >= (0, 2)
+
+
+def flp_freq_text(hz):
+    try:
+        return ("%.2f MHz" % (int(hz) / 1e6)) if int(hz) > 0 else "-"
+    except (TypeError, ValueError):
+        return "-"
+
+
+def _flp_rf_msg(word, detail=""):
+    """an RF|ERR word -> the English key of the message (+ the protocol for a rolling code)"""
+    return FLP_RF_ERR.get(word, "Sending did not work")
+
+
+def flp_bells_ring(kind, art=None):
+    """an alarm -> RF|SEND|id for every bell that rings at this event (right after AL|…); never more often than flipper_bell_gap_s"""
+    ev = FLP_BELL_OF.get(kind) or {"tier": "tier", "mensch": "mensch"}.get(art or "")
+    if not ev or not CFG.get("flipper_on") or not CFG.get("flipper_bell_on") or flp_app_rf() is False:
+        return []
+    now, gap, rung = time.time(), float(CFG.get("flipper_bell_gap_s") or 0.0), []
+    for b in flp_bells():
+        if b["missing"] or not b["ev"].get(ev) or now - FLP["bell_t"].get(b["id"], 0.0) < gap:
+            continue
+        if flp_send(flp_line("RF", "SEND", b["id"])):
+            FLP["bell_t"][b["id"]] = now
+            rung.append(b["id"])
+    if rung:
+        _flp_log("radio bell %s at %s" % (",".join(rung), ev))
+    return rung
+
+
+def _flp_rf_line(f):
+    """a line RF|… of the Flipper (list, learned, sent, error) -> settings / state; answers (bytes) or []"""
+    c = f[1].upper() if len(f) > 1 else ""
+    lr, bm = FLP["learn"], FLP["bell_msg"]
+    if c == "LISTEN":
+        try:
+            fq = int(f[2]) if len(f) > 2 else 0
+        except ValueError:
+            fq = 0
+        lr.update(running=True, ok=None, id="", msg="The Flipper listens – press the button of the bell now (60 s)", freq=fq, detail="",
+                  t=lr["t"] if lr["running"] else time.time())
+        return []
+    if c in ("LEARNED", "KL") and len(f) >= 6 and FLP_BELL_ID_RE.match(f[2]):
+        bid, fname = f[2], f[3].strip()
+        try:
+            fq = int(f[4])
+        except ValueError:
+            fq = 0
+        if c == "KL":
+            FLP["rf_in"].append({"id": bid, "name": fname, "freq": fq, "proto": f[5]})
+            return []
+        lst = flp_bells()
+        old = next((b for b in lst if b["id"] == bid), None)
+        want = lr.get("name") or ""
+        name = want if want and _flp_fold(want)[:15] == _flp_fold(fname)[:15] else (fname if fname not in ("", "-") else bid)
+        if old:                                            # the same number again (deleted on the Flipper, learned anew): keep the rules
+            old.update(name=name, freq=fq, proto=flp_field(f[5])[:20], missing=False)
+        else:
+            lst.append(_flp_bell_clean({"id": bid, "name": name, "freq": fq, "proto": f[5]}))
+        _flp_bells_save(lst)
+        lr.update(running=False, ok=True, id=bid, msg="Learned – give the bell a name:", freq=fq, detail=flp_field(f[5])[:20], t=time.time(), name="")
+        _flp_log("radio bell %s learned (%s, %s)" % (bid, flp_freq_text(fq), flp_field(f[5])[:20]))
+        return []
+    if c == "END":
+        got = {x["id"]: x for x in FLP["rf_in"]}
+        FLP["rf_in"] = []
+        lst, out = flp_bells(), []
+        have = {b["id"] for b in lst}
+        for b in lst:
+            x = got.get(b["id"])
+            b["missing"] = x is None
+            if x:
+                b.update(freq=x["freq"], proto=flp_field(x["proto"])[:20])
+                if _flp_fold(b["name"])[:15] != _flp_fold(x["name"])[:15]:
+                    out.append(flp_line("RF", "NAME", b["id"], flp_field(b["name"])[:15]))   # MoveEye's name wins (renamed while away)
+        for bid, x in got.items():
+            if bid not in have:
+                lst.append(_flp_bell_clean({"id": bid, "name": x["name"] if x["name"] not in ("", "-") else bid, "freq": x["freq"], "proto": x["proto"]}))
+        lst.sort(key=lambda b: int(b["id"][1:]))
+        if lst != flp_bells():
+            _flp_bells_save(lst)
+        return out
+    if c == "SENT" and len(f) > 2:
+        b = _flp_bell(f[2])
+        bm.update(msg="rang", ok=True, t=time.time(), name=b["name"] if b else f[2])
+        _flp_log("radio bell %s rang" % flp_field(f[2])[:4])
+        return []
+    if c == "ERR" and len(f) > 2:
+        word, detail = f[2].strip().lower(), (f[3].strip() if len(f) > 3 else "")
+        if lr["running"] or word in ("rolling", "nosend", "timeout", "stop", "full"):
+            lr.update(running=False, ok=False, id="", msg=_flp_rf_msg(word), detail=flp_field(detail)[:20] if detail != "-" else "", t=time.time())
+        else:
+            b = _flp_bell(detail)
+            bm.update(msg=_flp_rf_msg(word), ok=False, t=time.time(), name=b["name"] if b else "")
+            if word == "unknown" and b:
+                lst = flp_bells()
+                for x in lst:
+                    if x["id"] == b["id"]:
+                        x["missing"] = True
+                _flp_bells_save(lst)
+        _flp_log("radio bell: %s %s" % (word[:10], flp_field(detail)[:20]))
+        return []
+    return []
+
+
+def flp_bell_api(a, d):
+    """the bell actions of POST /api/flipper -> (ok, error key)"""
+    bid = str(d.get("id") or "")
+    lr = FLP["learn"]
+    online = FLP["connected"] and FLP["hi"]
+    if a == "bell_on":
+        CFG["flipper_bell_on"] = bool(d.get("on")); save_settings()
+        return True, ""
+    if a in ("bell_learn", "bell_ring") and not online:
+        return False, "Flipper not connected – open the app MoveEye on the Flipper"
+    if a in ("bell_learn", "bell_ring") and flp_app_rf() is False:
+        return False, "Bells need the Flipper app 0.2.0 – install the app again (USB)"
+    if a == "bell_learn":
+        if len(flp_bells()) >= FLP_BELL_MAX:
+            return False, "The Flipper already knows 32 bells"
+        name = re.sub(r"[|\r\n\t]", " ", str(d.get("name") or "")).strip()[:40]
+        lr.update(running=True, ok=None, id="", msg="The Flipper listens – press the button of the bell now (60 s)", t=time.time(), name=name, detail="")
+        flp_send(flp_line("RF", "LEARN", flp_field(name)[:15]))
+        _flp_log("radio bell: learning started by the administrator")
+        return True, ""
+    if a == "bell_stop":
+        if online:
+            flp_send(flp_line("RF", "STOP"))
+        lr.update(running=False, ok=False, id="", msg="Learning stopped", t=time.time())
+        return True, ""
+    b = _flp_bell(bid)
+    if b is None:
+        return False, "unknown bell"
+    if a == "bell_ring":
+        FLP["bell_msg"].update(msg="ringing …", ok=None, t=time.time(), name=b["name"])
+        FLP["bell_t"][bid] = time.time()
+        return (True, "") if flp_send(flp_line("RF", "SEND", bid)) else (False, "Sending did not work")
+    lst = flp_bells()
+    if a == "bell_name":
+        name = re.sub(r"[|\r\n\t]", " ", str(d.get("name") or "")).strip()[:40]
+        if not name:
+            return False, "Name of the bell"
+        for x in lst:
+            if x["id"] == bid:
+                x["name"] = name
+        _flp_bells_save(lst)
+        if online:
+            flp_send(flp_line("RF", "NAME", bid, flp_field(name)[:15]))
+        if FLP["learn"]["id"] == bid:
+            FLP["learn"].update(ok=None, id="", msg="")
+        return True, ""
+    if a == "bell_events":
+        ev = d.get("ev") if isinstance(d.get("ev"), dict) else {}
+        for x in lst:
+            if x["id"] == bid:
+                x["ev"] = {e: bool(ev.get(e, x["ev"][e])) for e in FLP_BELL_EV}
+        _flp_bells_save(lst)
+        return True, ""
+    if a == "bell_del":
+        if not d.get("confirm"):
+            return False, "Delete this bell?"
+        if not b["missing"]:                              # the code is on the Flipper: it must hear it, else the bell comes back
+            if not online:
+                return False, "Flipper not connected – open the app MoveEye on the Flipper"
+            flp_send(flp_line("RF", "DEL", bid))
+        _flp_bells_save([x for x in lst if x["id"] != bid])
+        FLP["bell_t"].pop(bid, None)
+        _flp_log("radio bell %s deleted by the administrator" % bid)
+        return True, ""
+    return False, "unknown action"
 
 
 def _flp_t(k, L=None):
@@ -410,12 +727,16 @@ def flp_handle_line(line):
         FLP["app"] = flp_field(f[1] if len(f) > 1 else "")[:16]
         _flp_got_hi()
         return []
-    if k in ("PING", "GET", "OK", "CMD") and not FLP["hi"]:
+    if k in ("PING", "GET", "OK", "CMD", "RF") and not FLP["hi"]:
         _flp_got_hi()                                        # 4.78.2: the app is open - its HI|… came before MoveEye listened (lost)
+    if k == "RF":
+        return _flp_rf_line(f)                               # Paket 2: Funk-Klingeln
     if k == "PING":
         return [flp_line("PONG")]
     if k == "GET":
-        return [flp_cf_line(), flp_dirs_line(), flp_status_line()]
+        FLP["rf_in"] = []
+        # Paket 2: and the list of the bells (an app 0.1.x does not know RF|… and skips it - PROTOKOLL.md)
+        return [flp_cf_line(), flp_dirs_line(), flp_status_line()] + ([] if flp_app_rf() is False else [flp_line("RF", "LIST")])
     if k == "OK" and len(f) > 1:
         p = FLP["pending"].pop(f[1], None)
         if p:
@@ -762,9 +1083,14 @@ def flp_alarm(kind, text="", art=None, direction=None):
     if not CFG.get("flipper_on"):
         return False
     if not FLP["connected"] or not FLP["hi"]:
-        FLP["queued"].append(a)
+        FLP["queued"].append(a)                              # the bells do not ring later (only now): no RF|SEND for a queued alarm
         return False
-    return _flp_send_alarm(a)
+    ok_ = _flp_send_alarm(a)
+    try:
+        flp_bells_ring(kind, a["art"])                       # Paket 2: right after AL|… (the alarm on the Flipper first)
+    except Exception as e:
+        _flp_log("bells: %s" % str(e)[:120])
+    return ok_
 
 
 def flp_box_pan(box, pw, ph):
@@ -1108,6 +1434,16 @@ def flp_state(L=None):
     elif FLP["factory"] is None and not flp_adapter():
         notes.append(t("no Bluetooth adapter"))
     near = flp_near()
+    lr, bm = FLP["learn"], FLP["bell_msg"]
+    if lr["running"] and time.time() - lr["t"] > FLP_BELL_LEARN_S:     # the app gave up after 60 s (its RF|ERR|timeout may be lost)
+        lr.update(running=False, ok=False, msg=FLP_RF_ERR["timeout"], t=time.time())
+    lmsg = t(lr["msg"]) if lr["msg"] and (lr["running"] or time.time() - lr["t"] < 600) else ""
+    if lmsg and lr["detail"] and lr["ok"] is False:
+        lmsg += " (" + lr["detail"] + ")"
+    bmsg = ""
+    if bm["msg"] and time.time() - bm["t"] < 60:
+        bmsg = ("🔔 " + bm["name"] + ": " if bm["name"] else "") + t(bm["msg"])
+    bells = [dict(b, freq_text=flp_freq_text(b["freq"])) for b in flp_bells()]
     sig = None
     if FLP["connected"] and FLP.get("rssi") is not None:
         sig = "%d dBm" % FLP["rssi"] + ((" · " + t("near" if near else "far")) if CFG.get("flipper_presence") else "")
@@ -1119,12 +1455,22 @@ def flp_state(L=None):
             "pair": {"running": pr["running"], "need_pin": pr["need_pin"], "ok": pr["ok"] if pmsg else None,
                      "msg": t(pmsg) if pmsg else ""},
             "presence": bool(CFG.get("flipper_presence")),
+            "bells": bells, "bell_on": bool(CFG.get("flipper_bell_on")), "rf_app": flp_app_rf(), "bell_ev": list(FLP_BELL_EV),
+            "bell_ev_t": {e: t(FLP_BELL_LABEL[e]) for e in FLP_BELL_EV},
+            "learn": {"running": bool(lr["running"]), "ok": lr["ok"] if lmsg else None, "id": lr["id"] if lmsg else "", "msg": lmsg,
+                      "freq": flp_freq_text(lr["freq"]) if lr["freq"] else "", "name": (_flp_bell(lr["id"]) or {}).get("name", "") if lr["id"] else ""},
+            "bell_msg": {"msg": bmsg, "ok": bm["ok"] if bmsg else None},
             "t": {k: t(k) for k in ("Flipper Zero", "flp-what", "flp-guide", "flp-usb", "flp-nopin", "Search", "searching …", "Pair", "Forget",
                                      "Reconnect", "Signal", "Download the app (.fap)", "Install the app by USB", "Install «bleak»",
                                      "Last alarm on the Flipper after", "The app is missing – the additional data of MoveEye is incomplete (update).",
                                      "App ready – it comes with MoveEye", "paired ✓",
                                      "Use the Flipper Zero (remote control and alarm pager)",
-                                     "Type the 6-digit number shown on the Flipper", "Send number")}}
+                                     "Type the 6-digit number shown on the Flipper", "Send number",
+                                     "Radio bells", "flp-bell-what", "Learn a bell", "Stop", "Ring now", "Rename", "Delete", "Delete this bell?",
+                                     "Name of the bell", "Save", "Rings at", "No bell yet – «Learn a bell», then press the button of your bell.",
+                                     "missing on the Flipper", "Ring the radio bells at an alarm (Flipper)",
+                                     "Flipper not connected – open the app MoveEye on the Flipper",
+                                     "Bells need the Flipper app 0.2.0 – install the app again (USB)")}}
 
 
 def _flp_scan_start():
@@ -1289,6 +1635,8 @@ def flp_api(d):
         return True, ""
     if a == "usb":
         return flp_usb_install()
+    if a.startswith("bell_"):
+        return flp_bell_api(a, d)
     if a == "install":
         if not d.get("confirm"):
             return False, "install refused - confirm first"
@@ -1384,7 +1732,43 @@ FLIPPER_JS = r"""
     q(".fz-noapp").textContent = j.app_file ? (j.app_bundled ? "✓ " + t["App ready – it comes with MoveEye"] + " (" + Math.round(j.app_size / 1024) + " KB)" : "") : "⚠ " + t["The app is missing – the additional data of MoveEye is incomplete (update)."];
     const m = q(".fz-msg"); m.textContent = j.error ? "⚠ " + j.error : (j.usb.msg ? (j.usb.running ? "⏳ " : j.usb.ok === false ? "⚠ " : "✓ ") + j.usb.msg : "");
     m.className = "fz-msg " + ((j.error || j.usb.ok === false) ? "err" : "mut");
-    wake(j.scan.running || j.usb.running || j.connecting || j.pair.running ? 1000 : 4000);
+    if (j.bells) bells(j);
+    wake(j.scan.running || j.usb.running || j.connecting || j.pair.running || (j.learn && j.learn.running) ? 1000 : 4000);
+  }
+  // Paket 2: Funk-Klingeln - eine Liste (keine eigene Hülle): je Klingel Name, Band, Auslöser, «Jetzt läuten», Umbenennen, Löschen
+  let BK = "", LID = "";
+  function bells(j) {
+    const t = j.t, q = s => BOX.querySelector(s), online = j.connected && j.hi;
+    q(".fz-bt").textContent = "🔔 " + t["Radio bells"]; q(".fz-bwhat").textContent = t["flp-bell-what"];
+    q(".fz-bnote").textContent = !online ? "ℹ " + t["Flipper not connected – open the app MoveEye on the Flipper"] :
+      (j.rf_app === false ? "⚠ " + t["Bells need the Flipper app 0.2.0 – install the app again (USB)"] : "");
+    const lb = q(".fz-learn"); lb.textContent = j.learn.running ? "✖ " + t["Stop"] : "➕ " + t["Learn a bell"];
+    lb.disabled = !j.learn.running && (!online || j.rf_app === false); lb.dataset.run = j.learn.running ? "1" : "";
+    const lm = q(".fz-lmsg");
+    lm.textContent = j.learn.msg ? (j.learn.running ? "⏳ " : j.learn.ok === false ? "⚠ " : "✓ ") + j.learn.msg + (j.learn.running && j.learn.freq ? " · " + j.learn.freq : "") : "";
+    lm.className = "fz-lmsg " + (j.learn.ok === false ? "err" : "mut");
+    const nb = q(".fz-lname"), ni = nb.querySelector("input");
+    if (j.learn.ok && j.learn.id) { if (LID !== j.learn.id) { LID = j.learn.id; ni.value = j.learn.name || ""; } nb.hidden = false; } else { nb.hidden = true; LID = ""; }
+    nb.querySelector("button").textContent = "💾 " + t["Save"]; ni.placeholder = t["Name of the bell"]; ni.setAttribute("aria-label", t["Name of the bell"]);
+    const bm = q(".fz-bmsg"); bm.textContent = j.bell_msg.msg || ""; bm.className = "fz-bmsg " + (j.bell_msg.ok === false ? "err" : "mut");
+    const key = JSON.stringify([j.bells, online, j.rf_app, L(), t["Ring now"]]);
+    if (key === BK) return;
+    BK = key;
+    const list = q(".fz-blist"); list.textContent = "";
+    if (!j.bells.length) list.appendChild(E("div", "mut", t["No bell yet – «Learn a bell», then press the button of your bell."]));
+    j.bells.forEach(b => {
+      const r = E("div", "fz-bell"); r.dataset.id = b.id;
+      r.append(E("div", "fz-bname", "🔔 " + b.name), E("div", "mut", b.freq_text + " · " + b.proto + (b.missing ? " · ⚠ " + t["missing on the Flipper"] : "")));
+      const evs = E("div", "fz-evs"); evs.appendChild(E("span", "mut", t["Rings at"] + ":"));
+      j.bell_ev.forEach(e => { const l = E("label", "fz-ev"), c = E("input"); c.type = "checkbox"; c.checked = !!b.ev[e]; c.dataset.ev = e;
+        c.onchange = () => act({action: "bell_events", id: b.id, ev: {[e]: c.checked}}); l.append(c, document.createTextNode(" " + j.bell_ev_t[e])); evs.appendChild(l); });
+      const bt = E("div", "btns"), ring = E("button", "fz-ring", "🔔 " + t["Ring now"]), ren = E("button", "sec", "✏ " + t["Rename"]), del = E("button", "sec", "🗑 " + t["Delete"]);
+      [ring, ren, del].forEach(x => x.type = "button");
+      ring.disabled = !online || b.missing || j.rf_app === false; ring.onclick = () => act({action: "bell_ring", id: b.id});
+      ren.onclick = () => { const v = prompt(t["Name of the bell"], b.name); if (v && v.trim()) act({action: "bell_name", id: b.id, name: v.trim()}); };
+      del.onclick = () => { if (confirm(t["Delete this bell?"] + "\n" + b.name)) act({action: "bell_del", id: b.id, confirm: true}); };
+      bt.append(ring, ren, del); r.append(evs, bt); list.appendChild(r);
+    });
   }
   const load = () => fetch("/api/flipper?lang=" + L(), {cache: "no-store"}).then(r => r.json()).then(show).catch(() => {});
   function wake(ms) { clearTimeout(TM); TM = setTimeout(() => { if (BOX && BOX.offsetParent !== null && !document.hidden) load(); else wake(5000); }, ms); }
@@ -1395,7 +1779,11 @@ FLIPPER_JS = r"""
     const css = E("style");
     css.textContent = "#flipperpanel .fz-notes,#flipperpanel .fz-msg{white-space:pre-wrap;margin:6px 0}#flipperpanel .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}" +
       "#flipperpanel .btns button,#flipperpanel .btns a{flex:1 1 140px;min-height:44px}#flipperpanel .fz-row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}" +
-      "#flipperpanel .fz-line{font-weight:600;margin-top:6px}#flipperpanel .fz-box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}";
+      "#flipperpanel .fz-line{font-weight:600;margin-top:6px}#flipperpanel .fz-box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}" +
+      "#flipperpanel .fz-bt,#flipperpanel .fz-bname{font-weight:600}#flipperpanel .fz-bell{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}" +
+      "#flipperpanel .fz-evs{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:4px}#flipperpanel .fz-ev{display:inline-flex;align-items:center;gap:4px;min-height:36px}" +
+      "#flipperpanel .fz-bell .btns button{flex:1 1 90px;white-space:nowrap}#flipperpanel .fz-lname button{flex:0 0 auto;white-space:nowrap;min-height:40px}" +
+      "#flipperpanel .fz-lname input{flex:1 1 auto;min-height:40px}#flipperpanel .fz-lmsg,#flipperpanel .fz-bmsg{white-space:pre-wrap;margin:6px 0}";
     BOX.appendChild(css);
     BOX.append(E("div", "mut fz-what"), E("div", "fz-line"), E("div", "mut fz-notes"), E("div", "mut fz-ms"));
     const gb = E("div", "fz-box"); gb.appendChild(E("div", "fz-guide"));
@@ -1407,6 +1795,12 @@ FLIPPER_JS = r"""
     pi.type = "text"; pi.inputMode = "numeric"; pi.maxLength = 6; pi.autocomplete = "off"; pi.setAttribute("aria-label", "PIN"); pbt.type = "button";
     pbt.onclick = () => { const v = pi.value; pi.value = ""; act({action: "pin", pin: v}); }; pin.append(pl, pi, pbt); pin.hidden = true;
     gb.append(bb, E("div", "fz-found"), pin, E("div", "mut fz-pmsg"), E("div", "mut fz-nopin")); BOX.appendChild(gb);
+    const bx = E("div", "fz-box fz-bells"), lbb = E("div", "btns"), lbt = E("button", "fz-learn");
+    lbt.type = "button"; lbt.onclick = () => act({action: lbt.dataset.run ? "bell_stop" : "bell_learn"}); lbb.appendChild(lbt);
+    const ln = E("div", "fz-lname fz-row"), li = E("input"), ls = E("button", "fz-lsave"); li.type = "text"; li.maxLength = 40; ls.type = "button";
+    ls.onclick = () => { if (li.value.trim() && LID) act({action: "bell_name", id: LID, name: li.value.trim()}); }; ln.append(li, ls); ln.hidden = true;
+    bx.append(E("div", "fz-bt"), E("div", "mut fz-bwhat"), E("div", "mut fz-bnote"), lbb, E("div", "mut fz-lmsg"), ln, E("div", "fz-blist"), E("div", "mut fz-bmsg"));
+    BOX.appendChild(bx);
     const ub = E("div", "fz-box"); ub.appendChild(E("div", "fz-usbhint"));
     const b2 = E("div", "btns"), dl = E("a", "btn sec fz-dl"), us = E("button", "fz-usb"); dl.href = "/api/flipper/app"; dl.setAttribute("download", "moveeye.fap");
     us.type = "button"; us.onclick = () => act({action: "usb"}); b2.append(dl, us); ub.append(b2, E("div", "mut fz-noapp"), E("div", "fz-msg mut")); BOX.appendChild(ub);
@@ -1478,6 +1872,51 @@ def _flp_tk_panel(app, sbody):
     ttk.Label(sbody, text=t["flp-usb"], wraplength=330, justify="left").pack(anchor="w", pady=(8, 0))
     ub = ttk.Button(sbody, text="🔌 " + t["Install the app by USB"], command=lambda: act(action="usb")); ub.pack(fill="x", pady=(4, 0))
     msg.pack(anchor="w", pady=(4, 0))
+    # Paket 2: Funk-Klingeln (wie im Browser: Liste, Auslöser der gewählten Klingel, anlernen, läuten, umbenennen, löschen)
+    ttk.Label(sbody, text="🔔 " + t["Radio bells"]).pack(anchor="w", pady=(10, 0))
+    ttk.Label(sbody, text=t["flp-bell-what"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w")
+    bnote = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left"); bnote.pack(anchor="w")
+    blb = tk.Listbox(sbody, height=4, exportselection=False); blb.pack(fill="x", pady=(4, 0))
+    evf = ttk.Frame(sbody); evf.pack(fill="x", pady=(2, 0))
+    ttk.Label(evf, text=t["Rings at"] + ":").pack(side="left")
+    evv = {}
+    bsel = {"id": "", "bells": [], "asked": ""}
+
+    def ev_set(e):
+        if bsel["id"]:
+            act(action="bell_events", id=bsel["id"], ev={e: bool(evv[e].get())})
+    for e in FLP_BELL_EV:
+        evv[e] = tk.BooleanVar(value=False)
+        ttk.Checkbutton(evf, text=_flp_t(FLP_BELL_LABEL[e]), variable=evv[e], command=lambda e=e: ev_set(e)).pack(side="left", padx=(4, 0))
+
+    def bell_pick(_e=None):
+        cs = blb.curselection()
+        if cs and cs[0] < len(bsel["bells"]):
+            b = bsel["bells"][cs[0]]
+            bsel["id"] = b["id"]
+            for e in FLP_BELL_EV:
+                evv[e].set(bool(b["ev"].get(e)))
+    blb.bind("<<ListboxSelect>>", bell_pick)
+
+    def bell_name(bid, old):
+        from tkinter import simpledialog
+        v = simpledialog.askstring("MoveEye", t["Name of the bell"], initialvalue=old, parent=sbody)
+        if v and v.strip():
+            act(action="bell_name", id=bid, name=v.strip())
+
+    def bell_del():
+        from tkinter import messagebox as _mb
+        b = next((x for x in bsel["bells"] if x["id"] == bsel["id"]), None)
+        if b and _mb.askyesno("MoveEye", t["Delete this bell?"] + "\n" + b["name"], parent=sbody):
+            act(action="bell_del", id=b["id"], confirm=True)
+    bf2 = ttk.Frame(sbody); bf2.pack(fill="x", pady=(4, 0))
+    lbtn = ttk.Button(bf2, text="➕ " + t["Learn a bell"], command=lambda: act(action="bell_stop" if FLP["learn"]["running"] else "bell_learn"))
+    lbtn.pack(side="left", expand=True, fill="x", padx=(0, 4))
+    ttk.Button(bf2, text="🔔 " + t["Ring now"], command=lambda: bsel["id"] and act(action="bell_ring", id=bsel["id"])).pack(side="left", expand=True, fill="x", padx=(0, 4))
+    ttk.Button(bf2, text="✏ " + t["Rename"], style="Sec.TButton",
+               command=lambda: bsel["id"] and bell_name(bsel["id"], next((x["name"] for x in bsel["bells"] if x["id"] == bsel["id"]), ""))).pack(side="left", expand=True, fill="x", padx=(0, 4))
+    ttk.Button(bf2, text="🗑 " + t["Delete"], style="Sec.TButton", command=bell_del).pack(side="left", expand=True, fill="x")
+    bmsg = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left"); bmsg.pack(anchor="w", pady=(4, 0))
 
     def paint(j):
         line.config(text="🐬 " + j["line"] + ((" · 📶 " + j["signal"]) if j["signal"] else ""))
@@ -1497,6 +1936,21 @@ def _flp_tk_panel(app, sbody):
         else:
             pf.pack_forget()
         ub.state(["disabled"] if (not j["app_file"] or j["usb"]["running"]) else ["!disabled"])
+        online = j["connected"] and j["hi"]
+        bnote.config(text=("ℹ " + t["Flipper not connected – open the app MoveEye on the Flipper"]) if not online else
+                     (("⚠ " + t["Bells need the Flipper app 0.2.0 – install the app again (USB)"]) if j["rf_app"] is False else ""))
+        if [b["id"] + b["name"] + str(b["missing"]) for b in j["bells"]] != [b["id"] + b["name"] + str(b["missing"]) for b in bsel["bells"]]:
+            blb.delete(0, "end")
+            for b in j["bells"]:
+                blb.insert("end", "🔔 %s · %s · %s%s" % (b["name"], b["freq_text"], b["proto"], (" · ⚠ " + t["missing on the Flipper"]) if b["missing"] else ""))
+            if not j["bells"]:
+                blb.insert("end", t["No bell yet – «Learn a bell», then press the button of your bell."])
+        bsel["bells"] = list(j["bells"])
+        lbtn.config(text=("✖ " + t["Stop"]) if j["learn"]["running"] else ("➕ " + t["Learn a bell"]))
+        bmsg.config(text="\n".join(x for x in (j["learn"]["msg"], j["bell_msg"]["msg"]) if x))
+        if j["learn"]["ok"] and j["learn"]["id"] and bsel["asked"] != j["learn"]["id"]:
+            bsel["asked"] = j["learn"]["id"]                 # learned: ask for the name once (like the page)
+            app.root.after(50, lambda: bell_name(j["learn"]["id"], j["learn"]["name"]))
 
     def tick():
         try:
@@ -1504,7 +1958,7 @@ def _flp_tk_panel(app, sbody):
                 return
             j = flp_state()
             paint(j)
-            app.root.after(1000 if (j["scan"]["running"] or j["usb"]["running"] or j["pair"]["running"]) else 4000, tick)
+            app.root.after(1000 if (j["scan"]["running"] or j["usb"]["running"] or j["pair"]["running"] or j["learn"]["running"]) else 4000, tick)
         except Exception:
             pass
     paint(s0)
@@ -1522,28 +1976,59 @@ HELP_FLP = {
           'öffnen (Apps → Bluetooth → MoveEye), hier «Suchen» und koppeln – beim ersten Mal einmal die 6-stellige Zahl vom Flipper eingeben. Bei einem Alarm vibriert der Flipper sofort (ab Werk innert 1.5 s), der Zustand kommt '
           'alle 30 s (einstellbar). Am Flipper: Schutz Aus / Wachsam / Voll (Aus ohne PIN), Licht, «Gäste erwartet», Kopf mit dem Steuerkreuz '
           'und zu den gespeicherten Punkten (Teach-in). Nur mit offener App. Bricht die Verbindung ab, vibriert der Flipper, MoveEye meldet es '
-          'still aufs Handy und verbindet von selbst neu.</p>',
+          'still aufs Handy und verbindet von selbst neu.</p>'
+          '<p id="flipper-bell-help"><b>🔔 Funk-Klingeln über den Flipper (433 / 868 MHz):</b> unter Flipper Zero «Klingel anlernen» drücken, '
+          'dann die Taste der Klingel drücken (der Flipper hört 60 s abwechselnd auf 433.92 und 868.35 MHz) und einen Namen geben – oder am '
+          'Flipper Bedienung › Funk-Klingeln › «+ Neu anlernen». Je Klingel wählst du, wobei sie läutet (Person, Tier, Bewegung, Geräusch, '
+          'Veränderung am Platz; ab Werk nur Person); «Jetzt läuten» zum Ausprobieren, am Flipper läutet OK in der Liste. Nur eigene '
+          'Klingeln mit festem Code: einen wechselnden Code (Rolling-Code) meldet der Flipper, die offizielle Firmware sendet ihn nicht. '
+          'Gesendet wird nur in den Bändern, die in der Region des Flippers erlaubt sind (die Firmware prüft das). Die Codes bleiben auf '
+          'der SD-Karte des Flippers (apps_data/moveeye/klingeln).</p>',
     "en": '<p id="flipper-help"><b>🐬 Flipper Zero (Settings → Extra devices → Flipper Zero, administrator only):</b> remote control and '
           'alarm pager over Bluetooth. App «MoveEye» on the Flipper (download it or, with the USB cable on the Pi, «Install the app by USB»), '
           'open it (Apps → Bluetooth → MoveEye), «Search» here and pair – the first time type the 6-digit number from the Flipper once. At an alarm the Flipper vibrates at once (by default within 1.5 s), the state comes every '
           '30 s (adjustable). On the Flipper: protection Off / Watchful / Full (Off without a PIN), light, «Guests expected», head with the '
           'd-pad and to the taught points. Only with the app open. If the connection drops, the Flipper vibrates, MoveEye tells the phone '
-          'quietly and reconnects by itself.</p>',
+          'quietly and reconnects by itself.</p>'
+          '<p id="flipper-bell-help"><b>🔔 Radio bells over the Flipper (433 / 868 MHz):</b> under Flipper Zero press «Learn a bell», then '
+          'the button of the bell (the Flipper listens for 60 s, switching between 433.92 and 868.35 MHz) and give it a name – or on the '
+          'Flipper Bedienung › Funk-Klingeln › «+ Neu anlernen». For each bell you choose when it rings (Person, Animal, Movement, Noise, '
+          'Change at the place; by default only Person); «Ring now» to try it, on the Flipper OK in the list rings it. Only your own bells '
+          'with a fixed code: the Flipper reports a rolling code, the official firmware does not send it. It sends only in the bands '
+          'allowed in the region of the Flipper (the firmware checks this). The codes stay on the SD card of the Flipper.</p>',
     "fr": '<p id="flipper-help"><b>🐬 Flipper Zero (Réglages → Appareils supplémentaires → Flipper Zero, administrateur seulement) :</b> '
           'télécommande et bipeur d’alarme par Bluetooth. App « MoveEye » sur le Flipper (télécharger ou « Installer l’app par USB »), '
           'l’ouvrir (Apps → Bluetooth → MoveEye), « Rechercher » ici et coupler – la première fois, saisir une fois le nombre à 6 chiffres du Flipper. À une alarme le Flipper vibre tout de suite, l’état arrive toutes les 30 s. '
           'Sur le Flipper : protection Arrêt / Vigilant / Complet (Arrêt sans PIN), lumière, « Invités attendus », tête. Seulement avec l’app '
-          'ouverte. Si la connexion se coupe, MoveEye le signale discrètement et se reconnecte tout seul.</p>',
+          'ouverte. Si la connexion se coupe, MoveEye le signale discrètement et se reconnecte tout seul.</p>'
+          '<p id="flipper-bell-help"><b>🔔 Sonnettes radio par le Flipper (433 / 868 MHz) :</b> sous Flipper Zero « Apprendre une sonnette », '
+          'puis appuyer sur le bouton de la sonnette (le Flipper écoute 60 s, en alternant 433.92 et 868.35 MHz) et lui donner un nom – ou sur '
+          'le Flipper Bedienung › Funk-Klingeln › « + Neu anlernen ». Pour chaque sonnette tu choisis quand elle sonne (Personne, Animal, '
+          'Mouvement, Bruit, Changement sur place ; par défaut seulement Personne) ; « Sonner maintenant » pour essayer. Seulement tes '
+          'propres sonnettes à code fixe : le Flipper signale un code tournant (rolling code), le firmware officiel ne l’émet pas. Il émet '
+          'seulement dans les bandes permises dans sa région (le firmware le vérifie).</p>',
     "it": '<p id="flipper-help"><b>🐬 Flipper Zero (Impostazioni → Dispositivi aggiuntivi → Flipper Zero, solo amministratore):</b> '
           'telecomando e cercapersone d’allarme via Bluetooth. App «MoveEye» sul Flipper (scaricala o «Installa l’app via USB»), aprila, '
           'qui «Cerca» e accoppia (Apps → Bluetooth → MoveEye) – la prima volta inserisci una volta il numero di 6 cifre del Flipper. A un allarme il Flipper vibra subito, lo stato arriva ogni 30 s. Sul Flipper: protezione '
           'Spento / Vigile / Completo (Spento senza PIN), luce, «Ospiti attesi», testa. Solo con l’app aperta. Se la connessione cade, '
-          'MoveEye lo segnala in modo discreto e si riconnette da solo.</p>',
+          'MoveEye lo segnala in modo discreto e si riconnette da solo.</p>'
+          '<p id="flipper-bell-help"><b>🔔 Campanelli radio tramite il Flipper (433 / 868 MHz):</b> sotto Flipper Zero «Impara un '
+          'campanello», poi premi il tasto del campanello (il Flipper ascolta 60 s, alternando 433.92 e 868.35 MHz) e dagli un nome – o sul '
+          'Flipper Bedienung › Funk-Klingeln › «+ Neu anlernen». Per ogni campanello scegli quando suona (Persona, Animale, Movimento, '
+          'Rumore, Cambiamento sul posto; di fabbrica solo Persona); «Suona ora» per provare. Solo campanelli tuoi a codice fisso: il '
+          'Flipper segnala un codice variabile (rolling code), il firmware ufficiale non lo trasmette. Trasmette solo nelle bande '
+          'permesse nella sua regione (lo controlla il firmware).</p>',
     "rm": '<p id="flipper-help"><b>🐬 Flipper Zero (Parameters → Apparats supplementars → Flipper Zero, mo administratur):</b> telecumond e '
           'pager d’alarm via Bluetooth. App «MoveEye» sin il Flipper (telechargiar u «Installar l’app per USB»), l’avrir, qua «Tschertgar» '
           'e cupplar (Apps → Bluetooth → MoveEye) – l’emprima giada endatar ina giada il numer da 6 cifras dal Flipper. Tar in alarm vibrescha il Flipper immediat, il stadi vegn mintga 30 s. Sin il Flipper: protecziun Ora / '
           'Attent / Cumplet (Ora senza PIN), glisch, «Giasts spetgads», chau. Mo cun l’app averta. Sche la colliaziun va a perder, '
-          'annunzia MoveEye quai quietamain e collia sez danovamain.</p>',
+          'annunzia MoveEye quai quietamain e collia sez danovamain.</p>'
+          '<p id="flipper-bell-help"><b>🔔 Scalins radio via il Flipper (433 / 868 MHz):</b> sut Flipper Zero «Emprender in scalin», lura '
+          'smatgar il buttun dal scalin (il Flipper taidla 60 s, alternond 433.92 e 868.35 MHz) e al dar in num – u sin il Flipper Bedienung › '
+          'Funk-Klingeln › «+ Neu anlernen». Per mintga scalin tschernas ti cura ch’el scalina (Persuna, Animal, Moviment, Canera, Midada '
+          'al lieu; da fabrica mo Persuna); «Scalinar ussa» per empruvar. Mo agens scalins cun code fix: il Flipper annunzia in code '
+          'variabel (rolling code), il firmware uffizial nu al trametta betg. El trametta mo en las bandas permessas en sia regiun (il '
+          'firmware controllescha quai).</p>',
 }
 
 
@@ -1566,8 +2051,11 @@ for _L in ("fr", "it", "rm"):
 def flp_selftest():
     """Protokoll (Zeilen, 200 Byte, keine «|»), Befehle über die üblichen Wege, nie ohne Administrator koppeln, Texte"""
     g_ = globals()
-    keep = {k: CFG.get(k) for k in ("armed", "protect_level", "light_white", "gl_on", "pan", "tilt", "flipper_on", "flipper_addr", "lang")}
-    keep_fn = {k: g_[k] for k in ("save_settings", "log_event", "servo_blocked", "protect_set")}
+    keep = {k: CFG.get(k) for k in ("armed", "protect_level", "light_white", "gl_on", "pan", "tilt", "flipper_on", "flipper_addr", "lang",
+                                    "flipper_bells", "flipper_bell_on", "flipper_bell_gap_s")}
+    keep_fn = {k: g_[k] for k in ("save_settings", "log_event", "servo_blocked", "protect_set", "flp_send")}
+    keep_flp = {k: FLP[k] for k in ("app", "connected", "hi", "bell_t", "rf_in")}
+    keep_flp["learn"], keep_flp["bell_msg"] = dict(FLP["learn"]), dict(FLP["bell_msg"])
     keep_wp = list(WAYPOINTS)
     calls = []
     try:
@@ -1602,9 +2090,53 @@ def flp_selftest():
         assert all(TRX[L_].get("Search") for L_ in ("fr", "it", "rm"))
         assert HELP_PAGE.count('id="flipper-help"') == 2
         assert "window.flipperPanel) flipperPanel(d)" in WEB_PAGE and FLP_SECTION in SECTIONS
+        # Paket 2: Funk-Klingeln (nur Nummer, Name, Band, Protokoll, Auslöser in MoveEye; ab Werk nur «Mensch»)
+        sent = []
+        g_["flp_send"] = lambda data: (sent.append(data), True)[1]
+        CFG.update(flipper_bells=[], flipper_on=True, flipper_bell_on=True, flipper_bell_gap_s=20.0)
+        FLP.update(app="0.2.0", connected=True, hi=True, bell_t={}, rf_in=[])
+        assert DEFAULTS["flipper_bells"] == [] and DEFAULTS["flipper_bells"] is not CFG["flipper_bells"], "defaults never shared"
+        assert flp_api({"action": "bell_learn", "name": "Haustüre"}) == (True, "") and sent[-1] == b"RF|LEARN|Haust\xc3\xbcre\n"
+        assert flp_handle_line("RF|LISTEN|433920000") == [] and FLP["learn"]["running"]
+        flp_handle_line("RF|LEARNED|k1|Haustuere|433920000|Princeton")
+        b = flp_bells()
+        assert len(b) == 1 and b[0]["name"] == "Haustüre" and b[0]["ev"] == {"mensch": True, "tier": False, "bewegung": False, "geraeusch": False, "platz": False}, b
+        assert FLP["learn"]["ok"] is True and FLP["learn"]["id"] == "k1"
+        del sent[:]
+        assert flp_bells_ring("person") == ["k1"] and sent == [b"RF|SEND|k1\n"], sent
+        assert flp_bells_ring("person") == [], "gap: not again at once"
+        FLP["bell_t"] = {}
+        assert flp_bells_ring("animal", "tier") == [] and flp_bells_ring("noise") == [], "by default only «Mensch»"
+        flp_api({"action": "bell_events", "id": "k1", "ev": {"tier": True}})
+        assert flp_bells_ring("animal", "tier") == ["k1"] and flp_bells()[0]["ev"]["mensch"] is True
+        CFG["flipper_bell_on"] = False; FLP["bell_t"] = {}
+        assert flp_bells_ring("person") == [], "switched off"
+        CFG["flipper_bell_on"] = True
+        flp_api({"action": "bell_learn"}); flp_handle_line("RF|ERR|rolling|KeeLoq")
+        lr = FLP["learn"]
+        assert lr["ok"] is False and "rolling" in lr["msg"] and lr["detail"] == "KeeLoq" and len(flp_bells()) == 1, lr
+        assert "Rolling-Code" in flp_state("de")["learn"]["msg"]
+        flp_handle_line("GET")
+        flp_handle_line("RF|KL|k1|Haustuere|433920000|Princeton"); flp_handle_line("RF|KL|k4|Klingel 2|868350000|Princeton")
+        del sent[:]
+        assert flp_handle_line("RF|END|2") == [] and [x["id"] for x in flp_bells()] == ["k1", "k4"] and flp_bells()[1]["ev"]["mensch"]
+        flp_handle_line("RF|KL|k4|Klingel 2|868350000|Princeton")
+        assert flp_handle_line("RF|END|1") == [] and flp_bells()[0]["missing"] is True, "k1 missing on the Flipper: kept, marked"
+        assert flp_api({"action": "bell_ring", "id": "k9"})[0] is False and flp_api({"action": "bell_ring", "id": "../x"})[0] is False
+        assert flp_api({"action": "bell_del", "id": "k1"}) == (False, "Delete this bell?"), "delete only with confirm"
+        assert flp_api({"action": "bell_del", "id": "k1", "confirm": True}) == (True, "") and [x["id"] for x in flp_bells()] == ["k4"]
+        flp_api({"action": "bell_name", "id": "k4", "name": "Garten|Tor"})
+        assert flp_bells()[0]["name"] == "Garten Tor" and sent[-1] == b"RF|NAME|k4|Garten Tor\n", sent
+        FLP["app"] = "0.1.1"
+        assert flp_api({"action": "bell_ring", "id": "k4"})[1].startswith("Bells need the Flipper app 0.2.0"), "old app"
+        assert b"RF|LIST\n" not in flp_handle_line("GET"), "an old app gets no RF|LIST"
+        FLP.update(connected=False)
+        assert flp_api({"action": "bell_learn"})[1].startswith("Flipper not connected")
+        assert all(TRX[L_].get("Learn a bell") and TRX[L_].get(FLP_RF_ERR["rolling"]) for L_ in ("fr", "it", "rm"))
+        assert HELP_PAGE.count('id="flipper-bell-help"') == 2
         return "ok"
     finally:
-        CFG.update(keep); g_.update(keep_fn); WAYPOINTS[:] = keep_wp
+        CFG.update(keep); g_.update(keep_fn); WAYPOINTS[:] = keep_wp; FLP.update(keep_flp)
 
 
 SELFTEST_EXTRA.append(("Flipper Zero: protocol, commands, never pairing without the administrator (639zzzzzzzzzzs)", flp_selftest))

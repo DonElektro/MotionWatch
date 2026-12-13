@@ -314,7 +314,7 @@ static void seite_menu(Canvas* c, const MeUi* ui) {
     snprintf(
         z_gaeste, sizeof(z_gaeste), "Gaeste erwartet: %s", st->gaeste == 1 ? "ja" : st->gaeste == 0 ? "nein" : "?");
     const char* zeilen[MeMenuAnzahl] = {
-        z_modus, z_licht, z_gaeste, "Kopf steuern  >", "Kopf zu Ziel  >", "Info  >"};
+        z_modus, z_licht, z_gaeste, "Kopf steuern  >", "Kopf zu Ziel  >", "Funk-Klingeln  >", "Info  >"};
     liste(c, zeilen, MeMenuAnzahl, ui->menu_pos, 255);
 }
 
@@ -395,6 +395,98 @@ static void seite_info(Canvas* c, const MeUi* ui) {
     canvas_draw_str(c, 0, 62, "Einstellen in MoveEye");
 }
 
+/* ---------------------------------------------------------------- Funk-Klingeln (Paket 2) */
+
+static void seite_klingeln(Canvas* c, const MeUi* ui) {
+    titel(c, "Funk-Klingeln");
+    static char z[ME_RF_MAX + 1][ME_RF_NAME_LEN + 8];
+    const char* zeilen[ME_RF_MAX + 1];
+    uint8_t n = ui->kl ? ui->kl->n : 0;
+    for(uint8_t i = 0; i < n; i++) {
+        const MeKlingel* k = &ui->kl->k[i];
+        /* Band dazu: 433 / 868 */
+        snprintf(z[i], sizeof(z[i]), "%s  %lu", k->name, (unsigned long)(k->freq / 1000000UL));
+        zeilen[i] = z[i];
+    }
+    zeilen[n] = "+ Neu anlernen";
+    liste(c, zeilen, n + 1, ui->kl_pos > n ? n : ui->kl_pos, 255);
+    if(n == 0) {
+        canvas_set_font(c, FontSecondary);
+        canvas_draw_str(c, 0, 37, "Noch keine Klingel.");
+        canvas_draw_str(c, 0, 48, "OK = Klingel anlernen");
+        canvas_draw_str(c, 0, 59, "(nur fester Code)");
+    } else if(n < 3) {
+        canvas_set_font(c, FontSecondary);
+        canvas_draw_str_aligned(c, W - 6, 63, AlignRight, AlignBottom, "OK = laeuten");
+    }
+}
+
+static void seite_lernen(Canvas* c, const MeUi* ui) {
+    titel(c, "Klingel anlernen");
+    canvas_set_font(c, FontSecondary);
+    char z[40];
+    snprintf(z, sizeof(z), "Neu: %s", ui->lern_name && ui->lern_name[0] ? ui->lern_name : "-");
+    kuerzen(c, z, W);
+    canvas_draw_str(c, 0, 22, z);
+    canvas_set_font(c, FontPrimary);
+    canvas_draw_str(c, 0, 34, "Taste der Klingel");
+    canvas_draw_str(c, 0, 45, "jetzt druecken");
+    canvas_set_font(c, FontSecondary);
+    char f[16];
+    me_rf_freq_text(f, sizeof(f), ui->lern_freq);
+    /* «Funkwellen» neben der Frequenz, damit man sieht: er hört */
+    snprintf(z, sizeof(z), "hoert %s", f);
+    canvas_draw_str(c, 0, 55, z);
+    uint8_t phase = (uint8_t)(ui->lern_rest_s % 3);
+    for(uint8_t i = 0; i <= phase; i++) canvas_draw_circle(c, W - 8, 50, 2 + i * 3);
+    snprintf(z, sizeof(z), "noch %u s", (unsigned)ui->lern_rest_s);
+    canvas_draw_str(c, 0, 63, z);
+    canvas_draw_str_aligned(c, W, 63, AlignRight, AlignBottom, "Zurueck=Abbruch");
+}
+
+static void fenster_rf(Canvas* c, const MeUi* ui) {
+    canvas_set_color(c, ColorWhite);
+    canvas_draw_rbox(c, 2, 4, W - 4, 56, 3);
+    canvas_set_color(c, ColorBlack);
+    canvas_draw_rframe(c, 2, 4, W - 4, 56, 3);
+    canvas_set_font(c, FontPrimary);
+    char z[40];
+    snprintf(z, sizeof(z), "%s", me_rf_err_text(ui->rf_fehler));
+    kuerzen(c, z, W - 10);
+    canvas_draw_str_aligned(c, 64, 16, AlignCenter, AlignBottom, z);
+    canvas_set_font(c, FontSecondary);
+    const char* a = "";
+    const char* b = "";
+    switch(ui->rf_fehler) {
+    case MeRfErrRolling:
+        a = "Wechselnder Code: die";
+        b = "Firmware sendet ihn nicht";
+        break;
+    case MeRfErrNoSend:
+        a = "Diesen festen Code kann";
+        b = "die Firmware nicht senden";
+        break;
+    case MeRfErrRegion:
+        a = "Band in deiner Region";
+        b = "nicht erlaubt";
+        break;
+    case MeRfErrTimeout:
+        a = "Naeher hin, Taste";
+        b = "laenger druecken";
+        break;
+    default:
+        break;
+    }
+    canvas_draw_str_aligned(c, 64, 27, AlignCenter, AlignBottom, a);
+    canvas_draw_str_aligned(c, 64, 37, AlignCenter, AlignBottom, b);
+    if(ui->rf_detail && ui->rf_detail[0]) {
+        snprintf(z, sizeof(z), "(%s)", ui->rf_detail);
+        kuerzen(c, z, W - 10);
+        canvas_draw_str_aligned(c, 64, 47, AlignCenter, AlignBottom, z);
+    }
+    canvas_draw_str_aligned(c, 64, 57, AlignCenter, AlignBottom, "OK = verstanden");
+}
+
 /* ---------------------------------------------------------------- Fenster obendrauf */
 
 static void fenster_alarm(Canvas* c, const MeUi* ui) {
@@ -453,9 +545,15 @@ void me_ui_draw(Canvas* c, const MeUi* ui) {
     case MeSeiteKopf: seite_kopf(c, ui); break;
     case MeSeiteZiele: seite_ziele(c, ui); break;
     case MeSeiteInfo: seite_info(c, ui); break;
+    case MeSeiteKlingeln: seite_klingeln(c, ui); break;
+    case MeSeiteLernen: seite_lernen(c, ui); break;
     case MeSeiteStart:
     default: seite_start(c, ui); break;
     }
-    if(ui->getrennt) fenster_getrennt(c);
-    else hinweis(c, ui->hinweis);
+    if(ui->rf_fehler != MeRfOk)
+        fenster_rf(c, ui);
+    else if(ui->getrennt && ui->seite != MeSeiteKlingeln && ui->seite != MeSeiteLernen)
+        fenster_getrennt(c); /* Klingeln gehen auch ohne MoveEye */
+    else
+        hinweis(c, ui->hinweis);
 }

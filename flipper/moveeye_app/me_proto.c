@@ -346,6 +346,45 @@ MeZeile me_zeile_lesen(MeDaten* d, const char* z, size_t len) {
         }
         return MeZeileDIRS;
     }
+    if(me_gleich(FELD(0), "RF")) {
+        /* Funk-Klingeln (Paket 2): RF|LEARN|name, RF|STOP, RF|SEND|id, RF|DEL|id, RF|NAME|id|name, RF|LIST */
+        MeRfBefehl* b = &d->rf;
+        memset(b, 0, sizeof(*b));
+        if(f.anz < 2) return MeZeileUnbekannt;
+        if(me_gleich(FELD(1), "LEARN")) {
+            b->art = MeRfLearn;
+            if(f.anz > 2 && !me_ist_leer(FELD(2))) me_kopie(b->name, sizeof(b->name), FELD(2));
+            return MeZeileRF;
+        }
+        if(me_gleich(FELD(1), "STOP")) {
+            b->art = MeRfStop;
+            return MeZeileRF;
+        }
+        if(me_gleich(FELD(1), "LIST")) {
+            b->art = MeRfList;
+            return MeZeileRF;
+        }
+        MeRfArt art = me_gleich(FELD(1), "SEND") ? MeRfSend :
+                      me_gleich(FELD(1), "DEL")  ? MeRfDel :
+                      me_gleich(FELD(1), "NAME") ? MeRfName :
+                                                   MeRfNichts;
+        if(art == MeRfNichts || f.anz < 3 || f.n[2] >= ME_RF_ID_LEN) return MeZeileUnbekannt;
+        memcpy(b->id, f.p[2], f.n[2]);
+        b->id[f.n[2]] = 0;
+        if(!me_rf_id_ok(b->id)) {
+            memset(b, 0, sizeof(*b));
+            return MeZeileUnbekannt; /* nie einen fremden Dateinamen annehmen */
+        }
+        if(art == MeRfName) {
+            if(f.anz < 4 || me_ist_leer(FELD(3))) {
+                memset(b, 0, sizeof(*b));
+                return MeZeileUnbekannt;
+            }
+            me_kopie(b->name, sizeof(b->name), FELD(3));
+        }
+        b->art = art;
+        return MeZeileRF;
+    }
     if(me_gleich(FELD(0), "PING")) return MeZeilePING;
     if(me_gleich(FELD(0), "PONG")) return MeZeilePONG;
     if(me_gleich(FELD(0), "OK")) {
@@ -475,4 +514,191 @@ size_t me_baue_ping(char* aus, size_t gr) {
 
 size_t me_baue_pong(char* aus, size_t gr) {
     return me_fertig(snprintf(aus, gr, "PONG\n"), gr);
+}
+
+
+/* ---------------------------------------------------------------- Funk-Klingeln (Paket 2) */
+
+size_t me_baue_rf_listen(char* aus, size_t gr, uint32_t freq) {
+    return me_fertig(snprintf(aus, gr, "RF|LISTEN|%lu\n", (unsigned long)freq), gr);
+}
+
+size_t me_baue_rf_learned(char* aus, size_t gr, const MeKlingel* k) {
+    char n[ME_RF_NAME_LEN], p[ME_RF_PROTO_LEN];
+    me_feld(n, sizeof(n), k->name);
+    me_feld(p, sizeof(p), k->proto);
+    return me_fertig(
+        snprintf(aus, gr, "RF|LEARNED|%s|%s|%lu|%s\n", k->id, n[0] ? n : "-", (unsigned long)k->freq, p[0] ? p : "-"), gr);
+}
+
+size_t me_baue_rf_kl(char* aus, size_t gr, const MeKlingel* k) {
+    char n[ME_RF_NAME_LEN], p[ME_RF_PROTO_LEN];
+    me_feld(n, sizeof(n), k->name);
+    me_feld(p, sizeof(p), k->proto);
+    return me_fertig(
+        snprintf(aus, gr, "RF|KL|%s|%s|%lu|%s\n", k->id, n[0] ? n : "-", (unsigned long)k->freq, p[0] ? p : "-"), gr);
+}
+
+size_t me_baue_rf_end(char* aus, size_t gr, unsigned n) {
+    return me_fertig(snprintf(aus, gr, "RF|END|%u\n", n), gr);
+}
+
+size_t me_baue_rf_err(char* aus, size_t gr, MeRfErr e, const char* detail) {
+    char t[ME_RF_PROTO_LEN];
+    me_feld(t, sizeof(t), detail);
+    return me_fertig(snprintf(aus, gr, "RF|ERR|%s|%s\n", me_rf_err_wort(e), t[0] ? t : "-"), gr);
+}
+
+size_t me_baue_rf_sent(char* aus, size_t gr, const char* id) {
+    if(!me_rf_id_ok(id)) return 0;
+    return me_fertig(snprintf(aus, gr, "RF|SENT|%s\n", id), gr);
+}
+
+void me_rf_init(MeKlingeln* kl) {
+    memset(kl, 0, sizeof(*kl));
+}
+
+bool me_rf_id_ok(const char* id) {
+    if(!id || id[0] != 'k') return false;
+    size_t n = strlen(id);
+    if(n < 2 || n > 4) return false;
+    if(id[1] == '0') return false;
+    for(size_t i = 1; i < n; i++)
+        if(id[i] < '0' || id[i] > '9') return false;
+    return true;
+}
+
+static int me_rf_nummer(const char* id) {
+    return me_rf_id_ok(id) ? atoi(id + 1) : -1;
+}
+
+int me_rf_finden(const MeKlingeln* kl, const char* id) {
+    if(!id) return -1;
+    for(uint8_t i = 0; i < kl->n; i++)
+        if(strcmp(kl->k[i].id, id) == 0) return i;
+    return -1;
+}
+
+bool me_rf_neue_id(const MeKlingeln* kl, char* aus, size_t gr) {
+    if(kl->n >= ME_RF_MAX) return false;
+    for(unsigned nr = 1; nr <= 999; nr++) {
+        char id[ME_RF_ID_LEN];
+        snprintf(id, sizeof(id), "k%u", nr % 1000u);
+        if(me_rf_finden(kl, id) < 0) {
+            snprintf(aus, gr, "%s", id);
+            return true;
+        }
+    }
+    return false;
+}
+
+void me_rf_std_name(const MeKlingeln* kl, char* aus, size_t gr) {
+    for(unsigned nr = kl->n + 1u; nr < kl->n + 2u + ME_RF_MAX; nr++) {
+        snprintf(aus, gr, "Klingel %u", nr % 100u);
+        bool frei = true;
+        for(uint8_t i = 0; i < kl->n; i++)
+            if(strcmp(kl->k[i].name, aus) == 0) frei = false;
+        if(frei) return;
+    }
+}
+
+bool me_rf_dazu(MeKlingeln* kl, const char* id, const char* name, uint32_t freq, const char* proto) {
+    if(!me_rf_id_ok(id)) return false;
+    char n[ME_RF_NAME_LEN] = "";
+    if(name) me_feld(n, sizeof(n), name);
+    size_t l = strlen(n);
+    while(l && n[l - 1] == ' ') n[--l] = 0;
+    if(strcmp(n, "-") == 0) n[0] = 0;
+    int i = me_rf_finden(kl, id);
+    if(!n[0]) {
+        if(i >= 0)
+            memcpy(n, kl->k[i].name, sizeof(n)); /* ersetzen ohne Namen: alter Name bleibt */
+        else
+            me_rf_std_name(kl, n, sizeof(n));
+    }
+    if(i < 0) {
+        if(kl->n >= ME_RF_MAX) return false;
+        /* sortiert nach Nummer einfügen */
+        int nr = me_rf_nummer(id);
+        i = kl->n;
+        while(i > 0 && me_rf_nummer(kl->k[i - 1].id) > nr) {
+            kl->k[i] = kl->k[i - 1];
+            i--;
+        }
+        kl->n++;
+    }
+    MeKlingel* k = &kl->k[i];
+    memset(k, 0, sizeof(*k));
+    snprintf(k->id, sizeof(k->id), "%s", id);
+    memcpy(k->name, n, sizeof(n));
+    k->freq = freq;
+    me_feld(k->proto, sizeof(k->proto), proto);
+    return true;
+}
+
+bool me_rf_weg(MeKlingeln* kl, const char* id) {
+    int i = me_rf_finden(kl, id);
+    if(i < 0) return false;
+    for(uint8_t j = (uint8_t)i; j + 1 < kl->n; j++) kl->k[j] = kl->k[j + 1];
+    kl->n--;
+    memset(&kl->k[kl->n], 0, sizeof(kl->k[0]));
+    return true;
+}
+
+bool me_rf_umbenennen(MeKlingeln* kl, const char* id, const char* name) {
+    int i = me_rf_finden(kl, id);
+    if(i < 0 || !name) return false;
+    char n[ME_RF_NAME_LEN];
+    me_feld(n, sizeof(n), name);
+    size_t l = strlen(n);
+    while(l && n[l - 1] == ' ') n[--l] = 0;
+    if(!n[0]) return false;
+    memcpy(kl->k[i].name, n, sizeof(n));
+    return true;
+}
+
+MeRfErr me_rf_pruefen(bool statisch, bool senden, bool region) {
+    if(!statisch) return MeRfErrRolling;
+    if(!senden) return MeRfErrNoSend;
+    if(!region) return MeRfErrRegion;
+    return MeRfOk;
+}
+
+const char* me_rf_err_wort(MeRfErr e) {
+    switch(e) {
+    case MeRfOk: return "ok";
+    case MeRfErrRolling: return "rolling";
+    case MeRfErrNoSend: return "nosend";
+    case MeRfErrRegion: return "region";
+    case MeRfErrTimeout: return "timeout";
+    case MeRfErrUnbekannt: return "unknown";
+    case MeRfErrVoll: return "full";
+    case MeRfErrSd: return "sd";
+    case MeRfErrBusy: return "busy";
+    case MeRfErrTx: return "tx";
+    case MeRfErrStop: return "stop";
+    default: return "error";
+    }
+}
+
+const char* me_rf_err_text(MeRfErr e) {
+    switch(e) {
+    case MeRfOk: return "OK";
+    case MeRfErrRolling: return "Rolling-Code";
+    case MeRfErrNoSend: return "Protokoll nicht sendbar";
+    case MeRfErrRegion: return "Frequenz nicht erlaubt";
+    case MeRfErrTimeout: return "Nichts gehoert";
+    case MeRfErrUnbekannt: return "Klingel unbekannt";
+    case MeRfErrVoll: return "Schon 32 Klingeln";
+    case MeRfErrSd: return "SD-Karte: Fehler";
+    case MeRfErrBusy: return "Funk belegt";
+    case MeRfErrTx: return "Senden ging nicht";
+    case MeRfErrStop: return "Abgebrochen";
+    default: return "Fehler";
+    }
+}
+
+void me_rf_freq_text(char* aus, size_t gr, uint32_t hz) {
+    unsigned long khz = (unsigned long)((hz + 5000UL) / 10000UL); /* in 10 kHz */
+    snprintf(aus, gr, "%lu.%02lu MHz", khz / 100UL, khz % 100UL);
 }

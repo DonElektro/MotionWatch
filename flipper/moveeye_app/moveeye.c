@@ -5,7 +5,11 @@
  * sich als Zentrale, schreibt Zeilen auf RX (…fe62…) und bekommt Zeilen als Indication auf TX (…fe61…).
  * Beim Beenden wird das Standard-Profil wiederhergestellt (wie die App «Remote» / hid_ble).
  *
- * Aufbau: me_proto.c (Zeilen, ohne Firmware), me_ui.c (Zeichnen), diese Datei (Bluetooth, Tasten, Vibration).
+ * Paket 2 (Besitzer 13.12.2026, App 0.2.0): Funk-Klingeln 433 / 868 MHz anlernen (MoveEye oder Menü «Funk-Klingeln») und
+ * läuten (Alarm von MoveEye, Testknopf, Menü) – nur feste Codes, nur über die Firmware-API (me_rf.c, Region gilt).
+ *
+ * Aufbau: me_proto.c (Zeilen, ohne Firmware), me_ui.c (Zeichnen), me_rf.c (Sub-GHz), diese Datei (Bluetooth, Tasten,
+ * Vibration).
  * Protokoll: flipper/PROTOKOLL.md
  */
 #include <furi.h>
@@ -20,6 +24,7 @@
 
 #include "me_proto.h"
 #include "me_ui.h"
+#include "me_rf.h"
 
 #define TAG "MoveEye"
 
@@ -29,11 +34,13 @@
 #define ME_HINWEIS_MS   1200
 #define ME_KOPF_MS      250 /* so lange leuchtet der gedrückte Pfeil */
 #define ME_RSSI_MS      2000
+#define ME_RF_Q         8 /* so viele «läuten» warten höchstens */
 
 typedef enum {
     MeEvTaste,
     MeEvDaten, /* Bytes im Empfangspuffer */
     MeEvStatus, /* Bluetooth-Zustand geändert */
+    MeEvRfTreffer, /* beim Anlernen einen Code gehört */
 } MeEvArt;
 
 typedef struct {
@@ -57,6 +64,7 @@ typedef struct {
     MeUi ui;
     MePuffer puffer;
     bool verbunden;
+    bool gehoert; /* seit dem Verbinden etwas von MoveEye gehört (sonst HI nochmals, 0.1.1) */
     bool war_verbunden; /* für «Verbindung verloren» (nicht beim Start vibrieren) */
     bool getrennt_weg; /* Fenster «Keine Verbindung» mit Zurück geschlossen */
     uint32_t t_rx; /* Tick der letzten empfangenen Zeile */
@@ -68,6 +76,16 @@ typedef struct {
     uint32_t t_rssi;
     bool stumm_gewarnt; /* «keine Daten mehr» schon gemeldet */
     char hinweis[24];
+
+    /* Funk-Klingeln (Paket 2) */
+    MeRf* rf;
+    MeKlingeln kl;
+    char lern_name[ME_RF_NAME_LEN];
+    bool lern_pi; /* von MoveEye gestartet (Ergebnis geht sowieso an MoveEye, wenn verbunden) */
+    uint32_t t_lern;
+    char rf_detail[ME_RF_PROTO_LEN];
+    char rf_q[ME_RF_Q][ME_RF_ID_LEN]; /* warten aufs Läuten (der Reihe nach) */
+    uint8_t rf_q_n;
 } MeApp;
 
 /* ---------------------------------------------------------------- Vibration */
@@ -159,11 +177,149 @@ static void me_neu_verbinden(MeApp* app) {
     app->getrennt_weg = false;
 }
 
+/* ---------------------------------------------------------------- Funk-Klingeln */
+
+static void me_rf_treffer_cb(void* ctx) {
+    MeApp* app = ctx;
+    MeEv e = {.art = MeEvRfTreffer};
+    furi_message_queue_put(app->queue, &e, 0);
+}
+
+static void me_rf_liste_senden(MeApp* app) {
+    char z[ME_LINE_MAX + 2];
+    for(uint8_t i = 0; i < app->kl.n; i++) me_senden(app, z, me_baue_rf_kl(z, sizeof(z), &app->kl.k[i]));
+    me_senden(app, z, me_baue_rf_end(z, sizeof(z), app->kl.n));
+}
+
+static void me_rf_fehler_senden(MeApp* app, MeRfErr e, const char* detail) {
+    char z[ME_LINE_MAX + 2];
+    me_senden(app, z, me_baue_rf_err(z, sizeof(z), e, detail));
+}
+
+static void me_lernen_start(MeApp* app, const char* name, bool von_pi) {
+    if(me_rf_lernt(app->rf)) {
+        me_rf_fehler_senden(app, MeRfErrBusy, "-");
+        return;
+    }
+    if(app->kl.n >= ME_RF_MAX) {
+        me_rf_fehler_senden(app, MeRfErrVoll, "-");
+        app->ui.rf_fehler = MeRfErrVoll;
+        app->ui.rf_detail = NULL;
+        return;
+    }
+    if(name && name[0])
+        strlcpy(app->lern_name, name, sizeof(app->lern_name));
+    else
+        me_rf_std_name(&app->kl, app->lern_name, sizeof(app->lern_name));
+    if(!me_rf_lernen_start(app->rf, me_rf_treffer_cb, app)) {
+        me_rf_fehler_senden(app, MeRfErrBusy, "-");
+        return;
+    }
+    app->lern_pi = von_pi;
+    app->t_lern = furi_get_tick();
+    app->ui.rf_fehler = MeRfOk;
+    app->ui.seite = MeSeiteLernen;
+    app->ui.lern_name = app->lern_name;
+    app->ui.lern_pi = von_pi;
+    app->ui.lern_freq = me_rf_lern_freq(app->rf);
+    app->ui.lern_rest_s = ME_RF_LERN_S;
+    notification_message(app->notifications, &sequence_blink_start_cyan);
+    char z[ME_LINE_MAX + 2];
+    me_senden(app, z, me_baue_rf_listen(z, sizeof(z), app->ui.lern_freq));
+}
+
+/* Anlernen fertig (Treffer gespeichert, Fehler, Zeit um oder abgebrochen): Bildschirm, Vibration, Meldung an MoveEye */
+static void me_lernen_ende(MeApp* app, MeRfErr e, const MeKlingel* neu) {
+    notification_message(app->notifications, &sequence_blink_stop);
+    app->ui.seite = MeSeiteKlingeln;
+    char z[ME_LINE_MAX + 2];
+    if(e == MeRfOk && neu) {
+        me_senden(app, z, me_baue_rf_learned(z, sizeof(z), neu));
+        int i = me_rf_finden(&app->kl, neu->id);
+        app->ui.kl_pos = i >= 0 ? (uint8_t)i : 0;
+        char h[24] = "Gelernt: ";
+        strlcat(h, neu->name, sizeof(h));
+        me_hinweis(app, h);
+        notification_message(app->notifications, &sequence_success);
+    } else {
+        me_rf_fehler_senden(app, e, app->rf_detail[0] ? app->rf_detail : "-");
+        if(e != MeRfErrStop) {
+            app->ui.rf_fehler = e;
+            app->ui.rf_detail = app->rf_detail[0] ? app->rf_detail : NULL;
+            notification_message(app->notifications, &sequence_error);
+        }
+    }
+    app->lern_pi = false;
+}
+
+static void me_lernen_abbrechen(MeApp* app, MeRfErr grund) {
+    if(!me_rf_lernt(app->rf)) return;
+    me_rf_lernen_stop(app->rf);
+    app->rf_detail[0] = 0;
+    me_lernen_ende(app, grund, NULL);
+}
+
+static void me_rf_treffer(MeApp* app) {
+    if(!me_rf_lernt(app->rf)) return;
+    MeKlingel neu;
+    memset(&neu, 0, sizeof(neu));
+    MeRfErr e = me_rf_treffer_speichern(app->rf, &app->kl, app->lern_name, &neu, app->rf_detail, sizeof(app->rf_detail));
+    me_lernen_ende(app, e, &neu);
+}
+
+/* «läuten» einreihen (MoveEye oder Menü); gesendet wird im Takt der App */
+static bool me_rf_einreihen(MeApp* app, const char* id) {
+    if(me_rf_finden(&app->kl, id) < 0) {
+        me_rf_fehler_senden(app, MeRfErrUnbekannt, id);
+        return false;
+    }
+    if(app->rf_q_n >= ME_RF_Q) {
+        me_rf_fehler_senden(app, MeRfErrBusy, id);
+        return false;
+    }
+    strlcpy(app->rf_q[app->rf_q_n++], id, ME_RF_ID_LEN);
+    return true;
+}
+
+static void me_rf_befehl(MeApp* app) {
+    const MeRfBefehl* b = &app->daten.rf;
+    switch(b->art) {
+    case MeRfLearn: me_lernen_start(app, b->name, true); break;
+    case MeRfStop: me_lernen_abbrechen(app, MeRfErrStop); break;
+    case MeRfSend: me_rf_einreihen(app, b->id); break;
+    case MeRfDel:
+        if(me_rf_finden(&app->kl, b->id) < 0) {
+            me_rf_fehler_senden(app, MeRfErrUnbekannt, b->id);
+            break;
+        }
+        me_rf_loeschen(app->rf, b->id);
+        me_rf_weg(&app->kl, b->id);
+        if(app->ui.kl_pos > app->kl.n) app->ui.kl_pos = app->kl.n;
+        me_rf_liste_senden(app);
+        break;
+    case MeRfName:
+        if(!me_rf_umbenennen(&app->kl, b->id, b->name)) {
+            me_rf_fehler_senden(app, MeRfErrUnbekannt, b->id);
+            break;
+        }
+        {
+            int i = me_rf_finden(&app->kl, b->id);
+            if(i >= 0 && !me_rf_name_speichern(app->rf, b->id, app->kl.k[i].name))
+                me_rf_fehler_senden(app, MeRfErrSd, b->id);
+        }
+        me_rf_liste_senden(app);
+        break;
+    case MeRfList: me_rf_liste_senden(app); break;
+    default: break;
+    }
+}
+
 /* ---------------------------------------------------------------- Zeilen vom Pi */
 
 static void me_zeile(MeApp* app, const char* z, size_t n) {
     MeZeile art = me_zeile_lesen(&app->daten, z, n);
     app->t_rx = furi_get_tick();
+    app->gehoert = true;
     app->stumm_gewarnt = false;
     switch(art) {
     case MeZeileST:
@@ -187,6 +343,9 @@ static void me_zeile(MeApp* app, const char* z, size_t n) {
     }
     case MeZeileDIRS:
         if(app->ui.ziel_pos >= app->daten.dirs_n) app->ui.ziel_pos = 0;
+        break;
+    case MeZeileRF:
+        me_rf_befehl(app);
         break;
     default:
         break;
@@ -215,6 +374,7 @@ static void me_status(MeApp* app, BtStatus s) {
         app->verbunden = true;
         app->war_verbunden = true;
         app->getrennt_weg = false;
+        app->gehoert = false;
         me_puffer_init(&app->puffer);
         furi_semaphore_release(app->tx_frei);
         app->t_rx = app->t_ping = furi_get_tick();
@@ -263,8 +423,19 @@ static bool me_taste(MeApp* app, const InputEvent* ev) {
         }
         return true;
     }
-    /* Fenster «Keine Verbindung» */
-    if(ui->getrennt) {
+    /* Meldung der Funk-Klingeln (z. B. Rolling-Code) */
+    if(ui->rf_fehler != MeRfOk) {
+        if(kurz && (ev->key == InputKeyOk || ev->key == InputKeyBack)) ui->rf_fehler = MeRfOk;
+        return true;
+    }
+    /* Anlernen: Zurück = Abbruch */
+    if(ui->seite == MeSeiteLernen) {
+        if(kurz && ev->key == InputKeyBack) me_lernen_abbrechen(app, MeRfErrStop);
+        if(!me_rf_lernt(app->rf)) ui->seite = MeSeiteKlingeln;
+        return true;
+    }
+    /* Fenster «Keine Verbindung» (nicht über den Klingeln: die gehen auch ohne MoveEye) */
+    if(ui->getrennt && ui->seite != MeSeiteKlingeln) {
         if(kurz && ev->key == InputKeyOk) {
             me_neu_verbinden(app);
             me_hinweis(app, "Warte ...");
@@ -316,11 +487,28 @@ static bool me_taste(MeApp* app, const InputEvent* ev) {
                     me_senden(app, z, me_baue_get(z, sizeof(z)));
                 }
                 break;
+            case MeMenuKlingeln:
+                ui->seite = MeSeiteKlingeln;
+                if(ui->kl_pos > app->kl.n) ui->kl_pos = 0;
+                break;
             case MeMenuInfo: ui->seite = MeSeiteInfo; break;
             default: break;
             }
         }
         break;
+    case MeSeiteKlingeln: {
+        uint8_t n = app->kl.n + 1; /* + «Neu anlernen» */
+        if(druck && ev->key == InputKeyUp) ui->kl_pos = (ui->kl_pos + n - 1) % n;
+        else if(druck && ev->key == InputKeyDown) ui->kl_pos = (ui->kl_pos + 1) % n;
+        else if(kurz && ev->key == InputKeyBack) ui->seite = MeSeiteMenu;
+        else if(kurz && ev->key == InputKeyOk) {
+            if(ui->kl_pos >= app->kl.n)
+                me_lernen_start(app, NULL, false);
+            else if(me_rf_einreihen(app, app->kl.k[ui->kl_pos].id))
+                me_hinweis(app, "Klingel: laeutet");
+        }
+        break;
+    }
     case MeSeiteModus:
         if(druck && ev->key == InputKeyUp) ui->modus_pos = (ui->modus_pos + 2) % 3;
         else if(druck && ev->key == InputKeyDown) ui->modus_pos = (ui->modus_pos + 1) % 3;
@@ -382,7 +570,12 @@ static void me_takt(MeApp* app) {
         uint32_t still = me_ms(app->t_rx);
         /* nichts gehört: nachfragen (höchstens alle status_s) */
         if(still > (uint32_t)app->daten.cf_status_s * 1000 && me_ms(app->t_ping) > (uint32_t)app->daten.cf_status_s * 1000) {
-            char z[8];
+            char z[ME_LINE_MAX + 2];
+            if(!app->gehoert) {
+                /* der erste Gruss kann verloren gehen (MoveEye hört erst nach dem Einrichten zu): nochmals (0.1.1) */
+                me_senden(app, z, me_baue_hi(z, sizeof(z)));
+                me_senden(app, z, me_baue_get(z, sizeof(z)));
+            }
             me_senden(app, z, me_baue_ping(z, sizeof(z)));
             app->t_ping = furi_get_tick();
         }
@@ -408,6 +601,14 @@ static void me_takt(MeApp* app) {
     ui->seit_st_s = app->daten.st.gueltig || app->daten.st.letzte_vor_s >= 0 ? me_ms(app->t_st) / 1000 : 0;
     ui->alarm_vor_s = me_ms(app->t_alarm) / 1000;
     if(ui->hinweis && me_ms(app->t_hinweis) > ME_HINWEIS_MS) ui->hinweis = NULL;
+    /* Anlernen: Frequenz wechseln, Zeit */
+    if(me_rf_lernt(app->rf)) {
+        me_rf_takt(app->rf);
+        ui->lern_freq = me_rf_lern_freq(app->rf);
+        uint32_t vorbei = me_ms(app->t_lern) / 1000;
+        ui->lern_rest_s = vorbei >= ME_RF_LERN_S ? 0 : (uint16_t)(ME_RF_LERN_S - vorbei);
+        if(vorbei >= ME_RF_LERN_S) me_lernen_abbrechen(app, MeRfErrTimeout);
+    }
     if((ui->kopf_dx || ui->kopf_dy) && me_ms(app->t_kopf) > ME_KOPF_MS) ui->kopf_dx = ui->kopf_dy = 0;
 }
 
@@ -435,10 +636,14 @@ static MeApp* me_app_neu(void) {
     gui_add_view_port(app->gui, app->view_port, GuiLayerFullscreen);
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
     app->bt = furi_record_open(RECORD_BT);
+    app->rf = me_rf_neu();
+    me_rf_laden(app->rf, &app->kl);
+    app->ui.kl = &app->kl;
     return app;
 }
 
 static void me_app_weg(MeApp* app) {
+    me_rf_frei(app->rf);
     gui_remove_view_port(app->gui, app->view_port);
     view_port_free(app->view_port);
     furi_record_close(RECORD_GUI);
@@ -478,13 +683,38 @@ int32_t moveeye_app(void* p) {
             furi_mutex_acquire(app->mutex, FuriWaitForever);
             if(ev.art == MeEvTaste) weiter = me_taste(app, &ev.taste);
             else if(ev.art == MeEvStatus) me_status(app, ev.status);
+            else if(ev.art == MeEvRfTreffer) me_rf_treffer(app);
             /* MeEvDaten: unten */
             furi_mutex_release(app->mutex);
         }
         furi_mutex_acquire(app->mutex, FuriWaitForever);
         if(!furi_stream_buffer_is_empty(app->rx)) me_empfangen(app);
         me_takt(app);
+        /* höchstens eine Klingel pro Runde läuten (Senden dauert bis 1 s; die Anzeige wartet so nicht) */
+        MeKlingel k;
+        bool laeuten = false;
+        if(app->rf_q_n && !me_rf_lernt(app->rf)) {
+            int i = me_rf_finden(&app->kl, app->rf_q[0]);
+            if(i >= 0) {
+                k = app->kl.k[i];
+                laeuten = true;
+            }
+            memmove(app->rf_q[0], app->rf_q[1], (size_t)(app->rf_q_n - 1) * ME_RF_ID_LEN);
+            app->rf_q_n--;
+        }
         furi_mutex_release(app->mutex);
+        if(laeuten) {
+            MeRfErr e = me_rf_senden(app->rf, &k);
+            furi_mutex_acquire(app->mutex, FuriWaitForever);
+            char z[ME_LINE_MAX + 2];
+            if(e == MeRfOk)
+                me_senden(app, z, me_baue_rf_sent(z, sizeof(z), k.id));
+            else {
+                me_rf_fehler_senden(app, e, k.id);
+                me_hinweis(app, me_rf_err_text(e));
+            }
+            furi_mutex_release(app->mutex);
+        }
         view_port_update(app->view_port);
     }
 

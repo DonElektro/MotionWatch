@@ -20,6 +20,8 @@ typedef enum {
     MeSeiteKopf, /* Steuerkreuz Schritt für Schritt */
     MeSeiteZiele, /* feste Richtungen aus DIRS */
     MeSeiteInfo,
+    MeSeiteKlingeln, /* Funk-Klingeln: Liste (OK = läuten) + «Neu anlernen» */
+    MeSeiteLernen, /* hört: Taste der Klingel drücken */
     MeSeiteAnzahl,
 } MeSeite;
 
@@ -29,6 +31,7 @@ typedef enum {
     MeMenuGaeste,
     MeMenuKopf,
     MeMenuZiel,
+    MeMenuKlingeln,
     MeMenuInfo,
     MeMenuAnzahl,
 } MeMenuPunkt;
@@ -48,6 +51,15 @@ typedef struct {
     uint32_t alarm_vor_s;
     bool getrennt; /* Fenster «Keine Verbindung» */
     const char* hinweis; /* kurzer Hinweis unten («Gesendet»), NULL = keiner */
+    /* Funk-Klingeln (Paket 2) */
+    const MeKlingeln* kl;
+    uint8_t kl_pos; /* 0..n-1 = Klingel, n = «Neu anlernen» */
+    uint32_t lern_freq; /* hört gerade auf (Hz) */
+    uint16_t lern_rest_s; /* noch so viele Sekunden */
+    const char* lern_name; /* Name der neuen Klingel */
+    bool lern_pi; /* von MoveEye gestartet */
+    MeRfErr rf_fehler; /* != MeRfOk: Fenster mit der Meldung */
+    const char* rf_detail; /* z. B. Protokoll «KeeLoq» */
 } MeUi;
 
 void me_ui_draw(Canvas* canvas, const MeUi* ui);
