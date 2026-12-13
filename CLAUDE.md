@@ -16,11 +16,13 @@ Diese Datei ist die Kurzfassung; die Einzelheiten stehen in `docs/regeln/` (glei
 **Veröffentlichen und CI**
 3. Veröffentlichen **nur über `python3 werkzeuge/release.py`** (alle drei Spuren; vorher `--probe`). Es hält beim ersten Rot hart an.
    Nie Befehle mit «;» an einen Push hängen. Veröffentlichte Dateien nie neu bauen – Änderungen brauchen eine neue Nummer.
-4. **Nie vor vollem grünem CI** genau des gemeldeten Commits veröffentlichen. **Nur eine Version unterwegs**; Releases nacheinander
-   in der abgemachten Reihenfolge.
-5. **Volles CI erst, wenn der Vorgänger veröffentlicht ist:** ein Zweig, dessen Nummer von einem anderen Release abhängt, testet bis
-   dahin nur nach Thema (ohne «[voll]»); nach dem Merge von `origin/main` dann das volle CI. **Höchstens 2 volle CI-Läufe gleichzeitig**
-   (GitHub rechnet nur ~20 Jobs parallel).
+4. **Nie ohne grünes CI genau des gemeldeten Commits veröffentlichen:** mit **MoveEye** (auch zusammen mit einer anderen Spur) nur
+   nach **vollem** CI; reine **Sim-, Gehäuse-, Werkzeug- (`--spur keine`) und Text-Releases** genügt grünes CI **nach Thema**
+   (betroffene Gruppen + Grundprüfungen; `release.py` prüft die Art). Auf main danach nur Grundprüfungen + Signatur, ALLES jede
+   Nacht (Besitzer 13.12.2026). **Nur eine Version unterwegs**; Releases nacheinander in der abgemachten Reihenfolge.
+5. **Volles CI nur für MoveEye und erst, wenn der Vorgänger veröffentlicht ist:** ein Zweig, dessen Nummer von einem anderen Release
+   abhängt, testet bis dahin nur nach Thema (ohne «[voll]»); nach dem Merge von `origin/main` dann das volle CI. Sim / Gehäuse /
+   Werkzeuge / Texte: kein «[voll]» nötig. **Höchstens 2 volle CI-Läufe gleichzeitig** (GitHub rechnet nur ~20 Jobs parallel).
 
 **Nichts verlieren**
 6. **Nichts entfernen ohne Nachfrage:** Funktionen, Schalter, Menüpunkte, Dateien oder Inhalte nur nach ausdrücklicher Zustimmung

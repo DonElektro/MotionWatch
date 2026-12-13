@@ -17,7 +17,14 @@ zu Themen (THEMA_QUELLE für quelle/, THEMA_PFAD für alles andere, die Tests se
 THEMA_GD); es laufen nur die Tests, deren Themen (Spalte 4 von ci_tests.txt) betroffen sind - dazu IMMER die Grundprüfungen
 (Gruppen basis / basis-2, sim_texte). Grundsatz bleibt: im Zweifel laufen lassen.
 
-  main (Push und Nachtlauf)       -> immer ALLES, nichts wird übersprungen (der Torwächter prüft das noch einmal)
+  main (Nachtlauf, von Hand, Push eines ungeprüften Stands) -> immer ALLES, nichts wird übersprungen (der Torwächter prüft das)
+  main, Push nach einer Veröffentlichung (Besitzer 13.12.2026: «Nach Veröffentlichung auf main nur Grundprüfungen + Signatur»):
+    · Signier-Commit von release.py (genau ein Elternteil, die Dateiliste des Commits enthält NUR versions.json /
+      simulator3d/version.json, nur geändert) UND sein Inhalts-Commit hat ein grünes CI -> Grundprüfungen + Job «Signatur»
+      (Selbsttest MIT Signaturen); dasselbe Erkennen wie release.py / release_pruefen.py (SIGNIER_DATEIEN)
+    · derselbe Commit war schon grün (Push oder von Hand, anderer Zweig; z. B. der Inhalt von Sim / Gehäuse / Werkzeugen, den
+      release.py vor dem Signieren nach main schiebt) -> nur die Grundprüfungen
+    Alles andere auf main -> ALLES. Die Nacht prüft weiter jede Nacht ALLES.
   integration, real-integrator-mw -> immer ALLES (Release-Zweige)
   von Hand mit «alles» (Haken)    -> alles (von Hand ohne Haken = nach diesen Regeln)
   «[voll]» in der Commit-Nachricht-> alles (jeder Zweig)
@@ -49,7 +56,7 @@ REPO = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
 import ci_lauf  # noqa: E402  (groups and test list - one source for both)
 
-SPIELE = ["spiele-1", "spiele-2"]
+SPIELE = ["spiele-1", "spiele-2", "spiele-3"]
 NICHT_WEB = ci_lauf.IMMER + SPIELE + ["simlive", "pidienst", "hand"]
 WEB = [g for g in ci_lauf.GRUPPEN if g not in NICHT_WEB]     # groups of werkzeuge/ci_tests.txt with a browser, one job each
 EINHEITEN = ["web", "spiele", "sim", "simlive", "hp", "usb", "pidienst"]   # what can be skipped (the basic checks never)
@@ -57,6 +64,15 @@ NAME = {"web": "Web-Gruppen (%s)" % ", ".join(WEB), "spiele": "Spiele-Tests (%s)
         "sim": "Simulator · Godot-Tests (in Paketen)", "simlive": "Simulator · läuft (SmallTV, Hospiz live)", "hp": "HP-Update",
         "usb": "USB-Installer", "pidienst": "Pi-Dienst (echtes systemd, Bookworm-Pakete)"}
 IMMER_ALLES_ZWEIGE = ["refs/heads/main", "refs/heads/integration", "refs/heads/real-integrator-mw"]
+# what signing writes (bauen.py --signieren / --nur-signieren, versionen.py --anhang-json) - the same list as release.py
+# SIGNIER_DATEIEN and release_pruefen.py SIGNIER_DATEIEN (the self-test checks that they agree)
+SIGNIER_DATEIEN = ("versions.json", "simulator3d/version.json")
+# kinds of a run (output «art» of the job «Auswahl», line «Art: **…**» in its summary - release.py reads it):
+#   voll = everything · thema = by theme (+ basic checks) · signier = signing commit on main (basic checks + signature)
+#   geprueft = same commit already green elsewhere (basic checks) · doppelt = same commit runs on main (basic checks)
+#   probe = by hand «as if only these files had changed» (never counts for a release)
+ARTEN = ("voll", "thema", "signier", "geprueft", "doppelt", "probe")
+MAIN_KURZ = ("signier", "geprueft")                         # reduced runs on main after a release
 
 # ---- path classes (fnmatch, «*» also crosses «/») -----------------------------------------------------------------------
 CI_DATEIEN = [".github/workflows/ci.yml", "werkzeuge/ci_*"]
@@ -276,7 +292,20 @@ def gruppe_tests(gruppe, themen):
 
 
 def alles_ergebnis(kurz):
-    return einheiten(None, kurz, {})
+    e = einheiten(None, kurz, {})
+    e["art"] = "voll"
+    return e
+
+
+def main_kurz_ergebnis(art, grund):
+    """main after a release (MAIN_KURZ): only the basic checks (+ job «Signatur» for a signing commit)"""
+    g = "%s – auf main nach einer Veröffentlichung nur die Grundprüfungen%s (Besitzer 13.12.2026); ALLES prüft der Nachtlauf" \
+        % (grund, " + Signatur" if art == "signier" else "")
+    e = einheiten(set(), {"signier": "Signier-Commit (main)", "geprueft": "schon grün geprüfter Commit (main)"}[art],
+                  {x: g for x in EINHEITEN})
+    e["grund"] = {x: g for x in EINHEITEN}
+    e["art"] = art
+    return e
 
 
 def einheiten(themen, kurz, grund_basis):
@@ -289,7 +318,8 @@ def einheiten(themen, kurz, grund_basis):
               "simlive": t is None or "simulator" in t, "hp": t is None or "hp" in t, "usb": t is None or "usb" in t,
               "pidienst": t is None or "pidienst" in t}
     th = "keine" if not themen else ", ".join(sorted(themen))
-    nach = " – läuft auf main, integration und im Nachtlauf immer; ganz: «%s» in der Commit-Nachricht" % VOLL
+    nach = " – läuft im Nachtlauf, auf integration und auf main (ausser nach einer Veröffentlichung) immer; ganz: «%s» in der " \
+        "Commit-Nachricht" % VOLL
     fest = {"web": "kein Web-Test eines der betroffenen Themen hat (%s)" % th,
             "spiele": "Thema «spiele» nicht betroffen (games/, Spiele-Teile in quelle/, Spiele-Tests)",
             "sim": "kein Godot-Test eines der betroffenen Themen hat (%s)" % th,
@@ -299,15 +329,21 @@ def einheiten(themen, kurz, grund_basis):
             "pidienst": "weder Start, Update, Web-Server noch Dienst geändert (quelle/%s, werkzeuge/pi_dienst_test.py)"
                         % " ".join(PIDIENST_QUELLE.strip("()_").split("|"))}
     grund = {e: grund_basis.get(e, fest[e]) + nach for e in EINHEITEN if not laeuft[e]}
-    return {"themen": themen, "laeuft": laeuft, "grund": grund, "kurz": kurz, "gruppen": gruppen, "weg_gruppen": weg, "pakete": pakete}
+    return {"themen": themen, "laeuft": laeuft, "grund": grund, "kurz": kurz, "gruppen": gruppen, "weg_gruppen": weg, "pakete": pakete,
+            "art": "thema"}
 
 
-def entscheiden(ref, ereignis="push", alles=False, dateien=None, doppelt="", nachricht=""):
-    """-> {"themen": set|None, "laeuft": {einheit: bool}, "grund": {einheit: text}, "kurz": text, "gruppen": [..], "pakete": [..]}
-    dateien None = unknown (then everything runs); doppelt = address of the run of the same commit on main;
-    nachricht = commit message of the tested commit («[voll]» = everything)"""
+def entscheiden(ref, ereignis="push", alles=False, dateien=None, doppelt="", nachricht="", main_art="", main_grund=""):
+    """-> {"themen": set|None, "laeuft": {einheit: bool}, "grund": {einheit: text}, "kurz": text, "gruppen": [..], "pakete": [..],
+    "art": one of ARTEN}. dateien None = unknown (then everything runs); doppelt = address of the run of the same commit on main;
+    nachricht = commit message of the tested commit («[voll]» = everything); main_art = «signier» / «geprueft» (found by
+    main_pruefen() from the file list of the commit and the green CI of the content) - only for a push on main"""
     if ref == "refs/heads/main":
-        return alles_ergebnis("main: immer alles" + (" (Nachtlauf)" if ereignis == "schedule" else ""))
+        # («[voll]» in the message does not count here: the very same content was already tested - fully, if «[voll]» was there)
+        if ereignis == "push" and main_art in MAIN_KURZ:
+            return main_kurz_ergebnis(main_art, main_grund or main_art)
+        return alles_ergebnis("main: alles" + (" (Nachtlauf)" if ereignis == "schedule" else
+                                               " (von Hand)" if ereignis == "workflow_dispatch" else ""))
     if ereignis == "workflow_dispatch" and alles:
         return alles_ergebnis("von Hand mit «alles»")
     if VOLL in (nachricht or "").lower():
@@ -316,6 +352,7 @@ def entscheiden(ref, ereignis="push", alles=False, dateien=None, doppelt="", nac
         g = "derselbe Commit läuft vollständig auf main (%s)" % doppelt
         e = einheiten(set(), "gleicher Commit wie main", {x: g for x in EINHEITEN})
         e["grund"] = {x: g for x in EINHEITEN}
+        e["art"] = "doppelt"
         return e
     if ref in IMMER_ALLES_ZWEIGE:
         return alles_ergebnis("%s: immer alles (Release-Zweig)" % ref.replace("refs/heads/", ""))
@@ -394,6 +431,54 @@ def lauf_auf_main(sha):
     return ""
 
 
+def ist_signier_commit(commit):
+    """commit = answer of GET repos/…/commits/<sha> -> sha of the content commit (its only parent) when this is a signing commit of
+    release.py, else "". Decided by the FILE LIST of the commit (not by its message): exactly one parent, at least one file, every
+    file in SIGNIER_DATEIEN and only «modified» (nothing added, removed, renamed). A list GitHub may have cut (>= 300) never counts."""
+    if not isinstance(commit, dict):
+        return ""
+    eltern = commit.get("parents") or []
+    files = commit.get("files")
+    if len(eltern) != 1 or not isinstance(files, list) or not files or len(files) >= 300:
+        return ""
+    for f in files:
+        if not isinstance(f, dict) or f.get("filename") not in SIGNIER_DATEIEN or f.get("status") != "modified" \
+                or f.get("previous_filename"):
+            return ""
+    return str((eltern[0] or {}).get("sha") or "")
+
+
+def gruener_lauf(runs, sha, ohne_id=""):
+    """runs = workflow_runs of ci.yml -> the address of a finished green run of exactly this commit ("" = none). Counts: event push
+    or workflow_dispatch (a run by hand «nach den Regeln» / «alles»), not this run itself."""
+    for r in runs or []:
+        if r.get("head_sha") == sha and r.get("status") == "completed" and r.get("conclusion") == "success" \
+                and r.get("event") in ("push", "workflow_dispatch") and str(r.get("id")) != str(ohne_id):
+            return r.get("html_url") or "#%s" % r.get("id")
+    return ""
+
+
+def main_pruefen(sha):
+    """push on main: («signier» | «geprueft» | "", reason). "" = not shown to be tested -> everything. Never fails: trouble
+    with GitHub = everything."""
+    eigen = os.environ.get("GITHUB_RUN_ID", "")
+    c = api_mehrmals("commits/%s" % sha, mal=2)
+    inhalt = ist_signier_commit(c)
+    if inhalt:
+        d = api_mehrmals("actions/workflows/ci.yml/runs?head_sha=%s&status=success&per_page=30" % inhalt, mal=2)
+        url = gruener_lauf((d or {}).get("workflow_runs"), inhalt, eigen)
+        if url:
+            return "signier", "Signier-Commit (nur %s geändert) auf dem Inhalts-Commit %s, dessen CI grün war (%s)" % (
+                " / ".join(f["filename"] for f in c["files"]), inhalt[:10], url)
+        print("Signier-Commit, aber kein grünes CI des Inhalts-Commits %s gefunden - alles" % inhalt[:10])
+        return "", ""
+    d = api_mehrmals("actions/workflows/ci.yml/runs?head_sha=%s&status=success&per_page=30" % sha, mal=2)
+    url = gruener_lauf((d or {}).get("workflow_runs"), sha, eigen)
+    if url:
+        return "geprueft", "derselbe Commit war schon grün (%s)" % url
+    return "", ""
+
+
 def themen_text(themen):
     """for CI_THEMEN / --themen of ci_lauf.py: «alle» or a comma list («keine» = no theme)"""
     return "alle" if themen is None else (",".join(sorted(themen)) or "keine")
@@ -407,13 +492,17 @@ def ausgeben(e):
     aus = {"web": "true" if gruppen else "false", "gruppen": json.dumps(gruppen or ["keine"]), "themen": themen_text(e["themen"]),
            "sim": str(l["sim"]).lower(), "pakete": json.dumps(e["pakete"], separators=(",", ":")),
            "simlive": str(l["simlive"]).lower(), "hp": str(l["hp"]).lower(), "usb": str(l["usb"]).lower(),
-           "pidienst": str(l["pidienst"]).lower(), "laeuft": json.dumps(l), "grund": json.dumps(e["grund"], ensure_ascii=False)}
+           "pidienst": str(l["pidienst"]).lower(), "laeuft": json.dumps(l), "grund": json.dumps(e["grund"], ensure_ascii=False),
+           "art": e.get("art", "thema"), "signatur": str(e.get("art") == "signier").lower(),
+           "export": str(e.get("art") not in MAIN_KURZ).lower()}      # (export: ci.yml decides where; never on a reduced main run)
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             for k, v in aus.items():
                 f.write("%s=%s\n" % (k, v))
     zeilen = ["| Teil | läuft | |", "|---|---|---|",
               "| Grundprüfungen (basis, basis-2: Bau, Selbsttest, Update, Versionen; Simulator-Texte) | ✅ ja | immer |"]
+    if e.get("art") == "signier":
+        zeilen.append("| Signatur (Selbsttest MIT Signaturen, Signier-Commit auf main) | ✅ ja | nur Signier-Commit |")
     for x in EINHEITEN:
         mehr = ""
         if x in ("web", "spiele") and l[x]:
@@ -427,7 +516,8 @@ def ausgeben(e):
                 ("" if n == len(gd_tests()) else "; die anderen übersprungen, weil ihr Thema nicht betroffen ist")
         zeilen.append("| %s | %s | %s |" % (NAME[x], "✅ ja" if l[x] else "⏭️ übersprungen",
                                             mehr if l[x] else "übersprungen, weil " + e["grund"].get(x, "?")))
-    text = "## CI-Auswahl: %s\n\nThemen: **%s**\n\n%s\n" % (e["kurz"], themen_text(e["themen"]), "\n".join(zeilen))
+    text = "## CI-Auswahl: %s\n\nThemen: **%s**\n\nArt: **%s**\n\n%s\n" % (e["kurz"], themen_text(e["themen"]), e.get("art", "thema"),
+                                                                      "\n".join(zeilen))
     w_alt, w_neu = schaetzen_alt(entscheiden_alt("refs/heads/real-x", None))[0], schaetzen(e)[0]
     text += "\nGeschätzte Wanduhr (ci_dauer.json, höchstens %d Jobs gleichzeitig): %.0f Min. (alles wie vor dem 06.12.2026: %.0f Min.)\n" \
         % (SLOTS, w_neu, w_alt)
@@ -451,8 +541,16 @@ def auswahl():
         # by hand, never on main: «as if only these files had changed» - to see / measure what a change would run
         e = entscheiden(ref, ereignis, False, probe)
         e["kurz"] = "PROBE (von Hand, als wären nur diese Dateien geändert): " + e["kurz"]
+        e["art"] = "probe"
         ausgeben(e)
         return 0
+    main_art, main_grund = "", ""
+    if ref == "refs/heads/main" and ereignis == "push" and sha:
+        try:
+            main_art, main_grund = main_pruefen(sha)
+        except Exception as e:                               # never fail: everything
+            print("Auswahl main: %s - es läuft alles" % str(e)[:200])
+            main_art, main_grund = "", ""
     try:
         if ref != "refs/heads/main" and not nachricht and sha:  # by hand / schedule: no head_commit in the event -> ask GitHub
             d = api_mehrmals("commits/%s" % sha, mal=2)
@@ -466,16 +564,16 @@ def auswahl():
     except Exception as e:
         print("Auswahl: %s - es läuft alles" % str(e)[:200])
         dateien, doppelt = None, ""
-    ausgeben(entscheiden(ref, ereignis, alles, dateien, doppelt, nachricht))
+    ausgeben(entscheiden(ref, ereignis, alles, dateien, doppelt, nachricht, main_art, main_grund))
     return 0
 
 
 # ---- gate ------------------------------------------------------------------------------------------------------------------
-JOB_EINHEIT = {"moveeye": "", "sim-texte": "", "web": "web+spiele", "sim-liste": "sim", "sim": "sim", "sim-live": "simlive",
-               "hp-update": "hp", "usb-installer": "usb", "pi-dienst": "pidienst", "export": "export"}
+JOB_EINHEIT = {"moveeye": "", "sim-texte": "", "signatur": "signatur", "web": "web+spiele", "sim-liste": "sim", "sim": "sim",
+               "sim-live": "simlive", "hp-update": "hp", "usb-installer": "usb", "pi-dienst": "pidienst", "export": "export"}
 
 
-def ergebnis():
+def ergebnis(mit_zeiten=True):
     """job «Ergebnis» (the one check a release waits for): red when a job is red, when a job was skipped that the
     selection wanted, and on main when anything at all was skipped."""
     needs = json.loads(os.environ.get("NEEDS") or "{}")
@@ -487,8 +585,10 @@ def ergebnis():
     except ValueError:
         laeuft, grund = {e: True for e in EINHEITEN}, {}     # no selection = everything had to run
     main = ref == "refs/heads/main"
-    export_soll = main or ref == "refs/heads/integration" or (ereignis == "workflow_dispatch" and os.environ.get("CI_EXPORT", "true") != "false") \
-        or "[export]" in os.environ.get("CI_NACHRICHT", "")
+    art = (aw.get("outputs") or {}).get("art") or ""
+    kurz_main = main and art in MAIN_KURZ                    # main after a release: basic checks (+ signature) are enough
+    export_soll = (main and not kurz_main) or ref == "refs/heads/integration" or \
+        (ereignis == "workflow_dispatch" and os.environ.get("CI_EXPORT", "true") != "false") or "[export]" in os.environ.get("CI_NACHRICHT", "")
     fehler, zeilen = [], []
     if aw.get("result") != "success":
         fehler.append("Job «Auswahl» ist %s" % aw.get("result"))
@@ -500,13 +600,16 @@ def ergebnis():
             soll = laeuft.get("web") or laeuft.get("spiele")
         elif einheit == "export":
             soll = export_soll
+        elif einheit == "signatur":
+            soll = art == "signier"
         else:
             soll = bool(laeuft.get(einheit))
         if res == "success":
             text = "✅ grün"
         elif res == "skipped" and not soll:
-            g = "Export nur auf integration / main / von Hand / «[export]»" if einheit == "export" else \
-                grund.get("web" if einheit == "web+spiele" else einheit, "nicht gewählt")
+            g = ("nur im vollen Lauf auf main / integration / von Hand / «[export]»" if einheit == "export" else
+                 "nur beim Signier-Commit auf main" if einheit == "signatur" else
+                 grund.get("web" if einheit == "web+spiele" else einheit, "nicht gewählt"))
             text = "⏭️ übersprungen, weil " + g
         else:
             text = "❌ %s" % {"failure": "rot", "cancelled": "abgebrochen", "skipped": "übersprungen, obwohl er laufen musste", "fehlt": "fehlt"}.get(res, res)
@@ -522,22 +625,68 @@ def ergebnis():
         if weg:
             zeilen.append("| web: Gruppen %s | ⏭️ übersprungen, weil keiner ihrer Tests ein betroffenes Thema hat (Themen: %s) |"
                           % (", ".join(weg), (aw.get("outputs") or {}).get("themen") or "?"))
-    if main and teil:
-        fehler.append("auf main darf nichts übersprungen sein, übersprungen: " + ", ".join(teil))
-    if main and any((needs.get(j) or {}).get("result") != "success" for j in JOB_EINHEIT):
+    if main and teil and not kurz_main:
+        fehler.append("auf main darf nichts übersprungen sein (ausser nach einer Veröffentlichung: Signier-Commit / schon grün "
+                      "geprüfter Commit), übersprungen: " + ", ".join(teil))
+    if main and not kurz_main and any((needs.get(j) or {}).get("result") != "success" for j in JOB_EINHEIT if j != "signatur"):
         if not fehler:
             fehler.append("auf main müssen alle Jobs grün sein")
+    if kurz_main:
+        zeilen.append("| (main nach einer Veröffentlichung) | Art «%s»: nur Grundprüfungen%s – ALLES prüft der Nachtlauf |"
+                      % (art, " + Signatur" if art == "signier" else ""))
     kopf = "## CI-Ergebnis: %s" % ("❌ ROT" if fehler else "✅ grün" + (" – mit übersprungenen Teilen (%s)" % ", ".join(teil) if teil else " – alles gelaufen"))
     text = kopf + "\n\n| Job | Ergebnis |\n|---|---|\n" + "\n".join(zeilen) + "\n"
     if fehler:
         text += "\n" + "\n".join("- ❌ " + f for f in fehler) + "\n"
-    text += zeiten()
+    text += zeiten() if mit_zeiten else ""
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(text + "\n")
     for f in fehler:
         print("::error title=CI-Ergebnis::" + f)
     return 1 if fehler else 0
+
+
+def ergebnis_selbsttest():
+    """ergebnis() with made-up NEEDS (no network: zeiten() is switched off) -> list of errors"""
+    import contextlib
+    import io
+    fehler = []
+    jobs_kurz = {"moveeye": "success", "sim-texte": "success", "signatur": "skipped"}
+
+    def lauf(ref, art, res, laeuft_alle=False, ereignis="push"):
+        l = {x: laeuft_alle for x in EINHEITEN}
+        needs = {"auswahl": {"result": "success", "outputs": {"laeuft": json.dumps(l), "grund": "{}", "art": art, "gruppen": "[]"}}}
+        for j in JOB_EINHEIT:
+            needs[j] = {"result": res.get(j, "skipped")}
+        alt = {k: os.environ.get(k) for k in ("NEEDS", "GITHUB_REF", "GITHUB_EVENT_NAME", "GITHUB_STEP_SUMMARY", "GITHUB_RUN_ID", "CI_EXPORT", "CI_NACHRICHT")}
+        os.environ.update({"NEEDS": json.dumps(needs), "GITHUB_REF": ref, "GITHUB_EVENT_NAME": ereignis})
+        for k in ("GITHUB_STEP_SUMMARY", "GITHUB_RUN_ID", "CI_EXPORT", "CI_NACHRICHT"):
+            os.environ.pop(k, None)
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                return ergebnis(mit_zeiten=False)
+        finally:
+            for k, v in alt.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+    M = "refs/heads/main"
+    if lauf(M, "signier", dict(jobs_kurz, signatur="success")) != 0:
+        fehler.append("Ergebnis: Signier-Commit auf main mit grüner Signatur ist nicht grün")
+    if lauf(M, "signier", jobs_kurz) == 0:
+        fehler.append("Ergebnis: Signier-Commit ohne Job «Signatur» ist grün")
+    if lauf(M, "geprueft", jobs_kurz) != 0:
+        fehler.append("Ergebnis: schon geprüfter Commit auf main ist nicht grün")
+    if lauf(M, "thema", jobs_kurz) == 0 or lauf(M, "", jobs_kurz) == 0:
+        fehler.append("Ergebnis: übersprungene Teile auf main ohne Veröffentlichung sind grün")
+    voll = {j: "success" for j in JOB_EINHEIT if j != "signatur"}
+    if lauf(M, "voll", dict(voll, signatur="skipped"), True) != 0 or lauf(M, "voll", dict(voll, export="skipped"), True) == 0:
+        fehler.append("Ergebnis: voller Lauf auf main falsch beurteilt")
+    if lauf(M, "geprueft", dict(jobs_kurz, moveeye="failure")) == 0:
+        fehler.append("Ergebnis: rote Grundprüfung auf main ist grün")
+    return fehler
 
 
 def zeiten():
@@ -586,7 +735,9 @@ GD_ZIEL_S = 600               # Godot package: ~10 min of tests
 GD_JOB_S = 25                 # part of a measured «gd» time that is the job itself (start, cache, import) - once per package
 GD_STANDARD_S = 120
 WEB_STANDARD_S = 120
-RUEST_MIN = {"basis": 1.5, "web": 3.0, "gd": 1.0, "simlive": 3.0}   # setup of a job (pip, Chromium, ffmpeg, Godot) in minutes
+# setup of a job (checkout, pip, Chromium, ffmpeg, Godot) in minutes - measured 13.12.2026 in 3 full runs (web 1.15, basis 1.05;
+# before: web 3.0, basis 1.5 - from the time before the caches)
+RUEST_MIN = {"basis": 1.1, "web": 1.2, "gd": 1.0, "simlive": 2.5}
 JOB_START_MIN = 0.5           # a runner is given to a job (not in the measured job times) - every job, also in a package
 JOB_MIN = {"auswahl": 0.7, "sim-liste": 0.4, "sim-texte": 0.5, "hp": 5.0, "usb": 6.0, "pidienst": 8.0, "export": 15.0}
 WEB_ALT = ["kern", "kern-2", "rechte", "live", "daten"]   # the web groups before 06.12.2026 (for the comparison)
@@ -837,6 +988,47 @@ def selbsttest():
     t("gebaute Datei allein", E("webcam_bewegung_4_44_0.py", "moveeye_daten_4_44_0.zip", "LANDKARTE.md"), **keins)
     t("Basis-Test allein", E("werkzeuge/sigterm_test.py"), **keins)
     t("CLAUDE.md", E("CLAUDE.md"), **keins)
+    # main after a release (Besitzer 13.12.2026): signing commit / already green commit = basic checks only; else everything
+    M = "refs/heads/main"
+    for art in MAIN_KURZ:
+        e = entscheiden(M, "push", False, None, "", "[voll] Sim 9.9.9", art, "Test")
+        t("main " + art, e, **keins)
+        if e["art"] != art or not all("Nachtlauf" in v for v in e["grund"].values()):
+            f.append("main %s: Art %s / Grund %s" % (art, e["art"], e["grund"]))
+        t("main %s im Nachtlauf" % art, entscheiden(M, "schedule", False, None, "", "", art), **alle)
+        t("main %s von Hand" % art, entscheiden(M, "workflow_dispatch", False, None, "", "", art), **alle)
+        t("main %s nicht auf main" % art, entscheiden(R, "push", False, None, "", "", art), **alle)
+    t("main unbekannte Art", entscheiden(M, "push", False, None, "", "", "voll"), **alle)
+    if entscheiden(M)["art"] != "voll" or E("quelle/560_uebersetzungen_de.py")["art"] != "thema" or \
+            entscheiden(I, "push", False, [], "https://x")["art"] != "doppelt":
+        f.append("Art: main / Thema / doppelt falsch")
+    # signing commit = by the FILE LIST of the commit (exactly one parent, only SIGNIER_DATEIEN, only modified)
+    P1 = [{"sha": "a" * 40}]
+    sig = lambda *n, **k: {"parents": k.get("eltern", P1), "files": [dict({"filename": x, "status": "modified"}, **k.get("extra", {}))
+                                                                       for x in n]}
+    if ist_signier_commit(sig("versions.json")) != "a" * 40 or ist_signier_commit(sig("versions.json", "simulator3d/version.json")) != "a" * 40:
+        f.append("Signier-Commit nicht erkannt")
+    for was, c in (("andere Datei", sig("versions.json", "quelle/010_grundlagen.py")), ("keine Datei", sig()),
+                   ("zwei Eltern", sig("versions.json", eltern=P1 * 2)), ("ohne Eltern", sig("versions.json", eltern=[])),
+                   ("neu angelegt", sig("versions.json", extra={"status": "added"})),
+                   ("umbenannt", sig("versions.json", extra={"status": "renamed", "previous_filename": "x.json"})),
+                   ("Liste abgeschnitten", sig(*(["versions.json"] * 300))), ("keine Antwort", None), ("ohne Liste", {"parents": P1})):
+        if ist_signier_commit(c):
+            f.append("Signier-Commit falsch erkannt: " + was)
+    ok_run = {"id": 5, "head_sha": "b" * 40, "status": "completed", "conclusion": "success", "event": "push", "html_url": "u"}
+    if gruener_lauf([ok_run], "b" * 40) != "u" or gruener_lauf([ok_run], "c" * 40) or gruener_lauf([ok_run], "b" * 40, 5) or \
+            gruener_lauf([dict(ok_run, conclusion="failure")], "b" * 40) or gruener_lauf([dict(ok_run, status="in_progress")], "b" * 40) \
+            or gruener_lauf([dict(ok_run, event="schedule")], "b" * 40) or not gruener_lauf([dict(ok_run, event="workflow_dispatch")], "b" * 40):
+        f.append("gruener_lauf falsch")
+    try:                                                     # one list of signing files for release.py, release_pruefen.py and here
+        import release
+        import release_pruefen
+        if set(SIGNIER_DATEIEN) != set().union(*release.SIGNIER_DATEIEN.values()) or set(SIGNIER_DATEIEN) != set(release_pruefen.SIGNIER_DATEIEN):
+            f.append("SIGNIER_DATEIEN: ci_auswahl / release.py / release_pruefen.py nicht gleich")
+    except ImportError:
+        pass
+    # the gate: on main a reduced run is green only for «signier» / «geprueft» (and the job «Signatur» must be green for «signier»)
+    f += ergebnis_selbsttest()
     # themes
     e = E("quelle/560_uebersetzungen_de.py", "webcam_bewegung_4_44_0.py", "moveeye_daten_4_44_0.zip", "LANDKARTE.md")
     t("Text in einem Teil", e, web=True, spiele=False, sim=False, simlive=False, hp=False, usb=False, pidienst=False)

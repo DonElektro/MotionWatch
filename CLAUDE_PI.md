@@ -72,8 +72,9 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
 
 - Nie signieren (`--signieren`, `--nur-signieren`), nie einen Schlüssel suchen, lesen oder in Dateien schreiben.
 - Nie veröffentlichen: `werkzeuge/release.py` (der einzige Weg zu einem Release) startet nur der Integrator.
-- Nie «[voll]» in eine Commit-Nachricht: das volle CI startet nur der Integrator (erst wenn der Vorgänger veröffentlicht ist,
-  höchstens 2 volle Läufe gleichzeitig – CLAUDE.md «Die wichtigsten Regeln»).
+- Nie «[voll]» in eine Commit-Nachricht: das volle CI startet nur der Integrator (nur vor MoveEye-Releases, erst wenn der
+  Vorgänger veröffentlicht ist, höchstens 2 volle Läufe gleichzeitig – CLAUDE.md «Die wichtigsten Regeln»; Sim / Gehäuse /
+  Werkzeuge / Texte genügt das CI nach Thema, auf main nach einem Release nur Grundprüfungen + Signatur, 13.12.2026).
 - Nie `git push`, nie auf main committen, nie `git stash`, `git reset --hard`, `git clean`; nichts ausserhalb der Kopie löschen.
 - Keine Passwörter, Schlüssel, ntfy-Themen, Kontaktdaten oder echten Fotos in Dateien, Protokolle oder den Bericht.
 - Nichts installieren (`sudo`, `apt`, `pip install`), nichts aus dem Internet laden.
