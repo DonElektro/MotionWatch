@@ -276,7 +276,11 @@ def ams_zuordnung(text, filamente):
 
 
 def _dateiname(name):
-    s = "".join(c if c.isalnum() or c in "-_" else "_" for c in (name or "druck"))
+    """nur ASCII für die Speicherkarte des Druckers (ä -> ae …)"""
+    name = name or "druck"
+    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("Ä", "Ae"), ("Ö", "Oe"), ("Ü", "Ue"), ("é", "e"), ("è", "e"), ("à", "a")):
+        name = name.replace(a, b)
+    s = "".join(c if (c.isascii() and c.isalnum()) or c in "-_" else "_" for c in name)
     return (s.strip("_") or "druck")[:60]
 
 

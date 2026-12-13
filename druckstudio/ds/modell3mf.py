@@ -57,25 +57,98 @@ def stl_lesen(daten):
     return punkte, dreiecke
 
 
+NS_PROD = "http://schemas.microsoft.com/3dmanufacturing/production/2015/06"
+EINHEIT = {"micron": 0.001, "millimeter": 1.0, "centimeter": 10.0, "meter": 1000.0, "inch": 25.4, "foot": 304.8}
+
+
+def _matrix(text):
+    """3MF-Transform «m00 m01 m02 m10 m11 m12 m20 m21 m22 m30 m31 m32» -> 12 Zahlen (fehlt = Einheitsmatrix)"""
+    if not text:
+        return (1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+    w = [float(x) for x in text.split()]
+    return tuple(w) if len(w) == 12 else (1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+
+def _mal(a, b):
+    """erst a, dann b (Zeilenvektor-Schreibweise des 3MF: p' = p · a · b)"""
+    A = [list(a[0:3]) + [0], list(a[3:6]) + [0], list(a[6:9]) + [0], list(a[9:12]) + [1]]
+    B = [list(b[0:3]) + [0], list(b[3:6]) + [0], list(b[6:9]) + [0], list(b[9:12]) + [1]]
+    C = [[sum(A[i][k] * B[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+    return tuple(C[0][:3] + C[1][:3] + C[2][:3] + C[3][:3])
+
+
+def _anwenden(m, punkte):
+    return [(x * m[0] + y * m[3] + z * m[6] + m[9], x * m[1] + y * m[4] + z * m[7] + m[10],
+             x * m[2] + y * m[5] + z * m[8] + m[11]) for x, y, z in punkte]
+
+
 def netze_aus_3mf(daten):
-    """einfache 3MF (ohne Bambu-Einstellungen) -> Liste von Netzen (Objekte mit <mesh>, Lage/Bauteile werden nicht übernommen)"""
-    netze = []
+    """3MF -> Liste von Netzen, je Teil auf der Platte (Build-Item) eines, MIT Drehung/Lage aus dem 3MF (Bauteile und
+    Dateien der Production-Erweiterung, z. B. 3D/Objects/object_1.model bei Bambu-Projekten) - die Druckausrichtung bleibt."""
     with zipfile.ZipFile(io.BytesIO(daten)) as z:
-        for name in z.namelist():
-            if not name.lower().endswith(".model"):
-                continue
-            root = ET.fromstring(z.read(name))
-            for obj in root.iter("{%s}object" % NS_3MF):
-                mesh = obj.find("{%s}mesh" % NS_3MF)
-                if mesh is None:
-                    continue
-                pk = [(float(v.get("x")), float(v.get("y")), float(v.get("z"))) for v in mesh.iter("{%s}vertex" % NS_3MF)]
+        namen = set(z.namelist())
+        dateien = {}
+
+        def datei(pfad):
+            pfad = pfad.lstrip("/")
+            if pfad not in dateien:
+                if pfad not in namen:
+                    raise ModellFehler("3MF: %s fehlt" % pfad)
+                root = ET.fromstring(z.read(pfad))
+                faktor = EINHEIT.get(root.get("unit") or "millimeter", 1.0)
+                objekte = {}
+                for o in root.iter("{%s}object" % NS_3MF):
+                    objekte[o.get("id")] = o
+                dateien[pfad] = (root, objekte, faktor)
+            return dateien[pfad]
+
+        def objekt_netz(pfad, oid, m, tiefe=0):
+            if tiefe > 8:
+                raise ModellFehler("3MF: Bauteile zu tief verschachtelt")
+            root, objekte, faktor = datei(pfad)
+            o = objekte.get(oid)
+            if o is None:
+                raise ModellFehler("3MF: Objekt %s fehlt in %s" % (oid, pfad))
+            pk, tr = [], []
+            mesh = o.find("{%s}mesh" % NS_3MF)
+            if mesh is not None:
+                p0 = [(float(v.get("x")) * faktor, float(v.get("y")) * faktor, float(v.get("z")) * faktor)
+                      for v in mesh.iter("{%s}vertex" % NS_3MF)]
+                pk = _anwenden(m, p0)
                 tr = [(int(t.get("v1")), int(t.get("v2")), int(t.get("v3"))) for t in mesh.iter("{%s}triangle" % NS_3MF)]
-                if pk and tr:
-                    netze.append((pk, tr))
+            comps = o.find("{%s}components" % NS_3MF)
+            if comps is not None:
+                for c in comps.findall("{%s}component" % NS_3MF):
+                    ziel = c.get("{%s}path" % NS_PROD) or pfad
+                    cpk, ctr = objekt_netz(ziel, c.get("objectid"), _mal(_matrix(c.get("transform")), m), tiefe + 1)
+                    tr += [(a + len(pk), b + len(pk), c_ + len(pk)) for a, b, c_ in ctr]
+                    pk += cpk
+            return pk, tr
+
+        haupt = "3D/3dmodel.model"
+        if haupt not in namen:
+            kand = [n for n in namen if n.lower().endswith(".model")]
+            if not kand:
+                raise ModellFehler("3MF ohne Modell")
+            haupt = sorted(kand)[0]
+        root, _o, _f = datei(haupt)
+        netze = []
+        build = root.find("{%s}build" % NS_3MF)
+        for it in (build.findall("{%s}item" % NS_3MF) if build is not None else []):
+            if it.get("printable") == "0":
+                continue
+            pk, tr = objekt_netz(it.get("{%s}path" % NS_PROD) or haupt, it.get("objectid"), _matrix(it.get("transform")))
+            if pk and tr:
+                netze.append((pk, tr))
     if not netze:
-        raise ModellFehler("3MF ohne Netz (keine Objekte mit Dreiecken)")
+        raise ModellFehler("3MF ohne Netz (keine Teile mit Dreiecken)")
     return netze
+
+
+def netz_masse(punkte):
+    """Grundfläche (Breite x, Tiefe y) und Höhe in mm"""
+    xs, ys, zs = [p[0] for p in punkte], [p[1] for p in punkte], [p[2] for p in punkte]
+    return max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs)
 
 
 def ist_bambu_projekt(daten):
@@ -112,9 +185,24 @@ def vorlage_lesen(pfad):
     return daten
 
 
+H2D_BETT = (25.0, 0.0, 325.0, 320.0)        # Fallback ohne Vorlage: Bereich für beide Düsen, 300 x 320 mm (Datenblatt H2D)
+H2D_HOEHE = 325.0
+
+
+def _rechteck(poly):
+    """«0x0,350x0,…» oder ["0x0", …] -> (x0, y0, x1, y1)"""
+    if isinstance(poly, str):
+        poly = poly.split(",")
+    pts = [tuple(float(x) for x in str(s).strip().split("x")) for s in poly if str(s).strip()]
+    return (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)) if pts else None
+
+
 def vorlage_info(daten):
-    """Drucker, Düsen, Bettgrösse und Filamente aus der Vorlage (für die Anzeige und die Mitte des Betts)"""
-    info = {"drucker": "", "duesen": 0, "filamente": [], "bett": (256.0, 256.0), "objekte": 0}
+    """Drucker, Düsen, Druckbereich und Filamente aus der Vorlage.
+    bereich = Druckbereich für BEIDE Düsen (Schnitt von «extruder_printable_area», beim H2D 300 x 320 mm),
+    ganz = ganzer «printable_area», sperren = «bed_exclude_area» (als Rechtecke), hoehe = «printable_height»."""
+    info = {"drucker": "", "duesen": 0, "filamente": [], "bett": (H2D_BETT[2], H2D_BETT[3]), "objekte": 0,
+            "bereich": H2D_BETT, "ganz": H2D_BETT, "sperren": [], "hoehe": H2D_HOEHE, "bett_quelle": "Standard H2D"}
     with zipfile.ZipFile(io.BytesIO(daten)) as z:
         if "Metadata/project_settings.config" in z.namelist():
             try:
@@ -127,14 +215,74 @@ def vorlage_info(daten):
             fil = ps.get("filament_settings_id") or []
             info["filamente"] = fil if isinstance(fil, list) else [fil]
             try:
-                pts = [tuple(float(x) for x in s.split("x")) for s in ps.get("printable_area") or []]
-                if pts:
-                    info["bett"] = (max(p[0] for p in pts), max(p[1] for p in pts))
-            except ValueError:
+                r = _rechteck(ps.get("printable_area") or [])
+                if r:
+                    info["ganz"] = info["bereich"] = r
+                    info["bett"] = (r[2], r[3])
+                    info["bett_quelle"] = "Vorlage"
+                ex = ps.get("extruder_printable_area")
+                if isinstance(ex, list) and ex and r:
+                    for e in ex:
+                        er = _rechteck(e)
+                        if er:
+                            b = info["bereich"]
+                            info["bereich"] = (max(b[0], er[0]), max(b[1], er[1]), min(b[2], er[2]), min(b[3], er[3]))
+                sp = ps.get("bed_exclude_area")
+                if sp:
+                    polys = sp if isinstance(sp, list) and sp and "," in str(sp[0]) else [sp]
+                    info["sperren"] = [x for x in (_rechteck(p) for p in polys) if x and x[2] > x[0] and x[3] > x[1]]
+                h = ps.get("printable_height")
+                if h not in (None, ""):
+                    info["hoehe"] = float(h[0] if isinstance(h, list) else h)
+            except (ValueError, TypeError, IndexError):
                 pass
         modell = z.read("3D/3dmodel.model").decode("utf-8")
         info["objekte"] = len(re.findall(r"<item\b", modell))
     return info
+
+
+def platte_einsetzen(vorlage, netze, platzierungen):
+    """setzt Netze an feste Orte in die Vorlage -> neue 3MF (bytes).
+    netze: [(punkte, dreiecke, name)]; platzierungen: [{"netz": i, "x": Mitte x, "y": Mitte y, "gedreht": bool}]
+    (gedreht = 90° um die Hochachse: die Druckausrichtung bleibt)."""
+    zin = zipfile.ZipFile(io.BytesIO(vorlage))
+    modell = zin.read("3D/3dmodel.model").decode("utf-8")
+    ids = [int(x) for x in re.findall(r'<object\b[^>]*\bid="(\d+)"', modell)]
+    for n in zin.namelist():
+        if n.startswith("3D/Objects/") and n.endswith(".model"):
+            ids += [int(x) for x in re.findall(r'<object\b[^>]*\bid="(\d+)"', zin.read(n).decode("utf-8", "ignore"))]
+    nid = max(ids + [0]) + 1
+    gebraucht = sorted({p["netz"] for p in platzierungen})
+    oid = {}
+    objekte, settings, items = [], [], []
+    for k, i in enumerate(gebraucht):
+        pk, tr, name = netze[i]
+        pk, _g = _auf_boden(pk)
+        oid[i] = nid + k
+        objekte.append('<object id="%d" type="model">%s</object>' % (oid[i], _netz_xml(pk, tr)))
+        settings.append('<object id="%d"><metadata key="name" value="%s"/><metadata key="extruder" value="1"/>'
+                        '<part id="1" subtype="normal_part"><metadata key="name" value="%s"/></part></object>'
+                        % (oid[i], _xml_text(name), _xml_text(name)))
+    for p in platzierungen:
+        rot = "0 1 0 -1 0 0 0 0 1" if p.get("gedreht") else "1 0 0 0 1 0 0 0 1"
+        items.append('<item objectid="%d" transform="%s %.3f %.3f 0" printable="1"/>' % (oid[p["netz"]], rot, p["x"], p["y"]))
+    modell = _einfuegen(modell, "resources", "".join(objekte))
+    modell = _einfuegen(modell, "build", "".join(items))
+    aus = io.BytesIO()
+    with zipfile.ZipFile(aus, "w", zipfile.ZIP_DEFLATED) as zout:
+        for it in zin.infolist():
+            d = zin.read(it.filename)
+            if it.filename == "3D/3dmodel.model":
+                d = modell.encode("utf-8")
+            elif it.filename == "Metadata/model_settings.config":
+                d = _settings_einfuegen(d.decode("utf-8"), "".join(settings)).encode("utf-8")
+            elif re.fullmatch(r"Metadata/(plate_\d+\.(gcode|png|json)|slice_info\.config|.*\.md5)", it.filename):
+                continue
+            zout.writestr(it, d)
+        if "Metadata/model_settings.config" not in zin.namelist():
+            zout.writestr("Metadata/model_settings.config",
+                          '<?xml version="1.0" encoding="UTF-8"?>\n<config>%s</config>\n' % "".join(settings))
+    return aus.getvalue()
 
 
 def modell_einsetzen(vorlage, netze, menge=1, name="Modell"):

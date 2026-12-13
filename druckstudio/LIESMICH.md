@@ -1,4 +1,4 @@
-# DruckStudio 0.1
+# DruckStudio 0.2
 
 3D-Modelle (STL / 3MF) slicen und auf dem **Bambu Lab H2D** drucken – nur auf dem Laptop (Windows), ohne Raspberry Pi.
 Eigenständiges Teilprojekt: gehört **nicht** zu MoveEye und wird nicht in die MoveEye-Datei gebaut.
@@ -9,7 +9,7 @@ deinen Klick.
 
 ## 1. Installation (Windows)
 
-- **Einfach:** `DruckStudio.exe` aus dem GitHub-Release `druckstudio-0.1.0` laden und starten (Windows fragt beim ersten
+- **Einfach:** `DruckStudio.exe` aus dem neuesten GitHub-Release `druckstudio-X.Y.Z` laden und starten (Windows fragt beim ersten
   Start eventuell nach – «Weitere Informationen → Trotzdem ausführen»).
 - **Mit Python** (3.11 oder neuer): Ordner `druckstudio` kopieren, dann `python druckstudio.py`.
   Optional für das Symbol in der Taskleiste: `pip install pystray pillow`.
@@ -54,6 +54,22 @@ kann auch direkt hochgeladen werden: dann gelten dessen eigene Einstellungen (Ha
 5. **Drucker:** Zustand, Prozent, Schicht, Restzeit, Fehler – mit **Pause**, **Weiter**, **Abbrechen**.
 
 Jede Seite hat oben rechts ein **×** zum Schliessen.
+
+### Platte zusammenstellen (ab 0.2)
+
+1. Oben **Platte zusammenstellen** → mehrere STL / 3MF wählen oder hineinziehen, **Menge je Teil** eintragen →
+   «Auf Platte verteilen». (Die Werkstatt kann ebenfalls eine ganze Teileliste schicken, siehe `WERKSTATT.md`.)
+2. DruckStudio verteilt die Teile nach ihrer **Grundfläche** auf das H2D-Bett: Masse aus der Vorlage (Standard: der
+   Bereich, den **beide Düsen** erreichen, 300 × 320 mm; «Ganzes Bett nutzen» unter Erweitert = 350 mm), **Rand** und
+   **Abstand** je 5 mm (einstellbar), Sperrflächen des Druckerprofils bleiben frei. Teile bleiben in ihrer
+   **Druckausrichtung** (wie in der STL / im 3MF), nur eine Drehung um 90° flach auf der Platte ist erlaubt (↻).
+3. **Draufsicht** prüfen. Passt nicht alles, gibt es **weitere Platten** (Knöpfe «Platte 1 / 2 …»); Teile, die grösser als
+   das Bett sind, werden rot gemeldet und weggelassen. Mengen ändern, Teile dazu (＋) oder weg (✕) – die Platte wird neu verteilt.
+4. **Slicen** slict jede Platte einzeln; danach hat jede Platte ihre Vorschau und ihren Knopf **🖨 Platte N drucken …**.
+   Platte 2 erst drucken, wenn Platte 1 fertig und abgeräumt ist.
+
+Hinweis: verteilt wird nach dem umschliessenden Rechteck (einfach und sicher, aber nicht so dicht wie Bambu Studio).
+Unter Erweitert kann «Bambu Studio ordnet jede Platte neu an» gewählt werden (dann weicht die Lage von der Vorschau ab).
 
 ## 5. Sicherheit
 

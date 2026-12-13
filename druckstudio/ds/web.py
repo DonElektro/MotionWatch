@@ -83,9 +83,11 @@ def handler_fuer(app):
                 m = re.fullmatch(r"/api/auftrag/([\w\-]+)", p)
                 if m:
                     return self._ok(auftrag=app.auftraege.laden(m.group(1)))
-                m = re.fullmatch(r"/api/auftrag/([\w\-]+)/bild\.png", p)
+                m = re.fullmatch(r"/api/auftrag/([\w\-]+)/bild(?:_(\d+))?\.png", p)
                 if m:
-                    pf = app.auftraege._pfad(m.group(1), "bild.png")
+                    pf = app.auftraege._pfad(m.group(1), "bild_%d.png" % int(m.group(2) or 1))
+                    if not os.path.isfile(pf):
+                        pf = app.auftraege._pfad(m.group(1), "bild.png")
                     if not os.path.isfile(pf):
                         return self._fehler(404, "kein Bild")
                     with open(pf, "rb") as f:
@@ -129,14 +131,24 @@ def handler_fuer(app):
                     if d.get("oeffnen", True) and app.browser:
                         threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
                     return self._ok(id=a["id"], url=url, auftrag=a)
-                m = re.fullmatch(r"/api/auftrag/([\w\-]+)/(slicen|drucken|einstellen|loeschen)", p)
+                m = re.fullmatch(r"/api/auftrag/([\w\-]+)/teil", p)
+                if m:                                              # Teil dazu (Platte zusammenstellen), Datei roh im Körper
+                    q = parse_qs(u.query)
+                    a = app.auftraege.teil_dazu(m.group(1), unquote(q.get("datei", ["teil.stl"])[0]), self._koerper(),
+                                                q.get("menge", ["1"])[0], q.get("name", [None])[0])
+                    return self._ok(auftrag=a)
+                m = re.fullmatch(r"/api/auftrag/([\w\-]+)/(slicen|drucken|einstellen|loeschen|teil_weg|verteilen)", p)
                 if m:
                     aid, was = m.groups()
                     d = self._json()
+                    if was == "teil_weg":
+                        return self._ok(auftrag=app.auftraege.teil_weg(aid, d.get("nr")))
+                    if was == "verteilen":
+                        return self._ok(auftrag=app.auftraege.einstellen(aid, {"verteilen": True}))
                     if was == "slicen":
                         app.auftraege.slicen_starten(aid)
                     elif was == "drucken":
-                        app.auftraege.drucken(aid, d.get("bestaetigt"))
+                        app.auftraege.drucken(aid, d.get("bestaetigt"), d.get("platte", 1))
                     elif was == "einstellen":
                         app.auftraege.einstellen(aid, d)
                     else:
@@ -196,7 +208,7 @@ img.vorschau{max-width:260px;border-radius:8px;border:1px solid var(--l);backgro
 dialog{border:1px solid var(--l);border-radius:12px;background:var(--k);color:var(--t);max-width:420px}
 </style></head><body>
 <header><b>🖨 DruckStudio</b><span class="klein">{{VERSION}}</span>
-<nav><button onclick="geh('')">Aufträge</button><button onclick="geh('drucker')">Drucker</button><button onclick="geh('einstellungen')">Einstellungen</button></nav></header>
+<nav><button onclick="geh('')">Aufträge</button><button onclick="geh('zusammenstellen')">Platte zusammenstellen</button><button onclick="geh('drucker')">Drucker</button><button onclick="geh('einstellungen')">Einstellungen</button></nav></header>
 <main id="m"></main>
 <dialog id="dlg"><p id="dlgText"></p><div class="zeile" style="justify-content:flex-end"><button onclick="dlgAntwort(false)">Abbrechen</button><button class="haupt" id="dlgJa" onclick="dlgAntwort(true)">Ja, drucken</button></div></dialog>
 <script>
@@ -218,8 +230,8 @@ async function seiteListe(){
  M.innerHTML=`<div class="karte"><h2>Neues Modell</h2>
  <div class="ab" id="ab">STL oder 3MF hierher ziehen oder <u>Datei wählen</u><input type="file" id="datei" accept=".stl,.3mf" hidden></div>
  <div class="zeile" style="margin-top:8px"><label style="margin:0">Menge</label><input type="number" id="menge" value="1" min="1" max="50" style="width:90px;flex:none"></div>
- <p class="klein" id="abInfo"></p></div>
- <div class="karte"><h2>Aufträge</h2>${j.auftraege.length?`<table class="liste">${j.auftraege.map(a=>`<tr onclick="geh('auftrag=${a.id}')"><td><b>${esc(a.name)}</b><br><span class="klein">${esc(a.datei)} · ${a.menge}× · ${esc(a.herkunft)}</span></td><td class="${a.status=="bereit"?"gruen":a.status=="gesperrt"||a.status=="fehler"?"rot":""}">${esc(STATUS[a.status]||a.status)}</td></tr>`).join("")}</table>`:'<p class="klein">Noch keine Aufträge.</p>'}</div>`;
+ <p class="klein" id="abInfo"></p><p class="klein">Mehrere Teile auf eine Platte: <a href="#zusammenstellen">Platte zusammenstellen</a></p></div>
+ <div class="karte"><h2>Aufträge</h2>${j.auftraege.length?`<table class="liste">${j.auftraege.map(a=>`<tr onclick="geh('auftrag=${a.id}')"><td><b>${esc(a.name)}</b><br><span class="klein">${a.teile.length==1?esc(a.teile[0].datei)+" · "+a.teile[0].menge+"×":a.teile.length+" Teile, "+a.teile.reduce((s,t)=>s+t.menge,0)+" Stück"}${a.anordnung&&a.anordnung.platten.length>1?" · "+a.anordnung.platten.length+" Platten":""} · ${esc(a.herkunft)}</span></td><td class="${a.status=="bereit"?"gruen":a.status=="gesperrt"||a.status=="fehler"?"rot":""}">${esc(STATUS[a.status]||a.status)}</td></tr>`).join("")}</table>`:'<p class="klein">Noch keine Aufträge.</p>'}</div>`;
  const ab=$("#ab"),inp=$("#datei");ab.onclick=()=>inp.click();inp.onchange=()=>inp.files[0]&&hoch(inp.files[0]);
  ab.ondragover=e=>{e.preventDefault();ab.classList.add("ueber")};ab.ondragleave=()=>ab.classList.remove("ueber");
  ab.ondrop=e=>{e.preventDefault();ab.classList.remove("ueber");e.dataTransfer.files[0]&&hoch(e.dataTransfer.files[0])};
@@ -229,35 +241,85 @@ async function hoch(f){$("#abInfo").textContent="Lade hoch …";
   await api("/api/auftrag/"+j.auftrag.id+"/slicen",{});geh("auftrag="+j.auftrag.id)}
  catch(e){$("#abInfo").innerHTML='<span class="rot">'+esc(e.message)+'</span>'}}
 
-async function seiteAuftrag(id){
+const mm=v=>v==null?"–":(Math.round(v*10)/10)+"";
+function plattenSvg(an,nr){
+ const [x0,y0,x1,y1]=an.bereich,W=x1-x0,H=y1-y0,sk=Math.min(380/W,300/H),r=an.rand;
+ const X=x=>(x-x0)*sk,Y=y=>(y1-y)*sk;let s=`<svg width="${W*sk+2}" height="${H*sk+2}" viewBox="-1 -1 ${W*sk+2} ${H*sk+2}" style="background:var(--bg);border-radius:6px;max-width:100%">`;
+ s+=`<rect x="0" y="0" width="${W*sk}" height="${H*sk}" fill="none" stroke="var(--m)"/><rect x="${r*sk}" y="${r*sk}" width="${(W-2*r)*sk}" height="${(H-2*r)*sk}" fill="none" stroke="var(--l)" stroke-dasharray="4 3"/>`;
+ for(const q of an.sperren||[])s+=`<rect x="${X(q[0])}" y="${Y(q[3])}" width="${(q[2]-q[0])*sk}" height="${(q[3]-q[1])*sk}" fill="var(--r)" opacity=".25"><title>Sperrfläche</title></rect>`;
+ for(const t of an.platten[nr]||[]){const fx=X(t.x-t.b/2),fy=Y(t.y+t.t/2),fw=t.b*sk,fh=t.t*sk;
+  s+=`<g><title>${esc(t.name)} – ${mm(t.b)} × ${mm(t.t)} mm${t.gedreht?" (90° gedreht)":""}</title><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="2" fill="var(--a)" opacity=".75"/>`+
+   (fw>34&&fh>12?`<text x="${fx+fw/2}" y="${fy+fh/2+4}" font-size="${Math.min(11,fh*.6)}" text-anchor="middle" fill="#fff">${esc(t.name.slice(0,Math.floor(fw/6)))}${t.gedreht?" ↻":""}</text>`:"")+`</g>`}
+ return s+"</svg>"}
+
+async function seiteAuftrag(id,zeigePl){
  let a;try{a=(await api("/api/auftrag/"+id)).auftrag}catch(e){M.innerHTML=`<div class="karte">${ZU}<p class="rot">${esc(e.message)}</p></div>`;return}
- const p=a.info&&a.info.platten[0];
+ const an=a.anordnung,erg=a.ergebnisse||[],beschaeftigt=a.status=="slicen"||a.status=="senden";
+ const np=an?an.platten.length:0;let pl=Math.min(zeigePl||window._pl||0,Math.max(np-1,0));window._pl=pl;
+ const teile=a.teile.map(t=>`<tr><td><b>${esc(t.name)}</b><br><span class="klein">${esc(t.datei)}${t.projekt?" · Bambu-Projekt":""} · ${(t.stuecke||[]).map(s=>mm(s.b)+" × "+mm(s.t)+" × "+mm(s.h)+" mm").join(", ")}</span></td>
+  <td style="width:90px"><input type="number" min="1" max="50" value="${t.menge}" data-nr="${t.nr}" class="tm" ${beschaeftigt?"disabled":""}></td>
+  <td style="width:40px">${a.teile.length>1?`<button title="Teil entfernen" onclick="teilWeg('${a.id}',${t.nr})" ${beschaeftigt?"disabled":""}>✕</button>`:""}</td></tr>`).join("");
+ const ergPl=n=>erg.find(r=>r.platte==n);
+ const ergHtml=erg.map(r=>{const p=r.info||{};return `<div class="karte" style="margin:10px 0 0;padding:12px">
+  ${r.bild?`<img class="vorschau" style="max-width:160px" src="/api/auftrag/${a.id}/bild_${r.platte}.png?${a.status}${r.platte}" alt="Vorschau">`:""}
+  <b>Platte ${r.platte}</b> – <span class="${r.status=="gesperrt"?"rot":"gruen"}">${esc(STATUS[r.status]||r.status)}</span>
+  <div class="klein">Druckzeit <b>${zeit(p.zeit_s)}</b> · ${p.gewicht_g!=null?p.gewicht_g.toFixed(1)+" g":"–"} · ${(p.filamente||[]).map(f=>`<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${esc(f.farbe)};border:1px solid var(--l)"></span> ${esc(f.typ)} ${f.gramm!=null?f.gramm.toFixed(1)+" g":""}`).join(", ")}</div>
+  ${(p.warnungen||[]).length?`<div class="gelb klein">${p.warnungen.map(esc).join("<br>")}</div>`:""}
+  ${r.pruefung.length?`<div class="rot klein"><b>Gesperrt:</b> ${r.pruefung.map(esc).join("; ")}</div>`:""}
+  <div style="margin-top:8px;clear:both"><button class="haupt" onclick="drucken('${a.id}',${r.platte})" ${!beschaeftigt&&(r.status=="bereit"||r.status=="gesendet")&&!r.pruefung.length?"":"disabled"}>🖨 Platte ${r.platte} drucken …</button></div></div>`}).join("");
  M.innerHTML=`<div class="karte">${ZU}<h2>${esc(a.name)}</h2>
- ${a.bild?`<img class="vorschau" src="/api/auftrag/${a.id}/bild.png?${a.status}" alt="Vorschau">`:""}
- <p>Status: <b class="${a.status=="bereit"?"gruen":a.status=="gesperrt"||a.status=="fehler"?"rot":""}">${esc(STATUS[a.status]||a.status)}</b>${a.status=="senden"?" ("+(a.upload||0)+" %)":""}</p>
- <p class="klein">${esc(a.datei)} · ${a.typ=="projekt"?"Bambu-Projekt":a.typ.toUpperCase()} · Herkunft: ${esc(a.herkunft)}</p>
- <div class="zeile"><label style="margin:0">Menge</label><input type="number" id="menge" value="${a.menge}" min="1" max="50" style="width:90px;flex:none">
- ${a.typ=="projekt"?`<label style="margin:0 0 0 12px"><input type="checkbox" id="eigen" ${a.eigene_einstellungen?"checked":""}> Einstellungen des Projekts verwenden (ohne Vorlage)</label>`:""}</div>
- ${p?`<table style="margin-top:10px"><tr><td>Druckzeit</td><td><b>${zeit(p.zeit_s)}</b></td></tr><tr><td>Gewicht</td><td>${p.gewicht_g!=null?p.gewicht_g.toFixed(1)+" g":"–"}</td></tr>
- <tr><td>Filament</td><td>${(p.filamente||[]).map(f=>`<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${esc(f.farbe)};border:1px solid var(--l)"></span> ${esc(f.typ)} ${f.gramm!=null?f.gramm.toFixed(1)+" g":""}`).join("<br>")||"–"}</td></tr>
- ${(p.warnungen||[]).length?`<tr><td>Warnungen</td><td class="gelb">${p.warnungen.map(esc).join("<br>")}</td></tr>`:""}</table>`:""}
+ <p>Status: <b class="${a.status=="bereit"?"gruen":a.status=="gesperrt"||a.status=="fehler"?"rot":""}">${esc(STATUS[a.status]||a.status)}</b>${a.status=="senden"?" ("+(a.upload||0)+" %)":""} <span class="klein">· Herkunft: ${esc(a.herkunft)}</span></p>
+ <table>${teile}</table>
+ <div class="zeile" style="margin-top:8px;flex-wrap:wrap"><button onclick="$('#dazu').click()" ${beschaeftigt?"disabled":""}>＋ Teil hinzufügen</button><input type="file" id="dazu" accept=".stl,.3mf" multiple hidden>
+ ${a.teile.length==1&&a.teile[0].projekt?`<label style="margin:0"><input type="checkbox" id="eigen" ${a.eigene_einstellungen?"checked":""}> Einstellungen des Projekts verwenden (ohne Vorlage, ohne Verteilen)</label>`:""}</div>
+ ${an?`<h3 style="margin:16px 0 6px;font-size:16px">Platte – Draufsicht</h3>
+  ${np>1?`<div class="zeile" style="margin-bottom:6px">${an.platten.map((_,i)=>`<button onclick="seiteAuftrag('${a.id}',${i})" ${i==pl?'class="haupt"':""}>Platte ${i+1}</button>`).join("")}</div>`:""}
+  ${np?plattenSvg(an,pl):""}
+  <div class="klein">${esc(an.quelle)} · Rand ${an.rand} mm · Abstand ${an.abstand} mm · ↻ = 90° gedreht${np?` · Platte ${pl+1}: ${an.platten[pl].length} Teil(e)`:""}</div>
+  ${np>1?`<p class="gelb">Nicht alles passt auf eine Platte: <b>${np} Platten</b> – jede wird einzeln geslict und gedruckt.</p>`:""}
+  ${an.zu_gross.length?`<p class="rot">Zu gross für das Bett (wird weggelassen): ${[...new Set(an.zu_gross.map(z=>z.name+" ("+mm(z.b)+" × "+mm(z.t)+" × "+mm(z.h)+" mm)"))].map(esc).join(", ")}</p>`:""}`:""}
  ${(a.hinweise||[]).map(h=>`<p class="gelb klein">${esc(h)}</p>`).join("")}
- ${(a.pruefung||[]).length?`<p class="rot"><b>Druck gesperrt:</b><br>${a.pruefung.map(esc).join("<br>")}</p><p class="klein">Meist fehlt in der Vorlage die Filament-/Düsen-Zuordnung. Vorlage in Bambu Studio prüfen und neu speichern.</p>`:""}
  ${a.fehler&&!(a.pruefung||[]).length?`<pre class="rot" style="white-space:pre-wrap">${esc(a.fehler)}</pre>`:""}
+ ${(a.pruefung||[]).length?`<p class="klein">Meist fehlt in der Vorlage die Filament-/Düsen-Zuordnung. Vorlage in Bambu Studio prüfen und neu speichern.</p>`:""}
+ ${ergHtml}
  <div class="zeile" style="margin-top:12px;flex-wrap:wrap;clear:both">
-  <button onclick="slicen('${a.id}')" ${a.status=="slicen"||a.status=="senden"?"disabled":""}>${a.status=="neu"?"Slicen":"Neu slicen"}</button>
-  <button class="haupt" onclick="drucken('${a.id}')" ${a.status=="bereit"||a.status=="gesendet"?"":"disabled"}>🖨 Drucken …</button>
+  <button ${erg.length?"":'class="haupt"'} onclick="slicen('${a.id}')" ${beschaeftigt||(an&&!np)?"disabled":""}>${a.status=="neu"?"Slicen":"Neu slicen"}${np>1?" ("+np+" Platten)":""}</button>
+  ${an?`<button onclick="verteilen('${a.id}')" ${beschaeftigt?"disabled":""}>Neu verteilen</button>`:""}
   <button class="gefahr" style="margin-left:auto" onclick="weg('${a.id}')">Auftrag löschen</button></div></div>`;
- const neu=()=>api("/api/auftrag/"+a.id+"/einstellen",{menge:+$("#menge").value,eigene_einstellungen:$("#eigen")?$("#eigen").checked:undefined}).then(()=>seiteAuftrag(a.id)).catch(e=>alert(e.message));
- $("#menge").onchange=neu;if($("#eigen"))$("#eigen").onchange=neu;
- if(a.status=="slicen"||a.status=="senden")wieder(()=>seiteAuftrag(id),1500);
- if(a.status=="gesendet")wieder(()=>location.hash=="#auftrag="+id&&geh("drucker"),2500);
+ document.querySelectorAll(".tm").forEach(i=>i.onchange=()=>api("/api/auftrag/"+a.id+"/einstellen",{teile:{[i.dataset.nr]:+i.value}}).then(()=>seiteAuftrag(a.id)).catch(e=>alert(e.message)));
+ if($("#eigen"))$("#eigen").onchange=()=>api("/api/auftrag/"+a.id+"/einstellen",{eigene_einstellungen:$("#eigen").checked}).then(()=>seiteAuftrag(a.id)).catch(e=>alert(e.message));
+ $("#dazu").onchange=async()=>{try{for(const f of $("#dazu").files)await api("/api/auftrag/"+a.id+"/teil?datei="+encodeURIComponent(f.name),undefined,f)}catch(e){alert(e.message)}seiteAuftrag(a.id)};
+ if(beschaeftigt)wieder(()=>seiteAuftrag(id),1500);
+ if(a.status=="gesendet"&&a.gesendet_um&&Date.now()/1000-a.gesendet_um<5)wieder(()=>location.hash=="#auftrag="+id&&geh("drucker"),2500);
 }
 async function slicen(id){try{await api("/api/auftrag/"+id+"/slicen",{});seiteAuftrag(id)}catch(e){alert(e.message)}}
+async function verteilen(id){try{await api("/api/auftrag/"+id+"/verteilen",{});seiteAuftrag(id)}catch(e){alert(e.message)}}
+async function teilWeg(id,nr){if(!confirm("Teil aus dem Auftrag entfernen?"))return;try{await api("/api/auftrag/"+id+"/teil_weg",{nr});seiteAuftrag(id)}catch(e){alert(e.message)}}
 async function weg(id){if(!confirm("Auftrag löschen?"))return;await api("/api/auftrag/"+id+"/loeschen",{});geh("")}
-async function drucken(id){const a=(await api("/api/auftrag/"+id)).auftrag;const p=a.info&&a.info.platten[0];
- if(!await frage(`«${a.name}» jetzt auf dem H2D drucken? Druckzeit ${zeit(p&&p.zeit_s)}. Ist die Druckplatte leer und das richtige Filament geladen?`))return;
- try{await api("/api/auftrag/"+id+"/drucken",{bestaetigt:true});seiteAuftrag(id)}catch(e){alert(e.message)}}
+async function drucken(id,pl){const a=(await api("/api/auftrag/"+id)).auftrag;const r=(a.ergebnisse||[]).find(x=>x.platte==pl)||{};
+ if(!await frage(`«${a.name}»${a.ergebnisse.length>1?" – Platte "+pl:""} jetzt auf dem H2D drucken? Druckzeit ${zeit(r.info&&r.info.zeit_s)}. Ist die Druckplatte leer und das richtige Filament geladen?`))return;
+ try{await api("/api/auftrag/"+id+"/drucken",{bestaetigt:true,platte:pl});seiteAuftrag(id)}catch(e){alert(e.message)}}
+
+let ZS=[];
+function seiteZusammen(){
+ M.innerHTML=`<div class="karte">${ZU}<h2>Platte zusammenstellen</h2>
+ <p class="klein">Mehrere Teile (STL / 3MF) wählen, Menge je Teil angeben – DruckStudio verteilt sie auf das H2D-Bett (Teile bleiben in Druckausrichtung, 90° Drehung erlaubt). Passt nicht alles, kommt eine zweite Platte dazu.</p>
+ <div class="ab" id="ab">Teile hierher ziehen oder <u>Dateien wählen</u><input type="file" id="datei" accept=".stl,.3mf" multiple hidden></div>
+ <table id="zsl" style="margin-top:10px"></table>
+ <label>Name des Auftrags</label><input type="text" id="zsname" placeholder="z. B. Gehäuse v6 – alle Teile">
+ <div class="zeile" style="margin-top:12px"><button class="haupt" id="zsok" onclick="zusammenOk()">Auf Platte verteilen</button><span id="zsinfo" class="klein"></span></div></div>`;
+ const ab=$("#ab"),inp=$("#datei");ab.onclick=()=>inp.click();
+ const dazu=fs=>{for(const f of fs)if(/\.(stl|3mf)$/i.test(f.name))ZS.push({f,menge:1});zeigeZS()};
+ inp.onchange=()=>dazu(inp.files);ab.ondragover=e=>{e.preventDefault();ab.classList.add("ueber")};ab.ondragleave=()=>ab.classList.remove("ueber");
+ ab.ondrop=e=>{e.preventDefault();ab.classList.remove("ueber");dazu(e.dataTransfer.files)};zeigeZS();
+}
+function zeigeZS(){$("#zsl").innerHTML=ZS.map((z,i)=>`<tr><td>${esc(z.f.name)} <span class="klein">${Math.round(z.f.size/1024)} KB</span></td><td style="width:90px"><input type="number" min="1" max="50" value="${z.menge}" onchange="ZS[${i}].menge=+this.value"></td><td style="width:40px"><button onclick="ZS.splice(${i},1);zeigeZS()">✕</button></td></tr>`).join("")||'<tr><td class="klein">Noch keine Teile gewählt.</td></tr>';$("#zsok").disabled=!ZS.length}
+async function zusammenOk(){$("#zsok").disabled=true;$("#zsinfo").textContent="Lade hoch …";
+ try{const n=$("#zsname").value||(ZS.length>1?"Platte mit "+ZS.length+" Teilen":"");
+  const j=await api("/api/hochladen?datei="+encodeURIComponent(ZS[0].f.name)+"&menge="+ZS[0].menge+"&name="+encodeURIComponent(n),undefined,ZS[0].f);
+  for(const z of ZS.slice(1))await api("/api/auftrag/"+j.auftrag.id+"/teil?datei="+encodeURIComponent(z.f.name)+"&menge="+z.menge,undefined,z.f);
+  ZS=[];window._pl=0;geh("auftrag="+j.auftrag.id)}
+ catch(e){$("#zsinfo").innerHTML='<span class="rot">'+esc(e.message)+'</span>';$("#zsok").disabled=false}}
 
 async function seiteDrucker(){
  let d;try{d=(await api("/api/drucker?verbinden=1")).drucker}catch(e){d={fehler:e.message}}
@@ -288,6 +350,9 @@ async function seiteEinst(){
  <details style="margin-top:12px"><summary>Erweitert</summary>
  <label>Slicen</label><select id="e_strategie"><option value="einsetzen">Modell in die Vorlage setzen (empfohlen)</option><option value="zusammen">Vorlage + Modell gemeinsam an Bambu Studio</option></select>
  ${f("zusatz_argumente","Zusätzliche Bambu-Studio-Optionen (z. B. --uptodate)")}${f("slice_zeitlimit_s","Zeitlimit Slicen (Sekunden)","number")}
+ <label>Platte zusammenstellen: Verteilen</label><select id="e_anordnen"><option value="druckstudio">wie in der Vorschau (DruckStudio)</option><option value="bambu">Bambu Studio ordnet jede Platte neu an</option></select>
+ ${f("rand_mm","Rand zur Platte (mm)","number")}${f("abstand_mm","Abstand zwischen Teilen (mm)","number")}
+ <label><input type="checkbox" id="e_bett_ganz" ${e.bett_ganz?"checked":""}> Ganzes Bett nutzen (350 mm; sonst nur der Bereich, den beide Düsen erreichen: 300 mm)</label>
  <label><input type="checkbox" id="e_ams_verwenden" ${e.ams_verwenden?"checked":""}> AMS verwenden</label>
  ${f("ams_zuordnung","AMS-Zuordnung (leer = Filament 1, 2 … → Fach 0, 1 …; z. B. «0,1»)")}
  <label><input type="checkbox" id="e_bett_nivellieren" ${e.bett_nivellieren?"checked":""}> Bett nivellieren</label>
@@ -297,7 +362,7 @@ async function seiteEinst(){
  ${f("port","Port dieser Seite (nach Neustart)","number")}
  <label><input type="checkbox" id="e_zugangscode_loeschen"> Gespeicherten Zugangscode löschen</label></details>
  <div class="zeile" style="margin-top:14px"><button class="haupt" onclick="speichern()">Speichern</button><span id="eInfo" class="klein"></span></div></div>`;
- $("#e_strategie").value=e.strategie;
+ $("#e_strategie").value=e.strategie;$("#e_anordnen").value=e.anordnen;
 }
 async function suchen(){const j=await api("/api/bambu_suchen",{});if(j.pfad)$("#e_bambu_studio").value=j.pfad;else alert("Bambu Studio nicht gefunden – Pfad bitte eintragen.")}
 async function speichern(){const d={};document.querySelectorAll("[id^=e_]").forEach(i=>{d[i.id.slice(2)]=i.type=="checkbox"?i.checked:i.value});
@@ -305,7 +370,7 @@ async function speichern(){const d={};document.querySelectorAll("[id^=e_]").forE
  catch(e){$("#eInfo").innerHTML='<span class="rot">'+esc(e.message)+'</span>'}}
 
 function route(){clearTimeout(timer);const h=location.hash.slice(1);
- if(h.startsWith("auftrag="))seiteAuftrag(h.slice(8));else if(h=="drucker")seiteDrucker();else if(h=="einstellungen")seiteEinst();else seiteListe()}
+ if(h.startsWith("auftrag="))seiteAuftrag(h.slice(8));else if(h=="drucker")seiteDrucker();else if(h=="einstellungen")seiteEinst();else if(h=="zusammenstellen")seiteZusammen();else seiteListe()}
 window.onhashchange=route;route();
 </script></body></html>
 """

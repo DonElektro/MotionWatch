@@ -29,6 +29,7 @@ sys.path.insert(0, DS)
 sys.path.insert(0, HIER)
 
 from ds import modell3mf as m3  # noqa: E402
+from ds import platte as pl  # noqa: E402
 import fake_drucker  # noqa: E402
 
 CODE = "GEHEIM-7f3a-91xq"
@@ -45,8 +46,9 @@ def pruefe(bed, text):
 
 
 # ------------------------------------------------------------------------------------------------------- Testdateien
-def wuerfel_stl(binaer=True, a=10.0):
-    v = [(0, 0, 0), (a, 0, 0), (a, a, 0), (0, a, 0), (0, 0, a), (a, 0, a), (a, a, a), (0, a, a)]
+def wuerfel_stl(binaer=True, a=10.0, b=None, c=None):
+    b, c = b or a, c or a
+    v = [(0, 0, 0), (a, 0, 0), (a, b, 0), (0, b, 0), (0, 0, c), (a, 0, c), (a, b, c), (0, b, c)]
     f = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6),
          (3, 0, 4), (3, 4, 7)]
     if binaer:
@@ -123,8 +125,7 @@ def teil_einheiten():
     pruefe('key="extruder" value="1"' in ms and "W&#252;rfel" not in ms and "Würfel &lt;A&gt;" in ms,
            "model_settings: Extruder 1, Name sauber maskiert")
     pruefe(" 175.000 160.000 0" in modell or "160.000 0" in modell, "Teile in der Mitte des Betts")
-    m3.netze_aus_3mf(neu)
-    pruefe(len(m3.netze_aus_3mf(neu)) == 1, "Netz aus eigener 3MF wieder lesbar")
+    pruefe(len(m3.netze_aus_3mf(neu)) == 3, "eigene 3MF wieder lesbar: je Teil auf der Platte ein Netz")
     pruefe(m3.ist_bambu_projekt(v) and not m3.ist_bambu_projekt(b"xx"), "Bambu-Projekt erkannt")
     # G-Code-Prüfung
     pruefe(m3.gcode_pruefen(gcode_3mf(["M620 S0A", "T0", "T1", "T255", "T1000", "M621 S0A"]), "Metadata/plate_1.gcode", 2) == [],
@@ -139,6 +140,71 @@ def teil_einheiten():
     pruefe(m3.gcode_pruefen(gcode_3mf(["; T65535 nur Kommentar", "G1 X1 ; T65535"]), "Metadata/plate_1.gcode", 2) == [],
            "T65535 im Kommentar stört nicht")
     pruefe(m3.gcode_pruefen(gcode_3mf(["TIMELAPSE_START"]), "Metadata/plate_1.gcode", 2) == [], "Wort mit T am Anfang ist kein T-Befehl")
+
+
+def vorlage_h2d_echt():
+    """Vorlage mit Druckbereich je Düse und Sperrfläche wie im H2D-Profil"""
+    v = vorlage()
+    b = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(v)) as zin, zipfile.ZipFile(b, "w") as z:
+        for n in zin.namelist():
+            d = zin.read(n)
+            if n == "Metadata/project_settings.config":
+                ps = json.loads(d)
+                ps["extruder_printable_area"] = ["0x0,325x0,325x320,0x320", "25x0,350x0,350x320,25x320"]
+                ps["bed_exclude_area"] = ["0x0,18x0,18x28,0x28"]
+                ps["printable_height"] = "325"
+                d = json.dumps(ps)
+            z.writestr(n, d)
+    return b.getvalue()
+
+
+def teil_packung():
+    print("Platte zusammenstellen (Verteilen)")
+    info = m3.vorlage_info(vorlage_h2d_echt())
+    pruefe(info["bereich"] == (25.0, 0.0, 325.0, 320.0) and info["ganz"] == (0.0, 0.0, 350.0, 320.0) and info["hoehe"] == 325.0,
+           "H2D-Vorlage: Bereich beider Düsen 300 × 320, ganzes Bett 350 × 320, Höhe 325")
+    pruefe(info["sperren"] == [(0.0, 0.0, 18.0, 28.0)], "Sperrfläche aus bed_exclude_area")
+    info0 = m3.vorlage_info(vorlage())
+    pruefe(info0["bereich"] == (0.0, 0.0, 350.0, 320.0), "Vorlage ohne Düsen-Bereiche: ganzes Bett")
+    import random
+    rnd = random.Random(7)
+    st_ = [{"id": i, "name": "T%d" % i, "b": rnd.uniform(8, 110), "t": rnd.uniform(8, 90), "h": 20} for i in range(40)]
+    e = pl.verteilen(st_, (25, 0, 325, 320), 5, 5, sperren=[(0, 0, 40, 30)], hoehe_max=325)
+    n = sum(len(p) for p in e["platten"])
+    pruefe(n == 40 and not e["zu_gross"] and pl.pruefen(e) == [], "40 Teile: alle verteilt, im Rand, ohne Überlappung, Sperrfläche frei (%d Platten)" % len(e["platten"]))
+    flaeche = sum(s["b"] * s["t"] for s in st_)
+    pruefe(len(e["platten"]) <= int(flaeche / (290 * 310)) + 2, "Packung dicht genug (%d Platten für %.0f cm²)" % (len(e["platten"]), flaeche / 100))
+    e = pl.verteilen([{"id": 1, "name": "lang", "b": 305, "t": 40, "h": 10}], (25, 0, 325, 320), 5, 5)
+    pruefe(e["platten"] and e["platten"][0][0]["gedreht"] and e["platten"][0][0]["b"] == 40 and pl.pruefen(e) == [],
+           "zu breit, aber gedreht passend -> 90° gedreht")
+    e = pl.verteilen([{"id": 1, "name": "lang", "b": 305, "t": 40, "h": 10}], (25, 0, 325, 320), 5, 5, drehen=False)
+    pruefe(not e["platten"] and e["zu_gross"], "ohne Drehen: zu gross")
+    e = pl.verteilen([{"id": 1, "name": "riesig", "b": 330, "t": 330, "h": 10}, {"id": 2, "name": "hoch", "b": 20, "t": 20, "h": 400},
+                      {"id": 3, "name": "klein", "b": 20, "t": 20, "h": 10}], (25, 0, 325, 320), 5, 5, hoehe_max=325)
+    pruefe(sorted(z["name"] for z in e["zu_gross"]) == ["hoch", "riesig"] and len(e["platten"]) == 1, "zu gross / zu hoch -> gemeldet, Rest verteilt")
+    e = pl.verteilen([{"id": i, "name": "Deckel", "b": 200, "t": 150, "h": 10} for i in range(5)], (0, 0, 350, 320), 5, 5)
+    pruefe([len(p) for p in e["platten"]] == [2, 2, 1] and pl.pruefen(e) == [], "5 grosse Teile -> 3 Platten (2 + 2 + 1)")
+    # Drehung im 3MF bleibt (Druckausrichtung): Quader 10 × 20 × 30, im 3MF um X gekippt -> liegt 10 × 30, Höhe 20
+    quader = m3.platte_einsetzen(vorlage(), [m3.stl_lesen(wuerfel_stl(True, 10, 20, 30)) + ("Q",)], [{"netz": 0, "x": 100, "y": 100}])
+    b_ = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(quader)) as zin, zipfile.ZipFile(b_, "w") as z:
+        for nn in zin.namelist():
+            d = zin.read(nn)
+            if nn == "3D/3dmodel.model":
+                d = d.replace(b'transform="1 0 0 0 1 0 0 0 1 100.000 100.000 0"', b'transform="1 0 0 0 0 1 0 -1 0 100 100 0"')
+            z.writestr(nn, d)
+    nz = m3.netze_aus_3mf(b_.getvalue())
+    bb = m3.netz_masse(nz[0][0])
+    pruefe(len(nz) == 1 and [round(x) for x in bb] == [10, 30, 20], "3MF-Lage wird übernommen (gekippt: 10 × 30 × 20)")
+    gedreht = m3.platte_einsetzen(vorlage(), [m3.stl_lesen(wuerfel_stl(True, 10, 20, 30)) + ("Q",)],
+                                  [{"netz": 0, "x": 50, "y": 60, "gedreht": True}, {"netz": 0, "x": 150, "y": 60}])
+    with zipfile.ZipFile(io.BytesIO(gedreht)) as z:
+        mod = z.read("3D/3dmodel.model").decode()
+    pruefe('transform="0 1 0 -1 0 0 0 0 1 50.000 60.000 0"' in mod and mod.count("<object ") == 1 and mod.count("<item ") == 2,
+           "Platte in die Vorlage: 1 Objekt, 2 Teile, eines 90° gedreht")
+    bb = m3.netz_masse(m3.netze_aus_3mf(gedreht)[0][0])
+    pruefe([round(x) for x in bb] == [20, 10, 30], "gedrehtes Teil liegt quer (20 × 10), Höhe bleibt 30")
 
 
 # ------------------------------------------------------------------------------------------------------------- Kette
@@ -253,8 +319,8 @@ def teil_kette():
         pruefe(a["bild"] and st.get("/api/auftrag/%s/bild.png" % aid)[1][:4] == b"\x89PNG", "Vorschaubild aus dem 3MF")
         aufrufe = [json.loads(z) for z in open(os.path.join(tmp, "bambu.log"))]
         ar = aufrufe[-1]["argv"]
-        pruefe("--slice" in ar and ar[ar.index("--slice") + 1] == "0" and "--export-3mf" in ar and
-               ar[ar.index("--arrange") + 1] == "1", "CLI: --slice 0 --arrange 1 --export-3mf")
+        pruefe("--slice" in ar and ar[ar.index("--slice") + 1] == "0" and "--export-3mf" in ar and "--arrange" not in ar,
+               "CLI: --slice 0 --export-3mf, ohne --arrange (Verteilung von DruckStudio)")
         pruefe(aufrufe[-1]["items"] == 2 and aufrufe[-1]["eingaben"][0].endswith("eingabe.3mf"),
                "Vorlage + Modell als eine 3MF, Menge 2")
         # Drucken
@@ -263,7 +329,7 @@ def teil_kette():
         c, j = st.post("/api/auftrag/" + aid + "/drucken", {"bestaetigt": True})
         a = st.warten(aid, ("gesendet",), 20)
         pruefe(a["status"] == "gesendet", "Drucken -> gesendet (%s)" % (a.get("fehler") or a["status"]))
-        ergebnis = open(os.path.join(st.daten, "auftraege", aid, "slicer", "ergebnis.gcode.3mf"), "rb").read()
+        ergebnis = open(os.path.join(st.daten, "auftraege", aid, "slicer", "platte_1", "ergebnis.gcode.3mf"), "rb").read()
         pruefe(fd.dateien.get("Halter_Kamera.gcode.3mf") == ergebnis, "FTPS (implizites TLS): Datei unverändert hochgeladen")
         pf = fd.befehle_mit("project_file")
         pf = pf[-1] if pf else {}
@@ -308,30 +374,82 @@ def teil_kette():
         # eigenes Bambu-Projekt, Strategie «zusammen», Hochladen
         open(modus, "w").write("ok")
         c, j = st.post("/api/hochladen?datei=Projekt.3mf&menge=1", roh=vorlage(True))
-        pruefe(c == 200 and j["auftrag"]["typ"] == "projekt" and j["auftrag"]["eigene_einstellungen"], "Hochladen: Bambu-Projekt erkannt")
+        pruefe(c == 200 and j["auftrag"]["teile"][0]["projekt"] and j["auftrag"]["eigene_einstellungen"], "Hochladen: Bambu-Projekt erkannt")
         aid3 = j["auftrag"]["id"]
         st.post("/api/auftrag/" + aid3 + "/slicen")
         a = st.warten(aid3, ("bereit", "fehler", "gesperrt"))
         ar = [json.loads(z) for z in open(os.path.join(tmp, "bambu.log"))][-1]
-        pruefe(a["status"] == "bereit" and "--arrange" not in ar["argv"] and ar["eingaben"][0].endswith("modell.3mf"),
+        pruefe(a["status"] == "bereit" and "--arrange" not in ar["argv"] and ar["eingaben"][0].endswith("teil_1.3mf"),
                "Projekt mit eigenen Einstellungen: ohne Vorlage, ohne Anordnen")
         st.post("/api/einstellungen", {"strategie": "zusammen"})
         c, j = st.post("/api/hochladen?datei=teil.stl", roh=wuerfel_stl())
         st.post("/api/auftrag/" + j["auftrag"]["id"] + "/slicen")
         a = st.warten(j["auftrag"]["id"], ("bereit", "fehler", "gesperrt"))
         ar = [json.loads(z) for z in open(os.path.join(tmp, "bambu.log"))][-1]
-        pruefe(a["status"] == "bereit" and ar["eingaben"][0] == vpfad and ar["eingaben"][1].endswith("modell.stl"),
+        pruefe(a["status"] == "bereit" and ar["eingaben"][0] == vpfad and ar["eingaben"][1].endswith("teil_1.stl"),
                "Strategie «zusammen»: Vorlage + STL an das CLI")
         c, j = st.post("/api/hochladen?datei=boese.exe", roh=b"MZ")
         pruefe(c == 400, "Hochladen: nur STL / 3MF")
+        # Platte zusammenstellen: Werkstatt-Liste mit mehreren Teilen
+        st.post("/api/einstellungen", {"strategie": "einsetzen"})
+        n_pf = len(fd.befehle_mit("project_file"))
+        n_dat = len(fd.dateien)
+        c, j = st.post("/api/auftrag", {"name": "Gehäuse v6", "oeffnen": False, "teile": [
+            {"name": "Deckel", "stl": base64.b64encode(wuerfel_stl(True, 200, 150, 10)).decode(), "menge": 3},
+            {"name": "Clip", "stl": base64.b64encode(wuerfel_stl(True, 20)).decode(), "menge": 4},
+            {"name": "Riese", "stl": base64.b64encode(wuerfel_stl(True, 400, 400, 5)).decode(), "menge": 1}]})
+        a = j.get("auftrag") or {}
+        an = a.get("anordnung") or {"platten": [], "zu_gross": []}
+        pruefe(c == 200 and len(a["teile"]) == 3 and a["status"] == "neu" and len(an["platten"]) == 2 and
+               [z["name"] for z in an["zu_gross"]] == ["Riese"] and sum(len(p) for p in an["platten"]) == 7,
+               "API mit Liste: 3 Teile, 7 Stück auf 2 Platten, «Riese» zu gross")
+        aidp = a["id"]
+        time.sleep(0.3)
+        pruefe(len(fd.befehle_mit("project_file")) == n_pf and len(fd.dateien) == n_dat, "Liste: kein automatisches Drucken")
+        c, j = st.post("/api/auftrag/%s/einstellen" % aidp, {"teile": {"1": 1}})
+        an = j["auftrag"]["anordnung"]
+        pruefe(len(an["platten"]) == 1 and sum(len(p) for p in an["platten"]) == 5, "Menge ändern -> neu verteilt (1 Platte)")
+        c, j = st.post("/api/auftrag/%s/teil_weg" % aidp, {"nr": 3})
+        pruefe(c == 200 and len(j["auftrag"]["teile"]) == 2 and not j["auftrag"]["anordnung"]["zu_gross"], "Teil entfernen")
+        c, j = st.post("/api/auftrag/%s/teil?datei=deckel2.stl&menge=2" % aidp, roh=wuerfel_stl(True, 200, 150, 10))
+        an = j["auftrag"]["anordnung"]
+        pruefe(c == 200 and len(j["auftrag"]["teile"]) == 3 and len(an["platten"]) == 2, "Teil hinzufügen -> 2 Platten")
+        n_log = len(open(os.path.join(tmp, "bambu.log")).readlines())
+        st.post("/api/auftrag/%s/slicen" % aidp)
+        a = st.warten(aidp, ("bereit", "fehler", "gesperrt"))
+        aufrufe = [json.loads(z) for z in open(os.path.join(tmp, "bambu.log"))][n_log:]
+        pruefe(a["status"] == "bereit" and len(a["ergebnisse"]) == 2 and len(aufrufe) == 2 and
+               sorted(x["items"] for x in aufrufe) == sorted(len(p) for p in a["anordnung"]["platten"]),
+               "Slicen: jede Platte einzeln, Teile wie in der Vorschau (%s)" % (a.get("fehler") or [x["items"] for x in aufrufe]))
+        pruefe(st.get("/api/auftrag/%s/bild_2.png" % aidp)[1][:4] == b"\x89PNG", "Vorschaubild je Platte")
+        c, j = st.post("/api/auftrag/%s/drucken" % aidp, {"bestaetigt": True, "platte": 2})
+        a = st.warten(aidp, ("gesendet",), 20)
+        pf = fd.befehle_mit("project_file")
+        pruefe(a["status"] == "gesendet" and "Gehaeuse_v6_P2.gcode.3mf" in fd.dateien and len(pf) == n_pf + 1 and
+               [r["status"] for r in a["ergebnisse"]] == ["bereit", "gesendet"],
+               "Platte 2 drucken: nur Platte 2 gesendet (%s, %s)" % (sorted(fd.dateien), [r["status"] for r in a["ergebnisse"]]))
+        c, j = st.post("/api/auftrag/%s/drucken" % aidp, {"bestaetigt": True, "platte": 5})
+        pruefe(c == 400, "unbekannte Platte -> abgelehnt")
+        # Auftrag aus 0.1.0 (ohne «teile») wird weiter gelesen und geslict
+        alt = os.path.join(st.daten, "auftraege", "20261201-120000-abcdef")
+        os.makedirs(alt)
+        open(os.path.join(alt, "modell.stl"), "wb").write(wuerfel_stl())
+        json.dump({"id": "20261201-120000-abcdef", "name": "Alt", "menge": 2, "datei": "alt.stl", "endung": ".stl", "typ": "stl",
+                   "herkunft": "hochladen", "eigene_einstellungen": False, "status": "neu", "fehler": "", "erstellt": 0,
+                   "info": None, "pruefung": [], "platte_gcode": "", "bild": False, "hinweise": []},
+                  open(os.path.join(alt, "auftrag.json"), "w"))
+        st.post("/api/auftrag/20261201-120000-abcdef/slicen")
+        a = st.warten("20261201-120000-abcdef", ("bereit", "fehler", "gesperrt"))
+        pruefe(a["status"] == "bereit" and sum(len(p) for p in a["anordnung"]["platten"]) == 2, "Auftrag aus 0.1.0 läuft weiter")
         # falscher Zugangscode
         st.post("/api/einstellungen", {"zugangscode": FALSCH})
         c, j = st.post("/api/drucker/verbinden")
         pruefe(c == 400 and "Zugangscode falsch" in j.get("fehler", "") and ("mqtt", False) in fd.anmeldungen,
                "falscher Zugangscode -> klare Meldung")
         st.post("/api/auftrag/" + aid + "/drucken", {"bestaetigt": True})
-        a = st.warten(aid, ("bereit",), 10)
-        pruefe(a["status"] == "bereit" and a["fehler"], "Drucken mit falschem Code: Fehler, kein Absturz")
+        a = st.warten(aid, ("bereit", "gesendet"), 10)
+        pruefe(a["status"] in ("bereit", "gesendet") and "Zugangscode falsch" in a["fehler"],
+               "Drucken mit falschem Code: Fehler, kein Absturz")
     finally:
         konsole = st.stopp()
     alles = "\n".join(antworten) + konsole
@@ -367,6 +485,7 @@ def teil_dateien():
 
 if __name__ == "__main__":
     teil_einheiten()
+    teil_packung()
     teil_dateien()
     teil_kette()
     print("DruckStudio-Test: %s" % ("OK" if not fehler else "%d Fehler" % len(fehler)))

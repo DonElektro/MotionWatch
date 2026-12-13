@@ -25,7 +25,11 @@ STANDARD = {
     "bett_nivellieren": True,
     "flow_kalibrieren": False,
     "zeitraffer": False,
-    "t_erlaubt_extra": "",           # zusätzliche erlaubte T-Befehle (Komma), falls der H2D andere Sonder-Nummern nutzt
+    "t_erlaubt_extra": "",
+    "rand_mm": 5,                    # Platte zusammenstellen: frei zum Plattenrand
+    "abstand_mm": 5,                 # … mindestens zwischen zwei Teilen
+    "bett_ganz": False,              # False = nur der Bereich, den BEIDE Düsen erreichen (H2D 300 × 320 mm)
+    "anordnen": "druckstudio",       # druckstudio = Verteilung wie in der Vorschau | bambu = Bambu Studio ordnet neu an           # zusätzliche erlaubte T-Befehle (Komma), falls der H2D andere Sonder-Nummern nutzt
 }
 
 GEHEIM = ("zugangscode",)
