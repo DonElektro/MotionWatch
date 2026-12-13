@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 12:20",
+ "generated": "2026-12-13 13:18",
  "versions": [
+  {
+   "version": "4.84.0",
+   "file": "webcam_bewegung_4_84_0.py",
+   "url": "",
+   "sha256": "d17203e8bb90c0a3806a85ffef0f4d3f5f2beedb03d8e5a40b0ffc3c3391ac03",
+   "date": "2026-12-13 13:17",
+   "notes": "Pi-System aktualisieren: Betriebssystem-Pakete des Pi (apt) prüfen und installieren, nur von Hand (Einstellungen › System & Updates, nur Administrator), nur wenn Schutz aus, kein Alarm / keine Aufnahme, Akku über 30 % oder am Strom; Rechte über ein Hilfsskript (--allow-apt); wöchentliche Meldung «X Updates verfügbar»",
+   "size": 4036514,
+   "sig": "7ef03c2848b9627e27cc57f911f4ba71c2896db78cf9ba5e51aa0751b648b33fc6f6726bbb51cc33736dc72c7d83b6a2b0de6cb261506f313602edcf22d4b90d",
+   "data": {
+    "file": "moveeye_daten_4_84_0.zip",
+    "url": "",
+    "sha256": "751138e12b3ee9237438530b3f43f28931573b919b73ce149ae081b84893bba0",
+    "size": 23917505,
+    "sig": "f6c20d8b5965c5d60029424fc6ff6297a0b737a0777f098c2aa1dd119f6e2190a4dfe5eb9114d293af8563e9ac0345e1a107a893b3c44adfe31c0e45dd730b06"
+   }
+  },
   {
    "version": "4.83.0",
    "file": "webcam_bewegung_4_83_0.py",
