@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 639zzzzea: Gästeseite in zwei Versionen (Besitzer 13.12.2026) – /info/ zeigt ab Werk die neue Seite (v2, Teil 620a), die bisherige (v1, Teil 620) über einen kleinen Umschalter; Sprachen der v2 (de, fr, it, rm, en); Abstimmung «Welche Version gefällt dir besser?» mit freiwilligem Kommentar; Ergebnis und Standard-Version nur für den Administrator (Werkzeuge → Produktseite für Gäste). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: homepage, programm
-#@ Einstieg: _if_639zzzzea() (INFO_FILTERS, 620: Wörterbuch + Umschalter + Abstimmung in beide Seiten), _639zzzzea_routes() (ROUTE_HOOKS:
+#@ Einstieg: _if_639zzzzea() (INFO_FILTERS, 620: Wörterbuch + Umschalter + Abstimmung in beide Seiten), _if_v2_breit() (INFO_FILTERS: v2 breit), _639zzzzea_routes() (ROUTE_HOOKS:
 #@    /info/vote (POST, öffentlich wie /info/), /api/info_versionen (GET/POST, nur Administrator)), _pf_639zzzzea() (PAGE_FILTERS: Karte in
 #@    Werkzeuge → «Produktseite für Gäste»), gv_add(), gv_state(), INFO2_TX (Deutsch → fr, it, rm, en), INFO2_I18N_JS, GV_JS
 #@ Überschreibt: –
@@ -8,7 +8,7 @@
 #@ Tests: werkzeuge/gaesteseite_v2_test.py, produktseite_abstimmung_selftest
 #@ Entscheide: Beide Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; Abstimmung mit freiwilligem Kommentar, nie IP oder Namen
 #@    speichern (nur Zeit, Wahl, Kommentar), Ergebnis nur für den Administrator; später nur noch eine Seite – jetzt nichts entfernen
-#@    (Besitzer 13.12.2026)
+#@    (Besitzer 13.12.2026); breite Bildschirme (iPad, PC) nutzen die Breite, Karten als Raster, Handy wie bisher (Besitzer 13.12.2026, 4.85.1)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (13.12.2026): «Ich möchte anfangs beide parallel laufen lassen können, um ein paar Leute zu fragen,
 # welche das besser ist. Später wird es dann nur noch eine geben.»
@@ -593,6 +593,29 @@ def _if_639zzzzea(h, ver):                                   # INFO_FILTERS (620
 INFO_FILTERS.append(_if_639zzzzea)
 
 
+# 4.85.1 (Besitzer 13.12.2026, iPad: «Ich möchte, dass du den Platz auf der Seite hier auch ausnutzt»): breite Bildschirme nutzen
+# die Breite - Kartenreihen als Raster statt seitlich scrollen (ab 700 px 3, ab 900 px 4 pro Zeile, Inhalt bis 1320 px);
+# Handy (bis 699 px) wie bisher. Als Filter statt neu gepackter Seite: die gepackte Seite (620a) bleibt Byte für Byte gleich,
+# das Repository wächst nicht um die ganze Seite (ablage_test). «html body» geht den Regeln weiter unten in der Seite vor.
+INFO2_BREIT_CSS = """@media (min-width:700px){
+  html body .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;scroll-snap-type:none;margin:0;padding:2px 0 10px}
+  html body .tile{max-width:none;min-width:0}
+}
+@media (min-width:900px){
+  html body .wrap{max-width:min(1320px,calc(100vw - 64px));padding:0 24px}
+  html body .rail{grid-template-columns:repeat(4,minmax(0,1fr))}
+}"""
+
+
+def _if_v2_breit(h, ver):                                     # INFO_FILTERS (620): v2 only
+    if ver == 2 and 'id="v2-breit"' not in h:
+        h = h.replace("</head>", '<style id="v2-breit">' + INFO2_BREIT_CSS + "</style></head>", 1)
+    return h
+
+
+INFO_FILTERS.append(_if_v2_breit)
+
+
 def gv_admin(g_):
     return getattr(g_, "role", "admin") == "admin" and not getattr(g_, "appkey", None)
 
@@ -779,6 +802,8 @@ for _L in ("fr", "it", "rm"):
 # ---- self-test (only for --self-test) ----------------------------------------------------------------------------------------------
 def produktseite_abstimmung_selftest():
     import tempfile as _tf
+    assert _if_v2_breit in INFO_FILTERS and _if_v2_breit("<head></head>", 2).count('id="v2-breit"') == 1 \
+        and _if_v2_breit("<head></head>", 1) == "<head></head>", "639zzzzea: v2 breit (nur v2, einmal)"
     global DATA_DIR
     old, old_std = DATA_DIR, CFG.get("info_standard")
     d = _tf.mkdtemp(prefix="mw_gv_")
