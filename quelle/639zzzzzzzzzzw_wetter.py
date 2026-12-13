@@ -16,6 +16,10 @@
 #   * Karten: Regenradar (animiert, Vorschaubilder), Satellit / Wolken, Wind animiert, Vorhersage als Grafik (Temperatur, Regen,
 #     Wind der nächsten Tage). Verlauf: «ein paar Tage zurück» -> MoveEye speichert selbst (Radar alle 10 Min., Satellit alle
 #     15 Min., Wind stündlich), 7 Tage, höchstens 150 MB ab Werk, Lücken ohne Internet.
+#   * 13.12.2026 23:00 / 23:04 (Besitzer, «Ja»): «Die Wetterkarten sind ab Werk aus. Jeder Besitzer schaltet sie selbst für seinen
+#     privaten Gebrauch ein.» – Karten UND die neuen Warnungen ab Werk aus (Sturmwarnung 280 bleibt wie sie war); «Beim Einschalten
+#     erscheint ein kurzer Hinweis «Standort (ca. 1 km) geht an die Wetterdienste» mit OK.» – Web: confirm(), API verlangt
+#     «confirm»; Pi-Fenster: askokcancel vor dem Öffnen der Seite (wx_tk_open).
 #   * «Kachel neben digitalen Rucksack und Claude» -> Zeile in Mehr › Unterwegs direkt nach «Chatten mit Claude» (breite
 #     Bildschirme: Kacheln). Pi-Fenster: Knopf «⛅ Wetter ↗» unter Mehr (öffnet die Seite wie Rucksack und Claude; TK_MORE_PAGES 572).
 # Quellen (frei, ohne Schlüssel; Nachweis auf der Seite):
@@ -44,7 +48,7 @@ WX_URL = {"rv": "https://api.rainviewer.com/public/weather-maps.json",
           "base": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg",
           "lines": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Reference_Features_15m/default/GoogleMapsCompatible_Level13/{z}/{y}/{x}.png"}
 WX_UA = "MoveEye/" + APP_VERSION + " (weather maps; github.com/DonElektro/MotionWatch)"
-WX_DEF = {"on": True, "thunder": True, "rain": True, "frost": True, "rain_km": 20, "cape": 1500, "thunder_h": 6, "frost_c": 0,
+WX_DEF = {"on": False, "thunder": False, "rain": False, "frost": False, "rain_km": 20, "cape": 1500, "thunder_h": 6, "frost_c": 0,
           "heat_c": 30, "cool_h": 3, "days": 7, "mb": 150, "sat_layer": "mtg_fd:rgb_geocolour"}
 WX_LIM = {"rain_km": (5, 60), "cape": (300, 4000), "thunder_h": (1, 24), "frost_c": (-15, 5), "heat_c": (25, 42), "cool_h": (1, 24),
           "days": (1, 14), "mb": (20, 2000)}
@@ -592,6 +596,8 @@ def wx_set(key, value):
 def wx_do(d):
     a = str((d or {}).get("action") or "")
     if a == "set":
+        if d.get("key") == "on" and d.get("value") and not wx_cfg()["on"] and not d.get("confirm"):
+            return 400, {"ok": False, "error": "confirm", "state": wx_state()}     # the owner: switching on only after the hint (OK)
         okk, err = wx_set(str(d.get("key") or ""), d.get("value"))
         return (200 if okk else 400), {"ok": okk, "error": err, "state": wx_state()}
     if a == "test":
@@ -748,6 +754,18 @@ _HX_WX = {
     "Test: this is how a weather warning looks.": ("Test: So sieht eine Wetterwarnung aus.", "Test : voici à quoi ressemble une alerte météo.",
         "Test: ecco come appare un avviso meteo.", "Test: uschia vesa or in avertiment da l’aura."),
     "the place": ("Standort", "l’emplacement", "il luogo", "il lieu"),
+    "Switch on the weather maps?": ("Wetterkarten einschalten?", "Activer les cartes météo ?", "Attivare le mappe meteo?", "Activar las chartas da l’aura?"),
+    "Your location (about 1 km) goes to the weather services (RainViewer, EUMETSAT, Open-Meteo, NASA).": (
+        "Dein Standort (ca. 1 km) geht an die Wetterdienste (RainViewer, EUMETSAT, Open-Meteo, NASA).",
+        "Ton emplacement (env. 1 km) est envoyé aux services météo (RainViewer, EUMETSAT, Open-Meteo, NASA).",
+        "La tua posizione (circa 1 km) va ai servizi meteo (RainViewer, EUMETSAT, Open-Meteo, NASA).",
+        "Tes lieu (ca. 1 km) va als servetschs da l’aura (RainViewer, EUMETSAT, Open-Meteo, NASA)."),
+    "The map services are free only for private use.": ("Die Kartendienste sind nur für den privaten Gebrauch gratis.",
+        "Les services de cartes ne sont gratuits que pour un usage privé.", "I servizi di mappe sono gratuiti solo per uso privato.",
+        "Ils servetschs da chartas èn gratuits mo per il diever privat."),
+    "Switch on": ("Einschalten", "Activer", "Attiva", "Activar"),
+    "first switch on the weather maps": ("zuerst die Wetterkarten einschalten", "d’abord activer les cartes météo", "prima attivare le mappe meteo",
+        "l’emprim activar las chartas da l’aura"),
     "only the administrator can change this": ("nur der Administrator kann das ändern", "seul l’administrateur peut modifier cela",
         "solo l’amministratore può modificarlo", "mo l’administratur po midar quai"),
 }
@@ -775,7 +793,25 @@ if 'href="/wetter"' not in MORE_PAGE and MORE_PAGE.count(_wx_anchor) == 1:
 MORE_DE.update({k: _WX_DE[k] for k in ("Weather", "Rain radar, satellite, wind, forecast - with warnings")})
 MORE_GROUPS = tuple((g_, t_, tuple(x for m_ in ms_ for x in ((m_, 'href="/wetter"') if m_ == 'href="/claude"' else (m_,))))
                     if g_ == "travel" and 'href="/wetter"' not in ms_ else (g_, t_, ms_) for g_, t_, ms_ in MORE_GROUPS)
-TK_MORE_PAGES.append(("⛅", "Weather", "/wetter"))           # the window (572): «⛅ Wetter ↗» under «Mehr»
+def wx_hint_text(L=None):
+    """the hint before switching on (owner 13.12.2026): location to the weather services, free only for private use"""
+    return tr("Your location (about 1 km) goes to the weather services (RainViewer, EUMETSAT, Open-Meteo, NASA).", L) + "\n\n" + \
+        tr("The map services are free only for private use.", L)
+
+
+def wx_tk_open(app):
+    """the window (572 TK_MORE_PAGES): maps off -> the hint with OK / Cancel (OK switches them on), then the page in the browser"""
+    if not wx_cfg()["on"]:
+        try:
+            from tkinter import messagebox
+            if messagebox.askokcancel("⛅ " + tr("Switch on the weather maps?"), wx_hint_text(), parent=getattr(app, "root", None)):
+                wx_set("on", True)
+        except Exception as e:
+            log_event("sys", f"Weather: {e}"[:160])
+    app._open_page("/wetter")
+
+
+TK_MORE_PAGES.append(("⛅", "Weather", wx_tk_open))             # the window (572): «⛅ Wetter ↗» under «Mehr» (hint, then the page)
 
 
 # ---- the manual -----------------------------------------------------------------------------------------------------------------------
@@ -787,7 +823,8 @@ _HELP_WX = {
            '<li><b>Verlauf:</b> MoveEye speichert die Karten selbst – Radar alle 10 Min., Satellit alle 15 Min., Wind stündlich – und behält sie 7 Tage '
            '(ab Werk höchstens 150 MB, das Älteste geht zuerst). «2 Std. / 24 Std. / 7 Tage» wählt den Zeitraum, ▶ spielt ab, der Schieber und die '
            'Vorschaubilder springen zu einer Zeit. Ohne Internet: Lücken; die Seite zeigt die letzten Bilder und «Offline».</li>'
-           '<li><b>Warnungen (Push):</b> laufen immer, auch wenn die Seite zu ist. ⚙ Warnungen &amp; Speicher: Sturm / Böen (= die Sturmwarnung mit '
+           '<li><b>Ab Werk aus:</b> «Einschalten» zeigt zuerst den Hinweis «Dein Standort (ca. 1 km) geht an die Wetterdienste» – die Kartendienste sind nur für den privaten Gebrauch gratis. Danach laufen Karten und Warnungen immer, auch wenn die Seite zu ist (Pi-Fenster: Hinweis beim ersten Öffnen).</li>'
+           '<li><b>Warnungen (Push):</b> je Art ein Schalter (die neuen ab Werk aus). ⚙ Warnungen &amp; Speicher: Sturm / Böen (= die Sturmwarnung mit '
            'Luftdruck und Windmesser, dazu auf Wunsch die Böen der Vorhersage), Gewitter (aus der Vorhersage: Wettercode oder Energie CAPE – keine echten '
            'Blitze), Regen kommt näher (aus dem Regenradar, wenn Regen innerhalb der eingestellten km näherkommt – ca. 30–60 Min. vorher), Frost / Hitze '
            '(nächste 24 Std.). Jede Warnung kommt höchstens einmal in der Sperrzeit (ab Werk 3 Std.), Frost / Hitze einmal pro Tag. «Test-Warnung senden» prüft den Weg.</li>'
@@ -800,7 +837,8 @@ _HELP_WX = {
            '<li><b>History:</b> MoveEye stores the maps itself – radar every 10 min, satellite every 15 min, wind every hour – and keeps them 7 days '
            '(at most 150 MB by default, the oldest goes first). «2 h / 24 h / 7 days» chooses the period, ▶ plays, the slider and the previews jump '
            'to a time. Without internet: gaps; the page shows the last pictures and «Offline».</li>'
-           '<li><b>Warnings (push):</b> always on, also when the page is closed. ⚙ Warnings &amp; storage: storm / gusts (= the storm warning with air '
+           '<li><b>Off by default:</b> «Switch on» first shows the hint «Your location (about 1 km) goes to the weather services» – the map services are free only for private use. Then maps and warnings always run, also when the page is closed (Pi window: the hint when opening it).</li>'
+           '<li><b>Warnings (push):</b> one switch per kind (the new ones off by default). ⚙ Warnings &amp; storage: storm / gusts (= the storm warning with air '
            'pressure and wind meter, optionally the gusts of the forecast), thunderstorm (from the forecast: weather code or energy CAPE – no real '
            'lightning), rain is coming closer (from the rain radar, when rain within the set km comes closer – about 30–60 min before), frost / heat '
            '(next 24 h). Each warning comes at most once in the pause (3 h by default), frost / heat once a day. «Send a test warning» checks the way.</li>'
@@ -813,7 +851,8 @@ _HELP_WX = {
            '<li><b>Historique :</b> MoveEye enregistre les cartes lui-même – radar toutes les 10 min, satellite toutes les 15 min, vent chaque heure – et '
            'les garde 7 jours (au plus 150 Mo par défaut). «2 h / 24 h / 7 jours» choisit la période, ▶ lit, le curseur et les aperçus sautent à une heure. '
            'Sans internet : des lacunes ; la page montre les dernières images et «Hors ligne».</li>'
-           '<li><b>Alertes (push) :</b> toujours actives, même page fermée : tempête / rafales (= l’alerte tempête existante), orage (d’après les prévisions, '
+           '<li><b>Désactivé par défaut :</b> «Activer» montre d’abord le message «Ton emplacement (env. 1 km) est envoyé aux services météo» – les services de cartes ne sont gratuits que pour un usage privé.</li>'
+           '<li><b>Alertes (push) :</b> ensuite toujours actives, même page fermée : tempête / rafales (= l’alerte tempête existante), orage (d’après les prévisions, '
            'pas de vrais éclairs), la pluie approche (radar, env. 30–60 min avant), gel / chaleur (24 h). Chaque alerte au plus une fois par pause (3 h), '
            'gel / chaleur une fois par jour. «Envoyer une alerte test» vérifie le chemin.</li>'
            '<li><b>Sources :</b> radar RainViewer, satellite EUMETSAT (EUMETView, Meteosat), vent et prévisions Open-Meteo, fond de carte NASA GIBS. MoveEye '
@@ -825,7 +864,8 @@ _HELP_WX = {
            '<li><b>Cronologia:</b> MoveEye salva le mappe da solo – radar ogni 10 min, satellite ogni 15 min, vento ogni ora – e le conserva 7 giorni '
            '(al massimo 150 MB di serie). «2 h / 24 h / 7 giorni» sceglie il periodo, ▶ riproduce, il cursore e le anteprime saltano a un’ora. '
            'Senza internet: lacune; la pagina mostra le ultime immagini e «Offline».</li>'
-           '<li><b>Avvisi (push):</b> sempre attivi, anche a pagina chiusa: tempesta / raffiche (= l’avviso di tempesta esistente), temporale (dalle previsioni, '
+           '<li><b>Disattivato di serie:</b> «Attiva» mostra prima l’avviso «La tua posizione (circa 1 km) va ai servizi meteo» – i servizi di mappe sono gratuiti solo per uso privato.</li>'
+           '<li><b>Avvisi (push):</b> poi sempre attivi, anche a pagina chiusa: tempesta / raffiche (= l’avviso di tempesta esistente), temporale (dalle previsioni, '
            'nessun fulmine reale), la pioggia si avvicina (radar, circa 30–60 min prima), gelo / caldo (24 h). Ogni avviso al massimo una volta per pausa (3 h), '
            'gelo / caldo una volta al giorno. «Invia un avviso di prova» verifica il percorso.</li>'
            '<li><b>Fonti:</b> radar RainViewer, satellite EUMETSAT (EUMETView, Meteosat), vento e previsioni Open-Meteo, mappa di base NASA GIBS. MoveEye '
@@ -837,7 +877,8 @@ _HELP_WX = {
            '<li><b>Istorgia:</b> MoveEye memorisescha las chartas sez – radar mintga 10 min., satellit mintga 15 min., vent mintga ura – e las tegna 7 dis '
            '(il pli 150 MB da fabrica). «2 uras / 24 uras / 7 dis» tscherna la perioda, ▶ fa ir, il cursur ed ils maletgs pitschens sautan ad in temp. '
            'Senza internet: largias; la pagina mussa ils ultims maletgs ed «Offline».</li>'
-           '<li><b>Avertiments (push):</b> adina activs, er cun la pagina serrada: stemprada / buffads (= l’avertiment da stemprada existent), tempesta (tenor '
+           '<li><b>Da fabrica deactivà:</b> «Activar» mussa l’emprim l’avis «Tes lieu (ca. 1 km) va als servetschs da l’aura» – ils servetschs da chartas èn gratuits mo per il diever privat.</li>'
+           '<li><b>Avertiments (push):</b> lura adina activs, er cun la pagina serrada: stemprada / buffads (= l’avertiment da stemprada existent), tempesta (tenor '
            'la prognosa, nagins chametgs vairs), la plievgia s’avischina (radar, ca. 30–60 min. avant), gelira / chalira (24 uras). Mintga avertiment il pli '
            'ina giada per pausa (3 uras), gelira / chalira ina giada per di. «Trametter in avertiment da test» controllescha la via.</li>'
            '<li><b>Funtaunas:</b> radar RainViewer, satellit EUMETSAT (EUMETView, Meteosat), vent e prognosa Open-Meteo, charta da basa NASA GIBS. MoveEye '
@@ -882,6 +923,8 @@ def wx_selftest():
         c = wx_cfg()
         assert c["rain_km"] == 60 and c["days"] == 7 and c["sat_layer"] == WX_DEF["sat_layer"] and c["thunder"] is False
         CFG["wx_cfg"] = {}
+        assert not wx_cfg()["on"] and wx_do({"action": "set", "key": "on", "value": True})[0] == 400, "on only after the hint"
+        CFG["wx_cfg"] = {"on": True, "thunder": True, "rain": True, "frost": True}
         c = wx_cfg()
         now = 1765650000.0
         WX["rain"].clear(); WX["rain"].extend([(now - 2400, 40.0), (now - 1800, 30.0), (now - 600, 15.0)])
@@ -912,7 +955,7 @@ def wx_selftest():
     assert 'href="/wetter"' in MORE_PAGE and 'id="wetter"' in HELP_PAGE and "/*WXDE*/" in WX_PAGE
     _tm = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)["travel"]
     assert _tm.index('href="/wetter"') == _tm.index('href="/claude"') + 1, _tm
-    assert ("⛅", "Weather", "/wetter") in TK_MORE_PAGES
+    assert ("⛅", "Weather", wx_tk_open) in TK_MORE_PAGES and not WX_DEF["on"] and not (WX_DEF["thunder"] or WX_DEF["rain"] or WX_DEF["frost"])
     assert role_allows("view", "/wetter", "GET", {}) and role_allows("view", "/api/wetter", "GET", {}) and role_allows("view", "/wetter/bild/7_1_1/radar/1765650000.png", "GET", {})
     assert not role_allows("view", "/api/wetter", "POST", {"action": "set"}) and not role_allows("family", "/api/wetter", "POST", {"action": "test"})
     return "window, rain distance, warnings (rain, thunder, frost), cooldown, settings, Mehr, rights, texts"
@@ -967,7 +1010,8 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 #wx-set{padding:4px 2px 10px}#wx-set h3{margin:16px 0 8px;font-size:16px}
 .wx-row{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;border-top:1px solid var(--line)}
 .wx-row label{flex:1;min-width:0;overflow-wrap:anywhere}.wx-row label small{display:block;color:var(--mut);font-size:12px}
-.wx-row input[type=checkbox]{width:24px;height:24px;flex:none}
+.wx-row input[type=checkbox]{width:24px;height:24px;flex:none}.wx-row.off label{opacity:.55}
+.wx-stat button{min-height:40px;margin:6px 0 0}
 .wx-sl{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:4px 10px;align-items:center;padding:4px 0 8px 18px}
 .wx-sl span{grid-column:1/-1;font-size:13px;color:var(--mut)}.wx-sl input{width:100%;min-height:36px}.wx-sl b{text-align:right;font-variant-numeric:tabular-nums}
 .wx-sl.off{opacity:.5}
@@ -1025,6 +1069,13 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   const hm = s => new Date(s * 1000).toLocaleTimeString(LOC(), {hour: "2-digit", minute: "2-digit"});
   const dhm = s => new Date(s * 1000).toLocaleString(LOC(), {weekday: "short", hour: "2-digit", minute: "2-digit"});
   const RED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const HINT = () => t("Your location (about 1 km) goes to the weather services (RainViewer, EUMETSAT, Open-Meteo, NASA).") + "\n\n" + t("The map services are free only for private use.");
+  async function enable() {                                        // the owner: the hint with OK / Cancel before switching on
+    if (!confirm("⛅ " + t("Switch on the weather maps?") + "\n\n" + HINT())) return false;
+    const r = await post("/api/wetter", {action: "set", key: "on", value: true, confirm: true});
+    if (!r.ok) { toast(t(r.error || "not possible")); return false; }
+    S = r.state; stat(); paintSet(); setTimeout(refresh, 6000); return true;
+  }
   let S = null, K = "radar", RANGE = 7200, IDX = -1, PLAY = null, WIND = {}, ANIM = null, FIRST = true;
   $i("wx-back").textContent = "‹ " + t("More"); $i("wx-title").textContent = "⛅ " + t("Weather");
   $i("wx-src").innerHTML = "";
@@ -1045,7 +1096,9 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   function stat() {
     const st = $i("wx-stat"); st.classList.remove("warn");
     if (!S) { st.textContent = ""; return; }
-    if (!S.on) { st.textContent = t("Weather maps are switched off."); st.classList.add("warn"); return; }
+    if (!S.on) { st.textContent = t("Weather maps are switched off.") + " "; st.classList.add("warn");
+      if (S.admin) { const b = el("button", "", "⛅ " + t("Switch on")); b.type = "button"; b.id = "wx-on"; b.onclick = enable; st.append(b); }
+      return; }
     if (S.state === "no location" && !S.win) { st.textContent = t("No location: set the place (Settings › Setup) or allow the location on the phone."); st.classList.add("warn"); return; }
     const errs = Object.keys(S.err || {}), last = Math.max(0, ...Object.values(S.t || {}));
     let s = last ? t("Updated") + " " + dhm(last) : "";
@@ -1178,10 +1231,11 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   }
   // ---- settings (only the administrator): MWFX.level, like every sub-menu -------------------------------------------------------------
   let LV = null;
-  function setRow(box, key, label, hint, val) {
+  function setRow(box, key, label, hint, val, off) {
     const r = el("div", "wx-row"), l = el("label"), cb = el("input"); cb.type = "checkbox"; cb.id = "wx-k-" + key; cb.checked = !!val; l.htmlFor = cb.id;
-    l.append(t(label)); if (hint) l.append(el("small", "", t(hint))); r.append(l, cb); box.append(r);
-    cb.onchange = () => setK(key, cb.checked); return cb;
+    l.append(t(label)); if (hint || off) l.append(el("small", "", off ? t("first switch on the weather maps") : t(hint))); r.append(l, cb); box.append(r);
+    cb.disabled = !!off; if (off) r.classList.add("off");
+    cb.onchange = async () => { if (key === "on" && cb.checked) { if (!(await enable())) cb.checked = false; return; } setK(key, cb.checked); }; return cb;
   }
   function slRow(box, key, label, lo, hi, st, val, on) {
     const w = el("div", "wx-sl" + (on === false ? " off" : "")), s = el("input"), b = el("b", "", val); s.type = "range"; s.min = lo; s.max = hi; s.step = st; s.value = val;
@@ -1191,16 +1245,16 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   async function setK(k, v) { const r = await post("/api/wetter", {action: "set", key: k, value: v}); if (!r.ok) toast(t(r.error || "not possible")); if (r.state) { S = r.state; paintSet(); stat(); } }
   function paintSet() {
     const box = $i("wx-set"); if (!S || !S.admin || !S.cfg) return; const c = S.cfg, st = S.storm || {}; box.textContent = "";
-    setRow(box, "on", "Save weather maps in the background (also when the page is closed)", "", c.on);
+    setRow(box, "on", "Save weather maps in the background (also when the page is closed)", "The map services are free only for private use.", c.on);
     box.append(el("h3", "", t("Warnings (push)")));
     setRow(box, "storm_on", "Storm / gusts", "= the storm warning (air pressure, wind meter)", st.storm_on);
     setRow(box, "storm_forecast", "also from the forecast (gusts in the next 12 hours)", "", st.storm_forecast);
     slRow(box, "storm_wind", "from wind / gusts of (km/h)", 20, 120, 5, st.storm_wind, !!st.storm_on);
-    setRow(box, "thunder", "Thunderstorm", "probability from the forecast - no real lightning", c.thunder);
+    setRow(box, "thunder", "Thunderstorm", "probability from the forecast - no real lightning", c.thunder, !c.on);
     slRow(box, "cape", "from an energy of (CAPE, J/kg)", 300, 4000, 100, c.cape, c.thunder); slRow(box, "thunder_h", "look ahead (hours)", 1, 24, 1, c.thunder_h, c.thunder);
-    setRow(box, "rain", "Rain is coming closer", "from the rain radar, about 30-60 minutes before", c.rain);
+    setRow(box, "rain", "Rain is coming closer", "from the rain radar, about 30-60 minutes before", c.rain, !c.on);
     slRow(box, "rain_km", "warn from a distance of (km)", 5, 60, 1, c.rain_km, c.rain);
-    setRow(box, "frost", "Frost / heat", "next 24 hours from the forecast", c.frost);
+    setRow(box, "frost", "Frost / heat", "next 24 hours from the forecast", c.frost, !c.on);
     slRow(box, "frost_c", "frost from (°C)", -15, 5, 1, c.frost_c, c.frost); slRow(box, "heat_c", "heat from (°C)", 25, 42, 1, c.heat_c, c.frost);
     slRow(box, "cool_h", "the same warning again at the earliest after (hours)", 1, 24, 1, c.cool_h);
     const bt = el("div", "wx-btns"), tb = el("button", "", "🔔 " + t("Send a test warning")); tb.type = "button";
@@ -1217,12 +1271,12 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     li.onchange = () => setK("sat_layer", li.value.trim()); lw.style.gridTemplateColumns = "1fr"; lw.append(el("span", "", t("Satellite layer (EUMETView)")), li); box.append(lw);
     const b2 = el("div", "wx-btns"), nb = el("button", "sec", "⟳ " + t("Fetch now")); nb.type = "button";
     nb.onclick = async () => { await post("/api/wetter", {action: "now"}); toast("⟳"); setTimeout(refresh, 8000); }; b2.append(nb); box.append(b2);
-    $i("wx-open-s").textContent = [st.storm_on && t("Storm / gusts"), c.thunder && t("Thunderstorm"), c.rain && t("Rain is coming closer"), c.frost && t("Frost / heat")].filter(Boolean).join(" · ");
+    $i("wx-open-s").textContent = [st.storm_on && t("Storm / gusts"), c.on && c.thunder && t("Thunderstorm"), c.on && c.rain && t("Rain is coming closer"), c.on && c.frost && t("Frost / heat")].filter(Boolean).join(" · ");
   }
   $i("wx-open").onclick = () => {
     const box = $i("wx-set"); paintSet(); box.hidden = false;
     const close = () => { box.hidden = true; if (LV) { const l = LV; LV = null; l.close(); } };
-    LV = window.MWFX && MWFX.level ? MWFX.level(box, {ic: "🔔", title: t("Warnings & storage"), back: close, hide: [$i("wx-mapbox"), $i("wx-fcbox"), $i("wx-open"), $i("wx-tabs"), $i("wx-stat")]}) : null;
+    LV = window.MWFX && MWFX.level ? MWFX.level(box, {ic: "🔔", title: t("Warnings & storage"), back: close, hide: [$i("wx-mapbox"), $i("wx-fcbox"), $i("wx-open"), $i("wx-tabs"), $i("wx-stat"), $i("wx-title"), $i("wx-src")]}) : null;
     if (!LV) box.scrollIntoView({block: "start"});
   };
   function tab(k) {

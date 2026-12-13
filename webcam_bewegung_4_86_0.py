@@ -286,7 +286,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_86_0.zip"
-ZD_SHA256 = "ef2de69a282c9b9ce120490620855f32d9751d753849031a711a01aa832db7a2"
+ZD_SHA256 = "8ad5f5c015ebcafaf2509bc4eeb2811ff8456766d8d23f1dee27c55aca60bdc9"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -55487,7 +55487,7 @@ def _tk_more_bar(self, parent):
 							  ("⭐ "+tr("Play area"),lambda:self._open_page("/play")),
 							  ("🛠 "+tr("Tools"),lambda:self._open_page("/tools")),("💬 "+tr("Feedback to the developer"),self._feedback),
 							  ("🌐 "+tr("Overview"),lambda:self._open_page("/more")),("ℹ "+tr("About MoveEye"),self._about_win)]
-					 +[(s_+" "+tr(t_)+" ↗",(lambda p_=p_:self._open_page(p_)))for s_,t_,p_ in TK_MORE_PAGES])
+					 +[(s_+" "+tr(t_)+" ↗",(lambda p_=p_:p_(self)if callable(p_)else self._open_page(p_)))for s_,t_,p_ in TK_MORE_PAGES])
 	self._g2_more_bar=f
 	return f
 
@@ -119547,6 +119547,10 @@ def allow_apt():
 
 SU_PY = _zd('639zzzzzzzzzzu_pi_system_updates/SU_PY', "")
 zd_exec(SU_PY and "\n" * 62 + SU_PY, "639zzzzzzzzzzu_pi_system_updates.py")
+
+
+
+
 
 
 

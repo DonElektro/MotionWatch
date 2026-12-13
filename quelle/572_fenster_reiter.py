@@ -30,7 +30,7 @@ def _tk_setup_again(self):
     g2_action({"action": "again"} if g_["finished"] or not g_["mode"] else {"action": "resume"}, "window"); self._g2_wizard()
 
 
-TK_MORE_PAGES = []                                      # later parts: (symbol, English text, page) -> one more button «… ↗» under «Mehr»
+TK_MORE_PAGES = []                                      # later parts: (symbol, English text, page or fn(app)) -> one more button «… ↗» under «Mehr»
 
 
 def _tk_more_bar(self, parent):
@@ -40,7 +40,7 @@ def _tk_more_bar(self, parent):
                               ("⭐ " + tr("Play area"), lambda: self._open_page("/play")),   # 639i: «Spielen» under «Mehr» (2.98.85)
                               ("🛠 " + tr("Tools"), lambda: self._open_page("/tools")), ("💬 " + tr("Feedback to the developer"), self._feedback),
                               ("🌐 " + tr("Overview"), lambda: self._open_page("/more")), ("ℹ " + tr("About MoveEye"), self._about_win)]
-                     + [(s_ + " " + tr(t_) + " ↗", (lambda p_=p_: self._open_page(p_))) for s_, t_, p_ in TK_MORE_PAGES])
+                     + [(s_ + " " + tr(t_) + " ↗", (lambda p_=p_: p_(self) if callable(p_) else self._open_page(p_))) for s_, t_, p_ in TK_MORE_PAGES])
     self._g2_more_bar = f
     return f
 

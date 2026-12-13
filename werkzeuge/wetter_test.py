@@ -160,6 +160,32 @@ def main():
         nt = Notifier()
         m.WATCH_REF["w"] = type("W", (), {"notifier": nt})()
 
+        print("0. ab Werk aus (Besitzer 13.12.2026)")
+        m.wx_cycle()
+        ok(m.WX["state"] == "off" and not d.hits and not m.WX["warns"], "ab Werk: nichts geholt, keine Warnung")
+        c0 = m.wx_cfg()
+        ok(not c0["on"] and not (c0["thunder"] or c0["rain"] or c0["frost"]), "Karten und neue Warnungen ab Werk aus")
+        code, ans = m.wx_do({"action": "set", "key": "on", "value": True})
+        ok(code == 400 and ans["error"] == "confirm" and not m.wx_cfg()["on"], "Einschalten ohne Hinweis-OK abgelehnt")
+        code, ans = m.wx_do({"action": "set", "key": "on", "value": True, "confirm": True})
+        ok(code == 200 and m.wx_cfg()["on"], "Einschalten mit OK")
+        import types
+        tkm = types.ModuleType("tkinter"); mb = types.ModuleType("tkinter.messagebox"); asked = []
+        mb.askokcancel = lambda title, text, parent=None: (asked.append(text), False)[1]; tkm.messagebox = mb
+        sys.modules.setdefault("tkinter", tkm); sys.modules["tkinter.messagebox"] = mb
+        try:
+            import tkinter as _tk; _tk.messagebox = mb
+        except Exception:
+            pass
+        opened = []; app = type("A", (), {"_open_page": lambda self, p: opened.append(p)})()
+        m.CFG["wx_cfg"] = {}
+        m.wx_tk_open(app)
+        ok(asked and "1 km" in asked[0] and "privaten" in asked[0] and not m.wx_cfg()["on"] and opened == ["/wetter"], "Pi-Fenster: Hinweis, Abbrechen = bleibt aus, Seite öffnet")
+        mb.askokcancel = lambda title, text, parent=None: True
+        m.wx_tk_open(app)
+        ok(m.wx_cfg()["on"], "Pi-Fenster: OK = eingeschaltet")
+        m.CFG["wx_cfg"] = {"on": True, "thunder": True, "rain": True, "frost": True}
+
         print("1. eine Runde")
         t0 = time.time(); m.wx_cycle(); dt_ = time.time() - t0
         win = m.WX["win"]; root = os.path.join(m.DATA_DIR, "wetterkarten", win["key"])
@@ -221,6 +247,7 @@ def main():
         j = cl.get("/api/wetter", headers={"X-Rolle": "view"}).get_json()
         ok(j["ok"] and not j["admin"] and "cfg" not in j, "GET als Zuschauer")
         ok(cl.post("/api/wetter", json={"action": "set", "key": "rain", "value": False}, headers={"X-Rolle": "view"}).status_code == 403, "Zuschauer darf nicht umstellen")
+        ok("Standort (ca. 1 km)" in cl.get("/wetter").get_data(as_text=True), "Hinweistext auf der Seite (deutsch)")
         r = cl.post("/api/wetter", json={"action": "set", "key": "rain_km", "value": 500})
         ok(r.status_code == 200 and m.wx_cfg()["rain_km"] == 60, "Administrator stellt um (mit Grenze)")
         ok(cl.post("/api/wetter", json={"action": "set", "key": "sat_layer", "value": "x; rm"}).status_code == 400, "Satelliten-Ebene geprüft")
@@ -240,7 +267,7 @@ def main():
             ok(r.returncode == 0, "JavaScript gültig " + r.stderr[:300])
         mg = m.more_grouped(m.MORE_PAGE)
         ok(mg.find('href="/claude"') < mg.find('href="/wetter"') < mg.find('class="mg mg-play"'), "Mehr › Unterwegs: Wetter nach Claude")
-        ok(("⛅", "Weather", "/wetter") in m.TK_MORE_PAGES, "Fenster: Knopf unter Mehr")
+        ok(("⛅", "Weather", m.wx_tk_open) in m.TK_MORE_PAGES, "Fenster: Knopf unter Mehr")
         for L in ("fr", "it", "rm"):
             ok(m.TRX[L].get("Rain radar") and 'id="wetter"' in m.HELP_X.get(L, ""), "Texte + Anleitung " + L)
         c = dict(m.wx_cfg(), mb=0)
