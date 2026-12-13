@@ -183,7 +183,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/venv-ci
-          key: venv-web-${{ env.IMG }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('werkzeuge/ci_pakete.txt') }}
+          key: venv-web2-${{ env.IMG }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('werkzeuge/ci_pakete.txt') }}
       - name: Pakete
         env:
           TREFFER: ${{ steps.venv.outputs.cache-hit }}
@@ -191,7 +191,7 @@ jobs:
           # exact hit and every package importable -> use it; otherwise build anew (never a half environment)
           if [ "$TREFFER" != "true" ] || ! ~/venv-ci/bin/python -c "import cv2, numpy, flask, PIL, cryptography, playwright, onnxruntime, scipy" 2> /dev/null; then
             rm -rf ~/venv-ci
-            python -m venv ~/venv-ci
+            python -m venv --system-site-packages ~/venv-ci   # 13.12.2026: Benutzer-Ordner von Python (.pth) bleibt an wie auf dem Pi (waermebild_pruefen_test)
             ~/venv-ci/bin/pip install -q -r werkzeuge/ci_pakete.txt
           else
             echo "fertige Umgebung aus dem Zwischenspeicher (kein pip install)"
@@ -418,8 +418,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: simulator3d/.godot
-          key: godot-import-voll-${{ hashFiles('simulator3d/**') }}
-          restore-keys: godot-import-
+          key: godot-import-voll2-${{ hashFiles('simulator3d/**') }}   # 13.12.2026: ohne Teil-Treffer (Rückfallschrift fehlte, pad_ps5_test)
       - name: Projekt importieren
         env:
           TREFFER: ${{ steps.icache.outputs.cache-hit }}
@@ -555,8 +554,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: simulator3d/.godot
-          key: godot-import-voll-${{ hashFiles('simulator3d/**') }}
-          restore-keys: godot-import-
+          key: godot-import-voll2-${{ hashFiles('simulator3d/**') }}   # 13.12.2026: ohne Teil-Treffer (Rückfallschrift fehlte, pad_ps5_test)
       - name: Projekt importieren
         env:
           TREFFER: ${{ steps.icache.outputs.cache-hit }}
