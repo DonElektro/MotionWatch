@@ -17,7 +17,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [push](#thema-push) – Meldungen / Push | 16 | 7 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 15 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
-| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 13 |
+| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 14 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 10 | 9 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
@@ -25,7 +25,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 37 | 29 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 7 | 5 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 9 | 7 |
-| [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 7 | 6 |
+| [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 7 | 7 |
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 7 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
@@ -609,6 +609,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema rechte):
 - `werkzeuge/controller_pi_test.py` (Gruppe kern-3) – «🎮 Game-Controller direkt am Pi» (Teil 639zzzzzzzzx): nachgestelltes evdev-Gerät (pty + struct input_event, /sys-Ordner mit Akku), echter L…
 - `werkzeuge/flipper_test.py` (Gruppe kern-3) – «🐬 Flipper Zero» Paket 1 (Teil 639zzzzzzzzzzs): nachgestellter Flipper statt bleak, echte Fäden – zuerst CF / DIRS / ST, HI, Alarm aus ALER…
 - `werkzeuge/claude_zeigen_test.py` (Gruppe kern-3) – «Chatten mit Claude»: Bilder / Videos zeigen und Fragebogen-Karten (Teil 639zzzzk_claude_zzzzz_zeigen): Ersatz-Cloud, nie das echte Interne…
+- `werkzeuge/pi_systemupdate_test.py` (Gruppe kern-3) – «🔄 Pi-System aktualisieren» (Teil 639zzzzzzzzzzu): nachgestelltes Hilfsskript + sudo (nie das echte apt): nicht eingerichtet -> ein Befehl,…
 - `werkzeuge/ntfy_themen_test.py` (Gruppe kern-4) – ntfy-Themen (Teil 635d): erfundener ntfy-Server, Fantasie-Thema; jede Push-Art über die echten Wege (Person, Vor-Alarm, Wärme, Lärm, Sabota…
 - `werkzeuge/rechte_schutz_test.py` (Gruppe rechte) – Rechte und Schutz (Kind / Familie / ohne Rechte, PIN für alles im Browser, Stufe → Sirene, Zeitplan nach hartem Neustart)
 - `werkzeuge/rollen_gleich_test.py` (Gruppe rechte) – Rollenrechte über ROLE_HOOKS (Phase 2, P8e, Teil 040; Sicherheit): role_allows nur in 040, keine neue Hülle (auch nicht in …_PY), Verbote o…
@@ -877,6 +878,7 @@ Teile (7):
 Tests (`werkzeuge/ci_tests.txt`, Thema update):
 
 - `werkzeuge/werkskopie_test.py` (Gruppe kern) – Werkseinstellungen - Liste der Kopien mit Datum
+- `werkzeuge/pi_systemupdate_test.py` (Gruppe kern-3) – «🔄 Pi-System aktualisieren» (Teil 639zzzzzzzzzzu): nachgestelltes Hilfsskript + sudo (nie das echte apt): nicht eingerichtet -> ein Befehl,…
 - `werkzeuge/testversion_test.py` (Gruppe live-2) – 🧪 Testversion (Teil 639zzzzzzzu) mit echten Prozessen und nachgestellter Entwickler-Kopie: neben MoveEye (eigener Port, +1 abgelehnt, Daten…
 - `werkzeuge/statusbox_test.py` (Gruppe live-2) – 🟢 Status-Anzeige am Pi-Bildschirm und Web-Wächter (Teil 639zzzzzzzs, 145, 550): sichere Seite (https) hängt nicht mehr an einer stummen Ver…
 - `werkzeuge/sim_intern_test.py` (Gruppe daten-3) – Simulator intern (gefälschtes Pi-Paket - holen, prüfen, auspacken, starten, beenden, zurück)

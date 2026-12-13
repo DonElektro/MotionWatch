@@ -27,7 +27,8 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   (Teil 639zzzzzzzt_pi_claude: Schlüssel von Blinki-Cloud nach `~/.config/claude-api/key`, 0600; normales `claude` bleibt beim Abo).
 - **Aufträge schreiben** (Koordinator oder Besitzer): je Auftrag ein Ordner `auftraege/<name>/` auf main (Name a-z 0-9 . _ -) mit
   `auftrag.md` nach `auftraege/_vorlage/auftrag.md`: Titel, Von, **Budget USD** (Standard 5, höchstens 30; das Monatsbudget der
-  Cloud-Kosten gilt zusätzlich), **Zeitlimit Min.** (Standard 120, 10–240), Dateien, Was, Wie testen. **Klein und klar umrissen** (eine Sache, die betroffenen Teile genannt,
+  Cloud-Kosten gilt zusätzlich), **Zeitlimit Min.** (Standard 120, 10–240), optional **Lesen erlaubt: ja** (ab 4.83.0: zusätzlich nur lesende
+  System-Befehle und die Bambu-/Download-Ordner ausserhalb der Kopie, `PA_ALLOW_LESEN` in Teil 639zzzzzzzt_pi_claude), Dateien, Was, Wie testen. **Klein und klar umrissen** (eine Sache, die betroffenen Teile genannt,
   was nicht angefasst werden soll, kleine Tests – der Pi ist langsam, grosse Tests laufen danach auf GitHub). `auftraege/` zählt
   in `ci_auswahl.py` wie `eingang/` (nur Grundprüfungen).
 - **Ablauf:** MoveEye schaut höchstens alle 15 Min. nach, zeigt neue Aufträge mit «▶ Starten» / «Ablehnen» und schickt einen Push.

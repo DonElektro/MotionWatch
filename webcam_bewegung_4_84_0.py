@@ -26,6 +26,8 @@ Features
   * 4.84.0: Pi-System aktualisieren: Betriebssystem-Pakete des Pi (apt) prüfen und installieren, nur von Hand (Einstellungen ›
     System & Updates, nur Administrator), nur wenn Schutz aus, kein Alarm / keine Aufnahme, Akku über 30 % oder am Strom; Rechte
     über ein Hilfsskript (--allow-apt); wöchentliche Meldung «X Updates verfügbar»
+  * 4.83.0: Flipper: auf der Startseite läutet ▲ die Klingel 1 (App 0.2.1) · Gehäuse 6.3.4: Pinout und Stromlaufplan mit den
+    Zusatztasten ab Werk · Prüfstand-Ergebnisse auf eigenem Zweig (schnellere Releases) · Pi-Aufträge: «Lesen erlaubt: ja» für nur lesende System-Befehle
   * 4.82.0: Flipper Zero Paket 2: Funk-Klingeln (433 / 868 MHz) über den Flipper – anlernen in MoveEye oder am Flipper, je
     Klingel wählbar, wobei sie läutet (ab Werk nur bei Person), «Jetzt läuten»; nur feste Codes, nur in den erlaubten Bändern;
     Flipper-App 0.2.0
@@ -77,7 +79,6 @@ Features
   * 4.64.0: Alle Untermenüs in einer Hülle wie das Radio: Symbol + Titel oben links, rundes × oben rechts, Stil nach
     «Unterseiten» (Ganze Seite = ganzer Bildschirm über den Leisten) – auch Rucksack-Bereiche, Werkzeuge, Tour-Video, Über
     MoveEye, Rückmeldung
-  * 4.63.0: Pi-Claude: Git-Name und Browser-Tests; Einsendungen sicher übernehmen; offene Punkte der Übergaben-Prüfung
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -289,7 +290,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_84_0.zip"
-ZD_SHA256 = "8e498588f281e178c5b3c583e14c920a2ad6a5c65a0d6e5ec3c30042671c26c5"
+ZD_SHA256 = "751138e12b3ee9237438530b3f43f28931573b919b73ce149ae081b84893bba0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -76728,7 +76729,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '854984e124352293bb82ddb4e1ce4dcc18491636e07992af017be5f7c1956f6c'
+GEH_QUELLE_SHA = '045dca9b5a9534e0995c37b49453d4cc5514461533d311a72a4e576db7700b97'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76739,7 +76740,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '854984e124352293bb82ddb4e1ce4dcc18491636e07992af017be5f7c1956f6c'
+BAU3D_QUELLE_SHA = '045dca9b5a9534e0995c37b49453d4cc5514461533d311a72a4e576db7700b97'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
@@ -118744,8 +118745,8 @@ zd_exec(FLIPPER_PY, "639zzzzzzzzzzs_flipper.py")
 
 
 
-FLIPPER_FAP_SIZE = 46688
-FLIPPER_FAP_SHA256 = "0585fa957f602d70d5c3c59ee18196497fadb9586e963ffbe7dbb67df453bf01"
+FLIPPER_FAP_SIZE = 46828
+FLIPPER_FAP_SHA256 = "7fa66db09b59e43176c07b4692555ed7d4c9375939581abcc6d033601e2dcc5a"
 FLIPPER_FAP_B64 = (
 	_zd('639zzzzzzzzzzs_flipper_fap/FLIPPER_FAP_B64', "")
 )
