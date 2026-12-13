@@ -195,6 +195,20 @@ def fehler_katalog_einbetten(nur_pruefen=False):
     return True
 
 
+def unterlagen_einbetten(nur_pruefen=False):
+    """real-werkstatt-unterlagen (Besitzer 13.12.2026): Pin-Belegung, Stromlaufplan, offene Punkte der Verkabelung und die Dokumente
+    «Einrichtung Raspberry Pi» / «SSD statt Speicherkarte» für «Bauen» – werkzeuge/werkstatt_unterlagen.py schreibt daraus
+    quelle/639ve_daten_unterlagen.py und die Dateien des Simulators (simulator3d/inhalte/gehaeuse/unterlagen*). Ändert sich eine
+    Quelle, bettet jeder Bau sie neu ein (wie ui_gemeinsam_einbetten); nur_pruefen: nur melden, ob alles passt."""
+    hier = os.path.dirname(os.path.abspath(__file__))     # (a copy of bauen.py alone - tests build quelle/ elsewhere - leaves 639ve as it is)
+    if not (os.path.isfile(os.path.join(QUELLE, "639ve_daten_unterlagen.py")) and os.path.isfile(os.path.join(hier, "werkstatt_unterlagen.py"))
+            and os.path.isfile(os.path.join(REPO, "hardware", "gehaeuse", "bau.json"))):
+        return True
+    sys.path.insert(0, hier)
+    import werkstatt_unterlagen
+    return werkstatt_unterlagen.einbetten(nur_pruefen=nur_pruefen)
+
+
 FAP_TEIL = "639zzzzzzzzzzs_flipper_fap.py"                # Flipper-App: flipper/dist/moveeye.fap, eingebettet als FLIPPER_FAP_B64
 FAP_DATEI = os.path.join(REPO, "flipper", "dist", "moveeye.fap")
 FAP_RE = re.compile(r'(# >>> FAP \(bauen\.py\)\n)(.*?)(# <<< FAP\n)', re.S)
@@ -1431,7 +1445,7 @@ def main():
         return groessen()
     if a.pruefen:
         if (not doppelte_melden() or not ui_gemeinsam_einbetten(nur_pruefen=True) or not fehler_katalog_einbetten(nur_pruefen=True)
-                or not fap_einbetten(nur_pruefen=True)):
+                or not fap_einbetten(nur_pruefen=True) or not unterlagen_einbetten(nur_pruefen=True)):
             return 1
         v = version()
         f, zf = dateiname(v), zd_pfad(v)
@@ -1484,7 +1498,8 @@ def main():
             za = zd_pfad(alt)
             if os.path.isfile(za) and git("rm", "-q", os.path.basename(za)).returncode != 0:
                 os.remove(za)
-    if not doppelte_melden() or not ui_gemeinsam_einbetten() or not fehler_katalog_einbetten() or not fap_einbetten():
+    if (not doppelte_melden() or not ui_gemeinsam_einbetten() or not fehler_katalog_einbetten() or not fap_einbetten()
+            or not unterlagen_einbetten()):
         return 1
     v = version()
     f, zf = dateiname(v), zd_pfad(v)

@@ -116,7 +116,7 @@ THEMA_WORT = {
     "blinki": "blinki claude chat namen wissen plaudern steuern cloud kosten modelle regeln gesicht fuehrer internet vorschau "
               "kihilfe einrichten sprache",
     "pi-claude": "entwickler kopie dev testversion pi",
-    "gehaeuse": "gehaeuse bau3d v6 beta druck lage einzelteil fertig kaufen varianten sw",
+    "gehaeuse": "gehaeuse bau3d v6 beta druck lage einzelteil fertig kaufen varianten sw werkstatt unterlagen",
     "update": "updates nachladen zusatzdaten werkseinstellungen stand autostart selbstheilung start",
     "simulator": "sim simulator simulator3d simwerte simzentrale simsperre simstopp simdopp simkompakt nopisim smalltv smalltv2 "
                  "wechsel schnittstelle linse rechnet drei intern ei horror nachspielen uebungen echt stoerungen tagebuch link "

@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 15:59",
+ "generated": "2026-12-13 17:24",
  "versions": [
+  {
+   "version": "4.85.0",
+   "file": "webcam_bewegung_4_85_0.py",
+   "url": "",
+   "sha256": "f30f53c6ae61fe14a70a8724be9b0392f432c4918ea1a31276312a72f2443f97",
+   "date": "2026-12-13 17:24",
+   "notes": "Bauen: Unterlagen verknüpft – Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen, ×) mit Kasten «Offen»; Software «📘 Einrichtung Raspberry Pi»; Wartung «💾 SSD statt Speicherkarte»; Drucken «🔧 Nachrüsten (provisorisch)»: Führung + Stopfen für den Taster PSW des X1206 (STL laden, Einbau; Gehäuse 6.3.5)",
+   "size": 4037057,
+   "sig": "56171b5e8f52e19704ffc23319309fffd3667593ae7b2e36fc35f683d439ad949969e111c450ec0d8fd778f8bb16caea7d6cf9052f69b601b6f60d2e8f53360d",
+   "data": {
+    "file": "moveeye_daten_4_85_0.zip",
+    "url": "",
+    "sha256": "b42641868e706af1bc0c0faed651a2b4c4c4c696aa195af36297fc54fe83cde9",
+    "size": 24770080,
+    "sig": "177a36ccf3b10e82b68ba0c6519f27af16b01c62afc583cd11b01826e5337a6b1fc6fce221fbabb1d858825e89202e8cef774d846990a995b8456c70676ef708"
+   }
+  },
   {
    "version": "4.84.0",
    "file": "webcam_bewegung_4_84_0.py",
