@@ -4638,6 +4638,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `demo_start_test.py` – Test für demo_start.py («MoveEye beim Host», Teil 639zzzzw) – ohne Netz, ohne Browser, mit einem Wegwerf-Schlüssel.
 - `deutsch_luecken_test.py` – Test «deutsche Lücken» (Teil 639zzl): keine englischen Texte im deutschen Web, wo es den deutschen Text gibt.
 - `druck_lage.py` – Druck-Lage: wie jedes Druckteil auf der Druckplatte liegt (Einzelteil-Vorschau «Bauen», Paket real-einzelteil-vorschau, 01.11.2026).
+- `durchklicken.py` – Rundgang: das gemeinsame Prüf-Skript vor «fertig» (Besitzer 13.12.2026, CLAUDE.md Regel 12).
 - `ei_test.gd` – Test des Bergtal-Geheimnisses (simulator3d/scripts/bergtal_ei.gd) ohne Bild – der ganze Ablauf über die Steuer-API.
 - `einrichten.sh` – MoveEye auf einem frischen Raspberry Pi einrichten (Raspberry Pi OS Bookworm, Pi 5) - 2.98.18.
 - `einsendung_holen.py` – Ergebnis einer früheren Einsendung in die Arbeitskopie holen (für Ketten von Pi-Aufträgen).
