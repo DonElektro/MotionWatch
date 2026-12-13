@@ -1,8 +1,19 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 13.12.2026 · Version **3.98.0** · MoveEye **4.70.1** · Gehäuse **6.3.1** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.6** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.99.0 (real-spezialteile, 13.12.2026): Spezialteile + «Platte zusammenstellen» wie MoveEye 4.86.0 (639we / 639wf)
+
+- `werkstatt_unterlagen.gd`: `nachruesten(pv)` zeigt «🔧 Spezialteile (provisorisch)» (bau.json «nachruesten», Gehäuse 6.3.6: Taster, Kopf +
+  Seitendeckel SG90, Dreh-Adapter, K1–K4 aus dem v6-ZIP), Vermerk «entfällt mit der Gehäuse-Beta», Platte «Zusatzteile» (`save_stl`).
+  `platte(pv)`: gleiche Liste wie MoveEye `wp_teile()` (`teile()`, Ids `v6:NN` / `sp:id`), `pick`, `auswahl`, `an_druckstudio()` (Teileliste
+  mit STL base64 an `http://127.0.0.1:5180/api/auftrag`, Knopf nur aktiv nach `/api/info`; Meta `ds_url` für Tests), `ueber_moveeye()`
+  (öffnet `/build/platte?t=…` der verbundenen MoveEye). **Unterschied zu MoveEye:** der Simulator verteilt selbst nicht (kein 3MF-Bau in
+  GDScript) – DruckStudio oder MoveEye machen die Platte. Dokumente mit `bb` je Sprache (fr / it / rm / en).
+- Daten: `inhalte/gehaeuse/unterlagen.json` + `nachruesten_*` (STL, 3MF, JPG) aus `werkzeuge/werkstatt_unterlagen.py`; Test
+  `werkzeuge/werkstatt_unterlagen_test.gd`.
 
 ## NEU 3.98.0 (real-werkstatt-unterlagen, 13.12.2026): Unterlagen in «Bauen» wie MoveEye 4.85.0 (Teil 639we)
 

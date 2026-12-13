@@ -69,12 +69,13 @@ def main():
             fehler.append(what)
         return c
     print("Werkstatt: Unterlagen (Pin-Belegung, Stromlaufplan, Offen, Einrichtung, SSD) · " + os.path.basename(datei), flush=True)
-    r = subprocess.run([sys.executable, os.path.join(HIER, "werkstatt_unterlagen.py"), "--pruefen"], capture_output=True, text=True)
-    ok(r.returncode == 0, "639ve und simulator3d/inhalte/gehaeuse/unterlagen* passen zur Quelle" + ("" if r.returncode == 0 else " – " + r.stdout.strip()[-200:]))
-    for bid, (src, _w, _h) in BILDER.items():
-        s = open(os.path.join(VERK, src), "rb").read()
-        sim = os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse", "unterlagen_%s.jpg" % bid)
-        ok(os.path.isfile(sim) and open(sim, "rb").read() == s and os.path.isfile(sim + ".import"), "Simulator: unterlagen_%s.jpg = Quelle (+ .import keep)" % bid)
+    sys.path.insert(0, HIER)
+    import werkstatt_unterlagen as wu                    # the MoveEye part strictly; the simulator copies belong to the Sim track
+    zz = wu.ziele(wu.daten())                             # (its own release, may run ahead of MoveEye) – there only: present
+    rel = lambda p: os.path.relpath(p, REPO).replace(os.sep, "/")
+    falsch = [rel(p) for p, b in zz.items() if not rel(p).startswith("simulator3d/") and (not os.path.isfile(p) or open(p, "rb").read() != b)]
+    ok(not falsch, "639ve (und die Platte «Zusatzteile») passen zur Quelle" + ("" if not falsch else " – " + ", ".join(falsch)))
+    ok(all(os.path.isfile(p) for p in zz if rel(p).startswith("simulator3d/")), "Simulator: Dateien der Unterlagen vorhanden (Inhalt prüft werkstatt_unterlagen_test.gd)")
     home = tempfile.mkdtemp(prefix="mw_unterlagen_")
     os.environ["MOTIONWATCH_HOME"] = home
     try:
@@ -83,7 +84,8 @@ def main():
         ns["DATA_DIR"] = home
         ns["log_event"] = lambda *x, **k: None
         st = str(ns["wu_selftest"]())
-        ok(not st.startswith("WARNING"), "Selbsttest 639we: " + st[:120])
+        ok(not st.startswith("WARNING") or (st.startswith("WARNING – Build documents") and not falsch),   # only the simulator copies ahead: ok
+           "Selbsttest 639we: " + st[:120])
         for k, de in (("Pin assignment (Pi 5)", "Pin-Belegung (Pi 5)"), ("Circuit diagram", "Stromlaufplan"), ("Still open", "Offen"),
                       ("Setting up the Raspberry Pi", "Einrichtung Raspberry Pi"), ("SSD instead of memory card", "SSD statt Speicherkarte")):
             ok(ns["DE"].get(k) == de and all(ns["TRX"][L].get(k) for L in ("fr", "it", "rm")), "Text in de/fr/it/rm: %s = %s" % (k, de))

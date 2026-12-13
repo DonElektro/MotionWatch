@@ -3,8 +3,8 @@ extends RefCounted
 ## hardware/gehaeuse/bau.json. NICHT VON HAND ÄNDERN (Texte dort ändern, dann «gehaeuse_bauen.py --texte»).
 ## Texte deutsch (T.t übersetzt sie, Übersetzungen kommen aus bau.json in i18n/texte.json).
 
-const QUELLE_SHA := "64f740623f425ca33a25ebb90bf6d29819de0029f7bef421dbe220b6a7109602"
-const VERSION := "6.3.5"
+const QUELLE_SHA := "23306174c83673bef35789346ecb6c490b84640ec7d825af147f0cb44bb56bd0"
+const VERSION := "6.3.6"
 const KOPF_FARBE := "#f59a4a"   # Kopfteil (dreht / neigt) in MoveEye-Orange
 const KOPF_TEILE := ["turntable", "yoke", "arm2", "head", "side", "lamp1", "lamp2", "head52"]
 const GRAU := "#9a9ea3"   # Unterteil, Deckel, Zwischenboden, Füsse, Stopfen
@@ -1132,8 +1132,8 @@ const BAU := {
 				"von": "pi",
 				"nach": "therm",
 				"art": "spi",
-				"pins": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (Kabel MX1.25 10-polig)",
-				"unklar": "genaue Belegung des 10-poligen Kabels: Waveshare-Wiki, nicht mit dem echten Modul geprüft"
+				"pins": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · Kabel MX1.25 10-polig, Belegung laut Aufdruck von der RESET-Taste her: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 per Lötbrücke – nie 0x41 (das ist die PCA9685)",
+				"geprueft": "13.12.2026 (Besitzer, Aufdruck am Modul)"
 			},
 			{
 				"id": "cam0",
@@ -1851,8 +1851,8 @@ const BAU := {
 		"v53": "Variante v5.3 (Einsätze, Akkuklappe, Halter, Luftkanal)"
 	},
 	"nachruesten": {
-		"titel": "🔧 Nachrüsten (provisorisch)",
-		"hinweis": "Provisorische Lösung für das gedruckte Gehäuse v6 – wird später fest ins Gehäuse übernommen (eigene Gehäuse-Version). Masse aus einem Foto geschätzt: vor dem Bohren nachmessen.",
+		"titel": "🔧 Spezialteile (provisorisch)",
+		"hinweis": "Provisorische Teile für das gedruckte Gehäuse v6 – sie kommen später fest ins Gehäuse und entfallen mit der Gehäuse-Beta. Alle zusammen auf der Druckplatte «Zusatzteile». Masse zum Teil aus Fotos geschätzt: vor dem Einbau nachmessen.",
 		"gruppen": [
 			{
 				"id": "taster_psw",
@@ -1866,7 +1866,8 @@ const BAU := {
 						"masse": "Flansch 18 × 18 × 2 mm · Röhrchen 22 mm, innen Ø 3,2, aussen Ø 7",
 						"material": "PETG",
 						"stueck": 1,
-						"druck": "Flansch unten auf dem Druckbett, ohne Stützen, 100 % Füllung, Schicht 0,12–0,16 mm, ca. 10 min"
+						"druck": "Flansch unten auf dem Druckbett, ohne Stützen, 100 % Füllung, Schicht 0,12–0,16 mm, ca. 10 min",
+						"quelle": "repo"
 					},
 					{
 						"id": "taster_stopfen",
@@ -1875,7 +1876,8 @@ const BAU := {
 						"masse": "Kopf Ø 6 · Zapfen Ø 2,9 × 3 mm · Lasche",
 						"material": "TPU (empfohlen) oder PETG",
 						"stueck": 1,
-						"druck": "Kopf unten, ohne Stützen, TPU empfohlen (dichtet besser), ca. 5 min"
+						"druck": "Kopf unten, ohne Stützen, TPU empfohlen (dichtet besser), ca. 5 min",
+						"quelle": "repo"
 					}
 				],
 				"material": [
@@ -1907,8 +1909,119 @@ const BAU := {
 						"titel": "Skizze (Schnitt, Masse vorläufig)"
 					}
 				]
+			},
+			{
+				"id": "kopf_sg90",
+				"titel": "Kopf + Seitendeckel für den Tilt-Servo SG90",
+				"text": "Statt 06 Kopf und 07 Seitendeckel, wenn als Tilt-Servo ein SG90 eingebaut wird (Masse des Besitzers: A 32,4 · B 23,4 · C 20,0 · D 6 · E 31,3 · G 12 · H 27,5 mm). Sonst gleich wie der v6-Kopf.",
+				"teile": [
+					{
+						"id": "kopf_sg90",
+						"datei": "MoveEye_06_Kopf_SG90_provisorisch.stl",
+						"quelle": "repo",
+						"name": "Kopf SG90 (statt 06)",
+						"masse": "ca. 48 × 64 × 64 mm",
+						"material": "PETG oder ASA",
+						"stueck": 1,
+						"druck": "offene Seite unten, ohne Stützen, 20 % Füllung"
+					},
+					{
+						"id": "seitendeckel_sg90",
+						"datei": "MoveEye_07_Seitendeckel_SG90_provisorisch.stl",
+						"quelle": "repo",
+						"name": "Seitendeckel SG90 (statt 07)",
+						"masse": "ca. 47 × 61 × 37 mm",
+						"material": "PETG oder ASA",
+						"stueck": 1,
+						"druck": "flach, ohne Stützen, 40 % Füllung"
+					}
+				],
+				"bilder": [
+					{
+						"id": "kopf_sg90_vorschau",
+						"datei": "Kopf_SG90_Vorschau.jpg",
+						"ic": "🧩",
+						"titel": "Vorschau Kopf SG90"
+					},
+					{
+						"id": "sg90_skizze",
+						"datei": "../Servos/SG90_Messskizze.jpg",
+						"ic": "📐",
+						"titel": "Messskizze Servo (A–H)"
+					}
+				]
+			},
+			{
+				"id": "dreh_adapter",
+				"titel": "Dreh-Servo-Adapter 2,5 mm (FT90M)",
+				"text": "Zwischen dem Horn des Dreh-Servos (FT90M, 280°) und dem Drehteller: gleicht 2,5 mm Höhe aus; das Horn liegt in der Tasche unten, der Zapfen oben greift in die Mulde des Drehtellers. Hornschraube länger nehmen.",
+				"teile": [
+					{
+						"id": "dreh_adapter",
+						"datei": "Drehservo_Adapter_2_5mm.stl",
+						"quelle": "repo",
+						"name": "Dreh-Servo-Adapter 2,5 mm",
+						"masse": "ca. 41 × 14 × 6,3 mm",
+						"material": "PETG oder ASA",
+						"stueck": 1,
+						"druck": "Platte unten, Zapfen oben, ohne Stützen, 100 % Füllung"
+					}
+				]
+			},
+			{
+				"id": "klebehalter",
+				"titel": "Klebehalter K1–K4",
+				"text": "Die vier Halter im Unterteil (Teile 38–41, Platte K): werden innen angeklebt und kommen später fest ins Unterteil.",
+				"teile": [
+					{
+						"id": "kleb_k1",
+						"datei": "STL/MoveEye_v6-Test_38_Klebehalter_Mikrofon.stl",
+						"quelle": "v6",
+						"name": "Klebehalter K1: Mikrofon-Rahmen (Stirnwand innen, Mikrofon von oben einschieben)",
+						"masse": "Teil 38",
+						"material": "PETG",
+						"stueck": 1,
+						"druck": "Klebefläche (Wandseite) auf dem Bett, ohne Stützen"
+					},
+					{
+						"id": "kleb_k2",
+						"datei": "STL/MoveEye_v6-Test_39_Klebehalter_Konsole_USB.stl",
+						"quelle": "v6",
+						"name": "Klebehalter K2: Konsole USB-Soundkarte (Stirnwand über dem Lautsprecher, 2 Kabelbinder)",
+						"masse": "Teil 39",
+						"material": "PETG",
+						"stueck": 1,
+						"druck": "Klebefläche (Wandseite) auf dem Bett, ohne Stützen"
+					},
+					{
+						"id": "kleb_k3",
+						"datei": "STL/MoveEye_v6-Test_40_Klebehalter_Tablar_PCA9685.stl",
+						"quelle": "v6",
+						"name": "Klebehalter K3: Tablar PCA9685 (linke Wand, 4 × M2.5 × 6 selbstschneidend)",
+						"masse": "Teil 40",
+						"material": "PETG",
+						"stueck": 1,
+						"druck": "Klebefläche (Wandseite) auf dem Bett, ohne Stützen"
+					},
+					{
+						"id": "kleb_k4",
+						"datei": "STL/MoveEye_v6-Test_41_Klebehalter_Bock_PAM8403.stl",
+						"quelle": "v6",
+						"name": "Klebehalter K4: Bock PAM8403 (Boden, Platine in die Nut schieben)",
+						"masse": "Teil 41",
+						"material": "PETG",
+						"stueck": 1,
+						"druck": "stehend, Klebefläche unten, ohne Stützen"
+					}
+				]
 			}
-		]
+		],
+		"entfaellt": "entfällt mit der Gehäuse-Beta",
+		"platte": {
+			"datei": "MoveEye_Platte_Zusatzteile_X2D.3mf",
+			"titel": "Druckplatte «Zusatzteile» (X2D)",
+			"text": "Alle Spezialteile auf einer Platte für den Bambu X2D (256 × 256 mm, für beide Düsen 235,5 mm breit genutzt, 5 mm Rand)."
+		}
 	},
 	"bom_extra": {
 		"pi5": {
@@ -1955,6 +2068,7 @@ const BAU := {
 			"preis": 15.8,
 			"haendler": "bastelgarage",
 			"suche": "MG90S",
+			"alt": "provisorisch: Tilt SG90 (Kopf + Seitendeckel SG90 aus «Spezialteile»), Pan FT90M 280° (Dreh-Servo-Adapter 2,5 mm)",
 			"gruppe": "kopf"
 		},
 		"pca": {

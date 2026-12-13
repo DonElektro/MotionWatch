@@ -205,8 +205,33 @@ def unterlagen_einbetten(nur_pruefen=False):
             and os.path.isfile(os.path.join(REPO, "hardware", "gehaeuse", "bau.json"))):
         return True
     sys.path.insert(0, hier)
-    import werkstatt_unterlagen
-    return werkstatt_unterlagen.einbetten(nur_pruefen=nur_pruefen)
+    import werkstatt_unterlagen as wu
+    # only the MoveEye part (quelle/639ve, the plate in hardware/) is written / checked strictly here; the copies in simulator3d/
+    # belong to the Sim track (its own release, may run ahead of MoveEye) – a difference there is a warning, and a build of MoveEye
+    # never writes them (python3 werkzeuge/werkstatt_unterlagen.py does)
+    D = wu.daten()
+    falsch, sim = [], []
+    for p, b in wu.ziele(D).items():
+        rel = os.path.relpath(p, REPO).replace(os.sep, "/")
+        alt = open(p, "rb").read() if os.path.isfile(p) else None
+        if alt == b:
+            continue
+        if rel.startswith("simulator3d/"):
+            sim.append(rel)
+            continue
+        if nur_pruefen:
+            falsch.append(rel)
+            continue
+        with open(p, "wb") as fh:
+            fh.write(b)
+        print("eingebettet: " + rel)
+    if sim:
+        print("WARNUNG: Unterlagen im Simulator weichen ab (%s) – werkzeuge/werkstatt_unterlagen.py, kommt mit dem Sim-Release"
+              % ", ".join(sim))
+    if falsch:
+        print("UNTERSCHIED: Unterlagen der Werkstatt passen nicht zur Quelle (%s) – werkzeuge/bauen.py laufen lassen" % ", ".join(falsch))
+        return False
+    return True
 
 
 FAP_TEIL = "639zzzzzzzzzzs_flipper_fap.py"                # Flipper-App: flipper/dist/moveeye.fap, eingebettet als FLIPPER_FAP_B64
