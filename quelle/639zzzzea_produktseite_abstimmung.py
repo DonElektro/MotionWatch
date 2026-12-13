@@ -810,7 +810,8 @@ INFO2_BREIT_CSS = """@media (min-width:700px){
   html body .wrap{max-width:min(1320px,calc(100vw - 64px));padding:0 24px}
   html body .rail{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-html.mw-fenster #close2{display:none!important}   /* 4.86.1: in the window of «Mehr» (639zzzzx) only its × - no second ✕ */"""
+html.mw-fenster #close2{display:none!important}   /* 4.86.1: in the window of «Mehr» (639zzzzx) only its × - no second ✕ */
+html.mw-fenster #gv-top{display:none!important}   /* 4.86.1: in the window no «Version 1 / 2» bar (Besitzer 13.12.2026) */"""
 
 
 def _if_v2_breit(h, ver):                                     # INFO_FILTERS (620): v2 only
