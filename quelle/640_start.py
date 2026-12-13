@@ -22,6 +22,7 @@ if __name__ == "__main__":
     ap.add_argument("--boot", action="store_true", help="(used by the autostart) started at boot: switch the own Wi-Fi on")
     ap.add_argument("--config", default="", help="folder for settings / log / certificate (default ~/.config/motionwatch)")
     ap.add_argument("--allow-wifi", action="store_true", help="allow this user to manage Wi-Fi, the own hotspot and the clock (run once with sudo) and exit")
+    ap.add_argument("--allow-apt", action="store_true", help="allow this user to check and install the Pi system updates (apt) from MoveEye over one helper (run once with sudo) and exit")
     ap.add_argument("--print-service", action="store_true", help="print a systemd unit file for autostart and exit")
     ap.add_argument("--install-service", action="store_true", help="install + enable the systemd service (run with sudo) and exit")
     ap.add_argument("--make-manifest", metavar="FOLDER", help="write FOLDER/versions.json for the update function and exit")
@@ -44,6 +45,8 @@ if __name__ == "__main__":
         sys.exit(self_test(a.self_test))
     if a.allow_wifi:
         sys.exit(allow_wifi())
+    if a.allow_apt:
+        sys.exit(allow_apt())
     if a.print_service:
         print(service_text()); sys.exit(0)
     if a.install_service:
