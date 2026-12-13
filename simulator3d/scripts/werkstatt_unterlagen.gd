@@ -30,6 +30,7 @@ var _drag := false
 var _last := Vector2.ZERO
 var last_saved := ""                # tests: the STL saved last (absolute path)
 const DATA = preload("res://scripts/werkstatt_daten.gd")
+const FH = preload("res://scripts/fehler_hilfe.gd")
 
 
 func _init(werkstatt) -> void:
@@ -117,7 +118,7 @@ func buttons(pv: VBoxContainer, tab: String) -> void:
 
 
 func nachruesten(pv: VBoxContainer) -> void:
-	"""«🔧 Nachrüsten (provisorisch)» at the end of Drucken (the same content as MoveEye #wu-nr)"""
+	"""«🔧 Spezialteile (provisorisch)» and «🧩 Platte zusammenstellen» at the end of Drucken (the same as MoveEye #wu-nr / #wp-box)"""
 	var N: Dictionary = DATA.BAU.get("nachruesten", {})
 	if N.is_empty():
 		return
@@ -134,6 +135,19 @@ func nachruesten(pv: VBoxContainer) -> void:
 	_ui["nr_titel"] = ht
 	w._lbl(v, "⚠ " + T.t(str(N.get("hinweis", ""))), Color("#d9a520"))
 	var dat: Dictionary = D.get("dateien", {})
+	var PL: Dictionary = N.get("platte", {})
+	if not PL.is_empty() and dat.has(str(PL.get("datei", ""))):  # the plate «Zusatzteile» (X2D)
+		var c0: VBoxContainer = w._card(v)
+		w._lbl(c0, "🖨 " + T.t(str(PL.get("titel", ""))), UI.TXT, true)
+		w._lbl(c0, T.t(str(PL.get("text", ""))), UI.MUT)
+		var pb := Button.new()
+		pb.text = "⬇ " + T.t("3MF speichern")
+		pb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		UI.primary(pb)
+		var pfn := str(PL["datei"])
+		pb.pressed.connect(func(): save_stl(pfn, true))
+		c0.add_child(pb)
+		_ui["nr_platte"] = pb
 	var n_btn := 0
 	for g in N.get("gruppen", []):
 		w._lbl(v, T.t(str(g.get("titel", ""))), UI.TXT, true)
@@ -155,8 +169,11 @@ func nachruesten(pv: VBoxContainer) -> void:
 			w._lbl(c, "%s  × %d" % [T.t(str(p.get("name", ""))), int(p.get("stueck", 1))], UI.TXT, true)
 			w._lbl(c, T.t(str(p.get("masse", ""))), UI.MUT)
 			w._lbl(c, T.t("Material") + ": " + T.t(str(p.get("material", ""))) + "  ·  " + T.t(str(p.get("druck", ""))), UI.MUT)
+			if str(N.get("entfaellt", "")) != "":
+				w._lbl(c, "⏳ " + T.t(str(N["entfaellt"])), Color("#d9a520"))
 			var fn := str(p.get("datei", ""))
-			if dat.has(fn):
+			var v6 := str(p.get("quelle", "repo")) == "v6"
+			if dat.has(fn) or v6:
 				var sv := Button.new()
 				sv.text = "⬇ " + T.t("STL speichern")
 				sv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -176,18 +193,211 @@ func nachruesten(pv: VBoxContainer) -> void:
 				i += 1
 				w._lbl(v, "%d.  %s" % [i, T.t(str(s))])
 	_ui["nr_stl"] = n_btn
+	platte(pv)
+
+
+# ---- «🧩 Platte zusammenstellen» (MoveEye 639wf): the same list; the simulator does not spread itself – «An DruckStudio senden»
+# (DruckStudio on this computer spreads the parts on the X2D bed) or «3MF über MoveEye» (opens /build/platte of the connected MoveEye)
+var wahl := {}                      # id -> [checkbox, spinbox]
+var ds_ok := false                  # DruckStudio answered /api/info
+var last_ds := {}                   # tests: what went to DruckStudio
+var last_mw := ""                   # tests: the MoveEye address opened
+
+
+func teile() -> Array:
+	"""[{id, nr, name (German, T.t), datei, quelle (v6 | sp), stueck, zusatz}] – the same order and ids as MoveEye wp_teile()"""
+	var out := []
+	var v6d: Dictionary = w.v6.D if w.v6 != null else {}
+	for t in v6d.get("teile", []):
+		var nr := str(t["nr"])
+		out.append({"id": "v6:" + nr, "nr": nr, "name": tx(t.get("name", {})), "datei": str(t["datei"]), "quelle": "v6",
+				"stueck": int(t.get("stueck", 1)), "zusatz": nr in ["38", "39", "40", "41"]})
+	for g in DATA.BAU.get("nachruesten", {}).get("gruppen", []):
+		for t in g.get("teile", []):
+			if str(t.get("quelle", "repo")) == "repo":
+				out.append({"id": "sp:" + str(t["id"]), "nr": "", "name": T.t(str(t.get("name", ""))), "datei": str(t["datei"]), "quelle": "sp",
+						"stueck": int(t.get("stueck", 1)), "zusatz": true})
+	return out
+
+
+func platte(pv: VBoxContainer) -> void:
+	var v: VBoxContainer = w._card(pv)
+	_ui["wp"] = v
+	w._lbl(v, "🧩 " + T.t("Platte zusammenstellen"), UI.TXT, true)
+	w._lbl(v, T.t("Teile anhaken und die Menge wählen – DruckStudio (oder MoveEye) verteilt sie auf das Bett des Bambu X2D (235,5 × 256 mm, 5 mm Rand). Passt nicht alles auf eine Platte, gibt es mehrere."), UI.MUT)
+	var sr := HFlowContainer.new()
+	sr.add_theme_constant_override("h_separation", 8)
+	v.add_child(sr)
+	for d in [["Alle Zusatzteile", "zusatz"], ["Alle Gehäuseteile", "v6"], ["Keine", ""]]:
+		var b := Button.new()
+		b.text = T.t(str(d[0]))
+		var k: String = d[1]
+		b.pressed.connect(func(): pick(k))
+		sr.add_child(b)
+	wahl = {}
+	var T6 := teile()
+	for q in ["v6", "sp"]:
+		w._lbl(v, T.t("Gehäuse v6") if q == "v6" else T.t(str(DATA.BAU.get("nachruesten", {}).get("titel", ""))), UI.TXT, true)
+		for p in T6:
+			if str(p["quelle"]) != q:
+				continue
+			var r := HBoxContainer.new()
+			v.add_child(r)
+			var ck := CheckBox.new()
+			ck.text = (str(p["nr"]) + " · " if str(p["nr"]) != "" else "") + str(p["name"])
+			ck.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ck.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			r.add_child(ck)
+			var sp := SpinBox.new()
+			sp.min_value = 1
+			sp.max_value = 50
+			sp.value = int(p["stueck"])
+			sp.suffix = T.t("Stk.")
+			r.add_child(sp)
+			wahl[str(p["id"])] = [ck, sp]
+	var gr := HFlowContainer.new()
+	gr.add_theme_constant_override("h_separation", 8)
+	v.add_child(gr)
+	var dsb := Button.new()
+	dsb.text = "📤 " + T.t("An DruckStudio senden")
+	UI.primary(dsb)
+	dsb.disabled = not ds_ok
+	dsb.tooltip_text = T.t("DruckStudio auf diesem Rechner starten")
+	dsb.pressed.connect(func(): an_druckstudio())
+	gr.add_child(dsb)
+	_ui["wp_ds"] = dsb
+	var mwb := Button.new()
+	mwb.text = "🖨 " + T.t("3MF über MoveEye")
+	mwb.pressed.connect(func(): ueber_moveeye())
+	gr.add_child(mwb)
+	_ui["wp_mw"] = mwb
+	var ml := UI.small("")
+	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(ml)
+	_ui["wp_msg"] = ml
+	ds_pruefen()
+
+
+func say(s: String) -> void:
+	if _ui.has("wp_msg") and is_instance_valid(_ui["wp_msg"]):
+		(_ui["wp_msg"] as Label).text = s
+
+
+func pick(k: String) -> void:
+	for p in teile():
+		if wahl.has(p["id"]):
+			(wahl[p["id"]][0] as CheckBox).button_pressed = (k == "zusatz" and bool(p["zusatz"])) or (k == "v6" and str(p["quelle"]) == "v6")
+
+
+func auswahl() -> Array:
+	var out := []
+	for id in wahl:
+		if (wahl[id][0] as CheckBox).button_pressed:
+			out.append([id, int((wahl[id][1] as SpinBox).value)])
+	return out
+
+
+func ds_pruefen() -> void:
+	"""GET http://127.0.0.1:5180/api/info (1.5 s) – the button works only when DruckStudio answers"""
+	var h := HTTPRequest.new()
+	h.timeout = 1.5
+	w.add_child(h)
+	h.request_completed.connect(func(res, code, _hd, body):
+		h.queue_free()
+		var j = JSON.parse_string(body.get_string_from_utf8()) if res == HTTPRequest.RESULT_SUCCESS and code == 200 else null
+		ds_ok = j is Dictionary and bool(j.get("ok", false))
+		if _ui.has("wp_ds") and is_instance_valid(_ui["wp_ds"]):
+			(_ui["wp_ds"] as Button).disabled = not ds_ok)
+	if h.request(ds_url() + "/api/info") != OK:
+		h.queue_free()
+
+
+func ds_url() -> String:
+	return str(w.get_meta("ds_url")) if w.has_meta("ds_url") else "http://127.0.0.1:5180"   # tests: a local server
+
+
+func datei_bytes(p: Dictionary) -> PackedByteArray:
+	"""the STL of a part: special parts from res://inhalte/gehaeuse/, v6 parts from the checked v6 ZIP (download in Drucken)"""
+	if str(p["quelle"]) == "sp":
+		var e: Dictionary = D.get("dateien", {}).get(str(p["datei"]), {})
+		return FileAccess.get_file_as_bytes(ORDNER + str(e.get("datei", ""))) if not e.is_empty() else PackedByteArray()
+	if w.v6 == null:
+		return PackedByteArray()
+	var z: String = w.v6.target_dir().path_join(str(w.v6.pin().get("datei", "")))
+	if not FileAccess.file_exists(z):
+		return PackedByteArray()
+	var zr := ZIPReader.new()
+	if zr.open(z) != OK:
+		return PackedByteArray()
+	var b := zr.read_file(str(w.v6.D.get("zip_ordner", "")) + "/" + str(p["datei"]))
+	zr.close()
+	return b
+
+
+func an_druckstudio() -> bool:
+	var sel := auswahl()
+	if sel.is_empty():
+		say(T.t("Nichts ausgewählt."))
+		return false
+	var P := {}
+	for p in teile():
+		P[p["id"]] = p
+	var tl := []
+	for s in sel:
+		var p: Dictionary = P[s[0]]
+		var b := datei_bytes(p)
+		if b.is_empty():
+			say(T.t("Die Druckdaten v6 fehlen – zuerst laden (Drucken, v6-ZIP).") if str(p["quelle"]) == "v6" else T.t("Datei fehlt."))
+			return false
+		tl.append({"name": (str(p["nr"]) + " " if str(p["nr"]) != "" else "") + str(p["name"]), "stl": Marshalls.raw_to_base64(b), "menge": int(s[1])})
+	last_ds = {"name": "MoveEye " + T.t("Platte zusammenstellen"), "teile": tl, "herkunft": "werkstatt", "oeffnen": true}
+	var h := HTTPRequest.new()
+	h.timeout = 30.0
+	w.add_child(h)
+	h.request_completed.connect(func(res, code, _hd, body):
+		h.queue_free()
+		var j = JSON.parse_string(body.get_string_from_utf8()) if res == HTTPRequest.RESULT_SUCCESS else null
+		say(T.t("An DruckStudio übergeben.") if j is Dictionary and bool(j.get("ok", false)) else (str(j.get("fehler", "")) if j is Dictionary else T.t("DruckStudio hat nicht geantwortet."))))
+	if h.request(ds_url() + "/api/auftrag", ["Content-Type: application/json", "X-DruckStudio: 1"], HTTPClient.METHOD_POST, JSON.stringify(last_ds)) != OK:
+		h.queue_free()
+		say(T.t("DruckStudio hat nicht geantwortet."))
+		return false
+	return true
+
+
+func ueber_moveeye() -> bool:
+	var sel := auswahl()
+	if sel.is_empty():
+		say(T.t("Nichts ausgewählt."))
+		return false
+	var q := []
+	for s in sel:
+		q.append("%s:%d" % [s[0], s[1]])
+	var path := "/build/platte?t=" + ",".join(q).uri_encode()
+	if FH.mw_base(w.main) == "":
+		say(T.t("MoveEye nicht verbunden – die Seite öffnet sich, sobald MoveEye verbunden ist."))
+		last_mw = path
+		return false
+	last_mw = path
+	w._open_mw(path)
+	return true
 
 
 func save_stl(name: String, show := false) -> String:
-	"""an STL of «Nachrüsten» into user://MoveEye_Druck/ (the folder opens with show); returns the path or an empty text"""
+	"""a file of «Spezialteile» (STL, plate 3MF; K1–K4 from the v6 ZIP) into user://MoveEye_Druck/ (the folder opens with show)"""
 	var e: Dictionary = D.get("dateien", {}).get(name, {})
-	if e.is_empty():
-		return ""
-	var b := FileAccess.get_file_as_bytes(ORDNER + str(e.get("datei", "")))
-	if b.size() != int(e.get("groesse", -1)):
-		return ""
+	var b := PackedByteArray()
+	if not e.is_empty():
+		b = FileAccess.get_file_as_bytes(ORDNER + str(e.get("datei", "")))
+		if b.size() != int(e.get("groesse", -1)):
+			return ""
+	else:
+		b = datei_bytes({"quelle": "v6", "datei": name})
+		if b.is_empty():
+			say(T.t("Die Druckdaten v6 fehlen – zuerst laden (Drucken, v6-ZIP)."))
+			return ""
 	DirAccess.make_dir_recursive_absolute("user://MoveEye_Druck")
-	var p := "user://MoveEye_Druck/MoveEye_Nachruesten_" + name
+	var p := "user://MoveEye_Druck/" + (name.get_file() if name.get_file().begins_with("MoveEye_") else "MoveEye_Spezialteile_" + name.get_file())
 	var f := FileAccess.open(p, FileAccess.WRITE)
 	if f == null:
 		return ""
@@ -199,7 +409,6 @@ func save_stl(name: String, show := false) -> String:
 			w.mehr.toast(T.t("Gespeichert: %s") % last_saved)
 		OS.shell_open(ProjectSettings.globalize_path("user://MoveEye_Druck"))
 	return last_saved
-
 
 func texture(id: String) -> ImageTexture:
 	if _tex.has(id):
@@ -307,13 +516,15 @@ func open(id: String) -> bool:
 		cr.add_child(hl)
 		start.call_deferred()
 	else:
-		if T.lang() != "de":
+		var bbs = m.get("bb", {})
+		var bbl: Dictionary = bbs if bbs is Dictionary else {"de": str(bbs)}
+		if T.lang() != "de" and not bbl.has(T.lang()):
 			var nl := UI.small(T.t("Dieses Dokument gibt es nur auf Deutsch."))
 			root.add_child(nl)
 			_ui["note"] = nl
 		var rt := RichTextLabel.new()
 		rt.bbcode_enabled = true
-		rt.text = str(m.get("bb", ""))
+		rt.text = str(bbl.get(T.lang(), bbl.get("de", "")))
 		rt.scroll_active = true
 		rt.selection_enabled = true
 		rt.size_flags_vertical = Control.SIZE_EXPAND_FILL
