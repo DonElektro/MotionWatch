@@ -32,3 +32,7 @@ es mit `python3 druck_pruefen.py`. Das echte Home des Besitzers ist `/home/kevla
 
 Kein Test. Bericht kurz auf Deutsch (Schweiz), ganz oben EIN Satz «Ergebnis: Slicen auf dem Pi geht / geht nicht / teilweise;
 Drucker gefunden ja/nein». Je Punkt Befehl + gekürzte Ausgabe. Keine Zugangscodes, Seriennummern, Passwörter.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-13_auftrag-2026-12-13_druckstudio-pruefung-jetzt` · Kosten $0.8169 · 13.12.2026 11:27
