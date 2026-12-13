@@ -47,6 +47,9 @@ Diese Datei ist die Kurzfassung; die Einzelheiten stehen in `docs/regeln/` (glei
 11. **Einfach zuerst, Probleme sofort:** Vorschläge beginnen mit «Einfachste Lösung: …» + Aufwand, dann «Mögliche Probleme: …».
     Nichts Kompliziertes, wenn es einfach geht. Merkst du ein mögliches Problem (auch mitten in der Arbeit), sofort melden – mit
     Vorschlag. Nie still abweichen: wird etwas einfacher oder komplizierter als gewünscht, vorher melden und begründen.
+12. **«Fertig» heisst umgesetzt und durchgeklickt:** kontrolliert wird immer, nur das Neue / Geänderte – ein Skript klickt in einem
+    Durchgang durch (Handy + iPad in der MoveEye-Hülle, Inhalt lesen), wenige Minuten. Die Bilder prüfen Helfer und Integrator;
+    der Besitzer sieht sie nicht und hört nur von Problemen.
 
 **Sprache:** Deutsch (Schweiz, «ss» statt «ß»), kurz und verständlich.
 

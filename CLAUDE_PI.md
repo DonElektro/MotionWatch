@@ -33,6 +33,9 @@ Kurzfassung von `CLAUDE.md` für Claude Code, das auf dem Raspberry Pi in der **
   + Aufwand, dann «Mögliche Probleme: …». Nichts Kompliziertes, wenn es einfach geht. Mögliche Probleme sofort melden, mit
   Vorschlag (headless: im Bericht). Nie still abweichen: einfacher oder komplizierter als gewünscht vorher melden und begründen
   (headless: im Bericht unter «Abweichungen»).
+- **«Fertig» heisst umgesetzt und durchgeklickt** (CLAUDE.md Regel 12): nur das Neue / Geänderte kurz kontrollieren (ein
+  Durchgang, Handy + iPad in der MoveEye-Hülle, Inhalt lesen, wenige Minuten); Bilder nicht dem Besitzer zeigen, nur Probleme
+  melden.
 
 ## Was du bearbeitest
 
