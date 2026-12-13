@@ -1,14 +1,15 @@
 #@ MoveEye – Teil 639wd: Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: gehaeuse, programm
-#@ Einstieg: _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), _639wd_routes() (/api/v6beta, /build/v6beta…;
+#@ Einstieg: _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), geh6_kopf(), _639wd_routes() (/api/v6beta, /build/v6beta…;
 #@   in ROUTE_HOOKS); Programmtext in der ZIP (GEH6_PY, zd_exec)
 #@ Überschreibt: geh_page (639wc)
 #@ Startet: –
-#@ Tests: werkzeuge/werkstatt_haube_test.gd, werkzeuge/werkstatt_haube_test.py, werkzeuge/werkstatt_klebehalter_test.gd,
+#@ Tests: werkzeuge/werkstatt_haube_test.gd, werkzeuge/werkstatt_haube_test.py, werkzeuge/werkstatt_kopf_test.py, werkzeuge/werkstatt_klebehalter_test.gd,
 #@   werkzeuge/werkstatt_klebehalter_test.py, werkzeuge/werkstatt_mehrfach_test.gd, werkzeuge/werkstatt_mehrfach_test.py,
 #@   werkzeuge/werkstatt_solo_test.gd, werkzeuge/werkstatt_solo_test.py, werkzeuge/werkstatt_v6_test.gd, werkzeuge/werkstatt_v6_test.py, geh6_selftest
 #@ Entscheide: v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket,
-#@   nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026)
+#@   nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim
+#@   (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (01.12.2026, «mw-werkstatt-v6-beta»): das neue Gehäuse v6 vor dem Druck in der Werkstatt ansehen und die
 # Druckdaten laden; Gehäuse 5.4 bleibt der Standard und unverändert (bau.json, 639v, 639vb, Gehäuse-Spur 5.4.0), v6 erscheint
@@ -124,6 +125,22 @@ GEH6_TX = {   # English key: (de, fr, it, rm)
     "Bought parts": ("Zukaufteile", "Pièces achetées", "Pezzi acquistati", "Parts cumpradas"),
     "Print part": ("Druckteil", "Pièce imprimée", "Pezzo stampato", "Part stampada"),
     "STL (this part)": ("STL (dieses Teil)", "STL (cette pièce)", "STL (questo pezzo)", "STL (questa part)"),
+    # real-build-kopf (Besitzer 13.12.2026, wie Sim 3.100.0): move the head with two sliders, red where parts touch, home position
+    "Move the head": ("Kopf bewegen", "Bouger la tête", "Muovere la testa", "Mover il chau"),
+    "Pan (head)": ("Schwenken", "Pivoter", "Rotazione", "Sguazzar"),
+    "Tilt (head)": ("Neigen", "Incliner", "Inclinazione", "Pender"),
+    "Pan servo: + = to the right": ("Schwenk-Servo (Pan): + = nach rechts", "Servo de pivotement (pan) : + = vers la droite",
+                                    "Servo di rotazione (pan): + = verso destra", "Servo da sguazzar (pan): + = a dretga"),
+    "Tilt servo: + = up": ("Kipp-Servo (Tilt): + = nach oben", "Servo d'inclinaison (tilt) : + = vers le haut",
+                           "Servo d'inclinazione (tilt): + = verso l'alto", "Servo da pender (tilt): + = ensi"),
+    "Head home position": ("Grundstellung", "Position de base", "Posizione di base", "Posiziun da basa"),
+    "Head back to the transport position (0° / 0°)": ("Kopf zurück in die Transportstellung (0° / 0°)", "Remettre la tête en position de transport (0° / 0°)",
+                                                      "Riportare la testa nella posizione di trasporto (0° / 0°)", "Chau enavos en la posiziun da transport (0° / 0°)"),
+    "servo from the settings": ("Servo aus den Einstellungen", "servo des réglages", "servo dalle impostazioni", "servo dals parameters"),
+    "Pan ±%d° (%s) · Tilt ±%d° (as built)": ("Schwenken ±%d° (%s) · Neigen ±%d° (wie eingebaut)", "Pivoter ±%d° (%s) · Incliner ±%d° (comme monté)",
+                                            "Rotazione ±%d° (%s) · Inclinazione ±%d° (come montato)", "Sguazzar ±%d° (%s) · Pender ±%d° (sco montà)"),
+    "Nothing collides": ("Nichts stösst an", "Aucune collision", "Nessuna collisione", "Nagut na tutga"),
+    "Collides (red)": ("Stösst an (rot)", "Collision (rouge)", "Collisione (rosso)", "Tutga (cotschen)"),
     "The v6 model comes from GitHub the first time – no connection? The lists work without it.": (
         "Das v6-Modell kommt beim ersten Mal von GitHub – keine Verbindung? Die Listen gehen auch ohne.",
         "Le modèle v6 vient de GitHub la première fois – pas de connexion ? Les listes fonctionnent sans.",
@@ -314,7 +331,10 @@ GEH6_CSS = (".g6{display:none}body.v6 .g6{display:block}body.v6 .g5,body.v6 #g-v
             "#v6-ms>.mut{flex-basis:100%;font-size:12px}#v6-ml{flex-basis:100%}#v6-ml summary{cursor:pointer;padding:4px 0}"
             "#v6-ms .seg button:disabled{opacity:.45}"
             "#v6-ml .ml6{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 12px;max-height:260px;overflow:auto;padding:4px 2px}"
-            "#v6-ml label{font-size:13px;align-items:flex-start;overflow-wrap:anywhere}input.ck6{width:18px;height:18px;flex:0 0 auto;margin:1px 0}\n")
+            "#v6-ml label{font-size:13px;align-items:flex-start;overflow-wrap:anywhere}input.ck6{width:18px;height:18px;flex:0 0 auto;margin:1px 0}"
+            "#v6-kopf{display:none}body.v6 #v6-kopf{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;flex-basis:100%;min-width:0;"
+            "border-top:1px solid var(--line);padding-top:8px}#v6-kopf>b,#v6-kopf>.mut{flex-basis:100%}#v6-kopf>.mut{font-size:12px}"
+            "#v6-kopf label>span{min-width:84px}#v6-kopf output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}#v6-k-st.hit{color:#ef4444}\n")
 if "#g6-warn" not in GEH_PAGE:
     GEH_PAGE = GEH_PAGE.replace("</style></head>", GEH6_CSS + "</style></head>", 1)
 if "/*GEH6*/" not in GEH_PAGE:
@@ -331,6 +351,7 @@ Object.assign(I18N.de, S.de);
 const D = S.beta, PIN = S.pin, E6 = {}; (S.m3.teile || []).forEach(e => E6[e.id] = e);
 B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";
 B.ms6 = []; B.only6 = false; B.ml6 = false;               // real-werkstatt-mehrfach: the selection (ids, in order) and «Only the selection»
+B.k6 = {pan: 0, tilt: 0, half: (S.kopf || {}).pan || 90, tmax: (S.kopf || {}).tilt || 70, pairs: []};   // real-build-kopf: the head (degrees, + = right / up)
 B.tg6 = {haube: false, halterung: false};                 // real-haube-v6: «Haube» / «Halterung» - both off when the page opens          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
 B.v6 = !!S.std;                                           // mw-v6standard: bau.json «gehaeuse_standard» = v6 -> v6 ab Werk
 try {                                                     // F7 (Besitzer 08.12.2026): a remembered 5.4 switches ONCE to v6,
@@ -532,8 +553,48 @@ function g6Ui() {                                         // the button «All pa
   const w = document.getElementById("v-whole");
   if (w) { w.hidden = !B.solo6; const ws = w.querySelector("span"); if (ws) { ws.dataset.i18n = "All parts"; ws.textContent = t("All parts"); } }
   ["v-exp", "v-xray", "v-inner"].forEach(i => { const e = document.getElementById(i); if (e) e.disabled = !!B.solo6; });
-  g6Toggles(); g6MSel();
+  g6Toggles(); g6Kopf(); g6MSel();
 }
+// real-build-kopf (Besitzer 13.12.2026: «Möchte, dass das alles nachgezogen wird» – wie Sim 3.100.0, werkstatt_kopf.gd): two sliders
+// «Schwenken» / «Neigen» set the servos, the parts that hang on them turn (3D: GEH6_3D k6mat), parts that touch turn red, «Grundstellung»
+// = transport position 0° / 0°. Range: tilt ±70° as built, pan from the servo settings (servo_half, e.g. FT90M 280° = ±140°).
+const kurz6 = id => { const n = pname(id), i = n.indexOf(" ("); return i > 0 ? n.slice(0, i) : n; };
+const deg6 = v => (v >= 0 ? "+" : "−") + Math.abs(Math.round(v)) + "°";
+function g6Kopf() {
+  let k = document.getElementById("v6-kopf");
+  if (!k) {
+    const ctl = document.getElementById("v3d-ctl"); if (!ctl) return;
+    k = el("div", "noprint"); k.id = "v6-kopf";
+    const ms = document.getElementById("v6-ms"); if (ms) ctl.insertBefore(k, ms); else ctl.appendChild(k);
+    k.appendChild(el("b", "", t("Move the head")));
+    [["pan", "Pan (head)", "Pan servo: + = to the right"], ["tilt", "Tilt (head)", "Tilt servo: + = up"]].forEach(([a, n, tip]) => {
+      const l = el("label"), r = document.createElement("input"), o = el("output", "", "+0°");
+      r.type = "range"; r.step = "1"; r.id = "v6-k-" + a; r.title = t(tip); o.id = "v6-k-" + a + "-v";
+      r.oninput = () => { B.k6[a] = +r.value; g6KopfUi(); bv("kopf6"); };
+      l.append(el("span", "", t(n)), r, o); k.appendChild(l);
+    });
+    const g = el("button", "sec", "⟲ " + t("Head home position")); g.type = "button"; g.id = "v6-k-grund"; g.title = t("Head back to the transport position (0° / 0°)");
+    g.onclick = () => { B.k6.pan = 0; B.k6.tilt = 0; g6KopfUi(); bv("kopf6", true); };
+    k.appendChild(g);
+    k.appendChild(el("div", "mut")).id = "v6-k-range";
+    k.appendChild(el("div", "mut")).id = "v6-k-st";
+  }
+  g6KopfUi();
+}
+function g6KopfUi() {
+  const K = B.k6, lim = {pan: K.half, tilt: K.tmax}, dis = !!B.solo6;
+  ["pan", "tilt"].forEach(a => { const r = document.getElementById("v6-k-" + a); if (!r) return;
+    r.min = String(-lim[a]); r.max = String(lim[a]); r.value = String(K[a]); r.disabled = dis;
+    document.getElementById("v6-k-" + a + "-v").textContent = deg6(K[a]); });
+  const g = document.getElementById("v6-k-grund"); if (!g) return;
+  g.disabled = dis || (!K.pan && !K.tilt);
+  document.getElementById("v6-k-range").textContent = fmt(t("Pan ±%d° (%s) · Tilt ±%d° (as built)"), Math.round(K.half), t("servo from the settings"), Math.round(K.tmax));
+  const st = document.getElementById("v6-k-st"), p = K.pairs || [];
+  st.classList.toggle("hit", p.length > 0);
+  st.textContent = !p.length ? "✓ " + t("Nothing collides") : "⚠ " + t("Collides (red)") + ": " +
+    p.slice(0, 3).map(x => kurz6(x[0]) + " ↔ " + kurz6(x[1])).concat(p.length > 3 ? ["+" + (p.length - 3)] : []).join(" · ");
+}
+B.onKopf6 = g6KopfUi;
 // real-haube-v6 (Besitzer 09.12.2026): «In der Werkstatt von MoveEye möchte ich die Haube und auch die Halterung separat ein und
 // ausblenden lassen können in der Übersicht» - two toggle buttons «Haube» and «Halterung» next to the view controls (like the
 // segment buttons, active = blue), both off when the page opens (not remembered). The same in the simulator (werkstatt_v6.gd).
@@ -618,6 +679,104 @@ const TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich
 for (const k in TG6) TG6[k].forEach(i => TGP[i] = k);
 (M6.teile || []).forEach(e => E6[e.id] = e);
 const bench0 = bench.position.y;
+// real-build-kopf (Besitzer 13.12.2026, wie Sim 3.100.0 werkstatt_kopf.gd): pan turns the groups «pan» + «tilt» about the vertical axis
+// through the balls, tilt turns «tilt» about the tilt axis (bearings 61800 / 685, pin, tube) – nested like the real head. Parts that
+// touch: surface points (about every 1.5 mm) of one part inside the body of the other (vertical ray count in columns ≤ 2 mm, at least
+// 0.5 mm deep, also sideways), both ways, from 4 points on = red. Only visible parts: head parts against yokes / turntable and the fixed
+// case (lid, tub, hood, plug, holders), yokes / turntable against the fixed case. A moment after the slider stops (on a phone too).
+const K6T = ["head", "side", "holder", "lhdeckel", "diff"], K6P = ["turntable", "yoke", "arm2"], K6F = ["lid", "tub", "haube", "stopfen", "halter_hinten", "halter"];
+const K6 = {geo: {}, hit: {}, pairs: [], sig: "", timer: 0, ms: 0, pc: null, tc: null}, K6TOL = 0.0005, K6N = 4, K6S = 0.0015, K6B = 0.01;
+function k6axes() {
+  const mi = id => { const m = (E6[id] || {}).mitte; return m ? new THREE.Vector3(m[0], m[1], m[2]) : null; };
+  const b = mi("balls"); K6.pc = new THREE.Vector3(b ? b.x : 0, 0, b ? b.z : 0);
+  let n = 0, y = 0, z = 0; ["bearing", "bearing2", "pin", "tube"].forEach(i => { const c = mi(i); if (c) { y += c.y; z += c.z; n++; } });
+  K6.tc = new THREE.Vector3(0, n ? y / n : 0.005, n ? z / n : 0);
+}
+function k6mat(id) {                                      // the movement of a part (null = it stays)
+  const g = (E6[id] || {}).gruppe; if (g !== "pan" && g !== "tilt") return null;
+  if (!K6.pc) k6axes();
+  const K = B.k6 || {pan: 0, tilt: 0}, about = (c, r) => new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(r).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+  const mp = about(K6.pc, new THREE.Matrix4().makeRotationY(-K.pan * Math.PI / 180));
+  return g === "pan" ? mp : mp.multiply(about(K6.tc, new THREE.Matrix4().makeRotationX(K.tilt * Math.PI / 180)));
+}
+function k6data(id) {                                     // once per part: surface points in buckets + the columns of the body
+  if (id in K6.geo) return K6.geo[id];
+  const m = P6[id], gm = m && m.geometry; if (!gm || !gm.attributes.position) return (K6.geo[id] = null);
+  const pa = gm.attributes.position, ix = gm.index, n = ix ? ix.count : pa.count, vi = i => ix ? ix.getX(i) : i;
+  gm.computeBoundingBox(); const bb = gm.boundingBox, sz = bb.getSize(new THREE.Vector3());
+  const c = Math.min(0.002, Math.max(0.0005, Math.max(sz.x, sz.z) / 200)), nx = Math.ceil(sz.x / c) + 1, nz = Math.ceil(sz.z / c) + 1;
+  const x0 = bb.min.x - c * 0.37, z0 = bb.min.z - c * 0.41, cols = new Map(), bk = new Map();
+  for (let f = 0; f + 2 < n; f += 3) {
+    const A = [pa.getX(vi(f)), pa.getY(vi(f)), pa.getZ(vi(f))], Bq = [pa.getX(vi(f + 1)), pa.getY(vi(f + 1)), pa.getZ(vi(f + 1))], C = [pa.getX(vi(f + 2)), pa.getY(vi(f + 2)), pa.getZ(vi(f + 2))];
+    const den = (Bq[2] - C[2]) * (A[0] - C[0]) + (C[0] - Bq[0]) * (A[2] - C[2]);
+    if (Math.abs(den) > 1e-14) {
+      const i0 = Math.max(0, Math.floor((Math.min(A[0], Bq[0], C[0]) - x0) / c - 0.5)), i1 = Math.min(nx - 1, Math.ceil((Math.max(A[0], Bq[0], C[0]) - x0) / c - 0.5));
+      const j0 = Math.max(0, Math.floor((Math.min(A[2], Bq[2], C[2]) - z0) / c - 0.5)), j1 = Math.min(nz - 1, Math.ceil((Math.max(A[2], Bq[2], C[2]) - z0) / c - 0.5));
+      for (let i = i0; i <= i1; i++) { const px = x0 + (i + 0.5) * c;
+        for (let j = j0; j <= j1; j++) { const pz = z0 + (j + 0.5) * c;
+          const l1 = ((Bq[2] - C[2]) * (px - C[0]) + (C[0] - Bq[0]) * (pz - C[2])) / den, l2 = ((C[2] - A[2]) * (px - C[0]) + (A[0] - C[0]) * (pz - C[2])) / den, l3 = 1 - l1 - l2;
+          if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+          const key = i * nz + j; let a = cols.get(key); if (!a) cols.set(key, a = []); a.push(l1 * A[1] + l2 * Bq[1] + l3 * C[1]); } }
+    }
+    const ux = [Bq[0] - A[0], Bq[1] - A[1], Bq[2] - A[2]], vx = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+    const ar = 0.5 * Math.hypot(ux[1] * vx[2] - ux[2] * vx[1], ux[2] * vx[0] - ux[0] * vx[2], ux[0] * vx[1] - ux[1] * vx[0]), k = Math.max(1, Math.ceil(Math.sqrt(ar) / K6S));
+    for (let u = 0; u <= k; u++) for (let v = 0; v <= k - u; v++) {
+      const p0 = A[0] + ux[0] * u / k + vx[0] * v / k, p1 = A[1] + ux[1] * u / k + vx[1] * v / k, p2 = A[2] + ux[2] * u / k + vx[2] * v / k;
+      const key = (Math.floor(p0 / K6B) + 512) * 1048576 + (Math.floor(p1 / K6B) + 512) * 1024 + (Math.floor(p2 / K6B) + 512);
+      let a = bk.get(key); if (!a) bk.set(key, a = []); a.push(p0, p1, p2);
+    }
+  }
+  cols.forEach((a, key) => cols.set(key, Float32Array.from(a.sort((p, q) => p - q))));
+  bk.forEach((a, key) => bk.set(key, Float32Array.from(a)));
+  return (K6.geo[id] = {box: bb.clone(), cols, bk, c, nx, nz, x0, z0});
+}
+function k6in(D, x, z, y, deep) {
+  const i = Math.floor((x - D.x0) / D.c), j = Math.floor((z - D.z0) / D.c);
+  if (i < 0 || j < 0 || i >= D.nx || j >= D.nz) return false;
+  const col = D.cols.get(i * D.nz + j); if (!col) return false;
+  let up = 0; for (let q = 0; q < col.length; q++) { if (deep && Math.abs(col[q] - y) < K6TOL) return false; if (col[q] > y) up++; }
+  return up % 2 === 1;
+}
+function k6count(S, ts, D, td, box, need) {               // surface points of S (in the box) inside the body of D
+  const inv = ts.clone().invert(), lb = box.clone().applyMatrix4(inv), e = new THREE.Matrix4().copy(td).invert().multiply(ts).elements;
+  let n = 0;
+  for (let ix = Math.floor(lb.min.x / K6B); ix <= Math.floor(lb.max.x / K6B); ix++) for (let iy = Math.floor(lb.min.y / K6B); iy <= Math.floor(lb.max.y / K6B); iy++)
+    for (let iz = Math.floor(lb.min.z / K6B); iz <= Math.floor(lb.max.z / K6B); iz++) {
+      const a = S.bk.get((ix + 512) * 1048576 + (iy + 512) * 1024 + (iz + 512)); if (!a) continue;
+      for (let q = 0; q < a.length; q += 3) {
+        const x = a[q], y = a[q + 1], z = a[q + 2];
+        if (x < lb.min.x || x > lb.max.x || y < lb.min.y || y > lb.max.y || z < lb.min.z || z > lb.max.z) continue;
+        const X = e[0] * x + e[4] * y + e[8] * z + e[12], Y = e[1] * x + e[5] * y + e[9] * z + e[13], Z = e[2] * x + e[6] * y + e[10] * z + e[14];
+        if (k6in(D, X, Z, Y, true) && k6in(D, X + K6TOL, Z, Y, false) && k6in(D, X - K6TOL, Z, Y, false) && k6in(D, X, Z + K6TOL, Y, false) && k6in(D, X, Z - K6TOL, Y, false)) {
+          if (++n >= need) return n; }
+      }
+    }
+  return n;
+}
+function k6touch(a, b) {
+  const A = k6data(a), Bd = k6data(b); if (!A || !Bd) return false;
+  P6[a].updateMatrix(); P6[b].updateMatrix();
+  const ta = P6[a].matrix, tb = P6[b].matrix, ba = A.box.clone().applyMatrix4(ta), bb = Bd.box.clone().applyMatrix4(tb);
+  if (!ba.intersectsBox(bb)) return false;
+  const box = ba.clone().intersect(bb).expandByScalar(0.001), n = k6count(A, ta, Bd, tb, box, K6N);
+  return n >= K6N || n + k6count(Bd, tb, A, ta, box, K6N - n) >= K6N;
+}
+const k6sig = () => [(B.k6 || {}).pan, (B.k6 || {}).tilt, B.explode, B.solo6, Object.keys(P6).filter(i => P6[i].visible).join(",")].join("|");
+function k6check() {                                      // check now; repaint when the red parts change
+  clearTimeout(K6.timer); K6.timer = 0; if (l6 !== 2) return;
+  const t0 = performance.now(), pairs = [], vis = i => P6[i] && P6[i].visible;
+  K6.sig = k6sig();
+  if (!B.solo6) {
+    const tl = K6T.filter(vis), pl = K6P.filter(vis), fl = K6F.filter(vis);
+    tl.forEach(a => pl.concat(fl).forEach(b => { if (k6touch(a, b)) pairs.push([a, b]); }));
+    pl.forEach(a => fl.forEach(b => { if (k6touch(a, b)) pairs.push([a, b]); }));
+  }
+  const hit = {}; pairs.forEach(p => { hit[p[0]] = 1; hit[p[1]] = 1; });
+  const ch = Object.keys(hit).sort().join() !== Object.keys(K6.hit).sort().join();
+  K6.hit = hit; K6.pairs = pairs; K6.ms = Math.round(performance.now() - t0); if (B.k6) B.k6.pairs = pairs;
+  if (ch) paint6();
+  if (B.onKopf6) B.onKopf6();
+}
 let l6 = 0, solo6 = "", only6 = 0;                        // solo6: the part the camera frames (mw-werkstatt-solo); only6: «Only the selection» framed
 function load6() {
   if ((l6 && l6 !== 3) || !S6) return; l6 = 1; msg.textContent = t("Loading 3D …");
@@ -652,17 +811,21 @@ function paint6() {
   bench.visible = !solo && !only;
   for (const id in P6) {
     if (solo) {                                           // only this part, where it is built in, without explosion
-      const m = P6[id], mat = m.material; m.visible = id === solo; m.position.set(0, 0, 0);
+      const m = P6[id], mat = m.material; m.visible = id === solo; m.position.set(0, 0, 0); m.quaternion.identity();
       mat.transparent = false; mat.opacity = 1; mat.depthWrite = true; mat.emissive.set(0x000000); mat.emissiveIntensity = 0; continue;
     }
     const m = P6[id], e = E6[id] || {}, ex = e.explosion || [0, 0, 0], on = cur.includes(id), k = B.explode, ins = ms.includes(id) || id === B.sel6;
     m.visible = only ? ins : ins || ((!!e.druck || B.inner || on) && (!TGP[id] || !!(B.tg6 || {})[TGP[id]] || on));   // hood / holder: only with their button (or in the step, selected)
-    m.position.set(ex[0] * k, ex[1] * k, ex[2] * k);
+    m.position.set(ex[0] * k, ex[1] * k, ex[2] * k); m.quaternion.identity();
+    const km = k6mat(id);                                 // real-build-kopf: pan / tilt like the servos (explosion in the moved frame)
+    if (km) km.multiply(new THREE.Matrix4().makeTranslation(ex[0] * k, ex[1] * k, ex[2] * k)).decompose(m.position, m.quaternion, m.scale);
     const see = B.xray && e.druck && !on && !ins, mat = m.material;
     mat.transparent = see; mat.opacity = see ? DRUCK_ALPHA : 1; mat.depthWrite = !see;
     const hi = ins || on;
     mat.emissive.set(hi ? (ins ? 0x3b82f6 : 0xf59a4a) : 0x000000); mat.emissiveIntensity = hi ? (ins ? 0.55 : 0.45) : 0;
+    if (K6.hit[id] && m.visible) { mat.emissive.set(0xff1a0d); mat.emissiveIntensity = 0.85; }   // real-build-kopf: parts that touch = red
   }
+  if (k6sig() !== K6.sig) { clearTimeout(K6.timer); K6.timer = setTimeout(k6check, 120); }   // moved / hood on or off: check a moment later
   if (solo !== solo6) {                                   // in: frame the part; out: the whole model as before (or the selection)
     solo6 = solo;
     if (solo) { frame6(); return; }
@@ -705,10 +868,14 @@ renderer.domElement.addEventListener("pointerup", ev => {
   if (B.onTap6) B.onTap6(id); else { B.sel6 = id; B.step6 = 0; B.onSelect6 && B.onSelect6(id); paint(); }   // real-werkstatt-mehrfach: tap = add / remove
 });
 B.api.paint = paint;
+B.api.kopf6 = now => { paint(); if (now) k6check(); };   // real-build-kopf: the sliders moved (now = check at once: «Grundstellung», tests)
 B.api.v6 = () => { if (B.v6 && l6 === 3) l6 = 0; if (B.v6) view(145, 22, 0.56); else view(145, 24, 0.5); paint(); };
 B.api.v6info = () => ({tg: Object.assign({}, B.tg6 || {}), loaded: l6, parts: Object.keys(P6).length, visible: g6.visible ? Object.values(P6).filter(m => m.visible).map(m => m.name) : [],
   v5visible: Object.values(parts).filter(p => p.mesh.visible).length, sel: B.sel6, step: B.step6, solo: solo6, dist: cam.position.distanceTo(ctl.target),
   ms: (B.ms6 || []).slice(), only: !!B.only6, framed: only6,
+  kopf: {pan: (B.k6 || {}).pan, tilt: (B.k6 || {}).tilt, half: (B.k6 || {}).half, tmax: (B.k6 || {}).tmax, pairs: K6.pairs.map(p => p.slice()), ms: K6.ms,
+    red: g6.visible ? Object.keys(K6.hit).filter(i => P6[i] && P6[i].visible) : [], busy: !!K6.timer,
+    q: Object.fromEntries(["head", "cam3", "lens_w", "yoke", "turntable", "tub"].filter(i => P6[i]).map(i => [i, P6[i].quaternion.toArray().map(v => Math.round(v * 1e4) / 1e4)]))},
   blue: g6.visible ? Object.values(P6).filter(m => m.visible && m.material.emissiveIntensity > 0.5).map(m => m.name) : []});
 const _reset6 = B.api.reset;
 B.api.reset = () => { if (B.v6 && solo6) frame6(); else if (B.v6 && only6) frameSel(); else _reset6(); };
@@ -788,9 +955,18 @@ def geh6_std():
     return ((GEH_BAU.get("gehaeuse_standard") or {}).get("id") == "v6")
 
 
+def geh6_kopf():
+    """real-build-kopf: the range of the sliders - pan from the servo settings (servo_half: 180° = ±90°, FT90M 280° = ±140°), tilt ±70° as built"""
+    try:
+        hp = float(servo_half("pan"))
+    except Exception:
+        hp = 90.0
+    return {"pan": round(hp, 1), "tilt": 70}
+
+
 def _geh_page_v6(*a, **k):                               # geh_page(off=…) (offline file) passes through; v6 stays out there
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "glb": str(GEH6_GLB["sha256"])[:16], "std": geh6_std(), "nur": geh6_nur(), "grp_sel": geh6_gruppen(), "pak": geh6_pakete() if geh6_std() else [],
+    data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "glb": str(GEH6_GLB["sha256"])[:16], "std": geh6_std(), "nur": geh6_nur(), "grp_sel": geh6_gruppen(), "pak": geh6_pakete() if geh6_std() else [], "kopf": geh6_kopf(),
             "grp6": (GEH_BAU.get("bom_gruppen") or {}).get("v6") or {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"},
             "de": {k_: DE.get(k_, k_) for k_ in GEH6_KEYS}}
     off = (a[0] if a else None) or k.get("off")
@@ -973,7 +1149,30 @@ _HELP6_MS = {
           "ils marcs en la glista da las parts ed ils buttuns da gruppa (p. ex. «Tegnaders encollads», «Chau»). «Mo la selecziun» mussa mo "
           "las parts tschernidas, «Svidar la selecziun» annullescha tut; explosiun e transparenza funcziunan vinavant.",
 }
-_HELP6 = {L_: _HELP6[L_] + _HELP6_TG[L_] + _HELP6_MS[L_] for L_ in _HELP6}
+# real-build-kopf (13.12.2026): move the head (like Sim 3.100.0)
+_HELP6_KOPF = {
+    "de": " <b>Kopf bewegen:</b> die Schieber «Schwenken» und «Neigen» stellen die Servos ein – Drehteller und Bügel drehen beim Schwenken "
+          "mit, Kopf, Kamera, Wärmebild und Lampen zusätzlich beim Neigen (um die echten Achsen). Neigen ±70° wie eingebaut, Schwenken nach "
+          "dem Servo in den Einstellungen (180° = ±90°, 280° = ±140°). Teile, die aneinanderstossen, leuchten rot; «⟲ Grundstellung» bringt "
+          "den Kopf zurück in die Transportstellung (0° / 0°). Mit «Haube» sieht man, dass die Transport-Haube den Kopf sperrt.",
+    "en": " <b>Move the head:</b> the sliders «Pan» and «Tilt» set the servos – turntable and yokes turn when panning, head, camera, "
+          "thermal camera and lamps also when tilting (about the real axes). Tilt ±70° as built, pan as the servo in the settings (180° = "
+          "±90°, 280° = ±140°). Parts that touch light up red; «⟲ Home position» brings the head back to the transport position (0° / 0°). "
+          "With «Hood» you see that the transport hood locks the head.",
+    "fr": " <b>Bouger la tête :</b> les curseurs «Pivoter» et «Incliner» règlent les servos – le plateau et les étriers tournent en pivotant, "
+          "la tête, la caméra, la caméra thermique et les lampes aussi en inclinant (autour des vrais axes). Inclinaison ±70° comme monté, "
+          "pivotement selon le servo des réglages (180° = ±90°, 280° = ±140°). Les pièces qui se touchent s'allument en rouge ; «⟲ Position "
+          "de base» ramène la tête en position de transport (0° / 0°). Avec «Capot», on voit que le capot de transport bloque la tête.",
+    "it": " <b>Muovere la testa:</b> i cursori «Rotazione» e «Inclinazione» regolano i servo – piatto e staffe girano con la rotazione, "
+          "testa, telecamera, termocamera e lampade anche con l'inclinazione (attorno agli assi veri). Inclinazione ±70° come montato, "
+          "rotazione secondo il servo nelle impostazioni (180° = ±90°, 280° = ±140°). I pezzi che si toccano si illuminano di rosso; "
+          "«⟲ Posizione di base» riporta la testa nella posizione di trasporto (0° / 0°). Con «Cappuccio» si vede che il cappuccio blocca la testa.",
+    "rm": " <b>Mover il chau:</b> ils cursurs «Sguazzar» e «Pender» regleschan ils servos – il plat ed ils manetschs sa volvan cun "
+          "sguazzar, il chau, la camera, la camera termica e las cazzolas er cun pender (enturn ils vairs axs). Pender ±70° sco montà, "
+          "sguazzar tenor il servo en ils parameters (180° = ±90°, 280° = ±140°). Parts che tutgan s'illumineschan cotschen; «⟲ Posiziun "
+          "da basa» maina il chau enavos en la posiziun da transport (0° / 0°). Cun «Chapitscha» vesas che la chapitscha bloccha il chau.",
+}
+_HELP6 = {L_: _HELP6[L_] + _HELP6_TG[L_] + _HELP6_MS[L_] + _HELP6_KOPF[L_] for L_ in _HELP6}
 
 
 def _help6(doc, lang):
@@ -1016,6 +1215,8 @@ def geh6_selftest():
     ids = {e["id"] for e in GEH6_M3["teile"]}
     assert {"haube", "stopfen", "halter", "halter_hinten"} <= ids and 'TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}' in GEH6_3D, "toggles: hood + holder in the model"
     assert "B.tg6 = {haube: false, halterung: false}" in GEH6_JS and "v6-tg-" in GEH6_JS, "toggles off when the page opens"
+    assert "v6-k-pan" not in GEH6_JS and '"v6-k-" + a' in GEH6_JS and "B.api.kopf6" in GEH6_3D and "k6mat(id)" in GEH6_3D, "real-build-kopf: sliders + movement"
+    assert all(i in {e_["id"] for e_ in GEH6_M3.get("teile", [])} for i in ("balls", "bearing", "pin", "tube", "head", "yoke", "haube")) and geh6_kopf()["tilt"] == 70, "real-build-kopf: axes from the model"
     _g = {g_["id"]: g_["teile"] for g_ in geh6_gruppen()}
     assert _g.get("kleb") == ["kleb_mic", "kleb_usb", "kleb_pca", "kleb_pam"] and {"base", "pan", "tilt", "druck", "kauf"} <= set(_g), "selection groups"
     assert not set(GEH6_UMSCHALT) & set(_g["druck"] + _g["base"]) and all(g_[1] in GEH6_TX for g_ in GEH6_GRUPPEN), "selection groups: toggles apart, texts"
@@ -1055,4 +1256,4 @@ def geh6_selftest():
 
 SELFTEST_EXTRA.append(("Build: case v6 beta (data, model, pinned ZIP, page)", geh6_selftest))
 '''
-zd_exec(GEH6_PY and "\n" * 30 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")   # line 31 of GEH6_PY = line 31: the line numbers are those of this file
+zd_exec(GEH6_PY and "\n" * 41 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")   # 41 = the line before «GEH6_PY = r'''»: the line numbers are those of this file

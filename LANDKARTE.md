@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1907 Zeilen
+### `000_kopf_aenderungen.py` · 1910 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -1022,7 +1022,7 @@ Verbindung zum Simulator.
 - Klassen: `SimThermalSource` (5 Methoden)
 - wird überschrieben von: `sim_control` → 639y; `sim_state` → 292, 554 … (11 Teile, zuletzt 639zzzzzg)
 - nutzt: 072_servo_planer (servo_blocked, servo_pos, servo_speed_deg); 068_pruefstand_pushes (msglog_recent); 146_echt_abgleich (real_look); 147_simsperre (simtask_local); 260_mehrere_geraete (device_uid); 315_referenz_scan (refscan_state); 318_blickwinkel (cam_fov_hv); 360_daten_simulator_python (sim_dir)
-- genutzt von: 81 Teilen
+- genutzt von: 82 Teilen
 - Themen (CI): alle (Kern)
 
 ### `292_simulator_sprache.py` · 14 Zeilen
@@ -2735,17 +2735,17 @@ Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/bauen_test.gd`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh_einzel_selftest`
 
-### `639wd_gehaeuse_v6_beta.py` · 1058 Zeilen
+### `639wd_gehaeuse_v6_beta.py` · 1259 Zeilen
 Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP.
-- Einstieg (Kopf): _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), _639wd_routes() (/api/v6beta, /build/v6beta…; in ROUTE_HOOKS); Programmtext in der ZIP (GEH6_PY, zd_exec)
-- Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026)
-- Funktionen: `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_nur`, `geh6_pakete`, `geh6_gruppen`, `geh6_std`, `_geh_page_v6`, `_639wd_routes`, `_help6`, `geh6_selftest`
+- Einstieg (Kopf): _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), geh6_kopf(), _639wd_routes() (/api/v6beta, /build/v6beta…; in ROUTE_HOOKS); Programmtext in der ZIP (GEH6_PY, zd_exec)
+- Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»)
+- Funktionen: `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_nur`, `geh6_pakete`, `geh6_gruppen`, `geh6_std`, `geh6_kopf`, `_geh_page_v6`, `_639wd_routes`, `_help6`, `geh6_selftest`
 - Routen: `/build/gehaeuse_v6_beta.glb`, `/api/v6beta`, `/build/v6beta.zip`, `/build/v6beta/datei/<path:name>`
 - überschreibt: `geh_page` (639wc)
 - trägt ein: `ROUTE_HOOKS` ← `_639wd_routes`
-- nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 639zzb_piper_stimme (piper_check_file)
+- nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 290_simulator_verbindung (servo_half); 639zzb_piper_stimme (piper_check_file)
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_mehrfach_test.gd`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh6_selftest`
+- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_kopf_test.py`, `werkzeuge/werkstatt_mehrfach_test.gd`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh6_selftest`
 
 ### `639we_werkstatt_unterlagen.py` · 360 Zeilen
 Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen / verschieben, × in der gemeinsamen Hülle MWFX), darunter der Hinweis «Offen» (offene Punkte der Verkabelung, 5 Sprachen); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt Speicherkarte» (Dokument lesbar, ×); Drucken «🔧 Nachrüsten (provisorisc…
@@ -4911,6 +4911,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkstatt_html.py` – Die Werkstatt «Bauen» als eigenständige HTML-Datei (Wunsch des Besitzers, 02.11.2026, Paket real-werkstatt-standalone).
 - `werkstatt_klebehalter_test.gd` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt Gehäuse v6 im Simulator (ohne Bild, Gehäuse 6.3.0, 10.12.2026, wie
 - `werkstatt_klebehalter_test.py` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt «Bauen» (Gehäuse 6.3.0, Teil 639wd / 639vd; Besitzer 10.12.2026).
+- `werkstatt_kopf_test.py` – Test «Kopf bewegen» in «Bauen» (Gehäuse v6, Teil 639wd; real-build-kopf, Besitzer 13.12.2026: «Möchte, dass das alles nachgezogen
 - `werkstatt_mehrfach_test.gd` – Test «mehrere Teile auswählen» in der Werkstatt Gehäuse v6 im Simulator (ohne Bild, real-werkstatt-mehrfach 10.12.2026, wie
 - `werkstatt_mehrfach_test.py` – Test «mehrere Teile auswählen» in der Werkstatt «Bauen» (Gehäuse v6, Teil 639wd; real-werkstatt-mehrfach, Besitzer 10.12.2026).
 - `werkstatt_solo_test.gd` – Test «Teil allein zeigen» in «Bauen» im Simulator (ohne Bild, mw-werkstatt-solo 02.12.2026, wie MoveEye 639wc / 639wd):
