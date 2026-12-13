@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-13 05:34",
+ "generated": "2026-12-13 06:30",
  "versions": [
+  {
+   "version": "4.80.0",
+   "file": "webcam_bewegung_4_80_0.py",
+   "url": "",
+   "sha256": "39713533972ee8a6a0ef66255b855ca95a96d46b2efeeca9d3e5222ac3a7db2c",
+   "date": "2026-12-13 06:29",
+   "notes": "Chat mit Claude: Untertitel aus = Kopf füllt den Bildschirm (mit Bild halb-halb); Sprechmodus kurz, ohne Symbole und ohne Ampel-Zeile beim Vorlesen; 🎙 nimmt das Mikrofon am Gerät (Bluetooth-Box mit Freisprechen nur beim Sprechen, sonst USB), wenn 🔊 auf MoveEye-Lautsprecher steht; der Kopfbereich fährt nicht mehr von selbst weg, wenn die Statusleiste eine Zeile dazubekommt; Bau-Infos: Verdrahtung der Zusatztasten (Gehäuse 6.3.3)",
+   "size": 4033450,
+   "sig": "edb82504fbdb09baa938969b2e21883af8bbf5551b7948ca4bd3a1fe7dd94ffba1a8c3ad64ebfb6249d6c71b09754719fab2d650bfe044138b4213c3cf094106",
+   "data": {
+    "file": "moveeye_daten_4_80_0.zip",
+    "url": "",
+    "sha256": "657d4530ef3155c32da3972aa9ccd86180206a02515737b4f2d8ca9436d87857",
+    "size": 21995335,
+    "sig": "bc20dfa2687616cc957da9673a07eb8d632df8b9537302e1eece751f396e47ee1c5b503eae6215937a1002b04992667cd4bdafa473947ff1773ce64262f4d10d"
+   }
+  },
   {
    "version": "4.79.0",
    "file": "webcam_bewegung_4_79_0.py",
