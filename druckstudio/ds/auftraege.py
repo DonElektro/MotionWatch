@@ -2,7 +2,7 @@
 Gedruckt wird nur nach Klick des Besitzers.
 
 Ein Auftrag hat eine Liste «teile» (je Teil eine STL/3MF und eine Menge). Die Teile werden nach Grundfläche auf das
-H2D-Bett verteilt (platte.py); passt nicht alles auf eine Platte, entstehen weitere Platten - jede wird einzeln
+X2D-Bett verteilt (platte.py); passt nicht alles auf eine Platte, entstehen weitere Platten - jede wird einzeln
 geslict und einzeln gedruckt. Ausnahme: ein einzelnes Bambu-Projekt mit «eigenen Einstellungen» wird so geslict, wie es
 gespeichert ist.
 """
@@ -26,6 +26,7 @@ ENDUNGEN = (".stl", ".3mf")
 MAX_GROESSE = 200 * 1024 * 1024
 MAX_TEILE = 60
 MAX_MENGE = 50
+DRUCKER = "X2D"                                              # Standardgerät des Besitzers (Bambu Lab X2D, 13.12.2026)
 
 
 class AuftragFehler(Exception):
@@ -271,12 +272,15 @@ class Auftraege:
             except (m3.ModellFehler, OSError, zipfile.BadZipFile):
                 info = None
         if not info:
-            return m3.H2D_BETT, [], m3.H2D_HOEHE, "H2D-Standard (beide Düsen, 300 × 320 mm) – Vorlage fehlt"
+            if e.get("bett_ganz"):
+                return m3.X2D_GANZ, [], m3.X2D_HOEHE_GANZ, "X2D-Standard (ganzes Bett, 256 × 256 mm) – Vorlage fehlt"
+            return m3.X2D_BEIDE, [], m3.X2D_HOEHE_BEIDE, "X2D-Standard (beide Düsen, 235,5 × 256 mm) – Vorlage fehlt"
         bereich = info["ganz"] if e.get("bett_ganz") else info["bereich"]
+        hoehe = info["hoehe_ganz"] if e.get("bett_ganz") else info["hoehe"]
         x0, y0, x1, y1 = bereich
-        q = "%s: %g × %g mm%s" % ("Vorlage" if info["bett_quelle"] == "Vorlage" else "H2D-Standard", x1 - x0, y1 - y0,
+        q = "%s: %g × %g mm%s" % ("Vorlage" if info["bett_quelle"] == "Vorlage" else "X2D-Standard", x1 - x0, y1 - y0,
                                   " (ganzes Bett)" if e.get("bett_ganz") else (" (Bereich beider Düsen)" if info["bereich"] != info["ganz"] else ""))
-        return bereich, info["sperren"], info["hoehe"], q
+        return bereich, info["sperren"], hoehe, q
 
     def _anordnen(self, a):
         if a.get("eigene_einstellungen"):
@@ -369,12 +373,12 @@ class Auftraege:
         else:
             vorlage = e.get("vorlage")
             if not vorlage or not os.path.isfile(vorlage):
-                raise AuftragFehler("H2D-Vorlage (.3mf) fehlt – in den Einstellungen wählen (siehe LIESMICH)")
+                raise AuftragFehler("X2D-Vorlage (.3mf) fehlt – in den Einstellungen wählen (siehe LIESMICH)")
             vdaten = m3.vorlage_lesen(vorlage)
             vinfo = m3.vorlage_info(vdaten)
             fil_v = len(vinfo["filamente"])
-            if vinfo["drucker"] and "H2D" not in vinfo["drucker"].upper():
-                hinweise.append("Achtung: Vorlage ist für «%s», nicht für den H2D" % vinfo["drucker"])
+            if vinfo["drucker"] and DRUCKER not in vinfo["drucker"].upper():
+                hinweise.append("Achtung: Vorlage ist für «%s», nicht für den %s" % (vinfo["drucker"], DRUCKER))
             if vinfo["objekte"]:
                 hinweise.append("Vorlage enthält schon %d Objekt(e) – sie werden auf jeder Platte mitgedruckt" % vinfo["objekte"])
             if e.get("strategie") == "zusammen" and len(a["teile"]) == 1 and t0["endung"] == ".stl" and t0["menge"] == 1:

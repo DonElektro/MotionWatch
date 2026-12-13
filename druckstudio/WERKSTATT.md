@@ -1,6 +1,6 @@
 # DruckStudio ↔ Werkstatt (MoveEye Sim)
 
-Stand 0.2.0 – **nur Beschreibung und Vorschlag**. Der Knopf im Simulator ist **noch nicht eingebaut** (das wäre ein
+Stand 0.2.1 – **nur Beschreibung und Vorschlag**. Der Knopf im Simulator ist **noch nicht eingebaut** (das wäre ein
 Simulator-Release, eigene Spur «Sim»); der Einbau folgt erst nach Rückfrage beim Besitzer.
 
 ## Schnittstelle
@@ -27,7 +27,7 @@ Mehrere Teile auf eine Platte (ab 0.2.0, «Platte zusammenstellen»):
                           {"name": "Clip",   "stl": "<base64>",            "menge": 4} ],   höchstens 60 Teile, Menge 1 … 50
                "herkunft": "werkstatt", "oeffnen": true
              }
-             DruckStudio verteilt alles auf das H2D-Bett (weitere Platten, wenn es nicht passt) und zeigt die Draufsicht.
+             DruckStudio verteilt alles auf das X2D-Bett (weitere Platten, wenn es nicht passt) und zeigt die Draufsicht.
              In der Antwort steht unter "auftrag" → "anordnung" → "platten" die Verteilung, unter "zu_gross" was nicht passt.
 Antwort 200: {"ok": true, "id": "20261213-153012-a1b2c3", "url": "http://localhost:5180/#auftrag=…", "auftrag": {…}}
 Fehler:      {"ok": false, "fehler": "…"}  (400 Eingabe, 403 Kopfzeile/Host fehlt)

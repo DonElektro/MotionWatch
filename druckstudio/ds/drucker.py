@@ -1,4 +1,4 @@
-"""Verbindung zum Bambu-Lab-Drucker (H2D) im eigenen WLAN - LAN-only mit Developer Mode.
+"""Verbindung zum Bambu-Lab-Drucker (X2D) im eigenen WLAN - LAN-only mit Developer Mode.
 
 Öffentlich dokumentierte Schnittstellen (Quellen, gelesen 13.12.2026):
   - bambu-printer-manager «MQTT Protocol Reference» (synman.github.io/bambu-printer-manager/mqtt-protocol-reference):
@@ -7,13 +7,15 @@
       "file": ..., "subtask_name": ..., "use_ams": ..., "ams_mapping": [...], "ams_mapping2": [...], "bed_leveling": ...}}
       ams_mapping: Fach-Nummern je Filament (0-103 AMS, -1 = ohne); ams_mapping2 = {"ams_id": n // 4, "slot_id": n % 4}.
       H2-Drucker erwarten bed_leveling / flow_cali / layer_inspect / vibration_cali als Zahl 0/1 (use_ams / timelapse bool).
+      FÜR DEN X2D NICHT GEPRÜFT: ob er die Zahl-Form wie die H2-Reihe erwartet und wie ams_mapping bei zwei mechanisch
+      umgeschalteten Düsen (Hauptdüse Direktantrieb, Hilfsdüse Bowden) aussehen muss - hier wie bei der H2-Reihe angenommen.
       Pause / Weiter / Abbrechen: {"print": {"sequence_id": "0", "command": "pause" | "resume" | "stop"}}
   - MQTT über TLS Port 8883, Benutzer «bblp», Passwort = Zugangscode; ganzer Status mit {"pushing": {"command": "pushall"}}
     (gleich bei ha-bambulab, github.com/greghesp/ha-bambulab, und OpenBambuAPI, github.com/Doridian/OpenBambuAPI).
   - FTPS mit implizitem TLS auf Port 990, Benutzer «bblp» (Bambu-Forum «Connecting to the p1s ftp with python»,
     forum.bambulab.com/t/connecting-to-the-p1s-ftp-with-python/115179: FTP_TLS-Unterklasse, die den Socket sofort einpackt,
     danach prot_p()). Der Datenkanal nutzt hier zusätzlich die TLS-Sitzung des Steuerkanals wieder (Vorsicht: viele
-    FTPS-Server verlangen das; am echten H2D noch nicht geprüft).
+    FTPS-Server verlangen das; am echten X2D noch nicht geprüft).
 Das Zertifikat des Druckers ist selbst signiert: es wird nicht geprüft (nur im eigenen Netz verwenden).
 """
 import ftplib
@@ -121,7 +123,7 @@ def project_file_befehl(datei, platte_gcode, name, use_ams=True, ams_zuordnung=N
         "ams_mapping2": [{"ams_id": 255, "slot_id": 255} if t < 0 else {"ams_id": t // 4, "slot_id": t % 4} for t in zuo],
         "timelapse": bool(zeitraffer),
         "bed_type": "auto",
-        "bed_leveling": int(bool(bett_nivellieren)),          # H2: Zahl statt bool
+        "bed_leveling": int(bool(bett_nivellieren)),          # H2: Zahl statt bool (X2D: nicht geprüft)
         "flow_cali": int(bool(flow_kalibrieren)),
         "layer_inspect": 0,
         "vibration_cali": 0,

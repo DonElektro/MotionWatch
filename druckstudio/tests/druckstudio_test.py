@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests für DruckStudio unter Linux - ohne echtes Windows, ohne echtes Bambu Studio, ohne echten H2D.
+"""Tests für DruckStudio unter Linux - ohne echtes Windows, ohne echtes Bambu Studio, ohne echten X2D.
 
   python3 druckstudio/tests/druckstudio_test.py        (im CI: Zeile in werkzeuge/ci_tests.txt)
 
@@ -34,7 +34,7 @@ import fake_drucker  # noqa: E402
 
 CODE = "GEHEIM-7f3a-91xq"
 FALSCH = "FALSCH-code-5521"
-SN = "0948TESTH2D0001"
+SN = "0948TESTX2D0001"
 fehler = []
 antworten = []                     # jeder Antworttext (für die Prüfung «Zugangscode nie sichtbar»)
 
@@ -66,9 +66,9 @@ def wuerfel_stl(binaer=True, a=10.0, b=None, c=None):
 
 
 def vorlage(mit_objekt=False):
-    """kleine H2D-Projekt-Vorlage wie aus Bambu Studio (leere Platte)"""
-    ps = {"printer_model": "Bambu Lab H2D", "nozzle_diameter": ["0.4", "0.4"],
-          "printable_area": ["0x0", "350x0", "350x320", "0x320"], "filament_settings_id": ["Bambu PLA Basic", "Bambu PETG"]}
+    """kleine X2D-Projekt-Vorlage wie aus Bambu Studio (leere Platte)"""
+    ps = {"printer_model": "Bambu Lab X2D", "nozzle_diameter": ["0.4", "0.4"],
+          "printable_area": ["0x0", "256x0", "256x256", "0x256"], "printable_height": "260", "filament_settings_id": ["Bambu PLA Basic", "Bambu PETG"]}
     obj = ('<object id="1" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/>'
            '<vertex x="0" y="1" z="0"/><vertex x="0" y="0" z="1"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/>'
            '<triangle v1="0" v2="1" v3="3"/><triangle v1="0" v2="2" v3="3"/><triangle v1="1" v2="2" v3="3"/></triangles>'
@@ -112,8 +112,8 @@ def teil_einheiten():
         pruefe(True, "kaputte STL wird abgelehnt")
     v = vorlage()
     info = m3.vorlage_info(v)
-    pruefe(info["drucker"] == "Bambu Lab H2D" and info["duesen"] == 2 and info["bett"] == (350.0, 320.0) and info["objekte"] == 0,
-           "Vorlage lesen: H2D, 2 Düsen, Bett 350×320, leer")
+    pruefe(info["drucker"] == "Bambu Lab X2D" and info["duesen"] == 2 and info["bett"] == (256.0, 256.0) and info["objekte"] == 0,
+           "Vorlage lesen: X2D, 2 Düsen, Bett 256×256, leer")
     neu = m3.modell_einsetzen(v, [m3.stl_lesen(wuerfel_stl())], menge=3, name="Würfel <A>")
     with zipfile.ZipFile(io.BytesIO(neu)) as z:
         modell = z.read("3D/3dmodel.model").decode()
@@ -124,7 +124,7 @@ def teil_einheiten():
            "Einstellungen der Vorlage bleiben, altes Slice-Ergebnis fällt weg")
     pruefe('key="extruder" value="1"' in ms and "W&#252;rfel" not in ms and "Würfel &lt;A&gt;" in ms,
            "model_settings: Extruder 1, Name sauber maskiert")
-    pruefe(" 175.000 160.000 0" in modell or "160.000 0" in modell, "Teile in der Mitte des Betts")
+    pruefe(" 128.000 0" in modell, "Teile in der Mitte des Betts (X2D 256 × 256)")
     pruefe(len(m3.netze_aus_3mf(neu)) == 3, "eigene 3MF wieder lesbar: je Teil auf der Platte ein Netz")
     pruefe(m3.ist_bambu_projekt(v) and not m3.ist_bambu_projekt(b"xx"), "Bambu-Projekt erkannt")
     # G-Code-Prüfung
@@ -142,8 +142,9 @@ def teil_einheiten():
     pruefe(m3.gcode_pruefen(gcode_3mf(["TIMELAPSE_START"]), "Metadata/plate_1.gcode", 2) == [], "Wort mit T am Anfang ist kein T-Befehl")
 
 
-def vorlage_h2d_echt():
-    """Vorlage mit Druckbereich je Düse und Sperrfläche wie im H2D-Profil"""
+def vorlage_x2d_echt():
+    """Vorlage mit Druckbereich je Düse und Sperrfläche (TESTDATEN: Masse nach Datenblatt X2D, die Lage des schmaleren
+    Bereichs ist angenommen - das echte X2D-Profil ist nicht geprüft)"""
     v = vorlage()
     b = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(v)) as zin, zipfile.ZipFile(b, "w") as z:
@@ -151,9 +152,9 @@ def vorlage_h2d_echt():
             d = zin.read(n)
             if n == "Metadata/project_settings.config":
                 ps = json.loads(d)
-                ps["extruder_printable_area"] = ["0x0,325x0,325x320,0x320", "25x0,350x0,350x320,25x320"]
+                ps["extruder_printable_area"] = ["0x0,256x0,256x256,0x256", "20.5x0,256x0,256x256,20.5x256"]
                 ps["bed_exclude_area"] = ["0x0,18x0,18x28,0x28"]
-                ps["printable_height"] = "325"
+                ps["printable_height"] = "260"
                 d = json.dumps(ps)
             z.writestr(n, d)
     return b.getvalue()
@@ -161,30 +162,36 @@ def vorlage_h2d_echt():
 
 def teil_packung():
     print("Platte zusammenstellen (Verteilen)")
-    info = m3.vorlage_info(vorlage_h2d_echt())
-    pruefe(info["bereich"] == (25.0, 0.0, 325.0, 320.0) and info["ganz"] == (0.0, 0.0, 350.0, 320.0) and info["hoehe"] == 325.0,
-           "H2D-Vorlage: Bereich beider Düsen 300 × 320, ganzes Bett 350 × 320, Höhe 325")
+    info = m3.vorlage_info(vorlage_x2d_echt())
+    pruefe(info["bereich"] == (20.5, 0.0, 256.0, 256.0) and info["ganz"] == (0.0, 0.0, 256.0, 256.0) and info["hoehe"] == 256.0
+           and info["hoehe_ganz"] == 260.0, "X2D-Vorlage: Bereich beider Düsen 235,5 × 256 (Höhe 256), ganzes Bett 256 × 256 (Höhe 260)")
     pruefe(info["sperren"] == [(0.0, 0.0, 18.0, 28.0)], "Sperrfläche aus bed_exclude_area")
     info0 = m3.vorlage_info(vorlage())
-    pruefe(info0["bereich"] == (0.0, 0.0, 350.0, 320.0), "Vorlage ohne Düsen-Bereiche: ganzes Bett")
+    pruefe(info0["bereich"] == (0.0, 0.0, 256.0, 256.0), "Vorlage ohne Düsen-Bereiche: ganzes Bett")
+    leer = io.BytesIO()
+    with zipfile.ZipFile(leer, "w") as z:
+        z.writestr("3D/3dmodel.model", "<model/>")
+    i2 = m3.vorlage_info(leer.getvalue())
+    pruefe(i2["bereich"] == (0.0, 0.0, 235.5, 256.0) and i2["ganz"] == (0.0, 0.0, 256.0, 256.0) and i2["hoehe"] == 256.0,
+           "ohne Einstellungen: X2D-Standard 235,5 × 256 (beide Düsen), ganz 256 × 256")
     import random
     rnd = random.Random(7)
     st_ = [{"id": i, "name": "T%d" % i, "b": rnd.uniform(8, 110), "t": rnd.uniform(8, 90), "h": 20} for i in range(40)]
-    e = pl.verteilen(st_, (25, 0, 325, 320), 5, 5, sperren=[(0, 0, 40, 30)], hoehe_max=325)
+    e = pl.verteilen(st_, (20.5, 0, 256, 256), 5, 5, sperren=[(0, 0, 40, 30)], hoehe_max=256)
     n = sum(len(p) for p in e["platten"])
     pruefe(n == 40 and not e["zu_gross"] and pl.pruefen(e) == [], "40 Teile: alle verteilt, im Rand, ohne Überlappung, Sperrfläche frei (%d Platten)" % len(e["platten"]))
     flaeche = sum(s["b"] * s["t"] for s in st_)
-    pruefe(len(e["platten"]) <= int(flaeche / (290 * 310)) + 2, "Packung dicht genug (%d Platten für %.0f cm²)" % (len(e["platten"]), flaeche / 100))
-    e = pl.verteilen([{"id": 1, "name": "lang", "b": 305, "t": 40, "h": 10}], (25, 0, 325, 320), 5, 5)
+    pruefe(len(e["platten"]) <= int(flaeche / (225.5 * 246)) + 2, "Packung dicht genug (%d Platten für %.0f cm²)" % (len(e["platten"]), flaeche / 100))
+    e = pl.verteilen([{"id": 1, "name": "lang", "b": 230, "t": 40, "h": 10}], (20.5, 0, 256, 256), 5, 5)
     pruefe(e["platten"] and e["platten"][0][0]["gedreht"] and e["platten"][0][0]["b"] == 40 and pl.pruefen(e) == [],
            "zu breit, aber gedreht passend -> 90° gedreht")
-    e = pl.verteilen([{"id": 1, "name": "lang", "b": 305, "t": 40, "h": 10}], (25, 0, 325, 320), 5, 5, drehen=False)
+    e = pl.verteilen([{"id": 1, "name": "lang", "b": 230, "t": 40, "h": 10}], (20.5, 0, 256, 256), 5, 5, drehen=False)
     pruefe(not e["platten"] and e["zu_gross"], "ohne Drehen: zu gross")
-    e = pl.verteilen([{"id": 1, "name": "riesig", "b": 330, "t": 330, "h": 10}, {"id": 2, "name": "hoch", "b": 20, "t": 20, "h": 400},
-                      {"id": 3, "name": "klein", "b": 20, "t": 20, "h": 10}], (25, 0, 325, 320), 5, 5, hoehe_max=325)
+    e = pl.verteilen([{"id": 1, "name": "riesig", "b": 260, "t": 260, "h": 10}, {"id": 2, "name": "hoch", "b": 20, "t": 20, "h": 258},
+                      {"id": 3, "name": "klein", "b": 20, "t": 20, "h": 10}], (20.5, 0, 256, 256), 5, 5, hoehe_max=256)
     pruefe(sorted(z["name"] for z in e["zu_gross"]) == ["hoch", "riesig"] and len(e["platten"]) == 1, "zu gross / zu hoch -> gemeldet, Rest verteilt")
-    e = pl.verteilen([{"id": i, "name": "Deckel", "b": 200, "t": 150, "h": 10} for i in range(5)], (0, 0, 350, 320), 5, 5)
-    pruefe([len(p) for p in e["platten"]] == [2, 2, 1] and pl.pruefen(e) == [], "5 grosse Teile -> 3 Platten (2 + 2 + 1)")
+    e = pl.verteilen([{"id": i, "name": "Deckel", "b": 120, "t": 100, "h": 10} for i in range(9)], (0, 0, 256, 256), 5, 5)
+    pruefe([len(p) for p in e["platten"]] == [4, 4, 1] and pl.pruefen(e) == [], "9 Deckel 120 × 100 -> 3 Platten (4 + 4 + 1)")
     # Drehung im 3MF bleibt (Druckausrichtung): Quader 10 × 20 × 30, im 3MF um X gekippt -> liegt 10 × 30, Höhe 20
     quader = m3.platte_einsetzen(vorlage(), [m3.stl_lesen(wuerfel_stl(True, 10, 20, 30)) + ("Q",)], [{"netz": 0, "x": 100, "y": 100}])
     b_ = io.BytesIO()
@@ -276,7 +283,7 @@ def teil_kette():
     tmp = tempfile.mkdtemp(prefix="druckstudio_test_")
     modus = os.path.join(tmp, "modus")
     open(modus, "w").write("ok")
-    vpfad = os.path.join(tmp, "H2D_Vorlage.3mf")
+    vpfad = os.path.join(tmp, "X2D_Vorlage.3mf")
     open(vpfad, "wb").write(vorlage())
     fd = fake_drucker.FakeDrucker(SN, CODE)
     st = Studio(fd, tmp)
@@ -395,14 +402,14 @@ def teil_kette():
         n_pf = len(fd.befehle_mit("project_file"))
         n_dat = len(fd.dateien)
         c, j = st.post("/api/auftrag", {"name": "Gehäuse v6", "oeffnen": False, "teile": [
-            {"name": "Deckel", "stl": base64.b64encode(wuerfel_stl(True, 200, 150, 10)).decode(), "menge": 3},
+            {"name": "Deckel", "stl": base64.b64encode(wuerfel_stl(True, 120, 100, 10)).decode(), "menge": 5},
             {"name": "Clip", "stl": base64.b64encode(wuerfel_stl(True, 20)).decode(), "menge": 4},
             {"name": "Riese", "stl": base64.b64encode(wuerfel_stl(True, 400, 400, 5)).decode(), "menge": 1}]})
         a = j.get("auftrag") or {}
         an = a.get("anordnung") or {"platten": [], "zu_gross": []}
         pruefe(c == 200 and len(a["teile"]) == 3 and a["status"] == "neu" and len(an["platten"]) == 2 and
-               [z["name"] for z in an["zu_gross"]] == ["Riese"] and sum(len(p) for p in an["platten"]) == 7,
-               "API mit Liste: 3 Teile, 7 Stück auf 2 Platten, «Riese» zu gross")
+               [z["name"] for z in an["zu_gross"]] == ["Riese"] and sum(len(p) for p in an["platten"]) == 9,
+               "API mit Liste: 3 Teile, 9 Stück auf 2 Platten, «Riese» zu gross")
         aidp = a["id"]
         time.sleep(0.3)
         pruefe(len(fd.befehle_mit("project_file")) == n_pf and len(fd.dateien) == n_dat, "Liste: kein automatisches Drucken")
@@ -411,7 +418,7 @@ def teil_kette():
         pruefe(len(an["platten"]) == 1 and sum(len(p) for p in an["platten"]) == 5, "Menge ändern -> neu verteilt (1 Platte)")
         c, j = st.post("/api/auftrag/%s/teil_weg" % aidp, {"nr": 3})
         pruefe(c == 200 and len(j["auftrag"]["teile"]) == 2 and not j["auftrag"]["anordnung"]["zu_gross"], "Teil entfernen")
-        c, j = st.post("/api/auftrag/%s/teil?datei=deckel2.stl&menge=2" % aidp, roh=wuerfel_stl(True, 200, 150, 10))
+        c, j = st.post("/api/auftrag/%s/teil?datei=deckel2.stl&menge=4" % aidp, roh=wuerfel_stl(True, 120, 100, 10))
         an = j["auftrag"]["anordnung"]
         pruefe(c == 200 and len(j["auftrag"]["teile"]) == 3 and len(an["platten"]) == 2, "Teil hinzufügen -> 2 Platten")
         n_log = len(open(os.path.join(tmp, "bambu.log")).readlines())

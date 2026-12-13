@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DruckStudio - 3D-Modelle (STL/3MF) slicen und auf dem Bambu Lab H2D drucken, nur auf dem Laptop (Windows).
+"""DruckStudio - 3D-Modelle (STL/3MF) slicen und auf dem Bambu Lab X2D drucken, nur auf dem Laptop (Windows).
 
 Eigenständiges Teilprojekt im MoveEye-Repository (gehört NICHT zu MoveEye, wird nicht in die MoveEye-Datei gebaut).
 Start:  python druckstudio.py            -> öffnet http://localhost:5180
@@ -60,7 +60,7 @@ def tray(url, stopp):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="DruckStudio – slicen und drucken auf dem Bambu Lab H2D")
+    ap = argparse.ArgumentParser(description="DruckStudio – slicen und drucken auf dem Bambu Lab X2D")
     ap.add_argument("--port", type=int, help="Port der Seite (Standard 5180 oder Einstellungen)")
     ap.add_argument("--daten", help="Ordner für Einstellungen und Aufträge (Standard %%APPDATA%%\\DruckStudio)")
     ap.add_argument("--kein-browser", action="store_true", help="Browser nicht öffnen")

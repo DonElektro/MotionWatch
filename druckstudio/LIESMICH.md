@@ -1,6 +1,6 @@
 # DruckStudio 0.2
 
-3D-Modelle (STL / 3MF) slicen und auf dem **Bambu Lab H2D** drucken – nur auf dem Laptop (Windows), ohne Raspberry Pi.
+3D-Modelle (STL / 3MF) slicen und auf dem **Bambu Lab X2D** drucken – nur auf dem Laptop (Windows), ohne Raspberry Pi.
 Eigenständiges Teilprojekt: gehört **nicht** zu MoveEye und wird nicht in die MoveEye-Datei gebaut.
 
 Ablauf: **Datei hochladen → slicen → Vorschau prüfen → «Drucken» bestätigen → Fortschritt**. Druckteile aus der
@@ -17,9 +17,9 @@ deinen Klick.
 
 Der Browser öffnet sich auf <http://localhost:5180>. Anderer Port: `DruckStudio.exe --port 5181`.
 
-## 2. Drucker vorbereiten (H2D)
+## 2. Drucker vorbereiten (X2D)
 
-Drucken aus anderen Programmen geht beim H2D nur im **LAN-Modus mit Developer Mode**:
+Drucken aus anderen Programmen geht beim X2D (wie bei den anderen neueren Bambu-Druckern; am X2D selbst noch nicht geprüft) nur im **LAN-Modus mit Developer Mode**:
 
 1. Am Drucker-Bildschirm: **Einstellungen → Netzwerk → «Nur LAN» (LAN Only Mode)** einschalten.
 2. Dort **Developer Mode** einschalten (Bambu-Firmware ab Anfang 2025; ohne ihn lehnt der Drucker fremde Befehle ab).
@@ -29,16 +29,16 @@ Drucken aus anderen Programmen geht beim H2D nur im **LAN-Modus mit Developer Mo
 Hinweis: Im LAN-Modus ist der Drucker nicht mit der Bambu-Cloud / Handy-App verbunden. Bambu Studio selbst kann ihn im
 LAN weiter nutzen.
 
-## 3. H2D-Vorlage speichern (wichtig)
+## 3. X2D-Vorlage speichern (wichtig)
 
-Mit blossen Systemprofilen gibt es beim H2D Fehler (Filament-/Düsen-Zuordnung, ungültige Werkzeugwechsel). Darum nutzt
+Mit blossen Systemprofilen gab es bei Doppeldüsen-Druckern Fehler (Filament-/Düsen-Zuordnung, ungültige Werkzeugwechsel). Darum nutzt
 DruckStudio **deine** Projekt-Vorlage aus Bambu Studio:
 
-1. Bambu Studio öffnen, **Drucker H2D** wählen, die beiden Düsen, Platte, Filamente (AMS-Fächer) und Prozess so einstellen,
+1. Bambu Studio öffnen, **Drucker X2D** wählen, beide Düsen (Hauptdüse und Hilfsdüse), Platte, Filamente (AMS-Fächer) und Prozess so einstellen,
    wie du normal druckst.
 2. **Platte leer lassen** (keine Objekte) – sonst werden sie jedes Mal mitgedruckt.
-3. **Datei → Projekt speichern unter …** z. B. `Dokumente\DruckStudio\H2D_Vorlage.3mf`.
-4. In DruckStudio unter **Einstellungen → H2D-Vorlage** den ganzen Pfad eintragen.
+3. **Datei → Projekt speichern unter …** z. B. `Dokumente\DruckStudio\X2D_Vorlage.3mf`.
+4. In DruckStudio unter **Einstellungen → X2D-Vorlage** den ganzen Pfad eintragen.
 
 DruckStudio setzt jedes Modell in eine Kopie dieser Vorlage, ordnet es mit Bambu Studio auf der Platte an
 (`--arrange 1`) und slict mit allen Einstellungen der Vorlage. Ein schon fertig eingerichtetes **Bambu-Projekt (.3mf)**
@@ -59,8 +59,9 @@ Jede Seite hat oben rechts ein **×** zum Schliessen.
 
 1. Oben **Platte zusammenstellen** → mehrere STL / 3MF wählen oder hineinziehen, **Menge je Teil** eintragen →
    «Auf Platte verteilen». (Die Werkstatt kann ebenfalls eine ganze Teileliste schicken, siehe `WERKSTATT.md`.)
-2. DruckStudio verteilt die Teile nach ihrer **Grundfläche** auf das H2D-Bett: Masse aus der Vorlage (Standard: der
-   Bereich, den **beide Düsen** erreichen, 300 × 320 mm; «Ganzes Bett nutzen» unter Erweitert = 350 mm), **Rand** und
+2. DruckStudio verteilt die Teile nach ihrer **Grundfläche** auf das X2D-Bett: Masse aus der Vorlage (Standard: der
+   Bereich, den **beide Düsen** erreichen, 235,5 × 256 mm, Höhe 256 mm; «Ganzes Bett nutzen» unter Erweitert = Hauptdüse
+   256 × 256 mm, Höhe 260 mm – nur für Teile, die ausschliesslich mit der Hauptdüse gedruckt werden), **Rand** und
    **Abstand** je 5 mm (einstellbar), Sperrflächen des Druckerprofils bleiben frei. Teile bleiben in ihrer
    **Druckausrichtung** (wie in der STL / im 3MF), nur eine Drehung um 90° flach auf der Platte ist erlaubt (↻).
 3. **Draufsicht** prüfen. Passt nicht alles, gibt es **weitere Platten** (Knöpfe «Platte 1 / 2 …»); Teile, die grösser als
@@ -82,6 +83,9 @@ Unter Erweitert kann «Bambu Studio ordnet jede Platte neu an» gewählt werden 
   Sperrt DruckStudio einen gültigen Druck fälschlich, kann unter «Erweitert» eine zusätzliche T-Nummer erlaubt werden.
 - Der Drucker hat ein eigenes (selbst signiertes) Zertifikat; die Verbindung ist verschlüsselt, das Zertifikat wird aber
   nicht geprüft – nur im eigenen WLAN verwenden.
+- Für den X2D nicht geprüft (noch kein Test am echten Gerät): Werkzeugwechsel-Prüfung (T-Nummern, M620) und das
+  Startformat (AMS-Zuordnung) sind von den Bambu-Doppeldüsen-Druckern übernommen. Sperrt DruckStudio fälschlich oder
+  startet der Drucker nicht, Meldung und `druckstudio.log` schicken.
 - Ein Druck läuft unbeaufsichtigt: wie bei Bambu Studio selbst gilt, den Drucker nicht unbeobachtet stundenlang laufen zu lassen.
 
 ## 6. Probleme

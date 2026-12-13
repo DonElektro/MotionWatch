@@ -16,7 +16,7 @@ STANDARD = {
     "drucker_ip": "",                # z. B. 192.168.1.61 - nie fest im Code
     "seriennummer": "",
     "zugangscode": "",               # nur hier lokal gespeichert
-    "vorlage": "",                   # H2D-Projekt-Vorlage (.3mf), in Bambu Studio gespeichert
+    "vorlage": "",                   # X2D-Projekt-Vorlage (.3mf, z. B. X2D_Vorlage.3mf), in Bambu Studio gespeichert
     "strategie": "einsetzen",        # einsetzen = Modell in die Vorlage setzen | zusammen = Vorlage + Modell an das CLI
     "zusatz_argumente": "",          # weitere CLI-Optionen, z. B. «--uptodate»
     "slice_zeitlimit_s": 900,
@@ -25,11 +25,11 @@ STANDARD = {
     "bett_nivellieren": True,
     "flow_kalibrieren": False,
     "zeitraffer": False,
-    "t_erlaubt_extra": "",
+    "t_erlaubt_extra": "",           # zusätzliche erlaubte T-Befehle (Komma), falls der X2D andere Sonder-Nummern nutzt
     "rand_mm": 5,                    # Platte zusammenstellen: frei zum Plattenrand
     "abstand_mm": 5,                 # … mindestens zwischen zwei Teilen
-    "bett_ganz": False,              # False = nur der Bereich, den BEIDE Düsen erreichen (H2D 300 × 320 mm)
-    "anordnen": "druckstudio",       # druckstudio = Verteilung wie in der Vorschau | bambu = Bambu Studio ordnet neu an           # zusätzliche erlaubte T-Befehle (Komma), falls der H2D andere Sonder-Nummern nutzt
+    "bett_ganz": False,              # False = nur der Bereich, den BEIDE Düsen erreichen (X2D 235,5 × 256 mm; ganzes Bett 256 × 256)
+    "anordnen": "druckstudio",       # druckstudio = Verteilung wie in der Vorschau | bambu = Bambu Studio ordnet neu an
 }
 
 GEHEIM = ("zugangscode",)

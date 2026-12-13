@@ -3,10 +3,10 @@
 Optionen nach der offiziellen Wiki «Command-Line-Usage» (github.com/bambulab/BambuStudio/wiki/Command-Line-Usage, gelesen
 13.12.2026): --slice <0 = alle Platten | Nummer>, --export-3mf <Datei>, --outputdir <Ordner>, --arrange <0|1>, --orient,
 --load-settings "machine.json;process.json", --load-filaments "a.json;b.json", --uptodate, --debug <0..5>. Einstellungen im
-3MF haben die niedrigste Priorität - darum reicht eine vom Besitzer gespeicherte H2D-Projekt-Vorlage, die alle Drucker-,
+3MF haben die niedrigste Priorität - darum reicht eine vom Besitzer gespeicherte Projekt-Vorlage (X2D), die alle Drucker-,
 Prozess- und Filament-Einstellungen (inkl. Düsen- und Filament-Zuordnung) enthält.
 
-Prüfung am Pi (Dezember 2026): mit blossen Systemprofilen gab es für den H2D Fehler (Filament-/Düsen-Zuordnung, ungültige
+Prüfung am Pi (Dezember 2026): mit blossen Systemprofilen gab es für den Doppeldüsen-Drucker Fehler (Filament-/Düsen-Zuordnung, ungültige
 T-Befehle). Darum: Vorlage + Modell (Strategie «einsetzen»: das Modell wird in Python in die Vorlage gesetzt) und danach
 jeder G-Code geprüft (modell3mf.gcode_pruefen). Das gleichzeitige Laden «vorlage.3mf modell.stl» ist als Strategie
 «zusammen» wählbar - im Bambu-Forum wird berichtet, dass es abstürzen kann (forum.bambulab.com, «Add STL/STEP file to a

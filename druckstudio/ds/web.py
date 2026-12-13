@@ -297,13 +297,13 @@ async function verteilen(id){try{await api("/api/auftrag/"+id+"/verteilen",{});s
 async function teilWeg(id,nr){if(!confirm("Teil aus dem Auftrag entfernen?"))return;try{await api("/api/auftrag/"+id+"/teil_weg",{nr});seiteAuftrag(id)}catch(e){alert(e.message)}}
 async function weg(id){if(!confirm("Auftrag löschen?"))return;await api("/api/auftrag/"+id+"/loeschen",{});geh("")}
 async function drucken(id,pl){const a=(await api("/api/auftrag/"+id)).auftrag;const r=(a.ergebnisse||[]).find(x=>x.platte==pl)||{};
- if(!await frage(`«${a.name}»${a.ergebnisse.length>1?" – Platte "+pl:""} jetzt auf dem H2D drucken? Druckzeit ${zeit(r.info&&r.info.zeit_s)}. Ist die Druckplatte leer und das richtige Filament geladen?`))return;
+ if(!await frage(`«${a.name}»${a.ergebnisse.length>1?" – Platte "+pl:""} jetzt auf dem X2D drucken? Druckzeit ${zeit(r.info&&r.info.zeit_s)}. Ist die Druckplatte leer und das richtige Filament geladen?`))return;
  try{await api("/api/auftrag/"+id+"/drucken",{bestaetigt:true,platte:pl});seiteAuftrag(id)}catch(e){alert(e.message)}}
 
 let ZS=[];
 function seiteZusammen(){
  M.innerHTML=`<div class="karte">${ZU}<h2>Platte zusammenstellen</h2>
- <p class="klein">Mehrere Teile (STL / 3MF) wählen, Menge je Teil angeben – DruckStudio verteilt sie auf das H2D-Bett (Teile bleiben in Druckausrichtung, 90° Drehung erlaubt). Passt nicht alles, kommt eine zweite Platte dazu.</p>
+ <p class="klein">Mehrere Teile (STL / 3MF) wählen, Menge je Teil angeben – DruckStudio verteilt sie auf das X2D-Bett (Teile bleiben in Druckausrichtung, 90° Drehung erlaubt). Passt nicht alles, kommt eine zweite Platte dazu.</p>
  <div class="ab" id="ab">Teile hierher ziehen oder <u>Dateien wählen</u><input type="file" id="datei" accept=".stl,.3mf" multiple hidden></div>
  <table id="zsl" style="margin-top:10px"></table>
  <label>Name des Auftrags</label><input type="text" id="zsname" placeholder="z. B. Gehäuse v6 – alle Teile">
@@ -342,7 +342,7 @@ async function seiteEinst(){
  const f=(k,t,typ="text",hilfe="")=>`<label>${t}</label><input type="${typ}" id="e_${k}" value="${esc(e[k])}">${hilfe?`<div class="klein">${hilfe}</div>`:""}`;
  M.innerHTML=`<div class="karte">${ZU}<h2>Einstellungen</h2>
  <label>Bambu Studio (bambu-studio.exe)</label><div class="zeile"><input type="text" id="e_bambu_studio" value="${esc(e.bambu_studio)}"><button onclick="suchen()">Suchen</button></div>
- <label>H2D-Vorlage (.3mf, in Bambu Studio gespeichert – ganzer Pfad)</label><input type="text" id="e_vorlage" value="${esc(e.vorlage)}">
+ <label>X2D-Vorlage (.3mf, z. B. X2D_Vorlage.3mf, in Bambu Studio gespeichert – ganzer Pfad)</label><input type="text" id="e_vorlage" value="${esc(e.vorlage)}">
  ${f("drucker_ip","Drucker-IP (z. B. 192.168.1.61)")}${f("seriennummer","Seriennummer")}
  <label>Zugangscode (Access Code) ${e.zugangscode_gesetzt?'<span class="gruen">– gespeichert</span>':'<span class="rot">– fehlt</span>'}</label>
  <input type="password" id="e_zugangscode" value="" autocomplete="off" placeholder="${e.zugangscode_gesetzt?"leer lassen = behalten":"vom Drucker-Bildschirm"}">
@@ -352,7 +352,7 @@ async function seiteEinst(){
  ${f("zusatz_argumente","Zusätzliche Bambu-Studio-Optionen (z. B. --uptodate)")}${f("slice_zeitlimit_s","Zeitlimit Slicen (Sekunden)","number")}
  <label>Platte zusammenstellen: Verteilen</label><select id="e_anordnen"><option value="druckstudio">wie in der Vorschau (DruckStudio)</option><option value="bambu">Bambu Studio ordnet jede Platte neu an</option></select>
  ${f("rand_mm","Rand zur Platte (mm)","number")}${f("abstand_mm","Abstand zwischen Teilen (mm)","number")}
- <label><input type="checkbox" id="e_bett_ganz" ${e.bett_ganz?"checked":""}> Ganzes Bett nutzen (350 mm; sonst nur der Bereich, den beide Düsen erreichen: 300 mm)</label>
+ <label><input type="checkbox" id="e_bett_ganz" ${e.bett_ganz?"checked":""}> Ganzes Bett nutzen (Hauptdüse 256 × 256 mm; sonst nur der Bereich, den beide Düsen erreichen: 235,5 × 256 mm)</label>
  <label><input type="checkbox" id="e_ams_verwenden" ${e.ams_verwenden?"checked":""}> AMS verwenden</label>
  ${f("ams_zuordnung","AMS-Zuordnung (leer = Filament 1, 2 … → Fach 0, 1 …; z. B. «0,1»)")}
  <label><input type="checkbox" id="e_bett_nivellieren" ${e.bett_nivellieren?"checked":""}> Bett nivellieren</label>

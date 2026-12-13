@@ -26,7 +26,7 @@ def zertifikat(ordner):
         from cryptography.hazmat.primitives.asymmetric import ec
         from cryptography.x509.oid import NameOID
         key = ec.generate_private_key(ec.SECP256R1())
-        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "FAKEH2D")])
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "FAKEX2D")])
         jetzt = datetime.datetime.now(datetime.timezone.utc)
         cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
                 .serial_number(x509.random_serial_number()).not_valid_before(jetzt - datetime.timedelta(days=1))
@@ -38,7 +38,7 @@ def zertifikat(ordner):
                                       serialization.NoEncryption()))
     except ImportError:
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", k, "-out", c, "-days", "2",
-                        "-subj", "/CN=FAKEH2D"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                        "-subj", "/CN=FAKEX2D"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return c, k
 
 
@@ -161,7 +161,7 @@ class FakeDrucker:
 
         def antw(t):
             s.sendall((t + "\r\n").encode())
-        antw("220 Fake H2D FTPS")
+        antw("220 Fake X2D FTPS")
         benutzer, angemeldet, pasv = "", False, None
         while True:
             z = f.readline()

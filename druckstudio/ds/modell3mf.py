@@ -1,4 +1,4 @@
-"""Modelle und 3MF-Dateien: STL lesen, Modell in die H2D-Vorlage setzen, Ergebnis des Slicers lesen und G-Code prüfen.
+"""Modelle und 3MF-Dateien: STL lesen, Modell in die X2D-Vorlage setzen, Ergebnis des Slicers lesen und G-Code prüfen.
 
 Aufbau einer Bambu-3MF (öffentlich, z. B. in jeder von Bambu Studio gespeicherten Datei sichtbar):
   3D/3dmodel.model                 Modelle (3MF-Kern, Namensraum .../3dmanufacturing/core/2015/02)
@@ -185,8 +185,14 @@ def vorlage_lesen(pfad):
     return daten
 
 
-H2D_BETT = (25.0, 0.0, 325.0, 320.0)        # Fallback ohne Vorlage: Bereich für beide Düsen, 300 x 320 mm (Datenblatt H2D)
-H2D_HOEHE = 325.0
+# Bambu Lab X2D (Datenblatt, Besitzer 13.12.2026: solidprint3d-PDF / engineering.com): Hauptdüse 256 x 256 x 260 mm,
+# Hilfsdüse und beide Düsen 235,5 x 256 x 256 mm. Nur Fallback ohne Vorlage - mit Vorlage gelten deren printable_area /
+# extruder_printable_area / printable_height. Die LAGE des schmaleren Bereichs (links oder rechts) ist für den X2D NICHT
+# geprüft: hier ab x = 0 angenommen.
+X2D_GANZ = (0.0, 0.0, 256.0, 256.0)
+X2D_BEIDE = (0.0, 0.0, 235.5, 256.0)
+X2D_HOEHE_GANZ = 260.0
+X2D_HOEHE_BEIDE = 256.0
 
 
 def _rechteck(poly):
@@ -199,10 +205,11 @@ def _rechteck(poly):
 
 def vorlage_info(daten):
     """Drucker, Düsen, Druckbereich und Filamente aus der Vorlage.
-    bereich = Druckbereich für BEIDE Düsen (Schnitt von «extruder_printable_area», beim H2D 300 x 320 mm),
+    bereich = Druckbereich für BEIDE Düsen (Schnitt von «extruder_printable_area», beim X2D 235,5 x 256 mm),
     ganz = ganzer «printable_area», sperren = «bed_exclude_area» (als Rechtecke), hoehe = «printable_height»."""
-    info = {"drucker": "", "duesen": 0, "filamente": [], "bett": (H2D_BETT[2], H2D_BETT[3]), "objekte": 0,
-            "bereich": H2D_BETT, "ganz": H2D_BETT, "sperren": [], "hoehe": H2D_HOEHE, "bett_quelle": "Standard H2D"}
+    info = {"drucker": "", "duesen": 0, "filamente": [], "bett": (X2D_GANZ[2], X2D_GANZ[3]), "objekte": 0,
+            "bereich": X2D_BEIDE, "ganz": X2D_GANZ, "sperren": [], "hoehe": X2D_HOEHE_BEIDE, "hoehe_ganz": X2D_HOEHE_GANZ,
+            "bett_quelle": "Standard X2D"}
     with zipfile.ZipFile(io.BytesIO(daten)) as z:
         if "Metadata/project_settings.config" in z.namelist():
             try:
@@ -218,6 +225,7 @@ def vorlage_info(daten):
                 r = _rechteck(ps.get("printable_area") or [])
                 if r:
                     info["ganz"] = info["bereich"] = r
+                    info["hoehe"] = info["hoehe_ganz"]
                     info["bett"] = (r[2], r[3])
                     info["bett_quelle"] = "Vorlage"
                 ex = ps.get("extruder_printable_area")
@@ -233,7 +241,12 @@ def vorlage_info(daten):
                     info["sperren"] = [x for x in (_rechteck(p) for p in polys) if x and x[2] > x[0] and x[3] > x[1]]
                 h = ps.get("printable_height")
                 if h not in (None, ""):
-                    info["hoehe"] = float(h[0] if isinstance(h, list) else h)
+                    info["hoehe"] = info["hoehe_ganz"] = float(h[0] if isinstance(h, list) else h)
+                eh = ps.get("extruder_printable_height")
+                if isinstance(eh, list) and eh:
+                    info["hoehe"] = min(float(x) for x in eh)       # beide Düsen: die kleinere Höhe
+                elif "X2D" in info["drucker"].upper():
+                    info["hoehe"] = min(info["hoehe"], X2D_HOEHE_BEIDE)   # Datenblatt X2D: beide Düsen 256 mm
             except (ValueError, TypeError, IndexError):
                 pass
         modell = z.read("3D/3dmodel.model").decode("utf-8")
@@ -421,7 +434,10 @@ def _dauer(s):
 
 
 # ------------------------------------------------------------------------------------------------------ G-Code prüfen
-T_SONDER = {255} | set(range(1000, 1200))                  # bekannte Sonder-Nummern der Bambu-Start-G-Codes (z. B. T255, T1000)
+# bekannte Sonder-Nummern der Bambu-Start-G-Codes (z. B. T255, T1000) - aus Bambu-G-Codes anderer Drucker übernommen,
+# für den X2D (zwei Düsen, mechanisch umgeschaltet: Hauptdüse Direktantrieb, Hilfsdüse Bowden) NICHT geprüft. Unbekannte
+# Nummern sperren lieber den Druck (Ausnahmen: Einstellung «t_erlaubt_extra»).
+T_SONDER = {255} | set(range(1000, 1200))
 
 
 def gcode_pruefen(daten, gcode_name, filamente=0, extra_erlaubt=()):
