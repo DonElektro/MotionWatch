@@ -3,8 +3,8 @@ extends RefCounted
 ## hardware/gehaeuse/bau.json. NICHT VON HAND ÄNDERN (Texte dort ändern, dann «gehaeuse_bauen.py --texte»).
 ## Texte deutsch (T.t übersetzt sie, Übersetzungen kommen aus bau.json in i18n/texte.json).
 
-const QUELLE_SHA := "0bace4cd72e6f04a7c4d249956f5e7b2ade7392ad47a3a2ff77d0f79de85971d"
-const VERSION := "6.3.1"
+const QUELLE_SHA := "64f740623f425ca33a25ebb90bf6d29819de0029f7bef421dbe220b6a7109602"
+const VERSION := "6.3.5"
 const KOPF_FARBE := "#f59a4a"   # Kopfteil (dreht / neigt) in MoveEye-Orange
 const KOPF_TEILE := ["turntable", "yoke", "arm2", "head", "side", "lamp1", "lamp2", "head52"]
 const GRAU := "#9a9ea3"   # Unterteil, Deckel, Zwischenboden, Füsse, Stopfen
@@ -1049,7 +1049,8 @@ const BAU := {
 				"von": "mosfet",
 				"nach": "lampir",
 				"art": "strom",
-				"pins": "5 V über Vorwiderstand 2 W"
+				"pins": "5 V über Vorwiderstand 2 W",
+				"unklar": "Wert der Vorwiderstände noch offen (je nach LED)"
 			},
 			{
 				"id": "ir_breit",
@@ -1082,6 +1083,13 @@ const BAU := {
 				"code": "btn_gpio",
 				"wert": "12/26",
 				"wenn": "v52"
+			},
+			{
+				"id": "zusatztasten",
+				"von": "pi",
+				"nach": "tasten",
+				"art": "gpio",
+				"pins": "Zusatztasten 1–4: GPIO 25 (Pin 22), 20 (Pin 38), 21 (Pin 40), 19 (Pin 35), je gegen GND (z. B. Pin 39), interner Pull-up; 1×4-Folientastatur: gemeinsame Leitung an GND"
 			},
 			{
 				"id": "pir",
@@ -1841,6 +1849,66 @@ const BAU := {
 		"v52": "Variante v5.2 (Weitwinkel-Kamera, eigenes Unterteil)",
 		"mover": "Mover",
 		"v53": "Variante v5.3 (Einsätze, Akkuklappe, Halter, Luftkanal)"
+	},
+	"nachruesten": {
+		"titel": "🔧 Nachrüsten (provisorisch)",
+		"hinweis": "Provisorische Lösung für das gedruckte Gehäuse v6 – wird später fest ins Gehäuse übernommen (eigene Gehäuse-Version). Masse aus einem Foto geschätzt: vor dem Bohren nachmessen.",
+		"gruppen": [
+			{
+				"id": "taster_psw",
+				"titel": "Taster PSW (Geekworm X1206) von aussen drücken",
+				"text": "Der Taster PSW sitzt seitlich an der vorderen Kante der X1206-Platine und zeigt zur vorderen Wand (ca. 24 mm hinter der Innenwand, ca. 52 mm von der linken Innenwand – aus einem Foto geschätzt). Eine Führung an der Innenwand lenkt einen Zahnstocher durch ein Loch Ø 3 genau auf den Taster; ein Stopfen schliesst das Loch.",
+				"teile": [
+					{
+						"id": "taster_fuehrung",
+						"datei": "Taster_Fuehrung.stl",
+						"name": "Führung für Taster PSW",
+						"masse": "Flansch 18 × 18 × 2 mm · Röhrchen 22 mm, innen Ø 3,2, aussen Ø 7",
+						"material": "PETG",
+						"stueck": 1,
+						"druck": "Flansch unten auf dem Druckbett, ohne Stützen, 100 % Füllung, Schicht 0,12–0,16 mm, ca. 10 min"
+					},
+					{
+						"id": "taster_stopfen",
+						"datei": "Taster_Stopfen.stl",
+						"name": "Stopfen mit Lasche (fürs Loch Ø 3)",
+						"masse": "Kopf Ø 6 · Zapfen Ø 2,9 × 3 mm · Lasche",
+						"material": "TPU (empfohlen) oder PETG",
+						"stueck": 1,
+						"druck": "Kopf unten, ohne Stützen, TPU empfohlen (dichtet besser), ca. 5 min"
+					}
+				],
+				"material": [
+					"Moosgummi (Streifen, legt den X1206 fest)",
+					"Bohrer Ø 3 mm, Senker",
+					"Kleber (Sekundenkleber oder 2-K)",
+					"Zahnstocher (zum Ausrichten und zum Einschalten)"
+				],
+				"schritte": [
+					"Moosgummi einlegen (unter / neben den X1206, wie in der Skizze), damit die Platine nicht mehr rutscht.",
+					"Höhe der Tastermitte über dem Boden messen (und den Abstand zur linken Innenwand, ca. 52 mm).",
+					"Von aussen in die vordere Wand ein Loch Ø 3 bohren, aussen leicht ansenken.",
+					"Zahnstocher von aussen durchs Loch bis auf den Taster stecken.",
+					"Führung innen über den Zahnstocher schieben und den Flansch an die Innenwand kleben.",
+					"Zahnstocher drin lassen, bis der Kleber hart ist – so bleibt die Führung genau auf den Taster ausgerichtet.",
+					"Einschalten: Zahnstocher durchs Loch stecken und kurz drücken; danach das Loch mit dem Stopfen schliessen."
+				],
+				"bilder": [
+					{
+						"id": "taster_vorschau",
+						"datei": "Taster_Teile_Vorschau.jpg",
+						"ic": "🧩",
+						"titel": "Vorschau der Teile"
+					},
+					{
+						"id": "taster_skizze",
+						"datei": "Taster_Fuehrung_Skizze.jpg",
+						"ic": "📐",
+						"titel": "Skizze (Schnitt, Masse vorläufig)"
+					}
+				]
+			}
+		]
 	},
 	"bom_extra": {
 		"pi5": {
