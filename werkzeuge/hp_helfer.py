@@ -186,7 +186,7 @@ def plan(a):
             print("::error title=hp_test.txt abgelehnt::" + x, file=sys.stderr)
         if fehler:
             zusammenfassung("### ⛔ hp_test.txt abgelehnt\n\n" + "\n".join("- " + x for x in fehler) +
-                            "\n\nErlaubt: siehe `werkzeuge/hp_helfer.py` (Kopf) bzw. CLAUDE.md «HP-Testweg».")
+                            "\n\nErlaubt: siehe `werkzeuge/hp_helfer.py` (Kopf) bzw. docs/regeln/Testen_CI.md «HP-Testweg».")
             return 1
         quelle = "hp_test.txt"
     else:

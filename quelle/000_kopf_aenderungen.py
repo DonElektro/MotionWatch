@@ -658,7 +658,14 @@ Features
     infrared night picture - persons near the camera are now seen at night).
   * 4.80.0: Chat mit Claude: Untertitel aus = Kopf füllt den Bildschirm (mit Bild halb-halb); Sprechmodus kurz, ohne Symbole und
     ohne Ampel-Zeile beim Vorlesen; 🎙 nimmt das Mikrofon am Gerät (Bluetooth-Box mit Freisprechen nur beim Sprechen, sonst USB),
-    wenn 🔊 auf MoveEye-Lautsprecher steht
+    wenn 🔊 auf MoveEye-Lautsprecher steht; der Kopfbereich fährt nicht mehr von selbst weg, wenn die Statusleiste eine Zeile
+    dazubekommt; Bau-Infos: Verdrahtung der Zusatztasten (Gehäuse 6.3.3)
+  * 4.79.0: Weitere Tasten frei belegbar: kurz, lang, doppelt
+  * 4.78.4: Kopfbereich fährt beim Scrollen als Ganzes weg und wieder herein
+  * 4.78.3: Akku-Einstellungen: Zellen-Text je Modell, bis 6000 mAh, X1206-Pins geschützt, Hinweis wenn die Akku-Platine nicht
+    antwortet
+  * 4.78.2: Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun
+    zählt jede Nachricht der App als Gruss · Gehäuse 6.3.2: Pinout und Stromlaufplan des Pi 5 in den Bau-Unterlagen
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel

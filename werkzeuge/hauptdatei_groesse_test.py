@@ -41,7 +41,7 @@ import bauen  # noqa: E402
 FEHLER = []
 
 WAS_TUN = """
-  Was tun (CLAUDE.md «Zusatzdatei»):
+  Was tun (docs/regeln/Versionierung.md «Zusatzdatei»):
     * «python3 werkzeuge/bauen.py --groessen» zeigt die grössten Teile und die grössten Literale, die in der Hauptdatei
       bleiben, je mit dem Grund.
     * Grosse Daten (Web-Seiten, JS, CSS, SVG, Tabellen, Texte) als EIN Literal auf oberster Ebene schreiben

@@ -121,6 +121,7 @@ THEMA_TEIL = {
 THEMA_PFAD = [
     ("quelle/LIESMICH.md", set()),                           # list of the parts (landkarte_test in basis)
     ("CLAUDE.md", set()),                                    # read by bauen.py / Grundprüfungen only
+    ("docs/regeln/*", set()),                                # the details of CLAUDE.md (text only)
     ("games/*", {"spiele"}),
     ("werkzeuge/fotaq*", {"spiele"}), ("werkzeuge/fertigspiele*", {"spiele"}), ("werkzeuge/spiel_einbauen.py", {"spiele"}),
     ("werkzeuge/usb_installer/*", {"usb"}),

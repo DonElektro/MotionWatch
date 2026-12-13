@@ -386,6 +386,18 @@ def _flp_fold(t):
     return re.sub(r"[|,\s]+", " ", t).strip().lower()
 
 
+def _flp_got_hi():
+    """the app on the Flipper answers (HI|…, or any other line of it: its first HI|… can be lost, 4.78.2)"""
+    first = not FLP["hi"]
+    FLP["hi"] = True
+    _flp_log("app %s connected" % (FLP["app"] or "?"))
+    if first:
+        pr = FLP["pair"]
+        if not pr["running"] and pr["ok"] is False:
+            pr.update(ok=None, msg="")                       # the app answers: an old «pairing failed» is no longer true (4.78.1)
+        _flp_flush_queued()                                  # alarms that waited for HI (the Flipper asks for the rest with GET)
+
+
 def flp_handle_line(line):
     """one line of the Flipper -> list of answer lines (bytes); every command goes through the usual ways (limits, Not-Halt)"""
     s = (line or "").strip()
@@ -396,15 +408,10 @@ def flp_handle_line(line):
     out = []
     if k == "HI":
         FLP["app"] = flp_field(f[1] if len(f) > 1 else "")[:16]
-        first = not FLP["hi"]
-        FLP["hi"] = True
-        _flp_log("app %s connected" % FLP["app"])
-        if first:
-            pr = FLP["pair"]
-            if not pr["running"] and pr["ok"] is False:
-                pr.update(ok=None, msg="")                   # the app answers: an old «pairing failed» is no longer true (4.78.1)
-            _flp_flush_queued()                              # alarms that waited for HI (the Flipper asks for the rest with GET)
+        _flp_got_hi()
         return []
+    if k in ("PING", "GET", "OK", "CMD") and not FLP["hi"]:
+        _flp_got_hi()                                        # 4.78.2: the app is open - its HI|… came before MoveEye listened (lost)
     if k == "PING":
         return [flp_line("PONG")]
     if k == "GET":

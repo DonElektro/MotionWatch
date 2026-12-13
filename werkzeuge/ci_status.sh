@@ -45,7 +45,7 @@ done
 [ -n "$ziel" ] || ziel=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
 [ -n "$ziel" ] || { echo "kein Zweig / Commit"; exit 2; }
 
-# HP-Testweg (hp_helfer.yml, CLAUDE.md «HP-Testweg»): der Push auf hp-test/<name> startet nur «Weiterreichen»; die Tests
+# HP-Testweg (hp_helfer.yml, docs/regeln/Testen_CI.md «HP-Testweg»): der Push auf hp-test/<name> startet nur «Weiterreichen»; die Tests
 # laufen in einem zweiten Lauf vom Stand main (Titel «HP-Test hp-test/<name> @<sha>»). Hier beide nacheinander verfolgen.
 if [[ "$ziel" == hp-test/* ]]; then
   HPWF=hp_helfer.yml
