@@ -28,3 +28,7 @@ NUR PRÜFEN UND BERICHTEN – nichts an MoveEye ändern, nichts installieren, ni
 Kein Test nötig. Bericht kurz auf Deutsch (Schweiz): je Punkt «geht / geht nicht / unklar» mit dem Befehl und der Ausgabe
 (gekürzt). Keine Zugangscodes, Seriennummern, Passwörter oder Kontodaten in den Bericht – die Seriennummer des Druckers
 (aus SSDP) durch «…» ersetzen.
+
+## Ergebnis (MoveEye)
+
+- nicht fertig: Nicht fertig: Ohne Freigabe wurden die meisten nötigen Befehle gesperrt. Das betraf alles ausserhalb des Arbeitsordners sowie , und . Ich habe die Sperren nicht · Einsendung `einsendung/2026-12-13_auftrag-2026-12-13_druckstudio-pruefung` · Kosten $0.2479 · 13.12.2026 04:11
