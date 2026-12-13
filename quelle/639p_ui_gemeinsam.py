@@ -1424,6 +1424,26 @@ UI_GEMEINSAM = json.loads(r"""{
     "manual_hold"
    ]
   },
+  "servotype": {
+   "order": 15,
+   "names": {
+    "de": "Servo-Typ",
+    "en": "Servo type",
+    "fr": "Type de servo",
+    "it": "Tipo di servo",
+    "rm": "Tip da servo"
+   },
+   "keys": [
+    "pan_servo_type",
+    "tilt_servo_type",
+    "pan_servo_deg",
+    "pan_servo_min_us",
+    "pan_servo_max_us",
+    "tilt_servo_deg",
+    "tilt_servo_min_us",
+    "tilt_servo_max_us"
+   ]
+  },
   "limits": {
    "order": 20,
    "names": {

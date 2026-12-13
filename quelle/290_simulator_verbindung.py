@@ -79,13 +79,46 @@ def cam_fov():
         return float(CFG.get("cam_hfov") or 66.0), float(CFG.get("cam_vfov") or 41.0)
 
 
-def servo_half(axis):
-    """half the turning range of a servo in degrees: 0 … 100 % = -half … +half (the pan servo may turn 270° or 360°)"""
+# 4.87.0 (Besitzer 13.12.2026, «Drehwinkel 280° einstellbar»): servo type per axis - turning range AND pulse widths. The logical
+# positions stay the same (0 … 100 % = -half … +half, 50 % = middle); only the conversion to µs changes. «std» = exactly as before.
+SERVO_TYPE_SPECS = {"ft90m": (280.0, 1000.0, 2000.0)}     # FeeTech FT90M: 280° at 1000-2000 µs (data sheet)
+SERVO_US_SAFE = (1000.0, 2000.0)                          # nonsense in «own» -> the narrow range every hobby servo accepts
+
+
+def _servo_num(key, default, lo, hi):
     try:
-        r = float(CFG.get("pan_servo_range") or CFG["servo_range"]) if axis == "pan" else float(CFG["servo_range"])
+        v = float(CFG.get(key, default))
     except (TypeError, ValueError):
-        r = 180.0
-    return max(10.0, min(360.0, r)) / 2.0
+        return float(default)
+    return max(lo, min(hi, v)) if math.isfinite(v) else float(default)
+
+
+def servo_spec(axis):
+    """(turning range in degrees, pulse at 0 % in µs, pulse at 100 % in µs) of the pan / tilt servo (setting «… servo: type»)"""
+    t = str(CFG.get(axis + "_servo_type") or "std")
+    if t in SERVO_TYPE_SPECS:
+        return SERVO_TYPE_SPECS[t]
+    if t == "custom":
+        r = _servo_num(axis + "_servo_deg", 180.0, 10.0, 360.0)
+        mn = _servo_num(axis + "_servo_min_us", 500.0, 300.0, 2700.0)
+        mx = _servo_num(axis + "_servo_max_us", 2500.0, 300.0, 2700.0)
+    else:                                                   # «std»: the fields of before (also for 270 / 360° set there)
+        try:
+            r = float(CFG.get("pan_servo_range") or CFG["servo_range"]) if axis == "pan" else float(CFG["servo_range"])
+        except (TypeError, ValueError, KeyError):
+            r = 180.0
+        r = max(10.0, min(360.0, r)) if math.isfinite(r) else 180.0
+        mn = _servo_num("servo_min_us", 500.0, 300.0, 2700.0)
+        mx = _servo_num("servo_max_us", 2500.0, 300.0, 2700.0)
+    if mx - mn < 100.0:
+        mn, mx = SERVO_US_SAFE
+    return r, mn, mx
+
+
+def servo_half(axis):
+    """half the turning range of a servo in degrees: 0 … 100 % = -half … +half (the pan servo may turn 270° or 360°;
+    4.87.0: from the servo type, servo_spec)"""
+    return max(10.0, min(360.0, servo_spec(axis)[0])) / 2.0
 
 
 def _sim_refscan_info():

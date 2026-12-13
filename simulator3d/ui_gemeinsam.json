@@ -197,6 +197,7 @@
  },
  "subs": {
   "follow": {"order": 10, "names": {"de": "Nachführen", "en": "Following", "fr": "Suivi", "it": "Inseguimento", "rm": "Suandar"}, "keys": ["track_*", "manual_hold"]},
+  "servotype": {"order": 15, "names": {"de": "Servo-Typ", "en": "Servo type", "fr": "Type de servo", "it": "Tipo di servo", "rm": "Tip da servo"}, "keys": ["pan_servo_type", "tilt_servo_type", "pan_servo_deg", "pan_servo_min_us", "pan_servo_max_us", "tilt_servo_deg", "tilt_servo_min_us", "tilt_servo_max_us"]},
   "limits": {"order": 20, "names": {"de": "Grenzen & Richtung", "en": "Limits & direction", "fr": "Limites et sens", "it": "Limiti e direzione", "rm": "Limits e direcziun"}, "keys": ["invert_pan", "invert_tilt", "pan_servo_range", "pan_limit", "tilt_limit", "cont_set_mid", "cont_dps"]},
   "ovcam": {"order": 30, "names": {"de": "Übersichtskamera", "en": "Overview camera", "fr": "Caméra d’ensemble", "it": "Telecamera panoramica", "rm": "Camera da survista"}, "keys": ["kopf_ov*"]},
   "park": {"order": 40, "names": {"de": "Ruhe & Rückkehr", "en": "Rest & return", "fr": "Repos et retour", "it": "Riposo e ritorno", "rm": "Pausa e return"}, "keys": ["kopf_return*", "kopf_park*", "kopf_home_point", "kopf_night_*"]},

@@ -356,10 +356,10 @@ class Hardware:
             self._OutputDevice = OutputDevice
             self.io = "gpiozero"
             if self.pca is None and drv != "pca9685":
-                mn, mx = CFG["servo_min_us"] / 1e6, CFG["servo_max_us"] / 1e6
                 iv = None if CFG.get("kopf_transport") else 0.0     # 639zzzt: no pulse at the start in the transport mode
-                self.pan = Servo(GPIO_PAN, initial_value=iv, min_pulse_width=mn, max_pulse_width=mx)
-                self.tilt = Servo(GPIO_TILT, initial_value=iv, min_pulse_width=mn, max_pulse_width=mx)
+                (_r, pmn, pmx), (_r, tmn, tmx) = servo_spec("pan"), servo_spec("tilt")    # 4.87.0: pulses per servo type
+                self.pan = Servo(GPIO_PAN, initial_value=iv, min_pulse_width=pmn / 1e6, max_pulse_width=pmx / 1e6)
+                self.tilt = Servo(GPIO_TILT, initial_value=iv, min_pulse_width=tmn / 1e6, max_pulse_width=tmx / 1e6)
                 self.backend = "gpiozero"
         except Exception as e1:
             try:
@@ -384,8 +384,10 @@ class Hardware:
         log_event("servo", f"Servo backend: {self.backend}  ({where}, relays GPIO {', '.join(str(r['gpio']) for r in RELAYS) or '-'})"
                            + (f" - {msg}" if msg else ""))
 
-    def _us(self, pct):
-        return CFG["servo_min_us"] + (CFG["servo_max_us"] - CFG["servo_min_us"]) * pct / 100.0
+    def _us(self, pct, axis="pan"):
+        """percent (0 … 100) -> pulse in µs; 4.87.0: the pulse range of the servo type of this axis (servo_spec, 290)"""
+        _r, mn, mx = servo_spec(axis)
+        return mn + (mx - mn) * pct / 100.0
 
     def _servos(self, pan, tilt, cont=False):
         # 2.98.35: the software limits once more right here, the lowest level before the PWM (072) - whatever came before
@@ -402,14 +404,14 @@ class Hardware:
         if CFG["invert_pan"]: pan = 100 - pan
         if CFG["invert_tilt"]: tilt = 100 - tilt
         if self.pca is not None:
-            self.pca.pulse_us(int(CFG["pca_pan_ch"]), self._us(pan))
-            self.pca.pulse_us(int(CFG["pca_tilt_ch"]), self._us(tilt))
+            self.pca.pulse_us(int(CFG["pca_pan_ch"]), self._us(pan, "pan"))
+            self.pca.pulse_us(int(CFG["pca_tilt_ch"]), self._us(tilt, "tilt"))
         elif self.backend == "gpiozero":
             self.pan.value = pan / 50.0 - 1.0
             self.tilt.value = tilt / 50.0 - 1.0
         elif self.backend == "pigpio":
-            self.pi.set_servo_pulsewidth(GPIO_PAN, self._us(pan))
-            self.pi.set_servo_pulsewidth(GPIO_TILT, self._us(tilt))
+            self.pi.set_servo_pulsewidth(GPIO_PAN, self._us(pan, "pan"))
+            self.pi.set_servo_pulsewidth(GPIO_TILT, self._us(tilt, "tilt"))
 
     def _servos_off(self):
         """639zzzt transport mode: cut the servo pulses (PCA9685 channel fully off, gpiozero detach, pigpio 0) - the head is
@@ -543,6 +545,16 @@ class Hardware:
         """50 Hz: push pan/tilt, all relay states and the lights to the hardware when they change."""
         servo_watchdog_start()                             # 2.98.35: the watchdog of this loop (072)
         while True:
+            try:                                           # 4.87.0: another servo type -> new pulses at once (gpiozero: new devices)
+                spec = (servo_spec("pan"), servo_spec("tilt"))
+                if spec != getattr(self, "_spec", spec):
+                    self._last_servo = None
+                    if self.backend == "gpiozero":
+                        HW_REINIT["want"] = True
+                    log_event("servo", "Servo type: pan %g° %g-%g µs, tilt %g° %g-%g µs" % (spec[0] + spec[1]))
+                self._spec = spec
+            except Exception as e:
+                log_event("servo", f"Servo type: {e}"[:160])
             if HW_REINIT["want"]:
                 HW_REINIT["want"] = False
                 try:
