@@ -659,6 +659,9 @@ Features
   * 4.86.1: Gästeseite v2 neu (vom Besitzer abgenommen): 14 «Mehr erfahren»-Fenster mit Bild und Animation, «Ausprobieren» (3
     Schritte, Tag und Nacht, So denkt die KI, Kopf steuern), «Mehr als ein Wächter», Pakete aufklappbar, Datenschutz am Schluss,
     Eckdaten; 5 Sprachen; in der Hülle kein zweites ✕; eine Stimme pro Gerät (ändern möglich); FR/IT-Texte korrigiert
+  * 4.86.0: Bauen: «Spezialteile (provisorisch)» (Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm,
+    K1–K4, Platte «Zusatzteile» X2D) und «Platte zusammenstellen» (Teile anhaken → 3MF für den Bambu X2D, An DruckStudio
+    senden); Wärmebild-Kabel geklärt, Servos SG90 / FT90M in den Bau-Infos; Anleitungen Einrichtung + SSD in 5 Sprachen
   * 4.85.1: Gästeseite v2: Titelbild wieder sichtbar (auch in der Hülle von «Mehr»; v1 behält dort ihre Leiste mit den
     Sprachen); auf breiten Bildschirmen (iPad, PC) nutzt die Seite die Breite, Kartenreihen als Raster statt seitlich scrollen.
     Almanach in der Hülle von «Mehr»: die eigene Leiste (Suche, ☰, A+, ◐, 🔊) ist wieder da, ohne doppeltes ✕

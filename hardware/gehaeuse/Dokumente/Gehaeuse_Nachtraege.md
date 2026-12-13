@@ -11,7 +11,7 @@ jetzt nicht sofort machen … provisorisch lösen und am Schluss wird das nachge
 | 3 | **Rahmen des Geekworm X1206** passt an mehreren Stellen nicht: der Netzwerkanschluss des Raspberry Pi und eine Konsole stören, der Rahmen liess sich kaum richtig ins Gehäuse setzen | gesammelt |
 | 4 | **Lüftungsschlitze überarbeiten** (Form, Grösse) | gesammelt |
 | 5 | **Besserer Regenschutz / Wetterschutz** | gesammelt |
-| 6 | **Taster PSW:** Bohrung und Führung fest ins Gehäuse einbauen (jetzt provisorisch: [Nachruesten/](Nachruesten/LIESMICH.md), in der Werkstatt unter Drucken → «🔧 Nachrüsten (provisorisch)», Gehäuse 6.3.5) | provisorisch gelöst |
+| 6 | **Spezialteile fest einbauen:** Taster-PSW-Bohrung + Führung, Kopf + Seitendeckel für SG90, Dreh-Servo-Adapter (FT90M), Klebehalter K1–K4 (jetzt provisorisch: [Nachruesten/](Nachruesten/LIESMICH.md), Werkstatt → Drucken → «🔧 Spezialteile (provisorisch)», Platte «Zusatzteile», Gehäuse 6.3.6) – die Platte «Zusatzteile» fällt dann weg; Innenhalter, Lüfterhalter und Luftkanal bleiben separate Teile | provisorisch gelöst |
 | 7 | Weitere folgen (siehe unten) | – |
 
 ## Ziel: Endstand in ASA, ohne Support

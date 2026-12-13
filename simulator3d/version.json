@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.98.0",
-  "size": 49505049,
-  "sha256": "076b4e0a34666011e75fedc45dbd36a73d80c17e961b8b978115c041c3459869",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.98.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.99.0",
+  "size": 52217795,
+  "sha256": "1a256d01eb68e667c3e347ea98ca7ad36b85eab1feca8ce2264abe9b68504349",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.99.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.98.0",
-  "version": "3D-5.98.0",
-  "name": "MoveEye Sim 3.98.0",
-  "notes": "Werkstatt: Pin-Belegung, Stromlaufplan, Einrichtung Pi, SSD, Nachrüsten",
+  "ver": "3.99.0",
+  "version": "3D-5.99.0",
+  "name": "MoveEye Sim 3.99.0",
+  "notes": "Werkstatt «Bauen»: Abschnitt «Spezialteile (provisorisch)» mit Taster-Führung, Stopfen, Kopf SG90, Drehservo-Adapter; Druckplatte selbst zusammenstellen; neues Pinout und Stromlaufplan",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.98.0",
-   "size": 71003567,
-   "sha256": "dce5ee19d31f76c44bf86ddf7d0347941d95c8e0f07f330ccfac80f8b7c24f20",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.98.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.99.0",
+   "size": 73716213,
+   "sha256": "8dded7a106797c41b4c1af9500a695776c7386204b08e8c82c696634f187b978",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.99.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.98.0",
-   "size": 65058817,
-   "sha256": "5b6d0592aafc73c05dc4049a0c7750db7a072b20861e99c88b698c1f6ef54516",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.98.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.99.0",
+   "size": 67766430,
+   "sha256": "50e4d5bd5e4fddbb59ce17f6c245e726c49d4fa669f5eb5e50df15a35d997887",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.99.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.98.0",
-   "size": 91087212,
-   "sha256": "9887633641fa61728e381dc21bfc946ec8ab94e880b8d6c9b799128994c8aa3f",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.98.0/sim-web.zip"
+   "ver": "3.99.0",
+   "size": 96476932,
+   "sha256": "31bdb5d36ff9e8c2f1009e53a86ffbf516b96d4819c47db01418485fde1c2c3b",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.99.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.98.0",
-   "size": 11173768,
-   "sha256": "5f6d4905eda09905a3f9107042795e52e3d6c9335c1caf132e5a9565f3e2312d",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.98.0/roboter-web.zip"
+   "ver": "3.99.0",
+   "size": 11183982,
+   "sha256": "30c19060f83c8193f3a8d4c0c995ddcaa4a4838234dadae2e3246b7b6fa0f99e",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.99.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.98.0",
-   "size": 87143522,
-   "sha256": "9ad414da9781f979d788612ab916cef32301d5f2e78ec6b67b25238429b06b98",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.98.0/grossvater-web.zip"
+   "ver": "3.99.0",
+   "size": 87431718,
+   "sha256": "f16d8eb3dd6fb4b07b353cecf591b21bb0ed19a80d1e5fa76f1a0ad0b4f33e19",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.99.0/grossvater-web.zip"
   }
  }
 }

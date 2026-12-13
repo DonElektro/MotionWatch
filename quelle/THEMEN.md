@@ -29,7 +29,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 7 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 19 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 20 | alle |
 
 ## Kern
 
@@ -862,7 +862,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema gehaeuse):
 - `werkzeuge/werkstatt_klebehalter_test.py` (Gruppe daten-3) – «Bauen»: Klebehalter K1–K4 (Teile 38–41, Gehäuse 6.3.0, Teil 639wd / 639vd, Besitzer 10.12.2026) - Modell mit den vier Haltern im Unterteil…
 - `werkzeuge/werkstatt_mehrfach_test.py` (Gruppe daten-3) – «Bauen»: mehrere Teile auswählen (Gehäuse v6, Teil 639wd, real-werkstatt-mehrfach 10.12.2026) - Gruppen aus den Modell-Daten (Klebehalter K…
 - `python3 werkzeuge/bausatz.py --sprachen de --unsigniert --aus /tmp/bausatz && l…` (Gruppe daten-3) – Selbstbau-Paket (bausatz.py, nur Deutsch, ohne Signaturprüfung)
-- `werkzeuge/werkstatt_unterlagen_test.py` (Gruppe daten-3) – «Bauen»: Unterlagen (Teil 639we / 639ve, real-werkstatt-unterlagen 13.12.2026) - 639ve und die Dateien des Simulators passen zur Quelle (we…
+- `werkzeuge/werkstatt_unterlagen_test.py` (Gruppe daten-3) – «Bauen»: Unterlagen + Spezialteile + Platte (Teile 639we / 639ve / 639wf; 4.85.0 / 4.86.0) - 639ve und Simulator-Dateien passen zur Quelle,…
 
 ## Thema update
 
@@ -1012,6 +1012,7 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639m_vorfuehrung.py` – Vorführung «Maggie und der Bergkristall» (Besitzer 31.10.2026) – live im Browser: Vollbild-Ansicht /sim/vorfuehrung ohne Bedienelemente (Bild des Sim… · Einstieg: vf_page() (/sim/vorfuehrung), vf_do() (/api/vorfuehrung, nur der Besitzer), _639m_routes() (in ROUTE_HOOKS); Programmte…
 - `639t_kopf.py` – der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihen… · Einstieg: _pf_kopf() (in PAGE_FILTERS), KOPF_JS / KOPF_CSS (window.MWK), kopf_web_data(), _kopf_tk() (Fenster), _kopf_view_menu()
 - `639tb_kopf_scroll.py` – der Kopf fährt beim Scrollen als Ganzes weg und wieder herein (Logo/Version, Reiterleiste, Statusleiste, Unterreiter-Zeile mit Suche). · Einstieg: _pf_kopf_scroll() (in PAGE_FILTERS), KOPF_SCROLL_CSS / KOPF_SCROLL_JS (window.MWKS: show / hide / away)
+- `639wf_platte_bauen.py` – «Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «A… · Einstieg: wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, window.WP_API); Verteilen +…
 - `639zzzzzzzt_tailscale_zert.py` – echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für die sichere Seite (https), in DATA_DIR (0600), selbst erneuert, Rückfall… · Einstieg: _ra_639zzzzzzzt_tailscale_zert() (ROLE_HOOKS), _639zzzzzzzt_tailscale_zert_routes() (ROUTE_HOOKS: /api/ts_cert (POST)),…
 - `639zzzzzzzzw_video_starten.py` – «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Be… · Einstieg: vs_reihe_name(), vs_check_input(), vs_can_read()
 - `639zzzzzzzzz_menue_zentral.py` – Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten»,… · Einstieg: _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set()
