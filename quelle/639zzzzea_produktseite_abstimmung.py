@@ -567,7 +567,20 @@ def info2_tx_json():
     return _GV_TXC["j"]
 
 
+# the footer of v1 names the vote (owner 13.12.2026; its addition about the stored language stays). Only on MoveEye, where the
+# vote is - the page on the web space (639zzzh) has no vote and keeps its footer. v1 has no Romansh (rm sees German).
+GV_V1_FOOT = (
+    ("Diese Seite sammelt nichts über dich.", "Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP)."),
+    ("This page collects nothing about you.", "This page collects nothing about you – except what you choose to give in the vote (no name, no IP)."),
+    ("Cette page ne collecte rien sur toi.", "Cette page ne collecte rien sur toi – sauf ce que tu indiques librement lors du vote (sans nom, sans IP)."),
+    ("Questa pagina non raccoglie nulla su di te.", "Questa pagina non raccoglie nulla su di te – tranne ciò che indichi liberamente nella votazione (senza nome, senza IP)."),
+)
+
+
 def _if_639zzzzea(h, ver):                                   # INFO_FILTERS (620): languages of v2, switch and vote in both
+    if ver == 1 and "ausser dem, was du freiwillig bei der Abstimmung" not in h:
+        for a, b in GV_V1_FOOT:
+            h = h.replace(a, b)
     if ver == 2 and "window.MW2TX" not in h:
         h = h.replace("</head>", "<script>window.MW2TX=" + info2_tx_json() + ";" + INFO2_I18N_JS + "</script></head>", 1)
     if 'id="gv-css"' not in h:
@@ -780,6 +793,7 @@ def produktseite_abstimmung_selftest():
             CFG["info_standard"] = 2
             h2 = info_html(); h1 = info_html(1)
             assert "window.MW2TX=" in h2 and 'id="lng2"' in h2 and "__VER__" not in h2 and "var VER = 2" in h2, "v2 with languages and vote"
+            assert all(b in h1 for _a, b in GV_V1_FOOT) and h1.count("ausser dem, was du freiwillig") == 1, "footer of v1 names the vote (de, en, fr, it)"
             assert "window.MW2TX=" not in h1 and "var VER = 1" in h1 and 'id="ask"' in h1, "v1 with vote, without the dictionary"
             assert 'aria-expanded="false"' in h2 and '<div class="gv-bd" id="gv-bd" hidden>' in h2, "vote box closed by default"
             assert "ausser dem, was du freiwillig bei der Abstimmung angibst" in h2 and 'href="/info/?v=1#pakete"' in h2 and "data-mw-exit" in h2 and "data-mw-exit" in h1, "packages link to v1, ✕ on both"

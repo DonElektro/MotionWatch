@@ -659,7 +659,8 @@ Features
   * 4.81.0: Gästeseite in zwei Versionen: /info/ zeigt ab Werk die neue Seite (v2, neue Bilder, 5 Sprachen), die bisherige über
     einen Umschalter; Abstimmung «Welche Version gefällt dir besser?» mit freiwilligem Kommentar (ohne IP), Ergebnis und
     Standard-Version für den Administrator in Werkzeuge (🗑 löscht nur den Kommentar, die Stimme zählt weiter); Abstimmungs-Kasten
-    ab Werk zugeklappt; eigene Fotos je Version. Romanisch unsicher (v2-Texte, Abstimmung)
+    ab Werk zugeklappt; die Fusszeilen beider Seiten nennen die Abstimmung; eigene Fotos je Version. Romanisch unsicher (v2-Texte,
+    Abstimmung)
   * 4.78.2: Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun
     zählt jede Nachricht der App als Gruss · Gehäuse 6.3.2: Pinout und Stromlaufplan des Pi 5 in den Bau-Unterlagen
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig

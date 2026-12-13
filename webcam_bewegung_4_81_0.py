@@ -26,7 +26,8 @@ Features
   * 4.81.0: Gästeseite in zwei Versionen: /info/ zeigt ab Werk die neue Seite (v2, neue Bilder, 5 Sprachen), die bisherige über
     einen Umschalter; Abstimmung «Welche Version gefällt dir besser?» mit freiwilligem Kommentar (ohne IP), Ergebnis und
     Standard-Version für den Administrator in Werkzeuge (🗑 löscht nur den Kommentar, die Stimme zählt weiter); Abstimmungs-Kasten
-    ab Werk zugeklappt; eigene Fotos je Version. Romanisch unsicher (v2-Texte, Abstimmung)
+    ab Werk zugeklappt; die Fusszeilen beider Seiten nennen die Abstimmung; eigene Fotos je Version. Romanisch unsicher (v2-Texte,
+    Abstimmung)
   * 4.78.2: Flipper: verbindet jetzt zuverlässig – der erste Gruss der App ging verloren (MoveEye hörte noch nicht zu), nun
     zählt jede Nachricht der App als Gruss · Gehäuse 6.3.2: Pinout und Stromlaufplan des Pi 5 in den Bau-Unterlagen
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
@@ -281,7 +282,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_81_0.zip"
-ZD_SHA256 = "199ea6f4bba0a2c6a1851636ac63c781830d67b9c53536f90416d10310dbd7f2"
+ZD_SHA256 = "5b6d60de83ed35bf300ac06753635440dd3bd4f128700bbf00d4a6f9b1b47fcc"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 

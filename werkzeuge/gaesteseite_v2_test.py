@@ -118,6 +118,9 @@ def browser(base, out, req):
             # switch v2 -> v1 -> v2
             pg.locator("#gv-ta").click(); pg.wait_for_load_state(); pg.wait_for_timeout(1000)
             ok("v=1" in pg.url and pg.locator("#ask").count() == 1 and pg.locator("#gv").count() == 1, "%s: Umschalter → v1 (Formular, Abstimmung)" % dev)
+            for L, w in (("fr", "sauf ce que tu indiques librement"), ("it", "tranne ciò che indichi"), ("en", "except what you choose"), ("de", "ausser dem, was du freiwillig")):
+                pg.locator('.langs button[data-lang="%s"]' % L).click(); pg.wait_for_timeout(150)
+                ok(w in pg.locator("footer").inner_text(), "%s: v1 Fusszeile auf %s nennt die Abstimmung" % (dev, L))
             src1 = pg.evaluate("(document.getElementById('img-day')||{}).currentSrc||''")[:200]
             ok(src1 and src1 != src2, "%s: v1 zeigt ihre bisherigen Bilder (andere als v2)" % dev)
             pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
@@ -269,6 +272,11 @@ def main():
         ok(req("/api/info_versionen", json.dumps({"action": "uncomment", "t": t or 1}).encode(), user="gast", pw="gast-pw-123")[0] == 403,
            "Gast kann keinen Kommentar löschen")
         ok("ausser dem, was du freiwillig bei der Abstimmung angibst" in req("/info/", auth=False)[2].decode(), "Fusszeile v2 nennt die Abstimmung")
+        h1 = req("/info/?v=1", auth=False)[2].decode()
+        ok(all(x in h1 for x in ("Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP). Nur die gewählte Sprache",
+                                 "except what you choose to give in the vote (no name, no IP). Only", "sauf ce que tu indiques librement lors du vote (sans nom, sans IP). Seule",
+                                 "tranne ciò che indichi liberamente nella votazione (senza nome, senza IP). Solo")),
+           "Fusszeile v1 nennt die Abstimmung (de, en, fr, it), der Satz zur Sprache bleibt")
         ok(js(req("/api/info_versionen", json.dumps({"action": "clear"}).encode())).get("total") == 0, "alle Stimmen löschen")
         log = open(os.path.join(cfg, "motionwatch.log"), errors="replace").read() if os.path.isfile(os.path.join(cfg, "motionwatch.log")) else ""
         ok("schöner" not in log and "Browser-Kommentar" not in log, "kein Kommentar im Protokoll")
