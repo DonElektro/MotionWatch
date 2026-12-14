@@ -212,6 +212,16 @@ def haube_bilder(ziel, skizze=None, vergleich=None):
     fig.text(0.02, 0.97, "Druckrichtung: Dachfläche unten auf dem Bett (umgedreht), ohne Stützen", fontsize=13, weight="bold", va="top")
     fig.text(0.02, 0.93, "Druckraum %.1f × %.1f × %.1f mm (Bambu X2D 256 × 256 × 260)" % (lo[3] - lo[0], lo[4] - lo[1], lo[5] - lo[2]), fontsize=10, va="top")
     speichern(fig, ziel, "Haube_druckrichtung.png"); pfade["Haube_druckrichtung.png"] = os.path.join(ziel, "Haube_druckrichtung.png")
+    # Ansicht von unten / innen: 6 Auflagen (rot) und Gummiband
+    Af = vf(bh.alle_auflagen())
+    img = rb.render([(H_[0], H_[1], HAUBE), (Ut[0], Ut[1], UF), (Af[0], Af[1], (0.85, 0.15, 0.15)), (Bd[0], Bd[1], BAND),
+                     (Sc[0], Sc[1], SF)], -150, -55, W=W, H=Hh, bbox=([-80, -55, -3], [172, 187, 248]))
+    fig = plt.figure(figsize=(W / 100, Hh / 100 + 0.6))
+    ax = fig.add_axes([0, 0.02, 1, 0.9]); ax.imshow(img); ax.set_axis_off()
+    fig.text(0.02, 0.97, "Von unten / innen (ohne Gehäuse): 6 Auflagen rot, Gummiband A schwarz", fontsize=13, weight="bold", va="top")
+    fig.text(0.02, 0.935, "Auflagen 0,2 mm über dem Deckel: 2 hinten (Ecken), 2 an den Wangen hinter dem Bandschlitz, 2 vorne am U-Teil",
+             fontsize=9, va="top")
+    speichern(fig, ziel, "Haube_unten_Auflagen_Band.png"); pfade["Haube_unten_Auflagen_Band.png"] = os.path.join(ziel, "Haube_unten_Auflagen_Band.png")
     # U-Teil 45: Druckrichtung und Stossstelle
     ud = bp.druck_lage(bh.teil_u_vorne(), [0, -90, 0]); Ud = vf(ud); lo = ud.bounding_box()
     img1 = rb.render([(Ud[0], Ud[1], UF)], -120, 25, W=W, H=Hh)
@@ -220,7 +230,7 @@ def haube_bilder(ziel, skizze=None, vergleich=None):
     fig = plt.figure(figsize=(2 * W / 100, Hh / 100 + 0.6))
     for i, (im, t) in enumerate(((img1, "Druck: auf der Stirnfläche liegend, ohne Stützen (%.0f × %.0f × %.0f mm)"
                                   % (lo[3] - lo[0], lo[4] - lo[1], lo[5] - lo[2])),
-                                 (img2, "Stoss links: geschäftet 1:1,3, 2 Schrauben 3 × 10 (x 72 / 82, z 105)"))):
+                                 (img2, "Stoss links: geschäftet 1:1,3, U-Teil 20 mm hoch, 2 Schrauben 3 × 10 (x 72 / 82, z 105)"))):
         ax = fig.add_axes([i / 2, 0.02, 0.5, 0.9]); ax.imshow(im); ax.set_axis_off(); ax.set_title(t, fontsize=11)
     fig.text(0.01, 0.97, "U-Teil vorne 45 (grün) an Regenhaube 42", fontsize=13, weight="bold", va="top")
     speichern(fig, ziel, "U_Teil_druck_stoss.png"); pfade["U_Teil_druck_stoss.png"] = os.path.join(ziel, "U_Teil_druck_stoss.png")
