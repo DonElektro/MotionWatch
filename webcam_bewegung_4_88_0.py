@@ -25,6 +25,8 @@ Features
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 4.88.0: Bauen (Gehäuse v6): Kopf bewegen wie im Sim – Schieber «Schwenken» / «Neigen», Teile drehen um die echten
     Servo-Achsen, Rot bei Anstossen, «⟲ Grundstellung», mit Haube
+  * 4.87.0: ⛅ Wetter (ab Werk aus, mit Hinweis beim Einschalten): Regenradar, Satellit, Wind animiert, Vorhersage-Grafik, 7 Tage
+    Verlauf, Warnungen Gewitter / Regen naht / Frost / Hitze (Sturm wie bisher); Kachel unter Mehr › Unterwegs
   * 4.86.1: Gästeseite v2 neu (vom Besitzer abgenommen): 14 «Mehr erfahren»-Fenster mit Bild und Animation, «Ausprobieren» (3
     Schritte, Tag und Nacht, So denkt die KI, Kopf steuern), «Mehr als ein Wächter», Pakete aufklappbar, Datenschutz am Schluss,
     Eckdaten; 5 Sprachen; in der Hülle kein zweites ✕; eine Stimme pro Gerät (ändern möglich); FR/IT-Texte korrigiert
@@ -77,7 +79,6 @@ Features
   * 4.68.0: Aufräumen Phase 0: zd_exec und Übersetzungs-Registrierung je nur einmal, tote Funktionen, Methoden, Texte und JS
     entfernt, Einstellung wake_sleep entfernt (Hauptdatei kleiner)
   * 4.67.0: Werkstatt v6: Klebehalter K1–K4 (Gehäuse 6.3.0)
-  * 4.66.3: Chat-Gesicht: Gesicht an / aus und Untertitel gelten jetzt pro Gerät
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -289,7 +290,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_88_0.zip"
-ZD_SHA256 = "6ae038039632d0caf1dbdf115762cc346948d756e682e23a18a6ba82cf44db1a"
+ZD_SHA256 = "6f8c36144775254f5fc6efc76c8533f701a510508e90ad8d084bd4f757c370c0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -55482,13 +55483,17 @@ def _tk_setup_again(self):
 	g2_action({"action":"again"}if g_["finished"]or not g_["mode"]else{"action":"resume"},"window");self._g2_wizard()
 
 
+TK_MORE_PAGES = []
+
+
 def _tk_more_bar(self, parent):
 
 
 	f=self._tk_bar(parent,[("? "+tr("Manual"),self._open_help),("🎲 "+tr("Game corner"),lambda:self._open_page("/party")),
 							  ("⭐ "+tr("Play area"),lambda:self._open_page("/play")),
 							  ("🛠 "+tr("Tools"),lambda:self._open_page("/tools")),("💬 "+tr("Feedback to the developer"),self._feedback),
-							  ("🌐 "+tr("Overview"),lambda:self._open_page("/more")),("ℹ "+tr("About MoveEye"),self._about_win)])
+							  ("🌐 "+tr("Overview"),lambda:self._open_page("/more")),("ℹ "+tr("About MoveEye"),self._about_win)]
+					 +[(s_+" "+tr(t_)+" ↗",(lambda p_=p_:p_(self)if callable(p_)else self._open_page(p_)))for s_,t_,p_ in TK_MORE_PAGES])
 	self._g2_more_bar=f
 	return f
 
@@ -59526,7 +59531,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 410
+INFO_PARTS = 411
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -119568,6 +119573,36 @@ def allow_apt():
 
 SU_PY = _zd('639zzzzzzzzzzu_pi_system_updates/SU_PY', "")
 zd_exec(SU_PY and "\n" * 62 + SU_PY, "639zzzzzzzzzzu_pi_system_updates.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CFG.setdefault("wx_cfg", {}); DEFAULTS.setdefault("wx_cfg", {})
+WX_PY = _zd('639zzzzzzzzzzw_wetter/WX_PY', "")
+zd_exec(WX_PY and "\n" * 32 + WX_PY, "639zzzzzzzzzzw_wetter.py")
+
+WX_PAGE = _zd('639zzzzzzzzzzw_wetter/WX_PAGE', ZD_PAGE)
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
