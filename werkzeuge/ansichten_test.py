@@ -253,6 +253,20 @@ def lauf(pg, a, base, pruef, gname, voll):
           "lang drücken: Menü mit Kopf, Wärmebild, Weitwinkel, kleines Bild (%s)" % mn)
     pruef(pg.evaluate(V3)["cur"] == "head", "lang drücken schaltet nicht weiter")
     foto("4_menu")
+    # 4.90.0: a long press of 2 s (longer than menu 550 ms + old window 900 ms): the release never switches on or closes the menu
+    for wie in ("maus", "touch"):
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        b = ruhig("#lv-b-cam"); x_, y_ = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+        if wie == "maus":
+            pg.mouse.move(x_, y_); pg.mouse.down(); pg.wait_for_timeout(2000); pg.mouse.up()
+        else:                                             # a finger (CDP touch: pointer events of type touch, long-touch contextmenu)
+            cdp = pg.context.new_cdp_session(pg)
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x_, "y": y_}]})
+            pg.wait_for_timeout(2000)
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); cdp.detach()
+        pg.wait_for_timeout(600)
+        pruef(pg.evaluate("() => !document.getElementById('v3-menu').hidden") and pg.evaluate(V3)["cur"] == "head",
+              "2 s lang drücken (%s): Menü bleibt offen, schaltet nicht weiter" % wie)
     # the finger lifts over the menu (it opened under the finger): the click after the long press must not close it (3.63.2)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
     b = ruhig("#lv-b-cam")

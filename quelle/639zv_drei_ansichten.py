@@ -4,7 +4,8 @@
 #@ Überschreibt: App._qs_list (581), App._qs_paint (570), App._update_video (578), cams_status (440), tkv (581)
 #@ Startet: –
 #@ Tests: werkzeuge/ansichten_test.py, werkzeuge/lupe_test.py, view3_selftest
-#@ Entscheide: Drei Kamera-Ansichten Kopf → Wärmebild → Weitwinkel mit Bild im Bild (Besitzer 07.11.2026)
+#@ Entscheide: Drei Kamera-Ansichten Kopf → Wärmebild → Weitwinkel mit Bild im Bild (Besitzer 07.11.2026); langes Drücken: das Loslassen
+#@   zählt nie als Klick, egal wie lange (Frist erst beim Loslassen, 4.90.0; Besitzer 14.12.2026 «Ja»)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (07.11.2026, «Drei Kamera-Ansichten»):
 #   * Ein Knopf «Ansicht» (Bild-Werkzeug auf der Live-Seite + Schnellschalter «view») schaltet das grosse Bild der Reihe nach:
@@ -311,15 +312,19 @@ VIEW3_JS = r"""
   }
   const VIEWS = ["head", "thermal", "wide"];
   const LP = "#qs-view, #lv-b-cam, button.pvb[data-id='view'], [data-v3btn]";
-  let lp = null;
+  let lp = null, held = false;
+  // 4.90.0: after a long press the release is never a click, however long - the 900 ms start when the finger lifts (mouse + touch)
   document.addEventListener("pointerdown", e => {
     const b = e.target.closest && e.target.closest(LP); if (!b || b.disabled) return;
     if (lp) clearTimeout(lp.t);
-    lp = {x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; noClick = Date.now() + 900; eatClick = true; menu(b); }, 550)};
+    held = true;
+    lp = {x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; noClick = held ? Infinity : Date.now() + 900; eatClick = true; menu(b); }, 550)};
   }, true);
-  const lpEnd = e => { if (lp && (e.type !== "pointermove" || Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 12)) { clearTimeout(lp.t); lp = null; } };
+  const lpEnd = e => {
+    if (e.type !== "pointermove") { held = false; if (noClick === Infinity) noClick = Date.now() + 900; }
+    if (lp && (e.type !== "pointermove" || Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 12)) { clearTimeout(lp.t); lp = null; } };
   ["pointerup", "pointercancel", "pointermove"].forEach(n => document.addEventListener(n, lpEnd, true));
-  document.addEventListener("contextmenu", e => { const b = e.target.closest && e.target.closest(LP); if (b) { e.preventDefault(); noClick = Date.now() + 900; menu(b); } }, true);
+  document.addEventListener("contextmenu", e => { const b = e.target.closest && e.target.closest(LP); if (b) { e.preventDefault(); noClick = held ? Infinity : Date.now() + 900; menu(b); } }, true);
   document.addEventListener("click", e => {
     // the click when the finger lifts after a long press: always swallow it. 3.63.2: when the menu opens under the finger,
     // pointerdown (button) and pointerup (menu) differ and the click goes to <body> - before, that closed the menu at once

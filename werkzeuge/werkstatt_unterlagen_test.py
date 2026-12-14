@@ -27,6 +27,7 @@ import argparse
 import base64
 import glob
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -328,6 +329,27 @@ def wp_pruefen(pg, ok, name, a):
         z = zipfile.ZipFile(d.path())
         ok(d.suggested_filename.endswith(".zip") and len(z.namelist()) >= 2, name + ": «Alle Gehäuseteile» = %d Platten im ZIP" % len(z.namelist()))
         pg.click("#wp-keine")
+    # 4.90.0 «💾 DruckStudio herunterladen»: always visible (also without DruckStudio), starts on the filtered release page, then
+    # straight to the .exe of the newest release «druckstudio-*» (GitHub API replaced here – no internet in the test)
+    dl_ = pg.locator("#wp-dl")
+    h0 = dl_.get_attribute("href") or ""
+    ok(dl_.is_visible() and "releases?q=druckstudio" in h0 and dl_.get_attribute("target") == "_blank"
+       and "SmartScreen" in pg.locator("#wp-box .wp-dl").inner_text(), name + ": «DruckStudio herunterladen» sichtbar, Hinweis Windows (%s)" % h0)
+    rel = [{"tag_name": "sim-9.9.9", "draft": False, "assets": [{"name": "sim-web.zip", "browser_download_url": "https://github.com/x/sim-web.zip"}]},
+           {"tag_name": "druckstudio-0.9.1", "draft": False, "assets": [{"name": "DruckStudio.exe",
+            "browser_download_url": "https://github.com/DonElektro/MotionWatch/releases/download/druckstudio-0.9.1/DruckStudio.exe"}]},
+           {"tag_name": "druckstudio-0.9.0", "draft": False, "assets": [{"name": "DruckStudio.exe", "browser_download_url": "https://github.com/old.exe"}]}]
+    pg.route("https://api.github.com/**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(rel),
+                                                              headers={"Access-Control-Allow-Origin": "*"}))
+    dl_.hover()
+    try:
+        pg.wait_for_function("() => /druckstudio-0\\.9\\.1\\/DruckStudio\\.exe$/.test(document.getElementById('wp-dl').href)", timeout=8000)
+    except Exception:
+        pass
+    h1 = dl_.get_attribute("href") or ""
+    ok(h1.endswith("/druckstudio-0.9.1/DruckStudio.exe") and dl_.get_attribute("target") is None,
+       name + ": «DruckStudio herunterladen» zeigt direkt auf die neueste DruckStudio.exe (%s)" % h1)
+    pg.unroute("https://api.github.com/**")
     pg.wait_for_timeout(1700)                              # the DruckStudio question runs after the first tick (1.5 s at most)
     vis = pg.locator("#wp-ds").is_visible()
     if DS_GOT is not None and pg.evaluate("() => window.__ds") is None and vis:

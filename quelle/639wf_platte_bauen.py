@@ -1,13 +1,15 @@
-#@ MoveEye – Teil 639wf: «Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «Auf Platte verteilen» = 3MF für den Bambu X2D (mehrere Platten als ZIP), «An DruckStudio senden» nur wenn DruckStudio auf diesem Rechner antwortet. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639wf: «Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «Auf Platte verteilen» = 3MF für den Bambu X2D (mehrere Platten als ZIP), «An DruckStudio senden» nur wenn DruckStudio auf diesem Rechner antwortet, «💾 DruckStudio herunterladen» (Link auf die neueste .exe auf GitHub, immer sichtbar). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: gehaeuse, programm
-#@ Einstieg: wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, window.WP_API); Verteilen + 3MF:
+#@ Einstieg: wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, #wp-dl, window.WP_API); Verteilen + 3MF:
 #@   WP_PACKEN_PY (639ve, aus werkzeuge/platte_packen.py) mit zd_exec; Programmtext in der ZIP (WPB_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, wpb_selftest
 #@ Entscheide: «Ich möchte ausserdem noch eine Funktion haben, bei der ich verschiedene Teile auswählen kann und mir dann diese auf eine
 #@   Druckplatte zu verteilen» – Wo «Werkstatt in MoveEye + Simulator», «DruckStudio (Laptop)»; Umfang «Alle Druckteile des Gehäuses +
-#@   Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55)
+#@   Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55);
+#@   «💾 DruckStudio herunterladen» = Link auf die neueste .exe auf GitHub, MoveEye speichert sie nicht, Hinweis Windows-Warnung,
+#@   nur Windows, braucht Internet (Besitzer 14.12.2026 12:07 «Ja», 4.90.0)
 # ----------------------------------------------------------------------------
 # Auftrag «real-spezialteile» (MoveEye 4.86.0, Gehäuse 6.3.6).
 #   * Liste: die Druckteile des Gehäuses v6 (GEH6_BETA «teile», 639vd; STL aus dem geprüften v6-ZIP) und die Spezialteile aus
@@ -24,6 +26,14 @@
 # Hier (nach 639we) weil wu_datei, GEH6_BETA, geh6_datei und die Seite GEH_PAGE vorher kommen.
 # ----------------------------------------------------------------------------
 WPB_PY = r'''
+# 4.90.0 «💾 DruckStudio herunterladen» (Besitzer 14.12.2026 «Ja»): a link to the newest DruckStudio.exe on GitHub - MoveEye never
+# stores the .exe. The DruckStudio releases are never «latest» (druckstudio.yml), so releases/latest/download does not reach them:
+# the link starts on the release page filtered «druckstudio» (new tab); once the user moves to the link / chooses parts, the browser
+# asks the GitHub API for the newest release «druckstudio-*» and points the link straight at its DruckStudio.exe.
+WPB_DS_SEITE = "https://github.com/DonElektro/MotionWatch/releases?q=druckstudio&expanded=true"
+WPB_DS_API = "https://api.github.com/repos/DonElektro/MotionWatch/releases?per_page=100"
+WPB_DS_HINT = ("Windows only, needs internet. Windows warns the first time («Unknown publisher», SmartScreen): «More info» → «Run anyway». "
+               "MoveEye does not store the program – the link always leads to the newest version on GitHub.")
 _HX_WPB = {
     "Put together a print plate": ("Platte zusammenstellen", "Composer un plateau", "Comporre un piatto", "Cumponer ina platta"),
     "Tick parts and choose the quantity – MoveEye spreads them on the bed of the Bambu X2D (235.5 × 256 mm, 5 mm margin). If not everything fits on one plate, there are several (ZIP).": (
@@ -48,6 +58,12 @@ _HX_WPB = {
     "Ready: %s": ("Bereit: %s", "Prêt : %s", "Pronto: %s", "Pront: %s"),
     "Too big for the bed: %s": ("Zu gross fürs Bett: %s", "Trop grand pour le plateau : %s", "Troppo grande per il piatto: %s", "Memia grond per la platta: %s"),
     "At most 60 pieces.": ("Höchstens 60 Stück.", "60 pièces au plus.", "Al massimo 60 pezzi.", "Maximalmain 60 tocs."),
+    "Download DruckStudio": ("DruckStudio herunterladen", "Télécharger DruckStudio", "Scarica DruckStudio", "Telechargiar DruckStudio"),
+    WPB_DS_HINT: (
+        "Nur Windows, braucht Internet. Windows warnt beim ersten Start («Unbekannter Herausgeber», SmartScreen): «Weitere Informationen» → «Trotzdem ausführen». MoveEye speichert das Programm nicht – der Link führt immer zur neuesten Version auf GitHub.",
+        "Windows uniquement, nécessite Internet. Windows avertit au premier lancement («Éditeur inconnu», SmartScreen) : «Informations complémentaires» → «Exécuter quand même». MoveEye n'enregistre pas le programme – le lien mène toujours à la dernière version sur GitHub.",
+        "Solo Windows, serve Internet. Al primo avvio Windows avvisa («Autore sconosciuto», SmartScreen): «Ulteriori informazioni» → «Esegui comunque». MoveEye non salva il programma – il link porta sempre all'ultima versione su GitHub.",
+        "Mo Windows, basegna internet. Windows avertescha a l'emprima aviada («Unbekannter Herausgeber», SmartScreen): «Weitere Informationen» → «Trotzdem ausführen». MoveEye na memorisescha betg il program – la colliaziun maina adina a la versiun la pli nova sin GitHub."),
 }
 hx_register(_HX_WPB)
 GEH_KEYS = sorted(set(GEH_KEYS) | set(_HX_WPB) | {"pcs"})
@@ -106,12 +122,18 @@ WPB_HTML = ('<div class="gc g6 nr6" id="wp-box" hidden><h2>🧩 <span data-i18n=
             '<button type="button" class="sec" id="wp-keine" data-i18n="Select none">Select none</button></div>'
             '<div id="wp-liste"></div><div class="wp-go noprint"><button type="button" id="wp-bauen">🖨 <span data-i18n="Spread on plate">Spread on plate</span></button>'
             '<button type="button" class="sec" id="wp-ds" hidden>📤 <span data-i18n="Send to DruckStudio">Send to DruckStudio</span></button></div>'
-            '<div class="mut" id="wp-msg" role="status"></div></div>')
+            '<div class="mut" id="wp-msg" role="status"></div>'
+            '<div class="wp-dl noprint"><a id="wp-dl" class="wp-dlb" href="' + WPB_DS_SEITE + '" target="_blank" rel="noopener">💾 '
+            '<span data-i18n="Download DruckStudio">Download DruckStudio</span></a>'
+            '<div class="mut" data-i18n="' + WPB_DS_HINT + '">' + WPB_DS_HINT + '</div></div></div>')
 WPB_CSS = ("#wp-box .wp-sel,#wp-box .wp-go{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#wp-box .wp-go button{min-height:42px}"
            "#wp-liste .wpg{margin:10px 0 4px;font-weight:700;font-size:14px}#wp-liste label{display:flex;align-items:center;gap:8px;padding:5px 2px;"
            "border-top:1px solid var(--line);font-size:13px;min-width:0}#wp-liste label span{flex:1;min-width:0;overflow-wrap:anywhere}"
            "#wp-liste input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:var(--acc)}"
            "#wp-liste input[type=number]{width:58px;flex:0 0 auto;padding:4px}#wp-msg{min-height:18px;margin-top:4px}"
+           "#wp-box .wp-dl{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}#wp-box .wp-dl .mut{margin-top:6px}"
+           "#wp-dl{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;"
+           "font-weight:600;text-decoration:none;color:inherit}"
            "#p-drucken.on{display:flex;flex-direction:column}#p-drucken>#wu-nr,#p-drucken>#wp-box{order:9}\n")   # always at the end of Drucken (v6 cards come later)
 WPB_JS = r"""
 (function () {
@@ -173,20 +195,66 @@ $("wp-ds").onclick = async () => {
     const j = await r.json(); say(j && j.ok ? tt("Sent to DruckStudio.") : (j && j.fehler) || tt("DruckStudio did not answer."));
   } catch (e) { say(tt("DruckStudio did not answer.")); }
 };
-window.WP_API = {sel, pick, bauen, teile: () => W.teile.map(p => p.id)};
+// 4.90.0: «Download DruckStudio» - the newest release «druckstudio-*» straight from GitHub (asked once, only when the user comes near)
+const DL = $("wp-dl");
+let dlGefragt = false;
+const dlFragen = () => { if (dlGefragt || !DL) return; dlGefragt = true;
+  zeit(fetch(W.ds_api, {headers: {Accept: "application/vnd.github+json"}}).then(r => r.ok ? r.json() : []), 5000).then(L => {
+    const rel = (Array.isArray(L) ? L : []).find(x => /^druckstudio-/.test(x.tag_name || "") && !x.draft && (x.assets || []).some(a => /\.exe$/i.test(a.name)));
+    const a = rel && rel.assets.find(x => /\.exe$/i.test(x.name));
+    if (a && /^https:\/\/github\.com\//.test(a.browser_download_url)) { DL.href = a.browser_download_url; DL.removeAttribute("target"); DL.dataset.tag = rel.tag_name; DL.title = rel.tag_name; }
+  }).catch(() => {}); };
+if (DL) ["pointerenter", "focus", "touchstart"].forEach(n => DL.addEventListener(n, dlFragen, {passive: true}));
+box.addEventListener("change", dlFragen);
+window.WP_API = {sel, pick, bauen, dlFragen, teile: () => W.teile.map(p => p.id)};
 })();
 """
 
 
 def _wpb_data():
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return J({"teile": wp_teile(), "titel": (GEH_BAU.get("nachruesten") or {}).get("titel", {})})
+    return J({"teile": wp_teile(), "titel": (GEH_BAU.get("nachruesten") or {}).get("titel", {}), "ds_api": WPB_DS_API})
 
 
 if "#wp-box" not in GEH_PAGE:
     GEH_PAGE = GEH_PAGE.replace('<div class="gc g6 nr6" id="wu-nr" hidden></div>', '<div class="gc g6 nr6" id="wu-nr" hidden></div>' + WPB_HTML, 1)
     GEH_PAGE = GEH_PAGE.replace("</style></head>", WPB_CSS + "</style></head>", 1)
     GEH_PAGE = GEH_PAGE.replace("</body></html>", "<script>" + WPB_JS.replace("/*WPBDATA*/null", _wpb_data(), 1) + "</script>\n</body></html>", 1)
+
+# the manual (HELP_PAGE 540 + HELP_X, chapter «Bauen» 639w): one sentence after the documents (639we), all 5 languages
+_HELP_WPB = {
+    "de": "<b>💾 DruckStudio herunterladen</b> (unter «Platte zusammenstellen», auch wenn DruckStudio nicht läuft): der Link führt zur neuesten "
+          "DruckStudio.exe auf GitHub; MoveEye speichert sie nicht. Nur Windows, braucht Internet. Windows warnt beim ersten Start "
+          "(«Unbekannter Herausgeber», SmartScreen): «Weitere Informationen» → «Trotzdem ausführen».",
+    "en": "<b>💾 Download DruckStudio</b> (below «Put together a print plate», also when DruckStudio is not running): the link leads to the newest "
+          "DruckStudio.exe on GitHub; MoveEye does not store it. Windows only, needs internet. Windows warns the first time "
+          "(«Unknown publisher», SmartScreen): «More info» → «Run anyway».",
+    "fr": "<b>💾 Télécharger DruckStudio</b> (sous «Composer un plateau», même si DruckStudio ne tourne pas) : le lien mène au dernier "
+          "DruckStudio.exe sur GitHub ; MoveEye ne l'enregistre pas. Windows uniquement, nécessite Internet. Windows avertit au premier lancement "
+          "(«Éditeur inconnu», SmartScreen) : «Informations complémentaires» → «Exécuter quand même».",
+    "it": "<b>💾 Scarica DruckStudio</b> (sotto «Comporre un piatto», anche se DruckStudio non è avviato): il link porta all'ultimo "
+          "DruckStudio.exe su GitHub; MoveEye non lo salva. Solo Windows, serve Internet. Al primo avvio Windows avvisa "
+          "(«Autore sconosciuto», SmartScreen): «Ulteriori informazioni» → «Esegui comunque».",
+    "rm": "<b>💾 Telechargiar DruckStudio</b> (sut «Cumponer ina platta», era sche DruckStudio na gira betg): la colliaziun maina a la pli nova "
+          "DruckStudio.exe sin GitHub; MoveEye na la memorisescha betg. Mo Windows, basegna internet. Windows avertescha a l'emprima aviada "
+          "(«Unbekannter Herausgeber», SmartScreen): «Weitere Informationen» → «Trotzdem ausführen».",
+}
+
+
+def _help_wpb(doc, lang):
+    i = doc.find('<section id="case"')
+    if i < 0 or 'id="case-ds"' in doc:
+        return doc
+    j = doc.find("</section>", i)
+    return doc[:j] + '<p id="case-ds">' + _HELP_WPB[lang] + "</p>" + doc[j:] if j > 0 else doc
+
+
+_hp_en_wpb = HELP_PAGE.find('<div lang="en">')
+if _hp_en_wpb > 0:
+    HELP_PAGE = _help_wpb(HELP_PAGE[:_hp_en_wpb], "de") + _help_wpb(HELP_PAGE[_hp_en_wpb:], "en")
+for _L in ("fr", "it", "rm"):
+    if HELP_X.get(_L):
+        HELP_X[_L] = _help_wpb(HELP_X[_L], _L)
 
 
 def _639wf_routes(app, reply, body):                      # + 639wf: /build/platte (the plate builder of «Bauen» → Drucken)
@@ -232,9 +300,11 @@ def wpb_selftest():
     assert wp_bauen([])[1] == "leer" and wp_bauen([("sp:taster_stopfen", 61)])[1] == "zu viele", "limits"
     html = geh_page()
     assert 'id="wp-box"' in html and html.index('id="wu-nr"') < html.index('id="wp-box"') < html.index('id="p-montage"') and "/*WPBDATA*/" not in html, "page"
+    assert 'id="wp-dl"' in html and WPB_DS_SEITE in html and WPB_DS_API in html and html.index('id="wp-dl"') < html.index('id="p-montage"'), "DruckStudio link"
+    assert all('id="case-ds"' in d_ for d_ in [HELP_PAGE] + [HELP_X.get(L_, "") for L_ in ("fr", "it", "rm")]) and HELP_PAGE.count('id="case-ds"') == 2, "manual"
     return "Build: plate builder (%d parts to choose, X2D bed %g × %g mm)" % (len(T), WP_BETT[0], WP_BETT[1])
 
 
 SELFTEST_EXTRA.append(("Build: plate builder (parts → X2D plate, 3MF)", wpb_selftest))
 '''
-zd_exec(WPB_PY and "\n" * 24 + WPB_PY, "639wf_platte_bauen.py")   # the first line of WPB_PY = line 26: the line numbers are those of this file
+zd_exec(WPB_PY and "\n" * 26 + WPB_PY, "639wf_platte_bauen.py")   # the first line of WPB_PY = line 28: the line numbers are those of this file
