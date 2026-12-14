@@ -7,8 +7,8 @@
  "download": {
   "tag": "geh7-beta-1",
   "datei": "MoveEye_Gehaeuse_v7_Beta.zip",
-  "groesse": 15438422,
-  "sha256": "93632436b0413a951703e15a28cea0f7c534a447030f6607fdc6c28406a407f2",
+  "groesse": 15400087,
+  "sha256": "42a8357558716baf2dee0d442b4c2e2743c991aa6e9b2530b144d5e1525fd497",
   "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-1/MoveEye_Gehaeuse_v7_Beta.zip"
  },
  "titel": {
@@ -91,11 +91,11 @@
   }
  ],
  "nicht_dabei": {
-  "de": "Teil 42 Regenhaube (kommt als Beta-2 nach dem OK des Besitzers). Die 4 Dome im Unterteil für ihre Laschen sind schon da.",
-  "en": "Part 42 rain hood (comes as beta-2 after the owner's OK). The 4 domes in the lower part for its tabs are already there.",
-  "fr": "Pièce 42 capot de pluie (vient comme bêta-2 après l'accord du propriétaire). Les 4 dômes pour ses pattes sont déjà dans la partie inférieure.",
-  "it": "Pezzo 42 cappa antipioggia (arriva come beta-2 dopo l'OK del proprietario). I 4 duomi per le sue linguette sono già nella parte inferiore.",
-  "rm": "Part 42 chapitscha da plievgia (vegn sco beta-2 suenter il OK dal possessur). Las 4 cupolas per sias lattas èn gia en la part sut."
+  "de": "Teil 42 Regenhaube (kommt als Beta-2 nach dem OK des Besitzers) – auch keine Dome oder Schrauben am Unterteil für ihre Befestigung (erst nach Freigabe).",
+  "en": "Part 42 rain hood (comes as beta-2 after the owner's OK) – and no domes or screws on the lower part to fix it (only after approval).",
+  "fr": "Pièce 42 capot de pluie (vient comme bêta-2 après l'accord du propriétaire) – et pas de dômes ni de vis sur la partie inférieure pour la fixer (seulement après validation).",
+  "it": "Pezzo 42 cappa antipioggia (arriva come beta-2 dopo l'OK del proprietario) – e nessun duomo né vite sulla parte inferiore per fissarla (solo dopo l'approvazione).",
+  "rm": "Part 42 chapitscha da plievgia (vegn sco beta-2 suenter il OK dal possessur) – e naginas cupolas u scrauvs vi da la part sut per la fixar (pir suenter l'approvaziun)."
  },
  "nachmessen": [
   {

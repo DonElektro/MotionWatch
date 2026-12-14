@@ -163,21 +163,27 @@ def geh7_glb():
 
 
 def geh7_wait_page(msg, retry, refresh=0):
-    """like geh6_wait_page, with the v7 title and the v7 release"""
+    """like geh6_wait_page (with «‹ Back to Build»; in the MoveEye frame its × closes), with the v7 title and the v7 release"""
     import html as _h
     e = _h.escape
     L = cur_lang()
     rf = '<meta http-equiv="refresh" content="%d">' % refresh if refresh else ""
+    try:                                                   # the own × only outside the frame of «Mehr» (there the frame has its ×)
+        from flask import request as _rq
+        im_rahmen = bool(_rq.args.get("fenster"))
+    except Exception:
+        im_rahmen = False
+    x_ = "" if im_rahmen else '<a class="x" href="/build#drucken" aria-label="%s" title="%s">×</a>' % (e(tr("Close")), e(tr("Close")))
     return ('<!doctype html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">%s'
             '<title>MoveEye</title><style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,-apple-system,sans-serif;margin:0;padding:24px 16px;'
             'background:#f4f6fa;color:#162033}@media (prefers-color-scheme:dark){body{background:#0f1624;color:#e6ebf4}}main{max-width:560px;margin:0 auto}'
             'a{color:#2f7de1}a.b{display:inline-block;padding:10px 16px;border-radius:10px;background:#2f7de1;color:#fff;text-decoration:none}'
             'a.x{position:fixed;top:10px;right:12px;width:40px;height:40px;border-radius:50%%;display:flex;align-items:center;justify-content:center;'
             'background:rgba(127,127,127,.18);color:inherit;text-decoration:none;font-size:22px}'
-            'code{font-size:12px;overflow-wrap:anywhere}</style></head><body><a class="x" href="/build#drucken" aria-label="%s" title="%s">×</a>'
+            'code{font-size:12px;overflow-wrap:anywhere}</style></head><body>%s'
             '<main><h2>🛠 MoveEye · %s</h2><p>%s</p><p><a class="b" href="%s">%s</a></p>'
             '<p><a href="%s">⬇ %s</a><br><code>SHA-256 %s</code></p><p><a href="/build#drucken">‹ %s</a></p></main></body></html>'
-            % (L, rf, e(tr("Close")), e(tr("Close")), e(_gx_py(GEH7_BETA.get("titel"), L)), e(msg), e(retry), e(tr("Try again")), e(GEH7_PIN["url"]),
+            % (L, rf, x_, e(_gx_py(GEH7_BETA.get("titel"), L)), e(msg), e(retry), e(tr("Try again")), e(GEH7_PIN["url"]),
                e(tr("Load directly from GitHub (check the SHA-256 yourself)")), e(GEH7_PIN["sha256"]), e(tr("Back to Build"))))
 
 

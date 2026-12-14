@@ -157,7 +157,7 @@ def main():
         ok(not okk and not os.path.exists(ns["geh7_path"]()), "zu grosse Datei abgelehnt")
         srv.extra = b""
         r = c.get("/build/v7beta.zip", headers=H)
-        ok(r.status_code in (202, 503) and "×" in r.get_data(as_text=True), "/build/v7beta.zip ohne Datei: Warteseite mit × (%d)" % r.status_code)
+        ok(r.status_code in (202, 503) and "‹ " in r.get_data(as_text=True) and "/build#drucken" in r.get_data(as_text=True), "/build/v7beta.zip ohne Datei: Warteseite mit «‹ Zurück» (%d)" % r.status_code)
         for _i in range(100):
             if not ns["GEH7_DL"]["running"]:
                 break

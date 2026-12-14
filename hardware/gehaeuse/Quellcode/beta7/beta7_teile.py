@@ -516,10 +516,9 @@ def teil_unterteil(mit_klebe=True):
     if mit_klebe:
         k2, _ = k2_konsole_usb()
         add += [k1_mikrofon(), k2, k3_tablar_pca(), k4_bock_pam()]
-    import beta7_haube as bh                                   # 7 Dome für die Laschen der Regenhaube
-    d_add, d_cut = bh.dome_unterteil()
-    add += d_add
-    cut += d_cut
+    # 7 KEINE Dome / Schrauben für die Regenhaube 42 (Besitzer 14.12.2026 22:21: «die Schrauben am Gehäuse zum befestigen der Haube
+    #   die habe ich nie freigegeben. Die möchte ich weg haben und wenn es solche braucht, dann werde ich die zuerst freigeben.»)
+    #   beta7_haube.dome_unterteil() bleibt nur als Vorschlag stehen, bis der Besitzer es freigibt.
     tub = D(tub, *cut_ds)
     tub = U(tub, *add)
     tub = D(tub, *cut, *t_cut)

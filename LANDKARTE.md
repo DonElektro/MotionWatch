@@ -2781,7 +2781,7 @@ Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpf
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/werkstatt_unterlagen_test.py`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `wpb_selftest`
 
-### `639wg_gehaeuse_v7_beta.py` · 344 Zeilen
+### `639wg_gehaeuse_v7_beta.py` · 350 Zeilen
 Gehäuse v7 BETA-1 (ungetestet) in «Bauen» (/build, 639w / 639wd): dritte Wahl «v7 Beta (ungetestet)» neben «v6 (Standard)», gleiche Seite und Knöpfe wie v6 (639wd, Linie «v7» in GEH6_LINIEN), eigenes 3D-Modell, Teile, Einkauf, Drucken, Montage, Nachmessen aus 639vg; Druckdaten als EIN Beta-ZIP (Release «geh7-beta-N», Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüf…
 - Einstieg (Kopf): _geh7_linie() (in GEH6_LINIEN, 639wd), geh7_state(), geh7_download(), geh7_datei(), geh7_glb(), _639wg_routes() (/api/v7beta, /build/v7beta…, /build/gehaeuse_v7_beta.glb; in ROUTE_HOOKS); Programmtext in der ZIP (GEH7_PY, zd_exec)
 - Entscheide (Kopf): «… dass alles in der Werkstatt von MoveEye landet als Beta Version d.h. das jetzige Modell bleibt nach wie vor auf der Homepage» (Besitzer 14.12.2026 19:16); Fragebogen 21:44: «Dritte Wahl dazu», Spezialteile bleiben bis v7 Standard ist, 3D-Modell «Alle wie v6», Platte zusammenstellen mit v7 «Ja, wenn v7 gewählt»; 21:48: Beta-1 ohne Regenhaube 42, Bau-Infos 5 Sprachen mit «Beta – ungetestet»

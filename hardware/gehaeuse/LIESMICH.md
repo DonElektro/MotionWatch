@@ -20,7 +20,7 @@
 
 > **v6 bleibt der Standard und Byte für Byte gleich.** v7 Beta ist eine eigene Linie daneben (Besitzer 14.12.2026 19:16: «… landet als
 > Beta Version d.h. das jetzige Modell bleibt nach wie vor auf der Homepage»). Beta-1 = **ohne Regenhaube 42** (kommt als Beta-2 nach
-> dem OK des Besitzers; die 4 Dome für ihre Laschen sind im Unterteil schon da).
+> dem OK des Besitzers) – und **ohne Dome / Schrauben am Unterteil für ihre Befestigung** (Besitzer 14.12.2026 22:21: nie freigegeben).
 
 | Was | Wo |
 |---|---|
@@ -32,7 +32,7 @@
 
 - **Neu gegenüber v6:** Lüftung seitlich als Z-Labyrinth mit Edelstahl-Gaze und 2 Abtropflöchern (Einlass an derselben Stelle, 20 / 21
   bleiben), Tropfleiste Stirnwand, Tropfnase über dem Taster, Taster PSW fest an der Rückwand (Rohr, 24 mm, Höhe 33 mm = 30 gemessen +
-  3 Moosgummi, Annahme), K1–K4 + Dome fest im Unterteil (38–41 entfallen), Innenhalter 16 mit RJ45 / USB-A frei, Käfig 15 kürzer, Kopf 06
+  3 Moosgummi, Annahme), K1–K4 + Dome der Deckel-Einsätze fest im Unterteil (38–41 entfallen), Innenhalter 16 mit RJ45 / USB-A frei, Käfig 15 kürzer, Kopf 06
   + Seitendeckel 07 für SG90, Deckel 02 für FT90M (Dreh-Adapter entfällt), Transporthaube 34 Beta ohne Laschen (vorne 1,5 mm kürzer;
   vorderen TPU-Streifen 1,5 mm schmaler zuschneiden), Regenhaube klein 43 (Platzhalter), Taster-Stopfen 44.
 - **Spezialteile (provisorisch)** bleiben, bis v7 der Standard ist (Fragebogen 21:44).

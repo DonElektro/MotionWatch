@@ -1,7 +1,7 @@
 {
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 15, 16, 34) – nicht von Hand ändern. BETA-1, ungetestet, ohne Regenhaube 42. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
- "glb_sha256": "f29d9269e492e5a0111b24399e763f884fbe683f2c87d0f9480ad8272a40755f",
- "dreiecke": 134413,
+ "glb_sha256": "863910e12ab994760da92ca4ec63e2c3a65efb599a53cd5f8fc4e407e0ac433b",
+ "dreiecke": 133985,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -12,7 +12,7 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 15742,
+   "dreiecke": 15314,
    "mitte": [
     0.0,
     -0.1073,

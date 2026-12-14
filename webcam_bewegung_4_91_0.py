@@ -298,7 +298,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_91_0.zip"
-ZD_SHA256 = "252ee48c9697def5c8a494742365d93fff9a842032faddd0b2c8ab958761ab6f"
+ZD_SHA256 = "9865cb97660355489e6e5575fe4a9e976e70ee9de5021c9ab8b5691b25aa4c74"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -76900,8 +76900,8 @@ WP_PACKEN_PY = _zd('639ve_daten_unterlagen/WP_PACKEN_PY', "")
 
 
 
-GEH7_PIN = {'tag': 'geh7-beta-1', 'datei': 'MoveEye_Gehaeuse_v7_Beta.zip', 'groesse': 15438422, 'sha256': '93632436b0413a951703e15a28cea0f7c534a447030f6607fdc6c28406a407f2', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-1/MoveEye_Gehaeuse_v7_Beta.zip'}
-GEH7_GLB = {'datei': 'gehaeuse_v7_beta.glb', 'groesse': 3394028, 'sha256': 'f29d9269e492e5a0111b24399e763f884fbe683f2c87d0f9480ad8272a40755f', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-1/gehaeuse_v7_beta.glb'}
+GEH7_PIN = {'tag': 'geh7-beta-1', 'datei': 'MoveEye_Gehaeuse_v7_Beta.zip', 'groesse': 15400087, 'sha256': '42a8357558716baf2dee0d442b4c2e2743c991aa6e9b2530b144d5e1525fd497', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-1/MoveEye_Gehaeuse_v7_Beta.zip'}
+GEH7_GLB = {'datei': 'gehaeuse_v7_beta.glb', 'groesse': 3377804, 'sha256': '863910e12ab994760da92ca4ec63e2c3a65efb599a53cd5f8fc4e407e0ac433b', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-1/gehaeuse_v7_beta.glb'}
 GEH7_BETA = json.loads(_zd('639vg_daten_v7_beta/GEH7_BETA', '{}'))
 GEH7_M3 = json.loads(_zd('639vg_daten_v7_beta/GEH7_M3', '{}'))
 
