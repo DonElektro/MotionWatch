@@ -1,8 +1,33 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 11.12.2026 · Version **3.97.1** · MoveEye **4.70.1** · Gehäuse **6.3.1** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.6** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.99.0 (real-spezialteile, 13.12.2026): Spezialteile + «Platte zusammenstellen» wie MoveEye 4.86.0 (639we / 639wf)
+
+- `werkstatt_unterlagen.gd`: `nachruesten(pv)` zeigt «🔧 Spezialteile (provisorisch)» (bau.json «nachruesten», Gehäuse 6.3.6: Taster, Kopf +
+  Seitendeckel SG90, Dreh-Adapter, K1–K4 aus dem v6-ZIP), Vermerk «entfällt mit der Gehäuse-Beta», Platte «Zusatzteile» (`save_stl`).
+  `platte(pv)`: gleiche Liste wie MoveEye `wp_teile()` (`teile()`, Ids `v6:NN` / `sp:id`), `pick`, `auswahl`, `an_druckstudio()` (Teileliste
+  mit STL base64 an `http://127.0.0.1:5180/api/auftrag`, Knopf nur aktiv nach `/api/info`; Meta `ds_url` für Tests), `ueber_moveeye()`
+  (öffnet `/build/platte?t=…` der verbundenen MoveEye). **Unterschied zu MoveEye:** der Simulator verteilt selbst nicht (kein 3MF-Bau in
+  GDScript) – DruckStudio oder MoveEye machen die Platte. Dokumente mit `bb` je Sprache (fr / it / rm / en).
+- Daten: `inhalte/gehaeuse/unterlagen.json` + `nachruesten_*` (STL, 3MF, JPG) aus `werkzeuge/werkstatt_unterlagen.py`; Test
+  `werkzeuge/werkstatt_unterlagen_test.gd`.
+
+## NEU 3.98.0 (real-werkstatt-unterlagen, 13.12.2026): Unterlagen in «Bauen» wie MoveEye 4.85.0 (Teil 639we)
+
+- `werkstatt_unterlagen.gd` (neu, `werkstatt.gd` → `wu`): `buttons(pv, tab)` – Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan»,
+  darunter der Kasten «Offen» (offene Punkte aus `unterlagen.json`); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt
+  Speicherkarte». `open(id)` = Fenster über «Bauen» (Symbol + Titel, ✕), Bild mit Zoom / Verschieben (`zoom`, `move`, `fit`, `start`;
+  gleiche Regeln wie MoveEye), Dokument als BBCode im RichTextLabel (nur Deutsch, Hinweis in den anderen Sprachen); Esc schliesst zuerst
+  die Ansicht. `/control` werkstatt `{do: unterlagen, id}`; `info().unterlagen`.
+- Daten: `inhalte/gehaeuse/unterlagen.json` + `unterlagen_pinout.jpg` / `unterlagen_strom.jpg` (importer «keep», roh gelesen), erzeugt von
+  `werkzeuge/werkstatt_unterlagen.py` (auch bei jedem Bau von MoveEye, `bauen.py`) aus `hardware/gehaeuse/Dokumente/Verkabelung`, `docs/`
+  und `bau.json` – dieselben Daten wie MoveEye 639ve. Test: `werkzeuge/werkstatt_unterlagen_test.gd`.
+- Drucken: `nachruesten(pv)` – «🔧 Nachrüsten (provisorisch)» am Ende (mit v6 und 5.4; Texte aus `werkstatt_daten.gd` BAU «nachruesten»,
+  Gehäuse 6.3.5), `save_stl(name)` nach `user://MoveEye_Druck/` (Dateien `inhalte/gehaeuse/nachruesten_*.stl`), Vorschau / Skizze in der
+  gleichen Ansicht. `werkstatt_daten.gd` ist mit Gehäuse 6.3.5 neu erzeugt (bringt auch die Bau-Infos von 6.3.2 / 6.3.3 mit: Zusatztasten, «unklar»).
 
 ## NEU 3.97.1 (11.12.2026): Gruppe «Kopfteile» / «Head parts» wie MoveEye 4.70.1 (werkstatt_v6.gd GRUPPEN, texte.json)
 

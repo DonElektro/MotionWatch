@@ -2925,6 +2925,12 @@
   "it": "13 Zoccolo di sviluppo (al posto di UPS HAT + batterie)",
   "rm": "13 Zocla da svilup (empè da l'UPS HAT + accus)"
  },
+ "13.12.2026 (Besitzer, Aufdruck am Modul)": {
+  "en": "13.12.2026 (Besitzer, Aufdruck am Modul)",
+  "fr": "13.12.2026 (Besitzer, Aufdruck am Modul)",
+  "it": "13.12.2026 (Besitzer, Aufdruck am Modul)",
+  "rm": "13.12.2026 (Besitzer, Aufdruck am Modul)"
+ },
  "14 Diffusor «Blinki-Auge» + 15 Pupillenring": {
   "en": "14 Diffuser «Blinki eye» + 15 pupil ring",
   "fr": "14 Diffuseur «œil de Blinki» + 15 anneau pupille",
@@ -3260,6 +3266,18 @@
   "fr": "Ouvrir le 3MF dans Bambu Studio (Fichier → Ouvrir) : les pièces sont déjà bien posées, sans supports.",
   "it": "Aprire il 3MF in Bambu Studio (File → Apri): i pezzi sono già orientati, senza supporti.",
   "rm": "Avrir il 3MF en Bambu Studio (Datoteca → Avrir): las parts èn gia posiziunadas endretg, senza sustegns."
+ },
+ "3MF speichern": {
+  "en": "Save 3MF",
+  "fr": "Enregistrer le 3MF",
+  "it": "Salva 3MF",
+  "rm": "Memorisar 3MF"
+ },
+ "3MF über MoveEye": {
+  "en": "3MF via MoveEye",
+  "fr": "3MF via MoveEye",
+  "it": "3MF tramite MoveEye",
+  "rm": "3MF via MoveEye"
  },
  "4 GB (SC1111) reicht auch": {
   "en": "4 GB (SC1111) is enough too",
@@ -4374,6 +4392,12 @@
   "it": "Tutti contro la telecamera (tipo di gioco più vecchio)",
   "rm": "Tuts cunter la camera (gener da gieu pli vegl)"
  },
+ "Alle Gehäuseteile": {
+  "en": "All case parts",
+  "fr": "Toutes les pièces du boîtier",
+  "it": "Tutti i pezzi della custodia",
+  "rm": "Tuttas parts da la chascha"
+ },
  "Alle im Bild": {
   "en": "Everyone in the picture",
   "fr": "Tout le monde dans l’image",
@@ -4445,6 +4469,12 @@
   "fr": "Tout le monde regarde le lac – une seule personne fait tout à l’envers et un peu en retard.",
   "it": "Tutti guardano il lago – solo una persona fa tutto al contrario e un po’ in ritardo.",
   "rm": "Tuts guardan vers il lai – mo ina persuna fa tut il fallà vart ed in pau memia tard."
+ },
+ "Alle Spezialteile auf einer Platte für den Bambu X2D (256 × 256 mm, für beide Düsen 235,5 mm breit genutzt, 5 mm Rand).": {
+  "en": "All special parts on one plate for the Bambu X2D (256 × 256 mm, 235.5 mm wide used for both nozzles, 5 mm margin).",
+  "fr": "Toutes les pièces spéciales sur un plateau pour la Bambu X2D (256 × 256 mm, 235,5 mm de large utilisés pour les deux buses, marge de 5 mm).",
+  "it": "Tutti i pezzi speciali su un piatto per la Bambu X2D (256 × 256 mm, 235,5 mm di larghezza usati per entrambi gli ugelli, margine 5 mm).",
+  "rm": "Tuttas parts spezialas sin ina platta per la Bambu X2D (256 × 256 mm, 235,5 mm ladezza utilisada per omaduas duscha, ur da 5 mm)."
  },
  "Alle Spielberichte sind schon gesendet.": {
   "en": "All game reports have already been sent.",
@@ -4559,6 +4589,12 @@
   "fr": "Tout réinitialiser (chacun fait tout)",
   "it": "Azzerare tutto (ognuno fa tutto)",
   "rm": "Reinizialisar tut (mintgin fa tut)"
+ },
+ "Alle Zusatzteile": {
+  "en": "All extra parts",
+  "fr": "Toutes les pièces supplémentaires",
+  "it": "Tutti i pezzi aggiuntivi",
+  "rm": "Tuttas parts supplementaras"
  },
  "Allein": {
   "en": "Alone",
@@ -5615,6 +5651,18 @@
   "fr": "Au pâturage (clôture, vaches)",
   "it": "Al pascolo (recinto, mucche)",
   "rm": "Tar la pastgira (saiv, vatgas)"
+ },
+ "An DruckStudio senden": {
+  "en": "Send to DruckStudio",
+  "fr": "Envoyer à DruckStudio",
+  "it": "Invia a DruckStudio",
+  "rm": "Trametter a DruckStudio"
+ },
+ "An DruckStudio übergeben.": {
+  "en": "Sent to DruckStudio.",
+  "fr": "Transmis à DruckStudio.",
+  "it": "Trasmesso a DruckStudio.",
+  "rm": "Transmess a DruckStudio."
  },
  "An einem Aussichtspunkt, zur richtigen Zeit.": {
   "en": "At a viewpoint, at the right time.",
@@ -9090,6 +9138,12 @@
   "it": "Arco",
   "rm": "Artg"
  },
+ "Bohrer Ø 3 mm, Senker": {
+  "en": "3 mm drill, countersink",
+  "fr": "Foret Ø 3 mm, fraise",
+  "it": "Punta Ø 3 mm, svasatore",
+  "rm": "Forer Ø 3 mm, sbassader"
+ },
  "Boje": {
   "en": "Buoy",
   "fr": "Bouée",
@@ -9591,6 +9645,24 @@
   "fr": "env. %s h (estimé)",
   "it": "circa %s h (stimato)",
   "rm": "circa %s h (stimà)"
+ },
+ "ca. 41 × 14 × 6,3 mm": {
+  "en": "approx. 41 × 14 × 6.3 mm",
+  "fr": "env. 41 × 14 × 6,3 mm",
+  "it": "ca. 41 × 14 × 6,3 mm",
+  "rm": "ca. 41 × 14 × 6,3 mm"
+ },
+ "ca. 47 × 61 × 37 mm": {
+  "en": "approx. 47 × 61 × 37 mm",
+  "fr": "env. 47 × 61 × 37 mm",
+  "it": "ca. 47 × 61 × 37 mm",
+  "rm": "ca. 47 × 61 × 37 mm"
+ },
+ "ca. 48 × 64 × 64 mm": {
+  "en": "approx. 48 × 64 × 64 mm",
+  "fr": "env. 48 × 64 × 64 mm",
+  "it": "ca. 48 × 64 × 64 mm",
+  "rm": "ca. 48 × 64 × 64 mm"
  },
  "CAFFÈ": {
   "en": "CAFFÈ",
@@ -11309,6 +11381,12 @@
   "rm": "datoteca manca",
   "?": "rm: Testkanal 21.11.2026 (Korrekturlesen)"
  },
+ "Datei fehlt.": {
+  "en": "File missing.",
+  "fr": "Fichier manquant.",
+  "it": "File mancante.",
+  "rm": "Datoteca manca."
+ },
  "Datei hier: %s": {
   "en": "File here: %s",
   "fr": "Fichier ici : %s",
@@ -11400,6 +11478,12 @@
   "fr": "Sac de couchage d'hiver en duvet",
   "it": "Sacco a pelo invernale in piuma",
   "rm": "Sac da durmir d'enviern da plimas"
+ },
+ "Dazu braucht es": {
+  "en": "Also needed",
+  "fr": "Il faut aussi",
+  "it": "Serve anche",
+  "rm": "Ultra da quai dovri"
  },
  "Dazu braucht es einen Schlafsack": {
   "en": "You need a sleeping bag for this",
@@ -12875,6 +12959,12 @@
   "rm": "Il giaier è stà pli svelt.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
+ "Der Taster PSW sitzt seitlich an der vorderen Kante der X1206-Platine und zeigt zur vorderen Wand (ca. 24 mm hinter der Innenwand, ca. 52 mm von der linken Innenwand – aus einem Foto geschätzt). Eine Führung an der Innenwand lenkt einen Zahnstocher durch ein Loch Ø 3 genau auf den Taster; ein Stopfen schliesst das Loch.": {
+  "en": "The PSW button sits on the side of the front edge of the X1206 board and points to the front wall (about 24 mm behind the inner wall, about 52 mm from the left inner wall – estimated from a photo). A guide on the inner wall leads a toothpick through a 3 mm hole right onto the button; a plug closes the hole.",
+  "fr": "Le bouton PSW se trouve sur le côté du bord avant de la carte X1206 et pointe vers la paroi avant (env. 24 mm derrière la paroi intérieure, env. 52 mm de la paroi intérieure gauche – estimé d'après une photo). Un guide sur la paroi intérieure dirige un cure-dent par un trou Ø 3 droit sur le bouton ; un bouchon ferme le trou.",
+  "it": "Il pulsante PSW si trova sul lato del bordo anteriore della scheda X1206 e punta verso la parete anteriore (ca. 24 mm dietro la parete interna, ca. 52 mm dalla parete interna sinistra – stimato da una foto). Una guida sulla parete interna porta uno stuzzicadenti attraverso un foro Ø 3 dritto sul pulsante; un tappo chiude il foro.",
+  "rm": "Il buttun PSW sa chatta da la vart da l'ur davant da la plattina X1206 e mussa vers la paraid davant (ca. 24 mm davos la paraid interna, ca. 52 mm da la paraid interna sanestra – stimà tenor ina fotografia). Ina guida vi da la paraid interna maina in stecca-dents tras ina foura Ø 3 directamain sin il buttun; in zaffer serra la foura."
+ },
  "Der Trailrunner fragt den Wegweiser": {
   "en": "The trail runner asks the signpost",
   "fr": "Le traileur demande au panneau",
@@ -13314,6 +13404,12 @@
   "fr": "le drone",
   "it": "il drone",
   "rm": "la drona"
+ },
+ "Die Druckdaten v6 fehlen – zuerst laden (Drucken, v6-ZIP).": {
+  "en": "The v6 print data are missing – load them first (Printing, v6 ZIP).",
+  "fr": "Les données d'impression v6 manquent – les charger d'abord (Impression, ZIP v6).",
+  "it": "Mancano i dati di stampa v6 – caricarli prima (Stampa, ZIP v6).",
+  "rm": "Las datas da stampa v6 mancan – l'emprim chargiar (Stampar, ZIP v6)."
  },
  "Die Druckteile v5.2 in PETG ohne Stützen drucken: Platte A (Unterteil v5.2 mit Weitwinkel-Fenster, Zwischenboden, Stopfen, Füsse) und Platte B (Deckel, Drehteller, Gabel, Arm 2, Kopf 06 v5.2 mit Status-LED, Seitendeckel, Lampenhalter, Diffusor 14, Pupillenring 15). Kopf, Gabel und Seitendeckel mit 5 mm Brim. Stopfen 10 (Service-Fenster) und 16 (SD-Schlitz) braucht jedes Gerät, 17 auch; 12 und 18–24 nur für Teile, die dein Paket nicht hat. Sockel 13 nur für die Entwicklungs-Variante.": {
   "en": "Print the v5.2 parts in PETG without supports: plate A (lower part v5.2 with wide-angle window, shelf, plugs, feet) and plate B (lid, turntable, yoke, arm 2, head 06 v5.2 with status LED, side cover, lamp holders, diffuser 14, pupil ring 15). Head, yoke and side cover with a 5 mm brim. Every device needs plugs 10 (service window) and 16 (SD slot), and 17 too; 12 and 18–24 only for parts your package does not have. Socket 13 only for the development variant.",
@@ -14567,6 +14663,12 @@
   "it": "L’indicazione della versione su GitHub non è leggibile.",
   "rm": "L’indicaziun da la versiun sin GitHub n’è betg legibla."
  },
+ "Die vier Halter im Unterteil (Teile 38–41, Platte K): werden innen angeklebt und kommen später fest ins Unterteil.": {
+  "en": "The four holders in the lower part (parts 38–41, plate K): glued in on the inside and later built firmly into the lower part.",
+  "fr": "Les quatre supports dans la partie inférieure (pièces 38–41, plateau K) : collés à l'intérieur et intégrés plus tard dans la partie inférieure.",
+  "it": "I quattro supporti nella parte inferiore (pezzi 38–41, piatto K): incollati all'interno e più tardi integrati nella parte inferiore.",
+  "rm": "Ils quatter tegniders en la part sutvart (parts 38–41, platta K): vegnan tschollads endadens e pli tard integrads fix en la part sutvart."
+ },
  "Die Vipern haben sich verkrochen. Das Sommertal ist geschafft!": {
   "en": "The vipers have crawled away. The summer valley is done!",
   "fr": "Les vipères se sont cachées. La vallée de l’été est réussie !",
@@ -14910,6 +15012,12 @@
   "fr": "Cette aventure arrive avec une prochaine version.",
   "it": "Questa avventura arriva con una prossima versione.",
   "rm": "Questa aventura vegn cun ina proxima versiun."
+ },
+ "Dieses Dokument gibt es nur auf Deutsch.": {
+  "en": "This document is only available in German.",
+  "fr": "Ce document n'existe qu'en allemand.",
+  "it": "Questo documento è disponibile solo in tedesco.",
+  "rm": "Quest document è mo disponibel per tudestg."
  },
  "Diesmal lässt niemand jemanden zurück.": {
   "en": "This time nobody leaves anybody behind.",
@@ -15402,6 +15510,18 @@
   "rm": "Ta volva fin che la skizza correspunda – e tschertga il lieu",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
+ "Dreh-Servo-Adapter 2,5 mm": {
+  "en": "Rotary servo adapter 2.5 mm",
+  "fr": "Adaptateur servo 2,5 mm",
+  "it": "Adattatore servo 2,5 mm",
+  "rm": "Adapter servo 2,5 mm"
+ },
+ "Dreh-Servo-Adapter 2,5 mm (FT90M)": {
+  "en": "Rotary servo adapter 2.5 mm (FT90M)",
+  "fr": "Adaptateur servo de rotation 2,5 mm (FT90M)",
+  "it": "Adattatore servo di rotazione 2,5 mm (FT90M)",
+  "rm": "Adapter servo da rotaziun 2,5 mm (FT90M)"
+ },
  "Drehbereich des Kopfes: ±%d° · Kamera-Blickwinkel %d° · %s": {
   "en": "Turning range of the head: ±%d° · camera angle of view %d° · %s",
   "fr": "Plage de rotation de la tête : ±%d° · angle de vue de la caméra %d° · %s",
@@ -15645,6 +15765,12 @@
   "it": "Stampa",
   "rm": "Stampar"
  },
+ "Druckplatte «Zusatzteile» (X2D)": {
+  "en": "Print plate «Extra parts» (X2D)",
+  "fr": "Plateau «Pièces supplémentaires» (X2D)",
+  "it": "Piatto «Pezzi aggiuntivi» (X2D)",
+  "rm": "Platta «Parts supplementaras» (X2D)"
+ },
  "Druckplatten": {
   "en": "Print plates",
   "fr": "Plateaux d'impression",
@@ -15656,6 +15782,18 @@
   "fr": "Plateaux d'impression (3MF)",
   "it": "Piatti di stampa (3MF)",
   "rm": "Plattas da stampa (3MF)"
+ },
+ "DruckStudio auf diesem Rechner starten": {
+  "en": "Start DruckStudio on this computer",
+  "fr": "Démarrer DruckStudio sur cet ordinateur",
+  "it": "Avviare DruckStudio su questo computer",
+  "rm": "Aviar DruckStudio sin quest computer"
+ },
+ "DruckStudio hat nicht geantwortet.": {
+  "en": "DruckStudio did not answer.",
+  "fr": "DruckStudio n'a pas répondu.",
+  "it": "DruckStudio non ha risposto.",
+  "rm": "DruckStudio n'ha betg respundì."
  },
  "Druckteil": {
   "en": "Print part",
@@ -17418,6 +17556,12 @@
   "it": "Demo con un clic",
   "rm": "Demo cun in clic"
  },
+ "Einbau": {
+  "en": "Fitting",
+  "fr": "Montage",
+  "it": "Montaggio",
+  "rm": "Muntadi"
+ },
  "Einblendung: Weg der Figur, Blickstrahl, Fehlerkurve (nur für dich)": {
   "en": "Overlay: path of the figure, view beam, error curve (only for you)",
   "fr": "Superposition : chemin du personnage, rayon de vue, courbe d’erreur (pour toi seulement)",
@@ -18145,6 +18289,12 @@
   "it": "Metterla via e tornare al sentiero",
   "rm": "Pachetar e turnar a la senda"
  },
+ "Einpassen": {
+  "en": "Fit",
+  "fr": "Ajuster",
+  "it": "Adatta",
+  "rm": "Adattar"
+ },
  "Einrollen und rollen": {
   "en": "Curl up and roll",
   "fr": "S'enrouler et rouler",
@@ -18175,6 +18325,12 @@
   "fr": "Vallée isolée 2 × 2 km : alpage, lac, col, glacier – tente ou matelas, emplacement au choix",
   "it": "Valle solitaria 2 × 2 km: alpe, lago, passo, ghiacciaio – tenda o materassino, posto a scelta",
   "rm": "Val solitaria 2 × 2 km: alp, lai, pass, glatscher – tenda u matratscha, plazza libra da tscherner"
+ },
+ "Einschalten: Zahnstocher durchs Loch stecken und kurz drücken; danach das Loch mit dem Stopfen schliessen.": {
+  "en": "Switch on: push the toothpick through the hole and press briefly; then close the hole with the plug.",
+  "fr": "Allumer : passer le cure-dent par le trou et appuyer brièvement ; puis fermer le trou avec le bouchon.",
+  "it": "Accendere: infilare lo stuzzicadenti nel foro e premere brevemente; poi chiudere il foro con il tappo.",
+  "rm": "Envidar: cular il stecca-dents tras la foura e smatgar curt; suenter serrar la foura cun il zaffer."
  },
  "Einschmelzspitze M3 für den Lötkolben (z. B. ruthex), 220–230 °C für PETG": {
   "en": "Heat-set tip M3 for the soldering iron (e.g. ruthex), 220–230 °C for PETG",
@@ -18477,6 +18633,12 @@
   "fr": "Enlever (Suppr)",
   "it": "Rimuovere (Canc)",
   "rm": "Allontanar (Del)"
+ },
+ "entfällt mit der Gehäuse-Beta": {
+  "en": "dropped with the case beta",
+  "fr": "disparaît avec la bêta du boîtier",
+  "it": "sparisce con la beta della custodia",
+  "rm": "croda davent cun la beta da la chascha"
  },
  "Entkomme der Kamera": {
   "en": "Escape the camera",
@@ -20434,6 +20596,12 @@
   "it": "Firewall (p. es. ufw): consentire la porta TCP in entrata %d – «sudo ufw allow %d/tcp».",
   "rm": "Firewall (p. ex. ufw): permetter il port TCP entrant %d – «sudo ufw allow %d/tcp»."
  },
+ "flach, ohne Stützen, 40 % Füllung": {
+  "en": "flat, no supports, 40 % infill",
+  "fr": "à plat, sans supports, remplissage 40 %",
+  "it": "piatto, senza supporti, riempimento 40 %",
+  "rm": "plat, senza sustegns, emplenida 40 %"
+ },
  "flach, PETG schwarz": {
   "en": "flat, PETG black",
   "fr": "à plat, PETG noir",
@@ -20457,6 +20625,12 @@
   "fr": "bride",
   "it": "flangia",
   "rm": "flansch"
+ },
+ "Flansch 18 × 18 × 2 mm · Röhrchen 22 mm, innen Ø 3,2, aussen Ø 7": {
+  "en": "Flange 18 × 18 × 2 mm · tube 22 mm, inside Ø 3.2, outside Ø 7",
+  "fr": "Bride 18 × 18 × 2 mm · tube 22 mm, intérieur Ø 3,2, extérieur Ø 7",
+  "it": "Flangia 18 × 18 × 2 mm · tubetto 22 mm, interno Ø 3,2, esterno Ø 7",
+  "rm": "Flantscha 18 × 18 × 2 mm · bischen 22 mm, dadens Ø 3,2, dadora Ø 7"
  },
  "Flansch unten": {
   "en": "flange down",
@@ -20499,6 +20673,12 @@
   "fr": "bride en bas (seulement sans caméra grand angle)",
   "it": "flangia in basso (solo senza fotocamera grandangolare)",
   "rm": "flansch sut (mo senza camera largangulara)"
+ },
+ "Flansch unten auf dem Druckbett, ohne Stützen, 100 % Füllung, Schicht 0,12–0,16 mm, ca. 10 min": {
+  "en": "Flange down on the print bed, no supports, 100 % infill, layer 0.12–0.16 mm, about 10 min",
+  "fr": "Bride en bas sur le plateau, sans supports, remplissage 100 %, couche 0,12–0,16 mm, env. 10 min",
+  "it": "Flangia in basso sul piatto, senza supporti, riempimento 100 %, strato 0,12–0,16 mm, ca. 10 min",
+  "rm": "Flantscha sut sin la platta da stampa, senza sustegns, emplenida 100 %, strat 0,12–0,16 mm, ca. 10 min"
  },
  "Flasche": {
   "en": "Bottle",
@@ -21462,6 +21642,18 @@
   "fr": "Sèche-cheveux",
   "it": "Asciugacapelli",
   "rm": "Fön"
+ },
+ "Führung für Taster PSW": {
+  "en": "Guide for the PSW button",
+  "fr": "Guide pour le bouton PSW",
+  "it": "Guida per il pulsante PSW",
+  "rm": "Guida per il buttun PSW"
+ },
+ "Führung innen über den Zahnstocher schieben und den Flansch an die Innenwand kleben.": {
+  "en": "Slide the guide over the toothpick on the inside and glue the flange to the inner wall.",
+  "fr": "Glisser le guide sur le cure-dent à l'intérieur et coller la bride sur la paroi intérieure.",
+  "it": "Far scorrere la guida sullo stuzzicadenti all'interno e incollare la flangia alla parete interna.",
+  "rm": "Stuschar la guida dadens sur il stecca-dents e cular la flantscha vi da la paraid interna."
  },
  "Füllung": {
   "en": "Infill",
@@ -23010,6 +23202,12 @@
   "fr": "Enregistré : ",
   "it": "Salvato: ",
   "rm": "Memorisà: "
+ },
+ "Gespeichert: %s": {
+  "en": "Saved: %s",
+  "fr": "Enregistré : %s",
+  "it": "Salvato: %s",
+  "rm": "Memorisà: %s"
  },
  "Gespeichert: %s – diese Datei im Chat anhängen.": {
   "en": "Saved: %s – attach this file in the chat.",
@@ -26692,6 +26890,12 @@
   "it": "Altezza della telecamera − (più bassa)",
   "rm": "Autezza da la camera − (pli bass)"
  },
+ "Höhe der Tastermitte über dem Boden messen (und den Abstand zur linken Innenwand, ca. 52 mm).": {
+  "en": "Measure the height of the button centre above the floor (and the distance to the left inner wall, about 52 mm).",
+  "fr": "Mesurer la hauteur du centre du bouton au-dessus du fond (et la distance à la paroi intérieure gauche, env. 52 mm).",
+  "it": "Misurare l'altezza del centro del pulsante sopra il fondo (e la distanza dalla parete interna sinistra, ca. 52 mm).",
+  "rm": "Mesirar l'autezza dal center dal buttun sur il fund (e la distanza da la paraid interna sanestra, ca. 52 mm)."
+ },
  "Höhe des Kamerakopfs: ziehen (oder ◀ ▶ am Controller)": {
   "en": "Height of the camera head: drag (or ◀ ▶ on the controller)",
   "fr": "Hauteur de la tête de caméra : glisser (ou ◀ ▶ sur la manette)",
@@ -30175,6 +30379,12 @@
   "it": "Nessun secondo controller: usa MoveEye con il mouse nel pannello",
   "rm": "Nagin segund controller: maneja MoveEye cun la mieur en il panel"
  },
+ "Keine": {
+  "en": "None",
+  "fr": "Aucune",
+  "it": "Nessuno",
+  "rm": "Nagina"
+ },
  "keine": {
   "en": "none",
   "fr": "aucun",
@@ -30823,11 +31033,53 @@
   "it": "Battere le mani 4×",
   "rm": "Clatschar 4×"
  },
+ "Klebefläche (Wandseite) auf dem Bett, ohne Stützen": {
+  "en": "glue face (wall side) on the bed, no supports",
+  "fr": "face à coller (côté paroi) sur le plateau, sans supports",
+  "it": "superficie da incollare (lato parete) sul piano, senza supporti",
+  "rm": "surfatscha da tschollar (vart da la paraid) sin il letg, senza sustegns"
+ },
  "Klebehalter": {
   "en": "Adhesive holders",
   "fr": "Supports collés",
   "it": "Supporti incollati",
   "rm": "Tegnaders encollads"
+ },
+ "Klebehalter K1: Mikrofon-Rahmen (Stirnwand innen, Mikrofon von oben einschieben)": {
+  "en": "Glue-in holder K1: microphone frame (inside the front wall, slide the microphone in from above)",
+  "fr": "Support à coller K1 : cadre du microphone (paroi avant à l'intérieur, glisser le microphone par le haut)",
+  "it": "Supporto da incollare K1: telaio del microfono (parete anteriore all'interno, inserire il microfono dall'alto)",
+  "rm": "Tegnider da tschollar K1: rom dal microfon (paraid davant endadens, stuschar il microfon en da sura)"
+ },
+ "Klebehalter K1–K4": {
+  "en": "Glue-in holders K1–K4",
+  "fr": "Supports à coller K1–K4",
+  "it": "Supporti da incollare K1–K4",
+  "rm": "Tegnider da tschollar K1–K4"
+ },
+ "Klebehalter K2: Konsole USB-Soundkarte (Stirnwand über dem Lautsprecher, 2 Kabelbinder)": {
+  "en": "Glue-in holder K2: bracket for the USB sound card (front wall above the speaker, 2 cable ties)",
+  "fr": "Support à coller K2 : console de la carte son USB (paroi avant au-dessus du haut-parleur, 2 colliers)",
+  "it": "Supporto da incollare K2: mensola della scheda audio USB (parete anteriore sopra l'altoparlante, 2 fascette)",
+  "rm": "Tegnider da tschollar K2: consola da la carta da tun USB (paraid davant sur l'autpledader, 2 ligiaders)"
+ },
+ "Klebehalter K3: Tablar PCA9685 (linke Wand, 4 × M2.5 × 6 selbstschneidend)": {
+  "en": "Glue-in holder K3: shelf for the PCA9685 (left wall, 4 × M2.5 × 6 self-tapping)",
+  "fr": "Support à coller K3 : tablette du PCA9685 (paroi gauche, 4 × M2,5 × 6 autotaraudeuses)",
+  "it": "Supporto da incollare K3: ripiano del PCA9685 (parete sinistra, 4 × M2,5 × 6 autofilettanti)",
+  "rm": "Tegnider da tschollar K3: tablar dal PCA9685 (paraid sanestra, 4 × M2.5 × 6 autofilettantas)"
+ },
+ "Klebehalter K4: Bock PAM8403 (Boden, Platine in die Nut schieben)": {
+  "en": "Glue-in holder K4: stand for the PAM8403 (floor, slide the board into the groove)",
+  "fr": "Support à coller K4 : support du PAM8403 (fond, glisser la carte dans la rainure)",
+  "it": "Supporto da incollare K4: supporto del PAM8403 (fondo, inserire la scheda nella scanalatura)",
+  "rm": "Tegnider da tschollar K4: bock dal PAM8403 (fund, stuschar la platina en la foppa)"
+ },
+ "Kleber (Sekundenkleber oder 2-K)": {
+  "en": "Glue (superglue or 2-component)",
+  "fr": "Colle (cyanoacrylate ou bicomposant)",
+  "it": "Colla (cianoacrilica o bicomponente)",
+  "rm": "Cola (cola instantana u 2 cumponents)"
  },
  "Kleider": {
   "en": "Clothes",
@@ -31239,17 +31491,17 @@
   "it": "Testa",
   "rm": "Chau"
  },
- "Kopfteile": {
-  "en": "Head parts",
-  "fr": "Tête",
-  "it": "Testa",
-  "rm": "Chau"
- },
  "Kopf %d° gedreht": {
   "en": "Head turned %d°",
   "fr": "Tête tournée de %d°",
   "it": "Testa girata di %d°",
   "rm": "Chau volvì %d°"
+ },
+ "Kopf + Seitendeckel für den Tilt-Servo SG90": {
+  "en": "Head + side cover for the tilt servo SG90",
+  "fr": "Tête + couvercle latéral pour le servo d'inclinaison SG90",
+  "it": "Testa + coperchio laterale per il servo di inclinazione SG90",
+  "rm": "Chau + cuvercle lateral per il servo d'inclinaziun SG90"
  },
  "Kopf + Wärmebild: Pi 5, Kopfkamera NoIR, Thermal-90, Schwenk-/Neigekopf, Licht weiss + IR, PIR, Lagesensor, Tasten, Status-LED; Unterteil v5.3 mit Stopfen, 12-V-Netzteil": {
   "en": "Head + thermal: Pi 5, head camera NoIR, Thermal-90, pan/tilt head, white + IR light, PIR, motion sensor, buttons, status LED; lower part v5.3 with plugs, 12 V power supply",
@@ -31281,6 +31533,12 @@
   "it": "La testa brandeggia durante la marcia",
   "rm": "Il chau sa volva cun charrar"
  },
+ "Kopf SG90 (statt 06)": {
+  "en": "Head SG90 (instead of 06)",
+  "fr": "Tête SG90 (au lieu de 06)",
+  "it": "Testa SG90 (al posto di 06)",
+  "rm": "Chau SG90 (empè da 06)"
+ },
  "Kopf steuern": {
   "en": "Steer the head",
   "fr": "Diriger la tête",
@@ -31292,6 +31550,12 @@
   "fr": "Tête détournée de %d°",
   "it": "Testa girata via di %d°",
   "rm": "Chau volvì davent per %d°"
+ },
+ "Kopf unten, ohne Stützen, TPU empfohlen (dichtet besser), ca. 5 min": {
+  "en": "Head down, no supports, TPU recommended (seals better), about 5 min",
+  "fr": "Tête en bas, sans supports, TPU recommandé (étanche mieux), env. 5 min",
+  "it": "Testa in basso, senza supporti, TPU consigliato (sigilla meglio), ca. 5 min",
+  "rm": "Chau sut, senza sustegns, TPU recumandà (stagna meglier), ca. 5 min"
  },
  "Kopf vorne (dreht mit)": {
   "en": "Head front (turns with it)",
@@ -31310,6 +31574,12 @@
   "fr": "Tête au centre",
   "it": "Testa al centro",
   "rm": "Chau al center"
+ },
+ "Kopf Ø 6 · Zapfen Ø 2,9 × 3 mm · Lasche": {
+  "en": "Head Ø 6 · pin Ø 2.9 × 3 mm · tab",
+  "fr": "Tête Ø 6 · tenon Ø 2,9 × 3 mm · languette",
+  "it": "Testa Ø 6 · perno Ø 2,9 × 3 mm · linguetta",
+  "rm": "Chau Ø 6 · tschep Ø 2,9 × 3 mm · lasch"
  },
  "Kopf: Kameras, Schwenken / Neigen": {
   "en": "Head: cameras, pan / tilt",
@@ -31340,6 +31610,12 @@
   "fr": "Caméra de tête : pose %s · gain %.1f× · lumière %s",
   "it": "Telecamera della testa: esposizione %s · guadagno %.1f× · luce %s",
   "rm": "Camera dal chau: exposiziun %s · amplificaziun %.1f× · glisch %s"
+ },
+ "Kopfteile": {
+  "en": "Head parts",
+  "fr": "Tête",
+  "it": "Testa",
+  "rm": "Chau"
  },
  "Kopie der alten Einstellungen:": {
   "en": "Copy of the old settings:",
@@ -35015,6 +35291,12 @@
   "it": "Coltello",
   "rm": "Cuntè"
  },
+ "Messskizze Servo (A–H)": {
+  "en": "Measuring sketch servo (A–H)",
+  "fr": "Croquis de mesure servo (A–H)",
+  "it": "Schizzo di misura servo (A–H)",
+  "rm": "Skizza da mesirar servo (A–H)"
+ },
  "Messung ": {
   "en": "Measurement ",
   "fr": "Mesure ",
@@ -35907,6 +36189,18 @@
   "it": "Masso muschiato",
   "rm": "Bloc cun mustg",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Moosgummi (Streifen, legt den X1206 fest)": {
+  "en": "Foam rubber (strip, holds the X1206 in place)",
+  "fr": "Caoutchouc mousse (bande, maintient le X1206)",
+  "it": "Gomma spugnosa (striscia, tiene fermo l'X1206)",
+  "rm": "Gumma da spungia (strivla, tegna fix il X1206)"
+ },
+ "Moosgummi einlegen (unter / neben den X1206, wie in der Skizze), damit die Platine nicht mehr rutscht.": {
+  "en": "Put in the foam rubber (under / next to the X1206, as in the sketch) so the board no longer slides.",
+  "fr": "Mettre le caoutchouc mousse (sous / à côté du X1206, comme sur le croquis) pour que la carte ne glisse plus.",
+  "it": "Inserire la gomma spugnosa (sotto / accanto all'X1206, come nello schizzo) affinché la scheda non scivoli più.",
+  "rm": "Metter la gumma da spungia (sut / sper il X1206, sco en la skizza) per che la plattina na sglischia betg pli."
  },
  "Moosgummi Streifen selbstklebend 10mm": {
   "en": "Moosgummi Streifen selbstklebend 10mm",
@@ -38829,6 +39123,12 @@
   "it": "Nulla selezionato – tocca i pezzi in 3D, spuntali nell'elenco o scegli un gruppo.",
   "rm": "Nagut tschernì – tutgar parts en 3D, las marcar en la glista u tscherner ina gruppa."
  },
+ "Nichts ausgewählt.": {
+  "en": "Nothing selected.",
+  "fr": "Rien de sélectionné.",
+  "it": "Nulla selezionato.",
+  "rm": "Nagut tschernì."
+ },
  "Nichts Besonderes im Bild der Kamera.": {
   "en": "Nothing special in the picture of the camera.",
   "fr": "Rien de spécial dans l’image de la caméra.",
@@ -39166,6 +39466,12 @@
   "fr": "pas encore débloqué",
   "it": "non ancora sbloccato",
   "rm": "anc betg liberà"
+ },
+ "Noch nicht geklärt – vor dem Löten prüfen:": {
+  "en": "Not yet clarified – check before soldering:",
+  "fr": "Pas encore clarifié – à vérifier avant de souder :",
+  "it": "Non ancora chiarito – verificare prima di saldare:",
+  "rm": "Anc betg sclerì – controllar avant che lotar:"
  },
  "noch nicht gemessen": {
   "en": "not measured yet",
@@ -39893,6 +40199,12 @@
   "it": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω",
   "rm": "OEM RGB LED Diffuse 5mm 4 Pin Common Cathode (Galaxus / Digitec 5998208); Widerstände 1/4 W: rot 150 Ω, grün 47 Ω, blau 47 Ω"
  },
+ "Offen": {
+  "en": "Still open",
+  "fr": "En suspens",
+  "it": "In sospeso",
+  "rm": "Anc avert"
+ },
  "offen": {
   "en": "open",
   "fr": "ouvert",
@@ -39923,6 +40235,12 @@
   "fr": "Glacière ouverte",
   "it": "Borsa frigo aperta",
   "rm": "Chista da fraid averta"
+ },
+ "offene Seite unten, ohne Stützen, 20 % Füllung": {
+  "en": "open side down, no supports, 20 % infill",
+  "fr": "côté ouvert en bas, sans supports, remplissage 20 %",
+  "it": "lato aperto in basso, senza supporti, riempimento 20 %",
+  "rm": "vart averta sut, senza sustegns, emplenida 20 %"
  },
  "Offener Abfallsack": {
   "en": "Open rubbish bag",
@@ -40831,6 +41149,18 @@
   "it": "Persona ⇄ cane",
   "rm": "Persuna ⇄ chaun"
  },
+ "PETG": {
+  "en": "PETG",
+  "fr": "PETG",
+  "it": "PETG",
+  "rm": "PETG"
+ },
+ "PETG oder ASA": {
+  "en": "PETG or ASA",
+  "fr": "PETG ou ASA",
+  "it": "PETG o ASA",
+  "rm": "PETG u ASA"
+ },
  "PETG-Filament": {
   "en": "PETG filament",
   "fr": "Filament PETG",
@@ -41150,6 +41480,18 @@
   "fr": "plaque en bas",
   "it": "piastra in basso",
   "rm": "platta sut"
+ },
+ "Platte unten, Zapfen oben, ohne Stützen, 100 % Füllung": {
+  "en": "plate down, key up, no supports, 100 % infill",
+  "fr": "plaque en bas, tenon en haut, sans supports, remplissage 100 %",
+  "it": "piastra in basso, perno in alto, senza supporti, riempimento 100 %",
+  "rm": "platta sut, tschep sura, senza sustegns, emplenida 100 %"
+ },
+ "Platte zusammenstellen": {
+  "en": "Put together a print plate",
+  "fr": "Composer un plateau",
+  "it": "Comporre un piatto",
+  "rm": "Cumponer ina platta"
  },
  "Platten A, B und C v5.3 ersetzen die Platten v5.2 (Unterteil mit Einsätzen, Akkuklappe, Lufteinlass und Ösen; Deckel mit Öse; Halter und Akkuklappe auf Platte C). Noch nicht Standard – v5.2 bleibt Standard bis zur Freigabe. Vor dem Druck die Liste «Nachmessen» prüfen.": {
   "en": "Plates A, B and C v5.3 replace the v5.2 plates (lower part with inserts, battery hatch, air inlet and tie mounts; lid with tie mount; holder and battery hatch on plate C). Not yet the standard – v5.2 stays the standard until it is released. Check the «measure first» list before printing.",
@@ -41518,6 +41860,24 @@
   "fr": "provisoire : vérifier la position de la prise PSW, la fonction du bouton et le cavalier AUTO POWER ON sur le vrai X1206",
   "it": "provvisorio: verificare la posizione della presa PSW, la funzione del pulsante e il ponticello AUTO POWER ON sul vero X1206",
   "rm": "provisoric: controllar la posiziun da la bischla PSW, la funcziun dal buttun ed il jumper AUTO POWER ON vi dal X1206 vair"
+ },
+ "provisorisch: Tilt SG90 (Kopf + Seitendeckel SG90 aus «Spezialteile»), Pan FT90M 280° (Dreh-Servo-Adapter 2,5 mm)": {
+  "en": "provisional: tilt SG90 (head + side cover SG90 from «Special parts»), pan FT90M 280° (rotary servo adapter 2.5 mm)",
+  "fr": "provisoire : inclinaison SG90 (tête + couvercle latéral SG90 des «Pièces spéciales»), rotation FT90M 280° (adaptateur servo 2,5 mm)",
+  "it": "provvisorio: inclinazione SG90 (testa + coperchio laterale SG90 dai «Pezzi speciali»), rotazione FT90M 280° (adattatore servo 2,5 mm)",
+  "rm": "provisoric: inclinaziun SG90 (chau + cuvercle lateral SG90 da las «Parts spezialas»), rotaziun FT90M 280° (adapter servo 2,5 mm)"
+ },
+ "Provisorische Lösung für das gedruckte Gehäuse v6 – wird später fest ins Gehäuse übernommen (eigene Gehäuse-Version). Masse aus einem Foto geschätzt: vor dem Bohren nachmessen.": {
+  "en": "Provisional solution for the printed case v6 – will later be built firmly into the case (own case version). Dimensions estimated from a photo: measure before drilling.",
+  "fr": "Solution provisoire pour le boîtier v6 imprimé – sera intégrée plus tard dans le boîtier (version propre du boîtier). Mesures estimées d'après une photo : mesurer avant de percer.",
+  "it": "Soluzione provvisoria per la custodia v6 stampata – sarà integrata più tardi nella custodia (versione propria della custodia). Misure stimate da una foto: misurare prima di forare.",
+  "rm": "Soluziun provisorica per la chascha v6 stampada – vegn pli tard integrada fix en la chascha (atgna versiun da la chascha). Mesiras stimadas tenor ina fotografia: mesirar avant che forar."
+ },
+ "Provisorische Teile für das gedruckte Gehäuse v6 – sie kommen später fest ins Gehäuse und entfallen mit der Gehäuse-Beta. Alle zusammen auf der Druckplatte «Zusatzteile». Masse zum Teil aus Fotos geschätzt: vor dem Einbau nachmessen.": {
+  "en": "Provisional parts for the printed case v6 – they will later be built firmly into the case and are dropped with the case beta. All together on the print plate «Extra parts». Some dimensions estimated from photos: measure before fitting.",
+  "fr": "Pièces provisoires pour le boîtier v6 imprimé – elles seront intégrées plus tard au boîtier et disparaissent avec la bêta du boîtier. Toutes ensemble sur le plateau «Pièces supplémentaires». Certaines mesures estimées d'après des photos : mesurer avant le montage.",
+  "it": "Pezzi provvisori per la custodia v6 stampata – saranno integrati più tardi nella custodia e spariscono con la beta della custodia. Tutti insieme sul piatto «Pezzi aggiuntivi». Alcune misure stimate da foto: misurare prima del montaggio.",
+  "rm": "Parts provisoricas per la chascha v6 stampada – ellas vegnan pli tard integradas fix en la chascha e crodan davent cun la beta da la chascha. Tuttas ensemen sin la platta «Parts supplementaras». Mesiras per part stimadas tenor fotografias: mesirar avant il muntadi."
  },
  "Prüfe die Datei …": {
   "en": "Checking the file …",
@@ -45162,6 +45522,12 @@
   "it": "Leggi le pagine",
   "rm": "Leger las paginas"
  },
+ "Seitendeckel SG90 (statt 07)": {
+  "en": "Side cover SG90 (instead of 07)",
+  "fr": "Couvercle latéral SG90 (au lieu de 07)",
+  "it": "Coperchio laterale SG90 (al posto di 07)",
+  "rm": "Cuvercle lateral SG90 (empè da 07)"
+ },
  "Seitenlage zu gross": {
   "en": "leaning too far sideways",
   "fr": "trop penché sur le côté",
@@ -45948,6 +46314,12 @@
   "it": "Sci (appoggiati)",
   "rm": "Skis (pusads)"
  },
+ "Skizze (Schnitt, Masse vorläufig)": {
+  "en": "Sketch (section, dimensions provisional)",
+  "fr": "Croquis (coupe, mesures provisoires)",
+  "it": "Schizzo (sezione, misure provvisorie)",
+  "rm": "Skizza (taglia, mesiras provisoricas)"
+ },
  "Skizze hochhalten": {
   "en": "Hold up the sketch",
   "fr": "Lever le croquis",
@@ -46314,6 +46686,12 @@
   "fr": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (câble MX1.25 10 broches)",
   "it": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (cavo MX1.25 10 pin)",
   "rm": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (cabel MX1.25 10 pols)"
+ },
+ "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · Kabel MX1.25 10-polig, Belegung laut Aufdruck von der RESET-Taste her: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 per Lötbrücke – nie 0x41 (das ist die PCA9685)": {
+  "en": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · cable MX1.25 10-pin, pinout as printed, starting at the RESET button: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 by solder bridge – never 0x41 (that is the PCA9685)",
+  "fr": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · câble MX1.25 10 broches, brochage selon l'inscription, depuis le bouton RESET : RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 par pont de soudure – jamais 0x41 (c'est le PCA9685)",
+  "it": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · cavo MX1.25 10 pin, piedinatura secondo la stampa, dal tasto RESET: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 con ponticello a saldare – mai 0x41 (è il PCA9685)",
+  "rm": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · cabel MX1.25 10 pols, occupaziun tenor l'inscripziun, dal buttun RESET: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 cun punt da lotar – mai 0x41 (quai è il PCA9685)"
  },
  "Spiel": {
   "en": "Game",
@@ -47316,6 +47694,12 @@
   "it": "Stativschraube 1/4 Zoll 16mm",
   "rm": "Stativschraube 1/4 Zoll 16mm"
  },
+ "Statt 06 Kopf und 07 Seitendeckel, wenn als Tilt-Servo ein SG90 eingebaut wird (Masse des Besitzers: A 32,4 · B 23,4 · C 20,0 · D 6 · E 31,3 · G 12 · H 27,5 mm). Sonst gleich wie der v6-Kopf.": {
+  "en": "Instead of 06 head and 07 side cover when an SG90 is used as tilt servo (owner's dimensions: A 32.4 · B 23.4 · C 20.0 · D 6 · E 31.3 · G 12 · H 27.5 mm). Otherwise the same as the v6 head.",
+  "fr": "À la place de 06 tête et 07 couvercle latéral si un SG90 sert de servo d'inclinaison (mesures du propriétaire : A 32,4 · B 23,4 · C 20,0 · D 6 · E 31,3 · G 12 · H 27,5 mm). Sinon identique à la tête v6.",
+  "it": "Al posto di 06 testa e 07 coperchio laterale se come servo di inclinazione si usa un SG90 (misure del proprietario: A 32,4 · B 23,4 · C 20,0 · D 6 · E 31,3 · G 12 · H 27,5 mm). Per il resto uguale alla testa v6.",
+  "rm": "Empè da 06 chau e 07 cuvercle lateral, sch'in SG90 vegn duvrà sco servo d'inclinaziun (mesiras dal possessur: A 32,4 · B 23,4 · C 20,0 · D 6 · E 31,3 · G 12 · H 27,5 mm). Uschiglio sco il chau v6."
+ },
  "Statt Akku-Platine und Akkus den Sockel 13 in den Akku-Zaun drücken (Klemmrippen), den Pi mit 4 × M2,5 × 6 auf die Bolzen schrauben – gleiche Lage und Höhe wie mit Akku, HDMI-/USB-C-Fenster und Kamerakabel passen. Der Pi bekommt Strom über sein eigenes USB-C-Netzteil (5,1 V / 5 A) durch das Service-Fenster. Servos, Lampen und Verstärker: das 12-V-Netzteil (mind. 3 A) an die GX16-Ladebuchse (Pins wie beim Laden: 2 Kontakte +, 2 Kontakte −); die 5-A-Sicherung bleibt in der Leitung, dahinter auf den Eingang des Step-down (6–36 V → 5 V). Nur 12 V verwenden, Polung prüfen – es gibt keinen Verpolungsschutz. In dieser Variante zeigen Akku-%, INA219 und Lade-LED nichts.": {
   "en": "Instead of the battery board and cells press socket 13 into the battery fence (clamp ribs) and screw the Pi onto the posts with 4 × M2.5 × 6 – same position and height as with the battery, HDMI/USB-C window and camera cables fit. The Pi gets power from its own USB-C power supply (5.1 V / 5 A) through the service window. Servos, lamps and amplifier: the 12 V power supply (at least 3 A) to the GX16 charging socket (pins as for charging: 2 contacts +, 2 contacts −); the 5 A fuse stays in the line, then to the input of the step-down (6–36 V → 5 V). Use 12 V only and check the polarity – there is no reverse-polarity protection. In this variant battery %, INA219 and the charging LED show nothing.",
   "fr": "Au lieu de la carte batterie et des accus, enfoncer le socle 13 dans l'enclos (nervures de serrage) et visser le Pi sur les colonnes avec 4 × M2,5 × 6 – même position et hauteur qu'avec la batterie. Le Pi est alimenté par son propre bloc USB-C (5,1 V / 5 A) par la fenêtre de service. Servos, lampes et ampli : l'alimentation 12 V (au moins 3 A) sur la prise GX16 (broches comme pour la charge : 2 +, 2 −) ; le fusible 5 A reste dans la ligne, puis l'entrée de l'abaisseur (6–36 V → 5 V). Uniquement 12 V, vérifier la polarité – pas de protection. Dans cette variante, % batterie, INA219 et LED de charge n'affichent rien.",
@@ -47400,6 +47784,12 @@
   "fr": "Debout",
   "it": "In piedi",
   "rm": "Star en pe"
+ },
+ "stehend, Klebefläche unten, ohne Stützen": {
+  "en": "standing, glue face down, no supports",
+  "fr": "debout, face à coller en bas, sans supports",
+  "it": "in piedi, superficie da incollare in basso, senza supporti",
+  "rm": "en pe, surfatscha da tschollar sut, senza sustegns"
  },
  "Steht": {
   "en": "Standing",
@@ -47984,6 +48374,18 @@
   "rm": "Glisch da frunt en / ora",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
+ "Stk.": {
+  "en": " pcs",
+  "fr": " pcs",
+  "it": " pz.",
+  "rm": " tocs"
+ },
+ "STL speichern": {
+  "en": "Save STL",
+  "fr": "Enregistrer le STL",
+  "it": "Salva STL",
+  "rm": "Memorisar STL"
+ },
  "Stock": {
   "en": "Stick",
   "fr": "Bâton",
@@ -48002,6 +48404,12 @@
   "fr": "STOP",
   "it": "STOP",
   "rm": "STOP"
+ },
+ "Stopfen mit Lasche (fürs Loch Ø 3)": {
+  "en": "Plug with tab (for the 3 mm hole)",
+  "fr": "Bouchon avec languette (pour le trou Ø 3)",
+  "it": "Tappo con linguetta (per il foro Ø 3)",
+  "rm": "Zaffer cun lasch (per la foura Ø 3)"
  },
  "Stopp": {
   "en": "Stop",
@@ -49123,6 +49531,12 @@
   "it": "Pulsante acceso/spento (PSW)",
   "rm": "Buttun en/ora (PSW)"
  },
+ "Taster PSW (Geekworm X1206) von aussen drücken": {
+  "en": "Press the PSW button (Geekworm X1206) from outside",
+  "fr": "Appuyer sur le bouton PSW (Geekworm X1206) depuis l'extérieur",
+  "it": "Premere il pulsante PSW (Geekworm X1206) dall'esterno",
+  "rm": "Smatgar il buttun PSW (Geekworm X1206) da dadora"
+ },
  "Tatsächlich, ein junger! Das muss ich gleich melden.": {
   "en": "Indeed, a young one! I must report that right away.",
   "fr": "En effet, un jeune ! Je dois le signaler tout de suite.",
@@ -49249,6 +49663,30 @@
   "it": "Parte 2 – La seconda mappa",
   "rm": "Part 2 – La segunda charta"
  },
+ "Teil 38": {
+  "en": "part 38",
+  "fr": "pièce 38",
+  "it": "pezzo 38",
+  "rm": "part 38"
+ },
+ "Teil 39": {
+  "en": "part 39",
+  "fr": "pièce 39",
+  "it": "pezzo 39",
+  "rm": "part 39"
+ },
+ "Teil 40": {
+  "en": "part 40",
+  "fr": "pièce 40",
+  "it": "pezzo 40",
+  "rm": "part 40"
+ },
+ "Teil 41": {
+  "en": "part 41",
+  "fr": "pièce 41",
+  "it": "pezzo 41",
+  "rm": "part 41"
+ },
  "Teil anklicken – oder einen Schritt der Montage wählen.": {
   "en": "Click a part – or choose a step of the assembly.",
   "fr": "Cliquer une pièce – ou choisir une étape du montage.",
@@ -49272,6 +49710,12 @@
   "fr": "Pièces",
   "it": "Pezzi",
   "rm": "Parts"
+ },
+ "Teile anhaken und die Menge wählen – DruckStudio (oder MoveEye) verteilt sie auf das Bett des Bambu X2D (235,5 × 256 mm, 5 mm Rand). Passt nicht alles auf eine Platte, gibt es mehrere.": {
+  "en": "Tick parts and choose the quantity – DruckStudio (or MoveEye) spreads them on the bed of the Bambu X2D (235.5 × 256 mm, 5 mm margin). If not everything fits on one plate, there are several.",
+  "fr": "Cocher les pièces et choisir la quantité – DruckStudio (ou MoveEye) les répartit sur le plateau de la Bambu X2D (235,5 × 256 mm, marge de 5 mm). Si tout ne tient pas sur un plateau, il y en a plusieurs.",
+  "it": "Spuntare i pezzi e scegliere la quantità – DruckStudio (o MoveEye) li distribuisce sul piatto della Bambu X2D (235,5 × 256 mm, margine 5 mm). Se non entra tutto in un piatto, ce ne sono diversi.",
+  "rm": "Marcar las parts e tscherner la quantitad – DruckStudio (u MoveEye) las distribuescha sin la platta da la Bambu X2D (235,5 × 256 mm, ur da 5 mm). Sche betg tut va sin ina platta, dat i pliras."
  },
  "Teile ankreuzen": {
   "en": "Tick parts",
@@ -50111,6 +50555,12 @@
   "fr": "TowerPro MG90S",
   "it": "TowerPro MG90S",
   "rm": "TowerPro MG90S"
+ },
+ "TPU (empfohlen) oder PETG": {
+  "en": "TPU (recommended) or PETG",
+  "fr": "TPU (recommandé) ou PETG",
+  "it": "TPU (consigliato) o PETG",
+  "rm": "TPU (recumandà) u PETG"
  },
  "Trab": {
   "en": "Trot",
@@ -51937,6 +52387,12 @@
   "it": "Cablaggio",
   "rm": "Cablar"
  },
+ "Verkleinern": {
+  "en": "Zoom out",
+  "fr": "Réduire",
+  "it": "Riduci",
+  "rm": "Empitschnir"
+ },
  "Verlassen": {
   "en": "Leave",
   "fr": "Quitter",
@@ -52469,6 +52925,12 @@
   "it": "di",
   "rm": "da"
  },
+ "Von aussen in die vordere Wand ein Loch Ø 3 bohren, aussen leicht ansenken.": {
+  "en": "Drill a 3 mm hole into the front wall from outside, countersink slightly on the outside.",
+  "fr": "Percer de l'extérieur un trou Ø 3 dans la paroi avant, fraiser légèrement à l'extérieur.",
+  "it": "Forare dall'esterno un foro Ø 3 nella parete anteriore, svasare leggermente all'esterno.",
+  "rm": "Forar da dadora ina foura Ø 3 en la paraid davant, sbassar levamain dadora."
+ },
  "Von der Bergstation weiter": {
   "en": "On from the top station",
   "fr": "Continuer depuis la station du haut",
@@ -52768,6 +53230,18 @@
   "it": "Dispensa di un topo",
   "rm": "Chombra da provisiuns d'ina mieur",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Vorschau der Teile": {
+  "en": "Preview of the parts",
+  "fr": "Aperçu des pièces",
+  "it": "Anteprima dei pezzi",
+  "rm": "Prevista da las parts"
+ },
+ "Vorschau Kopf SG90": {
+  "en": "Preview head SG90",
+  "fr": "Aperçu tête SG90",
+  "it": "Anteprima testa SG90",
+  "rm": "Prevista chau SG90"
  },
  "Vorschlag: Waffenstillstand. Zwei Leute, eine Karte, ein Hund.": {
   "en": "Proposal: a truce. Two people, one map, one dog.",
@@ -55839,6 +56313,24 @@
   "it": "Spazzolino",
   "rm": "Barschun da dents"
  },
+ "Zahnstocher (zum Ausrichten und zum Einschalten)": {
+  "en": "Toothpick (to align and to switch on)",
+  "fr": "Cure-dent (pour aligner et pour allumer)",
+  "it": "Stuzzicadenti (per allineare e per accendere)",
+  "rm": "Stecca-dents (per drizzar e per envidar)"
+ },
+ "Zahnstocher drin lassen, bis der Kleber hart ist – so bleibt die Führung genau auf den Taster ausgerichtet.": {
+  "en": "Leave the toothpick in until the glue is hard – this keeps the guide aligned with the button.",
+  "fr": "Laisser le cure-dent jusqu'à ce que la colle soit dure – le guide reste ainsi aligné sur le bouton.",
+  "it": "Lasciare lo stuzzicadenti finché la colla è indurita – così la guida resta allineata al pulsante.",
+  "rm": "Laschar il stecca-dents en fin che la cola è dira – uschia resta la guida drizzada exactamain sin il buttun."
+ },
+ "Zahnstocher von aussen durchs Loch bis auf den Taster stecken.": {
+  "en": "Push a toothpick through the hole from outside onto the button.",
+  "fr": "Passer un cure-dent par le trou depuis l'extérieur jusqu'au bouton.",
+  "it": "Infilare uno stuzzicadenti dall'esterno nel foro fino al pulsante.",
+  "rm": "Cular in stecca-dents da dadora tras la foura fin sin il buttun."
+ },
  "Zapfen unten, PETG natur/weiss": {
   "en": "peg down, PETG natural/white",
   "fr": "tenon en bas, PETG naturel/blanc",
@@ -56135,6 +56627,12 @@
   "fr": "Glisser = tourner · glisser à droite = déplacer · molette = zoom · cliquer une pièce = qu'est-ce que c'est ?",
   "it": "Trascinare = ruotare · trascinare col destro = spostare · rotella = zoom · clic su un pezzo = cos'è?",
   "rm": "Trair = rotar · trair a dretga = spustar · rodella = zoom · cliccar ina part = tge è quai?"
+ },
+ "Ziehen = verschieben · zwei Finger / Rad = zoomen · Doppeltipp = Zoom": {
+  "en": "Drag = move · two fingers / wheel = zoom · double tap = zoom",
+  "fr": "Glisser = déplacer · deux doigts / molette = zoom · double tap = zoom",
+  "it": "Trascina = sposta · due dita / rotella = zoom · doppio tocco = zoom",
+  "rm": "Trair = spustar · dus dets / rodella = zoom · tip dubel = zoom"
  },
  "Ziehen zum Verschieben · Doppelklick: zurück an den Platz": {
   "en": "Drag to move · double click: back to its place",
@@ -57126,6 +57624,12 @@
   "rm": "Pais supplementar: set comma quatter kilos. Moral da la truppa: en creschientscha.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
+ "Zusatztasten 1–4: GPIO 25 (Pin 22), 20 (Pin 38), 21 (Pin 40), 19 (Pin 35), je gegen GND (z. B. Pin 39), interner Pull-up; 1×4-Folientastatur: gemeinsame Leitung an GND": {
+  "en": "Extra buttons 1–4: GPIO 25 (pin 22), 20 (pin 38), 21 (pin 40), 19 (pin 35), each to GND (e.g. pin 39), internal pull-up; 1×4 membrane keypad: common wire to GND",
+  "fr": "Boutons supplémentaires 1–4 : GPIO 25 (broche 22), 20 (broche 38), 21 (broche 40), 19 (broche 35), chacun vers GND (p. ex. broche 39), pull-up interne ; clavier à membrane 1×4 : fil commun vers GND",
+  "it": "Pulsanti aggiuntivi 1–4: GPIO 25 (pin 22), 20 (pin 38), 21 (pin 40), 19 (pin 35), ciascuno verso GND (p. es. pin 39), pull-up interno; tastiera a membrana 1×4: filo comune a GND",
+  "rm": "Buttuns supplementars 1–4: GPIO 25 (pin 22), 20 (pin 38), 21 (pin 40), 19 (pin 35), mintgin vers GND (p. ex. pin 39), pull-up intern; tastatura a membrana 1×4: fil communabel a GND"
+ },
  "Zuschauer": {
   "en": "Spectators",
   "fr": "Spectateurs",
@@ -57296,6 +57800,12 @@
   "fr": "Arbrisseaux nains (rhododendrons, myrtilles)",
   "it": "Arbusti nani (rododendri, mirtilli)",
   "rm": "Cagliers nanins (rosas alpinas, uzuns)"
+ },
+ "Zwischen dem Horn des Dreh-Servos (FT90M, 280°) und dem Drehteller: gleicht 2,5 mm Höhe aus; das Horn liegt in der Tasche unten, der Zapfen oben greift in die Mulde des Drehtellers. Hornschraube länger nehmen.": {
+  "en": "Between the horn of the rotary servo (FT90M, 280°) and the turntable: makes up 2.5 mm of height; the horn sits in the pocket underneath, the key on top fits into the recess of the turntable. Use a longer horn screw.",
+  "fr": "Entre le palonnier du servo de rotation (FT90M, 280°) et le plateau tournant : compense 2,5 mm de hauteur ; le palonnier se loge dans la poche dessous, le tenon du dessus entre dans la cuvette du plateau. Prendre une vis de palonnier plus longue.",
+  "it": "Tra la squadretta del servo di rotazione (FT90M, 280°) e il piatto girevole: compensa 2,5 mm di altezza; la squadretta sta nella tasca sotto, il perno sopra entra nella conca del piatto. Usare una vite della squadretta più lunga.",
+  "rm": "Tranter il bratsch dal servo da rotaziun (FT90M, 280°) ed il plat rotant: cumpensescha 2,5 mm autezza; il bratsch è en la tastga sut, il tschep sura va en la fossa dal plat rotant. Prender ina strubla pli lunga."
  },
  "Zwischen den Steinmännern steht eine Kuh mit einem weissen Fleck auf der Stirn und schaut dich an. Die Bless!": {
   "en": "Among the cairns stands a cow with a white spot on her forehead, looking at you. Bless!",
@@ -60684,6 +61194,18 @@
   "fr": "🔦 %s le voit : %s !",
   "it": "🔦 %s lo vede: %s!",
   "rm": "🔦 %s vesa quai: %s!"
+ },
+ "🔧 Nachrüsten (provisorisch)": {
+  "en": "🔧 Retrofit (provisional)",
+  "fr": "🔧 Équipement ultérieur (provisoire)",
+  "it": "🔧 Aggiunte successive (provvisorie)",
+  "rm": "🔧 Equipar suenter (provisoric)"
+ },
+ "🔧 Spezialteile (provisorisch)": {
+  "en": "🔧 Special parts (provisional)",
+  "fr": "🔧 Pièces spéciales (provisoires)",
+  "it": "🔧 Pezzi speciali (provvisori)",
+  "rm": "🔧 Parts spezialas (provisoricas)"
  },
  "🔧 wie echte Hardware (eine feste Kamera)": {
   "en": "🔧 like real hardware (one fixed camera)",

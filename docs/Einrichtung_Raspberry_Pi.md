@@ -1,4 +1,4 @@
-# Einrichtung auf dem Raspberry Pi 5 (MoveEye 2.98)
+# Einrichtung auf dem Raspberry Pi 5 (MoveEye 4.86)
 
 Für einen frischen Raspberry Pi 5 mit **Raspberry Pi OS Bookworm (64 Bit)**. Am einfachsten mit dem Einrichtungs-Skript
 (Abschnitt 1); was es tut, steht in den Abschnitten 2–6 – so geht es auch von Hand.
