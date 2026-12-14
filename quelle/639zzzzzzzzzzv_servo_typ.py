@@ -2,13 +2,14 @@
 #@ Thema: hardware, programm
 #@ Einstieg: servo_spec() / servo_half() (290, die Umrechnung), Hardware._us() (080), _tcp_639zzzzzzzzzzv() (TEXT_CHOICE_HOOKS),
 #@   _um_639zzzzzzzzzzv() (CFG_MIGRATIONS), servo_typ_clean(), _svt_tk_hide() (TK_HIDE_IF, 570), SVT_WEB_JS (Felder nur bei «eigener»),
-#@   SVT_PY (Einstellungen, Texte, Anleitung – in der Zusatz-ZIP)
+#@   SVT_PY (Einstellungen, Texte, Anleitung – in der Zusatz-ZIP); 4.90.1: SETTING_MOVED["pan_servo_range"] (altes Feld nur als Hinweis, 540)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/servo_typ_test.py, servo_typ_selftest
 #@ Entscheide: «Software: Drehwinkel 280° einstellbar» (Einstellung Servo-Typ / Winkelbereich), «MoveEye und Simulator»
 #@   (Besitzer, Fragebogen 13.12.2026 14:46–14:48); Standard = wie bisher, bestehende Geräte unverändert; «Bei 270° und 360° wird
-#@   «eigener» angezeigt, und die Felder dafür erscheinen nur, wenn «eigener» gewählt ist» (Besitzer 13.12.2026 23:06)
+#@   «eigener» angezeigt, und die Felder dafür erscheinen nur, wenn «eigener» gewählt ist» (Besitzer 13.12.2026 23:06);
+#@   altes Feld «Schwenk-Servo: Drehbereich» ausblenden, Hinweis «→ jetzt unter Servo-Typ»: «Ja» (Besitzer 14.12.2026 13:47)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (Fragebogen 13.12.2026 14:46–14:48, wörtlich): «Software: Drehwinkel 280° einstellbar» (Einstellung
 # Servo-Typ / Winkelbereich) · Wo: «MoveEye und Simulator». Echte Hardware: Drehen (Pan) FeeTech FT90M, 280° bei 1000–2000 µs;
@@ -108,6 +109,10 @@ def _svt_tk_hide(key):                                    # TK_HIDE_IF: the own 
 
 TK_HIDE_IF.append(_svt_tk_hide)
 TK_REBUILD_KEYS.update(("pan_servo_type", "tilt_servo_type"))
+# 4.90.1 (Besitzer 14.12.2026 13:47, «Ausblenden mit Hinweis»): the old field «Schwenk-Servo: Drehbereich» (pan_servo_range) under
+# «Grenzen & Richtung» shows only its name + «→ jetzt unter Servo-Typ» (web page and window, SETTING_MOVED 540). Its value stays in the
+# settings file; a 270 / 360° set there becomes «eigener» when loading (servo_typ_clean). Without the ZIP the old field stays (no servo type rows then).
+SETTING_MOVED["pan_servo_range"] = "→ now under Servo type"
 
 SVT_WEB_JS = r"""<script>
 (function () {                                            // 639zzzzzzzzzzv: own servo values only while the type is «own»
@@ -144,6 +149,7 @@ if "mz_fill_sub" in globals():                            # the sub-section «Se
 
 # ---- translations ----------------------------------------------------------------------------------------------------------------------
 _HX_SVT = {
+    "→ now under Servo type": ("→ jetzt unter Servo-Typ", "→ maintenant sous Type de servo", "→ ora in Tipo di servo", "→ ussa sut Tip da servo"),
     "Pan servo: type": ("Schwenk-Servo: Typ", "Servo panoramique : type", "Servo panoramica: tipo", "Servo da sviar: tip"),
     "Tilt servo: type": ("Neige-Servo: Typ", "Servo d’inclinaison : type", "Servo d’inclinazione: tipo", "Servo da pender: tip"),
     "MG90S / SG90 180° (standard, as before)": ("MG90S / SG90 180° (Standard, wie bisher)", "MG90S / SG90 180° (standard, comme avant)",
@@ -282,6 +288,11 @@ def servo_typ_selftest():
             assert k in USER_SETTINGS_DENY and k in APPKEY_DENY_KEYS and k in LOCK_DENY_KEYS, k
         assert tr("Pan servo: type", "de") == "Schwenk-Servo: Typ" and tr("Tilt servo: type", "rm") == "Servo da pender: tip"
         assert 'id="servotyp-help"' in HELP_PAGE
+        if "SETTING_MOVED" in globals() and "_svt_tk_hide" in globals():    # 4.90.1: old field only as a hint
+            assert SETTING_MOVED.get("pan_servo_range") == "→ now under Servo type"
+            assert tr(SETTING_MOVED["pan_servo_range"], "de") == "→ jetzt unter Servo-Typ"
+            sl = [x for s_ in web_schema("de") for x in s_.get("sliders") or [] if x["key"] == "pan_servo_range"]
+            assert not sl or sl[0].get("moved") == "→ jetzt unter Servo-Typ", "web: hint instead of the slider"
     finally:
         CFG.update(keep)
     return "180° as before, FT90M 280° 1000-2000 µs ±140°, limits, own values, 270° -> own, fields only with own, nonsense -> safe, rights, texts"

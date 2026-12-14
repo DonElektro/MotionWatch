@@ -348,7 +348,9 @@ if GUI_OK:
                 tg = Toggle(fb, tr(label), CFG[key], lambda val, k=key: self._set(k, val)); tg.pack(fill="x", pady=3)
                 self.vars[key] = tg; self._g2_q(tg, key)
         for s, key, label, lo, hi, step in SLIDERS:
-            if s == sec and key in keys:
+            if s == sec and key in keys and key in SETTING_MOVED:   # 4.90.1: moved elsewhere - label + hint instead of the slider (540)
+                ttk.Label(fb, text=tr(label) + " " + tr(SETTING_MOVED[key]), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(6, 0))
+            elif s == sec and key in keys:
                 row = ttk.Frame(fb); row.pack(fill="x", pady=(6, 0))
                 ttk.Label(row, text=tr(label)).pack(side="left")
                 vl = ttk.Label(row, text=str(CFG[key]), style="Mut.TLabel"); vl.pack(side="right"); self.value_labels[key] = vl

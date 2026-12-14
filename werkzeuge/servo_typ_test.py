@@ -11,7 +11,10 @@
        Besitzer 13.12.2026 23:06), 180° bleibt Standard; unbekannter Typ -> Standard.
     5. Einstellungen: Auswahl (3 Vorlagen), Felder nur bei «eigener» (Fenster + Web), Unterabschnitt «Servo-Typ ▸» (servotype), Schieber-Grenzen, nur Administrator,
        Texte in de / fr / it / rm, Anleitung.
-    6. Fenster (Tkinter, unter Xvfb; ohne tkinter übersprungen): Felder nur bei «eigener», Auswahl zuerst, Wechsel baut neu.
+    6. Fenster (Tkinter, unter Xvfb; ohne tkinter übersprungen): Felder nur bei «eigener», Auswahl zuerst, Wechsel baut neu;
+       4.90.1: «Grenzen & Richtung» zeigt den Drehbereich nur als Hinweis.
+    7. 4.90.1: altes Feld «Schwenk-Servo: Drehbereich» auf der Webseite nur als Hinweis «→ jetzt unter Servo-Typ» (5 Sprachen),
+       der Wert bleibt und wirkt weiter.
 
   python3 werkzeuge/servo_typ_test.py [--datei webcam_bewegung_X_Y_Z.py]
 """
@@ -135,6 +138,16 @@ R["deny"] = all(k in ns["USER_SETTINGS_DENY"] and k in ns["APPKEY_DENY_KEYS"] an
 tr = ns["tr"]
 R["tr"] = {L: [tr("Pan servo: type", L), tr("Tilt servo: type", L), tr("FeeTech FT90M 280° (1000–2000 µs)", L),
                tr("own (turning range and pulses below)", L)] for L in ("de", "fr", "it", "rm", "en")}
+# 7 4.90.1: the old field «Drehbereich» only as a hint (web page + window), the value stays and keeps working
+mv = {}
+for L in ("de", "fr", "it", "rm", "en"):
+    x = [y for s_ in ns["web_schema"](L) for y in s_.get("sliders") or [] if y["key"] == "pan_servo_range"]
+    mv[L] = [x[0].get("label"), x[0].get("moved"), x[0].get("sub")] if x else None
+R["moved"] = mv
+R["moved_js"] = "if (s.moved)" in ns["WEB_PAGE"]
+C.update(pan_servo_type="std", pan_servo_range=180)
+R["moved_keep"] = [list(ns["set_cfg"]("pan_servo_range", 270)), ns["servo_half"]("pan")]
+C["pan_servo_range"] = 180
 R["help"] = ['id="servotyp-help"' in ns["HELP_PAGE"], all('id="servotyp-help"' in (ns["HELP_X"].get(L) or "") for L in ("fr", "it", "rm"))]
 print("ERG " + json.dumps(R, default=str, ensure_ascii=False))
 sys.stdout.flush()
@@ -169,6 +182,9 @@ C.update(pan_servo_type="custom"); f, R["custom"] = build(); f.destroy()
 C.update(pan_servo_type="std"); f, _l = build()
 cb = kids(f, ("TCombobox",))[0]; cb.set(cb.cget("values")[2]); cb.event_generate("<<ComboboxSelected>>"); root.update()
 R["select"] = [C["pan_servo_type"], len(reb)]
+f.destroy(); C["lang"] = "de"
+f = ttk.Frame(root); fn(a, f, "Camera / Servos", {"pan_servo_range", "pan_limit"}); root.update()          # 4.90.1: «Grenzen & Richtung»
+R["limits"] = [[str(c.cget("text")) for c in kids(f, ("TLabel", "Label"))], len(kids(f, ("TScale", "Scale")))]
 print("ERG " + json.dumps(R, ensure_ascii=False)); sys.stdout.flush(); os._exit(0)
 '''
 
@@ -271,6 +287,14 @@ def main():
     ok(t["de"][:2] == ["Schwenk-Servo: Typ", "Neige-Servo: Typ"] and t["de"][3].startswith("eigener"), "Deutsch: %s" % t["de"])
     ok(all(t[L][0] != t["en"][0] and t[L][3] != t["en"][3] for L in ("fr", "it", "rm")), "fr / it / rm übersetzt")
     ok(R["choices_de"] and all(R["help"]), "Anleitung in 5 Sprachen (%s)" % R["help"])
+    print("7  Altes Feld «Schwenk-Servo: Drehbereich» nur als Hinweis (4.90.1)")
+    m = R.get("moved") or {}
+    ok(m.get("de") and m["de"][1] == "→ jetzt unter Servo-Typ" and m["de"][2] == "limits",
+       "Webseite: an seiner Stelle «→ jetzt unter Servo-Typ» in «Grenzen & Richtung» (%s)" % m.get("de"))
+    ok(all(m.get(L) and m[L][1] and m[L][1] != m["en"][1] for L in ("fr", "it", "rm")) and m.get("en") and m["en"][1] == "→ now under Servo type",
+       "Hinweis in 5 Sprachen (%s)" % {L: (m.get(L) or [None, None])[1] for L in m})
+    ok(R.get("moved_js"), "Webseite zeichnet statt des Schiebers nur Name + Hinweis")
+    ok(R.get("moved_keep") == [[True, ""], 135.0], "Wert bleibt und wirkt weiter (Einstellungs-Datei / API, Standard rechnet mit 270°) (%s)" % R.get("moved_keep"))
     print("6  Fenster (Tkinter)")
     if F is not None:
         own = [x for x in (F.get("custom") or []) if "eigener" in x or "own" in x]
@@ -279,6 +303,9 @@ def main():
         lab = [x for x in (F.get("custom") or []) if x.strip()]          # the empty error line of _build_texts comes first
         ok(lab and lab[0].startswith(("Pan servo: type", "Schwenk-Servo: Typ")), "zuerst die Auswahl, dann die Felder (%s)" % lab[:2])
         ok(F.get("select") == ["custom", 1], "Auswahl «eigener» speichert und baut neu (%s)" % F.get("select"))
+        li = F.get("limits") or [[], -1]
+        ok(any("→ jetzt unter Servo-Typ" in x and "Drehbereich" in x for x in li[0]) and li[1] == 1,
+           "Fenster «Grenzen & Richtung»: Drehbereich nur als Hinweis, kein Schieber dafür (nur Schwenk-Grenze) (%s)" % li)
     print("\n" + ("Servo-Typ-Test OK" if not FEHLER else "%d FEHLER" % len(FEHLER)))
     return 1 if FEHLER else 0
 

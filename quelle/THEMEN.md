@@ -118,7 +118,7 @@ Teile (128):
 - `537_web_platz.py` – Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Angebot nach dem Hinstellen und «Blickwinkel der Kamera» in den Einstellung… · Einstieg: place_routes() (/place, /api/place, /api/camfov), place_page(), PLACE_PAGE, PLACE_MAIN_JS
 - `538_web_controller_ansicht.py` – Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten). · Einstieg: PADVIEW_JS (in WEB_PAGE eingesetzt)
 - `539_web_ausloeser.py` – «Auslöser» – ein Mensch steuert die Kamera und drückt ab (Fadenkreuz, runder Knopf, R2, Test-Postfach). · Einstieg: shut_feed(), shut_alarm(), SHUT_JS (in WEB_PAGE eingesetzt)
-- `540_web_anleitung_aufnahmen.py` – Web: Anleitung, Aufnahmen. · Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg()
+- `540_web_anleitung_aufnahmen.py` – Web: Anleitung, Aufnahmen. · Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
 - `541_web_servo.py` – Webseite «Servos» (/servo): Not-Aus / Freigeben, wer den Kopf steuert, Teach-in-Positionen, Diagnose mit Export; dazu Not-Aus und «wer steuert» auf d… · Einstieg: servo_routes() (/servo, /api/servo, /api/servo/export), servo_client(), servo_api_op(), SERVO_PAGE, servo_live_js()
 - `542_web_padmap.py` – EIN Controller-Konzept (MWPad): dieselbe Belegung des Game-Controllers für die Controller-Ansicht (538), die Simulator-Seite, das Handy-Spiel und den… · Einstieg: PADMAP_JS (MWPad, in WEB_PAGE und SIM_PAGE eingesetzt)
 - `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken). · Einstieg: WAECHTER_JS (in WEB_PAGE eingesetzt)
@@ -532,7 +532,7 @@ Teile (23):
 - `426_wochenbericht.py` – Wochenbericht der Erkennung – einmal pro Woche ein Push mit dem Trend und einem Tipp. · Einstieg: weekrep_build(), weekrep_send(), weekrep_loop() (Thread), weekrep_tip()
 - `430_pdf_bericht.py` – PDF-Bericht. · Einstieg: list_recordings(), rec_path(), rec_meta(), rec_report_pdf() (MiniPDF), rec_set_false() / fa_suggestions(), rec_zip(), r…
 - `523_web_zeitleiste.py` – Web-Seite «Zeitleiste» (Reiter Verlauf) – eine Nacht auf einer Zeitachse, dazu der Wochenbericht. · Einstieg: timeline_routes() (/timeline, /api/timeline, /api/weekreport; Aufruf in 550), TL_PAGE, tl_page_html()
-- `540_web_anleitung_aufnahmen.py` – Web: Anleitung, Aufnahmen. · Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg()
+- `540_web_anleitung_aufnahmen.py` – Web: Anleitung, Aufnahmen. · Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
 - `554_sim_lautsprecher.py` – Lautsprecher im Simulator – Sirene, Wecker-Melodie und Stimme gehen auch im Test-Postfach-Betrieb an den 3D-Simulator (der echte Lautsprecher bleibt… · Einstieg: sim_speaker(), sim_speaker_only(), sim_sound_play(), own_sound_ignored(), sim_state()
 - `576_fenster_zeitleiste.py` – Fenster: Zeitleiste der Nacht als einfache Liste, dazu der Wochenbericht. · Einstieg: tk_timeline_win()
 - `608_uebersetzungen_verlauf.py` – Übersetzungen für Zeitleiste der Nacht, Wochenbericht und Gesichter verpixeln (2.98.14). · Einstieg: _HX_VERLAUF (über hx_register (560): Deutsch + TRX fr / it / rm), _help_verlauf() (Abschnitt in HELP_PAGE und HELP_X)

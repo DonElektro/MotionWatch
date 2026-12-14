@@ -2247,6 +2247,7 @@ async function build() {
       d.append(ta, tr_);
     }
     sec.sliders.forEach(s => {
+      if (s.moved) { const mv = el("div", "sl mut", s.label + " " + s.moved); mv.dataset.key = s.key; mv.dataset.moved = "1"; d.appendChild(mnMark(mv, s)); return; }   // 4.90.1: moved elsewhere (SETTING_MOVED, 540)
       const wrap = el("div", "sl"), top = el("div", "row");
       const val = el("span", "val", "");
       top.append(el("span", "", s.label), val);

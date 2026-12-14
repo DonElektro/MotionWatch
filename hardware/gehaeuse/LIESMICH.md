@@ -89,8 +89,8 @@
   Stativmutter wie Teil 18), die **Rückwand zeigt zum Baum**. So zeigt der tote Bereich (90°) des Schwenkbereichs von 270°
   (±135° um vorne) zum Stamm. Platte 32 mm hinter der Rückwand mit Fenster 100 × 48 mittig, Streben 50° mit Aussparungen und
   Auflagen am Baum (innen x ±56, aussen), Schlitze 38 × 5 für ein **Spannset 35 mm**. Aussen 164 × 243 × 102 mm, ca. 250 g ASA.
-- **Schwenkbereich:** Einstellungen › Kamera / Servos › «Schwenk-Servo: Drehbereich» **270** und «Schwenk-Grenze» **135**,
-  die Mitte nach vorne (weg vom Baum) – bestehende Felder, nichts Neues in MoveEye.
+- **Schwenkbereich:** Servo-Typ «FeeTech FT90M 280°» wählen (Einstellungen › Kopf › Servo-Typ, ab MoveEye 4.89.0) und
+  «Schwenk-Grenze» **135**, die Mitte nach vorne (weg vom Baum). Das alte Feld «Schwenk-Servo: Drehbereich» ist ab 4.90.1 ausgeblendet.
 - **Mit der Transport-Haube:** Das Gummiband liegt bei Haube und Halter in derselben Ebene (y −40): Rille im Dach, Leisten an den
   Seiten, Laschen der Haube, Leisten aussen an der Wanne, Rinne unter dem Boden. Gerechnet: Haube und Halter berühren sich
   nicht (kleinster Abstand 12,9 mm).
