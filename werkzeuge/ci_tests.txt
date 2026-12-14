@@ -27,6 +27,8 @@
 #   sim-bewegung  Bewegungs-Tests des Simulators (roboter*, kit_*, frei_erkunden, person_tempo …) - nur Skripte / Szenen
 #   spiele      Spielesammlung (games/)                                pidienst   echtes systemd (Job «Pi-Dienst»)
 #   hp          Simulator-PC (Job «HP-Update»)                         usb        USB-Installer (Job «USB-Installer»)
+#   druckstudio DruckStudio (druckstudio/, eigenständig, nicht MoveEye): löst nur die Grundprüfungen aus - sein Test steht in
+#               basis-2 (dort ist das Thema immer «basis», er dauert nur Sekunden)
 # Die Godot-Tests (werkzeuge/*_test.gd, Job «Simulator · …») haben ihr Thema in ci_auswahl.py (THEMA_GD); ohne Eintrag dort
 # laufen sie bei jeder Simulator-Änderung (Thema «simulator»).
 #
@@ -85,6 +87,7 @@ basis-2 | 1 | - | basis | python3 werkzeuge/claude_md_test.py | CLAUDE.md kurz (
 basis-2 | 8 | - | basis | python3 werkzeuge/sim_anhang_test.py | Simulator-Anhang – Pakete als Release-Asset: alte MoveEye holt weiter aus dem Repository, neue vom Asset (Umleitung); fehlt / verändert / Signatur / nicht erreichbar; Zurück (Wegwerf-Schlüssel)
 basis-2 | 12 | - | basis | python3 werkzeuge/update_uebergang_test.py --nur uebergang | Update-Übergang: ältestes Gerät und Brücke holen die neu gebaute Version (HTTPS, ZIP fehlt, USB, falsche Signatur; Wegwerf-Schlüssel; Teil U: Ablage «url» mit Asset-Server und Umleitung)
 basis-2 | 10 | - | basis | python3 werkzeuge/update_neustart_test.py --datei "$MW" --limit 90 | Update und Neustart: Webseite kommt nach dem Update wieder (Web-«Update» alt -> neu mit os.execv, Port kurz belegt durch ein übrig gebliebenes Kind, kein «systemctl stop» des eigenen Dienstes, Start-Wächter, geteilte Steckdose vor execv)
+basis-2 | 3 | - | basis | python3 druckstudio/tests/druckstudio_test.py | DruckStudio (eigenständig, nicht MoveEye): STL/Vorlage, G-Code-Prüfung (ungültige T-Befehle -> Abbruch), API mit nachgestelltem Bambu Studio und Drucker (MQTT/FTPS über TLS), Drucken nur mit Bestätigung, Zugangscode nie in Antworten/Protokoll
 
 # --------------------------------------------------------------------- kern (Web allgemein: Rauchtest, Sprachen, Kopf)
 kern-6 | 15 | - | programm,web | python3 werkzeuge/web_rauchtest.py --browser | Web-Rauchtest (alle Adressen ohne / mit Anmeldung, jede Seite im Browser)

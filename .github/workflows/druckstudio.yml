@@ -1,0 +1,78 @@
+# DruckStudio (eigenständiges Teilprojekt in druckstudio/, gehört NICHT zu MoveEye): Windows-Programm DruckStudio.exe bauen.
+#  - nur von Hand (Actions -> DruckStudio -> Run workflow) oder bei einem Tag «druckstudio-X.Y.Z»
+#  - Version = druckstudio/VERSION; der Tag muss dazu passen
+#  - Release «druckstudio-X.Y.Z» mit DruckStudio.exe als Asset; NIE als «latest» markiert (MoveEye und der Bausatz holen
+#    «releases/latest») und ein bestehender Release wird nie überschrieben (veröffentlichte Dateien nie neu bauen)
+#  - keine Geheimnisse: der Zugangscode des Druckers gibt der Besitzer nur im Programm ein
+name: DruckStudio
+on:
+  workflow_dispatch:
+    inputs:
+      veroeffentlichen:
+        description: "Release druckstudio-X.Y.Z anlegen (ohne Haken: nur bauen, .exe als Artefakt)"
+        type: boolean
+        default: false
+  push:
+    tags: ["druckstudio-*"]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: DruckStudio · Tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q cryptography
+      - run: python3 druckstudio/tests/druckstudio_test.py
+
+  windows:
+    name: DruckStudio · Windows-Paket
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Version
+        id: v
+        shell: bash
+        run: |
+          v=$(tr -d '[:space:]' < druckstudio/VERSION)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "druckstudio-$v" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} passt nicht zu druckstudio/VERSION ($v)"; exit 1
+          fi
+      - name: Pakete
+        run: pip install -q pyinstaller pystray pillow
+      - name: Bauen (PyInstaller)
+        working-directory: druckstudio
+        run: pyinstaller --noconfirm --onefile --name DruckStudio --add-data "VERSION;." --hidden-import pystray._win32 druckstudio.py
+      - name: Kurzprüfung der .exe
+        working-directory: druckstudio
+        shell: bash
+        run: ./dist/DruckStudio.exe --version | grep "DruckStudio ${{ steps.v.outputs.version }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DruckStudio-${{ steps.v.outputs.version }}
+          path: druckstudio/dist/DruckStudio.exe
+      - name: Release druckstudio-X.Y.Z (nie «latest», nie überschreiben)
+        if: ${{ github.ref_type == 'tag' || inputs.veroeffentlichen }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="druckstudio-${{ steps.v.outputs.version }}"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "::error::Release $tag gibt es schon - veröffentlichte Dateien nie neu bauen: druckstudio/VERSION erhöhen"; exit 1
+          fi
+          gh release create "$tag" druckstudio/dist/DruckStudio.exe --latest=false --target "$GITHUB_SHA" \
+            --title "DruckStudio ${{ steps.v.outputs.version }}" \
+            --notes "DruckStudio für Windows (eigenständig, gehört nicht zu MoveEye). Anleitung: druckstudio/LIESMICH.md"
