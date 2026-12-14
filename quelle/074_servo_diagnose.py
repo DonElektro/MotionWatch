@@ -226,7 +226,8 @@ def servo_diag_export(fmt="json", lang=None):
     st = {"app": "MoveEye", "version": APP_VERSION, "device": CFG.get("device_name") or "MoveEye", "t": datetime.now().isoformat(timespec="seconds"),
           "servo": servo_state(lang), "diag": servo_diag_state(lang), "points": teach_list(lang),
           "settings": {k: CFG.get(k) for k in ("servo_driver", "pca_address", "pca_pan_ch", "pca_tilt_ch", "servo_min_us", "servo_max_us",
-                                               "servo_range", "pan_servo_range", "servo_kind", "pan_limit", "tilt_limit", "invert_pan", "invert_tilt",
+                                               "servo_range", "pan_servo_range", "pan_servo_type", "tilt_servo_type", "pan_servo_deg", "pan_servo_min_us", "pan_servo_max_us",
+                                               "tilt_servo_deg", "tilt_servo_min_us", "tilt_servo_max_us", "servo_kind", "pan_limit", "tilt_limit", "invert_pan", "invert_tilt",
                                                "servo_vmax_pan", "servo_vmax_tilt", "servo_acc_pan", "servo_acc_tilt", "servo_estop_park",
                                                "servo_uv_stop", "servo_wd_s", "servo_service_h")}}
     if fmt == "csv":

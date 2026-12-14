@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 570: Fenster auf dem Pi / PC (Tkinter). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme()
+#@ Einstieg: App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: –
@@ -156,6 +156,24 @@ SLIDERS = [  # (section, key, label, min, max, step)
     ("Loudspeaker", "siren_pause", "Siren: min. pause between two alarms (s)", 0, 600, 10),
     ("Loudspeaker", "talk_gain", "Speaking from the phone: volume boost (dB)", 0, 20, 1),
 ]
+# 4.89.0 (639zzzzzzzzzzv servo type): settings that only show while another one has a certain value - the window asks
+# TK_HIDE_IF (fn(key) -> True = hide this row now), a change of a key in TK_REBUILD_KEYS rebuilds the section (the rows follow);
+# in a sub-section «Name ▸» the selects of TK_REBUILD_KEYS come before the sliders (first the choice, then its values)
+TK_HIDE_IF = []
+TK_REBUILD_KEYS = set()
+
+
+def tk_hidden_by(key):
+    """True when a later part hides this setting row in the window right now (TK_HIDE_IF)"""
+    for fn in list(TK_HIDE_IF):
+        try:
+            if fn(key):
+                return True
+        except Exception:
+            pass
+    return False
+
+
 TOGGLES = [  # (section, key, label)
     ("Mover", "mover_inv_l", "Left track runs the wrong way (turn round)"),
     ("Mover", "mover_inv_r", "Right track runs the wrong way (turn round)"),
@@ -783,7 +801,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 4.88.0")
+        self.root.title("MoveEye 4.89.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1170,7 +1188,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 4.88.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 4.89.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -2065,7 +2083,7 @@ class App:
             tg = Toggle(sp, tr(label), CFG[key], lambda val, k=key: self._set(k, val)); tg.pack(fill="x", pady=3)
             self.vars[key] = tg; self._g2_q(tg, key)          # «?»: explanation + recommendation (584)
         for s, key, label, lo, hi, step in SLIDERS:
-            if s != sec or simple_hidden(key) or key in TK_SPECIES_KEYS: continue
+            if s != sec or simple_hidden(key) or key in TK_SPECIES_KEYS or tk_hidden_by(key): continue
             row = ttk.Frame(sp); row.pack(fill="x", pady=(6, 0))
             lb_ = ttk.Label(row, text=tr(label)); lb_.pack(side="left")
             self.__dict__.setdefault("slider_labels", {})[key] = lb_      # 4.78.3: «ups_mah» names the cell of the board
@@ -2483,7 +2501,8 @@ class App:
             if kind == "enum":
                 pairs = text_choice_pairs(key); lab = dict(pairs); back = {l: c for c, l in pairs}
                 cb = ttk.Combobox(parent, values=[l for _c, l in pairs], state="readonly"); cb.set(lab.get(CFG[key], CFG[key])); cb.pack(fill="x", pady=(2, 0))
-                cb.bind("<<ComboboxSelected>>", lambda e, k=key, c=cb, bk=back: (self.root.focus_set(), self._text_set(k, bk.get(c.get(), c.get()), err)))
+                cb.bind("<<ComboboxSelected>>", lambda e, k=key, c=cb, bk=back: (self.root.focus_set(), self._text_set(k, bk.get(c.get(), c.get()), err),
+                                                                    self._schedule_rebuild() if k in TK_REBUILD_KEYS else None))
                 continue
             var = tk.StringVar(value="" if kind == "secret" else str(text_value(key)))
             row = ttk.Frame(parent); row.pack(fill="x", pady=(2, 0))

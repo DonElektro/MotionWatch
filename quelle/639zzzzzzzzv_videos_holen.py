@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 639zzzzzzzzv: «🎬 Videos von GitHub» – fertige Videos des Workflows «Video erstellen» (video.yml) aus dem Repository Videos holen und in den Rucksack «Für alle › 🎬 Videos › Gus / Robi» legen (höchstens alle 15 Min. und per Knopf), Einstellungen › System & Updates (Web + Fenster, nur Administrator). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm
-#@ Einstieg: _ra_639zzzzzzzzv_videos_holen() (ROLE_HOOKS), _639zzzzzzzzv_routes() (ROUTE_HOOKS: /api/videos (POST)), vh_repo(), vh_api_base(),
+#@ Einstieg: (ab 4.89.0 Programmtext in der Zusatz-ZIP: VIDEOS_HOLEN_PY) _ra_639zzzzzzzzv_videos_holen() (ROLE_HOOKS), _639zzzzzzzzv_routes() (ROUTE_HOOKS: /api/videos (POST)), vh_repo(), vh_api_base(),
 #@    vh_token()
 #@ Überschreibt: App._build_section (639zzzzzzzu)
 #@ Startet: –
@@ -45,6 +45,22 @@ APPKEY_DENY_PATHS.update(VH_PATHS)
 LOCK_DENY_PATHS.update(VH_PATHS)
 
 
+# ---- rights and the address ------------------------------------------------------------------------------------------------------
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzzzzzv_videos_holen(role, path, method, d, perms=None):           # + 639zzzzzzzzv: only the administrator
+    if role != "admin" and path in VH_PATHS:
+        return False
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzzv_videos_holen)
+
+
+# ---- Programmtext in der Zusatz-ZIP (4.89.0, Besitzer 13.12.2026 23:06: «Platz in der Hauptdatei: wird es zu eng, Teile in die
+# Zusatz-ZIP verschieben, ohne etwas zu entfernen.»; wie 639zzzzzzzzw / 639zzzzk): Holen, Menü, Fenster, Texte, Anleitung. Nichts davon
+# gehört zu Start, Schutz, Alarm, Update oder Reparatur – ohne ZIP fehlt nur «🎬 Videos von GitHub». In der Hauptdatei bleiben die
+# Einstellungen mit ihren Sperren (Schlüssel video_gh_token nie für Benutzer / App-Schlüssel / Bedienermodus) und die Rechte (ROLE_HOOKS).
+VIDEOS_HOLEN_PY = r'''
 # ---- where, which key ----------------------------------------------------------------------------------------------------------
 def vh_api_base():
     return (os.environ.get("MW_TEST_GH_API") or "https://api.github.com").rstrip("/")
@@ -664,15 +680,6 @@ def vh_api(d, lang=None):
     return st
 
 
-# ---- rights and the address ------------------------------------------------------------------------------------------------------
-# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
-def _ra_639zzzzzzzzv_videos_holen(role, path, method, d, perms=None):           # + 639zzzzzzzzv: only the administrator
-    if role != "admin" and path in VH_PATHS:
-        return False
-    return ROLE_NEXT
-
-
-ROLE_HOOKS.append(_ra_639zzzzzzzzv_videos_holen)
 
 
 def _639zzzzzzzzv_routes(app, reply, body):                    # + 639zzzzzzzzv: /api/videos (GET state, POST actions)
@@ -1013,6 +1020,8 @@ _HX_VH = {
 }
 hx_register(_HX_VH)
 WEB_PAGE = WEB_PAGE.replace("/*VHDE*/{}", "/*VHDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in VH_JS_KEYS}, ensure_ascii=False), 1)
+'''
+zd_exec(VIDEOS_HOLEN_PY and "\n" * 62 + VIDEOS_HOLEN_PY, "639zzzzzzzzv_videos_holen.py")   # line 1 of the code = its line in this file
 
 
 def vh_selftest():
