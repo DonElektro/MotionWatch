@@ -4973,6 +4973,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkstatt_haube_test.gd` – Test «Haube» / «Halterung» in der Werkstatt Gehäuse v6 im Simulator (ohne Bild, real-haube-v6 09.12.2026, wie MoveEye 639wd):
 - `werkstatt_haube_test.py` – Test «Haube» / «Halterung» in der Werkstatt «Bauen» (Gehäuse v6, Teil 639wd; real-haube-v6, Besitzer 09.12.2026).
 - `werkstatt_html.py` – Die Werkstatt «Bauen» als eigenständige HTML-Datei (Wunsch des Besitzers, 02.11.2026, Paket real-werkstatt-standalone).
+- `werkstatt_klappen_test.gd` – Test «Bauen» des Simulators: einklappbare Bereiche (ohne Bild, real-werkstatt-klappen 14.12.2026, wie MoveEye 639wa).
 - `werkstatt_klebehalter_test.gd` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt Gehäuse v6 im Simulator (ohne Bild, Gehäuse 6.3.0, 10.12.2026, wie
 - `werkstatt_klebehalter_test.py` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt «Bauen» (Gehäuse 6.3.0, Teil 639wd / 639vd; Besitzer 10.12.2026).
 - `werkstatt_kopf_bilder.gd` – Kontrollbilder «Kopf bewegen» in «Bauen» (real-sim-werkstatt-kopf), ohne Fenster unter Xvfb:
@@ -5322,6 +5323,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `werkstatt.gd` – «Bauen» (Mehr → Bauen, früher «Werkstatt»; MoveEye: Mehr → «Bauen» /build; Pakete «real-gehaeuse» und «real-bauen»,
 - `werkstatt_daten.gd` – Gehäuse v5.1 für die Werkstatt (werkstatt.gd) – erzeugt von werkzeuge/gehaeuse_bauen.py aus
 - `werkstatt_einzel.gd` – «Bauen» → Einzelteil-Vorschau und «Druckplatten» (Paket real-einzelteil-vorschau, 01.11.2026; gleich wie MoveEye /build,
+- `werkstatt_klappen.gd` – Werkstatt «Bauen»: einklappbare Bereiche (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; wie MoveEye Teil 639wa).
 - `werkstatt_kopf.gd` – Kopf bewegen in «Bauen» (Gehäuse v6; real-sim-werkstatt-kopf, Besitzer 13.12.2026: «den Kopf bewegen können … über zwei
 - `werkstatt_unterlagen.gd` – «Bauen» → Unterlagen (real-werkstatt-unterlagen, Besitzer 13.12.2026; gleich wie MoveEye /build, Teil 639we):
 - `werkstatt_v6.gd` – Gehäuse v6 BETA (ungetestet) in «Bauen» – wie MoveEye /build (Teil 639wd), Auftrag des Besitzers 01.12.2026: das neue
