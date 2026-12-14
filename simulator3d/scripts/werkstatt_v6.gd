@@ -946,18 +946,18 @@ func _einkauf_alle(pv: VBoxContainer) -> void:
 	for b in P["zeilen"]:
 		var gid := str(b.get("gruppe", ""))
 		var hit: Array = []
-		for g in grp:
-			if g[0] == gid:
-				hit = g
+		for gg in grp:
+			if gg[0] == gid:
+				hit = gg
 		if hit.is_empty():
 			hit = [gid, _gruppe_name(b), []]
 			grp.append(hit)
 		(hit[2] as Array).append(b)
 	_ui["buy_folds"] = []
-	for g in grp:
-		var f := WK.fold(pv, "g6-buy-" + str(g[0]), "%s (%d)" % [str(g[1]), (g[2] as Array).size()], false)
+	for gg in grp:
+		var f := WK.fold(pv, "g6-buy-" + str(gg[0]), "%s (%d)" % [str(gg[1]), (gg[2] as Array).size()], false)
 		_ui["buy_folds"].append(f)
-		for b in g[2]:
+		for b in gg[2]:
 			_buy_line(f, b)
 	var tl: Label = w._lbl(pv, T.t("Gesamt (Schätzung)") + " · %s: ≈ %.2f" % [T.t(str(P["name"])), float(P["summe"])], UI.TXT, true)
 	_ui["buy_sum"] = tl

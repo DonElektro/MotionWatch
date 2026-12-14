@@ -83,6 +83,7 @@ func _klick(body: Control) -> void:
 
 
 func _test() -> void:
+	errs.append("Test nicht zu Ende gelaufen (Skriptfehler?)")      # removed at the very end: a script error mid-test stays red
 	WK.vergessen()
 	T.set_lang("de")
 	W.mein = {"var": {}, "done": []}
@@ -177,3 +178,4 @@ func _test() -> void:
 			yes("Text «%s» %s" % [k, L], tj.has(k) and str((tj[k] as Dictionary).get(L, "")) != "")
 	W.close()
 	WK.vergessen()
+	errs.erase("Test nicht zu Ende gelaufen (Skriptfehler?)")
