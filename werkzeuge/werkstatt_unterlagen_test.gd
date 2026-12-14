@@ -9,7 +9,8 @@ extends SceneTree
 ## Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Adapter, K1–K4, Platte «Zusatzteile»; Gehäuse 6.3.6) mit v6 und 5.4, STL speichern
 ## (Grösse stimmt); «Platte zusammenstellen» (Sim 3.99.0): Liste = v6-Teile + Spezialteile, «Alle Zusatzteile», Auftrag an DruckStudio
 ## (STL base64 + Menge), «3MF über MoveEye» = /build/platte?t=…
-## (Grösse stimmt), Skizze öffnet, Französisch.
+## (Grösse stimmt), Skizze öffnet, Französisch. «💾 DruckStudio herunterladen» (Sim 3.101.0): Knopf immer da, Hinweis darunter,
+## neueste druckstudio-* mit .exe (kein Entwurf, nur github.com), ohne Antwort die Release-Seite.
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/werkstatt_unterlagen_test.gd"   (absoluter Pfad nötig)
 ## Ende: «Werkstatt-Unterlagen-Test OK» oder «SCRIPT ERROR: Werkstatt-Unterlagen-Test: …» (Exit-Code 0 / 1).
 
@@ -193,6 +194,29 @@ func _test() -> void:
 		yes("An DruckStudio: STL als base64", Marshalls.base64_to_raw(str(U.last_ds["teile"][1]["stl"])).size() > 1000)
 	U.ueber_moveeye()
 	yes("3MF über MoveEye: Adresse /build/platte (%s)" % U.last_mw, U.last_mw.begins_with("/build/platte?t=") and "sp" in U.last_mw.uri_decode() and ":3" in U.last_mw.uri_decode())
+	# «💾 DruckStudio herunterladen» (Sim 3.101.0 = MoveEye 4.90.0, Besitzer 14.12.2026): immer sichtbar, unter der Platte, neueste .exe
+	var dlb: Button = U._ui.get("wp_dl")
+	yes("Download-Knopf da (auch ohne DruckStudio)", dlb != null and is_instance_valid(dlb) and dlb.visible and U.info()["dl_btn"] and not U.ds_ok)
+	if dlb != null:
+		eq("Download-Knopf: Text", dlb.text, "💾 DruckStudio herunterladen")
+		yes("Download-Knopf nach «An DruckStudio senden»", _index(U._ui["wp"], dlb) > _index(U._ui["wp"], U._ui["wp_ds"]))
+		var hint_da := false
+		for c in (U._ui["wp"] as Node).get_children():
+			if c is Label and "Trotzdem ausführen" in (c as Label).text and "Nur Windows" in (c as Label).text:
+				hint_da = c.get_index() == dlb.get_index() + 1
+		yes("Hinweis Windows-Warnung gleich unter dem Knopf", hint_da)
+	var L0 := [{"tag_name": "sim-3.100.0", "assets": [{"name": "MoveEyeSim3D.exe", "browser_download_url": "https://github.com/x/sim.exe"}]},
+			{"tag_name": "druckstudio-0.3.0", "draft": true, "assets": [{"name": "DruckStudio.exe", "browser_download_url": "https://github.com/x/d030.exe"}]},
+			{"tag_name": "druckstudio-0.2.9", "assets": [{"name": "LIESMICH.txt", "browser_download_url": "https://github.com/x/l.txt"}]},
+			{"tag_name": "druckstudio-0.2.8", "assets": [{"name": "DruckStudio.exe", "browser_download_url": "https://github.com/x/d028.exe"}]},
+			{"tag_name": "druckstudio-0.2.7", "assets": [{"name": "DruckStudio.exe", "browser_download_url": "https://github.com/x/d027.exe"}]}]
+	eq("neueste .exe (kein Entwurf, nur druckstudio-*, mit .exe)", U.ds_neueste(L0), {"url": "https://github.com/x/d028.exe", "tag": "druckstudio-0.2.8"})
+	eq("fremde Adresse gilt nicht", U.ds_neueste([{"tag_name": "druckstudio-1", "assets": [{"name": "D.exe", "browser_download_url": "http://evil.example/D.exe"}]}]), {})
+	eq("keine Liste", U.ds_neueste(null), {})
+	U.w.set_meta("ds_api", "kein-netz")
+	dlb.pressed.emit()
+	eq("ohne Antwort von GitHub: Release-Seite «druckstudio»", U.last_dl, U.DS_SEITE)
+	U.w.remove_meta("ds_api")
 	for fn in ["Taster_Fuehrung.stl", "Taster_Stopfen.stl"]:
 		var sp: String = U.save_stl(fn)
 		yes("STL %s gespeichert" % fn, sp != "" and FileAccess.get_file_as_bytes(sp).size() == int(D["dateien"][fn]["groesse"]))
@@ -210,7 +234,8 @@ func _test() -> void:
 	for k in ["Offen", "Noch nicht geklärt – vor dem Löten prüfen:", "Dieses Dokument gibt es nur auf Deutsch.", "Einpassen", "Vergrössern",
 			"Verkleinern", "Ziehen = verschieben · zwei Finger / Rad = zoomen · Doppeltipp = Zoom", "STL speichern", "Dazu braucht es", "Einbau",
 			"Gespeichert: %s", "🔧 Spezialteile (provisorisch)", "Führung für Taster PSW", "Stopfen mit Lasche (fürs Loch Ø 3)",
-			"Platte zusammenstellen", "An DruckStudio senden", "3MF über MoveEye", "Alle Zusatzteile", "entfällt mit der Gehäuse-Beta", "Kopf SG90 (statt 06)"]:
+			"Platte zusammenstellen", "An DruckStudio senden", "3MF über MoveEye", "DruckStudio herunterladen", U.DS_HINT,
+			"Suche die neueste Version auf GitHub …", "Download geöffnet: %s", "Release-Seite von DruckStudio geöffnet.", "Alle Zusatzteile", "entfällt mit der Gehäuse-Beta", "Kopf SG90 (statt 06)"]:
 		for L in ["en", "fr", "it", "rm"]:
 			yes("Text «%s» %s" % [k, L], tj.has(k) and str((tj[k] as Dictionary).get(L, "")) != "")
 	for o in D["offen"]:

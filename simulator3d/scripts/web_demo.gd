@@ -531,8 +531,8 @@ func _guard(_dt: float) -> void:
 		tilt = clampf(rad_to_deg(atan2(lp.y + 0.8, Vector2(lp.x, lp.z).length())) + 6.0, -30.0, 20.0)
 	if not ks.active:
 		ks._take()
-	ks.goal["pan"] = clampf(pan, -Kopf.LIMIT["pan"], Kopf.LIMIT["pan"])
-	ks.goal["tilt"] = clampf(tilt, -Kopf.LIMIT["tilt"], Kopf.LIMIT["tilt"])
+	ks.goal["pan"] = clampf(pan, -ks.limit("pan"), ks.limit("pan"))       # 3.101.0: after the servo type (MG90S ±90° as before)
+	ks.goal["tilt"] = clampf(tilt, -ks.limit("tilt"), ks.limit("tilt"))
 	ks.active = true
 	_my_goal = ks.goal.duplicate()
 

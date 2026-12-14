@@ -275,7 +275,68 @@ func platte(pv: VBoxContainer) -> void:
 	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ml)
 	_ui["wp_msg"] = ml
+	# 3.101.0 (wie MoveEye 4.90.0, Besitzer 14.12.2026): «💾 DruckStudio herunterladen» – immer sichtbar, auch ohne DruckStudio
+	var dlb := Button.new()
+	dlb.text = "💾 " + T.t("DruckStudio herunterladen")
+	dlb.tooltip_text = DS_SEITE
+	dlb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	dlb.pressed.connect(func(): ds_herunterladen())
+	v.add_child(dlb)
+	_ui["wp_dl"] = dlb
+	w._lbl(v, T.t(DS_HINT), UI.MUT)
 	ds_pruefen()
+
+
+# ---- «💾 DruckStudio herunterladen» (Sim 3.101.0 = MoveEye 4.90.0, Teil 639wf): die neueste DruckStudio.exe auf GitHub. Die
+# DruckStudio-Releases sind nie «latest» (druckstudio.yml): gefragt wird die Liste der Releases (ohne Schlüssel), das neueste
+# «druckstudio-*» mit einer .exe gewinnt; die Adresse muss auf https://github.com/ zeigen. Antwortet GitHub nicht (5 s), öffnet
+# sich die Release-Seite gefiltert «druckstudio». Der Simulator speichert das Programm nicht – der Browser lädt es.
+const DS_SEITE := "https://github.com/DonElektro/MotionWatch/releases?q=druckstudio&expanded=true"
+const DS_API := "https://api.github.com/repos/DonElektro/MotionWatch/releases?per_page=100"
+const DS_HINT := "Nur Windows, braucht Internet. Windows warnt beim ersten Start («Unbekannter Herausgeber», SmartScreen): «Weitere Informationen» → «Trotzdem ausführen». Der Simulator speichert das Programm nicht – der Link führt immer zur neuesten Version auf GitHub."
+var last_dl := ""                   # tests: the address opened last by «DruckStudio herunterladen»
+var dl_tag := ""                    # the release found («druckstudio-…»)
+
+
+static func ds_neueste(liste) -> Dictionary:
+	"""{url, tag} of the newest release «druckstudio-*» (not a draft) with a .exe – the same rule as MoveEye 639wf; {} = none"""
+	if not liste is Array:
+		return {}
+	for r in liste:
+		if not r is Dictionary or not str(r.get("tag_name", "")).begins_with("druckstudio-") or bool(r.get("draft", false)):
+			continue
+		for a in r.get("assets", []):
+			if a is Dictionary and str(a.get("name", "")).to_lower().ends_with(".exe"):
+				var u := str(a.get("browser_download_url", ""))
+				if u.begins_with("https://github.com/"):
+					return {"url": u, "tag": str(r["tag_name"])}
+				break
+	return {}
+
+
+func ds_herunterladen() -> void:
+	"""ask GitHub for the newest DruckStudio.exe and open it in the browser (else the release page)"""
+	say(T.t("Suche die neueste Version auf GitHub …"))
+	var h := HTTPRequest.new()
+	h.timeout = 5.0
+	w.add_child(h)
+	h.request_completed.connect(func(res, code, _hd, body):
+		h.queue_free()
+		var j = JSON.parse_string(body.get_string_from_utf8()) if res == HTTPRequest.RESULT_SUCCESS and code == 200 else null
+		var n := ds_neueste(j)
+		dl_tag = str(n.get("tag", ""))
+		_ds_open(str(n.get("url", DS_SEITE))))
+	var api: String = str(w.get_meta("ds_api")) if w.has_meta("ds_api") else DS_API   # tests: a local server
+	if h.request(api, ["Accept: application/vnd.github+json", "User-Agent: MoveEye-Sim"]) != OK:
+		h.queue_free()
+		_ds_open(DS_SEITE)
+
+
+func _ds_open(url: String) -> void:
+	last_dl = url
+	say((T.t("Download geöffnet: %s") % dl_tag) if url != DS_SEITE and dl_tag != "" else T.t("Release-Seite von DruckStudio geöffnet."))
+	if not w.has_meta("no_shell"):
+		OS.shell_open(url)
 
 
 func say(s: String) -> void:
@@ -643,4 +704,4 @@ func info() -> Dictionary:
 			"buttons": _ui.keys().filter(func(k): return str(k).begins_with("btn_") and is_instance_valid(_ui[k])).map(func(k): return str(k).substr(4)),
 			"offen": int(_ui.get("offen_n", 0)) if _ui.has("offen") and is_instance_valid(_ui["offen"]) else 0,
 			"nr": _ui.has("nr") and is_instance_valid(_ui["nr"]), "nr_stl": int(_ui.get("nr_stl", 0)),
-			"nr_titel": str((_ui["nr_titel"] as Label).text) if _ui.has("nr_titel") and is_instance_valid(_ui["nr_titel"]) else "", "saved": last_saved}
+			"dl": last_dl, "dl_btn": _ui.has("wp_dl") and is_instance_valid(_ui["wp_dl"]), "nr_titel": str((_ui["nr_titel"] as Label).text) if _ui.has("nr_titel") and is_instance_valid(_ui["nr_titel"]) else "", "saved": last_saved}

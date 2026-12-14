@@ -110,7 +110,7 @@ func _sync_ui() -> void:
 		if c.has("ro") and main.ui_rows.has(c.id) and (main.ui_rows[c.id] is BaseButton):
 			var ro_: bool = bool(c["ro"].call())
 			main.ui_rows[c.id].disabled = ro_
-			main.ui_rows[c.id].tooltip_text = T.t("Zuerst ein Foto des Platzes laden (Gegenstände → Foto des Platzes)") if ro_ and c.id in main.PHOTO_IDS else ""
+			main.ui_rows[c.id].tooltip_text = T.t(str(c.extra.get("ro_tip", ""))) if ro_ and str(c.extra.get("ro_tip", "")) != "" else ""   # 3.101.0: every «ro» with its «ro_tip» (photo, Servo-Typ)
 	main._syncing = false
 
 

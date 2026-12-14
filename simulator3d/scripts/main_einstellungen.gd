@@ -16,7 +16,10 @@ const UG := preload("res://scripts/ui_gemeinsam.gd")
 # «bt_aus_*» in Besuch und Wetter (nur im Bergtal sichtbar). Die Unterabschnitte von MoveEye selbst kommen aus ui_gemeinsam.json «subs».
 const SIM_SUBS := {"lamp_share": "Menschen", "look_at_light": "Menschen", "m_real": "Menschen", "m_kids": "Menschen", "m_groups": "Menschen",
 		"flee_light": "Tiere", "flee_sound": "Tiere", "anim_real": "Tiere", "leash_on": "Tiere", "lure_on": "Tiere",
-		"st_spiel": "Statisten", "st_abenteuer": "Statisten", "st_aufgabe": "Statisten", "st_maggie": "Statisten"}
+		"st_spiel": "Statisten", "st_abenteuer": "Statisten", "st_aufgabe": "Statisten", "st_maggie": "Statisten",
+		# 3.101.0: «Servo-Typ ▸» like MoveEye (ui_gemeinsam.json «subs» servotype; ui_gemeinsam.json stays as it is - embedded in MoveEye)
+		"pan_servo_type": "Servo-Typ", "tilt_servo_type": "Servo-Typ", "pan_servo_deg": "Servo-Typ", "pan_servo_min_us": "Servo-Typ",
+		"pan_servo_max_us": "Servo-Typ", "tilt_servo_deg": "Servo-Typ", "tilt_servo_min_us": "Servo-Typ", "tilt_servo_max_us": "Servo-Typ"}
 const SIM_SUB_BERGTAL := "Bergtal"
 # Menü-Umbau 4/4: also in «Einfach» (was always visible in «Mehr»)
 const SIMPLE_MORE := ["ui_theme"]
@@ -310,6 +313,7 @@ func _register_controls() -> void:
 	main.add_control("toggle", "real_fx", "Kamera wie echt (Camera Module 3 NoIR): Belichtung und Verstärkung mit echten Grenzen, Rauschen bei wenig Licht, Bewegungsunschärfe, NoIR-Farben, Blendung nachts", func(): return main.realism.fx_on, func(v): main.realism.fx_on = bool(v); main.realism.save(), "Kamerabild", {"sub": "Wie echt"})
 	main.add_control("toggle", "real_look", "Echt-Abgleich: Helligkeit, Farbe, Schärfe und Rauschen an die echten Bilder von MoveEye angleichen", func(): return main.realism.real_on, func(v): main.realism.real_on = bool(v); main.realism.save(), "Kamerabild", {"sub": "Wie echt"})
 	main.add_control("toggle", "real_servo", "Servos wie echt: MG90S-Tempo nach Spannung, Getriebespiel, Nachschwingen, Anlaufstrom", func(): return main.realism.servo_real, func(v): main.realism.servo_real = bool(v); main.realism.save(), "Kamerabild", {"sub": "Wie echt"})
+	preload("res://scripts/servo_typ.gd").add_controls(main)   # 3.101.0: «Kopf (Servos)» → «Servo-Typ ▸» (wie MoveEye 4.89.0)
 	if main.servo != null:
 		main.servo.add_controls()                           # «Servo-Mechanik»: head weight, gear play; Störung «Schwaches Servosignal»
 	main.add_control("button", "real_reset", "Echt-Abgleich zurücksetzen", null, func(): main.realism.reset(), "Kamerabild", {"sub": "Wie echt", "expert": true})
@@ -700,6 +704,7 @@ func _load_settings() -> void:
 	main.grafik_mode = Quality.mode_id(main.grafik_mode)            # 3D-4.25: unknown / older names -> «Automatisch»
 	if main.game_mode == "teamguard":                          # Balance 30.10.2026: «Team gegen Team» is gone
 		main.game_mode = "guard"
+	main.servo_typ = preload("res://scripts/servo_typ.gd").norm(main.servo_typ)   # 3.101.0: always complete and checked
 	main.ex_speed = clampf(float(main.ex_speed), 0.5, 10.0)      # 13.11.2026: the speed of exploring (explore.gd SPEEDS)
 	main.ex_ptempo = clampf(float(main.ex_ptempo), 1.0, 40.0)    # 21.11.2026: the fast run of the figure (explore_person.gd)
 	main.ex_schnell = bool(main.ex_schnell)

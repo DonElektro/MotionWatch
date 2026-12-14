@@ -21,6 +21,7 @@ var mw_addr := ""
 var feedback_dlg = null
 var quality := 1
 var conn := false
+var servo_typ := {}
 const VERSION := "test"
 func now() -> float:
 	return Time.get_ticks_msec() / 1000.0
@@ -200,11 +201,33 @@ func _test() -> void:
 	eq("Schwenken 130° geht", K()["pan"], 130.0)
 	W.close()
 	M.conn = false
+	# Sim 3.101.0: without MoveEye the Servo-Typ of the simulator (FT90M 280° = ±140°; «eigener» tilt 100° = ±50°)
+	M.mw = {}
+	M.servo_typ = {"pan_servo_type": "ft90m", "tilt_servo_type": "custom", "tilt_servo_deg": 100}
+	W.open()
+	W.control({"do": "case", "value": "v6"})
+	sp = W.v6.kopf._ui["sl_pan"]
+	var stt: HSlider = W.v6.kopf._ui["sl_tilt"]
+	eq("Servo-Typ FT90M im Simulator: Schwenken ±140°", [sp.min_value, sp.max_value], [-140.0, 140.0])
+	eq("Servo-Typ «eigener» 100° fürs Neigen: ±50°", [stt.min_value, stt.max_value], [-50.0, 50.0])
+	yes("Hinweis nennt FT90M (%s)" % (W.v6.kopf._ui["range"] as Label).text, "FT90M" in (W.v6.kopf._ui["range"] as Label).text and not K()["from_mw"])
+	W.close()
+	M.conn = true
+	M.mw = {"servo": {"pan_deg": 0.0, "tilt_deg": 0.0, "pan_range": 180.0}}
+	W.open()
+	W.control({"do": "case", "value": "v6"})
+	sp = W.v6.kopf._ui["sl_pan"]
+	eq("MoveEye verbunden (180°) gilt vor dem eigenen FT90M: ±90°", [sp.min_value, sp.max_value], [-90.0, 90.0])
+	W.close()
+	M.conn = false
+	M.mw = {}
+	M.servo_typ = {}
 	# texts
 	var tx = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/texte.json"))
 	for key in ["Kopf bewegen", "Schwenken", "Neigen", "Grundstellung", "Kopf zurück in die Transportstellung (0° / 0°)",
 			"Schwenk-Servo (Pan): + = nach rechts", "Kipp-Servo (Tilt): + = nach oben", "Nichts stösst an", "Stösst an (rot)",
 			"Servo von MoveEye", "Standard MG90S – mit MoveEye verbunden gilt dessen Servo",
+			"Servo-Typ «%s» (Einstellungen) – mit MoveEye verbunden gilt dessen Servo",
 			"Schwenken ±%d° (%s) · Neigen ±%d° (wie eingebaut)"]:
 		for L in ["en", "fr", "it", "rm"]:
 			yes("Text «%s» %s" % [key, L], tx.has(key) and str((tx[key] as Dictionary).get(L, "")) != "")

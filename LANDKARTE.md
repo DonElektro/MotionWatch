@@ -4585,7 +4585,7 @@ Servo-Typ pro Achse (Besitzer 13.12.2026) – Vorlagen «MG90S / SG90 180°» (S
 - trägt ein: `CFG_MIGRATIONS` ← `_um_639zzzzzzzzzzv`, `TEXT_CHOICE_HOOKS` ← `_tcp_639zzzzzzzzzzv`
 - nutzt: 290_simulator_verbindung (_servo_num, servo_half, servo_spec); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 080_waermebild_modul (Hardware); 570_fenster (tk_hidden_by); 639zzzzzzzzz_menue_zentral (mz_fill_sub)
 - Themen (CI): hardware, programm
-- Tests: `werkzeuge/servo_typ_test.py` · Selbsttest `servo_typ_selftest`
+- Tests: `werkzeuge/servo_typ_test.py`, `werkzeuge/sim_servo_typ_test.gd` · Selbsttest `servo_typ_selftest`
 
 ### `639zzzzzzzzzzw_wetter.py` · 1302 Zeilen
 «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubildern, im Hintergrund alle 10–60 Min. gespeichert (7 Tage, Grössengrenze), Warnungen per Push (Gewitter, Regen kommt näher, Frost / Hitze; Sturm / Böen = bestehende Sturmwarnung 280), Kachel unter Mehr › Unterwegs neben Rucksack und Claude, Fenster: Kn…
@@ -4881,6 +4881,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_manifest_test.py` – Drei Spuren: MoveEye nimmt einen Simulator, dessen Prüfsumme NUR im signierten Block «sim» von versions.json steht.
 - `sim_mini_test.gd` – Test «Mini-Kästchen» (mini.gd, Fehler des Besitzers 29.11.2026, Sim 3.83.0, Windows): verkleinert im Roboter-Labor ragte
 - `sim_push_ruhe_test.py` – Test «Simulator verbinden ist kein Stromausfall» (4.17.1, Teil 639zzzzq + 100 BatteryMonitor.tick).
+- `sim_servo_typ_test.gd` – Test «Servo-Typ pro Achse» im Simulator (Sim 3.101.0, wie MoveEye 4.89.0 Teil 639zzzzzzzzzzv) – ohne Bild, mit Ersatz-Hauptszene.
 - `sim_sprache_test.gd` – Test der Simulator-Sprachen (i18n.gd): Übersetzungen, Fallbacks, Platzhalter, Wahl / MoveEye-Sprache.
 - `sim_texte.py` – Sim-Texte: die sichtbaren deutschen Texte des 3D-Simulators für die Übersetzung sammeln (Sprachen Phase 1, 30.10.2026).
 - `sim_web_handy_test.py` – Test «Browser-Demo auf dem Handy» (Besitzer 15.11.2026): ein fertiger Godot-Web-Export des Simulators in Chromium
@@ -5248,6 +5249,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `scenes.gd` – The scenes of the 3D simulator (from 3D-1.5): camping place, forest, car park, garden with house, a funny place and
 - `schnittstelle.gd` – Schnittstelle zu MoveEye (Aufräumen 2, Besitzer 30.10.2026): eine Feldliste für beide Seiten (res://schnittstelle.json).
 - `servo.gd` – «Servo-Mechanik» (Zweig real-servo, 31.10.2026): die beiden Kopf-Servos (Schwenken / Neigen) wie zwei echte MG90S - Teil
+- `servo_typ.gd` – Servo-Typ pro Achse (Sim 3.101.0, wie MoveEye 4.89.0 Teil 639zzzzzzzzzzv; Regel 10 «gleiche Menüs in MoveEye und Simulator»).
 - `sicherung.gd` – Paket «Sicherung im Simulator» (Besitzer 01.11.2026): System → Sicherung, bedient wie die Sicherung von MoveEye
 - `simint.gd` – Simulator «wie echt» für MoveEye (Entwurf 30.10.2026, Wunsch des Besitzers) – vier Dinge, die bisher fehlten:
 - `simreal.gd` – 3D-4.4 «simreal»: the simulator closer to the real device (Pi 5 + Camera Module 3 NoIR + Thermal-90) - every part can

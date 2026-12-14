@@ -17,14 +17,35 @@ extends Node
 ##   Patrouille, Spiel, Trainingsbilder, Alarm-Rückblick).
 ## Test: werkzeuge/kopf_selbst_test.gd.
 
-const PCT_DEG := 1.8                   # 1 % of the travel = 1.8° (MoveEye: servo_range 180)
-const LIMIT := {"pan": 90.0, "tilt": 60.0}      # MoveEye DEFAULTS pan_limit / tilt_limit (± degrees from the middle)
+const PCT_DEG := 1.8                   # 1 % of the travel = 1.8° (MoveEye: servo_range 180) - 3.101.0: pct_deg() after the servo type
+const LIMIT := {"pan": 90.0, "tilt": 60.0}      # MoveEye DEFAULTS pan_limit / tilt_limit (± degrees from the middle) - 3.101.0: limit()
+const ServoTyp = preload("res://scripts/servo_typ.gd")
 const VMAX := {"pan": 120.0, "tilt": 90.0}      # MoveEye servo_vmax_pan / servo_vmax_tilt (degrees per second)
 const CON_S := 3.0                     # MoveEye counts as connected while its state is younger (as headpad.gd, mw_light)
 
 var main
 var goal := {"pan": 0.0, "tilt": 0.0}
 var active := false                    # a goal of our own is being approached
+
+
+func pct_deg(ax: String) -> float:
+	"""3.101.0 (Servo-Typ, wie MoveEye 4.89.0): 1 % of the travel = turning range / 100 (MG90S 1.8°, FT90M 2.8°)"""
+	return float(ServoTyp.spec(main, ax)[0]) / 100.0
+
+
+func limit(ax: String) -> float:
+	"""3.101.0: pan = half the turning range of the chosen servo (MG90S ±90° as before, FT90M ±140°); tilt = ±60° (MoveEye
+	tilt_limit), at most half of its servo"""
+	var h := ServoTyp.half(main, ax)
+	return h if ax == "pan" else minf(LIMIT["tilt"], h)
+
+
+func range_changed() -> void:
+	"""the servo type changed: the head stays inside the new range"""
+	for ax in ["pan", "tilt"]:
+		goal[ax] = clampf(goal[ax], -limit(ax), limit(ax))
+	if not mw_on() and main.mw.has("servo"):
+		main.mw["servo"]["pan_range"] = 2.0 * ServoTyp.half(main, "pan")
 
 
 func mw_on() -> bool:
@@ -43,8 +64,9 @@ func _take() -> void:
 	var s: Dictionary = main.mw.get("servo", {})
 	var neu := {"moving": false}
 	for ax in ["pan", "tilt"]:
-		neu[ax + "_deg"] = clampf(float(main._srv_ahead(s, ax)), -LIMIT[ax], LIMIT[ax])
+		neu[ax + "_deg"] = clampf(float(main._srv_ahead(s, ax)), -limit(ax), limit(ax))
 		goal[ax] = neu[ax + "_deg"]
+	neu["pan_range"] = 2.0 * ServoTyp.half(main, "pan")     # 3.101.0: planner / parcours read the range like from MoveEye
 	main.mw["servo"] = neu
 
 
@@ -57,21 +79,21 @@ func look(dir: String, step := 3.0) -> bool:
 		return false
 	if not active:
 		_take()
-	var d: float = clampf(float(step), 0.5, 25.0) * PCT_DEG
+	var st: float = clampf(float(step), 0.5, 25.0)
 	match dir:
 		"left":
-			goal["pan"] -= d
+			goal["pan"] -= st * pct_deg("pan")
 		"right":
-			goal["pan"] += d
+			goal["pan"] += st * pct_deg("pan")
 		"up":
-			goal["tilt"] += d
+			goal["tilt"] += st * pct_deg("tilt")
 		"down":
-			goal["tilt"] -= d
+			goal["tilt"] -= st * pct_deg("tilt")
 		"center":
 			goal["pan"] = 0.0
 			goal["tilt"] = 0.0
 	for ax in ["pan", "tilt"]:
-		goal[ax] = clampf(goal[ax], -LIMIT[ax], LIMIT[ax])
+		goal[ax] = clampf(goal[ax], -limit(ax), limit(ax))
 	active = true
 	return true
 

@@ -8,6 +8,7 @@ extends RefCounted
 ##     von Lager 61800 / 685 / Stift / Rohr = Kippachse). Gruppen wie werkzeuge/gehaeuse_v6_beta.py («gruppe» base / pan / tilt).
 ##   · Bereich: Neigen ±70° (wie eingebaut, v6_entwurf.py TILT_RANGE); Schwenken ±90° (MG90S 180°), mit verbundenem MoveEye nach
 ##     dessen Servo («pan_range» im Zustand, z. B. FT90M 280° = ±140°). Vorzeichen wie im Simulator: + = rechts / nach oben.
+##     3.101.0: ohne MoveEye nach dem Servo-Typ des Simulators (servo_typ.gd, Kamerabild → Kopf (Servos) → Servo-Typ).
 ##   · «Grundstellung» = Transportstellung (0° / 0°, so passt die Transport-Haube).
 ##   · Rot bei Anstossen: Punkte auf der Oberfläche (alle ~1,5 mm) des einen Teils, die im Körper des anderen stecken (Strahl-Zählung
 ##     in Säulen alle ≤ 2 mm, mindestens 0,5 mm tief, auch seitlich), in beiden Richtungen; ab 4 Punkten gilt ein Paar als
@@ -20,6 +21,7 @@ const UI = preload("res://scripts/ui_style.gd")
 
 const TILT_MAX := 70.0             # ± degrees, as built (v6_entwurf.py TILT_RANGE, check6.py)
 const PAN_STD := 180.0             # MG90S: the whole range when no MoveEye tells another one
+const ServoTyp = preload("res://scripts/servo_typ.gd")   # 3.101.0: Servo-Typ pro Achse
 const TILT_TEILE := ["head", "side", "holder", "lhdeckel", "diff"]
 const PAN_TEILE := ["turntable", "yoke", "arm2"]
 const FEST_TEILE := ["lid", "tub", "haube", "stopfen", "halter_hinten", "halter"]
@@ -53,17 +55,32 @@ func _init(p_v6) -> void:
 
 
 func pan_half() -> float:
-	"""half of the pan range: ±90° (MG90S), with a connected MoveEye its servo («pan_range», e.g. FT90M 280° = ±140°)"""
+	"""half of the pan range: ±90° (MG90S), with a connected MoveEye its servo («pan_range», e.g. FT90M 280° = ±140°);
+	3.101.0: without MoveEye the Servo-Typ of the simulator (servo_typ.gd: FT90M = ±140°)"""
 	var m = v6.w.main if v6 != null and v6.w != null else null
-	if m != null and m.has_method("connected") and m.connected():
-		var s = m.mw.get("servo", {})
-		if s is Dictionary and float(s.get("pan_range", 0.0)) >= 20.0:
-			return clampf(float(s["pan_range"]) / 2.0, 10.0, 180.0)
-	return PAN_STD / 2.0
+	return clampf(ServoTyp.half(m, "pan"), 10.0, 180.0)
+
+
+func tilt_max() -> float:
+	"""± degrees of tilting: as built (±70°), at most half of the tilt servo (3.101.0, Servo-Typ «eigener» under 140°)"""
+	var m = v6.w.main if v6 != null and v6.w != null else null
+	return minf(TILT_MAX, ServoTyp.half(m, "tilt"))
 
 
 func from_mw() -> bool:
-	return pan_half() != PAN_STD / 2.0
+	var m = v6.w.main if v6 != null and v6.w != null else null
+	return ServoTyp.from_mw(m)
+
+
+func servo_src() -> String:
+	"""where the range comes from (the line under the sliders)"""
+	if from_mw():
+		return T.t("Servo von MoveEye")
+	var m = v6.w.main if v6 != null and v6.w != null else null
+	var t: String = ServoTyp.own(m)["pan_servo_type"]
+	if t == "std":
+		return T.t("Standard MG90S – mit MoveEye verbunden gilt dessen Servo")
+	return T.t("Servo-Typ «%s» (Einstellungen) – mit MoveEye verbunden gilt dessen Servo") % ("FeeTech FT90M 280°" if t == "ft90m" else T.t("eigener Servo"))
 
 
 # ---- the panel ---------------------------------------------------------------------------------------------------------
@@ -132,10 +149,9 @@ func _ranges() -> void:
 	sp.min_value = -h
 	sp.max_value = h
 	var stl: HSlider = _ui["sl_tilt"]
-	stl.min_value = -TILT_MAX
-	stl.max_value = TILT_MAX
-	var src := T.t("Servo von MoveEye") if from_mw() else T.t("Standard MG90S – mit MoveEye verbunden gilt dessen Servo")
-	(_ui["range"] as Label).text = T.t("Schwenken ±%d° (%s) · Neigen ±%d° (wie eingebaut)") % [roundi(h), src, roundi(TILT_MAX)]
+	stl.min_value = -tilt_max()
+	stl.max_value = tilt_max()
+	(_ui["range"] as Label).text = T.t("Schwenken ±%d° (%s) · Neigen ±%d° (wie eingebaut)") % [roundi(h), servo_src(), roundi(tilt_max())]
 
 
 func visible(on: bool) -> void:
@@ -182,7 +198,7 @@ func set_pose(p: float, t: float, now := true) -> void:
 	"""now = check the collision at once (commands, tests); else a little later (a slider that is being dragged)"""
 	var h := pan_half()
 	pan = clampf(roundf(p * 10.0) / 10.0, -h, h)
-	tilt = clampf(roundf(t * 10.0) / 10.0, -TILT_MAX, TILT_MAX)
+	tilt = clampf(roundf(t * 10.0) / 10.0, -tilt_max(), tilt_max())
 	v6.w._paint()
 	if now:
 		check()
@@ -559,7 +575,7 @@ func info() -> Dictionary:
 		var mi: MeshInstance3D = v6.P[id]["mi"]
 		if mi.material_overlay != null and mi.visible:
 			red.append(id)
-	return {"pan": pan, "tilt": tilt, "pan_half": pan_half(), "tilt_max": TILT_MAX, "from_mw": from_mw(),
+	return {"pan": pan, "tilt": tilt, "pan_half": pan_half(), "tilt_max": tilt_max(), "from_mw": from_mw(),
 			"pairs": pairs.duplicate(true), "red": red, "ms": snappedf(ms_last, 0.1),
 			"pan_c": [pan_c.x, pan_c.y, pan_c.z], "tilt_c": [tilt_c.x, tilt_c.y, tilt_c.z],
 			"shown": _ui.has("box") and is_instance_valid(_ui["box"]) and (_ui["box"] as Control).is_visible_in_tree(),

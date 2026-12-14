@@ -15189,6 +15189,12 @@
   "it": "Download non riuscito: %s",
   "rm": "Telechargiar n'è betg reussì: %s"
  },
+ "Download geöffnet: %s": {
+  "en": "Download opened: %s",
+  "fr": "Téléchargement ouvert : %s",
+  "it": "Download aperto: %s",
+  "rm": "Telechargiada averta: %s"
+ },
  "Drachen (im Baum / am Boden)": {
   "en": "Kite (in the tree / on the ground)",
   "fr": "Cerf-volant (dans l’arbre / au sol)",
@@ -15794,6 +15800,12 @@
   "fr": "DruckStudio n'a pas répondu.",
   "it": "DruckStudio non ha risposto.",
   "rm": "DruckStudio n'ha betg respundì."
+ },
+ "DruckStudio herunterladen": {
+  "en": "Download DruckStudio",
+  "fr": "Télécharger DruckStudio",
+  "it": "Scarica DruckStudio",
+  "rm": "Telechargiar DruckStudio"
  },
  "Druckteil": {
   "en": "Print part",
@@ -16647,6 +16659,12 @@
   "it": "Percorso proprio (come posato)",
   "rm": "Atgna ruta (sco messa)"
  },
+ "eigener (Drehbereich und Pulse unten)": {
+  "en": "own (turning range and pulses below)",
+  "fr": "personnalisé (plage et impulsions ci-dessous)",
+  "it": "personalizzato (campo e impulsi qui sotto)",
+  "rm": "agen (champ da rotaziun e pulsaziuns sutvart)"
+ },
  "Eigener Platz %d / %d": {
   "en": "Own spot %d / %d",
   "fr": "Emplacement personnel %d / %d",
@@ -16658,6 +16676,12 @@
   "fr": "Emplacement personnel (« Dormir ici »)",
   "it": "Posto proprio («Dormire qui»)",
   "rm": "Plazza atgna («Durmir qua»)"
+ },
+ "eigener Servo": {
+  "en": "own servo",
+  "fr": "servo personnalisé",
+  "it": "servo personalizzato",
+  "rm": "agen servo"
  },
  "Eigenes Paket «Das Hospiz» - kommt später, mit Passwort.": {
   "en": "Separate package «The Hospice» - coming later, with a password.",
@@ -19783,6 +19807,18 @@
   "fr": "Retour sur le labo du robot",
   "it": "Feedback sul laboratorio robot",
   "rm": "Resposta davart il labor dal robot"
+ },
+ "FeeTech FT90M 280°": {
+  "en": "FeeTech FT90M 280°",
+  "fr": "FeeTech FT90M 280°",
+  "it": "FeeTech FT90M 280°",
+  "rm": "FeeTech FT90M 280°"
+ },
+ "FeeTech FT90M 280° (1000–2000 µs)": {
+  "en": "FeeTech FT90M 280° (1000–2000 µs)",
+  "fr": "FeeTech FT90M 280° (1000–2000 µs)",
+  "it": "FeeTech FT90M 280° (1000–2000 µs)",
+  "rm": "FeeTech FT90M 280° (1000–2000 µs)"
  },
  "Fegen gegen den Wind": {
   "en": "Sweeping against the wind",
@@ -31511,6 +31547,12 @@
   "it": "Testa girata di %d°",
   "rm": "Chau volvì %d°"
  },
+ "Kopf (Servos)": {
+  "en": "Head (servos)",
+  "fr": "Tête (servos)",
+  "it": "Testa (servo)",
+  "rm": "Chau (servos)"
+ },
  "Kopf + Seitendeckel für den Tilt-Servo SG90": {
   "en": "Head + side cover for the tilt servo SG90",
   "fr": "Tête + couvercle latéral pour le servo d'inclinaison SG90",
@@ -35355,6 +35397,12 @@
   "it": "MG90S",
   "rm": "MG90S"
  },
+ "MG90S / SG90 180° (Standard, wie bisher)": {
+  "en": "MG90S / SG90 180° (standard, as before)",
+  "fr": "MG90S / SG90 180° (standard, comme avant)",
+  "it": "MG90S / SG90 180° (standard, come prima)",
+  "rm": "MG90S / SG90 180° (standard, sco fin ussa)"
+ },
  "Mia": {
   "en": "Mia",
   "fr": "Mia",
@@ -36836,6 +36884,12 @@
   "fr": "MoveEye n’est pas encore connecté : activer la simulation dans MoveEye, saisir l’adresse – ou sans Pi : démarrer MoveEye sur ce PC.",
   "it": "MoveEye non è ancora collegato: attivare la simulazione in MoveEye, inserire l’indirizzo – o senza Pi: avviare MoveEye su questo PC.",
   "rm": "MoveEye n’è anc betg collià: activar la simulaziun en MoveEye, endatar l’adressa – u senza Pi: cumenzar MoveEye sin quest PC."
+ },
+ "MoveEye ist verbunden: es gilt dessen Servo-Typ (in MoveEye ändern).": {
+  "en": "MoveEye is connected: its servo type applies (change it in MoveEye).",
+  "fr": "MoveEye est connecté : son type de servo s’applique (le modifier dans MoveEye).",
+  "it": "MoveEye è connesso: vale il suo tipo di servo (modificarlo in MoveEye).",
+  "rm": "MoveEye è collià: i vala ses tip da servo (midar en MoveEye)."
  },
  "MoveEye ist wach. Infrarot an. Ich sehe: Gras. Viel Gras.": {
   "en": "MoveEye is awake. Infrared on. I see: grass. Lots of grass.",
@@ -38666,6 +38720,30 @@
   "it": "Inclinazione",
   "rm": "Inclinaziun"
  },
+ "Neige-Servo, eigener: Drehbereich (Grad)": {
+  "en": "Tilt servo, own: turning range (degrees)",
+  "fr": "Servo d’inclinaison, personnalisé : plage de rotation (degrés)",
+  "it": "Servo d’inclinazione, personalizzato: campo di rotazione (gradi)",
+  "rm": "Servo da pender, agen: champ da rotaziun (grads)"
+ },
+ "Neige-Servo, eigener: Puls am anderen Ende (µs)": {
+  "en": "Tilt servo, own: pulse at the other end (µs)",
+  "fr": "Servo d’inclinaison, personnalisé : impulsion à l’autre extrémité (µs)",
+  "it": "Servo d’inclinazione, personalizzato: impulso all’altra estremità (µs)",
+  "rm": "Servo da pender, agen: pulsaziun a la fin da l’autra vart (µs)"
+ },
+ "Neige-Servo, eigener: Puls am einen Ende (µs)": {
+  "en": "Tilt servo, own: pulse at one end (µs)",
+  "fr": "Servo d’inclinaison, personnalisé : impulsion à une extrémité (µs)",
+  "it": "Servo d’inclinazione, personalizzato: impulso a un’estremità (µs)",
+  "rm": "Servo da pender, agen: pulsaziun a la fin d’ina vart (µs)"
+ },
+ "Neige-Servo: Typ": {
+  "en": "Tilt servo: type",
+  "fr": "Servo d’inclinaison : type",
+  "it": "Servo d’inclinazione: tipo",
+  "rm": "Servo da pender: tip"
+ },
  "Neigen": {
   "en": "Tilt",
   "fr": "Incliner",
@@ -39861,6 +39939,12 @@
   "it": "Solo per il proprietario – non in modalità bambini.",
   "rm": "Mo per il possessur – betg en il modus d’uffants."
  },
+ "Nur für den Typ «eigener»: die Werte aus dem Datenblatt des Servos (Drehbereich, Puls an beiden Enden). Ein Bereich unter 100 µs gilt nicht – dann gelten 1000–2000 µs.": {
+  "en": "Only for the type «own»: the values from the data sheet of the servo (turning range, pulse at both ends). A range smaller than 100 µs is not accepted - then 1000–2000 µs is used.",
+  "fr": "Seulement pour le type « personnalisé » : les valeurs de la fiche technique du servo (plage, impulsion aux deux extrémités). Une plage de moins de 100 µs n’est pas acceptée – alors 1000–2000 µs s’appliquent.",
+  "it": "Solo per il tipo «personalizzato»: i valori della scheda tecnica del servo (campo, impulso alle due estremità). Un intervallo inferiore a 100 µs non vale – allora valgono 1000–2000 µs.",
+  "rm": "Mo per il tip «agen»: las valurs dal fegl da datas dal servo (champ da rotaziun, pulsaziun a omaduas fins). In interval sut 100 µs na vala betg – lura valan 1000–2000 µs."
+ },
  "Nur für die Flugkamera. Das Tempo der Figur: Leiste oben «Rennen» oder Reiter «Schalter» → «Rennen beim Erkunden».": {
   "en": "Only for the fly camera. The speed of the figure: bar at the top «Run» or tab «Switches» → «Running while exploring».",
   "fr": "Uniquement pour la caméra volante. La vitesse du personnage : barre en haut «Course» ou onglet «Commandes» → «Courir en exploration».",
@@ -39998,6 +40082,12 @@
   "fr": "seulement par temps sec",
   "it": "solo quando è asciutto",
   "rm": "mo cura ch’igl è sitg"
+ },
+ "Nur Windows, braucht Internet. Windows warnt beim ersten Start («Unbekannter Herausgeber», SmartScreen): «Weitere Informationen» → «Trotzdem ausführen». Der Simulator speichert das Programm nicht – der Link führt immer zur neuesten Version auf GitHub.": {
+  "en": "Windows only, needs internet. Windows warns the first time («Unknown publisher», SmartScreen): «More info» → «Run anyway». The simulator does not store the program – the link always leads to the newest version on GitHub.",
+  "fr": "Windows uniquement, nécessite Internet. Windows avertit au premier lancement («Éditeur inconnu», SmartScreen) : «Informations complémentaires» → «Exécuter quand même». Le simulateur n'enregistre pas le programme – le lien mène toujours à la dernière version sur GitHub.",
+  "it": "Solo Windows, serve Internet. Al primo avvio Windows avvisa («Autore sconosciuto», SmartScreen): «Ulteriori informazioni» → «Esegui comunque». Il simulatore non salva il programma – il link porta sempre all'ultima versione su GitHub.",
+  "rm": "Mo Windows, basegna internet. Windows avertescha a l'emprima aviada («Unbekannter Herausgeber», SmartScreen): «Weitere Informationen» → «Trotzdem ausführen». Il simulatur na memorisescha betg il program – la colliaziun maina adina a la versiun la pli nova sin GitHub."
  },
  "nur Wohnwagen": {
   "en": "only caravan",
@@ -42744,6 +42834,12 @@
   "it": "Cercare la release «ki-daten»",
   "rm": "Tschertgar la release «ki-daten»"
  },
+ "Release-Seite von DruckStudio geöffnet.": {
+  "en": "DruckStudio release page opened.",
+  "fr": "Page des versions de DruckStudio ouverte.",
+  "it": "Pagina delle versioni di DruckStudio aperta.",
+  "rm": "Pagina da las versiuns da DruckStudio averta."
+ },
  "Rennen (halten)": {
   "en": "Run (hold)",
   "fr": "Courir (maintenir)",
@@ -45056,6 +45152,30 @@
   "rm": "Servo da sguazzar (pan): + = a dretga",
   "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
  },
+ "Schwenk-Servo, eigener: Drehbereich (Grad)": {
+  "en": "Pan servo, own: turning range (degrees)",
+  "fr": "Servo panoramique, personnalisé : plage de rotation (degrés)",
+  "it": "Servo panoramica, personalizzato: campo di rotazione (gradi)",
+  "rm": "Servo da sviar, agen: champ da rotaziun (grads)"
+ },
+ "Schwenk-Servo, eigener: Puls am anderen Ende (µs)": {
+  "en": "Pan servo, own: pulse at the other end (µs)",
+  "fr": "Servo panoramique, personnalisé : impulsion à l’autre extrémité (µs)",
+  "it": "Servo panoramica, personalizzato: impulso all’altra estremità (µs)",
+  "rm": "Servo da sviar, agen: pulsaziun a la fin da l’autra vart (µs)"
+ },
+ "Schwenk-Servo, eigener: Puls am einen Ende (µs)": {
+  "en": "Pan servo, own: pulse at one end (µs)",
+  "fr": "Servo panoramique, personnalisé : impulsion à une extrémité (µs)",
+  "it": "Servo panoramica, personalizzato: impulso a un’estremità (µs)",
+  "rm": "Servo da sviar, agen: pulsaziun a la fin d’ina vart (µs)"
+ },
+ "Schwenk-Servo: Typ": {
+  "en": "Pan servo: type",
+  "fr": "Servo panoramique : type",
+  "it": "Servo panoramica: tipo",
+  "rm": "Servo da sviar: tip"
+ },
  "Schwenken": {
   "en": "Sweep",
   "fr": "Balayer",
@@ -45861,6 +45981,18 @@
   "fr": "Vitesse des servos",
   "it": "Velocità dei servo",
   "rm": "Sveltezza dals servos"
+ },
+ "Servo-Typ": {
+  "en": "Servo type",
+  "fr": "Type de servo",
+  "it": "Tipo di servo",
+  "rm": "Tip da servo"
+ },
+ "Servo-Typ «%s» (Einstellungen) – mit MoveEye verbunden gilt dessen Servo": {
+  "en": "Servo type «%s» (settings) – with MoveEye connected its servo applies",
+  "fr": "Type de servo « %s » (réglages) – avec MoveEye connecté, son servo s’applique",
+  "it": "Tipo di servo «%s» (impostazioni) – con MoveEye connesso vale il suo servo",
+  "rm": "Tip da servo «%s» (parameters) – cun MoveEye collià vala ses servo"
  },
  "Servo-Weg": {
   "en": "Servo travel",
@@ -48805,6 +48937,12 @@
   "fr": "Recherche",
   "it": "Ricerca",
   "rm": "Tschertga"
+ },
+ "Suche die neueste Version auf GitHub …": {
+  "en": "Looking for the newest version on GitHub …",
+  "fr": "Recherche de la dernière version sur GitHub …",
+  "it": "Cerco l’ultima versione su GitHub …",
+  "rm": "Tschertg la versiun la pli nova sin GitHub …"
  },
  "Suche die neuste MoveEye-Version …": {
   "en": "Searching the newest MoveEye version …",
