@@ -15,7 +15,9 @@ Prüft der Reihe nach und hält beim ersten Fehler an (Exit 1, «NICHT pushen»)
   5. ohne --ohne-ci: CI-Lauf dieses Commits grün (Nr 13: der zusammengeführte Stand selbst, nicht seine Teile).
      Ist der Commit ein Signier-Commit (genau ein Elternteil, ändert nur SIGNIER_DATEIEN), zählt das CI seines
      Inhalts-Commits (Besitzer 09.12.2026: der Signier-Commit kann erst auf main getestet werden – nie ohne grünes CI des
-     Inhalts-Commits). Veröffentlicht wird nur über werkzeuge/release.py (prüft dort auch, dass das CI VOLL war).
+     Inhalts-Commits). Veröffentlicht wird nur über werkzeuge/release.py (prüft dort auch die Art des CI: MoveEye VOLL, nur
+     Sim / Gehäuse / Werkzeuge / Texte nach Thema - Besitzer 13.12.2026). Auf main läuft für den Signier-Commit nur
+     Grundprüfungen + Job «Signatur» (ci_auswahl.py erkennt ihn an derselben Dateiliste, SIGNIER_DATEIEN).
 Der Hook prüft nur Pushes auf main (refs/heads/main); andere Zweige gehen ohne Prüfung.
 """
 import os
