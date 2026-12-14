@@ -251,7 +251,9 @@ wait(lambda: not busy(), 20)
 ok(ns["claude_voice_start"]("device", "test")[0], "neue Sitzung")
 ok(wait(listening, 10), "hört zu")
 speak("Tschüss, Claude!")
-ok(wait(lambda: not CCV["on"], 15) and "Tschüss!" in said[-2:], "«Tschüss Claude» beendet die Sitzung: %s" % said[-1:])
+# MoveEye schaltet die Sitzung erst aus, schreibt ins Protokoll und sagt dann «Tschüss!» (Ende nach Stille ebenso): auf beides warten,
+# nicht nur auf «aus» - sonst liest der Test die Ansage zu früh (im CI unter Last 3× rot am 14.12.2026)
+ok(wait(lambda: not CCV["on"] and "Tschüss!" in said[-2:], 15), "«Tschüss Claude» beendet die Sitzung: %s" % said[-1:])
 n_req = len(cl.reqs)
 time.sleep(0.5)
 ok(len(cl.reqs) == n_req, "«Tschüss Claude» geht nicht an die Cloud")
@@ -259,7 +261,7 @@ ok(len(cl.reqs) == n_req, "«Tschüss Claude» geht nicht an die Cloud")
 _idle = ns["ccv_idle"]
 ns["ccv_idle"] = lambda: 2
 ok(ns["claude_voice_start"]("device", "test")[0], "Sitzung für die Stille")
-ok(wait(lambda: not CCV["on"], 20) and "Claude hört nicht mehr zu." in said[-2:], "Ende nach Stille (Ansage «Claude hört nicht mehr zu.»)")
+ok(wait(lambda: not CCV["on"] and "Claude hört nicht mehr zu." in said[-2:], 20), "Ende nach Stille (Ansage «Claude hört nicht mehr zu.»)")
 ns["ccv_idle"] = _idle
 # ---- no microphone / no speech recognition / no cloud
 ns["blinki_stt_engine"] = lambda: ("", "")

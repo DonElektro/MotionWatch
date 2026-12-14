@@ -382,17 +382,58 @@ def teil_b(datei, pk_data, web, bilder):
             t = pg.inner_text("#op-trinkwasser")
             ok("Trinkwasser" in t and "Herunterladen" in t and "MB" in t and pg.locator("#op-install-draussen").count() == 1, "/karte: Knöpfe «Herunterladen (… MB)» für beide Pakete")
             pg.locator("#op-trinkwasser").scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(bilder, "osm_laden_390.png"))
+            def ruhig(sel, ms=10000):
+                """warten, bis der Knopf 0,6 s still steht (nach dem Neuladen bauen Karte und Kästen die Seite noch um)"""
+                pg.locator(sel).scroll_into_view_if_needed()
+                t_, b0, seit = time.time() + ms / 1000.0, None, time.time()
+                while time.time() < t_:
+                    bb = pg.locator(sel).bounding_box()
+                    if bb != b0:
+                        b0, seit = bb, time.time()
+                    elif bb and time.time() - seit >= 0.6:
+                        return
+                    pg.wait_for_timeout(100)
+
+            def rueckfrage(sel):
+                try:
+                    pg.wait_for_function("s => { const b = document.querySelector(s); return !!(b && b.dataset.sure); }", arg=sel, timeout=5000)
+                except Exception:
+                    pass
+                t = pg.inner_text(sel) if pg.locator(sel).count() else ""
+                return "jetzt laden" in t and "feste Prüfsumme" in t
+
+            def post_install(r, pk):
+                return r.method == "POST" and "/api/karte/osm" in r.url and ('"%s"' % pk) in (r.post_data or "") and '"install"' in (r.post_data or "")
             for pk in ("trinkwasser", "draussen"):
-                pg.tap("#op-install-" + pk); pg.wait_for_timeout(200)
-                ok("jetzt laden" in pg.inner_text("#op-install-" + pk) and "feste Prüfsumme" in pg.inner_text("#op-install-" + pk), f"{pk}: erster Tipp = Rückfrage")
-                pg.tap("#op-install-" + pk)
+                sel = "#op-install-" + pk
+                ruhig(sel); pg.tap(sel)
+                ok(rueckfrage(sel), f"{pk}: erster Tipp = Rückfrage")
+                # der zweite Tipp muss als Anfrage «install» ankommen: unter Last ging er im CI verloren (Kasten blieb bei der
+                # Rückfrage, keine Anfrage am Server; 2× rot, z. B. Lauf 49180686503). Erst warten, bis der Knopf still steht; kommt
+                # trotzdem keine Anfrage und steht die Rückfrage noch, nochmals tippen (wie ein Mensch) - gemeldet als Hinweis
+                gesendet = False
+                for versuch in range(2):
+                    ruhig(sel)
+                    try:
+                        with pg.expect_request(lambda r, pk=pk: post_install(r, pk), timeout=10000):
+                            pg.tap(sel, timeout=10000)
+                        gesendet = True
+                        break
+                    except Exception as e:
+                        if versuch == 0 and pg.locator(sel).count() and rueckfrage(sel):
+                            print(f"  Hinweis: {pk}: zweiter Tipp kam nicht an ({str(e).splitlines()[0][:80]}) - nochmals getippt", flush=True)
+                            continue
+                        break
                 st_ = {}
                 for _i in range(120):
                     st_ = req("/api/karte/osm")[1].get("pakete", {}).get(pk, {})
                     if st_.get("on"):
                         break
                     time.sleep(0.5)
-                ok(st_.get("on"), f"{pk}: über den Knopf geladen (Grösse + sha256 geprüft)")
+                kasten = "#op-" + pk + " .op-inst"
+                ok(st_.get("on"), f"{pk}: über den Knopf geladen (Grösse + sha256 geprüft)"
+                   + ("" if st_.get("on") else " - Anfrage %s, Zustand %s, Kasten «%s»" % ("gesendet" if gesendet else "NICHT gesendet", json.dumps(st_.get("dl")),
+                                                                                         (pg.inner_text(kasten) if pg.locator(kasten).count() else "-")[:200])))
                 # the box reloads the page once it sees the package «on» (poll every 1.2 s): wait for THAT state, not a fixed
                 # time - under load the reload came only after the next tap and swallowed it (CI 09.12.2026, daten-2)
                 try:
