@@ -6,12 +6,21 @@ MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein B
     der Administrator stellt den Standard um (Werkzeuge → Produktseite für Gäste, /api/info_versionen) – dann zeigt /info/ v1.
   * Bilder: die Beispiele von v2 sind die neuen Bilder (andere als in v1); ein eigenes Foto für v2 erscheint nur auf v2
     (/info/bild2/…), nie auf v1; «Zurück zum Beispiel».
-  * Abstimmung: /info/vote ohne Anmeldung (v1 / v2 + Kommentar), falsche Wahl → 400, ab der 4. Stimme pro Gerät → 429; gespeichert
+  * Abstimmung: /info/vote ohne Anmeldung (v1 / v2 + Kommentar), falsche Wahl → 400, eine Stimme pro Gerät (4.86.1: zweite → 429, ändern mit «t»); gespeichert
     nur Zeit, Wahl, Kommentar (keine IP); Ergebnis nur für den Administrator (Gast «Nur ansehen» → 403, ohne Anmeldung → 401),
     die Gästeseite zeigt nie einen Kommentar; 🗑 löscht nur den Kommentar (die Stimme zählt weiter), «alle löschen».
   * --browser (Playwright, Handy 390 × 844 und PC 1280 × 900): v2 ohne JS-Fehler und ohne waagrechte Bildlaufleiste, «✕» da,
     5 Sprachen (Überschriften, Fenster «Technik», «Alle Funktionen», kein deutscher Text übrig), Umschalter v2 → v1 → v2,
     Abstimmung zugeklappt → aufklappen → abstimmen (bleibt offen), die Karte in Werkzeuge zeigt Zähler und Kommentar. --bilder ORDNER: Bildschirmfotos als JPG.
+  * 4.85.1 Titelbild (Besitzer 13.12.2026: «da war am Anfang noch ein Bild, wo ich drauf tippen konnte. Wo ist das?»): der Hero
+    «Hier wacht MoveEye.» ist sichtbar (Höhe > 200 px, Bild > 200 px, h1 sichtbar) – direkt /info/ und in der Hülle (Mehr → «Infoseite
+    für Gäste», Rahmen ?fenster=1, 639zzzzx blendet sonst jeden <header> aus); Antippen geht (Mond 5× → Nordlicht, lang drücken auf
+    die Kamera → Nachtsicht / IR); v1 in der Hülle behält ihre Leiste (Sprachen, header.bar).
+  * 4.85.1 Breite (Besitzer 13.12.2026, iPad: «Ich möchte, dass du den Platz auf der Seite hier auch ausnutzt»): iPad quer 1180 × 820,
+    hoch 820 × 1180 und PC 1280 × 900 – Kartenreihen ohne seitliches Scrollen, alle Karten ganz sichtbar, Inhalt ≥ 80 % der Breite;
+    Handy 390 bleibt wie bisher (Reihen zum Wischen).
+  * 4.85.1 Almanach in der Hülle (Besitzer 13.12.2026 «Ja»): Mehr → Almanach im Rahmen – die eigene Leiste bleibt (Suche, ☰, A+, ◐, 🔊),
+    ohne eigenes ✕ und ohne «‹ Mehr» (die Hülle hat ihr ×); in einem Kapitel ist «‹ Zurück» da.
 
   python3 werkzeuge/gaesteseite_v2_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
@@ -64,6 +73,57 @@ def foto_jpeg(w=1600, h=900):
     return b.getvalue()
 
 
+def hero_pruefen(pg, f, wo):
+    """the title picture of v2 (header.hero) in page / frame f: visible, big, h1 visible, tapping works (moon, IR)"""
+    d = f.evaluate("""() => { const h = document.querySelector('header.hero'); if (!h) return null;
+        const c = document.getElementById('sky'), t = h.querySelector('h1'), cs = getComputedStyle(h);
+        return {h: h.getBoundingClientRect().height, sky: c ? c.getBoundingClientRect().height : 0, disp: cs.display,
+                h1: !!t && t.checkVisibility() && t.getBoundingClientRect().height > 20, txt: t ? t.textContent.trim() : ''}; }""")
+    ok(bool(d) and d["disp"] != "none" and d["h"] > 200 and d["sky"] > 200 and d["h1"] and "MoveEye" in d["txt"],
+       "%s: Titelbild «Hier wacht MoveEye.» sichtbar %s" % (wo, d))
+    if not d or d["h"] <= 200:
+        return
+    f.locator("header.hero").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+    bx = f.locator("#sky").bounding_box()
+    W, H = bx["width"], bx["height"]
+    for _ in range(5):                                        # the moon (W * .8, H * .15; phone .9 / .07) 5×: northern lights (4.86.1: no hints in between)
+        mx, my = (.9, .07) if W < 600 else (.8, .15)          # 4.86.1: on the phone the moon sits top right
+        pg.mouse.click(bx["x"] + W * mx, bx["y"] + H * my); pg.wait_for_timeout(200)
+    e1 = f.locator("#egg").inner_text()
+    ok("🌌" in e1 and "gone" in (f.locator("#tipH").get_attribute("class") or ""), "%s: Antippen – Mond 5× «%s», Tipp-Hinweis weg" % (wo, e1))
+    pg.mouse.move(bx["x"] + W * .55, bx["y"] + H * .86 - 30); pg.mouse.down(); pg.wait_for_timeout(900); pg.mouse.up(); pg.wait_for_timeout(300)
+    ok(f.evaluate("document.querySelector('header.hero').classList.contains('ir')"), "%s: lang drücken auf die Kamera → Nachtsicht (IR)" % wo)
+
+
+BREITE_JS = """() => { const W = document.documentElement.clientWidth;
+  const rails = [...document.querySelectorAll('.rail')].map(r => { const rr = r.getBoundingClientRect(), t = [...r.querySelectorAll('.tile')];
+    return {n: t.length, scroll: r.scrollWidth > r.clientWidth + 1,
+            out: t.filter(x => { const b = x.getBoundingClientRect(); return b.width < 40 || b.left < rr.left - 1 || b.right > rr.right + 1; }).length}; });
+  const ws = [...document.querySelectorAll('main .wrap')].map(w => w.getBoundingClientRect().width);
+  return {W, page: document.documentElement.scrollWidth > innerWidth + 1, anteil: Math.max(...ws) / W, rails}; }"""
+
+
+def breite_pruefen(b, base, out):
+    """4.85.1: wide screens use the width (cards as a grid), the phone keeps its rows to swipe"""
+    for dev, vp, mob in (("handy", (390, 844), True), ("ipad_quer", (1180, 820), True), ("ipad_hoch", (820, 1180), True), ("pc", (1280, 900), False)):
+        ctx = b.new_context(viewport={"width": vp[0], "height": vp[1]}, device_scale_factor=1, is_mobile=mob, has_touch=mob, locale="de-CH")
+        pg = ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base + "/info/"); pg.wait_for_selector("#lng2"); pg.wait_for_timeout(800)
+        d = pg.evaluate(BREITE_JS)
+        ok(len(d["rails"]) >= 4 and not d["page"], "%s: Breite – %d Kartenreihen, keine waagrechte Bildlaufleiste" % (dev, len(d["rails"])))
+        if dev == "handy":
+            ok(any(r["scroll"] for r in d["rails"]), "handy: Kartenreihen zum Wischen wie bisher")
+        else:
+            ok(d["anteil"] >= .8, "%s: Inhalt nutzt %d %% der Breite (≥ 80 %%)" % (dev, d["anteil"] * 100))
+            ok(not any(r["scroll"] or r["out"] for r in d["rails"]), "%s: Kartenreihen ohne seitliches Scrollen, alle Karten sichtbar %s" % (dev, d["rails"]))
+        if out:
+            pg.locator(".rail").first.scroll_into_view_if_needed(); pg.evaluate("scrollBy(0, -140)"); pg.wait_for_timeout(700)
+            pg.screenshot(path=os.path.join(out, "v2_%s_karten.jpg" % dev), type="jpeg", quality=72)
+        ok(not errs, "%s: Breite – keine JS-Fehler %s" % (dev, errs[:3]))
+        ctx.close()
+
+
 def browser(base, out, req):
     from playwright.sync_api import sync_playwright
     if out:
@@ -88,6 +148,8 @@ def browser(base, out, req):
             src2 = pg.evaluate("document.getElementById('img-day').currentSrc.slice(0, 200)")
             ok(src2.startswith("data:image/"), "%s: v2 zeigt die eingebetteten neuen Bilder" % dev)
             shot(pg, "v2_%s_de_oben" % dev)
+            hero_pruefen(pg, pg, "%s direkt /info/" % dev)
+            pg.reload(); pg.wait_for_selector("#lng2"); pg.wait_for_timeout(800)   # the hints of the taps («📷 …») would stay in German
             for L in LANGS:
                 pg.select_option("#lng2", L); pg.wait_for_timeout(250)
                 h2 = pg.locator("#was h2").inner_text().strip()
@@ -132,7 +194,8 @@ def browser(base, out, req):
             shot(pg, "v1_%s_abstimmung" % dev)
             pg.locator("#gv-ta").click(); pg.wait_for_load_state(); pg.wait_for_timeout(800)
             ok("v=2" in pg.url and pg.locator("#lng2").count() == 1, "%s: Umschalter → zurück zu v2" % dev)
-            ok(pg.locator('.more a[href="/info/?v=1#pakete"]').count() == 1, "%s: «Pakete, Preise und Anfrage» zeigt auf v1" % dev)
+            ok(pg.locator("#pakete").count() == 1 and pg.locator('a[href="/info/?v=1#kontakt"]').count() == 1 and pg.locator('a[href="#pakete"]').count() >= 1,
+               "%s: Pakete in v2 (4.86.1), «Anfrage senden» öffnet das Formular in v1" % dev)
             pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
             ok(pg.locator("#gv-bd").is_hidden() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "false"
                and pg.locator("#gv-sw").is_visible() and pg.locator("#gv-h").is_visible(), "%s: v2 – Abstimmung ab Werk zugeklappt (nur Kopfzeile + Umschalt-Link)" % dev)
@@ -147,8 +210,60 @@ def browser(base, out, req):
                 pg.fill("#gv-c", "Browser-Kommentar v2 gefällt"); pg.locator("#gv-go").click(); pg.wait_for_timeout(800)
                 ok("Danke" in pg.locator("#gv-n").inner_text() and pg.locator("#gv-bd").is_visible(),
                    "%s: Abstimmung im Browser angekommen, Kasten bleibt offen (%s)" % (dev, pg.locator("#gv-n").inner_text()))
+                ok(pg.locator("#gv-go").inner_text().strip() == "Stimme ändern", "%s: danach «Stimme ändern» (eine Stimme pro Gerät)" % dev)
+                pg.locator('#gv .gv-b button[data-v="2"]').click(); pg.fill("#gv-c", "Browser-Kommentar v2 gefällt")
+                pg.locator("#gv-go").click(); pg.wait_for_timeout(800)
+                ok("geändert" in pg.locator("#gv-n").inner_text(), "%s: Stimme ändern – «%s» (keine zweite Stimme)" % (dev, pg.locator("#gv-n").inner_text()))
                 shot(pg, "v2_%s_abstimmung" % dev)
             ok(not errs, "%s: keine JS-Fehler %s" % (dev, errs[:3]))
+            ctx.close()
+        breite_pruefen(b, base, out)
+        # 4.85.1: in the window (Mehr → «Infoseite für Gäste», frame ?fenster=1) the title picture stays, v1 keeps its bar
+        for dev, vp in (("handy", {"width": 390, "height": 844}), ("pc", {"width": 1280, "height": 900})):
+            ctx = b.new_context(viewport=vp, device_scale_factor=1, is_mobile=dev == "handy", has_touch=dev == "handy", locale="de-CH",
+                                http_credentials={"username": "admin", "password": PW})
+            pg = ctx.new_page(); errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(base + "/more"); pg.wait_for_selector("#m-info"); pg.wait_for_timeout(1500)
+            pg.evaluate("document.querySelectorAll('#g2-ov,#g2-spot,#g2-bub').forEach(e => e.remove())")   # the guide of the first start
+            pg.locator("#m-info").scroll_into_view_if_needed(); pg.locator("#m-info").click(); pg.wait_for_timeout(2500)
+            fr = [x for x in pg.frames if "/info" in x.url and "fenster=1" in x.url]
+            ok(len(fr) == 1, "%s Hülle: «Infoseite für Gäste» öffnet im Rahmen (%s)" % (dev, [x.url for x in pg.frames]))
+            if fr:
+                f = fr[0]; f.wait_for_selector("#lng2"); pg.wait_for_timeout(500)
+                ok(f.evaluate("document.documentElement.classList.contains('mw-fenster')"), "%s Hülle: Rahmen vorbereitet (mw-fenster)" % dev)
+                shot(pg, "v2_%s_huelle_titelbild" % dev)
+                hero_pruefen(pg, f, "%s Hülle" % dev)
+                shot(pg, "v2_%s_huelle_ir" % dev)
+                ok(not f.locator("#gv-top").is_visible() if f.locator("#gv-top").count() else True, "%s Hülle: Leiste «Version 1 / 2» ausgeblendet" % dev)
+                f.locator("#gv").scroll_into_view_if_needed(); f.locator("#gv-sw").click(); pg.wait_for_timeout(2000)   # 4.86.1: in der Hülle ist die Leiste «Version 1 / 2» aus (Besitzer 13.12.2026) – Wechsel über die Abstimmung
+                f1 = [x for x in pg.frames if "/info" in x.url]
+                f1 = f1[0] if f1 else None
+                bar = f1.evaluate("(() => { const h = document.querySelector('header.bar'); return h ? h.getBoundingClientRect().height : 0; })()") if f1 else 0
+                ok(f1 is not None and "v=1" in f1.url and bar > 30 and f1.locator('.langs button[data-lang="fr"]').is_visible(),
+                   "%s Hülle: v1 behält ihre Leiste mit den Sprachen (%s px)" % (dev, bar))
+                if f1:
+                    f1.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(300); shot(pg, "v1_%s_huelle_leiste" % dev)
+            # the almanac in the window: its own bar stays, without its ✕ / «‹ Mehr»
+            pg.goto(base + "/more"); pg.wait_for_selector('a.mi[href="/almanach"]'); pg.wait_for_timeout(1200)
+            pg.evaluate("document.querySelectorAll('#g2-ov,#g2-spot,#g2-bub').forEach(e => e.remove())")
+            pg.locator('a.mi[href="/almanach"]').scroll_into_view_if_needed(); pg.locator('a.mi[href="/almanach"]').click(); pg.wait_for_timeout(2500)
+            fa = [x for x in pg.frames if "/almanach" in x.url and "fenster=1" in x.url]
+            ok(len(fa) == 1, "%s Hülle: Almanach öffnet im Rahmen" % dev)
+            if fa:
+                fa = fa[0]; fa.wait_for_selector(".chp"); pg.wait_for_timeout(400)
+                vis = {k: fa.locator(k).is_visible() for k in ("header", "#q", "#b-home", "#b-big", "#b-theme", "#b-read", "#b-x", "#b-back")}
+                ok(fa.evaluate("document.documentElement.classList.contains('mw-fenster')") and all(vis[k] for k in ("header", "#q", "#b-home", "#b-big", "#b-theme", "#b-read"))
+                   and not vis["#b-x"] and not vis["#b-back"], "%s Hülle: Almanach-Leiste da (Suche, ☰, A+, ◐, 🔊), ohne eigenes ✕ / «‹ Mehr» %s" % (dev, vis))
+                shot(pg, "almanach_%s_huelle" % dev)
+                fa.locator(".chp").first.click(); pg.wait_for_timeout(600)
+                ok(fa.locator("#b-back").is_visible() and "Zurück" in fa.locator("#b-back").inner_text() and not fa.locator("#b-x").is_visible(),
+                   "%s Hülle: im Kapitel «‹ Zurück» da, ✕ weiter nur von der Hülle" % dev)
+                fa.locator("#b-back").click(); pg.wait_for_timeout(500)
+                ok(fa.locator(".chp").count() > 0 and not fa.locator("#b-back").is_visible(), "%s Hülle: «‹ Zurück» führt zum Inhalt, «‹ Mehr» bleibt weg" % dev)
+                big = pg.locator(".fx-win button.sec").last
+                ok(big.is_visible(), "%s Hülle: das × der Hülle ist da" % dev)
+            ok(not errs, "%s Hülle: keine JS-Fehler %s" % (dev, errs[:3]))
             ctx.close()
         # the admin card (Werkzeuge → Produktseite für Gäste)
         ctx = b.new_context(viewport={"width": 390, "height": 844}, http_credentials={"username": "admin", "password": PW})
@@ -242,17 +357,21 @@ def main():
             ok(s.get("counts", {}).get("2") == 1 and s["comments"][0]["c"] == "Browser-Kommentar v2 gefällt", "Stimme aus dem Browser beim Administrator")
         nb = 1 if a.browser else 0
         # vote
-        r = [req("/info/vote", json.dumps({"v": 2, "c": "Neue Seite ist <b>schöner</b>"}).encode(), auth=False)[0],
-             req("/info/vote", json.dumps({"v": 1, "c": ""}).encode(), auth=False)[0],
-             req("/info/vote", json.dumps({"v": 5}).encode(), auth=False)[0]]
-        ok(r == [200, 200, 400], "Abstimmen ohne Anmeldung, falsche Wahl → 400 (%s)" % r)
+        if nb:                                                # 4.86.1: one vote per device - the browser has voted (same IP)
+            t0 = (js(req("/api/info_versionen")).get("comments") or [{}])[0].get("t")
+        else:
+            r0 = req("/info/vote", json.dumps({"v": 1, "c": ""}).encode(), auth=False)
+            t0 = js(r0).get("t")
+            ok(r0[0] == 200 and t0, "Abstimmen ohne Anmeldung (Antwort mit «t» zum Ändern)")
+        r = [req("/info/vote", json.dumps({"v": 2}).encode(), auth=False)[0], req("/info/vote", json.dumps({"v": 5}).encode(), auth=False)[0]]
+        ok(r == [429, 400], "eine Stimme pro Gerät: zweite neue Stimme → 429, falsche Wahl → 400 (%s)" % r)
+        rc = req("/info/vote", json.dumps({"v": 2, "c": "Neue Seite ist <b>schöner</b>", "t": t0}).encode(), auth=False)
+        ok(rc[0] == 200 and js(rc).get("changed") and js(rc).get("t") == t0, "die eigene Stimme ändern (mit «t»): dieselbe Stimme, neue Wahl")
         raw = open(os.path.join(cfg, "gaesteseite", "stimmen.json"), encoding="utf-8").read()
         ok("127.0.0.1" not in raw and '"ip"' not in raw and "<b>" not in raw and all(set(x) == {"t", "v", "c"} for x in json.loads(raw)),
            "gespeichert nur Zeit, Wahl, Kommentar (keine IP, kein HTML)")
-        rr = [req("/info/vote", json.dumps({"v": 2}).encode(), auth=False)[0] for _ in range(2 - nb)]
-        ok(rr == [200] * (1 - nb) + [429], "4. Stimme vom selben Gerät in der Stunde → 429 (%s)" % rr)
         s = js(req("/api/info_versionen"))
-        ok(s.get("counts") == {"1": 1, "2": 2} and [x["c"] for x in s.get("comments", [])][0] == "Neue Seite ist bschöner/b", "Administrator sieht Zähler und Kommentar")
+        ok(s.get("counts") == {"1": 0, "2": 1} and s.get("total") == 1 and [x["c"] for x in s.get("comments", [])][0] == "Neue Seite ist bschöner/b", "Administrator sieht Zähler und Kommentar")
         ok(req("/api/info_versionen", user="gast", pw="gast-pw-123")[0] == 403 and req("/api/info_versionen", auth=False)[0] == 401, "Gast «Nur ansehen» 403, ohne Anmeldung 401")
         ok(req("/api/info_versionen", json.dumps({"action": "clear"}).encode(), user="gast", pw="gast-pw-123")[0] == 403, "Gast kann nicht löschen")
         ok("schöner" not in req("/info/", auth=False)[2].decode() and "schöner" not in req("/info/?v=1", auth=False)[2].decode(), "Gästeseiten zeigen keinen Kommentar")

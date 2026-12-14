@@ -3,8 +3,8 @@
 #@ Einstieg: ALMANAC (Kapitel -> Artikel), ALM_PAGE (/almanach, Route in 550, auch für Gäste), almanac_tip() (Tipp des Abends), alm_notfall_seite()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/almanach_test.py
-#@ Entscheide: –
+#@ Tests: werkzeuge/almanach_test.py, werkzeuge/gaesteseite_v2_test.py
+#@ Entscheide: in der Hülle von «Mehr» bleibt die eigene Leiste sichtbar, ohne eigenes ✕ / «‹ Mehr» (Besitzer 13.12.2026)
 # ---- Überlebens-Almanach (2.95.54): tips and tricks for camping in Switzerland, to look up or to read in the evening;
 # offline on the device (/almanach/, also for guests in the same Wi-Fi), «Tipp des Abends» on the TV view. ----
 # Überlebens-Almanach für MoveEye: Kapitel -> Artikel. Text: Absätze mit Leerzeile, Listenpunkte mit "- ".
@@ -306,6 +306,9 @@ figure svg{display:block;width:100%;height:auto}figcaption{font:15px/1.4 system-
 figcaption{color:var(--txt)}figcaption b{color:var(--acc)}
 #b-x{min-height:44px;min-width:44px}#x-tip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:11;background:var(--panel);color:var(--txt);border:1px solid var(--acc);border-radius:12px;padding:10px 12px;font:600 15px system-ui,sans-serif}#x-tip[hidden]{display:none}
 #b-back{min-height:44px;min-width:44px;font-weight:600;color:var(--acc);white-space:nowrap;padding:8px 12px}#b-back[hidden]{display:none}
+/* 4.85.1 (Besitzer 13.12.2026 «Ja»): in der Hülle von «Mehr» (Rahmen, html.mw-fenster, 639zzzzx) bleibt die Leiste (Suche, ☰, A+, ◐, 🔊);
+   nur das eigene ✕ und «‹ Mehr» fallen weg - die Hülle hat ihr × (in einem Kapitel bleibt «‹ Zurück») */
+html.mw-fenster #b-x,html.mw-fenster #b-back.mehr{display:none!important}
 figure.zoom::before{content:"✕ " attr(data-zu);position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:10;font:600 15px system-ui,sans-serif;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt)}
 figure.zoom{position:fixed;inset:0;z-index:9;border-radius:0;overflow:auto;cursor:zoom-out;display:flex;flex-direction:column;justify-content:center;background:var(--panel)}
 svg .s,svg .a,svg .t{fill:none;stroke-linecap:round;stroke-linejoin:round}svg .s{stroke:var(--txt);stroke-width:2.2}svg .a{stroke:var(--acc);stroke-width:2.2}
@@ -317,7 +320,7 @@ svg .ka{fill:var(--acc);stroke:var(--txt);stroke-width:1.4;stroke-linejoin:round
 svg .kb{fill:var(--txt)}svg .kt{fill:var(--txt);font-size:10px}svg .kl{stroke:var(--mut);stroke-width:1;fill:none}
 @media print{header,.nav,#b-sos,#b-sosx,#b-copy,#mw-exit,#x-tip{display:none!important}body{background:#fff!important;color:#000!important;--bg:#fff;--panel:#fff;--line:#ddd;--txt:#000;--mut:#444;--acc:#777}figure{break-inside:avoid;cursor:auto}.figs{grid-template-columns:1fr 1fr}main{max-width:none}svg .k1{stroke:#888}}
 </style></head><body>
-<header><button id="b-back" hidden>‹ Zurück</button><h1>📖 Überlebens-Almanach</h1><input id="q" type="search" placeholder="Suchen …" style="flex:1 1 140px">
+<header data-fx-keep><button id="b-back" hidden>‹ Zurück</button><h1>📖 Überlebens-Almanach</h1><input id="q" type="search" placeholder="Suchen …" style="flex:1 1 140px">
 <button id="b-home" title="Inhalt">☰</button><button id="b-big" title="Grosse Schrift">A+</button><button id="b-theme" title="Hell / Dunkel / Rotlicht (wie überall in MoveEye)">◐</button><button id="b-read" title="Vorlesen">🔊</button><button id="b-x" title="Almanach schliessen" aria-label="Almanach schliessen">✕</button></header>
 <div id="x-tip" hidden></div>
 <main id="m"></main>
@@ -448,7 +451,7 @@ window.__mwExit = true;
 let sicht = "h", stumm = false;
 function hash(h) { if (location.hash.replace(/^#/, "") !== h) { stumm = true; location.hash = h; setTimeout(() => { stumm = false; }, 0); } }
 function back() { const b = $("b-back"); b.hidden = sicht === "h" && !PLUS.heim;
-  b.textContent = "‹ " + (sicht === "h" ? (PLUS.t_mehr || "Mehr") : (PLUS.t_zurueck || "Zurück")); }
+  b.textContent = "‹ " + (sicht === "h" ? (PLUS.t_mehr || "Mehr") : (PLUS.t_zurueck || "Zurück")); b.classList.toggle("mehr", sicht === "h"); }
 $("b-back").onclick = () => { const z = document.querySelector("figure.zoom"); if (z) { z.classList.remove("zoom"); return; }
   if (sicht === "a" && all[window.cur]) chap(all[window.cur].ci); else if (sicht === "c" || sicht === "s") { $("q").value = ""; home(""); }
   else if (PLUS.heim) location.href = PLUS.heim; };

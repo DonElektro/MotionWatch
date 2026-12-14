@@ -1,12 +1,12 @@
 #@ MoveEye – Teil 639zzzzx: Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: fenster, programm
-#@ Einstieg: _pf_uf() (PAGE_FILTERS), uf_tx(), uf_help()
+#@ Einstieg: _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf_help()
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/claude_vollbild_zurueck_test.py, werkzeuge/claude_vorschau_test.py, werkzeuge/fenster_test.py, werkzeuge/ki_test.py,
-#@    werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, _uf_selftest
+#@    werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/gaesteseite_v2_test.py, _uf_selftest
 #@ Entscheide: Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026);
-#@    eine Hülle für jedes Untermenü (09.12.2026)
+#@    eine Hülle für jedes Untermenü (09.12.2026); Gästeseite im Rahmen mit Titelbild (13.12.2026)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (15.11.2026):
 #   - 09.12.2026 (Besitzer, «alle Untermenüs wie Radio»): EINE Hülle für jedes Untermenü - Symbol + Titel oben links, rundes ✕
@@ -271,7 +271,7 @@ UF_JS = r"""<script>
     return {body, close: () => h.close(), retitle: h.retitle};
   }
   // ---- 2. a page of «Mehr» in the window: a frame -------------------------------------------------------------------------
-  const FRAME_CSS = ".fx-lvh{display:none!important}header,#mwbar,.mwb-grip,#g2-ov,#g2-spot,#g2-bub,#ra-frame,.fx-hide{display:none!important}body{padding-top:0!important}main{margin-top:0!important;padding-top:10px!important}";
+  const FRAME_CSS = ".fx-lvh{display:none!important}header:not([data-fx-keep]),#mwbar,.mwb-grip,#g2-ov,#g2-spot,#g2-bub,#ra-frame,.fx-hide{display:none!important}body{padding-top:0!important}main{margin-top:0!important;padding-top:10px!important}";
   const SKIP = /^\/(tv|k|g|p|x|na|l|game|spiele|api|static)\//;
   let fr = null, parked = null;                               // fr = {win, f, path, url, title}
   const clean = s => String(s || "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
@@ -575,11 +575,30 @@ def _pf_uf(out, active, page):
 PAGE_FILTERS.append(_pf_uf)
 
 
+# 4.85.1 (Besitzer 13.12.2026: «da war am Anfang noch ein Bild, wo ich drauf tippen konnte. Wo ist das?»): im Rahmen blendet
+# FRAME_CSS den MoveEye-Kopf (<header>) aus - die Gästeseite /info/ hat aber keinen MoveEye-Kopf, ihr <header> ist Inhalt
+# (v2: das Titelbild «Hier wacht MoveEye.» mit Tipp in die Nacht; v1: die eigene Leiste mit den Sprachen). Sie bekommt
+# data-fx-keep und bleibt im Rahmen ganz (INFO_FILTERS, Teil 620; Liste statt Hülle).
+def _if_fx_keep(h, ver):
+    """INFO_FILTERS (620): the <header> of the guest page is content, not the MoveEye head - keep it in the window (639zzzzx)"""
+    return re.sub(r"<header(?![^>]*\bdata-fx-keep)(?=[\s>])", "<header data-fx-keep", h)
+
+
+INFO_FILTERS.append(_if_fx_keep)
+
+
 def _uf_selftest():
     p = render_page("<html><head></head><body><header><h1>MoveEye</h1><!--NAV--></header><main></main></body></html>", "settings")
     assert p.count('id="fx-css"') == 1 and p.count("window.MWFX = {on") == 1 and "/*FXTX*/" not in p, "639zzzzx: window script missing / twice"
     assert "fx-css" not in render_page("<html><head></head><body><main></main></body></html>", "guest"), "639zzzzx: on a page without tabs"
     assert "mw-sheet" in WEB_UI_LOCAL, "639zzzzx: the style is per device"
+    assert "header:not([data-fx-keep])" in UF_JS and _if_fx_keep in INFO_FILTERS, "639zzzzx: the guest page keeps its <header>"
+    assert _if_fx_keep('<header class="hero"><h1>x</h1></header><header>', 2) == '<header data-fx-keep class="hero"><h1>x</h1></header><header data-fx-keep>', "639zzzzx: data-fx-keep"
+    assert _if_fx_keep("<header data-fx-keep>", 1) == "<header data-fx-keep>", "639zzzzx: data-fx-keep twice"
+    for _v in (1, 2):
+        _h = info_html(_v)
+        if "<header" in _h:
+            assert _h.count("<header") == _h.count("<header data-fx-keep"), "639zzzzx: guest page v%d without data-fx-keep" % _v
     for k, v in UF_TX.items():
         assert len(v) == 5 and all(v), "639zzzzx: text " + k
     for L in ("de", "en", "fr", "it", "rm"):

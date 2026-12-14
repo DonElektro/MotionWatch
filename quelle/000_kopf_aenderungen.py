@@ -656,8 +656,20 @@ Features
     share buttons). 3D simulator 3D-3.32: the mover stick sits next to the control panel instead of under it.
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
-  * 4.87.0: Servo-Typ pro Achse: MG90S / SG90 180° (Standard, wie bisher), FeeTech FT90M 280° (1000–2000 µs) oder eigener
-    (Drehbereich + Pulse) – Schwenken bis ±140° möglich
+  * 4.87.0: ⛅ Wetter (ab Werk aus, mit Hinweis beim Einschalten): Regenradar, Satellit, Wind animiert, Vorhersage-Grafik, 7 Tage
+    Verlauf, Warnungen Gewitter / Regen naht / Frost / Hitze (Sturm wie bisher); Kachel unter Mehr › Unterwegs
+  * 4.86.1: Gästeseite v2 neu (vom Besitzer abgenommen): 14 «Mehr erfahren»-Fenster mit Bild und Animation, «Ausprobieren» (3
+    Schritte, Tag und Nacht, So denkt die KI, Kopf steuern), «Mehr als ein Wächter», Pakete aufklappbar, Datenschutz am Schluss,
+    Eckdaten; 5 Sprachen; in der Hülle kein zweites ✕; eine Stimme pro Gerät (ändern möglich); FR/IT-Texte korrigiert
+  * 4.86.0: Bauen: «Spezialteile (provisorisch)» (Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm,
+    K1–K4, Platte «Zusatzteile» X2D) und «Platte zusammenstellen» (Teile anhaken → 3MF für den Bambu X2D, An DruckStudio
+    senden); Wärmebild-Kabel geklärt, Servos SG90 / FT90M in den Bau-Infos; Anleitungen Einrichtung + SSD in 5 Sprachen
+  * 4.85.1: Gästeseite v2: Titelbild wieder sichtbar (auch in der Hülle von «Mehr»; v1 behält dort ihre Leiste mit den
+    Sprachen); auf breiten Bildschirmen (iPad, PC) nutzt die Seite die Breite, Kartenreihen als Raster statt seitlich scrollen.
+    Almanach in der Hülle von «Mehr»: die eigene Leiste (Suche, ☰, A+, ◐, 🔊) ist wieder da, ohne doppeltes ✕
+  * 4.85.0: Bauen: Unterlagen verknüpft – Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen, ×)
+    mit Kasten «Offen»; Software «📘 Einrichtung Raspberry Pi»; Wartung «💾 SSD statt Speicherkarte»; Drucken «🔧 Nachrüsten
+    (provisorisch)»: Führung + Stopfen für den Taster PSW des X1206 (STL laden, Einbau; Gehäuse 6.3.5)
   * 4.84.0: Pi-System aktualisieren: Betriebssystem-Pakete des Pi (apt) prüfen und installieren, nur von Hand (Einstellungen ›
     System & Updates, nur Administrator), nur wenn Schutz aus, kein Alarm / keine Aufnahme, Akku über 30 % oder am Strom; Rechte
     über ein Hilfsskript (--allow-apt); wöchentliche Meldung «X Updates verfügbar»

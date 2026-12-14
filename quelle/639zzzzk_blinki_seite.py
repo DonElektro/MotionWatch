@@ -21,6 +21,7 @@ main{padding:16px 16px 120px;max-width:760px;margin:0 auto}
 .bkp-chip i{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none;font-style:normal}
 .bkp-chip.ok i{background:var(--grn)}.bkp-chip.held i{background:var(--yel)}.bkp-chip.no i{background:var(--red)}.bkp-chip.cloud i{background:var(--blu)}
 .bkp-modes{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px;scrollbar-width:none}.bkp-modes::-webkit-scrollbar{display:none}
+@media(min-width:700px){.bkp-modes{flex-wrap:wrap;overflow-x:visible}}   /* 4.86.1: Tablet - alle Arten sichtbar (Prüf-Skript) */
 .bkp-modes button{flex:none;min-height:42px;border-radius:999px;padding:0 14px;font:inherit;font-size:15px;white-space:nowrap}
 .bkp-modes button.sel{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
 .bkp-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;margin:0 0 12px}

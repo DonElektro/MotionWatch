@@ -23,8 +23,20 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.87.0: Servo-Typ pro Achse: MG90S / SG90 180° (Standard, wie bisher), FeeTech FT90M 280° (1000–2000 µs) oder eigener
-    (Drehbereich + Pulse) – Schwenken bis ±140° möglich
+  * 4.87.0: ⛅ Wetter (ab Werk aus, mit Hinweis beim Einschalten): Regenradar, Satellit, Wind animiert, Vorhersage-Grafik, 7 Tage
+    Verlauf, Warnungen Gewitter / Regen naht / Frost / Hitze (Sturm wie bisher); Kachel unter Mehr › Unterwegs
+  * 4.86.1: Gästeseite v2 neu (vom Besitzer abgenommen): 14 «Mehr erfahren»-Fenster mit Bild und Animation, «Ausprobieren» (3
+    Schritte, Tag und Nacht, So denkt die KI, Kopf steuern), «Mehr als ein Wächter», Pakete aufklappbar, Datenschutz am Schluss,
+    Eckdaten; 5 Sprachen; in der Hülle kein zweites ✕; eine Stimme pro Gerät (ändern möglich); FR/IT-Texte korrigiert
+  * 4.86.0: Bauen: «Spezialteile (provisorisch)» (Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm,
+    K1–K4, Platte «Zusatzteile» X2D) und «Platte zusammenstellen» (Teile anhaken → 3MF für den Bambu X2D, An DruckStudio
+    senden); Wärmebild-Kabel geklärt, Servos SG90 / FT90M in den Bau-Infos; Anleitungen Einrichtung + SSD in 5 Sprachen
+  * 4.85.1: Gästeseite v2: Titelbild wieder sichtbar (auch in der Hülle von «Mehr»; v1 behält dort ihre Leiste mit den
+    Sprachen); auf breiten Bildschirmen (iPad, PC) nutzt die Seite die Breite, Kartenreihen als Raster statt seitlich scrollen.
+    Almanach in der Hülle von «Mehr»: die eigene Leiste (Suche, ☰, A+, ◐, 🔊) ist wieder da, ohne doppeltes ✕
+  * 4.85.0: Bauen: Unterlagen verknüpft – Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen, ×)
+    mit Kasten «Offen»; Software «📘 Einrichtung Raspberry Pi»; Wartung «💾 SSD statt Speicherkarte»; Drucken «🔧 Nachrüsten
+    (provisorisch)»: Führung + Stopfen für den Taster PSW des X1206 (STL laden, Einbau; Gehäuse 6.3.5)
   * 4.84.0: Pi-System aktualisieren: Betriebssystem-Pakete des Pi (apt) prüfen und installieren, nur von Hand (Einstellungen ›
     System & Updates, nur Administrator), nur wenn Schutz aus, kein Alarm / keine Aufnahme, Akku über 30 % oder am Strom; Rechte
     über ein Hilfsskript (--allow-apt); wöchentliche Meldung «X Updates verfügbar»
@@ -66,18 +78,6 @@ Features
     entfernt, Einstellung wake_sleep entfernt (Hauptdatei kleiner)
   * 4.67.0: Werkstatt v6: Klebehalter K1–K4 (Gehäuse 6.3.0)
   * 4.66.3: Chat-Gesicht: Gesicht an / aus und Untertitel gelten jetzt pro Gerät
-  * 4.66.2: Pi-Aufträge: erledigte Aufträge blenden sich von selbst aus (Einsendung des Pi-Claude)
-  * 4.66.1: Werkstatt v6: neues 3D-Modell (Haube, Halter hinten) wird sofort geladen statt aus dem Browser-Speicher (Adresse mit
-    Prüfsumme)
-  * 4.66.0: Roboter-Chat (Besitzer 09.12.2026): keine eigene 🎙 mehr neben dem Gesicht (die der Leiste unten), «📝 Untertitel»
-    unter dem Kopf, die Sprechblase beginnt neben dem Kopf und läuft darunter über die ganze Breite bis zum Eingabefeld (Text
-    fliesst um den Kopf); unter 💰 die Prozentzahl, was vom Monatsbudget übrig ist (gelb / rot bei wenig, auch im Gesicht-Modus
-    im Fenster); Chat aus dem Vollbild zurück wieder im Fenster von «Mehr» mit Titel und rundem × (statt ohne ×); Unterseiten ab
-    Werk «Ganze Seite» (eigene Wahl bleibt); Selbstheilung / Simulator-Sperre starten auch bei langsamem Start (kein NameError);
-    Claude-Führer: Ring bleibt nach dem Umschalten auf «Experte»
-  * 4.65.0: Werkstatt Gehäuse v6: Transport-Haube (Teile 34 Haube, 35 Stopfen, 36 TPU-Streifen) und Halter «hinten» (Teil 37,
-    neuer Standard, «seitlich» 18 bleibt wählbar), beide noch nicht erprobt (Gehäuse 6.2.0); zwei Knöpfe «Haube» und
-    «Halterung» bei den Ansicht-Knöpfen – blenden die Haube und den Halter hinten ein oder aus, beim Öffnen beide aus.
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -289,7 +289,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_87_0.zip"
-ZD_SHA256 = "49df570e290b1dc97389322f973368ff83c945124d7fc67f0053766a2cc2a04e"
+ZD_SHA256 = "a607619703de8e44bd95d7d7699cfa826d7cc7fa9660c8dfe2b5e38512a7ff3a"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -650,11 +650,6 @@ CFG = {
 	"servo_driver": "auto", "pca_address": "0x41", "pca_pan_ch": 0, "pca_tilt_ch": 1,
 	"pan_limit": 90, "tilt_limit": 60, "servo_range": 180,
 	"pan_servo_range": 180,
-
-
-	"pan_servo_type": "std", "tilt_servo_type": "std",
-	"pan_servo_deg": 180, "pan_servo_min_us": 500, "pan_servo_max_us": 2500,
-	"tilt_servo_deg": 180, "tilt_servo_min_us": 500, "tilt_servo_max_us": 2500,
 
 	"light_white": "off", "light_ir": "off", "light_white_out": "", "light_ir_out": "",
 	"light_white_auto": "alarm_dark", "light_ir_auto": "dark", "light_hold": 60,
@@ -7411,8 +7406,7 @@ def servo_diag_export(fmt="json", lang=None):
 	st={"app":"MoveEye","version":APP_VERSION,"device":CFG.get("device_name")or "MoveEye","t":datetime.now().isoformat(timespec="seconds"),
 		  "servo":servo_state(lang),"diag":servo_diag_state(lang),"points":teach_list(lang),
 		  "settings":{k:CFG.get(k)for k in("servo_driver","pca_address","pca_pan_ch","pca_tilt_ch","servo_min_us","servo_max_us",
-											   "servo_range","pan_servo_range","pan_servo_type","tilt_servo_type","pan_servo_deg","pan_servo_min_us","pan_servo_max_us",
-											   "tilt_servo_deg","tilt_servo_min_us","tilt_servo_max_us","servo_kind","pan_limit","tilt_limit","invert_pan","invert_tilt",
+											   "servo_range","pan_servo_range","servo_kind","pan_limit","tilt_limit","invert_pan","invert_tilt",
 											   "servo_vmax_pan","servo_vmax_tilt","servo_acc_pan","servo_acc_tilt","servo_estop_park",
 											   "servo_uv_stop","servo_wd_s","servo_service_h")}}
 	if fmt=="csv":
@@ -8005,10 +7999,10 @@ class Hardware:
 			self._OutputDevice=OutputDevice
 			self.io="gpiozero"
 			if self.pca is None and drv!="pca9685":
+				mn,mx=CFG["servo_min_us"]/1e6,CFG["servo_max_us"]/1e6
 				iv=None if CFG.get("kopf_transport")else 0.0
-				(_r,pmn,pmx),(_r,tmn,tmx)=servo_spec("pan"),servo_spec("tilt")
-				self.pan=Servo(GPIO_PAN,initial_value=iv,min_pulse_width=pmn/1e6,max_pulse_width=pmx/1e6)
-				self.tilt=Servo(GPIO_TILT,initial_value=iv,min_pulse_width=tmn/1e6,max_pulse_width=tmx/1e6)
+				self.pan=Servo(GPIO_PAN,initial_value=iv,min_pulse_width=mn,max_pulse_width=mx)
+				self.tilt=Servo(GPIO_TILT,initial_value=iv,min_pulse_width=mn,max_pulse_width=mx)
 				self.backend="gpiozero"
 		except Exception as e1:
 			try:
@@ -8033,10 +8027,8 @@ class Hardware:
 		log_event("servo",f"Servo backend: {self.backend}  ({where}, relays GPIO {', '.join(str(r['gpio']) for r in RELAYS) or '-'})"
 						   +(f" - {msg}"if msg else ""))
 
-	def _us(self,pct,axis="pan"):
-		""
-		_r,mn,mx=servo_spec(axis)
-		return mn+(mx-mn)*pct/100.0
+	def _us(self,pct):
+		return CFG["servo_min_us"]+(CFG["servo_max_us"]-CFG["servo_min_us"])*pct/100.0
 
 	def _servos(self,pan,tilt,cont=False):
 
@@ -8053,14 +8045,14 @@ class Hardware:
 		if CFG["invert_pan"]:pan=100-pan
 		if CFG["invert_tilt"]:tilt=100-tilt
 		if self.pca is not None:
-			self.pca.pulse_us(int(CFG["pca_pan_ch"]),self._us(pan,"pan"))
-			self.pca.pulse_us(int(CFG["pca_tilt_ch"]),self._us(tilt,"tilt"))
+			self.pca.pulse_us(int(CFG["pca_pan_ch"]),self._us(pan))
+			self.pca.pulse_us(int(CFG["pca_tilt_ch"]),self._us(tilt))
 		elif self.backend=="gpiozero":
 			self.pan.value=pan/50.0-1.0
 			self.tilt.value=tilt/50.0-1.0
 		elif self.backend=="pigpio":
-			self.pi.set_servo_pulsewidth(GPIO_PAN,self._us(pan,"pan"))
-			self.pi.set_servo_pulsewidth(GPIO_TILT,self._us(tilt,"tilt"))
+			self.pi.set_servo_pulsewidth(GPIO_PAN,self._us(pan))
+			self.pi.set_servo_pulsewidth(GPIO_TILT,self._us(tilt))
 
 	def _servos_off(self):
 		"""
@@ -8194,16 +8186,6 @@ class Hardware:
 		""
 		servo_watchdog_start()
 		while True:
-			try:
-				spec=(servo_spec("pan"),servo_spec("tilt"))
-				if spec!=getattr(self,"_spec",spec):
-					self._last_servo=None
-					if self.backend=="gpiozero":
-						HW_REINIT["want"]=True
-					log_event("servo","Servo type: pan %g° %g-%g µs, tilt %g° %g-%g µs"%(spec[0]+spec[1]))
-				self._spec=spec
-			except Exception as e:
-				log_event("servo",f"Servo type: {e}"[:160])
 			if HW_REINIT["want"]:
 				HW_REINIT["want"]=False
 				try:
@@ -25835,46 +25817,13 @@ def cam_fov():
 		return float(CFG.get("cam_hfov")or 66.0),float(CFG.get("cam_vfov")or 41.0)
 
 
-
-
-SERVO_TYPE_SPECS = {"ft90m": (280.0, 1000.0, 2000.0)}
-SERVO_US_SAFE = (1000.0, 2000.0)
-
-
-def _servo_num(key, default, lo, hi):
-	try:
-		v=float(CFG.get(key,default))
-	except(TypeError,ValueError):
-		return float(default)
-	return max(lo,min(hi,v))if math.isfinite(v)else float(default)
-
-
-def servo_spec(axis):
-	""
-	t=str(CFG.get(axis+"_servo_type")or "std")
-	if t in SERVO_TYPE_SPECS:
-		return SERVO_TYPE_SPECS[t]
-	if t=="custom":
-		r=_servo_num(axis+"_servo_deg",180.0,10.0,360.0)
-		mn=_servo_num(axis+"_servo_min_us",500.0,300.0,2700.0)
-		mx=_servo_num(axis+"_servo_max_us",2500.0,300.0,2700.0)
-	else:
-		try:
-			r=float(CFG.get("pan_servo_range")or CFG["servo_range"])if axis=="pan"else float(CFG["servo_range"])
-		except(TypeError,ValueError,KeyError):
-			r=180.0
-		r=max(10.0,min(360.0,r))if math.isfinite(r)else 180.0
-		mn=_servo_num("servo_min_us",500.0,300.0,2700.0)
-		mx=_servo_num("servo_max_us",2500.0,300.0,2700.0)
-	if mx-mn<100.0:
-		mn,mx=SERVO_US_SAFE
-	return r,mn,mx
-
-
 def servo_half(axis):
-	"""
-"""
-	return max(10.0,min(360.0,servo_spec(axis)[0]))/2.0
+	""
+	try:
+		r=float(CFG.get("pan_servo_range")or CFG["servo_range"])if axis=="pan"else float(CFG["servo_range"])
+	except(TypeError,ValueError):
+		r=180.0
+	return max(10.0,min(360.0,r))/2.0
 
 
 def _sim_refscan_info():
@@ -30975,6 +30924,8 @@ def page_exit_inject(path, txt, error=False):
 	guest=path.startswith(PAGE_EXIT_GUEST+WB_GUEST)
 	home=way_home(path)if guest else "/"
 	btn=PAGE_EXIT.replace("__HOME__",json.dumps(home))
+	if error and "viewport"not in txt:
+		btn='<meta name="viewport" content="width=device-width,initial-scale=1">'+btn
 	i=txt.lower().rfind("</body>")
 	return txt[:i]+btn+txt[i:]if i>=0 else txt+btn
 
@@ -55531,13 +55482,17 @@ def _tk_setup_again(self):
 	g2_action({"action":"again"}if g_["finished"]or not g_["mode"]else{"action":"resume"},"window");self._g2_wizard()
 
 
+TK_MORE_PAGES = []
+
+
 def _tk_more_bar(self, parent):
 
 
 	f=self._tk_bar(parent,[("? "+tr("Manual"),self._open_help),("🎲 "+tr("Game corner"),lambda:self._open_page("/party")),
 							  ("⭐ "+tr("Play area"),lambda:self._open_page("/play")),
 							  ("🛠 "+tr("Tools"),lambda:self._open_page("/tools")),("💬 "+tr("Feedback to the developer"),self._feedback),
-							  ("🌐 "+tr("Overview"),lambda:self._open_page("/more")),("ℹ "+tr("About MoveEye"),self._about_win)])
+							  ("🌐 "+tr("Overview"),lambda:self._open_page("/more")),("ℹ "+tr("About MoveEye"),self._about_win)]
+					 +[(s_+" "+tr(t_)+" ↗",(lambda p_=p_:p_(self)if callable(p_)else self._open_page(p_)))for s_,t_,p_ in TK_MORE_PAGES])
 	self._g2_more_bar=f
 	return f
 
@@ -59575,7 +59530,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 408
+INFO_PARTS = 411
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -72171,26 +72126,6 @@ UI_GEMEINSAM = json.loads(r"""{
     "manual_hold"
    ]
   },
-  "servotype": {
-   "order": 15,
-   "names": {
-    "de": "Servo-Typ",
-    "en": "Servo type",
-    "fr": "Type de servo",
-    "it": "Tipo di servo",
-    "rm": "Tip da servo"
-   },
-   "keys": [
-    "pan_servo_type",
-    "tilt_servo_type",
-    "pan_servo_deg",
-    "pan_servo_min_us",
-    "pan_servo_max_us",
-    "tilt_servo_deg",
-    "tilt_servo_min_us",
-    "tilt_servo_max_us"
-   ]
-  },
   "limits": {
    "order": 20,
    "names": {
@@ -76799,7 +76734,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '045dca9b5a9534e0995c37b49453d4cc5514461533d311a72a4e576db7700b97'
+GEH_QUELLE_SHA = '23306174c83673bef35789346ecb6c490b84640ec7d825af147f0cb44bb56bd0'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76810,7 +76745,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '045dca9b5a9534e0995c37b49453d4cc5514461533d311a72a4e576db7700b97'
+BAU3D_QUELLE_SHA = '23306174c83673bef35789346ecb6c490b84640ec7d825af147f0cb44bb56bd0'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
@@ -76828,6 +76763,19 @@ GEH6_PIN = {'tag': 'geh6-beta-7', 'datei': 'MoveEye_Gehaeuse_v6_Beta.zip', 'groe
 GEH6_GLB = {'datei': 'gehaeuse_v6_beta.glb', 'groesse': 3336960, 'sha256': '6b465420b97c365867b2ea5042209844e25f4f0b2e86cb9fb851febed575761e', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh6-beta-7/gehaeuse_v6_beta.glb'}
 GEH6_BETA = json.loads(_zd('639vd_daten_v6_beta/GEH6_BETA', '{}'))
 GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
+
+
+
+
+
+
+
+WU_QUELLE_SHA = '9294bfd3ffe8957d7eaaacf2af64854f92a890a622db62a59a3380501b62e55e'
+WU_DATEN = _zd('639ve_daten_unterlagen/WU_DATEN', _ZDDict())
+WU_BILDER = _zd('639ve_daten_unterlagen/WU_BILDER', _ZDDict())
+WU_DATEIEN = _zd('639ve_daten_unterlagen/WU_DATEIEN', _ZDDict())
+
+WP_PACKEN_PY = _zd('639ve_daten_unterlagen/WP_PACKEN_PY', "")
 
 
 
@@ -76940,6 +76888,57 @@ VIEW_GET = VIEW_GET + ("/api/v6beta",)
 
 GEH6_PY = _zd('639wd_gehaeuse_v6_beta/GEH6_PY', "")
 zd_exec(GEH6_PY and "\n" * 30 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+WU_PY = _zd('639we_werkstatt_unterlagen/WU_PY', "")
+zd_exec(WU_PY and "\n" * 43 + WU_PY, "639we_werkstatt_unterlagen.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+WPB_PY = _zd('639wf_platte_bauen/WPB_PY', "")
+zd_exec(WPB_PY and "\n" * 24 + WPB_PY, "639wf_platte_bauen.py")
 
 
 
@@ -108182,7 +108181,26 @@ def _pf_uf(out, active, page):
 PAGE_FILTERS.append(_pf_uf)
 
 
+
+
+
+
+def _if_fx_keep(h, ver):
+	""
+	return re.sub(r"<header(?![^>]*\bdata-fx-keep)(?=[\s>])","<header data-fx-keep",h)
+
+
+INFO_FILTERS.append(_if_fx_keep)
+
+
 _uf_selftest = _zd_fn('639zzzzx_fenster/_uf_selftest()')
+
+
+
+
+
+
+
 
 
 
@@ -119566,51 +119584,6 @@ zd_exec(SU_PY and "\n" * 62 + SU_PY, "639zzzzzzzzzzu_pi_system_updates.py")
 
 
 
-SERVO_TYPES = ("std", "ft90m", "custom")
-SERVO_TYPE_NAMES = {"std": "MG90S / SG90 180° (standard, as before)", "ft90m": "FeeTech FT90M 280° (1000–2000 µs)",
-					"custom": "own (turning range and pulses below)"}
-SERVO_TYP_KEYS = ("pan_servo_type", "tilt_servo_type", "pan_servo_deg", "pan_servo_min_us", "pan_servo_max_us",
-				  "tilt_servo_deg", "tilt_servo_min_us", "tilt_servo_max_us")
-USER_SETTINGS_DENY.update(SERVO_TYP_KEYS); APPKEY_DENY_KEYS.update(SERVO_TYP_KEYS); LOCK_DENY_KEYS.update(SERVO_TYP_KEYS)
-
-def servo_typ_clean():
-	""
-	did=[]
-	for ax in("pan","tilt"):
-		k=ax+"_servo_type"
-		if CFG.get(k)not in SERVO_TYPES:
-			did.append(f"{k}: «{CFG.get(k)}» -> std");CFG[k]="std"
-		try:
-			mn,mx=float(CFG.get(ax+"_servo_min_us")),float(CFG.get(ax+"_servo_max_us"))
-			bad=not(math.isfinite(mn)and math.isfinite(mx))or mx-mn<100.0
-		except(TypeError,ValueError):
-			bad=True
-		if bad:
-			CFG[ax+"_servo_min_us"],CFG[ax+"_servo_max_us"]=int(SERVO_US_SAFE[0]),int(SERVO_US_SAFE[1])
-			did.append(f"{ax} servo, own pulses -> 1000-2000 µs")
-	return did
-
-
-
-def _um_639zzzzzzzzzzv(cfg_in):
-	try:
-		did=servo_typ_clean()
-		if did:
-			log_event("servo","Servo type checked: "+"; ".join(did))
-	except Exception as e:
-		log_event("sys",f"Settings migration (servo type): {e}"[:150])
-
-
-CFG_MIGRATIONS.append(_um_639zzzzzzzzzzv)
-
-
-
-SVT_PY = _zd('639zzzzzzzzzzv_servo_typ/SVT_PY', "")
-zd_exec(SVT_PY and "\n" * 60 + SVT_PY, "639zzzzzzzzzzv_servo_typ.py")
-
-
-
-servo_typ_selftest = _zd_fn('639zzzzzzzzzzv_servo_typ/servo_typ_selftest()')
 
 
 
@@ -119624,31 +119597,11 @@ servo_typ_selftest = _zd_fn('639zzzzzzzzzzv_servo_typ/servo_typ_selftest()')
 
 
 
+CFG.setdefault("wx_cfg", {}); DEFAULTS.setdefault("wx_cfg", {})
+WX_PY = _zd('639zzzzzzzzzzw_wetter/WX_PY', "")
+zd_exec(WX_PY and "\n" * 32 + WX_PY, "639zzzzzzzzzzw_wetter.py")
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-SELFTEST_EXTRA.append(("Servo type per axis: MG90S / SG90 180°, FT90M 280°, own (639zzzzzzzzzzv)", servo_typ_selftest))
+WX_PAGE = _zd('639zzzzzzzzzzw_wetter/WX_PAGE', ZD_PAGE)
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

@@ -12,7 +12,9 @@
 #   Nie zählt ein Lauf eines älteren Commits (Übergaben-Prüfung Nr 5, 13, 14 – P3).
 #   werkzeuge/ci_status.sh --start            # Lauf von Hand auf dem Zweig starten (workflow_dispatch, mit Export) - ab
 #                                             # 22.11.2026 nach den Regeln von ci_auswahl.py (nicht mehr immer alles)
-#   werkzeuge/ci_status.sh --start --voll     # dasselbe, aber ALLES (Haken «alles»; auf main läuft ohnehin alles)
+#   werkzeuge/ci_status.sh --start --voll     # dasselbe, aber ALLES (Haken «alles»; von Hand auf main immer alles)
+#   Auf main nach einer Veröffentlichung (13.12.2026): Signier-Commit = Grundprüfungen + «Signatur», schon grün geprüfter
+#   Commit = Grundprüfungen; «--warten» wartet auf genau diesen Lauf (sein «Ergebnis» ist dann grün, ohne dass alles lief).
 #   werkzeuge/ci_status.sh hp-test/<name> --warten --fehler   # HP-Testweg (hp_helfer.yml): Weiterreichen + Tests auf dem HP
 # Braucht gh (angemeldet). Repository: DonElektro/MotionWatch (CI_REPO überschreibt).
 set -u
@@ -38,7 +40,7 @@ for a in "$@"; do
     --fehler|-f) fehler=1 ;;
     --start) start=1 ;;
     --voll) voll_lauf=1 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     *) ziel="$a" ;;
   esac
 done

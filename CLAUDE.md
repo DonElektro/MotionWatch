@@ -16,11 +16,13 @@ Diese Datei ist die Kurzfassung; die Einzelheiten stehen in `docs/regeln/` (glei
 **Veröffentlichen und CI**
 3. Veröffentlichen **nur über `python3 werkzeuge/release.py`** (alle drei Spuren; vorher `--probe`). Es hält beim ersten Rot hart an.
    Nie Befehle mit «;» an einen Push hängen. Veröffentlichte Dateien nie neu bauen – Änderungen brauchen eine neue Nummer.
-4. **Nie vor vollem grünem CI** genau des gemeldeten Commits veröffentlichen. **Nur eine Version unterwegs**; Releases nacheinander
-   in der abgemachten Reihenfolge.
-5. **Volles CI erst, wenn der Vorgänger veröffentlicht ist:** ein Zweig, dessen Nummer von einem anderen Release abhängt, testet bis
-   dahin nur nach Thema (ohne «[voll]»); nach dem Merge von `origin/main` dann das volle CI. **Höchstens 2 volle CI-Läufe gleichzeitig**
-   (GitHub rechnet nur ~20 Jobs parallel).
+4. **Nie ohne grünes CI genau des gemeldeten Commits veröffentlichen:** mit **MoveEye** (auch zusammen mit einer anderen Spur) nur
+   nach **vollem** CI; reine **Sim-, Gehäuse-, Werkzeug- (`--spur keine`) und Text-Releases** genügt grünes CI **nach Thema**
+   (betroffene Gruppen + Grundprüfungen; `release.py` prüft die Art). Auf main danach nur Grundprüfungen + Signatur, ALLES jede
+   Nacht (Besitzer 13.12.2026). **Nur eine Version unterwegs**; Releases nacheinander in der abgemachten Reihenfolge.
+5. **Volles CI nur für MoveEye und erst, wenn der Vorgänger veröffentlicht ist:** ein Zweig, dessen Nummer von einem anderen Release
+   abhängt, testet bis dahin nur nach Thema (ohne «[voll]»); nach dem Merge von `origin/main` dann das volle CI. Sim / Gehäuse /
+   Werkzeuge / Texte: kein «[voll]» nötig. **Höchstens 2 volle CI-Läufe gleichzeitig** (GitHub rechnet nur ~20 Jobs parallel).
 
 **Nichts verlieren**
 6. **Nichts entfernen ohne Nachfrage:** Funktionen, Schalter, Menüpunkte, Dateien oder Inhalte nur nach ausdrücklicher Zustimmung
@@ -40,6 +42,15 @@ Diese Datei ist die Kurzfassung; die Einzelheiten stehen in `docs/regeln/` (glei
     anpassen; Anleitung ergänzen; gleiches Aussehen und gleiche Menüstruktur in MoveEye und Simulator (Abweichungen melden);
     jede Seite / Vorschau braucht einen sichtbaren «×» (Vollbild-Browser ohne Zurück-Taste); Untermenüs nur in der gemeinsamen
     Hülle (`window.MWFX`).
+
+**Arbeitsweise** (Besitzer 13.12.2026)
+11. **Einfach zuerst, Probleme sofort:** Vorschläge beginnen mit «Einfachste Lösung: …» + Aufwand, dann «Mögliche Probleme: …».
+    Nichts Kompliziertes, wenn es einfach geht. Merkst du ein mögliches Problem (auch mitten in der Arbeit), sofort melden – mit
+    Vorschlag. Nie still abweichen: wird etwas einfacher oder komplizierter als gewünscht, vorher melden und begründen.
+12. **«Fertig» heisst umgesetzt und durchgeklickt:** kontrolliert wird immer, nur das Neue / Geänderte – ein Skript klickt in einem
+    Durchgang durch (`python3 werkzeuge/durchklicken.py --seiten /a,/b`; Handy + iPad, direkt und in der MoveEye-Hülle, meldet nur
+    Funde, Grenzwerte in `werkzeuge/durchklicken_grenzen.json`; Vorlagen von aussen: `--html DATEI`), wenige Minuten. Die Bilder prüfen Helfer und Integrator;
+    der Besitzer sieht sie nicht und hört nur von Problemen.
 
 **Sprache:** Deutsch (Schweiz, «ss» statt «ß»), kurz und verständlich.
 

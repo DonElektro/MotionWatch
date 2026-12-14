@@ -1,4 +1,4 @@
-# Motion Watch – SSD statt Speicherkarte (Raspberry Pi 5)
+# MoveEye – SSD statt Speicherkarte (Raspberry Pi 5)
 
 Eine Speicherkarte nutzt sich durch das ständige Schreiben von Aufnahmen ab. Bei Stromausfällen kann sie ausserdem beschädigt werden.
 Eine SSD hält deutlich länger und ist schneller.
@@ -9,9 +9,9 @@ Eine SSD hält deutlich länger und ist schneller.
    - über einen **USB-SSD-Stick** oder ein USB-Gehäuse mit SSD (am blauen USB-3-Anschluss),
    - oder über ein **M.2-HAT** (z. B. «Raspberry Pi M.2 HAT+») mit einer NVMe-SSD.
 2. Raspberry Pi OS hängt das Laufwerk meist von selbst unter `/media/<benutzer>/<name>` ein.
-3. In Motion Watch: **Einstellungen → Aufnahme → «Aufnahmen speichern auf»** das Laufwerk wählen.
+3. In MoveEye: **Einstellungen → Aufnahme → «Aufnahmen speichern auf»** das Laufwerk wählen.
    Die bisherigen Aufnahmen werden hinüber verschoben.
-4. Fehlt das Laufwerk bei einem Start, nimmt Motion Watch vorübergehend wieder die Speicherkarte.
+4. Fehlt das Laufwerk bei einem Start, nimmt MoveEye vorübergehend wieder die Speicherkarte.
    Die 🩺 Selbstdiagnose zeigt das rot an.
 
 Das System selbst bleibt auf der Speicherkarte. Weil darauf aber fast nur noch gelesen wird, hält sie viel länger.
