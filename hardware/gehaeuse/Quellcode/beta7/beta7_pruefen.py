@@ -79,6 +79,8 @@ def main(schnell=False):
     teile = {}
     for nr, (name, fn, r, cnt, mat, stuetzen, bem) in bt.TEILE.items():
         m = bh.teil_regenhaube() if nr == "42" else fn()
+        if nr == "42":
+            assert list(map(float, r)) == list(map(float, bh.DRUCK_DREHUNG)), "Druckdrehung 42 ≠ beta7_haube.DRUCK_DREHUNG"
         teile[nr] = m
         d = druck_lage(m, r)
         lo = d.bounding_box()
@@ -135,15 +137,32 @@ def main(schnell=False):
     kip = (-20, 0, 20) if schnell else range(-20, 21, 10)
     for s in sch:
         for k in kip:
-            g = haube.min_gap(bewegt(k, s), 15.0)
+            g = haube.min_gap(bewegt(k, s), 40.0)
             if g < worst[0]:
                 worst = (g, (s, k))
     erg["kollision"]["haube_bewegt_min_abstand"] = dict(mm=round(worst[0], 2), stellung=worst[1])
-    txt.append(f"  kleinster Abstand {worst[0]:.1f} mm bei Schwenken {worst[1][0]}°, Neigen {worst[1][1]}°")
+    txt.append(f"  kleinster Abstand {worst[0]:.1f} mm bei Schwenken {worst[1][0]}°, Neigen {worst[1][1]}°"
+               + ("" if worst[0] < 40.0 else " (oder mehr: Suche bis 40 mm)") + ("  OK" if worst[0] >= 2.0 else "  FEHLER"))
     # Grenze: wie weit geht es mit Haube?
     for s in (60, 75, 90):
-        g = min(haube.min_gap(bewegt(0, sg), 15.0) for sg in (s, -s))
+        g = min(haube.min_gap(bewegt(0, sg), 40.0) for sg in (s, -s))
         txt.append(f"  (Info) Schwenken ±{s}°, Neigen 0: Abstand {g:.1f} mm")
+    # --- D Sichtkegel ---
+    txt += ["", "D – Sichtkegel mit Regenhaube: Schwenken ±45°, Neigen ±20° (Kamera 66° × 41°, Wärmebild 90° × 66°, Lampen "
+                "ANNAHME 66° × 41°; ohne Blick auf das eigene Gehäuse)"]
+    sk = bh.sicht_pruefen(haube)
+    erg["sicht"] = sk
+    for nm, e in sk.items():
+        ok = e["ueberschneidung_mm3"] < 1e-3
+        txt.append(f"  {nm:12s} verdeckt {e['ueberschneidung_mm3']:.1f} mm³, kleinster Abstand {e['abstand_mm']:.1f} mm "
+                   f"(bei {e['stellung']}), Reserve {e['reserve_grad']:.1f}° ringsum  {'OK' if ok else 'FEHLER'}")
+    # --- Kurzfassung Regenhaube ---
+    e42 = erg["teile"]["42"]
+    txt += ["", "Regenhaube 42 – Kurzfassung",
+            f"  1 Druckbett 256 × 256 × 260: {'OK' if e42['bett_256'] else 'FEHLER'} ({' × '.join(f'{x:.1f}' for x in e42['druck_mm'])})",
+            f"  2 Kopf ±45° / ±20° frei: {'OK' if worst[0] >= 2.0 else 'FEHLER'} (kleinster Abstand {worst[0]:.1f} mm)",
+            f"  3 Überhang > 45° (ohne Bettfläche): {e42['ueberhang_mm2']:.0f} mm² (Rundung R 3 an der Dachfläche, Löcher Ø 3,4)",
+            f"  Sicht: {'OK' if all(e['ueberschneidung_mm3'] < 1e-3 for e in sk.values()) else 'FEHLER'}"]
     # --- A ohne Haube ---
     txt += ["", "A – ohne Regenhaube: Schwenken ±140° (FT90M 280°), Neigen ±70°"]
     stat = {"Unterteil": tub, "Deckel": lid}

@@ -594,7 +594,8 @@ TEILE = {
     "16": ("Innenhalter_X1206", teil_innenhalter, [0, 0, 0], 1, "PETG", "nein", "Aussparung RJ45"),
     "34": ("Transporthaube_ohne_Laschen", lambda: __import__("beta7_transport").teil_transporthaube(), [180, 0, 0], 1, "PETG",
            "nein", "wie v6 34 ohne Laschen (Besitzer 14.12. 20:48); Dach unten; Stopfen 35 / TPU 36 aus v6"),
-    "42": ("Regenhaube", None, [180, 0, 0], 1, "PETG / ASA", "nein", "Dach unten (umgedreht)"),
+    "42": ("Regenhaube", None, [0, 178, 0], 1, "PETG / ASA", "nein",
+           "Dachfläche unten aufs Bett (umgedreht, 2° gekippt = beta7_haube.DRUCK_DREHUNG)"),
     "43": ("Regenhaube_klein_Platzhalter", teil_regenhaube_klein, [0, -90, 0], 1, "PETG / ASA", "nein", "Flansch unten"),
 }
 # unverändert aus v6 (Beta nimmt die v6-Datei): 03, 04, 05, 08, 10–14, 17, 18, 19, 20, 21, 35–37; entfallen: 38–41 (fest im
