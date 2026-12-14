@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-14 14:18",
+ "generated": "2026-12-14 16:23",
  "versions": [
   {
-   "version": "4.90.0",
-   "file": "webcam_bewegung_4_90_0.py",
+   "version": "4.90.1",
+   "file": "webcam_bewegung_4_90_1.py",
    "url": "",
-   "sha256": "4cb70d7f4b1d9a9852501dbe7ec0f1e16c23baf56b035cee37f6e6afea509aab",
-   "date": "2026-12-14 14:18",
-   "notes": "Bauen → Platte zusammenstellen: «💾 DruckStudio herunterladen» (Link auf die neueste DruckStudio.exe auf GitHub, nur Windows, Hinweis zur Windows-Warnung); drei Kamera-Ansichten: nach langem Drücken zählt das Loslassen nie als Klick, egal wie lange (Maus und Touch)",
-   "size": 4012773,
-   "sig": "3d138e42d28590541de9d7e13ec4c2bfc27aa5179e255ae3a787a48702209f6f42213085e6d245f83d56c959ee2459077d5ad3bf3f6038e5b8897bb6dfc96a03",
+   "sha256": "0108eb2568369b893b2c5602f2b39d0540a7454c507450d30f4efd659ef7612d",
+   "date": "2026-12-14 16:23",
+   "notes": "Einstellungen › Kopf › Grenzen & Richtung: altes Feld «Schwenk-Servo: Drehbereich» ausgeblendet, dort steht «→ jetzt unter Servo-Typ» (Webseite und Fenster, 5 Sprachen; gespeicherter Wert bleibt und wird beim Laden in den Servo-Typ übernommen). Bauen › Gehäuse v6: Hinweis und Montage-Schritt 20 «Servo-Typ «FeeTech FT90M 280°» wählen» statt «Schwenkbereich 270°» (Gehäuse 6.3.7)",
+   "size": 4013525,
+   "sig": "325731f021fb853d5d3d06ee6b2aca0d7702cbcbe1b717e78162165db5092e961d13528274772c0aa56ce11b92c28e4ca4c5b8ddc042ac4d493053abdc6f0008",
    "data": {
-    "file": "moveeye_daten_4_90_0.zip",
+    "file": "moveeye_daten_4_90_1.zip",
     "url": "",
-    "sha256": "0373f350e44f6bb56293aeb726ed4a32f20e802f0c0ae0624559c2f62d533fe9",
-    "size": 25690770,
-    "sig": "878f94ea82614a898d50adf749b896bf127de6c54f12fb2ac8adce0839b1b455537c4933b4149a90677371b6488367b5c73a7e03b53a7345ba289982d1803409"
+    "sha256": "19ae22a8ae3880db501ac199a24409f71ae82a937a9eea178737e1f3d2dcea24",
+    "size": 25694350,
+    "sig": "33dd53d2de1b772e84d6541237806c9b11ef10aef0a34880979fe34956b464b035018e9008f53a76651b7f3a9fed8746e6266bdc9785bea2e2ea3b17757f5c0c"
    }
   },
   {
